@@ -1463,6 +1463,7 @@ export const PP_COUNTS = {
   pipelineIdle: PP_PIPELINE_SLOTS * PP_EXAMPLE.stageCount - PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount,
   idealTimeRatio: (PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount) / PP_PIPELINE_SLOTS,
   bubbleRatio: (PP_PIPELINE_SLOTS * PP_EXAMPLE.stageCount - PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount) / (PP_PIPELINE_SLOTS * PP_EXAMPLE.stageCount),
+  idleToWorkRatio: (PP_PIPELINE_SLOTS * PP_EXAMPLE.stageCount - PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount) / (PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount),
 };
 export const PP_IMBALANCE = {
   groups: ['A', 'B'],
@@ -1487,7 +1488,7 @@ export const PP_HANDOFFS = {
 if (PP_COUNTS.layers !== 8 || PP_COUNTS.singleGroupJobs !== 2 || PP_COUNTS.singleGroupCapacity !== 4 || PP_COUNTS.singleGroupIdle !== 2) {
   throw new Error('Single-group pipeline arithmetic drifted');
 }
-if (PP_COUNTS.usefulJobs !== 8 || PP_COUNTS.serialSlots !== 8 || PP_COUNTS.serialCapacity !== 16 || PP_COUNTS.pipelineSlots !== 5 || PP_COUNTS.pipelineCapacity !== 10 || PP_COUNTS.pipelineIdle !== 2 || PP_COUNTS.idealTimeRatio !== 1.6 || PP_COUNTS.bubbleRatio !== 0.2) {
+if (PP_COUNTS.usefulJobs !== 8 || PP_COUNTS.serialSlots !== 8 || PP_COUNTS.serialCapacity !== 16 || PP_COUNTS.pipelineSlots !== 5 || PP_COUNTS.pipelineCapacity !== 10 || PP_COUNTS.pipelineIdle !== 2 || PP_COUNTS.idealTimeRatio !== 1.6 || PP_COUNTS.bubbleRatio !== 0.2 || PP_COUNTS.idleToWorkRatio !== 0.25) {
   throw new Error('Pipeline schedule arithmetic drifted');
 }
 if (PP_IMBALANCE.equalUseful + PP_IMBALANCE.equalIdle !== PP_IMBALANCE.equalCapacity || PP_IMBALANCE.unequalUseful + PP_IMBALANCE.unequalIdle !== PP_IMBALANCE.unequalCapacity) {

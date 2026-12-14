@@ -21,12 +21,12 @@
   }, {
     caption: `Four request groups take ${C.serialSlots} slots without overlap.`,
     captionZh: `四组请求不重叠，要走 ${C.serialSlots} 个时间片。`,
-    title: 'Without overlap: eight slots', titleZh: '不重叠：八个时间片',
-    mobileTitle: 'No overlap · 8 slots', mobileTitleZh: '不重叠 · 8 片',
-    foot: 'Constructed baseline · one group finishes both stages before the next starts.',
-    footZh: '构造基线 · 一组走完两段，下一组才开始。',
-    mobileFoot: 'Constructed baseline · one group at a time.', mobileFootZh: '构造基线 · 一次一组。',
-    phaseCount: 10, desktopH: 600, phoneH: 700,
+    title: 'Constructed serial baseline: eight slots', titleZh: '构造的串行基线：八个时间片',
+    mobileTitle: 'Constructed serial · 8 slots', mobileTitleZh: '构造串行基线 · 8 片',
+    foot: 'Fully serial constructed baseline · one group finishes both stages before the next starts.',
+    footZh: '完全串行的构造基线 · 一组走完两段，下一组才开始。',
+    mobileFoot: 'Fully serial constructed baseline · one group at a time.', mobileFootZh: '完全串行构造基线 · 一次一组。',
+    phaseCount: 10, desktopH: 600, phoneH: 280,
   }, {
     caption: 'A microbatch is a small unit of existing work. After A leaves stage 0, B starts there.',
     captionZh: 'microbatch 是一小份已有工作。A 离开 stage 0 后，B 就能开始。',
@@ -46,14 +46,14 @@
     mobileFoot: 'Constructed grid · not an SGLang trace.', mobileFootZh: '构造网格 · 不是 SGLang 实录。',
     phaseCount: 7, desktopH: 600, phoneH: 700,
   }, {
-    caption: `Both schedules do ${C.usefulJobs} jobs. Their constructed time ratio is ${C.serialSlots} ÷ ${C.pipelineSlots} = ${C.idealTimeRatio}.`,
-    captionZh: `两种安排都做 ${C.usefulJobs} 份工作。构造耗时比是 ${C.serialSlots} ÷ ${C.pipelineSlots} = ${C.idealTimeRatio}。`,
+    caption: `Both schedules do ${C.usefulJobs} jobs. Their whole-batch time ratio is ${C.serialSlots} ÷ ${C.pipelineSlots} = ${C.idealTimeRatio}.`,
+    captionZh: `两种安排都做 ${C.usefulJobs} 份工作。整批耗时比是 ${C.serialSlots} ÷ ${C.pipelineSlots} = ${C.idealTimeRatio}。`,
     title: 'Same work, less ideal time', titleZh: '工作相同，理想耗时更少',
     mobileTitle: 'Same work · 8t vs 5t', mobileTitleZh: '工作相同 · 8t 对 5t',
-    foot: 'Ideal grid arithmetic · 1.6 is not a measured speedup.',
-    footZh: '理想网格推导 · 1.6 不是实测加速比。',
-    mobileFoot: 'Constructed arithmetic · not measured.', mobileFootZh: '构造推导 · 不是实测。',
-    phaseCount: 5, desktopH: 650, phoneH: 850,
+    foot: 'Constructed grids · 1.6 compares whole batches, not one request’s latency or a measurement.',
+    footZh: '构造网格 · 1.6 比较整批，不表示单请求更快，也不是实测。',
+    mobileFoot: 'Constructed · not per-request latency or measured.', mobileFootZh: '构造例 · 不表示单请求更快，也不是实测。',
+    phaseCount: 5, desktopH: 700, phoneH: 308,
   }, {
     caption: `When stage 1 takes ${I.slowStageSlots} slots, two groups need ${I.unequalSlots} slots. The faster stage waits again.`,
     captionZh: `stage 1 每份 ${I.slowStageSlots} 片，两组就要 ${I.unequalSlots} 片。快的 stage 又等待。`,
@@ -230,25 +230,25 @@
       {/if}
 
       {#if step === 1}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Finish A everywhere before B starts', 'A 走完两段，B 才开始') : t('One group finishes both stages before the next group starts', '一组走完两个阶段，下一组才开始')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? 'A0 → A1 → B0 → B1 → C0 → C1 → D0 → D1' : 'A@S0 → A@S1 → B@S0 → B@S1 → C@S0 → C@S1 → D@S0 → D@S1'}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 52 : 58} class="label">{phone ? t('Finish A everywhere before B starts', 'A 走完两段，B 才开始') : t('One group finishes both stages before the next group starts', '一组走完两个阶段，下一组才开始')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 74 : 86} class="small">{phone ? 'A0 → A1 → B0 → B1 → C0 → C1 → D0 → D1' : 'A@S0 → A@S1 → B@S0 → B@S1 → C@S0 → C@S1 → D@S0 → D@S1'}</text>
+        <text x={phone ? 18 : 30} y={phone ? 94 : 114} class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
         {#each [0, 1] as stage}
-          {@const rowY = phone ? 175 + stage * 180 : 165 + stage * 150}
-          <text x={phone ? 18 : 30} y={rowY + 44} class="small strong">GPU {stage}</text>
-          <text x={phone ? 18 : 30} y={rowY + 68} class="tiny">S{stage}</text>
+          {@const rowY = phone ? 122 + stage * 48 : 165 + stage * 150}
+          <text x={phone ? 18 : 30} y={rowY + (phone ? 8 : 44)} class="small strong">GPU {stage}</text>
+          <text x={phone ? 18 : 30} y={rowY + (phone ? 22 : 68)} class="tiny">S{stage}</text>
           {#each serialSlotIds as slot}
             {@const state = serialState(stage, slot)}
             {@const value = serialValue(stage, slot)}
             {@const x = (phone ? 58 : 200) + slot * (phone ? 29 : 56)}
-            <text x={x + (phone ? 12 : 25)} y={rowY - 10} text-anchor="middle" class="tiny">{slot + 1}</text>
-            <rect data-serial-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 25 : 50} height={phone ? 82 : 90} rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
-            <text x={x + (phone ? 12 : 25)} y={rowY + (phone ? 49 : 55)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
+            <text x={x + (phone ? 12 : 25)} y={rowY - (phone ? 8 : 10)} text-anchor="middle" class="tiny">{slot + 1}</text>
+            <rect data-serial-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 25 : 50} height={phone ? 24 : 90} rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+            <text x={x + (phone ? 12 : 25)} y={rowY + (phone ? 17 : 55)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
           {/each}
         {/each}
         <g opacity={phase >= 9 ? 1 : 0} class="reveal">
-          <text data-serial-count x={W / 2} y={phone ? 585 : 525} text-anchor="middle" class="result">{C.usefulJobs} {t('compute', '格计算')} + {C.serialCapacity - C.usefulJobs} {t('idle', '格空闲')} = {C.serialCapacity} {t('stage-slots', '个 stage 格')}</text>
-          <text x={W / 2} y={phone ? 625 : 560} text-anchor="middle" class="small">{t('Where could B start earlier?', 'B 可以提早从哪里开始？')}</text>
+          <text data-serial-count x={W / 2} y={phone ? 222 : 525} text-anchor="middle" class={phone ? 'small' : 'result'}>{C.usefulJobs} {t('compute', '格计算')} + {C.serialCapacity - C.usefulJobs} {t('idle', '格空闲')} = {C.serialCapacity} {t('stage-slots', '个 stage 格')}</text>
+          <text x={W / 2} y={phone ? 248 : 560} text-anchor="middle" class="small">{t('Where could B start earlier?', 'B 可以提早从哪里开始？')}</text>
         </g>
       {/if}
 
@@ -299,46 +299,47 @@
       {/if}
 
       {#if step === 4}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t(`t = one stage slot · same ${C.usefulJobs} jobs`, `t = 每段一片 · 同样 ${C.usefulJobs} 份工作`) : t('t = one stage computation slot · same cell size and eight jobs in both schedules', 't = 每段计算一片 · 两种日程格宽相同，也都有八份工作')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
-        <text x={phone ? 34 : 46} y="160" class="small strong">WITHOUT OVERLAP</text>
-        <text x={phone ? 34 : 416} y={phone ? 400 : 160} class="small strong">WITH MICROBATCHES</text>
+        <text x={phone ? 18 : 30} y={phone ? 46 : 58} class="label">{phone ? t(`t = one stage slot · same ${C.usefulJobs} jobs`, `t = 每段一片 · 同样 ${C.usefulJobs} 份工作`) : t('t = one stage computation slot · same cell size and eight jobs in both schedules', 't = 每段计算一片 · 两种日程格宽相同，也都有八份工作')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 64 : 86} class="small"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
+        <text x={phone ? 18 : 46} y={phone ? 82 : 160} class="small strong">{t(phone ? 'CONSTRUCTED SERIAL' : 'CONSTRUCTED SERIAL · NO OVERLAP', '构造串行基线')}</text>
+        <text x={phone ? 164 : 416} y={phone ? 82 : 160} class="small strong">{t('WITH MICROBATCHES', 'microbatch 重叠')}</text>
         {#each [0, 1] as stage}
-          {@const rowY = 140 + stage * 50}
-          <text x={phone ? 34 : 46} y={rowY + 45} class="tiny">S{stage}</text>
+          {@const rowY = (phone ? 66 : 140) + stage * (phone ? 24 : 50)}
+          <text x={phone ? 18 : 46} y={rowY + (phone ? 33 : 45)} class="tiny">S{stage}</text>
           {#each serialSlotIds as slot}
             {@const state = serialFinalState(stage, slot)}
-            {@const x = (phone ? 52 : 76) + slot * (phone ? 25 : 30)}
-            <rect data-compare-serial={`${stage}-${slot}`} data-state={state} x={x} y={rowY + 55} width={phone ? 21 : 26} height="32" rx="3" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
-            <text x={x + (phone ? 10 : 13)} y={rowY + 77} text-anchor="middle" class="tiny" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{serialFinalValue(stage, slot)}</text>
+            {@const x = (phone ? 38 : 76) + slot * (phone ? 14 : 30)}
+            <rect data-compare-serial={`${stage}-${slot}`} data-state={state} x={x} y={rowY + (phone ? 20 : 55)} width={phone ? 12 : 26} height={phone ? 18 : 32} rx="3" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + (phone ? 6 : 13)} y={rowY + (phone ? 33 : 77)} text-anchor="middle" class="tiny" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{serialFinalValue(stage, slot)}</text>
           {/each}
         {/each}
-        <text x={phone ? 34 : 46} y={phone ? 285 : 285} class="small strong">{C.serialSlots}t · {C.serialCapacity - C.usefulJobs} {t('idle cells', '格空闲')}</text>
+        <text x={phone ? 18 : 46} y={phone ? 146 : 285} class="small strong">{C.serialSlots}t · {C.serialCapacity - C.usefulJobs} {t('idle', '格空闲')}</text>
         {#each [0, 1] as stage}
-          {@const rowY = (phone ? 380 : 140) + stage * 50}
-          <text x={phone ? 34 : 416} y={rowY + 45} class="tiny">S{stage}</text>
+          {@const rowY = (phone ? 66 : 140) + stage * (phone ? 24 : 50)}
+          <text x={phone ? 164 : 416} y={rowY + (phone ? 33 : 45)} class="tiny">S{stage}</text>
           {#each pipelineSlotIds as slot}
             {@const state = pipelineFinalState(stage, slot)}
             {@const group = slot - stage}
-            {@const x = (phone ? 52 : 416) + slot * (phone ? 25 : 30)}
-            <rect data-compare-pipeline={`${stage}-${slot}`} data-state={state} x={x} y={rowY + 55} width={phone ? 21 : 26} height="32" rx="3" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
-            <text x={x + (phone ? 10 : 13)} y={rowY + 77} text-anchor="middle" class="tiny" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{state === 'compute' ? D.microbatches[group] : '·'}</text>
+            {@const x = (phone ? 184 : 446) + slot * (phone ? 14 : 30)}
+            <rect data-compare-pipeline={`${stage}-${slot}`} data-state={state} x={x} y={rowY + (phone ? 20 : 55)} width={phone ? 12 : 26} height={phone ? 18 : 32} rx="3" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + (phone ? 6 : 13)} y={rowY + (phone ? 33 : 77)} text-anchor="middle" class="tiny" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{state === 'compute' ? D.microbatches[group] : '·'}</text>
           {/each}
         {/each}
-        <text x={phone ? 34 : 416} y={phone ? 525 : 285} class="small strong">{C.pipelineSlots}t · {C.pipelineIdle} {t('idle cells', '格空闲')}</text>
-        <text x={phone ? 34 : 416} y={phone ? 555 : 315} class="tiny" opacity={phase >= 2 ? 1 : 0}>{t('A finishes at 2t · B, C, D add 1t each', 'A 用 2t 走完 · B、C、D 各加 1t')}</text>
+        <text x={phone ? 164 : 416} y={phone ? 146 : 285} class="small strong">{C.pipelineSlots}t · {C.pipelineIdle} {t('idle', '格空闲')}</text>
+        <text x={W / 2} y={phone ? 164 : 315} text-anchor="middle" class="tiny" opacity={phase >= 2 ? 1 : 0}>{phone ? t('A ends at 2t · B, C, D add 1t → 5t', 'A 到 2t 走完 · B、C、D 各加 1t → 5t') : t('A finishes at 2t · B, C, D add 1t each', 'A 用 2t 走完 · B、C、D 各加 1t')}</text>
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-          <text data-compare-useful x={W / 2} y={phone ? 630 : 430} text-anchor="middle" class="result">{C.microbatches} {t('groups', '组')} × {D.stageCount} {t('stages', '段')} = {C.usefulJobs} {t('useful jobs', '份有效工作')}</text>
+          <text data-compare-useful x={W / 2} y={phone ? 182 : 420} text-anchor="middle" class="result">{C.microbatches} {t('groups', '组')} × {D.stageCount} {t('stages', '段')} = {C.usefulJobs} {t('useful jobs', '份有效工作')}</text>
         </g>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-          <text data-compare-times x={W / 2} y={phone ? 680 : 480} text-anchor="middle" class="result">{C.microbatches} × 2t = {C.serialSlots}t · ({C.microbatches} + 2 − 1)t = {C.pipelineSlots}t</text>
+          <text data-compare-times x={W / 2} y={phone ? 200 : 465} text-anchor="middle" class="result">{C.microbatches} × 2t = {C.serialSlots}t · ({C.microbatches} + 2 − 1)t = {C.pipelineSlots}t</text>
         </g>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <text data-compare-ratio x={W / 2} y={phone ? 730 : 535} text-anchor="middle" class="result">{t('ideal time ratio', '理想耗时比')} = {C.serialSlots}t ÷ {C.pipelineSlots}t = {C.idealTimeRatio}</text>
+          <text data-compare-makespan x={W / 2} y={phone ? 218 : 505} text-anchor="middle" class="small">{t('whole-batch makespan = first start → last finish', '整批 makespan = 首次开始 → 最后完成')}</text>
+          <text data-compare-ratio x={W / 2} y={phone ? 236 : 540} text-anchor="middle" class="result">{t('makespan ratio', 'makespan 比')} = {C.serialSlots}t ÷ {C.pipelineSlots}t = {C.idealTimeRatio}</text>
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text data-compare-bubble x={W / 2} y={phone ? 775 : 585} text-anchor="middle" class="result">{t('pipeline idle ÷ total', '流水线空闲 ÷ 总格数')} = {C.pipelineIdle} ÷ {C.pipelineCapacity} = 20%</text>
-          <text x={W / 2} y={phone ? 807 : 615} text-anchor="middle" class="small">{t('total = 2 × 5 = 10 stage-slots', '总格数 = 2 × 5 = 10 个 stage 格')}</text>
+          <text data-compare-bubble-capacity x={W / 2} y={phone ? 254 : 590} text-anchor="middle" class={phone ? 'small' : 'result'}>{t(`idle cells ÷ all ${C.pipelineCapacity} stage-slots`, `空闲格 ÷ 全部 ${C.pipelineCapacity} 个 stage 格`)} = {C.pipelineIdle} ÷ {C.pipelineCapacity} = {C.bubbleRatio * 100}%</text>
+          <text data-compare-bubble-work x={W / 2} y={phone ? 272 : 630} text-anchor="middle" class={phone ? 'small' : 'result'}>{t(`idle cells ÷ ${C.usefulJobs} useful cells`, `空闲格 ÷ ${C.usefulJobs} 格有效工作`)} = {C.pipelineIdle} ÷ {C.usefulJobs} = {C.idleToWorkRatio * 100}%</text>
         </g>
       {/if}
 

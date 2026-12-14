@@ -39,14 +39,14 @@ Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang
 
 ## Step 2 · Without overlap: eight slots
 
-**One sentence.** Four request groups take eight slots when only one group may occupy the pipeline.
+**One sentence.** Four request groups take eight slots in a constructed, fully serial baseline.
 
 ### On the stage
 
 - The order is `A@S0 → A@S1 → B@S0 → B@S1 → C@S0 → C@S1 → D@S0 → D@S1`. S0 and S1 are the two PP stages from Step 1.
 - Each phase reveals one time slot. One cell turns blue with its group letter while the other stage's cell becomes grey.
 - The two rows have eight slots each, sixteen stage-slots in total. Eight cells compute and eight are idle.
-- This is a constructed no-overlap baseline. It is not a claim that SGLang's normal PP scheduler uses this schedule.
+- The title and footnote label this a constructed, fully serial baseline. It is not a claim that SGLang's normal PP scheduler uses this schedule.
 
 ### Formula and symbols
 
@@ -154,43 +154,42 @@ Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang
 
 ## Step 5 · Same work, less ideal time
 
-**One sentence.** The ideal pipeline cuts the constructed schedule from eight slots to five while preserving all eight jobs.
+**One sentence.** The ideal pipeline cuts the constructed whole-batch makespan from eight slots to five while preserving all eight jobs.
 
 ### On the stage
 
 - The left and right grids use the same cell width and contain the same eight useful jobs. Here t is one stage computation slot. The serial schedule takes 8t; the pipeline takes 5t.
-- Beside the pipeline, A finishes after 2t and B, C and D each add 1t. This derives the `(4 + 2 − 1)t` formula from the visible grid.
-- The first revealed line derives the eight useful jobs. The next lines derive the two durations and the ideal ratio 1.6.
-- The last line names the bubble denominator: two idle cells divided by ten total pipeline stage-slots gives 20%.
-- The footnote excludes a performance claim. The number 1.6 is arithmetic on this grid, not a measured speedup.
+- A finishes after 2t and B, C and D each add 1t. This derives the `(4 + 2 − 1)t` formula from the visible grid.
+- Whole-batch makespan runs from the first group's start to the last group's finish. The revealed lines derive the two durations and their ratio, `8t ÷ 5t = 1.6`.
+- The last two lines keep the same two idle cells but change the denominator. Two divided by all ten stage-slots gives 20%; two divided by eight useful compute cells gives 25%.
+- The footnote limits the claim twice: 1.6 compares whole batches, not one request's latency, and it is not a measurement.
 
 ### Formula and symbols
 
-$$T_{\mathrm{serial}}=MPt,\qquad T_{\mathrm{pipe}}=(M+P-1)t,\qquad R=\frac{T_{\mathrm{serial}}}{T_{\mathrm{pipe}}},\qquad B=\frac{I_{\mathrm{pipe}}}{C_{\mathrm{pipe}}}$$
+$$T_{\mathrm{serial}}=MPt,\qquad T_{\mathrm{pipe}}=(M+P-1)t,\qquad R=\frac{T_{\mathrm{serial}}}{T_{\mathrm{pipe}}}$$
+
+$$B_{\mathrm{capacity}}=\frac{I_{\mathrm{pipe}}}{C_{\mathrm{pipe}}},\qquad B_{\mathrm{work}}=\frac{I_{\mathrm{pipe}}}{MP}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $M$ | Microbatches | Four |
 | $P$ | PP stages | Two |
 | $t$ | One stage computation for one group | One slot in the constructed assumptions |
-| $R$ | Serial time divided by pipeline time | Ideal time ratio, not a benchmark |
-| $B$ | Bubble share of total stage capacity | Idle cells divided by all stage-slots |
+| $R$ | Serial makespan divided by pipeline makespan | Whole-batch ratio, not per-request latency or a benchmark |
+| $B_{\mathrm{capacity}}$ | Idle share of total stage capacity | Idle cells divided by all stage-slots |
+| $B_{\mathrm{work}}$ | Idle cells relative to useful work | Idle cells divided by useful compute cells |
 
 ### The numbers on the stage
 
 $$T_{\mathrm{serial}}=4\times2t=8t,\qquad T_{\mathrm{pipe}}=(4+2-1)t=5t$$
 
-$$R=\frac{8t}{5t}=1.6,\qquad B=\frac{10-8}{10}=\frac{2}{10}=20\%$$
+$$R=\frac{8t}{5t}=1.6,\qquad B_{\mathrm{capacity}}=\frac{2}{10}=20\%,\qquad B_{\mathrm{work}}=\frac{2}{8}=25\%$$
 
-The two times cancel the common $t$. The bubble percentage does not divide by useful work; its denominator is all ten stage-slots.
-
-### Derived · not drawn
-
-Some pipeline texts divide idle stage time by useful computation time instead. With this grid, that different denominator gives $(P-1)/M=1/4=25\%$. It answers a different question and is not the 20% shown on this slide.
+The two times cancel the common $t$. Both bubble shares count the same two idle cells. The 20% denominator is all ten stage-slots; the 25% denominator is eight useful compute cells. They answer different questions.
 
 ### Background
 
-The comparison changes scheduling only. Weights, model layers, useful jobs and the one-slot stage cost stay fixed. Communication, CPU work, kernel efficiency and stage imbalance are excluded, so the ratio cannot predict a real serving speedup.
+The comparison changes scheduling only. Weights, model layers, useful jobs and the one-slot stage cost stay fixed. Communication, CPU work, kernel efficiency and stage imbalance are excluded. The ratio describes this whole batch's constructed schedule and cannot predict a real serving speedup or lower latency for one request.
 
 ### Next
 

@@ -14,6 +14,21 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/omni132-step5/zh-390-direct-p4.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元 Omni-133；本地页 `http://localhost:4922/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=5`（server 轮末关闭）。
 
+## lane k2 · 2026-12-14 14:43 · ML-178 Ch.30 Steps 2／5：分清基线、整批耗时与两个分母
+
+- **起点与范围**：HEAD＝`e072842c`，工作树干净。ML-177 的提交仍待协调复审，因此本轮取最老合格项 **ML-178 / Ch.30 Steps 2、5**，不重复返工 ML-177，也不改其他书或 `.bot/memory/`。类型为「修旧」，ML-178 保持开放，下一单元 ML-179。
+- **内容修复**：Step 2 的标题和脚注明确完全串行 baseline 是构造例。Step 5 把整批 makespan 定义为首次开始到最后完成，保留 `8t ÷ 5t = 1.6`，并明确它不是单请求延迟改善或实测结果。台上同数两格空闲分别除以全部十个 stage 格和八格有效工作，得到 `2 ÷ 10 = 20%` 与 `2 ÷ 8 = 25%`。共享 numbers 新增 `idleToWorkRatio` 及算术断言，双语 deep、MDX、transcript 同步。
+- **手机同一比较**：Step 2 压缩为 280-unit 网格，保留八片顺序、十六格、逐相揭示、计数和问题。Step 5 改为同屏双网格，两个网格统一 width 12、pitch 14，保留八份有效工作、两种耗时、makespan 和两种分母；phoneH 为 308。全矩阵手机 controls 最大底边 **842.078125 < 844**，最低可见 SVG 字 **11.2984 CSS px**。
+- **独立冷审整改**：general reviewer 初审 Step 2 GO、Step 5 NO-GO，指出手机 serial width 12／pipeline width 18 违背同尺度声明。统一手机 width 和 pitch 后，同一 reviewer 终审两步均 **GO、12/12、24/24、内容洞 0**。R1 分别为「A 走完两张 GPU 才轮到 B，所以四组有八格工作和八格空闲」与「同样八份工作，重叠后整批从 8t 变 5t；两格空闲占总格 20%，占有效工作 25%」。该结果是作者材料，不转成协调 verdict，真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml178-audit/report.json` 为 **26 entries、136 stage states（含 4 reduced）、110/110 机制相变、failures=[]**，覆盖英中桌面、英中三宽、direct、前步进入和 reduced motion；逐相检查构造基线、分母、单请求边界、同宽同距、ARIA、文字几何与手机 controls。Steps 2／5 的 drawer 各 **8 states、failures=[]**，见 `.bot/out/ml178-deep-s2/report.json` 和 `ml178-deep-s5/report.json`。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `a28f743ad7e86e3f6bb052b554b34ea3f2a20cbd55336d65f7eb6f80448ac176`；本章英文及 Steps 2／5 中文 360／390／430 px mobile 均 **no layout breaks**；两步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml178-audit/s5-zh-390-direct-p4.png`，同目录有两步首末相和 reduced 图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4874 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-178 的 Ch.30 Steps 2／5，标明构造串行基线，分清整批 makespan 与 `20%`／`25%` 的分母。
+独立冷审发现手机格宽不一致，已统一 width 12、pitch 14；终审两步均 GO，12/12、24/24、0 内容洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；26 组入口、136 组舞台与 16 组 drawer 状态零失败。
+截图 `.bot/out/ml178-audit/s5-zh-390-direct-p4.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 ML-179；本地页 `http://localhost:4874/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=5`（server 轮末关闭）。
 ## lane k2 · 2026-12-14 13:09 · ML-177 Ch.30 Step 7：同一批请求拆成更小的 microbatch
 
 - **范围**：本提交只修 **ML-177 / Ch.30 Steps 6→7**，不改其他书或 `.bot/memory/`。Step 6 的交棒改问更小 microbatch；Step 7 的四个请求组 microbatch 拆成八个更小 microbatch，明确 `A = A1 + A2`，每个蓝框都不是时间片。双语 deep 和 MDX 同步，交接仍从 4 次变 8 次，每次工作量减半。
