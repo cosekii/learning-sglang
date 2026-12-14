@@ -68,13 +68,14 @@ Route construction and terminal stages: `sglang_omni/models/qwen3_omni/config.py
 
 Once audio activates the talker, its GPU placement changes the first audio wait.
 
-## Step 3 · Put first audio and request end on explicit rulers
+## Step 3 · Two TP ranks, then explicit rulers
 
-> **In one line:** At concurrency eight, one seconds ruler compares start, first audio and request end; at concurrency one, an index ruler preserves the relative-only total-time evidence.
+> **In one line:** TP2 runs one thinker through two processes on GPUs 4 and 5; only the talker moves to GPU 2, and each workload uses a labelled ruler.
 
 ### On the stage
 
-- The public H200 experiment splits the thinker across GPU 4 and GPU 5. Code2wav stays with the thinker process on GPU 5. The shared talker uses GPU 4 and waits for the current thinker turn; the isolated talker moves to GPU 2.
+- The public H200 experiment uses TP2: two TP processes run one thinker together, not two thinkers. Rank 0 is the leader on GPU 4 and rank 1 is the follower on GPU 5. Only the leader accepts external requests and sends results to other stages. The follower reads work through the internal work queue and has no external I/O on this slide. This is the same route as Omni Ch. 2 Step 9; later exchanges of partial results are not drawn.
+- Code2wav stays with rank 1 on GPU 5. The shared talker uses GPU 4 and waits for the current thinker turn; only the talker moves to GPU 2 for isolation. Both TP ranks and code2wav keep their positions. Step 7's `r0/r1` belong to talker + code2wav replica pairs, not these TP ranks.
 - First audio is the first returned audio chunk, not proof of acoustic playback. The p90 marker has 90% of measured waits at or below it; p50 has 50%. Each marker is the mean of two measured summary values. The p90 and p50 markers do not identify one request's trace.
 - The concurrency-8 rows share a 0–11 second ruler. Both start at zero. The mean-of-two p90 first-audio markers are 2.680 and 1.439 seconds. The mean-of-two p50 request-end markers are 10.0475 and 9.1875 seconds. These end markers use end-to-end latency, the time from request start to request completion.
 - The concurrency-1 panel uses a separate 0–120 index ruler, with shared = 100 for each metric. First audio falls to index 70.5, from a mean of 0.4885 to 0.3445 seconds. Request end rises to index 114–117. The source does not publish the absolute single-stream total seconds, so the stage does not place that total on a seconds ruler.
@@ -138,7 +139,7 @@ The two workloads deliberately use different, labelled rulers. The chapter does 
 
 PR #1235 reports 16 requests per arm at concurrency 8, interleaved arms and one server running at a time. Its table supplies the four p90 first-audio values and the four p50 end-to-end values used above. It also reports the single-stream TTFA pairs and the relative 14–17% total-time increase. For these benchmark rows, the PR does not report successful/total counts, non-empty sample counts or null/infinity handling; the single-stream sample count is also not reported. The separate 8/8 smoke test is not substituted for those missing boundaries.
 
-The two p50 end-to-end changes are −11.0% and −6.1%. Both directions agree, but PR #1235 places each delta inside the host's calibrated 10–30% noise band. The stage preserves that caveat instead of claiming a firm end-to-end win. The pinned tuning guide publishes the rounded ranges and the same measurement boundary (`docs/cookbook/qwen3_omni/tuning.md:52-69`). These are H200, thinker-TP2 public experiments. Step 10's TP1 plan is a different topology and needs its own A/B comparison.
+The two p50 end-to-end changes are −11.0% and −6.1%. Both directions agree, but PR #1235 places each delta inside the host's calibrated 10–30% noise band. The stage preserves that caveat instead of claiming a firm end-to-end win. The pinned tuning guide publishes the rounded ranges and the same measurement boundary (`docs/cookbook/qwen3_omni/tuning.md:52-69`). The TP route follows Omni Ch. 2 Step 9 and `sglang_omni/pipeline/mp_runner.py:449-530`, `stage_workers.py:886-903`, and `docs/developer_reference/config.md:369-381`. Only the internal work queue is shown; the model's later partial-result exchanges are outside this slide. These are H200, thinker-TP2 public experiments. Step 10 instead starts with TP1, one thinker process. That is a different topology: the TP2 measurements do not show whether TP1 is better, so Step 10 needs a new A/B comparison.
 
 ### Next
 

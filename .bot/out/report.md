@@ -15,6 +15,25 @@
 EVAL sequential 冷读：R1 可复述，易读 12/12、评分 24/24、内容洞 0；动画两态 phase 2／4 已用探针记录，截图在 `/tmp/ls-d-shots/`。
 build 137、transcript 9 steps、英中三宽 mobile、Step 3 zh 字号门、zh／deep-check、readability 全过；已推 `origin/tutorials`，下一单元 Voxt-154。
 
+## lane k1 · 2026-12-14 08:25 · Omni-130 Ch.13 Step 3：两个 TP 进程怎样共同运行一个 thinker
+
+- **起点与范围**：HEAD＝`6391a013`，工作树干净；Omni-129 已被协调人接受，本轮只修 **Omni-130 / Ch.13 Step 3**，不改其他步、其他书或 `.bot/memory/`。改动为本章组件、双语 deep、双语出处、生成 transcript 和本报告；`src/omni/numbers.ts` 未改。类型为「修旧」。两个非阻塞 P2 观察留到后续 P2 pass，本单元不做。Omni-130 保持开放，下一单元 Omni-131。
+- **TP2 与请求路线**：台上直接写 `TP2 = 2 processes: rank 0 leader + rank 1 follower, one thinker`。rank 0 在 GPU 4，只有 leader 接收外部请求并把结果发给其他 stage；rank 1 在 GPU 5，follower 从内部工作队列读活，本页没有外部 I/O。沿用 Omni Ch. 2 Step 9 的既定词汇与 `mp_runner.py:449-530`，没有展开模型后续部分结果交换。
+- **实验拓扑与命名**：手机、桌面和末相都保留 H200、两个 TP rank、code2wav 固定 GPU 5、talker 从 GPU 4 移到 GPU 2。中文使用自然语序和「之前／现在」，不再出现 `2 TP 个进程`。Step 3 不再使用裸 `r0/r1`；双语 deep 另写明 Step 7 的 `r0/r1` 是 talker + code2wav 副本对，避免与 TP rank 混淆。
+- **TP1 边界**：caption、台上脚注和 deep 均说明 Step 10 改用 TP1，也就是一个 thinker 进程。TP2 的测量不能证明 TP1 更好，Step 10 必须重新做 A/B。Omni-129 已接受的秒尺、指数尺、原始测量、样本边界与 10–30% 噪声带保持原样。
+- **独立复审**：explore 首轮 **NO-GO**，指出缺少 leader／follower／内部工作队列与 leader-only 外部 I/O、中文语序错误、裸 `r0/r1` 与 replica 身份冲突。逐项修复并把路线、中文标签、末相连续性及裸 ID 反例加入审计后，同一 reviewer 终审 **GO、no must-fix**。儿童式复述为「两个程序一起当一个 thinker：leader 收请求并返回答案，follower 从队列拿活，只有 talker 换卡」。作者记录本步 R1–R6 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**，不转成协调 verdict；真人儿童冷读未运行，finding 不自行关闭。
+- **动画与 drawer 矩阵（`.bot/out/omni130-audit/report.json`）**：**14 stage entries、50 stage states、8 deep entries、2 reduced states，M=1/S=0/F=0/X=0、failures=[]，机制相变 36/36**。覆盖双语桌面、英文 390、中文 360／390／430、direct、Step 2→3 和 reduced motion；逐相核对 H200、leader／follower／queue、GPU 4／5／2、TP1 重测边界、秒尺与指数尺几何、ARIA、文本出界／重叠和 replica ID 反例。最低可见 SVG 字 **10.7604167 CSS px**，手机 controls 最大底边 **843.078125 < 844**。八组 drawer 的公式、表格、焦点、Tab／Esc 和横溢检查全过。
+- **负控**：`NEGATIVE=1` 改错 shared 首音期望，14 个终态全部报尺度错误并以 **exit=1** 结束，证据在 `.bot/out/omni130-audit-negative/report.json`；`STATIC_MECHANISM=1` 抹平相变，产生 **36 failures、exit=1**，证据在 `.bot/out/omni130-audit-static-negative/report.json`。审计还在采集后复查相位，避免循环回卷把末相误采成 phase 0。
+- **硬门**：build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `f139403c56508394c5a4fd601282bdc9060c28752be77ed423b73192dc4a917f`；Step 3 英中 360／390／430 px mobile 均 **no layout breaks**；readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **来源与边界**：公开 PR #1235 的 H200／TP2 拓扑；Omni Ch. 2 Step 9 及 `sglang_omni/pipeline/mp_runner.py:449-530`、`stage_workers.py:886-903`、`docs/developer_reference/config.md:369-381` 的 leader／follower 路线；`docs/cookbook/qwen3_omni/tuning.md:52-69`。没有运行真实模型、GPU 或部署 benchmark。
+- **图像与环境**：代表图 `.bot/out/omni130-audit/s3-en-desktop-direct-p5.png`，同目录有各入口、中文手机和 drawer 图。当前模型不能读取 PNG，未目检或声称视觉通过；独立 reviewer 核对源码、transcript、DOM 和公开来源。真人目检、真人儿童冷读和全站回归未运行。使用本树已有本地 `node_modules`。自起 4331 dev server 和本轮 Chrome 均在收尾关闭。复看运行 `npx astro dev --background --port 4331`，打开 `http://localhost:4331/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=3`。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-130 的 Ch.13 Step 3，讲清 TP2 的 rank 0 leader 对外收发、rank 1 follower 读内部工作队列，两个进程共同运行一个 thinker。
+独立复审三项 NO-GO 已修，终审 GO；作者记录 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；14 组矩阵、8 组 drawer、2 组 reduced 零失败，机制相变 36/36。
+负控 14 个尺度失败与 36 个静态失败均 exit=1；截图 `.bot/out/omni130-audit/s3-en-desktop-direct-p5.png`，PNG 目检和真人儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4331/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=3`（server 已关，复看命令见上）。下一单元 Omni-131。
+
 ## lane k1 · 2026-12-14 07:40 · Omni-129 Ch.13 Step 3：首音与结束各自共用一把尺
 
 - **起点与范围**：HEAD＝`33714470`，工作树干净；上一单元已推 Omni-128，本轮只修 **Omni-129 / Ch.13 Step 3**，不改其他步、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript 和本报告。类型为「修旧」。Omni-129 保持开放，下一单元 Omni-130。

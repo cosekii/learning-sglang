@@ -27,6 +27,11 @@
     STREAM_E2E_P50_ALONE_RUNS_S,
     STREAM_E2E_RULER_S,
     QWEN_PLACEMENT_CONCURRENCY,
+    QWEN_MEASURED_THINKER_GPU_IDS,
+    QWEN_MEASURED_THINKER_TP_SIZE,
+    QWEN_MEASURED_CODE2WAV_GPU_ID,
+    QWEN_MEASURED_SHARED_TALKER_GPU_ID,
+    QWEN_MEASURED_ISOLATED_TALKER_GPU_ID,
     QWEN_SINGLE_STREAM_TTFA_SHARED_RUNS_S,
     QWEN_SINGLE_STREAM_TTFA_ALONE_RUNS_S,
     QWEN_SINGLE_STREAM_TTFA_SHARED_S,
@@ -82,6 +87,8 @@
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const [thinkerRank0Gpu, thinkerRank1Gpu] = QWEN_MEASURED_THINKER_GPU_IDS;
+  const measuredTp = `TP${QWEN_MEASURED_THINKER_TP_SIZE}`;
   const steps = [{
     caption: 'One image-and-audio request produces text through six stages in one process. Text-only limits output, not input.',
     captionZh: '同一条图像＋声音请求经过 6 个 stage，在同一进程输出文字。text-only 只限定输出，不限定输入。',
@@ -89,8 +96,8 @@
     caption: 'A speech server skips the talker for text-only requests. Adding audio to output modalities sends the request through talker and code2wav.',
     captionZh: '语音服务器处理纯文字请求时，会跳过 talker。要声音才继续走 talker 和 code2wav。',
   }, {
-    caption: 'One ruler places request start, first audio and request end for both placements. At c=1, first audio improves but total time rises 14–17%.',
-    captionZh: '8 路并发共用一把秒尺，标出开始、首音和结束。单请求首音更早，总耗时却增加 14–17%。',
+    caption: `${measuredTp}: two processes, one thinker on GPUs ${thinkerRank0Gpu} and ${thinkerRank1Gpu}; talker moves to GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}. Each workload uses one labelled ruler; Step 10's TP1 start needs new measurements.`,
+    captionZh: `${measuredTp}：两个进程在 GPU ${thinkerRank0Gpu}、${thinkerRank1Gpu} 跑一个 thinker；talker 移到 GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}。两种负载各用一把尺；第 10 步 TP1 必须重测。`,
   }, {
     caption: 'This config has no explicit AR fraction. Its thinker declares 78%, subtracts 5 percentage points, and keeps 73% for AR.',
     captionZh: '这份配置没有显式 AR 比例。78% 减 5 个百分点，AR 得 73%。',
@@ -375,37 +382,42 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Default: ["text"] · text-only audio request: no audio', '默认 ["text"] · 纯文字服务器不返回声音') : t('The public request default is ["text"]. A text-only server returns no audio for an audio request.', '公开请求默认 ["text"]；向纯文字服务器请求声音，也不会返回声音。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Both accept text, image, audio and video input.', '两种服务器都能输入文字、图像、声音和视频。') : t('Both server modes accept text, image, audio and video input.', '两种服务器都能输入文字、图像、声音和视频。')}</text>
       {:else if step === 2}
-        <text x={phone ? 15 : 20} y={phone ? 24 : 24} class="rowlabel">{t(phone ? '2/5 · PLACEMENT · START → FIRST AUDIO → END' : '2 of 5 · PLACEMENT · START → FIRST AUDIO → REQUEST END', phone ? '2/5 · 摆卡 · 开始 → 首音 → 结束' : '2/5 · 摆卡 · 开始 → 首音 → 请求结束')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 24 : 24} class="rowlabel">{t(phone ? 'H200 · 2/5 · PLACEMENT · TP2 + RULERS' : '2 of 5 · PLACEMENT · START → FIRST AUDIO → REQUEST END', phone ? 'H200 · 2/5 · 摆卡 · TP2 + 两把尺' : '2/5 · 摆卡 · 开始 → 首音 → 请求结束')}</text>
         <text x={phone ? 15 : 20} y={phone ? 40 : 49} class="tag">p90 = 90% {t('at/below', '不超过')} · p50 = 50% {t('at/below', '不超过')}</text>
-        <text x={phone ? 15 : 20} y={phone ? 56 : 72} class="tag">{t('mean of 2 runs · summary markers, not one request trace', '两次测量的均值 · 汇总标记，不是同一条请求轨迹')}</text>
+        {#if phone}
+          <text x="15" y="56" class="tag">{t(`${measuredTp} = rank 0 leader + rank 1 follower, one thinker`, `${measuredTp} = rank 0 leader 与 rank 1 follower 共同运行一个 thinker`)}</text>
+        {:else}
+          <text x="20" y="72" class="tag">{t(`H200 · ${measuredTp} = 2 processes: rank 0 leader + rank 1 follower, one thinker · leader external I/O + follower work queue`, `H200 · ${measuredTp} = 两个进程：rank 0 leader 与 rank 1 follower 共同运行一个 thinker · leader 对外 + follower 读工作队列`)}</text>
+        {/if}
         <line x1={phone ? 15 : 20} y1={phone ? 73 : 87} x2={phone ? 27 : 32} y2={phone ? 73 : 87} stroke="var(--accent)" stroke-width="3" />
         <text x={phone ? 32 : 38} y={phone ? 76 : 90} class="tag">{t('first audio', '首音')}</text>
         <line x1={phone ? 103 : 114} y1={phone ? 73 : 87} x2={phone ? 115 : 126} y2={phone ? 73 : 87} stroke="var(--gen)" stroke-width="3" />
         <text x={phone ? 120 : 132} y={phone ? 76 : 90} class="tag">{t('total-time increase', '总耗时增加')}</text>
         {#if phone}
-          <text x="15" y="90" class="tag">{phase < 3 ? 'shared: GPU 4 thinker + talker · GPU 5 thinker + code2wav' : 'before: GPU 4 thinker + talker · GPU 5 thinker + code2wav'}</text>
-          <text x="15" y="105" class="tag strong" fill={phase === 1 ? 'var(--eos)' : 'var(--text)'}>{phase < 3 ? t(`next: talker→GPU2 · code2wav stays · ${phase === 0 ? 'ready' : phase === 1 ? 'waits' : 'runs'}`, `随后：talker→GPU2 · code2wav 不动 · ${phase === 0 ? '就绪' : phase === 1 ? '等待' : '运行'}`) : t('now: GPU2 isolated · GPU5 code2wav · TP2 same', '现在：GPU2 独占 · code2wav 留在 GPU5 · TP2 不变')}</text>
+          <text x="15" y="90" class="tag">{phase < 3 ? t(`GPU ${thinkerRank0Gpu} leader: external in/out · GPU ${thinkerRank1Gpu} follower: work queue`, `GPU ${thinkerRank0Gpu} leader：对外收发 · GPU ${thinkerRank1Gpu} follower：内部工作队列`) : t(`before: GPU ${thinkerRank0Gpu} leader in/out · GPU ${thinkerRank1Gpu} follower queue`, `之前：GPU ${thinkerRank0Gpu} leader 对外 · GPU ${thinkerRank1Gpu} follower 队列`)}</text>
+          <text x="15" y="105" class="tag strong" fill={phase === 1 ? 'var(--eos)' : 'var(--text)'}>{phase < 3 ? t(`next: talker GPU${QWEN_MEASURED_SHARED_TALKER_GPU_ID}→GPU${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} · code2wav GPU${QWEN_MEASURED_CODE2WAV_GPU_ID} stays · ${phase === 0 ? 'ready' : phase === 1 ? 'waits' : 'runs'}`, `随后：talker GPU${QWEN_MEASURED_SHARED_TALKER_GPU_ID}→GPU${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} · code2wav 留在 GPU${QWEN_MEASURED_CODE2WAV_GPU_ID} · ${phase === 0 ? '就绪' : phase === 1 ? '等待' : '运行'}`) : t(`now: GPU${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} isolated · code2wav GPU${QWEN_MEASURED_CODE2WAV_GPU_ID} + ${measuredTp} stay`, `现在：GPU${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} 独占 · code2wav GPU${QWEN_MEASURED_CODE2WAV_GPU_ID} + ${measuredTp} 不动`)}</text>
         {:else}
           {#each [
             { x: 20, isolated: false },
             { x: 380, isolated: true },
           ] as panel}
             <rect x={panel.x} y="104" width="320" height="142" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x={panel.x + 14} y="128" class="tag strong">{panel.isolated ? t(phase >= 3 ? 'TALKER ISOLATED' : 'COMPARE: START SHARED', phase >= 3 ? 'TALKER 独占' : '对照：先共用') : t('TALKER SHARES GPU 4', 'TALKER 共用 GPU 4')}</text>
-            <text x={panel.x + 14} y="153" class="tag">GPU 4 · thinker TP process</text>
-            <text x={panel.x + 14} y="177" class="tag">GPU 5 · thinker TP process + code2wav</text>
-            <text x={panel.x + 14} y="201" class="tag strong">{panel.isolated && phase >= 3 ? 'GPU 2 · talker_ar' : 'GPU 4 · talker_ar'}</text>
-            <text x={panel.x + 14} y="226" class="tag" fill={!panel.isolated && phase === 1 ? 'var(--eos)' : 'var(--muted)'}>{panel.isolated ? t('code2wav stays on GPU 5', 'code2wav 留在 GPU 5') : t(`talker: ${phase === 0 ? 'ready' : phase === 1 ? 'waits for thinker turn' : phase === 2 ? 'runs after thinker' : 'moves to GPU 2'}`, `talker：${phase === 0 ? '就绪' : phase === 1 ? '等 thinker 轮次' : phase === 2 ? 'thinker 后运行' : '移到 GPU 2'}`)}</text>
+            <text x={panel.x + 14} y="128" class="tag strong">{panel.isolated ? t(phase >= 3 ? 'TALKER ISOLATED' : 'COMPARE: START SHARED', phase >= 3 ? 'TALKER 独占' : '对照：先共用') : t(`TALKER SHARES GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID}`, `TALKER 共用 GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID}`)}</text>
+            <text x={panel.x + 14} y="153" class="tag">GPU {thinkerRank0Gpu} · TP rank 0 leader · external in/out</text>
+            <text x={panel.x + 14} y="177" class="tag">GPU {thinkerRank1Gpu} · TP rank 1 follower · work queue + code2wav</text>
+            <text x={panel.x + 14} y="201" class="tag strong">{panel.isolated && phase >= 3 ? `GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} · talker_ar` : `GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID} · talker_ar`}</text>
+            <text x={panel.x + 14} y="226" class="tag" fill={!panel.isolated && phase === 1 ? 'var(--eos)' : 'var(--muted)'}>{panel.isolated ? t(`code2wav stays on GPU ${QWEN_MEASURED_CODE2WAV_GPU_ID}`, `code2wav 留在 GPU ${QWEN_MEASURED_CODE2WAV_GPU_ID}`) : t(`talker: ${phase === 0 ? 'ready' : phase === 1 ? 'waits for thinker turn' : phase === 2 ? 'runs after thinker' : `moves to GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}`}`, `talker：${phase === 0 ? '就绪' : phase === 1 ? '等 thinker 轮次' : phase === 2 ? 'thinker 后运行' : '移到 GPU 2'}`)}</text>
           {/each}
         {/if}
 
         <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 450ms">
-          <text x={phone ? 15 : 20} y={phone ? 120 : 274} class="rowlabel">c={QWEN_PLACEMENT_CONCURRENCY} · {t(`SAME 0–${STREAM_E2E_RULER_S} s RULER · REQUEST START = 0`, `同一把 0–${STREAM_E2E_RULER_S} 秒尺 · 请求开始 = 0`)}</text>
+          <text x={phone ? 15 : 20} y={phone ? 120 : 274} class="rowlabel">{phone ? t(`c=${QWEN_PLACEMENT_CONCURRENCY} · 0–${STREAM_E2E_RULER_S} s · mean of 2 · not one trace`, `c=${QWEN_PLACEMENT_CONCURRENCY} · 同一 0–${STREAM_E2E_RULER_S} 秒尺 · 两次均值 · 非同一轨迹`) : t(`c=${QWEN_PLACEMENT_CONCURRENCY} · SAME 0–${STREAM_E2E_RULER_S} s RULER · REQUEST START = 0`, `c=${QWEN_PLACEMENT_CONCURRENCY} · 同一把 0–${STREAM_E2E_RULER_S} 秒尺 · 请求开始 = 0`)}</text>
+          {#if !phone}<text x="20" y="294" class="tag">{t('mean of 2 runs · summary markers, not one request trace', '两次测量的均值 · 汇总标记，不是同一条请求轨迹')}</text>{/if}
           {#each placementTimelines as row, i}
             {@const base = phone ? 150 : 318 + i * 88}
             {@const x0 = phone ? 15 + i * 140 : 130}
             {@const width = phone ? 125 : 540}
-            <text x={phone ? x0 : 20} y={base - 14} class="tag strong">{t(row.name, row.nameZh)}</text>
+            <text x={phone ? x0 : 20} y={base - (phone ? 14 : 5)} class="tag strong">{t(row.name, row.nameZh)}</text>
             <line data-c8-track={row.id} x1={x0} y1={base + 5} x2={x0 + width} y2={base + 5} stroke="var(--faint)" stroke-width="4" />
             <line data-c8-first={row.id} x1={x0} y1={base + 5} x2={x0 + timelineX(row.first, width)} y2={base + 5} stroke="var(--accent)" stroke-width="5" />
             <circle cx={x0} cy={base + 5} r="4" fill="var(--text)" />
@@ -455,7 +467,7 @@
           {#if !phone}<text x={W / 2} y="652" text-anchor="middle" class="tag strong" fill="var(--gen)">{t('thinker→talker crosses GPUs; this contributes to +14–17%', 'thinker→talker 跨 GPU 交接是 +14–17% 的部分原因')}</text>{/if}
         </g>
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('c=8:16/arm · c=1:count? · success/null/∞: unreported', 'c=8：16/组 · c=1：数量未知 · 成功/null/∞ 处理未报') : t('c=8: 16 requests/arm · c=1: sample count not reported · success and null/∞ handling not reported', 'c=8：每组 16 请求 · c=1：样本数未报 · 成功与 null/∞ 处理未报')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('p50 end: 10–30% noise · no finer split · TP1: A/B', 'p50 结束：10–30% 噪声带内 · 无更细分解 · TP1 另测') : t('PR #1235: p50 end deltas lie inside the 10–30% noise band · no finer split · TP1 needs A/B', 'PR #1235：p50 结束差值在 10–30% 噪声带内 · 无更细分解 · TP1 另测')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('p50: 10–30% noise · no finer split · Step 10 TP1: re-measure', 'p50：10–30% 噪声 · 无更细分解 · 第 10 步 TP1 重测') : t('PR #1235: p50 end deltas lie inside the 10–30% noise band · no finer split · Step 10 TP1 needs a new A/B', 'PR #1235：p50 结束差值在 10–30% 噪声带内 · 无更细分解 · 第 10 步 TP1 需重新 A/B')}</text>
       {:else if step === 3}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '2/5 · PLACEMENT · SPLIT THE THINKER SHARE' : '2 of 5 · PLACEMENT · ONE H100 SPLITS THE THINKER SHARE', phone ? '2/5 · 摆卡 · 拆分 THINKER 份额' : '2/5 · 摆卡 · 一张 H100 拆分 THINKER 份额')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">encoder reserve = {phone ? t('encoder headroom outside thinker AR', 'thinker AR 之外的 encoder 余量') : t('headroom for encoder work outside thinker AR', 'thinker AR 之外的 encoder 工作余量')}</text>
