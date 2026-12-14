@@ -4,7 +4,7 @@
 
 ### On the stage
 
-- `THIS BUILD` is `Voxt 2.0.3` with `no update feed`. The stage defines the feed as the update list the app reads to install; with none, it `cannot install itself`, so it `can only tell you`, and you download its dmg or open the release page.
+- `THIS BUILD` is `Voxt 2.0.3` with `no update feed`. The stage defines the feed as the update list the app reads to install; with none, it `cannot install itself`. The card then reads `you download the dmg: yes`, and the subtitle puts both halves together: `no feed: it can't install itself; you get the dmg`, so a reader sees that downloading still works and only self-installing is missing.
 - One arrow leaves the build for `GITHUB RELEASES`, the list of versions.
 - Two ways reach that list: `YOU ASK`, through `Check for Updates…`, which opens a dialog, and `ONCE A DAY`, a quiet background check that opens no window.
 - The closing strip says a newer version found is yours to install: you download its dmg.
@@ -35,6 +35,7 @@ What does the app read on GitHub, and what does it keep?
 - The draft is dropped first: a draft is a release nobody published yet.
 - The beta is dropped next, but only while the Beta updates setting is off. Turn it on and betas count. Both beta forms count: `-beta.N` and the merge beta `-beta.YYYYMMDD.N`.
 - `WHAT SURVIVES` keeps the stable entries and circles the highest number, `2.0.4`; an older release stays in the list, unused.
+- Below the box, a line states the tag rule in the open: `a tag needs voxt-v and three numbers`, with `three numbers: voxt-v2.0.4 ✓` and `two numbers: voxt-v2.0 ✗`. The two-number example and its count sit here, not only in a footnote, because they decide what survives.
 - A note sets the answer's size: at most 8 MB.
 
 ### The numbers on the stage

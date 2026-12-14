@@ -1,3 +1,24 @@
+## lane d · 2026-12-13 17:07 · Ch.43 Steps 1–2：把下载与「两个数字」的 tag 写进舞台正文；完整七问冷读英中全过，视觉 #4 仍开
+
+- **起点**：`51987cce`。上一段 15:50 的剩余是完整冷读 EN/ZH 在「下载」与 `voxt-v2.0` 两项未过；本轮只改 Ch.43 Steps 1–2 的舞台、双语 deep、MDX，不动其他章，不转 Ch.44。
+- **教程改动（真实教程）**：
+  - Step 1 副标题改为 `no feed: it can't install itself; you get the dmg`／「没有更新源：装不了自己；dmg 由你下载」，把「不能自己装」和「仍能下载」分开写；桌面版本卡补 `you download the dmg: yes`／「dmg 由你下载：可以」。原来只有脚注式的「can only tell you」。
+  - Step 2 把 tag 规则从脚注搬进正文：`a tag needs voxt-v and three numbers:` + `three numbers: voxt-v2.0.4 ✓  two numbers: voxt-v2.0 ✗`（桌面与手机各一行，红色只标丢掉的两数字例）。手机 `WHAT SURVIVES` 框下加同一规则，图例与脚注下移；脚注不再承担这一步的要点。
+  - ARIA 第 2 步补同一句；双语 deep 的 On the stage 同步这两处；MDX 第 1 步补「下载照样可以」。
+- **完整冷读（七问，只跑一次，同 prompt／同范围，原始 `.bot/out/d13-uc43-review/coldread.json`）**：EN 全对——Q1 下载 **Yes**、自装 **No**；Q4 `voxt-v2.0` **不留下，因为只有两个数字**；Q2/Q3/Q5/Q6/Q7 正确、QUESTIONS NONE。ZH 全对——「能，但要自己下载 dmg」「不能，要手动打开 dmg 安装」；`voxt-v2.0` **不会留下，只有两个数字**；其余正确、「无」。两个语言都不再把「不能自己装」答成「不能下载」。
+- **视觉 #4／#5（代理，未称通过）**：`vlm.json` 八组 #4 **三组 Yes（桌面 Step 2 英中、中文手机 Step 2）、五组 No**；#5 代理多把「红＝丢掉、蓝＝留下」的图例读成多义，工具与 computed 不符，**DOM／computed 颜色不转成视觉通过**。视觉 #4 仍开，Ch.43 保持 `ready:false`。
+- **硬门（临时 `ready:true`，跑完恢复；`git diff src/voxt/chapters.ts` 为零、`transcript/README.md` 已还原）**：build **136 页**；transcript **6 steps、0 flag**；`STEP=1`／`STEP=2 readability` **ok、0**；`deep-check 43` **ok**；`zh-check 43` **all clear**；`ONLY=43 mobile` 与 `STEP=1`／`STEP=2 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 通过。
+- **探针**：`d13-uc43-review.mjs` 重跑，**52 条断言通过**（采集身份门、终相门、颜色与文本断言）；断言集合本轮未变，`NEG=1` 的非零退出沿用 15:50 的同一脚本证据，本轮未重跑负控。
+- **环境**：dev server 4324（pid 23139）收尾已停；探针 Chrome 由脚本关闭。
+- **提交**：`[d] Put the download and the two-number tag on update-checks' stage`（组件、双语 deep、MDX、生成 transcript、探针证据、本报告），推 `origin/tutorials`。
+- **剩余**：视觉 #4（图能否脱离 caption 自解释）仍开；#5 代理不可作证；真人冷读与人工目检未跑；Ch.43 `ready:false`。
+
+**本轮总结（≤5 行）**：lane d 把 Ch.43 Step 1 的「不能自己装、但仍能下载」写进副标题和版本卡，把 Step 2 的 tag 规则（三个数字 vs 两个数字）从脚注搬到正文，双语 deep／MDX／ARIA 同步。
+完整七问冷读只跑一次：EN 与 ZH 现在都答对下载、`voxt-v2.0`、草稿、Beta 关／开与最终 2.0.4，均 `NONE／无`。
+视觉代理 #4 三 Yes 五 No，仍记开放；#5 代理与 computed 冲突，不称视觉通过，Ch.43 保持 `ready:false`。
+build 136、transcript 6 步 0 flag、readability 两步 0、deep／zh、整章与中文两步三宽 mobile、diff --check 全过，探针 52 条断言通过。
+已推新 `[d]` 提交；证据在 `.bot/out/d13-uc43-review/`，真人冷读与人工目检未跑。
+
 ## lane d · 2026-12-13 15:50 · Ch.43 补回完整冷读（七问）：记录 EN/ZH 未通过项；修 Step 1 颜色（蓝只留路线）；更正 #4 计数与 136 页
 
 - **更正 15:42 段**：那轮把冷读缩成四问，不能算同范围完整检查；并把 #4 数成「七组 No」、build 写成 135。三处都改。

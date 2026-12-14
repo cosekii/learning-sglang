@@ -44,8 +44,8 @@
     en: 'A card for this build reads no update feed and cannot install itself, joined by one arrow to a GitHub releases card. To the right two check cards appear: you ask, through Check for Updates, and once a day in the background. A footer says a newer version means you download its dmg.',
     zh: '一张卡写着这个版本没有更新源、装不了自己，一支箭头把它连到 GitHub 的发布清单卡。右边出现两张检查卡：「你点」走检查更新，「每天一次」在后台。页脚说明有新版本时你自己下载它的 dmg。',
   }, {
-    en: "A list of GitHub releases holds a draft, a beta and two stable versions. The draft is dimmed, then the beta, but the beta is skipped only while Beta updates is off; the stable with the highest number is selected, and the answer is capped at 8 MB.",
-    zh: '一张 GitHub 发布清单里有草稿、beta 和两个正式版。草稿先被压暗，然后是 beta；但 beta 只在 Beta 更新关着时跳过。最后选出号码最高的正式版，并注明回答最多 8 MB。',
+    en: "A list of GitHub releases holds a draft, a beta and two stable versions. The draft is dimmed, then the beta, but the beta is skipped only while Beta updates is off; the stable with the highest number is selected, and the answer is capped at 8 MB. A tag needs voxt-v and three numbers: voxt-v2.0.4 counts, voxt-v2.0 does not.",
+    zh: '一张 GitHub 发布清单里有草稿、beta 和两个正式版。草稿先被压暗，然后是 beta；但 beta 只在 Beta 更新关着时跳过。最后选出号码最高的正式版，并注明回答最多 8 MB。tag 要有 voxt-v 加三个数字：voxt-v2.0.4 算，voxt-v2.0 不算。',
   }, {
     en: `Two version pills, you run ${VOXT_UPDATE_RUNNING} and GitHub has ${VOXT_UPDATE_FOUND}, are compared number by number: major equal, minor equal, patch three below four, so the found one is newer. A side note puts ${VOXT_UPDATE_BETA} before ${VOXT_UPDATE_FOUND} because it is the same three numbers as an early build.`,
     zh: `两个版本胶囊，你跑 ${VOXT_UPDATE_RUNNING}，GitHub 上是 ${VOXT_UPDATE_FOUND}，逐个数比：大号相等，中号相等，小号三小于四，所以 GitHub 上那个更新。旁边注明 ${VOXT_UPDATE_BETA} 排在 ${VOXT_UPDATE_FOUND} 前面，因为它是同一组三个数字的提前版。`,
@@ -142,7 +142,7 @@
 
       {#if step === 0}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('TWO CHECKS, ONE CAN ONLY TELL', '两条检查，一个只会说')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('no feed: it cannot install itself', '没有更新源：它装不了自己')}</text>
+        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t("no feed: it can't install itself; you get the dmg", '没有更新源：装不了自己；dmg 由你下载')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="96" rx="9" style="fill:var(--bg)" stroke="var(--line)" />
@@ -187,7 +187,7 @@
           <text x="42" y="140" class="mono strong">Voxt {VOXT_UPDATE_RUNNING}</text>
           <text x="42" y="166" class="detail" style={phase >= 1 ? 'fill:var(--eos)' : 'fill:var(--muted)'}>{t('no update feed', '没有更新源')}</text>
           <text x="42" y="186" class="detail" style={phase >= 1 ? 'fill:var(--eos)' : 'fill:var(--muted)'}>{t('cannot install itself', '装不了新版本')}</text>
-          <text x="42" y="210" class="detail" style="fill:var(--muted)">{t('can only tell you', '只能告诉你')}</text>
+          <text x="42" y="210" class="detail">{t('you download the dmg: yes', 'dmg 由你下载：可以')}</text>
 
           <line x1="240" y1="159" x2="292" y2="159" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ucArrow)" />
 
@@ -244,12 +244,14 @@
             <text x="24" y="430" class="detail" style="fill:var(--accent)">{t(`highest wins: ${VOXT_UPDATE_FOUND}`, `最高者胜：${VOXT_UPDATE_FOUND}`)}</text>
           {/if}
 
-          <rect x="12" y="492" width="9" height="9" rx="1" style="fill:var(--accent)" />
-          <text x="26" y="500" class="legend">{t('kept', '留下')}</text>
-          <rect x="110" y="492" width="9" height="9" rx="1" style="fill:var(--eos)" />
-          <text x="124" y="500" class="legend">{t('dropped', '丢掉')}</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('a draft is unpublished; a beta is an early build', '草稿是还没发布的版本；beta 是提前的测试版')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('only voxt-v2.0.4-shaped; voxt-vjunk, voxt-v2.0 drop', '只留 voxt-v2.0.4 的形状；voxt-vjunk、voxt-v2.0 丢掉')}</text>
+          <text x="12" y="476" class="detail">{t('tag needs voxt-v + three numbers:', 'tag 要 voxt-v 加三个数字：')}</text>
+          <text x="12" y="494" class="detail"><tspan>{t('three: voxt-v2.0.4 ✓', '三个：voxt-v2.0.4 ✓')}</tspan><tspan style="fill:var(--eos)">{t('   two: voxt-v2.0 ✗', '   两个：voxt-v2.0 ✗')}</tspan></text>
+
+          <rect x="12" y="516" width="9" height="9" rx="1" style="fill:var(--accent)" />
+          <text x="26" y="524" class="legend">{t('kept', '留下')}</text>
+          <rect x="110" y="516" width="9" height="9" rx="1" style="fill:var(--eos)" />
+          <text x="124" y="524" class="legend">{t('dropped', '丢掉')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a draft is unpublished; a beta is an early build', '草稿是还没发布的版本；beta 是提前的测试版')}</text>
         {:else}
           <rect x="26" y="84" width="300" height="250" rx="9" style="fill:var(--bg)" stroke="var(--line)" />
           <text x="42" y="108" class="boxtitle">{t("GITHUB'S ANSWER", 'GITHUB 的回答')}</text>
@@ -273,11 +275,14 @@
             <text x="376" y="266" class="detail" style="fill:var(--muted)">{t('older releases stay in the list, unused', '更旧的版本还留在清单里，不用')}</text>
           {/if}
 
+          <text x="26" y="356" class="detail">{t('a tag needs voxt-v and three numbers:', 'tag 要有 voxt-v 加三个数字：')}</text>
+          <text x="26" y="378" class="detail"><tspan>{t('three numbers: voxt-v2.0.4 ✓', '三个数字：voxt-v2.0.4 ✓')}</tspan><tspan style="fill:var(--eos)">{t('   two numbers: voxt-v2.0 ✗', '   两个数字：voxt-v2.0 ✗')}</tspan></text>
+
           <rect x="26" y="402" width="9" height="9" rx="1" style="fill:var(--accent)" />
           <text x="40" y="410" class="legend">{t('kept', '留下')}</text>
           <rect x="120" y="402" width="9" height="9" rx="1" style="fill:var(--eos)" />
           <text x="134" y="410" class="legend">{t('dropped', '丢掉')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a draft is not published yet; a beta is an early test build. Only names shaped like voxt-v2.0.4 count; voxt-vjunk and voxt-v2.0 drop', '草稿是还没发布的版本；beta 是提前的测试版。只留像 voxt-v2.0.4 的名字；voxt-vjunk 和 voxt-v2.0 丢掉')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a draft is not published yet; a beta is an early test build', '草稿是还没发布的版本；beta 是提前的测试版')}</text>
         {/if}
       {/if}
 

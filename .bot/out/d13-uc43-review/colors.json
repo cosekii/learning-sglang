@@ -8,7 +8,7 @@
     },
     {
       "tag": "text",
-      "text": "no feed: it cannot install itself",
+      "text": "no feed: it can't install itself; you ge",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -44,8 +44,8 @@
     },
     {
       "tag": "text",
-      "text": "can only tell you",
-      "fill": "rgb(122, 119, 111)",
+      "text": "you download the dmg: yes",
+      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
@@ -291,6 +291,18 @@
       "stroke": "none"
     },
     {
+      "tag": "text",
+      "text": "a tag needs voxt-v and three numbers:",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "three numbers: voxt-v2.0.4 ✓   two numbe",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
       "tag": "rect",
       "text": "",
       "fill": "rgb(47, 91, 234)",
@@ -348,7 +360,7 @@
     },
     {
       "tag": "text",
-      "text": "没有更新源：它装不了自己",
+      "text": "没有更新源：装不了自己；dmg 由你下载",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -384,8 +396,8 @@
     },
     {
       "tag": "text",
-      "text": "只能告诉你",
-      "fill": "rgb(122, 119, 111)",
+      "text": "dmg 由你下载：可以",
+      "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
     {
@@ -631,6 +643,18 @@
       "stroke": "none"
     },
     {
+      "tag": "text",
+      "text": "tag 要有 voxt-v 加三个数字：",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "三个数字：voxt-v2.0.4 ✓   两个数字：voxt-v2.0 ✗",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
       "tag": "rect",
       "text": "",
       "fill": "rgb(47, 91, 234)",
@@ -656,7 +680,7 @@
     },
     {
       "tag": "text",
-      "text": "草稿是还没发布的版本；beta 是提前的测试版。只留像 voxt-v2.0.4 ",
+      "text": "草稿是还没发布的版本；beta 是提前的测试版",
       "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
@@ -688,7 +712,7 @@
     },
     {
       "tag": "text",
-      "text": "no feed: it cannot install itself",
+      "text": "no feed: it can't install itself; you ge",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -959,6 +983,18 @@
       "stroke": "none"
     },
     {
+      "tag": "text",
+      "text": "tag needs voxt-v + three numbers:",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "three: voxt-v2.0.4 ✓   two: voxt-v2.0 ✗",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
       "tag": "rect",
       "text": "",
       "fill": "rgb(47, 91, 234)",
@@ -990,12 +1026,6 @@
     },
     {
       "tag": "text",
-      "text": "only voxt-v2.0.4-shaped; voxt-vjunk, vox",
-      "fill": "rgb(122, 119, 111)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
       "text": "loops",
       "fill": "rgb(122, 119, 111)",
       "stroke": "none"
@@ -1022,7 +1052,7 @@
     },
     {
       "tag": "text",
-      "text": "没有更新源：它装不了自己",
+      "text": "没有更新源：装不了自己；dmg 由你下载",
       "fill": "rgb(28, 27, 25)",
       "stroke": "none"
     },
@@ -1293,6 +1323,18 @@
       "stroke": "none"
     },
     {
+      "tag": "text",
+      "text": "tag 要 voxt-v 加三个数字：",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
+      "tag": "text",
+      "text": "三个：voxt-v2.0.4 ✓   两个：voxt-v2.0 ✗",
+      "fill": "rgb(28, 27, 25)",
+      "stroke": "none"
+    },
+    {
       "tag": "rect",
       "text": "",
       "fill": "rgb(47, 91, 234)",
@@ -1319,12 +1361,6 @@
     {
       "tag": "text",
       "text": "草稿是还没发布的版本；beta 是提前的测试版",
-      "fill": "rgb(122, 119, 111)",
-      "stroke": "none"
-    },
-    {
-      "tag": "text",
-      "text": "只留 voxt-v2.0.4 的形状；voxt-vjunk、voxt-v2.0 ",
       "fill": "rgb(122, 119, 111)",
       "stroke": "none"
     },
