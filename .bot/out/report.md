@@ -19,6 +19,27 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 
 
 
+## lane k1 · 2026-12-14 05:30 · Omni-126 Ch.12 Step 9→Ch.13 Step 1：让两类时钟落到共享 realtime 配置
+
+- **起点与范围**：HEAD＝`a3a08dc9`，工作树干净；只修 **Omni-126 / Ch.12 Step 9→Ch.13 Step 1**。改动为两个组件、共享数字、双语 deep、双语出处、生成 transcript 和本报告；没有改其他步、其他书、共享控件或 `.bot/memory/`。Omni-126 保持开放，下一单元是 Omni-127。
+- **Ch.12 收尾**：Step 8 改为交出三种修复与两类时钟；Step 9 删除 WebSocket 注册表和 128 连接的岔路，沿用同一 `H = 1.2 s`，回收 Qwen 18 行、cascade 第 1 句、MiniCPM-o unit 0。服务器时钟保留 `ready→admitted→first output = 150+50 = 200 ms`，听者时钟保留 `L−S = 1.3 s`、`N−R = 1.1 s`、各自 `n = 3` 和无穷大。末相询问哪种 Qwen 配置能同时携带两类时钟。
+- **Ch.13 回答**：Step 1 先画共享 realtime session 的真实配置：`image_encoder`、`audio_encoder`、`thinker`、`talker_ar`、`code2wav` 在 GPU 0，`dialog`、`preprocessing` 在 CPU，`5+2=7` 个 stage、7 个进程、1 张卡。`max_sessions` 是必填的已打开 session 上限。纯文字 HTTP 和默认语音 HTTP 以另外两块面板呈现，明确它们不是共享 session graph；Step 2 才进入这两种 HTTP 请求路线。
+- **手机与动画**：桌面逐相显示三种修复、两类时钟，再依次显示 shared realtime、text-only HTTP、default-speech HTTP。手机用紧凑卡片保留全部机制字段，包括文字／声音行、完整 unit、admitted、文字输出边界、两个公式、各自 `n = 3`、无穷大、open sessions 和两种 HTTP 身份。没有通过删机制或缩到不可读来压高。
+- **来源**：`sglang-omni@9725235249df851281d4dc62a04b2d34b02ac0fe` 的 `sglang_omni/models/qwen3_omni/config.py:524-604` 给出共享 session 的 7 个 stage 与设备；`config.py:607-622` 选择 realtime deployment 工厂并要求 `max_sessions`；`realtime.py:12-19` 把它设为 `max_connections`。HTTP 数量继续沿用 `config.py:136-147,257-318,412-452`。没有运行真实模型、GPU 或部署 benchmark。
+- **独立复审与作者评分**：第一轮 explore 冷读无 must-fix；手机复审指出 5 处机制字段丢失，逐项补齐后同一 reviewer 终审 **no must-fix**。儿童式复述为「三种系统只保留听过的内容；共享 realtime 用一卡跑五个 stage，CPU 跑两个，和另外两种 HTTP 服务器不同」。两步作者评分均为 R1–R6 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**；这不是协调 verdict，真人儿童冷读未运行，finding 不自行关闭。
+- **硬门**：build **137 页**；两章 transcript 连跑均 **9／10 steps、0 flags**，SHA-256 分别同为 `db0c51ad62b227a7ac1b4575fcd95eed6f5ebe85c615841cfe21109d4af3bced`、`78e0962b36256be447edcd6c98e7a52487a3f6507e92067f4545861fcc9a8058`；英文两章和中文改动步的 360／390／430 px mobile 均 **no layout breaks**；两步 readability 各 **0 mechanical problems**；deep-check **ok（9／10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **动画、手机与 drawer 矩阵（`.bot/out/omni126-audit/report.json`）**：**20 stage entries、42 states、12 deep entries、2 reduced states，M=2/S=0/F=0/X=0、failures=[]**。覆盖英中桌面、中文 360／390／430 px、direct、前步进入、跨章进入和 reduced motion；逐步核对对象出现顺序、终态文本、ARIA、SVG 色块边界、文字出界／重叠、字号、caption／controls 纵向预算、drawer 公式与表格横溢及焦点返回。42 个状态最低可见 SVG 字 **10.76035 CSS px**，手机 controls 最大底边 **841.65625 < 844**。
+- **负控**：`NEGATIVE=1` 要求 Ch.13 出现不存在的 `NOT_A_PROFILE`，在英文桌面、中文桌面、中文三宽和 reduced 的 **11 个 Ch.13 终态**全部报错，进程以 **exit=1** 结束；正常报告为 `failures=[]`。证据为同目录 `report-negative.json`。
+- **证据边界**：代表图 `.bot/out/omni126-audit/ch13-en-desktop-direct-final.png`，另有 Ch.12／Ch.13 各入口、中间相、中文手机和 reduced-motion 图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归均未运行。复看运行 `npx astro dev --background --port 4331`，打开 `http://localhost:4331/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=1`。自起 4331 dev server 和本轮浏览器均已关闭。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-126 的 Ch.12 Step 9→Ch.13 Step 1，收尾回收三种历史修复与服务器／听者时钟，再以共享 realtime 的一卡七 stage 配置回答交棒。
+独立手机复审的 5 项问题已修，终审 no must-fix；两步作者各 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；20 组动画矩阵、12 组 drawer 和 2 组 reduced 零失败，负控 exit=1。
+截图 `.bot/out/omni126-audit/ch13-en-desktop-direct-final.png`；当前模型不能读 PNG，真人目检和真实儿童冷读未跑。
+已推 `origin/tutorials`，本地页 `http://localhost:4331/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=1`（server 已关，复看命令见上）。下一单元 Omni-127。
+
+
+
 ## lane k2 · 2026-12-14 04:16 · ML-167 Ch.28 Steps 1→2：先给请求，再走完补格与共享 TP 数据路
 
 - **起点与范围**：HEAD＝`d023bdd6`，工作树干净；只修 **ML-167 / Ch.28 Steps 1→2**，不重开 ML-157～160，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript 和本报告。ML-167 保持开放，下一单元按 direction 取 ML-168。

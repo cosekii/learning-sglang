@@ -6,6 +6,10 @@
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
   import {
+    QWEN_SESSION_STAGE_PROCESSES,
+    QWEN_SESSION_STAGE_COUNT,
+    QWEN_SESSION_PROCESS_COUNT,
+    QWEN_SESSION_GPU_COUNT,
     QWEN_TEXT_STAGES,
     QWEN_TEXT_STAGE_COUNT,
     QWEN_TEXT_PROCESS_COUNT,
@@ -66,8 +70,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'Text-only deployment starts one GPU and one process. Default speech deployment starts two GPUs and seven processes.',
-    captionZh: '纯文字部署启动 1 张卡、1 个进程。默认语音部署启动 2 张卡、7 个进程。',
+    caption: "Qwen's shared realtime session uses seven stages on one GPU. Text-only and default speech are different profiles.",
+    captionZh: 'Qwen 的共享 realtime session 用一卡跑 7 个 stage。纯文字和默认语音是另外两种配置。',
   }, {
     caption: 'A speech server skips the talker for text-only requests. Adding audio to output modalities sends the request through talker and code2wav.',
     captionZh: '语音服务器处理纯文字请求时，会跳过 talker。要声音才继续走 talker 和 code2wav。',
@@ -111,7 +115,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [870, 820, 900, 560, 930, 850, 850, 980, 1050, 980][step] : [560, 600, 650, 480, 560, 600, 580, 650, 650, 680][step]);
+  const H = $derived(phone ? [326, 820, 900, 560, 930, 850, 850, 980, 1050, 980][step] : [520, 600, 650, 480, 560, 600, 580, 650, 650, 680][step]);
   const budgetSegments = [
     ...COLOCATED_STAGE_SHARES.flatMap((stage) => stage.name === 'thinker' ? [
       { name: 'thinker AR', percent: QWEN_THINKER_EFFECTIVE_AR_PERCENT, kind: 'stage' },
@@ -132,6 +136,101 @@
   const isCpuStage = (name: string) => name === 'preprocessing' || name === 'decode';
   const speechGpu0 = QWEN_SPEECH_DEFAULT_STAGE_PROCESSES.filter((stage) => stage.gpu === 0);
   const speechGpu1 = QWEN_SPEECH_DEFAULT_STAGE_PROCESSES.filter((stage) => stage.gpu === 1);
+  const sessionGpuStageCount = QWEN_SESSION_STAGE_PROCESSES.filter(({ gpu }) => gpu !== null).length;
+  const sessionCpuStageCount = QWEN_SESSION_STAGE_COUNT - sessionGpuStageCount;
+  const textGpuStageCount = QWEN_TEXT_STAGES.filter((stage) => !isCpuStage(stage)).length;
+  const textCpuStageCount = QWEN_TEXT_STAGE_COUNT - textGpuStageCount;
+  const speechCpuStageCount = QWEN_SPEECH_DEFAULT_STAGE_PROCESSES.filter(({ gpu }) => gpu === null).length;
+  const startupProfiles = [
+    {
+      id: 'realtime', at: 0,
+      title: 'SHARED REALTIME SESSION', titleZh: '共享 REALTIME SESSION',
+      summary: `${QWEN_SESSION_GPU_COUNT} GPU · ${QWEN_SESSION_PROCESS_COUNT} processes`, summaryZh: `${QWEN_SESSION_GPU_COUNT} 张卡 · ${QWEN_SESSION_PROCESS_COUNT} 个进程`,
+      rows: [
+        { en: `GPU 0 · ${sessionGpuStageCount} stages`, zh: `GPU 0 · ${sessionGpuStageCount} 个 stage`, strong: true },
+        { en: 'image_encoder · audio_encoder', zh: 'image_encoder · audio_encoder' },
+        { en: 'thinker · talker_ar · code2wav', zh: 'thinker · talker_ar · code2wav' },
+        { en: `CPU · ${sessionCpuStageCount} stages`, zh: `CPU · ${sessionCpuStageCount} 个 stage`, strong: true },
+        { en: 'dialog · preprocessing', zh: 'dialog · preprocessing' },
+        { en: `${sessionGpuStageCount}+${sessionCpuStageCount}=${QWEN_SESSION_STAGE_COUNT} stages · ${QWEN_SESSION_PROCESS_COUNT} processes`, zh: `${sessionGpuStageCount}+${sessionCpuStageCount}=${QWEN_SESSION_STAGE_COUNT} 个 stage · ${QWEN_SESSION_PROCESS_COUNT} 个进程`, strong: true },
+        { en: 'max_sessions = required', zh: 'max_sessions = 必填' },
+        { en: 'cap on open sessions', zh: '已打开 session 的上限' },
+      ],
+    },
+    {
+      id: 'text', at: 1,
+      title: 'TEXT-ONLY HTTP SERVER', titleZh: '纯文字 HTTP 服务器',
+      summary: `${QWEN_TEXT_GPU_COUNT} GPU · ${QWEN_TEXT_PROCESS_COUNT} process`, summaryZh: `${QWEN_TEXT_GPU_COUNT} 张卡 · ${QWEN_TEXT_PROCESS_COUNT} 个进程`,
+      rows: [
+        { en: `GPU 0 · ${textGpuStageCount} stages`, zh: `GPU 0 · ${textGpuStageCount} 个 stage`, strong: true },
+        { en: 'image_encoder · audio_encoder', zh: 'image_encoder · audio_encoder' },
+        { en: 'mm_aggregate · thinker', zh: 'mm_aggregate · thinker' },
+        { en: `CPU · ${textCpuStageCount} stages`, zh: `CPU · ${textCpuStageCount} 个 stage`, strong: true },
+        { en: 'preprocessing · decode', zh: 'preprocessing · decode' },
+        { en: `${textGpuStageCount}+${textCpuStageCount}=${QWEN_TEXT_STAGE_COUNT} stages · ${QWEN_TEXT_PROCESS_COUNT} process`, zh: `${textGpuStageCount}+${textCpuStageCount}=${QWEN_TEXT_STAGE_COUNT} 个 stage · ${QWEN_TEXT_PROCESS_COUNT} 个进程`, strong: true },
+        { en: `all ${QWEN_TEXT_STAGE_COUNT} share process: pipeline`, zh: `${QWEN_TEXT_STAGE_COUNT} 个 stage 共用 process: pipeline` },
+      ],
+    },
+    {
+      id: 'speech', at: 2,
+      title: 'DEFAULT SPEECH HTTP SERVER', titleZh: '默认语音 HTTP 服务器',
+      summary: `${QWEN_SPEECH_DEFAULT_GPU_COUNT} GPUs · ${QWEN_SPEECH_DEFAULT_COPY_COUNT} processes`, summaryZh: `${QWEN_SPEECH_DEFAULT_GPU_COUNT} 张卡 · ${QWEN_SPEECH_DEFAULT_COPY_COUNT} 个进程`,
+      rows: [
+        { en: `GPU 0 · ${speechGpu0.length} stages`, zh: `GPU 0 · ${speechGpu0.length} 个 stage`, strong: true },
+        { en: 'image_encoder · audio_encoder', zh: 'image_encoder · audio_encoder' },
+        { en: 'thinker · code2wav', zh: 'thinker · code2wav' },
+        { en: `GPU 1 · ${speechGpu1[0].stage}`, zh: `GPU 1 · ${speechGpu1[0].stage}`, strong: true },
+        { en: `CPU · ${speechCpuStageCount} stages`, zh: `CPU · ${speechCpuStageCount} 个 stage`, strong: true },
+        { en: 'preprocessing · decode', zh: 'preprocessing · decode' },
+        { en: `${speechGpu0.length}+${speechGpu1.length}+${speechCpuStageCount}=${QWEN_SPEECH_DEFAULT_COPY_COUNT} stages · ${QWEN_SPEECH_DEFAULT_COPY_COUNT} processes`, zh: `${speechGpu0.length}+${speechGpu1.length}+${speechCpuStageCount}=${QWEN_SPEECH_DEFAULT_COPY_COUNT} 个 stage · ${QWEN_SPEECH_DEFAULT_COPY_COUNT} 个进程`, strong: true },
+        { en: 'each stage has its own process', zh: '每个 stage 各用一个进程' },
+      ],
+    },
+  ];
+  const phoneProfileRows = {
+    realtime: [
+      { en: 'GPU 0', zh: 'GPU 0', strong: true },
+      { en: 'image_encoder', zh: 'image_encoder' },
+      { en: 'audio_encoder', zh: 'audio_encoder' },
+      { en: 'thinker', zh: 'thinker' },
+      { en: 'talker_ar', zh: 'talker_ar' },
+      { en: 'code2wav', zh: 'code2wav' },
+      { en: 'CPU', zh: 'CPU', strong: true },
+      { en: 'dialog', zh: 'dialog' },
+      { en: 'preprocessing', zh: 'preprocessing' },
+      { en: `${sessionGpuStageCount}+${sessionCpuStageCount}=${QWEN_SESSION_STAGE_COUNT} stages`, zh: `${sessionGpuStageCount}+${sessionCpuStageCount}=${QWEN_SESSION_STAGE_COUNT} stage`, strong: true },
+      { en: 'max_sessions', zh: 'max_sessions' },
+      { en: 'required cap', zh: '必填上限' },
+      { en: 'open sessions', zh: '打开的 session' },
+    ],
+    text: [
+      { en: 'GPU 0', zh: 'GPU 0', strong: true },
+      { en: 'image_encoder', zh: 'image_encoder' },
+      { en: 'audio_encoder', zh: 'audio_encoder' },
+      { en: 'mm_aggregate', zh: 'mm_aggregate' },
+      { en: 'thinker', zh: 'thinker' },
+      { en: 'CPU', zh: 'CPU', strong: true },
+      { en: 'preprocessing', zh: 'preprocessing' },
+      { en: 'decode', zh: 'decode' },
+      { en: `${textGpuStageCount}+${textCpuStageCount}=${QWEN_TEXT_STAGE_COUNT} stages`, zh: `${textGpuStageCount}+${textCpuStageCount}=${QWEN_TEXT_STAGE_COUNT} stage`, strong: true },
+      { en: '1 process', zh: '1 个进程' },
+      { en: 'pipeline', zh: 'pipeline' },
+    ],
+    speech: [
+      { en: 'GPU 0', zh: 'GPU 0', strong: true },
+      { en: 'image_encoder', zh: 'image_encoder' },
+      { en: 'audio_encoder', zh: 'audio_encoder' },
+      { en: 'thinker', zh: 'thinker' },
+      { en: 'code2wav', zh: 'code2wav' },
+      { en: 'GPU 1', zh: 'GPU 1', strong: true },
+      { en: 'talker_ar', zh: 'talker_ar' },
+      { en: 'CPU', zh: 'CPU', strong: true },
+      { en: 'preprocessing', zh: 'preprocessing' },
+      { en: 'decode', zh: 'decode' },
+      { en: `${speechGpu0.length}+${speechGpu1.length}+${speechCpuStageCount}=${QWEN_SPEECH_DEFAULT_COPY_COUNT} stages`, zh: `${speechGpu0.length}+${speechGpu1.length}+${speechCpuStageCount}=${QWEN_SPEECH_DEFAULT_COPY_COUNT} stage`, strong: true },
+      { en: `${QWEN_SPEECH_DEFAULT_COPY_COUNT} processes`, zh: `${QWEN_SPEECH_DEFAULT_COPY_COUNT} 个进程` },
+    ],
+  };
   const videoMemoryExamples = [
     {
       label: 'PREVIOUS', labelZh: '旧例',
@@ -185,53 +284,39 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} style:--small-desktop={H > 600 ? '13px' : '12px'}>
       {#if step === 0}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t('ONE MODEL, TWO STARTUP SHAPES', '同一个模型，两种启动形态')}</text>
-        <text x={phone ? 15 : 20} y="49" class="tag">{t('deployment = the stages, processes and cards you start', 'deployment = 你启动的 stage、进程和卡')}</text>
-        <text x={phone ? 15 : 20} y="72" class="tag">{phone ? t('blue = GPU · white = CPU · dashed = shared process', '蓝 = GPU · 白框 = CPU · 虚线 = 共用进程') : t('blue = GPU stage · white box = CPU stage · dashed = shared process', '蓝 = GPU stage · 白框 = CPU stage · 虚线 = 共用进程')}</text>
-        {#each phone ? [
-          { x: 15, y: 100, w: 270, h: 330, speech: false },
-          { x: 15, y: 450, w: 270, h: 370, speech: true },
-        ] : [
-          { x: 20, y: 102, w: 320, h: 405, speech: false },
-          { x: 380, y: 102, w: 320, h: 405, speech: true },
-        ] as panel}
-          <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x={panel.x + 15} y={panel.y + 28} class="rowlabel">{panel.speech ? t('DEFAULT SPEECH', '默认语音部署') : t('TEXT-ONLY DEPLOYMENT', '纯文字部署')}</text>
-          <text x={panel.x + 15} y={panel.y + 52} class="tag strong" opacity={phase >= 2 ? 1 : 0.15} style="transition: opacity 350ms">{panel.speech ? `${QWEN_SPEECH_DEFAULT_GPU_COUNT} GPUs · ${QWEN_SPEECH_DEFAULT_COPY_COUNT} processes` : `${QWEN_TEXT_GPU_COUNT} GPU · ${QWEN_TEXT_PROCESS_COUNT} process`}</text>
-          <g opacity={panel.speech && phase < 1 ? 0 : 1} style="transition: opacity 450ms">
-          {#if !panel.speech}
-            <rect x={panel.x + 15} y={panel.y + 70} width={panel.w - 30} height={phone ? 192 : 255} rx="9" fill="var(--accent-soft)" fill-opacity="0.25" stroke="var(--accent)" stroke-dasharray="5 4" />
-            <text x={panel.x + 27} y={panel.y + 91} class="tag strong">process: pipeline</text>
-            {#each QWEN_TEXT_STAGES as stage, i}
-              {@const col = phone ? 0 : i % 2}
-              {@const row = phone ? i : Math.floor(i / 2)}
-              <rect x={panel.x + 27 + col * 132} y={panel.y + 105 + row * (phone ? 25 : 67)} width={phone ? 216 : 122} height={phone ? 21 : 54} rx="5" fill={isCpuStage(stage) ? 'var(--bg)' : 'var(--accent-soft)'} stroke={isCpuStage(stage) ? 'var(--faint)' : 'var(--accent)'} />
-              <text x={panel.x + 35 + col * 132} y={panel.y + 120 + row * (phone ? 25 : 67)} class="mono">{stage === 'mm_aggregate' ? (phone ? t('mm_aggregate · joins', 'mm_aggregate · 汇合') : stage) : stage}</text>
-              {#if !phone}
-                <text x={panel.x + 35 + col * 132} y={panel.y + 143 + row * 67} class="tag">{stage === 'mm_aggregate' ? t('join inputs · GPU 0', '汇合输入 · GPU 0') : isCpuStage(stage) ? 'CPU' : 'GPU 0'}</text>
-              {/if}
+        <text x={phone ? 16 : 20} y={phone ? 20 : 24} class="rowlabel">{t(phone ? 'QWEN PROFILES' : 'QWEN PROFILES · START WITH SHARED REALTIME', phone ? 'QWEN 配置' : 'QWEN 配置 · 先看共享 REALTIME')}</text>
+        <text x={phone ? 16 : 20} y={phone ? 39 : 49} class="tag">{t(phone ? 'profile = stages + processes + cards' : 'profile = the stages, processes and cards you start', 'profile = 你启动的 stage、进程和卡')}</text>
+        <rect x={phone ? 16 : 20} y={phone ? 49 : 62} width={phone ? 8 : 10} height={phone ? 8 : 10} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 29 : 36} y={phone ? 57 : 72} class="tag">{t(phone ? 'blue = Ch. 12 session' : "blue = Ch. 12's shared session handoff", phone ? '蓝 = 第 12 章 session' : '蓝 = 第 12 章交来的共享 session')}</text>
+        {#each startupProfiles as profile, i}
+          {@const x = phone ? 16 + i * 91 : 20 + i * 232}
+          {@const y = phone ? 64 : 110}
+          <g data-profile={profile.id} opacity={phase >= profile.at ? 1 : 0} style="transition: opacity 450ms">
+            <rect {x} {y} width={phone ? 86 : 216} height={phone ? 224 : 280} rx="12" fill={profile.id === 'realtime' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={profile.id === 'realtime' ? 'var(--accent)' : 'var(--line)'} />
+            {#if phone}
+              <text x={x + 6} y={y + 15} class="profile-title">{profile.id === 'realtime' ? 'REALTIME' : profile.id === 'text' ? t('TEXT-ONLY HTTP', '纯文字 HTTP') : t('DEFAULT SPEECH', '默认语音')}</text>
+              <text x={x + 6} y={y + 29} class="route">{profile.id === 'realtime' ? `${QWEN_SESSION_GPU_COUNT} GPU · ${QWEN_SESSION_PROCESS_COUNT} proc.` : profile.id === 'text' ? `${QWEN_TEXT_GPU_COUNT} GPU · ${QWEN_TEXT_PROCESS_COUNT} proc.` : t(`HTTP · ${QWEN_SPEECH_DEFAULT_GPU_COUNT} GPUs`, `HTTP · ${QWEN_SPEECH_DEFAULT_GPU_COUNT} 张卡`)}</text>
+            {:else}
+              <text x={x + 12} y={y + 25} class="rowlabel">{t(profile.title, profile.titleZh)}</text>
+              <text x={x + 12} y={y + 49} class="tag strong">{t(profile.summary, profile.summaryZh)}</text>
+            {/if}
+            {#each (phone ? phoneProfileRows[profile.id] : profile.rows) as row, j}
+              <text data-profile-row={j} x={x + (phone ? 6 : 12)} y={y + (phone ? 43 : 78) + j * (phone ? 14 : 24)} class={row.strong ? (phone ? 'route strong' : 'tag strong') : (phone ? 'route' : 'tag')}>{t(row.en, row.zh)}</text>
             {/each}
-            <text x={panel.x + panel.w / 2} y={panel.y + (phone ? 295 : 354)} text-anchor="middle" class="formula" opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 350ms">{QWEN_TEXT_STAGE_COUNT} stages · {QWEN_TEXT_PROCESS_COUNT} process</text>
-            <text x={panel.x + panel.w / 2} y={panel.y + (phone ? 318 : 382)} text-anchor="middle" class="tag" opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 350ms">{t('text, image, audio, video input', '文字、图像、声音、视频输入')}</text>
-          {:else}
-            <text x={panel.x + 15} y={panel.y + 76} class="tag strong">GPU 0</text>
-            {#each speechGpu0 as stage, i}
-              <rect x={panel.x + 15} y={panel.y + 88 + i * 34} width={panel.w - 30} height="27" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x={panel.x + 25} y={panel.y + 107 + i * 34} class="mono">{stage.stage}</text>
-            {/each}
-            <text x={panel.x + 15} y={panel.y + 238} class="tag strong">GPU 1</text>
-            {#each speechGpu1 as stage}
-              <rect x={panel.x + 15} y={panel.y + 250} width={panel.w - 30} height="27" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x={panel.x + 25} y={panel.y + 269} class="mono">{stage.stage}</text>
-            {/each}
-            <text x={panel.x + 15} y={panel.y + 302} class="tag strong">CPU</text>
-            <text x={panel.x + 62} y={panel.y + 302} class="mono">preprocessing · decode</text>
-            <text x={panel.x + panel.w / 2} y={panel.y + 337} text-anchor="middle" class="formula" opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 350ms">4 + 1 + 2 = {QWEN_SPEECH_DEFAULT_COPY_COUNT} processes</text>
-          {/if}
           </g>
         {/each}
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('speech: 7 boxes/processes · text: 6 boxes, 1 process', '语音：七框七进程 · 文字：六框一进程') : t('Each speech box is one process. Text-only keeps all six stages in one process.', '语音部署每个 stage 框是一个进程；纯文字部署的六个 stage 同住一个进程。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Stage processes only; no HTTP server or coordinator.', '只数 stage 进程，不数 HTTP server 和 coordinator。') : t('Stage processes only; the HTTP server and coordinator are not counted.', '只数 stage 进程，不数 HTTP server 和 coordinator。')}</text>
+        <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 450ms">
+          {#if phone}
+            <text x="150" y="304" text-anchor="middle" class="tag strong">{t('Next: HTTP request routes;', '下一步看 HTTP 请求路线；')}</text>
+            <text x="150" y="322" text-anchor="middle" class="tag strong">{t('Ch. 12 clocks stay with shared realtime.', '两类时钟仍属于共享 realtime。')}</text>
+          {:else}
+            <text x="360" y="425" text-anchor="middle" class="tag strong">{t('Next: HTTP request routes; Ch. 12 clocks stay with shared realtime.', '下一步看 HTTP 请求路线；两类时钟仍属于共享 realtime。')}</text>
+          {/if}
+        </g>
+        {#if !phone}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('The shared session has dialog and no decode; default speech has decode and no dialog.', '共享 session 有 dialog、没有 decode；默认语音有 decode、没有 dialog。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Stage processes only; the HTTP server and coordinator are not counted.', '只数 stage 进程，不数 HTTP server 和 coordinator。')}</text>
+        {/if}
       {:else if step === 1}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phase < 2 ? '1 of 5 · MAP THE FIVE DEPLOYMENT CHOICES' : phone ? '1/5 · ROUTE · REQUEST OUTPUT' : '1 of 5 · ROUTE · THE REQUEST CHOOSES ITS OUTPUT ROUTE', phase < 2 ? '1/5 · 五个部署选择' : phone ? '1/5 · 输出路线 · 请求的输出' : '1/5 · 输出路线 · 请求选择自己的输出路线')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">modalities = {t('the output kinds you ask for', '你要求的输出种类')}</text>
@@ -599,7 +684,7 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Constructed starting plan · local A/B required', '构造的起步方案 · 仍需本地 A/B') : t('Constructed starting plan from Step 3; local A/B required.', '由第 3 步构造的起步方案，仍需本地 A/B。')}</text>
       {/if}
       {#if PHASE_COUNTS[step] > 0}
-        <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label="loops" />
+        <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={step === 0 ? 6 : 4} label="loops" />
       {/if}
     </svg>
   </div>
@@ -607,6 +692,9 @@
 </figure>
 
 <style>
+  .route { font-size: 11px; fill: var(--fg); }
+  .route.strong, .profile-title { font-weight: 650; }
+  .profile-title { font-size: 10px; fill: var(--fg); }
   @media (min-width: 901px) {
     .canvas :global(.tag), .canvas :global(.mono), .canvas :global(.rowlabel), .canvas :global(.footnote) { font-size: var(--small-desktop); }
   }

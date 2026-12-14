@@ -1,31 +1,31 @@
-## Step 1 · Two startup shapes
+## Step 1 · Start with the shared realtime profile
 
-> **In one line:** The same Qwen3-Omni checkpoint starts one process on one GPU for text-only deployment, or seven processes on two GPUs for default speech.
+> **In one line:** Qwen's shared realtime session has its own seven-stage, one-GPU profile, distinct from the text-only and default-speech HTTP servers beside it.
 
 ### On the stage
 
-- A checkpoint is the set of saved model files loaded by the server.
-- The left dashed box is one `pipeline` process containing all six text-only stages.
-- The right panel gives each speech stage its own process. Four processes use GPU 0, one uses GPU 1, and two use only CPU.
-- Blue marks GPU stages. White boxes with faint outlines mark CPU stages. These are startup shapes, not measured utilization.
-- Both deployments accept text, image, audio or video input. Step 2 covers output routes separately.
+- A profile is the list of stages, processes and cards the server starts. The blue panel appears first because it receives Chapter 12's shared-session handoff and its two clocks.
+- The shared realtime session puts `image_encoder`, `audio_encoder`, `thinker`, `talker_ar` and `code2wav` on GPU 0. `dialog` and `preprocessing` use CPU. These seven stages use seven processes. `max_sessions` is a required cap on open sessions; the config supplies no default.
+- The text-only HTTP profile puts six stages in one `pipeline` process on GPU 0. Four stages use the GPU and two use CPU. The default-speech HTTP profile gives each of its seven stages a process, with four on GPU 0, one on GPU 1 and two on CPU.
+- The shared session has `dialog` and no `decode`. Default speech has `decode` and no `dialog`. The closing line keeps Chapter 12's clocks on the shared session and sends the next step to the separate HTTP profiles.
 
 ### The numbers on the stage
 
-| Deployment | Stages | Stage processes | GPUs |
-|---|---:|---:|---:|
-| Text-only | 6 | 1 | 1 |
-| Default speech | 7 | 4 + 1 + 2 = 7 | 2 |
+| Profile | GPU stages | CPU stages | Stage processes | GPUs |
+|---|---|---|---:|---:|
+| Shared realtime session | 5 on GPU 0 | `dialog`, `preprocessing` | 5 + 2 = 7 | 1 |
+| Text-only HTTP | 4 on GPU 0 | `preprocessing`, `decode` | 4 + 2 = 6 stages in 1 process | 1 |
+| Default-speech HTTP | 4 on GPU 0, 1 on GPU 1 | `preprocessing`, `decode` | 4 + 1 + 2 = 7 | 2 |
 
-The speech sum groups four GPU-0 processes, one GPU-1 process and two CPU processes. The six text-only stages include a join stage, which combines the preprocessing and active encoder branches before the thinker.
+The shared session's five GPU stages and two CPU stages sum to seven. The default-speech sum groups processes by device, not by model accuracy or speed. These are startup shapes, not measured utilization.
 
 ### Boundaries and sources
 
-These counts come from `sglang_omni/models/qwen3_omni/config.py:136-147,257-318,412-452`. Text, image, audio and video input in text-only mode comes from `docs/cookbook/qwen3_omni.md:46-57,206-208`. The counts exclude the HTTP server and coordinator.
+The shared session stage list comes from `sglang_omni/models/qwen3_omni/config.py:524-604`. Its session class selects the realtime deployment factory and requires `max_sessions` at `config.py:607-622`; `sglang_omni/models/qwen3_omni/realtime.py:12-19` applies that value as the connection cap. The HTTP counts come from `config.py:136-147,257-318,412-452`. The counts exclude the HTTP server and coordinator.
 
 ### Next
 
-The next step opens with a five-axis map: route, placement, precision, capacity and evidence. It then follows requests through these two server modes and shows when the speech stages actually run.
+Step 2 leaves the shared session profile and follows requests through the text-only and default-speech HTTP profiles. It opens with a five-axis map, then shows when the speech stages actually run.
 
 ## Step 2 · The requested output picks the route
 

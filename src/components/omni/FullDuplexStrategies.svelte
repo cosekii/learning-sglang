@@ -39,11 +39,6 @@
     DUPLEX_STOP_WAIT_MS,
     DUPLEX_RESPONSE_WAIT_MS,
     DUPLEX_FDB_SPEAKING_STOP_MS,
-    REALTIME_DEFAULT_MAX_CONNECTIONS,
-    REALTIME_CAPACITY_EXHAUSTED_STATUS,
-    REALTIME_SESSION_COUNT_BEFORE_OPEN,
-    REALTIME_SESSION_COUNT_AFTER_OPEN,
-    REALTIME_SESSION_COUNT_AFTER_CLOSE,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -73,8 +68,8 @@
     caption: 'FDB turns recordings into stop and response counts. One unexercised sample is excluded; two missing replies stay infinite.',
     captionZh: 'FDB 把录音变成停答和回应的延迟计数。未触发样本不计入，两个无回应记为无穷大。',
   }, {
-    caption: 'One realtime socket becomes one session, then close removes it. A shared deployment admits 128 connections by default.',
-    captionZh: '一条 realtime 连接变成一个 session，close 后删除。共享 deployment 默认最多接纳 128 条连接。',
+    caption: 'Three strategies repair history at the same heard position. Deployment comparisons keep server and listener clocks separate.',
+    captionZh: '三种策略都在同一播放位置修复记录。部署比较要分开服务器和听者两类时钟。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -111,7 +106,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [300, 790, 329, 330, 330, 330, 760, 1170, 850][step] : [540, 590, 688, 610, 640, 640, 590, 700, 600][step]);
+  const H = $derived(phone ? [300, 790, 329, 330, 330, 330, 760, 1170, 314][step] : [540, 590, 688, 610, 640, 640, 590, 720, 600][step]);
   const sessionRoute = [
     { key: 'input', en: ['client', 'input'], zh: ['客户端', '输入'] },
     { key: 'inbox', en: ['target', 'inbox'], zh: ['目标', 'inbox'] },
@@ -154,26 +149,11 @@
   const cascadeRightKept = $derived(phase >= 4 ? DUPLEX_CASCADE_HEARD_SENTENCES : DUPLEX_CASCADE_SENTENCE_ENDS_MS.length);
   const nativeLeftKept = $derived(phase >= 2 ? DUPLEX_NATIVE_DELIVERED_UNIT_COUNT : 3);
   const nativeRightKept = $derived(phase >= 4 ? DUPLEX_NATIVE_HEARD_UNIT_COUNT : 3);
-  const realtimeStored = $derived(phase >= 3 && phase < 6);
-  const realtimeCount = $derived(phase >= 6 ? REALTIME_SESSION_COUNT_AFTER_CLOSE : phase >= 3 ? REALTIME_SESSION_COUNT_AFTER_OPEN : REALTIME_SESSION_COUNT_BEFORE_OPEN);
-  const realtimeNow = $derived([
-    t('a client asks for a realtime conversation', '客户端请求一次 realtime 对话'),
-    t('the endpoint reads the requested intent', 'endpoint 读取请求要做的任务'),
-    t('open constructs one session', 'open 创建一个 session'),
-    t('the manager stores it under its session id', 'manager 按 session id 保存它'),
-    t('the socket is accepted and the session runs', '连接被接受，session 开始运行'),
-    t('finally closes and tears down the session', 'finally 关闭并清理 session'),
-    t('the manager deletes the registry entry', 'manager 删除注册表中的这一项'),
-  ][phase]);
-  const realtimeOperation = $derived([
-    `${REALTIME_SESSION_COUNT_BEFORE_OPEN} < ${REALTIME_DEFAULT_MAX_CONNECTIONS} → ${t('capacity check passes', '容量检查通过')}`,
-    `intent = "conversation" · ${t('default when omitted', '缺省时的值')}`,
-    phone ? 'SharedRealtimeSession(websocket, runtime)' : 'session = SharedRealtimeSession(websocket, runtime)',
-    'sessions["sess_A"] = session',
-    'accept → session.run()',
-    `finally → teardown() · ${t('still stored', '仍在注册表')}`,
-    'delete sessions["sess_A"] → []',
-  ][phase]);
+  const recapStrategies = [
+    { key: 'qwen', at: 1, title: 'QWEN3-OMNI', titleZh: 'QWEN3-OMNI', result: `${DUPLEX_QWEN_HEARD_ROWS} rows`, resultZh: `${DUPLEX_QWEN_HEARD_ROWS} 行`, detail: `${DUPLEX_QWEN_PREFILL_TEXT_ROWS} text + ${DUPLEX_QWEN_HEARD_ROWS - DUPLEX_QWEN_PREFILL_TEXT_ROWS} sound rows`, detailZh: `${DUPLEX_QWEN_PREFILL_TEXT_ROWS} 行文字 + ${DUPLEX_QWEN_HEARD_ROWS - DUPLEX_QWEN_PREFILL_TEXT_ROWS} 行声音` },
+    { key: 'cascade', at: 2, title: 'STREAMING CASCADE', titleZh: 'STREAMING CASCADE', result: 'sentence 1', resultZh: '第 1 句', detail: '“Paris is cold.”', detailZh: '「Paris is cold.」' },
+    { key: 'minicpm', at: 3, title: 'MINICPM-O 4.5', titleZh: 'MINICPM-O 4.5', result: `unit ${DUPLEX_NATIVE_LAST_HEARD_UNIT}`, resultZh: `unit ${DUPLEX_NATIVE_LAST_HEARD_UNIT}`, detail: '0–1.0 s · complete unit', detailZh: '0–1.0 秒 · 完整单元' },
+  ];
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -754,6 +734,7 @@
             {/each}
             <text x="360" y="620" text-anchor="middle" class="result">response_latency_s: n={fdbScored.length} · responses={fdbResponseCount} · ∞={fdbScored.length - fdbResponseCount}</text>
             <text x="360" y="644" text-anchor="middle" class="result">stop_latency_s: n={fdbScored.length} · stopped={fdbStoppedCount} · ∞={fdbScored.length - fdbStoppedCount}</text>
+            <text x="360" y="674" text-anchor="middle" class="small strong">{t('Next: three repairs and two clocks', '下一步：三种修复与两类时钟')}</text>
           </g>
         {:else}
           <g opacity={show(1)} style="transition: opacity 300ms">
@@ -803,101 +784,85 @@
             {/each}
             <text x="150" y="1032" text-anchor="middle" class="result">response: n={fdbScored.length} · responses={fdbResponseCount} · ∞={fdbScored.length - fdbResponseCount}</text>
             <text x="150" y="1056" text-anchor="middle" class="result">stop: n={fdbScored.length} · stopped={fdbStoppedCount} · ∞={fdbScored.length - fdbStoppedCount}</text>
-            <text x="150" y="1100" text-anchor="middle" class="small strong">{t('Next: one realtime connection', '下一步：一条 realtime 连接')}</text>
-            <text x="150" y="1124" text-anchor="middle" class="small">{t('How does it become a session?', '它怎样变成 session？')}</text>
+            <text x="150" y="1100" text-anchor="middle" class="small strong">{t('Next: three repairs and two clocks', '下一步：三种修复与两类时钟')}</text>
+            <text x="150" y="1124" text-anchor="middle" class="small">{t('Which Qwen profile carries both?', '哪种 Qwen 配置同时带上它们？')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Full-Duplex Bench (FDB) v1.0 scores recorded speech.', 'Full-Duplex Bench (FDB) v1.0 给录下的语音评分。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed · N = first ASR word at/after R' : 'Constructed example. N is the first ASR word at or after R, not necessarily first audio.', phone ? '构造算例 · N = 不早于 R 的首个 ASR 词' : '构造算例。N 是不早于 R 的首个 ASR 词，不一定是首个声音。')}</text>
       {:else if step === 8}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'One socket, one session' : 'One socket, one session. Close removes the session.', '一条连接，一个 session')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'WebSocket = an open connection for events' : 'WebSocket = a connection that stays open for events', 'WebSocket = 保持打开、传递事件的连接')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t('session = the server state for that connection', 'session = 服务器为这条连接保存的状态')}</text>
-        <rect x={phone ? 18 : 30} y="94" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x={phone ? 34 : 46} y="103" class="small">{t('active socket or stored session', '活跃连接或已存 session')}</text>
-        <rect x={phone ? 210 : 330} y="94" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray="2 2" />
-        <text x={phone ? 226 : 346} y="103" class="small">{t('empty', '空缺')}</text>
+        <text x={phone ? 16 : 30} y={phone ? 20 : 30} class="title">{t('Three repairs, two clocks', '三种修复，两类时钟')}</text>
+        <text x={phone ? 16 : 30} y={phone ? 39 : 55} class="label">“No, I meant London.” · H = {seconds(DUPLEX_HEARD_MS)} s</text>
+        <text x={phone ? 16 : 30} y={phone ? 56 : 79} class="label">{t('kept history + correction → next answer', '保留记录 + 纠正 → 下次回答')}</text>
+        {#each recapStrategies as item, i}
+          {@const x = phone ? 16 + i * 91 : 30 + i * 225}
+          {@const y = phone ? 68 : 130}
+          <g data-recap={item.key} opacity={show(item.at)} style="transition: opacity 350ms">
+            <rect {x} {y} width={phone ? 86 : 210} height={phone ? 82 : 180} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x={x + (phone ? 6 : 14)} y={y + (phone ? 7 : 15)} width={phone ? 6 : 10} height={phone ? 6 : 10} rx="2" fill="var(--accent)" />
+            {#if phone}
+              <text x={x + 16} y={y + 15} class="route strong">{item.key === 'qwen' ? 'QWEN' : item.key === 'cascade' ? 'CASCADE' : 'MINICPM'}</text>
+              <text x={x + 43} y={y + 35} text-anchor="middle" class="route strong">{t(item.result, item.resultZh)}</text>
+              <text x={x + 43} y={y + 53} text-anchor="middle" class="route">{item.key === 'qwen' ? t(`${DUPLEX_QWEN_PREFILL_TEXT_ROWS} text rows`, `${DUPLEX_QWEN_PREFILL_TEXT_ROWS} 行文字`) : item.key === 'cascade' ? '“Paris is cold.”' : '0–1.0 s'}</text>
+              {#if item.key !== 'cascade'}
+                <text x={x + 43} y={y + 68} text-anchor="middle" class="route">{item.key === 'qwen' ? t(`+${DUPLEX_QWEN_HEARD_ROWS - DUPLEX_QWEN_PREFILL_TEXT_ROWS} sound rows`, `+${DUPLEX_QWEN_HEARD_ROWS - DUPLEX_QWEN_PREFILL_TEXT_ROWS} 行声音`) : t('complete unit', '完整单元')}</text>
+              {/if}
+            {:else}
+              <text x={x + 30} y={y + 25} class="small strong">{t(item.title, item.titleZh)}</text>
+              <text x={x + 105} y={y + 65} text-anchor="middle" class="result">{t(item.result, item.resultZh)}</text>
+              <text x={x + 105} y={y + 94} text-anchor="middle" class="small">{t(item.detail, item.detailZh)}</text>
+              <text x={x + 105} y={y + 124} text-anchor="middle" class="small">H = {seconds(DUPLEX_HEARD_MS)} s</text>
+              <text x={x + 105} y={y + 151} text-anchor="middle" class="small">+ London → {t('next answer', '下次回答')}</text>
+            {/if}
+          </g>
+        {/each}
         {#if !phone}
-          <rect data-realtime="socket" x="30" y="130" width="175" height="130" rx="10" fill={phase < 5 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase < 5 ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={phase < 5 ? 'none' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
-          <text x="44" y="156" class="small strong">{t('CLIENT · WebSocket', '客户端 · WebSocket')}</text>
-          <text x="44" y="181" class="code">/v1/realtime</text>
-          <text data-realtime="intent" x="44" y="206" class="code">{phase >= 1 ? 'intent=conversation' : 'intent = …'}</text>
-          <text data-realtime="socket-state" x="44" y="232" class="small">{phase >= 5 ? t('run() returned', 'run() 已返回') : phase >= 4 ? t('accepted · running', '已接受 · 运行中') : t('intent = requested job', 'intent = 请求的任务')}</text>
-          <path data-realtime="open-arrow" d="M205 195 H265" stroke="var(--accent)" stroke-width="3" opacity={show(2)} style="transition: opacity 300ms" />
-          <text x="235" y="183" text-anchor="middle" class="small" opacity={show(2)}>open →</text>
-          <rect data-realtime="manager" x="272" y="130" width="190" height="130" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="286" y="156" class="small strong">RealtimeSessionManager</text>
-          <text x="286" y="181" class="code">{phase >= 2 ? 'open(websocket,' : t('waiting for open', '等待 open')}</text>
-          {#if phase >= 2}
-            <text x="286" y="201" class="code">intent)</text>
-          {/if}
-          <text data-realtime="built" x="286" y="226" class="small">{phase >= 3 ? 'sess_A' : phase >= 2 ? t('inside open · before store', 'open 内 · 存入前') : t('no session yet', '还没有 session')}</text>
-          <text data-realtime="close" x="286" y="249" class="small">{phase >= 6 ? t('teardown done', '清理完成') : phase >= 5 ? 'finally: close(sess_A)' : t('shared deployment', '共享 deployment')}</text>
-          <path data-realtime="store-arrow" d="M462 195 H522" stroke="var(--accent)" stroke-width="3" opacity={show(3)} style="transition: opacity 300ms" />
-          <text x="492" y="183" text-anchor="middle" class="small" opacity={show(3)}>store →</text>
-          <rect data-realtime="registry" x="530" y="130" width="160" height="130" rx="10" fill={realtimeStored ? 'var(--accent-soft)' : 'var(--bg)'} stroke={realtimeStored ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={realtimeStored ? 'none' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
-          <text x="544" y="156" class="small strong">manager.sessions</text>
-          {#if realtimeStored}
-            <text data-realtime="stored" x="544" y="184" class="code">sess_A</text>
-            <text x="544" y="207" class="code">SharedRealtimeSession</text>
-            <text x="544" y="232" class="small">{t('stored · count = 1', '已保存 · 数量 = 1')}</text>
-          {:else}
-            <text data-realtime="empty" x="544" y="195" class="small">{phase >= 6 ? t('deleted', '已删除') : t('empty', '空')}</text>
-            <text x="544" y="222" class="code">active_sessions()=[]</text>
-          {/if}
-          <text data-realtime="now" x="360" y="294" text-anchor="middle" class="small strong">now: {realtimeNow}</text>
-          <text data-realtime="operation" x="360" y="324" text-anchor="middle" class="result">{realtimeOperation}</text>
-          <rect x="30" y="350" width="300" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="46" y="377" class="small strong">{t('SESSION REGISTRY', 'SESSION 注册表')}</text>
-          <text data-realtime="registry-list" x="46" y="413" class="result">active_sessions() = {realtimeStored ? '[sess_A]' : '[]'}</text>
-          <text data-realtime="count" x="46" y="442" class="code">count = {realtimeCount}</text>
-          <rect x="360" y="350" width="330" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text data-realtime="deployment-gloss" x="376" y="377" class="small strong">{t('deployment = stages + cards started', 'deployment = 本服务器启动的 stages 和卡')}</text>
-          <text x="376" y="403" class="small">{t('shared · full case · not sess_A', '共享 · 满员算例 · 不是 sess_A')}</text>
-          <text x="376" y="429" class="code">default max_connections = {REALTIME_DEFAULT_MAX_CONNECTIONS}</text>
-          <text data-realtime="capacity" x="376" y="455" class="small">{REALTIME_DEFAULT_MAX_CONNECTIONS} ≥ {REALTIME_DEFAULT_MAX_CONNECTIONS} → {REALTIME_CAPACITY_EXHAUSTED_STATUS} {t('refused before open', '在 open 前拒绝')}</text>
-          <g opacity={show(6)} style="transition: opacity 300ms">
-            <text x="360" y="515" text-anchor="middle" class="small strong">{t('Next: which Qwen3-Omni deployment belongs on these clocks?', '下一步：哪种 Qwen3-Omni 部署该放上这些时钟？')}</text>
+          <g data-recap="server-clock" opacity={show(4)} style="transition: opacity 350ms">
+            <rect x="30" y="340" width="315" height="150" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <rect x="44" y="355" width="10" height="10" rx="2" fill="var(--gen)" />
+            <text x="60" y="365" class="small strong">{t('SERVER CLOCK · Step 7', '服务器时钟 · 第 7 步')}</text>
+            <text x="187" y="400" text-anchor="middle" class="small">ready → admitted → first output</text>
+            <text x="187" y="431" text-anchor="middle" class="result">{DUPLEX_PROFILER_READY_TO_ADMITTED_MS} + {DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS} = {DUPLEX_PROFILER_READY_TO_OUTPUT_MS} ms</text>
+            <text x="187" y="461" text-anchor="middle" class="small">{t('first output may be text · not playback', '首个输出可能是文字 · 不是播放')}</text>
+          </g>
+          <g data-recap="listener-clock" opacity={show(5)} style="transition: opacity 350ms">
+            <rect x="375" y="340" width="315" height="150" rx="10" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <rect x="389" y="355" width="10" height="10" rx="2" fill="var(--eos)" />
+            <text x="405" y="365" class="small strong">{t('LISTENER CLOCK · Step 8', '听者时钟 · 第 8 步')}</text>
+            <text x="532" y="400" text-anchor="middle" class="result">stop = L − S = {seconds(DUPLEX_STOP_WAIT_MS)} s</text>
+            <text x="532" y="431" text-anchor="middle" class="result">response = N − R = {seconds(DUPLEX_RESPONSE_WAIT_MS)} s</text>
+            <text x="532" y="461" text-anchor="middle" class="small">{t(`recorded speech · each n = ${fdbScored.length}`, `录下的语音 · 各自 n = ${fdbScored.length}`)}</text>
+          </g>
+          <g opacity={show(6)} style="transition: opacity 350ms">
+            <text x="360" y="530" text-anchor="middle" class="small strong">{t("Next: Qwen's shared realtime profile", '下一步：Qwen 的共享 realtime 配置')}</text>
+            <text x="360" y="555" text-anchor="middle" class="small">{t('Which stages and cards carry both clocks?', '哪些 stage 和卡同时带上两类时钟？')}</text>
           </g>
         {:else}
-          <rect data-realtime="socket" x="18" y="116" width="264" height="112" rx="10" fill={phase < 5 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase < 5 ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={phase < 5 ? 'none' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
-          <text x="32" y="142" class="small strong">{t('CLIENT · WebSocket', '客户端 · WebSocket')}</text>
-          <text x="32" y="166" class="code">/v1/realtime</text>
-          <text data-realtime="intent" x="32" y="190" class="code">{phase >= 1 ? 'intent=conversation' : 'intent = …'}</text>
-          <text data-realtime="socket-state" x="32" y="214" class="small">{phase >= 5 ? t('run() returned', 'run() 已返回') : phase >= 4 ? t('accepted · running', '已接受 · 运行中') : t('intent = requested job', 'intent = 请求的任务')}</text>
-          <path data-realtime="open-arrow" d="M150 228 V250" stroke="var(--accent)" stroke-width="3" opacity={show(2)} style="transition: opacity 300ms" />
-          <text x="162" y="244" class="small" opacity={show(2)}>↓ open</text>
-          <rect data-realtime="manager" x="18" y="254" width="264" height="104" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="32" y="280" class="small strong">RealtimeSessionManager</text>
-          <text x="32" y="306" class="code">{phase >= 2 ? 'open(websocket, intent)' : t('waiting for open', '等待 open')}</text>
-          <text data-realtime="built" x="32" y="332" class="small">{phase >= 6 ? t('teardown done', '清理完成') : phase >= 5 ? 'finally: close(sess_A)' : phase >= 3 ? 'sess_A' : phase >= 2 ? t('inside open · before store', 'open 内 · 存入前') : t('no session yet', '还没有 session')}</text>
-          <path data-realtime="store-arrow" d="M150 358 V380" stroke="var(--accent)" stroke-width="3" opacity={show(3)} style="transition: opacity 300ms" />
-          <text x="162" y="374" class="small" opacity={show(3)}>↓ store</text>
-          <rect data-realtime="registry" x="18" y="386" width="264" height="104" rx="10" fill={realtimeStored ? 'var(--accent-soft)' : 'var(--bg)'} stroke={realtimeStored ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={realtimeStored ? 'none' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
-          <text x="32" y="412" class="small strong">manager.sessions</text>
-          {#if realtimeStored}
-            <text data-realtime="stored" x="32" y="440" class="code">sess_A · SharedRealtimeSession</text>
-            <text x="32" y="466" class="small">{t('stored · count = 1', '已保存 · 数量 = 1')}</text>
-          {:else}
-            <text data-realtime="empty" x="32" y="440" class="small">{phase >= 6 ? t('deleted', '已删除') : t('empty', '空')}</text>
-            <text x="32" y="466" class="code">active_sessions()=[]</text>
-          {/if}
-          <text data-realtime="now" x="150" y="522" text-anchor="middle" class="small strong">now: {realtimeNow}</text>
-          <text data-realtime="operation" x="150" y="548" text-anchor="middle" class="result">{realtimeOperation}</text>
-          <rect x="18" y="570" width="264" height="156" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text data-realtime="registry-list" x="32" y="594" class="code">active_sessions() = {realtimeStored ? '[sess_A]' : '[]'}</text>
-          <text data-realtime="count" x="32" y="618" class="code">count = {realtimeCount}</text>
-          <text data-realtime="deployment-gloss" x="32" y="644" class="small strong">{t('deployment = stages + cards', 'deployment = 启动的 stages 和卡')}</text>
-          <text x="32" y="668" class="small">{t('shared · full case · not sess_A', '共享 · 满员算例 · 不是 sess_A')}</text>
-          <text x="32" y="692" class="code">default max_connections = {REALTIME_DEFAULT_MAX_CONNECTIONS}</text>
-          <text data-realtime="capacity" x="32" y="714" class="small">{REALTIME_DEFAULT_MAX_CONNECTIONS} ≥ {REALTIME_DEFAULT_MAX_CONNECTIONS} → {REALTIME_CAPACITY_EXHAUSTED_STATUS} {t('refused before open', '在 open 前拒绝')}</text>
-          <g opacity={show(6)} style="transition: opacity 300ms">
-            <text x="150" y="750" text-anchor="middle" class="small strong">{t('Next: Qwen3-Omni deployment', '下一步：Qwen3-Omni 部署调优')}</text>
-            <text x="150" y="776" text-anchor="middle" class="small">{t('Which deployment belongs on these clocks?', '哪种部署该放上这些时钟？')}</text>
+          <g data-recap="server-clock" opacity={show(4)} style="transition: opacity 350ms">
+            <rect x="16" y="160" width="132" height="86" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="24" y="174" class="route strong">{t('SERVER · Step 7', '服务器 · 第 7 步')}</text>
+            <text x="24" y="189" class="route tight">ready→admitted→output</text>
+            <text x="24" y="204" class="route strong">{DUPLEX_PROFILER_READY_TO_ADMITTED_MS}+{DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS}={DUPLEX_PROFILER_READY_TO_OUTPUT_MS} ms</text>
+            <text x="24" y="219" class="route">{t('may be text', '可能是文字')}</text>
+            <text x="24" y="234" class="route">{t('not playback', '不是播放')}</text>
+          </g>
+          <g data-recap="listener-clock" opacity={show(5)} style="transition: opacity 350ms">
+            <rect x="152" y="160" width="132" height="86" rx="10" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="160" y="174" class="route strong">{t('LISTENER · Step 8', '听者 · 第 8 步')}</text>
+            <text x="160" y="189" class="route">stop=L−S={seconds(DUPLEX_STOP_WAIT_MS)} s</text>
+            <text x="160" y="204" class="route">response=N−R={seconds(DUPLEX_RESPONSE_WAIT_MS)} s</text>
+            <text x="160" y="219" class="route">{t(`each n = ${fdbScored.length}`, `各自 n = ${fdbScored.length}`)}</text>
+            <text x="160" y="234" class="route">{t('includes ∞', '包括 ∞')}</text>
+          </g>
+          <g opacity={show(6)} style="transition: opacity 350ms">
+            <text x="150" y="262" text-anchor="middle" class="small strong">{t("Next: Qwen's shared realtime profile", '下一步：Qwen 的共享 realtime 配置')}</text>
+            <text x="150" y="281" text-anchor="middle" class="small">{t('Which stages and cards carry both?', '哪些 stage 和卡带上两类时钟？')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t(phone ? 'Shared = deployment present · models can override 128' : 'Only a shared deployment uses this default cap; model configs can override it.', phone ? '共享 = deployment 存在 · 模型配置可覆盖 128' : '只有共享 deployment 使用这个默认上限；模型配置可以覆盖。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed sess_A · open → accept → run → close' : 'Pinned order: open → accept → run → finally close. sess_A is a teaching id.', phone ? '构造 sess_A · open → accept → run → close' : '固定源码顺序：open → accept → run → finally close。sess_A 是教学 id。')}</text>
+        {#if !phone}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Values repeat Steps 4–8; no cross-model speed comparison.', '数值回指第 4–8 步；不比较不同模型的速度。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Server first output is not listener first audio.', '服务器首个输出不等于听者首个声音。')}</text>
+        {/if}
       {/if}
     </svg>
   </div>
@@ -925,5 +890,6 @@
     .result { font-size: 12px; }
     .code { font-size: 12px; }
     .route, .case-detail { font-size: 11px; }
+    .route.tight { font-size: 10px; }
   }
 </style>

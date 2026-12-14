@@ -261,6 +261,20 @@ if (ENGINE_MERGED_SERVER_ARG_COUNT !== ENGINE_AUTHOR_SERVER_ARG_COUNT + ENGINE_F
 export const UNKNOWN_FACTORY_KEY = 'lookahead';
 export const UNKNOWN_FACTORY_VALUE = 9;
 
+// Qwen3-Omni's shared realtime session profile, pinned at config.py:524-604.
+export const QWEN_SESSION_STAGE_PROCESSES = [
+  { stage: 'dialog', process: 'dialog', gpu: null },
+  { stage: 'preprocessing', process: 'preprocessing', gpu: null },
+  { stage: 'image_encoder', process: 'image_encoder', gpu: 0 },
+  { stage: 'audio_encoder', process: 'audio_encoder', gpu: 0 },
+  { stage: 'thinker', process: 'thinker', gpu: 0 },
+  { stage: 'talker_ar', process: 'talker', gpu: 0 },
+  { stage: 'code2wav', process: 'speech', gpu: 0 },
+] as const;
+export const QWEN_SESSION_STAGE_COUNT = QWEN_SESSION_STAGE_PROCESSES.length;
+export const QWEN_SESSION_PROCESS_COUNT = new Set(QWEN_SESSION_STAGE_PROCESSES.map(({ process }) => process)).size;
+export const QWEN_SESSION_GPU_COUNT = new Set(QWEN_SESSION_STAGE_PROCESSES.flatMap(({ gpu }) => gpu === null ? [] : [gpu])).size;
+
 // Qwen3-Omni text-only and default-speech startup shapes.
 export const QWEN_TEXT_STAGES = ['preprocessing', 'image_encoder', 'audio_encoder', 'mm_aggregate', 'thinker', 'decode'] as const;
 export const QWEN_TEXT_STAGE_COUNT = QWEN_TEXT_STAGES.length;
@@ -1150,13 +1164,6 @@ export const DUPLEX_STOP_WAIT_MS = DUPLEX_OLD_REPLY_STOP_MS - DUPLEX_INTERRUPTIO
 export const DUPLEX_RESPONSE_WAIT_MS = DUPLEX_NEW_REPLY_WORD_MS - DUPLEX_INTERRUPTION_END_MS;
 // A second constructed sample keeps speaking for 300 ms after R, then stops without a later reply.
 export const DUPLEX_FDB_SPEAKING_STOP_MS = DUPLEX_INTERRUPTION_END_MS - DUPLEX_INTERRUPTION_START_MS + 300;
-
-// Shared realtime deployment defaults and one constructed connection's registry count.
-export const REALTIME_DEFAULT_MAX_CONNECTIONS = 128;
-export const REALTIME_CAPACITY_EXHAUSTED_STATUS = 503;
-export const REALTIME_SESSION_COUNT_BEFORE_OPEN = 0;
-export const REALTIME_SESSION_COUNT_AFTER_OPEN = REALTIME_SESSION_COUNT_BEFORE_OPEN + 1;
-export const REALTIME_SESSION_COUNT_AFTER_CLOSE = REALTIME_SESSION_COUNT_AFTER_OPEN - 1;
 
 // Chapter 14's constructed slow-reader example and documented delivery defaults.
 export const DELIVERY_AUDIO_SAMPLE_RATE = 24000;
