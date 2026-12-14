@@ -135,7 +135,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [256, 820, 325, 560, 290, 850, 850, 980, 1050, 980][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
+  const H = $derived(phone ? [256, 820, 325, 560, 290, 290, 850, 980, 1050, 980][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
   const budgetSegments = [
     ...COLOCATED_STAGE_SHARES.flatMap((stage) => stage.name === 'thinker' ? [
       { name: 'thinker AR', percent: QWEN_THINKER_EFFECTIVE_AR_PERCENT, kind: 'stage' },
@@ -548,26 +548,28 @@
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '3/5 · PRECISION AND MEMORY' : '3 of 5 · PRECISION AND MEMORY', '3/5 · 精度与显存估计')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">precision = {t('bits used to store each weight', '保存每个权重所用的 bit 数')}</text>
         <text x={phone ? 15 : 20} y="72" class="tag">{phone ? t('weight = saved model number · bit = 0 or 1', '权重 = 模型保存的数 · bit = 0 或 1') : t('weight = one saved model number · bit = one 0-or-1 digit', '权重 = 模型保存的一个数 · bit = 一个 0 或 1')}</text>
-        <text x={phone ? 15 : 20} y="95" class="tag">{phone ? t('blue = single-GPU-section estimate · quantity unstated', '蓝柱 = 单卡章节估计 · 数量范围未说明') : t('blue bars = estimates in a single-GPU H100/H20 section · exact quantity unstated · same scale', '蓝柱 = 单卡 H100/H20 章节估计 · 具体数量范围未说明 · 同一比例')}</text>
+        <text x={phone ? 15 : 20} y="95" class="tag">{phone ? t('blue = H100/H20 estimates · quantity unstated', '蓝柱 = H100/H20 章节估计 · 数量范围未说明') : t('blue bars = estimates in a single-GPU H100/H20 section · exact quantity unstated · same scale', '蓝柱 = 单卡 H100/H20 章节估计 · 具体数量范围未说明 · 同一比例')}</text>
         {#each precisionOptions as option, i}
           {@const x = phone ? 15 : 20 + i * 235}
-          {@const y = phone ? 120 + i * 205 : 130}
+          {@const y = phone ? 112 + i * 46 : 130}
           {@const w = phone ? 270 : 210}
           <g opacity={phase >= i ? 1 : 0.12} style="transition: opacity 450ms">
-            <rect {x} {y} width={w} height={phone ? 165 : 240} rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x={x + 15} y={y + 30} class="rowlabel">{option.name}</text>
-            <text x={x + 15} y={y + (phone ? 51 : 58)} class="tag">{option.bits} bits / weight</text>
-            <rect x={x + 15} y={y + (phone ? 67 : 85)} width={phase >= i ? option.memory / QWEN_BF16_ESTIMATED_MEMORY_GB * (w - 30) : 0} height={phone ? 32 : 42} rx="5" fill="var(--accent)" style="transition: width 700ms" />
-            <text x={x + 15} y={y + (phone ? 123 : 157)} class="formula">≈ {option.memory} GB</text>
-            <text x={x + 15} y={y + (phone ? 148 : 207)} class="formula">{option.ratio.toFixed(0)}% {t('of BF16', 'BF16 的比例')}</text>
+            <rect {x} {y} width={w} height={phone ? 40 : 240} rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x={x + 15} y={y + (phone ? 16 : 30)} class="rowlabel">{option.name}</text>
+            <text x={x + (phone ? 65 : 15)} y={y + (phone ? 16 : 58)} class="tag">{option.bits} bits / weight</text>
+            <rect data-precision-bar={option.name} x={x + (phone ? 145 : 15)} y={y + (phone ? 24 : 85)} width={phase >= i ? option.memory / QWEN_BF16_ESTIMATED_MEMORY_GB * (phone ? 110 : w - 30) : 0} height={phone ? 7 : 42} rx="5" fill="var(--accent)" style="transition: width 700ms" />
+            <text x={x + (phone ? 145 : 15)} y={y + (phone ? 16 : 157)} class={phone ? 'tag' : 'formula'}>≈ {option.memory} GB</text>
+            <text x={x + 15} y={y + (phone ? 34 : 207)} class={phone ? 'tag' : 'formula'}>{phone ? `${option.memory} ÷ ${QWEN_BF16_ESTIMATED_MEMORY_GB} ${option.ratio % 50 === 0 ? '=' : '≈'} ${option.ratio.toFixed(0)}%` : `${option.ratio.toFixed(0)}% ${t('of BF16', 'BF16 的比例')}`}</text>
           </g>
         {/each}
-        <g opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 350ms">
-          <text x={W / 2} y={phone ? 735 : 480} text-anchor="middle" class="formula">40 ÷ 60 ≈ 67% · 30 ÷ 60 = 50%</text>
-          <text x={W / 2} y={phone ? 760 : 505} text-anchor="middle" class="tag">{phone ? t('bits ≠ GB: other data also uses memory', 'bit 数不等于 GB：其他数据也占显存') : t('bits do not make GB: other data and unquantized parts also use memory', 'bit 数不能直接算出 GB：其他数据和未量化部分也占显存')}</text>
-          <text x={W / 2} y={phone ? 790 : 535} text-anchor="middle" class="formula">{phone ? t('60→40→30 GB · estimates', '60→40→30 GB · 仅估计') : t('60 → 40 → 30 GB · documentation estimates only', '60 → 40 → 30 GB · 仅为文档估计')}</text>
-        </g>
-
+        {#if !phone}
+          <g opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 350ms">
+            <text x={W / 2} y="480" text-anchor="middle" class="formula">40 ÷ 60 ≈ 67% · 30 ÷ 60 = 50%</text>
+            <text x={W / 2} y="505" text-anchor="middle" class="tag">{t('bits do not make GB: other data and unquantized parts also use memory', 'bit 数不能直接算出 GB：其他数据和未量化部分也占显存')}</text>
+            <text x={W / 2} y="535" text-anchor="middle" class="formula">{t('60 → 40 → 30 GB · documentation estimates only', '60 → 40 → 30 GB · 仅为文档估计')}</text>
+          </g>
+        {/if}
+        {#if phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('bits ≠ GB: other data + unquantized parts use memory', '其他数据和未量化部分也占显存，不能只按 bit 算 GB')}</text>{/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Not a per-card budget or quality measurement', '不是单卡预算或质量实测') : t('The source does not make these values a per-card budget; no local quality measurement.', '来源没有把这些数值定义为单卡预算；本地也没有质量实测。')}</text>
       {:else if step === 6}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '4/5 · CAPACITY · ADD ONE SPEECH PAIR' : '4 of 5 · CAPACITY · ADD ONE TALKER + CODE2WAV PAIR', phone ? '4/5 · 容量 · 增加一对语音副本' : '4/5 · 容量 · 增加一对 TALKER + CODE2WAV')}</text>

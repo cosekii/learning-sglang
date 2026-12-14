@@ -1,3 +1,20 @@
+## lane k1 · 2026-12-14 09:23 · Omni-148 Ch.13 Steps 5–6：手机把显存账和精度比较收回一屏
+
+- **接续与范围**：HEAD＝`3068f02d`，保留上一提交已完成的 Step 5 手机修复和当前 Step 6 半成品，只继续 **Omni-148 / Ch.13 Steps 5–6**，不改其他书或 `.bot/memory/`。Step 5 已在 `3068f02d` 推送；本提交完成 Step 6 的组件、双语 deep 和本报告。类型为「修旧」。Omni-148 保持开放，下一单元 Step 7；既有 Omni-143 仍独立开放，本单元不抢做。
+- **Step 5 回归**：手机一次只画当前一根显存柱，保留默认与修复两组输入、KV、移卡前后、超出与空余算式。修正后的语义探针复跑 `.bot/out/omni148-s5-r2/report.json`：**32 states、failures=[]**，最低可见 SVG 字 **10.7604 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- **Step 6 紧凑三行**：手机高从 850 改为 **290**，BF16／FP8／INT4 各占一行；三行保留 16／8／4 bits、约 60／40／30 GB、同一 110 单位满尺蓝柱及 `60÷60=100%`、`40÷60≈67%`、`30÷60=50%`。相位仍依次揭示三种精度和柱长，桌面布局不变。H100/H20、数量范围未说明、其他数据与未量化部分、非单卡预算和非质量实测都保留。
+- **探针根因修复**：原 `semanticChecks` 从 combo 读取不存在的 `phase`，导致语义与负控都不执行；现显式传入当前 phase。另给蓝柱加 `data-precision-bar`，审计新增文字—柱体相交检查，不再只查文字—文字。Step 6 正常矩阵 `.bot/out/omni148-s6-r5/report.json` 为 **20 states、failures=[]**，覆盖英中三宽、direct、前步进入和 reduced motion；桌面矩阵 `.bot/out/omni148-s6-desktop/report.json` 为 **8 states、failures=[]**。手机最低字 **10.7604 CSS px**，桌面最低 **10.80625 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- **两个负控**：语义负控 `.bot/out/omni148-s6-negative-r2/report.json` 产生 **8 个预期 `NOT_A_FIT` 失败并非零退出**；`GEOMETRY_NEGATIVE=1` 人为把柱子移到算式上，`.bot/out/omni148-s6-shape-negative/report.json` 产生 **5 个预期文字—柱体失败并非零退出**。
+- **独立冷审**：专用 reviewer 因配置模型不存在未运行。explore 首轮 **NO-GO**，实测中文长算式与蓝柱相交，并指出手机丢了 H100/H20 与未量化部分、deep 仍写「底部算式」。缩短手机行内算式、补回 scope、同步双语 deep 后，同一 reviewer 对 Omni-148 范围终审 **GO、no must-fix**。儿童式复述为「文档估计从 60 降到 40 再到 30 GB，所以 INT4 约为 BF16 的一半」。 scoped 作者记录 R1–R6 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**；不转成协调 verdict，真人儿童冷读未运行。
+- **硬门**：build **137 页**；transcript **10 steps、0 flags**，SHA-256 `f139403c56508394c5a4fd601282bdc9060c28752be77ed423b73192dc4a917f`；本章英文及 Step 6 中文 360／390／430 px mobile 均 **no layout breaks**；readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni148-s6-r5/s6-zh-390-direct-p2.png`，同目录有各入口、全部相位与宽度。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归未运行。`node_modules` 原指向协调 checkout，已只在本树移除符号链接并 `npm ci`，package 文件未变；临时 Vite cacheDir 改动已还原。检查使用本树 4332 dev server，轮末关闭。复看运行 `npx astro dev --background --port 4332`，打开 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=6`。
+
+**本轮总结（≤5 行）**：lane k1 续修 Omni-148，Step 5 单柱账与 Step 6 三行精度比较在英中三宽手机都回到 844 px 内。
+独立冷审两项问题已修，scoped 终审 GO；作者记录 12/12、24/24、0＋0 洞，既有 Omni-143 不抢做。
+build 137、transcript、英中 mobile、readability、deep／zh-check 全过；20 组手机与 8 组桌面状态零失败。
+语义与文字—柱体负控分别 8／5 个预期失败并非零退出；截图 `.bot/out/omni148-s6-r5/s6-zh-390-direct-p2.png`，PNG 目检和真人儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Step 7；本地页 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=6`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-14 08:50 · ML-173 Ch.28 Step 6：收尾只保留可用判断
 
 - **起点与 P0 核对**：HEAD＝`a12dafcd`，工作树干净。开放 P0 ML-115／116 已分别有本线修复 `a5a6bdff／7d7c6a08`，不重开；ML-172 已由 `0bd5e1ce` 交付，本轮只修 **ML-173 / Ch.28 Step 6**，不改其他步、其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript、现有 Ch.28 审计脚本和本报告。ML-173 保持开放，下一单元 ML-174。

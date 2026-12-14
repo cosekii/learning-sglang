@@ -253,7 +253,7 @@ The next step compares checkpoint precision. Step 10 later reuses this 32,768-to
 
 - Precision is the number of bits used to store a weight. A weight is one saved number in the model; a bit is one 0-or-1 digit.
 - The three blue bars use one scale for approximate 60, 40 and 30 GB values in a single-GPU H100/H20 section. The source does not define whether the quantity is weights alone, loaded stages, runtime peak or whole-server footprint, so these are not measured per-card budgets.
-- The bottom arithmetic shows `40 ÷ 60 ≈ 67%` and `30 ÷ 60 = 50%`. A separate line warns that other data and unquantized parts also use memory, so bit counts alone do not produce the GB estimates.
+- The arithmetic shows `40 ÷ 60 ≈ 67%` and `30 ÷ 60 = 50%`: below the bars on desktop and inside each row on phones. A separate line warns that other data and unquantized parts also use memory, so bit counts alone do not produce the GB estimates.
 
 ### Formula
 
