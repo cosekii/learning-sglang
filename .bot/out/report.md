@@ -16849,3 +16849,32 @@ build 133、transcript、三组 mobile、readability（5 步 0）、deep-check�
 手机 loop 徽标只留进度条并右移，清掉与长英文标题的相撞；桌面未动，transcript 不变。
 已推 `[d]` 提交；本地页面 http://localhost:4321/learning-sglang/voxt/ch/notes/ （预览用 4400，已停）。
 同章 Step 3／4 手机仍偏高，Ch.44 保持 `ready:false`，留后续单元。
+
+## lane d · 2026-12-13 22:06 · Voxt-144 返工：controls 也进屏、恢复 id／from 白话、探针入库
+
+- **起点**：`a1628a62`。协调人复核：caption 上移但 `.controls` bottom 仍越屏（360 EN 878.4 / ZH 854.4；390 EN 917.2 / ZH 893.2；430 EN 968.9 / ZH 944.9，430 caption bottom 也越屏）；且手机分支删掉了 `id` 唯一定义与 `from` 来源解释，与 `src/deep/voxt-notes.en.md:44,50`／`zh.md:44,50` 及 ARIA 冲突。
+- **改法**：手机 Step 2 再重排——去掉重复的 YOU SAY 框，RUN 1 收成 3 行、RUN 2 收成标题＋两行定义＋三行字段＋两行保留说明，手机 `H[1]` 388→**286**；**恢复** `id · note (this note's unique name)` 与 `from · Notes (the app it came from)` 白话（中英同步），未改 deep。手机 loop 徽标只留进度条。桌面分支未动。
+- **几何（390×844 之外补 360／430，全相位，最终相）**：
+
+  | case | svgBottom | capTop | capBottom | **ctlBottom** | docH |
+  |---|---|---|---|---|---|
+  | en 360 | 581.3 | 594.2 | 716.0 | **792.4** | 844 |
+  | en 390 | 586.1 | 599.0 | 720.8 | **797.2** | 849 |
+  | en 430 | 624.2 | 637.2 | 759.0 | **835.3** | 887 |
+  | zh 360 | 581.3 | 594.2 | 716.0 | **792.4** | 844 |
+  | zh 390 | 581.3 | 594.2 | 716.0 | **792.4** | 844 |
+  | zh 430 | 600.2 | 613.2 | 735.0 | **811.4** | 863 |
+
+  全部 `ctlBottom ≤ 844`，`capBottom ≤ 844`；`docH` 最大 887，超出部分仅是折叠的 `<details>` 摘要（controls 之后）。
+- **入库探针**：新增 `scripts/voxt-notes-step2-layout.mjs`（随本提交入库，可复核），覆盖 360／390／430 × 英中 × 相位 0–3：断言 figure 在 caption 之上、caption 上下界、`.controls` bottom、docH≤vh+160；按相位断言机制物件在台（相位≥1 History 行与 RUN1；相位≥2 clean 定义、两行白话、`id`／`from`；相位≥3 不写历史／笔记即副本），并检查两行白话为前景色、无越栏／重叠／<10px。
+  - 默认：`all 6 phone cases pass`。
+  - 负控：`NEG=height`（700 高）六例均报 `controls bottom`／`caption bottom` 越界，exit 0；`NEG=gloss`（去掉 id 白话）六例均报 `missing id`，exit 0。
+  - 旧的 `.bot/out/d13-notes-step2-probe.mjs`（未入库）已按 `BASE=…/notes/` 重跑，`report.json` 四例 `fails:[]`；它只测 390 且无几何，作为历史证据，权威探针是上面的入库脚本。
+- **正式门（临时把 `notes` 设 `ready:true` 跑，随后还原 `ready:false`）**，均针对我的 server（4400）：build **137 页**；`ONLY=44 BOOK=voxt` transcript `notes: 4 steps`（无 caption/overlap/clip/footnote 报告）；`BOOK=voxt ONLY=44 STEP=2` mobile EN `no layout breaks at 360, 390, 430 px`、ZH 同；readability `ok voxt/notes.md step 2 · 0 problems`；`BOOK=voxt node scripts/deep-check.mjs 44` `ok (4 steps)`；`zh-check` `ok notes (4 steps) · all clear`。`transcript/README.md` 因临时 ready 变化已还原，未入库。
+- **环境**：预览 4400 收尾将停；`node_modules` 仍为只读软链，build 需临时 `cacheDir`（已 revert）。旧 a1628a62 的“18/18 ok”只证 caption/collision，不证 controls，本段更正。
+
+**本轮总结（≤5 行）**：lane d 返工 Voxt-144：手机 Step 2 再压缩、`H[1]`→286，`.controls` bottom 全部进 844（EN 792/797/835，ZH 792/792/811），并恢复 `id` 唯一名与 `from` 来源白话。
+新增可复核探针 `scripts/voxt-notes-step2-layout.mjs`：6 例正跑全过，`NEG=height`／`NEG=gloss` 两负控各自正确失败；旧 d13 探针重跑 `fails:[]`。
+临时 `ready:true` 跑 build 137、transcript 4 步、英中 mobile 360/390/430、readability、deep-check 44、zh-check 44 全过，随后还原 `ready:false`。
+已推后续 `[d]` 提交；页面 http://localhost:4321/learning-sglang/voxt/ch/notes/ ，预览 4400 收尾停。
+同章 Step 3／4 手机仍偏高，Ch.44 保持 `ready:false`，留后续单元。
