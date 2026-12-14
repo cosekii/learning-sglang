@@ -17,6 +17,8 @@ Step 1 opens a separate offline-file part. Magenta RT3 turns one music recording
 
 A frame is 40 ms of sound. Both responses contain nine frames, so both last `9 × 40 = 360 ms`. Stream mode keeps A0 through A8 in their own slots. The engine's `outputs[0]` is silent priming, and `align_output(output[1:], …)` drops it before alignment (`engine.py:159-165`; `offline.py:217`). That dropped output is Step 2's subject. A0 is `live[1]`, the first real answer. Content mode returns six all-zero frames, then real answers A0, A1 and A2 in slots 6, 7 and 8. The returned content file therefore starts with `6 × 40 = 240 ms` of silence. Start the input and CONTENT together at 0 ms: real answer A0 starts at 240 ms. At names which input produced an answer, not the input position beside which that answer plays. A3 through A8 have no destination in the nine output slots and are not appended later (`offline.py:158-169,217`; `test_offline_alignment.py:66-81`). The closing question asks why the fixed output shape causes that omission.
 
+Step 2 opens the ten engine calls behind Step 1. Nine music frames plus one empty flush frame produce P and A0 through A8. P is the silent primer; the empty frame collects A8, the answer to the last music frame. `output[1:]` drops P and leaves nine frames. Content's `zeros_like` keeps nine destination slots. Its bounded copy, `aligned[6:] = stream_output[:max(9 - 6, 0)]`, places A0, A1 and A2 in slots 6, 7 and 8. A3 through A8 have no destination, so the file does not grow (`offline.py:85-145,158-169,172-217`; `engine.py:159-165`; `test_offline_alignment.py:30-44,66-81`). The closing question asks which engine calls a shorter request can share before the aligned frames become a WAV response.
+
 Code references pin to `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`. The animation and At labels are source-derived. This chapter did not run the Python test, server, model or GPU.
 
 </details>
@@ -27,6 +29,8 @@ Code references pin to `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`. T
 第 1 步开启独立的离线文件部分。Magenta RT3 把一段音乐变成一个伴奏文件。台上的请求 1 选择 `output_alignment = "stream"`；请求 2 不选，得到默认的 `"content"`。音乐和其他设置相同。每次 `POST /v1/chat/completions` 请求返回一个文件。公开离线测试构造两个带这两种设置的 `StagePayload` 输入，没有发送 HTTP 请求（`test_offline_alignment.py:30-44,66-81`；`offline.py:38-44`；`docs/cookbook/magenta_rt3.md:75-103`）。content 默认移六帧，让音乐与输入对齐。台上用 At 标记由输入帧 t 算出的伴奏；这些标记解释测试里的帧对应关系，不是额外的测试输出。
 
 一帧是 40 ms 声音。两份响应都有九帧，所以时长都是 `9 × 40 = 360 ms`。stream 模式把 A0 到 A8 留在各自格子。engine 的 `outputs[0]` 是静音 priming，`align_output(output[1:], …)` 在对齐前把它丢弃（`engine.py:159-165`；`offline.py:217`）。这个被丢弃的输出是第 2 步的主题。A0 是 `live[1]`，即首份真实回答。content 模式先返回六个全零帧，再把真实回答 A0、A1、A2 放在第 6、7、8 格。返回的 content 文件因此先静音 `6 × 40 = 240 ms`。输入和 CONTENT 同时从 0 ms 播放时，真实回答 A0 从 240 ms 开始。At 标记回答由哪一帧输入算出，不表示回答会在那一帧输入旁边播放。A3 到 A8 在这九个输出格里没有位置，也不会追加到文件后面（`offline.py:158-169,217`；`test_offline_alignment.py:66-81`）。收尾问题追问固定输出形状为什么会造成这个省略。
+
+第 2 步展开第 1 步背后的十次 engine 调用。九帧音乐加一个全零 flush 帧产生 P 和 A0–A8。P 是静音 primer；空输入帧取回对最后一帧音乐的回答 A8。`output[1:]` 丢掉 P，留下九帧。content 的 `zeros_like` 保持九个目标格；限长复制 `aligned[6:] = stream_output[:max(9 - 6, 0)]` 把 A0、A1、A2 放进第 6、7、8 格。A3–A8 没有目标格，文件不会变长（`offline.py:85-145,158-169,172-217`；`engine.py:159-165`；`test_offline_alignment.py:30-44,66-81`）。收尾问题追问更短的请求能共享哪些 engine 调用，随后才把对齐帧打包成 WAV 响应。
 
 代码出处固定到 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`。动画和 At 标记按源码推导。本章没有运行 Python 测试、服务器、模型或 GPU。
 

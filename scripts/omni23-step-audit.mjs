@@ -5,7 +5,10 @@ const BASE = process.env.BASE || 'http://localhost:4967/learning-sglang/omni/ch/
 const OUT = process.env.OUT || new URL('../.bot/out/omni23-audit/', import.meta.url).pathname;
 const NEGATIVE = process.env.NEGATIVE === '1';
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
-const FINAL_PHASE = 26;
+const STEP = Number(process.env.STEP || 1);
+const TOTAL = Number(process.env.TOTAL || 2);
+const COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+const FINAL_PHASE = STEP === 1 ? 26 : 36;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [], stageEntries = [], deepEntries = [];
@@ -73,10 +76,13 @@ const stateExpression = `(() => {
     overflow, overlaps,
     offlineFrames: +svg.dataset.offlineFrames,
     contentLead: +svg.dataset.contentLead,
+    engineFrames: +svg.dataset.engineFrames,
+    trimmedFrames: +svg.dataset.trimmedFrames,
     result: svg.dataset.offlineResult,
     omissionNote: svg.dataset.omissionNote,
     summary: !!svg.querySelector('[data-offline-summary]'),
     stream: slots('stream'), content: slots('content'),
+    raw: slots('raw'), slice: slots('slice'), copy: slots('copy'),
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     counterBottom: counter?.bottom,
@@ -86,6 +92,33 @@ const stateExpression = `(() => {
 
 function expectedMechanism(state, reduced) {
   const phase = reduced ? FINAL_PHASE : state.phase;
+  if (STEP === 2) return {
+    offlineFrames: expectedFrames,
+    contentLead: 6,
+    engineFrames: 10,
+    trimmedFrames: 9,
+    result: phase >= 36 ? 'ready' : 'waiting',
+    omissionNote: phase >= 36 ? 'shown' : 'waiting',
+    summary: phase >= 36,
+    raw: Array.from({ length: 10 }, (_, i) => ({
+      index: i,
+      value: phase >= i + 1 ? (i === 0 ? 'P' : `A${i - 1}`) : '·',
+      state: phase < i + 1 ? 'waiting' : i === 0 ? (phase >= 11 ? 'dropped' : 'zero') : 'answer',
+    })),
+    slice: Array.from({ length: 9 }, (_, i) => ({
+      index: i,
+      value: phase >= 12 + i ? `A${i}` : '·',
+      state: phase < 12 + i ? 'waiting' : i >= 3 && phase >= 27 + i ? 'omitted' : 'answer',
+    })),
+    copy: Array.from({ length: 9 }, (_, i) => {
+      const answer = i - 6;
+      return {
+        index: i,
+        value: i < 6 ? (phase >= 21 + i ? '0' : '·') : (phase >= 27 + answer ? `A${answer}` : '·'),
+        state: i < 6 ? (phase >= 21 + i ? 'zero' : 'waiting') : (phase >= 27 + answer ? 'answer' : 'empty'),
+      };
+    }),
+  };
   return {
     offlineFrames: expectedFrames,
     contentLead: 6,
@@ -107,16 +140,21 @@ function expectedMechanism(state, reduced) {
   };
 }
 
-async function stageEntry(lang, width, height, reduced = false) {
-  const scope = `${lang}-${width}-direct${reduced ? '-reduced' : ''}`;
+async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
+  const scope = `${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
   const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
   const states = [], signatures = new Set();
   let previousActual;
   try {
     await page.goto(BASE);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(`${BASE}?step=1`);
-    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '0'`);
+    await page.goto(`${BASE}?step=${entry === 'previous' ? STEP - 1 : STEP}`);
+    if (entry === 'previous') {
+      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 2}'`);
+      await sleep(800);
+      await page.press('ArrowRight');
+    }
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}'`);
     const seen = new Set(), started = Date.now();
     while (Date.now() - started < 40000) {
       let state = await page.evaluate(stateExpression);
@@ -125,18 +163,20 @@ async function stageEntry(lang, width, height, reduced = false) {
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        const actual = { offlineFrames: state.offlineFrames, contentLead: state.contentLead, result: state.result, omissionNote: state.omissionNote, summary: state.summary, stream: state.stream, content: state.content };
+        const actual = STEP === 2
+          ? { offlineFrames: state.offlineFrames, contentLead: state.contentLead, engineFrames: state.engineFrames, trimmedFrames: state.trimmedFrames, result: state.result, omissionNote: state.omissionNote, summary: state.summary, raw: state.raw, slice: state.slice, copy: state.copy }
+          : { offlineFrames: state.offlineFrames, contentLead: state.contentLead, result: state.result, omissionNote: state.omissionNote, summary: state.summary, stream: state.stream, content: state.content };
         const expected = expectedMechanism(state, reduced);
         signatures.add(JSON.stringify(actual));
         if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ actual, expected })}`);
         if (previousActual) {
-          const before = [...previousActual.stream, ...previousActual.content];
-          const after = [...actual.stream, ...actual.content];
+          const before = STEP === 2 ? [...previousActual.raw, ...previousActual.slice, ...previousActual.copy] : [...previousActual.stream, ...previousActual.content];
+          const after = STEP === 2 ? [...actual.raw, ...actual.slice, ...actual.copy] : [...actual.stream, ...actual.content];
           const changedCards = after.filter((slot, i) => JSON.stringify(slot) !== JSON.stringify(before[i])).length;
           if (changedCards > 1) fail(scope, `phase ${state.phase} changed ${changedCards} cards together`);
         }
         previousActual = actual;
-        if (state.counter !== '01 / 01') fail(scope, `counter ${state.counter}`);
+        if (state.counter !== COUNTER) fail(scope, `counter ${state.counter}`);
         if (state.aria !== state.captionText) fail(scope, 'ARIA/caption mismatch');
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
@@ -145,16 +185,21 @@ async function stageEntry(lang, width, height, reduced = false) {
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
         if (width < 600 && state.firstRowWidth > width - 24 + 1) fail(scope, `first control row ${state.firstRowWidth}>${width - 24}`);
         if (state.phase === FINAL_PHASE) {
-          const required = width === 1440
+          const required = STEP === 2
+            ? (width === 1440
+              ? [lang === 'zh' ? 'primer = engine 的第一份静音输出 · P 是这张卡' : 'primer = the engine\'s first silent output · P marks that card', lang === 'zh' ? 'engine 晚一次调用回答每个输入 · 空输入取回 A8' : 'engine answers each input one call later · empty input gets A8', lang === 'zh' ? '9 帧音乐 + 1 个空输入 = 10 次 engine 调用' : '9 music frames + 1 empty input = 10 engine calls', lang === 'zh' ? 'ENGINE 输出 · P = 静音 primer · 蓝色 A0–A8 = 真实回答' : 'ENGINE OUTPUT · P = silent primer · blue A0–A8 = real answers', lang === 'zh' ? 'output[1:] = P 之后的每张卡 · 10 − 1 = 9' : 'output[1:] = every card after P · 10 − 1 = 9', lang === 'zh' ? 'CONTENT · 六格静音后还能放三份回答 · 6 + 3 = 9' : 'CONTENT · 6 silent slots leave 3 for answers · 6 + 3 = 9', lang === 'zh' ? '6 静音 + 3 回答 = 9 · A0、A1、A2 → 第 6、7、8 格' : '6 silent + 3 answers = 9 · A0, A1, A2 → slots 6, 7, 8', lang === 'zh' ? 'A3–A8 没有 CONTENT 目标格' : 'A3–A8 have no CONTENT destination', lang === 'zh' ? '更短的请求会加入哪些 engine 调用？' : 'A shorter request joins which engine calls?']
+              : [lang === 'zh' ? 'primer = engine 的第一份静音输出 · P 是这张卡' : 'primer = first silent engine output · P marks it', lang === 'zh' ? '回答晚一次调用 · 空输入取回 A8' : 'answers lag 1 call · empty input gets A8', lang === 'zh' ? '9 帧音乐 + 1 个空输入 = 10 次 engine 调用' : '9 music frames + 1 empty input = 10 engine calls', lang === 'zh' ? 'ENGINE 输出 · P=静音 primer · A=真实回答' : 'ENGINE OUTPUT · P = silent primer · A = real answer', lang === 'zh' ? 'output[1:] = P 之后的每张卡 · 10 − 1 = 9' : 'output[1:] = every card after P · 10 − 1 = 9', lang === 'zh' ? 'CONTENT · 6 静音 + 3 回答 = 9' : 'CONTENT · 6 silent + 3 answers = 9', lang === 'zh' ? '9 + 1 = 10 → output[1:] = 9 · 复制 3 个 → 第 6–8 格' : '9 + 1 = 10 → output[1:] = 9 · copy 3 → slots 6–8', lang === 'zh' ? 'A3–A8 没有 CONTENT 目标格' : 'A3–A8 have no CONTENT destination', lang === 'zh' ? '更短请求加入哪些 engine 调用？' : 'shorter request: which engine calls?'])
+            : (width === 1440
             ? [lang === 'zh' ? 'output_alignment = 40 ms 格 · STREAM 或 CONTENT' : 'output_alignment = each answer\'s 40 ms slot · STREAM and CONTENT are the two settings', lang === 'zh' ? '请求 1 = STREAM 文件 · 请求 2 = CONTENT 文件 · 音乐和其他设置相同' : 'request 1 = STREAM file · request 2 = CONTENT file · same music + other settings', lang === 'zh' ? 'CONTENT（未选择时使用）· 6 零帧延后伴奏 · 0 = 静音' : 'CONTENT (used when not chosen) · 6 zero frames delay accompaniment with the input · 0 = silence', lang === 'zh' ? '1 帧 = 40 ms 声音 · At = 由输入帧 t 算出的伴奏' : 'frame = 40 ms of sound · At = accompaniment computed from input frame t', lang === 'zh' ? 'STREAM · 回答留在自己的格子里 · A0 是首份真实回答' : 'STREAM · answers keep their own slots · A0 is the first real answer', lang === 'zh' ? '两个输出：9 × 40 ms = 360 ms' : 'both outputs: 9 × 40 ms = 360 ms', lang === 'zh' ? '开头静音：6 个零帧 × 40 ms = 240 ms' : 'initial silence: 6 zero frames × 40 ms = 240 ms', lang === 'zh' ? '同时从 0 ms 播放 · CONTENT 伴奏 6 × 40 = 240 ms · 回答 9 − 6 = 3' : 'both start at 0 ms · CONTENT music at 6 × 40 = 240 ms · answers 9 − 6 = 3', lang === 'zh' ? 'CONTENT 没有 A3–A8 的位置' : 'CONTENT has no slot for A3–A8', lang === 'zh' ? '为什么 CONTENT 没有 A3–A8 的位置，而不是把文件变长？' : 'Why does CONTENT have no slot for A3–A8 instead of making the file longer?']
-            : [lang === 'zh' ? 'output_alignment = 40 ms 格 · STREAM 或 CONTENT' : 'output_alignment: STREAM or CONTENT = 40 ms slots', lang === 'zh' ? '1 个 STREAM 文件 · 2 个 CONTENT 文件 · 音乐和其他设置相同' : '1 STREAM file · 2 CONTENT file · same music + other settings', lang === 'zh' ? 'CONTENT（未选择时）· 6 零帧延后伴奏 · 0=静音' : 'CONTENT (no choice) · 6 zeros = silence, delay music', lang === 'zh' ? '1 帧 = 40 ms 声音 · At = 由输入帧 t 算出的伴奏' : 'frame = 40 ms sound · At = accompaniment from input t', lang === 'zh' ? 'STREAM · 原位回答 · A0 是首份真实回答' : 'STREAM · own slots · A0 = first real answer', lang === 'zh' ? '9 × 40 = 360 ms · 静音 = 6 × 40 = 240 ms' : '9 × 40 = 360 ms · silence = 6 × 40 = 240 ms', lang === 'zh' ? '同时从 0 ms 播放 · CONTENT 伴奏 6 × 40 = 240 ms · 回答 3' : 'both start 0 ms · CONTENT at 6 × 40 = 240 ms · answers 3', lang === 'zh' ? 'CONTENT 没有 A3–A8 的位置' : 'CONTENT has no slot for A3–A8', lang === 'zh' ? '为什么 CONTENT 没有 A3–A8 的位置？' : 'Why does CONTENT have no slot for A3–A8?'];
+            : [lang === 'zh' ? 'output_alignment = 40 ms 格 · STREAM 或 CONTENT' : 'output_alignment: STREAM or CONTENT = 40 ms slots', lang === 'zh' ? '1 个 STREAM 文件 · 2 个 CONTENT 文件 · 音乐和其他设置相同' : '1 STREAM file · 2 CONTENT file · same music + other settings', lang === 'zh' ? 'CONTENT（未选择时）· 6 零帧延后伴奏 · 0=静音' : 'CONTENT (no choice) · 6 zeros = silence, delay music', lang === 'zh' ? '1 帧 = 40 ms 声音 · At = 由输入帧 t 算出的伴奏' : 'frame = 40 ms sound · At = accompaniment from input t', lang === 'zh' ? 'STREAM · 原位回答 · A0 是首份真实回答' : 'STREAM · own slots · A0 = first real answer', lang === 'zh' ? '9 × 40 = 360 ms · 静音 = 6 × 40 = 240 ms' : '9 × 40 = 360 ms · silence = 6 × 40 = 240 ms', lang === 'zh' ? '同时从 0 ms 播放 · CONTENT 伴奏 6 × 40 = 240 ms · 回答 3' : 'both start 0 ms · CONTENT at 6 × 40 = 240 ms · answers 3', lang === 'zh' ? 'CONTENT 没有 A3–A8 的位置' : 'CONTENT has no slot for A3–A8', lang === 'zh' ? '为什么 CONTENT 没有 A3–A8 的位置？' : 'Why does CONTENT have no slot for A3–A8?']);
           for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
-          if (!state.captionText.includes('240 ms') || state.captionText.includes('280 ms')) fail(scope, `caption duration ${state.captionText}`);
-          if (!state.visibleText.includes('240 ms') || state.visibleText.includes('280 ms')) fail(scope, 'stage must say 240 ms and never 280 ms');
+          if (STEP === 1 && (!state.captionText.includes('240 ms') || state.captionText.includes('280 ms'))) fail(scope, `caption duration ${state.captionText}`);
+          if (STEP === 1 && (!state.visibleText.includes('240 ms') || state.visibleText.includes('280 ms'))) fail(scope, 'stage must say 240 ms and never 280 ms');
+          if (STEP === 2 && !state.captionText.includes('output[1:]')) fail(scope, `caption slice ${state.captionText}`);
           if (reduced && (state.visibleText.includes('loops') || state.visibleText.includes('循环'))) fail(scope, 'loop badge visible in reduced-motion final state');
         }
-        if (states.length === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s1-${scope}-early.png`, await page.screenshot());
-        if (state.phase === FINAL_PHASE && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s1-${scope}-final.png`, await page.screenshot());
+        if (states.length === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-early.png`, await page.screenshot());
+        if (state.phase === FINAL_PHASE && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-final.png`, await page.screenshot());
       }
       if (seen.has(FINAL_PHASE) || (reduced && seen.size)) break;
       await sleep(80);
@@ -162,7 +207,7 @@ async function stageEntry(lang, width, height, reduced = false) {
     if (!reduced && seen.size !== FINAL_PHASE + 1) fail(scope, `expected phases 0–${FINAL_PHASE}, got ${[...seen]}`);
     if (reduced && (!seen.has(FINAL_PHASE) || states.length !== 1)) fail(scope, 'reduced motion did not land directly on final phase');
     if (signatures.size < (reduced ? 1 : FINAL_PHASE + 1)) fail(scope, `mechanism changes ${signatures.size}`);
-    stageEntries.push({ scope, lang, width, height, reduced, mechanismChanges: signatures.size, states });
+    stageEntries.push({ scope, lang, width, height, reduced, entry, mechanismChanges: signatures.size, states });
   } catch (error) {
     fail(scope, error.stack || error.message);
   } finally {
@@ -172,12 +217,12 @@ async function stageEntry(lang, width, height, reduced = false) {
 
 async function deepEntry(lang, width, height) {
   const scope = `deep-${lang}-${width}`;
-  const page = await browser.tab({ width, height, mobile: width < 600 });
+  const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: true });
   try {
     await page.goto(BASE);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
-    await page.goto(`${BASE}?step=1`);
-    await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f && f.dataset.animationStep === '0' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+    await page.goto(`${BASE}?step=${STEP}`);
+    await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f && f.dataset.animationStep === '${STEP - 1}' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
     await page.press('D');
     await waitFor(page, `document.querySelector('#deep-panel')?.open === true`);
     const record = await page.evaluate(`(() => {
@@ -214,20 +259,20 @@ async function deepEntry(lang, width, height) {
       };
     })()`);
     if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer identity or focus failed');
-    if (record.counter !== '01 / 01' || !record.heading?.includes(lang === 'zh' ? '第 1 步' : 'Step 1')) fail(scope, `wrong drawer step ${record.counter} ${record.heading}`);
+    if (record.counter !== COUNTER || !record.heading?.includes(lang === 'zh' ? `第 ${STEP} 步` : `Step ${STEP}`)) fail(scope, `wrong drawer step ${record.counter} ${record.heading}`);
     if (record.bodyOverflow > 1 || record.documentOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow}`);
     if ([...record.formulaOverflow, ...record.mathOverflow, ...record.tableOverflow].some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10 || record.captionOverflow > 1) fail(scope, `drawer-open stage font=${record.minStageFont} caption=${record.captionOverflow}`);
-    const requiredDeep = ['2fcc90876403dc35c801c28983109fe604983c69', 'offline.py:158-169', 'test_offline_alignment.py:66-81', 'output[1:]', lang === 'zh' ? '不展开' : 'Not expanded'];
+    const requiredDeep = ['2fcc90876403dc35c801c28983109fe604983c69', 'offline.py:158-169', 'test_offline_alignment.py:66-81', 'output[1:]', ...(STEP === 2 ? ['zeros_like', 'test_offline_alignment.py:30-44'] : []), lang === 'zh' ? '不展开' : 'Not expanded'];
     for (const text of requiredDeep) if (!record.text.includes(text)) fail(scope, `deep missing ${text}`);
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);
     if (!tabInside) fail(scope, 'Tab escaped drawer');
-    if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s1-${scope}.png`, await page.screenshot());
+    if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s${STEP}-${scope}.png`, await page.screenshot());
     await page.press('Escape');
     await waitFor(page, `!document.querySelector('#deep-panel')?.open && document.activeElement?.classList.contains('deep')`);
-    deepEntries.push({ scope, lang, width, height, ...record, text: undefined, tabInside });
+    deepEntries.push({ scope, lang, width, height, reducedMotion: true, ...record, text: undefined, tabInside });
   } catch (error) {
     fail(scope, error.stack || error.message);
   } finally {
@@ -245,10 +290,15 @@ try {
     { lang: 'zh', width: 360, height: 844 },
     { lang: 'zh', width: 390, height: 844 },
     { lang: 'zh', width: 430, height: 844 },
+    ...(STEP === 2 ? [
+      { lang: 'en', width: 1440, height: 900, entry: 'previous' },
+      { lang: 'zh', width: 1440, height: 900, entry: 'previous' },
+      { lang: 'zh', width: 390, height: 844, entry: 'previous' },
+    ] : []),
     { lang: 'en', width: 1440, height: 900, reduced: true },
     { lang: 'zh', width: 390, height: 844, reduced: true },
   ];
-  for (const config of NEGATIVE ? configs.slice(0, 1) : configs) await stageEntry(config.lang, config.width, config.height, !!config.reduced);
+  for (const config of NEGATIVE ? configs.slice(0, 1) : configs) await stageEntry(config.lang, config.width, config.height, !!config.reduced, config.entry || 'direct');
   if (!SKIP_DEEP) for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
 } finally {
   await browser.close();
@@ -256,7 +306,9 @@ try {
 
 const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.length, 0);
 const report = {
-  step: 1, stageEntryCount: stageEntries.length, stageStateCount,
+  step: STEP,
+  entryMatrixNote: STEP === 1 ? 'Bare and ?step=1 URLs are covered. No previous in-chapter step exists.' : 'Direct ?step=2 and previous-step ArrowRight entries are covered for English desktop, Chinese desktop and Chinese 390px.',
+  stageEntryCount: stageEntries.length, stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
   deepEntryCount: deepEntries.length,
   census: { M: stageEntries.every((entry) => entry.reduced || entry.mechanismChanges === FINAL_PHASE + 1) ? 1 : 0, S: 0, F: 0, X: stageEntries.some((entry) => !entry.reduced && entry.mechanismChanges !== FINAL_PHASE + 1) ? 1 : 0 },
@@ -265,6 +317,6 @@ const report = {
   maxPhoneControlsBottom: Math.max(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.controlsBottom))),
   stageEntries, deepEntries, failures,
 };
-writeFileSync(`${OUT}report-s1.json`, JSON.stringify(report, null, 2));
+writeFileSync(`${OUT}report-s${STEP}.json`, JSON.stringify(report, null, 2));
 console.log(JSON.stringify({ stageEntries: stageEntries.length, stageStateCount, reducedStates: report.reducedStates, deepEntries: deepEntries.length, census: report.census, minDesktopFont: report.minDesktopFont, minPhoneFont: report.minPhoneFont, maxPhoneControlsBottom: report.maxPhoneControlsBottom, failures }, null, 2));
 if (failures.length) process.exitCode = 1;

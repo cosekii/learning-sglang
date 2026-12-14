@@ -8,7 +8,7 @@
   import {
     MRT3_FRAME_MS, MRT3_OFFLINE_INPUT_FRAMES, MRT3_CONTENT_LEAD_FRAMES,
     MRT3_OFFLINE_DURATION_MS, MRT3_CONTENT_SILENCE_MS, MRT3_CONTENT_SHIFT_MS,
-    MRT3_CONTENT_KEPT_ANSWERS,
+    MRT3_CONTENT_KEPT_ANSWERS, MRT3_OFFLINE_ENGINE_FRAMES, MRT3_OFFLINE_TRIMMED_FRAMES,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -16,8 +16,12 @@
   const steps = [{
     caption: `Both outputs last ${MRT3_OFFLINE_DURATION_MS} ms. Content alignment starts with ${MRT3_CONTENT_SILENCE_MS} ms of silence and keeps only A0–A2.`,
     captionZh: `两个输出都是 ${MRT3_OFFLINE_DURATION_MS} ms。content 对齐先静音 ${MRT3_CONTENT_SILENCE_MS} ms，只保留 A0–A2。`,
+  }, {
+    caption: '`output[1:]` drops the silent primer. Content copies only A0–A2 into the same nine slots.',
+    captionZh: '`output[1:]` 丢掉静音 primer。content 只把 A0–A2 复制进同样的九格。',
   }];
   const frames = Array.from({ length: MRT3_OFFLINE_INPUT_FRAMES }, (_, i) => i);
+  const rawFrames = Array.from({ length: MRT3_OFFLINE_ENGINE_FRAMES }, (_, i) => i);
   let step = $state(0);
   $effect(() => {
     const q = Number(new URLSearchParams(window.location.search).get('step'));
@@ -41,18 +45,19 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNT = 27, PHASE_MS = 900, REST_MS = 2400;
+  const PHASE_COUNTS = [27, 37], PHASE_MS = 900, REST_MS = 2400;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
+    const count = PHASE_COUNTS[step];
     phase = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = PHASE_COUNT - 1; return; }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
-      for (let i = 1; i < PHASE_COUNT; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      const ms = PHASE_COUNT * PHASE_MS + REST_MS;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
     };
@@ -78,14 +83,39 @@
   const contentChanged = (i: number, p: number) =>
     (i < MRT3_CONTENT_LEAD_FRAMES && p === 10 + i) ||
     (i >= MRT3_CONTENT_LEAD_FRAMES && p === 16 + i - MRT3_CONTENT_LEAD_FRAMES);
+  const rawSlotX = (i: number) => (phone ? 8 + i * 30.4 : 30 + i * 66);
+  const rawSlotW = $derived(phone ? 28 : 60);
+  const rawValue = (i: number, p: number) => p >= i + 1 ? (i === 0 ? 'P' : `A${i - 1}`) : '·';
+  const rawState = (i: number, p: number) => {
+    if (p < i + 1) return 'waiting';
+    if (i === 0) return p >= 11 ? 'dropped' : 'zero';
+    return 'answer';
+  };
+  const sliceValue = (i: number, p: number) => p >= 12 + i ? `A${i}` : '·';
+  const sliceState = (i: number, p: number) => {
+    if (p < 12 + i) return 'waiting';
+    return i >= MRT3_CONTENT_KEPT_ANSWERS && p >= 27 + i ? 'omitted' : 'answer';
+  };
+  const copyValue = (i: number, p: number) => {
+    if (i < MRT3_CONTENT_LEAD_FRAMES) return p >= 21 + i ? '0' : '·';
+    const answer = i - MRT3_CONTENT_LEAD_FRAMES;
+    return p >= 27 + answer ? `A${answer}` : '·';
+  };
+  const copyState = (i: number, p: number) => {
+    if (i < MRT3_CONTENT_LEAD_FRAMES) return p >= 21 + i ? 'zero' : 'waiting';
+    const answer = i - MRT3_CONTENT_LEAD_FRAMES;
+    return p >= 27 + answer ? 'answer' : 'empty';
+  };
 </script>
 
-<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNT - 1}>
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}
       data-offline-frames={MRT3_OFFLINE_INPUT_FRAMES} data-content-lead={MRT3_CONTENT_LEAD_FRAMES}
-      data-offline-result={phase >= 26 ? 'ready' : 'waiting'} data-omission-note={phase >= 25 ? 'shown' : 'waiting'}>
+      data-engine-frames={step === 1 ? MRT3_OFFLINE_ENGINE_FRAMES : undefined} data-trimmed-frames={step === 1 ? MRT3_OFFLINE_TRIMMED_FRAMES : undefined}
+      data-offline-result={phase === PHASE_COUNTS[step] - 1 ? 'ready' : 'waiting'} data-omission-note={phase >= (step === 0 ? 25 : 36) ? 'shown' : 'waiting'}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
+      {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'MUSIC → BACKING' : 'MUSIC IN, ACCOMPANIMENT OUT', phone ? '音乐 → 伴奏' : '输入音乐，输出伴奏')}</text>
       <text x={phone ? 14 : 30} y={phone ? 34 : 56} class="pt">·</text>
       <text x={phone ? 26 : 42} y={phone ? 34 : 56} class="small">{t(phone ? 'output_alignment: STREAM or CONTENT = 40 ms slots' : 'output_alignment = each answer\'s 40 ms slot · STREAM and CONTENT are the two settings', 'output_alignment = 40 ms 格 · STREAM 或 CONTENT')}</text>
@@ -146,6 +176,72 @@
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'public: 9 × 40 ms · 6 = default, not derived · not run' : 'Public test: 9 frames × 40 ms · 6 is the default, not derived · no server, model or GPU run', phone ? '公开设置：9 × 40 ms · 6 是默认值，非推导 · 未运行' : '公开测试：9 帧 × 40 ms · 6 是默认值，不由 9 推导 · 未运行服务器、模型或 GPU')}</text>
+      {:else}
+      <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'DROP P · COPY 3' : 'DROP THE PRIMER, THEN COPY WHAT FITS', phone ? '丢 P · 复制 3 个' : '先丢掉静音 primer，再复制放得下的回答')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 34 : 56} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 34 : 56} class="small">{t(phone ? 'primer = first silent engine output · P marks it' : 'primer = the engine\'s first silent output · P marks that card', 'primer = engine 的第一份静音输出 · P 是这张卡')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 52 : 78} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 52 : 78} class="small">{t(phone ? 'answers lag 1 call · empty input gets A8' : 'engine answers each input one call later · empty input gets A8', phone ? '回答晚一次调用 · 空输入取回 A8' : 'engine 晚一次调用回答每个输入 · 空输入取回 A8')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 76 : 106} class="tag">{t(`9 music frames + 1 empty input = ${MRT3_OFFLINE_ENGINE_FRAMES} engine calls`, `9 帧音乐 + 1 个空输入 = ${MRT3_OFFLINE_ENGINE_FRAMES} 次 engine 调用`)}</text>
+
+      <rect x={phone ? 8 : 30} y={phone ? 88 : 120} width="10" height="10" rx="2" fill="var(--line)" stroke="var(--line)" />
+      <text x={phone ? 24 : 46} y={phone ? 98 : 130} class="small strong">{t(phone ? 'ENGINE OUTPUT · P = silent primer · A = real answer' : 'ENGINE OUTPUT · P = silent primer · blue A0–A8 = real answers', phone ? 'ENGINE 输出 · P=静音 primer · A=真实回答' : 'ENGINE 输出 · P = 静音 primer · 蓝色 A0–A8 = 真实回答')}</text>
+      {#each rawFrames as i (i)}
+        <g data-raw-slot={i} data-value={rawValue(i, phase)} data-state={rawState(i, phase)}>
+          <rect x={rawSlotX(i)} y={phone ? 104 : 138} width={rawSlotW} height={phone ? 26 : 42} rx="5"
+            fill={rawState(i, phase) === 'answer' ? 'var(--accent-soft)' : rawState(i, phase) === 'zero' ? 'var(--line)' : 'var(--bg)'}
+            stroke={rawState(i, phase) === 'answer' ? 'var(--accent)' : 'var(--line)'}
+            stroke-width={phase === i + 1 || (i === 0 && phase === 11) ? 2 : 1} stroke-dasharray={rawState(i, phase) === 'dropped' ? '2 2' : undefined} />
+          <text x={rawSlotX(i) + rawSlotW / 2} y={phone ? 122 : 165} text-anchor="middle" class="tag strong"
+            fill={rawState(i, phase) === 'dropped' ? 'var(--muted)' : undefined} text-decoration={rawState(i, phase) === 'dropped' ? 'line-through' : undefined}>{rawValue(i, phase)}</text>
+        </g>
+      {/each}
+
+      <rect x={phone ? 8 : 30} y={phone ? 136 : 200} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 24 : 46} y={phone ? 144 : 210} class="small strong">{t(`output[1:] = every card after P · ${MRT3_OFFLINE_ENGINE_FRAMES} − 1 = ${MRT3_OFFLINE_TRIMMED_FRAMES}`, `output[1:] = P 之后的每张卡 · ${MRT3_OFFLINE_ENGINE_FRAMES} − 1 = ${MRT3_OFFLINE_TRIMMED_FRAMES}`)}</text>
+      {#each frames as i (i)}
+        <g data-slice-slot={i} data-value={sliceValue(i, phase)} data-state={sliceState(i, phase)}>
+          <rect x={slotX(i)} y={phone ? 150 : 218} width={slotW} height={phone ? 26 : 44} rx="5"
+            fill={sliceState(i, phase) === 'answer' ? 'var(--accent-soft)' : 'var(--bg)'}
+            stroke={sliceState(i, phase) === 'omitted' ? 'var(--gen)' : sliceState(i, phase) === 'answer' ? 'var(--accent)' : 'var(--line)'}
+            stroke-width={phase === 12 + i || (i >= MRT3_CONTENT_KEPT_ANSWERS && phase === 27 + i) ? 2 : 1} stroke-dasharray={sliceState(i, phase) === 'omitted' ? '4 3' : undefined} />
+          <text x={slotX(i) + slotW / 2} y={phone ? 168 : 246} text-anchor="middle" class="tag strong"
+            fill={sliceState(i, phase) === 'omitted' ? 'var(--gen)' : undefined}>{sliceValue(i, phase)}</text>
+        </g>
+      {/each}
+      {#if phase >= 36}
+        <rect x={phone ? 8 : 30} y={phone ? 180 : 274} width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--gen)" stroke-dasharray="3 2" />
+        <text x={phone ? 24 : 46} y={phone ? 188 : 282} class="tag strong" fill="var(--gen)">{t('A3–A8 have no CONTENT destination', 'A3–A8 没有 CONTENT 目标格')}</text>
+      {/if}
+
+      <rect x={phone ? 8 : 30} y={phone ? 196 : 296} width="10" height="10" rx="2" fill="var(--line)" stroke="var(--line)" />
+      <text x={phone ? 24 : 46} y={phone ? 204 : 306} class="small strong">{t(phone ? 'CONTENT · 6 silent + 3 answers = 9' : 'CONTENT · 6 silent slots leave 3 for answers · 6 + 3 = 9', phone ? 'CONTENT · 6 静音 + 3 回答 = 9' : 'CONTENT · 六格静音后还能放三份回答 · 6 + 3 = 9')}</text>
+      {#each frames as i (i)}
+        <g data-copy-slot={i} data-value={copyValue(i, phase)} data-state={copyState(i, phase)}>
+          <rect x={slotX(i)} y={phone ? 210 : 314} width={slotW} height={phone ? 26 : 44} rx="5"
+            fill={copyState(i, phase) === 'answer' ? 'var(--accent-soft)' : copyState(i, phase) === 'zero' ? 'var(--line)' : 'var(--bg)'}
+            stroke={copyState(i, phase) === 'answer' ? 'var(--accent)' : 'var(--line)'}
+            stroke-width={(i < MRT3_CONTENT_LEAD_FRAMES && phase === 21 + i) || (i >= MRT3_CONTENT_LEAD_FRAMES && phase === 21 + i) ? 2 : 1} />
+          <text x={slotX(i) + slotW / 2} y={phone ? 228 : 342} text-anchor="middle" class="tag strong">{copyValue(i, phase)}</text>
+        </g>
+      {/each}
+
+      {#if phase >= 36}
+        <g data-offline-summary>
+          {#if !phone}
+            <text x="360" y="388" text-anchor="middle" class="small strong">{t(`raw outputs: 9 music + 1 empty = ${MRT3_OFFLINE_ENGINE_FRAMES} · output[1:] drops P → ${MRT3_OFFLINE_TRIMMED_FRAMES}`, `原始输出：9 帧音乐 + 1 个空输入 = ${MRT3_OFFLINE_ENGINE_FRAMES} · output[1:] 丢 P → ${MRT3_OFFLINE_TRIMMED_FRAMES}`)}</text>
+            <text x="360" y="412" text-anchor="middle" class="small strong">{t(`6 silent + 3 answers = 9 · A0, A1, A2 → slots 6, 7, 8`, `6 静音 + 3 回答 = 9 · A0、A1、A2 → 第 6、7、8 格`)}</text>
+            <text x="360" y="436" text-anchor="middle" class="small strong">{t('9 slots stay fixed · A3–A8 have no destination', '九格保持不变 · A3–A8 没有目标格')}</text>
+            <text x="360" y="464" text-anchor="middle" class="small strong">{t('A shorter request joins which engine calls?', '更短的请求会加入哪些 engine 调用？')}</text>
+          {:else}
+            <text x="160" y="250" text-anchor="middle" class="small strong">{t(`9 + 1 = ${MRT3_OFFLINE_ENGINE_FRAMES} → output[1:] = ${MRT3_OFFLINE_TRIMMED_FRAMES} · copy ${MRT3_CONTENT_KEPT_ANSWERS} → slots 6–8`, `9 + 1 = ${MRT3_OFFLINE_ENGINE_FRAMES} → output[1:] = ${MRT3_OFFLINE_TRIMMED_FRAMES} · 复制 ${MRT3_CONTENT_KEPT_ANSWERS} 个 → 第 6–8 格`)}</text>
+            <text x="160" y="270" text-anchor="middle" class="small strong">{t('A3–A8: no slot · no tenth slot is added', 'A3–A8 没格子 · 不加第十格')}</text>
+            <text x="160" y="294" text-anchor="middle" class="small strong">{t('shorter request: which engine calls?', '更短请求加入哪些 engine 调用？')}</text>
+          {/if}
+        </g>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'public: output[1:] · zeros_like · bounded copy · not run' : 'Public code: output[1:] · zeros_like · bounded copy · no server, model or GPU run', phone ? '公开代码：切片、同形零张量、限长复制 · 未运行' : '公开代码：output[1:] · zeros_like · 限长复制 · 未运行服务器、模型或 GPU')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

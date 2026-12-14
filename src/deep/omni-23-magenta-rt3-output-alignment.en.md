@@ -62,3 +62,63 @@ A separate three-frame `align_output` test returns three silent frames, lasting 
 Step 2 keeps the same nine slots and opens the copy operation. It separates the discarded silent primer from real answer A0, then shows why content alignment copies A0–A2 without extending the file.
 
 Sources on `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`: `docs/cookbook/magenta_rt3.md:3,33,37,75-103`; `sglang_omni/models/magenta_rt3/engine.py:159-165`; `sglang_omni/models/magenta_rt3/offline.py:38-44,158-169,172-226`; `tests/unit_test/magenta_rt3/test_offline_alignment.py:30-44,66-87`.
+
+## Step 2 · Drop the primer, then copy what fits
+
+> **In one line:** Ten engine outputs become nine after `output[1:]` drops silent primer P; content copies only A0–A2 into its nine preallocated slots.
+
+### On the stage
+
+- Step 1 used nine music frames. This step opens the work behind them: one empty input frame joins those nine frames, so the engine runs ten calls. The engine answers each input one call later. The empty frame therefore collects A8, the answer to the last music frame. It is not an eleventh output in the returned file.
+- The raw engine row contains P followed by A0 through A8. P is the primer, the engine's first silent output. Its grey card uses the same silence colour as the zero cards below. Blue cards mark real answers.
+- `output[1:]` means every card after P. P keeps its grey silence colour but gains a neutral strike-through when the slice discards it. The next row receives A0 through A8: ten raw frames become nine.
+- CONTENT starts with nine slots. Six grey zero cards fill slots 0 through 5, leaving three slots for real answers. A0, A1 and A2 arrive in slots 6, 7 and 8, and those destination cards turn blue one at a time. The visible arithmetic is `6 silent + 3 answers = 9`.
+- A3 through A8 change to orange dashed cards after the copy finishes. They remain in the row above, but no CONTENT destination exists for them. The nine output slots stay fixed; no tenth slot or later frames are added.
+- The closing question points back to the ten engine calls: a shorter request has fewer calls, so which calls can it share with another request?
+
+### Formula · this nine-frame example
+
+$$E=N+F=9+1=10$$
+
+$$T=E-P=10-1=9$$
+
+$$K=\max(T-L,0)=\max(9-6,0)=3$$
+
+| Symbol | Meaning | Value on stage | Source |
+|---|---|---:|---|
+| $N$ | Music input frames | 9 | Step 1 and the public offline test |
+| $F$ | Empty flush input frames that collect the last answer | 1 | `offline.py:85-145`; `test_offline_alignment.py:30-44` |
+| $P$ | Silent primer outputs dropped by the slice | 1 | `engine.py:159-165`; `offline.py:217` |
+| $E$ | Raw engine outputs, including the primer | 10 | $N+F$ |
+| $T$ | Frames after `output[1:]` | 9 | $E-P$ |
+| $L$ | Leading content slots reserved for silence | 6 | `CONTENT_LEAD_FRAMES` |
+| $K$ | Real answers that fit after the leading slots | 3 | $\max(T-L,0)$ |
+
+### The numbers on the stage
+
+| Operation | Substitution | Result |
+|---|---|---|
+| Raw engine calls | $9\ \mathrm{music}+1\ \mathrm{empty}$ | 10 calls and outputs |
+| Slice | `output[1:]` | P leaves; A0–A8 stay in 9 slots |
+| Content allocation | `zeros_like` on those 9 frames | 9 destination slots |
+| Copy length | $\max(9-6,0)$ | 3 answers |
+| Copy source | `source[:3]` | A0, A1, A2 |
+| Copy destination | `dest[6:]` | slots 6, 7, 8 |
+| Answers without a destination | A3–A8 | 6 answers |
+
+P's neutral strike-through marks removal by the slice. Orange dashed outlines mark A3–A8 with no content destination. Blue always means a real answer; grey always means silence.
+
+### Worked numbers behind the stage
+
+The separate three-frame `align_output` test uses $T=3$ and $L=6$, so $K=\max(3-6,0)=0$. Its content result contains three silent frames and no copied answers. This short case is not drawn on the slide; it checks why the formula clamps the copy length at zero (`test_offline_alignment.py:84-87`).
+
+### Public evidence and scope
+
+`prepare_request` allocates one zero flush frame after the whole music frames. The public test builds the same shape by concatenating `torch.zeros(1, FRAME_SAMPLES, 2)` (`offline.py:85-145`; `test_offline_alignment.py:30-44`). The engine's first frame primes the encoder and yields silence (`engine.py:159-165`). The final call after that empty frame produces the answer to the last music frame.
+
+`generate_batch` stores all ten raw outputs and calls `align_output(output[1:], …)`, which removes P before either alignment runs (`offline.py:172-217`). Stream alignment returns the nine-frame slice unchanged. Content alignment allocates `zeros_like(stream_output)` and assigns only the source frames that fit after slot 6 (`offline.py:158-169`). The public test confirms nine-frame shapes, six zero frames and content slots 6–8 equal to `live[1:4]` (`test_offline_alignment.py:66-81`).
+
+**Not expanded in this deep dive:** request batching for different lengths and WAV serialization. No Python test, server, model or GPU was run.
+
+
+Sources on `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`: `sglang_omni/models/magenta_rt3/engine.py:159-165`; `sglang_omni/models/magenta_rt3/offline.py:85-145,158-169,172-226`; `tests/unit_test/magenta_rt3/test_offline_alignment.py:30-44,66-87`.

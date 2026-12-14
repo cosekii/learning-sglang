@@ -1,3 +1,4 @@
+
 ## lane d · 2026-12-13 17:07 · Ch.43 Steps 1–2：把下载与「两个数字」的 tag 写进舞台正文；完整七问冷读英中全过，视觉 #4 仍开
 
 - **起点**：`51987cce`。上一段 15:50 的剩余是完整冷读 EN/ZH 在「下载」与 `voxt-v2.0` 两项未过；本轮只改 Ch.43 Steps 1–2 的舞台、双语 deep、MDX，不动其他章，不转 Ch.44。
@@ -18,6 +19,23 @@
 视觉代理 #4 三 Yes 五 No，仍记开放；#5 代理与 computed 冲突，不称视觉通过，Ch.43 保持 `ready:false`。
 build 136、transcript 6 步 0 flag、readability 两步 0、deep／zh、整章与中文两步三宽 mobile、diff --check 全过，探针 52 条断言通过。
 已推新 `[d]` 提交；证据在 `.bot/out/d13-uc43-review/`，真人冷读与人工目检未跑。
+
+## 2026-12-13 17:26 PST · lane k1 · Omni Ch.23 Step 2：丢掉 primer，九格只复制三份回答
+
+- **范围与来源**：开始 HEAD＝`57f85639`，工作树干净。按上一轮指定制作 **Ch.23 Step 2** 和 Step 1→2 接缝，不改其他章、其他书或 `.bot/memory/`。固定公开 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`：九帧音乐加一个空 flush 输入产生十份原始输出 P、A0–A8；engine 晚一次调用回答，空输入取回 A8；`output[1:]` 去掉静音 primer P，content 的 `zeros_like` 保持九格，限长复制只把 A0–A2 放进第 6–8 格。依据 `engine.py:159-165`、`offline.py:85-145,158-169,172-217`、`test_offline_alignment.py:30-44,66-87`。未运行公开 Python 测试、服务器、模型或 GPU。
+- **教程改动**：组件新增 37 相机制动画，逐张形成 P/A0–A8、切片九帧、六个静音格和三份目标回答；P 用中性删除线，A3–A8 用橙色虚线表示无目标格。共享数字、双语 deep／MDX、生成 transcript 和 `scripts/omni23-step-audit.mjs` 同步。公式用 `F=1` 表示空 flush 输入，避免把额外调用误归给 primer。Ch.23 最终保持 `ready:false`，`src/omni/chapters.ts` 与 `transcript/README.md` 最终零 diff。新增／关闭协调 finding **0／0**。
+- **复审整改**：fallback reviewer 初审 NO-GO，指出 flush/primer 公式混淆、代码术语过多、空输入原因未讲、两类丢弃样式混用、提前承诺不存在的 Step 3。逐项修正后，同一 reviewer **GO：R1–R6＝12/12，原十二项＝24/24，剩余 scoped must-fix 0**。R1：「engine 晚一轮回答，九段音乐加一段空白得到十张卡；划掉首张静音卡剩九张，六个静音格只留三格放真实回答。」这是作者侧文本／源码复审，不是协调 verdict、真实儿童冷读或人工视觉验收。
+- **最终机械门**：最终 `ready:false` 树上 `npm run build` **136 页**通过。Ch.23 transcript 连跑两次 SHA-256 均为 `e556f876f972ed3b425d78092230bf0420d6e5460400976eb4799c5a0815e630`，**2 步、0 flags**；Step 2 readability **0 机械问题**；deep-check **ok（2 steps）**；zh-check **all clear**；英文整章及中文 Step 2 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。scoped 检查临时使用 `ready:true`，结束后恢复并移除生成索引。
+- **逐相、接缝、drawer 与负控**：`.bot/out/omni23-audit/report-s2.json` 记录 **13 stage entries、407 ordinary＋2 reduced＝409 stage states、8 deep entries、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct／previous、reduced-motion 和英中四宽 drawer。最低可见 SVG 桌面 **11.000006 CSS px**、手机 **10.592221 CSS px**，手机 controls 最大底边 **832.5625 px**。Step 1 回归 `.bot/out/omni23-regression-s1/report-s1.json` 为 **218 stage states＋8 deep、`failures=[]`**。最终 `NEGATIVE=1 SKIP_DEEP=1 STEP=2 TOTAL=2 OUT=.bot/out/omni23-negative-s2-final ...` 检出错误九帧预期，shell 断言退出码严格为 **1**。
+- **图像、环境与剩余**：代表图 `.bot/out/omni23-audit/s2-en-1440-direct-final.png` 与 `.bot/out/omni23-audit/s2-zh-390-direct-final.png` 已生成并验明 `02 / 02` 和终相；当前模型不支持 PNG 输入，**PNG 目检、R6 人眼节奏、#4／#5 与真实儿童冷读 unrun**。未运行真实 SGLang-Omni、公开 Python 测试、Realtime session、模型、GPU、CI、全站回归、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。自起 **4967** dev server pid 96737 将于收尾停止；复看前运行 `npx astro dev --background --port 4967`，打开 `http://localhost:4967/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=2`。下一单元先重读 direction／review，再决定不同长度请求的合批与 WAV 单元，不自行把本章改为 ready。
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.23 Step 2，演示空 flush 取回 A8、`output[1:]` 去掉 primer、九格只复制 A0–A2。
+fallback reviewer 整改后 GO，文本／源码自评 12/12、24/24；build、双跑 transcript、readability、deep-check、zh-check、mobile 全过。
+矩阵 409 stage states＋8 deep states 零失败，Step 1 回归通过，负控退出码 1。
+PNG 目检、R6 人眼节奏、#4／#5 与真实儿童冷读 unrun；Ch.23 保持 `ready:false`。
+
+---
+
 
 ## lane d · 2026-12-13 15:50 · Ch.43 补回完整冷读（七问）：记录 EN/ZH 未通过项；修 Step 1 颜色（蓝只留路线）；更正 #4 计数与 136 页
 
