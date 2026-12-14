@@ -262,14 +262,15 @@ The final step puts model, KV, persistent graph buffers and temporary activation
 
 ### What the diagram shows
 
-- The top bar closes the rounded startup account: $M\approx60$ GB, $K=6.3$ GB and $R=11.7$ GB sum to 78 GB.
-- Inside $R$, the chapter names persistent graph buffers $G$, temporary activations $A$ and other dynamic work $D$. All three have unknown sizes in this example, marked `?`, not zero.
+- The top bar closes the rounded startup account: $M\approx60$ GB, $K=6.3$ GB and $R=11.7$ GB sum to 78 GB. The phone keeps the same account in two text lines without the decorative top bar.
+- Inside $R$, the chapter names persistent graph buffers $G$, temporary activations $A$ and other dynamic work $D$. All three have unknown sizes in this example, marked `?`, not zero. The neutral dashed outline on $A$ means temporary; orange remains model loading.
 - The runtime requirement is $G+A+D\le R$. Passing Step 1's KV sizing does not measure or guarantee this later condition.
+- A separate constructed example assigns only the combined total $T=G+A+D=13$ GB. On its 13 GB scale, $R=11.7$ GB fills the gray share and the red excess is $1.3$ GB. The individual $G$, $A$ and $D$ values remain unknown.
 - The chapter deliberately stops at this scoped account. It does not claim a complete ledger of every allocator allocation.
 
 ### Formula and symbols
 
-$$M+K+R=P,\qquad G+A+D\le R=(1-f)P$$
+$$T=G+A+D,\qquad M+K+R=P,\qquad T\le R=(1-f)P$$
 
 | Symbol | Meaning | Origin |
 |---|---|---|
@@ -279,14 +280,19 @@ $$M+K+R=P,\qquad G+A+D\le R=(1-f)P$$
 | $G$ | Persistent graph buffers | Steps 2–4; unknown bytes |
 | $A$ | Temporary activations | Step 5; unknown bytes |
 | $D$ | Other dynamic work not itemized here | Scope boundary; unknown bytes |
+| $T$ | Combined runtime requirement | $G+A+D$; 13 GB only in the separate constructed example |
 
 ### Substitute the diagram's numbers
 
 $$60+6.3+11.7=78\ \mathrm{GB}$$
 
-$$G+A+D\le11.7\ \mathrm{GB}$$
+$$T=G+A+D\le11.7\ \mathrm{GB}$$
 
-No values are assigned to $G$, $A$ or $D$. Consequently, this example can prove the positive KV allowance, but it cannot prove a runtime peak fits. A real runtime OOM can require lowering `mem_fraction_static` to enlarge $R$, which trades in the opposite direction from Step 1's KV-sizing repair.
+For the separate constructed overflow example:
+
+$$T=13\ \mathrm{GB}>R=11.7\ \mathrm{GB},\qquad T-R=13-11.7=1.3\ \mathrm{GB}$$
+
+The startup example assigns no values to $G$, $A$ or $D$. The separate constructed example assigns only the combined total, never their individual values. It demonstrates a failed fit inequality, not a measurement or an inevitable OOM. The original example can prove the positive KV allowance, but it cannot prove a runtime peak fits. A real runtime OOM can require lowering `mem_fraction_static` to enlarge $R$, which trades in the opposite direction from Step 1's KV-sizing repair.
 
 ### Source and scope
 

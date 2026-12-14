@@ -73,6 +73,9 @@ export const DEMO_DYNAMIC_LOW_GB = rounded((1 - DEMO_MEM_FRACTION_LOW) * DEMO_PR
 export const DEMO_DYNAMIC_HIGH_GB = rounded((1 - DEMO_MEM_FRACTION_HIGH) * DEMO_PRE_MODEL_FREE_GB);
 export const DEMO_KV_LOW_GB = rounded(DEMO_POST_MODEL_FREE_GB - DEMO_DYNAMIC_LOW_GB);
 export const DEMO_KV_HIGH_GB = rounded(DEMO_POST_MODEL_FREE_GB - DEMO_DYNAMIC_HIGH_GB);
+// A separate constructed overflow example assigns only the combined runtime requirement.
+export const DEMO_RUNTIME_REQUIRED_GB = 13;
+export const DEMO_RUNTIME_SHORT_GB = rounded(DEMO_RUNTIME_REQUIRED_GB - DEMO_DYNAMIC_HIGH_GB);
 
 // Selected measurements from Awesome-ML-SYS hybrid-prefix-cache/readme.md:572-599.
 export const HYBRID_SYSTEM_TOKENS = 5500;

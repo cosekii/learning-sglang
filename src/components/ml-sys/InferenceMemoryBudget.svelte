@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { DEMO_PRE_MODEL_FREE_GB, DEMO_POST_MODEL_FREE_GB, DEMO_MODEL_LOAD_GB, DEMO_MEM_FRACTION_LOW, DEMO_MEM_FRACTION_HIGH, DEMO_DYNAMIC_LOW_GB, DEMO_DYNAMIC_HIGH_GB, DEMO_KV_LOW_GB, DEMO_KV_HIGH_GB } from '../../ml-sys/numbers';
+  import { DEMO_PRE_MODEL_FREE_GB, DEMO_POST_MODEL_FREE_GB, DEMO_MODEL_LOAD_GB, DEMO_MEM_FRACTION_LOW, DEMO_MEM_FRACTION_HIGH, DEMO_DYNAMIC_LOW_GB, DEMO_DYNAMIC_HIGH_GB, DEMO_KV_LOW_GB, DEMO_KV_HIGH_GB, DEMO_RUNTIME_REQUIRED_GB, DEMO_RUNTIME_SHORT_GB } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -49,7 +49,7 @@
       motion.removeEventListener('change', updateMotion);
     };
   });
-  const PHASE_COUNTS = [6, 5, 5, 6, 6, 7];
+  const PHASE_COUNTS = [6, 5, 5, 6, 6, 8];
   const PHASE_MS = 1000, REST_MS = 2600;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -72,7 +72,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [400, 540, 540, 540, 540, 650][step] : [410, 430, 430, 430, 430, 500][step]);
+  const H = $derived(phone ? [400, 540, 540, 540, 540, 270][step] : [410, 430, 430, 430, 430, 500][step]);
   const barWidth = (gb: number, total: number) => gb / DEMO_PRE_MODEL_FREE_GB * total;
   const replayInput = $derived(phase >= 3 ? 'input t+1' : 'input t');
   const replayOutput = $derived(phase >= 4 ? 'output t+1' : phase >= 2 ? 'output t' : '—');
@@ -386,7 +386,7 @@
             <text x="150" y="263" text-anchor="middle" class="label">{t('graph buffers · stays reserved', 'graph 缓冲 · 继续保留')}</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
-            <rect x="270" y="205" width="180" height="75" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <rect data-step6-activation x="270" y="205" width="180" height="75" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-dasharray="5 3" />
             <text x="360" y="235" text-anchor="middle" class="fraction">A = ? GB</text>
             <text x="360" y="263" text-anchor="middle" class="label">{t('activations · temporary', '激活 · 临时')}</text>
           </g>
@@ -396,46 +396,60 @@
             <text x="570" y="263" text-anchor="middle" class="label">{t('other dynamic work', '其他动态工作')}</text>
           </g>
           <g opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">
-            <text x="360" y="355" text-anchor="middle" class="formula budget">G + A + D ≤ R = {DEMO_DYNAMIC_HIGH_GB} GB</text>
-            <text x="360" y="392" text-anchor="middle" class="short">{t('KV sizing passes · runtime can still run out', 'KV 尺寸通过 · 运行时仍可能不足')}</text>
+            <text x="360" y="335" text-anchor="middle" class="formula budget">G + A + D ≤ R = {DEMO_DYNAMIC_HIGH_GB} GB</text>
           </g>
+          {#if phase === 5}
+            <text x="360" y="392" text-anchor="middle" class="short">{t('KV sizing passes · runtime can still run out', 'KV 尺寸通过 · 运行时仍可能不足')}</text>
+          {/if}
           <g opacity={phase >= 6 ? 1 : 0} style="transition: opacity 300ms">
+            <text x="360" y="360" text-anchor="middle" class="label">{t(`CONSTRUCTED · required G+A+D = ${DEMO_RUNTIME_REQUIRED_GB} GB · parts unknown`, `构造 · 总需求 G+A+D = ${DEMO_RUNTIME_REQUIRED_GB} GB · 分项未知`)}</text>
+            <rect data-runtime-track x="40" y="372" width="640" height="16" fill="var(--panel)" stroke="var(--line)" />
+            <rect data-runtime-headroom x="40" y="372" width={DEMO_DYNAMIC_HIGH_GB / DEMO_RUNTIME_REQUIRED_GB * 640} height="16" fill="url(#headroom)" stroke="var(--muted)" />
+            <rect data-runtime-overflow x={40 + DEMO_DYNAMIC_HIGH_GB / DEMO_RUNTIME_REQUIRED_GB * 640} y="372" width={DEMO_RUNTIME_SHORT_GB / DEMO_RUNTIME_REQUIRED_GB * 640} height="16" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="328" y="385" text-anchor="middle" class="barlabel">R = {DEMO_DYNAMIC_HIGH_GB} GB</text>
+            <text data-runtime-short x="360" y="405" text-anchor="middle" class="short">{DEMO_RUNTIME_REQUIRED_GB} &gt; {DEMO_DYNAMIC_HIGH_GB} → {DEMO_RUNTIME_SHORT_GB} GB {t('short', '短缺')}</text>
+          </g>
+          <g opacity={phase >= 7 ? 1 : 0} style="transition: opacity 300ms">
             <text x="360" y="425" text-anchor="middle" class="label">{t('Next: a hybrid request shares a prefix · token history + running summary', '下一章：hybrid 请求有共同前缀 · token 历史 + 随 token 更新的摘要')}</text>
             <text x="360" y="450" text-anchor="middle" class="label">{t('num_batch = tokens scheduled per batch', 'num_batch = 每批调度的 token 数')}</text>
             <text x="360" y="475" text-anchor="middle" class="fraction">{t('1024 vs 64: what happens to wait and recomputed tokens?', '1024 与 64：等待和重算 token 数怎样变化？')}</text>
           </g>
         {:else}
-          <text x="20" y="25" class="title">{t('Scoped account', '有范围的显存账')}</text>
-          <rect x="20" y="45" width="260" height="32" fill="url(#headroom)" stroke="var(--line)" />
-          <rect x="20" y="45" width={barWidth(DEMO_MODEL_LOAD_GB, 260)} height="32" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
-            <rect x={20 + barWidth(DEMO_MODEL_LOAD_GB, 260)} y="45" width={barWidth(DEMO_KV_HIGH_GB, 260)} height="32" fill="var(--accent-soft)" stroke="var(--accent)" />
-          </g>
-          <text x="150" y="96" text-anchor="middle" class="label" opacity={phase >= 1 ? 1 : 0}>{t('M=model · K=KV · R=spare', 'M=模型 · K=KV · R=余量')}</text>
-          <text x="150" y="116" text-anchor="middle" class="label" opacity={phase >= 1 ? 1 : 0}>{DEMO_MODEL_LOAD_GB} + {DEMO_KV_HIGH_GB} + {DEMO_DYNAMIC_HIGH_GB} = {DEMO_PRE_MODEL_FREE_GB} GB</text>
-          <rect x="20" y="125" width="260" height="300" rx="11" fill="url(#headroom)" stroke="var(--muted)" />
-          <text x="150" y="151" text-anchor="middle" class="label">R = {DEMO_DYNAMIC_HIGH_GB} GB</text>
+          <text x="20" y="22" class="title">{t('Scoped account', '有范围的显存账')}</text>
+          <text x="150" y="44" text-anchor="middle" class="label" opacity={phase >= 1 ? 1 : 0}>{t('M=model · K=KV · R=spare', 'M=模型 · K=KV · R=余量')}</text>
+          <text x="150" y="62" text-anchor="middle" class="label" opacity={phase >= 1 ? 1 : 0}>{DEMO_MODEL_LOAD_GB} + {DEMO_KV_HIGH_GB} + {DEMO_DYNAMIC_HIGH_GB} = {DEMO_PRE_MODEL_FREE_GB} GB</text>
           <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
-            <rect x="45" y="170" width="210" height="60" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="150" y="195" text-anchor="middle" class="fraction">G = ? GB</text>
-            <text x="150" y="218" text-anchor="middle" class="label">{t('graph buffers · stays reserved', 'graph 缓冲 · 继续保留')}</text>
+            <rect x="20" y="70" width="80" height="36" rx="6" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="60" y="85" text-anchor="middle" class="fraction">G = ? GB</text>
+            <text x="60" y="102" text-anchor="middle" class="label">graph</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
-            <rect x="45" y="250" width="210" height="60" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="275" text-anchor="middle" class="fraction">A = ? GB</text>
-            <text x="150" y="298" text-anchor="middle" class="label">{t('activations · temporary', '激活 · 临时')}</text>
+            <rect data-step6-activation x="110" y="70" width="80" height="36" rx="6" fill="var(--bg)" stroke="var(--fg)" stroke-dasharray="5 3" />
+            <text x="150" y="85" text-anchor="middle" class="fraction">A = ? GB</text>
+            <text x="150" y="102" text-anchor="middle" class="label">{t('temporary', '临时')}</text>
           </g>
           <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
-            <rect x="45" y="330" width="210" height="60" rx="8" fill="var(--bg)" stroke="var(--muted)" />
-            <text x="150" y="355" text-anchor="middle" class="fraction">D = ? GB</text>
-            <text x="150" y="378" text-anchor="middle" class="label">{t('other dynamic work', '其他动态工作')}</text>
+            <rect x="200" y="70" width="80" height="36" rx="6" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="240" y="85" text-anchor="middle" class="fraction">D = ? GB</text>
+            <text x="240" y="102" text-anchor="middle" class="label">{t('other', '其他')}</text>
           </g>
-          <text x="150" y="460" text-anchor="middle" class="formula budget" opacity={phase >= 5 ? 1 : 0}>G + A + D ≤ {DEMO_DYNAMIC_HIGH_GB} GB</text>
-          <text x="150" y="495" text-anchor="middle" class="short" opacity={phase >= 5 ? 1 : 0}>{t('runtime can still run out', '运行时仍可能不足')}</text>
-          <text x="150" y="525" text-anchor="middle" class="label" opacity={phase >= 6 ? 1 : 0}>{t('Next: a hybrid request shares a prefix.', '下一章：hybrid 请求有共同前缀。')}</text>
-          <text x="150" y="552" text-anchor="middle" class="label" opacity={phase >= 6 ? 1 : 0}>{t('hybrid = token history + running summary', 'hybrid = token 历史 + 更新的摘要')}</text>
-          <text x="150" y="580" text-anchor="middle" class="label" opacity={phase >= 6 ? 1 : 0}>{t('num_batch = tokens scheduled per batch', 'num_batch = 每批调度的 token 数')}</text>
-          <text x="150" y="608" text-anchor="middle" class="label" opacity={phase >= 6 ? 1 : 0}>{t('1024 vs 64: wait + recomputed tokens?', '1024 与 64：等待和重算 token 数？')}</text>
+          <text x="150" y="124" text-anchor="middle" class="formula budget" opacity={phase >= 5 ? 1 : 0}>G + A + D ≤ R = {DEMO_DYNAMIC_HIGH_GB} GB</text>
+          {#if phase === 5}
+            <text x="150" y="144" text-anchor="middle" class="short">{t('KV passes · runtime may run out', 'KV 通过 · 运行时仍可能不足')}</text>
+          {/if}
+          <g opacity={phase >= 6 ? 1 : 0} style="transition: opacity 300ms">
+            <text x="150" y="144" text-anchor="middle" class="label">{t(`CONSTRUCTED · required G+A+D = ${DEMO_RUNTIME_REQUIRED_GB} GB`, `构造 · 总需求 G+A+D = ${DEMO_RUNTIME_REQUIRED_GB} GB`)}</text>
+            <rect data-runtime-track x="20" y="156" width="260" height="12" fill="var(--panel)" stroke="var(--line)" />
+            <rect data-runtime-headroom x="20" y="156" width={DEMO_DYNAMIC_HIGH_GB / DEMO_RUNTIME_REQUIRED_GB * 260} height="12" fill="url(#headroom)" stroke="var(--muted)" />
+            <rect data-runtime-overflow x={20 + DEMO_DYNAMIC_HIGH_GB / DEMO_RUNTIME_REQUIRED_GB * 260} y="156" width={DEMO_RUNTIME_SHORT_GB / DEMO_RUNTIME_REQUIRED_GB * 260} height="12" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text data-runtime-short x="150" y="184" text-anchor="middle" class="short">{DEMO_RUNTIME_REQUIRED_GB} &gt; {DEMO_DYNAMIC_HIGH_GB} → {DEMO_RUNTIME_SHORT_GB} GB {t('short', '短缺')}</text>
+          </g>
+          <g opacity={phase >= 7 ? 1 : 0} style="transition: opacity 300ms">
+            <text x="150" y="200" text-anchor="middle" class="next">{t('Next: a hybrid request shares a prefix', '下一章：hybrid 请求有共同前缀')}</text>
+            <text x="150" y="214" text-anchor="middle" class="next">{t('token history + running summary', 'token 历史 + 随 token 更新的摘要')}</text>
+            <text x="150" y="228" text-anchor="middle" class="next">{t('num_batch = tokens scheduled per batch', 'num_batch = 每批调度的 token 数')}</text>
+            <text x="150" y="242" text-anchor="middle" class="next">{t('1024 vs 64: wait + recomputed tokens?', '1024 与 64：等待和重算 token 数？')}</text>
+          </g>
         {/if}
       {/if}
       <text x={W / 2} y={H - 7} text-anchor="middle" class="footnote">{step === 0 ? t('Rounded example; spare space is reserved, not fully used.', '约数例子；其他工作余量是预留，并非占满。') : step === 1 ? t('G has no measured GB value in this example.', '本例没有 G 的实测 GB 数。') : step === 2 ? t('One schematic graph; real capture depends on batch shape.', '示意一张 graph；实际 capture 随 batch 形状而变。') : step === 3 ? t('t = first replay; t+1 = next; values schematic.', 't = 第一次 replay；t+1 = 下一次；数值仅示意。') : step === 4 ? t('A is no longer needed; this is not an allocator trace.', '这里只画 A 不再需要，不是 allocator 轨迹。') : t('? means unknown here, not zero.', '? 表示本例未知，不是 0。')}</text>
@@ -456,9 +470,11 @@
   .derive { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
   .barlabel { font-family: var(--mono); font-size: 14px; font-weight: 650; fill: var(--fg); }
   .short { font-family: var(--mono); font-size: 14px; font-weight: 700; fill: var(--eos); }
+  .next { font-size: 13px; fill: var(--fg); }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
     .label { font-size: 13px; }
     .fraction, .formula { font-size: 15px; }
+    .next { font-size: 11px; }
   }
 </style>

@@ -29,6 +29,24 @@ build 137、transcript、英中 mobile、readability、deep／zh-check 全过；
 build 137、transcript、英中 mobile、readability、deep／zh-check 全过；56 组舞台与 8 组 drawer 状态零失败。
 负控分别检出纵向超高、脚注碰框和蓝色图例无对象；截图 `.bot/out/omni148-s7-final/zh-390-direct-p2.png`，PNG 目检和真人儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元 Step 8；本地页 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=7`（server 轮末关闭）。
+## lane k2 · 2026-12-14 10:43 · ML-174 Ch.2 Step 6：用同尺构造例演示运行时余量不足
+
+- **起点与范围**：HEAD＝`936748a4`，工作树干净。ML-172 在固定复审中的唯一内容洞是请求卡错误承担 `kill_parent_process()`；`4d6bc10c` 已让请求卡保留 raise，并只在外层 runner 展示清理链，因此不重复返工 ML-172／187。按 direction 接续下一项 **ML-174 / Ch.2 Step 6**，不改其他章、其他书或 `.bot/memory/`。改动为共享数字、组件、双语 deep、双语出处、生成 transcript、定向审计和本报告。类型为「修旧」。ML-174 保持开放，下一单元 ML-175。
+- **同尺越界例**：保留启动例的 `G = ?`、`A = ?`、`D = ?`，新增独立构造例，只给总需求 `G+A+D = 13 GB`。同一条 13 GB 标尺把 `R = 11.7 GB` 与红色超出部分画在一起，推出 `13 > 11.7 → 1.3 GB short`。`DEMO_RUNTIME_SHORT_GB` 由 `13 − 11.7` 推导，桌面和手机分别验算 `640 = 576 + 64`、`260 = 234 + 26`。caption 仍是「KV 尺寸通过，运行时仍可能不足」，不改写成必然 OOM。
+- **相位与双语**：Step 6 由七相扩为八相，依次展示启动账、三个未知分项、拟合不等式、构造越界例和下一章问题。双语 deep 增加 $T=G+A+D$ 的符号来源、`13−11.7=1.3 GB` 代入及「构造例不是实测」边界；MDX 出处同步。末相保留 shared prefix、running summary、`num_batch` 和 1024／64 的交棒。
+- **手机同一记录**：手机高度由 650 收至 270，用两行文字保留 `M=model · K=KV · R=spare` 和 `60+6.3+11.7=78 GB`，只去掉装饰性顶部横条。构造例仍明确写 `required G+A+D = 13 GB`，三个分项仍为未知。激活改用中性虚线，橙色只表示模型装入；四行短文本恢复共同前缀和 running summary。双语 deep 明示这些手机呈现差异。
+- **定向矩阵**：`.bot/out/ml174-audit/report.json` 为 **14 entries、62 stage states、8 deep states、2 reduced states、48/48 机制相变、failures=[]**。覆盖英中桌面、英文 390、中文 360／390／430、direct、Step 5→6 和 reduced motion；逐相检查未知分项、构造标签、算式、同尺几何、激活颜色、ARIA、文字出界／重叠、公式与柱体相交、caption、手机控件及下一章交棒。手机最低可见 SVG 字 **10.9999939 CSS px**，桌面最低 **14.0712148 CSS px**，手机 controls 最大底边 **837.609375 < 844**。
+- **负控**：`NEGATIVE=1` 在 `.bot/out/ml174-negative/report.json` 产生 **20 个预期失败**并以 exit=1 结束；`STATIC_MECHANISM=1` 在 `.bot/out/ml174-static-negative/report.json` 产生 **48 个预期失败、mechanismTransitions=0/48**并以 exit=1 结束。两次 shell 均断言预期非零退出。
+- **独立冷审**：pstack 两个只读角色因配置模型不存在而未运行。general reviewer 首轮 **NO-GO**，指出手机没有说明 13 GB 是 G+A+D、激活与模型共用橙色、手机交棒丢掉共同前缀和 running summary。逐项修复并加入机制断言后，同一 reviewer 终审 **GO、no must-fix**。儿童式复述为「启动设置给 token 历史留了空间，但后续工作要 13 GB、只留 11.7 GB 时，就有 1.3 GB 放不下」。scoped 作者记录 R1–R6 **12/12**、原十二项 **24/24**、内容洞 **0**、最终 DOM 显示洞 **0**；不转成协调 verdict，真人儿童冷读未运行。
+- **硬门**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `29e74bc7908f0cd3f6b7e70ae7e436cdb165b7c9f3fb62662f5fd18718513b22`；英文整章与中文 Step 6 的 360／390／430 px mobile 均 **no layout breaks**；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml174-shots/s6-zh-390.png`，同目录有英文桌面图，矩阵另存各入口和相位图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU 和全站回归未运行。`node_modules` 原指向协调 checkout，已只在本树移除符号链接并 `npm ci`，package 文件未变。自起 4872 dev server 已在收尾关闭，本轮浏览器脚本均关闭；两个 PPID-1 headless Chrome 及对应 cdp 目录已清理，其余活跃进程未动。复看运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/02-inference-memory-budget/?step=6`。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-174 的 Ch.2 Step 6，保留 G/A/D 未知，用同尺构造例画出 `13 > 11.7 → 1.3 GB short`，不把 KV 尺寸通过写成运行时保证。
+独立冷审三项问题已修，终审 GO；作者记录 12/12、24/24、0＋0 洞。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；62 组舞台状态、48/48 相变零失败，两个负控分别 20／48 个预期失败并 exit=1。
+截图 `.bot/out/ml174-shots/s6-zh-390.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 ML-175；本地页 `http://localhost:4872/learning-sglang/ml-sys/ch/02-inference-memory-budget/?step=6`（server 已关，复看命令见上）。
+
 
 ## lane k1 · 2026-12-14 09:23 · Omni-148 Ch.13 Steps 5–6：手机把显存账和精度比较收回一屏
 
