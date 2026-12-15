@@ -112,7 +112,7 @@
   // the raw text over.
   const PHASE_COUNTS = [5, 7, 5, 10, 5, 8, 4, 4];
   // Phone LoopProgress spot per step, kept clear of rows, cards and footnotes.
-  const LP_PHONE: [number, number][] = [[225, 608], [225, 528], [225, 514], [225, 566], [225, 478], [225, 532], [225, 518], [225, 426]];
+  const LP_PHONE: [number, number][] = [[225, 608], [225, 528], [225, 514], [225, 566], [225, 360], [225, 532], [225, 518], [225, 426]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -421,8 +421,6 @@
       <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 16} text-anchor="middle" class="label amber">{t('JOINED FINAL TEXT · +1 SPACE', '合并后的文字 · 补 1 个空格')}</text>
       <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 38} text-anchor="middle" class="detail">“Good” + 1 {t('space', '个空格')} + “morning.”</text>
       <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 60} text-anchor="middle" class="result">“Good morning.”</text>
-      {:else}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 10} text-anchor="middle" class="label amber">{t('SAME TWO TEXTS · ONE BAR', '两份文字 · 同一个合并条')}</text>
       {/if}
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{VOXT_ASR_JOIN_PIECE_COUNT} {t('pieces', '块')} · {VOXT_ASR_JOIN_INSERTED_SPACES} {t('inserted space', '个补充空格')}</text>

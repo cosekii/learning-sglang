@@ -1153,6 +1153,115 @@
       "width": 1440,
       "entry": "direct",
       "step": 5,
+      "mode": "transition",
+      "samples": 16,
+      "zeroOverlapSamples": 16,
+      "series": [
+        {
+          "phase": 3,
+          "good": 252.143,
+          "morning": 368.173,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 252.143,
+          "morning": 368.173,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 252.143,
+          "morning": 368.173,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 331.186,
+          "morning": 392.874,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 364.599,
+          "morning": 403.315,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 387.567,
+          "morning": 410.493,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 399.572,
+          "morning": 414.244,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 410.492,
+          "morning": 417.657,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 417.039,
+          "morning": 419.703,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 420.252,
+          "morning": 420.707,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 420.914,
+          "morning": 420.914,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 420.914,
+          "morning": 420.914,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 420.914,
+          "morning": 420.914,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 420.914,
+          "morning": 420.914,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 420.914,
+          "morning": 420.914,
+          "overlaps": 0
+        },
+        {
+          "phase": 4,
+          "good": null,
+          "morning": null,
+          "overlaps": 0
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "en-1440",
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "step": 5,
       "mode": "normal",
       "phases": [
         0,
@@ -1781,7 +1890,6 @@
           "keyTexts": [
             "PIECE 1 · 0 s → pause",
             "PIECE 2 · pause → 10 s",
-            "SAME TWO TEXTS · ONE BAR",
             "2 pieces · 1 inserted space"
           ],
           "barCount": 0,
@@ -2970,6 +3078,115 @@
       "width": 1440,
       "entry": "previous",
       "step": 5,
+      "mode": "transition",
+      "samples": 16,
+      "zeroOverlapSamples": 16,
+      "series": [
+        {
+          "phase": 3,
+          "good": 252.143,
+          "morning": 368.173,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 252.143,
+          "morning": 368.173,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 299.885,
+          "morning": 383.092,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 340.617,
+          "morning": 395.821,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 371.248,
+          "morning": 405.393,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 391.998,
+          "morning": 411.878,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 402.786,
+          "morning": 415.249,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 412.492,
+          "morning": 418.282,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 418.124,
+          "morning": 420.042,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 420.626,
+          "morning": 420.824,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 420.914,
+          "morning": 420.914,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 420.914,
+          "morning": 420.914,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 420.914,
+          "morning": 420.914,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 420.914,
+          "morning": 420.914,
+          "overlaps": 0
+        },
+        {
+          "phase": 4,
+          "good": null,
+          "morning": null,
+          "overlaps": 0
+        },
+        {
+          "phase": 4,
+          "good": null,
+          "morning": null,
+          "overlaps": 0
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "en-1440",
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "step": 5,
       "mode": "normal",
       "phases": [
         0,
@@ -3598,7 +3815,6 @@
           "keyTexts": [
             "PIECE 1 · 0 s → pause",
             "PIECE 2 · pause → 10 s",
-            "SAME TWO TEXTS · ONE BAR",
             "2 pieces · 1 inserted space"
           ],
           "barCount": 0,
@@ -5407,8 +5623,7 @@
           ],
           "keyTexts": [
             "第 1 块 · 0 秒 → 停顿",
-            "第 2 块 · 停顿 → 10 秒",
-            "两份文字 · 同一个合并条"
+            "第 2 块 · 停顿 → 10 秒"
           ],
           "barCount": 0,
           "bars": [],
@@ -7215,8 +7430,7 @@
           ],
           "keyTexts": [
             "第 1 块 · 0 秒 → 停顿",
-            "第 2 块 · 停顿 → 10 秒",
-            "两份文字 · 同一个合并条"
+            "第 2 块 · 停顿 → 10 秒"
           ],
           "barCount": 0,
           "bars": [],
@@ -8399,6 +8613,115 @@
       "width": 390,
       "entry": "direct",
       "step": 5,
+      "mode": "transition",
+      "samples": 16,
+      "zeroOverlapSamples": 16,
+      "series": [
+        {
+          "phase": 3,
+          "good": 362.742,
+          "morning": 515.627,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 362.742,
+          "morning": 515.627,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 444.169,
+          "morning": 544.127,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 498.217,
+          "morning": 563.043,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 537.059,
+          "morning": 576.638,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 563.199,
+          "morning": 585.787,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 576.693,
+          "morning": 590.51,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 588.642,
+          "morning": 594.692,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 595.299,
+          "morning": 597.022,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 597.852,
+          "morning": 597.916,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 597.95,
+          "morning": 597.95,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 597.95,
+          "morning": 597.95,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 597.95,
+          "morning": 597.95,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 597.95,
+          "morning": 597.95,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 597.95,
+          "morning": 597.95,
+          "overlaps": 0
+        },
+        {
+          "phase": 4,
+          "good": null,
+          "morning": null,
+          "overlaps": 0
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "step": 5,
       "mode": "normal",
       "phases": [
         0,
@@ -9023,8 +9346,7 @@
           ],
           "keyTexts": [
             "第 1 块 · 0 秒 → 停顿",
-            "第 2 块 · 停顿 → 10 秒",
-            "两份文字 · 同一个合并条"
+            "第 2 块 · 停顿 → 10 秒"
           ],
           "barCount": 0,
           "bars": [],
@@ -10207,6 +10529,115 @@
       "width": 390,
       "entry": "previous",
       "step": 5,
+      "mode": "transition",
+      "samples": 16,
+      "zeroOverlapSamples": 16,
+      "series": [
+        {
+          "phase": 3,
+          "good": 362.742,
+          "morning": 515.627,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 362.742,
+          "morning": 515.627,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 429.226,
+          "morning": 538.897,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 486.044,
+          "morning": 558.783,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 519.492,
+          "morning": 570.49,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 551.495,
+          "morning": 581.691,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 572.678,
+          "morning": 589.105,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 586.209,
+          "morning": 593.841,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 592.558,
+          "morning": 596.063,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 597.034,
+          "morning": 597.629,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 597.95,
+          "morning": 597.95,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 597.95,
+          "morning": 597.95,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 597.95,
+          "morning": 597.95,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 597.95,
+          "morning": 597.95,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 597.95,
+          "morning": 597.95,
+          "overlaps": 0
+        },
+        {
+          "phase": 4,
+          "good": null,
+          "morning": null,
+          "overlaps": 0
+        }
+      ],
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "step": 5,
       "mode": "normal",
       "phases": [
         0,
@@ -10831,8 +11262,7 @@
           ],
           "keyTexts": [
             "第 1 块 · 0 秒 → 停顿",
-            "第 2 块 · 停顿 → 10 秒",
-            "两份文字 · 同一个合并条"
+            "第 2 块 · 停顿 → 10 秒"
           ],
           "barCount": 0,
           "bars": [],

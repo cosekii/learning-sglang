@@ -18661,3 +18661,19 @@ deep 修正「普通框才没确认」「桌面两张卡/手机一行读数」�
 审计 **36 case 0 失败**；硬门 build 137、transcript 8 步无 flag、readability 两步 0、deep-check ok、zh-check all clear、en/zh 三宽与中文移动门 no breaks。
 证据 `.bot/out/voxt04-us35-audit/`（含 `deep-*-open.png`）、`.bot/out/voxt04-split-scan/output.txt`；本地 `http://localhost:4321/learning-sglang/voxt/ch/speech-recognition-routes/?step=5`（本轮 dev 已关，PNG 未目检）。
 下一单元继续最老开放 P0（Voxt-13／63／64／65／66／73），Voxt-163 等 P1 排其后。
+
+### 2026-12-15 03:35 d · Voxt-04 rev4（Step 5 合并动画的中段碰撞：去掉 phase 3 标签、移动手机循环徽标、审计按 60 ms 采样过渡）
+
+- **协调复审成立**：rev3 恢复了 600 ms 位移，但 `“Good”`／`“morning.”` 在 phase 3 穿过 `SAME TWO TEXTS · ONE BAR`（英文桌面实测 76.75×13.18、16.42×11.06 CSS px），中文 390 的 `“morning.”` 还穿过 `循环` 徽标（22×14 px，位置来自 `LP_PHONE[4]`）。36-case 审计只在过渡结束后采相，抓不到中段。
+- **① 去掉 phase 3 合并条标签**：`SpeechRecognitionRoutes.svelte` 的 phase 3 现在只有合并条矩形和移进来的两段文字，标签只在终相（`JOINED FINAL TEXT · +1 SPACE`）出现；不再有中间态文字挡在两条轨迹上。终相仍保留 `PIECE 1 · 0 s → pause · “Good”`／`PIECE 2 · pause → 10 s · “morning.”` 行标签与合并式。
+- **② 手机循环徽标移位**：Step 5 的 `LP_PHONE[4]` 从 `[225, 478]`（合并条上方、`“morning.”` 的落点路径上）移到 `[225, 360]`——两行波形之间的空白带：上沿离第一行柱底约 17 px，下沿离第二行行标签约 50 px，两条文字轨迹都不经过（第一段 x 92–134、第二段 y 458→528）。
+- **③ 审计改为采样过渡全程**：新增 `sampleJoinTransition()`——等一次新的 2→3 切换，从第一帧起每 **60 ms** 读一次，共 16 次（覆盖 600 ms 过渡与落点），再取最后一次同时含两段文字的样本作为终点；对 English 1440 与中文 390、direct／previous 共 4 条，断言**每个样本 0 文字交叠**、都看到两段文字在合并条里、且至少一个样本在两段文字的中点之间（证明采到了飞行中段）。实测 4 条各 **16/16 零交叠样本**；zh-390 direct 的 `good` 序列 362.7→444.2→498.2→537.1→563.2→576.7→588.6→595.3→597.9（终点 597.95），`morning` 515.6→544.1→563.0→576.6→585.8→590.5→594.7→597.0→597.9，全部 `overlaps: 0`，存进 `report.json` 的 `series`。审计总数 **40 case、0 failures**（原 36＋4 条过渡）。
+- **硬门重跑**（dev 4335，临时 `.astro-verify.config.mjs` 未提交，已删除）：build **137 页**；`BOOK=voxt ONLY=4 transcript` **8 步无 flag**，终相仍含两条带源文字的行标签与合并式；`STEP=5 readability` **ok、0 问题**；`deep-check 4` **ok（8 steps）**；`zh-check ONLY=4` **all clear**；`ONLY=4`、`ONLY=4 LANG=zh`、`STEP=5 LANG=zh` mobile **360/390/430 no breaks**。
+- **评分（transcript + DOM 几何 + 40-case 矩阵与 6 组抽屉；PNG 未人眼目检、真实儿童冷读未跑）**：Step 4／5 易读 R1–R6 估计各 **12/12**；十二项作者记录各 **24/24**；内容洞 **0**、显示洞 **0**（含过渡中段）。
+- **提交**：本条与组件、审计脚本与证据同提交，`[d] Clear the join transition's mid-flight text and sample it (Voxt-04 rev4)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：Voxt-04 rev4：去掉 phase 3 的合并条标签（终相标签保留），Step 5 手机循环徽标从 `[225,478]` 移到两行之间的 `[225,360]`，两条文字轨迹不再交叉。
+审计新增 `sampleJoinTransition()`：每 60 ms 采样 16 次，覆盖 600 ms 位移，English 1440／中文 390 × direct／previous 共 4 条，**16/16 零交叠样本**并证明采到飞行中段；总数 **40 case 0 失败**，`series` 存 `report.json`。
+硬门：build 137、transcript 8 步无 flag、readability 0、deep-check ok、zh-check all clear、en/zh 三宽与中文移动门 mobile no breaks（PNG 未目检）。
+证据 `.bot/out/voxt04-us35-audit/`；本地 `http://localhost:4321/learning-sglang/voxt/ch/speech-recognition-routes/?step=5`（本轮 dev 已关）。
+下一单元继续最老开放 P0（Voxt-13／63／64／65／66／73），Voxt-163 等 P1 排其后。

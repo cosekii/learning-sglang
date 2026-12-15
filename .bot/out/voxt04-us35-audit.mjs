@@ -11,6 +11,8 @@
 // steps 3 and 5 is sampled; Step 4 samples the scan and the final frame. A
 // drawer pass opens Step 4's deep dive in English and Chinese at 360/390/430 px
 // and checks aria-expanded, focus, the body's width, formulas and tables.
+// Step 5's join transition is sampled every 60 ms from its first frame on
+// English desktop and Chinese 390 px, with zero text overlaps allowed.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
@@ -138,6 +140,37 @@ async function shotAtPhase(page, stepIndex, k, path, attempts = 8) {
   return null;
 }
 
+// Sample Step 5's join transition from its first frame: wait for a fresh
+// 2->3 change, read every ~60 ms through the 600 ms transform, then read the
+// settled phase-3 state. Any text overlap in any sample fails the case.
+async function sampleJoinTransition(page, stepIndex, ms = 25000) {
+  const leave = Date.now() + ms;
+  let left = false;
+  while (Date.now() < leave && !left) {
+    const s = await page.evaluate(read);
+    if (s && !s.missing && s.step === stepIndex && s.phase !== 3) left = true;
+    else await sleep(50);
+  }
+  const enter = Date.now() + ms;
+  let started = false;
+  while (Date.now() < enter && !started) {
+    const s = await page.evaluate(read);
+    if (s && !s.missing && s.step === stepIndex && s.phase === 3) started = true;
+    else await sleep(20);
+  }
+  if (!started) return null;
+  const samples = [];
+  for (let i = 0; i < 16; i++) {
+    const s = await page.evaluate(read);
+    if (!s || s.missing) { samples.push({ phase: null, overlaps: null }); await sleep(60); continue; }
+    const g = find(s, /^“Good”$/), m = find(s, /^“morning\.”$/);
+    samples.push({ phase: s.phase, overlaps: s.overlaps, goodY: g ? g.y : null, morningY: m ? m.y : null });
+    await sleep(60);
+  }
+  const settled = [...samples].reverse().find((s) => s.goodY !== null && s.morningY !== null) ?? null;
+  return { samples, settled };
+}
+
 async function openStep(page, view, slug, step, entry) {
   const u = `${base}/voxt/ch/${slug}/?step=${step}`;
   await page.goto(u);
@@ -243,7 +276,7 @@ const problemsFor = (step, seen, step4Final) => {
     if (!t2b) p.push('phase 3 dropped the second piece text');
     if (t1 && t1b && t1b.y <= t1.y + 20) p.push('Good did not move into the join bar');
     if (t2 && t2b && t2b.y <= t2.y + 20) p.push('morning. did not move into the join bar');
-    if (!has(s3, /SAME TWO TEXTS|两份文字/)) p.push('phase 3 missing the one-bar label');
+    // phase 3's move is asserted below by sampling the live transition.
     p.push(...step5FinalProblems(s4));
   }
   return p;
@@ -313,6 +346,27 @@ try {
 
         const problems = problemsFor(step, seen, step4Final);
         for (const g of geometry) problems.push(...geometryProblems(g));
+        if (step === 5 && (view.name === 'en-1440' || view.name === 'zh-390')) {
+          const tp = [];
+          const tr = await sampleJoinTransition(page, step - 1);
+          let zeroOverlapSamples = 0;
+          if (!tr) tp.push('join transition was not observed');
+          else {
+            const overlaps = tr.samples.flatMap((s) => s.overlaps ?? []);
+            zeroOverlapSamples = tr.samples.filter((s) => (s.overlaps ?? []).length === 0).length;
+            if (overlaps.length) tp.push(`text overlap during the join transition: ${JSON.stringify(overlaps.slice(0, 3))}`);
+            const startGood = find(seen.get(1), /^“Good”$/), startMorning = find(seen.get(2), /^“morning\.”$/);
+            if (!tr.settled) tp.push('no sample saw both piece texts in the bar');
+            else {
+              const midGood = tr.samples.some((s) => s.goodY !== null && startGood && s.goodY > startGood.y + 2 && s.goodY < tr.settled.goodY - 2);
+              const midMorning = tr.samples.some((s) => s.morningY !== null && startMorning && s.morningY > startMorning.y + 2 && s.morningY < tr.settled.morningY - 2);
+              if (!midGood) tp.push('no sample caught Good mid-flight');
+              if (!midMorning) tp.push('no sample caught morning. mid-flight');
+            }
+          }
+          problems.push(...tp);
+          cases.push({ view: view.name, lang: view.lang, width: view.width, entry, step: 5, mode: 'transition', samples: tr?.samples.length ?? 0, zeroOverlapSamples, series: tr ? tr.samples.map((x) => ({ phase: x.phase, good: x.goodY, morning: x.morningY, overlaps: (x.overlaps ?? []).length })) : [], problems: tp });
+        }
         const worst = geometry.filter((g) => g.minFont).map((g) => g.minFont);
         if (problems.length) failures++;
         cases.push({
