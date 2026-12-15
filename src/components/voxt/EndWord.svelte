@@ -23,8 +23,8 @@
     caption: 'The word alone does not stop it. The live text must stay the same for one second.',
     captionZh: '只说一次还不够。实时文字要保持一秒不变，才会停。',
   }, {
-    caption: 'The word and the punctuation before it are dropped from the result and Retry. A model that reads only after the stop never sees it.',
-    captionZh: '结束词和它前面的标点会从结果和重试里去掉。只在停止后才读的模型根本看不到它。',
+    caption: 'The word and the punctuation before it are dropped from the result and Retry. A batch model has no live text; its setting hides and the word stays.',
+    captionZh: '结束词和它前面的标点会从结果和重试里去掉。停止后才读的模型没有实时文字，设置不显示，词会留着。',
   }];
   const ariaLabels = [{
     en: 'The picture sets the Transcribe shortcut row End with a word from Off to over. The same recorded line hello world over has two endings: pressing Stop ends the recording, and saying over last then pausing one second also ends it. Both drop the end word, so both results are hello world; only the way you stop differs.',

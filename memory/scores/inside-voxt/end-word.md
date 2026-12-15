@@ -13,7 +13,7 @@
 | 1 | 说一个选好的词在最后，再停一下，录音就自己停；按停止键和自己停，最后都会去掉这个词，只是自己停那条路不用按键。 | 10/10 | 2/2 | unrun | 0 | 2026-12-05 |
 | 2 | 词要在最末尾、单独出现；夹在更长的词里，或者前面没有空格标点，就不算。 | 10/10 | 2/2 | unrun | 0 | 2026-12-05 |
 | 3 | 词到了末尾还要等一秒；这一秒里又说了新词就重新等，满一秒才停。 | 10/10 | 2/2 | unrun | 0 | 2026-12-05 |
-| 4 | 流式的模型会把结束词和前面的标点从结果和重试里去掉；停止后才读整段的模型看不到它，也不去词。 | 10/10 | 2/2 | unrun | 0 | 2026-12-05 |
+| 4 | 流式的模型会把结束词和前面的标点从结果和重试里去掉；停止后才读整段的模型没有实时文字，所以设置不显示，词留在结果里。 | 10/10 | 2/2 | unrun | 0 | 2026-12-05（2026-12-15 复核） |
 
 ## 原 12 项（0 / 1 / 2）
 
@@ -33,6 +33,14 @@
 - **#12 = 1（先记）**：deep 的 `On the stage` 按实际舞台写了设置、两条停止路、五行判定、时间轴和两块模型面板；但仍缺一次独立的逐句冷读，冷读后再评 2。
 - **#3、#6–#9、#11 = 2**：Step 1 是同尺对照；Step 2 是规则枚举；Step 3 是同一对象的时间轴；Step 4 是流式／上传型的同输入对照；caption 无修辞；中文保留 `over`、`EqualFold`、`Retry` 等术语。
 - **#4／#5 unrun**：需要图像能力的复审看 early／final 图；DOM 状态不能代替。
+
+## 2026-12-15 复核（Voxt-164，第 4 步）
+
+- **问题**：caption 的 `A model that reads only after the stop never sees it.`／「只在停止后才读的模型根本看不到它。」与同屏 `hello world, over.` 保留结束词矛盾，也和 aria 的「没有实时文字，所以设置隐藏、真实的 over 留在文字里」不一致。停录后上传型模型确实会读到音频转出的文字，只是没有实时文字可匹配。
+- **修法**：caption 改为 `A batch model has no live text; its setting hides and the word stays.`／「停止后才读的模型没有实时文字，设置不显示，词会留着。」与 aria（`EndWord.svelte:39-40`）和舞台（`:293-301`、`:317-324` 的 `hidden: no live text` 与 `result keeps it`）一致。deep 中英的「一句话」同步收窄：`has no live text, so its setting is hidden and the word stays`／「没有实时文字，所以这一行不显示，词会留在结果里」。MDX 第 4 步原文本来就写「nothing is stripped and the settings row is not built」，未改。
+- **重评（第 4 步）**：R1 改为「流式的模型会把结束词和前面的标点从结果和重试里去掉；停止后才读整段的模型没有实时文字，所以设置不显示，词留在结果里。」；R2–R5 保持 **10/10**（本步仍只讲「去哪里掉、谁不去掉」一件事；`live text` 在本步 aria 与前面第 3 步已出现；caption 英文 14＋14 词、中文通过句长门）；R6 沿用 2026-12-05 的 DOM 机制证据（相位表未改），本轮未重测；#4／#5 仍 **unrun**。文本洞 **0**。
+- **硬门（`ready:false` 章，临时 `ONLY` 选择，roster 已还原；dev 4335）**：`npx astro build --config …` **137 页**；`BOOK=voxt ONLY=28` transcript **4 步无 flag**；`STEP=4 readability` **ok、0 问题**；`deep-check 28` **ok（4 steps）**；`zh-check ONLY=28` **all clear**；`ONLY=28 STEP=4 LANG=zh` 与 `ONLY=28` mobile **360/390/430 no breaks**。
+- **截图**：`.bot/out/voxt164/s4-en.png`、`s4-zh.png`、`s4-zh-phone.png` 已重拍，未目检（无图像输入）；本章仍 `ready:false`，等视觉复审。
 
 ## 机制动画证据（EVAL §6）
 

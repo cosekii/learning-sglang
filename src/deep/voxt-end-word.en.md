@@ -96,7 +96,7 @@ The recording stops; the word itself must not appear in the text.
 
 ## Step 4 · Gone from the result and Retry; live models only
 
-> **In one line:** A streaming session removes the end word and the punctuation before it from the final text and from Retry; a model that reads only after the stop never sees a live word, so the setting is hidden and nothing is removed.
+> **In one line:** A streaming session removes the end word and the punctuation before it from the final text and from Retry; a model that reads only after the stop has no live text, so its setting is hidden and the word stays.
 
 - The streaming panel shows `hello world, over.` going to `hello world` in both the result and Retry.
 - The batch panel shows the word row as `hidden: no live text`, and the same input stays `hello world, over.` in the result.

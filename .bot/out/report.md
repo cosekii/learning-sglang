@@ -18776,3 +18776,33 @@ Ch.33 Step 5 与 Ch.9 Step 10 本地实评：文本 R1–R5 各 10/10，R6 与 #
 探针打开 Deep dive 断言新句存在、旧句与坏代码段不存在，4 个 case 全过（`geometry.json`：overlaps／past／missing／forbidden／deepMissing／deepForbidden／codeMissing 均空）。
 硬门：build 137、transcript 5／10 步无 flag、readability 0、deep-check ok、zh-check all clear、两章三宽 mobile no breaks。
 单元仍记**未完成**（R6／#4／#5 未评，真实冷读与真机未跑）；PNG 已重拍未目检；下一单元 Voxt-164。
+
+### 2026-12-15 05:35 d · Voxt-163 rev4（补动画矩阵；两次图像复审尝试均 NO_IMAGE_INPUT；未找到教程缺陷，本轮不提交）
+
+- **本轮只做复核，不改教程文件，因此按「无教程改动的轮次不提交」不落提交。** 单元继续按未完成记录。
+- **动画矩阵（EVAL 89–92）**：新增 `.bot/out/voxt163/matrix.mjs`，对两章各跑英文桌面 1440、中文桌面 1440、中文 390（mobile=true）× 直接 `?step=N` 与「前一步→ArrowRight」两条入口，每条组合保存早相（phase ≤ 1）与终相两个机制状态，另加中文 390 reduced-motion 终相。共 **14 个 case、26 张 PNG**，`failures=[]`。断言范围要按实际收窄：早相没有 `4 LOG LINE · ACCEPTED`／「4 一行记录 · 被接受」与通知标题、终相都有；Ch.9 终相出现 `voxtnew.db` 与「没有专门存原话的字段」；早相与终相至少一个对象的文本／可见性不同。**Ch.9 的早相取到 phase 0，该相 `circles=[]`（开关圆点尚未渲染），所以本检查不能证明「圆点 365→391／230→254」的位移，只证明终相对象出现和早／终相文本不同**；要证明位移需另抓 phase 1／2 并断言两个坐标。矩阵只查所选终相字符串，不查完整终相文本、几何、字号或 ARIA。
+- **图像复审尝试**：`general` 与 `explore` 两个只读子代理先后被要求实际打开 `ch33-s5-en-desktop-direct-final.png`、`ch9-s10-zh-390-direct-final.png` 与整套 26 张，均返回 **`NO_IMAGE_INPUT`**。本模型自身也没有图像输入。因此 **R6、#4、#5 与截图冷读仍无法评分**，PNG 未目检；不能写「看图通过」。
+- **矩阵在文本／节点层面未发现可提交的教程缺陷**：所选终相文字、通知标题、`program: zsh` 的台上注、`no dedicated history-text field` 都在；双语三宽、两条入口与 reduced 终相都有终相文本。**但这不等于 R6／#4／#5 通过**：端点两张图看不出节奏与「一次只动一样」，矩阵也不查完整几何与字号，视觉仍只能目视。本轮因此仍无 `src/`、`transcript/` 或组件改动。
+- **build 复核方式**：`node_modules` 是指向协调 checkout 的符号链接，直接 `astro build`／`astro dev` 会在 `node_modules/.vite` 上 EPERM。本轮与本单元前几轮都用仓库外 TMPDIR 缓存加 `fs.strict=false` 的临时 `.astro-verify.config.mjs`（已删除、不提交），`npx astro build --config …` **137 页**通过；这不是本树独立的 node_modules，若要完全隔离需要另装依赖。
+- **下一步（阻塞）**：需要一个真正有图像输入的复审，按 `.bot/EVAL.md` 第 0 节和第 2 节 #4／#5 给 Ch.33 Step 5 与 Ch.9 Step 10 打分，并做早／终相截图冷读；拿到结果后再决定补洞或关闭，才可选 Voxt-164。矩阵截图已就绪（26 张，路径见上）。
+
+**本轮总结（≤5 行）**：补跑 EVAL 89–92 动画矩阵：两章 × 英中桌面／中文 390 × direct／prev × 早／终相，加 reduced 终相，**14 case、26 PNG、0 失败**；断言早／终相文本不同与终相对象出现（Ch.9 早相为 phase 0、无圆点节点，未证明 365→391 位移）。
+两次图像复审（general、explore）与自身均 **NO_IMAGE_INPUT**，R6／#4／#5 与截图冷读仍不能评，PNG 未目检；矩阵未发现教程缺陷，本轮无教程改动，故不提交，单元保持未完成。
+build 仅在 TMPDIR 缓存＋`fs.strict=false` 临时配置下复核（137 页，配置已删），不是独立依赖树。
+不开始 Voxt-164；等有图像输入的复审按 R6／#4／#5 打分并做早／终相冷读后再决定补洞或关闭。
+
+### 2026-12-15 05:50 d · Voxt-164（Ch.28 Step 4：caption 改对上传型模型「没有实时文字、结果留词」）
+
+- **单元选择**：Voxt-163 的视觉项（R6／#4／#5、早／终相冷读）两次图像复审尝试都 `NO_IMAGE_INPUT`，按 EVAL 第 3 节记阻塞并转下一单元，不把它当成已完成；本轮取 **Voxt-164**（P1，无已推修复，且无更老合格 P0）。
+- **问题（协调复审）**：`EndWord.svelte:26-27` 的 caption 写「只在停止后才读的模型根本看不到它」，与同屏 `hello world, over.` 保留结束词、以及 aria（`:39-40`）和舞台（`:293-301`、`:317-324` 的 `hidden: no live text`／`result keeps it`）矛盾。实际机制：停录后上传型模型会读到转出的文字，只是没有实时文字可匹配，所以设置隐藏、结果保留该词。
+- **改动**：caption 中英改为「A batch model has no live text; its setting hides and the word stays.」／「停止后才读的模型没有实时文字，设置不显示，词会留着。」；deep 中英「一句话」同步收窄为 `has no live text, so its setting is hidden and the word stays`／「没有实时文字，所以这一行不显示，词会留在结果里」。MDX 第 4 步原本就写「nothing is stripped and the settings row is not built」，未改。
+- **评分（本地实评，PNG 未目检、无图像输入）**：第 4 步 R1 重写为「流式的模型会把结束词和前面的标点从结果和重试里去掉；停止后才读整段的模型没有实时文字，所以设置不显示，词留在结果里。」；R2–R5 保持 **10/10**（英文 caption 14＋14 词，中文过句长门）；R6 沿用 2026-12-05 的 DOM 机制证据（相位未改），本轮未重测；#4／#5 仍 **unrun**；文本洞 **0**。评分卡 `memory/scores/inside-voxt/end-word.md` 同步（:16 与新增节）。
+- **硬门重跑**（dev 4335，临时 `.astro-verify.config.mjs` 未提交、已删除）：`npx astro build --config …` **137 页**；`BOOK=voxt ONLY=28` transcript **4 步无 flag**；`STEP=4 readability` **ok、0 问题**；`deep-check 28` **ok（4 steps）**；`zh-check ONLY=28` **all clear**；`ONLY=28 STEP=4 LANG=zh` 与 `ONLY=28` mobile **360/390/430 no breaks**。`ready:false` 章的 roster 只在临时选择时放行，已还原未提交。
+- **截图**：`.bot/out/voxt164/s4-en.png`、`s4-zh.png`、`s4-zh-phone.png`（未目检）。
+- **提交**：本条与组件、deep 中英、transcript、评分卡同提交 `[d] Say why the batch model keeps the end word (Voxt-164)`，推 `origin/tutorials`。Voxt-163 的视觉项仍记 **unrun**，不阻塞新工作。
+
+**本轮总结（≤5 行）**：Voxt-164：`EndWord.svelte` 第 4 步 caption 不再说上传型模型「看不到」结束词，改为「没有实时文字，设置不显示，词会留着」，与 aria、舞台的 `hidden: no live text`／`result keeps it` 一致；deep 中英一句话同步。
+硬门：build 137、transcript 4 步无 flag、readability 0、deep-check ok、zh-check all clear、`ONLY=28 STEP=4 LANG=zh` 与 `ONLY=28` mobile 三宽 no breaks（roster 临时放行已还原）。
+评分：第 4 步 R2–R5 10/10，R6 沿用旧 DOM 证据未重测，#4／#5 unrun，文本洞 0；评分卡已更新。
+截图 `.bot/out/voxt164/`（未目检）；本地 `http://localhost:4321/learning-sglang/voxt/ch/end-word/?step=4`（dev 已关）。
+Voxt-163 的视觉项保持 unrun，等有图像输入的复审；下一单元 Voxt-165。
