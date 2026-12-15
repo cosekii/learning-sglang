@@ -1,5 +1,19 @@
 # 第 13 章评分卡 · Qwen3-Omni deployment choices
 
+## 2026-12-14 作者 scoped 复审 · Omni-135 Step 2 输入汇合与输出分支
+
+**Scoped GO，不扩成其他步、全章或协调 verdict；Omni-135 保持开放。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 2 | 12 | 同一条文字＋图像＋声音请求，纯文字在 mm_aggregate 汇合，语音在 thinker 汇合；要声音时仍保留文字回答，再增加 talker 和 code2wav。 | 24 | 0 / 0 |
+
+- 同一条构造请求 R 在两种部署中保持相同输入。三条活跃输入分支分别进入 `mm_aggregate` 或 thinker，语音 thinker 持有同一项 `wait_for + merge_for_thinker`。`modalities` 加入 `"audio"` 后保留 decode，只新增 talker 和 code2wav。图中明确限定为 thinker 的输入汇合与输出路线，不冒充展开 talker 的早到输入投影。
+- 独立 general reviewer 初审发现手机橙色 talker 路径完整覆盖蓝色 decode 路径，判 **NO-GO、23/24、0＋1 洞**。decode 与 talker 改用 x=245／270 的分离几何，审计新增逐相路径重叠检查和旧路径负控；同一 reviewer 终审 **GO、24/24、0＋0 洞**。不转成协调 verdict，真人儿童冷读未运行。
+- `.bot/out/omni135-step2/report.json`：**18 entries、82 stage states（含 2 reduced）、8 drawer states、failures=[]**，M=1/X=0。覆盖英中 × 1440／360／390／430 × direct／previous 的全部五相、reduced motion 和抽屉。最低桌面字 **10.32625 CSS px**，最低手机字 **10.760091145833332 CSS px**，手机 controls 最大底边 **837.96875 < 844**。
+- build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `0f6b034bca5e833d692824baabc6c0158fe6fb34dab735917d8a01fb2b09af5f`；本章英文及 Step 2 中文 360／390／430 px mobile 均 **no layout breaks**；Step 2 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- 当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-12-14 作者 scoped 复审 · Omni-134 章题与 Step 9 执行链
 
 **Scoped GO，不扩成其他步、全章或协调 verdict；Omni-134 保持开放。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。

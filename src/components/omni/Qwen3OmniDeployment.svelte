@@ -99,8 +99,8 @@
     caption: 'One image-and-audio request produces text through six stages in one process. Text-only limits output, not input.',
     captionZh: '同一条图像＋声音请求经过 6 个 stage，在同一进程输出文字。text-only 只限定输出，不限定输入。',
   }, {
-    caption: 'A speech server skips the talker for text-only requests. Adding audio to output modalities sends the request through talker and code2wav.',
-    captionZh: '语音服务器处理纯文字请求时，会跳过 talker。要声音才继续走 talker 和 code2wav。',
+    caption: 'One request joins inputs at mm_aggregate or inside thinker. Audio output adds talker and code2wav.',
+    captionZh: '同一条请求在 mm_aggregate 或 thinker 内汇合输入。要声音才新增 talker 和 code2wav。',
   }, {
     caption: `${measuredTp}: two processes, one thinker on GPUs ${thinkerRank0Gpu} and ${thinkerRank1Gpu}; talker moves to GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}. Each workload uses one labelled ruler; Step 10's TP1 start needs new measurements.`,
     captionZh: `${measuredTp}：两个进程在 GPU ${thinkerRank0Gpu}、${thinkerRank1Gpu} 跑一个 thinker；talker 移到 GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}。两种负载各用一把尺；第 10 步 TP1 必须重测。`,
@@ -141,7 +141,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [256, 820, 325, 290, 290, 290, 290, 290, 290, 250][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
+  const H = $derived(phone ? [256, 288, 325, 290, 290, 290, 290, 290, 290, 250][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
   const budgetSegments = [
     ...COLOCATED_STAGE_SHARES.flatMap((stage) => stage.name === 'thinker' ? [
       { name: 'thinker AR', percent: QWEN_THINKER_EFFECTIVE_AR_PERCENT, kind: 'stage' },
@@ -358,44 +358,109 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Stage processes only; the HTTP server and coordinator are not counted.', '只数 stage 进程，不数 HTTP server 和 coordinator。')}</text>
         {/if}
       {:else if step === 1}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phase < 2 ? '1 of 5 · MAP THE FIVE DEPLOYMENT CHOICES' : phone ? '1/5 · ROUTE · REQUEST OUTPUT' : '1 of 5 · ROUTE · THE REQUEST CHOOSES ITS OUTPUT ROUTE', phase < 2 ? '1/5 · 五个部署选择' : phone ? '1/5 · 输出路线 · 请求的输出' : '1/5 · 输出路线 · 请求选择自己的输出路线')}</text>
+        <defs>
+          <marker id="qwen-input-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="var(--accent)" /></marker>
+          <marker id="qwen-audio-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" /></marker>
+        </defs>
+        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phase < 2 ? '1 of 5 · MAP THE FIVE DEPLOYMENT CHOICES' : phone ? '1/5 · ROUTE · JOIN INPUTS → OUTPUTS' : '1 of 5 · ROUTE · JOIN INPUTS, THEN CHOOSE OUTPUTS', phase < 2 ? '1/5 · 五个部署选择' : '1/5 · 输出路线 · 先汇合输入，再选择输出')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">modalities = {t('the output kinds you ask for', '你要求的输出种类')}</text>
-        <text x={phone ? 15 : 20} y="72" class="tag">{phone ? t('blue = route · grey = not loaded or skipped', '蓝 = 路线 · 灰字 = 未加载或跳过') : t('blue = active route · grey text = speech stages not loaded or skipped', '蓝 = 实际路线 · 灰字 = 未加载或跳过的语音 stage')}</text>
+        <line x1={phone ? 15 : 20} y1="68" x2={phone ? 27 : 32} y2="68" stroke="var(--accent)" stroke-width="2" />
+        <text x={phone ? 32 : 38} y="72" class="tag">{t('active', '活跃')}</text>
+        <line x1={phone ? 82 : 100} y1="68" x2={phone ? 94 : 112} y2="68" stroke="var(--gen)" stroke-width="2" />
+        <text x={phone ? 99 : 118} y="72" class="tag">{t('new with audio', '要声音才新增')}</text>
         {#if phase < 2}
-          <text x={phone ? 15 : 20} y="95" class="tag strong">{phone ? t('Five choices; the next steps follow in order.', '先看五个选择，后面按顺序逐项选择。') : t('The map names five choices; the next steps take them in order.', '先看五个选择的地图，后面按顺序逐项选择。')}</text>
           {#each axes as axis, i}
             {@const x = phone ? 15 : 20}
-            {@const y = (phone ? 120 : 120) + i * (phone ? 105 : 75)}
+            {@const y = (phone ? 86 : 120) + i * (phone ? 38 : 75)}
             {@const w = phone ? 270 : 680}
-            <rect {x} {y} width={w} height={phone ? 90 : 62} rx="9" fill={i === 0 && phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i === 0 && phase >= 1 ? 'var(--accent)' : 'var(--line)'} opacity={phase === 0 || i === 0 ? 1 : 0.25} style="transition: opacity 350ms, fill 350ms" />
-            <text x={x + 14} y={y + 26} class="tag strong" opacity={phase === 0 || i === 0 ? 1 : 0.25}>{t(axis.label, axis.labelZh)}</text>
-            <text x={x + w - 14} y={y + 26} text-anchor="end" class="tag" opacity={phase === 0 || i === 0 ? 1 : 0.25}>{t(axis.steps, axis.stepsZh)}</text>
-            <text x={x + 14} y={y + (phone ? 61 : 49)} class="tag" opacity={phase === 0 || i === 0 ? 1 : 0.25}>{t(axis.detail, axis.detailZh)}</text>
+            <rect {x} {y} width={w} height={phone ? 34 : 62} rx="9" fill={i === 0 && phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i === 0 && phase >= 1 ? 'var(--accent)' : 'var(--line)'} opacity={phase === 0 || i === 0 ? 1 : 0.25} style="transition: opacity 350ms, fill 350ms" />
+            <text x={x + 14} y={y + (phone ? 13 : 26)} class="tag strong" opacity={phase === 0 || i === 0 ? 1 : 0.25}>{t(axis.label, axis.labelZh)}</text>
+            {#if !phone}<text x={x + w - 14} y={y + 26} text-anchor="end" class="tag" opacity={phase === 0 || i === 0 ? 1 : 0.25}>{t(axis.steps, axis.stepsZh)}</text>{/if}
+            <text x={x + 14} y={y + (phone ? 27 : 49)} class="tag" opacity={phase === 0 || i === 0 ? 1 : 0.25}>{t(axis.detail, axis.detailZh)}</text>
           {/each}
         {:else}
-          <text x={phone ? 15 : 20} y="95" class="tag">{phone ? t('text-only: mm_aggregate joins · speech: thinker joins', '纯文字由 mm_aggregate 汇合 · 语音由 thinker 汇合') : t('text-only: mm_aggregate joins inputs · speech: the thinker joins them', '纯文字由 mm_aggregate 汇合输入 · 语音由 thinker 汇合输入')}</text>
+          <text x={phone ? 15 : 20} y="86" class="tag strong">{t('same constructed R · text + image + audio input', '同一条构造请求 R · 输入文字＋图像＋声音')}</text>
+          {#if !phone}
+            <text x="20" y="112" class="tag">{t('text-only: mm_aggregate waits + merges · speech: thinker owns the same merge', '纯文字：mm_aggregate 等待并汇合 · 语音：thinker 负责同一个汇合')}</text>
+            <g data-route-panel="text" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 450ms">
+              <rect x="20" y="122" width="680" height="205" rx="11" fill="var(--bg)" stroke="var(--line)" />
+              <text x="34" y="144" class="tag strong">{t('TEXT-ONLY SERVER · alternative A', '纯文字服务器 · 部署 A')}</text>
+              <text x="34" y="166" class="tag">same R · modalities=["text"]</text>
+              {#each ['preprocessing', 'image_encoder', 'audio_encoder'] as name, i}
+                <text x="34" y={198 + i * 26} class="mono">{name}</text>
+                <path data-input-edge={name} data-target="mm_aggregate" d={`M 165 ${194 + i * 26} L 290 ${207 + i * 8}`} stroke="var(--accent)" stroke-width="1.5" marker-end="url(#qwen-input-arrow)" />
+              {/each}
+              <rect data-join-owner="mm_aggregate" x="290" y="190" width="160" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="370" y="211" text-anchor="middle" class="mono strong">mm_aggregate</text>
+              <text x="370" y="228" text-anchor="middle" class="tag">{t('wait + merge', '等待 + 汇合')}</text>
+              <path data-join-to-thinker d="M 370 242 L 370 260" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#qwen-input-arrow)" />
+              <rect x="290" y="260" width="160" height="40" rx="8" fill="var(--bg)" stroke="var(--accent)" />
+              <text x="370" y="285" text-anchor="middle" class="mono strong">thinker</text>
+              <path data-output-edge="decode" d="M 450 280 L 500 280" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#qwen-input-arrow)" />
+              <rect x="500" y="260" width="160" height="40" rx="8" fill="var(--bg)" stroke="var(--accent)" />
+              <text x="580" y="285" text-anchor="middle" class="mono strong">decode → {t('text', '文字')}</text>
+              <text x="34" y="316" class="tag">{t('talker_ar + code2wav: not loaded', '不加载 talker_ar + code2wav')}</text>
+            </g>
+            <g data-route-panel="speech" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 450ms">
+              <rect x="20" y="337" width="680" height="215" rx="11" fill="var(--bg)" stroke="var(--line)" />
+              <text x="34" y="359" class="tag strong">{t('SPEECH SERVER · alternative B · same R', '语音服务器 · 部署 B · 同一条 R')}</text>
+              <text x="34" y="381" class="tag">modalities={phase >= 4 ? '["text","audio"]' : '["text"]'}</text>
+              {#each ['preprocessing', 'image_encoder', 'audio_encoder'] as name, i}
+                <text x="34" y={415 + i * 26} class="mono">{name}</text>
+                <path data-input-edge={name} data-target="thinker" d={`M 165 ${411 + i * 26} L 290 ${424 + i * 9}`} stroke="var(--accent)" stroke-width="1.5" marker-end="url(#qwen-input-arrow)" />
+              {/each}
+              <rect data-join-owner="thinker" x="290" y="407" width="160" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="370" y="432" text-anchor="middle" class="mono strong">thinker</text>
+              <text x="370" y="449" text-anchor="middle" class="tag">{t('wait + merge', '等待 + 汇合')}</text>
+              <path data-output-edge="decode" d="M 450 420 L 500 402" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#qwen-input-arrow)" />
+              <rect x="500" y="382" width="160" height="40" rx="8" fill="var(--bg)" stroke="var(--accent)" />
+              <text x="580" y="407" text-anchor="middle" class="mono strong">decode → {t('text', '文字')}</text>
+              {#if phase < 4}
+                <text x="500" y="465" class="tag">{t('audio off · talker_ar + code2wav skipped', '不要声音 · 跳过 talker_ar + code2wav')}</text>
+              {/if}
+              <g data-audio-branch opacity={phase >= 4 ? 1 : 0} style="transition: opacity 450ms">
+                <path data-output-edge="talker_ar" d="M 450 446 L 500 460" stroke="var(--gen)" stroke-width="1.8" marker-end="url(#qwen-audio-arrow)" />
+                <rect x="500" y="440" width="160" height="40" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+                <text x="580" y="465" text-anchor="middle" class="mono strong">talker_ar</text>
+                <path data-output-edge="code2wav" d="M 580 480 L 580 493" stroke="var(--gen)" stroke-width="1.8" marker-end="url(#qwen-audio-arrow)" />
+                <rect x="500" y="493" width="160" height="40" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+                <text x="580" y="518" text-anchor="middle" class="mono strong">code2wav → {t('sound', '声音')}</text>
+              </g>
+            </g>
+          {:else}
+            <g data-route-panel={phase === 2 ? 'text' : 'speech'}>
+              <rect x="15" y="96" width="270" height="172" rx="11" fill="var(--bg)" stroke="var(--line)" />
+              <text x="28" y="114" class="tag strong">{phase === 2 ? t('TEXT-ONLY · ["text"]', '纯文字 · ["text"]') : t(`SPEECH · ${phase >= 4 ? '["text","audio"]' : '["text"]'}`, `语音 · ${phase >= 4 ? '["text","audio"]' : '["text"]'}`)}</text>
+              {#each ['preprocessing', 'image_encoder', 'audio_encoder'] as name, i}
+                <text x="28" y={140 + i * 20} class="mono">{name}</text>
+                <path data-input-edge={name} data-target={phase === 2 ? 'mm_aggregate' : 'thinker'} d={phase === 2 ? `M 120 ${136 + i * 20} L 165 ${134 + i * 10}` : `M 120 ${136 + i * 20} L 165 ${150 + i * 10}`} stroke="var(--accent)" stroke-width="1.4" marker-end="url(#qwen-input-arrow)" />
+              {/each}
+              {#if phase === 2}
+                <text data-join-owner="mm_aggregate" x="176" y="142" class="mono strong">mm_aggregate</text>
+                <text x="176" y="158" class="tag">{t('wait + merge', '等待 + 汇合')}</text>
+                <path data-join-to-thinker d="M 260 164 L 260 174" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#qwen-input-arrow)" />
+                <text x="176" y="184" class="mono strong">thinker</text>
+              {:else}
+                <text data-join-owner="thinker" x="176" y="158" class="mono strong">thinker</text>
+                <text x="176" y="174" class="tag">{t('wait + merge', '等待 + 汇合')}</text>
+              {/if}
+              <path data-output-edge="decode" d={phase === 2 ? 'M 245 190 L 245 198' : 'M 245 180 L 245 198'} stroke="var(--accent)" stroke-width="1.4" marker-end="url(#qwen-input-arrow)" />
+              <text x="176" y="208" class="mono strong">decode → {t('text', '文字')}</text>
+              {#if phase === 3}<text x="176" y="232" class="tag">{t('audio off · skip talker', '不要声音 · 跳过 talker')}</text>{/if}
+              <g data-audio-branch opacity={phase >= 4 ? 1 : 0} style="transition: opacity 450ms">
+                <path data-output-edge="talker_ar" d="M 270 180 L 270 222" stroke="var(--gen)" stroke-width="1.6" marker-end="url(#qwen-audio-arrow)" />
+                <text x="176" y="232" class="mono strong">talker_ar</text>
+                <path data-output-edge="code2wav" d="M 270 238 L 270 246" stroke="var(--gen)" stroke-width="1.6" marker-end="url(#qwen-audio-arrow)" />
+                <text x="176" y="256" class="mono strong">code2wav → {t('sound', '声音')}</text>
+              </g>
+            </g>
+            <text x={W / 2} y="278" text-anchor="middle" class="tag strong">{t('text-only: mm_aggregate · speech: thinker = input join', '纯文字：mm_aggregate 汇合 · 语音：thinker 汇合')}</text>
+          {/if}
         {/if}
-        {#if phase >= 2}
-        {#each phone ? [
-          { y: 120, h: 190, title: 'TEXT-ONLY SERVER · ["text"]', titleZh: '纯文字服务器 · ["text"]', lines: ['preprocessing + active encoders', '→ mm_aggregate → thinker → decode → text', 'talker_ar and code2wav are not loaded'], linesZh: ['preprocessing + 实际用到的 encoders', '→ mm_aggregate → thinker → decode → 文字', '不加载 talker_ar 和 code2wav'], speech: false },
-          { y: 325, h: 190, title: 'SPEECH SERVER · ["text"]', titleZh: '语音服务器 · ["text"]', lines: ['preprocessing + active encoders', '→ thinker → decode → text', 'SKIP talker_ar and code2wav'], linesZh: ['preprocessing + 实际用到的 encoders', '→ thinker → decode → 文字', '跳过 talker_ar 和 code2wav'], speech: false },
-          { y: 530, h: 220, title: 'SPEECH SERVER · ["text", "audio"]', titleZh: '语音服务器 · ["text", "audio"]', lines: ['preprocessing + active encoders → thinker', 'thinker → decode → text', 'thinker → talker_ar → code2wav → sound'], linesZh: ['preprocessing + 实际用到的 encoders → thinker', 'thinker → decode → 文字', 'thinker → talker_ar → code2wav → 声音'], speech: true },
-        ] : [
-          { y: 122, h: 125, title: 'TEXT-ONLY SERVER · modalities=["text"]', titleZh: '纯文字服务器 · modalities=["text"]', lines: ['preprocessing + active encoders → mm_aggregate → thinker → decode → text', 'talker_ar and code2wav are not loaded'], linesZh: ['preprocessing + 实际用到的 encoders → mm_aggregate → thinker → decode → 文字', '不加载 talker_ar 和 code2wav'], speech: false },
-          { y: 262, h: 125, title: 'SPEECH SERVER · modalities=["text"]', titleZh: '语音服务器 · modalities=["text"]', lines: ['preprocessing + active encoders → thinker → decode → text', 'SKIP talker_ar and code2wav'], linesZh: ['preprocessing + 实际用到的 encoders → thinker → decode → 文字', '跳过 talker_ar 和 code2wav'], speech: false },
-          { y: 402, h: 145, title: 'SPEECH SERVER · modalities=["text", "audio"]', titleZh: '语音服务器 · modalities=["text", "audio"]', lines: ['preprocessing + active encoders → thinker', 'thinker → decode → text  ·  thinker → talker_ar → code2wav → sound'], linesZh: ['preprocessing + 实际用到的 encoders → thinker', 'thinker → decode → 文字 · thinker → talker_ar → code2wav → 声音'], speech: true },
-        ] as panel, panelIndex}
-          <g opacity={phase >= panelIndex + 2 ? 1 : 0} style="transition: opacity 450ms">
-            <rect x={phone ? 15 : 20} y={panel.y} width={phone ? 270 : 680} height={panel.h} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x={phone ? 28 : 34} y={panel.y + 27} class="tag strong">{t(panel.title, panel.titleZh)}</text>
-            {#each panel.lines as line, i}
-              <text x={phone ? 28 : 34} y={panel.y + 62 + i * (phone ? 36 : 34)} class={i === panel.lines.length - 1 && !panel.speech ? 'tag' : 'mono'} fill={i === panel.lines.length - 1 && !panel.speech ? 'var(--muted)' : 'var(--text)'}>{t(line, panel.linesZh[i])}</text>
-            {/each}
-          </g>
-        {/each}
+        {#if !phone && phase >= 2}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t("Scope: thinker's input join and output route; talker's separate early-input projections are not drawn.", '范围：thinker 的输入汇合与输出路线；talker 自己的早到输入投影没有画出。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Public default = ["text"]; both modes accept multimodal input; text-only returns no audio.', '公开默认 ["text"]；两种模式都接受多模态输入；纯文字不返回声音。')}</text>
         {/if}
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Default: ["text"] · text-only audio request: no audio', '默认 ["text"] · 纯文字服务器不返回声音') : t('The public request default is ["text"]. A text-only server returns no audio for an audio request.', '公开请求默认 ["text"]；向纯文字服务器请求声音，也不会返回声音。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Both accept text, image, audio and video input.', '两种服务器都能输入文字、图像、声音和视频。') : t('Both server modes accept text, image, audio and video input.', '两种服务器都能输入文字、图像、声音和视频。')}</text>
       {:else if step === 2}
         <text x={phone ? 15 : 20} y={phone ? 24 : 24} class="rowlabel">{t(phone ? 'H200 · 2/5 · PLACEMENT · TP2 + RULERS' : '2 of 5 · PLACEMENT · START → FIRST AUDIO → REQUEST END', phone ? 'H200 · 2/5 · 摆卡 · TP2 + 两把尺' : '2/5 · 摆卡 · 开始 → 首音 → 请求结束')}</text>
         <text x={phone ? 15 : 20} y={phone ? 40 : 49} class="tag">p90 = 90% {t('at/below', '不超过')} · p50 = 50% {t('at/below', '不超过')}</text>

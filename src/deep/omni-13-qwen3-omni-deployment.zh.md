@@ -35,34 +35,34 @@
 
 ### 接下来
 
-第 2 步跟随纯文字和默认语音 HTTP 路线，先给出五轴地图，再展示语音 stage 什么时候才真正运行。第 12 章的两类时钟留在共享 realtime 配置。
+第 2 步跟随同一条多模态请求走过纯文字和默认语音 HTTP 路线，先给出五轴地图，再展示输入在哪里汇合、语音 stage 什么时候运行。第 12 章的两类时钟留在共享 realtime 配置。
 
-## 第 2 步 · 请求输出选择路线
+## 第 2 步 · 先汇合输入，再选择输出
 
-> **一句话：** 语音服务器只在请求要声音时才使用 talker 和 code2wav。
+> **一句话：** 同一条请求在 `mm_aggregate` 或 thinker 内汇合实际输入；要声音时才增加 talker 和 code2wav。
 
 ### 图上是什么
 
-- 开场地图把本步标为 `1/5 · 输出路线`。后面依次是第 3–5 步的摆卡、第 6 步的精度、第 7–8 步的容量，以及第 9–10 步的证据。
-- `modalities` 写客户端要哪些输出种类，公开请求的默认值是 `["text"]`。
-- 纯文字服务器在 `mm_aggregate` 汇合 preprocessing 和实际用到的 encoders，再运行 thinker 和 decode。
-- 语音服务器处理纯文字请求时，由 thinker 汇合这些输入，再运行 decode；talker 和 code2wav 不参与。
-- 加入 `"audio"` 后，thinker 到 talker 再到 code2wav 的分支启用，decode 仍返回文字。
-- 两种服务器都接受多模态输入。向纯文字服务器请求声音，不会得到声音。
+- 开场地图把本步标为 `1/5 · 输出路线`。后面依次是第 3–5 步的摆卡、第 6 步的精度、第 7–8 步的容量，以及第 9–10 步的证据。手机保留各轴名称和说明，省略这些步号范围。
+- 构造请求 R 输入文字、图像和声音。`modalities` 只写客户端要的输出种类，公开请求的默认值是 `["text"]`。
+- 纯文字部署中，三条蓝箭头把当前活跃的输入分支送入 `mm_aggregate`。这个 stage 等活跃分支到齐并汇合，再由 thinker 计算、decode 返回文字。
+- 语音部署中，同样三条箭头进入 thinker。语音图没有单独的 `mm_aggregate`，thinker 负责同一项等待和汇合。只输出文字时，talker 和 code2wav 仍跳过。
+- 加入 `"audio"` 只改变请求的输出。原有蓝色 thinker→decode 路线保留，橙色 thinker→talker→code2wav 分支随后出现。
+- 桌面同时保留两种部署；手机在同一面板依次展示，末尾列出两个汇合者。图中只展开 thinker 的输入汇合和输出路线，不画 talker 自己的早到输入投影。
 
 ### 图上的路线
 
-| 服务器与请求输出 | 终点 stage |
-|---|---|
-| 纯文字，文字 | `decode` |
-| 语音，文字 | `decode` |
-| 语音，文字和声音 | `decode` 和 `code2wav` |
+| 服务器与请求输出 | 输入汇合者 | 终点 stage |
+|---|---|---|
+| 纯文字，文字 | `mm_aggregate` | `decode` |
+| 语音，文字 | `thinker` | `decode` |
+| 语音，文字和声音 | `thinker` | `decode` 和 `code2wav` |
 
-`mm_aggregate` 是汇合 stage，不是另一个模型。语音图没有单独的 `mm_aggregate`，而由 thinker 完成汇合。code predictor 仍在 `talker_ar` 内，不会增加第八个 stage。
+`mm_aggregate` 是汇合 stage，不是另一个模型。纯文字图把 `wait_for` 和 `merge_for_thinker` 交给它；语音图把这两项设置移到 thinker。code predictor 仍在 `talker_ar` 内，不会增加第八个 stage。
 
 ### 出处
 
-路线构造和终点：`sglang_omni/models/qwen3_omni/config.py:136-189,212-302`；`sglang_omni/models/qwen3_omni/request_builders.py:200-261`。code predictor 的位置见 `sglang_omni/models/qwen3_omni/placement.py:37-40`。请求行为：`docs/basic_usage/omni.md:22,154-170,199-200,359,386-395`；`docs/cookbook/qwen3_omni.md:206-208`。
+输入路线和汇合者：`sglang_omni/models/qwen3_omni/config.py:52-189`。输出路线和终点：`sglang_omni/models/qwen3_omni/config.py:212-302`；`sglang_omni/models/qwen3_omni/request_builders.py:200-261`。code predictor 的位置见 `sglang_omni/models/qwen3_omni/placement.py:37-40`。请求行为：`docs/basic_usage/omni.md:22,154-170,199-200,359,386-395`；`docs/cookbook/qwen3_omni.md:206-208`。
 
 ### 接下来
 

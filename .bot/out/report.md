@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-14 19:00 · Omni-135 Ch.13 Step 2：先汇合输入，再新增声音输出
+
+- **起点与范围**：HEAD＝`6a711ebc`，工作树干净；Omni-134 已提交并推送，本轮取下一项最老开放 P1 **Omni-135**。只改 Ch.13 Step 2 及 Step 1→2→3 接缝，不改其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」。Omni-135 保持开放，下一单元 Omni-136。
+- **输入汇合与输出分支**：同一条构造请求 R 输入文字＋图像＋声音。纯文字部署的三条活跃分支进入 `mm_aggregate`，语音部署改由 thinker 持有同一项 `wait_for + merge_for_thinker`。`modalities` 加入 `"audio"` 后保留 decode，只新增 talker 和 code2wav。桌面并排保留两种部署，手机在同一面板依次切换并保留两个汇合者；talker 自己的早到输入投影明确列为图外范围。
+- **独立冷审整改**：general reviewer 初审发现手机橙色 talker 路径完整覆盖蓝色 decode 路径，判 **NO-GO、23/24、0＋1 洞**。decode 与 talker 改用 x=245／270 的分离几何，审计新增逐相路径重叠检查和旧路径负控；同一 reviewer 终审 **GO、12/12、24/24、0＋0 洞**。不转成协调 verdict，真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni135-step2/report.json` 为 **18 entries、82 stage states（含 2 reduced）、8 drawer states、failures=[]**，M=1/X=0。覆盖英中 × 1440／360／390／430 × direct／previous 的全部五相、reduced motion 和抽屉；逐相检查输入目标、汇合者、输出分支、路径分离、ARIA、文字几何与手机纵向预算。最低桌面字 **10.32625 CSS px**，最低手机字 **10.760091145833332 CSS px**，手机 controls 最大底边 **837.96875 < 844**。
+- **硬门**：build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `0f6b034bca5e833d692824baabc6c0158fe6fb34dab735917d8a01fb2b09af5f`；本章英文及 Step 2 中文 360／390／430 px mobile 均 **no layout breaks**；Step 2 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni135-step2/zh-390-direct-final.png`，同目录有英中各入口全相位与 drawer 图。当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原是指向协调 checkout 的符号链接，本树只删除该链接并运行 `npm ci`，未改目标目录或 package 文件。检查使用本树 4925 dev server，轮末关闭。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-135 的 Ch.13 Step 2，同一条请求先在 mm_aggregate 或 thinker 汇合，再只新增声音分支。
+独立 reviewer 初审的手机路径覆盖已修；终审 GO，12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；18 组入口、82 组舞台与 8 组 drawer 状态零失败。
+截图 `.bot/out/omni135-step2/zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Omni-136；本地页 `http://localhost:4925/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 16:50 · Omni-134 Ch.13 章题与 Step 9：从启动到 A/B 的完整链
 
 - **起点与范围**：HEAD＝`6a0c3802`，工作树干净；上一轮 Omni-131 已提交并推送，本轮取下一项最老开放 P1 **Omni-134**。只改 Ch.13 章题、Step 9 及 Step 8→9→10 接缝，不改其他书或 `.bot/memory/`。改动为书目、规划、组件、双语 deep、双语出处、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」。Omni-134 保持开放，下一单元 Omni-135。

@@ -35,34 +35,34 @@ The text-only route and process grouping come from `sglang_omni/models/qwen3_omn
 
 ### Next
 
-Step 2 follows the text-only and default-speech HTTP routes. It opens with a five-axis map, then shows when the speech stages actually run. Chapter 12's clocks stay with the shared realtime profile.
+Step 2 follows one multimodal request through the text-only and default-speech HTTP routes. It opens with a five-axis map, then shows where the inputs join and when the speech stages run. Chapter 12's clocks stay with the shared realtime profile.
 
-## Step 2 · The requested output picks the route
+## Step 2 · Join inputs, then choose outputs
 
-> **In one line:** A speech server bypasses talker and code2wav unless the request asks for audio output.
+> **In one line:** The same request joins its active inputs at `mm_aggregate` or inside thinker, and audio output adds talker and code2wav.
 
 ### On the stage
 
-- The opening map puts this step at `1 of 5 · route`. The later axes are placement in Steps 3–5, precision in Step 6, capacity in Steps 7–8, and evidence in Steps 9–10.
-- `modalities` lists the output kinds the client wants. Its public default is `["text"]`.
-- A text-only server joins preprocessing and active encoders at `mm_aggregate`, then runs thinker and decode.
-- A speech server running a text-output request lets its thinker join those inputs, then runs decode. Talker and code2wav stay unused.
-- Adding `"audio"` activates the thinker-to-talker-to-code2wav branch while decode still returns text.
-- Both server modes accept multimodal input. An audio request to a text-only server returns no audio.
+- The opening map puts this step at `1 of 5 · route`. The later axes are placement in Steps 3–5, precision in Step 6, capacity in Steps 7–8, and evidence in Steps 9–10. Phones keep the axis names and details but omit those step ranges.
+- Constructed request R has text, image and audio input. `modalities` lists only the requested output kinds; its public default is `["text"]`.
+- In the text-only alternative, blue arrows carry all three active input branches into `mm_aggregate`. That stage waits for the active branches and merges them, then thinker runs and decode returns text.
+- In the speech alternative, the same three arrows enter thinker. The speech graph has no separate `mm_aggregate`; thinker owns the same wait-and-merge operation. With text output, talker and code2wav stay skipped.
+- Adding `"audio"` changes only the requested output. The existing blue thinker-to-decode route stays, while the orange thinker-to-talker and talker-to-code2wav branch appears.
+- Desktop keeps both deployment alternatives on screen. Phone uses the same panel in sequence and closes with the two join owners. The drawing covers thinker's input join and output route, not talker's separate early-input projections.
 
 ### The routes on the stage
 
-| Server and requested output | Terminal stages |
-|---|---|
-| Text-only, text | `decode` |
-| Speech, text | `decode` |
-| Speech, text and audio | `decode` and `code2wav` |
+| Server and requested output | Input join owner | Terminal stages |
+|---|---|---|
+| Text-only, text | `mm_aggregate` | `decode` |
+| Speech, text | `thinker` | `decode` |
+| Speech, text and audio | `thinker` | `decode` and `code2wav` |
 
-`mm_aggregate` is a joining stage, not another model. The speech graph has no separate `mm_aggregate`; its thinker owns that join. The code predictor remains inside `talker_ar`, so it does not add an eighth stage.
+`mm_aggregate` is a joining stage, not another model. In the text-only graph it owns `wait_for` and `merge_for_thinker`. The speech graph moves those two settings onto thinker. The code predictor remains inside `talker_ar`, so it does not add an eighth stage.
 
 ### Sources
 
-Route construction and terminal stages: `sglang_omni/models/qwen3_omni/config.py:136-189,212-302` and `sglang_omni/models/qwen3_omni/request_builders.py:200-261`. Code predictor placement is explicit in `sglang_omni/models/qwen3_omni/placement.py:37-40`. Request behavior: `docs/basic_usage/omni.md:22,154-170,199-200,359,386-395` and `docs/cookbook/qwen3_omni.md:206-208`.
+Input routing and join ownership: `sglang_omni/models/qwen3_omni/config.py:52-189`. Output routing and terminal stages: `sglang_omni/models/qwen3_omni/config.py:212-302` and `sglang_omni/models/qwen3_omni/request_builders.py:200-261`. Code predictor placement is explicit in `sglang_omni/models/qwen3_omni/placement.py:37-40`. Request behavior: `docs/basic_usage/omni.md:22,154-170,199-200,359,386-395` and `docs/cookbook/qwen3_omni.md:206-208`.
 
 ### Next
 
