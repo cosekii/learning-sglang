@@ -72,3 +72,13 @@
 - 公开基线 `sglang-omni origin/main@4c76a6bc5ef46da95c424eb635dc947cdae4d6ab`：`Voxt/internal/session/endword.go:14-63`；`Voxt/internal/session/run_listen.go:275-308,542`；`Voxt/internal/session/retry.go:184`；`Voxt/internal/session/headstart.go:214`；`Voxt/internal/session/session.go:381`；`Voxt/internal/session/endword_test.go:17-152`；`Voxt/feature_endword.go:25`；`Voxt/feature_view_state.go:230-276`；`Voxt/internal/settings/features.go:46-49`；`Voxt/docs/behavior.md` §5.34。
 - 构造：例子句子、实时文字时间线的具体位置、两块模型面板。真实：设置与预设、忽略大小写的整词与分隔符规则、1 秒默认值、计时与清掉的行为、Final／重试／提前请求里的去词、只对实时模型生效。
 - 未跑真实 Voxt、模型或音频；未跑全站回归、辅助技术或主人最终验收；视觉 #4／#5 与 R6 的截图判断仍缺。
+
+## 2026-12-15 协调固定复审 `f19be453` · Voxt-164 Step 4
+
+**Voxt-164 的流式／上传型内容矛盾关闭；Step 4 与已审相邻接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。** 手机纵向显示缺口由 **Voxt-207** 跟踪；本章继续 `ready:false`，不扩全章，后续提交不继承本 verdict。
+
+- 协调主线程确认 caption、aria、deep 与终相一致：流式模型去掉结束词；停止后上传整段的模型没有实时文字可匹配，所以设置不显示，`hello world, over.` 保留结束词。机制内容洞为 0。
+- 固定 build **137 页**；Step 4 readability、deep-check、zh-check、英中目标 mobile 通过；transcript 双跑同 SHA-256 `e164b1c77c257ac68c609fb0db557afb7de4af3044954f7612fae8e3c662f23e`。
+- 七组 direct／previous／reduced 机制 case 与 phase 0–5 序列通过，`failures=[]`；Step 4 deep 中英 360／390／430 px 六组抽屉检查通过，无横向溢出，焦点与 Escape 返回正常。本节取代上面 Step 4 的 deep drawer `unrun` 记录；Steps 1–3 旧视觉证据仍未补。
+- `voxt-supplement/report.json` 的十二个英中 360／390／430 px 手机 case 全部把 caption 与 controls 放到 844 px 首屏之后。中文 390 的 caption／controls top 分别为 **1156.03125／1149.640625**，中文 430 分别为 **1260.03125／1253.640625**。主线程实读中文 390 首屏图，确认看不到 caption 和播放控制，故最终显示洞为 1。
+- 本节有协调主线程的 DOM 与截图证据，取代上面 Step 4 的 #4／#5、R6 `unrun`：#4 通过，#5 因首屏纵向阅读断裂不通过，R6 记 **1/2**。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。

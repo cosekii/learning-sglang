@@ -14,3 +14,12 @@
 - `.bot/out/omni144-audit/report.json`：**31 entries、91 stage states、3 reduced、4 seam、8 drawer states，72/72 mechanism changes，M=1／S=0／F=0／X=0，failures=[]**。最低可见 SVG 字 **10.80625 CSS px**；67 个手机状态最低字 **11.83646 CSS px**，controls 最大底边 **841.890625 < 844**。抽屉焦点、展开、document／drawer／KaTeX／table 横溢检查全过。
 - build **137 页**；transcript 连跑均 **5 steps、0 flags**，SHA-256 同为 `6f013b8baa3fe5573f2ec96ac5017f3084af47e632642fbcba1d95bd77646bcf`；五步 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；本章英文、中文及 Step 2 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
 - 本评分卡只覆盖 Step 2 与相邻接缝，不给 Steps 1、3、4、5 新的独立内容分。真人儿童冷读、PNG 目检、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
+## 2026-12-15 协调固定复审 `75813951` · Omni-144 Step 2
+
+**Omni-144 关闭。Step 2 与 Step 1→2→3 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不扩全章，后续提交不继承本 verdict。
+
+- 协调主线程核对同一请求 R 的独立 S／U 运行、准入条件与 `E=O∧A∧G`：支持图创建 sources／policy 并走 `yield_output`，不支持图走普通 `INTERRUPT`；Step 3 保留 R、S1 与 A1 已听完的身份和状态。
+- 固定 build **137 页**；readability、deep-check、zh-check、英中目标 mobile 通过；transcript 双跑同 SHA-256 `6f013b8baa3fe5573f2ec96ac5017f3084af47e632642fbcba1d95bd77646bcf`。
+- 协调审计 **13 stage entries、101 stage states、8 deep entries、failures=[]**；最低可见 SVG 字 **10.80625 CSS px**，手机 controls 最大底边 **841.890625 < 844**。
+- 主线程实读中文手机 Step 2 与英文桌面 Step 3 代表图，未见文字碰撞、出界或纵向阅读断裂。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。
