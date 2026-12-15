@@ -1,5 +1,21 @@
 # 第 6 章评分卡 · One RL round in slime
 
+## 2026-12-14 ML-182 · Steps 3–7 持续记录与训练数据链
+
+- **ML-182 作者修复完成，待协调固定复审，不自行销项。** 共享 `SLIME_EXAMPLE_ANSWER_RECORDS` 让 Step 3 的 `A0`–`A7` 原位经历 `reward ?→1/0→raw−mean→normalized`。Step 7 保留 `A0.normalized = +0.9354` 和其余 255 条记录，依次展示 `ACTOR LOSS → BACKWARD → gradient G → optimizer(v0,G) → v1`；不编梯度数值或标量优化器公式。Step 3 桌面 ID 已与手机及后续步统一。
+- **独立 reviewer 初审 NO-GO，三项问题已修**：Step 3 桌面把 `answer 0` 改名为 `A0` 的身份断链；中文 deep 引用了不存在的手机标签；Step 7 缺少 actor loss 和 optimizer 的白话。复审确认三项全部闭合，另跑 **60 个 live DOM 状态、0 失败**，最终 **scoped GO**。这是作者材料，不转成协调 verdict。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4 | 12 | 检查器在同一张回答卡上填写分数，A0 从没有分数变成 1 分。 | 24 | 0 | 0（DOM） |
+| 5 | 12 | 同一张 A0 卡留下原始分 1，再写上 1−0.5 得到的 +0.5。 | 24 | 0 | 0（DOM） |
+| 6 | 12 | 同一张 A0 卡再写上归一化分 +0.9354，原来的两个数还在。 | 24 | 0 | 0（DOM） |
+| 7 | 12 | 这 256 条记录一起算出梯度，优化器再用梯度和旧权重得到新权重。 | 24 | 0 | 0（DOM） |
+
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `4ee6dee7b04c4046cec4dc1f826d5193f12e02f029c6a1981142a42023d7a767`；Steps 3–7 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 3–7 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **定向矩阵**：`.bot/out/ml182-audit/report.json` 为 **76 entries、228 stage states（含 8 个 Step 3→4 seam states）、12 reduced、32 drawer states、failures=[]**。覆盖英中桌面、英中 360／390／430、direct／previous 和 reduced motion；可见状态变化 **144/144**，其中持续记录或训练对象的机制变化 **80/144**，M=4／S=0／F=0／X=0。最低可见 SVG 字 **11.298437499999999 CSS px**，本单元手机 controls 最大底边 **842.796875 < 844**。
+- **证据边界**：代表图 `.bot/out/ml182-after/phone/s7.png`，同目录有 Steps 3–7 英中终相图，`.bot/out/ml182-audit/` 另有逐相和 drawer 图。当前模型与独立 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人儿童冷读、真实训练／GPU、辅助技术和全站回归未运行。下一单元 ML-183。
+
 ## 2026-11-27 ML-48 · Step 7 统一 train 的跨章接缝
 
 - **ML-48 的 Ch.6 Step 7 作者修复完成，待协调固定复审，不自行销项。** 八相把 32 组、控制器、256 条全局记录、统一 `train` 调用的五项工作依次展开：pack、actor loss、backward、optimizer update 和返回后的 offload。舞台明确本章使用 Megatron，Ch.8 Steps 3 and 4 只提供另一后端 FSDP2 的详细构造例，不导入其两包和一次更新计数。

@@ -215,6 +215,12 @@ export const SLIME_EXAMPLE_CENTERED_REWARDS = SLIME_EXAMPLE_RAW_REWARDS.map((rew
 export const SLIME_EXAMPLE_REWARD_STD = Math.sqrt(SLIME_EXAMPLE_CENTERED_REWARDS.reduce((sum, reward) => sum + reward ** 2, 0) / (SLIME_EXAMPLE_CENTERED_REWARDS.length - 1));
 export const SLIME_GRPO_STD_EPSILON = 1e-6;
 export const SLIME_EXAMPLE_NORMALIZED_REWARDS = SLIME_EXAMPLE_CENTERED_REWARDS.map((reward) => reward / (SLIME_EXAMPLE_REWARD_STD + SLIME_GRPO_STD_EPSILON));
+export const SLIME_EXAMPLE_ANSWER_RECORDS = SLIME_EXAMPLE_RAW_REWARDS.map((rawReward, index) => ({
+  id: `A${index}`,
+  rawReward,
+  centeredReward: SLIME_EXAMPLE_CENTERED_REWARDS[index],
+  normalizedReward: SLIME_EXAMPLE_NORMALIZED_REWARDS[index],
+}));
 
 // One author's weight-update debug notes, not transport benchmarks.
 export const UPDATE_DEBUG_PARAMS = 1_000_000_000;

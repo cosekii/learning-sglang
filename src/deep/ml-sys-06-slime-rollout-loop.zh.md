@@ -68,7 +68,7 @@ $$N_g=32\times8=256$$
 
 ### 图上是什么
 
-- 橙色 `SGLANG ROLLOUT` 表示生成过程；右侧 8 个蓝框是同一 prompt 的 8 份回答记录。
+- 橙色 `SGLANG ROLLOUT` 表示生成过程；右侧 8 个蓝框是同一 prompt 的回答记录 `A0` 到 `A7`。第 4 步沿用这些 ID。
 - `tokens` 依次保存问题 token ID 和新生成的回答 token ID。`response_length` 只数回答 token，不把问题长度算进去。
 - `rollout_log_probs` 保存模型写每个回答 token 时的 log probability。它给每个 token 各记一个生成分数，不是给整个回答打分。
 - `reward = ?` 表示整个回答的另一种分数还没填写。第 4 步由回答检查器给出 reward；它不是从 `rollout_log_probs` 算出来的。
@@ -97,16 +97,16 @@ $$T_s=T_{q,s}\mathbin{+\!+}T_{a,s},\qquad \ell_s=|T_{a,s}|,\qquad |P_s|=\ell_s$$
 
 来源：`slime/rollout/sglang_rollout.py:65-131,178-194`；`slime/utils/types.py:8-31`。
 
-## 第 4 步 · deepscaler 给出原始分数
+## 第 4 步 · deepscaler 把原始分填进记录
 
-**一句话。** deepscaler 把模型答案与数据里的标准答案核对，核对成功给 1，其余情况给 0。
+**一句话。** deepscaler 把模型答案与数据里的标准答案核对，再把 1 或 0 写进这份回答原有的记录。
 
 ### 图上是什么
 
 - `label` 是数据集保存的标准答案。左侧把它与模型回答一起交给检查器。
 - `DEEPSCALER` 是这份配置选择的数学答案检查器，对应 `--rm-type deepscaler`。
-- 右侧 8 个原始分数依次是四个 1、四个 0。1 表示核对成功；0 表示没有核对成功，也可能是缺少所需文本结构或标准答案。
-- 这些分数是为下一步构造的教学例，不是 Qwen3-4B 的真实训练输出。
+- 右侧保留第 3 步的 `A0` 到 `A7` 八份回答记录。每张卡先是 `reward = ?`，检查后仍在这张卡上写出原始分；`A0` 从 `?` 变成 `1`。
+- 构造分数依次是四个 1、四个 0。1 表示核对成功；0 表示没有核对成功，也可能是缺少所需文本结构或标准答案。这些不是 Qwen3-4B 的真实训练输出。
 
 ### 公式与符号
 
@@ -120,22 +120,27 @@ $$r_s\in\{0,1\}$$
 
 $$r=[1,1,1,1,0,0,0,0]$$
 
+后续几步一直跟踪的 `A0` 记录发生这个变化：
+
+$$A0.reward:\quad ?\longrightarrow1$$
+
 同组 8 个任务默认分别调用 `async_rm`。只有启用 `group_rm` 时才改走整组奖励路径；自带脚本没有打开这个开关，本章不展开。
 
 ### 接下来
 
-仅有 0 和 1 还不能看出一个回答比同组其他回答好多少。下一步先减去组内平均分。
+仅有 0 和 1 还不能看出一个回答比同组其他回答好多少。下一步保留同一份 `A0.raw = 1`，再给它增加居中分。
 
 来源：`run-qwen3-4B.sh:44`；`slime/rollout/rm_hub/__init__.py:29-68`；`deepscaler.py:4-42`；`sglang_rollout.py:156-194`。
 
-## 第 5 步 · GRPO 先减组内平均分
+## 第 5 步 · 每份记录增加居中分
 
-**一句话。** GRPO 把同题 8 个原始分的平均值作为比较点，1 和 0 分别变成 $+0.5$ 和 $-0.5$。
+**一句话。** GRPO 把同题 8 个原始分的平均值作为比较点，再给每份原有回答记录增加居中分。
 
 ### 图上是什么
 
-- 上排沿用第 4 步的 8 个原始分，下排是减去同组平均分后的居中分数。
-- `mean 0.5` 只使用同一 prompt 的 8 个分数，不把别组回答混进来。
+- 这里仍是第 4 步的 `A0`–`A7` 卡片，不是另画一组结果数组。每张卡保留原始分，并在减法后增加 `centered`。
+- `A0` 从 `raw = 1, centered = ?` 变成 `raw = 1, centered = +0.5`。其他卡也按同一规则变化，所以 0 变成 $-0.5$。
+- `mean 0.5` 只使用同一 prompt 的 8 个分数，不把别组回答混进来。手机上的紧凑卡片写成 `raw → centered`，ID 和数值不变。
 - `GRPO` 在这里表示按同题回答组进行相对比较。正数高于组平均，负数低于组平均。
 - 原始分没有丢弃，控制器后面会同时保留 `raw_reward` 和处理后的 `rewards`。
 
@@ -156,21 +161,26 @@ $$\bar r=\frac{1+1+1+1+0+0+0+0}{8}=\frac48=0.5$$
 
 $$c(1)=1-0.5=+0.5,\qquad c(0)=0-0.5=-0.5$$
 
+因此，持续跟踪的 `A0` 记录原位变为：
+
+$$A0:\quad (raw=1,\ centered=?)\longrightarrow(raw=1,\ centered=+0.5)$$
+
 这份配置使用 GRPO，且没有关闭 reward normalization，所以会执行上述相减。
 
 ### 接下来
 
-居中后还要按组内离散程度缩放。下一步计算标准差和最后的归一化分数。
+同一批记录还要按组内离散程度缩放。下一步保留原始分和居中分，再增加归一化分。
 
 来源：`run-qwen3-4B.sh:80-88`；`slime/utils/arguments.py:546-550,579-584`；`slime/ray/buffer.py:82-103`。
 
-## 第 6 步 · 再除以标准差
+## 第 6 步 · 每份记录增加归一化分
 
-**一句话。** 这份配置还把居中分数除以同组标准差加 $10^{-6}$，得到约 $+0.9354$ 和 $-0.9354$。
+**一句话。** 这份配置把居中分除以同组标准差加 $10^{-6}$，再把归一化分写进同一份记录。
 
 ### 图上是什么
 
-- 上排是第 5 步的 $c_i$，下排是归一化分数 $u_i$；橙色箭头表示除以 `std + ε`。
+- 同一批 `A0`–`A7` 卡片保留原始分和居中分，再增加 `normalized`。`A0` 现在同时保存 `raw = 1`、`centered = +0.5` 和 `normalized = +0.9354`。
+- 手机上的紧凑卡片显示 `centered → normalized`；不同视口不会改变原始分或记录身份。
 - `std` 是 standard deviation，用来描述分数离平均值有多散。这里的 8 个居中分绝对值都相同，所以标准差略大于 $0.5$。
 - `ε` 是防止除以 0 的小量，固定为 $0.000001$。分母中的 7 来自 `torch.std` 默认的无偏估计 $8-1$。
 - 卡片保留 4 位小数；公式使用未四舍五入的标准差再计算。
@@ -195,23 +205,28 @@ $$u(1)=\frac{0.5}{0.5345224838\ldots+0.000001}=0.9354125967\ldots\approx+0.9354$
 
 $$u(0)=-u(1)\approx-0.9354$$
 
+持续跟踪的 `A0` 记录现在同时保存三个值：
+
+$$A0:\quad(raw=1,\ centered=+0.5,\ normalized=+0.9354)$$
+
 ### 接下来
 
-现在每份回答都有原始分和归一化分数。下一步把 32 组展开成训练数据并调用训练。
+下一步把这份 `A0` 记录与其余 255 份记录放进同一个训练批次，再跟着这批数据得到梯度和新权重。
 
 来源：`slime/ray/buffer.py:86-103`；`run-qwen3-4B.sh:80-88`；`slime/utils/arguments.py:573-584`。
 
-## 第 7 步 · 展开成训练数据并训练
+## 第 7 步 · 同一批数据产生梯度和新权重
 
-**一句话。** 控制器把 32 组展开成含 256 条记录的全局批次，主循环等 Megatron 训练完成并更新权重，随后这份共用 GPU 的配置 offload 训练模型。
+**一句话。** 控制器把 32 组展开成含 256 条记录的全局批次，Megatron 用这批数据产生梯度和新权重，随后这份共用 GPU 的配置 offload 训练模型。
 
 ### 图上是什么
 
-- 左侧仍按 32 组排列，中间 `CONTROLLER` 展开各组并组成 `train_data`，右侧成为 256 条训练记录。
-- 舞台上的 `train_data` 只概括了 token、回答长度和归一化 `rewards`。`global batch` 是交给这次训练调用的 256 条记录，不是包数或优化器更新次数。
-- 橙框表示一次 `actor_model.async_train(0, data)` 调用，主循环会等它完成。`MEGATRON` 是本章训练代码的名字，脚注再解释 `backend = 训练代码`。五项工作是调用内的四个操作和返回后的 offload。
-- 调用内部每次只出现一个操作：`PACK` 把完整记录分成更小批次，`ACTOR LOSS` 是指导被训练模型的数值，`BACKWARD` 求出权重变化方向，`OPTIMIZER UPDATE(S)` 应用这些变化并得到 `v1`。这里的 `actor` 指被训练的模型。
-- `训练返回后` 展示这份共用 GPU 的配置把训练模型从 GPU offload 到 CPU。最后写明第 8 步把 `v1` 复制到 rollout，与前面的优化器更新分开。
+- 左侧仍按 32 组排列，中间 `CONTROLLER` 展开各组并组成 `train_data`，右侧仍是同批 256 条回答记录。
+- `train_data` 明确包含第 6 步的 `A0.normalized = +0.9354`。图上把它概括为 token、回答长度和归一化 `rewards`，其余 255 份记录也留在同批数据中。
+- `global batch` 是交给这次训练调用的 256 条记录，不是包数或优化器更新次数。橙框表示一次 `actor_model.async_train(0, data)` 调用，主循环会等它完成。`MEGATRON` 是本章训练代码的名字。
+- `PACK` 把同批记录分成更小批次。`ACTOR LOSS` 是指导被训练模型的数值，用这些记录计算；随后 `BACKWARD` 产生 `gradient G`，也就是这批数据给出的权重变化方向。`OPTIMIZER UPDATE(S)` 应用这些变化：使用 `v0` 和 `G` 得到 `v1`，台上写成 `optimizer(v0, G) → weights v1`。
+- `G` 是梯度对象的名字。图不编一个梯度数值或标量优化器公式；pinned 实现中的 actor loss、forward-backward 日程和优化器完成这些操作。
+- `训练返回后` 展示这份共用 GPU 的配置把训练模型从 GPU offload 到 CPU。第 8 步再把 `v1` 复制到 rollout，那是后续的传输，不是再做一次优化器更新。
 - 脚注指向第 8 章第 3、4 步，由它们展开这次调用的 FSDP2 版本。那章使用另一个构造例，所以它的两包和一次优化器更新不是本轮 256 条记录的包数或更新次数。
 
 ### 图外字段 · 未画出
@@ -220,7 +235,7 @@ $$u(0)=-u(1)\approx-0.9354$$
 
 ### 公式与符号
 
-$$N=g\times n_s=B,\qquad W_1=\operatorname{Train}(W_0,D)$$
+$$\begin{aligned}N&=g\times n_s=B\\L&=\operatorname{ActorLoss}(D)\\G&=\operatorname{Backward}(L,W_0)\\W_1&=\operatorname{Optimizer}(W_0,G)\end{aligned}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -228,15 +243,22 @@ $$N=g\times n_s=B,\qquad W_1=\operatorname{Train}(W_0,D)$$
 | $n_s$ | 每组回答数 | 第 1 步，8 |
 | $N$ | 展开后的训练记录数 | 本步相乘 |
 | $B$ | 配置的全局批大小 | <code>global-<wbr>batch-<wbr>size</code>，256 |
-| $D$ | 控制器生成的 `train_data` | <code>buffer.py:<wbr>118-154</code> |
+| $D$ | 控制器生成的 `train_data`，包含 `A0` | <code>buffer.py:<wbr>118-154</code> |
+| $L$ | 用这批数据计算的 actor loss | 台上的 `ACTOR LOSS` |
+| $G$ | backward 从这批数据产生的梯度 | 台上的 `BACKWARD` |
 | $W_0,W_1$ | 训练前、后的模型权重 | 本步训练调用 |
-| $\operatorname{Train}$ | 主循环等待训练完成 | <code>actor_model.<wbr>async_<wbr>train</code> |
+| $\operatorname{Backward}$ | 主循环等待的训练调用内部的 forward-backward 日程 | `train_one_step` |
+| $\operatorname{Optimizer}$ | 使用旧权重和梯度的操作 | `optimizer.step()` |
 
 ### 代入图上的数
 
 $$N=32\times8=256=B$$
 
-`train.py` 用 `ray.get` 等待这次训练结束，然后才进入权重更新。loss mask 默认在每个回答 token 上填 1，已有自定义 mask 则必须与实际回答长度一致。
+这批数据仍包含第 6 步的值：
+
+$$A0.normalized=+0.9354$$
+
+`train.py` 用 `ray.get` 等待这次训练结束，然后才进入权重更新。loss mask 默认在每个回答 token 上填 1，已有自定义 mask 则必须与实际回答长度一致。图没有给 $G$ 编一个数值，因为这里使用的 pinned 来源能证明操作顺序，不能给出这个构造批次的标量梯度。
 
 ### 后端与 offload 边界
 

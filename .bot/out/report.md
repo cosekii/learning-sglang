@@ -1,3 +1,18 @@
+## lane k2 · 2026-12-14 23:35 · ML-182 Ch.6 Steps 3–7：同一批回答记录走到新权重
+
+- **起点与范围**：HEAD＝`0827bb3e`，工作树干净。按 direction 避开已关闭的 ML-179／180／181 和未审 follow-up，取最老合格开放项 **ML-182**。只改 Ch.6 Steps 3–7 及 Step 3→4、Step 7→8 接缝，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡、定向审计和本报告。类型为「修旧」，ML-182 保持开放，下一单元 ML-183。
+- **持续数据链**：共享 `SLIME_EXAMPLE_ANSWER_RECORDS` 统一 `A0`–`A7` 的身份和数值。Step 3 桌面不再使用另一套 `answer 0` 名称；Step 4 在同一批卡片上把 `reward ?` 填成 1／0；Step 5 保留 raw 并增加 centered；Step 6 再增加 normalized。Step 7 把 `A0.normalized = +0.9354` 和其余 255 条记录放进同一全局批次，依次画出 `ACTOR LOSS → BACKWARD → gradient G → optimizer(v0,G) → v1`。G 没有编造数值，也没有简化成标量优化器公式。手机保留同一记录字段和相位，Steps 4–7 的 controls 最大底边为 **842.796875 < 844**。
+- **独立冷审整改**：general reviewer 初审 **NO-GO**，指出 Step 3 桌面 ID 断链、中文 deep 引用不存在的手机标签、Step 7 缺少 actor loss 和 optimizer 白话。三项修复后，同一 reviewer 终审 **GO**，Steps 4–7 各 **12/12、24/24、0 内容洞、0 最终显示洞（DOM）**，两条接缝均无新增洞。reviewer 另跑 **60 个 live DOM 状态、0 失败**。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `4ee6dee7b04c4046cec4dc1f826d5193f12e02f029c6a1981142a42023d7a767`；Steps 3–7 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 3–7 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **定向矩阵**：`.bot/out/ml182-audit/report.json` 为 **76 entries、228 stage states（含 8 个 Step 3→4 seam states）、12 reduced、32 drawer states、failures=[]**。可见状态变化 **144/144**，其中持续记录或训练对象的机制变化 **80/144**，M=4／S=0／F=0／X=0。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **11.298437499999999 CSS px**。
+- **图像与环境边界**：代表图 `.bot/out/ml182-after/phone/s7.png`，同目录有 Steps 3–7 中文手机终相图，`.bot/out/ml182-after/desktop/` 有英文桌面图，`.bot/out/ml182-audit/` 有逐相和 drawer 图。当前模型与独立 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实训练／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4879 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-182 的 Ch.6 Steps 3–7，让 A0–A7 原位经历 reward、居中、归一化，再让同批 256 条记录产生 G 和 v1。
+独立 reviewer 初审三项问题已修，终审 GO；Steps 4–7 均 12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；228 组舞台、12 reduced、32 drawer 零失败。
+截图 `.bot/out/ml182-after/phone/s7.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 ML-183；本地页 `http://localhost:4879/learning-sglang/ml-sys/ch/06-slime-rollout-loop/?step=7`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 21:45 · Omni-137 Ch.13 Step 8：状态池满后仍接收并重读上下文
 
 - **起点与范围**：HEAD＝`e55cc3a1`，工作树干净。按 direction 避开未审的 Omni-135／136 和已关闭项，取下一项最老开放 P1 **Omni-137**。只改 Ch.13 Step 8 及 Step 7→8→9 接缝，不改其他书或 `.bot/memory/`。改动为组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡、定向审计和本报告。类型为「修旧」，Omni-137 保持开放，下一单元 Omni-138。
