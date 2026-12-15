@@ -275,9 +275,19 @@ Sources: `fish/model_runner.py:62-100,148-191,324-344`; `fish/sglang_model.py:36
 - The budget card gives `request default = 1,024`, `implementation max = 2,048`, and `context room = max(4,096−1−P,1)`. It substitutes the constructed `P = 1,000` to get `M = 1,024`.
 - These are three independent runs of the same input R, with distinct request ids. R_EOS, R_LENGTH and R_ABORT are mutually exclusive branches, not sequential events in one request.
 - In R_EOS, Slow returns `<|im_end|>`. The unified decode still performs Fast's codebook loop before the collector sees that terminal token. The collector drops this terminal frame and appends only earlier nonterminal frames.
-- R_LENGTH stops at M and keeps earlier accepted frames with `finish_reason="length"`. R_ABORT withholds pending chunks and final success; already delivered chunks cannot be recalled.
+- Every branch shows the shared `Slow → Fast → collector` spine. R_LENGTH stops at M and keeps earlier accepted frames with `finish_reason="length"`.
+- R_ABORT records the id and clears stream state in `abort_state`, then `cleanup_aborted_request` returns after its optional callback. This local path has no ACK or `task.cancel`. Pending output is withheld, while already delivered chunks cannot be recalled.
 - The final card defines accepted: frames the collector appends to the result. Slow and Fast can compute a terminal frame that never becomes accepted output.
-- Phones keep the same budget substitution, three branch identities and accepted definition in compact cards.
+- It also constructs a coincidence: abort is already recorded when EOS and the cap are also present. The abort filter skips pending handling and emission. The chapter does not claim a final-status priority for EOS versus length.
+- Phones show one current branch and then a final recap of all three, keeping the same budget, cleanup endpoint and coincidence matrix within the phone reading budget.
+
+### Stop side-effect matrix
+
+| Constructed triggers | First applicable mechanism | Side effects |
+|---|---|---|
+| Abort already recorded, with EOS and cap also present | Abort filter before pending handling and emission | Pending work is skipped; `abort_state` clears state, then cleanup returns. No final-status priority is claimed |
+| EOS and cap, without abort | Collector's EOS check for work that reaches it | Fast already ran; the terminal frame is not appended, earlier accepted frames remain, and final status is not asserted here |
+| Cap only | Scheduler's generation budget | Generation stops at M; earlier accepted frames have `finish_reason="length"` |
 
 ### Formula
 
@@ -306,13 +316,17 @@ The 1,000-token prompt is constructed. The three limits and the default request 
 
 An immediate EOS produces zero accepted frames. Result adaptation raises “generated no audio codec tokens” rather than returning empty audio. Abort does not recall chunks already delivered.
 
+### Boundary calculations · not drawn
+
+These are constructed formula checks, not additional requests on the stage. With `P=0`, the room is `max(4,096−1−0,1)=4,095`, so `M=min(1,024,2,048,4,095)=1,024`. With `P=4,095`, the raw room is zero and `max(0,1)=1`, so `M=1`. With `P=5,000`, the raw room is `−905`, and the same floor gives `M=1`.
+
 ### Next
 
 Step 7 follows accepted frames into the streaming vocoder's overlapping windows.
 
 Source shorthand: `fish/` = `sglang_omni/models/fishaudio_s2_pro/`; other paths start at `sglang_omni/`.
 
-Sources: `fish/model_runner.py:48-76`; `fish/sglang_model.py:418-510`; `fish/request_builders.py:148-167,192-202,233-248`; `fish/engine_builder.py:87-100`; `fish/payload_types.py:35-50`; `tests/unit_test/fishaudio_s2_pro/test_tts.py:486-531,616-673`.
+Sources: `fish/model_runner.py:48-76`; `fish/sglang_model.py:418-510`; `fish/request_builders.py:148-167,192-202,233-248`; `fish/engine_builder.py:87-100`; `fish/payload_types.py:35-50`; `scheduling/streaming_simple_scheduler.py:161-183,200-207,290-299`; `tests/unit_test/fishaudio_s2_pro/test_tts.py:486-531,616-673`.
 
 ## Step 7 · Streaming windows overlap
 
@@ -320,12 +334,12 @@ Sources: `fish/model_runner.py:48-76`; `fish/sglang_model.py:418-510`; `fish/req
 
 ### On the stage
 
-- This constructed request has 90 accepted frames from Step 6. W0 reads 40 new frames, W1 reads 20 old plus 45 new, and W2 reads 20 old plus five new.
+- A new constructed request, independent of Step 6's three branches, has 90 accepted frames. W0 reads 40 new frames, W1 reads 20 old plus 45 new, and W2 reads 20 old plus five new.
 - W0 delivers `(40F−512)` new samples and holds 512 for the next window.
 - W1 removes the reread overlap before delivery. It blends the old pending 512-sample tail with a refreshed 512 samples from the overlap, delivers `512 crossfade + (45F−512) new = 45F`, and holds a fresh 512-sample tail. The other reread sound is discarded.
 - W2 performs the same crossfade, delivers `512 crossfade + 5F new`, and releases the tail instead of holding another.
 - A 512-sample tail is crossfade input held by a nonfinal window. It is not a fixed playback delay.
-- $F$ means the 2,048 audio samples represented by one codec frame. Phones keep the same window ids, delivery formulas and tail transitions in compact cards.
+- $F$ means the 2,048 audio samples represented by one codec frame. Phones show the current window, then recap all three with their delivery formulas and tail transitions.
 
 ### Formula and the numbers on the stage
 

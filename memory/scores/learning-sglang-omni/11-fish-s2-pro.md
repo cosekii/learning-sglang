@@ -1,10 +1,28 @@
 # 第 11 章评分卡 · Fish S2 Pro: Dual-AR in practice
 
-日期：2026-11-27；Omni-138 作者复评：2026-12-14；Omni-139 作者复评：2026-12-15。
+日期：2026-11-27；Omni-138 作者复评：2026-12-14；Omni-139 作者复评：2026-12-15；Omni-140 作者复评：2026-12-15。
+
+## Omni-140 作者修复，待协调固定复审
+
+范围是 Steps 6–8 和 Step 5→6→7→8→Ch.12 接缝。Step 6 台上给出 `min(1,024,2,048,max(4,096−1−P,1))` 和 `P=1,000` 代入，三条独立分支都经过 `Slow → Fast → collector`，accepted 只指 collector 追加的非结束帧。abort 走到 `requested → abort_state + clear → cleanup returned`，并保留本地无 ACK／`task.cancel` 的范围；同时触发时不声明 EOS 与长度的最终状态优先级。Step 7 用新构造请求的 W0／W1／W2 分开 decode input、旧尾巴、重算重叠、实际交付和丢弃声音，512 只作交叉混合输入。Step 8 在 `[2,10,90]` 前解释 raw 删除和 `[batch, code rows, frames]`，收尾画出 `server queue → D delivered → client buffer → H heard`。
+
+| 步 | 易读 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | R1 小学生复述 |
+|---|---:|---:|---:|---:|---|
+| 6 | 12 | 24 | 0 | 0 | 上限取最小值。三个独立运行展示 collector 留下哪些帧；中止会清理本地工作，但不收回已交付声音。 |
+| 7 | 12 | 24 | 0 | 0 | 每个窗口留一段声音尾巴和下一窗混合，重读的旧声音不会播放两遍。 |
+| 8 | 12 | 24 | 0 | 0 | 去掉 raw 后，两个请求补成同长一起解码，再各自裁切；交付的声音还要等客户端播放。 |
+
+独立 reviewer 首轮指出十项问题，包括分支缺 Slow／Fast、abort 没有 cleanup、边界例缺失、手机标题碰撞、纵向阅读断裂、构造请求断链、颜色图例无对象和中文未翻译。修复后第二轮只剩末相 abort 回收缺 request 起点和 no-ACK／`task.cancel` 范围；补回桌面和手机末相后，同一 reviewer 终审 **GO**，三步均 **12/12、24/24、0＋0 洞**，接缝 0 洞。这是作者材料，不转成协调 verdict；Omni-140 保持开放。
+
+- 定向证据：**24 个常规动画场景＋24 个 reduced／drawer 场景**通过，随后 abort 末相 **16/16** 英中桌面与三宽普通／reduced 场景通过。最低可见 SVG 字 **10.64 CSS px（桌面）／10.76 CSS px（手机）**；最终复核最低为 **10.72 CSS px（英文桌面）／11.00 CSS px（其他）**。Steps 6／7 手机纵向跨度为 **641.56／681.56／734.91 px**，均小于 844 px。
+- 硬门：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `492433059c38372a244ebe5a5129c9cb2d6dcca075cc02f8f6ab469fb55495dd`；八步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 6–8 中文 360／390／430 px mobile 均 **no layout breaks**；真实 numbers 模块断言通过 cap 和 streaming 总数；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- 代表图：`.bot/out/omni140-step6/s6-zh-390.png`。当前模型和 reviewer 均未读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
 
 ## Omni-139 作者修复，待协调固定复审
 
 范围是 Steps 3–5 和 Step 2→3→4→5→6 接缝。Step 3 在同一参考位置合并一份文字 embedding 和十份 codec embeddings，台上解释 embedding、Σ、`x_j` 与 `÷√11`。Step 4 用构造的 raw 151,680 推出 `sem_id = c0 = 151,680 − 151,678 = 2`，并标明 151,678 是这个 checkpoint 的首个语义 ID。Step 5 分开本帧 Fast KV、跨帧 Slow KV、跨请求 radix 前缀 KV 和 CPU 参考成品缓存；A/B 共享 c0 但残差行不同，因此 `extra_key` 不同且不共享前缀。C/D 的同一前缀 P 依次经历 `CACHED → EVICTED → RECOMPUTED`。
+
+后续 `fe9b4db9` 按复审补上桌面 Step 4 的 `Constructed raw 151,680` 和 Step 5 的 `constructed A/B`，并删除不可达的第二套手机布局。build、transcript、Steps 4／5 readability 和英中 mobile 复验通过。
 
 | 步 | 易读 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | R1 小学生复述 |
 |---|---:|---:|---:|---:|---|

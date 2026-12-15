@@ -99,7 +99,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [360, 360, 360, 360, 790, 760, 760, 360][step] : [650, 630, 600, 650, 600, 630, 730, 660][step]);
+  const H = $derived(phone ? [360, 360, 360, 360, 790, 400, 400, 360][step] : [650, 630, 600, 650, 600, 630, 730, 660][step]);
   const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
   const streamEvents = [
     {
@@ -127,7 +127,7 @@
   ];
 
   // Each phase changes the mechanism on screen, then holds the finished scene before looping.
-  const PHASE_COUNTS = [5, 4, 3, 12, 8, 5, 3, 4];
+  const PHASE_COUNTS = [5, 4, 3, 12, 8, 6, 3, 4];
   const PHASE_MS = [1000, 1100, 1100, 650, 1100, 1200, 1800, 1100];
   const REST_MS = 1800;
   type Frame = { x: number; y: number; w: number; h: number };
@@ -174,13 +174,13 @@
       { x: 30, y: 400, w: 660, h: 160 }, { x: 30, y: 400, w: 660, h: 160 },
     ];
     if (s === 5) return isPhone ? [
-      { x: 18, y: 70, w: 264, h: 108 }, { x: 18, y: 192, w: 264, h: 126 },
-      { x: 18, y: 330, w: 264, h: 126 }, { x: 18, y: 468, w: 264, h: 126 },
-      { x: 18, y: 610, w: 264, h: 94 },
+      { x: 18, y: 62, w: 264, h: 86 }, { x: 18, y: 158, w: 264, h: 106 },
+      { x: 18, y: 158, w: 264, h: 106 }, { x: 18, y: 158, w: 264, h: 106 },
+      { x: 18, y: 158, w: 264, h: 106 }, { x: 18, y: 276, w: 264, h: 104 },
     ] : [
       { x: 30, y: 82, w: 660, h: 94 }, { x: 30, y: 196, w: 210, h: 300 },
       { x: 255, y: 196, w: 210, h: 300 }, { x: 480, y: 196, w: 210, h: 300 },
-      { x: 30, y: 518, w: 660, h: 72 },
+      { x: 480, y: 196, w: 210, h: 300 }, { x: 30, y: 518, w: 660, h: 72 },
     ];
     if (s === 7) return isPhone ? [
       { x: 18, y: 66, w: 264, h: 26 }, { x: 18, y: 94, w: 264, h: 62 },
@@ -706,7 +706,7 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Fast resets after Slow samples · a cache miss recomputes', 'Fast 在 Slow 采样后重置 · 缓存未命中就重算')}</text>
       {:else if step === 5}
-        <text x={phone ? 18 : 30} y="30" class="title">{t('Budget first, then three exits', '先看上限，再看三个出口')}</text>
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Stop map' : 'Budget first, then three exits', phone ? '三个出口' : '先看上限，再看三个出口')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'blue = accepted · orange = not delivered' : 'blue = accepted · orange = terminal or pending work', phone ? '蓝 = 接受帧 · 橙 = 不交付' : '蓝 = 接受帧 · 橙 = 结束或待交付工作')}</text>
         {#if !phone}
           <rect x="30" y="82" width="660" height="94" rx="11" fill="var(--bg)" stroke="var(--line)" />
@@ -728,8 +728,8 @@
           <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="255" y="196" width="210" height="300" rx="12" fill="var(--bg)" stroke="var(--gen)" />
             <text x="273" y="224" class="result" style="fill:var(--gen)">R_LENGTH</text>
-            <text x="273" y="254" class="small strong">Slow reaches M</text>
-            <text x="273" y="282" class="small">{t('stop generating', '停止生成')}</text>
+            <text x="273" y="254" class="small strong">Slow → Fast → collector</text>
+            <text x="273" y="282" class="small">{t('reach M → stop generating', '达到 M → 停止生成')}</text>
             <text x="273" y="310" class="small">{t('collector keeps earlier', 'collector 保留之前帧')}</text>
             <rect x="273" y="332" width="174" height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="360" y="365" text-anchor="middle" class="small strong">accepted = earlier</text>
@@ -738,56 +738,70 @@
           <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="480" y="196" width="210" height="300" rx="12" fill="var(--bg)" stroke="var(--gen)" />
             <text x="498" y="224" class="result" style="fill:var(--gen)">R_ABORT</text>
-            <text x="498" y="254" class="small strong">{t('cancel requested', '请求中止')}</text>
-            <text x="498" y="282" class="small">{t('pending chunks withheld', '待送 chunks 被拦截')}</text>
-            <text x="498" y="310" class="small">{t('no final success', '不送最终成功输出')}</text>
+            <text x="498" y="254" class="small strong">Slow → Fast → collector</text>
+            <text x="498" y="282" class="small">{t('cancel requested', '请求中止')}</text>
+            <text x="498" y="310" class="small">{t('pending withheld · no success', '拦截待送输出 · 不送成功')}</text>
             <rect x="498" y="332" width="174" height="55" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="585" y="365" text-anchor="middle" class="small strong">pending ≠ delivered</text>
-            <text x="498" y="414" class="small">{t('already delivered chunks', '已经交付的 chunks')}</text>
-            <text x="498" y="442" class="small">{t('cannot be recalled', '无法收回')}</text>
+            <text x="585" y="365" text-anchor="middle" class="small strong">abort_state + clear</text>
+            <text x="498" y="414" class="small" opacity={phase >= 4 ? 1 : 0.06} style="transition: opacity 350ms">{t('cleanup callback returned', 'cleanup callback 已返回')}</text>
+            <text x="498" y="442" class="small">{t('delivered cannot be recalled', '已交付 chunks 无法收回')}</text>
           </g>
-          <g opacity={phase >= 4 ? 1 : 0.06} style="transition: opacity 350ms">
+          <g opacity={phase >= 5 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="30" y="518" width="660" height="72" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="360" y="546" text-anchor="middle" class="small strong">{t('accepted = collector-appended nonterminal frames', 'accepted = collector 追加的非结束帧')}</text>
-            <text x="360" y="574" text-anchor="middle" class="small">{t('Slow + Fast work alone is not acceptance', 'Slow + Fast 算完不等于 accepted')}</text>
+            <text x="360" y="540" text-anchor="middle" class="small strong">{t('accepted = collector-appended nonterminal frames · work alone ≠ accepted', 'accepted = collector 追加的非结束帧 · 算完不等于 accepted')}</text>
+            <text x="360" y="562" text-anchor="middle" class="small">{t('requested → abort_state + clear → cleanup returned · local, no ACK/task.cancel', '请求 → abort_state + 清理 → cleanup 返回 · 本地无 ACK/task.cancel')}</text>
+            <text x="360" y="584" text-anchor="middle" class="small">{t('abort+EOS+cap → abort filter skips pending · no final-status priority claimed', 'abort+EOS+上限 → abort 过滤待处理输出 · 不声明最终状态优先级')}</text>
           </g>
         {:else}
-          <rect x="18" y="70" width="264" height="108" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="32" y="92" class="small">default {fmt(FISH_REQUEST_DEFAULT_MAX_NEW_TOKENS)} · impl max {fmt(FISH_IMPLEMENTATION_MAX_NEW_TOKENS)}</text>
-          <text x="32" y="116" class="small">M = min(1,024, 2,048, context room)</text>
-          <text x="32" y="140" class="small">room = max({fmt(FISH_CONTEXT_LENGTH)}−1−P, 1)</text>
-          <text x="32" y="164" class="small">P=1,000 → room={fmt(FISH_TEACHING_CONTEXT_ROOM)} → M={fmt(FISH_TEACHING_EFFECTIVE_CAP)}</text>
+          <rect x="18" y="62" width="264" height="86" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="32" y="82" class="small">default {fmt(FISH_REQUEST_DEFAULT_MAX_NEW_TOKENS)} · impl max {fmt(FISH_IMPLEMENTATION_MAX_NEW_TOKENS)}</text>
+          <text x="32" y="102" class="small">M = min(1,024, 2,048, context room)</text>
+          <text x="32" y="122" class="small">room = max({fmt(FISH_CONTEXT_LENGTH)}−1−P, 1)</text>
+          <text x="32" y="142" class="small">P=1,000 → room={fmt(FISH_TEACHING_CONTEXT_ROOM)} → M={fmt(FISH_TEACHING_EFFECTIVE_CAP)}</text>
 
-          <g opacity={phase >= 1 ? 1 : 0.06} style="transition: opacity 350ms">
-            <rect x="18" y="192" width="264" height="126" rx="11" fill="var(--bg)" stroke="var(--gen)" />
-            <text x="32" y="218" class="small strong">R_EOS · Slow im_end → Fast runs</text>
-            <text x="32" y="242" class="small">collector drops terminal</text>
-            <text x="32" y="266" class="small">accepted = earlier · finish = stop</text>
-            <text x="32" y="292" class="small">0 accepted → {t('error', '报错')}</text>
-          </g>
-          <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">
-            <rect x="18" y="330" width="264" height="126" rx="11" fill="var(--bg)" stroke="var(--gen)" />
-            <text x="32" y="356" class="small strong">R_LENGTH · Slow reaches M</text>
-            <text x="32" y="380" class="small">{t('stop generating', '停止生成')}</text>
-            <text x="32" y="404" class="small">accepted = earlier · finish = length</text>
-          </g>
-          <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
-            <rect x="18" y="468" width="264" height="126" rx="11" fill="var(--bg)" stroke="var(--gen)" />
-            <text x="32" y="494" class="small strong">R_ABORT · {t('cancel requested', '请求中止')}</text>
-            <text x="32" y="518" class="small">{t('pending withheld · no final success', '拦截待送输出 · 不送最终成功')}</text>
-            <text x="32" y="542" class="small">{t('delivered chunks cannot be recalled', '已交付 chunks 无法收回')}</text>
-          </g>
-          <g opacity={phase >= 4 ? 1 : 0.06} style="transition: opacity 350ms">
-            <rect x="18" y="610" width="264" height="94" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="32" y="638" class="small strong">{t('accepted = frames collector appends', 'accepted = collector 追加的帧')}</text>
-            <text x="32" y="662" class="small">{t('nonterminal only · work alone ≠ accepted', '仅限非结束帧 · 算完不等于 accepted')}</text>
-            <text x="32" y="686" class="small">Slow → Fast → collector {t('decides', '决定')}</text>
+          <rect x="18" y="158" width="264" height="106" rx="11" fill="var(--bg)" stroke={phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
+          {#if phase === 0}
+            <text x="32" y="180" class="small strong">{t('Three independent R branches', '同一输入 R 的三个独立分支')}</text>
+            <text x="32" y="204" class="small">Slow → Fast → collector</text>
+            <text x="32" y="228" class="small">{t('budget → branch exits', '上限 → 分支出口')}</text>
+          {:else if phase === 1}
+            <text x="32" y="180" class="small strong">R_EOS · Slow → Fast → collector</text>
+            <text x="32" y="204" class="small">{t('im_end → Fast runs → drop terminal', 'im_end → Fast 运行 → 丢掉结束帧')}</text>
+            <text x="32" y="228" class="small">{t('accepted = earlier · finish = stop', '接受之前帧 · finish = stop')}</text>
+            <text x="32" y="252" class="small">0 accepted → {t('error', '报错')}</text>
+          {:else if phase === 2}
+            <text x="32" y="180" class="small strong">R_LENGTH · Slow → Fast → collector</text>
+            <text x="32" y="204" class="small">{t('reach M → stop generating', '达到 M → 停止生成')}</text>
+            <text x="32" y="228" class="small">{t('accepted = earlier · finish = length', '接受之前帧 · finish = length')}</text>
+          {:else if phase === 3}
+            <text x="32" y="180" class="small strong">R_ABORT · Slow → Fast → collector</text>
+            <text x="32" y="204" class="small">{t('cancel → pending withheld · no success', '中止 → 拦截待送输出 · 不送成功')}</text>
+            <text x="32" y="228" class="small">abort_state: id + clear</text>
+            <text x="32" y="252" class="small">{t('delivered cannot be recalled', '已交付 chunks 无法收回')}</text>
+          {:else if phase === 4}
+            <text x="32" y="180" class="small strong">R_ABORT · {t('cleanup callback returned', 'cleanup callback 已返回')}</text>
+            <text x="32" y="204" class="small">{t('local path · no ACK or task.cancel', '本地路径 · 没有 ACK 或 task.cancel')}</text>
+            <text x="32" y="228" class="small">{t('pending withheld · delivered stays', '待送输出被拦截 · 已交付保留')}</text>
+          {:else}
+            <text x="32" y="180" class="small">R_EOS · {t('Fast runs → drop terminal → earlier', 'Fast 运行 → 丢结束帧 → 之前帧')}</text>
+            <text x="32" y="204" class="small">R_LENGTH · {t('reach M → earlier', '达到 M → 之前帧')}</text>
+            <text x="32" y="228" class="small">R_ABORT · {t('requested → abort_state + clear', '请求 → abort_state + 清理')}</text>
+            <text x="32" y="252" class="small">Slow → Fast → collector</text>
+          {/if}
+
+          <g opacity={phase >= 5 ? 1 : 0.06} style="transition: opacity 350ms">
+            <rect x="18" y="276" width="264" height="104" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="32" y="292" class="small strong">{t('accepted = collector-appended nonterminal', 'accepted = collector 追加的非结束帧')}</text>
+            <text x="32" y="312" class="small">{t('abort+EOS+cap → abort filter skips pending', 'abort+EOS+上限 → abort 过滤待处理输出')}</text>
+            <text x="32" y="332" class="small">{t('no final-status priority · delivered stays', '不声明最终状态优先级 · 已交付保留')}</text>
+            <text x="32" y="352" class="small">{t('local clear → cleanup returned', '本地清理 → cleanup 返回')}</text>
+            <text x="32" y="372" class="small">{t('no ACK/task.cancel · 0 accepted → error', '无 ACK/task.cancel · 0 accepted → 报错')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Three independent runs of input R · distinct request ids', '同一输入 R 的三次独立运行 · request id 不同')}</text>
       {:else if step === 6}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Three streaming windows' : 'Accepted frames enter three windows', '接受帧进入三个窗口')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'blue=new · orange=reread · grey=tail' : 'blue = new delivered · orange = reread work · grey = held tail', phone ? '蓝=新交付 · 橙=重读 · 灰=尾巴' : '蓝 = 新交付声音 · 橙 = 重读工作 · 灰 = 留下的尾巴')}</text>
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Stream map' : 'Accepted frames enter three windows', '接受帧进入三个窗口')}</text>
+        <text x={phone ? 18 : 30} y="55" class="label">{t('W0 → W1 → W2 · tail ledger', '窗口 0 → 1 → 2 · 尾巴账')}</text>
         {#if !phone}
           {#each streamEvents as event, i}
             {@const y = 82 + i * 156}
@@ -800,41 +814,45 @@
             </g>
           {/each}
           <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 400ms">
-            <text x="360" y="566" text-anchor="middle" class="result">total input = {FISH_FIRST_WINDOW_FRAMES} + {FISH_STREAM_NEXT_INPUT_FRAMES} + {FISH_STREAM_FINAL_INPUT_FRAMES} = {FISH_STREAM_TOTAL_INPUT_FRAMES}</text>
-            <text x="360" y="594" text-anchor="middle" class="small">reread context = 20 + 20 = {FISH_STREAM_REDECODED_FRAMES} {t('frames · not played again', '帧 · 不再次播放')}</text>
-            <text x="360" y="622" text-anchor="middle" class="result">delivered = (40F−512) + 45F + (5F+512) = 90F</text>
+            <text x="360" y="566" text-anchor="middle" class="result">{t('total input', '总输入')} = {FISH_FIRST_WINDOW_FRAMES} + {FISH_STREAM_NEXT_INPUT_FRAMES} + {FISH_STREAM_FINAL_INPUT_FRAMES} = {FISH_STREAM_TOTAL_INPUT_FRAMES}</text>
+            <text x="360" y="594" text-anchor="middle" class="small">{t('reread context', '重读上下文')} = 20 + 20 = {FISH_STREAM_REDECODED_FRAMES} {t('frames · not played again', '帧 · 不再次播放')}</text>
+            <text x="360" y="622" text-anchor="middle" class="result">{t('delivered', '实际交付')} = (40F−512) + 45F + (5F+512) = 90F</text>
             <text x="360" y="650" text-anchor="middle" class="small">F = {fmt(FISH_SAMPLES_PER_FRAME)} {t('samples', '个采样点')} · 512 ÷ 44,100 ≈ 11.6 ms</text>
             <text x="360" y="680" text-anchor="middle" class="small strong">{t('held 512 = crossfade input · not a fixed playback delay', '留下 512 = 交叉混合的输入 · 不是固定播放延迟')}</text>
           </g>
         {:else}
-          {#each streamEvents as event, i}
-            {@const y = 70 + i * 152}
-            <g opacity={i <= phase ? 1 : 0.08} style="transition: opacity 400ms">
-              <rect x="18" y={y} width="264" height="136" rx="11" fill="var(--bg)" stroke="var(--line)" />
-              <text x="32" y={y + 26} class="small strong">{t(event.title, event.titleZh)}</text>
-              <text x="32" y={y + 54} class="small">{t(event.deliveredPhone ?? event.delivered, event.deliveredPhoneZh ?? event.deliveredZh)}</text>
-              <text x="32" y={y + 82} class="small">{t(event.tailPhone ?? event.tail, event.tailPhoneZh ?? event.tailZh)}</text>
-              <text x="32" y={y + 110} class="small">{t(event.discardPhone ?? event.discard, event.discardPhoneZh ?? event.discardZh)}</text>
-            </g>
-          {/each}
+          <rect x="18" y="66" width="264" height="150" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          {#if phase < 2}
+            {@const event = streamEvents[phase]}
+            <text x="32" y="92" class="small strong">{t(event.title, event.titleZh)}</text>
+            <text x="32" y="120" class="small">{t(event.deliveredPhone ?? event.delivered, event.deliveredPhoneZh ?? event.deliveredZh)}</text>
+            <text x="32" y="148" class="small">{t(event.tailPhone ?? event.tail, event.tailPhoneZh ?? event.tailZh)}</text>
+            <text x="32" y="176" class="small">{t(event.discardPhone ?? event.discard, event.discardPhoneZh ?? event.discardZh)}</text>
+          {:else}
+            <text x="32" y="88" class="small">W0 in40 → (40F−512)new · {t('hold 512', '留 512')}</text>
+            <text x="32" y="110" class="small">W1 in20 old +45 new =65</text>
+            <text x="32" y="132" class="small">{t('old tail + refreshed 512 → crossfade', '旧尾巴 + 重算 512 → 交叉混合')}</text>
+            <text x="32" y="154" class="small">512 fade +(45F−512)new=45F · {t('hold', '留下')}</text>
+            <text x="32" y="176" class="small">W2 in20 old +5 new =25</text>
+            <text x="32" y="198" class="small">512 fade +5Fnew · {t('release tail', '释放尾巴')}</text>
+          {/if}
           <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 400ms">
-            <rect x="18" y="526" width="264" height="176" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="32" y="552" class="small">input = 40 + 65 + 25 = {FISH_STREAM_TOTAL_INPUT_FRAMES}</text>
-            <text x="32" y="576" class="small">reread = 20 + 20 = {FISH_STREAM_REDECODED_FRAMES} · {t('not replayed', '不重播')}</text>
-            <text x="32" y="600" class="small">(40F−512) + 45F + (5F+512) = 90F</text>
-            <text x="32" y="624" class="small">F = {fmt(FISH_SAMPLES_PER_FRAME)} · 512 ÷ 44,100 ≈ 11.6 ms</text>
-            <text x="32" y="648" class="small">{t('crossfade = old tail + refreshed 512 blend', '交叉混合 = 旧尾巴和重算 512 点混合')}</text>
-            <text x="32" y="676" class="small strong">{t('held 512 ≠ fixed playback delay', '留下 512 ≠ 固定播放延迟')}</text>
+            <rect x="18" y="230" width="264" height="142" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x="32" y="256" class="small">{t('input', '输入')} = 40 + 65 + 25 = {FISH_STREAM_TOTAL_INPUT_FRAMES}</text>
+            <text x="32" y="280" class="small">{t('reread', '重读')} = 20 + 20 = {FISH_STREAM_REDECODED_FRAMES} · {t('not replayed', '不重播')}</text>
+            <text x="32" y="304" class="small">(40F−512) + 45F + (5F+512) = 90F</text>
+            <text x="32" y="328" class="small">F = {fmt(FISH_SAMPLES_PER_FRAME)} · 512 ÷ 44,100 ≈ 11.6 ms</text>
+            <text x="32" y="352" class="small strong">{t('held 512 ≠ fixed playback delay', '留下 512 ≠ 固定播放延迟')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed 90 accepted frames · shipped window rules', '构造 90 个接受帧 · 默认窗口规则')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'New constructed request · 90 frames' : 'New constructed request · 90 accepted frames · shipped window rules', phone ? '新构造请求 · 90 帧' : '新构造请求 · 90 个接受帧 · 默认窗口规则')}</text>
       {:else if step === 7}
         {#if phone}
           <text x="18" y="34" class="title">{t('Batch completed requests', '已完成请求合并')}</text>
-          <text x="18" y="50" class="label">{t('blue = real codes · grey = padding', '蓝 = 真实 codes · 灰 = 补位')}</text>
+          <text x="18" y="50" class="label">{t('two completed requests · one vocoder call', '两个已完成请求 · 一次 vocoder 调用')}</text>
           <text x="18" y="80" class="small strong">A [11,90] + B [11,40] · Dual-AR {t('done', '完成')}</text>
           <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 350ms">
-            <text x="18" y="102" class="small">11 stored − raw = 10 {t('vocoder rows', 'vocoder 行')}</text>
+            <text x="18" y="102" class="small">{t('11 stored − raw = 10 vocoder rows', '保存 11 行 − raw = 10 行 vocoder codes')}</text>
             <text x="18" y="124" class="small">[batch, code rows, frames] = [2,10,90]</text>
             <text x="18" y="146" class="small">B: 90 − 40 = 50 {t('padding frames', '帧补位')}</text>
           </g>
@@ -849,8 +867,8 @@
           </g>
           <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
             <text x="18" y="286" class="small strong">{t('NEXT · interrupt an old reply', '下一步 · 打断一条旧回答')}</text>
-            <text x="18" y="308" class="small">server queue → D delivered</text>
-            <text x="18" y="330" class="small">client buffer → H heard · {t('drop what?', '能删什么？')}</text>
+            <text x="18" y="308" class="small">{t('server queue → D delivered', '服务器队列 → D 已交付')}</text>
+            <text x="18" y="330" class="small">{t('client buffer → H heard', '客户端缓冲 → H 已播放')} · {t('drop what?', '能删什么？')}</text>
           </g>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Completed: max ${FISH_NONSTREAM_MAX_BATCH} · wait up to ${FISH_NONSTREAM_WAIT_MS} ms`, `已完成：最多 ${FISH_NONSTREAM_MAX_BATCH} 个 · 最多等 ${FISH_NONSTREAM_WAIT_MS} ms`)}</text>
         {:else}
@@ -870,7 +888,7 @@
             <line x1="194" y1="249" x2="216" y2="249" stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" />
             <rect x="228" y="90" width="224" height="365" rx="12" fill="var(--bg)" stroke="var(--accent)" />
             <text x="244" y="119" class="small strong">{t('PAD INTO ONE BATCH', '补位成一个 batch')}</text>
-            <text x="244" y="145" class="small">11 stored − raw = 10 {t('rows', '行')}</text>
+            <text x="244" y="145" class="small">{t('11 stored − raw = 10 rows', '保存 11 行 − raw = 10 行')}</text>
             <text x="244" y="171" class="small">[batch, code rows, frames]</text>
             <text x="244" y="201" class="result">[{FISH_NONSTREAM_BATCH_SIZE},10,{FISH_NONSTREAM_PADDED_FRAMES}]</text>
             <text x="244" y="229" class="small">A · 90 {t('real frames', '帧真实内容')}</text>

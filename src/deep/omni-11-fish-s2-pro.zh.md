@@ -275,9 +275,19 @@ Slow 采样后，Fast 第 0 次调用在残差调用 1–9 前重置内层 KV，
 - 上限卡写出 `请求默认 = 1,024`、`实现上限 = 2,048` 和 `上下文余量 = max(4,096−1−P,1)`，再代入构造的 `P = 1,000` 得到 `M = 1,024`。
 - 这是同一输入 R 的三次独立运行，request id 不同。R_EOS、R_LENGTH 和 R_ABORT 是互斥分支，不是一个请求里先后发生的事件。
 - R_EOS 中，Slow 返回 `<|im_end|>`。统一 decode 仍先执行 Fast 的 codebook 循环，collector 才看到结束 token。collector 丢掉这个结束帧，只追加之前的非结束帧。
-- R_LENGTH 到 M 停止，保留之前接受的帧，并写 `finish_reason="length"`。R_ABORT 拦截待送 chunks 和最终成功输出，已交付 chunks 无法收回。
+- 每条分支都展示共同的 `Slow → Fast → collector` 主线。R_LENGTH 到 M 停止，保留之前接受的帧，并写 `finish_reason="length"`。
+- R_ABORT 在 `abort_state` 记录 id 并清理流状态，随后 `cleanup_aborted_request` 在可选 callback 后返回。这条本地路径没有 ACK 或 `task.cancel`。待送输出被拦截，已交付 chunks 无法收回。
 - 最后一张卡定义 accepted：collector 追加到结果里的帧。Slow 和 Fast 可以算出一个永远不会被接受的结束帧。
-- 手机用紧凑卡片保留同样的上限代入、三个分支身份和 accepted 定义。
+- 同一卡片构造同时触发：abort 已记录时，EOS 和上限也同时成立。abort 过滤器跳过待处理的消息和输出。本章不声明 EOS 与长度谁决定最终状态。
+- 手机先展示当前分支，再回收三条分支，在纵向阅读预算内保留同样的上限、cleanup 终点和同时触发矩阵。
+
+### 停止副作用矩阵
+
+| 构造的触发条件 | 先生效的机制 | 副作用 |
+|---|---|---|
+| abort 已记录，EOS 和上限同时成立 | abort 在待处理消息和输出之前过滤 | 跳过待处理工作；`abort_state` 清理状态，随后 cleanup 返回。不声明最终状态优先级 |
+| EOS 和上限同时成立，没有 abort | collector 检查到达它的 EOS | Fast 已运行；结束帧不追加，之前接受的帧保留。这里不断言最终状态 |
+| 只有上限 | 调度器的生成预算 | 到 M 停止；之前接受的帧写 `finish_reason="length"` |
 
 ### 公式
 
@@ -306,13 +316,17 @@ $$
 
 立即遇到 EOS 会得到零个接受帧。结果适配会报「generated no audio codec tokens」，不返回空声音。中止不能收回已经交付的 chunks。
 
+### 边界验算 · 图外
+
+这些是构造的公式检查，不是台上新增请求。`P=0` 时，余量是 `max(4,096−1−0,1)=4,095`，所以 `M=min(1,024,2,048,4,095)=1,024`。`P=4,095` 时，原始余量为 0，`max(0,1)=1`，所以 `M=1`。`P=5,000` 时，原始余量为 `−905`，仍由下限得到 `M=1`。
+
 ### 接下来
 
 第 7 步跟随接受的帧进入流式 vocoder 的重叠窗口。
 
 路径缩写：`fish/` = `sglang_omni/models/fishaudio_s2_pro/`；其他路径从 `sglang_omni/` 开始。
 
-出处：`fish/model_runner.py:48-76`；`fish/sglang_model.py:418-510`；`fish/request_builders.py:148-167,192-202,233-248`；`fish/engine_builder.py:87-100`；`fish/payload_types.py:35-50`；`tests/unit_test/fishaudio_s2_pro/test_tts.py:486-531,616-673`。
+出处：`fish/model_runner.py:48-76`；`fish/sglang_model.py:418-510`；`fish/request_builders.py:148-167,192-202,233-248`；`fish/engine_builder.py:87-100`；`fish/payload_types.py:35-50`；`scheduling/streaming_simple_scheduler.py:161-183,200-207,290-299`；`tests/unit_test/fishaudio_s2_pro/test_tts.py:486-531,616-673`。
 
 ## 第 7 步 · 流式窗口有重叠
 
@@ -320,12 +334,12 @@ $$
 
 ### 图上是什么
 
-- 构造请求有第 6 步的 90 个接受帧。窗口 0 读 40 个新帧，窗口 1 读 20 个旧帧加 45 个新帧，窗口 2 读 20 个旧帧加 5 个新帧。
+- 一个独立于第 6 步三条分支的新构造请求有 90 个接受帧。窗口 0 读 40 个新帧，窗口 1 读 20 个旧帧加 45 个新帧，窗口 2 读 20 个旧帧加 5 个新帧。
 - 窗口 0 交付 `(40F−512)` 个新采样点，并留下 512 点给下一窗口。
 - 窗口 1 在交付前去掉了重读的重叠段。它把旧的 512 点尾巴和重叠段里重算的 512 点做交叉混合，交付 `512 点混合 + (45F−512) 新声音 = 45F`，再留下新的 512 点尾巴。其余重读声音被丢弃。
 - 窗口 2 做同样的交叉混合，交付 `512 点混合 + 5F 新声音`，并释放尾巴，不再留下一段。
 - 512 点尾巴是未结束窗口留给交叉混合的输入，不是固定播放延迟。
-- $F$ 是一个 codec 帧代表的 2,048 个声音采样点。手机用紧凑卡片保留同样的窗口编号、交付算式和尾巴变化。
+- $F$ 是一个 codec 帧代表的 2,048 个声音采样点。手机先展示当前窗口，再回收三个窗口的交付算式和尾巴变化。
 
 ### 公式与代入图上的数
 

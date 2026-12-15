@@ -1,3 +1,21 @@
+## lane k1 · 2026-12-15 01:10 · Omni-139 后续与 Omni-140 Ch.11 Steps 6–8：停止、流式交付与 batch 轴
+
+- **起点与范围**：HEAD＝`dcd7d06a`，工作树干净。先修复复审指出的 Omni-139 constructed 标记和不可达手机布局，提交并推送 `fe9b4db9`；随后按 direction 做 **Omni-140**，只改 Ch.11 Steps 6–8 及 Step 5→6→7→8→Ch.12 接缝，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，Omni-140 保持开放，下一单元 Omni-141。
+- **Omni-139 后续**：桌面 Step 4 footnote 明写 `Constructed raw 151,680`，Step 5 的跨请求面板明写 `constructed A/B`，与手机和 deep 一致。删除 Step 4 永远不会渲染的第二套手机布局。build、transcript、Steps 4／5 readability 和英中 mobile 复验通过。
+- **Step 6 cap、accepted 与 abort 终点**：台上给出 `request default 1,024`、`implementation max 2,048`、`max(4,096−1−P,1)`，代入 `P=1,000 → 3,095 → M=1,024`。R_EOS／R_LENGTH／R_ABORT 是同一输入的三次独立运行，request id 不同，都经过 `Slow → Fast → collector`。EOS 后 Fast 仍运行，collector 才丢结束帧；accepted 只指 collector 追加的非结束帧。abort 依次保留 `requested → abort_state + clear → cleanup returned`，本地无 ACK／`task.cancel`；abort+EOS+cap 同时成立时由 abort 过滤待处理输出，不声明最终状态优先级。deep 另有 P=0／4095／5000 的图外边界验算。提交 `3887439b`。
+- **Step 7 streaming 输出账**：新构造请求的 W0／W1／W2 分开 decode input、旧 pending tail、重算 overlap、实际交付的新声音和丢弃的重读声音。W1 交付 `512 crossfade + (45F−512) new = 45F`，W2 交付 `512 crossfade + 5F new` 并释放尾巴。512 是交叉混合输入，不是固定播放延迟。提交 `a134fcc2`。
+- **Step 8 轴与交付链**：`[2,10,90]` 前先写 `11 stored − raw = 10` 和 `[batch, code rows, frames]`，明确两个请求、十行 vocoder codes、90 帧。收尾同卡展示 `server queue → D delivered → client buffer → H heard`，交给 Ch.12 的同一旧回答。提交 `10afc601`。
+- **独立冷审整改**：general reviewer 首轮 **NO-GO**，指出十项问题；第二轮只剩末相 abort 回收缺 request 起点和 no-ACK／`task.cancel` 范围。补齐后，同一 reviewer 终审 **GO**，Steps 6、7、8 各 **12/12、24/24、0 内容洞、0 最终显示洞（DOM）**，接缝 0 洞。R1 分别是「上限取最小值，中止清理本地工作但不收回已交付声音」「每窗留尾巴和下一窗混合，旧声音不播两遍」「两个请求补成同长再各自裁切，交付后还要等播放」。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵与显示证据**：**24 个常规动画场景＋24 个 reduced／drawer 场景**通过，abort 末相 **16/16** 英中桌面与三宽普通／reduced 场景通过。最低可见 SVG 字 **10.64 CSS px（桌面）／10.76 CSS px（手机）**；最终复核最低 **10.72／11.00 CSS px**。Steps 6／7 手机纵向跨度 **641.56／681.56／734.91 px**，均小于 844 px。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `492433059c38372a244ebe5a5129c9cb2d6dcca075cc02f8f6ab469fb55495dd`；八步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 6–8 中文 360／390／430 px mobile 均 **no layout breaks**；真实 numbers 模块断言通过 cap 和 streaming 总数；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni140-step6/s6-zh-390.png`，同目录另有 Steps 7／8 英中末相图。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。检查使用本树 4931 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 先修 Omni-139 constructed 标记，再修 Omni-140 的 Steps 6–8，合上停止、流式交付和 batch 轴。
+独立 reviewer 终审 GO，三步均 12/12、24/24、0＋0 洞，接缝 0 洞；finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；24＋24 场景和末相 16/16 检查通过。
+截图 `.bot/out/omni140-step6/s6-zh-390.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Omni-141；本地页 `http://localhost:4931/learning-sglang/omni/ch/11-fish-s2-pro/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-15 00:30 · Omni-139 Ch.11 Steps 3–5：codec 合并、raw→c0 与四种复用
 
 - **起点与范围**：HEAD＝`994c8503`，工作树干净。按 direction 避开未审的 Omni-138，取下一项 **Omni-139**。只改 Ch.11 Steps 3–5 及 Step 2→3→4→5→6 接缝，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡和本报告。类型为「修旧」，Omni-139 保持开放，下一单元 Omni-140。
