@@ -48,8 +48,8 @@
     en: 'The picture builds in order: the ways to switch, Option+Tab by default, a click on a chip, or the menu bar. Two session panels appear, session 1 current, each with its own card. The highlight moves to session 2: session 1 parks its card untouched, and session 2 gets its own back. A note says a session without a card shows the empty card, where the next Rewrite, Translate or Transcribe will run, and a strip lists when switching does nothing: recording, recognizing, a paste inserting. Session 2 starts an answer and its card says the answer is still arriving. You switch back to session 1 anyway: session 2 is parked but keeps writing in the background, and a strip says so. The answer finishes while session 2 is parked, and its card waits there. A last strip says the delete mark removes the current session with its cards, the only one becomes a new empty one, and its streaming answer is cancelled.',
     zh: '画面按顺序形成：切换的办法，默认 Option+Tab、点一个标签、或菜单栏。两块会话面板出现，会话 1 是当前，各自带着自己的卡。高亮移到会话 2：会话 1 的卡原样收起，会话 2 拿回自己的卡。一条说明说没有卡的会话显示一张空卡，下一次改写、翻译或转录就在这里跑，一条带子列出不切换的时刻：录音、识别、粘贴插入中。会话 2 开始写一个回答，它的卡写着回答还在写。你照样切回会话 1：会话 2 收起，但在后台继续写，一条带子说明这一点。会话 2 还没回来时回答就写完了，卡在那里等你。最后一条说删除叉删掉当前会话和它的卡，删唯一的一个会换成新的空会话，它正在写的回答被取消。',
   }, {
-    en: 'The picture builds in order: a first instruction arrives and a chip shows its head as the title at once, eighteen columns on the current chip, eight on the others, a Chinese character taking two. Rewrite\'s language model is asked for a few words, at most five, in the message\'s language, and its answer replaces the head on the same chip. The boundaries of that ask: it runs outside the session, only the instruction goes out, the first thousand characters, fifteen seconds at most, and a failure or no model leaves the head. A double click turns the chip into an empty field over the title, at most forty characters; it fills with a name you type. A last line says a name you gave is never replaced, and an untitled session shows New session.',
-    zh: '画面按顺序形成：第一条指令到达，一个标签立刻把开头显示成标题，当前标签最多十八列，其他标签八列，一个汉字占两列。改写的语言模型被要求概括几个词，最多五个，用消息的语言，它的回答就在同一个标签上替换掉开头。这个请求的边界：在会话之外跑，只把指令发出去，取前一千个字符，最多十五秒，失败或没有模型就留下开头。双击让标签变成一个压在标题上的空输入框，最多四十字，你打的名字填进去。最后一行说你改的名字不会被替换，没有标题的会话显示「新会话」。',
+    en: 'The picture builds in order: a first instruction arrives and a chip shows its head as the title at once, eighteen columns on the current chip, eight on the others, a Chinese character taking two. Rewrite\'s language model is asked for a few words, at most five, in the message\'s language, and its answer replaces the head on the same chip. The boundaries of that ask: it runs outside the session, only the instruction goes out, the first thousand characters, fifteen seconds at most, and a failure or no model leaves the head. A double click turns the chip into an empty field, the automatic title Tuesday reply left grey as its placeholder, at most forty characters; it fills with a name you type, here Ann reply, which is marked as your name. A last line says a name you gave is never replaced, and an untitled session shows New session.',
+    zh: '画面按顺序形成：第一条指令到达，一个标签立刻把开头显示成标题，当前标签最多十八列，其他标签八列，一个汉字占两列。改写的语言模型被要求概括几个词，最多五个，用消息的语言，它的回答就在同一个标签上替换掉开头。这个请求的边界：在会话之外跑，只把指令发出去，取前一千个字符，最多十五秒，失败或没有模型就留下开头。双击让标签变成一个空输入框，自动标题 Tuesday reply 以灰色留在框里当占位，最多四十字；你打的名字填进去，例子是 Ann reply，并标明这是你起的名字。最后一行说你改的名字不会被替换，没有标题的会话显示「新会话」。',
   }, {
     en: 'The picture builds in order: a box lists what is saved with history on, the sessions document holding the order, the titles, your names, the current one, and each card\'s conversation id. A second box says the cards\' text is rebuilt from History, which stays the only copy: delete an entry while its card is open and the card stays on screen and a name you gave stays, while its automatic title goes only when that conversation has no history entries left; after a restart, a turn left in the history still rebuilds the card, while with none left it cannot come back. A strip says at start no card pops up: the rebuilt card waits until called, and a half-written answer is not resumed. A strip says that with history off, or sessions off, nothing is written and saved sessions are deleted at once, so sessions end when Voxt quits, and Clear history ends the other sessions. The closing question asks what travels to another Mac and what stays.',
     zh: '画面按顺序形成：一个框列出历史开着时存下的东西，sessions 文档装着顺序、标题、你改的名字、当前是哪一个，以及每张卡属于哪段对话。第二个框说卡片的文字从历史里重建，历史 = 过去听写的清单：卡片开着时删掉它那条记录，卡片留在屏幕上，你改的名字还在；只有这段对话一条历史都不剩，才去掉自动标题。重启后，历史里还剩轮次时仍能重建卡片；一条不剩时才回不来。一条带子说启动时没有卡片自己弹出：重建的卡等你叫它，写了一半的回答不会续写。一条带子说历史关着或会话关着时，什么都不写，已存的立刻删除，所以退出 Voxt 时会话结束，清除历史会结束其他会话。收尾问题问：换一台 Mac，什么跟着走，什么留下。',
@@ -610,10 +610,13 @@
           <text x="40" y="160" class="detail">{t(`the others ${VOXT_SESSION_SHORT_MAX} · a Chinese character takes two`, `其他 ${VOXT_SESSION_SHORT_MAX} 列 · 一个汉字占两列`)}</text>
           {#if phase < 3}
             <rect x="480" y="90" width="200" height="32" rx="16" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="496" y="111" class="detail">{phase >= 1 ? t('1 Tuesday reply ✕', '1 Tuesday reply ✕') : t('1 reply to Ann abo…', '1 reply to Ann abo…')}</text>
+            <text x="496" y="111" class="detail" data-title-chip={phase >= 1 ? 'auto' : 'head'}>{phase >= 1 ? t('1 Tuesday reply ✕', '1 Tuesday reply ✕') : t('1 reply to Ann abo…', '1 reply to Ann abo…')}</text>
+          {:else if phase === 3}
+            <rect x="480" y="90" width="200" height="32" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+            <text x="496" y="111" class="detail" style="fill: var(--muted)" data-title-chip="placeholder">{t('Tuesday reply', 'Tuesday reply')}<tspan fill="var(--accent)">|</tspan></text>
           {:else}
             <rect x="480" y="90" width="200" height="32" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
-            <text x="496" y="111" class="detail">{t('Ann reply', 'Ann reply')}</text>
+            <text x="496" y="111" class="detail" data-title-chip="name">{t('Ann reply (your name)', 'Ann reply（你起的名字）')}</text>
           {/if}
           {#if phase >= 1}
             <rect x="20" y="192" width="680" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -644,10 +647,13 @@
           <text x="30" y="108" class="mono">{t('reply to Ann about…', 'reply to Ann about…')}</text>
           {#if phase < 3}
             <rect x="30" y="126" width="240" height="32" rx="16" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="44" y="147" class="detail">{phase >= 1 ? t('1 Tuesday reply ✕', '1 Tuesday reply ✕') : t('1 reply to Ann abo…', '1 reply to Ann abo…')}</text>
+            <text x="44" y="147" class="detail" data-title-chip={phase >= 1 ? 'auto' : 'head'}>{phase >= 1 ? t('1 Tuesday reply ✕', '1 Tuesday reply ✕') : t('1 reply to Ann abo…', '1 reply to Ann abo…')}</text>
+          {:else if phase === 3}
+            <rect x="30" y="126" width="240" height="32" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+            <text x="44" y="147" class="detail" style="fill: var(--muted)" data-title-chip="placeholder">{t('Tuesday reply', 'Tuesday reply')}<tspan fill="var(--accent)">|</tspan></text>
           {:else}
             <rect x="30" y="126" width="240" height="32" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
-            <text x="44" y="147" class="detail">{t('Ann reply', 'Ann reply')}</text>
+            <text x="44" y="147" class="detail" data-title-chip="name">{t('Ann reply (your name)', 'Ann reply（你起的名字）')}</text>
           {/if}
           <text x="30" y="186" class="detail">{t(`≤ ${VOXT_SESSION_TITLE_MAX} columns on the current chip,`, `当前标签最多 ${VOXT_SESSION_TITLE_MAX} 列，`)}</text>
           <text x="30" y="208" class="detail">{t(`${VOXT_SESSION_SHORT_MAX} on the others · a Chinese character takes two`, `其他 ${VOXT_SESSION_SHORT_MAX} 列 · 一个汉字占两列`)}</text>

@@ -25,7 +25,7 @@ Step 5 titles. A session is titled after its first instruction — said, typed, 
 
 Step 6 restarts. With Keep a history on, the sessions — order, titles, names, the current one, and which conversation each card holds — are saved in the store's "sessions" document, and the cards are rebuilt from the history, which stays the only copy (`Voxt/session_keep.go:3-8`, `22-37`, `39-42`). No card comes on screen by itself at start, and an answer still being written is not resumed (`session_keep.go:8`, `120-123`). Deleting an entry whose card is open — not closing the card or deleting the session — leaves the card on screen and a name you gave in place, while its automatic title goes only when that conversation has no history entries left (`untitleSessions`, `session_keep.go:198-203`, `223`, `227-239`). At the next start a turn left in the history still rebuilds the card — two turns deleting one leaves the other (`session_reopen_test.go:376-389`, `docs/behavior.md:209`) — while with none left it cannot come back (`session_keep.go:120-123`, `137-139`). With history off, or sessions off, nothing is written and the document is deleted at once, so those sessions end when Voxt quits (`session_keep.go:3-8`, `39-42`); Settings says so (`CHANGELOG.md:54`, `66`). Clear history ends the other sessions; the current one stays, untitled (`session_keep.go:186-190`).
 
-Constructed parts: the Mail and Slack apps, "Reply to Ann", "Tuesday reply" and the dictation detour are invented examples. No app or language model was run.
+Constructed parts: the Mail and Slack apps, "Reply to Ann", "Tuesday reply", the typed name "Ann reply" and the dictation detour are invented examples. No app or language model was run.
 
 Source revision: Step 3 is checked against `sglang-omni origin/main@b8494adbe5` (the #4862 in-card Rewrite change); Steps 1–2 and 4–6 keep the earlier tutorial snapshot `ff251f7397d276345ba9ce2f497efd521a62d0ba`, whose evidence is unchanged. The deep dive lists exact files and lines.
 
@@ -46,7 +46,7 @@ Source revision: Step 3 is checked against `sglang-omni origin/main@b8494adbe5` 
 
 第 6 步重启。「保存历史」开着时，会话——顺序、标题、改的名字、当前是哪一个，以及每张卡属于哪段对话——存进数据库的 sessions 文档；卡片本身从历史里重建，历史仍是唯一的一份（`Voxt/session_keep.go:3-8`，`22-37`，`39-42`）。启动时没有卡片自己弹出，写了一半的回答不会续写（`session_keep.go:8`，`120-123`）。卡片开着时删掉它那条记录（不是关卡片，也不是删会话），卡片留在屏幕上，你改的名字还在；只有这段对话一条历史都不剩，才去掉自动标题（`untitleSessions`，`session_keep.go:198-203`，`223`，`227-239`）。下一次启动时，历史里还剩轮次时重启仍能重建卡片——两轮删掉一轮，另一轮还在（`session_reopen_test.go:376-389`，`docs/behavior.md:209`）——一条不剩时才回不来（`session_keep.go:120-123`，`137-139`）。历史关着（或会话关着）时不写盘，已存的立刻删除，所以退出 Voxt 后会话结束（`session_keep.go:3-8`，`39-42`）；设置里会说明（`CHANGELOG.md:54`，`66`）。清除历史会结束其他会话；当前的留下，去掉标题（`session_keep.go:186-190`）。
 
-构造的部分：Mail 和 Slack 两个 app、「回复 Ann」、「Tuesday reply」和那次听写岔路都是编的例子。没有真的运行 app 或语言模型。
+构造的部分：Mail 和 Slack 两个 app、「回复 Ann」、「Tuesday reply」、你起的名字「Ann reply」和那次听写岔路都是编的例子。没有真的运行 app 或语言模型。
 
 本章源码版本：第 3 步核对的是 `sglang-omni origin/main@b8494adbe5`（#4862 的卡片内改写改动）；第 1–2、4–6 步沿用更早的教程快照 `ff251f7397d276345ba9ce2f497efd521a62d0ba`，证据没变。精确文件和行号见深入讲解。
 
