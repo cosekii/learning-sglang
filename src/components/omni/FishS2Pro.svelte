@@ -549,44 +549,8 @@
             <text x="550" y="491" text-anchor="middle" class="small strong">{t('vocoder skips that raw row', 'vocoder 不读这个原始行')}</text>
             <text x="550" y="529" text-anchor="middle" class="small strong">{VOC_FISH_CODEBOOK_ROWS} {t('rows', '行')} → DAC vocoder → {t('sound', '声音')}</text>
           </g>
-        {:else}
-          <rect x="18" y="82" width="264" height="73" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="150" y="112" text-anchor="middle" class="result" style="fill:var(--gen)">Slow AR · {t('one choice', '一个选择')}</text>
-          <text x="150" y="139" text-anchor="middle" class="small">{t('Slow raw semantic_token · sampled', 'Slow 原始 semantic_token · 已选出')}</text>
-          <line x1="150" y1="159" x2="150" y2="185" stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" />
-          <rect x="18" y="197" width="264" height="282" rx="10" fill="white" stroke="var(--accent)" />
-          <text x="32" y="225" class="result" style="fill:var(--accent)">Fast AR · {t('inside one frame', '在一帧内')}</text>
-          <rect x="32" y="244" width="236" height="60" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="44" y="270" class="small strong">call 0 · {t('reset + Slow hidden state', '重置 + Slow hidden state')}</text>
-          <text x="44" y="293" class="small">{t('= Slow’s computed numbers · no code', '= Slow 算出的数 · 不选 code')}</text>
-          <text x="32" y="337" class="small strong">calls 1–9 · {t('one residual code each', '每次一个残差 code')}</text>
-          {#each Array(FISH_FAST_REMAINING_ROWS) as _, i}
-            <g opacity={phase > i + 1 ? 1 : 0.08} style="transition: opacity 250ms">
-              <rect x={32 + i * 26} y="355" width="21" height="44" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x={42.5 + i * 26} y="383" text-anchor="middle" class="code">c{i + 1}</text>
-            </g>
-          {/each}
-          <text x="150" y="438" text-anchor="middle" class="result">{FISH_FAST_INITIAL_CALLS} + {Math.max(0, Math.min(phase - 1, FISH_FAST_REMAINING_ROWS))} = {FISH_FAST_INITIAL_CALLS + Math.max(0, Math.min(phase - 1, FISH_FAST_REMAINING_ROWS))} Fast {t('calls', '次调用')}</text>
-          <text x="150" y="463" text-anchor="middle" class="small" opacity={phase > FISH_FAST_REMAINING_ROWS ? 1 : 0.08} style="transition: opacity 250ms">{t('no call after code 9', 'code 9 后无调用')}</text>
-          <rect x="18" y="510" width="264" height="331" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="32" y="537" class="small strong">{t('ENGINE · ONE FRAME', 'ENGINE · 一帧')}</text>
-          <rect x="32" y="555" width="236" height="45" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="150" y="583" text-anchor="middle" class="small strong">row 0 · {t('raw token for next Slow', 'raw token 留给下次 Slow')}</text>
-          <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 300ms">
-            <rect x="32" y="615" width="236" height="45" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="643" text-anchor="middle" class="small strong">row 1 · sem_id = code 0</text>
-          </g>
-          <g opacity={phase > FISH_FAST_REMAINING_ROWS ? 1 : 0.08} style="transition: opacity 300ms">
-            <rect x="32" y="675" width="236" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="707" text-anchor="middle" class="small strong">rows 2–10 · residual 1–9</text>
-            <text x="150" y="763" text-anchor="middle" class="result">1 + 1 + 9 = {FISH_ENGINE_ROWS_PER_FRAME} {t('rows', '行')}</text>
-          </g>
-          <g opacity={phase > FISH_FAST_CALLS_PER_FRAME ? 1 : 0.06} style="transition: opacity 300ms">
-            <text x="150" y="798" text-anchor="middle" class="small strong">{t('vocoder skips raw row', 'vocoder 不读原始行')}</text>
-            <text x="150" y="826" text-anchor="middle" class="small strong">{VOC_FISH_CODEBOOK_ROWS} {t('rows', '行')} → DAC vocoder → {t('sound', '声音')}</text>
-          </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Call 0 receives projected Slow hidden state; c0 follows' : 'Fast call 0 resets inner KV and receives Slow’s projected hidden state. The engine derives sem_id (code 0) next.', phone ? '第 0 次调用接收投影后的 Slow hidden state，再得到 c0' : 'Fast 第 0 次调用重置内层 KV，接收投影后的 Slow hidden state，随后 engine 得到 sem_id（code 0）。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Call 0 receives projected Slow hidden state; c0 follows' : 'Constructed raw 151,680 · call 0 supplies context, no code · engine derives c0', phone ? '第 0 次调用接收投影后的 Slow hidden state，再得到 c0' : '构造 raw 151,680 · 第 0 次提供上下文，不选 code · engine 得到 c0')}</text>
         {/if}
       {:else if step === 4}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Reuse map' : 'Four reuse domains', '四种复用范围')}</text>
@@ -644,7 +608,7 @@
 
           <g opacity={phase >= 5 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="30" y="400" width="660" height="160" rx="12" fill="var(--bg)" stroke="var(--line)" />
-            <text x="48" y="422" class="small strong">{t('CROSS-REQUEST RADIX PREFIX KV · attention work', '跨请求 RADIX 前缀 KV · 注意力工作')}</text>
+            <text x="48" y="422" class="small strong">{t('CROSS-REQUEST RADIX PREFIX KV · attention work · constructed A/B', '跨请求 RADIX 前缀 KV · 注意力工作 · 构造 A/B')}</text>
             <text x="48" y="446" class="small">c0, c1–c9 · A [{FISH_REFERENCE_A_CODES.join(', ')}]</text>
             <text x="48" y="470" class="small">c0, c1–c9 · B [{FISH_REFERENCE_B_CODES.join(', ')}]</text>
             <text x="48" y="496" class="small strong">{t('extra_key(A) ≠ extra_key(B) → no shared radix prefix', 'extra_key(A) ≠ extra_key(B) → 不共享 radix 前缀')}</text>
