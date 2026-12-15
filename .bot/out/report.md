@@ -14,6 +14,24 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/ml192-audit/s7-en-390-direct-p5.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一合格 P1 为 ML-193；本地页 `http://localhost:4888/learning-sglang/ml-sys/ch/33-block-diffusion/?step=7`（server 轮末关闭）。
 
+## lane k1 · 2026-12-15 14:20 · Omni-151 Ch.1 全章地图与请求主线
+
+- **起点与范围**：HEAD＝`c071696b`，工作树干净。direction 的 k1 queued 为空，接续上轮报告的下一合格 P1 **Omni-151**，只改 Omni Ch.1、其规划、双语 deep、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。本轮为「修旧」。Omni-151 保持开放，下一合格 P1 为 Omni-152。
+- **全章地图**：37 步调整为 40 步。配置 1–8、进程 9–27、请求路线 28–33、字段检查 34–40；进程区另分 FORM 9–11、FAIL 12–17、SHARE + STOP 18–27。原 Step 5 的四种 resolver 问题拆成 Steps 5–8，每步一个 caption、一个场景和一个结果，既有 patch 记录与机制保留。后续步号、双语 deep、MDX 和台上回指同步。
+- **请求主线**：R 的配置在 Steps 1–2 进入 Steps 9–11 的进程与成功启动，再到 Step 28 的完整路线。Steps 29–31 用独立 R-A／R-B、R-C、R-D 标记输入和标记变化；phase 0 保持完整 R，不提前写成 R-A。Steps 32–33 明说不是 R。Step 32 末相保留四个输入→等待名单案例，含基准 `preprocessing + audio_encoder`。双语 deep 的 `_skip` 比较改为 Steps 29／30。
+- **手机与呈现**：地图紧凑并 sticky 到顶部，caption 滚动状态中当前区仍可见；不缩字、不删机制。修复 loop 与标题／四卡碰撞、resolver 中文标题响应、patch 行距、Step 1 英文手机标题出界和 Steps 5–8 的 SVG accessible name。旧长场景标签仅留作 `data-scene-label`，当前 `aria-label` 与 caption 一致。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行；general reviewer 初审 **NO-GO**，复审仍 **NO-GO**，逐项修复后终审 **GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 为「检查后的设置启动六个程序，请求 R 只走输入和开关保留的路线，做出文本和语音。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni151-map-audit.json` 为 **210 entries、failures=[]**，含 200 direct、6 previous 和 4 caption-scroll states，覆盖 40 步、英中桌面、中文 360／390／430 px、R 身份、resolver 结果、四案例末相及 sticky 回顶。最低 guide 字 **10 CSS px**，实测 SVG 字 **10.760216346153847 CSS px**。
+- **硬门**：build **137 页**；transcript 连跑均 **40 steps、0 flags**，SHA-256 同为 `6b365d27f78107ee8a59368145b30762a16e57bac4c0f846ae9075f6c7f0926a`；40 步 readability **0 mechanical problems**；deep-check **ok（40 steps）**；zh-check **all clear**；本章英文、中文 360／390／430 px mobile 及 Step 1 双语字号门通过；`git diff --check` 通过，第 1 本受保护路径零 diff。一次 transcript unsettled top-level-await 属 harness 问题，无并发修改后重跑成功。
+- **图像与环境边界**：代表图 `.bot/out/omni151-shots/final-current-phone/s32-zh.png`，同目录另有 Step 29 中文手机图，desktop 目录有 Step 29 与 Step 6 英文图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／MPS daemon／上游 Python 测试、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4950 dev server，轮末关闭。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-151 的 Ch.1，四区地图贯穿 40 步，resolver 四问拆步，R 从配置、启动接到请求路线。
+独立 reviewer 终审 GO，12/12、24/24、0＋0 洞，finding 保持开放，下一合格 P1 为 Omni-152。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；210 组定向状态零失败。
+截图 `.bot/out/omni151-shots/final-current-phone/s32-zh.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`；本地页 `http://localhost:4950/learning-sglang/omni/ch/01-config-to-runtime/?step=32`（server 轮末关闭）。
+
+
 ## lane k2 · 2026-12-15 11:05 · ML-191 Ch.33 Step 3：当前块重算与缓存前缀重读
 
 - **起点与范围**：本轮开始 HEAD＝`2c56f674`，工作树干净。direction 的 k2 queued 为空，上一轮 k2 报告把 **ML-188–192** 列为当前活跃批次并指定 ML-191，因此它优先于账本中较低编号的开放项；ML-115／116 已有修复且规则要求不重复返工。只改 Ch.33 Step 3、Step 2→3 接缝、双语出处和本章规划，不改其他步、其他章、其他书或 `.bot/memory/`。首次推送被 d 的新提交拒绝后，执行 `git pull --rebase origin tutorials`，把 d 的提交纳入历史；最终提交 `e786ef98` 的 parent 是 **`a7142b46`**，不是本轮开始的 `2c56f674`。改动为本章组件、双语 deep、双语 MDX、规划、生成 transcript、评分卡、定向审计脚本和本报告。类型为「修旧」，ML-191 保持开放，下一合格 P1 为 ML-192。

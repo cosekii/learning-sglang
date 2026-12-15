@@ -24,7 +24,7 @@
 
 | 章 | part | slug | 标题 | 一句 hook | 回答的问题 | 前置 | 事实来源 | 章末引出 |
 |---|---|---|---|---|---|---|---|---|
-| 01 | `runtime` | `config-to-runtime` | 从配置到运行图 | 把 YAML 字段逐项接到 stage、进程、设备和路由。 | 一份配置怎样变成正在运行的请求路线？ | 第 1 本 Ch. 17 Steps 2–4 | `Omni/sglang_omni/config/{schema,topology,runtime}.py`；`Omni/sglang_omni/pipeline/mp_runner.py`；`Awesome/sglang/sglang-omni/README.md` | 同一模型图还能换哪些部署方式？ |
+| 01 | `runtime` | `config-to-runtime` | 从配置到运行图 | 四区地图贯穿同一主线请求：配置、进程、请求路线和字段检查。 | 一份配置怎样变成正在运行的请求路线？ | 第 1 本 Ch. 17 Steps 2–4 | `Omni/sglang_omni/config/{schema,topology,runtime}.py`；`Omni/sglang_omni/pipeline/mp_runner.py`；`Awesome/sglang/sglang-omni/README.md` | 同一模型图还能换哪些部署方式？ |
 | 02 | `runtime` | `spg-topology` | Stage–Process–GPU 拓扑 | 同一 stage 图变成进程分组、多副本和 TP 三张部署图。 | 模型不变时，哪些部署旋钮可以独立调整？ | 第 1 章；第 1 本 Ch. 17 Step 3、Ch. 19 Step 2 | `Omni/sglang_omni/config/{topology,placement}.py`；`Omni/sglang_omni/pipeline/replicas.py`；`Omni/examples/configs/qwen3_omni_speech_replica2.yaml`；`Awesome/sglang/sglang-omni/spg-topology.md` | 请求进入多副本后，固定去哪一组？ |
 | 03 | `runtime` | `request-binding` | 请求绑定与退出 | 跟着一个 request id 走过选副本、双终态和 abort。 | 请求怎样固定到一组副本，完成或取消时怎样释放所有权？ | 第 2 章；第 1 本 Ch. 18 Step 10 | `Omni/sglang_omni/pipeline/{coordinator,replicas,control_plane,sessions}.py`；`Omni/sglang_omni/comm/engine.py` | 绑定完成后，下游什么时候才能开始算？ |
 | 04 | `runtime` | `readiness-contracts` | 三种就绪规则 | 把一次交接、可缓冲流和逐步反馈画成三种等待线。 | 下游何时能继续，上游何时必须等结果？ | 第 3 章；第 1 本 Ch. 17 Steps 5–11 | `Omni/sglang_omni/pipeline/stage/{input,runtime,stream_queue}.py`；`Omni/sglang_omni/scheduling/pipeline_state.py`；`Omni/sglang_omni/models/qwen3_omni/talker_scheduler.py`；`Awesome/sglang/sglang-omni/spg-topology.md` | 可以开始算以后，数据在哪里，何时释放？ |

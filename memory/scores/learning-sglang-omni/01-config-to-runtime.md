@@ -92,3 +92,13 @@
 - **硬门**：`npm run build -- --config .bot/out/astro-k1.mjs` **109 页**；transcript 连续两次 SHA-256 均为 `373ea9b46db4041f8ecba28e00e5d06ff6456577b30a53b4faa357dede33aaba`，**37 步、0 flags**；Step 24 readability **0 机械问题**；`deep-check 01`、zh-check、英文章级与中文 Step 24 的 360／390／430 px mobile、`git diff --check` 全过。
 - **矩阵**：`.bot/out/omni73-repeat-stop-audit/report.json` 覆盖 **16 entries、24 舞台状态＋8 deep 状态、16 次机制转变**，全部 `failures=[]`，`negativeControlDetected=true`，最低可见 SVG 字号 **10.760 CSS px**。英中桌面与中文 390 px 均覆盖 direct／前步入口，中文 360／430 px 另覆盖 direct；drawer 覆盖英中 × 1440／360／390／430 px。中文三宽度 controls 最大底边 **827.609 px**，低于 844 px。
 - **证据边界**：实现来自 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的 `mp_runner.py:1045-1065`，首次 teardown 的结束状态见同文件 `1067-1116`；没有对应的特定公开测试。代表图位于 `.bot/out/omni73-repeat-stop-audit/`，主线程和 general reviewer 均无 PNG 图像输入，不声称人类视觉通过；未运行真实模型、GPU、真实 MPS daemon、上游 Python 测试、辅助技术、实际儿童冷读或主人最终视觉验收。
+
+## Omni-151 全章地图与请求主线（2026-12-15，lane k1）
+
+- **范围与结构**：全章从 37 步调整为 40 步。四区地图为配置 1–8、进程 9–27、请求路线 28–33、字段检查 34–40；进程区另分 FORM 9–11、FAIL 12–17、SHARE + STOP 18–27。原 Step 5 拆成四个单问题步：输入顺序、specificity、同 rank 冲突、路径深度。既有机制例和字号保留。
+- **请求身份**：R 的配置在 Steps 1–2 进入 Steps 9–11 的进程与成功启动，再到 Step 28 的完整路线。Steps 29–31 用 R-A／R-B、R-C、R-D 标记独立变化例，phase 0 的完整 R 不提前写成 R-A；Steps 32–33 明说不是 R。双语 deep、MDX 与台上回指同步到 40 步，Step 31 比较修正为 Steps 29／30。
+- **末相与手机**：Step 32 末相保留四个输入→等待名单案例，含基准 `preprocessing + audio_encoder`。手机地图紧凑并 sticky 到顶部；滚动到 caption 时当前区仍可见。loop 徽标移出标题和四卡总结，resolver 中文标题随语言切换，SVG accessible name 改为当前 caption。
+- **独立冷审**：general reviewer 初审与复审均为 NO-GO，逐项返工后终审 **GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1：「检查后的设置启动六个程序，请求 R 只走输入和开关保留的路线，做出文本和语音。」这是作者材料，不转成协调 verdict；真实儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni151-map-audit.json` 为 **210 entries、failures=[]**，含 200 个 direct states、6 个前步入口和 4 个 caption-scroll states，覆盖英中桌面、中文 360／390／430 px、40 步地图、R 身份、resolver 结果和四案例末相。最低 guide 字 **10 CSS px**，实测 SVG 字 **10.760216346153847 CSS px**。初审的手机文字碰撞、R 回指和基线身份问题已分别修复并复验。
+- **硬门**：build **137 页**；transcript 连跑均 **40 steps、0 flags**，SHA-256 同为 `6b365d27f78107ee8a59368145b30762a16e57bac4c0f846ae9075f6c7f0926a`；40 步 readability **0 mechanical problems**；deep-check **ok（40 steps）**；zh-check **all clear**；本章英文、中文 360／390／430 px mobile 及 Step 1 双语字号门均通过；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **证据边界**：代表图位于 `.bot/out/omni151-shots/`，当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真人目检、真实儿童冷读、真实模型／GPU／MPS daemon／上游 Python 测试、辅助技术和全站回归未运行。Omni-151 保持开放，下一合格 P1 为 Omni-152。
