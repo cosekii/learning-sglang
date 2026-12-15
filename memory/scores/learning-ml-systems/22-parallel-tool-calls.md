@@ -32,3 +32,12 @@
 - 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 全过。transcript 两次均 **6 steps、0 flags**，SHA-256 同为 `362adef92fefaf4d11282aa80c5d70c994c03f0a102370b9337adf5c4c61804a`。
 - 与 Ch.21 合计 **38 entries、110 stage＋6 reduced＋16 deep states、72/72 visible-state checks、failures=[]**。主线程实读中文手机终相图；Step 1 的 controls bottom **1238.640625**，位于 caption 之后且首屏不可见，独立记为最终显示洞。
 - 证据 `state/coord-1215-1140-review/ml22-transcript-run2.log`、固定树 `.bot/out/ml185-audit/`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实工具／模型／GPU／辅助技术验证未运行。
+
+## 2026-12-15 协调固定复审 `783cb930` · ML-209 Step 1
+
+**ML-209 关闭。Ch.21 Step 6、Ch.22 Step 1 及两章相邻接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** ML-185 的章间内容接缝子项保持关闭，不扩全章，后续提交不继承本 verdict。
+
+- 主线程冷读确认同一 r3 的两个独立调用共用一把时间尺：串行 `120+80=200 ms`，理想并行 `max(120,80)=120 ms`；构造值、零调度开销和非实测边界保留。
+- 固定 build **137 页**；readability、deep-check、zh-check、英中三宽 mobile 通过；transcript 双跑同 SHA-256 `362adef92fefaf4d11282aa80c5d70c994c03f0a102370b9337adf5c4c61804a`。
+- 两章协调审计 **38 entries、110 stage＋6 reduced＋16 deep states、72/72 visible-state checks、failures=[]**；最低可见 SVG 字 **11.2984375 CSS px**，手机 controls 最大底边 **840.640625 < 844**。
+- 主线程实读中文手机与英文桌面代表图，未见文字碰撞、出界或纵向阅读断裂。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。
