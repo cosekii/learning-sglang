@@ -483,7 +483,7 @@ The rows are gone and the file is as clean as the rewrite allows. Step 10 asks w
 
 ### On the stage
 
-- The picture builds in order: the documented-way panel with the toggle off and a crossed-out `history.sock`, the toggle flips on and the socket opens, one audit line appears for a read, the notice line and the no-text-field line, then the direct panel and its boundary lines, and finally the next-chapter box.
+- The picture builds in order: the documented-way panel with the toggle off and a crossed-out `history.sock`, the toggle flips on and the socket opens, one audit line appears for a read, the notice line and the line saying there is no dedicated history-text field, then the direct panel and its boundary lines, and finally the next-chapter box.
 - The left blue box is the documented way: switch off, the command gets no answer (exit 3); switch on, each read logs time, count, program and the name the client picks, a new name raises a notice, and there is no dedicated history-text field.
 - The right grey box is the direct path: `voxtnew.db`, the one file that holds the history, read by a program running as the user, not logged, and the switch does not change it.
 - The bottom line says other accounts cannot open the channel (mode 0600 inside `~/Library`) and there is no network port.

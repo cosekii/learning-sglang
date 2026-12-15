@@ -36,7 +36,8 @@
 - **第 10 步 R1–R6（本轮）**：R1「开关只让一条命令留记录；以你身份运行的程序照样能直接打开数据库，开关挡不住，也不记录。」；R2 **2**（本步只讲开关管到哪里）；R3 **2**（`voxtnew.db` 有「装历史的那一个文件」白话；`0600` 与「别的账户打不开」同屏；「字段」在第 7／8 步已出现）；R4 **2**（caption 英文 8＋12 词，中文通过脚本的句长门）；R5 **2**（退出码 3、0600、09:14、12 条都有同页含义）；**R6 未重评**（phase 0–6 有对象状态变化，节奏只能目视）。
 - **文本冷读（范围：本书前 9 章）**：①「为什么说没有历史文字？」→ 现在说没有专门字段；名字字段仍可带原话（第 33 章展开）。②「`Notes` 是读历史的程序？」→ 记录行 `09:14 · export · 12 rows · Notes` 与通知行。③「开关关着还能读吗？」→ 右侧 direct 面板与「开关改不了这一点」。文本洞 **0**；#4／#5 与 R6 未认领。
 - **硬门（dev 4335）**：build **137 页**；`BOOK=voxt ONLY=9` transcript **10 步无 flag**；`STEP=10 readability` **ok、0 问题**；`deep-check 9` **ok**；`zh-check ONLY=9` **all clear**；`ONLY=9 STEP=10 LANG=zh` mobile **360/390/430 no breaks**。
-- **几何（`.bot/out/voxt163/geometry.json`）**：`ch9-s10-en-1440` 与 `ch9-s10-zh-390` 两组 **0 文字交叠、0 出 SVG 边界**，断言到 `no dedicated history-text field` 并负断言旧句；PNG 未目检（无图像输入）。
+- **几何与抽屉（`.bot/out/voxt163/geometry.json`）**：`ch9-s10-en-1440` 与 `ch9-s10-zh-390` 两组 **0 文字交叠、0 出 SVG 边界**，断言到 `no dedicated history-text field` 并负断言旧句；探针打开 Deep dive 读 `.deep-body`，要求同一句在抽屉里出现、旧句 `holds no history text`／「日志里没有文字」「没有存原话的格」不出现。
+- **本条单元仍未完成**：R6／#4／#5 未评、真实儿童冷读与真机未跑；PNG 未目检（无图像输入）。
 
 ## 这一章讲清的事
 

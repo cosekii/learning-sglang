@@ -450,7 +450,7 @@
             <g data-log="written">
               <rect x="15" y="206" width="270" height="88" rx="9" fill="var(--bg)" stroke="var(--accent)" />
               <text x="28" y="230" class="label">{t('4 LOG LINE · ACCEPTED', '4 一行记录 · 被接受')}</text>
-              <text x="28" y="250" class="mono">{t('07:00 · export · 1 row · zsh', '07:00 · export · 1 条 · zsh')}</text>
+              <text x="28" y="250" class="mono">{t('07:00 · export · zsh(program) · 1 row', '07:00 · export · zsh（程序）· 1 条')}</text>
               <text x="28" y="268" class="mono">{t('as: Send the report.', 'as：Send the report.')}</text>
               <text x="28" y="286" class="cut">{t('no dedicated history-text field', '没有专门存原话的字段')}</text>
             </g>
@@ -493,7 +493,7 @@
               <rect x="20" y="212" width="330" height="160" rx="10" fill="var(--bg)" stroke="var(--accent)" />
               <text x="36" y="238" class="label">{t('4 LOG LINE · ACCEPTED', '4 一行记录 · 被接受')}</text>
               <text x="36" y="260" class="mono">{t('at 07:00 · export · 1 row', '07:00 · export · 1 条')}</text>
-              <text x="36" y="282" class="mono">{t('program: zsh', '程序：zsh')}</text>
+              <text x="36" y="282" class="mono">{t('program: zsh (ran the command)', '程序：zsh（跑命令的程序）')}</text>
               <text x="36" y="304" class="mono">{t('as: Send the report.', 'as：Send the report.')}</text>
               <text x="36" y="326" class="cut">{t('no dedicated history-text field', '没有专门存原话的字段')}</text>
               <text x="36" y="348" class="detail">{t('--as is free text (≤64 runes), so words land here', '--as 是自由文字（最多 64 字），原话写进这里')}</text>

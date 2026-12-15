@@ -124,7 +124,7 @@ socket 是有记录的那条路。开关不保护什么？
 
 - 历史记录里写着 `Send the report.`；脚本用 `--day …` 和 `--as "Send the report."` 导出，名字随便一行，最多 64 个字。
 - 服务器一次答一个连接，每页从数据库读 500 条，把那条记录从 stdout 送回去。
-- 记录行：07:00、export、1 条、程序 `zsh`（跑脚本的那个 shell）、名字 `Send the report.`；没有专门给历史文字的字段。
+- 记录行：07:00、export、1 条、程序 `zsh`（跑这条命令的程序）、名字 `Send the report.`；没有专门给历史文字的字段。
 - 同一句话现在写进了名字里，所以记录里也有它。
 - 新名字发通知：「Send the report.（zsh）读了历史」；读过的程序列在设置 → 隐私。
 - 名字只是尽力识别，可以伪造。
@@ -142,7 +142,7 @@ socket 是有记录的那条路。开关不保护什么？
 
 ### 代码里
 
-服务器一次答一个连接（`Voxt/internal/historyapi/server.go:98-140`），写每一行都设 30 秒截止（`server.go:21-23,251-263`），翻页用 `PageSize = 500`（`Voxt/internal/historyapi/row.go:16-19`）。处理完一个 op 和 kind 都合法的请求，它调用 `Audit`，传入 `{At, Op, Count, Program, As}`；`Program` 来自进程树，`As` 被清成一行、最多 64 个字（`server.go:28-29,142-170`；`cleanName` 在 `:230-240`）。`historyAudit` 把读记录存成同一个 `voxtnew.db` 里的 `history:reads` 文档，保留最近 20 次读、50 个见过的名字（`Voxt/history_access_controller.go:25-29,157-183`）；名字第一次见时往 app 的通知中心发一张信息通知卡，显示在侧边栏、设置图标亮一个点（`Voxt/internal/notify/notify.go:1-5`；`Voxt/shell_notices_controller.go:53-64`），标题是「…读了历史」，点它的操作按钮打开设置 → 隐私（`Voxt/history_access_controller.go:188-194`；`Voxt/shell_notices.go:100-110`）。`Read` 类型没有专门给历史文字的字段（`server.go:62-70）。它有一个 `As` 字段，是客户端给的名字，脚本想在那名字里填什么话都行：`cleanName` 只去掉控制字符、去掉首尾空白、最多留 64 个字（`server.go:28-29,228-240`）。两个都有时，通知标题是 `As` 加括号里的 `Program`（`history_access_controller.go:49-57`），同样的原话也会出现在那里。文档说的「应用日志里没有历史文字」指的是没有专门的字段，不是对名字做过滤。命令不打开数据库、不碰窗口，只和 socket 说话（`Voxt/history_cli.go:1-8`）。
+服务器一次答一个连接（`Voxt/internal/historyapi/server.go:98-140`），写每一行都设 30 秒截止（`server.go:21-23,251-263`），翻页用 `PageSize = 500`（`Voxt/internal/historyapi/row.go:16-19`）。处理完一个 op 和 kind 都合法的请求，它调用 `Audit`，传入 `{At, Op, Count, Program, As}`；`Program` 来自进程树，`As` 被清成一行、最多 64 个字（`server.go:28-29,142-170`；`cleanName` 在 `:230-240`）。`historyAudit` 把读记录存成同一个 `voxtnew.db` 里的 `history:reads` 文档，保留最近 20 次读、50 个见过的名字（`Voxt/history_access_controller.go:25-29,157-183`）；名字第一次见时往 app 的通知中心发一张信息通知卡，显示在侧边栏、设置图标亮一个点（`Voxt/internal/notify/notify.go:1-5`；`Voxt/shell_notices_controller.go:53-64`），标题是「…读了历史」，点它的操作按钮打开设置 → 隐私（`Voxt/history_access_controller.go:188-194`；`Voxt/shell_notices.go:100-110`）。`Read` 类型没有专门给历史文字的字段（`server.go:62-70`）。它有一个 `As` 字段，是客户端给的名字，脚本想在那名字里填什么话都行：`cleanName` 只去掉控制字符、去掉首尾空白、最多留 64 个字（`server.go:28-29,228-240`）。两个都有时，通知标题是 `As` 加括号里的 `Program`（`history_access_controller.go:49-57`），同样的原话也会出现在那里。文档里关于读记录的隐私说明讲的是这些字段，并没有说会对名字做过滤。命令不打开数据库、不碰窗口，只和 socket 说话（`Voxt/history_cli.go:1-8`）。
 
 ### 图上没画的
 

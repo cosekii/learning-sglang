@@ -18759,3 +18759,20 @@ deep 修正「普通框才没确认」「桌面两张卡/手机一行读数」�
 Ch.33 Step 5 与 Ch.9 Step 10 本地实评：文本 R1–R5 各 10/10，R6 与 #4／#5 未认领，已判文本十项各 20/20；两份 `memory/scores` 随代码同提交。
 硬门：build 137、transcript 5／10 步无 flag、readability 0、deep-check ok、zh-check all clear、两章三宽 mobile no breaks；几何 4 组 0 交叠、0 出界、断言与负断言全过。
 证据 `.bot/out/voxt163/`（`geometry.json`＋6 PNG，未目检）；dev 已关；下一单元 Voxt-164。
+
+### 2026-12-15 05:05 d · Voxt-163 rev3（deep 残留措辞、`zsh` 台上白话、中文代码段修复、检查扩到抽屉；单元仍记未完成）
+
+- **复审四点已处理，但单元不称完成。** 上一节（rev2）的「修完」表述撤回：R6／#4／#5 仍未评，真实儿童冷读与真机未跑，单元保持未完成。
+- **① deep 里的旧措辞**：`src/deep/voxt-history-retry-retention.en.md:486` 的 `the no-text-field line` 改为 `the line saying there is no dedicated history-text field`；`.zh.md:486` 的「没有存原话的格」一行改为「没有专门存原话的字段」。Ch.33 deep 里引用文档旧句的两处也改掉，不再保留 `holds no history text`／「没有历史文字」的原文。
+- **② `zsh` 的白话放到台上**：桌面记录卡写成 `program: zsh (ran the command)`／「程序：zsh（跑命令的程序）」；手机把 `zsh（程序）` 併进记录行 `07:00 · export · zsh（程序）· 1 条`。两处都在首次出现处解释，不再只靠 deep；评分卡 R3 与洞数随之保持 2／0，不再自相矛盾。
+- **③ 中文坏代码段**：`src/deep/voxt-history-for-scripts.zh.md` 的 ``（`server.go:62-70`）。`` 补回后引号；探针打开抽屉断言 `server.go:62-70` 是一个完整 `<code>`，不再吞掉后文。
+- **④ 检查扩到抽屉**：`.bot/out/voxt163/probe.mjs` 现在除几何与台上文字外，会打开本步 Deep dive 读 `.deep-body`：要求 `no dedicated history-text field`／「没有专门给历史文字的字段」出现，旧句 `no text field`、`holds no history text`、`no history text in the log`、「没有存原话的格」「日志里没有文字」不得出现。4 个 case 全过。
+- **硬门重跑**（dev 4335，临时 `.astro-verify.config.mjs` 未提交、已删除）：build **137 页**；`ONLY=33` transcript **5 步无 flag**、`ONLY=9` **10 步无 flag**；`STEP=5`／`STEP=10 readability` **ok、0 问题**；`deep-check 33／9` **ok**；`zh-check ONLY=33／9` **all clear**；`ONLY=33 STEP=5 LANG=zh` 与 `ONLY=9 STEP=10 LANG=zh` mobile **360/390/430 no breaks**。
+- **几何与抽屉实测**（`.bot/out/voxt163/geometry.json`，4 个 case，终相）：`overlaps=0`、`past=[]`、`missing=[]`、`forbidden=[]`、`deepOpen=true`、`deepMissing=[]`、`deepForbidden=[]`、`codeMissing=[]`。PNG 重拍（`s5-en/zh/zh-phone`、`s10-zh-phone`），未目检。
+- **仍未认领**：R6、#4／#5、真实儿童冷读、真实 Voxt／命令行、全站回归。两份评分卡都已写明「本条单元仍未完成」。
+- **提交**：本条与组件、两份 deep、transcript、两份评分卡同提交 `[d] … (Voxt-163 rev3)`，推 `origin/tutorials`。下一单元仍为 **Voxt-164**，Voxt-163 等有图像输入的复审。
+
+**本轮总结（≤5 行）**：Voxt-163 rev3：Ch.9 deep 两语的旧行改回「没有专门字段」表述；`zsh` 在桌面与手机台上首次出现处注成「跑命令的程序」；Ch.33 中文 deep 补回 `server.go:62-70` 的后引号。
+探针打开 Deep dive 断言新句存在、旧句与坏代码段不存在，4 个 case 全过（`geometry.json`：overlaps／past／missing／forbidden／deepMissing／deepForbidden／codeMissing 均空）。
+硬门：build 137、transcript 5／10 步无 flag、readability 0、deep-check ok、zh-check all clear、两章三宽 mobile no breaks。
+单元仍记**未完成**（R6／#4／#5 未评，真实冷读与真机未跑）；PNG 已重拍未目检；下一单元 Voxt-164。
