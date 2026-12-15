@@ -1,0 +1,146 @@
+{
+ "rewriteDesktop": {
+  "label": "rewrite desk",
+  "phases": {
+   "0": [],
+   "1": [],
+   "2": [],
+   "3": [
+    "REQUEST FAILS",
+    "RETURNS THE ECHO"
+   ],
+   "4": [
+    "a translation back → accepted",
+    "REQUEST FAILS",
+    "RETURNS THE ECHO",
+    "first answer kept",
+    "→ the same final check",
+    "same echo back",
+    "→ the same final check",
+    "Text can be rewritten and translated —"
+   ],
+   "5": [
+    "a translation back → accepted",
+    "REQUEST FAILS",
+    "RETURNS THE ECHO",
+    "first answer kept",
+    "→ the same final check",
+    "same echo back",
+    "→ the same final check",
+    "final check: still an echo + wrong script",
+    "→ FAILED · no insert",
+    "Text can be rewritten and translated —"
+   ]
+  }
+ },
+ "rewritePhone": {
+  "label": "rewrite phone",
+  "phases": {
+   "0": [],
+   "1": [],
+   "2": [],
+   "3": [
+    "REQUEST FAILS",
+    "RETURNS THE ECHO"
+   ],
+   "4": [
+    "a translation back → accepted",
+    "REQUEST FAILS",
+    "RETURNS THE ECHO",
+    "first answer kept → same check",
+    "same echo → same check"
+   ],
+   "5": [
+    "a translation back → accepted",
+    "REQUEST FAILS",
+    "RETURNS THE ECHO",
+    "first answer kept → same check",
+    "same echo → same check",
+    "final check: echo + wrong script",
+    "→ FAILED · no insert"
+   ]
+  }
+ },
+ "composeDesktop": {
+  "label": "compose desk",
+  "phases": {
+   "0": [],
+   "1": [],
+   "2": [],
+   "3": [
+    "RETRY REQUEST FAILS",
+    "first answer kept"
+   ],
+   "4": [
+    "RETRY REQUEST FAILS",
+    "first answer kept",
+    "same final check → FAILED · no insert",
+    "same final check → FAILED · no insert"
+   ],
+   "5": [
+    "RETRY REQUEST FAILS",
+    "first answer kept",
+    "same final check → FAILED · no insert",
+    "same final check → FAILED · no insert",
+    "THE REQUEST DID NOT FINISH"
+   ],
+   "6": [
+    "RETRY REQUEST FAILS",
+    "first answer kept",
+    "same final check → FAILED · no insert",
+    "same final check → FAILED · no insert",
+    "THE REQUEST DID NOT FINISH",
+    "FAILED · NO INSERT"
+   ],
+   "7": [
+    "RETRY REQUEST FAILS",
+    "first answer kept",
+    "same final check → FAILED · no insert",
+    "same final check → FAILED · no insert",
+    "THE REQUEST DID NOT FINISH",
+    "FAILED · NO INSERT"
+   ]
+  }
+ },
+ "composePhone": {
+  "label": "compose phone",
+  "phases": {
+   "0": [],
+   "1": [],
+   "2": [],
+   "3": [
+    "RETRY REQUEST FAILS",
+    "first answer kept"
+   ],
+   "4": [
+    "RETRY REQUEST FAILS",
+    "first answer kept",
+    "same final check → FAILED · no insert",
+    "same final check → FAILED · no insert"
+   ],
+   "5": [
+    "RETRY REQUEST FAILS",
+    "first answer kept",
+    "same final check → FAILED · no insert",
+    "same final check → FAILED · no insert",
+    "THE REQUEST DID NOT FINISH"
+   ],
+   "6": [
+    "RETRY REQUEST FAILS",
+    "first answer kept",
+    "same final check → FAILED · no insert",
+    "same final check → FAILED · no insert",
+    "THE REQUEST DID NOT FINISH",
+    "FAILED · NO INSERT"
+   ],
+   "7": [
+    "RETRY REQUEST FAILS",
+    "first answer kept",
+    "same final check → FAILED · no insert",
+    "same final check → FAILED · no insert",
+    "THE REQUEST DID NOT FINISH",
+    "FAILED · NO INSERT"
+   ]
+  }
+ }
+}

@@ -300,8 +300,8 @@ Public baseline: same as Step 1.
 
 ### On the stage
 
-- The stage builds in order on one answer slot per card: the Translate echo, the slot clearing while the strict retry runs, the slot returning the same echo with its evidence and the `FAILED` exit, then the Rewrite failure and its `FAILED` exit.
-- The left card covers selected `Translate`. The answer slot first repeats “Good morning.”, so Voxt sends one `STRICT` request. The slot clears during that request, then the new answer arrives and is still an echo; positive language-mismatch evidence exists, so the session ends `FAILED` without insertion. This is the returned-echo exit; the other exit of the same retry is labeled on the card: if the strict request itself fails, the first answer stays.
+- The stage builds in order on one answer slot per card: the Translate echo, the slot clearing while the strict retry runs, then two branch rows — the retry returns the same echo with wrong-language evidence, and the retry request fails and keeps the first answer. Both rows reach the same final echo-and-script check and `FAILED`. Then the Rewrite failure and its `FAILED` exit.
+- The left card covers selected `Translate`. The answer slot first repeats “Good morning.”, so Voxt sends one `STRICT` request. The slot clears during that request. The card then shows the retry's two failure branches. In the returned-echo branch the new answer is still an echo; in the request-error branch the first answer is kept. Both carry into the same final check, and with positive wrong-language evidence both end `FAILED` without insertion. Keeping the first answer is not a separate terminal delivery.
 - The right card covers an ordinary `Rewrite` request failure. “Make it shorter.” is an instruction rather than deliverable content, so the raw-speech fallback count is 0 and Voxt inserts nothing.
 - Both paths are constructed. Spoken `Translate` has separate skip and timeout exits, so the left card does not describe every translation failure.
 
@@ -329,7 +329,7 @@ These counts describe different mechanisms. Adding them would not produce a mean
 
 `Untranslated` checks normalized source repetition, an unparenthesized whole source beside a translation, and script evidence. Parenthesized original names, language-neutral names, numbers and ambiguous Latin text have exceptions or insufficient evidence.
 
-If the strict request itself fails, Voxt keeps the first answer. A hard `ErrNotTranslated` failure requires both a final suspected echo and positive evidence from `LanguageMismatch`. This heuristic does not measure overall translation quality.
+If the strict request itself fails, Voxt keeps the first answer; if it succeeds it replaces the answer. Either way the same final check runs. A hard `ErrNotTranslated` failure requires both a final suspected echo and positive evidence from `LanguageMismatch`, so for this Latin source into Chinese both branches fail. A retained first answer with no positive evidence would be accepted. This heuristic does not measure overall translation quality.
 
 ### Other failure exits
 
@@ -345,7 +345,7 @@ A failure blocks delivery, but a successful response can still be incomplete. Th
 
 Public baseline: same as Step 1.
 
-- Strict echo retry, retention of the first answer and the final failure condition: `Voxt/internal/session/write.go:219-265`.
+- Strict echo retry, the two branches, and the shared final failure condition: `Voxt/internal/session/write.go:222-230,262-266`.
 - Echo and language-mismatch heuristics: `Voxt/internal/compose/translate.go:40-79,136-187`.
 - Spoken Translate skip, timeout and other write failures: `Voxt/internal/session/write.go:156-164,184-187,239-286,418-430`.
 

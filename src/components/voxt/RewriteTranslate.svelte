@@ -62,11 +62,11 @@
     en: 'The picture builds in order: a card whose answer grows word by word from I to I can come Friday, at 3 pm. and is complete before the insert panel appears. A panel is a table of what you gave and the answer: nothing typed or spoken sends nothing; a selection only sends nothing; an earlier turn only sends nothing; a selection plus typed or spoken gets plain text; typed plus spoken with no selection gets plain text; an earlier turn plus typed or spoken gets plain text; typed only or spoke only, with nothing selected and no earlier turn, gets a titled card. A strip shows a follow-up replaying the earlier turns, an insert strip says the original app is activated first and the answer pasted there, and three lines add the full-screen panel, the repeated checks and a failure staying in the card.',
     zh: '画面按顺序形成：一张卡片里答案一段一段长出来，从 I 长到 I can come Friday, at 3 pm.，长完整之后才出现插入面板。一个面板是一张「你给了什么 → 答案」的表：没补打也没说话，不发；只有选区，不发；只有上一轮，不发；有选区、又有补打或说话，是纯文本；补打又说话、没选区，是纯文本；有上一轮、又有补打或说话，是纯文本；只补打或只说话、没选区、没上一轮，是带标题的卡。一条带子展示追问会重放之前的轮次，插入条说先激活原来的 app 再把答案粘贴进去，最后三行补充全屏时的面板、插入前再跑一遍检查和失败留在卡片里。',
   }, {
-    en: 'The picture builds in order: two entry rows, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the right entry the selected source, see you tomorrow, first comes back unchanged and the equality check rejects it as untranslated, and a check panel lists three signs an answer looks untranslated — the answer is the source again, the whole source sits unbracketed beside its translation (a name kept in brackets is fine), or it is mostly in the wrong script. The signs are for a source in another script; a source already written in the target script, such as Chinese into Chinese, is never judged. It also says the 〈指令〉 tags are not a sign: a normal translation inside is accepted, an echo still retries. A Strict retry then asks again, the answer becomes 明天见, and a strip shows the same retry\'s two outcomes: a failed request keeps the first answer, while a request that returns the same echo with wrong-language evidence ends Failed and inserts nothing. The closing question asks how one spoken trigger types a whole saved passage.',
-    zh: '画面按顺序形成：两行入口，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。右边入口先显示选中的原文 see you tomorrow，第一次答案原样返回、相等检查判定没译而拒绝它，一个检查面板列出答案看着没译的三种迹象：答案和原文一样；原文整段不带括号地摆在译文旁边（像 谷歌（Google）这样带括号留下的名字不算）；或者大部分不是目标文字。这些迹象只对「原文是另一种文字」成立；原文已经是目标文字（如中文译中文）就不判。面板还说〈指令〉标签不是迹象：正常 → 接受，重复 → 再问。接着 Strict 重试再问一次，答案变成 明天见，一条带子写出同一个重试的两种结果：请求失败就保留第一个答案；请求回的还是同样的回显、并带语言不正确的证据，就以 Failed 结束、不插入。收尾问题问一句暗号怎样打出存好的一整段。',
+    en: 'The picture builds in order: two entry rows, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the right entry the selected source, see you tomorrow, first comes back unchanged and the equality check rejects it as untranslated, and a check panel lists three signs an answer looks untranslated — the answer is the source again, the whole source sits unbracketed beside its translation (a name kept in brackets is fine), or it is mostly in the wrong script. The signs are for a source in another script; a source already written in the target script, such as Chinese into Chinese, is never judged. It also says the 〈指令〉 tags are not a sign: a normal translation inside is accepted, an echo still retries. A Strict retry then asks again, the answer becomes 明天见, and a branch strip shows the same retry failing two ways: a failed request keeps the first answer, and a returned echo keeps the same echo; both then reach the same final echo-and-script check, which ends Failed and inserts nothing for this Chinese target. The closing question asks how one spoken trigger types a whole saved passage.',
+    zh: '画面按顺序形成：两行入口，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。右边入口先显示选中的原文 see you tomorrow，第一次答案原样返回、相等检查判定没译而拒绝它，一个检查面板列出答案看着没译的三种迹象：答案和原文一样；原文整段不带括号地摆在译文旁边（像 谷歌（Google）这样带括号留下的名字不算）；或者大部分不是目标文字。这些迹象只对「原文是另一种文字」成立；原文已经是目标文字（如中文译中文）就不判。面板还说〈指令〉标签不是迹象：正常 → 接受，重复 → 再问。接着 Strict 重试再问一次，答案变成 明天见，一条分支带画出同一个重试的两种失败：请求失败保留第一个答案，重试又回同样的回显；两者都进同一道最后的回显和文字检查，对这个中文目标都以 Failed 结束、不插入。收尾问题问一句暗号怎样打出存好的一整段。',
     phone: {
-      en: 'The picture builds in order: two entry rows stacked, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the lower entry the selected source, see you tomorrow, first comes back unchanged and the equality check rejects it as untranslated, and a check panel lists three signs an answer looks untranslated — the answer is the source again, the whole source sits unbracketed beside its translation (a name kept in brackets is fine), or it is mostly in the wrong script. The signs are for a source in another script; a source already written in the target script, such as Chinese into Chinese, is never judged. It also says the 〈指令〉 tags are not a sign: a normal translation inside is accepted, an echo still retries. A Strict retry then asks again, the answer becomes 明天见, and a strip shows the same retry\'s two outcomes: a failed request keeps the first answer, while a request that returns the same echo with wrong-language evidence ends Failed and inserts nothing. The closing question asks how one spoken trigger types a whole saved passage.',
-      zh: '画面按顺序形成：两行入口上下排开，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。下方入口先显示选中的原文 see you tomorrow，第一次答案原样返回、相等检查判定没译而拒绝它，一个检查面板列出答案看着没译的三种迹象：答案和原文一样；原文整段不带括号地摆在译文旁边（像 谷歌（Google）这样带括号留下的名字不算）；或者大部分不是目标文字。这些迹象只对「原文是另一种文字」成立；原文已经是目标文字（如中文译中文）就不判。面板还说〈指令〉标签不是迹象：正常 → 接受，重复 → 再问。接着 Strict 重试再问一次，答案变成 明天见，一条带子写出同一个重试的两种结果：请求失败就保留第一个答案；请求回的还是同样的回显、并带语言不正确的证据，就以 Failed 结束、不插入。收尾问题问一句暗号怎样打出存好的一整段。',
+      en: 'The picture builds in order: two entry rows stacked, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the lower entry the selected source, see you tomorrow, first comes back unchanged and the equality check rejects it as untranslated, and a check panel lists three signs an answer looks untranslated — the answer is the source again, the whole source sits unbracketed beside its translation (a name kept in brackets is fine), or it is mostly in the wrong script. The signs are for a source in another script; a source already written in the target script, such as Chinese into Chinese, is never judged. It also says the 〈指令〉 tags are not a sign: a normal translation inside is accepted, an echo still retries. A Strict retry then asks again, the answer becomes 明天见, and a branch strip shows the same retry failing two ways: a failed request keeps the first answer, and a returned echo keeps the same echo; both then reach the same final echo-and-script check, which ends Failed and inserts nothing for this Chinese target. The closing question asks how one spoken trigger types a whole saved passage.',
+      zh: '画面按顺序形成：两行入口上下排开，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。下方入口先显示选中的原文 see you tomorrow，第一次答案原样返回、相等检查判定没译而拒绝它，一个检查面板列出答案看着没译的三种迹象：答案和原文一样；原文整段不带括号地摆在译文旁边（像 谷歌（Google）这样带括号留下的名字不算）；或者大部分不是目标文字。这些迹象只对「原文是另一种文字」成立；原文已经是目标文字（如中文译中文）就不判。面板还说〈指令〉标签不是迹象：正常 → 接受，重复 → 再问。接着 Strict 重试再问一次，答案变成 明天见，一条分支带画出同一个重试的两种失败：请求失败保留第一个答案，重试又回同样的回显；两者都进同一道最后的回显和文字检查，对这个中文目标都以 Failed 结束、不插入。收尾问题问一句暗号怎样打出存好的一整段。',
     },
   }];
   let step = $state(0);
@@ -89,10 +89,10 @@
   };
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [706, 886, 766, 746, 876, 806] : [560, 560, 560, 560, 560, 596])[step]);
-  const LP_PHONE = [602, 842, 722, 702, 832, 762];
+  const H = $derived((phone ? [706, 886, 766, 746, 876, 850] : [560, 560, 560, 560, 560, 668])[step]);
+  const LP_PHONE = [602, 842, 722, 702, 832, 760];
 
-  const PHASE_COUNTS = [5, 9, 5, 5, 5, 5];
+  const PHASE_COUNTS = [5, 9, 5, 5, 5, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -119,14 +119,14 @@
     [{ x: 15, y: 58, w: 270, h: 104 }, { x: 30, y: 204, w: 240, h: 60 }, { x: 30, y: 268, w: 240, h: 128 }, { x: 30, y: 408, w: 240, h: 88 }, { x: 15, y: 528, w: 270, h: 76 }],
     [{ x: 15, y: 58, w: 270, h: 204 }, { x: 15, y: 272, w: 270, h: 64 }, { x: 15, y: 392, w: 270, h: 64 }, { x: 15, y: 468, w: 270, h: 64 }, { x: 15, y: 548, w: 270, h: 64 }],
     [{ x: 15, y: 58, w: 270, h: 150 }, { x: 15, y: 218, w: 270, h: 230 }, { x: 15, y: 462, w: 270, h: 90 }, { x: 15, y: 58, w: 270, h: 150 }, { x: 15, y: 568, w: 270, h: 80 }],
-    [{ x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 572, w: 270, h: 64 }],
+    [{ x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 58, w: 270, h: 240 }, { x: 15, y: 566, w: 270, h: 200 }],
   ] : [
     [{ x: 20, y: 70, w: 320, h: 200 }, { x: 380, y: 70, w: 320, h: 200 }, { x: 160, y: 306, w: 400, h: 52 }, { x: 130, y: 384, w: 460, h: 46 }, { x: 20, y: 456, w: 680, h: 44 }],
     [{ x: 20, y: 68, w: 680, h: 168 }, { x: 20, y: 68, w: 330, h: 168 }, { x: 370, y: 68, w: 330, h: 168 }, { x: 20, y: 248, w: 680, h: 40 }, { x: 36, y: 338, w: 152, h: 54 }, { x: 202, y: 338, w: 152, h: 54 }, { x: 368, y: 338, w: 152, h: 54 }, { x: 534, y: 338, w: 152, h: 54 }, { x: 20, y: 468, w: 680, h: 44 }],
     [{ x: 20, y: 110, w: 170, h: 164 }, { x: 250, y: 106, w: 430, h: 56 }, { x: 250, y: 172, w: 430, h: 120 }, { x: 250, y: 316, w: 430, h: 56 }, { x: 20, y: 462, w: 680, h: 56 }],
     [{ x: 20, y: 86, w: 300, h: 224 }, { x: 380, y: 150, w: 320, h: 120 }, { x: 20, y: 380, w: 680, h: 44 }, { x: 20, y: 436, w: 680, h: 44 }, { x: 20, y: 430, w: 680, h: 80 }],
     [{ x: 20, y: 70, w: 330, h: 190 }, { x: 370, y: 70, w: 330, h: 190 }, { x: 20, y: 280, w: 680, h: 60 }, { x: 20, y: 70, w: 330, h: 190 }, { x: 20, y: 356, w: 680, h: 60 }],
-    [{ x: 370, y: 70, w: 330, h: 150 }, { x: 370, y: 70, w: 330, h: 150 }, { x: 370, y: 70, w: 330, h: 150 }, { x: 370, y: 70, w: 330, h: 150 }, { x: 20, y: 420, w: 680, h: 51 }],
+    [{ x: 370, y: 70, w: 330, h: 150 }, { x: 370, y: 70, w: 330, h: 150 }, { x: 370, y: 70, w: 330, h: 150 }, { x: 370, y: 70, w: 330, h: 150 }, { x: 370, y: 70, w: 330, h: 150 }, { x: 20, y: 414, w: 680, h: 158 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -170,14 +170,16 @@
     sourceLine,
     sourceLine,
     translated,
-  ][Math.min(phase, 4)]);
+    translated,
+  ][Math.min(phase, 5)]);
   const translateStatus = $derived([
     t('waiting for the answer', '等答案'),
     t('answer = the source?', '答案和原文一样？'),
     t('same as the source → rejected', '和原文一样 → 拒绝'),
     t('Strict retry · asking again', 'Strict 重试 · 再问一次'),
-    t('translated ✓', '译好了 ✓'),
-  ][Math.min(phase, 4)]);
+    t('a translation back → accepted', '译回来了 → 接受'),
+    t('a translation back → accepted', '译回来了 → 接受'),
+  ][Math.min(phase, 5)]);
 
   // Step 2's clipboard: the snapshot value, the copied selection, then the
   // old value put back. The line reports the value at each phase.
@@ -652,15 +654,29 @@
             <text x="58" y="384" class="detail">{t('it is mostly in the wrong script · 〈指令〉tags are not a sign · normal → accept, echo → retry', '大部分不是目标文字 · 〈指令〉标签不是迹象 · 正常 → 接受，重复 → 再问')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="20" y="420" width="680" height="74" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" data-role="retry" />
-            <text x="40" y="442" class="label blue">{t('same Strict retry · two outcomes', '同一个 Strict 重试 · 两种结果')}</text>
-            <text x="40" y="462" class="detail">{t('request fails → the first answer stays', '请求失败 → 保留第一个答案')}</text>
-            <text x="40" y="482" class="detail">{t('returns the same echo → wrong language → Failed · nothing inserted', '又回同样的回显 → 语言不对 → Failed · 不插入')}</text>
+            <text x={W / 2} y="434" text-anchor="middle" class="label blue">{t('one Strict retry · two failure branches', '同一个 Strict 重试 · 两条失败分支')}</text>
+            <rect x="20" y="444" width="330" height="66" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
+            <text x="40" y="466" class="label">{t('REQUEST FAILS', '请求失败')}</text>
+            <rect x="370" y="444" width="330" height="66" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
+            <text x="390" y="466" class="label">{t('RETURNS THE ECHO', '又回同样的回显')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="516" text-anchor="middle" class="cut">{t('Text can be rewritten and translated —', '文字能改、能译 ——')}</text>
-            <text x={W / 2} y="538" text-anchor="middle" class="cut">{t('how does one spoken trigger', '说一句暗号，')}</text>
-            <text x={W / 2} y="560" text-anchor="middle" class="cut">{t('type a whole saved passage?', '怎样打出存好的一整段？')}</text>
+            <text x="40" y="488" class="detail">{t('first answer kept', '第一个答案留着')}</text>
+            <text x="40" y="504" class="detail">{t('→ the same final check', '→ 同一道最后检查')}</text>
+            <text x="390" y="488" class="detail">{t('same echo back', '同样的回显')}</text>
+            <text x="390" y="504" class="detail">{t('→ the same final check', '→ 同一道最后检查')}</text>
+          {/if}
+          {#if phase >= 5}
+            <line x1="185" y1="510" x2="300" y2="524" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
+            <line x1="535" y1="510" x2="420" y2="524" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
+            <rect x="150" y="524" width="420" height="44" rx="10" fill="var(--eos-soft)" stroke="var(--eos)" stroke-width="2" />
+            <text x="360" y="545" text-anchor="middle" class="detail">{t('final check: still an echo + wrong script', '最后检查：还是回显 + 文字不对')}</text>
+            <text x="360" y="563" text-anchor="middle" class="label" fill="var(--eos)">{t('→ FAILED · no insert', '→ FAILED · 不插入')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x={W / 2} y="596" text-anchor="middle" class="cut">{t('Text can be rewritten and translated —', '文字能改、能译 ——')}</text>
+            <text x={W / 2} y="618" text-anchor="middle" class="cut">{t('how does one spoken trigger', '说一句暗号，')}</text>
+            <text x={W / 2} y="640" text-anchor="middle" class="cut">{t('type a whole saved passage?', '怎样打出存好的一整段？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/session/write.go; internal/compose/translate.go.', '出处：internal/session/write.go；internal/compose/translate.go。')}</text>
         {:else}
@@ -690,15 +706,26 @@
             <text x="30" y="538" class="detail">{t('tags: normal → accept, echo → retry', '标签：正常 → 接受，重复 → 再问')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="15" y="572" width="270" height="76" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" data-role="retry" />
-            <text x="30" y="594" class="label blue">{t('same Strict retry · two outcomes', '同一个 Strict 重试 · 两种结果')}</text>
-            <text x="30" y="614" class="detail">{t('request fails → first answer stays', '请求失败 → 保留第一个答案')}</text>
-            <text x="30" y="632" class="detail">{t('same echo back → wrong language → Failed', '又回同样的回显 → 语言不对 → Failed')}</text>
+            <text x={W / 2} y="576" text-anchor="middle" class="label blue">{t('one Strict retry · two failure branches', '同一个 Strict 重试 · 两条失败分支')}</text>
+            <rect x="15" y="584" width="270" height="52" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
+            <text x="28" y="604" class="label">{t('REQUEST FAILS', '请求失败')}</text>
+            <rect x="15" y="644" width="270" height="52" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
+            <text x="28" y="664" class="label">{t('RETURNS THE ECHO', '又回同样的回显')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="668" text-anchor="middle" class="cut">{t('Text can be rewritten —', '文字能改、能译 ——')}</text>
-            <text x={W / 2} y="690" text-anchor="middle" class="cut">{t('how does one spoken trigger', '说一句暗号，')}</text>
-            <text x={W / 2} y="712" text-anchor="middle" class="cut">{t('type a saved passage?', '怎样打出存好的一整段？')}</text>
+            <text x="28" y="623" class="detail">{t('first answer kept → same check', '第一个答案留着 → 同一道检查')}</text>
+            <text x="28" y="683" class="detail">{t('same echo → same check', '同样的回显 → 同一道检查')}</text>
+          {/if}
+          {#if phase >= 5}
+            <line x1="150" y1="696" x2="150" y2="708" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
+            <rect x="15" y="706" width="270" height="52" rx="10" fill="var(--eos-soft)" stroke="var(--eos)" stroke-width="2" />
+            <text x="28" y="726" class="detail">{t('final check: echo + wrong script', '最后检查：回显 + 文字不对')}</text>
+            <text x="28" y="746" class="label" fill="var(--eos)">{t('→ FAILED · no insert', '→ FAILED · 不插入')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x={W / 2} y="784" text-anchor="middle" class="cut">{t('Text can be rewritten —', '文字能改、能译 ——')}</text>
+            <text x={W / 2} y="806" text-anchor="middle" class="cut">{t('how does one spoken trigger', '说一句暗号，')}</text>
+            <text x={W / 2} y="828" text-anchor="middle" class="cut">{t('type a saved passage?', '怎样打出存好的一整段？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: write.go; translate.go.', '出处：write.go；translate.go。')}</text>
         {/if}
