@@ -165,7 +165,7 @@ Public baseline: same as Step 1.
 
 > **In one line:** When a file upload exceeds its limit, `SplitPCM` finds the quietest 100 ms in the current piece's last quarter and cuts inside a pause.
 
-**Version bridge.** This chapter pins `sglang-omni@0e641996a0c2`, and the stage keeps that snapshot: `SplitPCM` walks its 100 ms windows from the limit backward and compares with a strict `<`, so the first window scanned wins a tie — 8.7 s at energy 9 beats 8.6 s at 9 — and the cut is the winner's middle, 8.75 s. Current `origin/main` cuts with `vad.Quietest` instead (`Voxt/internal/vad/cut.go:29-47`, since `8d752b6622`, 2026-12-08): it walks the same windows forward from the search range's start, with the same strict `<`. With this step's probes the forward walk meets 8.6 s first, so the tie keeps 8.6 s and the cut is 8.65 s. The stage, caption and numbers below still show the snapshot's 8.7 s and 8.75 s; 8.6 s and 8.65 s are what current code picks and are not drawn.
+**Version bridge.** This chapter pins `sglang-omni@0e641996a0c2`, and the stage keeps that snapshot: `SplitPCM` walks its 100 ms windows on a 50 ms grid from the limit backward and compares with a strict `<`, so the first window scanned wins a tie — 8.7 s at energy 9 beats 8.6 s at 9 — and the cut is the winner's middle, 8.75 s. Current `origin/main` cuts with `vad.Quietest` instead (`Voxt/internal/vad/cut.go:29-47`, since `8d752b6622`, 2026-12-08): it slides the same 100 ms window forward one sample at a time from the search range's start (`cut.go:39-45`), keeps the first window on a tie with the same strict `<`, and cuts at that window's middle (`Voxt/internal/asr/split.go:26-33`). On the public ten-second fixture that first fully quiet window starts at 8.5 s, so the current cut is 8.55 s, not the pinned 8.75 s; the six representative probes drawn above sit on the pinned 50 ms grid and say nothing about the sample offsets between them. The stage, caption and numbers below keep the snapshot's 8.7 s and 8.75 s; 8.55 s is what current code cuts and is not drawn.
 
 ### On the stage
 
@@ -225,7 +225,7 @@ The split preserves all sound and makes each piece uploadable. Next, the pieces 
 Public baseline: same as Step 1. The version bridge above names both sides: pinned `0e641996a0c2` and the current cut's commit `8d752b6622`.
 
 - Last-quarter search, 100 ms quiet window and split loop at the pin: `Voxt/internal/asr/split.go:12-45`.
-- Current forward scan and its strict `<` tie rule: `Voxt/internal/vad/cut.go:29-47`; current call site: `Voxt/internal/asr/split.go:20-33`.
+- Current per-sample forward scan (`off` advances one sample) and its strict `<` tie rule: `Voxt/internal/vad/cut.go:29-47`, loop at `:39-45`; current call site: `Voxt/internal/asr/split.go:26-33`. The 8.55 s result was measured by running the current `SplitPCM` and `vad.Quietest` on the public fixture (same code at `origin/main@44ce1393c9`).
 - Ten-second, nine-second-limit and 8.5-second-pause test: `Voxt/internal/asr/split_test.go:13-33`.
 - WAV-header allowance and piece-transcription entry: `Voxt/internal/asr/split.go:47-65`.
 
@@ -236,7 +236,7 @@ Public baseline: same as Step 1. The version bridge above names both sides: pinn
 ### On the stage
 
 - Piece one returns “Good” before piece two returns “morning.” The code waits for each result before starting the next, so recognition cannot reorder them.
-- The same two waveform rows from Step 4, split at the same cut into the same two bar sets, are the two pieces; each row's bars turn into its own text in place, and both texts stay in their rows. The join bar below repeats them as `Good` plus one inserted space plus `morning.`, then shows the joined text `Good morning.` The space between them is the one inserted space.
+- The same two waveform rows from Step 4, split at the same cut into the same two bar sets, are the two pieces; each row's bars turn into its own text in place; both texts then move into the join bar below, which repeats them as `Good` plus one inserted space plus `morning.`, then shows the joined text `Good morning.` The final frame keeps each piece labelled in its row (`PIECE 1 · 0 s → pause · “Good”`, `PIECE 2 · pause → 10 s · “morning.”`), so the two source texts stay readable after the move. The space between them is the one inserted space.
 - `JoinText` combines non-empty text in recording order. It does not reorder the words or recognise the audio again.
 - English uses spaces between words, so this boundary receives one space and becomes “Good morning.”
 - Orange marks the joined text. It is the file recognition's final text, not a replaceable streaming draft from Step 3.

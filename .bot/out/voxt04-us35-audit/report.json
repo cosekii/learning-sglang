@@ -1796,13 +1796,12 @@
           "counter": "05 / 08",
           "draftSlot": [],
           "draftTexts": [
-            "“Good”",
             "“Good” + 1 space + “morning.”",
             "“Good morning.”"
           ],
           "keyTexts": [
-            "PIECE 1 · 0 s → pause",
-            "PIECE 2 · pause → 10 s",
+            "PIECE 1 · 0 s → pause · “Good”",
+            "PIECE 2 · pause → 10 s · “morning.”",
             "JOINED FINAL TEXT · +1 SPACE",
             "“Good” + 1 space + “morning.”",
             "“Good morning.”",
@@ -3614,13 +3613,12 @@
           "counter": "05 / 08",
           "draftSlot": [],
           "draftTexts": [
-            "“Good”",
             "“Good” + 1 space + “morning.”",
             "“Good morning.”"
           ],
           "keyTexts": [
-            "PIECE 1 · 0 s → pause",
-            "PIECE 2 · pause → 10 s",
+            "PIECE 1 · 0 s → pause · “Good”",
+            "PIECE 2 · pause → 10 s · “morning.”",
             "JOINED FINAL TEXT · +1 SPACE",
             "“Good” + 1 space + “morning.”",
             "“Good morning.”",
@@ -5424,13 +5422,12 @@
           "counter": "05 / 08",
           "draftSlot": [],
           "draftTexts": [
-            "“Good”",
             "“Good” + 1 个空格 + “morning.”",
             "“Good morning.”"
           ],
           "keyTexts": [
-            "第 1 块 · 0 秒 → 停顿",
-            "第 2 块 · 停顿 → 10 秒",
+            "第 1 块 · 0 秒 → 停顿 · “Good”",
+            "第 2 块 · 停顿 → 10 秒 · “morning.”",
             "合并后的文字 · 补 1 个空格",
             "“Good” + 1 个空格 + “morning.”",
             "“Good morning.”"
@@ -7233,13 +7230,12 @@
           "counter": "05 / 08",
           "draftSlot": [],
           "draftTexts": [
-            "“Good”",
             "“Good” + 1 个空格 + “morning.”",
             "“Good morning.”"
           ],
           "keyTexts": [
-            "第 1 块 · 0 秒 → 停顿",
-            "第 2 块 · 停顿 → 10 秒",
+            "第 1 块 · 0 秒 → 停顿 · “Good”",
+            "第 2 块 · 停顿 → 10 秒 · “morning.”",
             "合并后的文字 · 补 1 个空格",
             "“Good” + 1 个空格 + “morning.”",
             "“Good morning.”"
@@ -9042,13 +9038,12 @@
           "counter": "05 / 08",
           "draftSlot": [],
           "draftTexts": [
-            "“Good”",
             "“Good” + 1 个空格 + “morning.”",
             "“Good morning.”"
           ],
           "keyTexts": [
-            "第 1 块 · 0 秒 → 停顿",
-            "第 2 块 · 停顿 → 10 秒",
+            "第 1 块 · 0 秒 → 停顿 · “Good”",
+            "第 2 块 · 停顿 → 10 秒 · “morning.”",
             "合并后的文字 · 补 1 个空格",
             "“Good” + 1 个空格 + “morning.”",
             "“Good morning.”"
@@ -10851,13 +10846,12 @@
           "counter": "05 / 08",
           "draftSlot": [],
           "draftTexts": [
-            "“Good”",
             "“Good” + 1 个空格 + “morning.”",
             "“Good morning.”"
           ],
           "keyTexts": [
-            "第 1 块 · 0 秒 → 停顿",
-            "第 2 块 · 停顿 → 10 秒",
+            "第 1 块 · 0 秒 → 停顿 · “Good”",
+            "第 2 块 · 停顿 → 10 秒 · “morning.”",
             "合并后的文字 · 补 1 个空格",
             "“Good” + 1 个空格 + “morning.”",
             "“Good morning.”"
@@ -10902,9 +10896,8 @@
       "mode": "reduced",
       "minFont": 11.076,
       "keyTexts": [
-        "PIECE 1 · 0 s → pause",
-        "PIECE 2 · pause → 10 s",
-        "“Good”",
+        "PIECE 1 · 0 s → pause · “Good”",
+        "PIECE 2 · pause → 10 s · “morning.”",
         "JOINED FINAL TEXT · +1 SPACE",
         "“Good” + 1 space + “morning.”",
         "“Good morning.”",
@@ -10943,9 +10936,8 @@
       "mode": "reduced",
       "minFont": 11.076,
       "keyTexts": [
-        "PIECE 1 · 0 s → pause",
-        "PIECE 2 · pause → 10 s",
-        "“Good”",
+        "PIECE 1 · 0 s → pause · “Good”",
+        "PIECE 2 · pause → 10 s · “morning.”",
         "JOINED FINAL TEXT · +1 SPACE",
         "“Good” + 1 space + “morning.”",
         "“Good morning.”",
@@ -10983,9 +10975,8 @@
       "mode": "reduced",
       "minFont": 11.915,
       "keyTexts": [
-        "第 1 块 · 0 秒 → 停顿",
-        "第 2 块 · 停顿 → 10 秒",
-        "“Good”",
+        "第 1 块 · 0 秒 → 停顿 · “Good”",
+        "第 2 块 · 停顿 → 10 秒 · “morning.”",
         "合并后的文字 · 补 1 个空格",
         "“Good” + 1 个空格 + “morning.”",
         "“Good morning.”"
@@ -11022,9 +11013,8 @@
       "mode": "reduced",
       "minFont": 11.915,
       "keyTexts": [
-        "第 1 块 · 0 秒 → 停顿",
-        "第 2 块 · 停顿 → 10 秒",
-        "“Good”",
+        "第 1 块 · 0 秒 → 停顿 · “Good”",
+        "第 2 块 · 停顿 → 10 秒 · “morning.”",
         "合并后的文字 · 补 1 个空格",
         "“Good” + 1 个空格 + “morning.”",
         "“Good morning.”"
@@ -11061,9 +11051,8 @@
       "mode": "reduced",
       "minFont": 12.936,
       "keyTexts": [
-        "第 1 块 · 0 秒 → 停顿",
-        "第 2 块 · 停顿 → 10 秒",
-        "“Good”",
+        "第 1 块 · 0 秒 → 停顿 · “Good”",
+        "第 2 块 · 停顿 → 10 秒 · “morning.”",
         "合并后的文字 · 补 1 个空格",
         "“Good” + 1 个空格 + “morning.”",
         "“Good morning.”"
@@ -11100,15 +11089,356 @@
       "mode": "reduced",
       "minFont": 12.936,
       "keyTexts": [
-        "第 1 块 · 0 秒 → 停顿",
-        "第 2 块 · 停顿 → 10 秒",
-        "“Good”",
+        "第 1 块 · 0 秒 → 停顿 · “Good”",
+        "第 2 块 · 停顿 → 10 秒 · “morning.”",
         "合并后的文字 · 补 1 个空格",
         "“Good” + 1 个空格 + “morning.”",
         "“Good morning.”"
       ],
       "overlaps": [],
       "outOfBounds": [],
+      "problems": []
+    },
+    {
+      "view": "en-360",
+      "lang": "en",
+      "width": 360,
+      "entry": "direct",
+      "step": 4,
+      "mode": "drawer",
+      "drawer": {
+        "isOpen": true,
+        "panelRect": {
+          "left": 0,
+          "right": 360
+        },
+        "expanded": "true",
+        "inside": true,
+        "activeTag": "BUTTON",
+        "body": {
+          "left": 0,
+          "right": 360,
+          "width": 360
+        },
+        "scroll": {
+          "sw": 360,
+          "cw": 360,
+          "sh": 4998,
+          "ch": 395
+        },
+        "doc": {
+          "sw": 360,
+          "cw": 360,
+          "iw": 360
+        },
+        "katex": [
+          {
+            "left": 24,
+            "right": 336,
+            "width": 312
+          }
+        ],
+        "tables": [
+          {
+            "left": 24,
+            "right": 336,
+            "width": 312
+          },
+          {
+            "left": 24,
+            "right": 336,
+            "width": 312
+          }
+        ],
+        "headings": 6,
+        "bridge": true,
+        "textLen": 5870
+      },
+      "problems": []
+    },
+    {
+      "view": "en-390",
+      "lang": "en",
+      "width": 390,
+      "entry": "direct",
+      "step": 4,
+      "mode": "drawer",
+      "drawer": {
+        "isOpen": true,
+        "panelRect": {
+          "left": 0,
+          "right": 390
+        },
+        "expanded": "true",
+        "inside": true,
+        "activeTag": "BUTTON",
+        "body": {
+          "left": 0,
+          "right": 390,
+          "width": 390
+        },
+        "scroll": {
+          "sw": 390,
+          "cw": 390,
+          "sh": 4711,
+          "ch": 395
+        },
+        "doc": {
+          "sw": 390,
+          "cw": 390,
+          "iw": 390
+        },
+        "katex": [
+          {
+            "left": 24,
+            "right": 366,
+            "width": 342
+          }
+        ],
+        "tables": [
+          {
+            "left": 24,
+            "right": 366,
+            "width": 342
+          },
+          {
+            "left": 24,
+            "right": 366,
+            "width": 342
+          }
+        ],
+        "headings": 6,
+        "bridge": true,
+        "textLen": 5870
+      },
+      "problems": []
+    },
+    {
+      "view": "en-430",
+      "lang": "en",
+      "width": 430,
+      "entry": "direct",
+      "step": 4,
+      "mode": "drawer",
+      "drawer": {
+        "isOpen": true,
+        "panelRect": {
+          "left": 0,
+          "right": 430
+        },
+        "expanded": "true",
+        "inside": true,
+        "activeTag": "BUTTON",
+        "body": {
+          "left": 0,
+          "right": 430,
+          "width": 430
+        },
+        "scroll": {
+          "sw": 430,
+          "cw": 430,
+          "sh": 4207,
+          "ch": 395
+        },
+        "doc": {
+          "sw": 430,
+          "cw": 430,
+          "iw": 430
+        },
+        "katex": [
+          {
+            "left": 24,
+            "right": 406,
+            "width": 382
+          }
+        ],
+        "tables": [
+          {
+            "left": 24,
+            "right": 406,
+            "width": 382
+          },
+          {
+            "left": 24,
+            "right": 406,
+            "width": 382
+          }
+        ],
+        "headings": 6,
+        "bridge": true,
+        "textLen": 5870
+      },
+      "problems": []
+    },
+    {
+      "view": "zh-360",
+      "lang": "zh",
+      "width": 360,
+      "entry": "direct",
+      "step": 4,
+      "mode": "drawer",
+      "drawer": {
+        "isOpen": true,
+        "panelRect": {
+          "left": 0,
+          "right": 360
+        },
+        "expanded": "true",
+        "inside": true,
+        "activeTag": "BUTTON",
+        "body": {
+          "left": 0,
+          "right": 360,
+          "width": 360
+        },
+        "scroll": {
+          "sw": 360,
+          "cw": 360,
+          "sh": 3974,
+          "ch": 395
+        },
+        "doc": {
+          "sw": 360,
+          "cw": 360,
+          "iw": 360
+        },
+        "katex": [
+          {
+            "left": 24,
+            "right": 336,
+            "width": 312
+          }
+        ],
+        "tables": [
+          {
+            "left": 24,
+            "right": 336,
+            "width": 312
+          },
+          {
+            "left": 24,
+            "right": 336,
+            "width": 312
+          }
+        ],
+        "headings": 6,
+        "bridge": true,
+        "textLen": 2776
+      },
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "step": 4,
+      "mode": "drawer",
+      "drawer": {
+        "isOpen": true,
+        "panelRect": {
+          "left": 0,
+          "right": 390
+        },
+        "expanded": "true",
+        "inside": true,
+        "activeTag": "BUTTON",
+        "body": {
+          "left": 0,
+          "right": 390,
+          "width": 390
+        },
+        "scroll": {
+          "sw": 390,
+          "cw": 390,
+          "sh": 3687,
+          "ch": 395
+        },
+        "doc": {
+          "sw": 390,
+          "cw": 390,
+          "iw": 390
+        },
+        "katex": [
+          {
+            "left": 24,
+            "right": 366,
+            "width": 342
+          }
+        ],
+        "tables": [
+          {
+            "left": 24,
+            "right": 366,
+            "width": 342
+          },
+          {
+            "left": 24,
+            "right": 366,
+            "width": 342
+          }
+        ],
+        "headings": 6,
+        "bridge": true,
+        "textLen": 2776
+      },
+      "problems": []
+    },
+    {
+      "view": "zh-430",
+      "lang": "zh",
+      "width": 430,
+      "entry": "direct",
+      "step": 4,
+      "mode": "drawer",
+      "drawer": {
+        "isOpen": true,
+        "panelRect": {
+          "left": 0,
+          "right": 430
+        },
+        "expanded": "true",
+        "inside": true,
+        "activeTag": "BUTTON",
+        "body": {
+          "left": 0,
+          "right": 430,
+          "width": 430
+        },
+        "scroll": {
+          "sw": 430,
+          "cw": 430,
+          "sh": 3414,
+          "ch": 395
+        },
+        "doc": {
+          "sw": 430,
+          "cw": 430,
+          "iw": 430
+        },
+        "katex": [
+          {
+            "left": 24,
+            "right": 406,
+            "width": 382
+          }
+        ],
+        "tables": [
+          {
+            "left": 24,
+            "right": 406,
+            "width": 382
+          },
+          {
+            "left": 24,
+            "right": 406,
+            "width": 382
+          }
+        ],
+        "headings": 6,
+        "bridge": true,
+        "textLen": 2776
+      },
       "problems": []
     }
   ]

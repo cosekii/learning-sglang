@@ -18643,3 +18643,21 @@ deep 修正「普通框才没确认」「桌面两张卡/手机一行读数」�
 硬门：build 137、transcript 8 步无 flag、readability 两步 0、deep-check ok、zh-check all clear、en/zh 三宽与中文字号门 mobile no breaks。
 证据 `.bot/out/voxt04-us35-audit/report.json` 与 s4/s5 截图（PNG 未目检）；本地 `http://localhost:4321/learning-sglang/voxt/ch/speech-recognition-routes/?step=4`（本轮 dev 已关）。
 下一单元继续最老开放 P0（Voxt-13／63／64／65／66／73 中无未审修复者），Voxt-163 等 P1 排其后。
+
+### 2026-12-15 03:09 d · Voxt-04 rev3（恢复同对象合并动画、当前切块改为实测 8.55 秒、扫描帧截图与 deep 抽屉矩阵）
+
+- **rev2 的当前切块数字作废**：rev2 写「当前代码保留 8.6 秒、切 8.65 秒」不成立，以本节 **8.55 秒** 为准。协调复审五点全部成立，已逐条返工。
+- **① 恢复同对象合并动画并断言（Voxt-04 的 split→join 同对象要求）**：`SpeechRecognitionRoutes.svelte` Step 5 重新加回两段文字从各自波形行移入合并条的 600 ms `translate`（phase 3），并在 phase 4 让两块行标签带上源文字——`PIECE 1 · 0 s → pause · “Good”`、`PIECE 2 · pause → 10 s · “morning.”`（中文同）——同时保留合并式 `“Good” + 1 space + “morning.”` 与结果。phase 3 的「SAME TWO TEXTS · ONE BAR」标签上移到 `join.y + 10`，避免与移动中的 25 px 高文字相交（旧位置实测交叠 1.9 px）。aria 与 deep 中英同步为「先移进合并条、末相仍在各自行标注源文字」。审计恢复「`Good did not move into the join bar`／`morning. did not move into the join bar`」断言（phase 3 的 y 必须比 phase 1／2 下移 >20 px），终相断言两条带源文字的行标签、合并式、标签与结果；不再接受删除动画后的静止布局。
+- **② 版本桥按真实当前实现改写，并实测完整夹具**：`Voxt/internal/vad/cut.go:39-45` 的 `off` 每次前进**一个采样点**，不是固定 50 ms 网格；`Voxt/internal/asr/split.go:26-33` 调用它。六根构造探针只落在固定网格上，定义不了中间的采样窗，所以删掉 rev2 的 8.6／8.65 推论。改为实测：把 `origin/main` 的 `SplitPCM` 与 `vad.Quietest` 原样取出，在公开 `split_test.go` 的完整夹具（10 秒 0x4000、9 秒上限、8.5 秒 300 ms 清零）上运行——**当前首个切点 273600 字节 = 8.55 秒**，固定快照 `0e641996a0c2` 的同夹具切点 280000 字节 = 8.75 秒，两者都无损、两块都 ≤9 秒。deep 中英的版本桥与 MDX 第 16／25 行改为「逐采样前移、严格 `<`、并列保留先扫到；在完整夹具上当前切点 8.55 秒」，来源段注明 `cut.go:39-45`、`split.go:26-33` 与本地 `origin/main@44ce1393c9`。舞台保留固定快照 8.7／8.75。测量程序与输出存 `.bot/out/voxt04-split-scan/`（`README.md` 写明只改了 import 与 `SampleRate`，函数体逐字来自 origin/main）。
+- **③ 扫描帧截图按相位抓取**：审计新增 `shotAtPhase()`——检测到 phase 2 立即截图，截后复读相位确认仍是 2，否则下一圈重试；`p9` 在 `waitFinal` 之后单独截图，并断言两张 PNG 的 SHA-256 不同。修后实测 zh-390 direct：`p2=615f3b9b…e35437`、`p9=3dbdb471…f2fe8`，不再相同；六个 normal case 的 p2 都含 `REPRESENTATIVE 100 ms WINDOWS／代表性 100 ms 窗`，p9 都含两行切点依据。
+- **④ 删掉主依据行的脚注灰**：`8.6 s is also 9 …` 那行改用 `class="detail"`（`var(--fg)`），不再用 `.muted`。transcript 复核该行按普通正文出现。
+- **⑤ Step 4 deep 抽屉矩阵（EVAL 101、144-145）**：审计新增抽屉通道，English／中文 × 360／390／430 px 六组，逐个断言：打开前 `aria-expanded=false`、点击后 `true`、焦点进入 `#deep-panel`、`.deep-body` 左右都在视口内、body 与 document 都无横向滚动、面板不出视口、**1 个已渲染 KaTeX 公式、2 张表格**、表格右缘不超出 body、抽屉里能看到版本桥、标题数 ≥3；关闭后 `aria-expanded=false`、对话框关闭、焦点回到 Deep dive 按钮。六组全部通过，body 宽 360／390／430 与视口相等，`scrollWidth == clientWidth`，公式与表格无越界。证据 `deep-{en,zh}-{360,390,430}-open.png`。
+- **硬门重跑**（dev 4335，临时 `.astro-verify.config.mjs` 未提交，已删除）：build **137 页**；`BOOK=voxt ONLY=4 transcript` **8 步无 flag**（Step 5 终相含两条带源文字的行标签与合并式）；`STEP=4`、`STEP=5 readability` 各 **ok、0 问题**；`deep-check 4` **ok（8 steps）**；`zh-check ONLY=4` **all clear**；`ONLY=4`、`ONLY=4 LANG=zh`、`STEP=5 LANG=zh` mobile **360/390/430 no breaks**。审计 **36 case、0 failures**（Step 3／5 normal 12、Step 4 normal 6、reduced 12、drawer 6）。
+- **评分（transcript + DOM 几何 + 36-case 矩阵与 6 组抽屉；PNG 未人眼目检、真实儿童冷读未跑）**：Step 4／5 易读 R1–R6 估计各 **12/12**；十二项作者记录各 **24/24**；内容洞 **0**、显示洞 **0**。
+- **提交**：本条与组件、deep 中英、MDX、transcript、审计脚本、测量程序与证据同提交，`[d] Restore the join transition, measure the current cut, and audit the deep drawer (Voxt-04 rev3)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：Voxt-04 rev3 恢复 Step 5 文字→合并条的 600 ms 过渡并断言移动，终相保留 `PIECE 1/2 · … · “Good/morning.”` 行标签；`8.6/8.65` 作废，改为实测完整夹具：当前逐采样扫描切点 **8.55 秒**、固定快照 8.75 秒（测量程序在 `.bot/out/voxt04-split-scan/`）。
+审计改为按相位抓 p2（截后复读相位、断言 p2≠p9），删掉主依据行的脚注灰；新增 Step 4 deep 抽屉 English/中文 × 360/390/430，检查 aria-expanded、焦点、`.deep-body`、无横向滚动、1 公式 2 表格。
+审计 **36 case 0 失败**；硬门 build 137、transcript 8 步无 flag、readability 两步 0、deep-check ok、zh-check all clear、en/zh 三宽与中文移动门 no breaks。
+证据 `.bot/out/voxt04-us35-audit/`（含 `deep-*-open.png`）、`.bot/out/voxt04-split-scan/output.txt`；本地 `http://localhost:4321/learning-sglang/voxt/ch/speech-recognition-routes/?step=5`（本轮 dev 已关，PNG 未目检）。
+下一单元继续最老开放 P0（Voxt-13／63／64／65／66／73），Voxt-163 等 P1 排其后。

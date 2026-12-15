@@ -1,0 +1,3 @@
+current pieces=2 first cut=273600 bytes = 8.5500 s pieces fit=true lossless=true
+pinned  pieces=2 first cut=280000 bytes = 8.7500 s
+pause bytes 272000..281600 = 8.50..8.80 s

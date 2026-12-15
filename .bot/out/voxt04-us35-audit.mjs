@@ -8,8 +8,11 @@
 // Matrix: English desktop, Chinese desktop and Chinese 390 px, each reached by
 // `?step=N` directly and by starting on the previous step then pressing
 // ArrowRight, with a normal and a reduced-motion pass. Every mechanism phase of
-// steps 3 and 5 is sampled; Step 4 samples the scan and the final frame.
+// steps 3 and 5 is sampled; Step 4 samples the scan and the final frame. A
+// drawer pass opens Step 4's deep dive in English and Chinese at 360/390/430 px
+// and checks aria-expanded, focus, the body's width, formulas and tables.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const base = (process.env.BASE || 'http://localhost:4820/learning-sglang').replace(/\/$/, '');
@@ -113,10 +116,32 @@ async function waitFinal(page, stepIndex, ms = 20000) {
   return null;
 }
 
+// Screenshot at an exact phase: detect it, capture at once, then confirm the
+// page is still on that phase; retry on the next lap otherwise.
+async function shotAtPhase(page, stepIndex, k, path, attempts = 8) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const end = Date.now() + 20000;
+    let found = false;
+    while (Date.now() < end && !found) {
+      const s = await page.evaluate(read);
+      if (s && !s.missing && s.step === stepIndex && s.phase === k) found = true;
+      else await sleep(25);
+    }
+    if (!found) return null;
+    const png = await page.screenshot();
+    const after = await page.evaluate(read);
+    if (after && !after.missing && after.step === stepIndex && after.phase === k) {
+      writeFileSync(path, png);
+      return png;
+    }
+  }
+  return null;
+}
+
 async function openStep(page, view, slug, step, entry) {
   const u = `${base}/voxt/ch/${slug}/?step=${step}`;
   await page.goto(u);
-  await page.evaluate(`localStorage.setItem('lang', '${view.lang}')`);
+  await page.evaluate(`localStorage.setItem('lang', '${view.lang}'); localStorage.setItem('deep', '0')`);
   if (entry === 'direct') {
     await page.goto(u);
   } else {
@@ -161,9 +186,8 @@ const step4FinalProblems = (fin) => {
 // final frame adds the join expression and the result.
 const step5FinalProblems = (fin) => {
   const p = [];
-  const t1 = find(fin, /^“Good”$/), t2 = find(fin, /^“morning\.”$/);
-  if (!t1) p.push('final frame dropped the first piece text');
-  if (!t2) p.push('final frame dropped the second piece text');
+  if (!has(fin, /^PIECE 1 · .*“Good”$|^第 1 块 · .*“Good”$/)) p.push('final frame missing the labelled first piece row');
+  if (!has(fin, /^PIECE 2 · .*“morning\.”$|^第 2 块 · .*“morning\.”$/)) p.push('final frame missing the labelled second piece row');
   if (!has(fin, /“Good” \+ 1 (?:space|个空格) \+ “morning\.”/)) p.push('final frame missing the join expression Good + 1 space + morning.');
   if (!has(fin, /JOINED FINAL TEXT|合并后的文字/)) p.push('final frame missing the joined label');
   if (!has(fin, /^“Good morning\.”$/)) p.push('final frame missing the joined result');
@@ -215,10 +239,10 @@ const problemsFor = (step, seen, step4Final) => {
     if (!t2) p.push('phase 2 missing the second piece text');
     if (t1 && t2 && Math.abs(t1.y - t2.y) < 20) p.push('piece texts share one row before the join');
     const t1b = find(s3, /^“Good”$/), t2b = find(s3, /^“morning\.”$/);
-    if (!t1b) p.push('phase 3 dropped the first piece text from its row');
-    if (!t2b) p.push('phase 3 dropped the second piece text from its row');
-    if (t1 && t1b && Math.abs(t1b.y - t1.y) > 0.75) p.push('Good left its row before the join');
-    if (t2 && t2b && Math.abs(t2b.y - t2.y) > 0.75) p.push('morning. left its row before the join');
+    if (!t1b) p.push('phase 3 dropped the first piece text');
+    if (!t2b) p.push('phase 3 dropped the second piece text');
+    if (t1 && t1b && t1b.y <= t1.y + 20) p.push('Good did not move into the join bar');
+    if (t2 && t2b && t2b.y <= t2.y + 20) p.push('morning. did not move into the join bar');
     if (!has(s3, /SAME TWO TEXTS|两份文字/)) p.push('phase 3 missing the one-bar label');
     p.push(...step5FinalProblems(s4));
   }
@@ -239,13 +263,15 @@ try {
       // Step 4: the scan state and the final frame, reached through this entry.
       await openStep(page, view, 'speech-recognition-routes', 4, entry);
       const scan = await waitPhase(page, 3, 2);
+      const scanPng = await shotAtPhase(page, 3, 2, `${out}/s4-${view.name}-${entry}-p2.png`);
       step4Final = await waitFinal(page, 3);
-      const step4Frames = [['p2', scan], ['p9', step4Final]];
+      const finalPng = step4Final ? await page.screenshot() : null;
+      if (finalPng) writeFileSync(`${out}/s4-${view.name}-${entry}-p9.png`, finalPng);
       const s4geometry = [];
       const s4problems = [];
-      for (const [name, s] of step4Frames) {
+      if (scanPng && finalPng && createHash('sha256').update(scanPng).digest('hex') === createHash('sha256').update(finalPng).digest('hex')) s4problems.push('Step 4 p2 and p9 screenshots are identical');
+      for (const [name, s] of [['p2', scan], ['p9', step4Final]]) {
         if (!s) { s4problems.push(`Step 4 ${name} missing`); continue; }
-        writeFileSync(`${out}/s4-${view.name}-${entry}-${name}.png`, await page.screenshot());
         const g = { phase: s.phase, keyTexts: s.texts.filter((t) => /REPRESENTATIVE|quietest|最安静|8\.6|CUT 8\.75|切点 8\.75|PIECE|第 [12] 块/.test(t.text)).map((t) => t.text), barCount: s.bars.length, bars: s.bars, overlaps: s.overlaps, outOfBounds: s.outOfBounds, minFont: s.minFont, small: s.small };
         s4geometry.push(g);
         s4problems.push(...geometryProblems(g));
@@ -254,6 +280,7 @@ try {
         if (!has(scan, /REPRESENTATIVE 100 ms WINDOWS|代表性 100 ms 窗/)) s4problems.push('scan frame missing the probe chart label');
         if (has(scan, /quietest window:|最安静的窗：/)) s4problems.push('scan frame already shows the final energy line');
       }
+      if (!scanPng) s4problems.push('could not capture a scan-phase screenshot');
       if (step4Final) s4problems.push(...step4FinalProblems(step4Final));
       if (s4problems.length) failures++;
       const s4min = s4geometry.filter((g) => g.minFont).map((g) => g.minFont);
@@ -317,6 +344,73 @@ try {
         if (problems.length) failures++;
         cases.push({ view: view.name, lang: view.lang, width: view.width, entry, step, mode: 'reduced', minFont: s?.minFont ?? null, keyTexts: s ? s.texts.filter((t) => /quietest|最安静|8\.6|CUT 8\.75|切点 8\.75|PIECE|第 [12] 块|JOINED|合并后|“Good|个空格|space/.test(t.text)).map((t) => t.text) : [], overlaps: s?.overlaps ?? null, outOfBounds: s?.outOfBounds ?? null, problems });
       }
+      await page.close();
+    }
+  }
+
+  // Step 4's deep drawer: opened at the six phone widths, English and Chinese.
+  for (const lang of ['en', 'zh']) {
+    for (const width of [360, 390, 430]) {
+      const page = await browser.tab({ width, height: 844, mobile: true });
+      const url = `${base}/voxt/ch/speech-recognition-routes/?step=4`;
+      await page.goto(url);
+      await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
+      await page.goto(url);
+      await sleep(900);
+      const before = await page.evaluate(`(() => ({ expanded: document.querySelector('.deep')?.getAttribute('aria-expanded') }))()`);
+      await page.evaluate(`document.querySelector('.deep').click()`);
+      await sleep(800);
+      const opened = await page.evaluate(`(() => {
+        const panel = document.querySelector('#deep-panel');
+        const body = panel?.querySelector('.deep-body');
+        const launcher = document.querySelector('.deep');
+        const br = body?.getBoundingClientRect();
+        const active = document.activeElement;
+        const katex = panel ? [...panel.querySelectorAll('.katex-display')].map((el) => el.getBoundingClientRect()) : [];
+        const tables = panel ? [...panel.querySelectorAll('table')].map((el) => el.getBoundingClientRect()) : [];
+        return {
+          isOpen: !!panel?.open,
+          panelRect: panel ? { left: panel.getBoundingClientRect().left, right: panel.getBoundingClientRect().right } : null,
+          expanded: launcher?.getAttribute('aria-expanded') ?? null,
+          inside: !!(panel && active && panel.contains(active)),
+          activeTag: active?.tagName ?? null,
+          body: br ? { left: br.left, right: br.right, width: br.width } : null,
+          scroll: body ? { sw: body.scrollWidth, cw: body.clientWidth, sh: body.scrollHeight, ch: body.clientHeight } : null,
+          doc: { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, iw: window.innerWidth },
+          katex: katex.map((r) => ({ left: r.left, right: r.right, width: r.width })),
+          tables: tables.map((r) => ({ left: r.left, right: r.right, width: r.width })),
+          headings: panel ? panel.querySelectorAll('h3').length : 0,
+          bridge: panel ? /Version bridge|版本桥/.test(panel.textContent) : false,
+          textLen: panel ? panel.textContent.length : 0,
+        };
+      })()`);
+      const problems = [];
+      if (before.expanded !== 'false') problems.push(`aria-expanded before opening is ${before.expanded}`);
+      if (!opened.isOpen) problems.push('the deep dialog did not open');
+      if (opened.expanded !== 'true') problems.push(`aria-expanded after opening is ${opened.expanded}`);
+      if (!opened.inside) problems.push(`focus did not move into the drawer (${opened.activeTag})`);
+      if (!opened.body) problems.push('.deep-body missing');
+      if (opened.body && opened.body.left < -1) problems.push(`.deep-body starts at ${opened.body.left}`);
+      if (opened.body && opened.body.right > opened.doc.iw + 1) problems.push(`.deep-body ends at ${opened.body.right} past ${opened.doc.iw}`);
+      if (opened.scroll && opened.scroll.sw > opened.scroll.cw + 1) problems.push(`.deep-body scrolls sideways: ${opened.scroll.sw} > ${opened.scroll.cw}`);
+      if (opened.doc.sw > opened.doc.cw + 1) problems.push(`document scrolls sideways: ${opened.doc.sw} > ${opened.doc.cw}`);
+      if (opened.panelRect && (opened.panelRect.left < -1 || opened.panelRect.right > opened.doc.iw + 1)) problems.push('the dialog panel runs past the viewport');
+      if (opened.katex.length < 1) problems.push('Step 4 drawer has no rendered formula');
+      if (opened.katex.some((r) => r.right > (opened.body?.right ?? opened.doc.iw) + 1)) problems.push('a formula runs past the drawer body');
+      if (opened.tables.length < 1) problems.push('Step 4 drawer has no table');
+      if (opened.tables.some((r) => r.right > (opened.body?.right ?? opened.doc.iw) + 1)) problems.push('a table runs past the drawer body');
+      if (!opened.bridge) problems.push('the drawer does not show the version bridge');
+      if (opened.headings < 3) problems.push(`drawer headings: ${opened.headings}`);
+      if (!opened.textLen) problems.push('drawer has no text');
+      writeFileSync(`${out}/deep-${lang}-${width}-open.png`, await page.screenshot());
+      await page.evaluate(`document.querySelector('#deep-panel .close').click()`);
+      await sleep(600);
+      const closed = await page.evaluate(`(() => ({ expanded: document.querySelector('.deep')?.getAttribute('aria-expanded') ?? null, back: document.activeElement?.classList?.contains('deep') ?? false, stillOpen: !!document.querySelector('#deep-panel')?.open }))()`);
+      if (closed.expanded !== 'false') problems.push(`aria-expanded after closing is ${closed.expanded}`);
+      if (closed.stillOpen) problems.push('the deep dialog stayed open');
+      if (!closed.back) problems.push('focus did not return to the Deep dive button');
+      if (problems.length) failures++;
+      cases.push({ view: `${lang}-${width}`, lang, width, entry: 'direct', step: 4, mode: 'drawer', drawer: opened, problems });
       await page.close();
     }
   }
