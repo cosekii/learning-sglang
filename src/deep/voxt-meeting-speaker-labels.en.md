@@ -18,21 +18,21 @@ Only the system track is diarized (`finalize.go:147-156`). The mic track holds o
 
 ### Next
 
-MTD is a second speech model, and only one speech-model server runs at a time. Step 2 shows the hand-off.
+MTD is a second speech model. The runtime starts speech models one at a time, with Silero VAD beside them: a switch waits for the old server, but only up to 180 s. Step 2 shows the meeting's normal hand-off.
 
-## Step 2 · One speech model at a time
+## Step 2 · The normal hand-off
 
-> **In one line:** The final pass reads the mic track with your selected model, releases that model's hold so its server can stop, then starts MTD in the same slot and reads the system track with it.
+> **In one line:** In the normal hand-off the final pass reads the mic track with your selected model, releases that model's hold so its server can stop, then starts MTD in the same slot and reads the system track with it. A switch that has not drained by 180 s is the case where two can overlap.
 
 ### On the stage
 
 - Left: **this constructed meeting's final pass** (Ch. 13's route) with its two tracks in order: `mic.wav` reading with the selected model, then `system.wav` waiting its turn.
-- Right: **the single server slot**. It first holds `Qwen3-ASR`, your selected model, marked *held*; then the hold releases and the slot empties; then `MOSS-Transcribe-Diarize` starts in the same slot, and the system track enters it.
-- Two lines: MTD cannot start while the selected model's server lives, so the pass lets it go after the mic track. The formula: mic (selected model) → release → system (MTD).
+- Right: **the speech-model slot**. It first holds `Qwen3-ASR`, your selected model, marked *held*; then the hold releases and the slot empties; then `MOSS-Transcribe-Diarize` starts in the same slot, and the system track enters it.
+- Two lines: after the mic track the pass releases the selected model's hold, and normally its server stops before MTD starts in the same slot. The formula: mic (selected model) → release → system (MTD). A footnote keeps the limits: Silero VAD runs beside the speech model, and the wait for the old server is capped at 180 s, so after that the next may start while the old one still runs (Ch. 31 Step 3).
 
 ### The hold release, in code
 
-The final pass holds the selected speech model for the whole pass so its server stays loaded (`finalize.go:37-46`). It walks the mode's sources in order — mic, then system — and just before the system track's diarize it releases the hold (`finalize.go:50-56`): the code's own note says MTD cannot start until the selected speech model's hold lets its server stop. One speech-model server runs at a time on the runtime, so the hand-off is: finish the mic track, release, start MTD, read the system track.
+The final pass holds the selected speech model for the whole pass so its server stays loaded (`finalize.go:37-46`). The runtime also runs Silero VAD, a small voice detector, beside the speech model; its own note is "one per model, one speech model at a time, and Silero's beside it" (`runtime.go:101-103`), so the slot is not waiting for Silero. The pass walks the mode's sources in order — mic, then system — and just before the system track's diarize it releases the hold (`finalize.go:50-56`): the code's own note says MTD cannot start until the selected speech model's hold lets its server stop. MTD is a speech model too, so starting it retires the selected model's server and waits for it to stop (`server.go:113-121,358-377`); that wait is capped by `StartTimeout`, 180 s (`runtime.go:30-34`), and when the cap passes the next server starts anyway. The normal hand-off is therefore: finish the mic track, release, the old server stops, start MTD, read the system track. A server still draining at 180 s is the overlap case; the lease and switch details are Ch. 31 Step 3.
 
 The `Qwen3-ASR` on the stage is one example of the selected model; whichever model the meeting uses, the order is the same.
 

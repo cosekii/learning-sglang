@@ -18458,3 +18458,14 @@ PNG 未人眼目检、真实儿童冷读未跑；Voxt-156 待复评，下一单�
 - **证据**：`.bot/out/voxt160/probe.mjs`、`states.mjs`、`states.json`、`c7-en.png`、`r6-en.png`（PNG 未人眼目检）。dev（4329）与临时配置本轮结束关闭／删除。Voxt-160 交协调复评；下一单元从 **Voxt-161** 起。
 
 **本轮总结（≤5 行）**：修 Voxt-160（rev2）：两章 Strict 重试改为两条失败分支分别演、再汇到同一道 `Untranslated && LanguageMismatch` 最后检查——`see you tomorrow`→中文请求失败保留的首答也以 Failed 结束、不插入；第 17 章引用改回 pin 的 `96e99a8c`（`write.go:222-230,262-266`），第 6 章同两段；焦点框桌面 158／手机 200 并加断言。硬门：build 137、transcript 6/17 无 flag、readability 0、deep-check ok、zh-check all clear、mobile 三宽 no breaks。PNG 未人眼目检、真实儿童冷读未跑；Step 6 手机纵向缺口既有（1507@390），下一单元 Voxt-161。
+
+### 2026-12-15 00:58 d · Voxt-161（meeting-speaker-labels Step 2 的「一次只开一个」收窄为正常交接）
+
+- **来源**：review.md 的 **Voxt-161（P1）**。旧标题、caption、舞台与 aria 把 `Only one speech-model server runs at a time` 当成通则，漏掉 Silero VAD 独立运行，以及 180 秒排空上限后 A／B 可重叠；重叠是可能而非必然。
+- **源码复核**（章 pin `a6e2fc6d98ab6abbed1c0ea40d0a7d6d038f3d74`）：会后那一遍先 hold，系统音轨分人前 release（`finalize.go:37-56`）；运行时注释是 “one per model, one speech model at a time, and Silero's beside it”（`runtime.go:101-103`）；MTD 启动时先让旧语音服务退休并 `waitDrained`（`server.go:113-121,358-377`），但等待以 `StartTimeout`（`runtime.go:30-34`，180 秒）为上限，到了仍启动下一个，所以旧服务还在时两者可短暂重叠。
+- **改动**：Ch.14 Step 2 标题 `ONE SPEECH MODEL AT A TIME`→`THE NORMAL HAND-OFF`；caption 改为「The selected model reads the mic track first. Then MTD takes the same server slot.」／「这一趟里先用选中的模型读麦克风。它的服务停下后，MTD 再读系统音轨。」；右卡 `THE SINGLE SERVER SLOT`→`THE SPEECH-MODEL SLOT`，规则行改为「the selected model and MTD take turns here」，两条 bullet 改为先 release hold、正常情况下旧服务先停；桌面两条脚注、手机三条脚注写 Silero 在旁、180 秒上限可重叠，并回指 **Ch. 31 Step 3**。aria、deep en/zh、MDX 来源段同步；请求切块与其它步未动。
+- **硬门**（本树 dev 4329；`node_modules` 原为协调 checkout 的符号链接，沙箱下 EPERM，已在本树删链接并 `npm install`，未触碰协调 checkout）：build **137 页**；`BOOK=voxt ONLY=14 npm run transcript` **6 步无 flag**；`STEP=2 readability` **ok、0 问题**；`deep-check 14` **ok（6 steps）**；`zh-check ONLY=14` **all clear**；`ONLY=14` 与 `STEP=2 LANG=zh` mobile **360/390/430 no layout breaks**。
+- **评分（transcript + DOM 几何；PNG 未人眼目检、无图像输入、真实儿童冷读未跑）**：易读 R1–R6 估计 **12/12**（R1「先用选中的模型读麦克风，它让出槽位后 MTD 再读系统声音」；R4 机械通过；R6 五相动画仍在）。十二项作者记录 **24/24**；内容洞 **0**、显示洞 **0**（transcript／mobile 几何门）。
+- **证据**：`.bot/out/shots-v161/desktop-en.png`、`phone-zh.png`（PNG 未人眼目检）。Voxt-160 `994c8503` 保持未审原样；Voxt-161 交协调复评；下一单元 **Voxt-162**。
+
+**本轮总结（≤5 行）**：修 Voxt-161（`meeting-speaker-labels` Step 2）：把「识别服务一次只开一个」收窄为正常交接——先选中模型、release、旧服务正常停下才起 MTD；Silero VAD 独立在旁，180 秒排空上限后两个模型可能短暂重叠，回指 Ch. 31 Step 3。Caption／aria／deep／MDX／transcript 同步。硬门：build 137、transcript 6 步无 flag、readability 0、deep-check ok、zh-check all clear、en/zh 三宽 mobile no breaks。PNG 未人眼目检、真实儿童冷读未跑；Voxt-160 待复评，下一单元 Voxt-162。

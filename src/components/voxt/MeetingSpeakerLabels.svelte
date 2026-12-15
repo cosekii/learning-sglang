@@ -28,8 +28,8 @@
     caption: 'Only the system track gets a model name tag, and only when three checks pass. The mic track skips the model and stays me.',
     captionZh: '只有系统音轨由模型贴姓名牌，还要过三道检查。麦克风音轨不走模型，直接标 me。',
   }, {
-    caption: 'Only one speech-model server runs at a time, so the name-tag model waits.',
-    captionZh: '识别服务一次只开一个，所以分人模型得排队等它先走。',
+    caption: 'The selected model reads the mic track first. Then MTD takes the same server slot.',
+    captionZh: '这一趟里先用选中的模型读麦克风。它的服务停下后，MTD 再读系统音轨。',
   }, {
     caption: 'Each request covers at most two minutes of the system track.',
     captionZh: '每个请求最多覆盖系统音轨的两分钟。',
@@ -47,8 +47,8 @@
     en: 'The picture builds in order: a new constructed 3-minute meeting\'s system track holds three final lines, each with a question mark for a name. Three checks appear one at a time: full meeting, the name-tag model installed, and a zh or en language. Then the question marks become tags s1, s2, s2. The mic track never calls the model; Voxt labels its line me directly. Two lines say a failed check keeps this meeting\'s lines untagged (Ch. 13\'s route) and list the chapter\'s six steps.',
     zh: '画面按顺序形成：新的 3 分钟构造会议里，系统音轨有三行终稿，每行的名字都是问号。三道检查逐个出现：完整会议、分人模型已安装、语言是中文或英文。随后问号变成标签 s1、s2、s2。麦克风音轨不调用模型，由 Voxt 直接标 me。最后两行说明检查不过，这场会议自己的行就不贴标签（走第 13 章的路线），并列出本章六步。',
   }, {
-    en: 'The picture builds in order: this constructed meeting\'s final pass (Ch. 13\'s route) reads mic.wav with the selected model Qwen3-ASR, whose server sits in the single speech-model slot under a hold. The mic track finishes, the hold releases and the slot empties, then MOSS-Transcribe-Diarize starts in the same slot and the system track enters it. Two lines explain: the name-tag model cannot start while the selected model lives, so the pass lets it go first.',
-    zh: '画面按顺序形成：这场构造会议的会后那一遍（第 13 章的路线）用选中的 Qwen3-ASR 读 mic.wav，它的服务在唯一的识别服务槽位里被占用着。麦克风音轨读完，占用释放，槽位空出来，MOSS-Transcribe-Diarize 在同一个槽位启动，系统音轨进入。两行解释：分人模型在选中模型开着时启动不了，所以先放掉它。',
+    en: 'The picture builds in order: this constructed meeting\'s final pass (Ch. 13\'s route) reads mic.wav with the selected model Qwen3-ASR, whose server sits in the speech-model slot under a hold. The mic track finishes, the hold releases, the old server stops, then MOSS-Transcribe-Diarize starts in the same slot and the system track enters it. Two lines explain the normal hand-off; a footnote keeps its limits: Silero VAD runs beside the speech model, and a switch waits at most 180 s, so after that the next server may start while the old one still runs (Ch. 31 Step 3).',
+    zh: '画面按顺序形成：这场构造会议的会后那一遍（第 13 章的路线）用选中的 Qwen3-ASR 读 mic.wav，它的服务在语音模型的槽位里被占用着。麦克风音轨读完，占用释放，旧服务停下，MOSS-Transcribe-Diarize 在同一个槽位启动，系统音轨进入。两行解释正常交接；脚注写清边界：Silero VAD 在语音模型旁边单独跑，换模型最多等 180 秒，超过它，下一个也可能在旧服务还开着时启动（第 31 章第 3 步）。',
   }, {
     en: 'The picture builds in order: a three-minute system.wav timeline gets a bracket for request 1 from 0:00 to 2:00, then request 2 arrives flush at 2:00–3:00, and the restart rule pulls its start back to 1:59 with the one-second overlap shaded. The shared instruction appears, then request 1\'s answer lines with S01 and S02 tags, and last the stored form s1 and s2 with the reason for two minutes.',
     zh: '画面按顺序形成：三分钟的 system.wav 时间线先出现请求 1 的括号 0:00 到 2:00，请求 2 先顶在 2:00–3:00，提前一秒重来的规则把它的起点拉回 1:59，重叠的一秒打上阴影。随后出现每个请求都带的指令、请求 1 交回的带 S01 和 S02 标签的行，最后换成存起来的 s1 和 s2，并说明为什么是两分钟。',
@@ -273,7 +273,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: mode.go, finalize.go, meeting_asr.go.', '出处：mode.go、finalize.go、meeting_asr.go。')}</text>
         {/if}
       {:else if step === 1}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('ONE SPEECH MODEL AT A TIME', '识别服务一次只开一个')}</text>
+        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('THE NORMAL HAND-OFF', '正常交接')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('hold = keeping a model server loaded', '占用 = 让模型服务一直开着')}</text>
         {#if !phone}
           <rect x="20" y="80" width="330" height="240" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -286,7 +286,7 @@
           <text x="56" y="238" class="detail">{phase >= 4 ? t('reading with MTD…', '正用 MTD 读…') : t('waits its turn', '等轮到自己')}</text>
           <text x="40" y="300" class="detail">{t('tracks are read in order: mic, then system', '音轨按顺序读：先麦克风，后系统')}</text>
           <rect x="370" y="80" width="330" height="240" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="390" y="106" class="label">{t('THE SINGLE SERVER SLOT', '唯一的服务槽位')}</text>
+          <text x="390" y="106" class="label">{t('THE SPEECH-MODEL SLOT', '语音模型的槽位')}</text>
           {#if phase <= 1}
             <rect x="390" y="126" width="290" height="90" rx="8" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" />
             <text x={390 + 145} y="156" text-anchor="middle" class="mono">Qwen3-ASR</text>
@@ -302,15 +302,16 @@
             <text x={390 + 145} y="178" text-anchor="middle" class="detail">{t('the name-tag model (MTD)', '分人模型（MTD）')}</text>
             <text x={390 + 145} y="200" text-anchor="middle" class="detail">{t('starts in the same slot', '在同一个槽位启动')}</text>
           {/if}
-          <text x="390" y="300" class="detail">{t('one speech-model server at a time', '同一时间只开一个识别服务')}</text>
+          <text x="390" y="300" class="detail">{t('the selected model and MTD take turns here', '这一趟里，选中模型和 MTD 在这里轮流用')}</text>
           {#if phase >= 4}
             <text x="28" y="380" class="pt">·</text>
-            <text x="38" y="380" class="detail">{t('MTD cannot start while the selected model\'s server lives', '选中模型的服务还开着，MTD 就启动不了')}</text>
+            <text x="38" y="380" class="detail">{t('after the mic track, the pass releases the selected model\'s hold', '读完麦克风，先释放选中模型的占用')}</text>
             <text x="28" y="404" class="pt">·</text>
-            <text x="38" y="404" class="detail">{t('so the pass lets it go after the mic track, then reads the system track', '所以读完麦克风先放掉它，再读系统音轨')}</text>
+            <text x="38" y="404" class="detail">{t('normally its server stops, and MTD starts in the same slot', '正常情况下它的服务停下，MTD 再进同一个槽位')}</text>
             <text x={W / 2} y="448" text-anchor="middle" class="formula">{t('mic (selected model) → release → system (MTD)', '麦克风（选中模型）→ 释放 → 系统（MTD）')}</text>
           {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/finalize.go (the hold release).', '出处：internal/meeting/finalize.go（占用释放）。')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Silero VAD runs beside it · a 180 s cap lets the next server start even if the old one runs (Ch. 31 Step 3)', 'Silero VAD 在旁边单独跑 · 换模型最多等 180 秒，旧服务没停，下一个也会启动（第 31 章第 3 步）')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/finalize.go (hold release); Voxt/internal/omni/server.go (drain wait).', '出处：internal/meeting/finalize.go（释放占用）；Voxt/internal/omni/server.go（排空等待）。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="30" y="88" class="label">{t("THE FINAL PASS (Ch. 13's route)", '会后那一遍（第 13 章的路线）')}</text>
@@ -319,7 +320,7 @@
           <rect x="30" y="146" width="240" height="36" rx="7" fill={phase >= 4 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={phase >= 4 ? 'none' : '4 3'} />
           <text x="42" y="169" class="mono">system.wav · {phase >= 4 ? t('reading…', '在读…') : t('waits', '等待')}</text>
           <rect x="15" y="210" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="234" class="label">{t('THE SINGLE SERVER SLOT', '唯一的服务槽位')}</text>
+          <text x="30" y="234" class="label">{t('THE SPEECH-MODEL SLOT', '语音模型的槽位')}</text>
           {#if phase <= 1}
             <rect x="30" y="246" width="240" height="74" rx="8" fill="var(--bg)" stroke="var(--fg)" />
             <text x="150" y="272" text-anchor="middle" class="mono">Qwen3-ASR</text>
@@ -334,14 +335,16 @@
           {/if}
           {#if phase >= 4}
             <text x="20" y="390" class="pt">·</text>
-            <text x="30" y="390" class="detail">{t('MTD cannot start while the selected', '选中模型的服务还开着，')}</text>
-            <text x="30" y="410" class="detail">{t('model\'s server lives', 'MTD 就启动不了')}</text>
+            <text x="30" y="390" class="detail">{t('after the mic track, the pass releases', '读完麦克风，先释放')}</text>
+            <text x="30" y="410" class="detail">{t('the selected model\'s hold', '选中模型的占用')}</text>
             <text x="20" y="436" class="pt">·</text>
-            <text x="30" y="436" class="detail">{t('so the pass lets it go after the mic track,', '所以读完麦克风先放掉它，')}</text>
-            <text x="30" y="456" class="detail">{t('then reads the system track', '再读系统音轨')}</text>
+            <text x="30" y="436" class="detail">{t('normally its server stops, then', '正常情况下它的服务停下，')}</text>
+            <text x="30" y="456" class="detail">{t('MTD starts in the same slot', 'MTD 再进同一个槽位')}</text>
             <text x={W / 2} y="500" text-anchor="middle" class="formula">{t('mic → release → system (MTD)', '麦克风 → 释放 → 系统（MTD）')}</text>
           {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: finalize.go.', '出处：finalize.go。')}</text>
+          <text x={W / 2} y="592" text-anchor="middle" class="footnote">{t('Silero VAD runs beside it.', 'Silero VAD 在旁边单独跑。')}</text>
+          <text x={W / 2} y="612" text-anchor="middle" class="footnote">{t('180 s cap: the next starts even if the old runs', '180 秒上限：旧服务没停，下一个也会启动')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: finalize.go, server.go (Ch. 31 Step 3).', '出处：finalize.go、server.go（第 31 章第 3 步）。')}</text>
         {/if}
       {:else if step === 2}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('TWO MINUTES A REQUEST', '两分钟一个请求')}</text>
