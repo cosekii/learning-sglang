@@ -35,7 +35,7 @@
     caption: 'One download job brings the model and a second small model. It resumes, keeps room, and checks each file.',
     captionZh: '一个下载任务会带来主模型和第二个小模型。它会续传、留出空位、逐个校验文件。',
   }, {
-    caption: 'Using a model starts its server. Ten idle minutes request a stop; its files stay.',
+    caption: 'The first request waits for the server to be ready, then gets its first text. Ten idle minutes request a stop; its files stay.',
     captionZh: '第一个请求等到语音服务器就绪，才拿到第一段文字。空闲 10 分钟后再请求停止，文件留着。',
   }, {
     caption: 'A feed is a list of new versions. Without one, a DMG whose name holds the new version.',

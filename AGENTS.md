@@ -13,6 +13,7 @@ npm run mobile                 # with the dev server up: every page and step at 
 ONLY=N STEP=M LANG=zh npm run mobile  # changed Chinese step: also fail on visible SVG text below 10 CSS px
 BOOK=omni ONLY=1 npm run transcript   # new-book roster; BOOK=ml-sys or BOOK=voxt selects another book; the same filter works in mobile/readability/zh-check/deep-check
 npm run shot -- <outDir> <waitMs> 'name=url' ...   # screenshots
+npm run voxt-coverage          # the Voxt six-theme coverage matrix against the plan, per theme and per language
 npm run og                     # re-render public/og.png, the link-preview card, from scripts/og/card.html
 ```
 
