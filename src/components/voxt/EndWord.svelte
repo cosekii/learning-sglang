@@ -53,8 +53,8 @@
     return () => query.removeEventListener('change', update);
   });
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [820, 800, 820, 780] : [560, 580, 540, 540])[step]);
+  const W = $derived(phone ? (step === 3 ? 360 : 300) : 720);
+  const H = $derived((phone ? [820, 800, 820, 330] : [560, 580, 540, 540])[step]);
 
   const PHASE_COUNTS = [5, 6, 7, 6];
   const PHASE_MS = 900;
@@ -303,30 +303,29 @@
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('The appendix ends here; earlier chapters cover where the text goes next.', '附录到这里结束；文字接下来去哪里，前面几章讲过。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: endword.go:14-21; run_listen.go:542; retry.go:184; feature_view_state.go:246-276.', '出处：endword.go:14-21；run_listen.go:542；retry.go:184；feature_view_state.go:246-276。')}</text>
         {:else}
-          <rect x="15" y="64" width="270" height="300" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="30" y="88" class="label">{t('STREAMING MODEL', '流式模型')}</text>
-          <text x="30" y="112" class="detail muted">{t('shows text while you speak', '说话时就出文字')}</text>
-          <text x="30" y="146" class="mono">{'hello world, over.'}</text>
-          <text x="30" y="182" class="detail">{t('result', '结果')}</text>
-          <text x="30" y="204" class="result accentText">{phase >= 1 ? 'hello world' : '—'}</text>
-          <text x="30" y="240" class="detail">{t('Retry', '重试')}</text>
-          <text x="30" y="262" class="result accentText">{phase >= 2 ? 'hello world' : '—'}</text>
-          <text x="30" y="300" class="detail muted">{t('word + comma go', '词和逗号去掉')}</text>
-          <text x="30" y="334" class="detail muted">{t('both drop the word', '两处都去掉')}</text>
+          <rect x="12" y="54" width="164" height="216" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="74" class="label">{t('STREAMING MODEL', '流式模型')}</text>
+          <text x="24" y="92" class="detail muted">{t('shows text while you speak', '说话时就出文字')}</text>
+          <text x="24" y="114" class="mono">{'hello world, over.'}</text>
+          <text x="24" y="138" class="detail">{t('result', '结果')}</text>
+          <text x="70" y="138" class="result accentText">{phase >= 1 ? 'hello world' : '—'}</text>
+          <text x="24" y="162" class="detail">{t('Retry', '重试')}</text>
+          <text x="70" y="162" class="result accentText">{phase >= 2 ? 'hello world' : '—'}</text>
+          <text x="24" y="190" class="detail muted">{t('word + comma go', '词和逗号去掉')}</text>
 
-          <rect x="15" y="392" width="270" height="230" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="30" y="416" class="label">{t('BATCH MODEL', '上传型模型')}</text>
-          <text x="30" y="440" class="detail muted">{t('reads only after the stop', '停止后才读整段')}</text>
-          <text x="30" y="474" class="detail">{t('End with a word', '说结束词停止')}</text>
-          <text x="30" y="496" class="detail muted">{phase >= 3 ? t('hidden: no live text', '不显示：没有实时文字') : '—'}</text>
-          <text x="30" y="530" class="mono">{'hello world, over.'}</text>
-          <text x="30" y="564" class="detail">{t('result keeps it', '结果会留下')}</text>
-          <text x="30" y="588" class="mono">{phase >= 4 ? 'hello world, over.' : '—'}</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Appendix ends.', '附录结束。')}</text>
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: endword.go:14-21; retry.go:184.', '出处：endword.go:14-21；retry.go:184。')}</text>
+          <rect x="184" y="54" width="164" height="216" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="196" y="74" class="label">{t('BATCH MODEL', '上传型模型')}</text>
+          <text x="196" y="92" class="detail muted">{t('reads only after the stop', '停止后才读整段')}</text>
+          <text x="196" y="114" class="detail">{t('End with a word', '说结束词停止')}</text>
+          <text x="196" y="132" class="detail muted">{phase >= 3 ? t('hidden: no live text', '不显示：没有实时文字') : '—'}</text>
+          <text x="196" y="156" class="mono">{'hello world, over.'}</text>
+          <text x="196" y="180" class="detail">{t('result keeps it', '结果会留下')}</text>
+          <text x="196" y="204" class="mono">{phase >= 4 ? 'hello world, over.' : '—'}</text>
+          <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('Appendix ends.', '附录结束。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: endword.go:14-21; retry.go:184.', '出处：endword.go:14-21；retry.go:184。')}</text>
         {/if}
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? H - 44 : 20} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? (step === 3 ? 290 : 236) : 640} y={phone ? (step === 3 ? H - 54 : H - 44) : 20} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
@@ -347,5 +346,12 @@
   @media (max-width: 600px) {
     .title { font-size: 13px; }
     .subtitle, .label, .detail, .result, .mono, .verdict, .footnote { font-size: 11px; }
+    figure[data-animation-step="3"] .subtitle,
+    figure[data-animation-step="3"] .label,
+    figure[data-animation-step="3"] .detail,
+    figure[data-animation-step="3"] .mono,
+    figure[data-animation-step="3"] .verdict,
+    figure[data-animation-step="3"] .footnote { font-size: 12px; }
+    figure[data-animation-step="3"] .result { font-size: 13px; }
   }
 </style>
