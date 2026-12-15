@@ -118,15 +118,15 @@ The script has its rows. What does the read leave behind?
 
 ## Step 5 · Each accepted request leaves a record
 
-> **In one line:** Each accepted export or status request writes a log line with the time, op, row count, program and the client's own name; no field is meant for history text, but that name is free text, so words can land there.
+> **In one line:** Each accepted export or status request writes a log line with the time, op, row count, program and the client's own name; there is no dedicated history-text field, but the `--as` name is free text, so a history sentence can land there.
 
 ### On the stage
 
-- A script exports with `--as "Dinner at 6."`; the name is any one line, up to 64 runes.
+- The history row carries `Send the report.`; the script exports with `--day …` and `--as "Send the report."`, the name being any one line up to 64 runes.
 - The server answers one connection at a time, pages the database 500 rows a page, and sends the row back on stdout.
-- The log line: at 07:00, export, 1 row, program `zsh`, name `Dinner at 6.`; no field is meant for history text.
-- The name is free text, so dictated words passed there land in the log.
-- A new name raises a notice: "Dinner at 6. (zsh) read the history"; the read list lives in Settings → Privacy.
+- The log line: at 07:00, export, 1 row, program `zsh` (the shell that ran the script), name `Send the report.`; no dedicated history-text field.
+- The same sentence is now in the name, so the log holds it.
+- A new name raises a notice: "Send the report. (zsh) read the history"; the read list lives in Settings → Privacy.
 - Names are best effort and can be forged.
 - The server gives each reply line back to the command 30 seconds; the command opens no database and leaves Voxt windows alone.
 - Exports list no failed or cancelled entries.
@@ -142,7 +142,7 @@ The script has its rows. What does the read leave behind?
 
 ### In code
 
-The server answers one connection at a time (`Voxt/internal/historyapi/server.go:98-140`), sets a 30-second deadline for each line it writes (`server.go:21-23,251-263`), and pages with `PageSize = 500` (`Voxt/internal/historyapi/row.go:16-19`). After a request whose op and kind are valid it calls `Audit` with `{At, Op, Count, Program, As}`, where `Program` comes from the process tree and `As` is cleaned to one line of at most 64 runes (`server.go:28-29,142-170`; `cleanName` at `:230-240`). `historyAudit` stores the read log as the `history:reads` document in the same `voxtnew.db` store, keeping the latest 20 reads and 50 seen names (`Voxt/history_access_controller.go:25-29,157-183`), and on a new name posts an info notice card to the app's notification centre, shown in the sidebar with a dot on Settings (`Voxt/internal/notify/notify.go:1-5`; `Voxt/shell_notices_controller.go:53-64`), titled "<name> read the history", whose action button opens Settings → Privacy (`Voxt/history_access_controller.go:188-194`; `Voxt/shell_notices.go:100-110`). The `Read` type has no field for history text (`server.go:62-70`), but its `As` field is the client's own name, so a script can put any words in it: `cleanName` only drops control characters, trims the ends and keeps at most 64 runes (`server.go:28-29,228-240`). The notice title is `As` plus `Program` in parentheses when both are set (`history_access_controller.go:49-57`), so the same words show there. The docs' "the app log holds no history text" describes the fields, not a filter on the name. The command opens no database and does not touch windows: it only talks to the socket (`Voxt/history_cli.go:1-8`).
+The server answers one connection at a time (`Voxt/internal/historyapi/server.go:98-140`), sets a 30-second deadline for each line it writes (`server.go:21-23,251-263`), and pages with `PageSize = 500` (`Voxt/internal/historyapi/row.go:16-19`). After a request whose op and kind are valid it calls `Audit` with `{At, Op, Count, Program, As}`, where `Program` comes from the process tree and `As` is cleaned to one line of at most 64 runes (`server.go:28-29,142-170`; `cleanName` at `:230-240`). `historyAudit` stores the read log as the `history:reads` document in the same `voxtnew.db` store, keeping the latest 20 reads and 50 seen names (`Voxt/history_access_controller.go:25-29,157-183`), and on a new name posts an info notice card to the app's notification centre, shown in the sidebar with a dot on Settings (`Voxt/internal/notify/notify.go:1-5`; `Voxt/shell_notices_controller.go:53-64`), titled "<name> read the history", whose action button opens Settings → Privacy (`Voxt/history_access_controller.go:188-194`; `Voxt/shell_notices.go:100-110`). The `Read` type has no dedicated history-text field (`server.go:62-70`). It does have an `As` field for the client's own name, so a script can put any words in that name: `cleanName` only drops control characters, trims the ends and keeps at most 64 runes (`server.go:28-29,228-240`). The notice title is `As` plus `Program` in parentheses when both are set (`history_access_controller.go:49-57`), so the same words show there. The docs' "the app log holds no history text" describes the record's fields, not a filter on the name. The command opens no database and does not touch windows: it only talks to the socket (`Voxt/history_cli.go:1-8`).
 
 ### Not on the stage
 

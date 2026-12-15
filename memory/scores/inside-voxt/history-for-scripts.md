@@ -5,8 +5,10 @@
 > **状态：`ready: false`（草稿，等视觉复审）。** 本模型不能读图，#4／#5 与视觉 R6 仍 **unrun**；本轮不声称看图通过，也不认领视觉分。build／transcript／deep／zh／readability／mobile 的数字在临时 `ready: true` 树上跑，最终树只把 roster 标志改回 `false`。
 >
 > **复审修正（2026-12-07）：** 上一版评分卡把 Step 2／4／5 的 5 组事实矛盾漏成 **0 洞、十项全 20/20**，不计为通过记录。本版按修正后的内容重记，并在末尾列出改动；复审仍没有视觉分，也没有替 #4／#5 补分。
+>
+> **复审修正（2026-12-15，Voxt-163）：** Step 5 的「日志里没有历史文字」过宽，页面已改为「没有专门存原话的字段；`--as` 名字是自由文字」，并把构造的历史原话 `Send the report.` 放进 `--as` 名字，让记录和通知都带着它；Step 5 的分数按本轮重评下调为文本 10/10、R6 未重评，#4／#5 仍未认领。细节见「Step 5 复审（2026-12-15）」。
 
-材料：`src/components/voxt/HistoryForScripts.svelte`、双语 `src/deep/voxt-history-for-scripts.{en,zh}.md`、`src/pages/voxt/ch/history-for-scripts.mdx`、`transcript/voxt/history-for-scripts.md`、审计 `.bot/out/history-for-scripts-audit.mjs` 与 `.bot/out/history-for-scripts-audit/report.json`。
+材料：`src/components/voxt/HistoryForScripts.svelte`、双语 `src/deep/voxt-history-for-scripts.{en,zh}.md`、`src/pages/voxt/ch/history-for-scripts.mdx`、`transcript/voxt/history-for-scripts.md`、审计 `.bot/out/history-for-scripts-audit.mjs` 与 `.bot/out/history-for-scripts-audit/report.json`；2026-12-15 的 Step 5 证据在 `.bot/out/voxt163/geometry.json` 与六张 PNG。
 
 ## 易读 R1–R6
 
@@ -16,7 +18,7 @@
 | 2 | 开关只管这条命令；以你身份运行的非沙盒程序能直接读数据库，开关拦不住，也不留记录；别的账号连管子都进不来。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
 | 3 | 范围算开始、不算结束；export 不给范围就不跑，status 不用范围；2 条和 1 条就是半开区间的结果。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
 | 4 | 同一条记录先显示成一行完整 JSON（含 id 和时间），再换成当天的 Markdown；Markdown 只留时间、app 和文字。 | 10/10 | 2/2 | unrun | 0（修正后；上一版误记 0） | 2026-12-07 |
-| 5 | 每次被接受的请求写一行：时间、行数、程序名；服务器每页从数据库读 500 条、回给命令的每一行最多 30 秒，命令不打开数据库、不动 Voxt 窗口；新名字在侧边栏通知中心加一张通知卡。 | 10/10 | 2/2 | unrun | 0（4 洞已补，见 Step 5 冷读） | 2026-12-07 |
+| 5 | 每次被接受的请求写一行：时间、行数、程序名；脚本用 `--as` 起的名字也记下，把原话写进名字就会出现在记录和通知里；记录里没有专门存原话的字段。 | 10/10 | 未重评 | unrun | 0（2026-12-15 复评） | 2026-12-15 |
 
 ## 原 12 项（0 / 1 / 2）
 
@@ -30,7 +32,7 @@
 
 - **#1 = 2**：第 1 步先给代价/问题：开关关着就没有任何读历史的路，脚本以 3 失败；打开才多一根管子。
 - **#2 = 2**：`switch`（开关）、`socket`（本机管子）、`JSONL`、`Markdown`、`range`（范围）、`selection`／`typed` 都在第一次出现的步里用大白话讲清；`Unix socket` 在第 1 步的 deep 里说明是本机程序之间的一根管子。
-- **#3 = 2**：3、0600、90、500、30、2 条／1 条都有来源或同页推导；构造的 2026 年 11 月 1／4／8 日三条记录在台上和 deep 明说；`23／25 小时` 和 `64 个字符名字上限` 已移到 deep 的“图上没画的”，不再冒充舞台数字。
+- **#3 = 2**：3、0600、90、500、30、2 条／1 条都有来源或同页推导；构造的 2026 年 11 月 1／4／8 日三条记录在台上和 deep 明说；`23／25 小时` 留在 deep 的“图上没画的”；`64 个字符名字上限` 在桌面记录卡（`≤64 runes`，来源 `cleanName`）与 deep，不再冒充请求上限。
 - **#6 = 2**：第 1 步开关翻到 on、管子出现、命令从 3 变 1 条；第 2 步 direct read 和 other accounts 分相出现；第 3 步 since 括号、2 条、day 括号、1 条、status 分相；第 4 步同一个记录槽先显示条目摘要、再变成 JSONL、再换成 Markdown，字段规则随后出现；第 5 步请求、读页、回行、日志、通知分相。
 - **#7 = 2**：问题依次是：门是什么 → 它不保护什么 → 读哪些 → 出来什么样子 → 留下什么记录；末步收回第 9、16、26 章。
 - **#8 = 2**：caption 和台上文字只讲机制与数字；分页写成「每页从数据库读 500 条」，不再用会被读成「每次请求读 500 条」的说法；没有口号、钩子或金句。
@@ -48,7 +50,7 @@
 上一版记的 4 个洞已在本步补上：
 
 1. **30 秒的 write 指什么** → 改为「服务器回给命令的每一行最多 30 秒」；舞台 `SERVER: … 30 s per reply line`，deep 的「代码里」指 `newLines` 每写一行设截止（`server.go:251-263`）。不再是写数据库或写审计日志。
-2. **`the app log` 没定义** → 删掉「应用日志和读记录是分开的」这一行；只保留有出处的「记录里没有历史文字」（`Read` 无文字字段，`server.go:62-68`）。
+2. **`the app log` 没定义** → 删掉「应用日志和读记录是分开的」这一行；只保留有出处的字段描述（`Read` 无专门文字字段，`server.go:62-68`）。**2026-12-15 更正：** 当时写成「记录里没有历史文字」仍过宽，`As` 就是自由文字名字，见「Step 5 复审（2026-12-15）」。
 3. **读记录存哪、通知在哪出现** → MDX 双语正文现在写明：读记录是同一个 `voxtnew.db` 里的 `history:reads` 文档（最近 20 次读、50 个见过的名字），第一次见的名字在侧边栏通知中心加一张通知卡（设置图标亮点），点它的操作按钮打开设置 → 隐私（`history_access_controller.go:25-29,157-200`；`internal/notify/notify.go:1-5`；`shell_notices_controller.go:53-64`；`shell_notices.go:100-110`）；deep 同步。
 4. **标题只说 export** → 标题改为 `EACH ACCEPTED REQUEST IS RECORDED`／「每次被接受的请求都记录」，caption 保留 export／status 两个 op。
 
@@ -91,9 +93,19 @@
 - `BOOK=voxt ONLY=33 node scripts/mobile.mjs <base>` 与 `STEP=1..5 LANG=zh` 在 360／390／430 px 均 no layout breaks。
 - 最终树 `ready:false`：`ONLY=33` 的 roster 选择器会按设计跳过本章；上面的数字只在临时 `ready:true` 树成立，不能当作最终单元已通过全部硬门的证据。
 
+## Step 5 复审（2026-12-15，Voxt-163）
+
+- **协调复审的四个问题**：① 手机脚本卡写 `export --as …`，而 Step 3 已说 export 必须带 `--day`／`--since`（pinned `history_cli.go` 无范围退出 2），后面却接 `ACCEPTED`；② 例子用新造的 `Dinner at 6.`，没把本章可见的历史原话带进名字；③ `no text field`／`no field for history text` 仍过宽，因为 `As` 本身就是文字字段；④ 评分卡没更新，上一轮还给了未重评的 9/12 与没看图的 24/24。
+- **修法**：手机与桌面脚本卡都先给 `export --day …`，再给 `--as "Send the report."`；桌面卡多一行 `history: Send the report.` 指明这句来自历史记录。记录卡显示 `program: zsh` 与 `as: Send the report.`，断言行改为 `no dedicated history-text field`，并保留 `--as is free text (≤64 runes), so words land here`；通知卡标题为 `"Send the report. (zsh) read the history"`。caption 改为 `The log has no dedicated history-text field. A script can write history text into the name it gives with --as.`／「记录里没有专门存原话的字段。脚本可以把原话写进它用 --as 起的名字里。」；aria、deep 中英、MDX 中英与 transcript 同步。
+- **源码复核（pin `4c9e486a1d`）**：`Read{At,Op,Count,Program,As}`（`server.go:62-70`）；`cleanName` 去掉控制字符、去掉首尾空白、最多 64 个字符（`server.go:28-29,228-240`）；通知标题用 `readerName`，`As` 与 `Program` 都有时写成 `As (Program)`（`history_access_controller.go:49-57,188-194`）。所以「没有专门存原话的字段、名字可以带原话」与实现一致；旧的「没有历史文字」为错。
+- **R1–R6 重评（本轮）**：R1「记录没有专门放原话的字段；脚本把原话写进 `--as` 名字，它就会出现在记录和提醒里。」；R2 **2**（本步仍是「一次读留下一条记录」，名字例外属于同一对象）；R3 **2**（`--as` 在 caption 有一句白话，`program:` 与 `as:` 同屏；`zsh` 由 deep 注为「跑脚本的那个 shell」）；R4 **2**（英文 8＋13 词、中文 13＋18 字，两句）；R5 **2**（07:00、1 条、500 条一页、30 秒一行、≤64 字符都在同页有含义）；**R6 未重评**（相位 0–4 各 1 秒、停 2.4 秒后循环，机制对象是脚本→服务器→回行→记录→通知，节奏只能目视）。
+- **文本冷读（范围：只读本章前 4 步与前面各章）**：①「`Send the report.` 哪来的？」→ 桌面卡先写 `history: Send the report.`，同一句进入命令、记录和通知；手机没有这一行，靠 caption「把原话写进名字」。②「记录里有原话吗？」→ 没有专门字段，但 `as:` 里就是原话，通知标题也是。③「`--as` 是什么？」→ caption「它用 `--as` 起的名字」。④「为什么带 `--day`？」→ Step 3 说 export 必须有范围。⑤「`zsh` 是什么？」→ `program:` 标签；deep 说是跑脚本的 shell，舞台本身没解释，记为一个保留的浅洞（不改 R3）。文本洞 **0**；#4／#5 与 R6 仍未认领。
+- **硬门（unready 章，临时 `ONLY` 选择，roster 补丁已还原未提交；dev 4335）**：build **137 页**；`BOOK=voxt ONLY=33` transcript **5 步无 flag**；`STEP=5 readability` **ok、0 问题**；`deep-check 33` **ok（5 steps）**；`zh-check ONLY=33` **all clear**；`ONLY=33` 与 `STEP=5 LANG=zh` mobile **360/390/430 no breaks**。
+- **几何（`.bot/out/voxt163/geometry.json`，en 1440／zh 390，终相）**：两组 **0 文字交叠、0 出 SVG 边界**；断言到 `history: Send the report.`、`export --day …`、`--as "Send the report."`、`as: Send the report.`、`no dedicated history-text field` 与通知标题，并负断言 `export --as`、`Dinner at 6` 不再出现。PNG 未目检（无图像输入）。
+
 ## 来源与边界
 
 - 公开基线 `sglang-omni origin/main@4c9e486a1d`：`Voxt/docs/history-access.md`；`Voxt/history_cli.go:1-8,22-28,43-48,88-111,116-156`；`Voxt/history_access_controller.go:25-29,78-118,130-140,157-200`；`Voxt/internal/historyapi/server.go:18-29,43-49,62-68,98-140,179-219,230-240,251-263`；`Voxt/internal/notify/notify.go:1-5`；`Voxt/shell_notices_controller.go:53-64,193-243`；`Voxt/shell_notices_view_state.go:47-60,107-130`；`Voxt/shell_notices.go:3-7,100-110`；`Voxt/shell_commands_controller.go:305-335`；`row.go:16-19,22-54,56-75`；`render.go:15-70`；`Voxt/internal/settings/history.go:27-45`；`Voxt/internal/settings/settings.go:105-116,407`。
-- 构造：`01JCC5Q7ZK3N8V2W4X6Y9A0B1D`、`2026-11-08T14:37:00+08:00`、2026 年 11 月 1／4／8 日三条记录、`daily-obsidian` 脚本和 07:00 的运行时刻。真实：默认关的开关、0600 的 `history.sock`、没有网络端口、退出码 0／2／3／4、半开范围、JSONL／Markdown 两种格式、字段的 includes／optional 规则、每页从数据库读 500 条、30 秒写回截止、90 天默认保留、第一次见的名字在侧边栏通知中心加一张通知卡、日志里没有历史文字。
+- 构造：`01JCC5Q7ZK3N8V2W4X6Y9A0B1D`、`2026-11-08T14:37:00+08:00`、2026 年 11 月 1／4／8 日三条记录、构造的演示历史文字 `Send the report.`、脚本用 `--as "Send the report."` 直接把这条记录的原话当名字、`zsh` 程序名和 07:00 的运行时刻。真实：默认关的开关、0600 的 `history.sock`、没有网络端口、退出码 0／2／3／4、半开范围、JSONL／Markdown 两种格式、字段的 includes／optional 规则、每页从数据库读 500 条、30 秒写回截止、90 天默认保留、第一次见的名字在侧边栏通知中心加一张通知卡、记录没有专门存原话的字段而 `--as` 名字是自由文字（最多 64 个字符）。
 - **隐私边界**：开关只管这条命令和它的 socket；以你账号运行的非沙盒程序可以直接读 `voxtnew.db`，且不记录；别的 macOS 账号和网络都到不了 0600 的 socket。舞台与 deep 都这样写，不把开关说成安全边界。
 - **仍未验收**：#4／#5 与视觉 R6（无图像能力复审，NO_VISION）；其余四步的文本洞与视觉分、真实 Voxt、模型、音频和全站回归。

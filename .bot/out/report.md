@@ -18718,7 +18718,7 @@ deep 修正「普通框才没确认」「桌面两张卡/手机一行读数」�
 - **顺手修同一步的手机显示洞**：几何探针在 zh 390 的 Ch.33 Step 5 发现 `服务器：每页读 500 条 · 每行回复最多 30 秒` 与 `循环` 徽标交叠 **18.71 × 4.61 CSS px**（既有问题，非本轮引入）；把该步手机 `LoopProgress` 的 y 从 `H-70` 移到 `H-78`，复测 0 交叠。
 - **硬门**（本树 dev 4335，临时 `.astro-verify.config.mjs` 指 TMPDIR 缓存、`fs.strict=false`，已删除不提交）：`npx astro build --config …` **137 页**；`BOOK=voxt ONLY=33` transcript **5 步无 flag**，`ONLY=9` **10 步无 flag**；`STEP=5`、`STEP=10 readability` 各 **ok、0 问题**；`deep-check 33` 与 `9` 均 **ok**；`zh-check ONLY=33`、`ONLY=9` **all clear**；`ONLY=33 STEP=5 LANG=zh` 与 `ONLY=9 STEP=10 LANG=zh` mobile **360/390/430 no breaks**。
 - **几何实测**（`.bot/out/voxt163/probe.mjs`，en 1440／zh 390，终相）：两章各 **0 文字交叠、0 出 SVG 边界**；最小可见字号 10（Ch.9 en 桌面），手机最低为 `循环` 徽标（chrome，按 EVAL 不计正文）。
-- **评分（transcript ＋ DOM 几何；PNG 未人眼目检、无图像输入、真实儿童冷读未跑）**：Ch.33 Step 5 易读 R1–R6 估计 **12/12**（R1「记录没有专门放原话的格子，可名字那一栏是随便写的，原话会出现在记录和提醒里」）；Ch.9 Step 10 估计 **9/12**（本轮只改一行字段表述，未重评该步其余 readability，但 readability 门 0 问题）；十二项作者记录各 **24/24**（#2 自由文字名字有台上白话，#10 出处见上）；内容洞 **0**、显示洞 **0**（本轮几何）。
+- **评分（transcript ＋ DOM 几何；PNG 未人眼目检、无图像输入、真实儿童冷读未跑）**：Ch.33 Step 5 文本易读 R1–R5 **10/10**，R6 未重评；Ch.9 Step 10 文本易读 R1–R5 **10/10**，R6 未重评；两章 #4／#5 未认领；已判文本十项各 **20/20**；内容洞 **0**、显示洞 **0**（几何；不等于视觉分）。
 - **未做 / 下一步**：Ch.33 仍 `ready:false`，其硬门是在临时 `ONLY` 选择（只读 roster 补丁，已还原、未提交）下跑的，最终 roster 未改；本章其余步与 Ch.9 其他步未复核。`memory/scores/inside-voxt/history-for-scripts.md` 的构造清单仍写 `daily-obsidian`，留给协调复审时原位更新（本轮不提交 score-only）。下一单元：Voxt-164（P1，无已推修复），随后 Voxt-165～174。
 - **提交**：`268d3bd9 [d] Scope the read log's no-text claim and show the free-text name (Voxt-163)`（rebase 到协调 `84559f60` 之后推送 `origin/tutorials`）。
 
@@ -18727,3 +18727,20 @@ deep 修正「普通框才没确认」「桌面两张卡/手机一行读数」�
 顺手把 Ch.33 Step 5 手机循环徽标从 `H-70` 移到 `H-78`，消掉与中文页脚 18.71×4.61 CSS px 的既有交叠；几何实测 0 交叠。
 硬门：build 137、transcript 5／10 步无 flag、readability 0、deep-check 0k、zh-check all clear、两章中英三宽 mobile no breaks。
 证据 `.bot/out/voxt163/`（probe + 6 张 PNG，未目检）；本地 `http://localhost:4321/learning-sglang/voxt/ch/history-for-scripts/?step=5`、`…/history-retry-retention/?step=10`（dev 已关）。下一单元 **Voxt-164**。
+
+### 2026-12-15 04:55 d · Voxt-163 rev2（手机命令补范围、用历史原话当 --as、收窄为「没有专门字段」、评分卡与评分更正）
+
+- **协调复审四点全部成立，已逐条返工。** 上一节的分数与「24/24」作废，以本节与两份评分卡为准。
+- **① 手机命令合法**：`HistoryForScripts.svelte` 手机脚本卡改成两行 `export --day …` 与 `--as "Send the report."`，与桌面第 3 步的「export 必须有范围」一致；`ACCEPTED` 记录卡现在对应一条合法请求。桌面卡同样补了 `--day …`（原来也有）。
+- **② 演出「原话进名字」而不是新造一句**：桌面脚本卡新增 `history: Send the report.`，与本章第 3／4 步同一个构造条目（`demoRow.text`）相连；命令用 `--as "Send the report."` 把这条记录的原话当名字；记录卡显示 `program: zsh` 与 `as: Send the report.`；通知卡标题为 `"Send the report. (zsh) read the history"`。`Dinner at 6.` 全部作废（probe 对它做负断言）。deep 注明 `zsh` 是跑脚本的 shell。
+- **③ 收窄措辞**：`no text field`／`no field for history text` 全部改成 `no dedicated history-text field`（中英），三处组件、两份 deep、MDX 与 transcript 同步；Ch.9 Step 10 的两处 `the log holds no [history] text` 一并改掉。caption 改成「记录里没有专门存原话的字段。脚本可以把原话写进它用 --as 起的名字里。」，把 `--as` 的解释留在 caption，不新增台上术语。
+- **④ 评分与评分卡按本地实评重记**：Ch.33 Step 5 的 R1 重写，R1–R5 文本 **10/10**、R6 **未重评**、#4／#5 **未认领**；Ch.9 Step 10 补上按组件步号的行（原卡把它记成第 9 步），R1–R5 文本 **10/10**、R6 **未重评**；两章已判文本十项 **20/20**。`memory/scores/inside-voxt/history-for-scripts.md`（:19、旧洞 #2、#3、构造清单与新节）与 `history-retry-retention.md`（步号、第 10 步新节）随代码同提交。PNG 仍未目检，不写「看图通过」。
+- **硬门重跑**（dev 4335，临时 `.astro-verify.config.mjs` 未提交，已删除）：build **137 页**；`BOOK=voxt ONLY=33` transcript **5 步无 flag**、`ONLY=9` **10 步无 flag**；`STEP=5`／`STEP=10 readability` **ok、0 问题**；`deep-check 33／9` **ok**；`zh-check ONLY=33／9` **all clear**；`ONLY=33 STEP=5 LANG=zh` 与 `ONLY=9 STEP=10 LANG=zh` mobile **360/390/430 no breaks**。Ch.33 仍是 `ready:false`，其门是在临时 `ONLY` 选择（roster 补丁已还原、未提交）下跑的。
+- **几何**（`.bot/out/voxt163/probe.mjs` → `geometry.json`，en 1440／zh 390，终相）：4 组 **0 文字交叠、0 出 SVG 边界**；Step 5 断言 `history: Send the report.`、`export --day …`、`--as "Send the report."`、`as: Send the report.`、`no dedicated history-text field`、通知标题；负断言 `export --as` 与 `Dinner at 6`。Ch.9 断言新句并负断言 `the log holds no`。
+- **仍未认领**：#4／#5、R6、真实儿童冷读、真实 Voxt／命令行、全站回归；PNG 未目检（本模型无图像输入）。
+- **提交**：本条与代码、deep、MDX、transcript、两份评分卡同提交 `[d] … (Voxt-163 rev2)`，推 `origin/tutorials`。下一单元仍为 **Voxt-164**。
+
+**本轮总结（≤5 行）**：Voxt-163 rev2：手机命令改为 `export --day …`＋`--as "Send the report."`；桌面先写 `history: Send the report.`，同一句进入命令、记录（`program: zsh`、`as: Send the report.`）和通知标题；三处「no text field」改为「no dedicated history-text field」。
+Ch.33 Step 5 与 Ch.9 Step 10 本地实评：文本 R1–R5 各 10/10，R6 与 #4／#5 未认领，已判文本十项各 20/20；两份 `memory/scores` 随代码同提交。
+硬门：build 137、transcript 5／10 步无 flag、readability 0、deep-check ok、zh-check all clear、两章三宽 mobile no breaks；几何 4 组 0 交叠、0 出界、断言与负断言全过。
+证据 `.bot/out/voxt163/`（`geometry.json`＋6 PNG，未目检）；dev 已关；下一单元 Voxt-164。
