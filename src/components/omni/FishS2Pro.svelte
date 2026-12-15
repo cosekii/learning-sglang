@@ -56,8 +56,8 @@
     caption: "The reference DAC turns one second into 22 reference frames. Those frames are separate from Step 1's 22 generated frames.",
     captionZh: '参考 DAC 把 1 秒声音变成 22 个参考帧。它们和第 1 步的 22 个生成帧是两个独立算例。',
   }, {
-    caption: 'Slow AR reads text and reference codes, then samples raw semantic_token. The engine derives c0 next.',
-    captionZh: 'Slow AR 读取文字和参考 codes，采样得到 raw semantic_token。engine 下一步再得到 c0。',
+    caption: 'One reference position combines 1 text and 10 codec embeddings. Slow then samples raw semantic_token.',
+    captionZh: '每个参考位置合并 1 份文字和 10 份 codec embeddings。Slow 再采样 raw semantic_token。',
   }, {
     caption: 'Fast call 0 receives Slow hidden state and chooses no code. Calls 1–9 add residual detail; the DAC vocoder makes sound.',
     captionZh: 'Fast 第 0 次调用接收 Slow hidden state，不选 code。第 1–9 次补残差细节，DAC vocoder 生成声音。',
@@ -120,7 +120,7 @@
       { x: 360, y: 91, w: 135, h: 86 }, { x: 30, y: 214, w: 660, h: 342 },
     ];
     if (s === 2) return isPhone ? [
-      { x: 18, y: 70, w: 264, h: 92 }, { x: 18, y: 166, w: 264, h: 30 }, { x: 18, y: 198, w: 264, h: 66 },
+      { x: 18, y: 70, w: 264, h: 92 }, { x: 18, y: 118, w: 264, h: 82 }, { x: 18, y: 208, w: 264, h: 92 },
     ] : [
       { x: 30, y: 91, w: 300, h: 424 }, { x: 382, y: 221, w: 133, h: 114 }, { x: 562, y: 221, w: 128, h: 114 },
     ];
@@ -386,16 +386,17 @@
           <text x="18" y="80" class="small strong">{t('THE PROMPT', 'PROMPT')}</text>
           <text x="18" y="102" class="small">“Read this sentence.” → {t('ordinary tokens', '普通 tokens')}</text>
           <g opacity={phase >= 1 ? 1 : 0.10} style="transition: opacity 350ms">
-            <text x="18" y="130" class="small">reference [10,22] · 22 {t('reference frames', '个参考帧')}</text>
-            <text x="18" y="152" class="small">{t('code 0 → token · 10 rows add voice detail', 'code 0 → token · 十行 codes 补充声音细节')}</text>
-            <text x="18" y="182" class="result" style="fill:var(--gen)">Slow AR · {t('one frame at a time', '一次一帧')}</text>
+            <text x="18" y="126" class="small">reference [10,22] · {t('position', '位置')} j</text>
+            <text x="18" y="148" class="small">1 text + 10 codec = 11 embeddings</text>
+            <text x="18" y="170" class="small">x_j = [text(c0,j) + Σ codec(r,j)] ÷ √11</text>
+            <text x="18" y="192" class="small">r = 0…9 · Slow AR · {t('one frame at a time', '一次一帧')}</text>
           </g>
           <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">
-            <rect x="18" y="202" width="264" height="58" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="227" text-anchor="middle" class="small strong">{t('frame 1 · raw semantic_token', '第 1 帧 · raw semantic_token')}</text>
-            <text x="150" y="249" text-anchor="middle" class="small">1 {t('frame', '帧')} → 1 raw token</text>
+            <rect x="18" y="212" width="264" height="74" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="239" text-anchor="middle" class="small strong">{t('frame 1 · raw semantic_token', '第 1 帧 · raw semantic_token')}</text>
+            <text x="150" y="265" text-anchor="middle" class="small">1 {t('frame', '帧')} → 1 raw token</text>
           </g>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Slow samples raw; Step 4 derives c0', 'Slow 采样得到 raw；第 4 步得到 c0')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Same position, 11 embeddings · Step 4 derives c0', '同一位置合并 11 份 embeddings · 第 4 步得到 c0')}</text>
         {:else}
         <text x={phone ? 18 : 30} y="30" class="title">{t('Slow AR reads the voice prompt', 'Slow AR 读取声音 prompt')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'Slow AR = one frame at a time · orange = new' : 'Slow AR = one frame at a time · blue = reference codes · orange = new choice', phone ? 'Slow AR = 一次一帧 · 橙 = 新选择' : 'Slow AR = 一次走一帧 · 蓝 = 参考 codes · 橙 = 新选择')}</text>
@@ -406,16 +407,18 @@
           <text x="64" y="169" class="small strong">{t('target text', '目标文字')}</text>
           <text x="64" y="196" class="small">“Read this sentence.” → {t('ordinary tokens', '普通 tokens')}</text>
           <g opacity={phase >= 1 ? 1 : 0.10} style="transition: opacity 350ms">
-            <rect x="48" y="238" width="264" height="227" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="64" y="265" class="small strong">{t('reference voice · [10,22]', '参考声音 · [10,22]')}</text>
+            <rect x="48" y="228" width="264" height="260" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="64" y="252" class="small strong">{t('reference voice · [10,22]', '参考声音 · [10,22]')}</text>
             {#each Array(VOC_FISH_CODEBOOK_ROWS) as _, row}
               {#each Array(FISH_REFERENCE_FRAMES) as _, col}
-                <rect x={65 + col * 9} y={280 + row * 10} width="7" height="7" rx="2" fill="var(--accent)" />
+                <rect x={65 + col * 9} y={266 + row * 9} width="7" height="7" rx="2" fill="var(--accent)" stroke={col === 0 ? 'var(--fg)' : 'none'} />
               {/each}
             {/each}
-            <text x="64" y="400" class="small">22 {t('reference frames', '个参考帧')}</text>
-            <text x="64" y="428" class="small">code 0 → {t('one model token', '一个模型 token')}</text>
-            <text x="64" y="451" class="small">{t('all 10 rows add voice detail', '全部十行补充声音细节')}</text>
+            <text x="64" y="376" class="small">{t('position j · one shared column', '位置 j · 同一列')}</text>
+            <text x="64" y="402" class="small">1 text + 10 codec = 11 embeddings</text>
+            <text x="64" y="428" class="small">x_j = [text(c0,j) + Σ codec(r,j)]</text>
+            <text x="64" y="454" class="small">÷ √11 · r = 0…9 · {t('Slow input', 'Slow 输入')}</text>
+            <text x="64" y="478" class="small">{t('code 0 supplies the text token', 'code 0 提供文字 token')}</text>
           </g>
           <g opacity={phase >= 1 ? 1 : 0.10} style="transition: opacity 350ms">
             <line x1="334" y1="278" x2="370" y2="278" stroke="var(--gen)" stroke-width="2" marker-end="url(#fish-arrow-gen)" />

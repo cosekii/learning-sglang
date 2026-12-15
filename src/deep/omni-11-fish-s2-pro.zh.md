@@ -114,9 +114,10 @@ $$
 
 - Slow AR 是外层循环，每次沿声音时间轴走一帧。
 - 目标文字变成普通 tokens。22 个参考帧占 22 个标记位置。
-- 每个参考位置由 code 0 提供语义 token，十行 codes 一起提供声音细节。
+- 每个参考位置由 code 0 提供语义 token。高亮的一列表示十行 codec codes 都落在这个相同位置。
+- 台上写出位置 $j$ 的合并：一份文字 embedding 加十份 codec embeddings，再除以 $\sqrt{11}$。因此是 $1+10=11$ 份 embeddings 进入一个 Slow 输入，不是十一个时间位置。
 - 橙色输出是 Slow AR 为首个生成帧采样得到的 raw `semantic_token`。第 4 步再由 raw token 得到 `c0`。
-- 手机用 `[10,22]` 形状和 22 个参考帧概括参考矩阵，raw 输出卡和后续派生关系仍然可见。
+- 手机在 raw 输出卡上方保留同一位置、11 份 embeddings 和 $\sqrt{11}$ 公式。
 
 ### 公式
 

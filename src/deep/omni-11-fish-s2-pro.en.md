@@ -114,9 +114,10 @@ Sources: `fish/stages.py:249-376,425-490`; `scheduling/reference_encoder.py:344-
 
 - Slow AR is the outer loop: it moves through audio frames one at a time.
 - Target text becomes ordinary tokens. The 22 reference frames occupy 22 marked positions.
-- At each reference position, code 0 supplies the semantic token. All ten code rows supply the voice detail.
+- At each reference position, code 0 supplies the semantic token. One highlighted column shows that all ten codec rows share that same position.
+- The stage writes the merge at position $j$: one text embedding plus ten codec embeddings, scaled by $\sqrt{11}$. This makes $1+10=11$ embeddings feed one Slow input, not eleven separate time positions.
 - The orange output is Slow AR's newly sampled raw `semantic_token` for the first generated frame. Step 4 derives `c0` from that raw token.
-- On phones, the reference matrix is summarized by its `[10,22]` shape and 22 reference frames. The raw output card and its derivation stay visible.
+- On phones, the same position, eleven-embedding count and $\sqrt{11}$ formula remain visible above the raw output card.
 
 ### Formula
 
