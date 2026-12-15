@@ -46,8 +46,8 @@
     caption: 'Aliases become the term before cleanup. This works without the language model.',
     captionZh: '别名在清理之前就换成词条。没有语言模型也照样换。',
   }, {
-    caption: "Small dictionaries put the whole glossary in system. Large ones list matches at user's start, up to 60 lines or 2,000 bytes.",
-    captionZh: '小词典把整个术语表放进 system。大词典把匹配到的词条放在 user 开头，最多 60 行或 2,000 字节。',
+    caption: "Small dictionaries put the glossary in system. Large ones list matches at user's start, within both 60 lines and 2,000 bytes.",
+    captionZh: '小词典把术语表放进 system。大词典把匹配到的词条放在 user 开头，60 行和 2,000 字节内。',
   }, {
     caption: 'Dictionary-wide notes are free text for the language model. They never reach the recognizer.',
     captionZh: '全词典备注是写给语言模型的自由文字，不会到识别器。',
@@ -80,8 +80,8 @@
     en: 'After recognition, enabled aliases are replaced by their term in the text, before any language-model cleanup. A Latin alias like Preeya matches whole words, ignoring case: a letter or digit outside Han, Hiragana, Katakana and Hangul on either side blocks the match. A side of the alias that ends in punctuation skips that side’s boundary check. Aliases written in Han, Hiragana, Katakana or Hangul match anywhere; when several aliases could match at the same spot, the longest wins. A term already written correctly is left alone, so this works with the language model off or failing.',
     zh: '识别之后、语言模型清理之前，启用的别名会在文字里换回词条。像 Preeya 这样的拉丁别名按整词匹配、不分大小写：旁边紧挨着汉字、平假名、片假名、韩文以外的字母或数字就不匹配。若别名某一端是标点，那一端不查边界。用汉字、平假名、片假名或韩文写的别名可以在任意位置匹配；同一位置有多个别名能匹配时，最长的胜出。已经写对的词条保持原样，所以语言模型关掉或失败时这一步照样有效。',
   }, {
-    en: 'With 30 or fewer distinct enabled terms, all terms become candidates and the rendered glossary sits in the system message. With more than 30, a term becomes a candidate when the replaced text mentions it or any of its aliases; system keeps generic rules. Each example has a labelled compose box with the input and its candidates, and a separate labelled user message box. Example A names a term, so its user message opens with a non-empty glossary, then the input; example B names none, so its user message is only the input. The request input is call Priya after alias replacement. The glossary keeps the longest candidate prefix within 60 lines and 2,000 bytes, stopping at the first line that would cross either limit; later shorter lines are not taken.',
-    zh: '不超过 30 个不同的启用词条时，全部成为候选，渲染出的术语表放在 system 消息里。超过 30 个时，替换后的文字提到某个词条本身或它的任一别名，那个词条才成为候选；system 只留通用规则。每个例子各有一个「组装」框，放输入和候选，另有一个单独的「user · 消息」框。例 A 点名词条，user 消息先放非空术语表，再放输入；例 B 没点到，user 消息只有输入。这次请求的输入是别名替换后的 call Priya。术语表只取候选行里不超过 60 行、2,000 字节的最长一段，遇到第一个会超限的行就停；后面的短行也不再取。',
+    en: 'With 30 or fewer distinct enabled terms, all terms become candidates and the rendered glossary sits in the system message. With more than 30, a term becomes a candidate when the replaced text mentions it or any of its aliases; system keeps generic rules. Each example has a labelled compose box with the input and its candidates, and a separate labelled user message box. Example A names a term, so its user message opens with a non-empty glossary, then the input; example B names none, so its user message is only the input. The request input is call Priya after alias replacement. In both cases the glossary keeps the longest candidate prefix within both 60 lines and 2,000 bytes, stopping at the first line that would cross either limit; later shorter lines are not taken. The on-stage 900-byte lines are a constructed example.',
+    zh: '不超过 30 个不同的启用词条时，全部成为候选，渲染出的术语表放在 system 消息里。超过 30 个时，替换后的文字提到某个词条本身或它的任一别名，那个词条才成为候选；system 只留通用规则。每个例子各有一个「组装」框，放输入和候选，另有一个单独的「user · 消息」框。例 A 点名词条，user 消息先放非空术语表，再放输入；例 B 没点到，user 消息只有输入。这次请求的输入是别名替换后的 call Priya。两种情况都只取候选行里同时不超过 60 行和 2,000 字节的最长一段，遇到第一个会超限的行就停；后面的短行也不再取。舞台上的 900 字节行是构造例。',
   }, {
     en: 'Dictionary-wide settings.Dictionary.Notes is free text, separate from a row’s private store.Term.Note. When enabled, it joins the language model system layers and never goes to the speech model or transcript replacement. Final messages are system, then history, then user; this request input sits only in user. Notes-off keeps the dictionary notes out of the prompt even while the dictionary is on.',
     zh: '整部词典的 settings.Dictionary.Notes 是自由文字，和行内私有的 store.Term.Note 不同。开启时，它作为单独一层进入语言模型的 system，从不去语音模型或文字稿替换。最终消息顺序是 system、history、user，这次请求的输入只在 user 里。即使词典开着，关掉备注也能让全词典备注不进提示。',
@@ -116,7 +116,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [640, 720, 640, 700, 900, 620, 700, 720, 680, 760, 620] : [470, 520, 430, 450, 520, 430, 500, 520, 480, 520, 520])[step]);
+  const H = $derived((phone ? [640, 720, 640, 700, 319, 620, 700, 720, 680, 760, 620] : [470, 520, 430, 450, 520, 430, 500, 520, 480, 520, 520])[step]);
 
   const PHASE_COUNTS = [3, 5, 3, 5, 3, 3, 5, 5, 5, 5, 4];
   const PHASE_MS = 800;
@@ -126,7 +126,7 @@
     [{ x: 20, y: 62, w: 260, h: 132 }, { x: 20, y: 222, w: 260, h: 86 }, { x: 20, y: 320, w: 260, h: 86 }, { x: 20, y: 418, w: 260, h: 86 }, { x: 20, y: 516, w: 260, h: 86 }],
     [{ x: 20, y: 62, w: 260, h: 150 }, { x: 20, y: 244, w: 260, h: 96 }, { x: 20, y: 244, w: 260, h: 96 }],
     [{ x: 20, y: 62, w: 260, h: 58 }, { x: 20, y: 146, w: 260, h: 58 }, { x: 20, y: 230, w: 260, h: 52 }, { x: 20, y: 306, w: 260, h: 134 }, { x: 20, y: 454, w: 260, h: 70 }],
-    [{ x: 34, y: 358, w: 232, h: 66 }, { x: 34, y: 404, w: 232, h: 22 }, { x: 34, y: 432, w: 232, h: 108 }],
+    [{ x: 24, y: 138, w: 252, h: 26 }, { x: 24, y: 138, w: 252, h: 26 }, { x: 24, y: 168, w: 252, h: 40 }],
     [{ x: 20, y: 62, w: 260, h: 120 }, { x: 20, y: 212, w: 260, h: 96 }, { x: 20, y: 330, w: 260, h: 70 }],
     [{ x: 20, y: 72, w: 260, h: 140 }, { x: 20, y: 372, w: 260, h: 150 }, { x: 20, y: 232, w: 260, h: 120 }, { x: 20, y: 372, w: 260, h: 150 }, { x: 20, y: 540, w: 260, h: 80 }],
     [{ x: 20, y: 62, w: 260, h: 280 }, { x: 28, y: 100, w: 244, h: 58 }, { x: 28, y: 388, w: 244, h: 76 }, { x: 28, y: 470, w: 244, h: 80 }, { x: 20, y: 568, w: 260, h: 72 }],
@@ -398,58 +398,35 @@
 
       {:else if step === 4}
         <text x="20" y="22" class="tag strong">{t('3 OF 4 · GLOSSARY → MODEL MESSAGES', '第 3/4 个 · 术语表 → 模型消息')}</text>
-        <text x="20" y="46" class="tag">{t('its place depends on the dictionary size.', '位置由词典大小决定。')}</text>
+        {#if !phone}
+          <text x="20" y="46" class="tag">{t('its place depends on the dictionary size.', '位置由词典大小决定。')}</text>
+        {/if}
         {#if phone}
-          <rect x="20" y="62" width="260" height="190" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="34" y="84" class="rowlabel">≤ {VOXT_DICT_GLOSSARY_ALL_UP_TO} · {t('GLOSSARY IN SYSTEM', '术语表在 SYSTEM')}</text>
-          <rect x="34" y="94" width="232" height="84" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="46" y="112" class="detail">system</text>
-          <text x="46" y="130" class="detail">{t('general rules', '通用规则')}</text>
-          <text x="46" y="150" class="mono">- {VOXT_DICT_SECOND_TERM}</text>
-          <text x="46" y="168" class="mono">- {VOXT_DICT_TERM} ({VOXT_DICT_ALIAS})</text>
-          <rect x="34" y="186" width="232" height="54" rx="6" fill="var(--bg)" stroke="var(--line)" />
-          <text x="46" y="204" class="detail">user</text>
-          <text x="46" y="226" class="tag">call {VOXT_DICT_TERM}.</text>
+          <rect x="14" y="32" width="272" height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="26" y="48" class="rowlabel">≤ {VOXT_DICT_GLOSSARY_ALL_UP_TO} · {t('GLOSSARY IN SYSTEM', '术语表在 SYSTEM')}</text>
+          <text x="26" y="66" class="mono">{t(`system: rules + ${VOXT_DICT_SECOND_TERM}, ${VOXT_DICT_TERM}`, `system：规则 + ${VOXT_DICT_SECOND_TERM}、${VOXT_DICT_TERM}`)}</text>
+          <text x="26" y="82" class="mono">{t(`user: call ${VOXT_DICT_TERM}.`, `user：call ${VOXT_DICT_TERM}.`)}</text>
 
-          <rect x="20" y="262" width="260" height="452" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="34" y="286" class="rowlabel">&gt; {VOXT_DICT_GLOSSARY_ALL_UP_TO} · {t('GLOSSARY IN USER', '术语表在 USER')}</text>
-          <rect x="34" y="296" width="232" height="36" rx="6" fill="var(--bg)" stroke="var(--line)" />
-          <text x="46" y="312" class="detail">system</text>
-          <text x="46" y="328" class="detail">{t('generic rules only', '只有通用规则')}</text>
+          <rect x="14" y="98" width="272" height="128" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="26" y="114" class="rowlabel">&gt; {VOXT_DICT_GLOSSARY_ALL_UP_TO} · {t('GLOSSARY IN USER', '术语表在 USER')}</text>
+          <text x="26" y="130" class="tag">{t('system: generic rules only', 'system：只有通用规则')}</text>
 
-          <text x="34" y="350" class="tag strong">{t('A · input: call Priya.', 'A · 输入：call Priya.')}</text>
-          <rect x="34" y="358" width="232" height="66" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="46" y="376" class="detail">{t('compose', '组装')}</text>
-          <text x="46" y="396" class="tag">{t('input: ', '输入：')}<tspan class="mono">call {VOXT_DICT_TERM}.</tspan></text>
-          <text x="46" y="418" class="tag">{t('candidates: ', '候选：')}<tspan class="mono">{phase >= 1 ? VOXT_DICT_TERM : '—'}</tspan></text>
+          <rect x="24" y="138" width="252" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="34" y="154" class="tag">{t('A · call Priya. · candidate: ', 'A · call Priya. · 候选：')}<tspan class="mono">{phase >= 1 ? VOXT_DICT_TERM : '—'}</tspan></text>
 
-          <rect x="34" y="432" width="232" height="108" rx="6" fill="var(--bg)" stroke="var(--line)" />
-          <text x="46" y="450" class="detail">{t('user · message', 'user · 消息')}</text>
+          <rect x="24" y="168" width="252" height="40" rx="6" fill="var(--bg)" stroke="var(--line)" />
           {#if phase >= 2}
-            <text x="46" y="470" class="mono">&lt;glossary&gt;</text>
-            <text x="46" y="490" class="detail">- {VOXT_DICT_TERM} ({t('heard as', '可能被听成')}: {VOXT_DICT_ALIAS})</text>
-            <text x="46" y="510" class="mono">&lt;/glossary&gt;</text>
-            <text x="46" y="534" class="tag">call {VOXT_DICT_TERM}.</text>
+            <text x="34" y="183" class="mono">&lt;glossary&gt; - {VOXT_DICT_TERM} ({t('heard as', '可能被听成')}: {VOXT_DICT_ALIAS})</text>
+            <text x="34" y="198" class="mono">&lt;/glossary&gt; call {VOXT_DICT_TERM}.</text>
           {:else}
-            <text x="46" y="488" class="tag">call {VOXT_DICT_TERM}.</text>
-            <text x="46" y="510" class="detail">{t('no glossary line yet', '还没有术语表行')}</text>
+            <text x="34" y="193" class="tag">call {VOXT_DICT_TERM}. {t('no glossary yet', '还没有术语表')}</text>
           {/if}
 
-          <text x="34" y="554" class="tag strong">{t('B · input: call Sam.', 'B · 输入：call Sam.')}</text>
-          <rect x="34" y="562" width="232" height="66" rx="6" fill="var(--bg)" stroke="var(--line)" />
-          <text x="46" y="580" class="detail">{t('compose', '组装')}</text>
-          <text x="46" y="600" class="tag">{t('input: ', '输入：')}<tspan class="mono">call Sam.</tspan></text>
-          <text x="46" y="622" class="tag">{t('candidates: none', '候选：无')}</text>
+          <text x="26" y="218" class="tag">{t('B · call Sam. → no candidate → user: call Sam.', 'B · call Sam. → 没有候选 → user：call Sam.')}</text>
 
-          <rect x="34" y="636" width="232" height="64" rx="6" fill="var(--bg)" stroke="var(--line)" />
-          <text x="46" y="654" class="detail">{t('user · message', 'user · 消息')}</text>
-          <text x="46" y="674" class="tag">call Sam.</text>
-          <text x="46" y="694" class="detail">{t('no glossary: no term named', '没有术语表：没点到词条')}</text>
-
-          <text x="20" y="740" class="tag">{t(`≤30 all terms · >30 named terms`, '≤30 全部 · >30 点到的')}</text>
-          <text x="20" y="762" class="tag">{t(`cap ${VOXT_DICT_GLOSSARY_MAX_TERMS} lines or ${fmt(VOXT_DICT_GLOSSARY_MAX_BYTES)} B · 3 lines of ${capLine} B`, `上限 ${VOXT_DICT_GLOSSARY_MAX_TERMS} 行或 ${fmt(VOXT_DICT_GLOSSARY_MAX_BYTES)} 字节 · 3 行各 ${capLine} 字节`)}</text>
-          <text x="20" y="784" class="tag">{fmt(capLine)} → {fmt(capKept)} {t('kept', '留')} → {fmt(capStop)} {t('stop', '停')}</text>
-          <text x="20" y="806" class="tag">{t('later lines stay out', '后面的行不再取')}</text>
+          <text x="14" y="238" class="tag">{t(`cap ${VOXT_DICT_GLOSSARY_MAX_TERMS} lines and ${fmt(VOXT_DICT_GLOSSARY_MAX_BYTES)} B · constructed 3×${capLine} B`, `上限 ${VOXT_DICT_GLOSSARY_MAX_TERMS} 行和 ${fmt(VOXT_DICT_GLOSSARY_MAX_BYTES)} 字节 · 构造例 3×${capLine} 字节`)}</text>
+          <text x="14" y="256" class="tag">{fmt(capLine)} + 1 + {fmt(capLine)} = {fmt(capKept)} {t('kept', '留')}</text>
+          <text x="14" y="274" class="tag">{fmt(capKept)} + 1 + {fmt(capLine)} = {fmt(capStop)} {t('stop · later lines out', '停 · 后面的行不再取')}</text>
         {:else}
           <rect x="20" y="66" width="300" height="234" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="88" class="rowlabel">≤ {VOXT_DICT_GLOSSARY_ALL_UP_TO} · {t('GLOSSARY IN SYSTEM', '术语表在 SYSTEM')}</text>
@@ -497,10 +474,10 @@
           <text x="348" y="442" class="tag">call Sam.</text>
           <text x="348" y="460" class="detail">{t('no glossary: no term named', '没有术语表：没点到词条')}</text>
 
-          <text x="20" y="476" class="tag">{t(`≤30 all terms · >30 named terms · cap ${VOXT_DICT_GLOSSARY_MAX_TERMS} lines or ${fmt(VOXT_DICT_GLOSSARY_MAX_BYTES)} B`, `≤30 全部 · >30 点到的 · 上限 ${VOXT_DICT_GLOSSARY_MAX_TERMS} 行或 ${fmt(VOXT_DICT_GLOSSARY_MAX_BYTES)} 字节`)}</text>
-          <text x="20" y="492" class="tag">{t(`3 lines of ${capLine} B: ${fmt(capLine)} → ${fmt(capKept)} kept → ${fmt(capStop)} stop; later lines stay out`, `3 行各 ${capLine} 字节：${fmt(capLine)} → ${fmt(capKept)} 留 → ${fmt(capStop)} 停；后面的行不再取`)}</text>
+          <text x="20" y="476" class="tag">{t(`≤30 all terms · >30 named terms · cap ${VOXT_DICT_GLOSSARY_MAX_TERMS} lines and ${fmt(VOXT_DICT_GLOSSARY_MAX_BYTES)} B · constructed 3×${capLine} B`, `≤30 全部 · >30 点到的 · 上限 ${VOXT_DICT_GLOSSARY_MAX_TERMS} 行和 ${fmt(VOXT_DICT_GLOSSARY_MAX_BYTES)} 字节 · 构造例 3×${capLine} 字节`)}</text>
+          <text x="20" y="492" class="tag">{t(`${fmt(capLine)} + 1 + ${fmt(capLine)} = ${fmt(capKept)} kept · ${fmt(capKept)} + 1 + ${fmt(capLine)} = ${fmt(capStop)} stop · later lines out`, `${fmt(capLine)} + 1 + ${fmt(capLine)} = ${fmt(capKept)} 留 · ${fmt(capKept)} + 1 + ${fmt(capLine)} = ${fmt(capStop)} 停 · 后面的行不再取`)}</text>
         {/if}
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('compose.Build · GlossaryAllUpTo 30', 'compose.Build · GlossaryAllUpTo 30') : t('Source: compose.Build · GlossaryAllUpTo 30', '出处：compose.Build · GlossaryAllUpTo 30')}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('compose.Build', 'compose.Build') : t('Source: compose.Build · GlossaryAllUpTo 30', '出处：compose.Build · GlossaryAllUpTo 30')}</text>
 
       {:else if step === 5}
         <text x="20" y="22" class="tag strong">{t('4 OF 4 · DICTIONARY NOTES → SYSTEM', '第 4/4 个 · 全词典备注 → SYSTEM')}</text>
