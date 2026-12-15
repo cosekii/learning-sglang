@@ -454,7 +454,7 @@
         {/if}
       {/if}
 
-      <LoopProgress ms={lapMs} {lap} x={phone ? W - 76 : 640} y={phone ? 284 : 20} label={$lang === 'zh' ? '会重播' : 'replays'} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? W - 76 : 640} y={phone ? [32, 284, 54, 54, 54][step] : 20} label={$lang === 'zh' ? '会重播' : 'replays'} />
     </svg>
   </div>
 

@@ -19287,3 +19287,17 @@ aria 与英中 deep 的「依次出现」改为「排好、蓝框标当前」；
 手机恢复「4–6 是试用；7 加规则」一行；英中 deep 与 ARIA 改为「桌面一行、手机一列」并说明试用命名位置。
 机制矩阵（英中桌面×中文390×直接/上一步×两态）＋ reduced motion＋controls≤844（792/792/830）＋字号≥10 全过；build 137、transcript 5 步、mobile、readability、deep-check、zh-check 全过。
 未跑：PNG 目检（无图像输入）、真实儿童冷读；已推 `origin/tutorials`；dev server 与 Chrome 已关。下一单元 Voxt-185。
+
+### 2026-12-15 12:20 d · Voxt-188 rev4（复审：rev3 把共享重播徽标 y=284 套到所有手机步，导致 1/3/4/5 步出 viewBox 被裁）
+
+- **复审点到位，rev3 确有回归**：我把共享 `LoopProgress` 的手机 y 固定成 284，但手机五步的 `viewBox` 高是 `[236,300,275,275,236]`，只有第 2 步（高 300）能容下，其余四步徽标落到 viewBox 外被裁。rev3 报告「只改第 2 步」的说法是错的。
+- **修法（`src/components/voxt/SetupGuide.svelte:457`）**：改成**按步**手机 y：`y={phone ? [32, 284, 54, 54, 54][step] : 20}`。第 2 步用 284（在下移后的紧凑版面空白处），其余四步保留原 shipped 的 54；第 1 步（欢迎）因原 54 与卡片说明 `权限 · 语音模型 · 语言模型` 有约 1 px 擦碰，改到 32 的空行。
+- **审计扩展（`.bot/out/sg188-audit.mjs` 新增第 4 节）**：**英中 × 360/390/430 × 五步 × 初始与末相** 共 60 组合，断言①徽标（文字+进度条）整体在各自 viewBox 内、②不与其它文字、chip、button 相交。结果 **inside=true、hits=0 全过**（此前只开 `?step=2`，漏掉这一步回归）。原第 2 步机制矩阵/几何/reduced motion 与 controls≤844 仍全过。
+- **机械门（dev 4324）**：build **137 页**；`BOOK=voxt ONLY=39 transcript` 5 步 0 flag；`mobile` 360/390/430 no layout breaks；`readability` 0；`deep-check 39` ok；`zh-check` all clear；`sg188-audit` **all clear**。
+- **未跑**：PNG 目检（无图像输入，全部结论来自实 DOM 几何）；真实儿童冷读。dev server 与临时 Chrome 已关。下一单元仍取 **Voxt-185**。
+
+**本轮总结（≤5 行）**：rev3 把共享重播徽标手机 y 固定 284，只对第 2 步（高 300）成立，其余四步出 viewBox 被裁——已修。
+改为按步 y：`[32,284,54,54,54]`，第 1 步 54→32 避开卡片说明约 1px 擦碰。
+审计扩到 英中×360/390/430×五步×初始/末相 共 60 组，徽标整框在 viewBox 内且不压文字/chip/button，全过。
+build 137、transcript 5 步、mobile 三宽、readability、deep-check、zh-check、sg188-audit 全过；未跑 PNG 目检与儿童冷读。
+已推 `origin/tutorials`；dev server 与 Chrome 已关；下一单元 Voxt-185。
