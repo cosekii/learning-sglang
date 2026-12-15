@@ -215,11 +215,13 @@ Sources: `fish/sglang_model.py:294-300,418-510`; `fish/payload_types.py:35-50`; 
 
 ### On the stage
 
-- First, the blue feedback arrow returns all ten previous DAC codes to the next Slow input, and Slow samples raw.
-- Grey Fast KV then resets before residual calls 1–9. A fresh inner KV appears for those calls.
-- Orange Slow KV spans the prompt and every accepted frame. KV means attention's saved key and value work from Learning SGLang Ch. 3.
-- The same cached prefix can reuse SGLang KV while that prefix remains cached. A match does not guarantee a hit.
-- `extra_key` fingerprints all ten reference code rows, so different reference voices cannot share radix KV merely because code 0 matches (`request_builders.py:65-78,160-168`). Requests with the same references and prefix can reuse their common prefix even when their target suffixes differ; `model_runner.py:324-344` applies `req.prefix_len`.
+- Phase 1 returns the previous frame's raw token and all ten DAC codes to the next Slow input. Slow then samples raw. KV means attention's saved keys and values from Learning SGLang Ch. 3.
+- Phase 2 resets Fast KV after that Slow sample and before residual calls 1–9. Fresh inner KV covers positions 0–9 inside this frame only.
+- Phase 3 keeps Slow KV across the prompt and earlier accepted frames in this request.
+- Phase 4 shows a separate CPU artifact cache. `ReferenceEncodeService` stores encoded reference codes as CPU tensors and returns copies; this is not attention KV.
+- Phase 5 constructs references A and B with the same `c0 = 2` but different `c1–c9`. Their different `extra_key` fingerprints lead to no shared radix prefix. C and D instead share all ten rows and prefix P, so their cached prefix KV can be reused.
+- Phase 6 evicts that same prefix P. Phase 7 recomputes it and leaves the full `CACHED → EVICTED → RECOMPUTED` path visible. A matching key does not promise a cache hit.
+- Phones keep the same phase order and state transitions. They show `c0`, the first two residual values and the last residual value with an ellipsis; the desktop and the arithmetic below list all ten rows.
 
 ### Formula and the numbers on the stage
 
@@ -239,16 +241,22 @@ $$
 
 One completed frame returns $1+9=10$ DAC codes. The next Slow position combines those ten codec embeddings with the raw semantic token embedding, using the same $1/\sqrt{11}$ rule as Step 3.
 
+The constructed references are A = `[2, 11, 22, 33, 44, 55, 66, 77, 88, 99]` and B = `[2, 12, 23, 34, 45, 56, 67, 78, 89, 100]`. Their first row is `c0`; the remaining rows are `c1–c9`. Only `c0` becomes a prompt token, but `ref_vq_fingerprint` hashes every row's shape and bytes into `extra_key`. Hashing `c0` alone would wrongly treat A and B as the same prefix.
+
 After Slow sampling, Fast call 0 resets its inner KV before residual calls 1–9. It does not read the previous frame's Fast positions.
 
-### Three kinds of reuse
+### Four reuse domains
 
-| Saved thing | Lifetime | Owner |
+| Saved thing | Lifetime and consumer | Owner |
 |---|---|---|
-| Reference codes | Matching requests, as CPU copies | Reference service |
-| Slow attention KV | Prompt and earlier frames; the same cached prefix may share while cached | SGLang |
-| Fast attention KV | Positions inside one frame only | Fast AR |
+| Fast attention KV | Positions 0–9 inside one frame; residual calls read it, then the next Slow sample resets it | Fast AR |
+| Slow attention KV | This request's prompt and earlier accepted frames; the next Slow position reads it | SGLang |
+| Cross-request radix prefix KV | The same `extra_key` and prefix may share while cached; eviction causes recomputation | SGLang |
+| Reference-code artifacts | `ReferenceEncodeKey` selects matching encoded references; callers receive CPU copies | Reference service |
 
+### Background, not drawn
+
+Requests with the same ten reference rows and the same cached prefix can reuse that prefix even when their target suffixes differ. `model_runner.py:324-344` applies `req.prefix_len`. The stage's C/D example holds the target suffix fixed instead of drawing this comparison.
 
 ### Next
 
@@ -256,7 +264,7 @@ Step 6 follows the same loop to its three exits: EOS, length exhaustion and abor
 
 Source shorthand: `fish/` = `sglang_omni/models/fishaudio_s2_pro/`; `decoder/` = `fish/fish_speech/models/text2semantic/`; other paths start at `sglang_omni/`.
 
-Sources: `fish/model_runner.py:62-100,148-191`; `fish/sglang_model.py:365-382,484-488`; `fish/request_builders.py:65-78,160-168`; `decoder/audio_decoder.py:597-612`; `decoder/audio_decoder.py:394-411`; `decoder/audio_decoder.py:505-526`; `decoder/audio_decoder.py:547-595`.
+Sources: `fish/model_runner.py:62-100,148-191,324-344`; `fish/sglang_model.py:365-382,484-488`; `fish/request_builders.py:65-78,160-168`; `scheduling/reference_encoder.py:344-413`; `decoder/audio_decoder.py:597-612`; `decoder/audio_decoder.py:394-411`; `decoder/audio_decoder.py:505-526`; `decoder/audio_decoder.py:547-595`.
 
 ## Step 6 · Three ways to stop
 

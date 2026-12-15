@@ -1,3 +1,20 @@
+## lane k1 · 2026-12-15 00:30 · Omni-139 Ch.11 Steps 3–5：codec 合并、raw→c0 与四种复用
+
+- **起点与范围**：HEAD＝`994c8503`，工作树干净。按 direction 避开未审的 Omni-138，取下一项 **Omni-139**。只改 Ch.11 Steps 3–5 及 Step 2→3→4→5→6 接缝，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡和本报告。类型为「修旧」，Omni-139 保持开放，下一单元 Omni-140。
+- **Step 3 同一位置的 11 份 embeddings**：同一参考位置由 code 0 形成文字 token，再与十行 codec embeddings 合并并除以 `√11`。台上直接解释 `embedding = 一串数`、`Σ = 把各行相加`、`x_j = Slow input` 和缩放，不让公式只住在 deep。Step 3 已提交并推送 `cd279f6a`。
+- **Step 4 raw、c0 和 vocoder 去向**：构造 Slow raw 151,680，台上算出 `sem_id = c0 = 151,680 − 151,678 = 2`，并说明 151,678 是本 checkpoint 的首个语义 ID。engine 保存 raw 给下一次 Slow，Fast 产生 c1–c9，vocoder 去掉 raw，只读 c0＋c1–c9 共十行。Step 4 已提交并推送 `1cc3dd88`。
+- **Step 5 四种复用与反例**：相位顺序固定为反馈→Slow 采样→Fast 重置。Fast KV 只在本帧，Slow KV 跨帧，跨请求 radix 前缀 KV 与 CPU 参考成品缓存分开。A/B 的 c0 都是 2，c1–c9 每行不同，`extra_key(A) ≠ extra_key(B)`，所以不共享 radix 前缀。C/D 的同一前缀 P 在第 5–7 相经历 `CACHED → EVICTED → RECOMPUTED`，末相保留完整路径。
+- **独立冷审整改**：general reviewer 首轮 **NO-GO**，指出八项问题；第二轮确认内容全闭合，但英文 360／390 px 标题与 loops 仍碰撞。英文手机标题改为 `Reuse map` 后，同一 reviewer 终审 **GO**，Steps 3、4、5 各 **12/12、24/24、0 内容洞、0 最终显示洞（DOM）**，接缝 0 洞。R1 分别是「Slow 把一份文字数列和十份 codec 数列合成输入」「engine 减去首个语义 ID 得到 c0，Fast 再补九个」「Slow 记住之前的帧，Fast 每帧重来，前缀逐出后重算」。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵与显示证据**：reviewer 的 **18 个语言／视口／入口场景**全相通过，最低可见 SVG 字 **10.81 CSS px（英文桌面）／11.00 CSS px（中文）**；C/D 同一 DOM 节点的逐出链在 **6/6** 组合通过；双语抽屉 **9/9** 通过身份、焦点和溢出检查。英文手机末相标题与 loops 在 360／390／430 px 的交叠均为 **0**，水平间距 **30.10／42.65／59.45 px**。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `76d26d7f852420d91cdc20b750d5e6041339b8c896cd64a7afe822bd2f8bb1c8`；八步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 3–5 中文 360／390／430 px mobile 均 **no layout breaks**；真实 numbers 模块断言通过 raw→c0 与 A/B 规则；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni139/s5-zh-390.png`，同目录有 Steps 3–5 英文桌面和中文 390 px 末相图。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4931 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-139 的 Ch.11 Steps 3–5，合上 11 份 embeddings、raw→c0、四种复用和逐出重算。
+独立 reviewer 终审 GO，三步均 12/12、24/24、0＋0 洞，接缝 0 洞；finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；18 组场景与 9 组抽屉检查通过。
+截图 `.bot/out/omni139/s5-zh-390.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Omni-140；本地页 `http://localhost:4931/learning-sglang/omni/ch/11-fish-s2-pro/?step=5`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-14 23:35 · ML-182 Ch.6 Steps 3–7：同一批回答记录走到新权重
 
 - **起点与范围**：HEAD＝`0827bb3e`，工作树干净。按 direction 避开已关闭的 ML-179／180／181 和未审 follow-up，取最老合格开放项 **ML-182**。只改 Ch.6 Steps 3–7 及 Step 3→4、Step 7→8 接缝，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡、定向审计和本报告。类型为「修旧」，ML-182 保持开放，下一单元 ML-183。

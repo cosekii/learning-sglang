@@ -215,11 +215,13 @@ raw 数值是构造的，151,678 是这个 checkpoint 的起点。一次 Slow �
 
 ### 图上是什么
 
-- 蓝色反馈箭头先把上一帧的全部十个 DAC codes 送回下一次 Slow 输入，Slow 再采样 raw。
-- 随后灰色 Fast KV 在残差调用 1–9 前重置，新的内层 KV 供这些调用使用。
-- 橙色 Slow KV 横跨 prompt 和每个 accepted 帧。KV 是第 1 本第 3 章讲过的注意力 key、value 工作。
-- 相同缓存前缀仍在 cache 里时，可以复用 SGLang KV；匹配不保证命中。
-- `extra_key` 对全部十行参考 codes 做指纹，避免不同参考声音仅因 code 0 相同就共享 radix KV（`request_builders.py:65-78,160-168`）。参考声音和前缀相同，即使目标后缀不同，也能复用共同前缀；`model_runner.py:324-344` 实际处理 `req.prefix_len`。
+- 第 1 相把上一帧的 raw token 和全部十个 DAC codes 送回下一次 Slow 输入，Slow 再采样 raw。KV 是第 1 本第 3 章讲过的注意力 key、value。
+- 第 2 相在这次 Slow 采样后、残差调用 1–9 前重置 Fast KV。新的内层 KV 只覆盖本帧的 0–9 位置。
+- 第 3 相让 Slow KV 保留本请求的 prompt 和之前接受的帧。
+- 第 4 相展示另一种 CPU 成品缓存。`ReferenceEncodeService` 把编码后的参考 codes 存成 CPU tensors，并返回副本；这不是注意力 KV。
+- 第 5 相构造参考 A 和 B：两者的 `c0 = 2` 相同，`c1–c9` 不同，因此 `extra_key` 指纹不同，不共享 radix 前缀。C 和 D 则有相同的十行 codes 和前缀 P，可以复用缓存的前缀 KV。
+- 第 6 相逐出同一个前缀 P，第 7 相重算，并保留完整的 `CACHED → EVICTED → RECOMPUTED` 路径。key 匹配不保证缓存命中。
+- 手机保留同样的相位顺序和状态变化，用省略号显示 `c0`、前两个和最后一个残差值；桌面和下方算式列出全部十行。
 
 ### 公式与代入图上的数
 
@@ -239,16 +241,22 @@ $$
 
 一个完成帧返回 $1+9=10$ 个 DAC codes。下一个 Slow 位置把这十份 codec embeddings 和原始语义 token embedding 合并，沿用第 3 步的 $1/\sqrt{11}$ 规则。
 
+构造的参考 A = `[2, 11, 22, 33, 44, 55, 66, 77, 88, 99]`，B = `[2, 12, 23, 34, 45, 56, 67, 78, 89, 100]`。第一行是 `c0`，其余是 `c1–c9`。只有 `c0` 变成 prompt token，但 `ref_vq_fingerprint` 会把每行的形状和字节都写入 `extra_key`。只对 `c0` 做指纹会错误地把 A 和 B 当成同一前缀。
+
 Slow 采样后，Fast 第 0 次调用在残差调用 1–9 前重置内层 KV，不读上一帧的 Fast 位置。
 
-### 三种复用
+### 四种复用范围
 
-| 保存内容 | 保存多久 | 谁保存 |
+| 保存内容 | 保存多久、谁来读 | 谁保存 |
 |---|---|---|
-| 参考 codes | 跨匹配请求，以 CPU 副本返回 | 参考声音服务 |
-| Slow 注意力 KV | prompt 和之前的帧；相同缓存前缀仍在 cache 时可共享 | SGLang |
-| Fast 注意力 KV | 只到本帧内部位置结束 | Fast AR |
+| Fast 注意力 KV | 本帧的 0–9 位置；残差调用读取，下一次 Slow 采样后重置 | Fast AR |
+| Slow 注意力 KV | 本请求的 prompt 和之前接受的帧；下一个 Slow 位置读取 | SGLang |
+| 跨请求 radix 前缀 KV | `extra_key` 和前缀相同且仍在 cache 时可共享；逐出后重算 | SGLang |
+| 参考 code 成品 | `ReferenceEncodeKey` 选中匹配的参考编码；调用者拿到 CPU 副本 | 参考声音服务 |
 
+### 图外背景
+
+十行参考 codes 和共同前缀相同且仍在 cache 里时，即使目标后缀不同，也能复用这段前缀；`model_runner.py:324-344` 实际处理 `req.prefix_len`。台上的 C/D 算例固定目标后缀，没有画这组对照。
 
 ### 接下来
 
@@ -256,7 +264,7 @@ Slow 采样后，Fast 第 0 次调用在残差调用 1–9 前重置内层 KV，
 
 路径缩写：`fish/` = `sglang_omni/models/fishaudio_s2_pro/`；`decoder/` = `fish/fish_speech/models/text2semantic/`；其他路径从 `sglang_omni/` 开始。
 
-出处：`fish/model_runner.py:62-100,148-191`；`fish/sglang_model.py:365-382,484-488`；`fish/request_builders.py:65-78,160-168`；`decoder/audio_decoder.py:597-612`；`decoder/audio_decoder.py:394-411`；`decoder/audio_decoder.py:505-526`；`decoder/audio_decoder.py:547-595`。
+出处：`fish/model_runner.py:62-100,148-191,324-344`；`fish/sglang_model.py:365-382,484-488`；`fish/request_builders.py:65-78,160-168`；`scheduling/reference_encoder.py:344-413`；`decoder/audio_decoder.py:597-612`；`decoder/audio_decoder.py:394-411`；`decoder/audio_decoder.py:505-526`；`decoder/audio_decoder.py:547-595`。
 
 ## 第 6 步 · 三种停止方式
 

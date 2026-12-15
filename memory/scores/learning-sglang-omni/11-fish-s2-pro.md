@@ -1,6 +1,22 @@
 # 第 11 章评分卡 · Fish S2 Pro: Dual-AR in practice
 
-日期：2026-11-27；Omni-138 作者复评：2026-12-14。
+日期：2026-11-27；Omni-138 作者复评：2026-12-14；Omni-139 作者复评：2026-12-15。
+
+## Omni-139 作者修复，待协调固定复审
+
+范围是 Steps 3–5 和 Step 2→3→4→5→6 接缝。Step 3 在同一参考位置合并一份文字 embedding 和十份 codec embeddings，台上解释 embedding、Σ、`x_j` 与 `÷√11`。Step 4 用构造的 raw 151,680 推出 `sem_id = c0 = 151,680 − 151,678 = 2`，并标明 151,678 是这个 checkpoint 的首个语义 ID。Step 5 分开本帧 Fast KV、跨帧 Slow KV、跨请求 radix 前缀 KV 和 CPU 参考成品缓存；A/B 共享 c0 但残差行不同，因此 `extra_key` 不同且不共享前缀。C/D 的同一前缀 P 依次经历 `CACHED → EVICTED → RECOMPUTED`。
+
+| 步 | 易读 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | R1 小学生复述 |
+|---|---:|---:|---:|---:|---|
+| 3 | 12 | 24 | 0 | 0 | Slow 在一个位置把一份文字数列和十份 codec 数列合成输入，再选出下一个 raw。 |
+| 4 | 12 | 24 | 0 | 0 | engine 用 raw 减去这个模型的首个语义 ID 得到 c0 = 2，Fast 再补九个 codes，vocoder 读取这十个。 |
+| 5（含 Step 5→6 接缝） | 12 | 24 | 0 | 0 | Slow 记住之前的帧，Fast 每帧重来；CPU 给出参考 code 副本，前缀被逐出后就重算。 |
+
+独立 reviewer 首轮指出八项问题，包括公式缺白话、checkpoint 数字无来源、prefix KV 与 CPU 缓存不分、A/B 没有消费结果、deep 图外声明、逐出只有静态文字、中文未翻译和手机标题碰撞。修复后第二轮只剩英文 360／390 px 标题与 loops 标签碰撞；英文手机标题改为 `Reuse map` 后，同一 reviewer 终审 **GO**，三步均 **12/12、24/24、0＋0 洞**，接缝 0 洞。这是作者材料，不转成协调 verdict；Omni-139 保持开放。
+
+- 定向证据：reviewer 的 **18 个语言／视口／入口场景**全相通过，最低可见 SVG 字为英文桌面 **10.81 CSS px**、中文 **11.00 CSS px**；C/D 同一 DOM 节点的状态变化在 **6/6** 组合中依次呈现 `CACHED → EVICTED → RECOMPUTED`。双语抽屉 **9/9** 通过身份、焦点和溢出检查。英文手机末相标题与 loops 的交叠在 360／390／430 px 均为 **0**，水平间距分别为 **30.10／42.65／59.45 px**。
+- 硬门：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `76d26d7f852420d91cdc20b750d5e6041339b8c896cd64a7afe822bd2f8bb1c8`；八步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 3–5 中文 360／390／430 px mobile 均 **no layout breaks**；真实 numbers 模块断言通过 raw→c0 与 A/B 规则；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- 代表图：`.bot/out/omni139/s5-zh-390.png`。当前模型和 reviewer 均未读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
 
 ## Omni-138 作者修复，待协调固定复审
 

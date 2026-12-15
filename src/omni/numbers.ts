@@ -1137,6 +1137,16 @@ if (FISH_TEACHING_SEM_ID !== 2) {
   throw new Error('The constructed Fish raw semantic token must map to c0 = 2 in this checkpoint');
 }
 
+// Constructed references share c0 but differ in every residual row c1–c9.
+export const FISH_REFERENCE_A_CODES = [2, 11, 22, 33, 44, 55, 66, 77, 88, 99] as const;
+export const FISH_REFERENCE_B_CODES = [2, 12, 23, 34, 45, 56, 67, 78, 89, 100] as const;
+if (FISH_REFERENCE_A_CODES.length !== VOC_FISH_CODEBOOK_ROWS
+  || FISH_REFERENCE_B_CODES.length !== VOC_FISH_CODEBOOK_ROWS
+  || FISH_REFERENCE_A_CODES[0] !== FISH_REFERENCE_B_CODES[0]
+  || !FISH_REFERENCE_A_CODES.slice(1).every((code, index) => code !== FISH_REFERENCE_B_CODES[index + 1])) {
+  throw new Error('Fish reference A/B must share c0 and differ in every residual code');
+}
+
 // A constructed set of accepted nonterminal frames; EOS work is outside this example.
 export const FISH_TEACHING_GENERATED_FRAMES = 22;
 export const FISH_TEACHING_GENERATED_SAMPLES = FISH_TEACHING_GENERATED_FRAMES * FISH_SAMPLES_PER_FRAME;
