@@ -19382,3 +19382,20 @@ build 137、transcript 5 步、mobile 三宽、readability、deep-check、zh-che
 探针扩到两步：36 状态、36 张不同 PNG、`failures=[]`；transcript 两次同 SHA。
 build 137、transcript／mobile／readability／deep-check／zh-check／voxt-coverage 全过；36 张相位图等视觉实读。
 未跑 PNG 目检与真实儿童冷读；dev server 已关；下一单元仍等 Voxt-185 的视觉结论。
+
+### 2026-12-15 13:55 d · Voxt-185 第 5 步按分支重画（成功链 + 二选一 + 另一次失败）
+
+- **复审指出的矛盾**：13:20 版把 `DROP CLAIM`／`REQUEST DELETE` 标 `done`、同时显示两种范围结果和 `BusyError … nothing is removed`；`UNLOAD / done` 又把「卸载完成」写成已发生。两者都与 pinned `claims.go`／`runtime.go` 不符，违反 EVAL 的互斥分支、删除链与状态迁移规则。
+- **改动（教程文件）**：第 5 步改成三段并各标身份：**SUCCESS RUN · four events · one scope**（卡 1 改名 `REQUEST UNLOAD`，状态 `asked`；`stopped`／`dropped`／`requested`；计数 `event n of 4`，不写 done）；**ONE SCOPE PER RUN · the two outcomes are alternatives**（CASE A / CASE B 各自是一次运行的结果，带「our claim dropped」）；**CASE C · LOCK HELD · a different run**（BusyError、claim kept、第 3、4 件不发生）。手机为同标签单行版；caption 改为「一次一个范围；锁被占就失败」。双语深讲与 MDX 出处段同步。
+- **评分（重评）**：第 4 步 R1–R5 **10/10**、R6 2/2；第 5 步 R1–R6 全 **2**（apt R1 复述见评分卡），原十二项非视觉 10 项 **20/20**；视觉 #4／#5 仍 NO-GO。第 5 步 13:20 的旧评分撤回。
+- **证据**：探针新增分支断言与 `branchViolations()`：旧场景（`4/4 done + BusyError + nothing removed`）自检被拒 **4 条**，新场景 0 条；截图前读相位、截后再读，相位或 counter 变动即重拍。结果 **36 状态、36 张不同 PNG、`failures=[]`**。
+- **机械门（dev 4325）**：build **137 页**；`ONLY=11 transcript` 两次同 SHA `58007baabf4cd92e0959b5a65df95d2e25e4ef7eace3e5a5ea9e3d6a47c96926`（7 步、0 flag）；`mobile` 英文三宽与中文 Step 4／5 三宽 no layout breaks；`readability` 第 4／5 步 ok；`deep-check 11` ok；`zh-check 11` all clear；`voxt-coverage` 通过。
+- **仍缺**：PNG 实读（无图像输入，36 张按步分目录）、真实儿童冷读。**Voxt-185 保持开放**。
+- **下一步**：按 owner rule 不等视觉结论，取下一项开放 P1 **Voxt-186**（answer-cards-and-sessions Step 5 同相出现 `Ann reply` 与 `Tuesday reply`）。
+
+**本轮总结（≤5 行）**：
+第 5 步按分支重画：成功链（请求卸载只记 asked）、二选一范围、另一次运行的锁失败，三段各带身份标签；手机同标签。
+评分重记：第 4 步 10/10＋2/2、第 5 步全 2、非视觉 20/20；视觉 #4／#5 仍 NO-GO，Voxt-185 保持开放。
+探针补分支断言与旧场景负控（自检拒 4 条），截图改前后双检相位；36 状态、36 张不同 PNG。
+build 137、transcript 同 SHA、mobile×2、readability、deep-check、zh-check、coverage 全过。
+未跑 PNG 目检与真实儿童冷读；已推 `origin/tutorials`；下一单元 Voxt-186。

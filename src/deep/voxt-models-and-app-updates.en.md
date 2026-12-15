@@ -269,29 +269,29 @@ The public startup, readiness and UI records sit in this page's “What this cha
 
 ### On the stage
 
-- Four cards, one per event, in order: `1 · UNLOAD` asks the speech server to stop (idle: stops now; busy: after its use), `2 · STOP DOWNLOAD` cancels Voxt's own download, `3 · DROP CLAIM` removes Voxt's keep-this-model record, and `4 · REQUEST DELETE` asks for file removal.
-- Each card says `waiting` or `done`, and the line under the cards counts `events done: 1/4` to `4/4` as the phases pass. The focus ring moves from card to card, so the picture shows the order rather than only the list.
+- The top row is labelled **SUCCESS RUN · four events · one scope**: `1 · REQUEST UNLOAD` only asks the speech server to stop, so the process may still run; `2 · STOP DOWNLOAD` cancels Voxt's own download; `3 · DROP CLAIM` removes Voxt's keep-this-model record; `4 · REQUEST DELETE` asks for file removal.
+- As the phases pass, each card's last word changes from `waiting` to `asked`, `stopped`, `dropped` or `requested`, and the line under the row counts `event 1 of 4` to `event 4 of 4`. The focus ring moves card to card, so the picture shows the order rather than only the list.
 - The delete request goes out at event 4 and does not wait for the server process to exit; the unload finishes on its own when the process exits (Ch. 11 Step 4's phase line).
-- Two scope cards: with **This App**, Voxt's claim is gone and the files are deleted only when no other app claims or loads them; with **All Apps**, the files are deleted even while other apps use them, and a tombstone records the removal for those apps.
-- Failure strip: another app that is downloading the model holds its repo lock, so the delete fails at once with a `BusyError` that names that app; nothing is removed.
-- Footnote: `claim` is the keep-this-model record, the `choice` is This App or All Apps, and a `tombstone` is the removal record the other apps read.
-- On a phone the stage keeps the four events, the count, the two one-line scope outcomes and the failure strip; the definitions are in this deep dive.
+- The next row is labelled **ONE SCOPE PER RUN · the two outcomes are alternatives**: **case A · This App** drops our claim and keeps the files another app still claims or loads; **case B · All Apps** drops our claim too, removes the files even while other apps use them, and writes a tombstone. A run has one scope, so A and B are two possible runs, not two results of one run.
+- The dashed strip is **case C · lock held · a different run**: another app downloading the model holds its repo lock, so the delete returns `BusyError` at once; the claim is not dropped, no file is removed, and events 3 and 4 do not happen in this run.
+- Footnote: `claim` is the keep-this-model record, the `scope` is This App or All Apps, and a `tombstone` is the removal record the other apps read.
+- On a phone the stage keeps the four cards, the count, the two one-line scope outcomes and the lock case, all with the same labels; the definitions are in this deep dive.
 
 ### Formula
 
 $$
 \begin{gathered}
-\text{delete done} \iff \text{claim dropped} \land \text{scope applied}\\
-\text{repo lock held} \Rightarrow \text{BusyError, nothing removed}
+\text{success with scope } s \iff \text{claim dropped} \land \text{scope } s \text{ applied}\\
+\text{repo lock held} \Rightarrow \text{BusyError} \land \text{claim kept} \land \text{no file removed}
 \end{gathered}
 $$
 
-**In words:** the delete is complete when Voxt's claim is dropped and the chosen scope has been applied to the files; a repo lock held by another app is a failure, not a slower completion.
+**In words:** a delete succeeds when Voxt's claim is dropped and the run's one scope has been applied to the files; a repo lock held by another app is a failure, not a slower completion, and that run never reaches events 3 and 4.
 
 | Symbol | What it is | Value in this example |
 |---|---|---|
-| claim | Voxt's record saying it keeps this model | dropped at event 3 |
-| scope | This App or All Apps, chosen by the user | one of the two cards |
+| claim | Voxt's record saying it keeps this model | dropped at event 3 on a success run; kept on case C |
+| scope | This App or All Apps, chosen by the user | one per run: case A or case B |
 | tombstone | a removal record other apps read | written only under All Apps |
 | repo lock | the lock another app holds while downloading the model | absent in the success path |
 
@@ -301,10 +301,11 @@ Sources: <code>internal/<wbr>local/<wbr>library.go:<wbr>72-79</code>; <code>inte
 
 | Item | What the code does |
 |---|---|
-| events | 4, run once per delete, in the order drawn |
-| count | 1/4 → 4/4, one card per phase |
-| scopes | 2: This App keeps shared files, All Apps removes them and writes a tombstone |
-| waiting | the server process may still be running when the delete returns |
+| events | 4, run once per successful delete, in the order drawn |
+| count | event 1 of 4 → event 4 of 4, one card per phase |
+| scopes | 2 alternatives: case A keeps shared files, case B removes them and writes a tombstone |
+| unload | request only: the server process may still be running when the delete returns |
+| failure | case C returns BusyError before event 3, so the claim and the files are unchanged |
 
 ### Why the delete does not wait
 
