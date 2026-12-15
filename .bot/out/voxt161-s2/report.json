@@ -1,0 +1,57 @@
+{
+  "failures": 0,
+  "cases": [
+    {
+      "view": "en-1440",
+      "entry": "direct",
+      "phase0": {
+        "edgeHits": [],
+        "overlaps": []
+      },
+      "final": {
+        "edgeHits": [],
+        "overlaps": []
+      },
+      "problems": []
+    },
+    {
+      "view": "en-1440",
+      "entry": "previous",
+      "phase0": {
+        "edgeHits": [],
+        "overlaps": []
+      },
+      "final": {
+        "edgeHits": [],
+        "overlaps": []
+      },
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "entry": "direct",
+      "phase0": {
+        "edgeHits": [],
+        "overlaps": []
+      },
+      "final": {
+        "edgeHits": [],
+        "overlaps": []
+      },
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "entry": "previous",
+      "phase0": {
+        "edgeHits": [],
+        "overlaps": []
+      },
+      "final": {
+        "edgeHits": [],
+        "overlaps": []
+      },
+      "problems": []
+    }
+  ]
+}

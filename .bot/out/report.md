@@ -18927,5 +18927,14 @@ Step 4／5 手机共用切分行（96／160）、柱高 ×0.6，Step 4 英文扫
 **本轮总结（≤5 行）**：Step 4 手机终相恢复 `8.5–8.8 s` 停顿与「两块都不超过 9 秒上限」两行，英文扫描标题改 `SAMPLE`，中文保留「代表性」，未缩字。
 几何探针改成真门（同名 schema、12 case＋4 扫描相、缺状态/重叠/出界/<10 px/controls>844/Step 4 文案缺失即退非零），实跑 `failures=0`。
 硬门用 `BOOK=voxt` 实跑：build 137（lane 本地 `npm ci` 后）、transcript 8 步 0 flag、mobile 三宽 no breaks、zh-check all clear、deep-check ok、readability 0。
-图像冷读已跑（Ollama qwen2.5vl:7b，`.bot/out/voxt04-phone-coldread/`）：Step 4 读出 8.5–8.8 停止区间与每块 ≤9 秒；局限见上，R6 节奏仍 unrun，Voxt-206 保持开放。
+图像冷读已跑（Ollama qwen2.5vl:7b，`.bot/out/voxt04-phone-coldread/`）：Step 4 只读出「最后四分之一安静处切开、两块每块不超过 9 秒」和数字 `8.7／8.8／8.75／10／300 ms／50 ms`，**没有读出 `8.5`**；它的前后相比较把扫描相说成已有两块、边界移动，与实际的 p2 扫描相不符，记为**失败／不充分**，不能当 R6 证据。R6 仍 unrun，Voxt-206 保持开放。
 证据图 `s4-zh-390-direct-p9.png`；本地 `http://localhost:4329/learning-sglang/voxt/ch/speech-recognition-routes/?step=4`；dev server 已关闭。
+
+### 2026-12-15 06:15 d · Voxt-161 Step 2 显示修复，并更正上一轮 VLM 记录
+
+- **记录更正（上一轮）**：`.bot/out/report.md` 上一轮总结把 VLM 读到的内容写成「Step 4 读出 8.5–8.8 停止区间」，但原始答案 `.bot/out/voxt04-phone-coldread/coldread.json:21` 只列 `8.7／8.8／8.75／10／300 ms／50 ms`，没有 8.5；其前后相比较（`coldread.json:22`）把 p2 扫描相说成已有两块、边界移动，与 `SpeechRecognitionRoutes.svelte` 的 p2 实际相不符，**记失败／不充分，不作 R6 证据**。R6 仍 unrun。评分卡同处已同步。
+- **单元**：队列下一项 **Voxt-161**（P1，Step 2 显示缺陷）。手机中文 390 px 的 `Silero VAD 在旁边单独跑。` 与 `循环` 徽标重叠（测得 ox 7.21、oy 3.42 CSS px），`300 秒上限…` 与 `循环` 重叠（ox 22、oy 3.06）。
+- **改动（只动 Step 2 的焦点框与手机徽标位置）**：`MeetingSpeakerLabels.svelte` 的手机 `循环` 从 y=596 移到 **560**；手机 Step 2 末相焦点框从 `{15,360,270,200}` 收到 **180**，桌面末相焦点框从 `{20,360,680,80}` 收到高 **96**，让红框底边落在公式下、脚注上之间，不再穿公式或脚注。文字、字号、机制未动。
+- **证据**：`.bot/out/voxt161-s2/report.json`（4 case：英中 × 直开／前一步，phase 0 与终相各测；脚本按红框四条边 3 px 描边与可见字形求交，并查手机文字两两重叠，失败即非零退出）。本轮 `failures=0`：手机 phase 0／终相文字重叠从 2 条降到 **0**，红框边缘与字形交叠 **0**。截图 `s2-zh-390-direct-p0.png` 等。
+- **硬门（`BOOK=voxt`）**：`npm run build` **137 页**（lane 本地 `npm ci`）；`ONLY=14 transcript` **6 steps、0 flags**（transcript 无差分）；`ONLY=14 mobile` 360／390／430 **no layout breaks**；`ONLY=14 zh-check` all clear；`deep-check 14` ok；`ONLY=14 STEP=2 readability` **0 mechanical problem**。
+- **边界**：焦点框在 phase 0 的边缘交叠用当前 DOM 复测为 0；Step 6 `17.9%` 越出归 **Voxt-195**，不在本轮。Voxt-161 等协调复审再定关闭。dev server 已关。

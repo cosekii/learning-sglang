@@ -24,3 +24,10 @@
 - 固定 build **137 页**；Ch.14 transcript 两次 `rc=0`，均输出 `meeting-speaker-labels: 6 steps`，SHA-256 均为 `2e2b46aedaeba7387300b8650f03a03e203e4c96d35596e5783113ca0d5f7a09`。
 - Step 2 审计固定到 `a18179f4833da1dc6c8038af25bd7b1ca228d83b`，覆盖 **62 states**（含 direct／previous、phase 0–4 和 reduced），机制 `failures=[]`，布局另记 `layoutFailures`。英文桌面 direct phase 0 的红框与 `waits its turn` 交叠 **3.4722187500000246 CSS px**；previous phase 0 与 `mic.wav`、`Qwen3-ASR` 有同样纵向交叠。终相截图不能替代全相检查。
 - 本 verdict 只覆盖 Voxt-161 的本步内容修复及上述接缝，不扩成全章 GO；后续 Voxt-162 提交和活跃 dirty 不继承。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-0750-review/fixed-review.md`、`voxt161-s2-audit/report.json`。
+
+## 2026-12-15 d · Voxt-161 Step 2 手机 `循环` 重叠与末相焦点框
+
+- 只动 Step 2 的显示几何：手机 `循环` 徽标 y 596→**560**；手机末相焦点框高 200→**180**，桌面末相焦点框高 80→**96**，让红框底边落在公式下、脚注上之间，不再穿公式或脚注。文字、字号、机制未动。
+- 修复前中文 390 px 有两条文字重叠：`Silero VAD 在旁边单独跑。` 与 `循环`（ox 7.21、oy 3.42 CSS px），`300 秒上限：旧服务没停，下一个也会启动` 与 `循环`（ox 22、oy 3.06）。修复后两相（phase 0 与终相）× 直开／前一步共 4 case，文字重叠 **0**，红框 3 px 边与字形交叠 **0**。
+- 证据 `.bot/out/voxt161-s2/report.json`（脚本 `.bot/out/voxt161-probe.mjs`，失败非零退出）。硬门 `BOOK=voxt`：build 137、`ONLY=14 transcript` 6 步 0 flag、`ONLY=14 mobile` 三宽 no breaks、`ONLY=14 zh-check` all clear、`deep-check 14` ok、`ONLY=14 STEP=2 readability` 0。
+- 未做：Step 6 `17.9%` 越出归 Voxt-195；桌面 phase 0 的边缘交叠用当前 DOM 复测为 0，但 Voxt-161 仍等协调复审定关闭；R6 视觉节奏未重评。
