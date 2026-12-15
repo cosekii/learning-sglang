@@ -272,11 +272,12 @@ Sources: `fish/model_runner.py:62-100,148-191,324-344`; `fish/sglang_model.py:36
 
 ### On the stage
 
-- EOS is the `<|im_end|>` token. Fast AR still performs its inner work for that Slow output.
-- The collector does not append or stream the terminal EOS frame. Earlier accepted frames remain.
-- Length stops at the generation budget and returns accepted frames with `finish_reason="length"`.
-- Abort clears stream state and suppresses pending chunks and the final success payload.
-- Blue boxes are accepted output. Orange boxes mark work or output that the collector does not deliver.
+- The budget card gives `request default = 1,024`, `implementation max = 2,048`, and `context room = max(4,096−1−P,1)`. It substitutes the constructed `P = 1,000` to get `M = 1,024`.
+- These are three independent runs of the same input R, with distinct request ids. R_EOS, R_LENGTH and R_ABORT are mutually exclusive branches, not sequential events in one request.
+- In R_EOS, Slow returns `<|im_end|>`. The unified decode still performs Fast's codebook loop before the collector sees that terminal token. The collector drops this terminal frame and appends only earlier nonterminal frames.
+- R_LENGTH stops at M and keeps earlier accepted frames with `finish_reason="length"`. R_ABORT withholds pending chunks and final success; already delivered chunks cannot be recalled.
+- The final card defines accepted: frames the collector appends to the result. Slow and Fast can compute a terminal frame that never becomes accepted output.
+- Phones keep the same budget substitution, three branch identities and accepted definition in compact cards.
 
 ### Formula
 
@@ -301,7 +302,7 @@ $$
 M = \min(1024,2048,3095) = 1024\ \text{tokens}
 $$
 
-The 1,000-token prompt is constructed. The three limits and the default request cap come from source. Each accepted generation token is one Slow output and yields at most one audio frame. At 2,048 ÷ 44,100 seconds per frame, 1,024 accepted frames represent about 47.55 seconds of sound. This is a content-duration bound, not a latency measurement.
+The 1,000-token prompt is constructed. The three limits and the default request cap come from source. The cap bounds generation work; it does not promise 1,024 accepted audio frames. Accepted means the collector appended a nonterminal frame to the result.
 
 An immediate EOS produces zero accepted frames. Result adaptation raises “generated no audio codec tokens” rather than returning empty audio. Abort does not recall chunks already delivered.
 
@@ -311,7 +312,7 @@ Step 7 follows accepted frames into the streaming vocoder's overlapping windows.
 
 Source shorthand: `fish/` = `sglang_omni/models/fishaudio_s2_pro/`; other paths start at `sglang_omni/`.
 
-Sources: `fish/model_runner.py:48-76`; `fish/request_builders.py:148-167,192-202,233-248`; `fish/engine_builder.py:87-100`; `fish/payload_types.py:35-50`; `tests/unit_test/fishaudio_s2_pro/test_tts.py:486-531,616-673`.
+Sources: `fish/model_runner.py:48-76`; `fish/sglang_model.py:418-510`; `fish/request_builders.py:148-167,192-202,233-248`; `fish/engine_builder.py:87-100`; `fish/payload_types.py:35-50`; `tests/unit_test/fishaudio_s2_pro/test_tts.py:486-531,616-673`.
 
 ## Step 7 · Streaming windows overlap
 

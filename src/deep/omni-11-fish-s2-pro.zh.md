@@ -272,11 +272,12 @@ Slow 采样后，Fast 第 0 次调用在残差调用 1–9 前重置内层 KV，
 
 ### 图上是什么
 
-- EOS 是 `<|im_end|>` token。Fast AR 仍会为这次 Slow 输出执行内层工作。
-- 收集器不追加也不发送 EOS 结束帧，但保留之前接受的帧。
-- 长度用尽在生成预算处停止，返回接受的帧，并写 `finish_reason="length"`。
-- 中止清理流状态，拦截待送 chunks 和最终成功 payload。
-- 蓝框是接受的输出，橙框是收集器不交付的工作或输出。
+- 上限卡写出 `请求默认 = 1,024`、`实现上限 = 2,048` 和 `上下文余量 = max(4,096−1−P,1)`，再代入构造的 `P = 1,000` 得到 `M = 1,024`。
+- 这是同一输入 R 的三次独立运行，request id 不同。R_EOS、R_LENGTH 和 R_ABORT 是互斥分支，不是一个请求里先后发生的事件。
+- R_EOS 中，Slow 返回 `<|im_end|>`。统一 decode 仍先执行 Fast 的 codebook 循环，collector 才看到结束 token。collector 丢掉这个结束帧，只追加之前的非结束帧。
+- R_LENGTH 到 M 停止，保留之前接受的帧，并写 `finish_reason="length"`。R_ABORT 拦截待送 chunks 和最终成功输出，已交付 chunks 无法收回。
+- 最后一张卡定义 accepted：collector 追加到结果里的帧。Slow 和 Fast 可以算出一个永远不会被接受的结束帧。
+- 手机用紧凑卡片保留同样的上限代入、三个分支身份和 accepted 定义。
 
 ### 公式
 
@@ -301,7 +302,7 @@ $$
 M = \min(1024,2048,3095) = 1024\ \text{tokens}
 $$
 
-1,000-token prompt 是构造值，三项限制和请求默认上限来自源码。每个接受的生成 token 是一次 Slow 输出，最多产生一个音频帧。按每帧 2,048 ÷ 44,100 秒计算，1,024 个接受帧代表约 47.55 秒声音。这是声音时长上界，不是延迟测量。
+1,000-token prompt 是构造值，三项限制和请求默认上限来自源码。这个上限限制生成工作，不保证得到 1,024 个接受的声音帧。accepted 指 collector 追加到结果里的非结束帧。
 
 立即遇到 EOS 会得到零个接受帧。结果适配会报「generated no audio codec tokens」，不返回空声音。中止不能收回已经交付的 chunks。
 
@@ -311,7 +312,7 @@ $$
 
 路径缩写：`fish/` = `sglang_omni/models/fishaudio_s2_pro/`；其他路径从 `sglang_omni/` 开始。
 
-出处：`fish/model_runner.py:48-76`；`fish/request_builders.py:148-167,192-202,233-248`；`fish/engine_builder.py:87-100`；`fish/payload_types.py:35-50`；`tests/unit_test/fishaudio_s2_pro/test_tts.py:486-531,616-673`。
+出处：`fish/model_runner.py:48-76`；`fish/sglang_model.py:418-510`；`fish/request_builders.py:148-167,192-202,233-248`；`fish/engine_builder.py:87-100`；`fish/payload_types.py:35-50`；`tests/unit_test/fishaudio_s2_pro/test_tts.py:486-531,616-673`。
 
 ## 第 7 步 · 流式窗口有重叠
 
