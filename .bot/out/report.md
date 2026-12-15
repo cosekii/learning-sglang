@@ -14,6 +14,20 @@
 build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；18 组场景与 9 组抽屉检查通过。
 截图 `.bot/out/omni139/s5-zh-390.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元 Omni-140；本地页 `http://localhost:4931/learning-sglang/omni/ch/11-fish-s2-pro/?step=5`（server 轮末关闭）。
+## lane k2 · 2026-12-15 00:55 · ML-183 Ch.9 Steps 2–5：同一个 W[1] 穿过量化、rollout、训练与导出
+
+- **起点与范围**：HEAD＝`994c8503`，工作树干净。按 direction 取下一项 **ML-183**，只改 Ch.9 Steps 2–5 及相邻接缝，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡、定向审计脚本和本报告。类型为「修旧」，ML-183 保持开放，下一单元 ML-184。
+- **持续记录与机制**：共享 `FP8_EXAMPLE_RECORD` 让 Step 2 的 `W[1]` 原位填入 3.2、179.2、176、3.142857、0.057143。Step 3 同一记录从 BF16 存储变为 FP8 rollout 输入，两条箭头把权重与激活值汇入矩阵乘法；Step 4 从 BF16 训练存储变为 FP8 乘法输入；Step 5 依次经过训练存储、BF16 交接、下一次 rollout 的 FP8。末相和 reduced motion 都保留完整历史。双语 deep 分开图上数字与图外推导，修正 `x̂₁` 索引和量化器完整来源路径。
+- **独立冷审整改**：general reviewer 初审 **NO-GO**，指出 Steps 3–5 的预写卡片身份断裂、Step 3 缺汇合箭头、448 与索引解释、图外数字归类及来源路径六组问题。全部修复后，同一 reviewer 终审 **GO**，Steps 2–5 各 **12/12、24/24、0 内容洞、0 最终显示洞（DOM）**，Step 1→2 到 Step 5→6 接缝均通过。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `632db75607b37bfc2bf3e87d6f80a03d9b04226b4be001463d1b5f16a8698f78`；八步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 2–5 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **定向矩阵**：`.bot/out/ml183-audit/report.json` 为 **76 entries、212 stage states、12 reduced、32 drawer states、136/136 visible state changes、M=4／S=0／F=0／X=0、failures=[]**。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **11.298437499999999 CSS px**，手机 controls 最大底边 **840.171875 < 844**。`.bot/out/ml183-audit.mjs` 可重跑同一检查。
+- **图像与环境边界**：代表图 `.bot/out/ml183-audit/s5-zh-390-direct-p3.png`，同目录有 Steps 2–5 的英文桌面与中文手机逐相图、reduced 和 drawer 图。当前模型与独立 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实训练／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4880 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-183 的 Ch.9 Steps 2–5，让同一个 W[1] 原位经历量化、rollout、训练与导出。
+独立 reviewer 初审六组问题已修，终审 GO；四步均 12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；212 组舞台、12 reduced、32 drawer 零失败。
+截图 `.bot/out/ml183-audit/s5-zh-390-direct-p3.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 ML-184；本地页 `http://localhost:4880/learning-sglang/ml-sys/ch/09-fp8-rollout-training/?step=5`（server 轮末关闭）。
 
 ## lane k2 · 2026-12-14 23:35 · ML-182 Ch.6 Steps 3–7：同一批回答记录走到新权重
 

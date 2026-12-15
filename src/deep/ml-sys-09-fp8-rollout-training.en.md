@@ -40,9 +40,9 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:40-54`; shared `BW` i
 
 ### On the stage
 
-- The original group is `[1, 3.2, 8]`. Its largest absolute value is 8, so its scale is $8/448=1/56$.
-- The FP8 card stores `[56, 176, 448]`. The middle input becomes $3.2/(1/56)=179.2$ before rounding, then 176 in this format.
-- Multiplying the stored values by $1/56$ restores `[1, 3.142857, 8]`. The middle value differs from its input by about 0.057143.
+- Group `W` is `[1, 3.2, 8]`. Its largest absolute value is 8, so its scale is $8/448=1/56$. `W[1]` names the middle value, 3.2.
+- One persistent `W[1]` record fills five fields in place: original 3.2, scaled 179.2, FP8 code 176, restored 3.142857, and absolute error 0.057143. A question mark becomes the new value; the record does not jump to another array. Phones use the same five rows in a shorter panel.
+- The scaled value is $3.2/(1/56)=179.2$. E4M3 stores the nearest representable value, 176. Multiplying that code by $1/56$ restores 3.142857, leaving $|3.2-3.142857|=0.057143$.
 
 ### Formula and symbols
 
@@ -51,7 +51,8 @@ $$s=\frac{\max|X|}{448},\qquad q_i=\operatorname{E4M3}(x_i/s),\qquad \hat{x}_i=s
 | Symbol | Meaning | Source |
 |---|---|---|
 | $X$ | One group of high-precision values | Constructed `[1, 3.2, 8]` |
-| $x_i$ | Value $i$ in that group | The original card |
+| `W[1]` | The persistent record for the middle value, 3.2 | The stage's group and record cards |
+| $x_i$ | Value $i$ in that group | The original field |
 | $s$ | Shared scale for the group | Largest magnitude divided by 448 |
 | $q_i$ | Rounded value stored in FP8 | The E4M3 conversion |
 | $\hat{x}_i$ | Restored approximation of $x_i$ | $s q_i$ |
@@ -61,7 +62,7 @@ $$s=\frac{\max|X|}{448},\qquad q_i=\operatorname{E4M3}(x_i/s),\qquad \hat{x}_i=s
 
 $$s=8/448=1/56$$
 $$3.2/(1/56)=179.2\rightarrow176$$
-$$\hat{x}_2=176/56=22/7\approx3.142857$$
+$$\hat{x}_1=176/56=22/7\approx3.142857$$
 $$|3.2-22/7|=2/35\approx0.057143$$
 
 FP8 stores a finite set of floating-point values rather than every decimal. E4M3 uses exponent and mantissa bits, so 448 can be representable even though the format has only 8 bits. It stores 176 as the nearest available value to 179.2, not as an ordinary integer rounded to 179. The notation $|x|$ means absolute value, the distance from zero; magnitude means the same thing.
@@ -79,7 +80,7 @@ The block saves $32{,}768-16{,}388=16{,}380$ bytes, or 49.9878%. This does not i
 
 The scale makes storage possible. The next step follows the two kinds of FP8 inputs that rollout needs: weights converted beforehand and activations converted as they appear.
 
-Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:66-124`; <code>THUDM/<wbr>slime@<wbr>15fbd2ef82c765fe<wbr>22f78e288db2bb79ebf582bd</code>, <code>tools/<wbr>convert_<wbr>hf_<wbr>to_<wbr>fp8.py:31-71,142-146</code> and <code>megatron_to_hf/<wbr>processors/<wbr>quantizer.py:96-108</code>; Qwen3-4B-FP8 `weight_block_size=[128,128]`.
+Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:66-124`; <code>THUDM/<wbr>slime@<wbr>15fbd2ef82c765fe<wbr>22f78e288db2bb79ebf582bd</code>, <code>tools/<wbr>convert_<wbr>hf_<wbr>to_<wbr>fp8.py:31-71,142-146</code> and <code>slime/<wbr>backends/<wbr>megatron_<wbr>utils/<wbr>megatron_<wbr>to_<wbr>hf/<wbr>processors/<wbr>quantizer.py:96-108</code>; Qwen3-4B-FP8 `weight_block_size=[128,128]`.
 
 ## Step 3 · Convert rollout's two input kinds
 
@@ -87,9 +88,9 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:66-124`; <code>THUDM/
 
 ### On the stage
 
-- A matrix multiply multiplies two tables of numbers. The weights path starts with the initial BF16 checkpoint. Offline conversion writes FP8 weights and their scales before rollout begins. Later RL updates follow Step 5 instead of repeating this initial-checkpoint claim.
+- A matrix multiply multiplies two tables of numbers. The initial-weight path carries Step 2's same `W[1]`: BF16 3.2 becomes FP8 code 176 with scale 1/56 before rollout begins. Later RL updates follow Step 5 instead of repeating this initial-checkpoint claim.
 - An activation is a value produced during computation. The second path quantizes each new activation when it is needed instead of storing all activations as FP8 in the checkpoint.
-- Supported matrix multiplications consume the converted weights and current activations. Embedding and `lm_head` keep their original precision. The source does not establish an FP8 KV cache in this path.
+- Supported matrix multiplications consume `W[1]`'s FP8 code and scale plus the current FP8 activations. Two arrows show those inputs converging on the matrix multiply. Embedding and `lm_head` keep their original precision. The source does not establish an FP8 KV cache in this path. Phones keep the same record, inputs, and converging links.
 
 ### Formula and symbols
 
@@ -106,7 +107,11 @@ $$(W_q,S_w)=\mathcal{Q}_w(W_{16}),\qquad (A_q,S_a)=\mathcal{Q}_a(A_{16})$$
 
 ### The numbers on the stage
 
-This step adds no new measured number. For $P$ supported weight values, Step 1's raw payload remains $2P$ bytes in BF16 and $P$ bytes in FP8, plus scales and exclusions. Step 2 supplies the scale arithmetic. Neither formula includes KV cache or claims that every layer uses FP8.
+The visible `W[1]` record starts at BF16 3.2, then shows FP8 code 176 and scale 1/56 for rollout. This step adds no new measured number.
+
+### Derived · not drawn
+
+Step 2 supplies the intermediate $3.2/(1/56)=179.2$. For $P$ supported weight values, Step 1's raw payload remains $2P$ bytes in BF16 and $P$ bytes in FP8, plus scales and exclusions. Neither formula includes KV cache or claims that every layer uses FP8.
 
 The shipped conversion skips named embedding and `lm_head` tensors. Its activation support belongs to the matrix-multiplication implementation, not to the offline checkpoint converter.
 
@@ -128,9 +133,9 @@ Sources: <code>THUDM/<wbr>slime@<wbr>15fbd2ef<wbr>82c765fe<wbr>22f78e28<wbr>8db2
 
 ### On the stage
 
-- The precise-region card retains values that need higher precision. FP32 means 32-bit floating point. With the shipped `--fp8-param-gather` configuration, stored Transformer Engine weights can use FP8; without it, stored weights remain BF16 and are cast for the multiplication.
-- The FP8 card covers supported forward and backward matrix multiplications. Forward computes outputs; backward computes weight and input gradients. The implementation names these FProp, Wgrad, and Dgrad.
-- The optimizer card does not become FP8 in this account. Chapter 8's constructed 48 GB of optimizer tables therefore stays 48 GB, not 24 GB.
+- The same `W[1]` record now has a training-storage field holding BF16 3.2. This constructed path leaves `--fp8-param-gather` off so the reader can see the BF16-to-FP8 conversion before multiplication. Other higher-precision regions stay precise; FP32 means 32-bit floating point.
+- The same record's multiply-input field becomes FP8 code 176 with scale 1/56. Supported forward and backward matrix multiplications use this temporary FP8 input. Forward computes outputs; backward computes weight and input gradients, named FProp, Wgrad, and Dgrad in the implementation. Phones keep both representations and the optimizer value in the same record layout.
+- The optimizer card does not become FP8 in this account. Chapter 8's constructed 48 GB of optimizer tables therefore stays 48 GB, not 24 GB. With `--fp8-param-gather`, stored Transformer Engine weights can use FP8 instead; that alternative does not replace this example's BF16 storage field.
 
 ### Formula and symbols
 
@@ -144,6 +149,8 @@ $$Y=\operatorname{GEMM}_8(\mathcal{Q}(A),\mathcal{Q}(W))$$
 | $Y$ | Matrix-multiplication output | Forward result; backward uses the corresponding gradient multiplies |
 
 ### The numbers on the stage
+
+The same record changes representation, not identity: `W[1] = BF16 3.2` in training storage becomes `W[1] = FP8 176` with scale 1/56 for multiplication. The value stays at Step 2's constructed 3.2 so this chapter can isolate precision changes; it is not an optimizer output.
 
 Chapter 8 assigned 48 GB to three FP32 optimizer tables in its constructed 4B-value example. This step supplies no FP8 optimizer format, so the example remains:
 
@@ -163,9 +170,9 @@ Sources: `THUDM/slime@15fbd2ef82c765fe22f78e288db2bb79ebf582bd`, `examples/low_p
 
 ### On the stage
 
-- The training card can start with FP8 or BF16 weights, depending on `--fp8-param-gather`. Megatron dequantizes only the case with FP8-stored weights.
-- The middle card is the shared BF16 update form. Dequantization restores 16-bit values from FP8 values and scales when that conversion is needed.
-- Slime quantizes the BF16 handoff to rollout's own FP8 values and scales. The documented interface does not directly copy training-side FP8 or guarantee identical scales.
+- Step 4's same `W[1]` starts here as BF16 3.2 in training storage, so this example needs no expansion. The alternative with FP8-stored weights requires Megatron to dequantize first.
+- The same record's BF16-handoff field keeps `W[1]` at 3.2 in the shared update form. When the alternative needs dequantization, it restores 16-bit values from FP8 values and scales before this handoff.
+- Slime fills the record's next-rollout field with FP8 code 176 and scale 1/56. The documented interface does not directly copy training-side FP8 or guarantee identical scales. Phones keep all three states in the same record layout.
 
 ### Formula and symbols
 
@@ -183,7 +190,13 @@ The first chain applies to training with FP8-stored weights. The second starts w
 
 ### The numbers on the stage
 
-$P$ is the count of supported weight values. Raw payload means weight bytes before scales and excluded tensors. For those $P$ values, the raw FP8 payload is $P$ bytes and the raw BF16 payload is $2P$ bytes. Reusing Step 1's constructed $P=4\times10^9$ gives 4 GB and 8 GB before scales and exclusions. The source supplies no update latency, so this arithmetic does not predict transfer time.
+The visible record follows `W[1] = BF16 3.2 → BF16 handoff 3.2 → FP8 176` with scale 1/56. The value remains the constructed 3.2 to isolate representation changes, not to claim an optimizer result.
+
+$P$ is the count of supported weight values. Raw payload means weight bytes before scales and excluded tensors. For those $P$ values, the raw FP8 payload is $P$ bytes and the raw BF16 payload is $2P$ bytes. The source supplies no update latency, so this arithmetic does not predict transfer time.
+
+### Derived · not drawn
+
+Reusing Step 1's constructed $P=4\times10^9$ gives 4 GB and 8 GB before scales and exclusions.
 
 Checkpoints use BF16 `torch_dist`, with dequantization only when the source weights are FP8. FP8 evaluation requires conversion back through Hugging Face format. Resident FP8 weights through `--fp8-param-gather` require TE FusedAdam and conflict with Adam CPU offload, so the memory result depends on the enabled configuration.
 

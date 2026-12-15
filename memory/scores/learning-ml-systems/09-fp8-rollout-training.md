@@ -1,5 +1,20 @@
 # 第 9 章评分卡 · FP8 rollout and training
 
+## 2026-12-15 ML-183 持续权重记录修复
+
+- **ML-183 作者修复完成，待协调固定复审，不自行销项。** 共享 `FP8_EXAMPLE_RECORD` 让 `W[1]` 在 Step 2 原位填入原值 3.2、缩放值 179.2、FP8 码 176、还原值 3.142857 和误差 0.057143。Steps 3–5 各用同一个渲染记录改变精度，并保留最终历史；Step 3 两条箭头把权重和激活值汇入矩阵乘法。双语 deep 把图外算式移到 `Derived · not drawn／图外推导`，量化器出处改为固定提交中实际存在的完整路径。
+- 独立 reviewer 初审 **NO-GO**，指出 Steps 3–5 只有预写卡片、缺少汇合箭头，以及 448、索引、图外数字和来源路径六组问题。修复后，同一 reviewer 终审 **GO**，Steps 2–5 及 Step 1→2 到 Step 5→6 接缝均无剩余 must-fix。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原 12 项 /24 | 内容洞 | 最终显示洞（DOM） |
+|---|---:|---|---:|---:|---:|
+| 2 | 12 | 3.2 先乘 56 变成 179.2，存成最接近的 176，再除回 56 成了 3.142857，比原来小 0.057143。 | 24 | 0 | 0 |
+| 3 | 12 | 同一个 W[1] 先按 BF16 保存，rollout 前变成 FP8，再和激活值一起送入矩阵乘法。 | 24 | 0 | 0 |
+| 4 | 12 | W[1] 训练时存 BF16，做乘法才变成 FP8；优化器的 48 GB 不跟着减半。 | 24 | 0 | 0 |
+| 5 | 12 | W[1] 从训练存储到 BF16 交接，再变成 FP8 给下一次 rollout。 | 24 | 0 | 0 |
+
+- 目标硬门：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `632db75607b37bfc2bf3e87d6f80a03d9b04226b4be001463d1b5f16a8698f78`；八步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 2–5 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- `.bot/out/ml183-audit/report.json`：**76 entries、212 stage states、12 reduced、32 drawer states、136/136 visible state changes、M=4／S=0／F=0／X=0、failures=[]**。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **11.298437499999999 CSS px**，手机 controls 最大底边 **840.171875 < 844**。代表图 `.bot/out/ml183-audit/s5-zh-390-direct-p3.png`；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真人目检、真实儿童冷读、真实训练／GPU、辅助技术和全站回归未运行。
+
 ## 2026-11-27 ML-51 转换成本修复
 
 - **ML-51 作者修复完成，待协调固定复审，不自行销项。** Step 6 末相在桌面补出输入量化、额外转置 FP8 输出和高精度激活副本三张成本卡；手机用一个「转换成本」框列出同一组对象，并把「行变成列」单独写成白话。双语 deep 与 MDX 同步这些可见对象，明确来源没有分项成本，不能把前向变慢归因于 CPU 或另一个单一原因。
