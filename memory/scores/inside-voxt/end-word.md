@@ -41,6 +41,7 @@
 - **重评（第 4 步）**：R1 改为「流式的模型会把结束词和前面的标点从结果和重试里去掉；停止后才读整段的模型没有实时文字，所以设置不显示，词留在结果里。」；R2–R5 保持 **10/10**（本步仍只讲「去哪里掉、谁不去掉」一件事；`live text` 在本步 aria 与前面第 3 步已出现；caption 英文 14＋14 词、中文通过句长门）；**R6 只记机制部分**：本轮重建的审计证明 early（phase 0）四个对象全是 `—`、final（phase 5）分别取到 `hello world`／`hello world`／`hidden: no live text`／`hello world, over.`，但「一次只动一样、节奏看得清」仍只能目视，视觉 R6 与 #4／#5 直到有图像输入的复审前都记 **unrun**。文本洞 **0**。
 - **章首 hook（同日补）**：`src/voxt/chapters.ts:42` 的 en/zh hook 收窄为 `a live model stops and drops it; a batch model keeps it`／「实时模型停下去词，上传型模型留着它」，`transcript/voxt/end-word.md:3` 同步；旧句「这个词不留在文字里」与第 4 步上传型结果矛盾。
 - **硬门（`ready:false` 章；`dev 4335`；roster 临时放行 `ONLY`，已还原）**：构建用 `.astro-verify.config.mjs`（cacheDir 在 TMPDIR、`fs.strict=false`，已删除）跑 `npx astro build --config …` **137 页**；plain `npm run build` 在本树会因链接的 `node_modules/.vite` 报 EPERM；plain `BOOK=voxt node scripts/deep-check.mjs 28` 报 `no ready chapters matched`，须配合临时 roster。`BOOK=voxt ONLY=28` transcript **4 步无 flag**；`STEP=4 readability` **ok、0 问题**；`deep-check 28` **ok（4 steps）**；`zh-check ONLY=28` **all clear**；`ONLY=28 STEP=4 LANG=zh` 与 `ONLY=28` mobile **360/390/430 no breaks**。
+- **deep 首句与第 3 步 Next（同日补）**：deep 中英的第一节「一句话」不再无条件说「这个词不会留在文字里」，改为「流式模型的文字会去掉；只在停止后才读的模型会留着（第 4 步）」；第 3 步末尾的 Next 同样收窄，并给上传型例外。第 1 步的对照句也限定为「这一步画的流式模型」。
 - **截图与阻塞**：本轮审计重拍了 13 张早／终相图（`.bot/out/end-word-audit/s4-*.png`，见下节），未目检；`general` 子代理再次返回 `NO_IMAGE_INPUT`。**本章仍 `ready:false`，Voxt-164 记阻塞（缺图像复审），不按已完成的 EVAL 评估记账。**
 
 ## 机制动画证据（EVAL §6，2026-12-15 重建）

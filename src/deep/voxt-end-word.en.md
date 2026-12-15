@@ -1,9 +1,9 @@
 ## Step 1 · Say the word last, then pause
 
-> **In one line:** Choose a word on the Transcribe page; say it last and pause, and the recording stops as if you pressed Stop, with the word left out.
+> **In one line:** Choose a word on the Transcribe page; say it last and pause, and the recording stops as if you pressed Stop. A streaming model's text drops the word; a model that reads only after the stop keeps it (Step 4).
 
 - The row `End with a word` moves from `Off` to `over`.
-- The same recorded line, `hello world over`, has two endings. `PRESS STOP` ends the recording; `SAY over, PAUSE 1 s` ends it on its own. Both leave `hello world`, because the Final strips the end word whichever path stopped the recording.
+- The same recorded line, `hello world over`, has two endings. `PRESS STOP` ends the recording; `SAY over, PAUSE 1 s` ends it on its own. For the streaming model this step draws, both leave `hello world`: the Final strips the end word whichever path stopped the recording. Step 4 draws the batch case, where the word stays.
 - The bar under the right panel is the one-second pause, `DefaultEndWordPause`.
 
 ### What sets the word
@@ -92,7 +92,7 @@ The early result and any head start are not drawn. The step is only about stoppi
 
 ### Next
 
-The recording stops; the word itself must not appear in the text.
+The recording stops; in a streaming model's text the word itself does not appear. A batch model keeps it (Step 4).
 
 ## Step 4 · Gone from the result and Retry; live models only
 

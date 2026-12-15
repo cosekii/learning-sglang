@@ -18852,3 +18852,16 @@ Voxt-163 的视觉项保持 unrun，等有图像输入的复审；下一单元 V
 审计加 `process.exitCode=1` 与 `NEGATIVE=1` 负控（rc 1／0 各实跑）并新增三视口相位序列（每相只多一个对象，phase 1 结果、2 重试、3 设置、4 上传型结果）。
 硬门（临时 TMPDIR缓存构建配置＋临时 roster 放行，均已还原）：build 137、transcript 4 步无 flag、readability 0、deep-check ok、zh-check all clear、两套 mobile 三宽 no breaks。
 视觉 R6／#4／#5／冷读／drawer 仍 unrun，`ready:false` 与 Voxt-164 阻塞不变；下一步按 SOUL 取下一单元，不再出纯报告修订。
+
+### 2026-12-15 06:30 d · Voxt-164 rev4（deep 首句与第 3 步 Next 收窄到流式模型）
+
+- **问题**：`src/deep/voxt-end-word.en.md:3` 与 `.zh.md:3` 的「一句话」仍无条件说「这个词不会留在文字里」／`with the word left out`；`:95` 的 Next 仍说「这个词不能出现在文字里」／`must not appear`，与第 4 步上传型结果 `hello world, over.` 和绝对词门冲突。
+- **改动**：两份 deep 的第 1 步一句话改为「流式模型的文字会去掉这个词；只在停止后才读的模型会留着它（第 4 步）」；第 1 步的「两条路都留下 hello world」限定为「这一步画的流式模型」并点出第 4 步的上传型；第 3 步 Next 改为「流式模型的文字里不会出现这个词。只在停止后才读的模型会留着它（第 4 步）」。英文同步。
+- **检查重跑**（dev 4335；临时 `.astro-verify.config.mjs` 于 TMPDIR 缓存、`fs.strict=false`，已删除；`ready:false` 章的 roster 临时放行已还原）：build **137 页**；`deep-check 28` **ok（4 steps）**；`STEP=4 readability` **ok、0 问题**；`zh-check ONLY=28` **all clear**；`ONLY=28 transcript` **4 步无 flag**；`ONLY=28 STEP=4 LANG=zh` mobile **360/390/430 no breaks**。
+- **状态不变**：视觉 R6／#4／#5、早／终相冷读与 drawer 仍 **unrun**；评分卡维持「Voxt-164 记阻塞」与 `ready:false`，不按 EVAL 通过记账。
+- **提交**：`[d] Scope the end-word deep dive's promise to streaming models (Voxt-164)`，推 `origin/tutorials`；随后按 SOUL 取下一单元 Voxt-165，并带上这项阻塞。
+
+**本轮总结（≤5 行）**：修 deep 中英第 1 步「一句话」与第 3 步 Next：结束词从文字里消失只对流式模型成立，上传型模型会留着它（第 4 步）；第 1 步的对照句也限定为流式例子。
+硬门（临时 TMPDIR 构建配置＋临时 roster 放行，均已还原）：build 137、deep-check 28 ok、readability 0、zh-check all clear、transcript 4 步无 flag、中文手机三宽 no breaks。
+视觉 R6／#4／#5、冷读与 drawer 仍 unrun；`ready:false` 与 Voxt-164 阻塞不变，不称 EVAL 通过。
+提交 `[d] Scope the end-word deep dive's promise to streaming models (Voxt-164)`；下一单元 Voxt-165。
