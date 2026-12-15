@@ -16,6 +16,21 @@
 - 固定 build **137 页**；本章 transcript SHA-256 为 `6642b3feabdd719d8dba377eda875e99a68fbcf69f55dcc542e38991aa0f2da6`。证据 `state/coord-1214-1730-review/omni13-step{4,5,7,9}-audit.log`。
 - 独立只读复审因 API key 未授权未运行；真实儿童冷读、真实模型／GPU／部署和辅助技术验证未运行。本次只审固定提交和上述接缝，之后的作者提交不继承本 verdict。
 
+## 2026-12-14 作者 scoped 复审 · Omni-136 Step 5 先判断溢出，再展开账目
+
+**Scoped GO，不扩成其他步、全章或协调 verdict；Omni-136 保持开放，Omni-132 的常量与推导仍然保留。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 5 | 12 | 旧例移卡前是 85.7 GB，当前默认移卡后仍是 80.9 GB，超过 80 GB；把 token 上限减半后，账上还余 2.254272 GB。 | 24 | 0 / 0 |
+
+- 台上先给 `80.9 − 80 = 0.9 GB over` 和默认两卡仍放不下的结论，再列常量与结果。完整回指写成 Learning SGLang Ch. 19 Step 4，并说明旧例 32,768 token 的视频测试最低账在移卡前为 85.7 GB，所以 talker 移到 GPU 1。当前 65,536 token 的 80.9 GB 是移卡后的另一个时点。
+- 权重、token 数和百分比的完整乘法移到双语深入讲解的 `Worked numbers behind the stage／图外推导`；台上保留 Omni-132 要求的常量含义、来源和 `48 × 4 × 128 × 2 × 2 B = 98,304 B → 96,000 B = 96 KB` 推导。4.8 GB 比例外预留已在 82.6 GB 中计一次，移卡只减 8.0 GB talker，不再减预留。
+- 独立 general reviewer 终审 **GO、12/12、24/24、0＋0 洞、must-fix 0**。不转成协调 verdict，真人儿童冷读未运行。
+- `.bot/out/omni136-step5/report.json`：**18 entries、82 stage states（含 2 reduced）、8 drawer states、failures=[]**，M=1/X=0。覆盖英中 × 1440／360／390／430 × direct／previous 全五相、reduced motion 和抽屉；逐相检查开头判断、回指顺序、常量、柱宽、ARIA、文字几何与手机纵向预算。最低桌面字 **11.063839285714286 CSS px**，最低手机字 **10.760237068965516 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- build **137 页**；preview transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `a756225343e99eb99b6d642aba136f89c4d1f778456bcff93b24142dcd7041f7`；本章英文及 Step 5 中文 360／390／430 px mobile 均 **no layout breaks**；Step 5 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；真实 numbers 模块算术断言和 `git diff --check` 通过，第 1 本受保护路径零 diff。
+- 当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-12-14 作者 scoped 复审 · Omni-135 Step 2 输入汇合与输出分支
 
 **Scoped GO，不扩成其他步、全章或协调 verdict；Omni-135 保持开放。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。

@@ -192,15 +192,16 @@ The next step tests a separate video example in GB and asks whether it fits on o
 
 ## Step 5 · Lower the context cap until the BF16 bound fits
 
-> **In one line:** The 65,536-token default stays 0.891456 GB over after the talker moves; capping context at 32,768 removes 3.145728 GB of KV and leaves 2.254272 GB free.
+> **In one line:** Rounded to one decimal, the current after-move account is `80.9 − 80 = 0.9 GB over`, so the default two-GPU layout still does not fit; capping context at 32,768 leaves 77.745728 GB and 2.254272 GB free in this lower-bound example.
 
 ### On the stage
 
-- The constructed card has 80 GB. The context cap is the token limit used to size this KV example. The current default is 65,536 tokens from the Instruct checkpoint's context, following PR #2735.
-- Learning SGLang Ch. 19 Step 1 supplies 30.5B saved thinker weights from the checkpoint tensor shapes. Here `30.5B = 30.5 × 10^9 weights`, and `2 B` means two bytes per BF16 weight, so the weight account is 61.0 GB.
+- The opening leads with the rounded constructed judgment `80.9 − 80 = 0.9 GB over`. This is the current 65,536-token example after the talker moves to GPU 1. The default two-GPU layout still does not fit this account.
+- The full backreference is Learning SGLang Ch. 19 Step 4. Its previous 32,768-token video-test minimum totals 85.7 GB before the move, greater than the 80 GB card, so the talker moves to GPU 1. That earlier `85.7 > 80` before-move account is distinct from this step's current `80.9 > 80` after-move account.
+- The constructed card has 80 GB. The context cap is the token limit used to size this KV example. The current default is 65,536 tokens from the Instruct checkpoint's context, following PR #2735. Learning SGLang Ch. 19 Step 1 supplies 30.5B saved thinker weights at 2 B each, giving 61.0 GB.
 - Learning SGLang Ch. 19 Step 4 supplies the KV layout: `48 layers × 4 head groups × 128 values × 2 (K, V) × 2 B = 98,304 B per token`. This lower-bound ledger rounds that exact layout down to `96,000 B = 96 KB per token` and uses `1 GB = 1,000,000 KB`; it does not claim a byte-exact measurement.
-- Step 4 supplies the other four GB inputs from the same constructed 80 GB card: video reserve `5% × 80 = 4.0 GB`, other stages `(2% + 2% + 2%) × 80 = 4.8 GB`, held back `6% × 80 = 4.8 GB`, and talker `10% × 80 = 8.0 GB`. Together with the 61.0 GB weights, they make 82.6 GB before KV.
-- The current-default KV entry is 6.291456 GB, its before total is 88.891456 GB and moving the talker leaves 80.891456 GB, still 0.891456 GB over. The chosen-fix panel reuses Ch. 19 Step 4's previous 32,768-token cap. Its KV entry falls by 3.145728 GB, leaving 77.745728 GB and 2.254272 GB free.
+- Step 4 supplies video reserve 4.0 GB, other stages 4.8 GB, held back 4.8 GB and talker 8.0 GB. Together with the 61.0 GB weights, they make 82.6 GB before KV. The held-back entry is included once, not subtracted again.
+- The panels show KV results rather than expanding `tokens × 96 KB`; those products are below. The current-default KV entry is 6.291456 GB, its before total is 88.891456 GB and moving the talker leaves 80.891456 GB, exactly 0.891456 GB over. The chosen-fix panel reuses the previous 32,768-token cap. Its KV entry falls by 3.145728 GB, leaving 77.745728 GB and 2.254272 GB free.
 - All four bars use the same 0–90 GB scale and the same 80 GB dashed card line. Blue stays on GPU 0, orange is the talker and red is overflow. The closing line carries the 32,768-token cap to Step 10; each checkpoint still needs its own memory check and readiness result.
 
 ### Formula
@@ -242,18 +243,20 @@ $$
 | $C$ | H100 capacity in this example: 80 GB from Learning SGLang Ch. 19 Step 4. |
 | $D_n$ | Remaining demand minus card capacity: +0.891456 GB overflows; −2.254272 GB fits in this lower-bound arithmetic. |
 
-### The numbers on the stage
+### Worked numbers behind the stage
+
+Here `30.5B = 30.5 × 10^9 weights`, and `2 B` means two bytes per BF16 weight, so `30.5 × 2 = 61.0 GB`. The four other inputs are `5% × 80 = 4.0 GB`, `(2% + 2% + 2%) × 80 = 4.8 GB`, `6% × 80 = 4.8 GB` and `10% × 80 = 8.0 GB`.
 
 - Current default, $n=65{,}536$: `K_n = 65,536 × 96 KB = 6.291456 GB` and `T_n = 82.6 + 6.291456 = 88.891456 GB`.
-- After the current move: `S_n = 88.891456 − 8 = 80.891456 GB` and `D_n = 80.891456 − 80 = 0.891456 GB`, so it still overflows.
+- After the current move: `S_n = 88.891456 − 8 = 80.891456 GB` and `D_n = 80.891456 − 80 = 0.891456 GB`, so it still overflows. Rounded to one decimal, this is the stage's `80.9 − 80 = 0.9 GB over`.
 - Chosen fix, $n=32{,}768$: `K_n = 32,768 × 96 KB = 3.145728 GB`. Halving the cap removes `6.291456 − 3.145728 = 3.145728 GB`.
 - Apply that reduction after the move: `80.891456 − 3.145728 = 77.745728 GB` and `80 − 77.745728 = 2.254272 GB free`.
 
-Here `30.5B` means 30.5 billion saved values and `2 B` means 2 bytes per value. Before the move, the default and fixed examples total 88.891456 and 85.745728 GB. The fixed panel's after total is also `85.745728 − 8 = 77.745728 GB`.
+The 4.8 GB held-back entry is already inside $B=82.6$ GB. The after-move subtraction removes only $X=8.0$ GB; $H$ remains inside $S_n$ and is not subtracted again. Before the move, the default and fixed examples total 88.891456 and 85.745728 GB. The fixed panel's after total is also `85.745728 − 8 = 77.745728 GB`.
 
 ### Boundaries and sources
 
-The values come from `src/omni/numbers.ts`, which imports the checkpoint weight count and KV layout from `src/numbers.ts`. Learning SGLang Ch. 19 Step 1 sums 30.5B thinker parameters from the Instruct checkpoint's tensor shapes and stores them as BF16, two bytes each. Ch. 19 Step 4 derives the exact 98,304-byte KV layout and supplies the previous 32,768-token tutorial snapshot. This step deliberately converts that layout to a smaller 96,000-byte teaching rate before applying decimal `1 GB = 1,000,000 KB`, so every resulting total remains a lower bound rather than a byte-exact total. Since PR #2735, SGLang-Omni takes the thinker limit from the checkpoint context by default; the Instruct checkpoint uses 65,536 tokens. The 80 GB card and all four shared GB inputs are constructed from Step 4's percentages, not measured occupancy. These are configuration lower bounds, not measured peak-memory occupancy or proof that either checkpoint runs.
+The values come from `src/omni/numbers.ts`, which imports the checkpoint weight count and KV layout from `src/numbers.ts`. Learning SGLang Ch. 19 Step 1 sums 30.5B thinker parameters from the Instruct checkpoint's tensor shapes and stores them as BF16, two bytes each. Learning SGLang Ch. 19 Step 4 derives the exact 98,304-byte KV layout and supplies the previous 32,768-token tutorial snapshot. That step's video-test minimum totals 85.7 GB before the move, so its talker moves to GPU 1. This step deliberately converts the KV layout to a smaller 96,000-byte teaching rate before applying decimal `1 GB = 1,000,000 KB`, so every resulting total remains a lower bound rather than a byte-exact total. Since PR #2735, SGLang-Omni takes the thinker limit from the checkpoint context by default; the Instruct checkpoint uses 65,536 tokens. The 80 GB card and all four shared GB inputs are constructed from Step 4's percentages, not measured occupancy. These are configuration lower bounds, not measured peak-memory occupancy or proof that either checkpoint runs.
 
 ### Next
 

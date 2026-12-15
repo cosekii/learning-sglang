@@ -1,8 +1,8 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4321/learning-sglang/omni/ch/13-qwen3-omni-deployment/';
-const OUT = new URL('../.bot/out/omni132-step5/', import.meta.url).pathname;
+const OUT = new URL('../.bot/out/omni136-step5/', import.meta.url).pathname;
 const FINAL_PHASE = 4;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -75,8 +75,16 @@ const stateExpression = `(() => {
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
   const captionEl = document.querySelector('.caption');
   const captionRect = captionEl?.getBoundingClientRect();
+  const topOf = (selector) => fig.querySelector(selector)?.getBoundingClientRect().top ?? null;
   return {
     phase: +fig.dataset.animationPhase,
+    order: {
+      opening: topOf('[data-memory-opening]'),
+      backreference: topOf('[data-memory-backreference]'),
+      mechanism: topOf('[data-memory-backreference-mechanism]'),
+      constants: topOf('[data-memory-constants]'),
+      panel: topOf('[data-memory-panel-heading]'),
+    },
     finalPhase: +fig.dataset.animationFinalPhase,
     counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
     aria: svg.getAttribute('aria-label'),
@@ -101,27 +109,41 @@ new Function(stateExpression);
 function requiredContent(lang, width) {
   const phone = width < 600;
   if (lang === 'zh') return [
+    '80.9 − 80 = 0.9 GB', '默认两卡', 'Learning SGLang 第 19 章第 4 步',
+    '32,768', '85.7', 'talker', 'GPU 1',
     '构造 80 GB', '65,536', 'checkpoint context', '30.5B', '2 B', '61.0 GB',
-    '48 层', '4 组', '128 个数', '98,304 B', '96 KB', '1 GB = 1,000,000 KB',
-    phone ? '视频 5%→4.0' : '视频预留 5% = 4.0',
-    phone ? '其他 (2+2+2)%→4.8' : '其他 stages (2+2+2)% = 4.8',
-    phone ? '比例外 6%→4.8' : '比例外预留 6% = 4.8',
-    'talker 10%', '82.6', '80.891456', '77.745728', '2.254272', '不是实测显存',
+    '48 层', '4 组', '128 个数', '98,304', '96,000', '96', '1,000,000',
+    '视频 5%→4.0', '其他 (2+2+2)%→4.8', '比例外 6%→4.8 只算一次',
+    'talker 10%→8.0', '82.6', '80.891456', '77.745728', '2.254272', '不是实测显存',
   ];
   return [
+    '80.9 − 80 = 0.9 GB over', phone ? 'default 2 GPUs: no fit' : 'default two-GPU layout still does not fit',
+    'Learning SGLang Ch. 19 Step 4', '32,768', '85.7', 'talker', 'GPU 1',
     'constructed 80 GB', '65,536', 'checkpoint context', '30.5B', '2 B', '61.0 GB',
-    '48 layers', '4 head groups', '128 values', '98,304 B', '96 KB', '1 GB = 1,000,000 KB',
-    phone ? 'video 5% → 4.0' : 'video reserve 5% = 4.0',
-    phone ? 'other (2+2+2)% → 4.8' : 'other stages (2+2+2)% = 4.8',
-    phone ? 'held 6% → 4.8' : 'held back 6% = 4.8',
-    'talker 10%', '82.6', '80.891456', '77.745728', '2.254272', 'not measured memory',
+    '48 layers', phone ? '4 groups' : '4 head groups', '128 values', '98,304', '96,000', '96', '1,000,000',
+    'video 5%→4.0', 'other (2+2+2)%→4.8', 'held 6%→4.8 once',
+    'talker 10%→8.0', '82.6', '80.891456', '77.745728', '2.254272', 'not measured memory',
   ];
 }
+
+function openingContent(lang, width) {
+  if (lang === 'zh') return ['80.9 − 80 = 0.9 GB', '默认两卡'];
+  return ['80.9 − 80 = 0.9 GB over', width < 600 ? 'default 2 GPUs: no fit' : 'default two-GPU layout still does not fit'];
+}
+
+const compact = (text) => text.replace(/\s+/g, '');
 
 const memoryValues = {
   default: { stay: 80.891456, total: 88.891456, beforeOverflow: 8.891456, afterOverflow: 0.891456 },
   fix: { stay: 77.745728, total: 85.745728, beforeOverflow: 5.745728, afterOverflow: null },
 };
+const close = (a, b) => Math.abs(a - b) < 1e-9;
+if (!close(memoryValues.default.stay, 61 + 4 + 4.8 + 4.8 + 6.291456)) fail('arithmetic', 'current held-back entry was not counted exactly once');
+if (!close(memoryValues.fix.stay, 61 + 4 + 4.8 + 4.8 + 3.145728)) fail('arithmetic', 'fixed held-back entry was not counted exactly once');
+if (memoryValues.default.stay.toFixed(1) !== '80.9' || memoryValues.default.afterOverflow.toFixed(1) !== '0.9' || memoryValues.fix.total.toFixed(1) !== '85.7') {
+  fail('arithmetic', 'rounded opening or backreference values drifted');
+}
+if (!close(memoryValues.default.stay - 80, 0.891456) || !close(80 - memoryValues.fix.stay, 2.254272)) fail('arithmetic', 'exact overflow or free value drifted');
 
 function checkMemoryBars(scope, width, bars) {
   const factor = width < 600 ? 240 : 290;
@@ -166,6 +188,15 @@ async function stageEntry({ lang, width, height, entry, reduced = false }) {
         phaseViews.set(`${lang}-${width}-${entry}${reduced ? '-reduced' : ''}-p${state.phase}`, { text: state.visibleText, mechanism: mechanismSignature(state) });
         if (state.counter !== '05 / 10') fail(scope, `counter ${state.counter}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
+        const visibleCompact = compact(state.visibleText);
+        for (const required of openingContent(lang, width)) {
+          if (!visibleCompact.includes(compact(required))) fail(scope, `phase ${state.phase} opening missing ${required}`);
+        }
+        const order = state.order;
+        if (!order || ![order.opening, order.backreference, order.mechanism, order.constants, order.panel].every(Number.isFinite)
+          || !(order.opening <= order.backreference && order.backreference <= order.mechanism && order.mechanism < order.constants && order.constants < order.panel)) {
+          fail(scope, `phase ${state.phase} explanation order ${JSON.stringify(order)}`);
+        }
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         for (const item of state.footnoteCollisions) fail(scope, `phase ${state.phase} footnote collision ${JSON.stringify(item)}`);
@@ -178,7 +209,10 @@ async function stageEntry({ lang, width, height, entry, reduced = false }) {
         checkMemoryBars(scope, width, state.memoryBars);
         if (state.phase === FINAL_PHASE) {
           for (const required of requiredContent(lang, width)) {
-            if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            if (!visibleCompact.includes(compact(required))) fail(scope, `final missing ${required}`);
+          }
+          for (const forbidden of ['65,536 × 96 KB', '32,768 × 96 KB', '5% × 80', '6% × 80', '10% × 80', '30.5 × 10^9']) {
+            if (visibleCompact.includes(compact(forbidden))) fail(scope, `full product returned to stage: ${forbidden}`);
           }
           finalViews.set(`${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`, mechanismSignature(state));
         }
@@ -253,7 +287,7 @@ async function deepEntry(lang, width, height) {
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
-    for (const required of lang === 'zh' ? ['30.5B = 30.5 × 10^9 个权重', '98,304 B', '96,000 B = 每 token 96 KB', '5% × 80 = 4.0 GB', '(2% + 2% + 2%) × 80 = 4.8 GB', '6% × 80 = 4.8 GB', '10% × 80 = 8.0 GB', '不是实测峰值显存'] : ['30.5B = 30.5 × 10^9 weights', '98,304 B', '96,000 B = 96 KB per token', '5% × 80 = 4.0 GB', '(2% + 2% + 2%) × 80 = 4.8 GB', '6% × 80 = 4.8 GB', '10% × 80 = 8.0 GB', 'not measured peak-memory occupancy']) {
+    for (const required of lang === 'zh' ? ['图外推导', 'Learning SGLang 第 19 章第 4 步', '85.7 GB', '移卡前', '30.5B = 30.5 × 10^9 个权重', '98,304 B', '96,000 B = 每 token 96 KB', '5% × 80 = 4.0 GB', '(2% + 2% + 2%) × 80 = 4.8 GB', '6% × 80 = 4.8 GB', '10% × 80 = 8.0 GB', '比例外预留已经计入', '不能再减一次', '不是实测峰值显存'] : ['Worked numbers behind the stage', 'Learning SGLang Ch. 19 Step 4', '85.7 GB before the move', '30.5B = 30.5 × 10^9 weights', '98,304 B', '96,000 B = 96 KB per token', '5% × 80 = 4.0 GB', '(2% + 2% + 2%) × 80 = 4.8 GB', '6% × 80 = 4.8 GB', '10% × 80 = 8.0 GB', 'held-back entry is already inside', 'not subtracted again', 'not measured peak-memory occupancy']) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
     await page.press('Tab');
@@ -299,9 +333,15 @@ for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) {
   }
 }
 
+const backreferenceTranscript = readFileSync(new URL('../transcript/19-sharing-gpus.md', import.meta.url), 'utf8');
+const backreferenceStep = backreferenceTranscript.split('## Step 4 of 6')[1]?.split('## Step 5 of 6')[0] || '';
+for (const required of ['32,768 tokens × 96 KB', '85.7', '80 GB', 'talker', 'GPU 1']) {
+  if (!backreferenceStep.includes(required)) fail('backreference-source', `Learning SGLang Ch. 19 Step 4 missing ${required}`);
+}
+
 const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.length, 0);
 const report = {
-  finding: 'Omni-132', step: 5,
+  finding: 'Omni-136', preserves: ['Omni-132'], step: 5,
   loopBadgeNote: 'Shared loops badge is excluded from scoped geometry and font checks; Omni-149 remains a separate open P2.',
   stageEntryCount: stageEntries.length,
   stageStateCount,
