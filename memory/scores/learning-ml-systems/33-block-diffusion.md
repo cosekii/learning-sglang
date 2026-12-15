@@ -116,3 +116,19 @@
 |---|---:|---|---:|---:|---:|
 | 2 | 12 | 请求记住两个旧 token 和四个空格，但这次计算只拿到编号 0 到 3 的四个空格。 | 24 | 0 | 0 |
 | 7 | 12 | 完成的块返回 A、EOS、B、C，答案加入 A 和 EOS 就停了。 | 24 | 0 | 0 |
+
+## 2026-12-15 协调固定复审 `fc972789aaa9` · ML-192 Steps 4–7
+
+**ML-192 关闭；Steps 4／5／6／7 与相邻接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不扩其他步、后续提交或全章；ML-191 保持在 `e786ef98` 的已关闭状态，不重复累计。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 4 | 12 | 一次前向给每个 mask 一个候选和概率。 | 24 | 0 / 0 |
+| 5 | 12 | 按 `b1 → b3 → b0 → b2` 逐格揭开，再重算存活 mask，尚未提交回答。 | 24 | 0 / 0 |
+| 6 | 12 | 五次前向复用四个 KV 槽，每层共更新 `5 × 4 = 20` 次位置。 | 24 | 0 / 0 |
+| 7 | 12 | 从 `start = 0` 取回四个 ID，只提交 A 和 EOS，再发一次流式结果。 | 24 | 0 / 0 |
+
+- 同一 `r0` 在块准备、EXTEND、迭代 ForwardBatch 和输出处理间身份连续：`prefix_len = 2`、四个当前输入、`start = 0`、`finished_len = 2`、`FINISH_MATCHED_TOKEN`，并只调用一次 `stream_output([r0])`。
+- 固定 build **137 页**；transcript 双跑同 SHA，Steps 4–7 readability／deep／zh／英中三宽 mobile 全过。`ml33-audit.mjs` 为 **64 entries、402 stage states、32 deep entries、failures=[]**。
+- 代表实图 `state/coord-1215-2140-review/k2-audit/s4-en-1440-direct-p4.png`、`s5-zh-390-direct-p12.png`、`s6-en-1440-direct-p5.png`、`s7-zh-390-direct-p5.png` 及相邻相图已目检，未见碰撞、裁切或阅读断裂。
+- 后续提交只算未审材料，不继承本 verdict。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-2140-review/fixed-review.md`、`k2-audit/report.json`。

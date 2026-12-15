@@ -172,3 +172,17 @@
 - **证据**：探针的 `branchViolations()` 改为要求「认领去掉 → 恢复 → 不删快照」，并把 `claim kept`／`no event 3 or 4`／`done`／`events done` 列为禁止文本；`SELF_TEST=1` 自检：「claim kept / no event 3 or 4」场景被拒 **5 条**、旧的 `4/4 + BusyError` 场景被拒 **6 条**、新场景 0 条。截图仍为截前／截后双检相位。
 - **机械门（dev 4325）**：build **137 页**；`ONLY=11 transcript` 两次同 SHA `060164beb4ab1ee75390bcb1a5a9e47f2348b397f897aa4312a535ffb41c7c40`（7 步、0 flag）；`mobile` 英文三宽与中文 Step 4／5 三宽 no layout breaks；`readability` 第 4／5 步 ok；`deep-check 11` ok；`zh-check 11` all clear；`voxt-coverage` 通过；探针 **36 状态、36 张不同 PNG、`failures=[]`**。
 - **仍缺**：视觉实读（无图像输入）、真实儿童冷读。**Voxt-185 保持开放**；关闭条件：视觉实读通过。
+
+## 2026-12-15 协调固定复审 `e895a6f2a639` · Voxt-185 Steps 4／5
+
+固定 `e895a6f2a6392ad5dd475bb61772e634fb299bcf`，含 queued ancestor `c071696b`。**Step 4 与 Step 3→4 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Voxt-185 保持已关闭，不重复累计。Step 5 与 Step 4→5→6 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞；新增 Voxt-213（P2）。** 不扩其他步、后续提交或全章。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 4 | 12 | 第一次等服务器 ready 才收到文字；再次使用会复用它，空闲停止后模型文件还在。 | 24 | 0 / 0 |
+| 5 | 12 | 删除按顺序做四件事；文件范围看 This App／All Apps，repo lock 被占时会报 BusyError。 | 23 | 0 / 1 |
+
+- Step 4 的首次 ready、复用、空闲停止和文件保留均可复述；180 秒是就绪超时，不是下载时长。Step 5 的四事件、共享文件、tombstone 与 BusyError 边界闭合，删除请求不等待服务器退出。
+- 固定 build **137 页**；transcript 双跑同 SHA，目标 readability／deep／zh／英中三宽 mobile 与 `voxt-coverage` 全过。审计 **36 states、24 failures**：**18 server checks passed**；delete 的 **18 `no row matched`＋6 caption-mechanism mismatches** 均为寻找旧行／旧 caption 的 stale harness，不计产品失败。
+- Step 5 的 `.motion-focus` 红框在英文桌面和中文 390 px 末相穿过事件文字／卡片，记 **Voxt-213（P2）**。代表图 `state/coord-1215-2140-review/d-audit/delete-en-desktop-direct/p3.png`、`delete-zh-390-direct/p3.png`。
+- 后续 `241e8fd4`、`e795de5a`、`8a957515`、`8f625956` 及其他提交只算未审材料，不继承本 verdict。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-2140-review/fixed-review.md`。
