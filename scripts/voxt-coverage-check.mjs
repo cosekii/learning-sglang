@@ -166,6 +166,22 @@ for (const [lang, got] of [['English', s.enMembers], ['Chinese', s.zhMembers]]) 
   else if (got.join() !== [memberships, distinct].join()) fail(`${lang} membership sentence says ${got.join('/')}, lists hold ${memberships}/${distinct}`);
 }
 
+// The classifications Voxt-185 turned on: the five shown PRs, and the two
+// meeting-chain alternatives that stay omitted. Swapping any of these keeps the
+// totals and both languages in step, so only a pinned set can catch it.
+const SHOWN = { 3: ['4589', '4650'], 4: ['4295', '4592'], 5: ['4497'] };
+for (const [theme, list] of Object.entries(SHOWN)) {
+  const got = (page.en[theme]?.classes.shown ?? []).slice().sort();
+  if (got.join() !== list.slice().sort().join()) fail(`theme ${theme} shown must be exactly ${list.join(' ')}, the lists hold ${got.join(' ') || 'none'}`);
+}
+if (!(page.en[5]?.classes.shown ?? []).includes('4497')) fail('#4497 must stay shown (theme 5 first-request row)');
+for (const pr of ['4640', '4644']) {
+  if (!(page.en[4]?.classes.omitted ?? []).includes(pr)) fail(`#${pr} must stay omitted (theme 4 meeting chain; Ch. 15 shows the final transcript, not the chain)`);
+  for (const c of ['shown', 'named only']) {
+    if ((page.en[4]?.classes[c] ?? []).includes(pr)) fail(`#${pr} must not be ${c} (theme 4)`);
+  }
+}
+
 // The plan's base table must be the current matrix minus the added memberships.
 const baseOf = (theme, p) => ['shown', 'named only', 'omitted'].find((c) => (page.en[theme]?.classes[c] || []).includes(p));
 const addedMembers = Object.entries(ADDED).flatMap(([theme, list]) => list.map((p) => baseOf(theme, p)));
@@ -214,4 +230,4 @@ if (fails.length) {
   for (const f of fails) console.error('FAIL', f);
   process.exit(1);
 }
-console.log(`voxt coverage: ${sums[0]} shown / ${sums[1]} named only / ${sums[2]} omitted, ${distinct} distinct PRs in ${memberships} theme memberships, base ${base.join('/')} entries/shown/named/omitted/deferred, landing facts on Ch.11 Step 4 and Ch.16 Steps 3/6, ${chapters} chapters in the roster`);
+console.log(`voxt coverage: ${sums[0]} shown / ${sums[1]} named only / ${sums[2]} omitted, ${distinct} distinct PRs in ${memberships} theme memberships, base ${base.join('/')} entries/shown/named/omitted/deferred, shown pinned to ${Object.values(SHOWN).flat().map((p) => '#' + p).join(' ')}, #4640/#4644 omitted, landing facts on Ch.11 Step 4 and Ch.16 Steps 3/6, ${chapters} chapters in the roster`);

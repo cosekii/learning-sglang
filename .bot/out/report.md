@@ -19334,3 +19334,19 @@ build 137、transcript 5 步、mobile 三宽、readability、deep-check、zh-che
 冷读与评分卡落到 `memory/scores/inside-voxt/models-and-app-updates.md`：R1–R5 9/10、R6 2/2、非视觉 20/20，视觉两项 NO-GO（未目视）。
 18 个 Ch.11 Step 4 机制状态（英中桌面＋中文 390 × 直接/上一步 × 三相位）全过；build 137、两章 transcript／mobile／readability／deep-check／zh-check 全过。
 已推 `origin/tutorials`（新 `[d]` 提交）；dev server 已关；下一单元 Voxt-186。
+
+### 2026-12-15 12:58 d · Voxt-185 补丁（钉住分类、改正评分卡口径、保留开放状态）
+
+- **复审点 1（分类未钉住）**：把 **五个 shown PR** 钉成常量（主题 3：#4589 #4650；主题 4：#4295 #4592；主题 5：#4497），逐主题断言 `shown` 集合完全相等；另单列断言 #4497 必须留在 theme 5 shown、#4640／#4644 必须留在 theme 4 omitted 且不得出现在 shown／named only。这类互换会保持总数 5／93／48 且英中一致，只有钉住集合能抓到。
+- **负控扩到 7 个**，全部非零退出并给出对应消息：①总数 93→94；②`0 deferred`→9；③未测带 Step 6→Step 3；④删掉 `ready → first text back`；⑤计划基础数 88→93；⑥shown `#4497`↔named `#4407`（双语原位互换）——`FAIL theme 5 shown must be exactly 4497, the lists hold 4407`；⑦omitted `#4640`／`#4644`↔named `#4063`／`#4324`（双语原位互换）——`FAIL #4640 must stay omitted (theme 4 meeting chain …)`。`npm run voxt-coverage` 通过，末行现在同时打印钉住的五个 shown PR 与「#4640/#4644 omitted」。
+- **复审点 2（评分卡口径）**：`memory/scores/inside-voxt/models-and-app-updates.md` 的 R4 改为按 `scripts/readability.mjs:53-56` 的口径：英文 **15＋9 词**、中文 **22＋15 字**（我复算过两个计数器：`enWords` 每句 15／9，`zhChars` 每句 22／15；caption 仍过 R4）；原先写的 13＋9／24＋18 是错的。负控数量从「四个」改为「七个」，补上漏写的计划基础数 88→93 与两个分类互换。
+- **复审点 3（不过度声称）**：评分卡本节开头加状态栏：**scoped 文本／机制修复，Voxt-185 保持开放**；视觉 #4／#5 未目视、R2 缺口未动，EVAL §0 的 12/12 与 §2 的截图评分都还没有，因此不记内容验收通过，也不写「复核四项已关闭」。
+- **边界（仍未闭合）**：①视觉验收——本模型无图像输入，18 张第 4 步相位图与 states.json 只证明 DOM／几何／字号，PNG 待协调或主人实读；②易读验收——R1–R5 仍是 **9/10**（扣点 R2：同屏带服务器一生与删除四事件），没有回到 12/12；③真实儿童冷读、真实 Voxt／模型下载未跑。Voxt-185 的关闭条件因此是：视觉实读通过且 R2 缺口修掉，或协调按 scoped 范围另行裁定。
+- **复跑**：`npm run voxt-coverage` 通过；7 个负控全部失败；本轮未改教程内容，不重跑章节机械门。
+
+**本轮总结（≤5 行）**：
+钉住 Voxt-185 的分类：五个 shown PR 常量 + #4640／#4644 必须 omitted，补两个双语互换负控；现在 7 个负控全部会失败。
+评分卡 R4 改正为英文 15＋9 词、中文 22＋15 字（按 `readability.mjs` 的计数器复算）；负控数量改为七个。
+评分卡写明 scoped 文本／机制修复、Voxt-185 保持开放：视觉 #4／#5 未目视、R2 仍 1 分，不记 12/12 或 24/24。
+仍缺：PNG 实读、真实儿童冷读、R2 缺口修复；dev server 未起，章节机械门本轮不重跑（教程文件未动）。
+已提交并推 `origin/tutorials`。
