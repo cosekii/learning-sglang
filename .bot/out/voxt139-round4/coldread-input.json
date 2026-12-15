@@ -16,12 +16,13 @@
     },
     {
       "step": 4,
-      "text": "Step 4 of 7\n\n**Caption.** Two speech runs closer than 850 ms become one request: one wait, not two. A long run is cut at 60 s, or the remote limit.\n\n**Caption (zh).** 相隔不到 850 毫秒的两段语音并成一个请求：两次等待变一次。长语音最多切 60 秒，远端更小时按更小的。\n\n**On stage.**\n\n- HOW THE WAV IS CUT\n- join close speech, then cut long runs\n- THE WAV · 0–60 s\n- each request waits for its answer, not for more speech\n- joined: 2 requests → 1\n- 0 s\n- 60 s\n- 0–40 s\n- 39–60 s\n- remote 40 s → min(60 s, 40 s) = 40 s; hard cut → next span starts at 39 s\n- ONE CHUNK IN SAMPLES · half-open [start, end)\n- 0\n- 100\n- 160\n- 200\n- [100, 160)\n- samples 100–159; 160 is not in this chunk\n- _footnote:_ Extra 120 ms each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.\n- loops"
+      "text": "Step 4 of 7\n\n**Caption.** Two speech runs at most 850 ms apart become one request: one wait, not two. A long run is cut at 60 s, or the remote limit.\n\n**Caption (zh).** 不超过 850 毫秒的两段语音并成一个请求：两次等待变一次。长语音最多切 60 秒，远端更小时按更小的。\n\n**On stage.**\n\n- HOW THE WAV IS CUT\n- join close speech, then cut long runs\n- EXAMPLE B · ONE 60 s WAV\n- each request waits for its answer, not for more speech\n- B: 2 requests · 2 waits\n- 0 s\n- 60 s\n- 0–40 s\n- 39–60 s\n- remote 40 s → min(60 s, 40 s) = 40 s; hard cut → 39–60 s; 2 chunks = 2 requests / 2 waits\n- A: 0–8 s, 8.5–16 s · 2 requests / 2 waits → 1 request / 1 wait\n- ONE CHUNK IN SAMPLES · half-open [start, end)\n- 0\n- 100\n- 160\n- 200\n- [100, 160)\n- samples 100–159; 160 is not in this chunk\n- _footnote:_ Extra 120 ms each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.\n- loops"
     }
   ],
   "questions": [
     "用一句十二岁孩子能说的话说出第 4 步在做什么。",
-    "为什么两段语音会变成一个请求？一个请求要付什么？",
+    "例 A 为什么两段语音会变成一个请求？一个请求要付什么？",
+    "例 B 的 40 秒切分得到几块、几个请求、等几次？",
     "图里的 wait／等 标记是什么意思？"
   ]
 }

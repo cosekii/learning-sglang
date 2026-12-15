@@ -111,7 +111,7 @@
         "joinWaits": 0,
         "speechRuns": 0,
         "zoom": true,
-        "capNote": "remote 40 s → min(60 s, 40 s) = 40 s; hard cut → next span s"
+        "capNote": "remote 40 s → min(60 s, 40 s) = 40 s; hard cut → 39–60 s; 2 "
       },
       "problems": []
     },
@@ -225,7 +225,7 @@
         "joinWaits": 0,
         "speechRuns": 0,
         "zoom": true,
-        "capNote": "remote 40 s → min(60 s, 40 s) = 40 s; hard cut → next span s"
+        "capNote": "remote 40 s → min(60 s, 40 s) = 40 s; hard cut → 39–60 s; 2 "
       },
       "problems": []
     },
@@ -339,7 +339,7 @@
         "joinWaits": 0,
         "speechRuns": 0,
         "zoom": true,
-        "capNote": "远端只允许 40 秒 → min(60 秒, 40 秒) = 40 秒；硬切 → 下一段从 39 秒开始"
+        "capNote": "远端只允许 40 秒 → min(60 秒, 40 秒) = 40 秒；硬切 → 39–60 秒；2 块 = 2 个请求"
       },
       "problems": []
     },
@@ -453,7 +453,7 @@
         "joinWaits": 0,
         "speechRuns": 0,
         "zoom": true,
-        "capNote": "远端只允许 40 秒 → min(60 秒, 40 秒) = 40 秒；硬切 → 下一段从 39 秒开始"
+        "capNote": "远端只允许 40 秒 → min(60 秒, 40 秒) = 40 秒；硬切 → 39–60 秒；2 块 = 2 个请求"
       },
       "problems": []
     },
@@ -567,7 +567,7 @@
         "joinWaits": 0,
         "speechRuns": 0,
         "zoom": true,
-        "capNote": "远端：min(60 秒, 40 秒) = 40 秒"
+        "capNote": "远端：min(60, 40) = 40 秒；硬切 → 39–60 秒"
       },
       "problems": []
     },
@@ -681,7 +681,7 @@
         "joinWaits": 0,
         "speechRuns": 0,
         "zoom": true,
-        "capNote": "远端：min(60 秒, 40 秒) = 40 秒"
+        "capNote": "远端：min(60, 40) = 40 秒；硬切 → 39–60 秒"
       },
       "problems": []
     }
@@ -694,6 +694,20 @@
       "phase": 0,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "join close speech, then cut long runs",
+        "EXAMPLE A · TWO SPEECH RUNS",
+        "each request waits for its answer, not for more speech",
+        "speech 0–8 s",
+        "speech 8.5–16 s",
+        "8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms",
+        "0 s",
+        "16 s",
+        "ONE CHUNK IN SAMPLES · half-open [start, end)",
+        "Extra 120 ms each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.",
+        "loops"
+      ],
       "problems": []
     },
     {
@@ -703,6 +717,23 @@
       "phase": 1,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "join close speech, then cut long runs",
+        "EXAMPLE A · TWO SPEECH RUNS",
+        "each request waits for its answer, not for more speech",
+        "2 requests · 2 waits",
+        "speech 0–8 s",
+        "speech 8.5–16 s",
+        "8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms",
+        "wait",
+        "wait",
+        "0 s",
+        "16 s",
+        "ONE CHUNK IN SAMPLES · half-open [start, end)",
+        "Extra 120 ms each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.",
+        "loops"
+      ],
       "problems": []
     },
     {
@@ -712,6 +743,22 @@
       "phase": 2,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "join close speech, then cut long runs",
+        "EXAMPLE A · TWO SPEECH RUNS",
+        "each request waits for its answer, not for more speech",
+        "1 request · 1 wait",
+        "speech 0–8 s",
+        "speech 8.5–16 s",
+        "8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms",
+        "wait",
+        "0 s",
+        "16 s",
+        "ONE CHUNK IN SAMPLES · half-open [start, end)",
+        "Extra 120 ms each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.",
+        "loops"
+      ],
       "problems": []
     },
     {
@@ -721,6 +768,21 @@
       "phase": 3,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "join close speech, then cut long runs",
+        "EXAMPLE B · ONE 60 s WAV",
+        "each request waits for its answer, not for more speech",
+        "B: 1 request · 1 wait",
+        "0 s",
+        "60 s",
+        "one chunk · ≤ 60 s",
+        "60 s is the default limit; the remote server can allow less",
+        "A: 0–8 s, 8.5–16 s · 2 requests / 2 waits → 1 request / 1 wait",
+        "ONE CHUNK IN SAMPLES · half-open [start, end)",
+        "Extra 120 ms each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.",
+        "loops"
+      ],
       "problems": []
     },
     {
@@ -730,6 +792,22 @@
       "phase": 4,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "join close speech, then cut long runs",
+        "EXAMPLE B · ONE 60 s WAV",
+        "each request waits for its answer, not for more speech",
+        "B: 2 requests · 2 waits",
+        "0 s",
+        "60 s",
+        "0–40 s",
+        "39–60 s",
+        "remote 40 s → min(60 s, 40 s) = 40 s; hard cut → 39–60 s; 2 chunks = 2 requests / 2 waits",
+        "A: 0–8 s, 8.5–16 s · 2 requests / 2 waits → 1 request / 1 wait",
+        "ONE CHUNK IN SAMPLES · half-open [start, end)",
+        "Extra 120 ms each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.",
+        "loops"
+      ],
       "problems": []
     },
     {
@@ -739,6 +817,28 @@
       "phase": 5,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "join close speech, then cut long runs",
+        "EXAMPLE B · ONE 60 s WAV",
+        "each request waits for its answer, not for more speech",
+        "B: 2 requests · 2 waits",
+        "0 s",
+        "60 s",
+        "0–40 s",
+        "39–60 s",
+        "remote 40 s → min(60 s, 40 s) = 40 s; hard cut → 39–60 s; 2 chunks = 2 requests / 2 waits",
+        "A: 0–8 s, 8.5–16 s · 2 requests / 2 waits → 1 request / 1 wait",
+        "ONE CHUNK IN SAMPLES · half-open [start, end)",
+        "0",
+        "100",
+        "160",
+        "200",
+        "[100, 160)",
+        "samples 100–159; 160 is not in this chunk",
+        "Extra 120 ms each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.",
+        "loops"
+      ],
       "problems": []
     },
     {
@@ -748,6 +848,18 @@
       "phase": 0,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE A · TWO RUNS",
+        "speech 0–8 s",
+        "speech 8.5–16 s",
+        "8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms",
+        "0 s",
+        "16 s",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -757,6 +869,21 @@
       "phase": 1,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE A · TWO RUNS",
+        "2 requests · 2 waits",
+        "speech 0–8 s",
+        "speech 8.5–16 s",
+        "8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms",
+        "wait",
+        "wait",
+        "0 s",
+        "16 s",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -766,6 +893,20 @@
       "phase": 2,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE A · TWO RUNS",
+        "1 request · 1 wait",
+        "speech 0–8 s",
+        "speech 8.5–16 s",
+        "8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms",
+        "wait",
+        "0 s",
+        "16 s",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -775,6 +916,20 @@
       "phase": 3,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE B · ONE 60 s WAV",
+        "B: 1 request · 1 wait",
+        "A: 0–8, 8.5–16 s",
+        "2 req/2 waits → 1 req/1 wait",
+        "0 s",
+        "60 s",
+        "one chunk · ≤ 60 s",
+        "60 s default; remote can allow less",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -784,6 +939,22 @@
       "phase": 4,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE B · ONE 60 s WAV",
+        "B: 2 requests · 2 waits",
+        "A: 0–8, 8.5–16 s",
+        "2 req/2 waits → 1 req/1 wait",
+        "0 s",
+        "60 s",
+        "0–40 s",
+        "39–60 s",
+        "remote: min(60, 40) = 40 s; hard cut → 39–60 s",
+        "B: 2 chunks = 2 requests / 2 waits",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -793,6 +964,28 @@
       "phase": 5,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE B · ONE 60 s WAV",
+        "B: 2 requests · 2 waits",
+        "A: 0–8, 8.5–16 s",
+        "2 req/2 waits → 1 req/1 wait",
+        "0 s",
+        "60 s",
+        "0–40 s",
+        "39–60 s",
+        "remote: min(60, 40) = 40 s; hard cut → 39–60 s",
+        "B: 2 chunks = 2 requests / 2 waits",
+        "ONE CHUNK IN SAMPLES",
+        "0",
+        "100",
+        "160",
+        "200",
+        "[100, 160)",
+        "samples 100–159; 160 not in this chunk",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -802,6 +995,18 @@
       "phase": 0,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE A · TWO RUNS",
+        "speech 0–8 s",
+        "speech 8.5–16 s",
+        "8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms",
+        "0 s",
+        "16 s",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -811,6 +1016,21 @@
       "phase": 1,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE A · TWO RUNS",
+        "2 requests · 2 waits",
+        "speech 0–8 s",
+        "speech 8.5–16 s",
+        "8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms",
+        "wait",
+        "wait",
+        "0 s",
+        "16 s",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -820,6 +1040,20 @@
       "phase": 2,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE A · TWO RUNS",
+        "1 request · 1 wait",
+        "speech 0–8 s",
+        "speech 8.5–16 s",
+        "8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms",
+        "wait",
+        "0 s",
+        "16 s",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -829,6 +1063,20 @@
       "phase": 3,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE B · ONE 60 s WAV",
+        "B: 1 request · 1 wait",
+        "A: 0–8, 8.5–16 s",
+        "2 req/2 waits → 1 req/1 wait",
+        "0 s",
+        "60 s",
+        "one chunk · ≤ 60 s",
+        "60 s default; remote can allow less",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -838,6 +1086,22 @@
       "phase": 4,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE B · ONE 60 s WAV",
+        "B: 2 requests · 2 waits",
+        "A: 0–8, 8.5–16 s",
+        "2 req/2 waits → 1 req/1 wait",
+        "0 s",
+        "60 s",
+        "0–40 s",
+        "39–60 s",
+        "remote: min(60, 40) = 40 s; hard cut → 39–60 s",
+        "B: 2 chunks = 2 requests / 2 waits",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -847,6 +1111,28 @@
       "phase": 5,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE B · ONE 60 s WAV",
+        "B: 2 requests · 2 waits",
+        "A: 0–8, 8.5–16 s",
+        "2 req/2 waits → 1 req/1 wait",
+        "0 s",
+        "60 s",
+        "0–40 s",
+        "39–60 s",
+        "remote: min(60, 40) = 40 s; hard cut → 39–60 s",
+        "B: 2 chunks = 2 requests / 2 waits",
+        "ONE CHUNK IN SAMPLES",
+        "0",
+        "100",
+        "160",
+        "200",
+        "[100, 160)",
+        "samples 100–159; 160 not in this chunk",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -856,6 +1142,18 @@
       "phase": 0,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE A · TWO RUNS",
+        "speech 0–8 s",
+        "speech 8.5–16 s",
+        "8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms",
+        "0 s",
+        "16 s",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -865,6 +1163,21 @@
       "phase": 1,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE A · TWO RUNS",
+        "2 requests · 2 waits",
+        "speech 0–8 s",
+        "speech 8.5–16 s",
+        "8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms",
+        "wait",
+        "wait",
+        "0 s",
+        "16 s",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -874,6 +1187,20 @@
       "phase": 2,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE A · TWO RUNS",
+        "1 request · 1 wait",
+        "speech 0–8 s",
+        "speech 8.5–16 s",
+        "8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms",
+        "wait",
+        "0 s",
+        "16 s",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -883,6 +1210,20 @@
       "phase": 3,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE B · ONE 60 s WAV",
+        "B: 1 request · 1 wait",
+        "A: 0–8, 8.5–16 s",
+        "2 req/2 waits → 1 req/1 wait",
+        "0 s",
+        "60 s",
+        "one chunk · ≤ 60 s",
+        "60 s default; remote can allow less",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -892,6 +1233,22 @@
       "phase": 4,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE B · ONE 60 s WAV",
+        "B: 2 requests · 2 waits",
+        "A: 0–8, 8.5–16 s",
+        "2 req/2 waits → 1 req/1 wait",
+        "0 s",
+        "60 s",
+        "0–40 s",
+        "39–60 s",
+        "remote: min(60, 40) = 40 s; hard cut → 39–60 s",
+        "B: 2 chunks = 2 requests / 2 waits",
+        "ONE CHUNK IN SAMPLES",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -901,6 +1258,28 @@
       "phase": 5,
       "tt": [],
       "tl": [],
+      "texts": [
+        "HOW THE WAV IS CUT",
+        "wait per request; join close runs",
+        "EXAMPLE B · ONE 60 s WAV",
+        "B: 2 requests · 2 waits",
+        "A: 0–8, 8.5–16 s",
+        "2 req/2 waits → 1 req/1 wait",
+        "0 s",
+        "60 s",
+        "0–40 s",
+        "39–60 s",
+        "remote: min(60, 40) = 40 s; hard cut → 39–60 s",
+        "B: 2 chunks = 2 requests / 2 waits",
+        "ONE CHUNK IN SAMPLES",
+        "0",
+        "100",
+        "160",
+        "200",
+        "[100, 160)",
+        "samples 100–159; 160 not in this chunk",
+        "120 ms ends + 1.24 s overlap: see the deep dive."
+      ],
       "problems": []
     },
     {
@@ -910,6 +1289,20 @@
       "phase": 0,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "先并挨得近的语音，再切长段",
+        "例 A · 两段语音",
+        "每个请求等的是自己的结果，不是等更多语音",
+        "语音 0–8 秒",
+        "语音 8.5–16 秒",
+        "8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒",
+        "0 秒",
+        "16 秒",
+        "一块的样本数 · 半开区间 [start, end)",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒没有画出来，算式在深入讲解里。",
+        "循环"
+      ],
       "problems": []
     },
     {
@@ -919,6 +1312,23 @@
       "phase": 1,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "先并挨得近的语音，再切长段",
+        "例 A · 两段语音",
+        "每个请求等的是自己的结果，不是等更多语音",
+        "2 个请求 · 等 2 次",
+        "语音 0–8 秒",
+        "语音 8.5–16 秒",
+        "8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒",
+        "等",
+        "等",
+        "0 秒",
+        "16 秒",
+        "一块的样本数 · 半开区间 [start, end)",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒没有画出来，算式在深入讲解里。",
+        "循环"
+      ],
       "problems": []
     },
     {
@@ -928,6 +1338,22 @@
       "phase": 2,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "先并挨得近的语音，再切长段",
+        "例 A · 两段语音",
+        "每个请求等的是自己的结果，不是等更多语音",
+        "1 个请求 · 等 1 次",
+        "语音 0–8 秒",
+        "语音 8.5–16 秒",
+        "8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒",
+        "等",
+        "0 秒",
+        "16 秒",
+        "一块的样本数 · 半开区间 [start, end)",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒没有画出来，算式在深入讲解里。",
+        "循环"
+      ],
       "problems": []
     },
     {
@@ -937,6 +1363,21 @@
       "phase": 3,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "先并挨得近的语音，再切长段",
+        "例 B · 一段 60 秒语音",
+        "每个请求等的是自己的结果，不是等更多语音",
+        "B：1 个请求 · 等 1 次",
+        "0 秒",
+        "60 秒",
+        "一块 · ≤ 60 秒",
+        "60 秒是默认上限；远端服务器可以只允许更短",
+        "A：0–8 秒、8.5–16 秒 · 2 个请求 / 等 2 次 → 1 个请求 / 等 1 次",
+        "一块的样本数 · 半开区间 [start, end)",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒没有画出来，算式在深入讲解里。",
+        "循环"
+      ],
       "problems": []
     },
     {
@@ -946,6 +1387,22 @@
       "phase": 4,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "先并挨得近的语音，再切长段",
+        "例 B · 一段 60 秒语音",
+        "每个请求等的是自己的结果，不是等更多语音",
+        "B：2 个请求 · 等 2 次",
+        "0 秒",
+        "60 秒",
+        "0–40 秒",
+        "39–60 秒",
+        "远端只允许 40 秒 → min(60 秒, 40 秒) = 40 秒；硬切 → 39–60 秒；2 块 = 2 个请求 / 等 2 次",
+        "A：0–8 秒、8.5–16 秒 · 2 个请求 / 等 2 次 → 1 个请求 / 等 1 次",
+        "一块的样本数 · 半开区间 [start, end)",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒没有画出来，算式在深入讲解里。",
+        "循环"
+      ],
       "problems": []
     },
     {
@@ -955,6 +1412,28 @@
       "phase": 5,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "先并挨得近的语音，再切长段",
+        "例 B · 一段 60 秒语音",
+        "每个请求等的是自己的结果，不是等更多语音",
+        "B：2 个请求 · 等 2 次",
+        "0 秒",
+        "60 秒",
+        "0–40 秒",
+        "39–60 秒",
+        "远端只允许 40 秒 → min(60 秒, 40 秒) = 40 秒；硬切 → 39–60 秒；2 块 = 2 个请求 / 等 2 次",
+        "A：0–8 秒、8.5–16 秒 · 2 个请求 / 等 2 次 → 1 个请求 / 等 1 次",
+        "一块的样本数 · 半开区间 [start, end)",
+        "0",
+        "100",
+        "160",
+        "200",
+        "[100, 160)",
+        "样本 100–159；160 不属于这一块",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒没有画出来，算式在深入讲解里。",
+        "循环"
+      ],
       "problems": []
     },
     {
@@ -964,6 +1443,18 @@
       "phase": 0,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 A · 两段语音",
+        "语音 0–8 秒",
+        "语音 8.5–16 秒",
+        "8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒",
+        "0 秒",
+        "16 秒",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -973,6 +1464,21 @@
       "phase": 1,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 A · 两段语音",
+        "2 个请求 · 等 2 次",
+        "语音 0–8 秒",
+        "语音 8.5–16 秒",
+        "8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒",
+        "等",
+        "等",
+        "0 秒",
+        "16 秒",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -982,6 +1488,20 @@
       "phase": 2,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 A · 两段语音",
+        "1 个请求 · 等 1 次",
+        "语音 0–8 秒",
+        "语音 8.5–16 秒",
+        "8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒",
+        "等",
+        "0 秒",
+        "16 秒",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -991,6 +1511,20 @@
       "phase": 3,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 B · 一段 60 秒语音",
+        "B：1 个请求 · 等 1 次",
+        "A：0–8、8.5–16 秒",
+        "2 个请求/等 2 次 → 1 个请求/等 1 次",
+        "0 秒",
+        "60 秒",
+        "一块 · ≤ 60 秒",
+        "60 秒默认；远端可以更短",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1000,6 +1534,22 @@
       "phase": 4,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 B · 一段 60 秒语音",
+        "B：2 个请求 · 等 2 次",
+        "A：0–8、8.5–16 秒",
+        "2 个请求/等 2 次 → 1 个请求/等 1 次",
+        "0 秒",
+        "60 秒",
+        "0–40 秒",
+        "39–60 秒",
+        "远端：min(60, 40) = 40 秒；硬切 → 39–60 秒",
+        "B：2 块 = 2 个请求 / 等 2 次",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1009,6 +1559,28 @@
       "phase": 5,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 B · 一段 60 秒语音",
+        "B：2 个请求 · 等 2 次",
+        "A：0–8、8.5–16 秒",
+        "2 个请求/等 2 次 → 1 个请求/等 1 次",
+        "0 秒",
+        "60 秒",
+        "0–40 秒",
+        "39–60 秒",
+        "远端：min(60, 40) = 40 秒；硬切 → 39–60 秒",
+        "B：2 块 = 2 个请求 / 等 2 次",
+        "一块的样本数",
+        "0",
+        "100",
+        "160",
+        "200",
+        "[100, 160)",
+        "样本 100–159；160 不属于这一块",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1018,6 +1590,18 @@
       "phase": 0,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 A · 两段语音",
+        "语音 0–8 秒",
+        "语音 8.5–16 秒",
+        "8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒",
+        "0 秒",
+        "16 秒",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1027,6 +1611,21 @@
       "phase": 1,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 A · 两段语音",
+        "2 个请求 · 等 2 次",
+        "语音 0–8 秒",
+        "语音 8.5–16 秒",
+        "8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒",
+        "等",
+        "等",
+        "0 秒",
+        "16 秒",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1036,6 +1635,20 @@
       "phase": 2,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 A · 两段语音",
+        "1 个请求 · 等 1 次",
+        "语音 0–8 秒",
+        "语音 8.5–16 秒",
+        "8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒",
+        "等",
+        "0 秒",
+        "16 秒",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1045,6 +1658,20 @@
       "phase": 3,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 B · 一段 60 秒语音",
+        "B：1 个请求 · 等 1 次",
+        "A：0–8、8.5–16 秒",
+        "2 个请求/等 2 次 → 1 个请求/等 1 次",
+        "0 秒",
+        "60 秒",
+        "一块 · ≤ 60 秒",
+        "60 秒默认；远端可以更短",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1054,6 +1681,22 @@
       "phase": 4,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 B · 一段 60 秒语音",
+        "B：2 个请求 · 等 2 次",
+        "A：0–8、8.5–16 秒",
+        "2 个请求/等 2 次 → 1 个请求/等 1 次",
+        "0 秒",
+        "60 秒",
+        "0–40 秒",
+        "39–60 秒",
+        "远端：min(60, 40) = 40 秒；硬切 → 39–60 秒",
+        "B：2 块 = 2 个请求 / 等 2 次",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1063,6 +1706,28 @@
       "phase": 5,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 B · 一段 60 秒语音",
+        "B：2 个请求 · 等 2 次",
+        "A：0–8、8.5–16 秒",
+        "2 个请求/等 2 次 → 1 个请求/等 1 次",
+        "0 秒",
+        "60 秒",
+        "0–40 秒",
+        "39–60 秒",
+        "远端：min(60, 40) = 40 秒；硬切 → 39–60 秒",
+        "B：2 块 = 2 个请求 / 等 2 次",
+        "一块的样本数",
+        "0",
+        "100",
+        "160",
+        "200",
+        "[100, 160)",
+        "样本 100–159；160 不属于这一块",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1072,6 +1737,18 @@
       "phase": 0,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 A · 两段语音",
+        "语音 0–8 秒",
+        "语音 8.5–16 秒",
+        "8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒",
+        "0 秒",
+        "16 秒",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1081,6 +1758,21 @@
       "phase": 1,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 A · 两段语音",
+        "2 个请求 · 等 2 次",
+        "语音 0–8 秒",
+        "语音 8.5–16 秒",
+        "8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒",
+        "等",
+        "等",
+        "0 秒",
+        "16 秒",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1090,6 +1782,20 @@
       "phase": 2,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 A · 两段语音",
+        "1 个请求 · 等 1 次",
+        "语音 0–8 秒",
+        "语音 8.5–16 秒",
+        "8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒",
+        "等",
+        "0 秒",
+        "16 秒",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1099,6 +1805,20 @@
       "phase": 3,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 B · 一段 60 秒语音",
+        "B：1 个请求 · 等 1 次",
+        "A：0–8、8.5–16 秒",
+        "2 个请求/等 2 次 → 1 个请求/等 1 次",
+        "0 秒",
+        "60 秒",
+        "一块 · ≤ 60 秒",
+        "60 秒默认；远端可以更短",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1108,6 +1828,22 @@
       "phase": 4,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 B · 一段 60 秒语音",
+        "B：2 个请求 · 等 2 次",
+        "A：0–8、8.5–16 秒",
+        "2 个请求/等 2 次 → 1 个请求/等 1 次",
+        "0 秒",
+        "60 秒",
+        "0–40 秒",
+        "39–60 秒",
+        "远端：min(60, 40) = 40 秒；硬切 → 39–60 秒",
+        "B：2 块 = 2 个请求 / 等 2 次",
+        "一块的样本数",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     },
     {
@@ -1117,6 +1853,28 @@
       "phase": 5,
       "tt": [],
       "tl": [],
+      "texts": [
+        "WAV 怎样切成块",
+        "每个请求等一次；并挨得近的语音",
+        "例 B · 一段 60 秒语音",
+        "B：2 个请求 · 等 2 次",
+        "A：0–8、8.5–16 秒",
+        "2 个请求/等 2 次 → 1 个请求/等 1 次",
+        "0 秒",
+        "60 秒",
+        "0–40 秒",
+        "39–60 秒",
+        "远端：min(60, 40) = 40 秒；硬切 → 39–60 秒",
+        "B：2 块 = 2 个请求 / 等 2 次",
+        "一块的样本数",
+        "0",
+        "100",
+        "160",
+        "200",
+        "[100, 160)",
+        "样本 100–159；160 不属于这一块",
+        "两端各多 120 毫秒、硬切重叠 1.24 秒，见深入讲解。"
+      ],
       "problems": []
     }
   ]

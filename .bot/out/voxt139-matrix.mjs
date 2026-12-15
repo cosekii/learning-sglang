@@ -68,6 +68,7 @@ const READ = `(() => {
     zoom: !!svg.querySelector('[data-role="zoom-chunk"]'),
     capNote: role('[data-role="cap-note"]'),
     tt, tl,
+    texts: texts.map((t) => t.s),
   };
 })()`;
 
@@ -155,8 +156,32 @@ try {
       if (!s) problems.push(`phase ${k} missing`);
       if (s?.tt.length) problems.push(`text overlap ${JSON.stringify(s.tt.slice(0, 2))}`);
       if (s?.tl.length) problems.push(`line through text ${JSON.stringify(s.tl.slice(0, 2))}`);
+      const has = (re) => !!(s && s.texts.some((t) => re.test(t)));
+      if (k === 0 || k === 1) {
+        if (!has(/0–8 s|0–8 秒/) || !has(/8\.5–16 s|8\.5–16 秒/)) problems.push('run labels missing');
+        if (!has(/8\.5 − 8 = 0\.5 s = 500 ms ≤ 850 ms|8\.5 − 8 = 0\.5 秒 = 500 毫秒 ≤ 850 毫秒/)) problems.push('gap arithmetic missing');
+        if (s && s.speechRuns !== 2) problems.push(`speech runs ${s.speechRuns}`);
+      }
+      if (k === 1) {
+        if (!has(/2 requests · 2 waits|2 个请求 · 等 2 次/)) problems.push('phase 1 count missing');
+        if (s && (s.joinRequests !== 2 || s.joinWaits !== 2)) problems.push(`phase 1 ${s.joinRequests}/${s.joinWaits}`);
+      }
+      if (k === 2) {
+        if (!has(/1 request · 1 wait|1 个请求 · 等 1 次/)) problems.push('phase 2 count missing');
+        if (s && (s.joinRequests !== 1 || s.joinWaits !== 1)) problems.push(`phase 2 ${s.joinRequests}/${s.joinWaits}`);
+      }
+      if (k === 3) {
+        if (!has(/EXAMPLE B|例 B/)) problems.push('example B identity missing');
+        if (!has(/1 request · 1 wait|1 个请求 · 等 1 次/)) problems.push('example B one-chunk count missing');
+      }
+      if (k === 4 || k === 5) {
+        if (!has(/EXAMPLE B|例 B/)) problems.push('example B identity missing');
+        if (!has(/2 requests · 2 waits|2 个请求 · 等 2 次/)) problems.push('example B two-chunk count missing');
+        if (!has(/0–8 s, 8\.5–16 s|0–8 秒、8\.5–16 秒|0–8, 8\.5–16 s|0–8、8\.5–16 秒/)) problems.push('example A inputs missing');
+        if (!has(/2 requests \/ 2 waits → 1 request \/ 1 wait|2 个请求 \/ 等 2 次 → 1 个请求 \/ 等 1 次|2 req\/2 waits → 1 req\/1 wait|2 个请求\/等 2 次 → 1 个请求\/等 1 次/)) problems.push('example A counts missing');
+      }
       if (problems.length) failures++;
-      scan.push({ lang: v.lang, width: v.width, phone: v.phone, phase: k, tt: s?.tt ?? null, tl: s?.tl ?? null, problems });
+      scan.push({ lang: v.lang, width: v.width, phone: v.phone, phase: k, tt: s?.tt ?? null, tl: s?.tl ?? null, texts: s?.texts ?? null, problems });
     }
     await page.close();
   }

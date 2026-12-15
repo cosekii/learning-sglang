@@ -34,8 +34,8 @@
     caption: 'When the meeting ends, the final pass re-reads the tracks one at a time. A failed track keeps its error and the pass runs the next.',
     captionZh: '会议结束后，会后那一遍把音轨一条条重读。一条失败就记下错误，这一遍照样跑下一条。',
   }, {
-    caption: 'Two speech runs closer than 850 ms become one request: one wait, not two. A long run is cut at 60 s, or the remote limit.',
-    captionZh: '相隔不到 850 毫秒的两段语音并成一个请求：两次等待变一次。长语音最多切 60 秒，远端更小时按更小的。',
+    caption: 'Two speech runs at most 850 ms apart become one request: one wait, not two. A long run is cut at 60 s, or the remote limit.',
+    captionZh: '不超过 850 毫秒的两段语音并成一个请求：两次等待变一次。长语音最多切 60 秒，远端更小时按更小的。',
   }, {
     caption: 'A track that re-reads well swaps its live lines for final ones, never appends.',
     captionZh: '重读成功的音轨把直播行整组换成终稿行，不是往后加。',
@@ -56,11 +56,11 @@
     en: 'The picture is a constructed case where the mic track\'s re-read fails first. In order: the meeting has ended; mic.wav and system.wav stand side by side, each showing its store: live lines. mic.wav reads its three chunks, chunk 2 fails in red, chunk 3 never runs, and its error is kept. The pass continues to system.wav: its chunks appear and it is collected as done, while both stores still show live lines. Then write-back swaps only system\'s store to final; mic keeps its live lines. Last, four lines say: mic failed first and its error is kept; the live lines are only a first draft the final pass replaces by re-reading the saved WAV; done means finished tracks and write-back swaps their lines after all reads; i is the track order (mic 0, system 1) and p is this track\'s read progress. Then the substitution: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed.',
     zh: '这是一张构造例：麦克风先重读失败。画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排，各自写着「存档：直播行」。mic.wav 读出三块，第 2 块变红失败，第 3 块不再跑，错误被记下。这一遍继续跑 system.wav：它的块出现、被收进 done，此时两边存档都还是直播行。随后写回只把系统存档换成终稿；麦克风保留直播行。最后四行说明：麦克风先失败、错误记下；直播行只是第一稿，会后那一遍再读存下来的 WAV 换掉它；done 是认完的音轨，写回是全部读完后换掉它们的行；i 是音轨顺序（麦克风 0、系统 1），p 是这条的读取进度。最后代入：系统从 (1 + 0) ÷ 2 = 0.5 开始，即使麦克风失败。',
   }, {
-    en: 'The picture builds in order. Two speech runs, 0–8 s and 8.5–16 s, sit on a short timeline with a gap under 850 ms. First two requests cover them, and each request waits for its own answer, so two waits. Then one request covers both runs and the gap and waits once. A second example is a 60-second speech run: one chunk covers it up to the 60 s cap, or a smaller remote limit; with a 40 s remote limit the cut is hard at 40 s and the next planned span starts at 39 s, so the spans read 0–40 s and 39–60 s. A zoom shows one chunk as the half-open sample range [100, 160): samples 100 through 159, and 160 is not in this chunk. A footnote says padding and the overlap are not drawn.',
-    zh: '画面按顺序形成。两段语音，0–8 秒和 8.5–16 秒，放在一条短时间轴上，中间隔着不到 850 毫秒的空隙。先是两个请求各盖一段，每个请求各等自己的结果回来，所以等两次。随后一个请求盖住两段和中间的空隙，只等一次。第二个例子是一段 60 秒的语音：一块最多盖到 60 秒上限，远端更小时按更小的；远端只允许 40 秒时，在 40 秒处硬切，下一段计划跨度从 39 秒开始，两段写成 0–40 秒和 39–60 秒。放大图把一块画成半开样本区间 [100, 160)：包含样本 100 到 159，160 不属于这一块。脚注说明 padding 和重叠没有画出来。',
+    en: 'The picture builds in order. Example A is two speech runs, 0–8 s and 8.5–16 s, with a gap of at most 850 ms; 8.5 − 8 = 0.5 s = 500 ms. First two requests cover the runs, and each request waits for its own answer, so two waits. Then one request covers both runs and the gap and waits once. A compact summary keeps Example A\'s two runs and 2 requests / 2 waits → 1 request / 1 wait. Example B is one 60-second WAV: one chunk covers it up to the 60 s cap, or a smaller remote limit; with a 40 s remote limit the cut is hard at 40 s and the next planned span starts at 39 s, so the spans read 0–40 s and 39–60 s, two chunks and two requests with two waits. A zoom shows one chunk as the half-open sample range [100, 160): samples 100 through 159, and 160 is not in this chunk. A footnote says padding and the overlap are not drawn.',
+    zh: '画面按顺序形成。例 A 是两段语音，0–8 秒和 8.5–16 秒，中间隔着不超过 850 毫秒的空隙；8.5 − 8 = 0.5 秒 = 500 毫秒。先是两个请求各盖一段，每个请求各等自己的结果回来，所以等两次。随后一个请求盖住两段和中间的空隙，只等一次。一个紧凑的摘要保留例 A 的两段和「2 个请求 / 等 2 次 → 1 个请求 / 等 1 次」。例 B 是一段 60 秒的 WAV：一块最多盖到 60 秒上限，远端更小时按更小的；远端只允许 40 秒时，在 40 秒处硬切，下一段计划跨度从 39 秒开始，两段写成 0–40 秒和 39–60 秒，成为两块、两个请求、等两次。放大图把一块画成半开样本区间 [100, 160)：包含样本 100 到 159，160 不属于这一块。脚注说明 padding 和重叠没有画出来。',
   }, {
-    en: 'The store holds four live lines. The chunks from Step 4 are transcribed into three final lines; the replace deletes the four live lines and inserts the three, so the count reads four out and three in. A track with audio but no words re-reads to an empty set, so its live lines go too.',
-    zh: '存档里是四行直播。第 4 步切出的块被认成三行终稿；替换删掉四行直播、插入三行终稿，计数是 4 行出、3 行进。有声音但没认出一个字的音轨会换成空集合，它的直播行也一起走。',
+    en: 'This separate constructed track holds four live lines. Its three chunks are transcribed into three final lines; the replace deletes the four live lines and inserts the three, so the count reads four out and three in. A track with audio but no words re-reads to an empty set, so its live lines go too.',
+    zh: '这条单独的构造音轨存档里是四行直播。它切出的三块被认成三行终稿；替换删掉四行直播、插入三行终稿，计数是 4 行出、3 行进。有声音但没认出一个字的音轨会换成空集合，它的直播行也一起走。',
   }, {
     en: 'This is a second constructed case, separate from Step 3\'s mic failure: the mic track has already succeeded and its store holds final lines. The system track\'s re-read starts, chunk 1 succeeds, chunk 2 fails in red, chunk 3 never runs. The system track\'s live lines stay in the store, the meeting pill turns to interrupted, and two lines appear: the recording is kept seven days for a retry, and a meeting that kept no recording cannot be reprocessed.',
     zh: '这是第二个构造例，和 Step 3 的麦克风失败是两回事：麦克风音轨已经认完，存档里是它的终稿行。系统音轨开始重读，第 1 块成功，第 2 块变红失败，第 3 块不再运行。系统音轨的直播行留在存档里，会议标记变成中断，并出现两行：录音留 7 天等重跑；没有留下录音的会议不能再跑，终稿保持原样。',
@@ -406,24 +406,26 @@
         {/if}
       {:else if step === 3}
         <text x={W / 2} y={phone ? 18 : 27} text-anchor="middle" class="title">{t('HOW THE WAV IS CUT', 'WAV 怎样切成块')}</text>
-        <text x={W / 2} y={phone ? 32 : 50} text-anchor="middle" class="subtitle">{t('join close speech, then cut long runs', '先并挨得近的语音，再切长段')}</text>
+        <text x={W / 2} y={phone ? 32 : 50} text-anchor="middle" class="subtitle">{phone ? t('wait per request; join close runs', '每个请求等一次；并挨得近的语音') : t('join close speech, then cut long runs', '先并挨得近的语音，再切长段')}</text>
         {#if !phone}
           <rect x="20" y="72" width="680" height="180" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="40" y="96" class="label">{phase < 3 ? t('EXAMPLE A · TWO SPEECH RUNS', '例 A · 两段语音') : t('THE WAV · 0–60 s', '这段 WAV · 0–60 秒')}</text>
+          <text x="40" y="96" class="label">{phase < 3 ? t('EXAMPLE A · TWO SPEECH RUNS', '例 A · 两段语音') : t('EXAMPLE B · ONE 60 s WAV', '例 B · 一段 60 秒语音')}</text>
           <text x="40" y="118" class="detail" data-role="cost">{t('each request waits for its answer, not for more speech', '每个请求等的是自己的结果，不是等更多语音')}</text>
           {#if phase === 1}
             <text x="680" y="96" text-anchor="end" class="detail" data-role="join-summary">{t('2 requests · 2 waits', '2 个请求 · 等 2 次')}</text>
           {:else if phase === 2}
             <text x="680" y="96" text-anchor="end" class="detail" data-role="join-summary">{t('1 request · 1 wait', '1 个请求 · 等 1 次')}</text>
-          {:else if phase >= 3}
-            <text x="680" y="96" text-anchor="end" class="tag" data-role="join-summary">{t('joined: 2 requests → 1', '并过：2 个请求 → 1')}</text>
+          {:else if phase === 3}
+            <text x="680" y="96" text-anchor="end" class="detail" data-role="join-summary">{t('B: 1 request · 1 wait', 'B：1 个请求 · 等 1 次')}</text>
+          {:else if phase >= 4}
+            <text x="680" y="96" text-anchor="end" class="detail" data-role="join-summary">{t('B: 2 requests · 2 waits', 'B：2 个请求 · 等 2 次')}</text>
           {/if}
           {#if phase < 3}
             <rect data-role="speech-run" x="60" y="140" width="300" height="30" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="210" y="159" text-anchor="middle" class="detail">{t('speech', '语音')}</text>
+            <text x="210" y="159" text-anchor="middle" class="detail">{t('speech 0–8 s', '语音 0–8 秒')}</text>
             <rect data-role="speech-run" x="380" y="140" width="280" height="30" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="520" y="159" text-anchor="middle" class="detail">{t('speech', '语音')}</text>
-            <text x="370" y="132" text-anchor="middle" class="tag">{t('gap ≤ 850 ms', '间隔 ≤ 850 毫秒')}</text>
+            <text x="520" y="159" text-anchor="middle" class="detail">{t('speech 8.5–16 s', '语音 8.5–16 秒')}</text>
+            <text x="370" y="132" text-anchor="middle" class="tag">{t('8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms', '8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒')}</text>
             {#if phase === 1}
               <rect data-role="join-request" x="60" y="180" width="300" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
               <rect data-role="join-wait" x="68" y="186" width="46" height="14" rx="7" fill="var(--bg)" stroke="var(--muted)" />
@@ -452,8 +454,11 @@
               <text x="260" y="172" text-anchor="middle" class="detail">{t(`0–${remoteChunkCapS} s`, `0–${remoteChunkCapS} 秒`)}</text>
               <rect data-role="plan-chunk" x="450" y="140" width="210" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x="555" y="172" text-anchor="middle" class="detail">{t(`${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} s`, `${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} 秒`)}</text>
-              <text x={W / 2} y="258" text-anchor="middle" class="detail" data-role="cap-note">{t(`remote ${remoteChunkCapS} s → min(${VOXT_CHUNK_MAX_S} s, ${remoteChunkCapS} s) = ${remoteChunkCapS} s; hard cut → next span starts at ${remoteChunkCapS - 1} s`, `远端只允许 ${remoteChunkCapS} 秒 → min(${VOXT_CHUNK_MAX_S} 秒, ${remoteChunkCapS} 秒) = ${remoteChunkCapS} 秒；硬切 → 下一段从 ${remoteChunkCapS - 1} 秒开始`)}</text>
+              <text x={W / 2} y="258" text-anchor="middle" class="detail" data-role="cap-note">{t(`remote ${remoteChunkCapS} s → min(${VOXT_CHUNK_MAX_S} s, ${remoteChunkCapS} s) = ${remoteChunkCapS} s; hard cut → ${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} s; 2 chunks = 2 requests / 2 waits`, `远端只允许 ${remoteChunkCapS} 秒 → min(${VOXT_CHUNK_MAX_S} 秒, ${remoteChunkCapS} 秒) = ${remoteChunkCapS} 秒；硬切 → ${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} 秒；2 块 = 2 个请求 / 等 2 次`)}</text>
             {/if}
+          {/if}
+          {#if phase >= 3}
+            <text x="40" y="210" class="detail" data-role="example-a-recap">{t('A: 0–8 s, 8.5–16 s · 2 requests / 2 waits → 1 request / 1 wait', 'A：0–8 秒、8.5–16 秒 · 2 个请求 / 等 2 次 → 1 个请求 / 等 1 次')}</text>
           {/if}
 
           <rect x="20" y="276" width="680" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -471,20 +476,22 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Extra 120 ms each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.', '两端各多 120 毫秒、硬切重叠 1.24 秒没有画出来，算式在深入讲解里。')}</text>
         {:else}
           <rect x="8" y="44" width="284" height="162" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="20" y="60" class="label">{phase < 3 ? t('EXAMPLE A · TWO RUNS', '例 A · 两段语音') : t('THE WAV · 0–60 s', '这段 WAV · 0–60 秒')}</text>
+          <text x="20" y="60" class="label">{phase < 3 ? t('EXAMPLE A · TWO RUNS', '例 A · 两段语音') : t('EXAMPLE B · ONE 60 s WAV', '例 B · 一段 60 秒语音')}</text>
           {#if phase === 1}
             <text x="280" y="74" text-anchor="end" class="detail" data-role="join-summary">{t('2 requests · 2 waits', '2 个请求 · 等 2 次')}</text>
           {:else if phase === 2}
             <text x="280" y="74" text-anchor="end" class="detail" data-role="join-summary">{t('1 request · 1 wait', '1 个请求 · 等 1 次')}</text>
-          {:else if phase >= 3}
-            <text x="280" y="74" text-anchor="end" class="tag" data-role="join-summary">{t('joined: 2 → 1', '并过：2 → 1')}</text>
+          {:else if phase === 3}
+            <text x="280" y="74" text-anchor="end" class="detail" data-role="join-summary">{t('B: 1 request · 1 wait', 'B：1 个请求 · 等 1 次')}</text>
+          {:else if phase >= 4}
+            <text x="280" y="74" text-anchor="end" class="detail" data-role="join-summary">{t('B: 2 requests · 2 waits', 'B：2 个请求 · 等 2 次')}</text>
           {/if}
           {#if phase < 3}
             <rect data-role="speech-run" x="20" y="84" width="130" height="22" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="85" y="99" text-anchor="middle" class="detail">{t('speech', '语音')}</text>
+            <text x="85" y="99" text-anchor="middle" class="detail">{t('speech 0–8 s', '语音 0–8 秒')}</text>
             <rect data-role="speech-run" x="158" y="84" width="122" height="22" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="219" y="99" text-anchor="middle" class="detail">{t('speech', '语音')}</text>
-            <text x="154" y="114" text-anchor="middle" class="tag">{t('gap ≤ 850 ms', '间隔 ≤ 850 毫秒')}</text>
+            <text x="219" y="99" text-anchor="middle" class="detail">{t('speech 8.5–16 s', '语音 8.5–16 秒')}</text>
+            <text x="154" y="114" text-anchor="middle" class="tag">{t('8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms', '8.5 − 8 = 0.5 秒 = 500 毫秒 ≤ 850 毫秒')}</text>
             {#if phase === 1}
               <rect data-role="join-request" x="20" y="120" width="130" height="22" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
               <rect data-role="join-wait" x="25" y="125" width="34" height="12" rx="6" fill="var(--bg)" stroke="var(--muted)" />
@@ -501,8 +508,8 @@
             <text x="20" y="172" class="tag">{t('0 s', '0 秒')}</text>
             <text x="280" y="172" text-anchor="end" class="tag">{t('16 s', '16 秒')}</text>
           {:else}
-            <text x="20" y="120" class="detail" data-role="cost">{t('each request waits for its answer,', '每个请求等的是自己的结果，')}</text>
-            <text x="20" y="136" class="detail" data-role="cost">{t('not for more speech', '不是等更多语音')}</text>
+            <text x="20" y="120" class="detail" data-role="example-a-recap">{t('A: 0–8, 8.5–16 s', 'A：0–8、8.5–16 秒')}</text>
+            <text x="20" y="136" class="detail" data-role="example-a-recap">{t('2 req/2 waits → 1 req/1 wait', '2 个请求/等 2 次 → 1 个请求/等 1 次')}</text>
             <line x1="20" y1="152" x2="280" y2="152" stroke="var(--line)" stroke-width="3" />
             <text x="20" y="166" class="tag">{t('0 s', '0 秒')}</text>
             <text x="280" y="166" text-anchor="end" class="tag">{t('60 s', '60 秒')}</text>
@@ -515,8 +522,8 @@
               <text x="106" y="101" text-anchor="middle" class="detail">{t(`0–${remoteChunkCapS} s`, `0–${remoteChunkCapS} 秒`)}</text>
               <rect data-role="plan-chunk" x="189" y="82" width="91" height="28" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x="234" y="101" text-anchor="middle" class="detail">{t(`${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} s`, `${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} 秒`)}</text>
-              <text x={W / 2} y="182" text-anchor="middle" class="detail" data-role="cap-note">{t(`remote: min(${VOXT_CHUNK_MAX_S} s, ${remoteChunkCapS} s) = ${remoteChunkCapS} s`, `远端：min(${VOXT_CHUNK_MAX_S} 秒, ${remoteChunkCapS} 秒) = ${remoteChunkCapS} 秒`)}</text>
-              <text x={W / 2} y="198" text-anchor="middle" class="detail">{t(`hard cut → ${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} s`, `硬切 → ${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} 秒`)}</text>
+              <text x={W / 2} y="182" text-anchor="middle" class="detail" data-role="cap-note">{t(`remote: min(${VOXT_CHUNK_MAX_S}, ${remoteChunkCapS}) = ${remoteChunkCapS} s; hard cut → ${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} s`, `远端：min(${VOXT_CHUNK_MAX_S}, ${remoteChunkCapS}) = ${remoteChunkCapS} 秒；硬切 → ${remoteChunkCapS - 1}–${VOXT_CHUNK_MAX_S} 秒`)}</text>
+              <text x={W / 2} y="198" text-anchor="middle" class="detail">{t(`B: 2 chunks = 2 requests / 2 waits`, `B：2 块 = 2 个请求 / 等 2 次`)}</text>
             {/if}
           {/if}
 
@@ -557,7 +564,7 @@
           {/if}
 
           <rect x="20" y="272" width="680" height="70" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="40" y="294" class="label">{t('THE CHUNKS · from Step 4', '这些块 · 来自第 4 步')}</text>
+          <text x="40" y="294" class="label">{t('THE CHUNKS · a separate constructed track', '这些块 · 另一条构造音轨')}</text>
           {#if phase >= 1}
             <rect x="40" y="306" width="80" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
             <rect x="130" y="306" width="80" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />

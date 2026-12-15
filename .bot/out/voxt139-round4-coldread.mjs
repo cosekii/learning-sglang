@@ -20,5 +20,7 @@ out.imageChangeEn = await askOllama('qwen2.5vl:7b','这两张是同一张动画�
 out.imageChangeZh = await askOllama('qwen2.5vl:7b','这两张是同一张动画图的前后两个时刻。说出哪一个对象变了、怎样变；再说「等」标记是什么意思。只写你真正看得见的东西。',[zh1,zh2]);
 out.imageFinalEn = await askOllama('qwen2.5vl:7b','用一句十二岁孩子能说的话说出这一步在做什么；图里的数字和 wait 标记各表示什么。只写你真正看得见的东西。',[finalEn]);
 out.imageFinalZh = await askOllama('qwen2.5vl:7b','用一句十二岁孩子能说的话说出这一步在做什么；图里的数字和「等」标记各表示什么。只写你真正看得见的东西。',[finalZh]);
+const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+writeFileSync(`.bot/out/voxt139-round4/coldread-${stamp}.json`,JSON.stringify(out,null,2));
 writeFileSync('.bot/out/voxt139-round4/coldread.json',JSON.stringify(out,null,2));
 console.log(JSON.stringify(out,null,2));

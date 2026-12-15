@@ -19070,7 +19070,7 @@ qwen3 顺序冷读四步均 `QUESTIONS: none`；VLM 输出不采纳，当前模�
 
 - **本轮补的机制演示**：Step 4 现在先用**例 A** 演同一份输入——0–8 秒和 8.5–16 秒两段语音，间隔 0.5 秒（≤850 毫秒）：第 1 相两个请求各等一次（2 requests · 2 waits），第 2 相一个请求盖住两段和空隙、只等一次（1 request · 1 wait）；随后用**例 B** 保留 60 秒上限、远端 40 秒的 0–40／39–60 切分和半开样本区间。桌面与手机各自重排，caption、aria、双语 deep、MDX 和 transcript 同步。没有新增实测延迟数字。
 - **证据 1（两态与逐相）**：`.bot/out/voxt139-matrix/report.json`：18 cases × 2 states，另 48 个逐相 state（Step 4 phase 0–5 × en／zh × 1440／360／390／430），`failures=0`。Step 4 并前 `2 requests／2 waits／2 speech runs`，并后 `1 request／1 wait／2 speech runs`；Step 2、3 的两态变化仍在。文字重叠与 line-through-text 0。
-- **证据 2（冷读重跑）**：`.bot/out/voxt139-round4/coldread-input.json` 从**最终** transcript 的 Steps 1–4 生成，不含已删的 `fixed latency`；`coldread.json` 记录原答。文本读（qwen3:4b）复述「两段挨得太近就变成一个请求，系统不想重复等答案；一个请求要付的是等这个请求的回应」，wait 标记是「等这个语音请求的回应，只等一次」，核心机制讲对。第一次文本读把 wait 说成「等语音说完」——按内容洞处理，已在舞台、aria、双语 deep、MDX 写明「等的是请求自己的结果，不是等更多语音」，重跑后消失。图像读（qwen2.5vl）仍误把两个 speech 框说成合并、误报颜色与 16 秒，不采纳。
+- **证据 2（冷读重跑）**：`.bot/out/voxt139-round4/coldread-input.json` 从**最终** transcript 的 Steps 1–4 生成，不含已删的 `fixed latency`；`coldread.json` 记录原答。文本读（qwen3:4b）复述「两段挨得太近就变成一个请求，系统不想重复等答案；一个请求要付的是等这个请求的回应」，wait 标记是「等这个语音请求的回应，只等一次」，讲对了例 A；但没有回答例 B 的 2 块／2 请求／2 等（见 08:15 更正），不能算通过。第一次文本读把 wait 说成「等语音说完」——按内容洞处理，已在舞台、aria、双语 deep、MDX 写明「等的是请求自己的结果，不是等更多语音」，重跑后消失。图像读（qwen2.5vl）仍误把两个 speech 框说成合并、误报颜色与 16 秒，不采纳。
 - **旧证据作废**：`.bot/out/voxt139-round3/coldread-input.json` 含已删除的 `fixed latency`，其 qwen3 结果不能评价最终稿；本轮以 round4 为准，round3 只留历史。
 - **评分卡更新**：`memory/scores/inside-voxt/meeting-live-and-final.md` 已把 R1–R5 `10/10` 与 R6 `2/2` 改为 **unrun**，记下 Step 4 的并请求证据、文本冷读修好后的结果、图像读不采纳；R6 节奏未跑，因此不记分，Voxt-139 保持开放。
 - **硬门（`BOOK=voxt`，dev 4329）**：build **137 页**；`ONLY=13 transcript` **7 steps、0 flags**；`ONLY=13 mobile` 英中全章 360／390／430 **no layout breaks**（新 `svg-shape` 0）；`ONLY=13 STEP=4` 英中四组全过；`ONLY=13 readability` **7 步 0 问题**（只查句长／术语，不等于易读分）；`deep-check 13` ok；`ONLY=13 zh-check` all clear。
@@ -19078,6 +19078,24 @@ qwen3 顺序冷读四步均 `QUESTIONS: none`；VLM 输出不采纳，当前模�
 - **提交**：组件、双语 deep、MDX、transcript、评分卡、round4 证据与本报告同批提交，推 `origin/tutorials`。
 
 **本轮总结（≤5 行）**：Step 4 加同一输入的并请求动画：两段语音 0–8／8.5–16 秒、间隔 0.5 秒 → 两个请求等两次 → 一个请求等一次；保留 60 秒上限、远端 40 秒切分和半开样本区间。
-证据：18 cases × 2 states＋48 个逐相 state，并前 2/2、并后 1/1，0 失败；冷读文本读讲对并请求与 wait，第一次把 wait 说成等语音说完，已按内容洞改好并重跑通过；图像读不采纳。
+证据：18 cases × 2 states＋48 个逐相 state，并前 2/2、并后 1/1，0 失败；冷读文本读讲对了例 A 与 wait，但漏答例 B 的 2 块／2 请求／2 等（见 08:15 更正）；第一次把 wait 说成等语音说完，已按内容洞改好；图像读不采纳。
 评分卡把 10/10 与 R6 2/2 改为 unrun，不记分，Voxt-139 保持开放；round3 冷读输入含旧用词，已由 round4 取代。
 硬门全过：build 137、transcript 7 步 0 flag、英中手机三宽与 STEP 4、readability 0、deep-check、zh-check；dev server 已关。
+
+### 2026-12-15 08:15 d · Voxt-139 rev5：舞台标出输入与两个例子，重跑定向冷读
+
+- **舞台输入可见**：例 A 的两段分别标 `speech 0–8 s` / `speech 8.5–16 s`，中间写 `8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms`；桌面与手机都可见。例 B 改成 `EXAMPLE B · ONE 60 s WAV`，40 秒切分旁写 `B: 2 requests · 2 waits`，cap note 写 `2 chunks = 2 requests / 2 waits`。终相保留 `A: 0–8 s, 8.5–16 s · 2 requests / 2 waits → 1 request / 1 wait`，并保留例 B 的身份与 2/2 计数。
+- **Step 4→5 接缝**：Step 5 的块改成 `THE CHUNKS · a separate constructed track`／「另一条构造音轨」，ARIA、双语 deep、MDX 都写明它不是例 A 或例 B，三块属于另一条构造音轨；删掉「from Step 4」的说法。
+- **850 毫秒边界**：caption、ARIA、双语 deep、MDX 从「closer than／不到」改成「at most 850 ms／不超过 850 毫秒」，与 `PlanChunks` 的 `gap <= pauseSamples` 一致。
+- **矩阵**：`.bot/out/voxt139-matrix/report.json` 的 48 个逐相 state 现在断言可见的 `0–8 s`／`8.5–16 s`、`8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms`、`EXAMPLE B`、例 B 的 1 请求或 2 请求、例 A 的输入与 `2 requests / 2 waits → 1 request / 1 wait`；`failures=0`。18 个两态 case 仍过。
+- **冷读（原答全部保留）**：第一次失败的 wait 误读在 `coldread.fail1.json`。修好后的四问读 `coldread.json` 讲对了例 A 与 wait，但**漏答例 B 的 2 块／2 请求／2 等**；不当作通过。定向读 `coldread-focused.json` 只问例 B，qwen3:4b 与 qwen3:30b 都答 **2 块／2 个请求／等 2 次**，并引用舞台上的 `B: 2 requests · 2 waits` 与 `2 chunks = 2 requests / 2 waits`。图像读仍误读 speech 框，不采纳。
+- **评分卡**：`memory/scores/inside-voxt/meeting-live-and-final.md` 的 Step 4 内容洞记 **1**（四问读漏例 B；定向读答对）；R1–R6 仍 **unrun**，不记分，Voxt-139 保持开放。
+- **硬门（`BOOK=voxt`，dev 4329）**：build **137 页**；`ONLY=13 transcript` **7 steps、0 flags**；`ONLY=13 mobile` 英中全章 360／390／430 **no layout breaks**；`ONLY=13 STEP=4` 英中四组全过；`ONLY=13 readability` **7 步 0 问题**；`deep-check 13` ok；`ONLY=13 zh-check` all clear。
+- **截图与地址**：`.bot/out/voxt139-round4/s4-en-desktop-p1.png`（例 A 两个请求/两次等待）；本地 `http://localhost:4329/learning-sglang/voxt/ch/meeting-live-and-final/?step=4`（收尾已关 dev server）。
+- **未跑**：本模型无图像输入，PNG 未目检；R6 节奏、真实儿童冷读、真实 Voxt／模型／GPU 未跑。
+- **提交**：组件、双语 deep、MDX、transcript、评分卡、round4 证据与本报告同批提交，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：Step 4 的两段标 `0–8 s`／`8.5–16 s` 并写 `8.5 − 8 = 0.5 s = 500 ms ≤ 850 ms`；例 B 标为 `EXAMPLE B · ONE 60 s WAV`，40 秒切分写 `B: 2 requests · 2 waits`，终相保留例 A 的输入与 `2/2→1/1`。
+Step 5 改成「另一条构造音轨」，caption／aria／deep／MDX 的边界改成「不超过 850 毫秒」；48 个逐相矩阵断言这些可见值，0 失败。
+冷读：保留第一次失败原答；四问读仍漏例 B，记读者失败；定向读 4b/30b 都答 2 块／2 请求／2 等并引用舞台行，仍不记分，R1–R6 unrun。
+硬门全过（build 137、transcript 7 步、英中手机三宽、readability 0、deep-check、zh-check）；截图 `.bot/out/voxt139-round4/s4-en-desktop-p1.png`；本地 `http://localhost:4329/learning-sglang/voxt/ch/meeting-live-and-final/?step=4`；dev server 已关。
