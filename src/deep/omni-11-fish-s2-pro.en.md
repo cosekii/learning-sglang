@@ -1,15 +1,18 @@
-## Step 1 · Slow samples, Fast call 0 runs, then the codes appear
+## Step 1 · One semantic codebook plus nine residual codebooks
 
-> **In one line:** Slow AR samples one choice, Fast call 0 resets the inner work, and only then do `c0` and `c1–c9` appear.
+> **In one line:** Slow AR samples raw, the engine derives `c0`, and Fast AR fills nine residual codes before the DAC vocoder makes sound.
 
 ### On the stage
 
-- The request route is `preprocessing → tts_engine → vocoder`. This chapter is inside `tts_engine`; the vocoder turns the resulting codes into sound.
-- Ch. 10 Step 9 supplied the frame's ten codebook entries, `c0` through `c9`.
-- Phase 1 makes Slow AR's one sampling choice for this frame. Sampling means choosing.
+- The request route is `preprocessing → tts_engine → vocoder`. The serving question is how the two AR loops reuse KV and deliver sound.
+- AR chooses the next item from earlier items. A frame is a short slice of sound. A code is a row number in a learned sound table.
+- The pipeline is `text + reference voice → Slow raw → Fast residual → DAC vocoder → sound`.
+- The semantic codebook supplies `c0`, the main content. Nine learned residual codebooks supply `c1–c9`, which add detail.
+- Phase 1 makes Slow AR's one sampling choice for this frame. Sampling means choosing, not measuring an audio sample.
 - Phase 2 resets Fast AR's saved inner work and runs Fast call 0. It adds no code.
-- Phase 3 derives `sem_id = c0` from Slow's choice. Phase 4 runs Fast calls 1–9 to fill `c1–c9`.
+- Phase 3 derives `sem_id = c0` from Slow's raw choice. Phase 4 runs Fast calls 1–9 and keeps the full `Slow raw → call 0 → engine c0 → Fast c1–c9` chain visible.
 - Blue entries are chosen codes. Faded entries still wait. The bottom card counts the work for 22 generated frames.
+- On phones, the same definitions, pipeline, codes and count formulas use a compact layout. One horizontal code row replaces the two loop cards and the vertical code list.
 
 ### Formula
 
@@ -19,9 +22,9 @@ $$
 
 | Symbol | What it is | Value | Where it comes from |
 |---|---|---:|---|
-| $N_{\text{frame}}$ | Codebook entries in one frame | 10 | Ch. 10 Step 9 |
-| $N_{\text{Slow}}$ | Entries derived from Slow AR's raw sample: `c0` | 1 | This step |
-| $N_{\text{Fast}}$ | Entries chosen by Fast AR: `c1–c9` | 9 | This step |
+| $N_{\text{frame}}$ | Codebook entries in one frame | 10 | Ch. 10 Step 9 and this step |
+| $N_{\text{Slow}}$ | Entries derived from Slow AR's raw sample: `c0` | 1 semantic codebook | This step |
+| $N_{\text{Fast}}$ | Entries chosen by Fast AR: `c1–c9` | 9 residual codebooks | This step |
 
 ### The numbers on the stage
 
@@ -29,11 +32,11 @@ $$
 1 + 9 = 10\ \text{codes in this frame}
 $$
 
-The encoder rates multiply to `2 × 4 × 8 × 8 = 512`, and one frame spans four hops, so one frame is `512 × 4 = 2,048 samples`.
+The four encoder strides are `2`, `4`, `8`, and `8`. They downsample the audio by `2 × 4 × 8 × 8 = 512`. The quantizer's two strides are `2` and `2`, adding a factor of `2 × 2 = 4`. One codec frame therefore represents `512 × 4 = 2,048` audio samples. Each audio sample is one sound value on the waveform.
 
-The card constructs 22 accepted nonterminal frames. At 2,048 samples per frame, they contain `22 × 2,048 = 45,056 samples`. At 44,100 samples per second, that is about `45,056 ÷ 44,100 = 1.022 s` of sound. Each frame has one Slow sample and ten Fast calls: call 0 plus calls 1–9. This example therefore involves 22 Slow samples and `22 × 10 = 220 Fast calls`.
+The card constructs 22 accepted nonterminal frames. At 2,048 audio samples per frame, they contain `22 × 2,048 = 45,056` audio samples. At 44,100 audio samples per second, that is about `45,056 ÷ 44,100 = 1.022 s` of sound. Each frame has one Slow sampling choice and ten Fast calls: call 0 plus calls 1–9. This example therefore involves 22 Slow choices and `22 × 10 = 220 Fast calls`.
 
-These are operation counts for the constructed accepted frames. They exclude terminal work and are not a measured latency.
+These are operation counts derived from pinned source and constructed accepted frames. They exclude terminal work. No model ran, and no latency was measured.
 
 ### Next
 
@@ -41,19 +44,22 @@ The next step creates the same ten-row representation from a reference voice bef
 
 Source shorthand: `fish/` = `sglang_omni/models/fishaudio_s2_pro/`; `speech/` = `fish/fish_speech/`; other paths start at `sglang_omni/`.
 
-Sources: `fish/config.py:24-67`; `fish/sglang_model.py:418-510`; `fish/payload_types.py:35-50`; `speech/configs/modded_dac_vq.yaml:3,5`; `speech/models/dac/modded_dac.py:885,913`; `scheduling/audio_vocoder.py:218-223`.
+Sources: `fish/config.py:24-67`; `fish/sglang_model.py:418-510`; `fish/payload_types.py:35-50`; `speech/configs/modded_dac_vq.yaml:3,5,22-29,50`; `speech/models/dac/modded_dac.py:885,913`; `scheduling/audio_vocoder.py:218-223`.
 
 ## Step 2 · Reference audio becomes ten rows
 
-> **In one line:** The reference codec turns a voice example into the same ten-row code representation that the vocoder later reads.
+> **In one line:** The reference DAC turns a voice example into the same ten-row code representation that the vocoder DAC later decodes.
 
 ### On the stage
 
-- A reference is a recording of the voice the request should imitate.
-- This constructed clip has one second at 16,000 samples per second.
-- Resampling changes it to 44,100 samples without changing its one-second duration.
-- The reference codec pads the final partial frame and emits a `[10,22]` code matrix.
+- A reference is a recording of the voice the request should imitate. A waveform shows sound values over time; one audio sample is one sound value.
+- This constructed clip has one second at 16,000 audio samples per second.
+- Resampling changes it to 44,100 audio samples without changing its one-second duration.
+- The reference DAC encodes the recording into a `[10,22]` code matrix for Slow's prompt. The vocoder DAC performs the reverse direction later: generated codes become sound.
+- The 22 reference frames and Step 1's 22 generated frames are separate constructed examples. Their equal counts are not a shared-request requirement.
+- Padding fills the final partial frame. It changes the tensor length, not the recording's duration.
 - Blue cells are codebook entries. Grey boxes still describe audio samples.
+- On phones, the same sample rates, reference matrix, padding arithmetic and DAC roles appear in one compact flow.
 
 ### Formula
 
@@ -79,7 +85,11 @@ $$
 $$
 
 $$
-22 \times 2{,}048 = 45{,}056,\qquad 45{,}056 - 44{,}100 = 956\ \text{padding samples}
+22 \times 2{,}048 = 45{,}056
+$$
+
+$$
+45{,}056 - 44{,}100 = 956\ \text{padding samples}
 $$
 
 The matrix shape is `[codebook rows, frames] = [10,22]`. The 16 kHz input is constructed; the resampling rate and frame geometry come from the shipped codec.
@@ -96,16 +106,17 @@ Source shorthand: `fish/` = `sglang_omni/models/fishaudio_s2_pro/`; other paths 
 
 Sources: `fish/stages.py:249-376,425-490`; `scheduling/reference_encoder.py:344-413`; `fish/fish_speech/models/dac/modded_dac.py:885-913,964-988`.
 
-## Step 3 · Slow AR reads the voice prompt
+## Step 3 · Slow AR reads the voice prompt and samples raw
 
-> **In one line:** Slow AR reads ordinary text and the reference codes, then starts the outer loop by choosing code 0.
+> **In one line:** Slow AR reads ordinary text and the reference codes, then samples raw `semantic_token` for the first generated frame.
 
 ### On the stage
 
 - Slow AR is the outer loop: it moves through audio frames one at a time.
 - Target text becomes ordinary tokens. The 22 reference frames occupy 22 marked positions.
 - At each reference position, code 0 supplies the semantic token. All ten code rows supply the voice detail.
-- The orange output is Slow AR's new `code 0` choice for the first generated frame.
+- The orange output is Slow AR's newly sampled raw `semantic_token` for the first generated frame. Step 4 derives `c0` from that raw token.
+- On phones, the reference matrix is summarized by its `[10,22]` shape and 22 reference frames. The raw output card and its derivation stay visible.
 
 ### Formula
 
@@ -131,24 +142,25 @@ The prompt places the reference transcript and semantic positions in the system 
 
 ### Next
 
-Slow AR's choice starts one frame. Step 4 opens the inner Fast AR loop that fills the other nine vocoder rows.
+Slow AR's raw choice starts one frame. Step 4 derives `c0`, then opens the inner Fast AR loop that fills the nine residual vocoder rows.
 
 Source shorthand: `fish/` = `sglang_omni/models/fishaudio_s2_pro/`; other paths start at `sglang_omni/`.
 
 Sources: `fish/tokenizer.py:53-73,94-162`; `fish/model_runner.py:288-356`; `fish/fish_speech/models/text2semantic/audio_decoder.py:597-612`.
 
-## Step 4 · Fast AR fills the inner nine rows
+## Step 4 · Fast AR fills the inner nine residual rows
 
-> **In one line:** Fast AR starts inside one Slow frame and makes the nine remaining vocoder choices.
+> **In one line:** Fast AR receives Slow's hidden state, makes nine residual choices, and sends ten code rows to the DAC vocoder.
 
 ### On the stage
 
 - Fast AR is the inner loop: it stays inside one audio frame.
 - Slow AR first samples raw `semantic_token`.
-- Fast call 0 resets the inner KV and receives Slow's computed numbers. Its output scores are not used as a vocoder choice.
+- A hidden state is the list of numbers Slow computed for this frame. Fast call 0 resets the inner KV and receives that hidden state through `project_in`. It chooses no vocoder code.
 - The engine then derives `sem_id`, the vocoder's `code 0`, from the raw token and saves both rows.
-- Fast calls 1–9 each choose one remaining code.
-- Orange marks Slow's raw token. Blue marks the ten rows sent to the vocoder.
+- Fast calls 1–9 each choose one code from the nine learned residual codebooks.
+- Orange marks Slow's raw token. Blue marks the ten rows sent to the DAC vocoder, which turns them into sound.
+- On phones, the Fast codes form a horizontal row, and the engine's eleven stored rows are summarized in one equation. Call 0 and the vocoder output chain remain visible.
 
 ### Formula
 
@@ -193,12 +205,12 @@ Sources: `fish/sglang_model.py:294-300,418-510`; `fish/payload_types.py:35-50`; 
 
 ## Step 5 · The two loops keep different state
 
-> **In one line:** The next frame reuses Slow work and ten code values, while Fast AR clears its inner KV.
+> **In one line:** After Slow samples, Fast AR clears its inner KV before residual calls, while Slow AR keeps earlier frames.
 
 ### On the stage
 
-- Grey Fast KV resets first. A fresh inner KV appears before the next Slow input.
-- The blue feedback arrow then returns all ten previous DAC codes to that next Slow input.
+- First, the blue feedback arrow returns all ten previous DAC codes to the next Slow input, and Slow samples raw.
+- Grey Fast KV then resets before residual calls 1–9. A fresh inner KV appears for those calls.
 - Orange Slow KV spans the prompt and every accepted frame. KV means attention's saved key and value work from Learning SGLang Ch. 3.
 - The same cached prefix can reuse SGLang KV while that prefix remains cached. A match does not guarantee a hit.
 - `extra_key` fingerprints all ten reference code rows, so different reference voices cannot share radix KV merely because code 0 matches (`request_builders.py:65-78,160-168`). Requests with the same references and prefix can reuse their common prefix even when their target suffixes differ; `model_runner.py:324-344` applies `req.prefix_len`.
@@ -221,7 +233,7 @@ $$
 
 One completed frame returns $1+9=10$ DAC codes. The next Slow position combines those ten codec embeddings with the raw semantic token embedding, using the same $1/\sqrt{11}$ rule as Step 3.
 
-Fast call 0 resets its inner KV before positions 0–9 of the new frame. It does not read the previous frame's Fast positions.
+After Slow sampling, Fast call 0 resets its inner KV before residual calls 1–9. It does not read the previous frame's Fast positions.
 
 ### Three kinds of reuse
 
@@ -231,7 +243,6 @@ Fast call 0 resets its inner KV before positions 0–9 of the new frame. It does
 | Slow attention KV | Prompt and earlier frames; the same cached prefix may share while cached | SGLang |
 | Fast attention KV | Positions inside one frame only | Fast AR |
 
-The picture compares feedback with cache lifetime. It does not claim that Fish's streaming vocoder retains Qwen-style codec execution state.
 
 ### Next
 
@@ -347,11 +358,13 @@ Sources: `scheduling/audio_stream.py:65-148,151-239,242-333`; `scheduling/audio_
 ### On the stage
 
 - Requests A and B have already finished the same Dual-AR loops from Steps 3–5.
+- The recap follows one frame through `raw + c0 + c1–c9`. Slow supplies raw, the engine derives c0, and Fast calls 1–9 supply the residual rows. Call 0 supplies context but no code, giving ten Fast calls and eleven stored rows. Slow KV stays across frames, Fast KV resets after each Slow sample, and dropping raw leaves ten rows for the vocoder.
 - A has 90 frames and B has 40. The engine result includes eleven rows; the vocoder reads ten after dropping the raw Slow token.
 - Blue bars are real code frames. Grey bars are 50 padding frames added to B.
-- One `[2,10,90]` vocoder call returns two outputs. Trimming removes B's padding.
+- One `[2,10,90]` vocoder call returns two outputs. Trimming removes B's padding, so each request receives its own waveform.
 - The factory collects at most eight completed requests and waits up to 2 ms for additional requests. Streaming windows remain per request.
 - The closing card moves to an interrupted old reply. Old work may still be queued, `D` marks delivered audio, and `H` marks audio the client heard.
+- On phones, A and B, padding, trimming, the same-frame recap and the `D`/`H` handoff use the same values in compact lines.
 
 ### Formula and the numbers on the stage
 
@@ -372,7 +385,11 @@ B:\ 40 \times 2{,}048 = 81{,}920\ \text{samples}
 $$
 
 $$
-184{,}320 \div 44{,}100 \approx 4.18\ \text{s},\qquad 81{,}920 \div 44{,}100 \approx 1.86\ \text{s}
+184{,}320 \div 44{,}100 \approx 4.18\ \text{s}
+$$
+
+$$
+81{,}920 \div 44{,}100 \approx 1.86\ \text{s}
 $$
 
 | Symbol | What it is | Where it comes from |

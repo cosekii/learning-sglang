@@ -7,6 +7,10 @@
   import type { Deep } from '../../deep';
   import {
     FISH_FIRST_WINDOW_FRAMES,
+    FISH_ENCODER_RATES,
+    FISH_QUANTIZER_DOWNSAMPLE_RATES,
+    FISH_ENCODER_HOP_SAMPLES,
+    FISH_FRAME_DOWNSAMPLE,
     FISH_SAMPLES_PER_FRAME,
     FISH_CODEC_SAMPLE_RATE,
     FISH_TEACHING_REFERENCE_SAMPLES,
@@ -46,20 +50,20 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'Slow AR samples by making one choice. Fast call 0 comes before c0 and calls 1–9.',
-    captionZh: 'Slow AR 先采样，也就是做一个选择。Fast 第 0 次调用后得到 c0，再选 c1–c9。',
+    caption: 'One frame uses one semantic codebook and nine residual codebooks. Slow samples raw; the engine derives c0; Fast fills c1–c9.',
+    captionZh: '每帧用 1 个语义 codebook 和 9 个残差 codebooks。Slow 采样 raw，engine 得到 c0，Fast 补 c1–c9。',
   }, {
-    caption: 'Reference audio becomes ten rows of codes before generation. One second makes 22 frames.',
-    captionZh: '参考声音先变成十行 codes。1 秒会得到 22 帧。',
+    caption: "The reference DAC turns one second into 22 reference frames. Those frames are separate from Step 1's 22 generated frames.",
+    captionZh: '参考 DAC 把 1 秒声音变成 22 个参考帧。它们和第 1 步的 22 个生成帧是两个独立算例。',
   }, {
-    caption: 'Slow AR reads text and the reference codes. It chooses code 0 for one frame.',
-    captionZh: 'Slow AR 读取文字和参考 codes。它为一帧选出 code 0。',
+    caption: 'Slow AR reads text and reference codes, then samples raw semantic_token. The engine derives c0 next.',
+    captionZh: 'Slow AR 读取文字和参考 codes，采样得到 raw semantic_token。engine 下一步再得到 c0。',
   }, {
-    caption: 'Fast AR fills the other nine rows inside that frame. Ten rows go to the vocoder.',
-    captionZh: 'Fast AR 在这一帧补齐另外九行。十行 codes 送进 vocoder。',
+    caption: 'Fast call 0 receives Slow hidden state and chooses no code. Calls 1–9 add residual detail; the DAC vocoder makes sound.',
+    captionZh: 'Fast 第 0 次调用接收 Slow hidden state，不选 code。第 1–9 次补残差细节，DAC vocoder 生成声音。',
   }, {
-    caption: 'Fast AR resets before the next Slow input. Slow AR keeps earlier frames.',
-    captionZh: 'Fast AR 先重置，再进入下一次 Slow 输入。Slow AR 保留之前的帧。',
+    caption: 'After Slow samples, Fast AR resets before residual calls. Slow AR keeps earlier frames.',
+    captionZh: 'Slow 采样后，Fast AR 先重置，再选残差 codes。Slow AR 保留之前的帧。',
   }, {
     caption: 'Stopping has three exits: EOS, length and abort. Abort delivers no remaining sound.',
     captionZh: '停止有 EOS、长度用尽和中止三条路。中止不会交付剩余声音。',
@@ -85,7 +89,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 800, 790, 900, 790, 880, 990, 900][step] : [650, 630, 600, 650, 600, 630, 730, 660][step]);
+  const H = $derived(phone ? [360, 360, 360, 360, 790, 880, 990, 324][step] : [650, 630, 600, 650, 600, 630, 730, 660][step]);
   const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
   const streamEvents = [
     { title: 'FIRST · total 40', titleZh: '首次 · 累计 40', old: 0, added: FISH_FIRST_WINDOW_FRAMES, input: FISH_FIRST_WINDOW_FRAMES, emitted: `40F−${FISH_STREAM_TAIL_SAMPLES}` },
@@ -100,42 +104,42 @@
   type Frame = { x: number; y: number; w: number; h: number };
   const motionFrames = (isPhone: boolean, s: number): Frame[] => {
     if (s === 0) return isPhone ? [
-      { x: 18, y: 270, w: 264, h: 282 }, { x: 18, y: 84, w: 264, h: 67 },
-      { x: 18, y: 177, w: 264, h: 67 }, { x: 18, y: 270, w: 264, h: 80 },
-      { x: 18, y: 270, w: 264, h: 282 },
+      { x: 18, y: 102, w: 264, h: 42 }, { x: 18, y: 146, w: 264, h: 28 },
+      { x: 18, y: 146, w: 264, h: 28 }, { x: 18, y: 190, w: 264, h: 40 },
+      { x: 18, y: 190, w: 264, h: 40 },
     ] : [
       { x: 180, y: 196, w: 360, h: 282 }, { x: 30, y: 86, w: 300, h: 76 },
       { x: 390, y: 86, w: 300, h: 76 }, { x: 180, y: 196, w: 360, h: 80 },
       { x: 180, y: 196, w: 360, h: 282 },
     ];
     if (s === 1) return isPhone ? [
-      { x: 18, y: 82, w: 264, h: 62 }, { x: 18, y: 166, w: 264, h: 62 },
-      { x: 18, y: 250, w: 264, h: 62 }, { x: 18, y: 425, w: 264, h: 302 },
+      { x: 18, y: 84, w: 264, h: 24 }, { x: 18, y: 106, w: 264, h: 24 },
+      { x: 18, y: 130, w: 264, h: 116 }, { x: 18, y: 250, w: 264, h: 78 },
     ] : [
       { x: 30, y: 91, w: 135, h: 86 }, { x: 195, y: 91, w: 135, h: 86 },
       { x: 360, y: 91, w: 135, h: 86 }, { x: 30, y: 214, w: 660, h: 342 },
     ];
     if (s === 2) return isPhone ? [
-      { x: 18, y: 84, w: 264, h: 362 }, { x: 18, y: 488, w: 264, h: 82 }, { x: 18, y: 612, w: 264, h: 86 },
+      { x: 18, y: 70, w: 264, h: 92 }, { x: 18, y: 166, w: 264, h: 30 }, { x: 18, y: 198, w: 264, h: 66 },
     ] : [
       { x: 30, y: 91, w: 300, h: 424 }, { x: 382, y: 221, w: 133, h: 114 }, { x: 562, y: 221, w: 128, h: 114 },
     ];
     if (s === 3) return isPhone ? [
-      { x: 32, y: 244, w: 236, h: 60 }, { x: 32, y: 615, w: 236, h: 45 },
-      ...Array.from({ length: FISH_FAST_REMAINING_ROWS }, (_, i) => ({ x: 32 + i * 26, y: 355, w: 21, h: 44 })),
-      { x: 18, y: 510, w: 264, h: 331 },
+      { x: 18, y: 66, w: 264, h: 24 }, { x: 18, y: 96, w: 264, h: 58 },
+      ...Array.from({ length: FISH_FAST_REMAINING_ROWS }, (_, i) => ({ x: 18 + i * 29, y: 170, w: 24, h: 30 })),
+      { x: 18, y: 288, w: 264, h: 26 },
     ] : [
       { x: 70, y: 287, w: 270, h: 61 }, { x: 428, y: 207, w: 244, h: 52 },
       ...Array.from({ length: FISH_FAST_REMAINING_ROWS }, (_, i) => ({ x: 70 + i * 29, y: 400, w: 24, h: 47 })),
       { x: 428, y: 462, w: 244, h: 93 },
     ];
     if (s === 4) return isPhone ? [
-      { x: 32, y: 102, w: 101, h: 58 }, { x: 32, y: 569, w: 236, h: 48 },
-      { x: 171, y: 102, w: 97, h: 58 }, { x: 32, y: 287, w: 236, h: 48 },
+      { x: 32, y: 102, w: 101, h: 58 }, { x: 171, y: 102, w: 97, h: 58 },
+      { x: 32, y: 569, w: 236, h: 48 }, { x: 32, y: 287, w: 236, h: 48 },
       { x: 32, y: 641, w: 236, h: 81 },
     ] : [
-      { x: 48, y: 106, w: 185, h: 47 }, { x: 393, y: 331, w: 279, h: 59 },
-      { x: 435, y: 106, w: 237, h: 47 }, { x: 48, y: 331, w: 279, h: 59 },
+      { x: 48, y: 106, w: 185, h: 47 }, { x: 435, y: 106, w: 237, h: 47 },
+      { x: 393, y: 331, w: 279, h: 59 }, { x: 48, y: 331, w: 279, h: 59 },
       { x: 393, y: 415, w: 279, h: 88 },
     ];
     if (s === 5) return isPhone ? [
@@ -146,8 +150,8 @@
       { x: 255, y: 91, w: 210, h: 467 }, { x: 480, y: 91, w: 210, h: 467 },
     ];
     if (s === 7) return isPhone ? [
-      { x: 18, y: 82, w: 264, h: 128 }, { x: 18, y: 249, w: 264, h: 212 },
-      { x: 18, y: 500, w: 264, h: 58 }, { x: 18, y: 585, w: 264, h: 147 },
+      { x: 18, y: 66, w: 264, h: 26 }, { x: 18, y: 94, w: 264, h: 58 },
+      { x: 18, y: 158, w: 264, h: 68 }, { x: 18, y: 270, w: 264, h: 22 },
     ] : [
       { x: 30, y: 90, w: 160, h: 365 }, { x: 228, y: 90, w: 224, h: 365 },
       { x: 244, y: 373, w: 192, h: 55 }, { x: 488, y: 90, w: 202, h: 365 },
@@ -192,11 +196,36 @@
         </marker>
       </defs>
       {#if step === 0}
+        {#if phone}
+          <text x="18" y="34" class="title">{t('Dual-AR · 1 semantic + 9 residual', 'Dual-AR · 1 语义 + 9 残差')}</text>
+          <text x="18" y="50" class="label">{t('Ch. 10 Step 9 · two AR loops: KV → sound?', '第 10 章第 9 步 · 两层 AR：KV → 声音？')}</text>
+          <text x="18" y="70" class="small">{t('AR = earlier → next · frame = short sound', 'AR = 根据前面选下一个 · 帧 = 一小段声音')}</text>
+          <text x="18" y="90" class="small">{t('code = learned table row · c0 main · c1–c9 detail', 'code = 声音表编号 · c0 主要 · c1–c9 补细节')}</text>
+          <text x="18" y="114" class="small strong">{t('text + reference voice → Slow raw', '文字＋参考声音 → Slow raw')}</text>
+          <text x="18" y="134" class="small strong">{t('→ Fast residual → DAC vocoder → sound', '→ Fast residual → DAC vocoder → 声音')}</text>
+          <text x="18" y="160" class="result">{t(
+            ['Slow AR goes first', 'Slow AR samples one choice', 'Fast call 0 · reset · no code', 'sem_id = c0', 'raw → call 0 → engine c0 → Fast c1–c9'][phase],
+            ['先轮到 Slow AR', 'Slow AR 采样做一次选择', 'Fast 第 0 次 · 重置 · 无 code', 'sem_id = c0', 'raw → 第 0 次 → engine c0 → Fast c1–c9'][phase],
+          )}</text>
+          <text x="18" y="184" class="small">1 {t('semantic', '语义')} + 9 {t('residual', '残差')} = 10 codes</text>
+          {#each Array(VOC_FISH_CODEBOOK_ROWS) as _, i}
+            {@const chosen = i === 0 ? phase >= 3 : phase >= 4}
+            <g opacity={chosen ? 1 : 0.16} style="transition: opacity 350ms">
+              <rect x={18 + i * 27} y="198" width="22" height="24" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={29 + i * 27} y="215" text-anchor="middle" class="code">c{i}</text>
+            </g>
+          {/each}
+          <text x="18" y="248" class="small strong">22 {t('accepted', '个接受帧')} · 45,056 {t('samples', '个采样点')} ≈1.022 s</text>
+          <text x="18" y="270" class="small">22 Slow {t('choices', '次选择')} · 22 × 10 = 220 Fast {t('calls', '次调用')}</text>
+          <text x="18" y="292" class="small">encoder {FISH_ENCODER_RATES.join('×')} = {fmt(FISH_ENCODER_HOP_SAMPLES)}</text>
+          <text x="18" y="314" class="small">quantizer {FISH_QUANTIZER_DOWNSAMPLE_RATES.join('×')} = {FISH_FRAME_DOWNSAMPLE} · 512 × 4 = {fmt(FISH_SAMPLES_PER_FRAME)} {t('samples', '个采样点')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('accepted nonterminal · terminal work excluded · not timed', '非结束接受帧 · 不含结束工作 · 未计时')}</text>
+        {:else}
         <text x={phone ? 18 : 30} y="30" class={phone ? 'small strong' : 'title'}>preprocessing → tts_engine → vocoder</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'Ch. 10 Step 9 → tts_engine' : 'Ch. 10 Step 9 → this chapter: tts_engine · vocoder turns codes into sound', phone ? '第 10 章第 9 步 → tts_engine' : '第 10 章第 9 步 → 本章：tts_engine · vocoder 把 codes 变成声音')}</text>
+        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'Ch. 10 Step 9 · two AR loops: KV → sound?' : 'Ch. 10 Step 9 · How do two AR loops reuse KV and deliver sound?', phone ? '第 10 章第 9 步 · 两层 AR 怎样复用 KV 并送出声音？' : '第 10 章第 9 步 · 两层 AR 循环怎样复用 KV 并交付声音？')}</text>
         {#each [
-          { name: '1 · Slow AR', sub: 'one frame at a time', subZh: '一次一帧' },
-          { name: '2 · Fast AR', sub: 'inside that same frame', subZh: '在同一帧内' },
+          { name: '1 · Slow AR', sub: 'outer loop · AR = earlier items → next', subZh: '外层循环 · AR = 根据前面选下一个' },
+          { name: '2 · Fast AR', sub: 'inner loop · frame = a short sound slice', subZh: '内层循环 · 帧 = 一小段声音' },
         ] as loop, i}
           {@const active = i === 0 ? phase < 2 : phase >= 2}
           <g opacity={active ? 1 : 0.28} style="transition: opacity 350ms">
@@ -206,38 +235,80 @@
           </g>
         {/each}
         <rect x={phone ? 18 : 180} y={phone ? 270 : 196} width={phone ? 264 : 360} height="282" rx="12" fill="var(--bg)" stroke="var(--line)" />
-        <text x={phone ? 150 : 360} y={phone ? 298 : 224} text-anchor="middle" class="small strong">{t('ONE FRAME · TEN ENTRIES', '一帧 · 十个条目')}</text>
+        {#if phone}
+          <text x="150" y="288" text-anchor="middle" class="small strong">{t('text + reference voice → Slow raw', '文字＋参考声音 → Slow raw')}</text>
+          <text x="150" y="308" text-anchor="middle" class="small strong">{t('→ Fast residual → DAC vocoder → sound', '→ Fast residual → DAC vocoder → 声音')}</text>
+          <text x="150" y="328" text-anchor="middle" class="small">{t('code = row # in a learned sound table', 'code = 在模型学到的声音表里选一个编号')}</text>
+          <text x="150" y="348" text-anchor="middle" class="small">{t('c0 = main sound · c1–c9 = 9 residual codes', 'c0 = 主要声音 · c1–c9 = 9 个残差 codes')}</text>
+        {:else}
+          <text x="360" y="218" text-anchor="middle" class="small strong">{t('text + reference voice → Slow raw → Fast residual → DAC vocoder → sound', '文字＋参考声音 → Slow raw → Fast residual → DAC vocoder → 声音')}</text>
+          <text x="360" y="238" text-anchor="middle" class="small">{t('code = a row number in a learned sound table', 'code = 在模型学到的声音表里选一个编号')}</text>
+          <text x="360" y="258" text-anchor="middle" class="small">{t('c0: semantic codebook = main content · c1–c9: 9 residual codebooks = detail', 'c0：语义 codebook = 主要内容 · c1–c9：9 个残差 codebooks = 补充细节')}</text>
+        {/if}
         {#each Array(VOC_FISH_CODEBOOK_ROWS) as _, i}
           {@const chosen = i === 0 ? phase >= 3 : phase >= 4}
           <g opacity={chosen ? 1 : 0.16} style="transition: opacity 350ms">
-            <text x={phone ? 48 : 220} y={phone ? 323 + i * 17 : 250 + i * 17} class="code">c{i}</text>
-            <rect x={phone ? 80 : 250} y={phone ? 314 + i * 17 : 241 + i * 17} width={phone ? 170 : 250} height="10" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={phone ? 48 : 220} y={phone ? 370 + i * 16 : 282 + i * 16} class="code">c{i}</text>
+            <rect x={phone ? 80 : 250} y={phone ? 362 + i * 16 : 274 + i * 16} width={phone ? 170 : 250} height="9" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
           </g>
         {/each}
-        <text x={phone ? 150 : 360} y={phone ? 505 : 432} text-anchor="middle" class="small strong">{t(
+        <text x={phone ? 150 : 360} y={phone ? 530 : 450} text-anchor="middle" class="small strong">{t(
           (phone
-            ? ['Slow AR goes first', 'Slow AR samples one choice', 'Fast call 0 · reset · no code', 'sem_id = c0', 'Fast calls 1–9 → c1–c9']
-            : ['Slow AR goes first', '1 · Slow AR samples one choice', 'reset + Fast call 0 · no code yet', 'sem_id = c0 · Slow choice appears', 'Fast calls 1–9 fill c1–c9'])[phase],
+            ? ['Slow AR goes first', 'Slow AR samples one choice', 'Fast call 0 · reset · no code', 'sem_id = c0', 'raw → call 0 → engine c0 → Fast c1–c9']
+            : ['Slow AR goes first', '1 · Slow AR samples one choice', 'reset + Fast call 0 · no code yet', 'sem_id = c0 · Slow choice appears', 'Slow raw → call 0 → engine c0 → Fast c1–c9'])[phase],
           (phone
-            ? ['先轮到 Slow AR', 'Slow AR 采样，做一个选择', 'Fast 第 0 次 · 重置 · 无 code', 'sem_id = c0', 'Fast 第 1–9 次 → c1–c9']
-            : ['先轮到 Slow AR', '1 · Slow AR 采样，做一个选择', '重置 + Fast 第 0 次调用 · 还没有 code', 'sem_id = c0 · Slow 的选择出现', 'Fast 第 1–9 次调用补齐 c1–c9'])[phase],
+            ? ['先轮到 Slow AR', 'Slow AR 采样，做一个选择', 'Fast 第 0 次 · 重置 · 无 code', 'sem_id = c0', 'raw → 第 0 次 → engine c0 → Fast c1–c9']
+            : ['先轮到 Slow AR', '1 · Slow AR 采样，做一个选择', '重置 + Fast 第 0 次调用 · 还没有 code', 'sem_id = c0 · Slow 的选择出现', 'Slow raw → 第 0 次 → engine c0 → Fast c1–c9'])[phase],
         )}</text>
-        <text x={phone ? 150 : 360} y={phone ? 531 : 458} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0.06} style="transition: opacity 350ms">1 + 9 = 10 {t('codes in this frame', '个 codes 组成这一帧')}</text>
-        <rect x={phone ? 18 : 30} y={phone ? 570 : 500} width={phone ? 264 : 660} height={phone ? 164 : 120} rx="12" fill="var(--bg)" stroke="var(--line)" />
-        <text x={phone ? 150 : 360} y={phone ? 594 : 524} text-anchor="middle" class="small strong">{FISH_TEACHING_GENERATED_FRAMES} {t(phone ? 'FRAMES · OPERATION COUNT' : 'GENERATED FRAMES · OPERATION COUNT', '个生成帧 · 调用次数')}</text>
-        <text x={phone ? 150 : 360} y={phone ? 620 : 551} text-anchor="middle" class="small">{FISH_TEACHING_GENERATED_FRAMES} × {fmt(FISH_SAMPLES_PER_FRAME)} = {fmt(FISH_TEACHING_GENERATED_SAMPLES)} {t('samples', '个采样点')}{phone ? '' : ` · ≈${(FISH_TEACHING_GENERATED_MS / 1000).toFixed(3)} s`}</text>
+        <text x={phone ? 150 : 360} y={phone ? 546 : 472} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0.06} style="transition: opacity 350ms">1 {t('semantic', '语义')} + 9 {t('residual', '残差')} = 10 codes</text>
+        <rect x={phone ? 18 : 30} y={phone ? 570 : 500} width={phone ? 264 : 660} height={phone ? 190 : 120} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 150 : 360} y={phone ? 594 : 516} text-anchor="middle" class="small strong">{FISH_TEACHING_GENERATED_FRAMES} {t(phone ? 'FRAMES · OPERATION COUNT' : 'GENERATED FRAMES · OPERATION COUNT', '个生成帧 · 调用次数')}</text>
+        <text x={phone ? 150 : 360} y={phone ? 620 : 542} text-anchor="middle" class="small">{FISH_TEACHING_GENERATED_FRAMES} × {fmt(FISH_SAMPLES_PER_FRAME)} = {fmt(FISH_TEACHING_GENERATED_SAMPLES)} {t('audio samples', '个声音采样点')}{phone ? '' : ` · ≈${(FISH_TEACHING_GENERATED_MS / 1000).toFixed(3)} s`}</text>
         {#if phone}
-          <text x="150" y="647" text-anchor="middle" class="small">≈{(FISH_TEACHING_GENERATED_MS / 1000).toFixed(3)} s · {FISH_TEACHING_GENERATED_FRAMES} Slow {t('samples', '次采样')}</text>
-          <text x="150" y="674" text-anchor="middle" class="result">{FISH_TEACHING_GENERATED_FRAMES} × {FISH_FAST_CALLS_PER_FRAME} = {FISH_TEACHING_GENERATED_FAST_CALLS} Fast {t('calls', '次调用')}</text>
-          <text x="150" y="701" text-anchor="middle" class="small">2 × 4 × 8 × 8 × 4 = {fmt(FISH_SAMPLES_PER_FRAME)} / {t('frame', '帧')}</text>
+          <text x="150" y="646" text-anchor="middle" class="small">≈{(FISH_TEACHING_GENERATED_MS / 1000).toFixed(3)} s · {FISH_TEACHING_GENERATED_FRAMES} Slow {t('choices', '次选择')}</text>
+          <text x="150" y="672" text-anchor="middle" class="result">{FISH_TEACHING_GENERATED_FRAMES} × {FISH_FAST_CALLS_PER_FRAME} = {FISH_TEACHING_GENERATED_FAST_CALLS} Fast {t('calls', '次调用')}</text>
+          <text x="150" y="698" text-anchor="middle" class="small">encoder: {FISH_ENCODER_RATES.join(' × ')} = {fmt(FISH_ENCODER_HOP_SAMPLES)}</text>
+          <text x="150" y="724" text-anchor="middle" class="small">quantizer: {FISH_QUANTIZER_DOWNSAMPLE_RATES.join(' × ')} = {FISH_FRAME_DOWNSAMPLE}</text>
+          <text x="150" y="750" text-anchor="middle" class="small">frame: {fmt(FISH_ENCODER_HOP_SAMPLES)} × {FISH_FRAME_DOWNSAMPLE} = {fmt(FISH_SAMPLES_PER_FRAME)} {t('audio samples', '个声音采样点')}</text>
         {:else}
-          <text x="360" y="581" text-anchor="middle" class="result">{FISH_TEACHING_GENERATED_FRAMES} Slow {t('samples', '次采样')} · {FISH_TEACHING_GENERATED_FRAMES} × {FISH_FAST_CALLS_PER_FRAME} = {FISH_TEACHING_GENERATED_FAST_CALLS} Fast {t('calls', '次调用')}</text>
-          <text x="360" y="606" text-anchor="middle" class="small">2 × 4 × 8 × 8 × 4 = {fmt(FISH_SAMPLES_PER_FRAME)} / {t('frame', '帧')} · call 0 + calls 1–9 = {FISH_FAST_CALLS_PER_FRAME}</text>
+          <text x="360" y="566" text-anchor="middle" class="result">{FISH_TEACHING_GENERATED_FRAMES} Slow {t('choices', '次选择')} · {FISH_TEACHING_GENERATED_FRAMES} × {FISH_FAST_CALLS_PER_FRAME} = {FISH_TEACHING_GENERATED_FAST_CALLS} Fast {t('calls', '次调用')}</text>
+          <text x="360" y="590" text-anchor="middle" class="small">encoder rates: {FISH_ENCODER_RATES.join(' × ')} = {fmt(FISH_ENCODER_HOP_SAMPLES)} · quantizer rates: {FISH_QUANTIZER_DOWNSAMPLE_RATES.join(' × ')} = {FISH_FRAME_DOWNSAMPLE}</text>
+          <text x="360" y="614" text-anchor="middle" class="small">frame = {fmt(FISH_ENCODER_HOP_SAMPLES)} × {FISH_FRAME_DOWNSAMPLE} = {fmt(FISH_SAMPLES_PER_FRAME)} {t('audio samples', '个声音采样点')} · call 0 + calls 1–9 = {FISH_FAST_CALLS_PER_FRAME}</text>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? '22 accepted frames · no terminal work · not timed' : 'Constructed 22 accepted nonterminal frames · terminal work excluded · not a latency measurement', phone ? '构造 22 个接受帧 · 不含结束工作 · 未计时' : '构造 22 个非结束接受帧 · 不含结束工作 · 不是实测延迟')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Source only · constructed frames · no model run or timing' : 'Pinned source · constructed 22 accepted nonterminal frames · no model run or latency measurement', phone ? '源码依据 · 构造帧 · 未运行模型或计时' : '源码依据 · 构造 22 个非结束接受帧 · 未运行模型，不是实测延迟')}</text>
+        {/if}
       {:else if step === 1}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Reference → ten code rows' : 'Reference voice → ten rows of codes', '参考声音 → 十行 codes')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'reference = the voice to copy · blue = codes' : 'reference = a recording of the wanted voice · blue = codes', phone ? '参考声音 = 要模仿的录音 · 蓝 = codes' : '参考声音 = 要模仿的录音 · 蓝 = codes')}</text>
+        {#if phone}
+          <text x="18" y="34" class="title">{t('Reference DAC → [10,22]', '参考 DAC → [10,22]')}</text>
+          <text x="18" y="50" class="label">{t('reference = wanted voice · blue = codes', '参考声音 = 要模仿的录音 · 蓝 = codes')}</text>
+          <text x="18" y="70" class="small">{t('waveform: sound over time · sample: one value', '波形 = 声音随时间变化 · 采样点 = 一个声音值')}</text>
+          <g opacity={phase >= 0 ? 1 : 0.14}>
+            <text x="18" y="96" class="small strong">16,000 → resample → 44,100 {t('audio samples', '个声音采样点')}</text>
+          </g>
+          <g opacity={phase >= 1 ? 1 : 0.14} style="transition: opacity 350ms">
+            <text x="18" y="118" class="small">1 s {t('reference waveform', '参考波形')} → reference DAC</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0.14} style="transition: opacity 350ms">
+            <text x="18" y="140" class="small strong">10 {t('rows', '行')} × 22 {t('reference frames', '个参考帧')}</text>
+            {#each Array(VOC_FISH_CODEBOOK_ROWS) as _, row}
+              {#each Array(FISH_REFERENCE_FRAMES) as _, col}
+                <rect x={48 + col * 10} y={150 + row * 9} width="8" height="7" rx="1" fill="var(--accent-soft)" stroke="var(--accent)" />
+              {/each}
+            {/each}
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
+            <text x="18" y="260" class="small">round up(44,100 ÷ 2,048) = 22</text>
+            <text x="18" y="282" class="small">22 × 2,048 = 45,056 · padding = 956</text>
+            <text x="18" y="304" class="small">{t('padding fills a frame, not more recording', '补位只填满帧，不增加录音时长')}</text>
+            <text x="18" y="326" class="small">{t('reference DAC → Slow codes · vocoder → sound', '参考 DAC → Slow codes · vocoder → 声音')}</text>
+          </g>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('16 kHz constructed input · shipped DAC geometry', '构造 16 kHz 输入 · 默认 DAC 几何')}</text>
+        {:else}
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Reference DAC → ten code rows' : 'Reference DAC → ten rows of codes', '参考 DAC → 十行 codes')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 45 : 55} class="label">{t(phone ? 'reference = wanted voice · blue = codes' : 'reference = wanted voice · waveform = sound over time · 1 sample = 1 sound value · blue = codes', phone ? '参考声音 = 要模仿的录音 · 蓝 = codes' : '参考声音 = 要模仿的录音 · 波形 = 声音随时间的变化 · 1 个采样点 = 1 个声音值 · 蓝 = codes')}</text>
+        {#if phone}
+          <text x="18" y="65" class="label">{t('waveform: sound over time · sample: one value', '波形 = 声音随时间变化 · 采样点 = 一个声音值')}</text>
+        {/if}
         {#if !phone}
           {#each [
             { x: 30, top: '1 s reference', bottom: `${fmt(FISH_TEACHING_REFERENCE_SAMPLES)} samples`, topZh: '1 秒参考声音', bottomZh: `${fmt(FISH_TEACHING_REFERENCE_SAMPLES)} 个采样点` },
@@ -266,14 +337,14 @@
                 <rect x={82 + col * 10} y={274 + row * 19} width="8" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
               {/each}
             {/each}
-            <text x="82" y="481" class="small">22 {t('frames', '帧')}</text>
-            <text x="350" y="303" class="result">round up({fmt(FISH_CODEC_SAMPLE_RATE)} ÷ {fmt(FISH_SAMPLES_PER_FRAME)})</text>
-            <text x="350" y="337" class="result">= {FISH_REFERENCE_FRAMES} {t('frames', '帧')}</text>
+            <text x="82" y="481" class="small">22 {t('reference frames', '个参考帧')}</text>
+            <text x="350" y="303" class="small strong">round up({fmt(FISH_CODEC_SAMPLE_RATE)} ÷ {fmt(FISH_SAMPLES_PER_FRAME)}) = {FISH_REFERENCE_FRAMES}</text>
+            <text x="350" y="337" class="small">{t('reference DAC: voice → Slow prompt codes', '参考 DAC：声音 → Slow prompt codes')}</text>
             <text x="350" y="394" class="small">{FISH_REFERENCE_FRAMES} × {fmt(FISH_SAMPLES_PER_FRAME)} = {fmt(FISH_REFERENCE_PADDED_SAMPLES)}</text>
             <text x="350" y="427" class="small">{fmt(FISH_REFERENCE_PADDED_SAMPLES)} − {fmt(FISH_CODEC_SAMPLE_RATE)}</text>
             <text x="350" y="459" class="result">= {FISH_REFERENCE_PADDING_SAMPLES} {t('padding samples', '个补位采样点')}</text>
-            <text x="350" y="493" class="small">{t('pad the partial last frame', '最后一帧不满也补满')}</text>
-            <text x="350" y="527" class="small">{t('22 columns, 10 rows = [10,22]', '22 列、10 行 = [10,22]')}</text>
+            <text x="350" y="493" class="small">{t('padding fills a frame, not more recording', '补位只填满帧，不增加录音时长')}</text>
+            <text x="350" y="527" class="small">{t('vocoder DAC: generated codes → sound', 'vocoder DAC：生成的 codes → 声音')}</text>
           </g>
         {:else}
           {#each [
@@ -291,9 +362,9 @@
               <line x1="150" y1={box.y + 63} x2="150" y2={box.y + 80} stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" opacity={phase > i ? 1 : 0.08} style="transition: opacity 350ms" />
             {/if}
           {/each}
-          <rect x="18" y="425" width="264" height="302" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="18" y="425" width="264" height="340" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
-            <text x="32" y="451" class="small strong">10 {t('rows', '行')} × 22 {t('frames', '帧')}</text>
+            <text x="32" y="451" class="small strong">10 {t('rows', '行')} × 22 {t('reference frames', '个参考帧')}</text>
             {#each Array(VOC_FISH_CODEBOOK_ROWS) as _, row}
               {#each Array(FISH_REFERENCE_FRAMES) as _, col}
                 <rect x={48 + col * 9} y={465 + row * 15} width="7" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -302,11 +373,30 @@
             <text x="32" y="638" class="small">round up({fmt(FISH_CODEC_SAMPLE_RATE)} ÷ {fmt(FISH_SAMPLES_PER_FRAME)}) = {FISH_REFERENCE_FRAMES}</text>
             <text x="32" y="670" class="small">{fmt(FISH_REFERENCE_PADDED_SAMPLES)} − {fmt(FISH_CODEC_SAMPLE_RATE)}</text>
             <text x="32" y="701" class="result">= {FISH_REFERENCE_PADDING_SAMPLES} {t('padding samples', '个补位采样点')}</text>
-            <text x="32" y="722" class="small">{t('pad the partial last frame', '最后一帧不满也补满')}</text>
+            <text x="32" y="724" class="small">{t('padding fills a frame, not more recording', '补位只填满帧，不增加录音时长')}</text>
+            <text x="32" y="750" class="small">{t('vocoder DAC: generated codes → sound', 'vocoder DAC：生成的 codes → 声音')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed 16,000 samples/s input' : 'Constructed 16,000 samples/s input; resampling and 2,048-sample frames follow the shipped DAC.', phone ? '构造每秒 16,000 点的输入' : '每秒 16,000 点的输入是构造算例；重采样和 2,048 采样点帧来自默认 DAC。')}</text>
+        {/if}
       {:else if step === 2}
+        {#if phone}
+          <text x="18" y="34" class="title">{t('Slow AR reads the prompt → raw', 'Slow AR 读取 prompt → raw')}</text>
+          <text x="18" y="50" class="label">{t('outer loop · blue = reference · orange = new', '外层循环 · 蓝 = 参考 · 橙 = 新选择')}</text>
+          <text x="18" y="80" class="small strong">{t('THE PROMPT', 'PROMPT')}</text>
+          <text x="18" y="102" class="small">“Read this sentence.” → {t('ordinary tokens', '普通 tokens')}</text>
+          <g opacity={phase >= 1 ? 1 : 0.10} style="transition: opacity 350ms">
+            <text x="18" y="130" class="small">reference [10,22] · 22 {t('reference frames', '个参考帧')}</text>
+            <text x="18" y="152" class="small">{t('code 0 → token · 10 rows add voice detail', 'code 0 → token · 十行 codes 补充声音细节')}</text>
+            <text x="18" y="182" class="result" style="fill:var(--gen)">Slow AR · {t('one frame at a time', '一次一帧')}</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">
+            <rect x="18" y="202" width="264" height="58" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="227" text-anchor="middle" class="small strong">{t('frame 1 · raw semantic_token', '第 1 帧 · raw semantic_token')}</text>
+            <text x="150" y="249" text-anchor="middle" class="small">1 {t('frame', '帧')} → 1 raw token</text>
+          </g>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Slow samples raw; Step 4 derives c0', 'Slow 采样得到 raw；第 4 步得到 c0')}</text>
+        {:else}
         <text x={phone ? 18 : 30} y="30" class="title">{t('Slow AR reads the voice prompt', 'Slow AR 读取声音 prompt')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'Slow AR = one frame at a time · orange = new' : 'Slow AR = one frame at a time · blue = reference codes · orange = new choice', phone ? 'Slow AR = 一次一帧 · 橙 = 新选择' : 'Slow AR = 一次走一帧 · 蓝 = 参考 codes · 橙 = 新选择')}</text>
         {#if !phone}
@@ -337,10 +427,10 @@
             <line x1="519" y1="278" x2="550" y2="278" stroke="var(--gen)" stroke-width="2" marker-end="url(#fish-arrow-gen)" />
             <rect x="562" y="221" width="128" height="114" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="626" y="256" text-anchor="middle" class="small strong">{t('frame 1', '第 1 帧')}</text>
-            <text x="626" y="295" text-anchor="middle" class="result" style="fill:var(--gen)">code 0</text>
+            <text x="626" y="295" text-anchor="middle" class="small strong" style="fill:var(--gen)">raw semantic_token</text>
             <text x="448" y="382" text-anchor="middle" class="small">{t('one time position', '一个时间位置')}</text>
             <text x="448" y="410" text-anchor="middle" class="small">{t('one new choice', '一个新选择')}</text>
-            <text x="448" y="472" text-anchor="middle" class="result">1 {t('frame', '帧')} → 1 code 0</text>
+            <text x="448" y="472" text-anchor="middle" class="result">1 {t('frame', '帧')} → 1 raw token</text>
           </g>
         {:else}
           <rect x="18" y="84" width="264" height="362" rx="11" fill="var(--bg)" stroke="var(--line)" />
@@ -369,12 +459,37 @@
             <line x1="150" y1="574" x2="150" y2="601" stroke="var(--gen)" stroke-width="2" marker-end="url(#fish-arrow-gen)" />
             <rect x="18" y="612" width="264" height="86" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="150" y="644" text-anchor="middle" class="small strong">{t('frame 1', '第 1 帧')}</text>
-            <text x="150" y="677" text-anchor="middle" class="result" style="fill:var(--gen)">code 0</text>
-            <text x="150" y="735" text-anchor="middle" class="result">1 {t('frame', '帧')} → 1 code 0</text>
+            <text x="150" y="677" text-anchor="middle" class="small strong" style="fill:var(--gen)">raw semantic_token</text>
+            <text x="150" y="735" text-anchor="middle" class="result">1 {t('frame', '帧')} → 1 raw token</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Code 0 becomes a token; all rows add voice detail' : 'Code 0 becomes a model token; all ten rows supply voice information at that reference frame.', phone ? 'code 0 变成 token，十行一起补充声音细节' : 'code 0 变成模型 token；十行 codes 一起提供这个参考帧的声音信息。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Slow samples raw; Step 4 derives c0' : 'Slow samples raw semantic_token; Step 4 derives c0. Reference code 0 becomes a token; all ten rows add detail.', phone ? 'Slow 采样得到 raw；第 4 步得到 c0' : 'Slow 采样得到 raw semantic_token；参考位置的 code 0 形成 token，十行 codes 一起补充声音细节。')}</text>
+        {/if}
       {:else if step === 3}
+        {#if phone}
+          <text x="18" y="34" class="title">{t('Fast AR fills 9 residual rows', 'Fast AR 补齐 9 个残差行')}</text>
+          <text x="18" y="50" class="label">{t('inner loop · orange = Slow · blue = vocoder', '内层循环 · 橙 = Slow · 蓝 = vocoder')}</text>
+          <text x="18" y="80" class="small strong" style="fill:var(--gen)">Slow raw semantic_token</text>
+          <rect x="18" y="96" width="264" height="58" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="30" y="120" class="small strong">call 0 · reset + Slow hidden state</text>
+          <text x="30" y="142" class="small">{t('= Slow’s computed numbers · no code', '= Slow 算出的数 · 不选 code')}</text>
+          <text x="18" y="162" class="small strong" opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 250ms">sem_id = c0</text>
+          {#each Array(FISH_FAST_REMAINING_ROWS) as _, i}
+            <g opacity={phase > i + 1 ? 1 : 0.08} style="transition: opacity 250ms">
+              <rect x={18 + i * 29} y="170" width="24" height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={30 + i * 29} y="190" text-anchor="middle" class="code">c{i + 1}</text>
+            </g>
+          {/each}
+          <text x="18" y="224" class="result">{FISH_FAST_INITIAL_CALLS} + {Math.max(0, Math.min(phase - 1, FISH_FAST_REMAINING_ROWS))} = {FISH_FAST_INITIAL_CALLS + Math.max(0, Math.min(phase - 1, FISH_FAST_REMAINING_ROWS))} Fast {t('calls', '次调用')}</text>
+          <g opacity={phase > FISH_FAST_REMAINING_ROWS ? 1 : 0.08} style="transition: opacity 300ms">
+            <text x="18" y="250" class="small">engine: raw + c0 + residual 1–9 = 11 {t('rows', '行')}</text>
+            <text x="18" y="272" class="small">{t('no call after code 9', 'code 9 之后没有调用')}</text>
+          </g>
+          <g opacity={phase > FISH_FAST_CALLS_PER_FRAME ? 1 : 0.06} style="transition: opacity 300ms">
+            <text x="18" y="302" class="small strong">drop raw → 10 {t('rows', '行')} → DAC vocoder → {t('sound', '声音')}</text>
+          </g>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Call 0 receives projected Slow hidden state; c0 follows', '第 0 次调用接收投影后的 Slow hidden state，再得到 c0')}</text>
+        {:else}
         <text x={phone ? 18 : 30} y="30" class="title">{t('Fast AR fills one frame', 'Fast AR 补齐一帧')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'Fast AR = loop inside one frame · blue = codes' : 'Fast AR = loop inside one frame · orange = Slow choice · blue = vocoder codes', phone ? 'Fast AR = 一帧内的循环 · 蓝 = codes' : 'Fast AR = 一帧内的循环 · 橙 = Slow 选择 · 蓝 = vocoder codes')}</text>
         {#if !phone}
@@ -386,9 +501,9 @@
           <rect x="52" y="239" width="306" height="302" rx="10" fill="white" stroke="var(--accent)" />
           <text x="70" y="267" class="result" style="fill:var(--accent)">Fast AR · {t('inside one frame', '在一帧内')}</text>
           <rect x="70" y="287" width="270" height="61" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="84" y="313" class="small strong">call 0 · {t('reset + pass Slow’s numbers', '重置并传 Slow 的数')}</text>
-          <text x="84" y="336" class="small">{t('chooses no code', '不选择 code')}</text>
-          <text x="70" y="381" class="small strong">calls 1–9 · {t('one new code each', '每次选一个新 code')}</text>
+          <text x="84" y="313" class="small strong">call 0 · {t('reset + Slow hidden state', '重置 + Slow hidden state')}</text>
+          <text x="84" y="336" class="small">{t('= Slow’s computed numbers · no code', '= Slow 算出的数 · 不选 code')}</text>
+          <text x="70" y="381" class="small strong">calls 1–9 · {t('one residual code each', '每次选一个残差 code')}</text>
           {#each Array(FISH_FAST_REMAINING_ROWS) as _, i}
             <g opacity={phase > i + 1 ? 1 : 0.08} style="transition: opacity 250ms">
               <rect x={70 + i * 29} y="400" width="24" height="47" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -408,14 +523,14 @@
           <g opacity={phase > FISH_FAST_REMAINING_ROWS ? 1 : 0.08} style="transition: opacity 300ms">
             <rect x="428" y="276" width="244" height="82" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="550" y="310" text-anchor="middle" class="small strong">rows 2–10</text>
-            <text x="550" y="339" text-anchor="middle" class="small">codes 1–9 · Fast AR</text>
+            <text x="550" y="339" text-anchor="middle" class="small">residual codes 1–9 · Fast AR</text>
             <text x="550" y="399" text-anchor="middle" class="result">1 + 1 + 9 = {FISH_ENGINE_ROWS_PER_FRAME} {t('rows', '行')}</text>
           </g>
           <g opacity={phase > FISH_FAST_CALLS_PER_FRAME ? 1 : 0.06} style="transition: opacity 300ms">
             <line x1="550" y1="416" x2="550" y2="450" stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" />
             <rect x="428" y="462" width="244" height="93" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="550" y="491" text-anchor="middle" class="small strong">{t('vocoder skips that raw row', 'vocoder 不读这个原始行')}</text>
-            <text x="550" y="529" text-anchor="middle" class="result">1 + 9 = {VOC_FISH_CODEBOOK_ROWS} → vocoder</text>
+            <text x="550" y="529" text-anchor="middle" class="small strong">{VOC_FISH_CODEBOOK_ROWS} {t('rows', '行')} → DAC vocoder → {t('sound', '声音')}</text>
           </g>
         {:else}
           <rect x="18" y="82" width="264" height="73" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
@@ -425,9 +540,9 @@
           <rect x="18" y="197" width="264" height="282" rx="10" fill="white" stroke="var(--accent)" />
           <text x="32" y="225" class="result" style="fill:var(--accent)">Fast AR · {t('inside one frame', '在一帧内')}</text>
           <rect x="32" y="244" width="236" height="60" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="44" y="270" class="small strong">call 0 · {t('reset + pass Slow’s numbers', '重置并传 Slow 的数')}</text>
-          <text x="44" y="293" class="small">{t('chooses no code', '不选择 code')}</text>
-          <text x="32" y="337" class="small strong">calls 1–9 · {t('one code each', '每次一个 code')}</text>
+          <text x="44" y="270" class="small strong">call 0 · {t('reset + Slow hidden state', '重置 + Slow hidden state')}</text>
+          <text x="44" y="293" class="small">{t('= Slow’s computed numbers · no code', '= Slow 算出的数 · 不选 code')}</text>
+          <text x="32" y="337" class="small strong">calls 1–9 · {t('one residual code each', '每次一个残差 code')}</text>
           {#each Array(FISH_FAST_REMAINING_ROWS) as _, i}
             <g opacity={phase > i + 1 ? 1 : 0.08} style="transition: opacity 250ms">
               <rect x={32 + i * 26} y="355" width="21" height="44" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -446,15 +561,16 @@
           </g>
           <g opacity={phase > FISH_FAST_REMAINING_ROWS ? 1 : 0.08} style="transition: opacity 300ms">
             <rect x="32" y="675" width="236" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="707" text-anchor="middle" class="small strong">rows 2–10 · codes 1–9</text>
+            <text x="150" y="707" text-anchor="middle" class="small strong">rows 2–10 · residual 1–9</text>
             <text x="150" y="763" text-anchor="middle" class="result">1 + 1 + 9 = {FISH_ENGINE_ROWS_PER_FRAME} {t('rows', '行')}</text>
           </g>
           <g opacity={phase > FISH_FAST_CALLS_PER_FRAME ? 1 : 0.06} style="transition: opacity 300ms">
             <text x="150" y="798" text-anchor="middle" class="small strong">{t('vocoder skips raw row', 'vocoder 不读原始行')}</text>
-            <text x="150" y="826" text-anchor="middle" class="result">1 + 9 = {VOC_FISH_CODEBOOK_ROWS} → vocoder</text>
+            <text x="150" y="826" text-anchor="middle" class="small strong">{VOC_FISH_CODEBOOK_ROWS} {t('rows', '行')} → DAC vocoder → {t('sound', '声音')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Call 0 resets and passes numbers; then c0 appears' : 'Fast call 0 resets inner KV and passes Slow’s numbers. sem_id (code 0) appears next.', phone ? '第 0 次调用先重置并传数，再出现 c0' : 'Fast 第 0 次调用重置内层 KV 并传入 Slow 的数，随后出现 sem_id（code 0）。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Call 0 receives projected Slow hidden state; c0 follows' : 'Fast call 0 resets inner KV and receives Slow’s projected hidden state. The engine derives sem_id (code 0) next.', phone ? '第 0 次调用接收投影后的 Slow hidden state，再得到 c0' : 'Fast 第 0 次调用重置内层 KV，接收投影后的 Slow hidden state，随后 engine 得到 sem_id（code 0）。')}</text>
+        {/if}
       {:else if step === 4}
         <text x={phone ? 18 : 30} y="30" class="title">{t('What the next frame reuses', '下一帧复用什么')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'KV = attention work · blue feedback · orange kept' : 'KV = saved attention work · blue = feedback codes · orange = retained KV', phone ? 'KV = 注意力工作 · 蓝反馈 · 橙保留' : 'KV = 已存注意力工作 · 蓝 = 反馈 codes · 橙 = 保留的 KV')}</text>
@@ -462,9 +578,9 @@
           <rect x="30" y="86" width="660" height="86" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <rect x="48" y="106" width="185" height="47" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="140" y="135" text-anchor="middle" class="small strong">frame f · raw + {VOC_FISH_CODEBOOK_ROWS} codes</text>
-          <g opacity={phase >= 2 ? 1 : 0.08} style="transition: opacity 350ms">
+          <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 350ms">
             <line x1="240" y1="129" x2="421" y2="129" stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" />
-            <text x="330" y="116" text-anchor="middle" class="small">{t('feedback', '反馈')}</text>
+            <text x="330" y="116" text-anchor="middle" class="small">{t('feedback → Slow samples raw', '反馈 → Slow 采样 raw')}</text>
             <rect x="435" y="106" width="237" height="47" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="553" y="135" text-anchor="middle" class="small strong">frame f+1 · Slow input</text>
           </g>
@@ -492,16 +608,16 @@
             <rect x="522" y="250" width="150" height="58" rx="8" fill="white" stroke="var(--line)" />
             <text x="597" y="285" text-anchor="middle" class="small">frame f+1</text>
           </g>
-          <g opacity={phase >= 1 ? 0.25 : 1} style="transition: opacity 350ms">
-            <rect x="393" y="331" width="112" height="59" rx="8" fill="var(--bg)" stroke={phase >= 1 ? 'var(--faint)' : 'var(--muted)'} stroke-dasharray={phase >= 1 ? '5 4' : undefined} />
+          <g opacity={phase >= 2 ? 0.25 : 1} style="transition: opacity 350ms">
+            <rect x="393" y="331" width="112" height="59" rx="8" fill="var(--bg)" stroke={phase >= 2 ? 'var(--faint)' : 'var(--muted)'} stroke-dasharray={phase >= 2 ? '5 4' : undefined} />
             <text x="449" y="367" text-anchor="middle" class="small">KV 0–9</text>
           </g>
-          <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 350ms">
+          <g opacity={phase >= 2 ? 1 : 0.08} style="transition: opacity 350ms">
             <line x1="512" y1="360" x2="515" y2="360" stroke="var(--muted)" stroke-width="2" />
-            <rect x="522" y="331" width="150" height="59" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray={phase >= 1 ? undefined : '5 4'} />
+            <rect x="522" y="331" width="150" height="59" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray={phase >= 2 ? undefined : '5 4'} />
             <text x="597" y="367" text-anchor="middle" class="small">{t('fresh KV 0–9', '新的 KV 0–9')}</text>
           </g>
-          <text x="393" y="425" class="small strong" opacity={phase >= 1 ? 1 : 0.06} style="transition: opacity 350ms">{t('reset before the next Slow input', '下一次 Slow 输入前重置')}</text>
+          <text x="393" y="425" class="small strong" opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">{t('reset after Slow samples, before residual calls', 'Slow 采样后、残差调用前重置')}</text>
           <g opacity={phase >= 4 ? 1 : 0.06} style="transition: opacity 350ms">
             <text x="393" y="455" class="small">{t('no previous Fast positions', '不读之前的 Fast 位置')}</text>
             <text x="393" y="493" class="small">10 {t('positions inside this frame', '个位置只在本帧内')}</text>
@@ -511,11 +627,12 @@
           <rect x="32" y="102" width="101" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="82" y="127" text-anchor="middle" class="small strong">frame f</text>
           <text x="82" y="150" text-anchor="middle" class="small">raw + {VOC_FISH_CODEBOOK_ROWS} codes</text>
-          <g opacity={phase >= 2 ? 1 : 0.08} style="transition: opacity 350ms">
+          <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 350ms">
             <line x1="140" y1="131" x2="159" y2="131" stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" />
             <rect x="171" y="102" width="97" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="219" y="127" text-anchor="middle" class="small strong">frame f+1</text>
             <text x="219" y="150" text-anchor="middle" class="small">Slow input</text>
+            <text x="150" y="176" text-anchor="middle" class="small">{t('feedback → Slow samples raw', '反馈 → Slow 采样 raw')}</text>
           </g>
           <rect x="18" y="205" width="264" height="260" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x="32" y="234" class="result" style="fill:var(--gen)">Slow AR · {t('outer KV', '外层 KV')}</text>
@@ -531,21 +648,21 @@
           <rect x="18" y="487" width="264" height="246" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x="32" y="516" class="result">Fast AR · {t('inner KV', '内层 KV')}</text>
           <text x="32" y="549" class="small">frame f → frame f+1</text>
-          <g opacity={phase >= 1 ? 0.25 : 1} style="transition: opacity 350ms">
-            <rect x="32" y="569" width="110" height="48" rx="8" fill="var(--bg)" stroke={phase >= 1 ? 'var(--faint)' : 'var(--muted)'} stroke-dasharray={phase >= 1 ? '5 4' : undefined} />
+          <g opacity={phase >= 2 ? 0.25 : 1} style="transition: opacity 350ms">
+            <rect x="32" y="569" width="110" height="48" rx="8" fill="var(--bg)" stroke={phase >= 2 ? 'var(--faint)' : 'var(--muted)'} stroke-dasharray={phase >= 2 ? '5 4' : undefined} />
             <text x="87" y="599" text-anchor="middle" class="small strong">{t('old KV 0–9', '旧 KV 0–9')}</text>
           </g>
-          <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 350ms">
-            <rect x="158" y="569" width="110" height="48" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray={phase >= 1 ? undefined : '5 4'} />
+          <g opacity={phase >= 2 ? 1 : 0.08} style="transition: opacity 350ms">
+            <rect x="158" y="569" width="110" height="48" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray={phase >= 2 ? undefined : '5 4'} />
             <text x="213" y="599" text-anchor="middle" class="small strong">{t('fresh 0–9', '新 0–9')}</text>
           </g>
-          <text x="32" y="651" class="small strong" opacity={phase >= 1 ? 1 : 0.06} style="transition: opacity 350ms">{t('reset before next Slow input', '下一次 Slow 输入前重置')}</text>
+          <text x="32" y="651" class="small strong" opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">{t('reset after Slow sample, before residual calls', 'Slow 采样后、残差调用前重置')}</text>
           <g opacity={phase >= 4 ? 1 : 0.06} style="transition: opacity 350ms">
             <text x="32" y="682" class="small">{t('no previous Fast positions', '不读之前的 Fast 位置')}</text>
             <text x="32" y="712" class="small">10 {t('positions only', '个位置仅限本帧')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Fast reset keeps other frames out' : 'Fast KV resets so one frame cannot read another frame’s inner positions.', phone ? 'Fast 重置，避免读到别帧的位置' : 'Fast KV 每帧重置，避免读到其他帧的内层位置。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Reset follows Slow sampling · other frames stay out' : 'Fast KV resets after Slow sampling and before residual calls. It never reads another frame’s inner positions.', phone ? 'Slow 采样后重置 · 不读其他帧的位置' : 'Slow 采样后、残差调用前，Fast KV 重置，不读其他帧的内层位置。')}</text>
       {:else if step === 5}
         <text x={phone ? 18 : 30} y="30" class="title">{t('Three exits from the same loops', '同一组循环的三个出口')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'blue = kept sound · orange = not delivered' : 'blue = kept sound · orange = terminal work or output not delivered', phone ? '蓝 = 留下的声音 · 橙 = 不交付' : '蓝 = 保留下来的声音 · 橙 = 不交付的结束工作或输出')}</text>
@@ -669,6 +786,30 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed 90 frames · shipped window defaults' : 'Constructed 90-frame stream; 40/45/20/512 are the shipped window defaults.', phone ? '构造 90 帧 · 默认窗口规则' : '90 帧是构造流；40/45/20/512 是默认窗口规则。')}</text>
       {:else if step === 7}
+        {#if phone}
+          <text x="18" y="34" class="title">{t('Batch completed requests', '已完成请求合并')}</text>
+          <text x="18" y="50" class="label">{t('blue = real codes · grey = padding', '蓝 = 真实 codes · 灰 = 补位')}</text>
+          <text x="18" y="80" class="small strong">A [11,90] + B [11,40] · Dual-AR {t('done', '完成')}</text>
+          <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 350ms">
+            <text x="18" y="106" class="small">pad → [2,10,90] · B: 90 − 40 = 50</text>
+            <rect x="18" y="120" width="96" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="114" y="120" width="120" height="24" rx="5" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray="5 4" />
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">
+            <text x="18" y="170" class="small strong">1 vocoder {t('call', '次调用')} → {t('trim each output', '裁切每份输出')}</text>
+            <text x="18" y="192" class="small">A: 90F = 184,320 ≈ 4.18 s</text>
+            <text x="18" y="214" class="small">B: 40F = 81,920 ≈ 1.86 s</text>
+          </g>
+          <g opacity={phase >= 1 ? 1 : 0.06} style="transition: opacity 350ms">
+            <text x="18" y="238" class="small" style="font-size:10px">Slow raw · engine c0 · Fast c1–c9 · 10 {t('calls', '次调用')} · 11→10</text>
+            <text x="18" y="258" class="small" style="font-size:10px">call 0 = context, no code · Slow KV {t('kept', '保留')} · Fast {t('reset', '重置')}</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
+            <text x="18" y="274" class="small strong">{t('NEXT · old reply work is still queued', '下一步 · 旧回答工作仍在队列')}</text>
+            <text x="18" y="294" class="small">D delivered · H heard · {t('server drops what?', '服务器能删什么？')}</text>
+          </g>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Completed: max ${FISH_NONSTREAM_MAX_BATCH} · wait up to ${FISH_NONSTREAM_WAIT_MS} ms`, `已完成：最多 ${FISH_NONSTREAM_MAX_BATCH} 个 · 最多等 ${FISH_NONSTREAM_WAIT_MS} ms`)}</text>
+        {:else}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Batch completed requests' : 'Completed requests share one vocoder call', '已完成请求共用一次 vocoder 调用')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'blue = real codes · grey = padding' : 'blue = real code frames · grey = padding removed afterward', '蓝 = 真实 code 帧 · 灰 = 随后裁掉的补位')}</text>
         {#if !phone}
@@ -711,12 +852,15 @@
             <text x="589" y="364" text-anchor="middle" class="small">= {fmt(FISH_NONSTREAM_B_SAMPLES)} · ≈1.86 s</text>
             <text x="589" y="422" text-anchor="middle" class="small">{t('samples, after trimming', '裁切后的采样点')}</text>
           </g>
-          <text x="360" y="477" text-anchor="middle" class="small" opacity={phase >= 1 ? 1 : 0.06} style="transition: opacity 350ms">11→10: {t('drop raw token', '去掉原始 token')} · [requests, code rows, frames]</text>
+          <g opacity={phase >= 1 ? 1 : 0.06} style="transition: opacity 350ms">
+            <text x="360" y="478" text-anchor="middle" class="small">{t('each frame: Slow raw + engine c0 + Fast c1–c9 · call 0 = context, no code', '每帧：Slow raw + engine c0 + Fast c1–c9 · 第 0 次调用提供上下文，不选 code')}</text>
+            <text x="360" y="501" text-anchor="middle" class="small">{t('10 Fast calls · 11 rows · Slow KV kept · Fast reset after each Slow sample · 11→10 vocoder rows', '10 次 Fast 调用 · 保存 11 行 · Slow KV 保留 · 每次 Slow 采样后重置 Fast KV · 送 vocoder 10 行')}</text>
+          </g>
           <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
-            <rect x="30" y="491" width="660" height="100" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="360" y="520" text-anchor="middle" class="small strong">{t('NEXT · INTERRUPT AN OLD REPLY', '下一步 · 打断一条旧回答')}</text>
-            <text x="360" y="543" text-anchor="middle" class="small">{t('old work still queued · D = delivered · H = heard', '旧工作仍在队列 · D = 已交付 · H = 已播放')}</text>
-            <text x="360" y="570" text-anchor="middle" class="result">{t('What can the server drop, and what already left its queues?', '服务器能删什么，什么已经离开队列？')}</text>
+            <rect x="30" y="515" width="660" height="100" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="360" y="544" text-anchor="middle" class="small strong">{t('NEXT · INTERRUPT AN OLD REPLY', '下一步 · 打断一条旧回答')}</text>
+            <text x="360" y="567" text-anchor="middle" class="small">{t('old work still queued · D = delivered · H = heard', '旧工作仍在队列 · D = 已交付 · H = 已播放')}</text>
+            <text x="360" y="594" text-anchor="middle" class="result">{t('What can the server drop, and what already left its queues?', '服务器能删什么，什么已经离开队列？')}</text>
           </g>
         {:else}
           <rect x="18" y="82" width="264" height="128" rx="11" fill="var(--bg)" stroke="var(--line)" />
@@ -750,18 +894,22 @@
             <text x="32" y="681" class="small">B · 40F = {fmt(FISH_NONSTREAM_B_SAMPLES)} · ≈1.86 s</text>
             <text x="32" y="713" class="small">{t('samples · B loses 50 pad frames', '采样点 · B 裁掉 50 帧补位')}</text>
           </g>
-          <text x="150" y="750" text-anchor="middle" class="small" opacity={phase >= 1 ? 1 : 0.06} style="transition: opacity 350ms">11→10: {t('drop raw', '去原始行')} · [requests, rows, frames]</text>
+          <g opacity={phase >= 1 ? 1 : 0.06} style="transition: opacity 350ms">
+            <text x="150" y="750" text-anchor="middle" class="small">{t('frame: raw + c0 + c1–c9 · 10 Fast calls', '每帧：raw + c0 + c1–c9 · 10 次 Fast 调用')}</text>
+            <text x="150" y="773" text-anchor="middle" class="small">{t('Slow KV kept · Fast reset · 11→10 vocoder rows', 'Slow KV 保留 · Fast 重置 · 送 vocoder 10 行')}</text>
+          </g>
           <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
-            <rect x="18" y="763" width="264" height="108" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="790" text-anchor="middle" class="small strong">{t('NEXT · INTERRUPT AN OLD REPLY', '下一步 · 打断一条旧回答')}</text>
-            <text x="150" y="817" text-anchor="middle" class="small">{t('old work queued · D delivered · H heard', '旧工作仍在队列 · D 已交付 · H 已播放')}</text>
-            <text x="150" y="848" text-anchor="middle" class="result">{t('What can the server still drop?', '服务器还能删除什么？')}</text>
+            <rect x="18" y="785" width="264" height="92" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="809" text-anchor="middle" class="small strong">{t('NEXT · INTERRUPT AN OLD REPLY', '下一步 · 打断一条旧回答')}</text>
+            <text x="150" y="834" text-anchor="middle" class="small">{t('old work queued · D delivered · H heard', '旧工作仍在队列 · D 已交付 · H 已播放')}</text>
+            <text x="150" y="860" text-anchor="middle" class="result">{t('What can the server still drop?', '服务器还能删除什么？')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(`Completed: max ${FISH_NONSTREAM_MAX_BATCH} · wait up to ${FISH_NONSTREAM_WAIT_MS} ms`, `已完成：最多 ${FISH_NONSTREAM_MAX_BATCH} 个 · 最多等 ${FISH_NONSTREAM_WAIT_MS} ms`) : t(`Completed defaults: max ${FISH_NONSTREAM_MAX_BATCH}, wait up to ${FISH_NONSTREAM_WAIT_MS} ms for more. Streaming stays per request.`, `已完成请求默认最多 ${FISH_NONSTREAM_MAX_BATCH} 个，额外请求最多等 ${FISH_NONSTREAM_WAIT_MS} ms；流式 chunks 仍逐请求运行。`)}</text>
+        {/if}
       {/if}
       {#if PHASE_COUNTS[step] > 0}
-        <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={68} label={step === 6 ? t('loops', '循环') : t('loops · red = current', '循环 · 红框 = 当前')} />
+        <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 68} label={step === 6 ? t('loops', '循环') : t('loops · red = current', '循环 · 红框 = 当前')} />
       {/if}
       {#if focus}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="12" fill="none" stroke="var(--eos)" stroke-width="3" />

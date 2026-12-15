@@ -13,6 +13,23 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/ml182-after/phone/s7.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元 ML-183；本地页 `http://localhost:4879/learning-sglang/ml-sys/ch/06-slime-rollout-loop/?step=7`（server 轮末关闭）。
 
+## lane k1 · 2026-12-14 23:35 · Omni-138 Ch.11 Steps 1–4、4→5 接缝与 Step 8：先讲 Dual-AR，再数工作
+
+- **起点与范围**：HEAD＝`0827bb3e`，工作树干净。按 direction 避开未审的 Omni-137，取下一项最老开放 P1 **Omni-138**。只改 Ch.11 Steps 1–4、Step 4→5 接缝和 Step 8，不改其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡、定向审计和本报告。类型为「修旧」，Omni-138 保持开放，下一单元 Omni-139。
+- **新手主线**：开场先解释 AR、frame、code 和 Slow／Fast 职责，再画 `文字＋参考声音 → Slow raw → Fast residual → DAC vocoder → 声音`。一帧明确分成 1 个语义 codebook 和 9 个学习得到的残差 codebooks。22 个生成帧与 22 个参考帧是两个独立算例。encoder strides `2 × 4 × 8 × 8 = 512` 与 quantizer strides `2 × 2 = 4` 在共享 numbers 里派生每帧 2,048 个声音采样点，不再写死结果。构造的 22 个非结束接受帧仍有 45,056 点、约 1.022 秒、22 次 Slow 选择和 220 次 Fast 调用；没有模型运行或延迟测量。
+- **生产者与接缝**：Step 3 先由 Slow 采样 raw `semantic_token`，Step 4 再由 engine 派生 c0。Fast call 0 接收投影后的 Slow hidden state，提供上下文但不选 code；calls 1–9 才产生残差行。Step 5 的动画改为反馈并采样在前、Fast 重置在后。Step 8 台上回收 Slow raw、engine c0、Fast c1–c9、call 0 的无 code 角色、十次 Fast 调用、十一行、Slow KV 保留和 Fast 重置。参考 DAC 编码声音给 Slow，vocoder DAC 把生成 codes 变成声音；补位只填满帧，不增加录音。MDX 的「平均」改为「缩放求和」，未解释的 Qwen-state 对照已删除。
+- **手机同一机制**：Steps 1–4 和 8 改为紧凑布局，保留因果对象、数值和相位，不靠缩字掩盖纵向断裂。双语 deep 标明手机替代布局。Step 1 的手机终相仍保留完整 raw→call 0→engine c0→Fast 链和非结束接受帧边界；Step 4 手机补回 `sem_id = c0` 相位；Step 8 手机补回 call 0 的无 code 角色。
+- **独立冷审整改**：general reviewer 首轮指出五项，二轮指出两项，分别为 Step 1 的 raw→c0 链和终相、手机非结束边界、缩放求和误称平均、Step 5 文案与动画重置顺序、Step 8 的十一行归属与 call 0 角色。全部修复后，同一 reviewer 终审 **GO**，Steps 1、2、3、4（含 4→5）和 8 均 **12/12、24/24、0＋0 洞**，无剩余 must-fix。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni138/report.json` 为 **40 stage entries、178 states（含 10 reduced）、40 drawer states，M=5／S=0／F=0／X=0，failures=[]**。覆盖英中桌面、中文 390 px、direct／previous、reduced motion 和英中三宽抽屉；逐相检查 ARIA、文字几何、机制变化、手机纵向预算、抽屉焦点和 KaTeX。最低桌面字 **10.6425 CSS px**，最低手机字 **11.0 CSS px**，手机 controls 最大底边 **843.03125 < 844**。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `92c9fbda84c11bd6c983d018cf06f7c44be9820e9f3ec7e6776e2b8ac9a6c87f`；八步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 1–5、8 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。真实 Node 模块断言核对 `2,048`、十行 codebooks 和 220 次 Fast 调用。
+- **图像与环境边界**：代表图 `.bot/out/omni138/s1-zh-390-direct-p4.png`，同目录有各入口、相位和抽屉截图。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并运行 `npm ci`，package 文件未变。4930 dev server 轮末关闭，本轮浏览器脚本均关闭，PPID-1 headless Chrome 无残留。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-138 的 Ch.11 Steps 1–4、4→5 和 8，先讲 Dual-AR 生产者，再数 22 帧工作。
+独立 reviewer 终审 GO，五个 scoped 单元均 12/12、24/24、0＋0 洞；finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；178 组舞台与 40 组抽屉零失败。
+截图 `.bot/out/omni138/s1-zh-390-direct-p4.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Omni-139；本地页 `http://localhost:4930/learning-sglang/omni/ch/11-fish-s2-pro/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 21:45 · Omni-137 Ch.13 Step 8：状态池满后仍接收并重读上下文
 
 - **起点与范围**：HEAD＝`e55cc3a1`，工作树干净。按 direction 避开未审的 Omni-135／136 和已关闭项，取下一项最老开放 P1 **Omni-137**。只改 Ch.13 Step 8 及 Step 7→8→9 接缝，不改其他书或 `.bot/memory/`。改动为组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡、定向审计和本报告。类型为「修旧」，Omni-137 保持开放，下一单元 Omni-138。

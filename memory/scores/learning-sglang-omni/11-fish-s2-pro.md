@@ -1,6 +1,24 @@
 # 第 11 章评分卡 · Fish S2 Pro: Dual-AR in practice
 
-日期：2026-11-27。
+日期：2026-11-27；Omni-138 作者复评：2026-12-14。
+
+## Omni-138 作者修复，待协调固定复审
+
+范围是 Steps 1–4、Step 4→5 接缝和 Step 8。开场先定义 AR、frame、code、两类 codebooks 和 Slow／Fast 职责，再数 22 个非结束接受帧的工作。参考声音的 22 帧与生成声音的 22 帧明确分开。Step 4 交代 call 0 接收投影后的 Slow hidden state 且不选 code；Step 5 把反馈和 Slow 采样排在 Fast 重置之前；Step 8 回收同一帧的生产者、调用、行数和 KV。`2 × 4 × 8 × 8` 来自 encoder strides，`2 × 2` 来自 quantizer strides，合计每帧 2,048 个声音采样点。参考 DAC、vocoder DAC、padding、波形和采样点都在台上解释。未解释 Qwen-state 的对照已删除。
+
+| 步 | 易读 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | R1 小学生复述 |
+|---|---:|---:|---:|---:|---|
+| 1 | 12 | 24 | 0 | 0 | 一帧有一个语义 code 和九个残差 codes。Slow 先选 raw，engine 得到 c0，Fast 补其余九个。 |
+| 2 | 12 | 24 | 0 | 0 | 参考 DAC 把一秒录音切成 22 个参考帧；补位只填满帧，不增加录音。 |
+| 3 | 12 | 24 | 0 | 0 | Slow 读文字和参考 codes，为第一帧选出 raw；engine 下一步得到 c0。 |
+| 4（含 Step 4→5 接缝） | 12 | 24 | 0 | 0 | 上一帧的 codes 进入下一次 Slow 输入；Slow 采样后，Fast 才重置并补九个残差 codes。 |
+| 8 | 12 | 24 | 0 | 0 | 两个完成的请求补成一次 vocoder 调用，再各自裁掉补位；同一帧的 raw、c0、残差 codes 和 KV 规则不变。 |
+
+独立 reviewer 两轮指出七个问题，均已修复：Step 1 的 raw→c0 生产者链和终相、手机非结束帧边界、Step 3 的缩放求和误称平均、Step 5 文案与动画的重置顺序、Step 8 的十一行归属和 call 0 角色。终审 **GO**，五个 scoped 单元均 **12/12、24/24、0＋0 洞**。这是作者材料，不转成协调 verdict；Omni-138 保持开放。
+
+- 硬门：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `92c9fbda84c11bd6c983d018cf06f7c44be9820e9f3ec7e6776e2b8ac9a6c87f`；八步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 1–5、8 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- 定向矩阵：`.bot/out/omni138/report.json` 为 **40 stage entries、178 states（含 10 reduced）、40 drawer states，M=5／S=0／F=0／X=0，failures=[]**。覆盖英中桌面、中文 390 px、direct／previous、reduced motion 和英中三宽抽屉；最低桌面字 **10.6425 CSS px**，最低手机字 **11.0 CSS px**，手机 controls 最大底边 **843.03125 < 844**。
+- 代表图：`.bot/out/omni138/s1-zh-390-direct-p4.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
 
 ## 协调基线，不由本轮改写
 

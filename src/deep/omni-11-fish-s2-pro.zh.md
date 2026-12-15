@@ -1,15 +1,18 @@
-## 第 1 步 · Slow 采样，Fast 第 0 次调用后出现 codes
+## 第 1 步 · 一个语义 codebook 加九个残差 codebooks
 
-> **一句话：** Slow AR 采样做一个选择，Fast 第 0 次调用重置内层工作，随后才出现 `c0` 和 `c1–c9`。
+> **一句话：** Slow AR 采样 raw，engine 得到 `c0`，Fast AR 补齐九个残差 codes，再由 DAC vocoder 生成声音。
 
 ### 图上是什么
 
-- 请求路线是 `preprocessing → tts_engine → vocoder`。本章位于 `tts_engine`，vocoder 把生成的 codes 变成声音。
-- 第 10 章第 9 步已经给出这一帧的十个 codebook 条目，即 `c0` 到 `c9`。
-- 第 1 相由 Slow AR 为这一帧采样，也就是做一个选择。
+- 请求路线是 `preprocessing → tts_engine → vocoder`。本章的 serving 问题是两层 AR 循环怎样复用 KV 并交付声音。
+- AR 根据前面的内容选择下一项。帧是一小段声音。code 是模型学到的声音表里的一个编号。
+- 主线是 `文字＋参考声音 → Slow raw → Fast residual → DAC vocoder → 声音`。
+- 一个语义 codebook 提供 `c0`，表示主要内容。九个学习得到的残差 codebooks 提供 `c1–c9`，补充细节。
+- 第 1 相由 Slow AR 为这一帧采样，也就是做一个选择，不是读取一个声音采样点。
 - 第 2 相重置 Fast AR 存下的内层工作，并运行 Fast 第 0 次调用；它不新增 code。
-- 第 3 相由 Slow 的选择得到 `sem_id = c0`。第 4 相运行 Fast 第 1–9 次调用，补齐 `c1–c9`。
+- 第 3 相由 Slow 的 raw 选择得到 `sem_id = c0`。第 4 相运行 Fast 第 1–9 次调用，并保留 `Slow raw → 第 0 次调用 → engine c0 → Fast c1–c9` 的完整链。
 - 蓝色条目是选出的 codes，淡色条目还在等待。底部卡片计算 22 个生成帧要做多少工作。
+- 手机用紧凑布局保留同一组定义、主线、codes 和次数算式，用一行横排 codes 替代两张循环卡和竖排列表。
 
 ### 公式
 
@@ -19,9 +22,9 @@ $$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---:|---|
-| $N_{\text{frame}}$ | 一帧的 codebook 条目数 | 10 | 第 10 章第 9 步 |
-| $N_{\text{Slow}}$ | 由 Slow AR 原始采样得到的条目：`c0` | 1 | 本步 |
-| $N_{\text{Fast}}$ | Fast AR 选出的 `c1–c9` | 9 | 本步 |
+| $N_{\text{frame}}$ | 一帧的 codebook 条目数 | 10 | 第 10 章第 9 步和本步 |
+| $N_{\text{Slow}}$ | 由 Slow AR 原始采样得到的条目：`c0` | 1 个语义 codebook | 本步 |
+| $N_{\text{Fast}}$ | Fast AR 选出的 `c1–c9` | 9 个残差 codebooks | 本步 |
 
 ### 代入图上的数
 
@@ -29,11 +32,11 @@ $$
 1 + 9 = 10\ \text{个 codes 组成这一帧}
 $$
 
-编码倍率相乘得到 `2 × 4 × 8 × 8 = 512`，一帧覆盖四个 hop，所以一帧是 `512 × 4 = 2,048 个采样点`。
+encoder 的四个倍率是 `2`、`4`、`8`、`8`，把声音缩小 `2 × 4 × 8 × 8 = 512` 倍。quantizer 的两个倍率是 `2` 和 `2`，再缩小 `2 × 2 = 4` 倍。因此，一个 codec 帧代表 `512 × 4 = 2,048` 个声音采样点。每个声音采样点就是波形上的一个声音值。
 
-卡片构造 22 个非结束接受帧。每帧有 2,048 个采样点，所以共有 `22 × 2,048 = 45,056 个采样点`。按每秒 44,100 个采样点计算，对应约 `45,056 ÷ 44,100 = 1.022 秒` 声音。每帧有一次 Slow 采样和十次 Fast 调用，即第 0 次加第 1–9 次。因此，这个算例有 22 次 Slow 采样和 `22 × 10 = 220 次 Fast 调用`。
+卡片构造 22 个非结束接受帧。每帧有 2,048 个声音采样点，所以共有 `22 × 2,048 = 45,056` 个声音采样点。按每秒 44,100 个声音采样点计算，对应约 `45,056 ÷ 44,100 = 1.022 秒` 声音。每帧有一次 Slow 采样选择和十次 Fast 调用，即第 0 次加第 1–9 次。因此，这个算例有 22 次 Slow 选择和 `22 × 10 = 220 次 Fast 调用`。
 
-这些是构造接受帧的调用次数，不含结束工作，也不是实测延迟。
+这些数字来自 pinned 源码和构造的接受帧，不含结束工作。本章没有运行模型，也没有测量延迟。
 
 ### 接下来
 
@@ -41,19 +44,22 @@ $$
 
 路径缩写：`fish/` = `sglang_omni/models/fishaudio_s2_pro/`；`speech/` = `fish/fish_speech/`；其他路径从 `sglang_omni/` 开始。
 
-出处：`fish/config.py:24-67`；`fish/sglang_model.py:418-510`；`fish/payload_types.py:35-50`；`speech/configs/modded_dac_vq.yaml:3,5`；`speech/models/dac/modded_dac.py:885,913`；`scheduling/audio_vocoder.py:218-223`。
+出处：`fish/config.py:24-67`；`fish/sglang_model.py:418-510`；`fish/payload_types.py:35-50`；`speech/configs/modded_dac_vq.yaml:3,5,22-29,50`；`speech/models/dac/modded_dac.py:885,913`；`scheduling/audio_vocoder.py:218-223`。
 
 ## 第 2 步 · 参考声音变成十行
 
-> **一句话：** 参考 codec 把声音示例变成十行 codes，vocoder 以后也读取同样的表示。
+> **一句话：** 参考 DAC 把声音示例变成十行 codes，vocoder DAC 以后再把同样的表示解码成声音。
 
 ### 图上是什么
 
-- 参考声音是一段想让请求模仿的录音。
-- 构造算例有 1 秒，每秒 16,000 个采样点。
-- 重采样把它变成 44,100 个采样点，时长仍是 1 秒。
-- 参考 codec 给最后一个不满的帧补位，输出 `[10,22]` code 矩阵。
+- 参考声音是一段想让请求模仿的录音。波形表示声音值随时间的变化，一个声音采样点就是一个声音值。
+- 构造算例有 1 秒，每秒 16,000 个声音采样点。
+- 重采样把它变成 44,100 个声音采样点，时长仍是 1 秒。
+- 参考 DAC 把录音编码成 `[10,22]` code 矩阵，交给 Slow prompt。vocoder DAC 以后走反方向，把生成的 codes 解码成声音。
+- 这里的 22 个参考帧和第 1 步的 22 个生成帧是两个独立算例，数量相等不是同一请求的要求。
+- 补位只填满最后一个不满的帧，改变 tensor 长度，不增加录音时长。
 - 蓝格是 codebook 条目，灰框仍表示声音采样点。
+- 手机用一条紧凑流程保留同样的采样率、参考矩阵、补位算式和 DAC 去向。
 
 ### 公式
 
@@ -79,7 +85,11 @@ $$
 $$
 
 $$
-22 \times 2{,}048 = 45{,}056,\qquad 45{,}056 - 44{,}100 = 956\ \text{个补位采样点}
+22 \times 2{,}048 = 45{,}056
+$$
+
+$$
+45{,}056 - 44{,}100 = 956\ \text{个补位采样点}
 $$
 
 矩阵形状是 `[codebook 行数, 帧数] = [10,22]`。16 kHz 输入是构造值，重采样率和帧尺寸来自默认 codec。
@@ -96,16 +106,17 @@ $$
 
 出处：`fish/stages.py:249-376,425-490`；`scheduling/reference_encoder.py:344-413`；`fish/fish_speech/models/dac/modded_dac.py:885-913,964-988`。
 
-## 第 3 步 · Slow AR 读取声音 prompt
+## 第 3 步 · Slow AR 读取声音 prompt 并采样 raw
 
-> **一句话：** Slow AR 读取普通文字和参考 codes，在外层循环里先选出 code 0。
+> **一句话：** Slow AR 读取普通文字和参考 codes，再为首个生成帧采样得到 raw `semantic_token`。
 
 ### 图上是什么
 
 - Slow AR 是外层循环，每次沿声音时间轴走一帧。
 - 目标文字变成普通 tokens。22 个参考帧占 22 个标记位置。
 - 每个参考位置由 code 0 提供语义 token，十行 codes 一起提供声音细节。
-- 橙色输出是 Slow AR 为首个生成帧选出的 `code 0`。
+- 橙色输出是 Slow AR 为首个生成帧采样得到的 raw `semantic_token`。第 4 步再由 raw token 得到 `c0`。
+- 手机用 `[10,22]` 形状和 22 个参考帧概括参考矩阵，raw 输出卡和后续派生关系仍然可见。
 
 ### 公式
 
@@ -131,24 +142,25 @@ $$
 
 ### 接下来
 
-Slow AR 的选择开启一帧。第 4 步打开内层 Fast AR 循环，补齐 vocoder 的另外九行。
+Slow AR 的 raw 选择开启一帧。第 4 步先得到 `c0`，再打开内层 Fast AR 循环，补齐 vocoder 的九个残差行。
 
 路径缩写：`fish/` = `sglang_omni/models/fishaudio_s2_pro/`；其他路径从 `sglang_omni/` 开始。
 
 出处：`fish/tokenizer.py:53-73,94-162`；`fish/model_runner.py:288-356`；`fish/fish_speech/models/text2semantic/audio_decoder.py:597-612`。
 
-## 第 4 步 · Fast AR 补齐内层九行
+## 第 4 步 · Fast AR 补齐内层九个残差行
 
-> **一句话：** Fast AR 在一个 Slow 帧里启动，做出 vocoder 还缺的九个选择。
+> **一句话：** Fast AR 接收 Slow hidden state，选出九个残差 codes，再把十行 codes 交给 DAC vocoder。
 
 ### 图上是什么
 
 - Fast AR 是内层循环，只在一个音频帧里工作。
 - Slow AR 先采样得到原始 `semantic_token`。
-- Fast 第 0 次调用重置内层 KV，并接收 Slow 算出的数；其输出分数不当作 vocoder 选择。
+- hidden state 是 Slow 为这一帧算出的一串数。Fast 第 0 次调用重置内层 KV，通过 `project_in` 接收这份 hidden state，不选择 vocoder code。
 - engine 随后由原始 token 得到 vocoder 的 `sem_id`（code 0），原始行和 code 0 行都保存。
-- Fast 第 1–9 次调用各选一个剩余 code。
-- 橙色是 Slow 原始 token，蓝色是送进 vocoder 的十行。
+- Fast 第 1–9 次调用分别从九个学习得到的残差 codebooks 里各选一个 code。
+- 橙色是 Slow 原始 token，蓝色是送进 DAC vocoder 的十行，vocoder 把它们变成声音。
+- 手机把 Fast codes 排成一行，并用一条算式概括 engine 保存的十一行；第 0 次调用和 vocoder 输出链仍然可见。
 
 ### 公式
 
@@ -193,12 +205,12 @@ $$
 
 ## 第 5 步 · 两层循环记住不同的状态
 
-> **一句话：** 下一帧复用 Slow 工作和十个 code 值，Fast AR 则清空内层 KV。
+> **一句话：** Slow 采样后，Fast AR 在残差调用前清空内层 KV，Slow AR 则保留之前的帧。
 
 ### 图上是什么
 
-- 灰色 Fast KV 先重置，新的内层 KV 在下一次 Slow 输入前出现。
-- 蓝色反馈箭头随后把上一帧的全部十个 DAC codes 送回这次 Slow 输入。
+- 蓝色反馈箭头先把上一帧的全部十个 DAC codes 送回下一次 Slow 输入，Slow 再采样 raw。
+- 随后灰色 Fast KV 在残差调用 1–9 前重置，新的内层 KV 供这些调用使用。
 - 橙色 Slow KV 横跨 prompt 和每个 accepted 帧。KV 是第 1 本第 3 章讲过的注意力 key、value 工作。
 - 相同缓存前缀仍在 cache 里时，可以复用 SGLang KV；匹配不保证命中。
 - `extra_key` 对全部十行参考 codes 做指纹，避免不同参考声音仅因 code 0 相同就共享 radix KV（`request_builders.py:65-78,160-168`）。参考声音和前缀相同，即使目标后缀不同，也能复用共同前缀；`model_runner.py:324-344` 实际处理 `req.prefix_len`。
@@ -221,7 +233,7 @@ $$
 
 一个完成帧返回 $1+9=10$ 个 DAC codes。下一个 Slow 位置把这十份 codec embeddings 和原始语义 token embedding 合并，沿用第 3 步的 $1/\sqrt{11}$ 规则。
 
-Fast 第 0 次调用先重置内层 KV，再处理新帧的 0–9 位置，不读上一帧的 Fast 位置。
+Slow 采样后，Fast 第 0 次调用在残差调用 1–9 前重置内层 KV，不读上一帧的 Fast 位置。
 
 ### 三种复用
 
@@ -231,7 +243,6 @@ Fast 第 0 次调用先重置内层 KV，再处理新帧的 0–9 位置，不�
 | Slow 注意力 KV | prompt 和之前的帧；相同缓存前缀仍在 cache 时可共享 | SGLang |
 | Fast 注意力 KV | 只到本帧内部位置结束 | Fast AR |
 
-这张图比较反馈和 cache 寿命，没有声称 Fish 流式 vocoder 保留 Qwen 式 codec 执行状态。
 
 ### 接下来
 
@@ -347,11 +358,13 @@ $$
 ### 图上是什么
 
 - 请求 A 和 B 已完成第 3–5 步的同一组 Dual-AR 循环。
+- 收尾先回收同一帧的 `raw + c0 + c1–c9`。Slow 提供 raw，engine 得到 c0，Fast 第 1–9 次调用提供残差行。第 0 次调用提供上下文但不选 code，所以共有十次 Fast 调用和十一行保存结果。Slow KV 跨帧保留，Fast KV 在每次 Slow 采样后重置；去掉 raw 后，十行送进 vocoder。
 - A 有 90 帧，B 有 40 帧。engine 结果有十一行，vocoder 去掉 Slow 原始行后读取十行。
 - 蓝条是真实 code 帧，灰条是给 B 补的 50 帧。
-- 一次 `[2,10,90]` vocoder 调用返回两份输出，裁切去掉 B 的补位。
+- 一次 `[2,10,90]` vocoder 调用返回两份输出，裁切去掉 B 的补位，每个请求拿到自己的波形。
 - 默认最多收集八个已完成请求，额外请求最多等待 2 ms。流式窗口仍逐请求运行。
 - 收尾卡片转到一条被打断的旧回答。旧工作可能仍在队列里，`D` 标记已交付声音，`H` 标记客户端已经播放的声音。
+- 手机用紧凑行保留 A 和 B、补位、裁切、同一帧回收以及 `D`／`H` 交接，数值不变。
 
 ### 公式与代入图上的数
 
@@ -372,7 +385,11 @@ B:\ 40 \times 2{,}048 = 81{,}920\ \text{个采样点}
 $$
 
 $$
-184{,}320 \div 44{,}100 \approx 4.18\ \text{秒},\qquad 81{,}920 \div 44{,}100 \approx 1.86\ \text{秒}
+184{,}320 \div 44{,}100 \approx 4.18\ \text{秒}
+$$
+
+$$
+81{,}920 \div 44{,}100 \approx 1.86\ \text{秒}
 $$
 
 | 符号 | 是什么 | 从哪来 |

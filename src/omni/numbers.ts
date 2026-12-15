@@ -1092,14 +1092,25 @@ export const VOC_GRAPH_H100_C8_TTFA_P50_PAIRED_MEAN_CHANGE_PERCENT = VOC_GRAPH_H
 export const VOC_TALKER_TOKEN_CAP = 800;
 export const VOC_MATCHED_AUDIO_WORK_MAX_DELTA_PERCENT = 0.076;
 
-// Fish S2 Pro drops the semantic row and sends ten codebook rows per frame to its vocoder.
-export const VOC_FISH_CODEBOOK_ROWS = 10;
+// Fish S2 Pro uses one semantic codebook and nine learned residual codebooks per frame.
+export const FISH_SEMANTIC_CODEBOOKS = 1;
+export const FISH_RESIDUAL_CODEBOOKS = 9;
+export const VOC_FISH_CODEBOOK_ROWS = FISH_SEMANTIC_CODEBOOKS + FISH_RESIDUAL_CODEBOOKS;
+
+// The DAC's four encoder strides and two quantizer strides determine one codec frame.
+export const FISH_ENCODER_RATES = [2, 4, 8, 8] as const;
+export const FISH_QUANTIZER_DOWNSAMPLE_RATES = [2, 2] as const;
+export const FISH_ENCODER_HOP_SAMPLES = FISH_ENCODER_RATES.reduce((product, rate) => product * rate, 1);
+export const FISH_FRAME_DOWNSAMPLE = FISH_QUANTIZER_DOWNSAMPLE_RATES.reduce((product, rate) => product * rate, 1);
 
 // Fish S2 Pro's shipped first streaming window and DAC frame dimensions.
 export const FISH_FIRST_WINDOW_FRAMES = 40;
 export const FISH_FIRST_WINDOW_CODE_CHOICES = FISH_FIRST_WINDOW_FRAMES * VOC_FISH_CODEBOOK_ROWS;
 export const FISH_CODEC_SAMPLE_RATE = 44100;
-export const FISH_SAMPLES_PER_FRAME = 2048;
+export const FISH_SAMPLES_PER_FRAME = FISH_ENCODER_HOP_SAMPLES * FISH_FRAME_DOWNSAMPLE;
+if (FISH_SAMPLES_PER_FRAME !== 2048) {
+  throw new Error('Fish DAC geometry must multiply encoder strides 2, 4, 8, 8 and quantizer strides 2, 2 into 2,048 samples per frame');
+}
 export const FISH_FIRST_WINDOW_SAMPLES = FISH_FIRST_WINDOW_FRAMES * FISH_SAMPLES_PER_FRAME;
 export const FISH_FIRST_WINDOW_AUDIO_MS = FISH_FIRST_WINDOW_SAMPLES / FISH_CODEC_SAMPLE_RATE * 1000;
 
@@ -1113,7 +1124,7 @@ export const FISH_REFERENCE_PADDING_SAMPLES = FISH_REFERENCE_PADDED_SAMPLES - FI
 
 // One nonterminal frame: one initial Fast call plus nine code choices.
 export const FISH_FAST_INITIAL_CALLS = 1;
-export const FISH_FAST_REMAINING_ROWS = 9;
+export const FISH_FAST_REMAINING_ROWS = FISH_RESIDUAL_CODEBOOKS;
 export const FISH_FAST_CALLS_PER_FRAME = FISH_FAST_INITIAL_CALLS + FISH_FAST_REMAINING_ROWS;
 export const FISH_SLOW_TOKEN_ROWS = 1;
 export const FISH_ENGINE_ROWS_PER_FRAME = FISH_SLOW_TOKEN_ROWS + VOC_FISH_CODEBOOK_ROWS;
