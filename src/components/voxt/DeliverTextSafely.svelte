@@ -38,8 +38,8 @@
     en: 'The picture builds in order: the focused AXWebArea element and its verdict, which changes from start-app writable to another-app must be editable, then the three rule cards, then the ordinary-delivery and card-Insert lines, and finally the not-writable stop that reuses Step 2\'s exit.',
     zh: '画面按顺序形成：先出现有焦点的 AXWebArea 元素和它的判定，判定从「start app 能写」变成「别的 app 必须可编辑」；再是三张规则卡，再是普通投递和卡片 Insert 两行，最后是不能写就停下、走第 2 步的出口。',
   }, {
-    en: 'The picture builds in order: one field shows send the deck to with its cursor at the end, then the ⌘V posted mark, then the same field types the rest so the text grows to send the deck to Priya and the cursor moves, then the before and after readings show 16 grew to 22, then the compare card shows text 16 → 22 and cursor 16 → 22, then the exits: a same ordinary field unconfirmed, or secureInput when another app holds secure input on; a same web area that the helper sends as unknown, so it counts as inserted; the Go unchanged branch, where a web area with secure input on reports secureInput; a note that secure input means another app is guarding its keys, so ⌘V may not arrive; and an unreadable field trusted, then the 1000 ms wait.',
-    zh: '画面按顺序形成：先是一个框写着 send the deck to，光标在末尾；再是 ⌘V 已发出的标记；同一个框接着打进后面的字，变成 send the deck to Priya，光标跟着移动；再是贴前和贴后两次读数从 16 变成 22；再是比较卡写着文字 16 → 22、光标 16 → 22；然后是几个出口：一样且是普通框算没确认，别的 app 开着 secure input 则报 secureInput；一样且是网页区域，helper 报 unknown，于是按贴入；Go 的 unchanged 分支里，网页区域开着 secure input 报 secureInput；再一句白话，secure input 是别的 app 在护着自己的输入，⌘V 可能进不来；读不出按贴入；最后是等待最多 1000 ms。',
+    en: 'The picture builds in order: one field shows send the deck to with its cursor at the end, then the ⌘V posted mark, then the same field types the rest so the text grows to send the deck to Priya and the cursor moves, then the readings show 16 grew to 22, then the compare card shows text 16 → 22 and cursor 16 → 22, then the exits: a same ordinary field unconfirmed; the helper path for a same web area, with secure input off or on, reports unknown and counts as inserted; the Go unchanged branch, a direct Go input the current helper cannot reach, inserts with secure input off and reports secureInput with it on; a note that secure input means another app is guarding its keys, so ⌘V may not arrive; and an unreadable field trusted, then the 1000 ms wait.',
+    zh: '画面按顺序形成：先是一个框写着 send the deck to，光标在末尾；再是 ⌘V 已发出的标记；同一个框接着打进后面的字，变成 send the deck to Priya，光标跟着移动；再是读数从 16 变成 22；再是比较卡写着文字 16 → 22、光标 16 → 22；然后是几个出口：一样且是普通框算没确认；一样且是网页区域，走 helper 路径，secure input 开或关都报 unknown，按贴入；Go 的 unchanged 分支是当前 helper 到不了的直接 Go 输入，secure input 关着按贴入、开着报 secureInput；再一句白话，secure input 是别的 app 在护着自己的输入，⌘V 可能进不来；读不出按贴入；最后是等待最多 1000 ms。',
   }, {
     en: 'The picture builds two labelled runs. The normal run: one clipboard box holds grocery list, a snapshot chip records it, the box changes to send the deck to Priya, then back to grocery list with the timing lines. The other-writer run: a second clipboard box starts at send the deck to Priya, changes to someone else\'s note, and says the restore is skipped. Then the unconfirmed exit, the answer text and the closing question.',
     zh: '画面并排形成两种标注过的走法。正常运行：一个剪贴板框装着 grocery list，快照小卡把它记下来，框变成 send the deck to Priya，再变回 grocery list，旁边是计时行。别人写入的那种：第二个剪贴板框从 send the deck to Priya 开始，变成 someone else\'s note，并写着跳过放回。然后是未确认的出口、答案文字和收尾问题。',
@@ -59,7 +59,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 600, 490, 326, 660] : [440, 500, 460, 490, 560])[step]);
+  const H = $derived((phone ? [560, 600, 490, 308, 660] : [440, 500, 460, 490, 560])[step]);
   // Each step changes one object with the phase, not just reveals boxes.
   // Step 1: the focus owner's field fills in two beats; the start app stays empty.
   // Step 2: the verdict changes to secure stop while the clipboard stays old.
@@ -281,26 +281,22 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: deliver.go · Writable(), check()', '出处：deliver.go · Writable()、check()')}</text>
       {:else if step === 3}
         <text x="20" y="22" class="tag strong">{t('after ⌘V · re-read the field', '贴完 ⌘V · 再读一次焦点')}</text>
-        <text x="20" y={phone ? 38 : 46} class="tag">{phone ? t('Reads the field before and after ⌘V.', '在 ⌘V 前后各读一次焦点。') : t('The helper reads what the field shows before and after the paste.', 'helper 在贴之前和贴之后，各读一次焦点显示的内容。')}</text>
-        <text x="20" y={phone ? 56 : 68} class="tag">{t('Text and cursor, not the whole page.', '读它显示的文字和光标，不读整页。')}</text>
-        <rect x="20" y={phone ? 62 : 88} width={W - 40} height={phone ? 44 : 76} rx="10" fill="var(--bg)" stroke="var(--line)" />
-        <text x="34" y={phone ? 76 : 110} class="rowlabel">{t('the focused field', '有焦点的框')}</text>
-        <text x="34" y={phone ? 94 : 146} class="mono strong" data-probe="field">{fieldShown}<tspan fill="var(--accent)">▏</tspan></text>
+        <text x="20" y={phone ? 36 : 46} class="tag">{phone ? t('Reads the field before and after ⌘V.', '在 ⌘V 前后各读一次焦点。') : t('The helper reads what the field shows before and after the paste.', 'helper 在贴之前和贴之后，各读一次焦点显示的内容。')}</text>
+        <text x="20" y={phone ? 54 : 68} class="tag">{t('Text and cursor, not the whole page.', '读它显示的文字和光标，不读整页。')}</text>
+        <rect x="20" y={phone ? 60 : 88} width={W - 40} height={phone ? 44 : 76} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x="34" y={phone ? 74 : 110} class="rowlabel">{t('the focused field', '有焦点的框')}</text>
+        <text x="34" y={phone ? 92 : 146} class="mono strong" data-probe="field">{fieldShown}<tspan fill="var(--accent)">▏</tspan></text>
         {#if phase >= 1}
-          <text x={W - 34} y={phone ? 76 : 110} text-anchor="end" class="tag strong" transition:fade>⌘V {t('posted', '已发出')}</text>
+          <text x={W - 34} y={phone ? 74 : 110} text-anchor="end" class="tag strong" transition:fade>⌘V {t('posted', '已发出')}</text>
         {/if}
         {#if phone}
-          <g in:fly={{ y: 20, duration: 450 }}>
-            <rect x="20" y="112" width="260" height="36" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="34" y="126" class="rowlabel">{t('readings', '两次读数')}</text>
-            <text x="34" y="142" class="mono" data-probe="readings">{phase >= 3 ? t(`before ${preLen} → after ${fieldLen} chars`, `贴前 ${preLen} → 贴后 ${fieldLen} 字`) : t(`before ${preLen} chars · cursor ${preLen}`, `贴前 ${preLen} 字 · 光标 ${preLen}`)}</text>
-          </g>
+          <text x="34" y="124" class="mono" data-probe="readings">{phase >= 3 ? t(`readings: before ${preLen} → after ${fieldLen} chars`, `读数：贴前 ${preLen} → 贴后 ${fieldLen} 字`) : t(`readings: before ${preLen} chars · cursor ${preLen}`, `读数：贴前 ${preLen} 字 · 光标 ${preLen}`)}</text>
           {#if phase >= 4}
             <g in:fly={{ y: 20, duration: 450 }}>
-              <rect x="20" y="154" width="260" height="46" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x="34" y="170" class="rowlabel">{t('compare', '比较')}</text>
-              <text x="34" y="184" class="tag strong">{t('different → inserted', '不同 → 贴进去')}</text>
-              <text x="34" y="198" class="mono">{t('text', '文字')} {preLen} → {fieldLen} · {t('cursor', '光标')} {preLen} → {fieldLen}</text>
+              <rect x="20" y="136" width="260" height="44" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="34" y="150" class="rowlabel">{t('compare', '比较')}</text>
+              <text x="34" y="164" class="tag strong">{t('different → inserted', '不同 → 贴进去')}</text>
+              <text x="34" y="178" class="mono">{t('text', '文字')} {preLen} → {fieldLen} · {t('cursor', '光标')} {preLen} → {fieldLen}</text>
             </g>
           {/if}
         {:else}
@@ -328,13 +324,24 @@
         {/if}
         {#if phase >= 5}
           <g transition:fade>
-            <text x="20" y={phone ? 213 : 306} class="tag">{t('same · ordinary field → unconfirmed', '一样 · 普通框 → 没确认')}</text>
-            <text x="20" y={phone ? 227 : 328} class="tag">{t('same · ordinary field, secure input on → secureInput', '一样 · 普通框，secure input 开着 → secureInput')}</text>
-            <text x="20" y={phone ? 241 : 350} class="tag">{t('same · web area → helper sends unknown → inserted', '一样 · 网页区域 → helper 报 unknown → 贴入')}</text>
-            <text x="20" y={phone ? 255 : 372} class="tag">{t('Go branch: web area + secure input → secureInput', 'Go 分支：网页区域 + secure input → secureInput')}</text>
-            <text x="20" y={phone ? 269 : 394} class="tag">{t('secure input: an app guards its keys; ⌘V may miss', 'secure input：app 护着自己输入，⌘V 可能不来')}</text>
-            <text x="20" y={phone ? 283 : 416} class="tag">{t('cannot read → inserted', '读不出 → 按贴入')}</text>
-            <text x="20" y={phone ? 297 : 438} class="mono">{t('check waits up to', '最多等')} {VOXT_DELIVER_VERIFY_MS} ms</text>
+            {#if phone}
+              <text x="20" y="192" class="tag">{t('same · ordinary field → unconfirmed', '一样 · 普通框 → 没确认')}</text>
+              <text x="20" y="205" class="tag">{t('helper: web area, secure input off or on', 'helper：网页区域，secure input 开或关')}</text>
+              <text x="34" y="218" class="tag">{t('→ unknown → inserted', '→ unknown → 贴入')}</text>
+              <text x="20" y="231" class="tag">{t('Go branch: web area, secure input off → inserted', 'Go 分支：网页区域，secure input 关着 → 贴入')}</text>
+              <text x="20" y="244" class="tag">{t('Go branch: web area + secure input → secureInput', 'Go 分支：网页区域 + secure input → secureInput')}</text>
+              <text x="20" y="257" class="tag">{t('secure input: an app guards its keys; ⌘V may miss', 'secure input：app 护着自己输入，⌘V 可能不来')}</text>
+              <text x="20" y="270" class="tag">{t('cannot read → inserted', '读不出 → 按贴入')}</text>
+              <text x="20" y="283" class="mono">{t('check waits up to', '最多等')} {VOXT_DELIVER_VERIFY_MS} ms</text>
+            {:else}
+              <text x="20" y="306" class="tag">{t('same · ordinary field → unconfirmed', '一样 · 普通框 → 没确认')}</text>
+              <text x="20" y="328" class="tag">{t('helper: web area, secure input off or on → unknown → inserted', 'helper：网页区域，secure input 开或关 → unknown → 贴入')}</text>
+              <text x="20" y="350" class="tag">{t('Go branch: web area, secure input off → inserted', 'Go 分支：网页区域，secure input 关着 → 贴入')}</text>
+              <text x="20" y="372" class="tag">{t('Go branch: web area + secure input → secureInput', 'Go 分支：网页区域 + secure input → secureInput')}</text>
+              <text x="20" y="394" class="tag">{t('secure input: an app guards its keys; ⌘V may miss', 'secure input：app 护着自己输入，⌘V 可能不来')}</text>
+              <text x="20" y="416" class="tag">{t('cannot read → inserted', '读不出 → 按贴入')}</text>
+              <text x="20" y="438" class="mono">{t('check waits up to', '最多等')} {VOXT_DELIVER_VERIFY_MS} ms</text>
+            {/if}
           </g>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('deliver.go DefaultVerifyMS · PasteCheck.compare', 'deliver.go DefaultVerifyMS · PasteCheck.compare') : t('Source: deliver.go DefaultVerifyMS = 1000 · a changed reading is evidence, not proof', '出处：deliver.go DefaultVerifyMS = 1000 · 读到变化是证据，不是证明')}</text>

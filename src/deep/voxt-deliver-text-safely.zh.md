@@ -116,14 +116,14 @@ $$\text{Writable} = f.\text{Editable} \lor f.\text{Error} \ne "" \lor f.\text{Ro
 
 ## 第 4 步 · 贴完再读一次焦点
 
-> **一句话：** helper 在 ⌘V 之前和之后各读一次焦点。读到变化是贴进去的证据；读得出却一样，只算没确认。
+> **一句话：** helper 在 ⌘V 之前和之后各读一次焦点。读到变化是贴进去的证据；读得出却一样的普通框，只算没确认。
 
 ### 图上是什么
 
-- 画面按顺序形成：一个有焦点的框先写着 `send the deck to`，光标在末尾；再是 `⌘V 已发出` 标记；同一个框接着打进后面的字，变成 `send the deck to Priya`，光标跟着移动；再是贴前读数（16 字）和贴后读数（22 字）并排；比较卡写着文字 16 → 22、光标 16 → 22；再是比较出口；最后是等待一行。
+- 画面按顺序形成：一个有焦点的框先写着 `send the deck to`，光标在末尾；再是 `⌘V 已发出` 标记；同一个框接着打进后面的字，变成 `send the deck to Priya`，光标跟着移动；再是贴前读数（16 字）和贴后读数（22 字）：桌面分成两张卡，手机合并成一行读数；比较卡写着文字 16 → 22、光标 16 → 22；再是比较出口；最后是等待一行。
 - 那个框就是随相位改值的对象：文字从 16 字长到 22 字，光标移到新末尾。贴前、贴后两次读数装的是 helper 从同一个框读到的东西；比较卡写着文字 16 → 22、光标 16 → 22。
-- 出口有：不同 → 贴进去；一样且是普通框 → 没确认，别的 app 开着 secure input 则报 `secureInput`；一样且是网页区域 → helper 报 unknown，`insert()` 把 unknown 当作贴入；Go 的 unchanged 分支里，网页区域开着 secure input 报 `secureInput`；读不出 → 按贴入。
-- helper 路径和 Go 的 unchanged 分支是两层。当前 helper 会先把一样的网页区域改成 unknown 再返回，所以它不会给网页区域发 `CheckUnchanged`；Go 那条分支只有直接返回 unchanged 的检查才走到，`deliver_test.go` 里的假 helper 就是这样。
+- 出口有：不同 → 贴进去；一样且是普通框 → 没确认；一样且是网页区域，走 helper 路径，secure input 开或关都报 unknown，`insert()` 把 unknown 当作贴入；Go 的 unchanged 分支是直接喂给 Go、当前 helper 到不了的输入，网页区域 secure input 关着按贴入、开着报 `secureInput`；读不出 → 按贴入。
+- helper 路径和 Go 的 unchanged 分支是两层。当前 helper 会先把一样的网页区域改成 unknown 再返回，所以它不会给网页区域发 `CheckUnchanged`；Go 那条分支只有直接返回 unchanged 的检查才走到，`deliver_test.go` 里的假 helper 就是这样。它不是当前 helper 到 Go 的端到端行为。
 - `secure input` 是别的 app 在护着自己的输入（一个密码框、Terminal 的 Secure Keyboard Entry），所以 Voxt 发出的 ⌘V 可能到不了。
 - 等待时间是 `DefaultVerifyMS`，1000 ms。
 
@@ -144,7 +144,7 @@ $$\text{compare} = \begin{cases}\text{changed} & \text{任何能比的部分不�
 | `outcome` | inserted / unknown / unchanged |
 | `secure input` | 别的 app 护着自己的按键；`kCGSSessionSecureInputPID` 或 `IsSecureEventInputEnabled()` |
 | helper 路径 | 一样的网页区域 → unknown → 贴入 |
-| Go unchanged 分支 | 收到 `CheckUnchanged` 时，网页区域只在 secure input 关着时可信 |
+| Go unchanged 分支 | 直接的 `CheckUnchanged` 输入；网页区域只在 secure input 关着时可信 |
 
 每个符号的出处：
 - `DefaultVerifyMS` → <code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:92</code>
@@ -160,7 +160,7 @@ $$\text{compare} = \begin{cases}\text{changed} & \text{任何能比的部分不�
 
 ### 边界
 
-有些元素什么都读不出；网页容器常常在 ⌘V 后不更新 value，于是当前 helper 报 unknown、没有证据也按贴入处理。这个信任属于 helper 路径，不看 secure input：一样的网页区域遇到别的 app 开着 secure input，当前路径仍以 inserted 结束。Go 的 unchanged 分支会对这种情况返回 `ReasonSecureInput`，但只有报 unchanged 的 helper 才走得到。真正端到端跑到的 secure input 例子是普通的可编辑文本框：`deliver_test.go` 里 AXTextArea 配 Terminal 的 secure input 打开时返回 `ReasonSecureInput`。
+有些元素什么都读不出；网页容器常常在 ⌘V 后不更新 value，于是当前 helper 报 unknown、没有证据也按贴入处理。这个信任属于 helper 路径，不看 secure input：一样的网页区域遇到别的 app 开着 secure input，当前路径仍以 inserted 结束。Go 的 unchanged 分支会对这种情况返回 `ReasonSecureInput`，但只有报 unchanged 的 helper 才走得到。测试里的 secure input 例子是 Go 层单元 fixture：`deliver_test.go` 用假 helper 直接调 `Insert`，AXTextArea 配 Terminal 的 secure input 打开时返回 `ReasonSecureInput`；它不是当前 helper + Go 的端到端覆盖。
 
 ## 第 5 步 · 给剪贴板拍快照，再放回去
 

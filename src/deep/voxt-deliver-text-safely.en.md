@@ -116,14 +116,14 @@ A selection is replaced only in the start app and only in an element Accessibili
 
 ## Step 4 · Paste, then read the field again
 
-> **In one line:** The helper reads the focused element before and after ⌘V. A change is evidence the text landed; a same readable reading leaves it unconfirmed.
+> **In one line:** The helper reads the focused element before and after ⌘V. A change is evidence the text landed; a same readable ordinary field leaves it unconfirmed.
 
 ### On the stage
 
-- The stage builds in order: one focused field shows `send the deck to` with its cursor at the end, the `⌘V posted` mark, then the same field types the rest so the text becomes `send the deck to Priya` and the cursor moves, then the before reading (16 chars) and the after reading (22 chars) sit side by side, the compare card shows text 16 → 22 and cursor 16 → 22, the exit lines, then the wait line.
+- The stage builds in order: one focused field shows `send the deck to` with its cursor at the end, the `⌘V posted` mark, then the same field types the rest so the text becomes `send the deck to Priya` and the cursor moves, then the before reading (16 chars) and the after reading (22 chars) sit in separate cards on the desktop and share one readings line on the phone, the compare card shows text 16 → 22 and cursor 16 → 22, the exit lines, then the wait line.
 - The field is the object that changes: its text grows from 16 to 22 characters and the cursor moves to the new end. The before and after readings hold what the helper read of that same field; the compare card shows text 16 → 22 and cursor 16 → 22.
-- The exits: different → inserted; same ordinary field → unconfirmed, or `secureInput` when another app holds secure event input on; same web area → the helper reports unknown, and `insert()` counts unknown as inserted; the Go unchanged branch → a web area with secure input on reports `secureInput`; cannot read → inserted.
-- The helper path and the Go unchanged branch are different layers. The current helper turns a same web area into unknown before returning, so it never sends `CheckUnchanged` for one; the Go branch is reached by a direct check that reports unchanged, as the fake helper in `deliver_test.go` does.
+- The exits: different → inserted; a same ordinary field → unconfirmed; the helper path for a same web area, with secure input off or on, reports unknown and `insert()` counts it as inserted; the Go unchanged branch, reached by a direct Go input rather than the current helper, inserts a web area with secure input off and returns `secureInput` with it on; cannot read → inserted.
+- The helper path and the Go unchanged branch are different layers. The current helper turns a same web area into unknown before returning, so it never sends `CheckUnchanged` for one; the Go branch is reached by a direct check that reports unchanged, as the fake helper in `deliver_test.go` does. The Go branch is not current helper-to-Go behavior.
 - `secure input` means another app is guarding its own typing (a password field, Terminal's Secure Keyboard Entry), so Voxt's ⌘V may not arrive.
 - The wait is `DefaultVerifyMS`, 1000 ms.
 
@@ -144,7 +144,7 @@ A same readable `AXWebArea` or editable web region takes a different path. `Text
 | `outcome` | inserted / unknown / unchanged |
 | secure input | another app guards its keys; `kCGSSessionSecureInputPID` or `IsSecureEventInputEnabled()` |
 | helper path | a same web area → unknown → inserted |
-| Go unchanged branch | `CheckUnchanged`; a web area is trusted only with secure input off |
+| Go unchanged branch | direct `CheckUnchanged` input; a web area is trusted only with secure input off |
 
 Source for each symbol:
 - `DefaultVerifyMS` → <code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:92</code>
@@ -160,7 +160,7 @@ Posting ⌘V only puts a key event in the system. The app may ignore it (wrong f
 
 ### Boundaries
 
-Some elements tell nothing; a web area container often does not update its value after ⌘V, so the current helper reports unknown and the paste is trusted without proof. That trust belongs to the helper path and does not check secure input: a same web area with another app's secure input on still ends as inserted on the current path. The Go unchanged branch would return `ReasonSecureInput` for that case, but only a helper that reports unchanged reaches it. The end-to-end secure-input case that is exercised is an unchanged editable text area: `deliver_test.go`'s AXTextArea with Terminal's secure input on returns `ReasonSecureInput`.
+Some elements tell nothing; a web area container often does not update its value after ⌘V, so the current helper reports unknown and the paste is trusted without proof. That trust belongs to the helper path and does not check secure input: a same web area with another app's secure input on still ends as inserted on the current path. The Go unchanged branch would return `ReasonSecureInput` for that case, but only a helper that reports unchanged reaches it. The secure-input case in the tests is a Go-level unit fixture: `deliver_test.go` builds a fake helper and calls `Insert` directly with an AXTextArea and Terminal's secure input on, and that Go call returns `ReasonSecureInput`; it is not current-helper-plus-Go coverage.
 
 ## Step 5 · Snapshot the clipboard and put it back
 
