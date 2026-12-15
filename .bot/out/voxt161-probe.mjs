@@ -24,7 +24,7 @@ const read = `(() => {
   }
   const overlaps=[];
   for(let i=0;i<texts.length;i++)for(let j=i+1;j<texts.length;j++){const a=texts[i],b=texts[j];const ox=Math.min(a.r,b.r)-Math.max(a.l,b.l);const oy=Math.min(a.b,b.b)-Math.max(a.t,b.t);if(ox>1&&oy>1)overlaps.push({a:a.text.slice(0,30),b:b.text.slice(0,30),ox:+ox.toFixed(2),oy:+oy.toFixed(2)});}
-  return {step:Number(viz.getAttribute('data-animation-step')),phase:Number(viz.getAttribute('data-animation-phase')),finalPhase:Number(viz.getAttribute('data-animation-final-phase')),focus,edgeHits,overlaps};
+  return {step:Number(viz.getAttribute('data-animation-step')),phase:Number(viz.getAttribute('data-animation-phase')),finalPhase:Number(viz.getAttribute('data-animation-final-phase')),counter:document.querySelector('.counter')?.textContent?.replace(/\\s+/g,' ').trim()??null,focus,edgeHits,overlaps};
 })()`;
 async function waitPhase(p, idx, k){const end=Date.now()+20000;while(Date.now()<end){const s=await p.evaluate(read);if(s&&!s.missing&&s.step===idx&&s.phase===k){await sleep(800);const t=await p.evaluate(read);if(t&&t.step===idx&&t.phase===k)return t;}await sleep(50);}return null;}
 async function waitFinal(p, idx){const end=Date.now()+20000;while(Date.now()<end){const s=await p.evaluate(read);if(s&&!s.missing&&s.step===idx&&s.phase===s.finalPhase){await sleep(500);const t=await p.evaluate(read);if(t&&t.step===idx&&t.phase===t.finalPhase)return t;}await sleep(50);}return null;}
@@ -37,9 +37,11 @@ async function shotAtPhase(p, idx, k, path, attempts = 8) {
       if (s && !s.missing && s.step === idx && s.phase === k) found = true; else await sleep(25);
     }
     if (!found) return false;
+    const before = await p.evaluate(read);
+    if (!before || before.counter !== '02 / 06') continue;
     const png = await p.screenshot();
     const after = await p.evaluate(read);
-    if (after && after.step === idx && after.phase === k) { writeFileSync(path, png); return true; }
+    if (after && after.step === idx && after.phase === k && after.counter === '02 / 06') { writeFileSync(path, png); return true; }
   }
   return false;
 }
@@ -57,6 +59,8 @@ try{
    const finShot=await shotAtPhase(p,1,fin?fin.finalPhase:4,`${out}/s2-${view.lang}-${view.w}-${entry}-final.png`);
    const problems=[];
    if(!p0) problems.push('phase 0 missing');
+   if(p0 && p0.counter!=='02 / 06') problems.push('phase 0 counter '+p0.counter);
+   if(fin && fin.counter!=='02 / 06') problems.push('final counter '+fin.counter);
    else { if(p0.edgeHits.length) problems.push('focus ring crosses glyphs at phase 0: '+JSON.stringify(p0.edgeHits.slice(0,3))); if(p0.overlaps.length) problems.push('text overlap at phase 0: '+JSON.stringify(p0.overlaps.slice(0,3))); }
    if(!fin) problems.push('final phase missing');
    else { if(fin.edgeHits.length) problems.push('focus ring crosses glyphs at final: '+JSON.stringify(fin.edgeHits.slice(0,3))); if(fin.overlaps.length) problems.push('text overlap at final: '+JSON.stringify(fin.overlaps.slice(0,3))); }

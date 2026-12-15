@@ -2,39 +2,291 @@
   "failures": 0,
   "cases": [
     {
-      "view": "en-1440",
-      "texts": [
-        "same · ordinary, secure input off → unconfirmed",
-        "same · ordinary, secure input on → secureInput",
-        "helper: web area, off or on → unknown → inserted",
-        "same web area · secure input off → inserted",
-        "same web area · secure input on → secureInput",
-        "secure input: an app guards its keys; ⌘V may miss"
-      ],
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 848.41,
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "sha": "9062d718b17e4b8d97d90776da14dbdd3abf9ac31a9417eaef50f79541fb568a",
       "problems": []
     },
     {
-      "view": "zh-1440",
-      "texts": [
-        "一样 · 普通框，secure input 关着 → 没确认",
-        "一样 · 普通框，secure input 开着 → secureInput",
-        "helper：网页区域，开或关 → unknown → 贴入",
-        "一样网页区域 · secure input 关着 → 贴入",
-        "一样网页区域 · secure input 开着 → secureInput",
-        "secure input：app 护着自己输入，⌘V 可能不来"
-      ],
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 848.41,
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "sha": "b61327b402865fde746eaaf9792feedbade83c41dd15cef697a2a439e4d8ed2f",
       "problems": []
     },
     {
-      "view": "zh-390",
-      "texts": [
-        "一样 · 普通框，secure input 关着 → 没确认",
-        "一样 · 普通框，secure input 开着 → secureInput",
-        "helper：网页区域，开或关 → unknown → 贴入",
-        "一样网页区域 · secure input 关着 → 贴入",
-        "一样网页区域 · secure input 开着 → secureInput",
-        "secure input：app 护着自己输入，⌘V 可能不来"
-      ],
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 848.41,
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "sha": "a7480373532edaa72b4795c1b4223764eef7d38d768f9c5d0a75679d63cf4a49",
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 848.41,
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "sha": "726e4f3399c254dde37d512b9a033721e7b1b233adb7f43234961935c06a272d",
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "entry": "direct",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 10.76,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 792.41,
+        "minFont": 10.76,
+        "overlaps": 0
+      },
+      "sha": "71db1fa2f1e606947c8b1045208e08bf9f0a9508a40b3bb90937bf5a2fc7df0e",
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "entry": "previous",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 10.76,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 792.41,
+        "minFont": 10.76,
+        "overlaps": 0
+      },
+      "sha": "8fac354a6ad11988c26835fff57518627d671b1869615cd4b052b4e5d478e7fb",
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "entry": "direct",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 801.45,
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "sha": "cfb39b4a9d04f05ac31346c3659a8e23a7cc3a2f1c730a47dc603bcdc35873f2",
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "entry": "previous",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 801.45,
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "sha": "b38ccdd56e667272d4d61c89f0a139d9b54032938979147e42e8b7c18015724b",
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "entry": "direct",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 842.8,
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "sha": "fc227e9be4872cf4916ac917829a40f45d8ff7c75b69a7928644c22fe7197db0",
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "entry": "previous",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 842.8,
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "sha": "2b4f672059438b80a7e2ae674b630ed48f4fcdecca4238ccc4b0680e5a4dadd9",
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "entry": "direct",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 10.76,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 792.41,
+        "minFont": 10.76,
+        "overlaps": 0
+      },
+      "sha": "a5d16210c7bb45d86b4f9d7220442cecdbfa3107d8cec758a86d702024a014d3",
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "entry": "previous",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 10.76,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 792.41,
+        "minFont": 10.76,
+        "overlaps": 0
+      },
+      "sha": "2074a66cfd59c86ec19bc696e680d46cd7bc4d015323ac76861ed8c1e9540b54",
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 792.41,
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "sha": "acc2083a7a95edc4f28ba85c370fbbad677cce952a84d505e72de6ce2b13fa51",
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 792.41,
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "sha": "6795c756e9cd780768ae97b1dd8c102249fad7feedaeda2b517870d3e0097152",
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "entry": "direct",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 820.72,
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "sha": "3fec68208fff39653b1ec75a2dba48d79c7d75b501952420ae36236e601ce210",
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "entry": "previous",
+      "phase2": {
+        "counter": "04 / 05",
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "final": {
+        "counter": "04 / 05",
+        "controlsBottom": 820.72,
+        "minFont": 11,
+        "overlaps": 0
+      },
+      "sha": "71e0a1df16f0c1bf7dc0b5be65b46709b625abb01cdb1e554d6a241efcc8ecf0",
       "problems": []
     }
   ]
