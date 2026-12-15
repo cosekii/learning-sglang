@@ -116,14 +116,14 @@ A selection is replaced only in the start app and only in an element Accessibili
 
 ## Step 4 · Paste, then read the field again
 
-> **In one line:** The helper reads the focused element before and after ⌘V. A change is evidence the text landed; a same readable ordinary field leaves it unconfirmed.
+> **In one line:** The helper reads the focused element before and after ⌘V. A change is evidence the text landed; a same readable ordinary field leaves it unconfirmed, or `secureInput` when another app holds secure input on.
 
 ### On the stage
 
 - The stage builds in order: one focused field shows `send the deck to` with its cursor at the end, the `⌘V posted` mark, then the same field types the rest so the text becomes `send the deck to Priya` and the cursor moves, then the before reading (16 chars) and the after reading (22 chars) sit in separate cards on the desktop and share one readings line on the phone, the compare card shows text 16 → 22 and cursor 16 → 22, the exit lines, then the wait line.
 - The field is the object that changes: its text grows from 16 to 22 characters and the cursor moves to the new end. The before and after readings hold what the helper read of that same field; the compare card shows text 16 → 22 and cursor 16 → 22.
-- The exits: different → inserted; a same ordinary field → unconfirmed; the helper path for a same web area, with secure input off or on, reports unknown and `insert()` counts it as inserted; the Go unchanged branch, reached by a direct Go input rather than the current helper, inserts a web area with secure input off and returns `secureInput` with it on; cannot read → inserted.
-- The helper path and the Go unchanged branch are different layers. The current helper turns a same web area into unknown before returning, so it never sends `CheckUnchanged` for one; the Go branch is reached by a direct check that reports unchanged, as the fake helper in `deliver_test.go` does. The Go branch is not current helper-to-Go behavior.
+- The exits: different → inserted; a same ordinary field → unconfirmed with secure input off, or `secureInput` with it on; the helper path for a same web area, with secure input off or on, reports unknown and `insert()` counts it as inserted; a visible scope label marks the next two lines as Go only, a direct input the current helper cannot reach; there a web area inserts with secure input off and returns `secureInput` with it on; cannot read → inserted.
+- The helper path and the Go unchanged branch are different layers, and the stage shows a scope label above the two Go lines saying so. The current helper turns a same web area into unknown before returning, so it never sends `CheckUnchanged` for one; the Go branch is reached by a direct check that reports unchanged, as the fake helper in `deliver_test.go` does. The Go branch is not current helper-to-Go behavior.
 - `secure input` means another app is guarding its own typing (a password field, Terminal's Secure Keyboard Entry), so Voxt's ⌘V may not arrive.
 - The wait is `DefaultVerifyMS`, 1000 ms.
 

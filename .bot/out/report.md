@@ -18547,3 +18547,19 @@ deep 修正「普通框才没确认」「桌面两张卡/手机一行读数」�
 硬门：build 137、transcript 5 步无 flag、readability 0、deep-check ok、zh-check all clear、en/zh 三宽 + STEP=4 中文字号 mobile no breaks。
 截图 `.bot/out/voxt162/en-430-phone.png`、`zh-phone.png`（PNG 未目检）；本地 `http://localhost:4321/learning-sglang/voxt/ch/deliver-text-safely/?step=4`（dev 已关，需先 `npx astro dev --background`）。
 下一单元按 owner rule 取 **Voxt-04**（最老开放 P0），不是 Voxt-163；Voxt-160/161 rev2 仍待复评。
+
+### 2026-12-15 02:12 d · Voxt-162 rev4（恢复普通框 secure input 两态、给 Go 行加可见范围标签、保住 en 430）
+
+- **协调复审两点成立。** rev3 为压手机高度删掉了普通框 secure input 分支，属于用删内容换预算；rev4 恢复它，并把 Go 行标成可见的「直接 Go 输入」。
+- **① 普通框两态回到舞台、caption、ARIA、deep、transcript**：Stage 现在是 `same · ordinary, secure input off → unconfirmed` 与 `same · ordinary, secure input on → secureInput`，与 pinned `deliver.go:263-274`、`deliver_test.go:230-233` 的 AXTextArea + Terminal 一致；caption 改为「A same ordinary field is unconfirmed, or secureInput when another app holds secure input on.」／「普通框一样算没确认，别的 app 开着 secure input 则报 secureInput。」；aria、deep en/zh 的一行摘要、出口列表与 MDX 同步。probe 对这两行做精确断言，并保留 `same · web area → inserted` 等旧规则的负断言。
+- **② Go 行加可见范围标签**：两条 Go 行上方新增一行可见标签 `Go only · direct input; current helper can't reach`／`Go 专用：直接输入，当前 helper 到不了`，桌面与手机都有；下面才是 `web area, secure input off → inserted` 与 `web area, secure input on → secureInput`。aria 与 deep 的「图上是什么」「两层」同步说明这是直接喂 Go 的输入、当前 helper 到不了；probe 精确断言该标签与两条 Go 行。
+- **③ 手机预算靠布局保住，不靠删分支**：手机 `W=300/H=310`，读数一行、比较卡 40 高、出口 9 行（含标签）；en/zh × 360/390/430 × direct/prev **16 行**全过，controls bottom en **792.41／801.45／842.80**、zh **792.41／792.41／820.72**，全部 ≤844；svg/caption/controls 同屏、0 交叠、0 SVG 出边、scroll 0、最小可见字号 10.76 CSS px。probe 首跑在 zh 430 遇到一次 unsettled top-level await，重跑 16 行全过，状态在 `.bot/out/voxt162/states.json`。
+- **硬门重跑**（dev 4335，临时 `.astro-verify.config.mjs` 不提交）：build **137 页**；`BOOK=voxt ONLY=7 transcript` **5 步无 flag**（caption 已含 secureInput）；`STEP=4 readability` **ok、0 问题**；`deep-check 7` **ok（5 steps）**；`zh-check ONLY=7` **all clear**；`ONLY=7`、`ONLY=7 LANG=zh`、`ONLY=7 STEP=4 LANG=zh` mobile **360/390/430 no breaks**。
+- **评分（transcript + DOM 几何；PNG 未人眼目检、无图像输入、真实儿童冷读未跑）**：易读 R1–R6 估计 **12/12**；十二项作者记录 **24/24**；内容洞 **0**、显示洞 **0**（16 行实测）。
+- **进程说明**：`736c80e1` 的 report-only 提交是已推历史，不改写；rev4 的 report 与代码同提交。本轮 dev 4335 已关；无 PPID-1 headless Chrome 残留。下一单元按 owner rule 取 **Voxt-04**（最老开放 P0），不是 Voxt-163。
+
+**本轮总结（≤5 行）**：Voxt-162 rev4 恢复普通框 `secure input off → unconfirmed`／`on → secureInput` 两行，并给 Go 两行加可见标签 `Go only · direct input; current helper can't reach`；caption、aria、deep 中英、transcript 同步，probe 精确断言两态与标签并负断言旧规则。
+手机 `W=300/H=310`，en/zh × 360/390/430 × direct/prev **16 行**全过，controls bottom 最大 en 430 **842.80**，主图/caption/controls 同屏、0 交叠、最小字号 10.76 CSS px。
+硬门：build 137、transcript 5 步无 flag、readability 0、deep-check ok、zh-check all clear、en/zh 三宽 + STEP=4 中文字号 mobile no breaks。
+截图 `.bot/out/voxt162/en-430-phone.png`、`zh-phone.png`（PNG 未目检）；本地 `http://localhost:4321/learning-sglang/voxt/ch/deliver-text-safely/?step=4`（dev 已关，需先 `npx astro dev --background`）。
+下一单元 **Voxt-04**（最老开放 P0），不是 Voxt-163；Voxt-160/161 rev2 仍待复评。
