@@ -69,7 +69,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [4, 6, 5, 7];
+  const PHASE_COUNTS = [4, 6, 8, 7];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -239,40 +239,40 @@
         <text x="48" y="338" class="tag">{t('cleanup finished before these events', '这些事件在清理完成后到来')}</text>
         <text x="48" y="368" class="tag">{t('the reply stays unfinished until now', '回答在此之前一直未完成')}</text>
 
-        <g data-close-receipts={phase >= 4 ? 'complete' : 'forming'}>
-          <rect data-text-done={phase >= 4 ? 'sent' : phase >= 1 ? 'queued' : 'hidden'} x="280" y="100" width="410" height="64" rx="9" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? 'none' : '5 4'} opacity={phase >= 1 ? 1 : 0.35} />
+        <g data-close-receipts={phase >= 7 ? 'complete' : 'forming'}>
+          <rect data-text-done={phase >= 4 ? 'sent' : phase >= 1 ? 'queued' : 'hidden'} x="280" y="100" width="410" height="64" rx="9" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} stroke-dasharray={phase >= 1 ? 'none' : '5 4'} opacity={phase >= 1 ? 1 : 0.35} />
           <text x="298" y="126" class="small strong">1 · response.output_text.done</text>
           <text x="298" y="151" class="code">text = "{CLOSE_VISIBLE_TEXT}" · {t(phase >= 4 ? 'sent' : phase >= 1 ? 'queued' : 'not created', phase >= 4 ? '已发送' : phase >= 1 ? '已排队' : '尚未生成')}</text>
-          <rect data-response-done={phase >= 4 ? 'sent' : phase >= 2 ? 'queued' : 'hidden'} x="280" y="178" width="410" height="64" rx="9" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 2 ? 'none' : '5 4'} opacity={phase >= 2 ? 1 : 0.35} />
+          <rect data-response-done={phase >= 5 ? 'sent' : phase >= 2 ? 'queued' : 'hidden'} x="280" y="178" width="410" height="64" rx="9" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 3 : 1} stroke-dasharray={phase >= 2 ? 'none' : '5 4'} opacity={phase >= 2 ? 1 : 0.35} />
           <text x="298" y="204" class="small strong">2 · response.done</text>
           <text x="298" y="229" class="code">status = cancelled · reason = {CLOSE_CLIENT_REASON}</text>
-          <rect data-session-closed={phase >= 4 ? 'sent' : phase >= 3 ? 'queued' : 'hidden'} x="280" y="256" width="410" height="64" rx="9" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 3 ? 'none' : '5 4'} opacity={phase >= 3 ? 1 : 0.35} />
+          <rect data-session-closed={phase >= 6 ? 'sent' : phase >= 3 ? 'queued' : 'hidden'} x="280" y="256" width="410" height="64" rx="9" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 6 ? 3 : 1} stroke-dasharray={phase >= 3 ? 'none' : '5 4'} opacity={phase >= 3 ? 1 : 0.35} />
           <text x="298" y="282" class="small strong">3 · session.closed</text>
           <text x="298" y="307" class="code">client_event_id = {CLOSE_CLIENT_EVENT_ID}</text>
-          <rect data-socket-close={phase >= 4 ? 'closed' : 'hidden'} x="280" y="334" width="410" height="64" rx="9" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 4 ? 'none' : '5 4'} opacity={phase >= 4 ? 1 : 0.35} />
+          <rect data-socket-close={phase >= 7 ? 'closed' : 'hidden'} x="280" y="334" width="410" height="64" rx="9" fill={phase >= 7 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 7 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 7 ? 3 : 1} stroke-dasharray={phase >= 7 ? 'none' : '5 4'} opacity={phase >= 7 ? 1 : 0.35} />
           <text x="298" y="360" class="small strong">4 · WebSocket close message</text>
           <text x="298" y="385" class="code">code = {CLOSE_SUCCESS_WS} · reason = {CLOSE_CLIENT_REASON}</text>
         </g>
-        <text data-success-recap={phase >= 4} x="360" y="438" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>text done → response.done → session.closed → WebSocket {CLOSE_SUCCESS_WS}</text>
-        <text x="360" y="468" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('Reply first, then session, then connection. Next: cleanup fails.', '先回答，再 session，最后连接。下一步：清理失败。')}</text>
+        <text data-success-recap={phase >= 4} x="360" y="438" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{phase >= 7 ? `text done → response.done → session.closed → WebSocket ${CLOSE_SUCCESS_WS}` : phase === 6 ? t('sent: session.closed', '已发送：session.closed') : phase === 5 ? t('sent: response.done', '已发送：response.done') : t('sent: response.output_text.done', '已发送：response.output_text.done')}</text>
+        <text x="360" y="468" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0}>{t('Reply first, then session, then connection. Next: cleanup fails.', '先回答，再 session，最后连接。下一步：清理失败。')}</text>
         <text x="360" y="514" text-anchor="middle" class="footnote">{t('Public success test · text-only example · Python test not run', '公开成功测试 · 纯文字例 · 未运行 Python 测试')}</text>
-        <text x="360" y="530" text-anchor="middle" class="footnote">{t('Queued terminals drain in this order; no audio-done event here.', '终态按此顺序发出；本例没有 audio-done 事件。')}</text>
+        <text x="360" y="530" text-anchor="middle" class="footnote">{t('Sender sends one queued terminal at a time; no audio-done event here.', 'sender 每次只发出一个排队终态；本例没有 audio-done 事件。')}</text>
       {:else}
         <rect data-runtime-state={phase >= 3 ? 'closed' : 'closing'} data-close-event-id={CLOSE_CLIENT_EVENT_ID} data-reply-text={CLOSE_VISIBLE_TEXT} x="18" y="68" width="264" height="66" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="30" y="85" class="small strong">{t('SUCCESS', '成功')} · "{CLOSE_VISIBLE_TEXT}"</text>
         <text x="30" y="103" class="code">{CLOSE_CLIENT_EVENT_ID}</text>
         <text x="30" y="121" class="code">runtime = {phase >= 3 ? 'CLOSED' : 'CLOSING'}</text>
-        <g data-close-receipts={phase >= 4 ? 'complete' : 'forming'}>
-          <rect data-text-done={phase >= 4 ? 'sent' : phase >= 1 ? 'queued' : 'hidden'} x="18" y="142" width="264" height="24" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 1 ? 1 : 0.35} />
+        <g data-close-receipts={phase >= 7 ? 'complete' : 'forming'}>
+          <rect data-text-done={phase >= 4 ? 'sent' : phase >= 1 ? 'queued' : 'hidden'} x="18" y="142" width="264" height="24" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 ? 2 : 1} opacity={phase >= 1 ? 1 : 0.35} />
           <text x="30" y="159" class="result">response.output_text.done · "{CLOSE_VISIBLE_TEXT}"</text>
-          <rect data-response-done={phase >= 4 ? 'sent' : phase >= 2 ? 'queued' : 'hidden'} x="18" y="174" width="264" height="24" rx="6" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 2 ? 1 : 0.35} />
+          <rect data-response-done={phase >= 5 ? 'sent' : phase >= 2 ? 'queued' : 'hidden'} x="18" y="174" width="264" height="24" rx="6" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} opacity={phase >= 2 ? 1 : 0.35} />
           <text x="30" y="191" class="result">response.done · cancelled/{CLOSE_CLIENT_REASON}</text>
-          <rect data-session-closed={phase >= 4 ? 'sent' : phase >= 3 ? 'queued' : 'hidden'} x="18" y="206" width="264" height="24" rx="6" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 3 ? 1 : 0.35} />
+          <rect data-session-closed={phase >= 6 ? 'sent' : phase >= 3 ? 'queued' : 'hidden'} x="18" y="206" width="264" height="24" rx="6" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 6 ? 2 : 1} opacity={phase >= 3 ? 1 : 0.35} />
           <text x="30" y="223" class="result">session.closed · {CLOSE_CLIENT_EVENT_ID}</text>
-          <rect data-socket-close={phase >= 4 ? 'closed' : 'hidden'} x="18" y="238" width="264" height="24" rx="6" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 4 ? 1 : 0.35} />
+          <rect data-socket-close={phase >= 7 ? 'closed' : 'hidden'} x="18" y="238" width="264" height="24" rx="6" fill={phase >= 7 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 7 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 7 ? 2 : 1} opacity={phase >= 7 ? 1 : 0.35} />
           <text x="30" y="255" class="result">WebSocket {CLOSE_SUCCESS_WS} · {CLOSE_CLIENT_REASON}</text>
         </g>
-        <text data-success-recap={phase >= 4} x="150" y="278" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('reply → session → socket · cleanup done', '回答 → session → socket · 清理完成')}</text>
+        <text data-success-recap={phase >= 4} x="150" y="278" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{phase >= 7 ? t('reply → session → socket · cleanup done', '回答 → session → socket · 清理完成') : phase === 6 ? t('sent: session.closed', '已发送：session.closed') : phase === 5 ? t('sent: response.done', '已发送：response.done') : t('sent: response.output_text.done', '已发送：response.output_text.done')}</text>
         <text x="150" y="300" text-anchor="middle" class="footnote">{t('public test example · not run', '公开测试例 · 未运行')}</text>
       {/if}
       {:else if cur.scene === 'failure'}

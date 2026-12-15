@@ -4,7 +4,7 @@ import { launch, sleep } from './lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4990/learning-sglang/omni/ch/20-realtime-session-close/';
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
-const FINAL_PHASE = [3, 5, 4, 6][STEP - 1];
+const FINAL_PHASE = [3, 5, 7, 6][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No phase count for Step ${STEP}`);
 const OUT = new URL('../.bot/out/omni20-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
@@ -106,6 +106,10 @@ const stateExpression = `(() => {
     responseDone: value('[data-response-done]', 'data-response-done'),
     sessionClosed: value('[data-session-closed]', 'data-session-closed'),
     socketClose: value('[data-socket-close]', 'data-socket-close'),
+    successRecapText: (() => {
+      const el = fig.querySelector('[data-success-recap]');
+      return el && shown(el) ? el.textContent.trim() : '';
+    })(),
     failureError: value('[data-failure-error]', 'data-failure-error'),
     errorCode: value('[data-failure-error]', 'data-error-code'),
     errorMessage: value('[data-failure-error]', 'data-error-message'),
@@ -149,11 +153,11 @@ function expectedMechanism(state, reduced) {
   };
   if (STEP === 3) return {
     textDone: reduced || state.phase >= 4 ? 'sent' : state.phase >= 1 ? 'queued' : 'hidden',
-    responseDone: reduced || state.phase >= 4 ? 'sent' : state.phase >= 2 ? 'queued' : 'hidden',
-    sessionClosed: reduced || state.phase >= 4 ? 'sent' : state.phase >= 3 ? 'queued' : 'hidden',
-    socketClose: reduced || state.phase >= 4 ? 'closed' : 'hidden',
+    responseDone: reduced || state.phase >= 5 ? 'sent' : state.phase >= 2 ? 'queued' : 'hidden',
+    sessionClosed: reduced || state.phase >= 6 ? 'sent' : state.phase >= 3 ? 'queued' : 'hidden',
+    socketClose: reduced || state.phase >= 7 ? 'closed' : 'hidden',
     runtime: reduced || state.phase >= 3 ? 'closed' : 'closing',
-    receipts: reduced || state.phase >= 4 ? 'complete' : 'forming',
+    receipts: reduced || state.phase >= 7 ? 'complete' : 'forming',
     replyText: 'partial',
     closeEventId: 'client_session.close',
   };
@@ -220,6 +224,11 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
               : { adapter: state.adapter, adapterClosed: state.adapterClosed, localTasks: state.localTasks, outputCleared: state.outputCleared, sessionClosed: state.sessionClosed, failureError: state.failureError, errorCode: state.errorCode, errorMessage: state.errorMessage, errorEventId: state.errorEventId, errorFatal: state.errorFatal, socketClose: state.socketClose, runtime: state.runtime, receipts: state.receipts, replyState: state.replyState, textDone: state.textDone, responseDone: state.responseDone, closeEventId: state.closeEventId, adapterWaitS: state.adapterWaitS };
         signatures.add(Object.values(actual).join('|'));
         if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ actual, expected })}`);
+        if (STEP === 3 && state.phase >= 4 && state.phase < FINAL_PHASE) {
+          const event = ['response.output_text.done', 'response.done', 'session.closed'][state.phase - 4];
+          const expectedRecap = `${lang === 'zh' ? '已发送：' : 'sent: '}${event}`;
+          if (state.successRecapText !== expectedRecap) fail(scope, `phase ${state.phase} sender line ${JSON.stringify({ actual: state.successRecapText, expected: expectedRecap })}`);
+        }
         if (state.counter !== counterText) fail(scope, `counter ${state.counter}, expected ${counterText}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
@@ -243,6 +252,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         }
         if (states.length === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-early.png`, await page.screenshot());
         if (state.phase === FINAL_PHASE && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-final.png`, await page.screenshot());
+        if (STEP === 3 && state.phase >= 4 && state.phase < FINAL_PHASE && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
       }
       if (seen.has(FINAL_PHASE) || (reduced && seen.size)) break;
       await sleep(80);

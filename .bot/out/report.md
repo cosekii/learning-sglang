@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-15 06:35 · Omni-146 Ch.20 Step 3：逐个发出关闭终态，再关闭 socket
+
+- **起点与范围**：HEAD＝`e8669703`，工作树干净。按上一轮 k1 报告取 **Omni-146**，只改 Ch.20 Step 3 与 Step 2→3→4 接缝，不改 Step 4 的 Omni-147、其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`；`ready:true` 只用于 scoped 检查，生成索引已恢复。改动为本章组件、定向审计、生成 transcript、评分卡和本报告；既有双语 deep 与 MDX 的顺序和出处已经正确，无需改写。类型为「修旧」，Omni-146 保持开放，下一合格 P1 为 Omni-147。
+- **入队与交付分离**：相位 0–3 仍依次形成 `response.output_text.done → response.done → session.closed`，runtime 在第 3 相变为 `CLOSED`。新增相位 4、5、6 分别把三个终态标为 sent，并显示对应 sender 文本、只高亮当前卡；相位 7 才出现完整回执和 WebSocket 1000。桌面与手机使用同一阈值。页脚改为「sender 每次只发出一个排队终态」，不再用一个同相跳转冒充交付顺序。公开 pinned 源码 `runtime.py:950-973`、`output_buffer.py:336-429`、`protocol.py:113-160` 支持 queue→CLOSED→按序 drain→socket 的顺序；未运行 Python 测试或真实 socket。
+- **独立冷审**：general reviewer 按 `sequential: Ch.20 Steps 1–3 + 当前 Step 3 transcript／deep` 终审 **GO**，Step 3 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0（DOM 几何）**，相邻接缝无新增洞。R1 为「清理完成后，程序先发回答的最后文字，再发取消状态，再发 session 关闭回执，最后用 1000 关闭连接。」reviewer 另确认新审计会用机制阈值、可见 sender 文本和末相计数拒绝旧版同相全部 sent。此为作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni20-audit/report-s3.json` 为 **13 stage entries、90 stage states（88 ordinary＋2 reduced）＋8 drawer states，M=1／S=0／F=0／X=0，failures=[]**，由 `STEP=3 TOTAL=4 BASE=http://localhost:4937/learning-sglang/omni/ch/20-realtime-session-close/ node scripts/omni20-step-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430 px、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字为桌面 **10.999962 CSS px**、手机 **10.999994 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- **硬门**：build **137 页**；transcript 连跑均 **4 steps、0 flags**，SHA-256 同为 `615cfa49e10f59dffbc6b63f0e847405c8329fd7ce8036a4fe4c54c8d1775f64`；Step 3 readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；本章英文及 Step 3 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni20-audit/s3-zh-390-direct-p5.png`，同目录有相位 4–6 的英中桌面／手机图和末相图。当前模型与 reviewer 均无图像输入，PNG 目检未运行，未声称视觉通过；真人目检、真实儿童冷读、真实 Python 测试／socket／服务器／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4937 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-146 的 Ch.20 Step 3，三个关闭终态分相发送，最后才关闭 WebSocket 1000。
+独立 reviewer 终审 GO，12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；90 组舞台与 8 组抽屉状态零失败。
+截图 `.bot/out/omni20-audit/s3-zh-390-direct-p5.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一合格 P1 为 Omni-147；本地页 `http://localhost:4937/learning-sglang/omni/ch/20-realtime-session-close/?step=3`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-15 06:00 · ML-188 Ch.33 Steps 2／7：当前 extend 输入决定 `start = 0`
 
 - **起点与范围**：HEAD＝`783cb930`，工作树干净。按主人指定取 **ML-188**。缺陷实际落在 Ch.33 Step 2 的输入记录和 Step 7 的 `start`，不是 Step 1 的前向计数；只改这两步、相邻接缝及双语出处，不改其他章、其他书或 `.bot/memory/`。ML-183／184／185 已推未审，保持原样。类型为「修旧」，ML-188 保持开放，下一单元 ML-189。
