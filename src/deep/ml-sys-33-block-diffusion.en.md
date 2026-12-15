@@ -4,8 +4,8 @@
 
 ### On the stage
 
-- Four grey cards are the masked positions. Each orange outline marks one selection pass replacing one mask. The constructed pass order is p1 → p3 → p0 → p2, shared with Step 5; the cards stay in position order.
-- The completed-block card is the additional final forward. It runs after all four masks have been replaced.
+- Four grey cards are the masked positions. Each pass first gives one card an orange `selected` outline while its input is still `mask_id`, then turns it blue and reveals its candidate. `selected` means chosen but not written yet; `revealed` means written and no longer available to later selections.
+- The constructed pass order is p1 → p3 → p0 → p2, shared with Step 5; the cards stay in position order. The completed-block card is the additional final forward after all four reveals.
 - The total is `4 + 1 = 5` forwards. These are model calls, not elapsed time.
 - The bottom map names the remaining objects: masked input, attention, confidence, unmasking, KV and commit. Later steps explain each one.
 

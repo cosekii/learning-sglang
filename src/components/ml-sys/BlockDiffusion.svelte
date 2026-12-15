@@ -10,14 +10,14 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: `A fresh ${D.blockSize}-mask block takes ${C.selectionPasses} selection passes plus a final pass. That is ${C.forwards} forwards, not a timing result.`,
-    captionZh: `新的 ${D.blockSize} 掩码块要做 ${C.selectionPasses} 次选择前向和 ${C.finalPasses} 次完成前向。共 ${C.forwards} 次前向，不是耗时。`,
+    caption: `Each pass selects one mask, then reveals its candidate. ${C.selectionPasses} selection passes plus a final pass make ${C.forwards} forwards.`,
+    captionZh: `每次先选一个掩码，再揭开它的候选。${C.selectionPasses} 次选择加 ${C.finalPasses} 次完成前向，共 ${C.forwards} 次。`,
     title: 'A block is not a one-pass shortcut', titleZh: '一个块不是一次前向就能算完',
     mobileTitle: '4 + 1 forwards', mobileTitleZh: '4 + 1 次前向',
-    foot: 'LowConfidence · fresh block, all 4 positions masked · no CAP or threshold decoder.',
-    footZh: 'LowConfidence · 四个位置全是掩码的新块 · 不用 CAP 或 threshold decoder。',
+    foot: 'LowConfidence · fresh block · call count, not time · no CAP or threshold decoder.',
+    footZh: 'LowConfidence · 四掩码新块 · 调用数，不是耗时 · 不用 CAP 或 threshold decoder。',
     mobileFoot: 'Fresh 4-mask block · call count, not time.', mobileFootZh: '四掩码新块 · 调用数，不是耗时。',
-    phaseCount: 7, desktopH: 650, phoneH: 820,
+    phaseCount: 11, desktopH: 650, phoneH: 820,
   }, {
     caption: `The request keeps p0, p1 and four masks. This forward receives only the masks, using block-local positions 0–3.`,
     captionZh: `请求记录保留 p0、p1 和 4 个掩码。这次前向只接收掩码，块内位置是 0–3。`,
@@ -126,24 +126,30 @@
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
 
       {#if step === 0}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('1 selection pass = unmask 1 position', '每次选择前向揭开 1 个位置') : t('LowConfidence = unmask one position per selection pass', 'LowConfidence = 每次选择前向揭开一个位置')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{t('One more forward runs after the block is complete', '整个块完成后，还要再跑一次前向')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--muted)">■</tspan> {t('masked input', '掩码输入')} <tspan fill="var(--gen)">■</tspan> {t('selection pass', '选择前向')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('1 pass = select, then reveal', '每次先选，再揭开') : t('LowConfidence = select one mask, then reveal its candidate', 'LowConfidence = 每次选一个掩码，再揭开它的候选')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('selected = chosen, not written', 'selected = 已选，尚未写入') : t('selected = chosen, not written · revealed = written, no longer a candidate', 'selected = 已选尚未写入 · revealed = 已写入，退出后续选择')}</text>
+        {#if phone}<text x="18" y="110" class="small">{t('revealed = written · leaves later choices', 'revealed = 已写入 · 退出后续选择')}</text>{/if}
+        <text x={phone ? 18 : 30} y={phone ? 134 : 114} class="tiny"><tspan fill="var(--muted)">■</tspan> {t('mask', '掩码')} <tspan fill="var(--gen)">■</tspan> {t('selected', '已选')} <tspan fill="var(--accent)">■</tspan> {t('revealed', '已揭开')}</text>
         {#each D.positions as index}
           {@const rank = U.indexOf(index)}
+          {@const selected = phase === rank * 2 + 1}
+          {@const revealed = phase >= rank * 2 + 2}
           {@const x = phone ? 30 + (index % 2) * 130 : 60 + index * 150}
           {@const y = phone ? 150 + Math.floor(index / 2) * 130 : 160}
-          <rect data-mask-position={index} {x} {y} width={phone ? 110 : 120} height="86" rx="8" fill={phase >= rank + 1 ? 'var(--gen-soft)' : 'var(--panel)'} stroke={phase >= rank + 1 ? 'var(--gen)' : 'var(--line)'} />
-          <text x={x + (phone ? 55 : 60)} y={y + 35} text-anchor="middle" class="result">p{index}</text>
-          <text data-unmask-position={index} data-unmask-pass={rank + 1} x={x + (phone ? 55 : 60)} y={y + 64} text-anchor="middle" class="tiny">{phase >= rank + 1 ? t(`pass ${rank + 1}`, `第 ${rank + 1} 次`) : 'mask_id'}</text>
+          <g data-mask-position={index} data-selected-position={selected ? index : undefined} data-revealed-position={revealed ? index : undefined}>
+            <rect data-selection-card={index} data-selection-state={selected ? 'selected' : revealed ? 'revealed' : 'masked'} {x} {y} width={phone ? 110 : 120} height="104" rx="8" fill={selected ? 'var(--gen-soft)' : revealed ? 'var(--accent-soft)' : 'var(--panel)'} stroke={selected ? 'var(--gen)' : revealed ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + (phone ? 55 : 60)} y={y + 27} text-anchor="middle" class="small strong">p{index}</text>
+            <text x={x + (phone ? 55 : 60)} y={y + 57} text-anchor="middle" class="result">{revealed ? D.candidateTokens[index] : 'mask_id'}</text>
+            <text data-candidate-state={selected ? 'selected' : revealed ? 'out' : 'in'} x={x + (phone ? 55 : 60)} y={y + 84} text-anchor="middle" class="tiny">{selected ? phone ? t(`selected: ${D.candidateTokens[index]}`, `已选：${D.candidateTokens[index]}`) : t(`selected: ${D.candidateTokens[index]} · not written`, `已选：${D.candidateTokens[index]} · 尚未写入`) : revealed ? t(`revealed · pass ${rank + 1}`, `已揭开 · 第 ${rank + 1} 次`) : t('waiting', '等待')}</text>
+          </g>
         {/each}
-        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+        <g opacity={phase >= 9 ? 1 : 0} class="reveal">
           <rect data-final-forward x={phone ? 30 : 180} y={phone ? 440 : 340} width={phone ? 240 : 360} height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x={W / 2} y={phone ? 475 : 375} text-anchor="middle" class="small strong">{t('final forward · completed block', '最终前向 · 完整块')}</text>
           <text x={W / 2} y={phone ? 498 : 398} text-anchor="middle" class="tiny">{t('runs after every mask is replaced', '所有掩码都被替换后运行')}</text>
           <text data-forward-count x={W / 2} y={phone ? 565 : 470} text-anchor="middle" class="result">{C.selectionPasses} + {C.finalPasses} = {C.forwards} {t('forwards', '次前向')}</text>
         </g>
-        <g opacity={phase >= 6 ? 1 : 0} class="reveal">
+        <g opacity={phase >= 10 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 650 : 535} text-anchor="middle" class="small">{t('NEXT · masked input → attention → confidence', '接下来 · 掩码输入 → attention → 置信度')}</text>
           <text x={W / 2} y={phone ? 680 : 565} text-anchor="middle" class="small">{t('unmask → same KV slots → block commit', '揭开 → 同一组 KV 槽 → 提交整个块')}</text>
           <text x={W / 2} y={phone ? 730 : 605} text-anchor="middle" class="tiny">{t('First: put four masks after a cached prompt.', '先把四个掩码放到已缓存 prompt 后。')}</text>
