@@ -18628,3 +18628,18 @@ deep 修正「普通框才没确认」「桌面两张卡/手机一行读数」�
 硬门：build 137、transcript 8 步无 flag、readability 两步 0、deep-check ok、zh-check all clear、en/zh 三宽与中文字号门 mobile no breaks。
 截图 `shots-v4/s4-en.png`、`s5-en.png`（PNG 未目检，无图像输入）；本地 `http://localhost:4321/learning-sglang/voxt/ch/speech-recognition-routes/?step=4`（本轮 dev 4335 已关）。
 下一单元继续最老开放 P0，Voxt-163 等 P1 排其后。
+
+### 2026-12-15 02:52 d · Voxt-04 rev2（版本桥上台面、审计脚本改为静止文字与新合并条，补 reduced 矩阵）
+
+- **协调复审两点成立，已按条返工。** 首轮把「当前 `origin/main` 已换成正向扫」只写进 report，读者看不到；旧审计脚本仍要求两段文字飞进合并条，且没断言新合并式。
+- **① 版本桥写进读者可见的 deep 与 MDX（保留 pin 的舞台例）**：Ch.4 Step 4 的 deep「一句话」后新增 **Version bridge／版本桥** 段（`src/deep/…en.md:165`、`…zh.md:168`）。事实：固定快照 `sglang-omni@0e641996a0c2` 的 `split.go:27` 从上限往回扫、严格 `<`，并列保留先扫到的 8.7 秒、能量 9，切点 8.75 秒；`8d752b6622`（2026-12-08）把切块改为 `vad.Quietest`（当前 `Voxt/internal/vad/cut.go:29-47`，调用处 `Voxt/internal/asr/split.go:20-33`），同一批窗改为从搜索范围起点向前扫、同样严格 `<`，用本步探针先遇到 8.6 秒，并列保留 8.6 秒、切点 8.65 秒。舞台、caption 与数字表仍按快照显示 8.7／8.75；8.6／8.65 明确标为当前代码结果且未画。MDX 英文第 16 行、中文第 25 行的 Step 4 来源段同步这段桥，并在 source revision 段写明第 4 步另在 `origin/main@44ce1393c9`（`8d752b6622` 之后）复核。协调复审时点 `2911a2f82607` 与本地核对的 `44ce1393c9` 同为 `vad.Quietest` 调用，实现提交以 `8d752b6622` 为准。
+- **② 审计脚本重写并跑满矩阵**（`.bot/out/voxt04-us35-audit.mjs`）：Step 5 改为断言两段文字**留在各自行**（phase 3 与 phase 1／2 同 y），终相同时存在两段源文字、合并式 `“Good” + 1 space + “morning.”`、标签与结果；Step 4 由只取终相扩展为 **scan（phase 2）＋final（phase 9）** 两态，终相断言 `quietest window: 8.7 s · energy 9`、`8.6 s is also 9 · scanned later, so 8.7 stays`、`CUT 8.75 s` 链、两行波形，并负断言扫描图与终相依据不共存。新增 **reduced-motion** 通道（`tab({reducedMotion:true})`），每一步只取终相并跑同一组断言。矩阵：English 1440／中文 1440／中文 390 × direct／previous × normal／reduced，共 **30 个 case、0 failures**；normal 覆盖 Step 3 的 5 个相位与 Step 5 的 5 个相位，Step 4 覆盖 2 个机制态。实测最小可见字号 **11.076 CSS px（en 1440）／11.915（中文）**，无文字交叠、无出边、无 <10 px。证据 `.bot/out/voxt04-us35-audit/report.json`、`s4-*-p2/p9.png`、`s5-*-p0/p2/p4.png`、`s4/s5-*-reduced.png`（PNG 未人眼目检、无图像输入）。
+- **硬门重跑**（dev 4335，临时 `.astro-verify.config.mjs` 未提交，已删除）：build **137 页**；`BOOK=voxt ONLY=4 transcript` **8 步无 flag**，prose 已含版本桥；`STEP=4`、`STEP=5 readability` 各 **ok、0 问题**；`deep-check 4` **ok（8 steps）**；`zh-check ONLY=4` **all clear**；`ONLY=4`、`ONLY=4 LANG=zh`、`STEP=4/5 LANG=zh` mobile **360/390/430 no breaks**。
+- **评分（transcript + DOM 几何 + 30-case 矩阵；PNG 未目检、真实儿童冷读未跑）**：Step 4／5 易读 R1–R6 估计各 **12/12**；R6 现在有 reduced 与两条入口的直接证据；十二项作者记录各 **24/24**；内容洞 **0**、显示洞 **0**。
+- **提交**：本条与 deep／MDX／transcript／审计脚本及证据同提交，`[d] Bridge the split's tie rule to current main and audit the new final frames (Voxt-04 rev2)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：Voxt-04 rev2：Step 4 deep 中英加「版本桥」——固定 `0e641996a0c2` 从上限回扫、并列留 8.7、切 8.75；`8d752b6622` 起的 `vad.Quietest` 正向扫、并列留 8.6、切 8.65，舞台保留 pin 例；MDX 两语来源段与 source revision 同步。
+审计脚本改为「文字留在原行 + 终相两段源文字 + 合并式」并加 Step 4 两行依据断言；新增 reduced-motion，跑 English 1440／中文 1440／中文 390 × direct／previous × normal／reduced，**30 case 0 失败**，最小字号 11.076／11.915 px。
+硬门：build 137、transcript 8 步无 flag、readability 两步 0、deep-check ok、zh-check all clear、en/zh 三宽与中文字号门 mobile no breaks。
+证据 `.bot/out/voxt04-us35-audit/report.json` 与 s4/s5 截图（PNG 未目检）；本地 `http://localhost:4321/learning-sglang/voxt/ch/speech-recognition-routes/?step=4`（本轮 dev 已关）。
+下一单元继续最老开放 P0（Voxt-13／63／64／65／66／73 中无未审修复者），Voxt-163 等 P1 排其后。

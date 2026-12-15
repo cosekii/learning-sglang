@@ -1,10 +1,14 @@
-// Voxt-04 return points, second pass. Ch.4 Step 3 must rewrite ONE draft slot
-// and let Final replace that slot, not accumulate three rows. Step 5 must carry
-// over Step 4's split rows (same 81-bar series, same cut, same coordinates) and
-// turn them into text before joining.
+// Voxt-04 return points, third pass. Ch.4 Step 3 must rewrite ONE draft slot
+// and let Final replace that slot, not accumulate three rows. Step 4's final
+// frame must keep the window that won and the tie that lost it (8.7 s at
+// energy 9; 8.6 s also 9, scanned later). Step 5 must carry over Step 4's
+// split rows (same 81-bar series, same cut, same coordinates), turn them into
+// text in place, keep both piece texts in the final frame, and draw the join
+// expression Good + 1 space + morning. before the result.
 // Matrix: English desktop, Chinese desktop and Chinese 390 px, each reached by
-// `?step=N` directly and by starting on the previous step then pressing ArrowRight.
-// Every mechanism phase is sampled; the settled p0/p2/p4 states are screenshotted.
+// `?step=N` directly and by starting on the previous step then pressing
+// ArrowRight, with a normal and a reduced-motion pass. Every mechanism phase of
+// steps 3 and 5 is sampled; Step 4 samples the scan and the final frame.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
@@ -69,6 +73,7 @@ const read = `(() => {
   return {
     step: Number(root.getAttribute('data-animation-step')),
     phase: Number(root.getAttribute('data-animation-phase')),
+    finalPhase: Number(root.getAttribute('data-animation-final-phase')),
     counter: document.querySelector('.counter')?.textContent?.trim() ?? null,
     texts, bars, overlaps, outOfBounds,
     minFont: texts.filter((t) => t.size !== null).length ? Math.min(...texts.filter((t) => t.size !== null).map((t) => t.size)) : null,
@@ -80,7 +85,7 @@ const has = (snap, re) => snap.texts.some((t) => re.test(t.text));
 const find = (snap, re) => snap.texts.find((t) => re.test(t.text)) ?? null;
 const slotOf = (snap) => snap.texts.filter((t) => t.slot === 'draft');
 
-async function waitPhase(page, stepIndex, k, ms = 14000) {
+async function waitPhase(page, stepIndex, k, ms = 20000) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
     const s = await page.evaluate(read);
@@ -88,6 +93,20 @@ async function waitPhase(page, stepIndex, k, ms = 14000) {
       await sleep(700);
       const t = await page.evaluate(read);
       if (t && !t.missing && t.step === stepIndex && t.phase === k) return t;
+    }
+    await sleep(50);
+  }
+  return null;
+}
+
+async function waitFinal(page, stepIndex, ms = 20000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const s = await page.evaluate(read);
+    if (s && !s.missing && s.step === stepIndex && s.phase === s.finalPhase) {
+      await sleep(300);
+      const t = await page.evaluate(read);
+      if (t && !t.missing && t.step === stepIndex && t.phase === t.finalPhase) return t;
     }
     await sleep(50);
   }
@@ -115,6 +134,40 @@ const sameBars = (a, b) => {
     }
   }
   return null;
+};
+
+const geometryProblems = (g) => {
+  const p = [];
+  if (g.overlaps && g.overlaps.length) p.push(`phase ${g.phase} text overlap: ${JSON.stringify(g.overlaps.slice(0, 2))}`);
+  if (g.outOfBounds && g.outOfBounds.length) p.push(`phase ${g.phase} text past the SVG edge: ${JSON.stringify(g.outOfBounds.slice(0, 2))}`);
+  if (g.small && g.small.length) p.push(`phase ${g.phase} text below 10 CSS px: ${JSON.stringify(g.small.slice(0, 3))}`);
+  return p;
+};
+
+// Step 4: the final frame keeps the winner and the tie it beat; the scan chart
+// is gone by then.
+const step4FinalProblems = (fin) => {
+  const p = [];
+  if (!has(fin, /quietest window: 8\.7 s · energy 9|最安静的窗：8\.7 秒 · 能量 9/)) p.push('final frame missing the winning window energy line');
+  if (!has(fin, /8\.6 s is also 9 · scanned later, so 8\.7 stays|8\.6 秒也是 9 · 后扫到，保留 8\.7/)) p.push('final frame missing the 8.6 s tie line');
+  if (!has(fin, /CUT 8\.75 s|切点 8\.75 秒/)) p.push('final frame missing the cut 8.75 s chain');
+  if (has(fin, /REPRESENTATIVE 100 ms WINDOWS|代表性 100 ms 窗/)) p.push('final frame still shows the scan chart');
+  const rows = new Set(fin.bars.map((b) => Math.round(b.y)));
+  if (rows.size !== 2) p.push(`final frame has ${rows.size} bar rows, expected 2 pieces`);
+  return p;
+};
+
+// Step 5: the two piece texts stay in their own rows in every phase, and the
+// final frame adds the join expression and the result.
+const step5FinalProblems = (fin) => {
+  const p = [];
+  const t1 = find(fin, /^“Good”$/), t2 = find(fin, /^“morning\.”$/);
+  if (!t1) p.push('final frame dropped the first piece text');
+  if (!t2) p.push('final frame dropped the second piece text');
+  if (!has(fin, /“Good” \+ 1 (?:space|个空格) \+ “morning\.”/)) p.push('final frame missing the join expression Good + 1 space + morning.');
+  if (!has(fin, /JOINED FINAL TEXT|合并后的文字/)) p.push('final frame missing the joined label');
+  if (!has(fin, /^“Good morning\.”$/)) p.push('final frame missing the joined result');
+  return p;
 };
 
 const problemsFor = (step, seen, step4Final) => {
@@ -162,11 +215,12 @@ const problemsFor = (step, seen, step4Final) => {
     if (!t2) p.push('phase 2 missing the second piece text');
     if (t1 && t2 && Math.abs(t1.y - t2.y) < 20) p.push('piece texts share one row before the join');
     const t1b = find(s3, /^“Good”$/), t2b = find(s3, /^“morning\.”$/);
-    if (t1 && t1b && t1b.y <= t1.y + 20) p.push('Good did not move into the join bar');
-    if (t2 && t2b && t2b.y <= t2.y + 20) p.push('morning. did not move into the join bar');
+    if (!t1b) p.push('phase 3 dropped the first piece text from its row');
+    if (!t2b) p.push('phase 3 dropped the second piece text from its row');
+    if (t1 && t1b && Math.abs(t1b.y - t1.y) > 0.75) p.push('Good left its row before the join');
+    if (t2 && t2b && Math.abs(t2b.y - t2.y) > 0.75) p.push('morning. left its row before the join');
     if (!has(s3, /SAME TWO TEXTS|两份文字/)) p.push('phase 3 missing the one-bar label');
-    if (!has(s4, /JOINED FINAL TEXT|合并后的文字/) || !has(s4, /“Good morning\.”/)) p.push('phase 4 missing the joined text');
-    if (!has(s4, /\+1 SPACE|补 1 个空格/)) p.push('phase 4 missing the one inserted space');
+    p.push(...step5FinalProblems(s4));
   }
   return p;
 };
@@ -182,9 +236,28 @@ try {
       const states = {};
       let step4Final = null;
 
-      await openStep(page, view, 'speech-recognition-routes', 4, 'direct');
-      step4Final = await waitPhase(page, 3, 9);
-      if (!step4Final) failures++;
+      // Step 4: the scan state and the final frame, reached through this entry.
+      await openStep(page, view, 'speech-recognition-routes', 4, entry);
+      const scan = await waitPhase(page, 3, 2);
+      step4Final = await waitFinal(page, 3);
+      const step4Frames = [['p2', scan], ['p9', step4Final]];
+      const s4geometry = [];
+      const s4problems = [];
+      for (const [name, s] of step4Frames) {
+        if (!s) { s4problems.push(`Step 4 ${name} missing`); continue; }
+        writeFileSync(`${out}/s4-${view.name}-${entry}-${name}.png`, await page.screenshot());
+        const g = { phase: s.phase, keyTexts: s.texts.filter((t) => /REPRESENTATIVE|quietest|最安静|8\.6|CUT 8\.75|切点 8\.75|PIECE|第 [12] 块/.test(t.text)).map((t) => t.text), barCount: s.bars.length, bars: s.bars, overlaps: s.overlaps, outOfBounds: s.outOfBounds, minFont: s.minFont, small: s.small };
+        s4geometry.push(g);
+        s4problems.push(...geometryProblems(g));
+      }
+      if (scan) {
+        if (!has(scan, /REPRESENTATIVE 100 ms WINDOWS|代表性 100 ms 窗/)) s4problems.push('scan frame missing the probe chart label');
+        if (has(scan, /quietest window:|最安静的窗：/)) s4problems.push('scan frame already shows the final energy line');
+      }
+      if (step4Final) s4problems.push(...step4FinalProblems(step4Final));
+      if (s4problems.length) failures++;
+      const s4min = s4geometry.filter((g) => g.minFont).map((g) => g.minFont);
+      cases.push({ view: view.name, lang: view.lang, width: view.width, entry, step: 4, mode: 'normal', geometry: s4geometry, minFont: s4min.length ? Math.min(...s4min) : null, problems: s4problems });
 
       for (const step of [3, 5]) {
         await openStep(page, view, 'speech-recognition-routes', step, entry);
@@ -200,7 +273,7 @@ try {
             counter: s.counter,
             draftSlot: slotOf(s).map((t) => ({ text: t.text, x: t.x, y: t.y })),
             draftTexts: s.texts.filter((t) => /^“Good/.test(t.text)).map((t) => t.text),
-            keyTexts: s.texts.filter((t) => /LIVE DRAFT|实时草稿|FINAL ·|PIECE|第 [12] 块|JOINED|合并后|SAME TWO|两份文字|EACH SEND|每次 Send|FINISH/.test(t.text)).map((t) => t.text),
+            keyTexts: s.texts.filter((t) => /LIVE DRAFT|实时草稿|FINAL ·|PIECE|第 [12] 块|JOINED|合并后|SAME TWO|两份文字|EACH SEND|每次 Send|FINISH|个空格|space|“Good morning/.test(t.text)).map((t) => t.text),
             barCount: s.bars.length,
             bars: s.bars,
             overlaps: s.overlaps,
@@ -212,20 +285,37 @@ try {
         states[step] = geometry;
 
         const problems = problemsFor(step, seen, step4Final);
-        for (const g of geometry) {
-          if (g.overlaps && g.overlaps.length) problems.push(`phase ${g.phase} text overlap: ${JSON.stringify(g.overlaps.slice(0, 2))}`);
-          if (g.outOfBounds && g.outOfBounds.length) problems.push(`phase ${g.phase} text past the SVG edge: ${JSON.stringify(g.outOfBounds.slice(0, 2))}`);
-          if (g.small && g.small.length) problems.push(`phase ${g.phase} text below 10 CSS px: ${JSON.stringify(g.small.slice(0, 3))}`);
-        }
+        for (const g of geometry) problems.push(...geometryProblems(g));
         const worst = geometry.filter((g) => g.minFont).map((g) => g.minFont);
         if (problems.length) failures++;
         cases.push({
-          view: view.name, lang: view.lang, width: view.width, entry, step,
+          view: view.name, lang: view.lang, width: view.width, entry, step, mode: 'normal',
           phases: [...seen.keys()].sort((a, b) => a - b),
           geometry,
           minFont: worst.length ? Math.min(...worst) : null,
           problems,
         });
+      }
+      await page.close();
+    }
+  }
+
+  // Reduced motion: the same views and entries, final frames only.
+  for (const view of views) {
+    for (const entry of ['direct', 'previous']) {
+      const page = await browser.tab({ width: view.width, height: view.height, mobile: !!view.mobile, reducedMotion: true });
+      for (const step of [4, 5]) {
+        await openStep(page, view, 'speech-recognition-routes', step, entry);
+        const s = await waitFinal(page, step - 1);
+        const problems = s ? [] : [`reduced-motion Step ${step} final frame missing`];
+        if (s) {
+          writeFileSync(`${out}/s${step}-${view.name}-${entry}-reduced.png`, await page.screenshot());
+          problems.push(...geometryProblems({ phase: s.phase, overlaps: s.overlaps, outOfBounds: s.outOfBounds, small: s.small }));
+          if (step === 4) problems.push(...step4FinalProblems(s));
+          else problems.push(...step5FinalProblems(s));
+        }
+        if (problems.length) failures++;
+        cases.push({ view: view.name, lang: view.lang, width: view.width, entry, step, mode: 'reduced', minFont: s?.minFont ?? null, keyTexts: s ? s.texts.filter((t) => /quietest|最安静|8\.6|CUT 8\.75|切点 8\.75|PIECE|第 [12] 块|JOINED|合并后|“Good|个空格|space/.test(t.text)).map((t) => t.text) : [], overlaps: s?.overlaps ?? null, outOfBounds: s?.outOfBounds ?? null, problems });
       }
       await page.close();
     }
@@ -236,5 +326,5 @@ try {
 }
 
 writeFileSync(`${out}/report.json`, JSON.stringify({ failures, cases }, null, 2));
-console.log(JSON.stringify({ failures, cases: cases.map((c) => ({ s: c.step, view: c.view, entry: c.entry, phases: c.phases, bars: c.geometry?.[0]?.barCount ?? null, minFont: c.minFont, problems: c.problems })) }, null, 2));
+console.log(JSON.stringify({ failures, cases: cases.map((c) => ({ s: c.step, mode: c.mode, view: c.view, entry: c.entry, phases: c.phases ?? null, bars: c.geometry?.[0]?.barCount ?? null, minFont: c.minFont ?? null, problems: c.problems })) }, null, 2));
 if (failures) process.exit(1);

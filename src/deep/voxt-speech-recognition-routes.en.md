@@ -165,6 +165,8 @@ Public baseline: same as Step 1.
 
 > **In one line:** When a file upload exceeds its limit, `SplitPCM` finds the quietest 100 ms in the current piece's last quarter and cuts inside a pause.
 
+**Version bridge.** This chapter pins `sglang-omni@0e641996a0c2`, and the stage keeps that snapshot: `SplitPCM` walks its 100 ms windows from the limit backward and compares with a strict `<`, so the first window scanned wins a tie — 8.7 s at energy 9 beats 8.6 s at 9 — and the cut is the winner's middle, 8.75 s. Current `origin/main` cuts with `vad.Quietest` instead (`Voxt/internal/vad/cut.go:29-47`, since `8d752b6622`, 2026-12-08): it walks the same windows forward from the search range's start, with the same strict `<`. With this step's probes the forward walk meets 8.6 s first, so the tie keeps 8.6 s and the cut is 8.65 s. The stage, caption and numbers below still show the snapshot's 8.7 s and 8.75 s; 8.6 s and 8.65 s are what current code picks and are not drawn.
+
 ### On the stage
 
 - This example comes from a public test: ten seconds of sound, a nine-second per-piece limit and a 300 ms pause at 8.5 seconds.
@@ -220,9 +222,10 @@ The split preserves all sound and makes each piece uploadable. Next, the pieces 
 
 ### Sources
 
-Public baseline: same as Step 1.
+Public baseline: same as Step 1. The version bridge above names both sides: pinned `0e641996a0c2` and the current cut's commit `8d752b6622`.
 
-- Last-quarter search, 100 ms quiet window and split loop: `Voxt/internal/asr/split.go:12-45`.
+- Last-quarter search, 100 ms quiet window and split loop at the pin: `Voxt/internal/asr/split.go:12-45`.
+- Current forward scan and its strict `<` tie rule: `Voxt/internal/vad/cut.go:29-47`; current call site: `Voxt/internal/asr/split.go:20-33`.
 - Ten-second, nine-second-limit and 8.5-second-pause test: `Voxt/internal/asr/split_test.go:13-33`.
 - WAV-header allowance and piece-transcription entry: `Voxt/internal/asr/split.go:47-65`.
 
