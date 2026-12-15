@@ -19449,3 +19449,18 @@ build 137、transcript 同 SHA `060164be…`、mobile×2、readability、deep-ch
 探针 8 组合（英中桌面＋英中 390 × 直接/上一步）× 5 相位＝40 状态、40 PNG、`failures=[]`；最低字 10.131／11.0，0 重叠 0 出界。
 build 137、双跑 transcript 同 md5 `9554d38e`、readability／deep-check 19／zh-check 19／mobile×2 全过；手机 controls 首屏越界是既有问题，已记录未改。
 已推 `origin/tutorials`；未跑 PNG 目检与真实儿童冷读；dev server 已关；下一单元 Voxt-190。
+
+### 2026-12-15 14:40 d · Voxt-207（第 28 章 end-word 第 4 步手机首屏）
+
+- **起点与单元**：HEAD＝`8f625956`，工作树干净（`node_modules` 原为本机共享 checkout 的只读符号链接，dev/build 写 `.vite` 被拒；本轮复制成 lane 本地 `node_modules` 后 build/dev 通过，未动协调 checkout）。按 owner rule 先查更老的开放 P0/P1：HEAD 抽样确认 Voxt-31／63／64／66／163 已修（表里仍开，属已推未审），Voxt-04／161／162／184／185／186／188 在 queued；Voxt-165 更老且未修，但是整章动机／去向重排。本轮取可完整验证的 **Voxt-207（P1 · end-word Step 4 英中手机 caption 与 controls 均在首屏之后）**，只改本章第 4 步的手机分支与手机字号，不动桌面分支、caption、内容或其他步。
+- **改了什么**：手机第 4 步 `viewBox` 从 300×780 改为 **360×330**（仅 `step===3`），两张卡由上下堆叠改为左右并排（各 164 宽），去掉重复的 “both drop the word” 行；`LoopProgress` 移到 `(290, H-54)` 避开卡片与脚注；手机字号在 `@media` 内按 `figure[data-animation-step="3"]` 提到 12／13 px，保证 360 宽缩放下仍 ≥10 CSS px。桌面分支与原内容不变。
+- **证据（首屏门）**：`.bot/out/voxt207-probe.mjs`，英中 × 360/390/430 × 直接 `?step=4` 与「第 3 步按 →」两条入口，共 **12 case** 全部 `caption top ≤ 844 且 controls bottom ≤ 844`、SVG 文字 0 出界、最低可见字 ≥10 CSS px：390 中 controls 底 **792.41**（原约 1276），430 英最紧 **820.95**（<844）。`.bot/out/voxt207-audit.mjs` 复核本章 1–4 步 × 英中 × 1440 桌面／390 手机：无 SVG 出界、无 caption 裁切、无 controls 越边；唯一报错是**既有** step2 桌面 `hello world over` 字 **9.79** CSS px（本轮未动的桌面第 2 步，属既有项，不在本 finding 范围）。
+- **机械门**：`npm run build` **137 页**。本章 `ready:false`，`transcript`／`mobile`／`readability`／`deep-check`／`zh-check` 只选 ready 章，无法覆盖，故用上述 scoped 探针代替；`transcript/voxt/end-word.md` 只含桌面舞台文字，本轮未改桌面文字，故未重生成。
+- **边界**：本模型无图像输入，6 张 Step 4 PNG 已存 `.bot/out/voxt207-shots/` 供协调／主人实读，但我无法目检；真实儿童冷读、真实 Voxt 未跑。Voxt-207 关闭与否交协调复审；视觉实读是本项唯一未闭合的证据。
+- **下一单元**：**Voxt-165**（更老的开放 P1 · microphone-to-voice-frames Steps 1／6 首帧动机与两条去向未闭合），章级重排，作为独立单元处理。
+
+**本轮总结（≤5 行）**：d 做 Voxt-207：第 28 章第 4 步手机版改为 360×330 双卡并排，字号提到 12／13 px，循环条移开，图、caption、controls 都进 844 首屏。
+探针 英中×360/390/430×直接/上一步 共 12 case 全过（390 中 controls 底 792.41，430 英 820.95），0 出界、字 ≥10；桌面分支与其他步未改。
+build 137；本章 `ready:false` 故 transcript/mobile 等只选 ready 章，以 `.bot/out/voxt207-audit.mjs` 复核全 4 步英中桌面与 390 手机，仅余既有 step2 桌面 9.79 px（未动，另记）。
+未跑 PNG 目检（无图像输入，6 张图存 `.bot/out/voxt207-shots/`）与真实儿童冷读；Voxt-207 待协调复审。
+已推 `origin/tutorials`；下一单元 Voxt-165（更老的开放 P1，章级重排）。
