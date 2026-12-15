@@ -1,4 +1,12 @@
-# 第 33 章评分卡
+# 第 33 章评分卡 · Block diffusion
+
+## 2026-12-15 协调固定复审 `c39c299f` · ML-188 Steps 2／7 与相邻接缝
+
+**Step 7 与 Step 6→7→8 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。Step 2 与 Step 1→2→3 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。ML-188 的输入记录／当前 extend 输入与 `start=0` 机制缺口关闭；手机纵向阅读断裂新增 ML-210（P2）。不扩全章，后续 ML-189／190 不继承本 verdict。**
+
+- Step 2 明确区分六格完整请求记录与四格当前 extend 输入；Step 7 从完成后的 `[A,EOS,B,C]` 以 `start=0` 取回四个 ID，不再混用六输入或 `start=2`。
+- 固定 build **137 页**；目标 readability／deep／zh／中文 mobile 通过。协调审计 **38 entries、134 stage states（含 6 reduced）＋16 deep states、96/96 visible-state checks，failures=[]**。transcript 最终双跑同 SHA-256 `20e7c6d37b5faf4d622474a14da4e8dbd8d9643ae75bd00a3357f2eff6ef0d7e`。
+- 中文 390×844 Step 2 的 `captionTop=1203.0625`、`controlsBottom=1401.234375`、`documentHeight=1453`，相对 844 px 视口形成舞台→caption→控制的纵向断裂；代表图 `state/coord-1215-1600-review/screenshots/ml33-s2-zh-390-phone.png`。Step 7 同宽终相通过。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1600-review/fixed-review.md`。
 
 ## 2026-12-15 协调固定复审 `1610afa9` · ML-189 Steps 1／5 与相邻接缝
 

@@ -1,5 +1,13 @@
 # 第 20 章评分卡 · Close a realtime session
 
+## 2026-12-15 协调固定复审 `8510a24c` · Omni-147 Step 4 与相邻接缝
+
+**Step 4 与 Step 2→3→4 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞，Omni-147 关闭。本章保持 `ready:false`，不扩全章；后续 Omni-148 提交不继承本 verdict。**
+
+- 卡住关闭、另一路独立清理、输出队列清空、fatal `cleanup_timeout`、无 `session.closed`、WebSocket 1011 的因果顺序完整；fake 标记、空 message、`reply=[]` 和 30 s 默认值均有解释。
+- 固定 build **137 页**；目标 readability 通过。标准 scoped mobile／deep-check 因本章 `ready:false` 报 `no ready chapters matched`，不冒充通过；独立机制审计 **13 entries、101 stage states（含 2 reduced）＋8 deep states，failures=[]**。transcript 最终双跑同 SHA-256 `81e2dd474a6568d19c63b257d7f48d3f0f2de436bf2a634b68287d13b9f9ca8e80`。
+- 中文 390×844 direct／previous 终相无文字碰撞、面板越界或控制出屏；代表图 `state/coord-1215-1600-review/screenshots/omni20-s4-zh-390-final.png`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1600-review/fixed-review.md`。
+
 ## 2026-12-15 协调固定复审 `2de30098` · Omni-146 Step 3 与相邻接缝
 
 **Step 3 与 Step 2→3→4 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。原 queued→drain 机制缺口关闭，Omni-146 关闭；中文手机文本越框新增 Omni-161（P2）。本章保持 `ready:false`，不扩全章。**

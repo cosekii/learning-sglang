@@ -1,5 +1,13 @@
 # 第 13 章评分卡 · Live first, final later
 
+## 2026-12-15 协调固定复审 `fbf924da` · Voxt-139 Steps 2–4 与相邻接缝
+
+**Steps 3／4 与 Step 3→4 接缝 scoped GO：各易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。Step 2 与 Step 1→2→3 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。Voxt-139 保持开放；Step 2 的 PCM／字幕重叠新增 Voxt-208（P2）。不扩全章，也不把作者自报分数当成协调 verdict。**
+
+- Step 3 保持麦克风重读失败时继续系统音轨、只替换已完成部分；Step 4 同输入对照例 A 的「两段→一个请求／一次等待」与例 B 的「两块→两个请求／两次等待」，例 B 标签和计数在桌面与手机终相均可见。
+- 固定 build **137 页**；目标 readability／deep／zh／中文 mobile 通过。协调机制与布局审计 **18 cases＋48 phase/layout states，failures=[]**。transcript 最终双跑同 SHA-256 `358e8da4902f5200b4ec0525f4ea00515ce9c0b809dba86f7a30d982ddf54127`。
+- 中文 390×844 Step 2 的蓝色 PCM 块覆盖「定稿 = 把目前听到的一行存起来」，代表图 `state/coord-1215-1600-review/screenshots/voxt13-s2-zh-390-overlap.png`；Step 4 同宽终相见 `voxt13-s4-zh-390-final.png`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1600-review/fixed-review.md`。
+
 ## 2026-12-15 lane d · Voxt-139 rev4 · Steps 1–4 scoped
 
 **Voxt-139 保持开放，不宣布整章完成。** 本轮给 Step 4 加上「两段语音 → 两个请求／两次等待 → 一个请求／一次等待」的同输入动画，保留 60 秒上限、远端 40 秒切分和半开样本区间，并重跑两态矩阵、逐相碰撞、transcript 和冷读。易读分与 R6 仍未评：DOM 两态只证明机制变化，不证明 R6 的节奏；真实儿童冷读与人眼视觉复核未运行。按 EVAL 不记 12/12、24/24 或分项分。
