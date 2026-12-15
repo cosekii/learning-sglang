@@ -35,8 +35,8 @@
     caption: 'A cut-off Translate or Rewrite answer waits in the answer card. It never inserts unseen.',
     captionZh: '截断的翻译或改写回答留在答案卡。它不会在你没看到时插入。',
   }, {
-    caption: 'A long Transcribe with cleanup on can clean each finished piece while you speak. Any gate off sends the whole text to one cleanup at Stop.',
-    captionZh: '条件都满足时，长听写边说边整理，停止只等最后一片。缺一条，整段文字就等停止后一次整理。',
+    caption: 'A long Transcribe with cleanup on can clean each finished piece while you speak. Any gate off cleans the whole text at Stop; Step 5 sets the request count.',
+    captionZh: '条件都满足时，长听写边说边整理，停止只等最后一片。缺一条，停止后整理整段文字，请求数看第 5 步。',
   }, {
     caption: 'After Stop, recognition and cleanup may run at the same time. Insert waits until both are done.',
     captionZh: '停止后，识别和整理可以同时跑。两个都做完，才开始插入。',
@@ -66,8 +66,8 @@
     en: 'The picture builds in order: a model answer card appears, the incomplete text with finish reason length fills it, then the same answer text moves out of the model card into one answer card for review, the session ends Done with ProblemTruncated and Degraded true, and finally the count one partial answer, one answer card and zero unseen inserts appears.',
     zh: '画面按顺序形成：先出现模型回答卡，不完整的文字和 length 结束原因填入，随后同一段回答文字离开模型卡、移进一张答案卡供检查，会话以 Done、ProblemTruncated 和 Degraded 为 true 结束，最后出现 1 份不完整回答、1 张答案卡和 0 次未查看就插入。',
   }, {
-    en: 'The picture builds in order: two timelines with the same three speaking pieces. The first, before, waits for the stop and then cleans the three pieces one after another, so its text chip appears last. The second, now, cleans each piece as soon as it finishes while you keep speaking, so at the stop only the last piece is cleaned and its text chip appears sooner. Then a When this runs list names the conditions that must all hold: a Transcribe with cleanup on and clean while speaking, a ready remote service with live text off and a small glossary, and a recording of 45 seconds or more whose final words match the pieces. Finally a counterexample: a 30 second recording is too short, so the whole text is cleaned at Stop.',
-    zh: '画面按顺序形成：两条时间线都先出现同样的三段说话块。第一条「以前」等到停止后才把三片逐片整理，文字标记最后才出现。第二条「现在」边说边整理，每片说完就清理，到停止时只剩最后一片要整理，文字标记更早出现。随后出现「什么时候才这样跑」的清单，列出必须同时满足的条件：整理听写、整理开着、边说边整理；远程服务就绪、实时文字关、词典不大；现在 45 秒以上，最后文字对得上各分片。最后是反例：30 秒的录音太短，整段文字在停止后一次整理。',
+    en: 'The picture builds in order: two timelines with the same three speaking pieces. The first, before, waits for the stop and then cleans the three pieces one after another, so its text chip appears last. The second, now, cleans each piece as soon as it finishes while you keep speaking, so at the stop only the last piece is cleaned and its text chip appears sooner. Then a When this runs list names the start gates that must all hold: a Transcribe with cleanup on and clean while speaking; the head start on with a ready remote service, no screenshot or image, live text off, and no short-input shortcut; a recording of 45 seconds by default, 60 seconds in this pinned build; and, in the pinned build only, a small dictionary and word hints. A separate line says the Final text must still match the early stretches to reuse their answers, otherwise the whole text is cleaned at Stop. Finally a counterexample: a 30 second recording is too short, so the whole text is cleaned at Stop, and Step 5 decides how many requests that takes.',
+    zh: '画面按顺序形成：两条时间线都先出现同样的三段说话块。第一条「以前」等到停止后才把三片逐片整理，文字标记最后才出现。第二条「现在」边说边整理，每片说完就清理，到停止时只剩最后一片要整理，文字标记更早出现。随后出现「什么时候才这样跑」的清单，列出开始提前整理必须同时满足的条件：整理听写、整理开着、边说边整理；head start 开着、远程服务就绪、没有截图或图片、实时文字关、短输入不走近路；录音默认 45 秒以上，本版 60 秒；本版还要求词典和词语提示不大。另有一行说明：最后文字要对得上已经整理的分片，早先的答案才能复用，否则整段在停止后整理。最后是反例：30 秒的录音太短，整段文字在停止后整理，用几个请求由第 5 步决定。',
   }, {
     en: 'The picture builds in order: three lanes appear after a stop mark. The two waits overlap. The cleanup bar appears first and starts left of the stop, because Step 9 already began cleaning the last piece while you spoke. The recognition bar then appears starting at the stop; this example has its Final arrive after Stop, and an ASR Final that already arrived before the recording ended would finish this wait earlier. The insert bar appears only after both bars have ended, starting at the later end. Then the count two waits done, one insert, and the question of who receives it. The bar lengths are constructed, not measured, and either wait may finish first; the insert still needs both.',
     zh: '画面按顺序形成：停止标记后面出现三条道。两条等待并排，可以同时进行。整理条先出现，而且从停止线左边开始，因为第 9 步在说话时就已开始清理最后一片。识别条随后从停止线开始；本例的 Final 在停止之后才到，录音结束前就到的 ASR Final 会更早完成这个等待。插入条只在两条都结束后才出现，从较晚的那个终点开始。最后出现「两个等待都完，才插入一次」，再问这次插入由谁接收。柱长是构造的，不是实测；两个等待谁先完都可以，插入仍要两个都完。',
@@ -97,10 +97,10 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? (step === 4 ? 340 : 300) : 720);
-  const H = $derived((phone ? [680, 620, 700, 660, 360, 650, 710, 610, 380, 360] : [480, 410, 460, 420, 520, 430, 460, 440, 430, 440])[step]);
+  const H = $derived((phone ? [680, 620, 700, 660, 360, 650, 710, 610, 318, 360] : [480, 410, 460, 420, 520, 430, 460, 440, 470, 440])[step]);
   const L = $derived(phone
-    ? { u: 28, sw: 24, x0: 12, stop: 96, labA: 92, inA: 106, hA: 114, cA: 142, labB: 206, inB: 220, hB: 228, cB: 256, close: 312, question: 338, gLabel: 282, g1: 298, g2: 314, g3: 330, ceLabel: 350, ceText: 366, handoff: 366 }
-    : { u: 70, sw: 64, x0: 40, stop: 250, labA: 100, inA: 114, hA: 122, cA: 150, labB: 214, inB: 228, hB: 236, cB: 264, close: 330, question: 358, gLabel: 304, g1: 322, g2: 338, g3: 354, ceLabel: 376, ceText: 394, handoff: 394 });
+    ? { u: 28, sw: 24, x0: 12, stop: 96, labA: 48, inA: 60, hA: 70, cA: 92, labB: 122, inB: 134, hB: 144, cB: 166, gLabel: 198, g1: 212, g2: 226, g3: 240, g4: 254, g5: 268, reuse: 285, ce: 302, ceLabel: 302, ceText: 302 }
+    : { u: 70, sw: 64, x0: 40, stop: 250, labA: 100, inA: 114, hA: 122, cA: 150, labB: 202, inB: 216, hB: 224, cB: 252, gLabel: 292, g1: 310, g2: 326, g3: 342, g4: 358, g5: 374, reuse: 396, ceLabel: 418, ceText: 436, ce: 418 });
   // Every step builds its state instead of showing a finished picture:
   // Step 1: one result, then the three task cards one at a time, then the count.
   // Step 2: the system card, then the optional history card, then the user card.
@@ -536,7 +536,7 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('This is degraded Done, not Failed.', '这是降级的 Done，不是 Failed。')}</text>
       {:else if step === 8}
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('WHERE THE CLEANUP RUNS', '整理在哪一段时间跑')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('piece = one finished stretch (constructed)', '分片 = 你说完的一小段（构造）')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('head start = a live pass that already heard you', 'head start = 提前听到你说话的通道')}</text>
         <g>
           <rect x={phone ? 28 : 150} y={phone ? 58 : 68} width="10" height="10" rx="2" fill="var(--line)" stroke="var(--muted)" />
           <text x={phone ? 44 : 166} y={phone ? 67 : 77} class="detail">{t('speaking', '说话')}</text>
@@ -590,15 +590,22 @@
         {#if phase >= 12}
           <text x={W / 2} y={L.gLabel} text-anchor="middle" class="label" transition:fade>{t('WHEN THIS RUNS · ALL MUST HOLD', '什么时候才这样跑 · 条件全满足')}</text>
           <text x={W / 2} y={L.g1} text-anchor="middle" class="detail" transition:fade>{t('Transcribe · cleanup on · clean while speaking', '整理听写 · 整理开着 · 边说边整理')}</text>
-          <text x={W / 2} y={L.g2} text-anchor="middle" class="detail" transition:fade>{t('remote service ready · live text off · small glossary', '远程服务就绪 · 实时文字关 · 词典不大')}</text>
-          <text x={W / 2} y={L.g3} text-anchor="middle" class="detail" transition:fade>{t('45 s now (60 s pinned) · words match', '现在 45 秒（本版 60 秒）· 最后文字对得上')}</text>
+          <text x={W / 2} y={L.g2} text-anchor="middle" class="detail" transition:fade>{t('head start on · remote service ready · live text off', 'head start 开着 · 远程服务就绪 · 实时文字关')}</text>
+          <text x={W / 2} y={L.g3} text-anchor="middle" class="detail" transition:fade>{t('no screenshot or image · no short-input shortcut', '没有截图或图片 · 短输入不走近路')}</text>
+          <text x={W / 2} y={L.g4} text-anchor="middle" class="detail" transition:fade>{t('≥ 45 s default · 60 s pinned', '默认 45 秒 · 本版 60 秒')}</text>
+          <text x={W / 2} y={L.g5} text-anchor="middle" class="detail" transition:fade>{t('pinned also caps dictionary & word hints', '本版还限制词典和词语提示')}</text>
         {/if}
         {#if phase >= 13}
-          <text x={W / 2} y={L.ceLabel} text-anchor="middle" class="label" fill="var(--gen)" transition:fade>{t('COUNTEREXAMPLE · 30 s', '反例 · 30 秒')}</text>
-          <text x={W / 2} y={L.ceText} text-anchor="middle" class="detail" fill="var(--gen)" transition:fade>{t('30 s is too short → whole text at Stop', '30 秒太短 → 整段文字在停止后整理')}</text>
+          <text x={W / 2} y={L.reuse} text-anchor="middle" class="detail" transition:fade>{t('Final must still match, else whole text at Stop', '最后文字要对得上，否则整段在停止后整理')}</text>
+          {#if phone}
+            <text x={W / 2} y={L.ce} text-anchor="middle" class="detail" fill="var(--gen)" transition:fade>{t('COUNTEREXAMPLE · 30 s → whole text at Stop', '反例 · 30 秒 → 整段文字停止后整理')}</text>
+          {:else}
+            <text x={W / 2} y={L.ceLabel} text-anchor="middle" class="label" fill="var(--gen)" transition:fade>{t('COUNTEREXAMPLE · 30 s', '反例 · 30 秒')}</text>
+            <text x={W / 2} y={L.ceText} text-anchor="middle" class="detail" fill="var(--gen)" transition:fade>{t('30 s is too short → whole text at Stop', '30 秒太短 → 整段文字停止后整理')}</text>
+          {/if}
         {/if}
         {#if !phone}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Any other gate off: the same whole-text fallback.', '其他条件不满足：同样退回整段整理。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed times · Step 5 decides the whole-text request count.', '时间是构造的 · 整段用几个请求由第 5 步决定。')}</text>
         {/if}
       {:else}
         {@const geo = phone

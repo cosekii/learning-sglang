@@ -409,14 +409,16 @@ Public baseline: same as Step 1.
 - **BEFORE** row: the spoken words `Good morning, all.` across three pieces, then the stop, then the three cleaning blocks one after another after the stop, then a `Good morning, all.` chip.
 - **NOW** row: the same three speaking pieces. Cleaning for each piece starts right after that piece finishes and runs while you speak the next one. Its last cleaning block appears, then the stop appears while that block is still running with no text, then the `Good morning, all.` chip appears.
 - Both rows end with the same cleaned `Good morning, all.`; the NOW chip appears earlier on the shared timeline.
-- **WHEN THIS RUNS** names the conditions that must all hold; its heading covers every gate, not one. **COUNTEREXAMPLE · 30 s** below it is one gate off (too short), so no early cleaning happens and one whole-text cleanup runs at Stop.
-- The timeline is constructed and simplified: three pieces are a teaching example, and the real timing and concurrency are in this page's “What this chapter leaves out, and why”.
+- **WHEN THIS RUNS** lists the start gates that must all hold; its heading covers every gate, not one. **COUNTEREXAMPLE · 30 s** below it is one start gate off (too short), so no early cleaning happens and the whole text is cleaned at Stop. A separate line covers reuse: the Final must still match the early stretches, or those answers are dropped and the whole text is cleaned at Stop.
+- The timeline is constructed and simplified: three pieces are a teaching example, and the real timing and concurrency are in this page's “What this chapter leaves out, and why”. On phones the `spoken:` labels are left out; the grey bars and the legend carry speaking.
 
 ### Eligibility
 
-This is the early clean-up of a long dictation, and "long" plus "head start on" is not the whole gate. `hearPiece` sends a finished stretch only when the request is Transcribe, the clean-up is on, the clean-up timing is *while speaking* and not *after Stop* (the current public setting is `CleanWhen() == CleanAhead`, the default; the pinned build checks the `CleanAfterStop` flag), a service is resolved, and the head start is enabled. The head start itself needs a remote LLM service that is resolved and not resting, no window screenshot, and no image input (`headstart.go` `startHead`). The stretch events also need the head start enabled with no thinking-off fallback under it, LiveResult off, and, at this pinned build, glossary and hints within `GlossaryAllUpTo` (`earlyclean.go`). A recording shorter than the early-clean threshold holds the stretches that finish before it and cleans them only once the recording passes it; a whole recording that stays shorter is cleaned in one whole-text request at Stop.
+This is the early clean-up of a long dictation, and "long" plus "head start on" is not the whole gate. Early cleaning starts only when every start gate holds. `hearPiece` needs the request to be Transcribe, the clean-up on, the clean-up timing *while speaking* and not *after Stop* (the pinned build checks the `CleanAfterStop` flag; current public uses `CleanWhen() == CleanAhead`, the default), a resolved service, and the head start enabled. The head start itself needs a remote LLM service that is resolved and not resting, no window screenshot, and no image input (`headstart.go` `startHead`). The stretch events also need the head start enabled, no thinking-off fallback under it (`head.under == 0`), and LiveResult off; at the pinned build they also need glossary and hints within `GlossaryAllUpTo` (`earlyclean.go` `earlyPieces`). The recording must reach the early-clean threshold. Stretches that finish before it are held and cleaned once the recording passes it, and a recording that stays shorter is cleaned whole at Stop.
 
-**Versions.** The build this chapter pins (`3a31bd72e`) uses `earlyCleanAfter = 60 s` and makes a large glossary a gate. The current public default (`dee007`, also on `origin/main`) is 45 s: `earlyCleanAfter = 45 s`, and `turnsAfter` takes `EarlyCleanAfterSec` when set (`tuning.go:55`). The current code no longer gates a large glossary; each stretch's request carries only the terms its own text mentions (`earlyclean.go`, `compose.Build`). The 45 s and 60 s come from two revisions; neither build carries both. The public #4295 discussion records a 25.6 s input with no early request, which either threshold explains. When the Final text does not extend the stretches already cleaned, the fall-back is the whole text at Stop (`earlyclean.go` `fallback`). `livepolish.go` is a different mechanism: it re-asks a growing open block as sentences arrive, and this stage does not draw it.
+**Reuse, not start.** A second, separate check decides whether the early answers are used. If the Final text no longer extends the stretches already cleaned, those answers are dropped and the whole text is cleaned at Stop (`earlyclean.go` `fallback`). This Final-prefix compatibility does not decide whether early cleaning may start.
+
+**Versions.** The build this chapter pins (`3a31bd72e`) uses `earlyCleanAfter = 60 s`, and its stretch events also require glossary and hints within `GlossaryAllUpTo`. The current public default (`dee007`, also on `origin/main`) is 45 s: `earlyCleanAfter = 45 s`, and `turnsAfter` takes `EarlyCleanAfterSec` when set (`tuning.go:55`), so treat 45 s as the default, not a fixed limit. Current public no longer caps the glossary: each stretch's request carries only the terms its own text mentions (`earlyclean.go`, `compose.Build`). The 45 s and 60 s come from two revisions; neither build carries both. A whole-text cleanup is not one request: `cleanUpOutput` calls `compose.BuildParts` and `cleanParts` runs every part, so the request count follows Step 5's splitting (`cleanup.go:381-404`). The public #4295 discussion records a 25.6 s input with no early request, which either threshold explains. `livepolish.go` is a different mechanism: it re-asks a growing open block as sentences arrive, and this stage does not draw it.
 
 ### Formula
 
@@ -436,7 +438,7 @@ $$ \text{pieces cleaned after the stop} = P - k, \quad P = 3 $$
 | before · cleaned after the stop | $P - 0$ | 3 |
 | now · cleaned before the stop | the first two pieces | 2 |
 | now · cleaned after the stop | $P - 2$ | 1 |
-| counterexample | one 30 s recording, below both thresholds | 0 cleaned early, 1 whole-text cleanup at Stop |
+| counterexample | one 30 s recording, below both thresholds | 0 cleaned early; whole text cleaned at Stop, request count from Step 5 |
 
 ### Why it matters
 
@@ -452,6 +454,8 @@ Public baseline: same as Step 1, pinned at `3a31bd72e`, with the current-public 
 
 - Early clean-up of finalised stretches, the threshold and the enabled head start: `Voxt/internal/session/earlyclean.go:121-160`.
 - Head-start eligibility (remote LLM, resolved, not resting, no screenshot, no images): `Voxt/internal/session/headstart.go:126-137`.
+- Stretch-event eligibility (head start, no thinking-off fallback `head.under == 0`, LiveResult off; pinned build also caps glossary and hints): `Voxt/internal/session/earlyclean.go:149-155`.
+- Whole-text cleanup splits with `compose.BuildParts` and runs every part, so it can take several requests: `Voxt/internal/session/cleanup.go:381-404`; splitting rules in Step 5.
 - Current public default 45 s (`earlyCleanAfter = 45 s`), `EarlyCleanAfterSec` override and per-stretch terms for a large glossary: public `dee007`, `Voxt/internal/session/earlyclean.go:154-170`, `tuning.go:55`.
 - Queued stretches cleaned in order, one request at a time: `earlyclean.go:177-247`.
 - Draft publication interval and the first-unfinished-piece rule: `Voxt/internal/session/write.go:17-18`; `Voxt/internal/session/cleanup_together.go:67-74`.

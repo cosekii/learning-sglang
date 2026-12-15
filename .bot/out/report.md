@@ -18218,3 +18218,22 @@ PNG 未人眼目检、真实儿童冷读未跑；Voxt-156 待复评，下一单�
 - **手机纵向（EVAL 167）**：Step 9 旧版本就超 844（zh 360/390/430 的 controls bottom 867/909/928）；新版 zh 为 824/862/876、en 为 870/908/912，没有变差，zh 360 已回到 844 内。本章 Step 6/8/10 同样是既有的 >844，属另一批 finding，不在本单元范围。
 - **作者评分（非人眼 PNG、非真实儿童冷读）**：易读 R1–R6 估计 12/12；R1 复述「条件都满足时，长听写边说边整理，停止只等最后一片；缺一条就等停止后整段整理」。十二项按内容/DOM 估计 ≥22；#4/#5 依据舞台文本与 CSS 变量，未看 PNG。无图像输入能力，真实视觉与主人验收留给主人。
 - **未做 / 下一步**：PNG 未人眼目检、真实儿童冷读未跑；`compose-and-cleanup` 的 memory/scores 未回写（按线规则记在 report）。本单元已提交推送；下一单元按 direction 从 Voxt-158 起取最老合格项。
+
+### 2026-12-14 17:58 d · Voxt-157 rev2（请求数纠正、资格补全分版本、手机纵向硬门）
+
+- **① 请求数纠正（协调复审）**：旧说法「一个 cleanup／一次整段请求」错误。钉的 `Voxt/internal/session/cleanup.go:381-404` 的 `cleanUpOutput` 调 `compose.BuildParts`，`cleanParts` 会发出每一片，长录音在停止后可发多个请求。已把 caption、ARIA、反例、deep 正文与数字表、MDX 全部改成「停止后整段文字整理；用几个请求由第 5 步决定」。deep「代入图上的数」反例行改为「提前整理 0；停止后整段整理，请求数看第 5 步」。
+- **② WHEN THIS RUNS 补全并分版本**：舞台改为 5 条开始门 + 1 条复用行：
+  - `Transcribe · cleanup on · clean while speaking`
+  - `head start on · remote service ready · live text off`
+  - `no screenshot or image · no short-input shortcut`（对应 `head.under == 0`）
+  - `≥ 45 s default · 60 s pinned`（45 秒标为当前默认，`EarlyCleanAfterSec` 可覆盖）
+  - `pinned also caps dictionary & word hints`（钉的版本才有词典/提示门；当前公开已去掉）
+  - 复用行：`Final must still match, else whole text at Stop`（明确「最后文字对得上」决定复用，不决定能否开始）
+  deep en/zh 的同名段列全部门，并新增「复用，不是开始」「版本」两段：`3a31bd72e` 60 s + 词典/提示门；`dee007`/`origin/main` 45 s 默认、大词典按段带词条；并写明整段整理可多请求（`cleanup.go:381-404`）。stage/aria/caption/MDX/deep en+zh 已同步。
+- **③ 手机纵向硬门**：Step 9 手机压到 `H=318`（`W=300`），保留两条同尺时间线、全部开始门、复用行、反例；手机把反例合成一行；桌面保留双行反例 + 脚注（构造时间 + 第 5 步请求数）。新增探针 `.bot/out/voxt157/geometry.mjs`（en/zh × 360/390/430 × direct/previous，校验 counter=09/10、`anim=8`、`phase=final=13`、横向、caption 裁切、controls 越界、controls bottom ≤844），输出 `geometry.json`、`geometry-summary.txt`。**12 行 0 BAD**：controls bottom 最大 **834.84**（en 390），其余 760.81–831.19；四组 390/430 全部 ≤844。
+- **实际评分（依据 transcript 文本与 DOM；PNG 未人眼目检，无图像输入）**：
+  - 易读 R1–R6 = **2/2/2/2/2/2 = 12/12**。R1 复述「条件都满足时，长听写边说边整理，停止只等最后一片；缺一条或最后文字对不上，就在停止后整段整理，请求数看第 5 步」；R2 本步只讲「整理什么时候开始」，head start 用副标题一句大白话「提前听到你说话的通道」，short-input shortcut、dictionary & word hints 都是白话；R3 新词有就地白话；R4 英文两句 ≤15 词、中文两句 25/22 字；R5 45/60/30 同屏可比较；R6 时间线逐相加一条整理块、再逐相出开始门与复用/反例。
+  - 十二项 **24/24**（作者记录）。#2 每个词在本步或已过步有答案（head start 副标题、live text/remote 见第 5 步、Final 见第 5 步）；#3 45/60/30 与第 5 步请求数都在台上有来源；#4 遮住 caption 仍从 BEFORE/NOW/GATES/COUNTEREXAMPLE 读出要点（依据 transcript 与 DOM，非 PNG）；#5 灰=说话、蓝=整理、gen 橙=反例，图例齐全；#6 两条时间线同尺同三片；#10 出处 `cleanup.go:381-404`、`earlyclean.go:121-160`、`earlyclean.go:149-155`、`headstart.go:126-137`、`tuning.go:55`；其余项 2。
+  - 内容洞 0（transcript 冷读：开始门、复用、请求数、30 秒反例都能在本步或第 5 步找到）；显示洞 0（geometry 12 行 0 BAD）。
+- **硬门**（dev `http://127.0.0.1:4326/learning-sglang`，node_modules 符号链接，临时 verify 配置指 TMPDIR 缓存 + allow 真实 node_modules，不提交）：build **137 页**；transcript **10 步无 flag**；readability step9 **0 问题**；deep-check **ok**；zh-check **all clear**；en/zh 三宽 mobile 与 `STEP=9 LANG=zh` 字号门 **全 no breaks**。
+- **保留**：`.bot/out/voxt157/geometry.mjs`、`geometry.json`、`geometry-summary.txt`；`.bot/out/voxt157/{en-desk,zh-desk,zh-phone}.png`（未人眼目检）。dev 已关。Voxt-157 待协调复评，下一单元仍不从 Voxt-158 起，等本条 verdict。
