@@ -272,7 +272,7 @@ $$
 
 ### 图上是什么
 
-- 上限卡写出 `请求默认 = 1,024`、`实现上限 = 2,048` 和 `上下文余量 = max(4,096−1−P,1)`，再代入构造的 `P = 1,000` 得到 `M = 1,024`。
+- 上限卡先定义 `M` 是生成 token 上限、`P` 是 prompt token 数、4,096 是上下文长度，`−1` 是预留一个 token。随后写出 `请求默认 = 1,024`、`实现上限 = 2,048` 和 `上下文余量 = max(4,096−1−P,1)`，再代入构造的 `P = 1,000` 得到 `M = 1,024`。这个上限不是接受帧数。
 - 这是同一输入 R 的三次独立运行，request id 不同。R_EOS、R_LENGTH 和 R_ABORT 是互斥分支，不是一个请求里先后发生的事件。
 - R_EOS 中，Slow 返回 `<|im_end|>`。统一 decode 仍先执行 Fast 的 codebook 循环，collector 才看到结束 token。collector 丢掉这个结束帧，只追加之前的非结束帧。
 - 每条分支都展示共同的 `Slow → Fast → collector` 主线。R_LENGTH 到 M 停止，保留之前接受的帧，并写 `finish_reason="length"`。

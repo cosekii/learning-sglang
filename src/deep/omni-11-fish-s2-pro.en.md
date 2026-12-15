@@ -272,7 +272,7 @@ Sources: `fish/model_runner.py:62-100,148-191,324-344`; `fish/sglang_model.py:36
 
 ### On the stage
 
-- The budget card gives `request default = 1,024`, `implementation max = 2,048`, and `context room = max(4,096−1−P,1)`. It substitutes the constructed `P = 1,000` to get `M = 1,024`.
+- The budget card defines `M` as the generation-token cap, `P` as the prompt-token count, and 4,096 as the context length. The `−1` reserves one token. It gives `request default = 1,024`, `implementation max = 2,048`, and `context room = max(4,096−1−P,1)`, then substitutes the constructed `P = 1,000` to get `M = 1,024`. The cap is not an accepted-frame count.
 - These are three independent runs of the same input R, with distinct request ids. R_EOS, R_LENGTH and R_ABORT are mutually exclusive branches, not sequential events in one request.
 - In R_EOS, Slow returns `<|im_end|>`. The unified decode still performs Fast's codebook loop before the collector sees that terminal token. The collector drops this terminal frame and appends only earlier nonterminal frames.
 - Every branch shows the shared `Slow → Fast → collector` spine. R_LENGTH stops at M and keeps earlier accepted frames with `finish_reason="length"`.

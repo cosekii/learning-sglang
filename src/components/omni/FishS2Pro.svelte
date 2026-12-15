@@ -716,6 +716,7 @@
           <rect x="30" y="82" width="660" height="94" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x="48" y="110" class="small">M = min(request default {fmt(FISH_REQUEST_DEFAULT_MAX_NEW_TOKENS)}, implementation max {fmt(FISH_IMPLEMENTATION_MAX_NEW_TOKENS)}, max({fmt(FISH_CONTEXT_LENGTH)}−1−P, 1))</text>
           <text x="48" y="142" class="result">P = {fmt(FISH_TEACHING_PROMPT_TOKENS)} → min({fmt(FISH_REQUEST_DEFAULT_MAX_NEW_TOKENS)}, {fmt(FISH_IMPLEMENTATION_MAX_NEW_TOKENS)}, {fmt(FISH_TEACHING_CONTEXT_ROOM)}) = {fmt(FISH_TEACHING_EFFECTIVE_CAP)}</text>
+          <text x="48" y="166" class="small">{t('M = generation cap · P = prompt tokens · 4,096 = context · −1 reserves one · cap ≠ accepted frames', 'M = 生成上限 · P = prompt 数 · 4,096 = 上下文 · −1 预留 · 上限 ≠ 接受帧数')}</text>
 
           <g opacity={phase >= 1 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="30" y="196" width="210" height="300" rx="12" fill="var(--bg)" stroke="var(--gen)" />
@@ -758,10 +759,12 @@
           </g>
         {:else}
           <rect x="18" y="62" width="264" height="86" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="32" y="82" class="small">default {fmt(FISH_REQUEST_DEFAULT_MAX_NEW_TOKENS)} · impl max {fmt(FISH_IMPLEMENTATION_MAX_NEW_TOKENS)}</text>
-          <text x="32" y="102" class="small">M = min(1,024, 2,048, context room)</text>
-          <text x="32" y="122" class="small">room = max({fmt(FISH_CONTEXT_LENGTH)}−1−P, 1)</text>
-          <text x="32" y="142" class="small">P=1,000 → room={fmt(FISH_TEACHING_CONTEXT_ROOM)} → M={fmt(FISH_TEACHING_EFFECTIVE_CAP)}</text>
+          <text x="32" y="75" class="small">{t('M = generation cap · P = prompt tokens', 'M = 生成上限 · P = prompt token 数')}</text>
+          <text x="32" y="88" class="small">{t('4,096 = context length · −1 reserves one', '4,096 = 上下文长度 · −1 预留一个')}</text>
+          <text x="32" y="101" class="small">room = max({fmt(FISH_CONTEXT_LENGTH)}−1−P, 1)</text>
+          <text x="32" y="114" class="small">M = min({fmt(FISH_REQUEST_DEFAULT_MAX_NEW_TOKENS)} default, {fmt(FISH_IMPLEMENTATION_MAX_NEW_TOKENS)} impl, room)</text>
+          <text x="32" y="127" class="small">P=1,000 → room={fmt(FISH_TEACHING_CONTEXT_ROOM)} → M={fmt(FISH_TEACHING_EFFECTIVE_CAP)}</text>
+          <text x="32" y="140" class="small">{t('cap ≠ accepted-frame count', '上限 ≠ 接受帧数')}</text>
 
           <rect x="18" y="158" width="264" height="106" rx="11" fill="var(--bg)" stroke={phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
           {#if phase === 0}
