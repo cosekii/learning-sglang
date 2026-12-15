@@ -38,8 +38,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'The speech model reads only short frames. So the helper cuts the endless sound into 100 ms pieces.',
-    captionZh: '识别模型只读固定的小段。所以 helper 把不停的声音切成 100 毫秒一段。',
+    caption: 'The helper sends sound as 100 ms frames. A live stream receives them before Stop; a file waits for the whole recording.',
+    captionZh: 'helper 把声音每 100 毫秒装成一帧。实时流在停止前就能收到；文件要等整段录完。',
   }, {
     caption: 'Your mic may send two rows of numbers, one per channel. The helper averages them into one row.',
     captionZh: '你的麦克风每个声道各送来一行数字。helper 把这两行平均成一行。',
@@ -69,8 +69,8 @@
     captionZh: '限幅器把越界尖峰降到 −1 dBFS 上限。',
   }];
   const ariaLabels = [{
-    en: 'The microphone supplies continuous sound, but the speech model reads only short fixed frames, so the helper cuts the wave 100 milliseconds at a time and drops one audio frame under each finished piece, until ten frames fill one second. A path under the frames runs microphone → helper → 16 kHz sound → history original / model copy, with the helper marked as where this step stands.',
-    zh: '麦克风送来连续的声音，但识别模型只读固定的小段，所以 helper 把声波每 100 毫秒切一次、每切完一段就在下面放一帧，直到十帧装满一秒。帧下面一条路写着 麦克风 → helper → 16 kHz 声音 → 历史原件 / 模型副本，并标出这一步站在 helper 这里。',
+    en: 'The helper is the small program that owns the microphone. It sends sound in 100 millisecond messages, so a live stream can receive each piece before Stop, while a file transcriber waits for the whole recording and gets it after Stop. The picture draws one second of sound cut into ten messages, and a path microphone → helper → 16 kHz → history original / model copy, with the helper marked as where this step stands.',
+    zh: 'helper 是管着麦克风的小程序。它把声音装进 100 毫秒的消息，实时流在停止前就能逐段收到；文件转写要等整段录完才收到。画面把一秒声音切成十条消息，并画出这条路：麦克风 → helper → 16 kHz → 历史原件 / 模型副本，标出这一步站在 helper。',
   }, {
     en: 'Two rows of numbered boxes appear, channel A and channel B, with three instants each. An arrow averages each column, so a third row appears holding the averages 18, 30 and 42 below the two channels.',
     zh: '先出现两行带数字的格子，声道 A 和声道 B，各三个瞬间。一个箭头把每一列平均，于是下面出现第三行，装着 18、30、42 这些平均值。',
@@ -96,8 +96,8 @@
     en: 'The quiet wave appears before processing, then the same wave 2.24 times taller after 7 decibels of gain.',
     zh: '先出现处理前较轻的波形，增加 7 分贝增益后，同一波形变成约 2.24 倍高。',
   }, {
-    en: 'The dashed ceiling and the crossing peak appear before processing, then the peak after processing, lowered to touch the ceiling. A closing line sends this model copy to the speech service for a live stream or a file, and sends the kept recording from Step 6 to Retry.',
-    zh: '先出现虚线上限和处理前越界的尖峰，随后出现处理后的尖峰，降到刚好碰到上限。最后一行写明：这份模型副本交给语音服务，用于实时流或一个文件；第 6 步保留的录音则交给重试。',
+    en: 'The dashed ceiling and the crossing peak appear before processing, then the peak after processing, lowered to touch the ceiling. A closing line sends this model copy to the speech model for a live stream or a file, and sends the kept recording from Step 6 to Retry, which runs the recording again.',
+    zh: '先出现虚线上限和处理前越界的尖峰，随后出现处理后的尖峰，降到刚好碰到上限。最后一行写明：这份模型副本交给识别模型，用于实时流或一个文件；第 6 步保留的录音交给重试，重试会把这段录音再跑一遍。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -114,8 +114,8 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const DESKTOP_H = [450, 360, 360, 320, 340, 370, 420, 360, 300, 360];
-  const PHONE_H = [660, 460, 440, 510, 450, 475, 480, 478, 320, 400];
+  const DESKTOP_H = [470, 360, 360, 320, 340, 370, 420, 360, 300, 360];
+  const PHONE_H = [700, 460, 440, 510, 450, 475, 480, 478, 320, 400];
   const H = $derived((phone ? PHONE_H : DESKTOP_H)[step]);
   const frames = Array.from({ length: VOXT_CAPTURE_FRAME_COUNT }, (_, i) => ({
     seq: i,
@@ -291,22 +291,27 @@
         {/if}
       {/each}
       {#if phone}
-      <text x={W / 2} y="562" text-anchor="middle" class="maphead">{t('THE PATH · you are here: helper', '整条路 · 现在在这里：helper')}</text>
+      <text x={W / 2} y="548" text-anchor="middle" class="maphead">{t('THE PATH · you are here: helper', '整条路 · 现在在这里：helper')}</text>
+      <text x={W / 2} y="564" text-anchor="middle" class="mapid">{t('helper = the small program that owns the mic', 'helper = 管着麦克风的小程序')}</text>
       {#each [['MIC', 'mic'], ['HELPER', 'helper'], ['16 kHz', 'pcm'], ['2 copies', 'copies']] as [label, key], i}
-        <rect x={8 + i * 72} y="574" width="60" height="30" rx="7" fill={key === 'helper' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={key === 'helper' ? 'var(--accent)' : 'var(--line)'} stroke-width={key === 'helper' ? 2 : 1} />
-        <text x={38 + i * 72} y="594" text-anchor="middle" class={key === 'helper' ? 'mapnode accentText' : 'mapnode'}>{label}</text>
+        <rect x={8 + i * 72} y="574" width="60" height="30" rx="7" fill={key === 'helper' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={key === 'helper' ? 'var(--gen)' : 'var(--line)'} stroke-width={key === 'helper' ? 2 : 1} />
+        <text x={38 + i * 72} y="594" text-anchor="middle" class={key === 'helper' ? 'mapnode amber' : 'mapnode'}>{label}</text>
         {#if i < 3}<text x={70 + i * 72} y="594" text-anchor="middle" class="detail">→</text>{/if}
       {/each}
-      <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('later: 16 kHz at Step 3 · two copies at Step 6', '后面：16 kHz 在第 3 步 · 两份副本在第 6 步')}</text>
+      <text x={W / 2} y="620" text-anchor="middle" class="detail">{t('2 copies = history original + model copy', '2 份 = 历史原件 + 模型副本')}</text>
+      <text x={W / 2} y="636" text-anchor="middle" class="detail">{t('live stream: now · file: after Stop', '实时流：现在收到 · 文件：停止后')}</text>
+      <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('later: 16 kHz at Step 3 · the two copies at Step 6', '后面：16 kHz 在第 3 步 · 两份副本在第 6 步')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('default frame 100 ms · waveform constructed', '默认每帧 100 ms · 波形是示意图')}</text>
       {:else}
-      <text x={W / 2} y="352" text-anchor="middle" class="maphead">{t('THE PATH · you are here: helper', '整条路 · 现在在这里：helper')}</text>
+      <text x={W / 2} y="356" text-anchor="middle" class="maphead">{t('THE PATH · you are here: helper', '整条路 · 现在在这里：helper')}</text>
+      <text x={W / 2} y="372" text-anchor="middle" class="mapid">{t('helper = the small program that owns the microphone', 'helper = 管着麦克风的小程序')}</text>
       {#each [['MICROPHONE', 'mic'], ['HELPER', 'helper'], ['16 kHz SOUND', 'pcm'], ['HISTORY / MODEL COPY', 'copies']] as [label, key], i}
-        <rect x={25 + i * 170} y="362" width="150" height="34" rx="8" fill={key === 'helper' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={key === 'helper' ? 'var(--accent)' : 'var(--line)'} stroke-width={key === 'helper' ? 2 : 1} />
-        <text x={100 + i * 170} y="384" text-anchor="middle" class={key === 'helper' ? 'mapnode accentText' : 'mapnode'}>{label}</text>
-        {#if i < 3}<text x={183 + i * 170} y="384" text-anchor="middle" class="detail">→</text>{/if}
+        <rect x={25 + i * 170} y="382" width="150" height="34" rx="8" fill={key === 'helper' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={key === 'helper' ? 'var(--gen)' : 'var(--line)'} stroke-width={key === 'helper' ? 2 : 1} />
+        <text x={100 + i * 170} y="404" text-anchor="middle" class={key === 'helper' ? 'mapnode amber' : 'mapnode'}>{label}</text>
+        {#if i < 3}<text x={183 + i * 170} y="404" text-anchor="middle" class="detail">→</text>{/if}
       {/each}
-      <text x={W / 2} y={H - 16} text-anchor="middle" class="footnote">{t('later: 16 kHz at Step 3 · two copies at Step 6 · waveform constructed', '后面：16 kHz 在第 3 步 · 两份副本在第 6 步 · 波形是示意图')}</text>
+      <text x={W / 2} y="428" text-anchor="middle" class="detail">{t('live stream: receives each frame now · a file: after Stop', '实时流：现在逐帧收到 · 文件：停止后')}</text>
+      <text x={W / 2} y={H - 16} text-anchor="middle" class="footnote">{t('later: 16 kHz at Step 3 · the two copies at Step 6 · waveform constructed', '后面：16 kHz 在第 3 步 · 两份副本在第 6 步 · 波形是示意图')}</text>
       {/if}
       {:else if step === 1}
       <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('TWO CHANNELS BECOME ONE TRACK', '两个声道并成一路')}</text>
@@ -518,7 +523,7 @@
       <text x={W / 2} y={phone ? 49 : 55} text-anchor="middle" class="subtitle">{t('on the path: helper → 16 kHz → here, two copies', '这条路：helper → 16 kHz → 到这里，分成两份')}</text>
       <rect x={phone ? 45 : 250} y={phone ? 70 : 80} width={phone ? 210 : 220} height={phone ? 60 : 70} rx="10" fill="var(--bg)" stroke="var(--line)" />
       <text x={W / 2} y={phone ? 96 : 108} text-anchor="middle" class="label">{t('AUDIO FRAMES FROM HELPER', 'helper 送来的音频帧')}</text>
-      <text x={W / 2} y={phone ? 117 : 131} text-anchor="middle" class="detail">{t('16 kHz PCM from the helper (Step 3)', 'helper 送来的 16 kHz PCM（第 3 步）')}</text>
+      <text x={W / 2} y={phone ? 117 : 131} text-anchor="middle" class="detail">{t('16 kHz (Step 3) · PCM16 bytes (Step 4)', '16 kHz（第 3 步）· PCM16 字节（第 4 步）')}</text>
       {#if phase >= 1}
       <line in:fade={{ duration: 250 }} x1={phone ? 105 : 310} y1={phone ? 132 : 151} x2={phone ? 80 : 180} y2={phone ? 177 : 184} stroke="var(--gen)" stroke-width="2" marker-end="url(#original-arrow)" />
       <g in:fade={{ duration: 250 }}>
@@ -685,8 +690,8 @@
       {#if phase >= 3}
       <text in:fade={{ duration: 250 }} x={phone ? 225 : 530} y="275" text-anchor="middle" class="cut">{t('peak at the ceiling', '尖峰降到上限')}</text>
       {/if}
-      <text x={W / 2} y="300" text-anchor="middle" class="cut">{t('model copy → speech service (live stream or a file)', '模型副本 → 语音服务（实时流或一个文件）')}</text>
-      <text x={W / 2} y="320" text-anchor="middle" class="detail muted">{t('kept recording (Step 6) → Retry', '保留的录音（第 6 步）→ 重试')}</text>
+      <text x={W / 2} y="300" text-anchor="middle" class="cut">{t('model copy → speech model (live or file)', '模型副本 → 识别模型（实时流或文件）')}</text>
+      <text x={W / 2} y="320" text-anchor="middle" class="detail muted">{t('kept recording (Step 6) → Retry (run it again)', '保留的录音（第 6 步）→ 重试（再跑一次）')}</text>
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public ceiling; constructed peak; same scale.', '公开默认上限；尖峰同尺度构造。')}</text>
       {/if}
     </svg>
@@ -709,6 +714,7 @@
   .number { font-family: var(--mono); font-size: 27px; font-weight: 700; fill: var(--fg); }
   .order { font-size: 12px; font-weight: 700; fill: var(--fg); }
   .maphead { font-size: 12px; font-weight: 650; fill: var(--muted); }
+  .mapid { font-size: 12px; fill: var(--fg); }
   .mapnode { font-size: 12px; font-weight: 700; fill: var(--fg); }
   .amber { fill: var(--gen); }
   .footnote { font-size: 10.5px; }
@@ -716,6 +722,7 @@
     .title { font-size: 13px; }
     .subtitle, .label, .detail, .cut, .formula, .frame-title, .frame-time, .order, .definition, .footnote { font-size: 11px; }
     .maphead, .mapnode { font-size: 11px; }
+    .mapid { font-size: 11px; }
     .small-formula { font-size: 13px; }
     .number { font-size: 24px; }
   }

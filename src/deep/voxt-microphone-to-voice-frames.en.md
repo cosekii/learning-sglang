@@ -1,11 +1,12 @@
 ## Step 1 · Continuous sound becomes audio frames
 
-> **In one line:** The speech model reads only short fixed frames, so by default the helper cuts converted sound every 100 ms; this constructed one-second example produces ten frames in order.
+> **In one line:** The helper sends sound in 100 ms messages; a live stream can receive each one before you stop, while a file transcriber waits for the whole recording and receives it after the stop. This constructed one-second example shows ten messages in order.
 
 ### On the stage
 
-- The microphone supplies continuous sound. The helper, introduced in Ch. 2, is the actor doing the cutting.
-- A path under the frames names the whole chain: microphone → helper → 16 kHz sound → history original / model copy, with the helper marked as where this step stands. Step 3 fills in the 16 kHz resampling and Step 6 the two copies.
+- The microphone supplies continuous sound. The helper, introduced in Ch. 2, is the small program that owns the microphone; the stage now says this in plain words next to its box.
+- The 100 ms is the helper's capture-message unit, not a rule that every speech model must read fixed 100 ms frames. A live stream takes each message as it arrives; a file transcriber takes the finished recording after Stop. The next chapter separates those two consumers, and this step's “What this step leaves out” already names the message as the helper's `capture.pcm` unit.
+- A path under the frames names the whole chain: microphone → helper → 16 kHz (Step 3) → history original / model copy (Step 6), with the helper marked as where this step stands. The stage also marks the two consumers: a live stream receives each frame now; a file receives the recording after Stop.
 - The blue waveform shows sound strength changing over time. The horizontal axis is time; movement away from the quiet centre line represents a stronger positive or negative measurement, not steadily increasing loudness.
 - `ms` means milliseconds: 1,000 ms = 1 second, so 100 ms = 0.1 seconds.
 - An audio frame is one short time slice of sound. Grey dashed lines mark the cuts; blue boxes show the ten resulting frames in order.
@@ -287,7 +288,7 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 ### On the stage
 
 - The helper supplies ordered PCM frames at the top, drawn as `AUDIO FRAMES FROM HELPER` holding one recording.
-- This is the last node of the path drawn in Step 1: the helper's 16 kHz sound reaches here and splits into the two copies.
+- This is the last node of the path drawn in Step 1: the helper's 16 kHz sound (resampled at Step 3, stored as PCM16 bytes at Step 4) reaches here and splits into the two copies.
 - The amber path preserves the original recording, drawn as the `KEPT HISTORY` box marked `unchanged`. History writes a WAV only when audio keeping is enabled; this stage does not claim that every dictation keeps audio forever.
 - The blue path supplies the speech model's copy, drawn as the `MODEL COPY` box marked `processing changes it`.
 - “Same bytes as received” reuses Step 4's byte concept to stress that the original data stays unchanged. The stage introduces no new encoding format.
@@ -523,7 +524,7 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 - The isolated peak is constructed. Before and after share one scale: the left peak crosses the orange line, while the right peak touches it.
 - The right peak remains pointed. The limiter reduces its multiplier rather than drawing a flat clip across the waveform top.
 - This is still the model copy. The unchanged history recording from Step 6 is not redrawn.
-- A closing line names the two consumers: the model copy goes to the speech service for a live stream or a file; the kept recording from Step 6 goes to Retry.
+- A closing line names the two consumers: the model copy goes to the speech model for a live stream or a file; the kept recording from Step 6 goes to Retry, which runs the recording again.
 
 ### Formula
 
