@@ -27,6 +27,44 @@
         "overlaps": [],
         "past": []
       },
+      "phases": {
+        "0": {
+          "streamResult": "—",
+          "retry": "—",
+          "setting": "—",
+          "batchResult": "—"
+        },
+        "1": {
+          "streamResult": "hello world",
+          "retry": "—",
+          "setting": "—",
+          "batchResult": "—"
+        },
+        "2": {
+          "streamResult": "hello world",
+          "retry": "hello world",
+          "setting": "—",
+          "batchResult": "—"
+        },
+        "3": {
+          "streamResult": "hello world",
+          "retry": "hello world",
+          "setting": "hidden: no live text",
+          "batchResult": "—"
+        },
+        "4": {
+          "streamResult": "hello world",
+          "retry": "hello world",
+          "setting": "hidden: no live text",
+          "batchResult": "hello world, over."
+        },
+        "5": {
+          "streamResult": "hello world",
+          "retry": "hello world",
+          "setting": "hidden: no live text",
+          "batchResult": "hello world, over."
+        }
+      },
       "bad": []
     },
     {
@@ -56,6 +94,7 @@
         "overlaps": [],
         "past": []
       },
+      "phases": null,
       "bad": []
     },
     {
@@ -84,6 +123,44 @@
         "batchResult": "hello world, over.",
         "overlaps": [],
         "past": []
+      },
+      "phases": {
+        "0": {
+          "streamResult": "—",
+          "retry": "—",
+          "setting": "—",
+          "batchResult": "—"
+        },
+        "1": {
+          "streamResult": "hello world",
+          "retry": "—",
+          "setting": "—",
+          "batchResult": "—"
+        },
+        "2": {
+          "streamResult": "hello world",
+          "retry": "hello world",
+          "setting": "—",
+          "batchResult": "—"
+        },
+        "3": {
+          "streamResult": "hello world",
+          "retry": "hello world",
+          "setting": "不显示：没有实时文字",
+          "batchResult": "—"
+        },
+        "4": {
+          "streamResult": "hello world",
+          "retry": "hello world",
+          "setting": "不显示：没有实时文字",
+          "batchResult": "hello world, over."
+        },
+        "5": {
+          "streamResult": "hello world",
+          "retry": "hello world",
+          "setting": "不显示：没有实时文字",
+          "batchResult": "hello world, over."
+        }
       },
       "bad": []
     },
@@ -114,6 +191,7 @@
         "overlaps": [],
         "past": []
       },
+      "phases": null,
       "bad": []
     },
     {
@@ -142,6 +220,44 @@
         "batchResult": "hello world, over.",
         "overlaps": [],
         "past": []
+      },
+      "phases": {
+        "0": {
+          "streamResult": "—",
+          "retry": "—",
+          "setting": "—",
+          "batchResult": "—"
+        },
+        "1": {
+          "streamResult": "hello world",
+          "retry": "—",
+          "setting": "—",
+          "batchResult": "—"
+        },
+        "2": {
+          "streamResult": "hello world",
+          "retry": "hello world",
+          "setting": "—",
+          "batchResult": "—"
+        },
+        "3": {
+          "streamResult": "hello world",
+          "retry": "hello world",
+          "setting": "不显示：没有实时文字",
+          "batchResult": "—"
+        },
+        "4": {
+          "streamResult": "hello world",
+          "retry": "hello world",
+          "setting": "不显示：没有实时文字",
+          "batchResult": "hello world, over."
+        },
+        "5": {
+          "streamResult": "hello world",
+          "retry": "hello world",
+          "setting": "不显示：没有实时文字",
+          "batchResult": "hello world, over."
+        }
       },
       "bad": []
     },
@@ -172,6 +288,7 @@
         "overlaps": [],
         "past": []
       },
+      "phases": null,
       "bad": []
     },
     {

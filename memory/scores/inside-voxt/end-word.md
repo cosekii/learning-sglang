@@ -4,15 +4,15 @@
 
 > **状态：`ready: false`（草稿；Voxt-164 记阻塞：缺图像复审）。** 本模型 `Read` PNG 返回 `this model does not support image input`，无法做 #4／#5 与视觉 R6 的截图冷读；本章在目录里按草稿登记，等有图像能力的复审者看过四步的 early／final 图后再决定是否 `ready`。下面的机械门、DOM 状态和几何结果是在临时 `ready: true` 树上跑的；最终树只把 roster 标志改回 `false`，组件、deep、MDX、transcript 与跑门时一致（transcript 在 `ready:true` 树上生成，内容不依赖该标志）。
 
-材料：`src/components/voxt/EndWord.svelte`、双语 `src/deep/voxt-end-word.{en,zh}.md`、`src/pages/voxt/ch/end-word.mdx`、`transcript/voxt/end-word.md`、审计 `.bot/out/end-word-audit/report.json`（28 组运行）。
+材料：`src/components/voxt/EndWord.svelte`、双语 `src/deep/voxt-end-word.{en,zh}.md`、`src/pages/voxt/ch/end-word.mdx`、`transcript/voxt/end-word.md`、审计 `.bot/out/end-word-audit/report.json`（2026-12-15 重建：第 4 步 7 个 case + 3 个视口的相位序列）。
 
 ## 易读 R1–R6
 
 | 步 | R1 小学生复述 | R1–R5（文本） | R6（DOM 机制） | #4／#5 | 文本洞 | 日期 |
 |---|---|---|---|---|---|---|
-| 1 | 说一个选好的词在最后，再停一下，录音就自己停；按停止键和自己停，最后都会去掉这个词，只是自己停那条路不用按键。 | 10/10 | 2/2 | unrun | 0 | 2026-12-05 |
-| 2 | 词要在最末尾、单独出现；夹在更长的词里，或者前面没有空格标点，就不算。 | 10/10 | 2/2 | unrun | 0 | 2026-12-05 |
-| 3 | 词到了末尾还要等一秒；这一秒里又说了新词就重新等，满一秒才停。 | 10/10 | 2/2 | unrun | 0 | 2026-12-05 |
+| 1 | 说一个选好的词在最后，再停一下，录音就自己停；按停止键和自己停，最后都会去掉这个词，只是自己停那条路不用按键。 | 10/10 | unrun（旧证据缺失） | unrun | 0 | 2026-12-05 |
+| 2 | 词要在最末尾、单独出现；夹在更长的词里，或者前面没有空格标点，就不算。 | 10/10 | unrun（旧证据缺失） | unrun | 0 | 2026-12-05 |
+| 3 | 词到了末尾还要等一秒；这一秒里又说了新词就重新等，满一秒才停。 | 10/10 | unrun（旧证据缺失） | unrun | 0 | 2026-12-05 |
 | 4 | 流式的模型会把结束词和前面的标点从结果和重试里去掉；停止后才读整段的模型没有实时文字，所以设置不显示，词留在结果里。 | 10/10 | 2/2（机制）· 视觉 unrun | unrun | 0 | 2026-12-05（2026-12-15 复核） |
 
 ## 原 12 项（0 / 1 / 2）
@@ -39,21 +39,24 @@
 - **问题**：caption 的 `A model that reads only after the stop never sees it.`／「只在停止后才读的模型根本看不到它。」与同屏 `hello world, over.` 保留结束词矛盾，也和 aria 的「没有实时文字，所以设置隐藏、真实的 over 留在文字里」不一致。停录后上传型模型确实会读到音频转出的文字，只是没有实时文字可匹配。
 - **修法**：caption 改为 `A batch model has no live text; its setting hides and the word stays.`／「停止后才读的模型没有实时文字，设置不显示，词会留着。」与 aria（`EndWord.svelte:39-40`）和舞台（`:293-301`、`:317-324` 的 `hidden: no live text` 与 `result keeps it`）一致。deep 中英的「一句话」同步收窄：`has no live text, so its setting is hidden and the word stays`／「没有实时文字，所以这一行不显示，词会留在结果里」。MDX 第 4 步原文本来就写「nothing is stripped and the settings row is not built」，未改。
 - **重评（第 4 步）**：R1 改为「流式的模型会把结束词和前面的标点从结果和重试里去掉；停止后才读整段的模型没有实时文字，所以设置不显示，词留在结果里。」；R2–R5 保持 **10/10**（本步仍只讲「去哪里掉、谁不去掉」一件事；`live text` 在本步 aria 与前面第 3 步已出现；caption 英文 14＋14 词、中文通过句长门）；**R6 只记机制部分**：本轮重建的审计证明 early（phase 0）四个对象全是 `—`、final（phase 5）分别取到 `hello world`／`hello world`／`hidden: no live text`／`hello world, over.`，但「一次只动一样、节奏看得清」仍只能目视，视觉 R6 与 #4／#5 直到有图像输入的复审前都记 **unrun**。文本洞 **0**。
-- **硬门（`ready:false` 章，临时 `ONLY` 选择，roster 已还原；dev 4335）**：`npx astro build --config …` **137 页**；`BOOK=voxt ONLY=28` transcript **4 步无 flag**；`STEP=4 readability` **ok、0 问题**；`deep-check 28` **ok（4 steps）**；`zh-check ONLY=28` **all clear**；`ONLY=28 STEP=4 LANG=zh` 与 `ONLY=28` mobile **360/390/430 no breaks**。
+- **章首 hook（同日补）**：`src/voxt/chapters.ts:42` 的 en/zh hook 收窄为 `a live model stops and drops it; a batch model keeps it`／「实时模型停下去词，上传型模型留着它」，`transcript/voxt/end-word.md:3` 同步；旧句「这个词不留在文字里」与第 4 步上传型结果矛盾。
+- **硬门（`ready:false` 章；`dev 4335`；roster 临时放行 `ONLY`，已还原）**：构建用 `.astro-verify.config.mjs`（cacheDir 在 TMPDIR、`fs.strict=false`，已删除）跑 `npx astro build --config …` **137 页**；plain `npm run build` 在本树会因链接的 `node_modules/.vite` 报 EPERM；plain `BOOK=voxt node scripts/deep-check.mjs 28` 报 `no ready chapters matched`，须配合临时 roster。`BOOK=voxt ONLY=28` transcript **4 步无 flag**；`STEP=4 readability` **ok、0 问题**；`deep-check 28` **ok（4 steps）**；`zh-check ONLY=28` **all clear**；`ONLY=28 STEP=4 LANG=zh` 与 `ONLY=28` mobile **360/390/430 no breaks**。
 - **截图与阻塞**：本轮审计重拍了 13 张早／终相图（`.bot/out/end-word-audit/s4-*.png`，见下节），未目检；`general` 子代理再次返回 `NO_IMAGE_INPUT`。**本章仍 `ready:false`，Voxt-164 记阻塞（缺图像复审），不按已完成的 EVAL 评估记账。**
 
 ## 机制动画证据（EVAL §6，2026-12-15 重建）
 
-- **旧证据缺失**：上一版引用的 `.bot/out/end-word-audit.mjs` 与 `.bot/out/end-word-audit/report.json` 在本 checkout 与 `origin/tutorials` 都不存在，28 组、0 失败与 10.25 px 的说法无法复现；上一版 R6=2/2 因此没有可复核依据。Step 1–3 的旧证据仍缺，待补。
+- **旧证据缺失**：上一版引用的 `.bot/out/end-word-audit.mjs` 与 `.bot/out/end-word-audit/report.json` 在本 checkout 与 `origin/tutorials` 都不存在，28 组、0 失败与 10.25 px 的说法无法复现；上一版 R6=2/2 因此没有可复核依据。Step 1–3 的旧证据仍缺，**上表第 1–3 步的 R6 改为 unrun，本章不能按 ready 验收**。
 - **本轮重建（第 4 步）**：`.bot/out/end-word-audit.mjs`（已提交）跑 English 1440、中文 1440、中文 390 × 直开 `?step=4` 与「第 3 步→ArrowRight」两条入口，外加中文 390 reduced-motion 终相，共 **7 个 case**，每组采 phase 0（early）与 phase 5（final）两个状态，`report.json` 记全部对象值，`failures=[]`。
 - 断言：early 的 `streamResult`／`retry`／设置行／上传型结果四个对象都读 `—`；final 分别读 `hello world`／`hello world`／`hidden: no live text`（中文 `不显示：没有实时文字`）／`hello world, over.`；两条入口一致；reduced 终相同值；终相无文字重叠、无出 SVG 边界；aria 含第 4 步的两种模型说明。
+- **相位序列（第 4 步直开，三个视口各一条）**：采样整圈直到 phase 0–5 都出现，逐个记录四个对象的值。实测三视口都是每相只多一个对象：phase 1 流式结果 `—→hello world`；phase 2 重试 `—→hello world`；phase 3 设置行 `—→hidden: no live text`／`—→不显示：没有实时文字`；phase 4 上传型结果 `—→hello world, over.`；phase 5 与 phase 4 相同。这只能证明「每次只多一个对象」，**不能证明节奏看得清**。
+- **退出码与负控**：审计在 `failures.length > 0` 时设 `process.exitCode = 1`。`NEGATIVE=1` 把 early 期望改成 `hello world` 后重跑，rc=**1**（四类 early 断言失败）；正常跑 rc=**0**、7 case、`failures=[]`。
 - 每组另存 early／final PNG（13 张，`.bot/out/end-word-audit/`），供有图像输入的复审看 R6 的节奏与 #4／#5。
 
 ## deep drawer 矩阵
 
-- 英／中 × 1440／390 × 四步 × 两条入口，同一 28 组：`aria-expanded=true`、焦点进入面板、`.deep-body` 横溢为 **0**、无 KaTeX error；Escape 关闭并把焦点还给 Deep dive 按钮。`failures=[]`。
+- **2026-12-05 的 28 组 drawer 矩阵没有可复核 artifact**（`git ls-files` 里没有 drawer 结果），本轮提交的审计也不含 drawer 检查。因此 deep drawer 门记 **unrun**，等补一次抽屉审计后再记账。
 
-## 硬门（临时 `ready: true` 树）
+## 硬门（2026-12-05 记录；当时树 97 页，现树 137 页；旧 SHA 与 28 组不可复现，以 2026-12-15 重建节为准）
 
 - `npm run build` **97 页**（新增 1 页）。
 - `BOOK=voxt ONLY=28 npm run transcript` 连续两次 SHA-256 均为 `54e94c46ab3a94bc7e7f5edd298be8bda3dd8482e4707e0fa41c43893e69f061`，4 步 0 layout flag；2026-12-05 按 Voxt-73 修脚注后连续两次同值。

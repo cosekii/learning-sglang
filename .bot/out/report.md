@@ -18836,3 +18836,19 @@ Voxt-163 的视觉项保持 unrun，等有图像输入的复审；下一单元 V
 审计脚本与 `report.json` 已提交（`.bot` 用 `-f`），13 张早／终相 PNG 存 `.bot/out/end-word-audit/`；`general` 再次 `NO_IMAGE_INPUT`，R6 只记机制、视觉与 #4／#5 仍 unrun。
 `memory/scores/inside-voxt/end-word.md` 状态改为「Voxt-164 记阻塞」，`ready:false` 不变；不声称 EVAL 通过。
 硬门沿用 `0d858f4d`（源码未变）；PNG 未目检。缺一名有图像输入的复审看 early／final 图后才能给 R6／#4／#5 与冷读定分。
+
+### 2026-12-15 06:20 d · Voxt-164 rev3（章首 hook 收窄、评分卡按实覆盖更正、审计补退出码/负控/相位序列）
+
+- **协调复审四点已处理。**
+- **① 章首 hook**：`src/voxt/chapters.ts:42` 的 en hook 改为 `Say the chosen word last, then pause: a live model stops and drops it; a batch model keeps it.`，zh 改为「把选好的词说在最后再停一下：实时模型停下去词，上传型模型留着它。」；`transcript/voxt/end-word.md:3` 已重生成并同步，不再无条件说「这个词不留在文字里」。
+- **② 评分卡按实际覆盖更正**：材料行从「28 组运行」改为「第 4 步 7 个 case + 3 个视口相位序列」；deep drawer 一节的 28 组 `failures=[]` 改为 **unrun**（2026-12-05 的 drawer 结果没有 artifact，提交的审计也没有 drawer 检查）；第 1–3 步 R6 由 2/2 改为 **unrun（旧证据缺失）**，并写明本章不能按 ready 验收；旧的 97 页硬门段标注为当时记录、现树 137 页，以 2026-12-15 节为准。
+- **③ 审计硬化**：`.bot/out/end-word-audit.mjs` 现在在 `failures.length > 0` 时设 `process.exitCode = 1`；新增 `NEGATIVE=1` 负控（把 early 期望改成 `hello world`），实跑 rc=**1**、四类 early 断言失败，正常跑 rc=**0**、7 case、`failures=[]`。另加相位序列采样（三个视口各一条直开）：phase 0 四对象全 `—`；phase 1 只多流式结果；phase 2 只多重试；phase 3 只多设置行；phase 4 只多上传型结果；phase 5 同 phase 4。这证明「每次只多一个对象」，**不证明节奏**，视觉 R6 仍 unrun。`report.json` 已重生成。
+- **④ 教程提交**：本轮提交含 `src/voxt/chapters.ts` 与 `transcript/voxt/end-word.md`，不是纯审计/评分提交。
+- **硬门重跑（如实记录工作区方式）**：plain `npm run build` 在本树仍 EPERM（`node_modules` 是指向协调 checkout 的符号链接，Vite 写 `node_modules/.vite` 失败）；用临时 `.astro-verify.config.mjs`（cacheDir 在 TMPDIR、`fs.strict=false`，已删除、不提交）跑 `npx astro build --config …` **137 页**。`ready:false` 章的脚本要临时放行 roster 里的 `ready`（已还原、不提交）：`BOOK=voxt ONLY=28` transcript **4 步无 flag**；`STEP=4 readability` **ok、0 问题**；`deep-check 28` **ok（4 steps）**；`zh-check ONLY=28` **all clear**；`ONLY=28 STEP=4 LANG=zh` 与 `ONLY=28` mobile **360/390/430 no breaks**。plain `BOOK=voxt node scripts/deep-check.mjs 28` 会报 `no ready chapters matched`。
+- **状态**：视觉 R6、#4／#5、早／终相冷读与 drawer 门仍 **unrun**；`general` 子代理再次返回 `NO_IMAGE_INPUT`。本章保持 `ready:false`，Voxt-164 记阻塞；不按 EVAL 通过记账。
+- **提交**：`[d] Narrow the end-word hook and prove the Step 4 audit fails loudly (Voxt-164)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：章首 hook 中英收窄为「实时模型停下去词、上传型模型留着它」，transcript 同步；评分卡把「28 组」改成实际 7 case、drawer 与第 1–3 步 R6 改 unrun。
+审计加 `process.exitCode=1` 与 `NEGATIVE=1` 负控（rc 1／0 各实跑）并新增三视口相位序列（每相只多一个对象，phase 1 结果、2 重试、3 设置、4 上传型结果）。
+硬门（临时 TMPDIR缓存构建配置＋临时 roster 放行，均已还原）：build 137、transcript 4 步无 flag、readability 0、deep-check ok、zh-check all clear、两套 mobile 三宽 no breaks。
+视觉 R6／#4／#5／冷读／drawer 仍 unrun，`ready:false` 与 Voxt-164 阻塞不变；下一步按 SOUL 取下一单元，不再出纯报告修订。

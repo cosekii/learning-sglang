@@ -13,6 +13,7 @@ const views = [
   { id: 'zh-1440', width: 1440, height: 900, mobile: false, lang: 'zh' },
   { id: 'zh-390', width: 390, height: 844, mobile: true, lang: 'zh' },
 ];
+const NEGATIVE = process.env.NEGATIVE === '1'; // negative control: break one expected value
 const N = 3; // data-animation-step for step 4
 const FINAL = 5; // PHASE_COUNTS[3] - 1
 
@@ -55,6 +56,20 @@ const wait = async (tab, want) => {
   return null;
 };
 
+// Sample a whole lap and return the first observed values for each phase.
+const samplePhases = async (tab, mobile) => {
+  const seen = new Map();
+  const t0 = Date.now();
+  while (Date.now() - t0 < 9000 && seen.size < 6) {
+    const s = await collect(tab, mobile);
+    if (s && s.step === N && !seen.has(s.phase)) {
+      seen.set(s.phase, { streamResult: s.streamResult, retry: s.retry, setting: s.setting, batchResult: s.batchResult });
+    }
+    await sleep(50);
+  }
+  return Object.fromEntries([...seen.entries()].sort((a, b) => a[0] - b[0]));
+};
+
 const browser = await launch({ port: 0, width: 1440, height: 900 });
 const rows = [];
 const failures = [];
@@ -74,6 +89,7 @@ for (const v of views) {
       await tab.press('ArrowRight');
     }
     const early = await wait(tab, { mobile: v.mobile, phase: 'early' });
+    const earlyWant = NEGATIVE ? 'hello world' : '—';
     const shotE = early && await tab.screenshot();
     const final = await wait(tab, { mobile: v.mobile, phase: 'final' });
     const shotF = final && await tab.screenshot();
@@ -86,7 +102,7 @@ for (const v of views) {
     if (!final) bad.push('no final state');
     if (early && final) {
       for (const k of Object.keys(want)) {
-        if (early[k] !== '—') bad.push(`early ${k} is ${JSON.stringify(early[k])}, not —`);
+        if (early[k] !== earlyWant) bad.push(`early ${k} is ${JSON.stringify(early[k])}, not ${JSON.stringify(earlyWant)}`);
         if (final[k] !== want[k]) bad.push(`final ${k} is ${JSON.stringify(final[k])}, not ${JSON.stringify(want[k])}`);
       }
       if (early.phase !== 0 || final.phase !== FINAL) bad.push('wrong phases');
@@ -94,8 +110,40 @@ for (const v of views) {
       if (final.past.length) bad.push(`final out of bounds: ${JSON.stringify(final.past)}`);
       if (!final.aria || !(v.lang === 'zh' ? final.aria.includes('只在停止后才读') : final.aria.includes('reads only after the stop'))) bad.push('final aria not on step 4');
     }
+    let phases = null;
+    if (entry === 'direct') {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        await tab.goto(`${base}/voxt/ch/end-word/?step=4`);
+        phases = await samplePhases(tab, v.mobile);
+        if (Object.keys(phases).length === 6) break;
+      }
+      const wantSeq = [
+        ['—', '—', '—', '—'],
+        ['hello world', '—', '—', '—'],
+        ['hello world', 'hello world', '—', '—'],
+        ['hello world', 'hello world', want.setting, '—'],
+        ['hello world', 'hello world', want.setting, 'hello world, over.'],
+        ['hello world', 'hello world', want.setting, 'hello world, over.'],
+      ];
+      const got = Object.keys(phases);
+      if (got.length !== 6) bad.push(`phase samples: got ${got.join(',')}`);
+      let added = 0;
+      for (let p = 0; p < 6; p++) {
+        const v2 = phases[p];
+        if (!v2) continue;
+        const vals = [v2.streamResult, v2.retry, v2.setting, v2.batchResult];
+        if (JSON.stringify(vals) !== JSON.stringify(wantSeq[p])) bad.push(`phase ${p} values ${JSON.stringify(vals)}`);
+        const prev = p > 0 && phases[p - 1] ? [phases[p - 1].streamResult, phases[p - 1].retry, phases[p - 1].setting, phases[p - 1].batchResult] : null;
+        if (prev && p <= 4) {
+          const n = vals.filter((x, i) => x !== prev[i]).length;
+          if (n !== 1) bad.push(`phase ${p} changed ${n} objects, not 1`);
+          if (n === 1) added++;
+        }
+      }
+      if (added !== 4) bad.push(`only ${added} one-object transitions`);
+    }
     if (bad.length) failures.push({ case: name, bad });
-    rows.push({ case: name, lang: v.lang, mobile: v.mobile, entry, early, final, bad });
+    rows.push({ case: name, lang: v.lang, mobile: v.mobile, entry, early, final, phases, bad });
     await tab.close();
   }
 }
@@ -119,4 +167,5 @@ for (const v of views) {
 }
 await browser.close();
 writeFileSync(`${outDir}/report.json`, JSON.stringify({ rows, failures }, null, 2));
+if (failures.length) process.exitCode = 1;
 console.log(JSON.stringify({ cases: rows.length, failures }, null, 2));
