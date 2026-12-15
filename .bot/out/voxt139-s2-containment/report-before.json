@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "lang": "zh",
+      "width": 390,
+      "phase": 0,
+      "ok": true,
+      "minFont": 12.94,
+      "clips": [],
+      "focus": [
+        "focus cuts text \"PCM 帧不断到达（第 3 章）\"",
+        "focus misses PCM frame 3",
+        "focus misses PCM frame 4",
+        "focus misses PCM frame 5",
+        "focus misses the PCM label",
+        "focus bottom 98.2 reaches the working box at 84.7"
+      ],
+      "focusBox": {
+        "l": 81.73607482910157,
+        "r": 271.0764404296875,
+        "t": 40.572897338867186,
+        "b": 98.1982666015625
+      }
+    }
+  ]
+}

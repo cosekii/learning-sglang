@@ -19158,3 +19158,18 @@ Step 5 改成「另一条构造音轨」，caption／aria／deep／MDX 的边界
 **本轮总结（≤5 行）**：Voxt-139／208：手机 Step 2 的 PCM 帧行从居中 y=42–54 移到 y=54–66 靠右，标签改左对齐同一行，工作行框以下与桌面分支不动；修前中文 390 每块压副标题 ox 15.06／oy 8.38。
 新扫描补「填色形状 vs 字形」一项，42 states（中英 × 360／390／430／1440 × 7 相）clips=0；旧 matrix 18 cases＋48 states 仍 0 问题。
 硬门全过：build 137、transcript 7 步 0 flag、mobile 三宽、readability 0、zh-check、deep-check；评分卡记 R1–R6 unrun，Voxt-139／208 等协调复审。
+
+### 2026-12-15 09:45 d · Voxt-139 Step 2 跟进：phase 0 焦点框跟上新行
+
+- **复审发现**：上一轮只修了静态 PCM 块，没修 phase 0 的 `.motion-focus`。手机 `motionFrames[1][0]` 仍是 `{75,40,150,38}`，可见边框 71–229 × 36–82：第 3 块被右竖线截断，第 4–5 块和标签在框外，纵向压过副标题与工作行框。旧扫描排除 `fill="none"`，终相截图也看不到 phase 0，所以两头都漏。
+- **改法**：`src/components/voxt/MeetingLiveAndFinal.svelte:112` 的 phase 0 改为 `{24,56,260,9}`，可见框 20–288 × 52–69.5 viewBox，含标签与五块，上离副标题底 0.95、下离工作行框顶 1.5。同时把 phase 4 的「安静 0.3 秒」框从 `{80,118,140,20}` 改为 `{80,122,140,9}`：新断言显示原描边顶部压住工作行文字底约 1，改后离 3.5，也不碰已存框。桌面分支与 Steps 3–7 未动。
+- **新断言（`.bot/out/voxt139-s2-containment.mjs`）**：① 所有相、所有视口，焦点描边框对可见文字只能整个含住或完全不相交；② 手机 phase 0 必须含住五块 PCM 帧与标签，且底边不碰工作行框；③ 读数改为相位落定 420 ms 后，避免 240 ms CSS 过渡被当静止态。
+- **先证伪**：用旧坐标跑新断言，中文 390 phase 0 报 6 条（截断标签、漏第 3–5 块、漏标签、底边到工作行框），存 `report-before.json`；改后全量 **42 states、failures=0**。
+- **回归**：matrix 18 cases＋48 states 0 问题；`ONLY=13 transcript` 7 步 0 flags；`mobile` 三宽无断裂；`readability` 7 步 0 问题；`zh-check` all clear；`deep-check` ok；build 137 页。评审改写的 10 张证据 PNG 已还原，不并入本次提交；dev server 已关。
+- **未跑**：R1–R6、真实儿童冷读、真实 Voxt／模型／GPU；PNG 未目检（无图像输入）。
+- **提交**：组件、探针、`report.json`／`report-before.json`、评分卡与本报告，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：Voxt-139 跟进：手机 Step 2 phase 0 焦点框 `{75,40,150,38}` 改为 `{24,56,260,9}`，含住标签与五块、不碰副标题和工作行框；phase 4 的安静标签框下移到 `{80,122,140,9}`。
+新断言覆盖焦点描边对文字「含住或不相交」与手机 phase 0 的帧／标签包含，旧坐标先报 6 条，改后 42 states 全过。
+硬门全过：build 137、transcript 7 步 0 flag、mobile 三宽、readability 0、zh-check、deep-check、matrix 66 组 0 问题；评审改写的 PNG 已还原，不进提交；dev server 已关。
+未跑：R1–R6、真实儿童冷读、真实 Voxt／模型／GPU；PNG 未目检。

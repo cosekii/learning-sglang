@@ -55,13 +55,28 @@ const read = `(() => {
       clips.push({ text: t.text.slice(0, 46), fill: k.fill, ox: +ox.toFixed(2), oy: +oy.toFixed(2), block: { l: +k.l.toFixed(1), t: +k.t.toFixed(1), r: +k.r.toFixed(1), b: +k.b.toFixed(1) } });
     }
   }
+  const focusEl = svg.querySelector('.motion-focus');
+  let focus = null;
+  if (focusEl) {
+    const b = focusEl.getBoundingClientRect();
+    const sw = (parseFloat(getComputedStyle(focusEl).strokeWidth) || 0) * (box.width / svg.viewBox.baseVal.width);
+    focus = { l: b.left - box.left - sw / 2, r: b.right - box.left + sw / 2, t: b.top - box.top - sw / 2, b: b.bottom - box.top + sw / 2 };
+  }
+  const frames = [...svg.querySelectorAll('rect')].filter((el) => (el.getAttribute('fill') || '').trim() === 'var(--accent)' && el.getAttribute('width') === '14' && el.getAttribute('height') === '12').map((el) => rel(el.getBoundingClientRect()));
+  const workEl = [...svg.querySelectorAll('rect')].find((r) => r.getAttribute('width') === '270' && r.getAttribute('height') === '48');
+  const workbox = workEl ? rel(workEl.getBoundingClientRect()) : null;
   return {
     step: Number(viz.getAttribute('data-animation-step')),
     phase: Number(viz.getAttribute('data-animation-phase')),
     final: Number(viz.getAttribute('data-animation-final-phase')),
     minFont: texts.length ? +Math.min(...texts.map((t) => t.size)).toFixed(2) : null,
+    phone: matchMedia('(max-width: 600px)').matches,
     clips,
+    focus,
+    frames,
+    workbox,
     texts: texts.map((t) => t.text),
+    tboxes: texts.map((t) => ({ text: t.text, l: t.l, r: t.r, t: t.t, b: t.b })),
   };
 })()`;
 
@@ -70,7 +85,7 @@ async function waitPhase(page, index, k) {
   while (Date.now() < end) {
     const s = await page.evaluate(read);
     if (s && !s.missing && s.step === index && s.phase === k) {
-      await sleep(250);
+      await sleep(420);
       const t = await page.evaluate(read);
       if (t && !t.missing && t.step === index && t.phase === k) return t;
     }
@@ -84,21 +99,47 @@ for (const width of [360, 390, 430]) views.push({ lang: 'zh', width, mobile: tru
 views.push({ lang: 'zh', width: 1440, mobile: false });
 views.push({ lang: 'en', width: 390, mobile: true });
 views.push({ lang: 'en', width: 1440, mobile: false });
+const onlyView = process.env.VIEW || '';
+const phases = (process.env.PHASES || '0,1,2,3,4,5,6').split(',').map(Number);
+
+// A focus stroke may contain a glyph or miss it, never cross it half-way.
+const contains = (o, i, tol = 0.5) => o.l <= i.l + tol && o.r >= i.r - tol && o.t <= i.t + tol && o.b >= i.b - tol;
+const overlaps = (a, c, tol = 0.5) => Math.min(a.r, c.r) - Math.max(a.l, c.l) > tol && Math.min(a.b, c.b) - Math.max(a.t, c.t) > tol;
+const focusProblems = (s) => {
+  const p = [];
+  if (!s.focus) return ['motion-focus missing'];
+  const f = s.focus;
+  for (const t of s.tboxes) {
+    if (!overlaps(f, t)) continue;
+    if (!contains(f, t)) p.push(`focus cuts text "${t.text.slice(0, 34)}"`);
+  }
+  if (s.phase === 0 && s.phone) {
+    if (s.frames.length !== 5) p.push(`${s.frames.length} PCM frames, want 5`);
+    s.frames.forEach((r, i) => { if (!contains(f, r)) p.push(`focus misses PCM frame ${i + 1}`); });
+    const label = s.tboxes.find((t) => /^PCM/.test(t.text));
+    if (!label) p.push('PCM label missing');
+    else if (!contains(f, label)) p.push('focus misses the PCM label');
+    if (s.workbox && !(f.b <= s.workbox.t - 0.4)) p.push(`focus bottom ${f.b.toFixed(1)} reaches the working box at ${s.workbox.t.toFixed(1)}`);
+  }
+  return p;
+};
 
 const browser = await launch({ width: 390, height: 844 });
 const keep = setInterval(() => {}, 1000);
 const cases = [];
 try {
   for (const v of views) {
+    if (onlyView && v.lang + '-' + v.width !== onlyView) continue;
     const page = await browser.tab({ width: v.width, height: 844, mobile: v.mobile });
     const url = `${base}/voxt/ch/meeting-live-and-final/?step=2`;
     await page.goto(url);
     await page.evaluate(`localStorage.setItem('lang','${v.lang}'); localStorage.setItem('deep','0')`);
     await page.goto(url);
-    for (let k = 0; k <= 6; k++) {
+    for (const k of phases) {
       const s = await waitPhase(page, 1, k);
       if (s && k === 6) writeFileSync(`${out}/s2-${v.lang}-${v.width}-final.png`, await page.screenshot());
-      cases.push({ lang: v.lang, width: v.width, phase: k, ok: !!s, minFont: s?.minFont ?? null, clips: s?.clips ?? null });
+      const focus = s ? focusProblems(s) : ['state missing'];
+      cases.push({ lang: v.lang, width: v.width, phase: k, ok: !!s, minFont: s?.minFont ?? null, clips: s?.clips ?? null, focus, focusBox: s?.focus ?? null });
     }
     await page.close();
   }
@@ -107,7 +148,7 @@ try {
   await browser.close();
 }
 
-const failures = cases.filter((c) => !c.ok || (c.clips && c.clips.length));
+const failures = cases.filter((c) => !c.ok || (c.clips && c.clips.length) || c.focus.length);
 writeFileSync(`${out}/report.json`, JSON.stringify({ cases }, null, 2));
-console.log(JSON.stringify({ failures: failures.length, of: cases.length, first: failures.slice(0, 4).map((c) => ({ lang: c.lang, width: c.width, phase: c.phase, clips: c.clips })) }, null, 2));
+console.log(JSON.stringify({ failures: failures.length, of: cases.length, first: failures.slice(0, 4).map((c) => ({ lang: c.lang, width: c.width, phase: c.phase, clips: c.clips, focus: c.focus })) }, null, 2));
 if (failures.length) process.exit(1);
