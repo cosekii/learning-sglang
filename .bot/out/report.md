@@ -18949,8 +18949,17 @@ Step 4／5 手机共用切分行（96／160）、柱高 ×0.6，Step 4 英文扫
 ### 2026-12-15 06:15 d · Voxt-161 Step 2 显示修复，并更正上一轮 VLM 记录
 
 - **记录更正（上一轮）**：`.bot/out/report.md` 上一轮总结把 VLM 读到的内容写成「Step 4 读出 8.5–8.8 停止区间」，但原始答案 `.bot/out/voxt04-phone-coldread/coldread.json:21` 只列 `8.7／8.8／8.75／10／300 ms／50 ms`，没有 8.5；其前后相比较（`coldread.json:22`）把 p2 扫描相说成已有两块、边界移动，与 `SpeechRecognitionRoutes.svelte` 的 p2 实际相不符，**记失败／不充分，不作 R6 证据**。R6 仍 unrun。评分卡同处已同步。
-- **单元**：队列下一项 **Voxt-161**（P1，Step 2 显示缺陷）。手机中文 390 px 的 `Silero VAD 在旁边单独跑。` 与 `循环` 徽标重叠（测得 ox 7.21、oy 3.42 CSS px），`300 秒上限…` 与 `循环` 重叠（ox 22、oy 3.06）。
+- **单元**：队列下一项 **Voxt-161**（P1，Step 2 显示缺陷）。手机中文 390 px 的 `Silero VAD 在旁边单独跑。` 与 `循环` 徽标重叠（测得 ox 7.21、oy 3.42 CSS px），`180 秒上限…` 与 `循环` 重叠（ox 22、oy 3.06）。
 - **改动（只动 Step 2 的焦点框与手机徽标位置）**：`MeetingSpeakerLabels.svelte` 的手机 `循环` 从 y=596 移到 **560**；手机 Step 2 末相焦点框从 `{15,360,270,200}` 收到 **180**，桌面末相焦点框从 `{20,360,680,80}` 收到高 **96**，让红框底边落在公式下、脚注上之间，不再穿公式或脚注。文字、字号、机制未动。
 - **证据**：`.bot/out/voxt161-s2/report.json`（4 case：英中 × 直开／前一步，phase 0 与终相各测；脚本按红框四条边 3 px 描边与可见字形求交，并查手机文字两两重叠，失败即非零退出）。本轮 `failures=0`：手机 phase 0／终相文字重叠从 2 条降到 **0**，红框边缘与字形交叠 **0**。截图 `s2-zh-390-direct-p0.png` 等。
 - **硬门（`BOOK=voxt`）**：`npm run build` **137 页**（lane 本地 `npm ci`）；`ONLY=14 transcript` **6 steps、0 flags**（transcript 无差分）；`ONLY=14 mobile` 360／390／430 **no layout breaks**；`ONLY=14 zh-check` all clear；`deep-check 14` ok；`ONLY=14 STEP=2 readability` **0 mechanical problem**。
 - **边界**：焦点框在 phase 0 的边缘交叠用当前 DOM 复测为 0；Step 6 `17.9%` 越出归 **Voxt-195**，不在本轮。Voxt-161 等协调复审再定关闭。dev server 已关。
+
+### 2026-12-15 06:25 d · Voxt-162 Step 4 并列同一网页区域的两个结果，并更正两条记录
+
+- **记录更正 ①**：上一轮把与 `循环` 重叠的脚注写成 `300 秒上限…`，实际是 **`180 秒上限…`**（`src/voxt/numbers.ts` 的 `VOXT_OMNI_START_TIMEOUT_S = 180`，渲染于 `MeetingSpeakerLabels.svelte:347`）。`.bot/out/report.md` 与 `memory/scores/inside-voxt/meeting-speaker-labels.md` 已改为 180；Voxt-04 的 `300 ms` 停顿是另一处，保持不动。
+- **记录更正 ②**：`.bot/out/voxt161-probe.mjs` 原先先 `waitFinal()` 再截图，却把图存成 `*-p0.png`，提交的 PNG 不是 phase 0 证据。现在用 `shotAtPhase()` 在 phase 0 当场截图并复核相位后存 `*-p0.png`，终相另存 `*-final.png`；本轮重新生成，`report.json` 仍 `failures=0`，p0 与 final 的 SHA 不同。旧文件“显示 phase 0”的说法作废。
+- **单元 Voxt-162（Step 4 同一 AXWebArea 的 secure input 反例）**：阶段上把网页区域的两个出口明确标成同一对象——英文 `same web area · secure input off → inserted`／`same web area · secure input on → secureInput`，中文 `一样网页区域 · secure input 关着 → 贴入`／`一样网页区域 · secure input 开着 → secureInput`；helper 路径那行仍写 `off or on → unknown → inserted`，与 deep 的源码说明一致（`TextIO.swift` 的 unchanged→unknown 不看 secure input，Go 的 unchanged 分支才按 secure input 返回 `ReasonSecureInput`）。deep 中英“图上是什么”同步写「一样的网页区域」。
+- **证据**：`.bot/out/voxt162-s4/report.json`（en-1440、zh-1440、zh-390 Step 4 终相，断言两条同对象出口都在，文字重叠 0、出界 0）、截图 `s4-en-1440.png`／`s4-zh-1440.png`／`s4-zh-390.png`。
+- **硬门（`BOOK=voxt`）**：`npm run build` **137 页**（lane 本地 `npm ci`）；`ONLY=7 transcript` **5 steps、0 flags**（step 4 文本已更新）；`ONLY=7 mobile` 360／390／430 no breaks；`ONLY=7 STEP=4 LANG=zh mobile` 通过；`ONLY=7 zh-check` all clear；`deep-check 7` ok；`ONLY=7 STEP=4 readability` **0 mechanical problem**。
+- **本地地址**：`http://localhost:4325/learning-sglang/voxt/ch/deliver-text-safely/?step=4`（dev server 本轮结束已关）。

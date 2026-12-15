@@ -28,6 +28,6 @@
 ## 2026-12-15 d · Voxt-161 Step 2 手机 `循环` 重叠与末相焦点框
 
 - 只动 Step 2 的显示几何：手机 `循环` 徽标 y 596→**560**；手机末相焦点框高 200→**180**，桌面末相焦点框高 80→**96**，让红框底边落在公式下、脚注上之间，不再穿公式或脚注。文字、字号、机制未动。
-- 修复前中文 390 px 有两条文字重叠：`Silero VAD 在旁边单独跑。` 与 `循环`（ox 7.21、oy 3.42 CSS px），`300 秒上限：旧服务没停，下一个也会启动` 与 `循环`（ox 22、oy 3.06）。修复后两相（phase 0 与终相）× 直开／前一步共 4 case，文字重叠 **0**，红框 3 px 边与字形交叠 **0**。
+- 修复前中文 390 px 有两条文字重叠：`Silero VAD 在旁边单独跑。` 与 `循环`（ox 7.21、oy 3.42 CSS px），`180 秒上限：旧服务没停，下一个也会启动` 与 `循环`（ox 22、oy 3.06）。修复后两相（phase 0 与终相）× 直开／前一步共 4 case，文字重叠 **0**，红框 3 px 边与字形交叠 **0**。
 - 证据 `.bot/out/voxt161-s2/report.json`（脚本 `.bot/out/voxt161-probe.mjs`，失败非零退出）。硬门 `BOOK=voxt`：build 137、`ONLY=14 transcript` 6 步 0 flag、`ONLY=14 mobile` 三宽 no breaks、`ONLY=14 zh-check` all clear、`deep-check 14` ok、`ONLY=14 STEP=2 readability` 0。
 - 未做：Step 6 `17.9%` 越出归 Voxt-195；桌面 phase 0 的边缘交叠用当前 DOM 复测为 0，但 Voxt-161 仍等协调复审定关闭；R6 视觉节奏未重评。

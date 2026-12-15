@@ -1,0 +1,41 @@
+{
+  "failures": 0,
+  "cases": [
+    {
+      "view": "en-1440",
+      "texts": [
+        "same · ordinary, secure input off → unconfirmed",
+        "same · ordinary, secure input on → secureInput",
+        "helper: web area, off or on → unknown → inserted",
+        "same web area · secure input off → inserted",
+        "same web area · secure input on → secureInput",
+        "secure input: an app guards its keys; ⌘V may miss"
+      ],
+      "problems": []
+    },
+    {
+      "view": "zh-1440",
+      "texts": [
+        "一样 · 普通框，secure input 关着 → 没确认",
+        "一样 · 普通框，secure input 开着 → secureInput",
+        "helper：网页区域，开或关 → unknown → 贴入",
+        "一样网页区域 · secure input 关着 → 贴入",
+        "一样网页区域 · secure input 开着 → secureInput",
+        "secure input：app 护着自己输入，⌘V 可能不来"
+      ],
+      "problems": []
+    },
+    {
+      "view": "zh-390",
+      "texts": [
+        "一样 · 普通框，secure input 关着 → 没确认",
+        "一样 · 普通框，secure input 开着 → secureInput",
+        "helper：网页区域，开或关 → unknown → 贴入",
+        "一样网页区域 · secure input 关着 → 贴入",
+        "一样网页区域 · secure input 开着 → secureInput",
+        "secure input：app 护着自己输入，⌘V 可能不来"
+      ],
+      "problems": []
+    }
+  ]
+}

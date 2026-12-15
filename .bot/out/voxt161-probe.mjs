@@ -28,6 +28,21 @@ const read = `(() => {
 })()`;
 async function waitPhase(p, idx, k){const end=Date.now()+20000;while(Date.now()<end){const s=await p.evaluate(read);if(s&&!s.missing&&s.step===idx&&s.phase===k){await sleep(800);const t=await p.evaluate(read);if(t&&t.step===idx&&t.phase===k)return t;}await sleep(50);}return null;}
 async function waitFinal(p, idx){const end=Date.now()+20000;while(Date.now()<end){const s=await p.evaluate(read);if(s&&!s.missing&&s.step===idx&&s.phase===s.finalPhase){await sleep(500);const t=await p.evaluate(read);if(t&&t.step===idx&&t.phase===t.finalPhase)return t;}await sleep(50);}return null;}
+async function shotAtPhase(p, idx, k, path, attempts = 8) {
+  for (let a = 0; a < attempts; a++) {
+    const end = Date.now() + 20000;
+    let found = false;
+    while (Date.now() < end && !found) {
+      const s = await p.evaluate(read);
+      if (s && !s.missing && s.step === idx && s.phase === k) found = true; else await sleep(25);
+    }
+    if (!found) return false;
+    const png = await p.screenshot();
+    const after = await p.evaluate(read);
+    if (after && after.step === idx && after.phase === k) { writeFileSync(path, png); return true; }
+  }
+  return false;
+}
 const b=await launch({width:1440,height:900});const cases=[];let failures=0;
 try{
  for(const view of [{lang:'en',w:1440,phone:false},{lang:'zh',w:390,phone:true}]){
@@ -36,14 +51,18 @@ try{
    const u=`${base}/voxt/ch/meeting-speaker-labels/?step=2`;
    await p.goto(u);await p.evaluate(`localStorage.setItem('lang','${view.lang}');localStorage.setItem('deep','0')`);
    if(entry==='direct'){await p.goto(u);}else{await p.goto(`${base}/voxt/ch/meeting-speaker-labels/?step=1`);await sleep(1000);await p.press('ArrowRight');}
-   const p0=await waitPhase(p,1,0); const fin=await waitFinal(p,1);
+   const p0=await waitPhase(p,1,0);
+   const p0shot=await shotAtPhase(p,1,0,`${out}/s2-${view.lang}-${view.w}-${entry}-p0.png`);
+   const fin=await waitFinal(p,1);
+   const finShot=await shotAtPhase(p,1,fin?fin.finalPhase:4,`${out}/s2-${view.lang}-${view.w}-${entry}-final.png`);
    const problems=[];
    if(!p0) problems.push('phase 0 missing');
    else { if(p0.edgeHits.length) problems.push('focus ring crosses glyphs at phase 0: '+JSON.stringify(p0.edgeHits.slice(0,3))); if(p0.overlaps.length) problems.push('text overlap at phase 0: '+JSON.stringify(p0.overlaps.slice(0,3))); }
    if(!fin) problems.push('final phase missing');
    else { if(fin.edgeHits.length) problems.push('focus ring crosses glyphs at final: '+JSON.stringify(fin.edgeHits.slice(0,3))); if(fin.overlaps.length) problems.push('text overlap at final: '+JSON.stringify(fin.overlaps.slice(0,3))); }
+   if(!p0shot) problems.push('could not capture a phase-0 screenshot');
+   if(!finShot) problems.push('could not capture a final-phase screenshot');
    if(problems.length) failures++;
-   writeFileSync(`${out}/s2-${view.lang}-${view.w}-${entry}-p0.png`, await p.screenshot());
    cases.push({view:view.lang+'-'+view.w,entry,phase0:p0&&{edgeHits:p0.edgeHits,overlaps:p0.overlaps},final:fin&&{edgeHits:fin.edgeHits,overlaps:fin.overlaps},problems});
    await p.close();
   }

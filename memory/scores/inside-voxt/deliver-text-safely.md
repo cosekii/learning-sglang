@@ -60,3 +60,9 @@
 - 中英本章 `mobile`（360/390/430）：无布局断裂
 - 中文逐步字号 `mobile`（1–5）：全部通过
 - `git diff --check`：通过
+
+## 2026-12-15 d · Voxt-162 Step 4：同一 AXWebArea 的两个 secure input 出口
+
+- 只改 Step 4 出口文字，把网页区域的两条结果明确成同一对象：`same web area · secure input off → inserted` / `same web area · secure input on → secureInput`（中文 `一样网页区域 · secure input 关着 → 贴入` / `开着 → secureInput`）。helper 路径仍是 `off or on → unknown → inserted`，与 deep 的源码说明一致：`TextIO.swift` 的 unchanged→unknown 不看 secure input，Go 的 unchanged 分支才按 secure input 返回 `ReasonSecureInput`。deep 中英“图上是什么”同步写「一样的网页区域」。
+- 证据 `.bot/out/voxt162-s4/report.json`（en-1440、zh-1440、zh-390 终相断言两条出口都在，重叠 0、出界 0）。硬门 `BOOK=voxt`：build 137、`ONLY=7 transcript` 5 步 0 flag、`ONLY=7 mobile` 三宽 no breaks、`ONLY=7 STEP=4 LANG=zh` 通过、`zh-check` all clear、`deep-check 7` ok、`ONLY=7 STEP=4 readability` 0。
+- 边界：R6／#4／#5 的视觉节奏与真人冷读仍未评；Voxt-162 等协调复审再定关闭。

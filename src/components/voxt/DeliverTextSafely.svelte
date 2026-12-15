@@ -329,8 +329,8 @@
               <text x="20" y="186" class="tag">{t('same · ordinary, secure input on → secureInput', '一样 · 普通框，secure input 开着 → secureInput')}</text>
               <text x="20" y="200" class="tag">{t('helper: web area, off or on → unknown → inserted', 'helper：网页区域，开或关 → unknown → 贴入')}</text>
               <text x="20" y="214" class="tag">{t('Go only · direct input; current helper can\'t reach', 'Go 专用：直接输入，当前 helper 到不了')}</text>
-              <text x="20" y="228" class="tag">{t('web area, secure input off → inserted', '网页区域，secure input 关着 → 贴入')}</text>
-              <text x="20" y="242" class="tag">{t('web area, secure input on → secureInput', '网页区域，secure input 开着 → secureInput')}</text>
+              <text x="20" y="228" class="tag">{t('same web area · secure input off → inserted', '一样网页区域 · secure input 关着 → 贴入')}</text>
+              <text x="20" y="242" class="tag">{t('same web area · secure input on → secureInput', '一样网页区域 · secure input 开着 → secureInput')}</text>
               <text x="20" y="256" class="tag">{t('secure input: an app guards its keys; ⌘V may miss', 'secure input：app 护着自己输入，⌘V 可能不来')}</text>
               <text x="20" y="270" class="tag">{t('cannot read → inserted', '读不出 → 按贴入')}</text>
               <text x="20" y="284" class="mono">{t('check waits up to', '最多等')} {VOXT_DELIVER_VERIFY_MS} ms</text>
@@ -339,8 +339,8 @@
               <text x="20" y="325" class="tag">{t('same · ordinary, secure input on → secureInput', '一样 · 普通框，secure input 开着 → secureInput')}</text>
               <text x="20" y="344" class="tag">{t('helper: web area, off or on → unknown → inserted', 'helper：网页区域，开或关 → unknown → 贴入')}</text>
               <text x="20" y="363" class="tag">{t('Go only · direct input; current helper can\'t reach', 'Go 专用：直接输入，当前 helper 到不了')}</text>
-              <text x="20" y="382" class="tag">{t('web area, secure input off → inserted', '网页区域，secure input 关着 → 贴入')}</text>
-              <text x="20" y="401" class="tag">{t('web area, secure input on → secureInput', '网页区域，secure input 开着 → secureInput')}</text>
+              <text x="20" y="382" class="tag">{t('same web area · secure input off → inserted', '一样网页区域 · secure input 关着 → 贴入')}</text>
+              <text x="20" y="401" class="tag">{t('same web area · secure input on → secureInput', '一样网页区域 · secure input 开着 → secureInput')}</text>
               <text x="20" y="420" class="tag">{t('secure input: an app guards its keys; ⌘V may miss', 'secure input：app 护着自己输入，⌘V 可能不来')}</text>
               <text x="20" y="439" class="tag">{t('cannot read → inserted', '读不出 → 按贴入')}</text>
               <text x="20" y="458" class="mono">{t('check waits up to', '最多等')} {VOXT_DELIVER_VERIFY_MS} ms</text>
