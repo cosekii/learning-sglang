@@ -19415,3 +19415,19 @@ build 137、transcript 同 SHA、mobile×2、readability、deep-check、zh-check
 第 5 步评分恢复（R1–R6 全 2、非视觉 20/20），#10 依据 `decide.go:185-241`；视觉 #4／#5 仍 NO-GO，Voxt-185 保持开放。
 build 137、transcript 同 SHA `060164be…`、mobile×2、readability、deep-check、zh-check、coverage 全过。
 未跑 PNG 目检与真实儿童冷读；已推 `origin/tutorials`；下一单元 Voxt-186。
+
+### 2026-12-15 14:20 d · Voxt-186（第 19 章第 5 步：会话标题只保留一个身份）
+
+- **起点与单元**：HEAD＝`e795de5a`，工作树干净。Voxt-185 已由协调关闭（21:00 复审），按 owner rule 取本书最老合格开放 P1＝**Voxt-186**（answer-cards-and-sessions Step 5，phase 3 同屏出现 `Ann reply` 与 `Tuesday reply` 两个回复标题；更老的 185 已关，187／189 的修复材料已推未审，175／211／212 是 P2）。只改本章第 5 步的舞台、ARIA、双语 deep、MDX 出处段和生成 transcript，不改其他步、其他章或第 1 本。
+- **改了什么（同一身份链）**：阶段 0 标签显示指令开头 `1 reply to Ann abo…`；阶段 1–2 换成自动标题 `1 Tuesday reply ✕`（模型概括行的 `→ "Tuesday reply"` 由此而来）；阶段 3 双击后标签变成空输入框，自动标题 `Tuesday reply` 以灰色留在框里当占位并带强调色光标；阶段 4 打出的名字 `Ann reply (your name)`／`Ann reply（你起的名字）` 明确标成「你起的名字」，替换占位、不是第二个标题。桌面与手机同一顺序；ARIA 写明「占位是自动标题、填进去的是你的名字」；双语 deep 的 `On the stage`、代码段和 MDX 构造说明都点名 `Ann reply` 是打上去的名字。舞台文字给标签文本加了 `data-title-chip` 状态钩子供探针读取。
+- **评分（本步，作者材料）**：R1 复述＝「会话先用第一条指令的开头当标题，模型再概括几个词换上去；双击可以改成自己的名字，改过的名字不会被换掉。」R2 不新增概念（R2 只讲标题一件事，`Ann reply` 现在有「你的名字」标签）；R4 caption 未改（英文 2 句）；R5 无新数字；**文本 R1–R5 10/10、R6 2/2**（两态：标签从占位变名字、模型行保留来源）；原十二项 **#4／#5 仍 NO-GO（无图像输入，未目视）**，不记 12/12 或 24/24。事件：自动标题与用户名字不再互相否定，`session_slots.go:30-33`（名字显示在标题位置）与 `session_title.go:89-90`（双击改名、空回车回自动标题）支持该顺序。
+- **证据**：`.bot/out/voxt186-step5-audit.mjs` → `.bot/out/voxt186-step5-audit/states.json`，覆盖英中桌面、英中 390 × `?step=5` 直接进入／`?step=4` 按 → 两条入口 × 相位 0–4，共 **40 状态、40 张 PNG、`failures=[]`**。逐相断言：标签 kind = head／auto／placeholder／name，phase<4 不出现名字标签，phase 3 占位为灰色且与自动标题颜色不同、caret 为强调色，phase 4 出现 `Ann reply` 且带名字标注；模型概括行在 phase≥1 保留答案来源。最低可见 SVG 字 **桌面 10.131／10.851、手机 11.0 CSS px**；40 状态均 0 文字重叠、0 出界、页面横溢 0。
+- **机械门（dev 4342）**：`npm run build` **137 页**；`BOOK=voxt ONLY=19 transcript` 两次同 md5 `9554d38e33a84dde618d29f36805c987`（6 步、0 flag）；`readability` 第 5 步 0 mechanical problem；`deep-check 19` ok；`zh-check 19` all clear；`ONLY=19 mobile` 与 `ONLY=19 STEP=5 LANG=zh mobile` 均 no layout breaks。
+- **未闭合／边界**：本模型无图像输入，PNG 只作协调实读材料，视觉 #4／#5 未验收；真实儿童冷读、真实 Voxt 未跑。**既有显示问题（不属本 finding，未改）**：手机第 5 步 `controls` 底边英 390 为 **1455.8**、中 390 为 **1409.7** px，超过 844；原因是本章该步手机 `viewBox` 高 846 按宽度放大后舞台本身已约 1009 px，元素与高度本单元未动，协调若要按手机首屏预算处理应另开 P2。
+- **下一单元**：**Voxt-190**（logs-tests-and-evaluation Steps 2–3 只有总账、没有样本过程）；187／189 的修复材料已推未审，保持原样，不重复返工。
+
+**本轮总结（≤5 行）**：d 做 Voxt-186：第 19 章第 5 步的会话标签改成一个身份——开头→自动标题 `Tuesday reply`→灰色占位加光标→你打的名字 `Ann reply（your name）`。
+双语 deep、ARIA、MDX 与 transcript 同步点名名字是打上去的、占位是自动标题；不再出现两个回复标题。
+探针 8 组合（英中桌面＋英中 390 × 直接/上一步）× 5 相位＝40 状态、40 PNG、`failures=[]`；最低字 10.131／11.0，0 重叠 0 出界。
+build 137、双跑 transcript 同 md5 `9554d38e`、readability／deep-check 19／zh-check 19／mobile×2 全过；手机 controls 首屏越界是既有问题，已记录未改。
+已推 `origin/tutorials`；未跑 PNG 目检与真实儿童冷读；dev server 已关；下一单元 Voxt-190。
