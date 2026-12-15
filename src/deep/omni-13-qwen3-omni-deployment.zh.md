@@ -262,47 +262,57 @@ $$
 
 下一步对照 checkpoint 精度。第 10 步随后沿用这里的 32,768 token 上限，先检查两种 checkpoint，再开始 A/B 计时。
 
-## 第 6 步 · bit 变少，文档估计变小
+## 第 6 步 · 量化范围，不是显存总账
 
-> **一句话：** BF16、FP8 和 INT4 的文档估计约为 60、40、30 GB。
+> **一句话：** 表中列出每个组件的参数量和 checkpoint 量化哪些权重，不把这些 bit 数换成 GB 总账。
 
 ### 图上是什么
 
-- 精度是保存一个权重所用的 bit 数。权重是模型保存的一个数，一个 bit 是一个 0 或 1。
-- 三根蓝柱用同一比例画单卡 H100/H20 章节里约 60、40、30 GB 的估计。来源没有定义它量的是权重本身、加载的 stages、运行峰值还是整个服务器，因此不能当成实测单卡预算。
-- 算式写出 `40 ÷ 60 ≈ 67%` 和 `30 ÷ 60 = 50%`：桌面放在柱子下方，手机放在各自那一行。另一行说明其他数据和未量化部分也占显存，所以不能只按 bit 数算出这些 GB。
+- 权重是模型保存的一个数，一个 bit 是一个 0 或 1。`P` 是四舍五入后的权重个数，台上直接标明来源是 Learning SGLang 第 19 章第 1 步。BF16 下每个组件都是 16 bit。
+- 先出现组件行，再出现 FP8 列：thinker 和 talker 的选定权重用 8 bit，声音 encoder、图像 encoder 和 code2wav 被排除，仍是 16 bit。另一行范围记录用大白话列出输出、每个 token 的数列（embeddings）、数值缩放（归一化）和 gate。gate 选择一个小型子网络，在 INT4 下保持 16-bit float；这行其他 tensor 仍是 BF16，所以 INT4 格写「gate：float；其余：BF16」。最后出现 INT4 列：只有 thinker 层用 4 bit；talker、两个 encoder 和 code2wav 仍用 16 bit BF16。
+- 下一相进一步把 INT4 限定为 `thinker.model.layers`，每组 128 个权重，`mlp.gate` 仍用 16 bit。表中因此没有把 30.5B 个 thinker 参数全说成 INT4。
+- 再下一相在桌面重复第 5 步的 BF16 thinker KV 结构：`48 × 4 × 128 × 2 × 2 B = 每 token 98,304 B`。手机不重复算式，直接写 KV 和工作显存是分开的运行预算。工作显存是模型运行时使用的临时空间，所以本表没有 GB 总账。
+- 两种布局都用 `30.5B ≈ 9 × 3.3B` 说明两个较大参数量的相对大小。桌面在末行保留判断边界，手机把「无总账或赢家」写进标题。这里没有实测的精度赢家。第 10 步仍分别检查显存、readiness、输出质量并做本地 A/B。
 
+### 公式与符号
 
-### 公式
+$$B_w^{\mathrm{nominal}}=\frac{p_w}{8}$$
 
-$$
-M_r=\frac{M_p}{M_{BF16}}\times100\%
-$$
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $p_w$ | 一个选定权重使用的 bit 数 | BF16 为 16，FP8 选定权重为 8，INT4 选定权重为 4 |
+| $B_w^{\mathrm{nominal}}$ | 同一个选定权重的标称载荷字节数，不含 scales、打包和其他 metadata | 只作单位换算 |
 
-| 符号 | 是什么 | 大小 | 从哪来 |
-|---|---|---:|---|
-| $M_r$ | 相对 BF16 的估计显存 | 百分比 | 本步 |
-| $M_p$ | 一种精度的估计显存 | 60、40 或 30 GB | Qwen 教程文档 |
-| $M_{BF16}$ | BF16 的估计显存 | 60 GB | Qwen 教程文档 |
+这个公式只换算一个选定权重的标称载荷。量化 scales、打包和其他 metadata 不在这项换算里。公式不对组件、加载的 stage 或正在运行的服务器求和。
 
 ### 代入图上的数
 
-- FP8：`40 ÷ 60 × 100% ≈ 67%`，约比 BF16 少三分之一。
-- INT4：`30 ÷ 60 × 100% = 50%`，约比 BF16 少一半。
+| 组件 | 参数量（四舍五入） | BF16 | 原生 FP8 | AutoRound INT4 |
+|---|---:|---:|---:|---:|
+| thinker，包括输出层 | 30.5B | 16 | 选定权重 8 bit | 仅 transformer 层 4 bit |
+| talker＋code predictor | 3.3B | 16 | 选定权重 8 bit | 16，BF16 |
+| 输出、每个 token 的数列（embeddings）、数值缩放（归一化）和 `mlp.gate`（选择小型子网络） | 已含在上面两行 | 16 | 16，排除 | gate：16-bit float；其他 tensor：BF16 |
+| 声音 encoder | 0.65B | 16 | 16，排除 | 16，BF16 |
+| 图像 encoder | 0.54B | 16 | 16，排除 | 16，BF16 |
+| code2wav | 0.22B | 16 | 16，排除 | 16，BF16 |
 
-这些比值来自近似值。
+一个参数就是一个保存的权重。四舍五入后的参数量来自 `OMNI_PARAMS_B`，Learning SGLang 第 19 章第 1 步按 checkpoint tensor 形状数出这些值。台上也写出 `30.5B ≈ 9 × 3.3B`。桌面上的 BF16 thinker KV 例子仍是 `48 × 4 × 128 × 2 × 2 B = 每 token 98,304 B`；手机保留分开预算的说明，不重复这个算式。这是 BF16 的结构，不代表其他 checkpoint 的 KV 或总显存。
+
+### 图外推导
+
+标称载荷换算得到：一个 BF16 权重是 `16 ÷ 8 = 2 B`，一个 FP8 选定权重是 `8 ÷ 8 = 1 B`，一个 INT4 选定权重是 `4 ÷ 8 = 0.5 B`。量化 scales、打包和其他 metadata 不在这项换算里，这些值也没有求和。
+
+FP8 checkpoint 的 `quantization_config.ignored_layers` 排除了 `thinker.visual`、`thinker.audio_tower`、`code2wav`、`lm_head`、layernorms、`mlp.gate`、`_norm`、`embed_tokens` 和 `codec_embedding`。INT4 checkpoint 设置 `block_name_to_quantize: "thinker.model.layers"` 和 `group_size: 128`；它的 `extra_config` 让 `mlp.gate` 保持 16 bit 浮点数。这些例外说明表中为什么写选定权重，而不是整个组件。
 
 ### 边界与出处
 
-图外的细节：INT4 每 128 个权重分成一组。它的估计值相对 FP8 是 `30 ÷ 40 × 100% = 75%`，即少 25%。这些内容没有画在本步舞台上。
+教程文档给出约 60、40、30 GB，却没有说明这些值是权重本身、加载的 stages、运行峰值还是整个服务器。本章不拿它们做预算或精度推荐（`docs/cookbook/qwen3_omni.md:181-200`）。BF16 仍是默认值，原生 FP8 使用 checkpoint 自带的精度配置，不靠 `--dtype fp8` 选择（`docs/cookbook/qwen3_omni.md:153-169`；`sglang_omni/models/weight_loader.py:19-42`）。兼容矩阵不变（`docs/cookbook/qwen3_omni.md:25-44`）。
 
-图外的 stage 边界：BF16 把 thinker 和 talker AR 加载为 BF16。FP8 checkpoint 把这两个 AR stage 加载为 FP8。INT4 checkpoint 对 thinker 的 transformer 层做 4 bit 量化；talker AR 和 code2wav 仍用 BF16。教程文档在 INT4 行明确写出 code2wav 使用 BF16；实现也在省略 code2wav `dtype` 时默认使用 BF16。
-
-BF16 是默认值。FP8 checkpoint 自带精度配置，`--dtype fp8` 不是选择机制（`docs/cookbook/qwen3_omni.md:153-169`；`sglang_omni/models/weight_loader.py:19-42`）。INT4 的 stage 边界与估计见 `docs/cookbook/qwen3_omni.md:181-200`。code2wav 的默认 dtype 见 `components/code2wav_scheduler.py:146-154,1230-1260` 和 `sglang_omni/models/weight_loader.py:19-26`。本步和第 7、8 步用 `components/` 缩写 sglang_omni/models/qwen3_omni/components/。兼容矩阵允许三种精度用于纯文字输出、thinker/talker 分卡的 TP1 或 TP2，以及同卡 TP1（`docs/cookbook/qwen3_omni.md:25-44`）。本章不声称本地显存、速度或准确率测量。
+量化范围来自固定的 [FP8 checkpoint 配置](https://huggingface.co/marksverdhei/Qwen3-Omni-30B-A3B-FP8/blob/042db39a102171d5994b72ab717fade92e80061a/config.json)和 [INT4 checkpoint 配置](https://huggingface.co/Intel/Qwen3-Omni-30B-A3B-Instruct-int4-AutoRound/blob/c3ef7bbf0b9d866866136c1d08b6314d27f7e151/config.json)。本章没有本地显存、速度或输出质量测量。
 
 ### 接下来
 
-选好 checkpoint 和布局后，更多同时到来的语音请求可能需要另一对 talker 和 code2wav，而不是换精度。
+第 7 步改的是容量，不是精度：replica2 增加一对 talker 和 code2wav，每个 talker 仍有 32 个请求的运行上限。
 
 ## 第 7 步 · 增加一对语音副本
 
@@ -491,7 +501,7 @@ BF16 数字是构造下限，不是实测占用。请求余量也不是实测剩
 
 这是由 H200/TP2 证据构造的 TP1 起步假设，不是实测得出的最优方案。INT4 不在首轮 A/B 里，本章既没有否定它，也没有声称测过它。先把 context 上限设为 32,768，分别解析 A 和 B 的配置。A 使用默认 BF16 checkpoint，B 使用原生 FP8 checkpoint。两边分别检查显存并运行 readiness，都通过后才开始计时。
 
-第 5 步只证明 BF16 的构造下限能装进一卡。第 6 步约 40 GB 的 FP8 数值没有说明量的是什么，不能用来证明 FP8 能装进一卡。FP8 和 BF16 一样，需要自己的解析后显存检查和 HTTP 200。舞台没有声称这些检查已经运行。
+第 5 步只证明 BF16 的构造下限能装进一卡。第 6 步不提供 FP8 总显存估计，不能用来证明 FP8 能装进一卡。FP8 和 BF16 一样，需要自己的解析后显存检查和 HTTP 200。舞台没有声称这些检查已经运行。
 
 两边都通过后，固定起步摆卡、context 上限和第 9 步的其他控制条件，以目标并发 8 进行比较。只测 `c = 8` 时，重复五次就是每组五次运行。图外做法：随仓库脚本汇总首音中位数、p95 和 p99。本步图上的 p90 要另算，分别在每组的 `c = 8` 结果里，对成功流式请求中非空的 `per_request.audio_ttfp_s` 调用 `numpy.percentile(..., 90)`（`benchmarks/metrics/performance.py:219-223,480`）。首音、总耗时和听者结果分别保留；输出质量检查在 generate-only sweep 之外另做。比较所有记录后，再保留 BF16 或改用 FP8；显存或质量可能比首音收益更重要。之后改其他任何选择都要重新比较。
 

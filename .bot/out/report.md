@@ -1,3 +1,19 @@
+## lane k1 · 2026-12-15 03:35 · Omni-143 Ch.13 Step 6：用量化范围表取代含义不明的 GB 柱
+
+- **起点与范围**：HEAD＝`85a922ae`，工作树干净。按 reviewer 指定的下一项取 **Omni-143**，只改 Ch.13 Step 6、Step 10 的 FP8 名称和双语证据边界，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语 MDX、生成 transcript、评分卡和本报告。类型为「修旧」，Omni-143 保持开放，下一合格 P1 为 Omni-144。
+- **表格取代柱子**：删除 BF16≈60、FP8≈40、INT4≈30 GB 及派生比例和常量。六行表格列出 thinker 30.5B、talker＋code predictor 3.3B、两个 encoder 和 code2wav 的参数量与 FP8／INT4 范围；独立范围行用大白话说明输出、每个 token 的数列、数值缩放和 gate 的排除项。`30.5B ≈ 9 × 3.3B` 给出相对大小，来源写全 `Learning SGLang Ch. 19 Step 1`。
+- **精度和证据边界**：INT4 只量化 thinker 层，talker 和 code2wav 仍用 BF16；gate 写 `float`、其他 tensor 写 BF16，不再称混合格式。相位依次揭示组件、FP8、INT4 范围、KV／工作显存与大小比较。Step 10 改为 `native FP8 checkpoint`，仍分别查显存和 readiness，再做本地 A/B，保留质量证据和 `no measured winner yet`。双语 deep 的 `p_w ÷ 8` 只表示标称载荷，明确不含 scales、打包和 metadata。60/40/30 仅留在出处中，作为不用于预算或推荐的含义不明数字。
+- **独立冷审整改**：general reviewer 首轮 **NO-GO**，指出 Step 10 全 checkpoint 误读、FP8 排除项、首次定义、标称载荷和中文术语问题；后续又指出 gate 格式、全书名、范围内白话、数量直觉和相位拥挤。全部修复后，同一 reviewer 终审 **GO**，Step 6 易读 **12/12**、原十二项 **23/24**、内容洞 **0**，Step 5→6→7 和 Step 6→10 接缝通过。R1 为「BF16 每个权重用 16 bit；INT4 只压 thinker 层，talker 和 code2wav 仍用 16 bit。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵与显示证据**：`.bot/out/omni143-audit.mjs` 为 **11 个动画入口、44 个逐相状态＋2 个 reduced 状态，M=1／S=0／F=0／X=0，failures=[]**。覆盖英中桌面、英中 360／390／430 px、direct／previous，核对六行记录、相位分离、ARIA、文字几何、字号与手机纵向预算；最低 **10.32625 CSS px**，手机 controls 最大底边 **840.59375 < 844**。双语桌面及三宽抽屉共 **8 个状态**，焦点、展开、document／drawer／KaTeX／table 横溢检查全过。机械最终显示洞 **0**。
+- **硬门**：build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `a023764bd3cfcd75934823bf4c12bc6589dbe22f50e40cbc296a94a179efcf7e`；Step 6 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；本章英文及 Step 6 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni143/s6-zh-390-final.png`，同目录有英文桌面首末相和双语抽屉图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。检查使用本树 4934 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-143 的 Ch.13 Step 6，用组件参数量和量化范围表取代含义不明的 GB 柱。
+独立 reviewer 终审 GO，12/12、23/24、0 内容洞；44 个逐相状态、2 个 reduced 和 8 个抽屉状态零失败。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；机械最终显示洞 0。
+截图 `.bot/out/omni143/s6-zh-390-final.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一合格 P1 为 Omni-144；本地页 `http://localhost:4934/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-15 02:40 · Omni-142 Ch.10 Step 2：图外 replay 限制退出本步数字账
 
 - **起点与范围**：HEAD＝`15b6c043`，工作树干净。按 direction 保留 Omni-139～141 未审材料且不插做 Omni-160；当前尚无 Omni-161 finding，因此接续上一轮指定的 **Omni-142**。只改 Ch.10 Step 2 双语 deep，不改舞台、其他步、其他书或 `.bot/memory/`。改动为本章双语 deep、评分卡和本报告；transcript 重生成但内容不变。类型为「修旧」，Omni-142 保持开放，下一合格 P1 为 Omni-143。

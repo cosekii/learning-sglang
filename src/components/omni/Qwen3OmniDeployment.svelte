@@ -5,6 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
+  import { OMNI_PARAMS_B } from '../../numbers';
   import {
     QWEN_SESSION_STAGE_PROCESSES,
     QWEN_SESSION_STAGE_COUNT,
@@ -48,11 +49,7 @@
     QWEN_BF16_BITS_PER_WEIGHT,
     QWEN_FP8_BITS_PER_WEIGHT,
     QWEN_INT4_BITS_PER_WEIGHT,
-    QWEN_BF16_ESTIMATED_MEMORY_GB,
-    QWEN_FP8_ESTIMATED_MEMORY_GB,
-    QWEN_INT4_ESTIMATED_MEMORY_GB,
-    QWEN_FP8_MEMORY_OF_BF16_PERCENT,
-    QWEN_INT4_MEMORY_OF_BF16_PERCENT,
+    QWEN_INT4_GROUP_SIZE,
     QWEN_SPEECH_REPLICA2_COUNT,
     QWEN_TALKER_MAX_RUNNING_REQUESTS,
     QWEN_REPLICA2_CODEC_STATE_SLOTS,
@@ -115,8 +112,8 @@
     caption: `Constructed lower bound: ${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(1)} − ${QWEN_VIDEO_TEST_CARD_GB} = ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB over; two-GPU default does not fit. Capping context at ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} leaves ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB and ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB free.`,
     captionZh: `构造下限：${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(1)} − ${QWEN_VIDEO_TEST_CARD_GB} = ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB，默认两卡仍超出。context 降到 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} 后得到 ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB，空余 ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB。`,
   }, {
-    caption: "Precision is the bits used to store each weight. INT4's estimate is half BF16's: 30 versus 60 GB.",
-    captionZh: '精度是保存每个权重所用的 bit 数。INT4 的估计是 30 GB，约为 BF16 60 GB 的一半。',
+    caption: 'BF16 uses 16 bits. INT4 quantizes only thinker layers; talker and code2wav stay BF16.',
+    captionZh: 'BF16 用 16 bit。INT4 只量化 thinker 层；talker 和 code2wav 仍用 BF16。',
   }, {
     caption: 'Replica2 adds a second talker and code2wav pair. Each talker keeps its 32-request running cap.',
     captionZh: 'replica2 增加第二对 talker 和 code2wav。每个 talker 仍最多同时处理 32 个请求。',
@@ -167,10 +164,13 @@
     'outside fractions': { en: 'no declared stage content · not measured free memory', zh: '没有 stage 申报内容 · 不是实测空闲显存', phoneName: 'outside', phoneEn: 'undeclared · not measured free', phoneZh: '未申报 · 不是实测空闲' },
   };
   const budgetX = (index: number, width: number, segments = budgetSegments) => segments.slice(0, index).reduce((sum, segment) => sum + segment.percent, 0) * width / 100;
-  const precisionOptions = [
-    { name: 'BF16', bits: QWEN_BF16_BITS_PER_WEIGHT, memory: QWEN_BF16_ESTIMATED_MEMORY_GB, ratio: 100 },
-    { name: 'FP8', bits: QWEN_FP8_BITS_PER_WEIGHT, memory: QWEN_FP8_ESTIMATED_MEMORY_GB, ratio: QWEN_FP8_MEMORY_OF_BF16_PERCENT },
-    { name: 'INT4', bits: QWEN_INT4_BITS_PER_WEIGHT, memory: QWEN_INT4_ESTIMATED_MEMORY_GB, ratio: QWEN_INT4_MEMORY_OF_BF16_PERCENT },
+  const precisionComponents = [
+    { name: 'thinker + output layer', nameZh: 'thinker＋输出层', phoneName: 'thinker + output', phoneNameZh: 'thinker＋输出', params: OMNI_PARAMS_B.thinker, fp8: 'selected', fp8Zh: '选定权重', int4: 'thinker layers*', int4Zh: 'thinker 层*' },
+    { name: 'talker + code predictor', nameZh: 'talker＋code predictor', phoneName: 'talker + predictor', phoneNameZh: 'talker＋predictor', params: OMNI_PARAMS_B.talker, fp8: 'selected', fp8Zh: '选定权重', int4: 'BF16', int4Zh: 'BF16' },
+    { name: 'output + per-token number lists + number rescaling + gate', nameZh: '输出＋每个 token 的数列＋数值缩放＋gate', phoneName: 'output + per-token number lists + number rescaling + gate', phoneNameZh: '输出＋每个 token 的数列＋数值缩放＋gate', params: null, fp8: 'excluded', fp8Zh: '未量化', int4: 'mixed', int4Zh: '混合格式' },
+    { name: 'audio encoder', nameZh: '声音 encoder', phoneName: 'audio encoder', phoneNameZh: '声音 encoder', params: OMNI_PARAMS_B.audio, fp8: 'excluded', fp8Zh: '未量化', int4: 'BF16', int4Zh: 'BF16' },
+    { name: 'image encoder', nameZh: '图像 encoder', phoneName: 'image encoder', phoneNameZh: '图像 encoder', params: OMNI_PARAMS_B.vision, fp8: 'excluded', fp8Zh: '未量化', int4: 'BF16', int4Zh: 'BF16' },
+    { name: 'code2wav', nameZh: 'code2wav', phoneName: 'code2wav', phoneNameZh: 'code2wav', params: OMNI_PARAMS_B.code2wav, fp8: 'excluded', fp8Zh: '未量化', int4: 'BF16', int4Zh: 'BF16' },
   ];
   const isCpuStage = (name: string) => name === 'preprocessing' || name === 'decode';
   const speechGpu0 = QWEN_SPEECH_DEFAULT_STAGE_PROCESSES.filter((stage) => stage.gpu === 0);
@@ -290,7 +290,7 @@
   ];
 
   // Each scene builds its own objects and numbers, then holds the finished state.
-  const PHASE_COUNTS = [7, 5, 6, 3, 5, 3, 3, 8, 8, 7];
+  const PHASE_COUNTS = [7, 5, 6, 3, 5, 4, 3, 8, 8, 7];
   const PHASE_MS = 1100, REST_MS = 2500;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -643,32 +643,48 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Learning SGLang Ch. 19 Step 4: previous ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · PR #2735: current default ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')}`, `Learning SGLang 第 19 章第 4 步：旧例 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · PR #2735：当前默认 ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')}`)}</text>
         {/if}
       {:else if step === 5}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '3/5 · PRECISION AND MEMORY' : '3 of 5 · PRECISION AND MEMORY', '3/5 · 精度与显存估计')}</text>
-        <text x={phone ? 15 : 20} y="49" class="tag">precision = {t('bits used to store each weight', '保存每个权重所用的 bit 数')}</text>
-        <text x={phone ? 15 : 20} y="72" class="tag">{phone ? t('weight = saved model number · bit = 0 or 1', '权重 = 模型保存的数 · bit = 0 或 1') : t('weight = one saved model number · bit = one 0-or-1 digit', '权重 = 模型保存的一个数 · bit = 一个 0 或 1')}</text>
-        <text x={phone ? 15 : 20} y="95" class="tag">{phone ? t('blue = H100/H20 estimates · quantity unstated', '蓝柱 = H100/H20 章节估计 · 数量范围未说明') : t('blue bars = estimates in a single-GPU H100/H20 section · exact quantity unstated · same scale', '蓝柱 = 单卡 H100/H20 章节估计 · 具体数量范围未说明 · 同一比例')}</text>
-        {#each precisionOptions as option, i}
-          {@const x = phone ? 15 : 20 + i * 235}
-          {@const y = phone ? 112 + i * 46 : 130}
-          {@const w = phone ? 270 : 210}
-          <g opacity={phase >= i ? 1 : 0.12} style="transition: opacity 450ms">
-            <rect {x} {y} width={w} height={phone ? 40 : 240} rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x={x + 15} y={y + (phone ? 16 : 30)} class="rowlabel">{option.name}</text>
-            <text x={x + (phone ? 65 : 15)} y={y + (phone ? 16 : 58)} class="tag">{option.bits} bits / weight</text>
-            <rect data-precision-bar={option.name} x={x + (phone ? 145 : 15)} y={y + (phone ? 24 : 85)} width={phase >= i ? option.memory / QWEN_BF16_ESTIMATED_MEMORY_GB * (phone ? 110 : w - 30) : 0} height={phone ? 7 : 42} rx="5" fill="var(--accent)" style="transition: width 700ms" />
-            <text x={x + (phone ? 145 : 15)} y={y + (phone ? 16 : 157)} class={phone ? 'tag' : 'formula'}>≈ {option.memory} GB</text>
-            <text x={x + 15} y={y + (phone ? 34 : 207)} class={phone ? 'tag' : 'formula'}>{phone ? `${option.memory} ÷ ${QWEN_BF16_ESTIMATED_MEMORY_GB} ${option.ratio % 50 === 0 ? '=' : '≈'} ${option.ratio.toFixed(0)}%` : `${option.ratio.toFixed(0)}% ${t('of BF16', 'BF16 的比例')}`}</text>
+        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '3/5 · PRECISION SCOPE · NO TOTAL/WINNER' : '3 of 5 · PRECISION SCOPE, NOT A MEMORY TOTAL', '3/5 · 量化范围 · 无总账或赢家')}</text>
+        <text x={phone ? 15 : 20} y="49" class="tag">{t('weight = saved model number · bit = one 0 or 1', '权重 = 模型保存的数 · bit = 一个 0 或 1')}</text>
+        <text x={phone ? 15 : 20} y="72" class="tag">{t('P = rounded weight count · Learning SGLang Ch. 19 Step 1', 'P = 权重个数（四舍五入） · Learning SGLang 第 19 章第 1 步')}</text>
+        {#if !phone}<text x="20" y="95" class="tag">{t('quantization scope = which weights use fewer bits · rows are not memory totals', '量化范围 = 哪些权重使用更少 bit · 各行不是显存总账')}</text>{/if}
+        <text x={phone ? 15 : 20} y={phone ? 85 : 120} class="tag strong">{t('component', '组件')}</text>
+        <text x={phone ? 110 : 270} y={phone ? 85 : 120} class="tag strong">P</text>
+        <text x={phone ? 145 : 360} y={phone ? 85 : 120} class="tag strong">FP8</text>
+        <text x={phone ? 215 : 535} y={phone ? 85 : 120} class="tag strong">INT4</text>
+        {#each precisionComponents as component, i}
+          {@const y = phone ? 93 + i * 18 + (i > 2 ? 27 : 0) : 140 + i * 48}
+          {@const scopeRow = component.params === null}
+          <rect x={phone ? 15 : 20} {y} width={phone ? 270 : 680} height={phone ? (scopeRow ? 44 : 18) : 40} rx="5" fill="var(--bg)" stroke="var(--line)" />
+          {#if phone && scopeRow}
+            <text data-precision-component={component.name} x="15" y={y + 10} class="tag strong">{t(component.phoneName, component.phoneNameZh)}</text>
+            <text x="15" y={y + 22} class="tag">{t('gate picks a model piece · float; others: BF16', 'gate 选择小型子网络并为 float；其余为 BF16')}</text>
+          {:else}
+            <text data-precision-component={component.name} x={phone ? 15 : 20} y={y + (phone ? 14 : 26)} class="tag strong">{t(phone ? component.phoneName : component.name, phone ? component.phoneNameZh : component.nameZh)}</text>
+          {/if}
+          <text x={phone ? 110 : (scopeRow ? 370 : 270)} y={y + (phone ? (scopeRow ? 35 : 14) : 26)} class="tag">{scopeRow ? t(phone ? 'above' : 'in rows 1–2', phone ? '上两行' : '在第 1–2 行') : `${component.params.toFixed(component.params < 1 ? 2 : 1)}B`}</text>
+          <g opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 450ms">
+            <text data-precision-fp8={component.name} x={phone ? (scopeRow ? 150 : 145) : (scopeRow ? 470 : 360)} y={y + (phone ? (scopeRow ? 35 : 14) : 26)} class="tag">{component.fp8 === 'selected' ? QWEN_FP8_BITS_PER_WEIGHT : QWEN_BF16_BITS_PER_WEIGHT} {t(component.fp8, component.fp8Zh)}</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 450ms">
+            <text data-precision-int4={component.name} x={phone ? 215 : (scopeRow ? 550 : 535)} y={y + (phone ? (scopeRow ? 35 : 14) : 26)} class="tag">{scopeRow ? t(phone ? '16' : '16 · gate: float; others: BF16', phone ? '16' : '16 · gate：float；其余：BF16') : `${component.int4 === 'BF16' ? QWEN_BF16_BITS_PER_WEIGHT : QWEN_INT4_BITS_PER_WEIGHT} ${t(phone ? (component.int4 === 'BF16' ? 'BF16' : 'layers*') : component.int4, phone ? (component.int4 === 'BF16' ? 'BF16' : '层*') : component.int4Zh)}`}</text>
           </g>
         {/each}
-        {#if !phone}
-          <g opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 350ms">
-            <text x={W / 2} y="480" text-anchor="middle" class="formula">40 ÷ 60 ≈ 67% · 30 ÷ 60 = 50%</text>
-            <text x={W / 2} y="505" text-anchor="middle" class="tag">{t('bits do not make GB: other data and unquantized parts also use memory', 'bit 数不能直接算出 GB：其他数据和未量化部分也占显存')}</text>
-            <text x={W / 2} y="535" text-anchor="middle" class="formula">{t('60 → 40 → 30 GB · documentation estimates only', '60 → 40 → 30 GB · 仅为文档估计')}</text>
-          </g>
-        {/if}
-        {#if phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('bits ≠ GB: other data + unquantized parts use memory', '其他数据和未量化部分也占显存，不能只按 bit 算 GB')}</text>{/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Not a per-card budget or quality measurement', '不是单卡预算或质量实测') : t('The source does not make these values a per-card budget; no local quality measurement.', '来源没有把这些数值定义为单卡预算；本地也没有质量实测。')}</text>
+        <g opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 350ms">
+          <text data-int4-scope x={phone ? 15 : 20} y={phone ? 244 : 440} class="tag">{phone ? t(`* thinker.model.layers · ${QWEN_INT4_GROUP_SIZE} weights/group`, `* thinker.model.layers · 每组 ${QWEN_INT4_GROUP_SIZE} 个权重`) : t(`* thinker.model.layers only · ${QWEN_INT4_GROUP_SIZE} weights/group · mlp.gate picks a model piece · 16-bit float`, `* 仅 thinker.model.layers · 每组 ${QWEN_INT4_GROUP_SIZE} 个权重 · mlp.gate 选择小型子网络 · 16-bit float`)}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 350ms">
+          {#if phone}
+            <text data-kv-boundary x="15" y="264" class="tag">{t('KV + working memory = separate runtime budgets', 'KV 和工作显存 = 分开的运行预算')}</text>
+          {:else}
+            <text data-kv-boundary x="20" y="470" class="tag">{t(`BF16 thinker KV (Step 5): ${QWEN_VIDEO_TEST_KV_LAYERS} × ${QWEN_VIDEO_TEST_KV_HEADS} × ${QWEN_VIDEO_TEST_KV_HEAD_DIM} × 2 × ${QWEN_VIDEO_TEST_WEIGHT_BYTES} B = ${QWEN_VIDEO_TEST_KV_LAYOUT_BYTES_PER_TOKEN.toLocaleString('en-US')} B/token`, `第 5 步 BF16 thinker KV：${QWEN_VIDEO_TEST_KV_LAYERS} × ${QWEN_VIDEO_TEST_KV_HEADS} × ${QWEN_VIDEO_TEST_KV_HEAD_DIM} × 2 × ${QWEN_VIDEO_TEST_WEIGHT_BYTES} B = 每 token ${QWEN_VIDEO_TEST_KV_LAYOUT_BYTES_PER_TOKEN.toLocaleString('en-US')} B`)}</text>
+          {/if}
+          <text data-size-comparison={phone ? true : undefined} x={phone ? 15 : 20} y={phone ? 284 : 500} class="tag">{phone ? t('30.5B ≈ 9 × 3.3B', '30.5B 约为 3.3B 的 9 倍') : t('working memory = temporary space while the model runs', '工作显存 = 模型运行时使用的临时空间')}</text>
+          {#if !phone}
+            <text x="20" y="530" class="tag strong">{t('KV + working memory: separate budgets · no GB total', 'KV 和工作显存另算 · 本表没有 GB 总账')}</text>
+            <text data-size-comparison x="20" y="560" class="tag">{t('30.5B ≈ 9 × 3.3B', '30.5B 约为 3.3B 的 9 倍')}</text>
+          {/if}
+        </g>
+        {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 350ms">{t('No measured winner · Step 10 keeps independent fit, readiness, quality and local A/B checks', '没有实测赢家 · 第 10 步分别检查显存、readiness、质量并做本地 A/B')}</text>{/if}
       {:else if step === 6}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '4/5 · CAPACITY · ADD ONE SPEECH PAIR' : '4 of 5 · CAPACITY · ADD ONE TALKER + CODE2WAV PAIR', phone ? '4/5 · 容量 · 增加一对语音副本' : '4/5 · 容量 · 增加一对 TALKER + CODE2WAV')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">running cap = {t('most requests one stage works on at once', '一个 stage 同时最多处理的请求数')}</text>
@@ -947,7 +963,7 @@
           { label: 'FIXED ROUTE', labelZh: '固定路线', a: 'modalities=["text", "audio"]', aZh: 'modalities=["text", "audio"]', b: 'default speech graph · text + sound', bZh: '默认语音图 · 文字 + 声音', evidence: false },
           { label: 'FIXED PLACEMENT', labelZh: '固定摆卡', a: 'GPU 0: encoders + thinker + code2wav', aZh: 'GPU 0：encoders + thinker + code2wav', b: 'GPU 1: talker · TP1 = one thinker process', bZh: 'GPU 1：talker · TP1 = 一个 thinker 进程', evidence: false },
           { label: 'BF16 FIT + LIMITS', labelZh: 'BF16 账目 + 上限', a: `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)}−${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)}=${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB`, aZh: `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)}−${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)}=${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB`, b: phone ? `${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB free · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} · both: fit+HTTP 200` : `${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB free · 32 − 8 = ${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} headroom · both: fit + HTTP 200 first`, bZh: phone ? `空余 ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} · 两者先查显存+HTTP 200` : `空余 ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB · 32 − 8 = ${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} 个请求余量 · 两者先查显存 + HTTP 200`, evidence: false },
-          { label: 'A/B · PRECISION', labelZh: 'A/B · 精度', a: 'A BF16 ↔ B FP8 weights · same 8 requests', aZh: 'A：BF16 ↔ B：FP8 权重 · 同样 8 路请求', b: 'same cards · 5 repeats = 5 runs / choice', bZh: '同样摆卡 · 重复 5 次 = 每种选择 5 次', evidence: true },
+          { label: 'A/B · PRECISION', labelZh: 'A/B · 精度', a: 'A BF16 ↔ B native FP8 checkpoint · same 8 requests', aZh: 'A：BF16 ↔ B：原生 FP8 checkpoint · 同样 8 路请求', b: 'same cards · 5 repeats = 5 runs / choice', bZh: '同样摆卡 · 重复 5 次 = 每种选择 5 次', evidence: true },
           { label: 'FIRST AUDIO', labelZh: '首音记录', a: 'median = middle wait · p90 from Step 3', aZh: '中位数 = 正中间的等待 · p90 见第 3 步', b: 'two summaries of the same first-audio waits', bZh: '两个数总结同一批首音等待', evidence: true },
           { label: 'OTHER RECORDS', labelZh: '其他记录', a: 'total time · stalls · failures · memory · raw results', aZh: '总耗时 · 卡顿 · 失败 · 显存 · 原始结果', b: 'quality checks run separately · Ch. 8 Step 8', bZh: '质量检查另做 · 第 8 章第 8 步', evidence: true },
         ] as row, i}

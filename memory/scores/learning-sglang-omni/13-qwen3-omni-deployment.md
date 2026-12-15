@@ -1,5 +1,14 @@
 # 第 13 章评分卡 · Qwen3-Omni deployment choices
 
+## 2026-12-15 作者 scoped 复审 · Omni-143 Step 6 量化范围而非显存总账
+
+**作者材料，finding 保持开放，不转成协调 verdict。** 独立 reviewer 终审 **GO**：易读 **12/12**、原十二项 **23/24**、内容洞 **0**。R1：「BF16 每个权重用 16 bit；INT4 只压 thinker 层，talker 和 code2wav 仍用 16 bit。」Step 5→6→7 与 Step 6→10 接缝通过。
+
+- 删除 BF16≈60、FP8≈40、INT4≈30 GB 柱及全部派生比例和常量。六行表格改列五个组件的参数量与量化范围，另用一行说明输出、每个 token 的数列、数值缩放和 gate 的排除范围。INT4 只量化 thinker 层；talker 和 code2wav 仍用 BF16，gate 的 float 与其他 tensor 的 BF16 不再混写。参数来源 `Learning SGLang Ch. 19 Step 1`、`30.5B ≈ 9 × 3.3B`、KV 和工作显存均在台上。
+- 动画拆为组件行→FP8→INT4 范围→KV／工作显存与大小比较。Step 10 改为 `native FP8 checkpoint`，仍分别检查显存和 readiness，再保留质量证据与本地 A/B；没有实测赢家。双语 deep 只把 `p_w ÷ 8` 称为标称载荷，不含 scales、打包和 metadata；60/40/30 只在出处里作为不采用的含义不明数字。
+- 定向审计 `.bot/out/omni143-audit.mjs`：**11 个动画入口、44 个逐相状态＋2 个 reduced 状态，M=1／S=0／F=0／X=0，failures=[]**。覆盖英中桌面、英中 360／390／430 px、direct／previous，核对六行记录、相位分离、ARIA、文字几何、字号和手机纵向预算；最低 **10.32625 CSS px**，手机 controls 最大底边 **840.59375 < 844**。双语桌面与三宽抽屉共 **8 个状态**，焦点、展开、document／drawer／KaTeX／table 横溢全过。机械最终显示洞 **0**；PNG 未目检。
+- build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `a023764bd3cfcd75934823bf4c12bc6589dbe22f50e40cbc296a94a179efcf7e`；Step 6 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；本章英文及 Step 6 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-12-15 协调固定复审 `040e50bfb193` · Omni-137
 
 **Omni-137 关闭；Step 8 与 Step 7→8→9 接缝 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩为 Steps 1–7、9–10 或整章 verdict，也不改其他 finding。

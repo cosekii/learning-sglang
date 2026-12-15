@@ -262,46 +262,57 @@ The values come from `src/omni/numbers.ts`, which imports the checkpoint weight 
 
 The next step compares checkpoint precision. Step 10 later reuses this 32,768-token cap and checks both checkpoints before their A/B timing.
 
-## Step 6 · Fewer bits, smaller documented estimates
+## Step 6 · Quantization scope, not a memory total
 
-> **In one line:** BF16, FP8 and INT4 reduce the documented estimate from about 60 to 40 to 30 GB.
+> **In one line:** The table names each component's parameters and the weights each checkpoint quantizes; it does not turn those bits into a GB total.
 
 ### On the stage
 
-- Precision is the number of bits used to store a weight. A weight is one saved number in the model; a bit is one 0-or-1 digit.
-- The three blue bars use one scale for approximate 60, 40 and 30 GB values in a single-GPU H100/H20 section. The source does not define whether the quantity is weights alone, loaded stages, runtime peak or whole-server footprint, so these are not measured per-card budgets.
-- The arithmetic shows `40 ÷ 60 ≈ 67%` and `30 ÷ 60 = 50%`: below the bars on desktop and inside each row on phones. A separate line warns that other data and unquantized parts also use memory, so bit counts alone do not produce the GB estimates.
+- A weight is one saved model number, and a bit is one 0 or 1. `P` is the rounded weight count, with Learning SGLang Ch. 19 Step 1 named onstage as its source. Every component uses 16 bits under BF16.
+- The component rows appear first. The FP8 column then marks selected thinker and talker weights as 8 bits, with the audio encoder, image encoder and code2wav excluded at 16 bits. A separate scope row names the output, per-token number lists (embeddings), number rescaling (normalization) and gate in plain words. The gate picks a small model piece and stays a 16-bit float under INT4, while the other scope-row tensors stay BF16; its INT4 cell therefore says `gate: float; others: BF16`. The INT4 column marks only thinker layers as 4 bits; talker, the encoders and code2wav stay at 16-bit BF16.
+- The next phase narrows INT4 to `thinker.model.layers`, with 128 weights per group and `mlp.gate` still at 16 bits. The table therefore does not claim that all 30.5B thinker parameters are INT4.
+- A later phase repeats Step 5's BF16 thinker KV layout on desktop: `48 × 4 × 128 × 2 × 2 B = 98,304 B/token`. Phones state that KV and working memory are separate runtime budgets instead of repeating the arithmetic. Working memory is temporary space used while the model runs, so the table has no GB total.
+- Both layouts compare `30.5B ≈ 9 × 3.3B` to give the two largest counts a relative size. Desktop keeps the decision boundary in a final footnote; phones put `no GB total or winner` in the title. There is no measured precision winner. Step 10 separately requires independent fit, readiness, output-quality and local A/B checks.
 
-### Formula
+### Formula and symbols
 
-$$
-M_r=\frac{M_p}{M_{BF16}}\times100\%
-$$
+$$B_w^{\mathrm{nominal}}=\frac{p_w}{8}$$
 
-| Symbol | Meaning | Size | Source |
-|---|---|---:|---|
-| $M_r$ | Estimated memory relative to BF16 | percent | This step |
-| $M_p$ | Estimated memory for one precision | 60, 40 or 30 GB | Qwen cookbook |
-| $M_{BF16}$ | Estimated BF16 memory | 60 GB | Qwen cookbook |
+| Symbol | Meaning | Source |
+|---|---|---|
+| $p_w$ | Bits used for one selected weight | 16 under BF16, 8 on FP8-selected weights, 4 on INT4-selected weights |
+| $B_w^{\mathrm{nominal}}$ | Nominal payload bytes for that selected weight, before scales, packing or metadata | Unit conversion only |
+
+This formula converts one selected weight's nominal payload. Quantization scales, packing and other metadata sit outside it. The formula does not sum a component, a loaded stage or a running server.
 
 ### The numbers on the stage
 
-- FP8: `40 ÷ 60 × 100% ≈ 67%` of BF16, about one third less.
-- INT4: `30 ÷ 60 × 100% = 50%` of BF16, about one half less.
+| Component | Rounded parameters | BF16 | Native FP8 | AutoRound INT4 |
+|---|---:|---:|---:|---:|
+| Thinker, including output layer | 30.5B | 16 | 8 on selected weights | 4 on transformer layers only |
+| Talker + code predictor | 3.3B | 16 | 8 on selected weights | 16, BF16 |
+| Output, per-token number lists (embeddings), number rescaling (normalization) and `mlp.gate` (picks a small model piece) | included in the two rows above | 16 | 16, excluded | gate: 16-bit float; other tensors: BF16 |
+| Audio encoder | 0.65B | 16 | 16, excluded | 16, BF16 |
+| Image encoder | 0.54B | 16 | 16, excluded | 16, BF16 |
+| code2wav | 0.22B | 16 | 16, excluded | 16, BF16 |
 
-These ratios come from approximate values.
+A parameter is one saved weight. The rounded parameter counts come from `OMNI_PARAMS_B`, counted from checkpoint tensor shapes in Learning SGLang Ch. 19 Step 1. The stage also shows `30.5B ≈ 9 × 3.3B`. The BF16 thinker KV example remains `48 × 4 × 128 × 2 × 2 B = 98,304 B` for each token on desktop; phones keep the separate-budget statement instead of repeating that arithmetic. This is a BF16 layout, not a claim about another checkpoint's KV or total memory.
+
+### Derived · not drawn
+
+The nominal payload conversion gives `16 ÷ 8 = 2 B` for a BF16 weight, `8 ÷ 8 = 1 B` for an FP8-selected weight and `4 ÷ 8 = 0.5 B` for an INT4-selected weight. Quantization scales, packing and other metadata are outside these values, and they are not summed.
+
+The FP8 checkpoint's `quantization_config.ignored_layers` excludes `thinker.visual`, `thinker.audio_tower`, `code2wav`, `lm_head`, layernorms, `mlp.gate`, `_norm`, `embed_tokens` and `codec_embedding`. The INT4 checkpoint sets `block_name_to_quantize: "thinker.model.layers"` and `group_size: 128`; its `extra_config` keeps `mlp.gate` at 16-bit floats. These exceptions explain why the table says selected weights rather than whole components.
 
 ### Boundaries and sources
 
-Off the stage, INT4 uses groups of 128 weights. Its approximate estimate is `30 ÷ 40 × 100% = 75%` of FP8, or 25% less. These details are not drawn on this slide.
+The cookbook prints approximate 60, 40 and 30 GB claims without defining whether they mean weights alone, loaded stages, runtime peak or whole-server footprint. This chapter does not use those claims as a budget or a precision recommendation (`docs/cookbook/qwen3_omni.md:181-200`). BF16 remains the default, and native FP8 uses the checkpoint's own precision config rather than `--dtype fp8` (`docs/cookbook/qwen3_omni.md:153-169`; `sglang_omni/models/weight_loader.py:19-42`). The compatibility matrix remains unchanged (`docs/cookbook/qwen3_omni.md:25-44`).
 
-Off the stage, BF16 loads thinker and talker AR as BF16. The FP8 checkpoint loads those two AR stages as FP8. The INT4 checkpoint quantizes the thinker transformer layers to 4 bits; talker AR and code2wav remain BF16. The cookbook explicitly names code2wav's BF16 precision for INT4, and the implementation defaults omitted code2wav `dtype` to BF16.
-
-BF16 is the default. The FP8 checkpoint supplies its own precision config; `--dtype fp8` is not the selection mechanism (`docs/cookbook/qwen3_omni.md:153-169`; `sglang_omni/models/weight_loader.py:19-42`). The INT4 stage boundary and estimates are in `docs/cookbook/qwen3_omni.md:181-200`. Code2wav's default dtype is resolved in `components/code2wav_scheduler.py:146-154,1230-1260` and `sglang_omni/models/weight_loader.py:19-26`. Here and in Steps 7 and 8, `components/` abbreviates sglang_omni/models/qwen3_omni/components/. The compatibility matrix permits each precision for text-only output, separate thinker/talker cards at TP1 or TP2, or one shared card at TP1 (`docs/cookbook/qwen3_omni.md:25-44`). The chapter does not claim a local memory, speed or accuracy measurement.
+Quantization scopes come from the pinned [FP8 checkpoint config](https://huggingface.co/marksverdhei/Qwen3-Omni-30B-A3B-FP8/blob/042db39a102171d5994b72ab717fade92e80061a/config.json) and [INT4 checkpoint config](https://huggingface.co/Intel/Qwen3-Omni-30B-A3B-Instruct-int4-AutoRound/blob/c3ef7bbf0b9d866866136c1d08b6314d27f7e151/config.json). The chapter reports no local memory, speed or output-quality measurement.
 
 ### Next
 
-After choosing a checkpoint and layout, more simultaneous speech requests may require another talker/code2wav pair rather than another precision.
+Step 7 changes capacity rather than precision: replica2 adds one talker/code2wav pair, and each talker keeps its 32-request running cap.
 
 ## Step 7 · Add one speech pair
 
@@ -490,7 +501,7 @@ The BF16 figures are a constructed lower bound, not measured occupancy. The requ
 
 This is a constructed TP1 starting hypothesis from H200/TP2 evidence, not a benchmark winner. INT4 is outside this first A/B; the chapter neither rejects it nor claims to have measured it. First set the 32,768-token context cap and resolve each arm's configuration separately. Choice A uses the default BF16 checkpoint, and choice B uses the native FP8 checkpoint. Check each arm's memory and run its readiness check. Start timing only after both arms pass.
 
-Step 5 proves only that BF16's constructed lower bound fits. Step 6's approximate 40 GB FP8 value has no stated quantity, so it cannot prove FP8 fits. FP8 needs its own resolved memory check and HTTP 200 just like BF16. The stage does not claim that either check has run.
+Step 5 proves only that BF16's constructed lower bound fits. Step 6 supplies no FP8 total-memory estimate, so it cannot prove FP8 fits. FP8 needs its own resolved memory check and HTTP 200 just like BF16. The stage does not claim that either check has run.
 
 After both arms pass, hold the starting layout, context cap and Step 9's other controls fixed at target concurrency 8. With only `c = 8`, five repeats give five runs per arm. Off the stage, the shipped summary provides first-audio median, p95 and p99. For the p90 shown on this slide, apply `numpy.percentile(..., 90)` to non-null `per_request.audio_ttfp_s` values from successful streaming requests, separately for each arm at `c = 8` (`benchmarks/metrics/performance.py:219-223,480`). Keep separate first-audio, total-time and listener results, and run the output-quality checks outside the generate-only sweep. Compare all records before keeping BF16 or switching to FP8; memory or quality can outweigh a first-audio gain. Retest after any later change.
 
