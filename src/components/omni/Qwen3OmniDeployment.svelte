@@ -108,7 +108,7 @@
     caption: 'AR means auto-regressive: each new token or code uses earlier ones. Every share uses the whole H100; thinker 78% minus 5 points leaves 73% for AR.',
     captionZh: 'AR 是 auto-regressive：新 token 或 code 都读前面的，份额都按整张 H100 算。78% 减 5 个百分点，AR 得 73%。',
   }, {
-    caption: `Constructed lower bound: ${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(1)} − ${QWEN_VIDEO_TEST_CARD_GB} = ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB over; the default two-GPU layout still does not fit. Capping context at ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} leaves ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB and ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB free.`,
+    caption: `Constructed lower bound: ${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(1)} − ${QWEN_VIDEO_TEST_CARD_GB} = ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB over; two-GPU default does not fit. Capping context at ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} leaves ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB and ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB free.`,
     captionZh: `构造下限：${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(1)} − ${QWEN_VIDEO_TEST_CARD_GB} = ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB，默认两卡仍超出。context 降到 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} 后得到 ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB，空余 ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB。`,
   }, {
     caption: "Precision is the bits used to store each weight. INT4's estimate is half BF16's: 30 versus 60 GB.",

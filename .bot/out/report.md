@@ -1,16 +1,26 @@
+## lane k1 · 2026-12-14 20:35 · Omni-136 follow-up：英文 caption 的 R4 硬门
+
+- **根因与单点修复**：协调复审发现新英文首句 **18 words**，R4 上限为 15。首轮在重生成 transcript 前跑了 readability，检查读的是旧 caption，因此误记通过。本轮只把首句缩为 `Constructed lower bound: 80.9 − 80 = 0.9 GB over; two-GPU default does not fit.`（**15 words**），舞台首行、完整回指、held-back 账和中文 caption 均未改。
+- **按正确顺序复测**：显式使用本树 `127.0.0.1:4926` dev server，先重生成 transcript，得到 **10 steps、0 flags**，再跑 Step 5 readability，得到 **0 mechanical problems**。新 transcript SHA-256 为 `696d7a0d2db8200c733a482086892c92f2f619a2a0ab3a7e5684434a0f8e8d08`。原报告和评分卡中的错误 readability 记录已改正。
+- **边界**：代表图 `.bot/out/omni136-r4/zh-390-step5.png`；当前模型不能读取 PNG，未目检。未重做舞台或其他门，不声称本轮重新验证了上一轮全部结果；真实儿童冷读和全站回归未运行。server 轮末关闭。
+
+**本轮总结（≤5 行）**：Omni-136 follow-up 只缩短英文 Step 5 caption 首句，从 18 词降至 15 词。
+按「先 transcript、后 readability」顺序复测，10 steps、0 flags，readability 0 problems。
+截图 `.bot/out/omni136-r4/zh-390-step5.png`，PNG 目检未跑；本提交推 `origin/tutorials`，下一单元 Omni-137。
+
 ## lane k1 · 2026-12-14 20:17 · Omni-136 Ch.13 Step 5：先判断溢出，再展开账目
 
 - **起点与范围**：HEAD＝`33efcdfc`，工作树干净；Omni-134／135 已提交并推送，本轮取下一项最老开放 P1 **Omni-136**。只改 Ch.13 Step 5 及 Step 4→5→6 接缝，不改其他书或 `.bot/memory/`。改动为组件、双语 deep、双语出处、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」。Omni-136 保持开放，下一单元 Omni-137。
 - **直观判断与完整回指**：台上首行给 `80.9 − 80 = 0.9 GB over`，明确默认两卡布局仍放不下。随后写全 Learning SGLang Ch. 19 Step 4，并区分旧例 32,768 token 移卡前的 85.7 GB 与当前 65,536 token 移卡后的 80.9 GB；旧例正因 85.7 > 80 才把 talker 移到 GPU 1。
 - **保留 Omni-132 并闭合账目**：常量含义、来源和 `48 × 4 × 128 × 2 × 2 B = 98,304 B → 96,000 B = 96 KB` 仍在台上。权重、token 数和百分比的完整乘法移到双语 deep 的 `Worked numbers behind the stage／图外推导`。4.8 GB 比例外预留已在 82.6 GB 中计一次，移卡只减 8.0 GB talker；真实 numbers 模块断言复核全部精确值和 80.9／0.9／85.7 的取整。
-- **独立冷审**：general reviewer 终审 **GO、12/12、24/24、0＋0 洞、must-fix 0**，确认未因乘法移入 deep 回退 Omni-132，也未混淆两个时点或重复扣除预留。不转成协调 verdict，真人儿童冷读未运行。
+- **独立冷审**：general reviewer 首轮给 **GO、12/12、24/24、0＋0 洞、must-fix 0**，确认未因乘法移入 deep 回退 Omni-132，也未混淆两个时点或重复扣除预留；但它沿用了首轮过期的 readability 结果，漏检新英文 caption 的 R4。该漏检由上方 20:35 follow-up 修正。不转成协调 verdict，真人儿童冷读未运行。
 - **定向矩阵**：`.bot/out/omni136-step5/report.json` 为 **18 entries、82 stage states（含 2 reduced）、8 drawer states、failures=[]**，M=1/X=0。覆盖英中 × 1440／360／390／430 × direct／previous 的全部五相、reduced motion 和抽屉；逐相检查开头判断、回指顺序、常量、柱宽、ARIA、文字几何与手机纵向预算。最低桌面字 **11.063839285714286 CSS px**，最低手机字 **10.760237068965516 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
-- **硬门**：build **137 页**；preview transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `a756225343e99eb99b6d642aba136f89c4d1f778456bcff93b24142dcd7041f7`；本章英文及 Step 5 中文 360／390／430 px mobile 均 **no layout breaks**；Step 5 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。初次未传 base 的命令命中 4321 并报 counter null，已弃用；上述 server-based 检查全部显式重跑本树 4926 preview。
+- **硬门**：build **137 页**；preview transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `a756225343e99eb99b6d642aba136f89c4d1f778456bcff93b24142dcd7041f7`；本章英文及 Step 5 中文 360／390／430 px mobile 均 **no layout breaks**；Step 5 readability **首轮记录有误：在重生成前读旧 transcript，英文新首句实际 18 words、未过；20:35 follow-up 缩短到 15 words 后复测为 0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。初次未传 base 的命令命中 4321 并报 counter null，已弃用；上述 server-based 检查全部显式重跑本树 4926 preview。
 - **图像与环境边界**：代表图 `.bot/out/omni136-step5/zh-390-direct-p4.png`，同目录有英中各入口全相位与 drawer 图。当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原是指向协调 checkout 的符号链接，本树只删除该链接并运行 `npm ci`，未改目标目录或 package 文件。检查使用本树 4926 dev／preview server，轮末关闭。
 
 **本轮总结（≤5 行）**：lane k1 修 Omni-136 的 Ch.13 Step 5，先给 `80.9−80=0.9 GB` 和默认两卡仍超出的结论，再展开常量与修复。
-独立 reviewer 终审 GO，12/12、24/24、0＋0 洞；完整回指和预留只算一次已闭合，finding 保持开放。
-build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；18 组入口、82 组舞台与 8 组 drawer 状态零失败。
+独立 reviewer 首轮给 GO，但漏检英文 R4；20:35 follow-up 已修，完整回指和预留只算一次保持不动，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、deep／zh-check 全过；readability 由 18 词失败修为 15 词后的 0 problems；18 组入口、82 组舞台与 8 组 drawer 状态零失败。
 截图 `.bot/out/omni136-step5/zh-390-direct-p4.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元 Omni-137；本地页 `http://localhost:4926/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=5`（server 轮末关闭）。
 
