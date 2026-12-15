@@ -18994,6 +18994,7 @@ Step 4／5 手机共用切分行（96／160）、柱高 ×0.6，Step 4 英文扫
 - **硬门（`BOOK=voxt`）**：`npm run build` **137 页**（lane 本地 `npm ci`）；`ONLY=7 transcript` **5 steps、0 flags**（step 4 文本已更新）；`ONLY=7 mobile` 360／390／430 no breaks；`ONLY=7 STEP=4 LANG=zh mobile` 通过；`ONLY=7 zh-check` all clear；`deep-check 7` ok；`ONLY=7 STEP=4 readability` **0 mechanical problem**。
 - **本地地址**：`http://localhost:4325/learning-sglang/voxt/ch/deliver-text-safely/?step=4`（dev server 本轮结束已关）。
 
+
 ### 2026-12-15 07:05 d · Voxt-139 Steps 2–4 因果链与 deep 回指
 
 - **单元**：队列里的 Voxt-04／161／162 修复已在 origin 等复审，按最老合格开放项取 **Voxt-139（P1，meeting-live-and-final Steps 2–4）**。补两件事：直播之后为什么还要重读、两遍的速度与成本差在哪、直播草稿和终稿各管什么；不编造性能数字。另把 deep 回指改到 **Ch.4 Step 3**（流式）和 **Ch.4 Step 2**（文件）；rotation 仍只在 Step 2，chunking 只在 Step 4。
@@ -19014,3 +19015,17 @@ deep 新增三节讲同一因果，并把回指从 `Ch.4 Step 5` 改到 `Ch.4 St
 硬门实跑：build 137、transcript 7 步 0 flag、mobile 三宽 no breaks、中文三步 STEP 字号门通过、zh-check all clear、deep-check ok、readability 7 步 0 问题。
 截图 `.bot/out/voxt139-shots/`；本模型无图像输入，R6／儿童冷读／真机未跑，评分 22/24×3 为自评；dev server 已关。
 下一单元按队列为 Voxt-139 复审后的最老合格开放项。
+### 2026-12-15 06:50 d · Voxt-139 rev3（回指落到实际步骤，手机三步同屏）
+
+- **选单**：开始 HEAD `e8669703`，工作树干净。direction 的 Voxt-04／161 已由前两次 d 提交处理；Voxt-162 在协调评分卡中已固定 `2a2854e3` 为 scoped GO 并关闭，因此接 **Voxt-139**。只改 Ch.13 `meeting-live-and-final` 的组件、双语 deep、MDX、生成 transcript、评分卡、定向审计与本报告；`.bot/memory/` 未动。
+- **复核出的缺口**：deep 把流式路线错指到 Ch.4 Step 5（拼块），实际应是 Ch.4 Step 3（流式草稿）；Step 1 又重复 Steps 2／4 的 rotation／chunking 细节。旧矩阵还显示 Step 1 中文 390 px controls bottom **1226.3**，本轮复现 Step 2 为 **967.5**；Step 4 的 850 ms 说明与 `0 秒` 交叠 **24.7×4.3 CSS px**，首次移轴后又发现半开区间说明与脚注交叠 **194.1×3.1**。
+- **修复**：舞台、双语 deep 与 MDX 改成 `Ch. 4 Step 3 · streaming` 和 `Ch. 4 Step 2 · file`。Step 1 只保留「直播马上出字但缺后文；会后多认一遍得到完整上下文」的因果，rotation 留在 Step 2，chunking 留在 Step 4。手机 Steps 1／2／4 的 viewBox 高从 **690／470／315** 改成 **350／350／325**，压缩空白与重复换行，保留同一记录、相位顺序、两条路线回指、ROTATION 条件和切块数字；Step 4 把时间轴、说明与脚注分开。
+- **最终矩阵**：`.bot/out/voxt139-round3/matrix.json` 为 **21 entries、42 stage states、12 deep states、`failures=[]`**。Step 1 为 **H**，Steps 2–4 为 **M**；最低可见 SVG 字号 **11 CSS px**，中文 390 px 最大 controls bottom **826.4**，SVG 文字重叠／出界、页面横溢和 deep 横溢均为 **0**。审计脚本现对静态机制、纵向预算、字号、文字碰撞、回指、drawer 焦点与横溢失败时非零退出。
+- **冷读与视觉边界**：`coldread.json` 的 qwen3 模拟读者按 `sequential: all previous ready chapters + current transcript` 读 Steps 1–4，四步都复述机制且 `QUESTIONS: none`。qwen2.5vl 与 MiniCPM-V 的原始输出仍有错读、漏答和颜色误判，不采纳为视觉 verdict；当前模型无图像输入，PNG 未由本模型目检。真实儿童冷读和人眼视觉复核未跑，Voxt-139 保持开放，不记分数提升。
+- **硬门**：lane 本地 `npm ci` 后 build **137 页**；transcript 连跑两次 SHA-256 均为 `345c1244404efb1cf6db9276f2b02daebf739374014a81c9b134a230027cc448`；全章与中文 Steps 1／2／4 的三宽 mobile 通过；Steps 1–4 readability 均 **0 mechanical problems**；deep-check **7 steps ok**；zh-check **all clear**；`git diff --check` 通过。
+- **提交**：组件、双语 deep、MDX、生成 transcript、评分卡、round3 证据、审计脚本与本报告同批提交 `[d] Point the two-pass hand-off to the right routes and fit its phones (Voxt-139)`，推 `origin/tutorials`。新增／关闭 finding **0／0**，Voxt-139 等协调复审。
+
+**本轮总结（≤5 行）**：Voxt-139 rev3 把直播／文件路线回指改为 Ch.4 Steps 3／2，Step 1 不再重复 rotation／chunking；Steps 1／2／4 中文手机压缩到 350／350／325 viewBox 高，最大 controls bottom 826.4。
+硬门全过：build 137、transcript 双跑同 SHA、全章与中文三步 mobile、readability、deep-check、zh-check；矩阵 21 entries／42 stage＋12 deep states、`failures=[]`。
+qwen3 顺序冷读四步均 `QUESTIONS: none`；VLM 输出不采纳，当前模型无图像输入，真实视觉与儿童冷读未跑，Voxt-139 不关闭。
+证据图 `.bot/out/voxt139-round3/shots/s1-zh-390-direct-p3.png`；本地 `http://localhost:4336/learning-sglang/voxt/ch/meeting-live-and-final/?step=1`（收尾关 server）。

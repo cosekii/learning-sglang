@@ -1,0 +1,50 @@
+[
+  {
+    "step": 1,
+    "config": "en-desktop",
+    "frame": ".bot/out/voxt139-round3/shots/s1-en-desktop-direct-p3-stage.png",
+    "vlm": "A. The process or mechanism explained in this picture is the final pass of a reading comprehension exercise, where the final pass writes the transcript that stays the same after the end, with the final pass being replace, failure, echo."
+  },
+  {
+    "step": 1,
+    "config": "zh-390",
+    "frame": ".bot/out/voxt139-round3/shots/s1-zh-390-direct-p3-stage.png",
+    "vlm": "C. What would a reader still need the caption to understand?"
+  },
+  {
+    "step": 2,
+    "config": "en-desktop",
+    "frame": ".bot/out/voxt139-round3/shots/s2-en-desktop-direct-p5-stage.png",
+    "vlm": "A. The process or mechanism explained in this picture is the live recording and storage of PCM frames.\nB. The main named objects are the \"WORKING LINE,\" \"STORED,\" and \"ROTATION\" sections, which show the current status and changes in the recording process.\nC. A reader still needs the caption to understand the specific details of the recording process, such as the rotation mechanism and the storage of audio data."
+  },
+  {
+    "step": 2,
+    "config": "zh-390",
+    "frame": ".bot/out/voxt139-round3/shots/s2-zh-390-direct-p5-stage.png",
+    "vlm": "B. The main named objects in this picture are \"PCM\" and \"轮换,\" which are explained in relation to a process or mechanism involving writing and editing, as indicated by the surrounding text and instructions. The changes in these objects are not explicitly detailed in the visible portion of the image."
+  },
+  {
+    "step": 3,
+    "config": "en-desktop",
+    "frame": ".bot/out/voxt139-round3/shots/s3-en-desktop-direct-p6-stage.png",
+    "vlm": "A. The process or mechanism explained in this picture is the final pass of a speech recognition system, where one track is read at a time to ensure accuracy.\nB. The main named objects are \"mic.wav\" and \"system.wav,\" which represent the audio files being processed. The changes in these objects involve the tracking of errors and the progression of the speech recognition process.\nC. A reader still needs the caption to understand the specific steps and mechanisms involved in the final pass of the speech recognition system, such as the handling of errors, the tracking of speech, and the overall process flow."
+  },
+  {
+    "step": 3,
+    "config": "zh-390",
+    "frame": ".bot/out/voxt139-round3/shots/s3-zh-390-direct-p6-stage.png",
+    "vlm": "B. The main named objects are \"mic.wav,\" \"system.wav,\" and \"mic.wav\" again, with changes indicating errors and corrections in the recording process."
+  },
+  {
+    "step": 4,
+    "config": "en-desktop",
+    "frame": ".bot/out/voxt139-round3/shots/s4-en-desktop-direct-p3-stage.png",
+    "vlm": "A. The process or mechanism explained in this picture is how the WAV is cut.\nB. The main named objects are the time intervals for the WAV (0-40s and 39-60s), the chunk size (100, 160), and the samples (100-159; 160 is not in this chunk). The changes in these objects include the division of the WAV into two time intervals, the chunk size, and the range of samples within the chunk.\nC. A reader still might need the caption to understand the specific details of the WAV cutting process, such as the latency per request, the latency threshold for joining gaps, and the calculation of the next span start time after a hard cut."
+  },
+  {
+    "step": 4,
+    "config": "zh-390",
+    "frame": ".bot/out/voxt139-round3/shots/s4-zh-390-direct-p3-stage.png",
+    "vlm": "A. This picture is explaining the process of how to cut a WAV file into smaller segments, specifically for the duration of 0-60 seconds.\nB. The main named objects are the time intervals for cutting the WAV file (0-40 seconds and 39-60 seconds), the sample size for each segment (100, 160), and the total number of samples (100-159). The changes in these objects are the adjustments made to create segments with a fixed duration and sample size.\nC. A reader still might need the caption to understand the specific steps and considerations for creating these segments, such as the rationale behind the chosen time intervals and sample sizes, and how these affect the final segmented WAV file."
+  }
+]

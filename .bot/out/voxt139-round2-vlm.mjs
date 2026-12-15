@@ -1,6 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-const m = JSON.parse(readFileSync('.bot/out/voxt139-round2/matrix.json','utf8'));
+const MATRIX = process.env.MATRIX ?? '.bot/out/voxt139-round2/matrix.json';
+const OUT = process.env.OUT ?? '.bot/out/voxt139-round2/vlm.json';
+const MODEL = process.env.MODEL ?? 'qwen2.5vl:7b';
+const m = JSON.parse(readFileSync(MATRIX,'utf8'));
 const wanted = [];
 for (const r of m.matrix) {
   if (r.entry !== 'direct') continue;
@@ -17,7 +20,7 @@ Answer these five lines, short:
 for (const r of wanted) {
   const [a,b] = r.states.map(s => s.stagePng);
   const imgs = [a,b].map(p => Buffer.from(readFileSync(p)).toString('base64'));
-  const body = JSON.stringify({ model: 'qwen2.5vl:7b', prompt, images: imgs, stream: false, options: { temperature: 0, num_predict: 320 } });
+  const body = JSON.stringify({ model: MODEL, prompt, images: imgs, stream: false, options: { temperature: 0, num_predict: 320 } });
   let out = '';
   try {
     out = execFileSync('curl', ['-s','http://localhost:11434/api/generate','-H','Content-Type: application/json','--data-binary',body], { encoding: 'utf8', maxBuffer: 20*1024*1024, timeout: 300000 });
@@ -26,4 +29,4 @@ for (const r of wanted) {
   r.vlm = out.trim();
   console.log(`== s${r.step} ${r.config}\n${r.vlm}\n`);
 }
-writeFileSync('.bot/out/voxt139-round2/vlm.json', JSON.stringify(wanted.map(r => ({step:r.step, config:r.config, entry:r.entry, frames:[r.states[0].stagePng,r.states[1].stagePng], vlm:r.vlm})), null, 2));
+writeFileSync(OUT, JSON.stringify(wanted.map(r => ({step:r.step, config:r.config, entry:r.entry, frames:[r.states[0].stagePng,r.states[1].stagePng], vlm:r.vlm})), null, 2));

@@ -1,0 +1,82 @@
+[
+  {
+    "step": 1,
+    "config": "en-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round3/shots/s1-en-desktop-direct-p1-stage.png",
+      ".bot/out/voxt139-round3/shots/s1-en-desktop-direct-p3-stage.png"
+    ],
+    "vlm": "1. CHANGE: The text content and the highlighted area changed between the frames.\n2. MECHANISM: The change shows a mechanism, as the text content reflects a step-by-step process and the highlighted area indicates the current focus of the process.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the text content alone does not provide enough context.\n4. #5 COLOR: Yes, the color red carries more than one meaning in Frame 2. It highlights the current step and also indicates a warning or caution.\n5. R6: 2, because two things change: the text content and the highlighted area, and both are clearly visible without pressing next."
+  },
+  {
+    "step": 1,
+    "config": "zh-390",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round3/shots/s1-zh-390-direct-p1-stage.png",
+      ".bot/out/voxt139-round3/shots/s1-zh-390-direct-p3-stage.png"
+    ],
+    "vlm": "1. CHANGE: The text content in the highlighted box changed from \"the next release\" to \"the next release is Friday,\" and the box color changed from blue to orange.\n2. MECHANISM: The change shows a mechanism because the text content and box color change are due to a step in the tutorial, indicating a progression in the process being described.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the text content alone does not provide enough context or explanation.\n4. #5 COLOR: Yes, the color orange carries more than one meaning in Frame 2. It highlights the text content and also indicates a different step in the process.\n5. R6: 2, because the text content and box color change are clearly visible and distinct, indicating a transition to a new step in the tutorial."
+  },
+  {
+    "step": 2,
+    "config": "en-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round3/shots/s2-en-desktop-direct-p3-stage.png",
+      ".bot/out/voxt139-round3/shots/s2-en-desktop-direct-p5-stage.png"
+    ],
+    "vlm": "1. CHANGE: The text in the \"WORKING LINE\" box changed from \"the next release is Friday\" to \"(empty again)\".\n2. MECHANISM: The change shows a mechanism, as the text in the \"WORKING LINE\" box updates based on the system's processing of incoming audio frames.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the text in the \"WORKING LINE\" box is not clearly linked to the overall process of audio processing and storage.\n4. #5 COLOR: Yes, the red border around the \"WORKING LINE\" and \"STORED\" boxes carries more than one meaning in Frame 2, as it highlights the active and stored audio lines.\n5. R6: 1, because the change in the text of the \"WORKING LINE\" box is clearly highlighted and visible without pressing next."
+  },
+  {
+    "step": 2,
+    "config": "zh-390",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round3/shots/s2-zh-390-direct-p3-stage.png",
+      ".bot/out/voxt139-round3/shots/s2-zh-390-direct-p5-stage.png"
+    ],
+    "vlm": "1. CHANGE: The text in the \"工作行\" (Work Line) has changed from \"the next release is Friday\" to \"(又空了)\" (It's empty again).\n\n2. MECHANISM: The change shows a mechanism, as the text in the \"工作行\" (Work Line) updates based on the system's operation, reflecting a cycle or process.\n\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the text in the \"工作行\" (Work Line) is not clear and the context is missing.\n\n4. #5 COLOR: Yes, the red box around the \"已存\" (Saved) section carries more than one meaning in Frame 2, as it highlights the saved content and also indicates the step's completion.\n\n5. R6: 2, because the change in the \"工作行\" (Work Line) is highlighted and the transition from \"the next release is Friday\" to \"(又空了)\" (It's empty again) is clearly visible without pressing next."
+  },
+  {
+    "step": 3,
+    "config": "en-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round3/shots/s3-en-desktop-direct-p2-stage.png",
+      ".bot/out/voxt139-round3/shots/s3-en-desktop-direct-p6-stage.png"
+    ],
+    "vlm": "1. CHANGE: The \"error kept\" message in the \"mic.wav\" section is no longer present in Frame 2, and the \"system.wav\" section now shows chunks 1, 2, and 3, indicating progress in processing.\n\n2. MECHANISM: The change shows a mechanism, as the \"error kept\" message indicates a failure in the \"mic.wav\" track, which stops the process. The \"system.wav\" section's progress suggests that the system is continuing to process the remaining chunks.\n\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the explanation in the caption is necessary to understand the significance of the changes in the \"mic.wav\" and \"system.wav\" sections.\n\n4. #5 COLOR: Yes, the color coding carries more than one meaning in Frame 2. The blue color in the \"mic.wav\" section indicates a failed chunk, while the orange color in the \"system.wav\" section indicates processed chunks.\n\n5. R6: 1, because the \"error kept\" message is visibly removed, and the \"system.wav\" section shows progress, indicating a change in the state of the system."
+  },
+  {
+    "step": 3,
+    "config": "zh-390",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round3/shots/s3-zh-390-direct-p2-stage.png",
+      ".bot/out/voxt139-round3/shots/s3-zh-390-direct-p6-stage.png"
+    ],
+    "vlm": "1. CHANGE: The status of \"system.wav\" has changed from \"第 2 块 ×\" (Block 2 ×) to \"第 1 块\" (Block 1), \"第 2 块\" (Block 2), and \"第 3 块\" (Block 3), indicating it has been processed in multiple blocks.\n\n2. MECHANISM: The change shows a mechanism, as the system is processing the \"system.wav\" file in multiple blocks, which is likely part of a larger workflow or task.\n\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the text in the red box provides crucial context about the status and processing of the audio files.\n\n4. #5 COLOR: Yes, the red color in Frame 2 carries more than one meaning. It highlights the \"system.wav\" file and the text box with the explanation, drawing attention to the processing status and the explanation of the system's behavior.\n\n5. R6: 1, because the change in the status of \"system.wav\" is clearly highlighted and visible without pressing next, indicating a single change in the system's state."
+  },
+  {
+    "step": 4,
+    "config": "en-desktop",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round3/shots/s4-en-desktop-direct-p1-stage.png",
+      ".bot/out/voxt139-round3/shots/s4-en-desktop-direct-p3-stage.png"
+    ],
+    "vlm": "1. CHANGE: The time span of the chunk in the waveform has changed from 0-60 seconds to 0-40 seconds, and the next span starts at 39 seconds.\n2. MECHANISM: The change shows a mechanism because the system adjusts the chunk size based on the latency per request and the gap limit, resulting in fewer, longer requests.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the specific details about the latency and gap limits are not visually clear.\n4. #5 COLOR: Yes, the red border around the text box carries the meaning of highlighting the current state of the chunk, and the blue color of the waveform represents the audio data.\n5. R6: 2, because the change in the chunk's time span and the next span's start time are clearly highlighted and visible without pressing next."
+  },
+  {
+    "step": 4,
+    "config": "zh-390",
+    "entry": "direct",
+    "frames": [
+      ".bot/out/voxt139-round3/shots/s4-zh-390-direct-p1-stage.png",
+      ".bot/out/voxt139-round3/shots/s4-zh-390-direct-p3-stage.png"
+    ],
+    "vlm": "1. CHANGE: The highlighted time range in the first frame changes from \"0-60 秒\" to \"0-40 秒\" and \"39-60 秒\" in the second frame.\n2. MECHANISM: The change shows a mechanism, as the system is dividing the WAV file into smaller segments based on the specified time intervals.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the exact purpose of dividing the WAV file into these segments is not explicitly stated.\n4. #5 COLOR: Yes, the blue color highlights the selected time ranges and the sample count, indicating their importance in the process.\n5. R6: 2, because the highlighted time ranges and the sample count are clearly visible and distinct in both frames, allowing the viewer to understand the change without pressing next."
+  }
+]

@@ -1,10 +1,10 @@
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
-const BASE = 'http://localhost:4328/learning-sglang/voxt/ch/meeting-live-and-final/';
-const OUT = '.bot/out/voxt139-round2';
+const BASE = process.env.BASE ?? 'http://localhost:4328/learning-sglang/voxt/ch/meeting-live-and-final/';
+const OUT = process.env.OUT ?? '.bot/out/voxt139-round2';
 mkdirSync(`${OUT}/shots`, { recursive: true });
-const browser = await launch({ port: 9330 });
+const browser = await launch({ port: Number(process.env.CDP_PORT ?? 9330) });
 const configs = [
   { name: 'en-desktop', width: 1440, height: 900, mobile: false, lang: 'en' },
   { name: 'zh-desktop', width: 1440, height: 900, mobile: false, lang: 'zh' },
@@ -145,5 +145,43 @@ for (const spec of stepSpecs) {
   }
 }
 browser.close();
-writeFileSync(`${OUT}/matrix.json`, JSON.stringify({ matrix, deep }, null, 2));
-console.log(`wrote ${OUT}/matrix.json`);
+
+const failures = [];
+for (const record of matrix) {
+  if (record.mechanism !== 'changed') failures.push(`${record.config} s${record.step} ${record.entry}: static mechanism`);
+  for (const state of record.states) {
+    const s = state.snapshot;
+    const bottomLimit = record.config === 'zh-390' ? 844 : 900;
+    if (s.controlsBottom > bottomLimit) failures.push(`${record.config} s${record.step} ${record.entry} p${state.phase}: controls bottom ${s.controlsBottom} > ${bottomLimit}`);
+    if (s.minFont < 10) failures.push(`${record.config} s${record.step} ${record.entry} p${state.phase}: font ${s.minFont} < 10`);
+    if (s.docW > s.winW + 1) failures.push(`${record.config} s${record.step} ${record.entry} p${state.phase}: horizontal overflow ${s.docW - s.winW}`);
+    for (const text of s.svgTexts) {
+      if (text.x < s.stage.x - 1 || text.y < s.stage.y - 1 || text.x + text.w > s.stage.x + s.stage.w + 1 || text.y + text.h > s.stage.y + s.stage.h + 1) failures.push(`${record.config} s${record.step} ${record.entry} p${state.phase}: text outside stage: ${text.text}`);
+    }
+    for (let i = 0; i < s.svgTexts.length; i++) for (let j = i + 1; j < s.svgTexts.length; j++) {
+      const a = s.svgTexts[i], b = s.svgTexts[j];
+      const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+      const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+      if (w > 1 && h > 1) failures.push(`${record.config} s${record.step} ${record.entry} p${state.phase}: text overlap ${w.toFixed(1)}×${h.toFixed(1)}: ${a.text} / ${b.text}`);
+    }
+    if (record.config !== 'zh-390' && s.capLines > 3) failures.push(`${record.config} s${record.step} ${record.entry} p${state.phase}: ${s.capLines} caption lines`);
+  }
+}
+const step1 = matrix.find((record) => record.step === 1 && record.config === 'en-desktop');
+const finalTexts = step1?.states.at(-1).snapshot.svgTexts.map((text) => text.text) ?? [];
+for (const expected of ['Ch. 4 Step 3 · streaming', 'Ch. 4 Step 2 · file']) {
+  if (!finalTexts.includes(expected)) failures.push(`Step 1 missing ${expected}`);
+}
+for (const d of deep) {
+  if (!d.before.open || d.before.expanded !== 'true' || !d.before.activeIn) failures.push(`deep ${d.config} s${d.step}: did not open with focus inside`);
+  if (d.before.bodyScroll > d.before.bodyClient + 1) failures.push(`deep ${d.config} s${d.step}: horizontal overflow ${d.before.bodyScroll - d.before.bodyClient}`);
+  if (d.before.minFont < 10 || d.before.capLines > 3 && d.config !== 'zh-390') failures.push(`deep ${d.config} s${d.step}: stage presentation failed while open`);
+  if (d.tabs.some((inside) => !inside)) failures.push(`deep ${d.config} s${d.step}: Tab escaped`);
+  if (d.after.open || !d.after.focusLauncher || d.after.expanded !== 'false') failures.push(`deep ${d.config} s${d.step}: focus did not return`);
+}
+writeFileSync(`${OUT}/matrix.json`, JSON.stringify({ matrix, deep, failures }, null, 2));
+console.log(`wrote ${OUT}/matrix.json; failures=${failures.length}`);
+if (failures.length) {
+  console.error(failures.join('\n'));
+  process.exitCode = 1;
+}
