@@ -4,8 +4,9 @@
 //   caption    the caption's text is cut off (taller than its box)
 //   controls   a step-control button or link runs past the viewport's edge
 //   svg-text   visible SVG text runs past the left or right edge of its own <svg>
+//   svg-shape  a long horizontal or vertical SVG line is drawn through visible SVG text
 //   font       visible SVG text renders below MIN_FONT CSS px
-// Layout breaks always gate a commit. SVG text overflow gates selected chapters and is an audit in full runs.
+// Layout breaks always gate a commit. SVG text overflow and line-through-text gate selected chapters and are audits in full runs.
 // Small fonts are an audit in full runs and gate only a selected step.
 //
 // usage: node scripts/mobile.mjs [baseUrl]        (default http://localhost:4321/learning-sglang)
@@ -77,14 +78,45 @@ const CHECK = `(() => {
     const size = parseFloat(getComputedStyle(el).fontSize) * Math.hypot(ctm.b, ctm.d);
     if (size + 0.05 < ${minFont}) small.push({ size: Math.round(size * 100) / 100, text });
   }
+  const shown = (el) => {
+    for (let node = el; node instanceof SVGElement; node = node.parentElement) {
+      const s = getComputedStyle(node);
+      if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
+    }
+    return true;
+  };
+  const textShape = [];
+  const texts = [...document.querySelectorAll('.viz svg text, .canvas svg text')]
+    .filter((el) => shown(el) && el.textContent.trim());
+  for (const el of document.querySelectorAll('.viz svg line, .canvas svg line')) {
+    if (!shown(el)) continue;
+    const b = el.getBoundingClientRect();
+    const horizontal = b.width > 40 && b.height <= 1;
+    const vertical = b.height > 40 && b.width <= 1;
+    if (!horizontal && !vertical) continue;
+    const ctm = el.getScreenCTM();
+    const scale = ctm ? Math.hypot(ctm.a, ctm.b) : 1;
+    const pad = ((parseFloat(getComputedStyle(el).strokeWidth) || 0) * scale) / 2 + 1;
+    const left = Math.min(b.left, b.right) - (horizontal ? 0 : pad);
+    const right = Math.max(b.left, b.right) + (horizontal ? 0 : pad);
+    const top = Math.min(b.top, b.bottom) - (vertical ? 0 : pad);
+    const bottom = Math.max(b.top, b.bottom) + (vertical ? 0 : pad);
+    for (const t of texts) {
+      const r = t.getBoundingClientRect();
+      const ox = Math.min(r.right, right) - Math.max(r.left, left);
+      const oy = Math.min(r.bottom, bottom) - Math.max(r.top, top);
+      if (ox > 1 && oy > 1) textShape.push({ text: t.textContent.trim().replace(/\\s+/g, ' ').slice(0, 50), ox: +ox.toFixed(1), oy: +oy.toFixed(1) });
+    }
+  }
   const m = (document.querySelector('.counter')?.textContent ?? '').match(/(\\d+)\\s*\\/\\s*(\\d+)/);
-  return { step: m ? +m[1] : 0, total: m ? +m[2] : 0, out, small, svgOverflow };
+  return { step: m ? +m[1] : 0, total: m ? +m[2] : 0, out, small, svgOverflow, textShape };
 })()`;
 
 const browser = await launch({ port: 9335 });
 let flagged = 0;
 let fontAudits = 0;
 let svgOverflowAudits = 0;
+let shapeAudits = 0;
 for (const w of widths) {
   const page = await browser.tab({ width: w, height: 844, mobile: true });
   const open = async (url) => {
@@ -121,6 +153,11 @@ for (const w of widths) {
         const examples = r.svgOverflow.slice(0, 3).map((t) => `${t.by}px “${t.text}”`).join(', ');
         if (only !== null) hits.push(`step ${n} · svg-text: ${r.svgOverflow.length} text(s) outside its svg · ${examples}`);
       }
+      if (r.textShape.length) {
+        shapeAudits++;
+        const examples = r.textShape.slice(0, 3).map((t) => `${t.ox}×${t.oy}px “${t.text}”`).join(', ');
+        if (only !== null) hits.push(`step ${n} · svg-shape: ${r.textShape.length} text/line crossing(s) · ${examples}`);
+      }
     }
     for (const h of hits) console.log(`${w}px · ${ch.slug} · ${h}`);
     if (only !== null) for (const note of fontNotes) console.log(`${w}px · ${ch.slug} · FONT AUDIT · ${note}`);
@@ -130,6 +167,7 @@ for (const w of widths) {
 }
 const audit = onlyStep === null && fontAudits ? ` · ${fontAudits} step view(s) with SVG text below ${minFont}px (audit only)` : '';
 const svgAudit = only === null && svgOverflowAudits ? ` · ${svgOverflowAudits} step view(s) with SVG text outside its svg (audit only)` : '';
-console.log((flagged ? `${flagged} phone check failure(s)` : `no layout breaks at ${widths.join(', ')} px`) + audit + svgAudit);
+const shapeAudit = only === null && shapeAudits ? ` · ${shapeAudits} step view(s) with an SVG line through text (audit only)` : '';
+console.log((flagged ? `${flagged} phone check failure(s)` : `no layout breaks at ${widths.join(', ')} px`) + audit + svgAudit + shapeAudit);
 browser.close();
 process.exit(flagged ? 1 : 0);

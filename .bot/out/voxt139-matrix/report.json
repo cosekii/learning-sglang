@@ -1,0 +1,703 @@
+{
+  "failures": 0,
+  "cases": [
+    {
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "step": 2,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 6,
+        "working": "",
+        "stored": "00:21–00:25 · the next release is Friday",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false,
+        "capNote": ""
+      },
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "step": 3,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "system store: live lines",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 6,
+        "working": "",
+        "stored": "",
+        "micError": true,
+        "sysDone": true,
+        "sysStore": "system store: final ✓ swapped",
+        "planChunks": 0,
+        "zoom": false,
+        "capNote": ""
+      },
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "step": 4,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 3,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 2,
+        "zoom": true,
+        "capNote": "remote 40 s → min(60 s, 40 s) = 40 s; hard cut → next span s"
+      },
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "step": 2,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 6,
+        "working": "",
+        "stored": "00:21–00:25 · the next release is Friday",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false,
+        "capNote": ""
+      },
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "step": 3,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "system store: live lines",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 6,
+        "working": "",
+        "stored": "",
+        "micError": true,
+        "sysDone": true,
+        "sysStore": "system store: final ✓ swapped",
+        "planChunks": 0,
+        "zoom": false,
+        "capNote": ""
+      },
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "step": 4,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 3,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 2,
+        "zoom": true,
+        "capNote": "remote 40 s → min(60 s, 40 s) = 40 s; hard cut → next span s"
+      },
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "step": 2,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 6,
+        "working": "",
+        "stored": "00:21–00:25 · the next release is Friday",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false,
+        "capNote": ""
+      },
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "step": 3,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "系统存档：直播行",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 6,
+        "working": "",
+        "stored": "",
+        "micError": true,
+        "sysDone": true,
+        "sysStore": "系统存档：终稿 ✓ 已换",
+        "planChunks": 0,
+        "zoom": false,
+        "capNote": ""
+      },
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "step": 4,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 3,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 2,
+        "zoom": true,
+        "capNote": "远端只允许 40 秒 → min(60 秒, 40 秒) = 40 秒；硬切 → 下一段从 39 秒开始"
+      },
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "step": 2,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 6,
+        "working": "",
+        "stored": "00:21–00:25 · the next release is Friday",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false,
+        "capNote": ""
+      },
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "step": 3,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "系统存档：直播行",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 6,
+        "working": "",
+        "stored": "",
+        "micError": true,
+        "sysDone": true,
+        "sysStore": "系统存档：终稿 ✓ 已换",
+        "planChunks": 0,
+        "zoom": false,
+        "capNote": ""
+      },
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "step": 4,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 3,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 2,
+        "zoom": true,
+        "capNote": "远端只允许 40 秒 → min(60 秒, 40 秒) = 40 秒；硬切 → 下一段从 39 秒开始"
+      },
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "step": 2,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 6,
+        "working": "",
+        "stored": "00:21–00:25",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false,
+        "capNote": ""
+      },
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "step": 3,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "系统存档：直播行",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 6,
+        "working": "",
+        "stored": "",
+        "micError": true,
+        "sysDone": true,
+        "sysStore": "系统存档：终稿 ✓ 已换",
+        "planChunks": 0,
+        "zoom": false,
+        "capNote": ""
+      },
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "step": 4,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 3,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 2,
+        "zoom": true,
+        "capNote": "远端：min(60 秒, 40 秒) = 40 秒"
+      },
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "step": 2,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 6,
+        "working": "",
+        "stored": "00:21–00:25",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false,
+        "capNote": ""
+      },
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "step": 3,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "系统存档：直播行",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 6,
+        "working": "",
+        "stored": "",
+        "micError": true,
+        "sysDone": true,
+        "sysStore": "系统存档：终稿 ✓ 已换",
+        "planChunks": 0,
+        "zoom": false,
+        "capNote": ""
+      },
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "step": 4,
+      "zero": {
+        "phase": 0,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 0,
+        "zoom": false
+      },
+      "final": {
+        "phase": 3,
+        "working": "",
+        "stored": "",
+        "micError": false,
+        "sysDone": false,
+        "sysStore": "",
+        "planChunks": 2,
+        "zoom": true,
+        "capNote": "远端：min(60 秒, 40 秒) = 40 秒"
+      },
+      "problems": []
+    }
+  ],
+  "scan": [
+    {
+      "lang": "en",
+      "width": 360,
+      "phase": 0,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "phase": 1,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "phase": 2,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "phase": 3,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "phase": 0,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "phase": 1,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "phase": 2,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "phase": 3,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "phase": 0,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "phase": 1,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "phase": 2,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "phase": 3,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "phase": 0,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "phase": 1,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "phase": 2,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "phase": 3,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "phase": 0,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "phase": 1,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "phase": 2,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "phase": 3,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "phase": 0,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "phase": 1,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "phase": 2,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "phase": 3,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    }
+  ]
+}

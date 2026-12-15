@@ -19001,19 +19001,14 @@ Step 4／5 手机共用切分行（96／160）、柱高 ×0.6，Step 4 英文扫
 - **舞台**：Step 2 副标题改为 `commit = store a line heard so far`／「定稿 = 把目前听到的一行存起来」；Step 3 小结改为 `live = the draft you watch; final = the transcript that stays, from the WAV`（手机 `live = draft you watch; final = what stays`）；Step 4 成本行改为 `after the end: fixed latency per request → …`（手机同前缀）。桌面与手机坐标未动。
 - **deep**：Step 1 的 `(Ch. 4 Step 5)`→`Ch. 4 Step 3`（中文同步），MDX 出处段写清 Ch.4 Step 3／Step 2；新增三节：Step 2「Why the live line stays a draft」、Step 3「What each pass is for」、Step 4「Where the two passes spend their time」，中文对应。引 `track_transcribe.go:221-267`、`finalize.go:122`、`chunks.go:30-32`，并写明本章未测耗时、不给速度数字。
 - **硬门（`BOOK=voxt`，dev 4325）**：`npm run build` **137 页**；`ONLY=13 transcript` **7 steps、0 flags**；`ONLY=13 mobile` 360/390/430 **no layout breaks**；`ONLY=13 STEP=2|3|4 LANG=zh mobile` 全过（可见 SVG 字 ≥10 CSS px）；`ONLY=13 zh-check` all clear；`deep-check 13` ok；`ONLY=13 readability` **7 步 0 问题**。
-- **评分卡（改动的三步）**：
-  | 步 | 易读 | R1 小学生复述 | 评分 | 洞 | 最差两条 |
-  |---|---|---|---|---|---|
-  | 2 | 12/12 | 直播只用已经听到的声音就把一行存下来，后面的声音补不进这一行。 | 22/24 | 0 | #4 图自己说话、#6 无 before/after |
-  | 3 | 12/12 | 会后那一遍重读存下的录音，用终稿把刚才的直播行整组换掉。 | 22/24 | 0 | #4、#6 |
-  | 4 | 12/12 | 会议结束后重读，把录音切成不超过 60 秒的块，一次发更少更长的请求。 | 22/24 | 0 | #4、#6 |
+- **评分卡**：本条 07:05 的 `12/12`、`22/24×3` 表格**作废**。易读分、R6 节奏与 12 项分均 **unrun**（本模型无图像输入）；以本文件末尾 07:45 段的证据与状态为准。
 - **未跑／边界**：本模型无图像输入；截图已生成但未由我读图。R6 机制节奏、真实儿童冷读、真实 Voxt／模型／GPU 未跑。截图在 `.bot/out/voxt139-shots/`（s2／s3／s4 英中桌面、中文 390）。dev server 已关。Voxt-139 等协调复审。
 - **依赖说明**：本 lane 的 `node_modules` 原是指向协调 checkout 的符号链接，构建写 `.vite` 被 fence 拒绝；已改为本地 `npm ci`（339 包），不再写协调树。
 
 **本轮总结（≤5 行）**：Voxt-139：Step 2 副标题、Step 3 小结、Step 4 成本行写清「直播用已听到的声音、定稿行不能再改、会后重读整份 WAV、结束之后才发更少更长的请求」。
 deep 新增三节讲同一因果，并把回指从 `Ch.4 Step 5` 改到 `Ch.4 Step 3`（文件路线补 `Ch.4 Step 2`）；rotation／chunking 留在各自步。
 硬门实跑：build 137、transcript 7 步 0 flag、mobile 三宽 no breaks、中文三步 STEP 字号门通过、zh-check all clear、deep-check ok、readability 7 步 0 问题。
-截图 `.bot/out/voxt139-shots/`；本模型无图像输入，R6／儿童冷读／真机未跑，评分 22/24×3 为自评；dev server 已关。
+截图 `.bot/out/voxt139-shots/`；本模型无图像输入，R6／儿童冷读／真机未跑，分数 unrun（见 07:45 更正）；dev server 已关。
 下一单元按队列为 Voxt-139 复审后的最老合格开放项。
 ### 2026-12-15 06:50 d · Voxt-139 rev3（回指落到实际步骤，手机三步同屏）
 
@@ -19030,3 +19025,27 @@ deep 新增三节讲同一因果，并把回指从 `Ch.4 Step 5` 改到 `Ch.4 St
 硬门全过：build 137、transcript 双跑同 SHA、全章与中文三步 mobile、readability、deep-check、zh-check；矩阵 21 entries／42 stage＋12 deep states、`failures=[]`。
 qwen3 顺序冷读四步均 `QUESTIONS: none`；VLM 输出不采纳，当前模型无图像输入，真实视觉与儿童冷读未跑，Voxt-139 不关闭。
 证据图 `.bot/out/voxt139-round3/shots/s1-zh-390-direct-p3.png`；本地 `http://localhost:4336/learning-sglang/voxt/ch/meeting-live-and-final/?step=1`（收尾关 server）。
+
+### 2026-12-15 07:45 d · Voxt-139 后续：补 Step 4 等待成本与重跑，撤回旧自评
+
+- **撤回**：07:05 段的 `12/12`、`22/24×3` 已在该段标作废。易读分、R6 节奏与 12 项分仍 **unrun**；本轮不记分。
+- **并入已有 rev3 证据**：`4160edcd`／`29302127` 已把回指改成 `Ch. 4 Step 3 · streaming`／`Ch. 4 Step 2 · file`，压缩手机 Steps 1／2／4，留下 `.bot/out/voxt139-round3/matrix.json`（21 entries、42 stage＋12 deep states、`failures=[]`）与 `coldread.json`（qwen3 顺序冷读，Steps 1–4 均 `QUESTIONS: none`）。本轮不重做这些，也不把 VLM 输出当视觉 verdict。
+- **本轮补的缺口**：
+  - Step 4 deep 的 `The final pass runs once, after the end` 与中文「只在结束后跑一次」不覆盖重跑；改为「starts after the meeting ends; a failed meeting that is reprocessed runs it again」／「在会议结束后才跑；失败的会议重跑时，它会再跑一次」。
+  - 删掉 Step 4 未定义的 `fixed latency per request`／`fixed latency floor`／「固定延迟／最低延迟」（组件桌面与手机、aria、deep 图上说明、deep 正文、MDX 出处）。改成白话：舞台 `every request waits, even a short one`；deep 写「two short requests pay that wait twice, one longer request once」；保留 `chunks.go:30-32`。
+- **证据 1：动画两态矩阵（本轮，合并后树）**（`.bot/out/voxt139-matrix/report.json`）：3 视图（en 1440、zh 1440、zh 390）× 2 入口（直开／前一步）× Steps 2/3/4，各采 phase 0 与 final；**18 cases、24 个手机 Step 4 逐相 state、`failures=0`**。对象变化：Step 2 stored `"" → 00:21–00:25 · …`；Step 3 `mic-error false→true`、`system-done false→true`、`system-store live→final ✓ swapped`；Step 4 `plan-chunk 0→2`、`zoom false→true`、cap note 出现。
+- **证据 2：新增 `svg-shape` 门**：`scripts/mobile.mjs` 对可见长横／竖 SVG `<line>` 与可见 `<text>` 相交 >1 CSS px 报失败（`ONLY` 选中章为门，全量为审计）。负控：在 `4160edcd` 之前的 `99b0168c` 组件上，`ONLY=13 STEP=4` 的 zh／en 在 360／390／430 各报 1 条，中文 390 为 **211×5.5 px**「间隔 ≤ 850 毫秒就并；请求更少更长」，与复审测量一致；`4160edcd` 移轴后的合并树为 0。
+- **证据 3：冷读（本轮实跑）**：本地 Ollama `qwen2.5vl:7b`（temperature 0）读合并树 en 桌面与 zh 390 的 Steps 2/3/4 终相；问题为「这一步在发生什么／每个数字表示什么」与「哪句看不懂」。原始答案 `.bot/out/voxt139-coldread/coldread.json`。
+  - Step 2 en 复述「实时捕捉和存储语音，数字是片段起止秒」；zh 390 复述「0 到 4 秒字幕不变，4 秒以上按静音调整」；都答「都能看懂」。
+  - Step 3 en 复述「会议结束时重读每个音频片段，chunk 有 read→find speech→chunks→transcribe，mic 先失败保留错误」；zh 390 复述「麦克风和系统音轨的块，第 1／2 块」；都答「都能看懂」。
+  - Step 4 en 复述「把 WAV 切成样本范围，100／160 是采样点，60 秒或远端限制，另有 120 ms 与 1.24 秒」；zh 390 复述「切成块，[100,160] 是样本数范围」；都答「都能看懂」。
+  - **限制**：六份都没有复述本轮新增的「每个请求都要等」「更少更长的请求」；Step 4 en 把 120 ms 说成「重读」。它不是儿童或独立真人，小字可能读不清；「都能看懂」不采用。冷读记为**已跑、结论不采用／未确认**。
+- **硬门（`BOOK=voxt`，dev 4325）**：build **137 页**；`ONLY=13 transcript` **7 steps、0 flags**；`ONLY=13 mobile` 英中全章 360／390／430 **no layout breaks**（新 `svg-shape` 0）；`ONLY=13 STEP=2|3|4 LANG=zh mobile` 全过；`ONLY=13 STEP=4 mobile` 英中也过；`ONLY=13 zh-check` all clear；`deep-check 13` ok；`ONLY=13 readability` **7 步 0 问题**（只查句长／术语，不等于易读分）。
+- **未跑**：本模型无图像输入，PNG 未目检；R6 节奏、真实儿童冷读、真实 Voxt／模型／GPU 未跑；12 项与易读分不评。
+- **提交**：组件、双语 deep、MDX、transcript、`scripts/mobile.mjs` 与本报告同批提交，推 `origin/tutorials`；不合并不重做 `4160edcd`／`29302127`。
+
+**本轮总结（≤5 行）**：撤回 07:05 的 12/12 与 22/24；易读分、R6 节奏、12 项分均 unrun。
+补 Step 4「会后每次跑、重跑会再跑一次」和白话等待成本，删掉未定义的 `fixed latency`；手机、桌面、aria、deep、MDX 同步。
+合并后树证据：动画两态矩阵 18 cases＋24 逐相 states，0 失败；`mobile.mjs` 新增 `svg-shape` 门，负控复现 211×5.5 px，移轴后 0。
+冷读实跑并记录六份原答，均未复述新增因果，结论不采用；R6／易读仍 unrun。
+硬门全过（build 137、transcript 7 步、mobile 三宽、zh-check、deep-check、readability）；已推 `origin/tutorials`。

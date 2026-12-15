@@ -56,8 +56,8 @@
     en: 'The picture is a constructed case where the mic track\'s re-read fails first. In order: the meeting has ended; mic.wav and system.wav stand side by side, each showing its store: live lines. mic.wav reads its three chunks, chunk 2 fails in red, chunk 3 never runs, and its error is kept. The pass continues to system.wav: its chunks appear and it is collected as done, while both stores still show live lines. Then write-back swaps only system\'s store to final; mic keeps its live lines. Last, four lines say: mic failed first and its error is kept; the live lines are only a first draft the final pass replaces by re-reading the saved WAV; done means finished tracks and write-back swaps their lines after all reads; i is the track order (mic 0, system 1) and p is this track\'s read progress. Then the substitution: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed.',
     zh: '这是一张构造例：麦克风先重读失败。画面按顺序形成：会议已经结束，mic.wav 和 system.wav 并排，各自写着「存档：直播行」。mic.wav 读出三块，第 2 块变红失败，第 3 块不再跑，错误被记下。这一遍继续跑 system.wav：它的块出现、被收进 done，此时两边存档都还是直播行。随后写回只把系统存档换成终稿；麦克风保留直播行。最后四行说明：麦克风先失败、错误记下；直播行只是第一稿，会后那一遍再读存下来的 WAV 换掉它；done 是认完的音轨，写回是全部读完后换掉它们的行；i 是音轨顺序（麦克风 0、系统 1），p 是这条的读取进度。最后代入：系统从 (1 + 0) ÷ 2 = 0.5 开始，即使麦克风失败。',
   }, {
-    en: 'The picture shows the saved WAV as a 60-second bar. First one chunk covers the whole span. Then the remote server allows only 40 seconds: with no 850 ms pause before 40 s, the cut is hard at 40 s, and the next planned span starts 1 s earlier at 39 s, so the spans read 0–40 s and 39–60 s. A zoom shows one chunk as the half-open sample range [100, 160): it covers samples 100 through 159, and 160 is not in this chunk. A note says each ASR request has a fixed latency, so gaps of at most 850 ms join into fewer, longer requests. A footnote says padding and the overlap are not drawn.',
-    zh: '画面把存下的 WAV 画成 60 秒的长条。先是一块覆盖整段。接着远端服务器只允许 40 秒：40 秒之前没有 850 毫秒的停顿，所以在 40 秒处硬切，下一段计划跨度提前 1 秒从 39 秒开始，两段写成 0–40 秒和 39–60 秒。放大图把一块画成半开样本区间 [100, 160)：包含样本 100 到 159，160 不属于这一块。图上还写着每次 ASR 请求都有固定延迟，所以间隔不超过 850 毫秒的段并成长请求，请求更少。脚注说明 padding 和重叠没有画出来。',
+    en: 'The picture shows the saved WAV as a 60-second bar. First one chunk covers the whole span. Then the remote server allows only 40 seconds: with no 850 ms pause before 40 s, the cut is hard at 40 s, and the next planned span starts 1 s earlier at 39 s, so the spans read 0–40 s and 39–60 s. A zoom shows one chunk as the half-open sample range [100, 160): it covers samples 100 through 159, and 160 is not in this chunk. A note says the pass runs after the end and every request waits even for a short piece, so gaps of at most 850 ms join into fewer, longer requests. A footnote says padding and the overlap are not drawn.',
+    zh: '画面把存下的 WAV 画成 60 秒的长条。先是一块覆盖整段。接着远端服务器只允许 40 秒：40 秒之前没有 850 毫秒的停顿，所以在 40 秒处硬切，下一段计划跨度提前 1 秒从 39 秒开始，两段写成 0–40 秒和 39–60 秒。放大图把一块画成半开样本区间 [100, 160)：包含样本 100 到 159，160 不属于这一块。图上还写着这一遍在结束后才跑、每个请求都要等，短的也一样，所以间隔不超过 850 毫秒的段并成更少、更长的请求。脚注说明 padding 和重叠没有画出来。',
   }, {
     en: 'The store holds four live lines. The chunks from Step 4 are transcribed into three final lines; the replace deletes the four live lines and inserts the three, so the count reads four out and three in. A track with audio but no words re-reads to an empty set, so its live lines go too.',
     zh: '存档里是四行直播。第 4 步切出的块被认成三行终稿；替换删掉四行直播、插入三行终稿，计数是 4 行出、3 行进。有声音但没认出一个字的音轨会换成空集合，它的直播行也一起走。',
@@ -410,7 +410,7 @@
         {#if !phone}
           <rect x="20" y="72" width="680" height="180" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="40" y="96" class="label">{t('THE WAV · 0–60 s', '这段 WAV · 0–60 秒')}</text>
-          <text x="40" y="118" class="detail" data-role="cost">{t('after the end: fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests', '结束后：每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长')}</text>
+          <text x="40" y="118" class="detail" data-role="cost">{t('after the end: every request waits, even a short one → join gaps ≤ 850 ms into fewer, longer requests', '结束后：每个请求都要等，短的也一样 → 间隔 ≤ 850 毫秒就并，请求更少、更长')}</text>
           <line x1="60" y1="220" x2="660" y2="220" stroke="var(--line)" stroke-width="3" />
           <text x="60" y="236" class="tag">{t('0 s', '0 秒')}</text>
           <text x="660" y="236" text-anchor="end" class="tag">{t('60 s', '60 秒')}</text>
@@ -446,8 +446,8 @@
         {:else}
           <rect x="8" y="44" width="284" height="162" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="20" y="60" class="label">{t('THE WAV · 0–60 s', '这段 WAV · 0–60 秒')}</text>
-          <text x="20" y="120" class="detail" data-role="cost">{t('after the end: fixed latency per request', '结束后：每次请求有固定延迟')}</text>
-          <text x="20" y="136" class="detail" data-role="cost">{t('join gaps ≤ 850 ms; fewer, longer requests', '间隔 ≤ 850 毫秒就并；请求更少更长')}</text>
+          <text x="20" y="120" class="detail" data-role="cost">{t('after the end: each request waits,', '结束后：每个请求都要等，')}</text>
+          <text x="20" y="136" class="detail" data-role="cost">{t('even a short one → fewer, longer requests', '短的也一样 → 请求更少、更长')}</text>
           <line x1="20" y1="152" x2="280" y2="152" stroke="var(--line)" stroke-width="3" />
           <text x="20" y="166" class="tag">{t('0 s', '0 秒')}</text>
           <text x="280" y="166" text-anchor="end" class="tag">{t('60 s', '60 秒')}</text>
