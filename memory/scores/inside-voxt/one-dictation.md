@@ -81,3 +81,13 @@
 - 固定 build **137 页**；transcript 双跑均 **6 steps、0 flags**，SHA-256 同为 `47ee2e703b5243bc958ceef024d005cd971de5c91bc8a1b634333d0e41e7dec3`；全章 mobile、readability、deep-check、zh-check 全过。
 - 修正后的最终审计 **15 entries、30 states**。桌面相位、字号、文字交叠与横溢通过；中文 390×844 的 direct／previous 入口均把 controls 挤出首屏：Steps 2／4 最大底边 **1167.46875**，Step 5 为 **1214.515625**。三条旧 `missing 两种情形` 是审计没有纳入 SVG 外 caption 且未使用实际手机文案造成的误报，已剔除，不计内容洞。
 - 代表桌面、手机和 deep 实图已目检。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1711-review/fixed-review.md`、`voxt184-audit/report.json`。
+
+## 2026-12-15 Voxt-184 第二段（第 6 步四行 Start 规则与第 7 步章末回收）
+
+- 来源：协调 review 余下的两项「四行 Start 规则」与「章末回收」。本轮把第 6 步从两面板改成四行 Start 结果表，并新增第 7 步把本章四道检查收成回顾；整章 6→7 步。
+- **第 6 步四行**：有 session 在跑 → `refused · ErrBusy`；后台有答案 + 不带卡片的开始（普通听写或关掉答案卡的翻译）→ `starts B`；后台有答案 + 要自己卡片的开始（Try／改写／开卡翻译／重试）→ `refused · ErrBusy`；什么都没在跑 → `starts`。脚注定义卡片与 `ErrBusy`，故意保留 `Manager.Start` 的两道检查而不画 app 外壳。依据 `manager.go:202-214` 的两道 `ErrBusy` 检查、`Background` `manager.go:251-268`、外壳 `session_control.go:105-116`；把旧表的「非听写」改为「要自己卡片」，与 `cardless = Transcribe || Translate(ShowCard off)` 一致。
+- **第 7 步回顾**：四张卡片收口——新标签（`A ≠ B`）、同一个 run（晚到 A 不写进 B）、取消（`Result` 空）、只有一个在跑（`Start = ErrBusy`）；末条带子「A 的留在 A、B 的留在 B」回答第 1 步的问题；脚注提出下一章问题「一个按键怎样变成 Go app 读到的消息」，与 Ch.2 Step 1 对齐。
+- **机械门（本地 `npm ci`，dev 4324）**：`npm run build` **137 页**；`BOOK=voxt ONLY=1 transcript` **7 步 0 flag**；全章 `mobile` 与中文 Steps 6／7 在 360／390／430 px **no layout breaks**；`readability` 7 步 **0 机械问题**；`BOOK=voxt deep-check 01` ok（7 steps）；`zh-check` all clear。
+- **几何与两态**：`.bot/out/voxt184b/matrix.mjs` 覆盖 en／zh 1440 与 zh 360／390／430、en 390 × Steps 6／7 × 全部相位 = **60 states，0 文字交叠、0 出界**；桌面内容最小字号约 **13 CSS px**（`loops` 徽标按设计 11）。`.bot/out/voxt184b/phases.mjs` 显示末相比首相多出四行规则（Step 6）与四张回顾卡（Step 7），是逐相揭示，不是整景淡入。
+- **手机首屏**：Step 6 中文 390 controls 底边 **838.19 ≤ 844**，360 为 **824.27**，430 为 **886.19**；Step 7 为 **885.38／871.45／933.38**，英文 390 为 **907.45**。与既有 Voxt-209（Steps 2／4／5）同根，属本章手机纵向问题，P2；本单元的 Start／回收内容已上台。
+- **未跑**：本模型无图像输入，PNG 未目检；R1–R6、12 项分、真实儿童冷读均 **unrun**，不记分提升；Voxt-184 是否关闭交协调复审。

@@ -282,30 +282,32 @@ Public baseline: <code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec6422067
 
 ## Step 6 · One live session gates a new start
 
-> **In one line:** While a foreground session is live, `Start` returns `ErrBusy` and starts nothing; a rewrite or translate answer that is still composing can move to the background, freeing the foreground for a new dictation.
+> **In one line:** While a session is live, `Start` returns `ErrBusy` and starts nothing; beside a stepped-back answer, only a start that needs no card of its own goes through.
 
 ### On the stage
 
-- Left panel: A is `recording`. A constructed direct `Manager.Start` call reaches the start gate, which asks whether a session is live. The answer is yes, so `Start` returns `ErrBusy` and no new session starts; A keeps recording.
-- Right panel: A's answer is still `composing`. `Manager.Background` moves A to the background, where it keeps writing its own card. The foreground is now free, so a second direct `Manager.Start` starts a new dictation B.
-- Both panels are `Manager` calls. The app wrapper is a different layer: the transcribe shortcut calls `backgroundAnswer()` and then `Manager.Start` (`session_control.go:105-112,129`), and it returns before `Manager.Start` for a `Try` (`session_control.go:105-116`). The stage draws the two `Manager` gates, not those wrapper branches.
-- The two panels are the same gate with two different foreground states, not two different mechanisms.
-- The stage's closing note is the remaining limit: a live background answer still refuses a `Try` or a non-Transcribe start.
+- A table of four start outcomes, one row revealed per phase.
+- `A SESSION IS RUNNING`: a session is recording, recognizing or tidying, so `Start` returns `ErrBusy` and makes no new session.
+- `ANSWER IN BACK · NO CARD`: no session; an answer that stepped back (Step 3) is still writing; the start needs no card of its own — a plain dictation, or a Translate with its card off. It starts B.
+- `ANSWER IN BACK · OWN CARD`: no session; an answer that stepped back is still writing; the start needs its own answer card — a Try, a rewrite, a Translate with its card on, or a retry. `Start` returns `ErrBusy`.
+- `NOTHING LIVE`: no session and no background answer. The start runs.
+- The footnote defines two names: a card is the answer card where a result waits (Step 2's result window); `ErrBusy` means nothing starts.
+- The rows are the same gate with different situations, not four mechanisms. The app wrapper is a different layer: the transcribe shortcut calls `backgroundAnswer()` and then `Manager.Start` (`session_control.go:105-112,129`), and it returns before `Manager.Start` for a `Try` (`session_control.go:105-116`). The stage draws the `Manager` gate, not those wrapper branches.
 
 ### The gate
 
 | Situation | New `Start` result |
 |---|---|
 | A foreground session is live, with or without a background answer | `ErrBusy`, nothing starts |
-| No foreground session; a background answer is live; the new start is a plain Transcribe, not `Try` | starts |
-| No foreground session; a background answer is live; the new start is `Try`, Rewrite, Translate, or a retry | `ErrBusy`, nothing starts |
+| No foreground session; a background answer is live; a no-card start — a plain Transcribe, or a Translate with its card off — and not a `Try` | starts |
+| No foreground session; a background answer is live; an own-card start — `Try`, Rewrite, Translate with its card on, or a retry | `ErrBusy`, nothing starts |
 | No foreground session and no background answer | starts |
 
 The gate is the same one that Step 1 used when it said each successful start gets a new tag: a start that returns `ErrBusy` is not a successful start and gets no session ID.
 
-`Try` is a start from a page's Try area: the result stays there, nothing is inserted and nothing is kept. It is not a retry. A retry from the answer card passes `Text` and is a Rewrite or Translate, so the non-Transcribe clause already refuses it while a background answer is live.
+`Try` is a start from a page's Try area: the result stays there, nothing is inserted and nothing is kept. It is not a retry. A retry from the answer card passes `Text` and is a Rewrite or Translate, so the needs-its-own-card clause already refuses it while a background answer is live.
 
-This table is `Manager.Start`'s own check. The app wrapper can refuse a `Try` earlier, before `Manager.Start`, while the foreground is live (`session_control.go:105-116`). The left panel is therefore a constructed direct `Manager.Start` call, not a Try route.
+This table is `Manager.Start`'s own check. The app wrapper can refuse a `Try` earlier, before `Manager.Start`, while the foreground is live (`session_control.go:105-116`). The rows are therefore `Manager.Start`'s gate, not a Try route.
 
 ### The numbers on the stage
 
@@ -313,7 +315,7 @@ At most one foreground session and at most one background answer. `ErrBusy` is a
 
 ### The gate in the source
 
-`Start` checks two things before it creates a run. If a current session is live, it returns `ErrBusy`. If a background answer is live and the new request is not a Transcribe, or carries `Try`, it also returns `ErrBusy`. Otherwise it creates the new run and makes it the current session.
+`Start` checks two things before it creates a run. If a current session is live, it returns `ErrBusy`. If a background answer is live and the new request needs its own card or carries `Try`, it also returns `ErrBusy`; cardless means a Transcribe, or a Translate whose `ShowCard` setting is off. Otherwise it creates the new run and makes it the current session.
 
 `Background` only succeeds for the current session, only while it is `composing`, and only when there is no background answer yet. It moves the run to the background slot and clears the current slot, so `Start` no longer sees a live foreground session. At the current source, `Background` accepts a Rewrite or Translate answer; Transcribe cannot move back, because its clean-up and delivery still own the foreground.
 
@@ -321,7 +323,7 @@ At most one foreground session and at most one background answer. `ErrBusy` is a
 
 ### Next
 
-The key and the cancel key both arrive from another program. How do they reach the helper, and where are permissions checked?
+Which checks held A's result with A? Collect the chapter's four checks into one picture.
 
 ### Source
 
@@ -335,3 +337,42 @@ Public baseline: <code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec6422067
 - `SkipLLM`, `StopLLM` and `Rethink`: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:317-372</code>.
 - `StopLLM`'s eligibility (`CanStop`): <code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:264-270</code>.
 - Background tests: a second start gets `ErrBusy`, and `StopLLM` still reaches the backgrounded answer: <code>Voxt/<wbr>internal/<wbr>session/<wbr>background_test.go:25-56,<wbr>88-101</code>.
+
+## Step 7 · Why A's result stays with A
+
+> **In one line:** Four checks kept A's result with A: a new tag per start, the same-run check, the cancel check, and the one-live-session start gate. A late or cancelled result cannot mix into the next dictation.
+
+### On the stage
+
+- Four cards appear in order, each naming one check and a concrete A/B value.
+- `1 · NEW TAG`: each start makes a new session ID, so A ≠ B. Step 1.
+- `2 · SAME RUN?`: a late result writes only into its own run, so late A does not write into B. Step 3.
+- `3 · CANCELLED?`: a cancelled run delivers nothing, so its `Result` is empty. Step 4.
+- `4 · ONE LIVE?`: a new start waits while a session is live, so `Start` returns `ErrBusy`. Step 6.
+- A band closes: A's text stays in A; B's text stays in B. This answers the opening question, how two dictations keep their results apart.
+- The footnote asks the next chapter's question: one key becomes a message the Go app reads.
+
+### The four checks
+
+| Check | Which step | What it stops |
+|---|---|---|
+| A new tag per start | Step 1 | a new dictation reusing the old ID |
+| The same-run check | Step 3 | a late result writing into another run |
+| The cancel check | Step 4 | a cancelled result being delivered |
+| The one-live start gate | Step 6 | a second session starting over a live one |
+
+### The numbers on the stage
+
+The values are the same A and B teaching stand-ins from Step 1, not real session IDs. The stage has no timings; each card shows one rule and the value it produces.
+
+### What this recap uses in the source
+
+This step adds no new mechanism. Each check is the one its step already sourced: the new tag (Step 1), `Manager.update`'s same-run check (Step 3), `Manager.Cancel` and the cancelled record (Step 4), and `Manager.Start`'s two `ErrBusy` checks (Step 6).
+
+### Next
+
+The key and the cancel key both arrive from another program. How does one key become a message the Go app reads, and where are permissions checked?
+
+### Source
+
+No new source lines: this recap reuses Steps 1, 3, 4 and 6 above. Their pinned baselines are listed in those sections.

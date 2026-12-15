@@ -19173,3 +19173,19 @@ Step 5 改成「另一条构造音轨」，caption／aria／deep／MDX 的边界
 新断言覆盖焦点描边对文字「含住或不相交」与手机 phase 0 的帧／标签包含，旧坐标先报 6 条，改后 42 states 全过。
 硬门全过：build 137、transcript 7 步 0 flag、mobile 三宽、readability 0、zh-check、deep-check、matrix 66 组 0 问题；评审改写的 PNG 已还原，不进提交；dev server 已关。
 未跑：R1–R6、真实儿童冷读、真实 Voxt／模型／GPU；PNG 未目检。
+
+### 2026-12-15 10:15 d · Voxt-184 第二段（第 6 步四行 Start 规则与第 7 步章末回收）
+
+- **起点与选单**：HEAD＝`d2eacf31`，工作树干净（`node_modules` 又是指向协调 checkout 的符号链接，已改为本地 `npm ci`）。direction 的 d 队列 Voxt-04／161／162／139 已全部推送等复审；固定复审把 `097b152f 81e588bd` 的 Voxt-184 Steps 2／4／5 内容子项判过，只余「四行 Start 规则」与「章末回收」。按该指示取这两项，不重复返工 Steps 2／4／5，不动别的书或章。
+- **第 6 步四行 Start 规则**：把旧的两面板改成四行结果表——①有 session 在跑 → `refused · ErrBusy`；②后台有答案 + **不带卡片**的开始（普通听写，或关掉答案卡的翻译）→ `starts B`；③后台有答案 + **要自己卡片**的开始（Try／改写／开卡翻译／重试）→ `refused · ErrBusy`；④什么都没在跑 → `starts`。脚注定义卡片与 `ErrBusy`。把深讲旧表的「非听写」改成「要自己卡片」，与 `cardless = Transcribe || Translate(ShowCard off)` 一致；依据 `manager.go:202-214`、`Background` `manager.go:251-268`、外壳 `session_control.go:105-116`。caption 改为「有 session 在跑时开始被拒；只有不需要卡片的开始能和后台答案一起跑」。
+- **第 7 步章末回收（新增一步，整章 6→7）**：四张卡片把本章收口——新标签（`A ≠ B`）、同一个 run（晚到 A 不写进 B）、取消（`Result` 空）、只有一个在跑（`Start = ErrBusy`）；末条带子「A 的留在 A、B 的留在 B」回答第 1 步的问题；脚注提出下一章「一个按键怎样变成 Go app 读到的消息」，与 Ch.2 Step 1 对齐。第 6 步末尾的问题改成「让 A 的结果留在 A 的四道检查」。MDX 的「六步」改为「六步各添一样，最后一步收成回顾」；双语深讲各补第 7 节。
+- **硬门（本地 `npm ci`，dev 4324）**：`npm run build` **137 页**；`BOOK=voxt ONLY=1 transcript` **7 步 0 flag**；`mobile` 全章与中文 Steps 6／7 在 360／390／430 px **no layout breaks**；`readability` 7 步 **0 机械问题**；`BOOK=voxt deep-check 01` ok（7 steps）；`zh-check` all clear。`transcript/README.md` 的 voxt 01 步数更新为 7。
+- **几何与两态**：`.bot/out/voxt184b/matrix.mjs` 覆盖 en／zh 1440 与 zh 360／390／430、en 390 × Steps 6／7 × 全部相位 = **60 states，0 文字交叠、0 出界**；桌面内容最小字号约 **13 CSS px**（`loops` 徽标按设计 11）。`.bot/out/voxt184b/phases.mjs` 记录可见文本相位增长：Step 6 由 10→19 条、Step 7 由 7→16 条，新增的正是四行规则与四张回顾卡，属逐相揭示。代表图 `.bot/out/voxt184b/s6-en-1440-final.png` 等。
+- **手机首屏（如实记录）**：Step 6 中文 390 controls 底边 **838.19 ≤ 844**、360 为 **824.27**、430 为 **886.19**；Step 7 为 **885.38／871.45／933.38**，英文 390 为 **907.45**。与既有 Voxt-209（Steps 2／4／5）同根，属本章手机纵向问题（P2）；本单元把 Step 6 从旧布局的 ~1167 降到 838（390 宽入屏），但 430／Step 7 仍超，未在 P1 单元内把全章手机压进首屏。
+- **未跑**：本模型无图像输入，PNG 未目检；R1–R6、12 项分、真实儿童冷读均 unrun，不记分提升；Voxt-184 是否关闭交协调复审。dev server 轮末关闭。
+
+**本轮总结（≤5 行）**：d 做 Voxt-184 余下两项：第 6 步换成四行 Start 结果表（有 session→ErrBusy；后台有答案时不带卡片→开始、要卡片→ErrBusy；都没在跑→开始），第 7 步新增四道检查的章末回顾并回答「两次听写怎样分开结果」。
+双语深讲、MDX 与 transcript 同步，整章 6→7 步；旧表的「非听写」改为「要自己卡片」，与 `cardless` 源码一致。
+硬门全过：build 137、transcript 7 步 0 flag、mobile 三宽、readability 0、deep-check、zh-check；60 组几何 0 交叠 0 出界，两态逐相揭示有记录。
+手机 Step 6 390 宽 controls 838 入屏，430 与 Step 7 仍超 844，属既有 Voxt-209 同根 P2；Voxt-184 关闭与否交协调复审。
+未跑：PNG 目检、R1–R6、真实儿童冷读；dev server 已关。
