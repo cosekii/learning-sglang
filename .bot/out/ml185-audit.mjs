@@ -100,10 +100,11 @@ function checkState(state, wanted, combo, name) {
   check(!state.texts.includes('NaN') && !state.texts.includes('undefined'), `${name}: unresolved value`);
   if (combo.tab.mobile) {
     check(state.controlsBottom > state.captionTop && state.captionTop > 0, `${name}: missing caption or controls ${state.captionTop}/${state.controlsBottom}`);
+    check(state.controlsBottom <= 844, `${name}: controls below the first screen ${state.controlsBottom}`);
   }
   if (wanted !== config.finalPhase) return;
   if (state.chapter === 21) {
-    for (const text of [combo.lang === 'zh' ? '新构造 r3' : 'new constructed r3', 'add(2,3)', 'multiply(4,5)', '120 ms', '80 ms', combo.lang === 'zh' ? '独立' : 'Independent']) {
+    for (const text of [combo.lang === 'zh' ? '新构造 r3' : 'new constructed r3', 'add(2,3)', 'multiply(4,5)', '120 ms', '80 ms', combo.tab.mobile ? (combo.lang === 'zh' ? '独立 = 不需要对方结果' : 'neither needs the other') : (combo.lang === 'zh' ? '独立' : 'Independent')]) {
       check(state.texts.includes(text), `${name}: missing Ch.21 final object ${text}`);
     }
     if (combo.tab.mobile) check(state.nextBottom > 0 && state.nextBottom < state.captionTop, `${name}: next panel does not precede caption ${state.nextBottom}/${state.captionTop}`);

@@ -1,3 +1,19 @@
+## lane k2 · 2026-12-15 05:15 · ML-209 Ch.21→22：手机同屏读完 mask 链与并行等待
+
+- **起点与范围**：HEAD＝`73d2ec5e`，工作树干净。按 direction 的后续队列和 review 的新显示洞取 **ML-209**，只改 Ch.21 Step 6、Ch.22 Step 1 的手机布局与相邻接缝，不改其他步、其他书或 `.bot/memory/`。ML-183／184／186 已推未审，保持原样。类型为「修旧」，ML-209 保持开放，下一合格 P1 为 ML-188。
+- **复现与根因**：本树基线 controls 最大底边为 Ch.21 **1398.4375**、Ch.22 **1346.0625**，与协调记录的 1283.78125／1238.640625 同属纵向断裂。根因是手机分别使用 680／640-unit 高图，Ch.21 还纵向堆叠 mask、消费者、batch 和下一章预览；通用 mobile 的横向与字号门没有覆盖首屏纵向预算。
+- **单点修复**：两步手机 viewBox 高均收至 **254**。Ch.21 逐相展示补格、attention/raw mask、最终 mask，末相保留输入格、结果格、算式、两个消费者、`[2,12]` 和 r3 的独立定义。Ch.22 用同屏双栏比较串行与理想并行，四条柱仍共用刻度，串行首尾相接、并行同起点，保留 200／120／80 ms 算术。桌面两章合计 **18 个 direct 状态**的文字逐项不变。
+- **独立冷审整改**：general reviewer 初审 Ch.21 为 **NO-GO**，指出手机缺少 logits 白话、r3 独立定义和中文计数措辞；Ch.22 为 GO。补齐后，同一 reviewer 终审两步均 **GO，12/12、24/24、0 内容洞、0 最终显示洞（DOM）**，接缝无新增洞。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml209-audit/report.json` 为 **38 entries、110 stage＋6 reduced＋16 deep states、72/72 visible-state checks、failures=[]**，由 `.bot/out/ml185-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **11.2984375 CSS px**，手机 controls 最大底边 **840.640625 < 844**。审计新增首屏 controls 硬断言。
+- **硬门**：build **137 页**；两章 transcript 重跑均 **6 steps、0 flags**，SHA-256 分别同为 `9340ba44ae352d30b453710bab8439b15b1c4448d69f596fd0f4453c45d14721`、`362adef92fefaf4d11282aa80c5d70c994c03f0a102370b9337adf5c4c61804a`；两步 readability 均 **0 mechanical problems**；deep-check 各 **ok（6 steps）**；zh-check 均 **all clear**；两章英文及整改步中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml209-final/phone/ch22-zh.png`，同目录有两步中文手机终相图，desktop 子目录有英文桌面图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实工具／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4884 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-209 的 Ch.21 Step 6 与 Ch.22 Step 1，手机同屏保留完整 mask 链、章间交接和并行等待对照。
+独立 reviewer 初审三项 Ch.21 内容洞已修，终审两步均 GO，12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；110 组舞台、6 reduced、16 drawer 零失败。
+截图 `.bot/out/ml209-final/phone/ch22-zh.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一合格 P1 为 ML-188；本地页 `http://localhost:4884/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=1`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-15 04:20 · ML-186 Ch.40 Step 5：报告只引用第 14 章的记录格式
 
 - **起点与范围**：HEAD＝`15d64131`，工作树干净。ML-183／184／185 已推未审，保持原样；direction 的下一 ID ML-209 尚不存在，因此接续上一轮指定的 **ML-186**。只改 Ch.40 Step 5 与它指向 Ch.14 Step 7 的接缝，不改其他章、其他书或 `.bot/memory/`。采用 finding 允许的第二种修法：报告使用第 14 章第 7 步的记录格式，不再声称那里已经接收 A–D 的报告。本章继续 `ready:false`。类型为「修旧」，下一合格 P1 为 ML-188。

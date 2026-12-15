@@ -56,7 +56,7 @@
     mobileTitle: 'pad to 12 → batch, model, loss', mobileTitleZh: '补到 12 格 → batch、模型、loss',
     foot: "Constructed IDs and a new r2 row; p is the tokenizer's pad ID, not assumed to be 0.", footZh: '构造 ID 和新 r2 行；p 是 tokenizer 的填充 ID，不假设为 0。',
     mobileFoot: 'Constructed IDs + new r2 · p = pad ID.', mobileFootZh: '构造 ID + 新 r2 · p = 填充 ID。',
-    phaseCount: 5, desktopH: 680, phoneH: 680,
+    phaseCount: 5, desktopH: 680, phoneH: 254,
   }];
   let step = $state(0);
   $effect(() => {
@@ -494,6 +494,65 @@
         </g>
       {/if}
       {#if step === 5}
+        {#if phone}
+          <text x="18" y="48" class="label">{N.AGENT_LOOP.realTokens} {t('real tokens', '个真实 token')} · response_length = {N.AGENT_LOOP.responseLength}</text>
+          <text x="18" y="62" class="tiny strong">response_ids</text>
+          {#each maskCells as cell, i}
+            {@const x = 14 + i * 23}
+            <g opacity={phase >= (cell.kind === 'pad' ? 1 : 0) ? 1 : 0} class="reveal">
+              <rect data-response-cell={i} {x} y="68" width="20" height="22" rx="4" fill={cell.kind === 'model' ? 'var(--accent-soft)' : cell.kind === 'tool' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={cell.kind === 'model' ? 'var(--accent)' : cell.kind === 'tool' ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={cell.kind === 'pad' ? '4 3' : '0'} />
+              <text x={x + 10} y="84" text-anchor="middle" class="tiny strong">{cell.id === 'pad' ? '·' : cell.id}</text>
+            </g>
+          {/each}
+          <g opacity={phase >= 1 && phase < 2 ? 1 : 0} class="reveal">
+            <text x={W / 2} y="116" text-anchor="middle" class="result">{N.AGENT_LOOP.realTokens} + {N.AGENT_LOOP.padTokens} = {N.AGENT_LOOP.responseLength}</text>
+            <text x={W / 2} y="138" text-anchor="middle" class="tiny">{t('right pad = pad cells after the answer', '右侧补格 = 把 pad 加在真实 token 后面')}</text>
+          </g>
+          <g opacity={phase >= 2 && phase < 3 ? 1 : 0} class="reveal">
+            <text x="18" y="108" class="tiny strong">response_attention_mask</text>
+            {#each maskCells as cell, i}
+              {@const x = 14 + i * 23}
+              <rect {x} y="114" width="20" height="22" rx="4" fill={cell.kind === 'pad' ? 'var(--bg)' : 'var(--panel)'} stroke={cell.kind === 'pad' ? 'var(--muted)' : 'var(--line)'} stroke-dasharray={cell.kind === 'pad' ? '4 3' : '0'} />
+              <text data-attention-cell={i} x={x + 10} y="130" text-anchor="middle" class="tiny">{cell.attention}</text>
+            {/each}
+            <text x="18" y="152" class="tiny strong">padded response_mask</text>
+            {#each maskCells as cell, i}
+              {@const x = 14 + i * 23}
+              <rect {x} y="158" width="20" height="22" rx="4" fill={cell.kind === 'model' ? 'var(--accent-soft)' : cell.kind === 'tool' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={cell.kind === 'model' ? 'var(--accent)' : cell.kind === 'tool' ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={cell.kind === 'pad' ? '4 3' : '0'} />
+              <text data-raw-mask-cell={i} x={x + 10} y="174" text-anchor="middle" class="tiny">{cell.raw ?? 'p'}</text>
+            {/each}
+            <text x={W / 2} y="202" text-anchor="middle" class="tiny">final = raw mask × response attention</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <text x="18" y="108" class="tiny strong">final response_mask</text>
+            {#each maskCells as cell, i}
+              {@const x = 14 + i * 23}
+              <rect {x} y="114" width="20" height="22" rx="4" fill={cell.kind === 'model' ? 'var(--accent-soft)' : cell.kind === 'tool' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={cell.kind === 'model' ? 'var(--accent)' : cell.kind === 'tool' ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={cell.kind === 'pad' ? '4 3' : '0'} />
+              <text data-final-mask-cell={i} x={x + 10} y="130" text-anchor="middle" class="tiny strong">{cell.final}</text>
+            {/each}
+            <rect x="18" y="140" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="32" y="150" class="tiny">{N.AGENT_LOOP.modelTokens} {t('model cells', '模型格')}=1</text>
+            <rect x="105" y="140" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="119" y="150" class="tiny">{N.AGENT_LOOP.toolTokens} {t('tool cells', '工具格')} + {N.AGENT_LOOP.genTokens} GEN=0</text>
+            <rect x="230" y="140" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="3 2" />
+            <text x="244" y="150" class="tiny">{N.AGENT_LOOP.padTokens} {t('pads', '补格')}=0</text>
+            {#if phase === 3}
+              <text x={W / 2} y="170" text-anchor="middle" class="tiny">p × 0 = 0 · {t('padding leaves the loss', '补格不参与 loss')}</text>
+            {:else}
+              <text data-mask-summary x={W / 2} y="166" text-anchor="middle" class="tiny">raw mask × response attention = final mask</text>
+              <g data-attention-consumer>
+                <text x={W / 2} y="182" text-anchor="middle" class="tiny">attention → {t('model', '模型')} → logits ({t('scores', '分数')}) · mask → {t('loss', '训练 loss')}</text>
+              </g>
+              <g data-fixed-batch>
+                <text x={W / 2} y="198" text-anchor="middle" class="tiny">r1 {N.AGENT_LOOP.realTokens}+{N.AGENT_LOOP.padTokens}=12 · r2 {N.AGENT_LOOP.secondRealTokens}+{N.AGENT_LOOP.secondPadTokens}=12 → [{N.AGENT_LOOP.batchRows}, {N.AGENT_LOOP.responseLength}]</text>
+              </g>
+              <g data-next-parallel-calls={N.PARALLEL_TOOLS.requestId}>
+                <text x={W / 2} y="214" text-anchor="middle" class="tiny strong">{t('Next · new constructed r3 · neither needs the other', '下一章 · 新构造 r3 · 独立 = 不需要对方结果')}</text>
+                <text data-next-independent x={W / 2} y="230" text-anchor="middle" class="tiny">A {N.PARALLEL_TOOLS.calls[0].expression} 120 ms · B {N.PARALLEL_TOOLS.calls[1].expression} 80 ms</text>
+              </g>
+            {/if}
+          </g>
+        {:else}
         <text x={phone ? 18 : 36} y="58" class="label">{#if !phone}Step 5 output:&nbsp;{/if}{N.AGENT_LOOP.realTokens} {t('real tokens', '个真实 token')} · response_length = {N.AGENT_LOOP.responseLength}</text>
         <text x={phone ? 18 : 36} y="88" class="small strong">response_ids</text>
         {#each maskCells as cell, i}
@@ -608,6 +667,7 @@
             {/if}
           </g>
         </g>
+        {/if}
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

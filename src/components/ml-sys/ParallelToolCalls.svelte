@@ -16,7 +16,7 @@
     mobileTitle: '200 ms serial · 120 ms overlapped', mobileTitleZh: '串行 200 ms · 并行 120 ms',
     foot: 'Constructed times · zero scheduling overhead · not a benchmark.', footZh: '构造时长 · 调度开销为 0 · 不是实测。',
     mobileFoot: 'Constructed · zero overhead · not measured.', mobileFootZh: '构造例 · 开销为 0 · 未实测。',
-    phaseCount: 4, desktopH: 520, phoneH: 640,
+    phaseCount: 4, desktopH: 520, phoneH: 254,
   }, {
     caption: 'The parser finds A and B in model output order. The cap allows two, so both are selected.',
     captionZh: '解析器按模型输出顺序找到 A 和 B。上限允许两个，所以两个都被选中。',
@@ -124,6 +124,33 @@
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
         {#if phone}
+          {@const compactScale = 0.45}
+          <text x="18" y="48" class="tiny">{N.PARALLEL_TOOLS.requestId} · Ch. 21 Step 6</text>
+          <text x="18" y="66" class="tiny">A {N.PARALLEL_TOOLS.calls[0].expression} 120 ms · B {N.PARALLEL_TOOLS.calls[1].expression} 80 ms</text>
+          <text x="18" y="84" class="tiny">{t("Independent = neither needs the other's result", '独立 = 两个调用都不需要对方的结果')}</text>
+          <rect x="15" y="96" width="130" height="100" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="80" y="112" text-anchor="middle" class="tiny strong">SERIAL · {t('same scale', '同刻度')}</text>
+          <rect data-serial-a x="27" y="126" width={N.PARALLEL_TOOLS.aMs * compactScale} height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+            <rect data-serial-b x={27 + N.PARALLEL_TOOLS.aMs * compactScale} y="126" width={N.PARALLEL_TOOLS.bMs * compactScale} height="20" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="80" y="158" text-anchor="middle" class="tiny">A 120 ms → B 80 ms</text>
+            <text x="80" y="180" text-anchor="middle" class="tiny strong">120 + 80 = {N.PARALLEL_TOOLS.serialMs} ms</text>
+          </g>
+          <rect x="155" y="96" width="130" height="100" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="220" y="112" text-anchor="middle" class="tiny strong">OVERLAP · {t('same scale', '同刻度')}</text>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <rect data-overlap-a x="167" y="122" width={N.PARALLEL_TOOLS.aMs * compactScale} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="173" y="136" class="tiny">A</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <rect data-overlap-b x="167" y="148" width={N.PARALLEL_TOOLS.bMs * compactScale} height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="173" y="162" class="tiny">B</text>
+            <text x="220" y="180" text-anchor="middle" class="tiny strong">max(120, 80) = {N.PARALLEL_TOOLS.overlappedMs} ms</text>
+            <text x={W / 2} y="228" text-anchor="middle" class="tiny strong">200 − 120 = {N.PARALLEL_TOOLS.savedMs} ms {t('between finishes', '完成时刻之差')}</text>
+          </g>
+          <text x={W / 2} y="210" text-anchor="middle" class="tiny">{t('Next: which calls can run together?', '下一步：哪些调用可以一起运行？')}</text>
+        {:else}
+        {#if phone}
           <text x="18" y="48" class="code">{N.PARALLEL_TOOLS.requestId} · Ch. 21 Step 6</text>
           <text x="18" y="70" class="code">A = {N.PARALLEL_TOOLS.calls[0].expression} · B = {N.PARALLEL_TOOLS.calls[1].expression}</text>
           <text x="18" y="92" class="code">{t("Independent = neither needs the other's result", '独立 = 两个调用都不需要对方的结果')}</text>
@@ -156,6 +183,7 @@
         </g>
         </g>
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which calls can run together?', '下一步：哪些调用可以一起运行？')}</text>
+        {/if}
       {/if}
       {#if step === 1}
         {#if !phone}
