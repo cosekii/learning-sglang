@@ -104,3 +104,18 @@
 - **机械门（dev 4324）**：`npm run build` 137；`BOOK=voxt ONLY=1 transcript` 7 步 0 flag；全章 `mobile` 与中文 Steps 6／7 三宽 no layout breaks；`readability` 7 步 0 机械问题；`deep-check 01` ok（7 steps）；`zh-check` all clear。
 - **未跑（不记完成）**：本模型无图像输入，PNG 未目检；真实儿童冷读、R6 与视觉 #4／#5 未评；真实 Voxt／模型／GPU 未跑。R1 只能给作者自拟句，不能当儿童冷读。Voxt-184 关闭与否交协调复审。
 - **证据**：`.bot/out/voxt184b/audit.mjs`、`audit.json`、`s6|s7-*-*.png`、`coldread2.txt`。
+
+## 2026-12-15 Voxt-184 第二段 rev3（复审：反规则、真门、事件 recap、手机规则）
+
+复审指出 rev2 仍有四类问题，rev2 的措辞与证据作废，保留历史。
+
+- **反规则与引用**：`voxt-one-dictation.zh.md` 把 `(!cardless || req.Try)` 写反，已改为「新请求需要自己的卡片（不是不带卡片）、或者带着 `Try` → `ErrBusy`」。`en.md:310`／`zh.md:310` 的 `session_control.go:105-116` 改钉 `app/session_control.go:105-114`。rev1 的 `session_control.go:105-116`／`manager.go:202-214`／`background_test.go:25-56,88-101` 由 rev2/rev3 的 `app/…` 与 `0dbcbd88e` 行号取代。
+- **Step 6 真门**：去掉镜像结果卡与常显的四条答案；四个请求 S1–S4 各有固定输入，门依次回答，每个答案从 `检查中…` 到最终结果（phase 2i pending、2i+1 final，之前为 `—`）。`PHASE_COUNTS[5]=8`。
+- **Step 7 事件 recap**：不再让一张「A 晚到结果」卡穿过四道无关规则；按事件分组——一次开始到达（新标签、一个在跑的门）与一个结果到达（同一个 run、取消）；每张卡自己的检查 pending→final。`PHASE_COUNTS[6]=8`。
+- **手机去删机制**：手机 Step 7 保留每条完整规则（`.rule-small` 10px），Step 6 保留压缩后的输入；不再只留检查名和结果。
+- **审计**：`.bot/out/voxt184b/audit.mjs` 在 en1440／zh1440／zh390／en390 × direct（前三者加 previous）× Steps 6／7 采 8 个相位，逐行断言：输入全相位不变、phase 2i 为 pending、2i+1 等于最终、phase<2i 为 `—`、最终答案不在更早相位出现；并断言 zh/en 桌面与 390 手机最终答案逐行相同、输入非空；controls ≤844。结果 **18 cases、0 failures**。逐相序列例（en1440 Step6）：p0 `[pending,—,—,—]` → p1 `[refused,—,—,—]` → … → p7 `[refused, starts B, refused, starts]`。
+- **手机预算**：zh-390 Step6 controls **791.14**、Step7 **803.05**；zh-360／430 与 en-390 均 ≤ 844。
+- **冷读**：coldread3 只读 Steps 6／7。Q1 按事件分组正确（开始→ONE LIVE、结果→SAME RUN），未再把四道串成流水线，但只点出两道；Q2 普通听写开始、改写被拒；Q3 立即拒绝、`ErrBusy`。原答 `.bot/out/voxt184b/coldread3.txt`。
+- **机械门（dev 4324）**：build 137；transcript 7 步 0 flag；mobile 全章与中文 6／7 三宽；readability 7 步 0；deep-check ok；zh-check all clear。
+- **未跑**：PNG 目检、真实儿童冷读、R6／视觉 #4/#5、真实 Voxt／模型／GPU。Voxt-184 关闭与否交协调复审。
+- **证据**：`.bot/out/voxt184b/audit.mjs`、`audit.json`、`coldread3.txt`。

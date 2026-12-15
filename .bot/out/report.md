@@ -19206,3 +19206,22 @@ Step 5 改成「另一条构造音轨」，caption／aria／deep／MDX 的边界
 24 组（direct／previous × 6 视口 × 2 步）cardChanged 全 true、0 交叠；手机 controls 全部 ≤844（最大 789）。
 文本冷读 Q1／Q3 答对、Q2 指对原因但顺序有一处提前；PNG、真实儿童冷读、R6 仍未评，Voxt-184 不称完成。
 已推 `origin/tutorials`；dev server 已关。
+
+### 2026-12-15 11:00 d · Voxt-184 第二段 rev3（复审：反规则、真门、事件 recap、手机规则）
+
+- **复审问题**：①zh 深讲把 `(!cardless || req.Try)` 写反；503 `en/zh:310` 仍引 `session_control.go:105-116`。②Step 6 是聚焦巡游：四个预写场景 + 镜像结果卡 + 常显四条答案。③Step 7 把一张「A 晚到结果」卡穿过 `NEW TAG→SAME RUN→CANCELLED→ONE LIVE`，造成假流水线。④手机 Step 7 删掉了规则文字。⑤旧审计只查镜像卡文本变化。
+- **修 1（反规则与源）**：`zh.md` 改为「新请求需要自己的卡片（不是不带卡片）、或者带着 `Try` → `ErrBusy`」。`en/zh:310` 改钉 `Voxt/app/session_control.go:105-114`；其余包装引用仍是 `app/session_control.go:89-134,255`、`app/session_background.go:22,33`。rev1 的旧行号由 rev2/rev3 取代。
+- **修 2（Step 6 真门）**：删掉镜像卡与常显答案。四个请求 S1–S4 各有固定输入，门依次回答；每个答案 phase 2i 为 `检查中…`、2i+1 为最终、之前为 `—`。`PHASE_COUNTS[5]=8`。
+- **修 3（Step 7 事件 recap）**：按事件分组：一次开始到达（新标签、一个在跑的门）、一个结果到达（同一个 run、取消）；每张卡自己的检查 pending→final，不再是一条流水线。`PHASE_COUNTS[6]=8`。`EN/ZH` 深讲与 ARIA 同步为事件分组。
+- **修 4（手机规则）**：手机 Step 7 保留每条完整规则（`.rule-small` 10px）；Step 6 保留压缩输入；不再只留检查名和结果。
+- **审计（重写 `.bot/out/voxt184b/audit.mjs`）**：en1440／zh1440／zh390／en390 × direct（前三者加 previous）× Steps 6／7 采 **8 个相位**，逐行断言输入不变、pending→final、最终答案不早显、phase<2i 为 `—`；并断言桌面与 390 手机最终答案逐行相同、输入非空；controls ≤844。结果 **18 cases、0 failures**。逐相例（en1440 Step6）：p0 `[pending,—,—,—]`→p1 `[refused,—,—,—]`→…→p7 `[refused, starts B, refused, starts]`。
+- **手机预算**：zh-390 Step6 **791.14**、Step7 **803.05**；zh-360／430、en-390 均 ≤844。
+- **冷读**：coldread3 只读 Steps 6／7。Q1 按事件分组正确（开始→ONE LIVE、结果→SAME RUN），没有再造流水线，但只点出两道检查；Q2 普通听写开始、改写被拒；Q3 立即拒绝、`ErrBusy`。原答 `coldread3.txt`。
+- **机械门（dev 4324）**：build 137；transcript 7 步 0 flag；mobile 全章与中文 6／7 三宽；readability 7 步 0；deep-check ok；zh-check all clear。
+- **未跑**：PNG 目检、真实儿童冷读、R6／视觉 #4/#5、真实 Voxt／模型／GPU。Voxt-184 不称完成，交协调复审。
+
+**本轮总结（≤5 行）**：d 按复审修 rev3：zh 反规则改为「需要自己的卡片…」、包装引用改钉 `app/session_control.go:105-114`。
+Step 6 改成四个固定输入的请求依次 pending→final 的真门；Step 7 按事件分组（开始／结果），不再假流水线；手机保留完整规则。
+重写审计：8 相位逐行断言输入不变、pending→final、最终不早显，桌面与手机终答一致；18 cases、0 failures，controls 全 ≤844。
+文本冷读按事件答对分组、普通听写开始／改写被拒、立即拒绝；PNG、真实儿童冷读、R6 仍未评。
+已推 `origin/tutorials`；dev server 已关。

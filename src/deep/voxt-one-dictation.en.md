@@ -286,13 +286,13 @@ Public baseline: <code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec6422067
 
 ### On the stage
 
-- One start request card, the same object, changes through four cases; its three fields and the gate's answer change with it, so no phase is a second prewritten card.
-- `1 / 4 · A SESSION IS RUNNING`: foreground `live`; the gate answers `refused · ErrBusy`, nothing starts and no new ID is made.
-- `2 / 4 · ANSWER IN BACK · NO CARD`: foreground `free`, an answer writing in the back, this start needs no card — a plain dictation, or a Translate with its card off. The gate answers `starts B`.
-- `3 / 4 · ANSWER IN BACK · OWN CARD`: foreground `free`, an answer writing in the back, this start needs its own answer card — a Try, a rewrite, a Translate with its card on, or a retry. The gate answers `refused · ErrBusy`.
-- `4 / 4 · NOTHING LIVE`: foreground `free`, no answer in the back; the gate answers `starts`.
+- Four start requests, each with its own id (S1–S4) and fixed inputs; the gate answers each one in turn, so each answer goes from `checking…` to a result.
+- `S1 · A FOREGROUND SESSION IS RUNNING`: foreground `live`, no answer in the back, any start; the gate answers `refused · ErrBusy`, nothing starts and no new ID is made.
+- `S2 · ANSWER IN BACK · NO CARD`: foreground `free`, an answer writing in the back, this start needs no card — a plain dictation, or a Translate with its card off. The gate answers `starts B`.
+- `S3 · ANSWER IN BACK · OWN CARD`: foreground `free`, an answer writing in the back, this start needs its own answer card — a Try, a rewrite, a Translate with its card on, or a retry. The gate answers `refused · ErrBusy`.
+- `S4 · NOTHING LIVE`: foreground `free`, no answer in the back; the gate answers `starts`.
 - The footnote defines two names: a card is the answer card where a result waits (Step 2's result window); `ErrBusy` means nothing starts.
-- The four cases are the same gate with different field values, not four mechanisms. The app wrapper is a different layer: the shortcut backgrounds a card-free answer, then calls `Manager.Start` (`app/session_control.go:89-134`), and `leavesCard` is where a start without a card is decided (`app/session_control.go:255`). The stage draws the `Manager` gate, not the wrapper's branches.
+- The four requests share one gate; their inputs stay fixed while each request's own answer changes. The app wrapper is a different layer: the shortcut backgrounds a card-free answer, then calls `Manager.Start` (`app/session_control.go:89-134`), and `leavesCard` is where a start without a card is decided (`app/session_control.go:255`). The stage draws the `Manager` gate, not the wrapper's branches.
 
 ### The gate
 
@@ -307,7 +307,7 @@ The gate is the same one that Step 1 used when it said each successful start get
 
 `Try` is a start from a page's Try area: the result stays there, nothing is inserted and nothing is kept. It is not a retry. A retry from the answer card passes `Text` and is a Rewrite or Translate, so the needs-its-own-card clause already refuses it while a background answer is live.
 
-This table is `Manager.Start`'s own check. The app wrapper can refuse a `Try` earlier, before `Manager.Start`, while the foreground is live (`session_control.go:105-116`). The rows are therefore `Manager.Start`'s gate, not a Try route.
+This table is `Manager.Start`'s own check. The app wrapper can refuse a `Try` earlier, before `Manager.Start`, while a session is live (`app/session_control.go:105-114`). The rows are therefore `Manager.Start`'s gate, not a Try route.
 
 ### The numbers on the stage
 
@@ -343,34 +343,32 @@ Public baseline: <code>sglang-omni@<wbr>0dbcbd88e41487468cd087<wbr>b77093fc34f1c
 
 ## Step 7 · Why A's result stays with A
 
-> **In one line:** Four checks kept A's result with A: a new tag per successful Start, the same-run check, the cancel check, and the one-live-session start gate. A late or cancelled result cannot mix into the next dictation.
+> **In one line:** The chapter's checks act on two events: a Start arrives (a new tag, and the one-live gate) and a result arrives (the same-run check, and the cancel check). They are not one pipeline a late result runs through.
 
 ### On the stage
 
-- One card for A's late result, the same object, changes through four checks; its `CHECK` and `RESULT` fields (and on desktop its `RULE` line) change with it, while a thin row of four chips marks which check it is on.
-- `1 · NEW TAG`: each successful Start makes a new session ID, so A ≠ B. Step 1.
-- `2 · SAME RUN?`: a late result writes only into its own run, so late A does not write into B. Step 3.
-- `3 · CANCELLED?`: a cancelled run delivers nothing, so its `Result` is empty. Step 4.
-- `4 · ONE LIVE?`: `Start` refuses immediately while a session is live, so it returns `ErrBusy`, not a wait. Step 6.
-- A band closes: A's text stays in A; B's text stays in B. This answers the opening question, how two dictations keep their results apart.
+- Four checks, each on the event it actually acts on, and each answer goes from checking to a result.
+- When a Start arrives: `NEW TAG` makes a new session ID (A ≠ B); `ONE LIVE?` refuses immediately while a session is live (`refused · ErrBusy`).
+- When a result arrives: `SAME RUN?` lets a late result write only into its own run (into A, not B); `CANCELLED?` delivers nothing for a cancelled run (`nothing delivered · Result empty`).
+- The group headers say which event each pair acts on. A band closes: A's text stays in A; B's text stays in B, which answers the opening question, how two dictations keep their results apart.
 - The footnote asks the next chapter's question: one key becomes a message the Go app reads.
 
 ### The four checks
 
-| Check | Which step | What it stops |
-|---|---|---|
-| A new tag per successful Start | Step 1 | a new dictation reusing the old ID |
-| The same-run check | Step 3 | a late result writing into another run |
-| The cancel check | Step 4 | a cancelled result being delivered |
-| The one-live start gate | Step 6 | a second session starting over a live one; it refuses at once, it does not wait |
+| Event | Check | Which step | Result |
+|---|---|---|---|
+| A Start arrives | A new tag | Step 1 | a new dictation gets a new ID (A ≠ B) |
+| A Start arrives | One live? | Step 6 | a second start is refused at once (`ErrBusy`) |
+| A result arrives | Same run? | Step 3 | a late result writes into its own run (A), not B |
+| A result arrives | Cancelled? | Step 4 | a cancelled result is not delivered (`Result` empty) |
 
 ### The numbers on the stage
 
-The values are the same A and B teaching stand-ins from Step 1, not real session IDs. The stage has no timings; the card shows one check and the value it produces.
+The values are the same A and B teaching stand-ins from Step 1, not real session IDs. The stage has no timings; each row shows one event, one check and the value it produces.
 
 ### What this recap uses in the source
 
-This step adds no new mechanism. Each check is the one its step already sourced: the new tag (Step 1), `Manager.update`'s same-run check (Step 3), `Manager.Cancel` and the cancelled record (Step 4), and `Manager.Start`'s two `ErrBusy` checks (Step 6). `ErrBusy` returns at once; it is not a wait or a queue.
+This step adds no new mechanism. The new tag is Step 1's `Manager.Start` and `NewID`. The one-live gate is Step 6's two `ErrBusy` checks. The same-run check is `Manager.update` in Step 3. The cancel check is `Manager.Cancel` and the cancelled record in Step 4. A late result does not pass through the new-tag or start-gate checks; those act when a Start arrives. `ErrBusy` returns at once; it is not a wait or a queue.
 
 ### Next
 
