@@ -18518,3 +18518,15 @@ PNG 未人眼目检、真实儿童冷读未跑；Voxt-156 待复评，下一单�
 **本轮总结（≤5 行）**：修 Voxt-162：`deliver-text-safely` Step 4 不再把「网页区域一样 → 贴入」当通则，改为并列两态——secure input 关着才贴入，别的 app 开着则 `secureInput`；舞台加一句白话，aria/deep en+zh/MDX 同步，出处 `deliver.go:263-271`、`TextIO.swift:308,382,465-474`。
 硬门：build 137、transcript 5 步无 flag、readability 0、deep-check ok、zh-check all clear、en/zh 三宽与中文字号门 mobile no breaks；几何 12 行 0 BAD、最小字号 10.76 CSS px。
 PNG 未人眼目检、真实儿童冷读未跑；Step 4 手机纵向缺口既有（390 en 1189.55），Voxt-160／161 待复评，下一单元 Voxt-163。
+
+### 2026-12-15 01:43 d · Voxt-162 rev2（helper 路径与 Go 分支分开、secure input 白话改正、Step 4 手机纵向达标）
+
+- **协调复审三点全部成立，已按条返工。**
+- **① 当前 helper 路径与 Go unchanged 分支分开讲（并记录与源码的冲突）**：当前 pin `3a31bd72e` 的 `TextIO.swift:336-340` 会先把 `AXWebArea`／可编辑网页区域的 `unchanged` 改成 `PasteCheck.unknown` 再返回；`deliver.go:263-271` 的 `ReasonSecureInput` 只在 Go 收到 `CheckUnchanged` 时进入。因此**当前 helper + Go 端到端**的一样的网页区域是 **unknown → inserted**（转换不看 secure input，开着也如此），不是上一节写的 `secureInput`。Go 的 unchanged 网页区域信任（`p.SecureInput == nil`，否则 `ReasonSecureInput`）只有直接向 Go 返回 `CheckUnchanged` 的检查才走得到；`deliver_test.go` 的 unchanged web area 是 Go 层 fixture，不能当端到端证据。端到端真正跑到的 secure input 例是普通可编辑框：`deliver_test.go` 的 `AXTextArea` + Terminal secure input → `ReasonSecureInput`。舞台出口改为并列四态（普通框、普通框 + secure input、网页区域 helper unknown、Go 分支网页区域 + secure input），deep en/zh 的「比较」与「边界」、符号表与 MDX 第 4 步来源段同步分开两层；不再把 fixture 升格成当前行为。**Voxt-162 的预期（网页区域 + secure input → secureInput）是 Go 分支规则，与当前 helper 端到端路径冲突，记录在此。**
+- **② secure input 白话改正**：改为「an app guards its keys; ⌘V may miss」／「app 护着自己输入，⌘V 可能不来」，deep 说明是另一个 app 在保护自己的输入（密码框、Terminal Secure Keyboard Entry），可能让 Voxt 的 ⌘V 到不了。
+- **③ Step 4 手机纵向（EVAL 167）**：手机改为紧凑两栏记录，`W=300/H=326`；字段、两次读数、比较卡、四个出口、白话与等待都在同一屏。实测 en/zh × 360/390/430 × direct/prev，controls bottom 最大 **841.66**（zh 430），其余 792.41–820.27，全部 ≤844；svg bottom ≤ capTop、capBottom ≤ controls bottom，主图、caption、controls 同屏；任一宽度无文字交叠、无 SVG 出边、水平 scroll 0、可见 SVG 最小字号 **10.76 CSS px**（360 zh）。
+- **④ 动画两态证据（EVAL 89–90）**：`.bot/out/voxt162/probe.mjs` 现在逐行抓 **phase 2** 与 **phase 5**：field `send the deck to P▏ → send the deck to Priya▏`（中英）、手机 readings `before 16 chars · cursor 16 → before 16 → after 22 chars`，phase 2 无 after／compare／出口，phase 5 三者齐全；覆盖 English desktop、中文 desktop、中文 390 的 direct 与 previous 入口（另含 en 390、zh 360、zh 430）。**12 行全过**，状态存 `.bot/out/voxt162/states.json`。
+- **硬门重跑**（dev 4335，临时 `.astro-verify.config.mjs` 不提交）：build **137 页**；`BOOK=voxt ONLY=7 transcript` **5 步无 flag**；`STEP=4 readability` **ok、0 问题**；`deep-check 7` **ok（5 steps）**；`zh-check ONLY=7` **all clear**；`ONLY=7`、`ONLY=7 LANG=zh`、`ONLY=7 STEP=4 LANG=zh` mobile **360/390/430 no breaks**。
+- **更正声明**：上一节（01:27）的「网页区域开着 secure input → secureInput」与「显示洞 0」都以本节为准。旧手机的 controls bottom（en 390 1189.55 等）已通过重排压到 841.66 以内；Step 4 本轮的显示洞改为 **0（实测）**，不再是「既有缺口」。
+- **评分（transcript + DOM 几何；PNG 未人眼目检、无图像输入、真实儿童冷读未跑）**：易读 R1–R6 估计 **12/12**（R1「贴完再读一次焦点；普通框一样算没确认，网页区域由 helper 报 unknown 按贴入」）；十二项作者记录 **24/24**（#2 helper 与 Go 两层、secure input 白话都在台上或 deep；#10 出处见上）；内容洞 **0**、显示洞 **0**。
+- **提交**：本条与代码同提交推送；下一单元 **Voxt-163**。Voxt-160／161 rev2 仍待复评；Voxt 较早开放 P0 本轮未动。

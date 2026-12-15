@@ -122,7 +122,9 @@ $$\text{Writable} = f.\text{Editable} \lor f.\text{Error} \ne "" \lor f.\text{Ro
 
 - 画面按顺序形成：一个有焦点的框先写着 `send the deck to`，光标在末尾；再是 `⌘V 已发出` 标记；同一个框接着打进后面的字，变成 `send the deck to Priya`，光标跟着移动；再是贴前读数（16 字）和贴后读数（22 字）并排；比较卡写着文字 16 → 22、光标 16 → 22；再是比较出口；最后是等待一行。
 - 那个框就是随相位改值的对象：文字从 16 字长到 22 字，光标移到新末尾。贴前、贴后两次读数装的是 helper 从同一个框读到的东西；比较卡写着文字 16 → 22、光标 16 → 22。
-- 比较有这些出口：不同 → 贴进去；一样且是普通框 → 没确认；一样且是网页区域，别的 app 没开 secure input → 按贴入；同一个网页区域开着 secure input → `ReasonSecureInput`；读不出 → 按贴入。
+- 出口有：不同 → 贴进去；一样且是普通框 → 没确认，别的 app 开着 secure input 则报 `secureInput`；一样且是网页区域 → helper 报 unknown，`insert()` 把 unknown 当作贴入；Go 的 unchanged 分支里，网页区域开着 secure input 报 `secureInput`；读不出 → 按贴入。
+- helper 路径和 Go 的 unchanged 分支是两层。当前 helper 会先把一样的网页区域改成 unknown 再返回，所以它不会给网页区域发 `CheckUnchanged`；Go 那条分支只有直接返回 unchanged 的检查才走到，`deliver_test.go` 里的假 helper 就是这样。
+- `secure input` 是别的 app 在护着自己的输入（一个密码框、Terminal 的 Secure Keyboard Entry），所以 Voxt 发出的 ⌘V 可能到不了。
 - 等待时间是 `DefaultVerifyMS`，1000 ms。
 
 ### 比较
@@ -131,20 +133,26 @@ $$\text{Writable} = f.\text{Editable} \lor f.\text{Error} \ne "" \lor f.\text{Ro
 
 $$\text{compare} = \begin{cases}\text{changed} & \text{任何能比的部分不同}\\[2pt] \text{same} & \text{能比的部分都相同}\\[2pt] \text{unreadable} & \text{没有能比的部分}\end{cases}$$
 
-内部比较的是值的长度、值的摘要、选区范围、文本标记（网页编辑器的光标）。读到变化是贴入的证据，别的编辑也可能造成它；读得出来、又是**普通**框、且读到一样，就留下 `ReasonUnconfirmed`。焦点是 `AXWebArea` 或可编辑的网页部分时，不按普通框的没确认处理：`TextIO.swift` 把这个 unchanged 结果改成 unknown，`insert()` 把 unknown 当作已贴入。网页区域的信任带 `p.SecureInput == nil` 这个前提；别的 app 开着 secure input 时，`insert()` 返回 `ReasonSecureInput`（`deliver.go:264,<wbr>269-271`）。`deliver_test.go` 就有这一例：读得出但没变的网页区域按已贴入处理。
+内部比较的是值的长度、值的摘要、选区范围、文本标记（网页编辑器的光标）。读到变化是贴入的证据，别的编辑也可能造成它；读得出来、又是**普通**框、且读到一样，就留下 `ReasonUnconfirmed`，别的 app 开着 secure event input 时改记 `ReasonSecureInput`（`deliver.go:269-271`）。
+
+焦点是 `AXWebArea` 或可编辑的网页部分时走另一条路：`TextIO.swift` 把这个 unchanged 结果改成 unknown 再返回，`insert()` 把 unknown 当作已贴入。所以当前 helper 路径下，一样的网页区域按贴入处理，即使别的 app 开着 secure input 也一样；那次转换不看 secure input。Go 这边还有一条 unchanged 分支（`p.Check == CheckUnchanged`）：在那里，网页区域只在 `p.SecureInput == nil` 时才可信；开着 secure input 就返回 `ReasonSecureInput`（`deliver.go:264,<wbr>269-271`）。当前 helper 的 unknown 转换在前，走不到这条分支；只有直接返回 unchanged 的检查才走得到，`deliver_test.go` 里「读得出但没变的网页区域」就是这种 Go 层构造，那个 inserted 结果不能当成当前端到端行为。
 
 | 符号 | 含义 |
 |---|---|
 | `DefaultVerifyMS` | 等多久就放弃 |
 | `compare` | changed / same / unreadable |
 | `outcome` | inserted / unknown / unchanged |
-| 网页容器按贴入处理 | `AXWebArea` 只在 secure input 关着时可信 |
+| `secure input` | 别的 app 护着自己的按键；`kCGSSessionSecureInputPID` 或 `IsSecureEventInputEnabled()` |
+| helper 路径 | 一样的网页区域 → unknown → 贴入 |
+| Go unchanged 分支 | 收到 `CheckUnchanged` 时，网页区域只在 secure input 关着时可信 |
 
 每个符号的出处：
 - `DefaultVerifyMS` → <code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:92</code>
 - `compare` → <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PasteCheck.swift:46-66</code>
 - `outcome` → <code>PasteCheck.swift:71-75</code>
-- 网页容器按贴入处理 → <code>deliver.go:263-271</code>
+- `secure input` → <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>TextIO.swift:308,<wbr>382,<wbr>465-474</code>
+- helper 路径 → <code>TextIO.swift:336-340</code>
+- Go unchanged 分支 → <code>deliver.go:263-271</code>
 
 ### 为什么再读
 
@@ -152,7 +160,7 @@ $$\text{compare} = \begin{cases}\text{changed} & \text{任何能比的部分不�
 
 ### 边界
 
-有些元素什么都读不出；网页容器常常在 ⌘V 后不更新 value，于是一样的读数也没有证据就按贴入处理。这个信任以别的 app 没开 secure event input 为前提（`deliver.go:264`）：开着时同一个读数不再被信任，`insert()` 返回 `ReasonSecureInput`，而不是普通没确认（`deliver.go:269-271`）。
+有些元素什么都读不出；网页容器常常在 ⌘V 后不更新 value，于是当前 helper 报 unknown、没有证据也按贴入处理。这个信任属于 helper 路径，不看 secure input：一样的网页区域遇到别的 app 开着 secure input，当前路径仍以 inserted 结束。Go 的 unchanged 分支会对这种情况返回 `ReasonSecureInput`，但只有报 unchanged 的 helper 才走得到。真正端到端跑到的 secure input 例子是普通的可编辑文本框：`deliver_test.go` 里 AXTextArea 配 Terminal 的 secure input 打开时返回 `ReasonSecureInput`。
 
 ## 第 5 步 · 给剪贴板拍快照，再放回去
 

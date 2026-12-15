@@ -122,7 +122,9 @@ A selection is replaced only in the start app and only in an element Accessibili
 
 - The stage builds in order: one focused field shows `send the deck to` with its cursor at the end, the `⌘V posted` mark, then the same field types the rest so the text becomes `send the deck to Priya` and the cursor moves, then the before reading (16 chars) and the after reading (22 chars) sit side by side, the compare card shows text 16 → 22 and cursor 16 → 22, the exit lines, then the wait line.
 - The field is the object that changes: its text grows from 16 to 22 characters and the cursor moves to the new end. The before and after readings hold what the helper read of that same field; the compare card shows text 16 → 22 and cursor 16 → 22.
-- The comparison has these exits: different → inserted; same ordinary field → unconfirmed; same web area → inserted when no other app holds secure input; the same web area with secure input on → `ReasonSecureInput`; cannot read → inserted.
+- The exits: different → inserted; same ordinary field → unconfirmed, or `secureInput` when another app holds secure event input on; same web area → the helper reports unknown, and `insert()` counts unknown as inserted; the Go unchanged branch → a web area with secure input on reports `secureInput`; cannot read → inserted.
+- The helper path and the Go unchanged branch are different layers. The current helper turns a same web area into unknown before returning, so it never sends `CheckUnchanged` for one; the Go branch is reached by a direct check that reports unchanged, as the fake helper in `deliver_test.go` does.
+- `secure input` means another app is guarding its own typing (a password field, Terminal's Secure Keyboard Entry), so Voxt's ⌘V may not arrive.
 - The wait is `DefaultVerifyMS`, 1000 ms.
 
 ### The comparison
@@ -131,20 +133,26 @@ A selection is replaced only in the start app and only in an element Accessibili
 
 $$\text{compare} = \begin{cases}\text{changed} & \text{any comparable part differs}\\[2pt] \text{same} & \text{parts compared and equal}\\[2pt] \text{unreadable} & \text{nothing comparable}\end{cases}$$
 
-Internally the reading compares the value's length, a digest of the value, the selection range, and the text marker (a caret for web editors). A changed reading is evidence the paste landed; another edit could also change it. A same readable **ordinary** field leaves `ReasonUnconfirmed`. A same readable `AXWebArea` or editable web region is not treated as an ordinary unconfirmed field: `TextIO.swift` changes that unchanged result to unknown, and `insert()` treats unknown as inserted. The web-area trust is guarded on `p.SecureInput == nil`; with another app's secure input on, `insert()` returns `ReasonSecureInput` instead (`deliver.go:264,<wbr>269-271`). `deliver_test.go` has a case for exactly this: an unchanged readable web area is inserted.
+Internally the reading compares the value's length, a digest of the value, the selection range, and the text marker (a caret for web editors). A changed reading is evidence the paste landed; another edit could also change it. A same readable **ordinary** field stays unchanged: `ReasonUnconfirmed`, or `ReasonSecureInput` when another app holds secure event input on (`deliver.go:269-271`).
+
+A same readable `AXWebArea` or editable web region takes a different path. `TextIO.swift` changes that unchanged result to unknown before it returns, and `insert()` counts unknown as inserted. So on the current helper path a same web area is inserted, even when secure input is on; the conversion does not look at secure input. The Go side has a second, unchanged branch (`p.Check == CheckUnchanged`): there a web area is trusted only when `p.SecureInput == nil`; with secure input on it returns `ReasonSecureInput` (`deliver.go:264,<wbr>269-271`). That branch is not reached by the current helper, because its unknown conversion runs first. A direct check that returns unchanged does reach it; `deliver_test.go`'s unchanged web area is that Go-level fixture, and its inserted result is not evidence about the current end-to-end helper path.
 
 | Symbol | Meaning |
 |---|---|
 | `DefaultVerifyMS` | wait before giving up |
 | `compare` | changed / same / unreadable |
 | `outcome` | inserted / unknown / unchanged |
-| web area trust | `AXWebArea` is trusted only with secure input off |
+| secure input | another app guards its keys; `kCGSSessionSecureInputPID` or `IsSecureEventInputEnabled()` |
+| helper path | a same web area → unknown → inserted |
+| Go unchanged branch | `CheckUnchanged`; a web area is trusted only with secure input off |
 
 Source for each symbol:
 - `DefaultVerifyMS` → <code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:92</code>
 - `compare` → <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PasteCheck.swift:46-66</code>
 - `outcome` → <code>PasteCheck.swift:71-75</code>
-- web area trust → <code>deliver.go:263-271</code>
+- secure input → <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>TextIO.swift:308,<wbr>382,<wbr>465-474</code>
+- helper path → <code>TextIO.swift:336-340</code>
+- Go unchanged branch → <code>deliver.go:263-271</code>
 
 ### Why re-read
 
@@ -152,7 +160,7 @@ Posting ⌘V only puts a key event in the system. The app may ignore it (wrong f
 
 ### Boundaries
 
-Some elements tell nothing; a web area container often does not update its value after ⌘V, so a same reading is trusted without proof. That trust is conditioned on no other app holding secure event input (`deliver.go:264`): when one does, the same reading is not trusted, and `insert()` returns `ReasonSecureInput` instead of a plain unconfirmed paste (`deliver.go:269-271`).
+Some elements tell nothing; a web area container often does not update its value after ⌘V, so the current helper reports unknown and the paste is trusted without proof. That trust belongs to the helper path and does not check secure input: a same web area with another app's secure input on still ends as inserted on the current path. The Go unchanged branch would return `ReasonSecureInput` for that case, but only a helper that reports unchanged reaches it. The end-to-end secure-input case that is exercised is an unchanged editable text area: `deliver_test.go`'s AXTextArea with Terminal's secure input on returns `ReasonSecureInput`.
 
 ## Step 5 · Snapshot the clipboard and put it back
 
