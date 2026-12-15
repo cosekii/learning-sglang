@@ -320,19 +320,20 @@ Sources: `fish/model_runner.py:48-76`; `fish/sglang_model.py:418-510`; `fish/req
 
 ### On the stage
 
-- This constructed request generates 90 frames in total.
-- The first window reads 40 new frames. The next reads 20 old plus 45 new. The final flush reads 20 old plus five new.
-- Blue segments are new frames. Orange segments are old frames decoded again.
-- Each non-final window holds a fresh grey 512-sample tail. The next window crossfades the previous tail and holds its own; the final flush releases the last tail.
-- $F$ means the 2,048 audio samples represented by one codec frame.
+- This constructed request has 90 accepted frames from Step 6. W0 reads 40 new frames, W1 reads 20 old plus 45 new, and W2 reads 20 old plus five new.
+- W0 delivers `(40F−512)` new samples and holds 512 for the next window.
+- W1 removes the reread overlap before delivery. It blends the old pending 512-sample tail with a refreshed 512 samples from the overlap, delivers `512 crossfade + (45F−512) new = 45F`, and holds a fresh 512-sample tail. The other reread sound is discarded.
+- W2 performs the same crossfade, delivers `512 crossfade + 5F new`, and releases the tail instead of holding another.
+- A 512-sample tail is crossfade input held by a nonfinal window. It is not a fixed playback delay.
+- $F$ means the 2,048 audio samples represented by one codec frame. Phones keep the same window ids, delivery formulas and tail transitions in compact cards.
 
 ### Formula and the numbers on the stage
 
-| Event | Input frames | New frames | Samples emitted by this event |
-|---|---:|---:|---:|
-| First, total 40 | 40 | 40 | $40F-512$ |
-| Next, total 85 | $20+45=65$ | 45 | $45F$ |
-| Final, total 90 | $20+5=25$ | 5 | $5F+512$ |
+| Window | Decode input | Actual delivery | Tail and crossfade |
+|---|---|---|---|
+| W0 | 40 new | $(40F-512)$ new | No old tail; hold 512 |
+| W1 | $20+45=65$ | $512$ crossfade $+(45F-512)$ new $=45F$ | Old tail + refreshed 512; hold new 512 |
+| W2 | $20+5=25$ | $512$ crossfade $+5F$ new | Old tail + refreshed 512; release |
 
 $$
 40 + 65 + 25 = 130\ \text{input frames}
@@ -354,7 +355,7 @@ $$
 | $N_{\text{out}}$ | Samples emitted by that window | $40F-512$, $45F$, $5F+512$ | Emission and crossfade rules |
 | $512$ | Sound-tail samples held for the next window | 512 | Shipped streaming-window default |
 
-The 40 extra input frames are repeated work, not extra output. The middle call emits $45F+512-512=45F$: it uses the first tail and holds a fresh one. The final flush releases that second tail. Each 512-sample tail represents 512 ÷ 44,100 ≈ 11.6 ms of sound. Old frames are decoded again but not played again.
+The 40 extra input frames are repeated work, not extra output. `decode_stream_window` removes the overlap from `delta_audio`. `apply_stream_crossfade` blends the pending tail with the refreshed final 512 samples of that overlap, then discards the other reread sound. Each held 512-sample tail represents 512 ÷ 44,100 ≈ 11.6 ms of sound used for crossfade, not a fixed playback delay.
 
 Smaller later windows can deliver each new piece earlier, but they reread the 20-frame context more often. This is a mechanism trade-off, not a measured Fish latency result.
 

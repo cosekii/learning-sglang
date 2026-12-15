@@ -41,7 +41,6 @@
     FISH_STREAM_LEFT_CONTEXT_FRAMES,
     FISH_STREAM_FINAL_NEW_FRAMES,
     FISH_STREAM_TAIL_SAMPLES,
-    FISH_STREAM_SECOND_TOTAL_FRAMES,
     FISH_STREAM_NEXT_INPUT_FRAMES,
     FISH_STREAM_FINAL_INPUT_FRAMES,
     FISH_STREAM_TOTAL_INPUT_FRAMES,
@@ -79,8 +78,8 @@
     caption: 'The cap is min(1,024, 2,048, context room). Three branches show which frames the collector accepts.',
     captionZh: '生成上限取三者最小值。三条分支展示 collector 接受哪些帧。',
   }, {
-    caption: 'Streaming re-reads old frames and delays 512 samples. Old frames are not played again.',
-    captionZh: '流式会重读旧帧，并延后 512 个采样点。旧帧不会再次播放。',
+    caption: 'Each nonfinal window holds 512 samples for crossfade. Reread sound is not played again.',
+    captionZh: '每个未结束窗口留 512 点做交叉混合。重读旧声音不会再次播放。',
   }, {
     caption: 'Without streaming, Fish pads completed requests into one call, then trims each output. Next, an interruption leaves old reply work, with D = delivered and H = heard.',
     captionZh: '不用流式时，Fish 先补成同长调用，再裁回各份长度。下一步，打断留下旧回答工作；D 记交付，H 记播放。',
@@ -100,12 +99,31 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [360, 360, 360, 360, 790, 760, 990, 324][step] : [650, 630, 600, 650, 600, 630, 730, 660][step]);
+  const H = $derived(phone ? [360, 360, 360, 360, 790, 760, 760, 324][step] : [650, 630, 600, 650, 600, 630, 730, 660][step]);
   const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
   const streamEvents = [
-    { title: 'FIRST · total 40', titleZh: '首次 · 累计 40', old: 0, added: FISH_FIRST_WINDOW_FRAMES, input: FISH_FIRST_WINDOW_FRAMES, emitted: `40F−${FISH_STREAM_TAIL_SAMPLES}` },
-    { title: `NEXT · total ${FISH_STREAM_SECOND_TOTAL_FRAMES}`, titleZh: `下次 · 累计 ${FISH_STREAM_SECOND_TOTAL_FRAMES}`, old: FISH_STREAM_LEFT_CONTEXT_FRAMES, added: FISH_STREAM_NEXT_NEW_FRAMES, input: FISH_STREAM_NEXT_INPUT_FRAMES, emitted: '45F' },
-    { title: `FINAL · total ${FISH_STREAM_TOTAL_FRAMES}`, titleZh: `最后 · 累计 ${FISH_STREAM_TOTAL_FRAMES}`, old: FISH_STREAM_LEFT_CONTEXT_FRAMES, added: FISH_STREAM_FINAL_NEW_FRAMES, input: FISH_STREAM_FINAL_INPUT_FRAMES, emitted: `5F+${FISH_STREAM_TAIL_SAMPLES}` },
+    {
+      title: `W0 · input ${FISH_FIRST_WINDOW_FRAMES} new`, titleZh: `窗口 0 · 输入 ${FISH_FIRST_WINDOW_FRAMES} 新帧`,
+      delivered: `deliver = (40F−${FISH_STREAM_TAIL_SAMPLES}) new`, deliveredZh: `交付 = (40F−${FISH_STREAM_TAIL_SAMPLES}) 新声音`,
+      tail: 'tail in 0 → hold 512', tailZh: '旧尾巴 0 → 留下 512',
+      discard: 'reread discard = 0', discardZh: '重读丢弃 = 0',
+    },
+    {
+      title: `W1 · input ${FISH_STREAM_LEFT_CONTEXT_FRAMES} old + ${FISH_STREAM_NEXT_NEW_FRAMES} new = ${FISH_STREAM_NEXT_INPUT_FRAMES}`, titleZh: `窗口 1 · 输入 ${FISH_STREAM_LEFT_CONTEXT_FRAMES} 旧帧 + ${FISH_STREAM_NEXT_NEW_FRAMES} 新帧 = ${FISH_STREAM_NEXT_INPUT_FRAMES}`,
+      delivered: 'deliver = 512 crossfade + (45F−512) new = 45F', deliveredZh: '交付 = 512 点混合 + (45F−512) 新声音 = 45F',
+      deliveredPhone: 'deliver 512 fade + (45F−512) new = 45F', deliveredPhoneZh: '交付 512 点混合 + (45F−512) 新 = 45F',
+      tail: 'old tail + refreshed 512 → crossfade · hold new 512', tailZh: '旧尾巴 + 重算 512 → 交叉混合 · 留下新 512',
+      tailPhone: 'old tail + refreshed 512 → fade', tailPhoneZh: '旧尾巴 + 重算 512 → 混合',
+      discard: 'other reread sound → discard', discardZh: '其余重读声音 → 丢弃',
+      discardPhone: 'other reread → discard · hold new 512', discardPhoneZh: '其余重读 → 丢弃 · 留新 512',
+    },
+    {
+      title: `W2 · input ${FISH_STREAM_LEFT_CONTEXT_FRAMES} old + ${FISH_STREAM_FINAL_NEW_FRAMES} new = ${FISH_STREAM_FINAL_INPUT_FRAMES}`, titleZh: `窗口 2 · 输入 ${FISH_STREAM_LEFT_CONTEXT_FRAMES} 旧帧 + ${FISH_STREAM_FINAL_NEW_FRAMES} 新帧 = ${FISH_STREAM_FINAL_INPUT_FRAMES}`,
+      delivered: 'deliver = 512 crossfade + 5F new', deliveredZh: '交付 = 512 点混合 + 5F 新声音',
+      tail: 'old tail + refreshed 512 → crossfade · release tail', tailZh: '旧尾巴 + 重算 512 → 交叉混合 · 释放尾巴',
+      tailPhone: 'old tail + refreshed 512 → fade · release', tailPhoneZh: '旧尾巴 + 重算 512 → 混合 · 释放',
+      discard: 'other reread sound → discard', discardZh: '其余重读声音 → 丢弃',
+    },
   ];
 
   // Each phase changes the mechanism on screen, then holds the finished scene before looping.
@@ -173,9 +191,6 @@
     ];
     return [];
   };
-  const tailFrame = (isPhone: boolean, phase: number): Frame => isPhone
-    ? { x: 176, y: 225 + phase * 220, w: 96, h: 42 }
-    : { x: 594, y: 139 + phase * 140, w: 92, h: 40 };
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -771,58 +786,48 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Three independent runs of input R · distinct request ids', '同一输入 R 的三次独立运行 · request id 不同')}</text>
       {:else if step === 6}
-        <text x={phone ? 18 : 30} y="30" class="title">{t('One constructed 90-frame stream', '构造的 90 帧流')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'blue=new · orange=old · grey=retained tail' : 'blue = new frames · orange = old frames read again · grey = held sound tail', phone ? '蓝=新 · 橙=重读 · 灰=保留的声音尾巴' : '蓝 = 新帧 · 橙 = 重读旧帧 · 灰 = 留下的声音尾巴')}</text>
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Three streaming windows' : 'Accepted frames enter three windows', '接受帧进入三个窗口')}</text>
+        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'blue=new · orange=reread · grey=tail' : 'blue = new delivered · orange = reread work · grey = held tail', phone ? '蓝=新交付 · 橙=重读 · 灰=尾巴' : '蓝 = 新交付声音 · 橙 = 重读工作 · 灰 = 留下的尾巴')}</text>
         {#if !phone}
           {#each streamEvents as event, i}
-            {@const y = 91 + i * 140}
-            <g opacity={i <= phase ? 1 : 0.10} style="transition: opacity 400ms">
-              <rect x="30" y={y} width="660" height="121" rx="11" fill="var(--bg)" stroke="var(--line)" />
-              <text x="48" y={y + 29} class="small strong">{t(event.title, event.titleZh)}</text>
-              <text x="48" y={y + 65} class="small">input = {event.input}</text>
-              <text x="48" y={y + 94} class="small">new = {event.added}</text>
-              {#if event.old > 0}
-                <rect x="190" y={y + 48} width={event.old * 4.5} height="47" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-              {/if}
-              <rect x={190 + event.old * 4.5} y={y + 48} width={event.added * 4.5} height="47" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x="500" y={y + 60} class="small">{t('samples out', '输出采样点')}</text>
-              <text x="500" y={y + 91} class="result">{event.emitted}</text>
+            {@const y = 82 + i * 156}
+            <g opacity={i <= phase ? 1 : 0.08} style="transition: opacity 400ms">
+              <rect x="30" y={y} width="660" height="140" rx="11" fill="var(--bg)" stroke="var(--line)" />
+              <text x="48" y={y + 26} class="small strong">{t(event.title, event.titleZh)}</text>
+              <text x="48" y={y + 56} class="result">{t(event.delivered, event.deliveredZh)}</text>
+              <text x="48" y={y + 84} class="small">{t(event.tail, event.tailZh)}</text>
+              <text x="48" y={y + 112} class="small">{t(event.discard, event.discardZh)}</text>
             </g>
           {/each}
           <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 400ms">
-            <text x="360" y="544" text-anchor="middle" class="result">{FISH_FIRST_WINDOW_FRAMES} + {FISH_STREAM_NEXT_INPUT_FRAMES} + {FISH_STREAM_FINAL_INPUT_FRAMES} = {FISH_STREAM_TOTAL_INPUT_FRAMES} {t('input frames', '帧输入')}</text>
-            <text x="360" y="579" text-anchor="middle" class="small">20 + 20 = {FISH_STREAM_REDECODED_FRAMES} {t('old frames decoded again', '帧旧内容被再次解码')}</text>
-            <text x="360" y="616" text-anchor="middle" class="result">(40F−512) + 45F + (5F+512) = 90F</text>
-            <text x="360" y="650" text-anchor="middle" class="small">F = {fmt(FISH_SAMPLES_PER_FRAME)} {t('samples · 512 ÷ 44,100 ≈ 11.6 ms', '个采样点 · 512 ÷ 44,100 ≈ 11.6 ms')}</text>
-            <text x="360" y="680" text-anchor="middle" class="small">{t('each non-final window holds a fresh tail; the next window uses the old one', '每个未结束窗口留下新尾巴；下个窗口用掉旧尾巴')}</text>
-            <text x="360" y="700" text-anchor="middle" class="small">{t('the final flush releases the last tail', '最后一次释放最后的尾巴')}</text>
+            <text x="360" y="566" text-anchor="middle" class="result">total input = {FISH_FIRST_WINDOW_FRAMES} + {FISH_STREAM_NEXT_INPUT_FRAMES} + {FISH_STREAM_FINAL_INPUT_FRAMES} = {FISH_STREAM_TOTAL_INPUT_FRAMES}</text>
+            <text x="360" y="594" text-anchor="middle" class="small">reread context = 20 + 20 = {FISH_STREAM_REDECODED_FRAMES} {t('frames · not played again', '帧 · 不再次播放')}</text>
+            <text x="360" y="622" text-anchor="middle" class="result">delivered = (40F−512) + 45F + (5F+512) = 90F</text>
+            <text x="360" y="650" text-anchor="middle" class="small">F = {fmt(FISH_SAMPLES_PER_FRAME)} {t('samples', '个采样点')} · 512 ÷ 44,100 ≈ 11.6 ms</text>
+            <text x="360" y="680" text-anchor="middle" class="small strong">{t('held 512 = crossfade input · not a fixed playback delay', '留下 512 = 交叉混合的输入 · 不是固定播放延迟')}</text>
           </g>
         {:else}
           {#each streamEvents as event, i}
-            {@const y = 82 + i * 220}
-            <g opacity={i <= phase ? 1 : 0.10} style="transition: opacity 400ms">
-              <rect x="18" y={y} width="264" height="200" rx="11" fill="var(--bg)" stroke="var(--line)" />
-              <text x="32" y={y + 29} class="small strong">{t(event.title, event.titleZh)}</text>
-              <text x="32" y={y + 57} class="small">input = {event.input} · new = {event.added}</text>
-              {#if event.old > 0}
-                <rect x="32" y={y + 77} width={event.old * 3.2} height="44" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-              {/if}
-              <rect x={32 + event.old * 3.2} y={y + 77} width={event.added * 3.2} height="44" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x="32" y={y + 151} class="small">{t('samples out', '输出采样点')}</text>
-              <text x="32" y={y + 181} class="result">{event.emitted}</text>
+            {@const y = 70 + i * 152}
+            <g opacity={i <= phase ? 1 : 0.08} style="transition: opacity 400ms">
+              <rect x="18" y={y} width="264" height="136" rx="11" fill="var(--bg)" stroke="var(--line)" />
+              <text x="32" y={y + 26} class="small strong">{t(event.title, event.titleZh)}</text>
+              <text x="32" y={y + 54} class="small">{t(event.deliveredPhone ?? event.delivered, event.deliveredPhoneZh ?? event.deliveredZh)}</text>
+              <text x="32" y={y + 82} class="small">{t(event.tailPhone ?? event.tail, event.tailPhoneZh ?? event.tailZh)}</text>
+              <text x="32" y={y + 110} class="small">{t(event.discardPhone ?? event.discard, event.discardPhoneZh ?? event.discardZh)}</text>
             </g>
           {/each}
           <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 400ms">
-            <text x="150" y="766" text-anchor="middle" class="result">40 + 65 + 25 = {FISH_STREAM_TOTAL_INPUT_FRAMES} {t('inputs', '帧输入')}</text>
-            <text x="150" y="801" text-anchor="middle" class="small">20 + 20 = {FISH_STREAM_REDECODED_FRAMES} {t('old frames repeated', '帧旧内容重算')}</text>
-            <text x="150" y="839" text-anchor="middle" class="result">(40F−512)+45F+(5F+512)=90F</text>
-            <text x="150" y="875" text-anchor="middle" class="small">F = {fmt(FISH_SAMPLES_PER_FRAME)} {t('samples', '个采样点')}</text>
-            <text x="150" y="905" text-anchor="middle" class="small">512 ÷ 44,100 ≈ 11.6 ms</text>
-            <text x="150" y="935" text-anchor="middle" class="small">{t('each non-final window holds a fresh tail', '每个未结束窗口留下新尾巴')}</text>
-            <text x="150" y="962" text-anchor="middle" class="small">{t('next uses the old tail · final releases it', '下个用旧尾巴 · 最后释放它')}</text>
+            <rect x="18" y="526" width="264" height="176" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x="32" y="552" class="small">input = 40 + 65 + 25 = {FISH_STREAM_TOTAL_INPUT_FRAMES}</text>
+            <text x="32" y="576" class="small">reread = 20 + 20 = {FISH_STREAM_REDECODED_FRAMES} · {t('not replayed', '不重播')}</text>
+            <text x="32" y="600" class="small">(40F−512) + 45F + (5F+512) = 90F</text>
+            <text x="32" y="624" class="small">F = {fmt(FISH_SAMPLES_PER_FRAME)} · 512 ÷ 44,100 ≈ 11.6 ms</text>
+            <text x="32" y="648" class="small">{t('crossfade = old tail + refreshed 512 blend', '交叉混合 = 旧尾巴和重算 512 点混合')}</text>
+            <text x="32" y="676" class="small strong">{t('held 512 ≠ fixed playback delay', '留下 512 ≠ 固定播放延迟')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed 90 frames · shipped window defaults' : 'Constructed 90-frame stream; 40/45/20/512 are the shipped window defaults.', phone ? '构造 90 帧 · 默认窗口规则' : '90 帧是构造流；40/45/20/512 是默认窗口规则。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed 90 accepted frames · shipped window rules', '构造 90 个接受帧 · 默认窗口规则')}</text>
       {:else if step === 7}
         {#if phone}
           <text x="18" y="34" class="title">{t('Batch completed requests', '已完成请求合并')}</text>
@@ -952,11 +957,6 @@
       {#if focus}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="12" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
-      {#if step === 6}
-        {@const tail = tailFrame(phone, phase)}
-        <rect class="motion-tail" x={tail.x} y={tail.y} width={tail.w} height={tail.h} rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-width="2" />
-        <text class="motion-tail tag strong" x={tail.x + tail.w / 2} y={tail.y + 26} text-anchor="middle">{t(['512 held', 'old 512 used', '512 released'][phase], ['留下 512', '用掉旧 512', '释放 512'][phase])}</text>
-      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
@@ -971,7 +971,6 @@
   .code { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
   .strong { font-weight: 650; }
   .motion-focus { pointer-events: none; transition: x 240ms, y 240ms, width 240ms, height 240ms; }
-  .motion-tail { transition: x 240ms, y 240ms; }
   @media (min-width: 901px) {
     .label, .small, .code { font-size: var(--fish-small); }
     .canvas :global(.footnote), .canvas :global(.tag) { font-size: var(--fish-footnote); }
