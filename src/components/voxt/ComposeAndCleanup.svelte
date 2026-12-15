@@ -60,8 +60,8 @@
     en: 'The picture builds in order: three neutral piece cards appear, then piece one turns cleaned and keeps cleaned one, piece two fails, turns orange and keeps its recognized words, piece three turns cleaned and keeps cleaned three. Then the count two cleaned plus one recognized joins into one ordered result, and the session ends Done with ProblemLLM and Degraded true.',
     zh: '画面按顺序形成：先出现三张中性的分片卡，第一片变为清理成功并保留清理结果 1，第二片失败、变为橙色并保留识别原话 2，第三片变为清理成功并保留清理结果 3。随后出现 2 片清理加 1 片原话合成 1 段有序结果，会话以 Done、ProblemLLM 和 Degraded 为 true 结束。',
   }, {
-    en: 'The picture builds in order: two job cards appear with their inputs. On the Translate card the answer slot first shows an echo of the selection, the same slot clears while one strict do-not-echo retry runs, then the same slot returns the same echo with evidence of the wrong language, and the session ends failed with no insert. On the Rewrite card the answer slot shows a failed request, and the session ends failed with no insert and zero instructions used as results.',
-    zh: '画面按顺序形成：先出现两张任务卡和各自的输入。翻译卡的回答格先显示照抄选区的回显，同一个格子在一次 strict「不要照抄」重试期间清空，随后同一个格子又回到同样的回显并带语言不正确的证据，会话失败且不插入。改写卡的回答格显示请求失败，会话失败且不插入，被当作结果的指令为 0 个。',
+    en: 'The picture builds in order: two job cards appear with their inputs. On the Translate card the answer slot first shows an echo of the selection, the same slot clears while one strict do-not-echo retry runs, then the same slot returns from that retry with the same echo and evidence of the wrong language, and the session ends failed with no insert; if the strict request itself failed instead, the first answer would stay. On the Rewrite card the answer slot shows a failed request, and the session ends failed with no insert and zero instructions used as results.',
+    zh: '画面按顺序形成：先出现两张任务卡和各自的输入。翻译卡的回答格先显示照抄选区的回显，同一个格子在一次 strict「不要照抄」重试期间清空，随后同一个格子带着这次重试的同样回显和语言不正确的证据回来，会话失败且不插入；如果这次 strict 请求本身失败，则保留第一个答案。改写卡的回答格显示请求失败，会话失败且不插入，被当作结果的指令为 0 个。',
   }, {
     en: 'The picture builds in order: a model answer card appears, the incomplete text with finish reason length fills it, then the same answer text moves out of the model card into one answer card for review, the session ends Done with ProblemTruncated and Degraded true, and finally the count one partial answer, one answer card and zero unseen inserts appears.',
     zh: '画面按顺序形成：先出现模型回答卡，不完整的文字和 length 结束原因填入，随后同一段回答文字离开模型卡、移进一张答案卡供检查，会话以 Done、ProblemTruncated 和 Degraded 为 true 结束，最后出现 1 份不完整回答、1 张答案卡和 0 次未查看就插入。',
@@ -449,7 +449,7 @@
           <text x={cx} y={y + 82} text-anchor="middle" class="detail">{t(job.role, job.roleZh)}</text>
           {#if i === 0}
             {#if phase >= 1}
-              <text x={cx} y={y + (phone ? 100 : 112)} text-anchor="middle" class="detail" fill="var(--gen)" transition:fade>{phase >= 3 ? t('STILL AN ECHO', '仍然是回显') : t('ECHO · REPEATS THE INPUT', '回显 · 照抄输入')}</text>
+              <text x={cx} y={y + (phone ? 100 : 112)} text-anchor="middle" class="detail" fill="var(--gen)" transition:fade>{phase >= 3 ? t('RETRY RETURNED · STILL AN ECHO', '重试回来 · 还是回显') : t('ECHO · REPEATS THE INPUT', '回显 · 照抄输入')}</text>
               <text x={cx} y={y + (phone ? 124 : 140)} text-anchor="middle" class="value" fill="var(--gen)" transition:fade>{phase >= 2 && phase < 3 ? '…' : '“Good morning.”'}</text>
             {/if}
             {#if phase >= 2}
@@ -460,6 +460,8 @@
             {/if}
             {#if phase >= 4}
               <text x={cx} y={y + (phone ? 208 : 248)} text-anchor="middle" class="value small" fill="var(--gen)" transition:fade>FAILED · {t('NO INSERT', '不插入')}</text>
+              <text x={cx} y={y + (phone ? 226 : 266)} text-anchor="middle" class="detail" transition:fade>{t('other exit: request fails', '另一出口：请求失败')}</text>
+              <text x={cx} y={y + (phone ? 244 : 282)} text-anchor="middle" class="detail" transition:fade>{t('→ the first answer stays', '→ 保留第一个答案')}</text>
             {/if}
           {:else}
             {#if phase >= 5}

@@ -301,7 +301,7 @@ Public baseline: same as Step 1.
 ### On the stage
 
 - The stage builds in order on one answer slot per card: the Translate echo, the slot clearing while the strict retry runs, the slot returning the same echo with its evidence and the `FAILED` exit, then the Rewrite failure and its `FAILED` exit.
-- The left card covers selected `Translate`. The answer slot first repeats “Good morning.”, so Voxt sends one `STRICT` request. The slot clears during that request, then the new answer arrives and is still an echo; positive language-mismatch evidence exists, so the session ends `FAILED` without insertion.
+- The left card covers selected `Translate`. The answer slot first repeats “Good morning.”, so Voxt sends one `STRICT` request. The slot clears during that request, then the new answer arrives and is still an echo; positive language-mismatch evidence exists, so the session ends `FAILED` without insertion. This is the returned-echo exit; the other exit of the same retry is labeled on the card: if the strict request itself fails, the first answer stays.
 - The right card covers an ordinary `Rewrite` request failure. “Make it shorter.” is an instruction rather than deliverable content, so the raw-speech fallback count is 0 and Voxt inserts nothing.
 - Both paths are constructed. Spoken `Translate` has separate skip and timeout exits, so the left card does not describe every translation failure.
 
