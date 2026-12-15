@@ -14,14 +14,14 @@
     caption: 'Each dictation gets a new session ID, a tag for its results.',
     captionZh: '每次听写都有新的 session ID，也就是结果的标签。',
   }, {
-    caption: 'One key press starts session A. A travels with the sentence to text and history.',
-    captionZh: '按一下键启动 session A。A 跟着这句话，一路到屏幕文字和保存记录。',
+    caption: 'One key press starts session A. Two stops write its two texts: heard, then final.',
+    captionZh: '按一下键启动 session A。两站各写它的一段文字：先听到的，再最后的。',
   }, {
     caption: 'Rewrite answer A stepped back; B is a new dictation. Late A keeps its own window, B is written.',
     captionZh: '改写答案 A 让到后台，B 是新听写。晚到的 A 回自己的小窗，B 写进 B。',
   }, {
-    caption: 'New example: A is a Transcribe again. Cancel it; a late result, recognized or tidied, is checked and not delivered.',
-    captionZh: '新的例子：A 又是一次听写。取消它；晚到的识别或整理结果会被检查，都不交付。',
+    caption: 'Cancel A during recognition or tidying. Nothing is delivered; the record keeps the heard words only if recognition had finished.',
+    captionZh: '识别中或整理中取消 A。都不交付；只有识别已经完成时，记录里才留着听到的话。',
   }, {
     caption: 'A session has a name for where it is. The six stops are six names; done, cancelled and failed end it.',
     captionZh: 'session 每站有一个名字。六站六个名字；done、cancelled、failed 都是结束。',
@@ -33,28 +33,28 @@
     en: 'The picture builds in order: dictation 1 appears, then its new session ID A, then its results; dictation 2, session ID B and results 2 follow; A and B are different, so the two results stay apart.',
     zh: '画面按顺序形成：先出现第 1 次听写，再出现它的新 session ID A，再出现它的结果；随后是第 2 次听写、session ID B 和第 2 次的结果；A 和 B 不同，两次结果因此分开。',
   }, {
-    en: 'One key press starts session A, and the blue A tag walks the six stops in order: key press, helper, sound to words, tidy words, you see text, save text. Each stop, with its name and product, appears as the tag arrives and stays; no stop gets a new tag.',
-    zh: '按一下键启动 session A，蓝色的 A 标签按顺序走过六站：按键、helper、声音变文字、整理文字、看到文字、保存文字。标签走到哪一站，哪一站才带着名字和产物出现并留下；没有一站换新标签。',
+    en: 'One key press starts session A, and the blue A tag walks the six stops in order: key press, helper, sound to words, tidy words, you see text, save text. Each stop, with its name and product, appears as the tag arrives and stays; no stop gets a new tag. The speech stop writes the heard text as RawText, the tidy stop writes the final text as Result, and the save stop keeps both in one record.',
+    zh: '按一下键启动 session A，蓝色的 A 标签按顺序走过六站：按键、helper、声音变文字、整理文字、看到文字、保存文字。标签走到哪一站，哪一站才带着名字和产物出现并留下；没有一站换新标签。语音这一站把听到的话写成 RawText，整理这一站把最后的话写成 Result，保存这一站把两份一起留在同一条记录里。',
   }, {
     en: 'This is a new constructed example, not Step 2: A is a rewrite answer that stepped back while still composing, and B is a new dictation. Late A arrives at the same-session check, which first shows only its question; the answer A ≠ B then lands on it, and A is kept out of B, going to A’s own result window and saved results; B’s own result meets the same unanswered check, the answer B = B lands, and B is written into B.',
     zh: '这是一个新的构造例子，不是第 2 步：A 是一张还在整理时让到后台的改写答案，B 是一次新听写。晚到的 A 到达「同一个 session 吗？」的检查，检查先只有问题；随后答案 A ≠ B 落在它上面，A 被挡在 B 外，回到 A 自己的结果小窗和保存记录；B 自己的结果遇到同一条还没答案的检查，答案 B = B 落下，B 写进 B。',
   }, {
-    en: 'This is another new constructed example: A is a Transcribe, not Step 3’s rewrite answer. You press cancel while A recognizes or tidies. A is marked cancelled first. Only one of the two late results arrives — the recognized words or the tidied words — and the two cases play in turn, then stay side by side: each result’s card arrives and travels on, then the cancelled mark lands on its path and it is not delivered, so the screen shows nothing; the saved record says cancelled with an empty result.',
-    zh: '这是另一个新的构造例子：A 是一次听写，不是第 3 步的改写答案。你在 A 识别或整理时按取消。A 先被标记为已取消。晚到的只是其中一种结果——识别出的文字或整理后的文字——两种情形依次上演、随后并列留下：各自的结果卡先到达并往前走，随后取消的标记落在它的路上，不交付，屏幕上什么都没有；保存记录写着已取消、结果为空。',
+    en: 'This is another new constructed example: A is a Transcribe, not Step 3’s rewrite answer. You press cancel while A recognizes or tidies. A is marked cancelled first. Only one of the two late results arrives — the recognized words or the tidied words — and the two cases play in turn, then stay side by side: each result’s card arrives and travels on, then the cancelled mark lands on its path and it is not delivered, so the screen shows nothing; the saved record says cancelled, leaves Result empty in both cases, and keeps RawText only in the tidy case, where recognition had already finished.',
+    zh: '这是另一个新的构造例子：A 是一次听写，不是第 3 步的改写答案。你在 A 识别或整理时按取消。A 先被标记为已取消。晚到的只是其中一种结果——识别出的文字或整理后的文字——两种情形依次上演、随后并列留下：各自的结果卡先到达并往前走，随后取消的标记落在它的路上，不交付，屏幕上什么都没有；保存记录写着已取消，两种情形 Result 都空；只有整理这一种情形里，识别已经完成，RawText 才留着。',
   }, {
-    en: 'Six state boxes appear in order: idle with no session, recording while sound comes in, recognizing as sound becomes words, composing while words are tidied, delivering while text is put in place, and done after the session finishes. Then a cancelled box and a failed box appear below as the other two endings.',
-    zh: '六个状态框按顺序出现：没有 session 的 idle、正在收音的 recording、声音变文字时的 recognizing、整理文字时的 composing、放置文字时的 delivering、session 结束后的 done。随后下方出现 cancelled 和 failed 两个框，作为另外两种结束。',
+    en: 'Six state boxes appear in order: idle with no session, recording while sound comes in, recognizing as sound becomes words, composing while words are tidied, delivering while text is put in place, and done after the session finishes. Then a cancelled box and a failed box appear below as the other two endings. The session ID stays A throughout; these are the names of its state.',
+    zh: '六个状态框按顺序出现：没有 session 的 idle、正在收音的 recording、声音变文字时的 recognizing、整理文字时的 composing、放置文字时的 delivering、session 结束后的 done。随后下方出现 cancelled 和 failed 两个框，作为另外两种结束。session ID 一直是 A；这些是它的状态名字。',
   }, {
     en: 'The left panel builds A recording, a direct Manager.Start call, the start gate asking whether a session is live, and its answer: yes, so Start returns ErrBusy and A keeps recording. The right panel builds A composing an answer, Background moving A back, and a second Manager.Start starting a new dictation B in the freed foreground slot.',
     zh: '左图依次形成 A 正在录音、一次直接的 Manager.Start 调用、询问是否有 session 在运行的开机门、以及它的答案：有，所以 Start 返回 ErrBusy，A 继续录音。右图依次形成 A 正在整理答案、Background 把 A 移到后台、以及第二次 Manager.Start 在空出的前台位置开始新的听写 B。',
   }];
   const route = [
-    { name: 'YOU PRESS', nameZh: '你按一下', detail: 'one key', detailZh: '一个键' },
-    { name: 'HELPER', nameZh: 'helper', detail: 'brings sound in', detailZh: '把声音送进来' },
-    { name: 'SOUND → WORDS', nameZh: '声音 → 文字', detail: '“um, hi”', detailZh: '“嗯，你好”' },
-    { name: 'TIDY WORDS', nameZh: '整理文字', detail: 'um, hi → Hi!', detailZh: '嗯，你好 → 你好' },
-    { name: 'YOU SEE TEXT', nameZh: '看到文字', detail: 'at cursor', detailZh: '光标处' },
-    { name: 'SAVE TEXT', nameZh: '保存文字', detail: 'original + tidy', detailZh: '原话 + 整理结果' },
+    { name: 'YOU PRESS', nameZh: '你按一下', detail: 'one key', detailZh: '一个键', slot: '', slotZh: '' },
+    { name: 'HELPER', nameZh: 'helper', detail: 'brings sound in', detailZh: '把声音送进来', slot: '', slotZh: '' },
+    { name: 'SOUND → WORDS', nameZh: '声音 → 文字', detail: '“um, hi”', detailZh: '“嗯，你好”', slot: '→ RawText', slotZh: '→ RawText' },
+    { name: 'TIDY WORDS', nameZh: '整理文字', detail: 'um, hi → Hi!', detailZh: '嗯，你好 → 你好', slot: '→ Result', slotZh: '→ Result' },
+    { name: 'YOU SEE TEXT', nameZh: '看到文字', detail: 'at cursor', detailZh: '光标处', slot: '', slotZh: '' },
+    { name: 'SAVE TEXT', nameZh: '保存文字', detail: 'RawText + Result', detailZh: 'RawText + Result', slot: '→ both kept', slotZh: '→ 两份都留下' },
   ];
   let step = $state(0);
   $effect(() => {
@@ -230,7 +230,9 @@
               <text x={cx} y={y + (phone ? 22 : 52)} text-anchor="middle" class="route-name">{t(stop.name, stop.nameZh)}</text>
               <text x={cx} y={y + (phone ? 42 : 72)} text-anchor="middle" class="route-detail">{t(stop.detail, stop.detailZh)}</text>
               {#if i === 4}
-                <text x={cx} y={y + (phone ? 58 : 94)} text-anchor="middle" class="route-detail">{t('or result window', '或结果小窗')}</text>
+                <text x={cx} y={y + (phone ? 56 : 94)} text-anchor="middle" class="route-detail">{t('or result window', '或结果小窗')}</text>
+              {:else if stop.slot}
+                <text x={cx} y={y + (phone ? 56 : 94)} text-anchor="middle" class="route-detail" fill="var(--accent)">{t(stop.slot, stop.slotZh)}</text>
               {/if}
             </g>
           {/if}
@@ -395,15 +397,16 @@
           {/if}
           {#if phase >= 7}
             <g in:fade={{ duration: 250 }}>
-              <path d="M450 129 H585 V329 H574" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
+              <path d="M450 129 H590 V325 H580" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
               <text x="517" y="121" text-anchor="middle" class="route-detail">{t('save cancellation', '保存取消状态')}</text>
-              <rect x="350" y="306" width="220" height="46" rx="12" fill={phase === 7 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 7 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 7 ? 2.5 : 1} />
-              <text x="460" y="325" text-anchor="middle" class="route-name">{t('SAVED RECORD', '保存记录')}</text>
-              <text x="460" y="342" text-anchor="middle" class="route-detail">{t('A · cancelled · result: empty', 'A · 已取消 · 结果文字：空')}</text>
+              <rect x="340" y="300" width="240" height="50" rx="12" fill={phase === 7 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 7 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 7 ? 2.5 : 1} />
+              <text x="460" y="316" text-anchor="middle" class="route-name">{t('SAVED RECORD · A · cancelled', '保存记录 · A · 已取消')}</text>
+              <text x="460" y="331" text-anchor="middle" class="route-detail">{t('recognizing: RawText empty', '识别中取消：RawText 空')}</text>
+              <text x="460" y="345" text-anchor="middle" class="route-detail">{t('tidying: RawText “um, hi”', '整理中取消：RawText “嗯，你好”')}</text>
             </g>
           {/if}
-          <text x="360" y="364" text-anchor="middle" class="footnote">{t('Next: what name does the session have at each stop?', '接下来：session 在每一站叫什么？')}</text>
-          <text x="360" y="380" text-anchor="middle" class="footnote">{t('This example has a saved record.', '本例有这条保存记录。')}</text>
+          <text x="360" y="364" text-anchor="middle" class="footnote">{t('Result is empty in both; history is on and the recording is long enough.', '两种情形 Result 都空；本例历史开着，录音也够长。')}</text>
+          <text x="360" y="380" text-anchor="middle" class="footnote">{t('Next: what name does the session have at each stop?', '接下来：session 在每一站叫什么？')}</text>
         {:else}
           <text x="150" y="24" text-anchor="middle" class="title">{t('NEW EXAMPLE: A IS A TRANSCRIBE', '新例子：A 是一次听写')}</text>
           <text x="150" y="44" text-anchor="middle" class="title">{t('CANCEL A', '取消 A')}</text>
@@ -452,19 +455,20 @@
           {/if}
           {#if phase >= 7}
             <g in:fade={{ duration: 250 }}>
-              <text x="150" y="510" text-anchor="middle" class="route-detail">{t('A ends → saved record', 'A 结束 → 保存记录')}</text>
-              <rect x="60" y="524" width="180" height="72" rx="12" fill={phase === 7 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 7 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 7 ? 2.5 : 1} />
-              <text x="150" y="546" text-anchor="middle" class="route-name">{t('SAVED RECORD', '保存记录')}</text>
-              <text x="150" y="566" text-anchor="middle" class="route-detail">{t('A: cancelled', 'A：已取消')}</text>
-              <text x="150" y="584" text-anchor="middle" class="route-detail">{t('result: empty', '结果文字：空')}</text>
+              <text x="150" y="506" text-anchor="middle" class="route-detail">{t('A ends → saved record', 'A 结束 → 保存记录')}</text>
+              <rect x="40" y="516" width="220" height="68" rx="12" fill={phase === 7 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 7 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 7 ? 2.5 : 1} />
+              <text x="150" y="534" text-anchor="middle" class="route-name">{t('SAVED RECORD · A · cancelled', '保存记录 · A · 已取消')}</text>
+              <text x="150" y="552" text-anchor="middle" class="route-detail">{t('recognizing: RawText empty', '识别中取消：RawText 空')}</text>
+              <text x="150" y="570" text-anchor="middle" class="route-detail">{t('tidying: RawText “um, hi”', '整理中取消：RawText “嗯，你好”')}</text>
             </g>
           {/if}
-          <text x="150" y="614" text-anchor="middle" class="footnote">{t('Next: what name at each stop?', '接下来：每站叫什么？')}</text>
-          <text x="150" y="630" text-anchor="middle" class="footnote">{t('This example has a saved record.', '本例有这条保存记录。')}</text>
+          <text x="150" y="614" text-anchor="middle" class="footnote">{t('Result empty in both; history on.', '两种 Result 都空；历史开着。')}</text>
+          <text x="150" y="630" text-anchor="middle" class="footnote">{t('Next: what name at each stop?', '接下来：每站叫什么？')}</text>
         {/if}
       {:else if step === 4}
         {#if !phone}
           <text x="360" y="34" text-anchor="middle" class="title">{t("THE SESSION'S NAME AT EACH STOP", '每站一个名字')}</text>
+          <text x="360" y="60" text-anchor="middle" class="route-detail">{t('A keeps its ID; each name below is its state.', 'A 的 ID 不变；下面每个名字是它的状态。')}</text>
           {#each sessionStates as s, i}
             {@const x = 18 + i * 116}
             {#if phase >= i}
@@ -502,7 +506,7 @@
           <text x="360" y="380" text-anchor="middle" class="footnote">{t('done, cancelled and failed all end the session; only one of them happens.', 'done、cancelled、failed 都是结束；一次只会发生一种。')}</text>
         {:else}
           <text x="150" y="22" text-anchor="middle" class="title">{t('THE NAME AT EACH STOP', '每站一个名字')}</text>
-          <text x="150" y="42" text-anchor="middle" class="route-detail">{t('one dictation, A', '一次听写，A')}</text>
+          <text x="150" y="42" text-anchor="middle" class="route-detail">{t('id stays A; name = state', 'ID 一直是 A；名字是状态')}</text>
           {#each sessionStates as s, i}
             {@const y = 64 + i * 74}
             {#if phase >= i}

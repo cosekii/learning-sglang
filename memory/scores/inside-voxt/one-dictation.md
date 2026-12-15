@@ -57,3 +57,13 @@
 - 改版只改 Step 3 的例型与 Step 4 的新例标识；文本机械门与动画矩阵已重跑。视觉 #4／#5 与截图 R6 仍未复评（unrun），因为本轮模型与复审都收到 `NO_IMAGE_INPUT`，不把 DOM 或 mobile 当视觉通过。
 - `npm run build` **97 页**；`BOOK=voxt ONLY=1 node scripts/transcript.mjs http://localhost:4324/learning-sglang` 6 步 0 flag；`readability` 6 步 0 机械问题；`deep-check 1` ok；`zh-check 1` all clear；`mobile.mjs` 全章与 Steps 3／4 中文在 360／390／430 px 均 no layout breaks。
 - `.bot/out/voxt63-matrix.mjs`：English desktop、中文 desktop、中文 390 三视口 × Steps 3／4 × `?step=N` 直开与「前一步→ArrowRight」两入口 = **12 runs**；每组采 phase 0 与末相 7，可见文字不同。Step 3 末相含 `A ≠ B`／`B = B`／例型标签；Step 4 末相含 `A = CANCELLED`（中文 `A = 已取消`）、`SAVED RECORD`（`保存记录`）与 `New example`（`新例子`）；`failures=[]`。这是 DOM 状态证据，不替代视觉冷读。
+
+## 2026-12-15 Voxt-184 第一段（第 2／4／5 步的 run 字段与取消记录）
+
+- 来源：协调 `review.md` 的 **Voxt-184（P1，one-dictation 全章对象身份、状态、启动与取消机制断裂）**。本轮只做其中三段可独立验收的部分，其余（四行 Start 规则与章末回收的桥上说明）留待下次，不把全章记成完成。
+- **第 2 步**：舞台的两站各写同一个 run 的一段文字——`SOUND → WORDS` 标 `→ RawText`，`TIDY WORDS` 标 `→ Result`，`SAVE TEXT` 写 `RawText + Result` 与 `→ both kept`；caption 改成「两站各写它的一段文字：先听到的，再最后的」。依据 `run_listen.go:557`（识别返回后写 `s.Raw`）与 `run.go:381`（交付时写 `s.Result`）、`run.go:521-530`（`keep` 把两者写进同一条 `Entry`）。
+- **第 4 步**：保存记录从只写「结果为空」改成两行情形：`recognizing: RawText empty` 与 `tidying: RawText “um, hi”`，脚注写明两种情形 `Result` 都空。依据同上的赋值点与 `endCancelled`（`run.go:470-489`）：取消时不写 `Result`；识别中取消在写 `Raw` 之前返回，所以 `RawText` 也空。
+- **第 5 步**：标题下加一行「A 的 ID 不变；下面每个名字是它的状态」，手机改为 `ID 一直是 A；名字是状态`，把 session ID 与 state 分开。
+- **机械门（本地 `npm ci`，dev 4324）**：`npm run build` **137 页**；`BOOK=voxt ONLY=1 node scripts/transcript.mjs http://localhost:4324/learning-sglang` 6 步 **0 flag**；`mobile.mjs` 全章与中文 Steps 2／4／5 在 360／390／430 px **no layout breaks**；`readability` 6 步 **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 01` ok；`zh-check` all clear。
+- **几何与两态证据**：`.bot/out/voxt184/geometry.mjs` 在 en／zh 桌面与 390 px × Steps 2／4／5 均为 **0 文字交叠、0 出界、0 页面横溢**；新文字落在各自卡片内，最窄余量桌面 **7.4**、中文 390 **6.4** CSS px。`.bot/out/voxt184/states2.mjs` 记录每步 phase 0 与末相的可见文字差集，新增行（`→ RawText`、`→ Result`、`→ both kept`、两行 `RawText` 记录）只在末相出现。
+- **未跑**：本模型无图像输入，PNG 未目检；易读分 R1–R6、12 项分、真实儿童冷读均 **unrun**，本章不记分提升，Voxt-184 保持开放。

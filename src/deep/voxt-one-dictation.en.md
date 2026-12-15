@@ -59,11 +59,12 @@ Public baseline: <code>sglang-omni@<wbr>34961b7df8fbd050d8e1<wbr>e1bc9d82fbd165e
 - The blue A tag walks the six stops in order; each stop, with its name and product, appears as the tag arrives and stays. No stop gets a new tag.
 - You press: one key press starts this dictation through the hotkey route.
 - Helper: the program that brings the key event and microphone sound into the app, so it comes before sound becomes words.
-- Sound → words: recognition produces the original words, such as “um, hi”.
-- Tidy words: the constructed example `um, hi → Hi!` shows removal of a spoken hesitation. The actual output depends on the language and clean-up settings; these exact words are not guaranteed.
+- Sound → words: recognition produces the original words, such as “um, hi”, and the run records them as `RawText`.
+- Tidy words: the constructed example `um, hi → Hi!` shows removal of a spoken hesitation, and the run records this as `Result`. The actual output depends on the language and clean-up settings; these exact words are not guaranteed.
 - You see text: the result can appear at the cursor or wait on the answer card, called the “result window” on this stage. You can choose the card, and Voxt also uses it when insertion fails.
 - Save text: the history entry stores both the recognized `RawText` and the cleaned `Result`. This picture does not expand recordings or the other fields.
 - Blue A: the session ID from Step 1. Every stop after the start uses the same identity; no stop gets a new tag.
+- One run, two texts: the blue A tag is one run, the object for this one dictation. The speech stop writes its `RawText`, the clean-up stop writes its `Result`, and no stop opens a second run.
 
 ### The route and its symbols
 
@@ -174,7 +175,7 @@ Public baseline: <code>sglang-omni@<wbr>72b14280de</code>. Paths are relative to
 - The red box marks A cancelled before any late result arrives; every late result checks this flag first.
 - Not delivered means no insertion and nothing in the result window; the late result is still checked, and the cancellation is still recorded.
 - On the right, no late A result appears where you type or in the result window.
-- The saved record marks A cancelled and leaves `Result`, the final-result field, empty. This example has history on and a recording long enough to keep.
+- The saved record marks A cancelled and leaves `Result`, the final-result field, empty. `RawText` differs by case: a cancel during recognition saved nothing, so `RawText` is empty; a cancel during clean-up came after recognition, so `RawText` already holds “um, hi”. This example has history on and a recording long enough to keep.
 
 ### The result after cancellation
 
@@ -195,10 +196,10 @@ $$
 
 ### The two cases on the stage
 
-| What arrives late | What the code checks after it returns | Show A's final result | Saved `Result` |
-|---|---|---|---|
-| Recognized “um, hi” | `r.cancelled` | No | Empty |
-| Cleaned “Hi!” | `r.cancelled` | No | Empty |
+| What arrives late | What the code checks after it returns | Show A's final result | Saved `RawText` | Saved `Result` |
+|---|---|---|---|---|
+| Recognized “um, hi” | `r.cancelled` | No | Empty | Empty |
+| Cleaned “Hi!” | `r.cancelled` | No | “um, hi” | Empty |
 
 The picture has no timing or performance numbers. Both texts are constructed examples showing that recognition and clean-up check the cancellation flag after they return.
 
@@ -206,7 +207,7 @@ The picture has no timing or performance numbers. Both texts are constructed exa
 
 `Manager.Cancel` finds the live A, sets `r.cancelled`, and cancels its context. After recognition returns, `run.listen` checks that flag. A cancelled run calls `endCancelled` and returns before storing the recognized text or entering clean-up. After clean-up returns, `transcribe` checks the same flag. A cancelled run ends before passing the cleaned result to `finish` for delivery.
 
-`endCancelled` uses `Manager.end` to set the state to `Cancelled`. With history on and a recording that meets the minimum length, `keep` writes an entry with status `cancelled`. Its `Result` comes from the snapshot at cancellation and is empty in this example. If cancellation happens during clean-up, `RawText` can retain the previously recognized original. Empty result text therefore does not mean empty recognized text. This step does not cover whether the recording is retained or for how long.
+`endCancelled` uses `Manager.end` to set the state to `Cancelled`. With history on and a recording that meets the minimum length, `keep` writes an entry with status `cancelled`, copying the snapshot's `Raw` into `RawText` and its `Result`. Nothing sets `Result` before delivery, so it stays empty in both cases; `Raw` was written when recognition returned, so it is empty only in the recognition case. Empty result text therefore does not mean empty recognized text. This step does not cover whether the recording is retained or for how long.
 
 ### Next
 
@@ -229,7 +230,7 @@ Public baseline: <code>sglang-omni@<wbr>48ee40b2563492de95ef<wbr>c952a0c7470db08
 ### On the stage
 
 - Six boxes appear in order: `idle`, `recording`, `recognizing`, `composing`, `delivering`, `done`.
-- Each box carries the state name, what the session is doing, and the Step 2 stop it belongs to.
+- Each box carries the state name, what the session is doing, and the Step 2 stop it belongs to. The session ID stays A; what changes from box to box is the name of its state.
 - `idle` is the state before a key press, when no session exists yet.
 - The blue highlight moves box by box; an arrow appears with the box it enters.
 - Below the chain, two red boxes appear: `cancelled` (you press cancel while the session is live) and `failed` (an error ends it).

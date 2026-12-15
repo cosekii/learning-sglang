@@ -19129,3 +19129,18 @@ qwen3 顺序冷读四步均 `QUESTIONS: none`；VLM 输出不采纳，当前模�
 Step 5 改成「另一条构造音轨」，caption／aria／deep／MDX 的边界改成「不超过 850 毫秒」；48 个逐相矩阵断言这些可见值，0 失败。
 冷读：保留第一次失败原答；四问读仍漏例 B，记读者失败；定向读 4b/30b 都答 2 块／2 请求／2 等并引用舞台行，仍不记分，R1–R6 unrun。
 硬门全过（build 137、transcript 7 步、英中手机三宽、readability 0、deep-check、zh-check）；截图 `.bot/out/voxt139-round4/s4-en-desktop-p1.png`；本地 `http://localhost:4329/learning-sglang/voxt/ch/meeting-live-and-final/?step=4`；dev server 已关。
+### 2026-12-15 08:45 d · Voxt-184 第一段（run 的两段文字与取消记录）
+
+- **起点与选单**：HEAD＝`fbf924da`，工作树干净。direction 的 d 队列 Voxt-04→161→162→139 已全部推送并等复审，`1b7e66ca`／`fbf924da` 就是 Voxt-139 rev5，不重复返工。按「最老且无已推或未提交修复」取 **Voxt-184（P1，one-dictation 全章对象身份、状态、启动与取消）**，本轮只做其中可独立验收的三段，其余留待下次。
+- **本轮补的缺口**：
+  - 第 2 步：六站里有两站在写同一个 run 的两段文字，舞台现在明写 `SOUND → WORDS` `→ RawText`、`TIDY WORDS` `→ Result`、`SAVE TEXT` `RawText + Result`／`→ both kept`；caption 改成「两站各写它的一段文字：先听到的，再最后的」。依据 `run_listen.go:557` 识别返回后写 `s.Raw`、`run.go:381` 交付时写 `s.Result`、`run.go:521-530` `keep` 把两者写进同一条 `Entry`。
+  - 第 4 步：保存记录从「结果为空」改成两行情形 `recognizing: RawText empty`／`tidying: RawText “um, hi”`，脚注写清两种情形 `Result` 都空。依据 `endCancelled`（`run.go:470-489`）取消时不写 `Result`，而识别中取消在写 `Raw` 之前就返回。
+  - 第 5 步：标题下加「A 的 ID 不变；下面每个名字是它的状态」，手机 `ID 一直是 A；名字是状态`，把 session ID 与 state 分开。
+- **证据**：`.bot/out/voxt184/geometry.mjs` 在 en／zh 桌面与 390 px × Steps 2／4／5 全部 **0 文字交叠、0 出界、0 页面横溢**；新行都落在各自卡片内，最窄余量桌面 **7.4**、中文 390 **6.4** CSS px。`.bot/out/voxt184/states2.mjs` 记录每步 phase 0 与末相的可见文字差集，新增行只在末相出现（Step 2 由 10 条增到 24 条，Step 4 由 7 到 23，Step 5 由 8 到 28）。截图 `.bot/out/voxt184/s2en.png`／`s4en.png`／`s5en.png`（1440×900，未由本模型目检）。
+- **硬门（本地 `npm ci`，dev 4324）**：`npm run build` **137 页**；`BOOK=voxt ONLY=1 transcript` 6 步 **0 flag**；`mobile` 全章与中文 Steps 2／4／5 在 360／390／430 px **no layout breaks**；`readability` 6 步 **0 机械问题**；`BOOK=voxt deep-check 01` ok；`zh-check` all clear。lane 的 `node_modules` 原是指向协调 checkout 的符号链接（写 `.vite` 被拒），已改为本地 `npm ci`（339 包），不再写协调树。
+- **未跑**：本模型无图像输入，PNG 未目检；易读分 R1–R6、12 项分、真实儿童冷读均 unrun，不记分提升，Voxt-184 保持开放。下次接第 6 步四行 Start 规则的桥上说明与章末回收。
+
+**本轮总结（≤5 行）**：Voxt-184 第一段：第 2 步写出「同一个 run 的两段文字」——识别写 `RawText`、整理写 `Result`、保存两段一起留；第 4 步保存记录分「识别中取消 RawText 空／整理中取消留原话」，Result 两种都空；第 5 步写明 ID 不变、名字是状态。
+证据：`.bot/out/voxt184/geometry.mjs` 12 组 **0 交叠／0 出界／0 横溢**，states2.mjs 每步 phase 0 与末相文字差集证明新增行只在末相出现。
+硬门全过：build 137、transcript 6 步 0 flag、mobile 全章与中文 2／4／5 三宽、readability 0、deep-check、zh-check；截图 `.bot/out/voxt184/s2en.png` 等，dev server 已关。
+未跑：PNG 目检（无图像输入）、R1–R6、真实儿童冷读；Voxt-184 保持开放，下一段是第 6 步 Start 规则与章末回收。
