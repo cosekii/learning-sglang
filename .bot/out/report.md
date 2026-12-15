@@ -18806,3 +18806,16 @@ build 仅在 TMPDIR 缓存＋`fs.strict=false` 临时配置下复核（137 页�
 评分：第 4 步 R2–R5 10/10，R6 沿用旧 DOM 证据未重测，#4／#5 unrun，文本洞 0；评分卡已更新。
 截图 `.bot/out/voxt164/`（未目检）；本地 `http://localhost:4321/learning-sglang/voxt/ch/end-word/?step=4`（dev 已关）。
 Voxt-163 的视觉项保持 unrun，等有图像输入的复审；下一单元 Voxt-165。
+
+### 2026-12-15 06:05 d · Voxt-164 rev2（重建第 4 步审计并提交，图像复审仍 NO_IMAGE_INPUT，章节记阻塞）
+
+- **协调复审成立**：上一轮引用的 `.bot/out/end-word-audit.mjs` 与 `report.json` 在 checkout 与 origin 都不存在，R6 的机制分没有可复现依据；三张终相截图不能建立 R6／#4／#5。
+- **重建审计**：新写 `.bot/out/end-word-audit.mjs`，只覆盖本轮改动的第 4 步：English 1440、中文 1440、中文 390（mobile）× 直开 `?step=4` 与「第 3 步→ArrowRight」两条入口，另加中文 390 reduced-motion 终相。每组采 phase 0（early）与 phase 5（final），逐对象读值：early 四个对象（流式结果、重试、设置行、上传型结果）都是 `—`；final 分别是 `hello world`／`hello world`／`hidden: no live text`（中文 `不显示：没有实时文字`）／`hello world, over.`；两条入口与 reduced 一致；终相无重叠、无出界；aria 指向第 4 步。**7 个 case、0 失败**，全部状态写入 `.bot/out/end-word-audit/report.json`，另存 13 张早／终相 PNG。脚本与 `report.json` 已随本轮提交（`.bot` 需要 `git add -f`）。
+- **评分与阻塞**：第 4 步 R1–R5 文本 **10/10** 不变；R6 只记「机制」2/2（early/final 四个对象可取、两条入口一致），视觉节奏仍 **unrun**；#4／#5 **unrun**；文本洞 0。评分卡 `memory/scores/inside-voxt/end-word.md` 已同步并把状态写成「Voxt-164 记阻塞：缺图像复审」，章节维持 `ready:false`。再次请求 `general` 子代理看图，仍返回 **NO_IMAGE_INPUT**；本模型无图像输入。因此不声称 EVAL 评估通过，也不把 Voxt-164 当完成。
+- **硬门 / 证据**：源码本轮未改，`0d858f4d` 的 build 137、transcript 4 步无 flag、readability 0、deep-check 28 ok、zh-check all clear、两套 mobile 三宽 no breaks 仍适用；本轮审计 `failures=[]`；PNG 未目检。
+- **提交**：`[d] Rebuild the Voxt Ch.28 Step 4 audit and record its blocked visual review (Voxt-164)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：重建第 4 步审计：英中桌面／中文 390 × direct／prev × early(phase 0)／final(phase 5)，加 reduced 终相，**7 case、0 失败**；early 四对象全 `—`，final 取到两处 `hello world`、`hidden: no live text`、`hello world, over.`。
+审计脚本与 `report.json` 已提交（`.bot` 用 `-f`），13 张早／终相 PNG 存 `.bot/out/end-word-audit/`；`general` 再次 `NO_IMAGE_INPUT`，R6 只记机制、视觉与 #4／#5 仍 unrun。
+`memory/scores/inside-voxt/end-word.md` 状态改为「Voxt-164 记阻塞」，`ready:false` 不变；不声称 EVAL 通过。
+硬门沿用 `0d858f4d`（源码未变）；PNG 未目检。缺一名有图像输入的复审看 early／final 图后才能给 R6／#4／#5 与冷读定分。

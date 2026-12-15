@@ -1,0 +1,199 @@
+{
+  "rows": [
+    {
+      "case": "s4-en-1440-direct",
+      "lang": "en",
+      "mobile": false,
+      "entry": "direct",
+      "early": {
+        "step": 3,
+        "phase": 0,
+        "aria": "The picture compares two models: a streaming one drops the end word and the punctuation before it from the result and from Retry; a model that reads only after the stop has no live text, so the setting is hidden and a real over at the end stays in the text.",
+        "streamResult": "—",
+        "retry": "—",
+        "setting": "—",
+        "batchResult": "—",
+        "overlaps": [],
+        "past": []
+      },
+      "final": {
+        "step": 3,
+        "phase": 5,
+        "aria": "The picture compares two models: a streaming one drops the end word and the punctuation before it from the result and from Retry; a model that reads only after the stop has no live text, so the setting is hidden and a real over at the end stays in the text.",
+        "streamResult": "hello world",
+        "retry": "hello world",
+        "setting": "hidden: no live text",
+        "batchResult": "hello world, over.",
+        "overlaps": [],
+        "past": []
+      },
+      "bad": []
+    },
+    {
+      "case": "s4-en-1440-prev",
+      "lang": "en",
+      "mobile": false,
+      "entry": "prev",
+      "early": {
+        "step": 3,
+        "phase": 0,
+        "aria": "The picture compares two models: a streaming one drops the end word and the punctuation before it from the result and from Retry; a model that reads only after the stop has no live text, so the setting is hidden and a real over at the end stays in the text.",
+        "streamResult": "—",
+        "retry": "—",
+        "setting": "—",
+        "batchResult": "—",
+        "overlaps": [],
+        "past": []
+      },
+      "final": {
+        "step": 3,
+        "phase": 5,
+        "aria": "The picture compares two models: a streaming one drops the end word and the punctuation before it from the result and from Retry; a model that reads only after the stop has no live text, so the setting is hidden and a real over at the end stays in the text.",
+        "streamResult": "hello world",
+        "retry": "hello world",
+        "setting": "hidden: no live text",
+        "batchResult": "hello world, over.",
+        "overlaps": [],
+        "past": []
+      },
+      "bad": []
+    },
+    {
+      "case": "s4-zh-1440-direct",
+      "lang": "zh",
+      "mobile": false,
+      "entry": "direct",
+      "early": {
+        "step": 3,
+        "phase": 0,
+        "aria": "画面比较两种模型：流式的会把结束词和它前面的标点从结果和重试里去掉；只在停止后才读的模型没有实时文字，所以设置不显示，结尾真实的 over 会留在文字里。",
+        "streamResult": "—",
+        "retry": "—",
+        "setting": "—",
+        "batchResult": "—",
+        "overlaps": [],
+        "past": []
+      },
+      "final": {
+        "step": 3,
+        "phase": 5,
+        "aria": "画面比较两种模型：流式的会把结束词和它前面的标点从结果和重试里去掉；只在停止后才读的模型没有实时文字，所以设置不显示，结尾真实的 over 会留在文字里。",
+        "streamResult": "hello world",
+        "retry": "hello world",
+        "setting": "不显示：没有实时文字",
+        "batchResult": "hello world, over.",
+        "overlaps": [],
+        "past": []
+      },
+      "bad": []
+    },
+    {
+      "case": "s4-zh-1440-prev",
+      "lang": "zh",
+      "mobile": false,
+      "entry": "prev",
+      "early": {
+        "step": 3,
+        "phase": 0,
+        "aria": "画面比较两种模型：流式的会把结束词和它前面的标点从结果和重试里去掉；只在停止后才读的模型没有实时文字，所以设置不显示，结尾真实的 over 会留在文字里。",
+        "streamResult": "—",
+        "retry": "—",
+        "setting": "—",
+        "batchResult": "—",
+        "overlaps": [],
+        "past": []
+      },
+      "final": {
+        "step": 3,
+        "phase": 5,
+        "aria": "画面比较两种模型：流式的会把结束词和它前面的标点从结果和重试里去掉；只在停止后才读的模型没有实时文字，所以设置不显示，结尾真实的 over 会留在文字里。",
+        "streamResult": "hello world",
+        "retry": "hello world",
+        "setting": "不显示：没有实时文字",
+        "batchResult": "hello world, over.",
+        "overlaps": [],
+        "past": []
+      },
+      "bad": []
+    },
+    {
+      "case": "s4-zh-390-direct",
+      "lang": "zh",
+      "mobile": true,
+      "entry": "direct",
+      "early": {
+        "step": 3,
+        "phase": 0,
+        "aria": "画面比较两种模型：流式的会把结束词和它前面的标点从结果和重试里去掉；只在停止后才读的模型没有实时文字，所以设置不显示，结尾真实的 over 会留在文字里。",
+        "streamResult": "—",
+        "retry": "—",
+        "setting": "—",
+        "batchResult": "—",
+        "overlaps": [],
+        "past": []
+      },
+      "final": {
+        "step": 3,
+        "phase": 5,
+        "aria": "画面比较两种模型：流式的会把结束词和它前面的标点从结果和重试里去掉；只在停止后才读的模型没有实时文字，所以设置不显示，结尾真实的 over 会留在文字里。",
+        "streamResult": "hello world",
+        "retry": "hello world",
+        "setting": "不显示：没有实时文字",
+        "batchResult": "hello world, over.",
+        "overlaps": [],
+        "past": []
+      },
+      "bad": []
+    },
+    {
+      "case": "s4-zh-390-prev",
+      "lang": "zh",
+      "mobile": true,
+      "entry": "prev",
+      "early": {
+        "step": 3,
+        "phase": 0,
+        "aria": "画面比较两种模型：流式的会把结束词和它前面的标点从结果和重试里去掉；只在停止后才读的模型没有实时文字，所以设置不显示，结尾真实的 over 会留在文字里。",
+        "streamResult": "—",
+        "retry": "—",
+        "setting": "—",
+        "batchResult": "—",
+        "overlaps": [],
+        "past": []
+      },
+      "final": {
+        "step": 3,
+        "phase": 5,
+        "aria": "画面比较两种模型：流式的会把结束词和它前面的标点从结果和重试里去掉；只在停止后才读的模型没有实时文字，所以设置不显示，结尾真实的 over 会留在文字里。",
+        "streamResult": "hello world",
+        "retry": "hello world",
+        "setting": "不显示：没有实时文字",
+        "batchResult": "hello world, over.",
+        "overlaps": [],
+        "past": []
+      },
+      "bad": []
+    },
+    {
+      "case": "s4-zh-390-reduced",
+      "lang": "zh",
+      "mobile": true,
+      "entry": "direct",
+      "reducedMotion": true,
+      "early": null,
+      "final": {
+        "step": 3,
+        "phase": 5,
+        "aria": "画面比较两种模型：流式的会把结束词和它前面的标点从结果和重试里去掉；只在停止后才读的模型没有实时文字，所以设置不显示，结尾真实的 over 会留在文字里。",
+        "streamResult": "hello world",
+        "retry": "hello world",
+        "setting": "不显示：没有实时文字",
+        "batchResult": "hello world, over.",
+        "overlaps": [],
+        "past": []
+      },
+      "bad": []
+    }
+  ],
+  "failures": []
+}
