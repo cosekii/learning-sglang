@@ -76,9 +76,10 @@
 ## 2026-12-15 d · Voxt-04／Voxt-206：三步手机改成方形短版，步进控制回到首屏
 
 - 范围：只改中文手机（≤600 px）的 Step 3／4／5 纵向布局；英文桌面与中文桌面的坐标、文案和机制未动。手机 viewBox 仍是 300 宽，高从 **550／600／600** 改为 **300／300／310**。
-- 改法：Step 3 的草稿框缩成 250×175，文字和替换说明上移；Step 4 把波形、扫描柱和两行切分整体压进 300 高，手机柱高按 0.6 缩到最大约 28，Step 4／5 手机共用同一组切分行（`rowA=96`、`rowB=160`），Step 4 的英文扫描标题在手机上缩为 `100 ms WINDOWS · SCAN FROM THE LIMIT`，末相把「2 块·停顿里切开」合并成一行；Step 5 的合并条移到两行下方，阶段文字仍在同一框里替换。LoopProgress 徽标移到不压字的位置。
+- 改法：Step 3 的草稿框缩成 250×175，文字和替换说明上移；Step 4 把波形、扫描柱和两行切分整体压进 300 高，手机柱高按 0.6 缩到最大约 28，Step 4／5 手机共用同一组切分行（`rowA=96`、`rowB=160`）；Step 4 的英文扫描标题在手机上改用 `SAMPLE 100 ms WINDOWS · SCAN FROM THE LIMIT`（中文仍写「代表性」），末相保留两行：`cut inside the 300 ms pause · 8.5–8.8 s` 和 `2 PIECES · EACH FITS THE 9-SECOND LIMIT`；Step 5 的合并条移到两行下方，阶段文字仍在同一框里替换。LoopProgress 徽标移到不压字的位置。英文／中文桌面坐标与文案未动。
 - 纵向预算（`controls` 底边 = 首屏判定，view 844 高）：390 px 中文下 Step 3／4／5 由 **1061.625／1120.4375／1120.4375** 降到 **767.63／767.63／779.38**；360 px 全为 **760.81**；430 px 为 **807.63／807.63／820.72**。Step 4 caption top 由 922.27 降到 569.45。
 - 不靠缩小字：可见 SVG 文字最低仍是 **11 CSS px**（LoopProgress 徽标），正文 `.detail` 在 390 px 为 12.94 CSS px；手机无文字重叠、无出界。
-- 证据：`.bot/out/voxt04-geometry-probe/report.json`（360／390／430 中文＋390 英文，Step 3／4／5 终相，另测 Step 4 扫描相；12 case，0 重叠、0 出界）；`.bot/out/voxt04-us35-audit/report.json`（40 case、`failures=0`，Step 4 末相两行柱与 Step 5 第 0 相逐柱同 x／同 y，join 转场 16/16 采样无重叠）。
-- 硬门：`astro build` **137 页**；`BOOK=voxt ONLY=4 transcript` **8 steps、0 flags**（transcript 无差分）；`ONLY=4 mobile` 360／390／430 **no layout breaks**；`zh-check ONLY=4` all clear；`deep-check 4` ok；`readability` Steps 3／4／5 均 **0 mechanical problem**。
-- 边界：R6／#4／#5 的视觉节奏与早／终相冷读仍 **unrun**（本模型无图像输入，PNG 未目检）；本条只证明纵向布局与机制审计通过，不等于整章 EVAL 完成。Voxt-04 与 Voxt-206 等协调复审再定关闭。
+- 证据：`.bot/out/voxt04-geometry-probe/report.json`（360／390／430 中文＋390 英文，Step 3／4／5 终相＋Step 4 扫描相；12 case、4 个扫描相，脚本自身断言 `controlsBottom ≤ 844`、minFont ≥ 10、无重叠／出界，并断言 Step 4 保留停顿区间、两块都不超上限、扫描标题；失败即非零退出）；`.bot/out/voxt04-us35-audit/report.json`（40 case、`failures=0`，新增手机断言覆盖同三条 Step 4 文案；Step 4 末相两行柱与 Step 5 第 0 相逐柱同 x／同 y，join 转场 16/16 采样无重叠）。
+- 硬门（本轮实跑，指定书）：`npm run build` **137 页**（lane 本地 `npm ci` 后的 `node_modules`，不再走协调 checkout 的符号链接）；`BOOK=voxt ONLY=4 transcript` **8 steps、0 flags**（transcript 无差分）；`BOOK=voxt ONLY=4 mobile` 360／390／430 **no layout breaks**；`BOOK=voxt ONLY=4 zh-check` all clear；`BOOK=voxt deep-check 4` ok；`BOOK=voxt ONLY=4 STEP=3|4|5 readability` 均 **0 mechanical problem**。
+- 图像冷读：`.bot/out/voxt04-phone-coldread/coldread.json`（本机 Ollama `qwen2.5vl:7b`，temperature 0，读中文手机 Step 3／4／5 的扫描相与终相各 3 问）。Step 4 复述出「在最后四分之一的安静处切开、两块每块不超过 9 秒」，并读到 `8.7／8.8／8.75／10／300 ms／50 ms`；Step 5 复述出 `Good` 与 `morning.` 合成 `Good morning.`。局限：它不是儿童或独立真人，把 `03 / 08` 误读成「第 3 章第 8 节」，Step 4 的边界描述有错；R6 的节奏仍需真人看早／终两相。
+- 边界：R6 的动画节奏仍 **unrun**；#4／#5 有 VLM 旁证但非真人验收。Voxt-04 与 Voxt-206 等协调复审再定关闭。

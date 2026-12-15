@@ -112,7 +112,7 @@
   // the raw text over.
   const PHASE_COUNTS = [5, 7, 5, 10, 5, 8, 4, 4];
   // Phone LoopProgress spot per step, kept clear of rows, cards and footnotes.
-  const LP_PHONE: [number, number][] = [[225, 608], [225, 528], [225, 262], [225, 262], [225, 252], [225, 532], [225, 518], [225, 426]];
+  const LP_PHONE: [number, number][] = [[225, 608], [225, 528], [225, 262], [225, 256], [225, 252], [225, 532], [225, 518], [225, 426]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -349,7 +349,7 @@
       {@const scanned = st.scanned}
       {@const currentBest = st.best}
       {@const cap = scanCaption(phase)}
-      <text x={W / 2} y={phone ? 130 : 202} text-anchor="middle" class="label">{phone ? t('100 ms WINDOWS · SCAN FROM THE LIMIT', '代表性 100 ms 窗 · 从上限往回扫') : t('REPRESENTATIVE 100 ms WINDOWS · SCAN FROM THE LIMIT', '代表性 100 ms 窗 · 从上限往回扫')}</text>
+      <text x={W / 2} y={phone ? 130 : 202} text-anchor="middle" class="label">{phone ? t('SAMPLE 100 ms WINDOWS · SCAN FROM THE LIMIT', '代表性 100 ms 窗 · 从上限往回扫') : t('REPRESENTATIVE 100 ms WINDOWS · SCAN FROM THE LIMIT', '代表性 100 ms 窗 · 从上限往回扫')}</text>
       <text x={W / 2} y={phone ? 144 : 217} text-anchor="middle" class="detail">{t('each bar = one 100 ms window', '每根柱 = 一个 100 ms 窗')}</text>
       <text x={W / 2} y={phone ? 158 : 232} text-anchor="middle" class="detail">{t('energy = loudness score · lower = quieter', '能量 = 响度分数 · 越低越安静')}</text>
       {#each scanProbes as probe, i}
@@ -368,18 +368,14 @@
       <text data-best-label={currentBest ? currentBest.t : ''} x={W / 2} y={phone ? 240 : 326} text-anchor="middle" class="detail amber">{t(cap.en, cap.zh)}</text>
       {/if}
       {:else}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 196 : 96} text-anchor="middle" class="detail">{t(`quietest window: ${scanBest.t} s · energy ${scanBest.e}`, `最安静的窗：${scanBest.t} 秒 · 能量 ${scanBest.e}`)}</text>
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 210 : 112} text-anchor="middle" class="detail">{t(`${tieProbe.t} s is also ${tieProbe.e} · scanned later, so ${scanBest.t} stays`, `${tieProbe.t} 秒也是 ${tieProbe.e} · 后扫到，保留 ${scanBest.t}`)}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 188 : 96} text-anchor="middle" class="detail">{t(`quietest window: ${scanBest.t} s · energy ${scanBest.e}`, `最安静的窗：${scanBest.t} 秒 · 能量 ${scanBest.e}`)}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 202 : 112} text-anchor="middle" class="detail">{t(`${tieProbe.t} s is also ${tieProbe.e} · scanned later, so ${scanBest.t} stays`, `${tieProbe.t} 秒也是 ${tieProbe.e} · 后扫到，保留 ${scanBest.t}`)}</text>
       <line in:fade={{ duration: 250 }} x1={cutX} y1={rowA - 30} x2={cutX} y2={rowB + 30} stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
-      {#if !phone}<text in:fade={{ duration: 250 }} x={W / 2} y="202" text-anchor="middle" class="detail">{t(`cut inside the ${VOXT_ASR_SPLIT_PAUSE_MS} ms pause · ${pauseStart}–${pauseEnd} s`, `在 ${VOXT_ASR_SPLIT_PAUSE_MS} ms 停顿里切开 · ${pauseStart}–${pauseEnd} 秒`)}</text>{/if}
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 218 : 202} text-anchor="middle" class="detail">{t(`cut inside the ${VOXT_ASR_SPLIT_PAUSE_MS} ms pause · ${pauseStart}–${pauseEnd} s`, `在 ${VOXT_ASR_SPLIT_PAUSE_MS} ms 停顿里切开 · ${pauseStart}–${pauseEnd} 秒`)}</text>
       <text in:fade={{ duration: 250 }} x={left} y={rowA - (phone ? 24 : 26)} class="label">{t('PIECE 1', '第 1 块')} · 0 s → {t('pause', '停顿')}</text>
       <text in:fade={{ duration: 250 }} x={left + track} y={rowB - (phone ? 24 : 26)} text-anchor="end" class="label">{t('PIECE 2', '第 2 块')} · {t('pause', '停顿')} → 10 s</text>
       {#if phase >= 9}
-      {#if phone}
-      <text in:fade={{ duration: 250 }} x={W / 2} y="228" text-anchor="middle" class="cut">{VOXT_ASR_SPLIT_PIECE_COUNT} {t(`PIECES · CUT IN THE ${VOXT_ASR_SPLIT_PAUSE_MS} ms PAUSE`, `块 · 在 ${VOXT_ASR_SPLIT_PAUSE_MS} ms 停顿里切开`)}</text>
-      {:else}
-      <text in:fade={{ duration: 250 }} x={W / 2} y="420" text-anchor="middle" class="cut">{VOXT_ASR_SPLIT_PIECE_COUNT} {t('PIECES · EACH FITS THE 9-SECOND LIMIT', '块 · 每块都不超过 9 秒上限')}</text>
-      {/if}
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 236 : 420} text-anchor="middle" class="cut">{VOXT_ASR_SPLIT_PIECE_COUNT} {t('PIECES · EACH FITS THE 9-SECOND LIMIT', '块 · 每块都不超过 9 秒上限')}</text>
       {/if}
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Real step 50 ms; probes/energies constructed.', '真实步长 50 ms；探针与能量为构造。')}</text>

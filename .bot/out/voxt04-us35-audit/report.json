@@ -1165,56 +1165,56 @@
         },
         {
           "phase": 3,
-          "good": 271.153,
-          "morning": 374.113,
+          "good": 252.143,
+          "morning": 368.173,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 310.545,
-          "morning": 386.423,
+          "good": 252.143,
+          "morning": 368.173,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 349.35,
-          "morning": 398.55,
+          "good": 321.119,
+          "morning": 389.728,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 377.219,
-          "morning": 407.259,
+          "good": 357.347,
+          "morning": 401.049,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 391.986,
-          "morning": 411.874,
+          "good": 382.633,
+          "morning": 408.951,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 405.659,
-          "morning": 416.147,
+          "good": 399.567,
+          "morning": 414.243,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 414.247,
-          "morning": 418.83,
+          "good": 410.49,
+          "morning": 417.656,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 419.017,
-          "morning": 420.321,
+          "good": 415.747,
+          "morning": 419.299,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 420.627,
-          "morning": 420.824,
+          "good": 419.721,
+          "morning": 420.541,
           "overlaps": 0
         },
         {
@@ -3096,56 +3096,50 @@
         },
         {
           "phase": 3,
-          "good": 289.424,
-          "morning": 379.823,
+          "good": 289.37,
+          "morning": 379.807,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 331.167,
-          "morning": 392.868,
+          "good": 331.153,
+          "morning": 392.863,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 364.61,
-          "morning": 403.319,
+          "good": 364.6,
+          "morning": 403.316,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 387.546,
-          "morning": 410.486,
+          "good": 387.568,
+          "morning": 410.493,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 399.584,
-          "morning": 414.248,
+          "good": 402.789,
+          "morning": 415.25,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 410.504,
-          "morning": 417.661,
+          "good": 410.501,
+          "morning": 417.66,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 417.045,
-          "morning": 419.705,
+          "good": 417.044,
+          "morning": 419.704,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 420.256,
-          "morning": 420.708,
-          "overlaps": 0
-        },
-        {
-          "phase": 3,
-          "good": 420.914,
-          "morning": 420.914,
+          "good": 420.253,
+          "morning": 420.707,
           "overlaps": 0
         },
         {
@@ -3170,6 +3164,12 @@
           "phase": 3,
           "good": 420.914,
           "morning": 420.914,
+          "overlaps": 0
+        },
+        {
+          "phase": 4,
+          "good": null,
+          "morning": null,
           "overlaps": 0
         },
         {
@@ -8631,56 +8631,50 @@
         },
         {
           "phase": 3,
-          "good": 128.384,
-          "morning": 187.032,
+          "good": 136.531,
+          "morning": 190.523,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 153.077,
-          "morning": 197.615,
+          "good": 160.982,
+          "morning": 201.002,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 181.366,
-          "morning": 209.738,
+          "good": 187.06,
+          "morning": 212.179,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 201.137,
-          "morning": 218.212,
+          "good": 204.979,
+          "morning": 219.858,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 214.344,
-          "morning": 223.872,
+          "good": 216.864,
+          "morning": 224.952,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 221.108,
-          "morning": 226.771,
+          "good": 224.442,
+          "morning": 228.199,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 226.986,
-          "morning": 229.29,
+          "good": 227.992,
+          "morning": 229.721,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 230.086,
-          "morning": 230.618,
-          "overlaps": 0
-        },
-        {
-          "phase": 3,
-          "good": 231.018,
-          "morning": 231.018,
+          "good": 230.503,
+          "morning": 230.797,
           "overlaps": 0
         },
         {
@@ -8702,9 +8696,15 @@
           "overlaps": 0
         },
         {
-          "phase": 4,
-          "good": null,
-          "morning": null,
+          "phase": 3,
+          "good": 231.018,
+          "morning": 231.018,
+          "overlaps": 0
+        },
+        {
+          "phase": 3,
+          "good": 231.018,
+          "morning": 231.018,
           "overlaps": 0
         },
         {
@@ -10541,62 +10541,56 @@
         },
         {
           "phase": 3,
-          "good": 99.305,
-          "morning": 174.569,
+          "good": 108.639,
+          "morning": 178.57,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 99.305,
-          "morning": 174.569,
+          "good": 136.524,
+          "morning": 190.52,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 99.305,
-          "morning": 174.569,
+          "good": 168.342,
+          "morning": 204.157,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 153.145,
-          "morning": 197.644,
+          "good": 187.077,
+          "morning": 212.186,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 181.359,
-          "morning": 209.735,
+          "good": 204.984,
+          "morning": 219.86,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 201.164,
-          "morning": 218.223,
+          "good": 216.867,
+          "morning": 224.953,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 211.551,
-          "morning": 222.675,
+          "good": 224.447,
+          "morning": 228.202,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 221.109,
-          "morning": 226.771,
+          "good": 228.841,
+          "morning": 230.085,
           "overlaps": 0
         },
         {
           "phase": 3,
-          "good": 226.985,
-          "morning": 229.289,
-          "overlaps": 0
-        },
-        {
-          "phase": 3,
-          "good": 230.087,
-          "morning": 230.619,
+          "good": 230.503,
+          "morning": 230.797,
           "overlaps": 0
         },
         {
@@ -10621,6 +10615,12 @@
           "phase": 3,
           "good": 231.018,
           "morning": 231.018,
+          "overlaps": 0
+        },
+        {
+          "phase": 4,
+          "good": null,
+          "morning": null,
           "overlaps": 0
         },
         {

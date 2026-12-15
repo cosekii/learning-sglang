@@ -11,7 +11,9 @@
       "documentHeight": 844,
       "minFont": 11,
       "overlaps": [],
-      "outOfBounds": []
+      "outOfBounds": [],
+      "scanOverlaps": null,
+      "scanOutOfBounds": null
     },
     {
       "lang": "zh",
@@ -37,7 +39,9 @@
       "documentHeight": 844,
       "minFont": 11,
       "overlaps": [],
-      "outOfBounds": []
+      "outOfBounds": [],
+      "scanOverlaps": null,
+      "scanOutOfBounds": null
     },
     {
       "lang": "zh",
@@ -49,7 +53,9 @@
       "documentHeight": 851,
       "minFont": 11,
       "overlaps": [],
-      "outOfBounds": []
+      "outOfBounds": [],
+      "scanOverlaps": null,
+      "scanOutOfBounds": null
     },
     {
       "lang": "zh",
@@ -75,7 +81,9 @@
       "documentHeight": 863,
       "minFont": 11,
       "overlaps": [],
-      "outOfBounds": []
+      "outOfBounds": [],
+      "scanOverlaps": null,
+      "scanOutOfBounds": null
     },
     {
       "lang": "zh",
@@ -87,7 +95,9 @@
       "documentHeight": 891,
       "minFont": 11,
       "overlaps": [],
-      "outOfBounds": []
+      "outOfBounds": [],
+      "scanOverlaps": null,
+      "scanOutOfBounds": null
     },
     {
       "lang": "zh",
@@ -113,7 +123,9 @@
       "documentHeight": 904,
       "minFont": 11,
       "overlaps": [],
-      "outOfBounds": []
+      "outOfBounds": [],
+      "scanOverlaps": null,
+      "scanOutOfBounds": null
     },
     {
       "lang": "en",
@@ -125,7 +137,9 @@
       "documentHeight": 875,
       "minFont": 11,
       "overlaps": [],
-      "outOfBounds": []
+      "outOfBounds": [],
+      "scanOverlaps": null,
+      "scanOutOfBounds": null
     },
     {
       "lang": "en",
@@ -151,7 +165,9 @@
       "documentHeight": 887,
       "minFont": 11,
       "overlaps": [],
-      "outOfBounds": []
+      "outOfBounds": [],
+      "scanOverlaps": null,
+      "scanOutOfBounds": null
     }
   ]
 }

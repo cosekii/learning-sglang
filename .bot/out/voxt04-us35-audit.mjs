@@ -209,7 +209,9 @@ const step4FinalProblems = (fin) => {
   if (!has(fin, /quietest window: 8\.7 s · energy 9|最安静的窗：8\.7 秒 · 能量 9/)) p.push('final frame missing the winning window energy line');
   if (!has(fin, /8\.6 s is also 9 · scanned later, so 8\.7 stays|8\.6 秒也是 9 · 后扫到，保留 8\.7/)) p.push('final frame missing the 8.6 s tie line');
   if (!has(fin, /CUT 8\.75 s|切点 8\.75 秒/)) p.push('final frame missing the cut 8.75 s chain');
-  if (has(fin, /REPRESENTATIVE 100 ms WINDOWS|代表性 100 ms 窗/)) p.push('final frame still shows the scan chart');
+  if (!has(fin, /cut inside the 300 ms pause · 8\.5–8\.8 s|在 300 ms 停顿里切开 · 8\.5–8\.8 秒/)) p.push('final frame missing the 8.5–8.8 s pause range');
+  if (!has(fin, /EACH FITS THE 9-SECOND LIMIT|每块都不超过 9 秒上限/)) p.push('final frame missing the per-piece limit statement');
+  if (has(fin, /REPRESENTATIVE 100 ms WINDOWS|SAMPLE 100 ms WINDOWS|代表性 100 ms 窗/)) p.push('final frame still shows the scan chart');
   const rows = new Set(fin.bars.map((b) => Math.round(b.y)));
   if (rows.size !== 2) p.push(`final frame has ${rows.size} bar rows, expected 2 pieces`);
   return p;
@@ -310,7 +312,7 @@ try {
         s4problems.push(...geometryProblems(g));
       }
       if (scan) {
-        if (!has(scan, /REPRESENTATIVE 100 ms WINDOWS|代表性 100 ms 窗/)) s4problems.push('scan frame missing the probe chart label');
+        if (!has(scan, /REPRESENTATIVE 100 ms WINDOWS|SAMPLE 100 ms WINDOWS|代表性 100 ms 窗/)) s4problems.push('scan frame missing the probe chart label');
         if (has(scan, /quietest window:|最安静的窗：/)) s4problems.push('scan frame already shows the final energy line');
       }
       if (!scanPng) s4problems.push('could not capture a scan-phase screenshot');

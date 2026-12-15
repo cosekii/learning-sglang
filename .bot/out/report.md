@@ -18913,3 +18913,19 @@ Step 4／5 手机共用切分行（96／160）、柱高 ×0.6，Step 4 英文扫
 证据：geometry probe 12 case、Voxt-04 机制审计 40 case 均 0 问题（minFont 11，无重叠/出界；Step 4/5 柱逐柱同坐标）。
 硬门：build 137、transcript 8 步 0 flag、mobile 三宽 no breaks、zh-check all clear、deep-check ok、readability 0；R6/#4/#5 视觉与冷读仍 unrun。
 下一单元 Voxt-161。
+
+### 2026-12-15 06:05 d · 修复复审项（Voxt-04／Voxt-206 手机版）
+
+- **① Step 4 手机不再丢机制内容**：终相恢复两行——`cut inside the 300 ms pause · 8.5–8.8 s`／`在 300 ms 停顿里切开 · 8.5–8.8 秒`，以及 `2 PIECES · EACH FITS THE 9-SECOND LIMIT`／`2 块 · 每块都不超过 9 秒上限`；扫描标题的中文仍含「代表性」，英文手机改用 `SAMPLE 100 ms WINDOWS · SCAN FROM THE LIMIT`（`REPRESENTATIVE` 在 300 宽放不下）。字号未缩小，仍是 11 CSS px 徽标、正文 12.94 CSS px。旧报告说「只改布局」不准确，这里更正。
+- **② 图像冷读已跑**：`.bot/out/voxt04-phone-coldread.mjs` 用本机 Ollama `qwen2.5vl:7b`（temperature 0）读中文手机 Step 3／4／5 的扫描相与终相，每步 3 问；原始答案 `.bot/out/voxt04-phone-coldread/coldread.json`、`coldread.log`。Step 4 复述「最后四分之一安静处切开、两块每块不超过 9 秒」，读出 `8.7／8.8／8.75／10／300 ms／50 ms`；Step 5 复述 `Good` 与 `morning.` 合成 `Good morning.`。局限：不是儿童或独立真人，把 `03 / 08` 误读成「第 3 章第 8 节」，Step 4 边界描述有错；R6 的节奏仍 unrun，Voxt-206 保持开放。
+- **③ 几何探针改成真门**：`.bot/out/voxt04-geometry-probe.mjs` 现在写与报告同名的字段（`controlsBottom／svgHeight／captionTop／documentHeight／minFont／overlaps／outOfBounds／scanOverlaps／scanOutOfBounds`），断言 12 个 case 与 4 个 Step 4 扫描相，缺状态、重叠、出界、字号 <10 CSS px、controls 超过 844、或 Step 4 文案缺失都会 `process.exit(1)`；本轮实跑 `failures=0`，`report.json` 已重生成。
+- **④ 硬门命令更正**：上条列出的 `ONLY=4 mobile`、`zh-check ONLY=4`、`deep-check 4`、无书 readability 会落到 SGLang。本轮实际运行并记录：`BOOK=voxt ONLY=4 transcript`、`BOOK=voxt ONLY=4 mobile`、`BOOK=voxt ONLY=4 zh-check`、`BOOK=voxt deep-check 4`、`BOOK=voxt ONLY=4 STEP=3|4|5 readability`，全部通过。
+- **⑤ lane 本地依赖**：删掉指向协调 checkout 的 `node_modules` 符号链接，执行 `npm ci`（339 包）后 plain `npm run build` **137 页**通过，不再写协调的 `node_modules/.vite`。
+- **证据图**：`.bot/out/voxt04-us35-audit/s3-zh-390-direct-p4.png`、`s4-zh-390-direct-p9.png`、`s5-zh-390-direct-p4.png`；`s4-zh-390-direct-p2.png` 是扫描相。
+- **本地地址**：`http://localhost:4329/learning-sglang/voxt/ch/speech-recognition-routes/?step=4`（dev server 本轮结束前已 `astro dev stop` 关闭）。
+
+**本轮总结（≤5 行）**：Step 4 手机终相恢复 `8.5–8.8 s` 停顿与「两块都不超过 9 秒上限」两行，英文扫描标题改 `SAMPLE`，中文保留「代表性」，未缩字。
+几何探针改成真门（同名 schema、12 case＋4 扫描相、缺状态/重叠/出界/<10 px/controls>844/Step 4 文案缺失即退非零），实跑 `failures=0`。
+硬门用 `BOOK=voxt` 实跑：build 137（lane 本地 `npm ci` 后）、transcript 8 步 0 flag、mobile 三宽 no breaks、zh-check all clear、deep-check ok、readability 0。
+图像冷读已跑（Ollama qwen2.5vl:7b，`.bot/out/voxt04-phone-coldread/`）：Step 4 读出 8.5–8.8 停止区间与每块 ≤9 秒；局限见上，R6 节奏仍 unrun，Voxt-206 保持开放。
+证据图 `s4-zh-390-direct-p9.png`；本地 `http://localhost:4329/learning-sglang/voxt/ch/speech-recognition-routes/?step=4`；dev server 已关闭。
