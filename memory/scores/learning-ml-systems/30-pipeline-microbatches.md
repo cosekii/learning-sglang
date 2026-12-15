@@ -1,5 +1,19 @@
 # 第 30 章评分卡 · Two stages, four microbatches
 
+## 2026-12-14 协调固定复审 `e0ca06d17f2c` · Step 8 与 Steps 2／5 分母解释
+
+**ML-198／ML-178 关闭；两个范围分别 scoped GO，不互相替代，也不扩成其他步或全章 verdict。** Step 8 及 Step 7→8→9 接缝为一组；Steps 2／5 的 20%／25% 分母解释为另一组。
+
+| 范围 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| Step 8 与相邻接缝 | 12 | 把 microbatch 再拆成 chunk 后，两段流水线按顺序交接并重叠工作；手机也能从图读到 caption 和 controls。 | 24 | 0 / 0 | GO · ML-198 关闭 |
+| Steps 2／5 分母解释 | 12 | 同样两格空闲，除以全部十个 stage 格是 20%，除以八格有效工作是 25%；两个分母回答不同问题。 | 24 | 0 / 0 | GO · ML-178 关闭 |
+
+- Step 8 审计 **18 entries、58 stage states（含 2 reduced）、40/40 机制检查、failures=[]**；最低字 **11.298437499999999 CSS px**，手机 controls 最大底边 **843.4375 < 844**。此前超过 844 px 的纵向阅读断裂已消失。
+- 分母审计 **24 entries、118 stage states（含 4 reduced）、90/90 机制检查、failures=[]**；最低字 **11.298437499999999 CSS px**，手机 controls 最大底边 **840.171875 < 844**。20% 与 25% 是不同分母，不是算术矛盾；1.6 仍只比较构造整批 makespan，不是实测加速比。
+- 固定 build **137 页**；本章 transcript SHA-256 为 `a28f743ad7e86e3f6bb052b554b34ea3f2a20cbd55336d65f7eb6f80448ac176`。证据 `state/coord-1214-1627-review/ml198-audit.log`、`state/coord-1214-1730-review/ml178-audit-fixed2.log`。
+- 独立只读复审因 API key 未授权未运行；真实儿童冷读、真实模型／GPU／部署和辅助技术验证未运行。之后的 ML-179／180 作者材料不继承本 verdict。
+
 ## 2026-12-14 作者复核 · ML-180 Step 1 与 Step 1→2 接缝
 
 **ML-180 保持开放；本节是作者材料，不转成协调 verdict。** 独立 reviewer 终审 GO。
