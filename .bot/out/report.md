@@ -1,3 +1,19 @@
+## lane k1 · 2026-12-15 07:35 · Omni-147 Ch.20 Step 4：adapter 卡住后仍完成另一路清理
+
+- **起点与范围**：HEAD＝`2de30098`，工作树干净。按上一轮 k1 报告取 **Omni-147**，只改 Ch.20 Step 4、Step 2→3→4 接缝及定向审计；Step 2 的成功等待和 Step 3 的交付顺序保持不变，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`；`ready:true` 只用于 scoped 检查，生成索引已恢复。改动为本章组件、双语 deep、双语出处、生成 transcript、评分卡和本报告。类型为「修旧」，Omni-147 保持开放，下一合格 P1 为 Omni-148 Step 10。
+- **卡住与独立清理**：用明确标注的 source-derived client-close 变化例设置 `should_stall_close=true`，不冒充已运行公开测试。九个相位依次展示：adapter 卡住并留下 fake `is_closed=true` 标记；`wait_for` 抛出 `TimeoutError` 并进入 `finally`；本地清理完成；旧输出队列清空；fatal `cleanup_timeout` 入队且没有 `session.closed`；runtime 变为 `CLOSED`；error 发出；WebSocket 以 1011 关闭。 pinned `realtime_fakes.py:105-112`、`runtime.py:922-973`、`output_buffer.py:229-232`、`projection.py:343-354` 和 `protocol.py:113-160` 支持该机制。
+- **字段与解释**：可见标签使用 `error.event_id=client_session.close`，区分顶层 event id。桌面和手机都说明 fake 标记不证明后端资源释放、`reply=[]` 表示没有回答、`TimeoutError` 的文字为空所以 `message=""`，以及配置的 `close_error="release failed"` 不会执行。`30 ÷ 0.05 = 600×` 只比较配置；中文统一使用「默认 30 s」。公开 stalled 分支是 context-timeout，本例保留 client-close、event id 和 `reply=[]` 构造教学变化例。
+- **独立冷审整改**：general reviewer 首轮 **NO-GO**，指出协议字段归属、fake 标记、三个清理变化同相、空 message 未解释和中文默认值措辞；第二轮 **NO-GO**，只剩手机缺少「没有回答」和「默认默认值」等问题。逐项修复后，同一 reviewer 终审 **GO**，Step 4 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0（DOM 几何）**，Step 2→3→4 接缝无新增洞。R1 为「adapter 清理卡住后，程序停止等待，完成另一路清理，发出错误而不是正常回执，再关闭连接。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni20-audit/report-s4.json` 为 **13 stage entries、101 stage states（99 ordinary＋2 reduced）＋8 drawer states，M=1／S=0／F=0／X=0，failures=[]**，由 `STEP=4 TOTAL=4 BASE=http://localhost:4938/learning-sglang/omni/ch/20-realtime-session-close/ node scripts/omni20-step-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430 px、direct／previous、reduced motion 和双语抽屉；逐相拒绝旧版同相完成清理、清队列和入队错误。最低可见 SVG 字为桌面 **10.999962 CSS px**、手机 **10.999994 CSS px**，手机 controls 最大底边 **842.796875 < 844**。Step 2／3 最终复验分别为 **68／90 stage states**，各含 2 reduced 和 8 drawer states，均 `failures=[]`。
+- **硬门**：build **137 页**；transcript 连续两次成功生成均 **4 steps、0 flags**，SHA-256 同为 `ade7b1a67f2e70ccca6c8f145be3f71bbf73235cef73610ac176541d401b312f`；全章 readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；本章英文及 Steps 2／4 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。初期误用默认 4321 的两次 counter-null 和一次 unsettled top-level-await 属 harness 问题；改用本树 4938 后取得上述连续成功结果，未记为教程失败。
+- **图像与环境边界**：代表图 `.bot/out/omni20-audit/s4-zh-390-direct-final.png`，同目录有相位 1、2、4、5 的英中桌面／手机图、末相和抽屉图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实 Python 测试／socket／服务器／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4938 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-147 的 Ch.20 Step 4，adapter 等待超时后，另一路清理和输出清空仍按序完成，最后发出 fatal 回执与 WebSocket 1011。
+独立 reviewer 终审 GO，12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；101 组舞台与 8 组抽屉状态零失败。
+截图 `.bot/out/omni20-audit/s4-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一合格 P1 为 Omni-148 Step 10；本地页 `http://localhost:4938/learning-sglang/omni/ch/20-realtime-session-close/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-15 06:35 · Omni-146 Ch.20 Step 3：逐个发出关闭终态，再关闭 socket
 
 - **起点与范围**：HEAD＝`e8669703`，工作树干净。按上一轮 k1 报告取 **Omni-146**，只改 Ch.20 Step 3 与 Step 2→3→4 接缝，不改 Step 4 的 Omni-147、其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`；`ready:true` 只用于 scoped 检查，生成索引已恢复。改动为本章组件、定向审计、生成 transcript、评分卡和本报告；既有双语 deep 与 MDX 的顺序和出处已经正确，无需改写。类型为「修旧」，Omni-146 保持开放，下一合格 P1 为 Omni-147。

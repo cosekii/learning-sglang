@@ -8,6 +8,21 @@
 - 协调审计 **13 stage entries、90 stage states（含 2 reduced）＋8 deep states，M=1，failures=[]**。transcript 间歇性 `.counter` harness 失败经直接页面读取与两次完整重跑排除；最终双跑同 SHA-256 `615cfa49e10f59dffbc6b63f0e847405c8329fd7ce8036a4fe4c54c8d1775f64`。
 - 中文 390×844 direct phase 5 的 `response.done · cancelled/client_closed` 右边越出所属卡片 **6.208459811056855 CSS px**，故最终显示洞为 1。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1452-review/fixed-review.md`、`omni-text-bounds.json`。
 
+## 2026-12-15 作者 scoped 复审 · Omni-147 Step 4 与 Step 2→3→4 接缝
+
+**作者材料，finding 保持开放，不转成协调 verdict。** 独立 reviewer 前两轮指出协议字段、fake 标记、相位合并、空 message、手机解释和中文默认值措辞问题；修复后终审 **GO**：Step 4 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0（DOM 几何）**。Step 2 保留成功等待，Step 3 机制不变，Step 4 明写另起的 source-derived client-close 变化例，接缝没有新增洞。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 4（含 Step 2→3→4 接缝） | 12 | adapter 清理卡住后，程序停止等待，完成另一路清理，发出错误而不是正常回执，再关闭连接。 | 24 | 0 / 0 | GO · Omni-147 作者材料 |
+
+- `should_stall_close=true` 让 fake adapter 标记 `is_closed=true` 后无限等待。相位 1 显示卡住，相位 2 由 `wait_for` 超时并进入 `finally`；相位 3 本地清理完成，相位 4 清空旧输出，相位 5 让 fatal `cleanup_timeout` 入队并明确没有 `session.closed`，相位 6 runtime 变为 `CLOSED`，相位 7 发出 error，相位 8 才关闭 WebSocket 1011。
+- 台上区分 `error.event_id` 与顶层 event id，说明 fake 标记不证明资源释放，并解释 `str(TimeoutError())=""`，所以 `message=""`。配置的 `close_error="release failed"` 不会执行。`30 ÷ 0.05 = 600×` 只比较配置，不充当机制验证。
+- pinned `sglang-omni@5a31940561da1634de67d3bf60da6ce260ec2062` 的 `realtime_fakes.py:105-112`、`runtime.py:922-973`、`output_buffer.py:229-232`、`projection.py:343-354` 和 `protocol.py:113-160` 支持该顺序。公开 stalled 分支是 context-timeout；本步保留 client-close、event id 和 `reply=[]` 构造教学变化例，未运行 Python 测试或真实 socket。
+- `.bot/out/omni20-audit/report-s4.json`：**13 stage entries、101 stage states（含 2 reduced）＋8 drawer states，M=1／S=0／F=0／X=0，failures=[]**。Step 2／3 复验分别为 **68／90 stage states**，各含 2 reduced 和 8 drawer states，均 `failures=[]`。最低可见 SVG 字约 **11 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- build **137 页**；transcript 连续两次成功生成均 **4 steps、0 flags**，SHA-256 同为 `ade7b1a67f2e70ccca6c8f145be3f71bbf73235cef73610ac176541d401b312f`；全章 readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；本章英文及 Steps 2／4 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- 本章最终保持 `ready:false`；`ready:true` 只用于 scoped 检查，生成索引已恢复。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人儿童冷读、真实 Python 测试／socket／服务器／模型／GPU、辅助技术和全站回归未运行。
+
 ## 2026-12-15 作者 scoped 复审 · Omni-146 Step 3 与相邻接缝
 
 **作者材料，finding 保持开放，不转成协调 verdict。** 独立 reviewer 终审 **GO**：Step 3 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0（DOM 几何）**。Step 2→3 保持同一成功例，Step 3→4 明写另起失败例，接缝没有新增洞。

@@ -42,7 +42,7 @@
 - 同一成功例子保留 `client_session.close` 和回答文字 `partial`。runtime 从 `OPEN` 变为 `CLOSING`，原因是 `client_closed`。
 - pending 输入指已经收到但尚未处理的声音或图像。这个按源码构造的变化例明确允许图像输入。构造的 `pending_pcm=[input]` 和 `pending_frames=[image]` 都变成空数组。两项被丢弃，没有被处理。
 - adapter 是 runtime 连接后端 session 的纽带。`await adapter.close()` 等待这条连接关闭，包括关闭后端 session 和取消输出读取。
-- `cleanup_timeout_s=30` 是出厂 adapter 等待上限，不是实测耗时，也不是整个关闭的期限。
+- `cleanup_timeout_s=30` 是默认 adapter 等待上限，不是实测耗时，也不是整个关闭的期限。
 - `cancel_local_tasks` 另外取消并等待 runtime 的 `pump` 和 `watchdog` 两个 worker。pump 处理输入，watchdog 处理超时。
 - 关闭时生成的 `response.output_text.done`、`response.done`、`session.closed` 和 WebSocket 关闭消息在本步始终等待。较早的文字 delta 可能已经发出，清理不会收回它。两段清理都结束后，下一步才给出正常结果。
 
@@ -122,21 +122,22 @@ WebSocket 1000 确认本例的正常协议关闭，不测量 GPU 显存，也不
 
 ### 接下来
 
-第 4 步另起失败例子，使用 `ScriptedAdapter(close_error="release failed")`。它不发出 `session.closed`，改由 fatal `cleanup_timeout` 和 WebSocket 1011 给出失败结果。
+第 4 步另起一个按源码构造的 client-close 变化例，设置 `should_stall_close=true`。adapter 等待超时后，本地清理仍会完成。fatal `cleanup_timeout` 和 WebSocket 1011 取代正常回执。
 
 来源：`sglang_omni/serve/realtime/runtime.py:950-973`；`sglang_omni/serve/realtime/output_buffer.py:336-386,388-429`；`sglang_omni/serve/realtime/projection.py:343-360`；`sglang_omni/serve/realtime/protocol.py:113-160`；`tests/unit_test/serve/test_realtime_duplex_session.py:464-482`。
 
-## 第 4 步 · 失败回执取代正常回执
+## 第 4 步 · 清理卡住后，失败回执取代正常回执
 
-> **一句话：** 另一个公开测试让 `adapter.close()` 失败，因此 fatal `cleanup_timeout` 错误取代 `session.closed`，WebSocket 以 1011 关闭。
+> **一句话：** 一个按源码构造的 client-close 变化例让 `adapter.close()` 卡住。等待超时后，fatal `cleanup_timeout` 取代 `session.closed`。
 
 ### 图上是什么
 
-- 这是新的公开失败例子，不接着使用成功例的回答。它的 `ScriptedAdapter` 配置为 `close_error="release failed"`，并保留默认 `reply=[]`，所以本测试没有包含 `partial` 的回答。
-- 测试配置的等待上限是 `0.05 s`。第 2 步的出厂默认值是 30 s。台上比较两个配置值，没有报告实际耗时。
-- `adapter.close()` 先把 `adapter.is_closed=true`，再抛出 `RuntimeError("release failed")`。runtime 仍在 `finally` 中取消并等待本地 task。随后台上把本地清理标为完成，把输出队列标为已清空。
-- runtime 把关闭原因改为 `cleanup_timeout`，让 fatal error 入队，不进入成功路径。`session.closed` 始终不发出。错误入队后，runtime 变为 `CLOSED`。
-- sender 发出 `error`，其中 `sglang.fatal=true`、`error.code="cleanup_timeout"`、`error.message="release failed"`、`error.event_id="client_session.close"`。随后 WebSocket 以 `1011/cleanup_timeout` 关闭。这条失败路径上，客户端不应再等待 `session.closed`。
+- 新的 client-close 变化例不使用成功例的回答。它的 `ScriptedAdapter` 设置 `should_stall_close=true`，保留默认 `reply=[]`，所以没有包含 `partial` 的回答。
+- 卡住指 `adapter.close()` 一直不返回。fake 先设置 `adapter.is_closed=true`，再等待一个不会到来的事件。这个标记不证明后端资源已经释放。
+- 配置的等待上限是 `0.05 s`。`asyncio.wait_for` 到期后抛出 `TimeoutError`。第 2 步的默认值是 30 s。600 倍只比较配置值，不是实际耗时。
+- runtime 进入 `finally`，另外取消并等待本地 task。这段等待结束后，台上才把本地清理标为完成，再把输出队列标为已清空。
+- runtime 让 fatal `cleanup_timeout` 入队，不进入成功路径。`session.closed` 始终不发出。错误入队后，runtime 变为 `CLOSED`。
+- sender 发出 `error`，其中 `sglang.fatal=true`、`error.code="cleanup_timeout"`、`error.message=""`、`error.event_id="client_session.close"`。随后 WebSocket 以 `1011/cleanup_timeout` 关闭。这条路径上，客户端不应再等待 `session.closed`。
 
 ### 公式
 
@@ -144,33 +145,36 @@ $$\frac{30\ \mathrm{s}}{0.05\ \mathrm{s}}=600$$
 
 | 符号 | 是什么 | 本步的值 | 从哪来 |
 |---|---|---:|---|
-| $30\ \mathrm{s}$ | 出厂 `cleanup_timeout_s` 默认值 | 30 s | `RuntimeLimits` |
-| $0.05\ \mathrm{s}$ | 公开失败测试配置的等待上限 | 0.05 s | `CLEANUP_TIMEOUT_SECONDS` |
+| $30\ \mathrm{s}$ | `cleanup_timeout_s` 的默认值 | 30 s | `RuntimeLimits` |
+| $0.05\ \mathrm{s}$ | 公开失败测试的等待上限 | 0.05 s | `CLEANUP_TIMEOUT_SECONDS` |
 | $600$ | 两个配置值的比值 | 600 倍 | 左侧除法 |
 
-这个比值只比较超时配置，不表示提速、实测关闭耗时或整个关闭的期限。
+这个比值只比较超时配置。它不能验证清理卡住的机制，也不表示提速、实测关闭耗时或整个关闭的期限。
 
 ### 代入图上的数
 
 | 对象 | 台上的确切结果 | 谁使用这个结果 |
 |---|---|---|
-| adapter | `is_closed=true`，随后 `RuntimeError("release failed")` | runtime 捕获清理失败 |
+| adapter | `is_closed=true`；事件等待不返回；`wait_for` 抛出 `TimeoutError` | runtime 捕获清理失败 |
+| 本地 task 和输出 | `finally` 取消并等待；本地清理完成；输出队列清空 | runtime 完成另一路独立清理 |
 | 回答 fixture | `reply=[]` | 不把第 3 步的 `partial` 回答搬过来 |
 | 正常 session 回执 | 不发出 `session.closed` | 客户端收不到成功回执 |
-| error 事件 | fatal `cleanup_timeout`；message 为 `release failed`；客户端 id 为 `client_session.close` | 客户端得知清理失败 |
+| error 事件 | fatal `cleanup_timeout`；message 为空；客户端 id 为 `client_session.close` | 客户端得知清理失败 |
 | runtime | 错误入队后变为 `CLOSED` | sender 可以收尾并关闭连接 |
 | WebSocket | `1011/cleanup_timeout` | 客户端看到异常关闭，而不是 WebSocket 1000 |
 
 ### 源码背景 · 未画出
 
-公开测试的 client-exception 分支在 `should_stall_close=false` 时发送 `session.close`。adapter 先把自己标为已关闭，再立即报错。测试断言 fatal 错误码、没有 `session.closed`、`adapter.is_closed=true`，以及 WebSocket `1011/cleanup_timeout`。错误 message 和客户端 event id 来自同一 fixture 与 projection 代码，测试没有分别断言这两个字段。
+公开测试有一个立即报错的 client-exception 分支，还有一个清理卡住的 context-timeout 分支。本步构造第三个教学变化例：保留客户端 `session.close`、它的 event id 和 `reply=[]`，但设置 `should_stall_close=true`。这是按源码推导的变化例，不声称公开测试跑过这个 client-close 版本。公开的卡住分支改用 `context_exhausted`，并提供 `TurnFailure`。
 
-`output_buffer.clear()` 丢弃排队中的 envelope 和优先控制项，不收回已经发出的事件。由于这个公开 fixture 使用 `reply=[]`，本步不声称早先的 `partial` 回答还会产生最终的 `response.output_text.done` 或 `response.done`。先入队再 CLOSED，以及先 error 再关闭 socket 的顺序来自实现，不是公开测试的断言。
+fixture 仍配置 `close_error="release failed"`，但卡住的分支不会执行到这个异常。`run_close` 把 `TimeoutError` 存为 `cleanup_error`，再用 `str(cleanup_error)` 生成失败 message。这里的字符串为空，所以台上写 `message=""`，不写 `release failed`。
 
-WebSocket 1011 报告协议结果，不证明 GPU 显存或所有外部资源都已释放。`adapter.is_closed=true` 只是 fake adapter 在抛出配置异常前设置的标记。
+`output_buffer.clear()` 在本地清理后丢弃排队中的 envelope 和优先控制项，不收回已经发出的事件。这个 fixture 使用 `reply=[]`，本步不声称早先的 `partial` 回答还会产生最终回答事件。先入队再 CLOSED，以及先 error 再关闭 socket 的顺序来自实现，不是新增测试断言。
+
+WebSocket 1011 报告协议结果，不证明 GPU 显存或所有外部资源都已释放。`adapter.is_closed=true` 只是 fake adapter 在无限等待前设置的标记。
 
 ### 全书收束
 
-客户端正常关闭时，可见回答结束，发出 `session.closed`，WebSocket 以 1000 关闭。这次清理失败则发出 fatal `cleanup_timeout` 错误，不发出 `session.closed`，WebSocket 以 1011 关闭。两组回执回答了本章开场的问题，这项比较不需要后续章节。
+客户端正常关闭时，可见回答结束，发出 `session.closed`，WebSocket 以 1000 关闭。这次清理卡住后，另一路本地等待仍会完成，输出队列也会清空。随后客户端收到 fatal `cleanup_timeout`，收不到 `session.closed`，WebSocket 以 1011 关闭。两组回执回答了本章开场的问题。
 
 来源：`sglang_omni/serve/realtime/runtime.py:78,922-973`；`sglang_omni/serve/realtime/output_buffer.py:229-232,336-386`；`sglang_omni/serve/realtime/projection.py:343-360`；`sglang_omni/serve/realtime/protocol.py:113-160`；`sglang_omni/serve/realtime/types.py:88-97`；`tests/unit_test/fixtures/realtime_fakes.py:63-77,105-112`；`tests/unit_test/serve/test_realtime_duplex_session.py:44,107-113,743-784`。

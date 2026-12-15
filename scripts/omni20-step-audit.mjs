@@ -4,7 +4,7 @@ import { launch, sleep } from './lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4990/learning-sglang/omni/ch/20-realtime-session-close/';
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
-const FINAL_PHASE = [3, 5, 7, 6][STEP - 1];
+const FINAL_PHASE = [3, 5, 7, 8][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No phase count for Step ${STEP}`);
 const OUT = new URL('../.bot/out/omni20-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
@@ -162,19 +162,19 @@ function expectedMechanism(state, reduced) {
     closeEventId: 'client_session.close',
   };
   if (STEP === 4) return {
-    adapter: reduced || state.phase >= 1 ? 'failed' : 'waiting',
+    adapter: reduced || state.phase >= 2 ? 'timed-out' : state.phase >= 1 ? 'stalled' : 'waiting',
     adapterClosed: reduced || state.phase >= 1 ? 'true' : 'false',
-    localTasks: reduced || state.phase >= 2 ? 'done' : 'waiting',
-    outputCleared: reduced || state.phase >= 2 ? 'cleared' : 'pending',
-    sessionClosed: reduced || state.phase >= 3 ? 'absent' : 'waiting',
-    failureError: reduced || state.phase >= 5 ? 'sent' : state.phase >= 3 ? 'queued' : 'hidden',
+    localTasks: reduced || state.phase >= 3 ? 'done' : state.phase === 2 ? 'cancelling' : 'waiting',
+    outputCleared: reduced || state.phase >= 4 ? 'cleared' : 'pending',
+    sessionClosed: reduced || state.phase >= 5 ? 'absent' : 'waiting',
+    failureError: reduced || state.phase >= 7 ? 'sent' : state.phase >= 5 ? 'queued' : 'hidden',
     errorCode: 'cleanup_timeout',
-    errorMessage: 'release failed',
+    errorMessage: '',
     errorEventId: 'client_session.close',
     errorFatal: 'true',
-    socketClose: reduced || state.phase >= 6 ? 'closed' : 'hidden',
-    runtime: reduced || state.phase >= 4 ? 'closed' : 'closing',
-    receipts: reduced || state.phase >= 6 ? 'complete' : 'forming',
+    socketClose: reduced || state.phase >= 8 ? 'closed' : 'hidden',
+    runtime: reduced || state.phase >= 6 ? 'closed' : 'closing',
+    receipts: reduced || state.phase >= 8 ? 'complete' : 'forming',
     replyState: 'empty',
     textDone: 'missing',
     responseDone: 'missing',
@@ -229,6 +229,13 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
           const expectedRecap = `${lang === 'zh' ? '已发送：' : 'sent: '}${event}`;
           if (state.successRecapText !== expectedRecap) fail(scope, `phase ${state.phase} sender line ${JSON.stringify({ actual: state.successRecapText, expected: expectedRecap })}`);
         }
+        if (STEP === 4 && (state.phase === 1 || state.phase === 2)) {
+          const required = state.phase === 1
+            ? ['should_stall_close = true', lang === 'zh' ? '卡住' : 'stall']
+            : ['TimeoutError', 'finally', lang === 'zh' ? '取消' : 'cancel'];
+          for (const text of required) if (!state.visibleText.toLowerCase().includes(text.toLowerCase())) fail(scope, `phase ${state.phase} missing ${text}`);
+          if (state.localTasks !== (state.phase === 2 ? 'cancelling' : 'waiting') || state.outputCleared !== 'pending') fail(scope, `phase ${state.phase} cleanup ran before the adapter wait ended`);
+        }
         if (state.counter !== counterText) fail(scope, `counter ${state.counter}, expected ${counterText}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
@@ -247,12 +254,12 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
               ? ['partial', 'client_session.close', 'CLOSING', 'pending_pcm', 'pending_frames', 'adapter.close', 'cancel_local_tasks', '30 s', lang === 'zh' ? '已允许' : 'granted', 'response.output_text.done', 'response.done', 'session.closed', 'WebSocket close', lang === 'zh' ? '构造' : 'constructed']
               : STEP === 3
                 ? ['partial', 'client_session.close', 'response.output_text.done', 'response.done', 'cancelled', 'client_closed', 'session.closed', '1000', 'CLOSED']
-                : ['release failed', '0.05 s', '30 s', '600', 'reply = []', 'adapter.is_closed = true', 'session.closed', lang === 'zh' ? '不会发出' : 'not emitted', 'fatal', 'cleanup_timeout', 'client_session.close', '1011', 'CLOSED'];
+                : ['should_stall_close = true', 'TimeoutError', 'message=""', 'error.event_id', 'close_error="release failed"', 'fake', lang === 'zh' ? '已释放' : 'released', lang === 'zh' ? '按源码构造' : 'source-derived', '0.05 s', '30 s', '600', 'reply = []', lang === 'zh' ? '没有回答' : 'no response', 'adapter.is_closed = true', 'session.closed', lang === 'zh' ? '不会发出' : 'not emitted', 'fatal', 'cleanup_timeout', 'client_session.close', '1011', 'CLOSED', lang === 'zh' ? '清空' : 'cleared'];
           for (const text of required) if (!state.visibleText.toLowerCase().includes(text.toLowerCase())) fail(scope, `final missing ${text}`);
         }
         if (states.length === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-early.png`, await page.screenshot());
         if (state.phase === FINAL_PHASE && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-final.png`, await page.screenshot());
-        if (STEP === 3 && state.phase >= 4 && state.phase < FINAL_PHASE && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
+        if ((STEP === 3 && state.phase >= 4 && state.phase < FINAL_PHASE || STEP === 4 && (state.phase === 1 || state.phase === 2 || state.phase === 4 || state.phase === 5)) && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
       }
       if (seen.has(FINAL_PHASE) || (reduced && seen.size)) break;
       await sleep(80);
