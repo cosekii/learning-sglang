@@ -381,9 +381,12 @@
 
         <g data-final-recap={phase >= 6} data-settings-question={phase >= 6} opacity={phase >= 6 ? 1 : 0} visibility={phase >= 6 ? 'visible' : 'hidden'}>
           <rect x="30" y="546" width="660" height="74" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="360" y="567" text-anchor="middle" class="small strong">item_1 → turn 1 · H 1,600 → 2,100 · text_end 13 → 19 · prompt → LLM</text>
-          <text x="360" y="590" text-anchor="middle" class="small">{t('Candidates: instructions = system text · temperature = random text-piece choices', '候选设置：instructions = system 说明 · temperature = 随机选择文本片段')}</text>
-          <text x="360" y="613" text-anchor="middle" class="small strong">{t('max_new_tokens_per_unit = new-text limit · this prompt, next reply, or restart? Ch. 18 Step 1.', 'max_new_tokens_per_unit = 新文本上限 · 这次 prompt、下一回答还是重启？Ch. 18 Step 1。')}</text>
+          <text x="48" y="567" class="pt">·</text>
+          <text x="60" y="567" class="small strong">item_1 → turn 1 · H 1,600 → 2,100 · text_end 13 → 19 · prompt → LLM</text>
+          <text x="48" y="590" class="pt">·</text>
+          <text x="60" y="590" class="small">{t('Candidates: instructions = system text · temperature = random text-piece choices', '候选设置：instructions = system 说明 · temperature = 随机选择文本片段')}</text>
+          <text x="48" y="613" class="pt">·</text>
+          <text x="60" y="613" class="small strong">{t('max_new_tokens_per_unit = new-text limit · this prompt, next reply, or restart? Ch. 18 Step 1.', 'max_new_tokens_per_unit = 新文本上限 · 这次 prompt、下一回答还是重启？Ch. 18 Step 1。')}</text>
         </g>
         <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Constructed prompt · the exact cut note comes from dialog.py:95', '构造 prompt · 裁切说明原文来自 dialog.py:95')}</text>
       {:else if cur.scene === 'position'}
