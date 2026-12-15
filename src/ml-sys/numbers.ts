@@ -1740,6 +1740,8 @@ if (EPLB_GPU_REPLICAS.reduce((sum, gpu) => sum + gpu.total, 0) !== EPLB_TOTAL_LO
 
 // Chapter 33: one cached prompt and a fresh four-mask LowConfidence block.
 export const DIFFUSION_EXAMPLE = {
+  requestId: 'r0',
+  blockOffset: 0,
   promptTokens: ['p0', 'p1'],
   blockSize: 4,
   positions: [0, 1, 2, 3],
@@ -1760,6 +1762,7 @@ export const DIFFUSION_COUNTS = {
   finalPasses: 1,
   forwards: DIFFUSION_EXAMPLE.blockSize + 1,
   fillIds: DIFFUSION_EXAMPLE.promptTokens.length + DIFFUSION_EXAMPLE.blockSize,
+  prefixLen: DIFFUSION_EXAMPLE.promptTokens.length,
   currentInputIds: DIFFUSION_EXAMPLE.blockSize,
   blockStart: DIFFUSION_EXAMPLE.blockSize - DIFFUSION_EXAMPLE.blockSize,
   kvSlotUpdates: (DIFFUSION_EXAMPLE.blockSize + 1) * DIFFUSION_EXAMPLE.blockSize,

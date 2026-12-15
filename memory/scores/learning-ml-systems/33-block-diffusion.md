@@ -13,6 +13,22 @@
 - 独立审计 **21 entries、117 stage states（含 3 reduced）＋8 deep states、96/96 visible-state checks、failures=[]**；最低可见字 **11.172395833333333 CSS px**，手机 controls 最大底边 **838.9375 < 844**。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-2020-review/fixed-review.md`、`k2/ml191-audit/report.json`。
 
+## 2026-12-15 ML-192 Steps 4–7：同一请求从 ForwardBatch 到流式提交（待协调固定复审）
+
+- **范围**：接续 ML-191，只改 Steps 4–7 与相邻接缝、双语 deep／出处、规划、生成 transcript、定向审计和本报告；不改其他章、其他书或 `.bot/memory/`。请求 `r0` 在块准备、EXTEND、迭代 `ForwardBatch` 和输出处理间保持身份，`prefix_len = 2`、当前输入 4 与 `start = 0` 不再混用。
+- **机制闭环**：候选与选择只改当前 `ForwardBatch`，`r0.output_ids` 到 Step 7 才依次变为 `[A]`、`[A,EOS]`。输出处理选择 `batch.reqs[0] = r0`，以 `req.finished()`、`finished_len = 2` 和 `FINISH_MATCHED_TOKEN` 停止，随后 `stream_output([r0])` 一次。`max_new_tokens = 4` 排除长度门抢先停止；图外分支分别说明上限大于四和实际上限四的结果。
+- **独立冷审**：general reviewer 经多轮 NO-GO 后终审 **GO**，Steps 4–7 各 **12/12、24/24、0 内容洞、0 显示洞**。修复包括 plain logits、EOS 同期解释、deep 的 `N` 定义、未写入槽而非虚构旧值、`max_new_tokens` 条件、中文手机措辞、中文断言、无停止分支的长度结局、英文手机 controls 和卡内文字。R1 见表；这是作者材料，不转成协调 verdict。真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml192-audit/report.json` 为 **64 entries、402 stage states＋32 deep states、failures=[]**，由 `scripts/ml33-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430 px、direct／previous、reduced motion 和双语抽屉；检查逐相机制、请求身份、卡内文字 containment、文字几何、字号、controls 纵向预算和 deep 焦点／公式／表格。英文 Step 7 controls 在 360／390／430 px 的最大底边分别为 **826.39／810.94／841.61 < 844**。
+- **硬门**：build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `1aee9998b362acd8a36bed62eb13bae3b0188f598954924909ace179642a5577`；全章 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；本章英中及 Step 7 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **边界**：代表图 `.bot/out/ml192-audit/s7-en-390-direct-p5.png`，同目录有各步英中桌面／手机的逐相图和双语抽屉图。当前模型不能读取 PNG，未目检或声称视觉通过；reviewer 使用 live DOM 与几何证据。真人目检、真实儿童冷读、真实模型／GPU／SSE、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4888 dev server，轮末关闭。ML-192 保持开放，下一合格 P1 为 ML-193。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4 | 12 | 一次前向给每个空格一个候选和它的可能性分数。 | 24 | 0 | 0 |
+| 5 | 12 | 每次填一个空格，再重算其余空格，还没有写下最终回答。 | 24 | 0 | 0 |
+| 6 | 12 | 五次前向复用同样四个格子，每个格子写入五次新值。 | 24 | 0 | 0 |
+| 7 | 12 | 块给出 A、EOS、B、C，请求只保留 A 和停止标记，再发送一次结果。 | 24 | 0 | 0 |
+
 ## 2026-12-15 协调固定复审 `e786ef98` · ML-191 Step 3
 
 **ML-191 关闭；Step 3 与 Step 2→3→4 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不扩为其他步或全章 verdict。

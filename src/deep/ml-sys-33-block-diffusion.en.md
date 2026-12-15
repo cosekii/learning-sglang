@@ -40,8 +40,8 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 
 ### On the stage
 
-- The full request record is `req.fill_ids = [p0,p1,mask_id × 4]`. Blue cards `p0` and `p1` are the cached prompt KV, already computed rather than new mask positions.
-- `schedule_batch.py:1291` evaluates `r.fill_ids[len(r.prefix_indices):]`. The cached prefix has length two, so `forward_batch.input_ids = [mask_id × 4]` contains only the current extend inputs. Four dashed block cards appear one at a time. Phones label them `b0,b1,b2,b3`; desktops use `position = 0,1,2,3`, so neither collides with prompt `p0,p1`. `mask_id` is an input placeholder rather than a grammar bitmask.
+- The full record for request `r0` is `req.fill_ids = [p0,p1,mask_id × 4]`. Blue cards `p0` and `p1` are the cached prompt KV, already computed rather than new mask positions.
+- `schedule_batch.py:1291` evaluates `r.fill_ids[len(r.prefix_indices):]`. Here `prefix_len = len(prefix_indices) = 2`, so `forward_batch.input_ids = [mask_id × 4]` contains only the current extend inputs. Four dashed block cards appear one at a time. Phones label them `b0,b1,b2,b3`; desktops use `position = 0,1,2,3`, so neither collides with prompt `p0,p1`. `mask_id` is an input placeholder rather than a grammar bitmask.
 - `DllmConfig.block_size` is four in this constructed configuration. The scheduler uses that value as its effective `chunked_prefill_size`; it does not mutate the server argument.
 - The positions line gives `positions = range(0, 4) = [0,1,2,3]`. The override is block-local, not an absolute continuation after the two-token prompt.
 - The module map names the real owners. `config.py` holds the block settings, `scheduler.py` sets the chunk size, `schedule_batch.py` creates the masks and removes the cached IDs, and `forward_batch_info.py` supplies the positions. On the next steps, `flashinfer_backend.py` separates current-block and cached-KV reads, while `tp_worker.py` calls `algorithm/low_confidence.py` to select and reveal masks.
@@ -82,7 +82,7 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 
 ### On the stage
 
-- The animation shows two forwards. Each starts with new Q/K/V for the current block, then reveals the same four current queries. The prompt IDs are not appended to `input_ids` again.
+- Request `r0` stays attached to this EXTEND example. The animation shows two forwards. Each starts with new Q/K/V for the current block, then reveals the same four current queries. The prompt IDs are not appended to `input_ids` again.
 - The first two columns are cached prompt `p0,p1`. At each forward's first phase, those two columns brighten and a read marker appears, making the cache read visible before the query rows return.
 - The next four columns are current-block `b0,b1,b2,b3`, not another `p0,p1`. Every current query reads all six columns.
 - The full rectangle has `4 × (2 + 4) = 24` readable cells per forward. It differs from the triangle produced by a left-to-right causal mask.
@@ -120,12 +120,13 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 
 ## Step 4 · A candidate and confidence for every mask
 
-**One sentence.** One selection forward produces a candidate token and its probability at every masked position.
+**One sentence.** Request r0 stays unfinished while one selection forward produces a candidate and its probability at every mask.
 
 ### On the stage
 
-- Each row is one masked position from Step 2. The question marks separate values that the animation has not revealed yet.
-- Blue values are the candidates `A`, `EOS`, `B` and `C`, selected by `argmax` from that position's vocabulary scores. `EOS` is the token that ends the response.
+- The request line reads `r0 · prefix_len = 2 · current input = 4 · output_ids = []`. The two cached prefix tokens are not in the four current extend inputs, and no output has committed yet.
+- Cards `b0` through `b3` are the block positions from Step 2. The question marks separate values that the animation has not revealed yet.
+- The definition line says `full_logits = vocabulary scores` on desktop and `logits = vocabulary scores` on phones. Blue values are the candidates `A`, `EOS`, `B` and `C`, selected by `argmax`. The stage defines `EOS` as the token that ends the response when that candidate first appears and keeps a definition in the final phase.
 - Orange values are the candidates' probabilities after `softmax`. The algorithm calls this value `confidence` when it chooses among masked positions.
 - The four rows are constructed values for following the code. They are not output from a model run.
 
@@ -135,13 +136,17 @@ $$x_i=\operatorname{argmax}(\mathrm{logits}_i),\qquad p_i=\operatorname{softmax}
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $i$ | One masked position | Positions 0 through 3 in this example |
+| $\mathrm{prefix\_len}$ | Cached request tokens removed from the current extend input | Two in this constructed request |
+| $N$ | `len(forward_batch.input_ids)` for this selection forward | Four current extend inputs |
+| $\mathrm{r0.output\_ids}$ | Committed output owned by request r0 | Empty until Step 7 |
+| $i$ | One masked position | Block positions `b0` through `b3` in this example |
 | $\mathrm{logits}_i$ | The model's vocabulary scores at position $i$ | `full_logits` from the selection forward |
 | $x_i$ | The highest-scoring candidate token | `torch.argmax` in `LowConfidence` |
 | $p_i$ | The probability assigned to $x_i$ | Gather the candidate's entry after `softmax` |
 
 ### The numbers on the stage
 
+$$\mathrm{prefix\_len}=2,\qquad N=4,\qquad \mathrm{r0.output\_ids}=[]$$
 $$(x_0,p_0)=(A,0.72),\quad(x_1,p_1)=(EOS,0.91)$$
 $$(x_2,p_2)=(B,0.63),\quad(x_3,p_3)=(C,0.84)$$
 
@@ -149,22 +154,27 @@ Every masked position has a candidate and a probability before any position is r
 
 ### Background
 
-`softmax` converts vocabulary scores into probabilities. `argmax` chooses the token with the largest score, and `torch.gather` reads that chosen token's probability. The code performs both operations on the full logits of one forward.
+The minimum configuration for this constructed path is `LLaDA2MoeModelLM`, `dllm_algorithm = "LowConfidence"` and `dllm_block_size = 4`. `DllmConfig` derives `mask_id = 156895` for that architecture. The cached prefix is a separate constructed precondition, not a guarantee of that configuration.
+
+`LowConfidence` receives r0's current `ForwardBatch`, not the `Req` object. It reads `full_logits` but does not write `r0.output_ids`. The scheduler keeps this as an EXTEND batch and later reassociates the returned tensor with `batch.reqs[0] = r0`; this iterative algorithm does not switch to `ForwardMode.DECODE`.
+
+`softmax` converts vocabulary scores into probabilities. `argmax` chooses the token with the largest score, and `torch.gather` reads that chosen token's probability.
 
 ### Next
 
-Step 5 chooses one masked position with `topk(..., k=1)` and writes its candidate into `forward_batch.input_ids`.
+Step 5 chooses one masked position with `topk(..., k=1)` and writes its candidate into r0's current `forward_batch.input_ids`, still without committing request output.
 
-Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:25-47`. The displayed candidates and probabilities are a constructed example, not measured model output.
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/config.py:16-39`, `python/sglang/srt/dllm/algorithm/__init__.py:31-36`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-47`, `python/sglang/srt/managers/scheduler.py:1954-1958,2012-2022,2072-2084`, and `python/sglang/srt/managers/schedule_batch.py:1286-1296`. The displayed candidates and probabilities are a constructed example, not measured model output.
 
 ## Step 5 · Unmask one, then recompute
 
-**One sentence.** Each selection pass replaces only the current highest-confidence mask, then the next forward recomputes the remaining candidates.
+**One sentence.** Each selection pass changes r0's current ForwardBatch, not its committed output, then recomputes the remaining candidates.
 
 ### On the stage
 
+- The request line stays `r0 · prefix_len = 2 · current input = 4 · output_ids = []`. A second line identifies the cards as r0's current `ForwardBatch`, not `output_ids`.
 - Each pass first marks one mask orange as `selected`. Its input is still `mask_id`; `topk` has chosen the position but has not written it yet. The next phase turns that same card blue as `revealed`, writes its candidate and removes the position from later `topk` choices. Grey cards remain masked candidates.
-- The constructed sequence is p1 with `EOS`, p3 with `C`, p0 with `A`, then p2 with `B`. The winner probabilities belong to separate constructed forwards, not a frozen ranking computed once and reused.
+- The constructed sequence is b1 with `EOS`, b3 with `C`, b0 with `A`, then b2 with `B`. The winner probabilities belong to separate constructed forwards, not a frozen ranking computed once and reused.
 - Selection order differs from position order. After all four replacements, the block by position is `[A, EOS, B, C]`.
 
 ### Formula and symbols
@@ -180,22 +190,23 @@ $$j=\operatorname{argmax}_{i\in M}c_i,\qquad \mathrm{input\_ids}[j]\leftarrow x_
 
 ### The numbers on the stage
 
-- Pass 1 selects p1 and writes `EOS` with confidence 0.91.
-- Pass 2 selects p3 and writes `C` with confidence 0.84.
-- Pass 3 selects p0 and writes `A` with confidence 0.72.
-- Pass 4 selects p2 and writes `B` with confidence 0.63.
+- Pass 1 selects b1 and writes `EOS` with confidence 0.91.
+- Pass 2 selects b3 and writes `C` with confidence 0.84.
+- Pass 3 selects b0 and writes `A` with confidence 0.72.
+- Pass 4 selects b2 and writes `B` with confidence 0.63.
+- Throughout these passes, `r0.output_ids` remains empty.
 
-The surviving p2 values change across the four constructed forwards: `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`. The implementation recomputes `full_logits`, candidates and confidence after every replacement; it does not sort Step 4's four probabilities once and walk that fixed order.
+The surviving b2 values change across the four constructed forwards: `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`. The implementation recomputes `full_logits`, candidates and confidence after every replacement; it does not sort Step 4's four probabilities once and walk that fixed order.
 
 ### Background
 
-`transfer_index` is a boolean mask with one selected position. The assignment `forward_batch.input_ids[transfer_index] = x[transfer_index]` changes only that position. The loop then computes `mask_index` again and stops when no masks remain.
+`transfer_index` is a boolean mask with one selected position. The assignment `forward_batch.input_ids[transfer_index] = x[transfer_index]` changes only that position. The loop then computes `mask_index` again and stops when no masks remain. These assignments do not rewrite `r0.fill_ids` or append to `r0.output_ids`; output processing owns the request record later.
 
 ### Next
 
 Step 6 follows the repeated forwards into the KV cache: the same four `out_cache_loc` slots receive new values instead of four new allocations per pass.
 
-Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:25-49`. The per-pass winners and probabilities are constructed for this example.
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56` and `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`. The per-pass winners and probabilities are constructed for this example.
 
 ## Step 6 · Rewrite the same KV slots
 
@@ -203,8 +214,9 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 
 ### On the stage
 
-- The four cards `s0` through `s3` are the current block's `out_cache_loc` entries in one attention layer. Each location holds keys and values for the position with the same index. Every attention layer has its own K/V buffers.
-- The old grey values become `v1`, `v2`, `v3`, `v4` and `v5`. Every label means the K and V at that location together, not two separate allocations.
+- The four cards `s0` through `s3` are the current block's `out_cache_loc` entries in one attention layer. Their `b0` through `b3` labels match the block positions from Steps 4 and 5. Every attention layer has its own K/V buffers.
+- The request line stays `r0 · prefix_len = 2 · current input = 4 · output_ids = []`. KV updates finish the iterative ForwardBatch work; they do not commit request output.
+- Grey dashes mark slots that r0 has not written yet in this walkthrough; they do not assert previous-tenant contents. The values become `v1`, `v2`, `v3`, `v4` and `v5`. On desktop, each card says `K and V together`; the phone heading carries the same fact. Each value label covers both K and V, not two separate allocations.
 - Orange cards mark selection forwards; the blue card marks the final forward. The location list does not change or grow.
 - This is the CUDA plus bf16 KV path that fuses the cache write with rotary position encoding. Other cache types and write paths are **not expanded in this deep dive**.
 
@@ -237,15 +249,16 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 
 ## Step 7 · Commit the block until EOS
 
-**One sentence.** The final forward returns all four block IDs, and the output loop stops after appending `A` and `EOS`.
+**One sentence.** The output processor reassociates the four returned IDs with r0, appends `A` and `EOS`, then streams r0's stopped result once.
 
 ### On the stage
 
-- `start = 4 − 4 = 0` because `LowConfidence.run` receives only the four current extend inputs, all initially masks. Step 2's six-ID `req.fill_ids` remains the full request record, but `schedule_batch.py:1291` has already removed its two cached prefix IDs. The completed current input and the returned block are both `[A, EOS, B, C]`.
-- Blue `A` is appended first. The request is not finished, so `cache_unfinished_req` keeps its KV available.
-- Orange `EOS` is appended next. `check_finished` finds the stop, `release_kv_cache` releases the request's KV, and `break` skips `B` and `C`.
-- The final record is `output_ids = [A, EOS]`. Two block IDs were committed and two were not appended. `stream_output` runs once after the loop.
-- This constructed request has `ignore_eos = false`. EOS at block position 1 means the second token.
+- `batch.reqs[0] = r0` restores the request identity after the tensor-only algorithm. The stage keeps `prefix_len = 2` beside `current input = 4`.
+- `start = 4 − 4 = 0` because `LowConfidence.run` receives only the four current extend inputs, all initially masks. This start is a slice into the current input. It is neither `prefix_len` nor `dllm_block_offset`, which is zero in this example.
+- Blue `A` is appended to `r0.output_ids` first. The request is not finished, so `cache_unfinished_req` keeps its KV available.
+- Orange `EOS` is appended next. `req.check_finished()` sets the finish state, `req.finished() = true`, and `finished_len = 2`. `release_kv_cache(r0)` releases the request's KV, and `break` skips `B` and `C`.
+- The final record is `r0.output_ids = [A, EOS]`, with `finished_reason = FINISH_MATCHED_TOKEN`. Two block IDs were committed and two were not appended. `stream_output([r0])` runs once after the loop.
+- This constructed request has `max_new_tokens = 4` and `ignore_eos = false`. EOS at block position `b1` means the second token.
 
 ### Formula and symbols
 
@@ -254,9 +267,9 @@ $$K=e+1,\qquad S=B-K$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $N$ | `len(forward_batch.input_ids)` when `LowConfidence.run` starts | Four current extend inputs, after the cached prefix was removed |
+| $N$ | `len(forward_batch.input_ids)` when `LowConfidence.run` starts | Four current extend inputs, after `prefix_len = 2` cached tokens were removed |
 | $M$ | Initial mask count in that current input | Four in this fresh block |
-| $\mathrm{start}$ | First block position in the current input | $4-4=0$ |
+| $\mathrm{start}$ | Slice index inside the current input | $4-4=0$, distinct from the prefix length and block offset |
 | $e$ | Zero-based EOS position inside the block | One in this constructed example |
 | $B$ | Returned block IDs | Four |
 | $K$ | IDs appended through EOS | Two: `A` and `EOS` |
@@ -264,16 +277,19 @@ $$K=e+1,\qquad S=B-K$$
 
 ### The numbers on the stage
 
-$$\mathrm{start}=4-4=0,\qquad K=1+1=2,\qquad S=4-2=2$$
+$$\mathrm{prefix\_len}=2,\qquad N=4,\qquad M=4,\qquad \mathrm{start}=0$$
+$$K=1+1=2,\qquad S=4-2=2,\qquad \mathrm{finished\_len}=2$$
 
 The loop appends `A`, then `EOS`. It never reaches `B` or `C`, even though the final forward returned all four IDs and Step 6 wrote the completed block's KV.
 
 ### Derived · not drawn
 
-If no token finishes the request, the same loop appends all four IDs and calls `cache_unfinished_req` after each one. `stream_output` still runs once after the loop. This normal-path branch is a code-derived counterfactual, not a second rendered example.
+If `max_new_tokens` were greater than four and no token finished the request, the same loop would append all four IDs and call `cache_unfinished_req` after each one. `stream_output` would still run once after the loop. With the stage's actual limit of four, the fourth ID instead triggers `FINISH_LENGTH`, releases KV and breaks before that fourth cache call. These are code-derived branches, not second rendered examples.
 
 ### Background
 
-`process_batch_result_dllm` checks completion after every append. On a finish it releases KV and breaks immediately; it does not cache the unfinished request for that token. The public design article describes streaming one block at a time, while the implementation still applies the request's stop rules inside that block.
+`process_batch_result_dllm` handles this one-request EXTEND batch. The length gate runs before token-stop matching. Setting `max_new_tokens = 4` leaves room for both `A` and `EOS`; a constructed limit of two would instead produce `FINISH_LENGTH`. The separate scheduler counter `num_generated_tokens` increases by all four returned IDs before the commit loop; it is not the committed count shown on the stage. `req.check_finished()` returns no useful value; it sets `finished_reason` and `finished_len`, and the following `req.finished()` guard reads that state. `output_ids_through_stop` truncates the streamed IDs at `finished_len`, so r0's streamed result contains `[A, EOS]` rather than `B` or `C`. This payload is derived from the pinned source, not observed from a live SSE client.
 
-Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`, `python/sglang/srt/managers/schedule_batch.py:1291` and `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:108`.
+The public design article describes streaming one block at a time, while the implementation still applies the request's stop rules inside that block.
+
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`, `python/sglang/srt/managers/schedule_batch.py:706-710,757-759,815-833,878-900,943-973,1286-1296`, `python/sglang/srt/managers/scheduler.py:1954-1958,2012-2022,2072-2084`, and `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:108`.

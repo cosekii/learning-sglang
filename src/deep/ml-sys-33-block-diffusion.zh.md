@@ -40,8 +40,8 @@ $$F=4+1=5$$
 
 ### 图上是什么
 
-- 完整请求记录是 `req.fill_ids = [p0,p1,mask_id × 4]`。蓝卡 `p0`、`p1` 是已缓存的 prompt KV，已经算过，不是新的掩码位置。
-- `schedule_batch.py:1291` 执行 `r.fill_ids[len(r.prefix_indices):]`。已缓存前缀长度是 2，所以 `forward_batch.input_ids = [mask_id × 4]` 只含当前 extend 输入。四张虚线块卡依次出现。手机上标 `b0,b1,b2,b3`，桌面上标 `position = 0,1,2,3`，都不会和 prompt 的 `p0,p1` 重名。`mask_id` 是输入占位符，不是语法里的 bitmask。
+- 请求 `r0` 的完整记录是 `req.fill_ids = [p0,p1,mask_id × 4]`。蓝卡 `p0`、`p1` 是已缓存的 prompt KV，已经算过，不是新的掩码位置。
+- `schedule_batch.py:1291` 执行 `r.fill_ids[len(r.prefix_indices):]`。本例 `prefix_len = len(prefix_indices) = 2`，所以 `forward_batch.input_ids = [mask_id × 4]` 只含当前 extend 输入。四张虚线块卡依次出现。手机上标 `b0,b1,b2,b3`，桌面上标 `position = 0,1,2,3`，都不会和 prompt 的 `p0,p1` 重名。`mask_id` 是输入占位符，不是语法里的 bitmask。
 - 本构造配置里的 `DllmConfig.block_size` 是 4。scheduler 把这个值用作实际 `chunked_prefill_size`，不会改写 server 参数本身。
 - 位置行给出 `positions = range(0, 4) = [0,1,2,3]`。这是块局部覆盖值，不是从两个 prompt token 后继续编号的绝对位置。
 - 模块图标出真实职责。`config.py` 保存块的设置，`scheduler.py` 设置分块大小，`schedule_batch.py` 创建掩码并去掉缓存 ID，`forward_batch_info.py` 提供位置编号。接下来的步骤里，`flashinfer_backend.py` 分开读取当前块和缓存 KV，`tp_worker.py` 调用 `algorithm/low_confidence.py` 选择并揭开掩码。
@@ -82,7 +82,7 @@ $$\mathrm{positions}=\{0,1,2,3\}$$
 
 ### 图上是什么
 
-- 动画演示两次前向。每次都为当前块生成新的 Q/K/V，再逐行显示同样四个当前 query；prompt ID 不会再次加入 `input_ids`。
+- 请求 `r0` 贯穿这个 EXTEND 示例。动画演示两次前向，每次都为当前块生成新的 Q/K/V，再逐行显示同样四个当前 query；prompt ID 不会再次加入 `input_ids`。
 - 前两列是缓存 prompt 的 `p0,p1`。每次前向的第一相，这两列会亮起并出现读取标记，先让缓存读取发生，再显示 query 行。
 - 后四列是当前块的 `b0,b1,b2,b3`，不是另一组 `p0,p1`。每个当前 query 都能读这六列。
 - 每次前向都有 `4 × (2 + 4) = 24` 个可读格，形成完整矩形，而不是从左到右 causal mask 形成的三角形。
@@ -120,12 +120,13 @@ LLaDA2 把 attention 注册为 `AttentionType.ENCODER_ONLY`，所以当前块形
 
 ## 第 4 步 · 每个掩码都有候选和置信度
 
-**一句话。** 一次选择前向给每个掩码位置算出一个候选 token 和它的概率。
+**一句话。** 请求 r0 还没有输出，一次选择前向先给每个掩码算出候选和概率。
 
 ### 图上是什么
 
-- 每一行都是第 2 步的一个掩码位置，问号表示动画尚未揭晓的值。
-- 蓝色值 `A`、`EOS`、`B`、`C` 是候选，由 `argmax` 从该位置的词表分数中选出。`EOS` 是结束回答的 token。
+- 请求行写着 `r0 · prefix_len = 2 · current input = 4 · output_ids = []`。两个缓存前缀 token 不在四个当前 extend 输入里，请求还没有提交输出。
+- `b0` 到 `b3` 是第 2 步的块内位置，问号表示动画尚未揭晓的值。
+- 定义行在桌面写 `full_logits = vocabulary scores`，在手机写 `logits = vocabulary scores`，都是「词表分数」。蓝色值 `A`、`EOS`、`B`、`C` 由 `argmax` 选出。`EOS` 候选首次出现时就解释为结束回答的 token，末相也保留这个定义。
 - 橙色值是候选经过 `softmax` 后的概率。算法在掩码位置之间做选择时，把这个值叫作 `confidence`。
 - 四行数值都是为方便读代码而构造的，不是一次模型运行的输出。
 
@@ -135,13 +136,17 @@ $$x_i=\operatorname{argmax}(\mathrm{logits}_i),\qquad p_i=\operatorname{softmax}
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $i$ | 一个掩码位置 | 本例的位置 0 到 3 |
+| $\mathrm{prefix\_len}$ | 从当前 extend 输入中去掉的缓存请求 token 数 | 本构造请求为两个 |
+| $N$ | 这次选择前向的 `len(forward_batch.input_ids)` | 四个当前 extend 输入 |
+| $\mathrm{r0.output\_ids}$ | 请求 r0 已提交的输出 | 第 7 步前为空 |
+| $i$ | 一个掩码位置 | 本例的块内位置 `b0` 到 `b3` |
 | $\mathrm{logits}_i$ | 模型在位置 $i$ 对整个词表给出的分数 | 选择前向的 `full_logits` |
 | $x_i$ | 分数最高的候选 token | `LowConfidence` 的 `torch.argmax` |
 | $p_i$ | 模型分给 $x_i$ 的概率 | `softmax` 后取候选对应的值 |
 
 ### 代入图上的数
 
+$$\mathrm{prefix\_len}=2,\qquad N=4,\qquad \mathrm{r0.output\_ids}=[]$$
 $$(x_0,p_0)=(A,0.72),\quad(x_1,p_1)=(EOS,0.91)$$
 $$(x_2,p_2)=(B,0.63),\quad(x_3,p_3)=(C,0.84)$$
 
@@ -149,22 +154,27 @@ $$(x_2,p_2)=(B,0.63),\quad(x_3,p_3)=(C,0.84)$$
 
 ### 背景
 
-`softmax` 把词表分数转成概率，`argmax` 选出分数最高的 token，`torch.gather` 再取这个候选的概率。两次操作都使用同一次前向的完整 logits。
+这条构造路径的最小配置是 `LLaDA2MoeModelLM`、`dllm_algorithm = "LowConfidence"` 和 `dllm_block_size = 4`。`DllmConfig` 为这个架构推出 `mask_id = 156895`。已缓存前缀是另一个构造前提，不是这套配置保证的结果。
+
+`LowConfidence` 收到的是 r0 当前的 `ForwardBatch`，不是 `Req` 对象。它读取 `full_logits`，但不写 `r0.output_ids`。scheduler 让本例保持 EXTEND batch，之后再把返回 tensor 对回 `batch.reqs[0] = r0`；这个迭代算法不会切到 `ForwardMode.DECODE`。
+
+`softmax` 把词表分数转成概率，`argmax` 选出分数最高的 token，`torch.gather` 再取这个候选的概率。
 
 ### 接下来
 
-第 5 步用 `topk(..., k=1)` 选出一个掩码位置，把它的候选写进 `forward_batch.input_ids`。
+第 5 步用 `topk(..., k=1)` 选出一个掩码位置，把候选写进 r0 当前的 `forward_batch.input_ids`，仍不提交请求输出。
 
-来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-47`。图上的候选和概率是构造例，不是实测模型输出。
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/config.py:16-39`、`python/sglang/srt/dllm/algorithm/__init__.py:31-36`、`python/sglang/srt/dllm/algorithm/low_confidence.py:22-47`、`python/sglang/srt/managers/scheduler.py:1954-1958,2012-2022,2072-2084` 和 `python/sglang/srt/managers/schedule_batch.py:1286-1296`。图上的候选和概率是构造例，不是实测模型输出。
 
 ## 第 5 步 · 揭开一个，再重算
 
-**一句话。** 每次选择前向只替换当前置信度最高的掩码，下一次前向再重算其余候选。
+**一句话。** 每次选择前向只改 r0 当前的 ForwardBatch，不改已提交输出，然后再重算其余候选。
 
 ### 图上是什么
 
+- 请求行保持 `r0 · prefix_len = 2 · current input = 4 · output_ids = []`。另一行说明卡片是 r0 当前的 `ForwardBatch`，不是 `output_ids`。
 - 每次先把一个掩码标成橙色 `selected`。此时输入仍是 `mask_id`，`topk` 只选了位置，还没有写入。下一相把同一张卡变成蓝色 `revealed`，写入候选并让它退出后续 `topk`。灰卡仍是参与选择的掩码。
-- 构造顺序是 p1 写入 `EOS`、p3 写入 `C`、p0 写入 `A`、p2 写入 `B`。胜出概率分别属于四次构造前向，不是一次算好后反复使用的固定排名。
+- 构造顺序是 b1 写入 `EOS`、b3 写入 `C`、b0 写入 `A`、b2 写入 `B`。胜出概率分别属于四次构造前向，不是一次算好后反复使用的固定排名。
 - 选择顺序不同于位置顺序。四个位置都替换后，按位置排列的块是 `[A, EOS, B, C]`。
 
 ### 公式与符号
@@ -180,22 +190,23 @@ $$j=\operatorname{argmax}_{i\in M}c_i,\qquad \mathrm{input\_ids}[j]\leftarrow x_
 
 ### 代入图上的数
 
-- 第 1 次选择 p1，写入 `EOS`，置信度 0.91。
-- 第 2 次选择 p3，写入 `C`，置信度 0.84。
-- 第 3 次选择 p0，写入 `A`，置信度 0.72。
-- 第 4 次选择 p2，写入 `B`，置信度 0.63。
+- 第 1 次选择 b1，写入 `EOS`，置信度 0.91。
+- 第 2 次选择 b3，写入 `C`，置信度 0.84。
+- 第 3 次选择 b0，写入 `A`，置信度 0.72。
+- 第 4 次选择 b2，写入 `B`，置信度 0.63。
+- 这些前向期间，`r0.output_ids` 始终为空。
 
-仍被掩码的 p2 在四次构造前向中依次变为 `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`。实现每次替换后都重算 `full_logits`、候选和置信度，不是把第 4 步的四个概率排序后按固定顺序走完。
+仍被掩码的 b2 在四次构造前向中依次变为 `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`。实现每次替换后都重算 `full_logits`、候选和置信度，不是把第 4 步的四个概率排序后按固定顺序走完。
 
 ### 背景
 
-`transfer_index` 是只标一个位置的布尔掩码。`forward_batch.input_ids[transfer_index] = x[transfer_index]` 只改这个位置。循环随后重新计算 `mask_index`，没有掩码时停止。
+`transfer_index` 是只标一个位置的布尔掩码。`forward_batch.input_ids[transfer_index] = x[transfer_index]` 只改这个位置。循环随后重新计算 `mask_index`，没有掩码时停止。这些赋值不改写 `r0.fill_ids`，也不追加 `r0.output_ids`；请求记录由后面的输出处理负责。
 
 ### 接下来
 
 第 6 步跟随重复前向进入 KV cache：同样四个 `out_cache_loc` 槽接收新值，不是每次前向再分配四个新槽。
 
-来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-49`。逐次胜出位置与概率是本例的构造值。
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56` 和 `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`。逐次胜出位置与概率是本例的构造值。
 
 ## 第 6 步 · 重写同一组 KV 槽
 
@@ -203,8 +214,9 @@ $$j=\operatorname{argmax}_{i\in M}c_i,\qquad \mathrm{input\_ids}[j]\leftarrow x_
 
 ### 图上是什么
 
-- `s0` 到 `s3` 是一层 attention 中当前块的四个 `out_cache_loc` 条目。每个位置存放同编号 block position 的 key 和 value。每层 attention 都有自己的 K/V 缓冲区。
-- 灰色的旧值依次变成 `v1`、`v2`、`v3`、`v4`、`v5`。每个标签都表示该位置的 K 和 V 一起更新，不是两次独立分配。
+- `s0` 到 `s3` 是一层 attention 中当前块的四个 `out_cache_loc` 条目。`b0` 到 `b3` 与第 4、5 步的块内位置一一对应。每层 attention 都有自己的 K/V 缓冲区。
+- 请求行保持 `r0 · prefix_len = 2 · current input = 4 · output_ids = []`。KV 更新完成的是迭代 ForwardBatch 的工作，还没有提交请求输出。
+- 灰色破折号表示 r0 尚未写入这些槽，不断言里面有上个请求的旧值。随后数值依次变成 `v1`、`v2`、`v3`、`v4`、`v5`。桌面卡片写着 `K and V together`，手机顶部说明同一件事。每个数值标签都同时覆盖 K 和 V，不是两次独立分配。
 - 橙卡表示选择前向，蓝卡表示最终前向。位置清单不变，也不增长。
 - 本例是 CUDA 加 bf16 KV 的路径，把缓存写入与 rotary position encoding 融合。其他缓存类型和写入路径**不在本深入讲解展开**。
 
@@ -237,15 +249,16 @@ $$U=5\times4=20,\qquad L=4$$
 
 ## 第 7 步 · 提交整个块，直到 EOS
 
-**一句话。** 最终前向返回四个块内 ID，输出循环加入 `A` 和 `EOS` 后停止。
+**一句话。** 输出处理把四个返回 ID 对回 r0，加入 `A` 和 `EOS` 后停止，再把 r0 的结果发送一次。
 
 ### 图上是什么
 
-- `start = 4 − 4 = 0`，因为 `LowConfidence.run` 只收到当前 extend 的四个输入，它们起初全是掩码。第 2 步的六格 `req.fill_ids` 仍是完整请求记录，但 `schedule_batch.py:1291` 已去掉其中两个缓存前缀 ID。完成后的当前输入和返回块都是 `[A, EOS, B, C]`。
-- 蓝色的 `A` 先加入。请求尚未完成，`cache_unfinished_req` 保留它的 KV。
-- 橙色的 `EOS` 随后加入。`check_finished` 发现停止条件，`release_kv_cache` 释放请求的 KV，`break` 跳过 `B` 和 `C`。
-- 最终记录是 `output_ids = [A, EOS]`。两个块内 ID 已提交，两个没有加入。`stream_output` 在循环后运行一次。
-- 构造请求的 `ignore_eos = false`。块位置 1 的 EOS 是第二个 token。
+- `batch.reqs[0] = r0` 在 tensor 计算结束后找回请求身份。图上把 `prefix_len = 2` 和 `current input = 4` 放在一起。
+- `start = 4 − 4 = 0`，因为 `LowConfidence.run` 只收到四个当前 extend 输入，它们起初全是掩码。这个 start 是当前输入的切片起点，不是 `prefix_len`，也不是本例为 0 的 `dllm_block_offset`。
+- 蓝色的 `A` 先加入 `r0.output_ids`。请求尚未完成，`cache_unfinished_req` 保留它的 KV。
+- 橙色的 `EOS` 随后加入。`req.check_finished()` 写入停止状态，`req.finished() = true`，`finished_len = 2`。`release_kv_cache(r0)` 释放请求的 KV，`break` 跳过 `B` 和 `C`。
+- 最终记录是 `r0.output_ids = [A, EOS]`，`finished_reason = FINISH_MATCHED_TOKEN`。两个块内 ID 已提交，两个没有加入。`stream_output([r0])` 在循环后运行一次。
+- 构造请求的 `max_new_tokens = 4`，`ignore_eos = false`。块内位置 `b1` 的 EOS 是第二个 token。
 
 ### 公式与符号
 
@@ -254,9 +267,9 @@ $$K=e+1,\qquad S=B-K$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $N$ | `LowConfidence.run` 开始时的 `len(forward_batch.input_ids)` | 去掉缓存前缀后的四个当前 extend 输入 |
+| $N$ | `LowConfidence.run` 开始时的 `len(forward_batch.input_ids)` | 去掉 `prefix_len = 2` 个缓存 token 后的四个当前 extend 输入 |
 | $M$ | 当前输入中的初始掩码数 | 新块中为四个 |
-| $\mathrm{start}$ | 当前输入中第一个块位置 | $4-4=0$ |
+| $\mathrm{start}$ | 当前输入的切片起点 | $4-4=0$，与前缀长度和块偏移不同 |
 | $e$ | EOS 在块内从零开始的位置 | 本构造例为 1 |
 | $B$ | 返回的块内 ID 数 | 四个 |
 | $K$ | 加入到 EOS 为止的 ID 数 | 两个：`A` 和 `EOS` |
@@ -264,16 +277,19 @@ $$K=e+1,\qquad S=B-K$$
 
 ### 代入图上的数
 
-$$\mathrm{start}=4-4=0,\qquad K=1+1=2,\qquad S=4-2=2$$
+$$\mathrm{prefix\_len}=2,\qquad N=4,\qquad M=4,\qquad \mathrm{start}=0$$
+$$K=1+1=2,\qquad S=4-2=2,\qquad \mathrm{finished\_len}=2$$
 
 循环先加入 `A`，再加入 `EOS`。虽然最终前向返回了四个 ID，第 6 步也写了完整块的 KV，循环仍不会到达 `B` 或 `C`。
 
 ### 图外推导
 
-如果没有 token 让请求完成，同一个循环会加入全部四个 ID，并在每次加入后调用 `cache_unfinished_req`。`stream_output` 仍在循环后运行一次。这条正常路径是按代码推导的反例，不是第二张渲染示例。
+如果 `max_new_tokens` 大于四，且没有 token 让请求完成，同一个循环会加入全部四个 ID，并在每次加入后调用 `cache_unfinished_req`。`stream_output` 仍在循环后运行一次。若采用图上的实际上限四，第四个 ID 会触发 `FINISH_LENGTH`，释放 KV 并跳出，不再执行第四次缓存调用。这些是按代码推导的分支，不是第二张渲染示例。
 
 ### 背景
 
-`process_batch_result_dllm` 每次加入后都检查完成条件。发现完成时立即释放 KV 并跳出，不会为这个 token 再调用未完成请求的缓存操作。公开设计文章说流式输出一次给出一个块，实现仍会在块内逐条应用请求的停止规则。
+`process_batch_result_dllm` 处理这个单请求 EXTEND batch。长度限制先于 token 停止匹配检查。`max_new_tokens = 4` 给 `A` 和 `EOS` 留出位置；若构造上限为两个，结果会是 `FINISH_LENGTH`。另一个 scheduler 计数器 `num_generated_tokens` 在提交循环前按四个返回 ID 增加，不等于图上的两个已提交 ID。`req.check_finished()` 没有有用的返回值；它设置 `finished_reason` 和 `finished_len`，后面的 `req.finished()` 再读取这个状态。`output_ids_through_stop` 按 `finished_len` 截断流式 ID，所以 r0 的流式结果是 `[A, EOS]`，不含 `B` 或 `C`。这个结果是按固定源码推导的，没有连接真实 SSE 客户端。
 
-来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`、`python/sglang/srt/managers/schedule_batch.py:1291` 和 `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:108`。
+公开设计文章说流式输出一次给出一个块，实现仍会在块内逐条应用请求的停止规则。
+
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`、`python/sglang/srt/managers/schedule_batch.py:706-710,757-759,815-833,878-900,943-973,1286-1296`、`python/sglang/srt/managers/scheduler.py:1954-1958,2012-2022,2072-2084` 和 `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:108`。

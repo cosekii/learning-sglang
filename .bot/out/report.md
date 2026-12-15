@@ -1,3 +1,19 @@
+## lane k2 · 2026-12-15 13:25 · ML-192 Ch.33 Steps 4–7：同一请求走到流式提交
+
+- **起点与范围**：HEAD＝`5c3809ae`，工作树干净。ML-191 已由协调关闭，`4341390a` 的后续材料保持原样；接续上一轮报告取 **ML-192**。只改 Ch.33 Steps 4–7、相邻接缝、双语 deep／出处、规划、生成 transcript、评分卡、定向审计脚本和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，ML-192 保持开放，下一合格 P1 为 ML-193。
+- **请求与配置链**：`r0` 从 Step 2 的请求记录、Step 3 的 EXTEND、Steps 4–6 的当前 `ForwardBatch` 到 Step 7 的 `batch.reqs[0]` 保持同一身份。各步同屏区分 `prefix_len = 2`、四个当前输入与 `start = 0`；deep 补齐 `LLaDA2MoeModelLM + LowConfidence + block_size = 4` 最小配置和 `mask_id = 156895` 来源。候选与 KV 更新期间 `r0.output_ids=[]`，输出处理才逐次写入 `[A]`、`[A,EOS]`。
+- **结果检查**：修正旧稿 `check_finished = true` 的错误 API 表述，改为 `req.check_finished()` 写状态、`req.finished() = true`、`finished_len = 2` 和 `FINISH_MATCHED_TOKEN`。`max_new_tokens = 4` 与 `ignore_eos = false` 同台可见；无停止分支明确区分上限大于四时四次缓存，与实际上限四时第四次触发 `FINISH_LENGTH` 并释放 KV。最终 `stream_output([r0])` 一次，B／C 不进入输出。
+- **独立冷审整改**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮指出请求身份和 `check_finished` 问题，后续指出 logits／EOS 解释、deep 的 `N`、虚构旧 KV、`max_new_tokens`、中文手机措辞、无停止分支、英文手机 controls 和卡内文字；逐项修复并重新生成后，同一 reviewer 终审 **GO**。Steps 4–7 各 **12/12、24/24、0 内容洞、0 显示洞**。R1 分别为「一次前向给每个空格一个候选和分数」「每次填一个空格再重算其余」「五次前向复用四个格子」「只保留 A 和停止标记再发送一次」。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml192-audit/report.json` 为 **64 entries、402 stage states＋32 deep states、failures=[]**，由 `BASE=http://localhost:4888/learning-sglang/ml-sys/ch/33-block-diffusion/ node scripts/ml33-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；逐相核对请求身份、候选／选择／KV／提交状态、卡内 containment、文字重叠与出界、字号、controls 纵向预算、deep 焦点和公式／表格横溢。英文 Step 7 controls 最大底边在三种宽度为 **826.39／810.94／841.61 < 844**。
+- **硬门**：build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `1aee9998b362acd8a36bed62eb13bae3b0188f598954924909ace179642a5577`；全章 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；本章英中及 Step 7 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml192-audit/s7-en-390-direct-p5.png`，同目录有各步英中桌面／手机的逐相图和抽屉图。当前模型不能读取 PNG，未目检或声称视觉通过；终审使用 live DOM 与几何证据。真人目检、真实儿童冷读、真实模型／GPU／SSE、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4888 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-192 的 Ch.33 Steps 4–7，让请求 r0 从 EXTEND ForwardBatch 到 streamed commit 保持同一身份。
+独立 reviewer 终审 GO，四步均 12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；402 组舞台与 32 组抽屉状态零失败。
+截图 `.bot/out/ml192-audit/s7-en-390-direct-p5.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一合格 P1 为 ML-193；本地页 `http://localhost:4888/learning-sglang/ml-sys/ch/33-block-diffusion/?step=7`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-15 11:05 · ML-191 Ch.33 Step 3：当前块重算与缓存前缀重读
 
 - **起点与范围**：本轮开始 HEAD＝`2c56f674`，工作树干净。direction 的 k2 queued 为空，上一轮 k2 报告把 **ML-188–192** 列为当前活跃批次并指定 ML-191，因此它优先于账本中较低编号的开放项；ML-115／116 已有修复且规则要求不重复返工。只改 Ch.33 Step 3、Step 2→3 接缝、双语出处和本章规划，不改其他步、其他章、其他书或 `.bot/memory/`。首次推送被 d 的新提交拒绝后，执行 `git pull --rebase origin tutorials`，把 d 的提交纳入历史；最终提交 `e786ef98` 的 parent 是 **`a7142b46`**，不是本轮开始的 `2c56f674`。改动为本章组件、双语 deep、双语 MDX、规划、生成 transcript、评分卡、定向审计脚本和本报告。类型为「修旧」，ML-191 保持开放，下一合格 P1 为 ML-192。
