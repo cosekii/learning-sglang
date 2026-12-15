@@ -1,5 +1,17 @@
 # 第 6 章评分卡 · The text workshop
 
+## 2026-12-14 协调固定复审 `e55cc3a128a2` · Step 9 与 Step 8→9 接缝
+
+**Voxt-157 保持开放；Step 9 scoped NO-GO，易读 12/12、原十二项 23/24、内容洞 0、显示洞 1。** 45 秒 head-start 阈值、60 秒 earlyclean 和完整资格／反例已闭合；剩余英中手机文字碰撞另记 **Voxt-193（P2）**。本 verdict 不扩成其他步或全章，也不改变 Step 5 的 Voxt-156 scoped NO-GO。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 9 | 12 | 45 秒 head-start 只是时间门槛；还要开启 cleanup、service 已解析、无 fallback、LiveResult 关闭，并符合 glossary／hints 上限，才会提前整理。 | 23 | 0 / 1 |
+
+- 固定审计 **24 组手机几何全部失败，另有英中桌面与中文手机两条完整 14 相序列失败，共 26 BAD**。360／390／430 px、direct／previous、normal／reduced 均出现 5 组文字交叠；代表图 `.bot/out/voxt157/zh-phone-p13.png`。
+- Voxt-193 只跟踪这些持续的手机碰撞。Voxt-157 保留为开放 P1，待同一 Step 9 的内容资格与手机呈现一起复核；Step 5 的 Voxt-156 中相 `piece 1`／完成标签叠字仍是另一项开放问题。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、真实 Voxt 产品、真实模型和辅助技术验证未运行。证据 `state/coord-1214-2101-review/voxt157-audit-summary.txt`、`voxt157-overlaps-700ms.json`。
+
 ## 2026-12-14 协调固定纠正 `e0ca06d17f2c` · Step 5 与 Step 4→5→6 接缝
 
 **Voxt-156 保持开放；Step 5 scoped NO-GO，易读 12/12、原十二项 23/24、内容洞 0、显示洞 1（动画中相；终相 0）。** 本节取代 17:30 记录中过早的 GO／关闭结论，只补审 Step 5 和相邻接缝，不改变此前本章 8/8 步 GO 的范围，也不扩为真实产品验证。

@@ -1,5 +1,18 @@
 # 第 13 章评分卡 · Qwen3-Omni deployment choices
 
+## 2026-12-14 协调固定复审 `e55cc3a128a2` · Omni-135／136
+
+**Omni-135／136 关闭；Steps 2／5 与各自相邻接缝均 scoped GO，不扩成 Step 8、其他步或全章 verdict。** 后续 `040e50bf` 的 Omni-137 作者材料不继承本 verdict。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 2 | 12 | 图片和文字先各自变成输入，再在 `mm_aggregate` 汇合后进 thinker；语音模式把汇合移到 thinker 内，只亮当前真正走通的边。 | 24 | 0 / 0 | GO · Omni-135 关闭 |
+| 5 | 12 | 80.9 GB 比 80 GB 多 0.9 GB，所以默认要两张卡； held-back budget 已经在 80.9 里，不能再减一次。 | 24 | 0 / 0 | GO · Omni-136 关闭 |
+
+- Step 2 用模态会变化的同一请求上演输入分支、汇合位置和语音模式的差别；Step 5 先给 `80.9 − 80 = 0.9 GB over` 的判断和默认两卡结论，完整乘法留在 deep，并写全 `Learning SGLang Ch. 19 Step 4` 的回指。
+- 两步定向审计各 **18 entries、82 stage states、2 reduced states、8 deep states、failures=[]**。固定 build **137 页**；目标 readability、deep-check、zh-check、英中 mobile 通过；transcript 双跑 SHA-256 均为 `696d7a0d2db8200c733a482086892c92f2f619a2a0ab3a7e5684434a0f8e8d08`。
+- 独立 reviewer 因 API key 未授权未运行；协调人按固定源码、双语 transcript、机制审计与实图直接裁决。真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1214-2101-review/`。
+
 ## 2026-12-14 作者 scoped 复审 · Omni-137 Step 8 状态池满后的无状态解码
 
 **Scoped GO，不扩成其他步、全章或协调 verdict；Omni-137 保持开放。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。

@@ -1,5 +1,20 @@
 # 第 30 章评分卡 · Two stages, four microbatches
 
+## 2026-12-14 协调固定复审 `e55cc3a128a2` · ML-179／180／181
+
+**ML-179／180／181 关闭；Steps 1／3／7／8 与相邻接缝均 scoped GO，不扩全章。** 后续 `7d8bbce6` 的 ML-181 作者 follow-up 不继承本 verdict。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 1 | 12 | 一层装不下就拆到两张卡；权重和 KV 是分开的显存账，拆完才看 pipeline 气泡。 | 24 | 0 / 0 | GO · ML-180 关闭 |
+| 3 | 12 | 一请求一格只是 decode 反例；真实多请求 PP 用含请求的 `ScheduleBatch` 和 `running_mbs[mb_id]`，先启动当前 microbatch，再处理前一个结果。 | 24 | 0 / 0 | GO · ML-179 关闭 |
+| 7 | 12 | 同样 32 行工作拆成八份后气泡更小，但每份矩阵工作更少，交接从 4c 增到 8c；总工作不变。 | 24 | 0 / 0 | GO · ML-181 关闭 |
+| 8 | 12 | prompt 分块能减少气泡，但分块越多交接越多；未来 token 不能凑组，填入和收尾都会留下空格。 | 24 | 0 / 0 | GO · ML-181 关闭 |
+
+- Step 3 已限定单请求反例的适用范围并接到真实多请求实现；Step 1 在气泡前先给明标构造的拆层理由，KV 不混入权重预算。Steps 7／8 同屏保持 `4×8 = 8×4 = 32` 行／段、`32 MB` 构造激活账和 8t 有效工作，收益与固定交接代价同时出现，不宣布实测赢家。
+- 定向审计：Step 1 **66 stage states、48/48 机制检查**；Step 3 **58 stage states、40/40**；Steps 7／8 **38 entries、110 stage states、16 deep states、72/72**。三者均 `failures=[]`。Step 8 手机 controls 最大底边 **843.4375 < 844**；`documentHeight: 895` 只记录，不设该断言。
+- 固定 build **137 页**；目标 readability、deep-check、zh-check、英中 mobile 通过；transcript 双跑 SHA-256 均为 `1190bce92db7d5c967422c3d2b9d3998e1761dbcb8dd568e9673986c034026f4`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1214-2101-review/`。
+
 ## 2026-12-14 作者复核 · ML-181 矩阵行语义、气泡锚点与审计口径 follow-up
 
 **ML-181 保持开放；本节是作者材料，不转成协调 verdict。** 独立 reviewer 对修正后的 Steps 7、8 及接缝均为 scoped GO。
