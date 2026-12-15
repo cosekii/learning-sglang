@@ -1,10 +1,11 @@
 ## Step 1 · One block through four jobs
 
-**One sentence.** Request r0 sets up a block, schedules its computation, decodes it over several forwards, then returns output.
+**One sentence.** One block needs five forwards, so r0 cannot finish it in one pass.
 
 ### On the stage
 
-- The four numbered cards give the chapter's order: **setup → schedule → decode → output**. The blue border marks the current job. A block means positions generated together, and a mask is a blank input placeholder.
+- The opening count is the motivation: four selection forwards plus one final forward make five calls for one block. The four numbered cards then give the chapter's order: **setup → schedule → decode → output**. A block means positions generated together, `bN` means block-local position N, and a mask is a blank input placeholder.
+- Blue marks only the current job. Orange marks revealed tokens, and grey marks waiting masks. The OUTPUT card and revealed tokens therefore do not share a colour or imply that every revealed token was appended.
 - Setup creates four `mask_id` inputs. Schedule keeps those inputs while adding `p0,p1` as saved prompt work to reread, not as new input IDs.
 - Decode reveals one position per selection in the constructed order b1, b3, b0, b2. Four selection forwards plus the final forward make five model calls. A forward means one model calculation.
 - Output appends `A` and `EOS`, not `B` or `C`. `EOS` is the token that ends the response. The same four block cells remain visible so the input-to-output chain does not disappear.
@@ -41,7 +42,7 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 ### On the stage
 
 - The full record for request `r0` is `req.fill_ids = [p0,p1,mask_id × 4]`. Blue cards `p0` and `p1` are the cached prompt KV, already computed rather than new mask positions.
-- `schedule_batch.py:1291` evaluates `r.fill_ids[len(r.prefix_indices):]`. Here `prefix_len = len(prefix_indices) = 2`, so `forward_batch.input_ids = [mask_id × 4]` contains only the current extend inputs. Four dashed block cards appear one at a time. Phones label them `b0,b1,b2,b3`; desktops use `position = 0,1,2,3`, so neither collides with prompt `p0,p1`. `mask_id` is an input placeholder rather than a grammar bitmask.
+- `schedule_batch.py:1291` evaluates `r.fill_ids[len(r.prefix_indices):]`. Here `prefix_len = len(prefix_indices) = 2`, so `forward_batch.input_ids = [mask_id × 4]` contains only the current extend inputs. Four dashed block cards appear one at a time. Desktop and phone cards both label them `b0,b1,b2,b3`, preserving the opening map's block-local identities and avoiding prompt `p0,p1`. `mask_id` is an input placeholder rather than a grammar bitmask.
 - `DllmConfig.block_size` is four in this constructed configuration. The scheduler uses that value as its effective `chunked_prefill_size`; it does not mutate the server argument.
 - The positions line gives `positions = range(0, 4) = [0,1,2,3]`. The override is block-local, not an absolute continuation after the two-token prompt.
 - The module map names the real owners. `config.py` holds the block settings, `scheduler.py` sets the chunk size, `schedule_batch.py` creates the masks and removes the cached IDs, and `forward_batch_info.py` supplies the positions. On the next steps, `flashinfer_backend.py` separates current-block and cached-KV reads, while `tp_worker.py` calls `algorithm/low_confidence.py` to select and reveal masks.

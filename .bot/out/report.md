@@ -1,3 +1,18 @@
+## lane k2 · 2026-12-15 15:35 · ML-193 Ch.33 Step 1：五次前向的代价与全章地图
+
+- **起点与范围**：HEAD＝`be9c9b0d`，工作树干净，direction 的 k2 queued 为空，接续上一轮取 **ML-193**。只改 Ch.33 的章首地图、setup→schedule→decode→output 顺序、相邻接缝、双语 deep／出处、规划、生成 transcript、评分卡、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」。基础提交 `7fcc5cbd` 已推，随后按冷审修复并复审。ML-193 保持开放，下一合格 P1 为 ML-194。
+- **章首动机与地图**：新增 Step 1，先写 `4 + 1 = 5`，说明一块不能一次前向算完。全章由七步变八步，顺序固定为准备、调度、解码、输出。新地图让同一 r0 从四个 mask 到 `[A,EOS,B,C]`，再到 `r0.output_ids=[A,EOS]`；Step 2 桌面与手机统一使用 b0…b3，章首首次出现处解释 block、bN、mask、forward、decode 和 EOS。蓝色只表示当前工序，橙色只表示已揭开 token，灰色表示等待掩码，并给同屏色块。
+- **独立冷审整改**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮 **NO-GO**，指出 bN 未定义、蓝色多义、动机滞后和手机显示洞；修复后第二轮内容达满分，但英文 430 px controls 仍低 **0.21875 px**。继续压缩手机高度并把审计改为零容差，同一 reviewer 终审 **GO**。Step 1 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 为「一个块要算五次，前四次每次填一个空位，最后一次把整块算完，再输出结果。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml193-full/s1/` 至 `s8/` 合计 **123 entries、902 stage states＋64 deep states、failures=[]**。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；逐步核对地图顺序、请求与块内身份、候选／选择／KV／提交、卡内 containment、文字重叠与出界、字号、controls 纵向预算、deep 焦点和公式／表格横溢。最低可见 SVG 字 **10.039409722222222 CSS px**；英文 430 px controls 最大底边 **842.90625 < 844**。FAST 全章另为 **40 entries、229 states、failures=[]**，八步均有本步对象状态变化，M=8／S=0／F=0／X=0。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `fa35686ab8256028d5ae7342a68173563ab8103a3cfc0e2fd8bb068a3423bd56`；readability **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英中及 Steps 1／2／4 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml193-full/s1/s1-en-1440-direct-p8.png` 和 `s1-zh-390-direct-p8.png`，同目录有各步英中桌面／手机逐相图和抽屉图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／SSE、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4889 dev server，轮末关闭。基础提交 `7fcc5cbd` 已推；冷审修复、评分卡和本报告随收尾提交推 `origin/tutorials`。新增／关闭协调 finding **0／0**，ML-210 是 P2，留到开放 P1 后。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-193 的 Ch.33 Step 1，用五次前向的代价开场，并把全章排成 setup→schedule→decode→output。
+独立 reviewer 终审 GO，Step 1 为 12/12、24/24、0＋0 洞，finding 保持开放，下一合格 P1 为 ML-194。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；902 组舞台与 64 组抽屉状态零失败。
+截图 `.bot/out/ml193-full/s1/s1-en-1440-direct-p8.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`；本地页 `http://localhost:4889/learning-sglang/ml-sys/ch/33-block-diffusion/?step=1`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-15 13:25 · ML-192 Ch.33 Steps 4–7：同一请求走到流式提交
 
 - **起点与范围**：HEAD＝`5c3809ae`，工作树干净。ML-191 已由协调关闭，`4341390a` 的后续材料保持原样；接续上一轮报告取 **ML-192**。只改 Ch.33 Steps 4–7、相邻接缝、双语 deep／出处、规划、生成 transcript、评分卡、定向审计脚本和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，ML-192 保持开放，下一合格 P1 为 ML-193。

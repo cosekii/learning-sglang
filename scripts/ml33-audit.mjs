@@ -80,6 +80,8 @@ const stateExpression = `(() => {
     mapToken: el.getAttribute('data-map-token'),
     mapValue: el.getAttribute('data-map-value'),
     mapOutput: el.getAttribute('data-map-output'),
+    fill: el.querySelector('rect') ? getComputedStyle(el.querySelector('rect')).fill : null,
+    stroke: el.querySelector('rect') ? getComputedStyle(el.querySelector('rect')).stroke : null,
     maskInput: el.getAttribute('data-mask-input'),
     attentionRow: el.getAttribute('data-attention-row'),
     requestOutput: el.getAttribute('data-request-output'),
@@ -125,7 +127,7 @@ function checkMechanism(step, state, scope) {
   const text = state.visibleText;
   if (text.includes('check_finished = true')) fail(scope, 'false check_finished return value remains');
   if (step === 1) {
-    for (const value of ['block =', 'mask =', 'forward =', 'EOS =', 'decode =']) {
+    for (const value of ['block =', 'bN =', 'mask =', 'forward =', 'EOS =', 'decode =']) {
       if (!text.includes(value)) fail(scope, `plain map definition missing: ${value}`);
     }
     const stages = state.mechanism.filter((m) => m.mapStage);
@@ -144,16 +146,20 @@ function checkMechanism(step, state, scope) {
       const expected = revealed.includes(index) ? candidates[index] : 'mask_id';
       if (token.mapValue !== expected) fail(scope, `map token b${index}=${token.mapValue}, expected ${expected}`);
     }
-    if (state.phase >= 2 && !(text.includes('p0, p1 = saved prompt work') || text.includes('p0、p1 = 已存 prompt 工作'))) fail(scope, 'schedule prompt identity missing');
+    if (state.phase >= 2 && !(text.includes('p0, p1 = saved prompt work') || text.includes('p0、p1 = 已存 prompt 工作') || text.includes('p0,p1 · reread') || text.includes('p0,p1 · 重读'))) fail(scope, 'schedule prompt identity missing');
     if (state.phase === 7 && !(text.includes('5 forwards') || text.includes('5 次前向'))) fail(scope, 'five-forward map total missing');
     if (state.phase === state.finalPhase) {
       if (!state.mechanism.some((m) => m.mapOutput === 'complete') || !text.includes('r0.output_ids = [A, EOS]')) fail(scope, 'final map output missing');
       if (!(text.includes('B and C not appended') || text.includes('B 和 C 未加入'))) fail(scope, 'map skipped-output boundary missing');
+      const outputStage = stages.find((m) => m.mapStage === 'OUTPUT');
+      const revealedToken = tokens.find((m) => m.mapValue !== 'mask_id');
+      if (outputStage?.stroke === revealedToken?.stroke) fail(scope, 'current-job and revealed-token colours are not distinct');
     }
   } else if (step === 2) {
     if (state.phase === state.finalPhase) {
       if (!text.includes('forward_batch.input_ids = [mask_id × 4]')) fail(scope, 'setup current input missing');
       if (state.mechanism.filter((m) => m.maskInput !== null).length !== 4) fail(scope, 'setup did not produce four mask inputs');
+      for (const value of ['b0', 'b1', 'b2', 'b3']) if (!text.includes(value)) fail(scope, `setup lost ${value} from the opening map`);
       for (const value of ['config.py', 'scheduler.py', 'schedule_batch.py', 'forward_batch_info.py', 'flashinfer_backend.py', 'algorithm/low_confidence.py']) {
         if (!text.includes(value)) fail(scope, `setup module missing ${value}`);
       }
@@ -266,7 +272,7 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
         for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
-        if (width < 600 && state.controlsBottom > height + 1) fail(scope, `controls below viewport ${state.controlsBottom}>${height}`);
+        if (width < 600 && state.controlsBottom > height) fail(scope, `controls below viewport ${state.controlsBottom}>${height}`);
         checkMechanism(step, state, scope);
         if ((lang === 'en' && (width === 1440 || width === 390) && entry === 'direct') || (lang === 'zh' && width === 390 && entry === 'direct')) {
           writeFileSync(`${OUT}${scope}-p${state.phase}.png`, await page.screenshot());

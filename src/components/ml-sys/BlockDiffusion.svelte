@@ -10,14 +10,14 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: `Generate one block at a time. Several selection passes fill its masks before output.`,
-    captionZh: `每次生成一个块。块里多轮选择掩码，填好后才返回输出。`,
-    title: 'One block through four jobs', titleZh: '一个块经过四道工序',
-    mobileTitle: 'One block, four jobs', mobileTitleZh: '一个块，四道工序',
+    caption: `One block needs five forwards, not one. Each selection pass fills one mask before output.`,
+    captionZh: `一个块需要五次前向，不是一次。每次选择填一个掩码，然后才输出。`,
+    title: 'One block needs five forwards', titleZh: '一个块需要五次前向',
+    mobileTitle: '5 forwards, 4 jobs', mobileTitleZh: '五次前向，四道工序',
     foot: 'Constructed r0 · chapter map · each job is expanded on Steps 2–8.',
     footZh: '构造请求 r0 · 本章地图 · 第 2–8 步逐道工序展开。',
     mobileFoot: 'Constructed r0 · chapter map.', mobileFootZh: '构造请求 r0 · 本章地图。',
-    phaseCount: 9, desktopH: 650, phoneH: 256,
+    phaseCount: 9, desktopH: 650, phoneH: 231,
   }, {
     caption: `The request keeps p0, p1 and four masks. This forward receives only the masks, using block-local positions 0–3.`,
     captionZh: `请求记录保留 p0、p1 和 4 个掩码。这次前向只接收掩码，块内位置是 0–3。`,
@@ -136,9 +136,15 @@
 
       {#if step === 0}
         {@const mapStage = phase === 0 ? -1 : phase === 1 ? 0 : phase === 2 ? 1 : phase < 8 ? 2 : 3}
-        <text x={phone ? 18 : 30} y={phone ? 38 : 58} class="label">{t('r0 = one request · block = positions made together', 'r0 = 一个请求 · block = 一起生成的一组位置')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 56 : 86} class="small">{t('mask = blank input · forward = one model calculation', 'mask = 待填的输入空位 · forward = 一次模型计算')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 72 : 112} class="tiny">{phone ? t('EOS = end token · decode = fill masks', 'EOS = 结束 token · decode = 填满掩码') : t('EOS = end token · decode = fill masks over several forwards', 'EOS = 结束 token · decode = 多轮前向填满掩码')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 34 : 58} class="label">{t('r0 = one request · block = positions made together', 'r0 = 一个请求 · block = 一起生成的一组位置')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 49 : 86} class="small">{phone ? t('bN = block position N · mask = blank input', 'bN = 块内第 N 位 · mask = 待填空位') : t('mask = blank input · forward = one model calculation · bN = block-local position N', 'mask = 待填的输入空位 · forward = 一次模型计算 · bN = 块内第 N 位')}</text>
+        {#if phone}
+          <text x="18" y="64" class="tiny">{t('forward = one model calculation', 'forward = 一次模型计算')}</text>
+          <text x="18" y="79" class="tiny">{t('EOS = end token · decode = fill masks', 'EOS = 结束 token · decode = 填满掩码')}</text>
+        {:else}
+          <text x="30" y="112" class="tiny">{t('EOS = end token · decode = fill masks over several forwards', 'EOS = 结束 token · decode = 多轮前向填满掩码')}</text>
+        {/if}
+        <text x={phone ? 18 : 30} y={phone ? 92 : 136} class="tiny"><tspan fill="var(--accent)">■</tspan> {t('current job', '当前工序')} <tspan fill="var(--gen)">■</tspan> {t('revealed token', '已揭开 token')} <tspan fill="var(--muted)">■</tspan> {t('waiting mask', '等待掩码')}</text>
         {#each [
           { name: 'SETUP', nameZh: '准备', detail: t('4 mask inputs', '4 个掩码输入'), more: t('one new block', '一个新块'), phoneDetail: t('4 mask inputs', '4 个掩码输入') },
           { name: 'SCHEDULE', nameZh: '调度', detail: t('new block + saved work', '新块 + 已存工作'), more: t('prompt work is reread', '重读 prompt 工作'), phoneDetail: t('block + saved work', '新块 + 已存工作') },
@@ -147,47 +153,51 @@
         ] as item, index}
           {@const state = index < mapStage ? 'done' : index === mapStage ? 'current' : 'waiting'}
           {@const x = phone ? 18 + (index % 2) * 138 : 30 + index * 170}
-          {@const y = phone ? 82 + Math.floor(index / 2) * 46 : 140}
+          {@const y = phone ? 102 + Math.floor(index / 2) * 30 : 160}
           <g data-map-stage={item.name} data-map-state={state}>
-            <rect {x} {y} width={phone ? 126 : 150} height={phone ? 40 : 120} rx="7" fill={state === 'current' ? 'var(--accent-soft)' : 'var(--panel)'} stroke={state === 'current' ? 'var(--accent)' : 'var(--line)'} />
-            <text x={x + (phone ? 7 : 12)} y={y + (phone ? 13 : 27)} class="tiny strong">{index + 1} · {$lang === 'zh' ? item.nameZh : item.name}</text>
+            <rect {x} {y} width={phone ? 126 : 150} height={phone ? 26 : 120} rx="7" fill={state === 'current' ? 'var(--accent-soft)' : 'var(--panel)'} stroke={state === 'current' ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + (phone ? 7 : 12)} y={y + (phone ? 6 : 27)} class="tiny strong">{index + 1} · {$lang === 'zh' ? item.nameZh : item.name}</text>
             {#if phone}
-              <text x={x + 7} y={y + 29} class="tiny">{item.phoneDetail}</text>
+              <text x={x + 7} y={y + 22} class="tiny">{phase >= 2 && index === 1 ? t('p0,p1 · reread', 'p0,p1 · 重读') : item.phoneDetail}</text>
             {:else}
               <text x={x + 12} y={y + 59} class="tiny">{item.detail}</text>
               <text x={x + 12} y={y + 88} class="tiny">{item.more}</text>
             {/if}
           </g>
         {/each}
-        {#if phase >= 2}
-          <text x={phone ? 18 : W / 2} y={phone ? 178 : 318} text-anchor={phone ? undefined : 'middle'} class="tiny">{t('p0, p1 = saved prompt work · reread, not new input', 'p0、p1 = 已存 prompt 工作 · 只重读，不是新输入')}</text>
+        {#if !phone && phase >= 2}
+          <text x={W / 2} y="338" text-anchor="middle" class="tiny">{t('p0, p1 = saved prompt work · reread, not new input', 'p0、p1 = 已存 prompt 工作 · 只重读，不是新输入')}</text>
         {/if}
         {#if phase === 0}
-          <text x={W / 2} y={phone ? 206 : 405} text-anchor="middle" class="small strong">{t('r0 · no block yet', 'r0 · 还没有新块')}</text>
+          <text x={W / 2} y={phone ? 190 : 425} text-anchor="middle" class="small strong">{t('r0 · no block yet', 'r0 · 还没有新块')}</text>
         {:else}
           {#each D.positions as index}
             {@const revealed = phase >= 3 && U.slice(0, phase - 2).includes(index)}
             {@const x = phone ? 18 + index * 68 : 60 + index * 150}
-            {@const y = phone ? 186 : 350}
+            {@const y = phone ? 166 : 370}
             <g data-map-token={index} data-map-value={revealed ? D.candidateTokens[index] : 'mask_id'}>
-              <rect {x} {y} width={phone ? 60 : 120} height={phone ? 36 : 100} rx="7" fill={revealed ? 'var(--accent-soft)' : 'var(--panel)'} stroke={revealed ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={revealed ? undefined : '4 3'} />
-              <text x={x + (phone ? 30 : 60)} y={y + (phone ? 12 : 28)} text-anchor="middle" class="tiny strong">b{index}</text>
-              <text x={x + (phone ? 30 : 60)} y={y + (phone ? 29 : 68)} text-anchor="middle" class="result">{revealed ? D.candidateTokens[index] : 'mask_id'}</text>
+              <rect {x} {y} width={phone ? 60 : 120} height={phone ? 28 : 100} rx="7" fill={revealed ? 'var(--gen-soft)' : 'var(--panel)'} stroke={revealed ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={revealed ? undefined : '4 3'} />
+              {#if phone}
+                <text x={x + 30} y={y + 18} text-anchor="middle" class="tiny strong">b{index} · {revealed ? D.candidateTokens[index] : 'mask'}</text>
+              {:else}
+                <text x={x + 60} y={y + 28} text-anchor="middle" class="tiny strong">b{index}</text>
+                <text x={x + 60} y={y + 68} text-anchor="middle" class="result">{revealed ? D.candidateTokens[index] : 'mask_id'}</text>
+              {/if}
               {#if !phone}<text x={x + 60} y={y + 88} text-anchor="middle" class="tiny">{phase === 8 ? index <= D.eosIndex ? t('appended', '已加入') : t('not appended', '未加入') : revealed ? t('revealed', '已揭开') : t('waiting', '等待')}</text>{/if}
             </g>
           {/each}
         {/if}
-        <text data-map-output={phase === 8 ? 'complete' : undefined} x={W / 2} y={phone ? 230 : 500} text-anchor="middle" class="small strong">
+        <text data-map-output={phase === 8 ? 'complete' : undefined} x={W / 2} y={phone ? 208 : 520} text-anchor="middle" class="small strong">
           {phase === 0 ? t('START · r0 needs a new block', '开始 · r0 需要一个新块')
             : phase === 1 ? t('SETUP · four mask inputs are ready', '准备 · 四个掩码输入就绪')
-            : phase === 2 ? t('SCHEDULE · compute four masks and reread saved work', '调度 · 计算四个掩码，重读已存工作')
+            : phase === 2 ? phone ? t('SCHEDULE · compute masks + reread p0,p1', '调度 · 算掩码 + 重读 p0,p1') : t('SCHEDULE · compute four masks and reread saved work', '调度 · 计算四个掩码，重读已存工作')
             : phase < 7 ? t(`DECODE ${phase - 2} / 4 · reveal b${U[phase - 3]} = ${D.candidateTokens[U[phase - 3]]}`, `解码 ${phase - 2} / 4 · 揭开 b${U[phase - 3]} = ${D.candidateTokens[U[phase - 3]]}`)
             : phase === 7 ? t('DECODE · 4 selection + 1 final = 5 forwards', '解码 · 4 次选择 + 1 次完成 = 5 次前向')
             : t('r0.output_ids = [A, EOS] · B and C not appended', 'r0.output_ids = [A, EOS] · B 和 C 未加入')}
         </text>
         {#if !phone}
-          <text x={W / 2} y="555" text-anchor="middle" class="result">SETUP → SCHEDULE → DECODE → OUTPUT</text>
-          <text x={W / 2} y="600" text-anchor="middle" class="small">{t('One block at a time · several selections fill each block', '每次一个块 · 多轮选择填满每个块')}</text>
+          <text x={W / 2} y="575" text-anchor="middle" class="result">SETUP → SCHEDULE → DECODE → OUTPUT</text>
+          <text x={W / 2} y="620" text-anchor="middle" class="small">{t('One block at a time · several selections fill each block', '每次一个块 · 多轮选择填满每个块')}</text>
         {/if}
       {/if}
 
@@ -277,7 +287,7 @@
             <g data-mask-input={index} opacity={visible ? 1 : 0} class="reveal">
               <rect {x} y="330" width="120" height="82" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="4 3" />
               <text x={x + 60} y="364" text-anchor="middle" class="result">mask_id</text>
-              <text data-block-position={index} x={x + 60} y="392" text-anchor="middle" class="tiny">position = {index}</text>
+              <text data-block-position={index} x={x + 60} y="392" text-anchor="middle" class="tiny">b{index}</text>
             </g>
           {/each}
           <g opacity={phase >= 5 ? 1 : 0} class="reveal">

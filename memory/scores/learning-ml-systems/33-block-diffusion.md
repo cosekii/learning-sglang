@@ -1,5 +1,17 @@
 # 第 33 章评分卡
 
+## 2026-12-15 ML-193 Step 1：五次前向的代价与全章地图（待协调固定复审）
+
+- **范围**：新增章首 Step 1，把后续顺序固定为 setup→schedule→decode→output；全章由七步变为八步。Step 1 先用 `4 + 1 = 5` 说明一块不能一次算完，再以同一 r0 和 b0…b3 展示四道工序。桌面与手机都保留块内身份、首次术语解释和末相因果链。
+- **冷审整改**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮 **NO-GO**，指出 bN 未定义、蓝色多义和动机滞后，以及手机 controls／Schedule 文本出界；第二轮内容满分，但英文 430 px controls 仍低 **0.21875 px**。逐项修复并严格取消 1 px 容差后，同一 reviewer 终审 **GO**。Step 1 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 为「一个块要算五次，前四次每次填一个空位，最后一次把整块算完，再输出结果。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml193-full/s1/` 至 `s8/` 合计 **123 entries、902 stage states＋64 deep states、failures=[]**，覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉。最低可见 SVG 字 **10.039409722222222 CSS px**；英文 430 px controls 最大底边 **842.90625 < 844**。FAST 全章另有 **40 entries、229 states、failures=[]**，八步均有本步对象状态变化，M=8／S=0／F=0／X=0。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `fa35686ab8256028d5ae7342a68173563ab8103a3cfc0e2fd8bb068a3423bd56`；readability **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英中及 Steps 1／2／4 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **边界**：代表图 `.bot/out/ml193-full/s1/s1-en-1440-direct-p8.png` 与 `s1-zh-390-direct-p8.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 4889 dev server，轮末关闭。ML-193 保持开放，下一合格 P1 为 ML-194；ML-210 是 P2，不抢占本项。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 1 | 12 | 一个块要算五次，前四次每次填一个空位，最后一次把整块算完，再输出结果。 | 24 | 0 | 0 |
+
 ## 2026-12-15 协调固定复审 `4341390a5bb6` · ML-191 Step 3 后续
 
 **ML-191 保持在 `e786ef98` 的已关闭状态；Step 3 与 Step 2→3 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 本次 fresh review 不重开、不重复累计关闭，不扩为 Step 3→4、其他步或全章 verdict。

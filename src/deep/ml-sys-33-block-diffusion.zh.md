@@ -1,10 +1,11 @@
 ## 第 1 步 · 一个块经过四道工序
 
-**一句话。** 请求 r0 先准备块，再调度计算，多轮解码后返回输出。
+**一句话。** 一个块需要五次前向，r0 不能一次算完。
 
 ### 图上是什么
 
-- 四张编号卡给出本章顺序：**准备 → 调度 → 解码 → 输出**。蓝框标出当前工序。块是一起生成的一组位置，掩码是待填的输入空位。
+- 开头先给出代价：四次选择前向加一次完成前向，一个块共需五次调用。四张编号卡再给出本章顺序：**准备 → 调度 → 解码 → 输出**。块是一起生成的一组位置，`bN` 是块内第 N 位，掩码是待填的输入空位。
+- 蓝色只标当前工序，橙色标已揭开 token，灰色标等待掩码。OUTPUT 卡和已揭开 token 不共用颜色，不会让人误以为所有已揭开 token 都已加入输出。
 - 准备产生四个 `mask_id` 输入。调度保留这些输入，同时列出 `p0,p1` 两份已存 prompt 工作；它们只被重读，不是新输入 ID。
 - 解码按构造顺序 b1、b3、b0、b2 每次揭开一个位置。四次选择前向加一次完成前向，共五次模型调用。forward 就是一次模型计算。
 - 输出加入 `A` 和 `EOS`，不加入 `B` 或 `C`。`EOS` 是结束回答的 token。同四个块内格留在图上，输入到输出的链条不会消失。
@@ -41,7 +42,7 @@ $$F=4+1=5$$
 ### 图上是什么
 
 - 请求 `r0` 的完整记录是 `req.fill_ids = [p0,p1,mask_id × 4]`。蓝卡 `p0`、`p1` 是已缓存的 prompt KV，已经算过，不是新的掩码位置。
-- `schedule_batch.py:1291` 执行 `r.fill_ids[len(r.prefix_indices):]`。本例 `prefix_len = len(prefix_indices) = 2`，所以 `forward_batch.input_ids = [mask_id × 4]` 只含当前 extend 输入。四张虚线块卡依次出现。手机上标 `b0,b1,b2,b3`，桌面上标 `position = 0,1,2,3`，都不会和 prompt 的 `p0,p1` 重名。`mask_id` 是输入占位符，不是语法里的 bitmask。
+- `schedule_batch.py:1291` 执行 `r.fill_ids[len(r.prefix_indices):]`。本例 `prefix_len = len(prefix_indices) = 2`，所以 `forward_batch.input_ids = [mask_id × 4]` 只含当前 extend 输入。四张虚线块卡依次出现。桌面和手机都标 `b0,b1,b2,b3`，延续章首地图的块内身份，也不会和 prompt 的 `p0,p1` 重名。`mask_id` 是输入占位符，不是语法里的 bitmask。
 - 本构造配置里的 `DllmConfig.block_size` 是 4。scheduler 把这个值用作实际 `chunked_prefill_size`，不会改写 server 参数本身。
 - 位置行给出 `positions = range(0, 4) = [0,1,2,3]`。这是块局部覆盖值，不是从两个 prompt token 后继续编号的绝对位置。
 - 模块图标出真实职责。`config.py` 保存块的设置，`scheduler.py` 设置分块大小，`schedule_batch.py` 创建掩码并去掉缓存 ID，`forward_batch_info.py` 提供位置编号。接下来的步骤里，`flashinfer_backend.py` 分开读取当前块和缓存 KV，`tp_worker.py` 调用 `algorithm/low_confidence.py` 选择并揭开掩码。
