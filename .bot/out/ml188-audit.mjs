@@ -5,7 +5,7 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const base = process.env.BASE || 'http://localhost:4885/learning-sglang';
 const out = process.env.OUT || '.bot/out/ml188-audit';
 const chapterUrl = `${base}/ml-sys/ch/33-block-diffusion/`;
-const finalPhase = 5;
+const finalPhases = { 2: 8, 7: 5 };
 const combos = [
   { name: 'en-desktop', lang: 'en', tab: {} },
   { name: 'zh-desktop', lang: 'zh', tab: {} },
@@ -88,7 +88,7 @@ function checkState(state, wanted, combo, name, step) {
   check(state.minFont >= 10, `${name}: font ${state.minFont}`);
   check(state.outsidePairs.length === 0 && state.overlapPairs.length === 0, `${name}: outside=${state.outsidePairs.join(',')} overlaps=${state.overlapPairs.join(',')}`);
   check(!state.texts.includes('NaN') && !state.texts.includes('undefined'), `${name}: unresolved value`);
-  if (wanted !== finalPhase) return;
+  if (wanted !== finalPhases[step]) return;
   if (step === 2) {
     for (const text of ['req.fill_ids = [p0, p1, mask_id × 4]', 'forward_batch.input_ids = [mask_id × 4]', 'positions = range(0, 4) = [0, 1, 2, 3]']) {
       check(state.texts.includes(text), `${name}: missing current-input record ${text}`);
@@ -116,7 +116,7 @@ try {
         await page.press('ArrowRight');
       }
       await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${step - 1}'`);
-      const wantedPhases = entry === 'direct' ? Array.from({ length: finalPhase + 1 }, (_, i) => i) : [0, finalPhase];
+      const wantedPhases = entry === 'direct' ? Array.from({ length: finalPhases[step] + 1 }, (_, i) => i) : [0, finalPhases[step]];
       const signatures = [];
       for (const wanted of wantedPhases) {
         await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '${wanted}'`);
@@ -126,7 +126,7 @@ try {
         states.push({ name, entry, ...state });
         checkState(state, wanted, combo, name, step);
         signatures.push(state.texts);
-        if (wanted === finalPhase) {
+        if (wanted === finalPhases[step]) {
           if (finalText.has(combo.name)) check(finalText.get(combo.name) === state.texts, `${name}: direct and previous final states differ`);
           finalText.set(combo.name, state.texts);
         }
@@ -149,11 +149,11 @@ try {
     entries.add(name);
     await openBase(page, combo.lang);
     await page.goto(`${chapterUrl}?step=${step}`);
-    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '${finalPhase}'`);
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '${finalPhases[step]}'`);
     const state = await page.evaluate(probe);
     states.push({ name, entry: 'reduced', ...state });
-    checkState(state, finalPhase, combo, name, step);
-    const ordinary = states.find((candidate) => candidate.name === `s${step}-${combo.name}-direct` && candidate.phase === finalPhase);
+    checkState(state, finalPhases[step], combo, name, step);
+    const ordinary = states.find((candidate) => candidate.name === `s${step}-${combo.name}-direct` && candidate.phase === finalPhases[step]);
     const withoutLoops = (text = '') => text.replace(/^(loops|循环)\|/, '');
     check(ordinary && withoutLoops(ordinary.texts) === withoutLoops(state.texts), `${name}: reduced final mechanism differs`);
     await page.close();
@@ -162,7 +162,7 @@ try {
     const page = await browser.tab(combo.tab), name = `s${step}-${combo.name}-deep`;
     await openBase(page, combo.lang);
     await page.goto(`${chapterUrl}?step=${step}`);
-    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '${finalPhase}'`);
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '${finalPhases[step]}'`);
     await page.evaluate(`(() => { const b = document.querySelector('button.deep'); if (b?.getAttribute('aria-expanded') !== 'true') b.click(); })()`);
     await sleep(250);
     const deep = await page.evaluate(`(() => {

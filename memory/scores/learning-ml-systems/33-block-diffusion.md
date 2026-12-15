@@ -8,6 +8,19 @@
 - 使用固定提交的 `.bot/out/ml189-audit.mjs` 重跑：**38 entries、230 stage states（含 6 reduced）＋16 deep states、192/192 visible-state checks、M=2、failures=[]**。固定 build **137 页**，目标 readability／deep／zh／英中 mobile 通过。
 - transcript 最终双跑均为 7 steps，SHA-256 同为 `c3197828843957320d994d011b4aa27ec3a7f9120e1f83a16d236aec06413d28`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1452-review/fixed-review.md`、`ml-audit-1610.log`。
 
+## 2026-12-15 ML-190 Step 2 与 Step 1→2→3 接缝：真实 dLLM 模块与逐相职责图（待协调固定复审）
+
+- **范围**：只改 Step 2 的配置、模块职责、手机布局和相邻 Step 3 接缝，不改 Steps 4–7、其他章、其他书或 `.bot/memory/`。ML-188／189 的未审内容保持原样；ML-188 回归按 Step 2 的新末相重跑，仍为零失败。
+- **机制闭环**：图上使用真实 `DllmConfig.block_size`，分别标出 `config.py` 的配置、`scheduler.py` 的调度、`schedule_batch.py` 的掩码初始化与缓存 ID 切除、`forward_batch_info.py` 的位置覆盖、`flashinfer_backend.py` 的当前块／缓存 KV 读取，以及 `tp_worker.py → algorithm/low_confidence.py` 的调用。双语 deep 明确固定源码树没有 `dllm/block_diffusion.py`。
+- **冷审整改**：独立 reviewer 首轮 **NO-GO**，指出位置行仍被称末行、手机箭头反向且悬空、cached-prompt 图例没有对象、末相成组揭示。修正后，手机始终保留两个 cached-prompt 对象，位置在第 5 相出现，三行模块图在第 6–8 相逐行出现；同一 reviewer 终审 **GO**。Step 2 **12/12、24/24、0 内容洞、0 个 DOM 最终显示洞**，Step 1→2→3 接缝通过。这是作者材料，不转成协调 verdict；真人儿童冷读和 PNG 目检未运行。
+- **定向矩阵**：`.bot/out/ml190-audit/report.json` 为 **35 entries、155 stage＋3 reduced＋8 deep states、120/120 visible mechanism transitions、M=2／S=0／F=0／X=0、failures=[]**，由 `.bot/out/ml190-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **10.222395833333332 CSS px**，手机 controls 最大底边 **841.546875 < 844**。探针另验路线顺序、两个 cached-prompt 对象、逐相模块数和失效的 deep 指针。
+- **硬门**：build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `1e87b851394933efec7229955697e8ce63bdab991313c9898de335579352efec`；Steps 2／3 readability 均 **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；本章英文及 Steps 2／3 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **边界**：代表图 `.bot/out/ml190-final/phone-zh/s2-final.png`，同目录有早相图，`.bot/out/ml190-audit/` 有第 0–8 相图。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 4325 dev server，轮末关闭。ML-190 保持开放，下一合格 P1 为 ML-191。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞（DOM 文本与几何） |
+|---|---:|---|---:|---:|---:|
+| 2 | 12 | 请求记住两个旧 token，但这次计算只拿到编号 0、1、2、3 的四个空格。 | 24 | 0 | 0 |
+
 ## 2026-12-15 ML-189 Steps 1／5：同一位置先 `selected`，再 `revealed`（待协调固定复审）
 
 - **范围**：只改 Steps 1／5 的选择与揭开状态、相邻接缝及双语出处，不改其他步、其他书或 `.bot/memory/`。共享构造顺序仍是 p1 → p3 → p0 → p2，cached-prefix 仍只属于 Step 2。

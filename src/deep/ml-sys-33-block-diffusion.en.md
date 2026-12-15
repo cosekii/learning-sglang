@@ -42,8 +42,9 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 
 - The full request record is `req.fill_ids = [p0,p1,mask_id × 4]`. Blue cards `p0` and `p1` are the cached prompt KV, already computed rather than new mask positions.
 - `schedule_batch.py:1291` evaluates `r.fill_ids[len(r.prefix_indices):]`. The cached prefix has length two, so `forward_batch.input_ids = [mask_id × 4]` contains only the current extend inputs. Four dashed cards appear one at a time; `mask_id` is an input placeholder rather than a grammar bitmask.
-- The scheduler's effective `chunked_prefill_size` is the block size, four. This does not mutate the server argument.
-- The final line gives `positions = range(0, 4) = [0,1,2,3]`. The override is block-local, not an absolute continuation after the two-token prompt.
+- `DllmConfig.block_size` is four in this constructed configuration. The scheduler uses that value as its effective `chunked_prefill_size`; it does not mutate the server argument.
+- The positions line gives `positions = range(0, 4) = [0,1,2,3]`. The override is block-local, not an absolute continuation after the two-token prompt.
+- The module map names the real owners. `config.py` holds the block settings, `scheduler.py` sets the chunk size, `schedule_batch.py` creates the masks and removes the cached IDs, and `forward_batch_info.py` supplies the positions. On the next steps, `flashinfer_backend.py` separates current-block and cached-KV reads, while `tp_worker.py` calls `algorithm/low_confidence.py` to select and reveal masks.
 
 ### Formula and symbols
 
@@ -65,13 +66,15 @@ The example starts after the prompt is cached, so one complete four-mask block i
 
 ### Background
 
-The request state initially appends `block_size` copies of `mask_id`. The scheduler sets its effective prefill chunk size to that same block size. The dLLM position override is assigned before ordinary extend metadata is used; it does not add the prompt length to `dllm_block_offset`.
+`DllmConfig` in `dllm/config.py` carries `block_size`, `mask_id` and the algorithm name. `Req.init_next_round_input` in `schedule_batch.py` appends `block_size` copies of `mask_id`, and `prepare_for_extend` later slices off the cached prefix. The dLLM position override in `forward_batch_info.py` is assigned before ordinary extend metadata is used; it does not add the prompt length to `dllm_block_offset`.
+
+The pinned tree has no `python/sglang/srt/dllm/block_diffusion.py`. Block diffusion is split across the modules named on the stage rather than one file with that name. `scheduler.py` sets `chunked_prefill_size = self.dllm_config.block_size`; `flashinfer_backend.py` uses ragged current-block attention together with paged cached-prefix attention; `tp_worker.py` dispatches to `self.dllm_algorithm.run`, which resolves to `algorithm/low_confidence.py` in this example.
 
 ### Next
 
 Step 3 compares attention inside this block with the cached-prefix attention.
 
-Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/managers/schedule_batch.py:688-691,764-812,1291`, `python/sglang/srt/managers/scheduler.py:454-462`, and `python/sglang/srt/model_executor/forward_batch_info.py:444-481`.
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/config.py:5-40`, `python/sglang/srt/managers/scheduler.py:291-292,454-462`, `python/sglang/srt/managers/schedule_batch.py:688-691,764-812,1286-1296,1856-1858,1924-1925`, `python/sglang/srt/model_executor/forward_batch_info.py:444-453`, `python/sglang/srt/layers/attention/flashinfer_backend.py:129,747-792`, `python/sglang/srt/managers/tp_worker.py:238-239,347-348,377-386`, and `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`.
 
 ## Step 3 · Bidirectional attention inside the block
 

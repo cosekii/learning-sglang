@@ -22,11 +22,11 @@
     caption: `The request keeps p0, p1 and four masks. This forward receives only the masks, using block-local positions 0–3.`,
     captionZh: `请求记录保留 p0、p1 和 4 个掩码。这次前向只接收掩码，块内位置是 0–3。`,
     title: 'Append one masked block', titleZh: '接上一个掩码块',
-    mobileTitle: 'Append 4 masks', mobileTitleZh: '接上 4 个掩码',
-    foot: 'Cached-prefix example · uncached first-chunk splitting not expanded.',
-    footZh: '已缓存前缀例 · 未展开首次未缓存分块。',
-    mobileFoot: 'Cached prefix · block-local positions.', mobileFootZh: '已缓存前缀 · 块局部位置。',
-    phaseCount: 6, desktopH: 650, phoneH: 820,
+    mobileTitle: 'Append 4 masks · constructed', mobileTitleZh: '构造 · 接上 4 个掩码',
+    foot: 'Constructed block_size = 4 · cached-prefix example · uncached first-chunk splitting not expanded.',
+    footZh: '构造 block_size = 4 · 已缓存前缀例 · 未展开首次未缓存分块。',
+    mobileFoot: '', mobileFootZh: '',
+    phaseCount: 9, desktopH: 650, phoneH: 266,
   }, {
     caption: `Inside one block, every position reads every other position. Earlier prompt KV stays readable.`,
     captionZh: `块内每个位置都能读其他位置。之前的 prompt KV 也能读取。`,
@@ -34,8 +34,8 @@
     mobileTitle: 'Block attention', mobileTitleZh: '块内 attention',
     foot: 'FlashInfer ragged extend · non-ragged configuration not expanded.',
     footZh: 'FlashInfer ragged extend · 未展开非 ragged 配置。',
-    mobileFoot: 'FlashInfer ragged path · current block only.', mobileFootZh: 'FlashInfer ragged 路径 · 只看当前块。',
-    phaseCount: 6, desktopH: 720, phoneH: 900,
+    mobileFoot: '', mobileFootZh: '',
+    phaseCount: 6, desktopH: 720, phoneH: 266,
   }, {
     caption: `One forward gives every masked position a candidate and its probability. These four rows are constructed.`,
     captionZh: `一次前向给每个掩码位置一个候选 token 和概率。这四行是构造值。`,
@@ -123,7 +123,7 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion && repeats(step)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
-      <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone && (step === 1 || step === 2) ? 22 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
 
       {#if step === 0}
         <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('1 pass = select, then reveal', '每次先选，再揭开') : t('LowConfidence = select one mask, then reveal its candidate', 'LowConfidence = 每次选一个掩码，再揭开它的候选')}</text>
@@ -157,58 +157,128 @@
       {/if}
 
       {#if step === 1}
-        <text x={phone ? 18 : 30} y="58" class="label">{t('chunked_prefill_size = block_size = 4', 'chunked_prefill_size = block_size = 4')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('mask_id = an input placeholder', 'mask_id = 输入占位符') : t('mask_id = an input placeholder, not a grammar mask', 'mask_id = 输入占位符，不是语法掩码')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached prompt KV', '已缓存 prompt KV')} <tspan fill="var(--muted)">■</tspan> {t('new mask input', '新掩码输入')}</text>
-        <text x={phone ? 18 : 30} y="150" class="small strong">req.fill_ids = [p0, p1, mask_id × 4]</text>
-        {#each D.promptTokens as token, index}
-          {@const x = phone ? 30 + index * 130 : 60 + index * 150}
-          <rect x={x} y="175" width={phone ? 110 : 120} height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={x + (phone ? 55 : 60)} y="218" text-anchor="middle" class="result">{token}</text>
-        {/each}
-        <text x={phone ? 30 : 360} y={phone ? 285 : 290} class="small strong">forward_batch.input_ids = [mask_id × 4]</text>
-        {#each D.positions as index}
-          {@const visible = phase >= index + 1}
-          {@const x = phone ? 30 + (index % 2) * 130 : 60 + index * 150}
-          {@const y = phone ? 320 + Math.floor(index / 2) * 130 : 330}
-          <g data-mask-input={index} opacity={visible ? 1 : 0} class="reveal">
-            <rect {x} {y} width={phone ? 110 : 120} height="82" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="4 3" />
-            <text x={x + (phone ? 55 : 60)} y={y + 34} text-anchor="middle" class="result">mask_id</text>
-            <text data-block-position={index} x={x + (phone ? 55 : 60)} y={y + 62} text-anchor="middle" class="tiny">position = {index}</text>
+        {#if phone}
+          <text x="18" y="42" class="label">DllmConfig.block_size = 4 → chunk = 4</text>
+          <text x="18" y="60" class="small">{t('mask_id = an input placeholder', 'mask_id = 输入占位符')}</text>
+          <text x="18" y="78" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached prompt KV', '已缓存 prompt KV')} <tspan fill="var(--muted)">■</tspan> {t('new mask input', '新掩码输入')}</text>
+          <text x="18" y="96" class="small strong">req.fill_ids = [p0, p1, mask_id × 4]</text>
+          <text x="18" y="114" class="small strong">forward_batch.input_ids = [mask_id × 4]</text>
+          {#each [
+            { role: 'config', file: 'config.py', job: t('block settings', '块的设置') },
+            { role: 'scheduler', file: 'scheduler.py', job: t('chunk = 4', '分块大小 = 4') },
+            { role: 'schedule-batch', file: 'schedule_batch.py', job: t('add masks · drop p0,p1', '加掩码 · 去掉 p0,p1') },
+            { role: 'forward-batch', file: 'forward_batch_info.py', job: t('positions', '位置编号') },
+            { role: 'flashinfer', file: 'flashinfer_backend.py', job: t('block + cached KV reads', '读取当前块和缓存 KV') },
+            { role: 'algorithm', file: 'tp_worker.py →', job: 'algorithm/low_confidence.py' },
+          ] as item, index}
+            {@const x = 14 + (index % 2) * 138}
+            {@const y = 126 + Math.floor(index / 2) * 28}
+            <g data-dllm-module={item.role} opacity={phase >= 6 + Math.floor(index / 2) ? 1 : 0} class="reveal">
+              <rect {x} {y} width="134" height="26" rx="4" fill="var(--panel)" stroke="var(--line)" />
+              <text x={x + 4} y={y + 10} class="module">{item.file}</text>
+              <text x={x + 4} y={y + 23} class={item.role === 'algorithm' ? 'module module-path' : 'module'}>{item.job}</text>
+            </g>
+          {/each}
+          {#each Array(6) as _, index}
+            {@const prompt = index < 2}
+            {@const position = index - 2}
+            {@const x = 18 + index * 45}
+            <g data-mask-input={prompt ? undefined : position} opacity={prompt || phase >= position + 1 ? 1 : 0} class="reveal">
+              <rect {x} y="216" width="42" height="24" rx="4" fill={prompt ? 'var(--accent-soft)' : 'var(--panel)'} stroke={prompt ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={prompt ? undefined : '4 3'} />
+              <text data-block-position={prompt ? undefined : position} x={x + 21} y="232" text-anchor="middle" class="tiny">{prompt ? D.promptTokens[index] : `p${position}`}</text>
+            </g>
+          {/each}
+          <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+            <text x={W / 2} y="256" text-anchor="middle" class="result">positions = range(0, 4) = [0, 1, 2, 3]</text>
           </g>
-        {/each}
-        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 625 : 500} text-anchor="middle" class="result">positions = range(0, 4) = [0, 1, 2, 3]</text>
-          <text x={W / 2} y={phone ? 660 : 540} text-anchor="middle" class="small">{t('The override is block-local, not prompt-length absolute.', '覆盖值是块局部编号，不是按 prompt 长度续排。')}</text>
-        </g>
+        {:else}
+          <text x="30" y="58" class="label">DllmConfig.block_size = 4 → chunked_prefill_size = 4</text>
+          <text x="30" y="86" class="small">{t('mask_id = an input placeholder, not a grammar mask', 'mask_id = 输入占位符，不是语法掩码')}</text>
+          <text x="30" y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached prompt KV', '已缓存 prompt KV')} <tspan fill="var(--muted)">■</tspan> {t('new mask input', '新掩码输入')}</text>
+          <text x="30" y="150" class="small strong">req.fill_ids = [p0, p1, mask_id × 4]</text>
+          {#each D.promptTokens as token, index}
+            {@const x = 60 + index * 150}
+            <rect {x} y="175" width="120" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={x + 60} y="218" text-anchor="middle" class="result">{token}</text>
+          {/each}
+          <text x="360" y="290" class="small strong">forward_batch.input_ids = [mask_id × 4]</text>
+          {#each D.positions as index}
+            {@const visible = phase >= index + 1}
+            {@const x = 60 + index * 150}
+            <g data-mask-input={index} opacity={visible ? 1 : 0} class="reveal">
+              <rect {x} y="330" width="120" height="82" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-dasharray="4 3" />
+              <text x={x + 60} y="364" text-anchor="middle" class="result">mask_id</text>
+              <text data-block-position={index} x={x + 60} y="392" text-anchor="middle" class="tiny">position = {index}</text>
+            </g>
+          {/each}
+          <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+            <text x={W / 2} y="490" text-anchor="middle" class="result">positions = range(0, 4) = [0, 1, 2, 3]</text>
+            <text x={W / 2} y="520" text-anchor="middle" class="small">{t('The override is block-local, not prompt-length absolute.', '覆盖值是块局部编号，不是按 prompt 长度续排。')}</text>
+            <g opacity={phase >= 6 ? 1 : 0} class="reveal">
+              <text data-dllm-module="config scheduler" x={W / 2} y="550" text-anchor="middle" class="small">{t('config.py: DllmConfig = block settings · scheduler.py: chunk = 4', 'config.py：DllmConfig = 块的设置 · scheduler.py：分块大小 = 4')}</text>
+            </g>
+            <g opacity={phase >= 7 ? 1 : 0} class="reveal">
+              <text data-dllm-module="schedule-batch forward-batch" x={W / 2} y="580" text-anchor="middle" class="small">{t('schedule_batch.py: add masks + drop cached IDs · forward_batch_info.py: positions', 'schedule_batch.py：加掩码，去掉缓存 ID · forward_batch_info.py：位置编号')}</text>
+            </g>
+            <g opacity={phase >= 8 ? 1 : 0} class="reveal">
+              <text data-dllm-module="flashinfer algorithm" x={W / 2} y="615" text-anchor="middle" class="small">{t('flashinfer_backend.py: block + cached KV reads · tp_worker.py → algorithm/low_confidence.py', 'flashinfer_backend.py：读取当前块和缓存 KV · tp_worker.py → algorithm/low_confidence.py')}</text>
+            </g>
+          </g>
+        {/if}
       {/if}
 
       {#if step === 2}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('FlashInfer ragged · bidirectional block', 'FlashInfer ragged · 块内双向') : t('FlashInfer ragged extend · ENCODER_ONLY makes the current block bidirectional', 'FlashInfer ragged extend · ENCODER_ONLY 让当前块双向可见')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('Cached prompt is read separately', '已缓存 prompt 分开读取') : t('Cached prompt is read separately · no later-block queries or KV indices', '已缓存 prompt 分开读取 · 没有后续块的 query 或 KV 索引')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('readable by the current query', '当前 query 可读')} <tspan fill="var(--muted)">■</tspan> {t('not supplied', '未提供')}</text>
-        <text x={phone ? 30 : 130} y="150" class="tiny strong">{t('CACHED KV', '缓存 KV')}</text>
-        <text x={phone ? 106 : 290} y="150" class="tiny strong">{t('CURRENT BLOCK', '当前块')}</text>
-        {#each [...D.promptTokens, ...D.positions.map((index) => `p${index}`)] as token, column}
-          {@const x = (phone ? 60 : 130) + column * (phone ? 38 : 80)}
-          <text x={x + (phone ? 17 : 35)} y="180" text-anchor="middle" class="tiny">{token}</text>
-        {/each}
-        {#each D.positions as row}
-          {@const visible = phase >= row + 1}
-          {@const y = (phone ? 205 : 205) + row * (phone ? 70 : 75)}
-          <g data-attention-row={row} opacity={visible ? 1 : 0} class="reveal">
-            <text x={phone ? 30 : 80} y={y + 35} class="tiny strong">q{row}</text>
-            {#each Array(6) as _, column}
-              {@const x = (phone ? 60 : 130) + column * (phone ? 38 : 80)}
-              <rect data-attention-cell={`${row}-${column}`} {x} {y} width={phone ? 34 : 72} height={phone ? 58 : 62} rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-            {/each}
+        {#if phone}
+          <text x="18" y="42" class="label">{t('FlashInfer ragged · bidirectional block', 'FlashInfer ragged · 块内双向')}</text>
+          <text x="18" y="60" class="small">{t('Cached prompt is read separately', '已缓存 prompt 分开读取')}</text>
+          <text x="18" y="78" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('readable by the current query', '当前 query 可读')} <tspan fill="var(--muted)">■</tspan> {t('not supplied', '未提供')}</text>
+          <text x="30" y="98" class="tiny strong">{t('CACHED KV', '缓存 KV')}</text>
+          <text x="142" y="98" class="tiny strong">{t('CURRENT BLOCK', '当前块')}</text>
+          {#each [...D.promptTokens, ...D.positions.map((index) => `p${index}`)] as token, column}
+            {@const x = 60 + column * 38}
+            <text x={x + 17} y="116" text-anchor="middle" class="tiny">{token}</text>
+          {/each}
+          {#each D.positions as row}
+            {@const visible = phase >= row + 1}
+            {@const y = 126 + row * 30}
+            <g data-attention-row={row} opacity={visible ? 1 : 0} class="reveal">
+              <text x="30" y={y + 17} class="tiny strong">q{row}</text>
+              {#each Array(6) as _, column}
+                {@const x = 60 + column * 38}
+                <rect data-attention-cell={`${row}-${column}`} {x} {y} width="34" height="24" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+              {/each}
+            </g>
+          {/each}
+          <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+            <text x={W / 2} y="258" text-anchor="middle" class="result">4 × (2 + 4) = 24 {t('readable cells', '个可读格')}</text>
           </g>
-        {/each}
-        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 555 : 545} text-anchor="middle" class="result">4 × (2 + 4) = 24 {t('readable cells', '个可读格')}</text>
-          <text x={W / 2} y={phone ? 590 : 580} text-anchor="middle" class="small">{t('A full rectangle, not a left-to-right triangle.', '完整矩形，不是从左到右的三角形。')}</text>
-          <text x={W / 2} y={phone ? 640 : 630} text-anchor="middle" class="tiny">{t('Later blocks are not inputs to this forward.', '后续块不是这次前向的输入。')}</text>
-        </g>
+        {:else}
+          <text x="30" y="58" class="label">{t('FlashInfer ragged extend · ENCODER_ONLY makes the current block bidirectional', 'FlashInfer ragged extend · ENCODER_ONLY 让当前块双向可见')}</text>
+          <text x="30" y="86" class="small">{t('Cached prompt is read separately · no later-block queries or KV indices', '已缓存 prompt 分开读取 · 没有后续块的 query 或 KV 索引')}</text>
+          <text x="30" y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('readable by the current query', '当前 query 可读')} <tspan fill="var(--muted)">■</tspan> {t('not supplied', '未提供')}</text>
+          <text x="130" y="150" class="tiny strong">{t('CACHED KV', '缓存 KV')}</text>
+          <text x="290" y="150" class="tiny strong">{t('CURRENT BLOCK', '当前块')}</text>
+          {#each [...D.promptTokens, ...D.positions.map((index) => `p${index}`)] as token, column}
+            {@const x = 130 + column * 80}
+            <text x={x + 35} y="180" text-anchor="middle" class="tiny">{token}</text>
+          {/each}
+          {#each D.positions as row}
+            {@const visible = phase >= row + 1}
+            {@const y = 205 + row * 75}
+            <g data-attention-row={row} opacity={visible ? 1 : 0} class="reveal">
+              <text x="80" y={y + 35} class="tiny strong">q{row}</text>
+              {#each Array(6) as _, column}
+                {@const x = 130 + column * 80}
+                <rect data-attention-cell={`${row}-${column}`} {x} {y} width="72" height="62" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+              {/each}
+            </g>
+          {/each}
+          <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+            <text x={W / 2} y="545" text-anchor="middle" class="result">4 × (2 + 4) = 24 {t('readable cells', '个可读格')}</text>
+            <text x={W / 2} y="580" text-anchor="middle" class="small">{t('A full rectangle, not a left-to-right triangle.', '完整矩形，不是从左到右的三角形。')}</text>
+            <text x={W / 2} y="630" text-anchor="middle" class="tiny">{t('Later blocks are not inputs to this forward.', '后续块不是这次前向的输入。')}</text>
+          </g>
+        {/if}
       {/if}
 
       {#if step === 3}
@@ -403,5 +473,7 @@
     .label, .small { font-size: 11px; }
     .tiny { font-size: 11px; }
     .result { font-size: 13px; }
+    .module { font-size: 10px; fill: var(--fg); }
+    .module-path { font-size: 9.5px; }
   }
 </style>

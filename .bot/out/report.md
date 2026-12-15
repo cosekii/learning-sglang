@@ -14,6 +14,21 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/omni20-audit/s4-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一合格 P1 为 Omni-148 Step 10；本地页 `http://localhost:4938/learning-sglang/omni/ch/20-realtime-session-close/?step=4`（server 轮末关闭）。
 
+## lane k2 · 2026-12-15 08:30 · ML-190 Ch.33 Step 2：真实 dLLM 模块与逐相职责图
+
+- **起点与范围**：HEAD＝`29302127`，工作树干净。ML-188／189 已推未审，保持原样；接续上一轮 k2 报告取 **ML-190**。只改 Ch.33 Step 2、Step 1→2→3 接缝及双语出处，不改 Steps 4–7、其他章、其他书或 `.bot/memory/`。类型为「修旧」，ML-190 保持开放，下一合格 P1 为 ML-191。
+- **真实模块与配置**：固定 `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 没有 `python/sglang/srt/dllm/block_diffusion.py`，该 raw URL 返回 404。舞台和双语 deep 改为真实 `DllmConfig.block_size` 及职责图：`config.py` 保存配置，`scheduler.py` 设置分块，`schedule_batch.py` 初始化掩码并去掉缓存 ID，`forward_batch_info.py` 生成块局部位置，`flashinfer_backend.py` 分开读取当前块和缓存 KV，`tp_worker.py` 调用 `algorithm/low_confidence.py`。逐行出处已回查固定源码。
+- **冷审整改**：独立 reviewer 首轮 **NO-GO**，指出位置行误称末行、手机箭头反向且悬空、cached-prompt 图例没有对象、末相成组揭示。修正后，手机保留两个 cached-prompt 对象和同一组掩码，位置在第 5 相出现，三行模块图在第 6–8 相逐行出现。相同 reviewer 终审 **GO**，Step 2 **12/12、24/24、0 内容洞、0 个 DOM 最终显示洞**，接缝通过。这是作者材料，不转成协调 verdict；真人儿童冷读和 PNG 目检未运行。
+- **定向矩阵**：`.bot/out/ml190-audit/report.json` 为 **35 entries、155 stage＋3 reduced＋8 deep states、120/120 visible mechanism transitions、M=2／S=0／F=0／X=0、failures=[]**，由 `.bot/out/ml190-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **10.222395833333332 CSS px**，手机 controls 最大底边 **841.546875 < 844**。探针覆盖路线顺序、图例对象、逐相模块数、文字几何和失效 deep 指针。ML-188 回归按新末相重跑为 **158 stage＋6 reduced＋16 deep states、failures=[]**；ML-189 既有回归仍为零失败。
+- **硬门**：build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `1e87b851394933efec7229955697e8ce63bdab991313c9898de335579352efec`；Steps 2／3 readability 均 **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；本章英文及 Steps 2／3 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml190-final/phone-zh/s2-final.png`，同目录有早相图，`.bot/out/ml190-audit/` 有第 0–8 相图。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4325 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-190 的 Ch.33 Step 2，以真实 `DllmConfig` 和六个模块职责取代不存在的单一文件路径。
+独立 reviewer 初审四处洞已修，终审 GO，12/12、24/24、0＋0 洞，Step 1→2→3 接缝通过，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；155 组舞台、3 reduced、8 drawer 零失败。
+截图 `.bot/out/ml190-final/phone-zh/s2-final.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一合格 P1 为 ML-191；本地页 `http://localhost:4325/learning-sglang/ml-sys/ch/33-block-diffusion/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-15 06:35 · Omni-146 Ch.20 Step 3：逐个发出关闭终态，再关闭 socket
 
 - **起点与范围**：HEAD＝`e8669703`，工作树干净。按上一轮 k1 报告取 **Omni-146**，只改 Ch.20 Step 3 与 Step 2→3→4 接缝，不改 Step 4 的 Omni-147、其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`；`ready:true` 只用于 scoped 检查，生成索引已恢复。改动为本章组件、定向审计、生成 transcript、评分卡和本报告；既有双语 deep 与 MDX 的顺序和出处已经正确，无需改写。类型为「修旧」，Omni-146 保持开放，下一合格 P1 为 Omni-147。

@@ -42,8 +42,9 @@ $$F=4+1=5$$
 
 - 完整请求记录是 `req.fill_ids = [p0,p1,mask_id × 4]`。蓝卡 `p0`、`p1` 是已缓存的 prompt KV，已经算过，不是新的掩码位置。
 - `schedule_batch.py:1291` 执行 `r.fill_ids[len(r.prefix_indices):]`。已缓存前缀长度是 2，所以 `forward_batch.input_ids = [mask_id × 4]` 只含当前 extend 输入。四张虚线卡依次出现；`mask_id` 是输入占位符，不是语法里的 bitmask。
-- scheduler 实际使用的 `chunked_prefill_size` 等于块大小 4，不会改写 server 参数本身。
-- 末行给出 `positions = range(0, 4) = [0,1,2,3]`。这是块局部覆盖值，不是从两个 prompt token 后继续编号的绝对位置。
+- 本构造配置里的 `DllmConfig.block_size` 是 4。scheduler 把这个值用作实际 `chunked_prefill_size`，不会改写 server 参数本身。
+- 位置行给出 `positions = range(0, 4) = [0,1,2,3]`。这是块局部覆盖值，不是从两个 prompt token 后继续编号的绝对位置。
+- 模块图标出真实职责。`config.py` 保存块的设置，`scheduler.py` 设置分块大小，`schedule_batch.py` 创建掩码并去掉缓存 ID，`forward_batch_info.py` 提供位置编号。接下来的步骤里，`flashinfer_backend.py` 分开读取当前块和缓存 KV，`tp_worker.py` 调用 `algorithm/low_confidence.py` 选择并揭开掩码。
 
 ### 公式与符号
 
@@ -65,13 +66,15 @@ $$\mathrm{positions}=\{0,1,2,3\}$$
 
 ### 背景
 
-请求状态先追加 `block_size` 份 `mask_id`，scheduler 再把实际 prefill 分块大小设为同一个块大小。dLLM 的 position 覆盖值先于普通 extend 元数据生效，不会把 prompt 长度加到 `dllm_block_offset` 上。
+`dllm/config.py` 的 `DllmConfig` 保存 `block_size`、`mask_id` 和算法名。`schedule_batch.py` 的 `Req.init_next_round_input` 先追加 `block_size` 份 `mask_id`，`prepare_for_extend` 随后切掉已缓存前缀。`forward_batch_info.py` 的 dLLM position 覆盖值先于普通 extend 元数据生效，不会把 prompt 长度加到 `dllm_block_offset` 上。
+
+固定源码树里没有 `python/sglang/srt/dllm/block_diffusion.py`。block diffusion 由图上这些真实模块分工完成，不是一个同名文件。`scheduler.py` 设置 `chunked_prefill_size = self.dllm_config.block_size`；`flashinfer_backend.py` 用 ragged 当前块 attention 加 paged 已缓存前缀 attention；`tp_worker.py` 调用 `self.dllm_algorithm.run`，本例会解析到 `algorithm/low_confidence.py`。
 
 ### 接下来
 
 第 3 步对照当前块内部的 attention 与已缓存前缀的 attention。
 
-来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/managers/schedule_batch.py:688-691,764-812,1291`、`python/sglang/srt/managers/scheduler.py:454-462` 和 `python/sglang/srt/model_executor/forward_batch_info.py:444-481`。
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/config.py:5-40`、`python/sglang/srt/managers/scheduler.py:291-292,454-462`、`python/sglang/srt/managers/schedule_batch.py:688-691,764-812,1286-1296,1856-1858,1924-1925`、`python/sglang/srt/model_executor/forward_batch_info.py:444-453`、`python/sglang/srt/layers/attention/flashinfer_backend.py:129,747-792`、`python/sglang/srt/managers/tp_worker.py:238-239,347-348,377-386` 和 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`。
 
 ## 第 3 步 · 块内双向 attention
 
