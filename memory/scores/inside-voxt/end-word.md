@@ -82,3 +82,12 @@
 - 七组 direct／previous／reduced 机制 case 与 phase 0–5 序列通过，`failures=[]`；Step 4 deep 中英 360／390／430 px 六组抽屉检查通过，无横向溢出，焦点与 Escape 返回正常。本节取代上面 Step 4 的 deep drawer `unrun` 记录；Steps 1–3 旧视觉证据仍未补。
 - `voxt-supplement/report.json` 的十二个英中 360／390／430 px 手机 case 全部把 caption 与 controls 放到 844 px 首屏之后。中文 390 的 caption／controls top 分别为 **1156.03125／1149.640625**，中文 430 分别为 **1260.03125／1253.640625**。主线程实读中文 390 首屏图，确认看不到 caption 和播放控制，故最终显示洞为 1。
 - 本节有协调主线程的 DOM 与截图证据，取代上面 Step 4 的 #4／#5、R6 `unrun`：#4 通过，#5 因首屏纵向阅读断裂不通过，R6 记 **1/2**。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。
+
+## 2026-12-15 d · Voxt-207 Step 4 手机首屏修复（本轮提交）
+
+**更新：上面 `f19be453` 节的 Voxt-207 手机首屏 NO-GO 已修复；内容子项仍是已关闭的 Voxt-164。** 协调异步复审判定；本节记录作者材料与硬门。
+
+- 改动（教程源码）：Step 4 手机 `viewBox` 360×330、两张卡左右并排、手机字号 12／13 px、脚注 H-30／H-10；Step 2 桌面 `.detail/.mono/.verdict/.footnote` 11→12 px、脚注 H-32／H-12（修掉 9.79 CSS px 与脚注重叠）。
+- 硬门（临时把 `src/voxt/chapters.ts:42` 置 `ready:true` 跑完恢复 `false`，最终树已复核）：`npm run build` **137 页**；`BOOK=voxt ONLY=28 npm run transcript` 双跑同 md5 **`6dc208ae00ef068761535c016b785773`**、4 步 0 flag；`BOOK=voxt ONLY=28 npm run mobile` 与 `STEP=4 LANG=zh` 均 **no layout breaks at 360, 390, 430 px**；`BOOK=voxt node scripts/deep-check.mjs 28` → `ok voxt end-word (4 steps)`；`BOOK=voxt ONLY=28 BASE=… node scripts/zh-check.mjs` → `ok end-word (4 steps)`、`all clear`；`BOOK=voxt ONLY=28 STEP=4 npm run readability` → 0 mechanical problem。
+- 探针：`voxt207-probe.mjs` 轮询 counter `04 / 04`、step 3、phase 5，英中 × 360/390/430 × 直接/上一步 = **12/12**，四个终值齐全、0 出界 0 重叠、caption 不裁、controls 首屏（390 中 792.41、430 英 820.95），字 ≥10；`voxt207-audit.mjs` **20/20** 且 `settled` 全 true，`NEGATIVE=1` 时 20/20 `not settled` 退出 1；`end-word-audit.mjs` 手机坐标改新位置后 **7/7**、`report.json` 绿，`NEGATIVE=1` 退出 1、6 例失败。
+- 边界：本模型无图像输入，PNG 未目检；真实儿童冷读、真实 Voxt 未跑。Voxt-207 是否关闭交协调复审。

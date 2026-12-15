@@ -12,6 +12,7 @@ const base = (process.argv[2] ?? 'http://localhost:4336/learning-sglang').replac
 const outDir = '.bot/out/voxt207-evidence';
 mkdirSync(outDir, { recursive: true });
 const VIEW = 844;
+const NEGATIVE = process.env.NEGATIVE === '1'; // negative control: force a wrong target so nothing settles
 const POS = { stream: [70, 138], retry: [70, 162], setting: [196, 132], batch: [196, 204] };
 
 const META = `(() => {
@@ -70,15 +71,18 @@ const run = async ({ w, h, mobile, lang, step, shot }) => {
   await page.evaluate(`localStorage.setItem('lang','${lang}')`);
   await page.goto(url);
   let meta = null;
-  for (let i = 0; i < 220; i++) {
+  let settled = false;
+  const wantStep = NEGATIVE ? 99 : step - 1;
+  for (let i = 0; i < 160; i++) {
     meta = await page.evaluate(META);
-    if (meta && meta.step === step - 1 && meta.phase === meta.finalPhase && new RegExp(`0?${step}\\s*/\\s*0?4`).test(meta.counter)) break;
+    const c = (meta?.counter.match(/\d+/g) || []).map(Number);
+    if (meta && meta.step === wantStep && meta.phase === meta.finalPhase && c.length === 2 && c[0] === step && c[1] === 4) { settled = true; break; }
     await sleep(60);
   }
   const m = await page.evaluate(MEASURE(mobile));
   if (shot) writeFileSync(`${outDir}/${shot}.png`, await page.screenshot());
   const problems = [];
-  if (!meta) problems.push('no settled state');
+  if (!settled) problems.push(`not settled: want step ${wantStep} at final phase and counter ${step} / 4, got step ${meta?.step} phase ${meta?.phase} (final ${meta?.finalPhase}) counter ${JSON.stringify(meta?.counter)}`);
   if (!m) problems.push('no stage');
   if (m) {
     if (m.over.length) problems.push(`svg text past edge x${m.over.length}: ${JSON.stringify(m.over[0])}`);
@@ -94,8 +98,8 @@ const run = async ({ w, h, mobile, lang, step, shot }) => {
     }
   }
   if (problems.length) failures.push({ id, problems });
-  cases.push({ id, step, lang, width: w, mobile, phase: meta?.phase ?? null, captionTop: m?.caption?.top ?? null, controlsBottom: m?.controls?.bottom ?? null, stageH: m?.canvas?.height ?? null, fontMin: m?.small?.[0]?.size ?? null, problems });
-  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${id}  phase=${meta?.phase ?? '?'}  ctlBottom=${m?.controls?.bottom}  ${problems.length ? problems.join(' · ') : ''}`);
+  cases.push({ id, step, lang, width: w, mobile, settled, phase: meta?.phase ?? null, captionTop: m?.caption?.top ?? null, controlsBottom: m?.controls?.bottom ?? null, stageH: m?.canvas?.height ?? null, fontMin: m?.small?.[0]?.size ?? null, problems });
+  console.log(`${problems.length ? 'FAIL' : 'ok  '} ${id}  settled=${settled} phase=${meta?.phase ?? '?'}  ctlBottom=${m?.controls?.bottom}  ${problems.length ? problems.join(' · ') : ''}`);
   await page.close();
 };
 
