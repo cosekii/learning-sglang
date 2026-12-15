@@ -155,9 +155,8 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 
 ### On the stage
 
-- The orange card is this pass's winner. Blue cards were replaced in earlier passes; grey cards are still masks.
-- Each pass writes one candidate into its own position. The constructed sequence is p1 with `EOS`, p3 with `C`, p0 with `A`, then p2 with `B`.
-- The four winner probabilities belong to four separate constructed forwards. They are not a frozen ranking computed once and reused.
+- Each pass first marks one mask orange as `selected`. Its input is still `mask_id`; `topk` has chosen the position but has not written it yet. The next phase turns that same card blue as `revealed`, writes its candidate and removes the position from later `topk` choices. Grey cards remain masked candidates.
+- The constructed sequence is p1 with `EOS`, p3 with `C`, p0 with `A`, then p2 with `B`. The winner probabilities belong to separate constructed forwards, not a frozen ranking computed once and reused.
 - Selection order differs from position order. After all four replacements, the block by position is `[A, EOS, B, C]`.
 
 ### Formula and symbols

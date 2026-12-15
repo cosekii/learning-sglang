@@ -13,6 +13,21 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/omni20-audit/s3-zh-390-direct-p5.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一合格 P1 为 Omni-147；本地页 `http://localhost:4937/learning-sglang/omni/ch/20-realtime-session-close/?step=3`（server 轮末关闭）。
 
+## lane k2 · 2026-12-15 06:35 · ML-189 Ch.33 Steps 1／5：同一位置先选择，再揭开
+
+- **起点与范围**：HEAD＝`e8669703`，工作树干净。ML-183／184／185 已推未审，保持原样；接续上一轮 k2 报告取 **ML-189**。只改 Ch.33 Steps 1／5、相邻接缝及双语出处，不改其他步、其他书或 `.bot/memory/`。类型为「修旧」，ML-189 保持开放，下一单元 ML-190。
+- **同一记录的两个状态**：两步共享 `DIFFUSION_UNMASK_ORDER = [1,3,0,2]`。`selected` 表示 `topk` 已选当前掩码，卡片仍保留 `mask_id`；下一相，同一卡片变成 `revealed`，写入候选并退出后续 `topk`。Step 1 已推 `b5ecb61a`，Step 5 再在下一次前向只重算剩余掩码，不把 p1、p3、p0、p2 混成随机猜测或 cached-prefix 路线。
+- **独立冷审**：general reviewer 按 `sequential: all previous ready chapters + current transcript` 终审 **GO**，Steps 1／5 各 **12/12、24/24、0 内容洞、0 最终显示洞（DOM）**，Step 1→2 与 Step 4→5→6 接缝通过。R1 分别是「每次先选一个空格，再公开它的候选；四次选择后，再跑一次完整块」「已选的位置先保留空格，写入候选后退出下一次选择，其余空格在下一次前向重算」。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml189-audit/report.json` 为 **38 entries、224 ordinary stage＋6 reduced＋16 deep states、192/192 visible mechanism transitions、M=2／S=0／F=0／X=0、failures=[]**，由 `.bot/out/ml189-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430、direct／keyboard、reduced motion 和双语抽屉；最低可见 SVG 字 **11.2984375 CSS px**。初版探针的 `\s` 转义和中文预期有误，修正后完整重跑；这些探针失败不记教程 finding。
+- **硬门**：build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `c3197828843957320d994d011b4aa27ec3a7f9120e1f83a16d236aec06413d28`；Steps 1／5 readability 均 **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；本章英文及两步中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml189-audit/s5-zh-390-direct-p12.png`，同目录有两步英文桌面和中文 390px 的逐相图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。既有手机长页不是本单元修复对象，纵向预算未记为已验收。真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4886 dev server，轮末关闭。Step 1 已推 `b5ecb61a`；Step 5、评分卡和本报告随收尾提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-189 的 Ch.33 Steps 1／5，同一卡片先 `selected` 后 `revealed`，揭开即退出后续 `topk`。
+独立 reviewer 终审 GO，两步均 12/12、24/24、0＋0 洞，接缝通过，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；224 ordinary、6 reduced、16 drawer 零失败。
+截图 `.bot/out/ml189-audit/s5-zh-390-direct-p12.png`；PNG 目检和真实儿童冷读未跑，既有手机纵向预算未验收。
+本提交推 `origin/tutorials`，下一单元 ML-190；本地页 `http://localhost:4886/learning-sglang/ml-sys/ch/33-block-diffusion/?step=5`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-15 06:00 · ML-188 Ch.33 Steps 2／7：当前 extend 输入决定 `start = 0`
 
 - **起点与范围**：HEAD＝`783cb930`，工作树干净。按主人指定取 **ML-188**。缺陷实际落在 Ch.33 Step 2 的输入记录和 Step 7 的 `start`，不是 Step 1 的前向计数；只改这两步、相邻接缝及双语出处，不改其他章、其他书或 `.bot/memory/`。ML-183／184／185 已推未审，保持原样。类型为「修旧」，ML-188 保持开放，下一单元 ML-189。

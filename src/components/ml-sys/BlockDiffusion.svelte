@@ -46,14 +46,14 @@
     mobileFoot: 'Constructed values · not model output.', mobileFootZh: '构造值 · 不是模型输出。',
     phaseCount: 5, desktopH: 700, phoneH: 900,
   }, {
-    caption: `Each selection pass unmasks one position: the current highest confidence. The next forward recomputes the rest.`,
-    captionZh: `每次选择前向只揭开当前置信度最高的位置。下一次前向会重算其余位置。`,
+    caption: `Each pass selects one mask, then writes its candidate. Revealed positions leave the next choice; the next forward recomputes the rest.`,
+    captionZh: `每次先选一个掩码，再写入它的候选。已揭开的位置退出后续选择，下一次前向重算其余位置。`,
     title: 'Unmask one, then recompute', titleZh: '揭开一个，再重算',
     mobileTitle: 'One winner per pass', mobileTitleZh: '每次只选一个',
-    foot: 'Constructed per-pass winners · unshown probabilities change after every forward.',
-    footZh: '构造的逐次胜出者 · 未展示的概率在每次前向后改变。',
-    mobileFoot: 'Four separate forwards · values recomputed.', mobileFootZh: '四次独立前向 · 数值重算。',
-    phaseCount: 9, desktopH: 720, phoneH: 900,
+    foot: 'Constructed per-pass winners · selected and revealed are separate states.',
+    footZh: '构造的逐次胜出者 · 已选与已揭开是两个不同状态。',
+    mobileFoot: 'Four forwards · values recomputed.', mobileFootZh: '四次独立前向 · 数值重算。',
+    phaseCount: 13, desktopH: 720, phoneH: 900,
   }, {
     caption: `Every attention layer reuses the same four KV slots. New values replace the old ones.`,
     captionZh: `每层 attention 都复用同样四个 KV 槽。新值覆盖旧值。`,
@@ -238,42 +238,48 @@
       {/if}
 
       {#if step === 4}
-        <text x={phone ? 18 : 30} y="58" class="label">{t('topk(confidence, k=1) = one current winner', 'topk(confidence, k=1) = 只选一个当前胜出者')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('Every pass computes new values', '每次前向都计算新值') : t('The next forward computes new logits and confidence', '下一次前向重新计算 logits 和置信度')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--gen)">■</tspan> {t('current winner', '本次胜出')} <tspan fill="var(--accent)">■</tspan> {t('already unmasked', '已经揭开')} <tspan fill="var(--muted)">■</tspan> {t('still masked', '仍是掩码')}</text>
-        {@const values = F[Math.min(Math.floor(phase / 2), F.length - 1)]}
+        <text x={phone ? 18 : 30} y="58" class="label">{t('topk(confidence, k=1) = select one current mask', 'topk(confidence, k=1) = 选一个当前掩码')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('selected = chosen, not written', 'selected = 已选，尚未写入') : t('selected = chosen, not written · revealed = written, leaves later topk', 'selected = 已选尚未写入 · revealed = 已写入，退出后续 topk')}</text>
+        {#if phone}<text x="18" y="110" class="small">{t('revealed = written · leaves later topk', 'revealed = 已写入 · 退出后续 topk')}</text>{/if}
+        <text x={phone ? 18 : 30} y={phone ? 134 : 114} class="tiny"><tspan fill="var(--gen)">■</tspan> {t('selected', '已选')} <tspan fill="var(--accent)">■</tspan> {t('revealed', '已揭开')} <tspan fill="var(--muted)">■</tspan> {t('still masked', '仍是掩码')}</text>
+        {@const values = F[Math.min(Math.floor(phase / 3), F.length - 1)]}
         {#if phase === 0}
           <text x={W / 2} y="155" text-anchor="middle" class="small strong">{t('FORWARD 1 · candidates before the first choice', '第 1 次前向 · 首次选择前的候选')}</text>
-        {:else if phase < 8 && phase % 2 === 1}
-          {@const rank = (phase - 1) / 2}
+        {:else if phase < 12 && phase % 3 === 1}
+          {@const rank = (phase - 1) / 3}
           {@const selected = U[rank]}
-          <text data-pass-winner x={W / 2} y="155" text-anchor="middle" class="small strong">PASS {rank + 1} · p{selected} · {D.candidateTokens[selected]} · {values.confidence[selected].toFixed(2)}</text>
-        {:else if phase < 8}
-          <text data-recompute x={W / 2} y="155" text-anchor="middle" class="small strong">{t('NEXT FORWARD · surviving values recomputed', '下一次前向 · 重算剩余位置的值')}</text>
+          <text data-pass-winner x={W / 2} y="155" text-anchor="middle" class="small strong">PASS {rank + 1} · SELECT p{selected} · {values.candidateTokens[selected]} · {values.confidence[selected].toFixed(2)}</text>
+        {:else if phase < 12 && phase % 3 === 2}
+          {@const rank = (phase - 2) / 3}
+          {@const selected = U[rank]}
+          <text data-reveal x={W / 2} y="155" text-anchor="middle" class="small strong">PASS {rank + 1} · REVEAL p{selected} = {D.candidateTokens[selected]} · {t('leaves later topk', '退出后续 topk')}</text>
+        {:else if phase < 12}
+          <text data-recompute x={W / 2} y="155" text-anchor="middle" class="small strong">{t('NEXT FORWARD · only surviving masks recomputed', '下一次前向 · 只重算剩余掩码')}</text>
         {:else}
-          <text x={W / 2} y="155" text-anchor="middle" class="small strong">{t('4 replacements in 4 selection passes', '4 次选择前向替换 4 个位置')}</text>
+          <text x={W / 2} y="155" text-anchor="middle" class="small strong">{t('4 selections and reveals in 4 selection passes', '4 次选择前向完成 4 次选择与揭开')}</text>
         {/if}
         {#each D.positions as index}
           {@const rank = U.indexOf(index)}
-          {@const revealed = phase >= rank * 2 + 1}
-          {@const current = phase === rank * 2 + 1}
+          {@const selected = phase === rank * 3 + 1}
+          {@const revealed = phase >= rank * 3 + 2}
           {@const x = phone ? 30 + (index % 2) * 130 : 60 + index * 150}
           {@const y = phone ? 190 + Math.floor(index / 2) * 180 : 190}
-          <g data-unmask-position={index}>
-            <rect {x} {y} width={phone ? 110 : 120} height={phone ? 150 : 140} rx="8"
-              fill={current ? 'var(--gen-soft)' : revealed ? 'var(--accent-soft)' : 'var(--panel)'}
-              stroke={current ? 'var(--gen)' : revealed ? 'var(--accent)' : 'var(--line)'} />
-            <text x={x + (phone ? 55 : 60)} y={y + 28} text-anchor="middle" class="small strong">p{index}</text>
-            <text x={x + (phone ? 55 : 60)} y={y + 64} text-anchor="middle" class="result">{revealed ? D.candidateTokens[index] : 'mask_id'}</text>
+          <g data-unmask-position={index} data-selected-position={selected ? index : undefined} data-revealed-position={revealed ? index : undefined}>
+            <rect data-selection-card={index} data-selection-state={selected ? 'selected' : revealed ? 'revealed' : 'masked'} {x} {y} width={phone ? 110 : 120} height="150" rx="8"
+              fill={selected ? 'var(--gen-soft)' : revealed ? 'var(--accent-soft)' : 'var(--panel)'}
+              stroke={selected ? 'var(--gen)' : revealed ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + (phone ? 55 : 60)} y={y + 24} text-anchor="middle" class="small strong">p{index}</text>
+            <text x={x + (phone ? 55 : 60)} y={y + 56} text-anchor="middle" class="result">{revealed ? D.candidateTokens[index] : 'mask_id'}</text>
+            <text data-candidate-state={selected ? 'selected' : revealed ? 'out' : 'in'} x={x + (phone ? 55 : 60)} y={y + 84} text-anchor="middle" class="tiny">{selected ? phone ? t('selected', '已选') : t('selected · not written', '已选 · 尚未写入') : revealed ? t(`revealed · pass ${rank + 1}`, `已揭开 · 第 ${rank + 1} 次`) : t('in topk', '参加 topk')}</text>
             {#if revealed}
-              <text data-unmask-pass={rank + 1} x={x + (phone ? 55 : 60)} y={y + 112} text-anchor="middle" class="tiny">pass {rank + 1}</text>
+              <text x={x + (phone ? 55 : 60)} y={y + 112} text-anchor="middle" class="tiny">{t('out of later topk', '退出后续 topk')}</text>
             {:else}
-              <text data-surviving-candidate={index} x={x + (phone ? 55 : 60)} y={y + 98} text-anchor="middle" class="tiny">candidate {values.candidateTokens[index]}</text>
-              <text data-surviving-confidence={index} x={x + (phone ? 55 : 60)} y={y + 126} text-anchor="middle" class="tiny">{values.confidence[index].toFixed(2)}</text>
+              <text data-surviving-candidate={index} x={x + (phone ? 55 : 60)} y={y + 110} text-anchor="middle" class="tiny">candidate {values.candidateTokens[index]}</text>
+              <text data-surviving-confidence={index} x={x + (phone ? 55 : 60)} y={y + 134} text-anchor="middle" class="tiny">{values.confidence[index].toFixed(2)}</text>
             {/if}
           </g>
         {/each}
-        <g opacity={phase >= 8 ? 1 : 0} class="reveal">
+        <g opacity={phase >= 12 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 610 : 430} text-anchor="middle" class="result">{t('selection order', '选择顺序')} · {U.map((index) => `p${index}`).join(' → ')}</text>
           <text x={W / 2} y={phone ? 655 : 480} text-anchor="middle" class="small">{t('Selection order is not left-to-right text order.', '选择顺序不是从左到右的文字顺序。')}</text>
           <text x={W / 2} y={phone ? 700 : 525} text-anchor="middle" class="small">{t('The block by position is A, EOS, B, C.', '按位置排列的块是 A、EOS、B、C。')}</text>
