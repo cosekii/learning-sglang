@@ -21,6 +21,9 @@
     FISH_FAST_REMAINING_ROWS,
     FISH_FAST_CALLS_PER_FRAME,
     FISH_ENGINE_ROWS_PER_FRAME,
+    FISH_CHECKPOINT_SEMANTIC_BEGIN_ID,
+    FISH_TEACHING_RAW_SEMANTIC_TOKEN,
+    FISH_TEACHING_SEM_ID,
     FISH_TEACHING_GENERATED_FRAMES,
     FISH_TEACHING_GENERATED_SAMPLES,
     FISH_TEACHING_GENERATED_MS,
@@ -59,8 +62,8 @@
     caption: 'One reference position combines 1 text and 10 codec embeddings. Slow then samples raw semantic_token.',
     captionZh: '每个参考位置合并 1 份文字和 10 份 codec embeddings。Slow 再采样 raw semantic_token。',
   }, {
-    caption: 'Fast call 0 receives Slow hidden state and chooses no code. Calls 1–9 add residual detail; the DAC vocoder makes sound.',
-    captionZh: 'Fast 第 0 次调用接收 Slow hidden state，不选 code。第 1–9 次补残差细节，DAC vocoder 生成声音。',
+    caption: 'This checkpoint maps raw 151,680 to c0 = 2. Fast fills c1–c9; the vocoder reads those ten codes.',
+    captionZh: '本 checkpoint 把 raw 151,680 映成 c0 = 2。Fast 补 c1–c9，vocoder 只读这十个 codes。',
   }, {
     caption: 'After Slow samples, Fast AR resets before residual calls. Slow AR keeps earlier frames.',
     captionZh: 'Slow 采样后，Fast AR 先重置，再选残差 codes。Slow AR 保留之前的帧。',
@@ -126,10 +129,10 @@
     ];
     if (s === 3) return isPhone ? [
       { x: 18, y: 66, w: 264, h: 24 }, { x: 18, y: 96, w: 264, h: 58 },
-      ...Array.from({ length: FISH_FAST_REMAINING_ROWS }, (_, i) => ({ x: 18 + i * 29, y: 170, w: 24, h: 30 })),
-      { x: 18, y: 288, w: 264, h: 26 },
+      ...Array.from({ length: FISH_FAST_REMAINING_ROWS }, (_, i) => ({ x: 18 + i * 29, y: 204, w: 24, h: 30 })),
+      { x: 18, y: 306, w: 264, h: 30 },
     ] : [
-      { x: 70, y: 287, w: 270, h: 61 }, { x: 428, y: 207, w: 244, h: 52 },
+      { x: 70, y: 287, w: 270, h: 61 }, { x: 428, y: 207, w: 244, h: 70 },
       ...Array.from({ length: FISH_FAST_REMAINING_ROWS }, (_, i) => ({ x: 70 + i * 29, y: 400, w: 24, h: 47 })),
       { x: 428, y: 462, w: 244, h: 93 },
     ];
@@ -472,26 +475,29 @@
         {#if phone}
           <text x="18" y="34" class="title">{t('Fast AR fills 9 residual rows', 'Fast AR 补齐 9 个残差行')}</text>
           <text x="18" y="50" class="label">{t('inner loop · orange = Slow · blue = vocoder', '内层循环 · 橙 = Slow · 蓝 = vocoder')}</text>
-          <text x="18" y="80" class="small strong" style="fill:var(--gen)">Slow raw semantic_token</text>
+          <text x="18" y="80" class="small strong" style="fill:var(--gen)">Slow raw = {fmt(FISH_TEACHING_RAW_SEMANTIC_TOKEN)}</text>
           <rect x="18" y="96" width="264" height="58" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="120" class="small strong">call 0 · reset + Slow hidden state</text>
           <text x="30" y="142" class="small">{t('= Slow’s computed numbers · no code', '= Slow 算出的数 · 不选 code')}</text>
-          <text x="18" y="162" class="small strong" opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 250ms">sem_id = c0</text>
+          <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 250ms">
+            <text x="18" y="170" class="small strong">sem_id = c0 = raw − {fmt(FISH_CHECKPOINT_SEMANTIC_BEGIN_ID)} = {FISH_TEACHING_SEM_ID}</text>
+            <text x="18" y="192" class="small">{t('this checkpoint only', '仅限这个 checkpoint')}</text>
+          </g>
           {#each Array(FISH_FAST_REMAINING_ROWS) as _, i}
             <g opacity={phase > i + 1 ? 1 : 0.08} style="transition: opacity 250ms">
-              <rect x={18 + i * 29} y="170" width="24" height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x={30 + i * 29} y="190" text-anchor="middle" class="code">c{i + 1}</text>
+              <rect x={18 + i * 29} y="204" width="24" height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={30 + i * 29} y="224" text-anchor="middle" class="code">c{i + 1}</text>
             </g>
           {/each}
-          <text x="18" y="224" class="result">{FISH_FAST_INITIAL_CALLS} + {Math.max(0, Math.min(phase - 1, FISH_FAST_REMAINING_ROWS))} = {FISH_FAST_INITIAL_CALLS + Math.max(0, Math.min(phase - 1, FISH_FAST_REMAINING_ROWS))} Fast {t('calls', '次调用')}</text>
+          <text x="18" y="258" class="result">{FISH_FAST_INITIAL_CALLS} + {Math.max(0, Math.min(phase - 1, FISH_FAST_REMAINING_ROWS))} = {FISH_FAST_INITIAL_CALLS + Math.max(0, Math.min(phase - 1, FISH_FAST_REMAINING_ROWS))} Fast {t('calls', '次调用')}</text>
           <g opacity={phase > FISH_FAST_REMAINING_ROWS ? 1 : 0.08} style="transition: opacity 300ms">
-            <text x="18" y="250" class="small">engine: raw + c0 + residual 1–9 = 11 {t('rows', '行')}</text>
-            <text x="18" y="272" class="small">{t('no call after code 9', 'code 9 之后没有调用')}</text>
+            <text x="18" y="284" class="small">engine: raw + c0 + residual 1–9 = 11 {t('rows', '行')}</text>
+            <text x="18" y="304" class="small">{t('no call after code 9', 'code 9 之后没有调用')}</text>
           </g>
           <g opacity={phase > FISH_FAST_CALLS_PER_FRAME ? 1 : 0.06} style="transition: opacity 300ms">
-            <text x="18" y="302" class="small strong">drop raw → 10 {t('rows', '行')} → DAC vocoder → {t('sound', '声音')}</text>
+            <text x="18" y="330" class="small strong">drop raw → 10 {t('rows', '行')} → DAC vocoder → {t('sound', '声音')}</text>
           </g>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Call 0 receives projected Slow hidden state; c0 follows', '第 0 次调用接收投影后的 Slow hidden state，再得到 c0')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed raw · call 0 supplies context, no code', '构造 raw · 第 0 次调用提供上下文，不选 code')}</text>
         {:else}
         <text x={phone ? 18 : 30} y="30" class="title">{t('Fast AR fills one frame', 'Fast AR 补齐一帧')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'Fast AR = loop inside one frame · blue = codes' : 'Fast AR = loop inside one frame · orange = Slow choice · blue = vocoder codes', phone ? 'Fast AR = 一帧内的循环 · 蓝 = codes' : 'Fast AR = 一帧内的循环 · 橙 = Slow 选择 · 蓝 = vocoder codes')}</text>
@@ -499,7 +505,7 @@
           <rect x="30" y="88" width="350" height="508" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <rect x="52" y="113" width="306" height="76" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x="205" y="143" text-anchor="middle" class="result" style="fill:var(--gen)">Slow AR · {t('one choice', '一个选择')}</text>
-          <text x="205" y="171" text-anchor="middle" class="small">{t('Slow raw semantic_token · sampled', 'Slow 原始 semantic_token · 已选出')}</text>
+          <text x="205" y="171" text-anchor="middle" class="small">Slow raw = {fmt(FISH_TEACHING_RAW_SEMANTIC_TOKEN)} · {t('sampled', '已采样')}</text>
           <line x1="205" y1="193" x2="205" y2="227" stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" />
           <rect x="52" y="239" width="306" height="302" rx="10" fill="white" stroke="var(--accent)" />
           <text x="70" y="267" class="result" style="fill:var(--accent)">Fast AR · {t('inside one frame', '在一帧内')}</text>
@@ -520,13 +526,14 @@
           <rect x="428" y="138" width="244" height="52" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x="550" y="170" text-anchor="middle" class="small strong">row 0 · {t('raw token for next Slow', 'raw token 留给下次 Slow')}</text>
           <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 300ms">
-            <rect x="428" y="207" width="244" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="550" y="239" text-anchor="middle" class="small strong">row 1 · sem_id = code 0</text>
+            <rect x="428" y="207" width="244" height="70" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="550" y="231" text-anchor="middle" class="small strong">c0 = {fmt(FISH_TEACHING_RAW_SEMANTIC_TOKEN)} − {fmt(FISH_CHECKPOINT_SEMANTIC_BEGIN_ID)} = {FISH_TEACHING_SEM_ID}</text>
+            <text x="550" y="256" text-anchor="middle" class="small">sem_id = c0 · {t('this checkpoint', '仅限本 checkpoint')}</text>
           </g>
           <g opacity={phase > FISH_FAST_REMAINING_ROWS ? 1 : 0.08} style="transition: opacity 300ms">
-            <rect x="428" y="276" width="244" height="82" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="550" y="310" text-anchor="middle" class="small strong">rows 2–10</text>
-            <text x="550" y="339" text-anchor="middle" class="small">residual codes 1–9 · Fast AR</text>
+            <rect x="428" y="294" width="244" height="70" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="550" y="322" text-anchor="middle" class="small strong">rows 2–10</text>
+            <text x="550" y="348" text-anchor="middle" class="small">residual codes 1–9 · Fast AR</text>
             <text x="550" y="399" text-anchor="middle" class="result">1 + 1 + 9 = {FISH_ENGINE_ROWS_PER_FRAME} {t('rows', '行')}</text>
           </g>
           <g opacity={phase > FISH_FAST_CALLS_PER_FRAME ? 1 : 0.06} style="transition: opacity 300ms">

@@ -1129,6 +1129,14 @@ export const FISH_FAST_CALLS_PER_FRAME = FISH_FAST_INITIAL_CALLS + FISH_FAST_REM
 export const FISH_SLOW_TOKEN_ROWS = 1;
 export const FISH_ENGINE_ROWS_PER_FRAME = FISH_SLOW_TOKEN_ROWS + VOC_FISH_CODEBOOK_ROWS;
 
+// This checkpoint starts semantic tokens at 151,678; the raw choice below is constructed.
+export const FISH_CHECKPOINT_SEMANTIC_BEGIN_ID = 151678;
+export const FISH_TEACHING_RAW_SEMANTIC_TOKEN = FISH_CHECKPOINT_SEMANTIC_BEGIN_ID + 2;
+export const FISH_TEACHING_SEM_ID = FISH_TEACHING_RAW_SEMANTIC_TOKEN - FISH_CHECKPOINT_SEMANTIC_BEGIN_ID;
+if (FISH_TEACHING_SEM_ID !== 2) {
+  throw new Error('The constructed Fish raw semantic token must map to c0 = 2 in this checkpoint');
+}
+
 // A constructed set of accepted nonterminal frames; EOS work is outside this example.
 export const FISH_TEACHING_GENERATED_FRAMES = 22;
 export const FISH_TEACHING_GENERATED_SAMPLES = FISH_TEACHING_GENERATED_FRAMES * FISH_SAMPLES_PER_FRAME;

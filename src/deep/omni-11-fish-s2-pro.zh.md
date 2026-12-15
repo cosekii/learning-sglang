@@ -156,12 +156,13 @@ Slow AR 的 raw 选择开启一帧。第 4 步先得到 `c0`，再打开内层 F
 ### 图上是什么
 
 - Fast AR 是内层循环，只在一个音频帧里工作。
-- Slow AR 先采样得到原始 `semantic_token`。
+- Slow AR 先采样得到构造的原始 `semantic_token = 151,680`。
 - hidden state 是 Slow 为这一帧算出的一串数。Fast 第 0 次调用重置内层 KV，通过 `project_in` 接收这份 hidden state，不选择 vocoder code。
-- engine 随后由原始 token 得到 vocoder 的 `sem_id`（code 0），原始行和 code 0 行都保存。
+- engine 随后算出 `sem_id = c0 = 151,680 − 151,678 = 2`。减去的 151,678 是这个 checkpoint 的语义 token 起点，不是所有模型通用的常数。
+- engine 保存留给下一次 Slow 输入的 raw、派生的 `c0` 和 Fast 的九个残差行。DAC vocoder 去掉 raw，只读 `c0 + c1–c9` 这十行 codes。
 - Fast 第 1–9 次调用分别从九个学习得到的残差 codebooks 里各选一个 code。
 - 橙色是 Slow 原始 token，蓝色是送进 DAC vocoder 的十行，vocoder 把它们变成声音。
-- 手机把 Fast codes 排成一行，并用一条算式概括 engine 保存的十一行；第 0 次调用和 vocoder 输出链仍然可见。
+- 手机保留同一个 raw 数值、仅限本 checkpoint 的减法、保存的十一行和送进 vocoder 的十行。
 
 ### 公式
 
@@ -194,7 +195,11 @@ $$
 
 ### 代入图上的数
 
-一次 Slow 选择得到一个 code 0，九次 Fast 选择得到 code 1–9。第 0 次 Fast 调用提供上下文，不增加一行，所以一共是十次 Fast 调用和十一行保存结果。原始 `semantic_token` 和派生的 `sem_id` 两行都会保存。
+$$
+151{,}680 - 151{,}678 = 2 = sem\_id = c_0
+$$
+
+raw 数值是构造的，151,678 是这个 checkpoint 的起点。一次 Slow 选择得到一个 code 0，九次 Fast 选择得到 code 1–9。第 0 次 Fast 调用提供上下文，不增加一行，所以一共是十次 Fast 调用和十一行保存结果。原始 `semantic_token` 和派生的 `sem_id` 两行都会保存。
 
 ### 接下来
 

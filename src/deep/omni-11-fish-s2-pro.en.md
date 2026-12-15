@@ -156,12 +156,13 @@ Sources: `fish/tokenizer.py:53-73,94-162`; `fish/model_runner.py:288-356`; `fish
 ### On the stage
 
 - Fast AR is the inner loop: it stays inside one audio frame.
-- Slow AR first samples raw `semantic_token`.
+- Slow AR first samples the constructed raw `semantic_token = 151,680`.
 - A hidden state is the list of numbers Slow computed for this frame. Fast call 0 resets the inner KV and receives that hidden state through `project_in`. It chooses no vocoder code.
-- The engine then derives `sem_id`, the vocoder's `code 0`, from the raw token and saves both rows.
+- The engine then calculates `sem_id = c0 = 151,680 − 151,678 = 2`. The subtraction uses this checkpoint's semantic-token base; it is not a universal constant.
+- The engine stores the raw row for the next Slow input, derived `c0`, and Fast's nine residual rows. The DAC vocoder drops raw and reads only the ten code rows `c0 + c1–c9`.
 - Fast calls 1–9 each choose one code from the nine learned residual codebooks.
 - Orange marks Slow's raw token. Blue marks the ten rows sent to the DAC vocoder, which turns them into sound.
-- On phones, the Fast codes form a horizontal row, and the engine's eleven stored rows are summarized in one equation. Call 0 and the vocoder output chain remain visible.
+- On phones, the same raw value, checkpoint-specific subtraction, eleven stored rows and ten-row vocoder chain remain visible.
 
 ### Formula
 
@@ -194,7 +195,11 @@ $$
 
 ### The numbers on the stage
 
-One Slow choice creates one derived code 0. Nine Fast choices create codes 1–9. The initial Fast call supplies context but no additional row, so there are ten Fast calls and eleven stored rows. Both the raw `semantic_token` and derived `sem_id` rows are saved.
+$$
+151{,}680 - 151{,}678 = 2 = sem\_id = c_0
+$$
+
+The raw value is constructed. The 151,678 base belongs to this checkpoint. One Slow choice creates one derived code 0. Nine Fast choices create codes 1–9. The initial Fast call supplies context but no additional row, so there are ten Fast calls and eleven stored rows. Both the raw `semantic_token` and derived `sem_id` rows are saved.
 
 ### Next
 
