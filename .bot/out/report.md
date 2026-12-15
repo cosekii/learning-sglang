@@ -19189,3 +19189,20 @@ Step 5 改成「另一条构造音轨」，caption／aria／deep／MDX 的边界
 硬门全过：build 137、transcript 7 步 0 flag、mobile 三宽、readability 0、deep-check、zh-check；60 组几何 0 交叠 0 出界，两态逐相揭示有记录。
 手机 Step 6 390 宽 controls 838 入屏，430 与 Step 7 仍超 844，属既有 Voxt-209 同根 P2；Voxt-184 关闭与否交协调复审。
 未跑：PNG 目检、R1–R6、真实儿童冷读；dev server 已关。
+
+### 2026-12-15 10:40 d · Voxt-184 第二段 rev2（复审五条）
+
+- **复审问题**：协调复审指出五项：①第 6 步引用的 `7b2818129` 没有 `cardless` 例外，真正的例外在当前 main `0dbcbd88e`，且 `Voxt/session_control.go` 在 main 已 404；②第 6 步行 3 把 `translate` 无条件写成要卡片，与行 2 的 card-off Translate 冲突；③第 7 步「每次开始换 ID」与「新开始要等」与 Step 6 的拒绝即返回矛盾；④两步只是逐相揭示预写行，不是同一记录变值；⑤新步手机 controls 超 844。
+- **源与版本桥**：Step 6 固定 `0dbcbd88e41487468cd087b77093fc34f1cc0d5b`。旧固定 `7b2818129` 的后台检查是 `req.Kind != KindTranscribe || req.Try`（当时 `manager.go:204`）；`0dbcbd88e` 用 `cardless := Transcribe || Translate && !ShowCard`（`manager.go:206`）。双语深讲加「Version bridge」并列两条规则；MDX 基线改 Step 5 `7b2818129`、Step 6 `0dbcbd88e`。外壳引用改到 `Voxt/app/session_control.go:89-134,255`、`Voxt/app/session_background.go:22,33`，并更正 `manager.go:204-214`、`session.go:348-349,272`、`background_test.go:26-71,77-111`。
+- **措辞**：第 6 步行 3 改 `Try, rewrite, card-on Translate, retry`（中文「Try、改写、开着答案卡的翻译、重试」）。第 7 步改「每次成功开始生成新的 ID」「Start 立即拒绝」；ARIA、双语深讲、transcript 同步。
+- **真实门动画**：两步都改成同一张 `[data-card]` 记录卡随相位改变字段值和门的答案，桌面下方另放始终可见的静态四行参考（不是动画）。`PHASE_COUNTS` 6／7 各 4。
+- **证据与预算**：`.bot/out/voxt184b/audit.mjs` 在 en／zh 1440、zh 360／390／430、en 390 × direct／previous-ArrowRight × Steps 6／7 上采 phase 0 与末相：**24 组 cardChanged 全 true，0 交叠 0 出界**；controls 底边 **全部 ≤ 844**，最大 zh-430 Step 7 **789.34**、zh-430 Step 6 **781.44**、en-390 Step 7 **778.08**。
+- **文本冷读**：qwen3:4b-instruct 只读 Steps 6／7 caption 与台上文字。加「FOREGROUND SESSION」「没有前台 session」后，Q1／Q3 答对，Q2 指对「同一个 run」但检查顺序有一处提前（模型弱点）；原答在 `coldread.txt`／`coldread2.txt`。
+- **机械门（dev 4324）**：build 137；transcript 7 步 0 flag；全章与中文 Steps 6／7 三宽 mobile no layout breaks；readability 7 步 0；deep-check ok；zh-check all clear。
+- **未跑**：PNG 目检、真实儿童冷读、R6 与视觉 #4／#5、真实 Voxt／模型／GPU；R1 只给作者自拟句，不记完成。
+
+**本轮总结（≤5 行）**：d 按复审重做 Voxt-184 第二段：Step 6 固定到实现 `cardless` 的当前 main `0dbcbd88e` 并加旧／新版本桥，外壳引用改到 `app/`。
+两步都换成同一张记录卡变字段与门答案的真实动画，静态四行参考常显；修正 card-on Translate、「成功开始」与「立即拒绝」措辞。
+24 组（direct／previous × 6 视口 × 2 步）cardChanged 全 true、0 交叠；手机 controls 全部 ≤844（最大 789）。
+文本冷读 Q1／Q3 答对、Q2 指对原因但顺序有一处提前；PNG、真实儿童冷读、R6 仍未评，Voxt-184 不称完成。
+已推 `origin/tutorials`；dev server 已关。

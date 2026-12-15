@@ -26,8 +26,8 @@
     caption: 'A session has a name for where it is. The six stops are six names; done, cancelled and failed end it.',
     captionZh: 'session 每站有一个名字。六站六个名字；done、cancelled、failed 都是结束。',
   }, {
-    caption: 'Start refuses while a session is live. Only a start that needs no card runs beside an answer in the back.',
-    captionZh: '有 session 在跑时，开始请求被拒绝。只有不需要卡片的开始，才能和后台答案一起跑。',
+    caption: 'Start refuses while a foreground session is live. Only a start that needs no card runs beside an answer in the back.',
+    captionZh: '有前台 session 在跑时，开始请求被拒绝。只有不需要卡片的开始，才能和后台答案一起跑。',
   }, {
     caption: "Four checks kept A's result with A. A late or cancelled result cannot mix into the next dictation.",
     captionZh: '四道检查让 A 的结果留在 A。晚到或被取消的结果，不会混进下一次听写。',
@@ -48,11 +48,11 @@
     en: 'Six state boxes appear in order: idle with no session, recording while sound comes in, recognizing as sound becomes words, composing while words are tidied, delivering while text is put in place, and done after the session finishes. Then a cancelled box and a failed box appear below as the other two endings. The session ID stays A throughout; these are the names of its state.',
     zh: '六个状态框按顺序出现：没有 session 的 idle、正在收音的 recording、声音变文字时的 recognizing、整理文字时的 composing、放置文字时的 delivering、session 结束后的 done。随后下方出现 cancelled 和 failed 两个框，作为另外两种结束。session ID 一直是 A；这些是它的状态名字。',
   }, {
-    en: 'A table of four start outcomes appears in order: a session is running, so Start refuses with ErrBusy; a stepped-back answer is writing and the start needs no card (a plain dictation or a card-off Translate), so it starts B; a stepped-back answer is writing and the start needs its own card (Try, rewrite, translate or retry), so Start refuses with ErrBusy; nothing is live, so it starts. A footnote explains ErrBusy and the answer card.',
-    zh: '表里四种开始结果按顺序出现：有 session 在跑，Start 返回 ErrBusy 拒绝；后台有答案在写、这次开始不需要卡片（普通听写或关掉答案卡的翻译），于是开始 B；后台有答案在写、这次开始需要自己的卡片（Try、改写、翻译或重试），Start 返回 ErrBusy 拒绝；什么都没在跑，于是开始。脚注解释 ErrBusy 和答案卡。',
+    en: 'One start request card changes through four cases, and its gate answer changes with it. A foreground session is running: the gate refuses with ErrBusy. No foreground session, an answer writing in the back, and a start that needs no card (a plain dictation or a card-off Translate): it starts B. No foreground session, an answer writing in the back, and a start that needs its own card (Try, rewrite, card-on Translate, retry): the gate refuses with ErrBusy. Nothing is live: it starts. A footnote explains ErrBusy and the answer card.',
+    zh: '同一张开始请求卡走四种情况，门给出的答案也跟着变。有前台 session 在跑：门返回 ErrBusy 拒绝。没有前台 session、后台答案在写、这次开始不需要卡片（普通听写或关掉答案卡的翻译）：开始 B。没有前台 session、后台答案在写、这次开始需要自己的卡片（Try、改写、开着答案卡的翻译、重试）：门返回 ErrBusy 拒绝。什么都没在跑：开始。脚注解释 ErrBusy 和答案卡。',
   }, {
-    en: 'Four checks appear in order: a new tag per start (A ≠ B), a late result writing only into its own run (late A stays out of B), a cancelled run delivering nothing (Result empty), and one live session making a new start wait (Start = ErrBusy). Then a band says A’s text stays in A and B’s text stays in B.',
-    zh: '四道检查按顺序出现：每次开始换新标签（A ≠ B）；晚到的结果只写回自己的 run（晚到的 A 不写进 B）；取消的 run 什么都不交付（Result 空）；有 session 在跑时，新开始要等（Start = ErrBusy）。随后一条带子说明 A 的文字留在 A、B 的文字留在 B。',
+    en: 'One card for A’s late result changes through four checks, and its check and result fields change with it. A successful Start makes a new ID (A ≠ B). A late result writes only into its own run (late A does not write into B). A cancelled run delivers nothing (Result empty). Start refuses immediately while a session is live (Start = ErrBusy). Then a band says A’s text stays in A and B’s text stays in B.',
+    zh: '同一张 A 晚到结果的卡走四道检查，它的检查和结果字段跟着变。每次成功开始生成新的 ID（A ≠ B）。晚到的结果只写回自己的 run（晚到的 A 不写进 B）。取消的 run 什么都不交付（Result 空）。有 session 在跑时，Start 立即拒绝（Start = ErrBusy）。随后一条带子说明 A 的文字留在 A、B 的文字留在 B。',
   }];
   const route = [
     { name: 'YOU PRESS', nameZh: '你按一下', detail: 'one key', detailZh: '一个键', slot: '', slotZh: '' },
@@ -90,19 +90,19 @@
     { name: 'delivering', detail: 'putting text', detailZh: '放好文字', stop: 'cursor or card', stopZh: '光标或卡片' },
     { name: 'done', detail: 'finished', detailZh: '已结束', stop: 'history if on', stopZh: '开启时写历史' },
   ];
-  const startRules = [
-    { name: 'A SESSION IS RUNNING', nameZh: '有 session 在运行', detail: 'recording, recognizing or tidying', detailZh: '录音、识别或整理中', result: 'refused · ErrBusy', resultZh: '拒绝 · ErrBusy', ok: false },
-    { name: 'ANSWER IN BACK · NO CARD', nameZh: '后台有答案 · 不带卡片', detail: 'plain dictation, card-off Translate', detailZh: '普通听写，关掉卡片的翻译', result: 'starts B', resultZh: '开始 B', ok: true },
-    { name: 'ANSWER IN BACK · OWN CARD', nameZh: '后台有答案 · 要自己卡片', detail: 'Try, rewrite, translate, retry', detailZh: 'Try、改写、翻译或重试', result: 'refused · ErrBusy', resultZh: '拒绝 · ErrBusy', ok: false },
-    { name: 'NOTHING LIVE', nameZh: '什么都没在跑', detail: 'the usual case', detailZh: '最常见的情况', result: 'starts', resultZh: '开始', ok: true },
+  const startCases = [
+    { name: 'A FOREGROUND SESSION IS RUNNING', nameZh: '有前台 session 在运行', cond: 'a foreground session is recording or tidying', condZh: '有前台 session 在录音或整理', fg: 'live', fgZh: '在跑', back: '—', backZh: '—', kind: 'any', kindZh: '任意', result: 'refused · ErrBusy', resultZh: '拒绝 · ErrBusy', ok: false },
+    { name: 'ANSWER IN BACK · NO CARD', nameZh: '后台有答案 · 不带卡片', cond: 'no foreground session; a plain dictation or a card-off Translate', condZh: '没有前台 session；普通听写或关掉答案卡的翻译', fg: 'free', fgZh: '空', back: 'writing', backZh: '在写', kind: 'no card', kindZh: '不带卡片', result: 'starts B', resultZh: '开始 B', ok: true },
+    { name: 'ANSWER IN BACK · OWN CARD', nameZh: '后台有答案 · 要自己卡片', cond: 'no foreground session; Try, rewrite, card-on Translate, retry', condZh: '没有前台 session；Try、改写、开着答案卡的翻译、重试', fg: 'free', fgZh: '空', back: 'writing', backZh: '在写', kind: 'own card', kindZh: '要自己卡片', result: 'refused · ErrBusy', resultZh: '拒绝 · ErrBusy', ok: false },
+    { name: 'NOTHING LIVE', nameZh: '什么都没在跑', cond: 'no foreground session, no answer in the back', condZh: '没有前台 session，后台也没有答案', fg: 'free', fgZh: '空', back: '—', backZh: '—', kind: 'any', kindZh: '任意', result: 'starts', resultZh: '开始', ok: true },
   ];
-  const recapRules = [
-    { gate: '1 · NEW TAG', gateZh: '1 · 新标签', rule: 'each start makes a new session ID', ruleZh: '每次开始生成新的 session ID', value: 'A ≠ B', valueZh: 'A ≠ B' },
-    { gate: '2 · SAME RUN?', gateZh: '2 · 同一个 run？', rule: 'a late result writes only into its own run', ruleZh: '晚到的结果只写回自己的 run', value: 'late A: no write into B', valueZh: '晚到 A：不写进 B' },
-    { gate: '3 · CANCELLED?', gateZh: '3 · 取消了吗？', rule: 'a cancelled run delivers nothing', ruleZh: '取消的 run 什么都不交付', value: 'Result = empty', valueZh: 'Result = 空' },
-    { gate: '4 · ONE LIVE?', gateZh: '4 · 只有一个在跑？', rule: 'a new start waits while a session is live', ruleZh: '有 session 在跑时，新开始要等', value: 'Start = ErrBusy', valueZh: 'Start = ErrBusy' },
+  const recapCases = [
+    { gate: '1 · NEW TAG', gateZh: '1 · 新标签', short: 'TAG', shortZh: '标签', rule: 'each successful Start makes a new session ID', ruleZh: '每次成功开始生成新的 session ID', result: 'A ≠ B', resultZh: 'A ≠ B' },
+    { gate: '2 · SAME RUN?', gateZh: '2 · 同一个 run？', short: 'RUN', shortZh: 'run', rule: 'a late result writes only into its own run', ruleZh: '晚到的结果只写回自己的 run', result: 'late A: no write into B', resultZh: '晚到 A：不写进 B' },
+    { gate: '3 · CANCELLED?', gateZh: '3 · 取消了吗？', short: 'CANCEL', shortZh: '取消', rule: 'a cancelled run delivers nothing', ruleZh: '取消的 run 什么都不交付', result: 'Result = empty', resultZh: 'Result = 空' },
+    { gate: '4 · ONE LIVE?', gateZh: '4 · 只有一个在跑？', short: 'LIVE', shortZh: '在跑', rule: 'Start refuses immediately while a session is live', ruleZh: '有 session 在跑时，Start 立即拒绝', result: 'Start = ErrBusy', resultZh: 'Start = ErrBusy' },
   ];
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? [440, 640, 640, 640, 680, 360, 360][step] : [390, 390, 390, 390, 390, 440, 440][step]);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? [440, 640, 640, 640, 680, 280, 250][step] : [390, 390, 390, 390, 390, 440, 440][step]);
 
   // All seven steps build as a process: Step 1 adds dictation → tag → results
   // for A then B, then A ≠ B; Step 2 walks one A tag through the six stops;
@@ -115,9 +115,9 @@
   // endings; Step 6 lists the start gate's four outcomes; Step 7 collects the
   // chapter's four checks into a recap.
   const ANIMATED = [true, true, true, true, true, true, true];
-  const PHASE_COUNTS = [7, 6, 8, 8, 8, 5, 5];
+  const PHASE_COUNTS = [7, 6, 8, 8, 8, 4, 4];
   // Phone LoopProgress spot per step, kept clear of each step's titles.
-  const LP_PHONE: [number, number][] = [[227, 14], [220, 46], [220, 46], [230, 52], [222, 600], [224, 40], [224, 40]];
+  const LP_PHONE: [number, number][] = [[227, 14], [220, 46], [220, 46], [230, 52], [222, 600], [224, 6], [224, 6]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -558,81 +558,92 @@
         {/if}
       {:else if step === 5}
         {#if !phone}
-          <text x="360" y="28" text-anchor="middle" class="title">{t('THE START GATE · FOUR OUTCOMES', '开始门 · 四种结果')}</text>
-          <text x="360" y="50" text-anchor="middle" class="route-detail">{t('Start checks the running session and any answer that stepped back.', '开始门先查正在运行的 session，再查看有没有让到后台的答案。')}</text>
-          <text x="24" y="74" class="rowlabel">{t('THE SITUATION', '当时的情况')}</text>
-          <text x="612" y="74" text-anchor="middle" class="rowlabel">{t('START DOES', '开始门的结果')}</text>
-          {#each startRules as r, i}
-            {@const y = 84 + i * 78}
-            {#if phase >= i}
-              <g in:fade={{ duration: 250 }}>
-                <rect x="16" y={y} width="688" height="70" rx="10" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === i ? 2.5 : 1} />
-                <text x="32" y={y + 27} class="route-name">{t(r.name, r.nameZh)}</text>
-                <text x="32" y={y + 49} class="route-detail">{t(r.detail, r.detailZh)}</text>
-                <rect x="536" y={y + 20} width="152" height="30" rx="15" fill={r.ok ? 'var(--gen-soft)' : 'var(--eos-soft)'} stroke={r.ok ? 'var(--gen)' : 'var(--eos)'} stroke-width="1.5" />
-                <text x="612" y={y + 40} text-anchor="middle" class={r.ok ? 'check yes' : 'check no'}>{t(r.result, r.resultZh)}</text>
-              </g>
-            {/if}
+          {@const sc = startCases[Math.min(phase, startCases.length - 1)]}
+          {@const k = Math.min(phase, startCases.length - 1) + 1}
+          <text x="360" y="26" text-anchor="middle" class="title">{t('THE START GATE', '开始门')}</text>
+          <g data-card="gate">
+            <rect x="16" y="44" width="688" height="104" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="32" y="66" class="panel-title">{t('THE GATE NOW', '当前这道门')} · {k} / 4</text>
+            <text x="32" y="92" class="rowlabel">{t('FOREGROUND SESSION', '前台 session')}</text>
+            <text x="32" y="114" class="state-name">{t(sc.fg, sc.fgZh)}</text>
+            <text x="214" y="92" class="rowlabel">{t('ANSWER IN BACK', '后台答案')}</text>
+            <text x="214" y="114" class="state-name">{t(sc.back, sc.backZh)}</text>
+            <text x="400" y="92" class="rowlabel">{t('THIS START', '这次开始')}</text>
+            <text x="400" y="114" class="state-name">{t(sc.kind, sc.kindZh)}</text>
+            <text x="688" y="92" text-anchor="end" class="rowlabel">{t('THE GATE ANSWERS', '门的答案')}</text>
+            <text x="688" y="116" text-anchor="end" class={sc.ok ? 'check yes' : 'check no'}>{t(sc.result, sc.resultZh)}</text>
+          </g>
+          <text x="22" y="160" class="rowlabel">{t('ALL FOUR CASES', '四种情况')}</text>
+          {#each startCases as r, i}
+            {@const y = 168 + i * 52}
+            <rect x="16" y={y} width="688" height="46" rx="8" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === i ? 2 : 1} />
+            <text x="32" y={y + 18} class="route-name">{t(r.name, r.nameZh)}</text>
+            <text x="32" y={y + 36} class="route-detail">{t(r.cond, r.condZh)}</text>
+            <text x="688" y={y + 27} text-anchor="end" class={r.ok ? 'check yes' : 'check no'}>{t(r.result, r.resultZh)}</text>
           {/each}
           <text x="360" y={H - 26} text-anchor="middle" class="footnote">{t('Card = the answer card where a result waits. ErrBusy = nothing starts.', '卡片 = 结果等待的答案卡。ErrBusy = 什么都不开始。')}</text>
           <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Next: the four checks that kept A’s result with A.', '接下来：让 A 的结果留在 A 的四道检查。')}</text>
         {:else}
-          <text x="150" y="22" text-anchor="middle" class="title">{t('THE START GATE', '开始门')}</text>
-          {#each startRules as r, i}
-            {@const y = 50 + i * 62}
-            {#if phase >= i}
-              <g in:fade={{ duration: 250 }}>
-                <rect x="12" y={y} width="276" height="56" rx="10" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === i ? 2.5 : 1} />
-                <text x="26" y={y + 17} class="route-name">{t(r.name, r.nameZh)}</text>
-                <text x="26" y={y + 33} class="route-detail">{t(r.detail, r.detailZh)}</text>
-                <text x="26" y={y + 50} class={r.ok ? 'check yes' : 'check no'}>{t('→ ' + r.result, '→ ' + r.resultZh)}</text>
-              </g>
-            {/if}
-          {/each}
+          {@const sc = startCases[Math.min(phase, startCases.length - 1)]}
+          {@const k = Math.min(phase, startCases.length - 1) + 1}
+          <text x="150" y="30" text-anchor="middle" class="title">{t('THE START GATE', '开始门')}</text>
+          <g data-card="gate">
+            <rect x="12" y="44" width="276" height="162" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="150" y="66" text-anchor="middle" class="panel-title">{t('THE GATE', '这道门')} · {k} / 4</text>
+            <text x="26" y="92" class="route-detail">{t('FOREGROUND SESSION', '前台 session')}</text>
+            <text x="274" y="92" text-anchor="end" class="state-name">{t(sc.fg, sc.fgZh)}</text>
+            <text x="26" y="116" class="route-detail">{t('ANSWER IN BACK', '后台答案')}</text>
+            <text x="274" y="116" text-anchor="end" class="state-name">{t(sc.back, sc.backZh)}</text>
+            <text x="26" y="140" class="route-detail">{t('THIS START', '这次开始')}</text>
+            <text x="274" y="140" text-anchor="end" class="state-name">{t(sc.kind, sc.kindZh)}</text>
+            <text x="150" y="164" text-anchor="middle" class="route-detail">{t(sc.cond, sc.condZh)}</text>
+            <text x="150" y="192" text-anchor="middle" class={sc.ok ? 'check yes' : 'check no'}>{t(sc.result, sc.resultZh)}</text>
+          </g>
           <text x="150" y={H - 26} text-anchor="middle" class="footnote">{t('ErrBusy: nothing starts. Card = the answer card.', 'ErrBusy：什么都不开始。卡片 = 答案卡。')}</text>
           <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Next: the four checks for A.', '接下来：A 的四道检查。')}</text>
         {/if}
       {:else}
         {#if !phone}
-          <text x="360" y="28" text-anchor="middle" class="title">{t("WHY A'S RESULT STAYS WITH A", 'A 的结果为什么留在 A')}</text>
-          <text x="360" y="50" text-anchor="middle" class="route-detail">{t('A late or cancelled result cannot mix into the next dictation.', '晚到或被取消的结果，不会混进下一次听写。')}</text>
-          {#each recapRules as r, i}
-            {@const col = i % 2}
-            {@const row = Math.floor(i / 2)}
-            {@const x = 16 + col * 348}
-            {@const y = 70 + row * 128}
-            {#if phase >= i}
-              <g in:fade={{ duration: 250 }}>
-                <rect {x} {y} width="340" height="118" rx="10" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === i ? 2.5 : 1} />
-                <text x={x + 16} y={y + 26} class="route-name">{t(r.gate, r.gateZh)}</text>
-                <text x={x + 16} y={y + 48} class="route-detail">{t(r.rule, r.ruleZh)}</text>
-                <text x={x + 16} y={y + 86} class="route-name">{t(r.value, r.valueZh)}</text>
-              </g>
-            {/if}
+          {@const rc = recapCases[Math.min(phase, recapCases.length - 1)]}
+          {@const k = Math.min(phase, recapCases.length - 1) + 1}
+          <text x="360" y="26" text-anchor="middle" class="title">{t("WHY A'S RESULT STAYS WITH A", 'A 的结果为什么留在 A')}</text>
+          <g data-card="recap">
+            <rect x="16" y="44" width="688" height="120" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="32" y="66" class="panel-title">{t("A'S LATE RESULT", 'A 晚到的结果')} · {k} / 4</text>
+            <text x="32" y="92" class="rowlabel">{t('CHECK', '检查')}</text>
+            <text x="32" y="114" class="state-name">{t(rc.gate, rc.gateZh)}</text>
+            <text x="688" y="92" text-anchor="end" class="rowlabel">{t('RESULT', '结果')}</text>
+            <text x="688" y="114" text-anchor="end" class="route-name">{t(rc.result, rc.resultZh)}</text>
+            <text x="32" y="140" class="rowlabel">{t('RULE', '规则')}</text>
+            <text x="96" y="140" class="route-detail">{t(rc.rule, rc.ruleZh)}</text>
+          </g>
+          <text x="22" y="180" class="rowlabel">{t('ALL FOUR CHECKS', '四道检查')}</text>
+          {#each recapCases as r, i}
+            {@const y = 184 + i * 50}
+            <rect x="16" y={y} width="688" height="44" rx="8" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === i ? 2 : 1} />
+            <text x="32" y={y + 16} class="route-name">{t(r.gate, r.gateZh)}</text>
+            <text x="32" y={y + 34} class="route-detail">{t(r.rule, r.ruleZh)}</text>
+            <text x="688" y={y + 24} text-anchor="end" class="route-name">{t(r.result, r.resultZh)}</text>
           {/each}
-          {#if phase >= 4}
-            <g in:fade={{ duration: 250 }}>
-              <rect x="16" y="330" width="688" height="40" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" />
-              <text x="360" y="355" text-anchor="middle" class="route-name">{t("A's text stays in A; B's text stays in B.", 'A 的文字留在 A；B 的文字留在 B。')}</text>
-            </g>
-          {/if}
+          <text x="360" y="394" text-anchor="middle" class="route-name">{t("A's text stays in A; B's stays in B.", 'A 的文字留在 A，B 的留在 B。')}</text>
           <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Next: how does one key become a message the Go app reads?', '接下来：一个按键怎样变成 Go app 读到的消息？')}</text>
         {:else}
-          <text x="150" y="22" text-anchor="middle" class="title">{t("WHY A'S RESULT STAYS", 'A 的结果为什么留下')}</text>
-          {#each recapRules as r, i}
-            {@const y = 50 + i * 62}
-            {#if phase >= i}
-              <g in:fade={{ duration: 250 }}>
-                <rect x="12" y={y} width="276" height="56" rx="10" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === i ? 2.5 : 1} />
-                <text x="26" y={y + 17} class="route-name">{t(r.gate, r.gateZh)}</text>
-                <text x="26" y={y + 33} class="route-detail">{t(r.rule, r.ruleZh)}</text>
-                <text x="26" y={y + 50} class="route-name">{t(r.value, r.valueZh)}</text>
-              </g>
-            {/if}
+          {@const rc = recapCases[Math.min(phase, recapCases.length - 1)]}
+          {@const k = Math.min(phase, recapCases.length - 1) + 1}
+          <text x="150" y="30" text-anchor="middle" class="title">{t("WHY A'S RESULT STAYS", 'A 的结果为什么留下')}</text>
+          {#each recapCases as r, i}
+            {@const x = 12 + i * 70}
+            <rect {x} y="46" width="64" height="40" rx="9" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === i ? 2 : 1} />
+            <text x={x + 32} y="62" text-anchor="middle" class="state-name">{i + 1}</text>
+            <text x={x + 32} y="78" text-anchor="middle" class="route-detail">{t(r.short, r.shortZh)}</text>
           {/each}
-          {#if phase >= 4}
-            <text x="150" y={H - 28} text-anchor="middle" class="route-name">{t('A stays in A; B in B.', 'A 留 A，B 留 B。')}</text>
-          {/if}
+          <g data-card="recap">
+            <rect x="12" y="96" width="276" height="104" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+            <text x="150" y="118" text-anchor="middle" class="panel-title">{t('CHECK', '检查')} · {k} / 4</text>
+            <text x="150" y="146" text-anchor="middle" class="state-name">{t(rc.gate, rc.gateZh)}</text>
+            <text x="150" y="180" text-anchor="middle" class="route-name">{t(rc.result, rc.resultZh)}</text>
+          </g>
+          <text x="150" y={H - 40} text-anchor="middle" class="route-name">{t('A stays in A; B in B.', 'A 留 A，B 留 B。')}</text>
           <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Next: how does one key reach the Go app?', '接下来：一个按键怎样到达 Go app？')}</text>
         {/if}
       {/if}

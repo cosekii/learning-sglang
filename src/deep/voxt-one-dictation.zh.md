@@ -286,13 +286,13 @@ $$
 
 ### 图上是什么
 
-- 一张四种开始结果的表，每个相位出现一行。
-- `有 session 在运行`：session 正在录音、识别或整理，所以 `Start` 返回 `ErrBusy`，不开新 session。
-- `后台有答案 · 不带卡片`：没有 session；一张让到后台的答案（第 3 步）还在写；这次开始不需要自己的卡片——普通听写，或关掉答案卡的翻译。于是开始 B。
-- `后台有答案 · 要自己卡片`：没有 session；后台答案还在写；这次开始需要自己的答案卡——Try、改写、开着答案卡的翻译，或重试。`Start` 返回 `ErrBusy`。
-- `什么都没在跑`：没有 session，也没有后台答案。这次开始放行。
+- 同一张开始请求卡走四种情况；它的三个字段和门的答案跟着变，没有哪个相位是预先写好的另一张卡。
+- `1 / 4 · 有 session 在运行`：前台 `在跑`；门答 `拒绝 · ErrBusy`，什么都不开始，也不生成新 ID。
+- `2 / 4 · 后台有答案 · 不带卡片`：前台 `空`，后台有答案在写，这次开始不需要卡片——普通听写，或关掉答案卡的翻译。门答 `开始 B`。
+- `3 / 4 · 后台有答案 · 要自己卡片`：前台 `空`，后台有答案在写，这次开始需要自己的答案卡——Try、改写、开着答案卡的翻译，或重试。门答 `拒绝 · ErrBusy`。
+- `4 / 4 · 什么都没在跑`：前台 `空`，后台没有答案；门答 `开始`。
 - 脚注解释两个名字：卡片是答案等待的答案卡（第 2 步的结果小窗）；`ErrBusy` 表示什么都不开始。
-- 四行是同一道门配不同情况，不是四套机制。app 外壳是另一层：听写快捷键先调 `backgroundAnswer()`，再调 `Manager.Start`（`session_control.go:105-112,129`）；`Try` 会在 `Manager.Start` 之前返回（`session_control.go:105-116`）。舞台画的是 `Manager` 的门，不是外壳这些分支。
+- 四种情况是同一道门配不同字段值，不是四套机制。app 外壳是另一层：快捷键先把不带卡片的答案放到后台，再调 `Manager.Start`（`app/session_control.go:89-134`）；「不带卡片」在 `leavesCard` 里判定（`app/session_control.go:255`）。舞台画的是 `Manager` 的门，不是外壳这些分支。
 
 ### 开机门
 
@@ -315,9 +315,11 @@ $$
 
 ### 源码里的开机门
 
-`Start` 创建 run 之前检查两件事。当前 session 还在运行，就返回 `ErrBusy`。后台答案还在运行，而新请求需要自己的卡片、或者带着 `Try`，也返回 `ErrBusy`；不带卡片是指听写，或把 `ShowCard` 关掉的翻译。否则它创建新的 run，并把它设为当前 session。
+核对的是当前 main `0dbcbd88e`。`Start` 创建 run 之前检查两件事。当前 session 还在运行，就返回 `ErrBusy`（`manager.go:211`）。后台答案还在运行，而新请求不带卡片、或者带着 `Try`，也返回 `ErrBusy`（`manager.go:206-208`）；不带卡片是指听写，或把 `ShowCard` 关掉的翻译。否则它创建新的 run，并把它设为当前 session。
 
-`Background` 只对当前 session、只在 `composing`、并且还没有后台答案时成功。它把 run 移到后台位置、清空前台位置，`Start` 就看不到运行中的前台 session 了。当前源码里，`Background` 接受改写或翻译的答案；听写不能移回后台，因为它的整理和交付仍占着前台。
+版本桥。更早的固定基线 `7b2818129` 没有这条例外：它的后台检查是 `req.Kind != KindTranscribe || req.Try`（当时的 `manager.go:204`），所以后台答案还在时只有普通听写能跑。当前 main `0dbcbd88e` 加上「不带卡片」规则 `cardless := Transcribe || Translate && !ShowCard`（`manager.go:206`）。差别只有一种情况：关掉答案卡的翻译；舞台画的是当前规则，其余门不变。
+
+`Background` 只对当前 session、只在 `composing`、并且还没有后台答案时成功（`manager.go:254-268`）。它把 run 移到后台位置、清空前台位置，`Start` 就看不到运行中的前台 session 了。当前源码里，`Background` 接受改写或翻译的答案；听写不能移回后台，因为它的整理和交付仍占着前台。
 
 `SkipLLM` 和 `Rethink` 可以结束或重启整理中听写的语言模型这一步。`StopLLM` 只用于符合条件的非听写答案卡：`CanStop` 要求 kind 不是听写、答案正在卡片上整理、没有 `Try`、草稿非空，因为停在听写的整理半路会丢掉后面说的话。三个都不是新 session；本章的「少讲了什么」列出了它们。
 
@@ -327,28 +329,29 @@ $$
 
 ### 源码出处
 
-公开基线：<code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec64220675b0a1</code>，路径均相对该仓库。
+公开基线：<code>sglang-omni@<wbr>0dbcbd88e41487468cd087<wbr>b77093fc34f1cc0d5b</code>（当前 main）。上面的版本桥另引 <code>7b2818129760a5cb<wbr>105b2ff5f7ec64220675b0a1</code> 作旧规则。路径均相对该仓库。
 
-- `Start` 的两道 `ErrBusy` 检查：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:202-214</code>。
-- `ErrBusy` 本身：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:341-342</code>。
-- `Background` 把整理中的答案移到后台：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:251-268</code>。
-- app 外壳先把答案移到后台，再调 `Manager.Start`：<code>Voxt/<wbr>session_control.go:105-112,129</code>。
-- 外壳对 `Try` 在 `Manager.Start` 之前返回：<code>Voxt/<wbr>session_control.go:105-116</code>。
-- `SkipLLM`、`StopLLM`、`Rethink`：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:317-372</code>。
-- `StopLLM` 的适用条件（`CanStop`）：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:264-270</code>。
-- 后台测试：第二次开始得到 `ErrBusy`，`StopLLM` 仍能到达后台答案：<code>Voxt/<wbr>internal/<wbr>session/<wbr>background_test.go:25-56,<wbr>88-101</code>。
+- `Start` 的两道 `ErrBusy` 检查与「不带卡片」判断：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:204-214</code>。
+- `ErrBusy` 本身：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:348-349</code>。
+- `Background` 把整理中的答案移到后台：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:254-268</code>。
+- app 外壳的 `startSessionID` 与后台检查：<code>Voxt/<wbr>app/<wbr>session_control.go:89-134</code>；在 <code>:129</code> 调 `Manager.Start`。
+- `leavesCard` 判定这次开始不带卡片：<code>Voxt/<wbr>app/<wbr>session_control.go:255</code>。
+- `answerBackgroundable` 与 `backgroundAnswer`：<code>Voxt/<wbr>app/<wbr>session_background.go:22,33</code>。
+- `SkipLLM`、`StopLLM`、`Rethink`：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:320,334,350</code>。
+- `StopLLM` 的适用条件（`CanStop`）：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:272</code>。
+- 后台测试：第二次开始得到 `ErrBusy`、普通听写可以开始、`StopLLM` 仍能到达后台答案：<code>Voxt/<wbr>internal/<wbr>session/<wbr>background_test.go:26-71,<wbr>77-111</code>。
 
 ## 第 7 步 · A 的结果为什么留在 A
 
-> **一句话：** 四道检查让 A 的结果留在 A：每次开始换新标签、同一个 run 的检查、取消的检查、以及一个 live session 的开始门。晚到或被取消的结果，不会混进下一次听写。
+> **一句话：** 四道检查让 A 的结果留在 A：每次成功开始换新标签、同一个 run 的检查、取消的检查、以及一个 live session 的开始门。晚到或被取消的结果，不会混进下一次听写。
 
 ### 图上是什么
 
-- 四张卡片按顺序出现，每张写一道检查和一个具体的 A／B 值。
-- `1 · 新标签`：每次开始生成新的 session ID，所以 A ≠ B。第 1 步。
+- 同一张 A 晚到结果的卡走四道检查；它的 `检查` 和 `结果` 字段（桌面上还有 `规则` 一行）跟着变，上方一排四格标出当前在第几道检查。
+- `1 · 新标签`：每次成功开始生成新的 session ID，所以 A ≠ B。第 1 步。
 - `2 · 同一个 run？`：晚到的结果只写回自己的 run，所以晚到的 A 不写进 B。第 3 步。
 - `3 · 取消了吗？`：取消的 run 什么都不交付，所以 `Result` 是空。第 4 步。
-- `4 · 只有一个在跑？`：有 session 在跑时，新开始要等，所以 `Start` 返回 `ErrBusy`。第 6 步。
+- `4 · 只有一个在跑？`：有 session 在跑时，`Start` 立即拒绝，返回 `ErrBusy`，不是等。第 6 步。
 - 最后一条带子收口：A 的文字留在 A；B 的文字留在 B。这回答了开场的问题——两次听写怎样分开各自的结果。
 - 脚注提出下一章的问题：一个按键怎样变成 Go app 读到的消息。
 
@@ -356,18 +359,18 @@ $$
 
 | 检查 | 哪一步 | 挡住什么 |
 |---|---|---|
-| 每次开始换新标签 | 第 1 步 | 新听写沿用旧 ID |
+| 每次成功开始换新标签 | 第 1 步 | 新听写沿用旧 ID |
 | 同一个 run 的检查 | 第 3 步 | 晚到结果写进别的 run |
 | 取消的检查 | 第 4 步 | 已取消的结果被交付 |
-| 一个 live session 的开始门 | 第 6 步 | 第二个 session 盖在正在跑的上面开始 |
+| 一个 live session 的开始门 | 第 6 步 | 第二个 session 盖在正在跑的上面开始；它当场拒绝，不是等 |
 
 ### 代入图上的数
 
-这些值是第 1 步的 A、B 教学代称，不是真实 session ID。图上没有耗时；每张卡片只写一条规则和它产生的值。
+这些值是第 1 步的 A、B 教学代称，不是真实 session ID。图上没有耗时；卡片只写当前一道检查和它产生的值。
 
 ### 这一步用到源码的哪里
 
-这一步不新增机制。每道检查都是它那一步已经写过的来源：新标签（第 1 步）、`Manager.update` 的同一个 run 检查（第 3 步）、`Manager.Cancel` 与已取消记录（第 4 步）、`Manager.Start` 的两道 `ErrBusy` 检查（第 6 步）。
+这一步不新增机制。每道检查都是它那一步已经写过的来源：新标签（第 1 步）、`Manager.update` 的同一个 run 检查（第 3 步）、`Manager.Cancel` 与已取消记录（第 4 步）、`Manager.Start` 的两道 `ErrBusy` 检查（第 6 步）。`ErrBusy` 当场返回，不是等或排队。
 
 ### 接下来
 

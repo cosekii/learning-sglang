@@ -91,3 +91,16 @@
 - **几何与两态**：`.bot/out/voxt184b/matrix.mjs` 覆盖 en／zh 1440 与 zh 360／390／430、en 390 × Steps 6／7 × 全部相位 = **60 states，0 文字交叠、0 出界**；桌面内容最小字号约 **13 CSS px**（`loops` 徽标按设计 11）。`.bot/out/voxt184b/phases.mjs` 显示末相比首相多出四行规则（Step 6）与四张回顾卡（Step 7），是逐相揭示，不是整景淡入。
 - **手机首屏**：Step 6 中文 390 controls 底边 **838.19 ≤ 844**，360 为 **824.27**，430 为 **886.19**；Step 7 为 **885.38／871.45／933.38**，英文 390 为 **907.45**。与既有 Voxt-209（Steps 2／4／5）同根，属本章手机纵向问题，P2；本单元的 Start／回收内容已上台。
 - **未跑**：本模型无图像输入，PNG 未目检；R1–R6、12 项分、真实儿童冷读均 **unrun**，不记分提升；Voxt-184 是否关闭交协调复审。
+
+## 2026-12-15 Voxt-184 第二段 rev2（复审五条：真实门动画、源固定、措辞与手机预算）
+
+上一节的四行表「逐相揭示」被协调复审判为不构成机制动画，翻译措辞、Step 7 措辞、基线与手机预算也各有问题。本轮按复审逐条整改；上一节的分数与几何数值作废，只作历史。
+
+- **源固定与版本桥（复审 1）**：Step 6 改为固定当前 main `0dbcbd88e41487468cd087b77093fc34f1cc0d5b`。旧固定 `7b2818129` 的后台检查是 `req.Kind != KindTranscribe || req.Try`（当时的 `manager.go:204`），只允许普通听写在后台答案旁开始；`0dbcbd88e` 加上 `cardless := Transcribe || Translate && !ShowCard`（`manager.go:206`）。双语深讲新增版本桥并列两条规则与 commit；MDX 基线行同步为 Step 5 `7b2818129`、Step 6 `0dbcbd88e`。外壳引用从已 404 的 `Voxt/session_control.go` 改为 `Voxt/app/session_control.go:89-134,255` 与 `Voxt/app/session_background.go:22,33`，并更正 `manager.go:204-214`、`session.go:348-349,272`、`background_test.go:26-71,77-111`。
+- **措辞（复审 2／3）**：第 6 步「要自己卡片」那行改成 `Try, rewrite, card-on Translate, retry`（中文「Try、改写、开着答案卡的翻译、重试」），与「不带卡片 = 普通听写或关掉答案卡的翻译」不再冲突。第 7 步改成「每次成功开始生成新的 ID」与「Start 立即拒绝」（不是等）；ARIA、双语深讲、transcript 同步。
+- **真实门动画（复审 4）**：第 6、7 步都改成同一张记录卡随相位改变字段值与门的答案（`[data-card]`），下方另放静态的四行参考（四个情况／四道检查，始终可见，不是动画）。`PHASE_COUNTS` 6／7 各为 4。`.bot/out/voxt184b/audit.mjs` 在 6 个视口 × 2 入口（direct、previous-ArrowRight）× Steps 6／7 上采 phase 0 与末相，断言同一 `[data-card]` 文本变化：**24 组 cardChanged 全 true**，0 文字交叠、0 出界。
+- **手机预算（复审 5）**：第 6 步手机 H 280、第 7 步 H 250，并把静态参考留在桌面（手机只留动画卡，属 EVAL 允许的同屏对象减少）。同一 `audit.mjs` 加 controls 底边断言：**中文 360／390／430 与英文 390 的 Steps 6／7 全部 ≤ 844**，最大为 zh-430 Step 7 **789.34**、zh-430 Step 6 **781.44**、en-390 Step 7 **778.08**。
+- **文本冷读（非儿童、非图像）**：qwen3:4b-instruct 只读 Steps 6／7 的 caption 与台上文字。修订前它把「后台有答案 + 普通听写」误判为拒绝；把字段改成 `FOREGROUND SESSION`、行条件写「没有前台 session」后，Q1 答对（普通听写开始、改写被拒），Q3 答对（立即拒绝、`ErrBusy`），Q2 能指出「同一个 run」是原因，但四道检查顺序仍有一处把 ONE LIVE 提前（模型弱点；台上表格顺序正确）。原答在 `.bot/out/voxt184b/coldread.txt`、`coldread2.txt`。
+- **机械门（dev 4324）**：`npm run build` 137；`BOOK=voxt ONLY=1 transcript` 7 步 0 flag；全章 `mobile` 与中文 Steps 6／7 三宽 no layout breaks；`readability` 7 步 0 机械问题；`deep-check 01` ok（7 steps）；`zh-check` all clear。
+- **未跑（不记完成）**：本模型无图像输入，PNG 未目检；真实儿童冷读、R6 与视觉 #4／#5 未评；真实 Voxt／模型／GPU 未跑。R1 只能给作者自拟句，不能当儿童冷读。Voxt-184 关闭与否交协调复审。
+- **证据**：`.bot/out/voxt184b/audit.mjs`、`audit.json`、`s6|s7-*-*.png`、`coldread2.txt`。
