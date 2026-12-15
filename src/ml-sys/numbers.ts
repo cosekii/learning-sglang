@@ -427,8 +427,15 @@ export const INT4_SCALE_BYTES = 2;
 export const INT4_GROUP_STORED_BYTES = INT4_GROUP_PACKED_BYTES + INT4_SCALE_BYTES;
 export const INT4_GROUP_EFFECTIVE_BITS = INT4_GROUP_STORED_BYTES * 8 / INT4_GROUP_SIZE;
 export const INT4_GROUP_STORED_SAVING_SHARE = (INT4_GROUP_BF16_BYTES - INT4_GROUP_STORED_BYTES) / INT4_GROUP_BF16_BYTES;
-export const INT4_PACK_EXAMPLE_CODES = [-8, -7, -1, 0, 1, 4, 6, 7];
+export const INT4_PACK_EXAMPLE_CODES = [1, 4, 7, -7, -1, 0, 4, 6];
 export const INT4_PACK_EXAMPLE_UNSIGNED = INT4_PACK_EXAMPLE_CODES.map((value) => value + INT4_PACK_OFFSET);
+export const INT4_PACK_EXAMPLE_WORD = INT4_PACK_EXAMPLE_UNSIGNED.reduce((word, value, i) => word + value * 2 ** (4 * i), 0);
+export const INT4_PACK_EXAMPLE_HEX = `0x${INT4_PACK_EXAMPLE_WORD.toString(16).toUpperCase().padStart(8, '0')}`;
+export const INT4_MARLIN_SCALE_INPUT = Array.from({ length: 64 }, (_, i) => i);
+export const INT4_MARLIN_SCALE_PERM = Array.from({ length: 8 }, (_, i) => (
+  Array.from({ length: 8 }, (_, j) => i + 8 * j)
+)).flat();
+export const INT4_MARLIN_SCALE_OUTPUT = INT4_MARLIN_SCALE_PERM.map((i) => INT4_MARLIN_SCALE_INPUT[i]);
 
 // Public Kimi-K2-Thinking checkpoint metadata and the article's H200 capacity.
 export const KIMI_CHECKPOINT_BYTES = 594_205_920_512;
@@ -448,6 +455,14 @@ export const INT4_EXAMPLE_MIDDLE_CODE = 4;
 export const INT4_EXAMPLE_CODES = [1, INT4_EXAMPLE_MIDDLE_CODE, 7];
 export const INT4_EXAMPLE_RESTORED = INT4_EXAMPLE_CODES.map((value) => value * INT4_EXAMPLE_SCALE);
 export const INT4_EXAMPLE_MIDDLE_ERROR = Math.abs(INT4_EXAMPLE_RESTORED[1] - INT4_EXAMPLE_VALUES[1]);
+export const INT4_EXAMPLE_RECORD = {
+  id: 'W[1]',
+  original: INT4_EXAMPLE_VALUES[1],
+  scaled: INT4_EXAMPLE_SCALED_MIDDLE,
+  code: INT4_EXAMPLE_MIDDLE_CODE,
+  restored: INT4_EXAMPLE_RESTORED[1],
+  error: INT4_EXAMPLE_MIDDLE_ERROR,
+};
 
 // Reported MiMo-7B-RL H200 experiment in Awesome-ML-SYS slime/spec/readme.md:66-94.
 export const SPEC_FROZEN_ROLLOUT_TOKENS_S = 1464;

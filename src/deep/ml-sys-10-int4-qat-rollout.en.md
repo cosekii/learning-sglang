@@ -34,14 +34,14 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:101-114`; constructe
 
 ## Step 2 · Share one scale across 32 weights
 
-**One sentence.** A group divides by one scale derived from its largest magnitude, rounds to integers in $[-7,7]$, then multiplies by that scale to restore approximate values.
+**One sentence.** One persistent W[1] record gains its original value, scaled value, integer code, restored value and absolute error in that order.
 
 ### On the stage
 
-- The original card shows three of the group's 32 BF16 weights: `[0.10, 0.35, 0.70]`.
-- The scale card divides the largest absolute value, 0.70, by 7 to get 0.10.
-- The integer-code card holds `[1, 4, 7]`. The middle calculation is $0.35/0.10=3.5$, which rounds to 4.
-- The restored card multiplies each code by 0.10 and gets `[0.10, 0.40, 0.70]`. The middle absolute error is 0.05.
+- The group samples are `[0.10, 0.35, 0.70]`; W[1] names the middle value, 0.35.
+- The scale card divides the group's largest absolute value, 0.70, by 7 to get 0.10.
+- One W[1] record fills five fields in place: original 0.35, scaled 3.5, INT4 code 4, restored 0.40 and absolute error 0.05.
+- The final chain and error formula keep all five fields visible.
 
 ### Formula and symbols
 
@@ -57,8 +57,8 @@ $$s=\max(\max_i|x_i|/7,10^{-5}),\qquad q_i=\operatorname{clip}(\operatorname{rou
 
 ### The numbers on the stage
 
-$$s=0.70/7=0.10,\qquad 0.35/0.10=3.5\rightarrow4$$
-$$\hat{x}_2=4\times0.10=0.40,\qquad |0.35-0.40|=0.05$$
+$$s=0.70/7=0.10,\qquad x_1=0.35,\qquad x_1/s=3.5\rightarrow q_1=4$$
+$$\hat{x}_1=4\times0.10=0.40,\qquad |x_1-\hat{x}_1|=|0.35-0.40|=0.05$$
 
 This fake-QAT rule makes 7 its largest positive code, so it divides the largest magnitude by 7 and uses codes in $[-7,7]$. That is not a universal definition of every INT4 format; Step 5's real export has a different literal clamp.
 
@@ -76,8 +76,8 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:53-61`; `THUDM/slime
 
 ### On the stage
 
-- The stored model parameter remains trainable BF16's 0.35.
-- The dashed blue card performs Step 2's round trip: 0.35 becomes code 4 and then BF16's 0.40.
+- W[1]'s stored model parameter remains trainable BF16's 0.35.
+- The dashed blue card performs Step 2's round trip on that same record: 0.35 becomes code 4 and then BF16's 0.40.
 - Forward computation uses 0.40. Every forward pass experiences rounding, so later updates to the stored BF16 weight can adapt to that error.
 
 ### Formula and symbols
@@ -151,9 +151,9 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:37-39`; `THUDM/slime
 
 ### On the stage
 
-- The subtitle defines a code as one integer standing for a rounded weight. The BF16 update reuses 0.35 from training, and the group scale remains $0.70/7=0.10$.
-- The signed-code card produces 4 in $[-8,7]$. Codes can be negative, zero or positive.
-- The scale travels with the codes and is cast to the source weight's BF16 type in this recipe.
+- Step 2 already defined a code as one integer standing for a rounded weight. The W[1] BF16 field reuses 0.35, and the group scale remains $0.70/7=0.10$.
+- The same W[1] record gains signed code 4 in $[-8,7]$. Codes can be negative, zero or positive.
+- Its BF16 scale field holds 0.10 and travels with the code in this recipe.
 - One formula below the cards calculates $0.35/0.10=3.5$ and rounds to code 4. Every RL update repeats the conversion rather than exporting only once.
 
 ### Formula and symbols
@@ -194,10 +194,10 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:94-103`; `THUDM/slim
 
 ### On the stage
 
-- The BF16 group holds 32 values in $32\times2=64$ bytes.
-- Adding 8 to each signed code maps $[-8,7]$ into unsigned $[0,15]$.
-- Eight four-bit codes form one 32-bit word, or 4 bytes.
-- The complete group has 16 packed-weight bytes and one 2-byte BF16 scale, totaling 18 bytes. The first and last bars both use 64 bytes as full width.
+- The same group keeps scale 0.10, and W[1] is q1 = 4. Eight persistent code records hold q = `[1,4,7,-7,-1,0,4,6]`.
+- Each code gains its unsigned field $u_i=q_i+8$, giving `[9,12,15,1,7,8,12,14]`.
+- The eight records fill their four-bit slots one at a time, from q0 through q7. The completed word is `0xEC871FC9`.
+- Four such words hold the group's 32 codes in 16 bytes. One 2-byte BF16 scale brings the total to 18 bytes. The bars use 64 bytes as full width.
 
 ### Formula and symbols
 
@@ -217,18 +217,21 @@ $q$ is the signed code. This packing format needs nonnegative fields from 0 to 1
 
 $$8\times4=32\ \text{bits}=4\ \text{B}$$
 
+Substitute the eight visible records into the formula. The high-bit-first view reverses the fields to $u_7,\ldots,u_0$:
+
+$$q=[1,4,7,-7,-1,0,4,6],\qquad u=[9,12,15,1,7,8,12,14]$$
+$$\begin{aligned}P_{\mathrm{bit}}={}&14\,2^{28}+12\,2^{24}+8\,2^{20}+7\,2^{16}\\&+2^{12}+15\,2^8+12\,2^4+9=\texttt{0xEC871FC9}\end{aligned}$$
+
+This is a bit pattern, not the signed decimal value of the INT32. W[1] is q1, so its unsigned field is $u_1=12$.
+
 The complete 32-weight group has this storage bill:
 
-$$32\times2=64\ \text{B},\qquad 32\times4/8=16\ \text{B}$$
+$$32\times2=64\ \text{B},\qquad 4\times4=16\ \text{B}$$
 $$16+2=18\ \text{B}$$
 $$18\times8/32=4.5\ \text{bits/weight}$$
 $$(64-18)/64=71.875\%$$
 
 Step 1's 75% covers raw INT4 payload only. Adding one BF16 scale gives 71.875% for this group. Unquantized tensors, other metadata, KV cache and runtime workspaces remain outside the example, so this is not a whole-rollout memory saving.
-
-### Derived · not drawn
-
-The example codes `[-8,-7,-1,0,1,4,6,7]` become `[0,1,7,8,9,12,14,15]` after adding 8, with bit pattern `0xFEC98710`. This is a bit pattern, not the signed decimal value of the INT32.
 
 ### Next
 
@@ -242,10 +245,10 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:101-114`; <code>THUD
 
 ### On the stage
 
-- The pause card prevents generation from reading a mixture of old and new weights. The resize card only calls `resize_` to restore the reusable memory's cached original shape.
-- The combined `LOAD + REORDER` card overwrites that memory with this round's packed weights and scales, then changes Step 6's generic four-bit packing into the order required by the Marlin multiplication routine and arranges the corresponding scales.
-- The continue card resumes generation with the new weights.
-- A concrete 64-scale mapping appears below the cards. The reordered output starts with `s0, s8, …, s56`, then `s1, s9, …, s57`, and ends with `s7, s15, …, s63`.
+- The status line pauses generation, restores the buffer's original shape and loads the same 64 input scales. Pausing prevents reads of mixed old and new weights.
+- The left 8 × 8 grid keeps every source ID from s0 through s63. The right grid starts with 64 pending positions.
+- Each reorder phase fills one output row with eight existing source scales. Output row $i$ takes source column $i$, so all 64 positions change from `?` to their assigned source IDs.
+- The final status resumes generation only after all 64 scales have arrived in Marlin order.
 
 ### Formula and symbols
 
@@ -268,7 +271,20 @@ $$s'_{8i+j}=s_{i+8j},\qquad 0\le i,j\le7$$
 
 ### The numbers on the stage
 
-This step constructs a 64-scale permutation example. The first eight output positions hold `s0, s8, s16, s24, s32, s40, s48, s56`. The last eight hold `s7, s15, s23, s31, s39, s47, s55, s63`. The pinned code reshapes to rows of 64 and selects columns with `scale_perm`, giving the same order as the stage.
+This step constructs a 64-scale permutation example. The eight output rows below instantiate $s'_{8i+j}=s_{i+8j}$ for every source position. The pinned code reshapes to rows of 64 and selects columns with `scale_perm`, giving the same order.
+
+| Output row $i$ | Source IDs at output positions $8i,\ldots,8i+7$ |
+|---:|---|
+| 0 | s0, s8, s16, s24, s32, s40, s48, s56 |
+| 1 | s1, s9, s17, s25, s33, s41, s49, s57 |
+| 2 | s2, s10, s18, s26, s34, s42, s50, s58 |
+| 3 | s3, s11, s19, s27, s35, s43, s51, s59 |
+| 4 | s4, s12, s20, s28, s36, s44, s52, s60 |
+| 5 | s5, s13, s21, s29, s37, s45, s53, s61 |
+| 6 | s6, s14, s22, s30, s38, s46, s54, s62 |
+| 7 | s7, s15, s23, s31, s39, s47, s55, s63 |
+
+No phase creates a new scale. Each output cell receives the identity of one input cell, and the final grid contains each source ID exactly once.
 
 A buffer is reusable memory, a kernel is a GPU routine that performs one operation, and a layout is the order of data in memory. This recipe enables `--colocate`, so it selects `UpdateWeightFromTensor`. The pinned order is `pause_generation`, `flush_cache`, shape restoration, new-tensor transfer, post-processing and `continue_generation`. Pausing prevents reads of mixed old and new weights.
 
@@ -286,10 +302,10 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:80-103`; `THUDM/slim
 
 ### On the stage
 
-- The unpack card computes `field − 8`, undoing Step 6's offset to recover the signed code.
-- The BF16 weight card multiplies the signed code by its scale. It does not multiply the nonnegative packed field directly by that scale.
-- The BF16 multiplication card receives BF16 activations as its other input. Activations are values produced during computation.
-- The three lines below the cards follow only this W4A16 path.
+- W[1]'s packed field is $u_1=12$ from Step 6. Subtracting 8 recovers its signed code $q_1=4$.
+- The same W[1] record restores BF16 weight $4\times0.10=0.40$. It does not multiply the nonnegative field 12 directly by the scale.
+- The BF16 multiplication card receives 0.40 and BF16 activations. Activations are values produced during computation.
+- The final lines keep the complete chain from original 0.35 and preserve the absolute error $|0.35-0.40|=0.05$.
 
 ### Formula and symbols
 
@@ -298,6 +314,7 @@ $$q_j=u_j-8,\qquad w_j=sq_j,\qquad p_j=w_j a_j$$
 | Symbol | Meaning | Source |
 |---|---|---|
 | $u_j$ | Nonnegative four-bit field at position $j$ | Step 6, range $[0,15]$ |
+| $x_1$ | W[1]'s original BF16 value, 0.35 | Step 2 |
 | $q_j$ | Signed INT4 code after undoing the offset | $u_j-8$ |
 | $s$ | Scale for this group | BF16 scale exported in Step 5 |
 | $w_j$ | Dequantized BF16 weight | $sq_j$ |
@@ -306,13 +323,10 @@ $$q_j=u_j-8,\qquad w_j=sq_j,\qquad p_j=w_j a_j$$
 
 ### The numbers on the stage
 
-The stage shows only symbolic unpack and dequantization operations. The worked numeric example is derived below, not drawn.
+Using W[1]'s field $u_1=12$ and scale $s=0.10$:
 
-### Derived · not drawn
-
-Using Step 6's field $u=12$ and Step 5's scale $s=0.10$:
-
-$$q=12-8=4,\qquad w=4\times0.10=0.40$$
+$$q_1=u_1-8=12-8=4,\qquad w_1=sq_1=4\times0.10=0.40$$
+$$|x_1-w_1|=|0.35-0.40|=0.05$$
 
 ### Deep-only detail: FP32 accumulation (not drawn)
 

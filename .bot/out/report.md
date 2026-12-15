@@ -31,6 +31,22 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/omni141-audit/s5-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元 Omni-142；本地页 `http://localhost:4932/learning-sglang/omni/ch/11-fish-s2-pro/?step=5`（server 轮末关闭）。
 
+## lane k2 · 2026-12-15 02:45 · ML-184 Ch.10 Steps 2、5–8：持续 INT4 记录与 Marlin 排列
+
+- **起点与范围**：HEAD＝`736c80e1`，工作树干净。按 direction 和上一轮报告取下一项 **ML-184**，只改 Ch.10 Steps 2、5、6、7、8 及相邻接缝，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡、定向审计脚本和本报告。类型为「修旧」，ML-184 保持开放，下一单元 ML-185。
+- **持续权重记录**：共享 `INT4_EXAMPLE_RECORD` 让 W[1] 在 Step 2 原位填入原值 0.35、缩放值 3.5、INT4 编码 4、还原值 0.40 和绝对误差 0.05。Step 3 沿用同一身份，Step 5 加入真实导出的 signed code 与 BF16 scale，Step 8 再保留 `0.35 → u1 = 12 → q1 = 4 → 0.40` 和误差，不让 BF16 乘法抹掉历史。
+- **八码成字**：共享常量派生 `q = [1,4,7,-7,-1,0,4,6]`、`u = q+8 = [9,12,15,1,7,8,12,14]` 和 `0xEC871FC9`。八条持续记录先取得无符号字段，再从 q0 到 q7 逐个填入 4 位槽。W[1] 固定为 q1 = 4、u1 = 12。全组四个存储槽为 16 字节，加 2 字节 scale 为 18 字节；手机保留同尺 64／18 字节柱、71.875% 和 4.5 bits/weight。
+- **Marlin 逐格重排**：共享 `INT4_MARLIN_SCALE_INPUT` 与 `INT4_MARLIN_SCALE_PERM` 派生完整 64 项映射。Step 7 依次显示暂停、resize、装入同一输入数组、八次重排和继续生成。每次把八个已有来源 ID 填入一行输出，末相满足 `out[8i+j] = s[i+8j]` 且每个来源恰好出现一次。没有新值、预写结果数组或提前继续生成。
+- **独立冷审整改**：初审发现通用手机卡片纵向超屏、compact 标签碰撞和审计自身的 `\\s` 转义错误。改为保留同一记录和算式的手机紧凑布局，修正探针后，general reviewer 终审 **GO**，Steps 2、5、6、7、8 各 **12/12、24/24、0 内容洞、0 最终显示洞（DOM）**，相邻接缝 0 洞。R1 分别是「0.35 量化再还原后差 0.05」「同一个权重变成编码 4 和 scale 0.10」「八个 4 位编码组成一个 32 位存储槽」「64 个已有 scale 逐行进入 Marlin 位置」「字段 12 还原成 0.40 做 BF16 乘法，误差仍保留」。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **硬门**：build **137 页**；transcript 连跑均 **9 steps、0 flags**，SHA-256 同为 `5e398708884c47920ffb464af5f1fa84985e88179cf562416b56b06dcbfac832`；九步 readability 均 **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Steps 2、5、6、7、8 中文 360／390／430 px mobile 均 **no layout breaks**；真实 numbers 模块断言通过编码、位型和 64 项排列；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **定向矩阵**：`.bot/out/ml184-audit/` 为 **95 entries、399 stage states、15 reduced、40 drawer states、304/304 visible state changes、M=5／S=0／F=0／X=0、failures=[]**。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **11.298437499999999 CSS px**，手机 controls 最大底边 **840.59375 < 844**。`.bot/out/ml184-audit.mjs` 可用 `MODE=stage STEPS=N` 或 `MODE=deep` 重跑。
+- **图像与环境边界**：代表图 `.bot/out/ml184-final/s7-zh-390.png`，同目录有 Step 6 英文桌面终相图。当前模型和独立 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实训练／Marlin GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4881 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-184 的 Ch.10 Steps 2、5–8，让 W[1] 原位量化还原，八码逐格成字，64 个 scale 逐行进入 Marlin 顺序。
+独立 reviewer 终审 GO，五步均 12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；399 组舞台、15 reduced、40 drawer 零失败。
+截图 `.bot/out/ml184-final/s7-zh-390.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 ML-185；本地页 `http://localhost:4881/learning-sglang/ml-sys/ch/10-int4-qat-rollout/?step=7`（server 轮末关闭）。
 ## lane k1 · 2026-12-15 01:10 · Omni-139 后续与 Omni-140 Ch.11 Steps 6–8：停止、流式交付与 batch 轴
 
 - **起点与范围**：HEAD＝`dcd7d06a`，工作树干净。先修复复审指出的 Omni-139 constructed 标记和不可达手机布局，提交并推送 `fe9b4db9`；随后按 direction 做 **Omni-140**，只改 Ch.11 Steps 6–8 及 Step 5→6→7→8→Ch.12 接缝，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，Omni-140 保持开放，下一单元 Omni-141。

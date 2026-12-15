@@ -11,6 +11,7 @@
   type Node = {
     title: string; titleZh: string; result: string; resultZh: string; body: string; bodyZh: string;
     tone: Tone; bar?: number; compact?: boolean; dashed?: boolean;
+    record?: string; field?: string;
   };
   type MobileText = {
     title: string; titleZh: string; subtitle: string; subtitleZh: string;
@@ -28,6 +29,14 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const fill = (tone: Tone) => tone === 'blue' ? 'var(--accent-soft)' : tone === 'orange' ? 'var(--gen-soft)' : 'var(--bg)';
   const stroke = (tone: Tone) => tone === 'blue' ? 'var(--accent)' : tone === 'orange' ? 'var(--gen)' : 'var(--line)';
+  const R = N.INT4_EXAMPLE_RECORD;
+  const weightFields: { label: string; labelZh: string; value: string; detail: string; detailZh: string; tone: Tone }[] = [
+    { label: 'ORIGINAL', labelZh: '原值', value: R.original.toFixed(2), detail: 'from the 32-value group', detailZh: '来自这一组 32 个权重', tone: 'orange' },
+    { label: 'SCALED', labelZh: '缩放值', value: R.scaled.toFixed(1), detail: '0.35 ÷ 0.10', detailZh: '0.35 ÷ 0.10', tone: 'orange' },
+    { label: 'INT4 CODE', labelZh: 'INT4 编码', value: `${R.code}`, detail: 'round(3.5)', detailZh: 'round(3.5)', tone: 'blue' },
+    { label: 'RESTORED', labelZh: '还原值', value: R.restored.toFixed(2), detail: '4 × 0.10', detailZh: '4 × 0.10', tone: 'orange' },
+    { label: 'ABSOLUTE ERROR', labelZh: '绝对误差', value: R.error.toFixed(2), detail: '|0.35 − 0.40|', detailZh: '|0.35 − 0.40|', tone: 'plain' },
+  ];
   const steps: Step[] = [{
     caption: 'INT4 cuts 32 weights from 64 bytes to 16 raw bytes. Rounding can change values.',
     captionZh: '32 个权重从 64 字节减到 16 字节。舍入可能改变数值。',
@@ -65,39 +74,20 @@
       ],
     },
   }, {
-    caption: 'One group shares a scale, its largest magnitude divided by 7. Rounding changes 0.35 to 0.40.',
-    captionZh: '一组权重共用一个 scale。0.35 舍入后还原为 0.40。',
-    title: 'One scale fits 32 weights onto integer levels', titleZh: '一个 scale 把 32 个权重放到整数等级上',
+    caption: 'W[1] records 0.35 → 3.5 → code 4 → 0.40. Its absolute error is 0.05.',
+    captionZh: 'W[1] 原位记录 0.35 的量化与还原。绝对误差是 0.05。',
+    title: 'One record rounds W[1] into INT4', titleZh: '同一个 W[1] 记录装进 INT4',
     subtitle: 'scale = one shared divisor for a group', subtitleZh: 'scale = 一组权重共用的除数',
-    foot: 'Decimals are rounded for display; all 32 values have |x| ≤ 0.70.',
-    footZh: '小数为展示而舍入；全组 32 个数都满足 |x| ≤ 0.70。',
-    legend: 'Orange = BF16 · blue = integer codes · grey = scale', legendZh: '橙 = BF16 · 蓝 = 整数编码 · 灰 = scale',
-    flow: true,
-    nodes: [
-      { title: 'ORIGINAL BF16', titleZh: '原始 BF16', result: '[0.10, 0.35, 0.70]', resultZh: '[0.10, 0.35, 0.70]', body: 'three values shown', bodyZh: '画出三个数', tone: 'orange', compact: true },
-      { title: 'SHARED SCALE', titleZh: '共用 SCALE', result: '0.70 ÷ 7 = 0.10', resultZh: '0.70 ÷ 7 = 0.10', body: 'full group’s largest |value|', bodyZh: '全组最大绝对值 ÷ 7', tone: 'plain', compact: true },
-      { title: 'INT4 CODES', titleZh: 'INT4 编码', result: '[1, 4, 7]', resultZh: '[1, 4, 7]', body: 'rounded integers', bodyZh: '舍入后的整数', tone: 'blue', compact: true },
-      { title: 'RESTORED BF16', titleZh: '还原 BF16', result: '[0.10, 0.40, 0.70]', resultZh: '[0.10, 0.40, 0.70]', body: 'code × scale', bodyZh: '编码 × scale', tone: 'orange', compact: true },
-    ],
-    formulas: [
-      { en: 'scale = max(|0.10|, |0.35|, |0.70|) ÷ 7 = 0.10', zh: 'scale = max(|0.10|, |0.35|, |0.70|) ÷ 7 = 0.10' },
-      { en: '0.35 ÷ 0.10 = 3.5 → round to 4', zh: '0.35 ÷ 0.10 = 3.5 → 舍入为 4' },
-      { en: '4 × 0.10 = 0.40', zh: '4 × 0.10 = 0.40' },
-      { en: 'absolute error = |0.35 − 0.40| = 0.05', zh: '绝对误差 = |0.35 − 0.40| = 0.05' },
-      { en: 'This rule uses codes −7…7 · 7 is its positive limit', zh: '这条规则用 −7…7 编码 · 7 是正向上限' },
-    ],
+    foot: 'Constructed W[1]; decimals are rounded for display.',
+    footZh: '构造的 W[1]；小数为展示而舍入。',
+    legend: 'Orange = BF16 values · blue = INT4 code · grey = scale', legendZh: '橙 = BF16 数值 · 蓝 = INT4 编码 · 灰 = scale',
+    desktopH: 540,
+    nodes: [], formulas: [],
     mobile: {
-      title: 'One scale fits 32 weights', titleZh: '一个 scale 对齐 32 个权重',
+      title: 'One record rounds W[1] into INT4', titleZh: '同一个 W[1] 记录装进 INT4',
       subtitle: 'scale = shared divisor', subtitleZh: 'scale = 共用的除数',
-      foot: 'Rounded display decimals; all 32 values have |x| ≤ 0.70.', footZh: '小数为展示而舍入；全组都满足 |x| ≤ 0.70。',
-      legend: 'Orange = BF16 · blue = codes · grey = scale', legendZh: '橙 = BF16 · 蓝 = 编码 · 灰 = scale',
-      formulas: [
-        { en: 'scale = 0.70 ÷ 7 = 0.10', zh: 'scale = 0.70 ÷ 7 = 0.10' },
-        { en: '0.35 ÷ 0.10 = 3.5 → 4', zh: '0.35 ÷ 0.10 = 3.5 → 4' },
-        { en: '4 × 0.10 = 0.40', zh: '4 × 0.10 = 0.40' },
-        { en: 'error = |0.35 − 0.40| = 0.05', zh: '误差 = |0.35 − 0.40| = 0.05' },
-        { en: 'This rule uses −7…7 · 7 is the positive limit', zh: '这条规则用 −7…7 · 7 是正向上限' },
-      ],
+      foot: 'Constructed W[1]; decimals are rounded.', footZh: '构造的 W[1]；小数为展示而舍入。',
+      legend: 'Orange = BF16 · blue = INT4 · grey = scale', legendZh: '橙 = BF16 · 蓝 = INT4 · 灰 = scale',
     },
   }, {
     caption: 'Fake quantization rounds, then returns to BF16. Training computes with the rounded value.',
@@ -109,8 +99,8 @@
     legend: 'Orange = BF16 storage or compute · blue = rounding operation', legendZh: '橙 = BF16 保存或计算 · 蓝 = 舍入操作',
     flow: true,
     nodes: [
-      { title: 'STORED WEIGHT', titleZh: '保存的权重', result: 'BF16 · 0.35', resultZh: 'BF16 · 0.35', body: 'model parameter', bodyZh: '模型参数', tone: 'orange', compact: true },
-      { title: 'FAKE ROUND TRIP', titleZh: '模拟舍入往返', result: '0.35 → 4 → 0.40', resultZh: '0.35 → 4 → 0.40', body: 'BF16 in and out', bodyZh: '进出都是 BF16', tone: 'blue', compact: true, dashed: true },
+      { title: 'W[1] · STORED', titleZh: 'W[1] · 保存值', result: 'BF16 · 0.35', resultZh: 'BF16 · 0.35', body: 'model parameter', bodyZh: '模型参数', tone: 'orange', compact: true },
+      { title: 'W[1] · ROUND TRIP', titleZh: 'W[1] · 舍入往返', result: '0.35 → 4 → 0.40', resultZh: '0.35 → 4 → 0.40', body: 'BF16 in and out', bodyZh: '进出都是 BF16', tone: 'blue', compact: true, dashed: true },
       { title: 'BF16 COMPUTE', titleZh: 'BF16 计算', result: 'uses 0.40', resultZh: '使用 0.40', body: 'forward pass', bodyZh: '前向计算', tone: 'orange', compact: true },
     ],
     formulas: [
@@ -166,8 +156,8 @@
       ],
     },
   }, {
-    caption: 'Real quantization stores integer codes and BF16 scales for rollout. Each update converts the weights again.',
-    captionZh: '真实量化把权重存成整数编码和 BF16 scale。每轮更新都重新转换。',
+    caption: 'Real quantization stores W[1] as code 4 and scale 0.10. Each update converts weights again.',
+    captionZh: '真实量化把 W[1] 存成编码 4 和 scale 0.10。每轮更新都重新转换。',
     title: 'Real quantization makes rollout codes', titleZh: '真实量化生成 rollout 的整数编码',
     subtitle: 'code = one integer standing for a rounded weight', subtitleZh: '编码 = 用一个整数表示舍入后的权重',
     foot: 'Constructed 0.35 example · ignored and unsupported tensors stay unquantized.',
@@ -175,10 +165,10 @@
     legend: 'Orange = BF16 weights and scales · blue = codes · grey = scale calculation', legendZh: '橙 = BF16 权重和 scale · 蓝 = 编码 · 灰 = scale 计算',
     flow: true,
     nodes: [
-      { title: 'BF16 UPDATE', titleZh: 'BF16 更新', result: '0.35', resultZh: '0.35', body: 'one weight from training', bodyZh: '训练传来的一个权重', tone: 'orange', compact: true },
+      { title: 'W[1] · BF16', titleZh: 'W[1] · BF16', result: '0.35', resultZh: '0.35', body: 'one weight from training', bodyZh: '训练传来的一个权重', tone: 'orange', compact: true, record: R.id, field: 'original' },
       { title: 'GROUP SCALE', titleZh: '组 SCALE', result: '0.70 ÷ 7 = 0.10', resultZh: '0.70 ÷ 7 = 0.10', body: 'same group rule', bodyZh: '同一分组规则', tone: 'plain', compact: true },
-      { title: 'SIGNED CODES', titleZh: '有符号编码', result: '4 ∈ [−8, 7]', resultZh: '4 ∈ [−8, 7]', body: 'codes can be negative', bodyZh: '编码可正可负', tone: 'blue', compact: true },
-      { title: 'BF16 SCALE', titleZh: 'BF16 SCALE', result: '0.10', resultZh: '0.10', body: 'travels with codes', bodyZh: '和编码一起保存', tone: 'orange', compact: true },
+      { title: 'W[1] · CODE', titleZh: 'W[1] · 编码', result: '4 ∈ [−8, 7]', resultZh: '4 ∈ [−8, 7]', body: 'codes can be negative', bodyZh: '编码可正可负', tone: 'blue', compact: true, record: R.id, field: 'signed code' },
+      { title: 'W[1] · SCALE', titleZh: 'W[1] · SCALE', result: '0.10', resultZh: '0.10', body: 'travels with codes', bodyZh: '和编码一起保存', tone: 'orange', compact: true, record: R.id, field: 'scale' },
     ],
     formulas: [
       { en: '0.35 ÷ 0.10 = 3.5 → round to code 4', zh: '0.35 ÷ 0.10 = 3.5 → 舍入成编码 4' },
@@ -201,41 +191,14 @@
     subtitle: 'packing = eight codes share one 32-bit storage slot', subtitleZh: '打包 = 八个编码共用一个 32 位存储槽',
     foot: 'Constructed group with one BF16 scale; other metadata and tensors are excluded.',
     footZh: '只算构造的 32 个权重和一个 BF16 scale，不算其他数据。',
-    legend: 'Orange = BF16 · blue = codes and packed payload · grey = payload plus scale', legendZh: '橙 = BF16 · 蓝 = 编码和打包权重 · 灰 = 权重加 scale',
-    flow: true,
-    nodes: [
-      { title: 'BF16 GROUP', titleZh: 'BF16 权重组', result: `${N.INT4_GROUP_BF16_BYTES} B`, resultZh: `${N.INT4_GROUP_BF16_BYTES} 字节`, body: '32 values × 2 B', bodyZh: '32 个数 × 2 字节', tone: 'orange', bar: 1 },
-      { title: 'SIGNED CODES', titleZh: '有符号编码', result: '[−8, …, 7]', resultZh: '[−8, …, 7]', body: 'add 8 before packing', bodyZh: '打包前先加 8', tone: 'blue', compact: true },
-      { title: 'PACKED WORD', titleZh: '打包后的存储槽', result: '8 × 4 = 32 bits', resultZh: '8 × 4 = 32 位', body: 'eight codes, 4 B', bodyZh: '八个编码，共 4 字节', tone: 'blue', compact: true },
-      { title: 'GROUP + SCALE', titleZh: '权重组和 SCALE', result: `${N.INT4_GROUP_STORED_BYTES} B`, resultZh: `${N.INT4_GROUP_STORED_BYTES} 字节`, body: '16 B packed + 2 B scale', bodyZh: '16 字节打包 + 2 字节 scale', tone: 'plain', bar: N.INT4_GROUP_STORED_BYTES / N.INT4_GROUP_BF16_BYTES, compact: true },
-    ],
-    formulas: [
-      { en: 'q = signed code; it can be negative', zh: 'q = 有符号编码，可正可负' },
-      { en: 'q + 8 gives fields 0…15', zh: 'q + 8 得到 0…15 的非负字段' },
-      { en: 'each field = one 4-bit slot · value ≥ 0', zh: '每个字段占 4 位，字段值不小于 0' },
-      { en: '8 codes × 4 bits = 32 bits = 4 B', zh: '8 个编码 × 4 位 = 32 位 = 4 字节' },
-      { en: 'BF16: 32 × 2 B = 64 B', zh: 'BF16：32 × 2 字节 = 64 字节' },
-      { en: 'INT4: 32 × 4 ÷ 8 = 16 B · scale = 2 B', zh: 'INT4：32 × 4 ÷ 8 = 16 字节 · scale = 2 字节' },
-      { en: '16 + 2 = 18 B', zh: '16 + 2 = 18 字节' },
-      { en: '(18 × 8) ÷ 32 = 4.5 bits per weight', zh: '(18 × 8) ÷ 32 = 平均每个权重 4.5 位' },
-      { en: 'with the 2 B scale: (64 − 18) ÷ 64 = 71.875% saved', zh: '计入 2 字节 scale：(64 − 18) ÷ 64 = 少占 71.875%' },
-    ],
+    legend: 'Blue = code fields · orange = BF16 values · grey = total bytes', legendZh: '蓝 = 编码字段 · 橙 = BF16 数值 · 灰 = 总字节',
+    desktopH: 540,
+    nodes: [], formulas: [],
     mobile: {
       title: 'Pack eight codes into one word', titleZh: '把八个编码装进一个存储槽',
       subtitle: 'packing = eight codes per 32-bit slot', subtitleZh: '打包 = 每个 32 位存储槽装八个编码',
       foot: 'One constructed group and BF16 scale only.', footZh: '只算构造的 32 个权重和一个 BF16 scale。',
-      legend: 'Orange = BF16 · blue = payload · grey = total', legendZh: '橙 = BF16 · 蓝 = 打包权重 · 灰 = 权重加 scale',
-      formulas: [
-        { en: 'q = signed code; it can be negative', zh: 'q = 有符号编码，可正可负' },
-        { en: 'q + 8 gives fields 0…15', zh: 'q + 8 得到 0…15 的非负字段' },
-        { en: 'each field = one 4-bit slot · value ≥ 0', zh: '每个字段占 4 位，字段值不小于 0' },
-        { en: '8 × 4 bits = 32 bits = 4 B', zh: '8 × 4 位 = 32 位 = 4 字节' },
-        { en: 'BF16: 32 × 2 B = 64 B', zh: 'BF16：32 × 2 字节 = 64 字节' },
-        { en: 'INT4: 16 B · scale: 2 B', zh: 'INT4：16 字节 · scale：2 字节' },
-        { en: '16 + 2 = 18 B', zh: '16 + 2 = 18 字节' },
-        { en: '(18 × 8) ÷ 32 = 4.5 bits per weight', zh: '(18 × 8) ÷ 32 = 平均每个权重 4.5 位' },
-        { en: 'With scale: (64 − 18) ÷ 64 = 71.875% saved', zh: '计入 scale：(64 − 18) ÷ 64 = 少占 71.875%' },
-      ],
+      legend: 'Blue = fields · orange = BF16 · grey = bytes', legendZh: '蓝 = 字段 · 橙 = BF16 · 灰 = 字节',
     },
   }, {
     caption: 'Each update pauses generation, loads new weights, then reorders them for Marlin.',
@@ -244,35 +207,14 @@
     subtitle: 'Marlin = a multiplication routine with its own weight order', subtitleZh: 'Marlin = 有专门权重顺序的乘法程序',
     foot: 'Resize changes memory shape only; old values are not restored.',
     footZh: '调整形状只改存储形状，不会找回旧权重数值。',
-    legend: 'Orange = update work · blue = Marlin-ready state', legendZh: '橙 = 更新工作 · 蓝 = Marlin 可用状态',
-    flow: true,
-    nodes: [
-      { title: 'PAUSE GENERATION', titleZh: '暂停生成', result: 'no partial weights read', resultZh: '不读残缺的新旧混合', body: 'stop using old weights', bodyZh: '先停用旧权重', tone: 'orange', compact: true },
-      { title: 'RESIZE MEMORY', titleZh: '调整存储形状', result: 'original shape', resultZh: '原来的形状', body: 'reusable weight storage', bodyZh: '可复用的权重存储', tone: 'orange', compact: true },
-      { title: 'LOAD + REORDER', titleZh: '装入 + 重排', result: 'new Marlin order', resultZh: '新的 Marlin 顺序', body: 'different from Step 6', bodyZh: '不同于第 6 步打包', tone: 'blue', compact: true },
-      { title: 'CONTINUE', titleZh: '继续生成', result: 'new weights ready', resultZh: '新权重可用', body: 'generation resumes', bodyZh: '恢复生成', tone: 'blue', compact: true },
-    ],
-    formulas: [
-      { en: 'resize changes shape only · new values overwrite it', zh: '调整形状只改外形 · 新值随后覆盖它' },
-      { en: 'Step 6 packs 4-bit fields · Step 7 reorders them for Marlin', zh: '第 6 步打包 4 位字段 · 第 7 步按 Marlin 重排' },
-      { en: '64 scales before: [s0, s1, …, s63]', zh: '64 个 scale 重排前：[s0, s1, …, s63]' },
-      { en: 'Marlin after: [s0,s8,…,s56 | s1,s9,…,s57 | … | s7,s15,…,s63]', zh: 'Marlin 重排后：[s0,s8,…,s56 | s1,s9,…,s57 | … | s7,s15,…,s63]' },
-      { en: 'Next: Marlin recovers signed codes before BF16 math', zh: '下一步：Marlin 先取回有符号编码，再做 BF16 计算' },
-    ],
+    legend: 'Orange = input scales · blue = placed Marlin scales', legendZh: '橙 = 输入 scale · 蓝 = 已放入 Marlin 的 scale',
+    desktopH: 540,
+    nodes: [], formulas: [],
     mobile: {
       title: 'Reorder every update for Marlin', titleZh: '每次更新都按 Marlin 重排',
       subtitle: 'Marlin = a routine with its own weight order', subtitleZh: 'Marlin = 有专门权重顺序的程序',
       foot: 'Resize changes shape only; old values stay gone.', footZh: '调整形状只改外形，旧值不会回来。',
-      legend: 'Orange = update · blue = Marlin-ready', legendZh: '橙 = 更新 · 蓝 = Marlin 可用',
-      formulas: [
-        { en: 'Resize changes shape only', zh: '调整形状只改外形' },
-        { en: 'New values overwrite it', zh: '新值随后覆盖它' },
-        { en: 'Step 6 packs fields · Step 7 reorders for Marlin', zh: '第 6 步打包字段 · 第 7 步按 Marlin 重排' },
-        { en: '64 scales before: s0, s1, …, s63', zh: '64 个 scale 重排前：s0, s1, …, s63' },
-        { en: 'after: s0,s8,…,s56 | s1,s9,…,s57', zh: '重排后：s0,s8,…,s56 | s1,s9,…,s57' },
-        { en: '… | s7,s15,…,s63', zh: '… | s7,s15,…,s63' },
-        { en: 'Next: recover signed codes before BF16 math', zh: '下一步：取回有符号编码再做 BF16 计算' },
-      ],
+      legend: 'Orange = input · blue = placed', legendZh: '橙 = 输入 · 蓝 = 已放置',
     },
   }, {
     caption: 'W4A16 pairs INT4 weights with BF16 activations. Marlin restores BF16 weights before multiplication.',
@@ -284,13 +226,14 @@
     legend: 'Blue = INT4 codes · orange = BF16 values', legendZh: '蓝 = INT4 编码 · 橙 = BF16 数值',
     flow: true,
     nodes: [
-      { title: 'UNPACK INT4', titleZh: '解开 INT4 打包', result: 'field − 8', resultZh: '字段 − 8', body: 'signed code · undo offset', bodyZh: '有符号编码 · 撤销加 8', tone: 'blue', compact: true },
-      { title: 'BF16 WEIGHTS', titleZh: 'BF16 权重', result: 'signed × scale', resultZh: 'signed × scale', body: 'dequantize', bodyZh: '反量化', tone: 'orange', compact: true },
-      { title: 'BF16 MULTIPLY', titleZh: 'BF16 乘法', result: 'weights × activations', resultZh: '权重 × 激活值', body: 'both inputs are BF16', bodyZh: '两个输入都是 BF16', tone: 'orange', compact: true },
+      { title: 'W[1] · PACKED', titleZh: 'W[1] · 打包字段', result: 'u1 = 12', resultZh: 'u1 = 12', body: 'field from Step 6', bodyZh: '第 6 步的字段', tone: 'blue', compact: true, record: R.id, field: 'packed field' },
+      { title: 'W[1] · SIGNED', titleZh: 'W[1] · 有符号编码', result: '12 − 8 = 4', resultZh: '12 − 8 = 4', body: 'undo the offset', bodyZh: '撤销加 8', tone: 'blue', compact: true, record: R.id, field: 'signed code' },
+      { title: 'W[1] · RESTORED', titleZh: 'W[1] · 还原值', result: '4 × 0.10 = 0.40', resultZh: '4 × 0.10 = 0.40', body: 'BF16 weight', bodyZh: 'BF16 权重', tone: 'orange', compact: true, record: R.id, field: 'restored' },
+      { title: 'BF16 MULTIPLY', titleZh: 'BF16 乘法', result: '0.40 × activations', resultZh: '0.40 × 激活值', body: 'both inputs are BF16', bodyZh: '两个输入都是 BF16', tone: 'orange', compact: true },
     ],
     formulas: [
-      { en: 'W4A16 path: packed field − 8 = signed code', zh: 'W4A16 路径：打包字段 − 8 = 有符号编码' },
-      { en: 'signed code × scale = BF16 weight', zh: '有符号编码 × scale = BF16 权重' },
+      { en: 'W[1]: 0.35 → u1 = 12 → q1 = 4 → 0.40', zh: 'W[1]：0.35 → u1 = 12 → q1 = 4 → 0.40' },
+      { en: 'absolute error stays: |0.35 − 0.40| = 0.05', zh: '绝对误差保留：|0.35 − 0.40| = 0.05' },
       { en: 'BF16 weights × BF16 activations', zh: 'BF16 权重 × BF16 激活值' },
     ],
     mobile: {
@@ -299,8 +242,8 @@
       foot: 'Marlin path; dequantization cost is not measured.', footZh: 'Marlin 路径；不测量反量化开销。',
       legend: 'Blue = codes · orange = BF16', legendZh: '蓝 = 编码 · 橙 = BF16',
       formulas: [
-        { en: 'W4A16: field − 8 = signed code', zh: 'W4A16：字段 − 8 = 有符号编码' },
-        { en: 'signed code × scale = BF16 weight', zh: '有符号编码 × scale = BF16 权重' },
+        { en: 'W[1]: 0.35 → 12 → 4 → 0.40', zh: 'W[1]：0.35 → 12 → 4 → 0.40' },
+        { en: 'error = |0.35 − 0.40| = 0.05', zh: '误差 = |0.35 − 0.40| = 0.05' },
         { en: 'BF16 weights × BF16 activations', zh: 'BF16 权重 × BF16 激活值' },
       ],
     },
@@ -374,7 +317,7 @@
       motion.removeEventListener('change', updateMotion);
     };
   });
-  const PHASE_COUNTS = [3, 5, 4, 4, 5, 5, 5, 4, 3];
+  const PHASE_COUNTS = [3, 5, 4, 4, 5, 11, 12, 5, 3];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -401,9 +344,14 @@
   const formulas = $derived(phone && cur.mobile?.formulas ? cur.mobile.formulas : cur.formulas);
   const formulaStart = $derived(cur.compare ? 300 : 290);
   const legendY = $derived(phone ? start + cur.nodes.length * 96 + 15 + formulas.length * 27 : formulaStart + (cur.formulas.length - 1) * 18 + 32);
-  const H = $derived(phone ? legendY + 55 : Math.max(500, legendY + 24));
+  const H = $derived(step === 1 ? (phone ? 280 : 540) : step === 4 ? (phone ? 280 : Math.max(500, legendY + 24)) : step === 5 ? (phone ? 280 : 540) : step === 6 ? (phone ? 290 : 540) : step === 7 ? (phone ? 280 : Math.max(500, legendY + 24)) : phone ? legendY + 55 : Math.max(500, legendY + 24));
   const nodeW = (count: number) => count === 2 ? 260 : count === 3 ? 200 : 155;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : count === 3 ? 35 + i * 225 : 25 + i * 175;
+  const marlinStatus = $derived(phase === 0 ? t('PAUSE GENERATION · stop using old weights', '暂停生成 · 先停用旧权重')
+    : phase === 1 ? t('RESIZE MEMORY · restore the original shape', '调整存储形状 · 恢复原形状')
+      : phase === 2 ? t('LOAD · the same 64 input scales arrive', '装入 · 同一组 64 个输入 scale 到达')
+        : phase < 11 ? t(`REORDER · place output row ${phase - 2} of 8`, `重排 · 放置第 ${phase - 2}/8 行输出`)
+          : t('CONTINUE · all 64 scales are ready', '继续生成 · 64 个 scale 都已就位'));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -416,15 +364,167 @@
         </marker>
       </defs>
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
-      <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
-      {#if phone}
+      {#if !(phone && [1, 4, 5].includes(step))}<text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>{/if}
+      {#if step === 1}
+        {#if phone}
+          <text x="150" y="60" text-anchor="middle" class="small">{t('Group samples: [0.10, W[1] = 0.35, 0.70]', '这一组的三个样例：[0.10, W[1] = 0.35, 0.70]')}</text>
+          <text x="150" y="78" text-anchor="middle" class="small">{t('largest |value| = 0.70 · scale = 0.70 ÷ 7 = 0.10', '最大绝对值 = 0.70 · scale = 0.70 ÷ 7 = 0.10')}</text>
+          <rect x="15" y="88" width="270" height="122" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="103" text-anchor="middle" class="small strong">{t('SAME RECORD · W[1]', '同一条记录 · W[1]')}</text>
+          {#each weightFields as field, i}
+            <g data-weight-record={R.id} data-weight-field={field.label} data-weight-value={phase >= i ? field.value : 'pending'}>
+              <text x="28" y={122 + i * 19} class="small strong">{field.label === 'ABSOLUTE ERROR' ? t('ABS ERROR', field.labelZh) : t(field.label, field.labelZh)}</text>
+              <text x="160" y={122 + i * 19} text-anchor="middle" class="small" opacity={phase >= i ? 1 : 0}>{i === 0 ? t('from group W', '来自这一组 W') : t(field.detail, field.detailZh)}</text>
+              <text x="272" y={122 + i * 19} text-anchor="end" class="result" fill={field.tone === 'plain' ? 'var(--fg)' : stroke(field.tone)}>{phase >= i ? field.value : '?'}</text>
+            </g>
+          {/each}
+          <text x="150" y="228" text-anchor="middle" class="small">{t('W[1]: 0.35 ÷ 0.10 = 3.5 → code 4 → 0.40', 'W[1]：0.35 ÷ 0.10 = 3.5 → 编码 4 → 0.40')}</text>
+          <text x="150" y="250" text-anchor="middle" class="small">{t('absolute error = |0.35 − 0.40| = 0.05', '绝对误差 = |0.35 − 0.40| = 0.05')}</text>
+        {:else}
+          <rect x="36" y="90" width="315" height="96" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="198" y="116" text-anchor="middle" class="small strong">{t('GROUP SAMPLES', '这一组的三个样例')}</text>
+          <text x="198" y="145" text-anchor="middle" class="result">[0.10, 0.35, 0.70]</text>
+          <text x="198" y="171" text-anchor="middle" class="small">{t('W[1] = the middle value = 0.35', 'W[1] = 中间那个数 = 0.35')}</text>
+          <rect x="369" y="90" width="315" height="96" rx="11" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+          <text x="531" y="116" text-anchor="middle" class="small strong">SCALE</text>
+          <text x="531" y="145" text-anchor="middle" class="small">{t('largest magnitude: max |value| = 0.70', '最大绝对值：max |value| = 0.70')}</text>
+          <text x="531" y="171" text-anchor="middle" class="result">0.70 ÷ 7 = 0.10</text>
+          <rect x="36" y="205" width="648" height="170" rx="12" fill="var(--bg)" stroke="var(--line)" />
+          <text x="360" y="230" text-anchor="middle" class="small strong">{t('ONE WEIGHT RECORD · W[1]', '同一条权重记录 · W[1]')}</text>
+          {#each weightFields as field, i}
+            {@const x = 108 + i * 126}
+            <g data-weight-record={R.id} data-weight-field={field.label} data-weight-value={phase >= i ? field.value : 'pending'}>
+              <text x={x} y="263" text-anchor="middle" class="small strong">{t(field.label, field.labelZh)}</text>
+              <text x={x} y="303" text-anchor="middle" class="result" fill={field.tone === 'plain' ? 'var(--fg)' : stroke(field.tone)}>{phase >= i ? field.value : '?'}</text>
+              <text x={x} y="340" text-anchor="middle" class="small" opacity={phase >= i ? 1 : 0}>{t(field.detail, field.detailZh)}</text>
+            </g>
+          {/each}
+          <text x="360" y="410" text-anchor="middle" class="result">{t('W[1]: 0.35 ÷ 0.10 = 3.5 → code 4 → 4 × 0.10 = 0.40', 'W[1]：0.35 ÷ 0.10 = 3.5 → 编码 4 → 4 × 0.10 = 0.40')}</text>
+          <text x="360" y="439" text-anchor="middle" class="small">{t('absolute error = |original − restored| = |0.35 − 0.40| = 0.05', '绝对误差 = |原值 − 还原值| = |0.35 − 0.40| = 0.05')}</text>
+          <text x="360" y="468" text-anchor="middle" class="small">{t('This fake-QAT rule uses codes −7…7 · 7 is its positive limit', '这条 fake-QAT 规则使用 −7…7 编码 · 7 是正向上限')}</text>
+          <text x="360" y={H - 55} text-anchor="middle" class="small">{t(cur.legend, cur.legendZh)}</text>
+        {/if}
+      {:else if step === 4 && phone}
+        <text x="150" y="65" text-anchor="middle" class="small">{phase >= 1 ? t('group scale = 0.70 ÷ 7 = 0.10', '组 scale = 0.70 ÷ 7 = 0.10') : t('group scale = ?', '组 scale = ?')}</text>
+        <rect x="15" y="80" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x="150" y="96" text-anchor="middle" class="small strong">{t('SAME RECORD · W[1]', '同一条记录 · W[1]')}</text>
+        <g data-weight-record={R.id} data-weight-field="original" data-weight-value={phase >= 0 ? '0.35' : 'pending'}>
+          <text x="28" y="125" class="small strong">{t('ORIGINAL BF16', '原始 BF16')}</text>
+          <text x="270" y="125" text-anchor="end" class="result" fill="var(--gen)">0.35</text>
+        </g>
+        <g data-weight-record={R.id} data-weight-field="signed code" data-weight-value={phase >= 2 ? '4 ∈ [−8, 7]' : 'pending'}>
+          <text x="28" y="155" class="small strong">{t('SIGNED CODE', '有符号编码')}</text>
+          <text x="270" y="155" text-anchor="end" class="result" fill="var(--accent)">{phase >= 2 ? '4 ∈ [−8, 7]' : '?'}</text>
+        </g>
+        <g data-weight-record={R.id} data-weight-field="scale" data-weight-value={phase >= 3 ? '0.10' : 'pending'}>
+          <text x="28" y="185" class="small strong">BF16 SCALE</text>
+          <text x="270" y="185" text-anchor="end" class="result" fill="var(--gen)">{phase >= 3 ? '0.10' : '?'}</text>
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0}>
+          <text x="150" y="230" text-anchor="middle" class="small">{t('0.35 ÷ 0.10 = 3.5 → code 4', '0.35 ÷ 0.10 = 3.5 → 编码 4')}</text>
+          <text x="150" y="253" text-anchor="middle" class="small">{t('Every RL update converts weights again', '每轮 RL 更新都重新转换权重')}</text>
+        </g>
+      {:else if step === 5}
+        {@const cell = phone ? 33 : 76}
+        {@const gap = phone ? 2 : 6}
+        {@const gridX = (W - (8 * cell + 7 * gap)) / 2}
+        {@const barX = phone ? 20 : 36}
+        {@const barW = phone ? 260 : 648}
+        {@const inputY = phone ? 78 : 96}
+        {@const inputH = phone ? 48 : 86}
+        {@const wordY = phone ? 136 : 212}
+        {@const wordH = phone ? 34 : 52}
+        <text x={W / 2} y={phone ? 68 : 78} text-anchor="middle" class="small">{t('Same group · scale = 0.10 · W[1] is q1 = 4', '同一组 · scale = 0.10 · W[1] 是 q1 = 4')}</text>
+        {#each N.INT4_PACK_EXAMPLE_CODES as code, i}
+          {@const x = gridX + i * (cell + gap)}
+          <g data-pack-record={`q${i}`} data-weight-record={i === 1 ? R.id : undefined} data-signed-code={code} data-unsigned-field={phase >= 1 ? N.INT4_PACK_EXAMPLE_UNSIGNED[i] : 'pending'}>
+            <rect x={x} y={inputY} width={cell} height={inputH} rx="7" fill="var(--accent-soft)" stroke={i === 1 ? 'var(--gen)' : 'var(--accent)'} stroke-width={i === 1 ? 2.5 : 1} />
+            <text x={x + cell / 2} y={inputY + (phone ? 12 : 18)} text-anchor="middle" class="small strong">q{i}</text>
+            <text x={x + cell / 2} y={inputY + (phone ? 27 : 44)} text-anchor="middle" class="result">{code}</text>
+            <text x={x + cell / 2} y={inputY + (phone ? 43 : 70)} text-anchor="middle" class={phone ? 'tag' : 'small'}>{phase >= 1 ? (phone ? `u${i}=${N.INT4_PACK_EXAMPLE_UNSIGNED[i]}` : `u${i} = ${N.INT4_PACK_EXAMPLE_UNSIGNED[i]}`) : 'u = ?'}</text>
+          </g>
+          <line x1={x + cell / 2} y1={inputY + inputH} x2={x + cell / 2} y2={wordY - 5} stroke="var(--line)" stroke-width="2" marker-end="url(#int4-arrow)" opacity={phase >= 2 + i ? 1 : 0} />
+          <g data-pack-slot={i} data-pack-state={phase >= 2 + i ? 'filled' : 'pending'} data-source-code={`q${i}`}>
+            <rect x={x} y={wordY} width={cell} height={wordH} rx="6" fill={phase >= 2 + i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 + i ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + cell / 2} y={wordY + (phone ? 10 : 18)} text-anchor="middle" class="small">{4 * i}–{4 * i + 3}</text>
+            <text x={x + cell / 2} y={wordY + (phone ? 27 : 42)} text-anchor="middle" class="result">{phase >= 2 + i ? N.INT4_PACK_EXAMPLE_UNSIGNED[i] : '?'}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 10 ? 1 : 0}>
+          <text x={W / 2} y={phone ? 188 : 296} text-anchor="middle" class="result">{N.INT4_PACK_EXAMPLE_HEX}</text>
+          {#if !phone}<text x={W / 2} y="322" text-anchor="middle" class="small">{t('same 32 bits, high bits first: u7 … u0', '同一个 32 位位型，高位在前：u7 … u0')}</text>{/if}
+          <text x={W / 2} y={phone ? 208 : 348} text-anchor="middle" class="small">{phone ? t('8 codes/word · 4 words + scale = 18 B', '每槽 8 码 · 4 槽 + scale = 18 字节') : t('8 codes × 4 bits = 32 bits = 4 B', '8 个编码 × 4 位 = 32 位 = 4 字节')}</text>
+          <text x={barX} y={phone ? 225 : 370} class="small strong">{t(`BF16 GROUP · ${N.INT4_GROUP_BF16_BYTES} B`, `BF16 权重组 · ${N.INT4_GROUP_BF16_BYTES} 字节`)}</text>
+          <rect x={barX} y={phone ? 232 : 380} width={barW} height={phone ? 5 : 16} rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={barX} y={phone ? 249 : 420} class="small strong">{phone ? t('71.875% saved · 4.5 bits/weight', '少占 71.875% · 平均 4.5 位/权重') : t(`4 words × 4 B + 2 B scale = ${N.INT4_GROUP_STORED_BYTES} B`, `4 个存储槽 × 4 字节 + 2 字节 scale = ${N.INT4_GROUP_STORED_BYTES} 字节`)}</text>
+          <rect x={barX} y={phone ? 256 : 430} width={barW * N.INT4_GROUP_STORED_BYTES / N.INT4_GROUP_BF16_BYTES} height={phone ? 5 : 16} rx="4" fill="var(--bg)" stroke="var(--line)" />
+          {#if !phone}<text x={W / 2} y="470" text-anchor="middle" class="small">{t('(64 − 18) ÷ 64 = 71.875% saved · 4.5 bits per weight', '(64 − 18) ÷ 64 = 少占 71.875% · 平均每个权重 4.5 位')}</text>{/if}
+        </g>
+        {#if !phone}<text x={W / 2} y={H - 55} text-anchor="middle" class="small">{t(cur.legend, cur.legendZh)}</text>{/if}
+      {:else if step === 6}
+        {@const cell = phone ? 17 : 36}
+        {@const inputX = phone ? 8 : 36}
+        {@const outputX = phone ? 156 : 396}
+        {@const gridY = phone ? 98 : 112}
+        <text x={W / 2} y={phone ? 72 : 80} text-anchor="middle" class="small strong">{marlinStatus}</text>
+        <text x={inputX + 4 * cell} y={phone ? 88 : 104} text-anchor="middle" class="small strong">{t('BEFORE · s0…s63', '重排前 · s0…s63')}</text>
+        <text x={outputX + 4 * cell} y={phone ? 88 : 104} text-anchor="middle" class="small strong">{t('MARLIN AFTER', 'MARLIN 重排后')}</text>
+        {#each Array.from({ length: 8 }, (_, row) => row) as row}
+          {#each Array.from({ length: 8 }, (_, column) => column) as column}
+            {@const inputIndex = row * 8 + column}
+            {@const outputIndex = inputIndex}
+            {@const source = N.INT4_MARLIN_SCALE_PERM[outputIndex]}
+            <g data-input-scale={`s${inputIndex}`}>
+              <rect x={inputX + column * cell} y={gridY + row * cell} width={cell} height={cell} fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x={inputX + column * cell + cell / 2} y={gridY + row * cell + cell / 2 + 4} text-anchor="middle" class="small">{phone ? inputIndex : `s${inputIndex}`}</text>
+            </g>
+            <g data-output-position={outputIndex} data-scale-record={`s${source}`} data-scale-state={phase >= 3 + row ? 'placed' : 'pending'}>
+              <rect x={outputX + column * cell} y={gridY + row * cell} width={cell} height={cell} fill={phase >= 3 + row ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 + row ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 + row ? 2 : 1} />
+              <text x={outputX + column * cell + cell / 2} y={gridY + row * cell + cell / 2 + 4} text-anchor="middle" class="small">{phase >= 3 + row ? (phone ? source : `s${source}`) : '?'}</text>
+            </g>
+          {/each}
+        {/each}
+        {#if phase >= 3 && phase < 11}
+          <text x={W / 2} y={phone ? 248 : 440} text-anchor="middle" class="result">{t(`row ${phase - 2}: out[8×${phase - 3}+j] = s[${phase - 3}+8j]`, `第 ${phase - 2} 行：out[8×${phase - 3}+j] = s[${phase - 3}+8j]`)}</text>
+        {:else if phase === 11}
+          <text x={W / 2} y={phone ? 248 : 440} text-anchor="middle" class="result">out[8i+j] = s[i+8j] · 0 ≤ i,j ≤ 7</text>
+        {:else}
+          <text x={W / 2} y={phone ? 248 : 440} text-anchor="middle" class="small">{t('The input keeps all 64 source IDs while it waits', '等待重排时，输入保留全部 64 个来源 ID')}</text>
+        {/if}
+        {#if !phone}<text x={W / 2} y="468" text-anchor="middle" class="small">{t('Each output cell receives one existing source scale', '每个输出格接收一个已有的来源 scale')}</text>{/if}
+        {#if !phone}<text x={W / 2} y="492" text-anchor="middle" class="small">{t('Step 6 packs bits · this step changes scale positions', '第 6 步打包位 · 本步改变 scale 的位置')}</text>{/if}
+        {#if !phone}<text x={W / 2} y={H - 30} text-anchor="middle" class="small">{t(cur.legend, cur.legendZh)}</text>{/if}
+      {:else if step === 7 && phone}
+        <rect x="15" y="75" width="270" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x="150" y="92" text-anchor="middle" class="small strong">{t('SAME RECORD · W[1]', '同一条记录 · W[1]')}</text>
+        <g data-weight-record={R.id} data-weight-field="packed field" data-weight-value={phase >= 0 ? 'u1 = 12' : 'pending'}>
+          <text x="28" y="120" class="small strong">{t('PACKED FIELD', '打包字段')}</text>
+          <text x="270" y="120" text-anchor="end" class="result" fill="var(--accent)">u1 = 12</text>
+        </g>
+        <g data-weight-record={R.id} data-weight-field="signed code" data-weight-value={phase >= 1 ? '12 − 8 = 4' : 'pending'}>
+          <text x="28" y="146" class="small strong">{t('SIGNED CODE', '有符号编码')}</text>
+          <text x="270" y="146" text-anchor="end" class="result" fill="var(--accent)">{phase >= 1 ? '12 − 8 = 4' : '?'}</text>
+        </g>
+        <g data-weight-record={R.id} data-weight-field="restored" data-weight-value={phase >= 2 ? '4 × 0.10 = 0.40' : 'pending'}>
+          <text x="28" y="172" class="small strong">{t('RESTORED BF16', '还原 BF16')}</text>
+          <text x="270" y="172" text-anchor="end" class="result" fill="var(--gen)">{phase >= 2 ? '4 × 0.10 = 0.40' : '?'}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0}>
+          <text x="28" y="198" class="small strong">{t('BF16 MULTIPLY', 'BF16 乘法')}</text>
+          <text x="270" y="198" text-anchor="end" class="result" fill="var(--gen)">0.40 × activations</text>
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0}>
+          <text x="150" y="228" text-anchor="middle" class="small">{t('W[1]: 0.35 → 12 → 4 → 0.40', 'W[1]：0.35 → 12 → 4 → 0.40')}</text>
+          <text x="150" y="250" text-anchor="middle" class="small">{t('error = |0.35 − 0.40| = 0.05', '误差 = |0.35 − 0.40| = 0.05')}</text>
+        </g>
+      {:else if phone}
         {#each cur.nodes as node, i}
           {@const y = start + i * 96}
-          <g opacity={phase >= i ? 1 : 0}>
+          <g opacity={node.record ? 1 : phase >= i ? 1 : 0} data-weight-record={node.record} data-weight-field={node.field} data-weight-value={node.record ? (phase >= i ? node.result : 'pending') : undefined}>
             <rect x="25" y={y} width="250" height="80" rx="11" fill={fill(node.tone)} stroke={stroke(node.tone)} stroke-dasharray={node.dashed ? '5 4' : '0'} />
             <text x="150" y={y + 20} text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
-            <text x="150" y={y + 43} text-anchor="middle" class={node.compact ? 'small' : 'result'}>{t(node.result, node.resultZh)}</text>
-            <text x="150" y={y + 64} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+            <text x="150" y={y + 43} text-anchor="middle" class={node.compact ? 'small' : 'result'}>{node.record && phase < i ? '?' : t(node.result, node.resultZh)}</text>
+            <text x="150" y={y + 64} text-anchor="middle" class="small" opacity={node.record && phase < i ? 0 : 1}>{t(node.body, node.bodyZh)}</text>
             {#if node.bar !== undefined}
               <rect x="35" y={y + 72} width="230" height="5" rx="2" fill="var(--bg)" />
               <rect x="35" y={y + 72} width={230 * node.bar} height="5" rx="2" fill={stroke(node.tone)} />
@@ -467,11 +567,11 @@
         {#each cur.nodes as node, i}
           {@const w = nodeW(cur.nodes.length)}
           {@const x = nodeX(i, cur.nodes.length)}
-          <g opacity={phase >= i ? 1 : 0}>
+          <g opacity={node.record ? 1 : phase >= i ? 1 : 0} data-weight-record={node.record} data-weight-field={node.field} data-weight-value={node.record ? (phase >= i ? node.result : 'pending') : undefined}>
             <rect x={x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={stroke(node.tone)} stroke-dasharray={node.dashed ? '5 4' : '0'} />
             <text x={x + w / 2} y="137" text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
-            <text x={x + w / 2} y="180" text-anchor="middle" class={node.compact ? 'small' : 'result'}>{t(node.result, node.resultZh)}</text>
-            <text x={x + w / 2} y={node.bar === undefined ? 222 : 211} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+            <text x={x + w / 2} y="180" text-anchor="middle" class={node.compact ? 'small' : 'result'}>{node.record && phase < i ? '?' : t(node.result, node.resultZh)}</text>
+            <text x={x + w / 2} y={node.bar === undefined ? 222 : 211} text-anchor="middle" class="small" opacity={node.record && phase < i ? 0 : 1}>{t(node.body, node.bodyZh)}</text>
             {#if node.bar !== undefined}
               <rect x={x + 10} y="237" width={w - 20} height="10" rx="3" fill="var(--bg)" />
               <rect x={x + 10} y="237" width={(w - 20) * node.bar} height="10" rx="3" fill={stroke(node.tone)} />
