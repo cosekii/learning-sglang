@@ -48,8 +48,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
 
   const stepCaptions = [{
-    caption: 'One overlay window changes what it draws. It can be hidden, recording, working, a notice, or the answer card.',
-    captionZh: '同一块浮窗换着画不同东西。它可以是隐藏、录音、处理中、一句提示，或那张答案卡。',
+    caption: 'The pill and answer card share one overlay that draws five modes. A kept answer card opens a second window for a new pill.',
+    captionZh: '浮窗和答案卡共用同一块窗口，它画五种模式。答案卡留着时，新浮窗另开一小块。',
   }, {
     caption: 'An empty single-line pill is 148 wide and 48 tall. The row is icon, gap, waveform, with 14 pad each side.',
     captionZh: '空的单行浮窗宽 148、高 48。一行是图标、间隔、波形，两边各 14 的内边距。',
@@ -74,8 +74,8 @@
   }];
 
   const ariaLabels = [{
-    en: 'One overlay window changes mode: hidden (nothing), recording (icon, waveform, live line), working (icon and loading dots), notice (its own one-line view), then the answer card, which shares this window. The mode list highlights the current one.',
-    zh: '同一块浮窗换模式：隐藏（什么都没有）、录音（图标、波形、实时文字行）、处理中（图标和加载点）、提示（它自己的一行视图），最后是共用这块窗口的答案卡。模式列表高亮当前的一种。',
+    en: 'The pill and answer card share one overlay window that draws five modes: hidden (nothing), recording (icon, waveform, live line), working (icon and loading dots), notice (its own one-line view), then the answer card. The mode list highlights the current one. When a kept answer card holds this window, a new Transcribe pill opens in a second small window.',
+    zh: '浮窗和答案卡共用一块窗口，画五种模式：隐藏（什么都没有）、录音（图标、波形、实时文字行）、处理中（图标和加载点）、提示（它自己的一行视图），最后是答案卡。模式列表高亮当前的一种。答案卡留着占住这块窗口时，新听写的浮窗另开一块小窗。',
   }, {
     en: 'The empty single-line pill builds from its parts: a 16 icon slot, a 10 gap and a 94 waveform slot make 120; two 14 pads make 148 wide. The 28 row plus two 10 pads makes 48 tall. This is the single-line setting with no title, time or app name.',
     zh: '空的单行浮窗由零件搭成：16 的图标槽、10 的间隔、94 的波形槽组成 120；两边各 14 内边距得到宽 148。28 的一行加两个 10 内边距得到高 48。这是单行设置、没有标题、时间或 app 名的情形。',
@@ -237,8 +237,8 @@
       </defs>
 
       {#if step === 0}
-        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('ONE OVERLAY WINDOW · FIVE MODES', '一块浮窗 · 五种模式')}</text>
-        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('the same window draws each mode', '同一个窗口画不同的模式')}</text>
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('ONE SHARED OVERLAY · FIVE MODES', '共用一块浮窗 · 五种模式')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('pill and card share; a kept card opens a second', '浮窗和答案卡共用；保留答案卡时另开一块')}</text>
         {#if !phone}
           <rect x="200" y="76" width="320" height="80" rx="14" fill="var(--bg)" stroke="var(--fg)" stroke-dasharray={phase === 0 ? '5 4' : '0'} />
           {#if phase === 0}<text x="360" y="121" text-anchor="middle" class="detail muted">{t('nothing on screen', '屏幕上什么都没有')}</text>{/if}
@@ -267,15 +267,28 @@
             <text x="360" y="112" text-anchor="middle" class="tag amber">{t('the answer card', '答案卡')}</text>
             <text x="360" y="132" text-anchor="middle" class="detail">{t('“Good morning.”', '“早上好。”')}</text>
           {/if}
+          {#if phase === 4}
+            <rect x="548" y="80" width="144" height="60" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="620" y="98" text-anchor="middle" class="tag">{t('2nd window', '第二小窗')}</text>
+            <rect x="566" y="104" width="14" height="24" rx="3" fill="var(--accent)" />
+            {#each Array.from({ length: 8 }, (_, i) => i) as i}
+              {@const h = 5 + (i * 5) % 14}
+              {@const cx = 588 + i * 9}
+              <line x1={cx} y1={116 - h / 2} x2={cx} y2={116 + h / 2} stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" />
+            {/each}
+            <text x="620" y="132" text-anchor="middle" class="detail">{t('new Transcribe pill', '新听写浮窗')}</text>
+            <text x="620" y="154" text-anchor="middle" class="detail">{t('while the answer', '答案卡留着时')}</text>
+            <text x="620" y="168" text-anchor="middle" class="detail">{t('card stays open', '另开这一块')}</text>
+          {/if}
           <text x={W / 2} y="180" text-anchor="middle" class="tag">{t('MODE · ', '模式 · ')}{modeNames[phase]}</text>
-          {#each [['0 HIDDEN', 'nothing'], ['1 RECORDING', 'icon + waveform + live line'], ['2 WORKING', 'icon + loading dots'], ['3 NOTICE', 'its own one-line view'], ['4 ANSWER', 'the card, same window']] as [name, what], i}
+          {#each [['0 HIDDEN', 'nothing'], ['1 RECORDING', 'icon + waveform + live line'], ['2 WORKING', 'icon + loading dots'], ['3 NOTICE', 'its own one-line view'], ['4 ANSWER', 'the card takes the window']] as [name, what], i}
             <rect x="70" y={206 + i * 40} width={phase === i ? 584 : 0} height="32" rx="6" fill="var(--accent-soft)" />
             <text x="84" y={227 + i * 40} class={phase === i ? 'label blue' : 'label'}>{name}</text>
             <text x="230" y={227 + i * 40} class="detail">{t(what, what)}</text>
           {/each}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay.go (modes, dispatch); session_overlay_window.go (mode choice).', '出处：overlay.go（模式与分发）；session_overlay_window.go（模式选择）。')}</text>
         {:else}
-          <rect x="20" y="70" width="260" height="76" rx="14" fill="var(--bg)" stroke="var(--fg)" stroke-dasharray={phase === 0 ? '5 4' : '0'} />
+          <rect x="20" y="70" width={phase === 4 ? 150 : 260} height="76" rx="14" fill="var(--bg)" stroke="var(--fg)" stroke-dasharray={phase === 0 ? '5 4' : '0'} />
           {#if phase === 0}<text x="150" y="112" text-anchor="middle" class="detail muted">{t('nothing on screen', '屏幕上什么都没有')}</text>{/if}
           {#if phase === 1}
             <rect x="44" y="94" width="14" height="26" rx="3" fill="var(--accent)" />
@@ -296,11 +309,20 @@
             <text x="160" y="111" class="detail">{t('check shortcut', '检查快捷键')}</text>
           {/if}
           {#if phase === 4}
-            <rect x="40" y="84" width="220" height="48" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="113" text-anchor="middle" class="detail">“Good morning.”</text>
+            <rect x="30" y="84" width="126" height="48" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="93" y="105" text-anchor="middle" class="tag">{t('answer card', '答案卡')}</text>
+            <text x="93" y="124" text-anchor="middle" class="detail">“Good morning.”</text>
+            <rect x="182" y="78" width="106" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="235" y="96" text-anchor="middle" class="tag">{t('2nd window', '第二小窗')}</text>
+            <rect x="196" y="104" width="12" height="22" rx="2" fill="var(--accent)" />
+            {#each Array.from({ length: 6 }, (_, i) => i) as i}
+              {@const h = 5 + (i * 5) % 12}
+              <line x1={214 + i * 10} y1={115 - h / 2} x2={214 + i * 10} y2={115 + h / 2} stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" />
+            {/each}
+            <text x="235" y="136" text-anchor="middle" class="detail">{t('new pill', '新浮窗')}</text>
           {/if}
           <text x={W / 2} y="160" text-anchor="middle" class="tag">{t('MODE · ', '模式 · ')}{modeNames[phase]}</text>
-          {#each [['0 HIDDEN', 'nothing'], ['1 RECORDING', 'icon + wave + line'], ['2 WORKING', 'icon + dots'], ['3 NOTICE', 'one-line view'], ['4 ANSWER', 'card, same window']] as [name, what], i}
+          {#each [['0 HIDDEN', 'nothing'], ['1 RECORDING', 'icon + wave + line'], ['2 WORKING', 'icon + dots'], ['3 NOTICE', 'one-line view'], ['4 ANSWER', 'card; may open 2nd']] as [name, what], i}
             <rect x="12" y={160 + i * 74} width={phase === i ? 276 : 0} height="62" rx="6" fill="var(--accent-soft)" />
             <text x="24" y={184 + i * 74} class={phase === i ? 'label blue' : 'label'}>{name}</text>
             <text x="24" y={206 + i * 74} class="detail">{t(what, what)}</text>

@@ -6,12 +6,13 @@
 
 - **The window** at the top is the same box in every phase; only what it draws changes.
 - **Hidden** draws nothing. **Recording** draws the feature's icon, the waveform and one line of live text. **Working** replaces the waveform with five loading dots.
-- **Notice** draws its own one-line view (`overlayNotice`), not the recording pill. **Answer** draws the answer card in the same window; the pill and the card share the overlay window.
+- **Notice** draws its own one-line view (`overlayNotice`), not the recording pill. **Answer** draws the answer card in the same window; by default the pill and the card share this overlay window.
+- **A second small window** appears only when a kept answer card holds the main window and a new Transcribe pill runs: that pill shows in the second window, and the card is never moved.
 - The list under the window names the five modes and highlights the current one.
 
 ### In code
 
-The mode is one field, `overlayMode`, with five values: `ovHidden`, `ovRecording`, `ovWorking`, `ovNotice` and `ovAnswer` (`Voxt/overlay.go:15-22`). The choice among them comes from the session snapshot in `overlayModeNow` (a card, a notice, a live recording, a live other state, or hidden; `Voxt/session_overlay_window.go:104-132`). Drawing dispatches on the mode: `ovNotice` draws `overlayNotice`, `ovAnswer` draws `overlayCard`, and the rest draw `overlayPill` (`overlay.go:119-140`). The pill and the card share one overlay window, which is why `sessionOverlayWindowOptions` leaves `StateKey` empty (a Transcribe that keeps its card can move its pill to a small second window, `pillModeNow`, `session_overlay_window.go:145-165`).
+The mode is one field, `overlayMode`, with five values: `ovHidden`, `ovRecording`, `ovWorking`, `ovNotice` and `ovAnswer` (`Voxt/overlay.go:15-22`). The choice among them comes from the session snapshot in `overlayModeNow` (a card, a notice, a live recording, a live other state, or hidden; `Voxt/session_overlay_window.go:104-132`). Drawing dispatches on the mode: `ovNotice` draws `overlayNotice`, `ovAnswer` draws `overlayCard`, and the rest draw `overlayPill` (`overlay.go:119-140`). The pill and the card share one overlay window by default, which is why `sessionOverlayWindowOptions` leaves `StateKey` empty. A kept answer card can stay in that window while a new Transcribe run opens; its pill then shows in a second small window (`pillModeNow`, `session_overlay_window.go:145-165`; `session_pill_window.go`).
 
 ### Next
 

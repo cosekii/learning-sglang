@@ -1,0 +1,11 @@
+import { launch, sleep } from '../../../scripts/lib/browser.mjs';
+const BASE='http://localhost:4329/learning-sglang';
+const SLUG='voxt/ch/floating-pill';
+const b=await launch({port:9612});
+const p=await b.tab();
+await p.goto(`${BASE}/${SLUG}/?step=1`);
+const snap=async()=>p.evaluate(`(()=>{const v=document.querySelector('.viz');const has=(x)=>[...document.querySelectorAll('.canvas svg text')].some(t=>t.textContent.replace(/\\s+/g,' ').trim()===x);return {phase:v.getAttribute('data-animation-phase'),secondWindow:has('2nd window'),newPill:has('new Transcribe pill'),answerCard:has('the answer card')};})()`);
+await sleep(700); const early=await snap();
+await sleep(4500); const late=await snap();
+console.log(JSON.stringify({early,late}));
+await b.close();

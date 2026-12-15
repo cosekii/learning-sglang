@@ -6,12 +6,13 @@
 
 - **顶上的窗口**每一步都是同一个框，只换画的东西。
 - **隐藏**什么都不画。**录音**画功能图标、波形和一行实时文字。**处理中**把波形换成五个加载点。
-- **提示**画它自己的一行视图（`overlayNotice`），不是录音浮窗。**答案**在同一块窗口里画答案卡；浮窗和卡片共用这块浮窗。
+- **提示**画它自己的一行视图（`overlayNotice`），不是录音浮窗。**答案**在同一块窗口里画答案卡；默认情况下浮窗和卡片共用这块浮窗。
+- **第二块小窗**只在一种情况出现：保留的答案卡占住主窗、又有一个新的 Transcribe 浮窗在跑，这时新浮窗画在第二块小窗里，答案卡不动。
 - 下面的列表列出五种模式，高亮当前的一种。
 
 ### 代码里
 
-模式就是一个字段 `overlayMode`，五个值：`ovHidden`、`ovRecording`、`ovWorking`、`ovNotice`、`ovAnswer`（`Voxt/overlay.go:15-22`）。选哪一个由会话快照在 `overlayModeNow` 里决定（卡片、提示、正在录音、其他实时状态，或隐藏；`Voxt/session_overlay_window.go:104-132`）。画的时候按模式分发：`ovNotice` 画 `overlayNotice`，`ovAnswer` 画 `overlayCard`，其余画 `overlayPill`（`overlay.go:119-140`）。浮窗和卡片共用一块 overlay 窗口，所以 `sessionOverlayWindowOptions` 把 `StateKey` 留空（Transcribe 保留卡片时，它的浮窗会挪到一块小二号窗口，`pillModeNow`，`session_overlay_window.go:145-165`）。
+模式就是一个字段 `overlayMode`，五个值：`ovHidden`、`ovRecording`、`ovWorking`、`ovNotice`、`ovAnswer`（`Voxt/overlay.go:15-22`）。选哪一个由会话快照在 `overlayModeNow` 里决定（卡片、提示、正在录音、其他实时状态，或隐藏；`Voxt/session_overlay_window.go:104-132`）。画的时候按模式分发：`ovNotice` 画 `overlayNotice`，`ovAnswer` 画 `overlayCard`，其余画 `overlayPill`（`overlay.go:119-140`）。默认浮窗和卡片共用一块 overlay 窗口，所以 `sessionOverlayWindowOptions` 把 `StateKey` 留空。保留的答案卡可以留在主窗、同时开一次新的 Transcribe 听写，这块浮窗就画在第二块小窗里（`pillModeNow`，`session_overlay_window.go:145-165`；`session_pill_window.go`）。
 
 ### 接下来
 

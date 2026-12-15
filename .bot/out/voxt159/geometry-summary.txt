@@ -1,0 +1,14 @@
+Voxt-159 · floating-pill Step 1 · geometry (phase 4)
+generated 2026-12-15T06:56Z against local dev
+
+{"view":"desktop","lang":"en","counter":"01 / 08","step":"0","phase":"4","minFont":11,"out":[]}
+{"view":"desktop","lang":"zh","counter":"01 / 08","step":"0","phase":"4","minFont":11,"out":[]}
+{"view":"360","lang":"en","counter":"01 / 08","step":"0","phase":"4","minFont":10.76,"out":[]}
+{"view":"360","lang":"zh","counter":"01 / 08","step":"0","phase":"4","minFont":10.76,"out":[]}
+{"view":"390","lang":"en","counter":"01 / 08","step":"0","phase":"4","minFont":11,"out":[]}
+{"view":"390","lang":"zh","counter":"01 / 08","step":"0","phase":"4","minFont":11,"out":[]}
+{"view":"430","lang":"en","counter":"01 / 08","step":"0","phase":"4","minFont":11,"out":[]}
+{"view":"430","lang":"zh","counter":"01 / 08","step":"0","phase":"4","minFont":11,"out":[]}
+
+animation (desktop, phase 0 vs phase 4):
+{"early":{"phase":"0","secondWindow":false,"newPill":false,"answerCard":false},"late":{"phase":"4","secondWindow":true,"newPill":true,"answerCard":true}}
