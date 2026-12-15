@@ -65,6 +65,8 @@ const probe = `(() => { try {
     minFont, outsidePairs, overlapPairs,
     rows: [...svg.querySelectorAll('[data-attention-row]')].filter(visible).map((el) => ({ row: el.dataset.attentionRow, pass: el.dataset.forwardPass })),
     cells: [...svg.querySelectorAll('[data-attention-cell]')].filter(visible).length,
+    cacheActive: [...svg.querySelectorAll('[data-cache-read-active]')].filter(visible).map((el) => Number(el.dataset.cacheReadActive)),
+    cacheMarkers: [...svg.querySelectorAll('[data-cache-read-marker]')].filter(visible).map((el) => Number(el.dataset.cacheReadMarker)),
     texts: texts.map((el) => el.textContent).join('|'),
   };
 } catch (error) { return { probeError: error.stack }; } })()`;
@@ -97,18 +99,23 @@ function checkState(state, wanted, combo, name) {
   check(state.texts.includes(combo.lang === 'zh' ? `第 ${pass} 次前向` : `FORWARD ${pass}`), `${name}: missing forward ${pass}`);
   check(state.texts.includes('Q/K/V') && state.texts.includes(combo.lang === 'zh' ? '缓存' : 'Cached'), `${name}: missing current/cache route`);
   check(!state.texts.includes(combo.lang === 'zh' ? '未提供' : 'not supplied'), `${name}: legend has no matching object`);
+  const labels = state.texts.split('|').filter((text) => ['p0', 'p1', 'b0', 'b1', 'b2', 'b3'].includes(text));
+  check(JSON.stringify(labels) === JSON.stringify(['p0', 'p1', 'b0', 'b1', 'b2', 'b3']), `${name}: cached/current labels collide or drift: ${labels}`);
+  check(state.cacheActive.length === (local === 0 ? 2 : 0) && state.cacheActive.every((value) => value === pass), `${name}: cache-read pulse ${state.cacheActive}, wanted pass ${pass} at local ${local}`);
+  check(state.cacheMarkers.length === (local === 0 ? 1 : 0) && state.cacheMarkers.every((value) => value === pass), `${name}: cache-read marker ${state.cacheMarkers}, wanted pass ${pass} at local ${local}`);
+  check(!state.texts.includes('noise/context') && !state.texts.includes('repeat-static') && !state.texts.includes('paged pool'), `${name}: undefined stage jargon returned`);
   if (combo.tab.mobile) {
     check(state.controlsBottom > 0 && state.controlsBottom <= 844, `${name}: controls bottom ${state.controlsBottom}`);
     check(state.captionTop > 0 && state.captionTop < 844, `${name}: caption top ${state.captionTop}`);
   }
   if (local === 5) {
     check(state.texts.includes('4 × (2 + 4) = 24'), `${name}: missing per-forward rectangle`);
-    check(state.texts.includes('noise/context schedule') && state.texts.includes('repeat-static/temporal'), `${name}: missing pinned schedule boundary`);
+    check(state.texts.includes(combo.lang === 'zh' ? '版本范围见深入讲解' : combo.tab.mobile ? 'Schedule scope: deep dive.' : 'schedule scope in the deep dive'), `${name}: missing deep-only schedule scope`);
   }
   if (wanted === finalPhase) {
     check(state.texts.includes(combo.lang === 'zh' ? '重读缓存' : combo.tab.mobile ? 'Cached KV reread' : 'Cached prompt KV is reread'), `${name}: missing cached-prefix reread`);
     check(state.texts.includes(combo.lang === 'zh' ? 'prompt ID' : 'prompt IDs'), `${name}: missing no-reinjection explanation`);
-    if (!combo.tab.mobile) check(state.texts.includes(combo.lang === 'zh' ? 'paged pool' : 'paged pool'), `${name}: missing paged prefix producer`);
+    if (!combo.tab.mobile) check(state.texts.includes(combo.lang === 'zh' ? 'KV cache' : 'KV cache'), `${name}: missing cached-prefix producer`);
   }
 }
 async function checkDeep(page, combo, name) {
@@ -147,6 +154,9 @@ async function checkDeep(page, combo, name) {
   for (const text of required) check(deep.text.includes(text), `${name}: missing deep mechanism/source ${text}`);
   check(deep.text.includes(combo.lang === 'zh' ? '固定版本的边界' : 'absent from this pinned path'), `${name}: missing absent-feature scope`);
   check(deep.text.includes(combo.lang === 'zh' ? '每次前向' : 'per forward'), `${name}: missing per-forward denominator`);
+  check(deep.text.includes(combo.lang === 'zh' ? '两列会亮起并出现读取标记' : 'two columns brighten and a read marker appears'), `${name}: missing cache-read cue`);
+  check(deep.text.includes(combo.lang === 'zh' ? 'KV cache 的分页' : 'cache’s pages'), `${name}: missing paged-cache gloss`);
+  check(deep.text.includes('b0,b1,b2,b3'), `${name}: missing distinct block-local labels`);
   deepStates.push({ name, ...deep, text: undefined });
 }
 
@@ -193,6 +203,23 @@ try {
       await page.close();
     }
   }
+  for (const combo of [combos[3], combos[6]]) {
+    const page = await browser.tab(combo.tab), name = `s2-${combo.name}-direct-labels`;
+    entries.add(name);
+    await openBase(page, combo.lang);
+    await page.goto(`${chapterUrl}?step=2`);
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '8'`);
+    const state = await page.evaluate(probe);
+    states.push({ name, entry: 'direct', ...state });
+    const labels = state.texts.split('|').filter((text) => ['p0', 'p1', 'b0', 'b1', 'b2', 'b3'].includes(text));
+    check(state.step === 2 && state.counter === '02/07' && state.phase === 8, `${name}: wrong Step 2 state`);
+    check(state.language === combo.lang && state.aria === state.caption, `${name}: language or ARIA mismatch`);
+    check(JSON.stringify(labels) === JSON.stringify(['p0', 'p1', 'b0', 'b1', 'b2', 'b3']), `${name}: phone cached/current labels collide or drift: ${labels}`);
+    check(!state.texts.includes('|p2|') && !state.texts.includes('|p3|'), `${name}: old block-local p labels remain`);
+    check(state.outsidePairs.length === 0 && state.overlapPairs.length === 0 && state.minFont >= 10, `${name}: phone label layout failed`);
+    check(state.controlsBottom > 0 && state.controlsBottom <= 844, `${name}: controls bottom ${state.controlsBottom}`);
+    await page.close();
+  }
   for (const combo of [combos[0], combos[1], combos[6]]) {
     const page = await browser.tab({ ...combo.tab, reducedMotion: true });
     const name = `s3-${combo.name}-reduced`;
@@ -221,8 +248,8 @@ const summary = {
   visibleStateChanges, visibleStateChecks,
   census: {
     M: 1, S: 0, F: 0, X: 0,
-    meaning: 'Two forwards clear and rebuild the same current-block rectangle while the cached prefix remains the paged input.',
-    evidence: ['Forward 1 and Forward 2 each reveal q0–q3 with six readable cells per row; the second pass starts from zero rows and preserves the same 24-cell count.'],
+    meaning: 'Two forwards pulse the cached-prefix columns and rebuild the same current-block rectangle, so both cache reads and recomputation change visibly.',
+    evidence: ['Each forward starts with two cache-read highlights and one marker, then reveals q0–q3 with six readable cells per row; the second pass repeats the cue and preserves the 24-cell count.'],
   },
 };
 writeFileSync(join(out, 'report.json'), JSON.stringify({ ...summary, states, deepStates }, null, 2));

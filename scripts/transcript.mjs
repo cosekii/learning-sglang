@@ -66,10 +66,11 @@ const EXTRACT = `(() => {
 
   // what the reader can see: skip text faded out, hidden, or inside a foreignObject
   const shown = (el) => {
-    for (let e = el, o = 1; e && e !== svg; e = e.parentElement) {
+    for (let e = el, o = 1; e; e = e.parentElement) {
       const cs = getComputedStyle(e);
       if (cs.display === 'none' || cs.visibility === 'hidden') return false;
       o *= Number(cs.opacity); if (o < 0.05) return false;
+      if (e === svg) break;
     }
     return true;
   };
@@ -116,6 +117,7 @@ const EXTRACT = `(() => {
   const lines = [];
   let dot = false;
   const walk = (el) => {
+    if (!shown(el)) return;
     if (el.tagName === 'text' || el.tagName === 'TEXT') {
       const t = norm(el.textContent); if (!t) return;
       if (el.classList.contains('pt')) { dot = true; return; }

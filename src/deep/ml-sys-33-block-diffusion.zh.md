@@ -41,7 +41,7 @@ $$F=4+1=5$$
 ### 图上是什么
 
 - 完整请求记录是 `req.fill_ids = [p0,p1,mask_id × 4]`。蓝卡 `p0`、`p1` 是已缓存的 prompt KV，已经算过，不是新的掩码位置。
-- `schedule_batch.py:1291` 执行 `r.fill_ids[len(r.prefix_indices):]`。已缓存前缀长度是 2，所以 `forward_batch.input_ids = [mask_id × 4]` 只含当前 extend 输入。四张虚线卡依次出现；`mask_id` 是输入占位符，不是语法里的 bitmask。
+- `schedule_batch.py:1291` 执行 `r.fill_ids[len(r.prefix_indices):]`。已缓存前缀长度是 2，所以 `forward_batch.input_ids = [mask_id × 4]` 只含当前 extend 输入。四张虚线块卡依次出现。手机上标 `b0,b1,b2,b3`，桌面上标 `position = 0,1,2,3`，都不会和 prompt 的 `p0,p1` 重名。`mask_id` 是输入占位符，不是语法里的 bitmask。
 - 本构造配置里的 `DllmConfig.block_size` 是 4。scheduler 把这个值用作实际 `chunked_prefill_size`，不会改写 server 参数本身。
 - 位置行给出 `positions = range(0, 4) = [0,1,2,3]`。这是块局部覆盖值，不是从两个 prompt token 后继续编号的绝对位置。
 - 模块图标出真实职责。`config.py` 保存块的设置，`scheduler.py` 设置分块大小，`schedule_batch.py` 创建掩码并去掉缓存 ID，`forward_batch_info.py` 提供位置编号。接下来的步骤里，`flashinfer_backend.py` 分开读取当前块和缓存 KV，`tp_worker.py` 调用 `algorithm/low_confidence.py` 选择并揭开掩码。
@@ -78,14 +78,15 @@ $$\mathrm{positions}=\{0,1,2,3\}$$
 
 ## 第 3 步 · 重算当前块，重读缓存 KV
 
-**一句话。** 每次前向只重算当前块，缓存 prompt 则通过 paged KV 再读一次。
+**一句话。** 每次前向只重算当前块，缓存 prompt 则通过 KV cache 再读一次。
 
 ### 图上是什么
 
 - 动画演示两次前向。每次都为当前块生成新的 Q/K/V，再逐行显示同样四个当前 query；prompt ID 不会再次加入 `input_ids`。
-- 前两列是缓存 prompt KV，后四列是当前块。每个当前 query 都能读这六列。
+- 前两列是缓存 prompt 的 `p0,p1`。每次前向的第一相，这两列会亮起并出现读取标记，先让缓存读取发生，再显示 query 行。
+- 后四列是当前块的 `b0,b1,b2,b3`，不是另一组 `p0,p1`。每个当前 query 都能读这六列。
 - 每次前向都有 `4 × (2 + 4) = 24` 个可读格，形成完整矩形，而不是从左到右 causal mask 形成的三角形。
-- 后续块的 query 和 KV 索引不进入任何一次前向。脚注写明：固定 `LowConfidence` 没有 noise/context schedule 或 repeat-static/temporal 分支。
+- 后续块的 query 和 KV 索引不进入任何一次前向。台上脚注只指向这里的版本范围，不在台上堆未解释的选项名。
 
 ### 公式与符号
 
@@ -94,7 +95,7 @@ $$R=B(P+B)$$
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $B$ | 一次前向重算的当前块位置数 | 四个 |
-| $P$ | 通过 paged KV 重读的缓存 prompt token 数 | 两个 |
+| $P$ | 通过 KV cache 重读的缓存 prompt token 数 | 两个 |
 | $R$ | 一次前向的构造 mask 图中的可读格数 | $B(P+B)=24$ |
 
 ### 代入图上的数
@@ -105,7 +106,7 @@ $$R=4(2+4)=24$$
 
 ### 背景
 
-`prepare_for_extend` 用 `fill_ids[len(prefix_indices):]` 作为当前输入，所以缓存 prompt 的 token ID 不会再次出现在 `forward_batch.input_ids`。`LowConfidence` 在选择循环里复用同一个 `ForwardBatch`。FlashInfer ragged extend 路径分别计算当前块 attention 和 paged 前缀 attention，再合并输出。
+`prepare_for_extend` 用 `fill_ids[len(prefix_indices):]` 作为当前输入，所以缓存 prompt 的 token ID 不会再次出现在 `forward_batch.input_ids`。`LowConfidence` 在选择循环里复用同一个 `ForwardBatch`。FlashInfer ragged extend 路径分别计算当前块 attention 和 paged 前缀 attention，再合并输出。「paged」说的是 KV cache 的分页，不是另一份模型输入。
 
 LLaDA2 把 attention 注册为 `AttentionType.ENCODER_ONLY`，所以当前块形成双向矩形；它不决定执行 schedule。后续块的 query 和 KV 索引没有提供给前向，块与块之间仍保持因果边界。
 

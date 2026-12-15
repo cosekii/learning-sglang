@@ -32,9 +32,9 @@
     captionZh: `每次前向只重算当前块。缓存 prompt KV 会重新读取，prompt ID 不会重新拼进输入。`,
     title: 'Recompute the block, reread cached KV', titleZh: '重算当前块，重读缓存 KV',
     mobileTitle: 'Block compute + KV reread', mobileTitleZh: '重算块 + 重读 KV',
-    foot: 'Pinned LowConfidence: no noise/context schedule or repeat-static/temporal branch.',
-    footZh: '固定 LowConfidence 没有 noise/context schedule 或 repeat-static/temporal 分支。',
-    mobileFoot: 'No noise/context schedule · no repeat-static/temporal.', mobileFootZh: '没有 noise/context schedule 或 repeat-static/temporal。',
+    foot: 'Pinned LowConfidence · schedule scope in the deep dive.',
+    footZh: '固定 LowConfidence · 版本范围见深入讲解。',
+    mobileFoot: 'Schedule scope: deep dive.', mobileFootZh: '版本范围见深入讲解。',
     phaseCount: 12, desktopH: 720, phoneH: 264,
   }, {
     caption: `One forward gives every masked position a candidate and its probability. These four rows are constructed.`,
@@ -185,7 +185,7 @@
             {@const x = 18 + index * 45}
             <g data-mask-input={prompt ? undefined : position} opacity={prompt || phase >= position + 1 ? 1 : 0} class="reveal">
               <rect {x} y="216" width="42" height="24" rx="4" fill={prompt ? 'var(--accent-soft)' : 'var(--panel)'} stroke={prompt ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={prompt ? undefined : '4 3'} />
-              <text data-block-position={prompt ? undefined : position} x={x + 21} y="232" text-anchor="middle" class="tiny">{prompt ? D.promptTokens[index] : `p${position}`}</text>
+              <text data-block-position={prompt ? undefined : position} x={x + 21} y="232" text-anchor="middle" class="tiny">{prompt ? D.promptTokens[index] : `b${position}`}</text>
             </g>
           {/each}
           <g opacity={phase >= 5 ? 1 : 0} class="reveal">
@@ -234,10 +234,12 @@
           <text x="18" y="42" class="label">{t(`FORWARD ${forwardPass} · current Q/K/V only`, `第 ${forwardPass} 次前向 · 只算当前块 Q/K/V`)}</text>
           <text x="18" y="60" class="small">{t('Cached KV reread · no prompt IDs added', '重读缓存 KV · 不再加入 prompt ID')}</text>
           <text x="18" y="78" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('readable by the current query', '当前 query 可读')}</text>
+          <text data-cache-read-marker={forwardPass} x="190" y="78" class="tiny strong" opacity={localPhase === 0 ? 1 : 0}>{t('READ PREFIX', '读缓存')}</text>
           <text x="30" y="98" class="tiny strong">{t('CACHED KV', '缓存 KV')}</text>
           <text x="142" y="98" class="tiny strong">{t('CURRENT BLOCK', '当前块')}</text>
-          {#each [...D.promptTokens, ...D.positions.map((index) => `p${index}`)] as token, column}
+          {#each [...D.promptTokens, ...D.positions.map((index) => `b${index}`)] as token, column}
             {@const x = 60 + column * 38}
+            {#if column < 2}<rect data-cache-read={forwardPass} data-cache-read-active={localPhase === 0 ? forwardPass : undefined} {x} y="104" width="34" height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" opacity={localPhase === 0 ? 1 : 0.12} />{/if}
             <text x={x + 17} y="116" text-anchor="middle" class="tiny">{token}</text>
           {/each}
           {#each D.positions as row}
@@ -258,10 +260,12 @@
           <text x="30" y="58" class="label">{t(`FORWARD ${forwardPass} · new Q/K/V for the current block`, `第 ${forwardPass} 次前向 · 为当前块生成新的 Q/K/V`)}</text>
           <text x="30" y="86" class="small">{t('Cached prompt KV is reread · prompt IDs are not appended again', '重读缓存 prompt KV · 不再追加 prompt ID')}</text>
           <text x="30" y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('readable by the current query', '当前 query 可读')}</text>
+          <text data-cache-read-marker={forwardPass} x="500" y="114" class="tiny strong" opacity={localPhase === 0 ? 1 : 0}>{t('READ CACHED KV', '读取缓存 KV')}</text>
           <text x="130" y="150" class="tiny strong">{t('CACHED KV', '缓存 KV')}</text>
           <text x="290" y="150" class="tiny strong">{t('CURRENT BLOCK', '当前块')}</text>
-          {#each [...D.promptTokens, ...D.positions.map((index) => `p${index}`)] as token, column}
+          {#each [...D.promptTokens, ...D.positions.map((index) => `b${index}`)] as token, column}
             {@const x = 130 + column * 80}
+            {#if column < 2}<rect data-cache-read={forwardPass} data-cache-read-active={localPhase === 0 ? forwardPass : undefined} {x} y="164" width="72" height="26" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" opacity={localPhase === 0 ? 1 : 0.12} />{/if}
             <text x={x + 35} y="180" text-anchor="middle" class="tiny">{token}</text>
           {/each}
           {#each D.positions as row}
@@ -277,7 +281,7 @@
           {/each}
           <g opacity={localPhase >= 5 ? 1 : 0} class="reveal">
             <text x={W / 2} y="545" text-anchor="middle" class="result">4 × (2 + 4) = 24 {t('readable cells / forward', '个可读格 / 次前向')}</text>
-            <text x={W / 2} y="580" text-anchor="middle" class="small">{t('Current Q/K/V are new; cached-prefix K/V comes from the paged pool.', '当前 Q/K/V 是新的；缓存前缀 K/V 来自 paged pool。')}</text>
+            <text x={W / 2} y="580" text-anchor="middle" class="small">{t('Current Q/K/V are new; cached-prefix K/V comes from the KV cache.', '当前 Q/K/V 是新的；缓存前缀 K/V 来自 KV cache。')}</text>
             <text x={W / 2} y="630" text-anchor="middle" class="small">{t('A full rectangle, not a left-to-right triangle.', '完整矩形，不是从左到右的三角形。')}</text>
             <text x={W / 2} y="665" text-anchor="middle" class="tiny">{t('Later blocks are not inputs to this forward.', '后续块不是这次前向的输入。')}</text>
           </g>

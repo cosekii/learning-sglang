@@ -41,7 +41,7 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 ### On the stage
 
 - The full request record is `req.fill_ids = [p0,p1,mask_id × 4]`. Blue cards `p0` and `p1` are the cached prompt KV, already computed rather than new mask positions.
-- `schedule_batch.py:1291` evaluates `r.fill_ids[len(r.prefix_indices):]`. The cached prefix has length two, so `forward_batch.input_ids = [mask_id × 4]` contains only the current extend inputs. Four dashed cards appear one at a time; `mask_id` is an input placeholder rather than a grammar bitmask.
+- `schedule_batch.py:1291` evaluates `r.fill_ids[len(r.prefix_indices):]`. The cached prefix has length two, so `forward_batch.input_ids = [mask_id × 4]` contains only the current extend inputs. Four dashed block cards appear one at a time. Phones label them `b0,b1,b2,b3`; desktops use `position = 0,1,2,3`, so neither collides with prompt `p0,p1`. `mask_id` is an input placeholder rather than a grammar bitmask.
 - `DllmConfig.block_size` is four in this constructed configuration. The scheduler uses that value as its effective `chunked_prefill_size`; it does not mutate the server argument.
 - The positions line gives `positions = range(0, 4) = [0,1,2,3]`. The override is block-local, not an absolute continuation after the two-token prompt.
 - The module map names the real owners. `config.py` holds the block settings, `scheduler.py` sets the chunk size, `schedule_batch.py` creates the masks and removes the cached IDs, and `forward_batch_info.py` supplies the positions. On the next steps, `flashinfer_backend.py` separates current-block and cached-KV reads, while `tp_worker.py` calls `algorithm/low_confidence.py` to select and reveal masks.
@@ -78,14 +78,15 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 
 ## Step 3 · Recompute the block, reread cached KV
 
-**One sentence.** Each forward computes new states for only the current block and rereads the cached prompt through paged KV.
+**One sentence.** Each forward computes new states for only the current block and rereads the cached prompt through the KV cache.
 
 ### On the stage
 
 - The animation shows two forwards. Each starts with new Q/K/V for the current block, then reveals the same four current queries. The prompt IDs are not appended to `input_ids` again.
-- The first two columns are cached prompt KV. The next four are the current block. Every current query reads all six columns.
+- The first two columns are cached prompt `p0,p1`. At each forward's first phase, those two columns brighten and a read marker appears, making the cache read visible before the query rows return.
+- The next four columns are current-block `b0,b1,b2,b3`, not another `p0,p1`. Every current query reads all six columns.
 - The full rectangle has `4 × (2 + 4) = 24` readable cells per forward. It differs from the triangle produced by a left-to-right causal mask.
-- No later-block queries or KV indices enter either forward. The footnote records that this pinned `LowConfidence` has no noise/context schedule or repeat-static/temporal branch.
+- No later-block queries or KV indices enter either forward. The stage footnote points here for the pinned schedule scope instead of naming undefined alternatives on the stage.
 
 ### Formula and symbols
 
@@ -94,7 +95,7 @@ $$R=B(P+B)$$
 | Symbol | Meaning | Source |
 |---|---|---|
 | $B$ | Current-block positions recomputed by one forward | Four |
-| $P$ | Cached prompt tokens reread through paged KV | Two |
+| $P$ | Cached prompt tokens reread through the KV cache | Two |
 | $R$ | Readable cells in one forward's constructed mask diagram | $B(P+B)=24$ |
 
 ### The numbers on the stage
@@ -105,7 +106,7 @@ The count is per forward, not a total for the chapter. Both displayed forwards h
 
 ### Background
 
-`prepare_for_extend` uses `fill_ids[len(prefix_indices):]` as the current input. Cached prompt token IDs therefore do not reappear in `forward_batch.input_ids`. `LowConfidence` reuses one `ForwardBatch` for its selection loop. On the FlashInfer ragged extend path, the backend computes current-block attention and paged-prefix attention separately, then merges their outputs.
+`prepare_for_extend` uses `fill_ids[len(prefix_indices):]` as the current input. Cached prompt token IDs therefore do not reappear in `forward_batch.input_ids`. `LowConfidence` reuses one `ForwardBatch` for its selection loop. On the FlashInfer ragged extend path, the backend computes current-block attention and paged-prefix attention separately, then merges their outputs. “Paged” names the KV cache's pages, not a second model input.
 
 LLaDA2 registers attention as `AttentionType.ENCODER_ONLY`. This explains the bidirectional current-block rectangle; it does not select an execution schedule. Later-block queries and KV indices are not supplied, preserving block-level causality.
 
