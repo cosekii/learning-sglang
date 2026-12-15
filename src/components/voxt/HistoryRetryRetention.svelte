@@ -77,8 +77,8 @@
     en: 'The picture builds in order: three history rows and a Clear history button appear; a Clear history? confirmation offers Cancel and Delete history; the rows become dashed outlines; the freed page and change log inside voxtnew.db show deleted text, then three actions merge the search index, rewrite the file and empty the change log, leaving them empty; the recordings folder loses its three files and a Deleted 3 entries toast appears; then a separate failure shows the rows already gone and the file already empty, but one recording kept and a Could not clear the history toast instead. A failed rewrite is only logged, not shown as a toast.',
     zh: '画面按顺序形成：先出现三条历史记录和一个「清除历史」按钮；「清除历史？」的确认带「取消」和「删除历史」；三条记录变成虚线空框；voxtnew.db 里的空出来的页和改动小本子先显示删掉的文字，随后三步合并搜索索引、重写文件、清空小本子，让它们变空；单独的录音文件夹里的三段录音被删，并弹出「已删除 3 条」；随后另起一个失败分支：记录已经删掉、文件也已经变空，但一段录音留下，弹出的改为「无法清除历史」。重写失败只记日志，不弹提示。',
   }, {
-    en: 'The picture builds in order: the documented-way panel appears with its toggle off and a crossed-out socket, the toggle flips on and the socket opens, a read is logged with one audit line, the notice and no-text lines appear, then the same-account direct panel and its boundary lines, and finally the next-chapter box.',
-    zh: '画面按顺序形成：先出现有文档的那条路的面板，开关关着、socket 被划掉；开关随后打开、socket 出现；一次读取被记下并出现一条审计记录；提醒和日志无文字的两行出现；再出现同一账户直接开的面板和边界行，最后出现下一章的框。',
+    en: 'The picture builds in order: the documented-way panel appears with its toggle off and a crossed-out socket, the toggle flips on and the socket opens, a read is logged with one audit line, the notice line and the no-text-field line appear, then the same-account direct panel and its boundary lines, and finally the next-chapter box.',
+    zh: '画面按顺序形成：先出现有文档的那条路的面板，开关关着、socket 被划掉；开关随后打开、socket 出现；一次读取被记下并出现一条审计记录；提醒一行和「没有存原话的格」一行出现；再出现同一账户直接开的面板和边界行，最后出现下一章的框。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -1102,7 +1102,7 @@
           {#if phase >= 4}
             <g transition:fade>
               <text x="34" y="272" class="tag">{t('a new program name raises a notice', '新程序名会提醒')}</text>
-              <text x="34" y="296" class="tag">{t('the log holds no text', '日志里没有文字')}</text>
+              <text x="34" y="296" class="tag">{t('no text field; names are free text', '没有存原话的格；名字自由填')}</text>
             </g>
           {/if}
           {#if phase >= 5}
@@ -1161,7 +1161,7 @@
           {#if phase >= 4}
             <g transition:fade>
               <text x="34" y="276" class="tag">{t('a new program name raises a notice', '新程序名会提醒')}</text>
-              <text x="34" y="296" class="tag">{t('the log holds no history text', '日志里没有历史文字')}</text>
+              <text x="34" y="296" class="tag">{t('no text field; names are free text', '没有存原话的格；名字自由填')}</text>
             </g>
           {/if}
           {#if phase >= 5}

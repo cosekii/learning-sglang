@@ -118,14 +118,15 @@ socket 是有记录的那条路。开关不保护什么？
 
 ## Step 5 · 每次被接受的请求都记录
 
-> **一句话：** 每次被接受的 export 或 status 经这根 socket 都写一行记录：时间、操作、行数、程序名；第一次见的名字发通知，记录里没有历史文字。
+> **一句话：** 每次被接受的 export 或 status 写一行记录：时间、操作、行数、程序和客户端自己的名字；没有一格是给历史文字用的，可那个名字是自由文字，原话能落进去。
 
 ### 图上是什么
 
-- 一个脚本用 `--as daily-obsidian` 导出，这是它给自己的名字。
+- 一个脚本用 `--as "Dinner at 6."` 导出；名字随便一行，最多 64 个字。
 - 服务器一次答一个连接，每页从数据库读 500 条，把那条记录从 stdout 送回去。
-- 记录行：07:00、export、1 条、程序 `daily-obsidian`；记录里没有历史文字。
-- 新名字发通知：「daily-obsidian 读了历史」；读过的程序列在设置 → 隐私。
+- 记录行：07:00、export、1 条、程序 `zsh`、名字 `Dinner at 6.`；没有一格是给历史文字用的。
+- 名字是自由文字，把原话填进去，它就会写进记录。
+- 新名字发通知：「Dinner at 6.（zsh）读了历史」；读过的程序列在设置 → 隐私。
 - 名字只是尽力识别，可以伪造。
 - 服务器给回给命令的每一行最多 30 秒；命令不打开数据库，也不动 Voxt 窗口。
 - 导出不列失败或取消的记录。
@@ -134,14 +135,14 @@ socket 是有记录的那条路。开关不保护什么？
 
 | 值 | 含义 |
 |---|---|
-| 1 条 | 每天脚本导出的 11 月 8 日那条 |
+| 1 条 | 脚本导出的 11 月 8 日那条 |
 | 500 | 每页从数据库读多少条；按最后一行翻页 |
 | 30 秒 | 服务器写回给命令的一行回复的截止时间 |
-| 07:00 | 构造的每天脚本运行时间 |
+| 07:00 | 构造的脚本运行时间 |
 
 ### 代码里
 
-服务器一次答一个连接（`Voxt/internal/historyapi/server.go:98-140`），写每一行都设 30 秒截止（`server.go:21-23,251-263`），翻页用 `PageSize = 500`（`Voxt/internal/historyapi/row.go:16-19`）。处理完一个 op 和 kind 都合法的请求，它调用 `Audit`，传入 `{At, Op, Count, Program, As}`；`Program` 来自进程树，`As` 被清成一行、最多 64 个字（`server.go:28-29,142-170`；`cleanName` 在 `:230-240`）。`historyAudit` 把读记录存成同一个 `voxtnew.db` 里的 `history:reads` 文档，保留最近 20 次读、50 个见过的名字（`Voxt/history_access_controller.go:25-29,157-183`）；名字第一次见时往 app 的通知中心发一张信息通知卡，显示在侧边栏、设置图标亮一个点（`Voxt/internal/notify/notify.go:1-5`；`Voxt/shell_notices_controller.go:53-64`），标题是「…读了历史」，点它的操作按钮打开设置 → 隐私（`Voxt/history_access_controller.go:188-194`；`Voxt/shell_notices.go:100-110`）。读记录的 `Read` 类型没有文字字段（`server.go:62-68`），文档也说应用日志里没有历史文字。命令不打开数据库、不碰窗口，只和 socket 说话（`Voxt/history_cli.go:1-8`）。
+服务器一次答一个连接（`Voxt/internal/historyapi/server.go:98-140`），写每一行都设 30 秒截止（`server.go:21-23,251-263`），翻页用 `PageSize = 500`（`Voxt/internal/historyapi/row.go:16-19`）。处理完一个 op 和 kind 都合法的请求，它调用 `Audit`，传入 `{At, Op, Count, Program, As}`；`Program` 来自进程树，`As` 被清成一行、最多 64 个字（`server.go:28-29,142-170`；`cleanName` 在 `:230-240`）。`historyAudit` 把读记录存成同一个 `voxtnew.db` 里的 `history:reads` 文档，保留最近 20 次读、50 个见过的名字（`Voxt/history_access_controller.go:25-29,157-183`）；名字第一次见时往 app 的通知中心发一张信息通知卡，显示在侧边栏、设置图标亮一个点（`Voxt/internal/notify/notify.go:1-5`；`Voxt/shell_notices_controller.go:53-64`），标题是「…读了历史」，点它的操作按钮打开设置 → 隐私（`Voxt/history_access_controller.go:188-194`；`Voxt/shell_notices.go:100-110`）。`Read` 类型没有给历史文字用的字段（`server.go:62-70`），可它的 `As` 就是客户端自己的名字，脚本想填什么话都行：`cleanName` 只去掉控制字符、去掉首尾空白、最多留 64 个字（`server.go:28-29,228-240`）。两个都有时，通知标题是 `As` 加括号里的 `Program`（`history_access_controller.go:49-57`），同样的原话也会出现在那里。文档说的「应用日志里没有历史文字」说的是字段，不是对名字做过滤。命令不打开数据库、不碰窗口，只和 socket 说话（`Voxt/history_cli.go:1-8`）。
 
 ### 图上没画的
 

@@ -483,15 +483,15 @@ Markdown 有意丢掉字段：它适合阅读和做笔记，不是完整备份�
 
 ### 图上是什么
 
-- 画面按顺序形成：先出现有文档那条路的面板，开关关着、`history.sock` 被划掉；开关打开、socket 出现；一次读取出现一条审计记录；提醒和日志无文字两行；再出现直接开的面板和边界行，最后出现下一章的框。
-- 左边蓝色框是有文档的那条路：开关关，命令没有回答（退出码 3）；开关开，每次读取记时间、条数和程序名，新名字会提醒，日志里没有文字。
+- 画面按顺序形成：先出现有文档那条路的面板，开关关着、`history.sock` 被划掉；开关打开、socket 出现；一次读取出现一条审计记录；提醒一行和「没有存原话的格」一行；再出现直接开的面板和边界行，最后出现下一章的框。
+- 左边蓝色框是有文档的那条路：开关关，命令没有回答（退出码 3）；开关开，每次读取记时间、条数、程序和客户端自己起的名字，新名字会提醒，没有一格是给历史文字用的。
 - 右边灰框是直接路径：`voxtnew.db`，装历史的那一个文件，以用户身份运行的程序能读，不记账，开关改不了这一点。
 - 下面一行说其他账户打不开这条通道（权限 0600，在 `~/Library` 里），也没有网络端口。
 - 虚线框把下一章的问题交给舞台。
 
 ### 开关做什么
 
-`privacy.historyAccess` 默认关着，打开前会问一次。关着时 socket 不存在，`Voxt history` 以退出码 3 失败（`Voxt/docs/history-access.md`；`history_access_controller.go` 的 `syncHistoryAccess`）。开着时，合法的 export／status 请求会走到审计回调，记下 `At`、`Op`、`Count`、`Program` 和 `As`；格式错误或不支持的请求在 `server.go:151-159` 就返回，不记账。记录类型是 `Read`（`historyapi/server.go:63-70`），调用在 `server.go:167-169`。它不记任何历史文字。`Listen` 以 `0600` 权限建 socket（`server.go:101`，chmod 在 `server.go:111`），位置在 `~/Library` 里，不开任何端口。
+`privacy.historyAccess` 默认关着，打开前会问一次。关着时 socket 不存在，`Voxt history` 以退出码 3 失败（`Voxt/docs/history-access.md`；`history_access_controller.go` 的 `syncHistoryAccess`）。开着时，合法的 export／status 请求会走到审计回调，记下 `At`、`Op`、`Count`、`Program` 和 `As`；格式错误或不支持的请求在 `server.go:151-159` 就返回，不记账。记录类型是 `Read`（`historyapi/server.go:63-70`），调用在 `server.go:167-169`。它的字段里没有历史文字；可客户端自己的名字 `As` 是自由文字，填什么话都能带进去（第 33 章逐步走过这个字段）。`Listen` 以 `0600` 权限建 socket（`server.go:101`，chmod 在 `server.go:111`），位置在 `~/Library` 里，不开任何端口。
 
 $$ \text{answer} = \begin{cases} \text{logged read}, & \text{switch on} \\ \text{exit 3}, & \text{switch off} \end{cases} $$
 
@@ -499,7 +499,7 @@ $$ \text{answer} = \begin{cases} \text{logged read}, & \text{switch on} \\ \text
 |---|---|
 | `historyAccess` | 开关，默认关 |
 | 退出码 3 | 没有回答：应用没跑或开关关 |
-| 审计行 | 时间、操作、条数、程序，无文字 |
+| 审计行 | 时间、操作、条数、程序、自由文字的名字 |
 | 权限 0600 | 只有这个账户能打开 socket |
 
 每个符号的出处：

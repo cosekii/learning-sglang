@@ -483,15 +483,15 @@ The rows are gone and the file is as clean as the rewrite allows. Step 10 asks w
 
 ### On the stage
 
-- The picture builds in order: the documented-way panel with the toggle off and a crossed-out `history.sock`, the toggle flips on and the socket opens, one audit line appears for a read, the notice and no-text lines, then the direct panel and its boundary lines, and finally the next-chapter box.
-- The left blue box is the documented way: switch off, the command gets no answer (exit 3); switch on, each read logs time, count and program name, a new name raises a notice, and the log holds no text.
+- The picture builds in order: the documented-way panel with the toggle off and a crossed-out `history.sock`, the toggle flips on and the socket opens, one audit line appears for a read, the notice line and the no-text-field line, then the direct panel and its boundary lines, and finally the next-chapter box.
+- The left blue box is the documented way: switch off, the command gets no answer (exit 3); switch on, each read logs time, count, program and the name the client picks, a new name raises a notice, and no field is for history text.
 - The right grey box is the direct path: `voxtnew.db`, the one file that holds the history, read by a program running as the user, not logged, and the switch does not change it.
 - The bottom line says other accounts cannot open the channel (mode 0600 inside `~/Library`) and there is no network port.
 - The dashed box hands the next-chapter question to the stage.
 
 ### What the switch does
 
-`privacy.historyAccess` is off by default and asks once before it turns on. With it off the socket does not exist, so `Voxt history` fails with exit 3 (`Voxt/docs/history-access.md`; `history_access_controller.go:78`, `syncHistoryAccess`). With it on, a valid export or status request reaches the audit hook and logs `At`, `Op`, `Count`, `Program` and `As`; malformed or unsupported requests return before it (`server.go:151-159`), so they are not logged. The record type is `Read` (`historyapi/server.go:63-70`), and the call is at `server.go:167-169`. It keeps no history text. `Listen` creates the socket with mode `0600` (`server.go:101`, the chmod at `server.go:111`), inside `~/Library`, and no port is opened.
+`privacy.historyAccess` is off by default and asks once before it turns on. With it off the socket does not exist, so `Voxt history` fails with exit 3 (`Voxt/docs/history-access.md`; `history_access_controller.go:78`, `syncHistoryAccess`). With it on, a valid export or status request reaches the audit hook and logs `At`, `Op`, `Count`, `Program` and `As`; malformed or unsupported requests return before it (`server.go:151-159`), so they are not logged. The record type is `Read` (`historyapi/server.go:63-70`), and the call is at `server.go:167-169`. Its fields carry no history text; the client's own name `As` is free text, so it can hold any words a client puts there (chapter 33 steps through that field). `Listen` creates the socket with mode `0600` (`server.go:101`, the chmod at `server.go:111`), inside `~/Library`, and no port is opened.
 
 $$ \text{answer} = \begin{cases} \text{logged read}, & \text{switch on} \\ \text{exit 3}, & \text{switch off} \end{cases} $$
 
@@ -499,7 +499,7 @@ $$ \text{answer} = \begin{cases} \text{logged read}, & \text{switch on} \\ \text
 |---|---|
 | `historyAccess` | the switch, default off |
 | exit 3 | no answer: app not running or switch off |
-| audit row | time, op, count, program, no text |
+| audit row | time, op, count, program, free-text name |
 | mode 0600 | only this account can open the socket |
 
 Source for each symbol:

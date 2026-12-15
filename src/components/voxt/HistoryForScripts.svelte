@@ -31,8 +31,8 @@
     caption: 'Each finished entry becomes one JSON object, or a Markdown entry under its day. Failed or cancelled entries are not listed.',
     captionZh: '每条做完的记录变成一行 JSON，或当天 Markdown 里的一条。失败或取消的不列出。',
   }, {
-    caption: 'Each accepted export or status through this socket is logged: time, rows, program name. A new name raises a notice; the log holds no history text.',
-    captionZh: '每次被接受的 export 或 status 都写一行记录：时间、行数、程序名。第一次见的程序名会发通知，记录里没有历史文字。',
+    caption: 'The log has no field for history text. The --as name is free text, so words can land here.',
+    captionZh: '记录里没有专门存原话的一格。--as 起的名字是自由文字，原话能落在这里。',
   }];
 
   const ariaLabels = [{
@@ -48,8 +48,8 @@
     en: 'The same finished entry in two shapes. JSONL writes one object a line: id, created_at, kind, text and heard always; app, instruction and target_lang when they exist; selection, and typed for a rewrite with an instruction, only when the selected-text setting is on. heard is empty on a rewrite that carried an instruction. Markdown writes a "## YYYY-MM-DD" section a day and "- HH:MM · App: text" a row. Neither format carries recordings, the URL host, error messages, rule names, model names or timings, and failed or cancelled entries are not listed.',
     zh: '同一条做完的记录有两种样子。JSONL 一行一个对象：id、created_at、kind、text、heard 一直有；app、instruction、target_lang 有时才有；selection 和带指令改写的 typed，只在「同时包含选中的文字」打开时才有。带指令的改写，heard 是空的。Markdown 一天一个「## YYYY-MM-DD」小节，一行「- HH:MM · App: text」。两种都不带录音、网址主机、错误消息、规则名、模型名和耗时；失败或取消的记录也不列。',
   }, {
-    en: 'Each accepted export or status request becomes a log record: time, op, row count, the program name from the process tree and the name given with --as. A name the log has not seen before adds a notice card to the sidebar notification centre; names are best effort and can be forged. The log stores no history text. The server answers one connection at a time, pages the store 500 entries at a time so a cleanup cannot make it skip one, and gives each reply line back to the command 30 seconds. The command opens no database and leaves Voxt windows alone.',
-    zh: '每次被接受的 export 或 status 都变成一条记录：时间、操作、行数、从进程树读到的程序名，以及 --as 给的名字。记录里第一次见的名字会在侧边栏的通知中心加一张通知卡；名字只是尽力识别，可以伪造。记录本身不存历史文字。服务器一次答一个连接，每页从数据库读 500 条，所以清理旧记录也不会让它漏掉一条；回给命令的每一行最多 30 秒。命令不打开数据库，也不动 Voxt 的窗口。',
+    en: 'Each accepted export or status request becomes a log record: time, op, row count, the program name from the process tree and the name given with --as. The record has no field for history text, but that name is free text, cleaned to one line of at most 64 runes, so any words a script passes with --as land in the log and in the notice title. A name the log has not seen before adds a notice card to the sidebar notification centre; names are best effort and can be forged. The server answers one connection at a time, pages the store 500 entries at a time so a cleanup cannot make it skip one, and gives each reply line back to the command 30 seconds. The command opens no database and leaves Voxt windows alone.',
+    zh: '每次被接受的 export 或 status 都变成一条记录：时间、操作、行数、从进程树读到的程序名，以及 --as 给的名字。记录里没有专门存原话的一格；可那个名字是自由文字，只去掉控制字符、最多留 64 个字符，所以脚本用 --as 递进来的任何话都会写进记录和通知标题。记录里第一次见的名字会在侧边栏的通知中心加一张通知卡；名字只是尽力识别，可以伪造。服务器一次答一个连接，每页从数据库读 500 条，所以清理旧记录也不会让它漏掉一条；回给命令的每一行最多 30 秒。命令不打开数据库，也不动 Voxt 的窗口。',
   }];
 
   const demoRow = { id: '01JCC5Q7ZK3N8V2W4X6Y9A0B1D', created_at: '2026-11-08T14:37:00+08:00', kind: 'rewrite', app: 'Notes', text: 'Send the report.', heard: '', instruction: 'polite' };
@@ -437,8 +437,8 @@
         {#if phone}
           <rect x="15" y="56" width="270" height="62" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="28" y="78" class="label">{t('1 SCRIPT', '1 脚本')}</text>
-          <text x="28" y="98" class="mono">export --as daily-obsidian</text>
-          <text x="28" y="114" class="detail muted">{t('gives a name with --as', '用 --as 给一个名字')}</text>
+          <text x="28" y="98" class="mono">export --as "Dinner at 6."</text>
+          <text x="28" y="114" class="detail muted">{t('any one line, up to 64 runes', '随便一行，最多 64 字')}</text>
           <rect x="15" y="120" width="270" height="74" rx="9" fill="var(--bg)" stroke="var(--gen)" />
           <text x="28" y="142" class="label">{t('2 THE SERVER READS', '2 服务器来读')}</text>
           <text x="28" y="162" class="detail">{t('one connection at a time', '一次答一个连接')}</text>
@@ -450,16 +450,16 @@
             <g data-log="written">
               <rect x="15" y="206" width="270" height="88" rx="9" fill="var(--bg)" stroke="var(--accent)" />
               <text x="28" y="230" class="label">{t('4 LOG LINE · ACCEPTED', '4 一行记录 · 被接受')}</text>
-              <text x="28" y="252" class="mono">{t('07:00 · export · 1 row', '07:00 · export · 1 条')}</text>
-              <text x="28" y="272" class="mono">daily-obsidian</text>
-              <text x="28" y="292" class="detail muted">{t('no history text in the log', '记录里没有历史文字')}</text>
+              <text x="28" y="252" class="mono">{t('07:00 · export · 1 row · zsh', '07:00 · export · 1 条 · zsh')}</text>
+              <text x="28" y="272" class="mono">{t('as: Dinner at 6.', 'as：Dinner at 6.')}</text>
+              <text x="28" y="292" class="cut">{t('no text field; --as holds words', '没有文字格；--as 放得下原话')}</text>
             </g>
           {/if}
           {#if notice === 'sent'}
             <g data-notice="sent">
               <rect x="15" y="300" width="270" height="78" rx="9" fill="var(--bg)" stroke="var(--eos)" />
               <text x="28" y="324" class="label">{t('5 FIRST NAME → NOTICE', '5 新名字 → 通知')}</text>
-              <text x="28" y="346" class="detail">{t('"daily-obsidian read the history"', '「daily-obsidian 读了历史」')}</text>
+              <text x="28" y="346" class="detail">{t('"Dinner at 6. (zsh) read the history"', 'Dinner at 6.（zsh）读了历史')}</text>
               <text x="28" y="368" class="detail muted">{t('names are best effort, can be forged', '名字只是尽力猜，能伪造')}</text>
             </g>
           {/if}
@@ -470,8 +470,8 @@
           <rect x="20" y="76" width="200" height="112" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="36" y="102" class="label">{t('1 A SCRIPT', '1 一个脚本')}</text>
           <text x="36" y="130" class="mono">export --day …</text>
-          <text x="36" y="152" class="mono">--as daily-obsidian</text>
-          <text x="36" y="176" class="detail muted">{t('--as names it', '--as 给它名字')}</text>
+          <text x="36" y="152" class="mono">--as "Dinner at 6."</text>
+          <text x="36" y="176" class="detail muted">{t('any one line, up to 64 runes', '随便一行，最多 64 字')}</text>
           <line x1="220" y1="132" x2="260" y2="132" stroke="var(--accent)" stroke-width="2" />
           <polygon points="258,126 268,132 258,138" fill="var(--accent)" />
           <rect x="270" y="76" width="180" height="112" rx="10" fill="var(--bg)" stroke="var(--gen)" />
@@ -490,20 +490,22 @@
           {/if}
           {#if log === 'written'}
             <g data-log="written">
-              <rect x="20" y="212" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+              <rect x="20" y="212" width="330" height="160" rx="10" fill="var(--bg)" stroke="var(--accent)" />
               <text x="36" y="238" class="label">{t('4 LOG LINE · ACCEPTED', '4 一行记录 · 被接受')}</text>
-              <text x="36" y="266" class="mono">{t('at 07:00 · export · 1 row', '07:00 · export · 1 条')}</text>
-              <text x="36" y="290" class="mono">{t('program: daily-obsidian (--as)', '程序：daily-obsidian（--as）')}</text>
-              <text x="36" y="320" class="cut">{t('no history text in the log', '记录里没有历史文字')}</text>
+              <text x="36" y="260" class="mono">{t('at 07:00 · export · 1 row', '07:00 · export · 1 条')}</text>
+              <text x="36" y="282" class="mono">{t('program: zsh', '程序：zsh')}</text>
+              <text x="36" y="304" class="mono">{t('as: Dinner at 6.', 'as：Dinner at 6.')}</text>
+              <text x="36" y="326" class="cut">{t('no field for history text', '没有存原话的一格')}</text>
+              <text x="36" y="348" class="detail">{t('--as is free text, so words land here', '--as 是自由文字，原话会写进这里')}</text>
             </g>
           {/if}
           {#if notice === 'sent'}
             <g data-notice="sent">
-              <rect x="370" y="212" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+              <rect x="370" y="212" width="330" height="160" rx="10" fill="var(--bg)" stroke="var(--eos)" />
               <text x="386" y="238" class="label">{t('5 A NEW NAME → NOTICE', '5 新名字 → 通知')}</text>
-              <text x="386" y="266" class="detail">{t('"daily-obsidian read the history"', '「daily-obsidian 读了历史」')}</text>
-              <text x="386" y="294" class="detail muted">{t('programs that read are listed in Settings → Privacy', '读过历史的程序列在设置 → 隐私')}</text>
-              <text x="386" y="322" class="detail muted">{t('names are best effort and can be forged', '名字只是尽力猜，能伪造')}</text>
+              <text x="386" y="260" class="mono">{t('"Dinner at 6. (zsh) read the history"', 'Dinner at 6.（zsh）读了历史')}</text>
+              <text x="386" y="290" class="detail muted">{t('programs that read are listed in Settings → Privacy', '读过历史的程序列在设置 → 隐私')}</text>
+              <text x="386" y="318" class="detail muted">{t('names are best effort and can be forged', '名字只是尽力猜，能伪造')}</text>
             </g>
           {/if}
           <rect x="20" y="384" width="680" height="110" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -514,7 +516,7 @@
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: history_access_controller.go:175-195 · historyapi/server.go:21-32 · docs/history-access.md', '出处：history_access_controller.go:175-195 · historyapi/server.go:21-32 · docs/history-access.md')}</text>
         {/if}
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? H - 70 : 20} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 4 ? H - 78 : H - 70) : 20} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
