@@ -235,7 +235,7 @@
         {/if}
       {:else if step === 1}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('LIVE · REWRITE, THEN COMMIT', '直播 · 先改写，再定稿')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('commit = freeze a line and store it', '定稿 = 把一行固定下来存起来')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('commit = store a line heard so far', '定稿 = 把目前听到的一行存起来')}</text>
         {#if !phone}
           {#each [0, 1, 2, 3, 4, 5] as i}
             <rect x={246 + i * 40} y="76" width="18" height="18" rx="3" fill="var(--accent)" />
@@ -364,7 +364,7 @@
             <text x="28" y="330" class="pt">·</text>
             <text x="38" y="330" class="detail" data-role="summary">{t('mic failed first; its error is kept', '麦克风先失败；错误记下')}</text>
             <text x="28" y="350" class="pt">·</text>
-            <text x="38" y="350" class="detail" data-role="summary">{t('live lines = a first draft; the final re-reads the saved WAV', '直播行只是第一稿；终稿是存下的 WAV 再读')}</text>
+            <text x="38" y="350" class="detail" data-role="summary">{t('live = the draft you watch; final = the transcript that stays, from the WAV', '直播 = 你边看边出的草稿；终稿 = 从存下的 WAV 重读、留下来的那份')}</text>
             <text x="28" y="370" class="pt">·</text>
             <text x="38" y="370" class="detail" data-role="summary">{t('done = finished tracks; write-back swaps their lines after all reads', 'done = 认完的音轨；写回 = 全部读完后换掉它们的行')}</text>
             <text x="28" y="390" class="pt">·</text>
@@ -401,7 +401,7 @@
             <text x="20" y="210" class="pt">·</text>
             <text x="30" y="210" class="detail" data-role="summary">{t('mic failed first; its error is kept', '麦克风先失败；错误记下')}</text>
             <text x="20" y="228" class="pt">·</text>
-            <text x="30" y="228" class="detail" data-role="summary">{t('live draft; the final re-reads the saved WAV', '直播行=第一稿；终稿读存下的 WAV')}</text>
+            <text x="30" y="228" class="detail" data-role="summary">{t('live = draft you watch; final = what stays', '直播 = 给你看的草稿；终稿 = 留下的')}</text>
             <text x="20" y="246" class="pt">·</text>
             <text x="30" y="246" class="detail" data-role="summary">{t('done = finished; write-back after all reads', 'done = 认完；写回 = 全读完换行')}</text>
             <text x="20" y="264" class="pt">·</text>
@@ -417,7 +417,7 @@
         {#if !phone}
           <rect x="20" y="72" width="680" height="180" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="40" y="96" class="label">{t('THE WAV · 0–60 s', '这段 WAV · 0–60 秒')}</text>
-          <text x="40" y="118" class="detail" data-role="cost">{t('fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests', '每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长')}</text>
+          <text x="40" y="118" class="detail" data-role="cost">{t('after the end: fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests', '结束后：每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长')}</text>
           <line x1="60" y1="220" x2="660" y2="220" stroke="var(--line)" stroke-width="3" />
           <text x="60" y="236" class="tag">{t('0 s', '0 秒')}</text>
           <text x="660" y="236" text-anchor="end" class="tag">{t('60 s', '60 秒')}</text>
@@ -453,7 +453,7 @@
         {:else}
           <rect x="8" y="44" width="284" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="20" y="60" class="label">{t('THE WAV · 0–60 s', '这段 WAV · 0–60 秒')}</text>
-          <text x="20" y="124" class="detail" data-role="cost">{t('fixed latency per request', '每次请求有固定延迟')}</text>
+          <text x="20" y="124" class="detail" data-role="cost">{t('after the end: fixed latency per request', '结束后：每次请求有固定延迟')}</text>
           <text x="20" y="140" class="detail" data-role="cost">{t('join gaps ≤ 850 ms; fewer, longer requests', '间隔 ≤ 850 毫秒就并；请求更少更长')}</text>
           <line x1="20" y1="136" x2="280" y2="136" stroke="var(--line)" stroke-width="3" />
           <text x="20" y="150" class="tag">{t('0 s', '0 秒')}</text>

@@ -12,7 +12,7 @@
 
 ### Why two passes at all
 
-The live pass cannot wait: its words should land while the sentence is still being said, so it uses a streaming model that answers on partial sound (Ch. 4 Step 5). That speed is exactly why a second read helps: after the meeting, the whole WAV is on disk (Ch. 12 Step 3), and a file-mode read can hear each sentence with its full context. Every PCM chunk already went to both the archive and the recognizer during recording (`track.go:62-74`), so the two passes read the same sound. While a meeting records, each track runs its live recognition (`track_transcribe.go:52-72`, `101-113`); when it ends, `FinalizePass` re-reads the archived WAVs and replaces the live segments (`finalize.go:28-46`).
+The live pass cannot wait: its words should land while the sentence is still being said, so it uses a streaming model that answers on partial sound (Ch. 4 Step 3). That speed is exactly why a second read helps: after the meeting, the whole WAV is on disk (Ch. 12 Step 3), and a file-mode read can hear each sentence with its full context. Every PCM chunk already went to both the archive and the recognizer during recording (`track.go:62-74`), so the two passes read the same sound. While a meeting records, each track runs its live recognition (`track_transcribe.go:52-72`, `101-113`); when it ends, `FinalizePass` re-reads the archived WAVs and replaces the live segments (`finalize.go:28-46`).
 
 The two speeds cost different work. Streaming recognition stays active while you talk; when a stream ages or stalls, it is finished and a new one opens where it stopped, so no audio is lost (`live.go:12-13`, `153-172`, `194-206`). Live commits without later sound: the model has only the audio so far, so once a line is saved it is not rewritten. The automatic final pass runs when the meeting ends, and a failed meeting can be reprocessed, which calls it again (`manager_finalize.go:15-53`). It reads the saved WAV, keeps only the speech the VAD found, and hears each sentence with its full context (`chunks.go:91-115`). Each ASR request also carries a fixed latency floor, so regions separated by at most 850 ms join into one span; the pass sends fewer, longer requests up to the 60 s cap (`chunks.go:26-37`, `91-162`). The live lines are the draft you watch; the final lines are the transcript that stays. Neither is an original: both read the same recording.
 
@@ -27,6 +27,7 @@ Step 2 zooms into the live pass: how one line rewrites itself and then commits.
 ### On the stage
 
 - Blue squares at the top: PCM frames arriving (Ch. 3).
+- The subtitle defines **commit**: a line is stored from the audio heard so far, not from a sentence that has finished.
 - The dashed blue box is the **WORKING LINE**: empty at first ("listening"), then the partial grows — "the next" → "the next release" → "the next release is Friday".
 - The working line has now run from 00:21 to 00:25, 4 s, so the **quiet 0.3 s** tag appears: at 4 s or more the pause it needs drops from 0.75 s to 0.3 s. The line moves into the solid **STORED** box as `00:21–00:25 · the next release is Friday`, and the working line starts empty again.
 - A time bar under the store draws the three commit rules: a line under 4 s commits at 0.75 s of quiet, a line at 4 s or more commits at 0.3 s, and 8 s is a hard cut.
@@ -62,6 +63,10 @@ Sources: <code>committer.go:11</code>, <code>committer.go:13-14</code>, <code>co
 
 The streaming model sends a cumulative hypothesis that keeps rewriting itself; the `Committer` keeps the uncommitted tail as the working line (`committer.go:28-38`, `91-107`). `Tick` commits the tail at a 750 ms pause, at a 300 ms pause once the phrase reaches 4 s, or when the phrase hits 8 s — mid-sentence commits drop the model's full stop (`committer.go:40-66`, `10-15`). Each committed segment carries its start and end on the meeting timeline and is stored right away (`track_transcribe.go:141-149`, `221-267`). A stream rotates when it reaches 10 minutes of age, or when the current audio push carries speech and 30 s have passed since the last partial — or since the stream opened if no partial has arrived (`live.go:12-13`, `105`, `195-206`). Rotation finishes the old stream — its Final text is committed unless the model looped — then opens a new one where it stopped; the next audio push waits meanwhile, so no sound is lost. A failed open is retried on the next audio push (`live.go:36-37`, `63`, `75`, `153-172`). The new stream uses the request's language hint, or the language the last Final heard only when an earlier Final set one (`live.go:55-61`). The ROTATION box on the stage states this condition and the swap. The live text on screen is the overlay the working line feeds (`track_transcribe.go:106-108`, `209-220`). A committed line is fixed: the store appends it and the streaming model moves on (`track_transcribe.go:221-267`), so the final pass re-reads the archived WAV instead of editing the live text.
 
+### Why the live line stays a draft
+
+A pause closes the line, the store appends it, and the streaming model moves on to the next line (`track_transcribe.go:221-267`). No live step edits that stored row afterwards. A word the streaming model heard wrong stays on screen, because the live pass cannot replay the sound. The final pass re-reads the saved WAV to fix that (Step 3). These are the same two routes Ch. 4 compares: streaming on partial sound (Ch. 4 Step 3) and a file read after the end (Ch. 4 Step 2).
+
 ### Next
 
 The meeting ends; Step 3 runs the final pass over both WAVs.
@@ -78,7 +83,7 @@ The meeting ends; Step 3 runs the final pass over both WAVs.
 - **mic.wav** (blue): read → find speech → chunks → transcribe; chunk 2 fails (✗), chunk 3 never runs, and the error is kept (`error kept · this track stops`). Its **mic store stays "live lines"** the whole time. The `read → … → transcribe` pipeline line is desktop-only; the phone shows the same three chunk boxes without it.
 - The pass continues to **system.wav** (amber): its chunks appear and it is collected as `done ✓`. Both stores still show live lines.
 - Only at **write-back** does **system's store** become `final ✓ swapped`; mic's live lines are not touched.
-- Four summary lines: mic failed first and its error is kept; the live lines are only a first draft the final pass replaces by re-reading the saved WAV; done means finished tracks and write-back swaps their lines after all reads; i is the track order (mic 0, system 1), p is this track's read progress. Then the substitution: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed. The general formula is in the Formula section below.
+- Four summary lines: mic failed first and its error is kept; the live lines are the draft you watch and the final re-read of the saved WAV is the transcript that stays; done means finished tracks and write-back swaps their lines after all reads; i is the track order (mic 0, system 1), p is this track's read progress. Then the substitution: system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed. The general formula is in the Formula section below.
 
 ### Formula
 
@@ -102,6 +107,10 @@ $$ \text{progress} = \frac{i + p}{\text{trackN}}, \quad i = \text{the track-orde
 
 `FinalizePass` walks the mode's sources in order — mic, then system — and calls `finalizeTrack` on each with `base = i/trackN`, reporting `base + p/trackN` (`finalize.go:48-61`). If a track's transcribe fails, the pass records the first error and `continue`s to the next track (`finalize.go:62-66`), so mic failing does not stop system. Segments of finished tracks go into `done` (`finalize.go:68-69`). **Only after the loop** does a second loop write the `done` tracks back, each through `ReplaceSegments` for its own source; a track missing from `done` is skipped (`finalize.go:83-95`). Echo dropping compares the mic and system finals before the write (`finalize.go:78-82`). A track with no file or no audio returns nothing to replace (`finalize.go:111-118`, `126-128`); a track with audio but no words still replaces with an empty set (`finalize.go:167-168`). With the first error kept, the meeting is marked failed after the write loop (`finalize.go:96-99`; Step 6 shows the meeting-level result). The WAVs stay because the meeting kept them, or is still holding them until the pass decides (Ch. 12 Step 6).
 
+### What each pass is for
+
+The live pass and the final pass read the same recording and fill the same store. The live pass is the draft you watch while you talk: it commits at your pauses, from the sound heard so far (Step 2). The final pass is the transcript that stays: it runs after the end, reads the archived WAV, keeps only the speech the VAD found (`finalize.go:122`), and hears each sentence with its full context before it replaces the live rows. It re-reads instead of editing the live text because a committed live line is fixed. So the live rows answer what was said so far, and the final rows answer what the saved recording says.
+
 ### Next
 
 Step 4 shows how the re-read cuts the WAV.
@@ -113,6 +122,7 @@ Step 4 shows how the re-read cuts the WAV.
 ### On the stage
 
 - **THE WAV · 0–60 s**: one chunk covers the whole span.
+- A note at the top says the pass runs after the end and every request carries a fixed latency, so gaps of at most 850 ms join into fewer, longer requests.
 - **Remote limit 40 s**: no 850 ms pause appears before 40 s, so the cut is hard at 40 s; the next planned span starts 1 s earlier, at 39 s. The two planned spans read `0–40 s` and `39–60 s`.
 - **ONE CHUNK IN SAMPLES**: `[100, 160)` covers samples 100–159; 160 is not in this chunk.
 - Footnote: the extra 120 ms at each end and the 1.24 s hard-cut overlap are not drawn on the stage.
@@ -135,6 +145,10 @@ The first three rows are drawn on the stage. The padding and overlap rows are wo
 `PlanChunks` works on the speech regions the VAD found, not on fixed time slots (`chunks.go:91-115`). `DefaultChunkParams` sets the 60 s cap because every request carries a fixed latency floor; packing more speech into each request means fewer requests (`chunks.go:26-37`). Regions separated by a pause of at most 850 ms join into one span. Inside a span, the planner looks for a gap of at least 850 ms before the limit and cuts in the middle of that gap; if there is none, it cuts hard at the limit (`chunks.go:117-162`). `MaxDur` limits the planned span, not every emitted chunk: the default is 60 s, and when the remote ASR reports a smaller per-request limit, `min(MaxDur, CapMaxDur)` wins (`chunks.go:26-57`). A `Chunk` stores `Start` and `End` as half-open sample indices, so sample `End` is not part of this chunk; the next chunk may begin at `End` or later, and a span or file boundary can end the run (`chunks.go:10-13`). `clampChunk` then adds 120 ms of padding at both ends, so an emitted chunk can be longer than the planned span (`chunks.go:164-172`). After a hard cut the planner rewinds 1 s, and both neighbours then pad outward: the emitted ranges overlap by 1 s + 2 × 120 ms = 1.24 s. At an ordinary internal cut both neighbours still pad into the gap, so they overlap by 2 × 120 ms = 240 ms (`chunks.go:133-137`). After the first, a chunk shorter than 600 ms merges into the previous one (`chunks.go:174-202`).
 
 This step's example is the hard-cut branch: no qualifying gap before 40 s, so the planner cuts at the limit and rewinds 1 s, making the next planned span 39–60 s. The drawn `0–40 s` and `39–60 s` are planned spans; padding comes after, so the emitted ranges can start before 39 s and end after 40 s.
+
+### Where the two passes spend their time
+
+The live pass sends while you talk, so its words appear as each line commits; it cannot wait for the whole sentence. The final pass runs once, after the end, so it can plan over the whole saved WAV: keep only the speech the VAD marked, join speech at most 850 ms apart, and send fewer, longer requests up to the cap. Every request carries a fixed latency floor (`chunks.go:30-32`), so packing more speech into one request means fewer requests. The price is that the final words arrive only after the meeting ends. This chapter does not measure either pass, so it claims no speed number; the difference it shows is when the words arrive, and that the final pass packs speech into fewer, longer requests.
 
 ### Next
 
