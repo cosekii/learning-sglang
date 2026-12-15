@@ -20,6 +20,7 @@
     VOXT_MTD_EVAL_ERR_MAX_PERCENT,
     VOXT_MTD_PLAIN_ERR_PERCENT,
     VOXT_MTD_DEMO_TRACK_MINUTES,
+    VOXT_OMNI_START_TIMEOUT_S,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -47,8 +48,8 @@
     en: 'The picture builds in order: a new constructed 3-minute meeting\'s system track holds three final lines, each with a question mark for a name. Three checks appear one at a time: full meeting, the name-tag model installed, and a zh or en language. Then the question marks become tags s1, s2, s2. The mic track never calls the model; Voxt labels its line me directly. Two lines say a failed check keeps this meeting\'s lines untagged (Ch. 13\'s route) and list the chapter\'s six steps.',
     zh: '画面按顺序形成：新的 3 分钟构造会议里，系统音轨有三行终稿，每行的名字都是问号。三道检查逐个出现：完整会议、分人模型已安装、语言是中文或英文。随后问号变成标签 s1、s2、s2。麦克风音轨不调用模型，由 Voxt 直接标 me。最后两行说明检查不过，这场会议自己的行就不贴标签（走第 13 章的路线），并列出本章六步。',
   }, {
-    en: 'The picture builds in order: this constructed meeting\'s final pass (Ch. 13\'s route) reads mic.wav with the selected model Qwen3-ASR, whose server sits in the speech-model slot under a hold. The mic track finishes, the hold releases, the old server stops, then MOSS-Transcribe-Diarize starts in the same slot and the system track enters it. Two lines explain the normal hand-off; a footnote keeps its limits: Silero VAD runs beside the speech model, and a switch waits at most 180 s, so after that the next server may start while the old one still runs (Ch. 31 Step 3).',
-    zh: '画面按顺序形成：这场构造会议的会后那一遍（第 13 章的路线）用选中的 Qwen3-ASR 读 mic.wav，它的服务在语音模型的槽位里被占用着。麦克风音轨读完，占用释放，旧服务停下，MOSS-Transcribe-Diarize 在同一个槽位启动，系统音轨进入。两行解释正常交接；脚注写清边界：Silero VAD 在语音模型旁边单独跑，换模型最多等 180 秒，超过它，下一个也可能在旧服务还开着时启动（第 31 章第 3 步）。',
+    en: `The picture builds in order: this constructed meeting's final pass (Ch. 13's route) reads mic.wav with the selected model Qwen3-ASR, whose server sits in the speech-model slot under a hold. The mic track finishes, the hold releases, the old server stops, then MOSS-Transcribe-Diarize starts in the same slot and the system track enters it. Two lines explain the normal hand-off; a footnote keeps its limits: Silero VAD runs beside the speech model, and a switch waits at most ${VOXT_OMNI_START_TIMEOUT_S} s, so after that the next server may start while the old one still runs (Ch. 31 Step 3).`,
+    zh: `画面按顺序形成：这场构造会议的会后那一遍（第 13 章的路线）用选中的 Qwen3-ASR 读 mic.wav，它的服务在语音模型的槽位里被占用着。麦克风音轨读完，占用释放，旧服务停下，MOSS-Transcribe-Diarize 在同一个槽位启动，系统音轨进入。两行解释正常交接；脚注写清边界：Silero VAD 在语音模型旁边单独跑，换模型最多等 ${VOXT_OMNI_START_TIMEOUT_S} 秒，超过它，下一个也可能在旧服务还开着时启动（第 31 章第 3 步）。`,
   }, {
     en: 'The picture builds in order: a three-minute system.wav timeline gets a bracket for request 1 from 0:00 to 2:00, then request 2 arrives flush at 2:00–3:00, and the restart rule pulls its start back to 1:59 with the one-second overlap shaded. The shared instruction appears, then request 1\'s answer lines with S01 and S02 tags, and last the stored form s1 and s2 with the reason for two minutes.',
     zh: '画面按顺序形成：三分钟的 system.wav 时间线先出现请求 1 的括号 0:00 到 2:00，请求 2 先顶在 2:00–3:00，提前一秒重来的规则把它的起点拉回 1:59，重叠的一秒打上阴影。随后出现每个请求都带的指令、请求 1 交回的带 S01 和 S02 标签的行，最后换成存起来的 s1 和 s2，并说明为什么是两分钟。',
@@ -310,7 +311,7 @@
             <text x="38" y="404" class="detail">{t('normally its server stops, and MTD starts in the same slot', '正常情况下它的服务停下，MTD 再进同一个槽位')}</text>
             <text x={W / 2} y="448" text-anchor="middle" class="formula">{t('mic (selected model) → release → system (MTD)', '麦克风（选中模型）→ 释放 → 系统（MTD）')}</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Silero VAD runs beside it · a 180 s cap lets the next server start even if the old one runs (Ch. 31 Step 3)', 'Silero VAD 在旁边单独跑 · 换模型最多等 180 秒，旧服务没停，下一个也会启动（第 31 章第 3 步）')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`Silero VAD runs beside it · a ${VOXT_OMNI_START_TIMEOUT_S} s cap lets the next server start even if the old one runs (Ch. 31 Step 3)`, `Silero VAD 在旁边单独跑 · 换模型最多等 ${VOXT_OMNI_START_TIMEOUT_S} 秒，旧服务没停，下一个也会启动（第 31 章第 3 步）`)}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/finalize.go (hold release); Voxt/internal/omni/server.go (drain wait).', '出处：internal/meeting/finalize.go（释放占用）；Voxt/internal/omni/server.go（排空等待）。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -343,7 +344,7 @@
             <text x={W / 2} y="500" text-anchor="middle" class="formula">{t('mic → release → system (MTD)', '麦克风 → 释放 → 系统（MTD）')}</text>
           {/if}
           <text x={W / 2} y="592" text-anchor="middle" class="footnote">{t('Silero VAD runs beside it.', 'Silero VAD 在旁边单独跑。')}</text>
-          <text x={W / 2} y="612" text-anchor="middle" class="footnote">{t('180 s cap: the next starts even if the old runs', '180 秒上限：旧服务没停，下一个也会启动')}</text>
+          <text x={W / 2} y="612" text-anchor="middle" class="footnote">{t(`${VOXT_OMNI_START_TIMEOUT_S} s cap: the next starts even if the old runs`, `${VOXT_OMNI_START_TIMEOUT_S} 秒上限：旧服务没停，下一个也会启动`)}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: finalize.go, server.go (Ch. 31 Step 3).', '出处：finalize.go、server.go（第 31 章第 3 步）。')}</text>
         {/if}
       {:else if step === 2}
