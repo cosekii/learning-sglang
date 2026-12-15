@@ -1,5 +1,18 @@
 # 第 33 章评分卡
 
+## 2026-12-15 协调固定复审 `e786ef98` · ML-191 Step 3
+
+**ML-191 关闭；Step 3 与 Step 2→3→4 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不扩为其他步或全章 verdict。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 3 | 12 | 每次只重算新块里的四格，再从笔记本里重读旧的两格，不把旧字重新写进输入。 | 24 | 0 / 0 |
+
+- 两次前向均先重读缓存 prompt KV，再为当前块生成新的 Q/K/V；当前块逐行重建 `4 × (2 + 4) = 24` 个可读格，旧 prompt ID 不重新注入 `forward_batch.input_ids`。固定源码没有候选报告所称的 noise／context schedule 或 repeat-static／temporal 分支，不补写不存在的功能。
+- 固定 build **137 页**；transcript 双跑均 **7 steps、0 flags**，SHA-256 同为 `896fa641b1599cac1205aff0448813567d221e5cf09b3910972231c9f03638e3`；目标 readability／deep／zh／英中 mobile 全过。
+- 独立审计 **19 entries、115 stage states（含 3 reduced）＋8 deep states、96/96 visible-state checks、failures=[]**；最低可见 SVG 字 **11.2984375 CSS px**，手机 controls 最大底边 **838.9375 < 844**。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1930-review/fixed-review.md`、`k2/ml191-audit/report.json`。
+
 ## 2026-12-15 协调固定复审 `13c23472bfa1` · ML-190 Step 2
 
 **ML-190 关闭；Step 2 与 Step 1→2→3 接缝 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩为其他步或全章 verdict。

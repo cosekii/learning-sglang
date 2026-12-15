@@ -1,5 +1,19 @@
 # 第 4 章评分卡 · Routes from sound to text
 
+## 2026-12-15 协调固定复审 `fb1aa0db` · Voxt-206 Steps 3／4／5
+
+**Steps 3／4／5 与 Step 2→3→4→5→6 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。Voxt-206 关闭；Voxt-04 的更大 draft／split／merge／Final 范围保持开放，不扩全章。**
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 3 | 12 | 流式识别在同一个草稿框里换字，停止后同格变成最终文字。 | 24 | 0 / 0 |
+| 4 | 12 | 10 秒录音超过 9 秒上限，就在 8.5–8.8 秒的停顿里切成两块。 | 24 | 0 / 0 |
+| 5 | 12 | 两块按原顺序识别，中间补一个空格，再合成一句。 | 24 | 0 / 0 |
+
+- 固定 build **137 页**；transcript 双跑均 **8 steps、0 flags**，SHA-256 同为 `9658d2d59fd49a5ca6d24649bfabd991c486ecefc6d1fb7a669308bb64e5e2ad`；目标 readability／deep／zh／英中三宽 mobile 全过。
+- 手机几何探针 **12 cases、0 failures**；同对象／转场审计 **40 cases、0 failures**。最低可见 SVG 字 **11 CSS px**，中文手机 controls 最大底边 **820.72 < 844**，图、caption 与 controls 恢复首屏阅读顺序。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1930-review/fixed-review.md`、`d/us35-audit.log`。
+
 日期：2026-11-25。评分办法：`EVAL.md` 易读性 R1–R6 与原 12 项，每项 0 / 1 / 2。
 最终材料：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch04-20261125-1230/final/` 与 `checks/`。冷读只读主图、caption、累计 transcript 和前三章；中英桌面与 390 px 手机各 7 张，四张联系表覆盖全部 28 张图，另打开第 4、6、7 步关键单图。
 
