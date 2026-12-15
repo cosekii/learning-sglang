@@ -177,11 +177,12 @@ $$
 
 ### 图上是什么
 
-- 左面板是不超过 30 个不同词条：system 里有通用规则、`- MOSS-Transcribe` 和 `- Priya (heard as: Preeya)`，user 里是 `call Priya.`。第 3 步的两个词条都在。
+- 桌面上，左面板是不超过 30 个不同词条：system 里有通用规则、`- MOSS-Transcribe` 和 `- Priya (heard as: Preeya)`，user 里是 `call Priya.`。第 3 步的两个词条都在。
 - 术语表按存储的字母序排列（`term COLLATE NOCASE, id`），所以 `MOSS-Transcribe` 排在 `Priya` 前面。这和上一步的语音提示是两种排法：提示按 `UpdatedAt` 最近改的在前。本例里两条路线用的是同两个词条，顺序正好相反。
-- 右面板是超过 30 个不同词条：system 只有通用规则。每个例子各有一个标好的「组装」框（输入和候选）和一个单独的「user · 消息」框（渲染出的术语表非空时放术语表，再放请求输入）。
+- 桌面上，右面板是超过 30 个不同词条：system 只有通用规则。每个例子各有一个标好的「组装」框（输入和候选）和一个单独的「user · 消息」框（渲染出的术语表非空时放术语表，再放请求输入）。
 - 例 A 点名词条：它的组装框列出候选 `Priya`，随后它的 user 消息框先放 `<glossary>`，再写 `call Priya.`。
 - 例 B 的输入是 `call Sam.`，它没点名词条。组装框没有候选，user 消息框就只有 `call Sam.`，也没有 `<glossary>` 块。
+- 手机上两块面板上下叠放。小词典面板仍写出 `- MOSS-Transcribe` 和 `- Priya (heard as: Preeya)`，并保留 `call Priya.`；例 A 保留标好的「组装」框和「user · 消息」框，例 B 用一行紧凑写出 `组装` 和 `user · 消息`。
 - 有术语表的例子用 `call Priya.`，因为第 4 步已把 `Preeya` 换成 `Priya`，语言模型收到的是替换后的文字（`session/run.go:301-312`）。
 - 底部几行给出候选规则、两个上限（60 行、2,000 字节）和一个例子：3 条各 900 字节的候选行依次得到 900、1,801，第 3 行是 2,702，所以只留下前两条。
 

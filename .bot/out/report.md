@@ -18317,3 +18317,13 @@ PNG 未人眼目检、真实儿童冷读未跑；Voxt-156 待复评，下一单�
 - **更正声明**：上一节（19:50）的「显示洞 0」不成立，因为当时没有执行 EVAL 167 的纵向预算；该行以本轮为准。上一节关于 caption「up to … or …」与舞台 `or` 的措辞也作废，以上面的 `both / and / within` 为准。按 reviewer 提示，`npx astro build --config …` 用于绕过 node_modules 符号链接的 EPERM。
 - **作者评分（transcript + DOM 几何；PNG 未人眼目检、无图像输入、真实儿童冷读未跑）**：易读 R1–R6 = **12/12**（R1「小词典的术语表进 system；大词典只把点到的词条放前面，60 行和 2,000 字节内」；R4 机械通过；R5 1,801／2,702 可算；R6 三相动画保留）。十二项 **24/24**（作者记录），内容洞 **0**、显示洞 **0**（本轮几何门实测）。
 - **保留证据**：`.bot/out/voxt158/geometry.mjs`、`geometry.json`、`geometry-summary.txt`、`geometry-before.json`；`en-desk.png`、`zh-desk.png`、`zh-phone.png`（PNG 未人眼目检）。dev 与临时配置结束即关、删除。
+
+### 2026-12-14 20:46 d · Voxt-158 rev3（手机记录完整、deep/ARIA 对齐、动画两态证据）
+
+- **① 手机记录完整**：`≤30` 手机面板恢复完整术语表条目 `system: - MOSS-Transcribe` 与 `- Priya (heard as: Preeya)`，并保留 `user: call Priya.`；不再压成 `rules + MOSS-Transcribe, Priya`。`>30` 面板恢复带标签的 `compose` 框（`A · compose: call Priya. · candidate: Priya`／`B · compose: call Sam. → user · message: call Sam.`）和 `user · message` 框（`user · message: <glossary>`、`- Priya (heard as: Preeya)`、`</glossary> call Priya.`）。桌面同步无改动。
+- **② deep/ARIA 对齐**：`en/zh` 深入讲解把「左面板／右面板」改为「桌面上，左/右面板」，并新增一条手机说明——两块面板上下叠放、小词典面板仍写全两个词条与 `call Priya.`、例 A 保留 compose 与 user 框、例 B 用一行紧凑写出两个标签。ARIA 第 5 步补同一手机说明；「每个例子有标好的组装框和 user 消息框」的陈述现在在两种视口都成立。
+- **③ 动画证据（EVAL 89-91）**：`.bot/out/voxt158/geometry.mjs` 增加机制两态检查：English desktop、中文 desktop、中文 390 px，各走 direct 与 previous 入口，轮询 `data-animation-phase` 依次取 0／1／2，断言 phase 0 只有 `candidate: —` 且无 `<glossary>`，phase 1 出现 `candidate: Priya` 且仍无术语表，phase 2 出现 `<glossary>`；保存 phase 0 与 phase 2 截图共 **12 张**（`anim-<viewport>-<entry>-p0/p2.png`）。6 组全部 `phases=0/1/2 ... ok`，不是只证 LoopProgress 或焦点框。
+- **几何仍过**：同一脚本的 24 组手机几何 **0 BAD**；controls bottom 最大 **832.5**（430 en），minFont 10.76，水平无溢出、caption 未裁、SVG 文字不出边、文字重叠 0；手机必含 `Priya (heard as: Preeya)`／`Priya (可能被听成: Preeya)` 与 `compose`／`组装`、`user · message`／`user · 消息` 两个标签，缺一即失败。
+- **硬门**（dev `http://localhost:4328/learning-sglang`，临时 `.astro-verify.config.mjs` 不提交）：build **137 页**；`BOOK=voxt ONLY=8 npm run transcript` **11 步无 flag**（桌面文本未变，transcript 与 rev2 逐字相同）；`readability` step5 **0 问题**；`deep-check 8` **ok**；`zh-check` **all clear**；en/zh 全章 mobile 与 `STEP=5 LANG=zh` 字号门 **no breaks**。
+- **更正声明**：rev2 的手机 `≤30` 面板省掉别名、A/B 只留紧凑行，与 deep/ARIA 的「每个例子有组装框和 user 消息框」不一致；本条恢复记录与标签，并以手机说明补齐叠放布局，取代 rev2 的手机口径。rev2 的几何数字仍有效（本轮重跑同值）。
+- **评分（transcript + DOM 几何；PNG 未人眼目检、无图像输入、真实儿童冷读未跑）**：易读 **12/12**；十二项 **24/24**（作者记录）；内容洞 **0**、显示洞 **0**。截图 `.bot/out/voxt158/{en-desk,zh-desk,zh-phone}.png` 与 12 张 `anim-*.png`；本地 `http://localhost:4328/learning-sglang/voxt/ch/personal-dictionary/?step=5`（dev 已关）。

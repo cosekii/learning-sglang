@@ -179,11 +179,12 @@ Public performance evidence (kept with its PR and boundary; not part of the pinn
 
 ### On the stage
 
-- Left panel, at most 30 distinct terms: system holds general rules, `- MOSS-Transcribe` and `- Priya (heard as: Preeya)`, while user holds `call Priya.`. Both terms from Step 3 are here.
+- On desktop, the left panel holds at most 30 distinct terms: system holds general rules, `- MOSS-Transcribe` and `- Priya (heard as: Preeya)`, while user holds `call Priya.`. Both terms from Step 3 are here.
 - The glossary lists terms in the store's alphabetical order (`term COLLATE NOCASE, id`), so `MOSS-Transcribe` comes before `Priya`. That is a different sort from the speech hints in Step 3, which go newest-changed first; in this example the two routes show the same two terms in opposite order.
-- Right panel, more than 30 distinct terms: system holds only generic rules. Each example has a labelled compose box (the input and its candidates) and a separate labelled user message box (the rendered glossary when it is non-empty, plus the request input).
+- On desktop, the right panel holds more than 30 distinct terms: system holds only generic rules. Each example has a labelled compose box (the input and its candidates) and a separate labelled user message box (the rendered glossary when it is non-empty, plus the request input).
 - Example A names a term: its compose box lists `Priya` as a candidate, then its user message box opens with `<glossary>` and contains `call Priya.`.
 - Example B uses the input `call Sam.`, which names no term. Its compose box has no candidate, so its user message box is only `call Sam.`, with no `<glossary>` block.
+- On phones the panels stack. The small-dictionary panel keeps both `- MOSS-Transcribe` and `- Priya (heard as: Preeya)` with `call Priya.`; example A keeps a labelled `compose` box and a labelled `user · message` box, and example B is one compact line labelled `compose` and `user · message`.
 - The glossary example uses `call Priya.` because Step 4 has already replaced `Preeya` with `Priya`; the language model receives the replaced text (`session/run.go:301-312`).
 - The bottom lines state the selection rule, the caps (60 lines, 2,000 bytes) and one example: three candidate lines of 900 bytes each give 900, then 1,801, then 2,702 at the third line, so only the first two stay.
 
