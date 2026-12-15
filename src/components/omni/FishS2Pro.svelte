@@ -81,8 +81,8 @@
     caption: 'Each nonfinal window holds 512 samples for crossfade. Reread sound is not played again.',
     captionZh: '每个未结束窗口留 512 点做交叉混合。重读旧声音不会再次播放。',
   }, {
-    caption: 'Without streaming, Fish pads completed requests into one call, then trims each output. Next, an interruption leaves old reply work, with D = delivered and H = heard.',
-    captionZh: '不用流式时，Fish 先补成同长调用，再裁回各份长度。下一步，打断留下旧回答工作；D 记交付，H 记播放。',
+    caption: 'Dropping raw leaves ten code rows. Completed requests pad to [batch, rows, frames] = [2,10,90], then trim.',
+    captionZh: '去掉 raw 后剩十行 codes。已完成请求补成 [batch, rows, frames] = [2,10,90]，再裁切。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -99,7 +99,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [360, 360, 360, 360, 790, 760, 760, 324][step] : [650, 630, 600, 650, 600, 630, 730, 660][step]);
+  const H = $derived(phone ? [360, 360, 360, 360, 790, 760, 760, 360][step] : [650, 630, 600, 650, 600, 630, 730, 660][step]);
   const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
   const streamEvents = [
     {
@@ -183,8 +183,8 @@
       { x: 30, y: 518, w: 660, h: 72 },
     ];
     if (s === 7) return isPhone ? [
-      { x: 18, y: 66, w: 264, h: 26 }, { x: 18, y: 94, w: 264, h: 58 },
-      { x: 18, y: 158, w: 264, h: 68 }, { x: 18, y: 270, w: 264, h: 22 },
+      { x: 18, y: 66, w: 264, h: 26 }, { x: 18, y: 94, w: 264, h: 62 },
+      { x: 18, y: 158, w: 264, h: 68 }, { x: 18, y: 278, w: 264, h: 62 },
     ] : [
       { x: 30, y: 90, w: 160, h: 365 }, { x: 228, y: 90, w: 224, h: 365 },
       { x: 244, y: 373, w: 192, h: 55 }, { x: 488, y: 90, w: 202, h: 365 },
@@ -834,22 +834,23 @@
           <text x="18" y="50" class="label">{t('blue = real codes · grey = padding', '蓝 = 真实 codes · 灰 = 补位')}</text>
           <text x="18" y="80" class="small strong">A [11,90] + B [11,40] · Dual-AR {t('done', '完成')}</text>
           <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 350ms">
-            <text x="18" y="106" class="small">pad → [2,10,90] · B: 90 − 40 = 50</text>
-            <rect x="18" y="120" width="96" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <rect x="114" y="120" width="120" height="24" rx="5" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray="5 4" />
+            <text x="18" y="102" class="small">11 stored − raw = 10 {t('vocoder rows', 'vocoder 行')}</text>
+            <text x="18" y="124" class="small">[batch, code rows, frames] = [2,10,90]</text>
+            <text x="18" y="146" class="small">B: 90 − 40 = 50 {t('padding frames', '帧补位')}</text>
           </g>
           <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">
-            <text x="18" y="170" class="small strong">1 vocoder {t('call', '次调用')} → {t('trim each output', '裁切每份输出')}</text>
-            <text x="18" y="192" class="small">A: 90F = 184,320 ≈ 4.18 s</text>
-            <text x="18" y="214" class="small">B: 40F = 81,920 ≈ 1.86 s</text>
+            <text x="18" y="174" class="small strong">1 vocoder {t('call', '次调用')} → {t('trim each output', '裁切每份输出')}</text>
+            <text x="18" y="196" class="small">A: 90F = 184,320 ≈ 4.18 s</text>
+            <text x="18" y="218" class="small">B: 40F = 81,920 ≈ 1.86 s</text>
           </g>
           <g opacity={phase >= 1 ? 1 : 0.06} style="transition: opacity 350ms">
-            <text x="18" y="238" class="small" style="font-size:10px">Slow raw · engine c0 · Fast c1–c9 · 10 {t('calls', '次调用')} · 11→10</text>
-            <text x="18" y="258" class="small" style="font-size:10px">call 0 = context, no code · Slow KV {t('kept', '保留')} · Fast {t('reset', '重置')}</text>
+            <text x="18" y="240" class="small" style="font-size:10px">Slow raw · engine c0 · Fast c1–c9 · 10 {t('calls', '次调用')} · 11→10</text>
+            <text x="18" y="262" class="small" style="font-size:10px">call 0 = context, no code · Slow KV {t('kept', '保留')} · Fast {t('reset', '重置')}</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
-            <text x="18" y="274" class="small strong">{t('NEXT · old reply work is still queued', '下一步 · 旧回答工作仍在队列')}</text>
-            <text x="18" y="294" class="small">D delivered · H heard · {t('server drops what?', '服务器能删什么？')}</text>
+            <text x="18" y="286" class="small strong">{t('NEXT · interrupt an old reply', '下一步 · 打断一条旧回答')}</text>
+            <text x="18" y="308" class="small">server queue → D delivered</text>
+            <text x="18" y="330" class="small">client buffer → H heard · {t('drop what?', '能删什么？')}</text>
           </g>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Completed: max ${FISH_NONSTREAM_MAX_BATCH} · wait up to ${FISH_NONSTREAM_WAIT_MS} ms`, `已完成：最多 ${FISH_NONSTREAM_MAX_BATCH} 个 · 最多等 ${FISH_NONSTREAM_WAIT_MS} ms`)}</text>
         {:else}
@@ -869,13 +870,15 @@
             <line x1="194" y1="249" x2="216" y2="249" stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" />
             <rect x="228" y="90" width="224" height="365" rx="12" fill="var(--bg)" stroke="var(--accent)" />
             <text x="244" y="119" class="small strong">{t('PAD INTO ONE BATCH', '补位成一个 batch')}</text>
-            <text x="244" y="151" class="result">[{FISH_NONSTREAM_BATCH_SIZE},10,{FISH_NONSTREAM_PADDED_FRAMES}]</text>
-            <text x="244" y="195" class="small">A · 90 {t('real frames', '帧真实内容')}</text>
-            <rect x="244" y="208" width="135" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="244" y="267" class="small">B · 40 + 50</text>
-            <rect x="244" y="280" width="60" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <rect x="304" y="280" width="75" height="30" rx="5" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray="5 4" />
-            <text x="244" y="340" class="small">90 − 40 = {FISH_NONSTREAM_B_PADDING_FRAMES} {t('padding frames', '帧补位')}</text>
+            <text x="244" y="145" class="small">11 stored − raw = 10 {t('rows', '行')}</text>
+            <text x="244" y="171" class="small">[batch, code rows, frames]</text>
+            <text x="244" y="201" class="result">[{FISH_NONSTREAM_BATCH_SIZE},10,{FISH_NONSTREAM_PADDED_FRAMES}]</text>
+            <text x="244" y="229" class="small">A · 90 {t('real frames', '帧真实内容')}</text>
+            <rect x="244" y="242" width="135" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="244" y="296" class="small">B · 40 + 50</text>
+            <rect x="244" y="309" width="60" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="304" y="309" width="75" height="30" rx="5" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray="5 4" />
+            <text x="244" y="363" class="small">90 − 40 = {FISH_NONSTREAM_B_PADDING_FRAMES} {t('padding frames', '帧补位')}</text>
           </g>
           <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="244" y="373" width="192" height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -902,7 +905,7 @@
           <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="30" y="515" width="660" height="100" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="360" y="544" text-anchor="middle" class="small strong">{t('NEXT · INTERRUPT AN OLD REPLY', '下一步 · 打断一条旧回答')}</text>
-            <text x="360" y="567" text-anchor="middle" class="small">{t('old work still queued · D = delivered · H = heard', '旧工作仍在队列 · D = 已交付 · H = 已播放')}</text>
+            <text x="360" y="567" text-anchor="middle" class="small">{t('server queue → D delivered → client buffer → H heard', '服务器队列 → D 已交付 → 客户端缓冲 → H 已播放')}</text>
             <text x="360" y="594" text-anchor="middle" class="result">{t('What can the server drop, and what already left its queues?', '服务器能删什么，什么已经离开队列？')}</text>
           </g>
         {:else}

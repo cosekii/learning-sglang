@@ -377,12 +377,17 @@ Sources: `scheduling/audio_stream.py:65-148,151-239,242-333`; `scheduling/audio_
 - The recap follows one frame through `raw + c0 + c1–c9`. Slow supplies raw, the engine derives c0, and Fast calls 1–9 supply the residual rows. Call 0 supplies context but no code, giving ten Fast calls and eleven stored rows. Slow KV stays across frames, Fast KV resets after each Slow sample, and dropping raw leaves ten rows for the vocoder.
 - A has 90 frames and B has 40. The engine result includes eleven rows; the vocoder reads ten after dropping the raw Slow token.
 - Blue bars are real code frames. Grey bars are 50 padding frames added to B.
+- Before the padded shape appears, the stage writes `11 stored rows − raw = 10 vocoder rows` and `[batch, code rows, frames]`. Thus `[2,10,90]` means two requests, ten vocoder code rows and 90 padded frames.
 - One `[2,10,90]` vocoder call returns two outputs. Trimming removes B's padding, so each request receives its own waveform.
 - The factory collects at most eight completed requests and waits up to 2 ms for additional requests. Streaming windows remain per request.
-- The closing card moves to an interrupted old reply. Old work may still be queued, `D` marks delivered audio, and `H` marks audio the client heard.
-- On phones, A and B, padding, trimming, the same-frame recap and the `D`/`H` handoff use the same values in compact lines.
+- The closing card shows `server queue → D delivered → client buffer → H heard`. Old work may remain in the server queue, while D has reached the client and H is the portion already heard.
+- On phones, A and B, raw removal, the three axes, padding, trimming, the same-frame recap and the full D/H handoff use the same values in compact lines.
 
 ### Formula and the numbers on the stage
+
+$$
+[2,10,90] = [\text{batch},\text{vocoder code rows},\text{frames}]
+$$
 
 $$
 T_{\text{batch}} = \max(T_A,T_B) = \max(90,40) = 90
