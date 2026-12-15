@@ -18193,3 +18193,13 @@ Voxt-156 待复评；按指示下一单元转 Voxt-157。
 手机 Step 5 压到 `W=340/H=360`：三片并排 + 状态，保留两切因、shared system、并发、LIVE TEXT 与部分草稿序列、note、收尾与两脚注；新探针 en/zh × 360/390/430 × direct/prev × normal/reduced 24 组 BAD=0（counter 05/10、phase=final、SVG ≤415.91、caption top ≤636、controls bottom ≤834、minFont ≥10.44）。
 硬门全过：build 137、transcript 10 步无 flag、readability 0、deep-check ok、zh-check all clear、en/zh 三宽与中文字号门 mobile no breaks。
 PNG 未人眼目检、真实儿童冷读未跑；Voxt-156 待复评，下一单元 Voxt-157（只用可核对的 pinned 门，不写未证实的 45 s）。
+
+### 2026-12-14 17:35 d · Voxt-157（compose-and-cleanup Step 9 提前整理资格补全）
+
+- **来源**：协调 review.md 的 Voxt-157（P1）。旧舞台只写 `60 s+ · head start on`，把这当成完整资格；实际还有 cleanup 设置、服务解析、无回退/匹配、LiveResult 关、词典/提示上限等门，任一不满足都退回停止后整段整理。旧记录说「45 s 在 pin 里不存在、不写」——本轮已在公开 `dee007`（`origin/main` 同）定位到 `earlyCleanAfter = 45 s`（`tuning.go:55` 的 `turnsAfter` 默认取它，`EarlyCleanAfterSec` 可覆盖），故按版本分别写：当前公开 45 s，本章钉的 `3a31bd72e` 为 60 s，两者不混用。
+- **改动**（`src/components/voxt/ComposeAndCleanup.svelte` Step 9）：保留 BEFORE/NOW 两条同尺时间线；末尾新增 `WHEN THIS RUNS · ALL MUST HOLD` 三条门：`Transcribe · cleanup on · clean while speaking`、`remote service ready · live text off · small glossary`、`45 s now (60 s pinned) · words match`；再加 `COUNTEREXAMPLE · 30 s`（太短 → 整段文字停止后一次整理）；桌面单条脚注「其他门不满足同样退回整段」。caption/aria 同步；手机压到 `H=380`、桌面 `H=430`，去掉台上 handoff 行（第 9 步非章末，下一步承接）。
+- **deep en/zh**：第 9 步「图上是什么」加 WHEN THIS RUNS 与反例两条；「适用条件」列全部门并加 **版本** 段（`3a31bd72e` 60 s + 词典门；`dee007`/`origin_main` 45 s、大词典按段带词条）；「代入图上的数」加反例行；source 段补 `headstart.go:126-137`、`dee007` 的 `tuning.go:55`。MDX 第 9 步说法同步。
+- **硬门**（dev `http://127.0.0.1:4326/learning-sglang`，node_modules 为符号链接，本地用临时 verify 配置把 Vite 缓存指向 TMPDIR 并 allow 真实 node_modules；该配置不提交）：build **137 页**；`BOOK=voxt ONLY=6 npm run transcript` **10 steps 无 flag**；`ONLY=6 STEP=9 npm run readability` **ok、0 问题**；`deep-check 6` **ok（10 steps）**；`zh-check ONLY=6` **all clear**；en/zh 三宽 mobile 与 `STEP=9 LANG=zh` 字号门 **全 no breaks**。
+- **手机纵向（EVAL 167）**：Step 9 旧版本就超 844（zh 360/390/430 的 controls bottom 867/909/928）；新版 zh 为 824/862/876、en 为 870/908/912，没有变差，zh 360 已回到 844 内。本章 Step 6/8/10 同样是既有的 >844，属另一批 finding，不在本单元范围。
+- **作者评分（非人眼 PNG、非真实儿童冷读）**：易读 R1–R6 估计 12/12；R1 复述「条件都满足时，长听写边说边整理，停止只等最后一片；缺一条就等停止后整段整理」。十二项按内容/DOM 估计 ≥22；#4/#5 依据舞台文本与 CSS 变量，未看 PNG。无图像输入能力，真实视觉与主人验收留给主人。
+- **未做 / 下一步**：PNG 未人眼目检、真实儿童冷读未跑；`compose-and-cleanup` 的 memory/scores 未回写（按线规则记在 report）。本单元已提交推送；下一单元按 direction 从 Voxt-158 起取最老合格项。

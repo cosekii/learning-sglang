@@ -409,11 +409,14 @@ $$
 - **以前** 一行：说出的 `Good morning, all.` 分成三段说话块，接着停止，停止之后才把三片逐片整理，最后出现 `Good morning, all.` 标记。
 - **现在** 一行：同样三段说话块。每片说完，它的整理马上开始，在你继续说下一片时跑。第三块的整理先出现，随后停止竖线出现、这一块还在整理、还没有文字，最后出现 `Good morning, all.` 标记。
 - 两行最后得到同一个清理后的 `Good morning, all.`；同一把尺上，「现在」的标记更早出现。
+- **什么时候才这样跑** 列出必须同时满足的条件；标题写的是完整资格，不只一条。「反例 · 30 秒」是其中一条不满足（太短），所以没有提前整理，停止后只做一次整段整理。
 - 这条时间线是构造的简化例子：三个分片是教学示例，真实时序和并行在本页末尾的「本章少讲了什么，为什么」。
 
 ### 适用条件
 
-这是长听写的提前整理。`hearPiece` 只在请求是整理听写、整理开着且没有设成等停止、服务已解析、并且开了 head start（提前跑起来的实时通道）时，才把说完的一段送出去。录音短于 `earlyCleanAfter = 60 s` 时会在送出前返回，这一次就在停止后整理整段文字；整段整理用几个请求由第 5 步的规则决定（`earlyclean.go:121-143`）。分片事件还要求 head start 开着且没有回退实现、LiveResult 关闭、词典和提示不超过 `GlossaryAllUpTo`（`earlyclean.go:149-155`）。公开的 #4295 讨论记录了一个 25.6 秒输入没有提前请求，正是这个门限。`livepolish.go` 是另一种机制：它对着不断变长的开放块反复重问；本步不画它。
+这是长听写的提前整理，而「长」加「开了 head start」并不是全部资格。`hearPiece` 只在请求是整理听写、整理开着、整理时机是「边说边整理」而不是「停止后整理」（当前公开的写法是 `CleanWhen() == CleanAhead`，默认；钉的版本查的是 `CleanAfterStop` 开关）、服务已解析、并且开了 head start 时，才把说完的一段送出去。head start 本身还要求远程语言模型服务已解析且没有在休息、没有窗口截图、没有图片输入（`headstart.go` 的 `startHead`）。分片事件还要求 head start 开着且没有关思考的回退、LiveResult 关闭，并且在本版里词典和提示不超过 `GlossaryAllUpTo`（`earlyclean.go`）。录音短于提前整理的阈值时，先到的分片先压着，等录音过了阈值才补着清理；整段一直没到阈值的，就在停止后用一次整段请求整理。
+
+**版本。** 本章钉的版本（`3a31bd72e`）用 `earlyCleanAfter = 60 s`，并把大词典当作一条门。当前公开默认（`dee007`，`origin/main` 也一样）是 45 秒：`earlyCleanAfter = 45 s`，`turnsAfter` 在设了 `EarlyCleanAfterSec` 时取它（`tuning.go:55`）。当前代码不再把大词典当门；每段的请求只带这一段文字里出现的词条（`earlyclean.go`、`compose.Build`）。45 秒和 60 秒来自两个版本；同一个版本里不会同时有两个阈值。公开的 #4295 讨论记录了一个 25.6 秒输入没有提前请求，两个阈值都能解释。最终文字没能接上已经清理的分片时，回退是把整段文字放到停止后整理（`earlyclean.go` 的 `fallback`）。`livepolish.go` 是另一种机制：它对着不断变长的开放块反复重问；本步不画它。
 
 ### 公式
 
@@ -433,6 +436,7 @@ $$ 停止后还要整理的分片数 = P - k, \quad P = 3 $$
 | 以前 · 停止后整理 | $P - 0$ | 3 |
 | 现在 · 停止前整理 | 前两片 | 2 |
 | 现在 · 停止后整理 | $P - 2$ | 1 |
+| 反例 | 一段 30 秒录音，低于两个阈值 | 提前整理 0，停止后整段整理 1 次 |
 
 ### 为什么要这样
 
@@ -444,14 +448,15 @@ $$ 停止后还要整理的分片数 = P - k, \quad P = 3 $$
 
 ### 源码出处
 
-公开基线同第 1 步。
+公开基线同第 1 步，钉在 `3a31bd72e`；和当前公开不同的地方单独标出。
 
-- 说完一段就提前整理、60 秒门限和已开启的 head start：`Voxt/internal/session/earlyclean.go:121-143`。
-- 分片资格：head start 开着且没有回退实现、LiveResult 关闭、词典和提示不超过 `GlossaryAllUpTo`：`earlyclean.go:149-155`。
+- 说完一段就提前整理、阈值和已开启的 head start：`Voxt/internal/session/earlyclean.go:121-160`。
+- head start 资格（远程语言模型、已解析、不在休息、无窗口截图、无图片输入）：`Voxt/internal/session/headstart.go:126-137`。
+- 当前公开默认 45 秒（`earlyCleanAfter = 45 s`）、`EarlyCleanAfterSec` 覆盖，以及大词典按段带词条：公开 `dee007`，`Voxt/internal/session/earlyclean.go:154-170`、`tuning.go:55`。
 - 分段按顺序、一次一个请求地清理：`earlyclean.go:177-247`。
 - 草稿发布间隔和「第一片没整理完就先不往后发布」规则：`Voxt/internal/session/write.go:17-18`；`Voxt/internal/session/cleanup_together.go:67-74`。
 - 远端最多同时跑四片：`Voxt/internal/session/cleanup_together.go:14-21,42-103`。
-- 公开 #4295 记录：长输入在录音时被整理；25.6 秒输入没有提前请求，和 60 秒门限一致。它的测量留在本页末尾的「本章少讲了什么，为什么」。
+- 公开 #4295 记录：长输入在录音时被整理；25.6 秒输入没有提前请求，两个阈值都说得通。它的测量留在本页末尾的「本章少讲了什么，为什么」。
 
 ## 第 10 步 · 插入要等识别和整理
 
