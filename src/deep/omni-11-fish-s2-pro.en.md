@@ -219,8 +219,8 @@ Sources: `fish/sglang_model.py:294-300,418-510`; `fish/payload_types.py:35-50`; 
 - Phase 2 follows one order: Slow samples raw, Fast call 0 resets inner KV and receives Slow's hidden state, the engine derives `c0`, then Fast calls 1–9 run. Fresh inner KV covers positions 0–9 inside this frame only.
 - Phase 3 keeps Slow KV across the prompt and earlier accepted frames in this request.
 - Phase 4 shows a separate CPU artifact cache. `ReferenceEncodeService` stores encoded reference codes as CPU tensors and returns copies; this is not attention KV.
-- Phase 5 constructs references A and B with the same `c0 = 2` but different `c1–c9`. Their different `extra_key` fingerprints lead to no shared radix prefix. C and D instead share all ten rows and prefix P, so their cached prefix KV can be reused.
-- Phase 6 evicts that same prefix P. Phase 7 recomputes it and leaves the full `CACHED → EVICTED → RECOMPUTED` path visible. A matching key does not promise a cache hit.
+- Phase 5 defines radix prefix KV as saved attention work shared by matching prompts, and `extra_key` as the fingerprint of all ten reference rows. It constructs references A and B with the same `c0 = 2` but different `c1–c9`. Their different fingerprints lead to no shared prefix. C and D instead share all ten rows and the same prefix, so their cached prefix KV can be reused.
+- Phase 6 evicts that shared prefix. Phase 7 recomputes it and leaves the full `CACHED → EVICTED → RECOMPUTED` path visible. A matching key does not promise a cache hit.
 - Phones keep the same phase order and state transitions. They show `c0`, the first two residual values and the last residual value with an ellipsis; the desktop and the arithmetic below list all ten rows.
 
 ### Formula and the numbers on the stage
@@ -272,7 +272,7 @@ Sources: `fish/model_runner.py:62-100,148-191,324-344`; `fish/sglang_model.py:36
 
 ### On the stage
 
-- The budget card defines `M` as the generation-token cap, `P` as the prompt-token count, and 4,096 as the context length. The `−1` reserves one token. It gives `request default = 1,024`, `implementation max = 2,048`, and `context room = max(4,096−1−P,1)`, then substitutes the constructed `P = 1,000` to get `M = 1,024`. The cap is not an accepted-frame count.
+- The budget card defines `M` as the generation-token cap, `P` as the prompt-token count, and 4,096 as the total context capacity in tokens. The `−1` keeps one token spare. It gives `request default = 1,024`, `implementation max = 2,048`, and `context room = max(4,096−1−P,1)`, then substitutes the constructed `P = 1,000` to get `M = 1,024`. The cap is not an accepted-frame count.
 - These are three independent runs of the same input R, with distinct request ids. R_EOS, R_LENGTH and R_ABORT are mutually exclusive branches, not sequential events in one request.
 - In R_EOS, Slow returns `<|im_end|>`. The unified decode still performs Fast's codebook loop before the collector sees that terminal token. The collector drops this terminal frame and appends only earlier nonterminal frames.
 - Every branch shows the shared `Slow → Fast → collector` spine. R_LENGTH stops at M and keeps earlier accepted frames with `finish_reason="length"`.
@@ -339,7 +339,7 @@ Sources: `fish/model_runner.py:48-76`; `fish/sglang_model.py:418-510`; `fish/req
 - W1 removes the reread overlap before delivery. Crossfade fades the old pending 512-sample tail out as a refreshed 512 samples from the overlap fade in. It delivers `512 crossfade + (45F−512) new = 45F` and holds a fresh 512-sample tail. The other reread sound is discarded.
 - W2 performs the same crossfade, delivers `512 crossfade + 5F new`, and releases the tail instead of holding another.
 - A 512-sample tail is crossfade input held by a nonfinal window. It is not a fixed playback delay.
-- $F$ means the 2,048 audio samples represented by one codec frame. Phones show the current window, then recap all three with their delivery formulas and tail transitions.
+- Both layouts define $F$ as the 2,048 audio samples in one codec frame and identify the 20 old frames as reread context before the delivery equations. Phones show the current window, then recap all three with their delivery formulas and tail transitions.
 
 ### Formula and the numbers on the stage
 

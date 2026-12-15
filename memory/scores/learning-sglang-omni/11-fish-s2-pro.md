@@ -1,6 +1,22 @@
 # 第 11 章评分卡 · Fish S2 Pro: Dual-AR in practice
 
-日期：2026-11-27；Omni-138 作者复评：2026-12-14；Omni-139 作者复评：2026-12-15；Omni-140 作者复评：2026-12-15。
+日期：2026-11-27；Omni-138 作者复评：2026-12-14；Omni-139 作者复评：2026-12-15；Omni-140 作者复评：2026-12-15；Omni-141 作者复评：2026-12-15。
+
+## Omni-141 作者修复，待协调固定复审
+
+范围是 Steps 5–7、Step 3→4→5 接缝和章级出处。Step 5 在同一舞台上给出 `frame f raw + 10 codes → frame f+1 Slow input + forward → Slow samples raw → Fast call 0 reset + Slow hidden state → engine c0 → Fast calls 1–9`，并解释 radix prefix KV 与 `extra_key`。C/D 改用 shared prefix，不再与 Step 6 的 prompt token 数 `P` 同名。Step 6 在首次使用处解释 `M`、`P`、4,096-token 上下文、一个 token 空位、`abort_state`、本地 cleanup 和 ACK；Step 7 在窗口算式前定义 `F` 和 20 帧重读上下文，caption 先解释 crossfade 是旧尾巴淡出、重算声音淡入。章级 prose 只保留出处、算例范围和未覆盖项，机制讲解留在各步舞台和 deep。
+
+| 步 | 易读 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | R1 小学生复述 |
+|---|---:|---:|---:|---:|---|
+| 5 | 12 | 24 | 0 | 0 | 上一帧的 raw 和十行 codes 进入下一次 Slow 输入；Slow 采样后，Fast 第 0 次重置，再补九行。 |
+| 6 | 12 | 24 | 0 | 0 | 生成上限取三者最小值；结束、达到上限和中止分别处理已接受、未接受和待交付的帧。 |
+| 7 | 12 | 24 | 0 | 0 | 旧尾巴淡出，新声音淡入，接起来的声音不会重复播放。 |
+
+独立 reviewer 首轮判 **NO-GO**，指出 radix 词汇、同名 `P`、上下文空位和 abort 简写四个内容洞；复审又指出 caption 主体、首次解释顺序和 `F`／20 帧定义后置。全部修复后，同一 reviewer 只看当前 transcript 的 caption 与 On-stage、明确不读章级 prose 或 deep，终审 **GO**，三步均 **12/12、24/24、0 内容洞**；终相显示洞无法由 transcript 推导。这里的 0 最终显示洞来自下方 DOM 几何检查，不来自 PNG 目检。这是作者材料，不转成协调 verdict；Omni-141 保持开放。
+
+- 定向证据：`.bot/out/omni141-audit/report.json` 为 **24 个舞台入口、54 个状态、6 个抽屉状态，M=3／S=0／F=0／X=0，failures=[]**。覆盖 Steps 5–7 的英中桌面、中文 390 px、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **10.72048611111111 CSS px**。
+- 硬门：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `3a16f7c33b5314aff103afcafafcb81fb68b16dfb62cf132d8314b5f1888dfbf`；八步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文、中文及 Steps 5–7 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- 代表图：`.bot/out/omni141-audit/s5-zh-390-direct-final.png`，同目录另有 Steps 6／7 英中末相图。当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
 
 ## Omni-140 作者修复，待协调固定复审
 

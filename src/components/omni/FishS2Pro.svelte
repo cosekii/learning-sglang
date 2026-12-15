@@ -72,8 +72,8 @@
     caption: 'This checkpoint maps raw 151,680 to c0 = 2. Fast fills c1–c9; the vocoder reads those ten codes.',
     captionZh: '本 checkpoint 把 raw 151,680 映成 c0 = 2。Fast 补 c1–c9，vocoder 只读这十个 codes。',
   }, {
-    caption: 'Slow keeps earlier frames; Fast resets after sampling. Cross-request reuse fingerprints all ten reference rows.',
-    captionZh: 'Slow 保留之前的帧，Fast 在采样后重置。跨请求复用对全部十行参考 codes 做指纹。',
+    caption: 'Slow keeps earlier frames; Fast call 0 resets inner KV after Slow samples raw. Cross-request reuse fingerprints all ten reference rows.',
+    captionZh: 'Slow 保留之前的帧；Slow 采样 raw 后，Fast 第 0 次重置内层 KV。跨请求复用对全部十行参考 codes 做指纹。',
   }, {
     caption: 'The cap is min(1,024, 2,048, context room). Three branches show which frames the collector accepts.',
     captionZh: '生成上限取三者最小值。三条分支展示 collector 接受哪些帧。',
@@ -634,15 +634,15 @@
 
           <g opacity={phase >= 5 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="30" y="400" width="660" height="160" rx="12" fill="var(--bg)" stroke="var(--line)" />
-            <text x="48" y="422" class="small strong">{t('CROSS-REQUEST RADIX PREFIX KV · attention work · constructed A/B', '跨请求 RADIX 前缀 KV · 注意力工作 · 构造 A/B')}</text>
+            <text x="48" y="422" class="small strong">{t('RADIX PREFIX KV = saved attention work shared by matching prompts · constructed', 'RADIX 前缀 KV = 相同 prompt 共享的注意力工作 · 构造 A/B')}</text>
             <text x="48" y="446" class="small">c0, c1–c9 · A [{FISH_REFERENCE_A_CODES.join(', ')}]</text>
             <text x="48" y="470" class="small">c0, c1–c9 · B [{FISH_REFERENCE_B_CODES.join(', ')}]</text>
-            <text x="48" y="496" class="small strong">{t('extra_key(A) ≠ extra_key(B) → no shared radix prefix', 'extra_key(A) ≠ extra_key(B) → 不共享 radix 前缀')}</text>
+            <text x="48" y="496" class="small strong">{t('extra_key = fingerprint of all 10 rows · A ≠ B → no shared prefix', 'extra_key = 全部十行的指纹 · A ≠ B → 不共享前缀')}</text>
             <text x="48" y="524" class="small">{phase === 5
-              ? t('C/D · same 10 rows + prefix P · CACHED → reuse', 'C/D · 十行相同 + 前缀 P · CACHED → 复用')
+              ? t('C/D · same 10 rows + shared prefix · CACHED → reuse', 'C/D · 十行相同 + 共享前缀 · CACHED → 复用')
               : phase === 6
-                ? t('C/D · prefix P · EVICTED', 'C/D · 前缀 P · EVICTED（已逐出）')
-                : t('C/D · prefix P · RECOMPUTED', 'C/D · 前缀 P · RECOMPUTED（已重算）')}</text>
+                ? t('C/D · shared prefix · EVICTED', 'C/D · 共享前缀 · EVICTED（已逐出）')
+                : t('C/D · shared prefix · RECOMPUTED', 'C/D · 共享前缀 · RECOMPUTED（已重算）')}</text>
             {#if phase >= 7}
               <text x="48" y="550" class="small">{t('cache path: CACHED → EVICTED → RECOMPUTED', '缓存路径：CACHED → EVICTED → RECOMPUTED')}</text>
             {/if}
@@ -693,16 +693,16 @@
 
           <g opacity={phase >= 5 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="18" y="596" width="264" height="174" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="32" y="618" class="small strong">{t('CROSS-REQUEST RADIX PREFIX KV', '跨请求 RADIX 前缀 KV')}</text>
-            <text x="32" y="640" class="small">{t('attention work · constructed refs', '注意力工作 · 构造参考')}</text>
+            <text x="32" y="618" class="small strong">{t('RADIX PREFIX KV = shared attention work', 'RADIX 前缀 KV = 共享的注意力工作')}</text>
+            <text x="32" y="640" class="small">{t('A/B constructed · extra_key = fingerprint', '构造 A/B · extra_key = 指纹')}</text>
             <text x="32" y="664" class="small">A · c0={FISH_REFERENCE_A_CODES[0]} · c1–c9={FISH_REFERENCE_A_CODES[1]},{FISH_REFERENCE_A_CODES[2]},…,{FISH_REFERENCE_A_CODES[9]}</text>
             <text x="32" y="688" class="small">B · c0={FISH_REFERENCE_B_CODES[0]} · c1–c9={FISH_REFERENCE_B_CODES[1]},{FISH_REFERENCE_B_CODES[2]},…,{FISH_REFERENCE_B_CODES[9]}</text>
-            <text x="32" y="712" class="small strong">{t('extra_key: A ≠ B → no shared prefix', 'extra_key：A ≠ B → 不共享前缀')}</text>
+            <text x="32" y="712" class="small strong">{t('A ≠ B → no shared prefix', 'A ≠ B → 不共享前缀')}</text>
             <text x="32" y="738" class="small">{phase === 5
               ? t('C/D · same rows · CACHED → reuse', 'C/D · 十行相同 · CACHED → 复用')
               : phase === 6
-                ? t('C/D · prefix P · EVICTED', 'C/D · 前缀 P · EVICTED（已逐出）')
-                : t('C/D · prefix P · RECOMPUTED', 'C/D · 前缀 P · RECOMPUTED（已重算）')}</text>
+                ? t('C/D · shared prefix · EVICTED', 'C/D · 共享前缀 · EVICTED（已逐出）')
+                : t('C/D · shared prefix · RECOMPUTED', 'C/D · 共享前缀 · RECOMPUTED（已重算）')}</text>
             {#if phase >= 7}
               <text x="32" y="760" class="small">CACHED → EVICTED → RECOMPUTED</text>
             {/if}
@@ -713,10 +713,11 @@
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Stop map' : 'Budget first, then three exits', phone ? '三个出口' : '先看上限，再看三个出口')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'blue = accepted · orange = not delivered' : 'blue = accepted · orange = terminal or pending work', phone ? '蓝 = 接受帧 · 橙 = 不交付' : '蓝 = 接受帧 · 橙 = 结束或待交付工作')}</text>
         {#if !phone}
-          <rect x="30" y="82" width="660" height="94" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="30" y="82" width="660" height="106" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x="48" y="110" class="small">M = min(request default {fmt(FISH_REQUEST_DEFAULT_MAX_NEW_TOKENS)}, implementation max {fmt(FISH_IMPLEMENTATION_MAX_NEW_TOKENS)}, max({fmt(FISH_CONTEXT_LENGTH)}−1−P, 1))</text>
           <text x="48" y="142" class="result">P = {fmt(FISH_TEACHING_PROMPT_TOKENS)} → min({fmt(FISH_REQUEST_DEFAULT_MAX_NEW_TOKENS)}, {fmt(FISH_IMPLEMENTATION_MAX_NEW_TOKENS)}, {fmt(FISH_TEACHING_CONTEXT_ROOM)}) = {fmt(FISH_TEACHING_EFFECTIVE_CAP)}</text>
-          <text x="48" y="166" class="small">{t('M = generation cap · P = prompt tokens · 4,096 = context · −1 reserves one · cap ≠ accepted frames', 'M = 生成上限 · P = prompt 数 · 4,096 = 上下文 · −1 预留 · 上限 ≠ 接受帧数')}</text>
+          <text x="48" y="164" class="small">{t('M = generation cap · P = prompt tokens · 4,096 = context tokens', 'M = 生成上限 · P = prompt token 数 · 上下文共 4,096 tokens')}</text>
+          <text x="48" y="184" class="small">{t('−1 keeps one token spare · cap ≠ accepted frames', '−1 留一个 token 空位 · 上限 ≠ 接受帧数')}</text>
 
           <g opacity={phase >= 1 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="30" y="196" width="210" height="300" rx="12" fill="var(--bg)" stroke="var(--gen)" />
@@ -747,24 +748,25 @@
             <text x="498" y="282" class="small">{t('cancel requested', '请求中止')}</text>
             <text x="498" y="310" class="small">{t('pending withheld · no success', '拦截待送输出 · 不送成功')}</text>
             <rect x="498" y="332" width="174" height="55" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="585" y="365" text-anchor="middle" class="small strong">abort_state + clear</text>
-            <text x="498" y="414" class="small" opacity={phase >= 4 ? 1 : 0.06} style="transition: opacity 350ms">{t('cleanup callback returned', 'cleanup callback 已返回')}</text>
-            <text x="498" y="442" class="small">{t('delivered cannot be recalled', '已交付 chunks 无法收回')}</text>
+            <text x="585" y="357" text-anchor="middle" class="small strong">abort_state = request id</text>
+            <text x="585" y="377" text-anchor="middle" class="small strong">{t('+ clear stream state', '+ 清理流状态')}</text>
+            <text x="498" y="414" class="small" opacity={phase >= 4 ? 1 : 0.06} style="transition: opacity 350ms">{t('cleanup returned = local done', 'cleanup 返回 = 本地完成')}</text>
+            <text x="498" y="442" class="small">{t('no ACK (reply) or task.cancel', '没有 ACK（回复）或 task.cancel')}</text>
+            <text x="498" y="468" class="small">{t('delivered cannot be recalled', '已交付 chunks 无法收回')}</text>
           </g>
           <g opacity={phase >= 5 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="30" y="518" width="660" height="72" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="360" y="540" text-anchor="middle" class="small strong">{t('accepted = collector-appended nonterminal frames · work alone ≠ accepted', 'accepted = collector 追加的非结束帧 · 算完不等于 accepted')}</text>
-            <text x="360" y="562" text-anchor="middle" class="small">{t('requested → abort_state + clear → cleanup returned · local, no ACK/task.cancel', '请求 → abort_state + 清理 → cleanup 返回 · 本地无 ACK/task.cancel')}</text>
-            <text x="360" y="584" text-anchor="middle" class="small">{t('abort+EOS+cap → abort filter skips pending · no final-status priority claimed', 'abort+EOS+上限 → abort 过滤待处理输出 · 不声明最终状态优先级')}</text>
+            <text x="360" y="562" text-anchor="middle" class="small">{t('abort+EOS+cap → pending output skipped · no EOS/length winner claimed', 'abort+EOS+上限 → 跳过待处理输出 · 不声明 EOS/长度谁决定最终状态')}</text>
           </g>
         {:else}
           <rect x="18" y="62" width="264" height="86" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="32" y="75" class="small">{t('M = generation cap · P = prompt tokens', 'M = 生成上限 · P = prompt token 数')}</text>
-          <text x="32" y="88" class="small">{t('4,096 = context length · −1 reserves one', '4,096 = 上下文长度 · −1 预留一个')}</text>
-          <text x="32" y="101" class="small">room = max({fmt(FISH_CONTEXT_LENGTH)}−1−P, 1)</text>
-          <text x="32" y="114" class="small">M = min({fmt(FISH_REQUEST_DEFAULT_MAX_NEW_TOKENS)} default, {fmt(FISH_IMPLEMENTATION_MAX_NEW_TOKENS)} impl, room)</text>
-          <text x="32" y="127" class="small">P=1,000 → room={fmt(FISH_TEACHING_CONTEXT_ROOM)} → M={fmt(FISH_TEACHING_EFFECTIVE_CAP)}</text>
-          <text x="32" y="140" class="small">{t('cap ≠ accepted-frame count', '上限 ≠ 接受帧数')}</text>
+          <text x="32" y="74" class="small">{t('M = generation cap · P = prompt tokens', 'M = 生成上限 · P = prompt token 数')}</text>
+          <text x="32" y="88.5" class="small">{t('4,096 tokens total · −1 keeps one spare', '上下文共 4,096 tokens · −1 留一个空位')}</text>
+          <text x="32" y="103" class="small">room = max({fmt(FISH_CONTEXT_LENGTH)}−1−P, 1)</text>
+          <text x="32" y="117.5" class="small">M = min({fmt(FISH_REQUEST_DEFAULT_MAX_NEW_TOKENS)} default, {fmt(FISH_IMPLEMENTATION_MAX_NEW_TOKENS)} impl, room)</text>
+          <text x="32" y="132" class="small">P=1,000 → room={fmt(FISH_TEACHING_CONTEXT_ROOM)} → M={fmt(FISH_TEACHING_EFFECTIVE_CAP)}</text>
+          <text x="32" y="146.5" class="small">{t('cap ≠ accepted-frame count', '上限 ≠ 接受帧数')}</text>
 
           <rect x="18" y="158" width="264" height="106" rx="11" fill="var(--bg)" stroke={phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
           {#if phase === 0}
@@ -783,12 +785,12 @@
           {:else if phase === 3}
             <text x="32" y="180" class="small strong">R_ABORT · Slow → Fast → collector</text>
             <text x="32" y="204" class="small">{t('cancel → pending withheld · no success', '中止 → 拦截待送输出 · 不送成功')}</text>
-            <text x="32" y="228" class="small">abort_state: id + clear</text>
+            <text x="32" y="228" class="small">abort_state = request id + clear</text>
             <text x="32" y="252" class="small">{t('delivered cannot be recalled', '已交付 chunks 无法收回')}</text>
           {:else if phase === 4}
-            <text x="32" y="180" class="small strong">R_ABORT · {t('cleanup callback returned', 'cleanup callback 已返回')}</text>
-            <text x="32" y="204" class="small">{t('local path · no ACK or task.cancel', '本地路径 · 没有 ACK 或 task.cancel')}</text>
-            <text x="32" y="228" class="small">{t('pending withheld · delivered stays', '待送输出被拦截 · 已交付保留')}</text>
+            <text x="32" y="180" class="small strong">R_ABORT · {t('local cleanup', '本地清理')}</text>
+            <text x="32" y="204" class="small">{t('cleanup returned = local done', 'cleanup 返回 = 本地完成')}</text>
+            <text x="32" y="228" class="small">{t('no ACK (reply) or task.cancel', '没有 ACK（回复）或 task.cancel')}</text>
           {:else}
             <text x="32" y="180" class="small">R_EOS · {t('Fast runs → drop terminal → earlier', 'Fast 运行 → 丢结束帧 → 之前帧')}</text>
             <text x="32" y="204" class="small">R_LENGTH · {t('reach M → earlier', '达到 M → 之前帧')}</text>
@@ -798,18 +800,21 @@
 
           <g opacity={phase >= 5 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="18" y="276" width="264" height="104" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="32" y="292" class="small strong">{t('accepted = collector-appended nonterminal', 'accepted = collector 追加的非结束帧')}</text>
-            <text x="32" y="312" class="small">{t('abort+EOS+cap → abort filter skips pending', 'abort+EOS+上限 → abort 过滤待处理输出')}</text>
-            <text x="32" y="332" class="small">{t('no final-status priority · delivered stays', '不声明最终状态优先级 · 已交付保留')}</text>
-            <text x="32" y="352" class="small">{t('local clear → cleanup returned', '本地清理 → cleanup 返回')}</text>
-            <text x="32" y="372" class="small">{t('no ACK/task.cancel · 0 accepted → error', '无 ACK/task.cancel · 0 accepted → 报错')}</text>
+            <text x="32" y="288" class="small strong">{t('accepted = collector-added nonterminal', 'accepted = collector 追加的非结束帧')}</text>
+            <text x="32" y="302.5" class="small">{t('abort+EOS+cap → pending skipped', 'abort+EOS+上限 → 跳过待处理输出')}</text>
+            <text x="32" y="317" class="small">{t('0 accepted → error · delivered stays', '0 accepted → 报错 · 已交付保留')}</text>
+            <text x="32" y="331.5" class="small">{t('no EOS/length winner claimed', '不声明 EOS/长度谁决定最终状态')}</text>
+            <text x="32" y="346" class="small">{t('abort_state = request id + clear', 'abort_state = 请求 id + 清理')}</text>
+            <text x="32" y="360.5" class="small">{t('cleanup returned = local done', 'cleanup 返回 = 本地完成')}</text>
+            <text x="32" y="375" class="small">{t('no ACK (reply) or task.cancel', '没有 ACK（回复）或 task.cancel')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Three independent runs of input R · distinct request ids', '同一输入 R 的三次独立运行 · request id 不同')}</text>
       {:else if step === 6}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Stream map' : 'Accepted frames enter three windows', '接受帧进入三个窗口')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t('W0 → W1 → W2 · tail ledger', '窗口 0 → 1 → 2 · 尾巴账')}</text>
+        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'F=2,048 samples · W1/W2 reread 20 old' : 'W0 → W1 → W2 · tail ledger', phone ? 'F=2,048 点 · 窗口 1/2 重读 20 旧帧' : '窗口 0 → 1 → 2 · 尾巴账')}</text>
         {#if !phone}
+          <text x="30" y="76" class="small">{t('F = 2,048 samples · W1/W2 reread 20 old frames', 'F = 2,048 个采样点 · 窗口 1/2 重读 20 个旧帧')}</text>
           {#each streamEvents as event, i}
             {@const y = 82 + i * 156}
             <g opacity={i <= phase ? 1 : 0.08} style="transition: opacity 400ms">
@@ -824,7 +829,7 @@
             <text x="360" y="566" text-anchor="middle" class="result">{t('total input', '总输入')} = {FISH_FIRST_WINDOW_FRAMES} + {FISH_STREAM_NEXT_INPUT_FRAMES} + {FISH_STREAM_FINAL_INPUT_FRAMES} = {FISH_STREAM_TOTAL_INPUT_FRAMES}</text>
             <text x="360" y="594" text-anchor="middle" class="small">{t('reread context', '重读上下文')} = 20 + 20 = {FISH_STREAM_REDECODED_FRAMES} {t('frames · not played again', '帧 · 不再次播放')}</text>
             <text x="360" y="622" text-anchor="middle" class="result">{t('delivered', '实际交付')} = (40F−512) + 45F + (5F+512) = 90F</text>
-            <text x="360" y="650" text-anchor="middle" class="small">F = {fmt(FISH_SAMPLES_PER_FRAME)} {t('samples', '个采样点')} · 512 ÷ 44,100 ≈ 11.6 ms</text>
+            <text x="360" y="650" text-anchor="middle" class="small">512 ÷ 44,100 ≈ 11.6 ms</text>
             <text x="360" y="680" text-anchor="middle" class="small strong">{t('held 512 = crossfade input · not a fixed playback delay', '留下 512 = 交叉混合的输入 · 不是固定播放延迟')}</text>
           </g>
         {:else}
@@ -848,7 +853,7 @@
             <text x="32" y="256" class="small">{t('input', '输入')} = 40 + 65 + 25 = {FISH_STREAM_TOTAL_INPUT_FRAMES}</text>
             <text x="32" y="280" class="small">{t('reread', '重读')} = 20 + 20 = {FISH_STREAM_REDECODED_FRAMES} · {t('not replayed', '不重播')}</text>
             <text x="32" y="304" class="small">(40F−512) + 45F + (5F+512) = 90F</text>
-            <text x="32" y="328" class="small">F = {fmt(FISH_SAMPLES_PER_FRAME)} · 512 ÷ 44,100 ≈ 11.6 ms</text>
+            <text x="32" y="328" class="small">512 ÷ 44,100 ≈ 11.6 ms</text>
             <text x="32" y="352" class="small strong">{t('held 512 ≠ fixed playback delay', '留下 512 ≠ 固定播放延迟')}</text>
           </g>
         {/if}

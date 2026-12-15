@@ -1,3 +1,21 @@
+## lane k1 · 2026-12-15 02:20 · Omni-141 Ch.11 Steps 5–7：跨帧顺序、首次解释与出处范围
+
+- **起点与范围**：HEAD＝`736c80e1`，工作树干净。按 direction 接续 Omni-140，取 **Omni-141**。只改 Ch.11 Steps 5–7、Step 3→4→5 接缝和章级出处，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、双语 deep、双语 MDX、生成 transcript、评分卡和本报告。类型为「修旧」，Omni-141 保持开放，下一单元 Omni-142。
+- **Step 5 同一时间轴**：`frame f raw + 10 codes → frame f+1 Slow input + forward → Slow samples raw → Fast call 0 reset + Slow hidden state → engine c0 → Fast calls 1–9` 在桌面和手机上演。caption 直接说 Fast 第 0 次在 Slow 采样后重置。Step 3 deep 的 Next 不再把 c0 放到 call 0 前。radix prefix KV 解释为相同 prompt 共享的注意力工作，`extra_key` 是全部十行参考 codes 的指纹；C/D 改用 shared prefix，不与 Step 6 的 prompt token 数 `P` 同名。提交 `659e5ac4`。
+- **Step 6 首次定义上限与中止**：台上给出 `M`、`P`、4,096-token 上下文、一个 token 空位和 cap≠accepted frames。`abort_state` 在首次出现处定义请求 id 与清理流状态，cleanup 返回就是本地完成，ACK 用 reply 解释；不再把 abort filter、final-status priority 等简写留给读者猜。手机六行定义使用 14.5px 间距，修掉 DOM 探针发现的 1.71px 叠字。提交 `15d391da`。
+- **Step 7 crossfade 与符号顺序**：caption 先写旧尾巴淡出、重算声音淡入；`F=2,048 samples` 和 W1/W2 重读 20 个旧帧移到交付算式前。提交 `8b0cf2a3`。
+- **章级出处**：英中 MDX 各步只保留 pinned 来源、构造例范围和未覆盖项，不再重复 c0、embedding、KV、crossfade、cap 等机制讲解；这些内容留在所属舞台和 deep。后续提交补上上述冷审整改、评分卡与本报告。
+- **独立冷审整改**：general reviewer 首轮 **NO-GO**，指出 radix 词汇、同名 `P`、上下文空位和 abort 简写四个内容洞；随后指出 caption 主体歧义、首次解释顺序和 `F`／20 帧定义后置。全部修复后，同一 reviewer 只看当前 transcript 的 caption 与 On-stage、不读章级 prose 或 deep，终审 **GO**，Steps 5、6、7 各 **12/12、24/24、0 内容洞**。DOM 几何检查 **0 最终显示洞**，接缝 0 洞。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵与显示证据**：`.bot/out/omni141-audit/report.json` 为 **24 个舞台入口、54 个状态、6 个抽屉状态，M=3／S=0／F=0／X=0，failures=[]**。覆盖英中桌面、中文 390 px、direct／previous、reduced motion 和双语抽屉，逐相检查 ARIA、机制变化、文字几何、字号和抽屉焦点；最低可见 SVG 字 **10.72048611111111 CSS px**。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `3a16f7c33b5314aff103afcafafcb81fb68b16dfb62cf132d8314b5f1888dfbf`；八步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文、中文及 Steps 5–7 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni141-audit/s5-zh-390-direct-final.png`，同目录有 Steps 5–7 英中末相图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4932 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-141 的 Ch.11 Steps 5–7，合上完整跨帧顺序、首次解释和章级出处范围。
+独立 reviewer 终审 GO，三步均 12/12、24/24、0 内容洞；DOM 矩阵 0 最终显示洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；24 入口、54 舞台状态与 6 抽屉状态零失败。
+截图 `.bot/out/omni141-audit/s5-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Omni-142；本地页 `http://localhost:4932/learning-sglang/omni/ch/11-fish-s2-pro/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-15 01:10 · Omni-139 后续与 Omni-140 Ch.11 Steps 6–8：停止、流式交付与 batch 轴
 
 - **起点与范围**：HEAD＝`dcd7d06a`，工作树干净。先修复复审指出的 Omni-139 constructed 标记和不可达手机布局，提交并推送 `fe9b4db9`；随后按 direction 做 **Omni-140**，只改 Ch.11 Steps 6–8 及 Step 5→6→7→8→Ch.12 接缝，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，Omni-140 保持开放，下一单元 Omni-141。
