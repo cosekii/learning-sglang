@@ -584,9 +584,12 @@
           <text x="140" y="135" text-anchor="middle" class="small strong">frame f · raw + {VOC_FISH_CODEBOOK_ROWS} codes</text>
           <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 350ms">
             <line x1="240" y1="129" x2="421" y2="129" stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" />
-            <text x="330" y="116" text-anchor="middle" class="small">{t('feedback → Slow samples raw', '反馈 → Slow 采样 raw')}</text>
+            <text x="330" y="116" text-anchor="middle" class="small">{t('forward = compute', '前向 = 计算')}</text>
             <rect x="435" y="106" width="237" height="47" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="553" y="135" text-anchor="middle" class="small strong">frame f+1 · Slow input</text>
+            <text x="553" y="135" text-anchor="middle" class="small strong">frame f+1 · Slow input + forward</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">
+            <text x="360" y="162" text-anchor="middle" class="small">{t('Slow samples raw → Fast call 0 → engine c0 → Fast calls 1–9', 'Slow 采样 raw → Fast 第 0 次 → engine c0 → Fast 第 1–9 次')}</text>
           </g>
 
           <rect x="30" y="190" width="210" height="190" rx="12" fill="var(--bg)" stroke="var(--line)" />
@@ -614,9 +617,9 @@
             <text x="405" y="266" text-anchor="middle" class="small">{t('fresh 0–9', '新 0–9')}</text>
           </g>
           <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">
-            <text x="273" y="309" class="small strong">{t('reset after Slow sample', 'Slow 采样后重置')}</text>
-            <text x="273" y="335" class="small">{t('before residual calls', '残差调用之前')}</text>
-            <text x="273" y="366" class="small">{t('one frame only', '仅限本帧')}</text>
+            <text x="273" y="309" class="small strong">{t('call 0: reset inner KV', '第 0 次：重置内层 KV')}</text>
+            <text x="273" y="335" class="small">{t('+ Slow hidden state', '+ Slow hidden state')}</text>
+            <text x="273" y="366" class="small">{t('calls 1–9 · one frame only', '第 1–9 次 · 仅限本帧')}</text>
           </g>
 
           <rect x="480" y="190" width="210" height="190" rx="12" fill="var(--bg)" stroke="var(--line)" />
@@ -652,9 +655,9 @@
           <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 350ms">
             <line x1="140" y1="131" x2="159" y2="131" stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" />
             <rect x="171" y="102" width="97" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="219" y="127" text-anchor="middle" class="small strong">frame f+1</text>
-            <text x="219" y="150" text-anchor="middle" class="small">Slow input</text>
-            <text x="150" y="176" text-anchor="middle" class="small">{t('feedback → Slow samples raw', '反馈 → Slow 采样 raw')}</text>
+            <text x="219" y="127" text-anchor="middle" class="small strong">f+1 · Slow</text>
+            <text x="219" y="150" text-anchor="middle" class="small">input + forward</text>
+            <text x="150" y="176" text-anchor="middle" class="small">{t('forward = compute → Slow raw', '前向 = 计算 → Slow raw')}</text>
           </g>
 
           <rect x="18" y="205" width="264" height="120" rx="11" fill="var(--bg)" stroke="var(--line)" />
@@ -676,7 +679,8 @@
             <text x="213" y="405" text-anchor="middle" class="small">{t('fresh 0–9', '新 0–9')}</text>
           </g>
           <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">
-            <text x="32" y="447" class="small strong">{t('reset after Slow sample · before residuals', 'Slow 采样后、残差调用前重置')}</text>
+            <text x="32" y="440" class="small strong">{t('call 0: reset KV + Slow hidden state', '第 0 次：重置 KV + Slow hidden state')}</text>
+            <text x="32" y="460" class="small">{t('engine c0 → Fast calls 1–9 · one frame', 'engine c0 → Fast 第 1–9 次 · 本帧')}</text>
           </g>
 
           <rect x="18" y="479" width="264" height="105" rx="11" fill="var(--bg)" stroke="var(--line)" />

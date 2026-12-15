@@ -143,7 +143,7 @@ $$
 
 ### 接下来
 
-Slow AR 的 raw 选择开启一帧。第 4 步先得到 `c0`，再打开内层 Fast AR 循环，补齐 vocoder 的九个残差行。
+Slow AR 的 raw 选择开启一帧。第 4 步先运行 Fast 第 0 次调用，重置内层 KV 并接收 Slow hidden state；随后 engine 得到 `c0`，再运行 Fast 第 1–9 次调用。
 
 路径缩写：`fish/` = `sglang_omni/models/fishaudio_s2_pro/`；其他路径从 `sglang_omni/` 开始。
 
@@ -215,8 +215,8 @@ raw 数值是构造的，151,678 是这个 checkpoint 的起点。一次 Slow �
 
 ### 图上是什么
 
-- 第 1 相把上一帧的 raw token 和全部十个 DAC codes 送回下一次 Slow 输入，Slow 再采样 raw。KV 是第 1 本第 3 章讲过的注意力 key、value。
-- 第 2 相在这次 Slow 采样后、残差调用 1–9 前重置 Fast KV。新的内层 KV 只覆盖本帧的 0–9 位置。
+- 第 1 相把上一帧的 raw token 和全部十个 DAC codes 送回下一次 Slow 输入和前向计算。前向就是计算这一帧。KV 是第 1 本第 3 章讲过的注意力 key、value。
+- 第 2 相按一条顺序展开：Slow 采样 raw，Fast 第 0 次调用重置内层 KV 并接收 Slow hidden state，engine 得到 `c0`，再运行 Fast 第 1–9 次调用。新的内层 KV 只覆盖本帧的 0–9 位置。
 - 第 3 相让 Slow KV 保留本请求的 prompt 和之前接受的帧。
 - 第 4 相展示另一种 CPU 成品缓存。`ReferenceEncodeService` 把编码后的参考 codes 存成 CPU tensors，并返回副本；这不是注意力 KV。
 - 第 5 相构造参考 A 和 B：两者的 `c0 = 2` 相同，`c1–c9` 不同，因此 `extra_key` 指纹不同，不共享 radix 前缀。C 和 D 则有相同的十行 codes 和前缀 P，可以复用缓存的前缀 KV。
@@ -243,7 +243,7 @@ $$
 
 构造的参考 A = `[2, 11, 22, 33, 44, 55, 66, 77, 88, 99]`，B = `[2, 12, 23, 34, 45, 56, 67, 78, 89, 100]`。第一行是 `c0`，其余是 `c1–c9`。只有 `c0` 变成 prompt token，但 `ref_vq_fingerprint` 会把每行的形状和字节都写入 `extra_key`。只对 `c0` 做指纹会错误地把 A 和 B 当成同一前缀。
 
-Slow 采样后，Fast 第 0 次调用在残差调用 1–9 前重置内层 KV，不读上一帧的 Fast 位置。
+完整顺序是：下一次 Slow 输入和前向计算 → Slow 采样 raw → Fast 第 0 次调用（重置内层 KV 并接收 Slow hidden state）→ engine 得到 `c0` → Fast 第 1–9 次调用。新的 Fast KV 不读上一帧的 Fast 位置。
 
 ### 四种复用范围
 

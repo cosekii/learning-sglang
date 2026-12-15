@@ -143,7 +143,7 @@ The prompt places the reference transcript and semantic positions in the system 
 
 ### Next
 
-Slow AR's raw choice starts one frame. Step 4 derives `c0`, then opens the inner Fast AR loop that fills the nine residual vocoder rows.
+Slow AR's raw choice starts one frame. Step 4 runs Fast call 0 to reset inner KV and receive Slow's hidden state, derives `c0`, then runs Fast calls 1–9.
 
 Source shorthand: `fish/` = `sglang_omni/models/fishaudio_s2_pro/`; other paths start at `sglang_omni/`.
 
@@ -215,8 +215,8 @@ Sources: `fish/sglang_model.py:294-300,418-510`; `fish/payload_types.py:35-50`; 
 
 ### On the stage
 
-- Phase 1 returns the previous frame's raw token and all ten DAC codes to the next Slow input. Slow then samples raw. KV means attention's saved keys and values from Learning SGLang Ch. 3.
-- Phase 2 resets Fast KV after that Slow sample and before residual calls 1–9. Fresh inner KV covers positions 0–9 inside this frame only.
+- Phase 1 returns the previous frame's raw token and all ten DAC codes to the next Slow input and its forward computation. Forward means computing this frame. KV means attention's saved keys and values from Learning SGLang Ch. 3.
+- Phase 2 follows one order: Slow samples raw, Fast call 0 resets inner KV and receives Slow's hidden state, the engine derives `c0`, then Fast calls 1–9 run. Fresh inner KV covers positions 0–9 inside this frame only.
 - Phase 3 keeps Slow KV across the prompt and earlier accepted frames in this request.
 - Phase 4 shows a separate CPU artifact cache. `ReferenceEncodeService` stores encoded reference codes as CPU tensors and returns copies; this is not attention KV.
 - Phase 5 constructs references A and B with the same `c0 = 2` but different `c1–c9`. Their different `extra_key` fingerprints lead to no shared radix prefix. C and D instead share all ten rows and prefix P, so their cached prefix KV can be reused.
@@ -243,7 +243,7 @@ One completed frame returns $1+9=10$ DAC codes. The next Slow position combines 
 
 The constructed references are A = `[2, 11, 22, 33, 44, 55, 66, 77, 88, 99]` and B = `[2, 12, 23, 34, 45, 56, 67, 78, 89, 100]`. Their first row is `c0`; the remaining rows are `c1–c9`. Only `c0` becomes a prompt token, but `ref_vq_fingerprint` hashes every row's shape and bytes into `extra_key`. Hashing `c0` alone would wrongly treat A and B as the same prefix.
 
-After Slow sampling, Fast call 0 resets its inner KV before residual calls 1–9. It does not read the previous frame's Fast positions.
+The full order is next Slow input and forward computation → Slow raw sample → Fast call 0 (reset inner KV and receive Slow's hidden state) → engine-derived `c0` → Fast calls 1–9. The fresh Fast KV does not read the previous frame's Fast positions.
 
 ### Four reuse domains
 
