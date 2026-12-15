@@ -1,41 +1,55 @@
-## 第 1 步 · 一组请求依次经过两段
+## 第 1 步 · 先装下模型，再依次经过两段
 
-**一句话。** 同一组请求必须先走 S0、再走 S1，但不同组可以在两张 GPU 上同时计算。
+**一句话。** 一张 16 GB 卡装不下这个构造的 26 GB 模型，所以两张卡各负责四层，再让请求组 A 依次经过。
 
 ### 图上是什么
 
-- 模型有八层。GPU 0 持有 PP stage 0，即第 1–4 层；GPU 1 持有 PP stage 1，即第 5–8 层。每段保存自己层的权重和已存 token 历史（KV）。
-- A 是一组请求。slot 是一列时间，stage-slot 是一段在这一列里的一格。激活是层算完后、跨过边界交给下一段的输出。
-- 时间片 1，stage 0 计算 A，stage 1 空闲。时间片 2，stage 1 计算 A，stage 0 空闲。动画重播这次交接。
-- 最后数出两格计算、两格空闲，共四个 stage 格。收尾先分清 A 必须按 S0→S1 前进、不同组可以重叠，再问其他组怎样用上空闲格。
+- 显存例是构造值，不是实测。八层模型每层有 3 GB 权重，每张卡的上限是 16 GB。金色条表示权重，KV 是已存 token 历史，也是单独的一项显存。
+- 一张卡要装 24 GB 权重和 2 GB KV，共 26 GB，装不下。随后出现第二个面板：每个 PP stage 负责四层，有 12 GB 权重和 1 GB KV，每卡合计 13 GB，装得下。
+- 两条显存条都从零开始，共用 26 GB 的尺度。红线在两个面板里都表示同一个 16 GB 上限。拆分后的条标着 S0 = S1，因为两段的构造显存相同。手机上，详细显存条随后收成两行同样的 `26 > 16` 和 `13 ≤ 16` 算式，再出现网格。
+- 随后网格解释 PP stage 是连续几层。GPU 0 负责第 1–4 层，GPU 1 负责第 5–8 层。A 是一组请求，slot 是一列时间，stage-slot 是一段的一格，激活是层输出。
+- 时间片 1，stage 0 计算 A，stage 1 空闲。时间片 2，stage 1 计算 A，stage 0 空闲。最后有两格计算、两格空闲。A 必须先走 S0、再走 S1，但不同组可以重叠。
 
 ### 公式 + 符号表
+
+$$W=Lw,\qquad K=Pk,\qquad T_{\mathrm{one}}=W+K,\qquad T_{\mathrm{stage}}=\frac{L}{P}w+k$$
 
 $$C=P\times S,\qquad U=P,\qquad I=C-U$$
 
 | 符号 | 含义 | 从哪来 |
 |---|---|---|
+| $L$ | 模型层数 | 本构造例为八层 |
+| $w$ | 每层权重 | 构造为 3 GB |
+| $W$ | 总权重 | $Lw=24$ GB，不含 KV |
 | $P$ | PP stage 数 | 两段：stage 0 和 stage 1 |
-| $S$ | 一组请求穿过两段的时间片 | 本构造例为两片 |
-| $C$ | 可用的 stage 格 | $P\times S=4$ |
-| $U$ | 有效计算格 | 每段一格，所以 $P=2$ |
-| $I$ | 空闲格 | $C-U=2$ |
+| $k$ | 每段 KV | 构造为 1 GB |
+| $K$ | 总 KV | $Pk=2$ GB，与权重分开 |
+| $T_{\mathrm{one}}$ | 一张卡需要的显存 | $W+K=26$ GB |
+| $T_{\mathrm{stage}}$ | 拆层后每张卡需要的显存 | $(L/P)w+k=13$ GB |
+| $S$ | A 穿过两段的时间片 | 两片 |
+| $C,U,I$ | 总格数、有效计算格和空闲格 | 四格、两格和两格 |
 
 ### 代入图上的数
 
+$$W=8\times3=24\ \mathrm{GB},\qquad K=2\times1=2\ \mathrm{GB}$$
+
+$$T_{\mathrm{one}}=24+2=26>16\ \mathrm{GB},\qquad T_{\mathrm{stage}}=4\times3+1=13\le16\ \mathrm{GB}$$
+
 $$C=2\times2=4,\qquad U=2,\qquad I=4-2=2$$
 
-这些数只描述这张图。教学假设每段计算都是一片，边界通信不占时间片。
+24 GB 权重预算不含 KV。显存数值和每段计算一片都是教学输入，不是实测。
 
 ### 说明
 
-Pipeline parallelism（PP）把模型的连续几层划成 stage。PP stage 是同一个模型的一段，不同于 SGLang-Omni 的 runtime stage；后者可以是 thinker 或 talker 这样的处理部件。本章只有前向，不展开反向、训练日程、1F1B 或 virtual pipeline。
+Pipeline parallelism（PP）把模型的连续几层划成 stage，让大模型可以分摊到更多设备。每段保存自己层的权重和 KV。这个例子只说明 PP 分摊显存的原因，不说 PP 是唯一办法，也不比较量化等其他部署选择。
+
+PP stage 是同一个模型的一段，不同于 SGLang-Omni 的 runtime stage；后者可以是 thinker 或 talker 这样的处理部件。本章只有前向，不展开反向、训练日程、1F1B 或 virtual pipeline。
 
 ### 接下来
 
 第 2 步让四组请求依次走完两段，不重叠计算，再数清整个基线的计算格和空闲格。
 
-出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.1–5.2，`course-material/ch/part3/第4章_横向扩展.md:132-148`。PP stage 与 Omni stage 的边界区别见 `src/components/viz/StagesSchedulers.svelte:24,165-227`。
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.1–5.3，`course-material/eng/part3/Chapter4_Scaling-Out.md:132-165`、`course-material/ch/part3/第4章_横向扩展.md:132-165`。PP stage 与 Omni stage 的边界区别见 `src/components/viz/StagesSchedulers.svelte:24,165-227`。
 
 ## 第 2 步 · 不重叠：八个时间片
 

@@ -1455,6 +1455,23 @@ export const PP_EXAMPLE = {
 };
 const PP_MICROBATCH_COUNT = PP_EXAMPLE.microbatches.length;
 const PP_PIPELINE_SLOTS = PP_MICROBATCH_COUNT + PP_EXAMPLE.stageCount - 1;
+const PP_LAYER_WEIGHT_GB = 3;
+const PP_KV_PER_STAGE_GB = 1;
+const PP_GPU_MEMORY_GB = 16;
+const PP_TOTAL_WEIGHT_GB = PP_EXAMPLE.stageCount * PP_EXAMPLE.layersPerStage * PP_LAYER_WEIGHT_GB;
+const PP_TOTAL_KV_GB = PP_EXAMPLE.stageCount * PP_KV_PER_STAGE_GB;
+const PP_STAGE_WEIGHT_GB = PP_EXAMPLE.layersPerStage * PP_LAYER_WEIGHT_GB;
+export const PP_MEMORY = {
+  layerWeightGb: PP_LAYER_WEIGHT_GB,
+  kvPerStageGb: PP_KV_PER_STAGE_GB,
+  gpuCapacityGb: PP_GPU_MEMORY_GB,
+  totalWeightGb: PP_TOTAL_WEIGHT_GB,
+  totalKvGb: PP_TOTAL_KV_GB,
+  stageWeightGb: PP_STAGE_WEIGHT_GB,
+  oneCardTotalGb: PP_TOTAL_WEIGHT_GB + PP_TOTAL_KV_GB,
+  stageTotalGb: PP_STAGE_WEIGHT_GB + PP_KV_PER_STAGE_GB,
+  scaleGb: PP_TOTAL_WEIGHT_GB + PP_TOTAL_KV_GB,
+};
 export const PP_COUNTS = {
   microbatches: PP_MICROBATCH_COUNT,
   layers: PP_EXAMPLE.stageCount * PP_EXAMPLE.layersPerStage,
@@ -1494,6 +1511,9 @@ export const PP_HANDOFFS = {
 };
 if (PP_COUNTS.layers !== 8 || PP_COUNTS.singleGroupJobs !== 2 || PP_COUNTS.singleGroupCapacity !== 4 || PP_COUNTS.singleGroupIdle !== 2) {
   throw new Error('Single-group pipeline arithmetic drifted');
+}
+if (PP_MEMORY.totalWeightGb !== 24 || PP_MEMORY.totalKvGb !== 2 || PP_MEMORY.oneCardTotalGb !== 26 || PP_MEMORY.stageWeightGb !== 12 || PP_MEMORY.stageTotalGb !== 13 || PP_MEMORY.oneCardTotalGb <= PP_MEMORY.gpuCapacityGb || PP_MEMORY.stageTotalGb > PP_MEMORY.gpuCapacityGb || PP_MEMORY.scaleGb !== PP_MEMORY.oneCardTotalGb) {
+  throw new Error('Pipeline memory example drifted');
 }
 if (PP_COUNTS.usefulJobs !== 8 || PP_COUNTS.serialSlots !== 8 || PP_COUNTS.serialCapacity !== 16 || PP_COUNTS.pipelineSlots !== 5 || PP_COUNTS.pipelineCapacity !== 10 || PP_COUNTS.pipelineIdle !== 2 || PP_COUNTS.idealTimeRatio !== 1.6 || PP_COUNTS.bubbleRatio !== 0.2 || PP_COUNTS.idleToWorkRatio !== 0.25) {
   throw new Error('Pipeline schedule arithmetic drifted');

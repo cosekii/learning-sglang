@@ -1,41 +1,55 @@
-## Step 1 · One group crosses two stages
+## Step 1 · Fit the model, then cross two stages
 
-**One sentence.** One request group must cross S0 before S1, but different groups can overlap on the two GPUs.
+**One sentence.** One 16 GB GPU cannot hold this constructed 26 GB model, so two GPUs hold four layers each before request group A crosses them.
 
 ### On the stage
 
-- The model has eight layers. GPU 0 holds PP stage 0, layers 1–4; GPU 1 holds PP stage 1, layers 5–8. Each stage keeps its own layers' weights and saved token history (KV).
-- A is one request group. A slot is one time column, and a stage-slot is one stage's cell in that column. An activation is the layer output that crosses the boundary to the next stage.
-- In slot 1, stage 0 computes A while stage 1 is idle. In slot 2, stage 1 computes A while stage 0 is idle. The animation replays this hand-off.
-- The final count is two compute cells plus two idle cells, four stage-slots in total. The closing line separates A's required S0→S1 order from overlap between different groups, then asks how they can use the idle cells.
+- The memory example is constructed, not measured. Each of eight layers has 3 GB of weights. Each GPU has a 16 GB limit. Gold bars are weights; KV means saved token history and is a separate memory term.
+- One GPU would need 24 GB of weights plus 2 GB of KV, 26 GB in total, so it does not fit. The second panel appears next: each PP stage has four layers, 12 GB of weights plus 1 GB of KV, so each GPU needs 13 GB and fits.
+- Both memory bars start at zero and use the same 26 GB scale. The red line marks the same 16 GB limit in each panel. The split bar is labelled S0 = S1 because both stages have the same constructed budget. On phones, the detailed bars then collapse into two lines with the same `26 > 16` and `13 ≤ 16` arithmetic before the grid appears.
+- The grid then defines a PP stage as consecutive layers. GPU 0 holds layers 1–4 and GPU 1 holds layers 5–8. A is one request group, a slot is one time column, a stage-slot is one stage's cell, and an activation is a layer output.
+- In slot 1, stage 0 computes A while stage 1 is idle. In slot 2, stage 1 computes A while stage 0 is idle. The final count is two compute cells plus two idle cells. Different groups can overlap even though A must go S0→S1.
 
 ### Formula and symbols
+
+$$W=Lw,\qquad K=Pk,\qquad T_{\mathrm{one}}=W+K,\qquad T_{\mathrm{stage}}=\frac{L}{P}w+k$$
 
 $$C=P\times S,\qquad U=P,\qquad I=C-U$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
+| $L$ | Model layers | Eight in this constructed example |
+| $w$ | Weights per layer | Constructed as 3 GB |
+| $W$ | Total weights | $Lw=24$ GB, excluding KV |
 | $P$ | PP stages | Two: stage 0 and stage 1 |
-| $S$ | Time slots for one group to cross both stages | Two in this constructed example |
-| $C$ | Available stage-slots | $P\times S=4$ |
-| $U$ | Useful compute cells | One per stage, so $P=2$ |
-| $I$ | Idle cells | $C-U=2$ |
+| $k$ | KV per stage | Constructed as 1 GB |
+| $K$ | Total KV | $Pk=2$ GB, separate from weights |
+| $T_{\mathrm{one}}$ | Memory needed on one GPU | $W+K=26$ GB |
+| $T_{\mathrm{stage}}$ | Memory needed on each GPU after the split | $(L/P)w+k=13$ GB |
+| $S$ | Time slots for A to cross both stages | Two |
+| $C,U,I$ | Capacity, useful compute cells and idle cells | Four, two and two |
 
 ### The numbers on the stage
 
+$$W=8\times3=24\ \mathrm{GB},\qquad K=2\times1=2\ \mathrm{GB}$$
+
+$$T_{\mathrm{one}}=24+2=26>16\ \mathrm{GB},\qquad T_{\mathrm{stage}}=4\times3+1=13\le16\ \mathrm{GB}$$
+
 $$C=2\times2=4,\qquad U=2,\qquad I=4-2=2$$
 
-The count describes this grid only. Every stage computation takes one slot and boundary communication takes no slot in the teaching assumptions.
+The 24 GB weight budget never includes KV. The memory values and the one-slot computation are teaching inputs, not measurements.
 
 ### Background
 
-Pipeline parallelism (PP) partitions a model's consecutive layers into stages. A PP stage owns a part of the same model. It is different from an SGLang-Omni runtime stage, which can represent a processing component such as a thinker or talker. This chapter uses only forward passes; it does not discuss backward passes, training schedules, 1F1B or virtual pipelines.
+Pipeline parallelism (PP) partitions a model's consecutive layers into stages so a large model can occupy more devices. Each stage keeps its own layers' weights and KV. This example demonstrates that memory reason for PP; it does not claim PP is the only way to fit a model or compare quantization and other deployment choices.
+
+A PP stage owns part of the same model. It differs from an SGLang-Omni runtime stage, which can represent a processing component such as a thinker or talker. This chapter uses only forward passes; it does not discuss backward passes, training schedules, 1F1B or virtual pipelines.
 
 ### Next
 
 Step 2 runs four request groups without overlap and counts the full baseline's compute and idle cells.
 
-Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.1–5.2, `course-material/ch/part3/第4章_横向扩展.md:132-148`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`. The PP-stage boundary differs from the Omni-stage boundary defined in `src/components/viz/StagesSchedulers.svelte:24,165-227`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.1–5.3, `course-material/eng/part3/Chapter4_Scaling-Out.md:132-165` and `course-material/ch/part3/第4章_横向扩展.md:132-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`. The PP-stage boundary differs from the Omni-stage boundary defined in `src/components/viz/StagesSchedulers.svelte:24,165-227`.
 
 ## Step 2 · Without overlap: eight slots
 

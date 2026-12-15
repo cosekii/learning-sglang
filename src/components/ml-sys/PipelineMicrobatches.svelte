@@ -5,19 +5,19 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { PP_COUNTS as C, PP_EXAMPLE as D, PP_IMBALANCE as I, PP_HANDOFFS as K, PP_PREFILL_CHUNKS as F } from '../../ml-sys/numbers';
+  import { PP_COUNTS as C, PP_EXAMPLE as D, PP_MEMORY as M, PP_IMBALANCE as I, PP_HANDOFFS as K, PP_PREFILL_CHUNKS as F } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: `Request group A makes ${C.singleGroupJobs} compute cells and ${C.singleGroupIdle} idle cells.`,
-    captionZh: `请求组 A 有两格计算、两格空闲。`,
-    title: 'One group crosses two stages', titleZh: '一组请求依次经过两段',
-    mobileTitle: 'One group · two stages', mobileTitleZh: '一组请求 · 两段',
-    foot: 'Constructed forward-only example · equal one-slot stages · communication excluded.',
-    footZh: '构造的前向例 · 每段一格 · 不计通信。',
-    mobileFoot: 'Constructed example · communication excluded.', mobileFootZh: '构造例 · 不计通信。',
-    phaseCount: 4, desktopH: 600, phoneH: 300,
+    caption: `One ${M.gpuCapacityGb} GB card cannot hold ${M.oneCardTotalGb} GB. Two cards fit; A leaves ${C.singleGroupIdle} idle cells.`,
+    captionZh: `${M.totalWeightGb} GB 权重加 ${M.totalKvGb} GB KV，超过一张 ${M.gpuCapacityGb} GB 卡。两张卡各装 ${M.stageTotalGb} GB，A 仍留下两格空闲。`,
+    title: 'Fit the model, then cross two stages', titleZh: '先装下模型，再依次经过两段',
+    mobileTitle: 'Fit, then two stages', mobileTitleZh: '先装下，再经过两段',
+    foot: 'Constructed memory and forward-only grid · equal one-slot stages · communication excluded.',
+    footZh: '构造的显存与前向网格 · 每段一格 · 不计通信。',
+    mobileFoot: 'Constructed memory and grid · communication excluded.', mobileFootZh: '构造显存与网格 · 不计通信。',
+    phaseCount: 6, desktopH: 680, phoneH: 270,
   }, {
     caption: `Four request groups take ${C.serialSlots} slots without overlap.`,
     captionZh: `四组请求不重叠，要走 ${C.serialSlots} 个时间片。`,
@@ -127,12 +127,14 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const singleCell = (stage: number, slot: number) => {
-    if (stage === 0 && slot === 0) return phase >= 1 ? 'A' : t('queued', '等待开始');
-    if (stage === 0 && slot === 1) return phase >= 2 ? '·' : t('later', '之后');
+    if (phase < 3) return '';
+    if (stage === 0 && slot === 0) return 'A';
+    if (stage === 0 && slot === 1) return phase >= 4 ? '·' : '';
     if (stage === 1 && slot === 0) return '·';
-    return phase >= 2 ? 'A' : t('wait for A', '等待 A');
+    return phase >= 4 ? 'A' : '';
   };
   const singleState = (stage: number, slot: number) => singleCell(stage, slot) === 'A' ? 'compute' : singleCell(stage, slot) === '·' ? 'idle' : 'waiting';
+  const memoryWidth = (gb: number, width: number) => width * gb / M.scaleGb;
   const serialSlotIds = Array.from({ length: C.serialSlots }, (_, i) => i);
   const serialState = (stage: number, slot: number) => phase <= slot ? 'waiting' : slot % 2 === stage ? 'compute' : 'idle';
   const serialValue = (stage: number, slot: number) => phase <= slot ? '' : slot % 2 === stage ? D.microbatches[Math.floor(slot / 2)] : '·';
@@ -189,46 +191,92 @@
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
 
       {#if step === 0}
-        {#if phone}
-          <text x="18" y="48" class="label">{t('PP stage = consecutive model layers', 'PP stage = 连续几层模型')}</text>
-          <text x="18" y="66" class="small">{t('A = one request group · slot = one time column', 'A = 一组请求 · slot = 一列时间')}</text>
-          <text x="18" y="84" class="small">{t('stage-slot = one stage’s cell in that column', 'stage-slot = 一段在一列的一格')}</text>
-          <text x="18" y="102" class="tiny">{t('KV = saved token history · activation = layer output', 'KV = 已存 token 历史 · 激活 = 层输出')}</text>
-          <text x="18" y="120" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
-        {:else}
-          <text x="30" y="58" class="label">{t('Pipeline parallelism (PP) gives each stage consecutive layers of one model', 'Pipeline parallelism（PP）让每段负责模型的连续几层')}</text>
-          <text x="30" y="86" class="small">{t('A = one request group · slot = one time column', 'A = 一组请求 · slot = 一列时间')}</text>
-          <text x="30" y="114" class="small">{t('stage-slot = one stage’s cell in that column', 'stage-slot = 一段在一列的一格')}</text>
-          <text x="30" y="142" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle · no useful computation', '空闲 · 没有有效计算')}</text>
-        {/if}
-        {#each [0, 1] as stage}
-          {@const y = phone ? 130 + stage * 45 : 180 + stage * 175}
-          <rect x={phone ? 18 : 30} {y} width={phone ? 264 : 660} height={phone ? 40 : 135} rx="7" fill="var(--bg)" stroke="var(--line)" />
-          {#if phone}
-            <text x="28" y={y + 16} class="tiny strong">GPU {stage} · S{stage}</text>
-            <text x="28" y={y + 31} class="tiny">L{stage * D.layersPerStage + 1}–{(stage + 1) * D.layersPerStage} · weights+KV</text>
+        {@const panelY = phone ? 58 : 76}
+        {@const panelW = phone ? 128 : 320}
+        {@const barMax = phone ? 116 : 280}
+        {@const barY = panelY + (phone ? 38 : 94)}
+        {@const barH = phone ? 8 : 18}
+        {@const leftX = phone ? 18 : 30}
+        {@const rightX = phone ? 154 : 370}
+        {@const leftBarX = leftX + (phone ? 6 : 20)}
+        {@const rightBarX = rightX + (phone ? 6 : 20)}
+        <text x={phone ? 18 : 30} y={phone ? 48 : 58} class={phone ? 'tiny' : 'small'}>{t(phone ? `${M.layerWeightGb} GB/layer · ` : `Constructed · ${M.layerWeightGb} GB weights per layer · `, `每层权重 ${M.layerWeightGb} GB · `)}<tspan fill="var(--gen)">■</tspan> {t(phone ? 'weights · KV = token history' : 'weights · KV = saved token history, separate', '权重 · KV = 已存 token 历史')}</text>
+        <g data-memory-case="one" data-total={M.oneCardTotalGb} data-limit={M.gpuCapacityGb} data-scale={M.scaleGb}>
+          {#if !phone || phase <= 1}
+            <rect x={leftX} y={panelY} width={panelW} height={phone ? 63 : 140} rx="7" fill="var(--bg)" stroke="var(--eos)" />
+            <text x={leftBarX} y={panelY + (phone ? 12 : 28)} class={phone ? 'tiny strong' : 'small strong'}>ONE {M.gpuCapacityGb} GB GPU</text>
+            {#if phone}
+              <text x={leftBarX} y={panelY + 30} class="tiny">{C.layers}×{M.layerWeightGb} + {M.totalKvGb} KV = {M.oneCardTotalGb} GB</text>
+            {:else}
+              <text x={leftBarX} y={panelY + 54} class="tiny">{t('weights', '权重')}: {C.layers}×{M.layerWeightGb} = {M.totalWeightGb} GB</text>
+              <text x={leftBarX} y={panelY + 78} class="tiny">KV: {M.totalKvGb} GB · {t('total', '合计')} {M.oneCardTotalGb} GB</text>
+            {/if}
+            <rect data-memory-track x={leftBarX} y={barY} width={barMax} height={barH} fill="var(--bg)" stroke="var(--line)" />
+            <rect data-memory-weight x={leftBarX} y={barY} width={memoryWidth(M.totalWeightGb, barMax)} height={barH} fill="var(--gen-soft)" stroke="var(--gen)" />
+            <rect data-memory-kv x={leftBarX + memoryWidth(M.totalWeightGb, barMax)} y={barY} width={memoryWidth(M.totalKvGb, barMax)} height={barH} fill="var(--panel)" stroke="var(--fg)" />
+            <line data-memory-limit x1={leftBarX + memoryWidth(M.gpuCapacityGb, barMax)} x2={leftBarX + memoryWidth(M.gpuCapacityGb, barMax)} y1={barY - 3} y2={barY + barH + 3} stroke="var(--eos)" />
+            <text data-memory-result x={leftBarX} y={panelY + (phone ? 58 : 128)} class="tiny strong" fill="var(--eos)">{M.oneCardTotalGb} &gt; {M.gpuCapacityGb} GB · {t('NO FIT', '装不下')}</text>
           {:else}
-            <text x="48" y={y + 30} class="small strong">GPU {stage} · PP stage {stage} · {t(`layers ${stage * D.layersPerStage + 1}–${(stage + 1) * D.layersPerStage}`, `第 ${stage * D.layersPerStage + 1}–${(stage + 1) * D.layersPerStage} 层`)}</text>
-            <text x="48" y={y + 56} class="tiny">{t('weights + saved token history (KV) stay here', '权重和已存 token 历史（KV）留在这里')}</text>
+            <text data-memory-result x="18" y="66" class="tiny strong" fill="var(--eos)">{t('one', '一张卡')}: {C.layers}×{M.layerWeightGb}={M.totalWeightGb} + {M.totalKvGb} KV = {M.oneCardTotalGb} &gt; {M.gpuCapacityGb} GB</text>
           {/if}
-          {#each [0, 1] as slot}
-            {@const value = singleCell(stage, slot)}
-            {@const state = singleState(stage, slot)}
-            {@const x = phone ? 140 + slot * 75 : 300 + slot * 185}
-            {@const cellY = y + (phone ? 13 : 72)}
-            <text x={x + (phone ? 27 : 80)} y={cellY - (phone ? 4 : 8)} text-anchor="middle" class="tiny">{t(`slot ${slot + 1}`, `时间片 ${slot + 1}`)}</text>
-            <rect data-single-cell={`${stage}-${slot}`} data-state={state} x={x} y={cellY} width={phone ? 55 : 160} height={phone ? 22 : 48} rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
-            <text x={x + (phone ? 27 : 80)} y={cellY + (phone ? 16 : 30)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
-          {/each}
-        {/each}
-        {#if !phone}<text x={W / 2} y="335" text-anchor="middle" class="tiny">{t('activation = A’s layer output →', '激活 = A 的层输出 →')}</text>{/if}
-        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <text data-single-count x={W / 2} y={phone ? 230 : 535} text-anchor="middle" class="result">{C.singleGroupJobs} {t('compute', '格计算')} + {C.singleGroupIdle} {t('idle', '格空闲')} = {C.singleGroupCapacity} {t('stage-slots', '个 stage 格')}</text>
-          {#if phone}
-            <text data-single-overlap x={W / 2} y="250" text-anchor="middle" class="small">{t('A goes S0 → S1; different groups can overlap.', 'A 先 S0 后 S1；不同组可以同时计算。')}</text>
-            <text x={W / 2} y="270" text-anchor="middle" class="small">{t('How can they use the empty cells?', '它们怎样用上空闲格？')}</text>
+        </g>
+        <g data-memory-case="split" data-total={M.stageTotalGb} data-limit={M.gpuCapacityGb} data-scale={M.scaleGb} opacity={phase >= 1 ? 1 : 0} class="reveal">
+          {#if !phone || phase <= 1}
+            <rect x={rightX} y={panelY} width={panelW} height={phone ? 63 : 140} rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x={rightBarX} y={panelY + (phone ? 12 : 28)} class={phone ? 'tiny strong' : 'small strong'}>TWO {M.gpuCapacityGb} GB GPUs</text>
+            {#if phone}
+              <text x={rightBarX} y={panelY + 30} class="tiny">{D.layersPerStage}×{M.layerWeightGb} + {M.kvPerStageGb} KV = {M.stageTotalGb} GB</text>
+            {:else}
+              <text x={rightBarX} y={panelY + 54} class="tiny">{t('weights', '权重')}: {D.layersPerStage}×{M.layerWeightGb} = {M.stageWeightGb} GB</text>
+              <text x={rightBarX} y={panelY + 78} class="tiny">KV: {M.kvPerStageGb} GB · {t('total', '合计')} {M.stageTotalGb} GB</text>
+            {/if}
+            <rect data-memory-track x={rightBarX} y={barY} width={barMax} height={barH} fill="var(--bg)" stroke="var(--line)" />
+            <rect data-memory-weight x={rightBarX} y={barY} width={memoryWidth(M.stageWeightGb, barMax)} height={barH} fill="var(--gen-soft)" stroke="var(--gen)" />
+            <rect data-memory-kv x={rightBarX + memoryWidth(M.stageWeightGb, barMax)} y={barY} width={memoryWidth(M.kvPerStageGb, barMax)} height={barH} fill="var(--panel)" stroke="var(--fg)" />
+            <line data-memory-limit x1={rightBarX + memoryWidth(M.gpuCapacityGb, barMax)} x2={rightBarX + memoryWidth(M.gpuCapacityGb, barMax)} y1={barY - 3} y2={barY + barH + 3} stroke="var(--eos)" />
+            <text data-memory-result x={rightBarX} y={panelY + (phone ? 58 : 128)} class="tiny strong">S0=S1 · {M.stageTotalGb}≤{M.gpuCapacityGb} GB</text>
           {:else}
-            <text data-single-overlap x={W / 2} y="570" text-anchor="middle" class="small">{t('A goes S0 → S1; different groups can overlap. How?', 'A 先 S0 后 S1；不同组可以同时计算，怎样重叠？')}</text>
+            <text data-memory-result x="18" y="84" class="tiny strong">S0=S1: {D.layersPerStage}×{M.layerWeightGb}={M.stageWeightGb} + {M.kvPerStageGb} KV = {M.stageTotalGb}≤{M.gpuCapacityGb} GB</text>
+          {/if}
+        </g>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          {#if phone}
+            <text x="18" y="102" class="tiny">{t('PP stage = consecutive layers · slot = time column', 'PP stage = 连续几层 · slot = 一列时间')}</text>
+            <text x="18" y="120" class="tiny">{t('A = request group · stage-slot = cell', 'A = 一组请求 · stage-slot = 一段的一格')}</text>
+            <text x="18" y="138" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle · activation = layer output', '空闲 · 激活 = 层输出')}</text>
+          {:else}
+            <text x="30" y="232" class="small">{t('PP stage = consecutive layers · A = one request group · slot = one time column', 'PP stage = 连续几层 · A = 一组请求 · slot = 一列时间')}</text>
+            <text x="30" y="256" class="small">{t('stage-slot = one stage’s cell · KV = saved token history · activation = layer output', 'stage-slot = 一段的一格 · KV = 已存 token 历史 · 激活 = 层输出')}</text>
+            <text x="30" y="278" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle · no useful computation', '空闲 · 没有有效计算')}</text>
+          {/if}
+          {#each [0, 1] as stage}
+            {@const y = phone ? 150 + stage * 30 : 290 + stage * 115}
+            <rect x={phone ? 18 : 30} {y} width={phone ? 264 : 660} height={phone ? 28 : 90} rx="7" fill="var(--bg)" stroke="var(--line)" />
+            {#if phone}
+              <text x="26" y={y + 12} class="tiny strong">GPU {stage} · S{stage} · L{stage * D.layersPerStage + 1}–{(stage + 1) * D.layersPerStage}</text>
+            {:else}
+              <text x="48" y={y + 25} class="small strong">GPU {stage} · PP stage {stage} · {t(`layers ${stage * D.layersPerStage + 1}–${(stage + 1) * D.layersPerStage}`, `第 ${stage * D.layersPerStage + 1}–${(stage + 1) * D.layersPerStage} 层`)}</text>
+              <text x="48" y={y + 49} class="tiny">{M.stageWeightGb} GB {t('weights', '权重')} + {M.kvPerStageGb} GB KV {t('stay here', '留在这里')}</text>
+            {/if}
+            {#each [0, 1] as slot}
+              {@const value = singleCell(stage, slot)}
+              {@const state = singleState(stage, slot)}
+              {@const x = phone ? 140 + slot * 75 : 340 + slot * 180}
+              {@const cellY = y + (phone ? 10 : 32)}
+              {#if !phone || stage === 0}<text x={x + (phone ? 27 : 70)} y={cellY - (phone ? 6 : 8)} text-anchor="middle" class="tiny">{t(`slot ${slot + 1}`, `时间片 ${slot + 1}`)}</text>{/if}
+              <rect data-single-cell={`${stage}-${slot}`} data-state={state} x={x} y={cellY} width={phone ? 55 : 140} height={phone ? 15 : 42} rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+              <text x={x + (phone ? 27 : 70)} y={cellY + (phone ? 14 : 27)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
+            {/each}
+          {/each}
+          {#if !phone}<text x={W / 2} y="395" text-anchor="middle" class="tiny">{t('activation = A’s layer output →', '激活 = A 的层输出 →')}</text>{/if}
+        </g>
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+          <text data-single-count x={W / 2} y={phone ? 224 : 540} text-anchor="middle" class="result">{C.singleGroupJobs} {t('compute', '格计算')} + {C.singleGroupIdle} {t('idle', '格空闲')} = {C.singleGroupCapacity} {t('stage-slots', '个 stage 格')}</text>
+          {#if phone}
+            <text data-single-overlap x={W / 2} y="242" text-anchor="middle" class="small">{t('A goes S0 → S1; groups can overlap. How?', 'A 先 S0 后 S1；不同组怎样重叠？')}</text>
+          {:else}
+            <text data-single-overlap x={W / 2} y="575" text-anchor="middle" class="small">{t('A goes S0 → S1; different groups can overlap.', 'A 先 S0 后 S1；不同组可以同时计算。')}</text>
+            <text x={W / 2} y="610" text-anchor="middle" class="small">{t('How can they use the empty cells?', '它们怎样用上空闲格？')}</text>
           {/if}
         </g>
       {/if}

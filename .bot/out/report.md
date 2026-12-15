@@ -13,6 +13,22 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/omni135-step2/zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元 Omni-136；本地页 `http://localhost:4925/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=2`（server 轮末关闭）。
 
+## lane k2 · 2026-12-14 19:25 · ML-180 Ch.30 Step 1：先用显存解释为什么拆层
+
+- **起点与范围**：HEAD＝`8f3b6e40`，工作树干净。ML-179 已推送但尚未协调复审，保持原样；本轮按 direction 取下一项最老开放 P1 **ML-180 / Ch.30 Step 1 与 Step 1→2 接缝**，不改其他步、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡、定向审计和本报告。类型为「修旧」，ML-180 保持开放，下一单元 ML-181。
+- **构造显存例**：网格出现前先明确每层权重 3 GB，八层共 `8×3=24 GB`；KV 是已存 token 历史，单独按每段 1 GB 计算，不混入 24 GB 权重。单张 16 GB 卡需要 `24+2=26 GB`，装不下；两段各负责四层，各有 `4×3=12 GB` 权重和 1 GB KV，合计 `12+1=13 GB`，装得下。两条显存条共用 26 GB 尺度与 16 GB 标线。双语 deep 和 MDX 说明数值是构造输入，不是实测，也不表示 PP 是唯一部署选择。
+- **动画与手机同一记录**：六相依次显示单卡超限、两段装下、网格、A 到 S0、A 到 S1、两格计算加两格空闲。手机前两相保留同一显存条，再把它们收成 `8×3=24 + 2 KV = 26 > 16` 和 `4×3=12 + 1 KV = 13 ≤ 16` 两行，保留全部机制。初轮审计发现文字行距碰撞和 English 430 controls **878.796875**；压缩重复标签并改为前两相详细、末相紧凑后，碰撞清零，手机 controls 最大底边 **839.515625 < 844**，最低可见 SVG 字 **11.2984375 CSS px**。
+- **独立冷审**：general reviewer 终审 **GO、易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**。R1 为「模型需要 26 GB，一张卡只有 16 GB，所以两张卡分层装；A 先用一张再用另一张，还是留下两格空闲」。 reviewer 核对显存动机先于气泡、权重与 KV 分离、同尺度、手机因果链和 Step 2 接缝。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml180-audit/report.json` 为 **18 entries、66 stage states（含 2 reduced）、8 drawer states、48/48 机制相变、failures=[]**。覆盖英中桌面、英中 360／390／430、直接打开、Step 2 返回和 reduced motion，逐相核对显存条线性尺度、权重／KV 数值、网格状态、ARIA、文字几何、手机纵向预算和 native modal 抽屉。Step 1 没有章内前步，因此第二入口使用 `?step=2` 后返回，不伪称前步入口。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `80f3875902fa07731cdb8053c54fadc166d145e59f72a60cde2fb2b27efb1b61`；本章英文及 Step 1 中文 360／390／430 px mobile 均 **no layout breaks**；八步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml180-audit/s1-zh-390-direct-p1.png`，末相为 `s1-zh-390-direct-p5.png`，同目录有英中各宽度全相位、reduced 和 drawer 图。当前模型和独立 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4877 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-180 的 Ch.30 Step 1，先用 `26 > 16` 和两段各 `13 ≤ 16` 的构造显存例解释为什么拆层，再进入气泡网格。
+独立 reviewer 终审 GO，12/12、24/24、0＋0 洞；finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；18 组入口、66 组舞台、8 组 drawer 与 48/48 相变零失败。
+截图 `.bot/out/ml180-audit/s1-zh-390-direct-p1.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 ML-181；本地页 `http://localhost:4877/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 16:50 · Omni-134 Ch.13 章题与 Step 9：从启动到 A/B 的完整链
 
 - **起点与范围**：HEAD＝`6a0c3802`，工作树干净；上一轮 Omni-131 已提交并推送，本轮取下一项最老开放 P1 **Omni-134**。只改 Ch.13 章题、Step 9 及 Step 8→9→10 接缝，不改其他书或 `.bot/memory/`。改动为书目、规划、组件、双语 deep、双语出处、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」。Omni-134 保持开放，下一单元 Omni-135。
