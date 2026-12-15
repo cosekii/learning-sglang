@@ -1,0 +1,59 @@
+Voxt-157 / Voxt-193 · compose-and-cleanup Step 9 phone text collision
+and Voxt-156 · Step 5 mid-phase label handoff
+==================================================================
+
+Sources
+-------
+Finding Voxt-156 (review.md): Step 5's mid-phase drew the fading-out
+"piece 2 done · live text still only piece 1" and the fading-in
+"all done · joined in speech order" on the same line (same y), so two strings
+covered each other while the crossfade ran.
+Finding Voxt-193 / Voxt-157: Step 9 had 5 groups of overlapping stage text at
+360/390/430 px, English and Chinese, direct and previous, normal and reduced.
+
+Fix
+---
+Step 5 (both phone and desktop): the status line and the live-text line each
+render as ONE <text> whose content is chosen from the phase, instead of an
+{#if}-chain of separate <text> elements. A single node swaps its text in place,
+so no two strings ever share the line during the fade. Splitting, concurrency
+and the speech-order join are unchanged.
+
+Step 9 (phone only):
+- Before/now each drew a centered lane label AND a left "spoken: Good morning,
+  all." input line 12 px below it, and the before label sat 2 px under the
+  subtitle; these collided. The phone now draws only the lane label. The
+  spoken words still appear as the cleaned result "Good morning, all.".
+- Re-spaced the phone timeline (label / speech bars / clean bars / text) and the
+  legend so every label is >= 14 px from its neighbour; H is unchanged.
+- Desktop keeps the separate label + input lines (they never collided there).
+
+Before (Step 9 phone, 390 px, English, final phase) — 5 groups:
+  head start = a live pass that already heard you  x  BEFORE · CLEAN AFTER THE STOP
+  speaking                                          x  spoken: Good morning, all.
+  cleaning                                          x  spoken: Good morning, all.
+  BEFORE · CLEAN AFTER THE STOP                     x  spoken: Good morning, all.
+  NOW · CLEAN WHILE YOU SPEAK                       x  spoken: Good morning, all.
+
+After (probe: pairwise visible text overlap > 1 px, both opacities >= 0.99,
+counted steady when seen >= 3 polls at a phase)
+  Step 9 phone, animated, en/zh x 360/390/430: 0 steady overlaps
+  Step 9 phone, reduced motion final, en/zh x 360/390/430: 0 overlaps
+  Step 5 desktop, final, English: 0 (transcript)
+  Step 5 phone: the phase-4->5 status/live crossfade overlaps are gone; the only
+  text touch left is the pre-existing terminal count line against the bottom
+  footnote (1.1-1.6 px), unchanged by this round and out of Voxt-156's scope.
+
+Gates
+-----
+astro build: 137 pages.
+BOOK=voxt ONLY=6 transcript: 10 steps, 0 flags.
+BOOK=voxt ONLY=6 mobile (all steps, en): no layout breaks at 360/390/430.
+ONLY=6 STEP=5 and STEP=9, en and zh: no layout breaks at 360/390/430.
+readability STEP=5 and STEP=9: 0 mechanical problems.
+deep-check 6: ok (10 steps). zh-check ONLY=6: all clear.
+Controls bottom at 390 px: 834.84 (Step 9), 834.44 (Step 5), both < 844.
+
+Screenshots
+-----------
+s9-zh-phone-final.png, s9-en-phone-final.png, s5-zh-phone-final.png

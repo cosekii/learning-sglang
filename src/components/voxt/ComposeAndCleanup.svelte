@@ -99,7 +99,7 @@
   const W = $derived(phone ? (step === 4 ? 340 : 300) : 720);
   const H = $derived((phone ? [680, 620, 700, 660, 360, 650, 710, 610, 318, 360] : [480, 410, 460, 420, 520, 430, 460, 440, 470, 440])[step]);
   const L = $derived(phone
-    ? { u: 28, sw: 24, x0: 12, stop: 96, labA: 48, inA: 60, hA: 70, cA: 92, labB: 122, inB: 134, hB: 144, cB: 166, gLabel: 198, g1: 212, g2: 226, g3: 240, g4: 254, g5: 268, reuse: 285, ce: 302, ceLabel: 302, ceText: 302 }
+    ? { u: 28, sw: 24, x0: 12, stop: 96, labA: 78, inA: 60, hA: 86, cA: 108, labB: 146, inB: 134, hB: 154, cB: 176, gLabel: 211, g1: 226, g2: 240, g3: 254, g4: 268, g5: 282, reuse: 297, ce: 312, ceLabel: 312, ceText: 312 }
     : { u: 70, sw: 64, x0: 40, stop: 250, labA: 100, inA: 114, hA: 122, cA: 150, labB: 202, inB: 216, hB: 224, cB: 252, gLabel: 292, g1: 310, g2: 326, g3: 342, g4: 358, g5: 374, reuse: 396, ceLabel: 418, ceText: 436, ce: 418 });
   // Every step builds its state instead of showing a finished picture:
   // Step 1: one result, then the three task cards one at a time, then the count.
@@ -340,20 +340,8 @@
             {#if phase >= 2}
               <text x={W / 2} y="238" text-anchor="middle" class="label" transition:fade>LIVE TEXT · {t('GROWS IN THE FIRST UNFINISHED PIECE', '只在第一个没做完的分片里长')}</text>
               <rect x="15" y="248" width="310" height="38" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-              {#if phase >= 5}
-                <text x={W / 2} y="272" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{t('我们先把这段讲完，再把英文那句加上。Good morning.', '我们先把这段讲完，再把英文那句加上。Good morning.')}</text>
-              {:else}
-                <text x={W / 2} y="272" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{phase >= 4 ? t('我们先把这段讲完，', '我们先把这段讲完，') : phase >= 3 ? t('我们先把', '我们先把') : t('我', '我')}</text>
-              {/if}
-              {#if phase >= 5}
-                <text x={W / 2} y="302" text-anchor="middle" class="detail" transition:fade>{t('all done · joined in speech order', '全部完成 · 按原话顺序合回')}</text>
-              {:else if phase >= 4}
-                <text x={W / 2} y="302" text-anchor="middle" class="detail" transition:fade>{t('piece 2 done · live text still only piece 1', '第 2 片完成 · 实时文字仍只有第 1 片')}</text>
-              {:else if phase >= 3}
-                <text x={W / 2} y="302" text-anchor="middle" class="detail" transition:fade>{t('piece 3 done · live text still only piece 1', '第 3 片完成 · 实时文字仍只有第 1 片')}</text>
-              {:else}
-                <text x={W / 2} y="302" text-anchor="middle" class="detail" transition:fade>{t('live text shows piece 1’s partial only', '实时文字只显示第 1 片的部分')}</text>
-              {/if}
+              <text x={W / 2} y="272" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{phase >= 5 ? t('我们先把这段讲完，再把英文那句加上。Good morning.', '我们先把这段讲完，再把英文那句加上。Good morning.') : phase >= 4 ? t('我们先把这段讲完，', '我们先把这段讲完，') : phase >= 3 ? t('我们先把', '我们先把') : t('我', '我')}</text>
+              <text x={W / 2} y="302" text-anchor="middle" class="detail" transition:fade>{phase >= 5 ? t('all done · joined in speech order', '全部完成 · 按原话顺序合回') : phase >= 4 ? t('piece 2 done · live text still only piece 1', '第 2 片完成 · 实时文字仍只有第 1 片') : phase >= 3 ? t('piece 3 done · live text still only piece 1', '第 3 片完成 · 实时文字仍只有第 1 片') : t('live text shows piece 1’s partial only', '实时文字只显示第 1 片的部分')}</text>
             {/if}
             {#if phase >= 6}
               <text x={W / 2} y="320" text-anchor="middle" class="cut" transition:fade>{VOXT_COMPOSE_PIECE_COUNT} {t('PIECES', '个分片')} → {VOXT_COMPOSE_ORDERED_RESULT_COUNT} {t('ORDERED RESULT', '段有序结果')}</text>
@@ -398,20 +386,8 @@
             {#if phase >= 2}
               <text x={W / 2} y="314" text-anchor="middle" class="label" transition:fade>LIVE TEXT · {t('GROWS IN THE FIRST UNFINISHED PIECE', '只在第一个没做完的分片里长')}</text>
               <rect x="35" y="324" width="650" height="38" rx="8" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-              {#if phase >= 5}
-                <text x={W / 2} y="348" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{t('我们先把这段讲完，再把英文那句加上。Good morning.', '我们先把这段讲完，再把英文那句加上。Good morning.')}</text>
-              {:else}
-                <text x={W / 2} y="348" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{phase >= 4 ? t('我们先把这段讲完，', '我们先把这段讲完，') : phase >= 3 ? t('我们先把', '我们先把') : t('我', '我')}</text>
-              {/if}
-              {#if phase >= 5}
-                <text x={W / 2} y="378" text-anchor="middle" class="detail" transition:fade>{t('all done · joined in speech order', '全部完成 · 按原话顺序合回')}</text>
-              {:else if phase >= 4}
-                <text x={W / 2} y="378" text-anchor="middle" class="detail" transition:fade>{t('piece 2 done · live text still only piece 1', '第 2 片完成 · 实时文字仍只有第 1 片')}</text>
-              {:else if phase >= 3}
-                <text x={W / 2} y="378" text-anchor="middle" class="detail" transition:fade>{t('piece 3 done · live text still only piece 1', '第 3 片完成 · 实时文字仍只有第 1 片')}</text>
-              {:else}
-                <text x={W / 2} y="378" text-anchor="middle" class="detail" transition:fade>{t('live text shows piece 1’s partial only', '实时文字只显示第 1 片的部分')}</text>
-              {/if}
+              <text x={W / 2} y="348" text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{phase >= 5 ? t('我们先把这段讲完，再把英文那句加上。Good morning.', '我们先把这段讲完，再把英文那句加上。Good morning.') : phase >= 4 ? t('我们先把这段讲完，', '我们先把这段讲完，') : phase >= 3 ? t('我们先把', '我们先把') : t('我', '我')}</text>
+              <text x={W / 2} y="378" text-anchor="middle" class="detail" transition:fade>{phase >= 5 ? t('all done · joined in speech order', '全部完成 · 按原话顺序合回') : phase >= 4 ? t('piece 2 done · live text still only piece 1', '第 2 片完成 · 实时文字仍只有第 1 片') : phase >= 3 ? t('piece 3 done · live text still only piece 1', '第 3 片完成 · 实时文字仍只有第 1 片') : t('live text shows piece 1’s partial only', '实时文字只显示第 1 片的部分')}</text>
             {/if}
             {#if phase >= 6}
               <text x={W / 2} y="402" text-anchor="middle" class="cut" transition:fade>{VOXT_COMPOSE_PIECE_COUNT} {t('PIECES', '个分片')} → {VOXT_COMPOSE_ORDERED_RESULT_COUNT} {t('ORDERED RESULT', '段有序结果')}</text>
@@ -538,16 +514,18 @@
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('WHERE THE CLEANUP RUNS', '整理在哪一段时间跑')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('head start = a live pass that already heard you', 'head start = 提前听到你说话的通道')}</text>
         <g>
-          <rect x={phone ? 28 : 150} y={phone ? 58 : 68} width="10" height="10" rx="2" fill="var(--line)" stroke="var(--muted)" />
-          <text x={phone ? 44 : 166} y={phone ? 67 : 77} class="detail">{t('speaking', '说话')}</text>
-          <rect x={phone ? 118 : 280} y={phone ? 58 : 68} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 134 : 296} y={phone ? 67 : 77} class="detail">{t('cleaning', '整理')}</text>
-          <line x1={phone ? 214 : 400} y1={phone ? 54 : 64} x2={phone ? 214 : 400} y2={phone ? 66 : 78} stroke="var(--fg)" stroke-width="2" />
-          <text x={phone ? 222 : 410} y={phone ? 67 : 77} class="detail">{t('stop', '停止')}</text>
+          <rect x={phone ? 28 : 150} y={phone ? 52 : 68} width="10" height="10" rx="2" fill="var(--line)" stroke="var(--muted)" />
+          <text x={phone ? 44 : 166} y={phone ? 60 : 77} class="detail">{t('speaking', '说话')}</text>
+          <rect x={phone ? 118 : 280} y={phone ? 52 : 68} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 134 : 296} y={phone ? 60 : 77} class="detail">{t('cleaning', '整理')}</text>
+          <line x1={phone ? 214 : 400} y1={phone ? 48 : 64} x2={phone ? 214 : 400} y2={phone ? 60 : 78} stroke="var(--fg)" stroke-width="2" />
+          <text x={phone ? 222 : 410} y={phone ? 60 : 77} class="detail">{t('stop', '停止')}</text>
         </g>
         {#if phase >= 1}
           <text x={W / 2} y={L.labA} text-anchor="middle" class="label">{t('BEFORE · CLEAN AFTER THE STOP', '以前 · 停止后才整理')}</text>
-          <text data-step9="before-input" x={L.x0} y={L.inA} class="detail" fill="var(--muted)">{t('spoken: Good morning, all.', '说的是：Good morning, all.')}</text>
+          {#if !phone}
+            <text data-step9="before-input" x={L.x0} y={L.inA} class="detail" fill="var(--muted)">{t('spoken: Good morning, all.', '说的是：Good morning, all.')}</text>
+          {/if}
           {#each Array(VOXT_COMPOSE_PIECE_COUNT) as _, i}
             <rect data-step9="before-speech" x={L.x0 + i * L.u} y={L.hA} width={L.sw} height="20" rx="3" fill="var(--line)" stroke="var(--muted)" />
           {/each}
@@ -567,7 +545,9 @@
         {/if}
         {#if phase >= 6}
           <text x={W / 2} y={L.labB} text-anchor="middle" class="label">{t('NOW · CLEAN WHILE YOU SPEAK', '现在 · 边说边整理')}</text>
-          <text data-step9="now-input" x={L.x0} y={L.inB} class="detail" fill="var(--muted)">{t('spoken: Good morning, all.', '说的是：Good morning, all.')}</text>
+          {#if !phone}
+            <text data-step9="now-input" x={L.x0} y={L.inB} class="detail" fill="var(--muted)">{t('spoken: Good morning, all.', '说的是：Good morning, all.')}</text>
+          {/if}
           {#each Array(VOXT_COMPOSE_PIECE_COUNT) as _, i}
             <rect data-step9="now-speech" x={L.x0 + i * L.u} y={L.hB} width={L.sw} height="20" rx="3" fill="var(--line)" stroke="var(--muted)" />
           {/each}
