@@ -38,8 +38,8 @@
     en: 'The picture builds in order: the focused AXWebArea element and its verdict, which changes from start-app writable to another-app must be editable, then the three rule cards, then the ordinary-delivery and card-Insert lines, and finally the not-writable stop that reuses Step 2\'s exit.',
     zh: '画面按顺序形成：先出现有焦点的 AXWebArea 元素和它的判定，判定从「start app 能写」变成「别的 app 必须可编辑」；再是三张规则卡，再是普通投递和卡片 Insert 两行，最后是不能写就停下、走第 2 步的出口。',
   }, {
-    en: 'The picture builds in order: one field shows send the deck to with its cursor at the end, then the ⌘V posted mark, then the same field types the rest so the text grows to send the deck to Priya and the cursor moves, then the before and after readings show 16 grew to 22, then the compare card shows text 16 → 22 and cursor 16 → 22, then the other exits and the 1000 ms wait.',
-    zh: '画面按顺序形成：先是一个框写着 send the deck to，光标在末尾；再是 ⌘V 已发出的标记；同一个框接着打进后面的字，变成 send the deck to Priya，光标跟着移动；再是贴前和贴后两次读数从 16 变成 22；再是比较卡写着文字 16 → 22、光标 16 → 22；最后是另外几个出口和最多等 1000 ms。',
+    en: 'The picture builds in order: one field shows send the deck to with its cursor at the end, then the ⌘V posted mark, then the same field types the rest so the text grows to send the deck to Priya and the cursor moves, then the before and after readings show 16 grew to 22, then the compare card shows text 16 → 22 and cursor 16 → 22, then the comparison exits: a same ordinary field unconfirmed, a same web area trusted as inserted only when no secure input is on, the same web area reporting secureInput when another app holds secure input, and an unreadable field trusted, then the 1000 ms wait.',
+    zh: '画面按顺序形成：先是一个框写着 send the deck to，光标在末尾；再是 ⌘V 已发出的标记；同一个框接着打进后面的字，变成 send the deck to Priya，光标跟着移动；再是贴前和贴后两次读数从 16 变成 22；再是比较卡写着文字 16 → 22、光标 16 → 22；然后是几个比较出口：一样且是普通框算没确认；一样且是网页区域，secure input 关着才算贴入，别的 app 开着 secure input 就报 secureInput；读不出按贴入；最后是等待最多 1000 ms。',
   }, {
     en: 'The picture builds two labelled runs. The normal run: one clipboard box holds grocery list, a snapshot chip records it, the box changes to send the deck to Priya, then back to grocery list with the timing lines. The other-writer run: a second clipboard box starts at send the deck to Priya, changes to someone else\'s note, and says the restore is skipped. Then the unconfirmed exit, the answer text and the closing question.',
     zh: '画面并排形成两种标注过的走法。正常运行：一个剪贴板框装着 grocery list，快照小卡把它记下来，框变成 send the deck to Priya，再变回 grocery list，旁边是计时行。别人写入的那种：第二个剪贴板框从 send the deck to Priya 开始，变成 someone else\'s note，并写着跳过放回。然后是未确认的出口、答案文字和收尾问题。',
@@ -66,7 +66,8 @@
   // Step 3: the AXWebArea verdict flips from start-app writable to other-app
   //   must-be-editable, then to stop.
   // Step 4: one field's text and cursor play from send the deck to through
-  //   send the deck to Priya, and the before/after readings compare.
+  //   send the deck to Priya, and the before/after readings compare, then the
+  //   exits split on whether a web area's same reading has secure input on.
   // Step 5: two labelled runs; the normal clipboard box goes old -> prepared ->
   //   restored, the other-writer box goes prepared -> someone else's note and
   //   says the restore is skipped.
@@ -312,9 +313,11 @@
         {#if phase >= 5}
           <g transition:fade>
             <text x="20" y={phone ? 424 : 306} class="tag">{t('same · ordinary field → unconfirmed', '一样 · 普通框 → 没确认')}</text>
-            <text x="20" y={phone ? 446 : 328} class="tag">{t('same · web area → inserted', '一样 · 网页区域 → 贴进去')}</text>
-            <text x="20" y={phone ? 468 : 350} class="tag">{t('cannot read → inserted', '读不出 → 按贴入')}</text>
-            <text x="20" y={phone ? 500 : 388} class="mono">{t('check waits up to', '最多等')} {VOXT_DELIVER_VERIFY_MS} ms</text>
+            <text x="20" y={phone ? 446 : 328} class="tag">{t('same · web area, no secure input → inserted', '一样 · 网页区域，secure input 关着 → 贴入')}</text>
+            <text x="20" y={phone ? 468 : 350} class="tag">{t('same · web area, secure input on → secureInput', '一样 · 网页区域，secure input 开着 → secureInput')}</text>
+            <text x="20" y={phone ? 490 : 372} class="tag">{t('secure input: another app is capturing keys', 'secure input：别的 app 正在接管按键')}</text>
+            <text x="20" y={phone ? 512 : 394} class="tag">{t('cannot read → inserted', '读不出 → 按贴入')}</text>
+            <text x="20" y={phone ? 534 : 416} class="mono">{t('check waits up to', '最多等')} {VOXT_DELIVER_VERIFY_MS} ms</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('deliver.go DefaultVerifyMS · PasteCheck.compare', 'deliver.go DefaultVerifyMS · PasteCheck.compare') : t('Source: deliver.go DefaultVerifyMS = 1000 · a changed reading is evidence, not proof', '出处：deliver.go DefaultVerifyMS = 1000 · 读到变化是证据，不是证明')}</text>

@@ -120,9 +120,9 @@ $$\text{Writable} = f.\text{Editable} \lor f.\text{Error} \ne "" \lor f.\text{Ro
 
 ### 图上是什么
 
-- 画面按顺序形成：一个有焦点的框先写着 `send the deck to`，光标在末尾；再是 `⌘V 已发出` 标记；同一个框接着打进后面的字，变成 `send the deck to Priya`，光标跟着移动；再是贴前读数（16 字）和贴后读数（22 字）并排；比较卡写着文字 16 → 22、光标 16 → 22；再是另外三个出口；最后是等待一行。
+- 画面按顺序形成：一个有焦点的框先写着 `send the deck to`，光标在末尾；再是 `⌘V 已发出` 标记；同一个框接着打进后面的字，变成 `send the deck to Priya`，光标跟着移动；再是贴前读数（16 字）和贴后读数（22 字）并排；比较卡写着文字 16 → 22、光标 16 → 22；再是比较出口；最后是等待一行。
 - 那个框就是随相位改值的对象：文字从 16 字长到 22 字，光标移到新末尾。贴前、贴后两次读数装的是 helper 从同一个框读到的东西；比较卡写着文字 16 → 22、光标 16 → 22。
-- 比较有四个出口：不同 → 贴进去；一样且是普通框 → 没确认；一样且是网页区域或可编辑网页部分 → 贴进去；读不出 → 按贴入。
+- 比较有这些出口：不同 → 贴进去；一样且是普通框 → 没确认；一样且是网页区域，别的 app 没开 secure input → 按贴入；同一个网页区域开着 secure input → `ReasonSecureInput`；读不出 → 按贴入。
 - 等待时间是 `DefaultVerifyMS`，1000 ms。
 
 ### 比较
@@ -131,20 +131,20 @@ $$\text{Writable} = f.\text{Editable} \lor f.\text{Error} \ne "" \lor f.\text{Ro
 
 $$\text{compare} = \begin{cases}\text{changed} & \text{任何能比的部分不同}\\[2pt] \text{same} & \text{能比的部分都相同}\\[2pt] \text{unreadable} & \text{没有能比的部分}\end{cases}$$
 
-内部比较的是值的长度、值的摘要、选区范围、文本标记（网页编辑器的光标）。读到变化是贴入的证据，别的编辑也可能造成它；读得出来、又是**普通**框、且读到一样，就留下 `ReasonUnconfirmed`。焦点是 `AXWebArea` 或可编辑的网页部分时不一样：`TextIO.swift` 把这个 unchanged 结果改成 unknown，`insert()` 把 unknown 当作已贴入。`deliver_test.go` 就有这一例：读得出但没变的网页区域按已贴入处理。
+内部比较的是值的长度、值的摘要、选区范围、文本标记（网页编辑器的光标）。读到变化是贴入的证据，别的编辑也可能造成它；读得出来、又是**普通**框、且读到一样，就留下 `ReasonUnconfirmed`。焦点是 `AXWebArea` 或可编辑的网页部分时，不按普通框的没确认处理：`TextIO.swift` 把这个 unchanged 结果改成 unknown，`insert()` 把 unknown 当作已贴入。网页区域的信任带 `p.SecureInput == nil` 这个前提；别的 app 开着 secure input 时，`insert()` 返回 `ReasonSecureInput`（`deliver.go:264,<wbr>269-271`）。`deliver_test.go` 就有这一例：读得出但没变的网页区域按已贴入处理。
 
 | 符号 | 含义 |
 |---|---|
 | `DefaultVerifyMS` | 等多久就放弃 |
 | `compare` | changed / same / unreadable |
 | `outcome` | inserted / unknown / unchanged |
-| 网页容器按贴入处理 | `AXWebArea` 且没有 secure input |
+| 网页容器按贴入处理 | `AXWebArea` 只在 secure input 关着时可信 |
 
 每个符号的出处：
 - `DefaultVerifyMS` → <code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:92</code>
 - `compare` → <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PasteCheck.swift:46-66</code>
 - `outcome` → <code>PasteCheck.swift:71-75</code>
-- 网页容器按贴入处理 → <code>deliver.go:263-268</code>
+- 网页容器按贴入处理 → <code>deliver.go:263-271</code>
 
 ### 为什么再读
 
@@ -152,7 +152,7 @@ $$\text{compare} = \begin{cases}\text{changed} & \text{任何能比的部分不�
 
 ### 边界
 
-有些元素什么都读不出；网页容器常常在 ⌘V 后不更新 value，于是没有证据也按贴入处理。别的 app 开着 secure event input 时，原因记成 `ReasonSecureInput`，而不是普通没确认。
+有些元素什么都读不出；网页容器常常在 ⌘V 后不更新 value，于是一样的读数也没有证据就按贴入处理。这个信任以别的 app 没开 secure event input 为前提（`deliver.go:264`）：开着时同一个读数不再被信任，`insert()` 返回 `ReasonSecureInput`，而不是普通没确认（`deliver.go:269-271`）。
 
 ## 第 5 步 · 给剪贴板拍快照，再放回去
 

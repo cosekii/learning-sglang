@@ -120,9 +120,9 @@ A selection is replaced only in the start app and only in an element Accessibili
 
 ### On the stage
 
-- The stage builds in order: one focused field shows `send the deck to` with its cursor at the end, the `⌘V posted` mark, then the same field types the rest so the text becomes `send the deck to Priya` and the cursor moves, then the before reading (16 chars) and the after reading (22 chars) sit side by side, the compare card shows text 16 → 22 and cursor 16 → 22, the other three exits, then the wait line.
+- The stage builds in order: one focused field shows `send the deck to` with its cursor at the end, the `⌘V posted` mark, then the same field types the rest so the text becomes `send the deck to Priya` and the cursor moves, then the before reading (16 chars) and the after reading (22 chars) sit side by side, the compare card shows text 16 → 22 and cursor 16 → 22, the exit lines, then the wait line.
 - The field is the object that changes: its text grows from 16 to 22 characters and the cursor moves to the new end. The before and after readings hold what the helper read of that same field; the compare card shows text 16 → 22 and cursor 16 → 22.
-- The comparison has four exits: different → inserted; same ordinary field → unconfirmed; same web area or editable web region → inserted; cannot read → inserted.
+- The comparison has these exits: different → inserted; same ordinary field → unconfirmed; same web area → inserted when no other app holds secure input; the same web area with secure input on → `ReasonSecureInput`; cannot read → inserted.
 - The wait is `DefaultVerifyMS`, 1000 ms.
 
 ### The comparison
@@ -131,20 +131,20 @@ A selection is replaced only in the start app and only in an element Accessibili
 
 $$\text{compare} = \begin{cases}\text{changed} & \text{any comparable part differs}\\[2pt] \text{same} & \text{parts compared and equal}\\[2pt] \text{unreadable} & \text{nothing comparable}\end{cases}$$
 
-Internally the reading compares the value's length, a digest of the value, the selection range, and the text marker (a caret for web editors). A changed reading is evidence the paste landed; another edit could also change it. A same readable **ordinary** field leaves `ReasonUnconfirmed`. A same readable `AXWebArea` or editable web region is different: `TextIO.swift` changes that unchanged result to unknown, and `insert()` treats unknown as inserted. `deliver_test.go` has a case for exactly this: an unchanged readable web area is inserted.
+Internally the reading compares the value's length, a digest of the value, the selection range, and the text marker (a caret for web editors). A changed reading is evidence the paste landed; another edit could also change it. A same readable **ordinary** field leaves `ReasonUnconfirmed`. A same readable `AXWebArea` or editable web region is not treated as an ordinary unconfirmed field: `TextIO.swift` changes that unchanged result to unknown, and `insert()` treats unknown as inserted. The web-area trust is guarded on `p.SecureInput == nil`; with another app's secure input on, `insert()` returns `ReasonSecureInput` instead (`deliver.go:264,<wbr>269-271`). `deliver_test.go` has a case for exactly this: an unchanged readable web area is inserted.
 
 | Symbol | Meaning |
 |---|---|
 | `DefaultVerifyMS` | wait before giving up |
 | `compare` | changed / same / unreadable |
 | `outcome` | inserted / unknown / unchanged |
-| web area trust | `AXWebArea` with no secure input is trusted |
+| web area trust | `AXWebArea` is trusted only with secure input off |
 
 Source for each symbol:
 - `DefaultVerifyMS` → <code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:92</code>
 - `compare` → <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PasteCheck.swift:46-66</code>
 - `outcome` → <code>PasteCheck.swift:71-75</code>
-- web area trust → <code>deliver.go:263-268</code>
+- web area trust → <code>deliver.go:263-271</code>
 
 ### Why re-read
 
@@ -152,7 +152,7 @@ Posting ⌘V only puts a key event in the system. The app may ignore it (wrong f
 
 ### Boundaries
 
-Some elements tell nothing; a web area container often does not update its value after ⌘V, so it is trusted without proof. When another app holds secure event input, the reason is `ReasonSecureInput` instead of a plain unconfirmed paste.
+Some elements tell nothing; a web area container often does not update its value after ⌘V, so a same reading is trusted without proof. That trust is conditioned on no other app holding secure event input (`deliver.go:264`): when one does, the same reading is not trusted, and `insert()` returns `ReasonSecureInput` instead of a plain unconfirmed paste (`deliver.go:269-271`).
 
 ## Step 5 · Snapshot the clipboard and put it back
 
