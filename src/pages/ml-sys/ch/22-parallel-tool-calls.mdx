@@ -13,7 +13,7 @@ export const deep = await deepFor('ml-sys-22-parallel-tool-calls');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 uses constructed durations of 120 ms and 80 ms. Independent means neither call needs the other's result. The serial 200 ms and ideally overlapped 120 ms comparisons assume cooperative tasks and zero scheduling overhead. They explain the cost shape; they are not measurements or a claim that verl contains a serial implementation. Implementation claims use `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`. This chapter has no direct zero-to-sglang counterpart.
+Step 1 keeps the same constructed r3 pair previewed in ML Systems Ch. 21 Step 6: A is `add(2,3)` and B is `multiply(4,5)`, with constructed durations of 120 ms and 80 ms. Independent means neither call needs the other's result. The serial 200 ms and ideally overlapped 120 ms comparisons assume cooperative tasks and zero scheduling overhead. They explain the cost shape; they are not measurements or a claim that verl contains a serial implementation. Implementation claims use `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`. This chapter has no direct zero-to-sglang counterpart.
 
 Step 2 follows `tool_parser.py:82-106` and `tool_agent_loop.py:92-102`. Its constructed Hermes input contains `<tool_call>{"name":"add","arguments":{"a":2,"b":3}}</tool_call>` and then `<tool_call>{"name":"multiply","arguments":{"a":4,"b":5}}</tool_call>`. The parser turns them into `FunctionCall` records A and B in textual order, with the shown names and JSON argument strings. `tool_calls[:max_parallel_calls]` selects both for this iteration because the constructed limit is two. The later `M10`, `M11` and `M12` cells are symbolic layout cells, not a three-token encoding of this long text. Extra-call truncation, malformed calls and real M1 tokenization are outside the drawn example.
 
@@ -30,7 +30,7 @@ Step 6 returns to the successful request. It follows the ordered gates at `tool_
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步构造 120 ms 和 80 ms 两个调用时长。独立是指两个调用都不需要对方的结果。串行 200 ms 与理想并行 120 ms 的对照假设任务会主动让出执行权，调度开销为 0。它们只解释成本形状，不是实测，也不表示 verl 里存在串行实现。实现结论固定到 `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`。本章没有直接对应的 zero-to-sglang 章节。
+第 1 步沿用 ML Systems 第 21 章第 6 步预告的同一个构造请求 r3：A 是 `add(2,3)`，B 是 `multiply(4,5)`，构造时长分别为 120 ms 和 80 ms。独立是指两个调用都不需要对方的结果。串行 200 ms 与理想并行 120 ms 的对照假设任务会主动让出执行权，调度开销为 0。它们只解释成本形状，不是实测，也不表示 verl 里存在串行实现。实现结论固定到 `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`。本章没有直接对应的 zero-to-sglang 章节。
 
 第 2 步依据 `tool_parser.py:82-106` 和 `tool_agent_loop.py:92-102`。构造的 Hermes 输入依次包含 `<tool_call>{"name":"add","arguments":{"a":2,"b":3}}</tool_call>` 和 `<tool_call>{"name":"multiply","arguments":{"a":4,"b":5}}</tool_call>`。解析器按文本顺序把它们变成 `FunctionCall` 记录 A 和 B，工具名和 JSON 参数串如图所列。构造上限为 2，所以 `tool_calls[:max_parallel_calls]` 选中这两个调用。后续的 `M10`、`M11`、`M12` 只是符号格，不表示这段长文本只编码成 3 个 token。超额截断、格式错误的调用和真正的 M1 tokenizer 不在图例中。
 

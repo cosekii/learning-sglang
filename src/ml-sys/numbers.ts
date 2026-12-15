@@ -1065,6 +1065,10 @@ export const AGENT_LOOP = {
 // and zero scheduling overhead; they are not measurements from verl.
 const PARALLEL_A_MS = 120;
 const PARALLEL_B_MS = 80;
+const PARALLEL_CALLS = [
+  { id: 'A', name: 'add', args: '{"a":2,"b":3}', displayArgs: '{"a": 2, "b": 3}', expression: 'add(2,3)', ms: PARALLEL_A_MS },
+  { id: 'B', name: 'multiply', args: '{"a":4,"b":5}', displayArgs: '{"a": 4, "b": 5}', expression: 'multiply(4,5)', ms: PARALLEL_B_MS },
+];
 const PARALLEL_M1 = ['M10', 'M11', 'M12'];
 const PARALLEL_TA = ['TA0', 'TA1'];
 const PARALLEL_TB = ['TB0', 'TB1'];
@@ -1096,6 +1100,8 @@ if (PARALLEL_FINAL_MASK.filter((value) => value === 1).length !== 7 || PARALLEL_
   throw new Error('Parallel-tool mask must contain seven ones and five zeros');
 }
 export const PARALLEL_TOOLS = {
+  requestId: 'r3',
+  calls: PARALLEL_CALLS,
   aMs: PARALLEL_A_MS,
   bMs: PARALLEL_B_MS,
   serialMs: PARALLEL_A_MS + PARALLEL_B_MS,

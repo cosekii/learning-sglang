@@ -50,8 +50,8 @@
     mobileFoot: 'Alternative gates · not six events in this run.', mobileFootZh: '不同出口 · 本请求没有连续发生六件事。',
     phaseCount: 6, desktopH: 850, phoneH: 1250,
   }, {
-    caption: 'The worker right-pads ten response tokens to twelve, making equal-length batch rows. The model uses attention_mask for logits; loss uses response_mask for model tokens.',
-    captionZh: 'worker 把 10 个 token 补到 12 格，让每行等长。模型用 attention_mask 算 logits；loss 用 response_mask 选模型 token。',
+    caption: `The worker pads ten tokens to twelve; each mask feeds its own consumer. In ${N.PARALLEL_TOOLS.requestId}, can ${N.PARALLEL_TOOLS.calls[0].expression} and ${N.PARALLEL_TOOLS.calls[1].expression} share their waiting?`,
+    captionZh: `worker 把 10 个 token 补到 12 格，两种 mask 各有消费者。${N.PARALLEL_TOOLS.requestId} 的 ${N.PARALLEL_TOOLS.calls[0].expression} 和 ${N.PARALLEL_TOOLS.calls[1].expression} 能共享哪段等待？`,
     title: 'Right-pad for a rectangular training batch', titleZh: '右侧补格，组成矩形训练 batch',
     mobileTitle: 'pad to 12 → batch, model, loss', mobileTitleZh: '补到 12 格 → batch、模型、loss',
     foot: "Constructed IDs and a new r2 row; p is the tokenizer's pad ID, not assumed to be 0.", footZh: '构造 ID 和新 r2 行；p 是 tokenizer 的填充 ID，不假设为 0。',
@@ -552,7 +552,7 @@
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           {#if !phone}
-            <text data-mask-summary x={W / 2} y="346" text-anchor="middle" class="tiny">{N.AGENT_LOOP.realTokens} {t('real', '真实')} + {N.AGENT_LOOP.padTokens} {t('pad', '补格')} · padded raw mask × response_attention_mask = final response_mask</text>
+            <text data-mask-summary x={W / 2} y="360" text-anchor="middle" class="tiny">{N.AGENT_LOOP.realTokens} {t('real', '真实')} + {N.AGENT_LOOP.padTokens} {t('pad', '补格')} · padded raw mask × response_attention_mask = final response_mask</text>
             <g data-attention-consumer>
               <rect x="36" y="380" width="310" height="96" rx="11" fill="var(--panel)" stroke="var(--line)" />
               <text x="191" y="406" text-anchor="middle" class="small strong">response_attention_mask</text>
@@ -579,24 +579,34 @@
           {:else}
             <text data-mask-summary x={W / 2} y="354" text-anchor="middle" class="tiny">{N.AGENT_LOOP.realTokens} {t('real', '真实')} + {N.AGENT_LOOP.padTokens} {t('pad', '补格')} · raw mask × response_attention</text>
             <text x={W / 2} y="376" text-anchor="middle" class="tiny">= final response_mask</text>
-            <rect x="25" y="402" width="250" height="144" rx="11" fill="var(--panel)" stroke="var(--line)" />
+            <rect x="25" y="402" width="250" height="110" rx="11" fill="var(--panel)" stroke="var(--line)" />
             <g data-attention-consumer>
-              <text x="150" y="426" text-anchor="middle" class="small strong">response_attention_mask</text>
-              <text x="150" y="450" text-anchor="middle" class="tiny">→ attention_mask → {t('model', '模型')} → logits</text>
-              <text x="150" y="474" text-anchor="middle" class="tiny">logits = {t('scores for each candidate token', '模型给每个候选 token 的分数')}</text>
+              <text x="150" y="424" text-anchor="middle" class="small strong">response_attention_mask</text>
+              <text x="150" y="444" text-anchor="middle" class="tiny">→ attention_mask → {t('model', '模型')} → logits</text>
+              <text x="150" y="464" text-anchor="middle" class="tiny">logits = {t('scores for each candidate token', '模型给每个候选 token 的分数')}</text>
             </g>
             <g data-loss-consumer>
-              <text x="150" y="498" text-anchor="middle" class="small strong">final response_mask</text>
-              <text x="150" y="522" text-anchor="middle" class="tiny">→ {t('training loss', '训练 loss')} · 1 = {t('model tokens', '模型 token')}</text>
+              <text x="150" y="486" text-anchor="middle" class="small strong">final response_mask</text>
+              <text x="150" y="506" text-anchor="middle" class="tiny">→ {t('training loss', '训练 loss')} · 1 = {t('model tokens', '模型 token')}</text>
             </g>
             <g data-fixed-batch>
-              <rect x="25" y="560" width="250" height="90" rx="11" fill="var(--panel)" stroke="var(--line)" />
-              <text x="150" y="582" text-anchor="middle" class="small strong">[{N.AGENT_LOOP.batchRows}, {N.AGENT_LOOP.responseLength}] · {t('rectangular batch', '矩形 batch')}</text>
-              <text x="150" y="602" text-anchor="middle" class="tiny">{t('r2 new constructed · 12 columns each', 'r2 新构造 · 每行 12 列')}</text>
-              <text x="40" y="622" class="tiny">r1: {N.AGENT_LOOP.realTokens} {t('real', '真实')} + {N.AGENT_LOOP.padTokens} {t('pad', '补格')} = {N.AGENT_LOOP.responseLength}</text>
-              <text x="40" y="642" class="tiny">r2: {N.AGENT_LOOP.secondRealTokens} {t('real', '真实')} + {N.AGENT_LOOP.secondPadTokens} {t('pad', '补格')} = {N.AGENT_LOOP.responseLength}</text>
+              <rect x="25" y="520" width="250" height="68" rx="11" fill="var(--panel)" stroke="var(--line)" />
+              <text x="150" y="540" text-anchor="middle" class="small strong">[{N.AGENT_LOOP.batchRows}, {N.AGENT_LOOP.responseLength}] · {t('rectangular batch', '矩形 batch')}</text>
+              <text x="150" y="560" text-anchor="middle" class="tiny">{t('r2 new constructed · 12 columns each', 'r2 新构造 · 每行 12 列')}</text>
+              <text x="150" y="580" text-anchor="middle" class="tiny">r1: {N.AGENT_LOOP.realTokens}+{N.AGENT_LOOP.padTokens}={N.AGENT_LOOP.responseLength} · r2: {N.AGENT_LOOP.secondRealTokens}+{N.AGENT_LOOP.secondPadTokens}={N.AGENT_LOOP.responseLength}</text>
             </g>
           {/if}
+          <g data-next-parallel-calls={N.PARALLEL_TOOLS.requestId}>
+            {#if phone}
+              <rect x="25" y="596" width="250" height="62" rx="11" fill="var(--panel)" stroke="var(--line)" />
+              <text x={W / 2} y="614" text-anchor="middle" class="tiny strong">{t('Next · new constructed r3', '下一章 · 新构造 r3')}</text>
+              <text x={W / 2} y="634" text-anchor="middle" class="tiny">A {N.PARALLEL_TOOLS.calls[0].expression} {N.PARALLEL_TOOLS.calls[0].ms} ms · B {N.PARALLEL_TOOLS.calls[1].expression} {N.PARALLEL_TOOLS.calls[1].ms} ms</text>
+              <text data-next-independent x={W / 2} y="654" text-anchor="middle" class="tiny">{t('Independent: neither needs the other. Share which wait?', '独立 = 不需要对方结果。能共享哪段等待？')}</text>
+            {:else}
+              <text x={W / 2} y="610" text-anchor="middle" class="tiny strong">{t(`Next · new constructed r3 · tool A ${N.PARALLEL_TOOLS.calls[0].expression} ${N.PARALLEL_TOOLS.calls[0].ms} ms · tool B ${N.PARALLEL_TOOLS.calls[1].expression} ${N.PARALLEL_TOOLS.calls[1].ms} ms`, `下一章 · 新构造 r3 · 工具 A ${N.PARALLEL_TOOLS.calls[0].expression} ${N.PARALLEL_TOOLS.calls[0].ms} ms · 工具 B ${N.PARALLEL_TOOLS.calls[1].expression} ${N.PARALLEL_TOOLS.calls[1].ms} ms`)}</text>
+              <text data-next-independent x={W / 2} y="638" text-anchor="middle" class="small">{t("Independent = neither needs the other's result. Which waiting can they share?", '独立 = 两个调用都不需要对方的结果。它们能共享哪段等待？')}</text>
+            {/if}
+          </g>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

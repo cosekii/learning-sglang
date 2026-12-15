@@ -4,6 +4,7 @@
 
 ### On the stage
 
+- This is the same constructed r3 pair previewed in ML Systems Ch. 21 Step 6: call A is `add(2,3)` and call B is `multiply(4,5)`.
 - Independent means neither call needs the other's result. A and B can make progress without waiting for each other.
 - Call A takes 120 ms and call B takes 80 ms. Both durations are constructed teaching values.
 - The SERIAL panel places B after A. Its total is $120+80=200$ ms.

@@ -250,6 +250,7 @@ loop 已经产生输出。下一步跟随 worker 的右侧补零、response atte
 - 第一条消费路径是 `response_attention_mask → attention_mask → 模型 → logits`。worker 把 response attention 和 prompt attention 拼起来，actor 的模型用合并后的 mask 计算 logits。logits 是模型给每个候选 token 的分数。
 - 第二条消费路径是 `最终 response_mask → 训练 loss`。mask 1 计入模型 token；mask 0 让工具、GEN 和补格位置不参与汇总 policy loss。
 - 合批面板新增一个构造的 r2 行，有 6 个真实格和 6 个补格。r1 是 $10+2=12$ 格，r2 是 $6+6=12$ 格，两行组成 $2\times12$ 的矩形。
+- 下一章预览另起构造请求 r3。工具调用 A 是 `add(2,3)`，构造时长 120 ms；工具调用 B 是 `multiply(4,5)`，构造时长 80 ms。独立是指两个调用都不需要对方的结果。面板问它们能共享哪段等待。
 
 ### 公式与符号
 
@@ -280,10 +281,10 @@ batch 形状方面，r1 有 $10+2=12$ 格，新的 r2 有 $6+6=12$ 格，所以 
 
 ### 来源边界
 
-token ID、长度和 r2 行都是构造值，不是实际 tokenizer 或训练运行的输出。本步只说明矩形 batch 的动机。prompt 左侧补格、`input_ids`、`position_ids` 和完整的多请求拼接 **不在本深入讲解展开**；第 23 章讲完整拼接。
+token ID、长度和 r2 行都是构造值，不是实际 tokenizer 或训练运行的输出。r3 的调用和时长也是构造值；未运行工具，也未测量延迟。本步只说明矩形 batch 的动机。prompt 左侧补格、`input_ids`、`position_ids` 和完整的多请求拼接 **不在本深入讲解展开**；第 23 章讲完整拼接。
 
 ### 接下来
 
-本章到此闭环。模型可以用合并后的 attention mask 计算 logits，训练 loss 可以使用最终 response mask，等宽的 response 行可以组成矩形 batch。
+ML Systems 第 22 章第 1 步沿用同一个构造请求 r3 的 `add(2,3)` 和 `multiply(4,5)`，回答这两个独立调用能共享哪段等待。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:323-385`，重点是 342–365 行的 response 补格和 371–385 行的返回批次。attention 消费者见 `verl/workers/actor/dp_actor.py:237-263`；response-mask 的 loss 路径见同文件 352–434 行和 `verl/trainer/ppo/core_algos.py:686-714,722-795`。

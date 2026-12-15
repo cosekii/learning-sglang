@@ -250,6 +250,7 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 - The first consumer panel follows `response_attention_mask → attention_mask → model → logits`. The worker concatenates response attention with prompt attention, and the actor's model uses that combined mask when it computes logits. Logits are the model's scores for each candidate next token.
 - The second consumer panel follows `final response_mask → training loss`. Mask 1 includes model tokens; mask 0 excludes tool, GEN and padding positions from the aggregated policy loss.
 - The batch panel adds a new constructed r2 row with six real cells and six padding cells. R1 has $10+2=12$ cells and r2 has $6+6=12$, so the two rows form a $2\times12$ rectangle.
+- The next-chapter panel starts a separate constructed request, r3. Tool call A is `add(2,3)` with a constructed 120 ms duration; tool call B is `multiply(4,5)` with a constructed 80 ms duration. Independent means neither call needs the other's result. The panel asks which waiting these two calls can share.
 
 ### Formula and symbols
 
@@ -280,10 +281,10 @@ For the batch shape, r1 contributes $10+2=12$ cells and the new r2 contributes $
 
 ### Source boundary
 
-The token IDs, lengths and r2 row are constructed, not output from a real tokenizer or training run. This step motivates the rectangular batch shape only. Prompt left-padding, `input_ids`, `position_ids` and full multi-request assembly are **not expanded in this deep dive**; Chapter 23 covers that assembly.
+The token IDs, lengths and r2 row are constructed, not output from a real tokenizer or training run. The r3 calls and durations are also constructed; no tool ran and no latency was measured. This step motivates the rectangular batch shape only. Prompt left-padding, `input_ids`, `position_ids` and full multi-request assembly are **not expanded in this deep dive**; Chapter 23 covers that assembly.
 
 ### Next
 
-This closes the chapter. The model can use the combined attention mask to compute logits, the training loss can use the final response mask, and equal-width response rows can form a rectangular batch.
+ML Systems Ch. 22 Step 1 keeps the same constructed r3 pair, `add(2,3)` and `multiply(4,5)`, and answers which waiting the independent calls can share.
 
 Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:323-385`, especially response padding at lines 342-365 and the returned batch at lines 371-385. The attention consumer is in `verl/workers/actor/dp_actor.py:237-263`; the response-mask loss path is in the same file at lines 352-434 and in `verl/trainer/ppo/core_algos.py:686-714,722-795`.

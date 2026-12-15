@@ -10,8 +10,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: `Two constructed calls take ${N.PARALLEL_TOOLS.aMs} ms and ${N.PARALLEL_TOOLS.bMs} ms. Serial waits ${N.PARALLEL_TOOLS.serialMs} ms; ideal overlap waits ${N.PARALLEL_TOOLS.overlappedMs} ms.`,
-    captionZh: `两个构造调用分别耗时 ${N.PARALLEL_TOOLS.aMs} 和 ${N.PARALLEL_TOOLS.bMs} ms。串行等待 ${N.PARALLEL_TOOLS.serialMs} ms，理想并行等待 ${N.PARALLEL_TOOLS.overlappedMs} ms。`,
+    caption: `r3 keeps the previous chapter's ${N.PARALLEL_TOOLS.calls[0].expression} and ${N.PARALLEL_TOOLS.calls[1].expression}. Serial waits ${N.PARALLEL_TOOLS.serialMs} ms; ideal overlap waits ${N.PARALLEL_TOOLS.overlappedMs} ms.`,
+    captionZh: `r3 沿用第 21 章第 6 步的 ${N.PARALLEL_TOOLS.calls[0].expression} 和 ${N.PARALLEL_TOOLS.calls[1].expression}。串行等待 ${N.PARALLEL_TOOLS.serialMs} ms，理想并行等待 ${N.PARALLEL_TOOLS.overlappedMs} ms。`,
     title: 'Two independent calls can share the wait', titleZh: '两个独立调用可以共享等待',
     mobileTitle: '200 ms serial · 120 ms overlapped', mobileTitleZh: '串行 200 ms · 并行 120 ms',
     foot: 'Constructed times · zero scheduling overhead · not a benchmark.', footZh: '构造时长 · 调度开销为 0 · 不是实测。',
@@ -58,10 +58,7 @@
     mobileFoot: 'Constructed · no padding needed.', mobileFootZh: '构造 ID · 无需补格。',
     phaseCount: 5, desktopH: 720, phoneH: 740,
   }];
-  const parserCalls = [
-    { id: 'A', name: 'add', args: '{"a":2,"b":3}', displayArgs: '{"a": 2, "b": 3}' },
-    { id: 'B', name: 'multiply', args: '{"a":4,"b":5}', displayArgs: '{"a": 4, "b": 5}' },
-  ];
+  const parserCalls = N.PARALLEL_TOOLS.calls;
   let step = $state(0);
   $effect(() => {
     const q = Number(new URLSearchParams(window.location.search).get('step'));
@@ -126,7 +123,14 @@
       </defs>
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
-        <text x={phone ? 18 : 36} y="58" class="label">{t(phone ? "Independent = neither uses the other's result" : "Independent = neither call needs the other's result", '独立 = 两个调用都不需要对方的结果')}</text>
+        {#if phone}
+          <text x="18" y="48" class="code">{N.PARALLEL_TOOLS.requestId} · Ch. 21 Step 6</text>
+          <text x="18" y="70" class="code">A = {N.PARALLEL_TOOLS.calls[0].expression} · B = {N.PARALLEL_TOOLS.calls[1].expression}</text>
+          <text x="18" y="92" class="code">{t("Independent = neither needs the other's result", '独立 = 两个调用都不需要对方的结果')}</text>
+        {:else}
+          <text x="36" y="58" class="tiny">{N.PARALLEL_TOOLS.requestId} · Ch. 21 Step 6: A = {N.PARALLEL_TOOLS.calls[0].expression}, B = {N.PARALLEL_TOOLS.calls[1].expression} · {t("independent = neither uses the other's result", '独立 = 两个调用都不需要对方的结果')}</text>
+        {/if}
+        <g transform={phone ? 'translate(0,24)' : undefined}>
         <text x={phone ? 18 : 36} y={phone ? 100 : 92} class="small strong">SERIAL · {t('same time scale', '相同时间刻度')}</text>
         <text x={phone ? 18 : 36} y={phone ? 130 : 122} class="tiny">A · 120 ms</text>
         <rect data-serial-a x={barX} y={phone ? 110 : 104} width={N.PARALLEL_TOOLS.aMs * timeScale} height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -149,6 +153,7 @@
           <rect data-overlap-b x={barX} y={phone ? 352 : 344} width={N.PARALLEL_TOOLS.bMs * timeScale} height="26" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x={W / 2} y={phone ? 414 : 406} text-anchor="middle" class="result">max(120, 80) = {N.PARALLEL_TOOLS.overlappedMs} ms</text>
           <text x={W / 2} y={phone ? 452 : 444} text-anchor="middle" class="small strong">200 − 120 = {N.PARALLEL_TOOLS.savedMs} ms {t('between finishes', '完成时刻之差')}</text>
+        </g>
         </g>
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which calls can run together?', '下一步：哪些调用可以一起运行？')}</text>
       {/if}

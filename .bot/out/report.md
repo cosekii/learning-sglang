@@ -13,6 +13,21 @@
 build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；机械最终显示洞 0。
 截图 `.bot/out/omni143/s6-zh-390-final.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一合格 P1 为 Omni-144；本地页 `http://localhost:4934/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=6`（server 轮末关闭）。
+## lane k2 · 2026-12-15 03:40 · ML-185 Ch.21→22：同一组 r3 工具调用跨过章界
+
+- **起点与范围**：HEAD＝`04f1de8a`，工作树干净。direction 的下一 ID ML-209 尚不存在，因此接续上一轮指定的 **ML-185**；ML-183／184 已推未审，保持原样。只改 Ch.21 Step 6、Ch.22 Step 1 及两章接缝，不改其他章、其他书或 `.bot/memory/`。改动为共享数字、两个组件、双语 deep、双语出处、规划表、生成 transcript、两份评分卡、定向审计脚本和本报告。类型为「修旧」，ML-185 保持开放，下一单元 ML-186。
+- **同一记录跨章**：`PARALLEL_TOOLS` 统一 r3、A/B、参数和时长。Ch.21 末相另起构造请求 r3，保留补格、mask、消费者和矩形 batch，再展示 A `add(2,3)` 120 ms、B `multiply(4,5)` 80 ms，问两个独立调用能共享哪段等待。Ch.22 Step 1 明示它来自 Ch.21 Step 6，用同尺 `120+80=200 ms` 与 `max(120,80)=120 ms` 回答。
+- **手机同一机制**：Ch.22 把章界身份、两个算式和独立定义分三行，原串行／并行图整体下移 24 px。Ch.21 不增加 phoneH，压缩既有消费者与 batch 面板，在原底部空间加入三行 r3 预览。桌面 mask summary 下移 14 px，消除中文终相与图例的 DOM 交叠。
+- **独立冷审**：general reviewer 按 `sequential: Ch.21 Steps 1–6 + Ch.22 Step 1` 终审 **GO**，两步各 **12/12、24/24、0 内容洞、0 最终显示洞（DOM）**，接缝 0 洞。R1 分别是「worker 补格并分开两种 mask 的消费者，再问两个独立工具能否一起等」「120 ms 加法和 80 ms 乘法串行要 200 ms，理想并行只要 120 ms」。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **硬门**：build **137 页**；Ch.21 transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `9340ba44ae352d30b453710bab8439b15b1c4448d69f596fd0f4453c45d14721`；Ch.22 同为 `362adef92fefaf4d11282aa80c5d70c994c03f0a102370b9337adf5c4c61804a`。两章 readability 均 **0 mechanical problems**；deep-check 各 **ok（6 steps）**；zh-check 均 **all clear**；两章英文及整改步中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **定向矩阵**：`.bot/out/ml185-audit/` 为 **38 entries、110 stage states、6 reduced、16 drawer states、72/72 visible state changes、M=2／S=0／F=0／X=0、failures=[]**。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **10.760416666666666 CSS px**。Ch.22 末相逐组验证柱宽比 `120:80`、串行首尾相接和并行同起点；Ch.21 新增预览在 caption 前。手机 SVG、caption、controls 与 document 的纵向位置已记录，未把既有长页声明为首屏布局。`.bot/out/ml185-audit.mjs` 可重跑。
+- **图像与环境边界**：代表图 `.bot/out/ml185-final/ch22-zh-390.png`，同目录有两步英文桌面与中文手机终相图，审计目录另有逐相图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实工具／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4882 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-185 的 Ch.21 Step 6→Ch.22 Step 1，让同一组 r3 的 add／multiply 跨章提问并回答共享等待。
+独立 reviewer 终审 GO，两步均 12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；110 组舞台、6 reduced、16 drawer 零失败。
+截图 `.bot/out/ml185-final/ch22-zh-390.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 ML-186；本地页 `http://localhost:4882/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=1`（server 轮末关闭）。
 
 ## lane k1 · 2026-12-15 02:40 · Omni-142 Ch.10 Step 2：图外 replay 限制退出本步数字账
 

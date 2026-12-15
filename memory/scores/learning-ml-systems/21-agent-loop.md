@@ -1,0 +1,13 @@
+# 第 21 章评分卡 · ML-185 章间接缝（待协调固定复审）
+
+## 2026-12-15 Ch.21 Step 6：用同一组 r3 工具调用交给下一章
+
+- **范围**：只改 Step 6 及 Ch.22 Step 1 接缝。末相保留补格、两种 mask、两个消费者和 `[2,12]` 矩形 batch，再另起构造请求 r3：A 是 `add(2,3)`、120 ms，B 是 `multiply(4,5)`、80 ms。两个调用都不需要对方的结果，末步问它们能共享哪段等待。ML-185 保持开放，下一单元 ML-186。
+- **独立冷审 GO**：general reviewer 按 `sequential: Ch.21 Steps 1–6 + Ch.22 Step 1` 冷读，Step 6 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0（DOM）**。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **硬门**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `9340ba44ae352d30b453710bab8439b15b1c4448d69f596fd0f4453c45d14721`；六步 readability 均 **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；本章英文及 Step 6 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **定向矩阵**：与 Ch.22 Step 1 合计 **38 entries、110 stage states、6 reduced、16 drawer states、72/72 visible state changes、failures=[]**。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **10.760416666666666 CSS px**。手机 SVG、caption、controls 和 document 的纵向位置已记录，新增 r3 预览位于 caption 前；未把既有长页声明为首屏布局。
+- **图像边界**：代表图 `.bot/out/ml185-final/ch21-zh-390.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实工具／模型／GPU、辅助技术和全站回归未运行。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞（DOM） |
+|---|---:|---|---:|---:|---:|
+| 6 | 12 | worker 补两格让每行有 12 格，两张 mask 分别告诉模型读什么、训练学什么；两个互不需要结果的工具可以一起等。 | 24 | 0 | 0 |
