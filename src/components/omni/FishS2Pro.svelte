@@ -78,8 +78,8 @@
     caption: 'The cap is min(1,024, 2,048, context room). Three branches show which frames the collector accepts.',
     captionZh: '生成上限取三者最小值。三条分支展示 collector 接受哪些帧。',
   }, {
-    caption: 'Each nonfinal window holds 512 samples for crossfade. Reread sound is not played again.',
-    captionZh: '每个未结束窗口留 512 点做交叉混合。重读旧声音不会再次播放。',
+    caption: 'Crossfade fades the old tail out as refreshed sound fades in. Nonfinal windows hold 512 samples; reread sound is not replayed.',
+    captionZh: '交叉混合让旧尾巴淡出、重算声音淡入。未结束窗口留 512 点；重读声音不重复播放。',
   }, {
     caption: 'Dropping raw leaves ten code rows. Completed requests pad to [batch, rows, frames] = [2,10,90], then trim.',
     captionZh: '去掉 raw 后剩十行 codes。已完成请求补成 [batch, rows, frames] = [2,10,90]，再裁切。',

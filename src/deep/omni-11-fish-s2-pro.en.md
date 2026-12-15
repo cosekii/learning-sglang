@@ -336,7 +336,7 @@ Sources: `fish/model_runner.py:48-76`; `fish/sglang_model.py:418-510`; `fish/req
 
 - A new constructed request, independent of Step 6's three branches, has 90 accepted frames. W0 reads 40 new frames, W1 reads 20 old plus 45 new, and W2 reads 20 old plus five new.
 - W0 delivers `(40F−512)` new samples and holds 512 for the next window.
-- W1 removes the reread overlap before delivery. It blends the old pending 512-sample tail with a refreshed 512 samples from the overlap, delivers `512 crossfade + (45F−512) new = 45F`, and holds a fresh 512-sample tail. The other reread sound is discarded.
+- W1 removes the reread overlap before delivery. Crossfade fades the old pending 512-sample tail out as a refreshed 512 samples from the overlap fade in. It delivers `512 crossfade + (45F−512) new = 45F` and holds a fresh 512-sample tail. The other reread sound is discarded.
 - W2 performs the same crossfade, delivers `512 crossfade + 5F new`, and releases the tail instead of holding another.
 - A 512-sample tail is crossfade input held by a nonfinal window. It is not a fixed playback delay.
 - $F$ means the 2,048 audio samples represented by one codec frame. Phones show the current window, then recap all three with their delivery formulas and tail transitions.
