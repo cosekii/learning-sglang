@@ -36,12 +36,12 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps: Step[] = [{
     scene: 'scopes',
-    caption: 'Instructions reach the next prompt. Sampling reaches the next reply; profile limits need restart.',
-    captionZh: '说明到下一次 prompt。采样到下一回答；profile 上限要重启。',
+    caption: 'Instructions reach the next prompt. Sampling, the next reply; profile, a restart.',
+    captionZh: '说明到下一 prompt。采样到下一回答；profile 要重启。',
     title: 'One live reply, three setting scopes',
     titleZh: '一个运行中的回答，三种设置范围',
-    phoneTitle: 'Three setting scopes',
-    phoneTitleZh: '三种设置范围',
+    phoneTitle: 'Scopes = timing',
+    phoneTitleZh: '范围 = 何时生效',
   }, {
     scene: 'hot',
     caption: 'Reply A keeps 0.2. The next prompt and reply B use the new settings.',
@@ -106,7 +106,7 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'scopes' ? 400 : 330) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
+  const H = $derived(phone ? (cur.scene === 'scopes' ? 292 : 330) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
   const stroke = (at: number) => phase === at ? 'var(--fg)' : 'var(--line)';
   const width = (at: number) => phase === at ? 3 : 1;
 </script>
@@ -172,27 +172,22 @@
         <rect x="18" y="86" width="264" height="36" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="28" y="101" class="small strong">A · {t('constructed, running', '构造例，运行中')}</text>
         <text x="28" y="117" class="tag">T={SETTINGS_INITIAL_TEMPERATURE} · {SETTINGS_INITIAL_MAX_TOKENS}: {t('public cap = internal max_tokens', '公开上限 = 内部 max_tokens')}</text>
-        <text x="18" y="134" class="tag">{t('scope = change timing · LLM = language model', '范围 = 何时生效 · LLM = 语言模型')}</text>
-        <text x="18" y="149" class="tag">{t('token = small text · temperature = choice randomness', 'token = 一小段文本 · temperature = 选择随机程度')}</text>
+        <text x="18" y="130" class="tag">{t('token = small text · temperature = random choices', 'token = 一小段文本 · temperature = 随机选择')}</text>
         <g opacity={phase >= 1 ? 1 : 0.2}>
-          <text x="18" y="164" class="code">update · T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
-          <text x="18" y="179" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
+          <text x="18" y="145" class="code">update · T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
+          <text x="18" y="160" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
         </g>
-        <rect x="18" y="188" width="264" height="38" rx="7" fill="var(--bg)" stroke={stroke(2)} stroke-width={width(2)} />
-        <text x="28" y="203" class="small strong">1 · {t('next prompt = ordered LLM messages', '下一 prompt = 有序 LLM 消息')}</text>
-        <text data-prompt-instructions={phase >= 2 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="28" y="219" class="small">system: {phase >= 2 ? SETTINGS_UPDATED_INSTRUCTIONS : t('pending', '等待')}</text>
-        <rect x="18" y="232" width="264" height="50" rx="7" fill="var(--bg)" stroke={stroke(3)} stroke-width={width(3)} />
-        <text x="28" y="247" class="small strong">2 · {t('next reply = new token choices', '下一回答 = 新 token 选择')}</text>
-        <text data-reply-temperature={phase >= 3 ? SETTINGS_UPDATED_TEMPERATURE : 'pending'} x="28" y="263" class="code">T {phase >= 3 ? `${SETTINGS_INITIAL_TEMPERATURE}→${SETTINGS_UPDATED_TEMPERATURE}` : t('pending', '等待')}</text>
-        <text data-reply-token-cap={phase >= 3 ? SETTINGS_UPDATED_MAX_TOKENS : 'pending'} x="28" y="278" class="tag">{phase >= 3 ? `cap ${SETTINGS_INITIAL_MAX_TOKENS}→${SETTINGS_UPDATED_MAX_TOKENS} tokens` : t('pending', '等待')}</text>
-        <rect x="18" y="288" width="264" height="32" rx="7" fill="var(--bg)" stroke={stroke(4)} stroke-width={width(4)} />
-        <text x="28" y="300" class="small strong">3 · server · {t('profile = launch settings', 'profile = 启动设置')}</text>
-        <text data-profile-max-sessions={phase >= 4 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="28" y="316" class="code">max_sessions {phase >= 4 ? `${SETTINGS_INITIAL_MAX_SESSIONS}→${SETTINGS_UPDATED_MAX_SESSIONS}` : `${SETTINGS_INITIAL_MAX_SESSIONS}→?`}</text>
-        <g data-scope-map={phase >= 5} data-scope-answer={phase >= 5} opacity={phase >= 5 ? 1 : 0}>
-          <text x="150" y="330" text-anchor="middle" class="small strong">instructions → next prompt</text>
-          <text x="150" y="347" text-anchor="middle" class="small strong">temperature → next reply</text>
-          <text x="150" y="364" text-anchor="middle" class="small strong">max_new_tokens_per_unit → next reply</text>
-          <text x="150" y="381" text-anchor="middle" class="small strong">server profile → next server run</text>
+        <g data-scope-map={phase >= 5} data-scope-answer={phase >= 5}>
+          <rect x="18" y="167" width="264" height="38" rx="7" fill="var(--bg)" stroke={stroke(2)} stroke-width={width(2)} />
+          <text x="28" y="182" class="small strong">{phase >= 5 ? 'instructions → next prompt' : `1 · ${t('next prompt = ordered AI-model messages', '下一 prompt = AI 模型按序读取的消息')}`}</text>
+          <text data-prompt-instructions={phase >= 2 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="28" y="198" class="small">system: {phase >= 2 ? SETTINGS_UPDATED_INSTRUCTIONS : t('pending', '等待')}</text>
+          <rect x="18" y="211" width="264" height="45" rx="7" fill="var(--bg)" stroke={stroke(3)} stroke-width={width(3)} />
+          <text x="28" y="221" class="small strong">{phase >= 5 ? 'temperature → next reply' : `2 · ${t('next reply = new token choices', '下一回答 = 新 token 选择')}`}</text>
+          <text data-reply-temperature={phase >= 3 ? SETTINGS_UPDATED_TEMPERATURE : 'pending'} x="28" y="237" class="code">{phase >= 5 ? 'temperature' : 'T'} {phase >= 3 ? `${SETTINGS_INITIAL_TEMPERATURE}→${SETTINGS_UPDATED_TEMPERATURE}` : t('pending', '等待')}</text>
+          <text data-reply-token-cap={phase >= 3 ? SETTINGS_UPDATED_MAX_TOKENS : 'pending'} x="28" y="252" class="tag">{phase >= 5 ? 'max_new_tokens_per_unit → next reply' : phase >= 3 ? `cap ${SETTINGS_INITIAL_MAX_TOKENS}→${SETTINGS_UPDATED_MAX_TOKENS} tokens` : t('pending', '等待')}</text>
+          <rect x="18" y="260" width="264" height="28" rx="7" fill="var(--bg)" stroke={stroke(4)} stroke-width={width(4)} />
+          <text x="28" y="268" class="small strong">{phase >= 5 ? 'server profile → next server run' : `3 · server · ${t('profile = launch settings', 'profile = 启动设置')}`}</text>
+          <text data-profile-max-sessions={phase >= 4 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="28" y="284" class="code">max_sessions {phase >= 4 ? `${SETTINGS_INITIAL_MAX_SESSIONS}→${SETTINGS_UPDATED_MAX_SESSIONS}` : `${SETTINGS_INITIAL_MAX_SESSIONS}→?`}</text>
         </g>
       {/if}
 

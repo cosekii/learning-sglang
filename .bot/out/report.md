@@ -12,6 +12,21 @@
 build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；134 组舞台、6 reduced、16 drawer 零失败。
 截图 `.bot/out/ml188-final/phone/s7-zh.png`；PNG 目检和真实儿童冷读未跑，既有手机纵向预算未在本单元验收。
 本提交推 `origin/tutorials`，下一单元 ML-189；本地页 `http://localhost:4885/learning-sglang/ml-sys/ch/33-block-diffusion/?step=7`（server 轮末关闭）。
+## lane k1 · 2026-12-15 06:10 · Omni-145 Ch.17 Step 5→Ch.18 Step 1：三项设置跨章问什么时候生效
+
+- **起点与范围**：HEAD＝`f19be453`，工作树干净。按上一轮 k1 报告取 **Omni-145**，只改 Ch.17 Step 5、Ch.18 Step 1 和两章接缝，不改其他步、其他书或 `.bot/memory/`。两章最终都保持 `ready:false`；`ready:true` 只用于 scoped 检查，生成索引已恢复。改动为两个组件、双语 deep、双语出处、生成 transcript、两份评分卡和本报告。类型为「修旧」，Omni-145 保持开放，下一合格 P1 为 Omni-146。
+- **Ch.17 提问**：末相保留 `item_1 → turn 1`、13→19 修复、system 裁切说明、最新用户和 `prompt → LLM`，再用白话列出 `instructions`、`temperature`、`max_new_tokens_per_unit`，问它们从这次 prompt、下一回答还是重启生效。候选设置不改写历史，也不冒充已经发生的 `session.update`。已先推 `331833ad`。
+- **Ch.18 回答**：台上明写新的构造 session，排除 Ch.17 的 `item_1` 和历史，只带候选字段名。末相逐项回答 `instructions → next prompt`，`temperature` 和 `max_new_tokens_per_unit → next reply`，`server profile → next server run`；运行中的 A 仍保持 0.2。已先推 `d57394ef`。第一次推送被远端新提交拒绝后，按规则 rebase 到 `783cb930`，无冲突，再推成功。
+- **独立冷审整改**：general reviewer 初审指出候选被误称 prompt 输入、设置缺白话和新 session 边界；第二轮指出手机缺字段名与 session 定义；末轮又复核紧凑面板。全部修复后，同一 reviewer 终审 **GO**，两步各 **12/12、24/24、0 内容洞、0 最终显示洞（DOM）**，接缝无新增洞。R1 分别是「页面把修复后的旧回答、裁切说明和新问题交给模型，再问三项设置何时开始用」「下一次 prompt 用新说明，下一次回答用新的随机程度和 token 上限，下次服务器运行用新的启动设置」。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni145-audit/report.json` 为 **20 ordinary entries、46 stage states（含 6 reduced）＋16 drawer states，M=2／S=0／F=0／X=0，failures=[]**，由 `.bot/out/omni145-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **10.80625 CSS px**，手机 controls 最大底边 **843.203125 < 844**。`.bot/out/omni145-seam.json` 的英文桌面和中文 390px 章间链接检查也 `failures=[]`。
+- **硬门**：build **137 页**；Ch.17 transcript 连跑均 **5 steps、0 flags**，SHA-256 同为 `d0a14e7121c8e2d1ecd7f0acd56b450e732af24e4825280dda1faca56fd1ed6a`；Ch.18 连跑均 **4 steps、0 flags**，SHA-256 同为 `cb05f092090fdbfc32496a2463ad388d399113d03e5c54f37b2f5190bb8ee66b`；两章 readability 均 **0 mechanical problems**；deep-check 分别 **ok（5／4 steps）**；zh-check 均 **all clear**；两章英文及整改步中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni145-audit/ch18-zh-390-direct-final.png`，同目录另有 Ch.17 英文桌面末相图和章间接缝图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实 realtime session／服务器重启／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4936 dev server，轮末关闭。最后的手机／caption 整改、评分卡和本报告随收尾提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-145 的 Ch.17 Step 5→Ch.18 Step 1，让三项设置跨章提问并逐项回答生效时机。
+独立 reviewer 终审 GO，两步均 12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；46 组舞台、16 drawer 和 2 组章间接缝零失败。
+截图 `.bot/out/omni145-audit/ch18-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一合格 P1 为 Omni-146；本地页 `http://localhost:4936/learning-sglang/omni/ch/18-session-settings/?step=1`（server 轮末关闭）。
 
 ## lane k2 · 2026-12-15 05:15 · ML-209 Ch.21→22：手机同屏读完 mask 链与并行等待
 
