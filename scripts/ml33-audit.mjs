@@ -1,12 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
-const BASE = process.env.BASE || 'http://localhost:4888/learning-sglang/ml-sys/ch/33-block-diffusion/';
-const OUT = process.env.OUT || new URL('../.bot/out/ml192-audit/', import.meta.url).pathname;
-const STEPS = (process.env.STEPS || '4,5,6,7').split(',').map(Number);
+const BASE = process.env.BASE || 'http://localhost:4889/learning-sglang/ml-sys/ch/33-block-diffusion/';
+const OUT = process.env.OUT || new URL('../.bot/out/ml193-audit/', import.meta.url).pathname;
+const STEPS = (process.env.STEPS || '1,2,3,4,5,6,7,8').split(',').map(Number);
 const FAST = process.env.FAST === '1';
 const REQUEST = process.env.NEGATIVE === '1' ? 'missing-r0' : 'r0';
-const FINAL = { 4: 4, 5: 12, 6: 5, 7: 5 };
+const FINAL = { 1: 8, 2: 8, 3: 11, 4: 10, 5: 4, 6: 12, 7: 5, 8: 5 };
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -52,7 +52,7 @@ const stateExpression = `(() => {
     if (x > 1 && y > 1) overlaps.push([a.text, b.text, x, y]);
   }
   const cardOverflow = [];
-  for (const group of fig.querySelectorAll('[data-logits-row], [data-unmask-position], [data-kv-slot], [data-commit-token]')) {
+  for (const group of fig.querySelectorAll('[data-map-token], [data-logits-row], [data-unmask-position], [data-kv-slot], [data-commit-token]')) {
     if (!shown(group)) continue;
     const card = group.querySelector('rect')?.getBoundingClientRect();
     if (!card) continue;
@@ -73,8 +73,16 @@ const stateExpression = `(() => {
       if (x > 1 && y > 1) footnoteCollisions.push({ text: el.textContent.trim(), x, y });
     }
   }
-  const mechanism = [...fig.querySelectorAll('[data-request-record], [data-forward-batch], [data-logits-row], [data-selection-card], [data-kv-slot], [data-commit-token], [data-request-output]')].filter(shown).map((el) => ({
+  const mechanism = [...fig.querySelectorAll('[data-map-stage], [data-map-token], [data-map-output], [data-dllm-module], [data-mask-input], [data-attention-row], [data-cache-read], [data-request-record], [data-forward-batch], [data-logits-row], [data-selection-card], [data-kv-slot], [data-commit-token], [data-request-output]')].filter(shown).map((el) => ({
     kind: el.attributes[0]?.name,
+    mapStage: el.getAttribute('data-map-stage'),
+    mapState: el.getAttribute('data-map-state'),
+    mapToken: el.getAttribute('data-map-token'),
+    mapValue: el.getAttribute('data-map-value'),
+    mapOutput: el.getAttribute('data-map-output'),
+    maskInput: el.getAttribute('data-mask-input'),
+    attentionRow: el.getAttribute('data-attention-row'),
+    requestOutput: el.getAttribute('data-request-output'),
     request: el.getAttribute('data-request-record'),
     forward: el.getAttribute('data-forward-batch'),
     selection: el.getAttribute('data-selection-state'),
@@ -116,12 +124,57 @@ if (!stateExpression.includes('replace(/\\s+/g')) throw new Error('mechanism whi
 function checkMechanism(step, state, scope) {
   const text = state.visibleText;
   if (text.includes('check_finished = true')) fail(scope, 'false check_finished return value remains');
-  if (step >= 4 && step <= 6) {
+  if (step === 1) {
+    for (const value of ['block =', 'mask =', 'forward =', 'EOS =', 'decode =']) {
+      if (!text.includes(value)) fail(scope, `plain map definition missing: ${value}`);
+    }
+    const stages = state.mechanism.filter((m) => m.mapStage);
+    if (stages.map((m) => m.mapStage).join(',') !== 'SETUP,SCHEDULE,DECODE,OUTPUT') fail(scope, 'chapter map order drifted');
+    const expectedStage = state.phase === 0 ? null : state.phase === 1 ? 'SETUP' : state.phase === 2 ? 'SCHEDULE' : state.phase < 8 ? 'DECODE' : 'OUTPUT';
+    const current = stages.filter((m) => m.mapState === 'current').map((m) => m.mapStage);
+    if (current.join(',') !== (expectedStage || '')) fail(scope, `wrong current map stage ${current} at phase ${state.phase}`);
+    const tokens = state.mechanism.filter((m) => m.mapToken !== null);
+    if (state.phase === 0 && tokens.length !== 0) fail(scope, 'block exists before setup');
+    if (state.phase > 0 && tokens.length !== 4) fail(scope, `expected four map tokens at phase ${state.phase}`);
+    const order = [1, 3, 0, 2];
+    const candidates = ['A', 'EOS', 'B', 'C'];
+    const revealed = state.phase < 3 ? [] : order.slice(0, Math.min(4, state.phase - 2));
+    for (const token of tokens) {
+      const index = Number(token.mapToken);
+      const expected = revealed.includes(index) ? candidates[index] : 'mask_id';
+      if (token.mapValue !== expected) fail(scope, `map token b${index}=${token.mapValue}, expected ${expected}`);
+    }
+    if (state.phase >= 2 && !(text.includes('p0, p1 = saved prompt work') || text.includes('p0、p1 = 已存 prompt 工作'))) fail(scope, 'schedule prompt identity missing');
+    if (state.phase === 7 && !(text.includes('5 forwards') || text.includes('5 次前向'))) fail(scope, 'five-forward map total missing');
+    if (state.phase === state.finalPhase) {
+      if (!state.mechanism.some((m) => m.mapOutput === 'complete') || !text.includes('r0.output_ids = [A, EOS]')) fail(scope, 'final map output missing');
+      if (!(text.includes('B and C not appended') || text.includes('B 和 C 未加入'))) fail(scope, 'map skipped-output boundary missing');
+    }
+  } else if (step === 2) {
+    if (state.phase === state.finalPhase) {
+      if (!text.includes('forward_batch.input_ids = [mask_id × 4]')) fail(scope, 'setup current input missing');
+      if (state.mechanism.filter((m) => m.maskInput !== null).length !== 4) fail(scope, 'setup did not produce four mask inputs');
+      for (const value of ['config.py', 'scheduler.py', 'schedule_batch.py', 'forward_batch_info.py', 'flashinfer_backend.py', 'algorithm/low_confidence.py']) {
+        if (!text.includes(value)) fail(scope, `setup module missing ${value}`);
+      }
+    }
+  } else if (step === 3) {
+    if (state.phase === state.finalPhase) {
+      if (!text.includes('4 × (2 + 4) = 24')) fail(scope, 'schedule attention account missing');
+      if (!(text.includes('CACHED KV') || text.includes('缓存 KV')) || !(text.includes('CURRENT BLOCK') || text.includes('当前块'))) fail(scope, 'schedule cached/current identities missing');
+      if (state.mechanism.filter((m) => m.attentionRow !== null).length !== 4) fail(scope, 'schedule did not rebuild four query rows');
+    }
+  } else if (step === 4) {
+    if (!text.includes('r0')) fail(scope, 'decode overview lost request r0');
+    if (state.phase === state.finalPhase) {
+      if (!text.includes('4 + 1 = 5')) fail(scope, 'decode overview forward count missing');
+      if (state.mechanism.filter((m) => m.selection).length !== 4) fail(scope, 'decode overview does not retain four cards');
+      if (!text.includes('b1') || !text.includes('b3')) fail(scope, 'decode overview uses inconsistent position IDs');
+    }
+  } else if (step === 5) {
     if (!text.includes(`${REQUEST} · prefix_len = 2`) || !(text.includes('current input = 4') || text.includes('当前输入 = 4')) || !text.includes('output_ids = []')) {
       fail(scope, `phase ${state.phase} request continuity row missing`);
     }
-  }
-  if (step === 4) {
     for (const value of ['b0', 'b1', 'b2', 'b3']) if (!text.includes(value)) fail(scope, `missing ${value}`);
     if (!(text.includes('vocabulary scores') || text.includes('词表分数'))) fail(scope, 'plain logits definition missing');
     if (state.phase >= 1 && !text.includes('EOS =')) fail(scope, `EOS definition missing at phase ${state.phase}`);
@@ -130,14 +183,20 @@ function checkMechanism(step, state, scope) {
         if (!text.includes(value)) fail(scope, `final candidate value ${value} missing`);
       }
     }
-  } else if (step === 5) {
+  } else if (step === 6) {
+    if (!text.includes(`${REQUEST} · prefix_len = 2`) || !(text.includes('current input = 4') || text.includes('当前输入 = 4')) || !text.includes('output_ids = []')) {
+      fail(scope, `phase ${state.phase} request continuity row missing`);
+    }
     if (!text.includes('ForwardBatch')) fail(scope, 'ForwardBatch / output ownership missing');
     const cards = state.mechanism.filter((m) => m.selection);
     if (state.phase === state.finalPhase) {
       if (cards.length !== 4 || cards.some((m) => m.selection !== 'revealed')) fail(scope, 'not every card revealed in final phase');
       if (!text.includes('b1 → b3 → b0 → b2') || !/A[,、]\s*EOS[,、]\s*B[,、]\s*C/.test(text)) fail(scope, 'final order or completed block missing');
     }
-  } else if (step === 6) {
+  } else if (step === 7) {
+    if (!text.includes(`${REQUEST} · prefix_len = 2`) || !(text.includes('current input = 4') || text.includes('当前输入 = 4')) || !text.includes('output_ids = []')) {
+      fail(scope, `phase ${state.phase} request continuity row missing`);
+    }
     if (state.phase === 0 && !(text.includes('not written by r0') || text.includes('r0 尚未写入'))) fail(scope, 'unwritten initial slot state missing');
     const slots = state.mechanism.filter((m) => m.kv);
     if (slots.length !== 4) fail(scope, `expected four KV slots, got ${slots.length}`);
@@ -145,11 +204,11 @@ function checkMechanism(step, state, scope) {
       if (slots.some((m) => m.kv !== 'v5')) fail(scope, 'final KV values are not v5');
       if (!text.includes('5 × 4 = 20')) fail(scope, '20-update account missing');
     }
-  } else if (step === 7) {
+  } else if (step === 8) {
     if (!text.includes('batch.reqs[0] = r0') || !text.includes('prefix_len = 2') || !text.includes('current input = 4')) {
       fail(scope, `phase ${state.phase} output-processor request identity missing`);
     }
-    const output = state.mechanism.find((m) => m.kind === 'data-request-output')?.text || '';
+    const output = state.mechanism.find((m) => m.requestOutput !== null)?.text || '';
     if (state.phase < 2 && output) fail(scope, 'request output committed too early');
     if (state.phase === 2 && !output.includes('r0.output_ids = [A]')) fail(scope, 'A did not append to r0');
     if ((state.phase === 3 || state.phase === state.finalPhase) && !output.includes('r0.output_ids = [A, EOS]')) fail(scope, 'EOS did not append to r0');
@@ -197,7 +256,7 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
         seen.add(state.phase);
         states.push(state);
         signatures.add(JSON.stringify(state.mechanism));
-        const expectedCounter = `${String(step).padStart(2, '0')} / 07`;
+        const expectedCounter = `${String(step).padStart(2, '0')} / 08`;
         if (state.counter !== expectedCounter) fail(scope, `counter ${state.counter}, expected ${expectedCounter}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} SVG overflow ${JSON.stringify(item)}`);
@@ -315,7 +374,10 @@ try {
       { lang: 'en', width: 1440, height: 900, entry: 'direct', reduced: true },
       { lang: 'zh', width: 390, height: 844, entry: 'direct', reduced: true },
     ];
-    for (const config of configs) await stageEntry(step, config.lang, config.width, config.height, config.entry, !!config.reduced);
+    for (const config of configs) {
+      if (step === 1 && config.entry === 'previous') continue;
+      await stageEntry(step, config.lang, config.width, config.height, config.entry, !!config.reduced);
+    }
     if (!FAST) for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) {
       await deepEntry(step, lang, width, width === 1440 ? 900 : 844);
     }

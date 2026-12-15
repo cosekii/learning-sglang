@@ -1,13 +1,13 @@
-## 第 1 步 · 一个块不是一次前向就能算完
+## 第 1 步 · 一个块经过四道工序
 
-**一句话。** 一个四掩码新块需要四次选择前向和一次最终前向。
+**一句话。** 请求 r0 先准备块，再调度计算，多轮解码后返回输出。
 
 ### 图上是什么
 
-- 四个灰格是掩码位置。每次先把一张卡标成橙色 `selected`，此时输入仍是 `mask_id`；随后卡片变蓝并揭开候选。`selected` 表示已选但尚未写入，`revealed` 表示已经写入，不再参加后续选择。
-- 构造的选择顺序是 p1 → p3 → p0 → p2，与第 5 步相同；卡片仍按位置排列。完整块卡片是四次揭开后的额外最终前向。
-- 总计 `4 + 1 = 5` 次前向。这里数的是模型调用，不是耗时。
-- 底部地图列出后面的对象：掩码输入、attention、置信度、揭开、KV 和提交，后续步骤逐个解释。
+- 四张编号卡给出本章顺序：**准备 → 调度 → 解码 → 输出**。蓝框标出当前工序。块是一起生成的一组位置，掩码是待填的输入空位。
+- 准备产生四个 `mask_id` 输入。调度保留这些输入，同时列出 `p0,p1` 两份已存 prompt 工作；它们只被重读，不是新输入 ID。
+- 解码按构造顺序 b1、b3、b0、b2 每次揭开一个位置。四次选择前向加一次完成前向，共五次模型调用。forward 就是一次模型计算。
+- 输出加入 `A` 和 `EOS`，不加入 `B` 或 `C`。`EOS` 是结束回答的 token。同四个块内格留在图上，输入到输出的链条不会消失。
 
 ### 公式与符号
 
@@ -15,24 +15,24 @@ $$F=B+1$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $B$ | 新块中的掩码位置数 | 本构造例为四个 |
-| $F$ | `LowConfidence` 的前向调用数 | $B$ 次选择前向加一次最终前向 |
+| $B$ | 这个块里的掩码位置数 | 构造请求 r0 为四个 |
+| $F$ | 这个块的前向调用数 | $B$ 次选择调用加一次完成调用 |
 
 ### 代入图上的数
 
 $$F=4+1=5$$
 
-每次选择前向只提交一个位置。第四次后不再剩掩码，算法仍会对完整块做最后一次调用。如果初始掩码更少，选择前向也会更少；本例从四个掩码开始。
+地图与后续详细步骤使用同一组值：四个掩码输入变成 `[A,EOS,B,C]`，而 `r0.output_ids = [A,EOS]`。这些值是构造的，不是实测模型输出或耗时。
 
 ### 背景
 
-`LowConfidence` 在每次选择前检查掩码集合，集合为空就停止选择循环，但最终前向仍然执行。本章只数调用，不比较延迟，也不使用 CAP、threshold decoder 或 draft–verify 算法。
+`LowConfidence` 检查当前掩码集合，每次选择前向替换一个位置，再对完整块做完成前向。随后 `process_batch_result_dllm` 应用 r0 的停止规则，并调用一次 `stream_output`。本步只给地图，后续步骤再讲调度、attention、候选、KV 写入和输出处理。
 
 ### 接下来
 
-第 2 步把四个 mask 输入放到已缓存 prompt 后，展示块局部 position 覆盖规则。
+第 2 步在已缓存 prompt 后准备 r0 的四个掩码输入，并展示块内位置。
 
-来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:67-72`。
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56` 和 `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:55-72,108`。
 
 ## 第 2 步 · 接上一个掩码块
 
@@ -114,11 +114,47 @@ LLaDA2 把 attention 注册为 `AttentionType.ENCODER_ONLY`，所以当前块形
 
 ### 接下来
 
-第 4 步把当前前向的完整 logits 转成每个掩码位置的一个候选 token 和一份置信度。
+第 4 步先总览 r0 的选择与揭开循环和五次前向，第 5 步再细看一次选择前向怎样产生候选。
 
 来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/config.py:5-40`、`python/sglang/srt/dllm/algorithm/__init__.py:10-39`、`python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`、`python/sglang/srt/managers/schedule_batch.py:1286-1296`、`python/sglang/srt/models/llada2.py:485-493` 和 `python/sglang/srt/layers/attention/flashinfer_backend.py:458-498,694-799`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:81-95`。
 
-## 第 4 步 · 每个掩码都有候选和置信度
+## 第 4 步 · 一个块不是一次前向就能算完
+
+**一句话。** R0 的四掩码新块需要四次选择前向和一次完成前向。
+
+### 图上是什么
+
+- 四个灰格是 r0 的掩码位置。每次先把一张卡标成橙色 `selected`，此时输入仍是 `mask_id`；随后卡片变蓝并揭开候选。`selected` 表示已选但尚未写入，`revealed` 表示已经写入，不再参加后续选择。
+- 构造的选择顺序是 b1 → b3 → b0 → b2，与第 6 步相同；卡片仍按位置排列。完整块标记是四次揭开后的额外完成前向。
+- 总计 `4 + 1 = 5` 次前向。这里数的是模型调用，不是耗时。
+- 底部两行指向第 5 步：先给每个掩码一个候选和概率，再每次选择一个掩码。
+
+### 公式与符号
+
+$$F=B+1$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $B$ | 新块中的掩码位置数 | r0 的构造例为四个 |
+| $F$ | `LowConfidence` 的前向调用数 | $B$ 次选择前向加一次完成前向 |
+
+### 代入图上的数
+
+$$F=4+1=5$$
+
+每次选择前向只揭开 r0 当前块的一个位置。第四次后不再剩掩码，算法仍会对完整块做最后一次调用。如果初始掩码更少，选择前向也会更少；本例从四个掩码开始。
+
+### 背景
+
+`LowConfidence` 在每次选择前检查掩码集合，集合为空就停止选择循环，但完成前向仍然执行。本章只数调用，不比较延迟，也不使用 CAP、threshold decoder 或 draft–verify 算法。
+
+### 接下来
+
+第 5 步把当前前向的完整 logits 转成每个掩码位置的一个候选 token 和一份置信度。
+
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:67-72`。
+
+## 第 5 步 · 每个掩码都有候选和置信度
 
 **一句话。** 请求 r0 还没有输出，一次选择前向先给每个掩码算出候选和概率。
 
@@ -138,7 +174,7 @@ $$x_i=\operatorname{argmax}(\mathrm{logits}_i),\qquad p_i=\operatorname{softmax}
 |---|---|---|
 | $\mathrm{prefix\_len}$ | 从当前 extend 输入中去掉的缓存请求 token 数 | 本构造请求为两个 |
 | $N$ | 这次选择前向的 `len(forward_batch.input_ids)` | 四个当前 extend 输入 |
-| $\mathrm{r0.output\_ids}$ | 请求 r0 已提交的输出 | 第 7 步前为空 |
+| $\mathrm{r0.output\_ids}$ | 请求 r0 已提交的输出 | 第 8 步前为空 |
 | $i$ | 一个掩码位置 | 本例的块内位置 `b0` 到 `b3` |
 | $\mathrm{logits}_i$ | 模型在位置 $i$ 对整个词表给出的分数 | 选择前向的 `full_logits` |
 | $x_i$ | 分数最高的候选 token | `LowConfidence` 的 `torch.argmax` |
@@ -162,11 +198,11 @@ $$(x_2,p_2)=(B,0.63),\quad(x_3,p_3)=(C,0.84)$$
 
 ### 接下来
 
-第 5 步用 `topk(..., k=1)` 选出一个掩码位置，把候选写进 r0 当前的 `forward_batch.input_ids`，仍不提交请求输出。
+第 6 步用 `topk(..., k=1)` 选出一个掩码位置，把候选写进 r0 当前的 `forward_batch.input_ids`，仍不提交请求输出。
 
 来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/config.py:16-39`、`python/sglang/srt/dllm/algorithm/__init__.py:31-36`、`python/sglang/srt/dllm/algorithm/low_confidence.py:22-47`、`python/sglang/srt/managers/scheduler.py:1954-1958,2012-2022,2072-2084` 和 `python/sglang/srt/managers/schedule_batch.py:1286-1296`。图上的候选和概率是构造例，不是实测模型输出。
 
-## 第 5 步 · 揭开一个，再重算
+## 第 6 步 · 揭开一个，再重算
 
 **一句话。** 每次选择前向只改 r0 当前的 ForwardBatch，不改已提交输出，然后再重算其余候选。
 
@@ -184,9 +220,9 @@ $$j=\operatorname{argmax}_{i\in M}c_i,\qquad \mathrm{input\_ids}[j]\leftarrow x_
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $M$ | 仍含 `mask_id` 的位置 | 每次选择前从 `input_ids` 重新计算 |
-| $c_i$ | 位置 $i$ 的置信度 | 第 4 步；非掩码位置为 $-\infty$ |
+| $c_i$ | 位置 $i$ 的置信度 | 第 5 步；非掩码位置为 $-\infty$ |
 | $j$ | 本次选中的一个位置 | `torch.topk(confidence, k=1)` |
-| $x_j$ | 写入位置 $j$ 的候选 | 本次前向在第 4 步的 `argmax` 结果 |
+| $x_j$ | 写入位置 $j$ 的候选 | 本次前向在第 5 步的 `argmax` 结果 |
 
 ### 代入图上的数
 
@@ -196,7 +232,7 @@ $$j=\operatorname{argmax}_{i\in M}c_i,\qquad \mathrm{input\_ids}[j]\leftarrow x_
 - 第 4 次选择 b2，写入 `B`，置信度 0.63。
 - 这些前向期间，`r0.output_ids` 始终为空。
 
-仍被掩码的 b2 在四次构造前向中依次变为 `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`。实现每次替换后都重算 `full_logits`、候选和置信度，不是把第 4 步的四个概率排序后按固定顺序走完。
+仍被掩码的 b2 在四次构造前向中依次变为 `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`。实现每次替换后都重算 `full_logits`、候选和置信度，不是把第 5 步的四个概率排序后按固定顺序走完。
 
 ### 背景
 
@@ -204,17 +240,17 @@ $$j=\operatorname{argmax}_{i\in M}c_i,\qquad \mathrm{input\_ids}[j]\leftarrow x_
 
 ### 接下来
 
-第 6 步跟随重复前向进入 KV cache：同样四个 `out_cache_loc` 槽接收新值，不是每次前向再分配四个新槽。
+第 7 步跟随重复前向进入 KV cache：同样四个 `out_cache_loc` 槽接收新值，不是每次前向再分配四个新槽。
 
 来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56` 和 `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`。逐次胜出位置与概率是本例的构造值。
 
-## 第 6 步 · 重写同一组 KV 槽
+## 第 7 步 · 重写同一组 KV 槽
 
 **一句话。** 在 CUDA 加 bf16 的 fused-RoPE 路径上，每层 attention 都在每次前向替换同样四个块位置里的 K 和 V。
 
 ### 图上是什么
 
-- `s0` 到 `s3` 是一层 attention 中当前块的四个 `out_cache_loc` 条目。`b0` 到 `b3` 与第 4、5 步的块内位置一一对应。每层 attention 都有自己的 K/V 缓冲区。
+- `s0` 到 `s3` 是一层 attention 中当前块的四个 `out_cache_loc` 条目。`b0` 到 `b3` 与第 5、6 步的块内位置一一对应。每层 attention 都有自己的 K/V 缓冲区。
 - 请求行保持 `r0 · prefix_len = 2 · current input = 4 · output_ids = []`。KV 更新完成的是迭代 ForwardBatch 的工作，还没有提交请求输出。
 - 灰色破折号表示 r0 尚未写入这些槽，不断言里面有上个请求的旧值。随后数值依次变成 `v1`、`v2`、`v3`、`v4`、`v5`。桌面卡片写着 `K and V together`，手机顶部说明同一件事。每个数值标签都同时覆盖 K 和 V，不是两次独立分配。
 - 橙卡表示选择前向，蓝卡表示最终前向。位置清单不变，也不增长。
@@ -226,7 +262,7 @@ $$U=F\times B,\qquad L=B$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $F$ | 这个块的前向调用数 | 第 1 步：四次选择前向加一次最终前向 |
+| $F$ | 这个块的前向调用数 | 第 4 步：四次选择前向加一次完成前向 |
 | $B$ | 当前块的 K/V 位置数 | 四个 `out_cache_loc` 条目 |
 | $U$ | 每层 attention 的位置更新次数，K 和 V 合并计数 | 该层每次前向更新每个位置一次 |
 | $L$ | 每层 attention 在全部前向后使用的不同位置数 | 该层仍然只有同样四个条目 |
@@ -243,11 +279,11 @@ $$U=5\times4=20,\qquad L=4$$
 
 ### 接下来
 
-第 7 步使用最终前向的 `next_token_ids = forward_batch.input_ids[start:]`，跟随整个块经过输出处理和 EOS 停止。
+第 8 步使用最终前向的 `next_token_ids = forward_batch.input_ids[start:]`，跟随整个块经过输出处理和 EOS 停止。
 
 来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-55`、`python/sglang/srt/models/llada2.py:519-546`、`python/sglang/srt/models/utils.py:29-56` 和 `python/sglang/srt/layers/rotary_embedding.py:317-339`。
 
-## 第 7 步 · 提交整个块，直到 EOS
+## 第 8 步 · 提交整个块，直到 EOS
 
 **一句话。** 输出处理把四个返回 ID 对回 r0，加入 `A` 和 `EOS` 后停止，再把 r0 的结果发送一次。
 
@@ -280,7 +316,7 @@ $$K=e+1,\qquad S=B-K$$
 $$\mathrm{prefix\_len}=2,\qquad N=4,\qquad M=4,\qquad \mathrm{start}=0$$
 $$K=1+1=2,\qquad S=4-2=2,\qquad \mathrm{finished\_len}=2$$
 
-循环先加入 `A`，再加入 `EOS`。虽然最终前向返回了四个 ID，第 6 步也写了完整块的 KV，循环仍不会到达 `B` 或 `C`。
+循环先加入 `A`，再加入 `EOS`。虽然最终前向返回了四个 ID，第 7 步也写了完整块的 KV，循环仍不会到达 `B` 或 `C`。
 
 ### 图外推导
 

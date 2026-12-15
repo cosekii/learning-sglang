@@ -75,7 +75,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 30 | [Two stages, four microbatches](ml-sys/30-pipeline-microbatches.md) | 8 |
 | ml-sys | 31 | [One deployment, several parallel layouts](ml-sys/31-combined-parallelism.md) | 7 |
 | ml-sys | 32 | [Copies and places for busy experts](ml-sys/32-expert-load-balancing.md) | 5 |
-| ml-sys | 33 | [A diffusion block through chunked prefill](ml-sys/33-block-diffusion.md) | 7 |
+| ml-sys | 33 | [A diffusion block through chunked prefill](ml-sys/33-block-diffusion.md) | 8 |
 | ml-sys | 34 | [When trimming moves the KV prefix](ml-sys/34-context-trimming.md) | 6 |
 | ml-sys | 36 | [Staleness-aware rollout](ml-sys/36-staleness-aware-rollout.md) | 7 |
 | voxt | 01 | [The journey of one sentence](voxt/one-dictation.md) | 7 |

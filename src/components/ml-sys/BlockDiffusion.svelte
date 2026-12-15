@@ -10,19 +10,19 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: `Each pass selects one mask, then reveals its candidate. ${C.selectionPasses} selection passes plus a final pass make ${C.forwards} forwards.`,
-    captionZh: `每次先选一个掩码，再揭开它的候选。${C.selectionPasses} 次选择加 ${C.finalPasses} 次完成前向，共 ${C.forwards} 次。`,
-    title: 'A block is not a one-pass shortcut', titleZh: '一个块不是一次前向就能算完',
-    mobileTitle: '4 + 1 forwards', mobileTitleZh: '4 + 1 次前向',
-    foot: 'LowConfidence · fresh block · call count, not time · no CAP or threshold decoder.',
-    footZh: 'LowConfidence · 四掩码新块 · 调用数，不是耗时 · 不用 CAP 或 threshold decoder。',
-    mobileFoot: 'Fresh 4-mask block · call count, not time.', mobileFootZh: '四掩码新块 · 调用数，不是耗时。',
-    phaseCount: 11, desktopH: 650, phoneH: 820,
+    caption: `Generate one block at a time. Several selection passes fill its masks before output.`,
+    captionZh: `每次生成一个块。块里多轮选择掩码，填好后才返回输出。`,
+    title: 'One block through four jobs', titleZh: '一个块经过四道工序',
+    mobileTitle: 'One block, four jobs', mobileTitleZh: '一个块，四道工序',
+    foot: 'Constructed r0 · chapter map · each job is expanded on Steps 2–8.',
+    footZh: '构造请求 r0 · 本章地图 · 第 2–8 步逐道工序展开。',
+    mobileFoot: 'Constructed r0 · chapter map.', mobileFootZh: '构造请求 r0 · 本章地图。',
+    phaseCount: 9, desktopH: 650, phoneH: 256,
   }, {
     caption: `The request keeps p0, p1 and four masks. This forward receives only the masks, using block-local positions 0–3.`,
     captionZh: `请求记录保留 p0、p1 和 4 个掩码。这次前向只接收掩码，块内位置是 0–3。`,
     title: 'Append one masked block', titleZh: '接上一个掩码块',
-    mobileTitle: 'Append 4 masks · constructed', mobileTitleZh: '构造 · 接上 4 个掩码',
+    mobileTitle: 'Append 4 masks', mobileTitleZh: '接上 4 个掩码',
     foot: 'Constructed block_size = 4 · cached-prefix example · uncached first-chunk splitting not expanded.',
     footZh: '构造 block_size = 4 · 已缓存前缀例 · 未展开首次未缓存分块。',
     mobileFoot: '', mobileFootZh: '',
@@ -31,11 +31,20 @@
     caption: `Each forward recomputes only the current block. Cached prompt KV is reread, not reinjected as token IDs.`,
     captionZh: `每次前向只重算当前块。缓存 prompt KV 会重新读取，prompt ID 不会重新拼进输入。`,
     title: 'Recompute the block, reread cached KV', titleZh: '重算当前块，重读缓存 KV',
-    mobileTitle: 'Block compute + KV reread', mobileTitleZh: '重算块 + 重读 KV',
+    mobileTitle: 'Block + cached KV', mobileTitleZh: '重算块 + 重读 KV',
     foot: 'Pinned LowConfidence · schedule scope in the deep dive.',
     footZh: '固定 LowConfidence · 版本范围见深入讲解。',
     mobileFoot: 'Schedule scope: deep dive.', mobileFootZh: '版本范围见深入讲解。',
     phaseCount: 12, desktopH: 720, phoneH: 264,
+  }, {
+    caption: `Each pass selects one mask, then reveals its candidate. ${C.selectionPasses} selection passes plus a final pass make ${C.forwards} forwards.`,
+    captionZh: `每次先选一个掩码，再揭开它的候选。${C.selectionPasses} 次选择加 ${C.finalPasses} 次完成前向，共 ${C.forwards} 次。`,
+    title: 'A block is not a one-pass shortcut', titleZh: '一个块不是一次前向就能算完',
+    mobileTitle: '4 + 1 forwards', mobileTitleZh: '4 + 1 次前向',
+    foot: 'LowConfidence · fresh r0 block · call count, not time.',
+    footZh: 'LowConfidence · r0 的四掩码新块 · 调用数，不是耗时。',
+    mobileFoot: 'Fresh r0 block · call count, not time.', mobileFootZh: 'r0 的四掩码新块 · 调用数，不是耗时。',
+    phaseCount: 11, desktopH: 650, phoneH: 264,
   }, {
     caption: `One forward gives every masked position a candidate and its probability. These four rows are constructed.`,
     captionZh: `一次前向给每个掩码位置一个候选 token 和概率。这四行是构造值。`,
@@ -94,7 +103,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2, 3, 4, 5, 6].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3, 4, 5, 6, 7].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -123,36 +132,96 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion && repeats(step) && (!phone || step < 3)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
-      <text x={phone ? 18 : 30} y={phone ? step >= 3 ? 18 : (step === 1 || step === 2) ? 22 : 30 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? step === 0 || step >= 3 ? 18 : (step === 1 || step === 2) ? 22 : 30 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
 
       {#if step === 0}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('1 pass = select, then reveal', '每次先选，再揭开') : t('LowConfidence = select one mask, then reveal its candidate', 'LowConfidence = 每次选一个掩码，再揭开它的候选')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('selected = chosen, not written', 'selected = 已选，尚未写入') : t('selected = chosen, not written · revealed = written, no longer a candidate', 'selected = 已选尚未写入 · revealed = 已写入，退出后续选择')}</text>
-        {#if phone}<text x="18" y="110" class="small">{t('revealed = written · leaves later choices', 'revealed = 已写入 · 退出后续选择')}</text>{/if}
-        <text x={phone ? 18 : 30} y={phone ? 134 : 114} class="tiny"><tspan fill="var(--muted)">■</tspan> {t('mask', '掩码')} <tspan fill="var(--gen)">■</tspan> {t('selected', '已选')} <tspan fill="var(--accent)">■</tspan> {t('revealed', '已揭开')}</text>
+        {@const mapStage = phase === 0 ? -1 : phase === 1 ? 0 : phase === 2 ? 1 : phase < 8 ? 2 : 3}
+        <text x={phone ? 18 : 30} y={phone ? 38 : 58} class="label">{t('r0 = one request · block = positions made together', 'r0 = 一个请求 · block = 一起生成的一组位置')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 56 : 86} class="small">{t('mask = blank input · forward = one model calculation', 'mask = 待填的输入空位 · forward = 一次模型计算')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 72 : 112} class="tiny">{phone ? t('EOS = end token · decode = fill masks', 'EOS = 结束 token · decode = 填满掩码') : t('EOS = end token · decode = fill masks over several forwards', 'EOS = 结束 token · decode = 多轮前向填满掩码')}</text>
+        {#each [
+          { name: 'SETUP', nameZh: '准备', detail: t('4 mask inputs', '4 个掩码输入'), more: t('one new block', '一个新块'), phoneDetail: t('4 mask inputs', '4 个掩码输入') },
+          { name: 'SCHEDULE', nameZh: '调度', detail: t('new block + saved work', '新块 + 已存工作'), more: t('prompt work is reread', '重读 prompt 工作'), phoneDetail: t('block + saved work', '新块 + 已存工作') },
+          { name: 'DECODE', nameZh: '解码', detail: t('4 selection forwards', '4 次选择前向'), more: t('+ 1 final forward', '+ 1 次完成前向'), phoneDetail: t('4 selects + final', '4 次选择 + 完成') },
+          { name: 'OUTPUT', nameZh: '输出', detail: t('append until EOS', '加入到 EOS'), more: t('stream once', '发送一次'), phoneDetail: t('stop at EOS · send', '停在 EOS · 发送') },
+        ] as item, index}
+          {@const state = index < mapStage ? 'done' : index === mapStage ? 'current' : 'waiting'}
+          {@const x = phone ? 18 + (index % 2) * 138 : 30 + index * 170}
+          {@const y = phone ? 82 + Math.floor(index / 2) * 46 : 140}
+          <g data-map-stage={item.name} data-map-state={state}>
+            <rect {x} {y} width={phone ? 126 : 150} height={phone ? 40 : 120} rx="7" fill={state === 'current' ? 'var(--accent-soft)' : 'var(--panel)'} stroke={state === 'current' ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + (phone ? 7 : 12)} y={y + (phone ? 13 : 27)} class="tiny strong">{index + 1} · {$lang === 'zh' ? item.nameZh : item.name}</text>
+            {#if phone}
+              <text x={x + 7} y={y + 29} class="tiny">{item.phoneDetail}</text>
+            {:else}
+              <text x={x + 12} y={y + 59} class="tiny">{item.detail}</text>
+              <text x={x + 12} y={y + 88} class="tiny">{item.more}</text>
+            {/if}
+          </g>
+        {/each}
+        {#if phase >= 2}
+          <text x={phone ? 18 : W / 2} y={phone ? 178 : 318} text-anchor={phone ? undefined : 'middle'} class="tiny">{t('p0, p1 = saved prompt work · reread, not new input', 'p0、p1 = 已存 prompt 工作 · 只重读，不是新输入')}</text>
+        {/if}
+        {#if phase === 0}
+          <text x={W / 2} y={phone ? 206 : 405} text-anchor="middle" class="small strong">{t('r0 · no block yet', 'r0 · 还没有新块')}</text>
+        {:else}
+          {#each D.positions as index}
+            {@const revealed = phase >= 3 && U.slice(0, phase - 2).includes(index)}
+            {@const x = phone ? 18 + index * 68 : 60 + index * 150}
+            {@const y = phone ? 186 : 350}
+            <g data-map-token={index} data-map-value={revealed ? D.candidateTokens[index] : 'mask_id'}>
+              <rect {x} {y} width={phone ? 60 : 120} height={phone ? 36 : 100} rx="7" fill={revealed ? 'var(--accent-soft)' : 'var(--panel)'} stroke={revealed ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={revealed ? undefined : '4 3'} />
+              <text x={x + (phone ? 30 : 60)} y={y + (phone ? 12 : 28)} text-anchor="middle" class="tiny strong">b{index}</text>
+              <text x={x + (phone ? 30 : 60)} y={y + (phone ? 29 : 68)} text-anchor="middle" class="result">{revealed ? D.candidateTokens[index] : 'mask_id'}</text>
+              {#if !phone}<text x={x + 60} y={y + 88} text-anchor="middle" class="tiny">{phase === 8 ? index <= D.eosIndex ? t('appended', '已加入') : t('not appended', '未加入') : revealed ? t('revealed', '已揭开') : t('waiting', '等待')}</text>{/if}
+            </g>
+          {/each}
+        {/if}
+        <text data-map-output={phase === 8 ? 'complete' : undefined} x={W / 2} y={phone ? 230 : 500} text-anchor="middle" class="small strong">
+          {phase === 0 ? t('START · r0 needs a new block', '开始 · r0 需要一个新块')
+            : phase === 1 ? t('SETUP · four mask inputs are ready', '准备 · 四个掩码输入就绪')
+            : phase === 2 ? t('SCHEDULE · compute four masks and reread saved work', '调度 · 计算四个掩码，重读已存工作')
+            : phase < 7 ? t(`DECODE ${phase - 2} / 4 · reveal b${U[phase - 3]} = ${D.candidateTokens[U[phase - 3]]}`, `解码 ${phase - 2} / 4 · 揭开 b${U[phase - 3]} = ${D.candidateTokens[U[phase - 3]]}`)
+            : phase === 7 ? t('DECODE · 4 selection + 1 final = 5 forwards', '解码 · 4 次选择 + 1 次完成 = 5 次前向')
+            : t('r0.output_ids = [A, EOS] · B and C not appended', 'r0.output_ids = [A, EOS] · B 和 C 未加入')}
+        </text>
+        {#if !phone}
+          <text x={W / 2} y="555" text-anchor="middle" class="result">SETUP → SCHEDULE → DECODE → OUTPUT</text>
+          <text x={W / 2} y="600" text-anchor="middle" class="small">{t('One block at a time · several selections fill each block', '每次一个块 · 多轮选择填满每个块')}</text>
+        {/if}
+      {/if}
+
+      {#if step === 3}
+        <text x={phone ? 18 : 30} y={phone ? 36 : 58} class="label">{phone ? t('r0 · 1 pass = select, then reveal', 'r0 · 每次先选，再揭开') : t('r0 · LowConfidence = select one mask, then reveal its candidate', 'r0 · LowConfidence = 每次选一个掩码，再揭开它的候选')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 54 : 86} class="small">{phone ? t('selected = chosen, not written', 'selected = 已选，尚未写入') : t('selected = chosen, not written · revealed = written, no longer a candidate', 'selected = 已选尚未写入 · revealed = 已写入，退出后续选择')}</text>
+        {#if phone}<text x="18" y="70" class="small">{t('revealed = written · leaves later choices', 'revealed = 已写入 · 退出后续选择')}</text>{/if}
+        <text x={phone ? 18 : 30} y={phone ? 86 : 114} class="tiny"><tspan fill="var(--muted)">■</tspan> {t('mask', '掩码')} <tspan fill="var(--gen)">■</tspan> {t('selected', '已选')} <tspan fill="var(--accent)">■</tspan> {t('revealed', '已揭开')}</text>
         {#each D.positions as index}
           {@const rank = U.indexOf(index)}
           {@const selected = phase === rank * 2 + 1}
           {@const revealed = phase >= rank * 2 + 2}
-          {@const x = phone ? 30 + (index % 2) * 130 : 60 + index * 150}
-          {@const y = phone ? 150 + Math.floor(index / 2) * 130 : 160}
+          {@const x = phone ? 18 + (index % 2) * 138 : 60 + index * 150}
+          {@const y = phone ? 96 + Math.floor(index / 2) * 46 : 160}
           <g data-mask-position={index} data-selected-position={selected ? index : undefined} data-revealed-position={revealed ? index : undefined}>
-            <rect data-selection-card={index} data-selection-state={selected ? 'selected' : revealed ? 'revealed' : 'masked'} {x} {y} width={phone ? 110 : 120} height="104" rx="8" fill={selected ? 'var(--gen-soft)' : revealed ? 'var(--accent-soft)' : 'var(--panel)'} stroke={selected ? 'var(--gen)' : revealed ? 'var(--accent)' : 'var(--line)'} />
-            <text x={x + (phone ? 55 : 60)} y={y + 27} text-anchor="middle" class="small strong">p{index}</text>
-            <text x={x + (phone ? 55 : 60)} y={y + 57} text-anchor="middle" class="result">{revealed ? D.candidateTokens[index] : 'mask_id'}</text>
-            <text data-candidate-state={selected ? 'selected' : revealed ? 'out' : 'in'} x={x + (phone ? 55 : 60)} y={y + 84} text-anchor="middle" class="tiny">{selected ? phone ? t(`selected: ${D.candidateTokens[index]}`, `已选：${D.candidateTokens[index]}`) : t(`selected: ${D.candidateTokens[index]} · not written`, `已选：${D.candidateTokens[index]} · 尚未写入`) : revealed ? t(`revealed · pass ${rank + 1}`, `已揭开 · 第 ${rank + 1} 次`) : t('waiting', '等待')}</text>
+            <rect data-selection-card={index} data-selection-state={selected ? 'selected' : revealed ? 'revealed' : 'masked'} {x} {y} width={phone ? 126 : 120} height={phone ? 40 : 104} rx="8" fill={selected ? 'var(--gen-soft)' : revealed ? 'var(--accent-soft)' : 'var(--panel)'} stroke={selected ? 'var(--gen)' : revealed ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + (phone ? 63 : 60)} y={y + (phone ? 11 : 27)} text-anchor="middle" class="small strong">b{index}</text>
+            <text x={x + (phone ? 63 : 60)} y={y + (phone ? 29 : 57)} text-anchor="middle" class="result">{revealed ? D.candidateTokens[index] : 'mask_id'}</text>
+            {#if !phone}<text data-candidate-state={selected ? 'selected' : revealed ? 'out' : 'in'} x={x + 60} y={y + 84} text-anchor="middle" class="tiny">{selected ? t(`selected: ${D.candidateTokens[index]} · not written`, `已选：${D.candidateTokens[index]} · 尚未写入`) : revealed ? t(`revealed · pass ${rank + 1}`, `已揭开 · 第 ${rank + 1} 次`) : t('waiting', '等待')}</text>{/if}
           </g>
         {/each}
         <g opacity={phase >= 9 ? 1 : 0} class="reveal">
-          <rect data-final-forward x={phone ? 30 : 180} y={phone ? 440 : 340} width={phone ? 240 : 360} height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={W / 2} y={phone ? 475 : 375} text-anchor="middle" class="small strong">{t('final forward · completed block', '最终前向 · 完整块')}</text>
-          <text x={W / 2} y={phone ? 498 : 398} text-anchor="middle" class="tiny">{t('runs after every mask is replaced', '所有掩码都被替换后运行')}</text>
-          <text data-forward-count x={W / 2} y={phone ? 565 : 470} text-anchor="middle" class="result">{C.selectionPasses} + {C.finalPasses} = {C.forwards} {t('forwards', '次前向')}</text>
+          {#if phone}
+            <text data-final-forward x={W / 2} y="194" text-anchor="middle" class="small strong">{t('final forward · completed block', '最终前向 · 完整块')}</text>
+          {:else}
+            <rect data-final-forward x="180" y="340" width="360" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={W / 2} y="375" text-anchor="middle" class="small strong">{t('final forward · completed block', '最终前向 · 完整块')}</text>
+            <text x={W / 2} y="398" text-anchor="middle" class="tiny">{t('runs after every mask is replaced', '所有掩码都被替换后运行')}</text>
+          {/if}
+          <text data-forward-count x={W / 2} y={phone ? 218 : 470} text-anchor="middle" class="result">{C.selectionPasses} + {C.finalPasses} = {C.forwards} {t('forwards', '次前向')}</text>
         </g>
         <g opacity={phase >= 10 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 650 : 535} text-anchor="middle" class="small">{t('NEXT · masked input → attention → confidence', '接下来 · 掩码输入 → attention → 置信度')}</text>
-          <text x={W / 2} y={phone ? 680 : 565} text-anchor="middle" class="small">{t('unmask → same KV slots → block commit', '揭开 → 同一组 KV 槽 → 提交整个块')}</text>
-          <text x={W / 2} y={phone ? 730 : 605} text-anchor="middle" class="tiny">{t('First: put four masks after a cached prompt.', '先把四个掩码放到已缓存 prompt 后。')}</text>
+          <text x={W / 2} y={phone ? 240 : 535} text-anchor="middle" class="small">{t('NEXT · give every mask a candidate and probability', '接下来 · 给每个掩码一个候选和概率')}</text>
+          {#if !phone}<text x={W / 2} y="565" text-anchor="middle" class="small">{t('Then choose one mask at a time.', '然后每次选择一个掩码。')}</text>{/if}
         </g>
       {/if}
 
@@ -288,7 +357,7 @@
         {/if}
       {/if}
 
-      {#if step === 3}
+      {#if step === 4}
         <text data-request-record data-forward-batch="current-input-4" x={phone ? 18 : 30} y={phone ? 38 : 58} class="label">{D.requestId} · prefix_len = {C.prefixLen} · {t('current input', '当前输入')} = {C.currentInputIds} · output_ids = []</text>
         {#if phone}
           <text x="18" y="56" class="small">{t('logits = vocabulary scores', 'logits = 词表分数')}</text>
@@ -336,7 +405,7 @@
         {/if}
       {/if}
 
-      {#if step === 4}
+      {#if step === 5}
         <text x={phone ? 18 : 30} y={phone ? 38 : 58} class="label">{t('topk(confidence, k=1) = select one current mask', 'topk(confidence, k=1) = 选一个当前掩码')}</text>
         <text data-request-record x={phone ? 18 : 30} y={phone ? 56 : 86} class="small">{D.requestId} · prefix_len = {C.prefixLen} · {t('current input', '当前输入')} = {C.currentInputIds} · output_ids = []</text>
         <text data-forward-batch="not-committed" x={phone ? 18 : 30} y={phone ? 74 : 110} class="tiny">{phone ? t('current ForwardBatch · not output_ids', '当前 ForwardBatch · 不是 output_ids') : t('These cards are r0’s current ForwardBatch; nothing is committed yet.', '这些卡片是 r0 的当前 ForwardBatch，还没有提交输出。')}</text>
@@ -400,7 +469,7 @@
         {/if}
       {/if}
 
-      {#if step === 5}
+      {#if step === 6}
         <text x={phone ? 18 : 30} y={phone ? 38 : 58} class="label">{phone ? t('KV slots = cache locations for K and V', 'KV 槽 = 存放 K 和 V 的缓存位置') : t('KV slots = cache locations for the current block’s keys and values', 'KV 槽 = 存放当前块 key 和 value 的缓存位置')}</text>
         <text x={phone ? 18 : 30} y={phone ? 56 : 86} class="small">{phone ? t('out_cache_loc = [s0…s3] · unchanged', 'out_cache_loc = [s0…s3] · 不变') : t('out_cache_loc = [s0, s1, s2, s3] · same on every forward', 'out_cache_loc = [s0, s1, s2, s3] · 每次前向都相同')}</text>
         <text data-request-record x={phone ? 18 : 30} y={phone ? 74 : 580} class="tiny">{D.requestId} · prefix_len = {C.prefixLen} · {t('current input', '当前输入')} = {C.currentInputIds} · output_ids = []</text>
@@ -436,7 +505,7 @@
         {/if}
       {/if}
 
-      {#if step === 6}
+      {#if step === 7}
         <text x={phone ? 18 : 30} y={phone ? 36 : 58} class="label">start = {C.currentInputIds} current input IDs − {D.blockSize} masks = {C.blockStart}</text>
         <text x={phone ? 18 : 30} y={phone ? 52 : 86} class="small">{phone ? t('commit = append + stop · ignore_eos = false', '提交 = 加入并检查停止 · ignore_eos = false') : t('commit = append each ID to output_ids and check for a stop', '提交 = 把每个 ID 加入 output_ids，并检查是否停止')}</text>
         {#if phone}

@@ -1,13 +1,13 @@
-## Step 1 · A block is not a one-pass shortcut
+## Step 1 · One block through four jobs
 
-**One sentence.** A fresh four-mask block needs four selection forwards and one final forward.
+**One sentence.** Request r0 sets up a block, schedules its computation, decodes it over several forwards, then returns output.
 
 ### On the stage
 
-- Four grey cards are the masked positions. Each pass first gives one card an orange `selected` outline while its input is still `mask_id`, then turns it blue and reveals its candidate. `selected` means chosen but not written yet; `revealed` means written and no longer available to later selections.
-- The constructed pass order is p1 → p3 → p0 → p2, shared with Step 5; the cards stay in position order. The completed-block card is the additional final forward after all four reveals.
-- The total is `4 + 1 = 5` forwards. These are model calls, not elapsed time.
-- The bottom map names the remaining objects: masked input, attention, confidence, unmasking, KV and commit. Later steps explain each one.
+- The four numbered cards give the chapter's order: **setup → schedule → decode → output**. The blue border marks the current job. A block means positions generated together, and a mask is a blank input placeholder.
+- Setup creates four `mask_id` inputs. Schedule keeps those inputs while adding `p0,p1` as saved prompt work to reread, not as new input IDs.
+- Decode reveals one position per selection in the constructed order b1, b3, b0, b2. Four selection forwards plus the final forward make five model calls. A forward means one model calculation.
+- Output appends `A` and `EOS`, not `B` or `C`. `EOS` is the token that ends the response. The same four block cells remain visible so the input-to-output chain does not disappear.
 
 ### Formula and symbols
 
@@ -15,24 +15,24 @@ $$F=B+1$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $B$ | Masked positions in a fresh block | Four in this constructed example |
-| $F$ | Forward calls made by `LowConfidence` | $B$ selection passes plus one final pass |
+| $B$ | Masked positions in this block | Four in the constructed request r0 |
+| $F$ | Forward calls in this block | $B$ selection calls plus one final call |
 
 ### The numbers on the stage
 
 $$F=4+1=5$$
 
-Every selection pass commits exactly one position. After the fourth selection pass, no mask remains, and the algorithm makes the final completed-block call. A block with fewer masks would make fewer selection passes; this example starts with all four.
+The map shows the same values as the detailed steps: four mask inputs become `[A,EOS,B,C]`, while `r0.output_ids = [A,EOS]`. These are constructed values, not measured model output or elapsed time.
 
 ### Background
 
-`LowConfidence` checks the mask set before each selection pass and stops when it is empty. The final pass still runs. This chapter counts calls only. It does not compare latency or use CAP, threshold decoding or a draft–verify algorithm.
+`LowConfidence` loops over the current mask set, replacing one position per selection forward before the final completed-block call. `process_batch_result_dllm` then applies r0's stop rules and calls `stream_output` once. This step is only the map. Later steps explain the scheduler, attention, candidates, KV writes and output processor.
 
 ### Next
 
-Step 2 puts the four mask inputs after a cached prompt and shows the block-local position override.
+Step 2 sets up r0's four mask inputs after the cached prompt and shows their block-local positions.
 
-Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:67-72`.
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56` and `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:55-72,108`.
 
 ## Step 2 · Append one masked block
 
@@ -114,11 +114,47 @@ At this commit, `DllmConfig` carries `algorithm`, `block_size` and `mask_id`, an
 
 ### Next
 
-Step 4 turns the current forward's full logits into one candidate token and one confidence value per masked position.
+Step 4 previews r0's choose-and-reveal loop and its five forwards. Step 5 then details the candidates from one selection forward.
 
 Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/config.py:5-40`, `python/sglang/srt/dllm/algorithm/__init__.py:10-39`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`, `python/sglang/srt/managers/schedule_batch.py:1286-1296`, `python/sglang/srt/models/llada2.py:485-493`, and `python/sglang/srt/layers/attention/flashinfer_backend.py:458-498,694-799`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:81-95`.
 
-## Step 4 · A candidate and confidence for every mask
+## Step 4 · A block is not a one-pass shortcut
+
+**One sentence.** R0's fresh four-mask block needs four selection forwards and one final forward.
+
+### On the stage
+
+- Four grey cards are r0's masked positions. Each pass first gives one card an orange `selected` outline while its input is still `mask_id`, then turns it blue and reveals its candidate. `selected` means chosen but not written yet; `revealed` means written and no longer available to later selections.
+- The constructed pass order is b1 → b3 → b0 → b2, shared with Step 6; the cards stay in position order. The completed-block marker is the additional final forward after all four reveals.
+- The total is `4 + 1 = 5` forwards. These are model calls, not elapsed time.
+- The bottom lines point to Step 5's candidate and probability for every mask, then the one-mask-at-a-time choice.
+
+### Formula and symbols
+
+$$F=B+1$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $B$ | Masked positions in a fresh block | Four in r0's constructed example |
+| $F$ | Forward calls made by `LowConfidence` | $B$ selection passes plus one final pass |
+
+### The numbers on the stage
+
+$$F=4+1=5$$
+
+Every selection pass reveals exactly one position in r0's current block. After the fourth selection pass, no mask remains, and the algorithm makes the final completed-block call. A block with fewer masks would make fewer selection passes; this example starts with all four.
+
+### Background
+
+`LowConfidence` checks the mask set before each selection pass and stops when it is empty. The final pass still runs. This chapter counts calls only. It does not compare latency or use CAP, threshold decoding or a draft–verify algorithm.
+
+### Next
+
+Step 5 turns the current forward's full logits into one candidate token and one confidence value per masked position.
+
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:67-72`.
+
+## Step 5 · A candidate and confidence for every mask
 
 **One sentence.** Request r0 stays unfinished while one selection forward produces a candidate and its probability at every mask.
 
@@ -138,7 +174,7 @@ $$x_i=\operatorname{argmax}(\mathrm{logits}_i),\qquad p_i=\operatorname{softmax}
 |---|---|---|
 | $\mathrm{prefix\_len}$ | Cached request tokens removed from the current extend input | Two in this constructed request |
 | $N$ | `len(forward_batch.input_ids)` for this selection forward | Four current extend inputs |
-| $\mathrm{r0.output\_ids}$ | Committed output owned by request r0 | Empty until Step 7 |
+| $\mathrm{r0.output\_ids}$ | Committed output owned by request r0 | Empty until Step 8 |
 | $i$ | One masked position | Block positions `b0` through `b3` in this example |
 | $\mathrm{logits}_i$ | The model's vocabulary scores at position $i$ | `full_logits` from the selection forward |
 | $x_i$ | The highest-scoring candidate token | `torch.argmax` in `LowConfidence` |
@@ -162,11 +198,11 @@ The minimum configuration for this constructed path is `LLaDA2MoeModelLM`, `dllm
 
 ### Next
 
-Step 5 chooses one masked position with `topk(..., k=1)` and writes its candidate into r0's current `forward_batch.input_ids`, still without committing request output.
+Step 6 chooses one masked position with `topk(..., k=1)` and writes its candidate into r0's current `forward_batch.input_ids`, still without committing request output.
 
 Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/config.py:16-39`, `python/sglang/srt/dllm/algorithm/__init__.py:31-36`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-47`, `python/sglang/srt/managers/scheduler.py:1954-1958,2012-2022,2072-2084`, and `python/sglang/srt/managers/schedule_batch.py:1286-1296`. The displayed candidates and probabilities are a constructed example, not measured model output.
 
-## Step 5 · Unmask one, then recompute
+## Step 6 · Unmask one, then recompute
 
 **One sentence.** Each selection pass changes r0's current ForwardBatch, not its committed output, then recomputes the remaining candidates.
 
@@ -184,9 +220,9 @@ $$j=\operatorname{argmax}_{i\in M}c_i,\qquad \mathrm{input\_ids}[j]\leftarrow x_
 | Symbol | Meaning | Source |
 |---|---|---|
 | $M$ | Positions that still contain `mask_id` | Recomputed from `input_ids` before each selection |
-| $c_i$ | Confidence at position $i$ | Step 4; non-mask positions receive $-\infty$ |
+| $c_i$ | Confidence at position $i$ | Step 5; non-mask positions receive $-\infty$ |
 | $j$ | The one selected position | `torch.topk(confidence, k=1)` |
-| $x_j$ | Candidate written into position $j$ | Step 4's `argmax` result for this forward |
+| $x_j$ | Candidate written into position $j$ | Step 5's `argmax` result for this forward |
 
 ### The numbers on the stage
 
@@ -196,7 +232,7 @@ $$j=\operatorname{argmax}_{i\in M}c_i,\qquad \mathrm{input\_ids}[j]\leftarrow x_
 - Pass 4 selects b2 and writes `B` with confidence 0.63.
 - Throughout these passes, `r0.output_ids` remains empty.
 
-The surviving b2 values change across the four constructed forwards: `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`. The implementation recomputes `full_logits`, candidates and confidence after every replacement; it does not sort Step 4's four probabilities once and walk that fixed order.
+The surviving b2 values change across the four constructed forwards: `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`. The implementation recomputes `full_logits`, candidates and confidence after every replacement; it does not sort Step 5's four probabilities once and walk that fixed order.
 
 ### Background
 
@@ -204,17 +240,17 @@ The surviving b2 values change across the four constructed forwards: `B / 0.63 �
 
 ### Next
 
-Step 6 follows the repeated forwards into the KV cache: the same four `out_cache_loc` slots receive new values instead of four new allocations per pass.
+Step 7 follows the repeated forwards into the KV cache: the same four `out_cache_loc` slots receive new values instead of four new allocations per pass.
 
 Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56` and `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`. The per-pass winners and probabilities are constructed for this example.
 
-## Step 6 · Rewrite the same KV slots
+## Step 7 · Rewrite the same KV slots
 
 **One sentence.** On the CUDA plus bf16 fused-RoPE path, every attention layer replaces K and V at the same four block locations on every forward.
 
 ### On the stage
 
-- The four cards `s0` through `s3` are the current block's `out_cache_loc` entries in one attention layer. Their `b0` through `b3` labels match the block positions from Steps 4 and 5. Every attention layer has its own K/V buffers.
+- The four cards `s0` through `s3` are the current block's `out_cache_loc` entries in one attention layer. Their `b0` through `b3` labels match the block positions from Steps 5 and 6. Every attention layer has its own K/V buffers.
 - The request line stays `r0 · prefix_len = 2 · current input = 4 · output_ids = []`. KV updates finish the iterative ForwardBatch work; they do not commit request output.
 - Grey dashes mark slots that r0 has not written yet in this walkthrough; they do not assert previous-tenant contents. The values become `v1`, `v2`, `v3`, `v4` and `v5`. On desktop, each card says `K and V together`; the phone heading carries the same fact. Each value label covers both K and V, not two separate allocations.
 - Orange cards mark selection forwards; the blue card marks the final forward. The location list does not change or grow.
@@ -226,7 +262,7 @@ $$U=F\times B,\qquad L=B$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $F$ | Forward calls in this block | Step 1: four selection calls plus one final call |
+| $F$ | Forward calls in this block | Step 4: four selection calls plus one final call |
 | $B$ | Current-block K/V locations | Four `out_cache_loc` entries |
 | $U$ | Location updates per attention layer, counting K and V together | One update per location per forward in that layer |
 | $L$ | Distinct locations per attention layer after all forwards | Still the same four entries in that layer |
@@ -243,11 +279,11 @@ The five calls make 20 location updates per attention layer, but each layer reus
 
 ### Next
 
-Step 7 uses the final forward's `next_token_ids = forward_batch.input_ids[start:]` and follows the block through output processing and the EOS stop.
+Step 8 uses the final forward's `next_token_ids = forward_batch.input_ids[start:]` and follows the block through output processing and the EOS stop.
 
 Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:25-55`, `python/sglang/srt/models/llada2.py:519-546`, `python/sglang/srt/models/utils.py:29-56`, and `python/sglang/srt/layers/rotary_embedding.py:317-339`.
 
-## Step 7 · Commit the block until EOS
+## Step 8 · Commit the block until EOS
 
 **One sentence.** The output processor reassociates the four returned IDs with r0, appends `A` and `EOS`, then streams r0's stopped result once.
 
@@ -280,7 +316,7 @@ $$K=e+1,\qquad S=B-K$$
 $$\mathrm{prefix\_len}=2,\qquad N=4,\qquad M=4,\qquad \mathrm{start}=0$$
 $$K=1+1=2,\qquad S=4-2=2,\qquad \mathrm{finished\_len}=2$$
 
-The loop appends `A`, then `EOS`. It never reaches `B` or `C`, even though the final forward returned all four IDs and Step 6 wrote the completed block's KV.
+The loop appends `A`, then `EOS`. It never reaches `B` or `C`, even though the final forward returned all four IDs and Step 7 wrote the completed block's KV.
 
 ### Derived · not drawn
 
