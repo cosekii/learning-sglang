@@ -18708,3 +18708,22 @@ deep 修正「普通框才没确认」「桌面两张卡/手机一行读数」�
 硬门：build 137、transcript 8 步无 flag、readability 0、deep-check ok、zh-check all clear、en/zh 三宽与中文移动门 mobile no breaks（PNG 未目检）。
 证据 `.bot/out/voxt04-us35-audit/`；本地 `http://localhost:4321/learning-sglang/voxt/ch/speech-recognition-routes/?step=5`（本轮 dev 已关）。
 下一单元继续最老开放 P0（Voxt-13／63／64／65／66／73），Voxt-163 等 P1 排其后。
+
+### 2026-12-15 04:05 d · Voxt-163（Ch.33 Step 5 与 Ch.9 Step 10：把「日志没有历史文字」收窄成「没有专门字段」，并演出自由文字名字带原话）
+
+- **单元选择**：按 owner rule 取本书最老、无已推修复的开放 P1。Voxt-161／162 已有 `a18179f4`、`16e067b3`、`2a2854e3` 等未审材料，不重复返工；Voxt-04 rev4 已推待审；Ch.19／20 的机制子项已有 `b82358f6`、`97f63858` 等已推修复。故本轮修 **Voxt-163**（Ch.33 Step 5 ＋ Ch.9 Step 10）。
+- **源码复核（章 pin `4c9e486a1d`，与 `origin/main` 同规则）**：`historyapi.Read` 只有 `At／Op／Count／Program／As`，没有历史文字字段（`server.go:62-70`）；`As` 是客户端用 `--as` 自己给的名字，`cleanName` 只去控制字符、去首尾空白、最多留 64 个字符（`server.go:28-29,228-240`）；通知标题用 `readerName`，两者都有时写成 `As (Program)`（`history_access_controller.go:49-57,188-194`）。所以「日志没有历史文字」作为通则不成立，64 字符只是长度上限。
+- **Ch.33 Step 5（`HistoryForScripts.svelte`）**：脚本例子改为 `--as "Dinner at 6."`（构造），记录卡并列 `program: zsh` 与 `as: Dinner at 6.`，断言行改为 `no field for history text` ＋ `--as is free text, so words land here`；通知卡标题改为 `"Dinner at 6. (zsh) read the history"`，让同一段原话在两个消费者里可见。caption、aria、deep 中英、MDX 中英与 transcript 同步；`daily-obsidian` 例子作废。
+- **Ch.9 Step 10（`HistoryRetryRetention.svelte`）**：台上两处 `the log holds no text`／`the log holds no history text` 改为 `no text field; names are free text`（中英），aria 同步为「提醒一行和『没有存原话的格』一行」；deep 中英改为字段层表述并回指第 33 章，符号表 `audit row` 一行改为 `time, op, count, program, free-text name`。
+- **顺手修同一步的手机显示洞**：几何探针在 zh 390 的 Ch.33 Step 5 发现 `服务器：每页读 500 条 · 每行回复最多 30 秒` 与 `循环` 徽标交叠 **18.71 × 4.61 CSS px**（既有问题，非本轮引入）；把该步手机 `LoopProgress` 的 y 从 `H-70` 移到 `H-78`，复测 0 交叠。
+- **硬门**（本树 dev 4335，临时 `.astro-verify.config.mjs` 指 TMPDIR 缓存、`fs.strict=false`，已删除不提交）：`npx astro build --config …` **137 页**；`BOOK=voxt ONLY=33` transcript **5 步无 flag**，`ONLY=9` **10 步无 flag**；`STEP=5`、`STEP=10 readability` 各 **ok、0 问题**；`deep-check 33` 与 `9` 均 **ok**；`zh-check ONLY=33`、`ONLY=9` **all clear**；`ONLY=33 STEP=5 LANG=zh` 与 `ONLY=9 STEP=10 LANG=zh` mobile **360/390/430 no breaks**。
+- **几何实测**（`.bot/out/voxt163/probe.mjs`，en 1440／zh 390，终相）：两章各 **0 文字交叠、0 出 SVG 边界**；最小可见字号 10（Ch.9 en 桌面），手机最低为 `循环` 徽标（chrome，按 EVAL 不计正文）。
+- **评分（transcript ＋ DOM 几何；PNG 未人眼目检、无图像输入、真实儿童冷读未跑）**：Ch.33 Step 5 易读 R1–R6 估计 **12/12**（R1「记录没有专门放原话的格子，可名字那一栏是随便写的，原话会出现在记录和提醒里」）；Ch.9 Step 10 估计 **9/12**（本轮只改一行字段表述，未重评该步其余 readability，但 readability 门 0 问题）；十二项作者记录各 **24/24**（#2 自由文字名字有台上白话，#10 出处见上）；内容洞 **0**、显示洞 **0**（本轮几何）。
+- **未做 / 下一步**：Ch.33 仍 `ready:false`，其硬门是在临时 `ONLY` 选择（只读 roster 补丁，已还原、未提交）下跑的，最终 roster 未改；本章其余步与 Ch.9 其他步未复核。`memory/scores/inside-voxt/history-for-scripts.md` 的构造清单仍写 `daily-obsidian`，留给协调复审时原位更新（本轮不提交 score-only）。下一单元：Voxt-164（P1，无已推修复），随后 Voxt-165～174。
+- **提交**：`268d3bd9 [d] Scope the read log's no-text claim and show the free-text name (Voxt-163)`（rebase 到协调 `84559f60` 之后推送 `origin/tutorials`）。
+
+**本轮总结（≤5 行）**：修 Voxt-163：Ch.33 Step 5 的舞台改成 `--as "Dinner at 6."`，记录同时显示 `program: zsh`／`as: Dinner at 6.`，并写「没有存历史文字的字段，--as 是自由文字」；通知标题同一原话可见；Ch.9 Step 10 两处「日志没有文字」改为「没有文字格，名字自由填」，deep／aria／MDX／transcript 同步。
+源码复核 pin `4c9e486a1d`：`Read` 只有 `At／Op／Count／Program／As`，`cleanName` 只去控制字符并限 64 字符；通知标题为 `As (Program)`。
+顺手把 Ch.33 Step 5 手机循环徽标从 `H-70` 移到 `H-78`，消掉与中文页脚 18.71×4.61 CSS px 的既有交叠；几何实测 0 交叠。
+硬门：build 137、transcript 5／10 步无 flag、readability 0、deep-check 0k、zh-check all clear、两章中英三宽 mobile no breaks。
+证据 `.bot/out/voxt163/`（probe + 6 张 PNG，未目检）；本地 `http://localhost:4321/learning-sglang/voxt/ch/history-for-scripts/?step=5`、`…/history-retry-retention/?step=10`（dev 已关）。下一单元 **Voxt-164**。
