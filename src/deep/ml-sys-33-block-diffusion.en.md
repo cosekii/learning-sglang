@@ -72,20 +72,20 @@ The pinned tree has no `python/sglang/srt/dllm/block_diffusion.py`. Block diffus
 
 ### Next
 
-Step 3 compares attention inside this block with the cached-prefix attention.
+Step 3 shows what each forward recomputes and what it rereads from the cache.
 
 Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/config.py:5-40`, `python/sglang/srt/managers/scheduler.py:291-292,454-462`, `python/sglang/srt/managers/schedule_batch.py:688-691,764-812,1286-1296,1856-1858,1924-1925`, `python/sglang/srt/model_executor/forward_batch_info.py:444-453`, `python/sglang/srt/layers/attention/flashinfer_backend.py:129,747-792`, `python/sglang/srt/managers/tp_worker.py:238-239,347-348,377-386`, and `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`.
 
-## Step 3 · Bidirectional attention inside the block
+## Step 3 · Recompute the block, reread cached KV
 
-**One sentence.** On the FlashInfer ragged path, each current-block query reads the cached prompt and every current-block position.
+**One sentence.** Each forward computes new states for only the current block and rereads the cached prompt through paged KV.
 
 ### On the stage
 
-- The first two columns are cached prompt KV. The next four are the current block. Rows `q0` through `q3` are the current queries.
-- Each revealed row is blue in all six columns: every current query can read both cached prompt tokens and all four current positions.
-- The full `4 × (2 + 4) = 24` rectangle differs from the triangle produced by a left-to-right causal mask.
-- No later-block queries or KV indices enter this forward. The non-ragged configuration is outside this example.
+- The animation shows two forwards. Each starts with new Q/K/V for the current block, then reveals the same four current queries. The prompt IDs are not appended to `input_ids` again.
+- The first two columns are cached prompt KV. The next four are the current block. Every current query reads all six columns.
+- The full rectangle has `4 × (2 + 4) = 24` readable cells per forward. It differs from the triangle produced by a left-to-right causal mask.
+- No later-block queries or KV indices enter either forward. The footnote records that this pinned `LowConfidence` has no noise/context schedule or repeat-static/temporal branch.
 
 ### Formula and symbols
 
@@ -93,25 +93,29 @@ $$R=B(P+B)$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $B$ | Current-block positions | Four |
-| $P$ | Cached prompt tokens | Two |
-| $R$ | Readable cells in the constructed mask diagram | $B(P+B)=24$ |
+| $B$ | Current-block positions recomputed by one forward | Four |
+| $P$ | Cached prompt tokens reread through paged KV | Two |
+| $R$ | Readable cells in one forward's constructed mask diagram | $B(P+B)=24$ |
 
 ### The numbers on the stage
 
 $$R=4(2+4)=24$$
 
-Every one of the four current queries reads the two cached tokens and all four current positions. The two regions are computed separately and their outputs are merged.
+The count is per forward, not a total for the chapter. Both displayed forwards have the same 24-cell rectangle because the current block is recomputed and the prefix is reread each time.
 
 ### Background
 
-LLaDA2 registers attention as `AttentionType.ENCODER_ONLY`. On the FlashInfer ragged extend path, this makes current-token attention bidirectional. The paged-prefix attention is also non-causal, so the current queries can read the earlier prompt. Later-block queries and KV indices are not supplied to this forward, preserving block-level causality.
+`prepare_for_extend` uses `fill_ids[len(prefix_indices):]` as the current input. Cached prompt token IDs therefore do not reappear in `forward_batch.input_ids`. `LowConfidence` reuses one `ForwardBatch` for its selection loop. On the FlashInfer ragged extend path, the backend computes current-block attention and paged-prefix attention separately, then merges their outputs.
+
+LLaDA2 registers attention as `AttentionType.ENCODER_ONLY`. This explains the bidirectional current-block rectangle; it does not select an execution schedule. Later-block queries and KV indices are not supplied, preserving block-level causality.
+
+At this commit, `DllmConfig` carries `algorithm`, `block_size` and `mask_id`, and the algorithm registry resolves this example to `LowConfidence`. That implementation has a fixed mask-replacement loop with no `noise_schedule`, `context_schedule`, `repeat-static` or `temporal` execution option. Those alternatives are **not expanded in this deep dive** because they are absent from this pinned path, not because the stage omitted a working feature.
 
 ### Next
 
-Step 4 turns the full logits into one candidate token and one confidence value per masked position.
+Step 4 turns the current forward's full logits into one candidate token and one confidence value per masked position.
 
-Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/models/llada2.py:485-493`, `python/sglang/srt/layers/attention/flashinfer_backend.py:458-498,694-799`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:81-95`.
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/config.py:5-40`, `python/sglang/srt/dllm/algorithm/__init__.py:10-39`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`, `python/sglang/srt/managers/schedule_batch.py:1286-1296`, `python/sglang/srt/models/llada2.py:485-493`, and `python/sglang/srt/layers/attention/flashinfer_backend.py:458-498,694-799`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:81-95`.
 
 ## Step 4 · A candidate and confidence for every mask
 

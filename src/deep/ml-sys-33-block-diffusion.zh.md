@@ -72,20 +72,20 @@ $$\mathrm{positions}=\{0,1,2,3\}$$
 
 ### 接下来
 
-第 3 步对照当前块内部的 attention 与已缓存前缀的 attention。
+第 3 步看每次前向重算什么，又从缓存里重读什么。
 
 来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/config.py:5-40`、`python/sglang/srt/managers/scheduler.py:291-292,454-462`、`python/sglang/srt/managers/schedule_batch.py:688-691,764-812,1286-1296,1856-1858,1924-1925`、`python/sglang/srt/model_executor/forward_batch_info.py:444-453`、`python/sglang/srt/layers/attention/flashinfer_backend.py:129,747-792`、`python/sglang/srt/managers/tp_worker.py:238-239,347-348,377-386` 和 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`。
 
-## 第 3 步 · 块内双向 attention
+## 第 3 步 · 重算当前块，重读缓存 KV
 
-**一句话。** 在 FlashInfer ragged 路径上，当前块的每个 query 都能读取已缓存 prompt 和当前块的所有位置。
+**一句话。** 每次前向只重算当前块，缓存 prompt 则通过 paged KV 再读一次。
 
 ### 图上是什么
 
-- 前两列是已缓存 prompt KV，后四列是当前块。`q0` 到 `q3` 是当前 query。
-- 每一行出现时，六列全是蓝色：当前 query 能读两个 prompt token 和当前块的四个位置。
-- 完整的 `4 × (2 + 4) = 24` 格矩形不同于从左到右 causal mask 形成的三角形。
-- 后续块的 query 和 KV 索引不进入这次前向。非 ragged 配置不在本例展开。
+- 动画演示两次前向。每次都为当前块生成新的 Q/K/V，再逐行显示同样四个当前 query；prompt ID 不会再次加入 `input_ids`。
+- 前两列是缓存 prompt KV，后四列是当前块。每个当前 query 都能读这六列。
+- 每次前向都有 `4 × (2 + 4) = 24` 个可读格，形成完整矩形，而不是从左到右 causal mask 形成的三角形。
+- 后续块的 query 和 KV 索引不进入任何一次前向。脚注写明：固定 `LowConfidence` 没有 noise/context schedule 或 repeat-static/temporal 分支。
 
 ### 公式与符号
 
@@ -93,25 +93,29 @@ $$R=B(P+B)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $B$ | 当前块的位置数 | 四个 |
-| $P$ | 已缓存 prompt token 数 | 两个 |
-| $R$ | 构造 mask 图中的可读格数 | $B(P+B)=24$ |
+| $B$ | 一次前向重算的当前块位置数 | 四个 |
+| $P$ | 通过 paged KV 重读的缓存 prompt token 数 | 两个 |
+| $R$ | 一次前向的构造 mask 图中的可读格数 | $B(P+B)=24$ |
 
 ### 代入图上的数
 
 $$R=4(2+4)=24$$
 
-四个当前 query 都读取两个已缓存 token 和当前块的四个位置。两个区域分别计算，再合并输出。
+这是每次前向的数量，不是全章总数。图上两次前向都有同样的 24 格，因为当前块每次都会重算，缓存前缀每次都会重读。
 
 ### 背景
 
-LLaDA2 把 attention 注册为 `AttentionType.ENCODER_ONLY`。在 FlashInfer ragged extend 路径上，当前 token 的 attention 因而是双向的。paged-prefix attention 也不设 causal，所以当前 query 可以读取较早的 prompt。后续块的 query 和 KV 索引没有提供给这次前向，因此块与块之间仍保持因果边界。
+`prepare_for_extend` 用 `fill_ids[len(prefix_indices):]` 作为当前输入，所以缓存 prompt 的 token ID 不会再次出现在 `forward_batch.input_ids`。`LowConfidence` 在选择循环里复用同一个 `ForwardBatch`。FlashInfer ragged extend 路径分别计算当前块 attention 和 paged 前缀 attention，再合并输出。
+
+LLaDA2 把 attention 注册为 `AttentionType.ENCODER_ONLY`，所以当前块形成双向矩形；它不决定执行 schedule。后续块的 query 和 KV 索引没有提供给前向，块与块之间仍保持因果边界。
+
+固定提交里的 `DllmConfig` 保存 `algorithm`、`block_size` 和 `mask_id`，本例由算法注册表解析到 `LowConfidence`。它的掩码替换循环没有 `noise_schedule`、`context_schedule`、`repeat-static` 或 `temporal` 执行选项。这里的「没有」是固定版本的边界，不是图上漏画了一个可用功能，因此本深入讲解不展开这些路径。
 
 ### 接下来
 
-第 4 步把完整 logits 转成每个掩码位置的一个候选 token 和一份置信度。
+第 4 步把当前前向的完整 logits 转成每个掩码位置的一个候选 token 和一份置信度。
 
-来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/models/llada2.py:485-493`、`python/sglang/srt/layers/attention/flashinfer_backend.py:458-498,694-799`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:81-95`。
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/config.py:5-40`、`python/sglang/srt/dllm/algorithm/__init__.py:10-39`、`python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`、`python/sglang/srt/managers/schedule_batch.py:1286-1296`、`python/sglang/srt/models/llada2.py:485-493` 和 `python/sglang/srt/layers/attention/flashinfer_backend.py:458-498,694-799`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:81-95`。
 
 ## 第 4 步 · 每个掩码都有候选和置信度
 

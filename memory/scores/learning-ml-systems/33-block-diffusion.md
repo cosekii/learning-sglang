@@ -21,6 +21,19 @@
 - 使用固定提交的 `.bot/out/ml189-audit.mjs` 重跑：**38 entries、230 stage states（含 6 reduced）＋16 deep states、192/192 visible-state checks、M=2、failures=[]**。固定 build **137 页**，目标 readability／deep／zh／英中 mobile 通过。
 - transcript 最终双跑均为 7 steps，SHA-256 同为 `c3197828843957320d994d011b4aa27ec3a7f9120e1f83a16d236aec06413d28`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1452-review/fixed-review.md`、`ml-audit-1610.log`。
 
+## 2026-12-15 ML-191 Step 3：每次前向重算当前块、重读缓存前缀（待协调固定复审）
+
+- **范围**：只改 Step 3、Step 2→3→4 接缝、双语出处和本章规划，不改其他步、其他章、其他书或 `.bot/memory/`。固定 `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的算法目录只有 `LowConfidence`，没有 `noise_schedule`、`context_schedule`、`repeat-static` 或 `temporal` 分支，因此不补写不存在的功能；ML-191 保持开放，下一合格 P1 为 ML-192。
+- **真实执行顺序**：动画连续演示两次前向。每次只为当前块生成新的 Q/K/V，逐行重建 `4 × (2 + 4) = 24` 个可读格；缓存 prompt 通过 paged KV 重读，prompt ID 不再加入 `forward_batch.input_ids`。`ENCODER_ONLY` 只解释双向矩形，不冒充执行 schedule。台上和双语 deep 都明确固定版本边界。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行；general reviewer 按当前源码、双语 deep、transcript、公开固定源码和 live DOM 终审 **GO**。Step 3 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0（DOM 文本与几何）**，Step 2→3→4 接缝通过。R1 为「每次只重算新块里的四格，再从笔记本里重读旧的两格，不把旧字重新写进输入。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml191-audit/report.json` 为 **19 entries、115 stage states（含 3 reduced）＋8 deep states、96/96 visible mechanism transitions、M=1／S=0／F=0／X=0、failures=[]**，由 `.bot/out/ml191-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **11.2984375 CSS px**，手机 controls 最大底边 **838.9375 < 844**。探针逐相核对前向身份、行数、格数、24 格分母、缓存重读、版本边界、文字几何和失效图例。
+- **硬门**：build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `896fa641b1599cac1205aff0448813567d221e5cf09b3910972231c9f03638e3`；Step 3 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；本章英文及 Step 3 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **边界**：代表图 `.bot/out/ml191-audit/s3-zh-390-direct-p11.png`，同目录有英文桌面和中文手机的第 0–11 相图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4887 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞（DOM 文本与几何） |
+|---|---:|---|---:|---:|---:|
+| 3 | 12 | 每次只重算新块里的四格，再从笔记本里重读旧的两格，不把旧字重新写进输入。 | 24 | 0 | 0 |
+
 ## 2026-12-15 ML-190 Step 2 与 Step 1→2→3 接缝：真实 dLLM 模块与逐相职责图（待协调固定复审）
 
 - **范围**：只改 Step 2 的配置、模块职责、手机布局和相邻 Step 3 接缝，不改 Steps 4–7、其他章、其他书或 `.bot/memory/`。ML-188／189 的未审内容保持原样；ML-188 回归按 Step 2 的新末相重跑，仍为零失败。

@@ -1,3 +1,19 @@
+## lane k2 · 2026-12-15 11:05 · ML-191 Ch.33 Step 3：当前块重算与缓存前缀重读
+
+- **起点与范围**：HEAD＝`2c56f674`，工作树干净。按 direction 和上一轮 k2 报告取最老合格开放项 **ML-191**。只改 Ch.33 Step 3、Step 2→3→4 接缝、双语出处和本章规划，不改其他步、其他章、其他书或 `.bot/memory/`。改动为本章组件、双语 deep、双语 MDX、规划、生成 transcript、评分卡、定向审计脚本和本报告。类型为「修旧」，ML-191 保持开放，下一合格 P1 为 ML-192。
+- **固定源码裁决**：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 dLLM 算法目录只有 `__init__.py`、`base.py` 和 `low_confidence.py`，`DllmConfig` 只有 `algorithm`、`block_size`、`mask_id`。固定路径没有 `noise_schedule`、`context_schedule`、`repeat-static` 或 `temporal` 执行分支，因此不虚构 finding 点名的功能。`schedule_batch.py:1291` 去掉缓存 prompt ID，`low_confidence.py:25-53` 复用同一 `ForwardBatch`，`flashinfer_backend.py:776-792` 分别计算当前块与 paged 前缀 attention 并合并。
+- **逐步机制**：Step 3 连续演示两次前向。每次只重算当前块的 Q/K/V，再逐行重建四个 query 的 `4 × (2 + 4) = 24` 个可读格；缓存 prompt 每次通过 paged KV 重读，prompt ID 不重新拼进输入。`ENCODER_ONLY` 只负责解释双向矩形，不再代替执行流程。台上、双语 deep、MDX 出处和规划都明确这些 schedule 与分支在固定版本中不存在。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行；general reviewer 按当前源码、双语 deep、transcript、公开固定源码和 live DOM 终审 **GO**，认为应关闭 ML-191。Step 3 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0（DOM 文本与几何）**，Step 2→3→4 接缝通过。R1 为「每次只重算新块里的四格，再从笔记本里重读旧的两格，不把旧字重新写进输入。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml191-audit/report.json` 为 **19 entries、115 stage states（含 3 reduced）＋8 deep states、96/96 visible mechanism transitions、M=1／S=0／F=0／X=0、failures=[]**，由 `.bot/out/ml191-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **11.2984375 CSS px**，手机 controls 最大底边 **838.9375 < 844**。探针逐相核对前向身份、行数、格数、24 格分母、缓存重读、版本边界、文字几何和失效图例。初版手机加高导致 controls 越界，另有一处审计正则误删字母 `s`；分别修正布局和 harness 后取得上述零失败结果，不记为最终教程通过证据的替代品。
+- **硬门**：build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `896fa641b1599cac1205aff0448813567d221e5cf09b3910972231c9f03638e3`；Step 3 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；本章英文及 Step 3 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml191-audit/s3-zh-390-direct-p11.png`，同目录有英文桌面和中文手机的第 0–11 相图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4887 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-191 的 Ch.33 Step 3，连续演示当前块重算和缓存 KV 重读，并标明固定版本没有相关 schedule／分支。
+独立 reviewer 终审 GO，12/12、24/24、0＋0 洞，Step 2→3→4 接缝通过，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；115 组舞台、3 reduced、8 drawer 零失败。
+截图 `.bot/out/ml191-audit/s3-zh-390-direct-p11.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一合格 P1 为 ML-192；本地页 `http://localhost:4887/learning-sglang/ml-sys/ch/33-block-diffusion/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-15 08:38 · Omni-148 Ch.13 Step 10：手机末相保留完整部署证据
 
 - **起点与范围**：HEAD＝`8510a24c`，工作树干净。按上一轮 k1 报告取 **Omni-148 Step 10**，只改本步手机末相、桌面字号和定向审计，不改其他步、其他书或 `.bot/memory/`。Omni-145／147 已推未审，保持原样。改动为本章组件、`scripts/omni13-step9-audit.mjs` 的 Step 10 支持、评分卡和本报告；双语 deep、MDX 与生成 transcript 内容无需变化。类型为「修旧」，Omni-148 保持开放，下一合格 P1 为 Omni-151。

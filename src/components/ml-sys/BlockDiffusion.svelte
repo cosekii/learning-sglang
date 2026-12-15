@@ -28,14 +28,14 @@
     mobileFoot: '', mobileFootZh: '',
     phaseCount: 9, desktopH: 650, phoneH: 266,
   }, {
-    caption: `Inside one block, every position reads every other position. Earlier prompt KV stays readable.`,
-    captionZh: `块内每个位置都能读其他位置。之前的 prompt KV 也能读取。`,
-    title: 'Bidirectional attention inside the block', titleZh: '块内双向 attention',
-    mobileTitle: 'Block attention', mobileTitleZh: '块内 attention',
-    foot: 'FlashInfer ragged extend · non-ragged configuration not expanded.',
-    footZh: 'FlashInfer ragged extend · 未展开非 ragged 配置。',
-    mobileFoot: '', mobileFootZh: '',
-    phaseCount: 6, desktopH: 720, phoneH: 266,
+    caption: `Each forward recomputes only the current block. Cached prompt KV is reread, not reinjected as token IDs.`,
+    captionZh: `每次前向只重算当前块。缓存 prompt KV 会重新读取，prompt ID 不会重新拼进输入。`,
+    title: 'Recompute the block, reread cached KV', titleZh: '重算当前块，重读缓存 KV',
+    mobileTitle: 'Block compute + KV reread', mobileTitleZh: '重算块 + 重读 KV',
+    foot: 'Pinned LowConfidence: no noise/context schedule or repeat-static/temporal branch.',
+    footZh: '固定 LowConfidence 没有 noise/context schedule 或 repeat-static/temporal 分支。',
+    mobileFoot: 'No noise/context schedule · no repeat-static/temporal.', mobileFootZh: '没有 noise/context schedule 或 repeat-static/temporal。',
+    phaseCount: 12, desktopH: 720, phoneH: 264,
   }, {
     caption: `One forward gives every masked position a candidate and its probability. These four rows are constructed.`,
     captionZh: `一次前向给每个掩码位置一个候选 token 和概率。这四行是构造值。`,
@@ -228,10 +228,12 @@
       {/if}
 
       {#if step === 2}
+        {@const forwardPass = phase < 6 ? 1 : 2}
+        {@const localPhase = phase % 6}
         {#if phone}
-          <text x="18" y="42" class="label">{t('FlashInfer ragged · bidirectional block', 'FlashInfer ragged · 块内双向')}</text>
-          <text x="18" y="60" class="small">{t('Cached prompt is read separately', '已缓存 prompt 分开读取')}</text>
-          <text x="18" y="78" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('readable by the current query', '当前 query 可读')} <tspan fill="var(--muted)">■</tspan> {t('not supplied', '未提供')}</text>
+          <text x="18" y="42" class="label">{t(`FORWARD ${forwardPass} · current Q/K/V only`, `第 ${forwardPass} 次前向 · 只算当前块 Q/K/V`)}</text>
+          <text x="18" y="60" class="small">{t('Cached KV reread · no prompt IDs added', '重读缓存 KV · 不再加入 prompt ID')}</text>
+          <text x="18" y="78" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('readable by the current query', '当前 query 可读')}</text>
           <text x="30" y="98" class="tiny strong">{t('CACHED KV', '缓存 KV')}</text>
           <text x="142" y="98" class="tiny strong">{t('CURRENT BLOCK', '当前块')}</text>
           {#each [...D.promptTokens, ...D.positions.map((index) => `p${index}`)] as token, column}
@@ -239,23 +241,23 @@
             <text x={x + 17} y="116" text-anchor="middle" class="tiny">{token}</text>
           {/each}
           {#each D.positions as row}
-            {@const visible = phase >= row + 1}
-            {@const y = 126 + row * 30}
-            <g data-attention-row={row} opacity={visible ? 1 : 0} class="reveal">
-              <text x="30" y={y + 17} class="tiny strong">q{row}</text>
+            {@const visible = localPhase >= row + 1}
+            {@const y = 126 + row * 18}
+            <g data-attention-row={row} data-forward-pass={forwardPass} opacity={visible ? 1 : 0} class="reveal">
+              <text x="30" y={y + 13} class="tiny strong">q{row}</text>
               {#each Array(6) as _, column}
                 {@const x = 60 + column * 38}
-                <rect data-attention-cell={`${row}-${column}`} {x} {y} width="34" height="24" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+                <rect data-attention-cell={`${row}-${column}`} {x} {y} width="34" height="16" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
               {/each}
             </g>
           {/each}
-          <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-            <text x={W / 2} y="258" text-anchor="middle" class="result">4 × (2 + 4) = 24 {t('readable cells', '个可读格')}</text>
+          <g opacity={localPhase >= 5 ? 1 : 0} class="reveal">
+            <text x={W / 2} y="212" text-anchor="middle" class="result">4 × (2 + 4) = 24 {t('cells / forward', '格 / 次前向')}</text>
           </g>
         {:else}
-          <text x="30" y="58" class="label">{t('FlashInfer ragged extend · ENCODER_ONLY makes the current block bidirectional', 'FlashInfer ragged extend · ENCODER_ONLY 让当前块双向可见')}</text>
-          <text x="30" y="86" class="small">{t('Cached prompt is read separately · no later-block queries or KV indices', '已缓存 prompt 分开读取 · 没有后续块的 query 或 KV 索引')}</text>
-          <text x="30" y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('readable by the current query', '当前 query 可读')} <tspan fill="var(--muted)">■</tspan> {t('not supplied', '未提供')}</text>
+          <text x="30" y="58" class="label">{t(`FORWARD ${forwardPass} · new Q/K/V for the current block`, `第 ${forwardPass} 次前向 · 为当前块生成新的 Q/K/V`)}</text>
+          <text x="30" y="86" class="small">{t('Cached prompt KV is reread · prompt IDs are not appended again', '重读缓存 prompt KV · 不再追加 prompt ID')}</text>
+          <text x="30" y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('readable by the current query', '当前 query 可读')}</text>
           <text x="130" y="150" class="tiny strong">{t('CACHED KV', '缓存 KV')}</text>
           <text x="290" y="150" class="tiny strong">{t('CURRENT BLOCK', '当前块')}</text>
           {#each [...D.promptTokens, ...D.positions.map((index) => `p${index}`)] as token, column}
@@ -263,9 +265,9 @@
             <text x={x + 35} y="180" text-anchor="middle" class="tiny">{token}</text>
           {/each}
           {#each D.positions as row}
-            {@const visible = phase >= row + 1}
+            {@const visible = localPhase >= row + 1}
             {@const y = 205 + row * 75}
-            <g data-attention-row={row} opacity={visible ? 1 : 0} class="reveal">
+            <g data-attention-row={row} data-forward-pass={forwardPass} opacity={visible ? 1 : 0} class="reveal">
               <text x="80" y={y + 35} class="tiny strong">q{row}</text>
               {#each Array(6) as _, column}
                 {@const x = 130 + column * 80}
@@ -273,10 +275,11 @@
               {/each}
             </g>
           {/each}
-          <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-            <text x={W / 2} y="545" text-anchor="middle" class="result">4 × (2 + 4) = 24 {t('readable cells', '个可读格')}</text>
-            <text x={W / 2} y="580" text-anchor="middle" class="small">{t('A full rectangle, not a left-to-right triangle.', '完整矩形，不是从左到右的三角形。')}</text>
-            <text x={W / 2} y="630" text-anchor="middle" class="tiny">{t('Later blocks are not inputs to this forward.', '后续块不是这次前向的输入。')}</text>
+          <g opacity={localPhase >= 5 ? 1 : 0} class="reveal">
+            <text x={W / 2} y="545" text-anchor="middle" class="result">4 × (2 + 4) = 24 {t('readable cells / forward', '个可读格 / 次前向')}</text>
+            <text x={W / 2} y="580" text-anchor="middle" class="small">{t('Current Q/K/V are new; cached-prefix K/V comes from the paged pool.', '当前 Q/K/V 是新的；缓存前缀 K/V 来自 paged pool。')}</text>
+            <text x={W / 2} y="630" text-anchor="middle" class="small">{t('A full rectangle, not a left-to-right triangle.', '完整矩形，不是从左到右的三角形。')}</text>
+            <text x={W / 2} y="665" text-anchor="middle" class="tiny">{t('Later blocks are not inputs to this forward.', '后续块不是这次前向的输入。')}</text>
           </g>
         {/if}
       {/if}
@@ -448,6 +451,7 @@
         {/if}
       {/if}
 
+      {#if step === 2}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Non-ragged not expanded.', '未展开非 ragged。') : t('Non-ragged configuration not expanded.', '未展开非 ragged 配置。')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
