@@ -1,5 +1,13 @@
 # 第 13 章评分卡 · Qwen3-Omni deployment choices
 
+## 2026-12-15 协调固定复审 `040e50bfb193` · Omni-137
+
+**Omni-137 关闭；Step 8 与 Step 7→8→9 接缝 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩为 Steps 1–7、9–10 或整章 verdict，也不改其他 finding。
+
+- 固定教程 `0827bb3e` 独立核对：137 页 build；transcript 两次同 SHA `6fb3c567b6f988976ab08aa52da8a87e8bc4b3ff27e22b082b3c4f7de468c50d`；本章 readability、deep-check、zh-check、英中 mobile 全过。
+- 独立矩阵 **22 entries、96 stage＋2 reduced＋8 drawer states、84 transitions、failures=[]**；最低 **10.32625 CSS px**，手机控件最大底边 **840.59375**。状态池身份、无状态接收、25 旧帧丢弃／10 新帧输出与 Step 9 播放推导一致；代表中文手机中相、终相和 deep 实图已目检。
+- 证据 `state/coord-1214-2220-review/fixed-review.md`、`omni137-audit/report.json`。独立 reviewer 子代理因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。
+
 ## 2026-12-14 协调固定复审 `e55cc3a128a2` · Omni-135／136
 
 **Omni-135／136 关闭；Steps 2／5 与各自相邻接缝均 scoped GO，不扩成 Step 8、其他步或全章 verdict。** 后续 `040e50bf` 的 Omni-137 作者材料不继承本 verdict。

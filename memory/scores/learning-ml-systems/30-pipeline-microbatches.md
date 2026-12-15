@@ -1,5 +1,13 @@
 # 第 30 章评分卡 · Two stages, four microbatches
 
+## 2026-12-15 协调固定复审 `7d8bbce6deea` · ML-181 follow-up
+
+**Steps 7／8 及 Step 7→8 接缝各 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞；ML-181 保持关闭。** 不重开或关闭 ML-179／180，不扩为整章 verdict。
+
+- 固定教程 `0827bb3e` 独立核对：137 页 build；transcript 两次同 SHA `7278f9a07fb1a7462d65035d39289a8695b0d133f547a4d4637e3ad29293ebfb`；本章 readability、deep-check、zh-check、英中 mobile 全过。
+- 独立矩阵 **38 entries、110 stage＋6 reduced＋16 deep states、72/72 visible state changes、failures=[]**；最低 **11.2984375 CSS px**，手机控件最大底边 **843.4375**；census **M=2／S=0／F=0／X=0**。矩阵行与请求身份已分开，未来 token 不能组成 decode、已有 prompt 分块可走 prefill、填入／收尾气泡与交接代价均闭合；代表中文手机中相、终相和 deep 实图已目检。
+- 证据 `state/coord-1214-2220-review/fixed-review.md`、`ml181-audit/report.json`。独立 reviewer 子代理因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。
+
 ## 2026-12-14 协调固定复审 `e55cc3a128a2` · ML-179／180／181
 
 **ML-179／180／181 关闭；Steps 1／3／7／8 与相邻接缝均 scoped GO，不扩全章。** 后续 `7d8bbce6` 的 ML-181 作者 follow-up 不继承本 verdict。
