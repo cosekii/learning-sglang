@@ -19,8 +19,8 @@
     mobileFoot: 'Fresh 4-mask block · call count, not time.', mobileFootZh: '四掩码新块 · 调用数，不是耗时。',
     phaseCount: 7, desktopH: 650, phoneH: 820,
   }, {
-    caption: `Four mask_id slots extend a cached prompt. This block's position override runs 0, 1, 2, 3.`,
-    captionZh: `4 个 mask_id 接在已缓存 prompt 后。这个块的 position 覆盖值是 0、1、2、3。`,
+    caption: `The request keeps p0, p1 and four masks. This forward receives only the masks, using block-local positions 0–3.`,
+    captionZh: `请求记录保留 p0、p1 和 4 个掩码。这次前向只接收掩码，块内位置是 0–3。`,
     title: 'Append one masked block', titleZh: '接上一个掩码块',
     mobileTitle: 'Append 4 masks', mobileTitleZh: '接上 4 个掩码',
     foot: 'Cached-prefix example · uncached first-chunk splitting not expanded.',
@@ -64,8 +64,8 @@
     mobileFoot: 'CUDA + bf16 KV · fused write path.', mobileFootZh: 'CUDA + bf16 KV · 融合写入路径。',
     phaseCount: 6, desktopH: 720, phoneH: 900,
   }, {
-    caption: `The final forward returns the whole block. EOS stops the commit after two tokens.`,
-    captionZh: `最终前向返回整个块。EOS 让提交在两个 token 后停止。`,
+    caption: `The final forward returns all four current-input IDs from start = 0. EOS stops the commit after two tokens.`,
+    captionZh: `最终前向从 start = 0 返回当前输入的四个 ID。EOS 让提交在两个 token 后停止。`,
     title: 'Commit the block until EOS', titleZh: '提交整个块，直到 EOS',
     mobileTitle: 'Commit until EOS', mobileTitleZh: '提交到 EOS',
     foot: 'One request · EOS at block position 1 · ignore_eos is false.',
@@ -154,13 +154,13 @@
         <text x={phone ? 18 : 30} y="58" class="label">{t('chunked_prefill_size = block_size = 4', 'chunked_prefill_size = block_size = 4')}</text>
         <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('mask_id = an input placeholder', 'mask_id = 输入占位符') : t('mask_id = an input placeholder, not a grammar mask', 'mask_id = 输入占位符，不是语法掩码')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached prompt KV', '已缓存 prompt KV')} <tspan fill="var(--muted)">■</tspan> {t('new mask input', '新掩码输入')}</text>
-        <text x={phone ? 18 : 30} y="150" class="small strong">{t('CACHED PROMPT', '已缓存 PROMPT')}</text>
+        <text x={phone ? 18 : 30} y="150" class="small strong">req.fill_ids = [p0, p1, mask_id × 4]</text>
         {#each D.promptTokens as token, index}
           {@const x = phone ? 30 + index * 130 : 60 + index * 150}
           <rect x={x} y="175" width={phone ? 110 : 120} height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x={x + (phone ? 55 : 60)} y="218" text-anchor="middle" class="result">{token}</text>
         {/each}
-        <text x={phone ? 30 : 360} y={phone ? 285 : 290} class="small strong">{t('APPEND · 4 MASKS', '接上 · 4 个掩码')}</text>
+        <text x={phone ? 30 : 360} y={phone ? 285 : 290} class="small strong">forward_batch.input_ids = [mask_id × 4]</text>
         {#each D.positions as index}
           {@const visible = phase >= index + 1}
           {@const x = phone ? 30 + (index % 2) * 130 : 60 + index * 150}
@@ -307,7 +307,7 @@
       {/if}
 
       {#if step === 6}
-        <text x={phone ? 18 : 30} y="58" class="label">start = {C.inputIds} input IDs − {D.blockSize} masks = {C.blockStart}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">start = {C.currentInputIds} current input IDs − {D.blockSize} masks = {C.blockStart}</text>
         <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('commit = append IDs and check stop', '提交 = 加入 ID 并检查停止') : t('commit = append each ID to output_ids and check for a stop', '提交 = 把每个 ID 加入 output_ids，并检查是否停止')}</text>
         {#if phase >= 1}
           <text x={phone ? 18 : 30} y="114" class="tiny">
@@ -328,10 +328,10 @@
           <rect x={phone ? 30 : 180} y={phone ? 200 : 220} width={phone ? 240 : 360} height={phone ? 170 : 110} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x={W / 2} y={phone ? 240 : 260} text-anchor="middle" class="small strong">{t('final forward', '最终前向')}</text>
           {#if phone}
-            <text x={W / 2} y="285" text-anchor="middle" class="result">input_ids = [{D.promptTokens.join(', ')},</text>
-            <text x={W / 2} y="325" text-anchor="middle" class="result">{D.candidateTokens.join(', ')}]</text>
+            <text x={W / 2} y="285" text-anchor="middle" class="result">forward_batch.input_ids =</text>
+            <text x={W / 2} y="325" text-anchor="middle" class="result">[{D.candidateTokens.join(', ')}]</text>
           {:else}
-            <text x={W / 2} y="300" text-anchor="middle" class="result">input_ids = [{[...D.promptTokens, ...D.candidateTokens].join(', ')}]</text>
+            <text x={W / 2} y="300" text-anchor="middle" class="result">forward_batch.input_ids = [{D.candidateTokens.join(', ')}]</text>
           {/if}
         {/if}
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">

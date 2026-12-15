@@ -1759,15 +1759,16 @@ export const DIFFUSION_COUNTS = {
   selectionPasses: DIFFUSION_EXAMPLE.blockSize,
   finalPasses: 1,
   forwards: DIFFUSION_EXAMPLE.blockSize + 1,
-  inputIds: DIFFUSION_EXAMPLE.promptTokens.length + DIFFUSION_EXAMPLE.blockSize,
-  blockStart: DIFFUSION_EXAMPLE.promptTokens.length,
+  fillIds: DIFFUSION_EXAMPLE.promptTokens.length + DIFFUSION_EXAMPLE.blockSize,
+  currentInputIds: DIFFUSION_EXAMPLE.blockSize,
+  blockStart: DIFFUSION_EXAMPLE.blockSize - DIFFUSION_EXAMPLE.blockSize,
   kvSlotUpdates: (DIFFUSION_EXAMPLE.blockSize + 1) * DIFFUSION_EXAMPLE.blockSize,
   committedAfterEos: DIFFUSION_EXAMPLE.eosIndex + 1,
   skippedAfterEos: DIFFUSION_EXAMPLE.blockSize - DIFFUSION_EXAMPLE.eosIndex - 1,
 };
 const diffusionComputedOrder = DIFFUSION_FORWARD_VALUES.map(({ confidence }) =>
   confidence.reduce((best, value, index, values) => value > values[best] ? index : best, 0));
-if (diffusionComputedOrder.join(',') !== DIFFUSION_UNMASK_ORDER.join(',') || DIFFUSION_COUNTS.forwards !== 5 || DIFFUSION_COUNTS.skippedAfterEos !== 2) {
+if (diffusionComputedOrder.join(',') !== DIFFUSION_UNMASK_ORDER.join(',') || DIFFUSION_COUNTS.forwards !== 5 || DIFFUSION_COUNTS.skippedAfterEos !== 2 || DIFFUSION_COUNTS.blockStart !== 0) {
   throw new Error('Diffusion example arithmetic drifted');
 }
 

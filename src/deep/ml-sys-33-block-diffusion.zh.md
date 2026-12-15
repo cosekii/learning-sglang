@@ -40,13 +40,15 @@ $$F=4+1=5$$
 
 ### 图上是什么
 
-- 蓝卡 `p0`、`p1` 是已缓存的 prompt KV，已经算过，不是新的掩码位置。
-- 四张虚线卡依次出现。`mask_id` 是输入占位符，不是语法里的 bitmask。
+- 完整请求记录是 `req.fill_ids = [p0,p1,mask_id × 4]`。蓝卡 `p0`、`p1` 是已缓存的 prompt KV，已经算过，不是新的掩码位置。
+- `schedule_batch.py:1291` 执行 `r.fill_ids[len(r.prefix_indices):]`。已缓存前缀长度是 2，所以 `forward_batch.input_ids = [mask_id × 4]` 只含当前 extend 输入。四张虚线卡依次出现；`mask_id` 是输入占位符，不是语法里的 bitmask。
 - scheduler 实际使用的 `chunked_prefill_size` 等于块大小 4，不会改写 server 参数本身。
 - 末行给出 `positions = range(0, 4) = [0,1,2,3]`。这是块局部覆盖值，不是从两个 prompt token 后继续编号的绝对位置。
 
 ### 公式与符号
 
+$$\mathrm{req.fill\_ids}=[p0,p1,m,m,m,m],\qquad m=\mathrm{mask\_id}$$
+$$\mathrm{forward\_batch.input\_ids}=\mathrm{req.fill\_ids}[2:]=[m,m,m,m]$$
 $$\mathrm{positions}=\{o,o+1,\ldots,o+B-1\}$$
 
 | 符号 | 是什么 | 从哪来 |
@@ -69,7 +71,7 @@ $$\mathrm{positions}=\{0,1,2,3\}$$
 
 第 3 步对照当前块内部的 attention 与已缓存前缀的 attention。
 
-来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/managers/schedule_batch.py:688-691,764-812`、`python/sglang/srt/managers/scheduler.py:454-462` 和 `python/sglang/srt/model_executor/forward_batch_info.py:444-481`。
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/managers/schedule_batch.py:688-691,764-812,1291`、`python/sglang/srt/managers/scheduler.py:454-462` 和 `python/sglang/srt/model_executor/forward_batch_info.py:444-481`。
 
 ## 第 3 步 · 块内双向 attention
 
@@ -232,7 +234,7 @@ $$U=5\times4=20,\qquad L=4$$
 
 ### 图上是什么
 
-- `start = 6 − 4 = 2` 从六个初始输入 ID 中去掉两个已缓存 prompt 位置。按位置返回的块是 `[A, EOS, B, C]`。
+- `start = 4 − 4 = 0`，因为 `LowConfidence.run` 只收到当前 extend 的四个输入，它们起初全是掩码。第 2 步的六格 `req.fill_ids` 仍是完整请求记录，但 `schedule_batch.py:1291` 已去掉其中两个缓存前缀 ID。完成后的当前输入和返回块都是 `[A, EOS, B, C]`。
 - 蓝色的 `A` 先加入。请求尚未完成，`cache_unfinished_req` 保留它的 KV。
 - 橙色的 `EOS` 随后加入。`check_finished` 发现停止条件，`release_kv_cache` 释放请求的 KV，`break` 跳过 `B` 和 `C`。
 - 最终记录是 `output_ids = [A, EOS]`。两个块内 ID 已提交，两个没有加入。`stream_output` 在循环后运行一次。
@@ -245,9 +247,9 @@ $$K=e+1,\qquad S=B-K$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $N$ | 初始输入 ID 数 | 两个已缓存 prompt token 加四个掩码 |
-| $M$ | 初始掩码数 | 新块中为四个 |
-| $\mathrm{start}$ | 输入中第一个块位置 | $6-4=2$ |
+| $N$ | `LowConfidence.run` 开始时的 `len(forward_batch.input_ids)` | 去掉缓存前缀后的四个当前 extend 输入 |
+| $M$ | 当前输入中的初始掩码数 | 新块中为四个 |
+| $\mathrm{start}$ | 当前输入中第一个块位置 | $4-4=0$ |
 | $e$ | EOS 在块内从零开始的位置 | 本构造例为 1 |
 | $B$ | 返回的块内 ID 数 | 四个 |
 | $K$ | 加入到 EOS 为止的 ID 数 | 两个：`A` 和 `EOS` |
@@ -255,7 +257,7 @@ $$K=e+1,\qquad S=B-K$$
 
 ### 代入图上的数
 
-$$\mathrm{start}=6-4=2,\qquad K=1+1=2,\qquad S=4-2=2$$
+$$\mathrm{start}=4-4=0,\qquad K=1+1=2,\qquad S=4-2=2$$
 
 循环先加入 `A`，再加入 `EOS`。虽然最终前向返回了四个 ID，第 6 步也写了完整块的 KV，循环仍不会到达 `B` 或 `C`。
 
@@ -267,4 +269,4 @@ $$\mathrm{start}=6-4=2,\qquad K=1+1=2,\qquad S=4-2=2$$
 
 `process_batch_result_dllm` 每次加入后都检查完成条件。发现完成时立即释放 KV 并跳出，不会为这个 token 再调用未完成请求的缓存操作。公开设计文章说流式输出一次给出一个块，实现仍会在块内逐条应用请求的停止规则。
 
-来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56` 和 `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:108`。
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`、`python/sglang/srt/managers/schedule_batch.py:1291` 和 `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:108`。

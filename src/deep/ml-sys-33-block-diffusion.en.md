@@ -40,13 +40,15 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 
 ### On the stage
 
-- Blue cards `p0` and `p1` are the cached prompt KV. They are inputs already computed, not new mask positions.
-- Four dashed cards appear one at a time. Each contains `mask_id`, an input placeholder rather than a grammar bitmask.
+- The full request record is `req.fill_ids = [p0,p1,mask_id × 4]`. Blue cards `p0` and `p1` are the cached prompt KV, already computed rather than new mask positions.
+- `schedule_batch.py:1291` evaluates `r.fill_ids[len(r.prefix_indices):]`. The cached prefix has length two, so `forward_batch.input_ids = [mask_id × 4]` contains only the current extend inputs. Four dashed cards appear one at a time; `mask_id` is an input placeholder rather than a grammar bitmask.
 - The scheduler's effective `chunked_prefill_size` is the block size, four. This does not mutate the server argument.
 - The final line gives `positions = range(0, 4) = [0,1,2,3]`. The override is block-local, not an absolute continuation after the two-token prompt.
 
 ### Formula and symbols
 
+$$\mathrm{req.fill\_ids}=[p0,p1,m,m,m,m],\qquad m=\mathrm{mask\_id}$$
+$$\mathrm{forward\_batch.input\_ids}=\mathrm{req.fill\_ids}[2:]=[m,m,m,m]$$
 $$\mathrm{positions}=\{o,o+1,\ldots,o+B-1\}$$
 
 | Symbol | Meaning | Source |
@@ -69,7 +71,7 @@ The request state initially appends `block_size` copies of `mask_id`. The schedu
 
 Step 3 compares attention inside this block with the cached-prefix attention.
 
-Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/managers/schedule_batch.py:688-691,764-812`, `python/sglang/srt/managers/scheduler.py:454-462`, and `python/sglang/srt/model_executor/forward_batch_info.py:444-481`.
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/managers/schedule_batch.py:688-691,764-812,1291`, `python/sglang/srt/managers/scheduler.py:454-462`, and `python/sglang/srt/model_executor/forward_batch_info.py:444-481`.
 
 ## Step 3 · Bidirectional attention inside the block
 
@@ -232,7 +234,7 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 
 ### On the stage
 
-- `start = 6 − 4 = 2` removes the two cached prompt positions from the six initial input IDs. The returned block is `[A, EOS, B, C]` by position.
+- `start = 4 − 4 = 0` because `LowConfidence.run` receives only the four current extend inputs, all initially masks. Step 2's six-ID `req.fill_ids` remains the full request record, but `schedule_batch.py:1291` has already removed its two cached prefix IDs. The completed current input and the returned block are both `[A, EOS, B, C]`.
 - Blue `A` is appended first. The request is not finished, so `cache_unfinished_req` keeps its KV available.
 - Orange `EOS` is appended next. `check_finished` finds the stop, `release_kv_cache` releases the request's KV, and `break` skips `B` and `C`.
 - The final record is `output_ids = [A, EOS]`. Two block IDs were committed and two were not appended. `stream_output` runs once after the loop.
@@ -245,9 +247,9 @@ $$K=e+1,\qquad S=B-K$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $N$ | Initial input-ID count | Two cached prompt tokens plus four masks |
-| $M$ | Initial mask count | Four in this fresh block |
-| $\mathrm{start}$ | First block position in the input | $6-4=2$ |
+| $N$ | `len(forward_batch.input_ids)` when `LowConfidence.run` starts | Four current extend inputs, after the cached prefix was removed |
+| $M$ | Initial mask count in that current input | Four in this fresh block |
+| $\mathrm{start}$ | First block position in the current input | $4-4=0$ |
 | $e$ | Zero-based EOS position inside the block | One in this constructed example |
 | $B$ | Returned block IDs | Four |
 | $K$ | IDs appended through EOS | Two: `A` and `EOS` |
@@ -255,7 +257,7 @@ $$K=e+1,\qquad S=B-K$$
 
 ### The numbers on the stage
 
-$$\mathrm{start}=6-4=2,\qquad K=1+1=2,\qquad S=4-2=2$$
+$$\mathrm{start}=4-4=0,\qquad K=1+1=2,\qquad S=4-2=2$$
 
 The loop appends `A`, then `EOS`. It never reaches `B` or `C`, even though the final forward returned all four IDs and Step 6 wrote the completed block's KV.
 
@@ -267,4 +269,4 @@ If no token finishes the request, the same loop appends all four IDs and calls `
 
 `process_batch_result_dllm` checks completion after every append. On a finish it releases KV and breaks immediately; it does not cache the unfinished request for that token. The public design article describes streaming one block at a time, while the implementation still applies the request's stop rules inside that block.
 
-Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56` and `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:108`.
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`, `python/sglang/srt/managers/schedule_batch.py:1291` and `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:108`.

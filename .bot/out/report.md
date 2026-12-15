@@ -1,3 +1,18 @@
+## lane k2 · 2026-12-15 06:00 · ML-188 Ch.33 Steps 2／7：当前 extend 输入决定 `start = 0`
+
+- **起点与范围**：HEAD＝`783cb930`，工作树干净。按主人指定取 **ML-188**。缺陷实际落在 Ch.33 Step 2 的输入记录和 Step 7 的 `start`，不是 Step 1 的前向计数；只改这两步、相邻接缝及双语出处，不改其他章、其他书或 `.bot/memory/`。ML-183／184／185 已推未审，保持原样。类型为「修旧」，ML-188 保持开放，下一单元 ML-189。
+- **根因与修复**：旧稿把六格 `req.fill_ids` 当成 `forward_batch.input_ids`，因此误写 `start = 6 − 4 = 2`。固定源码 `schedule_batch.py:1291` 已用 `r.fill_ids[len(r.prefix_indices):]` 去掉两个缓存前缀 ID；`low_confidence.py:22-23` 只在当前 extend 输入上算起点。现在 Step 2 同屏列出六格请求记录和四格当前输入，Step 7 由 `4 − 4 = 0` 切出 `[A,EOS,B,C]`，不再把 p0、p1 加回最终前向。共享 numbers 派生 `fillIds = 6`、`currentInputIds = 4`、`blockStart = 0` 并断言起点不漂移。
+- **独立冷审整改**：general reviewer 确认 pinned 实现和两步内容均正确，但首轮发现后续 caption 改动使 transcript 与审计过期，判 NO-GO。恢复已验收的 caption、重生成 transcript 并核对四种 caption 后，同一 reviewer 终审 **GO**，Steps 2／7 各 **12/12、24/24、0 内容洞、0 最终文本洞、0 个已观察 DOM 几何洞**。组件、live DOM、transcript 与全部 **134 个 stage states** 逐字一致。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml188-audit/report.json` 为 **38 entries、134 stage＋6 reduced＋16 deep states、96/96 visible-state checks、failures=[]**，由 `.bot/out/ml188-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **11.2984375 CSS px**。
+- **硬门**：build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `20e7c6d37b5faf4d622474a14da4e8dbd8d9643ae75bd00a3357f2eff6ef0d7e`；Steps 2／7 readability 均 **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；本章英文及两步中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml188-final/phone/s7-zh.png`，同目录有两步中文手机终相图，desktop 子目录有英文桌面图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。本章既有手机长页不是本单元修复对象，纵向预算未记为已验收。真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 4885 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-188 的 Ch.33 Steps 2／7，分清六格请求记录与四格当前输入，按 `start = 0` 返回完整块。
+独立 reviewer 确认机制与源码一致；两步均 GO，12/12、24/24、0 内容洞、0 个已观察 DOM 几何洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；134 组舞台、6 reduced、16 drawer 零失败。
+截图 `.bot/out/ml188-final/phone/s7-zh.png`；PNG 目检和真实儿童冷读未跑，既有手机纵向预算未在本单元验收。
+本提交推 `origin/tutorials`，下一单元 ML-189；本地页 `http://localhost:4885/learning-sglang/ml-sys/ch/33-block-diffusion/?step=7`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-15 05:15 · ML-209 Ch.21→22：手机同屏读完 mask 链与并行等待
 
 - **起点与范围**：HEAD＝`73d2ec5e`，工作树干净。按 direction 的后续队列和 review 的新显示洞取 **ML-209**，只改 Ch.21 Step 6、Ch.22 Step 1 的手机布局与相邻接缝，不改其他步、其他书或 `.bot/memory/`。ML-183／184／186 已推未审，保持原样。类型为「修旧」，ML-209 保持开放，下一合格 P1 为 ML-188。
