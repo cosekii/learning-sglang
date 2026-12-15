@@ -19241,3 +19241,19 @@ Step 6 改成四个固定输入的请求依次 pending→final 的真门；Step 
 重写审计：8 相位逐行断言输入不变、pending→final、最终不早显，桌面与手机终答一致；18 cases、0 failures，controls 全 ≤844。
 文本冷读按事件答对分组、普通听写开始／改写被拒、立即拒绝；PNG、真实儿童冷读、R6 仍未评。
 已推 `origin/tutorials`；dev server 已关。
+
+### 2026-12-15 11:45 d · Voxt-188（setup-guide 第 2 步：当前步骤随操作移动）
+
+- **起点与选单**：HEAD＝`eb8c5f8c`，工作树干净。direction 的 d 当前单元 Voxt-184 rev3（`a7142b46`）已推、等协调复审；按 owner 规则不返工待审批次。取最老、无已推或未提交修复的开放 Voxt P1：`Voxt-188`（setup-guide 第 2 步「当前步骤没有随操作移动」），`git log` 无任何 `Voxt-188` 提交，findings 表状态「有效·源码复核 `5d333c45`」。只改本章第 2 步，不动别的步、别的书或章。
+- **问题**：第 2 步旧动画只把标签从 1 揭示到 3 再到 7，蓝框始终停在 Welcome（`data-step1-current` 固定 `0`）；deep 与 aria 早已写「Continue 移动蓝框、Back 回退、Skip 不通过也走」，动画没演。属机制动画缺口（EVAL §6 类）。
+- **修法（`src/components/voxt/SetupGuide.svelte`）**：第 2 步改为七个步骤常显、一个蓝框标记当前步并随相位移动：`currentSeq=[0,1,2,1,2]`、`actionSeq=[open,Continue,Continue,Back,Skip step]`；每个相位高亮被按的「◀ 上一步／继续 ▶／跳过这步」按钮；按「跳过这步」时把 Permissions 划横线并加「（跳过）」标记；状态行写「现在在第 N. <标签> · 还没通过」，并保留「还无勾」的说明。`PHASE_COUNTS[1]` 由 3 改 5。`data-step1-current/action/skipped/passed` 全部随相位输出。桌面与手机两套布局同改。aria（第 2 项）与英中 deep 第 2 节的「依次出现／appear in order」改成「排好、蓝框标当前」以与动画一致。
+- **机制证据（`.bot/out/sg188-audit.mjs`，无图像输入，走 DOM 几何）**：en/zh × 1440、zh 360/390/430、en 390 共 **6 视图 × 5 相位**，逐相位断言 `current` 依次 `0,1,2,1,2`、`action` 依次 `open,Continue,Continue,Back,Skip step`、`skipped` 末相为 `1`；全部通过。每相位 SVG `<text>` **0 交叠、0 越界**（末相 19 条文本）。结论：**all clear**。
+- **机械门（本地 `npm ci`，dev 4324）**：`npm run build` **137 页**；`BOOK=voxt ONLY=39 transcript` setup-guide **5 步 0 flag**；`BOOK=voxt ONLY=39 mobile` 360/390/430 **no layout breaks**；`readability` 第 1–5 步 **0 机械问题**；`BOOK=voxt deep-check 39` ok；`BOOK=voxt ONLY=39 zh-check` **all clear**。
+- **手机纵向（如实记录）**：第 2 步手机 `viewBox` 高 560（未改，`H` 数组原样），在 360 视口渲染约 659 px，使 `.controls` 底边约 1095（360→1039），与「七行列表」同根，属既有版面、非本单元引入（未改 `H`、未越 `viewBox`，且 `mobile` 门通过）。未在本 P1 单元里压缩全章手机高度。
+- **未跑**：本模型无图像输入，PNG 未目检；R1–R6、12 项分、真实儿童冷读均 unrun，不记分提升；真实 Voxt 应用／键盘事件未跑。Voxt-188 是否关闭交协调复审。dev server 与临时 Chrome 已关。
+
+**本轮总结（≤5 行）**：d 做 Voxt-188：setup-guide 第 2 步从「只揭示 1/3/7 标签、蓝框卡在 Welcome」改成蓝框随相位走 Welcome→Permissions→Models→Back→Permissions→Skip，按钮高亮被按项、被跳过的步划掉、当前≠已通过。
+aria 与英中 deep 的「依次出现」改为「排好、蓝框标当前」；`PHASE_COUNTS[1]=5`，data 属性随相位输出。
+6 视图 × 5 相位 DOM 探针：current/action/skipped 全符、0 交叠 0 越界；build 137、transcript 5 步 0 flag、mobile 三宽、readability 0、deep-check、zh-check 全过。
+第 2 步手机 659 px 高、controls 超首屏属既有 H=560、非本单元引入；未压缩全章手机。
+未跑：PNG 目检、R1–R6、真实儿童冷读；已推 `origin/tutorials`；dev server 与 Chrome 已关。
