@@ -35,8 +35,11 @@
     caption: 'One download job brings the model and a second small model. It resumes, keeps room, and checks each file.',
     captionZh: '一个下载任务会带来主模型和第二个小模型。它会续传、留出空位、逐个校验文件。',
   }, {
-    caption: 'The first request waits for the server to be ready, then gets its first text. Ten idle minutes request a stop; its files stay.',
-    captionZh: '第一个请求等到语音服务器就绪，才拿到第一段文字。空闲 10 分钟后再请求停止，文件留着。',
+    caption: 'Using a model starts its server; the first request waits for ready. Ten idle minutes request a stop; its files stay.',
+    captionZh: '用模型会启动服务器，第一个请求等它就绪。空闲 10 分钟后再请求停止，文件留着。',
+  }, {
+    caption: 'Deleting one model runs four events in order. This App keeps shared files; All Apps removes them.',
+    captionZh: '删一个模型按顺序做四件事。只删本应用时共享文件留着；所有应用一起删就删掉。',
   }, {
     caption: 'A feed is a list of new versions. Without one, a DMG whose name holds the new version.',
     captionZh: '更新源是一份新版本清单。没有它时，只有文件名带新版本的 DMG 才匹配。',
@@ -54,8 +57,11 @@
     en: 'One download job brings the model and the small models it needs. A cancel keeps the bytes already here and the next start continues; on the shown job an earlier start cancels at 40 percent and the next start carries it through 70 percent to full, then all eleven files pass their checks. LFS files are checked with SHA-256 and other files with git blob IDs; a mismatch is an error. On a fresh install the job is done only when all nine model files and the two VAD files pass their checks, eleven files in all; once the VAD is already on disk, a later job skips it and covers only the model\'s nine. Two gigabytes is a download reserve, free space kept on the disk, not model bytes; zero lets hfhub, the download helper, use its own 2 GB default. The 1.24 megabyte Silero voice detector is a second small model the main model needs, with its own two files, that finds speech and rides in the same job.',
     zh: '一个下载任务带来模型和它需要的小模型。取消后已经下到的字节留着，下次接着下；图上的例子里，前一次在 40% 取消，下次从 40% 接着下，经过 70% 到满，最后十一个文件全部校验通过。LFS 文件用 SHA-256 校验，其他文件用 git blob ID，不对就报错。全新安装时，九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，任务才算完成；VAD 已经在磁盘上后，后来的任务就跳过它，只下模型的九个。2 GB 是下载要留的空位，是磁盘上要空出来的空间，不是模型字节；设成 0 就用 hfhub（下载助手）默认的 2 GB。1.24 MB 的 Silero 语音检测器是主模型需要的第二个小模型，有它自己的两个文件，负责找出语音，也在同一个任务里。',
   }, {
-    en: 'The model files stay on disk. Using a model starts the speech server, a separate program that loads the model into memory. The Silero voice detector has its own small server. Automatic mode asks the speech server to stop after ten idle minutes; the unload finishes when the process exits. Settings offers 5, 15, 30 or 60 minutes, or keep until quit. The next use starts it again. Deleting one model runs four events in order: unload the speech server (idle stops now, busy after its use), stop Voxt\'s own download, drop Voxt\'s claim, then request file removal. The request runs now and does not wait for the server to exit. With scope This App, Voxt\'s claim is removed and the files are deleted only when no other app claims or loads them. With scope All Apps, the files are deleted even when other apps use them, and a tombstone tells those apps the files are gone. If another app is downloading the model and holds its lock, the delete fails at once with a BusyError that names that app, and nothing is removed. A start attempt that is not ready within 180 seconds is killed; if no attempt becomes ready, the first request gets an error instead of text.',
-    zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在十分钟没有请求后请求服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。删除一个模型按顺序做四件事：卸载语音服务器（空闲马上停，忙碌等这次用完）、停下 Voxt 自己的下载、去掉 Voxt 的认领、再请求删文件。删除请求马上发出，不等服务器退出。选「只删本应用」时，认领去掉，只有当别的应用不再认领或加载时才删文件。选「所有应用一起删」时，别的应用还在用也删，并留一个墓碑告诉它们文件没了。别的应用正在下载它、占着锁时，删除马上失败，BusyError 报出那个应用，什么都没删。一次启动 180 秒还没就绪就被终止；所有尝试都不就绪，第一个请求拿到错误，不是文字。',
+    en: 'The model files stay on disk. Using a model starts the speech server, a separate program that loads the model into memory. The Silero voice detector has its own small server. Automatic mode asks the speech server to stop after ten idle minutes; the unload finishes when the process exits. Settings offers 5, 15, 30 or 60 minutes, or keep until quit. The next use starts it again. The in-memory panel\'s last row is the first request: while the server is starting it waits for ready, then its first text comes back, and after that it is idle again. A start attempt that is not ready within 180 seconds is killed; if no attempt becomes ready, the first request gets an error instead of text.',
+    zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在十分钟没有请求后请求服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。一次启动 180 秒还没就绪就被终止；所有尝试都不就绪，第一个请求拿到错误，不是文字。',
+  }, {
+    en: 'Deleting one model runs four events in order, and the count on the stage goes from one to four. Unload asks the speech server to stop (idle now, busy after its use); Cancel stops Voxt\'s own download; the delete drops Voxt\'s claim; then the delete requests file removal, which runs now and does not wait for the server to exit. With scope This App, Voxt\'s claim is removed and the files are deleted only when no other app claims or loads them. With scope All Apps, the files are deleted even when other apps use them, and a tombstone tells those apps the files are gone. If another app is downloading the model and holds its repo lock, the delete fails at once with a BusyError that names that app, and nothing is removed.',
+    zh: '删除一个模型按顺序做四件事，图上的计数从一走到四。卸载让语音服务器停（空闲马上停，忙碌等这次用完）；停下 Voxt 自己的下载；去掉 Voxt 的认领；再请求删文件——请求马上发出，不等服务器退出。选「只删本应用」时，认领去掉，只有当别的应用不再认领或加载时才删文件。选「所有应用一起删」时，别的应用还在用也删，并留一个墓碑告诉它们文件没了。别的应用正在下载它、占着锁时，删除马上失败，BusyError 报出那个应用，什么都没删。',
   }, {
     en: "An app update has two routes, and the feed is the update manifest, the list of new versions, that the first route reads. A release build with that feed checks it every 24 hours; when it lists Voxt 2.1.0, the card reads listed in feed. The updater then replaces the app bundle, with its helper, while Voxt 2.0.0 runs; from that swap the card reads on disk, and a card asks for a restart. The helper is the companion program from Chapter 2. The running app stays 2.0.0 while the helper on disk becomes 2.1.0; the app's helper manager compares the two versions, sees 2.0.0 is not 2.1.0, and refuses to start helper 2.1.0. A restart puts app 2.1.0 in place, so app 2.1.0 and helper 2.1.0 match again. A release build without a feed cannot replace itself: it reads GitHub's newest release, and an asset matches only when its name ends in .dmg and holds the new version string 2.1.0, so Voxt-2.1.0.dmg matches and Voxt-2.0.0.dmg does not; a match downloads that DMG, and only when none matches does it open the release page. A development build has no updater. Neither route touches the model folder.",
     zh: '应用更新有两条路，更新源就是第一条路读的更新清单，也就是新版本清单。发布版有这个更新源时每 24 小时查一次；清单里列出 Voxt 2.1.0 时，卡片标「在清单里」。更新器随后替换应用包和它带的 helper，此时 Voxt 2.0.0 还在运行；换包后卡片改标「在磁盘上」，并请用户重启。helper 是第 2 章讲的辅助程序。运行的应用仍是 2.0.0，磁盘上的 helper 变成 2.1.0；应用的 helper 管理器把两个版本一比，2.0.0 不等于 2.1.0，就不启动 helper 2.1.0。重启后应用 2.1.0 上场，应用 2.1.0 和 helper 2.1.0 又相同。发布版没有更新源时不能替换自己：它读 GitHub 上最新的发布，资源名以 .dmg 结尾、并且含新版本字符串 2.1.0 才算匹配，所以 Voxt-2.1.0.dmg 匹配，Voxt-2.0.0.dmg 不匹配；匹配就下载那个 DMG，只有都没有匹配时才打开发布页。开发版没有更新器。两条路都不动模型文件夹。',
@@ -78,9 +84,9 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [690, 610, 700, 280, 720, 590] : [470, 450, 460, 505, 525, 525])[step]);
+  const H = $derived((phone ? [690, 610, 700, 170, 300, 720, 590] : [470, 450, 460, 300, 360, 525, 525])[step]);
 
-  const PHASE_COUNTS = [4, 4, 4, 4, 6, 5];
+  const PHASE_COUNTS = [4, 4, 4, 4, 4, 6, 5];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -105,14 +111,16 @@
     [{ x: 15, y: 64, w: 270, h: 112 }, { x: 15, y: 64, w: 270, h: 112 }, { x: 15, y: 583, w: 270, h: 44 }, { x: 29, y: 36, w: 246, h: 14 }],
     [{ x: 15, y: 64, w: 270, h: 110 }, { x: 22, y: 241, w: 256, h: 38 }, { x: 22, y: 287, w: 256, h: 56 }, { x: 22, y: 352, w: 256, h: 13 }],
     [{ x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 140, w: 252, h: 38 }],
-    [{ x: 154, y: 42, w: 140, h: 74 }, { x: 162, y: 86, w: 124, h: 30 }, { x: 162, y: 86, w: 124, h: 30 }, { x: 162, y: 86, w: 124, h: 30 }],
+    [{ x: 10, y: 44, w: 280, h: 74 }, { x: 158, y: 44, w: 132, h: 74 }, { x: 158, y: 44, w: 132, h: 74 }, { x: 158, y: 44, w: 132, h: 74 }],
+    [{ x: 14, y: 58, w: 272, h: 16 }, { x: 14, y: 84, w: 272, h: 16 }, { x: 14, y: 110, w: 272, h: 16 }, { x: 14, y: 136, w: 272, h: 16 }],
     [{ x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 226, w: 270, h: 220 }, { x: 15, y: 64, w: 270, h: 150 }, { x: 12, y: 530, w: 276, h: 163 }, { x: 12, y: 530, w: 276, h: 146 }],
     [{ x: 15, y: 62, w: 270, h: 342 }, { x: 10, y: 61, w: 280, h: 50 }, { x: 10, y: 124, w: 280, h: 104 }, { x: 10, y: 290, w: 280, h: 49 }, { x: 10, y: 352, w: 280, h: 49 }],
   ] : [
     [{ x: 20, y: 72, w: 212, h: 225 }, { x: 20, y: 72, w: 212, h: 225 }, { x: 191, y: 413, w: 338, h: 28 }, { x: 239, y: 38, w: 242, h: 15 }],
     [{ x: 20, y: 74, w: 250, h: 190 }, { x: 310, y: 110, w: 380, h: 44 }, { x: 310, y: 158, w: 380, h: 56 }, { x: 310, y: 219, w: 380, h: 18 }],
     [{ x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 152, w: 632, h: 26 }],
-    [{ x: 354, y: 68, w: 350, h: 148 }, { x: 370, y: 150, w: 318, h: 64 }, { x: 370, y: 150, w: 318, h: 64 }, { x: 370, y: 150, w: 318, h: 64 }],
+    [{ x: 20, y: 64, w: 676, h: 156 }, { x: 370, y: 150, w: 318, h: 64 }, { x: 370, y: 150, w: 318, h: 64 }, { x: 370, y: 150, w: 318, h: 64 }],
+    [{ x: 20, y: 70, w: 158, h: 80 }, { x: 193, y: 70, w: 158, h: 80 }, { x: 366, y: 70, w: 158, h: 80 }, { x: 539, y: 70, w: 158, h: 80 }],
     [{ x: 20, y: 72, w: 330, h: 190 }, { x: 20, y: 72, w: 330, h: 190 }, { x: 370, y: 72, w: 330, h: 190 }, { x: 20, y: 72, w: 330, h: 190 }, { x: 16, y: 352, w: 688, h: 88 }, { x: 16, y: 352, w: 688, h: 60 }],
     [{ x: 25, y: 65, w: 679, h: 237 }, { x: 25, y: 77, w: 679, h: 35 }, { x: 25, y: 127, w: 679, h: 68 }, { x: 25, y: 211, w: 679, h: 33 }, { x: 25, y: 259, w: 679, h: 33 }],
   ])[s];
@@ -355,8 +363,8 @@
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: models/manager.go, catalog.go.', '出处：models/manager.go、catalog.go。')}</text>
         {/if}
       {:else if step === 3}
-        <text x={W / 2} y={phone ? 20 : 27} text-anchor="middle" class="title">{t(phone ? 'SERVER LIFE' : "ONE SERVER'S LIFE", '服务器的一生')}</text>
-        <text x={W / 2} y={phone ? 36 : 50} text-anchor="middle" class="subtitle">{t('first use · idle wait · unload', '首次使用 · 空闲等待 · 卸载')}</text>
+        <text x={W / 2} y={phone ? 22 : 27} text-anchor="middle" class="title">{t(phone ? 'SERVER LIFE' : "ONE SERVER'S LIFE", '服务器的一生')}</text>
+        <text x={W / 2} y={phone ? 40 : 50} text-anchor="middle" class="subtitle">{t('first use · idle wait · unload', '首次使用 · 空闲等待 · 卸载')}</text>
         {#if !phone}
           <rect x="20" y="72" width="300" height="140" rx="12" fill="var(--bg)" stroke="var(--accent)" />
           <text x="170" y="92" text-anchor="middle" class="label blue">{t('ON DISK', '在磁盘上')}</text>
@@ -373,38 +381,9 @@
           <text x="529" y="164" text-anchor="middle" class="label">{phase === 0 ? t('starting… → ready', '启动中… → 就绪') : phase === 1 ? t(`ready · idle ${VOXT_SERVER_IDLE_MINUTES}/${VOXT_SERVER_IDLE_MINUTES} min`, `就绪 · 空闲 ${VOXT_SERVER_IDLE_MINUTES}/${VOXT_SERVER_IDLE_MINUTES} 分钟`) : phase === 2 ? t('stop request sent', '已发停止请求') : t('process exits → memory freed', '进程退出 → 内存释放')}</text>
           <text x="529" y="182" text-anchor="middle" class="detail">{phase === 0 ? t('files stay on disk', '文件留在磁盘') : phase === 1 ? t('next use → restart', '下次用 → 再启动') : phase === 2 ? t('the process still runs', '进程还在运行') : t('files stay on disk', '文件留在磁盘')}</text>
           <text x="529" y="200" text-anchor="middle" class={phase === 0 ? 'detail' : 'label amber'}>{phase === 0 ? t('first request · waits for ready', '第一个请求 · 等就绪') : phase === 1 ? t('ready → first text back', '就绪 → 返回第一段文字') : t('request done · idle again', '请求完成 · 又空闲')}</text>
-
           <text x={W / 2} y="228" text-anchor="middle" class="detail">{t(`No ready in ${VOXT_SERVER_START_TIMEOUT_S} s kills that process. If no attempt becomes ready, the request errors.`, `${VOXT_SERVER_START_TIMEOUT_S} 秒还没就绪，那个进程被终止。所有尝试都不就绪，请求才报错。`)}</text>
-          <text x="40" y="248" class="label">{t('DELETE ONE MODEL · FOUR EVENTS', '删除一个模型 · 四件事')}</text>
-          <rect x="20" y="258" width="158" height="64" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="99" y="278" text-anchor="middle" class="label">{t('1 · UNLOAD', '1 · 卸载')}</text>
-          <text x="99" y="298" text-anchor="middle" class="detail">{t('stop the speech server', '让语音服务器停')}</text>
-          <text x="99" y="316" text-anchor="middle" class="detail">{t('idle now · busy later', '空闲马上停 · 忙碌等')}</text>
-          <rect x="193" y="258" width="158" height="64" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="272" y="278" text-anchor="middle" class="label">{t('2 · STOP DOWNLOAD', '2 · 停下载')}</text>
-          <text x="272" y="298" text-anchor="middle" class="detail">{t("stop Voxt's own download", '停 Voxt 自己的下载')}</text>
-          <text x="272" y="316" text-anchor="middle" class="detail">{t('a running one stops first', '正在下的先停')}</text>
-          <rect x="366" y="258" width="158" height="64" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="445" y="278" text-anchor="middle" class="label">{t('3 · DROP CLAIM', '3 · 去认领')}</text>
-          <text x="445" y="298" text-anchor="middle" class="detail">{t('Voxt stops saying', 'Voxt 不再说')}</text>
-          <text x="445" y="316" text-anchor="middle" class="detail">{t('keep this model', '要留着它')}</text>
-          <rect x="539" y="258" width="158" height="64" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="618" y="278" text-anchor="middle" class="label">{t('4 · REQUEST DELETE', '4 · 请求删除')}</text>
-          <text x="618" y="298" text-anchor="middle" class="detail">{t('now; no wait for server', '马上发；不等服务器')}</text>
-          <text x="618" y="316" text-anchor="middle" class="detail">{t('choice decides files', '文件看选择')}</text>
-          <rect x="20" y="330" width="330" height="70" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="40" y="350" class="label blue">{t('THIS APP', '只删本应用')}</text>
-          <text x="40" y="372" class="detail">{t('claim removed', '认领去掉')}</text>
-          <text x="40" y="390" class="detail">{t('files stay if another app claims or loads them', '别的应用认领或还在用就留着')}</text>
-          <rect x="370" y="330" width="330" height="70" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="390" y="350" class="label">{t('ALL APPS', '所有应用一起删')}</text>
-          <text x="390" y="372" class="detail">{t('files removed even if other apps use them', '别的应用还在用也删')}</text>
-          <text x="390" y="390" class="detail">{t('a tombstone says it is gone', '留个墓碑说文件没了')}</text>
-          <rect x="20" y="398" width="680" height="44" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
-          <text x="40" y="418" class="label">{t('ANOTHER APP IS DOWNLOADING IT', '别的应用正在下载它')}</text>
-          <text x="40" y="436" class="detail">{t('a repo lock can mean that app is downloading → the delete fails at once; BusyError names that app; nothing is removed', '仓库锁可能表示那个应用正在下载 → 删除马上失败；BusyError 报出那个应用；什么都没删')}</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t("claim = keep-this-model record · choice = This App/All Apps · tombstone = deletion record other apps read", 'claim = 要留着这个模型的记录 · 选择 = 只删本应用／所有应用 · tombstone = 别的应用会读的删除记录')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a repo lock can mean another app is downloading · Settings: 5, 15, 30, 60 min, or keep · Sources: local/library.go, models/claims.go', '仓库锁可能表示别的应用正在下载 · 设置：5、15、30 或 60 分钟，或留到退出 · 出处：local/library.go、models/claims.go')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Settings: 5, 15, 30 or 60 minutes, or keep until quit.', '设置：5、15、30 或 60 分钟，或留到退出应用。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: omni/runtime.go, server.go, models.go.', '出处：omni/runtime.go、server.go、models.go。')}</text>
         {:else}
           <rect x="10" y="46" width="132" height="66" rx="10" fill="var(--bg)" stroke="var(--accent)" />
           <text x="76" y="62" text-anchor="middle" class="label blue">{t('ON DISK', '在磁盘上')}</text>
@@ -416,23 +395,47 @@
           <text x="224" y="78" text-anchor="middle" class="mono small">qwen3_asr_server</text>
           <text x="224" y="94" text-anchor="middle" class="label">{phase === 0 ? t('starting → ready', '启动 → 就绪') : phase === 1 ? t('ready · idle 10/10', '就绪 · 空闲 10/10') : phase === 2 ? t('stop requested', '已请求停止') : t('exits · freed', '退出 · 释放')}</text>
           <text x="224" y="108" text-anchor="middle" class="detail">{phase === 0 ? t('1st request waits', '第一个请求等') : phase === 1 ? t('1st text back', '拿到第一段') : t('request done', '请求完成')}</text>
-          <text x="150" y="126" text-anchor="middle" class="label">{t('DELETE A MODEL · 4 EVENTS', '删除一个模型 · 4 件事')}</text>
-          <rect x="10" y="136" width="280" height="24" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="16" y="152" class="label">{t('1 · UNLOAD', '1 · 卸载')}</text>
-          <text x="290" y="152" text-anchor="end" class="detail">{t('idle now, busy later', '空闲马上停，忙碌等')}</text>
-          <rect x="10" y="162" width="280" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="16" y="178" class="label">{t('2 · STOP DOWNLOAD', '2 · 停下载')}</text>
-          <text x="290" y="178" text-anchor="end" class="detail">{t("Voxt's own download", '停 Voxt 自己的下载')}</text>
-          <rect x="10" y="188" width="280" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="16" y="204" class="label">{t('3 · DROP CLAIM', '3 · 去认领')}</text>
-          <text x="290" y="204" text-anchor="end" class="detail">{t('Voxt stops keeping it', 'Voxt 不再留着它')}</text>
-          <rect x="10" y="214" width="280" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="16" y="230" class="label">{t('4 · REQUEST DELETE', '4 · 请求删除')}</text>
-          <text x="290" y="230" text-anchor="end" class="detail">{t('now; choice decides files', '先请求；文件看选择')}</text>
-          <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Settings: 5, 15, 30, 60 min, or keep until quit.', '设置：5、15、30 或 60 分钟，或留到退出应用。')}</text>
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: local/library.go:72-79, models/claims.go:34-55.', '出处：local/library.go:72-79、models/claims.go:34-55。')}</text>
+          <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Settings: 5, 15, 30, 60 min, or keep until quit.', '设置：5、15、30、60 分钟，或留到退出。')}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: omni/runtime.go, server.go.', '出处：omni/runtime.go、server.go。')}</text>
         {/if}
       {:else if step === 4}
+        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('DELETE ONE MODEL', '删除一个模型')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('four events · scope decides files', '四件事 · 文件看选择')}</text>
+        {#if !phone}
+          {#each [[t('1 · UNLOAD', '1 · 卸载'), t('stop the speech server', '让语音服务器停')], [t('2 · STOP DOWNLOAD', '2 · 停下载'), t("stop Voxt's download", '停 Voxt 的下载')], [t('3 · DROP CLAIM', '3 · 丢认领'), t("drop Voxt's claim", '去掉 Voxt 的认领')], [t('4 · REQUEST DELETE', '4 · 请求删除'), t('request file removal', '请求删文件')]] as [name, what], i}
+            <rect x={20 + i * 173} y="70" width="158" height="80" rx="8" fill="var(--bg)" stroke={phase >= i ? 'var(--accent)' : 'var(--line)'} />
+            <text x={99 + i * 173} y="92" text-anchor="middle" class="label">{name}</text>
+            <text x={99 + i * 173} y="112" text-anchor="middle" class="detail">{what}</text>
+            <text x={99 + i * 173} y="136" text-anchor="middle" class={phase >= i ? 'label' : 'detail'}>{phase >= i ? t('done', '已完成') : t('waiting', '等着')}</text>
+          {/each}
+          <text x={W / 2} y="172" text-anchor="middle" class="label">{t(`events done: ${Math.min(phase + 1, 4)}/4`, `做完：${Math.min(phase + 1, 4)}/4`)}</text>
+          <rect x="20" y="188" width="330" height="64" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="40" y="210" class="label blue">{t('THIS APP', '只删本应用')}</text>
+          <text x="40" y="232" class="detail">{t('files stay if another app claims or loads them', '别的应用认领或还在用就留着')}</text>
+          <rect x="370" y="188" width="330" height="64" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="390" y="210" class="label">{t('ALL APPS', '所有应用一起删')}</text>
+          <text x="390" y="232" class="detail">{t('files removed even in use · tombstone', '别的应用还在用也删 · 墓碑')}</text>
+          <rect x="20" y="268" width="680" height="40" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+          <text x="40" y="288" class="label">{t('ANOTHER APP IS DOWNLOADING IT', '别的应用正在下载它')}</text>
+          <text x="40" y="302" class="detail">{t('a repo lock can mean that app is downloading → the delete fails at once; BusyError names that app; nothing is removed', '仓库锁可能表示那个应用正在下载 → 删除马上失败；BusyError 报出那个应用；什么都没删')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('claim = keep-this-model record · choice = This App/All Apps · tombstone = deletion record other apps read', 'claim = 要留着这个模型的记录 · 选择 = 只删本应用／所有应用 · tombstone = 别的应用会读的删除记录')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: local/library.go:72-79, models/claims.go:33-55,328-336.', '出处：local/library.go:72-79、models/claims.go:33-55、328-336。')}</text>
+        {:else}
+          {#each [[t('1 · UNLOAD', '1 · 卸载'), t('stop the speech server', '让语音服务器停')], [t('2 · STOP DOWNLOAD', '2 · 停下载'), t("stop Voxt's download", '停 Voxt 的下载')], [t('3 · DROP CLAIM', '3 · 丢认领'), t("drop Voxt's claim", '去掉 Voxt 的认领')], [t('4 · REQUEST DELETE', '4 · 请求删除'), t('request file removal', '请求删文件')]] as [name, what], i}
+            <text x="14" y={72 + i * 26} class="label">{name}</text>
+            <text x="118" y={72 + i * 26} class="detail">{what}</text>
+            <text x="290" y={72 + i * 26} text-anchor="end" class={phase >= i ? 'label' : 'detail'}>{phase >= i ? t('done', '已完成') : t('waiting', '等着')}</text>
+          {/each}
+          <text x={W / 2} y="172" text-anchor="middle" class="label">{t(`events done: ${Math.min(phase + 1, 4)}/4`, `做完：${Math.min(phase + 1, 4)}/4`)}</text>
+          <text x="14" y="192" class="detail">{t('This App · shared files stay', '只删本应用 · 共享文件留着')}</text>
+          <text x="14" y="210" class="detail">{t('All Apps · removed + tombstone', '所有应用 · 在用也删 + 墓碑')}</text>
+          <rect x="14" y="220" width="272" height="34" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+          <text x="26" y="236" class="detail">{t('FAIL · repo lock held → BusyError', '失败 · 仓库锁被占 → BusyError')}</text>
+          <text x="26" y="250" class="detail">{t('claim and files unchanged', '认领和文件都不变')}</text>
+          <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('claim = keep record · tombstone = removal record', 'claim = 要留着的记录 · 墓碑 = 删除记录')}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: local/library.go, models/claims.go.', '出处：local/library.go、models/claims.go。')}</text>
+        {/if}
+      {:else if step === 5}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('ONE APP UPDATE · TWO ROUTES', '一次应用更新 · 两条路')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('feed = version list · no feed = matching DMG', '有源：版本清单 · 无源：匹配的 DMG')}</text>
         {#if !phone}
@@ -522,7 +525,7 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: updates.go, updates_github.go.', '出处：updates.go、updates_github.go。')}</text>
         {/if}
-      {:else if step === 5}
+      {:else if step === 6}
         <text x={W / 2} y={phone ? 28 : 27} text-anchor="middle" class="title">{t('FOUR ACTIONS, FOUR ENDINGS', '四个动作，四种收尾')}</text>
         <text x={W / 2} y={phone ? 48 : 50} text-anchor="middle" class="subtitle">{t('download · delete · unload · update', '下载 · 删除 · 卸载 · 更新')}</text>
         {#if !phone}
@@ -626,7 +629,7 @@
       {#if focus}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 0 ? H - 94 : step === 5 ? 6 : step === 3 ? 8 : step === 4 ? 502 : H - 44) : 20} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 0 ? H - 94 : step === 6 ? 6 : step === 3 ? 8 : step === 4 ? 6 : step === 5 ? 502 : H - 44) : 20} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

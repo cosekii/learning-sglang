@@ -19350,3 +19350,19 @@ build 137、transcript 5 步、mobile 三宽、readability、deep-check、zh-che
 评分卡写明 scoped 文本／机制修复、Voxt-185 保持开放：视觉 #4／#5 未目视、R2 仍 1 分，不记 12/12 或 24/24。
 仍缺：PNG 实读、真实儿童冷读、R2 缺口修复；dev server 未起，章节机械门本轮不重跑（教程文件未动）。
 已提交并推 `origin/tutorials`。
+
+### 2026-12-15 13:25 d · Voxt-185 教程改动：第 4 步拆成「服务器的一生」与「删除一个模型」
+
+- **下发的问题**：上一轮只改了检查器与评分卡，`git diff` 不含 `src`／`transcript`；而且第 4 步把 `ONE SERVER'S LIFE` 和 `DELETE ONE MODEL · FOUR EVENTS` 放在同一屏，R2 只能记 1 分。这一轮改教程文件本身。
+- **改动**：`ModelStorageUpdates.svelte` 由 6 步扩成 **7 步**。第 4 步只留服务器的一生（首次使用→就绪→空闲→停止请求→退出、第一个请求行、180 秒边界）；删除四事件、两张范围卡、BusyError 条另起第 5 步，用计数 `做完：1/4 → 4/4`（英 `events done`）和逐卡「等着／已完成」演顺序，焦点框逐卡移动；原第 5／6 步顺延为 6／7。双语深讲各加一节（`Step 5 · Deleting a model`／`第 5 步 · 删除一个模型`），第 4 步的删除段落搬过去；MDX 双语出处段落同步改号；会议章 `Ch. 11 Step 6` 回指改为 Step 7。第 4 步 caption 也补回「用模型会启动服务器」这一句（英中同一句、英 12＋9 词）。
+- **评分变化**：第 4 步 R2 由 **1 → 2**（一步只讲一个概念），R1–R5 **9/10 → 10/10**，R6 2/2；新第 5 步 R1–R6 全 2（R1 复述：「删一个模型按顺序做四件事；文件删不删看选的是只删本应用还是所有应用」），原十二项非视觉 10 项 **20/20**。**视觉 #4／#5 仍 NO-GO（未目视）**，Voxt-185 因此保持开放，关闭条件是视觉实读通过。
+- **证据**：`.bot/out/voxt185-step4-states.mjs` → `.bot/out/voxt185-step4-states/states.json`，第 4／5 步 × 英桌面／中桌面／中文 390 × 直接／上一步入口 × p0／p1／p3，共 **36 状态、36 张互不相同的 PNG、`failures=[]`**；第 4 步同一行随相位变文字、第 5 步同一行计数 1/4→2/4→4/4，最低字号 **11 CSS px**。
+- **机械门（dev 4325）**：build **137 页**；`BOOK=voxt ONLY=11 transcript` 两次同 SHA `1e3b9bf8c4ac804106d5211f6d149e78fa59095000c0248089ffd2d6f02fe0fe`（7 步、0 flag）；`mobile` 英文三宽与 `ONLY=11 STEP=4/5 LANG=zh` 均 no layout breaks；`readability` 第 4／5 步各 ok；`deep-check 11` ok（7 节）；`zh-check 11` all clear；`npm run voxt-coverage` 通过（5/93/48、145/146、base 139＝5/88/46/0）。
+- **仍未闭合**：PNG 实读（本模型无图像输入；36 张按步分目录存好）、真实儿童冷读。第 1～3、6、7 步未改内容。
+
+**本轮总结（≤5 行）**：
+按复审要求做真正的教程改动：第 4 步只讲服务器的一生，删除四事件另起第 5 步，全章 6→7 步，双语深讲与 MDX 同步。
+第 4 步 R2 1→2、R1–R5 10/10；新第 5 步 R1–R6 全 2，非视觉 20/20；视觉 #4／#5 仍未目视，Voxt-185 保持开放。
+探针扩到两步：36 状态、36 张不同 PNG、`failures=[]`；transcript 两次同 SHA。
+build 137、transcript／mobile／readability／deep-check／zh-check／voxt-coverage 全过；36 张相位图等视觉实读。
+未跑 PNG 目检与真实儿童冷读；dev server 已关；下一单元仍等 Voxt-185 的视觉结论。

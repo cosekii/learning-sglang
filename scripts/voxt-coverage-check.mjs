@@ -222,8 +222,8 @@ for (const line of ['first request · waits for ready', 'ready → first text ba
   '第一个请求 · 等就绪', '就绪 → 返回第一段文字', '请求完成 · 又空闲', '1st request waits', '1st text back']) {
   if (!c11.includes(line)) fail(`Ch.11 Step 4 no longer draws the phase line "${line}"`);
 }
-if (!/The first request waits for the server to be ready, then gets its first text\./.test(c11)) {
-  fail('Ch.11 Step 4 English caption no longer names the first request');
+if (!/Using a model starts its server; the first request waits for ready\./.test(c11)) {
+  fail('Ch.11 Step 4 English caption no longer names the server start and the first request');
 }
 
 if (fails.length) {

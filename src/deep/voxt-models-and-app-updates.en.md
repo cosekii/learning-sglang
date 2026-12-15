@@ -201,11 +201,8 @@ Step 4 turns from the files to the process that reads them.
 - Left blue panel: **on disk**, the snapshot folder `Qwen3-ASR-1.7B-8bit`, 2.47 GB, stays after the server exits.
 - Right amber panel: **in memory**, `qwen3_asr_server`, loads one ASR model from the folder, and Silero VAD has its own small server. Automatic mode uses ten idle minutes; the next use restarts a stopped server.
 - The in-memory panel's last line is the first request: while the server is starting it waits for ready, then its first text comes back, and after that it is idle again. The cold and warm first-text times measured for this wait sit in the page's leaves-out record (#4497).
-- Lower map: **deleting one model** runs four events in order. `Unload` asks the speech server to stop (idle: stops now; busy: after its use), `Cancel` stops Voxt's own download, the delete drops Voxt's claim, then requests file removal. The request runs now and does not wait for the server to exit; scope decides which files go.
-- Two scope cards: **This App** removes Voxt's claim and deletes the files only when no other app claims or loads them. **All Apps** deletes the files even when other apps use them and writes a tombstone that tells those apps the files are gone.
-- Failure strip: another app that is downloading the model holds its repo lock, so the delete fails at once with a `BusyError` that names that app; nothing is removed.
 - One warning line states the start failure boundary: a start attempt that has not said it is ready within 180 s is killed, and if no attempt becomes ready the first request gets an error instead of text.
-- On a phone the stage keeps the two model boxes and the four events; the two scope cards, the BusyError strip and the 180 s start warning are in this deep dive instead, so the stage, caption and controls fit one screen.
+- On a phone the stage keeps the two model boxes; the 180 s start warning is in this deep dive instead, so the stage, caption and controls fit one screen.
 - The idle timer only sends a stop request (`server.go:241-251`); the unload completes when the process exits (`process.go:188-205`).
 - Footnote: Settings offers 5, 15, 30 or 60 minutes, or keep until quit.
 
@@ -252,25 +249,72 @@ $$ \text{no attempt ready} \Rightarrow \text{request errors} $$
 
 **Not on the stage:** a start that used a saved draft is retried once without the draft before the failure becomes final (`server.go:155-162`). The stage says “no attempt” to cover that retry without drawing it.
 
-**Delete failure:** a repo lock held by another app that is downloading the model makes the delete fail at once; nothing is removed, and `Busy` returns that app's bundle id (`internal/models/claims.go:36-38`, `328-336`).
-
 ### Why a process at all
 
 The runtime binaries live inside the app bundle, but a loaded model is not the app. `Runtime` starts a server when a model is acquired and supervises it (`runtime.go:122-143`, `191-228`). The server reads the model from its snapshot folder; that is why the files must stay while the process runs. Silero VAD has its own `silero_vad_server`, started on first use beside the ASR server (`internal/omni/models.go:60-63`, `internal/omni/vad.go:23-44`).
 
 Only one speech model runs at a time. Taking a speech model retires the other speech models' servers, and they stop once their uses end (`runtime.go:191-228`). Automatic leaves the runtime's ten-minute default. Settings passes `KeepLoaded` to `SetIdleTimeout`: 5, 15, 30 or 60 minutes, or a negative duration for keep until quit (`models_controller.go:280-306`, `settings/models.go:105-135`). The first load can compile Metal kernels; the 180-second timeout kills a start attempt that never becomes ready, and a draft-backed start is retried once without its draft before the error reaches the request (`runtime.go:29-30`, `44-46`, `server.go:155-162`).
 
-Deleting a model is not only a disk operation. `Library.Delete` calls `Unload`, then immediately calls `models.Manager.Delete`; it does not wait on the server's `stopped` channel (`internal/local/library.go:72-79`, `runtime.go:249-266`). `Unload` retires the server: an idle process stops at once, a busy process stops after its uses end (`server.go:215-229`, `253-287`). `Manager.Delete` clears the download, then asks actnowkit to delete the entry (`internal/models/claims.go:40-55`); a partial download goes the same way. With scope ThisApp, the call removes Voxt's claim and deletes the files only when no other app claims or loads them; with scope AllApps, it deletes the files even when other apps use them and writes a tombstone that the other apps apply when they next refresh (`internal/models/manager.go:188-201`). A repo lock held by another app that is downloading the model fails the call at once with a `*fammodels.BusyError`; `Busy` recovers that app's bundle id, and nothing is removed (`claims.go:36-38`, `328-336`).
-
 ### Next
 
-Step 5 turns to the third thing: the app bundle and its updater.
+Step 5 turns to deleting a model: four events in order, two scopes, and what a locked delete does.
 
 ### Sources
 
 The public startup, readiness and UI records sit in this page's “What this chapter leaves out, and why”; this step stays on the speech server's lifetime.
 
-## Step 5 · The app updates on its own track
+## Step 5 · Deleting a model
+
+> **In one line:** Deleting one model runs four events without waiting for the server to exit; This App keeps files another app still claims or loads, All Apps removes them and leaves a tombstone, and another app's repo lock makes the delete fail at once.
+
+### On the stage
+
+- Four cards, one per event, in order: `1 · UNLOAD` asks the speech server to stop (idle: stops now; busy: after its use), `2 · STOP DOWNLOAD` cancels Voxt's own download, `3 · DROP CLAIM` removes Voxt's keep-this-model record, and `4 · REQUEST DELETE` asks for file removal.
+- Each card says `waiting` or `done`, and the line under the cards counts `events done: 1/4` to `4/4` as the phases pass. The focus ring moves from card to card, so the picture shows the order rather than only the list.
+- The delete request goes out at event 4 and does not wait for the server process to exit; the unload finishes on its own when the process exits (Ch. 11 Step 4's phase line).
+- Two scope cards: with **This App**, Voxt's claim is gone and the files are deleted only when no other app claims or loads them; with **All Apps**, the files are deleted even while other apps use them, and a tombstone records the removal for those apps.
+- Failure strip: another app that is downloading the model holds its repo lock, so the delete fails at once with a `BusyError` that names that app; nothing is removed.
+- Footnote: `claim` is the keep-this-model record, the `choice` is This App or All Apps, and a `tombstone` is the removal record the other apps read.
+- On a phone the stage keeps the four events, the count, the two one-line scope outcomes and the failure strip; the definitions are in this deep dive.
+
+### Formula
+
+$$
+\begin{gathered}
+\text{delete done} \iff \text{claim dropped} \land \text{scope applied}\\
+\text{repo lock held} \Rightarrow \text{BusyError, nothing removed}
+\end{gathered}
+$$
+
+**In words:** the delete is complete when Voxt's claim is dropped and the chosen scope has been applied to the files; a repo lock held by another app is a failure, not a slower completion.
+
+| Symbol | What it is | Value in this example |
+|---|---|---|
+| claim | Voxt's record saying it keeps this model | dropped at event 3 |
+| scope | This App or All Apps, chosen by the user | one of the two cards |
+| tombstone | a removal record other apps read | written only under All Apps |
+| repo lock | the lock another app holds while downloading the model | absent in the success path |
+
+Sources: <code>internal/<wbr>local/<wbr>library.go:<wbr>72-79</code>; <code>internal/<wbr>models/<wbr>claims.go:<wbr>33-55</code>, <code>328-336</code>; <code>internal/<wbr>models/<wbr>manager.go:<wbr>188-201</code>.
+
+### The numbers on the stage
+
+| Item | What the code does |
+|---|---|
+| events | 4, run once per delete, in the order drawn |
+| count | 1/4 → 4/4, one card per phase |
+| scopes | 2: This App keeps shared files, All Apps removes them and writes a tombstone |
+| waiting | the server process may still be running when the delete returns |
+
+### Why the delete does not wait
+
+`Library.Delete` calls `Unload`, then immediately calls `models.Manager.Delete`; it does not wait on the server's `stopped` channel (`internal/local/library.go:72-79`, `runtime.go:249-266`). `Unload` retires the server: an idle process stops at once, a busy process stops after its uses end (`server.go:215-229`, `253-287`). `Manager.Delete` clears the download, then asks actnowkit to delete the entry (`internal/models/claims.go:40-55`); a partial download goes the same way. With scope ThisApp the call removes Voxt's claim and deletes the files only when no other app claims or loads them; with scope AllApps it deletes the files even when other apps use them and writes a tombstone that the other apps apply when they next refresh (`internal/models/manager.go:188-201`). A repo lock held by another app that is downloading the model fails the call at once with a `*fammodels.BusyError`; `Busy` recovers that app's bundle id, and nothing is removed (`claims.go:36-38`, `328-336`).
+
+### Next
+
+Step 6 turns to the third thing: the app bundle and its updater.
+
+## Step 6 · The app updates on its own track
 
 > **In one line:** With Voxt's update feed, the updater replaces the app and a restart finishes; feedless releases offer an external installer, and neither path touches the model folder.
 
@@ -341,9 +385,9 @@ The model folder plays no part here. An app update replaces or downloads `Voxt.a
 
 ### Next
 
-Step 6 puts the four actions into one table.
+Step 7 puts the four actions into one table.
 
-## Step 6 · Four actions, four endings
+## Step 7 · Four actions, four endings
 
 > **In one line:** A download ends when the checks pass and the files are in the library, a delete succeeds when Voxt's claim is dropped and the chosen scope is applied, an unload when the process exits, and an in-app update after the app restarts; the completion tests are distinct, and the delete also requests an unload but does not wait for the exit. A repo lock held by another app makes the delete fail with `BusyError`, not finish.
 
