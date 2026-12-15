@@ -73,8 +73,8 @@
     mobileFoot: 'Constructed rows/bytes/t/c · no latency measured.', mobileFootZh: '构造行数、字节与 t/c · 未测延迟。',
     phaseCount: 4, desktopH: 800, phoneH: 308,
   }, {
-    caption: 'Decode cannot use future tokens as microbatches. Existing prompt chunks can flow through prefill.',
-    captionZh: 'decode 不能用未来 token 凑组。已有 prompt 分块可走 prefill。',
+    caption: 'Decode cannot use future tokens as microbatches. Existing prompt chunks flow through prefill; fill and drain leave idle cells.',
+    captionZh: 'decode 不能用未来 token 凑组。已有 prompt 分块可走 prefill，填入和收尾会留下空格。',
     title: 'Use existing work, not future tokens', titleZh: '用已有工作，不用未来 token',
     mobileTitle: 'Existing work only', mobileTitleZh: '只用已有工作',
     foot: 'Forward-only scope · PP does not guarantee lower single-token latency.',
@@ -461,7 +461,7 @@
       {/if}
 
       {#if step === 6}
-        <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label">{t(phone ? 'row = request matrix work · 1 MB/row' : 'row = one request’s matrix work · constructed activation = 1 MB per row', phone ? '一行 = 一个请求的矩阵工作 · 1 MB/行' : '一行 = 一个请求的矩阵工作 · 构造激活为每行 1 MB')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label">{t(phone ? 'matrix row = one row of request work · 1 MB/row' : 'matrix row = one row of a request’s matrix work · 1 MB/row', '矩阵行 = 请求矩阵工作中的一行 · 1 MB/行')}</text>
         <text x={phone ? 18 : 30} y={phone ? 64 : 86} class="small">{t(phone ? 't = original stage time · c = fixed cost/hand-off' : 't = one original microbatch’s stage time · c = fixed scheduling + hand-off cost', phone ? 't = 原 microbatch 的段耗时 · c = 每次固定交接成本' : 't = 一个原 microbatch 的段耗时 · c = 每次固定的调度与交接成本')}</text>
         <text x={phone ? 18 : 30} y={phone ? 80 : 112} class="tiny"><tspan fill="var(--accent)">■</tspan> {t('work', '工作')} <tspan fill="var(--muted)">■</tspan> {t('bubble', '气泡')} · {t(phone ? 'box = microbatch' : 'box = microbatch · hand-off = S0→S1 delivery', phone ? '框 = microbatch' : '框 = microbatch · 交接 = S0→S1 传送')}</text>
         <text x={W / 2} y={phone ? 94 : 145} text-anchor="middle" class="small strong">{phone ? t(`${K.originalGroups} microbatches · ${K.rowsPerOriginal} rows · hand-off = S0→S1`, `${K.originalGroups} 个 microbatch · 每个 ${K.rowsPerOriginal} 行 · 交接 = S0→S1`) : t(`${K.originalGroups} microbatches · ${K.rowsPerOriginal} rows each`, `${K.originalGroups} 个 microbatch · 每个 ${K.rowsPerOriginal} 行`)}</text>
@@ -585,7 +585,7 @@
           </g>
           <g opacity={phase >= 4 ? 1 : 0} class="reveal">
             <text data-chapter-close x={W / 2} y="565" text-anchor="middle" class="small strong">{t('PP splits layers · microbatches overlap existing work', 'PP 按层拆分 · microbatch 重叠已有工作')}</text>
-            <text data-chapter-tradeoff x={W / 2} y="605" text-anchor="middle" class="small">{t('bubbles remain · smaller chunks cut ideal bubble time but add hand-offs', '气泡仍在 · 更小分块减少理想气泡时间，但增加交接')}</text>
+            <text data-chapter-tradeoff x={W / 2} y="605" text-anchor="middle" class="small">{t('remaining bubbles = fill and drain idle cells · smaller chunks add hand-offs', '剩余气泡 = 填入和收尾的空闲格 · 更小分块增加交接')}</text>
           </g>
         {/if}
       {/if}

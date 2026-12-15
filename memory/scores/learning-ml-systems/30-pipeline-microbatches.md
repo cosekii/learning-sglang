@@ -1,5 +1,20 @@
 # 第 30 章评分卡 · Two stages, four microbatches
 
+## 2026-12-14 作者复核 · ML-181 矩阵行语义、气泡锚点与审计口径 follow-up
+
+**ML-181 保持开放；本节是作者材料，不转成协调 verdict。** 独立 reviewer 对修正后的 Steps 7、8 及接缝均为 scoped GO。
+
+| 范围 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| Step 7 | 12 | A 仍只有 r1、r2 两个请求；八个矩阵行是八行计算，不是八个请求。A1、A2 各分四行，请求身份不变。 | 24 | 0 / 0 | GO |
+| Step 8 与 Step 7→8 接缝 | 12 | 开头和结尾的空格是填入和收尾气泡；已有 prompt 分块可以交接，未来 token 不能凑组。 | 24 | 0 / 0 | GO |
+
+- 台上和双语 deep 明确 `matrix row = one row of a request’s matrix work`，并说清不是一个请求；deep 用 first／second strip 表示两条布局带，不再用 row 同时指矩阵行和布局行。审计的中文断言改为新措辞，并带旧句负控。
+- Step 8 caption 恢复 `fill and drain leave idle cells／填入和收尾会留下空格`，桌面收尾保留 `remaining bubbles = fill and drain idle cells`。原有 decode 反例、八格计算和两格空闲不变。
+- 审计改报 **visible state changes 72/72**，不再把文字签名变化叫作机制相变。M=2 的对象证据分别是：Step 7 的小份 microbatch 记录与同尺 makespan／bubble 对象；Step 8 的当前 token 填色／描边、未来 token 的 `t2→?`，以及 prefill 的八格 compute 和两格 idle。
+- 定向矩阵仍为 **38 entries、110 stage states（含 6 reduced）、16 drawer states、failures=[]**，最低可见 SVG 字 **11.298437499999999 CSS px**，手机 controls 最大底边 **843.4375 < 844**。build **137 页**；transcript 为 **8 steps、0 flags**，SHA-256 `7278f9a07fb1a7462d65035d39289a8695b0d133f547a4d4637e3ad29293ebfb`；本章英文及 Steps 7／8 中文 mobile、两步 readability、deep-check、zh-check 全过。
+- 独立 reviewer 终审 **GO**，两步均 **12/12、24/24、0＋0 洞**，并确认 A 的两个请求与八个矩阵行不再冲突。真人儿童冷读、PNG 目检、真实模型／GPU／部署与辅助技术验证未运行。
+
 ## 2026-12-14 作者复核 · ML-181 Steps 7／8 与 Step 7→8 接缝
 
 **ML-181 保持开放；本节是作者材料，不转成协调 verdict。** 独立 reviewer 对 Steps 7、8 及接缝均为 scoped GO。

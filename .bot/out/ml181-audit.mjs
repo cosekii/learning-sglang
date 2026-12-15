@@ -12,8 +12,8 @@ const failures = [];
 const states = [];
 const deepStates = [];
 const entries = new Set();
-let mechanismTransitions = 0;
-let mechanismChecks = 0;
+let visibleStateChanges = 0;
+let visibleStateChecks = 0;
 const check = (condition, message) => { if (!condition) failures.push(message); };
 const near = (actual, expected) => Math.abs(actual - expected) < 0.001;
 
@@ -61,7 +61,9 @@ const probe = `(() => { try {
   }));
   const cells = (selector) => [...svg.querySelectorAll(selector)].filter(visible).map((el) => ({
     id: el.getAttribute('data-prefill-cell') || (el.hasAttribute('data-decode-current') ? 'current' : 'future'),
-    state: el.getAttribute('data-state'), bottom: el.getBoundingClientRect().bottom,
+    state: el.getAttribute('data-state'), fill: getComputedStyle(el).fill, stroke: getComputedStyle(el).stroke,
+    value: el.hasAttribute('data-decode-future') ? el.nextElementSibling?.textContent || '' : '',
+    bottom: el.getBoundingClientRect().bottom,
   }));
   const caption = document.querySelector('.caption');
   const original = groups('[data-original-group]'), smaller = groups('[data-smaller-group]');
@@ -128,10 +130,11 @@ function checkStep7(state, wanted, combo, name) {
   const mobile = combo.tab.mobile;
   checkShared(state, wanted, combo, name);
   for (const required of zh
-    ? ['一行 = 一个请求的矩阵工作', '1 MB', '每次固定', 'microbatch', '交接 = S0→S1']
-    : ['matrix work', '1 MB', 'fixed', 'microbatch', 'hand-off = S0→S1']) {
+    ? ['矩阵行 = 请求矩阵工作中的一行', '1 MB', '每次固定', 'microbatch', '交接 = S0→S1']
+    : [mobile ? 'matrix row = one row of request work' : 'matrix row = one row of a request’s matrix work', '1 MB', 'fixed', 'microbatch', 'hand-off = S0→S1']) {
     check(state.texts.includes(required), `${name} p${wanted}: missing definition ${required}`);
   }
+  check(!state.texts.includes('row = one request’s matrix work') && !state.texts.includes('一行 = 一个请求的矩阵工作'), `${name} p${wanted}: old request-as-row wording returned`);
   check(state.original.length === 4 && state.original.every((item) => item.rows === 8 && item.activation === 8), `${name} p${wanted}: original rows/activation changed ${JSON.stringify(state.original)}`);
   check(state.original.every((item) => item.fill !== 'rgb(0, 0, 0)'), `${name} p${wanted}: unresolved original colour`);
   check(!state.workVisible && !state.benefitVisible && !state.costVisible || wanted > 0, `${name} p0: comparison appeared early`);
@@ -183,6 +186,7 @@ function checkStep8(state, wanted, combo, name) {
   const zh = combo.lang === 'zh';
   const mobile = combo.tab.mobile;
   checkShared(state, wanted, combo, name);
+  check(state.caption.includes(zh ? '填入和收尾会留下空格' : 'fill and drain leave idle cells'), `${name} p${wanted}: fill/drain caption anchor missing`);
   for (const required of zh
     ? ['下一个 token 依赖当前 token', 'PREFILL · 一个已有 prompt', '每个已有分块 = 一个 microbatch']
     : [mobile ? 'next token needs the current token' : 'the next token depends on the current one', 'PREFILL · one existing prompt', 'each existing chunk = one microbatch']) {
@@ -198,8 +202,8 @@ function checkStep8(state, wanted, combo, name) {
   if (wanted === 4) {
     const tradeoff = mobile
       ? zh ? '分块更小：气泡时间更少，交接更多' : 'smaller chunks: less bubble time, more hand-offs'
-      : zh ? '气泡仍在 · 更小分块减少理想气泡时间，但增加交接' : 'bubbles remain · smaller chunks cut ideal bubble time but add hand-offs';
-    check(state.texts.includes(tradeoff), `${name}: Step 7 trade-off missing from close`);
+      : zh ? '剩余气泡 = 填入和收尾的空闲格 · 更小分块增加交接' : 'remaining bubbles = fill and drain idle cells · smaller chunks add hand-offs';
+    check(state.texts.includes(tradeoff), `${name}: Step 7 trade-off or bubble anchor missing from close`);
     if (!mobile) check(state.texts.includes(zh ? 'PP 按层拆分 · microbatch 重叠已有工作' : 'PP splits layers · microbatches overlap existing work'), `${name}: chapter mechanism close missing`);
   }
 }
@@ -242,7 +246,13 @@ try {
         states.push({ name, entry, ...state });
         if (step === 7) checkStep7(state, wanted, combo, name);
         else checkStep8(state, wanted, combo, name);
-        signatures.push([state.texts, ...state.smaller.map((item) => `${item.id}:${item.rows}`), ...state.makespan.map((item) => `${item.name}:${item.width}`), ...state.bubble.map((item) => `${item.name}:${item.width}`)].join('|'));
+        signatures.push([state.texts,
+          ...state.smaller.map((item) => `${item.id}:${item.rows}:${item.activation}`),
+          ...state.makespan.map((item) => `${item.name}:${item.time}:${item.width}`),
+          ...state.bubble.map((item) => `${item.name}:${item.time}:${item.width}`),
+          ...state.prefill.map((item) => `${item.id}:${item.state}:${item.fill}`),
+          ...state.decode.map((item) => `${item.id}:${item.fill}:${item.stroke}:${item.value}`),
+        ].join('|'));
         if (wanted === finalPhases[step]) {
           if (finalText.has(combo.name)) check(finalText.get(combo.name) === state.texts, `${name}: direct and previous final states differ`);
           finalText.set(combo.name, state.texts);
@@ -252,10 +262,10 @@ try {
         }
       }
       for (let i = 1; i < signatures.length; i++) {
-        mechanismChecks++;
+        visibleStateChecks++;
         const changed = signatures[i] !== signatures[i - 1];
-        check(changed, `${name}: mechanism transition ${i} did not advance`);
-        if (changed) mechanismTransitions++;
+        check(changed, `${name}: visible state change ${i} did not advance`);
+        if (changed) visibleStateChanges++;
       }
       await page.close();
     }
@@ -317,8 +327,8 @@ try {
     check(deep.focusInside && deep.focusContainedAfterTabs && deep.escapeReturnedFocus && deep.modal, `${name}: drawer focus or modal state failed`);
     check(!deep.captionClipped && (combo.tab.mobile || deep.minStageFont >= 10), `${name}: open-drawer stage failed font ${deep.minStageFont}`);
     const required = step === 7
-      ? combo.lang === 'zh' ? ['32 MB', '4.5t', '图外推导', 'c<t/8', '没有测出 c'] : ['32 MB', '4.5t', 'Derived', 'c<t/8', 'No value of c is measured']
-      : combo.lang === 'zh' ? ['更小分块减少理想气泡时间', '没有新增分块大小', '实测延迟'] : ['smaller chunks cut ideal bubble time', 'No new chunk size', 'measured latency'];
+      ? combo.lang === 'zh' ? ['不是一个请求', '第一条带', '第二条带', '32 MB', '4.5t', '图外推导', 'c<t/8', '没有测出 c'] : ['not a whole request', 'first strip', 'second strip', '32 MB', '4.5t', 'Derived', 'c<t/8', 'No value of c is measured']
+      : combo.lang === 'zh' ? ['填入和收尾留下的空闲格', '更小分块增加交接', '没有新增分块大小', '实测延迟'] : ['idle cells left by fill and drain', 'smaller chunks add hand-offs', 'No new chunk size', 'measured latency'];
     for (const text of required) check(deep.text.includes(text), `${name}: missing deep mechanism ${text}`);
     deepStates.push({ name, ...deep, text: undefined });
     await page.close();
@@ -333,8 +343,21 @@ const summary = {
   minFont: Math.min(...states.map((state) => state.minFont)),
   maxPhoneControlsBottom: Math.max(...phoneStates.map((state) => state.controlsBottom)),
   maxPhoneDocumentHeight: Math.max(...phoneStates.map((state) => state.documentHeight)),
-  mechanismTransitions, mechanismChecks,
-  census: { M: 2, S: 0, F: 0, X: 0, meaning: 'Steps 7 and 8 change domain objects and values through their phases.' },
+  visibleStateChanges, visibleStateChecks,
+  census: {
+    M: 2, S: 0, F: 0, X: 0,
+    meaning: 'M counts steps with object-level mechanism changes, not text-signature transitions.',
+    evidenceByStep: {
+      7: [
+        'Eight smaller microbatch records appear with rows=4 and activation=4 MB; A=A1+A2 preserves total work.',
+        'Desktop makespan/bubble objects expose time and width (5t/250, 4.5t/225, 2t/100, 1t/50), then cost records expose 4c→8c.',
+      ],
+      8: [
+        'The current-token rect changes fill/stroke and the future-token value changes from t2 to ?.',
+        'Prefill cell records expose eight compute states and two fill/drain idle states.',
+      ],
+    },
+  },
 };
 writeFileSync(join(out, 'report.json'), JSON.stringify({ ...summary, states, deepStates }, null, 2));
 console.log(JSON.stringify(summary, null, 2));

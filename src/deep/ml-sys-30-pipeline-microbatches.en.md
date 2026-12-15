@@ -281,8 +281,8 @@ Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang
 
 ### On the stage
 
-- A row is one request's matrix work. The constructed activation size is 1 MB per row; this is a teaching input, not a measured tensor. Blue boxes are microbatches, and grey bars are bubble time.
-- The first row has four microbatches with eight rows each. The second splits A into A1 + A2 and does the same for B, C and D. Each smaller microbatch has four rows. Both choices therefore have `4×8 = 8×4 = 32` rows per stage.
+- A matrix row is one row of a request's matrix work, not a whole request. The constructed activation size is 1 MB per matrix row; this is a teaching input, not a measured tensor. Blue boxes are microbatches, and grey bars are bubble time.
+- The first strip has four microbatches with eight matrix rows each. The second strip splits A into A1 + A2 and does the same for B, C and D. Each smaller microbatch has four matrix rows. Both choices therefore have `4×8 = 8×4 = 32` matrix rows per stage.
 - One hand-off delivers one microbatch's boundary activations from S0 to S1. Four original hand-offs carry 8 MB each; eight smaller hand-offs carry 4 MB each. Both totals are 32 MB, so splitting does not reduce the constructed activation payload.
 - The benefit appears next. The original schedule has 2t of bubble time and a 5t ideal makespan. Each smaller job takes t/2, so its two bubble cells total 1t and its nine half-size slots make 4.5t. Desktop bars use one shared scale, 50 px = 1t. Phones show the same arithmetic without the bars.
 - Both schedules have 8t of useful computation. The ideal makespan falls by 0.5t and ideal bubble time falls by 1t.
@@ -341,7 +341,7 @@ Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang
 - The decode panel is a new constructed example with one request. Token t1 can advance through S0 and S1. Token t2 is still a question mark because it has not been generated, so it cannot become a microbatch.
 - The prefill panel is another new constructed example with one existing prompt. Each existing chunk is one microbatch. Its four chunks, p1 through p4, already exist and can follow the same five-slot schedule as Step 4.
 - Blue marks available work. A question mark marks the ungenerated future token; it is not a grey idle cell. Grey dots in the prefill grid are the fill and drain idle cells, which are the remaining bubbles.
-- The closing lines keep PP's layer split and existing-work overlap beside Step 7's trade-off: bubbles remain, while smaller chunks cut ideal bubble time but add hand-offs. Phones use one compact trade-off line. No new chunk size, byte total or measured latency is assigned to p1–p4.
+- The caption defines the remaining bubbles as idle cells left by fill and drain. The desktop closing keeps that definition beside Step 7's cost: smaller chunks add hand-offs. Phones use one compact trade-off line and keep the bubble definition in the caption. No new chunk size, byte total or measured latency is assigned to p1–p4.
 - This is the chapter's closing scope. It does not leave a follow-up question or claim lower latency for one request's decode token.
 
 ### Formula and symbols

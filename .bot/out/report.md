@@ -1,3 +1,18 @@
+## lane k2 · 2026-12-14 21:15 · ML-181 follow-up：矩阵行不等于请求，气泡锚点与审计口径修正
+
+- **起点与范围**：HEAD＝`e55cc3a1`，工作树干净。按协调复审先修 **ML-181 / Ch.30 Steps 7、8**，不改 ML-179／180、其他步、其他书或 `.bot/memory/`。改动为本章组件、双语 deep、生成 transcript、评分卡、既有审计和本报告。类型为「修旧」，ML-181 保持开放，下一单元 ML-182。
+- **请求与矩阵行分开**：Step 7 台上改为 `matrix row = one row of a request’s matrix work`（手机保留等价短句），中文改为「矩阵行 = 请求矩阵工作中的一行」。双语 deep 明确矩阵行不是一个请求，并用 first／second strip 表示两条布局带。Step 3 的 A 仍只有 r1、r2 两个请求；Step 7 的八个矩阵行只是计算行，A1 + A2 不改变请求身份。审计中文断言同步换成新句，并加旧句负控。
+- **两个 P2 收尾**：Step 8 caption 恢复 `fill and drain leave idle cells／填入和收尾会留下空格`，桌面收尾恢复 `remaining bubbles = fill and drain idle cells`，同时保留小份增加交接的代价。审计把 72 次文字与对象签名变化改报为 **visible state changes 72/72**，不再称为机制相变；M=2 仅对应两步可点名的对象变化：Step 7 的小份记录与同尺柱，Step 8 的 token 填色／描边、`t2→?` 和 prefill 计算／空闲格。
+- **独立冷读**：general reviewer 重新核对 Step 3 的两个请求、Step 7 的八个矩阵行、双语 strip、Step 8 气泡定义和审计口径，终审 **GO**。两步均为易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。这是作者材料，不转成协调 verdict；真人儿童冷读和 PNG 目检未运行。
+- **硬门与矩阵**：build **137 页**；transcript **8 steps、0 flags**，SHA-256 `7278f9a07fb1a7462d65035d39289a8695b0d133f547a4d4637e3ad29293ebfb`；本章英文及 Steps 7／8 中文 360／390／430 px mobile 均 **no layout breaks**；两步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**。`.bot/out/ml181-audit/report.json` 为 **38 entries、110 stage states（含 6 reduced）、16 drawer states、visibleStateChanges=72/72、failures=[]**，最低字 **11.298437499999999 CSS px**，手机 controls 最大底边 **843.4375 < 844**。
+- **图像与环境边界**：代表图 `.bot/out/ml181-audit/s7-zh-390-direct-p3.png`。当前模型和 reviewer 均未读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 4878 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-181 follow-up，明确 A 的两个请求不等于八个矩阵行，deep 改用 first／second strip。
+Step 8 恢复填入／收尾空格锚点；审计改报 72/72 visible state changes，M=2 有逐步对象证据。
+独立 reviewer 终审 GO，两步均 12/12、24/24、0＋0 洞；build、transcript、mobile、readability、deep／zh-check 与全矩阵全过。
+截图 `.bot/out/ml181-audit/s7-zh-390-direct-p3.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 ML-182；本地页 `http://localhost:4878/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=7`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-14 20:45 · ML-181 Ch.30 Steps 7／8：同工作量下比较气泡收益与交接代价
 
 - **起点与范围**：HEAD＝`51ed0016`，工作树干净。ML-179／180 已推送但尚未协调复审，保持原样；本轮按 direction 取下一项最老开放 P1 **ML-181 / Ch.30 Steps 7、8 与 Step 7→8 接缝**，不改其他步、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡、定向审计和本报告。类型为「修旧」，ML-181 保持开放，下一单元 ML-182。
