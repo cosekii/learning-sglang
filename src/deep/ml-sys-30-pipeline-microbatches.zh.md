@@ -76,42 +76,62 @@ $$T_{\mathrm{serial}}=4\times2=8,\qquad C_{\mathrm{serial}}=2\times8=16,\qquad I
 
 出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.2，`course-material/ch/part3/第4章_横向扩展.md:142-150`。
 
-## 第 3 步 · A 去下一段时，B 开始
+## 第 3 步 · 从构造网格到真实 PP
 
-**一句话。** A 离开 stage 0 后，A 用 stage 1 时，B 可以同时用 stage 0。
+**一句话。** 多个请求可以共用一个 decode batch；PP 循环启动当前工作、处理较早结果，再把当前激活交给下一段。
 
 ### 图上是什么
 
-- microbatch 是一小份已有工作。本例的每一份是由不同请求组成的一组：A、B、C。第 8 步会把已有 prompt 分块作为另一种例子。
-- 第 1 片，stage 0 计算 A，stage 1 空闲。第 2 片，stage 0 计算 B，stage 1 计算 A。第 3 片，stage 0 计算 C，stage 1 计算 B。
-- 每一相显示一片。第 2、3 片的蓝格说明两张 GPU 同时计算。
-- A 的层输出作为激活跨过边界。这张图不给传输另算时间。
+- microbatch 是一小份已有工作。网格里的 A、B、C 是构造 batch，不表示默认一请求占一格。
+- 台上先用白话解释实现用词：`ScheduleBatch` 是一个 batch 和它的请求，`running_mbs` 保存 running batch，`mb_id` 是槽位号。本例是普通 decode，没有额外缓冲槽位。
+- 第 1 片，stage 0 计算 A，stage 1 空闲。第 2 片，stage 0 计算 B、stage 1 计算 A。第 3 片，stage 0 计算 C、stage 1 计算 B。
+- 真实 PP 面板随第 1 片出现，跟随两个 PP stage 中 stage 0 的 non-last 调度器。A、B 是已在运行的 decode batch。真实顺序是 A→B→A，所以第 3 片继续处理 A；C 只属于构造网格。
+- `running_mbs[mb_id]` 恢复保存的 running batch。真实例中每个 `ScheduleBatch` 的 `reqs` 里有两个构造请求 ID。decode 为每个请求准备下一个 token。请求列表的结构来自真实实现。
+- 动作行先启动当前 batch，再处理上一份 batch 的结果，最后发送当前 batch 的 proxy。第 1 片没有上一份结果。proxy 是交给下一 stage 的边界激活。launch 只启动 GPU 工作，不等它算完。末段发送 outputs，不执行这次 proxy 发送。
+- 最后一相保留完整的 A→B→A 顺序，明确 C 只属于网格，再显示重叠结论和 D 的后续问题。减少动态效果时也显示同一条链。
 
 ### 公式 + 符号表
 
-$$s=p+i$$
+$$s=p+i,\qquad L_{\mathrm{PP}}=P+d,\qquad next=(mb\_id+1)\bmod L_{\mathrm{PP}}$$
 
 | 符号 | 含义 | 从哪来 |
 |---|---|---|
 | $i$ | 从 0 开始的 microbatch 编号 | A 是 0，B 是 1，C 是 2 |
 | $p$ | 从 0 开始的 PP stage 编号 | S0 是 0，S1 是 1 |
 | $s$ | 这组到这片的从 0 开始时间片编号 | 由 $p+i$ 推出 |
+| $P$ | PP stage 数 | 第 1 步的两段 |
+| $d$ | `pp_async_batch_depth` | 图上的无额外缓冲槽位，即 0 |
+| $L_{\mathrm{PP}}$ | `pp_loop_size` | $P+d=2$ |
+| $mb\_id$ | 当前 microbatch 槽位编号 | 0、1、再回到 0 |
+| $next$ | `next_mb_id`，其较早结果将被处理的槽位 | $(mb\_id+1)\bmod2$ |
 
-公式只用于本例已经画出的 stage 和时间片。
+日程公式只用于图上的构造网格。循环下标只用于这个两段、depth 0 的例子。
 
 ### 代入图上的数
 
 A 到 S1 时，$i=0,p=1$，所以 $s=1$，对应图上从 1 数起的第 2 片。B 到 S0 时，$i=1,p=0$，也得到 $s=1$，所以两组在第 2 片同时计算。C 到 S0 时，$i=2,p=0$，所以 $s=2$；同一片 B 到 S1 也有 $i=1,p=1,s=2$。
 
+| 图上时间片 | `mb_id` | 当前 `ScheduleBatch.reqs` | 处理的上一份结果 | 发送的当前 proxy |
+|---|---:|---|---|---|
+| 1 | 0 | A：`[r1, r2]` | 尚无 | A |
+| 2 | 1 | B：`[r3, r4]` | A | B |
+| 3 | 0 | A：`[r1, r2]` | B | A |
+
+这里 $L_{\mathrm{PP}}=2+0=2$。第 2 片用 `next_mb_id = (1 + 1) mod 2 = 0`，对应 A；第 3 片用 `(0 + 1) mod 2 = 1`，对应 B。
+
 ### 说明
 
-stage 0 把 A 的边界激活交出去后，不用等 A 走完整个模型，就能开始 B。本例的 microbatch 装着不同请求，本步没有虚构同一请求未来的 token。
+**未画在台上：** `mbs[mb_id]` 接收 `batch_to_run`，`cur_batch` 读取这个已调度 batch。台上省略这些额外标识，只保留 saved batch 的实现桥。图上的普通 decode 和无额外缓冲槽位分别对应本例的非投机 decode 和 `pp_async_batch_depth=0`。
+
+`ScheduleBatch.reqs` 是这个 batch 的请求列表，`batch_size()` 返回列表长度。没有 prefill batch 要运行时，`get_next_batch_to_run` 可以选择 running decode batch。decode 准备调用 `alloc_for_decode` 时使用 `token_per_req=1`。这就是多请求 decode。第 8 步独立的单请求例只排除同一请求尚未生成的未来 token，并不排除把不同的已有请求放进一批。
+
+在固定实现中，这条非投机、depth 0 路径的 `_pp_exchange_outputs_before_forward` 返回 false。因此图上顺序是：当前 batch 调用 `_pp_launch_batch`，上一槽位调用 `_pp_process_batch_result`，当前 batch 再调用 `_pp_send_proxy_to_next_stage`。这次 proxy 发送受 `not self.pp_group.is_last_rank` 限制，末段走 output 路径。CPU 处理结果可以与当前 GPU 计算重叠。第 3 片复用 A 的 running 记录做下一次 decode，没有在图外让 A 结束或把新请求 C 接进来。构造网格仍不计通信时间，也不是实测 trace。
 
 ### 接下来
 
-第 4 步加入 D，跟着这张日程走到最后一个 stage 的最后一片。
+第 4 步加入 D，跟着这张构造日程走到最后一个 stage 的最后一片。
 
-出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.2–5.3，`course-material/ch/part3/第4章_横向扩展.md:148-150,163`。
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html) §5.2–5.3，`course-material/ch/part3/第4章_横向扩展.md:148-150,163`；`sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`，`python/sglang/srt/managers/schedule_batch.py:390-395,645-649,1691-1692,1728-1731`、`python/sglang/srt/managers/scheduler.py:4723-4734`、`python/sglang/srt/managers/scheduler_pp_mixin.py:104-116,187-215,237-268,703-711`。
 
 ## 第 4 步 · 填入、重叠、收尾：五片
 

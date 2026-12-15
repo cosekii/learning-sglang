@@ -1,5 +1,17 @@
 # 第 30 章评分卡 · Two stages, four microbatches
 
+## 2026-12-14 作者复核 · ML-179 Step 3 与 Step 2→3→4 接缝
+
+**ML-179 保持开放；本节是作者材料，不转成协调 verdict。** 独立 reviewer 终审 GO。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 3 | 12 | 每个 batch 装两个请求，电脑先做 A，再做 B，又回到 A，因为它保存了 A 的位置。 | 24 | 0 / 0 | GO |
+
+- Step 3 先限定构造网格不表示默认一请求一格，再用两个构造请求列表展示真实的多请求 decode 结构。`running_mbs[mb_id]` 恢复保存的 running batch，真实顺序由共享数据派生为 A→B→A，C 只属于构造网格。
+- stage 0 的 non-last 路径逐相执行 launch current → process previous result → send current proxy；末段发送 outputs。单请求反例只排除同一请求尚未生成的未来 token。
+- 独立 reviewer 前两轮分别指出 batch 连续性、rank 作用域、术语负担、手机字段和终相断链；修订后终审 **12/12、24/24、0＋0 洞 GO**。真人儿童冷读未运行。
+
 ## 2026-12-14 协调固定复审 `b5fb932a470c` · Steps 1／7／8 及相邻接缝
 
 **ML-177 关闭；Steps 1／7 scoped GO，Step 8 scoped NO-GO；不扩成其他步或全章 verdict。** 新增 **ML-198（P1）** 记录 Step 8 的手机纵向阅读断裂。

@@ -13,6 +13,21 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/omni134-step9/zh-390-direct-p7.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一单元 Omni-135；本地页 `http://localhost:4924/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=9`（server 轮末关闭）。
 
+## lane k2 · 2026-12-14 17:48 · ML-179 Ch.30 Step 3：把构造网格接到真实多请求 PP decode
+
+- **起点与范围**：HEAD＝`6a0c3802`，工作树干净。按 direction 取最老合格项 **ML-179 / Ch.30 Step 3**，不改其他步、其他书或 `.bot/memory/`；ML-178／198 的未审材料保持原样。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡、定向审计和本报告。类型为「修旧」，ML-179 保持开放，下一单元 ML-180。
+- **实现桥与适用范围**：台上明确 A/B/C 网格不表示默认一请求一格。真实面板用两个 `ScheduleBatch.reqs` 列表展示多请求 decode，白话解释 `ScheduleBatch`、`running_mbs` 和 `mb_id`。stage 0 的 non-last 路径逐相执行 launch current → process previous result → send current proxy，末段发送 outputs。共享 `decodeBatches` 与 `decodeSequence=[0,1,0]` 让同一 A 记录依次返回，末相和 reduced-motion 都保留 A→B→A，并标明 C 只属于构造网格。第 8 步单请求反例仍只排除同一请求尚未生成的未来 token。
+- **独立冷审整改**：general reviewer 初审指出 A→B→C 缺少 running 状态连续性、proxy 未限定 non-last、术语过多和手机漏字段；二审又指出终相只剩当前 A、读者无法还原 A→B→A。改为共享 A/B 记录、补末段输出路径、删减台上额外标识并保留完整终相后，同一 reviewer 终审 **GO、易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml179-audit/report.json` 为 **18 entries、58 stage states（含 2 reduced）、8 drawer states、40/40 机制相变、failures=[]**。覆盖英中桌面、英中 360／390／430、direct、前步进入和 reduced motion，逐相核对 A→B→A、请求列表、launch/process/send、末段输出、ARIA、文字几何和手机纵向预算。全矩阵最低可见 SVG 字 **10.760416666666666 CSS px**，手机 controls 最大底边 **836.84375 < 844**。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `1677b3988fd9d76756b67366bca104842f8606c00ce2a1cac03bc91e0a287a85`；本章英文及 Step 3 中文 360／390／430 px mobile 均 **no layout breaks**；Step 3 readability **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml179-audit/s3-zh-390-direct-p4.png`，同目录有英中各宽度全相位、reduced 和 drawer 图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原是指向协调 checkout 的符号链接，初次 build 因该链接 EPERM 失败后，本树移除链接并运行 `npm ci`，package 文件未变。检查使用本树 4876 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-179 的 Ch.30 Step 3，用 A→B→A 接上多请求 decode、`running_mbs` 和真实 PP 动作顺序。
+独立 reviewer 终审 GO，12/12、24/24、0＋0 洞；finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；18 组入口、58 组舞台与 8 组 drawer 状态零失败。
+截图 `.bot/out/ml179-audit/s3-zh-390-direct-p4.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 ML-180；本地页 `http://localhost:4876/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 15:55 · Omni-131 Ch.13 Step 4 后续：分清本例 unset、显式分支和新的同卡示例
 
 - **起点与范围**：HEAD＝`98b2017e`，工作树干净；按 direction 回 **Omni-131 / Ch.13 Step 4** 修固定复审留下的两个内容洞，不改其他步、其他书或 `.bot/memory/`。改动为本章组件、双语 deep、双语出处、生成 transcript、既有定向审计、评分卡和本报告。类型为「修旧」。Omni-131 保持开放，下一单元取最老且无未审修复的 Omni-134。

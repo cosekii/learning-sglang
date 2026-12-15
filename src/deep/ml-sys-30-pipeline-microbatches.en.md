@@ -76,42 +76,62 @@ Step 3 names each small request group a microbatch and lets B enter stage 0 as A
 
 Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.2, `course-material/ch/part3/第4章_横向扩展.md:142-150`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
-## Step 3 · Start B while A uses the next stage
+## Step 3 · From constructed grid to real PP
 
-**One sentence.** After A leaves stage 0, B can use stage 0 while A uses stage 1.
+**One sentence.** Several requests can share a decode batch while the PP loop launches current work, processes earlier results and sends current activations onward.
 
 ### On the stage
 
-- A microbatch is a small unit of existing work. In this example, each unit is a group of different requests: A, B and C. Step 8 uses existing prompt chunks as another example.
+- A microbatch is a small unit of existing work. A, B and C in the grid are constructed batches, not a default of one request per grid cell.
+- Plain labels define the implementation words before the panel uses them: `ScheduleBatch` is one batch plus its requests, `running_mbs` saves running batches, and `mb_id` is a slot number. The scope is ordinary decode with no extra buffered slot.
 - Slot 1 computes A on stage 0 and leaves stage 1 idle. Slot 2 computes B on stage 0 and A on stage 1. Slot 3 computes C on stage 0 and B on stage 1.
-- Each phase reveals one slot. Blue cells show both GPUs computing in slots 2 and 3.
-- A's layer outputs cross the boundary as its activation. The grid does not assign that transfer a time cost.
+- The real-PP panel appears with slot 1. It follows the stage-0, non-last scheduler on two PP stages. A and B are already-running decode batches. The real sequence is A→B→A, so slot 3 resumes A; C belongs only to the constructed grid.
+- `running_mbs[mb_id]` restores the saved running batch. Each real-example `ScheduleBatch` has two constructed request IDs in `reqs`. Decode prepares one next token per request. The request-list shape is real.
+- The action row launches the current batch, processes the previous batch's result, then sends the current batch's proxy. Slot 1 has no previous result. A proxy contains boundary activations for the next stage. Launch starts GPU work without waiting for that work to finish. The last rank sends outputs instead of making this proxy send.
+- The last phase keeps the whole A→B→A sequence visible, explicitly marks C as grid-only, and adds the overlap summary and the question about D. Reduced motion shows the same final chain.
 
 ### Formula and symbols
 
-$$s=p+i$$
+$$s=p+i,\qquad L_{\mathrm{PP}}=P+d,\qquad next=(mb\_id+1)\bmod L_{\mathrm{PP}}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $i$ | Zero-based microbatch index | A is 0, B is 1, C is 2 |
 | $p$ | Zero-based PP-stage index | S0 is 0, S1 is 1 |
 | $s$ | Zero-based slot where that group reaches that stage | Derived from $p+i$ |
+| $P$ | PP-stage count | Two from Step 1 |
+| $d$ | `pp_async_batch_depth` | No extra buffered slot on the stage means 0 |
+| $L_{\mathrm{PP}}$ | `pp_loop_size` | $P+d=2$ |
+| $mb\_id$ | Current microbatch-slot index | 0, 1, then 0 again |
+| $next$ | `next_mb_id`, the slot whose earlier result is processed | $(mb\_id+1)\bmod2$ |
 
-The formula applies while the group and stage are inside the displayed schedule.
+The scheduling formula applies inside the displayed grid. The loop indices apply to this two-stage, depth-0 example.
 
 ### The numbers on the stage
 
 For A on S1, $i=0,p=1$, so $s=1$: slot 2 in the one-based labels. For B on S0, $i=1,p=0$, so $s=1$ as well. They compute together in slot 2. For C on S0, $i=2,p=0$, so $s=2$: slot 3, where B on S1 has $i=1,p=1,s=2$.
 
+| Displayed slot | `mb_id` | Current `ScheduleBatch.reqs` | Previous result processed | Current proxy sent |
+|---|---:|---|---|---|
+| 1 | 0 | A: `[r1, r2]` | None yet | A |
+| 2 | 1 | B: `[r3, r4]` | A | B |
+| 3 | 0 | A: `[r1, r2]` | B | A |
+
+Here $L_{\mathrm{PP}}=2+0=2$. Slot 2 therefore uses `next_mb_id = (1 + 1) mod 2 = 0`, which holds A. Slot 3 uses `(0 + 1) mod 2 = 1`, which holds B.
+
 ### Background
 
-The hand-off does not wait for A to finish the whole model. Stage 0 can start B as soon as it has delivered A's boundary activation. In this example, the microbatches contain different requests; this step does not invent future tokens from one request.
+**Not drawn on the stage:** `mbs[mb_id]` receives `batch_to_run`, and `cur_batch` reads that scheduled batch. The stage omits these extra identifiers and keeps only the saved-batch bridge. Ordinary decode and no extra buffered slot correspond to non-speculative decode and `pp_async_batch_depth=0` in this example.
+
+`ScheduleBatch.reqs` is the batch's request list, and `batch_size()` returns its length. When no prefill batch runs, `get_next_batch_to_run` can select the running decode batch. Decode preparation calls `alloc_for_decode` with `token_per_req=1`. This is the multi-request decode case. Step 8's separate one-request example only rules out using that same request's ungenerated future token; it does not rule out batching different existing requests.
+
+At the pinned implementation, `_pp_exchange_outputs_before_forward` returns false in this non-speculative, depth-0 path. The visible order is therefore `_pp_launch_batch` for the current batch, `_pp_process_batch_result` for the previous slot, then `_pp_send_proxy_to_next_stage` for the current batch. That proxy send is guarded by `not self.pp_group.is_last_rank`; the last rank uses the output path instead. CPU result processing can overlap current GPU computation. Slot 3 reuses A's running record for another decode iteration, so no unseen finish or admission changes A into C. The constructed grid still excludes communication time and is not a measured trace.
 
 ### Next
 
-Step 4 adds D and follows the schedule through the last stage's final slot.
+Step 4 adds D and follows the constructed schedule through the last stage's final slot.
 
-Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.2–5.3, `course-material/ch/part3/第4章_横向扩展.md:148-150,163`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.2–5.3, `course-material/ch/part3/第4章_横向扩展.md:148-150,163`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, `python/sglang/srt/managers/schedule_batch.py:390-395,645-649,1691-1692,1728-1731`, `python/sglang/srt/managers/scheduler.py:4723-4734`, and `python/sglang/srt/managers/scheduler_pp_mixin.py:104-116,187-215,237-268,703-711`.
 
 ## Step 4 · Fill, overlap, drain: five slots
 

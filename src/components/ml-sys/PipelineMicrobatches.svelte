@@ -28,14 +28,14 @@
     mobileFoot: 'Fully serial constructed baseline · one group at a time.', mobileFootZh: '完全串行构造基线 · 一次一组。',
     phaseCount: 10, desktopH: 600, phoneH: 280,
   }, {
-    caption: 'A microbatch is a small unit of existing work. After A leaves stage 0, B starts there.',
-    captionZh: 'microbatch 是一小份已有工作。A 离开 stage 0 后，B 就能开始。',
-    title: 'Start B while A uses the next stage', titleZh: 'A 去下一段时，B 开始',
-    mobileTitle: 'A hands off · B starts', mobileTitleZh: 'A 交接 · B 开始',
-    foot: 'Constructed microbatches · each contains different requests · communication excluded.',
-    footZh: '构造 microbatch · 各组装不同请求 · 不计通信。',
-    mobileFoot: 'Different requests · communication excluded.', mobileFootZh: '不同请求 · 不计通信。',
-    phaseCount: 5, desktopH: 600, phoneH: 700,
+    caption: 'Several requests can decode together. Stage 0 launches new work, handles earlier results, then sends activations to stage 1.',
+    captionZh: '多个请求可以一起 decode。stage 0 启动新工作，处理较早结果，再把激活交给 stage 1。',
+    title: 'From constructed grid to real PP', titleZh: '从构造网格到真实 PP',
+    mobileTitle: 'Grid → real PP', mobileTitleZh: '构造网格 → 真实 PP',
+    foot: 'Constructed groups and request IDs · no one-request default · communication excluded.',
+    footZh: '构造组与请求 ID · 并非默认一请求一格 · 不计通信。',
+    mobileFoot: 'Constructed batches and IDs · not one-request defaults.', mobileFootZh: '构造 batch 与 ID · 并非默认一请求一格。',
+    phaseCount: 5, desktopH: 600, phoneH: 304,
   }, {
     caption: `Four microbatches finish in ${C.pipelineSlots} slots. Start and finish leave ${C.pipelineIdle} idle cells.`,
     captionZh: `四个 microbatch ${C.pipelineSlots} 片走完。开头和结尾留下 ${C.pipelineIdle} 格空闲。`,
@@ -176,6 +176,10 @@
     return I.groups[Math.floor((slot - 1) / 2)];
   };
   const smallerGroups = D.microbatches.flatMap((group) => [`${group}1`, `${group}2`]);
+  const ppIndex = $derived(Math.min(Math.max(phase - 1, 0), D.decodeSequence.length - 1));
+  const ppCurrent = $derived(D.decodeBatches[D.decodeSequence[ppIndex]]);
+  const ppPrevious = $derived(ppIndex === 0 ? null : D.decodeBatches[D.decodeSequence[ppIndex - 1]]);
+  const ppMbId = $derived(D.decodeSequence[ppIndex]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -253,25 +257,56 @@
       {/if}
 
       {#if step === 2}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('microbatch = small existing work unit', 'microbatch = 一小份已有工作') : t('microbatch = a small unit of existing work · here, different request groups', 'microbatch = 一小份已有工作 · 本例是不同请求组')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('A goes to S1 · B starts at S0', 'A 到 S1 · B 到 S0') : t('A’s boundary activation reaches S1 · B starts at S0', 'A 的边界激活到 S1 · B 开始到 S0')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label">{phone ? t('microbatch = small existing work · ordinary decode', 'microbatch = 一小份已有工作 · 普通 decode') : t('microbatch = small existing work · ScheduleBatch = one batch + its requests', 'microbatch = 一小份已有工作 · ScheduleBatch = 一个 batch 和它的请求')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 64 : 86} class="small">{phone ? t('ScheduleBatch = batch + requests · mb_id = slot', 'ScheduleBatch = batch + 请求 · mb_id = 槽位号') : t('running_mbs = saved running batches · mb_id = slot number', 'running_mbs = 保存的 running batch · mb_id = 槽位号')}</text>
+        {#if phone}
+          <text x="18" y="80" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('busy', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')} · running_mbs = {t('saved batches', '保存的 batch')}</text>
+        {:else}
+          <text x="30" y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
+        {/if}
         {#each [0, 1] as stage}
-          {@const rowY = phone ? 175 + stage * 180 : 165 + stage * 150}
-          <text x={phone ? 18 : 30} y={rowY + 44} class="small strong">GPU {stage}</text>
-          <text x={phone ? 18 : 30} y={rowY + 68} class="tiny">S{stage}</text>
+          {@const rowY = phone ? 99 + stage * 36 : 140 + stage * 90}
+          {#if phone}
+            <text x="18" y={rowY + 18} class="tiny strong">GPU {stage} · S{stage}</text>
+          {:else}
+            <text x="30" y={rowY + 26} class="small strong">GPU {stage}</text>
+            <text x="30" y={rowY + 48} class="tiny">{t(`stage ${stage}`, `段 ${stage}`)}</text>
+          {/if}
           {#each previewSlotIds as slot}
             {@const state = previewState(stage, slot)}
             {@const value = previewValue(stage, slot)}
-            {@const x = (phone ? 66 : 225) + slot * (phone ? 76 : 140)}
-            <text x={x + (phone ? 32 : 62)} y={rowY - 10} text-anchor="middle" class="tiny">{t(`slot ${slot + 1}`, `片 ${slot + 1}`)}</text>
-            <rect data-preview-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 64 : 125} height={phone ? 82 : 90} rx="6" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
-            <text x={x + (phone ? 32 : 62)} y={rowY + (phone ? 49 : 55)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
+            {@const x = (phone ? 66 : 225) + slot * (phone ? 72 : 140)}
+            {#if !phone || stage === 0}<text x={x + (phone ? 28 : 62)} y={rowY - (phone ? 6 : 10)} text-anchor="middle" class="tiny">{t(`slot ${slot + 1}`, `片 ${slot + 1}`)}</text>{/if}
+            <rect data-preview-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 56 : 125} height={phone ? 28 : 60} rx="6" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+            <text x={x + (phone ? 28 : 62)} y={rowY + (phone ? 20 : 38)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
           {/each}
         {/each}
+        <g data-pp-real data-current={ppCurrent.name} data-mb-id={ppMbId} data-previous={ppPrevious?.name ?? 'none'} opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <rect x={phone ? 18 : 30} y={phone ? 166 : 320} width={phone ? 264 : 660} height={phone ? 88 : 204} rx="8" fill="var(--bg)" stroke="var(--line)" />
+          {#if phone}
+            <text data-pp-scope x="24" y="179" class="code strong">{t('S0 NON-LAST · no extra slot · S1: outputs', 'S0 NON-LAST · 无额外槽位 · S1: outputs')}</text>
+            <text data-pp-running x="24" y="192" class="code">running_mbs[{ppMbId}] = running_batch</text>
+            <text data-pp-reqs x="24" y="205" class="code">{ppCurrent.name}.reqs = [{ppCurrent.reqs.join(', ')}] · {t('1 token/req', '每请求 1 token')}</text>
+            <text data-pp-action x="24" y="218" class="code">{t(`launch ${ppCurrent.name}(no wait)→${ppPrevious ? `process ${ppPrevious.name}` : 'none yet'}→send ${ppCurrent.name} proxy`, `启动 ${ppCurrent.name}(不等待)→${ppPrevious ? `处理 ${ppPrevious.name}` : '尚无上一份'}→发送 ${ppCurrent.name} proxy`)}</text>
+            <text data-pp-proxy x="24" y="231" class="code">{t('proxy = boundary activation', 'proxy = 边界激活')}</text>
+            <text data-pp-chain x="24" y="244" class="code" opacity={phase >= 4 ? 1 : 0}>{t('real decode: A → B → A · C = grid only', '真实 decode：A → B → A · C 仅在网格')}</text>
+          {:else}
+            <text data-pp-scope x="50" y="344" class="code strong">{t('REAL PP · stage 0 (non-last) → stage 1 · ordinary decode · no extra slot', '真实 PP · stage 0（non-last）→ stage 1 · 普通 decode · 无额外槽位')}</text>
+            <text data-pp-running x="50" y="370" class="code">running_mbs[{ppMbId}] = running_batch</text>
+            <text data-pp-reqs x="50" y="396" class="code">{ppCurrent.name}.reqs = [{ppCurrent.reqs.join(', ')}] · DECODE: {t('1 next token/request', '每请求 1 token')}</text>
+            <text data-pp-action x="50" y="422" class="code">{t(`1 launch current ${ppCurrent.name} → 2 ${ppPrevious ? `process previous ${ppPrevious.name} result` : 'no previous result yet'} → 3 send current ${ppCurrent.name} proxy`, `1 启动当前 ${ppCurrent.name} → 2 ${ppPrevious ? `处理 ${ppPrevious.name} 结果` : '尚无上一份结果'} → 3 发送当前 ${ppCurrent.name} proxy`)}</text>
+            <text data-pp-proxy x="50" y="448" class="code">{t('S0 proxy = boundary activations → S1 · last rank sends outputs', 'S0 proxy = 边界激活 → S1 · 末段发送 outputs')}</text>
+            <text data-pp-launch x="50" y="474" class="code">{t('launch = start, not wait', 'launch = 启动 GPU，不等待')}</text>
+            <text data-pp-chain x="50" y="500" class="code" opacity={phase >= 4 ? 1 : 0}>{t('real decode sequence: A → B → A · C belongs only to the constructed grid', '真实 decode 顺序：A → B → A · C 只属于构造网格')}</text>
+          {/if}
+        </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text data-preview-overlap x={W / 2} y={phone ? 585 : 525} text-anchor="middle" class="result">{t('Slots 2 and 3 · both GPUs compute', '第 2、3 片 · 两张 GPU 同时计算')}</text>
-          <text x={W / 2} y={phone ? 625 : 560} text-anchor="middle" class="small">{t('What happens after D enters stage 0?', 'D 进入 stage 0 后会怎样？')}</text>
+          {#if phone}
+            <text data-preview-overlap x={W / 2} y="274" text-anchor="middle" class="small">{t('Slots 2+3: both compute · what after D?', '第 2、3 片同时计算 · D 之后呢？')}</text>
+          {:else}
+            <text data-preview-overlap x={W / 2} y="550" text-anchor="middle" class="result">{t('Slots 2 and 3 · both GPUs compute', '第 2、3 片 · 两张 GPU 同时计算')}</text>
+            <text x={W / 2} y="568" text-anchor="middle" class="small">{t('What happens after D enters stage 0?', 'D 进入 stage 0 后会怎样？')}</text>
+          {/if}
         </g>
       {/if}
 
@@ -495,6 +530,7 @@
   .tiny { font-size: 12px; fill: var(--fg); }
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 17px; font-weight: 650; }
+  .code { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
   .reveal { transition: none; }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
@@ -508,5 +544,6 @@
     .label, .small { font-size: 11px; }
     .tiny { font-size: 11px; }
     .result { font-size: 13px; }
+    .code { font-size: 10px; }
   }
 </style>

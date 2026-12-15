@@ -1446,6 +1446,12 @@ export const PP_EXAMPLE = {
   stageCount: 2,
   layersPerStage: 4,
   microbatches: ['A', 'B', 'C', 'D'],
+  asyncBatchDepth: 0,
+  decodeBatches: [
+    { name: 'A', reqs: ['r1', 'r2'] },
+    { name: 'B', reqs: ['r3', 'r4'] },
+  ],
+  decodeSequence: [0, 1, 0],
 };
 const PP_MICROBATCH_COUNT = PP_EXAMPLE.microbatches.length;
 const PP_PIPELINE_SLOTS = PP_MICROBATCH_COUNT + PP_EXAMPLE.stageCount - 1;
@@ -1464,6 +1470,7 @@ export const PP_COUNTS = {
   idealTimeRatio: (PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount) / PP_PIPELINE_SLOTS,
   bubbleRatio: (PP_PIPELINE_SLOTS * PP_EXAMPLE.stageCount - PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount) / (PP_PIPELINE_SLOTS * PP_EXAMPLE.stageCount),
   idleToWorkRatio: (PP_PIPELINE_SLOTS * PP_EXAMPLE.stageCount - PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount) / (PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount),
+  ppLoopSize: PP_EXAMPLE.stageCount + PP_EXAMPLE.asyncBatchDepth,
 };
 export const PP_IMBALANCE = {
   groups: ['A', 'B'],
@@ -1490,6 +1497,9 @@ if (PP_COUNTS.layers !== 8 || PP_COUNTS.singleGroupJobs !== 2 || PP_COUNTS.singl
 }
 if (PP_COUNTS.usefulJobs !== 8 || PP_COUNTS.serialSlots !== 8 || PP_COUNTS.serialCapacity !== 16 || PP_COUNTS.pipelineSlots !== 5 || PP_COUNTS.pipelineCapacity !== 10 || PP_COUNTS.pipelineIdle !== 2 || PP_COUNTS.idealTimeRatio !== 1.6 || PP_COUNTS.bubbleRatio !== 0.2 || PP_COUNTS.idleToWorkRatio !== 0.25) {
   throw new Error('Pipeline schedule arithmetic drifted');
+}
+if (PP_COUNTS.ppLoopSize !== 2 || PP_EXAMPLE.decodeBatches.length !== 2 || PP_EXAMPLE.decodeSequence.join(',') !== '0,1,0' || PP_EXAMPLE.decodeBatches.some((batch) => batch.reqs.length !== 2)) {
+  throw new Error('Pipeline decode example drifted');
 }
 if (PP_IMBALANCE.equalUseful + PP_IMBALANCE.equalIdle !== PP_IMBALANCE.equalCapacity || PP_IMBALANCE.unequalUseful + PP_IMBALANCE.unequalIdle !== PP_IMBALANCE.unequalCapacity) {
   throw new Error('Pipeline imbalance accounting drifted');
