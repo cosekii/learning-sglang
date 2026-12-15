@@ -1,5 +1,13 @@
 # 第 20 章评分卡 · Close a realtime session
 
+## 2026-12-15 协调固定复审 `2de30098` · Omni-146 Step 3 与相邻接缝
+
+**Step 3 与 Step 2→3→4 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。原 queued→drain 机制缺口关闭，Omni-146 关闭；中文手机文本越框新增 Omni-161（P2）。本章保持 `ready:false`，不扩全章。**
+
+- 三个终态事件分别在相位 4／5／6 发送，相位 7 才以 1000 关闭 WebSocket；同一成功例与下一步失败例的边界清楚。固定 build **137 页**，目标 readability／deep／zh／英中三宽 mobile 通过。
+- 协调审计 **13 stage entries、90 stage states（含 2 reduced）＋8 deep states，M=1，failures=[]**。transcript 间歇性 `.counter` harness 失败经直接页面读取与两次完整重跑排除；最终双跑同 SHA-256 `615cfa49e10f59dffbc6b63f0e847405c8329fd7ce8036a4fe4c54c8d1775f64`。
+- 中文 390×844 direct phase 5 的 `response.done · cancelled/client_closed` 右边越出所属卡片 **6.208459811056855 CSS px**，故最终显示洞为 1。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1452-review/fixed-review.md`、`omni-text-bounds.json`。
+
 ## 2026-12-15 作者 scoped 复审 · Omni-146 Step 3 与相邻接缝
 
 **作者材料，finding 保持开放，不转成协调 verdict。** 独立 reviewer 终审 **GO**：Step 3 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0（DOM 几何）**。Step 2→3 保持同一成功例，Step 3→4 明写另起失败例，接缝没有新增洞。

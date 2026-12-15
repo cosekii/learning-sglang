@@ -1,5 +1,13 @@
 # 第 33 章评分卡
 
+## 2026-12-15 协调固定复审 `1610afa9` · ML-189 Steps 1／5 与相邻接缝
+
+**Steps 1／5 与 Step 1→2、Step 4→5→6 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。ML-189 关闭，不扩其他步或全章。**
+
+- 共享 `p1 → p3 → p0 → p2` 的每个位置先 `selected`、后 `revealed`；revealed 位置退出后续 `topk`，Step 5 只重算仍存活的掩码候选。
+- 使用固定提交的 `.bot/out/ml189-audit.mjs` 重跑：**38 entries、230 stage states（含 6 reduced）＋16 deep states、192/192 visible-state checks、M=2、failures=[]**。固定 build **137 页**，目标 readability／deep／zh／英中 mobile 通过。
+- transcript 最终双跑均为 7 steps，SHA-256 同为 `c3197828843957320d994d011b4aa27ec3a7f9120e1f83a16d236aec06413d28`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1452-review/fixed-review.md`、`ml-audit-1610.log`。
+
 ## 2026-12-15 ML-189 Steps 1／5：同一位置先 `selected`，再 `revealed`（待协调固定复审）
 
 - **范围**：只改 Steps 1／5 的选择与揭开状态、相邻接缝及双语出处，不改其他步、其他书或 `.bot/memory/`。共享构造顺序仍是 p1 → p3 → p0 → p2，cached-prefix 仍只属于 Step 2。

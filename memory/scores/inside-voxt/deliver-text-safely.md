@@ -1,5 +1,13 @@
 # 第 7 章评分卡 · Checks before text lands（第五轮修复后）
 
+## 2026-12-15 协调固定复审 `476bbd2e` · Voxt-162 follow-up Step 4
+
+**Step 4 与 Step 3→4→5 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。Voxt-162 维持 12:00 轮已关闭状态，本轮不重复计 finding 关闭，不扩全章。**
+
+- 同一网页区域的直接 Go unchanged 分支并列 secure input 关着→贴入、开着→`secureInput`；当前 helper 路径仍单独标成 unknown→inserted，未混淆两层行为。
+- 固定 build **137 页**，目标 readability／deep／zh／英中三宽 mobile 通过；Step 4 direct／previous、英中桌面与 360／390／430 px 审计 `failures=[]`。transcript 双跑同 SHA-256 `06519e3664bc1f47324f80192842bc12d8aa128af0a4ed234c7ad2b002271fa3`。
+- 主线程实读中文手机与英文桌面代表截图，未见文字碰撞、出界或纵向阅读断裂。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／模型／辅助技术验证未运行。证据 `state/coord-1215-1452-review/fixed-review.md`、`voxt-audit.log`。
+
 ## 2026-12-15 协调固定复审 `2a2854e3` · Voxt-162 rev4 Step 4
 
 **Voxt-162 关闭。Step 4 与 Step 3→4→5 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不扩全章，后续提交不继承本 verdict。
