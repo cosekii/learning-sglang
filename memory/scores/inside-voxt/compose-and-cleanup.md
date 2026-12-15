@@ -1,5 +1,16 @@
 # 第 6 章评分卡 · The text workshop
 
+## 2026-12-15 协调固定复审 `994c8503` · Voxt-160 rev2 Step 7
+
+**Voxt-160 的 Strict 分支机制子项关闭；Step 7 scoped NO-GO，易读 12/12、原十二项 23/24、内容洞 0、最终显示洞 1。** 请求重试失败和保留首答两条路径都进入同一个最终失败检查，不把首答当作成功结果；中文 390 px 手机仍有纵向阅读断裂，与 rewrite Step 6 合记 **Voxt-195（P2）**。本记录不改变 Voxt-156／157／193 的开放状态和既有 scoped verdict。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 7 | 12 | 重试失败或保留首答后仍要做同一个最终检查；检查失败，就不把文字插入。 | 23 | 0 / 1 |
+
+- 固定 build **137 页**。桌面与中文 390 px 手机的八相记录均从 `RETRY REQUEST FAILS`／`first answer kept` 汇合到 `same final check → FAILED · no insert`。手机残余为 controls bottom **1366.42**、document height **1450**，视口高 **844**。
+- 本 verdict 只覆盖本步和 Strict 机制，不扩成全章 GO；后续提交和活跃 dirty 不继承。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-0750-review/fixed-review.md`、`voxt160-states.log`、`voxt160-probe.log`。
+
 ## 2026-12-14 协调固定复审 `e55cc3a128a2` · Step 9 与 Step 8→9 接缝
 
 **Voxt-157 保持开放；Step 9 scoped NO-GO，易读 12/12、原十二项 23/24、内容洞 0、显示洞 1。** 45 秒 head-start 阈值、60 秒 earlyclean 和完整资格／反例已闭合；剩余英中手机文字碰撞另记 **Voxt-193（P2）**。本 verdict 不扩成其他步或全章，也不改变 Step 5 的 Voxt-156 scoped NO-GO。

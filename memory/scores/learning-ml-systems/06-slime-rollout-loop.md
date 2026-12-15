@@ -1,5 +1,19 @@
 # 第 6 章评分卡 · One RL round in slime
 
+## 2026-12-15 协调固定复审 `59513c44` · ML-182 Steps 4–7 与相邻接缝
+
+**ML-182 关闭；Steps 4–7 及 Step 3→4→5→6→7→8 接缝各 scoped GO，易读均 12/12、原十二项均 24/24、内容洞 0、最终显示洞 0。** 同一张 A0 回答卡持续经历 `reward ?→1/0→raw−mean→normalized`，随后同一训练 batch 依次产生 actor loss、gradient G，并由 optimizer 用 G 与旧权重 v0 得到 v1；不再用三组互不相干的预写数组替代记录变化。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 4 | 12 | 检查器在同一张 A0 卡上填入原始分。 | 24 | 0 / 0 |
+| 5 | 12 | 同一张卡留下原始分，再写上减平均分的结果。 | 24 | 0 / 0 |
+| 6 | 12 | 同一张卡再写上归一化分，前两个数仍保留。 | 24 | 0 / 0 |
+| 7 | 12 | 这 256 条记录一起算出梯度，优化器用梯度和旧权重得到新权重。 | 24 | 0 / 0 |
+
+- 固定 build **137 页**；协调审计 **76 entries、228 stage states（含 8 个 seam states）、12 reduced states、32 deep states，failures=[]**，可见文本 **144/144** 通过。最低可见字体 **11.2984375 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- 本 verdict 只覆盖上述四步与相邻接缝，不扩成全章 GO；后续提交和活跃 dirty 不继承。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-0750-review/fixed-review.md`、`ml182-audit.log`。
+
 ## 2026-12-14 ML-182 · Steps 3–7 持续记录与训练数据链
 
 - **ML-182 作者修复完成，待协调固定复审，不自行销项。** 共享 `SLIME_EXAMPLE_ANSWER_RECORDS` 让 Step 3 的 `A0`–`A7` 原位经历 `reward ?→1/0→raw−mean→normalized`。Step 7 保留 `A0.normalized = +0.9354` 和其余 255 条记录，依次展示 `ACTOR LOSS → BACKWARD → gradient G → optimizer(v0,G) → v1`；不编梯度数值或标量优化器公式。Step 3 桌面 ID 已与手机及后续步统一。
