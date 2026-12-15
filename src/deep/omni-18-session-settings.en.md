@@ -1,10 +1,11 @@
 ## Step 1 · One live reply, three setting scopes
 
-> **In one line:** Reply A keeps running at 0.2 while the map separates changes for the next prompt, the next reply and the next server run.
+> **In one line:** Reply A keeps running at 0.2 while the map answers Ch. 17 Step 5: instructions for the next prompt, sampling for the next reply and profile fields for the next server run.
 
 ### On the stage
 
-- This is a new constructed session, not a continuation of Ch. 17's text records. Reply A has already started with `temperature=0.2` and `max_tokens=64`.
+- The stage declares a new constructed session and explicitly excludes Ch. 17's `item_1` and repaired history. Only the three candidate field names cross the chapter boundary. Reply A has already started with `temperature=0.2` and `max_tokens=64`.
+- The final map answers Ch. 17 Step 5 field by field: `instructions` reaches the next prompt; `temperature` and `max_new_tokens_per_unit` reach the next reply; server-profile fields such as `max_sessions` reach the next server run after restart.
 - A session is this live conversation. A scope is the time when a setting takes effect. The first scope is the next prompt, the second is the next reply and the third is the next server run.
 - The update asks for new instructions and `temperature=0.8`. The map does not apply it to reply A after A has started. Saved means accepted; requested means the client asked for a change.
 - The LLM is the AI language model. A prompt is the ordered messages it reads, and a token is a small piece of text. `instructions` are the system text in the next prompt.

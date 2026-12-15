@@ -1,10 +1,11 @@
 ## 第 1 步 · 一个运行中的回答，三种设置范围
 
-> **一句话：** 回答 A 继续按 0.2 运行，地图把下一次 prompt、下一次回答和下一次服务器运行的修改分开。
+> **一句话：** 回答 A 继续按 0.2 运行，地图逐项回答 Ch. 17 Step 5：说明到下一次 prompt，采样到下一次回答，profile 字段到下一次服务器运行。
 
 ### 图上是什么
 
-- 这是新的构造 session，不延续第 17 章的文字记录。回答 A 已按 `temperature=0.2` 和 `max_tokens=64` 开始。
+- 舞台明写新的构造 session，不接 Ch. 17 的 `item_1` 和修复历史。跨章的只有三个候选设置的名字。回答 A 已按 `temperature=0.2` 和 `max_tokens=64` 开始。
+- 末相逐项回答 Ch. 17 Step 5：`instructions` 到下一次 prompt；`temperature` 和 `max_new_tokens_per_unit` 到下一次回答；`max_sessions` 等服务器 profile 字段在重启后到下一次服务器运行。
 - session 就是这场正在进行的对话。范围指设置从什么时候开始生效。第一种是下一次 prompt，第二种是下一次回答，第三种是下一次服务器运行。
 - 更新请求新说明和 `temperature=0.8`。地图不会在 A 开始后把新值塞回 A。已存表示已经接受，请求修改表示客户端要求改动。
 - LLM 是 AI 语言模型，prompt 是它按顺序读取的消息，token 是一小段文本。`instructions` 是下一次 prompt 里的 system 说明。

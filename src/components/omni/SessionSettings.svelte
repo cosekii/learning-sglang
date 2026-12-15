@@ -36,8 +36,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps: Step[] = [{
     scene: 'scopes',
-    caption: 'Reply A is already running at 0.2. Three scopes decide where the 0.8 update lands.',
-    captionZh: '回答 A 已按 0.2 开始运行。三种范围决定 0.8 更新落到哪里。',
+    caption: 'Instructions reach the next prompt. Sampling reaches the next reply; profile limits need restart.',
+    captionZh: '说明到下一次 prompt。采样到下一回答；profile 上限要重启。',
     title: 'One live reply, three setting scopes',
     titleZh: '一个运行中的回答，三种设置范围',
     phoneTitle: 'Three setting scopes',
@@ -106,7 +106,7 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'scopes' ? 336 : 330) : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
+  const H = $derived(phone ? (cur.scene === 'scopes' ? 400 : 330) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
   const stroke = (at: number) => phase === at ? 'var(--fg)' : 'var(--line)';
   const width = (at: number) => phase === at ? 3 : 1;
 </script>
@@ -116,7 +116,7 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
       <text x={phone ? 18 : 30} y={phone ? 24 : 32} class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
-      <text x={phone ? 18 : 30} y={phone ? 47 : 57} class="small">{t(phone ? 'session = live conversation · scope = change timing' : 'session = this live conversation · scope = when a change applies', 'session = 这场对话 · 范围 = 何时生效')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 47 : 57} class="small">{cur.scene === 'scopes' ? t(phone ? 'NEW SESSION = live conversation · no Ch. 17 item_1' : 'NEW CONSTRUCTED SESSION = this live conversation · not Ch. 17 item_1/history', phone ? '新 SESSION = 这场对话 · 不接 Ch. 17 的 item_1' : '新构造 SESSION = 这场对话 · 不接 Ch. 17 的 item_1／历史') : t(phone ? 'session = live conversation · scope = change timing' : 'session = this live conversation · scope = when a change applies', 'session = 这场对话 · 范围 = 何时生效')}</text>
       <rect x={phone ? 18 : 30} y={phone ? 57 : 69} width="10" height="10" rx="2" fill="var(--accent)" />
       <text x={phone ? 33 : 46} y={phone ? 67 : 79} class="tag">{t('accepted', '已接受')}</text>
       <rect x={phone ? 98 : 130} y={phone ? 57 : 69} width="10" height="10" rx="2" fill="var(--gen)" />
@@ -128,9 +128,9 @@
 
       {#if cur.scene === 'scopes' && !phone}
         <rect x="30" y="100" width="660" height="82" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="48" y="126" class="small strong">{t('REPLY A · ALREADY RUNNING', '回答 A · 已在运行')}</text>
+        <text x="48" y="126" class="small strong">{t('REPLY A · LIVE CONVERSATION · ALREADY RUNNING', '回答 A · 这场对话 · 已在运行')}</text>
         <text x="48" y="153" class="code">temperature={SETTINGS_INITIAL_TEMPERATURE} · internal max_tokens={SETTINGS_INITIAL_MAX_TOKENS}</text>
-        <text x="48" y="173" class="tag">{t('token = a small piece of text · LLM = the AI language model', 'token = 一小段文本 · LLM = AI 语言模型')}</text>
+        <text x="48" y="173" class="tag">{t('scope = change timing · token = small text · LLM = AI language model', '范围 = 何时生效 · token = 一小段文本 · LLM = AI 语言模型')}</text>
 
         <rect x="30" y="198" width="660" height="76" rx="9" fill="var(--gen-soft)" stroke={stroke(1)} stroke-width={width(1)} />
         <text x="48" y="222" class="small strong">session.update</text>
@@ -162,15 +162,18 @@
         <text x="504" y="430" class="result">max_sessions</text>
         <text data-profile-max-sessions={phase >= 4 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="504" y="460" class="result">{phase >= 4 ? `${SETTINGS_INITIAL_MAX_SESSIONS} → ${SETTINGS_UPDATED_MAX_SESSIONS}` : `${SETTINGS_INITIAL_MAX_SESSIONS} → ?`}</text>
 
-        <text data-scope-map={phase >= 5} x="360" y="510" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('consumer first: next prompt · next reply · next server run', '先看消费者：下一 prompt · 下一回答 · 下次服务器运行')}</text>
-        <text x="360" y="534" text-anchor="middle" class="footnote">{t('Reply A: public max_new_tokens_per_unit = internal max_tokens', '回答 A：公开 max_new_tokens_per_unit = 内部 max_tokens')}</text>
-        <text x="360" y="550" text-anchor="middle" class="footnote">{t('Constructed settings; this chapter does not measure output quality.', '构造设置；本章不测量输出质量。')}</text>
+        <g data-scope-map={phase >= 5} data-scope-answer={phase >= 5} opacity={phase >= 5 ? 1 : 0}>
+          <text x="360" y="510" text-anchor="middle" class="small strong">instructions → next prompt · temperature + max_new_tokens_per_unit → next reply</text>
+          <text x="360" y="532" text-anchor="middle" class="small strong">{t('server profile → next server run · Ch. 17 Step 5 answered field by field', 'server profile → 下次服务器运行 · 逐项回答 Ch. 17 Step 5')}</text>
+        </g>
+        <text x="360" y="554" text-anchor="middle" class="footnote">{t('Reply A: public max_new_tokens_per_unit = internal max_tokens', '回答 A：公开 max_new_tokens_per_unit = 内部 max_tokens')}</text>
+        <text x="360" y="570" text-anchor="middle" class="footnote">{t('Constructed settings; this chapter does not measure output quality.', '构造设置；本章不测量输出质量。')}</text>
       {:else if cur.scene === 'scopes'}
         <rect x="18" y="86" width="264" height="36" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="28" y="101" class="small strong">A · {t('constructed, running', '构造例，运行中')}</text>
         <text x="28" y="117" class="tag">T={SETTINGS_INITIAL_TEMPERATURE} · {SETTINGS_INITIAL_MAX_TOKENS}: {t('public cap = internal max_tokens', '公开上限 = 内部 max_tokens')}</text>
-        <text x="18" y="134" class="tag">{t('token = small text · LLM = language model', 'token = 一小段文本 · LLM = 语言模型')}</text>
-        <text x="18" y="149" class="tag">{t('temperature = choice randomness', 'temperature = 选择随机程度')}</text>
+        <text x="18" y="134" class="tag">{t('scope = change timing · LLM = language model', '范围 = 何时生效 · LLM = 语言模型')}</text>
+        <text x="18" y="149" class="tag">{t('token = small text · temperature = choice randomness', 'token = 一小段文本 · temperature = 选择随机程度')}</text>
         <g opacity={phase >= 1 ? 1 : 0.2}>
           <text x="18" y="164" class="code">update · T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
           <text x="18" y="179" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
@@ -185,7 +188,12 @@
         <rect x="18" y="288" width="264" height="32" rx="7" fill="var(--bg)" stroke={stroke(4)} stroke-width={width(4)} />
         <text x="28" y="300" class="small strong">3 · server · {t('profile = launch settings', 'profile = 启动设置')}</text>
         <text data-profile-max-sessions={phase >= 4 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="28" y="316" class="code">max_sessions {phase >= 4 ? `${SETTINGS_INITIAL_MAX_SESSIONS}→${SETTINGS_UPDATED_MAX_SESSIONS}` : `${SETTINGS_INITIAL_MAX_SESSIONS}→?`}</text>
-        <text data-scope-map={phase >= 5} x="150" y="332" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('prompt · reply · server run', 'prompt · 回答 · 服务器运行')}</text>
+        <g data-scope-map={phase >= 5} data-scope-answer={phase >= 5} opacity={phase >= 5 ? 1 : 0}>
+          <text x="150" y="330" text-anchor="middle" class="small strong">instructions → next prompt</text>
+          <text x="150" y="347" text-anchor="middle" class="small strong">temperature → next reply</text>
+          <text x="150" y="364" text-anchor="middle" class="small strong">max_new_tokens_per_unit → next reply</text>
+          <text x="150" y="381" text-anchor="middle" class="small strong">server profile → next server run</text>
+        </g>
       {/if}
 
       {#if cur.scene === 'hot' && !phone}
