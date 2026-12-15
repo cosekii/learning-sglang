@@ -1,5 +1,14 @@
 # 第 18 章评分卡 · Change a live session
 
+## 2026-12-15 协调固定复审 `e73bd35d` · Omni-145 Step 1 与 Ch.17→18 接缝
+
+**Step 1 与 Ch.17→18 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 中间相显示洞。Omni-145 的内容交棒关闭；手机 phase 0 的设置说明与 A 卡边框相交另记 Omni-163（P2）。不扩其他步或全章。**
+
+- 台上明确 `NEW CONSTRUCTED SESSION = this live conversation`，排除 Ch.17 的 `item_1` 与修复历史；正在运行的回答 A 保持 0.2，不被新值重写。末相正确保留 `Answer in Chinese.`、0.2→0.8、64→128 和 `max_sessions 16→32`。
+- 英文 390 px phase 0 的 `token = small text · temperature = random choices` 穿过 A 卡下边框，中文同相也有对应相交候选；这是动画中间相显示洞，不影响末相内容结论。代表图 `state/coord-1215-1811-review/omni145-audit/18-session-settings-s1-en-390-p0-highlight.png`。
+- 固定 build **137 页**；Ch.17／18 scoped readability、deep、zh、英中 mobile 通过，transcript 双跑同 SHA：Ch.17 `8998508ba9283dc8d968198e1f7ff0bdc10fd2b925f816059d3fee613d0ab6ba`，Ch.18 `cb05f092090fdbfc32496a2463ad388d399113d03e5c54f37b2f5190bb8ee66b`。独立审计 **58 states、0 hard failures**；上述问题由中间相实图确认，未被硬门空失败覆盖。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 realtime session／服务器重启／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1811-review/fixed-review.md`。
+
 ## 2026-12-15 作者 scoped 复审 · Omni-145 Step 1 与 Ch.17→18 接缝
 
 **作者材料，finding 保持开放，不转成协调 verdict。** 独立 reviewer 终审 **GO**：Step 1 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。复审曾指出 session 白话缺失、手机末相丢字段名和纵向布局洞；均已修复后复核。

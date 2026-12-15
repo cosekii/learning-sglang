@@ -1,5 +1,14 @@
 # 第 17 章评分卡 · Repair interrupted reply history
 
+## 2026-12-15 协调固定复审 `e73bd35d` · Omni-145 Step 5 与 Ch.17→18 接缝
+
+**Step 5 与 Ch.17→18 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 中间相显示洞。Omni-145 的设置生效时机交棒已闭合并关闭；中间相高亮／焦点框与文字的显示问题另记 Omni-162（P2）。不扩其他步或全章，也不把作者 GO 当成协调 verdict。**
+
+- 修复记录保留 `item_1 → turn 1`、`text_end 13→19`、裁切说明、最新用户和 `prompt → LLM`；Ch.18 在新的构造 session 中逐项回答：instructions 用于下一次 prompt，temperature 与 `max_new_tokens_per_unit` 用于下一次 reply，server profile 用于下一次服务器运行。
+- 英文 390 px phase 3 的裁切说明右侧被截断；英文 1440 px phase 2 的 `position known: next audio ready` 碰到焦点框右边。两处同属本步高亮文本与所属形状的中间相 containment 缺口，合并为 **Omni-162**，不另计第三个 finding。代表图 `state/coord-1215-1811-review/omni145-audit/17-interrupted-reply-history-s5-en-390-p3-highlight.png`、`17-interrupted-reply-history-s5-en-1440-p2-highlight.png`。
+- 固定 build **137 页**；Ch.17／18 scoped readability、deep、zh、英中 mobile 通过，transcript 双跑同 SHA：Ch.17 `8998508ba9283dc8d968198e1f7ff0bdc10fd2b925f816059d3fee613d0ab6ba`，Ch.18 `cb05f092090fdbfc32496a2463ad388d399113d03e5c54f37b2f5190bb8ee66b`。独立审计 **58 states、0 hard failures**；高亮相交项只作实图候选，以上两处经目检确认。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 realtime session／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1811-review/fixed-review.md`。
+
 ## 2026-12-15 作者 scoped 复审 · Omni-145 Step 5 与 Ch.17→18 接缝
 
 **作者材料，finding 保持开放，不转成协调 verdict。** 独立 reviewer 终审 **GO**：Step 5 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。初审指出候选设置被误标为 prompt 输入且缺少白话；复审继续指出手机缺字段名和纵向布局洞。均已修复后复核。

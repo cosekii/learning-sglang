@@ -1,5 +1,13 @@
 # 第 13 章评分卡 · Live first, final later
 
+## 2026-12-15 协调固定复审 `364ec45f`（含 `721310df`）· Voxt-139／208 Step 2 与相邻接缝
+
+**Step 2 与 Step 1→2→3 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。Voxt-139 的 Steps 2–4 范围至此闭合，Voxt-139 与 Voxt-208 均关闭；不扩 Steps 5–7 或全章。**
+
+- 手机 PCM 帧行已移出定稿副标题；phase 0 焦点框完整含住五块 PCM 帧和「PCM 帧不断到达（第 3 章）」，不再碰到工作行。phase 4 的「安静 0.3 秒」焦点框也与工作行文字分离。直播行、定稿行和工作行的机制关系保持不变。
+- 固定 build **137 页**；scoped readability、deep、zh、英中 mobile 通过，transcript 双跑同 SHA-256 `43c9ad0c21acdd092cd20c75deec2013fd6a8346bab43548e2a87c3b25ee657a`。独立 containment 审计 **6 视口 × 7 相 = 42 states、failures=[]**，中文 390 px phases 0／4 中间相复跑 **2 states、0 failures**；中文与英文 390 px 终相及中文 phases 0／4 实图均已目检。
+- 结合固定 `fbf924da` 已通过的 Steps 3／4 与 Step 3→4 接缝，Voxt-139 不再保留开放子项。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1811-review/fixed-review.md`，代表图 `state/coord-1215-1811-review/s2-zh-390-final.png`、`s2-zh-390-p0.png`。
+
 ## 2026-12-15 lane d · Voxt-139 Step 2 复审跟进 · phase 0 焦点框跟上新行
 
 **复审指出第一步没改的那半：手机 Step 2 的 phase 0 焦点框还是旧坐标 `{x:75,y:40,w:150,h:38}`，可见边框 71–229 × 36–82（CSS 复核 71–229／36–82），横向在第 3 块中间截断、第 4–5 块和标签落在框外，纵向还压过副标题与工作行框。** 新扫描原来只查静态终相与「填色形状 vs 字形」，`fill="none"` 的 `.motion-focus` 被排除，终相截图也看不到 phase 0，所以漏了。
