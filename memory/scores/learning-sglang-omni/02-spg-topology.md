@@ -103,3 +103,14 @@
 - 最终 build 105 页；transcript 连续两次均为 9 步、0 flags，SHA-256 均为 `8723d2416ab8d39c6cab3a360b3fb490c5dbc7efdfbd720c6be8245b54b7c504`；readability 9 步 0 机械问题，deep-check、zh-check、英文章级与中文第 8 步的三宽度 mobile 全过，范围 `git diff --check` 通过。未跑全站回归。
 - 定向矩阵 `.bot/out/omni73-shared-device-replicas-audit.mjs` 为 **14 entries、30 舞台＋8 deep 状态、24 次机制转变、failures=[]、`negativeControlDetected=true`**，最低可见 SVG 字号 **10.760416666666666 CSS px**。中文 390 px 终相 `captionY=644.453125`、`controlsBottom=842.625<844`、`documentHeight=894`。动画 census **M=1、S=0、F=0、X=0**。
 - 证据 `.bot/out/omni73-shared-device-replicas-audit/report.json` 与同目录 PNG。当前模型不能读取 PNG，主线程和 reviewer 均未目检，不声称视觉通过；评分覆盖 pinned 来源、文字、DOM、逐相几何与机械门。未运行上游公开 Python 测试、真实 SGLang-Omni、模型、GPU、完整 placement、显存、MPS、权重共享、CI、辅助技术、reduced-motion 浏览器案例、实际儿童冷读或主人最终验收。
+
+## Omni-152：先定义 rank 与权重切分，再求和（2026-12-15）
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 冷读者洞数 | 最差的两条 | 日期 |
+|---|---:|---|---:|---:|---|---|
+| 4 | 12 | 两个帮手各留四个学习数字中的两个，一个算出 17，另一个算出 53；把两份相加，两个帮手都得到 70。 | 24 | 0 | — | 2026-12-15 |
+
+- Step 1 的 `tp_size` 说明先定义 TP rank 为分担同一 stage 工作的一个进程；Step 3 的双语 `Next` 先解释 SUM all-reduce。Step 4 台上先给同一 stage 的 `4 weights → 2 + 2 on 2 GPUs`，再在计算前形成 rank 0／1 两张卡。六相依次是输入与切分、一个进程算出 70、两个空 rank 卡、rank 0＝17、rank 1＝53、`17 + 53 = 70`。左右两边保留同一组输入、乘积与结果，rank 是进程，不是另一个 stage；本例不推广成所有多 stage 部署都要 TP 或同卡。
+- 独立 reviewer 初审为 **NO-GO（10/12、23/24）**，指出 Step 4 同时首次使用 TP rank 与 SUM all-reduce，以及 `constructed layer` 没有解释。补前置定义、把脚注改成 `constructed example／构造例` 后，同一 reviewer 终审 **scoped GO：12/12、24/24、0 内容洞、0 个 DOM／几何显示洞，must-fix 0**。这是作者材料，不是协调 verdict；Omni-152 保持开放，下一合格 P1 为 Omni-153。真实儿童冷读和 PNG 目检未运行。
+- build **137 页**；transcript 连跑均 **9 steps、0 flags**，SHA-256 同为 `2c5f2bf42afac7957bee1ee6a428fdcbeb61ec99ab792eb4312efdca8cdfd3b0`；Step 4 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Step 4 中文 360／390／430 px mobile 均 **no layout breaks**。
+- 定向矩阵 `.bot/out/omni152-rank-motivation-audit/report.json` 为 **14 entries、36 stage states＋8 deep states、30 mechanism transitions、failures=[]、`negativeControlDetected=true`**。覆盖英中桌面、中文 390 px、direct／previous、全部六相和双语 1440／360／390／430 px 抽屉；最低可见 SVG 字 **10.760294117647058 CSS px**。负控篡改 rank 0 的局部结果会被探针检出。

@@ -13,6 +13,24 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/ml193-full/s1/s1-en-1440-direct-p8.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`；本地页 `http://localhost:4889/learning-sglang/ml-sys/ch/33-block-diffusion/?step=1`（server 轮末关闭）。
 
+## lane k1 · 2026-12-15 15:45 · Omni-152 Ch.2 Step 4：先建立 TP rank 与权重切分，再求和
+
+- **起点与范围**：HEAD＝`2055f852`，工作树干净。`be9c9b0d` 的 Omni-151 已推待审，保持原样；接续上一轮报告取下一合格 P1 **Omni-152**。只改 Omni Ch.2 Step 1 的既有 `tp_size` 定义、Step 3 的 `Next`、Step 4 及 Step 4→5 接缝、双语 deep／出处、生成 transcript、评分卡、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，Omni-152 保持开放，下一合格 P1 为 Omni-153。
+- **动机与身份**：旧稿直到 SUM all-reduce 才出现两个进程，没有先说 rank，也没有解释为什么分。现在左图先让同一 stage 的四个权重留在 GPU 0 的一个进程，右图标题先给 `4 weights → 2 TP ranks`，台上写 `split 4 weights as 2 + 2 on 2 GPUs`。rank 明确定义为分担同一 stage 工作的一个进程，不是另一个 stage；本例不把 TP 或同卡布局推广到所有多 stage 部署。
+- **六相机制**：相位 0 给输入和权重切分，相位 1 让一个进程算出 70，相位 2 同时形成两张尚无局部结果的 rank 卡，相位 3 让 rank 0 算出 `5 + 12 = 17`，相位 4 让 rank 1 算出 `21 + 32 = 53`，相位 5 才执行 `17 + 53 = 70` 并让两个 rank 都得到 70。所有乘积、局部结果和总数仍由 `src/omni/numbers.ts` 推导；collective 留在一个 TP 副本内，不求平均、不做缩放，也没有数据并行除数。
+- **首次解释与接缝**：Step 1 的既有 `tp_size` 说明先定义 TP rank；Step 3 的双语 `Next` 先解释 SUM all-reduce。Step 4 的 `constructed layer` 改为 `constructed example／构造例`，deep 中本步的 `layer's result` 改为 `stage result`。Step 5 不再含混引用旧标题，只保留它自己的新输入、不同答案与 all-gather。
+- **源码**：pinned `sglang-omni@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84` 的 `config/topology.py:365-397` 给出 TP stage 独占逻辑进程并按 rank 展开进程；pinned SGLang `297e54fd105e974cdf401e5b4d20253a22c16f90` 的 `linear.py:1553-1612,1744-1826` 给出 row-parallel 切分、局部矩阵乘法和归约，`parallel_state.py:96-97` 固定 `REDUCE_OP_SUM`。来源只经过阅读，未运行模型或 GPU。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行；general reviewer 初审 **NO-GO（10/12、23/24）**，指出两个新术语同时首次出现和 `constructed layer` 未解释。补前置定义并改脚注后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 个 DOM／几何显示洞，must-fix 0**。R1 为「两个帮手各留四个学习数字中的两个，一个算出 17，另一个算出 53；把两份相加，两个帮手都得到 70。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni152-rank-motivation-audit/report.json` 为 **14 entries、36 stage states＋8 deep states、30 mechanism transitions、failures=[]、`negativeControlDetected=true`**。覆盖英中桌面、中文 390 px、direct／previous、全部六相和双语 1440／360／390／430 px 抽屉；最低可见 SVG 字 **10.760294117647058 CSS px**。逐相核对 rank 定义、权重切分、空卡形成、两个局部结果、共同总和、ARIA、文字几何和失效图例；负控篡改 rank 0 的局部结果会被探针检出。
+- **硬门**：build **137 页**；transcript 连跑均 **9 steps、0 flags**，SHA-256 同为 `2c5f2bf42afac7957bee1ee6a428fdcbeb61ec99ab792eb4312efdca8cdfd3b0`；Step 4 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Step 4 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。首次 transcript 误把 BASE 当环境变量而落到默认地址，改用 positional URL 后取得上述双跑结果。
+- **图像与环境边界**：代表图 `.bot/out/omni152-rank-motivation-audit/s4-en-desktop-direct-p5.png`、`s4-zh-390-direct-p5.png`，同目录有全部相位与抽屉图。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变。检查使用本树 4951 dev server，轮末关闭；现存 headless Chrome 分属回归和协调，不清理。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-152 的 Ch.2 Step 4，先定义 TP rank 和 `4 weights → 2 + 2 on 2 GPUs`，再让两个 rank 算出 17／53 并归约成 70。
+独立 reviewer 终审 GO，12/12、24/24、0＋0 洞，finding 保持开放，下一合格 P1 为 Omni-153。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；36 组舞台与 8 组抽屉状态零失败。
+截图 `.bot/out/omni152-rank-motivation-audit/s4-zh-390-direct-p5.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`；本地页 `http://localhost:4951/learning-sglang/omni/ch/02-spg-topology/?step=4`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-15 13:25 · ML-192 Ch.33 Steps 4–7：同一请求走到流式提交
 
 - **起点与范围**：HEAD＝`5c3809ae`，工作树干净。ML-191 已由协调关闭，`4341390a` 的后续材料保持原样；接续上一轮报告取 **ML-192**。只改 Ch.33 Steps 4–7、相邻接缝、双语 deep／出处、规划、生成 transcript、评分卡、定向审计脚本和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，ML-192 保持开放，下一合格 P1 为 ML-193。

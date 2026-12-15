@@ -6,7 +6,7 @@
 
 - Six held phases make the order visible. Chapter 1 starts with five other processes and one shared speech process, giving six processes; their GPU stages use GPU 0. The left panel splits that speech process into `talker_ar` and `code2wav`, giving seven processes and GPU ids 0 and 1. The right panel first reveals the same five other stages, then its first copies, then `talker_ar` copy 2 for eight processes, and finally `code2wav` copy 2 for nine. Both added copies use GPU 2. These phases explain configuration expansion; they do not split or copy processes in a running deployment.
 - Each white box lists the same five stages with unchanged devices: `preprocessing` and `decode` use CPU; `image_encoder`, `audio_encoder`, and `thinker` use GPU 0.
-- `tp_size` is the number of processes a stage is split across; `1` means the stage stays in one process. In this example every stage has its own logical process and `tp_size = 1`. One stage copy therefore also means one worker OS process. This is not a general rule for shared processes or tensor parallelism.
+- `tp_size` is the number of processes a stage is split across; `1` means the stage stays in one process. Each process in that team is a **TP rank**, one process sharing the stage's work. In this example every stage has its own logical process and `tp_size = 1`. One stage copy therefore also means one worker OS process. This is not a general rule for shared processes or tensor parallelism.
 - Blue marks stages unchanged from the preceding layout; orange marks every change. The left panel gives both speech stages their own processes. The right panel highlights the two added copies and the GPU move for `code2wav` copy 1. The default has one `talker_ar` process and one `code2wav` process. The replica configuration has two of each.
 - The left panel marks `talker_ar` with `GPU 0 → GPU 1`: it moves from Chapter 1's shared process on GPU 0 to the default speech configuration's GPU 1. In the right panel, `code2wav` copy 1 moves from the default GPU 0 to GPU 1; its added copy uses GPU 2. The added `talker_ar` copy also uses GPU 2. The GPU ids visible in the two layouts are therefore `0, 1` and `0, 1, 2`.
 
@@ -198,19 +198,19 @@ Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>92d72512197f9a0a4<wbr>ef05
 
 ### Next
 
-The next step shows how tensor parallelism lets one stage use multiple GPUs. Chapter 3 then follows how a request chooses and releases a replica.
+The next step splits one stage's four weights between two TP ranks, two per GPU. It then uses **SUM all-reduce**, which adds the partial results and gives every rank the total. Chapter 3 then follows how a request chooses and releases a replica.
 
 ## Step 4 · Split the multiplies, then add the parts
 
-> **In one line:** `RowParallelLinear` splits multiply-and-add work across TP processes; here two processes in one replica compute 17 and 53, then SUM all-reduce gives both 70, matching one process.
+> **In one line:** `RowParallelLinear` splits one stage's weights across two TP ranks on two GPUs; the ranks compute 17 and 53, then SUM all-reduce gives both 70, matching one process.
 
 ### On the stage
 
-- Both panels compute the same layer with $x=[1,2,3,4]$ and $w=[5,6,7,8]$. A weight is one learned number. The left panel keeps all four pairs in one process. The right panel splits them between two processes in one replica. Its title says `2 processes, 1 request`: these TP processes cooperate on one request, unlike Step 1's independent request copies.
+- Both panels compute the same stage with $x=[1,2,3,4]$ and $w=[5,6,7,8]$. A weight is one learned number. The left panel keeps all four weights in one process on GPU 0. The right panel first motivates the split in its title: one stage's four weights go to two TP ranks. Each rank is one process sharing that stage's work, not another stage. Rank 0 keeps two weights on GPU 0, and rank 1 keeps the other two on GPU 1. The footnote keeps this pair inside one replica.
 - Blue cards hold inputs and weights. Orange cards hold computed results. The arrows and panel outlines are neutral.
-- Each process computes part of the answer. Process 0 receives $x_0=[1,2]$ and $w_0=[5,6]$, then computes $p_0=17$. Process 1 receives $x_1=[3,4]$ and $w_1=[7,8]$, then computes $p_1=53$.
-- `SUM all-reduce` adds the local results and gives every participant the total. The last phase shows $17+53=70$ and `y = 70` on both processes. The one-process panel produces the same $y$.
-- Five held phases reveal the shared inputs, the one-process result, process 0, process 1, and the shared result. These are teaching states for one constructed layer, not a timed trace of Qwen3-Omni.
+- Each rank computes part of the answer. Rank 0 receives $x_0=[1,2]$ and $w_0=[5,6]$, then computes $p_0=17$. Rank 1 receives $x_1=[3,4]$ and $w_1=[7,8]$, then computes $p_1=53$. These values are this constructed example's inputs, weights and partial sums, not properties of every TP stage.
+- `SUM all-reduce` adds the local results and gives every rank the total. The last phase shows $17+53=70$ and `y = 70` on both ranks. The one-process panel produces the same $y$.
+- Six held phases reveal the shared inputs and weight split, the one-process result, both empty rank cards, rank 0's result, rank 1's result, and the shared result. The two ranks therefore appear before either local sum or the all-reduce. These are teaching states for one constructed example, not a timed trace of Qwen3-Omni.
 
 ### Formula
 
@@ -221,13 +221,13 @@ $$p_r=\sum_{j\in J_r}x_jw_j,\qquad y_{(r)}=\sum_{s=0}^{R-1}p_s$$
 | Symbol | Meaning | Source |
 |---|---|---|
 | $x_j,w_j$ | Input value and learned weight at position $j$ | Constructed values on both panels |
-| $y$ | The layer's multiply-and-add result | Calculated on the left panel |
-| $r$ | TP process receiving the complete result | $r\in\{0,1\}$ in this example |
-| $s$ | TP process whose local result enters the sum | The summation runs over both processes |
-| $R$ | TP process count | $R=2$ in this example |
-| $J_r$ | Input positions assigned to process $r$ | $J_0=\{0,1\}$ and $J_1=\{2,3\}$ |
-| $p_r,p_s$ | Local result from the process named by the subscript | Orange card on that process |
-| $y_{(r)}$ | Complete result returned to process $r$ | SUM all-reduce output on that process |
+| $y$ | The stage's multiply-and-add result | Calculated on the left panel |
+| $r$ | TP rank receiving the complete result; one process in this example | $r\in\{0,1\}$ in this example |
+| $s$ | TP rank whose local result enters the sum | The summation runs over both ranks |
+| $R$ | TP rank count | $R=2$ in this example |
+| $J_r$ | Input positions assigned to rank $r$ | $J_0=\{0,1\}$ and $J_1=\{2,3\}$ |
+| $p_r,p_s$ | Local result from the rank named by the subscript | Orange card on that rank |
+| $y_{(r)}$ | Complete result returned to rank $r$ | SUM all-reduce output on that rank |
 
 ### The numbers on the stage
 
@@ -235,7 +235,7 @@ One process computes all four products:
 
 $$y=1\times5+2\times6+3\times7+4\times8=5+12+21+32=70$$
 
-The two TP processes split those same products without duplicating or dropping any:
+The two TP ranks split those same products without duplicating or dropping any:
 
 $$p_0=1\times5+2\times6=5+12=17$$
 
@@ -245,15 +245,17 @@ SUM all-reduce returns the same total to both:
 
 $$y_{(0)}=y_{(1)}=17+53=70$$
 
-Each process holds $4\div2=2$ of this layer's four weights. This constructed vector does not show that a whole model's memory or latency halves.
+Each rank holds $4\div2=2$ of this stage's four weights on its own GPU. This constructed vector does not show that a whole model's memory or latency halves, and it does not make TP necessary for every multi-stage layout.
 
 ### How the implementation computes it
+
+A TP stage owns its logical process and materializes one OS process per rank. That is why each rank card on the slide is one process of the same stage. This example fixes one TP stage with two ranks on distinct GPUs; it does not split the other stages or place every stage on one card.
 
 `RowParallelLinear` splits the weight matrix along its first dimension and the input along its second. This example sets `input_is_parallel=True`, so each process starts with its own two input values. The implementation divides `input_size` by `tp_size`, computes each local matrix product, and calls `tensor_model_parallel_all_reduce` when `reduce_results=True` and `tp_size > 1`.
 
 The collective calls the TP group's `all_reduce`. The pinned implementation records `REDUCE_OP_SUM = int(torch.distributed.ReduceOp.SUM)`. This example therefore adds the local results; it does not average them, apply a pre-scaling or post-scaling factor, or divide by a data-parallel size. The output is only the sum of the local matrix products.
 
-The example fixes the ordinary reduction path: no sequence-parallel `g-bar`, DP-attention reduction, quantized communication, caller-owned output tensor, or `skip_all_reduce`. Those branches are **not expanded in this deep dive**. Step 5 covers a column-parallel layer; the internal communication algorithm stays outside both steps.
+The example fixes the ordinary reduction path: no sequence-parallel `g-bar`, DP-attention reduction, quantized communication, caller-owned output tensor, or `skip_all_reduce`. Those branches are **not expanded in this deep dive**. Step 5 covers `ColumnParallelLinear`; the internal communication algorithm stays outside both steps.
 
 The topology guide places cooperating TP ranks inside each replica and keeps TP collectives internal to that replica. The right panel draws one such group. It does not sum results across the independent request replicas from Step 1.
 
@@ -263,6 +265,7 @@ The numbers are constructed to make the partitioning and reduction visible. They
 
 Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>, plus its pinned SGLang version:
 
+- [A TP stage owns its logical process and expands one process per rank: <code>sglang_omni/config/<wbr>topology.py:365-397</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/config/topology.py#L365-L397).
 - [`thinker` accepts and forwards `tp_size`: <code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237); [the `sglang==0.5.23` pin: <code>pyproject.toml:23-36</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36).
 - [Cooperating TP ranks per replica and TP collectives staying inside each replica: <code>Awesome-ML-SYS-Tutorial/sglang/sglang-omni/<wbr>spg-topology.md:98-116,181-196</code>](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/blob/d1f309b46f81a23e8b6ca0718c05bc897fafacf7/sglang/sglang-omni/spg-topology.md#L181-L196).
 
@@ -275,7 +278,7 @@ In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90<
 
 ### Next
 
-Both processes now have the same layer result. The next step keeps the input whole instead, gives each process a different output answer, and gathers those answers.
+Both ranks now have the same stage result. The next step keeps the input whole instead, gives each process a different output answer, and gathers those answers.
 
 ## Step 5 · Share the input, then gather different answers
 
@@ -283,7 +286,7 @@ Both processes now have the same layer result. The next step keeps the input who
 
 ### On the stage
 
-- Both panels compute the same layer with $x=[1,2]$. The left panel keeps two weight rows, $w_0=[5,6]$ and $w_1=[7,8]$, in one process. The right panel gives one row to each of two processes in one replica. As in Step 4, its title says `2 processes, 1 request`, so these are cooperating TP processes rather than independent request copies.
+- Both panels compute the same layer with $x=[1,2]$. The left panel keeps two weight rows, $w_0=[5,6]$ and $w_1=[7,8]$, in one process. The right panel gives one row to each of two processes in one replica. Like Step 4, these TP processes cooperate on one request rather than serving independent request copies.
 - Blue cards hold inputs and weights. Orange cards hold computed answers. Panel outlines are neutral.
 - Each process on the right keeps the complete input. Process 0 computes $y_0=17$ from $w_0$; process 1 computes $y_1=23$ from $w_1$. They do not split $x$ and do not add 17 to 23.
 - `all-gather` collects the different local answers and gives every participant the full list. The holder lines make the data schedule visible. After the local computations, process 0 holds `[17]` and process 1 holds `[23]`. Next, process 0 sends answer 17 to process 1, whose holder list becomes `[17, 23]`. Then process 1 sends answer 23 to process 0, so both hold `[17, 23]`.
