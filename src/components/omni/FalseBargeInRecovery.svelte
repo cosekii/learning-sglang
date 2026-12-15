@@ -51,36 +51,30 @@
     footnote: 'Constructed mechanism example · Ch. 12 Step 3 explains the ordinary fence', footnoteZh: '构造机制例 · 原删除边界见第 12 章第 3 步',
     phoneFootnote: 'Constructed · Ch. 12 Step 3 fence', phoneFootnoteZh: '构造例 · 第 12 章第 3 步删除边界', desktopH: 560,
   }, {
-    caption: 'The recovery option holds reply A instead. Its model work continues while the listener waits.',
-    captionZh: '恢复选项改为暂存回答 A。听者等待时，模型工作仍继续。',
-    title: 'Hold the reply before knowing the words', titleZh: '还不知道话语时，先暂存回答',
-    phoneTitle: 'Hold reply A', phoneTitleZh: '暂存回答 A',
-    definition: 'tentative_barge_in = an internal session-open option · off by default', definitionZh: 'tentative_barge_in = 内部 session-open 选项 · 默认关闭',
-    definition2: 'yield_output = pause delivery, not model work', definition2Zh: 'yield_output = 暂停交付，不取消模型工作',
-    phoneDefinition: ['tentative_barge_in = internal · default off', 'eligible cascade · yield_output = pause'], phoneDefinitionZh: ['tentative_barge_in = 内部 · 默认关闭', '合格 cascade · yield_output = 暂停'],
-    legend: 'blue = playing or heard · orange = held output', legendZh: '蓝 = 播放中或已听 · 橙 = 暂存的声音',
-    phoneLegend: 'blue = playing or heard · orange = held', phoneLegendZh: '蓝 = 播放或已听 · 橙 = 暂存',
-    events: [
-      { at: 1, title: '1 · speech.started · same cough', titleZh: '1 · speech.started · 同一声咳嗽', detail: 'The internal option is on for this eligible cascade', detailZh: '这条合格 cascade 已打开内部选项' },
-      { at: 2, title: '2 · yield_output → reply A', titleZh: '2 · yield_output → 回答 A', detail: 'Pause delivery; do not cancel model work', detailZh: '暂停交付，不取消模型工作' },
-      { at: 3, title: '3 · remaining audio = HELD', titleZh: '3 · 剩余声音 = 暂存', detail: 'A2 and A3 wait while model work runs', detailZh: 'A2、A3 等待，模型工作继续' },
-    ],
-    phoneEvents: [
-      { title: '1 · cough', titleZh: '1 · 咳嗽', detail: 'speech.started', detailZh: 'speech.started' },
-      { title: '2 · yield', titleZh: '2 · yield', detail: 'yield_output', detailZh: 'yield_output' },
-      { title: '3 · held', titleZh: '3 · 暂存', detail: 'work runs', detailZh: '工作继续' },
-    ],
+    caption: 'The recognizer’s result timing decides whether reply A can wait. Otherwise, the old interrupt path runs.',
+    captionZh: '识别结果的到来方式决定回答 A 能否等待。不能等待时，仍走旧打断路径。',
+    title: 'One entry check: can reply A wait?', titleZh: '一次准入检查：回答 A 能等待吗？',
+    phoneTitle: 'Can reply A wait?', phoneTitleZh: '回答 A 能等待吗？',
+    example: 'same input at session open · two independent constructed runs', exampleZh: 'session 打开时的同一输入 · 两个独立构造运行',
+    phoneExample: 'same input at session open · two runs', phoneExampleZh: 'session 打开时的同一输入 · 两个运行',
+    definition: 'graph = route map linking VAD, ASR, Dialog and audio · policy = hold/resume rules', definitionZh: 'graph = 连接 VAD、ASR、Dialog 和声音的路线图 · policy = 暂存和恢复规则',
+    definition2: 'Dialog = turns final words into user messages · yield_output = pause delivery, not work', definitionZh: 'Dialog = 把 final 文字变成用户消息 · yield_output = 暂停交付，不取消工作',
+    phoneDefinition: ['graph = route map · policy = hold/resume rules', 'Dialog makes messages · yield = pause delivery'], phoneDefinitionZh: ['graph = 路线图 · policy = 暂存和恢复规则', 'Dialog 生成用户消息 · yield = 暂停交付'],
+    legend: 'blue = playing or heard · orange = held · red = stopped', legendZh: '蓝 = 播放或已听 · 橙 = 暂存 · 红 = 停止',
+    phoneLegend: 'blue = play/heard · orange = held · red = stop', phoneLegendZh: '蓝 = 播放/已听 · 橙 = 暂存 · 红 = 停止',
+    events: [],
+    phoneEvents: [],
     heardAt: 4, outputAt: 3, outputState: 'held', cancelAt: null,
     costLabel: 'chunks held', costLabelZh: '段声音暂存', costDetail: 'Model work keeps running.', costDetailZh: '模型工作继续运行。',
-    footnote: 'Internal opt-in · graph requirements are outside this draft', footnoteZh: '内部选项 · 图要求不在本草稿展开',
-    phoneFootnote: 'Internal option · graph not covered', phoneFootnoteZh: '内部选项 · 图要求未展开', desktopH: 580,
+    footnote: 'Constructed admission example · no session or benchmark', footnoteZh: '构造准入例 · 未运行 session 或 benchmark',
+    phoneFootnote: 'constructed admission · no session run', phoneFootnoteZh: '构造准入例 · 未运行 session', desktopH: 600,
   }, {
     caption: "S2 joins S1's group. Two empty finals later, reply A resumes.",
     captionZh: 'S2 加入 S1 的组。两份空 final 后，回答 A 恢复播放。',
     title: 'Resume only after the whole group is empty', titleZh: '整组都为空，才恢复回答',
     phoneTitle: 'Empty group: resume A', phoneTitleZh: '整组为空：恢复 A',
-    example: "S1, S2 = speech-start IDs · final = ASR's finished result", exampleZh: 'S1、S2 = 语音开始的 ID · final = ASR 完成的结果',
-    phoneExample: 'S1/S2 = start IDs · final = ASR done', phoneExampleZh: 'S1/S2 = 开始 ID · final = ASR 完成',
+    example: "RUN S · request R · S1, S2 = speech-start IDs · final = ASR's finished result", exampleZh: '运行 S · 请求 R · S1、S2 = 语音开始的 ID · final = ASR 完成的结果',
+    phoneExample: 'RUN S · request R · S1/S2 = start IDs', phoneExampleZh: '运行 S · 请求 R · S1/S2 = 开始 ID',
     definition: 'input group = later speech starts join unfinished S1', definitionZh: 'input group = 后来的语音开始加入未完成的 S1',
     definition2: 'every final empty = the same held reply plays again', definition2Zh: '每份 final 都为空 = 同一个暂存回答重新播放',
     phoneDefinition: ['input group = later starts join S1', 'all empty = reply A plays again'], phoneDefinitionZh: ['input group = 后来开始加入 S1', '整组为空 = 回答 A 重新播放'],
@@ -172,7 +166,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [8, 6, 10, 8, 11];
+  const PHASE_COUNTS = [8, 9, 10, 8, 11];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -199,7 +193,7 @@
   const phoneWorkY = $derived(cur.sessionClosedAt !== undefined ? 197 : cur.groupStart ? 207 : 190);
   const phoneChunkY = $derived(cur.sessionClosedAt !== undefined ? 205 : cur.groupStart ? 215 : 198);
   const phoneCostY = $derived(cur.sessionClosedAt !== undefined ? 248 : cur.groupStart ? 258 : 238);
-  const H = $derived(phone ? (cur.costDetail2 ? 327 : cur.groupStart ? 324 : 304) : cur.desktopH);
+  const H = $derived(phone ? (step === 1 ? 291 : cur.costDetail2 ? 327 : cur.groupStart ? 324 : 304) : cur.desktopH);
   const dy = $derived(cur.definition2 ? 20 : 0);
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const pendingSpeechIds = $derived(cur.groupStart === undefined ? [] : cur.groupStart === 'single' && phase < cur.events[0].at ? BARGE_IN_GROUP_SPEECH_IDS.slice(0, 1) : cur.groupStart === 'single' && phase < cur.events[1].at ? [...BARGE_IN_GROUP_SPEECH_IDS] : cur.groupStart === 'pair' && phase < cur.events[0].at ? [...BARGE_IN_GROUP_SPEECH_IDS] : phase < cur.events[2].at || cur.sessionClosedAt !== undefined ? BARGE_IN_GROUP_SPEECH_IDS.slice(1) : []);
@@ -207,10 +201,10 @@
   const workLabel = $derived(workState() === 'session-closed' ? t('session closed', 'session 已关闭') : workState() === 'cancel-requested' ? t('cancel requested', '已请求取消') : t('running', '运行中'));
   const phoneWorkLabel = $derived(workState() === 'session-closed' ? t('session closed', 'session 已关闭') : workState() === 'cancel-requested' ? t('cancel', '取消') : t('running', '运行中'));
   const pendingLabel = $derived(cur.sessionClosedAt !== undefined ? t('before close · waiting for final', '关闭前 · 等待 final') : t(phone ? 'waiting' : 'waiting for final', phone ? '等待' : '等待 final'));
-  const replyStartLabel = $derived(cur.sessionClosedAt !== undefined ? t('reply A starts held', '回答 A 起初暂存') : t('reply A is playing', '回答 A 正在播放'));
+  const replyStartLabel = $derived(cur.sessionClosedAt !== undefined || cur.initialState === 'held' || cur.resumeAt !== undefined ? t('reply A starts held', '回答 A 起初暂存') : t('reply A is playing', '回答 A 正在播放'));
   const chunkOutputAt = (index: number) => index === 2 ? (cur.secondOutputAt ?? cur.outputAt) : cur.outputAt;
   const chunkState = (heard: boolean, index: number) => {
-    if (heard) return phase >= cur.heardAt ? 'heard' : 'playing';
+    if (heard) return cur.initialState === 'held' || cur.resumeAt !== undefined ? 'heard' : phase >= cur.heardAt ? 'heard' : 'playing';
     if (cur.resumeAt !== undefined && phase >= cur.resumeAt) {
       if (index === 1) return phase >= finalPhase ? 'heard' : 'playing';
       if (index === 2) return phase >= finalPhase ? 'playing' : 'queued';
@@ -222,6 +216,43 @@
     state === 'queued' ? 'queued' : state === 'held' ? 'held' : state === 'not-heard' ? 'not heard' : state === 'heard' ? 'heard' : 'playing',
     state === 'queued' ? '排队中' : state === 'held' ? '暂存' : state === 'not-heard' ? '没听到' : state === 'heard' ? '已听完' : '播放中',
   );
+
+  const RECOVERY_CHECKS = [
+    { id: 'opt-in', at: 1, outcome: 'present', title: '1 · both runs: internal opt-in', titleZh: '1 · 两个运行：内部选项', detail: 'tentative_barge_in = true', detailZh: 'tentative_barge_in = true', detail2: 'session-open option, off by default', detail2Zh: 'session-open 选项，默认关闭' },
+    { id: 'automatic', at: 2, outcome: 'present', title: '2 · both runs: automatic speech starts', titleZh: '2 · 两个运行：自动检测语音开始', detail: 'turn_detection ≠ None', detailZh: 'turn_detection ≠ None', detail2: 'automatic input, not manual', detail2Zh: '自动输入，不是手动' },
+    { id: 'supported-graph', at: 3, outcome: 'present', title: '3 · Run S: reply_owner = Dialog', titleZh: '3 · 运行 S：reply_owner = Dialog', detail: 'openai_transcription · final per whole segment', detailZh: 'openai_transcription · 每个整段一个 final', detail2: 'Dialog makes messages · audio at play speed', detail2Zh: 'Dialog 生成消息 · 按播放速度交付声音' },
+    { id: 'unsupported-graph', at: 7, outcome: 'failed', title: '7 · Run U: streaming ASR', titleZh: '7 · 运行 U：流式 ASR', detail: 'streaming_transcription · partial results', detailZh: 'streaming_transcription · 逐步返回部分结果', detail2: 'reply_owner = Dialog · ASR check fails', detail2Zh: 'reply_owner = Dialog · ASR 检查失败' },
+  ];
+  const RECOVERY_PHONE_CHECK_LINES = [
+    { en: '1 · both: tentative_barge_in = true', zh: '1 · 两个运行：tentative_barge_in = true' },
+    { en: '2 · both: turn_detection≠None (automatic)', zh: '2 · 两个运行：turn_detection≠None（自动）' },
+    { en: '3 · S: whole-segment ASR + playback-speed audio', zh: '3 · S：整段 ASR + 按播放速度交付声音' },
+    { en: '7 · U: streaming_transcription → no sources', zh: '7 · U：streaming_transcription → 没有来源' },
+  ];
+  const RECOVERY_RUNS = [
+    { id: 'S', supported: true, revealAt: 4, commandAt: 5, outputAt: 6, graph: 'supported graph', graphZh: '支持的图', policy: 'sources = {VAD, ASR} · policy created', policyZh: 'sources = {VAD, ASR} · 已建 policy', command: 'speech.started[S1] → yield_output', commandZh: 'speech.started[S1] → yield_output' },
+    { id: 'U', supported: false, revealAt: 7, commandAt: 8, outputAt: 8, graph: 'unsupported graph', graphZh: '不支持的图', policy: 'sources = None · policy = None', policyZh: 'sources = None · policy = None', command: 'speech.started[S1] → INTERRUPT', commandZh: 'speech.started[S1] → INTERRUPT' },
+  ];
+  const recoveryPolicyState = (run: typeof RECOVERY_RUNS[number]) => phase < run.revealAt ? 'waiting' : run.supported ? 'created' : 'none';
+  const recoveryPolicyLabel = (run: typeof RECOVERY_RUNS[number]) => phase < run.revealAt ? t('waiting for graph checks', '等待图检查') : t(run.policy, run.policyZh);
+  const recoveryCommandLabel = (run: typeof RECOVERY_RUNS[number]) => phase >= run.commandAt ? t(run.command, run.commandZh) : phase >= run.revealAt ? t('waiting for speech.started', '等待 speech.started') : t('waiting for graph checks', '等待图检查');
+  const recoveryChunkState = (run: typeof RECOVERY_RUNS[number], index: number) => {
+    if (index < BARGE_IN_HEARD_CHUNK_COUNT) return phase >= run.outputAt ? 'heard' : 'playing';
+    if (phase < run.outputAt) return 'queued';
+    return run.supported ? 'held' : 'not-heard';
+  };
+  const recoveryWorkState = (run: typeof RECOVERY_RUNS[number]) => !run.supported && phase >= run.outputAt ? 'cancel-requested' : 'running';
+  const recoveryOutcome = (run: typeof RECOVERY_RUNS[number]) => run.supported
+    ? t(`${BARGE_IN_MISSED_CHUNK_COUNT} chunks held`, `${BARGE_IN_MISSED_CHUNK_COUNT} 段暂存`)
+    : t(`${BARGE_IN_MISSED_CHUNK_COUNT} chunks not heard`, `${BARGE_IN_MISSED_CHUNK_COUNT} 段没听到`);
+  const recoveryPhonePolicyLabel = (run: typeof RECOVERY_RUNS[number], part: 'sources' | 'policy') => {
+    if (phase < run.revealAt) return `${part}: ${t('waiting', '等待')}`;
+    if (part === 'sources') return run.supported ? 'sources={VAD,ASR}' : 'sources=None';
+    return run.supported ? 'policy created' : 'policy=None';
+  };
+  const recoveryPhoneOutcome = (run: typeof RECOVERY_RUNS[number]) => run.supported
+    ? t(`running · ${BARGE_IN_MISSED_CHUNK_COUNT} held`, `运行中 · ${BARGE_IN_MISSED_CHUNK_COUNT} 段暂存`)
+    : t(`cancel · ${BARGE_IN_MISSED_CHUNK_COUNT} not heard`, `已请求取消 · ${BARGE_IN_MISSED_CHUNK_COUNT} 段没听到`);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -229,6 +260,50 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
       {#if !phone}
+        {#if step === 1}
+          <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
+          <text x="30" y="53" class="small">{t(cur.example ?? '', cur.exampleZh ?? '')}</text>
+          <text x="30" y="77" class="small">{t(cur.definition, cur.definitionZh)}</text>
+          <text x="30" y="97" class="small">{t(cur.definition2 ?? '', cur.definition2Zh ?? '')}</text>
+          <rect x="30" y="107" width="10" height="10" rx="2" fill="var(--accent)" />
+          <text x="45" y="117" class="small">{t('blue = playing or heard', '蓝 = 播放或已听')}</text>
+          <rect x="210" y="107" width="10" height="10" rx="2" fill="var(--gen)" />
+          <text x="225" y="117" class="small">{t('orange = held', '橙 = 暂存')}</text>
+          <rect x="365" y="107" width="10" height="10" rx="2" fill="var(--eos)" />
+          <text x="380" y="117" class="small">{t('red = stopped', '红 = 停止')}</text>
+          {#each RECOVERY_CHECKS as check, i}
+            {@const x = 30 + (i % 2) * 340}
+            {@const y = 132 + Math.floor(i / 2) * 60}
+            <g data-recovery-check={check.id} data-state={phase >= check.at ? check.outcome : 'waiting'} opacity={phase >= check.at ? 1 : 0.3} style="transition: opacity 350ms">
+              <rect {x} {y} width="320" height="56" rx="8" fill="var(--bg)" stroke={phase === check.at ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === check.at ? 3 : 1} />
+              <text x={x + 14} y={y + 16} class="small strong">{t(check.title, check.titleZh)}</text>
+              <text x={x + 14} y={y + 33} class="small">{t(check.detail, check.detailZh)}</text>
+              <text x={x + 14} y={y + 49} class="small">{t(check.detail2, check.detail2Zh)}</text>
+            </g>
+          {/each}
+          {#each RECOVERY_RUNS as run, runIndex}
+            {@const x = 30 + runIndex * 340}
+            <g data-recovery-run={run.id} data-supported={run.supported} opacity={phase >= run.revealAt ? 1 : 0.42} style="transition: opacity 350ms">
+              <rect {x} y="258" width="320" height="300" rx="10" fill="var(--bg)" stroke={phase === run.revealAt || phase === run.commandAt || phase === run.outputAt ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === run.revealAt || phase === run.commandAt || phase === run.outputAt ? 3 : 1} />
+              <text x={x + 16} y="278" class="small strong">RUN {run.id} · request R</text>
+              <text x={x + 16} y="298" class="small">{t(run.graph, run.graphZh)}</text>
+              <text data-recovery-policy={recoveryPolicyState(run)} x={x + 16} y="320" class="small">{recoveryPolicyLabel(run)}</text>
+              <text data-recovery-command={phase >= run.commandAt ? run.supported ? 'yield' : 'interrupt' : 'waiting'} x={x + 16} y="344" class="small strong">{recoveryCommandLabel(run)}</text>
+              {#each BARGE_IN_REPLY_CHUNKS as chunk, i}
+                {@const state = recoveryChunkState(run, i)}
+                {@const y = 358 + i * 42}
+                <g data-recovery-chunk={`${run.id}-${chunk}`} data-state={state}>
+                  <rect x={x + 16} {y} width="288" height="32" rx="6" fill={state === 'held' ? 'var(--gen-soft)' : state === 'not-heard' ? 'var(--eos-soft)' : state === 'heard' || state === 'playing' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'held' ? 'var(--gen)' : state === 'not-heard' ? 'var(--eos)' : state === 'heard' || state === 'playing' ? 'var(--accent)' : 'var(--line)'} style="transition: fill 350ms, stroke 350ms" />
+                  <text x={x + 30} y={y + 21} class="code">{chunk}</text>
+                  <text x={x + 288} y={y + 21} text-anchor="end" class="small">{chunkLabel(state)}</text>
+                </g>
+              {/each}
+              <text data-recovery-work={recoveryWorkState(run)} x={x + 16} y="497" class="small" style={recoveryWorkState(run) !== 'running' ? 'fill:var(--eos)' : ''}>LLM/TTS: {recoveryWorkState(run) === 'running' ? t('running', '运行中') : t('cancel requested', '已请求取消')}</text>
+              <text x={x + 16} y="521" class="small strong" opacity={phase >= run.outputAt ? 1 : 0} style="transition: opacity 350ms">{recoveryOutcome(run)}</text>
+            </g>
+          {/each}
+          <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t(cur.footnote, cur.footnoteZh)}</text>
+        {:else}
         <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
         <text x="30" y="53" class="small">{t(cur.example ?? 'NEW CONSTRUCTED EXAMPLE · reply A has 3 audio chunks', cur.exampleZh ?? '新构造例 · 回答 A 有三段声音')}</text>
         <text x="30" y="77" class="small">{t(cur.definition, cur.definitionZh)}</text>
@@ -271,7 +346,48 @@
           {#if cur.costDetail2}<text x="360" y={522 + dy} text-anchor="middle" class="small">{t(cur.costDetail2, cur.costDetail2Zh ?? cur.costDetail2)}</text>{/if}
         </g>
         <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t(cur.footnote, cur.footnoteZh)}</text>
+        {/if}
       {:else}
+        {#if step === 1}
+          <text x="18" y="18" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
+          <text x="18" y="35" class="small">{t(cur.phoneExample ?? '', cur.phoneExampleZh ?? '')}</text>
+          <text x="18" y="51" class="small">{t(cur.phoneDefinition[0], cur.phoneDefinitionZh[0])}</text>
+          <text x="18" y="68" class="small">{t(cur.phoneDefinition[1], cur.phoneDefinitionZh[1])}</text>
+          <rect x="18" y="76" width="9" height="9" rx="2" fill="var(--accent)" />
+          <text x="31" y="85" class="small">{t('blue = play/heard', '蓝 = 播放/已听')}</text>
+          <rect x="125" y="76" width="9" height="9" rx="2" fill="var(--gen)" />
+          <text x="138" y="85" class="small">{t('orange = held', '橙 = 暂存')}</text>
+          <rect x="210" y="76" width="9" height="9" rx="2" fill="var(--eos)" />
+          <text x="223" y="85" class="small">{t('red = stop', '红 = 停止')}</text>
+          {#each RECOVERY_CHECKS as check, i}
+            <g data-recovery-check={check.id} data-state={phase >= check.at ? check.outcome : 'waiting'} opacity={phase >= check.at ? 1 : 0.3} style="transition: opacity 350ms">
+              <text x="18" y={100 + i * 14} class="pt">·</text>
+              <text x="28" y={100 + i * 14} class="small" style={phase === check.at ? 'font-weight:650' : ''}>{t(RECOVERY_PHONE_CHECK_LINES[i].en, RECOVERY_PHONE_CHECK_LINES[i].zh)}</text>
+            </g>
+          {/each}
+          <text x="18" y="156" class="small strong">reply_owner=Dialog · speech.started[S1]</text>
+          {#each RECOVERY_RUNS as run, runIndex}
+            {@const x = 18 + runIndex * 138}
+            <g data-recovery-run={run.id} data-supported={run.supported} opacity={phase >= run.revealAt ? 1 : 0.42} style="transition: opacity 350ms">
+              <rect {x} y="164" width="126" height="100" rx="8" fill="var(--bg)" stroke={phase === run.revealAt || phase === run.commandAt || phase === run.outputAt ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === run.revealAt || phase === run.commandAt || phase === run.outputAt ? 2 : 1} />
+              <text x={x + 8} y="175" class="small strong">RUN {run.id} · request R</text>
+              <text data-recovery-policy={recoveryPolicyState(run)} x={x + 8} y="189" class="small">{recoveryPhonePolicyLabel(run, 'sources')}</text>
+              <text x={x + 8} y="203" class="small">{recoveryPhonePolicyLabel(run, 'policy')}</text>
+              <text data-recovery-command={phase >= run.commandAt ? run.supported ? 'yield' : 'interrupt' : 'waiting'} x={x + 8} y="217" class="small strong">{phase >= run.commandAt ? run.supported ? '→ yield_output' : '→ INTERRUPT' : t('command: waiting', '命令：等待')}</text>
+              {#each BARGE_IN_REPLY_CHUNKS as chunk, i}
+                {@const state = recoveryChunkState(run, i)}
+                <g data-recovery-chunk={`${run.id}-${chunk}`} data-state={state}>
+                  {#if i < 2}
+                    <rect x={x + 8} y={222 + i * 14} width="5" height="9" rx="1" fill={state === 'held' ? 'var(--gen)' : state === 'not-heard' ? 'var(--eos)' : state === 'heard' || state === 'playing' ? 'var(--accent)' : 'var(--line)'} style="transition: fill 350ms" />
+                    <text x={x + 18} y={231 + i * 14} class="small">{i === 0 ? chunk : 'A2/A3'} · {chunkLabel(state)}</text>
+                  {/if}
+                </g>
+              {/each}
+              <text data-recovery-work={recoveryWorkState(run)} x={x + 8} y="259" class="small strong" opacity={phase >= run.outputAt ? 1 : 0} style={recoveryWorkState(run) !== 'running' ? 'fill:var(--eos);transition:opacity 350ms' : 'transition:opacity 350ms'}>{recoveryPhoneOutcome(run)}</text>
+            </g>
+          {/each}
+          <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t(cur.phoneFootnote, cur.phoneFootnoteZh)}</text>
+        {:else}
         <text x="18" y="18" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
         <text x="18" y="35" class="small">{t(cur.phoneExample ?? 'NEW EXAMPLE · reply A: 3 chunks', cur.phoneExampleZh ?? '新构造例 · 三段声音')}</text>
         <text x="18" y="51" class="small">{t('VAD detects starts · ASR makes text', 'VAD 检测开始 · ASR 转成文字')}</text>
@@ -310,6 +426,7 @@
           {#if cur.costDetail2}<text x="150" y={phoneCostY + 55} text-anchor="middle" class="small">{t(cur.costDetail2, cur.costDetail2Zh ?? cur.costDetail2)}</text>{/if}
         </g>
         <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t(cur.phoneFootnote, cur.phoneFootnoteZh)}</text>
+        {/if}
       {/if}
     </svg>
   </div>

@@ -31,42 +31,57 @@ $$M=3-1=2\text{ 段}$$
 
 来源：`sglang_omni/models/streaming_cascade/dialog.py:485-507,545-560,1114-1115`；`tests/unit_test/models/test_streaming_cascade.py:161-178`；`docs/developer_reference/full_duplex_guide.md:297-305`。
 
-## 第 2 步 · 暂存回答，不取消工作
+## 第 2 步 · 准入选择恢复或普通打断
 
-> **一句话：** 内部恢复选项暂停回答 A 的剩余声音，同时让模型工作继续。
+> **一句话：** 整段识别让回答 A 可以等待；流式识别仍走旧打断路径。
 
 ### 图上是什么
 
-- 构造回答和咳嗽保持不变。`tentative_barge_in` 是内部 session-open 选项，默认关闭。本例在合格的 cascade 上打开它。
-- `yield_output` 表示暂停交付，不是取消模型工作。它的事件卡在 `speech.started` 之后出现。
-- A2、A3 在独立相位从排队变为暂存。A1 随后在下一个相位记为已听完。LLM/TTS 记录始终保持运行。
-- 最后共有两段暂存声音。图中没有测量听者等待时长。脚注说明图契约不在本草稿展开。
+- 请求 R 是 session 打开时的同一份构造输入。运行 S 和 U 是两个独立例子，不是同一个线上 session 的两种结局。两个例子都没有运行真实 session。手机也在每个运行旁保留请求身份。
+- 图上把 `graph` 解释为路线图，把 `policy` 解释为暂存和恢复规则。Dialog 把 final 文字变成用户消息，`turn_detection` 自动检测语音开始，`yield_output` 暂停交付，不取消模型工作。
+- 两个运行都打开 `tentative_barge_in`，使用自动 turn detection，并保持 `reply_owner = Dialog`。运行 S 使用 `openai_transcription`，一整段语音结束后返回一个 final。运行 U 换成 `streaming_transcription`，说话时逐步返回部分结果。
+- 运行 S 通过图检查。coordinator 创建 sources `{VAD, ASR}` 和恢复 policy。`speech.started[S1]` 发出 `yield_output`。A1 记为已听完，A2、A3 变为暂存，模型工作继续运行。
+- 运行 U 没通过 ASR 检查。sources 和 policy 都是 `None`。同一个语音开始走普通 `INTERRUPT`。A1 记为已听完，A2、A3 变为没听到，旧模型工作收到取消请求。
+- 蓝色表示播放中或已听完，橙色表示暂存，红色表示停止。末相保留两个运行的结果。手机把状态相同的 A2、A3 合到一行。
 
 ### 公式
 
-$$N=C-P$$
+$$E=O\land A\land G\qquad N=C-P$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $N$ | 暂停交付给听者的段数 | 本步 |
-| $C$ | 回答 A 的总段数 | `BARGE_IN_REPLY_CHUNK_COUNT` |
-| $P$ | 开始暂存时正在播放或已听完的段数 | `BARGE_IN_HEARD_CHUNK_COUNT` |
+| $E$ | 准入后是否创建恢复 policy | `SessionGraphRunner.open_graph` |
+| $O$ | 内部 `tentative_barge_in` 选项是否打开 | 本步；两个运行都为 true |
+| $A$ | 是否有自动 turn detection，即 `turn_detection ≠ None` | 本步；两个运行都为 true |
+| $G$ | 图和生效组件是否支持恢复 | 本步；运行 S 为 true，运行 U 为 false |
+| $N$ | 语音开始到来时仍未交付的回答段数 | 本步 |
+| $C$ | 构造回答 A 的总段数 | `BARGE_IN_REPLY_CHUNK_COUNT` |
+| $P$ | 语音开始时正在播放或已听完的段数 | `BARGE_IN_HEARD_CHUNK_COUNT` |
 
 ### 代入图上的数
 
-$$N=3-1=2\text{ 段暂存声音}$$
+两个运行使用同一个回答 A 和语音 ID S1。运行 S 的 ASR 输入是 `openai_transcription`，运行 U 是 `streaming_transcription`。这个变化让运行 U 的 $G$ 为 false。
 
-工作记录是另一项事实：仍为 `running`，不是 `cancel requested`。
+| 运行 | $O$ | $A$ | $G$ | $E$ 和保存的状态 | $N=3-1$ | 命令和工作 |
+|---|---|---|---|---|---|---|
+| S · 支持 | true | true | true | true；sources `{VAD, ASR}`，创建 policy | 2 段暂存 | `yield_output`；工作继续 |
+| U · 不支持 | true | true | false | false；sources `None`，policy `None` | 2 段没听到 | `INTERRUPT`；请求取消 |
+
+`yield_output` 只暂停交付，不取消模型工作。普通 `INTERRUPT` 删除剩余播放输出，并通过旧路径请求取消。没有恢复支持不是报错。
 
 ### 源码背景
 
-coordinator 在进入普通图路由前发出 `yield_output`。这个顺序是可见命令的实现背景；图上没有另画 coordinator 框。
+图上只展示区分这两个输入的 predicate，没有列出全部 resolver predicate。`supports_tentative_barge_in_contract` 会拒绝运行 U，因为它的识别器不是 `openai_transcription`。固定测试里的 `replacement-recognizer` 就是这个例子。
+
+其余检查**不在舞台展开**。每条必要的边界和 transcript 路由都必须使用 `overflow = "block"`。resolver 还会拒绝改道的恢复事件、不支持的发布格式和 plugin stream。使用融合的 turn-detection 节点时，还需要 `SESSION_CONTROL_INTERNAL` 路由，并且不能有 `SEGMENTATION_MODE` 控制目标（`config.py:262-272,908-971`）。
+
+`open_graph` 在选项关闭或 `turn_detection` 为 `None` 时也不启用恢复。只有来源通过全部检查后，它才创建 `TentativeBargeInPolicy`。固定单元测试覆盖默认关闭、手动输入、不支持的图、支持的图和运行 U 的流式识别器。
 
 ### 接下来
 
-下一步用成功的空 ASR final 决定这次暂存是否恢复。ASR 失败和非空 final 需要各自的例子。
+第 3 步接着运行 S。两份成功的空 final 完成输入组，释放同两段暂存声音。
 
-来源：`sglang_omni/client/client.py:134-147`；`sglang_omni/pipeline/session_graph.py:176-204,256-305`；`sglang_omni/models/streaming_cascade/dialog.py:545-560`；`docs/developer_reference/full_duplex_guide.md:297-305`。
+来源：`sglang_omni/client/client.py:126-147`；`sglang_omni/pipeline/session_graph.py:176-204,610-680`；`sglang_omni/models/streaming_cascade/config.py:262-272,557-570,883-994`；`tests/unit_test/pipeline/test_session_graph.py:1526-1626`；`docs/developer_reference/full_duplex_guide.md` §Recovering false barge-ins。
 
 ## 第 3 步 · 整组为空后恢复回答
 
@@ -74,7 +89,7 @@ coordinator 在进入普通图路由前发出 `yield_output`。这个顺序是�
 
 ### 图上是什么
 
-- S1、S2 是两次语音开始的 ID，`final` 是 ASR 完成的结果。桌面的 `waiting for final` 集合从 `{S1}` 开始。
+- 第 2 步支持的运行 S 和请求 R 保留在图上。S1 是第 2 步已经暂存的咳嗽，S2 是后来的语音开始。`final` 是 ASR 完成的结果。A1 起初已听完，A2、A3 起初暂存，桌面的 `waiting for final` 集合从 `{S1}` 开始。
 - S1 还在等 final 时 S2 开始。集合变成 `{S1, S2}`，演出 coordinator 把后来的开始并入未完成的 S1。手机事件卡也演出这次加入。
 - S1 的 final 文本为空。集合变成 `{S2}`，整组还没完成，所以 A2、A3 继续暂存。
 - S2 的 final 也为空。集合变空，回答 A 重新播放。A2 先播，A3 后播；末相显示 A2 已听完、A3 播放中。LLM/TTS 工作记录保持运行。
@@ -202,6 +217,6 @@ session 关闭不是另一次 `transcript_final` 调用。它在最后一行之�
 
 ### 接下来
 
-本草稿的恢复路径在这里收束。成功的空 final 可以恢复，非空 final 可以打断，ASR 失败则关闭 session，不虚构回退路径。
+恢复路径在这里收束。成功的空 final 可以恢复，非空 final 可以打断，ASR 失败则关闭 session，不虚构回退路径。
 
 来源：`sglang_omni/models/streaming_cascade/recognizers.py:63-97,280-312`；`sglang_omni/models/streaming_cascade/session.py:81-91,208-215`；`sglang_omni/scheduling/session.py:637-645,683-688`；`sglang_omni/pipeline/sessions.py:576-632,782-807`；`sglang_omni/pipeline/tentative_barge_in.py:74-149`；`sglang_omni/pipeline/session_graph.py:205-231,727-750,1019-1030,1429-1488,1555-1594`；`sglang_omni/models/streaming_cascade/dialog.py:583-644`；`tests/unit_test/models/test_streaming_cascade.py:1730-1740`；`tests/unit_test/pipeline/test_session_graph.py:2695-2729`；`docs/developer_reference/full_duplex_guide.md:297-305`。

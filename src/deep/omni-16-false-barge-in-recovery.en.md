@@ -31,42 +31,57 @@ The next step enables tentative recovery for the same kind of start. It holds th
 
 Sources: `sglang_omni/models/streaming_cascade/dialog.py:485-507,545-560,1114-1115`; `tests/unit_test/models/test_streaming_cascade.py:161-178`; `docs/developer_reference/full_duplex_guide.md:297-305`.
 
-## Step 2 · Hold the reply instead of cancelling it
+## Step 2 · Admission chooses recovery or ordinary interruption
 
-> **In one line:** The internal recovery option pauses reply A's remaining audio while its model work continues.
+> **In one line:** Reply A can wait for whole-segment recognition; a streaming recognizer keeps the old interrupt path.
 
 ### On the stage
 
-- The constructed reply and cough stay the same. `tentative_barge_in` is an internal session-open option, and it is off by default. This example enables it on an eligible cascade.
-- `yield_output` means pausing delivery, not cancelling model work. Its event card appears after `speech.started`.
-- A2 and A3 change from queued to held in their own phase. A1 finishes as heard in a later phase. The LLM/TTS record remains running throughout.
-- The final count is two held chunks. The figure does not measure how long the listener waits. A footnote says the graph contract is outside this draft.
+- Request R is one constructed input at session open. Runs S and U are independent examples, not two fates of one live session. Neither run executes a real session. Phones keep this identity beside each run.
+- The stage defines `graph` as the route map and `policy` as the hold-and-resume rules. Dialog turns final words into user messages, `turn_detection` detects speech starts automatically, and `yield_output` pauses delivery, not model work.
+- Both runs enable `tentative_barge_in`, use automatic turn detection, and keep `reply_owner = Dialog`. Run S uses `openai_transcription`, which returns one final after a whole speech segment. Run U replaces it with `streaming_transcription`, which returns partial results while speaking.
+- Run S passes the graph checks. The coordinator creates sources `{VAD, ASR}` and a recovery policy. `speech.started[S1]` emits `yield_output`. A1 finishes as heard, A2 and A3 become held, and model work stays running.
+- Run U fails the ASR predicate. Its sources and policy are both `None`. The same speech start uses ordinary `INTERRUPT`. A1 finishes as heard, A2 and A3 become not heard, and old model work receives a cancellation request.
+- Blue marks playing or heard audio, orange marks held audio, and red marks stopped audio. The final frame keeps both runs visible. Phones place A2 and A3 on one shared line because their states match.
 
 ### Formula
 
-$$N=C-P$$
+$$E=O\land A\land G\qquad N=C-P$$
 
 | Symbol | What it is | Source |
 |---|---|---|
-| $N$ | Chunks held out of the listener's delivery | This step |
-| $C$ | Total chunks in reply A | `BARGE_IN_REPLY_CHUNK_COUNT` |
-| $P$ | Chunks already playing or heard when the hold starts | `BARGE_IN_HEARD_CHUNK_COUNT` |
+| $E$ | Whether admission creates a recovery policy | `SessionGraphRunner.open_graph` |
+| $O$ | Whether the internal `tentative_barge_in` option is on | This step; true in both runs |
+| $A$ | Whether automatic turn detection is present, meaning `turn_detection ≠ None` | This step; true in both runs |
+| $G$ | Whether the graph and effective components support recovery | This step; true for Run S and false for Run U |
+| $N$ | Reply chunks still undelivered when the speech start arrives | This step |
+| $C$ | Total chunks in constructed reply A | `BARGE_IN_REPLY_CHUNK_COUNT` |
+| $P$ | Chunks already playing or heard at the speech start | `BARGE_IN_HEARD_CHUNK_COUNT` |
 
 ### The numbers on the stage
 
-$$N=3-1=2\text{ held chunks}$$
+Both runs use the same reply A and speech ID S1. Run S's ASR input is `openai_transcription`; Run U's is `streaming_transcription`. That changed input makes $G$ false for Run U.
 
-The work record is a separate fact: `running`, not `cancel requested`.
+| Run | $O$ | $A$ | $G$ | $E$ and stored state | $N=3-1$ | Command and work |
+|---|---|---|---|---|---|---|
+| S · supported | true | true | true | true; sources `{VAD, ASR}`, policy created | 2 held | `yield_output`; work runs |
+| U · unsupported | true | true | false | false; sources `None`, policy `None` | 2 not heard | `INTERRUPT`; cancel requested |
+
+`yield_output` pauses delivery, not model work. Ordinary `INTERRUPT` fences the remaining presentation and requests cancellation through the old path. Missing recovery support is not an error.
 
 ### Source background
 
-The coordinator emits `yield_output` before ordinary graph routing. That order is implementation background for the visible command; the stage does not draw the coordinator as another box.
+The stage shows the predicates that distinguish these two inputs, not every resolver predicate. `supports_tentative_barge_in_contract` rejects Run U because its recognizer kind is not `openai_transcription`. The same pinned test case appears as `replacement-recognizer`.
+
+The remaining checks are **not expanded on the stage**. Every required boundary and transcript route must use `overflow = "block"`. The resolver also rejects diverted recovery events, unsupported published formats and plugin streams. A fused turn-detection node additionally needs a `SESSION_CONTROL_INTERNAL` route and no `SEGMENTATION_MODE` control target (`config.py:262-272,908-971`).
+
+`open_graph` also disables recovery when the option is off or `turn_detection` is `None`. It creates `TentativeBargeInPolicy` only when sources survive those checks. The pinned unit test covers default-off, manual input, an unsupported graph, an enabled graph, and Run U's replacement streaming recognizer.
 
 ### Next
 
-The next step resolves the hold with successful empty ASR finals. ASR failures and nonempty finals need separate examples.
+Step 3 follows supported Run S. Two successful empty finals complete its input group and release the same two held chunks.
 
-Sources: `sglang_omni/client/client.py:134-147`; `sglang_omni/pipeline/session_graph.py:176-204,256-305`; `sglang_omni/models/streaming_cascade/dialog.py:545-560`; `docs/developer_reference/full_duplex_guide.md:297-305`.
+Sources: `sglang_omni/client/client.py:126-147`; `sglang_omni/pipeline/session_graph.py:176-204,610-680`; `sglang_omni/models/streaming_cascade/config.py:262-272,557-570,883-994`; `tests/unit_test/pipeline/test_session_graph.py:1526-1626`; `docs/developer_reference/full_duplex_guide.md` §Recovering false barge-ins.
 
 ## Step 3 · An empty completed group resumes the reply
 
@@ -74,7 +89,7 @@ Sources: `sglang_omni/client/client.py:134-147`; `sglang_omni/pipeline/session_g
 
 ### On the stage
 
-- S1 and S2 are IDs for two speech starts. `final` means ASR's finished result. The desktop `waiting for final` set starts as `{S1}`.
+- Step 2's supported Run S and request R stay visible. S1 is the cough already held in Step 2, and S2 is a later speech start. `final` means ASR's finished result. A1 starts heard, A2 and A3 start held, and the desktop `waiting for final` set starts as `{S1}`.
 - S2 starts while S1 still waits for a final. The set becomes `{S1, S2}`, showing the coordinator grouping the later start with unresolved S1. The phone event card shows the same join.
 - S1 finishes with empty text. The set becomes `{S2}`, so the group is incomplete and A2/A3 stay held.
 - S2 also finishes empty. The set becomes empty and reply A plays again. A2 plays first and A3 follows. The final frame shows A2 heard and A3 playing. The LLM/TTS work record stays running.
@@ -202,6 +217,6 @@ Session close is not another call to `transcript_final`. It clears retained outp
 
 ### Next
 
-This closes the current recovery draft. Successful empty finals can resume, nonempty finals can interrupt, and ASR failure closes the session without inventing a fallback.
+This closes the recovery path. Successful empty finals can resume, nonempty finals can interrupt, and ASR failure closes the session without inventing a fallback.
 
 Sources: `sglang_omni/models/streaming_cascade/recognizers.py:63-97,280-312`; `sglang_omni/models/streaming_cascade/session.py:81-91,208-215`; `sglang_omni/scheduling/session.py:637-645,683-688`; `sglang_omni/pipeline/sessions.py:576-632,782-807`; `sglang_omni/pipeline/tentative_barge_in.py:74-149`; `sglang_omni/pipeline/session_graph.py:205-231,727-750,1019-1030,1429-1488,1555-1594`; `sglang_omni/models/streaming_cascade/dialog.py:583-644`; `tests/unit_test/models/test_streaming_cascade.py:1730-1740`; `tests/unit_test/pipeline/test_session_graph.py:2695-2729`; `docs/developer_reference/full_duplex_guide.md:297-305`.

@@ -13,6 +13,23 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/ml186-final/ch40-en-desktop-final.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`，下一合格 P1 为 ML-188；本地页 `http://localhost:4883/learning-sglang/ml-sys/ch/40-benchmark-report/?step=5`（server 轮末关闭）。
 
+## lane k1 · 2026-12-15 04:45 · Omni-144 Ch.16 Step 2：图资格、具体失败输入与普通打断回退
+
+- **起点与范围**：HEAD＝`306bcf4e`，工作树干净。按上一轮报告取下一项 **Omni-144**，只改 Ch.16 Step 2、Step 1→2→3 接缝、本章 ready 状态和规划，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、双语 deep、双语出处、生成 transcript、评分卡和本报告。类型为「修旧」，Omni-144 保持开放，下一合格 P1 为 Omni-145。
+- **具体准入与回退**：同一构造请求 R 进入独立运行 S／U。两者都开启 `tentative_barge_in`、自动 turn detection 并保留 `reply_owner = Dialog`。S 的 `openai_transcription` 在整段结束后返回 final，依次创建 sources、policy、`yield_output`，A1 已听完、A2／A3 暂存，模型工作继续。U 换成固定测试的 `streaming_transcription`，ASR predicate 明确失败，sources／policy 均为 `None`，同一 S1 走普通 `INTERRUPT`，A2／A3 没听到并请求取消旧工作。两个终态同屏保留，颜色有独立色块。
+- **接缝与手机**：Step 3 保留 Run S、request R 和 `speech.started[S1]`，phase 0 就是 A1 已听完、A2／A3 暂存，修掉 A1 回退成播放中的旧问题。手机保留相同身份、输入、predicate、命令和结果，A2／A3 仅在状态相同处合行；compact 布局不缩字。Chapter 16 改为 `ready: true`，规划同步去掉制作中标记。
+- **易读与来源范围**：caption 只问「回答 A 能否等待」。graph、policy、Dialog、整段 ASR、turn detection 和 `yield_output` 都在首次出现处用大白话解释；输出相高亮跟随变化的运行。剩余 resolver predicate 不再称完整清单，明确标为舞台不展开，并列出 `overflow = "block"`、改道事件、不支持输出、`SESSION_CONTROL_INTERNAL` 和 `SEGMENTATION_MODE` 的源码位置。
+- **独立冷审整改**：general reviewer 首轮 **NO-GO**，指出 unsupported 只有标签、来源清单不完整、手机丢 request R、Step 3 身份和 A1 状态回退、术语过多、输出焦点和色块不足。逐项修复后，同一 reviewer 终审 **GO**，Step 2 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**，Step 1→2→3 接缝通过。R1 为「一种语音转文字方式让回答等着，还留下两段声音；另一种让回答停下，丢掉那两段。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵与显示证据**：`.bot/out/omni144-audit/report.json` 为 **31 entries、91 stage states、3 reduced、4 seam、8 drawer states，72/72 mechanism changes，M=1／S=0／F=0／X=0，failures=[]**。覆盖英中桌面、英中 360／390／430 px、direct／previous、reduced motion 和抽屉；最低可见 SVG 字 **10.80625 CSS px**。67 个手机状态最低字 **11.83646 CSS px**，controls 最大底边 **841.890625 < 844**，document height 最大 893；抽屉焦点、展开、document／drawer／KaTeX／table 横溢全过。
+- **硬门**：build **137 页**；transcript 连跑均 **5 steps、0 flags**，SHA-256 同为 `6f013b8baa3fe5573f2ec96ac5017f3084af47e632642fbcba1d95bd77646bcf`；五步 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；本章英文、中文及 Step 2 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/omni144-audit/zh-390-direct-p8.png`，同目录有英文桌面逐相图、双语抽屉图和 Step 2→3 接缝图。当前模型不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4935 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-144 的 Ch.16 Step 2，用 streaming ASR 反例合上资格检查、暂存与普通打断回退。
+独立 reviewer 终审 GO，12/12、24/24、0＋0 洞，Step 2→3 保留 Run S／R／S1 和 A1 已听完状态。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；91 舞台、4 接缝、8 抽屉状态零失败。
+截图 `.bot/out/omni144-audit/zh-390-direct-p8.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一合格 P1 为 Omni-145；本地页 `http://localhost:4935/learning-sglang/omni/ch/16-false-barge-in-recovery/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-15 03:35 · Omni-143 Ch.13 Step 6：用量化范围表取代含义不明的 GB 柱
 
 - **起点与范围**：HEAD＝`85a922ae`，工作树干净。按 reviewer 指定的下一项取 **Omni-143**，只改 Ch.13 Step 6、Step 10 的 FP8 名称和双语证据边界，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语 MDX、生成 transcript、评分卡和本报告。类型为「修旧」，Omni-143 保持开放，下一合格 P1 为 Omni-144。

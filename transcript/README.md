@@ -42,6 +42,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | omni | 13 | [Qwen3-Omni deployment choices](omni/13-qwen3-omni-deployment.md) | 10 |
 | omni | 14 | [When the client reads too slowly](omni/14-slow-reader-backpressure.md) | 8 |
 | omni | 15 | [Choose a compatible worker](omni/15-router-worker-selection.md) | 9 |
+| omni | 16 | [Recover a false barge-in](omni/16-false-barge-in-recovery.md) | 5 |
 | ml-sys | 01 | [Measure one inference request](ml-sys/01-measure-inference.md) | 8 |
 | ml-sys | 02 | [Memory for startup and runtime](ml-sys/02-inference-memory-budget.md) | 6 |
 | ml-sys | 03 | [Prefix state in hybrid models](ml-sys/03-hybrid-state-cache.md) | 6 |
