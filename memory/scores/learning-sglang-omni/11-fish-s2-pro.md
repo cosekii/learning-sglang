@@ -1,5 +1,19 @@
 # 第 11 章评分卡 · Fish S2 Pro: Dual-AR in practice
 
+## 2026-12-15 协调固定复审 `aa983299` · Omni-141 Steps 5–7
+
+**Omni-141 关闭。Steps 5／6／7、Step 3→4→5 接缝及相邻接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不扩全章，后续提交不继承本 verdict。
+
+| 步 | 易读 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | R1 小学生复述 |
+|---|---:|---:|---:|---|
+| 5（含 Step 3→4→5 接缝） | 12 | 24 | 0 / 0 | 上一帧的 raw 和十行 codes 进入下一次 Slow 输入；Slow 采样后，Fast 第 0 次重置，再补九行。 |
+| 6 | 12 | 24 | 0 / 0 | 生成上限取三者最小值；结束、达到上限和中止分别处理已接受、未接受和待交付的帧。 |
+| 7 | 12 | 24 | 0 / 0 | 旧尾巴淡出，新声音淡入，接起来的声音不会重复播放。 |
+
+- 固定 build **137 页**；Steps 5／6／7 readability 各 **0 mechanical problems**，deep-check **ok（8 steps）**。
+- 协调相位审计 **12 reports、68 states、56/56 changed transitions**，overlaps／overflow／tailOverflow 均为 **0**，最低可见字 **10.72 CSS px**。修正过期 expected-text 断言后的双语 deep 审计通过；旧断言失败不记为教程缺陷。
+- 主线程复核 caption、deep、MDX 出处、diff、作者报告和代表截图，未新增视觉阻断项。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1200-review/fixed-review.md`。
+
 ## 2026-12-15 协调固定复审 `10afc601` · Omni-140 Steps 6–8
 
 **Omni-140 的 Steps 6–8 及相邻接缝各 scoped GO，易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0；finding 保持开放，只余 Steps 9–10。** 并发／逐请求 KV 边界、abort 回收、no-ACK／`task.cancel` 范围和 vocoder 批次已闭合。本 verdict 不改变 Omni-138 的关闭范围、Omni-139 的 Step 5 内容范围或 Omni-160 的手机纵向问题。

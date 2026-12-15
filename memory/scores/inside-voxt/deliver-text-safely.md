@@ -1,5 +1,14 @@
 # 第 7 章评分卡 · Checks before text lands（第五轮修复后）
 
+## 2026-12-15 协调固定复审 `2a2854e3` · Voxt-162 rev4 Step 4
+
+**Voxt-162 关闭。Step 4 与 Step 3→4→5 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不扩全章，后续提交不继承本 verdict。
+
+- 固定公开源码 pin `3a31bd72e034db37ce5115a03dd4827b449683be` 的 `deliver.go:263-271`：普通 `AXWebArea` 只有在 `SecureInput == nil` 时才接受 unchanged 后的插入；有 secure event input 时返回 `ReasonSecureInput`，其他未确认情况返回 `ReasonUnconfirmed`。rev4 台上已并列这两条普通网页分支。
+- 固定 build **137 页**；Step 4 readability **0 mechanical problems**，deep-check **ok（5 steps）**。
+- 只采用 4999 端口的纠正探针：**56 states、48 animated＋8 reduced、failures=[]**，maxControlsBottom **842.796875 < 844**，最低可见字 **10.76008064516129 CSS px**。4998 的旧探针证据不采用。
+- 主线程实读中文手机与英文桌面终相截图，未见文字碰撞、出界或纵向阅读断裂。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／模型／辅助技术验证未运行。证据 `state/coord-1215-1200-review/fixed-review.md`、固定树 `.bot/out/voxt162-coord/report.json`。
+
 日期：2026-11-26。评分办法：`EVAL.md` 易读性 R1–R6 与原 12 项，每项 0 / 2。
 材料：舞台截图 15 张（英文桌面、中文桌面、中文 390 px 手机，各 5 步：`/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-fcdw3krd/opencode/ls-voxt-ch07-final3-20261126/stage/`）与深入讲解 10 张、逐步 transcript、双语深入讲解文本。冷读者只读 Voxt 第 1–6 章。
 
