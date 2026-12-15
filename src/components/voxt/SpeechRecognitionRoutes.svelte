@@ -70,11 +70,11 @@
     en: 'The picture builds in order: one live-draft box appears empty; the first Send writes the whole draft Good into the same slot, the second Send replaces that slot with Good mor, the third Send replaces it with Good morning, and Finish replaces the draft with the final text Good morning. in that same box.',
     zh: '画面按顺序形成：先出现一个空的实时草稿框；第 1 次 Send 在同一个位置写入整份草稿 Good；第 2 次 Send 把同一格换成 Good mor；第 3 次 Send 再换成 Good morning；最后 Finish 又把同一格的草稿换成最终文字 Good morning.。',
   }, {
-    en: 'The picture builds in order: the ten-second waveform appears, then the nine-second limit and the last-quarter search range; six representative 100 ms probes appear one scan step at a time from the limit backward (the real scan steps 50 ms). Energy is a loudness score, so a lower number is quieter. The first probe, 8.9 s with energy 26, is the best so far; 8.7 s with energy 9 is lower and becomes the new best; 8.6 s ties at 9 but keeps 8.7 because 8.7 was scanned first; 8.2 s, 7.6 s and 6.9 s are all higher, so the best stays 8.7. The cut lands at 8.75 s inside the pause, and the same waveform bars split into two rows, piece one before the cut and piece two after it.',
-    zh: '画面按顺序形成：先出现十秒波形，再出现九秒上限和最后四分之一的搜索范围；六个代表性 100 ms 探针从上限往回逐扫出现（真实扫描步长 50 ms）。能量是响度分数，数字越低越安静。第一个探针 8.9 秒、能量 26，是当前最优；8.7 秒、能量 9 更低，成为新最优；8.6 秒也是能量 9，但 8.7 先扫到，所以保留 8.7；8.2 秒、7.6 秒、6.9 秒都更高，最优仍是 8.7。切点落在 8.75 秒的停顿里，同一组波形柱分成两行，第 1 块在切点前，第 2 块在切点后。',
+    en: 'The picture builds in order: the ten-second waveform appears, then the nine-second limit and the last-quarter search range; six representative 100 ms probes appear one scan step at a time from the limit backward (the real scan steps 50 ms). Energy is a loudness score, so a lower number is quieter. The first probe, 8.9 s with energy 26, is the best so far; 8.7 s with energy 9 is lower and becomes the new best; 8.6 s ties at 9 but keeps 8.7 because 8.7 was scanned first; 8.2 s, 7.6 s and 6.9 s are all higher, so the best stays 8.7. The cut lands at 8.75 s inside the pause, and the same waveform bars split into two rows, piece one before the cut and piece two after it; the final frame keeps both energies above the rows, 8.7 s at 9 as the winner and 8.6 s at 9 losing the tie because it was scanned later.',
+    zh: '画面按顺序形成：先出现十秒波形，再出现九秒上限和最后四分之一的搜索范围；六个代表性 100 ms 探针从上限往回逐扫出现（真实扫描步长 50 ms）。能量是响度分数，数字越低越安静。第一个探针 8.9 秒、能量 26，是当前最优；8.7 秒、能量 9 更低，成为新最优；8.6 秒也是能量 9，但 8.7 先扫到，所以保留 8.7；8.2 秒、7.6 秒、6.9 秒都更高，最优仍是 8.7。切点落在 8.75 秒的停顿里，同一组波形柱分成两行，第 1 块在切点前，第 2 块在切点后；末相把两个能量留在两行上方：8.7 秒、能量 9 胜出，8.6 秒同样 9，因为后扫到而输掉并列。',
   }, {
-    en: 'The same two waveform rows from the previous step, split at the same cut, are the two pieces; the first row turns into its text Good in place, then the second row turns into morning. in place; the same two texts then move down into one join bar, where one inserted space joins them into Good morning.',
-    zh: '上一步在同一个切点分出的两行波形原样接过来，就是这两块；第一行在原位变成文字 Good，接着第二行在原位变成 morning.；这两份文字一起落进下面的合并条，在它们之间补一个空格，接成 Good morning.。',
+    en: 'The same two waveform rows from the previous step, split at the same cut, are the two pieces; the first row turns into its text Good in place, then the second row turns into morning. in place; both texts stay in their rows, and the join bar below repeats them as Good plus one inserted space plus morning., then shows the joined text Good morning.',
+    zh: '上一步在同一个切点分出的两行波形原样接过来，就是这两块；第一行在原位变成文字 Good，接着第二行在原位变成 morning.；两份文字都留在各自的行里，下面的合并条把它们重写为 Good 加一个补充空格再加 morning.，最后给出合并后的文字 Good morning.。',
   }, {
     en: 'The picture builds in order: the same live text box waits, then shows draft one Good at 0.1 seconds, replaces it in place with Good mor at 1.1 seconds, then Good morning at 2.1 seconds; after the three-second stop the default Final decodes the whole clip again, because three seconds is shorter than one eight-second window; the preview text is offered only as a guess the Final checks; last, a separate public measurement on an M4 MacBook Air, Qwen3-ASR 1.7B 8-bit with DFlash, 93 clips of 2–38 seconds and no dictionary, shows guess plus window reuse cut the Final mean from 535 to 290 milliseconds; guess alone was 15% faster and window reuse alone 30% faster, so 290 milliseconds needs both.',
     zh: '画面按顺序形成：同一个实时文字框先等待，在零点一秒显示草稿 Good，原地换成一点一秒的 Good mor，再换成二点一秒的 Good morning；三秒停止后，默认 Final 又把整段声音解码一遍，因为三秒短于一个八秒窗口；预览文字只作为待核对的猜测交给 Final；最后另起一行给出公开测量：M4 MacBook Air、Qwen3-ASR 1.7B 8-bit 加 DFlash、93 段 2–38 秒、无词典；猜测加窗口复用把 Final 平均从 535 毫秒降到 290 毫秒；只给猜测快 15%，只复用窗口快 30%，290 毫秒要两者一起。',
@@ -107,7 +107,7 @@
   // the upload and the final text; Step 3 rewrites one live slot and lets the
   // Final replace that slot; Step 4 forms the limit, the search window, the
   // pause and the cut; Step 5 reuses Step 4's split rows, turns them into text
-  // and moves both into one join bar; Step 6 plays preview drafts then the
+  // and joins both in one bar below them; Step 6 plays preview drafts then the
   // final pass; Step 7 keeps the preview when that Final fails; Step 8 hands
   // the raw text over.
   const PHASE_COUNTS = [5, 7, 5, 10, 5, 8, 4, 4];
@@ -153,6 +153,7 @@
   // Scan order starts at the limit (largest window end) and steps back.
   const scanOrder = [...scanProbes].sort((a, b) => b.t - a.t);
   const scanBest = scanOrder.reduce((best, p) => (p.e < best.e ? p : best));
+  const tieProbe = scanOrder.find((p) => p !== scanBest && p.e === scanBest.e);
   const cutSeconds = scanBest.t + VOXT_ASR_SPLIT_QUIET_MS / 2000;
   // Step 4 reveals one probe per phase; the scanned set is a prefix of scanOrder.
   const scanState = (p: number) => {
@@ -367,6 +368,8 @@
       <text data-best-label={currentBest ? currentBest.t : ''} x={W / 2} y="326" text-anchor="middle" class="detail amber">{t(cap.en, cap.zh)}</text>
       {/if}
       {:else}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="96" text-anchor="middle" class="detail">{t(`quietest window: ${scanBest.t} s · energy ${scanBest.e}`, `最安静的窗：${scanBest.t} 秒 · 能量 ${scanBest.e}`)}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="112" text-anchor="middle" class="detail muted">{t(`${tieProbe.t} s is also ${tieProbe.e} · scanned later, so ${scanBest.t} stays`, `${tieProbe.t} 秒也是 ${tieProbe.e} · 后扫到，保留 ${scanBest.t}`)}</text>
       <line in:fade={{ duration: 250 }} x1={cutX} y1={rowA - 30} x2={cutX} y2={rowB + 30} stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
       <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 272 : 202} text-anchor="middle" class="detail">{t(`cut inside the ${VOXT_ASR_SPLIT_PAUSE_MS} ms pause · ${pauseStart}–${pauseEnd} s`, `在 ${VOXT_ASR_SPLIT_PAUSE_MS} ms 停顿里切开 · ${pauseStart}–${pauseEnd} 秒`)}</text>
       <text in:fade={{ duration: 250 }} x={left} y={rowA - 26} class="label">{t('PIECE 1', '第 1 块')} · 0 s → {t('pause', '停顿')}</text>
@@ -385,9 +388,7 @@
       {@const bars = asrBars(left, track)}
       {@const p1Row = { x: Math.max(64, Math.min(W - 64, (left + cutX) / 2)), y: rowA + 8 }}
       {@const p2Row = { x: Math.max(64, Math.min(W - 64, (cutX + left + track) / 2)), y: rowB + 8 }}
-      {@const join = phone ? { x: 25, y: 500, w: 250, h: 54 } : { x: 120, y: 396, w: 480, h: 54 }}
-      {@const p1Join = { x: W / 2 - (phone ? 58 : 52), y: join.y + 44 }}
-      {@const p2Join = { x: W / 2 + (phone ? 52 : 46), y: join.y + 44 }}
+      {@const join = phone ? { x: 25, y: 490, w: 250, h: 76 } : { x: 120, y: 380, w: 480, h: 68 }}
       <text x={W / 2} y="27" text-anchor="middle" class="title">{t('RECOGNISE IN ORDER · JOIN IN ORDER', '按顺序识别 · 按顺序接回文字')}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('join = put the text back in recording order', '合并 = 按录音顺序把文字接回来')}</text>
       <text x={left} y={rowA - 26} class="label">{t('PIECE 1 · 0 s → pause', '第 1 块 · 0 秒 → 停顿')}</text>
@@ -400,23 +401,22 @@
         {#each bars.filter((bar) => bar.piece === 1) as bar}
           <line x1={bar.x} y1={rowA - bar.height / 2} x2={bar.x} y2={rowA + bar.height / 2} stroke={bar.quiet ? 'var(--muted)' : 'var(--accent)'} stroke-width={phone ? 2 : 4} stroke-linecap="round" />
         {/each}
-      {:else if phase < 4}
-        <text in:fade={{ duration: 250 }} x={p1Row.x} y={p1Row.y} text-anchor="middle" class="result"
-          style="transform: translate({phase >= 3 ? p1Join.x - p1Row.x : 0}px, {phase >= 3 ? p1Join.y - p1Row.y : 0}px); transition: transform 600ms ease;">“Good”</text>
+      {:else}
+        <text in:fade={{ duration: 250 }} x={p1Row.x} y={p1Row.y} text-anchor="middle" class="result">“Good”</text>
       {/if}
       {#if phase < 2}
         {#each bars.filter((bar) => bar.piece === 2) as bar}
           <line x1={bar.x} y1={rowB - bar.height / 2} x2={bar.x} y2={rowB + bar.height / 2} stroke={bar.quiet ? 'var(--muted)' : 'var(--accent)'} stroke-width={phone ? 2 : 4} stroke-linecap="round" />
         {/each}
-      {:else if phase < 4}
-        <text in:fade={{ duration: 250 }} x={p2Row.x} y={p2Row.y} text-anchor="middle" class="result"
-          style="transform: translate({phase >= 3 ? p2Join.x - p2Row.x : 0}px, {phase >= 3 ? p2Join.y - p2Row.y : 0}px); transition: transform 600ms ease;">“morning.”</text>
+      {:else}
+        <text in:fade={{ duration: 250 }} x={p2Row.x} y={p2Row.y} text-anchor="middle" class="result">“morning.”</text>
       {/if}
       {#if phase >= 3}
       <rect in:fade={{ duration: 250 }} x={join.x} y={join.y} width={join.w} height={join.h} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
       {#if phase >= 4}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 18} text-anchor="middle" class="label amber">{t('JOINED FINAL TEXT · +1 SPACE', '合并后的文字 · 补 1 个空格')}</text>
-      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 44} text-anchor="middle" class="result">“Good morning.”</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 16} text-anchor="middle" class="label amber">{t('JOINED FINAL TEXT · +1 SPACE', '合并后的文字 · 补 1 个空格')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 38} text-anchor="middle" class="detail">“Good” + 1 {t('space', '个空格')} + “morning.”</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 60} text-anchor="middle" class="result">“Good morning.”</text>
       {:else}
       <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 18} text-anchor="middle" class="label amber">{t('SAME TWO TEXTS · ONE BAR', '两份文字 · 同一个合并条')}</text>
       {/if}

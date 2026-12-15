@@ -172,7 +172,7 @@ Public baseline: same as Step 1.
 - The lower chart shows six representative 100 ms probes, not every real window. The real scan advances by `win/2` = 50 ms, so after 8.9 s the next window starts at 8.85 s; the stage picks six probes to make the scan visible. Energy is a loudness score (the code sums squared PCM samples), so a lower number is quieter. The probe positions and their energies are constructed.
 - The stage reveals one probe per phase, right to left. The first is `8.9` s (energy 26), the best so far; `8.7` s (energy 9) is lower and becomes the new best; `8.6` s ties at 9, but it was scanned later, so the tie keeps `8.7`; `8.2` s (18), `7.6` s (33) and `6.9` s (61) are all higher, so the best stays `8.7`.
 - The cut is the winning window's middle, `8.7 + 0.1/2 = 8.75` s, inside the 8.5–8.8 s pause. Orange marks the chosen window and the cut.
-- The final phase drops the chart but keeps the chain `best 8.7–8.8 s → cut 8.75 s → 2 pieces` above the two rows.
+- The final phase drops the chart but keeps the chain `best 8.7–8.8 s → cut 8.75 s → 2 pieces` and the two competing energies above the rows: `8.7` s with energy 9 wins, and `8.6` s also scores 9 but was scanned later, so the tie keeps `8.7`.
 - Two pieces result. The remainder starts at the cut, so no sound is copied or lost; both pieces fit the nine-second limit.
 - At the cut the same waveform bars move into two rows: the bars before the cut become piece one and the bars after it become piece two. The dashed line is the one cut both rows share.
 
@@ -233,7 +233,7 @@ Public baseline: same as Step 1.
 ### On the stage
 
 - Piece one returns “Good” before piece two returns “morning.” The code waits for each result before starting the next, so recognition cannot reorder them.
-- The same two waveform rows from Step 4, split at the same cut into the same two bar sets, are the two pieces; each row's bars turn into its own text in place, and those two texts then move into one join bar. The space between them is the one inserted space.
+- The same two waveform rows from Step 4, split at the same cut into the same two bar sets, are the two pieces; each row's bars turn into its own text in place, and both texts stay in their rows. The join bar below repeats them as `Good` plus one inserted space plus `morning.`, then shows the joined text `Good morning.` The space between them is the one inserted space.
 - `JoinText` combines non-empty text in recording order. It does not reorder the words or recognise the audio again.
 - English uses spaces between words, so this boundary receives one space and becomes “Good morning.”
 - Orange marks the joined text. It is the file recognition's final text, not a replaceable streaming draft from Step 3.

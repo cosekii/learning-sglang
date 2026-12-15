@@ -18581,3 +18581,19 @@ deep 修正「普通框才没确认」「桌面两张卡/手机一行读数」�
 硬门：build 137、transcript 5 步无 flag、readability 0、deep-check ok、zh-check all clear、en/zh 三宽 + STEP=4 中文字号 mobile no breaks。
 截图 `.bot/out/voxt162/en-430-phone.png`、`zh-phone.png`（PNG 未目检）；本地 `http://localhost:4321/learning-sglang/voxt/ch/deliver-text-safely/?step=4`（dev 已关，需先 `npx astro dev --background`）。
 下一单元 **Voxt-04**（最老开放 P0），不是 Voxt-163；Voxt-160/161 rev2 仍待复评。
+
+### 2026-12-15 02:38 d · Voxt-04（Ch.4 speech-recognition-routes Steps 4–5：终相保留切点依据与两段源文本）
+
+- **单元选择**：按 owner rule 先修本书开放 P0，取最老一项 **Voxt-04（P0 · 04/1–7 draft、切分、合并与 Final 机制不足）**；finding 的 12-08 补充指明 Steps 4–5 的终相与 transcript 去掉了 quietest scan／tie 与两段源文本，只剩 cut 与 joined result。其余 P0（Voxt-13／63／64／65／66／73）与 P1（Voxt-163 起）本轮未动。
+- **源码复核**（章 pin `0e641996a0c2`，与 finding 引用的 `4c9e486a1d` 同规则）：`SplitPCM` 的窗口从 `end := max` 往回按 `end -= win/2` 扫，严格 `<` 比较，所以并列时保留先扫到的窗（更靠近上限）；切点 `(end-win/2)&^1` 取该窗中点。10 秒、9 秒上限、8.5 秒 300 ms 停顿来自 `split_test.go:13-33`。`JoinText` 在英文边界补一个空格，空结果不进 `texts`。**注意**：当前 `origin/main` 已改为 `vad.Quietest`（从 `from` 正向扫），并列方向与本章 pin 相反；本章继续按 pin 教学，未改章首声明的源码版本。
+- **改动（`SpeechRecognitionRoutes.svelte`）**：Step 4 终相在 `BEST 8.7–8.8 s → CUT 8.75 s → 2 PIECES` 链下新增两行台上依据——`quietest window: 8.7 s · energy 9` 与 `8.6 s is also 9 · scanned later, so 8.7 stays`，数值由 `scanBest`／`tieProbe` 从 `scanProbes` 推导，不再只活在 aria 与 deep。Step 5 取消「文字飞进合并条」的两段位移：两块文字留在各自波形行原位（终相也保留），下方合并条在终相重写为 `“Good” + 1 space + “morning.”`，再给出 `“Good morning.”`；合并条上移并缩到桌面 `y=380/h=68`、手机 `y=490/h=76`，避开页脚。aria、caption 未改机制，deep en/zh 与 MDX 第 4／5 步来源段同步 tie 规则、`Good + 1 space + morning.` 合并与「六个探针能量为构造」。
+- **硬门**（本树 dev 4335，临时 `.astro-verify.config.mjs` 指 TMPDIR 缓存、`fs.strict=false`，已删除不提交）：`npx astro build --config …` **137 页**；`BOOK=voxt ONLY=4 transcript` **8 步无 flag**（终相含两行切点依据与三行合并条）；`STEP=4`、`STEP=5 readability` 各 **ok、0 问题**；`BOOK=voxt deep-check 4` **ok（8 steps）**；`BOOK=voxt ONLY=4 zh-check` **all clear**；`ONLY=4`、`ONLY=4 LANG=zh`、`STEP=4/5 LANG=zh` mobile **360/390/430 no breaks**。
+- **评分（transcript + DOM 几何；PNG 未人眼目检、本模型无图像输入、真实儿童冷读未跑）**：Step 4 易读 R1–R6 估计 **12/12**（R6：终相能指着说「8.7 秒能量 9 最安静，8.6 秒也是 9 但后扫到」）；Step 5 估计 **12/12**（R6：两份文字留在两行，合并条补一个空格再接回）。十二项作者记录两步各 **24/24**（#10 两处补充来源与构造声明）；内容洞 **0**、显示洞 **0**（本轮几何与 transcript）。
+- **未做 / 下一步**：Steps 1–3、6–8 的机制本轮未复核；Voxt-04 其余步骤（stop→WAV→Final、preview→Final 已在同一对象上发生）留待协调判定是否还需返工。下一单元按 owner rule 继续取最老开放 P0（Voxt-13／63／64／65／66／73 中无未审修复者），若 P0 只剩已推未审材料则转 P1 最老项 Voxt-163。
+- **提交**：本条与代码、transcript 同提交，`[d] Keep the split's tie evidence and both piece texts on the final frames (Voxt-04)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：修 Voxt-04（Ch.4 Steps 4–5）：Step 4 终相保留 `quietest window: 8.7 s · energy 9` 与 `8.6 s is also 9 · scanned later, so 8.7 stays`；Step 5 两份文字留在各自波形行，合并条终相画出 `“Good” + 1 space + “morning.”` 再给结果。
+两条依据都由组件从 `scanProbes` 推导；deep en/zh、MDX 来源段同步 pin `0e641996a0c2` 的严格 `<` 与并列方向，并注明当前 `origin/main` 已换成正向扫的 `vad.Quietest`。
+硬门：build 137、transcript 8 步无 flag、readability 两步 0、deep-check ok、zh-check all clear、en/zh 三宽与中文字号门 mobile no breaks。
+截图 `shots-v4/s4-en.png`、`s5-en.png`（PNG 未目检，无图像输入）；本地 `http://localhost:4321/learning-sglang/voxt/ch/speech-recognition-routes/?step=4`（本轮 dev 4335 已关）。
+下一单元继续最老开放 P0，Voxt-163 等 P1 排其后。
