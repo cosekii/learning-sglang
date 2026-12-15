@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-15 08:38 · Omni-148 Ch.13 Step 10：手机末相保留完整部署证据
+
+- **起点与范围**：HEAD＝`8510a24c`，工作树干净。按上一轮 k1 报告取 **Omni-148 Step 10**，只改本步手机末相、桌面字号和定向审计，不改其他步、其他书或 `.bot/memory/`。Omni-145／147 已推未审，保持原样。改动为本章组件、`scripts/omni13-step9-audit.mjs` 的 Step 10 支持、评分卡和本报告；双语 deep、MDX 与生成 transcript 内容无需变化。类型为「修旧」，Omni-148 保持开放，下一合格 P1 为 Omni-151。
+- **复现与修复**：基线中文 390 px 末相只剩固定路线、摆卡、BF16、A/B、首音和其他记录六个栏目名，缺少 `77.745728`、`2.254272`、`HTTP 200`、`TP1`、`GPU 0`、`GPU 1`。现在前六相仍逐项展开一张卡，末相保留完整路线、摆卡、显存与 readiness、A/B 记录、决策规则和章末问题；direct、previous 与 reduced motion 落到同一末相。手机图高取 254 units，桌面正文和 footnote 分别取 14／13.2 px，避免提字后两行相碰。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行；general reviewer 随后按当前源码、transcript、双语 deep 和 live DOM 终审 **GO**，Step 10 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0（DOM 几何）**，Step 9→10→Ch.14 接缝无新增洞。R1 为「先检查两种模型版本能否装下并启动，再在同样两张 GPU 上跑同样 8 路语音请求，只把 BF16 改成 FP8，比较所有记录后再选。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni148-step10/report.json` 为 **18 entries、114 stage states（含 2 reduced）＋8 drawer states，M=1／S=0／F=0／X=0，failures=[]**，由 `STEP=10 BASE=http://localhost:4940/learning-sglang/omni/ch/13-qwen3-omni-deployment/ node scripts/omni13-step9-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430 px、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字为桌面 **10.022537 CSS px**、手机 **10.760335 CSS px**，手机 controls 最大底边 **840.640625 < 844**。Step 9 默认回归为 **18 entries、130 stage states＋8 drawer states，failures=[]**。
+- **硬门**：build **137 页**；transcript 连续两次成功生成均 **10 steps、0 flags**，SHA-256 同为 `a023764bd3cfcd75934823bf4c12bc6589dbe22f50e40cbc296a94a179efcf7e`；Step 10 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；本章英文及 Step 10 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。首次 transcript 未传本树地址而误用默认 4321，改用 4940 后取得上述连续成功结果，不记为教程失败。
+- **图像与环境边界**：代表图 `.bot/out/omni148-step10/zh-390-direct-p6.png`，同目录有英中桌面和中文手机的逐相图及抽屉图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4940 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-148 的 Ch.13 Step 10，手机末相不再只剩栏目名，路线、GPU、显存、HTTP 200 和 A/B 记录全部保留。
+独立 reviewer 终审 GO，12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；114 组舞台与 8 组抽屉状态零失败。
+截图 `.bot/out/omni148-step10/zh-390-direct-p6.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一合格 P1 为 Omni-151；本地页 `http://localhost:4940/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=10`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-15 07:35 · Omni-147 Ch.20 Step 4：adapter 卡住后仍完成另一路清理
 
 - **起点与范围**：HEAD＝`2de30098`，工作树干净。按上一轮 k1 报告取 **Omni-147**，只改 Ch.20 Step 4、Step 2→3→4 接缝及定向审计；Step 2 的成功等待和 Step 3 的交付顺序保持不变，不改其他章、其他书或 `.bot/memory/`。本章最终保持 `ready:false`；`ready:true` 只用于 scoped 检查，生成索引已恢复。改动为本章组件、双语 deep、双语出处、生成 transcript、评分卡和本报告。类型为「修旧」，Omni-147 保持开放，下一合格 P1 为 Omni-148 Step 10。

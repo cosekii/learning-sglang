@@ -142,7 +142,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [256, 288, 325, 290, 290, 290, 290, 290, 290, 250][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
+  const H = $derived(phone ? [256, 288, 325, 290, 290, 290, 290, 290, 290, 254][step] : [560, 600, 700, 480, 560, 600, 580, 650, 650, 680][step]);
   const budgetSegments = [
     ...COLOCATED_STAGE_SHARES.flatMap((stage) => stage.name === 'thinker' ? [
       { name: 'thinker AR', percent: QWEN_THINKER_EFFECTIVE_AR_PERCENT, kind: 'stage' },
@@ -313,7 +313,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} style:--small-desktop={H > 600 ? '13px' : '12px'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} style:--small-desktop={step === 9 ? '14px' : H > 600 ? '13px' : '12px'} style:--small-desktop-footnote={step === 9 ? '13.2px' : H > 600 ? '13px' : '12px'}>
       {#if step === 0}
         <text x={phone ? 15 : 20} y={phone ? 16 : 24} class="rowlabel">{t('ONE REQUEST · STAGES BEFORE PROCESS COUNTS', '一条请求 · 先看 STAGE，再数进程')}</text>
         <text x={phone ? 15 : 20} y={phone ? 32 : 49} class="tag">{phone ? t('stage = one job · process = program running stages', 'stage = 一件工作 · process = 运行 stage 的程序') : t('stage = one request job · process = the program that runs stages', 'stage = 请求中的一件工作 · process = 运行这些工作的程序')}</text>
@@ -958,7 +958,7 @@
       {:else if step === 9}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · EVIDENCE · PRECISION A/B' : '5 of 5 · EVIDENCE · FIRST A/B CHANGES PRECISION ONLY', phone ? '5/5 · 证据 · 只比精度' : '5/5 · 证据 · 首轮 A/B 只改精度')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">{t('blue = fixed for this A/B · orange = evidence to collect', '蓝 = 本次 A/B 固定 · 橙 = 要收集的证据')}</text>
-        <text x={phone ? 15 : 20} y="72" class="tag strong">{phone ? t(`c=8 · context cap=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · earlier first audio`, `c=8 · context 上限=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · 首音更早`) : t(`EXAMPLE: c = 8 spoken requests · context cap = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · earlier first audio`, `算例：c = 8 路语音请求 · context 上限 = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · 首音更早`)}</text>
+        <text x={phone ? 15 : 20} y={phone ? 68 : 72} class="tag strong">{phone ? t(`c=8 · context cap=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · earlier first audio`, `c=8 · context 上限=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · 首音更早`) : t(`EXAMPLE: c = 8 spoken requests · context cap = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · earlier first audio`, `算例：c = 8 路语音请求 · context 上限 = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · 首音更早`)}</text>
         {#each [
           { label: 'FIXED ROUTE', labelZh: '固定路线', a: 'modalities=["text", "audio"]', aZh: 'modalities=["text", "audio"]', b: 'default speech graph · text + sound', bZh: '默认语音图 · 文字 + 声音', evidence: false },
           { label: 'FIXED PLACEMENT', labelZh: '固定摆卡', a: 'GPU 0: encoders + thinker + code2wav', aZh: 'GPU 0：encoders + thinker + code2wav', b: 'GPU 1: talker · TP1 = one thinker process', bZh: 'GPU 1：talker · TP1 = 一个 thinker 进程', evidence: false },
@@ -969,7 +969,7 @@
         ] as row, i}
           {@const y = phone ? 95 : 105 + i * 62}
           {#if !phone || phase === i}
-          <g data-phone-precision-row={phone ? i : null} opacity={phone ? 1 : phase >= i ? 1 : 0.12} style="transition: opacity 450ms">
+          <g data-precision-row={i} opacity={phone ? 1 : phase >= i ? 1 : 0.12} style="transition: opacity 450ms">
             <rect x={phone ? 5 : 20} {y} width={phone ? 290 : 680} height={phone ? 88 : 52} rx="8" fill={row.evidence ? 'var(--gen-soft)' : 'var(--accent-soft)'} fill-opacity="0.25" stroke={row.evidence ? 'var(--gen)' : 'var(--accent)'} />
             <text x={phone ? 29 : 34} y={y + (phone ? 24 : 22)} class="tag strong" fill={row.evidence ? 'var(--gen)' : 'var(--accent)'}>{t(row.label, row.labelZh)}</text>
             <text x={phone ? 29 : 170} y={y + (phone ? 49 : 22)} class="tag strong">{t(row.a, row.aZh)}</text>
@@ -979,27 +979,28 @@
         {/each}
         {#if phone && phase === 6}
           <g data-phone-final-map>
-            <text x="15" y="90" class="tag strong" fill="var(--accent)">{t('FIXED ROUTE', '固定路线')}</text>
-            <text x="90" y="90" class="tag strong" fill="var(--accent)">{t('FIXED PLACEMENT', '固定摆卡')}</text>
-            <text x="190" y="90" class="tag strong" fill="var(--accent)">{t('BF16 FIT + LIMITS', 'BF16 账目 + 上限')}</text>
-            <text x="15" y="106" class="tag strong" fill="var(--gen)">{t('A/B · PRECISION', 'A/B · 精度')}</text>
-            <text x="105" y="106" class="tag strong" fill="var(--gen)">{t('FIRST AUDIO', '首音记录')}</text>
-            <text x="180" y="106" class="tag strong" fill="var(--gen)">{t('OTHER RECORDS', '其他记录')}</text>
+            <text x="15" y="84" class="tag strong" fill="var(--accent)">{t('FIXED ROUTE · modalities=["text","audio"]', '固定路线 · modalities=["text","audio"]')}</text>
+            <text x="15" y="97" class="tag" fill="var(--accent)">GPU 0: encoders + thinker + code2wav</text>
+            <text x="15" y="110" class="tag" fill="var(--accent)">{t('GPU 1: talker · TP1 = one thinker process', 'GPU 1：talker · TP1 = 一个 thinker 进程')}</text>
+            <text x="15" y="123" class="tag strong" fill="var(--accent)">{t(`BF16: ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB · free ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB`, `BF16：${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB · 空余 ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB`)}</text>
+            <text x="15" y="136" class="tag" fill="var(--accent)">{t(`both: fit + HTTP 200 · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} headroom`, `两者：显存 + HTTP 200 · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} 余量`)}</text>
+            <text x="15" y="149" class="tag strong" fill="var(--gen)">{t('A BF16 ↔ B native FP8 · 8 requests · 5 runs each', 'A：BF16 ↔ B：原生 FP8 · 8 路请求 · 各 5 次')}</text>
+            <text x="15" y="162" class="tag" fill="var(--gen)">{t('FIRST AUDIO: median + p90 · quality checks separate', '首音：中位数 + p90 · 质量检查另做')}</text>
+            <text x="15" y="175" class="tag" fill="var(--gen)">{t('OTHER: total · stalls · failures · memory · raw', '其他：总耗时 · 卡顿 · 失败 · 显存 · 原始结果')}</text>
+            <text x="15" y="188" class="tag strong">{t('compare all records → BF16 or FP8 · no winner yet', '比较所有记录 → BF16 或 FP8 · 还没有实测优胜者')}</text>
+            <text x="15" y="201" class="tag">{t('queued audio = unread sound in the API process', 'queued audio = API 进程里等客户端读取的声音')}</text>
+            <text x="15" y="214" class="tag strong">{t('client ← queued audio · reader too slow?', 'client ← queued audio · 客户端读得太慢会怎样？')}</text>
           </g>
         {/if}
-        <g data-phone-decision opacity={phone ? (phase >= 6 ? 1 : 0) : phase >= 6 ? 1 : 0.12} style="transition: opacity 450ms">
-          <text x={W / 2} y={phone ? 124 : 498} text-anchor="middle" class="rowlabel">{t('DECISION RULE', '决策规则')}</text>
-          <text x={W / 2} y={phone ? 142 : 522} text-anchor="middle" class="tag">{t('compare records → keep BF16 or switch to FP8', '比较所有记录 → 保留 BF16 或改用 FP8')}</text>
-          <text x={W / 2} y={phone ? 160 : 546} text-anchor="middle" class="tag">{t('no measured winner yet · retest after any other change', '还没有实测优胜者 · 其他改动要另测')}</text>
-          {#if phone}
-            <text x={W / 2} y="178" text-anchor="middle" class="tag">{t('queued audio = unread sound in the API process', 'queued audio = API 进程里等客户端读取的声音')}</text>
-            <text x={W / 2} y="194" text-anchor="middle" class="tag strong">client ← queued audio (API process)</text>
-            <text x={W / 2} y="210" text-anchor="middle" class="tag strong">{t('What if the client reads too slowly?', '客户端读得太慢会怎样？')}</text>
-          {:else}
+        {#if !phone}
+          <g data-phone-decision opacity={phase >= 6 ? 1 : 0.12} style="transition: opacity 450ms">
+            <text x={W / 2} y="498" text-anchor="middle" class="rowlabel">{t('DECISION RULE', '决策规则')}</text>
+            <text x={W / 2} y="522" text-anchor="middle" class="tag">{t('compare records → keep BF16 or switch to FP8', '比较所有记录 → 保留 BF16 或改用 FP8')}</text>
+            <text x={W / 2} y="546" text-anchor="middle" class="tag">{t('no measured winner yet · retest after any other change', '还没有实测优胜者 · 其他改动要另测')}</text>
             <text x={W / 2} y="590" text-anchor="middle" class="tag">{t('queued audio = sound waiting in the API process for the client to read', 'queued audio = API 进程里等客户端读取的声音')}</text>
             <text x={W / 2} y="615" text-anchor="middle" class="tag strong">{t('client ← queued audio (API process) · What happens when the client reads too slowly?', 'client ← queued audio (API process) · 客户端读得太慢会怎样？')}</text>
-          {/if}
-        </g>
+          </g>
+        {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('BF16 starts · INT4 needs separate evidence', '先比 BF16/FP8 · INT4 另需证据') : t('BF16 is the default start; INT4 needs separate memory and quality evidence.', '先用默认 BF16；INT4 另需显存和质量证据。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Steps 3 + 5 · local fit, readiness and A/B required', '第 3、5 步 · 仍需本地显存、readiness 和 A/B') : t('Constructed plan from Steps 3 and 5; local fit, readiness and A/B required.', '由第 3、5 步构造的方案，仍需本地显存检查、readiness 和 A/B。')}</text>
       {/if}
@@ -1016,6 +1017,7 @@
   .route.strong, .profile-title { font-weight: 650; }
   .profile-title { font-size: 10px; fill: var(--fg); }
   @media (min-width: 901px) {
-    .canvas :global(.tag), .canvas :global(.mono), .canvas :global(.rowlabel), .canvas :global(.footnote) { font-size: var(--small-desktop); }
+    .canvas :global(.tag), .canvas :global(.mono), .canvas :global(.rowlabel) { font-size: var(--small-desktop); }
+    .canvas :global(.footnote) { font-size: var(--small-desktop-footnote); }
   }
 </style>

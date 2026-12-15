@@ -1,5 +1,15 @@
 # 第 13 章评分卡 · Qwen3-Omni deployment choices
 
+## 2026-12-15 作者 scoped 复审 · Omni-148 Step 10 手机末相保留部署证据
+
+**作者材料，finding 保持开放，不转成协调 verdict。** 独立 general reviewer 终审 **GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0（DOM 几何）**，Step 9→10→Ch.14 接缝通过。R1：「先检查两种模型版本能否装下并启动，再在同样两张 GPU 上跑同样 8 路语音请求，只把 BF16 改成 FP8，比较所有记录后再选。」
+
+- 旧手机末相只留六个栏目名，缺少固定路线、GPU 0／1、TP1、BF16 余量和 HTTP 200。现在末相保留这些证据、A/B 次数、首音与其他记录、决策规则、queued audio 定义和章末问题。前六相仍逐项展开一张卡，reduced motion 直接落到同一完整末相。
+- 桌面最小可见 SVG 字从 **9.870680** 提到 **10.022537 CSS px**，中文两条 footnote 不重叠。手机图高为 254 units，三宽 controls 最大底边 **840.640625 < 844**；最低可见字 **10.760335 CSS px**。双语 deep 的公式、构造计划和未实测边界与本图一致，无需改写。
+- 定向审计 `.bot/out/omni148-step10/report.json`：**18 entries、114 stage states（含 2 reduced）＋8 drawer states，M=1／S=0／F=0／X=0，failures=[]**。覆盖英中桌面、英中 360／390／430 px、direct／previous、reduced motion 和双语抽屉；逐相核对六组证据和末相完整记录。Step 9 默认回归另为 **18 entries、130 stage states＋8 drawer states，failures=[]**。
+- build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `a023764bd3cfcd75934823bf4c12bc6589dbe22f50e40cbc296a94a179efcf7e`；Step 10 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；本章英文及 Step 10 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- 代表图 `.bot/out/omni148-step10/zh-390-direct-p6.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。Omni-149 不在本单元范围。
+
 ## 2026-12-15 作者 scoped 复审 · Omni-143 Step 6 量化范围而非显存总账
 
 **作者材料，finding 保持开放，不转成协调 verdict。** 独立 reviewer 终审 **GO**：易读 **12/12**、原十二项 **23/24**、内容洞 **0**。R1：「BF16 每个权重用 16 bit；INT4 只压 thinker 层，talker 和 code2wav 仍用 16 bit。」Step 5→6→7 与 Step 6→10 接缝通过。
