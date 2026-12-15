@@ -8,6 +8,7 @@
   import {
     VOXT_DICT_TERM, VOXT_DICT_ALIAS, VOXT_DICT_SECOND_TERM, VOXT_DICT_TERM_COUNT,
     VOXT_DICT_HINT_COUNT, VOXT_DICT_GLOSSARY_ALL_UP_TO,
+    VOXT_DICT_GLOSSARY_MAX_TERMS, VOXT_DICT_GLOSSARY_MAX_BYTES,
     VOXT_DICT_PROFILE_NAMES, VOXT_DICT_PROFILE_COUNT,
     VOXT_DICT_PROFILE_DEFAULT_ROWS, VOXT_DICT_PROFILE_WORK_ROWS,
     VOXT_DICT_PROFILE_ROW_ROUTES, VOXT_DICT_PROFILE_SHARED,
@@ -28,6 +29,10 @@
   const learnFirstReadSec = (VOXT_LEARN_FIRST_READ_MS / 1000).toFixed(1);
   const learnPollSec = (VOXT_LEARN_POLL_MS / 1000).toString();
   const scanUnreadAfter = VOXT_LEARN_SCAN_UNREAD - VOXT_LEARN_SCAN_BATCH;
+  const capLine = 900;
+  const capKept = capLine * 2 + 1;
+  const capStop = capKept + 1 + capLine;
+  const fmt = (n: number) => n.toLocaleString('en-US');
   const steps = [{
     caption: 'Recognition wrote Preeya. One row maps Preeya to Priya; fixing by hand costs 11 keystrokes.',
     captionZh: '识别写成了 Preeya。词典一行把 Preeya 配到 Priya；手动改要按 11 次键。',
@@ -41,8 +46,8 @@
     caption: 'Aliases become the term before cleanup. This works without the language model.',
     captionZh: '别名在清理之前就换成词条。没有语言模型也照样换。',
   }, {
-    caption: "Small dictionaries put the glossary in system. Large ones put matched terms at user's start, only when a line fits.",
-    captionZh: '小词典把术语表放进 system。大词典只在有条目放得下时，把匹配到的词条放在 user 开头。',
+    caption: "Small dictionaries put the whole glossary in system. Large ones list matches at user's start, up to 60 lines or 2,000 bytes.",
+    captionZh: '小词典把整个术语表放进 system。大词典把匹配到的词条放在 user 开头，最多 60 行或 2,000 字节。',
   }, {
     caption: 'Dictionary-wide notes are free text for the language model. They never reach the recognizer.',
     captionZh: '全词典备注是写给语言模型的自由文字，不会到识别器。',
@@ -75,8 +80,8 @@
     en: 'After recognition, enabled aliases are replaced by their term in the text, before any language-model cleanup. A Latin alias like Preeya matches whole words, ignoring case: a letter or digit outside Han, Hiragana, Katakana and Hangul on either side blocks the match. A side of the alias that ends in punctuation skips that side’s boundary check. Aliases written in Han, Hiragana, Katakana or Hangul match anywhere; when several aliases could match at the same spot, the longest wins. A term already written correctly is left alone, so this works with the language model off or failing.',
     zh: '识别之后、语言模型清理之前，启用的别名会在文字里换回词条。像 Preeya 这样的拉丁别名按整词匹配、不分大小写：旁边紧挨着汉字、平假名、片假名、韩文以外的字母或数字就不匹配。若别名某一端是标点，那一端不查边界。用汉字、平假名、片假名或韩文写的别名可以在任意位置匹配；同一位置有多个别名能匹配时，最长的胜出。已经写对的词条保持原样，所以语言模型关掉或失败时这一步照样有效。',
   }, {
-    en: 'With 30 or fewer distinct enabled terms, all terms become candidates and the rendered glossary sits in the system message. With more than 30, a term becomes a candidate when the replaced text mentions it or any of its aliases; system keeps generic rules. Each example has a labelled compose box with the input and its candidates, and a separate labelled user message box. Example A names a term, so its user message opens with a non-empty glossary, then the input; example B names none, so its user message is only the input. The request input is call Priya after alias replacement.',
-    zh: '不超过 30 个不同的启用词条时，全部成为候选，渲染出的术语表放在 system 消息里。超过 30 个时，替换后的文字提到某个词条本身或它的任一别名，那个词条才成为候选；system 只留通用规则。每个例子各有一个「组装」框，放输入和候选，另有一个单独的「user · 消息」框。例 A 点名词条，user 消息先放非空术语表，再放输入；例 B 没点到，user 消息只有输入。这次请求的输入是别名替换后的 call Priya。',
+    en: 'With 30 or fewer distinct enabled terms, all terms become candidates and the rendered glossary sits in the system message. With more than 30, a term becomes a candidate when the replaced text mentions it or any of its aliases; system keeps generic rules. Each example has a labelled compose box with the input and its candidates, and a separate labelled user message box. Example A names a term, so its user message opens with a non-empty glossary, then the input; example B names none, so its user message is only the input. The request input is call Priya after alias replacement. The glossary keeps the longest candidate prefix within 60 lines and 2,000 bytes, stopping at the first line that would cross either limit; later shorter lines are not taken.',
+    zh: '不超过 30 个不同的启用词条时，全部成为候选，渲染出的术语表放在 system 消息里。超过 30 个时，替换后的文字提到某个词条本身或它的任一别名，那个词条才成为候选；system 只留通用规则。每个例子各有一个「组装」框，放输入和候选，另有一个单独的「user · 消息」框。例 A 点名词条，user 消息先放非空术语表，再放输入；例 B 没点到，user 消息只有输入。这次请求的输入是别名替换后的 call Priya。术语表只取候选行里不超过 60 行、2,000 字节的最长一段，遇到第一个会超限的行就停；后面的短行也不再取。',
   }, {
     en: 'Dictionary-wide settings.Dictionary.Notes is free text, separate from a row’s private store.Term.Note. When enabled, it joins the language model system layers and never goes to the speech model or transcript replacement. Final messages are system, then history, then user; this request input sits only in user. Notes-off keeps the dictionary notes out of the prompt even while the dictionary is on.',
     zh: '整部词典的 settings.Dictionary.Notes 是自由文字，和行内私有的 store.Term.Note 不同。开启时，它作为单独一层进入语言模型的 system，从不去语音模型或文字稿替换。最终消息顺序是 system、history、user，这次请求的输入只在 user 里。即使词典开着，关掉备注也能让全词典备注不进提示。',
@@ -406,7 +411,7 @@
           <text x="46" y="204" class="detail">user</text>
           <text x="46" y="226" class="tag">call {VOXT_DICT_TERM}.</text>
 
-          <rect x="20" y="262" width="260" height="498" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="20" y="262" width="260" height="452" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="286" class="rowlabel">&gt; {VOXT_DICT_GLOSSARY_ALL_UP_TO} · {t('GLOSSARY IN USER', '术语表在 USER')}</text>
           <rect x="34" y="296" width="232" height="36" rx="6" fill="var(--bg)" stroke="var(--line)" />
           <text x="46" y="312" class="detail">system</text>
@@ -441,9 +446,10 @@
           <text x="46" y="674" class="tag">call Sam.</text>
           <text x="46" y="694" class="detail">{t('no glossary: no term named', '没有术语表：没点到词条')}</text>
 
-          <text x="20" y="800" class="tag">{t('≤30: all terms · >30: term or alias named', '≤30：全部词条 · >30：点名词条或别名')}</text>
-          <text x="20" y="822" class="tag">{t('→ that term becomes a candidate', '→ 那个词条成为候选')}</text>
-          <text x="20" y="844" class="tag">{t('only lines that fit the budget stay', '只留放得下的行')}</text>
+          <text x="20" y="740" class="tag">{t(`≤30 all terms · >30 named terms`, '≤30 全部 · >30 点到的')}</text>
+          <text x="20" y="762" class="tag">{t(`cap ${VOXT_DICT_GLOSSARY_MAX_TERMS} lines or ${fmt(VOXT_DICT_GLOSSARY_MAX_BYTES)} B · 3 lines of ${capLine} B`, `上限 ${VOXT_DICT_GLOSSARY_MAX_TERMS} 行或 ${fmt(VOXT_DICT_GLOSSARY_MAX_BYTES)} 字节 · 3 行各 ${capLine} 字节`)}</text>
+          <text x="20" y="784" class="tag">{fmt(capLine)} → {fmt(capKept)} {t('kept', '留')} → {fmt(capStop)} {t('stop', '停')}</text>
+          <text x="20" y="806" class="tag">{t('later lines stay out', '后面的行不再取')}</text>
         {:else}
           <rect x="20" y="66" width="300" height="234" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="88" class="rowlabel">≤ {VOXT_DICT_GLOSSARY_ALL_UP_TO} · {t('GLOSSARY IN SYSTEM', '术语表在 SYSTEM')}</text>
@@ -491,8 +497,8 @@
           <text x="348" y="442" class="tag">call Sam.</text>
           <text x="348" y="460" class="detail">{t('no glossary: no term named', '没有术语表：没点到词条')}</text>
 
-          <text x="20" y="476" class="tag">{t('≤30: all terms · >30: the text names a term or its alias', '≤30：全部词条 · >30：点名词条或它的别名')}</text>
-          <text x="20" y="492" class="tag">{t('→ that term becomes a candidate; only lines that fit stay', '→ 那个词条成为候选；只留放得下的行')}</text>
+          <text x="20" y="476" class="tag">{t(`≤30 all terms · >30 named terms · cap ${VOXT_DICT_GLOSSARY_MAX_TERMS} lines or ${fmt(VOXT_DICT_GLOSSARY_MAX_BYTES)} B`, `≤30 全部 · >30 点到的 · 上限 ${VOXT_DICT_GLOSSARY_MAX_TERMS} 行或 ${fmt(VOXT_DICT_GLOSSARY_MAX_BYTES)} 字节`)}</text>
+          <text x="20" y="492" class="tag">{t(`3 lines of ${capLine} B: ${fmt(capLine)} → ${fmt(capKept)} kept → ${fmt(capStop)} stop; later lines stay out`, `3 行各 ${capLine} 字节：${fmt(capLine)} → ${fmt(capKept)} 留 → ${fmt(capStop)} 停；后面的行不再取`)}</text>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('compose.Build · GlossaryAllUpTo 30', 'compose.Build · GlossaryAllUpTo 30') : t('Source: compose.Build · GlossaryAllUpTo 30', '出处：compose.Build · GlossaryAllUpTo 30')}</text>
 

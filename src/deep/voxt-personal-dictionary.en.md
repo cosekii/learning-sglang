@@ -185,7 +185,7 @@ Public performance evidence (kept with its PR and boundary; not part of the pinn
 - Example A names a term: its compose box lists `Priya` as a candidate, then its user message box opens with `<glossary>` and contains `call Priya.`.
 - Example B uses the input `call Sam.`, which names no term. Its compose box has no candidate, so its user message box is only `call Sam.`, with no `<glossary>` block.
 - The glossary example uses `call Priya.` because Step 4 has already replaced `Preeya` with `Priya`; the language model receives the replaced text (`session/run.go:301-312`).
-- The bottom line states the selection rule: at most 30 terms puts all of them in; more than 30 keeps only the terms the text mentions by name or alias. The 60-line and 2000-byte caps belong to the formula below.
+- The bottom lines state the selection rule, the caps (60 lines, 2,000 bytes) and one example: three candidate lines of 900 bytes each give 900, then 1,801, then 2,702 at the third line, so only the first two stay.
 
 ### Candidates and message placement
 
@@ -234,9 +234,9 @@ The loop breaks at the first line that does not fit. It does not skip that line 
 
 The “longest prefix” here is just the first N candidate lines, kept in order. 2000 bytes is about one page of plain text; a common Chinese character usually takes 3 bytes, and some take 4, so the same cap holds fewer Chinese characters than ASCII letters.
 
-### A constructed example (not drawn on the stage)
+### The 900-byte example on the stage
 
-This example is not on the stage; it has three candidate lines of 900 bytes each:
+The stage's bottom line uses this constructed example, with three candidate lines of 900 bytes each:
 
 | Candidate | Output bytes if added | Result |
 |---|---|---|
