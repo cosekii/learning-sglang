@@ -1,5 +1,19 @@
 # 第 13 章评分卡 · Qwen3-Omni deployment choices
 
+## 2026-12-14 作者 scoped 复审 · Omni-137 Step 8 状态池满后的无状态解码
+
+**Scoped GO，不扩成其他步、全章或协调 verdict；Omni-137 保持开放。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 8 | 12 | 两个声音转换器各有 64 个保存工作的位置。位置全满时仍会接收请求，把最多 25 帧旧内容和 10 帧新内容一起重算，丢掉旧声音，只发出新声音。 | 24 | 0 / 0 |
+
+- 前四相保留默认 `32 × 1 = 32` 和 replica2 每个 code2wav 的 `2 × 32 = 64`，并明确 r0、r1 是两个独立状态池。后四相让同一条构造流 S 经历 `64/64 → ACCEPTED → stateless for life → 25 旧＋10 新＝35 帧输入 → 丢弃 25 帧旧输出 → 只发 10 帧新声音`。窗口间不保存 decoder 状态；重读会增加工作，本章没有实测延迟成本或收益。
+- 独立 general reviewer 初审发现 `800 ms` 没有台上推导、蓝色同时表示接收和新声音，判 **NO-GO、21/24、1＋1 洞**。本步删去该时长，播放时长仍由 Step 9 推导；接收卡改为中性色，蓝色只表示新帧和新声音。复审为 **GO、12/12、24/24、0＋0 洞**。不转成协调 verdict，真人儿童冷读未运行。
+- `.bot/out/omni137-step8/report.json`：**12 个常规入口、96 stage states、84/84 机制相变，另有 2 reduced、8 drawer 和 2 个 Step 9 接缝记录，failures=[]**，M=1/X=0。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 与抽屉；逐相核对池容量、接收、无状态、25:10 输入比例、旧输出丢弃、新输出发出、ARIA、文字几何与手机纵向预算。最低可见 SVG 字 **10.32625 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- build **137 页**；preview transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `fa46c8ea8213268cc874bfce77bb3f01b67ef059258cbacd964db1f0d8eff865`；本章英文及 Step 8 中文 360／390／430 px mobile 均 **no layout breaks**；Step 8 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- 当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
+
 ## 2026-12-14 协调固定复审 `e0ca06d17f2c` · Steps 4／5／7／9 与相邻接缝
 
 **Omni-131／132／133／134 关闭；Steps 4／5／7／9 均 scoped GO，不扩成 Step 10 或全章 verdict。** Omni-148 只保留 Step 10 的开放子项，Omni-149 继续跟踪共享标签问题。

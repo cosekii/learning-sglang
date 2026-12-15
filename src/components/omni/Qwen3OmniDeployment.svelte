@@ -56,6 +56,10 @@
     QWEN_SPEECH_REPLICA2_COUNT,
     QWEN_TALKER_MAX_RUNNING_REQUESTS,
     QWEN_REPLICA2_CODEC_STATE_SLOTS,
+    QWEN_STREAM_LEFT_CONTEXT_FRAMES,
+    QWEN_POOL_FULL_EXAMPLE_EMITTED_FRAMES,
+    QWEN_POOL_FULL_EXAMPLE_CONTEXT_FRAMES,
+    QWEN_POOL_FULL_EXAMPLE_INPUT_FRAMES,
     QWEN_WARMUP_AUDIO_SECONDS,
     QWEN_WARMUP_MAX_NEW_TOKENS,
     QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS,
@@ -117,8 +121,8 @@
     caption: 'Replica2 adds a second talker and code2wav pair. Each talker keeps its 32-request running cap.',
     captionZh: 'replica2 增加第二对 talker 和 code2wav。每个 talker 仍最多同时处理 32 个请求。',
   }, {
-    caption: 'Two talkers make each code2wav process reserve 64 slots. Each process owns a separate pool, not double throughput.',
-    captionZh: '两个 talker 让每个 code2wav 进程预留 64 个状态位。两个进程各有独立状态池，不代表吞吐翻倍。',
+    caption: 'Two talkers make each code2wav process reserve 64 slots. A full pool keeps the stream, rereads 25+10 frames, and emits only 10.',
+    captionZh: '每个 code2wav 按两个 talker 预留 64 位。池满不拒请求：旧 25＋新 10 帧入，只发新 10 帧。',
   }, {
     caption: 'Launch the replica2 config, then finish two warmups in order. A/B starts after readiness and records client time and listener stalls.',
     captionZh: '先启动 replica2 配置，再依次跑完两个预热请求。readiness 通过后，A/B 分别记录客户端耗时和听者卡顿。',
@@ -286,7 +290,7 @@
   ];
 
   // Each scene builds its own objects and numbers, then holds the finished state.
-  const PHASE_COUNTS = [7, 5, 6, 3, 5, 3, 3, 4, 8, 7];
+  const PHASE_COUNTS = [7, 5, 6, 3, 5, 3, 3, 8, 8, 7];
   const PHASE_MS = 1100, REST_MS = 2500;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -713,10 +717,11 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('unchanged: preprocessing · 2 encoders · thinker · decode', '不变：preprocessing · 2 encoders · thinker · decode') : t('Unchanged: preprocessing · image_encoder · audio_encoder · thinker · decode', '不变：preprocessing · image_encoder · audio_encoder · thinker · decode')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Pairing keeps code2wav on one GPU; custom policies differ', '配对让 code2wav 留在一卡；自定义策略可能不同') : t('Default pairing keeps each code2wav stream on one GPU; a custom policy need not preserve it.', '默认配对让每路 code2wav 流留在一卡；自定义策略不保证这种配对。')}</text>
       {:else if step === 7}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '4/5 · CAPACITY · TWO CODEC POOLS' : '4 of 5 · CAPACITY · EACH CODE2WAV PROCESS OWNS A POOL', phone ? '4/5 · 容量 · 两个 CODEC 状态池' : '4/5 · 容量 · 每个 CODE2WAV 进程各有状态池')}</text>
-        <text x={phone ? 15 : 20} y="49" class="tag">codec state slot = {t('saved decoder state for one stream', '一路声音保存的 decoder 状态')}</text>
-        <text x={phone ? 15 : 20} y="72" class="tag">{t('Step 7: each talker can run at most 32 requests', '第 7 步：每个 talker 最多同时处理 32 个请求')}</text>
-        <text x={phone ? 15 : 20} y="95" class="tag">{t(phone && phase === 0 ? 'blue = capacity inputs' : 'blue = capacity inputs · orange = codec state slots', phone && phase === 0 ? '蓝 = 容量计算输入' : '蓝 = 容量计算输入 · 橙 = codec 状态位')}</text>
+        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phase < 4 ? phone ? '4/5 · CAPACITY · TWO CODEC POOLS' : '4 of 5 · CAPACITY · EACH CODE2WAV PROCESS OWNS A POOL' : phone ? '4/5 · CAPACITY · POOL FULL' : '4 of 5 · CAPACITY · WHAT HAPPENS WHEN A POOL IS FULL?', phase < 4 ? phone ? '4/5 · 容量 · 两个 CODEC 状态池' : '4/5 · 容量 · 每个 CODE2WAV 进程各有状态池' : '4/5 · 容量 · 状态池满了怎么办？')}</text>
+        <text x={phone ? 15 : 20} y="49" class="tag">{phase < 4 ? t('codec state slot = saved decoder state for one stream', 'codec 状态位 = 一路声音保存的 decoder 状态') : t(phone ? 'slot = saved state · stateless = none between windows' : 'codec slot = saved state · stateless = no saved state between windows', '状态位 = 保存状态 · 无状态 = 窗口间不保存')}</text>
+        <text x={phone ? 15 : 20} y="72" class="tag">{phase < 4 ? t('Step 7: each talker can run at most 32 requests', '第 7 步：每个 talker 最多同时处理 32 个请求') : t(phone ? `each: 2×32=${QWEN_REPLICA2_CODEC_STATE_SLOTS} slots · r0 pool ≠ r1 pool` : `each code2wav: 2 talkers × 32 = ${QWEN_REPLICA2_CODEC_STATE_SLOTS} slots · two separate pools`, `每个：2×32=${QWEN_REPLICA2_CODEC_STATE_SLOTS} 位 · r0 池 ≠ r1 池`)}</text>
+        <text x={phone ? 15 : 20} y="95" class="tag">{phase < 4 ? t(phone && phase === 0 ? 'blue = capacity inputs' : 'blue = capacity inputs · orange = codec state slots', phone && phase === 0 ? '蓝 = 容量计算输入' : '蓝 = 容量计算输入 · 橙 = codec 状态位') : t(phone ? 'orange=full pool · blue=new · grey=old/discarded' : 'orange = full pool · blue = new frames/sound · grey = old frames/discarded sound', '橙 = 满池 · 蓝 = 新帧/新声音 · 灰 = 旧帧/丢弃声音')}</text>
+        {#if phase < 4}
         {#if phone}
           <rect x="15" y="105" width="270" height="54" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="25" y="121" class="rowlabel">DEFAULT SPEECH</text>
@@ -771,8 +776,49 @@
           {/if}
         {/each}
         {/if}
-        {#if !phone}<text data-pool-summary x={W / 2} y="580" text-anchor="middle" class="tag strong" opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 350ms">{t('Slots configure room; they do not double throughput.', '状态位配置容量，不代表吞吐翻倍。')}</text>{/if}
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Full pool: stateless left-context fallback', '状态池满：退回左侧上下文的无状态解码') : t('A full pool falls back to stateless left-context decoding; it does not reject the stream.', '状态池满时退回看左侧上下文的无状态解码，不会拒绝这路流。')}</text>
+        {:else}
+          {@const fx = phone ? 15 : 20}
+          {@const fy = phone ? 105 : 125}
+          {@const fw = phone ? 270 : 680}
+          {@const pad = phone ? 10 : 20}
+          {@const gap = phone ? 10 : 20}
+          {@const innerW = fw - 2 * pad}
+          {@const topW = (innerW - gap) / 2}
+          {@const oldW = innerW * QWEN_POOL_FULL_EXAMPLE_CONTEXT_FRAMES / QWEN_POOL_FULL_EXAMPLE_INPUT_FRAMES}
+          {@const newW = innerW * QWEN_STREAM_CHUNK_FRAMES / QWEN_POOL_FULL_EXAMPLE_INPUT_FRAMES}
+          <rect x={fx} y={fy} width={fw} height={phone ? 145 : 420} rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x={fx + pad} y={fy + (phone ? 15 : 24)} class="rowlabel">{t(phone ? 'CONSTRUCTED S · FULL POOL ON FIRST CODES' : 'CONSTRUCTED STREAM S · ITS FIRST CODES FIND A FULL POOL', '构造流 S · 首个 codes 到时状态池已满')}</text>
+          <rect data-full-pool x={fx + pad} y={fy + (phone ? 21 : 36)} width={topW} height={phone ? 22 : 58} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={fx + pad + topW / 2} y={fy + (phone ? 36 : 60)} text-anchor="middle" class="tag strong">{QWEN_REPLICA2_CODEC_STATE_SLOTS} / {QWEN_REPLICA2_CODEC_STATE_SLOTS} · {t('FULL', '已满')}</text>
+          {#if !phone}<text x={fx + pad + topW / 2} y={fy + 82} text-anchor="middle" class="tag">{t('no free codec-state slot', '没有空闲 codec 状态位')}</text>{/if}
+          <g data-stream-s opacity={phase >= 4 ? 1 : 0} style="transition: opacity 450ms">
+            <rect x={fx + pad + topW + gap} y={fy + (phone ? 21 : 36)} width={topW} height={phone ? 22 : 58} rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x={fx + pad + topW + gap + topW / 2} y={fy + (phone ? 36 : 60)} text-anchor="middle" class="tag strong">S · {t('ACCEPTED', '已接收')}</text>
+            {#if !phone}<text x={fx + pad + topW + gap + topW / 2} y={fy + 82} text-anchor="middle" class="tag">{t('not rejected', '没有拒绝请求')}</text>{/if}
+          </g>
+          <text data-stream-state x={fx + pad} y={fy + (phone ? 55 : 112)} class="tag strong" opacity={phase >= 4 ? 1 : 0}>{t(phone ? 'S: stateless for life · no saved decoder state' : 'S becomes stateless for life: no decoder state is saved between windows', 'S：始终无状态 · 窗口间不保存 decoder 状态')}</text>
+          <g opacity={phase >= 5 ? 1 : 0} style="transition: opacity 450ms">
+            <text x={fx + pad} y={fy + (phone ? 69 : 145)} class="tag">{t(phone ? `after ${QWEN_POOL_FULL_EXAMPLE_EMITTED_FRAMES} · min(${QWEN_STREAM_LEFT_CONTEXT_FRAMES},${QWEN_POOL_FULL_EXAMPLE_EMITTED_FRAMES})+${QWEN_STREAM_CHUNK_FRAMES}=${QWEN_POOL_FULL_EXAMPLE_INPUT_FRAMES} in` : `later window · ${QWEN_POOL_FULL_EXAMPLE_EMITTED_FRAMES} frames already emitted · min(${QWEN_STREAM_LEFT_CONTEXT_FRAMES}, ${QWEN_POOL_FULL_EXAMPLE_EMITTED_FRAMES}) + ${QWEN_STREAM_CHUNK_FRAMES} = ${QWEN_POOL_FULL_EXAMPLE_INPUT_FRAMES} frames enter code2wav`, `已发 ${QWEN_POOL_FULL_EXAMPLE_EMITTED_FRAMES} 帧 · min(${QWEN_STREAM_LEFT_CONTEXT_FRAMES},${QWEN_POOL_FULL_EXAMPLE_EMITTED_FRAMES})+${QWEN_STREAM_CHUNK_FRAMES}=${QWEN_POOL_FULL_EXAMPLE_INPUT_FRAMES} 帧输入`)}</text>
+            <rect data-old-input x={fx + pad} y={fy + (phone ? 75 : 160)} width={oldW} height={phone ? 16 : 42} rx="5" fill="var(--faint)" />
+            <rect data-new-input x={fx + pad + oldW} y={fy + (phone ? 75 : 160)} width={newW} height={phone ? 16 : 42} rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={fx + pad + oldW / 2} y={fy + (phone ? 87 : 186)} text-anchor="middle" class="tag">{QWEN_POOL_FULL_EXAMPLE_CONTEXT_FRAMES} {t('old', '旧帧')}</text>
+            <text x={fx + pad + oldW + newW / 2} y={fy + (phone ? 87 : 186)} text-anchor="middle" class="tag strong">{QWEN_STREAM_CHUNK_FRAMES} {t('new', '新帧')}</text>
+          </g>
+          {#if !phone}<text x={W / 2} y={fy + 230} text-anchor="middle" class="formula" opacity={phase >= 6 ? 1 : 0}>code2wav · {QWEN_POOL_FULL_EXAMPLE_INPUT_FRAMES} {t('frames decoded', '帧输入解码')}</text>{/if}
+          <g opacity={phase >= 6 ? 1 : 0} style="transition: opacity 450ms">
+            <rect data-old-output x={fx + pad} y={fy + (phone ? 97 : 250)} width={topW} height={phone ? 32 : 78} rx="7" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="4 3" />
+            <text x={fx + pad + topW / 2} y={fy + (phone ? 110 : 277)} text-anchor="middle" class="tag">{QWEN_POOL_FULL_EXAMPLE_CONTEXT_FRAMES} {t('old-frame sounds', '帧旧声音')}</text>
+            <text x={fx + pad + topW / 2} y={fy + (phone ? 124 : 305)} text-anchor="middle" class="tag strong">{t('DISCARD', '丢弃')}</text>
+          </g>
+          <g opacity={phase >= 7 ? 1 : 0} style="transition: opacity 450ms">
+            <rect data-new-output x={fx + pad + topW + gap} y={fy + (phone ? 97 : 250)} width={topW} height={phone ? 32 : 78} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={fx + pad + topW + gap + topW / 2} y={fy + (phone ? 110 : 277)} text-anchor="middle" class="tag strong">{QWEN_STREAM_CHUNK_FRAMES} {t('new-frame sounds', '帧新声音')}</text>
+            <text x={fx + pad + topW + gap + topW / 2} y={fy + (phone ? 124 : 305)} text-anchor="middle" class="tag strong">{t('SEND', '发出')}</text>
+          </g>
+          <text data-fallback-work x={fx + pad} y={fy + (phone ? 141 : 390)} class="tag strong" opacity={phase >= 7 ? 1 : 0}>{t(phone ? `${QWEN_POOL_FULL_EXAMPLE_INPUT_FRAMES} decoded → ${QWEN_STREAM_CHUNK_FRAMES} sent · reread = extra work` : `${QWEN_POOL_FULL_EXAMPLE_INPUT_FRAMES} frames decoded → ${QWEN_POOL_FULL_EXAMPLE_CONTEXT_FRAMES} old sounds discarded + ${QWEN_STREAM_CHUNK_FRAMES} new sounds sent · rereading adds work`, `${QWEN_POOL_FULL_EXAMPLE_INPUT_FRAMES} 帧解码 → 只发 ${QWEN_STREAM_CHUNK_FRAMES} 帧 · 重读增加工作`)}</text>
+        {/if}
+        {#if !phone}<text data-pool-summary x={W / 2} y="580" text-anchor="middle" class="tag strong" opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 350ms">{phase < 4 ? t('Slots configure room; they do not double throughput.', '状态位配置容量，不代表吞吐翻倍。') : t('The request continues without saved state; capacity does not double throughput.', '请求不保存状态也能继续；状态位容量不代表吞吐翻倍。')}</text>{/if}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phase < 4 ? phone ? t('Full pool: stateless left-context fallback', '状态池满：退回左侧上下文的无状态解码') : t('A full pool falls back to stateless left-context decoding; it does not reject the stream.', '状态池满时退回看左侧上下文的无状态解码，不会拒绝这路流。') : phone ? t('Rereading adds work · latency not measured', '重读增加工作 · 本章未实测延迟') : t('Rereading old frames can add work; this chapter reports no measured latency cost or benefit.', '重读旧帧可能增加工作；本章没有实测延迟成本或收益。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Capacity covers both; pairing routes to one', '容量覆盖两个 talker；配对只选一路') : t('Capacity covers both talkers; default pairing routes each stream to one code2wav process.', '容量按两个 talker 计算；默认配对把每路流交给一个 code2wav 进程。')}</text>
       {:else if step === 8}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · EVIDENCE · HEALTH BEFORE SPEED' : '5 of 5 · EVIDENCE · HEALTH BEFORE SPEED', phone ? '5/5 · 证据 · 先能跑，再测速' : '5/5 · 证据 · 先确认能跑，再测快慢')}</text>

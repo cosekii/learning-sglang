@@ -332,9 +332,9 @@ BF16 是默认值。FP8 checkpoint 自带精度配置，`--dtype fp8` 不是选�
 
 下一步用这两个 talker 推导每个 code2wav 进程自己的 codec 状态池。
 
-## 第 8 步 · 两个独立的 codec 状态池
+## 第 8 步 · 两个独立状态池与池满分支
 
-> **一句话：** 两个 talker 让每个 code2wav 进程配置 64 个状态位，每个进程各有独立状态池。
+> **一句话：** 两个 talker 让每个 code2wav 进程配置 64 个状态位。状态池满了仍接收流，改用重读左侧上下文的无状态解码。
 
 ### 图上是什么
 
@@ -342,11 +342,14 @@ BF16 是默认值。FP8 checkpoint 自带精度配置，`--dtype fp8` 不是选�
 - 默认语音只有一个 talker，所以它的 code2wav 进程配置 `32 × 1 = 32` 个状态位，自己独占这个状态池。
 - replica2 里，每个 code2wav 进程都按两个 talker 计算容量。`r0` 进程配置 `32 × 2 = 64` 个状态位，`r1` 进程也在另一个状态池里配置 64 位。这里说的是容量计算；默认配对仍把每路流交给一个 code2wav 进程。
 - 两个状态池不是全部署共享的大池。它们配置的是容量，不代表吞吐翻倍。
+- 构造的回退例从流 S 的首个 codes 到达开始，此时 64 个状态位全满。scheduler 仍接收 S，并把它标成始终无状态。S 的窗口之间不保存 decoder 状态。
+- 在构造的后续窗口里，S 已经发出 30 帧。两根同尺长条分别是重读的 25 帧旧内容和 10 帧新内容，合计 35 帧进入 code2wav。
+- code2wav 解码全部 35 帧。scheduler 丢弃 25 帧旧输出，只把 10 帧新声音作为下一段音频发出。重读旧帧会增加工作，本章没有实测延迟成本或收益。
 
 ### 公式
 
 $$
-Z=X\times Y
+Z=X\times Y,\qquad C=\min(L,E),\qquad I=C+N
 $$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
@@ -354,18 +357,29 @@ $$
 | $Z$ | 每个 code2wav 进程配置的 codec 状态位 | 64 | 本步 |
 | $X$ | 每个 talker 的运行请求上限 | 32 | 第 7 步 |
 | $Y$ | talker 进程副本数 | 2 | 第 7 步 |
+| $C$ | 这个无状态窗口重读的旧帧数 | 25 | 本步计算 |
+| $L$ | 左侧上下文上限 | 25 | `code2wav_scheduler.py` 工厂默认值 |
+| $E$ | S 已经发出的帧数 | 30 | 构造例 |
+| $I$ | 本窗口输入的总帧数 | 35 | 本步计算 |
+| $N$ | 一个 chunk 的新帧数 | 10 | Learning SGLang 第 20 章第 1–3 步 |
 
 ### 代入图上的数
 
 $$
-Z=32\times2=64\ \text{个状态位 / code2wav 进程}
+Z=32\times2=64,\qquad C=\min(25,30)=25,\qquad I=25+10=35
 $$
 
-状态池满了不会拒绝请求，而会退回看左侧上下文的无状态解码（`components/code2wav_scheduler.py:296-314`）。状态位不证明 64 路可持续运行或吞吐翻倍。
+$$
+I-C=35-25=10
+$$
+
+实现找不到空闲状态位时返回 `None`，把这路流标成无状态并继续服务（`components/code2wav_scheduler.py:296-314`）。没有 codec 状态位时，`context_frames` 返回 `min(left_context_size, emitted)`。窗口解码后只截取新帧对应的结果，再发出声音（`code2wav_scheduler.py:867-928,999-1011`）。这些机制来自源码，不是延迟实测。
 
 ### 边界与出处
 
 状态位计算：`sglang_omni/models/qwen3_omni/config.py:468-476`；`tests/unit_test/qwen3_omni/test_colocation_config.py:177-203`。每个展开后的 stage 实例独立解析工厂参数（`sglang_omni/pipeline/mp_runner.py:160-177`；`sglang_omni/config/runtime.py:44-61`），每个 scheduler 各建一个状态池（`components/code2wav_scheduler.py:1284-1299`）。默认配对让每路 code2wav 流留在一卡，自定义策略不保证 `r0/r0` 和 `r1/r1` 配对。
+
+64/64 的占用和 S 已发出 30 帧都是这个回退例的构造输入。状态位不证明 64 路可持续运行或吞吐翻倍。重读会增加解码工作，但本章没有实测延迟成本或收益。
 
 ### 接下来
 

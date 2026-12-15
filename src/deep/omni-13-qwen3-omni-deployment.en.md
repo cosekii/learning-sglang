@@ -331,9 +331,9 @@ Caps come from `sglang_omni/models/qwen3_omni/stages.py:1276-1286` and `sglang_o
 
 The next step uses these two talkers to derive each code2wav process's own codec-state pool.
 
-## Step 8 · Two independent codec pools
+## Step 8 · Two independent codec pools and a full pool
 
-> **In one line:** Two talkers make each code2wav process configure 64 state slots, and each process owns a separate pool.
+> **In one line:** Two talkers make each code2wav process configure 64 slots. A full pool keeps the stream and switches it to stateless left-context decoding.
 
 ### On the stage
 
@@ -341,11 +341,14 @@ The next step uses these two talkers to derive each code2wav process's own codec
 - Default speech has one talker, so its code2wav process configures `32 × 1 = 32` slots in its own pool.
 - In Replica2, both talkers feed each code2wav process's capacity calculation. Process `r0` configures `32 × 2 = 64` slots in its own pool. Process `r1` does the same in a separate pool. This sizes capacity; default pairing still routes each stream to only one code2wav process.
 - The two pools are not one deployment-wide pool. They configure room, not twice the throughput.
+- The constructed fallback starts when stream S's first codes find all 64 slots occupied. The scheduler accepts S and marks it stateless for life. It saves no decoder state between S's windows.
+- S has already emitted 30 frames in the constructed later window. Two proportional bars show the 25 earlier frames it rereads and the 10 new frames. Together, 35 frames enter code2wav.
+- Code2wav decodes all 35 frames. The scheduler discards the 25 old-frame outputs and sends only the 10 new-frame sounds as the next audio chunk. Rereading earlier frames can add work; this chapter has no measured latency cost or benefit.
 
 ### Formula
 
 $$
-Z=X\times Y
+Z=X\times Y,\qquad C=\min(L,E),\qquad I=C+N
 $$
 
 | Symbol | Meaning | Size | Source |
@@ -353,18 +356,29 @@ $$
 | $Z$ | Configured codec-state slots per code2wav process | 64 | This step |
 | $X$ | Running-request cap per talker | 32 | Step 7 |
 | $Y$ | Talker process replicas | 2 | Step 7 |
+| $C$ | Earlier frames reread by this stateless window | 25 | Calculated here |
+| $L$ | Left-context cap | 25 | `code2wav_scheduler.py` factory default |
+| $E$ | Frames S already emitted | 30 | Constructed example |
+| $I$ | Total input frames in this window | 35 | Calculated here |
+| $N$ | New frames in one chunk | 10 | Learning SGLang Ch. 20 Steps 1–3 |
 
 ### The numbers on the stage
 
 $$
-Z=32\times2=64\ \text{slots per code2wav process}
+Z=32\times2=64,\qquad C=\min(25,30)=25,\qquad I=25+10=35
 $$
 
-A full pool does not reject a stream. That stream falls back to stateless decoding with left-context frames (`components/code2wav_scheduler.py:296-314`). The slots do not prove 64 sustainable streams or twice the throughput.
+$$
+I-C=35-25=10
+$$
+
+The implementation returns no free slot as `None`, marks that stream stateless, and keeps serving it (`components/code2wav_scheduler.py:296-314`). With no codec slot, `context_frames` returns `min(left_context_size, emitted)`. The window decoder slices its result to the new frames before emitting audio (`code2wav_scheduler.py:867-928,999-1011`). These are source-derived mechanics, not a latency measurement.
 
 ### Boundaries and sources
 
 Slot computation: `sglang_omni/models/qwen3_omni/config.py:468-476` and `tests/unit_test/qwen3_omni/test_colocation_config.py:177-203`. Each expanded stage instance resolves factory arguments independently (`sglang_omni/pipeline/mp_runner.py:160-177`; `sglang_omni/config/runtime.py:44-61`), and each scheduler constructs its own pool (`components/code2wav_scheduler.py:1284-1299`). Default pairing keeps each request's code2wav stream on one GPU; a custom policy need not preserve `r0/r0` and `r1/r1` pairing.
+
+The 64/64 occupancy and S's 30 emitted frames are constructed inputs for this fallback example. The slots do not prove 64 sustainable streams or twice the throughput. Rereading can increase decode work, but the chapter reports no measured latency cost or benefit.
 
 ### Next
 

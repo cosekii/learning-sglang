@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-14 21:45 · Omni-137 Ch.13 Step 8：状态池满后仍接收并重读上下文
+
+- **起点与范围**：HEAD＝`e55cc3a1`，工作树干净。按 direction 避开未审的 Omni-135／136 和已关闭项，取下一项最老开放 P1 **Omni-137**。只改 Ch.13 Step 8 及 Step 7→8→9 接缝，不改其他书或 `.bot/memory/`。改动为组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡、定向审计和本报告。类型为「修旧」，Omni-137 保持开放，下一单元 Omni-138。
+- **容量与回退例**：前四相保留默认 `32 × 1 = 32`、replica2 每个 code2wav 的 `2 × 32 = 64` 和两个独立状态池。后四相让同一条构造流 S 经历 `64/64 → ACCEPTED → stateless for life → min(25,30) + 10 = 35 帧输入 → 丢弃 25 帧旧输出 → 只发 10 帧新声音`。窗口间不保存 decoder 状态；旧帧与新帧长条保持 25:10。重读会增加工作，本章没有实测延迟成本或收益。pinned `code2wav_scheduler.py:296-314,867-928,999-1011` 支撑无 slot 时标成无状态、按已发帧数取左上下文，以及只截取新帧声音的实现。
+- **独立冷审整改**：general reviewer 初审判 **NO-GO、21/24、1 内容洞＋1 显示洞**：`800 ms` 在 Step 8 没有推导，蓝色同时表示接收和新声音。本步删去该时长，Step 9 继续负责 `10 × 80 ms = 800 ms` 的播放推导；接收卡改为中性色，蓝色只表示新帧和新声音。同一 reviewer 终审 **GO、12/12、24/24、0＋0 洞**，无新增 must-fix。R1 为「两个声音转换器各有 64 个保存工作的位置；全满时仍接收请求，重算最多 25 帧旧内容和 10 帧新内容，丢掉旧声音，只发新声音」。不转成协调 verdict，真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni137-step8/report.json` 为 **12 个常规入口、96 stage states、84/84 机制相变，另有 2 reduced、8 drawer 和 2 个 Step 9 接缝记录，failures=[]**，M=1/X=0。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 与抽屉；逐相检查容量、接收、无状态、25:10 输入比例、旧输出丢弃、新输出发出、ARIA、文字几何、手机纵向预算、抽屉焦点和 KaTeX。最低可见 SVG 字 **10.32625 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- **硬门**：build **137 页**；preview transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `fa46c8ea8213268cc874bfce77bb3f01b67ef059258cbacd964db1f0d8eff865`；本章英文及 Step 8 中文 360／390／430 px mobile 均 **no layout breaks**；Step 8 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。未传 base 的两次 transcript 命中 4321 并报 counter null，弃用；通过结果全部显式使用本树 4329 preview。
+- **图像与环境边界**：代表图 `.bot/out/omni137-step8/s8-zh-390-direct-p7.png`，同目录有各语言、宽度、入口和相位截图。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。初次 build 因 `node_modules` 符号链接目标的 `.vite` EPERM 失败；随后只删除本目录链接并运行 `npm install`，后续检查使用本目录依赖，package 文件未变。4329 preview 已停止，本轮浏览器脚本均关闭，PPID-1 headless Chrome 无残留。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-137 的 Ch.13 Step 8，用流 S 上演池满仍接收、无状态重读 25＋10 帧、丢弃旧声音、只发新声音。
+独立 reviewer 初审两项问题已修，终审 GO，12/12、24/24、0＋0 洞；finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；96 组舞台、84/84 相变、2 reduced 与 8 drawer 零失败。
+截图 `.bot/out/omni137-step8/s8-zh-390-direct-p7.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 Omni-138；本地页 `http://localhost:4329/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=8`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-14 21:15 · ML-181 follow-up：矩阵行不等于请求，气泡锚点与审计口径修正
 
 - **起点与范围**：HEAD＝`e55cc3a1`，工作树干净。按协调复审先修 **ML-181 / Ch.30 Steps 7、8**，不改 ML-179／180、其他步、其他书或 `.bot/memory/`。改动为本章组件、双语 deep、生成 transcript、评分卡、既有审计和本报告。类型为「修旧」，ML-181 保持开放，下一单元 ML-182。
