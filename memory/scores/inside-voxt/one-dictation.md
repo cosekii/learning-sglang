@@ -119,3 +119,18 @@
 - **机械门（dev 4324）**：build 137；transcript 7 步 0 flag；mobile 全章与中文 6／7 三宽；readability 7 步 0；deep-check ok；zh-check all clear。
 - **未跑**：PNG 目检、真实儿童冷读、R6／视觉 #4/#5、真实 Voxt／模型／GPU。Voxt-184 关闭与否交协调复审。
 - **证据**：`.bot/out/voxt184b/audit.mjs`、`audit.json`、`coldread3.txt`。
+
+## 2026-12-15 协调固定复审 `7fdfa2072bf7` · Voxt-184 Steps 6／7
+
+**Steps 6／7 与各自相邻接缝均 scoped NO-GO：易读各 11/12，原十二项各 22/24，内容洞各 2。** Step 6 另有 **1 个中间相显示洞**，Step 7 为 **0 显示洞**。Voxt-184 的四行 Start 规则与章末回收继续保持开放，不扩其他步或全章；后续 rev3 不反向改变本固定版 verdict。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 6 | 11 | 前面有没有人、后台有没有答案、这次要不要卡片，会决定新请求是开始还是被挡下。 | 22 | 2 / 1（中间相） |
+| 7 | 11 | 新开始和晚到结果都要对照自己的记录，不能写错地方。 | 22 | 2 / 0 |
+
+- Step 6 把 `Try` 错归为「要自己卡片」：公开实现的 Start 拒绝条件是 `(!cardless || req.Try)`，`Try` 有独立分支，且 `cleanup.go:121` 用 `!r.req.Try` 抑制 Transcribe 卡片。中文 deep 第 318 行又把该条件写反；英文对应段正确。R3 因 `Try` 的机制解释错误记 1。
+- Step 7 让同一张晚到结果卡穿过 Start 事件与结果事件的四道检查，混淆每道检查的作用对象；回收也未完整交代后台答案存活时 cardless、非 `Try` 的例外。R1 因事件对象无法稳定分辨记 1。
+- 固定 build **137 页**；transcript 双跑均 **7 steps、0 flags** 且 SHA-256 相同；Steps 6／7 readability、整章 deep-check、zh-check、英中三宽 mobile 全过。
+- 独立审计 **20 cases／80 stage states／6 个 case-level failures**：Step 6 中文 390 direct／previous 各 p2，英文 390 direct／previous 各 p1／p2，中文 360 direct p2，中文 430 direct p2 的长条件文本越出 SVG。溢出相实图已补拍并目检；Step 7 和桌面 case 无 problems，controls 均未超过 844。新增 **Voxt-210（P2）**，与 Voxt-209 的首屏纵向问题分开。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1850-review/fixed-review.md`、`audit/audit.json`、`audit/s6-zh-390-direct-p2.png`。
