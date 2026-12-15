@@ -57,6 +57,8 @@ Sources: `components/code2wav_scheduler.py:79-109,999-1011`; Learning SGLang Ch.
 
 A slot-backed first window writes initial decoder state. A slot-backed later window reads and advances that saved state. Step 3 animates those actions; this step only defines the slot and the three kinds.
 
+The scheduler can replay at most eight rows and chooses a published graph batch size that the group fills. It does not pad different frame lengths into one replay. Step 6 covers graph replay; none of these replay limits appears on this step's stage.
+
 ### Formula and symbols
 
 $$C_{\mathrm{separate}}=n,\qquad C_{\mathrm{batch}}=1$$
@@ -71,7 +73,7 @@ $$C_{\mathrm{separate}}=n,\qquad C_{\mathrm{batch}}=1$$
 
 $$C_{\mathrm{separate}}=3,\qquad C_{\mathrm{batch}}=1$$
 
-The group still returns three sound chunks. The scheduler can replay at most eight rows and chooses a published graph batch size that the group fills. It does not pad different frame lengths into one replay.
+The group still returns three sound chunks.
 
 ### Next
 

@@ -36,3 +36,10 @@
 - Step 7 英文最低 **9.648 CSS px**，中文原已合格。沿用桌面 13px 小字规则后英文／中文最低为 **12.543／13.434 CSS px**，中文 390 px 为 **11.760 CSS px**。目标门与 transcript 零 diff 全过；direct／前步入口 **6 组合、30 相位、0 failures**。内容分与洞数不变，修复待协调复审。
 - Step 8 英文／中文最低分别为 **9.005／9.645 CSS px**。沿用桌面 13px 小字规则后分别为 **11.707／12.539 CSS px**，中文 390 px 为 **11.760 CSS px**。目标门与 transcript 零 diff 全过；direct／前步入口 **6 组合、30 相位、0 failures**。
 - 全章八步英中桌面 direct 全相位共 **92 状态、0 failures**，英文／中文最低 **10.975／11.755 CSS px**。build、全章 readability、deep-check、zh-check、英中全章三宽度 mobile 与 transcript 零 diff 全过。内容分与洞数不变，Omni-02 的第 10 章部分只记作者修复完成，待协调固定复审。
+
+## Omni-142 Step 2 图外 replay 限制返工（2026-12-15）
+
+- 只调整 Step 2 双语 deep 的归类：把 `at most eight rows`、published graph batch size 和不同帧长不补位的规则从「代入图上的数」移到已有的「实现边界 · 本步不画」。保留原 pinned 来源和 Step 6 的 graph replay 落点；「代入图上的数」只余台上可见的 3 次独立调用、1 次共享调用和 3 份输出。舞台、caption、MDX 出处与前后步未改。
+- 独立 reviewer scoped **GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**。R1：「A、B、C 一起经过一次模型调用，每个请求仍拿到自己的声音。」Step 1→2→3 接缝通过；MDX 的同类句保留在折叠出处中，不冒充图上数字。finding 保持开放，不转成协调 verdict。
+- 定向浏览器复核为 **6 个舞台入口、12 个舞台状态，M=1／S=0／F=0／X=0，failures=[]**；覆盖英中桌面、中文 390 px、direct／previous，逐入口核对 `02 / 09`、终相、`[B=3]`、输出归属和当前 ARIA。双语桌面及 360／390／430 px 抽屉共 **8 个状态**，全部 `aria-expanded=true`、焦点在面板内，`.deep-body`、document、KaTeX／table 横溢均为 **0**。机械最终显示洞 **0**；PNG 未目检。
+- build **137 页**；transcript 重生成均 **9 steps、0 flags**，SHA-256 同为 `478ffddb8374b5e3f0822e613affb171540221bd192def7b9e28d767c0602070`；Step 2 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Step 2 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。一次 transcript harness 出现 unsettled top-level await，随后连续两次重跑成功且哈希一致，未将该次记为教程失败。

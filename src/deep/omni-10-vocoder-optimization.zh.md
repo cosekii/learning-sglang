@@ -57,6 +57,8 @@ $$I=25+10=35\ \text{帧},\qquad D=10\times80=800\ \text{ms}$$
 
 有 slot 的首窗口写入初始解码状态，有 slot 的后续窗口读取并更新这份状态。第 3 步演出这些动作；本步只定义 slot 和三种类型。
 
+调度器一次最多重放八行，并选择 batch 大小正好等于当前组行数的已发布 graph。不同帧长不会靠补位塞进同一次 replay。第 6 步讲 graph replay；这些 replay 限制都没有画在本步舞台上。
+
 ### 公式与符号
 
 $$C_{\mathrm{separate}}=n,\qquad C_{\mathrm{batch}}=1$$
@@ -71,7 +73,7 @@ $$C_{\mathrm{separate}}=n,\qquad C_{\mathrm{batch}}=1$$
 
 $$C_{\mathrm{separate}}=3,\qquad C_{\mathrm{batch}}=1$$
 
-这个组仍返回三段声音。调度器一次最多重放八行，并选择 batch 大小正好等于当前组行数的已发布 graph。不同帧长不会靠补位塞进同一次 replay。
+这个组仍返回三段声音。
 
 ### 接下来
 

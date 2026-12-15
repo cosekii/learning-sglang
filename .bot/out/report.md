@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-15 02:40 · Omni-142 Ch.10 Step 2：图外 replay 限制退出本步数字账
+
+- **起点与范围**：HEAD＝`15b6c043`，工作树干净。按 direction 保留 Omni-139～141 未审材料且不插做 Omni-160；当前尚无 Omni-161 finding，因此接续上一轮指定的 **Omni-142**。只改 Ch.10 Step 2 双语 deep，不改舞台、其他步、其他书或 `.bot/memory/`。改动为本章双语 deep、评分卡和本报告；transcript 重生成但内容不变。类型为「修旧」，Omni-142 保持开放，下一合格 P1 为 Omni-143。
+- **单点修复**：`at most eight rows`、published graph batch size 和不同帧长不补位的规则，从英中「代入图上的数」移到已有的「实现边界 · 本步不画」。保留 pinned 来源，并标明 Step 6 才讲 graph replay。现在本步数字账只含台上可见的 `3 independent calls → 1 shared call` 与 `3 outputs`。MDX 的同类句仍在折叠出处中，独立 reviewer 确认其不冒充图上数字。
+- **独立冷审**：general reviewer scoped **GO**，Step 2 易读 **12/12**、原十二项 **24/24**、内容洞 **0**，Step 1→2→3 接缝通过。R1 为「A、B、C 一起经过一次模型调用，每个请求仍拿到自己的声音。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵与显示证据**：**6 个舞台入口、12 个舞台状态，M=1／S=0／F=0／X=0，failures=[]**。覆盖英中桌面、中文 390 px、direct／previous，核对计数器、终相、`[B=3]`、输出归属与 ARIA。双语桌面及 360／390／430 px 抽屉共 **8 个状态**，焦点、展开状态、`.deep-body`、document、KaTeX／table 横溢检查全过。机械最终显示洞 **0**。
+- **硬门**：build **137 页**；transcript 重生成均 **9 steps、0 flags**，SHA-256 同为 `478ffddb8374b5e3f0822e613affb171540221bd192def7b9e28d767c0602070`；Step 2 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Step 2 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。一次 transcript harness 出现 unsettled top-level await，随后连续两次重跑成功且哈希一致，未将该次记为教程失败。
+- **图像与环境边界**：代表图 `.bot/out/omni142/s2-en-final.png`，同目录另有中文手机首末相和双语抽屉图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4933 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-142 的 Ch.10 Step 2，把图外 replay 限制移出本步数字账。
+独立 reviewer 终审 GO，12/12、24/24、0 内容洞；12 个舞台状态与 8 个抽屉状态零失败。
+build 137、transcript、英中 mobile、readability、deep／zh-check 全过；机械最终显示洞 0。
+截图 `.bot/out/omni142/s2-en-final.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一合格 P1 为 Omni-143；本地页 `http://localhost:4933/learning-sglang/omni/ch/10-vocoder-optimization/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-15 02:20 · Omni-141 Ch.11 Steps 5–7：跨帧顺序、首次解释与出处范围
 
 - **起点与范围**：HEAD＝`736c80e1`，工作树干净。按 direction 接续 Omni-140，取 **Omni-141**。只改 Ch.11 Steps 5–7、Step 3→4→5 接缝和章级出处，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、双语 deep、双语 MDX、生成 transcript、评分卡和本报告。类型为「修旧」，Omni-141 保持开放，下一单元 Omni-142。
