@@ -62,13 +62,16 @@ const READ = `(() => {
     sysStore: role('[data-role="system-store"]'),
     planChunks: svg.querySelectorAll('[data-role="plan-chunk"]').length,
     planWidth: w('[data-role="plan-chunk"]'),
+    joinRequests: svg.querySelectorAll('[data-role="join-request"]').length,
+    joinWaits: svg.querySelectorAll('[data-role="join-wait"]').length,
+    speechRuns: svg.querySelectorAll('[data-role="speech-run"]').length,
     zoom: !!svg.querySelector('[data-role="zoom-chunk"]'),
     capNote: role('[data-role="cap-note"]'),
     tt, tl,
   };
 })()`;
 
-const sig = (s) => [s.working, s.stored, s.micError, s.sysDone, s.sysStore, s.planChunks, s.planWidth, s.zoom, s.capNote].join('|');
+const sig = (s) => [s.working, s.stored, s.micError, s.sysDone, s.sysStore, s.planChunks, s.planWidth, s.joinRequests, s.joinWaits, s.speechRuns, s.zoom, s.capNote].join('|');
 
 async function stateAt(page, st, when) {
   const end = Date.now() + 30000;
@@ -110,18 +113,26 @@ try {
         const page = await browser.tab({ width: v.width, height: v.phone ? 844 : 900, mobile: v.phone });
         const ok = await open(page, v.lang, n, entry);
         const zero = ok ? await stateAt(page, n - 1, atPhase(0)) : null;
+        const joinBefore = zero && n === 4 ? await stateAt(page, n - 1, atPhase(1)) : null;
+        const joinAfter = zero && n === 4 ? await stateAt(page, n - 1, atPhase(2)) : null;
         const fin = zero ? await stateAt(page, n - 1, atFinal) : null;
         const problems = [];
         if (!zero) problems.push('phase 0 missing');
         if (!fin) problems.push('final state missing');
         if (zero && fin && sig(zero) === sig(fin)) problems.push(`no mechanism change: ${sig(fin)}`);
+        if (n === 4) {
+          if (!joinBefore || !joinAfter) problems.push('join phase missing');
+          else if (!(joinBefore.joinRequests === 2 && joinBefore.joinWaits === 2)) problems.push(`join-before ${joinBefore.joinRequests} requests / ${joinBefore.joinWaits} waits`);
+          else if (!(joinAfter.joinRequests === 1 && joinAfter.joinWaits === 1)) problems.push(`join-after ${joinAfter.joinRequests} requests / ${joinAfter.joinWaits} waits`);
+        }
         if (fin?.tt.length) problems.push(`text overlap ${JSON.stringify(fin.tt.slice(0, 2))}`);
         if (fin?.tl.length) problems.push(`line through text ${JSON.stringify(fin.tl.slice(0, 2))}`);
         if (problems.length) failures++;
         if (fin && (v.lang === 'en' && !v.phone || v.lang === 'zh' && v.phone)) writeFileSync(`${out}/s${n}-${v.lang}-${v.phone ? '390' : 'desktop'}-${entry}.png`, await page.screenshot());
         cases.push({ lang: v.lang, width: v.width, entry, step: n,
-          zero: zero && { phase: zero.phase, working: zero.working, stored: zero.stored, micError: zero.micError, sysDone: zero.sysDone, sysStore: zero.sysStore, planChunks: zero.planChunks, zoom: zero.zoom },
-          final: fin && { phase: fin.phase, working: fin.working, stored: fin.stored, micError: fin.micError, sysDone: fin.sysDone, sysStore: fin.sysStore, planChunks: fin.planChunks, zoom: fin.zoom, capNote: fin.capNote.slice(0, 60) },
+          zero: zero && { phase: zero.phase, working: zero.working, stored: zero.stored, micError: zero.micError, sysDone: zero.sysDone, sysStore: zero.sysStore, planChunks: zero.planChunks, joinRequests: zero.joinRequests, joinWaits: zero.joinWaits, speechRuns: zero.speechRuns, zoom: zero.zoom },
+          join: zero && n === 4 ? { before: joinBefore && { requests: joinBefore.joinRequests, waits: joinBefore.joinWaits, speechRuns: joinBefore.speechRuns }, after: joinAfter && { requests: joinAfter.joinRequests, waits: joinAfter.joinWaits, speechRuns: joinAfter.speechRuns } } : undefined,
+          final: fin && { phase: fin.phase, working: fin.working, stored: fin.stored, micError: fin.micError, sysDone: fin.sysDone, sysStore: fin.sysStore, planChunks: fin.planChunks, joinRequests: fin.joinRequests, joinWaits: fin.joinWaits, speechRuns: fin.speechRuns, zoom: fin.zoom, capNote: fin.capNote.slice(0, 60) },
           problems });
         await page.close();
       }
@@ -130,21 +141,24 @@ try {
 
   // every phase of the reflowed phone Step 4 panel
   const scan = [];
+  const scanViews = [];
   for (const lang of ['en', 'zh']) {
-    for (const width of [360, 390, 430]) {
-      const page = await browser.tab({ width, height: 844, mobile: true });
-      await open(page, lang, 4, 'direct');
-      for (let k = 0; k <= 3; k++) {
-        const s = await stateAt(page, 3, atPhase(k));
-        const problems = [];
-        if (!s) problems.push(`phase ${k} missing`);
-        if (s?.tt.length) problems.push(`text overlap ${JSON.stringify(s.tt.slice(0, 2))}`);
-        if (s?.tl.length) problems.push(`line through text ${JSON.stringify(s.tl.slice(0, 2))}`);
-        if (problems.length) failures++;
-        scan.push({ lang, width, phase: k, tt: s?.tt ?? null, tl: s?.tl ?? null, problems });
-      }
-      await page.close();
+    scanViews.push({ lang, width: 1440, phone: false });
+    for (const width of [360, 390, 430]) scanViews.push({ lang, width, phone: true });
+  }
+  for (const v of scanViews) {
+    const page = await browser.tab({ width: v.width, height: v.phone ? 844 : 900, mobile: v.phone });
+    await open(page, v.lang, 4, 'direct');
+    for (let k = 0; k <= 5; k++) {
+      const s = await stateAt(page, 3, atPhase(k));
+      const problems = [];
+      if (!s) problems.push(`phase ${k} missing`);
+      if (s?.tt.length) problems.push(`text overlap ${JSON.stringify(s.tt.slice(0, 2))}`);
+      if (s?.tl.length) problems.push(`line through text ${JSON.stringify(s.tl.slice(0, 2))}`);
+      if (problems.length) failures++;
+      scan.push({ lang: v.lang, width: v.width, phone: v.phone, phase: k, tt: s?.tt ?? null, tl: s?.tl ?? null, problems });
     }
+    await page.close();
   }
   writeFileSync(`${out}/report.json`, JSON.stringify({ failures, cases, scan }, null, 2));
   console.log(JSON.stringify({ failures, cases: cases.map((c) => ({ lang: c.lang, width: c.width, entry: c.entry, step: c.step, problems: c.problems })), scan: scan.map((s) => ({ lang: s.lang, width: s.width, phase: s.phase, problems: s.problems })) }, null, 2));

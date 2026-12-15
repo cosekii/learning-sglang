@@ -19049,3 +19049,19 @@ qwen3 顺序冷读四步均 `QUESTIONS: none`；VLM 输出不采纳，当前模�
 合并后树证据：动画两态矩阵 18 cases＋24 逐相 states，0 失败；`mobile.mjs` 新增 `svg-shape` 门，负控复现 211×5.5 px，移轴后 0。
 冷读实跑并记录六份原答，均未复述新增因果，结论不采用；R6／易读仍 unrun。
 硬门全过（build 137、transcript 7 步、mobile 三宽、zh-check、deep-check、readability）；已推 `origin/tutorials`。
+
+### 2026-12-15 07:55 d · Voxt-139 rev4：Step 4 同输入并请求动画与重跑冷读
+
+- **本轮补的机制演示**：Step 4 现在先用**例 A** 演同一份输入——0–8 秒和 8.5–16 秒两段语音，间隔 0.5 秒（≤850 毫秒）：第 1 相两个请求各等一次（2 requests · 2 waits），第 2 相一个请求盖住两段和空隙、只等一次（1 request · 1 wait）；随后用**例 B** 保留 60 秒上限、远端 40 秒的 0–40／39–60 切分和半开样本区间。桌面与手机各自重排，caption、aria、双语 deep、MDX 和 transcript 同步。没有新增实测延迟数字。
+- **证据 1（两态与逐相）**：`.bot/out/voxt139-matrix/report.json`：18 cases × 2 states，另 48 个逐相 state（Step 4 phase 0–5 × en／zh × 1440／360／390／430），`failures=0`。Step 4 并前 `2 requests／2 waits／2 speech runs`，并后 `1 request／1 wait／2 speech runs`；Step 2、3 的两态变化仍在。文字重叠与 line-through-text 0。
+- **证据 2（冷读重跑）**：`.bot/out/voxt139-round4/coldread-input.json` 从**最终** transcript 的 Steps 1–4 生成，不含已删的 `fixed latency`；`coldread.json` 记录原答。文本读（qwen3:4b）复述「两段挨得太近就变成一个请求，系统不想重复等答案；一个请求要付的是等这个请求的回应」，wait 标记是「等这个语音请求的回应，只等一次」，核心机制讲对。第一次文本读把 wait 说成「等语音说完」——按内容洞处理，已在舞台、aria、双语 deep、MDX 写明「等的是请求自己的结果，不是等更多语音」，重跑后消失。图像读（qwen2.5vl）仍误把两个 speech 框说成合并、误报颜色与 16 秒，不采纳。
+- **旧证据作废**：`.bot/out/voxt139-round3/coldread-input.json` 含已删除的 `fixed latency`，其 qwen3 结果不能评价最终稿；本轮以 round4 为准，round3 只留历史。
+- **评分卡更新**：`memory/scores/inside-voxt/meeting-live-and-final.md` 已把 R1–R5 `10/10` 与 R6 `2/2` 改为 **unrun**，记下 Step 4 的并请求证据、文本冷读修好后的结果、图像读不采纳；R6 节奏未跑，因此不记分，Voxt-139 保持开放。
+- **硬门（`BOOK=voxt`，dev 4329）**：build **137 页**；`ONLY=13 transcript` **7 steps、0 flags**；`ONLY=13 mobile` 英中全章 360／390／430 **no layout breaks**（新 `svg-shape` 0）；`ONLY=13 STEP=4` 英中四组全过；`ONLY=13 readability` **7 步 0 问题**（只查句长／术语，不等于易读分）；`deep-check 13` ok；`ONLY=13 zh-check` all clear。
+- **未跑**：本模型无图像输入，PNG 未目检；R6 节奏、真实儿童冷读、真实 Voxt／模型／GPU 未跑；12 项与易读分不评。
+- **提交**：组件、双语 deep、MDX、transcript、评分卡、round4 证据与本报告同批提交，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：Step 4 加同一输入的并请求动画：两段语音 0–8／8.5–16 秒、间隔 0.5 秒 → 两个请求等两次 → 一个请求等一次；保留 60 秒上限、远端 40 秒切分和半开样本区间。
+证据：18 cases × 2 states＋48 个逐相 state，并前 2/2、并后 1/1，0 失败；冷读文本读讲对并请求与 wait，第一次把 wait 说成等语音说完，已按内容洞改好并重跑通过；图像读不采纳。
+评分卡把 10/10 与 R6 2/2 改为 unrun，不记分，Voxt-139 保持开放；round3 冷读输入含旧用词，已由 round4 取代。
+硬门全过：build 137、transcript 7 步 0 flag、英中手机三宽与 STEP 4、readability 0、deep-check、zh-check；dev server 已关。

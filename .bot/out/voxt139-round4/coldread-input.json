@@ -1,0 +1,27 @@
+{
+  "scope": "newcomer: current chapter Steps 1–4 transcript only",
+  "source": "transcript/voxt/meeting-live-and-final.md",
+  "steps": [
+    {
+      "step": 1,
+      "text": "Step 1 of 7\n\n**Caption.** A meeting is read live while you talk, then read again after it ends.\n\n**Caption (zh).** 会议先边说边认，结束后再读一遍。\n\n**On stage.**\n\n- ONE MEETING · LIVE, THEN FINAL\n- pass = one full read of the sound\n- live words ? · the final transcript ?\n- the meeting records\n- mic.wav\n- system.wav\n- (Ch. 12)\n- LIVE PASS · WHILE RECORDING\n- 00:21 “the next release”\n- live commits without later sound; saved lines do not change\n- Ch. 4 Step 3 · streaming\n- FINAL PASS · AFTER THE END\n- re-reads both WAVs from the files\n- 00:21 “the next release is Friday”\n- hears the whole sentence; after the end, speech only\n- Ch. 4 Step 2 · file\n- · live answers now; the final pass writes the transcript that stays\n- · this chapter: live (Step 2), then the final pass — replace, failure, echo (Steps 3–7)\n- _footnote:_ Sources: internal/meeting/live.go, finalize.go.\n- loops"
+    },
+    {
+      "step": 2,
+      "text": "Step 2 of 7\n\n**Caption.** The live line rewrites itself as you speak. A pause stores it: 0.75 s, or 0.3 s from 4 s on.\n\n**Caption (zh).** 直播行随说话改写。停顿就存下来：平常 0.75 秒，满 4 秒后 0.3 秒。\n\n**On stage.**\n\n- LIVE · REWRITE, THEN COMMIT\n- commit = store a line heard so far\n- PCM frames arrive (Ch. 3)\n- WORKING LINE\n- (empty again)\n- quiet 0.3 s\n- STORED\n- 00:21–00:25 · the next release is Friday\n- 0 s\n- 4 s\n- 8 s · cut\n- line under 4 s: 0.75 s quiet → commit\n- line 4 s or more: 0.3 s quiet → commit\n- ROTATION\n- · 10 min old, or sound keeps coming in but the working line hasn't changed for 30 s (or since it opened)\n- · the old stream ends; a new one opens where it stopped, so no sound is lost\n- · the next audio push (new sound handed in) retries a failed open\n- _footnote:_ Sources: internal/meeting/live.go, committer.go.\n- loops"
+    },
+    {
+      "step": 3,
+      "text": "Step 3 of 7\n\n**Caption.** When the meeting ends, the final pass re-reads the tracks one at a time. A failed track keeps its error and the pass runs the next.\n\n**Caption (zh).** 会议结束后，会后那一遍把音轨一条条重读。一条失败就记下错误，这一遍照样跑下一条。\n\n**On stage.**\n\n- THE FINAL PASS · ONE TRACK AT A TIME\n- constructed case: mic's re-read fails first\n- write-back\n- mic.wav\n- chunk 1\n- chunk 2 ✗\n- never ran\n- read → find speech → chunks → transcribe\n- error kept · this track stops\n- mic store: live lines\n- system.wav\n- chunk 1\n- chunk 2\n- chunk 3\n- read → find speech → chunks → transcribe\n- done ✓ collected\n- system store: final ✓ swapped\n- · mic failed first; its error is kept\n- · live = the draft you watch; final = the transcript that stays, from the WAV\n- · done = finished tracks; write-back swaps their lines after all reads\n- · i = track order (mic 0, system 1), not a count; p = its read progress\n- system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed\n- _footnote:_ Source: internal/meeting/finalize.go.\n- loops"
+    },
+    {
+      "step": 4,
+      "text": "Step 4 of 7\n\n**Caption.** Two speech runs closer than 850 ms become one request: one wait, not two. A long run is cut at 60 s, or the remote limit.\n\n**Caption (zh).** 相隔不到 850 毫秒的两段语音并成一个请求：两次等待变一次。长语音最多切 60 秒，远端更小时按更小的。\n\n**On stage.**\n\n- HOW THE WAV IS CUT\n- join close speech, then cut long runs\n- THE WAV · 0–60 s\n- each request waits for its answer, not for more speech\n- joined: 2 requests → 1\n- 0 s\n- 60 s\n- 0–40 s\n- 39–60 s\n- remote 40 s → min(60 s, 40 s) = 40 s; hard cut → next span starts at 39 s\n- ONE CHUNK IN SAMPLES · half-open [start, end)\n- 0\n- 100\n- 160\n- 200\n- [100, 160)\n- samples 100–159; 160 is not in this chunk\n- _footnote:_ Extra 120 ms each end and the 1.24 s hard-cut overlap are not drawn; the deep dive has the arithmetic.\n- loops"
+    }
+  ],
+  "questions": [
+    "用一句十二岁孩子能说的话说出第 4 步在做什么。",
+    "为什么两段语音会变成一个请求？一个请求要付什么？",
+    "图里的 wait／等 标记是什么意思？"
+  ]
+}

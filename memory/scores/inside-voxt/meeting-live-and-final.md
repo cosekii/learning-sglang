@@ -1,22 +1,26 @@
 # 第 13 章评分卡 · Live first, final later
 
-## 2026-12-15 lane d · Voxt-139 rev3 · Steps 1–4 scoped
+## 2026-12-15 lane d · Voxt-139 rev4 · Steps 1–4 scoped
 
-**Voxt-139 保持开放，不宣布整章完成。** 本轮修正第 1 步的回指与重复解释，并修复第 1、2、4 步的中文手机显示缺口。Step 1 仍是 held reveal；真实儿童冷读和人眼视觉复核未运行，因此不记 12/12、24/24 或分数提升。
+**Voxt-139 保持开放，不宣布整章完成。** 本轮给 Step 4 加上「两段语音 → 两个请求／两次等待 → 一个请求／一次等待」的同输入动画，保留 60 秒上限、远端 40 秒切分和半开样本区间，并重跑两态矩阵、逐相碰撞、transcript 和冷读。易读分与 R6 仍未评：DOM 两态只证明机制变化，不证明 R6 的节奏；真实儿童冷读与人眼视觉复核未运行。按 EVAL 不记 12/12、24/24 或分项分。
 
-| 步 | 易读（本轮已核证据） | R1 小学生复述 | 原十二项 | 内容洞 | 最终显示洞 | 未覆盖 |
+| 步 | 易读（本轮） | R1 候选复述 | 原十二项 | 内容洞 | 最终显示洞 | 未覆盖 |
 |---|---|---|---|---|---|---|
-| 1 | R1–R5 10/10；R6 为 H，视觉 unrun | 会议先边说边出草稿，结束后再读录音写终稿。 | 不合计；#4／#5 视觉 unrun | 0（qwen3 代理） | 0（DOM 几何） | H、真实视觉与儿童冷读 |
-| 2 | R1–R5 10/10；R6 2/2（DOM 机制变化） | 直播行先变长，停顿后存起来，工作行重新空出来。 | 不合计；#4／#5 视觉 unrun | 0（qwen3 代理） | 0（DOM 几何） | 真实视觉与儿童冷读 |
-| 3 | R1–R5 10/10；R6 2/2（DOM 机制变化） | 麦克风重读失败也继续读系统音轨，只替换认完的那份。 | 不合计；#4／#5 视觉 unrun | 0（qwen3 代理） | 0（DOM 几何） | 真实视觉与儿童冷读 |
-| 4 | R1–R5 10/10；R6 2/2（DOM 机制变化） | 远端只收 40 秒时，60 秒录音切成 0–40 和 39–60 两块。 | 不合计；#4／#5 视觉 unrun | 0（qwen3 代理） | 0（DOM 几何） | 真实视觉与儿童冷读 |
-| 5 | 本轮未评 | — | — | — | — | 不在 Voxt-139 rev3 范围 |
-| 6 | 本轮未评 | — | — | — | — | 不在 Voxt-139 rev3 范围 |
-| 7 | 本轮未评 | — | — | — | — | 不在 Voxt-139 rev3 范围 |
+| 1 | 未评（unrun） | 会议先边说边出草稿，结束后再读录音写终稿。 | 未评 | 未核 | 0（DOM 几何） | R1–R6、真实视觉与儿童冷读 |
+| 2 | 未评（unrun） | 直播行先变长，停顿后存起来，工作行重新空出来。 | 未评 | 未核 | 0（DOM 几何） | R1–R6、真实视觉与儿童冷读 |
+| 3 | 未评（unrun） | 麦克风重读失败也继续读系统音轨，只替换认完的那份。 | 未评 | 未核 | 0（DOM 几何） | R1–R6、真实视觉与儿童冷读 |
+| 4 | 未评（unrun） | 相隔不到 850 毫秒的两段语音并成一个请求：等两次变一次；太长的语音切到 60 秒。 | 未评 | 0（文本冷读修好后） | 0（DOM 几何、逐相） | R1–R6 分数、R6 节奏、真实视觉与儿童冷读 |
+| 5 | 本轮未评 | — | — | — | — | 不在 Voxt-139 范围 |
+| 6 | 本轮未评 | — | — | — | — | 不在 Voxt-139 范围 |
+| 7 | 本轮未评 | — | — | — | — | 不在 Voxt-139 范围 |
 
 ### 证据
 
-- `.bot/out/voxt139-round3/matrix.json`：21 entries、42 个两态舞台状态、12 个 deep 状态，`failures=[]`；Step 1 为 H，Steps 2–4 为 M。最低可见 SVG 字号 11 CSS px，中文 390 px 最大 controls bottom 826.4，deep 横向溢出 0。
-- `.bot/out/voxt139-round3/coldread.json`：`sequential: all previous ready chapters + current transcript` 的 qwen3 模拟读者逐步读 Steps 1–4，四步均复述机制且 `QUESTIONS: none`。它不是人类儿童。
-- `vlm.json` 与 `vlm-figure-minicpm.json` 存在错读、漏答和颜色误判，不采纳为视觉 verdict。当前模型无图像输入，PNG 未由本模型目检。
-- 硬门：build 137 页；transcript 两次 SHA-256 均为 `d328a7d701f5b3e9036aada733d2539ba12dee13b6c9d82dee0efcd90e483900`；全章及中文 Steps 1／2／4 的三宽 mobile 通过；Steps 1–4 readability 均 0 mechanical problems；deep-check 7 步通过；zh-check all clear。
+- `.bot/out/voxt139-matrix/report.json`：18 个 case（en／zh 桌面、zh 390 × 直开／前步 × Steps 2/3/4）各采 phase 0 与 final，另有 48 个逐相手机与桌面 state（Step 4 phase 0–5 × en／zh × 1440／360／390／430），`failures=0`。Step 4 的并前为 **2 requests／2 waits／2 speech runs**，并后为 **1 request／1 wait／2 speech runs**；Step 2 stored `"" → 00:21–00:25 · …`，Step 3 `mic-error false→true`、`system-store live→final ✓ swapped`。文字重叠与 line-through-text 均为 0。
+- `.bot/out/voxt139-round4/coldread-input.json`：从**最终** transcript 的 Steps 1–4 生成（`newcomer: current chapter Steps 1–4 transcript only`），不含已删除的 `fixed latency`。`.bot/out/voxt139-round4/coldread.json`：
+  - 文本读（qwen3:4b，temperature 0）复述「两段说话挨得太近（不到 850 毫秒）就变成一个请求，系统不想重复等答案；一个请求要付的是等这个请求的回应」，并说 wait 标记是「等这个语音请求的回应，只等一次」。**核心机制讲对**。
+  - 第一次文本读把 wait 说成「等这一段语音说完」——按内容洞处理，已在舞台、ARIA、双语 deep、MDX 写明「等的是请求自己的结果，不是等更多语音」，重跑后消失。
+  - 图像读（qwen2.5vl:7b）仍把两个 speech 框说成合并成一个，并误报颜色和 16 秒时长；**不采纳为视觉 verdict**，只保留原答。
+- `.bot/out/voxt139-round3/`：其 `coldread-input.json` 仍含已删除的 `fixed latency`，**本轮作废**，不用于最终判定。
+- 硬门（`BOOK=voxt`，dev 4329）：build **137 页**；`ONLY=13 transcript` **7 steps、0 flags**；`ONLY=13 mobile` 英中全章 360／390／430 **no layout breaks**（新 `svg-shape` 0）；`ONLY=13 STEP=4` 英中四组全过；`ONLY=13 readability` **7 步 0 问题**（只查句长／术语，不等于易读分）；`deep-check 13` ok；`ONLY=13 zh-check` all clear。
+- 当前模型无图像输入，PNG 未由本模型目检。R6 节奏、真实儿童冷读和真实 Voxt／模型／GPU 未跑；分数不记。

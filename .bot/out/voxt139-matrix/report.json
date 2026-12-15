@@ -14,6 +14,9 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false
       },
       "final": {
@@ -24,6 +27,9 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false,
         "capNote": ""
       },
@@ -42,6 +48,9 @@
         "sysDone": false,
         "sysStore": "system store: live lines",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false
       },
       "final": {
@@ -52,6 +61,9 @@
         "sysDone": true,
         "sysStore": "system store: final ✓ swapped",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false,
         "capNote": ""
       },
@@ -70,16 +82,34 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 2,
         "zoom": false
       },
+      "join": {
+        "before": {
+          "requests": 2,
+          "waits": 2,
+          "speechRuns": 2
+        },
+        "after": {
+          "requests": 1,
+          "waits": 1,
+          "speechRuns": 2
+        }
+      },
       "final": {
-        "phase": 3,
+        "phase": 5,
         "working": "",
         "stored": "",
         "micError": false,
         "sysDone": false,
         "sysStore": "",
         "planChunks": 2,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": true,
         "capNote": "remote 40 s → min(60 s, 40 s) = 40 s; hard cut → next span s"
       },
@@ -98,6 +128,9 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false
       },
       "final": {
@@ -108,6 +141,9 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false,
         "capNote": ""
       },
@@ -126,6 +162,9 @@
         "sysDone": false,
         "sysStore": "system store: live lines",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false
       },
       "final": {
@@ -136,6 +175,9 @@
         "sysDone": true,
         "sysStore": "system store: final ✓ swapped",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false,
         "capNote": ""
       },
@@ -154,16 +196,34 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 2,
         "zoom": false
       },
+      "join": {
+        "before": {
+          "requests": 2,
+          "waits": 2,
+          "speechRuns": 2
+        },
+        "after": {
+          "requests": 1,
+          "waits": 1,
+          "speechRuns": 2
+        }
+      },
       "final": {
-        "phase": 3,
+        "phase": 5,
         "working": "",
         "stored": "",
         "micError": false,
         "sysDone": false,
         "sysStore": "",
         "planChunks": 2,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": true,
         "capNote": "remote 40 s → min(60 s, 40 s) = 40 s; hard cut → next span s"
       },
@@ -182,6 +242,9 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false
       },
       "final": {
@@ -192,6 +255,9 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false,
         "capNote": ""
       },
@@ -210,6 +276,9 @@
         "sysDone": false,
         "sysStore": "系统存档：直播行",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false
       },
       "final": {
@@ -220,6 +289,9 @@
         "sysDone": true,
         "sysStore": "系统存档：终稿 ✓ 已换",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false,
         "capNote": ""
       },
@@ -238,16 +310,34 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 2,
         "zoom": false
       },
+      "join": {
+        "before": {
+          "requests": 2,
+          "waits": 2,
+          "speechRuns": 2
+        },
+        "after": {
+          "requests": 1,
+          "waits": 1,
+          "speechRuns": 2
+        }
+      },
       "final": {
-        "phase": 3,
+        "phase": 5,
         "working": "",
         "stored": "",
         "micError": false,
         "sysDone": false,
         "sysStore": "",
         "planChunks": 2,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": true,
         "capNote": "远端只允许 40 秒 → min(60 秒, 40 秒) = 40 秒；硬切 → 下一段从 39 秒开始"
       },
@@ -266,6 +356,9 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false
       },
       "final": {
@@ -276,6 +369,9 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false,
         "capNote": ""
       },
@@ -294,6 +390,9 @@
         "sysDone": false,
         "sysStore": "系统存档：直播行",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false
       },
       "final": {
@@ -304,6 +403,9 @@
         "sysDone": true,
         "sysStore": "系统存档：终稿 ✓ 已换",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false,
         "capNote": ""
       },
@@ -322,16 +424,34 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 2,
         "zoom": false
       },
+      "join": {
+        "before": {
+          "requests": 2,
+          "waits": 2,
+          "speechRuns": 2
+        },
+        "after": {
+          "requests": 1,
+          "waits": 1,
+          "speechRuns": 2
+        }
+      },
       "final": {
-        "phase": 3,
+        "phase": 5,
         "working": "",
         "stored": "",
         "micError": false,
         "sysDone": false,
         "sysStore": "",
         "planChunks": 2,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": true,
         "capNote": "远端只允许 40 秒 → min(60 秒, 40 秒) = 40 秒；硬切 → 下一段从 39 秒开始"
       },
@@ -350,6 +470,9 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false
       },
       "final": {
@@ -360,6 +483,9 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false,
         "capNote": ""
       },
@@ -378,6 +504,9 @@
         "sysDone": false,
         "sysStore": "系统存档：直播行",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false
       },
       "final": {
@@ -388,6 +517,9 @@
         "sysDone": true,
         "sysStore": "系统存档：终稿 ✓ 已换",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false,
         "capNote": ""
       },
@@ -406,16 +538,34 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 2,
         "zoom": false
       },
+      "join": {
+        "before": {
+          "requests": 2,
+          "waits": 2,
+          "speechRuns": 2
+        },
+        "after": {
+          "requests": 1,
+          "waits": 1,
+          "speechRuns": 2
+        }
+      },
       "final": {
-        "phase": 3,
+        "phase": 5,
         "working": "",
         "stored": "",
         "micError": false,
         "sysDone": false,
         "sysStore": "",
         "planChunks": 2,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": true,
         "capNote": "远端：min(60 秒, 40 秒) = 40 秒"
       },
@@ -434,6 +584,9 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false
       },
       "final": {
@@ -444,6 +597,9 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false,
         "capNote": ""
       },
@@ -462,6 +618,9 @@
         "sysDone": false,
         "sysStore": "系统存档：直播行",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false
       },
       "final": {
@@ -472,6 +631,9 @@
         "sysDone": true,
         "sysStore": "系统存档：终稿 ✓ 已换",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": false,
         "capNote": ""
       },
@@ -490,16 +652,34 @@
         "sysDone": false,
         "sysStore": "",
         "planChunks": 0,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 2,
         "zoom": false
       },
+      "join": {
+        "before": {
+          "requests": 2,
+          "waits": 2,
+          "speechRuns": 2
+        },
+        "after": {
+          "requests": 1,
+          "waits": 1,
+          "speechRuns": 2
+        }
+      },
       "final": {
-        "phase": 3,
+        "phase": 5,
         "working": "",
         "stored": "",
         "micError": false,
         "sysDone": false,
         "sysStore": "",
         "planChunks": 2,
+        "joinRequests": 0,
+        "joinWaits": 0,
+        "speechRuns": 0,
         "zoom": true,
         "capNote": "远端：min(60 秒, 40 秒) = 40 秒"
       },
@@ -509,7 +689,62 @@
   "scan": [
     {
       "lang": "en",
+      "width": 1440,
+      "phone": false,
+      "phase": 0,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "phone": false,
+      "phase": 1,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "phone": false,
+      "phase": 2,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "phone": false,
+      "phase": 3,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "phone": false,
+      "phase": 4,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 1440,
+      "phone": false,
+      "phase": 5,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
       "width": 360,
+      "phone": true,
       "phase": 0,
       "tt": [],
       "tl": [],
@@ -518,6 +753,7 @@
     {
       "lang": "en",
       "width": 360,
+      "phone": true,
       "phase": 1,
       "tt": [],
       "tl": [],
@@ -526,6 +762,7 @@
     {
       "lang": "en",
       "width": 360,
+      "phone": true,
       "phase": 2,
       "tt": [],
       "tl": [],
@@ -534,6 +771,7 @@
     {
       "lang": "en",
       "width": 360,
+      "phone": true,
       "phase": 3,
       "tt": [],
       "tl": [],
@@ -541,7 +779,26 @@
     },
     {
       "lang": "en",
+      "width": 360,
+      "phone": true,
+      "phase": 4,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "phone": true,
+      "phase": 5,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
       "width": 390,
+      "phone": true,
       "phase": 0,
       "tt": [],
       "tl": [],
@@ -550,6 +807,7 @@
     {
       "lang": "en",
       "width": 390,
+      "phone": true,
       "phase": 1,
       "tt": [],
       "tl": [],
@@ -558,6 +816,7 @@
     {
       "lang": "en",
       "width": 390,
+      "phone": true,
       "phase": 2,
       "tt": [],
       "tl": [],
@@ -566,6 +825,7 @@
     {
       "lang": "en",
       "width": 390,
+      "phone": true,
       "phase": 3,
       "tt": [],
       "tl": [],
@@ -573,7 +833,26 @@
     },
     {
       "lang": "en",
+      "width": 390,
+      "phone": true,
+      "phase": 4,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "phone": true,
+      "phase": 5,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
       "width": 430,
+      "phone": true,
       "phase": 0,
       "tt": [],
       "tl": [],
@@ -582,6 +861,7 @@
     {
       "lang": "en",
       "width": 430,
+      "phone": true,
       "phase": 1,
       "tt": [],
       "tl": [],
@@ -590,6 +870,7 @@
     {
       "lang": "en",
       "width": 430,
+      "phone": true,
       "phase": 2,
       "tt": [],
       "tl": [],
@@ -598,6 +879,61 @@
     {
       "lang": "en",
       "width": 430,
+      "phone": true,
+      "phase": 3,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "phone": true,
+      "phase": 4,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "phone": true,
+      "phase": 5,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 1440,
+      "phone": false,
+      "phase": 0,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 1440,
+      "phone": false,
+      "phase": 1,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 1440,
+      "phone": false,
+      "phase": 2,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 1440,
+      "phone": false,
       "phase": 3,
       "tt": [],
       "tl": [],
@@ -605,7 +941,26 @@
     },
     {
       "lang": "zh",
+      "width": 1440,
+      "phone": false,
+      "phase": 4,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 1440,
+      "phone": false,
+      "phase": 5,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
       "width": 360,
+      "phone": true,
       "phase": 0,
       "tt": [],
       "tl": [],
@@ -614,6 +969,7 @@
     {
       "lang": "zh",
       "width": 360,
+      "phone": true,
       "phase": 1,
       "tt": [],
       "tl": [],
@@ -622,6 +978,7 @@
     {
       "lang": "zh",
       "width": 360,
+      "phone": true,
       "phase": 2,
       "tt": [],
       "tl": [],
@@ -630,6 +987,7 @@
     {
       "lang": "zh",
       "width": 360,
+      "phone": true,
       "phase": 3,
       "tt": [],
       "tl": [],
@@ -637,7 +995,26 @@
     },
     {
       "lang": "zh",
+      "width": 360,
+      "phone": true,
+      "phase": 4,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "phone": true,
+      "phase": 5,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
       "width": 390,
+      "phone": true,
       "phase": 0,
       "tt": [],
       "tl": [],
@@ -646,6 +1023,7 @@
     {
       "lang": "zh",
       "width": 390,
+      "phone": true,
       "phase": 1,
       "tt": [],
       "tl": [],
@@ -654,6 +1032,7 @@
     {
       "lang": "zh",
       "width": 390,
+      "phone": true,
       "phase": 2,
       "tt": [],
       "tl": [],
@@ -662,6 +1041,7 @@
     {
       "lang": "zh",
       "width": 390,
+      "phone": true,
       "phase": 3,
       "tt": [],
       "tl": [],
@@ -669,7 +1049,26 @@
     },
     {
       "lang": "zh",
+      "width": 390,
+      "phone": true,
+      "phase": 4,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "phone": true,
+      "phase": 5,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
       "width": 430,
+      "phone": true,
       "phase": 0,
       "tt": [],
       "tl": [],
@@ -678,6 +1077,7 @@
     {
       "lang": "zh",
       "width": 430,
+      "phone": true,
       "phase": 1,
       "tt": [],
       "tl": [],
@@ -686,6 +1086,7 @@
     {
       "lang": "zh",
       "width": 430,
+      "phone": true,
       "phase": 2,
       "tt": [],
       "tl": [],
@@ -694,7 +1095,26 @@
     {
       "lang": "zh",
       "width": 430,
+      "phone": true,
       "phase": 3,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "phone": true,
+      "phase": 4,
+      "tt": [],
+      "tl": [],
+      "problems": []
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "phone": true,
+      "phase": 5,
       "tt": [],
       "tl": [],
       "problems": []

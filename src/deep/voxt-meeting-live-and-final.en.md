@@ -115,14 +115,16 @@ The live pass and the final pass read the same recording and fill the same store
 
 Step 4 shows how the re-read cuts the WAV.
 
-## Step 4 · How the re-read cuts the WAV
+## Step 4 · How the re-read plans and cuts the WAV
 
-> **In one line:** The file read cuts the saved WAV into half-open sample ranges; the planned span is capped at 60 s by default or a smaller remote limit, and padding is added after the cut.
+> **In one line:** The file read joins speech runs closer than 850 ms into one request, so two waits become one; a long run is cut at 60 s or a smaller remote limit, and each chunk is a half-open sample range.
 
 ### On the stage
 
-- **THE WAV · 0–60 s**: one chunk covers the whole span.
-- A note at the top says the pass runs after the end and every request waits even for a short piece, so gaps of at most 850 ms join into fewer, longer requests.
+- **EXAMPLE A · TWO SPEECH RUNS**: two runs, 0–8 s and 8.5–16 s, on a 0–16 s timeline. The gap between them is under 850 ms.
+- Phase 1: two requests cover the two runs, each with its own `wait` mark — two requests, two waits.
+- Phase 2: one request covers both runs and the gap, with one `wait` mark — one request, one wait. The top-right summary keeps `joined: 2 requests → 1` on the later phases.
+- **THE WAV · 0–60 s** (example B): one chunk covers a long run up to the 60 s cap, or a smaller remote limit.
 - **Remote limit 40 s**: no 850 ms pause appears before 40 s, so the cut is hard at 40 s; the next planned span starts 1 s earlier, at 39 s. The two planned spans read `0–40 s` and `39–60 s`.
 - **ONE CHUNK IN SAMPLES**: `[100, 160)` covers samples 100–159; 160 is not in this chunk.
 - Footnote: the extra 120 ms at each end and the 1.24 s hard-cut overlap are not drawn on the stage.
@@ -131,24 +133,30 @@ Step 4 shows how the re-read cuts the WAV.
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
+| example A runs | given on the stage | 0–8 s and 8.5–16 s |
+| gap between them | 8.5 s − 8 s | 0.5 s ≤ 850 ms → join |
+| requests before join | given on the stage | 2 |
+| waits before join | one per request | 2 |
+| requests after join | given on the stage | 1 |
+| waits after join | one per request | 1 |
 | default planned span | `MaxDur` | 60 s |
-| smaller remote limit | `min(60 s, 40 s)` | 40 s (this step's example) |
+| smaller remote limit | `min(60 s, 40 s)` | 40 s (example B) |
 | hard-cut restart | `40 s − 1 s` | 39 s |
 | padding per chunk | 120 ms at each end | `2 × 120 ms = 240 ms` |
 | overlap after a normal cut | both neighbours pad into the gap | `2 × 120 ms = 240 ms` |
 | overlap after a hard cut | 1 s rewind + both pads | `1 s + 2 × 120 ms = 1.24 s` |
 
-The first three rows are drawn on the stage. The padding and overlap rows are worked numbers behind the stage, not drawn.
+The join rows and the first three rows of example B are drawn on the stage. The padding and overlap rows are worked numbers behind the stage, not drawn.
 
-### Plan first, cut, then pad
+### Join first, then cut, then pad
 
-`PlanChunks` works on the speech regions the VAD found, not on fixed time slots (`chunks.go:91-115`). `DefaultChunkParams` sets the 60 s cap because every request has a waiting cost even when it is short; packing more speech into each request means fewer requests (`chunks.go:26-37`). Regions separated by a pause of at most 850 ms join into one span. Inside a span, the planner looks for a gap of at least 850 ms before the limit and cuts in the middle of that gap; if there is none, it cuts hard at the limit (`chunks.go:117-162`). `MaxDur` limits the planned span, not every emitted chunk: the default is 60 s, and when the remote ASR reports a smaller per-request limit, `min(MaxDur, CapMaxDur)` wins (`chunks.go:26-57`). A `Chunk` stores `Start` and `End` as half-open sample indices, so sample `End` is not part of this chunk; the next chunk may begin at `End` or later, and a span or file boundary can end the run (`chunks.go:10-13`). `clampChunk` then adds 120 ms of padding at both ends, so an emitted chunk can be longer than the planned span (`chunks.go:164-172`). After a hard cut the planner rewinds 1 s, and both neighbours then pad outward: the emitted ranges overlap by 1 s + 2 × 120 ms = 1.24 s. At an ordinary internal cut both neighbours still pad into the gap, so they overlap by 2 × 120 ms = 240 ms (`chunks.go:133-137`). After the first, a chunk shorter than 600 ms merges into the previous one (`chunks.go:174-202`).
+`PlanChunks` works on the speech regions the VAD found, not on fixed time slots (`chunks.go:91-115`). Example A is constructed: two speech runs with a 0.5 s gap. The gap is at most 850 ms, so the planner puts both runs in one span; the request that covers the span pays one wait instead of two. The wait is the fixed cost of one request, its own delay before the answer comes back (`chunks.go:30-32`); it is not time spent waiting for more speech, because the final pass already has the whole WAV. The stage counts requests and waits, and does not measure wall-clock latency. `DefaultChunkParams` sets the 60 s cap because every request has a waiting cost even when it is short; packing more speech into each request means fewer requests (`chunks.go:26-37`). Inside a span, the planner looks for a gap of at least 850 ms before the limit and cuts in the middle of that gap; if there is none, it cuts hard at the limit (`chunks.go:117-162`). `MaxDur` limits the planned span, not every emitted chunk: the default is 60 s, and when the remote ASR reports a smaller per-request limit, `min(MaxDur, CapMaxDur)` wins (`chunks.go:26-57`). A `Chunk` stores `Start` and `End` as half-open sample indices, so sample `End` is not part of this chunk; the next chunk may begin at `End` or later, and a span or file boundary can end the run (`chunks.go:10-13`). `clampChunk` then adds 120 ms of padding at both ends, so an emitted chunk can be longer than the planned span (`chunks.go:164-172`). After a hard cut the planner rewinds 1 s, and both neighbours then pad outward: the emitted ranges overlap by 1 s + 2 × 120 ms = 1.24 s. At an ordinary internal cut both neighbours still pad into the gap, so they overlap by 2 × 120 ms = 240 ms (`chunks.go:133-137`). After the first, a chunk shorter than 600 ms merges into the previous one (`chunks.go:174-202`).
 
-This step's example is the hard-cut branch: no qualifying gap before 40 s, so the planner cuts at the limit and rewinds 1 s, making the next planned span 39–60 s. The drawn `0–40 s` and `39–60 s` are planned spans; padding comes after, so the emitted ranges can start before 39 s and end after 40 s.
+Example A shows the join. Example B is the hard-cut branch: no qualifying gap before 40 s, so the planner cuts at the limit and rewinds 1 s, making the next planned span 39–60 s. The drawn `0–40 s` and `39–60 s` are planned spans; padding comes after, so the emitted ranges can start before 39 s and end after 40 s.
 
 ### Where the two passes spend their time
 
-The live pass sends while you talk, so its words appear as each line commits; it cannot wait for the whole sentence. The final pass starts after the meeting ends, and a failed meeting that is reprocessed runs it again; each run can plan over the whole saved WAV: keep only the speech the VAD marked, join speech at most 850 ms apart, and send fewer, longer requests up to the cap. Every request also has a waiting cost: even a short piece of audio makes a request wait before it answers, so two short requests pay that wait twice and one longer request pays it once (`chunks.go:30-32`). Packing speech into fewer, longer requests is the saving. The price is that the final words arrive only after the meeting ends. This chapter does not measure either pass, so it claims no speed number; the difference it shows is when the words arrive, and that the final pass packs speech into fewer, longer requests.
+The live pass sends while you talk, so its words appear as each line commits; it cannot wait for the whole sentence. The final pass starts after the meeting ends, and a failed meeting that is reprocessed runs it again; each run can plan over the whole saved WAV: keep only the speech the VAD marked, join speech at most 850 ms apart, and send fewer, longer requests up to the cap. The stage shows the same input twice: two short requests pay two waits; after joining, one longer request pays one wait. That is a count of requests and waits, not a measured time; the wait is the request's own delay before its answer, not time spent waiting for more speech (`chunks.go:30-32`). The price is that the final words arrive only after the meeting ends. This chapter does not measure either pass, so it claims no speed number; the difference it shows is when the words arrive, and that the final pass packs speech into fewer, longer requests.
 
 ### Next
 
