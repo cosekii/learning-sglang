@@ -19301,3 +19301,36 @@ aria 与英中 deep 的「依次出现」改为「排好、蓝框标当前」；
 审计扩到 英中×360/390/430×五步×初始/末相 共 60 组，徽标整框在 viewBox 内且不压文字/chip/button，全过。
 build 137、transcript 5 步、mobile 三宽、readability、deep-check、zh-check、sg188-audit 全过；未跑 PNG 目检与儿童冷读。
 已推 `origin/tutorials`；dev server 与 Chrome 已关；下一单元 Voxt-185。
+
+### 2026-12-15 12:35 d · Voxt-185（覆盖矩阵的标签与总数、以及它引用的 Ch.11 Step 4 caption）
+
+- **单元**：review 的 **Voxt-185（P1）**「覆盖矩阵与台前事实不符」，只改第 16 章章级覆盖矩阵与它引用的第 11 章第 4 步 caption；不动其他步、其他章或第 1 本受保护英文。
+- **核对（source 不是报告）**：把 MDX 六条主题行、`docs/plan-voxt.md` 的六个主题表逐 PR 对了一遍。计划 139 个 PR，加 11-29／11-30 新增 6 个 PR（#4747 在两个主题里），共 **145 个不同 PR／146 个主题成员**；分类合计 **5 shown／93 named only／48 omitted／0 deferred**，与协调复核的数一致；驳回报告建议的 4／96／46。#4497 仍是 shown，#4640／#4644 仍是 omitted（第 15 章讲的是终稿，不是会议校对链）。
+- **改了什么**：(1) 总数句由「139 entries … 146 entries」改为「139 个 PR … 146 个主题成员、145 个不同 PR」，英中同步；(2) 六条主题行开头各写出自己的 `shown · named only · omitted` 数，读者可以当场把 5／93／48 加出来；(3) 主题 6 的落点原写「第 16 章第 3 步画 31 段固定录音和未测带」，实际未测带在**第 6 步**，改为「第 3 步画 31 段固定录音；未测带在第 6 步」；(4) 主题 5 原写「最后一行是第一个请求」，实际内存面板最后一行按相位是 `first request · waits for ready → ready → first text back → request done · idle again`（`ModelStorageUpdates.svelte:383`），改为按相位写实；(5) 主题 5 所引的 **Ch.11 Step 4 caption 英中不同步**：中文写「第一个请求等到语音服务器就绪，才拿到第一段文字」，英文还停在「Using a model starts its server」。把英文改成与中文同一件事，句长 13／9 词、两句，过 R4。
+- **防回归**：新增 `scripts/voxt-coverage-check.mjs`（`npm run voxt-coverage`）：从 `docs/plan-voxt.md` 读六张表，从 MDX 读英中六条主题行、声明数和总数句，断言①每条主题=计划+已登记新增、无重复、无跨类；②声明数=列表实数；③英中逐类相同；④总数=5／93／48、145 个不同 PR／146 个主题成员；⑤落点章号在 45 章 roster 内。负控：把总数改成 94 时脚本 `FAIL English totals say 5/94/48, lists hold 5/93/48` 并退出 1；通过时打印 `5 shown / 93 named only / 48 omitted, 145 distinct PRs in 146 theme memberships`。
+- **机械门（dev 4324，4321 被别的线占用）**：`npm run build` **137 页**；`BOOK=voxt ONLY=11 transcript` 6 步 0 flag；`ONLY=16 transcript` 7 步 0 flag；`mobile` 三宽 360/390/430 两章都 no layout breaks；`readability` Step 4 `ok`；`deep-check 11／16` 各 ok；`zh-check 11／16` all clear；`voxt-coverage` 通过。
+- **未跑**：PNG 目检（无图像输入，几何/文字结论来自 transcript 与 DOM 文本）；真实儿童冷读；真实 Voxt 应用。Voxt-185 是否关闭交协调复审。
+- **下一单元**：**Voxt-186**（answer-cards-and-sessions Step 5，同一相位出现 `Ann reply` 与 `Tuesday reply` 两个回复标题），是更老且无已推修复的开放 P1。
+
+**本轮总结（≤5 行）**：
+修 Voxt-185：核对六主题矩阵=计划 139 PR + 新增 6 PR，5 shown／93 named only／48 omitted，145 个不同 PR／146 个成员，总数句与六行声明数英中同步。
+改正两处台前事实：第 16 章主题 6 的未测带在第 6 步（原写第 3 步）；主题 5 的第一个请求按相位写实（等就绪→第一段文字→又空闲）。
+同步主题 5 所引的 Ch.11 Step 4 caption：英文改到与中文同一件事（首个请求等就绪再拿到第一段文字），句长过 R4。
+新增 `npm run voxt-coverage` 逐 PR 核对矩阵（负控会失败）；build 137、两章 transcript／mobile／deep-check／zh-check／readability 全过。
+未跑 PNG 目检与真实儿童冷读；已推 `origin/tutorials`；dev server 已关；下一单元 Voxt-186。
+
+### 2026-12-15 12:50 d · Voxt-185 复核四项补齐（计划总数句、检查器覆盖、冷读评分卡）
+
+- **复审点 1（`docs/plan-voxt.md:128`）**：原句把 139 条基础表说成「93 个已在章级说明点名」，把新增的 5 个 named-only 成员算进了基础表。改为分开写：基础表 **139 条 = 5 shown／88 named only／46 omitted／0 deferred**；再加 11-29／30 的 6 个 PR（7 个成员，5 named／2 omitted）＝第 16 章矩阵 **5／93／48、145 个不同 PR／146 个成员**。检查器新增对这两句的解析，按「当前数 − 新增成员」复算基础数，两处漂移都会失败。
+- **复审点 2（`scripts/voxt-coverage-check.mjs`）**：(a) 总数句改为捕获四个数并断言 `deferred=0`，不再忽略第四个数；(b) 每条主题行解析 `deferred:` 段，要求不列 PR 且读作 none／无；(c) 新增落点事实断言：主题 6 必须写「第 16 章第 3 步画 31 段固定录音、未测带在第 6 步」，并与生成的 transcript 交叉核对（Step 3 有 `31 fixed recordings` 且无 `STILL OPEN`，Step 6 有 `STILL OPEN`）；主题 5 必须写第 4 步内存面板最后一行按相位变化；并直接核对 `ModelStorageUpdates.svelte` 仍含三条桌面/手机相位文字与英文 caption。负控扩到 **5 个**：总数 93→94、`0 deferred`→9、未测带 Step 6→Step 3、删掉 `ready → first text back`、计划基础数 88→93，全部非零退出；全绿时打印 `5 shown / 93 named only / 48 omitted … base 139/5/88/46/0`。
+- **复审点 3（冷读与评分卡）**：`memory/scores/inside-voxt/models-and-app-updates.md` 新增本节：范围内冷读（读者＝本 lane）列出六个疑问及各自在图／图注／前章的答案、0 未决洞；R1 **2**（复述：「用模型时第一次要等服务器准备好，才拿到第一段文字；十分钟没人用就要求它停，文件还在磁盘上」）、R2 **1**（同屏带服务器一生与删除四事件，旧扣点保留）、R3–R5 各 **2**、R6 **2**；R1–R5 仍 **9/10**、R6 **2/2**，**不记 12/12 为内容通过**。十二项只记非视觉 10 项 **20/20**，**#4／#5 明确 NO-GO（未目视）**，不写 24/24。机制两态：`.bot/out/voxt185-step4-states.mjs` → `.bot/out/voxt185-step4-states/states.json`，英桌面／中桌面／中文 390 × 直接步与上一步入口 × p0／p1／p3 共 **18 状态、18 张互不相同的 PNG、`failures=[]`**；同一行随相位变文字（同 `x|y`）、红框移动、最低字号 10.527 CSS px、双语 caption 都点名第一个请求。
+- **机械门（dev 4324）**：`npm run build` **137 页**；`BOOK=voxt ONLY=11／16 transcript` 各 0 flag；`mobile` 英文三宽与 `ONLY=11 STEP=4 LANG=zh` 均 no layout breaks；`readability` Step 4 ok；`deep-check 11` ok；`zh-check 11` all clear；`npm run voxt-coverage` 通过。
+- **未跑**：PNG 目检（无图像输入；18 张相位图与 states.json 已存，供协调实读）；真实儿童冷读；真实 Voxt／模型／下载。Voxt-185 是否关闭交协调复审。
+- **下一单元**：**Voxt-186**（answer-cards-and-sessions Step 5 同相出现 `Ann reply` 与 `Tuesday reply`）。
+
+**本轮总结（≤5 行）**：
+补齐 Voxt-185 复核四项：计划总数句改为「基础 139＝5/88/46/0，加 6 个 PR＝矩阵 5/93/48、145 PR／146 成员」。
+检查器补 deferred、逐行 deferred 段、主题 6 的 Step 3/6 未测带事实、主题 5 的 Ch.11 相位行，并对 transcript／组件交叉核对；5 个负控全部会失败。
+冷读与评分卡落到 `memory/scores/inside-voxt/models-and-app-updates.md`：R1–R5 9/10、R6 2/2、非视觉 20/20，视觉两项 NO-GO（未目视）。
+18 个 Ch.11 Step 4 机制状态（英中桌面＋中文 390 × 直接/上一步 × 三相位）全过；build 137、两章 transcript／mobile／readability／deep-check／zh-check 全过。
+已推 `origin/tutorials`（新 `[d]` 提交）；dev server 已关；下一单元 Voxt-186。
