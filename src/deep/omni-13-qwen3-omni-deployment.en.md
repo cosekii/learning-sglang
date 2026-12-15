@@ -365,16 +365,16 @@ Slot computation: `sglang_omni/models/qwen3_omni/config.py:468-476` and `tests/u
 
 ### Next
 
-The next step checks a resolved configuration and then measures it with real traffic instead of treating these caps as results.
+The next step gives the launch command and readiness chain, then plans a real-traffic A/B instead of treating these caps as results.
 
-## Step 9 · Readiness is not a benchmark
+## Step 9 · Launch, readiness, then A/B
 
-> **In one line:** Replica2 readiness sends two small requests one at a time and marks the server up after both return HTTP 200; A/B then changes one choice and records client time and listener stalls separately.
+> **In one line:** Launch the replica2 config, let its two warmup requests finish in order, then start A/B only after readiness.
 
 ### On the stage
 
-- The top line gives the order for Step 7's replica2 config: finish two warmups in order, then compare one choice.
-- Each warmup uses the same small image, one second of audio and short instruction. Each token-generating stage produces at most eight new tokens. HTTP 200 means that request finished; it shows health, not speed.
+- The launch line runs `sgl-omni serve --config examples/configs/qwen3_omni_speech_replica2.yaml --port 8091`. Phones shorten the config's display name to `replica2.yaml`; they use the same command and port. The next line gives the chain: two `POST /v1/chat/completions` requests, two HTTP 200 results, `UP`, then A/B.
+- The launcher sends each warmup with `modalities=["text","audio"]`, the same small image, one second of audio and a short instruction. Each token-generating stage produces at most eight new tokens. HTTP 200 means that request finished; it shows health, not speed.
 - The launcher takes the warmup count from `max(process.num_replicas)`, which is 2 here. Warmup 1 must return HTTP 200 before warmup 2 starts. The first 200 leaves the server `STARTING`; only the second 200 makes it `UP`.
 - A/B sends the same requests to both choices and changes one deployment choice. The measurement plan holds inputs, sampling, hardware and warmup fixed. Choice A keeps the first choice; choice B changes one thing.
 - The benchmark client records first-audio and total-request wall time. The listener separately records playback stalls.
@@ -403,7 +403,7 @@ The 800 ms deadline is playback duration, not a measured code2wav compute budget
 
 ### Off-stage procedure and sources
 
-Before this slide, resolve the configuration with `sgl-omni config resolve --config <config.yaml> --show config` (`docs/basic_usage/process_topology.md:52-53`). Readiness is defined in `docs/cookbook/qwen3_omni.md:202-204` and <code>sglang_omni/models/qwen3_omni/<wbr>config.py:328-366</code>; its limited warm-up coverage is in `docs/basic_usage/omni.md:345-349`.
+The launch command comes from the documented replica2 recipe (`docs/basic_usage/process_topology.md:230-231`). Before launching, inspect the configuration with `sgl-omni config resolve --config <config.yaml> --show config` (`process_topology.md:52-53`). The stage derives the request sequence from source; this chapter did not launch a local server or produce an HTTP result. Readiness is defined in `docs/cookbook/qwen3_omni.md:202-204` and <code>sglang_omni/models/qwen3_omni/<wbr>config.py:328-366</code>; its limited warm-up coverage is in `docs/basic_usage/omni.md:345-349`.
 
 The launcher computes <code>num_replicas = max(<wbr>process.num_replicas)</code>, creates that many copies of the warmup request and sends them one at a time (<code>sglang_omni/serve/<wbr>launcher.py:552-605,761-770</code>). Consecutive admissions bind the replicas round robin, so two requests warm both replicas of the most replicated process. `send_warmup_requests` checks each response for HTTP 200 before starting the next request. `warm_up_server` sets `ServerStatus.UP` only after every request succeeds (`launcher.py:666-675`). A non-200 response stops startup instead of marking the server ready.
 

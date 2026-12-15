@@ -120,8 +120,8 @@
     caption: 'Two talkers make each code2wav process reserve 64 slots. Each process owns a separate pool, not double throughput.',
     captionZh: '两个 talker 让每个 code2wav 进程预留 64 个状态位。两个进程各有独立状态池，不代表吞吐翻倍。',
   }, {
-    caption: 'For replica2, readiness finishes two small requests in order. A/B then changes one choice and records client time and listener stalls separately.',
-    captionZh: 'replica2 要依次跑完两个小请求，才算就绪。A/B 只改一个选择，分别记录客户端耗时和听者卡顿。',
+    caption: 'Launch the replica2 config, then finish two warmups in order. A/B starts after readiness and records client time and listener stalls.',
+    captionZh: '先启动 replica2 配置，再依次跑完两个预热请求。readiness 通过后，A/B 分别记录客户端耗时和听者卡顿。',
   }, {
     caption: `Cap context at ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}, then require BF16/FP8 memory checks and readiness. Compare precision at c=8 only after both pass.`,
     captionZh: `先把 context 降到 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}，BF16 和 FP8 分别查显存和 readiness。都通过后，再只比 c=8 的精度。`,
@@ -711,16 +711,16 @@
       {:else if step === 8}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · EVIDENCE · HEALTH BEFORE SPEED' : '5 of 5 · EVIDENCE · HEALTH BEFORE SPEED', phone ? '5/5 · 证据 · 先能跑，再测速' : '5/5 · 证据 · 先确认能跑，再测快慢')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">readiness = {t('a startup health check, not a speed result', '启动健康检查，不是速度结果')}</text>
-        <text x={phone ? 15 : 20} y="72" class="tag">{phone ? t(phase <= 3 ? 'blue = startup request' : 'orange = measurement plan', phase <= 3 ? '蓝 = 启动请求' : '橙 = 测量计划') : t('blue = startup request · orange = measurement plan', '蓝 = 启动请求 · 橙 = 测量计划')}</text>
-        <text x={phone ? 15 : 20} y="95" class="tag strong">{phone ? t('Replica2: warmup 1 → warmup 2 → A/B', 'replica2：预热 1 → 预热 2 → A/B') : t('Replica2: finish two warmups in order; then compare one choice.', 'replica2：依次跑完两个预热请求，再比较一个选择。')}</text>
+        <text x={phone ? 15 : 20} y="72" class="tag">{phone ? t('sgl-omni serve · replica2.yaml · port 8091', 'sgl-omni serve · replica2.yaml · 端口 8091') : t('LAUNCH · sgl-omni serve --config examples/configs/qwen3_omni_speech_replica2.yaml --port 8091', '启动 · sgl-omni serve --config examples/configs/qwen3_omni_speech_replica2.yaml --port 8091')}</text>
+        <text x={phone ? 15 : 20} y="95" class="tag strong">{phone ? t('POST /v1/chat/completions×2→HTTP 200×2→UP→A/B', 'POST /v1/chat/completions×2→HTTP 200×2→UP→A/B') : t('POST /v1/chat/completions ×2 → HTTP 200 ×2 → UP → A/B', 'POST /v1/chat/completions ×2 → HTTP 200 ×2 → UP → A/B')}</text>
         {#if phone}
           {#if phase <= 3}
             <g data-phone-readiness>
               <rect x="15" y="105" width="270" height="135" rx="11" fill="var(--accent-soft)" fill-opacity="0.25" stroke="var(--accent)" />
               <text x="27" y="120" class="rowlabel">{t('STARTUP READINESS · two in order', '启动就绪检查 · 依次两个')}</text>
-              <text x="27" y="135" class="tag">{t(`small image · ${QWEN_WARMUP_AUDIO_SECONDS} s audio + short instruction`, `一张小图 · ${QWEN_WARMUP_AUDIO_SECONDS} 秒声音 + 短指令`)}</text>
-              <text x="27" y="150" class="tag">≤ {QWEN_WARMUP_MAX_NEW_TOKENS} tokens / {t('generating stage', '生成 stage')}</text>
-              <text x="27" y="165" class="tag">{t('HTTP 200 = request finished', 'HTTP 200 = 请求跑完')}</text>
+              <text x="27" y="135" class="tag">{t(`["text","audio"] · small image · ${QWEN_WARMUP_AUDIO_SECONDS} s audio`, `["text","audio"] · 小图 · ${QWEN_WARMUP_AUDIO_SECONDS} 秒声音`)}</text>
+              <text x="27" y="150" class="tag">{t(`short instruction · ≤ ${QWEN_WARMUP_MAX_NEW_TOKENS} tokens / stage`, `短指令 · 每生成 stage ≤ ${QWEN_WARMUP_MAX_NEW_TOKENS} tokens`)}</text>
+              <text x="27" y="165" class="tag">{t('POST /v1/chat/completions → HTTP 200', 'POST /v1/chat/completions → HTTP 200')}</text>
               <text x="27" y="180" class="tag strong">max(process.num_replicas) = {QWEN_SPEECH_REPLICA2_COUNT} {t('warmups', '个预热请求')}</text>
               {#each [0, 1] as replica}
                 {@const done = phase >= (replica === 0 ? 1 : 3)}
@@ -771,10 +771,10 @@
           <text x={panel.x + 15} y={panel.y + 53} class="tag strong">{panel.measure ? t('A/B = same traffic, one choice different', 'A/B = 同样流量，只改一个选择') : t('Can two small requests finish in order?', '两个小请求能依次跑完吗？')}</text>
           {#if !panel.measure}
             <rect x={panel.x + 15} y={panel.y + 75} width={panel.w - 30} height="112" rx="8" fill="var(--bg)" stroke="var(--accent)" />
-            <text x={panel.x + 27} y={panel.y + 98} class="tag">{t('small image', '一张小图')}</text>
+            <text x={panel.x + 27} y={panel.y + 98} class="tag">{t('small image · modalities=["text","audio"]', '小图 · modalities=["text","audio"]')}</text>
             <text x={panel.x + 27} y={panel.y + 123} class="tag">{QWEN_WARMUP_AUDIO_SECONDS} {t('second of audio + short instruction', '秒声音 + 一条短指令')}</text>
             <text x={panel.x + 27} y={panel.y + 148} class="tag">≤ {QWEN_WARMUP_MAX_NEW_TOKENS} tokens / {t('generating stage', '生成 stage')}</text>
-            <text x={panel.x + 27} y={panel.y + 173} class="tag">{t('HTTP 200 = request finished', 'HTTP 200 = 请求跑完')}</text>
+            <text x={panel.x + 27} y={panel.y + 173} class="tag">{t('POST /v1/chat/completions → HTTP 200', 'POST /v1/chat/completions → HTTP 200')}</text>
             <text x={panel.x + panel.w / 2} y={panel.y + 209} text-anchor="middle" class="tag strong">max(process.num_replicas) = {QWEN_SPEECH_REPLICA2_COUNT} {t('warmups', '个预热请求')}</text>
             {#each [0, 1] as replica}
               {@const done = phase >= (replica === 0 ? 1 : 3)}

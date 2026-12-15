@@ -1,4 +1,18 @@
-# 第 13 章评分卡 · Deploy and tune Qwen3-Omni
+# 第 13 章评分卡 · Qwen3-Omni deployment choices
+
+## 2026-12-14 作者 scoped 复审 · Omni-134 章题与 Step 9 执行链
+
+**Scoped GO，不扩成其他步、全章或协调 verdict；Omni-134 保持开放。** 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 |
+|---|---:|---|---:|---:|
+| 9 | 12 | 先启动服务器，依次发两个小请求；两个 HTTP 200 表示服务器就绪，再只改一个设置比较 A/B。客户端耗时和播放卡顿分开记，本章还没有选出赢家。 | 24 | 0 / 0 |
+
+- 章题由「部署调优」收窄为 `Qwen3-Omni deployment choices／Qwen3-Omni 部署选择`，不再承诺已经调优或选出结果。Step 9 台上给出公开文档的完整启动命令、`POST /v1/chat/completions`、两个顺序 HTTP 200、`UP` 和之后的 A/B。launcher 的 `modalities=["text","audio"]`、小图、一秒声音、短指令与每生成 stage 最多 8 tokens 均保留；没有本地赢家或 HTTP 实测声明。
+- 独立 general reviewer 初审发现 Step 8 的 `Next` 把后续 A/B 计划写成了真实流量测量，双语已改为「给出启动命令和 readiness 链，再规划真实流量 A/B」。同一 reviewer 终审 **GO、12/12、24/24、0＋0 洞**，不转成协调 verdict；真人儿童冷读未运行。
+- `.bot/out/omni134-step9/report.json`：**18 entries、130 stage states（含 2 reduced）、8 drawer states、failures=[]**，M=1/X=0。覆盖英中 × 1440／360／390／430 × direct／previous 的全部八相、reduced motion 和抽屉。最低桌面字 **10.32625 CSS px**，最低手机字 **10.760237068965516 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `6642b3feabdd719d8dba377eda875e99a68fbcf69f55dcc542e38991aa0f2da6`；本章英文及 Step 9 中文 360／390／430 px mobile 均 **no layout breaks**；Step 9 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- 当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。
 
 ## 2026-12-14 作者 scoped 复审 · Omni-131 Step 4 后续
 

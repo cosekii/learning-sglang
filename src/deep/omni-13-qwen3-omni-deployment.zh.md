@@ -366,16 +366,16 @@ $$
 
 ### 接下来
 
-下一步核对解析后的配置，再用真实流量测量，不把这些上限当成结果。
+下一步给出启动命令和 readiness 链，再规划真实流量 A/B，不把这些上限当成结果。
 
-## 第 9 步 · 就绪不是 benchmark
+## 第 9 步 · 先启动并就绪，再做 A/B
 
-> **一句话：** replica2 的 readiness 依次发送两个小请求，两个都返回 HTTP 200 才让服务器就绪；A/B 再只改一个选择，分别记录客户端耗时和听者卡顿。
+> **一句话：** 启动 replica2 配置，让两个预热请求依次跑完，readiness 通过后才开始 A/B。
 
 ### 图上是什么
 
-- 顶行给出第 7 步 replica2 配置的顺序：依次跑完两个预热请求，再比较一个选择。
-- 每个预热请求都用同一张小图、一秒声音和一条短指令。每个生成 token 的 stage 最多生成 8 个新 token。HTTP 200 表示这个请求跑完了，只说明健康，不说明速度。
+- 启动行是 `sgl-omni serve --config examples/configs/qwen3_omni_speech_replica2.yaml --port 8091`。手机把配置文件名缩写成 `replica2.yaml`，命令和端口不变。下一行给出顺序：两次 `POST /v1/chat/completions`，两次 HTTP 200，服务器就绪，再做 A/B。
+- launcher 为每个预热请求设置 `modalities=["text","audio"]`，使用同一张小图、一秒声音和一条短指令。每个生成 token 的 stage 最多生成 8 个新 token。HTTP 200 表示这个请求跑完了，只说明健康，不说明速度。
 - launcher 用 `max(process.num_replicas)` 决定预热请求数，本例是 2。warmup 1 返回 HTTP 200 后才发送 warmup 2。第一个 200 后服务器仍在 `STARTING`，第二个 200 后才变成 `UP`。
 - A/B 给两个选择发同样的请求，只改一个部署选择。测量计划固定输入、采样、硬件和预热。A 保留第一个选择，B 只改一项。
 - 基准客户端记录首音和整个请求的墙钟时间，听者另记播放卡顿。
@@ -404,7 +404,7 @@ $$
 
 ### 图外做法与出处
 
-本步之前，先用 `sgl-omni config resolve --config <config.yaml> --show config` 解析配置（`docs/basic_usage/process_topology.md:52-53`）。readiness 的定义见 `docs/cookbook/qwen3_omni.md:202-204` 和 <code>sglang_omni/models/qwen3_omni/<wbr>config.py:328-366</code>；有限的预热覆盖见 `docs/basic_usage/omni.md:345-349`。
+启动命令来自文档中的 replica2 配方（`docs/basic_usage/process_topology.md:230-231`）。启动前，先用 `sgl-omni config resolve --config <config.yaml> --show config` 检查配置（`process_topology.md:52-53`）。舞台上的请求顺序来自源码，本章没有启动本地服务器，也没有得到 HTTP 结果。readiness 的定义见 `docs/cookbook/qwen3_omni.md:202-204` 和 <code>sglang_omni/models/qwen3_omni/<wbr>config.py:328-366</code>；有限的预热覆盖见 `docs/basic_usage/omni.md:345-349`。
 
 launcher 计算 <code>num_replicas = max(<wbr>process.num_replicas)</code>，复制同样数量的预热请求，再逐条发送（<code>sglang_omni/serve/<wbr>launcher.py:552-605,761-770</code>）。连续准入按 round robin 绑定副本，所以两条请求能预热副本数最多进程里的两个副本。`send_warmup_requests` 先等当前请求返回 HTTP 200，再发下一条。`warm_up_server` 只在全部请求成功后设置 `ServerStatus.UP`（`launcher.py:666-675`）。任何非 200 响应都会停止启动，不会把服务器标成就绪。
 
