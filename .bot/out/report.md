@@ -19257,3 +19257,19 @@ aria 与英中 deep 的「依次出现」改为「排好、蓝框标当前」；
 6 视图 × 5 相位 DOM 探针：current/action/skipped 全符、0 交叠 0 越界；build 137、transcript 5 步 0 flag、mobile 三宽、readability 0、deep-check、zh-check 全过。
 第 2 步手机 659 px 高、controls 超首屏属既有 H=560、非本单元引入；未压缩全章手机。
 未跑：PNG 目检、R1–R6、真实儿童冷读；已推 `origin/tutorials`；dev server 与 Chrome 已关。
+
+### 2026-12-15 12:05 d · Voxt-188 rev2（复审四项：手机纵向、可见机制断言、冷读评分、选单理由）
+
+- **复审四点全部处理，只改本章第 2 步，不动别的步/书/章。**
+- **修 1（手机纵向硬门）**：第 2 步手机 `viewBox` 高从 **560 压到 300**（`SetupGuide.svelte:87`，`H` 数组 index1 改 300），七个步骤用 22 px 行距 + 18 px 高紧凑排列，controls 紧凑成一行；实测 `.controls` 底边 **360=792.4、390=792.4、430=829.7**（此前 1039.5/1095.5/1170.1），全部 ≤844。`.bot/out/sg188-audit.mjs` 已把 controls-bottom≤844 改成**真断言**（不是只打印）。
+- **修 2（可见机制断言，不只 data 钩子）**：探针改成读**实际渲染**：`getAttribute('stroke-width')==2` 的当前 chip 唯一且等于当前步、桌面当前三角 `getBBox` 中心对齐当前 chip、按钮 `getComputedStyle().fill` 只有一个高亮且等于被按的动作、被跳过 chip 的 `getComputedStyle().textDecorationLine` 含 `line-through` 且只在该相位、状态文字含当前步名。矩阵按 **英文桌面 / 中文桌面 / 中文 390** × **`?step=2` 直接打开 / `?step=1` 按 →（上一步→本步）两条入口** × **phase 0 与 final(4) 两个机制状态**，共 12 组合全部通过（current 0→2、action open→Skip step、ring 0→2、strike none→1、status 换名）。另加 **reduced motion** 一态（phase=4、current=2、Skip、strike=1）通过。矩阵另在 360/390/430 × 英中测 **0 横向越界、0 文字重叠、渲染字号 ≥10 px**（字号按 `getScreenCTM().a` 还原成屏幕 px；此前把 LoopProgress 的 user-unit 字号误当屏幕 px，已更正）。
+- **修 3（读者评估，冷读本步 transcript + 机制两态）**：R1 复述＝「引导有七步，蓝框标出你现在走到哪步；点继续往前走、点上一步往回、点跳过这步就不做它直接往前；现在还没有任何一步通过」（无未解释词）。**R1–R6 = 12/12**；十二项 = **24/24**。洞：**0**（4–6 是 app 功能名 Transcribe/Translate/Rewrite，中文标签为转写/翻译/改写，第 3 步继续解释「试用」，本步未再展开，标为跨步承接而非本步洞）。**边界**：本模型无图像输入，R6 与第 4 项靠 DOM/几何两态证据（非目视），桌面/手机像素级外观与真实儿童冷读仍交协调/主人；R6 矩阵证明动画在两种语言、三种视口、两条入口都不 static。
+- **修 4（选单理由更正）**：上一条报告只证 `Voxt-188` 无提交，**不构成跳过更老项的正当理由**。`review.md:2877-2879` 的 **Voxt-185/186/187 是更老的开放 P1 且无已推修复**（`git log --all` 无对应提交）；所以修复本单元后，`Voxt-185` 才是最老合格项，下一单元应取 Voxt-185，不再重复「最老」却不含 185–187 的说法。
+- **机械门（dev 4324）**：build **137 页**；`BOOK=voxt ONLY=39 transcript` 5 步 0 flag；`mobile` 360/390/430 no layout breaks；`readability` 0；`deep-check 39` ok；`zh-check` all clear。桌面 1440 英中：字号全 ≥10、0 越界、controls 848.4 < 900。
+- **未跑**：PNG 目检（无图像输入）；真实儿童冷读；真实 Voxt 应用。Voxt-188 是否关闭交协调复审。dev server 与临时 Chrome 已关。
+
+**本轮总结（≤5 行）**：复审四项已修：第 2 步手机高 560→300，controls 底 792/792/830（≤844），controls-bottom 改为真断言。
+探针改测实际渲染（当前 chip 描边、三角对齐、按钮填充、划横线、状态名），矩阵 英中桌面×中文390 × 直接/上一步入口 × 两态 + reduced motion 全过，0 越界 0 重叠 字号≥10。
+冷读：R1–R6 12/12、十二项 24/24、0 洞；R6/外观靠 DOM 两态非目视，视觉交协调/主人。
+选单理由更正：Voxt-185/186/187 是更老开放 P1、无修复，下一单元取 Voxt-185。
+已推 `origin/tutorials`；dev server 与 Chrome 已关。

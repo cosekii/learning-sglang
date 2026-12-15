@@ -84,7 +84,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [236, 560, 275, 275, 236] : [490, 470, 470, 470, 460])[step]);
+  const H = $derived((phone ? [236, 300, 275, 275, 236] : [490, 470, 470, 470, 460])[step]);
 
   const PHASE_COUNTS = [2, 5, 4, 4, 4];
   const PHASE_MS = 1100;
@@ -202,56 +202,56 @@
         {@const curStep = [0, 1, 2, 1, 2][cur1]}
         {@const act1 = ['open', 'Continue', 'Continue', 'Back', 'Skip step'][cur1]}
         {@const skippedStep = cur1 >= 4 ? 1 : -1}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('SEVEN STEPS', '七个步骤')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('7 steps · a blue ring marks the current one', '7 步 · 蓝框标出当前这一步')}</text>
+        <text x={W / 2} y={phone ? 18 : 30} text-anchor="middle" class="title">{t('SEVEN STEPS', '七个步骤')}</text>
+        {#if !phone}
+          <text x={W / 2} y="52" text-anchor="middle" class="subtitle">{t('7 steps · a blue ring marks the current one', '7 步 · 蓝框标出当前这一步')}</text>
+        {/if}
 
         {#if phone}
           {#each labels as lab, i}
-            <rect x="12" y={64 + i * 44} width="276" height="38" rx="8"
+            <rect data-chip={i} x="12" y={34 + i * 22} width="276" height="18" rx="6"
               fill={i === curStep ? 'var(--accent-soft)' : 'var(--bg)'}
               stroke={i === curStep ? 'var(--accent)' : 'var(--line)'} stroke-width={i === curStep ? 2 : 1} />
-            <text x="26" y={88 + i * 44} class="detail"
+            <text data-chiptext={i} x="24" y={47 + i * 22} class="detail"
               fill={i === skippedStep ? 'var(--muted)' : i === curStep ? 'var(--accent)' : 'var(--fg)'}
               text-decoration={i === skippedStep ? 'line-through' : 'none'}>{i + 1}. {t(lab.en, lab.zh)}</text>
             {#if i === skippedStep}
-              <text x="252" y={88 + i * 44} text-anchor="end" class="detail" fill="var(--muted)">{t('skipped', '跳过')}</text>
+              <text data-skip-label={i} x="280" y={47 + i * 22} text-anchor="end" class="detail" fill="var(--muted)">{t('skipped', '跳过')}</text>
             {/if}
           {/each}
-          <line x1="12" y1="388" x2="288" y2="388" stroke="var(--line)" stroke-width="2" />
-          <line x1="12" y1="388" x2={12 + (276 * (curStep + 1)) / VOXT_SETUP_STEPS} y2="388" stroke="var(--accent)" stroke-width="2" />
+          <line x1="12" y1="190" x2="288" y2="190" stroke="var(--line)" stroke-width="2" />
+          <line x1="12" y1="190" x2={12 + (276 * (curStep + 1)) / VOXT_SETUP_STEPS} y2="190" stroke="var(--accent)" stroke-width="2" />
           {#each [{ k: 'Back', en: '◀ Back', zh: '◀ 上一步', x: 12, w: 84 }, { k: 'Continue', en: 'Continue ▶', zh: '继续 ▶', x: 104, w: 88 }, { k: 'Skip step', en: 'Skip step', zh: '跳过这步', x: 200, w: 88 }] as b}
-            <rect x={b.x} y="398" width={b.w} height="26" rx="13" fill={act1 === b.k ? 'var(--accent)' : 'var(--bg)'} stroke={act1 === b.k ? 'var(--accent)' : 'var(--line)'} />
-            <text x={b.x + b.w / 2} y="415" text-anchor="middle" class={act1 === b.k ? 'tag onbox' : 'tag'}>{$lang === 'zh' ? b.zh : b.en}</text>
+            <rect data-btn={b.k} x={b.x} y="196" width={b.w} height="24" rx="12" fill={act1 === b.k ? 'var(--accent)' : 'var(--bg)'} stroke={act1 === b.k ? 'var(--accent)' : 'var(--line)'} />
+            <text x={b.x + b.w / 2} y="212" text-anchor="middle" class={act1 === b.k ? 'tag onbox' : 'tag'}>{$lang === 'zh' ? b.zh : b.en}</text>
           {/each}
-          <text x="12" y="446" class="detail">{t('now on: ', '现在在第 ')}{curStep + 1}. {t(labels[curStep].en, labels[curStep].zh)}{t(' · not passed yet', ' · 还没通过')}</text>
-          <text x="12" y="468" class="detail" fill="var(--muted)">{t('ring = where you are, not done', '蓝框：在哪，不是做完')}</text>
-          <text x="12" y="490" class="detail" fill="var(--muted)">{t('4–6 are real tries; 7 adds rules and shortcuts', '4–6 真跑一次；7 加规则和快捷键')}</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Welcome, Permissions, Models · then three tries and More', '欢迎、权限、模型 · 再三次试用和更多')}</text>
+          <text data-status="1" x="12" y="240" class="detail">{t('now on: ', '现在在第 ')}{curStep + 1}. {t(labels[curStep].en, labels[curStep].zh)}{t(' · not passed yet', ' · 还没通过')}</text>
+          <text x="12" y="262" class="detail" fill="var(--muted)">{t('ring = where you are, not done', '蓝框：在哪，不是做完')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the guide starts at Welcome and ends at More', '引导从「欢迎」走到「更多」')}</text>
         {:else}
           {#each labels as lab, i}
-            <rect x={28 + i * 96} y="82" width="88" height="46" rx="8"
+            <rect data-chip={i} x={28 + i * 96} y="82" width="88" height="46" rx="8"
               fill={i === curStep ? 'var(--accent-soft)' : 'var(--bg)'}
               stroke={i === curStep ? 'var(--accent)' : 'var(--line)'} stroke-width={i === curStep ? 2 : 1} />
-            <text x={72 + i * 96} y="110" text-anchor="middle" class="tag"
+            <text data-chiptext={i} x={72 + i * 96} y="110" text-anchor="middle" class="tag"
               fill={i === skippedStep ? 'var(--muted)' : i === curStep ? 'var(--accent)' : 'var(--fg)'}
               text-decoration={i === skippedStep ? 'line-through' : 'none'}>{i + 1}. {t(lab.en, lab.zh)}</text>
             {#if i === skippedStep}
-              <text x={72 + i * 96} y="124" text-anchor="middle" class="tag" fill="var(--muted)">{t('(skipped)', '（跳过）')}</text>
+              <text data-skip-label={i} x={72 + i * 96} y="124" text-anchor="middle" class="tag" fill="var(--muted)">{t('(skipped)', '（跳过）')}</text>
             {/if}
             {#if i === curStep}
-              <polygon points={`${72 + i * 96 - 7},131 ${72 + i * 96 + 7},131 ${72 + i * 96},139`} fill="var(--accent)" />
+              <polygon data-current-marker="1" points={`${72 + i * 96 - 7},131 ${72 + i * 96 + 7},131 ${72 + i * 96},139`} fill="var(--accent)" />
             {/if}
           {/each}
           <line x1="28" y1="146" x2="692" y2="146" stroke="var(--line)" stroke-width="2" />
           <line x1="28" y1="146" x2={28 + (664 * (curStep + 1)) / VOXT_SETUP_STEPS} y2="146" stroke="var(--accent)" stroke-width="2" />
 
           {#each [{ k: 'Back', en: '◀ Back', zh: '◀ 上一步', x: 28, w: 96 }, { k: 'Continue', en: 'Continue ▶', zh: '继续 ▶', x: 132, w: 104 }, { k: 'Skip step', en: 'Skip step', zh: '跳过这步', x: 244, w: 100 }] as b}
-            <rect x={b.x} y="162" width={b.w} height="30" rx="15" fill={act1 === b.k ? 'var(--accent)' : 'var(--bg)'} stroke={act1 === b.k ? 'var(--accent)' : 'var(--line)'} />
+            <rect data-btn={b.k} x={b.x} y="162" width={b.w} height="30" rx="15" fill={act1 === b.k ? 'var(--accent)' : 'var(--bg)'} stroke={act1 === b.k ? 'var(--accent)' : 'var(--line)'} />
             <text x={b.x + b.w / 2} y="182" text-anchor="middle" class={act1 === b.k ? 'tag onbox' : 'tag'}>{$lang === 'zh' ? b.zh : b.en}</text>
           {/each}
 
-          <text x="28" y="220" class="detail">{t('now on: ', '现在在第 ')}{curStep + 1}. {t(labels[curStep].en, labels[curStep].zh)}{t(' · not passed yet', ' · 还没通过')}</text>
+          <text data-status="1" x="28" y="220" class="detail">{t('now on: ', '现在在第 ')}{curStep + 1}. {t(labels[curStep].en, labels[curStep].zh)}{t(' · not passed yet', ' · 还没通过')}</text>
           <text x="28" y="248" class="detail" fill="var(--muted)">{t('Continue moves the ring; Back goes to an earlier step; Skip step moves on without passing.', '「继续」挪蓝框，「上一步」回到更早一步，「跳过这步」不通过也往前走。')}</text>
           <text x="28" y="270" class="detail" fill="var(--muted)">{t('The ring shows where you are, not what is done: no try has passed, so no check.', '蓝框只表示现在在哪，不表示做完了：还没有试用通过，所以还没有勾。')}</text>
           <text x="28" y="292" class="detail">{t('4–6 are real tries: Transcribe, Translate, Rewrite. 7 adds per-app rules, the dictionary and shortcuts.', '4–6 是真跑一次：转写、翻译、改写。7 加按应用的规则、词典和快捷键。')}</text>
