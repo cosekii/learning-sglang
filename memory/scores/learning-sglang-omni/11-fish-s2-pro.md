@@ -1,8 +1,8 @@
 # 第 11 章评分卡 · Fish S2 Pro: Dual-AR in practice
 
-## 2026-12-15 协调固定复审 `112e83af` · Omni-138 与 Step 5 手机纵向预算
+## 2026-12-15 协调固定复审 `10afc601` · Omni-138／140
 
-**Omni-138 的原内容范围关闭：Steps 1–4、Step 4→5 接缝和 Step 8 各 scoped GO，易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0。Step 5 中文手机另为 scoped NO-GO：12/12、23/24、内容洞 0、最终显示洞 1，新增 Omni-160（P2）。** AR／frame／code、两类 codebooks、Slow／Fast 分工、raw→c0 生产者链、参考帧与生成帧、strides 推导和 vocoder 批次已闭合；机制通过不覆盖手机 caption／controls 出首屏的问题。
+**Omni-138 与 Omni-140 关闭：Steps 1–4、6–8 及相邻接缝各 scoped GO，易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0。** 并发／逐请求 KV 边界、abort 回收、no-ACK／`task.cancel` 范围、Slow／Fast 采样次序、参考帧与生成帧、strides 推导和 vocoder 批次已闭合。本 verdict 不覆盖 Step 5：Omni-139 缩窄为 Step 5 内容范围，手机纵向阅读断裂仍由 Omni-160 记录。
 
 | 步／接缝 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
 |---|---:|---|---:|---:|
@@ -10,12 +10,12 @@
 | 2 | 12 | 参考 DAC 把录音切成参考帧；padding 只填满帧，不增加录音。 | 24 | 0 / 0 |
 | 3 | 12 | Slow 读文字和参考 codes，为第一帧选 raw；engine 下一步得到 c0。 | 24 | 0 / 0 |
 | 4（含 Step 4→5 接缝） | 12 | 上一帧 codes 进入下一次 Slow；Slow 采样后，Fast 才重置并补残差 codes。 | 24 | 0 / 0 |
+| 6（含 Step 5→6→7 接缝） | 12 | 每个请求只读自己的 KV；并发不共享另一请求的上下文，abort 要回到 request 起点回收。 | 24 | 0 / 0 |
+| 7（含 Step 7→8 接缝） | 12 | 没有 ACK 不等于可以无限等待；`task.cancel` 只取消本请求范围内的任务。 | 24 | 0 / 0 |
 | 8 | 12 | 两个请求补成一次 vocoder 调用，再各自去掉 padding；同一帧的 codes 和 KV 规则不变。 | 24 | 0 / 0 |
-| 5 | 12 | Slow 的反馈和采样排在 Fast 重置之前；但手机上看完图还要下滚才能读 caption 和步进。 | 23 | 0 / 1 |
 
-- 固定 build **137 页**；协调采用修正后的 `report.json`：**48 stage entries、210 stage states、12 reduced states、48 deep entries、72 phone states，census M:6/S:0/F:0/X:0**。Step 5 中文 390 px 的 controls bottom **1343.875**、caption top **1267.5**、document height **1395**，视口高 **844**。
-- `omni138-audit.log` 的 **40 entries／178 states、M:5** 和 `843.03125 < 844` 已由本轮修正结果取代。修正报告仍有六条 Step 1 精确字符串断言，属 stale 或 mis-scoped，不构成内容洞；其余 **21 条**失败行均归属 Step 5 同一手机纵向根因。
-- 本 verdict 不扩成全章 GO；后续 Omni-139／140／141 提交和活跃 dirty 不继承。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-0750-review/fixed-review.md`。
+- 固定 build **137 页**；协调采用修正后的 `report.json`：**48 stage entries、210 stage states、12 reduced states、48 deep entries、72 phone states**，机制 `M:6/S:0/F:0/X:0`、`failures=[]`、`layoutFailures=[]`，双语 390 px 的 `small=[]`、`overlaps=[]`、`bottomOverflow=[]`。修正前 40-entry 运行另保留 `--step 1`、deep 打开与 stale waitForFunction 超时，不算内容或布局失败。
+- 本 verdict 不扩成全章 GO；后续 Omni-139／141 提交和活跃 dirty 不继承。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-0750-review/fixed-review.md`。
 
 日期：2026-11-27；Omni-138 作者复评：2026-12-14；Omni-139 作者复评：2026-12-15；Omni-140 作者复评：2026-12-15；Omni-141 作者复评：2026-12-15。
 
