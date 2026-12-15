@@ -111,7 +111,7 @@
       L(`Input: ${BENCH_Y_INPUT_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_INPUT_THROUGHPUT} tokens/s.`, `输入：${BENCH_Y_INPUT_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_INPUT_THROUGHPUT} token/s。`),
       L(`Output: ${BENCH_REPORTED_OUTPUT_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_OUTPUT_THROUGHPUT} tokens/s.`, `输出：${BENCH_REPORTED_OUTPUT_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_OUTPUT_THROUGHPUT} token/s。`),
       L(`Total: ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} = ${BENCH_RETURNED_TOKEN_TOTAL}; ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_TOTAL_THROUGHPUT} tokens/s.`, `总数：${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} = ${BENCH_RETURNED_TOKEN_TOTAL}；÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_TOTAL_THROUGHPUT} token/s。`),
-      L(`The four rates go into Ch. 14 Step 7's experiment record.`, `四种速率进入第 14 章第 7 步的实验记录。`),
+      L(`Keep these rates with Ch. 14 Step 7's record schema.`, `按第 14 章第 7 步的记录格式保存这四种速率。`),
     ],
   }];
 
@@ -459,7 +459,7 @@
           {/each}
           <g data-report-handoff data-state={phase >= 5 ? 'ready' : 'waiting'}>
             <rect x="12" y="274" width="276" height="38" rx="7" fill="var(--panel)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="24" y="288" class="small">{phase >= 5 ? `calculate_metrics → Ch. 14 Step 7 ${t('record', '记录')}` : t('REPORT · waiting for four rates', '报告 · 等待四种速率')}</text>
+            <text x="24" y="288" class="small">{phase >= 5 ? `calculate_metrics → Ch. 14 Step 7 ${t('record schema', '记录格式')}` : t('REPORT · waiting for four rates', '报告 · 等待四种速率')}</text>
             <text x="24" y="305" class="mono">{phase >= 5 ? t('4 rates · 4 totals · 2.000 s', '4 种速率 · 4 个合计 · 2.000 s') : 'calculate_metrics'}</text>
           </g>
         {:else}
@@ -491,7 +491,7 @@
           {/each}
           <g data-report-handoff data-state={phase >= 5 ? 'ready' : 'waiting'}>
             <rect x="20" y="440" width="680" height="90" rx="10" fill="var(--panel)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="40" y="464" class="boxtitle">{phase >= 5 ? `REPORT · calculate_metrics → Ch. 14 Step 7 ${t('experiment record', '实验记录')}` : t('REPORT · waiting for four rates', '报告 · 等待四种速率')}</text>
+            <text x="40" y="464" class="boxtitle">{phase >= 5 ? `REPORT · calculate_metrics → Ch. 14 Step 7 ${t('record schema', '记录格式')}` : t('REPORT · waiting for four rates', '报告 · 等待四种速率')}</text>
             {#if phase >= 5}
               <text x="40" y="492" class="mono">{BENCH_REQUEST_THROUGHPUT} req/s · {BENCH_INPUT_THROUGHPUT} input tok/s · {BENCH_OUTPUT_THROUGHPUT} output tok/s · {BENCH_TOTAL_THROUGHPUT} total tok/s</text>
               <text x="40" y="517" class="small">{t('Keep the 2.000 s window and all four totals beside these rates.', '把这些速率与 2.000 s 窗口及四个合计一起保留。')}</text>
@@ -517,7 +517,7 @@
   .mono { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
   .total { font-size: 13px; font-weight: 700; fill: var(--fg); }
   .note { font-size: 13px; fill: var(--fg); }
-  @media (min-width: 601px) { .footnote { font-size: 12px; } }
+  @media (min-width: 601px) { .footnote { font-size: 12px; } figure.viz[data-animation-step='4'] .mono, figure.viz[data-animation-step='4'] .boxtitle, figure.viz[data-animation-step='4'] .footnote { font-size: 13px; } }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
     .label, .small, .note { font-size: 11px; }

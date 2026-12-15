@@ -201,7 +201,7 @@ The per-response latency metric is fixed. The next step uses the same 2.000-seco
 - The top card fixes the denominator at 2.000 s. Step 2 derived that window, including 160 ms of client cleanup after gather. All four responses succeeded, so the fixture has 4/4 successes and no failed rows. Warmup W remains excluded.
 - The account card carries Chapter 39 Step 5's measured numerators: 4 requests, 64 input tokens and 24 server-reported output tokens. Input plus output gives 88 returned tokens.
 - Four blue cards reveal one rate at a time. Every card divides by the same 2.000 s. Request throughput counts completed responses. Input throughput counts prompt tokens, output throughput counts generated tokens, and total throughput counts input plus output.
-- The final card keeps `calculate_metrics` as the producer and hands the four rates, their four totals and the shared window to Ch. 14 Step 7's experiment record. Blue marks calculated report results. The waiting cards and the final handoff do not introduce another measurement.
+- The final card keeps `calculate_metrics` as the producer and points to the record schema explained in Ch. 14 Step 7. The four rates, their four totals and the shared window fit that schema. This chapter does not claim that Ch. 14 already contains this constructed report. Blue marks calculated report results. The waiting cards and the schema reference do not introduce another measurement.
 
 ### Formula
 
@@ -236,4 +236,4 @@ The stage uses server-reported counts, not retokenized text. `output_throughput_
 
 ### Next
 
-The chapter closes with a report a reader can recompute: four rates, four numerators and one window. Ch. 14 Step 7's experiment record is the consumer. A real record also needs the exact setup, request set, per-run results and correctness checks; this constructed example does not supply a real run to record.
+The chapter closes with a report a reader can recompute: four rates, four numerators and one window. Ch. 14 Step 7 supplies the record schema, not a pre-existing copy of this report. A real record also needs the exact setup, request set, per-run results and correctness checks; this constructed example does not supply a real run to record.

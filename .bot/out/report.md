@@ -1,3 +1,18 @@
+## lane k2 · 2026-12-15 04:20 · ML-186 Ch.40 Step 5：报告只引用第 14 章的记录格式
+
+- **起点与范围**：HEAD＝`15d64131`，工作树干净。ML-183／184／185 已推未审，保持原样；direction 的下一 ID ML-209 尚不存在，因此接续上一轮指定的 **ML-186**。只改 Ch.40 Step 5 与它指向 Ch.14 Step 7 的接缝，不改其他章、其他书或 `.bot/memory/`。采用 finding 允许的第二种修法：报告使用第 14 章第 7 步的记录格式，不再声称那里已经接收 A–D 的报告。本章继续 `ready:false`。类型为「修旧」，下一合格 P1 为 ML-188。
+- **单点修复**：舞台 action、桌面和手机末卡、双语 deep、双语 MDX、规划表和生成 transcript 统一为 `record schema／记录格式`。A–D、4/4 成功、排除 warmup、2.000 s、合计 4/64/24/88 和速率 2/32/12/44 仍由同一批构造记录推导，没有新增真实服务器、tokenizer 或性能声明。改动为本章组件、双语 deep、双语出处、规划表、生成 transcript、评分卡和本报告。
+- **独立冷审整改**：general reviewer 按 `sequential: Ch.40 Steps 1–5 + Ch.14 Step 7` 初审内容通过，但英文桌面 17 行文字仅 9.5584375 CSS px，判 NO-GO。只把 Step 5 桌面的 `.mono`、`.boxtitle`、`.footnote` 从 12px 提到 13px 后，同一 reviewer 终审 **GO，12/12、24/24、0 内容洞、0 最终显示洞（DOM）**。R1 为「4 个请求、64 个输入 token、24 个输出 token 和 88 个总 token 都除以 2 秒，就能知道每秒完成多少工作。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **硬门**：build **137 页**；transcript 连跑均 **5 steps、0 flags**，SHA-256 同为 `e298b8530826b6254ef37d1b0a78086da3284ca5f893996e1a3d4b56277d6364`；五步 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；本章英文及 Step 5 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **定向矩阵**：`.bot/out/ml186-review/` 为 **6 个普通入口、36 个逐相状态＋2 个 reduced＋4 个抽屉状态**。英文桌面 direct／previous、中文桌面 direct／previous、中文 390px direct／previous 均经历 0–5 相，四种速率逐个完成后出现记录格式卡；counter、ARIA、构造账、文字重叠、SVG 出界、抽屉焦点与 Escape 返回均通过。英文桌面最低字号从 9.5584375 升至 **10.354973958333334 CSS px**，Step 5 最终显示洞 **0**。Steps 1–4 的同类小字仍是范围外观察，未扩修或核销。
+- **图像与环境边界**：代表图 `.bot/out/ml186-final/ch40-en-desktop-final.png`，同目录有英文桌面与中文 390px 的首末相图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实服务器／tokenizer、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4883 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-186 的 Ch.40 Step 5，把虚假的报告交接改为引用第 14 章第 7 步的记录格式。
+独立 reviewer 初审发现英文桌面小字，修复后终审 GO，12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；36 个普通状态、2 reduced、4 drawer 通过。
+截图 `.bot/out/ml186-final/ch40-en-desktop-final.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一合格 P1 为 ML-188；本地页 `http://localhost:4883/learning-sglang/ml-sys/ch/40-benchmark-report/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-15 03:35 · Omni-143 Ch.13 Step 6：用量化范围表取代含义不明的 GB 柱
 
 - **起点与范围**：HEAD＝`85a922ae`，工作树干净。按 reviewer 指定的下一项取 **Omni-143**，只改 Ch.13 Step 6、Step 10 的 FP8 名称和双语证据边界，不改其他章、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语 MDX、生成 transcript、评分卡和本报告。类型为「修旧」，Omni-143 保持开放，下一合格 P1 为 Omni-144。
