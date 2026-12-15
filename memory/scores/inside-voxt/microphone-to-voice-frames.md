@@ -82,3 +82,10 @@
 - 主图用 `0 dBFS = 满幅（最大刻度）` 和 `−1 dBFS ≈ 0.89 × 满幅` 解释单位，以橙线和同尺度尖峰对比越界与到顶；脚注区分公开默认上限和构造尖峰。深入讲解给出逐样本公式、50 ms 恢复与文件／流式范围。
 - 公开基线 `6d8ed2d` 的 `params.go:30-38,41-56`、`level.go:11-38,125-169,241-268` 和 `dsp_test.go:248-287` 支撑默认上限、逐样本限幅与公开测试边界。
 - 最终 `build`、本章 `transcript`、本步 `readability`、中文步三种宽度手机布局与字号、`deep-check 03`、本章 `zh-check` 和 `git diff --check` 均通过。中英桌面及手机最终截图已打开检查；未跑全站回归或 Voxt 产品测试。
+
+## 2026-12-15 d · Voxt-165 首帧动机、路径与结尾消费者
+
+- 改动：Step 1 先讲「识别模型只读固定小段、helper 切 100 ms」，舞台新增四节点路径 `MICROPHONE → HELPER → 16 kHz SOUND → HISTORY / MODEL COPY`（高亮 helper、you-are-here、脚注指向第 3／6 步）；Step 6 接上路径（副行与输入框标注 16 kHz）；Step 10 结尾补 `model copy → speech service (live stream or a file)` 与 `kept recording (Step 6) → Retry`。双语 aria／deep 同步。Step 1／10 高度加大以容纳新元素。
+- 硬门（dev 4336，`ready:true`）：`npm run build` 137 页；`BOOK=voxt ONLY=3 npm run transcript` 两次同 md5 `d439be75832e32322ac2ef9fc2090dfa`，10 步 0 flag；`BOOK=voxt ONLY=3 npm run mobile` 与 `ONLY=3 STEP=1 LANG=zh` 均 no layout breaks（360/390/430）；`deep-check 3` ok（10 步）；`zh-check 3` ok／all clear；`readability 3` 10 步 0 mechanical problem。
+- 门里修掉：手机路径脚注出 SVG 右界 30–37 px（拆两行）；Step 1 caption R4 19 词／32 字（拆成两句）。
+- 边界：无图像输入，PNG 未目检；真实儿童冷读与真实 Voxt 未跑。Voxt-165 关闭交协调复审。

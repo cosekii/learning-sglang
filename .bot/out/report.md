@@ -19480,3 +19480,17 @@ build 137、双跑 transcript 同 md5 `9554d38e`、readability／deep-check 19�
 临时开启本章跑真硬门后恢复 `ready:false`：transcript 双跑同 md5 `6dc208ae`（4 步 0 flag）、mobile 三宽与 zh Step 4 均 no layout breaks、deep-check `ok (4 steps)`、zh-check `ok / all clear`；`transcript/README.md` 临时增行已回退。
 end-word-audit 手机坐标改到新位置，7/7、report.json 绿，`NEGATIVE=1` 退出 1、6 例失败；证据脚本与截图已 force-add；最终 build 137。
 未跑 PNG 目检（无图像输入）与真实儿童冷读；已推 `origin/tutorials`；下一单元更老的 Voxt-165。
+
+### 2026-12-15 15:36 d · Voxt-165（microphone-to-voice-frames Steps 1／6 与结尾消费者）
+
+- **单元**：按复审指示取更老的开放 P1 **Voxt-165**（`.bot/memory/review.md:2954`）：首帧动机、`microphone→helper→16 kHz PCM→history original／model copy` 的路径、结尾 file／streaming 消费者。本章 `ready:true`，不需临时切换。
+- **改了什么（教程源码）**：(1) Step 1 的 caption／aria／双语 deep 先讲「识别模型只读固定小段」，再讲 helper 切 100 ms；舞台底部画四节点路径 `MICROPHONE → HELPER → 16 kHz SOUND → HISTORY / MODEL COPY`，高亮 HELPER 并标 `you are here`，脚注点明 16 kHz 在第 3 步、两份副本在第 6 步；Step 1 高度 desktop 380→450、phone 590→660，手机脚注拆两行避免出界。(2) Step 6 副行改为 `on the path: helper → 16 kHz → here, two copies`，输入框标注 `16 kHz PCM from the helper (Step 3)`，aria／deep 点明这是路径最后一个框。(3) Step 10 结尾加两行 `model copy → speech service (live stream or a file)`、`kept recording (Step 6) → Retry`，aria／deep 同步；高度 desktop 320→360、phone 340→400。
+- **硬门（dev 4336，ready:true）**：`npm run build` **137 页**；`BOOK=voxt ONLY=3 npm run transcript` 两次同 md5 **`d439be75832e32322ac2ef9fc2090dfa`**、10 步 0 flag；`BOOK=voxt ONLY=3 npm run mobile` 与 `ONLY=3 STEP=1 LANG=zh` 均 **no layout breaks at 360, 390, 430 px**；`BOOK=voxt node scripts/deep-check.mjs 3` → `ok microphone-to-voice-frames (10 steps)`；`BOOK=voxt ONLY=3 BASE=http://localhost:4336/learning-sglang node scripts/zh-check.mjs` → `ok (10 steps)`、`all clear`；`BOOK=voxt ONLY=3 npm run readability` → 10 步 **0 mechanical problem**。
+- **门里修掉的问题**：手机路径脚注原一句出 SVG 右界 **30–37 px**，拆成两行后通过；Step 1 caption 首次写 19 词／32 字触发 R4，拆成两句（EN 8＋11 词、ZH 两句均 ≤25 字）后 readability 全绿。
+- **边界**：本模型无图像输入，PNG 未目检；真实儿童冷读与真实 Voxt 未跑。Voxt-165 是否关闭交协调复审。
+- **下一单元**：同章更老的开放 P1 **Voxt-166**（microphone-to-voice-frames Steps 1–3 教学顺序与真实处理链相反）。
+
+**本轮总结（≤5 行）**：d 做 Voxt-165：第 3 章第 1 步先讲「识别模型只读固定小段、helper 切 100 ms」，舞台画 `MICROPHONE → HELPER → 16 kHz → HISTORY / MODEL COPY` 并标 you-are-here；第 6 步接上路径、第 10 步补 live/file 与 Retry 两个消费者。
+门里修掉手机路径脚注出界（拆两行）与 Step 1 caption 的 R4（拆成两句）；双语 caption／aria／deep 同步。
+硬门：build 137；transcript 双跑同 md5 `d439be75…`（10 步 0 flag）；mobile 三宽与 zh Step 1 no layout breaks；deep-check ok (10 steps)；zh-check ok／all clear；readability 0 mechanical problem。
+未跑 PNG 目检（无图像输入）与真实儿童冷读；已推教程源码与 transcript 同提交；下一单元同章更老的 Voxt-166。
