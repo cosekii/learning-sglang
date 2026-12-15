@@ -84,8 +84,8 @@
     phoneTitleZh: '从 13 个增至 19 个',
   }, {
     scene: 'prompt',
-    caption: 'The next prompt keeps 19 characters and adds a cut note. The LLM then reads the new question.',
-    captionZh: '下一次 prompt 保留 19 个字符，并加裁切说明。LLM 再读取新问题。',
+    caption: 'The next prompt keeps 19 characters and adds a cut note. Which settings start here, next reply, or after restart?',
+    captionZh: '下一次 prompt 保留 19 个字符，并加裁切说明。哪些设置从这里、下一回答或重启生效？',
     title: 'Build the next prompt from repaired history',
     titleZh: '用修复后的历史生成下一次 prompt',
     phoneTitle: 'The LLM reads the repair',
@@ -130,7 +130,7 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'position' || cur.scene === 'cut' ? 360 : 350) : cur.scene === 'prompt' ? 650 : cur.scene === 'cut' || cur.scene === 'recut' ? 610 : 570);
+  const H = $derived(phone ? (cur.scene === 'prompt' ? 400 : cur.scene === 'position' || cur.scene === 'cut' ? 360 : 350) : cur.scene === 'prompt' ? 650 : cur.scene === 'cut' || cur.scene === 'recut' ? 610 : 570);
   const delivered = $derived(cur.scene === 'position' && phase < 3 ? null : HISTORY_DELIVERED_MS);
   const heard = $derived(cur.scene === 'prompt' ? HISTORY_LATE_HEARD_MS : cur.scene === 'recut' ? (phase >= 1 ? HISTORY_LATE_HEARD_MS : HISTORY_INITIAL_HEARD_MS) : cur.scene === 'cut' || (cur.scene === 'route' && phase >= 4) ? HISTORY_INITIAL_HEARD_MS : null);
   const positionReady = $derived(delivered !== null || heard !== null);
@@ -379,10 +379,11 @@
         </g>
         <text x="500" y="488" text-anchor="middle" class="result">{phase >= 6 ? t('LLM reads this prompt', 'LLM 读取这份 prompt') : t('prompt assembly in progress', 'prompt 正在生成')}</text>
 
-        <g data-final-recap={phase >= 6} opacity={phase >= 6 ? 1 : 0} visibility={phase >= 6 ? 'visible' : 'hidden'}>
+        <g data-final-recap={phase >= 6} data-settings-question={phase >= 6} opacity={phase >= 6 ? 1 : 0} visibility={phase >= 6 ? 'visible' : 'hidden'}>
           <rect x="30" y="546" width="660" height="74" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="360" y="572" text-anchor="middle" class="small strong">item_1 → turn 1 · H 1,600 → 2,100 · text_end 13 → 19</text>
-          <text x="360" y="599" text-anchor="middle" class="small">{t('repaired assistant + cut note + new question → LLM', '修复后的 assistant + 裁切说明 + 新问题 → LLM')}</text>
+          <text x="360" y="567" text-anchor="middle" class="small strong">item_1 → turn 1 · H 1,600 → 2,100 · text_end 13 → 19 · prompt → LLM</text>
+          <text x="360" y="590" text-anchor="middle" class="small">{t('Candidates: instructions = system text · temperature = random text-piece choices', '候选设置：instructions = system 说明 · temperature = 随机选择文本片段')}</text>
+          <text x="360" y="613" text-anchor="middle" class="small strong">{t('max_new_tokens_per_unit = new-text limit · this prompt, next reply, or restart? Ch. 18 Step 1.', 'max_new_tokens_per_unit = 新文本上限 · 这次 prompt、下一回答还是重启？Ch. 18 Step 1。')}</text>
         </g>
         <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Constructed prompt · the exact cut note comes from dialog.py:95', '构造 prompt · 裁切说明原文来自 dialog.py:95')}</text>
       {:else if cur.scene === 'position'}
@@ -526,9 +527,12 @@
           <rect x="18" y="260" width="264" height="24" rx="6" fill="var(--bg)" stroke={phase === 5 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 ? 3 : 1} />
           <text x="28" y="277" class="small">user: {phase >= 5 ? HISTORY_NEXT_USER_TEXT : t('pending', '等待')}</text>
         </g>
-        <text data-position-ready={phase >= 2} data-old-publication-open={oldPublicationOpen} x="150" y="306" text-anchor="middle" class="small">{phase >= 2 ? t('check passes · turn starts · updates closed', '检查通过 · turn 开始 · heard 更新关闭') : t('known(D) OR known(H) · updates open', '检查 D/H · heard 更新开放')}</text>
-        <g data-final-recap={phase >= 6} opacity={phase >= 6 ? 1 : 0} visibility={phase >= 6 ? 'visible' : 'hidden'}>
-          <text x="150" y="324" text-anchor="middle" class="small strong">{t('LLM reads', 'LLM 读取')} · item_1 → turn 1 · 13 → 19</text>
+        <text data-position-ready={phase >= 2} data-old-publication-open={oldPublicationOpen} x="150" y="306" text-anchor="middle" class="small">{phase >= 6 ? t('prompt → LLM · item_1 → turn 1 · text_end 13→19', 'prompt → LLM · item_1 → turn 1 · text_end 13→19') : phase >= 2 ? t('check passes · turn starts · updates closed', '检查通过 · turn 开始 · heard 更新关闭') : t('known(D) OR known(H) · updates open', '检查 D/H · heard 更新开放')}</text>
+        <g data-final-recap={phase >= 6} data-settings-question={phase >= 6} opacity={phase >= 6 ? 1 : 0} visibility={phase >= 6 ? 'visible' : 'hidden'}>
+          <text x="150" y="322" text-anchor="middle" class="small">{t('instructions = system text', 'instructions = system 说明')}</text>
+          <text x="150" y="339" text-anchor="middle" class="small">{t('temperature = random text-piece choices', 'temperature = 随机选择文本片段')}</text>
+          <text x="150" y="356" text-anchor="middle" class="small">max_new_tokens_per_unit = {t('new-text limit', '新文本上限')}</text>
+          <text x="150" y="374" text-anchor="middle" class="small strong">{t('This prompt, next reply, or restart? Ch. 18 Step 1.', '这次 prompt、下一回答还是重启？Ch. 18 Step 1。')}</text>
         </g>
         <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t('Exact cut note: dialog.py:95', '裁切说明原文：dialog.py:95')}</text>
       {/if}

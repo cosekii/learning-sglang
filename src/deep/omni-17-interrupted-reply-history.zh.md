@@ -219,6 +219,7 @@ $$\Delta=19-13=6\text{ characters}$$
 - prompt 保持消息顺序：system、较早的用户 `Count for me.`、assistant `One two three four.…`、最新用户 `wait, what?`。这里的打断来自 `response.cancel` 控制，所以没有用户 `stop` 行。
 - assistant 的省略号只属于交给 LLM 的 prompt，不属于存储历史文本。裁切说明原文并入已有第一条 system 消息，不是独立的 system 行。
 - 末相把 LLM 标为消费者，回收 item 路由、两个位置、13→19 重算和完整 prompt。不声称生成了模型回答，也不声称测得延迟。
+- 下一次 prompt 旁列出三个构造的候选设置：`instructions` 是 system 说明，`temperature` 控制选择 token（一小段文本）时的随机程度，`max_new_tokens_per_unit` 限制新 token 数。收尾问哪些从这次 prompt、下一回答或重启后生效。这些候选不会改写修复历史，也不表示本章已经应用了更新。
 
 ### 公式
 
@@ -259,6 +260,6 @@ $$A_{\mathrm{prompt}}=\texttt{One two three four.…}$$
 
 ### 接下来
 
-本章在这里收束。判断规则是：按 item 路由，在可用边界裁切，让后来的证据在交付上限内重算，再用最新修复历史生成下一次 prompt。
+历史修复在这里收束。判断规则是：按 item 路由，在可用边界裁切，让后来的证据在交付上限内重算，再用最新修复历史生成下一次 prompt。Ch. 18 Step 1 把台上三个候选设置带进新的构造 session，逐项说明由哪个消费者读取。
 
 来源：`sglang_omni/models/streaming_cascade/dialog.py:94-158,664-675,982-1002,1090-1100,1126-1131`；`sglang_omni/serve/realtime/session_bridge.py:535-556`；`tests/unit_test/models/test_streaming_cascade.py:675-730,861-913`。

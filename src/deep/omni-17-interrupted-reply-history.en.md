@@ -217,6 +217,7 @@ Sources: `sglang_omni/models/streaming_cascade/dialog.py:462-480,568-579,943-969
 - The prompt preserves message order: system, earlier user `Count for me.`, assistant `One two three four.…`, latest user `wait, what?`. The interruption was the `response.cancel` control, so there is no user `stop` row.
 - The assistant's ellipsis belongs to the LLM-facing prompt, not the stored history text. The exact cut note joins the existing first system message. It is not a separate system row.
 - The final frame names the LLM as the consumer and recaps the route, both positions, the 13-to-19 recut and the completed prompt. No model-generated answer or latency is claimed.
+- Beside that next prompt, the closing panel lists three constructed candidate settings: `instructions` is system text, `temperature` controls randomness when choosing tokens (small pieces of text), and `max_new_tokens_per_unit` limits new tokens. It asks which would apply to this prompt, which to the next reply and which only after a restart. These candidates do not alter the repaired history or claim that this chapter applied an update.
 
 ### Formula
 
@@ -257,6 +258,6 @@ A known item whose reply is no longer truncatable is ignored without changing hi
 
 ### Next
 
-This closes the chapter. The decision rule is: route by item, cut at an available boundary, let later evidence recut up to the delivery bound, and build the next prompt from the latest repaired history.
+This closes the history repair. The decision rule is: route by item, cut at an available boundary, let later evidence recut up to the delivery bound, and build the next prompt from the latest repaired history. Ch. 18 Step 1 takes the three visible candidate settings into a new constructed session and answers which consumer reads each one.
 
 Sources: `sglang_omni/models/streaming_cascade/dialog.py:94-158,664-675,982-1002,1090-1100,1126-1131`; `sglang_omni/serve/realtime/session_bridge.py:535-556`; `tests/unit_test/models/test_streaming_cascade.py:675-730,861-913`.
