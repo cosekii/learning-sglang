@@ -275,44 +275,60 @@ Step 7 repacks the same requests into twice as many microbatches and counts the 
 
 Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.3, `course-material/ch/part3/第4章_横向扩展.md:159-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
-## Step 7 · More microbatches, more hand-offs
+## Step 7 · Smaller batches: less bubble, more hand-offs
 
-**One sentence.** Splitting the same requests into eight microbatches doubles boundary deliveries and halves the work per delivery.
+**One sentence.** Eight half-size microbatches halve the ideal bubble time while doubling fixed hand-offs, with the same total request work.
 
 ### On the stage
 
-- Each blue box is one microbatch of request work, not a time slot or an individual compute cell. The top row has request-group microbatches A, B, C and D. The second row splits each into two, so A1 + A2 holds A's original request work. Both rows have the same total width, which represents the same total request work.
-- One hand-off is one activation delivery across the S0→S1 boundary. Each microbatch has one downward arrow, so four microbatches make four deliveries and eight make eight.
-- The count changes from four to eight hand-offs, while work per hand-off becomes one half.
-- Smaller compute jobs may use the GPU less efficiently. The added scheduling and communication waits are not timed.
+- A row is one request's matrix work. The constructed activation size is 1 MB per row; this is a teaching input, not a measured tensor. Blue boxes are microbatches, and grey bars are bubble time.
+- The first row has four microbatches with eight rows each. The second splits A into A1 + A2 and does the same for B, C and D. Each smaller microbatch has four rows. Both choices therefore have `4×8 = 8×4 = 32` rows per stage.
+- One hand-off delivers one microbatch's boundary activations from S0 to S1. Four original hand-offs carry 8 MB each; eight smaller hand-offs carry 4 MB each. Both totals are 32 MB, so splitting does not reduce the constructed activation payload.
+- The benefit appears next. The original schedule has 2t of bubble time and a 5t ideal makespan. Each smaller job takes t/2, so its two bubble cells total 1t and its nine half-size slots make 4.5t. Desktop bars use one shared scale, 50 px = 1t. Phones show the same arithmetic without the bars.
+- Both schedules have 8t of useful computation. The ideal makespan falls by 0.5t and ideal bubble time falls by 1t.
+- The cost appears last. Matrix work per job falls from eight rows to four, while fixed hand-offs rise from four to eight. Desktop writes the total model as `5t + 4c` against `4.5t + 8c`; phones show the fixed-cost increase from 4c to 8c. Here c is the fixed scheduling and hand-off cost per microbatch. Smaller jobs may use the GPU less efficiently. Neither c nor real latency is measured.
 
 ### Formula and symbols
 
-$$N=M(P-1),\qquad w=\frac{W}{M}$$
+$$R=Mr,\qquad B=Mra,\qquad N=M(P-1)$$
+
+$$U=MP\tau,\qquad T=(M+P-1)\tau,\qquad I=P(P-1)\tau,\qquad C_{\mathrm{model}}=T+Nc$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $M$ | Microbatch count | Four, then eight |
-| $P$ | PP stages | Two, so there is one boundary |
-| $N$ | Boundary deliveries | One per microbatch per boundary |
-| $W$ | Total request work | Held fixed between the two rows |
-| $w$ | Request work per delivery | $W/M$ |
+| $P$ | PP stages | Two from Step 1 |
+| $r$ | Matrix rows per microbatch | Eight, then four |
+| $R$ | Rows per stage | Held at $Mr=32$ |
+| $a$ | Constructed activation bytes per row | 1 MB per row, not a measurement |
+| $B$ | Activation payload across the S0→S1 boundary | $Mra=32$ MB in both cases |
+| $N$ | Fixed hand-offs | One per microbatch across one boundary |
+| $\tau$ | Stage time per microbatch | $t$ originally, $t/2$ after splitting |
+| $t$ | Original microbatch's stage time | The same constructed unit used in Step 5 |
+| $U$ | Useful compute across both stages | $MP\tau=8t$ in both cases |
+| $T$ | Ideal whole-batch makespan | $(M+P-1)\tau$ |
+| $I$ | Ideal bubble time across both stage rows | Two cells times $\tau$ when $P=2$ |
+| $c$ | Fixed scheduling and hand-off cost per microbatch | Constructed unit, not measured |
+| $C_{\mathrm{model}}$ | Makespan plus fixed hand-off cost | A teaching model, not a latency prediction |
 
 ### The numbers on the stage
 
-$$N_4=4(2-1)=4,\qquad N_8=8(2-1)=8$$
+- Original: $M=4$, $r=8$, $\tau=t$, $N=4$, $ra=8$ MB. Therefore $T=5t$, $I=2t$ and $C_{\mathrm{model}}=5t+4c$.
+- Half-size: $M=8$, $r=4$, $\tau=t/2$, $N=8$, $ra=4$ MB. Therefore $T=9\times t/2=4.5t$, $I=2\times t/2=t$ and $C_{\mathrm{model}}=4.5t+8c$.
 
-$$w_4=\frac{W}{4},\qquad w_8=\frac{W}{8}=\frac{w_4}{2}$$
+For both cases, $R=32$ rows per stage, $B=32$ MB and $U=8t$. Across both stages, that is `2×32 = 64` row computations. The original useful computation is `4 microbatches × 2 stages × t = 8t`; the smaller one is `8 × 2 × t/2 = 8t`.
 
-The delivery count doubles, but the total request work does not change. The figure makes no claim about the size of an activation in bytes.
+### Derived · not drawn
+
+The smaller choice has the lower total in this cost model only when $4.5t+8c<5t+4c$, which means $c<t/8$. If $c>t/8$, the original choice has the lower modeled total. No value of c is measured here, so the figure does not declare a real winner. It also assumes that halving the rows halves $\tau$ exactly. Reduced GPU efficiency can invalidate that ideal scaling.
 
 ### Background
 
-Microbatches are not automatically better when they are smaller. More microbatches create more scheduling and communication events, and each compute job may become too small to use the GPU well. The best microbatch size depends on the model, hardware and workload; this chapter does not choose one.
+This is the benefit-and-cost comparison requested by the course: overlap can reduce bubbles, but more scheduling and communication events can add waiting, and each matrix operation has less parallel work. The 32 rows, 1 MB row size and c are constructed accounting inputs. They are not SGLang defaults, activation measurements or benchmark results.
 
 ### Next
 
-Step 8 separates existing prefill chunks from future decode tokens and closes the chapter's scope.
+Step 8 asks which work already exists and can become a microbatch: existing requests or prompt chunks, not future decode tokens. Its closing line carries this step's bubble-versus-hand-off trade-off into those examples.
 
 Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html) §5.3, `course-material/ch/part3/第4章_横向扩展.md:159-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
@@ -325,7 +341,7 @@ Sources: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang
 - The decode panel is a new constructed example with one request. Token t1 can advance through S0 and S1. Token t2 is still a question mark because it has not been generated, so it cannot become a microbatch.
 - The prefill panel is another new constructed example with one existing prompt. Each existing chunk is one microbatch. Its four chunks, p1 through p4, already exist and can follow the same five-slot schedule as Step 4.
 - Blue marks available work. A question mark marks the ungenerated future token; it is not a grey idle cell. Grey dots in the prefill grid are the fill and drain idle cells, which are the remaining bubbles.
-- The closing lines keep three facts together: PP splits layers, microbatches overlap existing work, and fill and drain bubbles remain.
+- The closing lines keep PP's layer split and existing-work overlap beside Step 7's trade-off: bubbles remain, while smaller chunks cut ideal bubble time but add hand-offs. Phones use one compact trade-off line. No new chunk size, byte total or measured latency is assigned to p1–p4.
 - This is the chapter's closing scope. It does not leave a follow-up question or claim lower latency for one request's decode token.
 
 ### Formula and symbols

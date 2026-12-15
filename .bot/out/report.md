@@ -1,3 +1,18 @@
+## lane k2 · 2026-12-14 20:45 · ML-181 Ch.30 Steps 7／8：同工作量下比较气泡收益与交接代价
+
+- **起点与范围**：HEAD＝`51ed0016`，工作树干净。ML-179／180 已推送但尚未协调复审，保持原样；本轮按 direction 取下一项最老开放 P1 **ML-181 / Ch.30 Steps 7、8 与 Step 7→8 接缝**，不改其他步、其他书或 `.bot/memory/`。改动为本章组件、共享数字、双语 deep、双语出处、生成 transcript、评分卡、定向审计和本报告。类型为「修旧」，ML-181 保持开放，下一单元 ML-182。
+- **同工作量对照**：Step 7 用四个 8 行 microbatch 对照八个 4 行 microbatch，均为每段 32 行。构造激活按每行 1 MB 计算，原方案每次交接 8 MB、共 32 MB，小份每次 4 MB、共 32 MB。有效计算均为 8t；理想气泡从 2t 减到 1t，整批 makespan 从 5t 减到 4.5t。代价同时上台：每份矩阵行数 8→4，固定交接成本 4c→8c。桌面柱共用 50 px = 1t，手机保留同一算式。双语 deep 给出 `5t+4c` 与 `4.5t+8c`，并在图外推导 `c<t/8` 才让小份方案在该模型中更低；没有实测延迟或真实赢家。Step 8 收尾沿用同一权衡，不新增 p1–p4 的字节或延迟数字。
+- **独立冷审**：general reviewer 独立重算全部数值，并实查英文桌面、中文 390 px 的 Step 7 中间相与末相及 Step 7→8 接缝，终审 **GO**。两步均为易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 为「同样工作拆成八小份后，GPU 等得更少，但每份矩阵工作更少，还要各自交接一次；总工作不变」。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml181-audit/report.json` 为 **38 entries、110 stage states（含 6 reduced）、16 drawer states、72/72 机制相变、failures=[]**，M=2／S=0／F=0／X=0。覆盖英中桌面、英中 360／390／430、direct、前步进入、reduced motion 和双语抽屉，逐相核对行数、激活、同尺柱、成本、ARIA、文字几何、手机纵向预算与焦点管理。最低可见 SVG 字 **11.298437499999999 CSS px**，手机 controls 最大底边 **843.4375 < 844**。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `1190bce92db7d5c967422c3d2b9d3998e1761dbcb8dd568e9673986c034026f4`；本章英文及 Steps 7／8 中文 360／390／430 px mobile 均 **no layout breaks**；两步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml181-audit/s7-zh-390-direct-p3.png`，同目录有英文桌面与中文 390 px 全相位、reduced 和 drawer 图。当前模型和独立 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci`，package 文件未变。检查使用本树 4878 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-181 的 Ch.30 Steps 7／8，同屏比较 `2t→1t` 气泡收益与 `8→4` 行、`4c→8c` 固定成本，保持 32 行和 32 MB 总账不变。
+独立 reviewer 终审 GO，两步均 12/12、24/24、0＋0 洞；finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；38 组入口、110 组舞台、16 组 drawer 与 72/72 相变零失败。
+截图 `.bot/out/ml181-audit/s7-zh-390-direct-p3.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`，下一单元 ML-182；本地页 `http://localhost:4878/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=7`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-14 20:35 · Omni-136 follow-up：英文 caption 的 R4 硬门
 
 - **根因与单点修复**：协调复审发现新英文首句 **18 words**，R4 上限为 15。首轮在重生成 transcript 前跑了 readability，检查读的是旧 caption，因此误记通过。本轮只把首句缩为 `Constructed lower bound: 80.9 − 80 = 0.9 GB over; two-GPU default does not fit.`（**15 words**），舞台首行、完整回指、held-back 账和中文 caption 均未改。

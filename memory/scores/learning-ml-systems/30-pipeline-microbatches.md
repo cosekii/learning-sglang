@@ -1,5 +1,20 @@
 # 第 30 章评分卡 · Two stages, four microbatches
 
+## 2026-12-14 作者复核 · ML-181 Steps 7／8 与 Step 7→8 接缝
+
+**ML-181 保持开放；本节是作者材料，不转成协调 verdict。** 独立 reviewer 对 Steps 7、8 及接缝均为 scoped GO。
+
+| 范围 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| Step 7 | 12 | 同样工作拆成八小份后，GPU 等得更少，但每份矩阵工作更少，还要各自交接一次；总工作不变。 | 24 | 0 / 0 | GO |
+| Step 8 与 Step 7→8 接缝 | 12 | 已有 prompt 分块可以减少气泡时间，但分块越多，交接也越多；未来 token 不能凑组。 | 24 | 0 / 0 | GO |
+
+- Step 7 同屏演出收益与代价：`4×8 = 8×4 = 32` 行／段，激活均为 `4×8 MB = 8×4 MB = 32 MB`，有效计算均为 8t；理想气泡从 2t 减到 1t，整批 makespan 从 5t 减到 4.5t。每份矩阵行数从 8 减到 4，固定交接成本从 4c 增到 8c。桌面柱共用 50 px = 1t，手机保留同一算式。行数、字节和 c 都是构造账，未测延迟，也不宣布真实赢家。
+- 双语 deep 推导 `5t+4c` 与 `4.5t+8c`，并在图外说明小份方案只在 `c<t/8` 时降低该模型的总成本；GPU 利用率下降可能破坏理想的耗时减半。Step 8 收尾沿用同一权衡，不给 p1–p4 新增字节或延迟数字。
+- 定向矩阵 `.bot/out/ml181-audit/report.json` 为 **38 entries、110 stage states（含 6 reduced）、16 drawer states、72/72 机制相变、failures=[]**，M=2／S=0／F=0／X=0。最低可见 SVG 字 **11.298437499999999 CSS px**，手机 controls 最大底边 **843.4375 < 844**。
+- 固定 build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `1190bce92db7d5c967422c3d2b9d3998e1761dbcb8dd568e9673986c034026f4`；本章英文及 Steps 7／8 中文 360／390／430 px mobile 均 **no layout breaks**；两步 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- 独立 reviewer 终审 **GO**，两步均 **12/12、24/24、0＋0 洞**，并独立重算行数、字节、8t、气泡、makespan 和固定成本。真人儿童冷读、真实模型／GPU／部署与辅助技术验证未运行；当前模型和 reviewer 均未读取 PNG，未声称视觉通过。
+
 ## 2026-12-14 协调固定复审 `e0ca06d17f2c` · Step 8 与 Steps 2／5 分母解释
 
 **ML-198／ML-178 关闭；两个范围分别 scoped GO，不互相替代，也不扩成其他步或全章 verdict。** Step 8 及 Step 7→8→9 接缝为一组；Steps 2／5 的 20%／25% 分母解释为另一组。

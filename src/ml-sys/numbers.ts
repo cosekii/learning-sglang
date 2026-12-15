@@ -1503,11 +1503,34 @@ export const PP_IMBALANCE = {
   unequalIdle: 4,
 };
 export const PP_PREFILL_CHUNKS = ['p1', 'p2', 'p3', 'p4'];
+const PP_SPLIT_FACTOR = 2;
+const PP_ROWS_PER_ORIGINAL = 8;
+const PP_ACTIVATION_MB_PER_ROW = 1;
+const PP_ORIGINAL_STAGE_TIME = 1;
+const PP_SMALLER_GROUPS = PP_MICROBATCH_COUNT * PP_SPLIT_FACTOR;
+const PP_BUBBLE_CELLS = PP_EXAMPLE.stageCount * (PP_EXAMPLE.stageCount - 1);
 export const PP_HANDOFFS = {
   originalGroups: PP_MICROBATCH_COUNT,
-  smallerGroups: PP_MICROBATCH_COUNT * 2,
+  smallerGroups: PP_SMALLER_GROUPS,
+  splitFactor: PP_SPLIT_FACTOR,
+  rowsPerOriginal: PP_ROWS_PER_ORIGINAL,
+  rowsPerSmaller: PP_ROWS_PER_ORIGINAL / PP_SPLIT_FACTOR,
+  rowsPerStage: PP_MICROBATCH_COUNT * PP_ROWS_PER_ORIGINAL,
+  matrixRows: PP_MICROBATCH_COUNT * PP_ROWS_PER_ORIGINAL * PP_EXAMPLE.stageCount,
+  activationMbPerRow: PP_ACTIVATION_MB_PER_ROW,
+  originalActivationMb: PP_ROWS_PER_ORIGINAL * PP_ACTIVATION_MB_PER_ROW,
+  smallerActivationMb: (PP_ROWS_PER_ORIGINAL / PP_SPLIT_FACTOR) * PP_ACTIVATION_MB_PER_ROW,
+  totalActivationMb: PP_MICROBATCH_COUNT * PP_ROWS_PER_ORIGINAL * PP_ACTIVATION_MB_PER_ROW,
   originalDeliveries: PP_MICROBATCH_COUNT * (PP_EXAMPLE.stageCount - 1),
-  smallerDeliveries: PP_MICROBATCH_COUNT * 2 * (PP_EXAMPLE.stageCount - 1),
+  smallerDeliveries: PP_SMALLER_GROUPS * (PP_EXAMPLE.stageCount - 1),
+  originalStageTime: PP_ORIGINAL_STAGE_TIME,
+  smallerStageTime: PP_ORIGINAL_STAGE_TIME / PP_SPLIT_FACTOR,
+  bubbleCells: PP_BUBBLE_CELLS,
+  originalBubbleTime: PP_BUBBLE_CELLS * PP_ORIGINAL_STAGE_TIME,
+  smallerBubbleTime: PP_BUBBLE_CELLS * (PP_ORIGINAL_STAGE_TIME / PP_SPLIT_FACTOR),
+  originalMakespan: PP_PIPELINE_SLOTS * PP_ORIGINAL_STAGE_TIME,
+  smallerMakespan: (PP_SMALLER_GROUPS + PP_EXAMPLE.stageCount - 1) * (PP_ORIGINAL_STAGE_TIME / PP_SPLIT_FACTOR),
+  usefulComputeTime: PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount * PP_ORIGINAL_STAGE_TIME,
 };
 if (PP_COUNTS.layers !== 8 || PP_COUNTS.singleGroupJobs !== 2 || PP_COUNTS.singleGroupCapacity !== 4 || PP_COUNTS.singleGroupIdle !== 2) {
   throw new Error('Single-group pipeline arithmetic drifted');
@@ -1524,8 +1547,17 @@ if (PP_COUNTS.ppLoopSize !== 2 || PP_EXAMPLE.decodeBatches.length !== 2 || PP_EX
 if (PP_IMBALANCE.equalUseful + PP_IMBALANCE.equalIdle !== PP_IMBALANCE.equalCapacity || PP_IMBALANCE.unequalUseful + PP_IMBALANCE.unequalIdle !== PP_IMBALANCE.unequalCapacity) {
   throw new Error('Pipeline imbalance accounting drifted');
 }
-if (PP_HANDOFFS.smallerDeliveries !== PP_HANDOFFS.originalDeliveries * 2) {
-  throw new Error('Pipeline hand-off count drifted');
+if (PP_HANDOFFS.smallerDeliveries !== PP_HANDOFFS.originalDeliveries * PP_HANDOFFS.splitFactor
+  || PP_HANDOFFS.rowsPerStage !== PP_HANDOFFS.smallerGroups * PP_HANDOFFS.rowsPerSmaller
+  || PP_HANDOFFS.matrixRows !== 64
+  || PP_HANDOFFS.totalActivationMb !== PP_HANDOFFS.smallerGroups * PP_HANDOFFS.smallerActivationMb
+  || PP_HANDOFFS.totalActivationMb !== 32
+  || PP_HANDOFFS.originalMakespan !== 5
+  || PP_HANDOFFS.smallerMakespan !== 4.5
+  || PP_HANDOFFS.originalBubbleTime !== 2
+  || PP_HANDOFFS.smallerBubbleTime !== 1
+  || PP_HANDOFFS.usefulComputeTime !== PP_HANDOFFS.smallerGroups * PP_EXAMPLE.stageCount * PP_HANDOFFS.smallerStageTime) {
+  throw new Error('Pipeline microbatch trade-off arithmetic drifted');
 }
 if (PP_PREFILL_CHUNKS.length !== 4) {
   throw new Error('Pipeline prefill example drifted');
