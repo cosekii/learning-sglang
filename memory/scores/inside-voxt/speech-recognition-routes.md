@@ -63,3 +63,12 @@
 - **同对象矩阵**：`.bot/out/voxt04-us35-audit.mjs`（SHA-256 `7dbe2bec4a2285d7194d1ccb3e43c73136cbd7dba9ee66d565937c94651fd0fb`）覆盖英中桌面、中文 390 px × 直开／前一步进入 × Steps 3／5，共 **12 组 × 5 个机制相位**，并先取 Step 4 末相做柱表对照；`failures=0`。断言包括：草稿槽每相恰好 1 个、四相中心不变、末相带句号且框标签为 FINAL、没有第二张最终卡；Step 5 第 0 相 81 柱与 Step 4 末相逐柱 x／y 相同、每块柱数相同；两份文字分居两行、再下移到合并条、末相出现 `+1 space`。所有 5 个相位都检查 **0 文字重叠、0 SVG 出界**，最低可见字号 **11 CSS px**。报告 `report.json` SHA-256 `401cc54e7c0f841afb1b20dc4146885614cef6bb12d42c87b71dda7e571f1b95`。
 - **有图像输入的冷读**：本写作模型仍不能读图，改用本机 Ollama `qwen2.5vl:7b`（temperature 0）读 Steps 3／5 的英中桌面与中文手机 p2／p4 截图；原始问答在 `.bot/out/voxt04-us35-audit/coldread.json`，脚本 `.bot/out/voxt04-vlm-coldread.mjs`。它复述 Step 3「同一个框里的文字从 Good mor 换成 Good morning.，边框转橙、角标 SEND 2 → FINISH」；Step 5 中文桌面复述「两份文字 Good 和 morning. 合进合并框，中间多一个空格」。据此给两步 **R6 2/2、#4 2/2、#5 2/2**；R1–R5 按文本仍各 10/10，原十二项各 24/24。边界：这不是儿童或独立真人冷读，手机 Step 3 的答案把灰色 `FINISH` 误认成红色，颜色语义按桌面答案与设计变量核对；不写成人类视觉验收。
 - **机械门**：`npm run build -- --config .bot/out/astro-d25.mjs` **105 页**；`BOOK=voxt ONLY=4 transcript` 8 步、无 flag，SHA-256 `5c0a2c8b94f5683f2e962a3437455b926fdb9423e44819b63915494f72b3ec88`；`readability` Steps 3／5 各 0 机械问题；`deep-check 04` 8 步；`zh-check` all clear；`ONLY=4 mobile` 与中文 Step 3／5 字号门三宽度 no layout breaks；Steps 3／5 的 drawer 矩阵无横溢。未跑全站回归、真实 Voxt、模型或音频。
+
+## 2026-12-15 协调固定复审 · `720c9aba`（Voxt-04 rev4 split／join）
+
+**Steps 3／4／5 与 Step 2→3→4→5→6 接缝各 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。** split／join 的同对象机制和 rev4 清空 join 中相残留文字已通过；Voxt-04 保持开放，新增 **Voxt-206（P1）** 只记录三步中文手机的纵向阅读断裂，不扩全章。
+
+- Step 3 一个持久草稿槽原位完成 `Good → Good mor → Good morning → Good morning.`；Step 4 的 81 柱切分与 Step 5 共用坐标，两份文字由各自波形原位产生，再合进同一合并条。join 中相不再把旧文字和新文字同时留在合并位置。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 全过。transcript 两次均 **8 steps、0 flags**，SHA-256 同为 `9658d2d59fd49a5ca6d24649bfabd991c486ecefc6d1fb7a669308bb64e5e2ad`。
+- 协调审计 **40 cases、failures=0**；16/16 transition samples 零文字重叠，84 条几何记录另存。零机制失败不等于手机布局通过：中文 390×844 下 Step 3 controls bottom **1061.625**，Steps 4／5 均 **1120.4375**；Step 4 caption top **922.265625**、document height **1204**。主线程实读中文手机终相图，步进控制落到 caption 后方且首屏不可见。
+- 证据 `state/coord-1215-1140-review/voxt04-geometry.json`、`voxt04-coord/`、`voxt-transcript-run3.log`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／模型／音频／辅助技术验证未运行。

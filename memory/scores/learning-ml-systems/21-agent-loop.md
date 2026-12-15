@@ -11,3 +11,12 @@
 | 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞（DOM） |
 |---|---:|---|---:|---:|---:|
 | 6 | 12 | worker 补两格让每行有 12 格，两张 mask 分别告诉模型读什么、训练学什么；两个互不需要结果的工具可以一起等。 | 24 | 0 | 0 |
+
+## 2026-12-15 协调固定复审 · `306bcf4e`
+
+**ML-185 的章间内容接缝关闭；Step 6 与 Step 5→6→Ch.22 Step 1 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。** 新增 **ML-209（P1）** 只记录中文手机纵向阅读断裂，不扩全章。
+
+- Ch.21 末与 Ch.22 首现在共用 r3 的 `add(2,3) · 120 ms` 和 `multiply(4,5) · 80 ms`；串行 `200 ms` 与理想并行 `120 ms` 回答同一问题。保留补格、两种 mask、两个消费者及 `[2,12]` batch 的既有边界。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 全过。transcript 两次均 **6 steps、0 flags**，SHA-256 同为 `9340ba44ae352d30b453710bab8439b15b1c4448d69f596fd0f4453c45d14721`。
+- 与 Ch.22 合计 **38 entries、110 stage＋6 reduced＋16 deep states、72/72 visible-state checks、failures=[]**，最低可见字 **10.760416666666666 CSS px**。主线程实读中文手机终相图；Step 6 的 controls bottom **1283.78125**，明显位于 caption 之后且首屏不可见，故不能因零机制失败判布局 GO。
+- 证据 `state/coord-1215-1140-review/ml21-transcript-run2.log`、固定树 `.bot/out/ml185-audit/`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实工具／模型／GPU／辅助技术验证未运行。

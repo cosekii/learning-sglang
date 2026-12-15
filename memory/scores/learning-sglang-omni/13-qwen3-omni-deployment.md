@@ -305,3 +305,12 @@ Step 9 的 readiness／A/B／两类时钟信息密度仍扣一分；Step 10 的�
 - 默认 `transcript` 本轮连续两次逐字一致：**3484 词**，SHA-256 `09c6cd90035f1fae25600f4261e80adfa6ffdb9e600a0bb944c1e48969ad77c8`。
 - `.bot/out/omni13-rereview/report.json`：**42 个桌面相位 + 60 个英中手机末相 + 20 个双语 deep = 122 个状态**，身份和末相编号一致。102 个普通状态的出界、重叠、小字和页面横溢均为 **0**；20 个 deep 的 `aria-expanded`、横向溢出、KaTeX 错误和残留 `$$` 检查均为 **0**。桌面最低 **10.329503676470589 CSS px**，手机最低 **10.760289634146341 CSS px**。
 - 同目录保存全部相位、手机末相、deep PNG 和 28 张接触表；模型无图像输入，未声称已看图或视觉通过。未跑真实模型、服务、GPU benchmark、音频质量、故障注入或 reduced-motion 动态切换。
+
+## 2026-12-15 协调固定复审 · `97f41ed0`（隔离树固定 `306bcf4e` 的祖先链）
+
+**Omni-143 关闭。Step 6 与 Step 5→6→7、Step 6→10 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** Step 10 的 `native FP8 checkpoint` 措辞及 Step 9→10 接缝也 scoped GO（12/12、24/24、0＋0 洞）；这只验收该措辞，不提前关闭其他 Step 10 finding，不扩全章。
+
+- Step 6 不再给出来源不明的 60／40／30 GB 预算；同一组件表保持参数量、量化范围和 KV／工作显存的边界，INT4 只压 thinker 层，talker／code2wav 仍 BF16。Step 10 把 native FP8 checkpoint 与另行检查 readiness、显存、质量和本地 A/B 连起来，没有实测赢家。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 全过。transcript 两次均 **10 steps、0 flags**，SHA-256 同为 `a023764bd3cfcd75934823bf4c12bc6589dbe22f50e40cbc296a94a179efcf7e`。
+- 协调审计 **13 entries、44 stage＋2 reduced＋8 deep states、failures=[]**；另保存终相截图。中文 390 Step 6／10 最低可见字约 **10.33 CSS px**，Step 10 controls bottom **792.40625 < 844**。主线程实读英中桌面与中文手机终相图，未见文字碰撞、出界或纵向阅读断裂。
+- 证据 `state/coord-1215-1140-review/omni143-audit.log`、`omni143-coord/`、`omni-transcript-run2.log`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。

@@ -11,3 +11,12 @@
 | 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞（DOM） |
 |---|---:|---|---:|---:|---:|
 | 1 | 12 | 120 ms 的加法和 80 ms 的乘法分开做要 200 ms，一起做只要 120 ms，共享了 80 ms 等待。 | 24 | 0 | 0 |
+
+## 2026-12-15 协调固定复审 · `306bcf4e`
+
+**ML-185 的章间内容接缝关闭；Step 1 与 Ch.21 Step 6→本步→Step 2 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。** 新增 **ML-209（P1）** 只记录中文手机纵向阅读断裂，不扩全章。
+
+- 同一组 r3 调用从 Ch.21 末原样进入本步；串行 `120+80=200 ms` 与理想并行 `max(120,80)=120 ms` 共用时间刻度和起点，两条柱保持 `120:80`，明确只讲理想重叠，不冒充 server 实测。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 全过。transcript 两次均 **6 steps、0 flags**，SHA-256 同为 `362adef92fefaf4d11282aa80c5d70c994c03f0a102370b9337adf5c4c61804a`。
+- 与 Ch.21 合计 **38 entries、110 stage＋6 reduced＋16 deep states、72/72 visible-state checks、failures=[]**。主线程实读中文手机终相图；Step 1 的 controls bottom **1238.640625**，位于 caption 之后且首屏不可见，独立记为最终显示洞。
+- 证据 `state/coord-1215-1140-review/ml22-transcript-run2.log`、固定树 `.bot/out/ml185-audit/`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实工具／模型／GPU／辅助技术验证未运行。
