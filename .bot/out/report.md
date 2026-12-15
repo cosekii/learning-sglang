@@ -18502,3 +18502,19 @@ PNG 未人眼目检、真实儿童冷读未跑；Voxt-156 待复评，下一单�
 - **证据**：`.bot/out/shots-v161/desktop-en.png`、`phone-zh.png` 为 Step 2 终相截图（PNG 未人眼目检）；动画与 drawer 矩阵见上条协调复跑结果，不由这两张图代表。Voxt-160 `994c8503` 保持未审原样；Voxt-161 交协调复评；下一单元 **Voxt-162**。
 
 **本轮总结（≤5 行）**：修 Voxt-161（`meeting-speaker-labels` Step 2）并返工：把「识别服务一次只开一个」收窄为正常交接——先选中模型、release、旧服务正常停下才起 MTD；Silero VAD 独立在旁，180 秒排空上限后两个模型可能短暂重叠，回指 Ch. 31 Step 3。舞台与 aria 的 180 秒改为导入 `VOXT_OMNI_START_TIMEOUT_S`，caption／deep／MDX／transcript 同步。硬门重跑：build 137、transcript 6 步无 flag、readability 0、deep-check ok、zh-check all clear、en/zh 三宽 mobile no breaks；动画 phase 1→4 三视口两入口与 8 组 drawer-open 由协调复跑确认（0 overflow、焦点返回、最小字号 11 px）。PNG 未人眼目检、真实儿童冷读未跑；Voxt-160 待复评，下一单元 Voxt-162。
+
+### 2026-12-15 01:27 d · Voxt-162（deliver-text-safely Step 4 网页区域的 secure input 反例）
+
+- **来源**：review.md 的 **Voxt-162（P1）**。旧舞台把 `same · web area → inserted` 写成无条件通则；同一个 `AXWebArea` 在别的 app 开着 secure event input 时不该被信任，结果应为 `ReasonSecureInput`。
+- **源码复核**（章 pin `a6e2fc6d…` 的 `3a31bd72e034db37ce5115a03dd4827b449683be`）：`deliver.go:263-271` 的 unchanged 分支只在 `p.Field.Role == "AXWebArea" && p.SecureInput == nil` 时按贴入处理；否则先置 `ReasonUnconfirmed`，`p.SecureInput != nil` 再改 `ReasonSecureInput`。`TextIO.swift:308,382,465-474` 在 ⌘V 前取 `secureInputOwner()`（`kCGSSessionSecureInputPID` 或 `IsSecureEventInputEnabled()`）并随 paste 结果返回。
+- **改动（`DeliverTextSafely.svelte` Step 4）**：出口行拆成并列两态——`same · web area, no secure input → inserted` 与 `same · web area, secure input on → secureInput`，并加一句白话 `secure input: another app is capturing keys`；其余出口、`1000 ms` 等待与相位不变。aria、deep en/zh、MDX 来源段同步：网页区域信任带 `p.SecureInput == nil` 前提，开着时返回 `ReasonSecureInput`；deep 符号表改为「只在 secure input 关着时可信」。
+- **硬门**（本树 dev 4335，临时 `.astro-verify.config.mjs` 指 TMPDIR 缓存、`fs.strict=false` 读真实 node_modules，已删除不提交）：`npx astro build --config …` **137 页**；`BOOK=voxt ONLY=7 transcript` **5 步无 flag**；`STEP=4 readability` **ok、0 问题**；`deep-check 7` **ok（5 steps）**；`zh-check ONLY=7` **all clear**；`ONLY=7` 与 `ONLY=7 STEP=4 LANG=zh` mobile **360/390/430 no breaks**。
+- **几何/动画实测**（`.bot/out/voxt162/probe.mjs`，en/zh × 1440/390/360/430 × direct/prev，终相 phase 5/5）：**12 行 0 BAD**，counter 04/05、无文字两两交叠、无 SVG 出边、横向 scroll 0、可见 SVG 最小字号 **10.76 CSS px**（360 zh）。两条新出口行在桌面与手机均可见。
+- **评分（transcript + DOM 几何；PNG 未人眼目检、无图像输入、真实儿童冷读未跑）**：易读 R1–R6 估计 **12/12**（R1「贴完再读一次焦点；普通框一样算没确认，网页区域只在 secure input 关着时算贴入」）；十二项作者记录 **24/24**（#2 secure input 有台上一句白话；#10 出处 `deliver.go:263-271`、`TextIO.swift:308,382,465-474`）；内容洞 **0**、显示洞 **0**（本轮几何）。
+- **既有问题（不在本单元范围）**：Step 4 手机 controls bottom 在 360/390/430 为 en **1125.55／1189.55／1274.89**、zh **1103.47／1167.47／1252.81**，仍超 844；`H=640` 改前改后未变，是该步既有纵向预算缺口，供协调另记。
+- **未做 / 下一步**：PNG 未人眼目检、真实儿童冷读未跑；`Voxt-160` rev2（`994c8503`）与 `Voxt-161` rev2 保持未审原样；下一单元按 direction 从 **Voxt-163** 起。Voxt 书中较早的开放 P0（Voxt-04／13／63／64／65／66／73 等）本轮未动。
+- **提交**：`0e93811f [d] Split the web-area exit on secure input (Voxt-162)` 已推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：修 Voxt-162：`deliver-text-safely` Step 4 不再把「网页区域一样 → 贴入」当通则，改为并列两态——secure input 关着才贴入，别的 app 开着则 `secureInput`；舞台加一句白话，aria/deep en+zh/MDX 同步，出处 `deliver.go:263-271`、`TextIO.swift:308,382,465-474`。
+硬门：build 137、transcript 5 步无 flag、readability 0、deep-check ok、zh-check all clear、en/zh 三宽与中文字号门 mobile no breaks；几何 12 行 0 BAD、最小字号 10.76 CSS px。
+PNG 未人眼目检、真实儿童冷读未跑；Step 4 手机纵向缺口既有（390 en 1189.55），Voxt-160／161 待复评，下一单元 Voxt-163。
