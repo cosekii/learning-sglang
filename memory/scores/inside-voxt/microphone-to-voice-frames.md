@@ -89,3 +89,22 @@
 - 硬门（dev 4336，`ready:true`）：`npm run build` 137 页；`BOOK=voxt ONLY=3 npm run transcript` 两次同 md5 `d439be75832e32322ac2ef9fc2090dfa`，10 步 0 flag；`BOOK=voxt ONLY=3 npm run mobile` 与 `ONLY=3 STEP=1 LANG=zh` 均 no layout breaks（360/390/430）；`deep-check 3` ok（10 步）；`zh-check 3` ok／all clear；`readability 3` 10 步 0 mechanical problem。
 - 门里修掉：手机路径脚注出 SVG 右界 30–37 px（拆两行）；Step 1 caption R4 19 词／32 字（拆成两句）。
 - 边界：无图像输入，PNG 未目检；真实儿童冷读与真实 Voxt 未跑。Voxt-165 关闭交协调复审。
+
+## 2026-12-15 d · Voxt-165 复审修正与冷读（Steps 1／6／10）
+
+**修正内容**：Step 1 不再写「识别模型只读固定帧」这一假绝对；改成 helper 每 100 ms 发一帧、实时流在停止前逐帧收到、文件等整段录完，并在台上加 helper 大白话身份（管着麦克风的小程序）、四节点路径、phone 上同时点名 `历史原件 + 模型副本` 与 `实时流/文件` 两个消费者；Step 6 输入框改 `16 kHz（第 3 步）· PCM16 字节（第 4 步）`；Step 10 消费者改为 `识别模型` 并给 Retry 加「再跑一次」。双语 deep 同步。
+
+**冷读材料**：`.bot/out/voxt165-coldread/stock.json` 与同名早期／终相 PNG，覆盖 Steps 1／6／10 × 英中 × 桌面 1440／手机 390，按 `data-animation-phase` 轮询到 phase 0 与终相（Step 1 phase 11、Steps 6／10 phase 3）。中文手机终相文本已确认含 `历史原件 + 模型副本`、`实时流/文件`。
+
+**冷读（模拟初次读者，只看本步图和 caption）**：
+- Step 1：问「helper 是什么」→ 台上「helper = 管着麦克风的小程序」；「音频帧是什么」→「音频帧 = 一小段声音」；「为什么切」→ caption／台上「实时流现在收到、文件停止后收到」；「16 kHz／两份副本是什么」→ 路径与脚注标明第 3／6 步再讲（延迟但已点名）。修完后洞 **0**。
+- Step 6：问「两份是什么」→ KEPT HISTORY／MODEL COPY 两框加「保持原样／处理只改这份」；「PCM16／16 kHz 哪来的」→ 第 4／3 步。洞 **0**。
+- Step 10：问「limiter／dBFS」→ 标题与 `0 dBFS = 满幅`；「副本和留的录音去哪」→ 结尾两行点名识别模型（实时流或文件）与重试（再跑一次）。洞 **0**。
+
+**易读分**：Step 1 R1「helper 把声音每 100 毫秒装成一帧；实时流马上收到，文件等整段录完」；R1 2、R2 2（本步只教「音频帧」，helper 是复述、路径是带步号的概览、实时流/文件是白话）、R3 2、R4 2（英 8＋14 词；中 12＋18 字）、R5 2、R6 2 → **12/12**。Step 6：R1「同一段录音留一份原样进历史，再拷一份给识别模型改」；R1–R6 全 2 → **12/12**。Step 10：R1「限幅器把越线的尖峰压到上限；副本给实时流或文件，留的录音给重试」；R1–R6 全 2 → **12/12**。
+
+**十二项**：Step 1 **23/24**（第 1 项记 1：机制章开头没有代价数字，只给出 100 ms 与实时流／文件差别）；Steps 6／10 各 **24/24**；均 ≥20。
+
+**硬门（dev 4336，ready:true）**：build 137 页；`BOOK=voxt ONLY=3 npm run transcript` 双跑同 md5 **`b473ac93b5a912a1010b5e55231294ee`**、10 步 0 flag；`mobile` 与 `STEP=1 LANG=zh` 均 no layout breaks（360/390/430）；`deep-check 3` ok（10 步）；`zh-check 3` ok／all clear；`readability 3` 10 步 0 mechanical problem。
+
+**边界**：本模型无图像输入，PNG 未目检；真实儿童冷读与真实 Voxt 未跑。Voxt-165 关闭交协调复审。

@@ -19512,3 +19512,18 @@ end-word-audit 手机坐标改到新位置，7/7、report.json 绿，`NEGATIVE=1
 门里修掉手机路径脚注出界（拆两行）与 Step 1 caption 的 R4（拆成两句）；双语 caption／aria／deep 同步。
 硬门：build 137；transcript 双跑同 md5 `d439be75…`（10 步 0 flag）；mobile 三宽与 zh Step 1 no layout breaks；deep-check ok (10 steps)；zh-check ok／all clear；readability 0 mechanical problem。
 未跑 PNG 目检（无图像输入）与真实儿童冷读；已推教程源码与 transcript 同提交；下一单元同章更老的 Voxt-166。
+
+### 2026-12-15 15:52 d · Voxt-165 复审修正（去掉假绝对、phone 点名两个去向、补冷读评分）
+
+- **复审三点全改**：(1) Step 1 不再说「识别模型只读固定帧」这一假绝对；caption 改为 `The helper sends sound as 100 ms frames. A live stream receives them before Stop; a file waits for the whole recording.`（中英）；台上加 helper 大白话身份「管着麦克风的小程序」、四节点路径、以及 `实时流：现在收到 · 文件：停止后` 两个消费者；双语 deep 说明 100 ms 是 helper 的 capture 消息单位、不是通用模型限制，并指向下一章区分两个消费者。(2) phone 路径补 `2 copies = history original + model copy` 与 `实时流/文件`，不再只有 desktop 写两个去向；Step 6 输入框改 `16 kHz（第 3 步）· PCM16 字节（第 4 步）`，不再把 PCM 归到第 3 步。(3) 做了模拟初次读者冷读（Steps 1／6／10 × 英中 × 桌面 1440／手机 390，early phase 0 与终相），记录 R1–R6、十二项与洞到 `memory/scores/inside-voxt/microphone-to-voice-frames.md`。
+- **冷读与评分**：修完后三步洞均 **0**；Step 1 **R 12/12、十二项 23/24**（第 1 项机制章无代价数字），Steps 6／10 **R 12/12、24/24**。R1 复述与问答题见评分卡。
+- **证据**：`.bot/out/voxt165-coldread/`（`voxt165-coldread.mjs`、`stock.json`、early／final PNG；已 force-add）。Step 1 高度 desktop 470／phone 700 以容纳路径与消费者。
+- **硬门（dev 4336，ready:true）**：build **137 页**；`BOOK=voxt ONLY=3 npm run transcript` 双跑同 md5 **`b473ac93b5a912a1010b5e55231294ee`**、10 步 0 flag；`mobile` 与 `STEP=1 LANG=zh` 均 **no layout breaks at 360, 390, 430 px**；`deep-check 3` ok（10 步）；`zh-check 3` ok／all clear；`readability 3` 10 步 **0 mechanical problem**。
+- **边界**：本模型无图像输入，PNG 未目检；真实儿童冷读与真实 Voxt 未跑。Voxt-165 关闭交协调复审。
+- **下一单元**：同章更老的开放 P1 **Voxt-166**。
+
+**本轮总结（≤5 行）**：按复审重做 Voxt-165：Step 1 改为 helper 每 100 ms 发一帧、实时流停止前收到、文件等整段录完，并加 helper 大白话身份、四节点路径与实时流／文件消费者。
+phone 路径补 `历史原件 + 模型副本`，Step 6 改 `16 kHz（第 3 步）· PCM16 字节（第 4 步）`，Step 10 消费者改 `识别模型` 并给 Retry 加「再跑一次」。
+做了模拟初次读者冷读（Steps 1／6／10 × 英中 × 桌面／手机，early＋终相）：三步 0 洞；Step 1 R 12/12、十二项 23/24，Steps 6／10 R 12/12、24/24。
+硬门：build 137；transcript 双跑同 md5 `b473ac93…`（10 步 0 flag）；mobile 与 zh Step 1 no layout breaks；deep-check ok；zh-check ok／all clear；readability 0 mechanical problem。
+未跑 PNG 目检（无图像输入）与真实儿童冷读；已推教程源码＋transcript；下一单元同章更老的 Voxt-166。
