@@ -19273,3 +19273,17 @@ aria 与英中 deep 的「依次出现」改为「排好、蓝框标当前」；
 冷读：R1–R6 12/12、十二项 24/24、0 洞；R6/外观靠 DOM 两态非目视，视觉交协调/主人。
 选单理由更正：Voxt-185/186/187 是更老开放 P1、无修复，下一单元取 Voxt-185。
 已推 `origin/tutorials`；dev server 与 Chrome 已关。
+
+### 2026-12-15 12:10 d · Voxt-188 rev3（复审两项：重播徽标撞 chip、deep/ARIA 与手机版面不一致）
+
+- **复审两点都处理，只改本章第 2 步。**
+- **修 1（重播徽标碰撞）**：手机 `LoopProgress` 从 `y=54`（压在第 0、1 个 chip 上）移到 **`y=284`**（`SetupGuide.svelte:457`）；第 2 步手机版面重排为：标题 18、七个 chip 34–184、进度 190、控件 196–220、状态 240、试用行 262、徽标 284。`.bot/out/sg188-audit.mjs` 新增**文字/徽标 对 chip 与 button 矩形**的断言：`badge-vs-chip/btn` 与「非 chip 标签文本压 chip」两类碰撞，在 **英中 × 360/390/430 × phase 0 与 final** 共 12 组合全部为 0（此前只查文字对文字，漏了文字压矩形）。实测 controls 底边仍 792.4/792.4/829.7（≤844），字号 ≥10、0 越界、0 重叠、机制矩阵 12 组合 + reduced motion 全过。
+- **修 2（deep/ARIA 与手机版面一致）**：手机恢复一行 `4–6 are real tries; 7 adds rules`／`4–6 是试用；7 加规则`。英中 deep 第 2 节改成「桌面排成一行、手机排成一列」，并说明 `4–6` 试用由步骤标签命名、桌面在地图下加一句、手机在按钮下加短行；ARIA（第 2 项）同步改为「按顺序列出，桌面一行、手机一列，第 4–6 步是三次真跑的试用」，不再写「从左到右排成一行」。
+- **机械门（dev 4324）**：build **137 页**；`BOOK=voxt ONLY=39 transcript` 5 步 0 flag；`mobile` 360/390/430 no layout breaks；`readability` 0；`deep-check 39` ok；`zh-check` all clear。`sg188-audit` **all clear**（机制矩阵＋几何＋徽标/矩形＋reduced motion）。
+- **未跑**：PNG 目检（无图像输入，碰撞结论来自实 DOM 几何）；真实儿童冷读。Voxt-188 是否关闭交协调复审。dev server 与临时 Chrome 已关。
+- **下一单元仍取 Voxt-185**（比 185/186/187 更老的开放 P1、无修复）。
+
+**本轮总结（≤5 行）**：修重播徽标：手机 `LoopProgress` y 54→284，避开第 0/1 个 chip；探针加「徽标/文字 压 chip、button 矩形」断言，英中 360/390/430×两相位全 0 碰撞。
+手机恢复「4–6 是试用；7 加规则」一行；英中 deep 与 ARIA 改为「桌面一行、手机一列」并说明试用命名位置。
+机制矩阵（英中桌面×中文390×直接/上一步×两态）＋ reduced motion＋controls≤844（792/792/830）＋字号≥10 全过；build 137、transcript 5 步、mobile、readability、deep-check、zh-check 全过。
+未跑：PNG 目检（无图像输入）、真实儿童冷读；已推 `origin/tutorials`；dev server 与 Chrome 已关。下一单元 Voxt-185。

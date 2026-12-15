@@ -26,9 +26,9 @@ Step 2 shows the seven steps in order and how a reader leaves one.
 ### On the stage
 
 - The steps, in order: `1 Welcome`, `2 Permissions`, `3 Models`, `4 Transcribe`, `5 Translate`, `6 Rewrite`, `7 More` (`onboarding.go:3-7`, `:48-54`).
-- The seven steps sit in a row from Welcome to More, with a blue ring on the current one. In the app, Continue moves the ring forward one step; Back returns to an earlier step, and `Skip step` moves on without passing it. The ring shows where the reader is, not what is done.
+- The seven steps are listed in order from Welcome to More, with a blue ring on the current one. On desktop they sit in one row; on phones they stack in a column. In the app, Continue moves the ring forward one step; Back returns to an earlier step, and `Skip step` moves on without passing it. The ring shows where the reader is, not what is done.
 - No step has a check yet, because no try has ended with a result. Step 3 shows the first check.
-- The three try steps are 4 Transcribe, 5 Translate and 6 Rewrite; step 7 More introduces App enhancement, the dictionary and the shortcut list (`onboarding.go:3-7`; `onboarding_steps.go:228-281`). The stage names those three tries under the map.
+- The three try steps are 4 Transcribe, 5 Translate and 6 Rewrite; step 7 More introduces App enhancement, the dictionary and the shortcut list (`onboarding.go:3-7`; `onboarding_steps.go:228-281`). The step labels 4–6 name those tries; the desktop row adds the sentence under the map, and the phone adds a short `4–6 are real tries; 7 adds rules` line under the controls.
 
 ### In the sources
 

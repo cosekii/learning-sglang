@@ -46,8 +46,8 @@
     en: 'A fresh Mac shows three missing pieces, permissions, a speech model and a language model, and the setup guide opens on the first start because the saved "finished" flag is still no. The welcome step says where each piece goes by its address: audio to words stays on this Mac unless the reader picks a remote speech service (Ch. 4 Step 1), text goes to the address of the language model, so 127.0.0.1 keeps it here (Ch. 5 Steps 1 and 2), history and recordings stay on this Mac, and the browser address only picks rules while the model never sees it.',
     zh: '刚装好的 Mac 上缺三样东西：权限、语音模型和语言模型；因为引导还没走完（「已完成」为否），设置引导在第一次启动时打开。欢迎页按地址说清每样东西去哪：声音变文字留在这台 Mac，除非你选了远程识别服务（第 4 章第 1 步）；文字发到语言模型的地址，127.0.0.1 就留在这台 Mac（第 5 章第 1、2 步）；历史和录音留在这台 Mac；浏览器地址只用来选规则，语言模型看不到它。',
   }, {
-    en: 'The seven steps sit in a row from Welcome to More, with a blue ring on the current one. Continue moves the ring forward one step, Back returns to an earlier step, and Skip step moves on without passing it. The ring only shows where the reader is; because no try has passed, no step has a check.',
-    zh: '七个步骤从左到右排好，从欢迎到更多，蓝框标出当前这一步。点「继续」蓝框往前挪一步，「上一步」回到更早的一步，「跳过这步」不通过也能往前走。蓝框只表示现在在哪；因为还没有试用通过，所以还没有勾。',
+    en: 'The seven steps are listed in order from Welcome to More, in a row on desktop and a column on phones, with a blue ring on the current one. Continue moves the ring forward one step, Back returns to an earlier step, and Skip step moves on without passing it. Steps 4 to 6 are the three real tries. The ring only shows where the reader is; because no try has passed, no step has a check.',
+    zh: '七个步骤按顺序列出，从欢迎到更多，桌面排成一行、手机排成一列，蓝框标出当前这一步。点「继续」蓝框往前挪一步，「上一步」回到更早的一步，「跳过这步」不通过也能往前走。第 4 到 6 步是三次真跑的试用。蓝框只表示现在在哪；因为还没有试用通过，所以还没有勾。',
   }, {
     en: 'One try runs as a real transcribe session, from Start or this feature\'s own shortcut through recording and working to done with the result hello world; when that same session ends with a result the guide step gets a check, while a key press, another feature and an older session do not count.',
     zh: '一次试用就是一个真的转写会话，由「开始」或这个功能自己的快捷键启动，从录音、处理到带着结果 hello world 结束；同一个会话带着结果结束时，引导那一步才打勾，按键、别的功能或更早的会话都不算。',
@@ -226,8 +226,7 @@
             <text x={b.x + b.w / 2} y="212" text-anchor="middle" class={act1 === b.k ? 'tag onbox' : 'tag'}>{$lang === 'zh' ? b.zh : b.en}</text>
           {/each}
           <text data-status="1" x="12" y="240" class="detail">{t('now on: ', '现在在第 ')}{curStep + 1}. {t(labels[curStep].en, labels[curStep].zh)}{t(' · not passed yet', ' · 还没通过')}</text>
-          <text x="12" y="262" class="detail" fill="var(--muted)">{t('ring = where you are, not done', '蓝框：在哪，不是做完')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the guide starts at Welcome and ends at More', '引导从「欢迎」走到「更多」')}</text>
+          <text data-tries="1" x="12" y="262" class="detail">{t('4–6 are real tries; 7 adds rules', '4–6 是试用；7 加规则')}</text>
         {:else}
           {#each labels as lab, i}
             <rect data-chip={i} x={28 + i * 96} y="82" width="88" height="46" rx="8"
@@ -455,7 +454,7 @@
         {/if}
       {/if}
 
-      <LoopProgress ms={lapMs} {lap} x={phone ? W - 76 : 640} y={phone ? 54 : 20} label={$lang === 'zh' ? '会重播' : 'replays'} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? W - 76 : 640} y={phone ? 284 : 20} label={$lang === 'zh' ? '会重播' : 'replays'} />
     </svg>
   </div>
 
