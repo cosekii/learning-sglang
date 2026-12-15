@@ -60,8 +60,8 @@
     en: 'The model files stay on disk. Using a model starts the speech server, a separate program that loads the model into memory. The Silero voice detector has its own small server. Automatic mode asks the speech server to stop after ten idle minutes; the unload finishes when the process exits. Settings offers 5, 15, 30 or 60 minutes, or keep until quit. The next use starts it again. The in-memory panel\'s last row is the first request: while the server is starting it waits for ready, then its first text comes back, and after that it is idle again. A start attempt that is not ready within 180 seconds is killed; if no attempt becomes ready, the first request gets an error instead of text.',
     zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在十分钟没有请求后请求服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。一次启动 180 秒还没就绪就被终止；所有尝试都不就绪，第一个请求拿到错误，不是文字。',
   }, {
-    en: 'Deleting one model is one run with one scope. Under SUCCESS RUN the four events go in order: REQUEST UNLOAD only asks the speech server to stop, so the process may still run; STOP DOWNLOAD cancels Voxt\'s own download; DROP CLAIM removes Voxt\'s keep-this-model record; REQUEST DELETE asks for file removal. The line under them counts event one of four to four of four, and each card reads asked, stopped, dropped or requested. Under ONE SCOPE PER RUN the two outcomes are alternatives, not two results of one run: CASE A This App keeps files another app claims or loads, and CASE B All Apps removes the files even in use and writes a tombstone. CASE C is a different run: another app holds the model\'s repo lock, so the delete returns BusyError at once, the claim is not dropped and no file is removed, and events 3 and 4 do not happen.',
-    zh: '删除一个模型是一次运行、一个范围。SUCCESS RUN 下面四件事按顺序：请求卸载只是让语音服务器停，进程可能还在跑；停下载取消 Voxt 自己的下载；丢认领去掉 Voxt「要留着这个模型」的记录；请求删除发出删文件的请求。卡下面的计数从第 1 件走到第 4 件，每张卡写着已请求、已停、已去掉或已请求删除。ONE SCOPE PER RUN 下面是两个二选一的结果，不是同一次运行的两个结果：CASE A 只删本应用，别的应用还在认领或加载的文件留着；CASE B 所有应用一起删，别的应用还在用也删，并写一个墓碑。CASE C 是另一次运行：别的应用占着这个模型的 repo 锁，删除马上返回 BusyError，认领没有去掉、文件也没删，第 3、4 件事不会发生。',
+    en: 'Deleting one model is one run with one scope. Under SUCCESS RUN the four events go in order: REQUEST UNLOAD only asks the speech server to stop, so the process may still run; STOP DOWNLOAD cancels Voxt\'s own download; DROP CLAIM removes Voxt\'s keep-this-model record; REQUEST DELETE asks for file removal. The line under them counts event one of four to four of four, and each card reads asked, stopped, dropped or requested. Under ONE SCOPE PER RUN the two outcomes are alternatives, not two results of one run: CASE A This App keeps files another app claims or loads, and CASE B All Apps removes the files even in use and writes a tombstone. CASE C is a different run: after our claim is dropped, the delete asks for an exclusive repo lock without waiting; another app holds that lock, so the saved claim is restored and the delete returns BusyError, and DeleteSnapshot never runs, so no file is removed.',
+    zh: '删除一个模型是一次运行、一个范围。SUCCESS RUN 下面四件事按顺序：请求卸载只是让语音服务器停，进程可能还在跑；停下载取消 Voxt 自己的下载；丢认领去掉 Voxt「要留着这个模型」的记录；请求删除发出删文件的请求。卡下面的计数从第 1 件走到第 4 件，每张卡写着已请求、已停、已去掉或已请求删除。ONE SCOPE PER RUN 下面是两个二选一的结果，不是同一次运行的两个结果：CASE A 只删本应用，别的应用还在认领或加载的文件留着；CASE B 所有应用一起删，别的应用还在用也删，并写一个墓碑。CASE C 是另一次运行：认领去掉之后，删除不等待地申请独占的仓库锁；别的应用占着这把锁，所以存下来的认领被放回去，删除返回 BusyError，DeleteSnapshot 不执行，文件也没删。',
   }, {
     en: "An app update has two routes, and the feed is the update manifest, the list of new versions, that the first route reads. A release build with that feed checks it every 24 hours; when it lists Voxt 2.1.0, the card reads listed in feed. The updater then replaces the app bundle, with its helper, while Voxt 2.0.0 runs; from that swap the card reads on disk, and a card asks for a restart. The helper is the companion program from Chapter 2. The running app stays 2.0.0 while the helper on disk becomes 2.1.0; the app's helper manager compares the two versions, sees 2.0.0 is not 2.1.0, and refuses to start helper 2.1.0. A restart puts app 2.1.0 in place, so app 2.1.0 and helper 2.1.0 match again. A release build without a feed cannot replace itself: it reads GitHub's newest release, and an asset matches only when its name ends in .dmg and holds the new version string 2.1.0, so Voxt-2.1.0.dmg matches and Voxt-2.0.0.dmg does not; a match downloads that DMG, and only when none matches does it open the release page. A development build has no updater. Neither route touches the model folder.",
     zh: '应用更新有两条路，更新源就是第一条路读的更新清单，也就是新版本清单。发布版有这个更新源时每 24 小时查一次；清单里列出 Voxt 2.1.0 时，卡片标「在清单里」。更新器随后替换应用包和它带的 helper，此时 Voxt 2.0.0 还在运行；换包后卡片改标「在磁盘上」，并请用户重启。helper 是第 2 章讲的辅助程序。运行的应用仍是 2.0.0，磁盘上的 helper 变成 2.1.0；应用的 helper 管理器把两个版本一比，2.0.0 不等于 2.1.0，就不启动 helper 2.1.0。重启后应用 2.1.0 上场，应用 2.1.0 和 helper 2.1.0 又相同。发布版没有更新源时不能替换自己：它读 GitHub 上最新的发布，资源名以 .dmg 结尾、并且含新版本字符串 2.1.0 才算匹配，所以 Voxt-2.1.0.dmg 匹配，Voxt-2.0.0.dmg 不匹配；匹配就下载那个 DMG，只有都没有匹配时才打开发布页。开发版没有更新器。两条路都不动模型文件夹。',
@@ -84,7 +84,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [690, 610, 700, 170, 330, 720, 590] : [470, 450, 460, 300, 420, 525, 525])[step]);
+  const H = $derived((phone ? [690, 610, 700, 170, 340, 720, 590] : [470, 450, 460, 300, 440, 525, 525])[step]);
 
   const PHASE_COUNTS = [4, 4, 4, 4, 4, 6, 5];
   const PHASE_MS = 900;
@@ -419,9 +419,10 @@
           <text x="390" y="246" class="label">{t('CASE B · ALL APPS', '情况 B · 所有应用一起删')}</text>
           <text x="390" y="268" class="detail">{t('our claim dropped', '我们的认领去掉')}</text>
           <text x="390" y="288" class="detail">{t('files removed even in use + tombstone', '别的应用还在用也删 + 墓碑')}</text>
-          <rect x="20" y="316" width="680" height="56" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+          <rect x="20" y="316" width="680" height="80" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
           <text x="40" y="338" class="label">{t('CASE C · LOCK HELD · a different run', '情况 C · 仓库锁被占 · 另一次运行')}</text>
-          <text x="40" y="356" class="detail">{t('BusyError names that app · claim kept · no event 3 or 4', 'BusyError 报出那个应用 · 认领留着 · 第 3、4 件不发生')}</text>
+          <text x="40" y="358" class="detail">{t('3 · claim dropped → 4 · ask for the repo lock → another app holds it', '3 · 认领去掉 → 4 · 申请仓库锁 → 别的应用占着')}</text>
+          <text x="40" y="376" class="detail">{t('the saved claim is restored · DeleteSnapshot never runs', '存下的认领放回去 · DeleteSnapshot 不执行')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('claim = keep-this-model record · scope = This App/All Apps · tombstone = deletion record other apps read', 'claim = 要留着这个模型的记录 · 范围 = 只删本应用／所有应用 · tombstone = 别的应用会读的删除记录')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: local/library.go:72-79, models/claims.go:33-55,328-336.', '出处：local/library.go:72-79、models/claims.go:33-55、328-336。')}</text>
         {:else}
@@ -435,9 +436,10 @@
           <text x="14" y="196" class="label">{t('ONE SCOPE PER RUN', '一次只选一个范围')}</text>
           <text x="14" y="214" class="detail">{t('A · This App → shared files stay', 'A · 只删本应用 → 共享文件留着')}</text>
           <text x="14" y="232" class="detail">{t('B · All Apps → removed + tombstone', 'B · 所有应用 → 删掉 + 墓碑')}</text>
-          <rect x="14" y="244" width="272" height="44" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+          <rect x="14" y="244" width="272" height="60" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
           <text x="26" y="260" class="label">{t('C · LOCK HELD · different run', 'C · 锁被占 · 另一次运行')}</text>
-          <text x="26" y="276" class="detail">{t('BusyError · claim kept · no files', 'BusyError · 认领留着 · 不删文件')}</text>
+          <text x="26" y="276" class="detail">{t('claim dropped → lock fails → restored', '认领去掉 → 锁失败 → 放回去')}</text>
+          <text x="26" y="292" class="detail">{t('BusyError · no snapshot removed', 'BusyError · 不删快照')}</text>
           <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('claim = keep record · tombstone = removal record', 'claim = 要留着的记录 · 墓碑 = 删除记录')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: local/library.go, models/claims.go.', '出处：local/library.go、models/claims.go。')}</text>
         {/if}

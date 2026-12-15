@@ -145,7 +145,7 @@
 ### 2026-12-15 13:55（第 5 步按分支重画：成功链 + 二选一 + 另一次失败）
 
 - **改动（教程文件）**：第 5 步分三段，各自标身份：**SUCCESS RUN · four events · one scope**——卡 1 改为 `REQUEST UNLOAD`，状态 `asked`（不是完成；进程可能还在跑），`2 · STOP DOWNLOAD`→`stopped`、`3 · DROP CLAIM`→`dropped`、`4 · REQUEST DELETE`→`requested`，计数写 `event n of 4`，不写 done；**ONE SCOPE PER RUN · the two outcomes are alternatives**——CASE A This App 留着别人还在认领或加载的文件，CASE B All Apps 删掉并写墓碑；**CASE C · LOCK HELD · a different run**——BusyError、认领留着、第 3、4 件不发生。手机同标签的单行版。双语深讲、MDX 出处段同步；caption 改为「一次一个范围；锁被占就失败」。
-- **第 5 步评分（重评）**：R1 **2**（复述：「删一个模型按顺序做四件事，一次只选一个范围；锁被占那一次不算这四件」）、R2 **2**、R3 **2**、R4 **2**（按 `readability.mjs` 计数器：英 9＋15 词；中 20＋22 字）、R5 **2**、R6 **2**（探针实测同一行计数 1/4→2/4→4/4，卡状态随相位变）。原十二项非视觉 10 项 **20/20**：锁失败与成功链现在是不同运行，事件 3、4 不在失败路径；**#4／#5 仍 NO-GO（未目视）**。
+- **第 5 步评分（已撤回——见 14:05 节；事实 #10 当时写错）**：R1 **2**（复述：「删一个模型按顺序做四件事，一次只选一个范围；锁被占那一次不算这四件」）、R2 **2**、R3 **2**、R4 **2**（按 `readability.mjs` 计数器：英 9＋15 词；中 20＋22 字）、R5 **2**、R6 **2**（探针实测同一行计数 1/4→2/4→4/4，卡状态随相位变）。原十二项非视觉 10 项 **20/20**：锁失败与成功链现在是不同运行，事件 3、4 不在失败路径；**#4／#5 仍 NO-GO（未目视）**。
 - **证据**：探针新增分支断言（成功链标签、A/B/C 标签、`claim kept`、`no event 3 or 4`、`REQUEST UNLOAD` 只记 `asked`、禁止 `done`／`events done`／`做完：`）与 `branchViolations()` 规则 + `SELF_TEST=1` 自检：旧场景（`4/4 done + BusyError + nothing removed`）被拒 **4 条**，新场景 0 条。截图改为截前读相位、截后再读一次，相位或 counter 变动即重拍（900 ms 相位下此前会拍到下一相）。结果 **36 状态、36 张不同 PNG、`failures=[]`**。
 - **仍缺**：视觉实读（无图像输入，36 张相位图在 `.bot/out/voxt185-step4-states/` 分步分视图存好）、真实儿童冷读。**Voxt-185 保持开放**；关闭条件：视觉实读通过。
 - **未跑**：真实 Voxt／模型下载／更新。第 1～3、6、7 步的旧分数与证据不变。
@@ -163,3 +163,12 @@
 - 固定 build **137 页**；transcript 双跑同 SHA，目标 readability／deep／zh／英中三宽 mobile 全过。Ch.11／Ch.16 着陆审计 **12 entries**，本步无失败，最低 **10.03071933962264 CSS px**。
 - coverage 双跑均 **5 shown／93 named only／48 omitted，145 distinct PRs／146 memberships**，base **139/5/88/46/0**。
 - 后续 `c071696b`、`e895a6f2`、`fc972789` 不继承本 verdict。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-2100-review/fixed-review.md`。
+
+### 2026-12-15 14:05（第 5 步按 `decide.go` 的真实顺序改正：认领先去掉，锁失败再放回）
+
+- **错在哪**：13:55 版写「claim 从未去掉、第 3、4 件不发生」。`actnowkit@v0.9.1/models/decide.go:185-241` 的顺序相反：先 Unclaim，再 `TryLockRepo` 不等待；锁被占时恢复存下的认领并返回 `BusyError`，`DeleteSnapshot` 不调用。仓库自己的共享模型库章（`voxt-shared-model-library` 深讲）也记的是这个顺序。
+- **改动（教程文件）**：第 5 步 CASE C 改成真实顺序——`3 · claim dropped → 4 · ask for the repo lock → another app holds it`，再一行 `the saved claim is restored · DeleteSnapshot never runs`；手机为 `claim dropped → lock fails → restored` / `BusyError · no snapshot removed`。ARIA、双语深讲、MDX 出处段同步改成同一顺序，并引用 `decide.go:185-241`。桌面／手机高度各 +20／+10，标签用词与成功链一致。
+- **评分（恢复并重记）**：第 5 步 R1–R6 全 **2**；原十二项非视觉 10 项 **20/20**，#10「事实对」的依据是 `decide.go:185-241` 的 Unclaim→TryLockRepo→restore→无 `DeleteSnapshot` 顺序，与舞台、深讲、MDX 一致。**#4／#5 仍 NO-GO（未目视）**；DOM 探针的 `failures=[]` 不当作视觉通过。
+- **证据**：探针的 `branchViolations()` 改为要求「认领去掉 → 恢复 → 不删快照」，并把 `claim kept`／`no event 3 or 4`／`done`／`events done` 列为禁止文本；`SELF_TEST=1` 自检：「claim kept / no event 3 or 4」场景被拒 **5 条**、旧的 `4/4 + BusyError` 场景被拒 **6 条**、新场景 0 条。截图仍为截前／截后双检相位。
+- **机械门（dev 4325）**：build **137 页**；`ONLY=11 transcript` 两次同 SHA `060164beb4ab1ee75390bcb1a5a9e47f2348b397f897aa4312a535ffb41c7c40`（7 步、0 flag）；`mobile` 英文三宽与中文 Step 4／5 三宽 no layout breaks；`readability` 第 4／5 步 ok；`deep-check 11` ok；`zh-check 11` all clear；`voxt-coverage` 通过；探针 **36 状态、36 张不同 PNG、`failures=[]`**。
+- **仍缺**：视觉实读（无图像输入）、真实儿童冷读。**Voxt-185 保持开放**；关闭条件：视觉实读通过。

@@ -19399,3 +19399,19 @@ build 137、transcript／mobile／readability／deep-check／zh-check／voxt-cov
 探针补分支断言与旧场景负控（自检拒 4 条），截图改前后双检相位；36 状态、36 张不同 PNG。
 build 137、transcript 同 SHA、mobile×2、readability、deep-check、zh-check、coverage 全过。
 未跑 PNG 目检与真实儿童冷读；已推 `origin/tutorials`；下一单元 Voxt-186。
+
+### 2026-12-15 14:05 d · Voxt-185 第 5 步按 `decide.go` 的真实顺序改正
+
+- **复审指出的错**：13:55 版写「claim 从未去掉、第 3、4 件不发生」。`actnowkit@v0.9.1/models/decide.go:185-241` 是先 Unclaim、再 `TryLockRepo`（不等待）；锁被占时恢复存下的认领并返回 `BusyError`，`DeleteSnapshot` 不调用。仓库的共享模型库深讲也记的是这个顺序。
+- **改动（教程文件）**：第 5 步 CASE C 改为 `3 · claim dropped → 4 · ask for the repo lock → another app holds it`，下一行 `the saved claim is restored · DeleteSnapshot never runs`；手机为 `claim dropped → lock fails → restored` / `BusyError · no snapshot removed`。ARIA、双语深讲、MDX 出处段同步，引用 `decide.go:185-241`。桌面／手机高度各 +20／+10。
+- **评分**：第 5 步 R1–R6 全 2，原十二项非视觉 10 项 20/20 恢复；#10 的依据换成真实顺序；**#4／#5 仍 NO-GO（未目视）**，DOM 的 `failures=[]` 不当视觉通过。
+- **证据**：`branchViolations()` 改为要求 drop→restore→no snapshot，并把 `claim kept`／`no event 3 or 4` 列为禁止；自检拒「claim kept」场景 **5 条**、拒旧 `4/4+BusyError` **6 条**、新场景 0 条；36 状态、36 张不同 PNG。
+- **机械门（dev 4325）**：build 137；transcript 两次同 SHA `060164beb4ab1ee75390bcb1a5a9e47f2348b397f897aa4312a535ffb41c7c40`；英文三宽＋中文 Step 4／5 mobile、readability、deep-check、zh-check、voxt-coverage 全过。
+- **仍缺**：PNG 实读、真实儿童冷读。Voxt-185 保持开放。下一单元 Voxt-186。
+
+**本轮总结（≤5 行）**：
+第 5 步 CASE C 改为真实顺序：认领先去掉、申请仓库锁失败、存下的认领放回、`DeleteSnapshot` 不执行；手机／桌面／ARIA／深讲／MDX 同步。
+探针规则与自检更新：`claim kept`／`no event 3 or 4` 场景被拒 5 条，旧 `4/4+BusyError` 被拒 6 条，新场景 0 条；36 状态、36 张不同 PNG。
+第 5 步评分恢复（R1–R6 全 2、非视觉 20/20），#10 依据 `decide.go:185-241`；视觉 #4／#5 仍 NO-GO，Voxt-185 保持开放。
+build 137、transcript 同 SHA `060164be…`、mobile×2、readability、deep-check、zh-check、coverage 全过。
+未跑 PNG 目检与真实儿童冷读；已推 `origin/tutorials`；下一单元 Voxt-186。

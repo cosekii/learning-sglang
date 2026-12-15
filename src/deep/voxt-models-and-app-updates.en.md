@@ -273,7 +273,7 @@ The public startup, readiness and UI records sit in this page's “What this cha
 - As the phases pass, each card's last word changes from `waiting` to `asked`, `stopped`, `dropped` or `requested`, and the line under the row counts `event 1 of 4` to `event 4 of 4`. The focus ring moves card to card, so the picture shows the order rather than only the list.
 - The delete request goes out at event 4 and does not wait for the server process to exit; the unload finishes on its own when the process exits (Ch. 11 Step 4's phase line).
 - The next row is labelled **ONE SCOPE PER RUN · the two outcomes are alternatives**: **case A · This App** drops our claim and keeps the files another app still claims or loads; **case B · All Apps** drops our claim too, removes the files even while other apps use them, and writes a tombstone. A run has one scope, so A and B are two possible runs, not two results of one run.
-- The dashed strip is **case C · lock held · a different run**: another app downloading the model holds its repo lock, so the delete returns `BusyError` at once; the claim is not dropped, no file is removed, and events 3 and 4 do not happen in this run.
+- The dashed strip is **case C · lock held · a different run**: after `3 · DROP CLAIM` the delete enters `4 · REQUEST DELETE` and asks for an exclusive repo lock without waiting; another app downloading the model holds that lock, so the saved claim is restored and the delete returns `BusyError`, and `DeleteSnapshot` never runs, so no file is removed.
 - Footnote: `claim` is the keep-this-model record, the `scope` is This App or All Apps, and a `tombstone` is the removal record the other apps read.
 - On a phone the stage keeps the four cards, the count, the two one-line scope outcomes and the lock case, all with the same labels; the definitions are in this deep dive.
 
@@ -282,15 +282,15 @@ The public startup, readiness and UI records sit in this page's “What this cha
 $$
 \begin{gathered}
 \text{success with scope } s \iff \text{claim dropped} \land \text{scope } s \text{ applied}\\
-\text{repo lock held} \Rightarrow \text{BusyError} \land \text{claim kept} \land \text{no file removed}
+\text{repo lock held} \Rightarrow \text{claim dropped} \to \text{lock fails} \to \text{claim restored} \land \text{no snapshot removed}
 \end{gathered}
 $$
 
-**In words:** a delete succeeds when Voxt's claim is dropped and the run's one scope has been applied to the files; a repo lock held by another app is a failure, not a slower completion, and that run never reaches events 3 and 4.
+**In words:** a delete succeeds when Voxt's claim is dropped and the run's one scope has been applied to the files; a repo lock held by another app is a failure, not a slower completion: the claim is put back and no snapshot is removed.
 
 | Symbol | What it is | Value in this example |
 |---|---|---|
-| claim | Voxt's record saying it keeps this model | dropped at event 3 on a success run; kept on case C |
+| claim | Voxt's record saying it keeps this model | dropped at event 3 on every run; restored on case C |
 | scope | This App or All Apps, chosen by the user | one per run: case A or case B |
 | tombstone | a removal record other apps read | written only under All Apps |
 | repo lock | the lock another app holds while downloading the model | absent in the success path |
@@ -305,11 +305,11 @@ Sources: <code>internal/<wbr>local/<wbr>library.go:<wbr>72-79</code>; <code>inte
 | count | event 1 of 4 → event 4 of 4, one card per phase |
 | scopes | 2 alternatives: case A keeps shared files, case B removes them and writes a tombstone |
 | unload | request only: the server process may still be running when the delete returns |
-| failure | case C returns BusyError before event 3, so the claim and the files are unchanged |
+| failure | case C drops the claim, fails to take the lock, restores the claim, returns BusyError, and removes no snapshot |
 
 ### Why the delete does not wait
 
-`Library.Delete` calls `Unload`, then immediately calls `models.Manager.Delete`; it does not wait on the server's `stopped` channel (`internal/local/library.go:72-79`, `runtime.go:249-266`). `Unload` retires the server: an idle process stops at once, a busy process stops after its uses end (`server.go:215-229`, `253-287`). `Manager.Delete` clears the download, then asks actnowkit to delete the entry (`internal/models/claims.go:40-55`); a partial download goes the same way. With scope ThisApp the call removes Voxt's claim and deletes the files only when no other app claims or loads them; with scope AllApps it deletes the files even when other apps use them and writes a tombstone that the other apps apply when they next refresh (`internal/models/manager.go:188-201`). A repo lock held by another app that is downloading the model fails the call at once with a `*fammodels.BusyError`; `Busy` recovers that app's bundle id, and nothing is removed (`claims.go:36-38`, `328-336`).
+`Library.Delete` calls `Unload`, then immediately calls `models.Manager.Delete`; it does not wait on the server's `stopped` channel (`internal/local/library.go:72-79`, `runtime.go:249-266`). `Unload` retires the server: an idle process stops at once, a busy process stops after its uses end (`server.go:215-229`, `253-287`). `Manager.Delete` clears the download, then asks actnowkit to delete the entry (`internal/models/claims.go:40-55`); a partial download goes the same way. With scope ThisApp the call removes Voxt's claim and deletes the files only when no other app claims or loads them; with scope AllApps it deletes the files even when other apps use them and writes a tombstone that the other apps apply when they next refresh (`internal/models/manager.go:188-201`). The order inside the delete is fixed: Voxt's claim goes first, then an exclusive repo lock is taken without waiting, and only then does `DeleteSnapshot` run; when another app holds the lock, `Delete` restores the saved claim, returns a `*fammodels.BusyError` that names that app, and never calls `DeleteSnapshot` (`actnowkit@v0.9.1/models/decide.go:185-241`).
 
 ### Next
 
