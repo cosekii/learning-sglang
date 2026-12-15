@@ -30,10 +30,10 @@
             },
             "svgTexts": [
               {
-                "text": "ONE MEETING · READ TWICE",
-                "x": 726.3,
+                "text": "ONE MEETING · LIVE, THEN FINAL",
+                "x": 704.5,
                 "y": 119.7,
-                "w": 255.4,
+                "w": 299,
                 "h": 22
               },
               {
@@ -177,10 +177,10 @@
             },
             "svgTexts": [
               {
-                "text": "ONE MEETING · READ TWICE",
-                "x": 726.3,
+                "text": "ONE MEETING · LIVE, THEN FINAL",
+                "x": 704.5,
                 "y": 119.7,
-                "w": 255.4,
+                "w": 299,
                 "h": 22
               },
               {
@@ -395,10 +395,10 @@
             },
             "svgTexts": [
               {
-                "text": "一场会议 · 认两遍",
-                "x": 783.1,
+                "text": "一场会议 · 先直播，再终稿",
+                "x": 746.8,
                 "y": 119.7,
-                "w": 141.8,
+                "w": 214.5,
                 "h": 22
               },
               {
@@ -542,10 +542,10 @@
             },
             "svgTexts": [
               {
-                "text": "一场会议 · 认两遍",
-                "x": 783.1,
+                "text": "一场会议 · 先直播，再终稿",
+                "x": 746.8,
                 "y": 119.7,
-                "w": 141.8,
+                "w": 214.5,
                 "h": 22
               },
               {
@@ -760,10 +760,10 @@
             },
             "svgTexts": [
               {
-                "text": "一场会议 · 认两遍",
-                "x": 135.3,
+                "text": "一场会议 · 先直播，再终稿",
+                "x": 104.7,
                 "y": 218.1,
-                "w": 119.4,
+                "w": 180.5,
                 "h": 19
               },
               {
@@ -837,7 +837,7 @@
                 "h": 16
               }
             ],
-            "capLines": 2,
+            "capLines": 1,
             "minFont": 12.35,
             "stage": {
               "x": 18.6,
@@ -893,10 +893,10 @@
             },
             "svgTexts": [
               {
-                "text": "一场会议 · 认两遍",
-                "x": 135.3,
+                "text": "一场会议 · 先直播，再终稿",
+                "x": 104.7,
                 "y": 218.1,
-                "w": 119.4,
+                "w": 180.5,
                 "h": 19
               },
               {
@@ -1026,7 +1026,7 @@
                 "h": 16
               }
             ],
-            "capLines": 2,
+            "capLines": 1,
             "minFont": 12.35,
             "stage": {
               "x": 18.6,
@@ -1111,10 +1111,10 @@
                 "h": 21
               },
               {
-                "text": "commit = freeze a line and store it",
-                "x": 737.9,
+                "text": "commit = store a line heard so far",
+                "x": 739.4,
                 "y": 147.8,
-                "w": 232.2,
+                "w": 229.2,
                 "h": 17
               },
               {
@@ -1272,10 +1272,10 @@
                 "h": 21
               },
               {
-                "text": "commit = freeze a line and store it",
-                "x": 737.9,
+                "text": "commit = store a line heard so far",
+                "x": 739.4,
                 "y": 147.8,
-                "w": 232.2,
+                "w": 229.2,
                 "h": 17
               },
               {
@@ -1469,10 +1469,10 @@
                 "h": 21
               },
               {
-                "text": "commit = freeze a line and store it",
-                "x": 737.9,
+                "text": "commit = store a line heard so far",
+                "x": 739.4,
                 "y": 147.8,
-                "w": 232.2,
+                "w": 229.2,
                 "h": 17
               },
               {
@@ -1630,10 +1630,10 @@
                 "h": 21
               },
               {
-                "text": "commit = freeze a line and store it",
-                "x": 737.9,
+                "text": "commit = store a line heard so far",
+                "x": 739.4,
                 "y": 147.8,
-                "w": 232.2,
+                "w": 229.2,
                 "h": 17
               },
               {
@@ -1827,10 +1827,10 @@
                 "h": 21
               },
               {
-                "text": "定稿 = 把一行固定下来存起来",
-                "x": 760.2,
+                "text": "定稿 = 把目前听到的一行存起来",
+                "x": 753.1,
                 "y": 147.8,
-                "w": 187.6,
+                "w": 201.9,
                 "h": 17
               },
               {
@@ -1988,10 +1988,10 @@
                 "h": 21
               },
               {
-                "text": "定稿 = 把一行固定下来存起来",
-                "x": 760.2,
+                "text": "定稿 = 把目前听到的一行存起来",
+                "x": 753.1,
                 "y": 147.8,
-                "w": 187.6,
+                "w": 201.9,
                 "h": 17
               },
               {
@@ -2185,10 +2185,10 @@
                 "h": 21
               },
               {
-                "text": "定稿 = 把一行固定下来存起来",
-                "x": 760.2,
+                "text": "定稿 = 把目前听到的一行存起来",
+                "x": 753.1,
                 "y": 147.8,
-                "w": 187.6,
+                "w": 201.9,
                 "h": 17
               },
               {
@@ -2346,10 +2346,10 @@
                 "h": 21
               },
               {
-                "text": "定稿 = 把一行固定下来存起来",
-                "x": 760.2,
+                "text": "定稿 = 把目前听到的一行存起来",
+                "x": 753.1,
                 "y": 147.8,
-                "w": 187.6,
+                "w": 201.9,
                 "h": 17
               },
               {
@@ -2543,10 +2543,10 @@
                 "h": 19
               },
               {
-                "text": "定稿 = 把一行固定下来存起来",
-                "x": 109.8,
+                "text": "定稿 = 把目前听到的一行存起来",
+                "x": 103.3,
                 "y": 245.9,
-                "w": 170.4,
+                "w": 183.3,
                 "h": 16
               },
               {
@@ -2704,10 +2704,10 @@
                 "h": 19
               },
               {
-                "text": "定稿 = 把一行固定下来存起来",
-                "x": 109.8,
+                "text": "定稿 = 把目前听到的一行存起来",
+                "x": 103.3,
                 "y": 245.9,
-                "w": 170.4,
+                "w": 183.3,
                 "h": 16
               },
               {
@@ -2908,10 +2908,10 @@
                 "h": 19
               },
               {
-                "text": "定稿 = 把一行固定下来存起来",
-                "x": 109.8,
+                "text": "定稿 = 把目前听到的一行存起来",
+                "x": 103.3,
                 "y": 245.9,
-                "w": 170.4,
+                "w": 183.3,
                 "h": 16
               },
               {
@@ -3069,10 +3069,10 @@
                 "h": 19
               },
               {
-                "text": "定稿 = 把一行固定下来存起来",
-                "x": 109.8,
+                "text": "定稿 = 把目前听到的一行存起来",
+                "x": 103.3,
                 "y": 245.9,
-                "w": 170.4,
+                "w": 183.3,
                 "h": 16
               },
               {
@@ -3630,10 +3630,10 @@
                 "h": 17
               },
               {
-                "text": "live lines = a first draft; the final re-reads the saved WAV",
+                "text": "live = the draft you watch; final = the transcript that stays, from the WAV",
                 "x": 439.9,
                 "y": 543.1,
-                "w": 376,
+                "w": 481.5,
                 "h": 17
               },
               {
@@ -4158,10 +4158,10 @@
                 "h": 17
               },
               {
-                "text": "live lines = a first draft; the final re-reads the saved WAV",
+                "text": "live = the draft you watch; final = the transcript that stays, from the WAV",
                 "x": 439.9,
                 "y": 543.1,
-                "w": 376,
+                "w": 481.5,
                 "h": 17
               },
               {
@@ -4686,10 +4686,10 @@
                 "h": 17
               },
               {
-                "text": "直播行只是第一稿；终稿是存下的 WAV 再读",
+                "text": "直播 = 你边看边出的草稿；终稿 = 从存下的 WAV 重读、留下来的那份",
                 "x": 439.9,
                 "y": 543.1,
-                "w": 280,
+                "w": 441.9,
                 "h": 17
               },
               {
@@ -5214,10 +5214,10 @@
                 "h": 17
               },
               {
-                "text": "直播行只是第一稿；终稿是存下的 WAV 再读",
+                "text": "直播 = 你边看边出的草稿；终稿 = 从存下的 WAV 重读、留下来的那份",
                 "x": 439.9,
                 "y": 543.1,
-                "w": 280,
+                "w": 441.9,
                 "h": 17
               },
               {
@@ -5651,10 +5651,10 @@
                 "h": 16
               },
               {
-                "text": "直播行=第一稿；终稿读存下的 WAV",
+                "text": "直播 = 给你看的草稿；终稿 = 留下的",
                 "x": 53.9,
                 "y": 458.8,
-                "w": 209.2,
+                "w": 212.7,
                 "h": 16
               },
               {
@@ -6070,10 +6070,10 @@
                 "h": 16
               },
               {
-                "text": "直播行=第一稿；终稿读存下的 WAV",
+                "text": "直播 = 给你看的草稿；终稿 = 留下的",
                 "x": 53.9,
                 "y": 458.8,
-                "w": 209.2,
+                "w": 212.7,
                 "h": 16
               },
               {
@@ -6186,10 +6186,10 @@
             "aria": "The picture shows the saved WAV as a 60-second bar. First one chunk covers the whole span. Then the remote server allows only 40 seconds: with no 850 ms pause before 40 s, the cut is hard at 40 s, and the next planned span starts 1 s earlier at 39 s, so the spans read 0–40 s and 39–60 s. A zoom shows one chunk as the half-open sample range [100, 160): it covers samples 100 through 159, and 160 is not in this chunk. A note says each ASR request has a fixed latency, so gaps of at most 850 ms join into fewer, longer requests. A footnote says padding and the overlap are not drawn.",
             "roles": {
               "cost": {
-                "text": "fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
+                "text": "after the end: fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 507.3,
+                "w": 602.7,
                 "h": 17.1
               },
               "plan-chunk": {
@@ -6237,10 +6237,10 @@
                 "h": 19
               },
               {
-                "text": "fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
+                "text": "after the end: fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 507.3,
+                "w": 602.7,
                 "h": 17.1
               },
               {
@@ -6319,10 +6319,10 @@
             "aria": "The picture shows the saved WAV as a 60-second bar. First one chunk covers the whole span. Then the remote server allows only 40 seconds: with no 850 ms pause before 40 s, the cut is hard at 40 s, and the next planned span starts 1 s earlier at 39 s, so the spans read 0–40 s and 39–60 s. A zoom shows one chunk as the half-open sample range [100, 160): it covers samples 100 through 159, and 160 is not in this chunk. A note says each ASR request has a fixed latency, so gaps of at most 850 ms join into fewer, longer requests. A footnote says padding and the overlap are not drawn.",
             "roles": {
               "cost": {
-                "text": "fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
+                "text": "after the end: fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 507.3,
+                "w": 602.7,
                 "h": 17.1
               },
               "plan-chunk": {
@@ -6377,10 +6377,10 @@
                 "h": 19
               },
               {
-                "text": "fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
+                "text": "after the end: fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 507.3,
+                "w": 602.7,
                 "h": 17.1
               },
               {
@@ -6548,10 +6548,10 @@
             "aria": "The picture shows the saved WAV as a 60-second bar. First one chunk covers the whole span. Then the remote server allows only 40 seconds: with no 850 ms pause before 40 s, the cut is hard at 40 s, and the next planned span starts 1 s earlier at 39 s, so the spans read 0–40 s and 39–60 s. A zoom shows one chunk as the half-open sample range [100, 160): it covers samples 100 through 159, and 160 is not in this chunk. A note says each ASR request has a fixed latency, so gaps of at most 850 ms join into fewer, longer requests. A footnote says padding and the overlap are not drawn.",
             "roles": {
               "cost": {
-                "text": "fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
+                "text": "after the end: fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 507.3,
+                "w": 602.7,
                 "h": 17.1
               },
               "plan-chunk": {
@@ -6599,10 +6599,10 @@
                 "h": 19
               },
               {
-                "text": "fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
+                "text": "after the end: fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 507.3,
+                "w": 602.7,
                 "h": 17.1
               },
               {
@@ -6681,10 +6681,10 @@
             "aria": "The picture shows the saved WAV as a 60-second bar. First one chunk covers the whole span. Then the remote server allows only 40 seconds: with no 850 ms pause before 40 s, the cut is hard at 40 s, and the next planned span starts 1 s earlier at 39 s, so the spans read 0–40 s and 39–60 s. A zoom shows one chunk as the half-open sample range [100, 160): it covers samples 100 through 159, and 160 is not in this chunk. A note says each ASR request has a fixed latency, so gaps of at most 850 ms join into fewer, longer requests. A footnote says padding and the overlap are not drawn.",
             "roles": {
               "cost": {
-                "text": "fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
+                "text": "after the end: fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 507.3,
+                "w": 602.7,
                 "h": 17.1
               },
               "plan-chunk": {
@@ -6739,10 +6739,10 @@
                 "h": 19
               },
               {
-                "text": "fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
+                "text": "after the end: fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 507.3,
+                "w": 602.7,
                 "h": 17.1
               },
               {
@@ -6910,10 +6910,10 @@
             "aria": "画面把存下的 WAV 画成 60 秒的长条。先是一块覆盖整段。接着远端服务器只允许 40 秒：40 秒之前没有 850 毫秒的停顿，所以在 40 秒处硬切，下一段计划跨度提前 1 秒从 39 秒开始，两段写成 0–40 秒和 39–60 秒。放大图把一块画成半开样本区间 [100, 160)：包含样本 100 到 159，160 不属于这一块。图上还写着每次 ASR 请求都有固定延迟，所以间隔不超过 850 毫秒的段并成长请求，请求更少。脚注说明 padding 和重叠没有画出来。",
             "roles": {
               "cost": {
-                "text": "每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
+                "text": "结束后：每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 387.5,
+                "w": 445.3,
                 "h": 17
               },
               "plan-chunk": {
@@ -6961,10 +6961,10 @@
                 "h": 19
               },
               {
-                "text": "每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
+                "text": "结束后：每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 387.5,
+                "w": 445.3,
                 "h": 17
               },
               {
@@ -7043,10 +7043,10 @@
             "aria": "画面把存下的 WAV 画成 60 秒的长条。先是一块覆盖整段。接着远端服务器只允许 40 秒：40 秒之前没有 850 毫秒的停顿，所以在 40 秒处硬切，下一段计划跨度提前 1 秒从 39 秒开始，两段写成 0–40 秒和 39–60 秒。放大图把一块画成半开样本区间 [100, 160)：包含样本 100 到 159，160 不属于这一块。图上还写着每次 ASR 请求都有固定延迟，所以间隔不超过 850 毫秒的段并成长请求，请求更少。脚注说明 padding 和重叠没有画出来。",
             "roles": {
               "cost": {
-                "text": "每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
+                "text": "结束后：每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 387.5,
+                "w": 445.3,
                 "h": 17
               },
               "plan-chunk": {
@@ -7101,10 +7101,10 @@
                 "h": 19
               },
               {
-                "text": "每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
+                "text": "结束后：每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 387.5,
+                "w": 445.3,
                 "h": 17
               },
               {
@@ -7272,10 +7272,10 @@
             "aria": "画面把存下的 WAV 画成 60 秒的长条。先是一块覆盖整段。接着远端服务器只允许 40 秒：40 秒之前没有 850 毫秒的停顿，所以在 40 秒处硬切，下一段计划跨度提前 1 秒从 39 秒开始，两段写成 0–40 秒和 39–60 秒。放大图把一块画成半开样本区间 [100, 160)：包含样本 100 到 159，160 不属于这一块。图上还写着每次 ASR 请求都有固定延迟，所以间隔不超过 850 毫秒的段并成长请求，请求更少。脚注说明 padding 和重叠没有画出来。",
             "roles": {
               "cost": {
-                "text": "每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
+                "text": "结束后：每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 387.5,
+                "w": 445.3,
                 "h": 17
               },
               "plan-chunk": {
@@ -7323,10 +7323,10 @@
                 "h": 19
               },
               {
-                "text": "每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
+                "text": "结束后：每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 387.5,
+                "w": 445.3,
                 "h": 17
               },
               {
@@ -7405,10 +7405,10 @@
             "aria": "画面把存下的 WAV 画成 60 秒的长条。先是一块覆盖整段。接着远端服务器只允许 40 秒：40 秒之前没有 850 毫秒的停顿，所以在 40 秒处硬切，下一段计划跨度提前 1 秒从 39 秒开始，两段写成 0–40 秒和 39–60 秒。放大图把一块画成半开样本区间 [100, 160)：包含样本 100 到 159，160 不属于这一块。图上还写着每次 ASR 请求都有固定延迟，所以间隔不超过 850 毫秒的段并成长请求，请求更少。脚注说明 padding 和重叠没有画出来。",
             "roles": {
               "cost": {
-                "text": "每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
+                "text": "结束后：每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 387.5,
+                "w": 445.3,
                 "h": 17
               },
               "plan-chunk": {
@@ -7463,10 +7463,10 @@
                 "h": 19
               },
               {
-                "text": "每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
+                "text": "结束后：每次请求有固定延迟 → 间隔 ≤ 850 毫秒就并，请求更少更长",
                 "x": 433.1,
                 "y": 248.2,
-                "w": 387.5,
+                "w": 445.3,
                 "h": 17
               },
               {
@@ -7685,10 +7685,10 @@
                 "h": 16
               },
               {
-                "text": "每次请求有固定延迟",
+                "text": "结束后：每次请求有固定延迟",
                 "x": 42.1,
                 "y": 331.8,
-                "w": 116.4,
+                "w": 168.1,
                 "h": 16
               },
               {
@@ -7825,10 +7825,10 @@
                 "h": 16
               },
               {
-                "text": "每次请求有固定延迟",
+                "text": "结束后：每次请求有固定延迟",
                 "x": 42.1,
                 "y": 331.8,
-                "w": 116.4,
+                "w": 168.1,
                 "h": 16
               },
               {
@@ -8054,10 +8054,10 @@
                 "h": 16
               },
               {
-                "text": "每次请求有固定延迟",
+                "text": "结束后：每次请求有固定延迟",
                 "x": 42.1,
                 "y": 331.8,
-                "w": 116.4,
+                "w": 168.1,
                 "h": 16
               },
               {
@@ -8194,10 +8194,10 @@
                 "h": 16
               },
               {
-                "text": "每次请求有固定延迟",
+                "text": "结束后：每次请求有固定延迟",
                 "x": 42.1,
                 "y": 331.8,
-                "w": 116.4,
+                "w": 168.1,
                 "h": 16
               },
               {
@@ -8450,7 +8450,7 @@
         "bodyScroll": 390,
         "bodyClient": 390,
         "minFont": 12.35,
-        "capLines": 2
+        "capLines": 1
       },
       "tabs": [
         true,
@@ -8554,7 +8554,7 @@
         },
         "bodyScroll": 390,
         "bodyClient": 390,
-        "minFont": 12.35,
+        "minFont": 12.94,
         "capLines": 2
       },
       "tabs": [

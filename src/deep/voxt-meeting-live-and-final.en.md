@@ -1,4 +1,4 @@
-## Step 1 · One meeting, read twice
+## Step 1 · One meeting, live then final
 
 > **In one line:** While a meeting records, each track's live pass puts words on screen as you talk; after it ends, the final pass re-reads both WAVs and writes the transcript that stays.
 

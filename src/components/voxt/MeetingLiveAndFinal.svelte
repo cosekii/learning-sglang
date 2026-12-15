@@ -25,8 +25,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'Every meeting is read twice: live while you talk, final after it ends.',
-    captionZh: '一场会议认两遍：边说边出直播行，结束后再跑会后那一遍。',
+    caption: 'A meeting is read live while you talk, then read again after it ends.',
+    captionZh: '会议先边说边认，结束后再读一遍。',
   }, {
     caption: 'The live line rewrites itself as you speak. A pause stores it: 0.75 s, or 0.3 s from 4 s on.',
     captionZh: '直播行随说话改写。停顿就存下来：平常 0.75 秒，满 4 秒后 0.3 秒。',
@@ -166,7 +166,7 @@
       </defs>
 
       {#if step === 0}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('ONE MEETING · READ TWICE', '一场会议 · 认两遍')}</text>
+        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('ONE MEETING · LIVE, THEN FINAL', '一场会议 · 先直播，再终稿')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('pass = one full read of the sound', '一遍 = 把声音完整读一次')}</text>
         {#if !phone}
           <rect x="160" y="70" width="400" height="42" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />

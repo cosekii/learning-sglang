@@ -1,8 +1,8 @@
 {
   "1": {
-    "caption": "Every meeting is read twice: live while you talk, final after it ends.",
+    "caption": "A meeting is read live while you talk, then read again after it ends.",
     "stage": [
-      "ONE MEETING · READ TWICE",
+      "ONE MEETING · LIVE, THEN FINAL",
       "pass = one full read of the sound",
       "live words ? · the final transcript ?",
       "the meeting records",
@@ -28,7 +28,7 @@
     "caption": "The live line rewrites itself as you speak. A pause stores it: 0.75 s, or 0.3 s from 4 s on.",
     "stage": [
       "LIVE · REWRITE, THEN COMMIT",
-      "commit = freeze a line and store it",
+      "commit = store a line heard so far",
       "PCM frames arrive (Ch. 3)",
       "WORKING LINE",
       "(empty again)",
@@ -69,7 +69,7 @@
       "done ✓ collected",
       "system store: final ✓ swapped",
       "· mic failed first; its error is kept",
-      "· live lines = a first draft; the final re-reads the saved WAV",
+      "· live = the draft you watch; final = the transcript that stays, from the WAV",
       "· done = finished tracks; write-back swaps their lines after all reads",
       "· i = track order (mic 0, system 1), not a count; p = its read progress",
       "system starts at (1 + 0) ÷ 2 = 0.5 even though mic failed",
@@ -83,7 +83,7 @@
       "HOW THE WAV IS CUT",
       "planning spans, before padding",
       "THE WAV · 0–60 s",
-      "fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
+      "after the end: fixed latency per request → join gaps ≤ 850 ms into fewer, longer requests",
       "0 s",
       "60 s",
       "0–40 s",

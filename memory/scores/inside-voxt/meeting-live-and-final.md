@@ -19,4 +19,4 @@
 - `.bot/out/voxt139-round3/matrix.json`：21 entries、42 个两态舞台状态、12 个 deep 状态，`failures=[]`；Step 1 为 H，Steps 2–4 为 M。最低可见 SVG 字号 11 CSS px，中文 390 px 最大 controls bottom 826.4，deep 横向溢出 0。
 - `.bot/out/voxt139-round3/coldread.json`：`sequential: all previous ready chapters + current transcript` 的 qwen3 模拟读者逐步读 Steps 1–4，四步均复述机制且 `QUESTIONS: none`。它不是人类儿童。
 - `vlm.json` 与 `vlm-figure-minicpm.json` 存在错读、漏答和颜色误判，不采纳为视觉 verdict。当前模型无图像输入，PNG 未由本模型目检。
-- 硬门：build 137 页；transcript 两次 SHA-256 均为 `345c1244404efb1cf6db9276f2b02daebf739374014a81c9b134a230027cc448`；全章及中文 Steps 1／2／4 的三宽 mobile 通过；Steps 1–4 readability 均 0 mechanical problems；deep-check 7 步通过；zh-check all clear。
+- 硬门：build 137 页；transcript 两次 SHA-256 均为 `d328a7d701f5b3e9036aada733d2539ba12dee13b6c9d82dee0efcd90e483900`；全章及中文 Steps 1／2／4 的三宽 mobile 通过；Steps 1–4 readability 均 0 mechanical problems；deep-check 7 步通过；zh-check all clear。
