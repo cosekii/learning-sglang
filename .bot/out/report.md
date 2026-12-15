@@ -19144,3 +19144,17 @@ Step 5 改成「另一条构造音轨」，caption／aria／deep／MDX 的边界
 证据：`.bot/out/voxt184/geometry.mjs` 12 组 **0 交叠／0 出界／0 横溢**，states2.mjs 每步 phase 0 与末相文字差集证明新增行只在末相出现。
 硬门全过：build 137、transcript 6 步 0 flag、mobile 全章与中文 2／4／5 三宽、readability 0、deep-check、zh-check；截图 `.bot/out/voxt184/s2en.png` 等，dev server 已关。
 未跑：PNG 目检（无图像输入）、R1–R6、真实儿童冷读；Voxt-184 保持开放，下一段是第 6 步 Start 规则与章末回收。
+
+### 2026-12-15 09:20 d · Voxt-139 Step 2 / Voxt-208：PCM 帧行移出副标题
+
+- **起点与选单**：HEAD＝`e1849645`，工作树干净（`node_modules` 又是指向协调 checkout 的符号链接，写 `.vite` 被拒，已改为本地 `npm install`）。direction 的 d 队列 Voxt-04／206、161、162、184 全部已推等复审，不重复返工；`fbf924da` 的固定复审把 **Voxt-139 保持开放，只余 Step 2 的 1 个最终显示洞**，新增 **Voxt-208（P2）** 记同一处 PCM／字幕重叠。按「开放 P1 且无已推修复」取它。
+- **缺陷与复测**：手机版 Step 2 那排蓝色 PCM 帧块是居中的 y=42–54，副标题「定稿 = 把目前听到的一行存起来」基线 y=47，五块全部压在字上；中文 390 px 复测每块交叉 **ox 15.06、oy 8.38 CSS px**，与协调代表图 `state/coord-1215-1600-review/screenshots/voxt13-s2-zh-390-overlap.png` 一致。桌面分支的帧行在 y=76、副标题在 y=50，没有这个问题。
+- **改法**：只动手机分支。帧行移到 y=54–66 靠右（`x=180 + i*21`），标签「PCM 帧不断到达（第 3 章）」改为 x=30 左对齐、基线 y=64，落在同一视觉行；工作行框（y=72）以下、各相、桌面分支全部未动。
+- **新增检查（防再漏）**：`.bot/out/voxt139-s2-containment.mjs` 补上旧审计缺的一项——**填色形状对字形**：rect／circle／path／polygon 的包围盒与可见 `<text>` 相交、且文字不整个落在该形状内即失败（文字整个在框内＝正常的 chip 标签）。中文 360／390／430、中英 390 手机、中英 1440 桌面 × Step 2 全部 7 相，共 **42 states、clips=[]、failures=0**（修前同一扫描在中文 390 报 5 条）；最低可见字号 11 CSS px。结果与 6 张终相截图在 `.bot/out/voxt139-s2-containment/`。
+- **回归**：`.bot/out/voxt139-matrix.mjs` 18 cases＋48 phase/layout states 仍 `problems: []`（Step 2/3/4 的机制断言不变）；`ONLY=13 transcript` 7 步 0 flags；`ONLY=13 mobile` 英中 360／390／430 no layout breaks；`ONLY=13 readability` 7 步 0 机械问题；`ONLY=13 zh-check` all clear；`BOOK=voxt deep-check 01` 即第 13 章 ok；build **137 页**。
+- **未跑／边界**：本模型无图像输入，PNG 未由我目检；R1–R6、真实儿童冷读、真实 Voxt／模型／GPU 未跑，不记分。只改 Step 2 的几何，Steps 3–7 与接缝交给协调复审。dev server 已关。
+- **提交**：组件、评分卡、新扫描脚本与证据、重跑的 matrix 截图、本报告同批，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：Voxt-139／208：手机 Step 2 的 PCM 帧行从居中 y=42–54 移到 y=54–66 靠右，标签改左对齐同一行，工作行框以下与桌面分支不动；修前中文 390 每块压副标题 ox 15.06／oy 8.38。
+新扫描补「填色形状 vs 字形」一项，42 states（中英 × 360／390／430／1440 × 7 相）clips=0；旧 matrix 18 cases＋48 states 仍 0 问题。
+硬门全过：build 137、transcript 7 步 0 flag、mobile 三宽、readability 0、zh-check、deep-check；评分卡记 R1–R6 unrun，Voxt-139／208 等协调复审。

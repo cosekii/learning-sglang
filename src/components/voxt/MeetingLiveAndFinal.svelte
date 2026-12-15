@@ -278,9 +278,9 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/live.go, committer.go.', '出处：internal/meeting/live.go、committer.go。')}</text>
         {:else}
           {#each [0, 1, 2, 3, 4] as i}
-            <rect x={96 + i * 24} y="42" width="14" height="12" rx="3" fill="var(--accent)" />
+            <rect x={180 + i * 21} y="54" width="14" height="12" rx="3" fill="var(--accent)" />
           {/each}
-          <text x={W / 2} y="66" text-anchor="middle" class="detail">{t('PCM frames arrive (Ch. 3)', 'PCM 帧不断到达（第 3 章）')}</text>
+          <text x="30" y="64" class="detail">{t('PCM frames arrive (Ch. 3)', 'PCM 帧不断到达（第 3 章）')}</text>
           <rect x="15" y="72" width="270" height="48" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-dasharray="6 4" />
           <text x="30" y="88" class="label blue">{t('WORKING LINE', '工作行')}</text>
           {#if phase >= 1 && phase < 5}

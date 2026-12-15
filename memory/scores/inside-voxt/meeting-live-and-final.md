@@ -1,5 +1,13 @@
 # 第 13 章评分卡 · Live first, final later
 
+## 2026-12-15 lane d · Voxt-139 Step 2 / Voxt-208 修复 · PCM 帧行移出副标题
+
+**只修复审的 1 个最终显示洞：手机版 Step 2 那排蓝色 PCM 帧块压在副标题「定稿 = 把目前听到的一行存起来」上。** 帧行原来居中线 y=42–54，副标题基线 y=47；复测中文 390 px 时每块与副标题交叉 **ox 15.06、oy 8.38 CSS px**（五块全中），桌面版无此问题。改法只动手机分支：帧行移到 y=54–66 靠右（x=180 起，间距 21），「PCM 帧不断到达（第 3 章）」改为 x=30 左对齐、基线 y=64，与帧行同一视觉行；工作行框（y=72）以下全部不动。桌面分支一像素未改。
+
+- 新增形状对字形的扫描 `.bot/out/voxt139-s2-containment.mjs`：填色的 rect／circle／path／polygon 与可见 `<text>` 包围盒相交、且文字不整个落在该形状内即算失败（11-15 那套旧审计只比 text-text 与 text-line，所以这个洞才漏过）。中文 360／390／430、中英 390 手机、中英 1440 桌面 × Step 2 全部 7 相，共 **42 states，clips=[]、failures=0**；最低可见字号 11 CSS px。
+- 回归：`voxt139-matrix` 18 cases＋48 phase/layout states 仍 `problems: []`；`ONLY=13 transcript` 7 步 0 flags；`ONLY=13 mobile` 360／390／430 无断裂；`readability` 7 步 0 机械问题；`zh-check` all clear；`deep-check` ok；build **137 页**。
+- **不记分**：R1–R6、真实儿童冷读、真实 Voxt／模型／GPU 未跑，PNG 未由本模型目检（无图像输入）。Voxt-139 与 Voxt-208 等协调复审定关闭；本次只改 Step 2 的几何，不扩 Steps 3–7。
+
 ## 2026-12-15 协调固定复审 `fbf924da` · Voxt-139 Steps 2–4 与相邻接缝
 
 **Steps 3／4 与 Step 3→4 接缝 scoped GO：各易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。Step 2 与 Step 1→2→3 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。Voxt-139 保持开放；Step 2 的 PCM／字幕重叠新增 Voxt-208（P2）。不扩全章，也不把作者自报分数当成协调 verdict。**
