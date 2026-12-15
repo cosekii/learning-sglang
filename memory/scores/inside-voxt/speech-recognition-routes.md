@@ -72,3 +72,13 @@
 - 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 全过。transcript 两次均 **8 steps、0 flags**，SHA-256 同为 `9658d2d59fd49a5ca6d24649bfabd991c486ecefc6d1fb7a669308bb64e5e2ad`。
 - 协调审计 **40 cases、failures=0**；16/16 transition samples 零文字重叠，84 条几何记录另存。零机制失败不等于手机布局通过：中文 390×844 下 Step 3 controls bottom **1061.625**，Steps 4／5 均 **1120.4375**；Step 4 caption top **922.265625**、document height **1204**。主线程实读中文手机终相图，步进控制落到 caption 后方且首屏不可见。
 - 证据 `state/coord-1215-1140-review/voxt04-geometry.json`、`voxt04-coord/`、`voxt-transcript-run3.log`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／模型／音频／辅助技术验证未运行。
+
+## 2026-12-15 d · Voxt-04／Voxt-206：三步手机改成方形短版，步进控制回到首屏
+
+- 范围：只改中文手机（≤600 px）的 Step 3／4／5 纵向布局；英文桌面与中文桌面的坐标、文案和机制未动。手机 viewBox 仍是 300 宽，高从 **550／600／600** 改为 **300／300／310**。
+- 改法：Step 3 的草稿框缩成 250×175，文字和替换说明上移；Step 4 把波形、扫描柱和两行切分整体压进 300 高，手机柱高按 0.6 缩到最大约 28，Step 4／5 手机共用同一组切分行（`rowA=96`、`rowB=160`），Step 4 的英文扫描标题在手机上缩为 `100 ms WINDOWS · SCAN FROM THE LIMIT`，末相把「2 块·停顿里切开」合并成一行；Step 5 的合并条移到两行下方，阶段文字仍在同一框里替换。LoopProgress 徽标移到不压字的位置。
+- 纵向预算（`controls` 底边 = 首屏判定，view 844 高）：390 px 中文下 Step 3／4／5 由 **1061.625／1120.4375／1120.4375** 降到 **767.63／767.63／779.38**；360 px 全为 **760.81**；430 px 为 **807.63／807.63／820.72**。Step 4 caption top 由 922.27 降到 569.45。
+- 不靠缩小字：可见 SVG 文字最低仍是 **11 CSS px**（LoopProgress 徽标），正文 `.detail` 在 390 px 为 12.94 CSS px；手机无文字重叠、无出界。
+- 证据：`.bot/out/voxt04-geometry-probe/report.json`（360／390／430 中文＋390 英文，Step 3／4／5 终相，另测 Step 4 扫描相；12 case，0 重叠、0 出界）；`.bot/out/voxt04-us35-audit/report.json`（40 case、`failures=0`，Step 4 末相两行柱与 Step 5 第 0 相逐柱同 x／同 y，join 转场 16/16 采样无重叠）。
+- 硬门：`astro build` **137 页**；`BOOK=voxt ONLY=4 transcript` **8 steps、0 flags**（transcript 无差分）；`ONLY=4 mobile` 360／390／430 **no layout breaks**；`zh-check ONLY=4` all clear；`deep-check 4` ok；`readability` Steps 3／4／5 均 **0 mechanical problem**。
+- 边界：R6／#4／#5 的视觉节奏与早／终相冷读仍 **unrun**（本模型无图像输入，PNG 未目检）；本条只证明纵向布局与机制审计通过，不等于整章 EVAL 完成。Voxt-04 与 Voxt-206 等协调复审再定关闭。

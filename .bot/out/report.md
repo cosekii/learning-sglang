@@ -18881,3 +18881,20 @@ Voxt-163 的视觉项保持 unrun，等有图像输入的复审；下一单元 V
 硬门（临时 TMPDIR 构建配置＋临时 roster 放行，均已还原）：build 137、deep-check 28 ok、readability 0、zh-check all clear、transcript 4 步无 flag、中文手机三宽 no breaks。
 视觉 R6／#4／#5、冷读与 drawer 仍 unrun；`ready:false` 与 Voxt-164 阻塞不变，不称 EVAL 通过。
 提交 `[d] Scope the end-word deep dive's promise to streaming models (Voxt-164)`；下一单元 Voxt-165。
+
+### 2026-12-15 05:45 d · Voxt-04／Voxt-206（Ch.4 Steps 3／4／5 中文手机纵向断裂）
+
+- **单元选择**：direction 给 d 的队列是 Voxt-04→161→162→139；Voxt-04 是开放 P0，协调固定复审 `720c9aba` 只余 Voxt-206（P1，三步中文手机纵向阅读断裂），先修它。本树 HEAD `f19be453` 的组件仍停在 `720c9aba`，问题可复现。
+- **问题（复现）**：中文 390×844 下 Step 3 controls bottom **1061.625**，Steps 4／5 **1120.4375**；Step 4 caption top **922.265**、document height **1204**，步进控制在首屏外。
+- **改动（只动手机分支）**：手机 viewBox 高 550／600／600 → **300／300／310**。Step 3 草稿框 250×175、文字上移；Step 4／5 手机共用切分行 `rowA=96、rowB=160`，手机柱高 ×0.6（最大约 28），Step 4 英文扫描标题手机缩为 `100 ms WINDOWS · SCAN FROM THE LIMIT`，末相合并成 `2 PIECES · CUT IN THE 300 ms PAUSE` 一行；Step 5 合并条下移到两行之下，阶段文字仍在同一框替换；LoopProgress 徽标移到不压字处。英文／中文桌面坐标与文案未改。
+- **纵向预算（844 高）**：390 中文 Step 3／4／5 从 1061.625／1120.4375／1120.4375 降到 **767.63／767.63／779.38**；360 全 **760.81**；430 为 **807.63／807.63／820.72**；Step 4 caption top 降到 569.45。可见 SVG 文字最低仍 **11 CSS px**（徽标），正文 `.detail` 12.94 CSS px，未缩小可读字。
+- **证据**：`.bot/out/voxt04-geometry-probe/report.json`（360／390／430 中文＋390 英文，Step 3／4／5 终相＋Step 4 扫描相；12 case，0 重叠、0 出界、minFont 11）；`.bot/out/voxt04-us35-audit/report.json`（40 case、`failures=0`；Step 4 末相两行柱与 Step 5 第 0 相逐柱同 x／同 y；join 转场 16/16 采样零重叠；drawer 六组合通过）。
+- **硬门**：`astro build` **137 页**；`BOOK=voxt ONLY=4 transcript` **8 steps、0 flags**，transcript 无差分；`ONLY=4 mobile` 360／390／430 **no layout breaks**；`zh-check ONLY=4` all clear；`deep-check 4` ok；`readability` Steps 3／4／5 均 **0 mechanical problem**。
+- **提交**：`[d] Fit the Ch.4 split and join to one phone screen (Voxt-04 / Voxt-206)`，含组件、两套审计 evidence 与评分卡，推 `origin/tutorials`。
+- **状态**：R6／#4／#5 的视觉节奏与早／终相冷读仍 **unrun**（无图像输入，PNG 未目检）；Voxt-04／Voxt-206 等协调复审定关闭。下一单元按队列 Voxt-161。
+
+**本轮总结（≤5 行）**：Voxt-04／Voxt-206：Ch.4 Steps 3／4／5 只改手机布局，viewBox 高 550／600／600→300／300／310，390 中文 controls bottom 从 1061.6／1120.4 降到 767.6／767.6／779.4，360 为 760.8、430 为 807.6／807.6／820.7。
+Step 4／5 手机共用切分行（96／160）、柱高 ×0.6，Step 4 英文扫描标题缩短、末相合并一行，Step 5 合并条下移；桌面坐标未动。
+证据：geometry probe 12 case、Voxt-04 机制审计 40 case 均 0 问题（minFont 11，无重叠/出界；Step 4/5 柱逐柱同坐标）。
+硬门：build 137、transcript 8 步 0 flag、mobile 三宽 no breaks、zh-check all clear、deep-check ok、readability 0；R6/#4/#5 视觉与冷读仍 unrun。
+下一单元 Voxt-161。
