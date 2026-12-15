@@ -1,12 +1,17 @@
-# 第 33 章评分卡 · Block diffusion
+# 第 33 章评分卡
 
-## 2026-12-15 协调固定复审 `c39c299f` · ML-188 Steps 2／7 与相邻接缝
+## 2026-12-15 协调固定复审 `13c23472bfa1` · ML-190 Step 2
 
-**Step 7 与 Step 6→7→8 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。Step 2 与 Step 1→2→3 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。ML-188 的输入记录／当前 extend 输入与 `start=0` 机制缺口关闭；手机纵向阅读断裂新增 ML-210（P2）。不扩全章，后续 ML-189／190 不继承本 verdict。**
+**ML-190 关闭；Step 2 与 Step 1→2→3 接缝 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩为其他步或全章 verdict。
 
-- Step 2 明确区分六格完整请求记录与四格当前 extend 输入；Step 7 从完成后的 `[A,EOS,B,C]` 以 `start=0` 取回四个 ID，不再混用六输入或 `start=2`。
-- 固定 build **137 页**；目标 readability／deep／zh／中文 mobile 通过。协调审计 **38 entries、134 stage states（含 6 reduced）＋16 deep states、96/96 visible-state checks，failures=[]**。transcript 最终双跑同 SHA-256 `20e7c6d37b5faf4d622474a14da4e8dbd8d9643ae75bd00a3357f2eff6ef0d7e`。
-- 中文 390×844 Step 2 的 `captionTop=1203.0625`、`controlsBottom=1401.234375`、`documentHeight=1453`，相对 844 px 视口形成舞台→caption→控制的纵向断裂；代表图 `state/coord-1215-1600-review/screenshots/ml33-s2-zh-390-phone.png`。Step 7 同宽终相通过。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1600-review/fixed-review.md`。
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 2 | 12 | 请求记住两个旧 token，但这次计算只拿到编号 0、1、2、3 的四个空格。 | 24 | 0 / 0 |
+
+- 图上使用真实 `DllmConfig.block_size`，分别落点配置、调度、掩码初始化与缓存 ID 切除、位置覆盖、当前块／缓存 KV 读取及低置信度调用；固定源码树没有 `dllm/block_diffusion.py`，不再使用失效指针。
+- 固定 build **137 页**；transcript 双跑均 **7 steps、0 flags**，SHA-256 同为 `1e87b851394933efec7229955697e8ce63bdab991313c9898de335579352efec`；目标 readability、deep-check、zh-check、英中 mobile 全过。
+- 独立审计 **35 entries、155 stage states（含 3 reduced）＋8 deep states、120/120 visible-state checks、failures=[]**；手机 controls 最大底边 **841.546875 < 844**。代表桌面、手机和 deep 实图已目检。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1711-review/fixed-review.md`、`ml190-audit/`。
 
 ## 2026-12-15 协调固定复审 `1610afa9` · ML-189 Steps 1／5 与相邻接缝
 

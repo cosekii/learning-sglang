@@ -67,3 +67,17 @@
 - **机械门（本地 `npm ci`，dev 4324）**：`npm run build` **137 页**；`BOOK=voxt ONLY=1 node scripts/transcript.mjs http://localhost:4324/learning-sglang` 6 步 **0 flag**；`mobile.mjs` 全章与中文 Steps 2／4／5 在 360／390／430 px **no layout breaks**；`readability` 6 步 **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 01` ok；`zh-check` all clear。
 - **几何与两态证据**：`.bot/out/voxt184/geometry.mjs` 在 en／zh 桌面与 390 px × Steps 2／4／5 均为 **0 文字交叠、0 出界、0 页面横溢**；新文字落在各自卡片内，最窄余量桌面 **7.4**、中文 390 **6.4** CSS px。`.bot/out/voxt184/states2.mjs` 记录每步 phase 0 与末相的可见文字差集，新增行（`→ RawText`、`→ Result`、`→ both kept`、两行 `RawText` 记录）只在末相出现。
 - **未跑**：本模型无图像输入，PNG 未目检；易读分 R1–R6、12 项分、真实儿童冷读均 **unrun**，本章不记分提升，Voxt-184 保持开放。
+
+## 2026-12-15 协调固定复审 `81e588bdedd6`（含 scoped ancestor `097b152f`） · Voxt-184 Steps 2／4／5
+
+**Steps 2／4／5 与各自相邻接缝均 scoped NO-GO：易读各 12/12，原十二项各 23/24，内容洞各 0，最终显示洞各 1。** 三步的 run 字段、取消记录和 ID／state 区分子项已通过；共享中文手机首屏问题新增 **Voxt-209（P2）**。Voxt-184 未覆盖的四行 Start 规则与章末回收子项继续保持开放，不扩全章。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 2 | 12 | 同一条 run 先保存听到的原话，再保存整理后的结果，两段都留下。 | 23 | 0 / 1 |
+| 4 | 12 | 取消后 `Result` 都为空；识别还没完成时 `RawText` 也为空，整理中取消则保留已识别的原话。 | 23 | 0 / 1 |
+| 5 | 12 | A 的 session ID 一直不变，下面换的是它的状态名字。 | 23 | 0 / 1 |
+
+- 固定 build **137 页**；transcript 双跑均 **6 steps、0 flags**，SHA-256 同为 `47ee2e703b5243bc958ceef024d005cd971de5c91bc8a1b634333d0e41e7dec3`；全章 mobile、readability、deep-check、zh-check 全过。
+- 修正后的最终审计 **15 entries、30 states**。桌面相位、字号、文字交叠与横溢通过；中文 390×844 的 direct／previous 入口均把 controls 挤出首屏：Steps 2／4 最大底边 **1167.46875**，Step 5 为 **1214.515625**。三条旧 `missing 两种情形` 是审计没有纳入 SVG 外 caption 且未使用实际手机文案造成的误报，已剔除，不计内容洞。
+- 代表桌面、手机和 deep 实图已目检。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1711-review/fixed-review.md`、`voxt184-audit/report.json`。

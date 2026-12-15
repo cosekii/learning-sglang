@@ -1,5 +1,14 @@
 # 第 13 章评分卡 · Qwen3-Omni deployment choices
 
+## 2026-12-15 协调固定复审 `5e5066b0432a` · Omni-148 Step 10
+
+**Omni-148 关闭；Step 10 与 Step 9→10→Ch.14 接缝 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩为其他章或整章新 verdict；Omni-149 等独立 finding 不受影响。
+
+- 中文手机末相保留完整固定路线、GPU 0／1、TP1、BF16 余量、HTTP 200、A/B 记录和决策规则；前六相仍逐项展开，direct、previous 与 reduced motion 落到同一完整末相。
+- 固定 build **137 页**；transcript 双跑均 **10 steps、0 flags**，SHA-256 同为 `a023764bd3cfcd75934823bf4c12bc6589dbe22f50e40cbc296a94a179efcf7e`；目标 readability、deep-check、zh-check、英中 mobile 全过。
+- 独立审计 **18 entries、114 stage states（含 2 reduced）＋8 deep states，failures=[]**；手机 controls 最大底边 **840.640625 < 844**。代表桌面、手机和 deep 实图已目检。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1711-review/fixed-review.md`、`omni148-audit/`。
+
 ## 2026-12-15 作者 scoped 复审 · Omni-148 Step 10 手机末相保留部署证据
 
 **作者材料，finding 保持开放，不转成协调 verdict。** 独立 general reviewer 终审 **GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0（DOM 几何）**，Step 9→10→Ch.14 接缝通过。R1：「先检查两种模型版本能否装下并启动，再在同样两张 GPU 上跑同样 8 路语音请求，只把 BF16 改成 FP8，比较所有记录后再选。」
