@@ -174,7 +174,7 @@
             <text x="473" y={119 + i * 74} text-anchor="middle" class={done && r.verdict === 'stops' ? 'verdict accentText' : 'verdict'}>{done ? (r.verdict === 'stops' ? t('stops', '会停') : t('no', '不停')) : '…'}</text>
             <text x="534" y={119 + i * 74} class="detail">{done && r.verdict === 'stops' ? `→ ${r.out}` : ''}</text>
           {/each}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('The word must be the last thing, alone; trailing punctuation is dropped with it.', '词必须是最后单独的一个；后面的标点跟它一起丢掉。')}</text>
+          <text x={W / 2} y={H - 32} text-anchor="middle" class="footnote">{t('The word must be the last thing, alone; trailing punctuation is dropped with it.', '词必须是最后单独的一个；后面的标点跟它一起丢掉。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: endword.go:48-63; endword_test.go:17-43.', '出处：endword.go:48-63；endword_test.go:17-43。')}</text>
         {:else}
           {#each ruleRows as r, i}
@@ -321,7 +321,7 @@
           <text x="196" y="156" class="mono">{'hello world, over.'}</text>
           <text x="196" y="180" class="detail">{t('result keeps it', '结果会留下')}</text>
           <text x="196" y="204" class="mono">{phase >= 4 ? 'hello world, over.' : '—'}</text>
-          <text x={W / 2} y={H - 24} text-anchor="middle" class="footnote">{t('Appendix ends.', '附录结束。')}</text>
+          <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Appendix ends.', '附录结束。')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: endword.go:14-21; retry.go:184.', '出处：endword.go:14-21；retry.go:184。')}</text>
         {/if}
       {/if}
@@ -353,5 +353,11 @@
     figure[data-animation-step="3"] .verdict,
     figure[data-animation-step="3"] .footnote { font-size: 12px; }
     figure[data-animation-step="3"] .result { font-size: 13px; }
+  }
+  @media (min-width: 601px) {
+    figure[data-animation-step="1"] .detail,
+    figure[data-animation-step="1"] .mono,
+    figure[data-animation-step="1"] .verdict,
+    figure[data-animation-step="1"] .footnote { font-size: 12px; }
   }
 </style>

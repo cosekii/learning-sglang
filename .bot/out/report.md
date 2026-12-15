@@ -19450,17 +19450,18 @@ build 137、transcript 同 SHA `060164be…`、mobile×2、readability、deep-ch
 build 137、双跑 transcript 同 md5 `9554d38e`、readability／deep-check 19／zh-check 19／mobile×2 全过；手机 controls 首屏越界是既有问题，已记录未改。
 已推 `origin/tutorials`；未跑 PNG 目检与真实儿童冷读；dev server 已关；下一单元 Voxt-190。
 
-### 2026-12-15 14:40 d · Voxt-207（第 28 章 end-word 第 4 步手机首屏）
+### 2026-12-15 14:40 d · Voxt-207（第 28 章 end-word 第 4 步手机首屏）＋复审 NO-GO 修正
 
-- **起点与单元**：HEAD＝`8f625956`，工作树干净（`node_modules` 原为本机共享 checkout 的只读符号链接，dev/build 写 `.vite` 被拒；本轮复制成 lane 本地 `node_modules` 后 build/dev 通过，未动协调 checkout）。按 owner rule 先查更老的开放 P0/P1：HEAD 抽样确认 Voxt-31／63／64／66／163 已修（表里仍开，属已推未审），Voxt-04／161／162／184／185／186／188 在 queued；Voxt-165 更老且未修，但是整章动机／去向重排。本轮取可完整验证的 **Voxt-207（P1 · end-word Step 4 英中手机 caption 与 controls 均在首屏之后）**，只改本章第 4 步的手机分支与手机字号，不动桌面分支、caption、内容或其他步。
-- **改了什么**：手机第 4 步 `viewBox` 从 300×780 改为 **360×330**（仅 `step===3`），两张卡由上下堆叠改为左右并排（各 164 宽），去掉重复的 “both drop the word” 行；`LoopProgress` 移到 `(290, H-54)` 避开卡片与脚注；手机字号在 `@media` 内按 `figure[data-animation-step="3"]` 提到 12／13 px，保证 360 宽缩放下仍 ≥10 CSS px。桌面分支与原内容不变。
-- **证据（首屏门）**：`.bot/out/voxt207-probe.mjs`，英中 × 360/390/430 × 直接 `?step=4` 与「第 3 步按 →」两条入口，共 **12 case** 全部 `caption top ≤ 844 且 controls bottom ≤ 844`、SVG 文字 0 出界、最低可见字 ≥10 CSS px：390 中 controls 底 **792.41**（原约 1276），430 英最紧 **820.95**（<844）。`.bot/out/voxt207-audit.mjs` 复核本章 1–4 步 × 英中 × 1440 桌面／390 手机：无 SVG 出界、无 caption 裁切、无 controls 越边；唯一报错是**既有** step2 桌面 `hello world over` 字 **9.79** CSS px（本轮未动的桌面第 2 步，属既有项，不在本 finding 范围）。
-- **机械门**：`npm run build` **137 页**。本章 `ready:false`，`transcript`／`mobile`／`readability`／`deep-check`／`zh-check` 只选 ready 章，无法覆盖，故用上述 scoped 探针代替；`transcript/voxt/end-word.md` 只含桌面舞台文字，本轮未改桌面文字，故未重生成。
-- **边界**：本模型无图像输入，6 张 Step 4 PNG 已存 `.bot/out/voxt207-shots/` 供协调／主人实读，但我无法目检；真实儿童冷读、真实 Voxt 未跑。Voxt-207 关闭与否交协调复审；视觉实读是本项唯一未闭合的证据。
-- **下一单元**：**Voxt-165**（更老的开放 P1 · microphone-to-voice-frames Steps 1／6 首帧动机与两条去向未闭合），章级重排，作为独立单元处理。
+- **起点与单元**：HEAD＝`8f625956`，工作树干净（`node_modules` 原为本机共享 checkout 的只读符号链接，dev/build 写 `.vite` 被拒；本轮复制成 lane 本地 `node_modules` 后 build/dev 通过，未动协调 checkout）。按 owner rule 应先查更老的开放 P0/P1：HEAD 抽样确认 Voxt-31／63／64／66／163 已修（表里仍开，属已推未审），Voxt-04／161／162／184／185／186／188 在 queued。**复审指出本轮跳过更老且未修的 Voxt-165 不成立；Voxt-165 是下一单元（章级动机／去向重排），章级重排不是豁免。** 本轮先把 **Voxt-207（P1 · end-word Step 4 英中手机 caption 与 controls 均在首屏之后）** 的复审项收尾。
+- **改了什么（教程源码）**：(1) 手机第 4 步 `viewBox` 从 300×780 改为 **360×330**（仅 `step===3`），两张卡左右并排（各 164 宽），去掉重复的 “both drop the word” 行，`LoopProgress` 移到 `(290, H-54)`；手机字号按 `figure[data-animation-step="3"]` 提到 12／13 px，360 宽缩放下仍 ≥10 CSS px；脚注间距从 H-24／H-10 改为 **H-30／H-10**，消除 430 px 下两条脚注 0.66 用户单位的重叠。(2) **Step 2 桌面**（`figure[data-animation-step="1"]`）的 `.detail／.mono／.verdict／.footnote` 从 11 提到 **12 px**（`@media (min-width:601px)`），并把该步桌面脚注间距改为 H-32／H-12，修掉审计中的 9.79 CSS px 与随之出现的脚注重叠。桌面第 4 步分支、caption 与正文内容未改。
+- **证据（终相，不是定时快照）**：`.bot/out/voxt207-probe.mjs` 每例**轮询 counter `04 / 04`、`data-animation-step===3`、`data-animation-phase===5`**，存早期（phase 0）与终相截图，断言四个终值（流式结果 `hello world`、Retry `hello world`、`hidden: no live text`／`不显示：没有实时文字`、上传结果 `hello world, over.`）、SVG 0 出界、0 文字重叠、caption 不裁切、controls 不越边、首屏 `caption top / controls bottom ≤ 844`、字 ≥10。英中 × 360/390/430 × 直接／上一步 = **12/12 通过**，390 中 controls 底 **792.41**、430 英最紧 **820.95**。`.bot/out/voxt207-audit.mjs` 同样逐相轮询终相，复核本章 1–4 步 × 英中 × 1440 桌面／390 手机（Step 4 另加 360/430）= **20/20 通过**，含 Step 2 桌面最低字 ≥10、无重叠。证据图在 `.bot/out/voxt207-evidence/`（probe 24 张早期／终相、audit 4 张终相、probe.json／audit.json），脚本与 JSON 已 `git add -f`。
+- **机制审计**：`.bot/out/end-word-audit.mjs` 的手机坐标已从旧的 `(30,204)/(30,262)/(30,496)/(30,588)` 改到新布局 `(70,138)/(70,162)/(196,132)/(196,204)`；`BASE=http://localhost:4336/learning-sglang node .bot/out/end-word-audit.mjs` **7/7、`failures=[]`**，`report.json` 已重生成为绿；`NEGATIVE=1` 退出 1、6 个 case 报 `early … is "—", not "hello world"`，未削弱任何断言。
+- **机械门**：`npm run build` **137 页**；`BOOK=voxt ONLY=28 STEP=4 npm run readability` → `1 step(s) checked · 0 mechanical problem(s)`。更正上一版报告：**readability 不按 `ready` 过滤，能跑本章**；真正只选 ready 章的是 `transcript`／`mobile`／`deep-check`／`zh-check`（`selectedChapters`／`chapter.ready`），它们跳过了这个 `ready:false` 章，所以本节以 scoped 探针与 readability 为准。`transcript/voxt/end-word.md` 只含桌面舞台文字，本轮未改桌面文字，未重生成。
+- **边界**：本模型无图像输入，PNG 只作协调／主人实读材料，我无法目检；真实儿童冷读、真实 Voxt 未跑。Voxt-207 关闭与否交协调复审；视觉实读是本项唯一未闭合的证据。
+- **下一单元**：**Voxt-165**（更老的开放 P1 · microphone-to-voice-frames Steps 1／6 首帧动机与两条去向未闭合），章级重排，作为独立单元处理，不再拿更容易的 P1 代替。
 
-**本轮总结（≤5 行）**：d 做 Voxt-207：第 28 章第 4 步手机版改为 360×330 双卡并排，字号提到 12／13 px，循环条移开，图、caption、controls 都进 844 首屏。
-探针 英中×360/390/430×直接/上一步 共 12 case 全过（390 中 controls 底 792.41，430 英 820.95），0 出界、字 ≥10；桌面分支与其他步未改。
-build 137；本章 `ready:false` 故 transcript/mobile 等只选 ready 章，以 `.bot/out/voxt207-audit.mjs` 复核全 4 步英中桌面与 390 手机，仅余既有 step2 桌面 9.79 px（未动，另记）。
-未跑 PNG 目检（无图像输入，6 张图存 `.bot/out/voxt207-shots/`）与真实儿童冷读；Voxt-207 待协调复审。
-已推 `origin/tutorials`；下一单元 Voxt-165（更老的开放 P1，章级重排）。
+**本轮总结（≤5 行）**：按复审 finished Voxt-207：Step 4 手机 360×330 双卡、字号 12／13 px、脚注拉开；Step 2 桌面字号 11→12 px 修掉 9.79 px，审计转绿。
+探针轮询 `04 / 04`／step 3／phase 5，12/12 过（390 中 controls 底 792.41，430 英 820.95），四个终值齐全，0 出界 0 重叠；audit 20/20 全过。
+end-word-audit 手机坐标改到新位置，7/7、report.json 绿；`NEGATIVE=1` 退出 1、6 个 case 失败，断言未削弱；证据脚本与截图已 force-add。
+build 137；`BOOK=voxt ONLY=28 STEP=4 npm run readability` 0 mechanical problem（更正：readability 能跑 ready:false；transcript/mobile/deep-check/zh-check 才按 ready 过滤）。
+未跑 PNG 目检（无图像输入）与真实儿童冷读；已推 `origin/tutorials`；下一单元更老的 Voxt-165。

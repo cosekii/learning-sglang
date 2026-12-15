@@ -38,11 +38,11 @@ const collect = (tab, mobile) => tab.evaluate(`(() => {
   const vb = svg.viewBox.baseVal;
   const past = rects.filter((r) => r.x < vb.x - 0.5 || r.x + r.w > vb.x + vb.width + 0.5 || r.y < vb.y - 0.5 || r.y + r.h > vb.y + vb.height + 0.5).map((r) => r.t);
   const mobile = ${mobile};
-  const x = mobile ? 30 : 36;
+  const x = mobile ? 70 : 36;
   return {
     step: +f.dataset.animationStep, phase: +f.dataset.animationPhase, aria: svg.getAttribute('aria-label'),
-    streamResult: by(x, mobile ? 204 : 260), retry: by(x, mobile ? 262 : 322),
-    setting: by(mobile ? 30 : 386, mobile ? 496 : 198), batchResult: by(mobile ? 30 : 386, mobile ? 588 : 322),
+    streamResult: by(x, mobile ? 138 : 260), retry: by(x, mobile ? 162 : 322),
+    setting: by(mobile ? 196 : 386, mobile ? 132 : 198), batchResult: by(mobile ? 196 : 386, mobile ? 204 : 322),
     overlaps, past,
   };
 })()`).catch(() => null);

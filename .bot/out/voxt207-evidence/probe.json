@@ -1,0 +1,230 @@
+[
+  {
+    "id": "360-en-direct",
+    "lang": "en",
+    "entry": "direct",
+    "width": 360,
+    "finalPhase": 5,
+    "counter": "04 / 04",
+    "textAt": {
+      "streamResult": "hello world",
+      "retry": "hello world",
+      "setting": "hidden: no live text",
+      "batchResult": "hello world, over."
+    },
+    "captionTop": 594.23,
+    "controlsBottom": 792.41,
+    "fontMin": null,
+    "stageH": 315.88,
+    "problems": []
+  },
+  {
+    "id": "360-en-prev",
+    "lang": "en",
+    "entry": "prev",
+    "width": 360,
+    "finalPhase": 5,
+    "counter": "04 / 04",
+    "textAt": {
+      "streamResult": "hello world",
+      "retry": "hello world",
+      "setting": "hidden: no live text",
+      "batchResult": "hello world, over."
+    },
+    "captionTop": 594.23,
+    "controlsBottom": 792.41,
+    "fontMin": null,
+    "stageH": 315.88,
+    "problems": []
+  },
+  {
+    "id": "360-zh-direct",
+    "lang": "zh",
+    "entry": "direct",
+    "width": 360,
+    "finalPhase": 5,
+    "counter": "04 / 04",
+    "textAt": {
+      "streamResult": "hello world",
+      "retry": "hello world",
+      "setting": "不显示：没有实时文字",
+      "batchResult": "hello world, over."
+    },
+    "captionTop": 594.23,
+    "controlsBottom": 792.41,
+    "fontMin": null,
+    "stageH": 338.91,
+    "problems": []
+  },
+  {
+    "id": "360-zh-prev",
+    "lang": "zh",
+    "entry": "prev",
+    "width": 360,
+    "finalPhase": 5,
+    "counter": "04 / 04",
+    "textAt": {
+      "streamResult": "hello world",
+      "retry": "hello world",
+      "setting": "不显示：没有实时文字",
+      "batchResult": "hello world, over."
+    },
+    "captionTop": 594.23,
+    "controlsBottom": 792.41,
+    "fontMin": null,
+    "stageH": 338.91,
+    "problems": []
+  },
+  {
+    "id": "390-en-direct",
+    "lang": "en",
+    "entry": "direct",
+    "width": 390,
+    "finalPhase": 5,
+    "counter": "04 / 04",
+    "textAt": {
+      "streamResult": "hello world",
+      "retry": "hello world",
+      "setting": "hidden: no live text",
+      "batchResult": "hello world, over."
+    },
+    "captionTop": 594.23,
+    "controlsBottom": 792.41,
+    "fontMin": null,
+    "stageH": 340.66,
+    "problems": []
+  },
+  {
+    "id": "390-en-prev",
+    "lang": "en",
+    "entry": "prev",
+    "width": 390,
+    "finalPhase": 5,
+    "counter": "04 / 04",
+    "textAt": {
+      "streamResult": "hello world",
+      "retry": "hello world",
+      "setting": "hidden: no live text",
+      "batchResult": "hello world, over."
+    },
+    "captionTop": 594.23,
+    "controlsBottom": 792.41,
+    "fontMin": null,
+    "stageH": 340.66,
+    "problems": []
+  },
+  {
+    "id": "390-zh-direct",
+    "lang": "zh",
+    "entry": "direct",
+    "width": 390,
+    "finalPhase": 5,
+    "counter": "04 / 04",
+    "textAt": {
+      "streamResult": "hello world",
+      "retry": "hello world",
+      "setting": "不显示：没有实时文字",
+      "batchResult": "hello world, over."
+    },
+    "captionTop": 594.23,
+    "controlsBottom": 792.41,
+    "fontMin": null,
+    "stageH": 352.66,
+    "problems": []
+  },
+  {
+    "id": "390-zh-prev",
+    "lang": "zh",
+    "entry": "prev",
+    "width": 390,
+    "finalPhase": 5,
+    "counter": "04 / 04",
+    "textAt": {
+      "streamResult": "hello world",
+      "retry": "hello world",
+      "setting": "不显示：没有实时文字",
+      "batchResult": "hello world, over."
+    },
+    "captionTop": 594.23,
+    "controlsBottom": 792.41,
+    "fontMin": null,
+    "stageH": 352.66,
+    "problems": []
+  },
+  {
+    "id": "430-en-direct",
+    "lang": "en",
+    "entry": "direct",
+    "width": 430,
+    "finalPhase": 5,
+    "counter": "04 / 04",
+    "textAt": {
+      "streamResult": "hello world",
+      "retry": "hello world",
+      "setting": "hidden: no live text",
+      "batchResult": "hello world, over."
+    },
+    "captionTop": 622.78,
+    "controlsBottom": 820.95,
+    "fontMin": null,
+    "stageH": 373.27,
+    "problems": []
+  },
+  {
+    "id": "430-en-prev",
+    "lang": "en",
+    "entry": "prev",
+    "width": 430,
+    "finalPhase": 5,
+    "counter": "04 / 04",
+    "textAt": {
+      "streamResult": "hello world",
+      "retry": "hello world",
+      "setting": "hidden: no live text",
+      "batchResult": "hello world, over."
+    },
+    "captionTop": 622.78,
+    "controlsBottom": 820.95,
+    "fontMin": null,
+    "stageH": 373.27,
+    "problems": []
+  },
+  {
+    "id": "430-zh-direct",
+    "lang": "zh",
+    "entry": "direct",
+    "width": 430,
+    "finalPhase": 5,
+    "counter": "04 / 04",
+    "textAt": {
+      "streamResult": "hello world",
+      "retry": "hello world",
+      "setting": "不显示：没有实时文字",
+      "batchResult": "hello world, over."
+    },
+    "captionTop": 598.8,
+    "controlsBottom": 796.97,
+    "fontMin": null,
+    "stageH": 373.27,
+    "problems": []
+  },
+  {
+    "id": "430-zh-prev",
+    "lang": "zh",
+    "entry": "prev",
+    "width": 430,
+    "finalPhase": 5,
+    "counter": "04 / 04",
+    "textAt": {
+      "streamResult": "hello world",
+      "retry": "hello world",
+      "setting": "不显示：没有实时文字",
+      "batchResult": "hello world, over."
+    },
+    "captionTop": 598.8,
+    "controlsBottom": 796.97,
+    "fontMin": null,
+    "stageH": 373.27,
+    "problems": []
+  }
+]
