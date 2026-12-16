@@ -64,6 +64,8 @@ const inspect = `(() => {
     layout: Object.fromEntries(['before-prefix', 'before-cut', 'before-previous-new', 'after-prefix', 'after-shifted', 'after-free'].map((name) => [name, Number(svg.querySelector('[data-' + name + ']')?.getAttribute('width') || 0)])),
     afterTokens: [...svg.querySelectorAll('[data-after-token]')].map((el) => ({ id: el.getAttribute('data-after-token'), position: Number(el.getAttribute('data-position')) })),
     toolPosition: svg.querySelector('[data-tool-position]')?.textContent.trim() || '',
+    movingSuffix: (() => { const el = svg.querySelector('[data-moving-suffix]'); return el ? { x: Number(el.getAttribute('x')), y: Number(el.getAttribute('y')), width: Number(el.getAttribute('width')), position: el.getAttribute('data-position') } : null; })(),
+    movingKey: (() => { const el = svg.querySelector('[data-moving-key]'); return el ? { transform: el.getAttribute('transform'), position: el.getAttribute('data-key-position'), text: el.textContent.replace(/\\s+/g, ' ').trim() } : null; })(),
   };
 })()`;
 
@@ -112,6 +114,7 @@ function mechanismProblems(step, phase, state) {
     need(text.includes('CUT_OLD') && text.includes('PREVIOUS_NEW'), 'before-region identities');
     need(state.layout['before-cut'] === state.layout['before-prefix'] * 4, '96,000 / 24,000 = 4 bar ratio');
     need(state.layout['before-previous-new'] === state.layout['before-cut'] * 2.75, '264,000 / 96,000 = 2.75 bar ratio');
+    need(state.movingSuffix?.position === (phase >= 1 ? 'after' : 'before'), 'same suffix moves between BEFORE and AFTER');
     if (phase >= 1) {
       need(text.includes('FREE') && text.includes('NEXT_NEW'), 'free and next-new identities');
       need(state.layout['after-free'] === state.layout['before-cut'], 'cut and free share one scale');
@@ -130,15 +133,17 @@ function mechanismProblems(step, phase, state) {
     }
   } else if (step === 5) {
     need(text.includes('k_tool') && text.includes('45°'), 'constructed base vector and angle');
+    need(text.includes('q0') && text.includes('p0'), 'separate query fixed at p0');
     need(text.includes('K_tool(p4)') && text.includes('(-1, 0)'), 'cached rotated key');
-    need(text.includes('= −1') || text.includes('= -1'), 'cached-key score');
+    need(text.includes('1 × (-1) + 0 × (0) = -1'), 'expanded cached-key score');
+    need(state.movingKey?.position === (phase >= 2 ? 'p2' : 'p4'), 'same key changes position and value');
     if (phase >= 1) need(state.toolPosition.includes('p2'), 'tool moves to p2');
     if (phase >= 2) {
       need(text.includes('K_tool(p2)') && text.includes('(0, 1)'), 'recomputed rotated key');
-      need(text.includes('= 0'), 'new-position score');
+      need(text.includes('1 × (0) + 0 × (1) = 0'), 'expanded new-position score');
     }
   } else if (step === 6) {
-    need(text.includes('NEXT 32'), 'next-cycle identity');
+    need(text.includes('NEXT 32') || text.includes('接下来 32'), 'next-cycle identity');
     if (phase >= 2) need(text.includes('360,000') && text.includes('96,000'), 'next-cycle prefill account');
     if (phase >= 3) {
       need((text.includes('storage address') || text.includes('存储地址')) && text.includes('token position'), 'storage address versus token position');
@@ -239,6 +244,12 @@ try {
         if (record && previous) {
           mechanismTransitions++;
           if (record.signature !== previous.signature) changes++;
+          if (combo.step === 3 && record.movingSuffix?.position !== previous.movingSuffix?.position) {
+            check(record.movingSuffix.width === previous.movingSuffix.width && (record.movingSuffix.x !== previous.movingSuffix.x || record.movingSuffix.y !== previous.movingSuffix.y), `${record.name}: suffix did not move on one scale`);
+          }
+          if (combo.step === 5 && record.movingKey?.position !== previous.movingKey?.position) {
+            check(record.movingKey.transform !== previous.movingKey.transform && record.movingKey.text !== previous.movingKey.text, `${record.name}: key did not move and change value`);
+          }
         }
         if (record) previous = record;
       }

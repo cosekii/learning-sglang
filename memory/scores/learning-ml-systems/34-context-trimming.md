@@ -1,5 +1,22 @@
 # 第 34 章评分卡
 
+## 2026-12-16 ML-199／200／201／203／204／205 全章返工（待协调固定复审）
+
+- **范围**：接续 `2bc91bda`、`64c9d0ac`、`cddd0024`、`b1184158`，修完六步的定义顺序、区域身份、RoPE 算例、存储地址和章节标题。冷审后补了 Step 1 手机标题与图例、Step 3 同一块后缀的移动、Step 5 固定 query 与同一个 key 的移动，并压缩 Steps 3–6 的手机布局。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 NO-GO，指出定义顺序、query 位置和机制动画缺口；复审又指出 Step 1 手机标题与图例顺序。修正后终审 **GO**：六步均易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。真实儿童冷读未运行，finding 保持开放。
+- **定向矩阵**：`.bot/out/ml199-audit-s14/` 与 `ml199-audit-s56/` 合计 **166 stage states＋24 deep states、119 mechanism transitions，failures=[]**。Step 1 最后跟进另有 **31 stage states＋4 deep states，failures=[]**。覆盖英中桌面、英文 390、中文 360／390／430、direct／previous、reduced motion 和双语抽屉。最低可见 SVG 字 **10.32625 CSS px**，手机 controls 最大底边 **832.875 < 844**。
+- **硬门**：build **137 页**；transcript 连跑同 SHA-256 `656ce995049713d0f9d6d54769bb950169efbfd8440e59e58dc16b45edd583b7`，6 steps、0 flags；readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；全章英中 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **边界**：代表图 `.bot/out/ml199-audit-s56/s5-zh-390-direct-p3.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。下一合格 P1 为 ML-202，P2 未处理。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 1 | 12 | 裁剪后，移动的 token 要重做计算，接下来 32 轮的工作量是之前的 3.75 倍。 | 24 | 0 | 0 |
+| 2 | 12 | 旧计算接着用，每轮只算新增的 3,000 个 token。 | 24 | 0 | 0 |
+| 3 | 12 | 删除满窗口的四分之一后，空位够再装 32 轮。 | 24 | 0 | 0 |
+| 4 | 12 | 拿走中间两张卡，后面的卡向左移，卡上的字不变。 | 24 | 0 | 0 |
+| 5 | 12 | key 随位置改变，tool 移位后要重算并保存一对新的 K/V。 | 24 | 0 | 0 |
+| 6 | 12 | 没移动的 token 复用 KV，移动的重算；只换存储槽不能修错位置的 key。 | 24 | 0 | 0 |
+
 ## 2026-12-16 协调固定复审 `54fb356f`（含 `41fbd0d8`）· ML-194 Steps 1–2
 
 **ML-194 关闭；Steps 1／2 与 Step 1→2→3 接缝均 scoped GO：每步易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩其他步、后续提交或全章。

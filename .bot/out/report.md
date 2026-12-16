@@ -21,6 +21,23 @@
 **本轮总结（≤5 行）**：lane k1 修正 Omni-159 锁横幅：R3／R4 在 phases 5–8 各自由持锁、读取、写入到释放，R1／R2 只在 phases 9–10 用过去式 recap。
 蓝色图例只在 phases 1–8 出现，审计逐相核对 lock 文案和实际蓝色对象；主审计 176＋8、接缝 64 组状态均零失败。
 build 137、双跑 transcript 同 SHA、readability、deep／zh-check、英中 mobile 全过；截图 `.bot/out/omni159-final-phone/s6-zh.png`，PNG 目检和真实儿童冷读未跑。
+## lane k2 · 2026-12-16 · ML-199／200／201／203／204／205 Ch.34 全章返工
+
+- **起点与范围**：HEAD＝`29b3014c`，工作树干净。接续本线已推的 `2bc91bda`、`64c9d0ac`、`cddd0024`、`b1184158`，完成同一 Ch.34 单元，不改其他章、其他书或 `.bot/memory/`。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。类型为「修旧」。
+- **ML-199／203／205**：Steps 1–2 先定义 KV、cache 和 prefill，再给成本公式；Step 1 的桌面与手机标题、caption、deep 首句和手机图例都不再提前使用 prefill／re-prefill 或 3.75 倍结论。两周期明确为 `PREVIOUS 32 ROUNDS · BEFORE THIS TRIM` 与 `NEXT 32 ROUNDS · AFTER THIS TRIM`，章名明确是 shifted suffix。
+- **ML-204**：Steps 3–4 用同尺度的 `[24,000 | 96,000 | 264,000]` 区域和六张卡分清 CUT_OLD、FREE、NEXT_NEW、PREVIOUS_NEW。Step 3 的同一个 `data-moving-suffix` 从 BEFORE 移到 AFTER，淡色旧位置只用于对照；Step 4 的 tool、answer 逐相左移。
+- **ML-200**：Step 5 用固定在 p0 的独立 query `q0=(1,0)`，不把 query 与 tool 的 key 一起换位置。台上展开 `1×(-1)+0×(0)=-1` 和 `1×(0)+0×(1)=0`。同一个 `data-moving-key` 从 p4 面板移到 p2 面板并改变数值；RoPE 不改 V，但 K 不匹配使整对缓存不能复用。双语 deep 和 MDX 同步。
+- **ML-201**：Step 6 保留 `p2 request → slot 17 [K_tool(p4)+V_tool] → MISMATCH`，再说明搬到 slot 99 仍错。存储地址是字节位置，token position 才是 RoPE 的 p。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 NO-GO，指出定义顺序、query 位置、Steps 3／5 机制动画和手机接缝问题；复审又抓到 Step 1 手机标题与图例顺序。逐项修复后，同一 reviewer 终审 **GO**：六步均 **12/12、24/24、0 内容洞、0 DOM／几何显示洞**。finding 保持开放待协调复审，真实儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml199-audit-s14/` 与 `ml199-audit-s56/` 合计 **166 stage states＋24 deep states、119 mechanism transitions，failures=[]**；Step 1 最后跟进另有 **31＋4 states，failures=[]**。覆盖英中桌面、英文 390、中文 360／390／430、direct／previous、reduced motion 和双语抽屉。探针验证同一后缀和 key 的位置与数值变化、ARIA、文字几何、首屏 controls、抽屉焦点和横溢。Steps 3–6 手机压到 H=270 后，最低可见 SVG 字 **10.32625 CSS px**，controls 最大底边 **832.875 < 844**。
+- **硬门**：build **137 页**；transcript 连跑同 SHA-256 `656ce995049713d0f9d6d54769bb950169efbfd8440e59e58dc16b45edd583b7`、6 steps、0 flags；readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；全章英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **图像与环境边界**：代表图 `.bot/out/ml199-audit-s56/s5-zh-390-direct-p3.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 4894 dev server，轮末关闭。下一合格 P1 为 **ML-202**；ML-210 是 P2，不插队。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 完成 Ch.34 的 ML-199／200／201／203／204／205 返工，补齐定义顺序、区域与缓存身份、固定 query 的 RoPE 算例和存储地址反例。
+general reviewer 终审 GO，六步均 12/12、24/24、0＋0 洞，finding 保持开放；下一合格 P1 为 ML-202。
+build 137、双跑 transcript 同 SHA、readability／deep／zh／英中 mobile 全过；166 组舞台＋24 组抽屉状态零失败，Step 1 跟进另 31＋4 组零失败。
+截图 `.bot/out/ml199-audit-s56/s5-zh-390-direct-p3.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4894/learning-sglang/ml-sys/ch/34-context-trimming/?step=5`（server 轮末关闭）。
+
 
 ## lane d · 2026-12-16 · Voxt-192：补上章末问题与下一章首句的接缝
 

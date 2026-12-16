@@ -1,6 +1,6 @@
-## Step 1 · The re-prefill bill after a trim
+## Step 1 · Token calculations after a trim
 
-**One sentence.** After one constructed trim, the next 32 rounds prefill 360,000 tokens, averaging 11,250 per round.
+**One sentence.** After one constructed trim, the next 32 rounds process 360,000 tokens, averaging 11,250 per round.
 
 ### On the stage
 
@@ -83,7 +83,7 @@ Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sgl
 
 - The window is the maximum number of tokens one prompt can hold. BEFORE and AFTER use the same length per token.
 - BEFORE splits the full window into 24,000 unmoved tokens at p0, 96,000 `CUT_OLD` tokens at p24,000, and 264,000 `PREVIOUS_NEW` tokens at p120,000. These are the three regions `[24,000 | 96,000 | 264,000]`.
-- AFTER keeps the 24,000 tokens in place, moves the 264,000 `PREVIOUS_NEW` tokens to p24,000 as the shifted suffix, and turns the 96,000 removed positions into `FREE` space at p288,000. `NEXT_NEW` names the future tokens that can use this space.
+- The same orange `PREVIOUS_NEW` region moves from p120,000 in BEFORE to p24,000 in AFTER. A faint copy marks its old position for comparison. The 24,000 prefix tokens stay in place, and the 96,000 removed positions become `FREE` space at p288,000. `NEXT_NEW` names the future tokens that can use this space.
 - The arithmetic derives both the retained count and the cycle length: 96,000 free tokens divided by 3,000 new tokens per round is 32 rounds.
 - The 75% rule is a constructed exact example. It is not the official NL2repo rule, which retains recent messages and complete tool-call pairs rather than this fixed percentage.
 
@@ -154,28 +154,28 @@ Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sgl
 
 ### On the stage
 
-- RoPE turns query and key vectors by an angle chosen by token position. V carries content and is not rotated. The constructed example sets the pre-RoPE key projection and query to $k_{tool}=q=(1,0)$, with $\theta(p)=p\times45^\circ$.
-- The cached card uses p4. The rotation gives $K_{tool}(p4)=(-1,0)$, stored with $V_{tool}$. The score calculation gives $q\cdot K(p4)=-1$.
-- After `tool` moves to p2, the same pre-RoPE $k_{tool}$ must be rotated at 90°. The new card gives $K_{tool}(p2)=(0,1)$ and $q\cdot K(p2)=0$.
-- Lowercase $k_{tool}$ is the key projection before RoPE. Uppercase $K_{tool}(p)$ is the rotated key stored in the cache. Reusing the old pair would use the p4 key for a p2 request and change the score.
-- `SYS` and `A` did not move, so their cached keys remain valid at their unchanged positions.
+- RoPE turns query and key vectors by an angle chosen by token position. V carries content and is not rotated. The constructed example sets the pre-RoPE key projection to $k_{tool}=(1,0)$, with $\theta(p)=p\times45^\circ$.
+- A separate query $q_0=(1,0)$ stays at p0. Its RoPE angle is 0°, so its rotated value is still $(1,0)$. This fixed query makes the two score checks comparable; it is not `tool`'s query rotating with the same position.
+- The same key element first shows the cached p4 value, then moves to the p2 panel and changes value. The old p4 values remain visible for comparison. At p4, $K_{tool}(p4)=(-1,0)$ is stored with $V_{tool}$, and $q_0\cdot K(p4)=1\times(-1)+0\times0=-1$.
+- At p2, the key becomes $K_{tool}(p2)=(0,1)$, and $q_0\cdot K(p2)=1\times0+0\times1=0$. Lowercase $k_{tool}$ is the projection before RoPE; uppercase $K_{tool}(p)$ is the rotated key stored in the cache.
+- `SYS` at p0 and `A` at p1 did not move, so their cached keys remain valid. Reusing `tool`'s old pair would use the p4 key for a p2 request and change the score.
 
 ### Formula and symbols
 
-$$\theta(p)=45^\circ p,\qquad K(p)=\begin{pmatrix}\cos\theta(p)&-\sin\theta(p)\\\sin\theta(p)&\cos\theta(p)\end{pmatrix}k,\qquad s(p)=q\cdot K(p)$$
+$$\theta(p)=45^\circ p,\qquad K(p)=\begin{pmatrix}\cos\theta(p)&-\sin\theta(p)\\\sin\theta(p)&\cos\theta(p)\end{pmatrix}k,\qquad s(p)=q_0\cdot K(p)$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $p$ | Token position | p4 before the cut and p2 after it |
+| $p$ | Position of `tool`'s key | p4 before the cut and p2 after it |
 | $k$ | Key projection for `tool` before RoPE | Constructed $(1,0)$ |
-| $q$ | Query used for the score check | Constructed $(1,0)$ |
-| $\theta(p)$ | Rotation angle | Constructed $45^\circ$ per position |
+| $q_0$ | Separate query fixed at p0 | Constructed $(1,0)$; RoPE at p0 leaves it unchanged |
+| $\theta(p)$ | Rotation angle for the key | Constructed $45^\circ$ per position |
 | $K(p)$ | Rotated key cached for position $p$ | Rotation applied to $k$ |
-| $s(p)$ | Dot-product score with $q$ | $q\cdot K(p)$ |
+| $s(p)$ | Dot-product score with the fixed query | $q_0\cdot K(p)$ |
 
 ### The numbers on the stage
 
-At p4, $\theta(4)=180^\circ$, so $K(4)=(-1,0)$ and $s(4)=(1,0)\cdot(-1,0)=-1$. At p2, $\theta(2)=90^\circ$, so $K(2)=(0,1)$ and $s(2)=(1,0)\cdot(0,1)=0$.
+At p4, $\theta(4)=180^\circ$, so $K(4)=(-1,0)$ and $s(4)=1\times(-1)+0\times0=-1$. At p2, $\theta(2)=90^\circ$, so $K(2)=(0,1)$ and $s(2)=1\times0+0\times1=0$.
 
 RoPE changes K, not V. The whole cached K/V pair still cannot move unchanged to p2 because its K belongs to p4. Prefill computes a fresh pair at the new position. These vector values are a teaching construction, not model measurements.
 

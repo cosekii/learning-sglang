@@ -1,6 +1,6 @@
-## 第 1 步 · 裁剪后的 re-prefill 账单
+## 第 1 步 · 裁剪后的 token 计算量
 
-**一句话。** 本次构造裁剪后，接下来 32 轮共 prefill 360,000 个 token，平均每轮 11,250 个。
+**一句话。** 本次构造裁剪后，接下来 32 轮共处理 360,000 个 token，平均每轮 11,250 个。
 
 ### 图上是什么
 
@@ -83,7 +83,7 @@ $$L_r=P+ra,\qquad W_r=a$$
 
 - Window 是一个 prompt 最多能装的 token 数。裁剪前后的柱使用同一 token 比例。
 - 裁剪前把满窗口分成 p0 处的 24,000 个未移动 token、p24,000 处的 96,000 个 `CUT_OLD` token，以及 p120,000 处的 264,000 个 `PREVIOUS_NEW` token。三段是 `[24,000 | 96,000 | 264,000]`。
-- 裁剪后，24,000 个 token 不动，264,000 个 `PREVIOUS_NEW` token 移到 p24,000 成为移动后缀，删除的 96,000 个位置在 p288,000 变成 `FREE`。`NEXT_NEW` 是以后可以使用这些空位的新 token。
+- 同一块橙色 `PREVIOUS_NEW` 区域从裁剪前的 p120,000 移到裁剪后的 p24,000，淡色副本留在原位置方便对照。24,000 个前缀 token 不动，删除的 96,000 个位置在 p288,000 变成 `FREE`。`NEXT_NEW` 是以后可以使用这些空位的新 token。
 - 算式同时推出保留数和周期长度：96,000 个空位除以每轮 3,000 个新 token，得到 32 轮。
 - 75% 是精确的构造规则，不是 NL2repo 官方规则。官方配置保留近期消息和完整工具调用对，不是这个固定百分比。
 
@@ -154,28 +154,28 @@ $$p'_i=p_i-c\ \text{for tokens after the cut},\qquad p'_i=p_i\ \text{for tokens 
 
 ### 图上是什么
 
-- RoPE 按 token 位置旋转 query 和 key，V 装内容且不旋转。构造例把 RoPE 前的 key 投影和 query 都设为 $k_{tool}=q=(1,0)$，角度为 $\theta(p)=p\times45^\circ$。
-- 缓存卡使用 p4。旋转得到 $K_{tool}(p4)=(-1,0)$，与 $V_{tool}$ 一起保存，分数为 $q\cdot K(p4)=-1$。
-- `tool` 移到 p2 后，同一个 RoPE 前的 $k_{tool}$ 必须改按 90° 旋转。新卡得到 $K_{tool}(p2)=(0,1)$ 和 $q\cdot K(p2)=0$。
-- 小写 $k_{tool}$ 是 RoPE 前的 key 投影，大写 $K_{tool}(p)$ 是存入 cache 的旋转 key。p2 请求若复用旧对，就会把 p4 的 key 用错位置，分数随之改变。
-- `SYS` 和 `A` 没有移动，所以缓存 key 仍适用于原位置。
+- RoPE 按 token 位置旋转 query 和 key，V 装内容且不旋转。构造例把 RoPE 前的 key 投影设为 $k_{tool}=(1,0)$，角度为 $\theta(p)=p\times45^\circ$。
+- 另一个 query $q_0=(1,0)$ 固定在 p0。它的 RoPE 角度是 0°，旋转后仍是 $(1,0)$。两次分数检查都用这个固定的 query，不是让 `tool` 的 query 跟着 key 一起换位置。
+- 同一个 key 元素先显示 p4 的缓存值，再移到 p2 面板并改变数值，旧的 p4 数值留在原处方便对照。在 p4，$K_{tool}(p4)=(-1,0)$ 与 $V_{tool}$ 一起保存，$q_0\cdot K(p4)=1\times(-1)+0\times0=-1$。
+- 在 p2，key 变为 $K_{tool}(p2)=(0,1)$，$q_0\cdot K(p2)=1\times0+0\times1=0$。小写 $k_{tool}$ 是 RoPE 前的投影，大写 $K_{tool}(p)$ 是存入 cache 的旋转 key。
+- p0 的 `SYS` 和 p1 的 `A` 没有移动，缓存 key 仍有效。`tool` 若复用旧对，就会把 p4 的 key 错用于 p2，分数随之改变。
 
 ### 公式与符号
 
-$$\theta(p)=45^\circ p,\qquad K(p)=\begin{pmatrix}\cos\theta(p)&-\sin\theta(p)\\\sin\theta(p)&\cos\theta(p)\end{pmatrix}k,\qquad s(p)=q\cdot K(p)$$
+$$\theta(p)=45^\circ p,\qquad K(p)=\begin{pmatrix}\cos\theta(p)&-\sin\theta(p)\\\sin\theta(p)&\cos\theta(p)\end{pmatrix}k,\qquad s(p)=q_0\cdot K(p)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $p$ | token 的 position | 裁剪前为 p4，裁剪后为 p2 |
+| $p$ | `tool` 的 key 所在的 position | 裁剪前为 p4，裁剪后为 p2 |
 | $k$ | `tool` 在 RoPE 前的 key 投影 | 构造值 $(1,0)$ |
-| $q$ | 检查分数所用的 query | 构造值 $(1,0)$ |
-| $\theta(p)$ | 旋转角度 | 每个 position 构造为 $45^\circ$ |
+| $q_0$ | 固定在 p0 的另一个 query | 构造值 $(1,0)$；p0 的 RoPE 不改变它 |
+| $\theta(p)$ | key 的旋转角度 | 每个 position 构造为 $45^\circ$ |
 | $K(p)$ | 为 position $p$ 缓存的旋转 key | 对 $k$ 施加旋转 |
-| $s(p)$ | 与 $q$ 的点积分数 | $q\cdot K(p)$ |
+| $s(p)$ | 与固定 query 的点积分数 | $q_0\cdot K(p)$ |
 
 ### 代入图上的数
 
-在 p4，$\theta(4)=180^\circ$，所以 $K(4)=(-1,0)$，$s(4)=(1,0)\cdot(-1,0)=-1$。在 p2，$\theta(2)=90^\circ$，所以 $K(2)=(0,1)$，$s(2)=(1,0)\cdot(0,1)=0$。
+在 p4，$\theta(4)=180^\circ$，所以 $K(4)=(-1,0)$，$s(4)=1\times(-1)+0\times0=-1$。在 p2，$\theta(2)=90^\circ$，所以 $K(2)=(0,1)$，$s(2)=1\times0+0\times1=0$。
 
 RoPE 改 K，不改 V。这对缓存 K/V 仍不能原样移到 p2，因为其中的 K 属于 p4。Prefill 会在新位置计算一对新的 K/V。这里的向量值是教学构造，不是模型实测。
 

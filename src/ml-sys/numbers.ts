@@ -1807,6 +1807,7 @@ export const TRIM_ROPE_DEGREES_PER_POSITION = 45;
 export const TRIM_ROPE_OLD_POSITION = 4;
 export const TRIM_ROPE_NEW_POSITION = 2;
 export const TRIM_ROPE_BASE_KEY = [1, 0];
+// A separate query fixed at p0: its zero-degree RoPE rotation leaves this value unchanged.
 export const TRIM_ROPE_QUERY = [1, 0];
 const trimRopeAngle = (position: number) => position * TRIM_ROPE_DEGREES_PER_POSITION;
 const trimRopeKey = (position: number) => {
