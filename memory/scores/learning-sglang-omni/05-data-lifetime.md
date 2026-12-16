@@ -89,3 +89,16 @@
 - 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；本章 transcript 双跑同 SHA `a2ae26b714bb04be533e53154e5a40c27f1972e8bfff51b428495380d940945c`。
 - 修正后的独立审计 **32 entries、16 stage entries、44 stage＋16 deep states、`negativeControlDetected=true`**，最低可见 SVG 字约 **11 CSS px**。剩余 **22 条**失败全部是英中 390 px 的 controls 底边超过 844 px：Step 1 有 12 条，Step 2 有 10 条；中文为 **1201.5625 px**，英文为 **1262.015625 px**。direct／previous 终相一致，桌面、抽屉、SVG 出界与文字重叠检查通过，代表实图已目检。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0250-review/fixed-review.md`、`omni/c5-steps1-2-audit-v3/report.json`。
+
+## 2026-12-16 · Omni-157 Step 2 作者复评（待协调固定复审）
+
+**Step 2 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、1 个既有最终显示洞（Omni-166 P2）。只评本步的双 DataRef 与 Step 2→3 接缝，不把 Step 3 的单 target 后续提交提前计入。**
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---|
+| 2 | 12 | 发送方给每个读者各备一张小卡片，卡片写明去哪里找 A，不带 A 的大块数据，也不记读者人数。 | 24 | 0 / 1（既有 Omni-166） |
+
+- general reviewer 初审 NO-GO，指出发布措辞超前、`transport` 和 buffer 白话缺失、两个 target 同相变化；修订后同一 reviewer 终审 **GO，无剩余 must-fix**。pstack-reviewer 因配置模型不存在未运行；真实儿童冷读和 PNG 目检未运行。
+- 两个 target 依次形成 DataRef 并使用字段：相位 1／2 为 `talker_ar`，相位 3／4 为 `code2wav`。每张卡片分别列出 `version = 1 · format`、`transport = SHM`、`buffer = info + length` 和 `info = find A · length = byte count`；没有 reader count 或 global ACK。`object_id` 的教学简称带目标 stage，与 pinned `stage_io.py:521-524` 一致。
+- `.bot/out/omni157-s2-*/report.json` 覆盖英中桌面、中文 390 px、direct／previous，共 **6 entries、30 stage states、24/24 机制转变**；逐相 built 数为 **0/1/1/2/2**，字段使用数为 **0/0/1/1/2**，最低 **11 CSS px**，文字重叠、SVG 出界和页面横溢均为 0。中文 390 px controls bottom 仍为既有 **1201.5625 > 844**，归 Omni-166，不在本 P1 单元扩修。
+- `.bot/out/omni157-deep-*/report.json` 为 **8 个双语抽屉状态**，`aria-expanded=true`、焦点进入 Close、页面与抽屉横溢均为 0。build **137 页**、transcript **7 steps／0 flags**、Step 2 readability、deep-check、zh-check、英中 Step 2 三宽 mobile 和 `git diff --check` 全过。

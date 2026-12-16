@@ -40,15 +40,16 @@ $$W=N-S=2-1=1$$
 
 第 2 步回答：数据在另一个进程或设备时，一个 DataRef 怎样让读者找到它。
 
-## 第 2 步 · DataRef 是找数据的小卡片
+## 第 2 步 · 每个读者各用一张 DataRef
 
-> **一句话：** DataRef(A) 用 `object_id`、`transport` 和 `buffer` 通过 SHM 找到同一份字节，卡片本身不带 tensor 字节。
+> **一句话：** 发送方为 `talker_ar` 和 `code2wav` 各做一张 DataRef，每个读者的 `object_id` 都带目标名字，卡片不带 tensor 字节或读者计数。
 
 ### 图上是什么
 
-- 左框是发送方后端，蓝色大块是数据 A 的 tensor 字节。动画起初没有描述卡片，随后才在中间构造白色 DataRef。SHM 就是共享内存。
-- 构造出的卡片有四行：`version = 1` 是传输格式版本，`object_id = A` 是数据对象的名字，`transport = SHM` 指定传输后端，`buffer = info + length` 保存后端返回的读取信息和字节长度。
-- 卡片和数据之间的箭头表示「描述这份数据」，不是把 tensor 字节复制进卡片。末相由 `talker_ar` 使用这些字段找到 A、选择 SHM、读取 buffer 信息。这只是字段使用预览，不是 DataReady 到达或发布；第 3 步才执行发布。
+- 左框是发送方后端，蓝色大块是数据 A 的 tensor 字节，两次发送使用同一份输入。SHM 就是共享内存。
+- 动画起初没有描述卡片，先构造上面的 `talker_ar` 卡片，再构造下面的 `code2wav` 卡片。每张白色 DataRef 都有 `version = 1`、`transport = SHM`、`buffer = info + length` 和自己的 `object_id`。图上另写明 `info` 是 A 的位置，`length` 是字节数。
+- 台上把两个键简写为 `A→talker_ar` 和 `A→code2wav`。实现里的完整形式是 `request_id:payload:from_stage:to_stage`，目标也在键里。这是两张卡片，不是一张卡片记录两个读者。
+- `talker_ar` 先使用自己的卡片，`code2wav` 在末相使用自己的卡片。两边分别找到 A、选择 SHM、读取 buffer 信息。`使用字段 · 尚未发布` 说明这只是字段使用预览，不是 DataReady 到达或发布。第 3 步先跟随 `talker_ar` 的发送；`code2wav` 有自己的生命周期。
 - 图只列出找数据最需要看的字段。`kind`、`layout`、`header`、`tensors` 等字段继续描述数据种类、布局和 tensor 还原方式，不在这张简图里展开。
 
 ### 卡片字段怎样接起来
@@ -56,7 +57,7 @@ $$W=N-S=2-1=1$$
 | 字段 | 本例 | 读者用它做什么 |
 |---|---|---|
 | `version` | 1 | 按第 1 版传输格式解析卡片 |
-| `object_id` | A | 确认要读的数据对象 |
+| `object_id` | `A→talker_ar` 或 `A→code2wav` | 确认数据对象和这次发送的目标 |
 | `transport` | SHM | 选择 SHM relay |
 | `buffer.info` | 后端返回的信息 | 找到后端里的数据 |
 | `buffer.length` | 数据的字节长度 | 准备足够的接收空间 |
@@ -65,9 +66,9 @@ $$W=N-S=2-1=1$$
 
 ### DataRef 没有什么
 
-DataRef 的字段里没有 reader 数、引用计数或 ACK 状态。它只是一个可序列化的数据描述符，不应被画成会自动跟踪所有读者的智能指针。发送方在发布时另建生命周期记录，下一步专门讲这张记录。
+DataRef 的字段里没有 reader 数、引用计数或 ACK 状态。它只是一个可序列化的数据描述符，不应被画成会自动跟踪所有读者的智能指针。发送方每次发布都另建生命周期记录，下一步专门讲这些记录。
 
-同一数据要发给多个 target 时，发送路径逐 target 调用，每个 target 有自己的发送与 Pending/ACK 生命周期；这不是一个 DataRef 自带的多读者引用计数。
+fan-out 的发送路径逐 target 调用，每个 target 有自己的 DataRef 和 Pending/ACK 生命周期；一个 ACK 不能替另一个 target 确认读取。
 
 ### transport 从哪里来
 
@@ -78,6 +79,7 @@ Router 在创建 DataRef 之前按两端位置和数据设备选路。普通 pay
 ### 源码出处
 
 - `sglang_omni/comm/data_ref.py:117-133`：DataRef 字段；`40-67`：`TensorMeta`；`70-99`：`BackendRef` 和字节长度；`135-216`：传输格式、版本 1 与字段校验。
+- `sglang_omni/comm/stage_io.py:496-534`：每次发送各建一个 DataRef；`521-524`：`object_id` 包含 `from_stage` 和 `to_stage`。
 - `sglang_omni/comm/router.py:215-252`：普通 payload 选路；`263-299`：relay 创建与 `LOCAL_OBJECT` 无 relay；`301-320`：tensor 设备扫描。
 - <code>sglang_omni/pipeline/stage/<wbr>runtime.py:774-790</code>：直接 PyTorch CUDA IPC 旁路；`1939-1954`：逐 target 发送。
 
@@ -85,7 +87,7 @@ Router 在创建 DataRef 之前按两端位置和数据设备选路。普通 pay
 
 ### 接下来
 
-第 3 步把这张卡片发布给读者，同时在发送方建立一张等待 ACK 的 `PendingTransfer` 记录。
+第 3 步先跟随 `talker_ar` 的卡片，建立它的 `PendingTransfer`。`code2wav` 的发送有自己的记录和 ACK 生命周期。
 
 ## 第 3 步 · 发布时另留一张等待回执的记录
 

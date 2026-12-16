@@ -1,3 +1,11 @@
+## lane k1 · 2026-12-16 · Omni-157 Ch.5 Steps 2–3：逐 target 的 DataRef、Pending 与 ACK
+
+- **起点与范围**：HEAD＝`e0422457`，工作树干净。按本书下一合格开放 P1 取 **Omni-157**；最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。只改 Ch.5 Steps 2–3、相邻接缝、双语 deep／出处、生成 transcript、评分卡、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」。Omni-166 是独立 P2，不并入本 P1 单元。
+- **Step 2 双描述卡**：同一份输入 A 先为 `talker_ar`、再为 `code2wav` 构造 DataRef。相位 1／2 形成并使用第一张，相位 3／4 形成并使用第二张；每张分别列出 `version = 1 · format`、`transport = SHM`、`buffer = info + length` 和 `info = find A · length = byte count`。`object_id` 的教学简称 `A→talker_ar`／`A→code2wav` 对应 pinned `stage_io.py:521-524` 的目标后缀；卡片不携带 tensor 字节、reader count 或 global ACK，末相仍标 `NOT SENT`。
+- **Step 2 冷审与分数**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 NO-GO，指出发布措辞超前、字段／白话不一致和双 target 同相变化；逐项修复后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、0 内容洞、1 个既有最终显示洞（Omni-166 P2）**，无剩余 must-fix。R1 为「发送方给每个读者各备一张小卡片，卡片写明去哪里找 A，不带 A 的大块数据，也不记读者人数。」真实儿童冷读和 PNG 目检未运行。
+- **Step 2 证据**：6 个语言／视口／入口组合共 **30 stage states、24/24 机制转变**，逐相 built 数 **0/1/1/2/2**、字段使用数 **0/0/1/1/2**，最低 **11 CSS px**，重叠、SVG 出界与页面横溢均为 0；8 个双语抽屉状态无页面／抽屉横溢，焦点进入 Close。中文 390 px controls bottom 保持既有 **1201.5625 > 844**，归 Omni-166。代表图 `.bot/out/omni157-s2-zh390-direct/s2-p4.png`。
+- **Step 2 硬门**：build **137 页**；transcript **7 steps、0 flags**；Step 2 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；英中 Step 2 三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变；4969 server 在本轮所有单元收尾时关闭。
+
 ## lane k1 · 2026-12-16 · Omni-156 MDX 与 seam 复现说明跟进
 
 - **范围**：HEAD＝`b5c51427`，工作树干净。按协调反馈只改 Ch.19 的双语 MDX、生成 transcript、评分卡、seam 注释和本报告；Omni-155 的 `ddad4c15 a9968054` 未动，Omni-156 保持开放。

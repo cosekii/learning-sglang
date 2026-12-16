@@ -40,15 +40,16 @@ Chapter 18 Steps 2–8 of the first book introduced separate data and notificati
 
 Step 2 explains how a DataRef lets a reader find data in another process or on another device.
 
-## Step 2 · DataRef is a descriptor for finding data
+## Step 2 · Each reader gets its own DataRef
 
-> **In one sentence:** DataRef(A) locates the same bytes over SHM with `object_id`, `transport` and `buffer`; the descriptor carries no tensor bytes.
+> **In one sentence:** The sender builds DataRefs for `talker_ar` and `code2wav`; each reader's `object_id` names its target, with no tensor bytes or reader count.
 
 ### What the picture shows
 
-- The left box is the sender backend. Its large blue block holds payload A's tensor bytes. The animation starts with no descriptor, then builds the white DataRef card in the middle. SHM means shared memory.
-- The constructed card shows four rows. `version = 1` selects the wire format, `object_id = A` names the data object, `transport = SHM` selects the backend, and `buffer = info + length` carries the backend's read information and byte length.
-- The arrow between the payload and card means that the card describes the data. It does not copy tensor bytes into the card. In the last phase, `talker_ar` uses those fields to locate A, choose SHM and use the buffer information. This is a field-use preview, not a DataReady arrival or publication; Step 3 performs that send.
+- The left box is the sender backend. Its blue block holds payload A's tensor bytes, which are the same input for both sends. SHM means shared memory.
+- The animation starts with no descriptors. It builds the upper `talker_ar` card first and the lower `code2wav` card later. Each white DataRef has `version = 1`, `transport = SHM`, `buffer = info + length` and its own `object_id`. The visible gloss says `info` locates A and `length` is its byte count.
+- The stage shortens the two keys to `A→talker_ar` and `A→code2wav`. In the implementation, the full form is `request_id:payload:from_stage:to_stage`, so the destination is part of the key. These are two descriptors, not one card with a two-reader count.
+- `talker_ar` uses its card first; `code2wav` uses its own card in the last phase. Each locates A, chooses SHM and uses the buffer information. `FIELDS IN USE · NOT SENT` makes this a field-use preview, not a DataReady arrival or publication. Step 3 follows the `talker_ar` send; `code2wav` has its own lifecycle.
 - The figure keeps only the fields needed to find data. `kind`, `layout`, `header`, `tensors` and other fields describe the data kind, layout and tensor reconstruction.
 
 ### How the fields connect
@@ -56,7 +57,7 @@ Step 2 explains how a DataRef lets a reader find data in another process or on a
 | Field | This example | What the reader uses it for |
 |---|---|---|
 | `version` | 1 | Parse version 1 of the wire format |
-| `object_id` | A | Identify the requested data object |
+| `object_id` | `A→talker_ar` or `A→code2wav` | Identify the object and this send's destination |
 | `transport` | SHM | Select the SHM relay |
 | `buffer.info` | Backend-returned information | Locate data in the backend |
 | `buffer.length` | Byte length | Allocate enough receive space |
@@ -65,9 +66,9 @@ Step 2 explains how a DataRef lets a reader find data in another process or on a
 
 ### What DataRef does not contain
 
-DataRef has no reader count, reference count or ACK state. It is a serializable descriptor, not a smart pointer that tracks every reader. The sender creates a separate lifetime record during publication, which the next step introduces.
+DataRef has no reader count, reference count or ACK state. It is a serializable descriptor, not a smart pointer that tracks every reader. The sender creates a separate lifetime record during each publication, which the next step introduces.
 
-Fan-out calls the send path once per target. Each target has its own send and Pending/ACK lifecycle; one DataRef does not maintain a multi-reader reference count.
+Fan-out calls the send path once per target. Each target has its own DataRef and Pending/ACK lifecycle; one ACK cannot acknowledge another target's read.
 
 ### Where transport comes from
 
@@ -78,6 +79,7 @@ Before creating the DataRef, Router selects a path from the two stages' location
 ### Source references
 
 - `sglang_omni/comm/data_ref.py:117-133`: DataRef fields; `40-67`: `TensorMeta`; `70-99`: `BackendRef` and byte length; `135-216`: wire format, version 1 and field validation.
+- `sglang_omni/comm/stage_io.py:496-534`: one DataRef per send; `521-524`: `object_id` includes `from_stage` and `to_stage`.
 - `sglang_omni/comm/router.py:215-252`: ordinary payload routing; `263-299`: relay creation and the relay-free `LOCAL_OBJECT` path; `301-320`: tensor-device scan.
 - <code>sglang_omni/pipeline/stage/<wbr>runtime.py:774-790</code>: direct PyTorch CUDA IPC bypass; `1939-1954`: per-target sends.
 
@@ -85,7 +87,7 @@ All line numbers refer to `origin/main@0e641996a0c2`.
 
 ### Next
 
-Step 3 publishes this descriptor and creates a `PendingTransfer` record that waits for the receiver's ACK.
+Step 3 follows the `talker_ar` descriptor and creates its `PendingTransfer`. The `code2wav` send has its own record and ACK lifecycle.
 
 ## Step 3 · Publication leaves a record waiting for acknowledgement
 
