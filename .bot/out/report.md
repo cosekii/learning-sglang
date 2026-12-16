@@ -19730,3 +19730,20 @@ build 137、transcript 双跑同 md5 `555e9be5…`、mobile 三宽与 zh Step 2�
 过程中发现并修一个只在本步渲染的 `ReferenceError`（漏 import `VOXT_HIGH_PASS_CORNER_HZ`），`astro build` 不覆盖非首步。
 build 137、transcript 10 步 0 flag、mobile Step 4／5／7 英中三宽无断裂、deep-check／zh-check／readability 全过、diff --check 干净；3 个提交已推。
 本模型无图像输入，`#4` 未目检；真实儿童与真实模型未跑。同章余 Voxt-171／172／173；Voxt-04（P0）机制疑已闭合，待核对。
+
+
+### 2026-12-15 22:35 d · Voxt-168／169／170 复审修正（Steps 4／5／7）
+
+- **触发**：协调复审给出四组缺陷（Step 4 deep 与舞台矛盾、术语无白话、Step 5 算术缺秒→毫秒换算、缺 EVAL 评估记录与矩阵）。本轮只修这三步与相邻接缝，不扩其他步。
+- **修正 1（deep 与舞台一致）**：舞台直接画出 `trunc(0.5 × 32,767) = 16,383`、`16,383 = 255 + 63 × 256`、`LE = little-endian · low byte first: 255 → 63`，并给 `trunc = 去掉小数只留整数` 白话；组件用 `VOXT_DEMO_SAMPLE`／`VOXT_PCM_MAX` 生成该行，不再硬写 `0.5`／`32,767`。双语 deep 的「公式」「图外推导」「范围」「图上是什么」都改成「舞台直接画出换算」，删掉 `0.5`／`32,767` “不在图上”，并把换算加进「代入图上的数」表；`Next` 改「你停下录音」。
+- **修正 2（小学生术语）**：Step 5 补 `flush（送出剩下的）`、`session（这次录音）`；Step 7 补 `dB = 变小声多少`、拐点 `80 Hz = −3.01 dB`、保留 `Hz = 每秒次数`，并把 50 Hz 改成相对值 `50 Hz response ≈ −16.4 dB = 0.151× input height`（手机短句 `≈ −16.4 dB = 0.151× 高度`）。Step 5 caption 由 `When sound stops／声音停了` 改为 `When you stop the recording／你停下录音时`。
+- **修正 3（算术完整）**：Step 5 台上改成 `100 ÷ 16,000 = 0.00625 s` 与 `= 6.25 ms · 100 × 2 = 200 B` 两行；双语 deep 表改为 `$100/16{,}000$ 秒 $=0.00625$ 秒 | 6.25 ms`，正文同步。为腾出两行删去重复的颜色图例（帧框本身已写 FULL FRAME／FINAL FRAME）。
+- **修正 4（评估与矩阵）**：`memory/scores/inside-voxt/microphone-to-voice-frames.md` 追加 2026-12-15 节，记 Steps 4／5／7 的 R1–R6（各 12/12）、原十二项（各 22/24，`#1`／`#4` 记 1）、内容洞（自检 0）、以及矩阵证据。新增 `.bot/out/voxt168-170-matrix.mjs`：3 步 × {English desktop、中文 desktop、中文 390} × {`?step=N`、前一步+ArrowRight} = **18 例全过**，每例存 early `phase 0` 与 final（S4 6／S5 5／S7 5）图并断言同一对象变化（S4 换算+拼回+小端+字节序；S5 `0.00625 s`/`6.25 ms`/`200 B`/flush 链/完整帧；S7 `−16.4 dB`/`0.151×`/拐点/`200 Hz`/AFTER）；核对每例 `data-animation-step` 与中文案例 `lang=zh`；`report.json` 的 `fails=[]`。
+- **冷读**：模拟 `qwen3:30b`（`newcomer: current transcript only`，`.bot/out/voxt168-170-coldread/coldread.json`）三步复述都正确；其「看不懂」清单把每一行连同定义一起列出，属逐项罗列、不按洞计，也不当真实儿童。真实儿童／真人 newcomer、真实 Voxt／AVAudioConverter／DFlash 未运行；本模型无图像输入，`#4` 仍 unrun，不写 24/24。
+- **机械门（preview 4325，BOOK=voxt ONLY=3）**：`astro build` **137 页**；`transcript` 10 步 0 flag；`mobile STEP=4/5/7` 英中各 no layout breaks（360/390/430）；`deep-check 3` ok；`zh-check ONLY=3` ok／all clear；`readability ONLY=3` 0 mechanical problem；`git diff --check` 干净。
+- **未闭合／边界**：`#4` 未目视；真实儿童与真实硬件未跑；同章 Voxt-171／172／173 未做，下一轮继续。
+
+**本轮总结（≤5 行）**：修协调复审四项：Step 4 舞台与双语 deep 统一为「直接画换算」，组件改用 `VOXT_DEMO_SAMPLE`／`VOXT_PCM_MAX`，并把换算写进「代入图上的数」；补 trunc／session／dB／flush 白话，50 Hz 改成 `−16.4 dB = 0.151×`，Step 5 caption 改「你停下录音」；Step 5 算术补 `0.00625 s` 再 `= 6.25 ms`。
+新增 18 例动画矩阵（3 步 × 英中桌面/中文 390 × 直接/前步入口）+ 评分卡 R1–R6／十二项／洞；模拟冷读复述正确但清单不可按洞计。
+机械门全过：build 137、transcript 0 flag、mobile 4/5/7 英中三宽无断裂、deep/zh/readability 全过、diff --check 干净。
+`#4` 与真实儿童／硬件未跑；Voxt-171/172/173 未做。

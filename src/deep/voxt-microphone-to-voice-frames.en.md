@@ -184,14 +184,14 @@ Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db3
 
 ### On the stage
 
-- A **sample** is what the stage calls one sound measurement. The stage shows the whole-number form `16,383` together with the formula that produced it, $\operatorname{trunc}(0.5\times32{,}767)=16{,}383$; the input `0.5` is named but not drawn. The stage then splits that integer into two bytes.
+- A **sample** is what the stage calls one sound measurement. The stage shows the whole-number form `16,383` together with the on-stage formula that produced it, $\operatorname{trunc}(0.5\times32{,}767)=16{,}383$, and then splits that integer into two bytes.
 - A **byte** is a basic storage unit. This stage displays each byte as an unsigned value, so one box shows 0–255. Counting both endpoints gives 256 possible values, so the split uses groups of 256.
 - The stage writes `16,383 ÷ 256 = 63 remainder 255`. Byte 1 holds remainder `255` and is called the **low byte** in this format; byte 2 holds `63` groups of 256 and is called the **high byte**. A line rebuilds the number, `255 + 63 × 256 = 16,383`, so the two bytes restore the whole. Another line names the order little-endian: the low byte `255` goes first, then the high byte `63`.
 - This format is called `PCM16 LE`. `16` means 16 binary digits per sample, or two bytes. `LE` means little-endian: store the low byte first. Low and high name the byte jobs, not their number sizes; this example has `255 > 63`.
 
 ### Formula
 
-The stage's `16,383` came from the public test's input `0.5`, which is not drawn. To convert `0.5` into `16,383`, the framer uses the code's fixed multiplier `32,767`. `Int16(...)` discards the fraction toward zero, so `16,383.5` becomes `16,383` here. Input `0.5` is neither a volume percentage nor a height measured from the Step 3 waveform.
+The stage shows this conversion as an on-stage calculation: the public test's input `0.5`, the code's fixed multiplier `32,767`, and `Int16(...)` discarding the fraction toward zero, so `16,383.5` becomes `16,383` here. Input `0.5` is neither a volume percentage nor a height measured from the Step 3 waveform.
 
 $$
 N=\operatorname{trunc}(c\times32{,}767)
@@ -215,6 +215,7 @@ $$
 
 | Quantity | Calculation | Result |
 |---|---|---:|
+| Integer | $\operatorname{trunc}(0.5\times32{,}767)$ | $16{,}383$ |
 | Low byte | $16{,}383-63\times256$ | $255$ |
 | High byte | $(16{,}383-255)/256$ | $63$ |
 | Rebuild | $255+63\times256$ | $16{,}383$ |
@@ -224,18 +225,17 @@ The public test checks these exact results.
 
 ### Derived · not drawn
 
-- The stage starts at the already-converted `16,383`. The public test produced it from input `0.5` through the formula above: $\operatorname{trunc}(0.5\times32{,}767)=16{,}383$. Neither `0.5` nor `32,767` is drawn.
 - The 16,000-a-second stream from Step 2, cut into 100 ms frames at Step 3, gives 1,600 numbers per frame, so one full frame holds $1{,}600\times2=3{,}200$ bytes. This frame total stays off the stage.
 - In hexadecimal, the test's stored bytes are `0xFF` then `0x3F` (`FF 3F`). The stage shows the decimal values only.
 - A negative sample would use two's complement: `−1` becomes `FF FF` (`0xFFFF`). The stage expands only the non-negative `16,383`; how negatives are stored is left out here.
 
 ### Scope
 
-The stage expands one non-negative sample in its converted form, `16,383`; the test input `0.5` behind it is derived above, not drawn. The code also accepts negative samples and first clamps every input to $[-1,1]$. Signed negative representation, partial final frames, sample offsets and network delivery come later. A frame here still means the helper's 100 ms `capture.pcm` data, not the separate 20 ms voice-detection analysis frame.
+The stage shows the conversion from input `0.5` and expands one non-negative sample, `16,383`. The code also accepts negative samples and first clamps every input to $[-1,1]$. Signed negative representation, partial final frames, sample offsets and network delivery come later. A frame here still means the helper's 100 ms `capture.pcm` data, not the separate 20 ms voice-detection analysis frame.
 
 ### Next
 
-Each sample now has an ordered pair of bytes. Next, see what happens to the final slice when sound stops before it collects 1,600 samples.
+Each sample now has an ordered pair of bytes. Next, see what happens to the final slice when you stop the recording before it collects 1,600 samples.
 
 ### Sources
 
@@ -253,10 +253,10 @@ Public baseline: <code>sglang-omni@<wbr>f6827ed1907e392f<wbr>d67d5f13fa315c016e2
 ### On the stage
 
 - This example uses the public test's 3,300 samples. Each blue box holds 1,600 samples, or the 3,200 bytes derived in Step 4.
-- Silence does not stop capture: while the room is quiet the framer keeps filling frames. Only the user's Stop reaches `flush()`, and the stage shows the final frame leaving along `flush → capture.pcm → session`.
+- Silence does not stop capture: while the room is quiet the framer keeps filling frames. Only the user's Stop reaches `flush()`, and the stage shows the final frame leaving along `flush → capture.pcm → session (this recording)`.
 - The narrow amber box is the partial final frame. It uses the same horizontal scale as the full frames: 100 is one sixteenth of 1,600, so its width is one sixteenth of a blue box.
 - Here, `flush` means emitting leftover samples when the user stops before they fill a frame. The final frame keeps its own sequence number, drawn as `FINAL FRAME 2`. Its sample offset is derived below, not drawn.
-- The final frame holds only the 100 remaining samples. It adds no blank samples, so it occupies the drawn 200 bytes, and at 16,000 a second those 100 samples last 6.25 ms; the stage shows `100 ÷ 16,000 = 6.25 ms · 100 × 2 = 200 B`.
+- The final frame holds only the 100 remaining samples. It adds no blank samples, so it occupies the drawn 200 bytes, and at 16,000 a second those 100 samples last $100/16{,}000=0.00625$ s, which is 6.25 ms; the stage shows `100 ÷ 16,000 = 0.00625 s`, then `= 6.25 ms · 100 × 2 = 200 B`.
 
 ### Formula
 
@@ -279,7 +279,7 @@ $$
 | Full frames | $\lfloor3{,}300/1{,}600\rfloor$ | 2 frames |
 | Remaining samples | $3{,}300-2\times1{,}600$ | 100 samples |
 | Final-frame bytes | $100\times2$ | 200 bytes |
-| Final-frame duration | $100/16{,}000$ | 6.25 ms |
+| Final-frame duration | $100/16{,}000$ s $=0.00625$ s | 6.25 ms |
 
 The public test checks these two full frames and the final 200 bytes.
 

@@ -31,6 +31,8 @@
     VOXT_DEMO_LOW_BYTE,
     VOXT_DEMO_MONO,
     VOXT_DEMO_PCM_VALUE,
+    VOXT_DEMO_SAMPLE,
+    VOXT_PCM_MAX,
     VOXT_DEMO_TAIL_BYTES,
     VOXT_DEMO_TAIL_SAMPLES,
     VOXT_DEMO_TOTAL_SAMPLES,
@@ -64,8 +66,8 @@
     caption: 'Each sound measurement is stored in two bytes. The remainder byte goes first.',
     captionZh: '每次声音测量存成 2 个字节。装余数的字节先放。',
   }, {
-    caption: 'When sound stops, the remaining 100 samples still form a final frame.',
-    captionZh: '声音停了，剩下的 100 个样本也装成最后一帧。',
+    caption: 'When you stop the recording, the remaining 100 samples still form a final frame.',
+    captionZh: '你停下录音时，剩下的 100 个样本也装成最后一帧。',
   }, {
     caption: 'The kept history recording stays unchanged. Processing changes a separate copy for the speech model.',
     captionZh: '保留的历史录音不变。处理只改送给识别模型的副本。',
@@ -92,17 +94,17 @@
     en: 'The helper sends sound in 100 millisecond messages, cut from the 16,000-a-second row; each holds 1,600 numbers, and this constructed one-second example shows ten messages in order. A live stream can receive each message before Stop, while a file transcriber waits for the whole recording and receives it after Stop.',
     zh: 'helper 把这每秒 16,000 个的一行装进 100 毫秒的消息，每条消息 1,600 个数；画面把一秒声音切成十条消息，按顺序出现。实时流在停止前就能逐条收到；文件转写要等整段录完才收到。',
   }, {
-    en: 'A worked positive example: the sample value 0.5 times 32,767, truncated, gives 16,383. That 16,383 appears first, then the split by 256 with result 63 remainder 255, then byte 1 holding 255 and byte 2 holding 63 in storage order. Two closing lines rebuild 16,383 = 255 + 63 × 256 and name the format PCM16 little-endian: the low byte goes first. Only this non-negative sample is expanded.',
-    zh: '一个正数算例：样本值 0.5 乘 32,767 再截断，得到 16,383。先出现 16,383，再出现按 256 分组、结果 63 余 255，随后第 1 个字节存 255、第 2 个字节存 63，按存放顺序出现。最后两行把 16,383 = 255 + 63 × 256 拼回去，并说明格式是 PCM16 小端：低字节先放。本例只展开这个非负数。',
+    en: 'A worked positive example: the sample value 0.5 times 32,767, truncated (trunc drops the fraction and keeps the whole number), gives 16,383. That 16,383 appears first, then the split by 256 with result 63 remainder 255, then byte 1 holding 255 and byte 2 holding 63 in storage order. Two closing lines rebuild 16,383 = 255 + 63 × 256 and name the format PCM16 little-endian: the low byte goes first. Only this non-negative sample is expanded.',
+    zh: '一个正数算例：样本值 0.5 乘 32,767 再截断（trunc 去掉小数，只留整数），得到 16,383。先出现 16,383，再出现按 256 分组、结果 63 余 255，随后第 1 个字节存 255、第 2 个字节存 63，按存放顺序出现。最后两行把 16,383 = 255 + 63 × 256 拼回去，并说明格式是 PCM16 小端：低字节先放。本例只展开这个非负数。',
   }, {
-    en: 'The total 3300 samples split into 1600 plus 1600 plus 100. Two full frames appear one at a time, then the stop signal, and the leftover 100 samples form a shorter final frame. Only a stop, not silence, calls flush; the final frame goes flush → capture.pcm → session. At 16,000 a second the 100 samples last 6.25 ms and take 100 × 2 = 200 bytes, not padded.',
-    zh: '共 3300 个样本拆成 1600 加 1600 加 100。两个完整帧依次出现，随后停止信号到达，剩下的 100 个样本装成更短的最后一帧。是停止、不是安静，才调用 flush；这最后一帧走 flush → capture.pcm → session。按每秒 16,000 个算，100 个样本是 6.25 毫秒，占 100 × 2 = 200 字节，不补齐。',
+    en: 'The total 3300 samples split into 1600 plus 1600 plus 100. Two full frames appear one at a time, then you stop the recording, and the leftover 100 samples form a shorter final frame. Only a stop, not silence, calls flush; the final frame goes flush → capture.pcm → session (this recording). At 16,000 a second the 100 samples are 100 ÷ 16,000 = 0.00625 s = 6.25 ms and take 100 × 2 = 200 bytes, not padded.',
+    zh: '共 3300 个样本拆成 1600 加 1600 加 100。两个完整帧依次出现，随后你停下录音，剩下的 100 个样本装成更短的最后一帧。是停止、不是安静，才调用 flush；这最后一帧走 flush → capture.pcm → session（这次录音）。按每秒 16,000 个算，100 个样本是 100 ÷ 16,000 = 0.00625 秒 = 6.25 毫秒，占 100 × 2 = 200 字节，不补齐。',
   }, {
     en: 'The audio frames from the helper appear first, then split two ways: the kept history box keeps the original sound unchanged, and the model copy box holds the copy that processing changes. The frames come from the capture path drawn in Step 1, after the 16 kHz resample and the cut at Step 3; here the model copy becomes two.',
     zh: '先出现 helper 送来的音频帧，再分成两路：保留的历史录音框原样保存，识别模型副本框装的是处理会修改的副本。这些帧来自第 1 步那条采集路：第 2 步重采样成 16 kHz，第 3 步切成帧；到这里模型副本分成两份。',
   }, {
-    en: 'The 50 Hz wave appears first, then a copy appears beside it at the same height and drops to the smaller filtered height, about −16.4 dB, quieter but not gone. Then the 200 Hz row appears, and its copy keeps the same height, about 0 dB. The filter corner is 80 Hz at −3 dB; below the corner sound is turned down, not removed.',
-    zh: '先出现 50 Hz 的波形，旁边再出现一份同样高的副本，然后副本降到滤波后更小的高度，约 −16.4 dB，变小但没消失。随后出现 200 Hz 这一行，它的副本保持同样高，约 0 dB。滤波器的拐点在 80 Hz、−3 dB；拐点以下的声音只是被调小，不是消失。',
+    en: 'The 50 Hz wave appears first, then a copy appears beside it at the same height and drops to the smaller filtered height, about −16.4 dB = 0.151 times the input height, quieter but not gone. Then the 200 Hz row appears, and its copy keeps the same height, about 0 dB. dB means how much quieter; the filter corner is 80 Hz at −3 dB; below the corner sound is turned down, not removed.',
+    zh: '先出现 50 Hz 的波形，旁边再出现一份同样高的副本，然后副本降到滤波后更小的高度，约 −16.4 dB = 输入高度的 0.151 倍，变小但没消失。随后出现 200 Hz 这一行，它的副本保持同样高，约 0 dB。dB 表示变小声多少；滤波器的拐点在 80 Hz、−3 dB；拐点以下的声音只是被调小，不是消失。',
   }, {
     en: 'Both panels show three measured slices under a dotted room-noise line. A dashed threshold line appears. A highlight scans the one-click panel first: the loud slice turns blue with a bracket of 20 milliseconds, then the next quiet slice turns faint and the bracket clears. Then the same scan runs on the speech panel, where the bracket stays and grows to 20, 40, then 60 milliseconds. The one-click panel has a current run of zero; its longest run was one 20 millisecond slice. The speech panel reaches three in a row.',
     zh: '两块面板各画出三个测量的小段，还有一条点线表示房间噪声。随后出现一条虚线门槛。高亮先扫过按键声那块：较响的小段变蓝，上面出现 20 毫秒的括号；下一个安静小段变淡，括号也就消失。然后同样的扫描在说话那块进行，括号一路留着，从 20 长到 40、再到 60 毫秒。按键声那块最后的当前连续段是 0，最长只连过 1 个 20 毫秒小段；说话那块凑够三段。',
@@ -180,8 +182,8 @@
   const resampleProductPhone = `${(resampleWeightLowPhone * resampleLowerValue).toFixed(4)} + ${(resampleWeightHighPhone * resampleUpperValue).toFixed(4)} = ${(resampleWeightLowPhone * resampleLowerValue + resampleWeightHighPhone * resampleUpperValue).toFixed(4)} ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`;
   const resampleWholeText = $derived(`${VOXT_RESAMPLE_RATIO_ALT.toFixed(5)} ${t('is not whole: output between inputs', '不是整数：输出落在输入之间')}`);
   // Step 7 responses, built in script like the resample texts so hydration sees plain strings.
-  const hpCornerText = $derived(t(`corner ${VOXT_HIGH_PASS_CORNER_HZ} Hz = ${VOXT_HIGH_PASS_CORNER_RESPONSE_DB} dB · Hz = vibrations each second`, `拐点 ${VOXT_HIGH_PASS_CORNER_HZ} Hz = ${VOXT_HIGH_PASS_CORNER_RESPONSE_DB} dB · Hz = 每秒振动次数`));
-  const hpHumAfterText = $derived(t(`50 Hz ≈ ${VOXT_HIGH_PASS_HUM_RESPONSE_DB} dB · quieter, not gone`, `50 Hz ≈ ${VOXT_HIGH_PASS_HUM_RESPONSE_DB} dB · 变小，没消失`));
+  const hpCornerText = $derived(t(`dB = how much quieter · corner ${VOXT_HIGH_PASS_CORNER_HZ} Hz = ${VOXT_HIGH_PASS_CORNER_RESPONSE_DB} dB`, `dB = 变小声多少 · 拐点 ${VOXT_HIGH_PASS_CORNER_HZ} Hz = ${VOXT_HIGH_PASS_CORNER_RESPONSE_DB} dB`));
+  const hpHumAfterText = $derived(t(phone ? `≈ ${VOXT_HIGH_PASS_HUM_RESPONSE_DB} dB = ${VOXT_HIGH_PASS_HUM_RATIO.toFixed(3)}× height` : `50 Hz response ≈ ${VOXT_HIGH_PASS_HUM_RESPONSE_DB} dB = ${VOXT_HIGH_PASS_HUM_RATIO.toFixed(3)}× input height`, phone ? `≈ ${VOXT_HIGH_PASS_HUM_RESPONSE_DB} dB = ${VOXT_HIGH_PASS_HUM_RATIO.toFixed(3)}× 高度` : `50 Hz 响应 ≈ ${VOXT_HIGH_PASS_HUM_RESPONSE_DB} dB = ${VOXT_HIGH_PASS_HUM_RATIO.toFixed(3)}× 输入高度`));
   const hpClearAfterText = $derived(t(`${VOXT_HIGH_PASS_CLEAR_HZ} Hz ≈ 0 dB · passes unchanged`, `${VOXT_HIGH_PASS_CLEAR_HZ} Hz ≈ 0 dB · 原样通过`));
   const vadPanels = $derived([0, 1].map((pi) => {
     const x = phone ? 15 : 40 + pi * 340;
@@ -533,6 +535,7 @@
       {:else if step === 3}
       <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('ONE SOUND MEASUREMENT = TWO BYTES', '一次声音测量 = 两个字节')}</text>
       <text x={W / 2} y={phone ? 50 : 54} text-anchor="middle" class="definition">{t('byte = a box holding 0–255 · 0 through 255 = 256 values', '字节 = 能存 0–255 的格子 · 共 256 种数')}</text>
+      <text x={W / 2} y={phone ? 66 : 72} text-anchor="middle" class="detail">{t('trunc = drop the fraction, keep the whole number', 'trunc = 去掉小数，只留整数')}</text>
 
       <rect x={phone ? 85 : 30} y={phone ? 82 : 85} width="130" height={phone ? 75 : 145} rx="10" fill="var(--bg)" stroke="var(--line)" />
       <text x={phone ? 150 : 95} y={phone ? 103 : 110} text-anchor="middle" class="label">{t('EXAMPLE', '例子')}</text>
@@ -576,7 +579,7 @@
 
       {#if phase >= 6}
       <g in:fade={{ duration: 250 }}>
-      <text x={W / 2} y={phone ? 430 : 248} text-anchor="middle" class="formula">trunc(0.5 × 32,767) = {VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')}</text>
+      <text x={W / 2} y={phone ? 430 : 248} text-anchor="middle" class="formula">trunc({VOXT_DEMO_SAMPLE} × {VOXT_PCM_MAX.toLocaleString('en-US')}) = {VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')}</text>
       <text x={W / 2} y={phone ? 448 : 270} text-anchor="middle" class="formula">{VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')} = {VOXT_DEMO_LOW_BYTE} + {VOXT_DEMO_HIGH_BYTE} × 256</text>
       <text x={W / 2} y={phone ? 466 : 290} text-anchor="middle" class="label">{t(`LE = little-endian · low byte first: ${VOXT_DEMO_LOW_BYTE} → ${VOXT_DEMO_HIGH_BYTE}`, `LE = little-endian（小端）· 低字节先存：${VOXT_DEMO_LOW_BYTE} → ${VOXT_DEMO_HIGH_BYTE}`)}</text>
       </g>
@@ -609,16 +612,13 @@
         {/if}
       {/each}
       {#if phase >= 3}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 336 : 235} text-anchor="middle" class="cut amber">{t('Stop (not silence) calls flush', '是停止、不是安静，才调用 flush')}</text>
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 354 : 255} text-anchor="middle" class="detail">{t('flush → capture.pcm → session', 'flush → capture.pcm → session')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 336 : 235} text-anchor="middle" class="cut amber">{t('Stop (not silence) → flush (send the rest)', '停止、不是安静 → flush（送出剩下的）')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 354 : 255} text-anchor="middle" class="detail">{t('flush → capture.pcm → session (this recording)', 'flush → capture.pcm → session（这次录音）')}</text>
       {/if}
       {#if phase >= 5}
       <g in:fade={{ duration: 250 }}>
-      <text x={W / 2} y={phone ? 378 : 278} text-anchor="middle" class="formula">{VOXT_DEMO_TAIL_SAMPLES} ÷ {VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = {(VOXT_DEMO_TAIL_SAMPLES / VOXT_CAPTURE_SAMPLE_RATE * 1000).toFixed(2)} ms · {VOXT_DEMO_TAIL_SAMPLES} × 2 = {VOXT_DEMO_TAIL_BYTES} B</text>
-      <rect x={phone ? 36 : 191} y={phone ? 403 : 296} width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 56 : 211} y={phone ? 414 : 307} class="detail">{t('full frames', '完整帧')}</text>
-      <rect x={phone ? 165 : 414} y={phone ? 403 : 296} width="12" height="12" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-      <text x={phone ? 185 : 434} y={phone ? 414 : 307} class="detail">{t('final partial frame', '末尾不足帧')}</text>
+      <text x={W / 2} y={phone ? 374 : 275} text-anchor="middle" class="formula">{VOXT_DEMO_TAIL_SAMPLES} ÷ {VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = {(VOXT_DEMO_TAIL_SAMPLES / VOXT_CAPTURE_SAMPLE_RATE).toFixed(5)} s</text>
+      <text x={W / 2} y={phone ? 392 : 293} text-anchor="middle" class="formula">= {(VOXT_DEMO_TAIL_SAMPLES / VOXT_CAPTURE_SAMPLE_RATE * 1000).toFixed(2)} ms · {VOXT_DEMO_TAIL_SAMPLES} × 2 = {VOXT_DEMO_TAIL_BYTES} B</text>
       </g>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public test example; the last frame is shorter, not padded.', '公开测试示例；最后一帧更短，不补齐。')}</text>
@@ -670,7 +670,7 @@
       {/if}
       {:else if step === 6}
       <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('HIGH-PASS REDUCES LOW HUM', '高通滤波减弱低沉嗡声')}</text>
-      <text x={W / 2} y={phone ? 47 : 53} text-anchor="middle" class="subtitle">{t('high-pass = turns down sounds below a corner', '高通 = 把拐点以下的声音调小')}</text>
+      <text x={W / 2} y={phone ? 47 : 53} text-anchor="middle" class="subtitle">{t('high-pass = quieter below a corner · Hz = per second', '高通 = 拐点以下变小 · Hz = 每秒次数')}</text>
       <text x={W / 2} y={phone ? 68 : 75} text-anchor="middle" class="definition">{hpCornerText}</text>
       <text x={W / 2} y={phone ? 96 : 103} text-anchor="middle" class="label">{VOXT_HIGH_PASS_HUM_HZ} Hz {t('hum', '低沉嗡声')}</text>
       <text x={phone ? 75 : 190} y={phone ? 119 : 126} text-anchor="middle" class="detail">{t('BEFORE', '处理前')}</text>
