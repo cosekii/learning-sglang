@@ -7,7 +7,7 @@ const QUICK = process.env.QUICK === '1';
 const NEGATIVE = process.env.NEGATIVE === '1';
 const STEPS = (process.env.STEPS || '1,3,5').split(',').map(Number);
 const FINDING = process.env.FINDING || 'Omni-172';
-const FINAL_PHASE = { 1: 3, 2: 3, 3: 3, 5: 3, 8: 7 };
+const FINAL_PHASE = { 1: 3, 2: 3, 3: 3, 5: 3, 6: 4, 8: 7 };
 const OUT = process.env.AUDIT_OUT || new URL('../.bot/out/omni172-delivery-chain/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -93,6 +93,11 @@ const stateExpression = `(() => {
     queueGetHighlight: svg.querySelector('[data-queue-get]')?.getAttribute('text-decoration'),
     recordCount: svg.querySelectorAll('[data-record="req-1"]').length,
     recordText: svg.querySelector('[data-record="req-1"]')?.textContent.replace(/\\s+/g, ' ').trim() || '',
+    failurePanels: [...svg.querySelectorAll('[data-failure-panel]')].map((el) => ({
+      panel: el.dataset.failurePanel,
+      failed: el.dataset.failed === 'true',
+      reported: el.dataset.reported === 'true',
+    })),
   };
 })()`;
 new Function(stateExpression);
@@ -122,6 +127,18 @@ function requiredContent(step, lang, width) {
       'TRIGGER · req-behind + 4 B', '12 + 4 = 16 B > 12 B',
       phone ? 'AFTER · longest wait fails · trigger kept' : 'AFTER · longest-waiting req-idle FAILS · trigger req-behind KEPT',
       '16 − 4 = 12 B ≤ 12 B',
+    ];
+  }
+  if (step === 6) {
+    if (lang === 'zh') return [
+      phone ? '生成器 = 做 req-1 声音的 stages · 上限 10 B' : 'req-1 · 生成器 = 为它产生声音的 stages · 上限 10 B',
+      'abort(req-1) → 所有 stage', '未完成 stage 停止 req-1 的未来工作',
+      '没有未完成的 req-1 工作可停止', '读者 ← 流失败', '12 B → 0 B', '构造 req-1',
+    ];
+    return [
+      phone ? 'generator = stages making req-1 audio · cap = 10 B' : 'req-1 · generator = stages making its audio · cap = 10 B',
+      'abort(req-1) → every stage', 'unfinished stages stop future req-1 work',
+      'No unfinished req-1 work to stop', 'reader ← stream failure', '12 B → 0 B', 'Constructed req-1',
     ];
   }
   if (lang === 'zh') {
@@ -221,6 +238,26 @@ function checkPhase(step, scope, state) {
       if (!state.visibleText.includes(zh ? '触发者 req-behind 保留' : 'trigger req-behind KEPT') && !state.visibleText.includes(zh ? '触发者保留' : 'trigger kept')) fail(scope, 'final state does not preserve the triggering stream');
     }
   }
+  if (step === 6) {
+    const running = state.failurePanels.find((panel) => panel.panel === 'running');
+    const finished = state.failurePanels.find((panel) => panel.panel === 'finished');
+    if (!running || !finished || state.failurePanels.length !== 2) {
+      fail(scope, 'running/finished panels are not instrumented');
+    } else {
+      const expected = {
+        running: { failed: state.phase >= 1, reported: state.phase >= 2 },
+        finished: { failed: state.phase >= 3, reported: state.phase >= 4 },
+      };
+      for (const [name, panel] of [['running', running], ['finished', finished]]) {
+        if (panel.failed !== expected[name].failed || panel.reported !== expected[name].reported) {
+          fail(scope, `${name} panel has failed=${panel.failed}, reported=${panel.reported} at phase ${state.phase}`);
+        }
+      }
+    }
+    if (state.phase === 0 && !state.visibleText.includes('12 B')) fail(scope, 'Step 6 lost its initial queued audio');
+    if (state.phase === 2 && !state.visibleText.includes('abort(req-1)')) fail(scope, 'running abort does not name req-1');
+    if (state.phase === 4 && !state.visibleText.includes(langIsZh(state.visibleText) ? '没有未完成的 req-1 工作可停止' : 'No unfinished req-1 work to stop')) fail(scope, 'finished branch does not explain why no abort is needed');
+  }
   if (step === 8) {
     const zh = langIsZh(state.visibleText);
     if (state.recordCount !== 1) fail(scope, `expected one rendered req-1 record, got ${state.recordCount}`);
@@ -314,7 +351,7 @@ async function stageEntry(step, { lang, width, height, entry, reduced = false })
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         for (const item of state.containment) fail(scope, `phase ${state.phase} card containment ${JSON.stringify(item)}`);
-        const expectedCards = step === 8 ? 8 : step === 4 ? 4 : step === 1 || step === 3 ? 2 : 3;
+        const expectedCards = step === 8 ? 8 : step === 4 ? 4 : step === 1 || step === 3 || step === 6 ? 2 : 3;
         if (state.cardCount !== expectedCards) fail(scope, `phase ${state.phase} has ${state.cardCount} instrumented cards, expected ${expectedCards}`);
         if (width < 600 && step === 1 && (!state.legendWaiting || !state.legendRead)) fail(scope, 'phone waiting/read swatch missing');
         if (width < 600 && step === 2 && (!state.legendCounted || !state.legendExcluded)) fail(scope, 'phone counted/excluded swatch missing');
@@ -380,7 +417,9 @@ async function deepEntry(step, lang, width, height) {
     if (!record.heading?.includes(lang === 'zh' ? `第 ${step} 步` : `Step ${step}`)) fail(scope, `wrong drawer ${record.heading}`);
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'drawer overflow');
     if (record.rawMath) fail(scope, 'raw math');
-    const requiredDeep = step === 8
+    const requiredDeep = step === 6
+      ? ['AbortMessage', 'req-1', 'req-stalled', '8 B', '1738-1762', lang === 'zh' ? '构造复合算例' : 'constructed composite', lang === 'zh' ? '所有 stage' : 'every stage', lang === 'zh' ? '未完成 stage' : 'unfinished stages', lang === 'zh' ? '排队声音' : 'queued audio', lang === 'zh' ? '读者' : 'reader', '940-967', '1098-1144']
+      : step === 8
       ? ['requests', 'partial_results', 'delivered', 'stream_queues', lang === 'zh' ? 'transport 不可用' : 'transport unavailable', '497-553', '628-708', '1006', lang === 'zh' ? '结果等待记录' : 'result-wait record', lang === 'zh' ? '输出队列映射' : 'output queue map', lang === 'zh' ? '第 3 章第 3 步介绍了 requests 和 completion_futures' : 'Ch. 3 Step 3 introduced requests and completion_futures', lang === 'zh' ? '没有后台释放' : 'no background release']
       : step === 4
         ? ['reader_idle_since_s', 'req-idle', 'req-behind', lang === 'zh' ? '触发者没有豁免' : 'no exemption for the trigger', lang === 'zh' ? '并列' : 'tie', lang === 'zh' ? '空候选集' : 'empty candidate set', '1102-1131', '1516-1539']

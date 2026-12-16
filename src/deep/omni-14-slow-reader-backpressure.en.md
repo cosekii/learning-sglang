@@ -238,23 +238,48 @@ The next step separates what failure stops in the generator from what it stops i
 
 ### On the stage
 
-- Both panels start with the same 12 B of queued audio. This step's cap is 10 B, so `12 B > 10 B` and both panels cross the cap. The queued audio then falls to 0 B.
-- On the left, generation is still running. The coordinator broadcasts abort so unfinished stages stop this request, then reports the failure to the reader.
-- On the right, generation has finished. No running generator remains to abort, but the reader still receives the delivery failure.
+- Both panels follow a constructed `req-1` with 12 B of queued audio. This step's cap is 10 B, so `12 B > 10 B`. The eviction drains the queued audio to 0 B before the failure-completion path runs.
+- Here the generator means the stages making `req-1` audio. On the left, generation is still running. `abort(req-1) → every stage` shows the coordinator broadcasting an `AbortMessage` that carries `req-1`. Unfinished stages stop future `req-1` work.
+- On the right, generation has finished. No unfinished `req-1` work remains to stop, and finished stages make no more `req-1` audio. Both readers still receive a stream failure after the queued audio leaves.
 - The coordinator does not drop an arbitrary chunk. A missing middle piece breaks the ordered sound.
 
-### The two states
+### Formula
 
-| State | Generator | Reader |
-|---|---|---|
-| Generation running | Abort broadcast | Stream failure |
-| Generation finished | No work left to abort | Stream failure |
+$$
+Q_{after}=Q_{before}-Q_{removed}=12-12=0\ \text{B}
+$$
+
+$$
+A=\begin{cases}
+\text{broadcast }req\text{-}1,&G=\text{running}\\
+\text{no abort},&G=\text{finished}
+\end{cases}
+$$
+
+| Symbol | Meaning | Value | Source |
+|---|---|---:|---|
+| $G$ | Generation state in one branch | `running` or `finished` | Running/finished unit-test rule |
+| $Q_{before}$ | Unread audio before eviction | 12 B | Constructed value |
+| $Q_{removed}$ | Unread audio removed by eviction | 12 B | Constructed value |
+| $Q_{after}$ | Unread audio after eviction | 0 B | This step |
+| $A$ | Abort action for this branch | Broadcast or none | Coordinator's conditional failure path |
+
+### The numbers on the stage
+
+The constructed arithmetic is `12 B > 10 B` and `12 − 12 = 0 B`. The branch rule then gives these two outcomes:
+
+| State | Abort target and effect | Queued audio | Reader |
+|---|---|---|---|
+| Generation running | Broadcast `req-1` to every stage; unfinished stages stop future `req-1` work | 12 B → 0 B | Stream failure |
+| Generation finished | No unfinished `req-1` work to stop | 12 B → 0 B | Stream failure |
 
 A terminal message containing audio passes through the same accounting function. Finished generation therefore does not rule out a later delivery-cap failure. A successful abort releases request ownership; Step 8 covers retention after an abort-transport failure.
 
 ### Boundary and sources
 
-The failure-completion path is in `sglang_omni/pipeline/coordinator.py:940-967`. Whole-stream failure and conditional abort are in `1098-1144`. The running/finished test with its 10 B cap is `tests/unit_test/pipeline/test_coordinator.py:1465-1505`; terminal-waveform accounting is in `1691-1715`, and terminal-waveform self-failure is in `1738-1762`.
+This is a constructed composite, not one test's literal input record. The running/finished branch rule and 10 B cap come from `tests/unit_test/pipeline/test_coordinator.py:1465-1505`. That test uses `req-stalled` with 8 B before `req-reading` adds 4 B; it does not use the stage's `req-1` or 12 B. A separate terminal-waveform test uses `req-1` and 12 B only for a finished-generation branch in `1738-1762`; this step does not attribute its running branch to that test.
+
+Queue draining is in `sglang_omni/pipeline/coordinator.py:1102-1131`. The failure-completion path and conditional abort are in `940-967,1098-1144`. `CoordinatorControlPlane.broadcast_abort` publishes to every stage in `sglang_omni/pipeline/control_plane.py:485-489`. A stage records the request ID, clears its request state and calls its scheduler's abort in `sglang_omni/pipeline/stage/runtime.py:2679-2687`. The figure does not expand TP fanout or per-stage cleanup. Terminal-waveform accounting is in `1691-1715`.
 
 ### Next
 

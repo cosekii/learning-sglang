@@ -143,3 +143,18 @@
 - 基线 `report-before.json` 为 **332 failures**，包含缺少 SELECT 相、触发者规则不明和手机 controls 越出首屏。最终 `report-after-plain-final.json` 为 **18 stage entries、66 stage states（含 reduced motion）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。最低桌面／手机字 **10.560938／10.760237 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
 - 共享 Steps 1／2／3／5 回归为 **64 entries、232 stage states、32 deep states、`failures=[]`**。build **138 页**；transcript 连跑同 SHA-256 `f0e7c184276d5bcd5a0d13cad190b005a0241da885ae1e87c050b9ead000606e`，8 步无 flag；Step 4 readability 0 mechanical problems；deep-check 8 steps；zh-check all clear；英中全章 mobile 与改动步复测均 no layout breaks；`git diff --check` 通过。
 - 当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实连接、模型、GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-177**。
+
+## Omni-177 作者返工（2026-12-16）
+
+本单元只改 Step 6 的 abort 对象、后续作用和相邻接缝。两幅图保留运行中／已完成两栏，并明确生成器是为 `req-1` 产生声音的 stages。上限失败先把 12 B 排队声音清成 0 B；运行中分支广播 `abort(req-1)` 到所有 stage，未完成 stage 停止 `req-1` 的未来工作；已完成分支没有未完成的 `req-1` 工作可停止。两位读者都收到流失败。手机按分支播放同一面板，末相保留运行中回顾和两位读者的失败。finding 不自行关闭，等协调固定复审。
+
+台上和双语出处都标明 `req-1 + 12 B` 是构造复合算例。运行中／已完成规则和 10 B 上限来自 `test_coordinator.py:1465-1505`，该测试实际使用 `req-stalled` 的 8 B 与 `req-reading` 新增的 4 B；另一个 `req-1 / 12 B` 测试只覆盖已完成分支。双语 deep 均补齐公式、符号表、代入数字和分支结果。
+
+| 步 | R1 小学生复述 | 作者易读分 /12 | 作者原十二项 /24 | 内容洞 | 已观察显示洞 | 最差两条 |
+|---|---|---:|---:|---:|---:|---|
+| 6 | 排队声音太多时会清掉；还在做声音的小组收到停工通知，已经做完的不用停，读者都会知道这条流失败了。 | 12 | 24 | 0 | 0 | #4 图自己说话 2/2；#11 中文说人话 2/2 |
+
+- pstack-reviewer 因配置模型不存在未运行。独立 general reviewer 初审 **NO-GO**：12/12、21/24，指出把运行中 `req-1 / 12 B` 错归给单元测试，以及 deep 缺公式和符号表。改成构造复合算例并补齐双语公式后，同一 reviewer 终审 **scoped GO**：12/12、24/24、内容洞 0、DOM／几何显示洞 0。真实儿童冷读未运行。
+- 基线 `report-before-omni177.json` 为 **17 failures**。最终 `report-after-omni177-attribution.json` 为 **18 stage entries、82 stage states（含 reduced motion）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。最低桌面／手机字 **10.580174／10.760381 CSS px**，手机 controls 最大底边 **843.203125 < 844**。
+- 共享 Step 5 回归为 **18 entries、66 stage states、8 deep states、`failures=[]`**。build **138 页**；transcript 连跑同 SHA-256 `c09b98d21ab5d0ec33fff71a01883dd098d0b6699d63a01132df1ee48200a5b6`，8 步无 flag；Step 6 readability 0 机械问题；deep-check 8 steps；`WAIT=6000` zh-check all clear；英文全章 mobile 与 Step 6 中文 mobile／字号门均 no layout breaks；`git diff --check` 通过。
+- 代表图 `.bot/out/omni177-shot/s6.png` 和 `.bot/out/omni172-delivery-chain/after-omni177-attribution-s6-zh-390-direct-p4.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实连接、模型、GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-178**。

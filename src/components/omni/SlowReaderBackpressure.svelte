@@ -83,7 +83,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [290, 270, 290, 290, 260, 800, 850, 290][step] : [560, 700, 620, 660, 680, 610, 640, 656][step]);
+  const H = $derived(phone ? [290, 270, 290, 290, 260, 292, 850, 290][step] : [560, 700, 620, 660, 680, 610, 640, 656][step]);
   const bytes = (n: number) => n.toLocaleString('en-US');
   const desktopSmall: (number | null)[] = [12, 14, 13, 13.5, 14, 12.5, 13.5, 13];
   const desktopFont = (base: number) => `${desktopSmall[step] ?? base}px`;
@@ -548,34 +548,51 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Unit-test values. Fresh holds 4 + 6 = 10 B in every panel.', '单元测试算例。三幅图里 fresh 都是 4 + 6 = 10 B。')}</text>
       {:else if step === 5}
         <text x={phone ? 15 : 20} y="26" class="rowlabel">{t('FAIL THE WHOLE STREAM, NOT ONE CHUNK', '结束整条流，不只丢一个 chunk')}</text>
-        <text x={phone ? 15 : 20} y="52" class="tag">{t(`abort = stop unfinished request work · cap = ${DELIVERY_FAILURE_CAP_BYTES} B`, `中止 = 停止未完成工作 · 上限 = ${DELIVERY_FAILURE_CAP_BYTES} B`)}</text>
+        <text x={phone ? 15 : 20} y="52" class="tag">{t(phone ? `generator = stages making req-1 audio · cap = ${DELIVERY_FAILURE_CAP_BYTES} B` : `req-1 · generator = stages making its audio · cap = ${DELIVERY_FAILURE_CAP_BYTES} B`, phone ? `生成器 = 做 req-1 声音的 stages · 上限 ${DELIVERY_FAILURE_CAP_BYTES} B` : `req-1 · 生成器 = 为它产生声音的 stages · 上限 ${DELIVERY_FAILURE_CAP_BYTES} B`)}</text>
         <text x={phone ? 15 : 20} y="76" class="tag">{t('blue = queued audio · orange = stream failure', '蓝 = 排队声音 · 橙 = 整条流失败')}</text>
-        <text x={phone ? 15 : 20} y="98" class="tag">{t('A missing middle piece breaks ordered sound.', '中间缺一段，完整声音就坏了。')}</text>
+        {#if !phone}<text x="20" y="98" class="tag">{t('A missing middle piece breaks ordered sound.', '中间缺一段，完整声音就坏了。')}</text>{/if}
         {#each phone ? [
-          { x: 15, y: 116, h: 272, title: 'GENERATION STILL RUNNING', titleZh: '生成仍在运行', running: true },
-          { x: 15, y: 424, h: 272, title: 'GENERATION ALREADY FINISHED', titleZh: '生成已经结束', running: false },
+          { x: 15, y: 92, h: 114, title: 'GENERATION STILL RUNNING', titleZh: '生成仍在运行', running: true },
+          { x: 15, y: 92, h: 114, title: 'GENERATION ALREADY FINISHED', titleZh: '生成已经结束', running: false },
         ] : [
           { x: 40, y: 116, h: 360, title: 'GENERATION STILL RUNNING', titleZh: '生成仍在运行', running: true },
           { x: 380, y: 116, h: 360, title: 'GENERATION ALREADY FINISHED', titleZh: '生成已经结束', running: false },
         ] as panel}
           {@const failed = panel.running ? phase >= 1 : phase >= 3}
           {@const reported = panel.running ? phase >= 2 : phase >= 4}
-          <rect x={panel.x} y={panel.y} width={phone ? 270 : 300} height={panel.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x={panel.x + 16} y={panel.y + 30} class="tag strong">{t(panel.title, panel.titleZh)}</text>
-          <rect x={panel.x + 16} y={panel.y + 52} width={phone ? 238 : 268} height="54" rx="8" fill={failed ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={failed ? 'var(--gen)' : 'var(--accent)'} style="transition: fill 400ms, stroke 400ms" />
-          <text x={panel.x + 30} y={panel.y + 86} class="result">{failed ? `${DELIVERY_CLOSE_CASE_BYTES} B → 0 B` : `${DELIVERY_CLOSE_CASE_BYTES} B ${t('queued audio', '排队声音')}`}</text>
-          <text x={panel.x + (phone ? 135 : 150)} y={panel.y + 132} text-anchor="middle" class="result">↓</text>
-          <g opacity={failed ? 1 : 0.1} style="transition: opacity 400ms">
-            <rect x={panel.x + 16} y={panel.y + 150} width={phone ? 238 : 268} height="50" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x={panel.x + 30} y={panel.y + 182} class="tag strong">{DELIVERY_CLOSE_CASE_BYTES} B &gt; {DELIVERY_FAILURE_CAP_BYTES} B · {t('CAP FAILURE', '上限失败')}</text>
-          </g>
-          <g opacity={reported ? 1 : 0.1} style="transition: opacity 400ms">
-            <text x={panel.x + 20} y={panel.y + 234} class="tag strong">{panel.running ? t('ABORT the generator', '中止生成器') : t('No generator left to abort', '没有还在运行的生成器可中止')}</text>
-            <text x={panel.x + 20} y={panel.y + (phone ? 258 : 270)} class="tag">{t('Send the stream failure to its reader.', '把这条流的失败通知读者。')}</text>
+          <g data-card data-failure-panel={panel.running ? 'running' : 'finished'} data-failed={failed} data-reported={reported} opacity={phone ? (panel.running ? (phase < 3 ? 1 : 0) : (phase >= 3 ? 1 : 0)) : 1} style="transition: opacity 400ms">
+            <rect x={panel.x} y={panel.y} width={phone ? 270 : 300} height={panel.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x={panel.x + (phone ? 12 : 16)} y={panel.y + (phone ? 16 : 30)} class="tag strong">{t(panel.title, panel.titleZh)}</text>
+            <rect x={panel.x + (phone ? 12 : 16)} y={panel.y + (phone ? 26 : 52)} width={phone ? 246 : 268} height={phone ? 24 : 54} rx={phone ? 5 : 8} fill={failed ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={failed ? 'var(--gen)' : 'var(--accent)'} style="transition: fill 400ms, stroke 400ms" />
+            <text x={panel.x + (phone ? 22 : 30)} y={panel.y + (phone ? 43 : 86)} class="result">{failed ? `${DELIVERY_CLOSE_CASE_BYTES} B → 0 B` : `${DELIVERY_CLOSE_CASE_BYTES} B ${t('queued audio', '排队声音')}`}</text>
+            {#if !phone}<text x={panel.x + 150} y={panel.y + 132} text-anchor="middle" class="result">↓</text>{/if}
+            <g opacity={failed ? 1 : 0.1} style="transition: opacity 400ms">
+              <rect x={panel.x + (phone ? 12 : 16)} y={panel.y + (phone ? 54 : 150)} width={phone ? 246 : 268} height={phone ? 22 : 50} rx={phone ? 5 : 8} fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x={panel.x + (phone ? 22 : 30)} y={panel.y + (phone ? 70 : 182)} class="tag strong">{DELIVERY_CLOSE_CASE_BYTES} B &gt; {DELIVERY_FAILURE_CAP_BYTES} B · {t('CAP FAILURE', '上限失败')}</text>
+            </g>
+            <g opacity={reported ? 1 : 0.1} style="transition: opacity 400ms">
+              {#if panel.running}
+                <text x={panel.x + (phone ? 12 : 20)} y={panel.y + (phone ? 88 : 212)} class="mono">{t('abort(req-1) → every stage', 'abort(req-1) → 所有 stage')}</text>
+                <text x={panel.x + (phone ? 12 : 20)} y={panel.y + (phone ? 106 : 236)} class="tag">{t('unfinished stages stop future req-1 work', '未完成 stage 停止 req-1 的未来工作')}</text>
+              {:else}
+                <text x={panel.x + (phone ? 12 : 20)} y={panel.y + (phone ? 88 : 212)} class="tag strong">{t('No unfinished req-1 work to stop', '没有未完成的 req-1 工作可停止')}</text>
+                <text x={panel.x + (phone ? 12 : 20)} y={panel.y + (phone ? 106 : 236)} class="tag">{t('finished stages make no more req-1 audio', '已完成 stage 不再产生 req-1 声音')}</text>
+              {/if}
+              {#if !phone}<text x={panel.x + 20} y={panel.y + 260} class="tag strong">{t('reader ← stream failure', '读者 ← 流失败')}</text>{/if}
+            </g>
           </g>
         {/each}
-        <text x={W / 2} y={phone ? 728 : 536} text-anchor="middle" class="rowlabel">{t('What error does the reader receive?', '读者会收到什么错误？')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Same bytes · before or after generation ends', '同一份声音 · 生成前后都可能失败') : t('The same queued bytes can fail before or after generation ends.', '同一份排队声音可能在生成结束前或结束后失败。')}</text>
+        {#if phone}
+          <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 400ms">
+            <text x="15" y="216" class="mono">{t('RUNNING · abort(req-1) → every stage', '运行 · abort(req-1) → 所有 stage')}</text>
+            <text x="15" y="234" class="tag">{t('unfinished stages stop future req-1 work', '未完成 stage 停止 req-1 的未来工作')}</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 400ms">
+            <text x="15" y="252" class="tag strong">{t(`reader ← stream failure · ${phase >= 4 ? 'both panels' : 'running'}`, `读者 ← 流失败 · ${phase >= 4 ? '两幅图' : '运行中'}`)}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={phone ? 266 : 536} text-anchor="middle" class="rowlabel">{t('What error does the reader receive?', '读者会收到什么错误？')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Constructed req-1 + 12 B · running/finished test rule', '构造 req-1 + 12 B · 分支规则来自单元测试') : t('Constructed req-1 and 12 B · branch rule from the running/finished unit test.', '构造 req-1 和 12 B · 分支规则来自运行中／已完成单元测试。')}</text>
       {:else if step === 6}
         <text x={phone ? 15 : 20} y="26" class="rowlabel">{t('THE READER LEARNS THAT DELIVERY FAILED', '读者得知交付失败')}</text>
         <text x={phone ? 15 : 20} y="52" class="tag">{t('event envelope = a named message wrapped around data', '事件外壳 = 包住数据、带有名字的消息')}</text>

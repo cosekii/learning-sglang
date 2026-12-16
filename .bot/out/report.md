@@ -1,3 +1,19 @@
+## lane k1 · 2026-12-16 · Omni-177：Ch.14 Step 6 的 abort 对象与流失败结果
+
+- **起点与范围**：HEAD＝`df7c1afd`，工作树干净。按上一轮记录取下一合格 P1 **Omni-177**。只改 Ch.14 Step 6、对应双语 deep／出处、共享定向审计、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **对象与结果**：两栏保留生成仍在运行／已经结束。这里的生成器指为 `req-1` 产生声音的 stages。上限失败先把 12 B 排队声音清成 0 B；运行中分支向所有 stage 广播 `abort(req-1)`，未完成 stage 停止 `req-1` 的未来工作；已完成分支没有未完成的 `req-1` 工作可停止。两位读者都收到流失败。手机按分支播放同一面板，末相保留运行中回顾、已完成结果和读者失败。
+- **出处纠错**：台上和双语出处都标明 `req-1 + 12 B` 是构造复合算例。分支规则和 10 B 上限来自 `test_coordinator.py:1465-1505`，该测试实际使用 `req-stalled` 的 8 B 与 `req-reading` 新增的 4 B；另一个 `req-1 / 12 B` 测试只覆盖已完成分支。双语 deep 均补齐公式、符号表、代入数字和分支结果。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 **NO-GO**，12/12、21/24，指出运行中 `req-1 / 12 B` 的测试归属错误和 deep 缺公式。修正后同一 reviewer 终审 **scoped GO**：12/12、24/24、内容洞 0、DOM／几何显示洞 0。R1：「排队声音太多时会清掉；还在做声音的小组收到停工通知，已经做完的不用停，读者都会知道这条流失败了。」最差关注项为 #4 与 #11，均 2/2。
+- **基线与终态**：`report-before-omni177.json` 为 **17 failures**。最终 `report-after-omni177-attribution.json` 为 **18 stage entries、82 stage states（含 reduced）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。最低桌面／手机字 **10.580174／10.760381 CSS px**，手机 controls 最大底边 **843.203125 < 844**。共享 Step 5 回归为 **18 entries、66 stage states、8 deep states、`failures=[]`**。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `c09b98d21ab5d0ec33fff71a01883dd098d0b6699d63a01132df1ee48200a5b6`、8 steps、0 flags；Step 6 readability 0 mechanical problems；deep-check 8 steps；`WAIT=6000` zh-check all clear；英文全章 mobile 与 Step 6 中文 mobile／字号门均 no layout breaks；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/omni177-shot/s6.png` 和 `.bot/out/omni172-delivery-chain/after-omni177-attribution-s6-zh-390-direct-p4.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实连接、模型、GPU、辅助技术和全站回归未运行。检查使用本树 4969 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci`，package 文件未变。finding 保持开放，下一合格 P1 为 **Omni-178**，P2 不插队。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-177 作者返工，Ch.14 Step 6 演清排队声音清除、运行中 stage 的 abort、已完成分支无需中止和读者流失败。
+general reviewer 终审 scoped GO，Step 6 为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 Omni-178。
+基线 17 failures 降为 0；build 138、transcript 双跑同 SHA、readability／deep／zh-check／mobile 全过，共享 Step 5 回归 66 状态零失败。
+截图 `.bot/out/omni177-shot/s6.png`；PNG 目检、上游测试执行和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/14-slow-reader-backpressure/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-176：Ch.14 Step 4 的触发者与淘汰选择规则
 
 - **起点与范围**：HEAD＝`cbaf0715`，工作树干净。按上一轮记录取下一合格 P1 **Omni-176**。只改 Ch.14 Step 4、对应双语 deep／出处、共享定向审计、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

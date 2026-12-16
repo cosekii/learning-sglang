@@ -238,23 +238,48 @@ $$
 
 ### 图上是什么
 
-- 两幅图都从 12 B 排队声音开始，本步上限是 10 B，所以 `12 B > 10 B`，两图都发生共享上限失败。随后排队声音降为 0 B。
-- 左图的生成仍在运行。coordinator 广播 abort，让还没完成的 stage 停止这个请求，再把失败通知读者。
-- 右图的生成已经结束，没有运行中的生成器可中止，但仍要把交付失败通知读者。
+- 两幅图都跟随构造的 `req-1`，从 12 B 排队声音开始。本步上限是 10 B，所以 `12 B > 10 B`。淘汰先把排队声音清成 0 B，再进入失败完成路径。
+- 这里的生成器指为 `req-1` 产生声音的 stages。左图的生成仍在运行。`abort(req-1) → 所有 stage` 表示 coordinator 广播携带 `req-1` 的 `AbortMessage`。未完成 stage 停止 `req-1` 的未来工作。
+- 右图的生成已经结束，没有未完成的 `req-1` 工作可停止，已完成 stage 不再产生 `req-1` 声音。排队声音清除后，两位读者仍收到流失败。
 - 不只丢某个 chunk。声音 chunks 有先后顺序，中间缺一段，完整声音就坏了。
 
-### 两种状态
+### 公式与符号
 
-| 状态 | 生成器 | 读者 |
-|---|---|---|
-| 生成仍在运行 | 广播 abort | 收到流失败 |
-| 生成已经结束 | 没有可中止的工作 | 收到流失败 |
+$$
+Q_{after}=Q_{before}-Q_{removed}=12-12=0\ \text{B}
+$$
+
+$$
+A=\begin{cases}
+\text{broadcast }req\text{-}1,&G=\text{running}\\
+\text{no abort},&G=\text{finished}
+\end{cases}
+$$
+
+| 符号 | 是什么 | 大小或取值 | 从哪来 |
+|---|---|---:|---|
+| $G$ | 这一分支的生成状态 | `running` 或 `finished` | 运行中／已完成单元测试的规则 |
+| $Q_{before}$ | 淘汰前的未读声音 | 12 B | 构造值 |
+| $Q_{removed}$ | 淘汰移除的未读声音 | 12 B | 构造值 |
+| $Q_{after}$ | 淘汰后的未读声音 | 0 B | 本步 |
+| $A$ | 这一分支的 abort 动作 | 广播或不中止 | coordinator 的条件失败路径 |
+
+### 代入图上的数
+
+构造算式是 `12 B > 10 B` 和 `12 − 12 = 0 B`。分支规则随后给出两种结果：
+
+| 状态 | abort 的对象和作用 | 排队声音 | 读者 |
+|---|---|---|---|
+| 生成仍在运行 | 向所有 stage 广播 `req-1`；未完成 stage 停止 `req-1` 的未来工作 | 12 B → 0 B | 收到流失败 |
+| 生成已经结束 | 没有未完成的 `req-1` 工作可停止 | 12 B → 0 B | 收到流失败 |
 
 最后一条带声音的完成消息也经过同一记账函数，所以「生成已经结束」不等于「不会再超过交付上限」。成功的 abort 会释放请求所有权；第 8 步说明 abort transport 失败后的保留路径。
 
 ### 边界与出处
 
-失败完成路径见 `sglang_omni/pipeline/coordinator.py:940-967`。整流失败和条件中止见同文件 `1098-1144`。10 B 上限的运行中／完成测试见 `tests/unit_test/pipeline/test_coordinator.py:1465-1505`；完成消息的声音记账见 `1691-1715`，完成声音让自己的流失败见 `1738-1762`。
+这是构造复合算例，不是某个测试的原样输入。运行中／已完成的分支规则和 10 B 上限来自 `tests/unit_test/pipeline/test_coordinator.py:1465-1505`。那个测试让 `req-stalled` 先有 8 B，再由 `req-reading` 增加 4 B，并不使用图上的 `req-1` 或 12 B。另一个完成声音测试只在生成已完成的分支使用 `req-1` 和 12 B，见 `1738-1762`；本步不把运行中分支归给那个测试。
+
+清空队列见 `sglang_omni/pipeline/coordinator.py:1102-1131`。失败完成路径和条件中止见同文件 `940-967,1098-1144`。`CoordinatorControlPlane.broadcast_abort` 向所有 stage 发布消息，见 `sglang_omni/pipeline/control_plane.py:485-489`。stage 记录请求 ID、清除该请求状态并调用 scheduler 的 abort，见 `sglang_omni/pipeline/stage/runtime.py:2679-2687`。本图不展开 TP fanout 或各 stage 的清理细节。完成消息的声音记账见 `1691-1715`。
 
 ### 接下来
 
