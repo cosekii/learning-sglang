@@ -49,7 +49,7 @@ $$c=\min\bigl(C-R,\;(\eta+v+1)B-(A+R)\bigr)$$
 - `submit_task_input(t9)` 先把 t9 加到 `_pending_inputs`，让 `E` 加 1，不改变 `R` 或 capacity。
 - 构造的 runner 输入队列达到单独的 `max_queue_size`，它不是 `C=10` 这个 rollout 并发上限。该分支抛出 `TaskQueueFullError`。dispatcher 用 `appendleft` 把 t9 放回队首，所以 `E=1`、`R=3` 不变，也不执行 `on_rollout_submitted`。
 - 重试成功后，`on_rollout_submitted` 让 `E` 减 1、`R` 加 1。t10、t11、t12 重复同样的成功转换。
-- 末相为 `A=5`、`R=7`、`E=0`、`capacity=0`。四次提交都成功后，四格才全部用完。
+- 末相为 `A=5`、`R=7`、`E=0`、`capacity=0`。四次提交都成功后，四格才全部用完。紧凑手机舞台在 caption 和控件之前保留同一组计数、capacity 两项、动作和四张新任务卡。末行点明 t12 仍在 running，尚未 accepted，所以累计 `A` 仍为 5。
 
 ### 公式与符号
 

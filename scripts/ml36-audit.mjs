@@ -49,7 +49,7 @@ const stateExpression = `(() => {
   }
   const tasks = [...fig.querySelectorAll('[data-task-id]')].map((el) => {
     const r = el.getBoundingClientRect();
-    return { id: el.dataset.taskId, lane: el.dataset.lane, state: el.dataset.taskState, x: r.x, y: r.y };
+    return { id: el.dataset.taskId, lane: el.dataset.lane, state: el.dataset.taskState, x: r.x, y: r.y, bottom: r.bottom };
   });
   const toneKeys = [...fig.querySelectorAll('[data-tone-key]')].map((el) => ({
     tone: el.dataset.toneKey,
@@ -147,10 +147,60 @@ async function stageEntry(step, lang, width, height, entry) {
             if (width < 600 && state.phoneLanes.length !== 3) fail(scope, `phone lane count ${state.phoneLanes.length}`);
           }
         }
+        if (width < 600 && step >= 2 && step <= 4) {
+          if (state.controlsBottom > height + 1) fail(scope, `phase ${state.phase} controls below first screen ${state.controlsBottom} > ${height}`);
+          if (state.captionTop >= state.controlsBottom) fail(scope, `phase ${state.phase} caption/control order`);
+          if (state.captionTop > height + 1) fail(scope, `phase ${state.phase} caption below first screen ${state.captionTop} > ${height}`);
+          for (const task of state.tasks) if (task.bottom > height + 1) fail(scope, `phase ${state.phase} ${task.id} card below first screen ${task.bottom} > ${height}`);
+        }
         if (step === 2 && state.phase === 2) {
           if (!state.visibleText.includes('max_queue_size ≠ C')) fail(scope, 'missing constructed queue-limit distinction');
           const branch = width < 600 ? (lang === 'zh' ? '构造队列已满' : 'Constructed queue full') : (lang === 'zh' ? '构造的输入队列已满' : 'constructed input queue is full');
           if (!state.visibleText.includes(branch)) fail(scope, `missing constructed queue branch ${branch}`);
+        }
+        if (step === 2 && state.phase === state.finalPhase) {
+          const submitted = state.tasks.find((task) => task.id === 't12');
+          if (state.accepted !== '5' || state.running !== '7' || submitted?.lane !== 'running') fail(scope, 't12 did not finish Step 2 running with A=5,R=7');
+          const expected = lang === 'zh' ? 't12 仍在 running，尚未 accepted · A 仍为 5' : 't12 is running, not accepted · A stays 5';
+          if (!state.visibleText.includes(expected)) fail(scope, `missing t12 submission identity ${expected}`);
+        }
+        if (step === 3 && state.phase === state.finalPhase) {
+          const rejected = state.tasks.find((task) => task.id === 't12');
+          const refill = state.tasks.find((task) => task.id === 't13');
+          if (state.accepted !== '10' || state.running !== '2' || state.rejected !== '1') fail(scope, 'wrong Step 3 final counters');
+          if (rejected?.lane !== 'rejected' || rejected?.state !== 'red') fail(scope, 't12 rejected None is not visible in the final state');
+          if (refill?.lane !== 'running') fail(scope, 't13 refill is not visible in the final state');
+          const expected = width < 600
+            ? (lang === 'zh' ? 't12 提交 ✓ → 拒绝 None → t13 补入' : 't12 submit ✓ → rejected None → t13')
+            : (lang === 'zh' ? 't12 提交成功 → 拒绝并返回 None → t13 补入' : 't12 submitted → rejected None → t13 refilled the slot');
+          if (!state.visibleText.includes(expected)) fail(scope, `missing t12 to t13 causal chain ${expected}`);
+        }
+        if (step === 4) {
+          if (state.phase === 0 && (state.resultCount !== '11' || state.accepted !== '10')) fail(scope, 'Step 4 must start with 11 results and A=10');
+          if (state.phase === state.finalPhase) {
+            if (state.resultCount !== '7' || state.accepted !== '10' || state.consumerOrder !== 't3,t1,t4,t2') fail(scope, 'wrong Step 4 final result or accepted count');
+            if (state.requeuedOrder !== 't5,t6,t7,t8,t9,t10,t12') fail(scope, `wrong requeued order ${state.requeuedOrder}`);
+            const required = width < 600 ? (lang === 'zh' ? [
+              '11 份结果 = 10 份 accepted + t12 None',
+              '选 4 份 → 剩 7 份 · A = 10',
+              '最老优先选结果 · 只打乱选中项',
+              'direct wait 构造例 · trainer 取 1 份并跳过 None',
+            ] : [
+              '11 results = 10 accepted + t12 None',
+              'Select 4 → 7 pending · A = 10',
+              'Oldest first selects · shuffle selected only',
+              'Direct wait demo · trainer waits 1, skips None',
+            ]) : (lang === 'zh' ? [
+              '11 份结果 = 10 份 accepted + t12 None · 选 4 份 → 剩 7 份 · A = 10',
+              '最老优先决定选谁 · 只打乱选中项的顺序',
+              '构造 direct wait · trainer 通常每次取 1 份并跳过 None',
+            ] : [
+              '11 results = 10 accepted + t12 None · select 4 → 7 pending · A = 10',
+              'Oldest first chooses members · shuffle changes only their order',
+              'Constructed direct wait · trainer normally waits one at a time and skips None',
+            ]);
+            for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `missing Step 4 final account ${text}`);
+          }
         }
         if (step === 7) {
           const taskTones = [...new Set(state.tasks.map((task) => task.state))].sort().join(',');
@@ -249,17 +299,17 @@ async function deepEntry(step, lang, width, height) {
 const stageConfigs = TAG === 'stage-en' ? [['en', 1440, 900]]
   : TAG === 'stage-zh' ? [['zh', 1440, 900]]
   : TAG === 'stage-phone' ? [['zh', 390, 844]]
-  : TAG === 'ml211' ? [['en', 1440, 900], ['zh', 1440, 900], ['en', 360, 780], ['zh', 360, 780], ['en', 390, 844], ['zh', 390, 844], ['en', 430, 932], ['zh', 430, 932]]
+  : TAG === 'ml211' || TAG.startsWith('ml212') ? [['en', 1440, 900], ['zh', 1440, 900], ['en', 360, 780], ['zh', 360, 780], ['en', 390, 844], ['zh', 390, 844], ['en', 430, 932], ['zh', 430, 932]]
   : TAG === 'deep' ? []
   : [['en', 1440, 900], ['zh', 1440, 900], ['zh', 390, 844]];
-const stepNumbers = TAG === 'ml211' ? [1, 2] : [1, 2, 3, 4, 5, 6, 7];
+const stepNumbers = TAG === 'ml211' ? [1, 2] : TAG === 'ml212-s2' ? [2] : TAG === 'ml212-s3' ? [3] : TAG === 'ml212-s4' ? [4] : TAG === 'ml212' ? [2, 3, 4] : [1, 2, 3, 4, 5, 6, 7];
 for (const [lang, width, height] of stageConfigs) {
   for (const step of stepNumbers) {
     const entries = [
       stageEntry(step, lang, width, height, 'direct'),
       stageEntry(step, lang, width, height, step === 1 ? 'initial' : 'previous'),
     ];
-    if (TAG === 'ml211' && step === 1) entries.push(stageEntry(step, lang, width, height, 'reduced'));
+    if ((TAG === 'ml211' && step === 1) || TAG.startsWith('ml212')) entries.push(stageEntry(step, lang, width, height, 'reduced'));
     await Promise.all(entries);
   }
 }

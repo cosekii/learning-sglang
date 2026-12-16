@@ -49,7 +49,7 @@ Sources: `areal/core/staleness_manager.py:77-111,121-128`; `areal/core/workflow_
 - `submit_task_input(t9)` first appends t9 to `_pending_inputs` and increments `E`. This does not change `R` or capacity.
 - The constructed runner input queue reaches its separate `max_queue_size`, which is not the `C=10` rollout concurrency cap. The branch raises `TaskQueueFullError`. The dispatcher returns t9 with `appendleft`, so `E=1` and `R=3` remain. No `on_rollout_submitted` callback occurs.
 - The retry succeeds, then `on_rollout_submitted` decrements `E` and increments `R`. t10, t11, and t12 repeat that successful transition.
-- The final frame has `A=5`, `R=7`, `E=0`, and `capacity=0`. The four slots are consumed only after all four submissions succeed.
+- The final frame has `A=5`, `R=7`, `E=0`, and `capacity=0`. The four slots are consumed only after all four submissions succeed. The compact phone stage keeps the same counters, capacity terms, action, and all four new task cards above the caption and controls. The closing note distinguishes t12's state: it is running, not accepted, so cumulative `A` stays 5.
 
 ### Formula and symbols
 

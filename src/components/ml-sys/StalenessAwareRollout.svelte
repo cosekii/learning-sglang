@@ -19,6 +19,7 @@
     phoneActionZh?: string;
     lanes: readonly Lane[];
     notes?: readonly Localized[];
+    phoneNotes?: readonly Localized[];
     paused: boolean;
     showFormula?: boolean;
     resultCount?: number;
@@ -67,7 +68,7 @@
     captionZh: '只有 submit 成功才进入 running。四次成功提交用完剩余 4 格。',
     title: 'Successful submission spends the slots', titleZh: '提交成功才会占用名额',
     mobileTitle: 'Four tasks submitted', mobileTitleZh: '四次成功提交',
-    desktopH: 600, phoneH: 900,
+    desktopH: 600, phoneH: 302,
     before: frame(5, 3, 'A = 5, R = 3 leaves four slots for new submissions.', 'A = 5、R = 3，还剩 4 个提交名额。', [lane('accepted', 'accepted · 5', 'accepted · 5', ['t1', 't2', 't3', 't4', 't5'], 'orange'), lane('running', 'running · 3', 'running · 3', ['t6', 't7', 't8'], 'blue'), lane('incoming', 'incoming · not enqueued', '新请求 · 尚未入队', ['t9'], 'grey')], { showFormula: true }),
     frames: [
       frame(5, 3, 'A = 5, R = 3 leaves four slots for new submissions.', 'A = 5、R = 3，还剩 4 个提交名额。', [lane('accepted', 'accepted · 5', 'accepted · 5', ['t1', 't2', 't3', 't4', 't5'], 'orange'), lane('running', 'running · 3', 'running · 3', ['t6', 't7', 't8'], 'blue'), lane('incoming', 'incoming · not enqueued', '新请求 · 尚未入队', ['t9'], 'grey')], { showFormula: true }),
@@ -79,14 +80,14 @@
       frame(5, 5, 't11 enters pending input.', 't11 进入 pending 输入。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t11'], 'grey'), lane('running', 'running · t9, t10', 'running · t9、t10', ['t9', 't10'], 'blue')], { enqueued: 1, showFormula: true }),
       frame(5, 6, 't11 submits successfully. R = 6 and capacity = 1.', 't11 提交成功。R = 6，capacity = 1。', [lane('running', 'running · t9–t11', 'running · t9–t11', ['t9', 't10', 't11'], 'blue')], { showFormula: true }),
       frame(5, 6, 't12 enters pending input.', 't12 进入 pending 输入。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t12'], 'grey'), lane('running', 'running · t9–t11', 'running · t9–t11', ['t9', 't10', 't11'], 'blue')], { enqueued: 1, showFormula: true }),
-      frame(5, 7, 't12 submits successfully. All four slots are now spent.', 't12 提交成功。剩余 4 个名额已全部用完。', [lane('running', 'running · t9–t12 · R = 7', 'running · t9–t12 · R = 7', ['t9', 't10', 't11', 't12'], 'blue')], { showFormula: true, phoneAction: 't12 submitted · all four slots spent', phoneActionZh: 't12 已提交 · 4 格用完' }),
+      frame(5, 7, 't12 submits successfully. All four slots are now spent.', 't12 提交成功。剩余 4 个名额已全部用完。', [lane('running', 'running · t9–t12 · R = 7', 'running · t9–t12 · R = 7', ['t9', 't10', 't11', 't12'], 'blue')], { showFormula: true, phoneAction: 't12 submitted · all four slots spent', phoneActionZh: 't12 已提交 · 4 格用完', notes: [{ en: 't12 is running, not accepted · A stays 5', zh: 't12 仍在 running，尚未 accepted · A 仍为 5' }] }),
     ],
   }, {
     caption: 'Rejection frees one slot for t13. Later acceptances only move tasks from running to accepted.',
     captionZh: '拒绝 t12 为 t13 释放 1 格。后续接受只把任务从 running 移到 accepted。',
     title: 'Rejection frees one slot', titleZh: '拒绝释放一个名额',
     mobileTitle: 'Reject t12 · refill t13', mobileTitleZh: '拒绝 t12 · 补上 t13',
-    desktopH: 600, phoneH: 900,
+    desktopH: 600, phoneH: 302,
     before: frame(5, 7, 'All seven running tasks occupy the v0 allowance.', '7 个 running 任务已占满 v0 额度。', [lane('running', 'running · t6–t12', 'running · t6–t12', ['t6', 't7', 't8', 't9', 't10', 't11', 't12'], 'blue')], { showFormula: true }),
     frames: [
       frame(5, 7, 'All seven running tasks occupy the v0 allowance.', '7 个 running 任务已占满 v0 额度。', [lane('running', 'running · t6–t12', 'running · t6–t12', ['t6', 't7', 't8', 't9', 't10', 't11', 't12'], 'blue')], { showFormula: true }),
@@ -104,7 +105,7 @@
     captionZh: 'dispatcher 取最早创建的 4 个结果，只打乱这 4 个。消费后 accepted 不变。',
     title: 'Oldest first, shuffle only the batch', titleZh: '先取最老，只打乱本批',
     mobileTitle: 'Select 4 · shuffle only 4', mobileTitleZh: '选 4 个 · 只打乱 4 个',
-    desktopH: 620, phoneH: 940,
+    desktopH: 620, phoneH: 302,
     before: frame(10, 2, 'Eleven results arrive in completion order.', '11 份结果按完成顺序到达。', [lane('results', 'arrival · t3,t1,t5,t2,t4,t12,t6–t10', '到达 · t3,t1,t5,t2,t4,t12,t6–t10', ['t3', 't1', 't5', 't2', 't4', 't12', 't6', 't7', 't8', 't9', 't10'], 'blue')], { rejected: 1, showFormula: true, resultCount: 11 }),
     frames: [
       frame(10, 2, 'Eleven results arrive in completion order.', '11 份结果按完成顺序到达。', [lane('results', 'arrival · t3,t1,t5,t2,t4,t12,t6–t10', '到达 · t3,t1,t5,t2,t4,t12,t6–t10', ['t3', 't1', 't5', 't2', 't4', 't12', 't6', 't7', 't8', 't9', 't10'], 'blue')], { rejected: 1, showFormula: true, resultCount: 11 }),
@@ -258,8 +259,8 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={12} />{/if}
-      <text x={phone ? 15 : 20} y={phone && step === 0 ? 18 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
-      <text x={phone ? 15 : 20} y={phone && step === 0 ? 34 : 54} class="label">{phone
+      <text x={phone ? 15 : 20} y={phone && step <= 3 ? 18 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 15 : 20} y={phone && step <= 3 ? 34 : 54} class="label">{phone
         ? t(`B=batch ${STALENESS_BATCH_SIZE} · C=concurrent cap ${STALENESS_MAX_CONCURRENT} · eta=version lag ${STALENESS_MAX_VERSION_LAG}`, `B=批大小 ${STALENESS_BATCH_SIZE} · C=并发上限 ${STALENESS_MAX_CONCURRENT} · eta=版本差 ${STALENESS_MAX_VERSION_LAG}`)
         : `${step === 0 ? 'one manager' : 'one manager/rank'} · B=batch ${STALENESS_BATCH_SIZE} · C=concurrent cap ${STALENESS_MAX_CONCURRENT} · eta=version lag ${STALENESS_MAX_VERSION_LAG}`}</text>
       {#if step === 0}
@@ -298,6 +299,32 @@
         <text data-phone-action x="15" y="232" class="phoneAction">{t(`no gate: A+R grows · ${current.accepted + current.running}/${(STALENESS_MAX_VERSION_LAG + current.version + 1) * STALENESS_BATCH_SIZE} admitted · ${currentTerms.capacity} left`, `无闸门：A+R 增长 · 已准入 ${current.accepted + current.running}/${(STALENESS_MAX_VERSION_LAG + current.version + 1) * STALENESS_BATCH_SIZE} · 剩 ${currentTerms.capacity}`)}</text>
         {#each current.lanes as item, i}
           <text data-phone-lane={item.key} x="15" y={246 + i * 15} class="small">{phoneLaneLabel(item)}: {item.ids.join(',')}</text>
+        {/each}
+      {:else if phone && step >= 1 && step <= 3}
+        {@const compactNotes = current.phoneNotes ?? current.notes ?? []}
+        <rect x="15" y="46" width="270" height="82" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+        <text x="26" y="60" class="small">{t('start', '开始')}: v={cur.before.version} · A={cur.before.accepted} · R={cur.before.running} · capacity={beforeTerms.capacity}</text>
+        <text x="26" y="74" class="small">{t('now', '现在')}: A={current.accepted} · R={current.running} · E={current.enqueued}{#if step >= 2} · J={current.rejected}{/if}{#if current.resultCount !== undefined} · results={current.resultCount}{/if}</text>
+        <text x="26" y="88" class="mono">A+R={current.accepted + current.running} · capacity=min({currentTerms.concurrency},{currentTerms.staleness})={currentTerms.capacity}</text>
+        <text x="26" y="102" class="small">concurrent left = {currentTerms.concurrency}</text>
+        <text x="26" y="116" class="small">version left = {currentTerms.staleness}</text>
+        <text data-phone-action x="15" y="146" class="small strong">{current.phoneAction ? t(current.phoneAction, current.phoneActionZh ?? current.actionZh) : t(current.action, current.actionZh)}</text>
+        {#each compactNotes as note, i}
+          <text x="7" y={162 + i * 15} class="pt">·</text>
+          <text x="15" y={162 + i * 15} class="small">{t(note.en, note.zh)}</text>
+        {/each}
+        {#each current.lanes as item, i}
+          {@const laneY = 170 + compactNotes.length * 15 + i * 32}
+          {@const visibleIds = item.ids.slice(0, 4)}
+          <text x="15" y={laneY} class="small strong">{t(item.label, item.labelZh)}</text>
+          {#each visibleIds as id, j}
+            {@const x = 15 + j * 56}
+            <rect data-lane={item.key} data-task-id={id} data-task-state={item.tone} x={x} y={laneY + 5} width="48" height="18" rx="4" fill={toneFill(item.tone)} stroke={toneStroke(item.tone)} />
+            <text x={x + 24} y={laneY + 18} text-anchor="middle" class="mono">{id}</text>
+          {/each}
+          {#if visibleIds.length < item.ids.length}
+            <text x="239" y={laneY + 18} class="small">+{item.ids.length - visibleIds.length}</text>
+          {/if}
         {/each}
       {:else}
         {#each [false, true] as after}
