@@ -115,6 +115,7 @@ $$R_{accept}=R-1,\qquad A_{accept}=A+1,\qquad A_{accept}+R_{accept}=A+R$$
 - `wait_results(count=4)` 取出结果并按 runner 任务的 `create_time` 排序，得到 `t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t12`。这不是完成顺序。
 - 最老的 4 个是 t1–t4。其余 7 个按排序放回：t5–t10 和 t12。
 - 构造排列 `[2,0,3,1]` 只把选中项改为 `[t3,t1,t4,t2]`。direct wait 返回这 4 条 accepted trajectory。`A=10`、`R=2` 不变。
+- 末行保留三组区别：`11 份结果 = 10 份 accepted + t12 None`；选出 4 份后剩 7 份待取，累计 `A` 仍为 10；最老优先决定选谁，打乱只改变选中项的内部顺序。另一条说明标明这是构造的 direct wait，不是 trainer 通常每次取一份并跳过 `None` 的路径。
 
 ### 公式与符号
 
@@ -132,7 +133,7 @@ $$A_{after}=A_{before}=10,\qquad |requeued|=11-4=7$$
 
 选中输入为 `[t1,t2,t3,t4]`。依次取索引 2、0、3、1 得 `[t3,t1,t4,t2]`。放回列表保持 `[t5,t6,t7,t8,t9,t10,t12]`。结果存储从 11 减到 7，但累计 `accepted` 仍为 10。
 
-台上用**构造的 direct `rollout.wait(4)`** 单独展示选择过程。`PPOTrainer.prepare_batch` 走的是 `active_submit_and_wait`，通常每次 `wait_results(count=1)` 并跳过 `None`，直到收齐 accepted 结果。台上不声称 trainer 会把含 `None` 的 4 份结果取成一个 PPO batch。
+台上用**构造的 direct `rollout.wait(4)`** 单独展示选择过程。`PPOTrainer.train` 调用 `actor.prepare_batch`，后者走 `active_submit_and_wait`，通常每次 `wait_results(count=1)` 并跳过 `None`，直到收齐 accepted 结果。台上不声称 trainer 会把含 `None` 的 4 份结果取成一个 PPO batch。
 
 ### 接下来
 
@@ -232,7 +233,7 @@ $$L(2)-L(1)=(2+2+1)B-(2+1+1)B=B=4$$
 
 第二次 wait 从 13 份结果中选 4 份，放回 $13-4=9$ 份。版本更新前 $c=\min(10,(2+1+1)\times4-16)=0$。`set_version(2)` 后 $c=\min(10,(2+2+1)\times4-16)=4$。只有消费时，第一道算式不变。
 
-direct wait 是**构造的选择示例**，不表示 `PPOTrainer.prepare_batch` 一次取 4 份结果。固定 trainer 路径使用 `active_submit_and_wait`，通常每次等待一条 accepted 结果并跳过 `None`。本章不展开保存、评估、统计、off-policy loss 或 partial-request 生命周期。
+direct wait 是**构造的选择示例**，不表示 `actor.prepare_batch` 一次取 4 份结果。固定 `PPOTrainer.train` 路径使用 `active_submit_and_wait`，通常每次等待一条 accepted 结果并跳过 `None`。本章不展开保存、评估、统计、off-policy loss 或 partial-request 生命周期。
 
 ### 接下来
 

@@ -202,7 +202,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.760416666666666,
+      "minStageFont": 10.76003725165563,
       "heading": "Step 2 · Successful submission spends the slots",
       "focusReturned": true
     },
@@ -282,7 +282,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.760416666666666,
+      "minStageFont": 10.76003725165563,
       "heading": "第 2 步 · 提交成功才会占用名额",
       "focusReturned": true
     },
@@ -362,7 +362,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.760416666666666,
+      "minStageFont": 10.76003725165563,
       "heading": "Step 3 · Rejection frees one slot",
       "focusReturned": true
     },
@@ -442,7 +442,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.760416666666666,
+      "minStageFont": 10.76003725165563,
       "heading": "第 3 步 · 拒绝释放一个名额",
       "focusReturned": true
     },
@@ -522,7 +522,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.76030585106383,
+      "minStageFont": 10.76003725165563,
       "heading": "Step 4 · Oldest first, shuffle only the batch",
       "focusReturned": true
     },
@@ -542,7 +542,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 11.000002077792555,
+      "minStageFont": 10.999999885416667,
       "heading": "Step 4 · Oldest first, shuffle only the batch",
       "focusReturned": true
     },
@@ -602,7 +602,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.76030585106383,
+      "minStageFont": 10.76003725165563,
       "heading": "第 4 步 · 先取最老，只打乱本批",
       "focusReturned": true
     },
@@ -622,7 +622,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 11.000002077792555,
+      "minStageFont": 10.999999885416667,
       "heading": "第 4 步 · 先取最老，只打乱本批",
       "focusReturned": true
     },

@@ -30,6 +30,29 @@ general reviewer 终审 scoped GO，Step 4 为 12/12、24/24、0＋0 洞；findi
 截图 `.bot/out/omni172-delivery-chain/after-plain-final-s4-zh-390-direct-p3.png`；PNG 目检、上游测试执行和真实儿童冷读未跑。
 本地页 `http://localhost:4969/learning-sglang/omni/ch/14-slow-reader-backpressure/?step=4`（server 轮末关闭）。
 
+## lane k2 · 2026-12-16 · ML-212：Ch.36 Steps 2–4 的提交、拒绝与结果选择账
+
+- **起点与范围**：HEAD＝`cbaf0715`，工作树干净。按上一轮记录取下一合格 P1 **ML-212**。只改 Ch.36 Steps 2–4、相邻接缝、对应双语 deep／出处、共享定向审计、生成 transcript、评分卡和本报告；不改其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **提交与拒绝**：Step 2 末相保留 t9–t12，明确 t12 仍在 running、尚未 accepted，所以 `A=5,R=7`。Step 3 让 t12 返回 `None`，首现和末相卡片都解释为没有可用于训练的结果；t13 补上释放的名额。被拒绝的 t12 卡一直保留，t6–t10 每次接受时也保留当前对象，其余卡用 `+N` 标出。接受只改变任务位置，`A+R=12` 不变。
+- **结果选择**：Step 4 开账为 `11 份结果 = 10 份 accepted + t12 None`。`create_time` 最老优先选出 t1–t4，其余 7 份按排序放回；`[2,0,3,1]` 只改变选中项内部顺序，得到 `[t3,t1,t4,t2]`。pending 变为 7，累计 `A=10` 不变。direct `rollout.wait(4)` 是构造选择例；生产路径写为 `PPOTrainer.train → actor.prepare_batch → active_submit_and_wait`，通常每次取一份并跳过 `None`，不声称统一 `wait(4)`。
+- **手机与 reduced-motion**：Steps 2–4 使用 302-unit 紧凑手机舞台，保留同一组计数、capacity 两项、动作、说明和任务卡，不缩小文字。审计逐相检查卡片、caption 和 controls 的纵向边界。Step 3 的常驻 t12 卡标签保留 `None` 白话，reduced-motion 直接到末相也不会丢定义。
+- **独立 reviewer**：Step 2 初审发现手机纵向断裂，Step 3 初审发现接受对象消失和 `None` 无白话，Step 4 初审发现误写 `PPOTrainer.prepare_batch`，整体验收又发现 reduced-motion 末相丢失 `None` 定义。逐项修复后，最终 unit reviewer **GO**：Steps 2／3／4 均为易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。真实儿童冷读未运行。
+- **基线与终态**：基线复现终态身份缺失、结果账不全、手机卡片被截、英文动作溢出、Step 4 标题碰撞和首屏纵向断裂。最终同一矩阵为 **72 entries、408 stage states（含 reduced-motion）、`failures=[]`**，覆盖英中、1440／360／390／430、direct／previous／reduced。双语 deep 抽屉为 **56 entries、`failures=[]`**，包含焦点、横向溢出、KaTeX 和表格检查。
+- **硬门**：build **138 页**；全章英中 mobile 全过；readability 7 steps、0 mechanical problems；deep-check 7 steps；zh-check all clear；transcript 连跑同 SHA-256 `7da9c2c95d983ba37b45097db88f99e5548f727f1ff740e7007e7bf4fe95c7ae`。`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml212-s3-final-v3/s3.png`。本模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实 AReaL／训练／模型／GPU、辅助技术、实际儿童冷读和全站回归未运行。检查使用本树 4325 dev server，轮末关闭。finding 保持开放，下一合格 P1 为 **ML-214**，P2 的 ML-213 不插队。新增／关闭协调 finding **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 2 | 四个新任务占满最后四格，仍在运行，所以 accepted 总数仍是 5。 | 12 | 24 | 0 | 0 |
+| 3 | t12 被拒绝后没有可训练的结果，空出一格让 t13 补上；其他任务接受后只换栏。 | 12 | 24 | 0 | 0 |
+| 4 | 取最老的 4 份结果，只打乱这 4 份，留下 7 份待取；accepted 总数仍是 10。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.36 Steps 2–4 的 ML-212 作者返工，保留 t12 提交→拒绝→t13 补入及 11→7 的结果选择账。
+最终 unit reviewer GO，三步均 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-214。
+审计 72 entries／408 states 与 deep 56 entries 全过；build 138、英中 mobile、readability、deep／zh-check、transcript 双跑同 SHA 全过。
+截图 `.bot/out/ml212-s3-final-v3/s3.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
+本地页 `http://localhost:4325/learning-sglang/ml-sys/ch/36-staleness-aware-rollout/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-175：Ch.14 Step 8 的请求记录与 ID 占用生命周期
 
 - **起点与范围**：HEAD＝`48b6cf83`，工作树干净。按上一轮记录取下一合格 P1 **Omni-175**。只改 Ch.14 Step 8、对应双语 deep／出处、共享定向审计、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

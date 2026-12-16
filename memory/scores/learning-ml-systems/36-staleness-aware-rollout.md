@@ -33,10 +33,22 @@ Step 2 只复核接缝与 t9 的入队、构造队列已满、成功重试序列
 
 - **范围**：只返工 Step 3 及 Step 2→3→4 接缝。t12 从 running 变为 rejected `None`，释放一格后由 t13 补上；被拒绝的 t12 卡一直留到末相，并保留 `t12 提交成功 → 拒绝并返回 None → t13 补入`。`None` 首现时解释为没有返回可用于训练的结果。
 - **对象连续性**：接受 t6–t10 时，每相列出全部剩余 running ID 和累计 accepted ID。accepted 栏让最新任务在前，t10 末相可见；其余卡用 `+N` 标出，不再让当前移动对象消失。接受只改变任务位置，`A+R=12` 不变。
-- **独立 reviewer**：初审 **NO-GO**，易读 10/12、原十二项 22/24，指出当前接受任务消失和 `None` 无白话。修复后同一 reviewer 终审 **GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。R1：「t12 被拒绝后没有可训练的结果，空出一格让 t13 补上；其他任务完成后只换到 accepted 栏，不会多空出名额。」
+- **独立 reviewer**：初审 **NO-GO**，易读 10/12、原十二项 22/24，指出当前接受任务消失和 `None` 无白话。修复后同一 reviewer 终审 **GO**。整体验收又发现 reduced-motion 末相缺少 `None` 白话，改为常驻 t12 卡标签后，最终 reviewer 再次 **GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。R1：「t12 被拒绝后没有可训练的结果，空出一格让 t13 补上；其他任务完成后只换到 accepted 栏，不会多空出名额。」
 - **审计与硬门**：24 entries、152 states（含 reduced-motion）、`failures=[]`，逐相验算 lane 完整成员、当前接受对象、`None` 白话、卡片／caption／controls 纵向边界。最低实测字约 10.76 CSS px。build 138 页；英中 Step 3 mobile、deep-check、zh-check、transcript、readability 全过。
-- **证据边界**：代表图 `.bot/out/ml212-s3-final-v2/s3.png`。本模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实 AReaL／训练／模型／GPU、辅助技术、实际儿童冷读和全站回归未运行。ML-212 保持开放。
+- **证据边界**：代表图 `.bot/out/ml212-s3-final-v3/s3.png`。本模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实 AReaL／训练／模型／GPU、辅助技术、实际儿童冷读和全站回归未运行。ML-212 保持开放。
 
 | 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
 |---|---:|---|---:|---:|---:|
 | 3 | 12 | t12 被拒绝后没有可训练的结果，空出一格让 t13 补上；其他任务完成后只换到 accepted 栏，不会多空出名额。 | 24 | 0 | 0 |
+
+## 2026-12-16 ML-212 Step 4 与相邻接缝（待协调固定复审）
+
+- **范围**：只返工 Step 4 及 Step 3→4→5 接缝。开账是 `11 份结果 = 10 份 accepted + t12 None`。`create_time` 最老优先选出 t1–t4，其余 7 份按排序放回；`[2,0,3,1]` 只改变选中项内部顺序，得到 `[t3,t1,t4,t2]`。pending 变为 7，累计 `A=10` 不变。
+- **路径边界**：末相保留结果账、oldest-first 与 selected-only shuffle 的分工，以及 direct wait 构造例和 trainer 正常路径的区别。固定代码的实际调用链是 `PPOTrainer.train → actor.prepare_batch → active_submit_and_wait`，通常每次取一份并跳过 `None`；不声称生产统一 `wait(4)`。
+- **独立 reviewer**：初审 **NO-GO**，易读 12/12、原十二项 23/24，指出误写不存在的方法 `PPOTrainer.prepare_batch`。修正后同一 reviewer 终审 **GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。R1：「系统取最老的 4 份结果，只打乱这 4 份，留下 7 份待取；accepted 总数仍是 10。」
+- **审计与硬门**：24 entries、88 states（含 reduced-motion）、`failures=[]`，逐相验算完整 lane 成员、结果数和选中顺序。双语 deep 抽屉为 56 entries、`failures=[]`，含焦点、横向溢出、KaTeX 和表格检查。build 138 页；英中 Step 4 mobile、deep-check、zh-check、transcript、readability 全过。
+- **证据边界**：代表图 `.bot/out/ml212-s4-final/s4.png`。本模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实 AReaL／训练／模型／GPU、辅助技术、实际儿童冷读和全站回归未运行。ML-212 保持开放。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4 | 12 | 系统取最老的 4 份结果，只打乱这 4 份，留下 7 份待取；accepted 总数仍是 10。 | 24 | 0 | 0 |

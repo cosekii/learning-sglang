@@ -115,6 +115,7 @@ Sources: `areal/core/staleness_manager.py:121-146`; `areal/core/workflow_executo
 - `wait_results(count=4)` drains the results and sorts them by the runner task's `create_time`, giving `t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t12`. This is not completion order.
 - The oldest four are t1–t4. The other seven requeue in sorted order: t5–t10 and t12.
 - A constructed permutation `[2,0,3,1]` changes only the selected order to `[t3,t1,t4,t2]`. The direct wait returns those four accepted trajectories. `A=10` and `R=2` remain unchanged.
+- The closing notes preserve three distinctions: `11 results = 10 accepted + t12 None`; selecting four leaves seven pending while cumulative `A` stays 10; oldest-first chooses the members and the shuffle changes only their internal order. A separate note labels this as a constructed direct wait, not the trainer's usual one-result-at-a-time path that skips `None`.
 
 ### Formula and symbols
 
@@ -132,7 +133,7 @@ $$A_{after}=A_{before}=10,\qquad |requeued|=11-4=7$$
 
 The selected input is `[t1,t2,t3,t4]`. Applying index 2, then 0, 3, and 1 gives `[t3,t1,t4,t2]`. The requeued list stays `[t5,t6,t7,t8,t9,t10,t12]`. Result storage drops from 11 to 7, but cumulative `accepted` stays 10.
 
-The stage uses a **constructed direct `rollout.wait(4)`** to expose selection. `PPOTrainer.prepare_batch` instead reaches `active_submit_and_wait`, which normally calls `wait_results(count=1)` and skips `None` until it has enough accepted results. The stage does not claim that the trainer fetches four results, including `None`, as one PPO batch.
+The stage uses a **constructed direct `rollout.wait(4)`** to expose selection. `PPOTrainer.train` instead calls `actor.prepare_batch`, which reaches `active_submit_and_wait`, normally calls `wait_results(count=1)`, and skips `None` until it has enough accepted results. The stage does not claim that the trainer fetches four results, including `None`, as one PPO batch.
 
 ### Next
 
@@ -232,7 +233,7 @@ $$L(2)-L(1)=(2+2+1)B-(2+1+1)B=B=4$$
 
 The second wait selects four of thirteen results and requeues $13-4=9$. Before the version update, $c=\min(10,(2+1+1)\times4-16)=0$. After `set_version(2)`, $c=\min(10,(2+2+1)\times4-16)=4$. Consumption alone leaves the first calculation unchanged.
 
-The direct wait is a **constructed selection example**, not a claim that `PPOTrainer.prepare_batch` fetches four results in one call. The pinned trainer path uses `active_submit_and_wait`, normally waiting for one accepted result at a time and skipping `None`. Saving, evaluation, statistics, off-policy loss, and partial-request lifecycle handling are not expanded in this chapter.
+The direct wait is a **constructed selection example**, not a claim that `actor.prepare_batch` fetches four results in one call. The pinned `PPOTrainer.train` path uses `active_submit_and_wait`, normally waiting for one accepted result at a time and skipping `None`. Saving, evaluation, statistics, off-policy loss, and partial-request lifecycle handling are not expanded in this chapter.
 
 ### Next
 

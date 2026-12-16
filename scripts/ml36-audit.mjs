@@ -200,21 +200,34 @@ async function stageEntry(step, lang, width, height, entry) {
               ? (lang === 'zh' ? 't12 提交 ✓ → 拒绝 None → t13 补入' : 't12 submit ✓ → rejected None → t13')
               : (lang === 'zh' ? 't12 提交成功 → 拒绝并返回 None → t13 补入' : 't12 submitted → rejected None → t13 refilled the slot');
             if (!state.visibleText.includes(expected)) fail(scope, `missing t12 to t13 causal chain ${expected}`);
+            const finalGloss = lang === 'zh' ? 'None = 无可用训练结果 · t12' : 'None = no usable training result · t12';
+            if (!state.visibleText.includes(finalGloss)) fail(scope, `missing final None gloss ${finalGloss}`);
           }
         }
         if (step === 4) {
+          const expectedLanes = [
+            { results: 't3,t1,t5,t2,t4,t12,t6,t7,t8,t9,t10' },
+            { sorted: 't1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t12' },
+            { selected: 't1,t2,t3,t4', requeued: 't5,t6,t7,t8,t9,t10,t12' },
+            { selected: 't3,t1,t4,t2', requeued: 't5,t6,t7,t8,t9,t10,t12' },
+            { consumer: 't3,t1,t4,t2', requeued: 't5,t6,t7,t8,t9,t10,t12' },
+          ][state.phase];
+          if (state.laneIds.length !== Object.keys(expectedLanes).length) fail(scope, `phase ${state.phase} lane count ${state.laneIds.length}`);
+          for (const [laneName, ids] of Object.entries(expectedLanes)) {
+            const actual = state.laneIds.find((lane) => lane.lane === laneName)?.ids;
+            if (actual !== ids) fail(scope, `phase ${state.phase} ${laneName} ids ${actual} != ${ids}`);
+          }
+          if (state.accepted !== '10') fail(scope, `phase ${state.phase} accepted changed to ${state.accepted}`);
           if (state.phase === 0 && (state.resultCount !== '11' || state.accepted !== '10')) fail(scope, 'Step 4 must start with 11 results and A=10');
           if (state.phase === state.finalPhase) {
             if (state.resultCount !== '7' || state.accepted !== '10' || state.consumerOrder !== 't3,t1,t4,t2') fail(scope, 'wrong Step 4 final result or accepted count');
             if (state.requeuedOrder !== 't5,t6,t7,t8,t9,t10,t12') fail(scope, `wrong requeued order ${state.requeuedOrder}`);
             const required = width < 600 ? (lang === 'zh' ? [
-              '11 份结果 = 10 份 accepted + t12 None',
-              '选 4 份 → 剩 7 份 · A = 10',
+              '11 = 10 份 accepted + t12 None · 剩 7 份 · A = 10',
               '最老优先选结果 · 只打乱选中项',
               'direct wait 构造例 · trainer 取 1 份并跳过 None',
             ] : [
-              '11 results = 10 accepted + t12 None',
-              'Select 4 → 7 pending · A = 10',
+              '11 = 10 accepted + t12 None · 7 left · A = 10',
               'Oldest first selects · shuffle selected only',
               'Direct wait demo · trainer waits 1, skips None',
             ]) : (lang === 'zh' ? [
@@ -306,6 +319,10 @@ async function deepEntry(step, lang, width, height) {
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (width >= 600 && record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
     if (!record.heading?.includes(`${step}`)) fail(scope, `wrong heading ${record.heading}`);
+    if (step === 4) {
+      if (!record.text.includes('actor.prepare_batch')) fail(scope, 'missing actor.prepare_batch call path');
+      if (record.text.includes('PPOTrainer.prepare_batch')) fail(scope, 'nonexistent PPOTrainer.prepare_batch call path');
+    }
     if (step === 7) {
       const required = ['active_submit_and_wait', 'version 2'];
       for (const text of required) if (!record.text.includes(text)) fail(scope, `missing deep content ${text}`);
