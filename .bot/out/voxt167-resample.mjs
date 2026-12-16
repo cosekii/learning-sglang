@@ -11,6 +11,7 @@ mkdirSync(out, { recursive: true });
 const b = await launch({ port: 0, width: 1440, height: 900 });
 const seed = await b.tab();
 await seed.goto(`${base}/voxt/ch/microphone-to-voice-frames/`);
+await seed.evaluate(`localStorage.setItem('lang','en')`);
 await seed.close();
 const fails = [];
 const rows = [];
@@ -34,14 +35,17 @@ const STATE = `(async () => {
   const cap = document.querySelector('.caption')?.getBoundingClientRect();
   const ctl = document.querySelector('.controls')?.getBoundingClientRect();
   const textX = (s) => { const t = ts.find(t => norm(t.textContent) === s); return t ? t.getBoundingClientRect().x + t.getBoundingClientRect().width / 2 : null; };
+  const fillOf = (s) => { const t = ts.find(t => norm(t.textContent) === s); return t ? getComputedStyle(t).fill : null; };
   return {
     hydrated: fig.dataset.hydrated,
     counter: norm(document.querySelector('.counter')?.textContent),
     step: fig.dataset.animationStep, phase: fig.dataset.animationPhase, final: fig.dataset.animationFinalPhase,
     points: fig.querySelectorAll('[data-resample-points] circle').length,
     outDiamonds: fig.querySelectorAll('[data-resample-out] path').length,
+    outPaths: [...fig.querySelectorAll('[data-resample-out] path')].map(p => p.getAttribute('d')),
     formula: !!fig.querySelector('[data-resample-formula]'),
     x20: textX('0.20'), x35: textX('0.35'), x40: textX('0.40'),
+    fill20: fillOf('0.20'), fill35: fillOf('0.35'), fill40: fillOf('0.40'),
     captionTop: cap ? Math.round(cap.y) : null, controlsBottom: ctl ? Math.round(ctl.bottom) : null,
     minFs: Math.round(Math.min(...visible.map(r => r.fs)) * 100) / 100,
     outside, overlaps, texts: texts(),
@@ -56,16 +60,32 @@ async function waitFor(tab, want) {
   }
   throw new Error(`timed out waiting for ${JSON.stringify(want)}, last ${JSON.stringify({ c: last?.counter, p: last?.phase, s: last?.step })}`);
 }
-const contentFails = (d, phone) => {
+const diamond = (d) => {
+  if (!d) return false;
+  const nums = d.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+  if (nums.length !== 8) return false;
+  const pts = [[nums[0], nums[1]], [nums[2], nums[3]], [nums[4], nums[5]], [nums[6], nums[7]]];
+  const cx = pts.reduce((s, p) => s + p[0], 0) / 4;
+  const cy = pts.reduce((s, p) => s + p[1], 0) / 4;
+  return pts.every(([x, y]) => Math.abs(Math.hypot(x - cx, y - cy) - 6) < 0.6);
+};
+const contentFails = (d, phone, lang) => {
   const f = [];
   const has = (s) => d.texts.some(t => t.includes(s));
   if (!d.formula) f.push('formula group missing');
-  if (!has('44,100 ÷ 16,000 ≈ 2.756')) f.push('44,100 ÷ 16,000 ≈ 2.756 missing');
+  if (!has('44,100 ÷ 16,000 = 2.75625')) f.push('44,100 ÷ 16,000 = 2.75625 missing');
+  if (!has('2.75625 − 2 = 0.75625')) f.push('2.75625 − 2 = 0.75625 missing');
+  if (!has('1 − 0.75625 = 0.24375')) f.push('1 − 0.75625 = 0.24375 missing');
   if (!has('0.35')) f.push('0.35 missing');
   if (!has('0.20') || !has('0.40')) f.push('neighbour values missing');
   if (!has('48,000 ÷ 16,000 = 3')) f.push('48,000 ÷ 16,000 = 3 missing');
+  if (lang === 'en' && !has('NEW EXAMPLE')) f.push('new-example label missing');
+  if (lang === 'zh' && !has('新例子')) f.push('new-example label missing');
   if (phone ? !has('0.244 × 0.20 + 0.756 × 0.40 ≈ 0.35') : !has('0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35')) f.push('blend formula missing');
   if (!(d.x20 < d.x35 && d.x35 < d.x40)) f.push(`output not between neighbours: ${d.x20} < ${d.x35} < ${d.x40}`);
+  if (d.outPaths.length !== 2 || !d.outPaths.every(diamond)) f.push(`output markers are not four-vertex diamonds: ${JSON.stringify(d.outPaths)}`);
+  if (d.fill20 !== 'rgb(47, 91, 234)' || d.fill40 !== 'rgb(47, 91, 234)') f.push(`neighbour labels not blue: ${d.fill20}, ${d.fill40}`);
+  if (d.fill35 !== 'rgb(217, 119, 6)') f.push(`output label not amber: ${d.fill35}`);
   return f;
 };
 const cases = [
@@ -74,7 +94,8 @@ const cases = [
 ];
 for (const c of cases) for (const entry of ['direct', 'previous']) {
   const tab = await b.tab(c.w ? { width: c.w, height: 844, mobile: true } : { width: 1440, height: 900 });
-  await tab.evaluate(`localStorage.setItem('lang','${c.lang}')`).catch(() => {});
+  await tab.goto(`${base}/voxt/ch/microphone-to-voice-frames/`);
+  await tab.evaluate(`localStorage.setItem('lang','${c.lang}')`);
   if (entry === 'previous') {
     await tab.goto(`${base}/voxt/ch/microphone-to-voice-frames/?step=1`);
     await waitFor(tab, { counter: '01 / 10' });
@@ -95,7 +116,7 @@ for (const c of cases) for (const entry of ['direct', 'previous']) {
   const wantPoints = c.w ? 5 : 6;
   if (fin.points !== wantPoints) fail(`final points ${fin.points}, expected ${wantPoints}`);
   if (fin.outDiamonds !== 2) fail(`final out diamonds ${fin.outDiamonds}, expected 2`);
-  for (const m of contentFails(fin, !!c.w)) fail(m);
+  for (const m of contentFails(fin, !!c.w, c.lang)) fail(m);
   if (fin.outside.length) fail(`${fin.outside.length} text outside svg: ${fin.outside.map(o => o.s).join(' | ')}`);
   if (fin.overlaps.length) fail(`${fin.overlaps.length} text overlaps: ${JSON.stringify(fin.overlaps.slice(0, 3))}`);
   if (fin.minFs < 10) fail(`min font ${fin.minFs}`);
@@ -107,11 +128,14 @@ for (const c of cases) for (const entry of ['direct', 'previous']) {
       const t = [...fig.querySelectorAll('svg text')].find(t => t.textContent.trim() === '0.35');
       if (!t) return 'no 0.35 text';
       t.textContent = '0.20';
+      const p = fig.querySelector('[data-resample-out] path');
+      if (p) p.setAttribute('d', 'M0,0 l6,0 l-6,6 l-6,-6 z');
       return 'tampered';
     })()`);
     const tampered = await tab.evaluate(STATE);
-    const tf = contentFails(tampered, true);
+    const tf = contentFails(tampered, true, 'zh');
     if (caught !== 'tampered' || !tf.length) fail(`negative control not caught (${caught}, ${JSON.stringify(tf)})`);
+    if (diamond(tampered.outPaths[0])) fail('geometry control not caught: tampered path still reads as a diamond');
   }
   await tab.close();
 }

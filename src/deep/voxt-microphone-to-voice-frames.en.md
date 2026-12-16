@@ -45,7 +45,7 @@ The values are constructed to make the averaging visible; they are not a recordi
 
 ### Next
 
-Now there is one row, but still at the device's 48,000 numbers a second. Step 2 resamples that row to 16,000 a second, and Step 3 cuts the result into 100 ms frames.
+Now there is one row, but still at the device's 48,000 numbers a second. Step 2 switches to a second constructed example, a 44,100-a-second mic, so output times fall between inputs; it resamples to 16,000, and Step 3 cuts the result into 100 ms frames.
 
 ### Sources
 
@@ -56,16 +56,16 @@ Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db3
 - Default 16,000 Hz and 100 ms: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:150-160,<wbr>267-268</code>.
 - Emitted frames as `capture.pcm`: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:506-515</code>; protocol defaults: <code>Voxt/<wbr>docs/<wbr>helper-protocol.md:105-107</code>.
 
-## Step 2 · The one track is resampled to 16,000 a second
+## Step 2 · A second example: the row is resampled to 16,000 a second
 
-> **In one line:** The device runs at its own rate (a 44,100-a-second example here, a 48,000 one below); 16,000 output times fall where they fall, and the helper computes each output from the numbers around its time instead of keeping one input and dropping the rest.
+> **In one line:** This step switches to a second constructed example — a 44,100-a-second mic, not Step 1's 48,000 row — so 16,000 output times fall between its inputs; the helper computes each output from the numbers around its time instead of keeping one input and dropping the rest.
 
 ### On the stage
 
-- The time line holds one row of numbers from an example mic at 44,100 a second; each blue dot is one number, and its height is the wave height then.
+- This is a new constructed example, labelled NEW EXAMPLE on the stage: a 44,100-a-second mic, not Step 1's 48,000 row. The time line holds its numbers; each blue dot is one number, and its height is the wave height then.
 - Two amber diamonds mark output times at 16,000 a second. The first lands on the first input dot; the second lands between the third and fourth input dots, so its value cannot be either of them.
-- The two neighbours hold 0.20 and 0.40. The stage blends them as $0.24375\times0.20+0.75625\times0.40\approx0.35$; the phone stage shows the same weights rounded to three decimals. The output is a new number at its own time.
-- The ratio $44{,}100\div16{,}000\approx2.756$ is not a whole number, so there is no “every third input” to keep.
+- The two neighbours hold 0.20 and 0.40; their labels are blue like the input dots. The stage first writes the exact chain: $44{,}100\div16{,}000=2.75625$, then $2.75625-2=0.75625$, then $1-0.75625=0.24375$. It then blends the neighbours as $0.24375\times0.20+0.75625\times0.40\approx0.35$; the phone stage shows the same weights rounded to three decimals. The output marker and its 0.35 label are amber.
+- The stage writes $2.75625$ is not a whole number of inputs per output, so there is no “every third input” to keep.
 - A second line gives a 48,000-a-second mic, where $48{,}000\div16{,}000=3$ is a whole spacing; the output is still computed at its own time, not copied from one input.
 - The footnotes say the drawn blend is a straight line and the converter uses its own filter, and that 44,100 and 48,000 are example device rates.
 
@@ -108,11 +108,11 @@ The converter keeps the next input until it has both neighbours; the stage draws
 
 ### Scope
 
-The straight-line blend is drawn to make the mechanism visible; the real converter is an `AVAudioConverter` at `AVAudioQuality.medium`, and this chapter does not draw its filter. The drawn weights come from the output time, not from that filter, so they illustrate “computed from the neighbours” without claiming the converter's exact coefficients. The values are constructed; they are not a recording. 44,100 and 48,000 are example device rates; the helper reads the rate the input actually reports.
+The straight-line blend is drawn to make the mechanism visible; the real converter is an `AVAudioConverter` at `AVAudioQuality.medium`, and this chapter does not draw its filter. This step's 44,100 row is a second constructed example, not Step 1's 48,000 row; the 48,000 line at the bottom is the counterexample that makes a whole spacing. The drawn weights come from the output time, not from that filter, so they illustrate “computed from the neighbours” without claiming the converter's exact coefficients. The values are constructed; they are not a recording. 44,100 and 48,000 are example device rates; the helper reads the rate the input actually reports.
 
 ### Next
 
-The row now runs at 16,000 numbers a second, so 100 ms of sound holds 1,600 numbers. Step 3 cuts the row into the helper's 100 ms frames.
+This example's row now runs at 16,000 numbers a second, so 100 ms of sound holds 1,600 numbers. Step 3 cuts the row into the helper's 100 ms frames.
 
 ### Sources
 
