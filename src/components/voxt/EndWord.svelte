@@ -300,7 +300,7 @@
           <text x="386" y="300" class="detail">{t('result keeps it', '结果会留下')}</text>
           <text x="386" y="322" class="mono">{phase >= 4 ? 'hello world, over.' : '—'}</text>
 
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('The appendix ends here; earlier chapters cover where the text goes next.', '附录到这里结束；文字接下来去哪里，前面几章讲过。')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Next: the icon that lights in the menu bar while you record (Ch. 29).', '接下来：录音时菜单栏里亮起的那个图标（第 29 章）。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: endword.go:14-21; run_listen.go:542; retry.go:184; feature_view_state.go:246-276.', '出处：endword.go:14-21；run_listen.go:542；retry.go:184；feature_view_state.go:246-276。')}</text>
         {:else}
           <rect x="12" y="54" width="164" height="216" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -321,7 +321,7 @@
           <text x="196" y="156" class="mono">{'hello world, over.'}</text>
           <text x="196" y="180" class="detail">{t('result keeps it', '结果会留下')}</text>
           <text x="196" y="204" class="mono">{phase >= 4 ? 'hello world, over.' : '—'}</text>
-          <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Appendix ends.', '附录结束。')}</text>
+          <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Next: the menu-bar icon (Ch. 29).', '接下来：菜单栏图标（第 29 章）。')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: endword.go:14-21; retry.go:184.', '出处：endword.go:14-21；retry.go:184。')}</text>
         {/if}
       {/if}

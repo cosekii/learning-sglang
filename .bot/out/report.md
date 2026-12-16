@@ -3,7 +3,27 @@
 - **起点与范围**：HEAD＝`b4041119`，工作树干净；`a32e27b2 10253e2d` 等已推材料保持原样。按 direction 09:00「无 queued 时取本书最老合格开放 P1」取 **Voxt-192（P1，多处章末问题与下一章首句没有接上）**。只改 15 个章的末步／下一步 caption、末步 stage 问题行和双语 `Next`，加对应 transcript 与本报告；不改其他书、不改机制或几何。类型为「修旧」。
 - **修复的接缝**：Ch.2→3 权限→连续声音改为「门都开了，连续的声音怎样变成一行行数字？」（stage 同问「How does sound become rows of numbers?」），由 Ch.3 Step 1「连续的声音变成一行行数字，每个声道一行」回答；Ch.5→6 回复流→messages 组装改为「连接准备好后，三种任务怎样组成各自的请求？」由 Ch.6 Step 1「每种各自组装 messages」回答。草稿章按 plan 接好：browser-front-tab→end-word、end-word→menu-bar-icon、menu-bar-icon→helper-supervisor、local-model-servers→shared-model-library、shared-model-library→history-for-scripts；因 `browser-front-tab`、`end-word`、`menu-bar-icon`、`local-model-servers`、`shared-model-library`、`history-for-scripts` 仍为 `ready:false`，按 EVAL 的 ready roster 重写并同步就绪路线上的接缝：settings-page→helper-supervisor、helper-supervisor→release-pipeline、release-pipeline→dictionary-import、dictionary-import→setup-guide（setup-guide→find-search 原已接上）。双语 deep `Next` 与 `docs/plan-voxt.md` 不冲突；只改章末文案，未改机制。
 - **复审修正（05:xx）**：① Ch.2→3 问题从「chunks」改为「rows of numbers」，与本报告实际由 Step 1 平均两个声道回答一致，不再声称 Step 1 切成帧；② `BrowserFrontTab` 恢复 `non-meeting tab` 重读范围与「only if off／只在之前关着」恢复条件，并保留章末问题；③ 保留各步原机制：settings-page 恢复备份带回模型设置与 Reset／Delete 忘掉（并保留钥匙串），language-model-connection 补回 `发过文字后断掉不重试`，end-word 补回结果与 Retry 去词、批量模型藏设置并保留，shared-model-library 补回另一应用最多等 500 毫秒再照样粘，menu-bar-icon 补回 `Open Voxt` 带回隐藏窗口与关掉退出，local-model-servers 补回每次心跳归零 15 秒计时与 15 秒间隔杀掉，release-pipeline 英文恢复 `manual download`。全部仍为两句 caption；无临时 `ready` 残留。
-- **硬门**：`npm run build` **137 页**；15 个目标章 transcript 重新生成且 **0 flag**；readability 15 章全 **0 mechanical problem**；deep-check 15 章全 **ok**；zh-check 10 个就绪章与 5 个临时就绪草稿章全 **all clear**；ready touched 章 mobile 英中 360／390／430 全 **no layout breaks**；未就绪章临时 `ready:true` 跑 transcript/mobile/zh-check 后已恢复（shared-model-library Step 4 仍报既有 `cap 9.6` svg-shape，不属本步改动）；`git diff --check` 干净。
+- **终注与计划同步（05:35）**：`EndWord` Step 4 桌面与手机脚注改为指向第 29 章菜单栏图标（`Next: the icon that lights in the menu bar while you record (Ch. 29).`／`Next: the menu-bar icon (Ch. 29).`），不再写「附录结束」；`docs/plan-voxt.md` 的 `helper-supervisor`、`release-pipeline`、`dictionary-import` 三行「全书结束；不再留问题」分别改为指向 `release-pipeline`（第 37 章）、`dictionary-import`（第 38 章）、`setup-guide`（第 39 章）的章末交棒，与本轮 `Next` 一致。
+- **评分卡（2026-12-16，作者自评；截图冷读未运行，PNG 未目检；转写冷读为作者非真实儿童自检，14 个改动步内容洞均 0）**：
+
+| 章／步 | R1 小学生复述（作者转写冷读） | 易读分 R1–R6 | 原十二项（24 分制，#4 记 1） | 内容洞 | 最差两条 |
+|---|---|---|---|---|---|
+| Ch.2 权限 Step 6 | 另外三扇权限门只在功能需要时申请；门都开了，连续的声音会变成一行行数字。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.3 音频帧 Step 1 | 连续的声音是每个声道一行数字，helper 把两行平均成一行。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.5 语言模型 Step 8 | 回复流到 [DONE] 或结束原因，发过文字后断流不重试；接下来问三种任务怎样组装请求。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.6 文字加工 Step 1 | 识别结果能进入三种任务，每种各自组装 messages，改写把口述当指令。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.26 设置页 Step 7 | 备份恢复带回整张纸和模型设置，Reset／Delete 会忘掉，三条路钥匙都在钥匙串；下一章问谁管麦克风。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.27 浏览器标签 Step 4 | 录音时读不到或非会议页按 1、2、5 秒重读；离开名单只在之前关着才恢复开关；接下来问哪个词能停录音。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.28 结束词 Step 4 | 流式模型从结果和 Retry 去掉结束词，批量模型藏起设置并留着词；下一章看菜单栏图标。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.29 菜单栏 Step 4 | 继续运行开着时关窗只是隐藏、打开 Voxt 能回来，关掉就退出；接下来问窗口后面谁在跑。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.30 helper Step 5 | 更新换掉整个 app，重启前不启动 helper；下一章问一个构建怎样到达很多台 Mac。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.31 本机服务器 Step 4 | 十分钟没人用就停；每次心跳归零 15 秒计时，隔 15 秒就杀；下一章问几个应用怎样共用模型文件。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.32 模型库 Step 5 | 一个应用标正在粘贴，另一个最多等 500 毫秒再照样粘；下一章问脚本怎样读历史。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.33 脚本读历史 Step 1 | 脚本通过主文件夹里权限 0600 的本机管道读历史，开关关着没有管道、命令以 3 退出。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.37 发布 Step 7 | 正式版和 beta 原地更新，nightly 要手动下载，更新只往更高版本走；下一章问词表文件怎样并进 app。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+| Ch.38 词典命令 Step 5 | --dry-run 只数、--json 打一个对象、退出码说出四种失败；下一章问新 Mac 第一次启动设置什么。 | 12/12 | 23/24（#4 仅 DOM 几何） | 0 | #4 PNG 未目检；#7 接缝待复审 |
+
+- **硬门**：`npm run build` **137 页**；15 个目标章 transcript 重新生成且 **0 flag**；readability 15 章全 **0 mechanical problem**；deep-check 15 章全 **ok**；zh-check 10 个就绪章与 5 个临时就绪草稿章全 **all clear**；ready touched 章 mobile 英中 360／390／430 全 **no layout breaks**；未就绪章临时 `ready:true` 跑 transcript/mobile/zh-check 后已恢复（shared-model-library Step 4 仍报既有 `cap 9.6` svg-shape，不属本步改动）；`git diff --check` 干净。`EndWord` 终注修正后临时就绪重跑 transcript、readability、mobile、zh-check、deep-check 均通过，`ready:false` 与 `transcript/README.md` 已恢复。
 - **评分与边界**：本轮只改章末问题与首句，不改机制动画，R6 沿用各章既有证据；Voxt-192 作者材料待协调复审，不自行销项。真实儿童冷读、真机与 PNG 目检未运行；本模型无图像输入，未声称视觉通过。dev server 已在轮末关闭，自启 Chrome 已关闭。
 - **下一合格 P1**：Voxt-196（personal-dictionary）；P2 不插队。
 
