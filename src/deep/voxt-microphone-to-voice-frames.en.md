@@ -227,7 +227,6 @@ The public test checks these exact results.
 
 - The 16,000-a-second stream from Step 2, cut into 100 ms frames at Step 3, gives 1,600 numbers per frame, so one full frame holds $1{,}600\times2=3{,}200$ bytes. This frame total stays off the stage.
 - In hexadecimal, the test's stored bytes are `0xFF` then `0x3F` (`FF 3F`). The stage shows the decimal values only.
-- A negative sample would use two's complement: `−1` becomes `FF FF` (`0xFFFF`). The stage expands only the non-negative `16,383`; how negatives are stored is left out here.
 
 ### Scope
 

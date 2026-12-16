@@ -19747,3 +19747,21 @@ build 137、transcript 10 步 0 flag、mobile Step 4／5／7 英中三宽无断�
 新增 18 例动画矩阵（3 步 × 英中桌面/中文 390 × 直接/前步入口）+ 评分卡 R1–R6／十二项／洞；模拟冷读复述正确但清单不可按洞计。
 机械门全过：build 137、transcript 0 flag、mobile 4/5/7 英中三宽无断裂、deep/zh/readability 全过、diff --check 干净。
 `#4` 与真实儿童／硬件未跑；Voxt-171/172/173 未做。
+
+
+### 2026-12-15 22:55 d · Voxt-168／169／170 二轮复审修正（撤回上一节 12/12）
+
+- **撤回**：上一节写的 12/12 与 0 洞作废。按协调复审：每步新词都 >1（S4 byte/trunc/little-endian；S5 flush/session/capture.pcm；S7 high-pass/Hz/dB/corner），R2 只能记 1，**三步易读改为 11/12**；按 EVAL 易读满分才算完成，这三步本轮**不算完成**，只把事实与洞修掉。评分卡已同步改为 11/12，并逐项对照冷读清单。
+- **事实错误修正**：`−1 → FF FF` 是错的（trunc(−1×32767)=−32767，LE 字节为 `01 80`；`FF FF` 是整数 −1）。舞台与双语 deep 删除该负例，只说「本例只展开非负数」；保留 Voxt-168 允许的显式非负范围。
+- **dB 释义**：从「变小声多少」改为「响度变化，负数是变小」（`dB = loudness change, − = quieter`），与第 9 步 `+7 dB` 变响一致。
+- **术语**：`remainder→leftover`、`groups of 256→how many 256s`；`response→becomes`；capture.pcm 加脚注「helper 送的帧消息」；Step 4 英文手机脚注缩短以过手机门。
+- **冷读**：`qwen3:30b` 的「看不懂」是逐行罗列，不按行数计洞；作者逐项对照（byte/trunc/little-endian/0–255…；flush/session/capture.pcm/FULL–FINAL FRAME…；high-pass/Hz/dB/corner/BEFORE–AFTER），处理后没有仍无解释项，作者自检 0 个真实内容洞；这是模拟读者、不是真实儿童。
+- **矩阵改为验对象**：`.bot/out/voxt168-170-matrix.mjs` 读同一对象的值/几何并写进 `report.json`：S4 `[data-pcm-int]` 0/6 相都 16383、`[data-byte1]/[data-byte2]` null→255/63；S5 `[data-frame]` 0→3（尾帧 100 样本/200 字节、两帧 1600/3200）；S7 `[data-wave]` 50 Hz amp 34→5.15、bbox 68→10.2，200 Hz 前后一致。18/18、`fails=[]`。
+- **本地安装与机械门**：先把 `node_modules` 从指向协调 checkout 的符号链接换成 **worktree-local `npm install`**（339 包），再 plain `npm run build`（不再写协调 checkout）。build **137 页**；transcript 10 步 0 flag；mobile `STEP=4/5/7` 英中各 no layout breaks（360/390/430）；deep-check 3 ok；zh-check ONLY=3 ok／all clear；readability ONLY=3 0 mechanical problem；`git diff --check` 干净。
+- **代表图**：`.bot/out/voxt168-170-matrix/en-desktop-s4-final.png`、`zh-390-s5-final.png`、`zh-desktop-s7-final.png`（含 early 对照）。本地地址 `http://localhost:4321/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=4`（本轮预览服务收尾关闭）。
+- **未闭合**：真实儿童／真人冷读与真实硬件未跑；`#4` 未目视；R2=1 使易读非满分；同章 Voxt-171／172／173 未做。
+
+**本轮总结（≤5 行）**：二轮修四项并撤回上一节 12/12：删掉错误的 `−1→FF FF`（改回「只展开非负数」）；dB 改「响度变化，负数是变小」以兼容 `+7 dB`；remainder/groups/response 换白话、capture.pcm 加脚注。
+评分卡改为三步各 11/12（R2=1，新词>1），逐项对照冷读清单，作者自检 0 个真实洞；矩阵改读同一对象值（字节 255/63、帧 0→3、50Hz amp 34→5.15、bbox 68→10.2），18/18 写进 report.json。
+改用 worktree-local `npm install`，plain build 137；transcript/mobile 4-5-7 英中三宽/deep/zh/readability 全过，diff --check 干净。
+代表图 `.bot/out/voxt168-170-matrix/zh-desktop-s7-final.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=4`。真实儿童与硬件未跑，#4 未目视。

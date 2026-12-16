@@ -221,27 +221,32 @@
 - 上一轮 `c42f1a8f` 误把 output 0／caption 改动当成 Voxt-216；本轮已在新提交恢复到 `4da2aa78` 行为，只保留精度修复。更正记录见 `.bot/out/report.md` 的 21:32 节。
 
 
-## 2026-12-15 d · Voxt-168／169／170 复审修正与 EVAL 矩阵（Steps 4／5／7）
+## 2026-12-15 d · Voxt-168／169／170 复审修正二轮（Steps 4／5／7）
 
-按协调复审四项修正后，本轮只重评 Steps 4／5／7；Steps 1–3／6／8–10 与 Voxt-216／167 已通过的机制不动。所有分数是作者自评，不是协调 verdict。
+协调复审判上一轮不通过（PCM16 负例事实错、12/12 与 0 洞无据、dB 释义与增益步冲突、矩阵未验对象）。本轮逐项修，并**撤回上一节的 12/12 与 0 洞**，按 EVAL 诚实重评；Steps 1–3／6／8–10 与 Voxt-216／167 不动。
 
 | 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 日期 |
 |---|---|---:|---|---:|---:|
-| 4 | 12 | 一次声音的数先乘 32,767 去掉小数，得到一个整数；整数拆成两个字节，先放余数 255，再放 63，两个字节还能拼回 16,383。 | 22 | 0（自检）/ 0 | 2026-12-15 |
-| 5 | 12 | 你停下录音时，剩下 100 个样本也装成最后一帧；按每秒 16,000 算是 0.00625 秒＝6.25 毫秒，占 200 字节，不补齐。 | 22 | 0（自检）/ 0 | 2026-12-15 |
-| 7 | 12 | 高通把拐点 80 Hz 以下的声音调小；50 Hz 的嗡声降到原来的 0.151 倍（−16.4 dB），200 Hz 的声音基本不变。 | 22 | 0（自检）/ 0 | 2026-12-15 |
+| 4 | 11 | 一次声音的数 0.5 乘 32,767 去掉小数得 16,383；整数除以 256 得 63 余 255，先存余数 255，再存 63，两个字节拼回 16,383。 | 22 | 0 / 0 | 2026-12-15 |
+| 5 | 11 | 你停下录音时，剩下 100 个样本也装成最后一帧；按每秒 16,000 算是 0.00625 秒＝6.25 毫秒，占 200 字节，不补齐，沿 flush → capture.pcm → session 送出。 | 22 | 0 / 0 | 2026-12-15 |
+| 7 | 11 | 高通把拐点 80 Hz 以下的声音调小；50 Hz 的嗡声变成原来的 0.151 倍（−16.4 dB），200 Hz 基本不变。 | 22 | 0 / 0 | 2026-12-15 |
 
-**易读 R1–R6（每项 0/1/2）**
-- Step 4：R1 2、R2 2、R3 2（`byte = 一格 0–255`、`trunc = 去掉小数只留整数`、`LE = little-endian · 低字节先放` 均当场白话）、R4 2、R5 2（`16,383 > 255`，256 种数）、R6 2（推导、拆分、拼回、字节顺序逐相出现）→ **12/12**。
-- Step 5：R1 2、R2 2、R3 2（`session（这次录音）`、`flush（送出剩下的）` 当场白话）、R4 2、R5 2（`100 ÷ 16,000 = 0.00625 s`、`= 6.25 ms · 100 × 2 = 200 B`）、R6 2（帧从 0 到 3，算术与链路随后出现）→ **12/12**。
-- Step 7：R1 2、R2 2、R3 2（`dB = 变小声多少`、`拐点 80 Hz = −3.01 dB`、`Hz = 每秒次数` 当场白话）、R4 2、R5 2（`−16.4 dB = 0.151× 输入高度`、`200 Hz ≈ 0 dB`）、R6 2（同一 50 Hz 波形复制后变矮，200 Hz 保持）→ **12/12**。
+**R1–R6（0/1/2）**：三步均 **11/12**：R1 2、**R2 1**、R3 2、R4 2、R5 2、R6 2。R2 不给 2 是因为每步新词都超过 1 个：Step 4 `byte／trunc／little-endian`；Step 5 `flush／session／capture.pcm`；Step 7 `high-pass／Hz／dB／corner`。这些词多数当场有白话，但“一步一个新词”不成立。EVAL 要求易读满分才算完成，所以这三步本轮**不算完成**，只把事实与洞修掉；是否接受 11/12 交协调复审，不自行写 12/12。
 
-**十二项（0/1/2，满 24）**：三步均 **22/24**：`#1` 记 1（这三步是机制步，没有再讲一次代价数字）；`#4` 记 1（本模型无图像输入，未目视，不写 2）；其余 `#2 #3 #5 #6 #7 #8 #9 #10 #11 #12` 各 2。`#4` 未跑不等于失败，也不冒充满分。
+**原十二项**：三步均 **22/24**：`#1` 记 1（机制步没有再讲代价数字）；`#4` 记 1（本模型无图像输入，未目视）；其余各 2。
 
-**内容洞与冷读边界**：作者按 transcript 逐步自检，三点新词（trunc／session／dB，另加 flush）都已在台上当场白话，未见找不到出处的数（16,383 与 255+63×256、0.00625 s＝6.25 ms、−16.4 dB＝0.151×、80 Hz −3.01 dB 均来自 numbers.ts 或可见算式），自检洞 **0**。跑过一次模拟冷读 `qwen3:30b`（`newcomer: current transcript only`，答案在 `.bot/out/voxt168-170-coldread/coldread.json`）：三步复述都正确（S4「先存余数再存另一个数字」、S5「停掉录音时剩下的也装成最后一帧」、S7「减少模型副本里的嗡嗡声，原录音不变」）；但它的「看不懂」清单是把每一行连同定义本身一起列出（连 `dB = 变小声多少`、`Hz = 每秒次数` 也列），属逐项罗列，**不按洞计数**，也不当真实儿童。真实儿童／真人 newcomer 冷读、真实 Voxt／AVAudioConverter／DFlash 未运行。
+**冷读逐项对照（qwen3:30b，`newcomer: current transcript only`，`.bot/out/voxt168-170-coldread/coldread.json`）**：三步复述都正确（S4「先存余数再存另一个数」、S5「停掉录音时剩下的也装成最后一帧」、S7「减少副本里的嗡嗡声，原录音不变」）。它的「看不懂」是把每一行连定义一起列出，不能按行数当洞；作者逐项对照处理如下，处理完没有仍无解释项，作者自检记 **0 个真实内容洞**（不是真实儿童冷读）。
 
-**EVAL 动画矩阵（R6 的证据，18/18 通过）**：`.bot/out/voxt168-170-matrix.mjs` 对 Steps 4／5／7 × {English desktop 1440、中文 desktop 1440、中文 390} × {`?step=N` 直接、前一步 + ArrowRight 两条入口}，每例存 early `phase 0` 与 final（S4 6、S5 5、S7 5）两张图，断言同一对象的状态变化：S4 出现 `trunc(0.5 × 32,767) = 16,383`、`255 + 63 × 256`、little-endian／小端、`255 → 63`，early 无 `trunc(`；S5 出现 `0.00625 s`、`6.25 ms / 200 B`、`flush → capture.pcm → session`、Stop―not-silence、完整帧，early 无 `0.00625`；S7 出现 `−16.4 dB`、`0.151×`、`拐点 80 Hz`、`200 Hz`、`AFTER`，early 无 `−16.4`／`0.151×`／`AFTER`。每行都核对 `data-animation-step` 与语言（中文案例 `documentElement.lang=zh`）。`report.json` 的 `fails=[]`；代表图在同目录 `*-early.png`／`*-final.png`。
+| 步 | 冷读列出的项 | 处理 |
+|---|---|---|
+| 4 | `byte`、`trunc`、`little-endian`、`remainder`、`groups of 256`、`two’s complement`、`FF`、`0–255／256 values` | byte 定义「0–255 的格子」；trunc 定义「去掉小数只留整数」；little-endian 定义「低字节先放」；`remainder→leftover`、`groups of 256→how many 256s`；**删除 `two’s complement／FF FF`**（见下）；0–255／256 由 byte 定义给出。 |
+| 5 | `flush`、`session`、`capture.pcm`、`FULL／FINAL FRAME`、`samples`、`bytes`、`loops` | flush「送出剩下的」、session「这次录音」；capture.pcm 加脚注「helper 送的帧消息」；FULL/FINAL FRAME 是自明标签；samples／bytes 在第 3／4 步已定义；loops 是 LoopProgress 界面徽标，不是内容。 |
+| 7 | `high-pass`、`Hz`、`dB`、`corner`、`response`、`BEFORE／AFTER` | high-pass 定义「拐点以下调小」；Hz「每秒次数」；dB「响度变化，负数是变小」；corner「开始变小的位置」并在脚注给 80 Hz＝−3.01 dB；`response→becomes`；BEFORE/AFTER 是自明标签。 |
 
-**机械门（preview 4325，BOOK=voxt ONLY=3）**：`astro build` **137 页**；`transcript` **10 步 0 flag**；`mobile STEP=4/5/7` 英中各 **no layout breaks at 360, 390, 430 px**；`deep-check 3` **ok（10 steps）**；`zh-check ONLY=3` **ok／all clear**；`readability ONLY=3` **0 mechanical problem**；`git diff --check` 干净。
+**修的事实错误**：上一轮写「`−1` 存成 `FF FF`」是错的：公式 $\operatorname{trunc}(-1\times32{,}767)=-32{,}767$，little-endian 字节是 `01 80`，而 `FF FF` 是整数 `−1`。本轮删除该例；舞台与双语 deep 只说「本例只展开非负数」，负数字节留到后面，符合 Voxt-168 允许的显式非负范围。dB 释义同步改为「响度变化，负数是变小」，与第 9 步 `+7 dB` 变响不冲突。
 
-**复审四项对应**：(1) Step 4 deep 的 Formula／`Derived`／Scope／`On the stage` 已改成「舞台直接画出换算」，`0.5`／`32,767` 不再写「不在图上」，并把 `trunc(0.5×32,767)=16,383` 加进「代入图上的数」表；组件用 `VOXT_DEMO_SAMPLE`／`VOXT_PCM_MAX` 生成该行。(2) 台上补 `trunc`、`session（这次录音）`、`dB = 变小声多少`、`flush（送出剩下的）` 白话；50 Hz 改成相对值 `−16.4 dB = 0.151× 输入高度`；Step 5 caption 改「你停下录音」、Step 4 deep `Next` 同步。(3) Step 5 算术改为 `100 ÷ 16,000 = 0.00625 s` 再 `= 6.25 ms · 100 × 2 = 200 B`，双语 deep 表同步。(4) 本节记录 R1–R6／十二项／洞／矩阵，证据见上。
+**EVAL 动画矩阵（18/18，读同一对象）**：`.bot/out/voxt168-170-matrix.mjs` 对 Steps 4／5／7 × {English desktop、中文 desktop、中文 390} × {`?step=N`、前一步+ArrowRight}，每例存 early `phase 0` 与 final 图，并读 DOM 上的对象值写进 `report.json`：Step 4 读 `[data-pcm-int]`（0/6 相都是 16383）与 `[data-byte1]/[data-byte2]`（null→255／63）；Step 5 读 `[data-frame]` 对象的 seq/samples/bytes（0→3，尾帧 100 样本／200 字节，两帧完整帧各 1600／3200）；Step 7 读 `[data-wave]` 的振幅与 `getBBox().height`（50 Hz `hum-before` 34→`hum-after` 5.15、高度 68→10.2，200 Hz 前后一致）。每例核对 `data-animation-step` 与中文 `lang=zh`；`fails=[]`。
+
+**机械门（worktree-local `npm install`，plain `npm run build`；preview 4325，BOOK=voxt ONLY=3）**：build **137 页**；transcript **10 步 0 flag**；mobile `STEP=4/5/7` 英中各 **no layout breaks at 360, 390, 430 px**；deep-check 3 ok；zh-check ONLY=3 ok／all clear；readability ONLY=3 0 mechanical problem；`git diff --check` 干净。
+
+**边界**：真实儿童／真人 newcomer 冷读、真实 Voxt／AVAudioConverter／DFlash 未运行；`#4` 未目视；R2=1 使易读非满分，不写「完成」。同章 Voxt-171／172／173 未做。
