@@ -58,37 +58,57 @@ Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db3
 
 ## Step 2 · The one track is resampled to 16,000 a second
 
-> **In one line:** The device runs at its own rate (an example built-in mic reports 48,000 numbers a second); the helper resamples the one track to the default 16,000 a second, so three device numbers become one number of the model stream.
+> **In one line:** The device runs at its own rate (a 44,100-a-second example here, a 48,000 one below); 16,000 output times fall where they fall, and the helper computes each output from the numbers around its time instead of keeping one input and dropping the rest.
 
 ### On the stage
 
-- The upper strip of boxes is the one row from Step 1, one box per number, at the example 48,000 numbers a second.
-- The helper resamples it: $48{,}000\div16{,}000=3$, so one model number stands for every three device numbers.
-- The lower strip is the result, at 16,000 numbers a second. The real converter computes new values between the inputs; the boxes count numbers and do not draw that interpolation.
-- The rate is the only thing this step changes. The count of channels is already one; the cut into frames comes next.
+- The time line holds one row of numbers from an example mic at 44,100 a second; each blue dot is one number, and its height is the wave height then.
+- Two amber diamonds mark output times at 16,000 a second. The first lands on the first input dot; the second lands between the third and fourth input dots, so its value cannot be either of them.
+- The two neighbours hold 0.20 and 0.40. The stage blends them as $0.24375\times0.20+0.75625\times0.40\approx0.35$; the phone stage shows the same weights rounded to three decimals. The output is a new number at its own time.
+- The ratio $44{,}100\div16{,}000\approx2.756$ is not a whole number, so there is no “every third input” to keep.
+- A second line gives a 48,000-a-second mic, where $48{,}000\div16{,}000=3$ is a whole spacing; the output is still computed at its own time, not copied from one input.
+- The footnotes say the drawn blend is a straight line and the converter uses its own filter, and that 44,100 and 48,000 are example device rates.
 
 ### Formula
 
+The output times are fixed by 16,000 a second:
+
 $$
-R_{\text{out}}=R_{\text{in}}\cdot\frac{16{,}000}{R_{\text{in}}}=16{,}000
+t_k=\frac{k}{16{,}000},\qquad p=t_k\cdot R_{\text{in}},\qquad i=\lfloor p\rfloor,\qquad f=p-i
+$$
+
+The drawn straight-line example computes each output from the two nearest inputs:
+
+$$
+y_k=(1-f)\,x_i+f\,x_{i+1}
 $$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $R_{\text{in}}$ | The device's numbers a second | Example 48,000 on the stage; the input reports it |
-| $R_{\text{out}}$ | The model stream's numbers a second | Helper default 16,000 |
-| $R_{\text{in}}/16{,}000$ | How many device numbers one output number covers | 3 in this example |
+| $k$ | Output number's index, from 0 | The first two are drawn on the stage |
+| $t_k$ | The output's time in seconds | $k/16{,}000$ |
+| $R_{\text{in}}$ | The device's numbers a second | 44,100 on the stage; the input reports its own |
+| $p$ | The output time measured in input-number positions | $t_k\cdot R_{\text{in}}$ |
+| $i$ | The input just before that position | $\lfloor p\rfloor$; the stage's second output gives 2 |
+| $f$ | How far the output lies past that input | $p-i$; 0.75625 on the stage |
+| $x_i,x_{i+1}$ | The two neighbour heights | 0.20 and 0.40 on the stage |
+| $y_k$ | The output height | Calculated here |
+
+The converter keeps the next input until it has both neighbours; the stage draws only output times with both neighbours present. When $f=0$ the drawn straight line picks $x_i$ alone, as the 48,000 example does; the real filter still blends nearby numbers.
 
 ### The numbers on the stage
 
 | Quantity | Calculation | Result |
 |---|---|---:|
-| Device numbers per output number | $48{,}000/16{,}000$ | 3 |
-| Output rate | Helper default | 16,000 a second |
+| Input positions per output (44,100) | $44{,}100/16{,}000$ | 2.75625 |
+| Blend fraction past the lower input | $2.75625-2$ | 0.75625 |
+| Blend weight on the lower input | $1-0.75625$ | 0.24375 |
+| Output 1 height | $0.24375\times0.20+0.75625\times0.40$ | 0.35125 ≈ 0.35 |
+| Input positions per output (48,000) | $48{,}000/16{,}000$ | 3 |
 
 ### Scope
 
-Counted, not interpolated: the picture shows how many numbers each side has, not where the new values land. The converter chooses those positions and computes each new value from its neighbours; this chapter does not draw that filter. The 48,000 is an example device rate.
+The straight-line blend is drawn to make the mechanism visible; the real converter is an `AVAudioConverter` at `AVAudioQuality.medium`, and this chapter does not draw its filter. The drawn weights come from the output time, not from that filter, so they illustrate “computed from the neighbours” without claiming the converter's exact coefficients. The values are constructed; they are not a recording. 44,100 and 48,000 are example device rates; the helper reads the rate the input actually reports.
 
 ### Next
 

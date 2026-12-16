@@ -141,3 +141,11 @@
 - 首步用 100 ms 和实时流／文件的差别讲清固定短帧要解决的问题；helper、16 kHz、历史原件／模型副本及结尾消费者形成同一条链。Step 6 已说明是否保留录音是独立设置，Step 10 的 Retry 明确限定保留的录音，与公开实现的 `ErrNoRecording` 边界一致，不按无条件保存缺陷处理。
 - 固定 build **137 页**；transcript 双跑同 SHA；readability／deep／zh／目标英中三宽 mobile 通过。Steps 1／6／10 的中文 390 px 终相、Step 1 英文桌面终相及中文 early 实图已目检，未见碰撞、裁切或语言错版；`stock.json` 的语言异常不记为产品缺陷。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／部署／辅助技术验证未运行。后续提交只算未审材料，不继承本 verdict。证据 `state/coord-1216-0031-review/fixed-review.md`、固定树 `.bot/out/voxt165-coldread/`。
+
+## 2026-12-15 d · Voxt-167 重采样：输出点由相邻输入算出
+
+- 单元：`Voxt-167`（P1，microphone-to-voice-frames Step 2）。旧图 `3 numbers → 1` 读起来像每三个扔两个；现在同一条时间轴上画 44,100 个输入点、16,000 个输出时间，第二个输出落在第三、第四个输入之间，值由两边 `0.20`／`0.40` 按 `0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35` 算出；另给 `44,100 ÷ 16,000 ≈ 2.756`（非整数）和 `48,000 ÷ 16,000 = 3`（整数间隔，仍按输出时间算）两个速率。
+- 评分：Step 2 R1「麦克风每秒送 44,100 个数；helper 在 16,000 个输出自己的时间上，用旁边两个数算出新数 0.35；48,000 的整数间隔也是同样算法。」R1–R5 各 2、R6 机制 2（early phase 0 → final phase 5：输入点、输出菱形、混合公式依次出现）；**12/12**。十二项 **22/24**，**#4／#5 未目视（本模型无图像输入）**；#10 由 `CaptureSource.swift:13-30`（`AVAudioConverter`、`AVAudioQuality.medium`）支撑。冷读未跑（无图像输入），不记洞数。
+- 机制证据：`.bot/out/voxt167-resample.mjs` 对英中桌面 1440、中文 360／390／430、英文 390，各跑 direct 与 previous 两条入口，early phase 0／final phase 5 各存图并断言：early 无输入点、无输出菱形、无公式；final 桌面 6 点／手机 5 点、2 个输出菱形、公式在；`0.20 < 0.35 < 0.40` 的实际 x 顺序；文字不出 SVG、不重叠；手机 controls 底 792–830 < 844；最低可见字 10.5（桌面）／11（手机）CSS px。`NEGATIVE=1` 把终相 `0.35` 篡改为 `0.20`，内容门应报错——实跑被捕获。`report.json` 的 `fails` 为空。
+- 硬门（dev 4334）：`npm run build` **137 页**；`BOOK=voxt ONLY=3 npm run transcript` 双跑同 md5 `7d4189df7a67ee0dc938b1d1391d8395`、10 步 0 flag；`BOOK=voxt ONLY=3 npm run mobile` 与 `ONLY=3 STEP=2 LANG=zh npm run mobile` 均 no layout breaks（360/390/430）；`deep-check 3` ok（10 步）；`zh-check 3` ok／all clear；`readability 3 STEP=2` 0 mechanical problem。
+- 边界：本模型无图像输入，PNG 未目检；真实儿童冷读与真实 Voxt 未跑。`AVAudioConverter` 的真实滤波系数仍未画，deep 明说图上是直线混合。Voxt-167 关闭交协调复审。

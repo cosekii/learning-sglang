@@ -19548,3 +19548,19 @@ phone 路径补 `历史原件 + 模型副本`，Step 6 改 `16 kHz（第 3 步�
 动画矩阵 15 例（英中桌面／中文 390 × 直接／上一步 × early→final）断言 mono row、模型条、0→10 帧与波形揭示；抽屉 24 例验 aria-expanded、焦点、0 横向溢出与 KaTeX／表格包含。
 build 137、transcript 双跑同 md5、mobile／deep-check／zh-check／readability 全过；本地 `http://localhost:4325/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=1`，截图 `.bot/out/voxt166-probe/`、`.bot/out/voxt166-matrix/`、`.bot/out/voxt166-drawer/`。
 未跑真实冷读与真实 Voxt；下一单元 Voxt-167。
+
+### 2026-12-15 18:50 d · Voxt-167（microphone-to-voice-frames Step 2：重采样画成相邻输入算新值）
+
+- **起点与单元**：HEAD＝`aee9d16c`，工作树干净。上一轮记录把同章更老的开放 P1 **Voxt-167** 留作下一单元（`.bot/memory/review.md:2985`）：旧图 `3 numbers → 1` 与「转换器算新值」冲突，读者会读成每三个扔两个。只改 Ch.3 Step 2 的舞台、caption／aria、双语 deep、MDX 出处、`numbers.ts` 的推导常量、生成 transcript、评分卡、定向审计和本报告，不改其他步、其他书或 `.bot/memory/`。
+- **改了什么**：Step 2 不再画一排输入格子接一排输出格子。现在同一条时间轴上是 44,100 个/秒的蓝点输入；两个 16,000 个/秒的琥珀输出时间，第二个落在第三、第四个输入之间；相邻 `0.20`／`0.40` 按 `0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35` 算出输出，输出菱形就落在连接两点的线段上。台上再给 `44,100 ÷ 16,000 ≈ 2.756`（不是整数，所以没有“每三个留一个”）和 `48,000 ÷ 16,000 = 3`（整数间隔，仍在每个输出时间上算，不是复制一个输入）。`src/voxt/numbers.ts` 新增 `VOXT_DEVICE_SAMPLE_RATE_ALT = 44100`、`VOXT_RESAMPLE_RATIO_ALT`、构造输入数组、`VOXT_DEMO_RESAMPLE_FRACTION` 与 `VOXT_DEMO_RESAMPLE_OUTPUT`，组件从这些常量推导坐标和算式。
+- **deep／出处**：Step 2 的「一句话」「图上是什么」「公式」「符号表」「代入图上的数」「范围」「接下来」全部换成 `t_k = k / 16,000`、`p = t_k × R_in`、`i = floor(p)`、`f = p − i`、`y = (1−f)x_i + f x_{i+1}`，代入 44,100 的 2.75625／0.75625／0.24375／0.35125，并补 48,000 的 f=0 边界；范围写明直线混合是示意图、真实 `AVAudioConverter` 的滤波系数未画，两个速率都是例子。MDX 出处段同步删掉「只数个数、不作插值」的旧说法。
+- **机制证据**：`.bot/out/voxt167-resample.mjs`（NEGATIVE=1 实跑）覆盖英中桌面 1440、中文 360／390／430、英文 390 × direct／previous，各采 early（phase 0）与 final（phase 5）并断言：early 无输入点／输出菱形／公式，final 桌面 6 点、手机 5 点、2 个输出菱形、`0.20 < 0.35 < 0.40` 的实际 x 顺序、两条公式与 48,000 行都在；文字不出 SVG、不重叠；手机 controls 底 **792–830 < 844**、caption 顶在首屏内；最低可见字 **10.5（桌面）／11（手机）CSS px**。负控把终相 `0.35` 改成 `0.20`，内容门捕获失败。`report.json` 的 `fails` 为空；24 张 early／final PNG 存 `.bot/out/voxt167-resample/`。
+- **硬门（dev 4334）**：`npm run build` **137 页**；`BOOK=voxt ONLY=3 npm run transcript` 双跑同 md5 **`7d4189df7a67ee0dc938b1d1391d8395`**、10 步 0 flag；`BOOK=voxt ONLY=3 npm run mobile` 与 `ONLY=3 STEP=2 LANG=zh npm run mobile` 均 **no layout breaks at 360, 390, 430 px**；`deep-check 3` **ok（10 steps）**；`zh-check 3` **ok／all clear**；`readability 3 STEP=2` **0 mechanical problem**；`git diff --check` 通过。
+- **本地看**：`http://localhost:4334/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=2`（dev server 本轮收尾关闭）；代表图 `.bot/out/voxt167-resample/zh-390-direct-final.png`、`en-desktop-direct-final.png`。
+- **边界**：本模型无图像输入，PNG 未目检；真实儿童冷读、真实 Voxt 与真实滤波器未跑。评分卡写 Step 2 **R 12/12、十二项 22/24（#4／#5 unrun）**，不称完整 EVAL 通过。Voxt-167 关闭交协调复审；下一单元同章更老的 **Voxt-168**（PCM16 数值与字节序缺推导）。
+
+**本轮总结（≤5 行）**：d 做 Voxt-167：第 3 章第 2 步重采样改为同一条时间轴上的 44,100 输入点与 16,000 输出时间，第二个输出落在两个输入之间，用 `0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35` 算出；补 `44,100 ÷ 16,000 ≈ 2.756` 与 48,000 的整数间隔。
+双语 caption／aria／deep／MDX 与 `numbers.ts` 常量同步，删掉「只数个数、不作插值」和 `3 → 1` 的抽丢读法。
+证据：12 个入口 × early／final，桌面 6 点／手机 5 点、2 个输出菱形、x 顺序与两条公式均断言；负控篡改 0.35→0.20 被捕获；0 出界 0 重叠，手机 controls 底 792–830 < 844，字 10.5／11 CSS px。
+硬门：build 137、transcript 双跑同 md5、mobile 三宽与 zh Step 2、deep-check、zh-check、readability 全过；本地 `http://localhost:4334/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=2`（server 已关）。
+未跑 PNG 目检与真实儿童冷读；下一单元 Voxt-168。

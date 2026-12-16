@@ -1,0 +1,125 @@
+// Voxt-167 gate: step 2 of microphone-to-voice-frames must draw 16,000 output
+// times between 44,100 mic numbers, compute the second output from its two
+// neighbours, and keep the phone first screen. Early state is phase 0, final is
+// the step's last phase. NEGATIVE=1 tampers the DOM after one final state and
+// expects the content gate to catch it.
+import { launch, sleep } from '../../scripts/lib/browser.mjs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const base = process.env.BASE || 'http://localhost:4334/learning-sglang';
+const out = '.bot/out/voxt167-resample';
+mkdirSync(out, { recursive: true });
+const b = await launch({ port: 0, width: 1440, height: 900 });
+const seed = await b.tab();
+await seed.goto(`${base}/voxt/ch/microphone-to-voice-frames/`);
+await seed.close();
+const fails = [];
+const rows = [];
+const STATE = `(async () => {
+  const fig = document.querySelector('figure.viz');
+  const norm = (s) => (s || '').replace(/\\s+/g, ' ').trim();
+  const texts = () => [...fig.querySelectorAll('svg text')].map(t => norm(t.textContent));
+  const svg = fig.querySelector('svg');
+  const box = svg.getBoundingClientRect();
+  const ts = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim() && t.getBoundingClientRect().width > 0);
+  const rects = ts.map(t => { const r = t.getBoundingClientRect(); return { s: t.textContent.trim().slice(0, 48), x: r.x, y: r.y, w: r.width, h: r.height, fs: parseFloat(getComputedStyle(t).fontSize) }; });
+  const outside = rects.filter(r => r.x < box.x - 0.5 || r.x + r.w > box.x + box.width + 0.5 || r.y < box.y - 0.5 || r.y + r.h > box.y + box.height + 0.5);
+  const overlaps = [];
+  for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) {
+    const a = rects[i], c = rects[j];
+    const ix = Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x);
+    const iy = Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y);
+    if (ix > 1 && iy > 1) overlaps.push([a.s, c.s, Math.round(ix), Math.round(iy)]);
+  }
+  const visible = rects.filter(r => r.s !== 'loops' && r.s !== '循环');
+  const cap = document.querySelector('.caption')?.getBoundingClientRect();
+  const ctl = document.querySelector('.controls')?.getBoundingClientRect();
+  const textX = (s) => { const t = ts.find(t => norm(t.textContent) === s); return t ? t.getBoundingClientRect().x + t.getBoundingClientRect().width / 2 : null; };
+  return {
+    hydrated: fig.dataset.hydrated,
+    counter: norm(document.querySelector('.counter')?.textContent),
+    step: fig.dataset.animationStep, phase: fig.dataset.animationPhase, final: fig.dataset.animationFinalPhase,
+    points: fig.querySelectorAll('[data-resample-points] circle').length,
+    outDiamonds: fig.querySelectorAll('[data-resample-out] path').length,
+    formula: !!fig.querySelector('[data-resample-formula]'),
+    x20: textX('0.20'), x35: textX('0.35'), x40: textX('0.40'),
+    captionTop: cap ? Math.round(cap.y) : null, controlsBottom: ctl ? Math.round(ctl.bottom) : null,
+    minFs: Math.round(Math.min(...visible.map(r => r.fs)) * 100) / 100,
+    outside, overlaps, texts: texts(),
+  };
+})()`;
+async function waitFor(tab, want) {
+  let last;
+  for (let i = 0; i < 300; i++) {
+    last = await tab.evaluate(STATE);
+    if (last.hydrated === 'true' && last.counter === want.counter && (want.phase === undefined || last.phase === want.phase)) return last;
+    await sleep(50);
+  }
+  throw new Error(`timed out waiting for ${JSON.stringify(want)}, last ${JSON.stringify({ c: last?.counter, p: last?.phase, s: last?.step })}`);
+}
+const contentFails = (d, phone) => {
+  const f = [];
+  const has = (s) => d.texts.some(t => t.includes(s));
+  if (!d.formula) f.push('formula group missing');
+  if (!has('44,100 ÷ 16,000 ≈ 2.756')) f.push('44,100 ÷ 16,000 ≈ 2.756 missing');
+  if (!has('0.35')) f.push('0.35 missing');
+  if (!has('0.20') || !has('0.40')) f.push('neighbour values missing');
+  if (!has('48,000 ÷ 16,000 = 3')) f.push('48,000 ÷ 16,000 = 3 missing');
+  if (phone ? !has('0.244 × 0.20 + 0.756 × 0.40 ≈ 0.35') : !has('0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35')) f.push('blend formula missing');
+  if (!(d.x20 < d.x35 && d.x35 < d.x40)) f.push(`output not between neighbours: ${d.x20} < ${d.x35} < ${d.x40}`);
+  return f;
+};
+const cases = [
+  { lang: 'en', w: 0 }, { lang: 'zh', w: 0 },
+  { lang: 'zh', w: 360 }, { lang: 'zh', w: 390 }, { lang: 'zh', w: 430 }, { lang: 'en', w: 390 },
+];
+for (const c of cases) for (const entry of ['direct', 'previous']) {
+  const tab = await b.tab(c.w ? { width: c.w, height: 844, mobile: true } : { width: 1440, height: 900 });
+  await tab.evaluate(`localStorage.setItem('lang','${c.lang}')`).catch(() => {});
+  if (entry === 'previous') {
+    await tab.goto(`${base}/voxt/ch/microphone-to-voice-frames/?step=1`);
+    await waitFor(tab, { counter: '01 / 10' });
+    await tab.press('ArrowRight');
+  } else {
+    await tab.goto(`${base}/voxt/ch/microphone-to-voice-frames/?step=2`);
+  }
+  const tag = `${c.lang}-${c.w || 'desktop'}-${entry}`;
+  const early = await waitFor(tab, { counter: '02 / 10', phase: '0' });
+  writeFileSync(`${out}/${tag}-early.png`, await tab.screenshot());
+  const fin = await waitFor(tab, { counter: '02 / 10', phase: early.final });
+  writeFileSync(`${out}/${tag}-final.png`, await tab.screenshot());
+  rows.push({ lang: c.lang, w: c.w, entry, early, final: fin });
+  const fail = (m) => fails.push(`${tag}: ${m}`);
+  if (early.step !== '1') fail(`early step ${early.step}`);
+  if (fin.step !== '1') fail(`final step ${fin.step}`);
+  if (early.points !== 0 || early.outDiamonds !== 0 || early.formula) fail(`early state not empty: points ${early.points} out ${early.outDiamonds} formula ${early.formula}`);
+  const wantPoints = c.w ? 5 : 6;
+  if (fin.points !== wantPoints) fail(`final points ${fin.points}, expected ${wantPoints}`);
+  if (fin.outDiamonds !== 2) fail(`final out diamonds ${fin.outDiamonds}, expected 2`);
+  for (const m of contentFails(fin, !!c.w)) fail(m);
+  if (fin.outside.length) fail(`${fin.outside.length} text outside svg: ${fin.outside.map(o => o.s).join(' | ')}`);
+  if (fin.overlaps.length) fail(`${fin.overlaps.length} text overlaps: ${JSON.stringify(fin.overlaps.slice(0, 3))}`);
+  if (fin.minFs < 10) fail(`min font ${fin.minFs}`);
+  if (c.w && (fin.controlsBottom === null || fin.controlsBottom > 844)) fail(`controls bottom ${fin.controlsBottom} > 844`);
+  if (c.w && (fin.captionTop === null || fin.captionTop > 844)) fail(`caption top ${fin.captionTop} > 844`);
+  if (process.env.NEGATIVE === '1' && tag === 'zh-390-direct') {
+    const caught = await tab.evaluate(`(() => {
+      const fig = document.querySelector('figure.viz');
+      const t = [...fig.querySelectorAll('svg text')].find(t => t.textContent.trim() === '0.35');
+      if (!t) return 'no 0.35 text';
+      t.textContent = '0.20';
+      return 'tampered';
+    })()`);
+    const tampered = await tab.evaluate(STATE);
+    const tf = contentFails(tampered, true);
+    if (caught !== 'tampered' || !tf.length) fail(`negative control not caught (${caught}, ${JSON.stringify(tf)})`);
+  }
+  await tab.close();
+}
+writeFileSync(`${out}/report.json`, JSON.stringify({ rows, fails }, null, 2));
+console.log(rows.map(r => {
+  const d = r.final;
+  return `${r.lang}-${r.w || 'desktop'}-${r.entry}: phase ${r.early.phase}->${d.phase} points ${r.early.points}->${d.points} out ${r.early.outDiamonds}->${d.outDiamonds} formula ${r.early.formula}->${d.formula} x ${d.x20}/${d.x35}/${d.x40} ctl ${d.controlsBottom} minFs ${d.minFs} out ${d.outside.length} ov ${d.overlaps.length}`;
+}).join('\n'));
+console.log(fails.length ? `FAIL\n  ${fails.join('\n  ')}` : 'all pass');
+await b.close();
+process.exit(fails.length ? 1 : 0);

@@ -31,6 +31,21 @@ export const VOXT_DEVICE_SAMPLE_RATE = 48000;
 export const VOXT_DEVICE_CHANNELS = 2;
 export const VOXT_DEVICE_NUMBERS_PER_SECOND = VOXT_DEVICE_SAMPLE_RATE * VOXT_DEVICE_CHANNELS;
 export const VOXT_RESAMPLE_DIVISOR = VOXT_DEVICE_SAMPLE_RATE / VOXT_CAPTURE_SAMPLE_RATE;
+// A second example device rate (a 44,100-a-second input). Its ratio to 16,000 is
+// not a whole number, so output times fall between the device's own numbers.
+export const VOXT_DEVICE_SAMPLE_RATE_ALT = 44100;
+export const VOXT_RESAMPLE_RATIO_ALT = VOXT_DEVICE_SAMPLE_RATE_ALT / VOXT_CAPTURE_SAMPLE_RATE;
+// Constructed heights at six instants of the 44,100 example; the second output
+// time lands between the third and fourth numbers, so its value blends both.
+export const VOXT_DEMO_RESAMPLE_INPUT = [0.1, 0.3, 0.2, 0.4, 0.5, 0.6];
+export const VOXT_DEMO_RESAMPLE_LOWER_INDEX = 2;
+export const VOXT_DEMO_RESAMPLE_FRACTION = VOXT_RESAMPLE_RATIO_ALT - VOXT_DEMO_RESAMPLE_LOWER_INDEX;
+export const VOXT_DEMO_RESAMPLE_OUTPUT = (() => {
+  const a = VOXT_DEMO_RESAMPLE_INPUT[VOXT_DEMO_RESAMPLE_LOWER_INDEX];
+  const b = VOXT_DEMO_RESAMPLE_INPUT[VOXT_DEMO_RESAMPLE_LOWER_INDEX + 1];
+  const f = VOXT_DEMO_RESAMPLE_FRACTION;
+  return (1 - f) * a + f * b;
+})();
 // Constructed wave heights for the two channels, in the −1…1 unit the float samples use.
 export const VOXT_DEMO_CHANNEL_A = [0.12, 0.2, 0.28];
 export const VOXT_DEMO_CHANNEL_B = [0.24, 0.4, 0.56];
