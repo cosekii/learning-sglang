@@ -1,5 +1,25 @@
 # 第 3 章评分卡 · From microphone to audio frames
 
+## 2026-12-16 协调固定复审 `a88ec321` · Voxt-170～173 与手机几何
+
+**Voxt-170／171／172／173 的机制范围关闭。** Step 1 的逐列平均、Steps 4／5 的 PCM16 与 flush、Step 7 的高通响应、Steps 6／8 的 VAD 切分与两条消费者、Steps 9／10 的增益／限幅推导均已闭合；Voxt-168／169 保持已关闭，不重复计数。手机显示问题仍使下列各步 scoped NO-GO，不扩其他步、后续提交或全章。
+
+| 步 | 易读 /12 | 原十二项 /24 | 内容洞 | 显示洞 | scoped verdict |
+|---|---:|---:|---:|---:|---|
+| 2 重采样 | 12 | 23 | 0 | 1 最终 | NO-GO · Voxt-217 |
+| 4 PCM16 | 12 | 22 | 0 | 1 中间相＋1 最终 | NO-GO · Voxt-217／219 |
+| 5 flush | 12 | 23 | 0 | 1 最终 | NO-GO · Voxt-217 |
+| 6 历史原件／模型副本 | 12 | 23 | 0 | 1 最终 | NO-GO · Voxt-217 |
+| 7 高通 | 12 | 22 | 0 | 2 最终 | NO-GO · Voxt-218 |
+| 8 VAD | 12 | 23 | 0 | 1 最终 | NO-GO · Voxt-218 |
+| 9 增益 | 12 | 23 | 0 | 1 最终 | NO-GO · Voxt-218 |
+| 10 限幅 | 12 | 23 | 0 | 1 最终 | NO-GO · Voxt-218 |
+
+- **Voxt-217 保持开放并更新到本 pin**：Steps 2／4／5／6 的原范围仍失败；Step 2 英文 430 controls **858.5 > 844**，Steps 4–6 多组 direct 手机 controls 越出首屏。
+- 新增 **Voxt-218（P2）**：Steps 7／8／10 英中 360／390／430 controls 越过首屏，Step 9 英文 430 controls **855.890625 > 844**；Step 7 另有英文 360／390／430 response 文本出界。新增 **Voxt-219（P2）**：Step 4 中文 390 direct motion 的 `循环` 与脚注 `本例只展开非负数；负数的存法这里不讲。` 相交。两项均只跟踪显示，不重开已通过的机制。
+- 固定审计 **106 rows、59 failures**，按 Steps 2／4／5／6／7／8／9／10 分为 **1／11／8／8／13／9／1／8**。固定 build **137 页**，目标硬门通过，transcript 双跑同 SHA。代表终相、motion 与 deep 图已目检；真实儿童冷读、实时动画 pacing 和真实 Voxt／realtime session／模型／GPU／部署／辅助技术验证未运行。
+- 证据 `state/coord-1216-0900-review/d/audit/report.json`、`fixed-review.md`。
+
 ## 2026-12-16 协调固定复审 `2a43a316` · Voxt-168／169 Steps 2／4／5／6
 
 **Voxt-168／169 的机制范围关闭，Voxt-216 保持已关闭且不重复累计；Steps 2／4／5／6 与相邻接缝各 scoped NO-GO：易读 12/12，原十二项 23/24，0 内容洞，1 最终显示洞。共享手机首屏几何另记 Voxt-217（P2），不扩其他步、后续提交或全章。**
