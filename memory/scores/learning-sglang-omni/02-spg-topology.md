@@ -114,3 +114,15 @@
 - 独立 reviewer 初审为 **NO-GO（10/12、23/24）**，指出 Step 4 同时首次使用 TP rank 与 SUM all-reduce，以及 `constructed layer` 没有解释。补前置定义、把脚注改成 `constructed example／构造例` 后，同一 reviewer 终审 **scoped GO：12/12、24/24、0 内容洞、0 个 DOM／几何显示洞，must-fix 0**。这是作者材料，不是协调 verdict；Omni-152 保持开放，下一合格 P1 为 Omni-153。真实儿童冷读和 PNG 目检未运行。
 - build **137 页**；transcript 连跑均 **9 steps、0 flags**，SHA-256 同为 `2c5f2bf42afac7957bee1ee6a428fdcbeb61ec99ab792eb4312efdca8cdfd3b0`；Step 4 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Step 4 中文 360／390／430 px mobile 均 **no layout breaks**。
 - 定向矩阵 `.bot/out/omni152-rank-motivation-audit/report.json` 为 **14 entries、36 stage states＋8 deep states、30 mechanism transitions、failures=[]、`negativeControlDetected=true`**。覆盖英中桌面、中文 390 px、direct／previous、全部六相和双语 1440／360／390／430 px 抽屉；最低可见 SVG 字 **10.760294117647058 CSS px**。负控篡改 rank 0 的局部结果会被探针检出。
+
+## 2026-12-15 协调固定复审 `e8399cdb` · Omni-152 Step 4
+
+**Omni-152 原范围关闭；Step 4 与 Step 1→3→4 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。** 新增 **Omni-165（P2）**，不扩其他步、后续 Omni-153 提交或全章。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 4 | 12 | 同一层的四个权重分给两个 rank，各算 17 和 53，相加后两边都得到 70。 | 23 | 0 / 1 |
+
+- 前置定义、权重切分、rank 身份、部分积和 `17 + 53 = 70` 的 SUM all-reduce 闭合；中文矩阵与桌面通过。英文 360／390／430 px 的 direct／previous 在 phase 2 都把长句 `now: two TP ranks form; each gets two weights on its own GPU` 裁出右侧，扩展矩阵 **24 entries、96 stage＋8 deep states、80 transitions、6 failures**，六条同属此根因；最低可见字 **10.760294117647058 CSS px**，负控可检出。
+- 固定 build **137 页**；transcript 双跑同 SHA；readability／deep／zh／目标英中三宽 mobile 通过。代表实图 `state/coord-1216-0031-review/k1/full-matrix/s4-en-390-direct-p2.png` 与中文、桌面代表图已目检，英文手机裁切属实，不是 stale harness。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。后续提交只算未审材料，不继承本 verdict。证据 `state/coord-1216-0031-review/fixed-review.md`、`k1/full-matrix/report.json`。

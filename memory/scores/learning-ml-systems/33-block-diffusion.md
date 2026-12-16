@@ -152,3 +152,15 @@
 - 固定 build **137 页**，目标硬门通过；transcript 双跑同 SHA-256 `630424b58f7b42a89830d9df9a361b53ca225a206b6d1c2bbcd8d5becfbe9ae3`。定向审计覆盖 **5 stage entries、29 stage states、failures=[]**。
 - 协调主线程冷读确认同一 r0 的 setup→schedule→decode→output、`4 + 1 = 5`、b0…b3 身份和 `[A,EOS]` 输出闭合。后续 `eb6192c8` 仅属 ML-193 follow-up 未审材料，不重复累计关闭。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。
+
+## 2026-12-15 协调固定复审 `eb6192c8` · ML-193 Step 1 跟进
+
+**ML-193 保持已关闭；Step 1 与 Step 1→2 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不重开或重复关闭 finding，不扩 Steps 3–8、后续提交或全章。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 1 | 12 | 一次公开评测只看整体：170 答对 160；再把 170 块放进大小 8 的块里，只能估出最后一块要生成几个 token。 | 24 | 0 / 0 |
+
+- 协调冷读确认 `overall accuracy`、`realization factor`、真实 8-token 块和示例数 12 的来源闭合；没有把 `L − 2` 改写成普遍新公式，Step 2 的 prefill 18／decode 160 对照仍保留。
+- 固定 build **137 页**；transcript 双跑同 SHA；readability／deep／zh／目标英中三宽 mobile 通过。修正后审计 **27 entries、195 stage＋16 deep states、failures=[]**；中文 390 终相、英文桌面终相和中文 early 实图已目检，未见碰撞或裁切。ML-210 的独立英文手机 Step 1 长文裁切仍开放，不借本 GO 关闭。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。后续提交只算未审材料，不继承本 verdict。证据 `state/coord-1216-0031-review/fixed-review.md`、`k2/audit-4976report.json`。

@@ -124,3 +124,17 @@
 - **术语**：声道改定义为「同一段声音的一条信号线，不是第二支麦克风」，每个数说明是「那一刻波的高度」；不再把一路声道说成一支麦克风。
 - **验证**（无图像输入，只报 DOM／几何）：`.bot/out/voxt166-probe.mjs` 覆盖英中 × 桌面 1440／手机 360・390・430 × 三步，等 `data-animation-phase` 到终相再量：0 文字出 SVG、0 文字重叠，手机最低可见字 11 CSS px，桌面最低 10 px。build 137 页；`BOOK=voxt ONLY=3` transcript 双跑同 md5 `f2ddfd1b983361137544dfb2cf49f3f2`（10 步 0 flag）；mobile 三宽与 Step 1／2／3 中文步均 no layout breaks；deep-check `ok (10 steps)`；zh-check `ok / all clear`；readability 10 步 0 mechanical problem。
 - **未闭合**：本步手机纵向高度（第 1 步 560、第 3 步 620 用户单位）仍让 caption 与 controls 落在 844 px 首屏之下；这是整章既有（第 4–10 步同样如此），本次没有加高任何一步，第 1 步从 700 降到 560、帧步从 700 降到 620。真实儿童冷读与真实 Voxt 未运行；PNG 只作协调实读材料，我没有图像输入。
+
+## 2026-12-15 协调固定复审 `39827692` · Voxt-165 Steps 1／6／10
+
+**Voxt-165 原范围关闭；Steps 1／6／10 与相邻接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 只评固定版，不扩为后续 Voxt-166 重排、其他步或全章 verdict。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 1 | 12 | helper 每 100 ms 发一小段声音；实时流停止前逐段收到，文件等整段录完。 | 24 | 0 / 0 |
+| 6 | 12 | 同一段声音留一份原始录音，另复制一份给识别模型处理。 | 24 | 0 / 0 |
+| 10 | 12 | 处理后的模型副本交给实时流或文件，保留的原始录音可用于 Retry。 | 24 | 0 / 0 |
+
+- 首步用 100 ms 和实时流／文件的差别讲清固定短帧要解决的问题；helper、16 kHz、历史原件／模型副本及结尾消费者形成同一条链。Step 6 已说明是否保留录音是独立设置，Step 10 的 Retry 明确限定保留的录音，与公开实现的 `ErrNoRecording` 边界一致，不按无条件保存缺陷处理。
+- 固定 build **137 页**；transcript 双跑同 SHA；readability／deep／zh／目标英中三宽 mobile 通过。Steps 1／6／10 的中文 390 px 终相、Step 1 英文桌面终相及中文 early 实图已目检，未见碰撞、裁切或语言错版；`stock.json` 的语言异常不记为产品缺陷。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／部署／辅助技术验证未运行。后续提交只算未审材料，不继承本 verdict。证据 `state/coord-1216-0031-review/fixed-review.md`、固定树 `.bot/out/voxt165-coldread/`。
