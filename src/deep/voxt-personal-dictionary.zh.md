@@ -481,30 +481,33 @@ CSV 的 `note` 列、`Merge` 保留的已有备注、文本格式丢掉的备注
 
 ## 第 9 步 · 一个手动改对的词变成建议
 
-> **一句话：** 识别结果粘贴之后，Voxt 最多看那个输入框 30 秒，把你改对的一个整词条变成建议；它不会自动保存，点「添加」把词条存成新的一行，不带别名也不带行内备注；点「编辑」打开词条对话框，可以改词条、别名、行内备注和启用。
+> **一句话：** 识别结果粘贴进别的应用的输入框之后，Voxt 最多看那个输入框 30 秒，把你改对的一个整词条变成建议；它不会自动保存，点「添加」把词条存成新的一行，只有词条；点「编辑…」先打开词条对话框，可以改词条、别名、行内备注和启用再保存。
 
 ### 图上是什么
 
-- 左边一列是那个 app 的输入框：改之前是 `call Preeya.`，改之后是 `call Priya.`（第 1 步的别名和词条）。
-- 中间是观察框：最多看 30 秒，头一次读取在粘贴后 0.9 秒，之后每秒读一次，取插入点前后各 300 个字符（`internal/learn/watch.go:15,21,24,28`）。
-- 右边列出本地规则：一个整词条、最多四个词，改动不超过 80%、数字和时间跳过、文字不出这台 Mac。
-- 建议卡是新的：词条 `Priya`、`听成：Preeya`、`来自你的改正`，还有「添加」「编辑…」「忽略」。下面两行说「添加」只存词条，不带别名和行内备注；「编辑」打开词条对话框，改完再存。
+- 左上是那个别的应用的输入框，识别结果就粘贴在那里：你改之前是 `call Preeya.`，改之后是 `call Priya.`（第 1 步的别名和词条）。
+- 观察框写明观察目标：它看的是那个应用的输入框，不是 Voxt 自己的窗口。最多看 30 秒，头一次读取在粘贴后 0.9 秒，之后每秒读一次，取插入点前后各 300 个 UTF-16 单位（`internal/learn/watch.go:15,21,24,28,31-35,178-186`）。
+- 本地规则框写明不用模型；列出一个整词条、最多四个词，数字和时间跳过，以及 `改动次数 ÷ 整段粘贴字数 ≤ 80%`。台上的两条算例是 `2 ÷ 42 ≈ 4.8% ✓ 留下` 和 `9 ÷ 5 = 180% > 80% ✗ 丢掉`。
+- 建议卡写着词条 `Priya`、`听成：Preeya`、`来自你的改正`，还有「添加」「编辑…」「忽略」；末行写点按钮前什么都不存。
+- 底下两张卡是同一条建议的两个选择。**「添加」** 马上存成新的一行，不开对话框：词条 `Priya`、启用 ✓、别名 —、行内备注 —。**「编辑…」** 先打开词条对话框：一开始是 `Priya`、启用 ✓、无别名、无行内备注；你可以改词条、别名、行内备注和启用（台上的构造改动是别名 `Preeya`、行内备注 `在设计团队里`），然后点保存，走同一条接受路径存下这一行。`听成：Preeya` 只显示在建议卡上，不会自己填进别名。两个选择都会移除建议，都不碰全词典的 `settings.Dictionary.Notes`。
 - **建议**是这里的新词：Voxt 提出来的一个词，还不是词典里的词条。
 
 ### 这个词从哪来
 
-`suggestionFromEdit` 先判断这次改动，再过词条规则（`internal/learn/propose.go:45-61`）。`editRatio` 是改前和改后输入框的编辑距离，除以整段粘贴文字的长度，不是被改那个词的长度（`propose.go:149-155`）；只有这个比例不超过 `maxEditRatio = 0.8` 才留下。所以在一段长文字里换掉一个词通常能过，因为它相对整段很小；把一段短文字几乎整个重写就过不了。算例：粘贴 `please call Preeya about the design review`（42 个字符），把 `Preeya` 改成 `Priya` 是 2 次编辑，2 ÷ 42 ≈ 4.8%，留下。反例：把整个 `Priya`（5 个字符）改成 `Kubernetes` 是 9 次编辑，9 ÷ 5 = 1.8，超过 80%，这次改动当重写丢掉。改前或改后文字超过 `maxExactLength = 2000` 的不算比例。改出来的东西要像词条：2–48 个字符、最多四个词，中文词条最多八个字符且是一个词；只改了数字或时间的丢掉（`propose.go:15-19,125,278-288`）。一次改动最多得出一条建议，词条用你写的样子，`Heard` 记识别原本写的样子（`propose.go:61`）。
+`suggestionFromEdit` 先判断这次改动，再过词条规则（`internal/learn/propose.go:45-61`）。`editRatio` 是改前和改后输入框的编辑距离，除以整段粘贴文字的长度，不是被改那个词的长度（`propose.go:147-155`）；只有这个比例不超过 `maxEditRatio = 0.8`，也就是 80%，才留下（`propose.go:15,124-128`）。算例：粘贴 `please call Preeya about the design review`（42 个字符），把 `Preeya` 改成 `Priya` 是 2 次编辑（一个 `e` 改成 `i`，再删掉另一个 `e`），2 ÷ 42 ≈ 4.8%，不超过 80%，留下。反例：粘贴 `Priya`（5 个字符）后整段改写成 `Kubernetes` 是 9 次编辑，9 ÷ 5 = 1.8 = 180%，超过 80%，这次改动当重写丢掉。算比例前两边都转小写并去掉首尾空白。改前或改后的文字超过 `maxExactLength = 2000` 时，`editRatio` 返回 1，超过上限，这次改动丢掉。改出来的东西要像词条：2–48 个字符、在一行里、最多四个词，或者一个最多八个字的汉字词；只改了数字或时间的丢掉（`propose.go:15-19,45-61,273-289`）。一次改动最多得出一条建议，词条用你写的样子，`Heard` 记识别原本写的样子（`propose.go:61`）。
 
 | 符号 | 含义 | 出处 |
 |---|---|---|
-| 编辑距离 | 改前和改后输入框的 Levenshtein 距离 | `propose.go:149-155` |
-| 粘贴长度 | 整段粘贴文字的字符数，去掉首尾空白、转小写 | `propose.go:149-155` |
+| 改动次数 | 改前和改后输入框之间的 Levenshtein 改动次数 | `propose.go:149-155` |
+| 粘贴字符数 | 整段粘贴文字的字符数，转小写并去掉首尾空白 | `propose.go:149-155` |
 
 这段深入讲解不展开：多行输入框怎样截到插入所在的那一行（`propose_scope.go`），以及观察的重试和空闲结束条件（`watch.go:21-27,159-176`）。
 
 ### 代码里
 
-`learnFromSession` 只对确实插入、知道位置、没有自动按键的听写结果开始观察，而且 `Dictionary.Enabled` 和 `Dictionary.Learn` 都得开着（`learn_link.go:42-54`）。`Learn` 的默认值变过。本章钉住的 `3a31bd72`（设置版本 6）默认关（`internal/settings/settings.go:303-306`）；当前 `origin/main@2748ec0b`（版本 7）对全新安装默认开（`Defaults` 里 `Learn: true`，`settings.go:398`），而 `Migrate` 对版本 7 之前的旧文档保留它原来的值（`settings.go:435-445`）。所以现在全新安装默认会观察改正，升级上来的文档保持原来的开关。`Learner.Learn` 读那个输入框，`suggestionFromEdit` 做判断（`internal/learn/watch.go:134`）；读到的文字只在内存里，日志只写长度和结果（`watch.go:37-40`）。页面提示也是这么说的：读到的内容不保存、不发送（`dictionary_page.go:135`）。`Book.Propose` 存这条建议：词典里已有的词条或别名丢掉，90 天内忽略过的丢掉，同一个词再来就合并 `Heard` 并移到最前，最多 200 条等待（`internal/learn/book.go:19-22,123-153`）。点按钮之前什么都不存：「添加」存 `Suggestion.AsTerm`，新建一行，只有词条、启用，不带别名，行内备注也为空（`internal/learn/learn.go:34-35`）；「编辑…」的标签是 `Edit %s first, then add it`（`dictionary_suggest.go:63-67`），点开词条对话框、把这一行填进去（`Voxt/dictionary_suggest_controller.go:51-57`），可以改词条、别名、`Note on the term`（行内备注）和启用（`Voxt/dictionary_page.go:334`），提交后经 `acceptSuggestion` → `Book.Accept` 把改过的这一行存下（`Voxt/dictionary_controller.go:298-311`）；两个按钮都不碰全词典 `settings.Dictionary.Notes`；「忽略」把折叠后的写法藏 90 天（`book.go:188-215`；`dictionary_suggest_controller.go:67,91`）。
+`learnFromSession` 只对确实插入、知道位置、没有自动按键的听写结果开始观察，而且 `Dictionary.Enabled` 和 `Dictionary.Learn` 都得开着（`learn_link.go:42-54`）。`Learn` 的默认值变过。本章钉住的 `3a31bd72`（设置版本 6）默认关（`internal/settings/settings.go:303-306`）；当前 `origin/main@2748ec0b`（版本 7）对全新安装默认开（`Defaults` 里 `Learn: true`，`settings.go:398`），而 `Migrate` 对版本 7 之前的旧文档保留它原来的值（`settings.go:435-445`）。所以现在全新安装默认会观察改正，升级上来的文档保持原来的开关。`Learner.Learn` 读那个输入框，`suggestionFromEdit` 做判断（`internal/learn/watch.go:134`）；读到的文字只在内存里，日志只写长度和结果（`watch.go:37-40`）。页面提示也是这么说的：读到的内容不保存、不发送（`dictionary_page.go:135`）。观察目标是那个应用的输入框：`Insertion` 就是粘贴进别的应用输入框的识别结果（`watch.go:31-35`），`follow` 通过 helper 的 textio read 按该应用的进程 ID 读取，范围从插入点前 300 个 UTF-16 单位开始，越过粘贴的文字再加上后 300 个单位（`watch.go:178-186`）；位置未知、插入后又按过键、文字为空时都不观察（`watch.go:159-169`）。`Book.Propose` 存这条建议：词典里已有的词条或别名丢掉，90 天内忽略过的丢掉，同一个词再来就合并 `Heard` 并移到最前，最多 200 条等待（`internal/learn/book.go:19-22,113-151`）。
+
+点按钮之前什么都不存（`dictionary_suggest.go:60-68`）。点「添加」调用 `acceptDictionarySuggestion`，把 `suggestion.AsTerm()` 以 `fromDialog` 为 false 交给 `acceptSuggestion`（`dictionary_suggest_controller.go:42-49`）。`AsTerm` 是 `{Term: s.Term, Enabled: true}`：只有词条、启用、无别名、行内备注为空（`internal/learn/learn.go:34-35`）。`acceptSuggestion` 调 `Book.Accept`：清洗这一行，用 `dict.Merge`（导入用的合并规则）合并，写下改动的行，再移除建议键（`dictionary_suggest_controller.go:62-68`；`book.go:153-188`）。点「编辑…」调用 `editDictionarySuggestion`，用 `openTerm(suggestion.AsTerm())` 打开词条对话框，并记下 `edit.suggestion = key`（`dictionary_suggest_controller.go:51-60`；`dictionary_controller.go:290-296`）。这一行还没有 id，所以对话框标题是 `Add term`；字段有 Term、Heard as／Aliases of the term、`Note on the term`（行内备注）和 `Use this term`（启用）（`Voxt/dictionary_page.go:315-337`）。因为 `AsTerm` 不带别名，对话框打开时别名和备注都为空；`Heard` 只显示在建议卡上，从不自动加进别名（`learn.go:25-29`）。点保存调用 `submitTerm`，清洗改过的字段；因为设了 `edit.suggestion`，它调用 `acceptSuggestion(key, term, true)`，同一个 `Book.Accept` 合并改过的行并移除建议（`dictionary_controller.go:298-311`；`dictionary_suggest_controller.go:62-84`）。两个按钮都不碰全词典 `settings.Dictionary.Notes`；「忽略」把折叠后的写法藏 90 天（`book.go:190-215`；`dictionary_suggest_controller.go:86-100`）。
 
 ### 接下来
 

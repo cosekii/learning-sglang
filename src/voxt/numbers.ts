@@ -266,6 +266,26 @@ export const VOXT_LEARN_DISMISS_DAYS = 90;
 // Constructed suggestion example from this chapter's Priya/Preeya pair.
 export const VOXT_LEARN_SUGGESTED_TERM = VOXT_DICT_TERM;
 export const VOXT_LEARN_SUGGESTED_HEARD = VOXT_DICT_ALIAS;
+const learnEditDistance = (a: string, b: string) => {
+  const s = [...a.toLowerCase()], t = [...b.toLowerCase()];
+  let row = Array.from({ length: t.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= s.length; i++) {
+    const next = [i, ...Array(t.length).fill(0)];
+    for (let j = 1; j <= t.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (s[i - 1] === t[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return row[t.length];
+};
+export const VOXT_LEARN_EXAMPLE_PASTE = 'please call Preeya about the design review';
+export const VOXT_LEARN_EXAMPLE_FIXED = 'please call Priya about the design review';
+export const VOXT_LEARN_EXAMPLE_PASTE_CHARS = [...VOXT_LEARN_EXAMPLE_PASTE].length;
+export const VOXT_LEARN_EXAMPLE_EDITS = learnEditDistance(VOXT_LEARN_EXAMPLE_PASTE, VOXT_LEARN_EXAMPLE_FIXED);
+export const VOXT_LEARN_EXAMPLE_PERCENT = Math.round((VOXT_LEARN_EXAMPLE_EDITS / VOXT_LEARN_EXAMPLE_PASTE_CHARS) * 1000) / 10;
+export const VOXT_LEARN_REJECT_PASTE = 'Priya';
+export const VOXT_LEARN_REJECT_FINAL = 'Kubernetes';
+export const VOXT_LEARN_REJECT_PASTE_CHARS = [...VOXT_LEARN_REJECT_PASTE].length;
+export const VOXT_LEARN_REJECT_EDITS = learnEditDistance(VOXT_LEARN_REJECT_PASTE, VOXT_LEARN_REJECT_FINAL);
+export const VOXT_LEARN_REJECT_PERCENT = (VOXT_LEARN_REJECT_EDITS / VOXT_LEARN_REJECT_PASTE_CHARS) * 100;
 // Constructed scan example: results still unread and names the filter keeps.
 export const VOXT_LEARN_SCAN_UNREAD = 30;
 export const VOXT_LEARN_SCAN_FOUND = 3;

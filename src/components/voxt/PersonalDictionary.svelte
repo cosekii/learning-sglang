@@ -23,6 +23,8 @@
     VOXT_LEARN_MAX_EDIT_PERCENT, VOXT_LEARN_SCAN_BATCH, VOXT_LEARN_SCAN_RECORD_CHARS,
     VOXT_LEARN_MAX_PENDING, VOXT_LEARN_MAX_DISMISSED, VOXT_LEARN_DISMISS_DAYS,
     VOXT_LEARN_SUGGESTED_TERM, VOXT_LEARN_SUGGESTED_HEARD, VOXT_LEARN_SCAN_UNREAD, VOXT_LEARN_SCAN_FOUND,
+    VOXT_LEARN_EXAMPLE_PASTE_CHARS, VOXT_LEARN_EXAMPLE_EDITS, VOXT_LEARN_EXAMPLE_PERCENT,
+    VOXT_LEARN_REJECT_PASTE_CHARS, VOXT_LEARN_REJECT_EDITS, VOXT_LEARN_REJECT_PERCENT,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -62,8 +64,8 @@
     caption: 'Importing a file adds new terms and fills gaps in known ones. On Work, it never overwrites a row note you already wrote.',
     captionZh: '导入文件加新词，并补上老词缺的别名或行内备注。在 Work 里，你写过的行内备注不会被覆盖。',
   }, {
-    caption: 'After you paste, Voxt can suggest one word you fixed. Nothing saves by itself: Add saves it as is, Edit changes it first.',
-    captionZh: '粘贴之后，Voxt 会把你改对的一个词变成建议。它不会自己保存：点「添加」原样存，点「编辑」改完再存。',
+    caption: 'After you paste into another app and fix one word, Voxt suggests the term. Nothing saves until a button: Add saves the term only; Edit opens the dialog first.',
+    captionZh: '粘贴进别的应用并改对一个词后，Voxt 会把它变成建议。点按钮前什么都不存：「添加」只存词条；「编辑」先开对话框再存。',
   }, {
     caption: `Scan history sends ${VOXT_LEARN_SCAN_BATCH} unread results at a time to the model Transcribe uses. It suggests names; you still add each one.`,
     captionZh: `「扫描历史」每次把 ${VOXT_LEARN_SCAN_BATCH} 条没读的结果，发给听写用的模型。它只给建议，每个词还要你点「添加」。`,
@@ -96,8 +98,8 @@
     en: 'The active profile is Work. A file comes in with three rows: a known term with a new alias and a row note, a new term, and a row whose term is empty. Import matches each row to the active profile by term, ignoring case. The known term only gains the alias it lacked; its existing row note stays and the file’s row note is ignored. The new term is added, the row with the empty term is skipped, and Sam, who is not in the file, stays unchanged. The note column is the row note; dictionary-wide settings.Dictionary.Notes is a separate field and no import or export touches it.',
     zh: '当前档案是 Work。进来一个文件，三行：一个老词条带着新别名和一条行内备注，一个新词条，一个词条为空的记录。导入按词条把每行对进当前档案，不分大小写。老词条只补它缺的别名；它原来的行内备注留着，文件里的行内备注被忽略。新词条加进来，词条为空的那行跳过；Sam 不在文件里，保持不变。CSV 的 note 列是行内备注；全词典的 settings.Dictionary.Notes 是另一处字段，导入和导出都不碰它。',
   }, {
-    en: `After a Transcribe result is pasted into another app, Voxt can watch that text field for up to ${VOXT_LEARN_WATCH_SECONDS} seconds: the first read comes after ${learnFirstReadSec} seconds, then one read every ${learnPollSec} second, taking ${VOXT_LEARN_READ_PAD} characters on each side of the insertion. A local rule compares the field before and after the fix: the edit distance must be at most ${VOXT_LEARN_MAX_EDIT_PERCENT} percent of the whole pasted result's length, not of the changed term, and the changed piece must be one whole term of up to four words, with numbers and times skipped. It then turns the fixed term into a suggestion, Priya suggested after you replaced the heard Preeya. This road sends nothing to a language model and keeps the text in memory. The suggestion card offers Add, Edit and Ignore. Voxt saves nothing by itself: Add saves a new row with the term only, enabled, no alias and an empty row note; Edit opens the term dialog, where you can change the term, aliases, the row note (Note on the term) and enabled, and saves that row through the same accept path. Neither button touches the dictionary-wide notes.`,
-    zh: `一次识别结果粘贴进别的应用后，Voxt 可以看着那个输入框最多 ${VOXT_LEARN_WATCH_SECONDS} 秒：头一次读取在 ${learnFirstReadSec} 秒后，之后每 ${learnPollSec} 秒读一次，取插入点前后各 ${VOXT_LEARN_READ_PAD} 个字符。一条本地规则比较改前和改后的输入框：改动的编辑距离不能超过整段粘贴文字长度的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%，不是被改词条的长度；改出来的得是一个整词条、最多四个词，数字和时间跳过。这样它才把改对的词变成建议，比如把听错的 Preeya 换成 Priya 后建议 Priya。这条路不把文字发给语言模型，只在内存里放着。建议卡上有「添加」「编辑…」「忽略」。Voxt 不会自己保存：点「添加」新建一行，只存词条、启用，不带别名，行内备注为空；点「编辑」打开词条对话框，可以改词条、别名、行内备注（Note on the term）和启用，再走同一条接受路径保存这一行。两个按钮都不碰全词典备注。`,
+    en: `After you paste a Transcribe result into another app's text field and fix one word, Voxt's watcher can read that field for up to ${VOXT_LEARN_WATCH_SECONDS} seconds: the first read comes ${learnFirstReadSec} seconds after the paste, then one read every ${learnPollSec} second, ${VOXT_LEARN_READ_PAD} UTF-16 units on each side of the insertion. A local rule compares the field before and after the fix: the edits divided by the whole pasted text's length must be at most ${VOXT_LEARN_MAX_EDIT_PERCENT} percent, not divided by the changed word, and the changed piece must be one whole term of up to four words, with numbers and times skipped. In the worked example, ${VOXT_LEARN_EXAMPLE_EDITS} edits out of ${VOXT_LEARN_EXAMPLE_PASTE_CHARS} pasted characters is about ${VOXT_LEARN_EXAMPLE_PERCENT} percent, kept; ${VOXT_LEARN_REJECT_EDITS} edits out of ${VOXT_LEARN_REJECT_PASTE_CHARS} pasted characters is ${VOXT_LEARN_REJECT_PERCENT} percent, dropped as a rewrite. The text stays in memory and no language model is called. The suggestion card shows Priya, heard as Preeya, from your correction, with Add, Edit… and Ignore; nothing is saved until you click a button. Add saves a new row with the term Priya, enabled, no aliases and an empty row note, and removes the suggestion. Edit… opens the term dialog prefilled with Priya, enabled, no aliases and no note; you can change the term, aliases, the row note and enabled, and Save saves that row through the same accept path and removes the suggestion. The two buttons are alternatives: pick one. Neither touches dictionary notes.`,
+    zh: `把识别结果粘贴进别的应用的输入框后，你改对一个词，Voxt 的观察器最多读那个输入框 ${VOXT_LEARN_WATCH_SECONDS} 秒：头一次在粘贴后 ${learnFirstReadSec} 秒，之后每秒读一次，取插入点前后各 ${VOXT_LEARN_READ_PAD} 个 UTF-16 单位。一条本地规则比较改前和改后的输入框：改动次数除以整段粘贴文字的长度不能超过 ${VOXT_LEARN_MAX_EDIT_PERCENT}%，不是除以被改词条的长度；改出来的得是一个整词条、最多四个词，数字和时间跳过。算例里，${VOXT_LEARN_EXAMPLE_EDITS} 次改动 ÷ ${VOXT_LEARN_EXAMPLE_PASTE_CHARS} 个粘贴字符约 ${VOXT_LEARN_EXAMPLE_PERCENT}%，留下；${VOXT_LEARN_REJECT_EDITS} 次改动 ÷ ${VOXT_LEARN_REJECT_PASTE_CHARS} 个粘贴字符是 ${VOXT_LEARN_REJECT_PERCENT}%，当重写丢掉。文字只在内存里，不调用语言模型。建议卡写着 Priya、听成 Preeya、来自你的改正，还有「添加」「编辑…」「忽略」；点按钮前什么都不存。点「添加」新建一行，只有词条 Priya、启用，不带别名、行内备注为空，建议随即移除。点「编辑…」打开词条对话框，预填 Priya、启用、无别名、无行内备注；可以改词条、别名、行内备注和启用，点保存走同一条接受路径存下这一行并移除建议。两个按钮是二选一，都不碰全词典备注。`,
   }, {
     en: `Scan history is the other road. Voxt takes the finished Transcribe results it has not read yet, oldest first, and sends them ${VOXT_LEARN_SCAN_BATCH} at a time to the language model that Transcribe uses, with a fixed prompt that asks for names and terms; each result is cut to its first ${VOXT_LEARN_SCAN_RECORD_CHARS} characters, and the dictionary is never sent. A local filter drops generic words, reference phrases, route and transport numbers, and names the model made up. The kept names become suggestions, not dictionary entries. After a successful batch of ${VOXT_LEARN_SCAN_BATCH}, its ${VOXT_LEARN_SCAN_UNREAD} unread results become ${VOXT_LEARN_SCAN_UNREAD} − ${VOXT_LEARN_SCAN_BATCH} = ${scanUnreadAfter} and the mark moves so the next scan starts after them. Stopping keeps the suggestions already found; at most ${VOXT_LEARN_MAX_PENDING} wait, ${VOXT_LEARN_MAX_DISMISSED} ignored stay hidden for ${VOXT_LEARN_DISMISS_DAYS} days, and a word already in the dictionary as a term or alias is never suggested.`,
     zh: `扫描历史是另一条路。Voxt 取还没读过的识别结果，从最旧的开始，每 ${VOXT_LEARN_SCAN_BATCH} 条一批，发给听写用的那个语言模型，用固定的提示词要它找名字和术语；每条结果只留前 ${VOXT_LEARN_SCAN_RECORD_CHARS} 个字符，词典从不发出去。一条本地规则会丢掉通用词、指代短语、路线和车次航班号，以及模型自己编的名字。留下的名字变成建议，不直接进词典。一批 ${VOXT_LEARN_SCAN_BATCH} 条成功后，没读的 ${VOXT_LEARN_SCAN_UNREAD} 条变成 ${VOXT_LEARN_SCAN_UNREAD} − ${VOXT_LEARN_SCAN_BATCH} = ${scanUnreadAfter} 条，标记前移，下次扫描从它后面开始。中途停止会保留已经找到的建议；最多 ${VOXT_LEARN_MAX_PENDING} 条等待，${VOXT_LEARN_MAX_DISMISSED} 条忽略的记录保留 ${VOXT_LEARN_DISMISS_DAYS} 天，词典里已有的词条或别名不会再被建议。`,
@@ -120,9 +122,9 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [310, 324, 324, 320, 319, 620, 700, 720, 680, 760, 620] : [440, 500, 452, 450, 520, 452, 500, 520, 480, 520, 520])[step]);
+  const H = $derived((phone ? [310, 324, 324, 320, 319, 620, 700, 720, 324, 760, 620] : [440, 500, 452, 450, 520, 452, 500, 520, 500, 520, 520])[step]);
 
-  const PHASE_COUNTS = [6, 5, 3, 5, 3, 3, 5, 5, 5, 5, 4];
+  const PHASE_COUNTS = [6, 5, 3, 5, 3, 3, 5, 5, 6, 5, 4];
   const PHASE_MS = 800;
   const REST_MS = 2400;
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
@@ -134,7 +136,7 @@
     [{ x: 20, y: 62, w: 260, h: 120 }, { x: 20, y: 212, w: 260, h: 96 }, { x: 20, y: 330, w: 260, h: 70 }],
     [{ x: 20, y: 72, w: 260, h: 140 }, { x: 20, y: 372, w: 260, h: 150 }, { x: 20, y: 232, w: 260, h: 120 }, { x: 20, y: 372, w: 260, h: 150 }, { x: 20, y: 540, w: 260, h: 80 }],
     [{ x: 20, y: 62, w: 260, h: 280 }, { x: 28, y: 100, w: 244, h: 58 }, { x: 28, y: 388, w: 244, h: 76 }, { x: 28, y: 470, w: 244, h: 80 }, { x: 20, y: 568, w: 260, h: 72 }],
-    [{ x: 20, y: 62, w: 260, h: 48 }, { x: 20, y: 120, w: 260, h: 48 }, { x: 20, y: 182, w: 260, h: 84 }, { x: 20, y: 280, w: 260, h: 134 }, { x: 20, y: 426, w: 260, h: 214 }],
+    [{ x: 17, y: 21, w: 266, h: 16 }, { x: 17, y: 21, w: 266, h: 16 }, { x: 17, y: 87, w: 266, h: 52 }, { x: 17, y: 149, w: 266, h: 55 }, { x: 17, y: 212, w: 266, h: 24 }, { x: 17, y: 246, w: 266, h: 36 }],
     [{ x: 20, y: 62, w: 260, h: 110 }, { x: 20, y: 190, w: 260, h: 96 }, { x: 20, y: 300, w: 260, h: 110 }, { x: 20, y: 420, w: 260, h: 96 }, { x: 20, y: 530, w: 260, h: 150 }],
     [{ x: 20, y: 80, w: 260, h: 66 }, { x: 20, y: 160, w: 260, h: 66 }, { x: 20, y: 240, w: 260, h: 66 }, { x: 20, y: 320, w: 260, h: 66 }],
   ] : [
@@ -146,7 +148,7 @@
     [{ x: 20, y: 72, w: 240, h: 140 }, { x: 324, y: 72, w: 376, h: 140 }, { x: 20, y: 240, w: 680, h: 90 }],
     [{ x: 20, y: 72, w: 300, h: 150 }, { x: 400, y: 72, w: 300, h: 292 }, { x: 20, y: 250, w: 300, h: 132 }, { x: 400, y: 72, w: 300, h: 292 }, { x: 20, y: 400, w: 680, h: 60 }],
     [{ x: 20, y: 66, w: 320, h: 316 }, { x: 28, y: 126, w: 304, h: 60 }, { x: 368, y: 108, w: 324, h: 70 }, { x: 368, y: 188, w: 324, h: 106 }, { x: 20, y: 398, w: 680, h: 64 }],
-    [{ x: 20, y: 72, w: 320, h: 54 }, { x: 20, y: 154, w: 320, h: 54 }, { x: 20, y: 236, w: 320, h: 84 }, { x: 384, y: 66, w: 316, h: 120 }, { x: 384, y: 206, w: 316, h: 238 }],
+    [{ x: 23, y: 83, w: 206, h: 38 }, { x: 23, y: 135, w: 206, h: 38 }, { x: 247, y: 61, w: 222, h: 204 }, { x: 487, y: 61, w: 210, h: 170 }, { x: 23, y: 323, w: 324, h: 122 }, { x: 373, y: 323, w: 324, h: 122 }],
     [{ x: 20, y: 64, w: 680, h: 96 }, { x: 20, y: 176, w: 210, h: 88 }, { x: 270, y: 176, w: 190, h: 88 }, { x: 500, y: 176, w: 200, h: 88 }, { x: 20, y: 300, w: 680, h: 120 }],
     [{ x: 20, y: 80, w: 510, h: 52 }, { x: 20, y: 146, w: 510, h: 52 }, { x: 20, y: 212, w: 510, h: 52 }, { x: 20, y: 278, w: 510, h: 52 }],
   ])[s];
@@ -914,90 +916,127 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dict.Import() · Merge() keeps a row note', 'dict.Import() · Merge() 保留行内备注') : t('Source: dict.Import() · Merge() fills a gap and keeps an existing row note; dictionary notes are not imported', '出处：dict.Import() · Merge() 补缺口、保留已有行内备注；全词典备注不导入')}</text>
 
       {:else if step === 8}
-        <text x="20" y="22" class="tag strong">{t('A WORD YOU FIXED BY HAND', '你手动改对的一个词')}</text>
-        <text x="20" y="44" class="tag">{t('You paste, then fix one word. Voxt can remember it.', '你先粘贴，再改对一个词。Voxt 可以记住它。')}</text>
+        <text x={phone ? 14 : 20} y={phone ? 12 : 22} class="tag strong">{t('A WORD YOU FIXED BY HAND', '你手动改对的一个词')}</text>
         {#if phone}
-          <text x="20" y="58" class="tag">{t('before you fix', '你改之前')}</text>
-          <rect x="20" y="62" width="260" height="48" rx="8" fill="var(--faint)" />
-          <text x="34" y="94" class="tag strong">call <tspan fill="var(--gen)">{VOXT_DICT_ALIAS}</tspan>.</text>
-          <text x="20" y="116" class="tag">{t('after your fix', '你改之后')}</text>
-          <rect x="20" y="120" width="260" height="48" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <rect data-field-before x="14" y="18" width="272" height="22" rx="7" fill="var(--faint)" stroke="var(--line)" />
+          <text x="22" y="32" class="tag strong">{t('other app:', '别的应用：')} call <tspan fill="var(--gen)">{VOXT_DICT_ALIAS}</tspan>. →</text>
           {#if phase >= 1}
-            <text x="34" y="152" class="tag strong">call <tspan fill="var(--accent)" font-weight="600">{VOXT_LEARN_SUGGESTED_TERM}</tspan>.</text>
+            <text x="144" y="32" class="tag strong">call <tspan fill="var(--accent)" font-weight="600">{VOXT_LEARN_SUGGESTED_TERM}</tspan>.</text>
           {:else}
-            <text x="34" y="152" class="detail">{t('waiting for your fix', '等你改')}</text>
+            <text x="144" y="32" class="tag" fill="var(--muted)">{t('waiting', '等你改')}</text>
           {/if}
-          <rect x="20" y="182" width="260" height="84" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="34" y="206" class="rowlabel">{t('watcher', '观察')}</text>
-          <text x="34" y="230" class="detail">{t(`up to ${VOXT_LEARN_WATCH_SECONDS} s · first read ${learnFirstReadSec} s`, `最多 ${VOXT_LEARN_WATCH_SECONDS} 秒 · 头一次 ${learnFirstReadSec} 秒`)}</text>
-          <text x="34" y="252" class="detail">{t(`then every ${learnPollSec} s · ±${VOXT_LEARN_READ_PAD} characters`, `之后每 ${learnPollSec} 秒一次 · 前后各 ${VOXT_LEARN_READ_PAD} 个字符`)}</text>
-          <rect x="20" y="280" width="260" height="134" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="34" y="304" class="rowlabel">{t('local rules, no model', '本地规则，不用模型')}</text>
-          <text x="34" y="330" class="detail">{t('one whole term, up to 4 words', '一个整词条，最多 4 个词')}</text>
-          <text x="34" y="352" class="detail">{t(`edits ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}% of the paste`, `改动不超过这段话的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%`)}</text>
-          <text x="34" y="374" class="detail">{t('numbers and times skipped', '数字和时间跳过')}</text>
-          <text x="34" y="396" class="detail">{t('text stays on this Mac', '文字不出这台 Mac')}</text>
-          <rect x="20" y="426" width="260" height="214" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="34" y="452" class="rowlabel">{t('SUGGESTION', '建议')}</text>
+          <rect data-watcher x="14" y="44" width="272" height="36" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="22" y="56" class="tag">{t(`watcher: that app's field · up to ${VOXT_LEARN_WATCH_SECONDS} s`, `观察器：看那个应用的输入框 · 最多 ${VOXT_LEARN_WATCH_SECONDS} 秒`)}</text>
+          <text x="22" y="69" class="tag">{t(`${learnFirstReadSec} s first, then ${learnPollSec} s · ±${VOXT_LEARN_READ_PAD} UTF-16 units`, `头一次 ${learnFirstReadSec} 秒，之后 ${learnPollSec} 秒 · ±${VOXT_LEARN_READ_PAD} 个 UTF-16 单位`)}</text>
+          <rect data-rules x="14" y="84" width="272" height="58" rx="7" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+          <text x="22" y="96" class="tag strong">{t(`edits ÷ whole pasted text ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}% · no model`, `改动次数 ÷ 整段粘贴字数 ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}% · 不用模型`)}</text>
+          {#if phase >= 2}
+            <text x="22" y="109" class="tag" data-rule-keep>{t(`${VOXT_LEARN_EXAMPLE_EDITS} ÷ ${VOXT_LEARN_EXAMPLE_PASTE_CHARS} ≈ ${VOXT_LEARN_EXAMPLE_PERCENT}% ✓ kept`, `${VOXT_LEARN_EXAMPLE_EDITS} ÷ ${VOXT_LEARN_EXAMPLE_PASTE_CHARS} ≈ ${VOXT_LEARN_EXAMPLE_PERCENT}% ✓ 留下`)}</text>
+            <text x="22" y="122" class="tag" data-rule-reject>{t(`${VOXT_LEARN_REJECT_EDITS} ÷ ${VOXT_LEARN_REJECT_PASTE_CHARS} = ${VOXT_LEARN_REJECT_PERCENT}% > ${VOXT_LEARN_MAX_EDIT_PERCENT}% ✗ dropped`, `${VOXT_LEARN_REJECT_EDITS} ÷ ${VOXT_LEARN_REJECT_PASTE_CHARS} = ${VOXT_LEARN_REJECT_PERCENT}% > ${VOXT_LEARN_MAX_EDIT_PERCENT}% ✗ 丢掉`)}</text>
+          {:else}
+            <text x="22" y="109" class="tag" fill="var(--muted)">{t('waits for your fix', '等你改')}</text>
+          {/if}
+          <text x="22" y="135" class="tag">{t('one term ≤ 4 words · numbers skipped', '一个整词条 ≤ 4 个词 · 数字跳过')}</text>
+          <rect data-suggestion x="14" y="146" width="272" height="61" rx="8" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2 : 1} />
+          <text x="22" y="158" class="rowlabel">{t('suggestion', '建议')}</text>
           {#if phase >= 3}
-            <text x="34" y="484" class="tag strong" fill="var(--accent)">{VOXT_LEARN_SUGGESTED_TERM}</text>
-            <text x="34" y="510" class="detail">{t('heard as: ', '听成：')}{VOXT_LEARN_SUGGESTED_HEARD}</text>
-            <text x="34" y="532" class="detail">{t('from your correction', '来自你的改正')}</text>
+            <text x="22" y="172" class="tag strong"><tspan fill="var(--accent)">{VOXT_LEARN_SUGGESTED_TERM}</tspan> · {t('heard as: ', '听成：')}{VOXT_LEARN_SUGGESTED_HEARD} · {t('from your correction', '来自你的改正')}</text>
+            <rect x="22" y="176" width="78" height="15" rx="5" fill={phase === 4 ? 'var(--accent)' : 'var(--bg)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="61" y="187" text-anchor="middle" class="tag" class:onbox={phase === 4}>{t('Add', '添加')}</text>
+            <rect x="106" y="176" width="84" height="15" rx="5" fill={phase === 5 ? 'var(--accent)' : 'var(--bg)'} stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="148" y="187" text-anchor="middle" class="tag" class:onbox={phase === 5}>{t('Edit…', '编辑…')}</text>
+            <rect x="196" y="176" width="80" height="15" rx="5" fill="var(--bg)" stroke="var(--line)" />
+            <text x="236" y="187" text-anchor="middle" class="tag">{t('Ignore', '忽略')}</text>
+            <text x="22" y="202" class="tag" fill="var(--muted)">{t('nothing saved until a button', '点按钮前什么都不存')}</text>
           {:else}
-            <text x="34" y="510" class="detail">{t('nothing yet', '还没有')}</text>
+            <text x="22" y="172" class="tag" fill="var(--muted)">{t('nothing yet', '还没有')}</text>
           {/if}
+          <rect data-add-card x="14" y="209" width="272" height="30" rx="7" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 ? 2 : 1} />
+          <text x="22" y="221" class="tag strong">{t('ADD · saves a new row, no dialog', '「添加」· 直接存新行，不开对话框')}</text>
           {#if phase >= 4}
-            <rect x="34" y="548" width="70" height="28" rx="6" fill="var(--accent)" />
-            <text x="69" y="567" text-anchor="middle" class="tag onbox">{t('Add', '添加')}</text>
-            <rect x="114" y="548" width="70" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
-            <text x="149" y="567" text-anchor="middle" class="tag">{t('Edit…', '编辑…')}</text>
-            <rect x="194" y="548" width="70" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
-            <text x="229" y="567" text-anchor="middle" class="tag">{t('Ignore', '忽略')}</text>
+            <text x="22" y="234" class="tag" data-add-row>{t(`term ${VOXT_LEARN_SUGGESTED_TERM} · enabled ✓ · aliases — · note —`, `词条 ${VOXT_LEARN_SUGGESTED_TERM} · 启用 ✓ · 别名 — · 备注 —`)}</text>
+          {:else}
+            <text x="22" y="234" class="tag" fill="var(--muted)">{t('click Add to save it as is', '点「添加」原样存')}</text>
           {/if}
-          <text x="34" y="600" class="detail">{t('Add: term only, no alias, no row note', '「添加」：只存词条，不带别名和行内备注')}</text>
-          <text x="34" y="622" class="detail">{t('Edit opens the row dialog, then saves', '「编辑」打开词条对话框，改完再存')}</text>
+          <rect data-edit-card x="14" y="243" width="272" height="42" rx="7" fill="var(--bg)" stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} />
+          {#if phase >= 5}
+            <text x="22" y="255" class="tag" data-edit-start>{t(`EDIT… · dialog: ${VOXT_LEARN_SUGGESTED_TERM} · enabled ✓ · aliases — · note —`, `「编辑…」· 对话框：${VOXT_LEARN_SUGGESTED_TERM} · 启用 ✓ · 别名 — · 备注 —`)}</text>
+            <text x="22" y="268" class="tag">{t(`you change: alias ${VOXT_DICT_ALIAS} · note ${VOXT_DICT_ROW_NOTE}`, `你改：别名 ${VOXT_DICT_ALIAS} · 备注 在设计团队里`)}</text>
+            <text x="22" y="281" class="tag strong" data-edit-row>{t(`row: ${VOXT_LEARN_SUGGESTED_TERM} · ${VOXT_DICT_ALIAS} · ${VOXT_DICT_ROW_NOTE} · ✓`, `存下：${VOXT_LEARN_SUGGESTED_TERM} · ${VOXT_DICT_ALIAS} · 在设计团队里 · ✓`)}</text>
+          {:else}
+            <text x="22" y="255" class="tag strong">{t('EDIT… · opens the term dialog first', '「编辑…」· 先打开词条对话框')}</text>
+            <text x="22" y="268" class="tag" fill="var(--muted)">{t('click Edit… to change fields first', '点「编辑…」先改字段再存')}</text>
+          {/if}
         {:else}
-          <text x="20" y="66" class="tag">{t('before you fix', '你改之前')}</text>
-          <rect x="20" y="72" width="320" height="54" rx="8" fill="var(--faint)" />
-          <text x="34" y="104" class="tag strong">call <tspan fill="var(--gen)">{VOXT_DICT_ALIAS}</tspan>.</text>
-          <text x="20" y="148" class="tag">{t('after your fix', '你改之后')}</text>
-          <rect x="20" y="154" width="320" height="54" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="20" y="44" class="tag">{t("You paste into another app's text field, then fix one word there. Voxt can remember it.", '你把识别结果粘贴进别的应用的输入框，在那里改对一个词。Voxt 可以记住它。')}</text>
+          <text x="20" y="72" class="rowlabel">{t("the other app's text field", '别的应用的输入框')}</text>
+          <rect data-field-before x="20" y="80" width="212" height="44" rx="8" fill="var(--faint)" stroke="var(--line)" />
+          <text x="32" y="96" class="tag">{t('before you fix', '你改之前')}</text>
+          <text x="32" y="114" class="tag strong">call <tspan fill="var(--gen)">{VOXT_DICT_ALIAS}</tspan>.</text>
+          <rect data-field-after x="20" y="132" width="212" height="44" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="32" y="148" class="tag">{t('after you fix', '你改之后')}</text>
           {#if phase >= 1}
-            <text x="34" y="186" class="tag strong">call <tspan fill="var(--accent)" font-weight="600">{VOXT_LEARN_SUGGESTED_TERM}</tspan>.</text>
+            <text x="32" y="166" class="tag strong">call <tspan fill="var(--accent)" font-weight="600">{VOXT_LEARN_SUGGESTED_TERM}</tspan>.</text>
           {:else}
-            <text x="34" y="186" class="detail">{t('waiting for your fix', '等你改')}</text>
+            <text x="32" y="166" class="tag" fill="var(--muted)">{t('waiting for your fix', '等你改')}</text>
           {/if}
-          <rect x="20" y="236" width="320" height="84" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="34" y="262" class="rowlabel">{t('watcher', '观察')}</text>
-          <text x="34" y="286" class="detail">{t(`up to ${VOXT_LEARN_WATCH_SECONDS} s · first read ${learnFirstReadSec} s · then every ${learnPollSec} s`, `最多 ${VOXT_LEARN_WATCH_SECONDS} 秒 · 头一次 ${learnFirstReadSec} 秒 · 之后每 ${learnPollSec} 秒一次`)}</text>
-          <text x="34" y="308" class="detail">{t(`reads ±${VOXT_LEARN_READ_PAD} characters around the cursor`, `读光标前后各 ${VOXT_LEARN_READ_PAD} 个字符`)}</text>
-          <rect x="384" y="66" width="316" height="120" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="398" y="92" class="rowlabel">{t('local rules, no model', '本地规则，不用模型')}</text>
-          <text x="398" y="118" class="detail">{t('one whole term, up to 4 words', '一个整词条，最多 4 个词')}</text>
-          <text x="398" y="140" class="detail">{t(`edits ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}% of the paste`, `改动不超过这段话的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%`)}</text>
-          <text x="398" y="162" class="detail">{t('numbers and times skipped', '数字和时间跳过')}</text>
-          <text x="398" y="184" class="detail">{t('text stays on this Mac', '文字不出这台 Mac')}</text>
-          <rect x="384" y="206" width="316" height="238" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="398" y="232" class="rowlabel">{t('SUGGESTION', '建议')}</text>
+          <rect data-watcher x="20" y="188" width="212" height="112" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="32" y="208" class="rowlabel">{t('watcher', '观察器')}</text>
+          <text x="32" y="228" class="tag">{t("watches the other app's field", '读别的应用的那个输入框')}</text>
+          <text x="32" y="246" class="tag">{t(`up to ${VOXT_LEARN_WATCH_SECONDS} s · first read ${learnFirstReadSec} s`, `最多 ${VOXT_LEARN_WATCH_SECONDS} 秒 · 头一次 ${learnFirstReadSec} 秒`)}</text>
+          <text x="32" y="264" class="tag">{t(`then every ${learnPollSec} s after that`, `之后每 ${learnPollSec} 秒读一次`)}</text>
+          <text x="32" y="282" class="tag">{t(`reads ±${VOXT_LEARN_READ_PAD} UTF-16 units each side`, `读插入点前后各 ${VOXT_LEARN_READ_PAD} 个 UTF-16 单位`)}</text>
+          <rect data-rules x="244" y="58" width="228" height="210" rx="8" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+          <text x="256" y="80" class="rowlabel">{t('local rules, no model', '本地规则，不用模型')}</text>
+          <text x="256" y="104" class="tag">{t('one whole term · up to 4 words', '一个整词条 · 最多 4 个词')}</text>
+          <text x="256" y="126" class="tag strong">{t(`edits ÷ whole pasted text ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}%`, `改动次数 ÷ 整段粘贴字数 ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}%`)}</text>
+          <text x="256" y="154" class="tag strong">{t('WORKED · edits ÷ pasted chars', '算例 · 改动次数 ÷ 粘贴字数')}</text>
+          {#if phase >= 2}
+            <text x="256" y="176" class="tag" data-rule-keep>{t(`${VOXT_LEARN_EXAMPLE_EDITS} ÷ ${VOXT_LEARN_EXAMPLE_PASTE_CHARS} ≈ ${VOXT_LEARN_EXAMPLE_PERCENT}% ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}% ✓ kept`, `${VOXT_LEARN_EXAMPLE_EDITS} ÷ ${VOXT_LEARN_EXAMPLE_PASTE_CHARS} ≈ ${VOXT_LEARN_EXAMPLE_PERCENT}% ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}% ✓ 留下`)}</text>
+            <text x="256" y="196" class="tag" data-rule-reject>{t(`${VOXT_LEARN_REJECT_EDITS} ÷ ${VOXT_LEARN_REJECT_PASTE_CHARS} = ${VOXT_LEARN_REJECT_PERCENT}% > ${VOXT_LEARN_MAX_EDIT_PERCENT}% ✗ dropped`, `${VOXT_LEARN_REJECT_EDITS} ÷ ${VOXT_LEARN_REJECT_PASTE_CHARS} = ${VOXT_LEARN_REJECT_PERCENT}% > ${VOXT_LEARN_MAX_EDIT_PERCENT}% ✗ 丢掉`)}</text>
+          {:else}
+            <text x="256" y="176" class="tag" fill="var(--muted)">{t('waits for your fix', '等你改')}</text>
+          {/if}
+          <text x="256" y="222" class="tag">{t('numbers and times skipped', '数字和时间跳过')}</text>
+          <rect data-suggestion x="484" y="58" width="216" height="176" rx="8" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2 : 1} />
+          <text x="496" y="80" class="rowlabel">{t('suggestion', '建议')}</text>
           {#if phase >= 3}
-            <text x="398" y="264" class="tag strong" fill="var(--accent)">{VOXT_LEARN_SUGGESTED_TERM}</text>
-            <text x="398" y="290" class="detail">{t('heard as: ', '听成：')}{VOXT_LEARN_SUGGESTED_HEARD}</text>
-            <text x="398" y="312" class="detail">{t('from your correction', '来自你的改正')}</text>
+            <text x="496" y="106" class="tag strong" fill="var(--accent)">{VOXT_LEARN_SUGGESTED_TERM}</text>
+            <text x="496" y="126" class="detail">{t('heard as: ', '听成：')}{VOXT_LEARN_SUGGESTED_HEARD}</text>
+            <text x="496" y="146" class="detail">{t('from your correction', '来自你的改正')}</text>
+            <rect x="496" y="156" width="58" height="24" rx="6" fill={phase === 4 ? 'var(--accent)' : 'var(--bg)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="525" y="172" text-anchor="middle" class="tag" class:onbox={phase === 4}>{t('Add', '添加')}</text>
+            <rect x="560" y="156" width="64" height="24" rx="6" fill={phase === 5 ? 'var(--accent)' : 'var(--bg)'} stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="592" y="172" text-anchor="middle" class="tag" class:onbox={phase === 5}>{t('Edit…', '编辑…')}</text>
+            <rect x="630" y="156" width="58" height="24" rx="6" fill="var(--bg)" stroke="var(--line)" />
+            <text x="659" y="172" text-anchor="middle" class="tag">{t('Ignore', '忽略')}</text>
+            <text x="496" y="198" class="tag" fill="var(--muted)">{t('nothing saved until a button', '点按钮前什么都不存')}</text>
           {:else}
-            <text x="398" y="290" class="detail">{t('nothing yet', '还没有')}</text>
+            <text x="496" y="106" class="detail" fill="var(--muted)">{t('nothing yet', '还没有')}</text>
           {/if}
+          <rect data-add-card x="20" y="320" width="330" height="128" rx="10" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 ? 2 : 1} />
+          <text x="34" y="344" class="tag strong">{t('ADD · saves a new row, no dialog', '「添加」· 直接存新行，不开对话框')}</text>
           {#if phase >= 4}
-            <rect x="398" y="326" width="84" height="28" rx="6" fill="var(--accent)" />
-            <text x="440" y="345" text-anchor="middle" class="tag onbox">{t('Add', '添加')}</text>
-            <rect x="490" y="326" width="84" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
-            <text x="532" y="345" text-anchor="middle" class="tag">{t('Edit…', '编辑…')}</text>
-            <rect x="582" y="326" width="104" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
-            <text x="634" y="345" text-anchor="middle" class="tag">{t('Ignore', '忽略')}</text>
+            <rect x="34" y="356" width="302" height="56" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="46" y="378" class="tag strong">{t(`term ${VOXT_LEARN_SUGGESTED_TERM} · enabled ✓`, `词条 ${VOXT_LEARN_SUGGESTED_TERM} · 启用 ✓`)}</text>
+            <text x="46" y="398" class="tag" data-add-row>{t('aliases — · row note —', '别名 — · 行内备注 —')}</text>
+            <text x="34" y="432" class="detail">{t('suggestion removed · one row saved', '建议移除 · 存下一行')}</text>
+          {:else}
+            <text x="34" y="384" class="detail" fill="var(--muted)">{t('click Add to save it as is', '点「添加」原样存')}</text>
           {/if}
-          <text x="398" y="390" class="detail">{t('Add saves the term only: no alias, no row note', '「添加」只存词条：不带别名和行内备注')}</text>
-          <text x="398" y="412" class="detail">{t('Edit opens the row dialog, then saves it', '「编辑」打开词条对话框，改完再存')}</text>
+          <rect data-edit-card x="370" y="320" width="330" height="128" rx="10" fill="var(--bg)" stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} />
+          <text x="384" y="344" class="tag strong">{t('EDIT… · opens the term dialog first', '「编辑…」· 先打开词条对话框')}</text>
+          {#if phase >= 5}
+            <rect x="384" y="356" width="302" height="68" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="396" y="374" class="tag" data-edit-start>{t(`dialog starts: ${VOXT_LEARN_SUGGESTED_TERM} · enabled ✓ · no alias, no note`, `对话框预填：${VOXT_LEARN_SUGGESTED_TERM} · 启用 ✓ · 无别名、无行内备注`)}</text>
+            <text x="396" y="392" class="tag">{t(`you change: alias ${VOXT_DICT_ALIAS} · note ${VOXT_DICT_ROW_NOTE}`, `你改：别名 ${VOXT_DICT_ALIAS} · 备注 在设计团队里`)}</text>
+            <text x="396" y="410" class="tag strong" data-edit-row>{t(`row: ${VOXT_LEARN_SUGGESTED_TERM} · alias ${VOXT_DICT_ALIAS} · note ${VOXT_DICT_ROW_NOTE} · ✓`, `存下这一行：${VOXT_LEARN_SUGGESTED_TERM} · 别名 ${VOXT_DICT_ALIAS} · 备注 在设计团队里 · ✓`)}</text>
+            <text x="384" y="440" class="detail">{t('suggestion removed · same accept path', '建议移除 · 同一条接受路径')}</text>
+          {:else}
+            <text x="384" y="384" class="detail" fill="var(--muted)">{t('click Edit… to change fields first', '点「编辑…」先改字段再存')}</text>
+          {/if}
         {/if}
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('internal/learn · Add: term only, no alias or row note', 'internal/learn · 「添加」只存词条，不带别名或行内备注') : t('Source: internal/learn/watch.go, propose.go, book.go · Add saves the term alone, no alias, no row note', '出处：internal/learn/watch.go、propose.go、book.go · 「添加」只存词条，不带别名、不带行内备注')}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('both drop the suggestion · dictionary notes untouched', '两个都把建议移除 · 全词典备注不动') : t('Source: internal/learn/watch.go, propose.go, learn.go · both buttons drop the suggestion; dictionary notes untouched', '出处：internal/learn/watch.go、propose.go、learn.go · 两个按钮都移除建议；全词典备注不动')}</text>
 
       {:else if step === 9}
         <text x="20" y="22" class="tag strong">{t('SCAN HISTORY', '扫描历史')}</text>
@@ -1123,7 +1162,7 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('recording → history: next chapter', '录音 → 历史：下一章') : t('The recording and its history are next. Source: session/cleanup.go spoken()', '接下来看录音和历史。出处：session/cleanup.go spoken()')}</text>
       {/if}
       {#if focus}
-        <rect class="motion-focus" class:instant={step === 4} x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
+        <rect class="motion-focus" class:instant={step === 4 || step === 8} x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
       <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? H - 30 : 20} />
     </svg>
