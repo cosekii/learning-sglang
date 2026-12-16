@@ -62,7 +62,7 @@ const inspect = `(() => {
     documentHeight: document.documentElement.scrollHeight,
     innerHeight,
     layout: Object.fromEntries(['before-prefix', 'before-cut', 'before-previous-new', 'after-prefix', 'after-shifted', 'after-free'].map((name) => [name, Number(svg.querySelector('[data-' + name + ']')?.getAttribute('width') || 0)])),
-    afterTokens: [...svg.querySelectorAll('[data-after-token]')].map((el) => ({ id: el.getAttribute('data-after-token'), position: Number(el.getAttribute('data-position')) })),
+    afterTokens: [...svg.querySelectorAll('[data-after-token]')].map((el) => ({ id: el.getAttribute('data-after-token'), position: Number(el.getAttribute('data-position')), stroke: el.querySelector('rect')?.getAttribute('stroke') || '' })),
     toolPosition: svg.querySelector('[data-tool-position]')?.textContent.trim() || '',
     movingSuffix: (() => { const el = svg.querySelector('[data-moving-suffix]'); return el ? { x: Number(el.getAttribute('x')), y: Number(el.getAttribute('y')), width: Number(el.getAttribute('width')), position: el.getAttribute('data-position') } : null; })(),
     movingKey: (() => { const el = svg.querySelector('[data-moving-key]'); return el ? { transform: el.getAttribute('transform'), position: el.getAttribute('data-key-position'), text: el.textContent.replace(/\\s+/g, ' ').trim() } : null; })(),
@@ -125,6 +125,7 @@ function mechanismProblems(step, phase, state) {
   } else if (step === 4) {
     need(text.includes('token ID') && text.includes('position'), 'card content versus position');
     need(text.includes('CUT_OLD'), 'removed-region identity');
+    for (const id of ['SYS', 'A']) need(state.afterTokens.find((token) => token.id === id)?.stroke === 'var(--accent)', `${id} keeps the unmoved blue stroke`);
     if (phase >= 3) {
       need(state.afterTokens.find((token) => token.id === 'tool')?.position === 2, 'tool moves to p2');
       need(state.afterTokens.find((token) => token.id === 'answer')?.position === 3, 'answer moves to p3');
@@ -150,6 +151,7 @@ function mechanismProblems(step, phase, state) {
       need(text.includes('p2 request') && text.includes('slot 17') && text.includes('K_tool(p4)') && text.includes('MISMATCH'), 'p2 request reads a p4 cache slot');
       need(text.includes('slot 99'), 'moving storage does not repair position');
       need(text.includes('11,250'), 'final average');
+      need((text.includes('Chapter closes') || text.includes('Close:') || text.includes('本章收尾')) && text.includes('KV'), 'same closing statement on phone and desktop');
     }
   }
   return problems;

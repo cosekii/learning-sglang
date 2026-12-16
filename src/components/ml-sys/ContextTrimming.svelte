@@ -65,7 +65,7 @@
     foot: 'Chapter closes · constructed token account; other KV storage layouts and latency are not covered.',
     footZh: '本章收尾 · 构造 token 账；不展开其他 KV 存储布局和耗时。',
     mobileFoot: 'Chapter closes · no storage layouts or timing.', mobileFootZh: '本章收尾 · 不讲存储布局和耗时。',
-    phaseCount: 4, desktopH: 700, phoneH: 270,
+    phaseCount: 4, desktopH: 700, phoneH: 278,
   }];
   let step = $state(0);
   $effect(() => {
@@ -320,7 +320,7 @@
             {@const afterIndex = token.removed ? index : phase >= movePhase ? shiftedIndex(index) : index}
             {#if !token.removed || phase < 1}
               <g data-after-token={token.id} data-position={afterIndex}>
-                <rect x={tokenX(afterIndex)} y="172" width={tokenWidth} height="28" rx="4" fill={token.removed ? 'var(--bg)' : movePhase > 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={token.removed ? 'var(--muted)' : movePhase > 0 ? 'var(--gen)' : 'var(--gen)'} />
+                <rect x={tokenX(afterIndex)} y="172" width={tokenWidth} height="28" rx="4" fill={token.removed ? 'var(--bg)' : movePhase > 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={token.removed ? 'var(--muted)' : movePhase > 0 ? 'var(--gen)' : 'var(--accent)'} />
                 <text x={tokenX(afterIndex) + tokenWidth / 2} y="190" text-anchor="middle" class="tiny">{token.id}</text>
                 <text x={tokenX(afterIndex) + tokenWidth / 2} y="210" text-anchor="middle" class="tiny">p{afterIndex}</text>
               </g>
@@ -442,10 +442,11 @@
           <text x="18" y="164" class="tiny">264,000 {t('shifted', '移动')} + 96,000 {t('new', '新增')} = 360,000</text>
           <text data-final-ratio x="18" y="180" class="tiny" opacity={phase >= 3 ? 1 : 0}>360,000 ÷ 32 = 11,250 · 3.75×</text>
           <g opacity={phase >= 3 ? 1 : 0}>
-            <text x="18" y="202" class="tiny">{t('storage address = byte location', '存储地址 = 字节存放处')}</text>
-            <text x="18" y="216" class="tiny">{t('token position = p for RoPE', 'token position = RoPE 的 p')}</text>
-            <text data-storage-mismatch x="18" y="232" class="tiny">p2 request → slot 17 [K_tool(p4) + V_tool]</text>
-            <text x="18" y="246" class="tiny">MISMATCH · slot 99: K_tool(p4) {t('still wrong', '仍然错误')}</text>
+            <text x="18" y="194" class="tiny">{t('storage address = byte location', '存储地址 = 字节存放处')}</text>
+            <text x="18" y="208" class="tiny">{t('token position = p for RoPE', 'token position = RoPE 的 p')}</text>
+            <text data-storage-mismatch x="18" y="224" class="tiny">p2 request → slot 17 [K_tool(p4) + V_tool]</text>
+            <text x="18" y="238" class="tiny">MISMATCH · slot 99: K_tool(p4) {t('still wrong', '仍然错误')}</text>
+            <text x="18" y="252" class="tiny strong">{t('Close: only the shifted suffix needs new KV', '本章收尾 · 只有移动后缀需要新 KV')}</text>
           </g>
         {:else}
           <text x="30" y="58" class="label">{t('cache = KV saved from earlier computation', 'cache = 先前计算后保存的 KV')}</text>

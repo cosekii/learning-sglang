@@ -1,5 +1,16 @@
 # 第 34 章评分卡
 
+## 2026-12-16 手机颜色与章末收尾跟进（待协调固定复审）
+
+- Step 4 手机 AFTER 的 SYS／A 已恢复蓝色 `var(--accent)` 描边。Step 6 手机以 H=278 同时保留完整存储地址／token position 定义和 `Close: only the shifted suffix needs new KV`；中文有对应句。原报告的 Step 1 caption 口径已纠正为仍保留 3.75 倍总结。
+- 定向审计新增实际 `stroke` 与章末结论断言。`.bot/out/ml199-followup-s14/` 和 `ml199-followup-s56/` 合计 **166 stage＋24 deep states，failures=[]**；手机 controls 最大底边 **842.28125 < 844**。build 137、双跑 transcript 同 SHA、readability／deep／zh／英中 mobile 全过。
+- general reviewer scoped **GO**：Step 4／6 均易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。finding 保持开放；PNG 目检和真实儿童冷读未运行。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4 | 12 | 蓝色卡没有移动，橙色卡向左移，颜色与图例一致。 | 24 | 0 | 0 |
+| 6 | 12 | 没移动的 token 复用 KV，移动后缀需要新 KV；手机也显示这条收尾。 | 24 | 0 | 0 |
+
 ## 2026-12-16 ML-199／200／201／203／204／205 全章返工（待协调固定复审）
 
 - **范围**：接续 `2bc91bda`、`64c9d0ac`、`cddd0024`、`b1184158`，修完六步的定义顺序、区域身份、RoPE 算例、存储地址和章节标题。冷审后补了 Step 1 手机标题与图例、Step 3 同一块后缀的移动、Step 5 固定 query 与同一个 key 的移动，并压缩 Steps 3–6 的手机布局。

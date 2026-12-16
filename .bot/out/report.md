@@ -1,3 +1,10 @@
+## lane k2 · 2026-12-16 · Ch.34 手机颜色、收尾与报告口径跟进
+
+- **三项修正**：Step 4 手机 AFTER 的 SYS／A 恢复 `stroke='var(--accent)'`，与 `blue = unmoved` 一致；Step 6 手机用 H=278 保留完整的 `storage address = byte location`、`token position = p for RoPE` 和常规文本 `Close: only the shifted suffix needs new KV`；原报告已改成 caption 仍保留 3.75 倍总结，只是不再提前使用 prefill。
+- **回归断言**：`scripts/ml199-audit.mjs` 现在读取 AFTER 卡的实际 `stroke`，逐步检查 SYS／A 都是蓝色，并要求手机和桌面都有章末结论与 KV。`.bot/out/ml199-followup-s14/` 为 **112 stage＋16 deep states**，`.bot/out/ml199-followup-s56/` 为 **54＋8 states**，均 **failures=[]**；最低可见 SVG 字 **10.32625 CSS px**，手机 controls 最大底边 **842.28125 < 844**。
+- **冷审与硬门**：general reviewer scoped **GO**，Steps 4／6 均 **12/12、24/24、0＋0 洞**，无剩余 blocker；finding 保持开放。build **137 页**；transcript 连跑同 SHA-256 `656ce995049713d0f9d6d54769bb950169efbfd8440e59e58dc16b45edd583b7`、6 steps、0 flags；readability、deep-check、zh-check、全章英中三宽 mobile 和 `git diff --check` 全过。
+- **边界**：截图已重生成于 `.bot/out/ml199-followup-s56/`，当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。下一合格 P1 为 **ML-202**。
+
 ## lane k1 · 2026-12-16 · Omni-159 再跟进：写入相持锁与图例双向一致
 
 - **范围**：HEAD＝`2f853cc4`，工作树干净。只改 Step 6 的锁框和图例显示条件、逐相审计、生成 transcript、评分卡与本报告；机制和双语 deep 不改。
@@ -39,7 +46,7 @@ build 137、双跑 transcript 同 SHA、readability、deep／zh-check、英中 m
 ## lane k2 · 2026-12-16 · ML-199／200／201／203／204／205 Ch.34 全章返工
 
 - **起点与范围**：HEAD＝`29b3014c`，工作树干净。接续本线已推的 `2bc91bda`、`64c9d0ac`、`cddd0024`、`b1184158`，完成同一 Ch.34 单元，不改其他章、其他书或 `.bot/memory/`。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。类型为「修旧」。
-- **ML-199／203／205**：Steps 1–2 先定义 KV、cache 和 prefill，再给成本公式；Step 1 的桌面与手机标题、caption、deep 首句和手机图例都不再提前使用 prefill／re-prefill 或 3.75 倍结论。两周期明确为 `PREVIOUS 32 ROUNDS · BEFORE THIS TRIM` 与 `NEXT 32 ROUNDS · AFTER THIS TRIM`，章名明确是 shifted suffix。
+- **ML-199／203／205**：Steps 1–2 先定义 KV、cache 和 prefill，再给成本公式；Step 1 的桌面与手机标题、deep 首句和手机图例不再提前使用 prefill／re-prefill 或 3.75 倍结论；caption 仍保留 3.75 倍总结，但不再提前使用 prefill。两周期明确为 `PREVIOUS 32 ROUNDS · BEFORE THIS TRIM` 与 `NEXT 32 ROUNDS · AFTER THIS TRIM`，章名明确是 shifted suffix。
 - **ML-204**：Steps 3–4 用同尺度的 `[24,000 | 96,000 | 264,000]` 区域和六张卡分清 CUT_OLD、FREE、NEXT_NEW、PREVIOUS_NEW。Step 3 的同一个 `data-moving-suffix` 从 BEFORE 移到 AFTER，淡色旧位置只用于对照；Step 4 的 tool、answer 逐相左移。
 - **ML-200**：Step 5 用固定在 p0 的独立 query `q0=(1,0)`，不把 query 与 tool 的 key 一起换位置。台上展开 `1×(-1)+0×(0)=-1` 和 `1×(0)+0×(1)=0`。同一个 `data-moving-key` 从 p4 面板移到 p2 面板并改变数值；RoPE 不改 V，但 K 不匹配使整对缓存不能复用。双语 deep 和 MDX 同步。
 - **ML-201**：Step 6 保留 `p2 request → slot 17 [K_tool(p4)+V_tool] → MISMATCH`，再说明搬到 slot 99 仍错。存储地址是字节位置，token position 才是 RoPE 的 p。
