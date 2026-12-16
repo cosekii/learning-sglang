@@ -344,8 +344,8 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 ### On the stage
 
 - `Hz` counts vibrations each second. A 50 Hz wave vibrates slowly and can represent mains hum. A 200 Hz wave vibrates faster.
-- A high-pass does not delete every frequency below a hard boundary. It reduces slower vibrations by a frequency-dependent response. The default corner's numbers are derived below, not drawn.
-- Before and after waves share the same time and amplitude scales. The 50 Hz after-wave starts as a copy at the input's height, then its height drops to the public test's response ratio, derived below. The 200 Hz copy keeps the input's height because its response is close to 1.
+- A high-pass does not delete every frequency below a hard boundary. It reduces slower vibrations by a frequency-dependent response. The stage names the default corner, 80 Hz at −3 dB, and the two waves' responses, 50 Hz at about −16.4 dB and 200 Hz near 0 dB.
+- Before and after waves share the same time and amplitude scales. The 50 Hz after-wave starts as a copy at the input's height, then its height drops to about −16.4 dB of the input, shown as a label. The 200 Hz copy keeps the input's height because its response is close to 1.
 - Both blue waves belong to Step 6's model copy. The amber history recording does not enter this processing path.
 
 ### Formula
@@ -363,7 +363,7 @@ $$
 
 ### Derived · not drawn
 
-The stage draws the result of these numbers but not the numbers themselves; they come from the public <code>Test<wbr>High<wbr>Pass<wbr>Response</code>.
+The stage draws these responses as labels on the after-waves; the exact public-test values are collected here.
 
 | Quantity | Calculation | Result |
 |---|---|---:|

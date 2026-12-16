@@ -35,7 +35,10 @@
     VOXT_DEMO_TAIL_SAMPLES,
     VOXT_DEMO_TOTAL_SAMPLES,
     VOXT_HIGH_PASS_CLEAR_HZ,
+    VOXT_HIGH_PASS_CORNER_HZ,
+    VOXT_HIGH_PASS_CORNER_RESPONSE_DB,
     VOXT_HIGH_PASS_HUM_HZ,
+    VOXT_HIGH_PASS_HUM_RESPONSE_DB,
     VOXT_HIGH_PASS_HUM_RATIO,
     VOXT_LIMITER_CEILING_DB,
     VOXT_LIMITER_CEILING_RATIO,
@@ -98,8 +101,8 @@
     en: 'The audio frames from the helper appear first, then split two ways: the kept history box keeps the original sound unchanged, and the model copy box holds the copy that processing changes. The frames come from the capture path drawn in Step 1, after the 16 kHz resample and the cut at Step 3; here the model copy becomes two.',
     zh: '先出现 helper 送来的音频帧，再分成两路：保留的历史录音框原样保存，识别模型副本框装的是处理会修改的副本。这些帧来自第 1 步那条采集路：第 2 步重采样成 16 kHz，第 3 步切成帧；到这里模型副本分成两份。',
   }, {
-    en: 'The 50 Hz wave appears first, then a copy appears beside it at the same height and drops to the smaller filtered height. Then the 200 Hz row appears, and its copy keeps the same height.',
-    zh: '先出现 50 Hz 的波形，旁边再出现一份同样高的副本，然后副本降到滤波后更小的高度。随后出现 200 Hz 这一行，它的副本保持同样高。',
+    en: 'The 50 Hz wave appears first, then a copy appears beside it at the same height and drops to the smaller filtered height, about −16.4 dB, quieter but not gone. Then the 200 Hz row appears, and its copy keeps the same height, about 0 dB. The filter corner is 80 Hz at −3 dB; below the corner sound is turned down, not removed.',
+    zh: '先出现 50 Hz 的波形，旁边再出现一份同样高的副本，然后副本降到滤波后更小的高度，约 −16.4 dB，变小但没消失。随后出现 200 Hz 这一行，它的副本保持同样高，约 0 dB。滤波器的拐点在 80 Hz、−3 dB；拐点以下的声音只是被调小，不是消失。',
   }, {
     en: 'Both panels show three measured slices under a dotted room-noise line. A dashed threshold line appears. A highlight scans the one-click panel first: the loud slice turns blue with a bracket of 20 milliseconds, then the next quiet slice turns faint and the bracket clears. Then the same scan runs on the speech panel, where the bracket stays and grows to 20, 40, then 60 milliseconds. The one-click panel has a current run of zero; its longest run was one 20 millisecond slice. The speech panel reaches three in a row.',
     zh: '两块面板各画出三个测量的小段，还有一条点线表示房间噪声。随后出现一条虚线门槛。高亮先扫过按键声那块：较响的小段变蓝，上面出现 20 毫秒的括号；下一个安静小段变淡，括号也就消失。然后同样的扫描在说话那块进行，括号一路留着，从 20 长到 40、再到 60 毫秒。按键声那块最后的当前连续段是 0，最长只连过 1 个 20 毫秒小段；说话那块凑够三段。',
@@ -176,6 +179,10 @@
   const resampleWeightHighPhone = Number(resampleWeightHigh.toFixed(3));
   const resampleProductPhone = `${(resampleWeightLowPhone * resampleLowerValue).toFixed(4)} + ${(resampleWeightHighPhone * resampleUpperValue).toFixed(4)} = ${(resampleWeightLowPhone * resampleLowerValue + resampleWeightHighPhone * resampleUpperValue).toFixed(4)} ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`;
   const resampleWholeText = $derived(`${VOXT_RESAMPLE_RATIO_ALT.toFixed(5)} ${t('is not whole: output between inputs', '不是整数：输出落在输入之间')}`);
+  // Step 7 responses, built in script like the resample texts so hydration sees plain strings.
+  const hpCornerText = $derived(t(`corner ${VOXT_HIGH_PASS_CORNER_HZ} Hz = ${VOXT_HIGH_PASS_CORNER_RESPONSE_DB} dB · Hz = vibrations each second`, `拐点 ${VOXT_HIGH_PASS_CORNER_HZ} Hz = ${VOXT_HIGH_PASS_CORNER_RESPONSE_DB} dB · Hz = 每秒振动次数`));
+  const hpHumAfterText = $derived(t(`50 Hz ≈ ${VOXT_HIGH_PASS_HUM_RESPONSE_DB} dB · quieter, not gone`, `50 Hz ≈ ${VOXT_HIGH_PASS_HUM_RESPONSE_DB} dB · 变小，没消失`));
+  const hpClearAfterText = $derived(t(`${VOXT_HIGH_PASS_CLEAR_HZ} Hz ≈ 0 dB · passes unchanged`, `${VOXT_HIGH_PASS_CLEAR_HZ} Hz ≈ 0 dB · 原样通过`));
   const vadPanels = $derived([0, 1].map((pi) => {
     const x = phone ? 15 : 40 + pi * 340;
     const y = phone ? 94 + pi * 170 : 92;
@@ -663,8 +670,8 @@
       {/if}
       {:else if step === 6}
       <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('HIGH-PASS REDUCES LOW HUM', '高通滤波减弱低沉嗡声')}</text>
-      <text x={W / 2} y={phone ? 47 : 53} text-anchor="middle" class="subtitle">{t('high-pass = reduces slow vibrations', '高通 = 减弱振动慢的声音')}</text>
-      <text x={W / 2} y={phone ? 68 : 75} text-anchor="middle" class="definition">{t('Hz = vibrations each second', 'Hz = 每秒振动多少次')}</text>
+      <text x={W / 2} y={phone ? 47 : 53} text-anchor="middle" class="subtitle">{t('high-pass = turns down sounds below a corner', '高通 = 把拐点以下的声音调小')}</text>
+      <text x={W / 2} y={phone ? 68 : 75} text-anchor="middle" class="definition">{hpCornerText}</text>
       <text x={W / 2} y={phone ? 96 : 103} text-anchor="middle" class="label">{VOXT_HIGH_PASS_HUM_HZ} Hz {t('hum', '低沉嗡声')}</text>
       <text x={phone ? 75 : 190} y={phone ? 119 : 126} text-anchor="middle" class="detail">{t('BEFORE', '处理前')}</text>
       <line x1={phone ? 20 : 80} y1={phone ? 161 : 168} x2={phone ? 130 : 300} y2={phone ? 161 : 168} stroke="var(--line)" />
@@ -678,7 +685,7 @@
       </g>
       {/if}
       {#if phase >= 3}
-      <text in:fade={{ duration: 250 }} x={phone ? 225 : 530} y={phone ? 211 : 218} text-anchor="middle" class="cut">{t('hum becomes smaller', '嗡声变小')}</text>
+      <text in:fade={{ duration: 250 }} x={phone ? 225 : 530} y={phone ? 211 : 218} text-anchor="middle" class="cut">{hpHumAfterText}</text>
       {/if}
       {#if phase >= 4}
       <g in:fade={{ duration: 250 }}>
@@ -694,7 +701,7 @@
       <text x={phone ? 225 : 530} y={phone ? 303 : 286} text-anchor="middle" class="detail">{t('AFTER', '处理后')}</text>
       <line x1={phone ? 170 : 420} y1={phone ? 355 : 328} x2={phone ? 280 : 640} y2={phone ? 355 : 328} stroke="var(--line)" />
       <g transform={`translate(${phone ? 170 : 420} 0)`}><path d={sine(phone ? 110 : 220, phone ? 355 : 328, 25, 10)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
-      <text x={phone ? 225 : 530} y={phone ? 410 : 378} text-anchor="middle" class="cut">{t('same sound', '声音不变')}</text>
+      <text x={phone ? 225 : 530} y={phone ? 410 : 378} text-anchor="middle" class="cut">{hpClearAfterText}</text>
       </g>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public response; both sides share one scale.', '按公开响应绘制；处理前后同一尺度。')}</text>
