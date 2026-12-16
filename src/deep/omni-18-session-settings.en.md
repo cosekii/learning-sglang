@@ -51,27 +51,34 @@ Sources: `docs/developer_reference/full_duplex_guide.md:1685-1688,1744-1767`.
 
 ## Step 2 · Hot updates wait for their consumer
 
-> **In one line:** Reply A keeps 0.2 and English instructions; the next prompt reads Chinese instructions and reply B starts at 0.8 with 128 tokens.
+> **In one line:** The profile's sampling declaration permits the update. Reply A keeps 0.2, the next prompt reads Chinese and reply B starts at 0.8 with 128 tokens.
 
 ### On the stage
 
-- `hot` means that the field may change after the session opens. First `session.update` carries the request. The persistent session record then acquires the accepted values, and `session.updated` acknowledges them.
+- This constructed profile defines `hot = ports.hot_settings`, with `{instructions, sampling}` declared. Those fields may change after the session opens. The capability card changes from pending to `supports_sampling_updates=true` because `sampling` is declared, before the persistent record accepts the new values. A profile without sampling support can reject a sampling update.
+- First `session.update` carries the request. The persistent session record then acquires the accepted values, and `session.updated` acknowledges them.
 - Reply A keeps all three start values: `Answer in English.`, temperature 0.2 and `max_tokens=64`. The update does not restart work inside A.
 - The next prompt changes its system line to `Answer in Chinese.` A prompt is the ordered messages the language model reads; this consumer is defined on the slide itself.
 - Reply B is a new reply request carrying the new values. The public `max_new_tokens_per_unit=128` becomes `max_tokens=128` in B's internal chat request body. Those are the public and internal names for this constructed cap.
-- The final chain is `A 0.2 → accepted record → next prompt Chinese → B 0.8 / 128`. A and B are different replies in one constructed session.
+- The final chain is `hot declaration → capability=true → accepted record → B 0.8 / 128`. A and B are different replies in one constructed session. Reply A remains visible. On phones, the last row keeps `prompt: Answer in Chinese.` beside reply B and the accepted-to-B recap.
 
 ### Formula
+
+$$H=\{\mathrm{instructions},\mathrm{sampling}\},\qquad C_s=(\mathrm{sampling}\in H)$$
 
 $$A=(I_0,T_0,M_0),\qquad B=(I_1,T_1,M_1)$$
 
 | Symbol | What it is | Reply A | Next prompt / reply B | Source |
 |---|---|---|---|---|
+| $H$ | Hot fields declared by this profile | `{instructions, sampling}` | Same declaration | `ports.hot_settings` |
+| $C_s$ | Sampling-update capability, shown as `supports_sampling_updates` | true | true | `capabilities_of` |
 | $I$ | System instructions | `Answer in English.` | `Answer in Chinese.` | Constructed values |
 | $T$ | Temperature | 0.2 | 0.8 | Constructed values |
 | $M$ | Maximum new tokens | 64 | 128 | Constructed values |
 
 ### The numbers on the stage
+
+$$\mathrm{sampling}\in H\Rightarrow C_s=true$$
 
 | Consumer | $I$ | $T$ | $M$ |
 |---|---|---:|---:|
@@ -83,13 +90,13 @@ The next-prompt row deliberately leaves sampling out: temperature and token limi
 
 ### Source background · not drawn
 
-The runtime waits for the adapter before saving the accepted candidate. The session bridge sends only changed fields declared hot by the graph. A profile whose nodes do not publish instruction or sampling support can reject those updates instead. `session.updated` reports that support through capabilities.
+The runtime waits for the adapter before saving the accepted candidate. The session bridge sends only changed fields declared hot by the graph. Negotiation keeps sampling admission-fixed when the capability is false, so a later sampling change can fail as `invalid_state · session field is frozen`. This step draws the supported branch.
 
 ### Next
 
 The next step adds `model=other-model` to a patch. That frozen change rejects the whole patch, including its otherwise valid temperature change.
 
-Sources: `docs/developer_reference/full_duplex_guide.md:1519,1744-1753`; `sglang_omni/serve/realtime/runtime.py:250-303`; `sglang_omni/serve/realtime/session_bridge.py:126-137,369-380`; `sglang_omni/models/streaming_cascade/dialog.py:392-423`; `sglang_omni/models/streaming_cascade/generators.py:316-326`.
+Sources: `docs/developer_reference/full_duplex_guide.md:1519,1744-1753`; `sglang_omni/serve/realtime/runtime.py:250-303`; `sglang_omni/serve/realtime/session_bridge.py:126-137,369-380`; `sglang_omni/serve/realtime/negotiation.py:33-59`; `sglang_omni/models/streaming_cascade/dialog.py:392-423`; `sglang_omni/models/streaming_cascade/generators.py:316-326`.
 
 ## Step 3 · A frozen field rejects the whole patch
 

@@ -51,27 +51,34 @@ A 的 0.2 和请求的 0.8 是两条不同记录。地图不对它们取平均�
 
 ## 第 2 步 · 热更新等待各自的消费者
 
-> **一句话：** 回答 A 保持 0.2 和英文说明；下一次 prompt 读中文说明，回答 B 按 0.8 和 128 token 开始。
+> **一句话：** profile 声明支持热 sampling，所以这次更新被接受。回答 A 保持 0.2，下一次 prompt 读中文说明，回答 B 按 0.8 和 128 token 开始。
 
 ### 图上是什么
 
-- 热更新指 session 打开后仍可修改的字段。先是 `session.update` 请求，随后常驻 session 记录得到 accepted 值，再由 `session.updated` 确认。
+- 这个构造 profile 定义 `hot = ports.hot_settings`，声明的字段是 `{instructions, sampling}`，它们可以在 session 打开后修改。能力卡先从等待变成 `supports_sampling_updates=true`，因为这里声明了 `sampling`；随后常驻记录才接受新值。不支持热 sampling 的 profile 可以拒绝这类修改。
+- 先是 `session.update` 请求，随后常驻 session 记录得到 accepted 值，再由 `session.updated` 确认。
 - 回答 A 保持三个开始值：`Answer in English.`、temperature 0.2 和 `max_tokens=64`。更新不会在 A 内部重开工作。
 - 下一次 prompt 的 system 行改为 `Answer in Chinese.`。prompt 是语言模型按顺序读取的消息，舞台上直接定义了这个消费者。
 - 回答 B 是携带新值的新回答请求。公开的 `max_new_tokens_per_unit=128` 在 B 的内部 chat 请求正文中写成 `max_tokens=128`，它们是同一个构造上限在公开协议和内部请求层的名字。
-- 末相链条是 `A 0.2 → 已接受记录 → 下一 prompt 中文说明 → B 0.8 / 128`。A 和 B 是同一构造 session 中的不同回答。
+- 末相链条是 `热字段声明 → 支持热 sampling → 已接受记录 → B 0.8 / 128`。A 和 B 是同一构造 session 中的不同回答。回答 A 保持可见。手机上，最后一行保留 `prompt: Answer in Chinese.`，旁边还有回答 B 和从接受到 B 的回顾。
 
 ### 公式
+
+$$H=\{\mathrm{instructions},\mathrm{sampling}\},\qquad C_s=(\mathrm{sampling}\in H)$$
 
 $$A=(I_0,T_0,M_0),\qquad B=(I_1,T_1,M_1)$$
 
 | 符号 | 是什么 | 回答 A | 下一 prompt／回答 B | 从哪来 |
 |---|---|---|---|---|
+| $H$ | 这个 profile 声明的热更新字段 | `{instructions, sampling}` | 同一份声明 | `ports.hot_settings` |
+| $C_s$ | 热 sampling 能力，台上写作 `supports_sampling_updates` | true | true | `capabilities_of` |
 | $I$ | system 说明 | `Answer in English.` | `Answer in Chinese.` | 构造值 |
 | $T$ | temperature | 0.2 | 0.8 | 构造值 |
 | $M$ | 新 token 上限 | 64 | 128 | 构造值 |
 
 ### 代入图上的数
+
+$$\mathrm{sampling}\in H\Rightarrow C_s=true$$
 
 | 消费者 | $I$ | $T$ | $M$ |
 |---|---|---:|---:|
@@ -83,13 +90,13 @@ $$A=(I_0,T_0,M_0),\qquad B=(I_1,T_1,M_1)$$
 
 ### 源码背景 · 未画出
 
-runtime 等 adapter 接受后才保存候选配置。session bridge 只发送图中声明为热字段且实际变化的设置。如果节点没有发布 instructions 或 sampling 支持，profile 可以拒绝这些更新。`session.updated` 通过 capabilities 报告支持情况。
+runtime 等 adapter 接受后才保存候选配置。session bridge 只发送图中声明为热字段且实际变化的设置。能力为 false 时，negotiation 仍把 sampling 当作打开后固定的字段，之后的 sampling 修改可能报 `invalid_state · session field is frozen`。本步画的是支持热更新的分支。
 
 ### 接下来
 
 下一步在 patch 中加入 `model=other-model`。这个冻结修改会拒绝整个 patch，包括其中本来合法的 temperature 修改。
 
-来源：`docs/developer_reference/full_duplex_guide.md:1519,1744-1753`；`sglang_omni/serve/realtime/runtime.py:250-303`；`sglang_omni/serve/realtime/session_bridge.py:126-137,369-380`；`sglang_omni/models/streaming_cascade/dialog.py:392-423`；`sglang_omni/models/streaming_cascade/generators.py:316-326`。
+来源：`docs/developer_reference/full_duplex_guide.md:1519,1744-1753`；`sglang_omni/serve/realtime/runtime.py:250-303`；`sglang_omni/serve/realtime/session_bridge.py:126-137,369-380`；`sglang_omni/serve/realtime/negotiation.py:33-59`；`sglang_omni/models/streaming_cascade/dialog.py:392-423`；`sglang_omni/models/streaming_cascade/generators.py:316-326`。
 
 ## 第 3 步 · 冻结字段让整次更新被拒绝
 

@@ -1,3 +1,19 @@
+## lane k1 · 2026-12-16 · Omni-181：Ch.18 Step 2 的 hot 声明到能力链
+
+- **起点与范围**：HEAD＝`841e6ec6`，工作树干净。按上一轮记录取下一合格 P1 **Omni-181**，Omni-180 保持待审，不返工。只改 Ch.18 Step 2、对应双语 deep／出处、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **基线与机制**：基线末相没有 `ports.hot_settings` 或 `supports_sampling_updates`。现在台上先用白话定义 hot 为 session 打开后可改，再展示这个构造 profile 的 `hot = ports.hot_settings = {instructions, sampling}`；第 2 相由声明得到 `supports_sampling_updates=true`，第 3 相才接受记录，第 4 相确认，随后到下一 prompt 和 B。不支持热 sampling 的 profile 可拒绝，pinned `session_bridge.py:126-137` 与 `negotiation.py:33-59` 已核对。
+- **手机与接缝**：手机 B 始终保留，下一 prompt 从第 5 相留到末相；末相和 reduced-motion 都有 `prompt: Answer in Chinese.`、B 和 accepted→B 回顾。Step 1→2 仍是同一构造 session，Step 3 从 accepted 0.8 和中文说明继续。桌面和手机使用同一组数值，未用响应式分支替换记录。
+- **独立冷审**：general reviewer 首轮 **NO-GO（9/12、21/24）**，指出手机末相丢 prompt 和 hot 缺白话；二轮确认修复，只发现并行中的 transcript 尚未更新。重生成后，同一 reviewer 终审 **scoped GO**：Step 2 与 Step 1→2→3 接缝为 **12/12、24/24、内容洞 0、最终显示洞 0**。R1：「服务器的规则清单允许这次修改，所以已经运行的回答 A 保持旧数值，下一 prompt 和回答 B 得到新值。」
+- **矩阵与硬门**：`.bot/out/omni181-hot-settings/after-final-evidence-report.json` 为 **18 entries、130 stage states（含 reduced）、16 deep states、`failures=[]`**，覆盖英中、1440／360／390／430、direct／previous。全部 18 个末相保留 prompt。最低桌面／手机字 **10.975／10.568 CSS px**，deep 打开后最低舞台字 **10.568**；手机 controls 最大底边 **840.8125 < 844**。计算颜色、卡片包含、重叠、SVG／页面／drawer 横溢及焦点返回均通过。
+- build **138 页**；Ch.18 transcript 连跑同 SHA-256 `4f0b9b4126f2022d3783b9b654caa0b036a17b948610b84a23c1744d22cf4f24`、4 steps、0 flags；readability 4 steps、0 mechanical problems；deep-check 4 steps；zh-check all clear；英文全章 mobile 和中文 Step 2 mobile／字号门均 no layout breaks；`git diff --check` 通过。本章最终恢复 `ready:false`，`transcript/README.md` 未保留临时 ready 行。
+- **证据边界**：代表图 `.bot/out/omni181-hot-settings/after-final-evidence-zh-390-direct-p7.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、实时 pacing、真实 realtime session／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4969 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci`，package 文件未变。finding 保持开放；新增 P1 已处理到 **Omni-181**，下一单元按 owner rule 取最老无待审材料开放项，P2 不插本轮。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-181 作者返工，Ch.18 Step 2 演清热字段声明→`supports_sampling_updates=true`→accepted record，并保留不支持时的拒绝边界。
+general reviewer 终审 scoped GO，Step 2 与相邻接缝为 12/12、24/24、0＋0 洞；finding 保持开放，新增 P1 已处理到 Omni-181。
+审计 18 entries／130 stage states＋16 deep states 全过；build 138、transcript 双跑同 SHA、readability／deep／zh-check／mobile 全过。
+截图 `.bot/out/omni181-hot-settings/after-final-evidence-zh-390-direct-p7.png`；PNG 目检、真实 realtime session／GPU 和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/18-session-settings/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-180：Ch.15 Step 7 图外 speech_batch 账目归位
 
 - **起点与范围**：HEAD＝`6c400320`，工作树干净。按固定复审指定取下一合格 P1 **Omni-180**，Omni-179 保持开放，不返工。只改 Step 7 双语 deep 的内容归属、生成 transcript、定向抽屉探针、评分卡和本报告；不改组件、其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。

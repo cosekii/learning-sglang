@@ -1,5 +1,19 @@
 # 第 18 章评分卡 · Change a live session
 
+## 2026-12-16 · Omni-181 作者返工：Step 2 的 hot 声明到能力链
+
+**作者材料，finding 保持开放，不转成协调 verdict。** general reviewer 首轮 **NO-GO（9/12、21/24）**，指出手机末相丢失下一 prompt 和 hot 缺少台上白话；二轮确认两项修复，只指出并行生成尚未完成的 transcript。重生成后，同一 reviewer 终审 **scoped GO**：Step 2 与 Step 1→2→3 接缝均为易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 2（含相邻接缝） | 12 | 服务器的规则清单允许这次修改，所以已经运行的回答 A 保持旧数值，下一 prompt 和回答 B 得到新值。 | 24 | 0 / 0 | GO · 作者材料 |
+
+- 台上把 hot 解释为 session 打开后可改，并在这个构造 profile 中声明 `hot = ports.hot_settings = {instructions, sampling}`。第 2 相由 `sampling` 声明得到 `supports_sampling_updates=true`，第 3 相才写入 accepted record；不支持热 sampling 的 profile 可以拒绝修改。pinned `session_bridge.py:126-137` 与 `negotiation.py:33-59` 支持这条链。
+- 手机保留同一机制。B 始终可见，下一 prompt 从第 5 相留到末相；末相和 reduced-motion 同时保留 `prompt: Answer in Chinese.`、B 和 accepted→B 回顾。双语 deep 的公式、图上说明和出处同步，短符号 $C_s$ 避免抽屉公式横向溢出。
+- `.bot/out/omni181-hot-settings/after-final-evidence-report.json`：**18 entries、130 stage states（含 reduced）、16 deep states、`failures=[]`**，覆盖英中、1440／360／390／430、direct／previous。全部 18 个末相都保留下一 prompt。最低桌面／手机字 **10.975／10.568 CSS px**，deep 打开后的最低舞台字 **10.568**；手机 controls 最大底边 **840.8125 < 844**。计算颜色、卡片包含、文本重叠、SVG／页面／drawer 横溢和焦点返回均通过。
+- build **138 页**；Ch.18 transcript 连跑同 SHA-256 `4f0b9b4126f2022d3783b9b654caa0b036a17b948610b84a23c1744d22cf4f24`、4 steps、0 flags；readability 4 steps、0 mechanical problems；deep-check 4 steps；zh-check all clear；英文全章 mobile 和中文 Step 2 mobile／字号门均 no layout breaks；`git diff --check` 通过。本章最终恢复 `ready:false`，`transcript/README.md` 不加入未 ready 章。
+- 代表图 `.bot/out/omni181-hot-settings/after-final-evidence-zh-390-direct-p7.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、实时 pacing、真实 realtime session／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4969 dev server，轮末关闭。下一单元按 owner rule 取最老无待审材料开放项；新增 P1 已处理到 **Omni-181**，P2 不插本轮。新增／关闭协调 finding **0／0**。
+
 ## 2026-12-16 协调固定复审 `ad57be89` · Omni-156 Step 4 与 Ch.18→19 接缝
 
 **Omni-156 的机制范围关闭；Step 4 与 Ch.18→19 接缝 scoped NO-GO：易读 12/12，原十二项 23/24，0 内容洞，1 最终显示洞。共享手机首屏几何另记 Omni-170（P2），不扩其他步、后续提交或全章。**
