@@ -142,16 +142,16 @@ negotiation 先合并 patch，再比较固定字段。runtime 在 adapter 接受
 
 ## 第 4 步 · 服务器 profile 的修改需要重启
 
-> **一句话：** 把 `max_sessions` 从 16 改为 32 会影响下一次服务器运行，让它最多同时有 32 个 session。
+> **一句话：** 把 `max_sessions` 从 16 改为 32 会影响下一次服务器运行；章末追问 S 在 open 时能不用重启覆盖什么。
 
 ### 图上是什么
 
-- `launch.yaml` 是保存服务器启动设置的文件，代表服务器 profile，不是第 2、3 步 Realtime `session.update` 的字段。
+- 第 1–3 步的构造 session 在这里命名为 S，供下一章接续。`launch.yaml` 是保存服务器启动设置的文件，代表服务器 profile，不是第 2、3 步 S 的 Realtime `session.update` 字段。
 - 编辑只把 `max_sessions` 从 16 改为 32。`unit_ms=200` 表示服务器按 200 ms 的声音单元确认输入。`max_output_lead_ms=1000` 允许回答声音最多比实时提前一秒交付。两者都保持不变。
 - 箭头表示服务器重启。下一次服务器运行读取修改后的 profile，最多同时有 32 个 session。
 - `other launch settings` 概括本例之外的字段，它们的 schema 留在源码背景中。
 - 收尾再次对照设置地图：instructions 到下一 prompt，sampling 到下一回答，profile 上限到下一次服务器运行。
-- 末相链条是 `16 → 修改 profile → 重启 → 同时 32 个 session`。这个数值变化不证明输出质量或容量结果。
+- 末相链条是 `16 → 修改 profile → 重启 → 同时 32 个 session`。这个数值变化不证明输出质量或容量结果。台上最后追问 S 在 open 时能不用重启覆盖什么。
 
 ### 公式
 
@@ -175,10 +175,10 @@ $$\mathrm{unit\_ms}:200\rightarrow200,\qquad\mathrm{max\_output\_lead\_ms}:1000\
 
 ### 源码背景 · 未画出
 
-重启列表还包括 `services`、节点集合、`inputs`、`session_publish`、`stages`、`timeout_s` 和 `max_pending_output_*`。`/v1/session` 另有逐节点 `configure` 行为：节点替换会等组件可以替换，并接管对话状态。这个协议不进入本章四步的 Realtime `session.update` 示例。
+重启列表还包括 `services`、节点集合、`inputs`、`session_publish`、`stages`、`timeout_s` 和 `max_pending_output_*`。这些启动 profile 字段要到下一次服务器运行才生效。相比之下，`/v1/session` 可以在创建 session 时接收逐节点选项。这些选项只属于这个 session，不修改启动 profile。这个协议另有逐节点 `configure` 行为：节点替换会等组件可以替换，并接管对话状态。这条后续更新路径不进入本章四步的 Realtime `session.update` 示例。
 
 ### 接下来
 
-本章的设置地图到此收束。Ch. 19 Step 1 通过 `/v1/session` 打开一个只修改节点选项的 session，因此这次修改不用再重启服务器。
+Ch. 19 Step 1 回到 S 创建时，也就是本章后续更新之前，用 `params.nodes.tts.sentence_pause_ms=400` 回答章末问题：S 打开时就是 400 ms 停顿，启动 profile 保持 200 ms，不需要重启。
 
 来源：`docs/developer_reference/full_duplex_guide.md:1685-1688,1755-1767`；`sglang_omni/models/streaming_cascade/session.py:150-201`。

@@ -60,8 +60,8 @@
     phoneTitleZh: '更新被拒绝',
   }, {
     scene: 'restart',
-    caption: 'Profile limits change through a server restart. The next run allows 32 sessions at once.',
-    captionZh: 'profile 上限要重启服务器才改。下次运行最多同时有 32 个 session。',
+    caption: 'Profile limits need a server restart. What can session S override at open without one?',
+    captionZh: 'profile 上限要重启服务器才改。S 在 open 时能不用重启覆盖什么？',
     title: 'Server-profile changes need a restart',
     titleZh: '服务器 profile 的修改需要重启',
     phoneTitle: 'Restart: 32 sessions',
@@ -116,7 +116,7 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
       <text x={phone ? 18 : 30} y={phone ? 24 : 32} class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
-      <text x={phone ? 18 : 30} y={phone ? 47 : 57} class="small">{cur.scene === 'scopes' ? t(phone ? 'NEW SESSION = live conversation · no Ch. 17 item_1' : 'NEW CONSTRUCTED SESSION = this live conversation · not Ch. 17 item_1/history', phone ? '新 SESSION = 这场对话 · 不接 Ch. 17 的 item_1' : '新构造 SESSION = 这场对话 · 不接 Ch. 17 的 item_1／历史') : t(phone ? 'session = live conversation · scope = change timing' : 'session = this live conversation · scope = when a change applies', 'session = 这场对话 · 范围 = 何时生效')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 47 : 57} class="small">{cur.scene === 'scopes' ? t(phone ? 'NEW SESSION = live conversation · no Ch. 17 item_1' : 'NEW CONSTRUCTED SESSION = this live conversation · not Ch. 17 item_1/history', phone ? '新 SESSION = 这场对话 · 不接 Ch. 17 的 item_1' : '新构造 SESSION = 这场对话 · 不接 Ch. 17 的 item_1／历史') : cur.scene === 'restart' ? t(phone ? 'S = session from Steps 1–3 · scope = timing' : 'SESSION S = the session from Steps 1–3 · scope = when a change applies', phone ? 'S = 第 1–3 步的 session · 范围 = 生效时机' : 'SESSION S = 第 1–3 步的 session · 范围 = 何时生效') : t(phone ? 'session = live conversation · scope = change timing' : 'session = this live conversation · scope = when a change applies', 'session = 这场对话 · 范围 = 何时生效')}</text>
       <rect x={phone ? 18 : 30} y={phone ? 57 : 69} width="10" height="10" rx="2" fill="var(--accent)" />
       <text x={phone ? 33 : 46} y={phone ? 67 : 79} class="tag">{t('accepted', '已接受')}</text>
       <rect x={phone ? 98 : 130} y={phone ? 57 : 69} width="10" height="10" rx="2" fill="var(--gen)" />
@@ -331,8 +331,9 @@
         <text x="504" y="410" class="small strong">NEXT SERVER RUN</text>
         <text x="504" y="441" class="tag">profile limits</text>
         <text data-restart-recap={phase >= 5} x="360" y="505" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('16 → edit profile → restart → 32 sessions at once', '16 → 修改 profile → 重启 → 同时 32 个 session')}</text>
+        <text data-next-chapter-question={phase >= 5 ? 'shown' : 'hidden'} x="360" y="529" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('What can S override at open without a restart?', 'S 在 open 时能不用重启覆盖什么？')}</text>
         <text x="360" y="554" text-anchor="middle" class="footnote">{t('Guide defaults: 16 sessions · 200 ms unit · 1,000 ms lead', '文档默认值：16 session · 200 ms 单元 · 1,000 ms 提前量')}</text>
-        <text x="360" y="570" text-anchor="middle" class="footnote">{t('32 is the guide’s override example · open node options: Ch. 19 Step 1', '32 是文档覆盖示例 · open 节点选项：Ch. 19 Step 1')}</text>
+        <text x="360" y="570" text-anchor="middle" class="footnote">{t('32 is the guide’s override example · Ch. 19 Step 1 answers at open', '32 是文档覆盖示例 · Ch. 19 Step 1 回答 open 时的覆盖')}</text>
       {:else if cur.scene === 'restart'}
         <rect x="18" y="86" width="264" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="28" y="100" class="small strong">profile · launch.yaml {t('file', '文件')}</text>
@@ -348,9 +349,9 @@
         <text x="28" y="242" class="small">prompt: instructions</text>
         <text x="28" y="256" class="small">reply: sampling</text>
         <text x="28" y="270" class="small">server run: profile limits</text>
-        <text data-restart-recap={phase >= 5} x="150" y="286" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{SETTINGS_INITIAL_MAX_SESSIONS} → restart → {SETTINGS_UPDATED_MAX_SESSIONS} at once</text>
-        <text x="150" y="304" text-anchor="middle" class="footnote">{t('guide defaults: 16 · 200 ms · 1,000 ms', '文档默认值：16 · 200 ms · 1,000 ms')}</text>
-        <text x="150" y="320" text-anchor="middle" class="footnote">{t('32 = guide override · open node options: Ch. 19 Step 1', '32 = 文档覆盖例 · open 节点选项：Ch. 19 Step 1')}</text>
+        <text data-restart-recap={phase >= 5} x="150" y="280" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{SETTINGS_INITIAL_MAX_SESSIONS} → restart → {SETTINGS_UPDATED_MAX_SESSIONS} at once</text>
+        <text data-next-chapter-question={phase >= 5 ? 'shown' : 'hidden'} x="150" y="296" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('What can S override at open without restart?', 'S 在 open 时能不用重启覆盖什么？')}</text>
+        <text x="150" y="320" text-anchor="middle" class="footnote">{t('defaults 16 · 200 ms · 1,000 ms · 32 = guide override', '默认值 16 · 200 ms · 1,000 ms · 32 = 文档覆盖例')}</text>
       {/if}
     </svg>
   </div>

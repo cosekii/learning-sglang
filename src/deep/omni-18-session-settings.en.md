@@ -142,16 +142,16 @@ Sources: `sglang_omni/serve/realtime/negotiation.py:15-28,33-59,69-86`; `sglang_
 
 ## Step 4 · Server-profile changes need a restart
 
-> **In one line:** Editing `max_sessions` from 16 to 32 changes the next server run, which allows up to 32 sessions at once.
+> **In one line:** Editing `max_sessions` from 16 to 32 changes the next server run; the closing question asks what session S can override at open without a restart.
 
 ### On the stage
 
-- `launch.yaml` is the file holding the server's launch settings. It represents the server profile, not fields of the Realtime `session.update` used in Steps 2 and 3.
+- The constructed session from Steps 1–3 is named S for the handoff. `launch.yaml` is the file holding the server's launch settings. It represents the server profile, not fields of S's Realtime `session.update` used in Steps 2 and 3.
 - The edit changes only `max_sessions` from 16 to 32. `unit_ms=200` means the server acknowledges input audio in 200 ms units. `max_output_lead_ms=1000` allows reply audio to be delivered up to one second ahead of real time. Both stay unchanged.
 - The arrow is a server restart. The next server run reads the edited profile and allows up to 32 sessions at once.
 - `other launch settings` summarizes fields outside this example. Their schemas stay in source background.
 - The closing row repeats the setting map: instructions for the next prompt, sampling for the next reply and profile limits for the next server run.
-- The final chain is `16 → edit profile → restart → 32 sessions at once`. No quality or capacity result follows from that numeric change.
+- The final chain is `16 → edit profile → restart → 32 sessions at once`. No quality or capacity result follows from that numeric change. The visible closing question asks what S can override at open without a restart.
 
 ### Formula
 
@@ -175,10 +175,10 @@ Only the session limit changes. The 200 ms input unit and 1,000 ms delivery lead
 
 ### Source background · not drawn
 
-The restart list also includes `services`, the node set, `inputs`, `session_publish`, `stages`, `timeout_s` and `max_pending_output_*`. The `/v1/session` protocol has separate per-node `configure` behavior. Its node replacement waits until the component can be replaced and adopts conversation state. That protocol is outside this chapter's four-step Realtime `session.update` example.
+The restart list also includes `services`, the node set, `inputs`, `session_publish`, `stages`, `timeout_s` and `max_pending_output_*`. Those launch-profile fields need the next server run. In contrast, `/v1/session` accepts per-node options when it creates a session. Those options belong to that session and leave the launch profile unchanged. The same protocol also has per-node `configure` behavior, whose replacement waits until the component can be replaced and adopts conversation state. That later update path is outside this chapter's four-step Realtime `session.update` example.
 
 ### Next
 
-This closes the chapter's setting map. Ch. 19 Step 1 opens a `/v1/session` session with one node option changed, so this session does not need another server restart.
+Ch. 19 Step 1 returns to S's creation, before the later updates in this chapter. It answers the closing question with `params.nodes.tts.sentence_pause_ms=400`: S opens with a 400 ms pause while the launch profile stays at 200 ms, with no restart.
 
 Sources: `docs/developer_reference/full_duplex_guide.md:1685-1688,1755-1767`; `sglang_omni/models/streaming_cascade/session.py:150-201`.
