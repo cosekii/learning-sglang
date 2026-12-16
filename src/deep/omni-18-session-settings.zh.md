@@ -142,7 +142,7 @@ negotiation 先合并 patch，再比较固定字段。runtime 在 adapter 接受
 
 ## 第 4 步 · 服务器 profile 的修改需要重启
 
-> **一句话：** 把 `max_sessions` 从 16 改为 32 会影响下一次服务器运行；章末追问 S 在 open 时能不用重启覆盖什么。
+> **一句话：** 把 `max_sessions` 从 16 改为 32 会影响下一次服务器运行；章末追问 S 创建时能不用重启覆盖什么。
 
 ### 图上是什么
 
@@ -151,7 +151,7 @@ negotiation 先合并 patch，再比较固定字段。runtime 在 adapter 接受
 - 箭头表示服务器重启。下一次服务器运行读取修改后的 profile，最多同时有 32 个 session。
 - `other launch settings` 概括本例之外的字段，它们的 schema 留在源码背景中。
 - 收尾再次对照设置地图：instructions 到下一 prompt，sampling 到下一回答，profile 上限到下一次服务器运行。
-- 末相链条是 `16 → 修改 profile → 重启 → 同时 32 个 session`。这个数值变化不证明输出质量或容量结果。台上最后追问 S 在 open 时能不用重启覆盖什么。
+- 末相链条是 `16 → 修改 profile → 重启 → 同时 32 个 session`。这个数值变化不证明输出质量或容量结果。台上最后追问 S 创建时能不用重启覆盖什么。
 
 ### 公式
 
@@ -179,6 +179,6 @@ $$\mathrm{unit\_ms}:200\rightarrow200,\qquad\mathrm{max\_output\_lead\_ms}:1000\
 
 ### 接下来
 
-Ch. 19 Step 1 回到 S 创建时，也就是本章后续更新之前，用 `params.nodes.tts.sentence_pause_ms=400` 回答章末问题：S 打开时就是 400 ms 停顿，启动 profile 保持 200 ms，不需要重启。
+Ch. 19 Step 1 回到 S 创建时，也就是本步重启之前。Ch. 18 的 session 更新发生在第 2–3 步。Ch. 19 用 `params.nodes.tts.sentence_pause_ms=400` 回答章末问题：S 打开时就是 400 ms 停顿，启动 profile 保持 200 ms，不需要重启。
 
 来源：`docs/developer_reference/full_duplex_guide.md:1685-1688,1755-1767`；`sglang_omni/models/streaming_cascade/session.py:150-201`。

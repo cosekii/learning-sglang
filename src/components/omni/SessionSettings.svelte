@@ -60,8 +60,8 @@
     phoneTitleZh: '更新被拒绝',
   }, {
     scene: 'restart',
-    caption: 'Profile limits need a server restart. What can session S override at open without one?',
-    captionZh: 'profile 上限要重启服务器才改。S 在 open 时能不用重启覆盖什么？',
+    caption: 'Profile limits need a server restart. What can session S override when it is created?',
+    captionZh: 'profile 上限要重启服务器才改。S 创建时能不用重启覆盖什么？',
     title: 'Server-profile changes need a restart',
     titleZh: '服务器 profile 的修改需要重启',
     phoneTitle: 'Restart: 32 sessions',
@@ -331,9 +331,9 @@
         <text x="504" y="410" class="small strong">NEXT SERVER RUN</text>
         <text x="504" y="441" class="tag">profile limits</text>
         <text data-restart-recap={phase >= 5} x="360" y="505" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('16 → edit profile → restart → 32 sessions at once', '16 → 修改 profile → 重启 → 同时 32 个 session')}</text>
-        <text data-next-chapter-question={phase >= 5 ? 'shown' : 'hidden'} x="360" y="529" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('What can S override at open without a restart?', 'S 在 open 时能不用重启覆盖什么？')}</text>
+        <text data-next-chapter-question={phase >= 5 ? 'shown' : 'hidden'} x="360" y="529" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('What can S override when it is created?', 'S 创建时能不用重启覆盖什么？')}</text>
         <text x="360" y="554" text-anchor="middle" class="footnote">{t('Guide defaults: 16 sessions · 200 ms unit · 1,000 ms lead', '文档默认值：16 session · 200 ms 单元 · 1,000 ms 提前量')}</text>
-        <text x="360" y="570" text-anchor="middle" class="footnote">{t('32 is the guide’s override example · Ch. 19 Step 1 answers at open', '32 是文档覆盖示例 · Ch. 19 Step 1 回答 open 时的覆盖')}</text>
+        <text x="360" y="570" text-anchor="middle" class="footnote">{t('32 is the guide’s override example · Ch. 19 Step 1 answers at creation', '32 是文档覆盖示例 · Ch. 19 Step 1 回答创建时的覆盖')}</text>
       {:else if cur.scene === 'restart'}
         <rect x="18" y="86" width="264" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="28" y="100" class="small strong">profile · launch.yaml {t('file', '文件')}</text>
@@ -349,7 +349,7 @@
         <text x="28" y="242" class="small">prompt: instructions</text>
         <text x="28" y="256" class="small">reply: sampling · server run: profile limits</text>
         <text data-restart-recap={phase >= 5} x="150" y="270" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t(`${SETTINGS_INITIAL_MAX_SESSIONS} → restart → ${SETTINGS_UPDATED_MAX_SESSIONS} at once`, `${SETTINGS_INITIAL_MAX_SESSIONS} → 重启 → 同时 ${SETTINGS_UPDATED_MAX_SESSIONS} 个 session`)}</text>
-        <text data-next-chapter-question={phase >= 5 ? 'shown' : 'hidden'} x="150" y="284" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('What can S override at open without restart?', 'S 在 open 时能不用重启覆盖什么？')}</text>
+        <text data-next-chapter-question={phase >= 5 ? 'shown' : 'hidden'} x="150" y="284" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('What can S override when it is created?', 'S 创建时能不用重启覆盖什么？')}</text>
         <text x="150" y="300" text-anchor="middle" class="footnote">{t('defaults 16 · 200 ms · 1,000 ms · 32 = guide override', '默认值 16 · 200 ms · 1,000 ms · 32 = 文档覆盖例')}</text>
       {/if}
     </svg>

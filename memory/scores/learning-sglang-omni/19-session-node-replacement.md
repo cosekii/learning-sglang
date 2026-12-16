@@ -1,5 +1,18 @@
 # 第 19 章评分卡 · Change one session’s node
 
+## 2026-12-16 作者跟进复审 · EVAL:127 引用与时间顺序
+
+**作者材料，Omni-156 保持开放。** general reviewer 跟进终审 **GO，无剩余 must-fix**：Step 1 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 1（含 Ch.18→19 接缝） | 12 | 回到 S 创建时，open 把它的发声停顿设为 400 ms；服务器 profile 仍是 200 ms，不用重启。 | 24 | 0 / 0 | GO · 作者材料 |
+
+- 舞台和双语 deep 改为 `before Ch. 18 Step 4's restart`，并明写 Ch.18 的 session 更新在第 2–3 步，第 4 步修改服务器 profile 而不是 S。旧句 `Ch. 18 Step 4 showed later updates` 及中文对应句已删除。Ch.18 的 closing question 改用 `when it is created`，不再提前使用未定义的 `at open`。
+- `.bot/out/omni156-seam-report.json`：**8 entries、failures=[]**。探针现在要求正确的 restart 指代、拒绝旧句，并逐步测量两边 drawer 的焦点、`.deep-body` 和 document overflow；英中桌面与 360／390／430 px 的两项 overflow 均为 **0**。
+- build **137 页**；Ch.19 transcript 双跑同 SHA-256 `e50fda8c0bc1929910d07e1bc13b25aedc8a6b2543c0c670f6dc800b651aee7d`，Ch.18 为 `00ef8157615b35a89e8aff02ba9b36a759e3884111ba0094327e63902525dff2`；两章 readability、deep-check、zh-check、英中三宽 mobile 全过。`.bot/out/omni19-audit/report-s1.json` 保持 **42 stage states＋8 deep states、failures=[]**。最终两章恢复 `ready:false`。
+- 真实儿童冷读、PNG 目检、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。
+
 ## 2026-12-16 作者 scoped 复审 · Omni-156 Step 1 与 Ch.18→19 接缝
 
 **作者材料，Omni-156 保持开放，不转成协调 verdict。** general reviewer 终审 **GO**：Step 1 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
@@ -8,7 +21,7 @@
 |---|---:|---|---:|---:|---|
 | 1（含 Ch.18→19 接缝） | 12 | 回到 S 创建时，open 把它的发声停顿设为 400 ms；服务器 profile 仍是 200 ms，不用重启。 | 24 | 0 / 0 | GO · 作者材料 |
 
-- 台上明写回到 Ch.18 Step 4 的 S 创建时，早于那章后续更新。open 前没有 200 ms 的 S 记录；open 直接创建 400 ms 的 S，launch profile 不变。节点选项不需要重启，服务器 profile 修改仍到下一次服务器运行才生效。
+- 台上明写回到 Ch.18 Step 4 重启之前的 S 创建时。Ch.18 的 session 更新在第 2–3 步，第 4 步修改服务器 profile。open 前没有 200 ms 的 S 记录；open 直接创建 400 ms 的 S，launch profile 不变。节点选项不需要重启，服务器 profile 修改仍到下一次服务器运行才生效。
 - `.bot/out/omni19-audit/report-s1.json`：**10 stage entries、42 stage states（含 2 reduced）＋8 deep states，M=1／S=0／F=0／X=0，failures=[]**。最低可见 SVG 字桌面 **11.000004 CSS px**、手机 **10.999994 CSS px**，手机 controls 最大底边 **842.796875 < 844**。逐相核对 open patch、S 创建、200／400 ms、无重启边界、ARIA、文字几何和 drawer。
 - `.bot/out/omni156-seam-report.json`：**8 entries、failures=[]**，核对英中桌面与三宽手机的实际章间链接、双语 deep `Next`、S 的时间顺序、可见文本碰撞和 controls 首屏几何。
 - build **137 页**；transcript 双跑同 SHA-256 `7d357964358220d5bad834b50ba1e6be9c6cfa3968f758a314fe778ef36e2a50`；readability、deep-check、zh-check、英中三宽 mobile 均通过。本章仅在 scoped 检查时临时 `ready:true`，最终恢复 `ready:false`。

@@ -142,7 +142,7 @@ Sources: `sglang_omni/serve/realtime/negotiation.py:15-28,33-59,69-86`; `sglang_
 
 ## Step 4 · Server-profile changes need a restart
 
-> **In one line:** Editing `max_sessions` from 16 to 32 changes the next server run; the closing question asks what session S can override at open without a restart.
+> **In one line:** Editing `max_sessions` from 16 to 32 changes the next server run; the closing question asks what S can override when S is created without a restart.
 
 ### On the stage
 
@@ -151,7 +151,7 @@ Sources: `sglang_omni/serve/realtime/negotiation.py:15-28,33-59,69-86`; `sglang_
 - The arrow is a server restart. The next server run reads the edited profile and allows up to 32 sessions at once.
 - `other launch settings` summarizes fields outside this example. Their schemas stay in source background.
 - The closing row repeats the setting map: instructions for the next prompt, sampling for the next reply and profile limits for the next server run.
-- The final chain is `16 → edit profile → restart → 32 sessions at once`. No quality or capacity result follows from that numeric change. The visible closing question asks what S can override at open without a restart.
+- The final chain is `16 → edit profile → restart → 32 sessions at once`. No quality or capacity result follows from that numeric change. The visible closing question asks what S can override when S is created without a restart.
 
 ### Formula
 
@@ -179,6 +179,6 @@ The restart list also includes `services`, the node set, `inputs`, `session_publ
 
 ### Next
 
-Ch. 19 Step 1 returns to S's creation, before the later updates in this chapter. It answers the closing question with `params.nodes.tts.sentence_pause_ms=400`: S opens with a 400 ms pause while the launch profile stays at 200 ms, with no restart.
+Ch. 19 Step 1 returns to S's creation, before this step's restart. Ch. 18's session updates happen in Steps 2–3. Ch. 19 answers the closing question with `params.nodes.tts.sentence_pause_ms=400`: S opens with a 400 ms pause while the launch profile stays at 200 ms, with no restart.
 
 Sources: `docs/developer_reference/full_duplex_guide.md:1685-1688,1755-1767`; `sglang_omni/models/streaming_cascade/session.py:150-201`.

@@ -1,3 +1,17 @@
+## lane k1 · 2026-12-16 22:25 · Omni-156 跟进：修正 Step 4 指代与 closing question
+
+- **范围**：HEAD＝`a265360b`，工作树干净。按协调反馈只修 Ch.18 Step 4→Ch.19 Step 1 的引用、时间和措辞，不改其他步、其他书或 `.bot/memory/`。Omni-156 保持开放，下一合格 P1 为 Omni-157。
+- **引用修正**：Ch.19 舞台和双语 deep 改为 `before Ch. 18 Step 4's restart`，并明写 Ch.18 的 session 更新在第 2–3 步，第 4 步修改服务器 profile 而不是 S。删除 `Ch. 18 Step 4 showed later updates` 及中文对应句。Ch.18 closing question 改为 `when it is created`，中文改为 `S 创建时`，不再提前使用 `at open`。200／400 ms、无重启边界和章末问题保持不变。
+- **审计补强**：`.bot/out/omni156-seam.mjs` 现在逐步要求正确的 restart 指代、拒绝旧句，并检查 closing question 不含未定义的 `at open`。两章 drawer 都记录焦点、`.deep-body` 和 document overflow；英中桌面与 360／390／430 px 的两项 overflow 均为 **0**。首轮英文断言把 Markdown 渲染的弯 apostrophe 当成内容不符，采集器统一 apostrophe 后复跑，最终 **8 entries、failures=[]**。
+- **硬门与冷审**：build **137 页**；Ch.18 transcript 双跑同 SHA-256 `00ef8157615b35a89e8aff02ba9b36a759e3884111ba0094327e63902525dff2`，Ch.19 为 `e50fda8c0bc1929910d07e1bc13b25aedc8a6b2543c0c670f6dc800b651aee7d`，均 **4 steps、0 flags**；两步 readability、两章 deep-check／zh-check、英文整章与整改步中文三宽 mobile 全过。`.bot/out/omni19-audit/report-s1.json` 为 **42 stage states＋8 deep states、failures=[]**。general reviewer 跟进终审 **GO，无剩余 must-fix**，两步均 **12/12、24/24、0＋0 洞**；真实儿童冷读和 PNG 目检未运行。
+- **提交边界**：两章只在 scoped 检查时临时 `ready:true`，最终均恢复 `ready:false`。代表图 `.bot/out/omni156-followup/ch19-s1-zh-390.png`；4969 server 轮末关闭。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修正 Omni-156 的 Step 4 指代，Ch.19 现在明确回到第 4 步重启之前，session 更新归第 2–3 步。
+general reviewer 终审 GO，两步均 12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；8 组章间与双语 drawer 检查零失败、零横溢。
+截图 `.bot/out/omni156-followup/ch19-s1-zh-390.png`；PNG 目检和真实儿童冷读未跑。
+新提交推 `origin/tutorials`；本地页 `http://localhost:4969/learning-sglang/omni/ch/19-session-node-replacement/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 22:10 · Omni-156 Ch.18 Step 4→Ch.19 Step 1：重启与 open 覆盖的交棒
 
 - **起点与范围**：HEAD＝`187afd56`，工作树干净。k1 的 `ddad4c15 a9968054` 仍是 Omni-155 未审材料，保持原样；按 direction 取下一合格开放 P1 **Omni-156**。只改 Ch.18 Step 4、Ch.19 Step 1 及章间接缝、双语 deep／出处、生成 transcript、定向审计、两份评分卡和本报告，不改其他步、其他书或 `.bot/memory/`。类型为「修旧」。Omni-156 保持开放，下一合格 P1 为 Omni-157，未处理 P2。

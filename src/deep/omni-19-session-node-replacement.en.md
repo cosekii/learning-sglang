@@ -4,9 +4,9 @@
 
 ### On the stage
 
-- The stage returns to S's creation, before the later updates shown in Ch. 18 Step 4. The left card is the public Vivian launch profile. A node is one component of the conversation. Its TTS node turns reply text into speech.
+- The stage returns to S's creation, before Ch. 18 Step 4's restart. Ch. 18's session updates happen in Steps 2–3; Step 4 changes the server profile, not S. The left card is the public Vivian launch profile. A node is one component of the conversation. Its TTS node turns reply text into speech.
 - `sentence_pause_ms` is the configured silence before the audio of each later sentence. `ms` means milliseconds, or thousandths of a second. The profile sets this pause to 200 ms.
-- The right card starts as `SESSION S · NOT OPEN YET`. At this earlier moment, no session record exists at 200 ms because S does not exist before its `open` operation. Ch. 18's later updates are not being rewritten; this step explains how S began.
+- The right card starts as `SESSION S · NOT OPEN YET`. At this earlier moment, no session record exists at 200 ms because S does not exist before its `open` operation. This step explains how S began; it does not rewrite Steps 2–3's session updates or Step 4's restart.
 - The `/v1/session` open parameters request `params.nodes.tts.sentence_pause_ms=400`. These values belong only to session S and do not edit the launch profile, so this node option needs no restart. Server-profile edits still take effect on the next server run. The constructed listener needs a clear break between spoken sentences; 400 ms makes that break easy to see.
 - The arrow marks session creation. The new session record appears with 400 ms already applied. Both cards then remain visible: profile 200 and session S 400 on the same running server.
 - The final line reads `profile 200 · open sets 400 → session 400, no restart · 400 ÷ 200 = 2`. The division compares pause lengths; `open sets` does not add the two values.

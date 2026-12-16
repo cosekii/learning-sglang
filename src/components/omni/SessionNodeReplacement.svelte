@@ -109,7 +109,7 @@
       <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
       <text x={phone ? 18 : 30} y={phone ? 16 : 32} class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
       {#if cur.scene === 'overlay'}
-        <text data-session-handoff="ch18-step4-back-to-open" x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'S OPEN · Ch. 18 Step 4 later · TTS = speech' : "BACK TO S'S OPEN · Ch. 18 Step 4 showed later updates · TTS makes speech", phone ? 'S open · Ch. 18 Step 4 在后 · TTS 发声' : '回到 S 的 open · Ch. 18 Step 4 是后续更新 · TTS 把文字变成声音')}</text>
+        <text data-session-handoff="ch18-step4-back-to-open" x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'S OPEN · Ch. 18 Step 4 restart later · TTS = speech' : "BACK TO S'S OPEN · before Ch. 18 Step 4's restart · TTS makes speech", phone ? 'S open · Ch. 18 Step 4 重启在后 · TTS 发声' : '回到 S 的 open · 在 Ch. 18 Step 4 的重启之前 · TTS 把文字变成声音')}</text>
         <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t(phone ? 'node = part · pause = silence between sentences' : 'node = one conversation component · pause = silence before a later sentence', phone ? 'node = 组件 · 停顿 = 两句之间的静音' : 'node = 对话中的一个组件 · 停顿 = 后一句话发声前的静音')}</text>
         {#if phone}<text x="18" y="70" class="small">{t('ms=0.001 s · node no restart · profile restart', 'ms=0.001 秒 · 节点不重启 · profile 重启')}</text>{:else}<text x="30" y="97" class="small">{t('ms = 0.001 s · node option = this session, no restart · profile edit = next server run', 'ms = 0.001 秒 · 节点选项只用于本 session，不重启 · profile 修改到下次运行')}</text>{/if}
       {:else if cur.scene === 'configure'}
