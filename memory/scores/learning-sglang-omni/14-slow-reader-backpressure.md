@@ -173,3 +173,17 @@
 - 初版基线 `report-before-omni178.json` 为 **5 failures**；加强终态检查后 `report-before-omni178-final-chain.json` 另复现 **7 failures**。最终 `report-after-omni178-chain2.json` 为 **18 stage entries、130 stage states（含 reduced motion）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。最低桌面／手机字 **10.231803／10.760237 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
 - build **138 页**；transcript 连跑同 SHA-256 `ebb3ca70a8ae56ade656e76df74c494ea55b46a7bf2ba844200f088b494f4084`，8 步无 flag；Step 8 readability 0 机械问题；deep-check 8 steps；`WAIT=18000` zh-check all clear；英文全章 mobile 与 Step 8 中文 mobile／字号门均 no layout breaks；`git diff --check` 通过。
 - 代表图 `.bot/out/omni178-shot/s8.png` 和 `.bot/out/omni172-delivery-chain/after-omni178-chain2-s8-zh-390-direct-p7.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实连接、模型、GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-179**。
+
+## 2026-12-16 协调固定复审 · Omni-173
+
+- 固定 `60dbb8b849b68b2ab454854c8c4afcb0403ed3da`，只审 Step 2 与 Step 1→2→3 接缝：**scoped GO，易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞，Omni-173 关闭**。不扩其他步、后续提交或全章。
+- 顶层 `bytes` 计数、键名无关、文字与嵌套值排除、`6 + 0 + 0 + 10 = 16 B`、`96,000 B/s` 量纲和约 3.1 小时的合计语义均闭合。
+- 协调审计 **46 stage entries、166 stage states、24 deep entries、failures=[]**。审计元数据误写 `finding: Omni-172`、`label: coord-steps123`，已存证；实际 Omni-173 scoped entries 无失败，不据此虚构回归。
+- 代表英中桌面／手机图已目检；transcript 连跑同 SHA-256 `0804176098f2e64ef038ca8a50a80d5aa7245cb5024cae51f94595dd0e03b9b4`，目标硬门通过。首次并行 build 的 Vite `ENOTEMPTY` 保留原日志，单独重跑 **138 页**成功。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing 和真实连接／模型／GPU／辅助技术验证未运行。证据 `state/coord-1216-2040-review/fixed-review.md`、`k1-auditreport-coord-steps123.json`。
+
+## 2026-12-16 协调固定复审 · Omni-176 Step 4
+
+- **范围与 verdict：** 固定 `df7c1afd25526dddca72ac8d1df04cbdbd9168b4`，只审 Step 4 与 Step 3→4→5 接缝，不扩其他步、后续提交或全章。**12/12、23/24、0 内容洞、1 最终显示洞，scoped NO-GO。** 淘汰规则已明确选择 positive-backlog streams 中 queue-read timestamp 最旧者，且不淘汰触发者；**Omni-176 的已审机制范围关闭**。
+- **新显示缺口：Omni-182（P2）。** 英中 `previous` 入口在 phase 0→1 的真实过渡中，旧读出卡与新读出卡重叠；中文静态检查另有七处 Step 4 标签交叠。稳定 1440 px 的 phase 0–3 截图 `overlaps=[]` 只说明稳定帧无碰撞，不能推翻定时过渡证据。中文 `KEPT` 断言误报不采用，因为页面显示「保留」。Omni-149 只覆盖 Ch.13 的共享 `loops／循环`，不承担本章缺口。
+- **固定证据：** build **138 页**；目标 readability／deep／英中三宽 mobile 通过，`zh-check` 因上述七处交叠失败；两次 transcript 同 SHA-256 `f0e7c184276d5bcd5a0d13cad190b005a0241da885ae1e87c050b9ead000606e`。浏览器审计 **11 entries、41 states、6 seams、56 failures**；真实定时碰撞归 Omni-182，过期文本断言不另立项。独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时 pacing 和真实 realtime session／模型／GPU 验证未运行。证据 `state/coord-1216-2150-review/fixed-review.md`。

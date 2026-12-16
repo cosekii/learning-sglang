@@ -80,3 +80,17 @@ Step 2 只复核接缝与 t9 的入队、构造队列已满、成功重试序列
 | 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 显示洞 |
 |---|---:|---|---:|---:|---:|
 | 7 | 12 | 拿走 4 份旧结果不会多出名额；第二次更新版本才多出 4 格，t9 还在等，已经旧了 2 版。 | 24 | 0 | 0 |
+
+## 2026-12-16 协调固定复审 · ML-211
+
+- 固定 `b769f4b4473f459ab1ebec9064e55a4ebe949a16`，只审 Step 1 与 Step 1→2 接缝：**scoped GO，易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞，ML-211 关闭**。不扩 Steps 3–7、ML-212～216、后续提交或全章。
+- 准入地图、`A／R／E` 与 `B／C／eta` 白话、8 个已准入任务占 12 格后剩 4 格，以及 Step 2 的 `max_queue_size`／`C=10` 区分均闭合；没有从工作量上界推出训练损坏或最佳 `eta`。
+- 协调审计 **42 stage entries、336 stage states、0 deep entries、failures=[]**；代表英中桌面／手机图已目检。transcript 连跑同 SHA-256 `319ef53627b6f7f6e452e0c7f4b5bf48afef2f11d794289d051dfebe58738780`，目标硬门和 **138 页** build 通过。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing 和真实 AReaL／训练／模型／GPU／辅助技术验证未运行。证据 `state/coord-1216-2040-review/fixed-review.md`、`k2-audit/report-coord-steps12.json`。
+
+## 2026-12-16 协调固定复审 · ML-215
+
+- 固定 `37f68f273218d958b1db698eaecd3461f9791802`，只审 Step 7 与 Step 6→7 接缝：**scoped GO，易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞，ML-215 关闭**。不扩其他步、后续提交或全章。
+- 第二次 direct wait 消费 4 份后保留 `A=16`；version 2 把累计额度从 16 提到 20、空出 4 格。构造 trace 为 `t1–t4:0:0:0|t5–t8:0:1:1|t9:0:2:2`，只解释本例的版本年龄，不证明一般 staleness。
+- 协调审计 **48 stage entries、304 stage states、16 deep entries、failures=[]**；最低字 **10.212 CSS px**。`controlsBottom=880.40625` 对应 `viewportHeight=932`，不误用 844 阈值。六张英中桌面／手机、direct／previous 终相图已目检。
+- 固定 build **138 页**，scoped transcript SHA-256 `428c133c6a92205592b9e23f31d14782e35dd8369da993e1a6b694e85ed9e748`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing 和真实 AReaL／训练／模型／GPU／辅助技术验证未运行。证据 `state/coord-1216-2310-review/ml215-final.json`、`ml-audit/`。

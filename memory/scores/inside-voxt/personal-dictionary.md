@@ -185,3 +185,17 @@
 - 后续 `17b8c38` 的公开性能 deep 增量已由固定 `5dce1be` 复核 GO，只加来源段，不改本章分数。
 - 报告记录项已关闭：教程与评分卡为提交 `bb70918`，报告为提交 `b233fbe`，两笔分开（见 `.bot/out/report.md` 历史）。
 - 真实 Voxt、模型或语音服务未跑；事实按 pinned `sglang-omni` Voxt 源码核对。
+
+## 2026-12-16 协调固定复审 · Voxt-201
+
+- 固定 `6f5d261613a520abd666c9fe388bc9b2b7c90d18`（含 scoped ancestor `45041b53`），只审 Step 9：**scoped GO，易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞，Voxt-201 关闭**。不扩其他步、后续提交或全章。
+- 输入框文字、建议先行落盘、Add／Edit 成功后才写词典行、各自建议移除和全词典备注边界一致；`2 ÷ 12 ≈ 16.7%` 与 `9 ÷ 5 = 180%` 的构造例及分支语义闭合。
+- 协调审计 **11 entries、66 states、6 seams**；Step 9 全部 scoped 入口无失败，代表英中桌面／手机图已目检。transcript 连跑同 SHA-256 `6e3a0cbd6a6e21673ab8d63c00992ee1cd66f91db880edc94a936c053599e745`，目标硬门和 **138 页** build 通过。
+- 相邻接缝单独 **scoped NO-GO**：中文 390×844 的 Step 8／10 controls 底边 **1225.09375／1272.125**，越出首屏。新增 **Voxt-231（P2）**，只跟踪这两个接缝的手机纵向阅读断裂，不改写 Step 9 的 GO。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing 和真实 Voxt／模型／辅助技术验证未运行。证据 `state/coord-1216-2040-review/fixed-review.md`、`d-audit/report.json`。
+
+## 2026-12-16 协调固定复审 · Voxt-205 Step 2
+
+- **范围与 verdict：** 固定 `bdd8a765d22c77a8e56cf223e37ea8dbf222502f`（含 scoped ancestor `efd7b44b`），只审 Step 2 与 Step 1→2→3 接缝，不扩其他步、后续提交或全章。**12/12、24/24、0 内容洞、0 最终显示洞，scoped GO；Voxt-205 关闭。** 两个出处详情均为非模态面板，Tab 可进入可聚焦滚动区，滚动发生在面板内，Escape 关闭并把焦点还给 summary。
+- **探针分类：** 八组英中桌面／手机用例的行为断言通过。原始报告中的 **13 条 geometry failures** 不是产品缺陷：八条 canvas 变化来自非模态详情展开后正常重排，四条 document 条件是高度缩短或焦点恢复滚动而非文档增长，英文 430 px 的 canvas 在 Escape 后恢复到原几何，仅焦点使 `scrollY` 从 0 变为 16。它们属于探针把「任何重排／滚动」误当失败的预期，不新增 finding。
+- **固定证据：** build **138 页**；目标 readability／deep／zh／英中三宽 mobile 全过；两次 transcript 同 SHA-256 `cad4849b0f759638ec26b5bd79be1184a9a7439cc7ed726e7da4b7423a82f82a`。接缝审计 **11 entries、55 states、6 seams、failures=[]**。独立 reviewer 因 API key 未授权未运行；真实儿童冷读、真实 Voxt／辅助技术验证未运行。证据 `state/coord-1216-2150-review/fixed-review.md`。
