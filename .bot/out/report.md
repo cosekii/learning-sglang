@@ -1,9 +1,17 @@
+## lane k1 · 2026-12-15 20:45 · Omni-155 显示跟进：图例只在有对应记录时出现
+
+- **定点修复**：HEAD＝`a9968054`，工作树干净。Step 10 的「蓝框 = 现在正在变化的记录」改为只在 phase 1–6 显示。phase 0 没有这条图例；phase 7 的决策／汇总框仍保留，但不再被图例称为正在变化的记录。Omni-155 保持开放，不改其他步或 `.bot/memory/`。
+- **逐相断言**：`scripts/omni13-step9-audit.mjs` 现在从可见 DOM 同时读取图例可见性和 `[data-fit-check]／[data-readiness-check]／[data-run-record]` 内实际的 `stroke=var(--accent)` 矩形数，不只查图例文本。phase 1–6 必须同时有图例和至少一个对应对象，phase 0／7 不得显示该图例。
+- **phase 0／7 实读**：`.bot/out/omni155-step10/report.json` 的 en-1440 direct phase 0 为 `visible=false、accentRecordCount=0`，phase 7 同为 `visible=false、accentRecordCount=0`；phase 1–6 均为 `visible=true、accentRecordCount=1`。完整矩阵仍为 **18 entries、130 stage＋8 deep、failures=[]**。
+- **负控与硬门**：`.bot/out/omni155-step10-negative/report.json` 现在同时捕获 `negative control: phase 0 blue legend is absent` 和 `negative control: fabricated measured winner is absent`，exit=1。build **137 页**、transcript **10 steps、0 flags**、Step 10 readability **0 mechanical problems**、`git diff --check` 均通过；新 transcript SHA-256 为 `38d59cd812a067298236a8b7efe5c63c4a4ea05df902ff46a8eb1334a5bcef35`。
+- **R1 压缩**：上一轮报告中的 R1 改为「同一批 8 个请求，给两种权重各备 5 张空表；没真跑就不选赢家。」PNG 未目检；本轮核对的是实际 DOM 图例与对象。4968 server 在后续单元复用，全部单元收尾时关闭。
+
 ## lane k1 · 2026-12-15 20:35 · Omni-155 Ch.13 Step 10：检查状态与未运行 A/B 记录
 
 - **起点与范围**：HEAD＝`52825375`，工作树干净。direction 的 k1 queued `dcc016a1 a38f4b50` 及 Omni-153 已推材料保持原样；接续上一轮取 **Omni-155**。只改 Ch.13 Step 10、Step 9→10 的双语 `Next`、双语 deep／出处、生成 transcript、定向审计和本报告，不改其他步、其他书或 `.bot/memory/`。类型为「修旧」。Omni-155 保持开放，下一合格 P1 为 Omni-156，未处理 P2。
 - **新例与检查状态**：Step 10 明标新的默认语音两卡 TP1 构造例，区别于 Step 9 的三卡 replica2。两边固定 `R0…R7`、32,768 context 和 c=8，只换 BF16／原生 FP8 checkpoint。A 保留 `80.891456 − 3.145728 = 77.745728` 与 `80 − 77.745728 = 2.254272 GB` 纸面算式；两边 runtime fit 都是 `NOT RUN`，B 总账为 `UNKNOWN`。两边 readiness 也都是 `NOT RUN`、HTTP 响应为 `—`，真实 A/B 保持 blocked，不用对号伪装执行证据。
 - **具体记录模板**：A、B 各建立 `run 1/5` 模板，5 来自 Step 9 的重复数。输入、操作和空输出同屏：`R0…R7`、只换 checkpoint、`audio_ttfp_s=[]`、总耗时／卡顿／显存／原始结果／成功数均为 `—`。规则写明排除 `not_exercised`、失败原始首音记 `∞`、有效值须成功且非 null/∞、空有效集合给 `median/p90=EMPTY`。第 2–5 次复用同模板；真实运行为 0，所以没有赢家。手机末相保留路线、两卡、TP1、77.745728、两边检查、模板、空指标、决策与慢客户端交棒。
-- **独立冷审整改**：pstack 角色因配置模型不存在未运行。general reviewer 初审 **NO-GO（9/12、16/24）**，指出伪造通过状态、计划卡没有记录实例、指标分类缺失、图外数字标成图上、replica2→两卡新例未桥接及手机末相丢证据。逐项返工后，同一 reviewer 终审 **GO：易读 12/12、原十二项 24/24、0 内容洞、0 个已观察显示洞**。R1 为「同样 8 个请求和两张 GPU，为两种权重格式各准备 5 张空记录表；没有真跑，就不能选赢家。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **独立冷审整改**：pstack 角色因配置模型不存在未运行。general reviewer 初审 **NO-GO（9/12、16/24）**，指出伪造通过状态、计划卡没有记录实例、指标分类缺失、图外数字标成图上、replica2→两卡新例未桥接及手机末相丢证据。逐项返工后，同一 reviewer 终审 **GO：易读 12/12、原十二项 24/24、0 内容洞、0 个已观察显示洞**。R1 为「同一批 8 个请求，给两种权重各备 5 张空表；没真跑就不选赢家。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
 - **评分卡（2026-12-15）**：Step 10｜易读 **12/12**｜R1 同上｜原十二项 **24/24**｜内容洞 **0**｜已观察显示洞 **0**｜最差两项：无。终审使用当前组件、双语 deep／MDX／transcript 和 DOM 几何证据；未把旧 harness 期望字符串失败当成产品失败。
 - **定向矩阵**：`.bot/out/omni155-step10/report.json` 为 **18 entries、130 stage states（含 2 reduced）＋8 deep states，M=1/S=0/F=0/X=0、failures=[]**。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；逐相核对新例身份、NOT-RUN 检查、记录输入／操作／空输出、指标分类、蓝框当前对象、ARIA、文字几何、字号、controls 纵向预算和 deep 焦点／公式／表格。桌面最小 SVG 字 **10.022537 CSS px**，手机 **10.760335 CSS px**，手机 controls 最大底边 **840.640625 < 844**。负控 `.bot/out/omni155-step10-negative/report.json` 捕获不存在的实测赢家并以 exit=1 结束。
 - **硬门**：build **137 页**；transcript 连跑均 **10 steps、0 flags**，SHA-256 同为 `f162d163b92af8d76bdd5d3673bf29eff43b0ffac9302107fe9d94a93575d534`；Step 10 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；本章英中及 Step 10 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。

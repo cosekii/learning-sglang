@@ -962,7 +962,9 @@
       {:else if step === 9}
         <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · EVIDENCE · NOT-RUN RECORDS' : '5 of 5 · EVIDENCE · CHECKS AND NOT-RUN RECORDS', phone ? '5/5 · 证据 · 未运行记录' : '5/5 · 证据 · 检查与未运行记录')}</text>
         <text x={phone ? 15 : 20} y={phone ? 44 : 49} class="tag strong">{phone ? t('RECORD TEMPLATES · real runs = 0', '记录模板 · 实际运行 = 0') : t('RECORD TEMPLATES · no real server or benchmark · real runs = 0', '记录模板 · 没有真跑服务器或 benchmark · 实际运行 = 0')}</text>
-        <text x={phone ? 15 : 20} y={phone ? 62 : 72} class="tag">{t('blue outline = record changing now', '蓝框 = 现在正在变化的记录')}</text>
+        {#if phase >= 1 && phase <= 6}
+          <text x={phone ? 15 : 20} y={phone ? 62 : 72} class="tag">{t('blue outline = record changing now', '蓝框 = 现在正在变化的记录')}</text>
+        {/if}
         <text x={phone ? 15 : 20} y={phone ? 74 : 92} class="tag strong">{phone ? t(`NEW EXAMPLE · ${precisionRequestRange} · cap=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · c=${QWEN_PLACEMENT_CONCURRENCY}`, `新算例 · ${precisionRequestRange} · 上限=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · c=${QWEN_PLACEMENT_CONCURRENCY}`) : t(`NEW EXAMPLE · same ${precisionRequestRange} · context cap = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · c = ${QWEN_PLACEMENT_CONCURRENCY}`, `新算例 · 同样 ${precisionRequestRange} · context 上限 = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · c = ${QWEN_PLACEMENT_CONCURRENCY}`)}</text>
         {#if phone && phase < 7}
           {@const card = [

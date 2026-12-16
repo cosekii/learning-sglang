@@ -64,6 +64,10 @@ const stateExpression = `(() => {
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
   const captionEl = document.querySelector('.caption');
   const captionRect = captionEl?.getBoundingClientRect();
+  const blueLegendVisible = texts.some((r) => r.text === 'blue outline = record changing now' || r.text === '蓝框 = 现在正在变化的记录');
+  const accentRecordCount = [...svg.querySelectorAll('[data-fit-check], [data-readiness-check], [data-run-record]')].filter(shown)
+    .flatMap((group) => [...group.querySelectorAll('rect')].filter((rect) => shown(rect) && rect.getAttribute('stroke') === 'var(--accent)')).length;
+  const legendChecks = [{ legend: 'blue outline = record changing now', visible: blueLegendVisible, accentRecordCount }];
   return {
     phase: +fig.dataset.animationPhase,
     finalPhase: +fig.dataset.animationFinalPhase,
@@ -76,6 +80,7 @@ const stateExpression = `(() => {
     visibleText: texts.map((r) => r.text).join(' | '),
     mechanism: [...svg.querySelectorAll('[data-fit-check], [data-readiness-check], [data-run-record], [data-practice-gate], [data-phone-practice-card]')].map((el) => (el.getAttribute('data-fit-check') || el.getAttribute('data-readiness-check') || el.getAttribute('data-run-record') || el.getAttribute('data-practice-gate') || el.getAttribute('data-phone-practice-card') || 'state') + ':' + (el.getAttribute('data-state') || '') + ':' + el.textContent.trim()).join('|') + '|final=' + !!svg.querySelector('[data-phone-final-map]'),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
+    legendChecks,
     overflow, overlaps, footnoteCollisions,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
@@ -183,6 +188,17 @@ async function stageEntry({ lang, width, height, entry, reduced = false }) {
         for (const item of state.footnoteCollisions) fail(scope, `phase ${state.phase} footnote collision ${JSON.stringify(item)}`);
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
+        if (STEP === 10) for (const check of state.legendChecks) {
+          const shouldBeVisible = state.phase >= 1 && state.phase <= 6;
+          if (shouldBeVisible && (!check.visible || check.accentRecordCount === 0)) {
+            fail(scope, `phase ${state.phase} blue legend/object mismatch visible=${check.visible} objects=${check.accentRecordCount}`);
+          }
+          if (!shouldBeVisible && check.visible) fail(scope, `phase ${state.phase} blue legend visible without a changing record`);
+          if (check.visible && check.accentRecordCount === 0) fail(scope, `phase ${state.phase} blue legend has no visible accent record`);
+          if (process.env.NEGATIVE === '1' && state.phase === 0 && !check.visible) {
+            fail(scope, 'negative control: phase 0 blue legend is absent');
+          }
+        }
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1 || state.captionBottom > height + 1)) {
           fail(scope, `vertical budget controls=${state.controlsBottom} counter=${state.counterBottom} caption=${state.captionBottom} height=${height}`);
         }
