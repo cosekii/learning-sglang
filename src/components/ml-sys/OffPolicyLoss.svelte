@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_CURRENT, OFF_POLICY_LOG_RATIO, OFF_POLICY_NEGATIVE, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
+  import { OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_CURRENT, OFF_POLICY_LOG_RATIO, OFF_POLICY_NEGATIVE, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -16,27 +16,41 @@
   type Frame = { action: Localized; cards: readonly Card[]; note?: Localized };
   type StepSpec = {
     caption: string; captionZh: string; title: string; titleZh: string; mobileTitle: string; mobileTitleZh: string;
-    subtitle: Localized; footnote: Localized; kind: 'flow' | 'compare' | 'clip';
+    subtitle: Localized; footnote: Localized; kind: 'flow' | 'compare' | 'clip' | 'timeline';
     desktopH: number; phoneH: number; cardH: number; phoneCardH: number; frames: readonly [Frame, ...Frame[]];
   };
   const L = (en: string, zh: string): Localized => ({ en, zh });
   const card = (id: string, title: Localized, tone: Tone, lines: readonly Localized[], chips: readonly string[] = []): Card => ({ id, title, tone, lines, chips });
   const first = OFF_POLICY_FIRST;
-  const v0 = card('v0', L('v0 behavior · made token x', 'v0 behavior · 生成 token x'), 'grey', [
-    L('rollout weights', 'rollout 权重'),
-    L(`p_behave(x) = ${first.behaviorProb.toFixed(2)}`, `p_behave(x) = ${first.behaviorProb.toFixed(2)}`),
-    L('the token came from these weights', 'token 由这版权重生成'),
-  ], ['x']);
-  const v1 = card('v1', L('v1 previous trainer', 'v1 · 上一版训练权重'), 'orange', [
-    L('last broadcast weights', '最近广播的权重'),
-    L(`p_prox(x) = ${first.proximalProb.toFixed(2)}`, `p_prox(x) = ${first.proximalProb.toFixed(2)}`),
-    L('the loss compares against these', 'loss 以这版权重为参照'),
-  ], ['x']);
-  const v2 = card('v2', L('v2 current · training now', 'v2 current · 当前训练权重'), 'blue', [
-    L('training weights now', '当前训练权重'),
-    L(`p_theta(x) = ${first.currentProb.toFixed(2)}`, `p_theta(x) = ${first.currentProb.toFixed(2)}`),
-    L(`3 × behavior probability (${first.currentProb / first.behaviorProb} × ${first.behaviorProb})`, `behavior 概率的 3 倍（${first.currentProb / first.behaviorProb} × ${first.behaviorProb}）`),
-  ], ['x']);
+  const nextVersion = OFF_POLICY_CURRENT_VERSION + 1;
+  const timeline = [
+    { id: 'generate', title: L('1 · v0 GENERATE', '1 · v0 生成'), lines: [
+      L('record x + logp', '记录 x + logp'),
+      L(`p_behave = ${first.behaviorProb.toFixed(2)}`, `p_behave = ${first.behaviorProb.toFixed(2)}`),
+      L('old result written', '写入旧结果'),
+    ] },
+    { id: 'reuse', title: L('2 · OLD RESULT', '2 · 旧结果'), lines: [
+      L('wait → reuse', '等待 → 复用'),
+      L('same x', '同一个 x'),
+      L('not regenerated', '不重新生成'),
+    ] },
+    { id: 'reference', title: L('3 · v1 REFERENCE', '3 · v1 参照'), lines: [
+      L('recompute', '重算分数'),
+      L(`p_prox = ${first.proximalProb.toFixed(2)}`, `p_prox = ${first.proximalProb.toFixed(2)}`),
+      L('previous trainer', '上一版训练权重'),
+    ] },
+    { id: 'current', title: L('4 · v2 FORWARD', '4 · v2 前向'), lines: [
+      L('current trainer', '当前训练权重'),
+      L(`p_theta = ${first.currentProb.toFixed(2)}`, `p_theta = ${first.currentProb.toFixed(2)}`),
+      L('loss comes next', '下一步算 loss'),
+    ] },
+  ];
+  const phoneTimeline = [
+    L(`1 v0 generate+record x · p_behave=${first.behaviorProb.toFixed(2)}`, `1 v0 生成+记录 x · p_behave=${first.behaviorProb.toFixed(2)}`),
+    L('2 · old x: wait → reuse · no regeneration', '2 · 旧 x：等待 → 复用 · 不重新生成'),
+    L(`3 · v1 previous trainer · p_prox=${first.proximalProb.toFixed(2)}`, `3 · v1 上版训练 · p_prox=${first.proximalProb.toFixed(2)}`),
+    L(`4 · v2 current · p_theta=${first.currentProb.toFixed(2)} → loss`, `4 · v2 当前训练 · p_theta=${first.currentProb.toFixed(2)} → loss`),
+  ];
 
   const behaviorRatio = card('behavior-ratio', L('behavior correction · v1 ÷ v0', 'behavior 修正 · v1 ÷ v0'), 'orange', [
     L('where did this sample come from?', '样本来自哪版权重？'),
@@ -121,17 +135,19 @@
   const logLinearProxDone = { ...logLinearProx, chips: ['r, w → loss'] };
 
   const steps: StepSpec[] = [{
-    caption: 'Ch. 36 Step 7 hands training a v0 token, which three policy versions score differently.',
-    captionZh: '第 36 章第 7 步把 v0 token 交给训练，三版权重给它不同的分数。',
-    title: 'One token, three weight versions', titleZh: '一个 token，三版权重',
-    mobileTitle: 'Three scores for token x', mobileTitleZh: 'token x 的三份分数',
+    caption: 'v0 writes token x. Old x waits for v1 and v2 scores, then training broadcasts v3.',
+    captionZh: 'v0 写下 token x。旧 x 等 v1、v2 打分，训练再广播 v3 并设置版本时钟。',
+    title: 'One old token, three weight versions', titleZh: '一个旧 token，三版权重',
+    mobileTitle: 'Old x → v3', mobileTitleZh: '旧 x → v3',
     subtitle: L('policy = the weights that assign a token’s probability', 'policy = 给 token 概率的那版权重'),
     footnote: L('constructed decoupled-PPO token · same input x throughout', '构造的 decoupled-PPO token · 全程使用同一个输入 x'),
-    kind: 'flow', desktopH: 480, phoneH: 650, cardH: 290, phoneCardH: 155,
+    kind: 'timeline', desktopH: 520, phoneH: 250, cardH: 0, phoneCardH: 0,
     frames: [
-      { action: L('v0 behavior generated token x with probability 0.25.', 'v0 behavior 以 0.25 的概率生成 token x。'), cards: [v0] },
-      { action: L('v1 is the previous trainer weights: the loss’s reference.', 'v1 是上一版训练权重，也是 loss 的参照。'), cards: [v0, v1] },
-      { action: L('v2 scores the same token during training.', 'v2 在训练时给同一个 token 打分。'), cards: [v0, v1, v2], note: L('The token and its reward stay fixed; only the scoring weights differ.', 'token 和 reward 不变，只有打分权重不同。') },
+      { action: L(`v0 writes x and p = ${first.behaviorProb.toFixed(2)}.`, `v0 写下 x 和概率 ${first.behaviorProb.toFixed(2)}。`), cards: [] },
+      { action: L('Old x waits; training reuses it.', '旧 x 先等待，训练再复用它。'), cards: [] },
+      { action: L(`v1 recomputes x: p = ${first.proximalProb.toFixed(2)}.`, `v1 重算 x：概率 ${first.proximalProb.toFixed(2)}。`), cards: [] },
+      { action: L(`v2 scores x: p = ${first.currentProb.toFixed(2)} → loss.`, `v2 给 x 打分：${first.currentProb.toFixed(2)} → loss。`), cards: [] },
+      { action: L(`Broadcast v${nextVersion}; set actor and rollout clocks.`, `广播 v${nextVersion}，再设置 actor 和 rollout 时钟。`), cards: [], note: L(`v${nextVersion} starts the next cycle; it does not score x.`, `v${nextVersion} 不给 x 打分，它进入下一轮。`) },
     ],
   }, {
     caption: 'Two ratios compare the same token under different weights. Neither ratio is a loss yet.',
@@ -258,7 +274,50 @@
       {#if !reduceMotion && cur.frames.length > 1}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={12} />{/if}
       <text x={phone ? 15 : 20} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 15 : 20} y="54" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
-      {#key phase}<text x={phone ? 15 : 20} y="80" class="action" transition:fade={{ duration: 250 }}>{t(current.action.en, current.action.zh)}</text>{/key}
+      {#key phase}{#if !phone || cur.kind !== 'timeline'}<text x={phone ? 15 : 20} y="80" class="action" transition:fade={{ duration: 250 }}>{t(current.action.en, current.action.zh)}</text>{/if}{/key}
+      {#if cur.kind === 'timeline'}
+        <text x={phone ? 15 : 20} y={phone ? 72 : 100} class="tiny"><tspan data-legend-state="current" fill="var(--accent)">■</tspan> {t('current', '当前')}{#if phase > 0}<tspan data-legend-state="done" fill="var(--gen)"> ■</tspan> {t('done', '已完成')}{/if}{#if phase < 4}<tspan data-legend-state="waiting" fill="var(--muted)"> ■</tspan> {t('waiting', '等待')}{/if}</text>
+        {#each timeline as item, i}
+          {@const state = phase > i ? 'done' : phase === i ? 'current' : 'waiting'}
+          {@const x = phone ? 15 : 20 + i * 174}
+          {@const y = phone ? 82 + i * 16 : 116}
+          {@const w = phone ? 270 : 158}
+          {@const h = phone ? 14 : 164}
+          <g data-timeline-event={item.id} data-timeline-state={state} opacity={state === 'waiting' ? 0.42 : 1}>
+            <rect {x} {y} width={w} height={h} rx={phone ? 4 : 11} fill={state === 'current' ? 'var(--accent-soft)' : state === 'done' ? 'var(--gen-soft)' : 'var(--panel)'} stroke={state === 'current' ? 'var(--accent)' : state === 'done' ? 'var(--gen)' : 'var(--line)'} stroke-width="2" />
+            {#if phone}
+              <text x={x + 8} y={y + 10} class="mono">{t(phoneTimeline[i].en, phoneTimeline[i].zh)}</text>
+            {:else}
+              <text x={x + 12} y={y + 26} class="boxtitle">{t(item.title.en, item.title.zh)}</text>
+              {#each item.lines as line, j}
+                <text x={x + 12} y={y + 56 + j * 31} class={j === 1 ? 'mono' : 'small'}>{t(line.en, line.zh)}</text>
+              {/each}
+            {/if}
+          </g>
+          {#if !phone && i < timeline.length - 1}
+            <text data-timeline-arrow={i} x={x + w + 8} y={y + 88} text-anchor="middle" class="arrow" opacity={phase > i ? 1 : 0.25}>→</text>
+          {/if}
+        {/each}
+        {@const publishState = phase === 4 ? 'current' : 'waiting'}
+        <g data-timeline-event="publish" data-timeline-state={publishState} opacity={publishState === 'waiting' ? 0.42 : 1}>
+          <rect x={phone ? 15 : 20} y={phone ? 150 : 316} width={phone ? 270 : 680} height={phone ? 80 : 128} rx={phone ? 4 : 11} fill={publishState === 'current' ? 'var(--accent-soft)' : 'var(--panel)'} stroke={publishState === 'current' ? 'var(--accent)' : 'var(--line)'} stroke-width="2" />
+          <text x={phone ? 23 : 36} y={phone ? 160 : 342} class="boxtitle">{phone ? t('5 · UPDATE + PUBLISH · separate calls', '5 · 更新 + 发布 · 不同调用') : t('5 · UPDATE + PUBLISH', '5 · 更新 + 发布')}</text>
+          {#if phone}
+            <text x="23" y="174" class="mono">update_weights → broadcast v{nextVersion}</text>
+            <text x="23" y="188" class="mono">actor.set_version({nextVersion}) · {t('trainer clock', '训练端时钟')}</text>
+            <text x="23" y="202" class="mono">rollout.set_version({nextVersion}) + {t('allowance', '额度')}</text>
+            <text data-v3-next x="23" y="216" class="mono">v{nextVersion} {t('next · no score for x', '下轮 · 不给 x 打分')}</text>
+          {:else}
+            <text x="36" y="374" class="small">update_weights → broadcast v{nextVersion}</text>
+            <text x="268" y="374" class="mono">actor.set_version({nextVersion})</text>
+            <text x="500" y="374" class="mono">rollout.set_version({nextVersion})</text>
+            <text x="36" y="400" class="tiny">{t('new weights', '新权重')}</text>
+            <text x="268" y="400" class="tiny">{t('trainer clock', '训练端版本时钟')}</text>
+            <text x="500" y="400" class="tiny">{t('rollout clock + allowance', 'rollout 时钟 + 额度')}</text>
+            <text x="360" y="426" text-anchor="middle" class="tiny">{t('weight broadcast and version clocks are separate calls', '广播权重和设置版本时钟是不同的调用')}</text>
+          {/if}
+        </g>
+      {/if}
       {#if cur.kind === 'clip'}
         {@const railX = phone ? 30 : 80}
         {@const railW = W - 2 * railX}
@@ -297,7 +356,7 @@
           {/if}
         {/if}
       {/each}
-      {#if current.note}<text x={W / 2} y={H - 38} text-anchor="middle" class="small">{t(current.note.en, current.note.zh)}</text>{/if}
+      {#if current.note && !phone}<text x={W / 2} y={H - 38} text-anchor="middle" class="small">{t(current.note.en, current.note.zh)}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {STALENESS_AREAL_COMMIT.slice(0, 7)} · {phone ? t('constructed · no training run', '构造例 · 未运行训练') : t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
   </div>

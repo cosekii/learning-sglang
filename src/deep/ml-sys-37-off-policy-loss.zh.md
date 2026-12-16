@@ -1,14 +1,17 @@
-## 第 1 步 · 一个 token，三版权重
+## 第 1 步 · 一个旧 token，三版权重
 
-**一句话。** v0 生成的 token 保持不变，v0、v1、v2 却会给它不同概率。
+**一句话。** v0 生成的 token 等到训练时仍是它自己，v1、v2 给它不同分数，随后的更新再广播 v3。
 
 ### 图上是什么
 
 - `x` 是一个构造的生成 token。本章不改变它的文字、输入上下文或 reward。
-- 灰色 v0 卡是 **behavior policy**：生成 `x` 的 rollout 权重。它给出 `p_behave(x)=0.25`。
-- 橙色 v1 卡是 **proximal policy**：最近广播的上一版训练权重。它给出 `p_prox(x)=0.50`，也是 loss 的参照。
-- 蓝色 v2 卡是 **current policy**：本次训练前向使用的权重。它给出 `p_theta(x)=0.75`。
-- `policy` 就是给 token 分配概率的权重。三张卡属于同一条权重版本链，不是三个不同 token。
+- 第 1 格用 **behavior policy** v0 记录 `x`。这版 rollout 权重生成了 `x`，给出 `p_behave(x)=0.25`。
+- 第 2 格让旧结果先等待，训练随后复用同一个 `x`，不重新生成一个 token。
+- 第 3 格用 **proximal policy** v1 重算 `x`。上一版训练权重给出 `p_prox(x)=0.50`，也是 loss 的参照。
+- 第 4 格用 **current policy** v2 在当前训练前向给 `x` 打分：`p_theta(x)=0.75`。下一步开始算 loss。
+- 第 5 格分开三个调用。`update_weights` 广播新的 v3 权重，`actor.set_version(3)` 推进训练端版本时钟，`rollout.set_version(3)` 推进 rollout 时钟和之后的准入额度。发布版本不等于广播权重。
+- 蓝色是当前事件，橙色是已完成事件，灰色是等待事件。这里只有 v0、v1、v2 给 `x` 打分；v3 进入下一轮。
+- `policy` 就是给 token 分配概率的权重。这是一条构造顺序，不是真实训练记录。
 
 ### 公式与符号
 
@@ -16,20 +19,21 @@ $$p_v(x)=P_v(x\mid context)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $x$ | 每张卡上的同一个构造 token | 本步 |
+| $x$ | 生成、等待和训练时始终是同一个构造 token | 本步 |
 | $context$ | $x$ 前面的 token | 固定不变，没有画出 |
-| $p_v(x)$ | 版本 $v$ 在该上下文后给 $x$ 的概率 | 三张卡上的构造值 |
+| $p_v(x)$ | 版本 $v$ 在该上下文后给 $x$ 的概率 | 三张打分卡上的构造值 |
 | $v$ | behavior v0、proximal v1 或 current v2 | 第 36 章第 7 步的版本顺序 |
+| `set_version(3)` | v2 训练后分别推进 actor 和 rollout 的版本时钟 | `PPOTrainer.train`；第 36 章第 5 步 |
 
 ### 代入图上的数
 
-current 给的概率是 behavior 的 3 倍：$0.75\div0.25=3$。这只是开场的问题对照。loss 会使用两组独立比率，从下一步开始；它不会只用 0.75 除以 0.25 就算完修正。
+current 给的概率是 behavior 的 3 倍：$0.75\div0.25=3$。这只是开场的问题对照。loss 会使用两组独立比率，从下一步开始；它不会只用 0.75 除以 0.25 就算完修正。构造的 v2 训练之后，下一次发布是 $2+1=3$。
 
 ### 接下来
 
 下一步分开 behavior 修正 $p_{prox}/p_{behave}$ 和 current-policy 比率 $p_\theta/p_{prox}$。单独一个比率还不是 loss。
 
-来源：`areal/engine/ppo/actor.py:75-100`；`areal/utils/functional/functional.py:159-165`；`areal/experimental/trainer/rl.py:236-263`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。概率是构造值，不是日志实测值。
+来源：`areal/engine/ppo/actor.py:75-100`；`areal/utils/functional/functional.py:159-165`；`areal/experimental/trainer/rl.py:193-297`；`areal/core/staleness_manager.py:63-90`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。概率和 v3 的后续是构造值，不是日志实测值。
 
 ## 第 2 步 · 两组比率回答两个问题
 
