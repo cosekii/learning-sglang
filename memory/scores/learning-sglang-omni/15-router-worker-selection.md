@@ -69,3 +69,10 @@ Omni-04／19／29 和 Omni-02 的第 15 章部分均关闭，不重做本章。�
 - 最新九步树已通过本轮协调 EVAL，新增第 8 步、修订后的第 9 步和四组 P0 修复不再等待协调 verdict；主人最终视觉与真实产品验收另计。
 - 不重做本章。按 direction 等 Omni 13 Step 9／10 后续树的固定复审，通过后依次处理 Omni 11 除 Step 7 tail 外的机制和 Omni 14 小字，不开新章。
 - 未跑全站回归、真实 router、模型、GPU benchmark、故障注入或 reduced-motion 动态切换。代码出处固定到 `sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b449683be`。
+
+## 2026-12-16 · Omni-159 协调定点复审：Step 6 与 Step 5→6→7 接缝（固定 `ef999f26`）
+
+- **范围与结论**：固定 k1 `ef999f269a61f16e2e3906c49d3a2e43470a2df1`（含 `29b3014c → 2f853cc4 → ef999f26`），只审 Step 6 及 Step 5→6→7 接缝。**定点 GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-159 的机制范围关闭，不扩其他步、后续提交或全章。**
+- **机制裁决**：R1 持 selector lock 读取 `[2,0,0]`，选择 B、写 active +1 与 recency 后释放；R2 随后读取新 `[2,1,0]`，选择 C 并同样更新后释放。R3／R4 继续读到前一请求留下的计数；recency 只在并列最少者中轮换，锁只管这组 worker 的选择，active 不是 GPU 用量或 worker 队列。对照固定公开实现 `3a31bd72` 的 `sglang_omni_router/src/worker_pool/mod.rs:565-617,1411-1474`，主链、来源和接缝一致。
+- **独立证据**：固定 build **138 页**；目标 readability、deep、zh 及英中 360／390／430 px mobile 通过；两次九步 transcript 提取同 SHA-256 `359ef7b442caf1b01452db3ce25f057f995f819c20fd29e5da2a896a999801fd`。协调探针覆盖 **7 entries、6 个接缝状态**，代表实图已目检。57 条原始失败中，48 条 `loops／循环` 几何问题归既有共享 **Omni-149**（保持开放，不重复建 finding），8 条为可见同义新文案造成的过期 exact-text 断言，1 条为把固定尺寸 UI 徽标误当 reduced-motion 机制相的探针预期；均不是本步新的内容或最终显示洞。
+- **证据边界**：作者引用的 `.bot/out/omni159-audit` 与 `.bot/out/omni159-seam` 未找到，作者 reviewer GO 和计数不继承。独立 source-check 因子代理 API key 未授权未运行；真实儿童冷读、实时动画 pacing 和真实 router／模型／GPU 验证未运行。证据存于 `state/coord-1216-1450-review/`。
