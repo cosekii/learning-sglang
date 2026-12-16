@@ -334,3 +334,4 @@
 
 - 2026-12-07（复审后重做）：Inside Voxt 第 4 章 Step 3 改为一个持久草稿槽、Final 在同一格替换；Step 5 与 Step 4 共用 81 柱序列和切点，柱原位变文字后进同一合并条。12 组×5 相位审计 0 failures；本机 qwen2.5vl:7b 读图后记 R6／#4/#5 各 2/2（非人类冷读）。
 - 2026-12-16（d 复审修正）：Inside Voxt `microphone-to-voice-frames` Steps 1／8／9／10 修 Voxt-173／171／172——手机补齐 `16,000/s`、`320`、双阈值与文件／实时流去向；增益改为 `Math.min(target, max, noise, headroom)=7 dB`；Step 10 加 `data-limiter-g` 0.58→1.00 的 50 ms 恢复轨道，`50 ms`／四上限／三片均从 `numbers.ts` 派生。手机纵向压到 390 px 的 797／804、360／430 的 823／838、833／840（≤844）。32 例矩阵（4 视口×2 入口）全过；build 137、transcript 0 flag、mobile 三宽、deep／zh／readability 全过；评分卡四步 12/12、23/24（#4 图像审美留协调人／主人），真实儿童冷读未跑。
+- 2026-12-16（d）：Inside Voxt 第 8 章 `personal-dictionary` Steps 1／2 修 Voxt-196——两屏共用六阶段听写链，逐相高亮，区分模型外本地替换与模型内 glossary／notes；手机高度压到 controls 底边 ≤840.7（首屏 844 内）。定向审计 796 checks、0 failures；build 137、transcript 双跑同 md5、readability／deep-check／zh-check／mobile 全过；待协调复审。

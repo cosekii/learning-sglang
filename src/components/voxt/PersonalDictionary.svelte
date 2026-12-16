@@ -34,11 +34,11 @@
   const capStop = capKept + 1 + capLine;
   const fmt = (n: number) => n.toLocaleString('en-US');
   const steps = [{
-    caption: 'Recognition wrote Preeya. One row maps Preeya to Priya; fixing by hand costs 11 keystrokes.',
-    captionZh: '识别写成了 Preeya。词典一行把 Preeya 配到 Priya；手动改要按 11 次键。',
+    caption: 'Recognition wrote Preeya. One row swaps it locally to Priya; by hand that takes 11 keystrokes.',
+    captionZh: '识别写成了 Preeya。词典一行在本地把它换成 Priya；手动改要按 11 次键。',
   }, {
-    caption: 'One row helps three ways. Dictionary-wide notes are the fourth.',
-    captionZh: '一行词条有三个去处。整部词典的备注是第四个。',
+    caption: 'One row helps three ways. Dictionary-wide notes are the fourth; two routes work outside the language model.',
+    captionZh: '一行词条有三个去处。整部词典的备注是第四个；两个去处不用语言模型。',
   }, {
     caption: 'Only enabled terms go to the speech model as hints. An alias stays out.',
     captionZh: '发给语音模型的提示只含启用的词条。别名不进去。',
@@ -68,11 +68,11 @@
     captionZh: '提示和别名替换不需要模型；术语表和全词典备注需要。Voxt 把录音留多久？',
   }];
   const ariaLabels = [{
-    en: 'Your voice says call Priya, but the speech model writes call Preeya, the wrong name. A separate box shows the text after the dictionary replaces the alias with the term. One dictionary row does this once: a term with its aliases, and an optional private note.',
-    zh: '你的声音说 call Priya，语音模型却写成 call Preeya，名字错了。另一个框显示词典把别名换回词条后的文字。词典里一行就能一次修好：一个词条、它的别名，和可选的私有备注。',
+    en: 'One dictation walks through six stages: audio, speech model, recognized text, local swap, language-model cleanup, and final text. Your voice says call Priya, the speech model writes call Preeya, and the dictionary row swaps the alias Preeya to the term Priya locally, outside the language model. The language-model cleanup is the model stage and receives call Priya; by hand the fix costs 6 deletes plus 5 keys, 11 keystrokes.',
+    zh: '一次听写走过六个阶段：声音、语音模型、识别文字、本地替换、语言模型清理、最终文字。你的声音说 call Priya，语音模型写成 call Preeya，词典那一行在语言模型之外本地把别名 Preeya 换成词条 Priya。语言模型清理是模型那一步，收到的是 call Priya；手动改要删 6 个字符再打 5 个字符，共 11 次按键。',
   }, {
-    en: 'One dictionary row has three parts. The term is the spelling you want. Aliases are what recognition tends to write instead. The row note is private and is not sent anywhere. The row helps in three places: speech hints from the term (a word list the recognizer can expect), alias replacement in the transcript, and a language-model glossary made only from the term and aliases (a term list the model should keep as written). The fourth destination is separate: dictionary-wide settings.Dictionary.Notes goes to the language-model prompt when notes are enabled.',
-    zh: '一行词典有三部分。词条是你想要的写法，别名是识别常写成的样子，行内备注是私有的，不发送到任何地方。这行有三个去处：词条去语音模型当提示（一份给识别器的词表），别名在文字稿里换回词条，只有词条和别名组成语言模型术语表（一份让模型照写的词条表）。第四个去处来自另一处设置：整部词典的 settings.Dictionary.Notes 在备注开启时进入语言模型提示。',
+    en: 'One dictation runs through six stages: audio, speech model, recognized text, local swap, language-model cleanup, and final text. One dictionary row has term Priya, alias Preeya, and a private row note that is not sent. Route 1 sends the enabled term as hints to the speech model, outside the language model. Route 2 uses the alias to replace Preeya with Priya in local text, outside the language model and before cleanup. Route 3 sends term and aliases as the glossary inside the language-model prompt. Route 4 sends dictionary-wide settings.Dictionary.Notes inside the language-model prompt when notes are on.',
+    zh: '一次听写走过六个阶段：声音、语音模型、识别文字、本地替换、语言模型清理、最终文字。词典一行有词条 Priya、别名 Preeya，和一个不发送的私有行内备注。第 1 个去处把启用的词条当提示发给语音模型，在语言模型之外。第 2 个去处用别名在本地文字里把 Preeya 换成 Priya，也在语言模型之外、清理之前。第 3 个去处把词条和别名组成术语表，放进语言模型的提示里。第 4 个去处把整部词典的 settings.Dictionary.Notes 放进语言模型的提示里，需要在备注开启时。',
   }, {
     en: 'The enabled terms alone are sent to the speech model as hints, the most recently changed first. The alias is not sent, because it is exactly what recognition gets wrong. The dictionary settings must have both the dictionary and the speech hints on. A service with fewer hint slots drops hints from the end, so the newest-changed terms stay at the front.',
     zh: '只有启用的词条会作为提示发给语音模型，最近改过的排前面。别名不发，因为别名正是识别会写错的样子。词典设置里要同时打开词典和语音提示。槽位更少的服务从末尾删提示，最近改过的词条留在前面。',
@@ -116,14 +116,14 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [640, 720, 640, 700, 319, 620, 700, 720, 680, 760, 620] : [470, 520, 430, 450, 520, 430, 500, 520, 480, 520, 520])[step]);
+  const H = $derived((phone ? [310, 330, 640, 700, 319, 620, 700, 720, 680, 760, 620] : [440, 500, 430, 450, 520, 430, 500, 520, 480, 520, 520])[step]);
 
-  const PHASE_COUNTS = [3, 5, 3, 5, 3, 3, 5, 5, 5, 5, 4];
+  const PHASE_COUNTS = [6, 5, 3, 5, 3, 3, 5, 5, 5, 5, 4];
   const PHASE_MS = 800;
   const REST_MS = 2400;
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
-    [{ x: 20, y: 174, w: 260, h: 46 }, { x: 20, y: 342, w: 260, h: 196 }, { x: 20, y: 230, w: 260, h: 52 }],
-    [{ x: 20, y: 62, w: 260, h: 132 }, { x: 20, y: 222, w: 260, h: 86 }, { x: 20, y: 320, w: 260, h: 86 }, { x: 20, y: 418, w: 260, h: 86 }, { x: 20, y: 516, w: 260, h: 86 }],
+    [],
+    [],
     [{ x: 20, y: 62, w: 260, h: 150 }, { x: 20, y: 244, w: 260, h: 96 }, { x: 20, y: 244, w: 260, h: 96 }],
     [{ x: 20, y: 62, w: 260, h: 58 }, { x: 20, y: 146, w: 260, h: 58 }, { x: 20, y: 230, w: 260, h: 52 }, { x: 20, y: 306, w: 260, h: 134 }, { x: 20, y: 454, w: 260, h: 70 }],
     [{ x: 24, y: 142, w: 252, h: 22 }, { x: 24, y: 142, w: 252, h: 22 }, { x: 24, y: 166, w: 252, h: 46 }],
@@ -134,8 +134,8 @@
     [{ x: 20, y: 62, w: 260, h: 110 }, { x: 20, y: 190, w: 260, h: 96 }, { x: 20, y: 300, w: 260, h: 110 }, { x: 20, y: 420, w: 260, h: 96 }, { x: 20, y: 530, w: 260, h: 150 }],
     [{ x: 20, y: 80, w: 260, h: 66 }, { x: 20, y: 160, w: 260, h: 66 }, { x: 20, y: 240, w: 260, h: 66 }, { x: 20, y: 320, w: 260, h: 66 }],
   ] : [
-    [{ x: 348, y: 66, w: 150, h: 82 }, { x: 20, y: 240, w: 680, h: 150 }, { x: 512, y: 66, w: 188, h: 82 }],
-    [{ x: 20, y: 78, w: 220, h: 300 }, { x: 300, y: 66, w: 400, h: 72 }, { x: 300, y: 156, w: 400, h: 72 }, { x: 300, y: 246, w: 400, h: 72 }, { x: 300, y: 336, w: 400, h: 72 }],
+    [{ x: 20, y: 62, w: 102, h: 88 }, { x: 135, y: 62, w: 102, h: 88 }, { x: 250, y: 62, w: 102, h: 88 }, { x: 365, y: 62, w: 102, h: 88 }, { x: 480, y: 62, w: 102, h: 88 }, { x: 595, y: 62, w: 102, h: 88 }],
+    [{ x: 20, y: 162, w: 680, h: 64 }, { x: 30, y: 266, w: 352, h: 88 }, { x: 30, y: 364, w: 352, h: 100 }, { x: 414, y: 266, w: 276, h: 100 }, { x: 414, y: 376, w: 276, h: 90 }],
     [{ x: 20, y: 72, w: 300, h: 190 }, { x: 384, y: 96, w: 316, h: 140 }, { x: 384, y: 96, w: 316, h: 140 }],
     [{ x: 20, y: 76, w: 150, h: 66 }, { x: 204, y: 76, w: 176, h: 66 }, { x: 414, y: 76, w: 286, h: 66 }, { x: 20, y: 164, w: 370, h: 176 }, { x: 410, y: 164, w: 290, h: 150 }],
     [{ x: 334, y: 158, w: 352, h: 60 }, { x: 334, y: 205, w: 352, h: 16 }, { x: 334, y: 224, w: 352, h: 94 }],
@@ -147,6 +147,10 @@
     [{ x: 20, y: 80, w: 510, h: 52 }, { x: 20, y: 146, w: 510, h: 52 }, { x: 20, y: 212, w: 510, h: 52 }, { x: 20, y: 278, w: 510, h: 52 }],
   ])[s];
 
+  const chainX = [20, 135, 250, 365, 480, 595];
+  const chainIds = ['audio', 'speech', 'recognized', 'local', 'cleanup', 'final'];
+  const chainFill = ['var(--faint)', 'var(--bg)', 'var(--gen-soft)', 'var(--accent-soft)', 'var(--bg)', 'var(--bg)'];
+  const chainStroke = ['var(--line)', 'var(--line)', 'var(--gen)', 'var(--accent)', 'var(--line)', 'var(--line)'];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -170,7 +174,8 @@
     return () => timers.forEach(clearTimeout);
   });
   const motion = $derived(motionFrames(phone, step));
-  const focus = $derived(motion[Math.min(phase, motion.length - 1)]);
+  const focus = $derived(motion.length ? motion[Math.min(phase, motion.length - 1)] : undefined);
+  const chainActive = $derived(step === 0 ? phase : step === 1 ? [-1, 1, 3, 4, 4][Math.min(phase, 4)] : -1);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -189,121 +194,225 @@
       </defs>
 
       {#if step === 0}
-        <text x="20" y="22" class="tag strong">{t('RECOGNITION HEARD IT WRONG', '识别听错了')}</text>
-        <text x="20" y="46" class="tag">{t('One spoken sentence, one wrong word.', '一句话，一个词听错。')}</text>
+        <text x="20" y="22" class="tag strong">{t('ONE DICTATION, SIX STAGES', '一次听写，六个阶段')}</text>
         {#if phone}
-          <rect x="20" y="62" width="260" height="46" rx="8" fill="var(--faint)" />
-          <text x="34" y="80" class="rowlabel">{t('your voice', '你的声音')}</text>
-          <text x="34" y="100" class="tag">“call Priya”</text>
-          <path d="M150 110 V118" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
-          <rect x="20" y="118" width="260" height="46" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="34" y="136" class="rowlabel">{t('speech model', '语音模型')}</text>
-          <text x="34" y="156" class="tag">{t('writes words', '写出文字')}</text>
-          <path d="M150 166 V174" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
-          <rect x="20" y="174" width="260" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="34" y="192" class="rowlabel">{t('recognized text', '识别文字')}</text>
-          <text x="34" y="212" class="tag strong">call <tspan fill="var(--gen)">{VOXT_DICT_ALIAS}</tspan>.</text>
-          <path d="M150 222 V230" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
-          <rect x="20" y="230" width="260" height="52" rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="34" y="248" class="rowlabel">{t('after replacement', '替换后')}</text>
-          {#if phase >= 2}
-            <text x="34" y="272" class="tag strong">call <tspan fill="var(--accent)" font-weight="600">{VOXT_DICT_TERM}</tspan>.</text>
-          {:else}
-            <text x="34" y="272" class="detail">{t('waiting for the row', '等这一行')}</text>
-          {/if}
-          <text x="20" y="298" class="tag">{t('you meant: ', '你想要的：')}<tspan fill="var(--accent)" font-weight="600">call {VOXT_DICT_TERM}.</tspan></text>
-          <text x="20" y="322" class="tag strong">{t('fixing by hand: 6 deletes + 5 keys = 11 keystrokes', '手动改：删 6 个字符 + 打 5 个字符 = 11 次按键')}</text>
+          <text x="20" y="38" class="tag">{t('by hand: 6 deletes + 5 keys = 11 keystrokes', '手动改：删 6 个字符 + 打 5 个字符 = 11 次按键')}</text>
+          {#each chainIds as id, i}
+            {@const y = 44 + i * 20}
+            {@const active = phase === i}
+            <g data-chain={id} data-active={active ? 'true' : 'false'}>
+              <rect x="20" y={y} width="260" height="16" rx="5" fill={chainFill[i]} stroke={active ? 'var(--accent)' : chainStroke[i]} stroke-width={active ? 2 : 1} />
+              {#if i === 0}
+                <text x="28" y={y + 11.5} class="tag strong">{t('audio', '声音')}</text>
+                <text x="272" y={y + 11.5} text-anchor="end" class="tag">“call Priya”</text>
+              {:else if i === 1}
+                <text x="28" y={y + 11.5} class="tag strong">{t('speech model', '语音模型')}</text>
+                <text x="272" y={y + 11.5} text-anchor="end" class="tag">{t('writes words', '写出文字')}</text>
+              {:else if i === 2}
+                <text x="28" y={y + 11.5} class="tag strong">{t('recognized text', '识别文字')}</text>
+                {#if phase >= 2}
+                  <text x="272" y={y + 11.5} text-anchor="end" class="tag strong">call <tspan style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan>.</text>
+                {:else}
+                  <text x="272" y={y + 11.5} text-anchor="end" class="tag">{t('waiting', '等待')}</text>
+                {/if}
+              {:else if i === 3}
+                <text x="28" y={y + 11.5} class="tag strong">{t('local swap · outside', '本地替换 · 模型外')}</text>
+                {#if phase >= 3}
+                  <text x="272" y={y + 11.5} text-anchor="end" class="tag strong"><tspan style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan> → <tspan style="fill: var(--accent)">{VOXT_DICT_TERM}</tspan></text>
+                {:else}
+                  <text x="272" y={y + 11.5} text-anchor="end" class="tag">{t('waiting', '等待')}</text>
+                {/if}
+              {:else if i === 4}
+                <text x="28" y={y + 11.5} class="tag strong">{t('language-model cleanup · inside', '语言模型清理 · 模型内')}</text>
+                {#if phase >= 4}
+                  <text x="272" y={y + 11.5} text-anchor="end" class="tag strong">call {VOXT_DICT_TERM}.</text>
+                {:else}
+                  <text x="272" y={y + 11.5} text-anchor="end" class="tag">{t('waiting', '等待')}</text>
+                {/if}
+              {:else}
+                <text x="28" y={y + 11.5} class="tag strong">{t('final text', '最终文字')}</text>
+                {#if phase >= 5}
+                  <text x="272" y={y + 11.5} text-anchor="end" class="tag strong" style="fill: var(--accent)">call {VOXT_DICT_TERM}.</text>
+                {:else}
+                  <text x="272" y={y + 11.5} text-anchor="end" class="tag">{t('waiting', '等待')}</text>
+                {/if}
+              {/if}
+            </g>
+          {/each}
+          <rect x="20" y="168" width="260" height="100" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="32" y="188" class="rowlabel">{t('dictionary row', '词典一行')}</text>
+          <text x="32" y="212" class="tag">{t('term', '词条')} <tspan class="mono strong" style="fill: var(--accent)">{VOXT_DICT_TERM}</tspan></text>
+          <text x="124" y="212" class="tag">{t('alias', '别名')} <tspan class="mono strong" style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan></text>
+          <text x="32" y="232" class="tag">{t('note: on the design team · private · not sent', '备注：在设计团队里 · 私有 · 不发送')}</text>
+          <text x="32" y="254" class="tag">{phase >= 3 ? t(`alias matches → local swap writes ${VOXT_DICT_TERM}`, `别名匹配 → 本地替换写成 ${VOXT_DICT_TERM}`) : t('alias matches the recognized word', '别名匹配识别文字')}</text>
         {:else}
-          <rect x="20" y="66" width="150" height="82" rx="8" fill="var(--faint)" />
-          <text x="34" y="92" class="rowlabel">{t('your voice', '你的声音')}</text>
-          <text x="34" y="120" class="tag">“call Priya”</text>
-          <path d="M170 107 H184" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
-          <rect x="184" y="66" width="150" height="82" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="198" y="92" class="rowlabel">{t('speech model', '语音模型')}</text>
-          <text x="198" y="120" class="tag">{t('writes words', '写出文字')}</text>
-          <path d="M334 107 H348" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
-          <rect x="348" y="66" width="150" height="82" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="362" y="92" class="rowlabel">{t('recognized text', '识别文字')}</text>
-          <text x="362" y="120" class="tag strong">call <tspan fill="var(--gen)">{VOXT_DICT_ALIAS}</tspan>.</text>
-          <path d="M498 107 H512" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
-          <rect x="512" y="66" width="188" height="82" rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="526" y="92" class="rowlabel">{t('after replacement', '替换后')}</text>
-          {#if phase >= 2}
-            <text x="526" y="120" class="tag strong">call <tspan fill="var(--accent)" font-weight="600">{VOXT_DICT_TERM}</tspan>.</text>
-          {:else}
-            <text x="526" y="120" class="detail">{t('waiting for the row', '等这一行')}</text>
-          {/if}
-          <text x="20" y="184" class="tag">{t('you meant: ', '你想要的：')}<tspan fill="var(--accent)" font-weight="600">call {VOXT_DICT_TERM}.</tspan></text>
-          <text x="20" y="208" class="tag strong">{t('fixing by hand: 6 deletes + 5 keys = 11 keystrokes', '手动改：删 6 个字符 + 打 5 个字符 = 11 次按键')}</text>
-        {/if}
-        {#if phone}
-          <rect x="20" y="342" width="260" height="196" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="34" y="368" class="rowlabel">{t('dictionary row', '词典一行')}</text>
-          <text x="34" y="396" class="tag">{t('term', '词条')}</text>
-          <text x="266" y="396" text-anchor="end" class="mono strong" fill="var(--accent)">{VOXT_DICT_TERM}</text>
-          <text x="34" y="426" class="tag">{t('alias', '别名')}</text>
-          <text x="266" y="426" text-anchor="end" class="mono strong" fill="var(--gen)">{VOXT_DICT_ALIAS}</text>
-          <text x="34" y="456" class="tag">{t('note', '备注')}</text>
-          <text x="266" y="456" text-anchor="end" class="detail">{t('on the design team', '在设计团队里')}</text>
-          <text x="34" y="494" class="tag">{phase >= 1 ? t('alias Preeya matches the word above', '别名 Preeya 匹配上面的文字') : t('the alias is what recognition writes.', '别名就是识别会写的样子。')}</text>
-          <text x="34" y="518" class="tag">{t('the term is what you want instead.', '词条是你要换成的写法。')}</text>
-        {:else}
-          <rect x="20" y="240" width="680" height="150" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="34" y="266" class="rowlabel">{t('dictionary row', '词典一行')}</text>
-          <text x="40" y="304" class="tag strong">{t('term', '词条')}</text>
-          <text x="40" y="330" class="mono strong" fill="var(--accent)">{VOXT_DICT_TERM}</text>
-          <text x="230" y="304" class="tag strong">{t('aliases', '别名')}</text>
-          <text x="230" y="330" class="mono strong" fill="var(--gen)">{VOXT_DICT_ALIAS}</text>
-          <text x="420" y="304" class="tag strong">{t('note', '备注')}</text>
-          <text x="420" y="330" class="detail">{t('on the design team', '在设计团队里')}</text>
-          <text x="34" y="366" class="tag">{phase >= 1 ? t('alias Preeya matches the recognized word', '别名 Preeya 匹配上面的识别文字') : t('the alias is what recognition writes; the term is what you want; the note is free text.', '别名是识别会写的样子；词条是你要的写法；备注是自由文字。')}</text>
+          <text x="20" y="44" class="tag">{t('One row swaps the name locally, before the language-model cleanup.', '词典一行先在本地把名字换对，再交给语言模型清理。')}</text>
+          {#each [0, 1, 2, 3, 4] as i}
+            <path d={`M${123 + i * 115} 106 H${133 + i * 115}`} stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
+          {/each}
+          {#each chainX as x, i}
+            {@const active = phase === i}
+            <g data-chain={chainIds[i]} data-active={active ? 'true' : 'false'}>
+              <rect x={x} y="62" width="102" height="88" rx="8" fill={chainFill[i]} stroke={active ? 'var(--accent)' : chainStroke[i]} stroke-width={active ? 2 : 1} />
+              {#if i === 0}
+                <text x={x + 51} y="86" text-anchor="middle" class="tag strong">{t('audio', '声音')}</text>
+                <text x={x + 51} y="118" text-anchor="middle" class="tag">“call Priya”</text>
+              {:else if i === 1}
+                <text x={x + 51} y="86" text-anchor="middle" class="tag strong">{t('speech model', '语音模型')}</text>
+                <text x={x + 51} y="118" text-anchor="middle" class="tag">{t('writes words', '写出文字')}</text>
+              {:else if i === 2}
+                <text x={x + 51} y="86" text-anchor="middle" class="tag strong">{t('recognized text', '识别文字')}</text>
+                {#if phase >= 2}
+                  <text x={x + 51} y="118" text-anchor="middle" class="tag strong">call <tspan style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan>.</text>
+                {:else}
+                  <text x={x + 51} y="118" text-anchor="middle" class="tag">{t('waiting', '等待')}</text>
+                {/if}
+              {:else if i === 3}
+                <text x={x + 51} y="82" text-anchor="middle" class="tag strong">{t('local swap', '本地替换')}</text>
+                <text x={x + 51} y="96" text-anchor="middle" class="tag">{t('outside model', '模型外')}</text>
+                {#if phase >= 3}
+                  <text x={x + 51} y="120" text-anchor="middle" class="tag strong"><tspan style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan> → <tspan style="fill: var(--accent)">{VOXT_DICT_TERM}</tspan></text>
+                {:else}
+                  <text x={x + 51} y="120" text-anchor="middle" class="tag">{t('waiting', '等待')}</text>
+                {/if}
+              {:else if i === 4}
+                <text x={x + 51} y="80" text-anchor="middle" class="tag strong">{t('language-model', '语言模型')}</text>
+                <text x={x + 51} y="93" text-anchor="middle" class="tag strong">{t('cleanup', '清理')}</text>
+                {#if phase >= 4}
+                  <text x={x + 51} y="114" text-anchor="middle" class="tag strong">call {VOXT_DICT_TERM}.</text>
+                {:else}
+                  <text x={x + 51} y="114" text-anchor="middle" class="tag">{t('waiting', '等待')}</text>
+                {/if}
+                <text x={x + 51} y="132" text-anchor="middle" class="tag">{t('inside model', '模型内')}</text>
+              {:else}
+                <text x={x + 51} y="86" text-anchor="middle" class="tag strong">{t('final text', '最终文字')}</text>
+                {#if phase >= 5}
+                  <text x={x + 51} y="118" text-anchor="middle" class="tag strong" style="fill: var(--accent)">call {VOXT_DICT_TERM}.</text>
+                {:else}
+                  <text x={x + 51} y="118" text-anchor="middle" class="tag">{t('waiting', '等待')}</text>
+                {/if}
+              {/if}
+            </g>
+          {/each}
+          <rect x="20" y="172" width="680" height="86" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="34" y="196" class="rowlabel">{t('dictionary row', '词典一行')}</text>
+          <text x="34" y="224" class="tag">{t('term', '词条')} <tspan class="mono strong" style="fill: var(--accent)">{VOXT_DICT_TERM}</tspan></text>
+          <text x="160" y="224" class="tag">{t('alias', '别名')} <tspan class="mono strong" style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan></text>
+          <text x="320" y="224" class="tag">{t('note', '备注')} <tspan style="fill: var(--fg)">{t('on the design team', '在设计团队里')}</tspan></text>
+          <text x="686" y="224" text-anchor="end" class="tag">{t('private · not sent anywhere', '私有 · 不发送到任何地方')}</text>
+          <text x="34" y="248" class="tag">{phase >= 3 ? t(`the alias ${VOXT_DICT_ALIAS} matches the recognized word; local swap writes ${VOXT_DICT_TERM}`, `别名 ${VOXT_DICT_ALIAS} 匹配识别文字；本地替换写成 ${VOXT_DICT_TERM}`) : t('the alias is what recognition writes; the term is what you want; the note is free text.', '别名是识别会写的样子；词条是你要的写法；备注是自由文字。')}</text>
+          <text x="20" y="286" class="tag strong">{t('fixing by hand: 6 deletes + 5 keys = 11 keystrokes', '手动改：删 6 个字符 + 打 5 个字符 = 11 次按键')}</text>
+          <text x="20" y="310" class="tag">{t('Local swap runs in Voxt before the language-model cleanup, so it works even when the model is off.', '本地替换在 Voxt 里先于语言模型清理运行，所以模型关掉也照样换。')}</text>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('source: dict.go · Term, Aliases', '出处：dict.go · Term、Aliases') : t('Source: Voxt/internal/dict/dict.go · a term carries aliases and a note', '出处：Voxt/internal/dict/dict.go · 一个词条带别名和备注')}</text>
 
       {:else if step === 1}
-        <text x="20" y="22" class="tag strong">{t('THREE ROW ROUTES + ONE SETTINGS ROUTE', '词条三个去处 + 设置一个去处')}</text>
-        <text x="20" y="46" class="tag">{t(phone ? 'hint: a word list · glossary: a term list' : 'hint: a word list for the recognizer · glossary: a term list for the model', 'hint：给识别器的词表 · glossary：给模型的词条表')}</text>
+        <text x="20" y={phone ? 14 : 22} class="tag strong">{t('ONE ROW, FOUR ROUTES, ONE DICTATION', '一行词条，一次听写，四个去处')}</text>
         {#if phone}
-          <rect x="20" y="62" width="260" height="132" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="34" y="86" class="rowlabel">{t('term', '词条')} <tspan class="mono" fill="var(--accent)">{VOXT_DICT_TERM}</tspan></text>
-          <text x="34" y="116" class="rowlabel">{t('alias', '别名')} <tspan class="mono" fill="var(--gen)">{VOXT_DICT_ALIAS}</tspan></text>
-          <text x="34" y="146" class="rowlabel">{t('row note', '行内备注')} <tspan class="detail">{t('private · not sent', '私有 · 不发送')}</tspan></text>
-          <text x="34" y="176" class="detail">{t('the row you typed once', '你写一次的那行')}</text>
-          <path d="M150 194 V214" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
+          <text x="20" y="30" class="tag">{t('outside the model: 1–2 · inside the model: 3–4', '模型外：1–2 · 模型内：3–4')}</text>
+          {#each chainIds as id, i}
+            {@const y = 36 + i * 20}
+            {@const active = chainActive === i}
+            <g data-chain={id} data-active={active ? 'true' : 'false'}>
+              <rect x="20" y={y} width="260" height="16" rx="5" fill={chainFill[i]} stroke={active ? 'var(--accent)' : chainStroke[i]} stroke-width={active ? 2 : 1} />
+              {#if i === 0}
+                <text x="28" y={y + 11.5} class="tag strong">{t('audio', '声音')}</text>
+                <text x="272" y={y + 11.5} text-anchor="end" class="tag">“call Priya”</text>
+              {:else if i === 1}
+                <text x="28" y={y + 11.5} class="tag strong">{t('speech model', '语音模型')}</text>
+                <text x="272" y={y + 11.5} text-anchor="end" class="tag">{t('writes words', '写出文字')}</text>
+              {:else if i === 2}
+                <text x="28" y={y + 11.5} class="tag strong">{t('recognized text', '识别文字')}</text>
+                <text x="272" y={y + 11.5} text-anchor="end" class="tag strong">call <tspan style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan>.</text>
+              {:else if i === 3}
+                <text x="28" y={y + 11.5} class="tag strong">{t('local swap · outside', '本地替换 · 模型外')}</text>
+                <text x="272" y={y + 11.5} text-anchor="end" class="tag strong"><tspan style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan> → <tspan style="fill: var(--accent)">{VOXT_DICT_TERM}</tspan></text>
+              {:else if i === 4}
+                <text x="28" y={y + 11.5} class="tag strong">{t('language-model cleanup · inside', '语言模型清理 · 模型内')}</text>
+                <text x="272" y={y + 11.5} text-anchor="end" class="tag strong">call {VOXT_DICT_TERM}.</text>
+              {:else}
+                <text x="28" y={y + 11.5} class="tag strong">{t('final text', '最终文字')}</text>
+                <text x="272" y={y + 11.5} text-anchor="end" class="tag strong" style="fill: var(--accent)">call {VOXT_DICT_TERM}.</text>
+              {/if}
+            </g>
+          {/each}
+          <rect x="20" y="158" width="260" height="18" rx="5" fill="var(--accent-soft)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+          <text x="28" y="171" class="tag">{t(`term ${VOXT_DICT_TERM} · alias ${VOXT_DICT_ALIAS} · note private/not sent`, `词条 ${VOXT_DICT_TERM} · 别名 ${VOXT_DICT_ALIAS} · 备注私有、不发送`)}</text>
           {#each [
-            { y: 222, name: t('1 · SPEECH MODEL', '1 · 语音模型'), part: t('term → hint', '词条 → 提示'), note: t('needs dictionary + speech hints', '需要词典 + 语音提示') },
-            { y: 320, name: t('2 · TRANSCRIPT', '2 · 文字稿'), part: t('alias → term', '别名 → 词条'), note: t('needs dictionary', '需要词典') },
-            { y: 418, name: t('3 · LANGUAGE MODEL · glossary', '3 · 语言模型 · 术语表'), part: t('term + alias', '词条 + 别名'), note: t('needs dictionary + glossary', '需要词典 + 术语表') },
-            { y: 516, name: t('4 · LANGUAGE MODEL · dictionary notes', '4 · 语言模型 · 全词典备注'), part: t('settings.Dictionary.Notes', 'settings.Dictionary.Notes'), note: t('needs dictionary, notes not off', '需要词典，备注未关') },
-          ] as d, i}
-            <rect x="20" y={d.y} width="260" height="86" rx="8" fill="var(--bg)" stroke="var(--line)" />
-            <text x="34" y={d.y + 24} class="tag strong">{d.name}</text>
-            <text x="34" y={d.y + 50} class="detail">{phase >= i + 1 ? routePayload(i) : d.part}</text>
-            <text x="34" y={d.y + 72} class="detail">{d.note}</text>
+            { y: 180, title: t('1 · SPEECH MODEL · hints', '1 · 语音模型 · 提示'), sent: t(`sent: ${VOXT_DICT_TERM} · dict + speech hints`, `发送：${VOXT_DICT_TERM} · 词典 + 语音提示`), wait: t('term only · dict + speech hints', '只发词条 · 词典 + 语音提示') },
+            { y: 208, title: t('2 · TRANSCRIPT · local swap', '2 · 文字稿 · 本地替换'), sent: t(`replace: ${VOXT_DICT_ALIAS} → ${VOXT_DICT_TERM} · dict on`, `替换：${VOXT_DICT_ALIAS} → ${VOXT_DICT_TERM} · 词典开着`), wait: t('alias → term · dict on', '别名 → 词条 · 词典开着') },
+            { y: 236, title: t('3 · GLOSSARY · term + aliases', '3 · 术语表 · 词条 + 别名'), sent: t(`sent: ${VOXT_DICT_TERM} + ${VOXT_DICT_ALIAS} · dict + glossary`, `发送：${VOXT_DICT_TERM} + ${VOXT_DICT_ALIAS} · 词典 + 术语表`), wait: t('term + aliases · dict + glossary', '词条 + 别名 · 词典 + 术语表') },
+            { y: 264, title: t('4 · DICTIONARY NOTES', '4 · 全词典备注'), sent: t('sent: notes text · dict + notes on', '发送：备注文字 · 词典 + 备注开启'), wait: t('settings.Dictionary.Notes · notes on', 'settings.Dictionary.Notes · 备注开启') },
+          ] as r, i}
+            {@const active = phase === i + 1}
+            <rect x="20" y={r.y} width="260" height="27" rx="7" fill={active ? 'var(--accent-soft)' : 'var(--bg)'} stroke={active ? 'var(--accent)' : 'var(--line)'} stroke-width={active ? 2 : 1} />
+            <text x="30" y={r.y + 11} class="tag strong">{r.title}</text>
+            <text x="30" y={r.y + 23} class="tag">{phase >= i + 1 ? r.sent : r.wait}</text>
           {/each}
         {:else}
-          <rect x="20" y="78" width="220" height="300" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="34" y="104" class="rowlabel">{t('dictionary row', '词典一行')}</text>
-          <text x="34" y="140" class="tag strong">{t('term', '词条')}</text>
-          <text x="34" y="162" class="mono strong" fill="var(--accent)">{VOXT_DICT_TERM}</text>
-          <text x="34" y="200" class="tag strong">{t('aliases', '别名')}</text>
-          <text x="34" y="222" class="mono strong" fill="var(--gen)">{VOXT_DICT_ALIAS}</text>
-          <text x="34" y="260" class="tag strong">{t('row note', '行内备注')}</text>
-          <text x="34" y="282" class="detail">{t('private · not sent anywhere', '私有 · 不发送到任何地方')}</text>
-          <text x="34" y="348" class="detail">{t('typed once, reused every dictation', '写一次，每次听写都用')}</text>
-          {#each [
-            { y: 66, name: t('1 · SPEECH MODEL · hints', '1 · 语音模型 · 提示'), part: t('term only', '只发词条'), note: t('dictionary + speech hints', '词典 + 语音提示') },
-            { y: 156, name: t('2 · TRANSCRIPT · replace', '2 · 文字稿 · 替换'), part: t('alias → term', '别名 → 词条'), note: t('dictionary on', '词典开着') },
-            { y: 246, name: t('3 · LANGUAGE MODEL · glossary', '3 · 语言模型 · 术语表'), part: t('term + aliases', '词条 + 别名'), note: t('dictionary + glossary', '词典 + 术语表') },
-            { y: 336, name: t('4 · LANGUAGE MODEL · dictionary notes', '4 · 语言模型 · 全词典备注'), part: t('settings.Dictionary.Notes', 'settings.Dictionary.Notes'), note: t('dictionary + notes on', '词典 + 备注开启') },
-          ] as d, i}
-            <rect x="300" y={d.y} width="400" height="72" rx="8" fill="var(--bg)" stroke="var(--line)" />
-            <text x="314" y={d.y + 26} class="tag strong">{d.name}</text>
-            <text x="314" y={d.y + 50} class="detail">{phase >= i + 1 ? routePayload(i) : d.part} · {d.note}</text>
-            {#if i < 3}
-              <line x1="244" y1={[146, 208, 222][i]} x2="292" y2={d.y + 36} stroke="var(--muted)" stroke-width="1.5" marker-end="url(#dict-arrow)" />
-            {/if}
+          <text x="20" y="46" class="tag">{t('Two routes run outside the language model; glossary and notes ride inside its request.', '两个去处不用语言模型；术语表和备注放进它的请求里。')}</text>
+          {#each [0, 1, 2, 3, 4] as i}
+            <path d={`M${123 + i * 115} 106 H${133 + i * 115}`} stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
           {/each}
+          {#each chainX as x, i}
+            {@const active = chainActive === i}
+            <g data-chain={chainIds[i]} data-active={active ? 'true' : 'false'}>
+              <rect x={x} y="62" width="102" height="88" rx="8" fill={chainFill[i]} stroke={active ? 'var(--accent)' : chainStroke[i]} stroke-width={active ? 2 : 1} />
+              {#if i === 0}
+                <text x={x + 51} y="86" text-anchor="middle" class="tag strong">{t('audio', '声音')}</text>
+                <text x={x + 51} y="118" text-anchor="middle" class="tag">“call Priya”</text>
+              {:else if i === 1}
+                <text x={x + 51} y="86" text-anchor="middle" class="tag strong">{t('speech model', '语音模型')}</text>
+                <text x={x + 51} y="118" text-anchor="middle" class="tag">{t('writes words', '写出文字')}</text>
+              {:else if i === 2}
+                <text x={x + 51} y="86" text-anchor="middle" class="tag strong">{t('recognized text', '识别文字')}</text>
+                <text x={x + 51} y="118" text-anchor="middle" class="tag strong">call <tspan style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan>.</text>
+              {:else if i === 3}
+                <text x={x + 51} y="82" text-anchor="middle" class="tag strong">{t('local swap', '本地替换')}</text>
+                <text x={x + 51} y="96" text-anchor="middle" class="tag">{t('outside model', '模型外')}</text>
+                <text x={x + 51} y="120" text-anchor="middle" class="tag strong"><tspan style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan> → <tspan style="fill: var(--accent)">{VOXT_DICT_TERM}</tspan></text>
+              {:else if i === 4}
+                <text x={x + 51} y="80" text-anchor="middle" class="tag strong">{t('language-model', '语言模型')}</text>
+                <text x={x + 51} y="93" text-anchor="middle" class="tag strong">{t('cleanup', '清理')}</text>
+                <text x={x + 51} y="114" text-anchor="middle" class="tag strong">call {VOXT_DICT_TERM}.</text>
+                <text x={x + 51} y="132" text-anchor="middle" class="tag">{t('inside model', '模型内')}</text>
+              {:else}
+                <text x={x + 51} y="86" text-anchor="middle" class="tag strong">{t('final text', '最终文字')}</text>
+                <text x={x + 51} y="118" text-anchor="middle" class="tag strong" style="fill: var(--accent)">call {VOXT_DICT_TERM}.</text>
+              {/if}
+            </g>
+          {/each}
+          <rect x="20" y="162" width="680" height="64" rx="8" fill="var(--accent-soft)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+          <text x="34" y="182" class="rowlabel">{t('dictionary row', '词典一行')}</text>
+          <text x="686" y="182" text-anchor="end" class="tag">{t('typed once, reused every dictation', '写一次，每次听写都用')}</text>
+          <text x="34" y="208" class="tag">{t('term', '词条')} <tspan class="mono strong" style="fill: var(--accent)">{VOXT_DICT_TERM}</tspan></text>
+          <text x="140" y="208" class="tag">{t('alias', '别名')} <tspan class="mono strong" style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan></text>
+          <text x="270" y="208" class="tag">{t('row note', '行内备注')} <tspan style="fill: var(--fg)">{t('on the design team', '在设计团队里')}</tspan></text>
+          <text x="686" y="208" text-anchor="end" class="tag">{t('private · not sent anywhere', '私有 · 不发送到任何地方')}</text>
+          <rect x="20" y="232" width="372" height="238" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="34" y="252" class="tag strong">{t('OUTSIDE THE LANGUAGE MODEL · local', '语言模型之外 · 本地')}</text>
+          <rect x="404" y="232" width="296" height="238" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="414" y="252" class="tag strong">{t('INSIDE THE LANGUAGE MODEL · its request', '语言模型之内 · 它的请求')}</text>
+          <rect x="30" y="266" width="352" height="88" rx="8" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
+          <text x="42" y="288" class="tag strong">{t('1 · SPEECH MODEL · hints', '1 · 语音模型 · 提示')}</text>
+          <text x="42" y="308" class="tag" style="fill: {phase >= 1 ? 'var(--accent)' : 'var(--muted)'}">{phase >= 1 ? t(`sent: ${VOXT_DICT_TERM}`, `发送：${VOXT_DICT_TERM}`) : t('term only', '只发词条')}</text>
+          <text x="42" y="328" class="tag">{t('outside the language model', '在语言模型之外')}</text>
+          <text x="42" y="346" class="tag">{t('needs dictionary + speech hints', '需要词典 + 语音提示')}</text>
+          <rect x="30" y="364" width="352" height="100" rx="8" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+          <text x="42" y="386" class="tag strong">{t('2 · TRANSCRIPT · local swap', '2 · 文字稿 · 本地替换')}</text>
+          <text x="42" y="406" class="tag" style="fill: {phase >= 2 ? 'var(--accent)' : 'var(--muted)'}">{phase >= 2 ? t(`replace: ${VOXT_DICT_ALIAS} → ${VOXT_DICT_TERM}`, `替换：${VOXT_DICT_ALIAS} → ${VOXT_DICT_TERM}`) : t('alias → term', '别名 → 词条')}</text>
+          <text x="42" y="426" class="tag">{t('outside the language model · before cleanup', '在语言模型之外 · 清理之前')}</text>
+          <text x="42" y="446" class="tag">{t('needs dictionary on', '需要词典开着')}</text>
+          <rect x="414" y="266" width="276" height="100" rx="8" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2 : 1} />
+          <text x="426" y="288" class="tag strong">{t('3 · GLOSSARY · term + aliases', '3 · 术语表 · 词条 + 别名')}</text>
+          <text x="426" y="308" class="tag" style="fill: {phase >= 3 ? 'var(--accent)' : 'var(--muted)'}">{phase >= 3 ? t(`sent: ${VOXT_DICT_TERM} + ${VOXT_DICT_ALIAS}`, `发送：${VOXT_DICT_TERM} + ${VOXT_DICT_ALIAS}`) : t('term + aliases', '词条 + 别名')}</text>
+          <text x="426" y="328" class="tag">{t('inside the language-model request', '在语言模型的请求里')}</text>
+          <text x="426" y="348" class="tag">{t('needs dictionary + glossary', '需要词典 + 术语表')}</text>
+          <rect x="414" y="376" width="276" height="90" rx="8" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 ? 2 : 1} />
+          <text x="426" y="398" class="tag strong">{t('4 · DICTIONARY NOTES', '4 · 全词典备注')}</text>
+          <text x="426" y="418" class="tag" style="fill: {phase >= 4 ? 'var(--accent)' : 'var(--muted)'}">{phase >= 4 ? t('sent: notes text', '发送：备注文字') : 'settings.Dictionary.Notes'}</text>
+          <text x="426" y="438" class="tag">{t('inside the language-model request', '在语言模型的请求里')}</text>
+          <text x="426" y="456" class="tag">{t('needs dictionary, notes on', '需要词典，备注开启')}</text>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('switches: dictionary, hints, glossary, notes off', '开关：词典、提示、术语表、关闭备注') : t('Switches: dictionary on/off · speech hints · glossary · notes off', '开关：词典开/关 · 语音提示 · 术语表 · 关闭备注')}</text>
 

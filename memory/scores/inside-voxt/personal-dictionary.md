@@ -1,5 +1,21 @@
 # 第 8 章评分卡 · Your small dictionary（你的小词典）
 
+## 2026-12-16 作者修复材料 · Voxt-196（Steps 1–2 一次听写的完整处理链）
+
+**范围：** 只改 Steps 1–2 的舞台、caption、ARIA、双语 deep 与 MDX 出处；不重开已通过的 Step 5 或本章其他步。Voxt-196 待协调复审，不自行关闭。
+
+- **修的洞：** 旧 Steps 1–2 没有同屏画出 `audio → speech model → recognized text → local alias replacement → language-model cleanup → final text`，也没有把模型外的本地替换和模型内的 glossary／notes 分开。现在两屏顶部都是同一条六阶段链，高亮随相位逐段前进；Step 1 在本地替换阶段显示 `Preeya → Priya`，清理阶段接到 `call Priya.`，末段给出最终文字，并写明 `outside model`／`inside model`。Step 2 在链下保留词典一行，四个去处分进两个有标题的组：`OUTSIDE THE LANGUAGE MODEL · local`（1 语音模型提示、2 文字稿本地替换）与 `INSIDE THE LANGUAGE MODEL · its request`（3 术语表、4 全词典备注）；每个去处高亮时显示发出去的内容与开关，本地替换标明在清理之前、模型之外。
+- **机制动画：** Step 1 六相依次高亮 audio、speech model、recognized text、local swap、language-model cleanup、final text，值随相位出现或变色（识别文字出现 `call Preeya.`，本地替换写出 `call Priya.`，清理与最终文字显示 `call Priya.`，词典行改成「别名匹配 → 本地替换写成 Priya」）。Step 2 五相：phase 0 高亮词典行，phases 1–4 高亮四个去处卡片和它到达的链上阶段，并揭示 `sent: Priya`／`replace: Preeya → Priya`／`sent: Priya + Preeya`／`sent: notes text`。手机无 `.motion-focus`，用当前对象自己的描边、底色和值变化表示；桌面 `.motion-focus` 跟随链节点或去处卡片，静止采样不穿字。
+
+| 步 | R1 小学生复述（作者自检） | 易读分 R1–R6 | 原十二项 | 内容洞 | 最差两条 |
+|---|---|---|---|---|---|
+| 1 | 一次听写从声音走到语音模型、识别文字，词典那一行在模型之外本地把 Preeya 换成 Priya，再进语言模型清理，最后得到文字；手动改要按 11 次键。 | 12/12 | 23/24（#4 记 1） | 0 | #4 未目检 PNG；真实儿童冷读未跑 |
+| 2 | 一行词条有四个去处：提示去语音模型、别名在本地替换（这两个在模型外），术语表和全词典备注在语言模型的请求里；行内备注不发。 | 12/12 | 23/24（#4 记 1） | 0 | #4 未目检 PNG；真实儿童冷读未跑 |
+
+- **定向审计（`.bot/out/voxt196-audit.mjs`，`report.json`）：** **796 checks、0 failures**。覆盖 English／中文 × 桌面 1440×900、手机 360／390／430 × direct／前一步入口 × Steps 1–2；逐相检查六阶段身份、当前高亮阶段、本地替换 `outside`／清理 `inside` 标签、Step 2 内外两组与 payload、词典行私有备注、ARIA 跟链；桌面最低可见 SVG 字 **10.806 CSS px**，手机 controls 最大底边 **840.7 ≤ 844**（430 px 英文 Step 2），文字零互撞、零出 SVG、`.motion-focus` 静止不穿字。代表相位 PNG 存在 `.bot/out/voxt196-audit/`，本模型无图像输入，未目检或声称视觉通过。
+- **硬门（dev 4701，BOOK=voxt ONLY=8）：** `npm run build` **137 页**；transcript 双跑同 md5 `b2f4984fd3fbb4707f648dbbc9520c1a`、11 步 0 flag；`readability` 11 步 0 mechanical problem；`deep-check 8` ok（11 steps）；`zh-check` all clear；英中本章 `mobile` 三宽度 no layout breaks，Steps 1／2 中文逐步字号门通过；`git diff --check` 干净。
+- **边界：** 本模型无图像输入，`#4` 与 PNG 目检未运行；真实儿童／真人冷读、真实 Voxt、真实模型与辅助技术未运行。证据与命令记录见 `.bot/out/report.md`。
+
 ## 2026-12-14 协调固定复审 `e55cc3a128a2` · Voxt-158 Step 5 与相邻接缝
 
 **Voxt-158 关闭；Step 5 scoped GO，易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0，不扩全章或真实产品验收。**

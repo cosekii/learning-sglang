@@ -1,14 +1,14 @@
 ## Step 1 · The word recognition heard wrong
 
-> **In one line:** Recognition writes Priya as Preeya, and one dictionary row pairs the wanted term with the alias recognition writes.
+> **In one line:** One dictation walks through six stages from audio to final text, and one dictionary row swaps the alias `Preeya` to the term `Priya` at the local swap stage, outside the language model.
 
 ### On the stage
 
-- The grey box on the left is **your voice**, saying "call Priya".
-- The **speech model** turns sound into words; the orange box keeps what it wrote, `call Preeya.`
-- A separate box after it shows the text after the dictionary replaces the alias, `call Priya.`
-- Below, you meant `call Priya.`, and the stage says you fix the name by hand every time.
-- The blue box at the bottom is one dictionary row: term `Priya`, alias `Preeya`, note "on the design team".
+- Six boxes across the top are one dictation, read left to right: **audio** (your voice saying “call Priya”), **speech model** (writes words), **recognized text** (orange, `call Preeya.`), **local swap** (blue, `Preeya → Priya`), **language-model cleanup** (receives `call Priya.`), and **final text** (`call Priya.`).
+- The highlight moves through those boxes one stage at a time and the text appears as it goes: recognized text first shows `call Preeya.`, local swap writes `call Priya.`, language-model cleanup gets the corrected sentence, and final text shows `call Priya.`.
+- **local swap** is marked `outside model`: Voxt runs it on the recognized text before any cleanup. **language-model cleanup** is marked `inside model`: this is the stage where the language model runs.
+- The blue box below is one dictionary row: term `Priya`, alias `Preeya`, note "on the design team". The row note is private and is not sent anywhere.
+- The stage also says fixing by hand takes `6 deletes + 5 keys = 11 keystrokes`. On desktop, a line under the row adds that the local swap runs before the language-model cleanup, so it works even when the model is off.
 
 ### The three parts
 
@@ -36,6 +36,10 @@ $$\text{replace}(\text{Preeya}) = \text{Priya}, \qquad \text{replace}(\text{Priy
 
 Substitution: $T$ is `Priya`, $A$ is `Preeya`. The spoken `call Priya` reaches the model as `call Preeya.`, and `replace` turns it back into `call Priya.`.
 
+### Why the swap is local
+
+The local swap runs in Voxt on the recognized text, before the language-model cleanup (`session/cleanup.go` `spoken()`, called before `transcribe()` in `session/run.go`). The chain marks that stage outside the model and the cleanup stage inside the model; Step 4 shows the matching rules and why the swap still runs with the model off or failing.
+
 ### Why the cost comes first
 
 When recognition does not know this person's name, it writes the name wrong and you fix it by hand each time. The dictionary does that work once: fill one row, and every later dictation uses it. Step 2 shows the row's three routes and separate dictionary-wide notes.
@@ -46,13 +50,15 @@ One row has three parts. The next step shows where the term and aliases go, and 
 
 ## Step 2 · Three row routes and one settings route
 
-> **In one line:** The term goes to the speech model, the alias goes into transcript replacement, and only the term and aliases enter the glossary; the row note stays private, while separate dictionary-wide `settings.Dictionary.Notes` enters the language-model prompt.
+> **In one line:** On the same six-stage dictation chain, the term goes to the speech model as hints, the alias goes to local transcript replacement, and only the term and aliases enter the glossary; those two local routes run outside the language model, while the glossary and separate dictionary-wide `settings.Dictionary.Notes` ride inside the language-model request. The row note stays private.
 
 ### On the stage
 
-- The blue box on the left is the dictionary row: term, alias and row note. The row note is marked private and is not sent.
-- The four boxes on the right are the destinations, each with its switches. The fourth comes from separate `settings.Dictionary.Notes`.
-- Three thin lines run from the term and aliases to the first three boxes; the row note has no arrow.
+- The same six-stage chain runs across the top: **audio**, **speech model**, **recognized text**, **local swap**, **language-model cleanup**, **final text**. The moving highlight marks which stage the current route reaches: the speech model for hints, the local swap for transcript replacement, and the language-model cleanup for glossary and notes.
+- The blue box below the chain is the dictionary row: term `Priya`, alias `Preeya`, row note "on the design team". The row note is private and is not sent anywhere.
+- Four cards below the row sit in two labelled groups. **OUTSIDE THE LANGUAGE MODEL · local** holds route 1, speech-model hints, and route 2, transcript local swap before cleanup. **INSIDE THE LANGUAGE MODEL · its request** holds route 3, the glossary of term + aliases, and route 4, dictionary-wide `settings.Dictionary.Notes`.
+- Each card shows the payload it sends once highlighted (`sent: Priya`, `replace: Preeya → Priya`, `sent: Priya + Preeya`, `sent: notes text`) and the switches it needs.
+- The fourth route comes from separate `settings.Dictionary.Notes`, not from the row's own note.
 
 ### The four destinations and their switches
 
@@ -71,7 +77,7 @@ The switches live in `settings.Dictionary`: `Enabled`, `ASRHints`, `Glossary`, `
 
 ### Why the split
 
-The four places take different input. The recognizer reads a word list, replacement reads aliases, the glossary copies only terms and aliases, and dictionary-wide notes come from separate settings. The row note belongs to none of these sending routes.
+The two left routes run outside the language model: the recognizer reads a word list, and local replacement reads aliases before cleanup. The two right routes ride inside the request sent to the language model: the glossary copies only terms and aliases, and dictionary-wide notes come from separate settings. The row note belongs to none of these sending routes. The chain keeps the order visible: hints reach the speech model, the local swap happens before cleanup, and glossary and notes go inside the cleanup request.
 
 ### Next
 
