@@ -103,14 +103,14 @@ When the total crosses the cap, the coordinator needs a rule for choosing a stre
 
 ## Step 3 · Only reading resets the idle clock
 
-> **In one line:** The idle clock tracks how long the reader has not taken queue messages; producing another chunk does not reset it.
+> **In one line:** `queue.get()` resets the idle clock. A new chunk adds bytes without proving that the reader took old messages.
 
 ### On the stage
 
-- Step 1's chain stays on the stage: generator → coordinator queue (inside the API process, counted) → `Coordinator.stream(): queue.get()` → HTTP/socket (not counted) → client. A blue swatch marks the queued audio on phones. Both panels start with 8 B queued, a last read at time 0 and a current time of 2 seconds.
-- On the left, `queue.get()` takes 4 B. The highlighted read panel falls to 4 B, the last-read time becomes 2 and idle time becomes 0.
-- On the right, the generator adds 4 B to the coordinator queue. The queue rises to 12 B, the last-read time stays 0 and idle time stays 2 seconds.
-- This clock observes queue reads only. Delivery is not playback, so the clock does not observe the playback position.
+- Step 1's chain stays on the stage: generator → coordinator queue (inside the API process, counted) → `Coordinator.stream(): queue.get()` → HTTP/socket (not counted) → client. A **chunk** is one newly arrived queue message. Step 2's rule counts its top-level `bytes`. Both panels start with two constructed 4 B messages, `old-1` and `old-2`, a last read at time 0 and a current time of 2 seconds.
+- On the left, the highlighted `queue.get()` takes `old-1`. Only `old-2` remains, so the queue falls to 4 B. The last-read time becomes 2 and idle time becomes 0.
+- On the right, `new-3` arrives with 4 B of top-level bytes. `old-1` and `old-2` still wait, so the queue rises to 12 B. The last-read time stays 0 and idle time stays 2 seconds.
+- A chunk's arrival does not prove that the reader took old messages, so it does not reset the clock. Delivery is not playback, and this clock does not observe the playback position. Phones keep the same message identities and times in compact rows.
 
 ### Formula
 
@@ -128,9 +128,9 @@ A monotonic clock moves forward and measures intervals. It is not calendar time.
 
 ### The numbers on the stage
 
-- Before reading: $I_{idle}=2-0=2\ \text{s}$.
-- After reading: $I_{idle}=2-2=0\ \text{s}$.
-- After producing only: $I_{idle}=2-0=2\ \text{s}$, with no clock reset.
+- Initially, `old-1` and `old-2` contribute $4+4=8\ \text{B}$, and $I_{idle}=2-0=2\ \text{s}$.
+- After `queue.get()` takes `old-1`, $8-4=4\ \text{B}$ remains and $I_{idle}=2-2=0\ \text{s}$.
+- After `new-3` arrives, $8+4=12\ \text{B}$ waits. The unread `old-1` and `old-2` still have $t_{last}=0$, so $I_{idle}=2-0=2\ \text{s}$.
 
 When an empty backlog receives its first message, the producer sets the clock's starting point. A new backlog therefore has an idle timestamp even without an earlier read.
 

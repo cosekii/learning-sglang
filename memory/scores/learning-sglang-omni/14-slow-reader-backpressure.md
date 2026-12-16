@@ -104,3 +104,16 @@
 - 基线 `report-before.json` 为 **300 failures**；最终 `report-after-final.json` 为 **18 stage entries、66 stage states（含 reduced motion）、8 deep states、`failures=[]`**。负控 `report-negative.json` 检出 **12 failures**，包括删除嵌套例和文字出框。最低桌面／手机字 **10.32625／10.760416666666666 CSS px**，手机 controls 最大底边 **814.40625 < 844**。
 - build **138 页**；transcript 连跑同 SHA-256 `0804176098f2e64ef038ca8a50a80d5aa7245cb5024cae51f94595dd0e03b9b4`，8 步无 flag；readability 8 步 0 机械问题；deep-check、zh-check、英中本章 mobile 与 Step 2 中文字号门均通过；`git diff --check` 通过。
 - 当前模型不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、外部 pinned source checkout 的独立复核、真实连接、模型、GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-174**。
+
+## Omni-174 作者返工（2026-12-16）
+
+本单元只改 Step 3 的 chunk 身份、读取空闲钟和相邻接缝。两图从 `old-1 = old-2 = 4 B` 开始。左图高亮的 `queue.get()` 取走 `old-1`，只剩 `old-2`，上次读取变成 2 秒，空闲归零。右图 `new-3` 带来 4 B 顶层 bytes，`old-1` 和 `old-2` 仍在队列，所以总量变成 12 B，上次读取和空闲钟不变。chunk 到来不能证明旧消息已读，交付不等于播放。蓝色只表示排队声音，读取动作改用中性描边、下划线和粗体。finding 不自行关闭，等协调固定复审。
+
+| 步 | R1 小学生复述 | 作者易读分 /12 | 作者原十二项 /24 | 内容洞 | 已观察显示洞 | 最差两条 |
+|---|---|---:|---:|---:|---:|---|
+| 3 | 取走 old-1 会让等待时钟重新归零；新增 new-3 时 old-1 和 old-2 还在等待，所以时钟继续走。 | 12 | 24 | 0 | 0 | #3 数字来源 2/2；#5 颜色一个意思 2/2 |
+
+- 独立 general reviewer 初审为 scoped GO，但 #3／#5 各 1/2，指出 `old-2` 大小只在 deep、蓝色同时表示排队和读取。补出两条旧消息的大小并改用中性读取提示后，reviewer 复评 live step 为 12/12、24/24，只剩生成 transcript 过旧。重生成后同一 reviewer 终审 **scoped GO**：12/12、24/24、内容洞 0、DOM／几何显示洞 0。真实儿童冷读未运行。
+- 加强审计在初版前复现 **173 failures**，跟进项修复前另复现 **34 failures**。最终 `report-after-omni174-final.json` 为 **18 stage entries、66 stage states（含 reduced motion）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。最低桌面／手机字 **10.825907／10.760237 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- build **138 页**；transcript 连跑同 SHA-256 `99a0cc6654cd7dbf8a88075bc9b48b5c46f6baf8bf4afe3308410e6916898cd8`，8 步无 flag；readability 8 步 0 机械问题；deep-check、zh-check、英中本章 mobile 与 Step 3 中文字号门均通过；`git diff --check` 通过。
+- 当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实连接、模型、GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-175**。

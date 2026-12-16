@@ -50,8 +50,8 @@
     caption: 'One API process adds every stream\'s top-level bytes. Its 1 GiB cap holds about 3.1 hours of unread internal audio.',
     captionZh: '一个 API 进程合计各流顶层 bytes。1 GiB 约装 3.1 小时未读内部声音。',
   }, {
-    caption: 'A queue read resets the idle clock. A new generated chunk does not.',
-    captionZh: '读者取走一条消息，空闲钟就归零。新生成的 chunk 不会归零。',
+    caption: 'queue.get() resets the idle clock. A new chunk adds bytes without reading old messages, so the idle clock stays unchanged.',
+    captionZh: 'queue.get() 把空闲钟归零。新 chunk 增加字节，却没有读取旧消息，所以空闲钟不变。',
   }, {
     caption: 'The longest-idle stream fails first, even when another stream holds more bytes.',
     captionZh: '最久没读取的流先失败，哪怕另一流积压更多。',
@@ -274,43 +274,44 @@
         {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed payloads. Another API process has its own cap.', '构造的消息内容。另一个 API 进程有自己的上限。')}</text>{/if}
       {:else if step === 2}
         <text x={phone ? 15 : 20} y={phone ? 20 : 26} class="rowlabel">{t('READING RESETS THE IDLE CLOCK', '读取会把空闲钟归零')}</text>
-        <text x={phone ? 15 : 20} y={phone ? 44 : 52} class="tag">{t('reader idle time = now − the last queue read', '读取空闲时间 = 现在 − 上次从队列读取的时刻')}</text>
-        {#if !phone}<text x="20" y="76" class="tag">{t('blue = queued audio · both panels start with 8 B', '蓝 = 排队声音 · 两图都从 8 B 开始')}</text>{/if}
+        <text x={phone ? 15 : 20} y={phone ? 44 : 52} class="tag">{t(phone ? 'chunk = one newly arrived message' : 'reader idle time = now − the last queue read', phone ? 'chunk = 一条新到的消息' : '读取空闲时间 = 现在 − 上次从队列读取的时刻')}</text>
+        {#if !phone}<text x="20" y="76" class="tag">{t('blue = queued audio · chunk = one newly arrived message · its top-level bytes join the queue', '蓝 = 排队声音 · chunk = 一条新到的消息 · 其顶层 bytes 加入队列')}</text>{/if}
         {#if phone}
           <rect x="15" y="50" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" data-legend-waiting />
-          <text x="28" y="58" class="tag">{t('queued audio · both start 8 B', '排队声音 · 两图开始都是 8 B')}</text>
+          <text x="28" y="58" class="tag">{t(`old-1 = old-2 = ${DELIVERY_CLOCK_CHUNK_BYTES} B · queued audio`, `old-1 = old-2 = ${DELIVERY_CLOCK_CHUNK_BYTES} B · 排队声音`)}</text>
         {/if}
         <rect x={phone ? 15 : 20} y={phone ? 64 : 100} width={phone ? 270 : 680} height={phone ? 72 : 72} rx="9" fill="var(--bg)" stroke="var(--line)" />
         {#if phone}
           <text x={W / 2} y="76" text-anchor="middle" class="tag">{t('generator → coordinator queue (API process · counted)', '生成器 → coordinator 队列（API 进程内 · 计入）')}</text>
-          <text x={W / 2} y="94" text-anchor="middle" class="mono">Coordinator.stream(): queue.get()</text>
+          <text x={W / 2} y="94" text-anchor="middle" class="mono" data-queue-get text-decoration={phase >= 1 ? 'underline' : 'none'} font-weight={phase >= 1 ? 700 : 400}>Coordinator.stream(): queue.get()</text>
           <text x={W / 2} y="112" text-anchor="middle" class="tag">{t('→ HTTP/socket (not counted) → client', '→ HTTP/socket（不计入） → 客户端')}</text>
           <text x={W / 2} y="130" text-anchor="middle" class="formula">idle = now − last read = {DELIVERY_CLOCK_NOW_SECONDS} − {DELIVERY_CLOCK_LAST_READ_SECONDS} = {DELIVERY_CLOCK_IDLE_SECONDS} s</text>
         {:else}
           <text x={W / 2} y="116" text-anchor="middle" class="tag">{t('generator → coordinator queue (inside API process · counted)', '生成器 → coordinator 队列（API 进程内 · 计入）')}</text>
-          <text x={W / 2} y="136" text-anchor="middle" class="tag">{t('Coordinator.stream(): queue.get() → HTTP/socket (not counted) → client', 'Coordinator.stream(): queue.get() → HTTP/socket（不计入） → 客户端')}</text>
-          <text x={W / 2} y="162" text-anchor="middle" class="formula">idle = now − last read = {DELIVERY_CLOCK_NOW_SECONDS} − {DELIVERY_CLOCK_LAST_READ_SECONDS} = {DELIVERY_CLOCK_IDLE_SECONDS} s</text>
+          <text x={W / 2} y="136" text-anchor="middle" class="tag" data-queue-get text-decoration={phase >= 1 ? 'underline' : 'none'} font-weight={phase >= 1 ? 700 : 400}>{t('Coordinator.stream(): queue.get() → HTTP/socket (not counted) → client', 'Coordinator.stream(): queue.get() → HTTP/socket（不计入） → 客户端')}</text>
+          <text x={W / 2} y="162" text-anchor="middle" class="formula">start: old-1 = old-2 = {DELIVERY_CLOCK_CHUNK_BYTES} B · idle = now − last read = {DELIVERY_CLOCK_NOW_SECONDS} − {DELIVERY_CLOCK_LAST_READ_SECONDS} = {DELIVERY_CLOCK_IDLE_SECONDS} s</text>
           <text x={W / 2} y="184" text-anchor="middle" class="tag">{t('delivery is not playback', '交付不等于播放')}</text>
         {/if}
         {#each phone ? [
-          { x: 15, y: 146, h: 52, title: `READER TAKES ${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: '读者取走 4 B', queue: DELIVERY_CLOCK_AFTER_READ_BYTES, last: DELIVERY_CLOCK_NOW_SECONDS, idle: 0, read: true },
-          { x: 15, y: 204, h: 52, title: `GENERATOR ADDS ${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: '生成器新增 4 B', queue: DELIVERY_CLOCK_AFTER_PRODUCE_BYTES, last: DELIVERY_CLOCK_LAST_READ_SECONDS, idle: DELIVERY_CLOCK_IDLE_SECONDS, read: false },
+          { x: 15, y: 146, h: 52, title: `queue.get(): old-1 · ${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: `queue.get(): old-1 · ${DELIVERY_CLOCK_CHUNK_BYTES} B`, afterIds: 'old-2 still queued', afterIdsZh: 'old-2 仍在队列', queue: DELIVERY_CLOCK_AFTER_READ_BYTES, last: DELIVERY_CLOCK_NOW_SECONDS, idle: 0, read: true },
+          { x: 15, y: 204, h: 52, title: `new chunk: new-3 · top-level bytes +${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: `新 chunk：new-3 · 顶层 bytes +${DELIVERY_CLOCK_CHUNK_BYTES} B`, afterIds: 'old-1 + old-2 still queued', afterIdsZh: 'old-1 + old-2 仍在队列', queue: DELIVERY_CLOCK_AFTER_PRODUCE_BYTES, last: DELIVERY_CLOCK_LAST_READ_SECONDS, idle: DELIVERY_CLOCK_IDLE_SECONDS, read: false },
         ] : [
-          { x: 40, y: 200, h: 290, title: `READER TAKES ${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: '读者取走 4 B', queue: DELIVERY_CLOCK_AFTER_READ_BYTES, last: DELIVERY_CLOCK_NOW_SECONDS, idle: 0, read: true },
-          { x: 380, y: 200, h: 290, title: `GENERATOR ADDS ${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: '生成器新增 4 B', queue: DELIVERY_CLOCK_AFTER_PRODUCE_BYTES, last: DELIVERY_CLOCK_LAST_READ_SECONDS, idle: DELIVERY_CLOCK_IDLE_SECONDS, read: false },
+          { x: 40, y: 200, h: 290, title: `queue.get(): old-1 · ${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: `queue.get(): old-1 · ${DELIVERY_CLOCK_CHUNK_BYTES} B`, afterIds: 'old-2 still queued', afterIdsZh: 'old-2 仍在队列', queue: DELIVERY_CLOCK_AFTER_READ_BYTES, last: DELIVERY_CLOCK_NOW_SECONDS, idle: 0, read: true },
+          { x: 380, y: 200, h: 290, title: `new chunk: new-3 · top-level bytes +${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: `新 chunk：new-3 · 顶层 bytes +${DELIVERY_CLOCK_CHUNK_BYTES} B`, afterIds: 'old-1 + old-2 still queued', afterIdsZh: 'old-1 + old-2 仍在队列', queue: DELIVERY_CLOCK_AFTER_PRODUCE_BYTES, last: DELIVERY_CLOCK_LAST_READ_SECONDS, idle: DELIVERY_CLOCK_IDLE_SECONDS, read: false },
         ] as panel}
           {@const changed = panel.read ? phase >= 1 : phase >= 3}
           {@const current = (panel.read && phase === 1) || (!panel.read && phase === 3)}
           <g data-card>
-          <rect x={panel.x} y={panel.y} width={phone ? 270 : 300} height={panel.h} rx="11" fill="var(--bg)" stroke={panel.read && phase >= 1 ? 'var(--accent)' : current ? 'var(--fg)' : 'var(--line)'} stroke-width={current || (panel.read && phase >= 1) ? 2 : 1} style="transition: stroke-width 250ms" data-delivery-read={panel.read} />
+          <rect x={panel.x} y={panel.y} width={phone ? 270 : 300} height={panel.h} rx="11" fill="var(--bg)" stroke={current || (panel.read && phase >= 1) ? 'var(--fg)' : 'var(--line)'} stroke-width={current || (panel.read && phase >= 1) ? 2 : 1} style="transition: stroke-width 250ms" data-delivery-read={panel.read} />
           <text x={panel.x + 16} y={panel.y + (phone ? 14 : 30)} class="tag strong">{t(panel.title, panel.titleZh)}</text>
           <rect x={panel.x + 16} y={panel.y + (phone ? 22 : 52)} width={phone ? 238 : 268} height={phone ? 18 : 58} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" opacity={changed ? 1 : 0.45} style="transition: opacity 400ms" />
-          <text x={panel.x + 30} y={panel.y + (phone ? 35 : 88)} class={phone ? 'tag strong' : 'result'}>{DELIVERY_CLOCK_BEFORE_BYTES} B → {changed ? panel.queue : DELIVERY_CLOCK_BEFORE_BYTES} B{phone ? ` · idle = ${changed ? panel.idle : DELIVERY_CLOCK_IDLE_SECONDS} s` : ''}</text>
+          <text x={panel.x + 30} y={panel.y + (phone ? 35 : 88)} class={phone ? 'tag strong' : 'result'}>{DELIVERY_CLOCK_BEFORE_BYTES} B → {changed ? panel.queue : DELIVERY_CLOCK_BEFORE_BYTES} B{phone ? ` · ${changed ? t(panel.afterIds, panel.afterIdsZh) : 'old-1 + old-2'}` : ''}</text>
           {#if !phone}<text x={panel.x + 20} y={panel.y + 145} class="tag">now = {DELIVERY_CLOCK_NOW_SECONDS} s</text>{/if}
-          <text x={panel.x + 20} y={panel.y + (phone ? 47 : 174)} class="tag">last read = {changed ? panel.last : DELIVERY_CLOCK_LAST_READ_SECONDS} s</text>
+          <text x={panel.x + 20} y={panel.y + (phone ? 47 : 174)} class="tag">last read = {changed ? panel.last : DELIVERY_CLOCK_LAST_READ_SECONDS} s{phone ? ` · idle = ${changed ? panel.idle : DELIVERY_CLOCK_IDLE_SECONDS} s` : ''}</text>
           {#if !phone}<text x={panel.x + 20} y={panel.y + 212} class="result">idle = {changed ? panel.idle : DELIVERY_CLOCK_IDLE_SECONDS} s</text>{/if}
           {#if !phone}
-            <text x={panel.x + 20} y={panel.y + 254} class="tag strong" opacity={changed ? 1 : 0.2} style="transition: opacity 300ms">{panel.read ? t('READ resets the clock', '读取让时钟归零') : t('PRODUCING does not reset it', '生成新消息不让时钟归零')}</text>
+            <text x={panel.x + 20} y={panel.y + 242} class="tag">{changed ? t(panel.afterIds, panel.afterIdsZh) : t('old-1 + old-2 queued', 'old-1 + old-2 在队列')}</text>
+            <text x={panel.x + 20} y={panel.y + 274} class="tag strong" opacity={changed ? 1 : 0.2} style="transition: opacity 300ms">{panel.read ? t('READ resets the clock', '读取让时钟归零') : t('NEW CHUNK does not reset it', '新 chunk 不让时钟归零')}</text>
           {/if}
           </g>
         {/each}

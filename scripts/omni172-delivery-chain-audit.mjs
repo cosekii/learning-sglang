@@ -89,6 +89,7 @@ const stateExpression = `(() => {
     viewportHeight: innerHeight,
     apiQueueInside: !!svg.querySelector('[data-api-process] [data-coordinator-queue]'),
     readHighlight: svg.querySelector('[data-delivery-read]')?.getAttribute('stroke'),
+    queueGetHighlight: svg.querySelector('[data-queue-get]')?.getAttribute('text-decoration'),
   };
 })()`;
 new Function(stateExpression);
@@ -106,11 +107,11 @@ function requiredContent(step, lang, width) {
   ];
   if (lang === 'zh') {
     if (step === 1) return [...common, 'coordinator 队列', 'API 进程', '客户端', '6 秒', '4 秒', '计入', '不计入', '交付不等于播放', ...(phone ? ['等待', '已读'] : [])];
-    if (step === 3) return [...common, 'API 进程', '客户端', '交付不等于播放', '读者取走 4 B', '生成器新增 4 B', 'idle = 0 s', 'idle = 2 s', ...(phone ? ['排队声音', '8 B'] : [])];
+    if (step === 3) return [...common, 'API 进程', '客户端', '交付不等于播放', 'chunk = 一条新到的消息', phone ? '顶层 bytes +4 B' : '顶层 bytes 加入队列', 'old-1 = old-2 = 4 B', 'old-1', 'old-2', 'new-3', 'old-1 + old-2 仍在队列', 'idle = 0 s', 'idle = 2 s', ...(phone ? ['排队声音', '8 B'] : [])];
     return [...common, 'API 进程', '客户端', '交付不等于播放', '失败流 = 2', 'total = 10 B ≤ 12 B'];
   }
   if (step === 1) return [...common, phone ? 'COORDINATOR QUEUE' : 'API PROCESS', 'CLIENT', '6 s', '4 s', 'counted', 'not counted', 'delivery is not playback', ...(phone ? ['waiting', 'read'] : [])];
-  if (step === 3) return [...common, 'API process', 'client', 'delivery is not playback', 'READER TAKES 4 B', 'GENERATOR ADDS 4 B', 'idle = 0 s', 'idle = 2 s', ...(phone ? ['queued audio', '8 B'] : [])];
+  if (step === 3) return [...common, 'API process', 'client', 'delivery is not playback', 'chunk = one newly arrived message', phone ? 'top-level bytes +4 B' : 'top-level bytes join the queue', 'old-1 = old-2 = 4 B', 'queue.get(): old-1', 'new chunk: new-3', 'old-1 + old-2 still queued', 'idle = 0 s', 'idle = 2 s', ...(phone ? ['queued audio', '8 B'] : [])];
   return [...common, 'API process', 'client', 'delivery is not playback', 'failed streams = 2', 'total = 10 B ≤ 12 B'];
 }
 
@@ -129,7 +130,9 @@ function checkPhase(step, scope, state) {
   }
   if (step === 3) {
     if (state.phase === 1 && !state.visibleText.includes('idle = 0 s')) fail(scope, 'queue.get() did not reset the clock');
+    if (state.phase === 1 && state.queueGetHighlight !== 'underline') fail(scope, 'queue.get() location is not underlined during the read');
     if (state.phase === 3 && !state.visibleText.includes('idle = 2 s')) fail(scope, 'producing changed the idle clock');
+    if (state.phase === 3 && !state.visibleText.includes(langIsZh(state.visibleText) ? 'old-1 + old-2 仍在队列' : 'old-1 + old-2 still queued')) fail(scope, 'the new chunk erased the unread old-message identities');
   }
   if (step === 5 && state.phase === 3 && !state.visibleText.includes(langIsZh(state.visibleText) ? '失败流 = 2' : 'failed streams = 2')) fail(scope, 'missing two failed streams');
 }
@@ -244,7 +247,9 @@ async function deepEntry(step, lang, width, height) {
     if (record.rawMath) fail(scope, 'raw math');
     const requiredDeep = step === 2
       ? ['top-level', '96,000', '3.1/N', 'nested.audio_waveform', lang === 'zh' ? '不是请求截止时间' : 'not a request deadline']
-      : ['Coordinator.stream()', 'queue.get()', lang === 'zh' ? '交付不等于播放' : 'Delivery is not playback'];
+      : step === 3
+        ? ['Coordinator.stream()', 'queue.get()', 'old-1', 'old-2', 'new-3', lang === 'zh' ? '顶层 bytes' : 'top-level bytes', lang === 'zh' ? '不能证明' : 'does not prove']
+        : ['Coordinator.stream()', 'queue.get()', lang === 'zh' ? '交付不等于播放' : 'Delivery is not playback'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
