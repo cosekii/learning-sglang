@@ -2,6 +2,13 @@
 
 日期：2026-11-26。
 
+## 2026-12-16 · Omni-159 作者材料：Step 6 与 Step 5→6→7 接缝（待协调复审）
+
+- **范围**：只复审 Step 6 的 least-requests 并发选择及相邻接缝，不改下方既有协调 verdict。R1 和 R2 同时到达；R1 持锁读取 `[2,0,0]`，写入 B +1 和 recency 后释放；R2 等待后读取新的 `[2,1,0]`，再写入 C +1 和 recency。终相和 reduced-motion 仍保留这条顺序。锁只管 A、B、C 这组 worker 的选择，不是全局调度锁；蓝色只表示持锁及其写入。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 NO-GO，指出终相丢并发证据、相邻手机布局溢出、transcript 过期和术语／颜色缺口；逐项修复后，同一 reviewer 终审 **GO：易读 12/12、原十二项 24/24、0 内容洞、0 中间相显示洞、0 终相显示洞**。R1 为「router 让一个请求先选择并更新工作计数，下一个请求就会看到新数，而不是拿旧数再选。」这是作者材料，不转成协调 verdict；真实儿童冷读和 PNG 目检未运行。
+- **动画与接缝证据**：`.bot/out/omni159-audit/report.json` 为 **24 entries、176 stage states＋8 deep states、160 mechanism transitions、failures=[]**，覆盖英中桌面与 360／390／430 px、direct／previous、全部 11 相和双语抽屉，最低可见 SVG 字 **10.235 CSS px**。`.bot/out/omni159-seam/report.json` 为 **32 entries、64 stage states、failures=[]**，覆盖 Steps 5／7 的英中四宽、两种入口和首末机制状态；手机 controls 最大底边 **839.28125 < 844**。Step 6 终相保留 R1 写入并释放、R2 等待、R2 读取新计数并写入后释放。
+- **硬门**：build **137 页**；transcript **9 steps、0 flags**；全章 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Steps 5／6／7 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。真实 router、模型、GPU、辅助技术和全站回归未运行。Omni-159 保持开放，下一合格 P1 由 direction 决定。
+
 ## 最新九步树：协调 EVAL GO
 
 固定 `ce5224f` 的最新九步树通过本轮协调 EVAL：R1–R5 **90/90**、原十个非视觉项 **180/180**、静态 R6 **18/18**、R1–R5＋静态 R6 **108/108**、原 #4/#5 **36/36**、原十二项 **216/216**、机制 R6 **18/18**，未决内容洞 **0**。九步逐步均为 R1–R5 **10/10**、机制 **2/2**、原十二项 **24/24**。

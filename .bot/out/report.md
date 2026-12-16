@@ -1,5 +1,6 @@
 ## lane d · 2026-12-16 · Voxt-192：补上章末问题与下一章首句的接缝
 
+
 - **起点与范围**：HEAD＝`b4041119`，工作树干净；`a32e27b2 10253e2d` 等已推材料保持原样。按 direction 09:00「无 queued 时取本书最老合格开放 P1」取 **Voxt-192（P1，多处章末问题与下一章首句没有接上）**。只改 15 个章的末步／下一步 caption、末步 stage 问题行和双语 `Next`，加对应 transcript 与本报告；不改其他书、不改机制或几何。类型为「修旧」。
 - **修复的接缝**：Ch.2→3 权限→连续声音改为「门都开了，连续的声音怎样变成一行行数字？」（stage 同问「How does sound become rows of numbers?」），由 Ch.3 Step 1「连续的声音变成一行行数字，每个声道一行」回答；Ch.5→6 回复流→messages 组装改为「连接准备好后，三种任务怎样组成各自的请求？」由 Ch.6 Step 1「每种各自组装 messages」回答。草稿章按 plan 接好：browser-front-tab→end-word、end-word→menu-bar-icon、menu-bar-icon→helper-supervisor、local-model-servers→shared-model-library、shared-model-library→history-for-scripts；因 `browser-front-tab`、`end-word`、`menu-bar-icon`、`local-model-servers`、`shared-model-library`、`history-for-scripts` 仍为 `ready:false`，按 EVAL 的 ready roster 重写并同步就绪路线上的接缝：settings-page→helper-supervisor、helper-supervisor→release-pipeline、release-pipeline→dictionary-import、dictionary-import→setup-guide（setup-guide→find-search 原已接上）。双语 deep `Next` 与 `docs/plan-voxt.md` 不冲突；只改章末文案，未改机制。
 - **复审修正（05:xx）**：① Ch.2→3 问题从「chunks」改为「rows of numbers」，与本报告实际由 Step 1 平均两个声道回答一致，不再声称 Step 1 切成帧；② `BrowserFrontTab` 恢复 `non-meeting tab` 重读范围与「only if off／只在之前关着」恢复条件，并保留章末问题；③ 保留各步原机制：settings-page 恢复备份带回模型设置与 Reset／Delete 忘掉（并保留钥匙串），language-model-connection 补回 `发过文字后断掉不重试`，end-word 补回结果与 Retry 去词、批量模型藏设置并保留，shared-model-library 补回另一应用最多等 500 毫秒再照样粘，menu-bar-icon 补回 `Open Voxt` 带回隐藏窗口与关掉退出，local-model-servers 补回每次心跳归零 15 秒计时与 15 秒间隔杀掉，release-pipeline 英文恢复 `manual download`。全部仍为两句 caption；无临时 `ready` 残留。
@@ -31,6 +32,22 @@
 复审恢复 browser 的 non-meeting／仅原来关着条件、settings 的模型设置区别、language-model 断流不重试、end-word 结果与 Retry／批量设置、shared 的 500 ms、menu-bar 的 Open Voxt、local-servers 的心跳归零和 release 的 manual download。
 build 137、15 章 transcript 0 flag、readability／deep-check 15 章全过、就绪与临时就绪草稿章 zh-check all clear、mobile 英中三宽全过；`git diff --check` 干净。
 真实儿童冷读、真机与 PNG 目检未跑；Voxt-192 仍待协调复审，下一合格 P1 为 Voxt-196。
+
+## lane k1 · 2026-12-16 · Omni-159 Ch.15 Step 6 与 Step 5→6→7 接缝：selector lock 的并发顺序
+
+- **起点与范围**：HEAD＝`64c9d0ac`，工作树干净。Omni-157 的 `f581c2b9…fd5f48ea` 与 Omni-158 的 `223df018` 均为已推待审材料，保持原样；按 direction 取下一合格开放 P1 **Omni-159**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。只改 Ch.15 Step 6、Step 5／7 的手机接缝、对应双语 deep／出处、生成 transcript、评分卡、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」。
+- **并发机制**：R1 和 R2 同时到达。R1 持锁读取 `[2,0,0]`，写 B +1 和 recency 后释放；R2 等待后读取新的 `[2,1,0]`，写 C +1 和 recency 再释放。锁覆盖读取、选择、计数与顺序更新，范围只是 A、B、C 这组 worker，不是全局调度锁。蓝色只表示持锁及其写入。终相和 reduced-motion 保留 R1 写入并释放、R2 等待、R2 的新读取与写入，不再只剩 R3／R4 的泛化提示。
+- **接缝与白话**：Step 5 的六个请求顺序和 Step 7 的 `RequestLease` 计数链在手机改成紧凑卡片，字段与桌面一致。Step 6 把「预留」说成给本请求写活跃数 +1，A/B/C 就是本例的 worker pool；deep 同步定义 worker pool、reservation 和 stale。双语 deep 与 MDX 保留 `selection.rs:7-12`、`worker_pool/mod.rs:581-605,1410-1439` 的 pinned 来源。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 **NO-GO**，指出终相丢失并发证据、Steps 5／7 手机纵向溢出、transcript 过期、术语与颜色缺口；逐项修复后，同一 reviewer 终审 **GO：易读 12/12、原十二项 24/24、0 内容洞、0 中间相显示洞、0 终相显示洞**。R1 为「router 让一个请求先选择并更新工作计数，下一个请求就会看到新数，而不是拿旧数再选。」真实儿童冷读未运行，finding 保持开放待协调复审。
+- **定向矩阵**：`.bot/out/omni159-audit/report.json` 为 **24 entries、176 stage states＋8 deep states、160 mechanism transitions、failures=[]**，覆盖英中桌面与 360／390／430 px、direct／previous、全部 11 相和双语抽屉，最低可见 SVG 字 **10.235 CSS px**。`.bot/out/omni159-seam/report.json` 为 **32 entries、64 stage states、failures=[]**，Steps 5／7 覆盖英中四宽和两种入口的首末机制状态；三步手机 controls 最大底边 **839.28125 < 844**。两组均检查计数与锁顺序、ARIA、文字碰撞、SVG／页面溢出、首屏 controls、drawer 焦点与横溢。
+- **硬门**：build **137 页**；transcript 双跑同 SHA-256 `898c9c2d24a44eafe594594618c9b7ad078e8116234410a2ade90b010c7c5373`、9 steps、0 flags；全章 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Steps 5／6／7 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **图像与环境边界**：代表图 `.bot/out/omni159-final-phone/s6-zh.png`，另有英文桌面和 Steps 5／7 中文手机图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实 router／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变。检查使用本树 4969 dev server，轮末关闭。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-159 的 Ch.15 Step 6，用 R1／R2 演示 selector lock 下的读取、+1、recency 更新与释放，并保留终相证据。
+general reviewer 终审 GO，Step 6 与接缝均 12/12、24/24、0＋0 洞，finding 保持开放。
+主审计 176 组舞台＋8 组抽屉、接缝 64 组舞台均零失败；build 137、双跑 transcript、readability、deep／zh-check、英中 mobile 全过。
+截图 `.bot/out/omni159-final-phone/s6-zh.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4969/learning-sglang/omni/ch/15-router-worker-selection/?step=6`（server 轮末关闭）。
+
 
 ## lane d · 2026-12-16 · Voxt-190 复审修正：Ch.16 Step 3 手机补齐合成嗓音解释与五段 dict 录音合计
 

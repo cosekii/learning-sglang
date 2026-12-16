@@ -142,12 +142,13 @@ Sources: `sglang_omni_router/src/worker_pool/selection.rs:14-23,49-60`; `sglang_
 
 ## Step 6 · Choose the least active work
 
-**One sentence.** Least requests selects among eligible workers with the smallest active count and rotates ties with the shared recency list.
+**One sentence.** Least requests compares active counts, and its selector lock lets one concurrent chooser read and update those counts before another chooser enters.
 
 ### On the stage
 
 - `Active requests` are selected responses that have not finished. These are the router's held admission credits, not GPU utilization or the worker's internal queue.
-- This is a fresh example with initial recency (the turn order) $[A,B,C]$, not a continuation of Step 5. Each request holds two states. The row first reads A, B and C, finds the minimum and scans recency. It then writes the selected worker's before $\rightarrow$ after count and moves that worker to the back. The next row uses those updated values.
+- This is a fresh example with initial recency (the turn order) $[A,B,C]$, not a continuation of Step 5. R1 and R2 arrive together. The `worker pool` is the group of workers the router chooses from, here A, B and C. A `selector lock` lets only one chooser read and update this group at a time; it is not a global scheduling lock. Blue marks a held lock and the writes made under it.
+- R1 takes the lock first while R2 waits. R1 reads A, B and C, finds the minimum, scans recency, writes B's $0\rightarrow1$ count and the new recency, then releases the lock. R2 can enter only after those writes. It reads the fresh $[2,1,0]$, not R1's old $[2,0,0]$, then writes C's $0\rightarrow1$ count and releases. R3 and R4 repeat the same locked read and update.
 - B and C initially tie at zero, so recency selects B. C is then the unique minimum at zero. They tie at one in row 3, so B goes before C again.
 - The separate rotated-tie card uses active counts $[2,1,1]$ with recency $[A,C,B]$. B and C tie at one, so C wins. This is not a fifth request in the sequence above.
 - A has two active requests throughout and never enters the minimum set in these rows. With the same initial recency $[A,B,C]$ and loads $[2,0,0]$, round robin selects A, while least requests selects B.
@@ -172,7 +173,7 @@ $$m=\min(L_A,L_B,L_C),\qquad \mathcal C=\{w\mid L_w=m\}$$
 | 4 | 2, 2, 1 | C | C | 2, 2, 2 |
 | Separate rotated example | 2, 1, 1 | B and C | C | Not changed on the stage |
 
-The selector lock covers recency, load observation and reservation, preventing two concurrent choosers from using the same stale counts. A speech batch uses item-weighted credits instead of one credit per envelope; the stage uses ordinary one-credit requests.
+The selector lock covers recency, load observation, selection and the following reservation. Here `reservation` means recording the selected worker's active +1 for this request, not reserving a GPU. R2's fresh $[2,1,0]$ read is the counterexample to two choosers reserving from the same stale counts, where `stale` means R1's old counts before B's increment. The lock belongs to this worker pool's selector; it does not stop work inside a worker or lock the whole scheduler. A speech batch uses item-weighted credits instead of one credit per envelope; the stage uses ordinary one-credit requests.
 
 ### Next
 
