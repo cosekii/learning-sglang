@@ -61,3 +61,15 @@
 - 独立 general reviewer 初审 **NO-GO（8/12、16/24、4 内容洞、2 显示洞）**，逐项修复后，同一 reviewer 终审 **GO（12/12、24/24、0＋0 洞）**。Omni-158 保持开放，作者评分不转成协调 verdict。
 - 定向审计共 **58 states、failures=[]**：英中桌面全相位、英中 360／390／430 px 的 direct／previous、2 个 reduced-motion 状态，以及英中四宽度 deep 抽屉。最低可见 SVG 字 **11 CSS px**，手机 controls 最大底边 **840.875 < 844**。证据在 `.bot/out/omni158-s5-*/report.json`。
 - build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `050c3a3c20f8a8b660860af8cd9ebcaca697e93ec2cdd7d74c15e2a30a0bfa64`；Step 5 readability **0 mechanical problems**；deep-check、zh-check、英中 Step 5 三宽 mobile 均通过；`git diff --check` 通过。当前模型无图像输入，PNG 目检、真实儿童冷读、真实模型／GPU 和全站回归未运行。
+
+## 2026-12-16 协调固定复审 `223df018` · Omni-158 Steps 5–6
+
+**Steps 5／6、Step 4→5→6→7 接缝与相邻身份链均 scoped GO：每步易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。Omni-158 关闭，不扩其他步、后续提交或全章。**
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 5 | 12 | 编码器先练习，再逐个录制六张图；录制中途失败会清空这轮录制，不假装可以重放。 | 24 | 0 / 0 |
+| 6 | 12 | 重放只接受已经录好的形状和地址；另一路的失败不会冒充这一步的回退。 | 24 | 0 / 0 |
+
+- 定向审计覆盖英中桌面／手机、direct／previous、reduced motion 和双语抽屉，**72 transitions，failures=[]**。固定 build **137 页**，目标 readability／deep／zh／英中三宽 mobile 通过，transcript 双跑同 SHA。
+- 真实儿童冷读、实时动画 pacing、真实模型／GPU 和辅助技术验证未运行。

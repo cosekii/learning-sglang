@@ -130,3 +130,15 @@
 
 - R1：F 收到最终失败回执，所以等待记录可以删除；K 没有最终回执，所以记录和它持有的资源必须留下。SHM 例使用共享常量 `F→talker_ar` 贯穿 `DataAck`、SHM block、pending 和 `pending.pop`；独立 KV 例使用 `K→kv_reader` 贯穿活动表和 retained list，不再冒充第 5 步的 A。
 - general reviewer 终审 **GO，无 must-fix**。双语 deep 和 MDX 都声明 F／K 是新构造例。英中桌面／390 px 共 **4 states、0 failures**，`bareObjectId=[]`，截图在 `.bot/out/omni157-followup-s6/`。build **137 页**、全章 readability、deep-check、zh-check、英中 Step 6 三宽 mobile 和 `git diff --check` 全过；PNG 目检和真实儿童冷读未运行。
+
+## 2026-12-16 协调固定复审 `223df018` · Omni-157 Steps 2–3
+
+**Step 2 与 Step 1→2→3 接缝 scoped NO-GO：12/12、23/24、0 内容洞、1 最终显示洞；既有 Omni-166 记录中文 390 px controls bottom 1201.5625 > 844，不重复立项。Step 3 与 Step 2→3→4→5 身份接缝 scoped GO：12/12、24/24、0＋0 洞。Omni-157 的已审机制范围关闭，不扩其他步、后续提交或全章。**
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 2 | 12 | 发送方为每个 target 各留一张 DataRef 小卡；卡片只写怎样找到 A，不搬 A 的大块数据。 | 23 | 0 / 1（Omni-166） |
+| 3 | 12 | 两个 target 各有一条等待记录；每张 ACK 只完成名字相同的那一条。 | 24 | 0 / 0 |
+
+- Step 2 固定中文 390 px 探针为 **5 states／4 transitions**，`maxControlsBottom=1201.5625`；Step 3 中文 390 px 为 **13 states／12 transitions**，`maxControlsBottom=837`，英文桌面为 `848.40625/900`。双语 deep390 共 **8 states**；Step 3→4→5 接缝 **8 states，failures=[]**。
+- 固定 build **137 页**，目标 readability／deep／zh／英中三宽 mobile 通过，transcript 双跑同 SHA。独立 Omni source-check 因 `Invalid or unauthorized API key` 未运行；真实儿童冷读、实时动画 pacing 和真实模型／GPU／辅助技术验证未运行。代表图 `state/coord-1216-1120-review/k1/s2-zh390/s2-p4.png`。
