@@ -22,8 +22,8 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.999990625,
-      "heading": "Step 1 · Work already admitted uses an allowance",
+      "minStageFont": 10.850683593749999,
+      "heading": "Step 1 · Generation and training overlap",
       "focusReturned": true
     },
     {
@@ -42,8 +42,8 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.76027960526316,
-      "heading": "Step 1 · Work already admitted uses an allowance",
+      "minStageFont": 10.76003725165563,
+      "heading": "Step 1 · Generation and training overlap",
       "focusReturned": true
     },
     {
@@ -62,8 +62,8 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 11.000001049342105,
-      "heading": "Step 1 · Work already admitted uses an allowance",
+      "minStageFont": 10.999999885416667,
+      "heading": "Step 1 · Generation and training overlap",
       "focusReturned": true
     },
     {
@@ -83,7 +83,7 @@
       "rawMath": false,
       "katexErrors": 0,
       "minStageFont": 10.99999390625,
-      "heading": "Step 1 · Work already admitted uses an allowance",
+      "heading": "Step 1 · Generation and training overlap",
       "focusReturned": true
     },
     {
@@ -102,8 +102,8 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 11.000009667968751,
-      "heading": "第 1 步 · 已准入的工作也会占用额度",
+      "minStageFont": 10.850683593749999,
+      "heading": "第 1 步 · 生成和训练同时工作",
       "focusReturned": true
     },
     {
@@ -122,8 +122,8 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.76027960526316,
-      "heading": "第 1 步 · 已准入的工作也会占用额度",
+      "minStageFont": 10.76003725165563,
+      "heading": "第 1 步 · 生成和训练同时工作",
       "focusReturned": true
     },
     {
@@ -142,8 +142,8 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 11.000001049342105,
-      "heading": "第 1 步 · 已准入的工作也会占用额度",
+      "minStageFont": 10.999999885416667,
+      "heading": "第 1 步 · 生成和训练同时工作",
       "focusReturned": true
     },
     {
@@ -163,7 +163,7 @@
       "rawMath": false,
       "katexErrors": 0,
       "minStageFont": 10.99999390625,
-      "heading": "第 1 步 · 已准入的工作也会占用额度",
+      "heading": "第 1 步 · 生成和训练同时工作",
       "focusReturned": true
     },
     {
@@ -182,7 +182,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.80625,
+      "minStageFont": 10.999989,
       "heading": "Step 2 · Successful submission spends the slots",
       "focusReturned": true
     },
@@ -342,7 +342,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.80625,
+      "minStageFont": 10.999989,
       "heading": "Step 3 · Rejection frees one slot",
       "focusReturned": true
     },
@@ -502,7 +502,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.45766129032258,
+      "minStageFont": 11.000026335685483,
       "heading": "Step 4 · Oldest first, shuffle only the batch",
       "focusReturned": true
     },
@@ -662,7 +662,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.45766129032258,
+      "minStageFont": 11.000026335685483,
       "heading": "Step 5 · A new version opens four slots",
       "focusReturned": true
     },
@@ -822,7 +822,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.80625,
+      "minStageFont": 10.999989,
       "heading": "Step 6 · Four new tasks fill the version-1 allowance",
       "focusReturned": true
     },
@@ -982,7 +982,7 @@
       ],
       "rawMath": false,
       "katexErrors": 0,
-      "minStageFont": 10.130859375,
+      "minStageFont": 10.850683593749999,
       "heading": "Step 7 · Consumption does not open slots",
       "focusReturned": true
     },

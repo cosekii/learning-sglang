@@ -1,17 +1,22 @@
-## Step 1 · Work already admitted uses an allowance
+## Step 1 · Generation and training overlap
 
-**One sentence.** Five accepted results and three running tasks already occupy eight of the twelve version-0 slots, so new submissions need a gate.
+**One sentence.** The producer and trainer work at the same time, so an admission gate limits accepted-plus-running work; five accepted and three running tasks leave four of twelve slots.
 
 ### On the stage
 
-- `running` means a task that the runner accepted but has not finished. `accepted` counts completed trajectories cumulatively, even after a trainer consumes them. `enqueued` counts pending inputs and is named `E`.
-- The producer submits t1–t5 while the trainer works. They become accepted results, then t6–t8 start under version 0. The final frame has `A=5`, `R=3`, and `A+R=8`.
-- The last ledger writes both limits. `run` counts remaining concurrent executions; `stale` counts remaining accepted-or-running work under the version allowance. `capacity` takes the smaller value.
-- t9 is only an incoming card. It has not entered the pending-input queue and does not change `E`, `R`, or capacity.
+- The opening map follows `producer → admission gate → runner → results → trainer → weight update`. **Async** means the producer can keep generating while the trainer works. The warning line makes the risk explicit: without the gate, `A+R` can keep growing before a weight update.
+- `A (accepted)` is the cumulative count of completed, accepted trajectories. It does not decrease when the trainer consumes a result. `R (running)` counts submitted but unfinished tasks. `E (enqueued)` counts pending inputs that are not running yet.
+- The producer submits t1–t5 while the trainer works. They become accepted results, then t6–t8 start under version 0. The final frame has `A=5`, `R=3`, `E=0`, and `A+R=8`.
+- The capacity phase writes two limits in plain labels: `concurrent left` is the remaining execution room, and `version left` is the remaining accepted-or-running allowance. `capacity` takes the smaller value. The next phase reveals only t9.
+- t9 is only an incoming card. It has not entered the pending-input queue and does not change `E`, `R`, or capacity. The phone stage carries the same map, counter definitions, task IDs, and ledger in compact rows. Its top line expands `B`, `C`, and `eta`; its compact phase line shows the unbounded-`A+R` risk, the version limit, admitted count, and remaining capacity.
+
+The gate bounds admitted work only. This step makes no claim about training quality or an optimal version-lag setting.
 
 ### Formula and symbols
 
-$$c_{run}=\max(1,C)-R,\qquad c_{stale}=(\eta+v+1)\max(1,B)-(A+R),\qquad c=\min(c_{run},c_{stale})$$
+$$c=\min\bigl(C-R,\;(\eta+v+1)B-(A+R)\bigr)$$
+
+This constructed example has $B=4>1$ and $C=10>1$, so the source's $\max(1,B)$ and $\max(1,C)$ simplify to $B$ and $C$.
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -25,15 +30,15 @@ $$c_{run}=\max(1,C)-R,\qquad c_{stale}=(\eta+v+1)\max(1,B)-(A+R),\qquad c=\min(c
 
 ### The numbers on the stage
 
-The empty-state inset is $c=\min(10,(2+0+1)\times4)=10$. The current state is $c_{run}=10-3=7$ and $c_{stale}=(2+0+1)\times4-(5+3)=4$, so $c=4$.
+The empty-state inset is $c=\min(10,(2+0+1)\times4)=10$. The current state has $A+R=5+3=8$, concurrent left $=10-3=7$, and version left $=(2+0+1)\times4-8=4$, so $c=4$ and four slots remain.
 
-A fifth hypothetical submission beyond the four available slots would make $A+R=13$ and $c_{stale}=12-13=-1$. This counterfactual is not drawn. The producer admits only while $c>0$; the source does not clamp a negative result to zero.
+A fifth hypothetical submission beyond the four available slots would make $A+R=13$ and version left $=12-13=-1$. This counterfactual is not drawn. The producer admits only while $c>0$; the source does not clamp a negative result to zero.
 
 ### Next
 
 The next step follows t9 through a failed and a successful `runner.submit`. Only the successful path moves it from `enqueued` to `running`.
 
-Sources: `areal/core/staleness_manager.py:77-111,121-128`; `areal/api/io_struct.py:221-226`; `areal/tests/test_staleness_manager.py:58-75`; `Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,746-822`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b` except the Awesome guide.
+Sources: `areal/core/staleness_manager.py:77-111,121-128`; `areal/core/workflow_executor.py:306-338,865-980`; `areal/experimental/trainer/rl.py:263-297,345-346`; `areal/api/io_struct.py:221-226`; `areal/tests/test_staleness_manager.py:58-75`; `Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,746-822`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b` except the Awesome guide.
 
 ## Step 2 · Successful submission spends the slots
 
@@ -42,7 +47,7 @@ Sources: `areal/core/staleness_manager.py:77-111,121-128`; `areal/api/io_struct.
 ### On the stage
 
 - `submit_task_input(t9)` first appends t9 to `_pending_inputs` and increments `E`. This does not change `R` or capacity.
-- The constructed full-runner branch raises `TaskQueueFullError`. The dispatcher returns t9 with `appendleft`, so `E=1` and `R=3` remain. No `on_rollout_submitted` callback occurs.
+- The constructed runner input queue reaches its separate `max_queue_size`, which is not the `C=10` rollout concurrency cap. The branch raises `TaskQueueFullError`. The dispatcher returns t9 with `appendleft`, so `E=1` and `R=3` remain. No `on_rollout_submitted` callback occurs.
 - The retry succeeds, then `on_rollout_submitted` decrements `E` and increments `R`. t10, t11, and t12 repeat that successful transition.
 - The final frame has `A=5`, `R=7`, `E=0`, and `capacity=0`. The four slots are consumed only after all four submissions succeed.
 
@@ -76,7 +81,7 @@ Sources: `areal/core/workflow_executor.py:306-338,384-399,473-487`; `areal/core/
 
 - Rejecting t12 produces a `None` result. `on_rollout_rejected` decrements `R` and increments `J`, giving `A=5,R=6,J=1` and `capacity=1`.
 - t13 enters pending input and then submits successfully, returning to `R=7` and `capacity=0`.
-- Accepting t6, t7, t8, t9, and t10 increments `A` and decrements `R` each time. `A+R` stays 12 and the staleness term stays 0, although the concurrency term rises.
+- Accepting t6, t7, t8, t9, and t10 increments `A` and decrements `R` each time. `A+R` stays 12 and version left stays 0, although concurrent left rises.
 - The final frame has `A=10`, `R=2`, and `J=1`. t11 and t13 are still running.
 
 ### Formula and symbols
@@ -92,7 +97,7 @@ $$R_{accept}=R-1,\qquad A_{accept}=A+1,\qquad A_{accept}+R_{accept}=A+R$$
 
 ### The numbers on the stage
 
-Before rejection, $c=\min(10-7,12-(5+7))=0$. After rejection, $c=\min(10-6,12-(5+6))=1$. Refilling t13 returns $c$ to 0. Acceptance then walks $(A,R)$ from $(5,7)$ to $(10,2)$, so every state has $A+R=12$ and $c_{stale}=0$.
+Before rejection, $c=\min(10-7,12-(5+7))=0$. After rejection, $c=\min(10-6,12-(5+6))=1$. Refilling t13 returns $c$ to 0. Acceptance then walks $(A,R)$ from $(5,7)$ to $(10,2)$, so every state has $A+R=12$ and version left $=0$.
 
 ### Next
 
@@ -175,12 +180,12 @@ Sources: `areal/experimental/trainer/rl.py:263-297,345-346`; `areal/core/workflo
 ### On the stage
 
 - The producer submits t14, t15, t16, and t17 one at a time. `A` stays 12 while `R` rises to 4 and capacity falls from 4 to 0.
-- Accepting those four tasks moves each one from `R` to cumulative `A`. `A+R` stays 16, so the staleness term remains 0.
+- Accepting those four tasks moves each one from `R` to cumulative `A`. `A+R` stays 16, so version left remains 0.
 - The final frame has `A=16`, `R=0`, and 13 pending results: nine old results plus t14–t17.
 
 ### Formula and symbols
 
-$$A_{final}=12+4=16,\qquad R_{final}=4-4=0,\qquad c_{stale}=(2+1+1)\times4-16=0$$
+$$A_{final}=12+4=16,\qquad R_{final}=4-4=0,\qquad \text{version left}=(2+1+1)\times4-16=0$$
 
 | State | Meaning | Source |
 |---|---|---|
@@ -190,7 +195,7 @@ $$A_{final}=12+4=16,\qquad R_{final}=4-4=0,\qquad c_{stale}=(2+1+1)\times4-16=0$
 
 ### The numbers on the stage
 
-Submission walks $R$ from 0 to 4 and capacity from 4 to 0. Acceptance then walks $(A,R)$ through $(13,3)$, $(14,2)$, $(15,1)$, and $(16,0)$. Every acceptance preserves $A+R=16$ and $c_{stale}=0$.
+Submission walks $R$ from 0 to 4 and capacity from 4 to 0. Acceptance then walks $(A,R)$ through $(13,3)$, $(14,2)$, $(15,1)$, and $(16,0)$. Every acceptance preserves $A+R=16$ and version left $=0$.
 
 ### Next
 

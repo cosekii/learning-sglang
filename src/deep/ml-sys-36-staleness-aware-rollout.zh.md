@@ -1,17 +1,22 @@
-## 第 1 步 · 已准入的工作也会占用额度
+## 第 1 步 · 生成和训练同时工作
 
-**一句话。** 5 个 accepted 和 3 个 running 已占 v0 十二格中的八格，所以新提交需要闸门。
+**一句话。** producer 和 trainer 同时工作，所以要用准入闸门限制 accepted + running；5 个 accepted 和 3 个 running 占掉 12 格中的 8 格，还剩 4 格。
 
 ### 图上是什么
 
-- `running` 是 runner 已接收但尚未完成的任务。`accepted` 累计已经接受的完成结果，trainer 消费后也不减。`enqueued` 是等待提交的输入，记作 `E`。
-- producer 在 trainer 工作时提交 t1–t5。它们成为 accepted 结果，随后 t6–t8 在 v0 下启动。末相为 `A=5`、`R=3`、`A+R=8`。
-- 末相账本写出两项限制。`run` 是还能并发执行的任务数，`stale` 是当前版本额度还能容纳的 accepted 或 running 工作数，`capacity` 取两者较小值。
-- t9 只是一张新请求卡。它尚未进入 pending-input 队列，不改变 `E`、`R` 或 capacity。
+- 章首地图依次画出 `producer → 准入闸门 → runner → 结果 → trainer → 权重更新`。异步就是 producer 能在 trainer 工作时继续生成。警告行明说风险：没有闸门，`A+R` 会在权重更新前不断增长。
+- `A (accepted)` 是累计已接受的完成结果，trainer 消费后也不减。`R (running)` 是已提交但未完成的任务。`E (enqueued)` 是尚未运行的待提交输入。
+- producer 在 trainer 工作时提交 t1–t5。它们成为 accepted 结果，随后 t6–t8 在 v0 下启动。末相为 `A=5`、`R=3`、`E=0`、`A+R=8`。
+- capacity 相位用白话写出两项限制。`concurrent left` 是还能并发执行的任务数，`version left` 是当前版本额度还能容纳的 accepted 或 running 工作数，`capacity` 取两者较小值。下一相只揭示 t9。
+- t9 只是一张新请求卡。它尚未进入 pending-input 队列，不改变 `E`、`R` 或 capacity。手机舞台用紧凑行保留同一张地图、同一组计数定义、任务 ID 和账本。顶行解释 `B`、`C`、`eta`；紧凑相位行写出 `A+R` 无界增长的风险、版本额度、已准入数和剩余 capacity。
+
+闸门只限制已准入的工作量。本步不判断训练质量，也不推荐版本差的最佳设置。
 
 ### 公式与符号
 
-$$c_{run}=\max(1,C)-R,\qquad c_{stale}=(\eta+v+1)\max(1,B)-(A+R),\qquad c=\min(c_{run},c_{stale})$$
+$$c=\min\bigl(C-R,\;(\eta+v+1)B-(A+R)\bigr)$$
+
+本例有 $B=4>1$、$C=10>1$，所以源码里的 $\max(1,B)$ 和 $\max(1,C)$ 可简化为 $B$ 和 $C$。
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -25,15 +30,15 @@ $$c_{run}=\max(1,C)-R,\qquad c_{stale}=(\eta+v+1)\max(1,B)-(A+R),\qquad c=\min(c
 
 ### 代入图上的数
 
-空历史的插图给出 $c=\min(10,(2+0+1)\times4)=10$。当前状态为 $c_{run}=10-3=7$，$c_{stale}=(2+0+1)\times4-(5+3)=4$，所以 $c=4$。
+空历史的插图给出 $c=\min(10,(2+0+1)\times4)=10$。当前状态有 $A+R=5+3=8$，concurrent left $=10-3=7$，version left $=(2+0+1)\times4-8=4$，所以 $c=4$，还剩 4 格。
 
-若假想再提交第 5 个任务，$A+R$ 会达到 13，$c_{stale}=12-13=-1$。这个反例没有画出。producer 只在 $c>0$ 时提交；源码不会把负数截成 0。
+若假想再提交第 5 个任务，$A+R$ 会达到 13，version left $=12-13=-1$。这个反例没有画出。producer 只在 $c>0$ 时提交；源码不会把负数截成 0。
 
 ### 接下来
 
 下一步跟随 t9 经历一次失败和一次成功的 `runner.submit`。只有成功路径会把它从 `enqueued` 移入 `running`。
 
-来源：`areal/core/staleness_manager.py:77-111,121-128`；`areal/api/io_struct.py:221-226`；`areal/tests/test_staleness_manager.py:58-75`；`Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,746-822`。除 Awesome 导读外，均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
+来源：`areal/core/staleness_manager.py:77-111,121-128`；`areal/core/workflow_executor.py:306-338,865-980`；`areal/experimental/trainer/rl.py:263-297,345-346`；`areal/api/io_struct.py:221-226`；`areal/tests/test_staleness_manager.py:58-75`；`Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,746-822`。除 Awesome 导读外，均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
 
 ## 第 2 步 · 提交成功才会占用名额
 
@@ -42,7 +47,7 @@ $$c_{run}=\max(1,C)-R,\qquad c_{stale}=(\eta+v+1)\max(1,B)-(A+R),\qquad c=\min(c
 ### 图上是什么
 
 - `submit_task_input(t9)` 先把 t9 加到 `_pending_inputs`，让 `E` 加 1，不改变 `R` 或 capacity。
-- 构造的 runner 已满分支抛出 `TaskQueueFullError`。dispatcher 用 `appendleft` 把 t9 放回队首，所以 `E=1`、`R=3` 不变，也不执行 `on_rollout_submitted`。
+- 构造的 runner 输入队列达到单独的 `max_queue_size`，它不是 `C=10` 这个 rollout 并发上限。该分支抛出 `TaskQueueFullError`。dispatcher 用 `appendleft` 把 t9 放回队首，所以 `E=1`、`R=3` 不变，也不执行 `on_rollout_submitted`。
 - 重试成功后，`on_rollout_submitted` 让 `E` 减 1、`R` 加 1。t10、t11、t12 重复同样的成功转换。
 - 末相为 `A=5`、`R=7`、`E=0`、`capacity=0`。四次提交都成功后，四格才全部用完。
 
@@ -76,7 +81,7 @@ $$E_{after}=E_{before}-1,\qquad R_{after}=R_{before}+1\qquad\text{仅在提交�
 
 - 拒绝 t12 产生 `None` 结果。`on_rollout_rejected` 让 `R` 减 1、`J` 加 1，得到 `A=5,R=6,J=1`、`capacity=1`。
 - t13 先进入 pending 输入，再成功提交，回到 `R=7`、`capacity=0`。
-- 接受 t6、t7、t8、t9、t10 时，每次 `A` 加 1、`R` 减 1。`A+R` 始终为 12，staleness 项始终为 0，尽管并发项变大。
+- 接受 t6、t7、t8、t9、t10 时，每次 `A` 加 1、`R` 减 1。`A+R` 始终为 12，version left 始终为 0，尽管 concurrent left 变大。
 - 末相为 `A=10`、`R=2`、`J=1`。t11 和 t13 仍在运行。
 
 ### 公式与符号
@@ -92,7 +97,7 @@ $$R_{accept}=R-1,\qquad A_{accept}=A+1,\qquad A_{accept}+R_{accept}=A+R$$
 
 ### 代入图上的数
 
-拒绝前 $c=\min(10-7,12-(5+7))=0$。拒绝后 $c=\min(10-6,12-(5+6))=1$。补入 t13 后 $c$ 回到 0。随后 $(A,R)$ 从 $(5,7)$ 走到 $(10,2)$，每相都有 $A+R=12$、$c_{stale}=0$。
+拒绝前 $c=\min(10-7,12-(5+7))=0$。拒绝后 $c=\min(10-6,12-(5+6))=1$。补入 t13 后 $c$ 回到 0。随后 $(A,R)$ 从 $(5,7)$ 走到 $(10,2)$，每相都有 $A+R=12$、version left $=0$。
 
 ### 接下来
 
@@ -175,12 +180,12 @@ version 1 接纳 t14–t17。它们被接受后，`A` 达到 16，额度再次�
 ### 图上是什么
 
 - producer 依次提交 t14、t15、t16、t17。`A` 保持 12，`R` 增至 4，capacity 从 4 降到 0。
-- 这 4 个任务被接受后，各自从 `R` 移到累计 `A`。`A+R` 保持 16，所以 staleness 项始终为 0。
+- 这 4 个任务被接受后，各自从 `R` 移到累计 `A`。`A+R` 保持 16，所以 version left 始终为 0。
 - 末相为 `A=16`、`R=0`，有 13 份待取结果：9 份旧结果加 t14–t17。
 
 ### 公式与符号
 
-$$A_{final}=12+4=16,\qquad R_{final}=4-4=0,\qquad c_{stale}=(2+1+1)\times4-16=0$$
+$$A_{final}=12+4=16,\qquad R_{final}=4-4=0,\qquad \text{version left}=(2+1+1)\times4-16=0$$
 
 | 状态 | 是什么 | 从哪来 |
 |---|---|---|
@@ -190,7 +195,7 @@ $$A_{final}=12+4=16,\qquad R_{final}=4-4=0,\qquad c_{stale}=(2+1+1)\times4-16=0$
 
 ### 代入图上的数
 
-提交让 $R$ 从 0 增至 4，capacity 从 4 降到 0。接受时 $(A,R)$ 依次变为 $(13,3)$、$(14,2)$、$(15,1)$、$(16,0)$。每次接受都保持 $A+R=16$、$c_{stale}=0$。
+提交让 $R$ 从 0 增至 4，capacity 从 4 降到 0。接受时 $(A,R)$ 依次变为 $(13,3)$、$(14,2)$、$(15,1)$、$(16,0)$。每次接受都保持 $A+R=16$、version left $=0$。
 
 ### 接下来
 

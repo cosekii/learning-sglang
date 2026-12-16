@@ -1,0 +1,18 @@
+# 第 36 章评分卡
+
+## 2026-12-16 ML-211 Step 1 与 Step 1→2 接缝（待协调固定复审）
+
+- **范围**：只返工 Step 1 及它进入 Step 2 的接缝，不处理 ML-212～216，也不扩评 Steps 3–7。Ch.37 保持 `ready:false`，ML-211 留待协调复审。
+- **章首问题与地图**：舞台画出 `producer → admission gate → runner → results → trainer → weight update`。警告行写明：没有闸门，`A+R` 会在权重更新前不断增长。这里只承诺准入工作量上界，不推断训练损坏或最佳 `eta`。
+- **首现定义与术语**：`A accepted` 是累计已接受的完成结果，`R running` 是已提交但未完成，`E enqueued` 是尚未运行的待提交输入。`B`、`C`、`eta` 在顶行有白话。全章统一使用 `concurrent left` 和 `version left`；Steps 1–2 不显示 `J`，Step 3 起写成 `J(rejected None)`。Step 2 的构造输入队列明确区分 `max_queue_size` 与 `C=10`。
+- **动画与手机**：Step 1 共六相，容量计算与 t9 出现分成两相。手机保留同一地图、定义、任务 ID 和账本，以紧凑行显示相同记录。英文手机缩短章名 hook、Step 2 标题和四个相位说明，未删减机制。
+- **独立 reviewer**：配置的 pstack-reviewer 模型不存在，改用 general 只读 reviewer。多轮整改后终审 **GO**：Step 1 易读 **12/12**、原十二项 **23/24**、内容洞 **0**、DOM／几何显示洞 **0**。唯一未满项是 #5 颜色图例 1 分，lane 标签有解释但没有独立 swatch key。R1：「8 个已准入任务占掉 12 格中的 8 格，还剩 4 格。」真实儿童冷读未运行。
+- **定向审计**：Steps 1／2 共 **40 entries、264 stage states（含 8 个 reduced-motion states）、failures=[]**。全章审计为 **42 entries、336 stage states＋56 deep states、failures=[]**，动画步数 **7/7**。Step 1 最低可见字 **10.760 CSS px**；controls 底边在 780、844、900、932 px 视口分别不超过 **778.219、792.406、848.406、880.406 px**。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `319ef53627b6f7f6e452e0c7f4b5bf48afef2f11d794289d051dfebe58738780`、7 steps、0 flags；readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；本章英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml211-final-en/s1-final.png` 与 `.bot/out/ml211-final-zh390/s1-final.png`。本模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实 AReaL／训练／模型／GPU、辅助技术、实际儿童冷读和全站回归未运行。下一合格 P1 为 ML-212。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 1 | 12 | 8 个已准入任务占掉 12 格中的 8 格，还剩 4 格。 | 23 | 0 | 0 |
+
+Step 2 只复核接缝与 t9 的入队、构造队列已满、成功重试序列，不在本单元重新评分。

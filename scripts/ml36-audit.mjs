@@ -55,6 +55,8 @@ const stateExpression = `(() => {
     tone: el.dataset.toneKey,
     label: el.nextSibling?.textContent,
   }));
+  const mapNodes = [...fig.querySelectorAll('[data-map-node]')].map((el) => el.dataset.mapNode);
+  const phoneLanes = [...fig.querySelectorAll('[data-phone-lane]')].map((el) => ({ lane: el.dataset.phoneLane, text: el.textContent.trim() }));
   const vars = new Set();
   for (const el of svg.querySelectorAll('*')) for (const name of ['fill', 'stroke']) {
     const match = (el.getAttribute(name) || '').match(/var\\((--[^,)]+)/);
@@ -82,10 +84,12 @@ const stateExpression = `(() => {
     aria: svg.getAttribute('aria-label'),
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, undefinedVars, tasks, toneKeys,
+    overflow, overlaps, undefinedVars, tasks, toneKeys, mapNodes, phoneLanes,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
+    captionTop: caption?.top,
     captionBottom: caption?.bottom,
+    svgHeight: sr.height,
     documentHeight: document.documentElement.scrollHeight,
     viewportHeight: innerHeight,
   };
@@ -94,9 +98,9 @@ const stateExpression = `(() => {
 async function stageEntry(step, lang, width, height, entry) {
   const scope = `s${step}-${lang}-${width}-${entry}`;
   console.log('stage', scope);
-  const page = await browser.tab({ width, height, mobile: width < 600 });
+  const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: entry === 'reduced' });
   try {
-    const direct = entry === 'direct' || step === 1;
+    const direct = entry === 'direct' || entry === 'reduced' || step === 1;
     const startStep = direct ? step : step - 1;
     const url = entry === 'initial' ? BASE : urlFor(startStep);
     await page.goto(url);
@@ -126,7 +130,28 @@ async function stageEntry(step, lang, width, height, entry) {
         for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
         if (state.documentOverflow > 1) fail(scope, `document overflow ${state.documentOverflow}`);
         if (width >= 600 && state.minFont < 10) fail(scope, `phase ${state.phase} desktop font ${state.minFont}`);
-        if (step === 7 && width === 390 && state.minFont < 10) fail(scope, `phase ${state.phase} phone font ${state.minFont}`);
+        if ((step === 1 || step === 7) && width < 600 && state.minFont < 10) fail(scope, `phase ${state.phase} phone font ${state.minFont}`);
+        if (step === 1) {
+          const expectedMap = 'producer,gate,runner,results,trainer,update';
+          if (state.mapNodes.join(',') !== expectedMap) fail(scope, `phase ${state.phase} async map ${state.mapNodes.join(',')}`);
+          const definitions = width < 600
+            ? (lang === 'zh' ? ['B=批大小 4', 'C=并发上限 10', 'eta=版本差 2', '无闸门：A+R 增长', 'A accepted = 累计已接受的完成结果', 'R running = 已提交，未完成', 'E enqueued = 待提交输入，尚未运行'] : ['B=batch 4', 'C=concurrent cap 10', 'eta=version lag 2', 'no gate: A+R grows', 'A accepted = completed and kept, cumulative', 'R running = submitted, unfinished', 'E enqueued = pending input, not running'])
+            : (lang === 'zh' ? ['没有闸门', 'A + R 会在权重更新前不断增长', 'A accepted = 累计已接受的完成结果', 'R running = 已提交，未完成', 'E enqueued = 待提交输入，尚未运行'] : ['WITHOUT THE GATE', 'A + R CAN KEEP GROWING BEFORE A WEIGHT UPDATE', 'A accepted = completed and kept, cumulative', 'R running = submitted, unfinished', 'E enqueued = pending input, not running yet']);
+          for (const text of definitions) if (!state.visibleText.includes(text)) fail(scope, `phase ${state.phase} missing definition ${text}`);
+          if (state.controlsBottom > height + 1) fail(scope, `phase ${state.phase} controls below first screen ${state.controlsBottom} > ${height}`);
+          if (state.captionTop >= state.controlsBottom) fail(scope, `phase ${state.phase} caption/control order`);
+          if (state.phase === state.finalPhase) {
+            if (state.accepted !== '5' || state.running !== '3' || state.enqueued !== '0' || state.rejected !== '0' || state.capacity !== '4') fail(scope, 'wrong Step 1 final ledger');
+            const finalText = width < 600 ? (lang === 'zh' ? ['已准入 8/12 · 剩 4', 'accepted: t1,t2,t3,t4,t5', 'running: t6,t7,t8', '新请求: t9'] : ['8/12 admitted · 4 left', 'accepted: t1,t2,t3,t4,t5', 'running: t6,t7,t8', 'incoming: t9']) : (lang === 'zh' ? ['concurrent left', 'version left', 'accepted · 累计', 'running · 仍在生成', '新请求 · 尚未入队'] : ['concurrent left = C − R = 7', 'version left', 'capacity = min(7, 4) = 4', 'accepted · cumulative', 'running · still generating', 'incoming · not enqueued']);
+            for (const text of finalText) if (!state.visibleText.includes(text)) fail(scope, `missing Step 1 final chain ${text}`);
+            if (width < 600 && state.phoneLanes.length !== 3) fail(scope, `phone lane count ${state.phoneLanes.length}`);
+          }
+        }
+        if (step === 2 && state.phase === 2) {
+          if (!state.visibleText.includes('max_queue_size ≠ C')) fail(scope, 'missing constructed queue-limit distinction');
+          const branch = width < 600 ? (lang === 'zh' ? '构造队列已满' : 'Constructed queue full') : (lang === 'zh' ? '构造的输入队列已满' : 'constructed input queue is full');
+          if (!state.visibleText.includes(branch)) fail(scope, `missing constructed queue branch ${branch}`);
+        }
         if (step === 7) {
           const taskTones = [...new Set(state.tasks.map((task) => task.state))].sort().join(',');
           const keyTones = [...new Set(state.toneKeys.map((key) => key.tone))].sort().join(',');
@@ -138,9 +163,10 @@ async function stageEntry(step, lang, width, height, entry) {
     }
     const first = states[0], last = states.at(-1);
     if (!first || !last || last.phase !== last.finalPhase) fail(scope, 'did not reach final phase');
-    if (seen.size !== (last?.finalPhase ?? 0) + 1) fail(scope, `phase coverage ${seen.size}/${(last?.finalPhase ?? 0) + 1}`);
+    const expectedStateCount = entry === 'reduced' ? 1 : (last?.finalPhase ?? 0) + 1;
+    if (seen.size !== expectedStateCount) fail(scope, `phase coverage ${seen.size}/${expectedStateCount}`);
     const signature = (s) => JSON.stringify([s.accepted, s.running, s.rejected, s.enqueued, s.version, s.capacity, s.resultCount, s.selectedOrder, s.consumerOrder, s.tasks]);
-    if (first && last && signature(first) === signature(last)) fail(scope, 'static mechanism');
+    if (entry !== 'reduced' && first && last && signature(first) === signature(last)) fail(scope, 'static mechanism');
     if (step === 7 && last) {
       if (last.version !== '2' || last.accepted !== '16' || last.running !== '0' || last.capacity !== '4' || last.resultCount !== '9') fail(scope, 'wrong final ledger');
       if (last.consumerOrder !== 't7,t5,t8,t6') fail(scope, `wrong consumer order ${last.consumerOrder}`);
@@ -223,14 +249,18 @@ async function deepEntry(step, lang, width, height) {
 const stageConfigs = TAG === 'stage-en' ? [['en', 1440, 900]]
   : TAG === 'stage-zh' ? [['zh', 1440, 900]]
   : TAG === 'stage-phone' ? [['zh', 390, 844]]
+  : TAG === 'ml211' ? [['en', 1440, 900], ['zh', 1440, 900], ['en', 360, 780], ['zh', 360, 780], ['en', 390, 844], ['zh', 390, 844], ['en', 430, 932], ['zh', 430, 932]]
   : TAG === 'deep' ? []
   : [['en', 1440, 900], ['zh', 1440, 900], ['zh', 390, 844]];
+const stepNumbers = TAG === 'ml211' ? [1, 2] : [1, 2, 3, 4, 5, 6, 7];
 for (const [lang, width, height] of stageConfigs) {
-  for (let step = 1; step <= 7; step++) {
-    await Promise.all([
+  for (const step of stepNumbers) {
+    const entries = [
       stageEntry(step, lang, width, height, 'direct'),
       stageEntry(step, lang, width, height, step === 1 ? 'initial' : 'previous'),
-    ]);
+    ];
+    if (TAG === 'ml211' && step === 1) entries.push(stageEntry(step, lang, width, height, 'reduced'));
+    await Promise.all(entries);
   }
 }
 if (TAG === 'all' || TAG === 'deep') for (let step = 1; step <= 7; step++) {

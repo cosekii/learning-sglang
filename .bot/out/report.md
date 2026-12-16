@@ -20341,3 +20341,19 @@ build 138、transcript 双跑 md5 `d3283115…`、readability／deep-check／zh-
 第 3 相已存建议后分成可见的两个 alternatives 分支：ADD 与 EDIT 各有自己的 suggestion copy、移除与写行终态，EDIT 预填后改别名与备注；桌面 start 卡标 start，不再复用已移除建议。
 审计 4171 checks、0 failures（8 入口×6 相＋2 前步入口×6 相＋8 deep drawer＋68 PNG），负控在真实 DOM 注入 7 个故障全部检出；VLM 查 4 张代表图干净，cold-read 补 gloss 并修中文措辞；评分卡记 R1–R6 12/12、原十二项 24/24。
 build 138、transcript 双跑 md5 `99f2de98…`、readability／deep-check／zh-check／mobile 全过；代表图 `.bot/out/voxt201-audit/en-desktop-s9-p5.png`；真实儿童／人眼验收未跑；Voxt-201 待协调复审。
+
+---
+
+## lane k2 · 2026-12-16 · ML-211：Ch.36 Step 1 的异步地图、计数定义与手机接缝
+
+- **起点与单元**：HEAD＝`48b6cf83`，工作树干净。按 direction 14:50「无 queued 时取本书最老合格开放 P1」，在 ML-208 已推待审之后取 **ML-211（P1 · 36/1 问题地图与核心计数器首现解释不足）**。只改 Ch.36 Step 1、Step 1→2 接缝及对应 hook、双语 deep／MDX、transcript、评分卡和定向审计；不处理 ML-212～216，不碰其他书或 `.bot/memory/`。类型为「修旧」。
+- **问题地图与无界风险**：Step 1 画出 `producer → admission gate → runner → results → trainer → weight update`，并在舞台上明说没有闸门时 `A+R` 会在权重更新前不断增长。`A accepted` 是累计已接受的完成结果，`R running` 是已提交但未完成，`E enqueued` 是尚未运行的待提交输入；`B`、`C`、`eta` 在顶行有白话。结论只限准入工作量上界，不写训练损坏或最佳 `eta`。
+- **易读性与接缝**：全章统一 `concurrent left`／`version left`，Steps 1–2 隐藏 `J`，Step 3 起写 `J(rejected None)`。Step 1 六相把容量计算与 t9 出现分开，避免同一相多种揭示。Step 2 的构造输入队列写清 `max_queue_size ≠ C=10`，并保留 t9 从入队、失败到成功重试的 `(E,R,capacity)=(0,3,4)→(1,3,4)→(1,3,4)→(0,4,3)`。手机用同一记录的紧凑行；英文 360 px controls 从初版超屏 **61.19 px** 收到 **778.219 < 780 px**，Step 1 基线中文 390 px 的 **1330.67 px** 收至 **792.41 < 844 px**。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在，改用 general 只读 reviewer。依次修复无界风险只在 deep、accepted 定义、手机参数与相位说明、Step 2 英文溢出、loops 碰撞和术语回退后，终审 **GO：易读 12/12、原十二项 23/24、内容洞 0、DOM／几何显示洞 0，must-fix 0**。唯一未满项为 #5 颜色图例 1 分。R1：「8 个已准入任务占掉 12 格中的 8 格，还剩 4 格。」ML-211 不自行关闭，真实儿童冷读未运行。
+- **定向证据**：Steps 1／2 **40 entries、264 stage states（含 8 reduced-motion states）、failures=[]**；全章 **42 entries、336 stage states＋56 deep states、failures=[]**，动画步数 **7/7**。Step 1 最低可见字 **10.760 CSS px**；controls 在 780／844／900／932 px 视口底边最大分别为 **778.219／792.406／848.406／880.406 px**。审计脚本检查六个地图节点、首现定义、两项容量、逐相任务身份、`max_queue_size` 分支、文字出界／重叠、颜色变量、字号和手机首屏。
+- **最终硬门**：build **138 页**；transcript 连跑同 SHA-256 `319ef53627b6f7f6e452e0c7f4b5bf48afef2f11d794289d051dfebe58738780`、7 steps、0 flags；readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；本章英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。`node_modules` 原为指向协调 checkout 的符号链接，已只删除本目录链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装，未在协调 checkout 写文件。
+- **图像与边界**：代表图 `.bot/out/ml211-final-en/s1-final.png` 和 `.bot/out/ml211-final-zh390/s1-final.png`，另有 2 秒与 6.5 秒两个时间点。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实 AReaL／训练／模型／GPU、辅助技术、实际儿童冷读和全站回归未运行。自起 **4325** dev server 将于收尾停止，本轮审计浏览器均已关闭，其他 lane 进程未动。复看前运行 `npx astro dev --background`，打开 `http://localhost:4321/learning-sglang/ml-sys/ch/36-staleness-aware-rollout/?step=1`。下一合格 P1 为 ML-212。
+
+**本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.36 Step 1 的 ML-211：补全异步路径、无界 `A+R` 风险、首现计数定义与统一容量术语，并修通 Step 2 构造队列接缝和手机布局。
+general reviewer 终审 GO：12/12、23/24、0 内容洞、0 DOM／几何洞；40 entries／264 states（含 8 reduced）与全章 42／336＋56 states 均零失败，build 138、transcript 双跑同 SHA。
+代表图 `.bot/out/ml211-final-zh390/s1-final.png`，本地 `http://localhost:4321/learning-sglang/ml-sys/ch/36-staleness-aware-rollout/?step=1`。本模型未目检 PNG；ML-211 待协调复审，下一 P1 为 ML-212。

@@ -15,6 +15,8 @@
   type Frame = StalenessState & {
     action: string;
     actionZh: string;
+    phoneAction?: string;
+    phoneActionZh?: string;
     lanes: readonly Lane[];
     notes?: readonly Localized[];
     paused: boolean;
@@ -45,44 +47,39 @@
   const shuffledFour = STALENESS_SELECTED_PERMUTATION.map((index) => selectedFour[index]);
   const secondSelectedFour = ['t5', 't6', 't7', 't8'];
   const secondShuffledFour = STALENESS_SELECTED_PERMUTATION.map((index) => secondSelectedFour[index]);
-  const start = frame(0, 0, 'Ch. 6 Step 8 waits for weights before rollout.', '第 6 章第 8 步等权重更新后才进入下一轮。', [], { showFormula: false, notes: [
-    { en: 'A = accepted results · R = running tasks', zh: 'A = accepted 结果 · R = running 任务' },
-    { en: 'E = pending inputs · J = rejected results', zh: 'E = pending 输入 · J = rejected 结果' },
-  ] });
+  const start = frame(0, 0, 'Ch. 6 Step 8 waits for weights before rollout.', '第 6 章第 8 步等权重更新后才进入下一轮。', [], { showFormula: false });
   const steps: StepSpec[] = [{
-    caption: 'Five accepted and three running rollouts use eight of twelve slots. New submissions need a gate.',
-    captionZh: '5 个 accepted、3 个 running 已占 12 格中的 8 格。继续提交需要闸门。',
-    title: 'Work already admitted uses an allowance', titleZh: '已准入的工作也会占用额度',
-    mobileTitle: 'Eight of twelve slots', mobileTitleZh: '已占 12 格中的 8 格',
-    desktopH: 560, phoneH: 760, before: start,
+    caption: 'Producer and trainer work together. Eight admitted tasks leave four slots.',
+    captionZh: 'producer 和 trainer 同时工作。5＋3＝8 个任务已准入，12 格还剩 4 格。',
+    title: 'Generation and training overlap', titleZh: '生成和训练同时工作',
+    mobileTitle: 'Both work at once', mobileTitleZh: '两者同时工作',
+    desktopH: 640, phoneH: 302, before: start,
     frames: [
       start,
       frame(0, 5, 'The producer submits t1–t5 while the trainer is still working.', 'trainer 还在工作时，producer 提交了 t1–t5。', [lane('running', 'running · submitted, unfinished', 'running · 已提交，未完成', ['t1', 't2', 't3', 't4', 't5'], 'blue')], { showFormula: false }),
       frame(5, 0, 'All five finish accepted. accepted is a cumulative count.', '5 个任务都被接受。accepted 是累计计数。', [lane('accepted', 'accepted · completed and kept', 'accepted · 已完成并保留', ['t1', 't2', 't3', 't4', 't5'], 'orange')], { showFormula: false }),
       frame(5, 3, 't6–t8 start under v0. A + R = 5 + 3 = 8.', 't6–t8 在 v0 下启动。A + R = 5 + 3 = 8。', [lane('accepted', 'accepted · cumulative', 'accepted · 累计', ['t1', 't2', 't3', 't4', 't5'], 'orange'), lane('running', 'running · still generating', 'running · 仍在生成', ['t6', 't7', 't8'], 'blue')], { showFormula: false }),
-      frame(5, 3, 'The v0 allowance has 12 slots; eight are already occupied.', 'v0 的额度有 12 格，其中 8 格已被占用。', [lane('accepted', 'accepted · 5', 'accepted · 5', ['t1', 't2', 't3', 't4', 't5'], 'orange'), lane('running', 'running · 3', 'running · 3', ['t6', 't7', 't8'], 'blue'), lane('incoming', 'incoming · not enqueued', '新请求 · 尚未入队', ['t9'], 'grey')], { showFormula: true, notes: [
-        { en: 'B = batch size · C = concurrency cap · eta = version lag', zh: 'B = 训练批大小 · C = 并发上限 · eta = 版本差上限' },
-        { en: 'run = concurrent slots left · stale = version slots left', zh: 'run = 剩余并发名额 · stale = 剩余版本额度' },
-      ] }),
+      frame(5, 3, 'The two limits leave four slots: min(10−3, 12−8) = 4.', '两项限制取较小值：min(10−3, 12−8) = 4。', [lane('accepted', 'accepted · cumulative', 'accepted · 累计', ['t1', 't2', 't3', 't4', 't5'], 'orange'), lane('running', 'running · still generating', 'running · 仍在生成', ['t6', 't7', 't8'], 'blue')], { showFormula: true }),
+      frame(5, 3, 't9 is only incoming. It has not entered pending input.', 't9 只是新请求，尚未进入 pending 输入。', [lane('accepted', 'accepted · cumulative', 'accepted · 累计', ['t1', 't2', 't3', 't4', 't5'], 'orange'), lane('running', 'running · still generating', 'running · 仍在生成', ['t6', 't7', 't8'], 'blue'), lane('incoming', 'incoming · not enqueued', '新请求 · 尚未入队', ['t9'], 'grey')], { showFormula: true }),
     ],
   }, {
     caption: 'Only successful runner submission moves a task into running. Four successes spend the remaining four slots.',
     captionZh: '只有 submit 成功才进入 running。四次成功提交用完剩余 4 格。',
     title: 'Successful submission spends the slots', titleZh: '提交成功才会占用名额',
-    mobileTitle: 'Four successful submissions', mobileTitleZh: '四次成功提交',
+    mobileTitle: 'Four tasks submitted', mobileTitleZh: '四次成功提交',
     desktopH: 600, phoneH: 900,
     before: frame(5, 3, 'A = 5, R = 3 leaves four slots for new submissions.', 'A = 5、R = 3，还剩 4 个提交名额。', [lane('accepted', 'accepted · 5', 'accepted · 5', ['t1', 't2', 't3', 't4', 't5'], 'orange'), lane('running', 'running · 3', 'running · 3', ['t6', 't7', 't8'], 'blue'), lane('incoming', 'incoming · not enqueued', '新请求 · 尚未入队', ['t9'], 'grey')], { showFormula: true }),
     frames: [
       frame(5, 3, 'A = 5, R = 3 leaves four slots for new submissions.', 'A = 5、R = 3，还剩 4 个提交名额。', [lane('accepted', 'accepted · 5', 'accepted · 5', ['t1', 't2', 't3', 't4', 't5'], 'orange'), lane('running', 'running · 3', 'running · 3', ['t6', 't7', 't8'], 'blue'), lane('incoming', 'incoming · not enqueued', '新请求 · 尚未入队', ['t9'], 'grey')], { showFormula: true }),
-      frame(5, 3, 'submit_task_input(t9) enqueues it; capacity does not change.', 't9 入队，capacity 不变。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t9'], 'grey')], { enqueued: 1, showFormula: true }),
-      frame(5, 3, 'The runner is full. t9 returns to the front with no submitted callback.', 'runner 已满。t9 回到队首，不执行 submitted 回调。', [lane('pending', 'appendleft(t9) · E = 1, R = 3', 'appendleft(t9) · E = 1、R = 3', ['t9'], 'red')], { enqueued: 1, showFormula: true, notes: [{ en: 'TaskQueueFullError · running stays 3', zh: 'TaskQueueFullError · running 仍为 3' }] }),
+      frame(5, 3, 'submit_task_input(t9) enqueues it; capacity does not change.', 't9 入队，capacity 不变。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t9'], 'grey')], { enqueued: 1, showFormula: true, phoneAction: 't9 enqueued · capacity unchanged', phoneActionZh: 't9 已入队 · capacity 不变' }),
+      frame(5, 3, 'The constructed input queue is full. t9 returns to the front.', '构造的输入队列已满。t9 回到队首。', [lane('pending', 'appendleft(t9) · E = 1, R = 3', 'appendleft(t9) · E = 1、R = 3', ['t9'], 'red')], { enqueued: 1, showFormula: true, phoneAction: 'Constructed queue full · t9 returns', phoneActionZh: '构造队列已满 · t9 回到队首', notes: [{ en: 'max_queue_size ≠ C · no submitted callback · R=3', zh: 'max_queue_size ≠ C · 不执行 submitted 回调 · R=3' }] }),
       frame(5, 4, 'The retry succeeds, then on_rollout_submitted runs.', '重试成功，随后执行 on_rollout_submitted。', [lane('running', 'runner.submit succeeded → R = 4', 'runner.submit 成功 → R = 4', ['t9'], 'blue')], { showFormula: true }),
-      frame(5, 4, 't10 enters pending input. R and capacity stay unchanged.', 't10 进入 pending 输入。R 和 capacity 不变。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t10'], 'grey'), lane('running', 'running · t9', 'running · t9', ['t9'], 'blue')], { enqueued: 1, showFormula: true }),
+      frame(5, 4, 't10 enters pending input. R and capacity stay unchanged.', 't10 进入 pending 输入。R 和 capacity 不变。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t10'], 'grey'), lane('running', 'running · t9', 'running · t9', ['t9'], 'blue')], { enqueued: 1, showFormula: true, phoneAction: 't10 pending · R, capacity unchanged', phoneActionZh: 't10 待提交 · R、capacity 不变' }),
       frame(5, 5, 't10 submits successfully. R = 5 and capacity = 2.', 't10 提交成功。R = 5，capacity = 2。', [lane('running', 'running · t9, t10', 'running · t9、t10', ['t9', 't10'], 'blue')], { showFormula: true }),
       frame(5, 5, 't11 enters pending input.', 't11 进入 pending 输入。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t11'], 'grey'), lane('running', 'running · t9, t10', 'running · t9、t10', ['t9', 't10'], 'blue')], { enqueued: 1, showFormula: true }),
       frame(5, 6, 't11 submits successfully. R = 6 and capacity = 1.', 't11 提交成功。R = 6，capacity = 1。', [lane('running', 'running · t9–t11', 'running · t9–t11', ['t9', 't10', 't11'], 'blue')], { showFormula: true }),
       frame(5, 6, 't12 enters pending input.', 't12 进入 pending 输入。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t12'], 'grey'), lane('running', 'running · t9–t11', 'running · t9–t11', ['t9', 't10', 't11'], 'blue')], { enqueued: 1, showFormula: true }),
-      frame(5, 7, 't12 submits successfully. All four slots are now spent.', 't12 提交成功。剩余 4 个名额已全部用完。', [lane('running', 'running · t9–t12 · R = 7', 'running · t9–t12 · R = 7', ['t9', 't10', 't11', 't12'], 'blue')], { showFormula: true }),
+      frame(5, 7, 't12 submits successfully. All four slots are now spent.', 't12 提交成功。剩余 4 个名额已全部用完。', [lane('running', 'running · t9–t12 · R = 7', 'running · t9–t12 · R = 7', ['t9', 't10', 't11', 't12'], 'blue')], { showFormula: true, phoneAction: 't12 submitted · all four slots spent', phoneActionZh: 't12 已提交 · 4 格用完' }),
     ],
   }, {
     caption: 'Rejection frees one slot for t13. Later acceptances only move tasks from running to accepted.',
@@ -219,8 +216,8 @@
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const ledgerPosition = (after: boolean) => phone
     ? { x: 15, y: after ? 278 : 76, w: 270, h: 188 }
-    : { x: after ? 365 : 20, y: 78, w: 335, h: 196 };
-  const mechanismY = $derived(phone ? 492 : 302);
+    : { x: after ? 365 : 20, y: step === 0 ? 178 : 78, w: 335, h: step === 0 ? 176 : 196 };
+  const mechanismY = $derived(phone ? 492 : step === 0 ? 382 : 302);
   const toneFill = (tone: Tone) => tone === 'blue' ? 'var(--accent-soft)' : tone === 'orange' ? 'var(--gen-soft)' : tone === 'red' ? 'var(--eos-soft)' : 'var(--panel)';
   const toneStroke = (tone: Tone) => tone === 'blue' ? 'var(--accent)' : tone === 'orange' ? 'var(--gen)' : tone === 'red' ? 'var(--eos)' : 'var(--line)';
   const activeTones = $derived([...new Set(current.lanes.map((item) => item.tone))]);
@@ -229,6 +226,27 @@
     tone === 'blue' ? '排序结果' : tone === 'orange' ? '训练结果' : tone === 'red' ? '权重 / 版本' : '待取结果',
   );
   const shortCommit = STALENESS_AREAL_COMMIT.slice(0, 7);
+  const asyncMap = [
+    { key: 'producer', label: '1 producer', labelZh: '1 producer' },
+    { key: 'gate', label: '2 admission gate', labelZh: '2 准入闸门' },
+    { key: 'runner', label: '3 runner', labelZh: '3 runner' },
+    { key: 'results', label: '4 results', labelZh: '4 结果' },
+    { key: 'trainer', label: '5 trainer', labelZh: '5 trainer' },
+    { key: 'update', label: '6 weight update', labelZh: '6 权重更新' },
+  ];
+  const mapPosition = (index: number) => phone
+    ? { x: [15, 110, 205, 205, 110, 15][index], y: index < 3 ? 44 : 72, w: 80, h: 22 }
+    : { x: [20, 130, 260, 370, 480, 590][index], y: 86, w: [80, 100, 80, 80, 80, 110][index], h: 32 };
+  const mapLink = (index: number) => {
+    const from = mapPosition(index), to = mapPosition(index + 1);
+    if (phone && index === 2) return { x1: from.x + from.w / 2, y1: from.y + from.h, x2: to.x + to.w / 2, y2: to.y };
+    if (phone && index > 2) return { x1: from.x, y1: from.y + from.h / 2, x2: to.x + to.w, y2: to.y + to.h / 2 };
+    return { x1: from.x + from.w, y1: from.y + from.h / 2, x2: to.x, y2: to.y + to.h / 2 };
+  };
+  const phoneLaneLabel = (item: Lane) => t(
+    item.key === 'incoming' ? 'incoming' : item.key === 'pending' ? 'pending input' : item.key,
+    item.key === 'incoming' ? '新请求' : item.key === 'pending' ? 'pending 输入' : item.key,
+  );
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.frames.length - 1}
@@ -240,46 +258,87 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={12} />{/if}
-      <text x={phone ? 15 : 20} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
-      <text x={phone ? 15 : 20} y="54" class="label">one manager/rank · B={STALENESS_BATCH_SIZE} · C={STALENESS_MAX_CONCURRENT} · eta={STALENESS_MAX_VERSION_LAG}</text>
-      {#each [false, true] as after}
-        {@const model = after ? current : cur.before}
-        {@const terms = after ? currentTerms : beforeTerms}
-        {@const p = ledgerPosition(after)}
-        <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="12" fill="var(--bg)" stroke={after ? 'var(--accent)' : 'var(--line)'} stroke-width={after ? 2 : 1} />
-        <text x={p.x + 14} y={p.y + 25} class="boxtitle">{after ? t('AFTER THIS PHASE', '当前相位') : t('BEFORE THIS STEP', '本步开始时')}</text>
-        <text x={p.x + 14} y={p.y + 51} class="mono">v={model.version} · A={model.accepted} · R={model.running}</text>
-        <text x={p.x + 14} y={p.y + 73} class="mono">E(enqueued)={model.enqueued} · J(rejected)={model.rejected} · A+R={model.accepted + model.running}</text>
-        {#if model.showFormula}
-          <text x={p.x + 14} y={p.y + 99} class="mono">run = max(1,C) − R = {terms.concurrency}</text>
-          <text x={p.x + 14} y={p.y + 121} class="mono">stale = (eta+v+1) × max(1,B) − (A+R)</text>
-          <text x={p.x + 14} y={p.y + 143} class="mono">= {terms.staleness}</text>
-        {:else}
-          <text x={p.x + 14} y={p.y + 105} class="mono">limit = (eta+v+1) × B = {(STALENESS_MAX_VERSION_LAG + model.version + 1) * STALENESS_BATCH_SIZE}</text>
-          <text x={p.x + 14} y={p.y + 127} class="small">{t('count first · formula comes next', '先数对象 · 下一步写出公式')}</text>
-        {/if}
-        <text x={p.x + 14} y={p.y + p.h - 14} class="result">{model.showFormula ? `capacity = min(run, stale) = ${terms.capacity}` : `capacity = ${terms.capacity}`}</text>
-      {/each}
-      {#if (current.notes?.length ?? 0) > 0}<text x={phone ? 7 : 12} y={mechanismY} class="pt">·</text>{/if}
-      <text x={phone ? 15 : 20} y={mechanismY} class="small strong">{t(current.action, current.actionZh)}</text>
-      {#each current.notes ?? [] as note, i}
-        <text x={phone ? 7 : 12} y={mechanismY + 22 * (i + 1)} class="pt">·</text>
-        <text x={phone ? 15 : 20} y={mechanismY + 22 * (i + 1)} class="small">{t(note.en, note.zh)}</text>
-      {/each}
-      {#each current.lanes as item, i}
-        {@const y = mechanismY + 36 + (current.notes?.length ?? 0) * 22 + i * 50}
-        <text x={phone ? 15 : 20} y={y} class="small strong">{t(item.label, item.labelZh)}</text>
-        {@const visibleIds = item.ids.slice(0, phone ? 3 : 4)}
-        {#each visibleIds as id, j}
-          {@const cardW = phone ? 48 : 62}
-          {@const x = (phone ? 15 : 20) + j * (cardW + 8)}
-          <rect data-lane={item.key} data-task-id={id} data-task-state={item.tone} x={x} y={y + 9} width={cardW} height="28" rx="5" fill={toneFill(item.tone)} stroke={toneStroke(item.tone)} />
-          <text x={x + cardW / 2} y={y + 28} text-anchor="middle" class="mono">{id}</text>
+      <text x={phone ? 15 : 20} y={phone && step === 0 ? 18 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 15 : 20} y={phone && step === 0 ? 34 : 54} class="label">{phone
+        ? t(`B=batch ${STALENESS_BATCH_SIZE} · C=concurrent cap ${STALENESS_MAX_CONCURRENT} · eta=version lag ${STALENESS_MAX_VERSION_LAG}`, `B=批大小 ${STALENESS_BATCH_SIZE} · C=并发上限 ${STALENESS_MAX_CONCURRENT} · eta=版本差 ${STALENESS_MAX_VERSION_LAG}`)
+        : `${step === 0 ? 'one manager' : 'one manager/rank'} · B=batch ${STALENESS_BATCH_SIZE} · C=concurrent cap ${STALENESS_MAX_CONCURRENT} · eta=version lag ${STALENESS_MAX_VERSION_LAG}`}</text>
+      {#if step === 0}
+        <defs>
+          <marker id="async-arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 z" fill="var(--muted)" /></marker>
+        </defs>
+        {#if !phone}<text x="20" y="76" class="small strong">{t('WITHOUT THE GATE · A + R CAN KEEP GROWING BEFORE A WEIGHT UPDATE', '没有闸门 · A + R 会在权重更新前不断增长')}</text>{/if}
+        {#each asyncMap as node, i}
+          {@const p = mapPosition(i)}
+          {#if i < asyncMap.length - 1}
+            {@const link = mapLink(i)}
+            <line x1={link.x1} y1={link.y1} x2={link.x2} y2={link.y2} stroke="var(--muted)" stroke-width="1.5" marker-end="url(#async-arrow)" />
+          {/if}
+          <rect data-map-node={node.key} x={p.x} y={p.y} width={p.w} height={p.h} rx="6" fill="var(--panel)" stroke="var(--line)" />
+          <text x={p.x + p.w / 2} y={p.y + p.h / 2 + 4} text-anchor="middle" class="maplabel">{t(node.label, node.labelZh)}</text>
         {/each}
-        {#if visibleIds.length < item.ids.length}
-          <text x={(phone ? 15 : 20) + visibleIds.length * ((phone ? 48 : 62) + 8)} y={y + 28} class="small">+{item.ids.length - visibleIds.length}</text>
+        {#if phone}
+          <text x="15" y="106" class="small">A accepted = {t('completed and kept, cumulative', '累计已接受的完成结果')}</text>
+          <text x="15" y="122" class="small">R running = {t('submitted, unfinished', '已提交，未完成')}</text>
+          <text x="15" y="138" class="small">E enqueued = {t('pending input, not running', '待提交输入，尚未运行')}</text>
+        {:else}
+          <text x="20" y="140" class="small">A accepted = {t('completed and kept, cumulative', '累计已接受的完成结果')} · R running = {t('submitted, unfinished', '已提交，未完成')}</text>
+          <text x="20" y="160" class="small">E enqueued = {t('pending input, not running yet', '待提交输入，尚未运行')}</text>
         {/if}
-      {/each}
+      {/if}
+      {#if phone && step === 0}
+        <rect x="15" y="150" width="270" height="72" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+        <text x="28" y="164" class="small">{t('start', '开始')}: A={cur.before.accepted}, R={cur.before.running} · capacity={beforeTerms.capacity}</text>
+        <text x="28" y="180" class="mono">{t('now', '现在')}: A={current.accepted}, R={current.running}, E={current.enqueued} · A+R={current.accepted + current.running}</text>
+        {#if current.showFormula}
+          <text x="28" y="196" class="small">{t(`concurrent left=${currentTerms.concurrency} · version left=${currentTerms.staleness}`, `并发剩 ${currentTerms.concurrency} · 版本剩 ${currentTerms.staleness}`)}</text>
+        {:else}
+          <text x="28" y="196" class="small">{t(`version limit=${(STALENESS_MAX_VERSION_LAG + current.version + 1) * STALENESS_BATCH_SIZE}`, `版本额度=${(STALENESS_MAX_VERSION_LAG + current.version + 1) * STALENESS_BATCH_SIZE}`)}</text>
+        {/if}
+        <text x="28" y="212" class="result">capacity = {currentTerms.capacity}</text>
+        <text data-phone-action x="15" y="232" class="phoneAction">{t(`no gate: A+R grows · ${current.accepted + current.running}/${(STALENESS_MAX_VERSION_LAG + current.version + 1) * STALENESS_BATCH_SIZE} admitted · ${currentTerms.capacity} left`, `无闸门：A+R 增长 · 已准入 ${current.accepted + current.running}/${(STALENESS_MAX_VERSION_LAG + current.version + 1) * STALENESS_BATCH_SIZE} · 剩 ${currentTerms.capacity}`)}</text>
+        {#each current.lanes as item, i}
+          <text data-phone-lane={item.key} x="15" y={246 + i * 15} class="small">{phoneLaneLabel(item)}: {item.ids.join(',')}</text>
+        {/each}
+      {:else}
+        {#each [false, true] as after}
+          {@const model = after ? current : cur.before}
+          {@const terms = after ? currentTerms : beforeTerms}
+          {@const p = ledgerPosition(after)}
+          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="12" fill="var(--bg)" stroke={after ? 'var(--accent)' : 'var(--line)'} stroke-width={after ? 2 : 1} />
+          <text x={p.x + 14} y={p.y + 25} class="boxtitle">{after ? t('AFTER THIS PHASE', '当前相位') : t('BEFORE THIS STEP', '本步开始时')}</text>
+          <text x={p.x + 14} y={p.y + 51} class="mono">v={model.version} · A={model.accepted} · R={model.running}</text>
+          <text x={p.x + 14} y={p.y + 73} class="mono">{step <= 1 ? `E(enqueued)=${model.enqueued} · A+R=${model.accepted + model.running}` : `E(enqueued)=${model.enqueued} · J(rejected None)=${model.rejected} · A+R=${model.accepted + model.running}`}</text>
+          {#if model.showFormula}
+            <text x={p.x + 14} y={p.y + 99} class="mono">concurrent left = C − R = {terms.concurrency}</text>
+            <text x={p.x + 14} y={p.y + 121} class="mono">version left = (eta+v+1) × B − (A+R)</text>
+            <text x={p.x + 14} y={p.y + 143} class="mono">= {terms.staleness}</text>
+          {:else}
+            <text x={p.x + 14} y={p.y + 105} class="mono">limit = (eta+v+1) × B = {(STALENESS_MAX_VERSION_LAG + model.version + 1) * STALENESS_BATCH_SIZE}</text>
+            <text x={p.x + 14} y={p.y + 127} class="small">{t('count first · formula comes next', '先数对象 · 下一步写出公式')}</text>
+          {/if}
+          <text x={p.x + 14} y={p.y + p.h - 14} class="result">{model.showFormula ? `capacity = min(${terms.concurrency}, ${terms.staleness}) = ${terms.capacity}` : `capacity = ${terms.capacity}`}</text>
+        {/each}
+        {#if (current.notes?.length ?? 0) > 0}<text x={phone ? 7 : 12} y={mechanismY} class="pt">·</text>{/if}
+        <text x={phone ? 15 : 20} y={mechanismY} class="small strong">{phone && current.phoneAction ? t(current.phoneAction, current.phoneActionZh ?? current.actionZh) : t(current.action, current.actionZh)}</text>
+        {#each current.notes ?? [] as note, i}
+          <text x={phone ? 7 : 12} y={mechanismY + 22 * (i + 1)} class="pt">·</text>
+          <text x={phone ? 15 : 20} y={mechanismY + 22 * (i + 1)} class="small">{t(note.en, note.zh)}</text>
+        {/each}
+        {#each current.lanes as item, i}
+          {@const y = mechanismY + 36 + (current.notes?.length ?? 0) * 22 + i * 50}
+          <text x={phone ? 15 : 20} y={y} class="small strong">{t(item.label, item.labelZh)}</text>
+          {@const visibleIds = item.ids.slice(0, phone ? 3 : 4)}
+          {#each visibleIds as id, j}
+            {@const cardW = phone ? 48 : 62}
+            {@const x = (phone ? 15 : 20) + j * (cardW + 8)}
+            <rect data-lane={item.key} data-task-id={id} data-task-state={item.tone} x={x} y={y + 9} width={cardW} height="28" rx="5" fill={toneFill(item.tone)} stroke={toneStroke(item.tone)} />
+            <text x={x + cardW / 2} y={y + 28} text-anchor="middle" class="mono">{id}</text>
+          {/each}
+          {#if visibleIds.length < item.ids.length}
+            <text x={(phone ? 15 : 20) + visibleIds.length * ((phone ? 48 : 62) + 8)} y={y + 28} class="small">+{item.ids.length - visibleIds.length}</text>
+          {/if}
+        {/each}
+      {/if}
       {#if cur.toneKey}
         {#each activeTones as tone, i}
           {@const x = (phone ? 15 : 20) + i * (phone ? 92 : 140)}
@@ -297,12 +356,15 @@
 <style>
   .title { font-size: 19px; font-weight: 650; fill: var(--fg); }
   .label, .small { font-size: 13px; fill: var(--fg); }
+  .maplabel { font-size: 11px; fill: var(--fg); }
   .strong { font-weight: 650; }
   .mono { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
   .result { font-family: var(--mono); font-size: 16px; font-weight: 650; fill: var(--fg); }
   .tonekey { font-size: 11px; fill: var(--fg); }
+  .phoneAction { font-size: 10px; fill: var(--fg); font-weight: 650; }
   @media (min-width: 601px) {
     .footnote, .boxtitle, .pt, .tonekey { font-size: 12px; }
+    .maplabel { font-size: 12px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
