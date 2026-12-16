@@ -1,5 +1,15 @@
 # 第 13 章评分卡 · Qwen3-Omni deployment choices
 
+## 2026-12-16 协调固定复审 `ddad4c15738d` · Omni-155 Step 10
+
+**Omni-155 关闭；Step 10 与 Step 9→10 接缝 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩其他步、后续提交或全章；Omni-149 等独立 finding 不受影响。
+
+- `a9968054` 的 Qwen A/B 仍是未运行记录，不是完成验证或测出的赢家；`ddad4c15` 只让 changing-record 图例出现在 phases 1–6。phase 0 没有 changing run，phase 7 仍无 winner。
+- 当前实现保留 BF16 纸面算术、FP8 `UNKNOWN`、runtime/readiness `NOT RUN`、每臂 5 个空 `run 1/5` 模板；没有来源支持的 expected duration，不把空记录写成测量结果。
+- 固定 build **137 页**；目标 readability、deep-check、zh-check、英中三宽 mobile 通过；transcript 双跑同 SHA。定向审计 **18 entries、130 stage states、2 reduced states、8 deep entries，failures=[]**，census `M:1/S:0/F:0/X:0`，20 张图。
+- 最低桌面字 **10.022536764705881 CSS px**、最低手机字 **10.760334645669293 CSS px**；手机 controls 最大底边 **840.640625 < 844**。共享 loops badge 不并入本步。
+- 独立 `4f13` 冷读因本机无此模型且 LM Studio 端口未监听而未运行，未换模型；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0500-review/fixed-review.md`，代表图 `omni155-step10/zh-390-direct-p7.png`。
+
 ## 2026-12-15 协调固定复审 `5e5066b0432a` · Omni-148 Step 10
 
 **Omni-148 关闭；Step 10 与 Step 9→10→Ch.14 接缝 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩为其他章或整章新 verdict；Omni-149 等独立 finding 不受影响。

@@ -1,5 +1,14 @@
 # 第 11 章评分卡
 
+## 2026-12-16 协调固定复审 `54fb356f`（含 `41fbd0d8`）· ML-194 Step 1
+
+**ML-194 关闭；Step 1 与 Step 1→2 接缝 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩其他步、后续提交或全章。
+
+- 讲清 ratio 从 `0.999975` 而非 1 开始，同分得到 `w = 1` 的对照、训练端给同一 token 的概率略小、`exp` 白话和两章回指均保留。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；transcript 双跑同 SHA `7dc159a7…34b6ea4`。
+- 与 Ch.34 合计定向审计 **35 entries、123 stage states、24 deep states、88 mechanism transitions，failures=[]**，负控可检出；最低可见字 **11.298214285714286 CSS px**，手机 controls 最大底边 **841.046875 < 844**。
+- 独立 `4f13` 冷读因本机无此模型且 LM Studio 端口未监听而未运行，未换模型；真实儿童冷读和真实模型／训练／GPU／辅助技术验证未运行。证据 `state/coord-1216-0500-review/fixed-review.md`。
+
 ## 2026-12-15 ML-194 Step 1：更新前的 ratio 为什么不是 1（待协调固定复审）
 
 - **范围**：只改 Step 1 及 Step 1→2 接缝。台上保留 `0.999975` 的起点，新增同分得到 `w = 1` 的对照，并说明本例训练端给同一 token 的概率略小。桌面和手机都保留 `exp` 的白话解释、`e`、两章回指、差距和完整算式。
