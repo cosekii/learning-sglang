@@ -2975,3 +2975,23 @@ if (TENSOR_PATH_AMPERE_A_EXAMPLE_COORDINATES.length !== 8
   || TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join(',') !== '2,3') {
   throw new Error('Ampere A/B fragment or ldmatrix account drifted');
 }
+
+// Chapter 48 Step 1: two constructed K=16 slices update one TMEM output cell.
+// Source mechanism: pinned chapter_tensor_cores/index.md, opening K-iteration example.
+export const TCGEN05_M = 128;
+export const TCGEN05_N = 16;
+export const TCGEN05_K_SLICE = 16;
+export const TCGEN05_OLD_D = 999;
+export const TCGEN05_FIRST_A = 1;
+export const TCGEN05_FIRST_B = 2;
+export const TCGEN05_SECOND_A = 3;
+export const TCGEN05_SECOND_B = 4;
+export const TCGEN05_FIRST_PARTIAL = TCGEN05_K_SLICE * TCGEN05_FIRST_A * TCGEN05_FIRST_B;
+export const TCGEN05_SECOND_PARTIAL = TCGEN05_K_SLICE * TCGEN05_SECOND_A * TCGEN05_SECOND_B;
+export const TCGEN05_FINAL_D = TCGEN05_FIRST_PARTIAL + TCGEN05_SECOND_PARTIAL;
+
+if (TCGEN05_FIRST_PARTIAL !== 32
+  || TCGEN05_SECOND_PARTIAL !== 192 || TCGEN05_FINAL_D !== 224
+  || TCGEN05_OLD_D + TCGEN05_FIRST_PARTIAL === TCGEN05_FINAL_D) {
+  throw new Error('tcgen05 K-slice accumulation account drifted');
+}

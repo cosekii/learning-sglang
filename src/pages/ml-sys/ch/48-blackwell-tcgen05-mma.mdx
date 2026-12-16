@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 48-blackwell-tcgen05-mma
+---
+import BlackwellTcgen05Mma from '../../../components/ml-sys/BlackwellTcgen05Mma.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-48-blackwell-tcgen05-mma');
+
+<BlackwellTcgen05Mma client:load {...mlSysNeighbors('48-blackwell-tcgen05-mma')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 follows `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f`, `chapter_tensor_cores/index.md`, especially the opening K-iteration example and “How `tcgen05.mma` Executes.” The source fixes a `128 × 16` output tile and uses 16-wide K slices. The first slice uses `accum=0`, which writes its product without reading the old accumulator. Later slices use `accum=1`, which adds each product to the same TMEM region. The constructed cell example uses sixteen A values of 1 and B values of 2, then sixteen A values of 3 and B values of 4. Their partial products are `16 × 1 × 2 = 32` and `16 × 3 × 4 = 192`. An old value of 999 demonstrates that `accum=0` overwrites rather than adds. The final value is `32 + 192 = 224`. Stopping the arithmetic account after 32 leaves 192 missing. This slide does not claim that an unsynchronized hardware read is safe; Step 2 covers when the `tcgen05.ld` consumer may read the result. NVIDIA's PTX ISA 8.7 documentation, CUDA 12.8.0, names the corresponding predicate `enable-input-d`. These are constructed arithmetic values, not a measured instruction result. No instruction, kernel, model or GPU ran.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步依据 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_tensor_cores/index.md`，主要是开头的 K 分片例子和「How `tcgen05.mma` Executes」。来源固定 `128 × 16` 输出 tile，每段 K 宽 16。第 1 段使用 `accum=0`，直接写入乘积，不读取旧累计值。后续段使用 `accum=1`，把乘积加进同一块 TMEM。构造算例的第 1 段有 16 个 A=1 和 16 个 B=2，第 2 段有 16 个 A=3 和 16 个 B=4。两段部分积分别为 `16 × 1 × 2 = 32`、`16 × 3 × 4 = 192`。旧值 999 用来证明 `accum=0` 是覆盖而不是累加。最终结果为 `32 + 192 = 224`；算术账停在 32 就少算了 192。本步不声称未经同步的硬件读取是安全的；第 2 步讲 `tcgen05.ld` 消费者何时能读取结果。NVIDIA CUDA 12.8.0 的 PTX ISA 8.7 文档把对应谓词称为 `enable-input-d`。这些数值是构造的教学算例，不是实测指令结果。本例没有运行指令、kernel、模型或 GPU。
+
+</details>

@@ -76,6 +76,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'tileDataMovement', slug: '45-tile-reuse', title: 'Reuse values inside a tile', hook: 'Compare reading inputs again with loading one 2 × 2 tile once.', titleZh: '复用 tile 里的值', hookZh: '对照逐个输出重复读取与一次装入 2 × 2 tile。', ready: false },
   { part: 'tileDataMovement', slug: '46-tensor-memory-transfer', title: 'Move a whole tile', hook: 'Follow a 128 × 64 tile as global memory splits it into 128 strided segments, then see how one instruction moves it.', titleZh: '一条指令搬走整个 tile', hookZh: '跟随一个 128 × 64 tile，看 global memory 怎样把它分成 128 个跨步段。', ready: false },
   { part: 'tensorCoreData', slug: '47-tensor-core-data-paths', title: 'Matrix data paths', hook: 'One equation, three storage paths.', titleZh: '矩阵数据路径', hookZh: '一个公式，三条存储路径。', ready: false },
+  { part: 'tensorCoreData', slug: '48-blackwell-tcgen05-mma', title: 'How one Blackwell tile accumulates', hook: 'K slices update one TMEM result; cta_group chooses one CTA or a pair.', titleZh: '一个 Blackwell tile 怎样累计', hookZh: 'K 分片反复更新同一 TMEM 结果区，cta_group 决定使用一个 CTA 还是一对 CTA。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

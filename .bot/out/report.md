@@ -13,6 +13,14 @@ general reviewer 终审 GO，三步均 12/12、24/24、0＋0 洞；finding 保�
 基线 17 个缺失链失败降为 0；审计 166 组舞台＋24 组抽屉状态零失败，build 137、transcript 双跑同 SHA、readability／deep／zh-check／英中 mobile 全过。
 截图 `.bot/out/omni172-delivery-chain/after-s1-zh-390-direct-p3.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4969/learning-sglang/omni/ch/14-slow-reader-backpressure/?step=1`（server 轮末关闭）。
 
+## lane k2 · 2026-12-16 · ML-208 Ch.48 Step 1：两段 K 的累计账
+
+- **起点与范围**：HEAD＝`f803d6c9`，工作树干净。按上一轮指定取 **ML-208**，新增 Ch.48 outlined roster 和草稿 Step 1。章保持 `ready:false`，不改其他章、其他书或 `.bot/memory/`。
+- **机制**：同一个输出格先由 `accum=0` 从构造旧值 999 覆盖为 `16×1×2=32`，再由 `accum=1` 加 `16×3×4=192`，最终为 224。两张卡标明 `k=0…15` 和 `k=16…31`；本步只记算术，不声称未经同步的硬件读取安全。
+- **冷审整改**：general reviewer 初审 NO-GO，指出提前读取、K 范围、shape、block 账、手机定义、提前揭示和图例问题。删除无关 block-grid，改为一个输出格并逐生产者展示账户后，同一 reviewer 终审 **GO**：Step 1 **12/12、24/24、0 内容洞、0 DOM／几何显示洞**。finding 保持开放。
+- **矩阵与硬门**：审计 **10 entries、42 stage states（含 2 reduced）＋8 deep states、failures=[]**，M=1／S=0／F=0／X=0；最低桌面字 **10.80625**、手机字 **10.7604 CSS px**，controls 最大底边 **840.75 < 844**。build **138 页**；transcript 双跑同 SHA-256 `584e533d8f86f69ca1b83f42573db9d898938f21cb48a438b85bbc0e005d7f88`；readability、draft deep-check、zh-check、英中 mobile 和 `git diff --check` 全过。
+- **证据边界**：代表图 `.bot/out/ml48-audit/s1-zh-390-direct-final.png`，当前模型与 reviewer 均不能读取 PNG，未目检。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。下一提交继续 Step 2 的发起与完成等待。
+
 ## lane k1 · 2026-12-16 · Omni-169：Ch.13 Steps 3／5 恢复 SVG 前景色
 
 - **起点与范围**：HEAD＝`8496e0b9`，工作树干净。按协调指定取下一合格开放 P1 **Omni-169**。只改 Ch.13 组件的七个颜色变量、定向计算样式审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。
