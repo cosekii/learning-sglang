@@ -85,14 +85,19 @@ The next four steps walk this map one destination at a time, each marked "k of 4
 
 ## Step 3 · Terms become speech hints
 
-> **In one line:** Enabled terms are ordered most-recently-changed first and sent to the speech model as hints; aliases stay out.
+> **In one line:** Hints are words to favour: enabled terms are sent most-recently-changed first, a service with fewer slots drops them from the end, and aliases stay out because sending one would favour the wrong spelling.
 
 ### On the stage
 
-- The blue box on the left lists two enabled terms: `Priya` and `MOSS-Transcribe`. `MOSS-Transcribe` is the dictionary's other term; the first two steps drew only `Priya`.
-- An arrow points to the speech model on the right, which lists the same two words.
-- The orange box below, `Preeya ✗`, says the alias is not sent.
-- The bottom line says a service with fewer hint slots drops hints from the end, so the newest-changed terms stay at the front.
+- The blue box on the left lists two enabled terms: `Priya` (changed most recently, so it comes first) and `MOSS-Transcribe` (the dictionary's second term; the first two steps drew only `Priya`). Once the send starts, its last line counts `2 terms → 2 hints`.
+- An arrow points to the speech model on the right, titled `speech model` with `hints = words to favour`.
+- Phase 0: the speech model says `waiting for hints`.
+- Phase 1: the speech model lists `1 · Priya` and `2 · MOSS-Transcribe`, with `2 hints · newest first · no aliases`.
+- Phase 2: the speech model changes to a constructed `service with 1 slot`: `slot 1: Priya ✓` stays and `MOSS-Transcribe` is `dropped from the end`; the model adds `newest-changed stay at the front`.
+- The `WHY HINTS HELP` box below reuses the sentence from Step 1. The sound is “call Priya”; without a hint the recognizer guesses a similar spelling, `call Preeya.`; with `Priya` in the hint list it leans toward `Priya`, so the right name is more likely. A line defines `favour = more likely to pick, not forced`.
+- The green box holds `Preeya ✗`: an alias is not sent, because sending it would tell the recognizer to favour the wrong spelling it already writes.
+- On phones the same cards stack top to bottom; the `newest-changed stay at the front` line is dropped there, and the why-hints lines use shorter wording.
+- The footnote gives real service caps: Aliyun 500 hot words and Doubao duplex 100 tokens.
 
 ### How the list is ordered
 
@@ -113,13 +118,17 @@ $$
 | `UpdatedAt` | when the term last changed | this step, `dict.go:95` |
 | `ASRHints` | whether terms go to the speech model | dictionary settings |
 
+### Why hints help
+
+Recognition picks among similar-sounding spellings, and a rare name can lose to a common spelling; Step 1's dictation came out `call Preeya.`. A hint is a hot word the speech model is told to favour. Voxt's ASR layer defines hints as “words to favour” and folds them into the prompt for speech models without a separate hints slot (`Voxt/internal/asr/asr.go:68-70`). Aliyun's inline hot-word map gives each hint the documented weight 4 and keeps at most 500 (`Voxt/internal/asr/aliyun/inference.go:33-38,120-131`); Doubao's duplex endpoints give hot words 100 tokens of room (`Voxt/internal/asr/doubao/payload.go:50-54`). A hint biases the choice; it does not force the spelling, and the public code promises no accuracy number.
+
 ### Why the alias stays out
 
 An alias is exactly what recognition gets wrong. Sending it as a hint tells the recognizer to lean toward that spelling and pins the error in place. The hint list carries correct terms only.
 
 ### Boundary
 
-Some recognition services accept a limited number of hints; the `dict.Hints` comment says they cut the list from the end. Truncating the tail keeps the front of the list, so newest-changed terms survive.
+The 1-slot service is a constructed example so the cut from the end is visible with the same two terms. Real services take far more hints: Aliyun up to 500 hot words, Doubao duplex 100 tokens. The `dict.Hints` comment says a service that takes fewer cuts the list from the end. Truncating the tail keeps the front of the list, so newest-changed terms survive.
 
 ### Next
 

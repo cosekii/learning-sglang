@@ -208,6 +208,11 @@ export const VOXT_DICT_ALIAS = 'Preeya';
 export const VOXT_DICT_SECOND_TERM = 'MOSS-Transcribe';
 export const VOXT_DICT_TERM_COUNT = 2;
 export const VOXT_DICT_HINT_COUNT = VOXT_DICT_TERM_COUNT;
+// Constructed small speech service: one hint slot, so hints after the first are dropped from the end.
+export const VOXT_DICT_HINT_SLOTS = 1;
+// Public per-service hot-word caps (Voxt/internal/asr/aliyun/inference.go; doubao/payload.go).
+export const VOXT_ASR_ALIYUN_MAX_HOT_WORDS = 500;
+export const VOXT_ASR_DOUBAO_DUPLEX_HINT_TOKENS = 100;
 
 // Constructed dictionary-profile example: two named sets, one active at a time.
 export const VOXT_DICT_PROFILE_NAMES = ['Default', 'Work'];

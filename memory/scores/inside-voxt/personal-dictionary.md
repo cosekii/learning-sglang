@@ -1,5 +1,22 @@
 # 第 8 章评分卡 · Your small dictionary（你的小词典）
 
+## 2026-12-16 作者修复材料 · Voxt-197（Step 3 hints 为何帮助识别与容量例）
+
+**范围：** 只改 Step 3 的舞台、caption、ARIA、双语 deep、MDX 出处与 `numbers.ts` 常量；不重开 Voxt-196 的 Steps 1–2 或其他步。Voxt-197 保持开放，待协调复审。
+
+- **修的洞：** 旧 Step 3 只有「只发启用词条、别名不发」的规则，没有讲 hint 为什么帮识别器，也没有服务／槽位的容量例。现在舞台三相同一对象变化：phase 0 左边列出启用词条 `Priya`（最近改过）与 `MOSS-Transcribe`，语音模型写 `waiting for hints`；phase 1 箭头变蓝，语音模型列出 `1 · Priya`、`2 · MOSS-Transcribe` 与 `2 hints · newest first · no aliases`；phase 2 语音模型换成构造的 `service with 1 slot`，只留 `slot 1: Priya ✓`，`MOSS-Transcribe` 从末尾删掉，并写「最近改的留在前面」。
+- **hints 因果与别名机制：** 下方 `WHY HINTS HELP` 框沿用第 1 步的 `call Preeya.`：声音是 “call Priya”，没有提示时识别器猜一个相近拼法；提示里有 `Priya`，它就偏向 `Priya`，更可能写对。写明 `favour = more likely to pick, not forced`。绿色框写 `Preeya ✗`，原因是发过去等于让识别器偏向它本来就会写错的拼法。双语 deep 补 `asr.go:68-70`（hints 是 words to favour，没有独立提示槽位的模型并进提示词）、`aliyun/inference.go:33-38,120-131`（内联热词权重 4、最多 500）、`doubao/payload.go:50-54`（duplex 热词 100 token）；构造的 1 槽位例与真实上限分开写。
+- **手机：** 同一组框从上往下叠放，H 从 640 压到 324；省掉桌面独有的一行「newest-changed stay at the front」，why 文案用短句。手机控件底边 360／390／430 px 为 809.5／817.92／839.05（≤844，旧版为 1149／1190／1253）。`numbers.ts` 新增 `VOXT_DICT_HINT_SLOTS = 1`、`VOXT_ASR_ALIYUN_MAX_HOT_WORDS = 500`、`VOXT_ASR_DOUBAO_DUPLEX_HINT_TOKENS = 100`，舞台与 deep 同源。
+- **caption 与 ARIA：** 英文 `Hints are words to favour. Enabled terms go newest first; a full service drops from the end.`，中文「提示是让识别器偏向的词。启用的词条按最近改的排前面；槽位不够就从末尾删。」；ARIA 同步说明 favour、1-slot 构造例、别名不发与真实上限。
+
+| 步 | R1 小学生复述（作者自检） | 易读分 R1–R6 | 原十二项 | 内容洞 | 最差两条 |
+|---|---|---|---|---|---|
+| 3 | 提示是让识别器偏向的词：它会把启用的词条按最近改的排前面发过去，槽位不够就从末尾删；别名是它本来会写错的，所以不发。 | 12/12 | 23/24（#4 记 1） | 0 | #4 未目检 PNG；真实儿童冷读未跑 |
+
+- **定向审计（`.bot/out/voxt197-audit.mjs`，`report.json`）：** **2072 checks、0 failures**，覆盖 en／zh × 桌面 1440×900、手机 360／390／430 × direct `?step=3`／前一步 `ArrowRight` 入口 × 三相，共 **48** 张按真实 step／phase 命名的截图。每相核对 `.counter`（`03 / 11`）、`data-animation-step`、`data-animation-phase`、`data-animation-final-phase`；断言三相各自的词条、等待／提示／slot 文本、别名机制、why 文案、ARIA、caption，并拒绝不相干相位文本回潮（p0 无 slot、p1 无构造服务、p2 无等待）。几何：文字不出 SVG、两两不重叠、最低可见 SVG 字 **10.760 CSS px**（360 px 手机）；桌面 `.motion-focus` 边框不穿字，手机无 `.motion-focus`；手机 controls 最大底边 **839.05 ≤ 844**（en-430）。代表图 `.bot/out/voxt197-audit/en-desktop-direct-p2.png`、`.bot/out/voxt197-audit/zh-390-direct-p1.png`；本模型无图像输入，未目检或声称视觉通过。
+- **硬门（dev 4711，BOOK=voxt ONLY=8）：** `npm run build` **137 页**；`transcript` 11 步 0 flag；`readability` 11 步 0 mechanical problem；`BOOK=voxt deep-check 8` ok（11 steps）；`zh-check` all clear；英中本章 `mobile` 三宽度 no layout breaks，Step 3 中文逐步字号门通过；`git diff --check` 干净。`node_modules` 原为指向协调 checkout 的符号链接，已删除并用 `npm ci --cache .bot/out/npm-cache` 在 worktree 内安装。
+- **边界：** 本模型无图像输入，`#4` 与 PNG 目检未运行；真实儿童／真人冷读、真实 Voxt、真实模型与辅助技术未运行。证据与命令记录见 `.bot/out/report.md`。
+
 ## 2026-12-16 作者修复材料 · Voxt-196（Steps 1–2 一次听写的完整处理链）
 
 **范围：** 只改 Steps 1–2 的舞台、caption、ARIA、双语 deep 与 MDX 出处；不重开已通过的 Step 5 或本章其他步。Voxt-196 保持开放，待协调复审。

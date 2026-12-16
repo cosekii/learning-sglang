@@ -7,7 +7,8 @@
   import type { Deep } from '../../deep';
   import {
     VOXT_DICT_TERM, VOXT_DICT_ALIAS, VOXT_DICT_SECOND_TERM, VOXT_DICT_TERM_COUNT,
-    VOXT_DICT_HINT_COUNT, VOXT_DICT_GLOSSARY_ALL_UP_TO,
+    VOXT_DICT_HINT_COUNT, VOXT_DICT_HINT_SLOTS, VOXT_ASR_ALIYUN_MAX_HOT_WORDS,
+    VOXT_ASR_DOUBAO_DUPLEX_HINT_TOKENS, VOXT_DICT_GLOSSARY_ALL_UP_TO,
     VOXT_DICT_GLOSSARY_MAX_TERMS, VOXT_DICT_GLOSSARY_MAX_BYTES,
     VOXT_DICT_PROFILE_NAMES, VOXT_DICT_PROFILE_COUNT,
     VOXT_DICT_PROFILE_DEFAULT_ROWS, VOXT_DICT_PROFILE_WORK_ROWS,
@@ -40,8 +41,8 @@
     caption: 'One row helps three ways. Dictionary-wide notes are the fourth; two routes work outside the language model.',
     captionZh: '一行词条有三个去处。整部词典的备注是第四个；两个去处不用语言模型。',
   }, {
-    caption: 'Only enabled terms go to the speech model as hints. An alias stays out.',
-    captionZh: '发给语音模型的提示只含启用的词条。别名不进去。',
+    caption: 'Hints are words to favour. Enabled terms go newest first; a full service drops from the end.',
+    captionZh: '提示是让识别器偏向的词。启用的词条按最近改的排前面；槽位不够就从末尾删。',
   }, {
     caption: 'Aliases become the term before cleanup. This works without the language model.',
     captionZh: '别名在清理之前就换成词条。没有语言模型也照样换。',
@@ -74,8 +75,8 @@
     en: 'One dictation runs through six stages: audio, speech model, recognized text, local swap, language-model cleanup, and final text. One dictionary row has term Priya, alias Preeya, and a private row note that is not sent. Route 1 sends the enabled term as hints to the speech model, outside the language model. Route 2 uses the alias to replace Preeya with Priya in local text, outside the language model and before cleanup. Route 3 sends term and aliases as the glossary inside the language-model prompt. Route 4 sends dictionary-wide settings.Dictionary.Notes inside the language-model prompt when notes are on.',
     zh: '一次听写走过六个阶段：声音、语音模型、识别文字、本地替换、语言模型清理、最终文字。词典一行有词条 Priya、别名 Preeya，和一个不发送的私有行内备注。第 1 个去处把启用的词条当提示发给语音模型，在语言模型之外。第 2 个去处用别名在本地文字里把 Preeya 换成 Priya，也在语言模型之外、清理之前。第 3 个去处把词条和别名组成术语表，放进语言模型的提示里。第 4 个去处把整部词典的 settings.Dictionary.Notes 放进语言模型的提示里，需要在备注开启时。',
   }, {
-    en: 'The enabled terms alone are sent to the speech model as hints, the most recently changed first. The alias is not sent, because it is exactly what recognition gets wrong. The dictionary settings must have both the dictionary and the speech hints on. A service with fewer hint slots drops hints from the end, so the newest-changed terms stay at the front.',
-    zh: '只有启用的词条会作为提示发给语音模型，最近改过的排前面。别名不发，因为别名正是识别会写错的样子。词典设置里要同时打开词典和语音提示。槽位更少的服务从末尾删提示，最近改过的词条留在前面。',
+    en: `Hints are words to favour: the speech model leans toward these spellings, so a rare name like Priya is more likely to be written right. The enabled terms alone are sent, newest change first; on a constructed service with ${VOXT_DICT_HINT_SLOTS} hint slot, slot 1 keeps Priya and ${VOXT_DICT_SECOND_TERM} is dropped from the end. The alias ${VOXT_DICT_ALIAS} is not sent, because sending it would ask the recognizer to favour the wrong spelling. Both dictionary and speech hints must be on. Real caps are ${VOXT_ASR_ALIYUN_MAX_HOT_WORDS} hot words for Aliyun and ${VOXT_ASR_DOUBAO_DUPLEX_HINT_TOKENS} tokens for Doubao duplex.`,
+    zh: `提示是让语音模型偏向的词：它会更容易写出这些拼法，所以 Priya 这样的生僻名字更可能写对。只发启用的词条，最近改过的排前面；在一个只有 ${VOXT_DICT_HINT_SLOTS} 个槽位的构造例服务里，槽位 1 留下 Priya，${VOXT_DICT_SECOND_TERM} 从末尾被删。别名 ${VOXT_DICT_ALIAS} 不发，因为发过去等于让识别器偏向错误的拼法。词典和语音提示要同时开着。真实上限是阿里云 ${VOXT_ASR_ALIYUN_MAX_HOT_WORDS} 个热词、豆包 duplex ${VOXT_ASR_DOUBAO_DUPLEX_HINT_TOKENS} 个 token。`,
   }, {
     en: 'After recognition, enabled aliases are replaced by their term in the text, before any language-model cleanup. A Latin alias like Preeya matches whole words, ignoring case: a letter or digit outside Han, Hiragana, Katakana and Hangul on either side blocks the match. A side of the alias that ends in punctuation skips that side’s boundary check. Aliases written in Han, Hiragana, Katakana or Hangul match anywhere; when several aliases could match at the same spot, the longest wins. A term already written correctly is left alone, so this works with the language model off or failing.',
     zh: '识别之后、语言模型清理之前，启用的别名会在文字里换回词条。像 Preeya 这样的拉丁别名按整词匹配、不分大小写：旁边紧挨着汉字、平假名、片假名、韩文以外的字母或数字就不匹配。若别名某一端是标点，那一端不查边界。用汉字、平假名、片假名或韩文写的别名可以在任意位置匹配；同一位置有多个别名能匹配时，最长的胜出。已经写对的词条保持原样，所以语言模型关掉或失败时这一步照样有效。',
@@ -116,7 +117,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [310, 330, 640, 700, 319, 620, 700, 720, 680, 760, 620] : [440, 500, 430, 450, 520, 430, 500, 520, 480, 520, 520])[step]);
+  const H = $derived((phone ? [310, 330, 324, 700, 319, 620, 700, 720, 680, 760, 620] : [440, 500, 452, 450, 520, 430, 500, 520, 480, 520, 520])[step]);
 
   const PHASE_COUNTS = [6, 5, 3, 5, 3, 3, 5, 5, 5, 5, 4];
   const PHASE_MS = 800;
@@ -124,7 +125,7 @@
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [],
     [],
-    [{ x: 20, y: 62, w: 260, h: 150 }, { x: 20, y: 244, w: 260, h: 96 }, { x: 20, y: 244, w: 260, h: 96 }],
+    [],
     [{ x: 20, y: 62, w: 260, h: 58 }, { x: 20, y: 146, w: 260, h: 58 }, { x: 20, y: 230, w: 260, h: 52 }, { x: 20, y: 306, w: 260, h: 134 }, { x: 20, y: 454, w: 260, h: 70 }],
     [{ x: 24, y: 142, w: 252, h: 22 }, { x: 24, y: 142, w: 252, h: 22 }, { x: 24, y: 166, w: 252, h: 46 }],
     [{ x: 20, y: 62, w: 260, h: 120 }, { x: 20, y: 212, w: 260, h: 96 }, { x: 20, y: 330, w: 260, h: 70 }],
@@ -136,7 +137,7 @@
   ] : [
     [{ x: 20, y: 62, w: 102, h: 88 }, { x: 135, y: 62, w: 102, h: 88 }, { x: 250, y: 62, w: 102, h: 88 }, { x: 365, y: 62, w: 102, h: 88 }, { x: 480, y: 62, w: 102, h: 88 }, { x: 595, y: 62, w: 102, h: 88 }],
     [{ x: 20, y: 162, w: 680, h: 64 }, { x: 30, y: 266, w: 352, h: 88 }, { x: 30, y: 364, w: 352, h: 100 }, { x: 414, y: 266, w: 276, h: 100 }, { x: 414, y: 376, w: 276, h: 90 }],
-    [{ x: 20, y: 72, w: 300, h: 190 }, { x: 384, y: 96, w: 316, h: 140 }, { x: 384, y: 96, w: 316, h: 140 }],
+    [{ x: 20, y: 66, w: 300, h: 176 }, { x: 384, y: 66, w: 316, h: 176 }, { x: 384, y: 66, w: 316, h: 176 }],
     [{ x: 20, y: 76, w: 150, h: 66 }, { x: 204, y: 76, w: 176, h: 66 }, { x: 414, y: 76, w: 286, h: 66 }, { x: 20, y: 164, w: 370, h: 176 }, { x: 410, y: 164, w: 290, h: 150 }],
     [{ x: 334, y: 158, w: 352, h: 60 }, { x: 334, y: 205, w: 352, h: 16 }, { x: 334, y: 224, w: 352, h: 94 }],
     [{ x: 20, y: 72, w: 240, h: 140 }, { x: 324, y: 72, w: 376, h: 140 }, { x: 20, y: 240, w: 680, h: 90 }],
@@ -427,42 +428,72 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('switches: dictionary, hints, glossary, notes off', '开关：词典、提示、术语表、关闭备注') : t('Switches: dictionary on/off · speech hints · glossary · notes off', '开关：词典开/关 · 语音提示 · 术语表 · 关闭备注')}</text>
 
       {:else if step === 2}
-        <text x="20" y="22" class="tag strong">{t('1 OF 4 · TERM → SPEECH HINTS', '第 1/4 个 · 词条 → 语音提示')}</text>
-        <text x="20" y="46" class="tag">{t('A word list you give the recognizer.', '发给识别器的一份词表。')}</text>
+        <text x={phone ? 14 : 20} y={phone ? 16 : 22} class="tag strong">{t('1 OF 4 · TERM → SPEECH HINTS', '第 1/4 个 · 词条 → 语音提示')}</text>
         {#if phone}
-          <rect x="20" y="62" width="260" height="150" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="34" y="86" class="rowlabel">{t('enabled terms (switched on)', '启用的词条（开着的）')}</text>
-          <text x="34" y="114" class="mono strong">{VOXT_DICT_TERM}</text>
-          <text x="34" y="140" class="mono strong">{VOXT_DICT_SECOND_TERM} <tspan class="detail" font-weight="400">{t('· second term', '· 第二个词条')}</tspan></text>
-          <text x="34" y="176" class="detail">{t('newest change first', '最近改的排前面')}</text>
-          <path d="M150 212 V236" stroke="var(--accent)" stroke-width="2" marker-end="url(#dict-arrow-accent)" />
-          <rect x="20" y="244" width="260" height="96" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="34" y="268" class="rowlabel">{t('speech model', '语音模型')}</text>
-          <text x="34" y="296" class="mono">{phase >= 2 ? `${VOXT_DICT_TERM} · ${VOXT_DICT_SECOND_TERM}` : phase >= 1 ? VOXT_DICT_TERM : t('waiting', '等待')}</text>
-          <text x="34" y="320" class="detail">{phase >= 2 ? VOXT_DICT_HINT_COUNT : phase >= 1 ? 1 : 0} {t('hints', '条提示')}</text>
-          <text x="20" y="370" class="tag strong" fill="var(--gen)">{VOXT_DICT_ALIAS} ✗</text>
-          <text x="20" y="394" class="tag">{t('an alias is not a hint', '别名不当提示')}</text>
-          <text x="20" y="418" class="tag">{t('it is what recognition gets wrong', '它正是识别会写错的')}</text>
-          <text x="20" y="458" class="tag">{t('fewer slots: drop the end; newest stay first', '槽位更少：从末尾删，最近改的排前面')}</text>
+          <text x="14" y="30" class="tag">{t('Hints are words to favour: it leans toward them.', '提示是让识别器偏向的词：它会更倾向于写这些词。')}</text>
+          <rect x="14" y="34" width="272" height="62" rx="8" fill="var(--accent-soft)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+          <text x="26" y="48" class="rowlabel">{t('enabled terms (switched on)', '启用的词条（开着的）')}</text>
+          <text x="26" y="62" class="mono strong">1 · {VOXT_DICT_TERM}</text>
+          <text x="26" y="76" class="mono strong">2 · {VOXT_DICT_SECOND_TERM}</text>
+          <text x="26" y="90" class="detail">{phase >= 1 ? t(`${VOXT_DICT_TERM_COUNT} terms → ${VOXT_DICT_HINT_COUNT} hints · newest first`, `${VOXT_DICT_TERM_COUNT} 个词条 → ${VOXT_DICT_HINT_COUNT} 条提示 · 最近改的在前`) : t('waiting to be sent · newest first', '等着发出去 · 最近改的在前')}</text>
+          <path d="M150 96 V106" stroke={phase >= 1 ? 'var(--accent)' : 'var(--muted)'} stroke-width="2" marker-end={phase >= 1 ? 'url(#dict-arrow-accent)' : 'url(#dict-arrow)'} />
+          <rect x="14" y="108" width="272" height="64" rx="8" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 ? 2 : 1} />
+          <text x="26" y="122" class="rowlabel">{t('speech model · hints = words to favour', '语音模型 · 提示 = 让它偏向的词')}</text>
+          {#if phase === 0}
+            <text x="26" y="143" class="detail">{t('waiting for hints', '等提示')}</text>
+          {:else if phase === 1}
+            <text x="26" y="137" class="mono strong">1 · {VOXT_DICT_TERM} · 2 · {VOXT_DICT_SECOND_TERM}</text>
+            <text x="26" y="152" class="detail">{t(`${VOXT_DICT_HINT_COUNT} hints · no aliases`, `${VOXT_DICT_HINT_COUNT} 条提示 · 没有别名`)}</text>
+          {:else}
+            <text x="26" y="137" class="detail">{t(`service with ${VOXT_DICT_HINT_SLOTS} slot (constructed)`, `只有 ${VOXT_DICT_HINT_SLOTS} 个槽位的服务（构造例）`)}</text>
+            <text x="26" y="152" class="mono strong" data-hint-slot="1">slot 1: {VOXT_DICT_TERM} ✓</text>
+            <text x="26" y="167" class="detail">{t(`dropped from end: ${VOXT_DICT_SECOND_TERM}`, `从末尾删掉：${VOXT_DICT_SECOND_TERM}`)}</text>
+          {/if}
+          <rect x="14" y="176" width="272" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="26" y="190" class="rowlabel">{t('WHY HINTS HELP', '提示为什么有帮助')}</text>
+          <text x="26" y="205" class="tag">{t('sound “call Priya” → no hint: guesses Preeya', '声音是 “call Priya” → 没有提示：猜成 Preeya')}</text>
+          <text x="26" y="220" class="tag" style="fill: {phase >= 1 ? 'var(--accent)' : 'var(--muted)'}">{t('hint Priya → leans to Priya (more likely)', '提示里有 Priya → 偏向 Priya（更可能）')}</text>
+          <text x="26" y="235" class="detail">{t('favour = more likely, not forced', '偏向 = 更可能选中，不是强迫')}</text>
+          <rect x="14" y="244" width="272" height="34" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="26" y="257" class="tag strong" fill="var(--gen)">{t(`${VOXT_DICT_ALIAS} ✗ · alias not sent`, `${VOXT_DICT_ALIAS} ✗ · 别名不发`)}</text>
+          <text x="26" y="272" class="tag">{t('sending it would favour the wrong spelling', '发过去等于让它偏向错误的拼法')}</text>
         {:else}
-          <rect x="20" y="72" width="300" height="190" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="34" y="98" class="rowlabel">{t('enabled terms (switched on)', '启用的词条（开着的）')}</text>
-          <text x="34" y="132" class="mono strong">{VOXT_DICT_TERM}</text>
-          <text x="34" y="162" class="mono strong">{VOXT_DICT_SECOND_TERM} <tspan class="detail" font-weight="400">{t('· second term', '· 第二个词条')}</tspan></text>
-          <text x="34" y="200" class="detail">{t('most recently changed first', '最近改过的排前面')}</text>
-          <text x="34" y="226" class="detail">{VOXT_DICT_TERM_COUNT} {t('terms →', '个词条 →')} {VOXT_DICT_HINT_COUNT} {t('hints', '条提示')}</text>
-          <path d="M320 160 H372" stroke="var(--accent)" stroke-width="2" marker-end="url(#dict-arrow-accent)" />
-          <rect x="384" y="96" width="316" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="398" y="122" class="rowlabel">{t('speech model', '语音模型')}</text>
-          {#if phase >= 1}<text x="398" y="154" class="mono">{VOXT_DICT_TERM}</text>{:else}<text x="398" y="154" class="detail">{t('waiting', '等待')}</text>{/if}
-          {#if phase >= 2}<text x="398" y="180" class="mono">{VOXT_DICT_SECOND_TERM}</text>{/if}
-          <text x="398" y="212" class="detail">{phase >= 2 ? t('2 hints · no aliases', '2 条提示 · 没有别名') : phase >= 1 ? t('1 hint · no aliases', '1 条提示 · 没有别名') : t('0 hints', '0 条提示')}</text>
-          <rect x="20" y="286" width="680" height="72" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="34" y="312" class="tag strong" fill="var(--gen)">{VOXT_DICT_ALIAS} ✗</text>
-          <text x="34" y="338" class="detail">{t('An alias is not sent: it is what recognition gets wrong.', '别名不发：它正是识别会写错的样子。')}</text>
-          <text x="20" y="390" class="tag">{t('A service with fewer slots drops hints from the end, so the newest-changed terms stay at the front.', '槽位更少的服务从末尾删，最近改过的词条就留在前面。')}</text>
+          <text x="20" y="46" class="tag">{t('Hints are words to favour: the recognizer leans toward them.', '提示是让识别器偏向的词：它会更倾向于写这些词。')}</text>
+          <rect x="20" y="66" width="300" height="176" rx="10" fill="var(--accent-soft)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+          <text x="34" y="92" class="rowlabel">{t('enabled terms (switched on)', '启用的词条（开着的）')}</text>
+          <text x="34" y="126" class="mono strong">{VOXT_DICT_TERM}</text>
+          <text x="304" y="126" text-anchor="end" class="detail">{t('changed most recently', '最近改过')}</text>
+          <text x="34" y="156" class="mono strong">{VOXT_DICT_SECOND_TERM}</text>
+          <text x="304" y="156" text-anchor="end" class="detail">{t('second term', '第二个词条')}</text>
+          <text x="34" y="190" class="detail">{t('most recently changed first', '最近改过的排前面')}</text>
+          <text x="34" y="216" class="detail">{phase >= 1 ? t(`${VOXT_DICT_TERM_COUNT} terms → ${VOXT_DICT_HINT_COUNT} hints`, `${VOXT_DICT_TERM_COUNT} 个词条 → ${VOXT_DICT_HINT_COUNT} 条提示`) : t('waiting to be sent', '等着发出去')}</text>
+          <path d="M324 154 H370" stroke={phase >= 1 ? 'var(--accent)' : 'var(--muted)'} stroke-width="2" marker-end={phase >= 1 ? 'url(#dict-arrow-accent)' : 'url(#dict-arrow)'} />
+          <rect x="384" y="66" width="316" height="176" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 ? 2 : 1} />
+          <text x="398" y="92" class="rowlabel">{t('speech model', '语音模型')}</text>
+          <text x="398" y="114" class="detail">{t('hints = words to favour', '提示 = 让它偏向的词')}</text>
+          {#if phase === 0}
+            <text x="398" y="152" class="detail">{t('waiting for hints', '等提示')}</text>
+          {:else if phase === 1}
+            <text x="398" y="144" class="mono strong">1 · {VOXT_DICT_TERM}</text>
+            <text x="398" y="166" class="mono strong">2 · {VOXT_DICT_SECOND_TERM}</text>
+            <text x="398" y="200" class="detail">{t(`${VOXT_DICT_HINT_COUNT} hints · newest first · no aliases`, `${VOXT_DICT_HINT_COUNT} 条提示 · 最近改的在前 · 没有别名`)}</text>
+          {:else}
+            <text x="398" y="140" class="detail">{t(`service with ${VOXT_DICT_HINT_SLOTS} slot (constructed)`, `只有 ${VOXT_DICT_HINT_SLOTS} 个槽位的服务（构造例）`)}</text>
+            <rect x="398" y="150" width="288" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="408" y="166" class="detail" data-hint-slot="1">slot 1: {VOXT_DICT_TERM} ✓</text>
+            <text x="408" y="194" class="detail">{t(`dropped from the end: ${VOXT_DICT_SECOND_TERM}`, `从末尾删掉：${VOXT_DICT_SECOND_TERM}`)}</text>
+            <text x="398" y="222" class="detail">{t('newest-changed stay at the front', '最近改的留在前面')}</text>
+          {/if}
+          <rect x="20" y="254" width="680" height="106" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="278" class="rowlabel">{t('WHY HINTS HELP', '提示为什么有帮助')}</text>
+          <text x="34" y="302" class="tag">{t('The sound is “call Priya”. Without a hint the recognizer guesses a similar spelling: call Preeya.', '声音是 “call Priya”。没有提示时，识别器会猜一个相近的拼法：写成 call Preeya。')}</text>
+          <text x="34" y="326" class="tag" style="fill: {phase >= 1 ? 'var(--accent)' : 'var(--muted)'}">{t('With Priya in the hint list, it leans toward Priya: the right name is more likely.', '提示里有 Priya，识别器就会偏向 Priya：更可能写对。')}</text>
+          <text x="34" y="346" class="detail">{t('favour = more likely to pick, not forced', '偏向 = 更可能选中，不是强迫')}</text>
+          <rect x="20" y="370" width="680" height="54" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="34" y="394" class="tag strong" fill="var(--gen)">{t(`${VOXT_DICT_ALIAS} ✗ · an alias is not sent`, `${VOXT_DICT_ALIAS} ✗ · 别名不发`)}</text>
+          <text x="34" y="414" class="tag">{t('Sending it would tell the recognizer to favour the wrong spelling it already writes.', '把它发过去，等于让识别器偏向它本来就会写错的那个拼法。')}</text>
         {/if}
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dict.Hints · enabled terms, newest first', 'dict.Hints · 启用的词条，最近优先') : t('Source: dict.Hints() · enabled terms, each once, newest change first', '出处：dict.Hints() · 启用的词条各一次，最近改过优先')}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dict.Hints · asr.go: hints are words to favour', 'dict.Hints · asr.go：提示是让模型偏向的词') : t(`Source: dict.Hints() · asr.go (hints are words to favour) · caps: Aliyun ${VOXT_ASR_ALIYUN_MAX_HOT_WORDS} hot words, Doubao duplex ${VOXT_ASR_DOUBAO_DUPLEX_HINT_TOKENS} tokens`, `出处：dict.Hints() · asr.go（提示是让模型偏向的词）· 上限：阿里云 ${VOXT_ASR_ALIYUN_MAX_HOT_WORDS} 个热词、豆包 duplex ${VOXT_ASR_DOUBAO_DUPLEX_HINT_TOKENS} 个 token`)}</text>
 
       {:else if step === 3}
         <text x="20" y="22" class="tag strong">{t('2 OF 4 · ALIAS → TRANSCRIPT', '第 2/4 个 · 别名 → 文字稿')}</text>
