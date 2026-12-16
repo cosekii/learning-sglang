@@ -80,12 +80,14 @@ const contentFails = (d, phone, lang) => {
   if (!has('0.04875 + 0.30250 = 0.35125')) f.push('product sum missing');
   if (lang === 'en' && (!has('coincide') || !has('coinciding is not copying'))) f.push('48,000 coincide/not-copying distinction missing');
   if (lang === 'zh' && (!has('重合') || !has('重合不等于复制'))) f.push('48,000 coincide/not-copying distinction missing');
+  if (!phone && lang === 'en' && !has('each output still mixes the numbers around it')) f.push('48,000 mixing mechanism missing');
+  if (!phone && lang === 'zh' && !has('每个输出仍由附近的数一起算出')) f.push('48,000 mixing mechanism missing');
   if (lang === 'en' && !has('same length')) f.push('same-length statement missing');
   if (lang === 'zh' && !has('长度不变')) f.push('same-length statement missing');
   if (lang === 'en' && !has('same speed')) f.push('same-speed statement missing');
   if (lang === 'zh' && !has('速度不变')) f.push('same-speed statement missing');
   if (has('land on every third input') || has('落在每第三个输入上')) f.push('ambiguous every-third wording still present');
-  if (!has('output 0 = 0.10') && !has('输出 0 = 0.10')) f.push('output 0 label missing');
+  if (has('output 0') || has('输出 0')) f.push('coinciding output 0 (looks like a copy) still drawn');
   if (!has('output 1 ≈ 0.35') && !has('输出 1 ≈ 0.35')) f.push('output 1 label missing');
   if (!has('input 0.20') && !has('输入 0.20')) f.push('input 0.20 label missing');
   if (!has('input 0.40') && !has('输入 0.40')) f.push('input 0.40 label missing');
@@ -95,7 +97,7 @@ const contentFails = (d, phone, lang) => {
   if (!has('44,100 in → 16,000 out') && !has('44,100 进 → 16,000 出')) f.push('direction line missing');
   if (phone ? !has('0.244 × 0.20 + 0.756 × 0.40 ≈ 0.35') : !has('0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35')) f.push('blend formula missing');
   if (!(d.x20 < d.x35 && d.x35 < d.x40)) f.push(`output not between neighbours: ${d.x20} < ${d.x35} < ${d.x40}`);
-  if (d.outPaths.length !== 2 || !d.outPaths.every(diamond)) f.push(`output markers are not four-vertex diamonds: ${JSON.stringify(d.outPaths)}`);
+  if (d.outPaths.length !== 1 || !d.outPaths.every(diamond)) f.push(`output markers are not four-vertex diamonds: ${JSON.stringify(d.outPaths)}`);
   if (d.fill20 !== 'rgb(47, 91, 234)' || d.fill40 !== 'rgb(47, 91, 234)') f.push(`neighbour labels not blue: ${d.fill20}, ${d.fill40}`);
   if (d.fill35 !== 'rgb(217, 119, 6)') f.push(`output label not amber: ${d.fill35}`);
   return f;
@@ -127,7 +129,7 @@ for (const c of cases) for (const entry of ['direct', 'previous']) {
   if (early.points !== 0 || early.outDiamonds !== 0 || early.formula) fail(`early state not empty: points ${early.points} out ${early.outDiamonds} formula ${early.formula}`);
   const wantPoints = c.w ? 5 : 6;
   if (fin.points !== wantPoints) fail(`final points ${fin.points}, expected ${wantPoints}`);
-  if (fin.outDiamonds !== 2) fail(`final out diamonds ${fin.outDiamonds}, expected 2`);
+  if (fin.outDiamonds !== 1) fail(`final out diamonds ${fin.outDiamonds}, expected 1`);
   for (const m of contentFails(fin, !!c.w, c.lang)) fail(m);
   if (fin.outside.length) fail(`${fin.outside.length} text outside svg: ${fin.outside.map(o => o.s).join(' | ')}`);
   if (fin.overlaps.length) fail(`${fin.overlaps.length} text overlaps: ${JSON.stringify(fin.overlaps.slice(0, 3))}`);

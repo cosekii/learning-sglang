@@ -44,9 +44,8 @@
         "phase": "4",
         "final": "4",
         "points": 6,
-        "outDiamonds": 2,
+        "outDiamonds": 1,
         "outPaths": [
-          "M80,192 L86,198 L80,204 L74,198 z",
           "M355.625,161.85 L361.625,167.85 L355.625,173.85 L349.625,167.85 z"
         ],
         "formula": true,
@@ -69,7 +68,6 @@
           "same length · 44,100 in → 16,000 out",
           "mic number",
           "output number",
-          "output 0 = 0.10",
           "output 1 ≈ 0.35",
           "input 0.20",
           "input 0.40",
@@ -81,7 +79,7 @@
           "2.75625 is not whole: output between inputs",
           "A 48,000-A-SECOND MIC",
           "48,000 ÷ 16,000 = 3: output times coincide with every third input time",
-          "coinciding is not copying; the converter filters nearby inputs (not drawn)",
+          "coinciding is not copying: each output still mixes the numbers around it",
           "A straight-line blend is drawn; the converter uses its own filter (AVAudioQuality.medium).",
           "44,100 and 48,000 are example device rates; the input reports its own."
         ]
@@ -131,9 +129,8 @@
         "phase": "4",
         "final": "4",
         "points": 6,
-        "outDiamonds": 2,
+        "outDiamonds": 1,
         "outPaths": [
-          "M80,192 L86,198 L80,204 L74,198 z",
           "M355.625,161.85 L361.625,167.85 L355.625,173.85 L349.625,167.85 z"
         ],
         "formula": true,
@@ -156,7 +153,6 @@
           "same length · 44,100 in → 16,000 out",
           "mic number",
           "output number",
-          "output 0 = 0.10",
           "output 1 ≈ 0.35",
           "input 0.20",
           "input 0.40",
@@ -168,7 +164,7 @@
           "2.75625 is not whole: output between inputs",
           "A 48,000-A-SECOND MIC",
           "48,000 ÷ 16,000 = 3: output times coincide with every third input time",
-          "coinciding is not copying; the converter filters nearby inputs (not drawn)",
+          "coinciding is not copying: each output still mixes the numbers around it",
           "A straight-line blend is drawn; the converter uses its own filter (AVAudioQuality.medium).",
           "44,100 and 48,000 are example device rates; the input reports its own."
         ]
@@ -218,9 +214,8 @@
         "phase": "4",
         "final": "4",
         "points": 6,
-        "outDiamonds": 2,
+        "outDiamonds": 1,
         "outPaths": [
-          "M80,192 L86,198 L80,204 L74,198 z",
           "M355.625,161.85 L361.625,167.85 L355.625,173.85 L349.625,167.85 z"
         ],
         "formula": true,
@@ -243,7 +238,6 @@
           "长度不变 · 44,100 进 → 16,000 出",
           "麦克风数",
           "输出数",
-          "输出 0 = 0.10",
           "输出 1 ≈ 0.35",
           "输入 0.20",
           "输入 0.40",
@@ -255,7 +249,7 @@
           "2.75625 不是整数：输出落在输入之间",
           "每秒 48,000 个的麦克风",
           "48,000 ÷ 16,000 = 3：输出时间与每第三个输入时间重合",
-          "重合不等于复制；转换器把附近的输入过滤起来（图中不画）",
+          "重合不等于复制：每个输出仍由附近的数一起算出",
           "图中画的是直线混合；转换器用自己的滤波器（AVAudioQuality.medium）。",
           "44,100 和 48,000 是例子的设备速率；真实速率由输入报告。"
         ]
@@ -305,9 +299,8 @@
         "phase": "4",
         "final": "4",
         "points": 6,
-        "outDiamonds": 2,
+        "outDiamonds": 1,
         "outPaths": [
-          "M80,192 L86,198 L80,204 L74,198 z",
           "M355.625,161.85 L361.625,167.85 L355.625,173.85 L349.625,167.85 z"
         ],
         "formula": true,
@@ -330,7 +323,6 @@
           "长度不变 · 44,100 进 → 16,000 出",
           "麦克风数",
           "输出数",
-          "输出 0 = 0.10",
           "输出 1 ≈ 0.35",
           "输入 0.20",
           "输入 0.40",
@@ -342,7 +334,7 @@
           "2.75625 不是整数：输出落在输入之间",
           "每秒 48,000 个的麦克风",
           "48,000 ÷ 16,000 = 3：输出时间与每第三个输入时间重合",
-          "重合不等于复制；转换器把附近的输入过滤起来（图中不画）",
+          "重合不等于复制：每个输出仍由附近的数一起算出",
           "图中画的是直线混合；转换器用自己的滤波器（AVAudioQuality.medium）。",
           "44,100 和 48,000 是例子的设备速率；真实速率由输入报告。"
         ]
@@ -391,9 +383,8 @@
         "phase": "4",
         "final": "4",
         "points": 5,
-        "outDiamonds": 2,
+        "outDiamonds": 1,
         "outPaths": [
-          "M30,127 L36,133 L30,139 L24,133 z",
           "M181.59375,109.4125 L187.59375,115.4125 L181.59375,121.4125 L175.59375,115.4125 z"
         ],
         "formula": true,
@@ -416,7 +407,6 @@
           "长度不变 · 44,100 进 → 16,000 出",
           "麦克风数",
           "输出",
-          "输出 0 = 0.10",
           "输出 1 ≈ 0.35",
           "输入 0.20",
           "输入 0.40",
@@ -475,9 +465,8 @@
         "phase": "4",
         "final": "4",
         "points": 5,
-        "outDiamonds": 2,
+        "outDiamonds": 1,
         "outPaths": [
-          "M30,127 L36,133 L30,139 L24,133 z",
           "M181.59375,109.4125 L187.59375,115.4125 L181.59375,121.4125 L175.59375,115.4125 z"
         ],
         "formula": true,
@@ -500,7 +489,6 @@
           "长度不变 · 44,100 进 → 16,000 出",
           "麦克风数",
           "输出",
-          "输出 0 = 0.10",
           "输出 1 ≈ 0.35",
           "输入 0.20",
           "输入 0.40",
@@ -559,9 +547,8 @@
         "phase": "4",
         "final": "4",
         "points": 5,
-        "outDiamonds": 2,
+        "outDiamonds": 1,
         "outPaths": [
-          "M30,127 L36,133 L30,139 L24,133 z",
           "M181.59375,109.4125 L187.59375,115.4125 L181.59375,121.4125 L175.59375,115.4125 z"
         ],
         "formula": true,
@@ -584,7 +571,6 @@
           "长度不变 · 44,100 进 → 16,000 出",
           "麦克风数",
           "输出",
-          "输出 0 = 0.10",
           "输出 1 ≈ 0.35",
           "输入 0.20",
           "输入 0.40",
@@ -643,9 +629,8 @@
         "phase": "4",
         "final": "4",
         "points": 5,
-        "outDiamonds": 2,
+        "outDiamonds": 1,
         "outPaths": [
-          "M30,127 L36,133 L30,139 L24,133 z",
           "M181.59375,109.4125 L187.59375,115.4125 L181.59375,121.4125 L175.59375,115.4125 z"
         ],
         "formula": true,
@@ -668,7 +653,6 @@
           "长度不变 · 44,100 进 → 16,000 出",
           "麦克风数",
           "输出",
-          "输出 0 = 0.10",
           "输出 1 ≈ 0.35",
           "输入 0.20",
           "输入 0.40",
@@ -727,9 +711,8 @@
         "phase": "4",
         "final": "4",
         "points": 5,
-        "outDiamonds": 2,
+        "outDiamonds": 1,
         "outPaths": [
-          "M30,127 L36,133 L30,139 L24,133 z",
           "M181.59375,109.4125 L187.59375,115.4125 L181.59375,121.4125 L175.59375,115.4125 z"
         ],
         "formula": true,
@@ -752,7 +735,6 @@
           "长度不变 · 44,100 进 → 16,000 出",
           "麦克风数",
           "输出",
-          "输出 0 = 0.10",
           "输出 1 ≈ 0.35",
           "输入 0.20",
           "输入 0.40",
@@ -811,9 +793,8 @@
         "phase": "4",
         "final": "4",
         "points": 5,
-        "outDiamonds": 2,
+        "outDiamonds": 1,
         "outPaths": [
-          "M30,127 L36,133 L30,139 L24,133 z",
           "M181.59375,109.4125 L187.59375,115.4125 L181.59375,121.4125 L175.59375,115.4125 z"
         ],
         "formula": true,
@@ -836,7 +817,6 @@
           "长度不变 · 44,100 进 → 16,000 出",
           "麦克风数",
           "输出",
-          "输出 0 = 0.10",
           "输出 1 ≈ 0.35",
           "输入 0.20",
           "输入 0.40",
@@ -895,9 +875,8 @@
         "phase": "4",
         "final": "4",
         "points": 5,
-        "outDiamonds": 2,
+        "outDiamonds": 1,
         "outPaths": [
-          "M30,127 L36,133 L30,139 L24,133 z",
           "M181.59375,109.4125 L187.59375,115.4125 L181.59375,121.4125 L175.59375,115.4125 z"
         ],
         "formula": true,
@@ -920,7 +899,6 @@
           "same length · 44,100 in → 16,000 out",
           "mic number",
           "output",
-          "output 0 = 0.10",
           "output 1 ≈ 0.35",
           "input 0.20",
           "input 0.40",
@@ -979,9 +957,8 @@
         "phase": "4",
         "final": "4",
         "points": 5,
-        "outDiamonds": 2,
+        "outDiamonds": 1,
         "outPaths": [
-          "M30,127 L36,133 L30,139 L24,133 z",
           "M181.59375,109.4125 L187.59375,115.4125 L181.59375,121.4125 L175.59375,115.4125 z"
         ],
         "formula": true,
@@ -1004,7 +981,6 @@
           "same length · 44,100 in → 16,000 out",
           "mic number",
           "output",
-          "output 0 = 0.10",
           "output 1 ≈ 0.35",
           "input 0.20",
           "input 0.40",

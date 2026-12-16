@@ -58,15 +58,16 @@ Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db3
 
 ## Step 2 · A second example: the row is resampled to 16,000 a second
 
-> **In one line:** This step switches to a second constructed example — a 44,100-a-second mic, not Step 1's 48,000 row — so 16,000 output times fall between its inputs; the helper computes each output from the numbers around its time instead of keeping one input and dropping the rest.
+> **In one line:** This step switches to a second constructed example — a 44,100-a-second mic, not Step 1's 48,000 row — so its 16,000 output times fall on that row, mostly between its inputs; the helper computes each output from the numbers around its time instead of keeping one input and dropping the rest.
 
 ### On the stage
 
-- This is a new constructed example, labelled NEW EXAMPLE on the stage with the direction 44,100 in → 16,000 out: a 44,100-a-second mic, not Step 1's 48,000 row. The stage also says the sound and its length stay the same; only the sample times change. The time line holds its numbers; each blue dot is one number, and its height is the wave height then.
-- Two amber diamonds mark output times at 16,000 a second. The first lands on the first input dot and is labelled output 0 = 0.10; the second lands between the third and fourth input dots and is labelled output 1 ≈ 0.35, so its value cannot be either of them.
+- This is a new constructed example, labelled NEW EXAMPLE on the stage with the direction 44,100 in → 16,000 out: a 44,100-a-second mic, not Step 1's 48,000 row. The stage also says the sound keeps the same speed and length; only the sample times change. The time line holds its numbers; each blue dot is one number, and its height is the wave height then.
+- One amber diamond marks an output time at 16,000 a second, between the third and fourth input dots, labelled output 1 ≈ 0.35, so its value cannot be either neighbour.
+- The first output at time zero lies on the first input dot and is not drawn: a straight line there would take that input alone, and the stage shows only where the blend of two neighbours is visible. The converter's filter is not that straight line (see below).
 - The two neighbours are labelled input 0.20 and input 0.40; their labels are blue like the input dots. The stage first writes the exact chain: $44{,}100\div16{,}000=2.75625$, then $2.75625-2=0.75625$, then $1-0.75625=0.24375$. It then blends the neighbours as $0.24375\times0.20+0.75625\times0.40\approx0.35$; the phone stage shows the same weights rounded to three decimals. The output marker and its 0.35 label are amber.
 - The stage writes $2.75625$ is not a whole number of inputs per output, so there is no “every third input” to keep.
-- A second line gives a 48,000-a-second mic: $48{,}000\div16{,}000=3$, so output times coincide with every third input time. Coinciding is not copying. At every output time, including the coinciding ones, the converter's filter combines nearby inputs; the stage's straight-line example is not that filter.
+- A second line gives a 48,000-a-second mic: $48{,}000\div16{,}000=3$, so output times coincide with every third input time. Coinciding is not copying: at every output time, including the coinciding ones, each output still mixes the nearby inputs; the stage's straight-line example is not the converter's filter.
 - The footnotes say the drawn blend is a straight line and the converter uses its own filter, and that 44,100 and 48,000 are example device rates.
 
 ### Formula
@@ -85,16 +86,16 @@ $$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $k$ | Output number's index, from 0 | The first two are drawn on the stage |
+| $k$ | Output number's index, from 0 | The drawn output is one of them |
 | $t_k$ | The output's time in seconds | $k/16{,}000$ |
 | $R_{\text{in}}$ | The device's numbers a second | 44,100 on the stage; the input reports its own |
 | $p$ | The output time measured in input-number positions | $t_k\cdot R_{\text{in}}$ |
-| $i$ | The input just before that position | $\lfloor p\rfloor$; the stage's second output gives 2 |
+| $i$ | The input just before that position | $\lfloor p\rfloor$; the drawn output 1 gives 2 |
 | $f$ | How far the output lies past that input | $p-i$; 0.75625 on the stage |
 | $x_i,x_{i+1}$ | The two neighbour heights | 0.20 and 0.40 on the stage |
 | $y_k$ | The output height | Calculated here |
 
-The converter keeps the next input until it has both neighbours; the stage draws only output times with both neighbours present. At 48,000 every third output time coincides with an input. In the drawn straight-line example, $f=0$ would use $x_i$ alone; that is a property of the teaching line, not evidence that the converter copies $x_i$ and drops the other two. The real `AVAudioConverter` filters nearby inputs at every output time, including the coinciding ones, and that filter is outside this straight-line example.
+The converter keeps the next input until it has both neighbours. The stage draws one output time between two inputs; the first output at time zero is left out, because the straight line there would use one input alone. At 48,000 every third output time coincides with an input. In the drawn straight-line example, $f=0$ would use $x_i$ alone; that is a property of the teaching line, not evidence that the converter copies $x_i$ and drops the other two. The real `AVAudioConverter` filters nearby inputs at every output time, including the coinciding ones, and that filter is outside this straight-line example.
 
 ### The numbers on the stage
 

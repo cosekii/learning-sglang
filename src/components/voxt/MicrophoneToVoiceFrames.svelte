@@ -52,8 +52,8 @@
     caption: 'The same sound arrives twice, once per channel. The helper averages the two rows into one.',
     captionZh: '同一个声音，麦克风按两个声道各送一行。helper 把两行平均成一行。',
   }, {
-    caption: 'A second example uses a 44,100-a-second mic. It computes 16,000 numbers a second; sound, speed, and length stay the same.',
-    captionZh: '第二个例子用一台每秒 44,100 个的麦克风。它算出每秒 16,000 个数；声音、速度和长度都不变。',
+    caption: 'A second example uses a 44,100-a-second mic. The helper makes 16,000 numbers a second, with the same speed and duration.',
+    captionZh: '第二个例子用一台每秒 44,100 个的麦克风。它算出每秒 16,000 个数，快慢和长短不变。',
   }, {
     caption: 'The helper cuts the row into 100 ms frames, 1,600 numbers in each. A live stream takes each frame as it is cut; a file waits for Stop.',
     captionZh: 'helper 把这一行切成 100 毫秒一帧，每帧 1,600 个数。实时流切一帧拿一帧；文件等到停止。',
@@ -83,8 +83,8 @@
     en: 'Two rows of numbers appear, channel A and channel B, with three instants each; a number is the wave height at that instant, and a channel is one signal path for the same sound, not a second microphone. An arrow averages each column, so a third row appears holding 0.18, 0.30 and 0.42. Two rows at 48,000 numbers a second make 96,000 arriving; after the average one row carries 48,000. A path under the rows names the capture chain from the microphone: mic → one track → 16 kHz → frames, with the average marked as where this step stands.',
     zh: '先出现两行带数字的格子，声道 A 和声道 B，各三个瞬间；一个数是那一刻波的高度，一个声道是同一声音的一条信号线，不是第二支麦克风。一个箭头把每一列平均，于是下面出现第三行，装着 0.18、0.30、0.42。两行每秒各 48,000 个，合起来每秒 96,000 个进来；平均之后一路每秒 48,000 个。格子下面画出采集这条路：麦克风 → 一路 → 16 kHz → 帧，并标出这一步站在取平均。',
   }, {
-    en: 'A second constructed example uses a 44,100-a-second mic, not Step 1\u2019s 48,000 row. Its numbers are blue dots on a time line. Two output times appear as amber diamonds; the first lands on the first input dot, the second between the third and fourth input dots. The stage labels the first output output 0 = 0.10 and the second output 1 ≈ 0.35. It labels the two neighbours input 0.20 and input 0.40, derives the weights: 44,100 ÷ 16,000 = 2.75625, 2.75625 − 2 = 0.75625, 1 − 0.75625 = 0.24375, then blends the two inputs as 0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35. The formula shows 2.75625 is not a whole number of inputs per output. A second line gives a 48,000-a-second mic, where 48,000 ÷ 16,000 = 3, a whole spacing, still computed the same way.',
-    zh: '第二个构造例子用一台每秒 44,100 个的麦克风，不是第 1 步那行 48,000 的数。它的数画成时间轴上的蓝点。两个输出时间画成琥珀色菱形；第一个落在第一个输入点上，第二个落在第三、第四个输入点之间。舞台把第一个输出标成 输出 0 = 0.10，把第二个标成 输出 1 ≈ 0.35；两个邻居标成 输入 0.20 和 输入 0.40，再推权重：44,100 ÷ 16,000 = 2.75625，2.75625 − 2 = 0.75625，1 − 0.75625 = 0.24375，最后把两个输入按 0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35 合起来。算式说明 2.75625 不是整数个输入对应一个输出。第二行换成每秒 48,000 个的麦克风，48,000 ÷ 16,000 = 3 是整数间隔，算法仍一样。',
+    en: 'A second constructed example uses a 44,100-a-second mic, not Step 1\u2019s 48,000 row. Its numbers are blue dots on a time line. One output time appears as an amber diamond between the third and fourth input dots, labelled output 1 ≈ 0.35. The stage labels the two neighbours input 0.20 and input 0.40, derives the weights: 44,100 ÷ 16,000 = 2.75625, 2.75625 − 2 = 0.75625, 1 − 0.75625 = 0.24375, then blends the two inputs as 0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35. The formula shows 2.75625 is not a whole number of inputs per output. A second line gives a 48,000-a-second mic, where 48,000 ÷ 16,000 = 3, a whole spacing; the output times coincide, but each output still mixes the numbers around it.',
+    zh: '第二个构造例子用一台每秒 44,100 个的麦克风，不是第 1 步那行 48,000 的数。它的数画成时间轴上的蓝点。一个输出时间画成琥珀色菱形，落在第三、第四个输入点之间，标成 输出 1 ≈ 0.35；两个邻居标成 输入 0.20 和 输入 0.40，再推权重：44,100 ÷ 16,000 = 2.75625，2.75625 − 2 = 0.75625，1 − 0.75625 = 0.24375，最后把两个输入按 0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35 合起来。算式说明 2.75625 不是整数个输入对应一个输出。第二行换成每秒 48,000 个的麦克风，48,000 ÷ 16,000 = 3 是整数间隔；输出时间重合，但每个输出仍由附近的数一起算出。',
   }, {
     en: 'The helper sends sound in 100 millisecond messages, cut from the 16,000-a-second row; each holds 1,600 numbers, and this constructed one-second example shows ten messages in order. A live stream can receive each message before Stop, while a file transcriber waits for the whole recording and receives it after Stop.',
     zh: 'helper 把这每秒 16,000 个的一行装进 100 毫秒的消息，每条消息 1,600 个数；画面把一秒声音切成十条消息，按顺序出现。实时流在停止前就能逐条收到；文件转写要等整段录完才收到。',
@@ -147,9 +147,9 @@
     return `${i ? 'L' : 'M'}${(x * width).toFixed(1)},${y.toFixed(1)}`;
   }).join(' ');
   const spike = (width: number, base: number, height: number) => `M0,${base} L${width / 2 - 18},${base} L${width / 2},${base - height} L${width / 2 + 18},${base} L${width},${base}`;
-  // Step 2: one time line carries the 44,100 mic's numbers and the output times
-  // at 16,000. The second output falls between two inputs; its drawn value is a
-  // straight-line blend of both. The converter's own filter is not drawn.
+  // Step 2: one time line carries the 44,100 mic's numbers and one output time
+  // at 16,000, which falls between two inputs; its drawn value is a straight-line
+  // blend of both. The converter's own filter is not drawn.
   const resamplePoints = $derived(
     (phone ? VOXT_DEMO_RESAMPLE_INPUT.slice(0, 5) : VOXT_DEMO_RESAMPLE_INPUT).map((v, i) => ({
       x: (phone ? 30 : 80) + i * (phone ? 55 : 100),
@@ -393,9 +393,7 @@
       {#if phase >= 2}
       <g in:fade={{ duration: 250 }} data-resample-out>
         <line x1={resampleOut1.x} y1={resampleOut1.y} x2={resampleOut1.x} y2={phone ? 140 : 210} stroke="var(--gen)" stroke-dasharray="3 4" opacity="0.7" />
-        <path d={`M${resamplePoints[0].x},${resamplePoints[0].y - 6} L${resamplePoints[0].x + 6},${resamplePoints[0].y} L${resamplePoints[0].x},${resamplePoints[0].y + 6} L${resamplePoints[0].x - 6},${resamplePoints[0].y} z`} fill="var(--gen)" />
         <path d={`M${resampleOut1.x},${resampleOut1.y - 6} L${resampleOut1.x + 6},${resampleOut1.y} L${resampleOut1.x},${resampleOut1.y + 6} L${resampleOut1.x - 6},${resampleOut1.y} z`} fill="var(--gen)" />
-        <text x={phone ? 18 : 80} y={phone ? 158 : 232} text-anchor={phone ? 'start' : 'middle'} class="detail amber">{t(`output 0 = ${resamplePoints[0].v.toFixed(2)}`, `输出 0 = ${resamplePoints[0].v.toFixed(2)}`)}</text>
         <text x={resampleOut1.x} y={phone ? 158 : 232} text-anchor="middle" class="detail amber">{t(`output 1 ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`, `输出 1 ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`)}</text>
       </g>
       {/if}
@@ -424,7 +422,7 @@
         {:else}
         <text x="40" y="390" class="label">{t('A 48,000-A-SECOND MIC', '每秒 48,000 个的麦克风')}</text>
         <text x="40" y="412" class="detail">{t(`${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}: output times coincide with every third input time`, `${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}：输出时间与每第三个输入时间重合`)}</text>
-        <text x="40" y="434" class="detail">{t('coinciding is not copying; the converter filters nearby inputs (not drawn)', '重合不等于复制；转换器把附近的输入过滤起来（图中不画）')}</text>
+        <text x="40" y="434" class="detail">{t('coinciding is not copying: each output still mixes the numbers around it', '重合不等于复制：每个输出仍由附近的数一起算出')}</text>
         {/if}
       </g>
       {/if}

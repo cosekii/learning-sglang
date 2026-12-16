@@ -19624,3 +19624,20 @@ build 137、transcript 双跑同 md5、mobile／deep-check／zh-check／readabil
 视觉评审负面部分保留：`#4` 保持 unrun，十二项回到 **22/24**（其余 11 项各 2，`#5` 颜色语义通过）。
 硬门按本树 URL 实跑：build 137、transcript 双跑同 md5 `555e9be5…`、mobile 三宽与 zh Step 2、`BOOK=voxt deep-check 3`、`BOOK=voxt zh-check`、`BOOK=voxt readability` 全过。
 已推 `origin/tutorials`；下一轮先补 `#4` 的图自身表达评审，再进入 Voxt-168。
+
+### 2026-12-15 21:20 d · Voxt-216（Step 2 不再把首个输出画成复制）
+
+- **起点与范围**：HEAD＝`4da2aa78`，工作树干净。review.md 04:10 固定 `8dc43929` 的 `microphone-to-voice-frames` Step 2 与相邻接缝 **12/12、23/24、1 内容洞、0 最终显示洞 scoped NO-GO**，新增 **Voxt-216（P1）**。本轮只修 Step 2 与 1→2／2→3 接缝，不扩其他步；`45f1e550` 已通过的 0.24375／0.75625 推导和 48,000 的 `coincide` 口径不改。
+- **洞在哪**：旧舞台把 **output 0** 画在第一个输入点上、值也取 `0.10`（= input 0），图画本身在演示“时间重合就复制这个数”，而同一屏 48,000 行写“coinciding is not copying”；读者只能信一句否定，图上给的却是反例。caption 又写 `sound ... stay the same`，把 16 kHz 重采样说成声音完全不变。两处都在 Stage 层，Step 2 与两条接缝共享。
+- **改了什么（教程源码）**：舞台只画落在两个输入之间的 `output 1 ≈ 0.35`，删掉 output 0 的菱形与标签；48,000 行改为 `coinciding is not copying: each output still mixes the numbers around it`／`重合不等于复制：每个输出仍由附近的数一起算出`（手机保留短句 `coinciding is not copying`／`重合不等于复制`）；caption 改为 `The helper makes 16,000 numbers a second, with the same speed and duration.`／`它算出每秒 16,000 个数，快慢和长短不变。`，不再说声音本身不变。双语 deep 增加“时间零点的第一个输出不画、直线在那里只取一个输入、真实滤波器不是这条直线”，符号表 `k`／`i` 的来源改为“图上画的输出 1”，一句话改为“大多落在输入之间”；aria 同步。没改公式、数值和 `coincide` 表述。
+- **机制证据**：`.bot/out/voxt167-resample.mjs`（已改断言：output 0 必须不存在，output 菱形 0→1）覆盖英中桌面 1440、中文 360／390／430、英文 390 × direct／previous，各存 early phase 0 与 final phase 4 图；断言 `input 0.20 < output 1 ≈ 0.35 < input 0.40`、方向行、三条推导链、乘积和、两条混合公式、新的“每个输出仍混合附近数”行、48,000 的 `coincide`／`重合` 与 `coinciding is not copying`／`重合不等于复制`，并拒绝 output 0 回潮；0.20／0.40 蓝、0.35 琥珀；文字不出 SVG、不重叠；手机 controls 底 **793–836 < 844**；最低可见字 10.5（桌面）／11（手机）CSS px。`NEGATIVE=1` 把 `output 1 ≈ 0.35` 改成 `0.20` 并把首条路径改成三角形，内容门与几何门都捕获；`report.json` 的 `fails` 为空。
+- **硬门（dev 4342，BOOK=voxt）**：`npm run build` **137 页**；`BOOK=voxt ONLY=3 node scripts/transcript.mjs http://localhost:4342/learning-sglang` 双跑同 md5 **`c3bd7d5b170bbe9565e9dfd358c51bb9`**、10 步 0 flag；`BOOK=voxt ONLY=3 node scripts/mobile.mjs …` 与 `BOOK=voxt ONLY=3 STEP=2 LANG=zh node scripts/mobile.mjs …` 均 **no layout breaks at 360, 390, 430 px**；`BOOK=voxt node scripts/deep-check.mjs 3` **ok（10 steps）**；`BASE=http://localhost:4342/learning-sglang BOOK=voxt ONLY=3 node scripts/zh-check.mjs` **ok／all clear**；`BOOK=voxt ONLY=3 STEP=2 node scripts/readability.mjs …` **0 mechanical problem**；`git diff --check` 通过。
+- **冷读（补充，不作儿童验收）**：qwen3 30b 文本读复述「用 44,100 的数重采样出每秒 16,000 个新数，快慢和长短不变」，并明确回答“没有矛盾”；它的“看不懂清单”把整屏术语都列出来，是逐项罗列，不按洞计数。真实儿童冷读、真实 Voxt／AVAudioConverter 滤波器未跑。
+- **#4 保持 unrun**：本模型无图像输入，PNG 未目检；`#4 图自己说话` 仍不记满分，也不写 24/24。可看代表图 `.bot/out/voxt216-shots/en-desktop.png`、`.bot/out/voxt216-shots/zh-390.png` 与审计图 `.bot/out/voxt167-resample/zh-390-direct-final.png`。
+- **本地看**：`http://localhost:4342/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=2`（本轮 dev server 收尾关闭）。
+- **未闭合／边界**：真实儿童冷读、真实模型与真实滤波器未跑；`#4` 待目视。下一单元取同书更老的合格开放 P1（先核对 Voxt-04 的更大 draft／split／merge／Final 范围是否仍开放）；P2 放到新步之后，每轮最多两个。下一 ID **Voxt-217**。
+
+**本轮总结（≤5 行）**：d 修 Voxt-216：Step 2 的 output 0 原先画在第一个输入点、值也等于它，图上演示了“重合＝复制”，与同屏“重合不等于复制”相反；caption 又把 16 kHz 说成声音完全不变。
+现只画落在两个输入之间的 output 1，48,000 行改成“每个输出仍混合附近的数”，caption 改成“快慢和长短不变”，双语 deep 补“时间零点的输出为何不画”，公式与数值不动。
+build 137、transcript 双跑同 md5 `c3bd7d5b…`、mobile 三宽与 zh Step 2、deep-check、zh-check、readability 全过；12 例审计 + 负控通过，0 出界 0 重叠，controls ≤836。
+本模型无图像输入，`#4` 仍 unrun；真实儿童与真实滤波器未跑。下一单元取同书更老的开放 P1。
