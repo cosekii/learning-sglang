@@ -95,20 +95,29 @@
   const LEAST_SEQUENCE_PHASE = leastSteps.length * 2 + 1;
   const LEAST_FINAL_PHASE = LEAST_SEQUENCE_PHASE + 1;
   const leastLockLine = (p: number) => {
-    const first = leastSteps[0], second = leastSteps[1];
+    const first = leastSteps[0], second = leastSteps[1], third = leastSteps[2], fourth = leastSteps[3];
     if (p === 0) return t('R1 + R2 arrive together · selector lock free', 'R1 + R2 同时到达 · selector lock 空闲');
     if (p === 1) return t(`R1 holds selector lock · R2 waits · read [${first.before.join(',')}]`, `R1 持有 selector lock · R2 等待 · 读取 [${first.before.join(',')}]`);
     if (p === 2) return t('R1 writes B +1 + recency, then releases', 'R1 写入 B +1 和顺序，然后释放锁');
     if (p === 3) return t(`R2 holds selector lock · fresh active [${second.before.join(',')}]`, `R2 持有 selector lock · 读取新计数 [${second.before.join(',')}]`);
     if (p === 4) return t('R2 writes C +1 + recency, then releases', 'R2 写入 C +1 和顺序，然后释放锁');
-    return t('R1: B +1 + order → unlock · R2 waits', 'R1：B +1 和顺序 → 释放 · R2 等待');
+    if (p === 5) return t(`R3 holds selector lock · read [${third.before.join(',')}]`, `R3 持有 selector lock · 读取 [${third.before.join(',')}]`);
+    if (p === 6) return t('R3 writes B +1 + recency, then releases', 'R3 写入 B +1 和顺序，然后释放锁');
+    if (p === 7) return t(`R4 holds selector lock · fresh active [${fourth.before.join(',')}]`, `R4 持有 selector lock · 读取新计数 [${fourth.before.join(',')}]`);
+    if (p === 8) return t('R4 writes C +1 + recency, then releases', 'R4 写入 C +1 和顺序，然后释放锁');
+    return t('R1 wrote B +1 + order, then released', 'R1 写入 B +1 和顺序后释放了锁');
   };
   const leastLockDetail = (p: number) => {
     if (p <= 2) return t('R2 cannot use R1’s old counts for its +1', 'R2 不能用 R1 的旧计数加一');
     if (p === 3) return t('R2 sees B = 1, not old B = 0', 'R2 看到 B = 1，不是旧的 B = 0');
     if (p === 4) return t('both +1 updates are now recorded', '两次加一现在都已写入');
-    return t('R2: fresh [2,1,0] → C +1 + order → unlock', 'R2：新计数 [2,1,0] → C +1 和顺序 → 释放');
+    if (p === 5) return t('R3 reads the counts written by R2', 'R3 读取 R2 写入后的计数');
+    if (p === 6) return t('R4 can enter after these writes', '这些写入完成后 R4 才能进入');
+    if (p === 7) return t('R4 sees B = 2 after R3’s write', 'R4 看到 R3 写入后的 B = 2');
+    if (p === 8) return t('all four +1 updates are now recorded', '四次加一现在都已写入');
+    return t('R2 then read [2,1,0], wrote C +1 + order, released', '随后 R2 读取 [2,1,0]，写入 C +1 和顺序后释放');
   };
+  const leastLockHeld = (p: number) => p >= 1 && p <= 7 && p % 2 === 1;
   const W = $derived(phone ? ([4, 5, 6].includes(step) ? 410 : 300) : 720);
   const H = $derived(phone ? [730, 750, 830, 1040, 420, 420, 420, 850, 880][step] : [600, 560, 600, 640, 570, 680, 560, 600, 650][step]);
 
@@ -323,10 +332,14 @@
       {:else if step === 5}
         <text x={phone ? 18 : 30} y={phone ? 26 : 30} class="title">{t(phone ? 'Least requests · active counts' : 'Least requests compares active work', 'least requests 比较活跃工作数')}</text>
         <text x={phone ? 18 : 30} y={phone ? 48 : 55} class="label">{t(phone ? 'active = selected and not finished' : 'active requests = selected work whose response has not finished', phone ? '活跃 = 已选择但还没结束' : 'active requests = 已选择但响应还没结束的工作')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 68 : 79} class="label">{t(phone ? 'selector lock = one at a time · blue = held + writes' : 'selector lock = one chooser at a time · blue = held lock + its writes', 'selector lock = 一次一个选择者 · 蓝 = 持锁与写入')}</text>
+        {#if phase >= 1 && phase <= 8}
+          <text x={phone ? 18 : 30} y={phone ? 68 : 79} class="label">{t(phone ? 'selector lock = one at a time · blue = held + writes' : 'selector lock = one chooser at a time · blue = held lock + its writes', 'selector lock = 一次一个选择者 · 蓝 = 持锁与写入')}</text>
+        {:else}
+          <text x={phone ? 18 : 30} y={phone ? 68 : 79} class="label">{t(phone ? 'selector lock = one at a time' : 'selector lock = one chooser at a time', 'selector lock = 一次一个选择者')}</text>
+        {/if}
         <text x={phone ? 18 : 50} y={phone ? 90 : 102} class="small" opacity={phase === 0 ? 1 : 0.45} style="transition: opacity 350ms">{phone ? t(`new: active [${leastSteps[0].before.join(',')}] · order ${orderText(leastSteps[0].recencyBefore)}`, `新例：活跃数 [${leastSteps[0].before.join(',')}] · 顺序 ${orderText(leastSteps[0].recencyBefore)}`) : t(`new example: recency = turn order ${orderText(leastSteps[0].recencyBefore)} · active [${leastSteps[0].before.join(',')}]`, `新例子：recency = 轮换顺序 ${orderText(leastSteps[0].recencyBefore)} · 活跃数 [${leastSteps[0].before.join(',')}]`)}</text>
         <g data-selector-lock data-lock-phase={phase}>
-          <rect x={phone ? 18 : 50} y={phone ? 100 : 116} width={phone ? 364 : 620} height={phone ? 44 : 52} rx="9" fill={phase >= 1 && phase <= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 && phase <= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 && phase <= 4 ? 2 : 1} style="transition: fill 250ms, stroke 250ms" />
+          <rect data-lock-accent={leastLockHeld(phase) ? 'held' : null} x={phone ? 18 : 50} y={phone ? 100 : 116} width={phone ? 364 : 620} height={phone ? 44 : 52} rx="9" fill={leastLockHeld(phase) ? 'var(--accent-soft)' : 'var(--bg)'} stroke={leastLockHeld(phase) ? 'var(--accent)' : 'var(--line)'} stroke-width={leastLockHeld(phase) ? 2 : 1} style="transition: fill 250ms, stroke 250ms" />
           <text x={phone ? 28 : 66} y={phone ? 118 : 138} class="small strong">{leastLockLine(phase)}</text>
           <text x={phone ? 28 : 66} y={phone ? 136 : 158} class="small">{leastLockDetail(phase)}</text>
         </g>
@@ -356,7 +369,7 @@
             <text x={phone ? 28 : 70} y={y + (phone ? 13 : 21)} class="small">R{i + 1}</text>
             {#if shown}
               {#each row.before as load, worker}
-                <text x={phone ? 88 + worker * 60 : 200 + worker * 100} y={y + (phone ? 13 : 21)} class="result" style={updated && worker === row.selected ? 'fill:var(--accent)' : ''}>{updated && worker === row.selected ? `${load}→${row.after[worker]}` : load}</text>
+                <text data-lock-write={updated && worker === row.selected ? 'count' : null} x={phone ? 88 + worker * 60 : 200 + worker * 100} y={y + (phone ? 13 : 21)} class="result" style={updated && worker === row.selected ? 'fill:var(--accent)' : ''}>{updated && worker === row.selected ? `${load}→${row.after[worker]}` : load}</text>
               {/each}
               <text x={phone ? 310 : 515} y={y + (phone ? 13 : 21)} class="result">{ROUTER_ROUND_ROBIN_WORKERS[row.selected]}</text>
               <text x={phone ? 28 : 200} y={y + (phone ? 30 : 41)} class="small">min = {row.minimum} · {tied} {row.tied.length > 1 ? t('tie', '并列') : t('only', '唯一最少')}</text>

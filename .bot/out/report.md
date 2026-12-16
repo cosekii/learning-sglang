@@ -1,3 +1,16 @@
+## lane k1 · 2026-12-16 · Omni-159 跟进：R3／R4 锁相位与逐相图例对象
+
+- **范围**：HEAD＝`29b3014c`，工作树干净。只改 Ch.15 Step 6 的锁横幅与逐相审计，重新生成 transcript、评分卡和本报告；Step 5／7、其他章和其他书保持原样。初轮 `29b3014c` 的 R1／R2 并发机制不改。
+- **相位修正**：phases 5／6 改为 R3 持锁读取 `[2,1,1]`，写 B +1 和 recency 后释放；phases 7／8 改为 R4 持锁读取 `[2,2,1]`，写 C +1 和 recency 后释放。只有 phases 9–10  recap R1／R2，并改为过去式 `R1 wrote…released` 与 `R2 then read…wrote…released`，删除终相的现在时 `R2 waits`。
+- **颜色与对象**：奇数选择相由蓝色锁框表示持锁；偶数更新相锁框变灰，蓝色计数保留本相写入。蓝色图例只在 phases 1–8 出现，phase 0 和 phases 9–10 只剩 `selector lock = one chooser at a time`。中英文桌面和手机共用这组条件。
+- **审计补强与结果**：`.bot/out/omni159-audit.mjs` 现在对全部 11 相分别断言 lock line／detail，检查 phases 5–8 不再出现 R1／R2 旧 recap，检查终相没有 `R2 waits`，并用 computed style 核对图例可见时有实际蓝色对象、持锁蓝框只出现在选择相。全部相位均保存 PNG。重跑主审计 **24 entries、176 stage states＋8 deep states、160 mechanism transitions、failures=[]**；接缝审计 **32 entries、64 stage states、failures=[]**，手机 controls 最大底边 **839.28125 < 844**，最低可见 SVG 字 **10.235 CSS px**。
+- **硬门**：build **137 页**；transcript 双跑同 SHA-256 `11cef89b4ceca7d777001441a4f294896bf91a448facb14a8693ae20fab85449`、9 steps、0 flags；全章 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Steps 5／6／7 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **边界**：代表图已重生成 `.bot/out/omni159-final-phone/s6-zh.png`，当前模型不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实 router／模型／GPU、辅助技术和全站回归未运行。Omni-159 保持开放待协调复审。4969 dev server 轮末关闭。
+
+**本轮总结（≤5 行）**：lane k1 修正 Omni-159 锁横幅：R3／R4 在 phases 5–8 各自由持锁、读取、写入到释放，R1／R2 只在 phases 9–10 用过去式 recap。
+蓝色图例只在 phases 1–8 出现，审计逐相核对 lock 文案和实际蓝色对象；主审计 176＋8、接缝 64 组状态均零失败。
+build 137、双跑 transcript 同 SHA、readability、deep／zh-check、英中 mobile 全过；截图 `.bot/out/omni159-final-phone/s6-zh.png`，PNG 目检和真实儿童冷读未跑。
+
 ## lane d · 2026-12-16 · Voxt-192：补上章末问题与下一章首句的接缝
 
 
