@@ -1241,11 +1241,11 @@ export const DELIVERY_DEFAULT_CAP_BYTES = 1024 * 1024 * 1024;
 export const DELIVERY_DEFAULT_CAP_SECONDS = DELIVERY_DEFAULT_CAP_BYTES / DELIVERY_AUDIO_BYTES_PER_SECOND;
 export const DELIVERY_DEFAULT_CAP_HOURS = DELIVERY_DEFAULT_CAP_SECONDS / 3600;
 
-// Only top-level binary payload values count; text and socket buffers do not.
+// Only top-level binary payload values count; text, nested values and socket buffers do not.
 export const DELIVERY_PAYLOAD_AUDIO_BYTES = 6;
 export const DELIVERY_PAYLOAD_TEXT_CHARS = 100;
-export const DELIVERY_OTHER_AUDIO_BYTES = 10;
-export const DELIVERY_PAYLOAD_TOTAL_BYTES = DELIVERY_PAYLOAD_AUDIO_BYTES + DELIVERY_OTHER_AUDIO_BYTES;
+export const DELIVERY_OTHER_BINARY_BYTES = 10;
+export const DELIVERY_PAYLOAD_TOTAL_BYTES = DELIVERY_PAYLOAD_AUDIO_BYTES + DELIVERY_OTHER_BINARY_BYTES;
 
 // Unit-test eviction examples use tiny byte counts and adjusted idle timestamps.
 export const DELIVERY_TEST_CAP_BYTES = 12;

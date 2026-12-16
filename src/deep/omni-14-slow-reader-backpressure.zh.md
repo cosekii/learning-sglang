@@ -44,40 +44,54 @@ $$
 
 ## 第 2 步 · 所有流共用一份消息字节总量
 
-> **一句话：** 同一个 API 进程把所有流的顶层 `bytes` 值放在一起限额，文字和 socket 缓冲不计入。
+> **一句话：** 同一个 API 进程合计所有流的顶层 `bytes` 值来限额，1 GiB 约装 3.1 小时合计未读内部声音。
 
 ### 图上是什么
 
 - `stream_delivery.max_total_backlog_bytes` 是这个进程允许所有流合计保留的最大消息字节数。默认 1 GiB，`none` 表示关闭上限。
-- 流 A 的消息带 6 B 声音和 100 个字符。蓝框是计入的二进制内容，灰字是不计入的文字，所以这路只记 6 B。
-- 流 B 带 10 B 声音。两路合计 `6 + 10 = 16 B`。
-- 1 GiB 约能装 3.1 小时的 coordinator internal 24 kHz float32 payload。HTTP 输出是 mono 16-bit，所以这不是 raw 交付时长。这个比较只帮助理解大小，不代表实际请求一定这么长。
+- 计数规则是 `COUNT = every top-level bytes value · key name irrelevant · nested values excluded`。手机缩成 `COUNT = top-level bytes · any key · nested excluded`，记录不变。蓝色是计入的二进制内容，灰色是不计入的值。
+- 流 A 有顶层的 `audio_waveform: 6 B`、100 个字符和 `nested.audio_waveform: 6 B`。只有顶层二进制值计入，所以三行合计 `6 + 0 + 0 = 6 B`。
+- 流 B 换一个键名 `other_binary`，值是 10 B。键名不影响计数，所以最终总量是 `6 + 0 + 0 + 10 = 16 B`。动画先计入 A，再加入 B，最后高亮共享总量。
+- 速率行展开 `96,000 B/s = 24,000 samples/s × 4 B/sample`。因此默认上限约能装 3.1 小时合计未读的 internal 24 kHz float32 声音。一路未读流约有 3.1 小时；N 路相等未读流每路约有 `3.1/N` 小时。这不是请求截止时间。HTTP 输出是 mono 16-bit，所以这不是 raw 交付时长。
 
 ### 公式
 
 $$
-T_{queue}=\sum_{s=1}^{N_{streams}}Q_{queue,s},\qquad H_{cap}=\frac{C_{cap}}{r_{audio}\times b_{sample}\times3600}
+T_{queue}=\sum_{s=1}^{N_{streams}}Q_{queue,s},\qquad R_{audio}=r_{audio}\times b_{sample}
+$$
+
+$$
+H_{cap}=\frac{C_{cap}}{R_{audio}\times3600},\qquad H_{equal}=\frac{H_{cap}}{N_{equal}}
 $$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---:|---|
 | $T_{queue}$ | 所有流合计的待读消息字节 | 16 B | 本步构造算例 |
 | $s$ | 流的编号，从 1 到 $N_{streams}$ | 1 或 2 | 本步 |
-| $N_{streams}$ | 流数 | 2 | 本步 |
-| $Q_{queue,s}$ | 第 $s$ 路流的待读消息字节 | 6 B 或 10 B | 本步构造算例 |
-| $H_{cap}$ | 默认上限对应的声音小时数 | 约 3.1 小时 | 本步 |
+| $N_{streams}$ | 字节算例的流数 | 2 | 本步 |
+| $Q_{queue,s}$ | 第 $s$ 路流计入的消息字节 | 6 B 或 10 B | 本步构造算例 |
+| $R_{audio}$ | 内部声音每秒的字节数 | 96,000 B/s | 第 1 步 |
+| $H_{cap}$ | 默认上限对应的合计声音小时数 | 约 3.1 小时 | 本步 |
 | $C_{cap}$ | 默认共享上限 | 1,073,741,824 B | 配置默认值 |
 | $r_{audio},b_{sample}$ | 每秒采样数和每样本字节数 | 24,000、4 B | 第 1 步 |
+| $N_{equal}$ | 另一个平分比较里的相等未读流数 | $N_{equal}\geq1$ | 构造比较 |
+| $H_{equal}$ | 每路相等流可分到的声音小时数 | 约 $3.1/N_{equal}$ 小时 | 本步 |
 
-求和把每一路流的待读消息字节加在一起。「顶层」指直接放在消息里的值，不是再包进另一层的嵌套值。实现只累加消息内容顶层的 `bytes` 值；其他二进制内容也算，不检查键名是不是声音。
+「顶层」指直接放在消息里的值，不是再包进另一层的嵌套值。实现只累加消息内容顶层的 `bytes` 值；其他二进制内容也算，不检查键名是不是声音。
 
 ### 代入图上的数
 
 $$
-T_{queue}=6+10=16\ \text{B},\qquad H_{cap}=\frac{1{,}073{,}741{,}824}{24{,}000\times4\times3600}\approx3.1\ \text{小时}
+R_{audio}=24{,}000\times4=96{,}000\ \text{B/s},\qquad T_{queue}=6+0+0+10=16\ \text{B}
 $$
 
-这不是进程总内存测量。socket 缓冲是已经交给操作系统或 HTTP runtime 的字节；它们也在等客户端，但不属于这份 coordinator 账本。另一个 API 进程有自己的上限。
+$$
+H_{cap}=\frac{1{,}073{,}741{,}824}{96{,}000\times3600}\approx3.1\ \text{小时},\qquad H_{equal}\approx\frac{3.1}{N_{equal}}\ \text{小时}
+$$
+
+另一个平分比较取 $N_{equal}=2$，每路约为 1.55 小时。它不把不等的 6 B 和 10 B 两路当成平分算例。没有流时，排队总量是 0 B，不存在每路份额；公式要求 $N_{equal}\geq1$。
+
+这不是进程总内存测量。socket 缓冲是已经交给操作系统或 HTTP runtime 的字节；它们也在等客户端，但不属于这份 coordinator 账本。另一个 API 进程有自己的上限。3.1 小时只表示合计容量，不是请求截止时间。
 
 ### 边界与出处
 

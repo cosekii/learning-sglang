@@ -1,3 +1,19 @@
+## lane k1 · 2026-12-16 · Omni-173：Ch.14 Step 2 的字节口径与合计容量
+
+- **起点与范围**：HEAD＝`dd3dfa16`，工作树干净。开放 Omni P0 均已关闭或 STALE；按上一轮的逐项选单核对取下一合格 P1 **Omni-173**。只改 Ch.14 Step 2、对应双语 deep／出处、共享定向审计、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **字节规则与动画**：桌面写出 `COUNT = every top-level bytes value · key name irrelevant · nested values excluded`，手机用同义短句。流 A 的顶层 6 B 计入，100 个字符和嵌套 6 B 都计 0；流 B 的 `other_binary: 10 B` 证明键名无关。同一总量依次形成 `0 B → 6 B → 16 B`，末相保留全部输入并高亮 `6 + 0 + 0 + 10 = 16 B`。
+- **容量边界**：台上展开 `96,000 B/s = 24,000 samples/s × 4 B/sample`，再推出 1 GiB ≈ 3.1 h。3.1 小时只指 aggregate unread internal audio：一路未读流约 3.1 小时，N 路相等流每路约 `3.1/N` 小时，不是请求截止时间。双语 deep 给出独立的 N=2 平分例和 N=0 边界，不把 6 B／10 B 的不等流当成平分例。
+- **基线与终态**：`report-before.json` 为 **300 failures**，包括缺失规则、嵌套例、速率展开和手机纵向断裂。`report-after-final.json` 为 **18 stage entries、66 stage states（含 reduced）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。负控 `report-negative.json` 检出 **12 failures**。最低桌面／手机字 **10.32625／10.760416666666666 CSS px**，手机 controls 最大底边 **814.40625 < 844**。
+- **独立冷审**：general reviewer scoped **GO**，Step 2 为 **易读 12/12、原十二项 24/24、内容洞 0、DOM／几何显示洞 0**。R1：「一个服务程序只数消息顶层的二进制字节，文字和嵌套值不数；这些流共用约 3.1 小时未读声音的空间。」最差两条为 R3 与 #2，均 2/2。finding 保持开放，真实儿童冷读未运行。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `0804176098f2e64ef038ca8a50a80d5aa7245cb5024cae51f94595dd0e03b9b4`、8 steps、0 flags；readability 8 steps、0 mechanical problems；deep-check 8 steps；zh-check all clear；英中本章 mobile 与 Step 2 中文字号门均 no layout breaks；`git diff --check` 通过。原 Omni-172 审计回归为 **46 entries、166 stage states、24 deep states、`failures=[]`**。
+- **证据边界**：代表图 `.bot/out/omni173-byte-cap/after-final-s2-zh-390-direct-p3.png`。当前模型不能读取 PNG，未目检或声称视觉通过。外部 pinned source checkout 的独立复核、真实儿童冷读、真实连接、模型、GPU、辅助技术和全站回归未运行。检查使用本树 4969 dev server，轮末关闭。下一合格 P1 为 **Omni-174**，P2 不插队。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-173 作者返工，Ch.14 Step 2 展开顶层 bytes 规则、6＋0＋0＋10 算例、96,000 B/s 来源和 3.1/N 小时合计容量边界。
+general reviewer scoped GO，Step 2 为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 Omni-174。
+基线 300 failures 降为 0，负控检出 12；build 138、transcript 双跑同 SHA、readability／deep／zh-check／英中 mobile 全过。
+截图 `.bot/out/omni173-byte-cap/after-final-s2-zh-390-direct-p3.png`；PNG 目检、外部源码独立复核和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/14-slow-reader-backpressure/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-172 跟进：卡片容器、手机色块与阶段内边界
 
 - **范围**：HEAD＝`56696b37`，工作树干净。只修用户指出的四项：桌面嵌套卡文字出框、手机色块缺失、Steps 3／5 缺 API 进程位置和交付边界、报告评分细节。另核对选单顺序，不改其他章、其他书或 `.bot/memory/`。

@@ -44,40 +44,54 @@ The next step puts one shared byte cap on all waiting payloads in this API proce
 
 ## Step 2 · All streams share one payload-byte total
 
-> **In one line:** One API process caps all top-level `bytes` payload values together, excluding text and socket buffers.
+> **In one line:** One API process caps every top-level `bytes` value together; 1 GiB holds about 3.1 hours of aggregate unread internal audio.
 
 ### On the stage
 
 - `stream_delivery.max_total_backlog_bytes` is the most queued payload bytes all streams in this process may hold together. Its default is 1 GiB; `none` disables the cap.
-- Stream A carries 6 B of audio and 100 text characters. Blue marks counted binary payload and grey marks excluded text, so this stream contributes 6 B.
-- Stream B carries 10 B of audio. Together they hold `6 + 10 = 16 B`.
-- The default cap corresponds to about 3.1 hours of the coordinator's internal 24 kHz float32 payload. HTTP output is mono 16-bit, so this is not a raw-delivery duration. The comparison conveys size only; it does not predict request length.
+- The counting rule is `COUNT = every top-level bytes value · key name irrelevant · nested values excluded`. Phones shorten this to `COUNT = top-level bytes · any key · nested excluded` without changing the records. Blue marks counted binary payloads and grey marks excluded values.
+- Stream A has a direct `audio_waveform: 6 B`, 100 text characters and `nested.audio_waveform: 6 B`. Only the direct binary value counts, so the three rows contribute `6 + 0 + 0 = 6 B`.
+- Stream B uses the different key `other_binary` for 10 B. Its key name does not matter, so the final total is `6 + 0 + 0 + 10 = 16 B`. The animation counts A first, then adds B, then highlights the shared total.
+- The rate line derives `96,000 B/s = 24,000 samples/s × 4 B/sample`. The default cap therefore corresponds to about 3.1 hours of aggregate unread internal 24 kHz float32 audio. One unread stream has about 3.1 hours available; N equal unread streams have about `3.1/N` hours each. This is not a request deadline. HTTP output is mono 16-bit, so this is not a raw-delivery duration.
 
 ### Formula
 
 $$
-T_{queue}=\sum_{s=1}^{N_{streams}}Q_{queue,s},\qquad H_{cap}=\frac{C_{cap}}{r_{audio}\times b_{sample}\times3600}
+T_{queue}=\sum_{s=1}^{N_{streams}}Q_{queue,s},\qquad R_{audio}=r_{audio}\times b_{sample}
+$$
+
+$$
+H_{cap}=\frac{C_{cap}}{R_{audio}\times3600},\qquad H_{equal}=\frac{H_{cap}}{N_{equal}}
 $$
 
 | Symbol | Meaning | Size | Source |
 |---|---|---:|---|
 | $T_{queue}$ | Total queued payload bytes | 16 B | Constructed example |
 | $s$ | Stream index from 1 to $N_{streams}$ | 1 or 2 | This step |
-| $N_{streams}$ | Stream count | 2 | This step |
-| $Q_{queue,s}$ | Queued payload bytes in stream $s$ | 6 B or 10 B | Constructed example |
-| $H_{cap}$ | Default cap as audio hours | About 3.1 h | This step |
+| $N_{streams}$ | Stream count in the byte example | 2 | This step |
+| $Q_{queue,s}$ | Counted payload bytes in stream $s$ | 6 B or 10 B | Constructed example |
+| $R_{audio}$ | Internal audio bytes per second | 96,000 B/s | Step 1 |
+| $H_{cap}$ | Default cap as aggregate audio hours | About 3.1 h | This step |
 | $C_{cap}$ | Default shared cap | 1,073,741,824 B | Config default |
 | $r_{audio},b_{sample}$ | Sample rate and bytes per sample | 24,000 and 4 B | Step 1 |
+| $N_{equal}$ | Equal unread streams in a separate share comparison | $N_{equal}\geq1$ | Constructed comparison |
+| $H_{equal}$ | Audio hours available to each equal stream | About $3.1/N_{equal}$ h | This step |
 
-The sum adds each stream's queued payload bytes. “Top-level” means directly inside the message, not inside a nested value. The implementation sums every top-level `bytes` value, including non-audio binary payloads; it does not check for an audio key.
+“Top-level” means directly inside the message, not inside a nested value. The implementation sums every top-level `bytes` value, including non-audio binary payloads; it does not check for an audio key.
 
 ### The numbers on the stage
 
 $$
-T_{queue}=6+10=16\ \text{B},\qquad H_{cap}=\frac{1{,}073{,}741{,}824}{24{,}000\times4\times3600}\approx3.1\ \text{hours}
+R_{audio}=24{,}000\times4=96{,}000\ \text{B/s},\qquad T_{queue}=6+0+0+10=16\ \text{B}
 $$
 
-This is not a total-process-memory measurement. Socket buffers contain bytes already handed to the operating system or HTTP runtime; those bytes also wait for the client but do not belong to this coordinator ledger. Another API process has its own cap.
+$$
+H_{cap}=\frac{1{,}073{,}741{,}824}{96{,}000\times3600}\approx3.1\ \text{hours},\qquad H_{equal}\approx\frac{3.1}{N_{equal}}\ \text{hours}
+$$
+
+A separate equal-share comparison with $N_{equal}=2$ gives about 1.55 hours per stream. It does not reuse the unequal 6 B and 10 B streams as an equal-share example. With no streams, the queued total is 0 B and a per-stream share has no meaning; the formula requires $N_{equal}\geq1$.
+
+This is not a total-process-memory measurement. Socket buffers contain bytes already handed to the operating system or HTTP runtime; those bytes also wait for the client but do not belong to this coordinator ledger. Another API process has its own cap. The 3.1-hour comparison conveys aggregate capacity only; it is not a request deadline.
 
 ### Boundary and sources
 

@@ -17,7 +17,7 @@
     DELIVERY_DEFAULT_CAP_HOURS,
     DELIVERY_PAYLOAD_AUDIO_BYTES,
     DELIVERY_PAYLOAD_TEXT_CHARS,
-    DELIVERY_OTHER_AUDIO_BYTES,
+    DELIVERY_OTHER_BINARY_BYTES,
     DELIVERY_TEST_CAP_BYTES,
     DELIVERY_IDLE_CASE_STREAMS,
     DELIVERY_IDLE_TRIGGER_BYTES,
@@ -47,8 +47,8 @@
     caption: 'Playback-speed reads can lag faster generation. Six unread seconds leave 576,000 bytes in the API process\'s coordinator queue.',
     captionZh: '读者按播放速度取声音，生成可以更快。6 秒未读声音有 576,000 字节，留在 API 进程内的 coordinator 队列。',
   }, {
-    caption: 'One API process shares one byte cap across its streams. It counts binary data directly inside each message, not text characters.',
-    captionZh: '一个 API 进程里的多路流共用一个字节上限。只数消息里直接放置的二进制数据，不数字符。',
+    caption: 'One API process adds every stream\'s top-level bytes. Its 1 GiB cap holds about 3.1 hours of unread internal audio.',
+    captionZh: '一个 API 进程合计各流顶层 bytes。1 GiB 约装 3.1 小时未读内部声音。',
   }, {
     caption: 'A queue read resets the idle clock. A new generated chunk does not.',
     captionZh: '读者取走一条消息，空闲钟就归零。新生成的 chunk 不会归零。',
@@ -83,7 +83,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [290, 900, 290, 850, 260, 800, 850, 1020][step] : [560, 680, 620, 660, 680, 610, 640, 656][step]);
+  const H = $derived(phone ? [290, 270, 290, 850, 260, 800, 850, 1020][step] : [560, 700, 620, 660, 680, 610, 640, 656][step]);
   const bytes = (n: number) => n.toLocaleString('en-US');
   const desktopSmall: (number | null)[] = [12, 14, 13, 13.5, 14, 12.5, 13.5, 13];
   const desktopFont = (base: number) => `${desktopSmall[step] ?? base}px`;
@@ -200,41 +200,78 @@
         {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Socket buffer = bytes already given to the OS or HTTP runtime, outside this ledger.', 'socket 缓冲是交给操作系统或 HTTP runtime 的字节，不计入。')}</text>{/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed · socket excluded · Ch. 8 Step 3' : 'Constructed example · playback timing: Ch. 8 Step 3.', '构造算例 · socket 不计入 · 第 8 章第 3 步')}</text>
       {:else if step === 1}
-        <text x={phone ? 15 : 20} y="26" class="rowlabel">{t('ONE API PROCESS, ONE SHARED BYTE CAP', '一个 API 进程，一个共享字节上限')}</text>
-        <text x={phone ? 15 : 20} y="52" class="tag">{phone ? t('cap = total queued message-byte limit', '上限 = 所有流的消息字节总量限制') : t('cap = the most binary data queued by all streams', '上限 = 所有流合计最多能保留的二进制数据')}</text>
-        <text x={phone ? 15 : 20} y="76" class="tag">{t('blue = counted binary data · grey = not counted', '蓝 = 计入的二进制数据 · 灰 = 不计入')}</text>
-        <rect x={phone ? 15 : 70} y="102" width={phone ? 270 : 580} height="132" rx="11" fill="var(--bg)" stroke="var(--line)" />
-        <text x={W / 2} y="132" text-anchor="middle" class="mono">stream_delivery.max_total_backlog_bytes</text>
-        <text x={W / 2} y="164" text-anchor="middle" class="result">1 GiB = {bytes(DELIVERY_DEFAULT_CAP_BYTES)} B</text>
-        <text x={W / 2} y="194" text-anchor="middle" class="tag">{t('per API process', '每个 API 进程')} · none = {t('cap off', '关闭上限')}</text>
-        <text x={W / 2} y="219" text-anchor="middle" class="tag">{phone ? `1 GiB ÷ ${bytes(DELIVERY_AUDIO_BYTES_PER_SECOND)} B/s ÷ 3,600 s/h ≈ ${DELIVERY_DEFAULT_CAP_HOURS.toFixed(1)} h` : `${bytes(DELIVERY_DEFAULT_CAP_BYTES)} B ÷ ${bytes(DELIVERY_AUDIO_BYTES_PER_SECOND)} B/s ÷ 3,600 s/h ≈ ${DELIVERY_DEFAULT_CAP_HOURS.toFixed(1)} h`}</text>
-        <text x={W / 2} y="246" text-anchor="middle" class="tag">{t('internal 24 kHz float32 · HTTP output: mono 16-bit', 'internal 24 kHz float32 · HTTP 输出：mono 16-bit')}</text>
-        {#each phone ? [
-          { x: 15, y: 266, w: 270, name: 'STREAM A', audio: DELIVERY_PAYLOAD_AUDIO_BYTES, text: true },
-          { x: 15, y: 472, w: 270, name: 'STREAM B', audio: DELIVERY_OTHER_AUDIO_BYTES, text: false },
-        ] : [
-          { x: 40, y: 266, w: 300, name: 'STREAM A', audio: DELIVERY_PAYLOAD_AUDIO_BYTES, text: true },
-          { x: 380, y: 266, w: 300, name: 'STREAM B', audio: DELIVERY_OTHER_AUDIO_BYTES, text: false },
-        ] as card, cardIndex}
-          <rect x={card.x} y={card.y} width={card.w} height="174" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x={card.x + 16} y={card.y + 28} class="tag strong">{card.name}</text>
-          <rect x={card.x + 16} y={card.y + 45} width={card.w - 32} height="42" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase > cardIndex ? 1 : 0.2} style="transition: opacity 400ms" />
-          <text x={card.x + 28} y={card.y + 72} class="mono" opacity={phase > cardIndex ? 1 : 0.35} style="transition: opacity 400ms">audio_waveform: {card.audio} B</text>
-          {#if card.text}
-            <text x={card.x + 20} y={card.y + 115} class="tag" fill="var(--muted)">text: {DELIVERY_PAYLOAD_TEXT_CHARS} {t('characters', '个字符')}</text>
-          {/if}
-          <text x={card.x + 20} y={card.y + 151} class="result" opacity={phase > cardIndex ? 1 : 0} style="transition: opacity 300ms">{t('COUNT', '计入')} = {card.audio} B</text>
-        {/each}
-        {@const totalY = phone ? 686 : 474}
         {@const countedA = phase >= 1 ? DELIVERY_PAYLOAD_AUDIO_BYTES : 0}
-        {@const countedB = phase >= 2 ? DELIVERY_OTHER_AUDIO_BYTES : 0}
-        <rect x={phone ? 15 : 170} y={totalY} width={phone ? 270 : 380} height="72" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width={phase >= 3 ? 3 : 1} opacity={phase >= 1 ? 1 : 0.25} style="transition: opacity 300ms, stroke-width 300ms" />
-        <text x={W / 2} y={totalY + 29} text-anchor="middle" class="tag strong" opacity={phase >= 1 ? 1 : 0.25}>{t('SHARED MESSAGE-BYTE TOTAL', '共享消息字节总量')}</text>
-        <text x={W / 2} y={totalY + 56} text-anchor="middle" class="result" opacity={phase >= 1 ? 1 : 0}>{countedA} + {countedB} = {countedA + countedB} B</text>
-        <text x={W / 2} y={totalY + 96} text-anchor="middle" class="tag">{t('Text is not counted.', '文字不计入。')}</text>
-        <text x={W / 2} y={totalY + 120} text-anchor="middle" class="tag">{t(phone ? 'Socket buffer = bytes given to OS / HTTP runtime, excluded.' : 'Socket buffer = bytes already given to the OS or HTTP runtime, outside this ledger.', 'socket 缓冲是交给操作系统或 HTTP runtime 的字节，不计入。')}</text>
-        <text x={W / 2} y={totalY + (phone ? 160 : 151)} text-anchor="middle" class="rowlabel">{t('Over the cap, which stream fails?', '超过上限后，哪一路流失败？')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed payloads. Another API process has its own cap.', '构造的消息内容。另一个 API 进程有自己的上限。')}</text>
+        {@const countedB = phase >= 2 ? DELIVERY_OTHER_BINARY_BYTES : 0}
+        {#if !phone}
+          <text x="20" y="26" class="rowlabel">{t('ONE API PROCESS, ONE SHARED BYTE CAP', '一个 API 进程，一个共享字节上限')}</text>
+          <text x="20" y="52" class="tag">{t('cap = the most binary data queued by all streams', '上限 = 所有流合计最多能保留的二进制数据')}</text>
+          <text x="20" y="76" class="tag">{t('blue = counted binary data · grey = not counted', '蓝 = 计入的二进制数据 · 灰 = 不计入')}</text>
+          <text x="20" y="100" class="mono">COUNT = every top-level bytes value · key name irrelevant · nested values excluded</text>
+          <rect x="70" y="112" width="580" height="226" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y="138" text-anchor="middle" class="mono">stream_delivery.max_total_backlog_bytes</text>
+          <text x={W / 2} y="168" text-anchor="middle" class="result">1 GiB = {bytes(DELIVERY_DEFAULT_CAP_BYTES)} B</text>
+          <text x={W / 2} y="194" text-anchor="middle" class="tag">{t('per API process', '每个 API 进程')} · none = {t('cap off', '关闭上限')}</text>
+          <text x={W / 2} y="220" text-anchor="middle" class="tag">{bytes(DELIVERY_AUDIO_BYTES_PER_SECOND)} B/s = {bytes(DELIVERY_AUDIO_SAMPLE_RATE)} samples/s × {DELIVERY_AUDIO_BYTES_PER_SAMPLE} B/sample</text>
+          <text x={W / 2} y="246" text-anchor="middle" class="tag">{bytes(DELIVERY_DEFAULT_CAP_BYTES)} B ÷ {bytes(DELIVERY_AUDIO_BYTES_PER_SECOND)} B/s ÷ 3,600 s/h ≈ {DELIVERY_DEFAULT_CAP_HOURS.toFixed(1)} h</text>
+          <text x={W / 2} y="272" text-anchor="middle" class="tag">{t('aggregate unread internal audio · not a request deadline', '合计未读内部声音 · 不是请求截止时间')}</text>
+          <text x={W / 2} y="298" text-anchor="middle" class="tag">1 {t('unread stream', '路未读流')} ≈ {DELIVERY_DEFAULT_CAP_HOURS.toFixed(1)} h · N {t('equal streams', '路相等流')} ≈ {DELIVERY_DEFAULT_CAP_HOURS.toFixed(1)}/N h {t('each', '每路')}</text>
+          <text x={W / 2} y="324" text-anchor="middle" class="tag">{t('internal 24 kHz float32 · HTTP output: mono 16-bit', 'internal 24 kHz float32 · HTTP 输出：mono 16-bit')}</text>
+        {/if}
+        {#if phone}
+          <text x={W / 2} y="12" text-anchor="middle" class="mono">stream_delivery.max_total_backlog_bytes</text>
+          <text x={W / 2} y="28" text-anchor="middle" class="tag strong">1 GiB · {t('per API process', '每个 API 进程')} · none = {t('cap off', '关闭上限')}</text>
+          <rect x="15" y="34" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" data-legend-counted />
+          <text x="28" y="42" class="tag">{t('counted', '计入')}</text>
+          <rect x="86" y="34" width="8" height="8" rx="2" fill="var(--bg)" stroke="var(--faint)" data-legend-excluded />
+          <text x="99" y="42" class="tag">{t('not counted', '不计入')}</text>
+          <text x="15" y="60" class="tag">COUNT = top-level bytes · any key · nested excluded</text>
+          <rect x="15" y="70" width="270" height="80" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y="84" text-anchor="middle" class="tag">{bytes(DELIVERY_AUDIO_BYTES_PER_SECOND)} B/s = {bytes(DELIVERY_AUDIO_SAMPLE_RATE)} samples/s × {DELIVERY_AUDIO_BYTES_PER_SAMPLE} B/sample</text>
+          <text x={W / 2} y="100" text-anchor="middle" class="tag">{bytes(DELIVERY_DEFAULT_CAP_BYTES)} B ÷ {bytes(DELIVERY_AUDIO_BYTES_PER_SECOND)} B/s ÷ 3,600 s/h ≈ {DELIVERY_DEFAULT_CAP_HOURS.toFixed(1)} h</text>
+          <text x={W / 2} y="116" text-anchor="middle" class="tag">{t('aggregate unread internal audio · not a request deadline', '合计未读内部声音 · 不是请求截止时间')}</text>
+          <text x={W / 2} y="132" text-anchor="middle" class="tag">1 {t('unread stream', '路未读流')} ≈ {DELIVERY_DEFAULT_CAP_HOURS.toFixed(1)} h · N {t('equal streams', '路相等流')} ≈ {DELIVERY_DEFAULT_CAP_HOURS.toFixed(1)}/N h {t('each', '每路')}</text>
+          <text x={W / 2} y="146" text-anchor="middle" class="tag">{t('internal float32 · HTTP: mono 16-bit · socket excluded', 'internal float32 · HTTP：mono 16-bit · socket 不计入')}</text>
+          <g data-card>
+            <rect x="15" y="154" width="270" height="48" rx="8" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="24" y="166" class="tag" opacity={phase >= 1 ? 1 : 0.3}>A · audio_waveform: {DELIVERY_PAYLOAD_AUDIO_BYTES} B → COUNT {countedA} B</text>
+            <text x="24" y="182" class="tag" fill="var(--muted)">text: {DELIVERY_PAYLOAD_TEXT_CHARS} {t('characters', '个字符')} → 0 B</text>
+            <text x="24" y="198" class="tag" fill="var(--muted)">nested.audio_waveform: {DELIVERY_PAYLOAD_AUDIO_BYTES} B → 0 B</text>
+          </g>
+          <g data-card>
+            <rect x="15" y="206" width="270" height="20" rx="6" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="24" y="220" class="tag" opacity={phase >= 2 ? 1 : 0.3}>B · other_binary: {DELIVERY_OTHER_BINARY_BYTES} B → COUNT {countedB} B</text>
+          </g>
+          <g data-card>
+            <rect x="15" y="230" width="270" height="22" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width={phase >= 3 ? 3 : 1} />
+            <text x={W / 2} y="246" text-anchor="middle" class="tag strong">{countedA} + 0 + 0 + {countedB} = {countedA + countedB} B · {t('constructed', '构造')}</text>
+          </g>
+          <text x={W / 2} y="266" text-anchor="middle" class="rowlabel">{t('Over the cap, which stream fails?', '超过上限后，哪一路流失败？')}</text>
+        {:else}
+          <g data-card>
+            <rect x="40" y="354" width="300" height="150" rx="11" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="56" y="378" class="tag strong">STREAM A</text>
+            <rect x="56" y="390" width="268" height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 1 ? 1 : 0.2} style="transition: opacity 400ms" />
+            <text x="66" y="412" class="tag">audio_waveform: {DELIVERY_PAYLOAD_AUDIO_BYTES} B → COUNT {countedA} B</text>
+            <text x="56" y="448" class="tag" fill="var(--muted)">text: {DELIVERY_PAYLOAD_TEXT_CHARS} characters → 0 B</text>
+            <text x="56" y="478" class="tag" fill="var(--muted)">nested.audio_waveform: {DELIVERY_PAYLOAD_AUDIO_BYTES} B → 0 B</text>
+          </g>
+          <g data-card>
+            <rect x="380" y="354" width="300" height="150" rx="11" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="396" y="378" class="tag strong">STREAM B</text>
+            <rect x="396" y="390" width="268" height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 2 ? 1 : 0.2} style="transition: opacity 400ms" />
+            <text x="406" y="412" class="tag">other_binary: {DELIVERY_OTHER_BINARY_BYTES} B → COUNT {countedB} B</text>
+            <text x="396" y="448" class="tag">{t('The key need not name audio.', '键名不必是声音。')}</text>
+            <text x="396" y="478" class="tag">{t('Its top-level bytes still count.', '顶层 bytes 仍然计入。')}</text>
+          </g>
+          <g data-card>
+            <rect x="170" y="520" width="380" height="72" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width={phase >= 3 ? 3 : 1} style="transition: stroke-width 300ms" />
+            <text x={W / 2} y="549" text-anchor="middle" class="tag strong">{t('SHARED MESSAGE-BYTE TOTAL', '共享消息字节总量')}</text>
+            <text x={W / 2} y="577" text-anchor="middle" class="result">{countedA} + 0 + 0 + {countedB} = {countedA + countedB} B</text>
+          </g>
+          <text x={W / 2} y="620" text-anchor="middle" class="tag">{t('Socket buffer = bytes already given to the OS or HTTP runtime, outside this ledger.', 'socket 缓冲是交给操作系统或 HTTP runtime 的字节，不计入。')}</text>
+          <text x={W / 2} y="656" text-anchor="middle" class="rowlabel">{t('Over the cap, which stream fails?', '超过上限后，哪一路流失败？')}</text>
+        {/if}
+        {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed payloads. Another API process has its own cap.', '构造的消息内容。另一个 API 进程有自己的上限。')}</text>{/if}
       {:else if step === 2}
         <text x={phone ? 15 : 20} y={phone ? 20 : 26} class="rowlabel">{t('READING RESETS THE IDLE CLOCK', '读取会把空闲钟归零')}</text>
         <text x={phone ? 15 : 20} y={phone ? 44 : 52} class="tag">{t('reader idle time = now − the last queue read', '读取空闲时间 = 现在 − 上次从队列读取的时刻')}</text>

@@ -6,7 +6,8 @@ const LABEL = process.env.LABEL || 'after';
 const QUICK = process.env.QUICK === '1';
 const NEGATIVE = process.env.NEGATIVE === '1';
 const STEPS = (process.env.STEPS || '1,3,5').split(',').map(Number);
-const OUT = new URL('../.bot/out/omni172-delivery-chain/', import.meta.url).pathname;
+const FINDING = process.env.FINDING || 'Omni-172';
+const OUT = process.env.AUDIT_OUT || new URL('../.bot/out/omni172-delivery-chain/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -78,6 +79,8 @@ const stateExpression = `(() => {
     cardCount: svg.querySelectorAll('g[data-card]').length,
     legendWaiting: !!svg.querySelector('[data-legend-waiting]'),
     legendRead: !!svg.querySelector('[data-legend-read]'),
+    legendCounted: !!svg.querySelector('[data-legend-counted]'),
+    legendExcluded: !!svg.querySelector('[data-legend-excluded]'),
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     svgHeight: sr.height,
@@ -93,6 +96,14 @@ new Function(stateExpression);
 function requiredContent(step, lang, width) {
   const phone = width < 600;
   const common = ['Coordinator.stream(): queue.get()', 'HTTP', 'socket'];
+  if (step === 2) return [
+    '96,000 B/s = 24,000 samples/s × 4 B/sample',
+    'audio_waveform: 6 B', 'text: 100', 'nested.audio_waveform: 6 B', 'other_binary: 10 B',
+    '6 + 0 + 0 + 10 = 16 B', '3.1/N h', 'mono 16-bit',
+    phone ? 'COUNT = top-level bytes · any key · nested excluded' : 'COUNT = every top-level bytes value · key name irrelevant · nested values excluded',
+    lang === 'zh' ? '合计未读内部声音' : 'aggregate unread internal audio',
+    lang === 'zh' ? '不是请求截止时间' : 'not a request deadline',
+  ];
   if (lang === 'zh') {
     if (step === 1) return [...common, 'coordinator 队列', 'API 进程', '客户端', '6 秒', '4 秒', '计入', '不计入', '交付不等于播放', ...(phone ? ['等待', '已读'] : [])];
     if (step === 3) return [...common, 'API 进程', '客户端', '交付不等于播放', '读者取走 4 B', '生成器新增 4 B', 'idle = 0 s', 'idle = 2 s', ...(phone ? ['排队声音', '8 B'] : [])];
@@ -107,6 +118,14 @@ function checkPhase(step, scope, state) {
   if (step === 1) {
     if (state.phase === 0 && (!state.visibleText.includes('10 s') || state.visibleText.includes('4 s of audio taken') || state.visibleText.includes('取走 4 秒声音'))) fail(scope, 'Step 1 starts after the read');
     if (state.phase >= 1 && (!state.visibleText.includes('6 s') && !state.visibleText.includes('6 秒'))) fail(scope, 'Step 1 lost the six-second queue');
+  }
+  if (step === 2) {
+    if (state.phase === 0 && !state.visibleText.includes('0 + 0 + 0 + 0 = 0 B')) fail(scope, 'byte total does not start at zero');
+    if (state.phase === 1 && !state.visibleText.includes('6 + 0 + 0 + 0 = 6 B')) fail(scope, 'top-level audio was not counted alone');
+    if (state.phase >= 1 && !state.visibleText.includes('text: 100')) fail(scope, 'excluded text example missing');
+    if (state.phase >= 1 && !state.visibleText.includes('nested.audio_waveform: 6 B')) fail(scope, 'excluded nested example missing');
+    if (state.phase === 2 && !state.visibleText.includes('6 + 0 + 0 + 10 = 16 B')) fail(scope, 'second top-level bytes value was not added');
+    if (state.phase === 3 && !state.visibleText.includes('3.1/N h')) fail(scope, 'equal-stream capacity scope missing');
   }
   if (step === 3) {
     if (state.phase === 1 && !state.visibleText.includes('idle = 0 s')) fail(scope, 'queue.get() did not reset the clock');
@@ -130,12 +149,14 @@ async function stageEntry(step, { lang, width, height, entry, reduced = false })
     await page.goto(url);
     if (entry === 'previous') {
       await waitFor(page, `document.querySelector('.counter')?.textContent.includes('${String(first).padStart(2, '0')} / 08')`);
+      await sleep(500);
       await page.press('ArrowRight');
     }
     await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${step - 1}'`);
     if (NEGATIVE) await page.evaluate(`(() => {
       const label = document.querySelector('g[data-card] text');
-      if (label) label.textContent = 'COORDINATOR QUEUE OVERFLOW';
+      if (label) label.textContent = 'COORDINATOR QUEUE OVERFLOW WITH AN INTENTIONALLY OVERLONG PAYLOAD LABEL THAT CANNOT FIT';
+      if (${step === 2}) [...document.querySelectorAll('text')].find((el) => el.textContent.includes('nested.audio_waveform'))?.remove();
       document.querySelector('[data-legend-waiting]')?.remove();
     })()`);
     const seen = new Set();
@@ -155,9 +176,10 @@ async function stageEntry(step, { lang, width, height, entry, reduced = false })
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         for (const item of state.containment) fail(scope, `phase ${state.phase} card containment ${JSON.stringify(item)}`);
-        const expectedCards = step === 1 ? 2 : step === 3 ? 2 : 3;
+        const expectedCards = step === 1 || step === 3 ? 2 : 3;
         if (state.cardCount !== expectedCards) fail(scope, `phase ${state.phase} has ${state.cardCount} instrumented cards, expected ${expectedCards}`);
         if (width < 600 && step === 1 && (!state.legendWaiting || !state.legendRead)) fail(scope, 'phone waiting/read swatch missing');
+        if (width < 600 && step === 2 && (!state.legendCounted || !state.legendExcluded)) fail(scope, 'phone counted/excluded swatch missing');
         if (width < 600 && step === 3 && !state.legendWaiting) fail(scope, 'phone queued-audio swatch missing');
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
@@ -220,7 +242,10 @@ async function deepEntry(step, lang, width, height) {
     if (!record.heading?.includes(lang === 'zh' ? `第 ${step} 步` : `Step ${step}`)) fail(scope, `wrong drawer ${record.heading}`);
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'drawer overflow');
     if (record.rawMath) fail(scope, 'raw math');
-    for (const required of ['Coordinator.stream()', 'queue.get()', lang === 'zh' ? '交付不等于播放' : 'Delivery is not playback']) {
+    const requiredDeep = step === 2
+      ? ['top-level', '96,000', '3.1/N', 'nested.audio_waveform', lang === 'zh' ? '不是请求截止时间' : 'not a request deadline']
+      : ['Coordinator.stream()', 'queue.get()', lang === 'zh' ? '交付不等于播放' : 'Delivery is not playback'];
+    for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
     deepEntries.push({ scope, ...record });
@@ -262,7 +287,7 @@ if (!QUICK) for (const step of STEPS.filter((step) => step > 1)) for (const lang
 }
 
 const report = {
-  finding: 'Omni-172', label: LABEL,
+  finding: FINDING, label: LABEL,
   stageEntryCount: stageEntries.length,
   stageStateCount: stageEntries.reduce((sum, entry) => sum + entry.states.length, 0),
   deepEntryCount: deepEntries.length,

@@ -91,3 +91,16 @@
 - 跟进 reviewer 终审 **GO**。桌面嵌套卡标签逐行显示，所有 `g[data-card]` 内可见文字都留在自己的卡片矩形内；Step 1 手机恢复等待／已读色块，Step 3 手机恢复排队声音色块。Steps 3／5 在台上补齐 API 进程位置和 `delivery is not playback`。
 - `report-before-followup.json` 复现 **325 个失败**；`report-after-followup.json` 为 **46 个舞台入口、166 个舞台状态、24 个 deep 状态，`failures=[]`**。强制长标签负控在 Step 5 产生 **4 条 containment failures**，不声称该负控覆盖 Steps 1／3。
 - 跟进 transcript 连跑同 SHA-256 `57537670e92930c4e5668972193e6475ce7d5aaf900a3baba39dbabe30176f45`，8 步无 flag。build、readability、deep-check、zh-check、英中 mobile 和 Steps 1／3／5 中文字号门全过。评分表 worst-two 均为 #4／#5 的 2/2，没有更低项；显示洞仅指 DOM／几何审计，不包括 PNG 目检。
+
+## Omni-173 作者返工（2026-12-16）
+
+本单元只改 Step 2 的字节口径和容量例。舞台写出 `COUNT = every top-level bytes value · key name irrelevant · nested values excluded`，手机保留同义短句。流 A 的顶层 `audio_waveform: 6 B` 计入，100 个字符与 `nested.audio_waveform: 6 B` 都计 0；流 B 用 `other_binary: 10 B` 证明键名无关，最终为 `6 + 0 + 0 + 10 = 16 B`。动画依次形成 `0 B → 6 B → 16 B`，再高亮共享总量。速率行补出 `96,000 B/s = 24,000 samples/s × 4 B/sample`。3.1 小时只描述合计未读内部声音：一路约 3.1 小时，N 路相等流每路约 `3.1/N` 小时，不是请求截止时间。双语 deep 另列独立的 N=2 平分例和 N=0 边界，不把不等的 A/B 当成平分例。finding 不自行关闭，等协调固定复审。
+
+| 步 | R1 小学生复述 | 作者易读分 /12 | 作者原十二项 /24 | 内容洞 | 已观察显示洞 | 最差两条 |
+|---|---|---:|---:|---:|---:|---|
+| 2 | 一个服务程序只数消息顶层的二进制字节，文字和嵌套值不数；这些流共用约 3.1 小时未读声音的空间。 | 12 | 24 | 0 | 0 | R3 新词白话 2/2；#2 不假设 2/2 |
+
+- 独立 general reviewer scoped **GO**，冷读范围为 sequential: all previous ready chapters + current transcript。上述分数来自该终审；内容洞为 0，显示洞只指 DOM／几何证据，不包括 PNG 目检。
+- 基线 `report-before.json` 为 **300 failures**；最终 `report-after-final.json` 为 **18 stage entries、66 stage states（含 reduced motion）、8 deep states、`failures=[]`**。负控 `report-negative.json` 检出 **12 failures**，包括删除嵌套例和文字出框。最低桌面／手机字 **10.32625／10.760416666666666 CSS px**，手机 controls 最大底边 **814.40625 < 844**。
+- build **138 页**；transcript 连跑同 SHA-256 `0804176098f2e64ef038ca8a50a80d5aa7245cb5024cae51f94595dd0e03b9b4`，8 步无 flag；readability 8 步 0 机械问题；deep-check、zh-check、英中本章 mobile 与 Step 2 中文字号门均通过；`git diff --check` 通过。
+- 当前模型不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、外部 pinned source checkout 的独立复核、真实连接、模型、GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-174**。
