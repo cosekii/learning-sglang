@@ -99,6 +99,10 @@ html[data-lang='zh'] .i18n-zh { display: revert; }
 .stage .katex-display { margin: 0.6rem 0 0; overflow-x: auto; overflow-y: hidden; }
 .stage details { min-width: 0; overflow-wrap: break-word; }
 
+/* Omni source notes stay a non-modal disclosure, outside the stage's flex layout. */
+.stage[data-book='omni'] > details[open] { position: fixed; inset: 0 0 0 auto; z-index: 20; width: var(--deep-w); max-width: 100vw; height: 100vh; height: 100dvh; margin: 0; overflow-y: auto; overscroll-behavior: contain; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.04); }
+.stage[data-book='omni'] > details[open] > summary { position: sticky; top: 0; z-index: 1; margin: -0.75rem -1rem 0.75rem; padding: 0.75rem 1rem; background: white; border-bottom: 1px solid var(--line); }
+
 /* home page */
 .home { max-width: none; padding: 3.5rem 4rem 3rem; }
 .home .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 4rem; align-items: start; margin-bottom: 2.75rem; }
@@ -164,5 +168,6 @@ html[data-lang='zh'] .i18n-zh { display: revert; }
   .stage-head .hook { font-size: 0.92rem; }
   .chapter-nav { white-space: normal; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem; padding-bottom: 0; font-size: 0.8rem; }
   .stage .viz .canvas { padding: 0.35rem; border-radius: 12px; }
+  .stage[data-book='omni'] > details[open] { inset: auto 0 0; width: 100vw; height: 60vh; height: 60dvh; max-height: calc(100vh - 160px); max-height: calc(100dvh - 160px); border-left: 0; border-radius: 16px 16px 0 0; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08); }
   :root { --deep-w: 100vw; }
 }

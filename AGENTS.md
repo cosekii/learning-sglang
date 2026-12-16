@@ -58,7 +58,7 @@ Moved here from the README so the README stays reader-facing.
 
 ## Layout philosophy
 
-Each chapter is a **stage**: one visualization filling the viewport, captions as the only narration, no scrolling. Prose is reserved for what the picture cannot say, and goes in a collapsed `<details>` under the stage. Every chapter's last step should end on the question the next chapter answers.
+Each chapter is a **stage**: one visualization filling the viewport, captions as the only narration, no scrolling. Prose is reserved for what the picture cannot say, and goes in a collapsed `<details>` under the stage. Omni source notes stay non-modal disclosures when open: they leave the stage's flex layout, scroll inside a fixed panel and keep their summary sticky. Deep dive remains a modal dialog, and closing it must not steal focus chosen afterward. Every chapter's last step should end on the question the next chapter answers.
 
 Caption voice: short, plain, factual, the way you'd explain it to a friend at a whiteboard. No throat-clearing, no "let's explore".
 

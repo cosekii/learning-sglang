@@ -12,6 +12,20 @@ general reviewer 终审 GO，Step 1 为 12/12、24/24、0＋0 洞；finding 保�
 build 137、双跑 transcript 同 SHA、readability／draft deep-check／zh／英中 mobile 全过；三步分别 74＋8、57＋8、46＋8 状态零失败。
 截图 `.bot/out/ml206-audit/s1-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4995/learning-sglang/ml-sys/ch/47-tensor-core-data-paths/?step=1`（server 轮末关闭）。
 
+## lane k1 · 2026-12-16 · Omni-168：source notes 不再挤没舞台
+
+- **起点与范围**：HEAD＝`7788c013`，工作树干净。按 direction 的最老合格开放 P1 取 **Omni-168**；Omni-140／159 等已推待审材料保持原样，Omni-169 与更新 finding 不在本单元。只改共享章节布局、Omni source notes 样式、Deep dive 的焦点恢复、定向审计、评分卡、AGENTS.md 和本报告。类型为「修旧」。
+- **打开与滚动**：Omni 的章末 `<details>` 仍是原生非模态 disclosure。打开后离开舞台 flex 布局，桌面在右侧固定滚动，手机在底部固定滚动，summary 保持 sticky；Enter／Space 切换，Escape 只关闭 source notes 并回到它的 summary。其他三本书没有应用这套样式或监听器。
+- **基线与修复**：`report-before.json` 为 **216 checks、49 failures**，英文桌面 document **900→3709 px**、canvas **604.7→26 px**。`report-after.json` 为 **246 checks、0 failures**，覆盖英中 × 桌面／360／390／430 px、两条入口的键盘行为、内部滚动、sticky summary、Deep dive 的 modal／Tab／Escape，以及其他三本书的 scope guards。
+- **独立冷审与返工**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 **NO-GO**，发现延迟的 Deep dive `close` 事件会抢走 source summary 的焦点。新增连续 Escape 反例后，`report-race-before.json` 为 **246 checks、23 failures**。现在关闭对话框时先恢复 launcher，延迟事件只在焦点仍在对话框或没有有效落点时恢复焦点。同一 reviewer 终审 **GO：易读 12/12、原十二项 24/24、内容洞 0、显示洞 0、交互洞 0**，另跑 **64 live checks** 全过。R1：「说明在自己的盒子里滚动，课程图不会被挤没；深入讲解另开一扇窗，Esc 关掉正在用的那一层。」真实儿童冷读未运行，finding 保持开放。
+- **硬门**：build **137 页**；Ch.1 transcript 连跑同 SHA-256 `6b365d27f78107ee8a59368145b30762a16e57bac4c0f846ae9075f6c7f0926a`、40 steps、0 flags；readability 40 steps、0 mechanical problems；deep-check 40 steps；zh-check all clear；最终英中本章 mobile 均 no layout breaks；Step 1 中文字号门与 `git diff --check` 通过。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **证据边界**：代表图 `.bot/out/omni168-source-notes/after-en-desktop-source.png` 和 `after-zh-390-source.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实辅助技术和全站回归未运行。检查使用本树 4969 dev server，轮末关闭。Omni-168 等协调固定复审；下一合格 P1 为 **Omni-169**。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-168，source notes 改为独立滚动的非模态面板，不再挤没舞台，并保留 sticky summary 与键盘操作。
+连续 Escape 暴露并修复 Deep dive 延迟事件抢焦点的问题；general reviewer 终审 GO，12/12、24/24、0＋0＋0 洞。
+最终审计 246 checks 零失败，build 137、transcript 双跑同 SHA、readability／deep／zh-check／英中 mobile 全过。
+截图 `.bot/out/omni168-source-notes/after-en-desktop-source.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4969/learning-sglang/omni/ch/01-config-to-runtime/?step=1`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-16 · ML-202 Ch.47 Step 3：lane 5 A/B fragment 与 ldmatrix
 
 - **起点与范围**：接续 Ch.34 跟进提交 `7c944a57`，只改 Ch.47 Step 3、共享 numbers、双语 deep／MDX、draft-aware deep-check、定向审计、生成 transcript、评分卡和本报告。ML-206／207／208 不在本单元重做，其他书不改。本章最终仍为 `ready: false`，没有虚假 Step 4 前向链接。

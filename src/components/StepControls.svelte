@@ -31,7 +31,11 @@
   $effect(() => {
     if (!panel) return;
     if (open && shownDeep && !panel.open) panel.showModal();
-    else if ((!open || !shownDeep) && panel.open) panel.close();
+    else if ((!open || !shownDeep) && panel.open) {
+      const restore = panel.contains(document.activeElement);
+      panel.close();
+      if (restore) launcher?.focus();
+    }
   });
   $effect(() => {
     step;
@@ -99,7 +103,7 @@
 </div>
 
 {#if shownDeep}
-  <dialog id="deep-panel" class="deep-panel" bind:this={panel} aria-labelledby="deep-title" onkeydown={trapFocus} onclose={() => { open = false; localStorage.setItem('deep', '0'); launcher?.focus(); }}>
+  <dialog id="deep-panel" class="deep-panel" bind:this={panel} aria-labelledby="deep-title" onkeydown={trapFocus} onclose={() => { open = false; localStorage.setItem('deep', '0'); const active = document.activeElement; if (!active || active === document.body || active === document.documentElement || panel?.contains(active)) launcher?.focus(); }}>
     <header>
       <span id="deep-title">{t('Deep dive', '深入讲解')} · {t(`step ${step + 1} of ${total}`, `第 ${step + 1} / ${total} 步`)}</span>
       <button class="close" autofocus onclick={() => toggle(false)} title={t('Close (Esc)', '关闭（Esc）')}>×</button>

@@ -110,3 +110,12 @@
 - 固定 build **137 页**，目标硬门通过；transcript 双跑均 **40 steps**，SHA-256 同为 `6b365d27f78107ee8a59368145b30762a16e57bac4c0f846ae9075f6c7f0926a`。第二次的 unsettled top-level await 警告未改变产物，按同 SHA 接受。
 - 协调主线程冷读确认四区主线和 R 请求身份闭合；旧 aria／caption 失败是 stale harness 断言。修正后审计 **30 entries、15 个真实中文手机首屏失败**，代表 Step 1 中文 390 px 的 caption top **858.765625**、controls bottom **1056.9375**。后续 `e8399cdb` 仅属 Omni-152 未审材料。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。
+
+## Omni-168 章末 source notes 阅读上下文（2026-12-16，lane k1）
+
+- **范围**：只修共享 source notes 打开后挤占舞台的问题，不改各章机制、正文或 Deep dive 的内容。打开的非模态 `<details>` 离开 flex 布局，在固定面板内滚动并保留 sticky summary；手机使用底部面板。Deep dive 仍是模态 `<dialog>`。
+- **基线与终态**：`report-before.json` 为 **216 checks、49 failures**；英文桌面打开后 document **900→3709 px**、canvas **604.7→26 px**。修复后 `report-after.json` 为 **246 checks、0 failures**，覆盖英中 × 桌面／360／390／430 px、click／Enter／Space／Escape、内部滚动、sticky summary、两种面板的独立行为，以及其他三本书的样式隔离。
+- **焦点复审**：独立 reviewer 初审 **NO-GO**，发现延迟的 Deep dive `close` 事件会抢走 source summary 的焦点。补充 24 组连续 Escape 反例后，`report-race-before.json` 为 **246 checks、23 failures**；关闭时先在对话框内恢复 launcher，延迟事件不再覆盖之后选择的焦点。终审 **GO：易读 12/12、原十二项 24/24、内容洞 0、显示洞 0、交互洞 0**。reviewer 另跑 **64 live checks**，全过。
+- **R1 复述**：「说明在自己的盒子里滚动，课程图不会被挤没；深入讲解另开一扇窗，Esc 关掉正在用的那一层。」这是 reviewer 的儿童视角转写，不是实际儿童冷读。
+- **硬门**：build **137 页**；transcript 连跑同 SHA-256 `6b365d27f78107ee8a59368145b30762a16e57bac4c0f846ae9075f6c7f0926a`、40 steps、0 flags；readability 40 steps、0 mechanical problems；deep-check 40 steps；zh-check all clear；最终英中本章 mobile 均 no layout breaks；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/omni168-source-notes/after-en-desktop-source.png` 与 `after-zh-390-source.png`。当前模型与 reviewer 均无 PNG 图像输入，未目检或声称视觉通过。真实儿童冷读、真实辅助技术和全站回归未运行。Omni-168 保持开放，等协调固定复审；下一合格 P1 为 Omni-169。

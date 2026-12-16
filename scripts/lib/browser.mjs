@@ -20,6 +20,8 @@ const findChrome = () => {
 export const KEYS = {
   ArrowRight: { key: 'ArrowRight', code: 'ArrowRight' },
   ArrowLeft: { key: 'ArrowLeft', code: 'ArrowLeft' },
+  Enter: { key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13 },
+  Space: { key: ' ', code: 'Space', text: ' ', windowsVirtualKeyCode: 32, nativeVirtualKeyCode: 32 },
 };
 
 // Starts a headless browser on `port`. Returns tab() to open a page and close() to shut everything down.

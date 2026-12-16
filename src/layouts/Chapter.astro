@@ -151,7 +151,7 @@ const image = new URL(`${base}/og.png`, Astro.site);
         })();
       </script>
       {chapter ? (
-        <main class="stage">
+        <main class="stage" data-book={currentBook.id}>
           <header class="stage-head">
             <div>
               <div class="kicker"><span class="i18n-en">Chapter {pad(idx + 1)}</span><span class="i18n-zh">第 {idx + 1} 章</span></div>
@@ -166,6 +166,22 @@ const image = new URL(`${base}/og.png`, Astro.site);
             </nav>
           </header>
           <slot />
+          {currentBook.id === 'omni' && (
+            <script is:inline>
+              (() => {
+                const stage = document.currentScript.closest('.stage');
+                stage.addEventListener('keydown', (event) => {
+                  if (event.key !== 'Escape') return;
+                  const details = event.target instanceof Element ? event.target.closest('details[open]') : null;
+                  if (!details || details.parentElement !== stage) return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  details.open = false;
+                  details.querySelector('summary')?.focus();
+                });
+              })();
+            </script>
+          )}
         </main>
       ) : (
         <main class="home"><slot /></main>
