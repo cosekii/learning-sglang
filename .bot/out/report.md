@@ -1,3 +1,17 @@
+## lane k1 · 2026-12-16 · Omni-169：Ch.13 Steps 3／5 恢复 SVG 前景色
+
+- **起点与范围**：HEAD＝`8496e0b9`，工作树干净。按协调指定取下一合格开放 P1 **Omni-169**。只改 Ch.13 组件的七个颜色变量、定向计算样式审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。
+- **修复**：`Qwen3OmniDeployment.svelte` 的圆点、时间尺标记、文字和 80 GB 虚线不再使用未定义的 `var(--text)`，统一继承项目已定义的 `var(--fg)`。caption、机制、数字和双语 deep 未改。
+- **负控与终态**：`report-before.json` 为 **880 checks、376 failures**，复现 `fill:rgb(0,0,0)` 与 `stroke:none`。`report-after.json` 为 **880 checks、0 failures**，覆盖 Steps 3／5 × 英中 × 桌面／360／390／430 × direct／previous 的初相与末相，共 **32 entries、64 states**。Step 3 初相检查 opacity 0 的 removed 圆点／线，Step 5 初相检查 opacity 0.08／0.12 的 idle 上限线；所有目标在初相和末相都计算为 `rgb(28,27,25)`，全 SVG 无未定义颜色变量。
+- **独立冷审**：general reviewer scoped **GO**，Steps 3／5 均 **易读 12/12、原十二项 24/24、内容洞 0、显示洞 0（DOM／计算样式范围）**；另核对 **248 个前后 primitive 比较**，无 mismatch。R1：「深色圆点标出时间，80 GB 虚线标出卡的上限；它们现在和文字用一样的深色。」真实儿童冷读未运行，finding 保持开放。
+- **硬门**：build **137 页**；Ch.13 transcript 连跑同 SHA-256 `38d59cd812a067298236a8b7efe5c63c4a4ea05df902ff46a8eb1334a5bcef35`、10 steps、0 flags；readability 10 steps、0 mechanical problems；deep-check 10 steps；zh-check all clear；英中本章 mobile 与 Steps 3／5 中文字号门均 no layout breaks；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/omni169-svg-color/after-s3-en-desktop-direct-final.png` 和 `after-s5-zh-390-direct-final.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实辅助技术和全站回归未运行。检查使用本树 4969 dev server，轮末关闭。Omni-169 等协调固定复审；后续按 direction 取下一合格 P1，P2 不插队。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-169，把 Ch.13 Steps 3／5 的七处未定义 `var(--text)` 改为项目前景 `var(--fg)`。
+审计覆盖 32 entries、64 states，初相 idle／removed 与末相的计算颜色均正确；general reviewer scoped GO，两步均 12/12、24/24、0＋0 洞。
+基线 376 failures 降为 0；build 137、transcript 双跑同 SHA、readability／deep／zh-check／英中 mobile 全过。
+截图 `.bot/out/omni169-svg-color/after-s3-en-desktop-direct-final.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4969/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=3`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-16 · ML-206 Ch.47 Step 1：同一组数值沿三条数据路径移动
 
 - **起点与范围**：HEAD＝`f876502f`，工作树干净。接续上一轮指定的下一合格 P1，只改 Ch.47 Step 1、共享 numbers、双语 deep／MDX、定向审计、生成 transcript、评分卡和本报告。ML-207／208 不在本单元处理，其他书不改。本章最终仍为 `ready: false`，transcript roster 无改动。

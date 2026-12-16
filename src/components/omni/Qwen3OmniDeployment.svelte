@@ -483,7 +483,7 @@
         <text x={phone ? 120 : 132} y={phone ? 76 : 90} class="tag">{t('total-time increase', '总耗时增加')}</text>
         {#if phone}
           <text x="15" y="90" class="tag">{phase < 3 ? t(`GPU ${thinkerRank0Gpu} leader: external in/out · GPU ${thinkerRank1Gpu} follower: work queue`, `GPU ${thinkerRank0Gpu} leader：对外收发 · GPU ${thinkerRank1Gpu} follower：内部工作队列`) : t(`before: GPU ${thinkerRank0Gpu} leader in/out · GPU ${thinkerRank1Gpu} follower queue`, `之前：GPU ${thinkerRank0Gpu} leader 对外 · GPU ${thinkerRank1Gpu} follower 队列`)}</text>
-          <text x="15" y="105" class="tag strong" fill={phase === 1 ? 'var(--eos)' : 'var(--text)'}>{phase < 3 ? t(`next: talker GPU${QWEN_MEASURED_SHARED_TALKER_GPU_ID}→GPU${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} · code2wav GPU${QWEN_MEASURED_CODE2WAV_GPU_ID} stays · ${phase === 0 ? 'ready' : phase === 1 ? 'waits' : 'runs'}`, `随后：talker GPU${QWEN_MEASURED_SHARED_TALKER_GPU_ID}→GPU${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} · code2wav 留在 GPU${QWEN_MEASURED_CODE2WAV_GPU_ID} · ${phase === 0 ? '就绪' : phase === 1 ? '等待' : '运行'}`) : t(`now: GPU${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} isolated · code2wav GPU${QWEN_MEASURED_CODE2WAV_GPU_ID} + ${measuredTp} stay`, `现在：GPU${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} 独占 · code2wav GPU${QWEN_MEASURED_CODE2WAV_GPU_ID} + ${measuredTp} 不动`)}</text>
+          <text x="15" y="105" class="tag strong" fill={phase === 1 ? 'var(--eos)' : 'var(--fg)'}>{phase < 3 ? t(`next: talker GPU${QWEN_MEASURED_SHARED_TALKER_GPU_ID}→GPU${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} · code2wav GPU${QWEN_MEASURED_CODE2WAV_GPU_ID} stays · ${phase === 0 ? 'ready' : phase === 1 ? 'waits' : 'runs'}`, `随后：talker GPU${QWEN_MEASURED_SHARED_TALKER_GPU_ID}→GPU${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} · code2wav 留在 GPU${QWEN_MEASURED_CODE2WAV_GPU_ID} · ${phase === 0 ? '就绪' : phase === 1 ? '等待' : '运行'}`) : t(`now: GPU${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} isolated · code2wav GPU${QWEN_MEASURED_CODE2WAV_GPU_ID} + ${measuredTp} stay`, `现在：GPU${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} 独占 · code2wav GPU${QWEN_MEASURED_CODE2WAV_GPU_ID} + ${measuredTp} 不动`)}</text>
         {:else}
           {#each [
             { x: 20, isolated: false },
@@ -508,9 +508,9 @@
             <text x={phone ? x0 : 20} y={base - (phone ? 14 : 5)} class="tag strong">{t(row.name, row.nameZh)}</text>
             <line data-c8-track={row.id} x1={x0} y1={base + 5} x2={x0 + width} y2={base + 5} stroke="var(--faint)" stroke-width="4" />
             <line data-c8-first={row.id} x1={x0} y1={base + 5} x2={x0 + timelineX(row.first, width)} y2={base + 5} stroke="var(--accent)" stroke-width="5" />
-            <circle cx={x0} cy={base + 5} r="4" fill="var(--text)" />
+            <circle cx={x0} cy={base + 5} r="4" fill="var(--fg)" />
             <circle cx={x0 + timelineX(row.first, width)} cy={base + 5} r="5" fill="var(--accent)" />
-            <circle data-c8-end={row.id} cx={x0 + timelineX(row.end, width)} cy={base + 5} r="5" fill="var(--text)" />
+            <circle data-c8-end={row.id} cx={x0 + timelineX(row.end, width)} cy={base + 5} r="5" fill="var(--fg)" />
             <text x={x0} y={base + 23} text-anchor="middle" class="tag">0</text>
             <text x={x0 + timelineX(row.first, width)} y={base - 2} text-anchor="middle" class="tag strong">{row.first.toFixed(3)} s</text>
             <text x={x0 + timelineX(row.end, width)} y={base - 2} text-anchor="middle" class="tag strong">{row.end.toFixed(4)} s</text>
@@ -527,7 +527,7 @@
             {@const width = phone ? 125 : 540}
             <text x={x0} y={base + 8} class="tag strong">{t(row.label, row.labelZh)}</text>
             <line data-c1-track={row.id} x1={x0} y1={base + 5} x2={x0 + width} y2={base + 5} stroke="var(--faint)" stroke-width="4" />
-            <line data-c1-shared={row.id} x1={x0 + singleStreamIndexX(QWEN_SINGLE_STREAM_E2E_SHARED_INDEX, width)} y1={base - 2} x2={x0 + singleStreamIndexX(QWEN_SINGLE_STREAM_E2E_SHARED_INDEX, width)} y2={base + 12} stroke="var(--text)" stroke-width="2" />
+            <line data-c1-shared={row.id} x1={x0 + singleStreamIndexX(QWEN_SINGLE_STREAM_E2E_SHARED_INDEX, width)} y1={base - 2} x2={x0 + singleStreamIndexX(QWEN_SINGLE_STREAM_E2E_SHARED_INDEX, width)} y2={base + 12} stroke="var(--fg)" stroke-width="2" />
             {#if row.id === 'first'}
               <line data-c1-alone={row.id} x1={x0} y1={base + 5} x2={x0 + singleStreamIndexX(row.aloneMin, width)} y2={base + 5} stroke="var(--accent)" stroke-width="5" />
             {:else}
@@ -606,7 +606,7 @@
             {#if (after ? example.remaining : example.total) > QWEN_VIDEO_TEST_CARD_GB}
               <rect data-memory-example={example.kind} data-memory-state={after ? 'after' : 'before'} data-memory-part="overflow" x={15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 240} y="204" width={(after ? example.remaining - QWEN_VIDEO_TEST_CARD_GB : example.overflow) / 90 * 240} height="18" fill="var(--eos)" fill-opacity="0.65" />
             {/if}
-            <line data-phone-card-limit x1={15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 240} y1="198" x2={15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 240} y2="226" stroke="var(--text)" stroke-dasharray="4 3" />
+            <line data-phone-card-limit x1={15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 240} y1="198" x2={15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 240} y2="226" stroke="var(--fg)" stroke-dasharray="4 3" />
             <text x="15" y="230" class="tag strong">{after ? t('AFTER · TALKER → GPU 1', '移卡后 · TALKER → GPU 1') : t('BEFORE · ALL ON GPU 0', '移卡前 · 全部在 GPU 0')}{example.kind === 'fix' && after ? t(' · default over = 0.891456 GB', ' · 默认超出 0.891456 GB') : ''}</text>
             <text x="15" y="242" class="tag">{after ? example.kind === 'fix' ? `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)}−${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)}=${example.remaining.toFixed(6)} GB` : `${example.total.toFixed(6)}−${QWEN_VIDEO_TEST_TALKER_GB.toFixed(1)}=${example.remaining.toFixed(6)} GB` : `${example.total.toFixed(6)}−${QWEN_VIDEO_TEST_CARD_GB}=${example.overflow.toFixed(6)} GB ${t('over', '超出')}`}</text>
             {#if after}<text x="15" y="260" class="tag">{example.remaining <= QWEN_VIDEO_TEST_CARD_GB ? `${QWEN_VIDEO_TEST_CARD_GB}−${example.remaining.toFixed(6)}=${(QWEN_VIDEO_TEST_CARD_GB - example.remaining).toFixed(6)} GB ${t('free', '空余')}` : `${example.remaining.toFixed(6)}−${QWEN_VIDEO_TEST_CARD_GB}=${(example.remaining - QWEN_VIDEO_TEST_CARD_GB).toFixed(6)} GB ${t('over', '超出')}`}</text>{/if}
@@ -630,14 +630,14 @@
               <rect data-memory-example={example.kind} data-memory-state="before" data-memory-part="stay" x={panelX + 15} y="296" width={example.remaining / 90 * 290} height="24" rx="5" fill="var(--accent)" />
               <rect data-memory-example={example.kind} data-memory-state="before" data-memory-part="talker" x={panelX + 15 + example.remaining / 90 * 290} y="296" width={QWEN_VIDEO_TEST_TALKER_GB / 90 * 290} height="24" rx="5" fill="var(--gen)" />
               <rect data-memory-example={example.kind} data-memory-state="before" data-memory-part="overflow" x={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y="296" width={example.overflow / 90 * 290} height="24" fill="var(--eos)" fill-opacity="0.65" />
-              <line x1={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y1="290" x2={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y2="326" stroke="var(--text)" stroke-dasharray="4 3" />
+              <line x1={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y1="290" x2={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y2="326" stroke="var(--fg)" stroke-dasharray="4 3" />
               <text x={panelX + 15} y="343" class="formula">{example.total.toFixed(6)} − {QWEN_VIDEO_TEST_CARD_GB} = {example.overflow.toFixed(6)} GB {t('over', '超出')}</text>
             </g>
             <g opacity={phase >= (i === 0 ? 2 : 4) ? 1 : 0.08} style="transition: opacity 450ms">
               <text x={panelX + 15} y="375" class="tag strong">{t('AFTER · TALKER → GPU 1', '移卡后 · TALKER → GPU 1')}</text>
               <rect data-memory-example={example.kind} data-memory-state="after" data-memory-part="stay" x={panelX + 15} y="387" width={example.remaining / 90 * 290} height="24" rx="5" fill="var(--accent)" />
               {#if example.remaining > QWEN_VIDEO_TEST_CARD_GB}<rect data-memory-example={example.kind} data-memory-state="after" data-memory-part="overflow" x={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y="387" width={(example.remaining - QWEN_VIDEO_TEST_CARD_GB) / 90 * 290} height="24" fill="var(--eos)" fill-opacity="0.65" />{/if}
-              <line x1={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y1="381" x2={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y2="417" stroke="var(--text)" stroke-dasharray="4 3" />
+              <line x1={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y1="381" x2={panelX + 15 + QWEN_VIDEO_TEST_CARD_GB / 90 * 290} y2="417" stroke="var(--fg)" stroke-dasharray="4 3" />
               <text x={panelX + 15} y="434" class="formula">{example.kind === 'fix' ? `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)} − ${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)} = ${example.remaining.toFixed(6)} GB` : `${example.total.toFixed(6)} − ${QWEN_VIDEO_TEST_TALKER_GB.toFixed(1)} = ${example.remaining.toFixed(6)} GB`}</text>
               <text x={panelX + 15} y="457" class="formula">{example.remaining <= QWEN_VIDEO_TEST_CARD_GB ? `${QWEN_VIDEO_TEST_CARD_GB} − ${example.remaining.toFixed(6)} = ${(QWEN_VIDEO_TEST_CARD_GB - example.remaining).toFixed(6)} GB ${t('free', '空余')}` : `${example.remaining.toFixed(6)} − ${QWEN_VIDEO_TEST_CARD_GB} = ${(example.remaining - QWEN_VIDEO_TEST_CARD_GB).toFixed(6)} GB ${t('over', '超出')}`}</text>
             </g>

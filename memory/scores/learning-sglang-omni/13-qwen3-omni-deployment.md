@@ -343,3 +343,11 @@ Step 9 的 readiness／A/B／两类时钟信息密度仍扣一分；Step 10 的�
 - 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 全过。transcript 两次均 **10 steps、0 flags**，SHA-256 同为 `a023764bd3cfcd75934823bf4c12bc6589dbe22f50e40cbc296a94a179efcf7e`。
 - 协调审计 **13 entries、44 stage＋2 reduced＋8 deep states、failures=[]**；另保存终相截图。中文 390 Step 6／10 最低可见字约 **10.33 CSS px**，Step 10 controls bottom **792.40625 < 844**。主线程实读英中桌面与中文手机终相图，未见文字碰撞、出界或纵向阅读断裂。
 - 证据 `state/coord-1215-1140-review/omni143-audit.log`、`omni143-coord/`、`omni-transcript-run2.log`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。
+
+## Omni-169 Steps 3／5 SVG 前景变量（2026-12-16，lane k1）
+
+- **范围**：只把本组件七处未定义的 `var(--text)` 改成项目已定义的 `var(--fg)`，不改 caption、机制、数字、双语 deep 或其他章。`--fg` 在 `src/styles/global.css:4` 定义为 `#1c1b19`，计算为 `rgb(28, 27, 25)`。
+- **负控与终态**：`report-before.json` 为 **880 checks、376 failures**，真实复现黑圆点和 `stroke:none`。`report-after.json` 为 **880 checks、0 failures**，覆盖 Steps 3／5 × 英中 × 桌面／360／390／430 × direct／previous 的初相与末相，共 **32 entries、64 states**。Step 3 初相检查 opacity 0 的 removed 圆点／线，Step 5 初相检查 opacity 0.08／0.12 的 idle 显存上限线；末相全部可见且前景计算一致。
+- **独立冷审**：general reviewer scoped **GO**，两步均 **易读 12/12、原十二项 24/24、内容洞 0、显示洞 0（DOM／计算样式范围）**。reviewer 另核对 **248 个前后 primitive 比较**，无 mismatch。R1：「深色圆点标出时间，80 GB 虚线标出卡的上限；它们现在和文字用一样的深色。」这是 reviewer 转写，不是实际儿童冷读。
+- **硬门**：build **137 页**；transcript 连跑同 SHA-256 `38d59cd812a067298236a8b7efe5c63c4a4ea05df902ff46a8eb1334a5bcef35`、10 steps、0 flags；readability 10 steps、0 mechanical problems；deep-check 10 steps；zh-check all clear；英中本章 mobile 与 Steps 3／5 中文字号门均 no layout breaks；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/omni169-svg-color/after-s3-en-desktop-direct-final.png` 与 `after-s5-zh-390-direct-final.png`。当前模型与 reviewer 均无 PNG 图像输入，未目检或声称视觉通过。真实儿童冷读、真实辅助技术和全站回归未运行。Omni-169 保持开放，等协调固定复审。
