@@ -28,7 +28,13 @@ export const VOXT_CAPTURE_FRAME_SAMPLES = VOXT_CAPTURE_SAMPLE_RATE * VOXT_CAPTUR
 // The helper converts the device's own format to that one stream: a built-in mic
 // reports 48 kHz on two channels, mixed to mono and resampled to 16 kHz (Capture.swift MonoResampler).
 export const VOXT_DEVICE_SAMPLE_RATE = 48000;
+export const VOXT_DEVICE_CHANNELS = 2;
+export const VOXT_DEVICE_NUMBERS_PER_SECOND = VOXT_DEVICE_SAMPLE_RATE * VOXT_DEVICE_CHANNELS;
 export const VOXT_RESAMPLE_DIVISOR = VOXT_DEVICE_SAMPLE_RATE / VOXT_CAPTURE_SAMPLE_RATE;
+// Constructed wave heights for the two channels, in the −1…1 unit the float samples use.
+export const VOXT_DEMO_CHANNEL_A = [0.12, 0.2, 0.28];
+export const VOXT_DEMO_CHANNEL_B = [0.24, 0.4, 0.56];
+export const VOXT_DEMO_MONO = VOXT_DEMO_CHANNEL_A.map((a, i) => (a + VOXT_DEMO_CHANNEL_B[i]) / 2);
 export const VOXT_PCM_MAX = 32767;
 export const VOXT_PCM_BYTES_PER_SAMPLE = 2;
 export const VOXT_CAPTURE_FRAME_BYTES = VOXT_CAPTURE_FRAME_SAMPLES * VOXT_PCM_BYTES_PER_SAMPLE;

@@ -1,22 +1,124 @@
-## Step 1 · Continuous sound becomes audio frames
+## Step 1 · Two channels become one track
 
-> **In one line:** The helper sends sound in 100 ms messages; a live stream can receive each one before you stop, while a file transcriber waits for the whole recording and receives it after the stop. This constructed one-second example shows ten messages in order.
+> **In one line:** A stereo mic sends the same sound twice, one row of numbers per channel; the helper averages the rows position by position into one track, which is the first thing the capture code does with a buffer.
 
 ### On the stage
 
-- The microphone supplies continuous sound. The helper, introduced in Ch. 2, is the small program that owns the microphone; the stage now says this in plain words next to its box.
-- The 100 ms is the helper's capture-message unit, not a rule that every speech model must read fixed 100 ms frames. A live stream takes each message as it arrives; a file transcriber takes the finished recording after Stop. The next chapter separates those two consumers, and this step's “What this step leaves out” already names the message as the helper's `capture.pcm` unit.
-- A path under the frames names the whole chain: microphone → helper → 16 kHz (Step 3) → history original / model copy (Step 6), with the helper marked as where this step stands. The stage also marks the two consumers: a live stream receives each frame now; a file receives the recording after Stop.
-- The blue waveform shows sound strength changing over time. The horizontal axis is time; movement away from the quiet centre line represents a stronger positive or negative measurement, not steadily increasing loudness.
-- `ms` means milliseconds: 1,000 ms = 1 second, so 100 ms = 0.1 seconds.
-- An audio frame is one short time slice of sound. Grey dashed lines mark the cuts; blue boxes show the ten resulting frames in order.
-- `frame 0` through `frame 9` are sequence numbers, starting at zero. Frame 0 holds 0–100 ms, frame 1 holds 100–200 ms, and the last holds 900–1000 ms.
-- The equation divides total duration by frame duration: one second contains ten 0.1-second slices, so it produces ten frames.
+- A channel is one signal path carrying the same sound, not a second microphone. A stereo mic has two, so two numbers describe each instant. The stage says this in plain words under the title.
+- Each number is the wave's height at that instant, in the same −1…1 unit the float samples use. A positive number is a peak above the quiet centre line; a negative one is a trough below it.
+- The two upper rows are channel A and channel B. Each column is one instant: at the first, A holds 0.12 and B holds 0.24.
+- The helper averages each column, $(\text{A}+\text{B})/2$, and writes one number below: $(0.12+0.24)/2=0.18$.
+- The bottom row is the one track every later step works on.
+- Two rows at the example device rate of 48,000 numbers a second each make 96,000 numbers arrive each second; after the average one row carries 48,000. That average is the only step that can halve the count: two descriptions of one sound become one.
+- The path under the rows names the capture chain from the microphone: mic (2 channels) → one track → 16 kHz → 100 ms frames, with the average marked as where this step stands. The stage names where the later boxes are shown: 16 kHz at Step 2, frames at Step 3, the two copies at Step 6.
 
 ### Formula
 
 $$
-K=\frac{D}{F}
+m_i=\frac{1}{C}\sum_{c=1}^{C} x_{c,i}
+$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $x_{c,i}$ | Channel $c$'s number at instant $i$ | Example values on the stage |
+| $C$ | Channel count | 2 on the stage; the device reports its own |
+| $m_i$ | The one-track number at instant $i$ | Calculated here |
+
+The stage draws the two-channel case, so the divisor is 2: $m_i=(a_i+b_i)/2$. The code divides by whatever count the buffer reports, so a mono input copies through unchanged.
+
+### The numbers on the stage
+
+| Instance | Channel A | Channel B | Average |
+|---|---:|---:|---:|
+| 1 | 0.12 | 0.24 | 0.18 |
+| 2 | 0.20 | 0.40 | 0.30 |
+| 3 | 0.28 | 0.56 | 0.42 |
+
+| Quantity | Calculation | Result |
+|---|---|---:|
+| Numbers arriving each second (2 channels) | $2\times48{,}000$ | 96,000 |
+| Numbers left in the one row each second | $96{,}000/2$ | 48,000 |
+
+### Scope
+
+The values are constructed to make the averaging visible; they are not a recording. The 48,000 is an example device rate: the helper reads the rate the input actually reports. The average is real per-column arithmetic on those numbers (`v / Float(channels)`), not a label.
+
+### Next
+
+Now there is one row, but still at the device's 48,000 numbers a second. Step 2 resamples that row to 16,000 a second, and Step 3 cuts the result into 100 ms frames.
+
+### Sources
+
+Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db360f1d</code>; paths are relative to that repository.
+
+- Downmixing any channel count to one track, `v / Float(channels)`: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>CaptureSource.swift:33-53</code>.
+- The capture path's order, downmix then resample then framer: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>CaptureSource.swift:4-12</code>; the tap hands each buffer to the downmix at <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:703-716</code>.
+- Default 16,000 Hz and 100 ms: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:150-160,<wbr>267-268</code>.
+- Emitted frames as `capture.pcm`: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:506-515</code>; protocol defaults: <code>Voxt/<wbr>docs/<wbr>helper-protocol.md:105-107</code>.
+
+## Step 2 · The one track is resampled to 16,000 a second
+
+> **In one line:** The device runs at its own rate (an example built-in mic reports 48,000 numbers a second); the helper resamples the one track to the default 16,000 a second, so three device numbers become one number of the model stream.
+
+### On the stage
+
+- The upper strip of boxes is the one row from Step 1, one box per number, at the example 48,000 numbers a second.
+- The helper resamples it: $48{,}000\div16{,}000=3$, so one model number stands for every three device numbers.
+- The lower strip is the result, at 16,000 numbers a second. The real converter computes new values between the inputs; the boxes count numbers and do not draw that interpolation.
+- The rate is the only thing this step changes. The count of channels is already one; the cut into frames comes next.
+
+### Formula
+
+$$
+R_{\text{out}}=R_{\text{in}}\cdot\frac{16{,}000}{R_{\text{in}}}=16{,}000
+$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R_{\text{in}}$ | The device's numbers a second | Example 48,000 on the stage; the input reports it |
+| $R_{\text{out}}$ | The model stream's numbers a second | Helper default 16,000 |
+| $16{,}000/R_{\text{in}}$ | How many device numbers one output number covers | $1/3$ in this example |
+
+### The numbers on the stage
+
+| Quantity | Calculation | Result |
+|---|---|---:|
+| Device numbers per output number | $48{,}000/16{,}000$ | 3 |
+| Output rate | Helper default | 16,000 a second |
+
+### Scope
+
+Counted, not interpolated: the picture shows how many numbers each side has, not where the new values land. The converter chooses those positions and computes each new value from its neighbours; this chapter does not draw that filter. The 48,000 is an example device rate.
+
+### Next
+
+The row now runs at 16,000 numbers a second, so 100 ms of sound holds 1,600 numbers. Step 3 cuts the row into the helper's 100 ms frames.
+
+### Sources
+
+Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db360f1d</code>; paths are relative to that repository.
+
+- One `AVAudioConverter` per input, mono in and mono out, `AVAudioQuality.medium`: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>CaptureSource.swift:13-30</code>.
+- The converted buffer goes to the framer: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:718-737</code>.
+- Default capture rate 16,000: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:150-160,<wbr>267-268</code>.
+
+## Step 3 · Continuous sound becomes audio frames
+
+> **In one line:** The helper cuts the 16,000-a-second row into 100 ms messages of 1,600 numbers; a live stream can take each message as it is cut, while a file transcriber waits for the whole recording and receives it after Stop.
+
+### On the stage
+
+- The blue waveform shows sound strength changing over time. The horizontal axis is time; distance from the quiet centre line is a stronger positive or negative measurement, not steadily increasing loudness.
+- `ms` means milliseconds: 1,000 ms = 1 second, so 100 ms = 0.1 seconds.
+- An audio frame is one short time slice of sound. Grey dashed lines mark the cuts; blue boxes show the ten resulting frames in order.
+- `frame 0` through `frame 9` are sequence numbers, starting at zero. Frame 0 holds 0–100 ms, frame 1 holds 100–200 ms, and the last holds 900–1000 ms.
+- Two equations: one second divides into ten 0.1-second slices, and 16,000 numbers a second times 0.1 seconds gives 1,600 numbers in each frame.
+- The two closing lines name the consumers: a live stream takes each frame as it is cut; a file waits for the whole recording and receives it after Stop. The footnote says where the row and its rate came from (Steps 1 and 2) and that a frame is the helper's `capture.pcm` message.
+
+### Formula
+
+$$
+K=\frac{D}{F}\qquad N=R\cdot F
 $$
 
 | Symbol | Meaning | Source |
@@ -24,6 +126,8 @@ $$
 | $K$ | Complete frames in this example | Calculated here from $D$ and $F$ |
 | $D$ | Total sound duration | This step's constructed one-second example |
 | $F$ | Duration of one frame | Helper default `frameMs = 100`, or 0.1 seconds |
+| $R$ | The row's rate | 16,000 a second, from Step 2 |
+| $N$ | Numbers in one full frame | Calculated here |
 
 $D$ and $F$ must use the same time unit. Here both use seconds, so the units cancel and $K$ is a count of frames.
 
@@ -32,134 +136,27 @@ $D$ and $F$ must use the same time unit. Here both use seconds, so the units can
 | Quantity | Calculation | Result |
 |---|---|---:|
 | 100 ms in seconds | $100/1000$ | 0.1 seconds |
+| Numbers in one full frame | $16{,}000\times0.1$ | 1,600 |
 | Complete frames in one second | $1/0.1$ | 10 |
 | Start of frame 1 | $1\times100$ | 100 ms |
 | End of the last frame | $10\times100$ | 1,000 ms = 1 second |
 
-### Measurements and frames
+### Scope
 
-The blue line sketches the shape rather than plotting every value; it does not draw each of the 1,600 measurements a default frame holds. Steps 2 and 3 turn the device's own sound into the one stream these slices are cut from: Step 2 mixes its channels to one track, and Step 3 resamples that track to 16,000 a second.
-
-### What this step leaves out
-
-`PCM16 LE` describes how each measurement is stored as two bytes. It, frame IDs and sample offsets are left for later steps. Here, an audio frame means the helper's 100 ms `capture.pcm` message, not the separate 20 ms analysis frame used later by voice detection.
+The blue line sketches the shape rather than plotting every value; it does not draw each of the 1,600 numbers a default frame holds. `PCM16 LE`, how each number is stored as two bytes, is Step 4. Here an audio frame means the helper's 100 ms `capture.pcm` message, not the separate 20 ms analysis frame used later by voice detection.
 
 ### Next
 
-The ten slices are packed in order. But 1,600 measurements per slice only makes sense if the stream itself is fixed: next, Step 2 mixes the mic's channels into one track, and Step 3 resamples that track to 16,000 numbers a second.
+The frames are the unit the rest of the chapter works on. Step 4 shows how each of the 1,600 numbers in a frame becomes two bytes.
 
 ### Sources
 
 Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db360f1d</code>; paths are relative to that repository.
 
-- Defaults of 16,000 Hz and 100 ms: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:150-160</code>.
-- Downmixing and resampling before the framer: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>CaptureSource.swift:4-12,<wbr>58-74</code>; `framer.push` receives the converted samples at <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:480-487</code>.
 - Frame-size calculation, zero-based sequence and sample offset: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PCMFramer.swift:18-23,<wbr>33-37,<wbr>77-87</code>.
 - Complete frames and a partial final frame at stop: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PCMFramer.swift:59-72</code>; the public 3,300-value test: <code>Voxt/<wbr>helper/<wbr>Tests/<wbr>VoxtNewHelperKitTests/<wbr>HotkeyRecognizerTests.swift:474-488</code>.
-- Frames emitted as `capture.pcm`: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:506-515</code>; protocol defaults: <code>Voxt/<wbr>docs/<wbr>helper-protocol.md:105-107</code>.
+- Frames emitted as `capture.pcm`, each when it fills: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:506-515</code>; protocol defaults: <code>Voxt/<wbr>docs/<wbr>helper-protocol.md:105-107</code>.
 - The separate 20 ms voice-detection analysis frame: <code>Voxt/<wbr>internal/<wbr>vad/<wbr>doc.go:7-10</code>.
-
-## Step 2 · Two channels become one track
-
-> **In one line:** A mic can send one row of numbers per channel; the helper averages the rows position by position into a single track, so the later steps work on one stream.
-
-### On the stage
-
-- A channel is one microphone's row of numbers for the same moments. A stereo mic has two channels, so two numbers describe each instant.
-- The two upper rows are channel A and channel B. Each column is one instant: at the first, A holds 12 and B holds 24.
-- The helper averages each column, $(\text{A}+\text{B})/2$, and writes one number below: $(12+24)/2=18$.
-- The bottom row is the one track the rest of the chapter uses. The formula is only this per-column average.
-
-### Formula
-
-$$
-m_i=\frac{a_i+b_i}{2}
-$$
-
-| Symbol | Meaning | Source |
-|---|---|---|
-| $a_i$ | Channel A's number at instant $i$ | Example values on the stage |
-| $b_i$ | Channel B's number at instant $i$ | Example values on the stage |
-| $m_i$ | One-track number at instant $i$ | Calculated here |
-
-With more than two channels the divisor is the channel count, $m_i=\frac{1}{C}\sum_c x_{c,i}$; the stage draws the two-channel case.
-
-### The numbers on the stage
-
-| Instance | Channel A | Channel B | Average |
-|---|---:|---:|---:|
-| 1 | 12 | 24 | 18 |
-| 2 | 20 | 40 | 30 |
-| 3 | 28 | 56 | 42 |
-| 4 | 36 | 72 | 54 |
-
-### Scope
-
-The values are constructed to make the averaging visible; they are not a recording. The helper reads the device's real channel count and divides by it (`v / Float(channels)`), so a mono input copies through unchanged. Resampling the one track to 16,000 numbers a second is the next step.
-
-### Next
-
-Now there is one track. Next, see how that track is resampled from the device's rate to 16,000 numbers a second.
-
-### Sources
-
-Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db360f1d</code>; paths are relative to that repository.
-
-- Downmixing to mono, `v / Float(channels)`: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>CaptureSource.swift:33-53</code>.
-- The mono resampler one per input, used next step: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>CaptureSource.swift:13-30</code>.
-
-## Step 3 · The one track is resampled to 16,000 a second
-
-> **In one line:** The device runs at its own rate (an example built-in mic reports 48,000 numbers a second); the helper resamples that one track to the default 16,000 a second, so a 100 ms frame holds 1,600.
-
-### On the stage
-
-- Numbers are counted per second. The stage draws a short strip of boxes, one box per number, so the two rates can be compared without drawing 48,000 boxes.
-- The device has three numbers for every one the model stream keeps: $48{,}000\div16{,}000=3$.
-- The result is one stream at 16,000 numbers a second. The real converter computes new values between the inputs; the picture counts numbers and does not draw the interpolation.
-- The formula multiplies the target rate by the frame length to show why a 100 ms frame holds 1,600 numbers.
-
-### Formula
-
-$$
-R_{\text{out}}=\frac{R_{\text{dev}}}{k},\qquad N=R_{\text{out}}\times F
-$$
-
-| Symbol | Meaning | Source |
-|---|---|---|
-| $R_{\text{dev}}$ | Device rate | Example built-in mic: 48,000 a second |
-| $k$ | Device-to-model ratio | $48{,}000/16{,}000=3$ in this example |
-| $R_{\text{out}}$ | Model rate | Helper default 16,000 a second |
-| $F$ | Frame length in seconds | Helper default 0.1 s |
-| $N$ | Numbers per frame | Calculated here |
-
-### The numbers on the stage
-
-| Quantity | Calculation | Result |
-|---|---|---:|
-| Device numbers per model number | $48{,}000/16{,}000$ | 3 |
-| Model numbers in 100 ms | $16{,}000\times0.1$ | 1,600 |
-| Device numbers the same 100 ms started with | $48{,}000\times0.1$ | 4,800 |
-
-### Derived · not drawn
-
-- The converter is an `AVAudioConverter` set to `AVAudioQuality.medium`, which interpolates between input samples. The stage's "three numbers become one" is a count of the ratio only; no sample is literally dropped.
-- A device that reports 44,100 a second resamples to 16,000 by a non-integer ratio ($44{,}100/16{,}000\approx2.756$); the count picture only fits an integer ratio, and this device is not drawn.
-
-### Scope
-
-The 48,000 value is an example, not a measurement of a specific Mac. At runtime the helper reads the device's own rate and converts whatever it reports to 16,000 a second. The channels were mixed in Step 2; this step operates on that one track.
-
-### Next
-
-The one track now holds 1,600 numbers per 100 ms slice. Next, see how one number is stored as two bytes.
-
-### Sources
-
-Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db360f1d</code>; paths are relative to that repository.
-
-- Defaults of 16,000 Hz and 100 ms before the framer: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:150-160</code>.
-- The `MonoResampler`, an `AVAudioConverter` at `AVAudioQuality.medium` with its `convert`: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>CaptureSource.swift:13-30,<wbr>58-74</code>; the converted samples reach the framer at <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>Capture.swift:480-487</code>.
 
 ## Step 4 · One sample becomes two bytes
 
@@ -174,7 +171,7 @@ Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db3
 
 ### Formula
 
-The stage's `16,383` came from the public test's input `0.5`, which is not drawn. To convert `0.5` into `16,383`, the framer uses the code's fixed multiplier `32,767`. `Int16(...)` discards the fraction toward zero, so `16,383.5` becomes `16,383` here. Input `0.5` is neither a volume percentage nor a height measured from the Step 1 waveform.
+The stage's `16,383` came from the public test's input `0.5`, which is not drawn. To convert `0.5` into `16,383`, the framer uses the code's fixed multiplier `32,767`. `Int16(...)` discards the fraction toward zero, so `16,383.5` becomes `16,383` here. Input `0.5` is neither a volume percentage nor a height measured from the Step 3 waveform.
 
 $$
 N=\operatorname{trunc}(c\times32{,}767)
@@ -207,7 +204,7 @@ The public test checks these exact results.
 ### Derived · not drawn
 
 - The stage starts at the already-converted `16,383`. The public test produced it from input `0.5` through the formula above: $\operatorname{trunc}(0.5\times32{,}767)=16{,}383$. Neither `0.5` nor `32,767` is drawn.
-- The 16,000-a-second stream from Step 3 gives a default 100 ms frame 1,600 samples, so one full frame holds $1{,}600\times2=3{,}200$ bytes. This frame total stays off the stage.
+- The 16,000-a-second stream from Step 2, cut into 100 ms frames at Step 3, gives 1,600 numbers per frame, so one full frame holds $1{,}600\times2=3{,}200$ bytes. This frame total stays off the stage.
 - In hexadecimal, the test's stored bytes are `0xFF` then `0x3F` (`FF 3F`). The stage shows the decimal values only.
 
 ### Scope
@@ -288,7 +285,7 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 ### On the stage
 
 - The helper supplies ordered PCM frames at the top, drawn as `AUDIO FRAMES FROM HELPER` holding one recording.
-- This is the last node of the path drawn in Step 1: the helper's 16 kHz sound (resampled at Step 3, stored as PCM16 bytes at Step 4) reaches here and splits into the two copies.
+- This is the last node of the capture path drawn in Step 1: the helper's 16 kHz sound (resampled at Step 2, cut into frames at Step 3, stored as PCM16 bytes at Step 4) reaches here and splits into the two copies.
 - The amber path preserves the original recording, drawn as the `KEPT HISTORY` box marked `unchanged`. History writes a WAV only when audio keeping is enabled; this stage does not claim that every dictation keeps audio forever.
 - The blue path supplies the speech model's copy, drawn as the `MODEL COPY` box marked `processing changes it`.
 - “Same bytes as received” reuses Step 4's byte concept to stress that the original data stays unchanged. The stage introduces no new encoding format.
@@ -377,7 +374,7 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 
 ### On the stage
 
-- These 20 ms analysis slices differ from the helper's 100 ms audio frames in Step 1. How many slices one audio frame yields is derived below.
+- These 20 ms analysis slices differ from the helper's 100 ms audio frames in Step 3. How many slices one audio frame yields is derived below.
 - The dotted grey line is the room-noise estimate, which follows quiet slices. The dashed amber line is the level a slice must pass. The stage scans one panel at a time, in time order: a slice below the line turns faint and is skipped, a slice above it turns blue. A bracket over the consecutive loud slices shows the current run in a row.
 - A slice that fails the line resets the run to zero, so the bracket clears when the next quiet slice arrives. That is why the one-click panel grows one 20 ms bracket and then loses it. The stage focuses on the time condition; the real onset also requires an absolute minimum level. The left example's current run ends at zero; its longest run was one 20 ms slice, and its verdict says “longest run 1 × 20 = 20 ms < 60 ms · not yet.” The right example reaches three loud slices in a row, and speech starts when the third arrives.
 
@@ -412,7 +409,7 @@ $$
 ### Derived · not drawn
 
 - Samples per analysis frame: $16{,}000\times20/1{,}000=320$ samples. The stage draws only the 20 ms duration.
-- One 100 ms audio frame from Step 1 yields $100/20=5$ consecutive 20 ms analysis slices; Step 1's 100 ms is not redrawn here.
+- One 100 ms audio frame from Step 3 yields $100/20=5$ consecutive 20 ms analysis slices; Step 3's 100 ms is not redrawn here.
 - The segment start moves back to the first of the three onset slices rather than the end of the third, so waiting for confirmation does not cut off the beginning of the speech (<code>Voxt/<wbr>internal/<wbr>vad/<wbr>vad.go:239-278</code>). The stage does not draw the segment start; it shows only the 60 ms waiting condition.
 - By default, every onset frame must also satisfy both $L>\text{noise floor}+10\,\mathrm{dB}$ and $L>-60\,\mathrm{dBFS}$ (<code>Voxt/<wbr>internal/<wbr>vad/<wbr>vad.go:21-57</code>). The implementation uses strict comparisons; the documentation summarizes both as “above.”
 
