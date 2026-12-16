@@ -136,7 +136,7 @@ P 的中性删除线表示被切片去掉，橙色虚线框表示 A3–A8 没有
 - 每一列都是一次 engine 调用，仍有这一帧的请求一起参与。蓝卡表示两个请求共享调用。第 0–3 次调用有 L 和 S，第 4–9 次调用只有 L，用橙色标出。灰色虚线卡表示 S 已结束，不再提供输入。
 - 输出不会把 S 补成 L 的长度。S 有四份原始输出，L 有十份。每个请求各自丢掉 primer 并应用自己的对齐方式，最后 S 留下三帧，L 留下九帧。
 - 最后的对照用同一把尺画出分开的 14 个调用格和合批的 10 个调用格。分开生成需要 $10+4=14$ 次 engine 调用，合批需要 $\max(10,4)=10$ 次。原始结果是一个请求在一次调用后得到的输出。14 份原始结果一份也没有少，对齐输出仍是 9 个 L 帧和 3 个 S 帧。台上没有声称节省时间或加快速度。
-- 两份对齐输出各自返回所属请求。WAV 序列化不在本章展开。
+- 两份对齐输出各自返回所属请求。收尾问题跟着 L：它的九个对齐帧怎样变成调用方下载的 WAV 文件？
 
 ### 公式 · 两个非空请求
 
@@ -190,10 +190,81 @@ $$O_i=C_i-P=N_i$$
 
 空 payload 列表在这里没有合批结果，因为 `max(frame_counts)` 会抛出 `ValueError`。零音频帧的录音在生成前就会被拒绝。空 flush 帧是全零音频帧，不是空 payload 列表（`offline.py:121-145,194`）。
 
-**本次深入讲解不展开：** WAV 序列化和 HTTP 音频响应。这里没有运行 Python 测试、服务器、模型、GPU 或计时测量。
+**本次深入讲解不展开：** WAV 序列化和 HTTP 音频响应。第 4 步会跟着 L 的九个对齐帧走完这些转换。这里没有运行 Python 测试、服务器、模型、GPU 或计时测量。
+
+### 接下来
+
+第 4 步保留 L 的九个对齐帧，算出 PCM16 数据字节、WAV 文件头和 base64 字符串，最后由调用方解码出 `accompaniment.wav`。
+
+以下来源位于 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`：`sglang_omni/models/magenta_rt3/engine.py:159-165`；`sglang_omni/models/magenta_rt3/offline.py:85-145,158-169,172-226`；`tests/unit_test/magenta_rt3/test_offline_alignment.py:30-44,66-81`。
+
+## 第 4 步 · 把帧装进响应
+
+> **一句话：** L 的九个对齐帧有 69,120 字节 PCM16 数据；加上 44 字节文件头得到 69,164 字节 WAV，base64 形式有 92,220 个字符。
+
+### 图上是什么
+
+- 这条链接到第 3 步的同一组九个 L 对齐帧。采样是一次声音测量，立体声有两个声道。在 48,000 Hz 下，一个 40 ms 帧每声道有 $48,000\times0.040=1,920$ 个采样。九帧每声道有 $9\times1,920=17,280$ 个采样。
+- `waveform_to_int16` 把对齐波形转换成 PCM16。台上把这些值叫作 16 位整数，并说明一个 bit 是一个 0 或 1，8 bits 是 1 字节，所以每个值占 2 字节。九帧共有 34,560 个 int16 值，即 69,120 字节数据。
+- 中转数据交给调用方的音频读取器。代码里，`Client.set_audio_data` 接收 `audio_waveform_payload`：形状 `[2, 17,280]`、类型 `float32`、采样率 48,000 Hz。float32 用小数保存声音值。这个内部中转 payload 不是 WAV 文件，也不是最终 WAV 的字节布局。
+- 随后运行调用方的音乐文件编码器。代码里，`Client.completion` 调用 `audio_to_base64`，其中的 `encode_wav` 新建交错排列的 PCM16 数据，在 69,120 字节数据前写入描述格式的 44 字节文件头，得到 69,164 字节 WAV。
+- `audio_to_base64` 每三个 WAV 字节写成四个文本字符。这里 $69,164=3\times23,054+2$，所以 23,055 组产生 92,220 个字符，最后一组要补一个 `=`。base64 文本的长度约比 WAV 字节数多三分之一。HTTP JSON 响应是发回调用方的文本，它把这串字符放在 `choices[0].message.audio.data`。
+- 调用方解码这个字段并写入 `accompaniment.wav`。解码后的文件仍是同一份 WAV 字节；base64 只是传输文本，不是另一种声音格式。
+
+### 公式 · 同一组九帧立体声
+
+$$P=N\times S=9\times1,920=17,280$$
+
+$$V=N\times S\times C=9\times1,920\times2=34,560$$
+
+$$B_{\mathrm{data}}=V\times b=34,560\times2=69,120\ \mathrm{bytes}$$
+
+$$B_{\mathrm{wav}}=H+B_{\mathrm{data}}=44+69,120=69,164\ \mathrm{bytes}$$
+
+$$B_{\mathrm{wav}}=3\times23,054+2$$
+
+$$L_{64}=4\times(23,054+1)=4\times23,055=92,220\ \mathrm{characters}$$
+
+| 符号 | 是什么 | 图上的值 | 从哪来 |
+|---|---|---|---:|
+| $N$ | L 响应中的对齐帧数 | 9 | 第 3 步 |
+| $S$ | 一个 40 ms 帧每声道的采样数 | 1,920 | $48,000\times0.040$ |
+| $C$ | 声道数 | 2 | 立体声输出 |
+| $P$ | 一个声道的采样数 | 17,280 | $N\times S$ |
+| $V$ | 两个声道合计的 PCM16 值数 | 34,560 | $N\times S\times C$ |
+| $b$ | 每个 PCM16 值的字节数 | 2 | 16 位 ÷ 8 |
+| $H$ | WAV 文件头字节数 | 44 | `client/audio.py:257-279` |
+| $B_{\mathrm{data}}$ | PCM16 数据字节数 | 69,120 | $V\times b$ |
+| $B_{\mathrm{wav}}$ | 完整 WAV 字节数 | 69,164 | $H+B_{\mathrm{data}}$ |
+| $L_{64}$ | base64 字符数 | 92,220 | $4\times(23,054+1)$；补一个 `=` |
+
+### 代入图上的数
+
+| 转换 | 代入 | 结果 |
+|---|---|---:|
+| 每声道采样数 | $9\times1,920$ | 17,280 |
+| PCM16 值数 | $9\times1,920\times2$ | 34,560 |
+| PCM16 数据字节 | $34,560\times2$ | 69,120 字节 |
+| WAV 文件头加数据 | $44+69,120$ | 69,164 字节 |
+| base64 分组 | $69,164=3\times23,054+2$ | 23,055 组，补一个 `=` |
+| base64 长度 | $4\times23,055$ | 92,220 个字符，约为 WAV 字节数的 4/3 |
+| WAV 头里的字节率 | $48,000\times2\times16\div8$ | 192,000 字节/秒 |
+| WAV 块对齐 | $2\times16\div8$ | 4 字节 |
+
+文件头标明 `RIFF`、`WAVE`、PCM 格式 1、两个声道、48,000 Hz、每采样 16 位、字节率、块对齐和 69,120 字节数据大小。文件的 RIFF chunk 大小是 $36+69,120=69,156$ 字节，不计文件最前面的八字节（`client/audio.py:257-279`）。
+
+### 公开证据与边界
+
+`generate_batch` 分别对齐每个请求，调用 `waveform_to_int16`，再用 `keep_channels=True` 调用 `audio_waveform_payload`（`offline.py:216-225`；`engine.py:235-238`）。中转 helper 保留 `[channels, samples]` 形状，记录 `float32`，并附上 48,000 Hz 采样率（`utils/audio_payload.py:23-65`）。`Client.set_audio_data` 按这个形状和类型读出 `chunk.audio_data`，同时记录采样率（`client/client.py:715-741`）。
+
+这个离线例只产生一个音频 chunk，所以 `Client.completion` 把它连同 48,000 Hz 采样率和 `audio_format="wav"` 交给 `audio_to_base64`（`client/client.py:231-241,330-347`）。如果有多个 chunk，会先拼接。`encode_wav` 截断采样范围，转换成 int16，把声道优先的数据转置成交错采样，再写入 44 字节文件头和 PCM16 数据（`client/audio.py:240-281`）。第二次转换说明内部 float32 payload 不能当成最终 WAV 字节。`audio_to_base64` 对编码后的 WAV 字节执行 `base64.b64encode`（`client/audio.py:634-648`）。
+
+请求包含音频模态时，非流式 HTTP 处理器把 `result.audio.data` 放进 `choices[0].message.audio.data`（`serve/openai_api.py:1101-1120,1132-1147`）。cookbook 的调用方读取这个字段，执行 `base64.b64decode`，再写入 `accompaniment.wav`（`docs/cookbook/magenta_rt3.md:75-103`）。
+
+字节数按固定编码器和九帧形状推导。这里没有抓取服务器响应，也没有打印 base64 字符串。算式只检查长度，不检查实际听到的内容。这里没有运行 Python 测试、服务器、模型或 GPU。
 
 ### 本章收尾
 
-现在你可以判断两个请求共享哪些调用、较短请求在哪次调用后离开，以及每个请求保留多长的输出。两份对齐输出各自返回所属请求，用于各自的音频响应。本草稿在这里收尾，WAV 序列化不在本章范围内。
+现在你可以跟着对齐帧走过内部音频 payload、PCM16 数据、WAV 文件头、base64 文本、HTTP JSON 字段和调用方的 WAV 文件。S 的三帧也走同样的打包路线；台上只用 L 保留一个代入例。
 
-以下来源位于 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`：`sglang_omni/models/magenta_rt3/engine.py:159-165`；`sglang_omni/models/magenta_rt3/offline.py:85-145,158-169,172-226`；`tests/unit_test/magenta_rt3/test_offline_alignment.py:30-44,66-81`。
+以下来源位于 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`：`sglang_omni/models/magenta_rt3/offline.py:216-225`；`sglang_omni/models/magenta_rt3/engine.py:235-238`；`sglang_omni/utils/audio_payload.py:23-65`；`sglang_omni/client/client.py:231-241,330-347,715-741`；`sglang_omni/client/audio.py:240-281,634-648`；`sglang_omni/serve/openai_api.py:1101-1120,1132-1147`；`docs/cookbook/magenta_rt3.md:75-103`。

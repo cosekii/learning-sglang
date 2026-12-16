@@ -6,15 +6,16 @@ const OUT = process.env.OUT || new URL('../.bot/out/omni23-audit/', import.meta.
 const NEGATIVE = process.env.NEGATIVE === '1';
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const STEP = Number(process.env.STEP || 1);
-const TOTAL = Number(process.env.TOTAL || 3);
+const TOTAL = Number(process.env.TOTAL || 4);
 const COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
-const FINAL_PHASE = [26, 36, 14][STEP - 1];
+const FINAL_PHASE = [26, 36, 14, 6][STEP - 1];
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [], stageEntries = [], deepEntries = [];
 const fail = (scope, message) => failures.push(`${scope}: ${message}`);
 const expectedFrames = NEGATIVE ? 10 : 9;
 const expectedBatchCalls = NEGATIVE ? 11 : 10;
+const expectedWavBytes = NEGATIVE ? 69165 : 69164;
 
 async function waitFor(page, expression, timeout = 40000) {
   const start = Date.now();
@@ -88,6 +89,10 @@ const stateExpression = `(() => {
     batchShortOutput: svg.dataset.batchShortOutput,
     batchLongOutput: svg.dataset.batchLongOutput,
     batchSummary: svg.dataset.batchSummary,
+    wavBytes: +svg.dataset.wavBytes,
+    base64Chars: +svg.dataset.base64Chars,
+    outputResponse: svg.dataset.outputResponse,
+    outputRows: [...svg.querySelectorAll('[data-output-row]')].map((el) => el.dataset.outputRow),
     shortOutputCard: !!svg.querySelector('[data-batch-short-output-card]'),
     longOutputCard: !!svg.querySelector('[data-batch-long-output-card]'),
     batchSummaryPanel: !!svg.querySelector('[data-batch-summary-panel]'),
@@ -108,6 +113,13 @@ const stateExpression = `(() => {
 
 function expectedMechanism(state, reduced) {
   const phase = reduced ? FINAL_PHASE : state.phase;
+  if (STEP === 4) return {
+    wavBytes: expectedWavBytes,
+    base64Chars: 92220,
+    outputResponse: phase >= 6 ? 'client-file' : 'pending',
+    result: phase >= 6 ? 'ready' : 'waiting',
+    outputRows: ['aligned', 'pcm', 'payload', 'wav', 'base64', 'http', 'client'].slice(0, phase + 1),
+  };
   if (STEP === 3) return {
     batchEngineCalls: expectedBatchCalls,
     batchSavedCalls: 4,
@@ -199,7 +211,9 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        const actual = STEP === 3
+        const actual = STEP === 4
+          ? { wavBytes: state.wavBytes, base64Chars: state.base64Chars, outputResponse: state.outputResponse, result: state.result, outputRows: state.outputRows }
+          : STEP === 3
           ? { batchEngineCalls: state.batchEngineCalls, batchSavedCalls: state.batchSavedCalls, batchShortOutput: state.batchShortOutput, batchLongOutput: state.batchLongOutput, batchSummary: state.batchSummary, shortOutputCard: state.shortOutputCard, longOutputCard: state.longOutputCard, batchSummaryPanel: state.batchSummaryPanel, result: state.result, comparison: state.comparison, batch: state.batch }
           : STEP === 2
             ? { offlineFrames: state.offlineFrames, contentLead: state.contentLead, engineFrames: state.engineFrames, trimmedFrames: state.trimmedFrames, result: state.result, omissionNote: state.omissionNote, summary: state.summary, raw: state.raw, slice: state.slice, copy: state.copy }
@@ -208,8 +222,8 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         signatures.add(JSON.stringify(actual));
         if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ actual, expected })}`);
         if (previousActual) {
-          const before = STEP === 3 ? previousActual.batch : STEP === 2 ? [...previousActual.raw, ...previousActual.slice, ...previousActual.copy] : [...previousActual.stream, ...previousActual.content];
-          const after = STEP === 3 ? actual.batch : STEP === 2 ? [...actual.raw, ...actual.slice, ...actual.copy] : [...actual.stream, ...actual.content];
+          const before = STEP === 4 ? previousActual.outputRows : STEP === 3 ? previousActual.batch : STEP === 2 ? [...previousActual.raw, ...previousActual.slice, ...previousActual.copy] : [...previousActual.stream, ...previousActual.content];
+          const after = STEP === 4 ? actual.outputRows : STEP === 3 ? actual.batch : STEP === 2 ? [...actual.raw, ...actual.slice, ...actual.copy] : [...actual.stream, ...actual.content];
           const changedCards = after.filter((slot, i) => JSON.stringify(slot) !== JSON.stringify(before[i])).length;
           if (changedCards > 1) fail(scope, `phase ${state.phase} changed ${changedCards} cards together`);
         }
@@ -223,10 +237,14 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
         if (width < 600 && state.firstRowWidth > width - 24 + 1) fail(scope, `first control row ${state.firstRowWidth}>${width - 24}`);
         if (state.phase === FINAL_PHASE) {
-          const required = STEP === 3
+          const required = STEP === 4
             ? (width === 1440
-              ? [lang === 'zh' ? 'batch = 仍有这一帧的请求共享一次 engine 调用' : 'batch = one engine call for every request that still has this frame', lang === 'zh' ? 'L = 9 帧音乐 · S = 3 帧音乐 · 各加 1 个空 flush 帧' : 'L = 9 music frames · S = 3 music frames · +1 empty flush each', lang === 'zh' ? 'L：9 + 1 = 10 次调用 · S：3 + 1 = 4 次调用' : 'L: 9 + 1 = 10 calls · S: 3 + 1 = 4 calls', lang === 'zh' ? 'S 输出：4 原始帧 − 1 primer = 3 对齐帧' : 'S output: 4 raw − 1 primer = 3 aligned frames', lang === 'zh' ? 'L 输出：10 原始帧 − 1 primer = 9 对齐帧' : 'L output: 10 raw − 1 primer = 9 aligned frames', lang === 'zh' ? '分开 · 14 次调用' : 'SEPARATE · 14 calls', lang === 'zh' ? '合批 · 10 次调用' : 'BATCHED · 10 calls', lang === 'zh' ? '原始结果仍是 10 L + 4 S = 14 · 对齐输出：9 L + 3 S' : 'raw results stay: 10 L + 4 S = 14 · aligned outputs: 9 L + 3 S', lang === 'zh' ? '两份对齐输出各自返回所属请求' : 'each aligned output returns to its own request']
-              : [lang === 'zh' ? 'batch = 未完成请求共享一次 engine 调用' : 'batch = one engine call for all unfinished requests', lang === 'zh' ? 'L = 9 帧音乐 · S = 3 帧音乐 · 各加 1 个空 flush 帧' : 'L = 9 music · S = 3 music · +1 flush each', lang === 'zh' ? 'L：9 + 1 = 10 次调用 · S：3 + 1 = 4 次调用' : 'L: 9 + 1 = 10 calls · S: 3 + 1 = 4 calls', lang === 'zh' ? 'S 输出：4 原始帧 − 1 primer = 3 对齐帧' : 'S output: 4 raw − 1 primer = 3 aligned frames', lang === 'zh' ? 'L 输出：10 原始帧 − 1 primer = 9 对齐帧' : 'L output: 10 raw − 1 primer = 9 aligned frames', lang === 'zh' ? '分开 · 14' : 'SEPARATE · 14', lang === 'zh' ? '合批 · 10' : 'BATCHED · 10', lang === 'zh' ? '原始：10 L + 4 S = 14 · 对齐：9 L + 3 S' : 'raw: 10 L + 4 S = 14 · aligned: 9 L + 3 S', lang === 'zh' ? '两份对齐输出各自返回所属请求' : 'each aligned output returns to its own request'])
+              ? [lang === 'zh' ? '16 位整数声音值 · base64 = 字节写成文本' : '16-bit sound integers · base64 = bytes rewritten as text', lang === 'zh' ? 'offline.py:217 · 一次声音测量 · 2 条音轨' : 'offline.py:217 · sound measurement · 2 sound tracks', lang === 'zh' ? 'L：9 × 1,920 = 17,280 / 音轨' : 'L: 48,000 measurements/s × 0.040 s = 1,920 · 9 × 1,920 = 17,280 / track', lang === 'zh' ? 'bit = 一个 0 或 1 · 8 bits = 1 B（字节）' : 'bit = one 0 or 1 · 8 bits = 1 B (byte)', '17,280 × 2 = 34,560', lang === 'zh' ? '中转 → 调用方的音频读取器' : 'relay → caller\'s audio reader', lang === 'zh' ? '小数声音值 · [2, 17,280] · 不是音乐文件' : 'decimal sound values · [2, 17,280] · not the music file', lang === 'zh' ? '调用方 → 音乐文件编码器' : 'caller → music-file encoder', '44 B', '69,120 B', '69,164 B', '3 B → 4', '69,164 = 3 × 23,054 + 2', width === 1440 || lang === 'zh' ? '23,055 × 4 = 92,220' : '23,055×4=92,220', lang === 'zh' ? '一个 = 补满末组' : width === 1440 ? 'one \'=\' completes the last group' : 'one \'=\' completes group', 'openai_api.py ·', 'choices[0].message.audio.data', 'cookbook ·', lang === 'zh' ? '解码 base64 → accompaniment.wav' : 'decode base64 → accompaniment.wav']
+              : [lang === 'zh' ? '16 位整数声音值 · base64 = 字节写成文本' : '16-bit sound integers · base64 = bytes as text', lang === 'zh' ? '48,000 次/秒 × 0.040 s = 1,920 个测量值' : '48,000 measurements/s × 0.040 s = 1,920', lang === 'zh' ? '一次声音测量 · 2 条音轨' : 'sound measurement · 2 sound tracks', lang === 'zh' ? 'L：9 × 1,920 = 17,280 / 音轨' : 'L: 9 × 1,920 = 17,280 / track', lang === 'zh' ? 'bit = 一个 0 或 1 · 8 bits = 1 B（字节）' : 'bit = one 0 or 1 · 8 bits = 1 B (byte)', '17,280 × 2 = 34,560', lang === 'zh' ? '中转 → 调用方的音频读取器' : 'relay → caller\'s audio reader', lang === 'zh' ? '小数声音值 · [2, 17,280] · 不是音乐文件' : 'decimal sound values · [2, 17,280] · not the music file', lang === 'zh' ? '调用方 → 音乐文件编码器' : 'caller → music-file encoder', '44 B', '69,120 B', '69,164 B', '3 B → 4', '69,164 = 3 × 23,054 + 2', width === 1440 || lang === 'zh' ? '23,055 × 4 = 92,220' : '23,055×4=92,220', lang === 'zh' ? '一个 = 补满末组' : width === 1440 ? 'one \'=\' completes the last group' : 'one \'=\' completes group', 'openai_api.py ·', 'choices[0].message.audio.data', 'cookbook ·', lang === 'zh' ? '解码 base64 → accompaniment.wav' : 'decode base64 → accompaniment.wav'])
+            : STEP === 3
+            ? (width === 1440
+              ? [lang === 'zh' ? 'batch = 仍有这一帧的请求共享一次 engine 调用' : 'batch = one engine call for every request that still has this frame', lang === 'zh' ? 'L = 9 帧音乐 · S = 3 帧音乐 · 各加 1 个空 flush 帧' : 'L = 9 music frames · S = 3 music frames · +1 empty flush each', lang === 'zh' ? 'L：9 + 1 = 10 次调用 · S：3 + 1 = 4 次调用' : 'L: 9 + 1 = 10 calls · S: 3 + 1 = 4 calls', lang === 'zh' ? 'S 输出：4 原始帧 − 1 primer = 3 对齐帧' : 'S output: 4 raw − 1 primer = 3 aligned frames', lang === 'zh' ? 'L 输出：10 原始帧 − 1 primer = 9 对齐帧' : 'L output: 10 raw − 1 primer = 9 aligned frames', lang === 'zh' ? '分开 · 14 次调用' : 'SEPARATE · 14 calls', lang === 'zh' ? '合批 · 10 次调用' : 'BATCHED · 10 calls', lang === 'zh' ? '原始结果仍是 10 L + 4 S = 14 · 对齐输出：9 L + 3 S' : 'raw results stay: 10 L + 4 S = 14 · aligned outputs: 9 L + 3 S', lang === 'zh' ? '两份输出各自返回所属请求 · L 怎样变成 WAV 文件？' : 'each output returns to its request · how does L become a WAV file?']
+              : [lang === 'zh' ? 'batch = 未完成请求共享一次 engine 调用' : 'batch = one engine call for all unfinished requests', lang === 'zh' ? 'L = 9 帧音乐 · S = 3 帧音乐 · 各加 1 个空 flush 帧' : 'L = 9 music · S = 3 music · +1 flush each', lang === 'zh' ? 'L：9 + 1 = 10 次调用 · S：3 + 1 = 4 次调用' : 'L: 9 + 1 = 10 calls · S: 3 + 1 = 4 calls', lang === 'zh' ? 'S 输出：4 原始帧 − 1 primer = 3 对齐帧' : 'S output: 4 raw − 1 primer = 3 aligned frames', lang === 'zh' ? 'L 输出：10 原始帧 − 1 primer = 9 对齐帧' : 'L output: 10 raw − 1 primer = 9 aligned frames', lang === 'zh' ? '分开 · 14' : 'SEPARATE · 14', lang === 'zh' ? '合批 · 10' : 'BATCHED · 10', lang === 'zh' ? '原始：10 L + 4 S = 14 · 对齐：9 L + 3 S' : 'raw: 10 L + 4 S = 14 · aligned: 9 L + 3 S', lang === 'zh' ? 'L：对齐帧怎样变成 WAV？' : 'L: aligned frames → which WAV bytes?'])
             : STEP === 2
             ? (width === 1440
               ? [lang === 'zh' ? 'primer = engine 的第一份静音输出 · P 是这张卡' : 'primer = the engine\'s first silent output · P marks that card', lang === 'zh' ? 'engine 晚一次调用回答每个输入 · 空输入取回 A8' : 'engine answers each input one call later · empty input gets A8', lang === 'zh' ? '9 帧音乐 + 1 个空输入 = 10 次 engine 调用' : '9 music frames + 1 empty input = 10 engine calls', lang === 'zh' ? 'ENGINE 输出 · P = 静音 primer · 蓝色 A0–A8 = 真实回答' : 'ENGINE OUTPUT · P = silent primer · blue A0–A8 = real answers', lang === 'zh' ? 'output[1:] = P 之后的每张卡 · 10 − 1 = 9' : 'output[1:] = every card after P · 10 − 1 = 9', lang === 'zh' ? 'CONTENT · 六格静音后还能放三份回答 · 6 + 3 = 9' : 'CONTENT · 6 silent slots leave 3 for answers · 6 + 3 = 9', lang === 'zh' ? '6 静音 + 3 回答 = 9 · A0、A1、A2 → 第 6、7、8 格' : '6 silent + 3 answers = 9 · A0, A1, A2 → slots 6, 7, 8', lang === 'zh' ? 'A3–A8 没有 CONTENT 目标格' : 'A3–A8 have no CONTENT destination', lang === 'zh' ? '更短的请求会加入哪些 engine 调用？' : 'A shorter request joins which engine calls?']
@@ -239,6 +257,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (STEP === 1 && (!state.visibleText.includes('240 ms') || state.visibleText.includes('280 ms'))) fail(scope, 'stage must say 240 ms and never 280 ms');
           if (STEP === 2 && !state.captionText.includes('output[1:]')) fail(scope, `caption slice ${state.captionText}`);
           if (STEP === 3 && !state.captionText.includes(lang === 'zh' ? '第 0–3 次调用' : 'calls 0–3')) fail(scope, `caption shared calls ${state.captionText}`);
+          if (STEP === 4 && !state.captionText.includes(lang === 'zh' ? 'base64 把字节装进 HTTP 响应' : 'Base64 carries its bytes inside the HTTP response')) fail(scope, `caption HTTP response ${state.captionText}`);
           if (reduced && (state.visibleText.includes('loops') || state.visibleText.includes('循环'))) fail(scope, 'loop badge visible in reduced-motion final state');
         }
         if (states.length === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-early.png`, await page.screenshot());
@@ -307,7 +326,9 @@ async function deepEntry(lang, width, height) {
     if ([...record.formulaOverflow, ...record.mathOverflow, ...record.tableOverflow].some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10 || record.captionOverflow > 1) fail(scope, `drawer-open stage font=${record.minStageFont} caption=${record.captionOverflow}`);
-    const requiredDeep = STEP === 3
+    const requiredDeep = STEP === 4
+      ? ['2fcc90876403dc35c801c28983109fe604983c69', 'offline.py:216-225', 'audio_payload.py:23-65', 'client/audio.py:240-281', 'client/audio.py:634-648', 'openai_api.py:1101-1120,1132-1147', 'choices[0].message.audio.data', '69,164', '92,220', lang === 'zh' ? '内部 float32 payload 不能当成最终 WAV 字节' : 'internal float32 payload must not be confused with the final WAV bytes']
+      : STEP === 3
       ? ['2fcc90876403dc35c801c28983109fe604983c69', 'offline.py:172-214', 'frame_count > frame', 'max(frame_counts)', 'test_offline_alignment.py:30-44,66-81', lang === 'zh' ? '不展开' : 'Not expanded']
       : ['2fcc90876403dc35c801c28983109fe604983c69', 'offline.py:158-169', 'test_offline_alignment.py:66-81', 'output[1:]', ...(STEP === 2 ? ['zeros_like', 'test_offline_alignment.py:30-44'] : []), lang === 'zh' ? '不展开' : 'Not expanded'];
     for (const text of requiredDeep) if (!record.text.includes(text)) fail(scope, `deep missing ${text}`);

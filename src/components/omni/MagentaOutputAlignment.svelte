@@ -13,6 +13,10 @@
     MRT3_BATCH_LONG_FRAMES, MRT3_BATCH_SHORT_FRAMES, MRT3_BATCH_LONG_CALLS, MRT3_BATCH_SHORT_CALLS,
     MRT3_BATCH_SHARED_CALLS, MRT3_BATCH_ENGINE_CALLS, MRT3_BATCH_SEPARATE_CALLS, MRT3_BATCH_SAVED_CALLS,
     MRT3_BATCH_LONG_OUTPUT_FRAMES, MRT3_BATCH_SHORT_OUTPUT_FRAMES,
+    MRT3_SAMPLE_RATE, MRT3_SAMPLES_PER_CHANNEL, MRT3_STEREO_CHANNELS, MRT3_WAV_HEADER_BYTES,
+    MRT3_OFFLINE_SAMPLES_PER_CHANNEL, MRT3_OFFLINE_PCM_VALUES, MRT3_OFFLINE_PCM_DATA_BYTES,
+    MRT3_OFFLINE_WAV_BYTES, MRT3_OFFLINE_BASE64_CHARS,
+    MRT3_BASE64_FULL_GROUPS, MRT3_BASE64_REMAINDER, MRT3_BASE64_GROUPS,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -26,6 +30,9 @@
   }, {
     caption: `A three-frame request joins calls 0–${MRT3_BATCH_SHARED_CALLS - 1}, then leaves. The nine-frame request finishes alone.`,
     captionZh: `三帧请求加入第 0–${MRT3_BATCH_SHARED_CALLS - 1} 次调用，随后离开。九帧请求再独自完成。`,
+  }, {
+    caption: 'Nine aligned frames become a music file. Base64 carries its bytes inside the HTTP response.',
+    captionZh: '九帧声音变成音乐文件。base64 把字节装进 HTTP 响应。',
   }];
   const frames = Array.from({ length: MRT3_OFFLINE_INPUT_FRAMES }, (_, i) => i);
   const rawFrames = Array.from({ length: MRT3_OFFLINE_ENGINE_FRAMES }, (_, i) => i);
@@ -58,7 +65,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [27, 37, batchFinalPhase + 1], PHASE_MS = 900, REST_MS = 2400;
+  const PHASE_COUNTS = [27, 37, batchFinalPhase + 1, 7], PHASE_MS = 900, REST_MS = 2400;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -126,6 +133,16 @@
   const comparisonStep = $derived(phone ? 12 : 19);
   const batchLongState = (i: number, p: number) => p < i + 1 ? 'waiting' : i < MRT3_BATCH_SHARED_CALLS ? 'shared' : 'long-only';
   const batchShortState = (i: number, p: number) => p < i + 1 ? 'waiting' : i < MRT3_BATCH_SHARED_CALLS ? 'shared' : 'ended';
+  const outputRows = [
+    { key: 'aligned', file: () => t(phone ? 'sound measurement · 2 sound tracks' : 'offline.py:217 · sound measurement · 2 sound tracks', phone ? '一次声音测量 · 2 条音轨' : 'offline.py:217 · 一次声音测量 · 2 条音轨'), detail: () => t(phone ? `L: ${MRT3_OFFLINE_INPUT_FRAMES} × ${MRT3_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} = ${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} / track` : `L: ${MRT3_SAMPLE_RATE.toLocaleString('en-US')} measurements/s × 0.040 s = ${MRT3_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} · ${MRT3_OFFLINE_INPUT_FRAMES} × ${MRT3_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} = ${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} / track`, `L：${MRT3_OFFLINE_INPUT_FRAMES} × ${MRT3_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} = ${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} / 音轨`) },
+    { key: 'pcm', file: () => t('bit = one 0 or 1 · 8 bits = 1 B (byte)', 'bit = 一个 0 或 1 · 8 bits = 1 B（字节）'), detail: () => t(`${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} × ${MRT3_STEREO_CHANNELS} = ${MRT3_OFFLINE_PCM_VALUES.toLocaleString('en-US')} values × 2 B = ${MRT3_OFFLINE_PCM_DATA_BYTES.toLocaleString('en-US')} B`, `${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} × ${MRT3_STEREO_CHANNELS} = ${MRT3_OFFLINE_PCM_VALUES.toLocaleString('en-US')} 个值 × 2 B = ${MRT3_OFFLINE_PCM_DATA_BYTES.toLocaleString('en-US')} B`) },
+    { key: 'payload', file: () => t('relay → caller\'s audio reader', '中转 → 调用方的音频读取器'), detail: () => t(`decimal sound values · [2, ${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')}] · not the music file`, `小数声音值 · [2, ${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')}] · 不是音乐文件`) },
+    { key: 'wav', file: () => t('caller → music-file encoder', '调用方 → 音乐文件编码器'), detail: () => t(`${MRT3_WAV_HEADER_BYTES} B format header + ${MRT3_OFFLINE_PCM_DATA_BYTES.toLocaleString('en-US')} B = ${MRT3_OFFLINE_WAV_BYTES.toLocaleString('en-US')} B`, `${MRT3_WAV_HEADER_BYTES} B 格式头 + ${MRT3_OFFLINE_PCM_DATA_BYTES.toLocaleString('en-US')} B = ${MRT3_OFFLINE_WAV_BYTES.toLocaleString('en-US')} B`) },
+    { key: 'base64', file: () => t(`3 B → 4 characters · ${MRT3_OFFLINE_WAV_BYTES.toLocaleString('en-US')} = 3 × ${MRT3_BASE64_FULL_GROUPS.toLocaleString('en-US')} + ${MRT3_BASE64_REMAINDER}`, `3 B → 4 个字符 · ${MRT3_OFFLINE_WAV_BYTES.toLocaleString('en-US')} = 3 × ${MRT3_BASE64_FULL_GROUPS.toLocaleString('en-US')} + ${MRT3_BASE64_REMAINDER}`), detail: () => t(phone ? `${MRT3_BASE64_GROUPS.toLocaleString('en-US')}×4=${MRT3_OFFLINE_BASE64_CHARS.toLocaleString('en-US')} · one '=' completes group · ≈4/3 size` : `${MRT3_BASE64_GROUPS.toLocaleString('en-US')} × 4 = ${MRT3_OFFLINE_BASE64_CHARS.toLocaleString('en-US')} · one '=' completes the last group · ≈ 4/3 size`, `${MRT3_BASE64_GROUPS.toLocaleString('en-US')} × 4 = ${MRT3_OFFLINE_BASE64_CHARS.toLocaleString('en-US')} · 一个 = 补满末组 · 约 4/3 长度`) },
+    { key: 'http', file: () => t('openai_api.py · web response = text', 'openai_api.py · 网页响应 = 文本'), detail: () => t('choices[0].message.audio.data', 'choices[0].message.audio.data') },
+    { key: 'client', file: () => t('cookbook · the caller', 'cookbook · 调用方'), detail: () => t('decode base64 → accompaniment.wav', '解码 base64 → accompaniment.wav') },
+  ];
+  const outputY = (i: number) => (phone ? 54 + i * 35 : 82 + i * 56);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -138,7 +155,9 @@
       data-batch-engine-calls={step === 2 ? MRT3_BATCH_ENGINE_CALLS : undefined} data-batch-saved-calls={step === 2 ? MRT3_BATCH_SAVED_CALLS : undefined}
       data-batch-short-output={step === 2 ? (phase >= batchShortOutputPhase ? 'shown' : 'waiting') : undefined}
       data-batch-long-output={step === 2 ? (phase >= batchLongOutputPhase ? 'shown' : 'waiting') : undefined}
-      data-batch-summary={step === 2 ? (phase >= batchSummaryPhase ? 'shown' : 'waiting') : undefined}>
+      data-batch-summary={step === 2 ? (phase >= batchSummaryPhase ? 'shown' : 'waiting') : undefined}
+      data-wav-bytes={step === 3 ? MRT3_OFFLINE_WAV_BYTES : undefined} data-base64-chars={step === 3 ? MRT3_OFFLINE_BASE64_CHARS : undefined}
+      data-output-response={step === 3 ? (phase >= outputRows.length - 1 ? 'client-file' : 'pending') : undefined}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
       {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'MUSIC → BACKING' : 'MUSIC IN, ACCOMPANIMENT OUT', phone ? '音乐 → 伴奏' : '输入音乐，输出伴奏')}</text>
@@ -266,7 +285,7 @@
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'public: output[1:] · zeros_like · bounded copy · not run' : 'Public code: output[1:] · zeros_like · bounded copy · no server, model or GPU run', phone ? '公开代码：切片、同形零张量、限长复制 · 未运行' : '公开代码：output[1:] · zeros_like · 限长复制 · 未运行服务器、模型或 GPU')}</text>
-      {:else}
+      {:else if step === 2}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'SHARED CALLS' : 'SHARE CALLS, KEEP SEPARATE OUTPUTS', phone ? '共享调用，分开输出' : '共享 engine 调用，保留各自输出')}</text>
       <text x={phone ? 14 : 30} y={phone ? 34 : 56} class="pt">·</text>
       <text x={phone ? 26 : 42} y={phone ? 34 : 56} class="small">{t(phone ? 'batch = one engine call for all unfinished requests' : 'batch = one engine call for every request that still has this frame', phone ? 'batch = 未完成请求共享一次 engine 调用' : 'batch = 仍有这一帧的请求共享一次 engine 调用')}</text>
@@ -329,9 +348,32 @@
         </g>
       {/if}
       {#if phase >= batchFinalPhase}
-        <text x={W / 2} y={phone ? 300 : 466} text-anchor="middle" class="small strong">{t('each aligned output returns to its own request', '两份对齐输出各自返回所属请求')}</text>
+        <text x={W / 2} y={phone ? 300 : 466} text-anchor="middle" class="small strong">{t(phone ? 'L: aligned frames → which WAV bytes?' : 'each output returns to its request · how does L become a WAV file?', phone ? 'L：对齐帧怎样变成 WAV？' : '两份输出各自返回所属请求 · L 怎样变成 WAV 文件？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · source-derived · no test or timing run' : 'Constructed 9-frame + 3-frame example from generate_batch · no Python test, server, model, GPU or timing run', phone ? '构造例 · 按源码推导 · 未运行测试或计时' : '九帧与三帧构造例按 generate_batch 推导 · 未运行 Python 测试、服务器、模型、GPU 或计时')}</text>
+      {:else}
+      <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'FILE → CALLER' : 'ALIGNED FRAMES → MUSIC FILE → CALLER', phone ? '文件 → 调用方' : '对齐帧变成音乐文件，再交给调用方')}</text>
+      {#if phone}<text x={14} y={34} class="pt">·</text>{/if}
+      <text x={phone ? 26 : 30} y={phone ? 34 : 56} class="small">{t(phone ? '16-bit sound integers · base64 = bytes as text' : '16-bit sound integers · base64 = bytes rewritten as text', phone ? '16 位整数声音值 · base64 = 字节写成文本' : '16 位整数声音值 · base64 = 字节写成文本')}</text>
+      {#if phone}
+        <text x={14} y={50} class="pt">·</text>
+        <text x={26} y={50} class="small">{t(`${MRT3_SAMPLE_RATE.toLocaleString('en-US')} measurements/s × 0.040 s = ${MRT3_SAMPLES_PER_CHANNEL.toLocaleString('en-US')}`, `${MRT3_SAMPLE_RATE.toLocaleString('en-US')} 次/秒 × 0.040 s = ${MRT3_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} 个测量值`)}</text>
+      {/if}
+      {#each outputRows as row, i (row.key)}
+        {#if phase >= i}
+          <g data-output-row={row.key} data-state="shown">
+            <rect x={phone ? 8 : 30} y={outputY(i)} width={phone ? 304 : 660} height={phone ? 32 : 44} rx="6"
+              fill="var(--bg)" stroke={phase === i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === i ? 2 : 1} />
+            <text x={phone ? 16 : 42} y={outputY(i) + (phone ? 9 : 16)} class="tag strong">{row.file()}</text>
+            <text x={phone ? 16 : 42} y={outputY(i) + (phone ? 24 : 34)} class="small">{row.detail()}</text>
+            {#if !phone && i < outputRows.length - 1}
+              <path d={`M ${phone ? 160 : 360} ${outputY(i) + 44} v 10`} fill="none" stroke="var(--muted)" stroke-width="1.5" />
+              <path d={`M ${phone ? 156 : 356} ${outputY(i) + 51} l 4 4 4 -4`} fill="none" stroke="var(--muted)" stroke-width="1.5" />
+            {/if}
+          </g>
+        {/if}
+      {/each}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'derived WAV bytes · same nine L frames · not run' : 'Same nine L frames · byte counts derive from the pinned encoder · no server, model or GPU run', phone ? '同一组九帧 · 推导字节数 · 未运行' : '同一组九个 L 帧 · 字节数按固定编码器推导 · 未运行服务器、模型或 GPU')}</text>
       {/if}
     </svg>
   </div>

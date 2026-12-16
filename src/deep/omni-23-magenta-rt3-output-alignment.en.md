@@ -136,7 +136,7 @@ Sources on `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`: `sglang_omni/
 - Each column is one engine call for every request that still has that frame. Blue cards join both requests in one call. Calls 0–3 contain L and S. Calls 4–9 contain only L, marked orange. A grey dashed card means S has finished and supplies no input.
 - The outputs do not pad S to L's length. S has four raw outputs and L has ten. Each request drops its own primer and applies its own alignment, leaving three aligned frames for S and nine for L.
 - The final comparison draws 14 separate-call segments and 10 batched-call segments on one scale. Separate generation would use $10+4=14$ engine calls; the batch uses $\max(10,4)=10$. A raw result is one request's output from one call. All 14 raw results still exist, and the aligned outputs contain 9 L frames and 3 S frames. The slide makes no timing or speedup claim.
-- Each aligned output returns to its own request. WAV serialization stays outside this chapter.
+- Each aligned output returns to its own request. The closing question follows L: how do its nine aligned frames become the WAV file that the caller downloads?
 
 ### Formula · two non-empty requests
 
@@ -190,10 +190,81 @@ The public test batches two nine-frame requests, not a nine-frame request with a
 
 An empty payload list has no batch result here because `max(frame_counts)` would raise `ValueError`. A recording with zero audio frames is rejected before generation. The empty flush frame is a frame of audio zeros, not an empty payload list (`offline.py:121-145,194`).
 
-**Not expanded in this deep dive:** WAV serialization and the HTTP audio response. No Python test, server, model, GPU or timing measurement was run.
+**Not expanded in this deep dive:** WAV serialization and the HTTP audio response. Step 4 follows L's nine aligned frames through those transformations. No Python test, server, model, GPU or timing measurement was run.
+
+### Next
+
+Step 4 keeps L's nine aligned frames. It derives their PCM16 data bytes, the WAV header, the base64 string, and the caller's decoded `accompaniment.wav` file.
+
+Sources on `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`: `sglang_omni/models/magenta_rt3/engine.py:159-165`; `sglang_omni/models/magenta_rt3/offline.py:85-145,158-169,172-226`; `tests/unit_test/magenta_rt3/test_offline_alignment.py:30-44,66-81`.
+
+## Step 4 · Pack the frames into the response
+
+> **In one line:** L's nine aligned frames contain 69,120 bytes of PCM16 data; a 44-byte header makes a 69,164-byte WAV file, whose base64 form has 92,220 characters.
+
+### On the stage
+
+- The chain starts with the same nine aligned L frames from Step 3. A sample is one sound measurement, and stereo means two channels. At 48,000 Hz, one 40 ms frame has $48,000\times0.040=1,920$ samples per channel. Nine frames have $9\times1,920=17,280$ samples per channel.
+- `waveform_to_int16` converts the aligned waveform to PCM16. The stage calls these 16-bit integers and defines a bit as one 0 or 1, with 8 bits making 1 byte. Each value therefore takes 2 bytes. The nine frames contain 34,560 int16 values, or 69,120 data bytes.
+- The relay goes to the caller's audio reader. In code, `Client.set_audio_data` receives the `audio_waveform_payload`: shape `[2, 17,280]`, dtype `float32`, sample rate 48,000 Hz. Float32 stores sound values as decimal numbers. This internal relay payload is not a WAV file or the final WAV byte layout.
+- The caller's music-file encoder runs next. In code, `Client.completion` calls `audio_to_base64`, whose `encode_wav` creates new interleaved PCM16 data and writes a 44-byte header that describes the format before the 69,120 data bytes. The complete WAV file has 69,164 bytes.
+- `audio_to_base64` turns every three WAV bytes into four text characters. Here $69,164=3\times23,054+2$, so 23,055 groups produce 92,220 characters. The final group needs one `=` padding character. The base64 text is about one-third longer than the WAV byte count. The HTTP JSON response, which is text sent back to the caller, places the string at `choices[0].message.audio.data`.
+- The caller decodes that field and writes `accompaniment.wav`. The decoded file contains the same WAV bytes; base64 is transport text, not another audio format.
+
+### Formula · the same nine stereo frames
+
+$$P=N\times S=9\times1,920=17,280$$
+
+$$V=N\times S\times C=9\times1,920\times2=34,560$$
+
+$$B_{\mathrm{data}}=V\times b=34,560\times2=69,120\ \mathrm{bytes}$$
+
+$$B_{\mathrm{wav}}=H+B_{\mathrm{data}}=44+69,120=69,164\ \mathrm{bytes}$$
+
+$$B_{\mathrm{wav}}=3\times23,054+2$$
+
+$$L_{64}=4\times(23,054+1)=4\times23,055=92,220\ \mathrm{characters}$$
+
+| Symbol | Meaning | Value on stage | Source |
+|---|---|---|---:|
+| $N$ | Aligned frames in L's response | 9 | Step 3 |
+| $S$ | Samples per channel in one 40 ms frame | 1,920 | $48,000\times0.040$ |
+| $C$ | Audio channels | 2 | Stereo output |
+| $P$ | Samples in one channel | 17,280 | $N\times S$ |
+| $V$ | PCM16 values across both channels | 34,560 | $N\times S\times C$ |
+| $b$ | Bytes per PCM16 value | 2 | 16 bits ÷ 8 |
+| $H$ | WAV header bytes | 44 | `client/audio.py:257-279` |
+| $B_{\mathrm{data}}$ | PCM16 data bytes | 69,120 | $V\times b$ |
+| $B_{\mathrm{wav}}$ | Complete WAV bytes | 69,164 | $H+B_{\mathrm{data}}$ |
+| $L_{64}$ | Base64 characters | 92,220 | $4\times(23,054+1)$; one `=` pad |
+
+### The numbers on the stage
+
+| Transformation | Substitution | Result |
+|---|---|---:|
+| Samples per channel | $9\times1,920$ | 17,280 |
+| PCM16 values | $9\times1,920\times2$ | 34,560 |
+| PCM16 data bytes | $34,560\times2$ | 69,120 bytes |
+| WAV header plus data | $44+69,120$ | 69,164 bytes |
+| Base64 groups | $69,164=3\times23,054+2$ | 23,055 groups, one `=` pad |
+| Base64 length | $4\times23,055$ | 92,220 characters, about 4/3 the WAV byte count |
+| WAV byte rate in the header | $48,000\times2\times16\div8$ | 192,000 bytes/s |
+| WAV block alignment | $2\times16\div8$ | 4 bytes |
+
+The header identifies `RIFF` and `WAVE`, PCM format 1, two channels, 48,000 Hz, 16 bits per sample, the byte rate, block alignment, and the 69,120-byte data size. The file's RIFF chunk size is $36+69,120=69,156$ bytes, excluding the first eight bytes of the file (`client/audio.py:257-279`).
+
+### Public evidence and scope
+
+`generate_batch` aligns each request separately, applies `waveform_to_int16`, and calls `audio_waveform_payload` with `keep_channels=True` (`offline.py:216-225`; `engine.py:235-238`). The relay helper preserves the `[channels, samples]` shape, records `float32`, and attaches the 48,000 Hz sample rate (`utils/audio_payload.py:23-65`). `Client.set_audio_data` reads that shape and dtype into `chunk.audio_data` and records the sample rate (`client/client.py:715-741`).
+
+This offline example produces one audio chunk, so `Client.completion` passes that chunk to `audio_to_base64` with its 48,000 Hz rate and `audio_format="wav"` (`client/client.py:231-241,330-347`). Multiple chunks would be concatenated first. `encode_wav` clamps the samples, converts them to int16, transposes channel-first data into interleaved samples, then writes the 44-byte header and PCM16 data (`client/audio.py:240-281`). This second conversion explains why the internal float32 payload must not be confused with the final WAV bytes. `audio_to_base64` applies `base64.b64encode` to the encoded WAV bytes (`client/audio.py:634-648`).
+
+The non-streaming HTTP handler places `result.audio.data` at `choices[0].message.audio.data` when the request includes the audio modality (`serve/openai_api.py:1101-1120,1132-1147`). The cookbook's caller reads that field, applies `base64.b64decode`, and writes `accompaniment.wav` (`docs/cookbook/magenta_rt3.md:75-103`).
+
+The byte counts are derived from the pinned encoder and the nine-frame shape. No server response was captured and no base64 string was printed. The arithmetic checks length, not audible content. No Python test, server, model or GPU was run.
 
 ### Chapter close
 
-You can now identify the calls two requests share, the call where the shorter request leaves, and the output length each request keeps. Each aligned output returns to its own request for an audio response. This draft closes there; WAV serialization is outside its scope.
+You can now trace aligned frames through the internal audio payload, PCM16 data, the WAV header, base64 text, the HTTP JSON field, and the caller's WAV file. S follows the same packaging route with its own three frames; the stage uses L to keep one worked example.
 
-Sources on `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`: `sglang_omni/models/magenta_rt3/engine.py:159-165`; `sglang_omni/models/magenta_rt3/offline.py:85-145,158-169,172-226`; `tests/unit_test/magenta_rt3/test_offline_alignment.py:30-44,66-81`.
+Sources on `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`: `sglang_omni/models/magenta_rt3/offline.py:216-225`; `sglang_omni/models/magenta_rt3/engine.py:235-238`; `sglang_omni/utils/audio_payload.py:23-65`; `sglang_omni/client/client.py:231-241,330-347,715-741`; `sglang_omni/client/audio.py:240-281,634-648`; `sglang_omni/serve/openai_api.py:1101-1120,1132-1147`; `docs/cookbook/magenta_rt3.md:75-103`.

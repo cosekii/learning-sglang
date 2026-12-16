@@ -1,3 +1,20 @@
+## lane k1 · 2026-12-15 19:35 · Omni-154 Ch.23 Step 4：对齐帧到 HTTP 音频响应
+
+- **起点与范围**：HEAD＝`aee9d16c`，工作树干净。direction 的 k1 queued 为 Omni-153 已推材料，`dcc016a1 a3406f34 21828acb` 全部保持原样；接续取下一合格开放 P1 **Omni-154**。只改 Ch.23 Step 3→4 接缝、新 Step 4、双语 deep／出处、共享 numbers、生成 transcript、定向审计、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」。本章最终保持 `ready:false`；`ready:true` 只用于 scoped 检查，生成索引已恢复。Omni-154 保持开放，下一合格 P1 为 Omni-155，未处理 P2。
+- **同一组帧到消费者**：新 Step 4 保留 Step 3 的九个 L 对齐帧，用七相展示对齐帧→16 位整数→内部中转→44 B 格式头→base64→网页响应字段→调用方解码文件。台上只用白话角色，唯一新术语是 base64；精确 `Client.set_audio_data`、`Client.completion`、`encode_wav`、PCM16、float32、WAV 和 HTTP JSON 名称留在双语 deep 与出处。内部 float32 中转不再被误读成最终 WAV PCM16。
+- **可手算的账**：`48,000 measurements/s × 0.040 s = 1,920`，`9 × 1,920 = 17,280 / track`，`17,280 × 2 = 34,560 values × 2 B = 69,120 B`，`44 B + 69,120 B = 69,164 B`。base64 每 3 B 写 4 个字符，`69,164 = 3 × 23,054 + 2`，所以 `23,055 × 4 = 92,220`，末组补一个 `=`，长度约为 WAV 的 4/3。网页字段是 `choices[0].message.audio.data`，cookbook 调用方解码后写 `accompaniment.wav`。所有数字由 `src/omni/numbers.ts` 推导并有常量断言。
+- **源码**：pinned `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69` 的 `offline.py:216-225`、`engine.py:235-238`、`utils/audio_payload.py:23-65`、`client/client.py:231-241,330-347,715-741`、`client/audio.py:240-281,634-648`、`serve/openai_api.py:1101-1120,1132-1147` 和 `docs/cookbook/magenta_rt3.md:75-103` 支持该链。只读公开代码与文档，未运行 Python 测试、服务器、模型或 GPU。
+- **独立冷审整改**：pstack 角色因配置模型不存在未运行。general reviewer 初审 **NO-GO（6/12、19/24、5 洞）**，指出音频单位、float32 两侧消费者、base64 分组、中文／手机算术和颜色；第二轮 **NO-GO（10/12、23/24、2 洞）**，只剩一步多概念与符号释义；第三轮 **NO-GO（11/12、23/24、2 洞）**，只剩实现名充当台上角色及 bit／padding 白话。逐项修复后，同一 reviewer 终审 **GO：易读 12/12、原十二项 24/24、0 内容洞、0 个已观察 DOM 显示洞**。R1 为「程序把九段短声音装进一个音乐文件，再把文件写成发送用的文本；接收方把文本还原成同一个音乐文件。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni154-audit-final2/report-s4.json` 为 **13 entries、79 stage states（含 2 reduced）＋8 deep states，M=1/S=0/F=0/X=0、failures=[]**。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；逐相核对同一记录、全部单位与角色、文字几何、ARIA、字号、controls 纵向预算、deep 焦点和公式／表格横溢。桌面最小 SVG 字 **11.000006 CSS px**，手机 **10.592221 CSS px**，手机 controls 最大底边 **832.5625 < 844**。Step 3 回归 `.bot/out/omni154-step3-regression-r2/report-s3.json` 为 **13 entries、167 stage states＋8 deep states、failures=[]**。负控 `.bot/out/omni154-negative/report-s4.json` 把期望 WAV 改为 69,165 B，审计在全部七相拒绝实际 69,164 B。
+- **硬门**：build **137 页**；transcript 连跑均 **4 steps、0 flags**，SHA-256 同为 `8cd7da9d15b59bc6f226dc16a173d2a3ca950694ab0a5e3829d82e2fd96f146d`；Step 4 readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；本章英中及 Step 4 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。一次 transcript unsettled top-level-await 在无并发修改后重跑成功，记为 harness 问题。
+- **图像与环境边界**：代表图 `.bot/out/omni154-audit-final2/s4-zh-390-direct-final.png`，同目录有英文桌面、中文手机的逐相图和抽屉图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／HTTP 响应、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变。检查使用本树 4967 dev server，轮末关闭。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-154 的 Ch.23 Step 4，让同一组九个 L 帧走到 44 B WAV 头、base64、HTTP 字段和调用方文件。
+独立 reviewer 终审 GO，12/12、24/24、0＋0 洞，finding 保持开放，下一合格 P1 为 Omni-155。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；79 组舞台与 8 组抽屉状态零失败。
+截图 `.bot/out/omni154-audit-final2/s4-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`；本地页 `http://localhost:4967/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=4`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-15 15:35 · ML-193 Ch.33 Step 1：五次前向的代价与全章地图
 
 - **起点与范围**：HEAD＝`be9c9b0d`，工作树干净，direction 的 k2 queued 为空，接续上一轮取 **ML-193**。只改 Ch.33 的章首地图、setup→schedule→decode→output 顺序、相邻接缝、双语 deep／出处、规划、生成 transcript、评分卡、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」。基础提交 `7fcc5cbd` 已推，随后按冷审修复并复审。ML-193 保持开放，下一合格 P1 为 ML-194。
