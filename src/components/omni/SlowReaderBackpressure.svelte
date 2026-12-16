@@ -126,15 +126,21 @@
           <g data-api-process>
           <rect x="142" y="100" width="308" height="136" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x="154" y="122" class="tag strong">{t('API PROCESS', 'API 进程')}</text>
+          <g data-card>
           <rect x="154" y="140" width="126" height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" data-coordinator-queue />
-          <text x="162" y="160" class="tag strong">{t('COORDINATOR QUEUE', 'coordinator 队列')}</text>
-          <text x="162" y="185" class="tag">{t(`${phase >= 1 ? 6 : 10} s · counted`, `${phase >= 1 ? 6 : 10} 秒 · 计入`)}</text>
-          <text x="162" y="205" class="tag">{t('waiting audio', '等待声音')}</text>
+          <text x="162" y="154" class="tag strong">{t('COORDINATOR', 'coordinator')}</text>
+          <text x="162" y="172" class="tag strong">{t('QUEUE', '队列')}</text>
+          <text x="162" y="190" class="tag">{t(`${phase >= 1 ? 6 : 10} s · counted`, `${phase >= 1 ? 6 : 10} 秒 · 计入`)}</text>
+          <text x="162" y="208" class="tag">{t('waiting audio', '等待声音')}</text>
+          </g>
           <text x="288" y="180" text-anchor="middle" class="result">→</text>
+          <g data-card>
           <rect x="296" y="140" width="142" height="72" rx="8" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} data-delivery-read />
-          <text x="303" y="160" class="mono">Coordinator.stream()</text>
-          <text x="303" y="181" class="mono">queue.get()</text>
-          <text x="303" y="205" class="tag">{t('take next message', '取下一条消息')}</text>
+          <text x="303" y="154" class="mono">Coordinator</text>
+          <text x="303" y="172" class="mono">stream()</text>
+          <text x="303" y="190" class="mono">queue.get()</text>
+          <text x="303" y="208" class="tag">{t('take next message', '取下一条消息')}</text>
+          </g>
           </g>
           <text x="456" y="180" text-anchor="middle" class="result">→</text>
           <rect x="468" y="128" width="104" height="96" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -148,14 +154,22 @@
           <text x="602" y="201" class="tag">{t('audio receiver', '声音接收者')}</text>
           <text x={W / 2} y="256" text-anchor="middle" class="mono">Coordinator.stream(): queue.get() · {t('delivery is not playback · HTTP/socket not counted', '交付不等于播放 · HTTP/socket 不计入')}</text>
         {:else}
-          <text x={W / 2} y="68" text-anchor="middle" class="tag strong">{t('GENERATOR', '生成器')} · 10 s · {t('finished', '已结束')}</text>
+          <rect x="15" y="58" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" data-legend-waiting />
+          <text x="28" y="66" class="tag">{t('waiting', '等待')}</text>
+          <rect x="82" y="58" width="8" height="8" rx="2" fill="var(--bg)" stroke="var(--faint)" data-legend-read />
+          <text x="95" y="66" class="tag">{t('read', '已读')}</text>
+          <text x="285" y="66" text-anchor="end" class="tag strong">{t('GENERATOR', '生成器')} · 10 s · {t('finished', '已结束')}</text>
           <g data-api-process>
           <rect x="15" y="80" width="270" height="62" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="24" y="92" class="tag strong">{t('API PROCESS', 'API 进程')}</text>
+          <g data-card>
           <rect x="23" y="98" width="254" height="18" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" data-coordinator-queue />
           <text x="30" y="111" class="tag strong">{t('COORDINATOR QUEUE', 'coordinator 队列')} · {t(`${phase >= 1 ? 6 : 10} s counted`, `${phase >= 1 ? 6 : 10} 秒 · 计入`)}</text>
+          </g>
+          <g data-card>
           <rect x="23" y="120" width="254" height="18" rx="5" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} data-delivery-read />
           <text x="30" y="133" class="mono">Coordinator.stream(): queue.get()</text>
+          </g>
           </g>
           <text x={W / 2} y="158" text-anchor="middle" class="tag">↓ {t('HTTP/socket · mono 16-bit · not counted', 'HTTP/socket · mono 16-bit · 不计入')}</text>
           <text x={W / 2} y="176" text-anchor="middle" class="tag">↓ {t('CLIENT', '客户端')} · {t(`${phase >= 1 ? 4 : 0} s taken · delivery is not playback`, `${phase >= 1 ? 4 : 0} 秒已取走 · 交付不等于播放`)}</text>
@@ -225,26 +239,32 @@
         <text x={phone ? 15 : 20} y={phone ? 20 : 26} class="rowlabel">{t('READING RESETS THE IDLE CLOCK', '读取会把空闲钟归零')}</text>
         <text x={phone ? 15 : 20} y={phone ? 44 : 52} class="tag">{t('reader idle time = now − the last queue read', '读取空闲时间 = 现在 − 上次从队列读取的时刻')}</text>
         {#if !phone}<text x="20" y="76" class="tag">{t('blue = queued audio · both panels start with 8 B', '蓝 = 排队声音 · 两图都从 8 B 开始')}</text>{/if}
+        {#if phone}
+          <rect x="15" y="50" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" data-legend-waiting />
+          <text x="28" y="58" class="tag">{t('queued audio · both start 8 B', '排队声音 · 两图开始都是 8 B')}</text>
+        {/if}
         <rect x={phone ? 15 : 20} y={phone ? 64 : 100} width={phone ? 270 : 680} height={phone ? 72 : 72} rx="9" fill="var(--bg)" stroke="var(--line)" />
         {#if phone}
-          <text x={W / 2} y="76" text-anchor="middle" class="tag">{t('generator → coordinator queue (counted)', '生成器 → coordinator 队列（计入）')}</text>
+          <text x={W / 2} y="76" text-anchor="middle" class="tag">{t('generator → coordinator queue (API process · counted)', '生成器 → coordinator 队列（API 进程内 · 计入）')}</text>
           <text x={W / 2} y="94" text-anchor="middle" class="mono">Coordinator.stream(): queue.get()</text>
           <text x={W / 2} y="112" text-anchor="middle" class="tag">{t('→ HTTP/socket (not counted) → client', '→ HTTP/socket（不计入） → 客户端')}</text>
           <text x={W / 2} y="130" text-anchor="middle" class="formula">idle = now − last read = {DELIVERY_CLOCK_NOW_SECONDS} − {DELIVERY_CLOCK_LAST_READ_SECONDS} = {DELIVERY_CLOCK_IDLE_SECONDS} s</text>
         {:else}
-          <text x={W / 2} y="116" text-anchor="middle" class="tag">{t('generator → coordinator queue (counted)', '生成器 → coordinator 队列（计入）')}</text>
+          <text x={W / 2} y="116" text-anchor="middle" class="tag">{t('generator → coordinator queue (inside API process · counted)', '生成器 → coordinator 队列（API 进程内 · 计入）')}</text>
           <text x={W / 2} y="136" text-anchor="middle" class="tag">{t('Coordinator.stream(): queue.get() → HTTP/socket (not counted) → client', 'Coordinator.stream(): queue.get() → HTTP/socket（不计入） → 客户端')}</text>
           <text x={W / 2} y="162" text-anchor="middle" class="formula">idle = now − last read = {DELIVERY_CLOCK_NOW_SECONDS} − {DELIVERY_CLOCK_LAST_READ_SECONDS} = {DELIVERY_CLOCK_IDLE_SECONDS} s</text>
+          <text x={W / 2} y="184" text-anchor="middle" class="tag">{t('delivery is not playback', '交付不等于播放')}</text>
         {/if}
         {#each phone ? [
           { x: 15, y: 146, h: 52, title: `READER TAKES ${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: '读者取走 4 B', queue: DELIVERY_CLOCK_AFTER_READ_BYTES, last: DELIVERY_CLOCK_NOW_SECONDS, idle: 0, read: true },
           { x: 15, y: 204, h: 52, title: `GENERATOR ADDS ${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: '生成器新增 4 B', queue: DELIVERY_CLOCK_AFTER_PRODUCE_BYTES, last: DELIVERY_CLOCK_LAST_READ_SECONDS, idle: DELIVERY_CLOCK_IDLE_SECONDS, read: false },
         ] : [
-          { x: 40, y: 190, h: 300, title: `READER TAKES ${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: '读者取走 4 B', queue: DELIVERY_CLOCK_AFTER_READ_BYTES, last: DELIVERY_CLOCK_NOW_SECONDS, idle: 0, read: true },
-          { x: 380, y: 190, h: 300, title: `GENERATOR ADDS ${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: '生成器新增 4 B', queue: DELIVERY_CLOCK_AFTER_PRODUCE_BYTES, last: DELIVERY_CLOCK_LAST_READ_SECONDS, idle: DELIVERY_CLOCK_IDLE_SECONDS, read: false },
+          { x: 40, y: 200, h: 290, title: `READER TAKES ${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: '读者取走 4 B', queue: DELIVERY_CLOCK_AFTER_READ_BYTES, last: DELIVERY_CLOCK_NOW_SECONDS, idle: 0, read: true },
+          { x: 380, y: 200, h: 290, title: `GENERATOR ADDS ${DELIVERY_CLOCK_CHUNK_BYTES} B`, titleZh: '生成器新增 4 B', queue: DELIVERY_CLOCK_AFTER_PRODUCE_BYTES, last: DELIVERY_CLOCK_LAST_READ_SECONDS, idle: DELIVERY_CLOCK_IDLE_SECONDS, read: false },
         ] as panel}
           {@const changed = panel.read ? phase >= 1 : phase >= 3}
           {@const current = (panel.read && phase === 1) || (!panel.read && phase === 3)}
+          <g data-card>
           <rect x={panel.x} y={panel.y} width={phone ? 270 : 300} height={panel.h} rx="11" fill="var(--bg)" stroke={panel.read && phase >= 1 ? 'var(--accent)' : current ? 'var(--fg)' : 'var(--line)'} stroke-width={current || (panel.read && phase >= 1) ? 2 : 1} style="transition: stroke-width 250ms" data-delivery-read={panel.read} />
           <text x={panel.x + 16} y={panel.y + (phone ? 14 : 30)} class="tag strong">{t(panel.title, panel.titleZh)}</text>
           <rect x={panel.x + 16} y={panel.y + (phone ? 22 : 52)} width={phone ? 238 : 268} height={phone ? 18 : 58} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" opacity={changed ? 1 : 0.45} style="transition: opacity 400ms" />
@@ -255,9 +275,10 @@
           {#if !phone}
             <text x={panel.x + 20} y={panel.y + 254} class="tag strong" opacity={changed ? 1 : 0.2} style="transition: opacity 300ms">{panel.read ? t('READ resets the clock', '读取让时钟归零') : t('PRODUCING does not reset it', '生成新消息不让时钟归零')}</text>
           {/if}
+          </g>
         {/each}
         <text x={W / 2} y={phone ? 266 : 550} text-anchor="middle" class="rowlabel">{t('Which stream has the longest idle time?', '哪一路流最久没读取？')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed times. This clock does not observe playback.', '构造时刻。这个时钟不观察播放位置。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'delivery is not playback · constructed times' : 'Constructed times. This clock does not observe playback.', '交付不等于播放 · 构造时刻')}</text>
       {:else if step === 3}
         <text x={phone ? 15 : 20} y="26" class="rowlabel">{t('THE LONGEST-IDLE STREAM FAILS FIRST', '最久没读取的流先失败')}</text>
         <text x={phone ? 15 : 20} y="52" class="tag">{t('fail = end the stream with an error · cap = 12 B', '失败 = 用错误结束这一路流 · 上限 = 12 B')}</text>
@@ -295,23 +316,25 @@
         <text x={phone ? 5 : 20} y={phone ? 36 : 52} class="tag">{phone ? t('longest idle time · at least 1 B waiting', '最久没读 · 至少 1 B 等待') : t('same rule: longest idle time among streams with at least 1 B waiting', '每次规则相同：从至少 1 B 等待的流里选最久没读的')}</text>
         <text x={phone ? 5 : 20} y={phone ? 54 : 76} class="tag">{t('blue = kept · orange = failed stream bytes · cap = 12 B', '蓝 = 保留 · 橙 = 失败流的字节 · 上限 = 12 B')}</text>
         {#if phone}
-          <text x={W / 2} y="68" text-anchor="middle" class="tag">{t('generator → coordinator queue (counted)', '生成器 → coordinator 队列（计入）')}</text>
+          <text x={W / 2} y="68" text-anchor="middle" class="tag">{t('generator → coordinator queue (API process · counted)', '生成器 → coordinator 队列（API 进程内 · 计入）')}</text>
           <text x={W / 2} y="84" text-anchor="middle" class="mono">Coordinator.stream(): queue.get()</text>
           <text x={W / 2} y="100" text-anchor="middle" class="tag">{t('→ HTTP/socket (not counted) → client', '→ HTTP/socket（不计入） → 客户端')}</text>
+          <text x={W / 2} y="116" text-anchor="middle" class="tag">{t('delivery is not playback', '交付不等于播放')}</text>
         {:else}
-          <text x={W / 2} y="96" text-anchor="middle" class="tag">{t('generator → coordinator queue (counted)', '生成器 → coordinator 队列（计入）')}</text>
+          <text x={W / 2} y="96" text-anchor="middle" class="tag">{t('generator → coordinator queue (inside API process · counted)', '生成器 → coordinator 队列（API 进程内 · 计入）')}</text>
           <text x={W / 2} y="116" text-anchor="middle" class="tag">{t('Coordinator.stream(): queue.get() → HTTP/socket (not counted) → client', 'Coordinator.stream(): queue.get() → HTTP/socket（不计入） → 客户端')}</text>
+          <text x={W / 2} y="136" text-anchor="middle" class="tag">{t('delivery is not playback', '交付不等于播放')}</text>
         {/if}
         {#each phone ? [
-          { x: 5, y: 110, h: 86, title: 'START · +6 B', titleZh: '开始 · +6 B', total: DELIVERY_REPEAT_OVER_BYTES, failed: -1 },
-          { x: 105, y: 110, h: 86, title: '1 · FAIL oldest', titleZh: '1 · oldest 失败', total: DELIVERY_REPEAT_AFTER_FIRST_BYTES, failed: 0 },
-          { x: 205, y: 110, h: 86, title: '2 · FAIL older', titleZh: '2 · older 失败', total: DELIVERY_REPEAT_AFTER_SECOND_BYTES, failed: 1 },
+          { x: 5, y: 124, h: 86, title: 'START · +6 B', titleZh: '开始 · +6 B', total: DELIVERY_REPEAT_OVER_BYTES, failed: -1 },
+          { x: 105, y: 124, h: 86, title: '1 · FAIL oldest', titleZh: '1 · oldest 失败', total: DELIVERY_REPEAT_AFTER_FIRST_BYTES, failed: 0 },
+          { x: 205, y: 124, h: 86, title: '2 · FAIL older', titleZh: '2 · older 失败', total: DELIVERY_REPEAT_AFTER_SECOND_BYTES, failed: 1 },
         ] : [
-          { x: 20, y: 142, h: 340, title: 'START · fresh adds 6 B', titleZh: '开始 · fresh 新增 6 B', total: DELIVERY_REPEAT_OVER_BYTES, failed: -1 },
-          { x: 255, y: 142, h: 340, title: '1 · fail req-oldest', titleZh: '第 1 次 · req-oldest 失败', total: DELIVERY_REPEAT_AFTER_FIRST_BYTES, failed: 0 },
-          { x: 490, y: 142, h: 340, title: '2 · fail req-older', titleZh: '第 2 次 · req-older 失败', total: DELIVERY_REPEAT_AFTER_SECOND_BYTES, failed: 1 },
+          { x: 20, y: 156, h: 326, title: 'START · fresh adds 6 B', titleZh: '开始 · fresh 新增 6 B', total: DELIVERY_REPEAT_OVER_BYTES, failed: -1 },
+          { x: 255, y: 156, h: 326, title: '1 · fail req-oldest', titleZh: '第 1 次 · req-oldest 失败', total: DELIVERY_REPEAT_AFTER_FIRST_BYTES, failed: 0 },
+          { x: 490, y: 156, h: 326, title: '2 · fail req-older', titleZh: '第 2 次 · req-older 失败', total: DELIVERY_REPEAT_AFTER_SECOND_BYTES, failed: 1 },
         ] as panel, panelIndex}
-          <g opacity={panelIndex === 0 || phase >= panelIndex ? 1 : 0.1} style="transition: opacity 500ms">
+          <g opacity={panelIndex === 0 || phase >= panelIndex ? 1 : 0.1} style="transition: opacity 500ms" data-card>
           <rect x={panel.x} y={panel.y} width={phone ? 90 : 210} height={panel.h} rx={phone ? 7 : 11} fill="var(--bg)" stroke={phase === panelIndex ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === panelIndex ? 2 : 1} />
           <text x={panel.x + (phone ? 4 : 14)} y={panel.y + (phone ? 12 : 29)} class="tag strong">{t(panel.title, panel.titleZh)}</text>
           {#each DELIVERY_REPEAT_CASE_STREAMS as stream, i}
@@ -331,8 +354,8 @@
           {/if}
           </g>
         {/each}
-        <text x={W / 2} y={phone ? 212 : 536} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{phone ? t(`total = ${DELIVERY_REPEAT_AFTER_SECOND_BYTES} B ≤ ${DELIVERY_TEST_CAP_BYTES} B · failed streams = ${DELIVERY_REPEAT_FAILED_COUNT}`, `total = ${DELIVERY_REPEAT_AFTER_SECOND_BYTES} B ≤ ${DELIVERY_TEST_CAP_BYTES} B · 失败流 = ${DELIVERY_REPEAT_FAILED_COUNT}`) : `${t('failed streams', '失败流')} = ${DELIVERY_REPEAT_FAILED_COUNT}`}</text>
-        <text x={W / 2} y={phone ? 234 : 584} text-anchor="middle" class="rowlabel">{t('What does a failed stream stop doing?', '失败的流会停止哪些工作？')}</text>
+        <text x={W / 2} y={phone ? 220 : 536} text-anchor="middle" class={phone ? 'tag strong' : 'result'} opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{phone ? t(`total = ${DELIVERY_REPEAT_AFTER_SECOND_BYTES} B ≤ ${DELIVERY_TEST_CAP_BYTES} B · failed streams = ${DELIVERY_REPEAT_FAILED_COUNT}`, `total = ${DELIVERY_REPEAT_AFTER_SECOND_BYTES} B ≤ ${DELIVERY_TEST_CAP_BYTES} B · 失败流 = ${DELIVERY_REPEAT_FAILED_COUNT}`) : `${t('failed streams', '失败流')} = ${DELIVERY_REPEAT_FAILED_COUNT}`}</text>
+        <text x={W / 2} y={phone ? 236 : 584} text-anchor="middle" class="rowlabel">{t('What does a failed stream stop doing?', '失败的流会停止哪些工作？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Unit-test values. Fresh holds 4 + 6 = 10 B in every panel.', '单元测试算例。三幅图里 fresh 都是 4 + 6 = 10 B。')}</text>
       {:else if step === 5}
         <text x={phone ? 15 : 20} y="26" class="rowlabel">{t('FAIL THE WHOLE STREAM, NOT ONE CHUNK', '结束整条流，不只丢一个 chunk')}</text>

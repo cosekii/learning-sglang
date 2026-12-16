@@ -75,13 +75,19 @@
 
 本单元只改 Steps 1／3／5 的交付链和相邻接缝。三步骤都持续显示 `generator → coordinator queue（API 进程内、计入） → Coordinator.stream(): queue.get() → HTTP runtime/socket（不计入） → client`。Step 1 把 `10−4=6 s` 留在 coordinator 队列，Step 3 高亮读取面板并分开读取与新增，Step 5 保留两路失败和 `16→14→10 B` 的完整扣账。交付不等于播放。finding 不自行关闭，等协调固定复审。
 
-| 步 | R1 小学生复述 | 作者易读分 /12 | 作者原十二项 /24 | 内容洞 | 已观察显示洞 |
-|---|---|---:|---:|---:|---:|
-| 1 | 生成器做出 10 秒声音，读者取走 4 秒，还有 6 秒留在 coordinator 队列；交付不等于播放。 | 12 | 24 | 0 | 0 |
-| 3 | 读者取走 4 B，没读取的计时变 0；生成器新增 4 B，计时仍是 2 秒。 | 12 | 24 | 0 | 0 |
-| 5 | 最久没读的两路依次失败，总量从 16 B 变 14 B 再变 10 B，终于不超过 12 B。 | 12 | 24 | 0 | 0 |
+| 步 | R1 小学生复述 | 作者易读分 /12 | 作者原十二项 /24 | 内容洞 | 已观察显示洞 | 最差两条 |
+|---|---|---:|---:|---:|---:|---|
+| 1 | 生成器做出 10 秒声音，读者取走 4 秒，还有 6 秒留在 coordinator 队列；交付不等于播放。 | 12 | 24 | 0 | 0 | #4 图自己说话 2/2；#5 颜色一个意思 2/2 |
+| 3 | 读者取走 4 B，没读取的计时变 0；生成器新增 4 B，计时仍是 2 秒。 | 12 | 24 | 0 | 0 | #4 图自己说话 2/2；#5 颜色一个意思 2/2 |
+| 5 | 最久没读的两路依次失败，总量从 16 B 变 14 B 再变 10 B，终于不超过 12 B。 | 12 | 24 | 0 | 0 | #4 图自己说话 2/2；#5 颜色一个意思 2/2 |
 
 - 独立 general reviewer 初审只因 transcript 的旧 `client.py:206-220` 出处判 NO-GO；重生成后同一 reviewer 终审 **GO**。以上分数来自该 scoped 终审。
 - 定向审计：46 个舞台入口、166 个舞台状态（含 reduced motion）、24 个双语 deep 状态，`failures=[]`。最低桌面字 10.629963 CSS px，最低手机字 10.760237 CSS px，手机 controls 最大底边 840.59375 < 844。
 - build 137 页；transcript 连跑同 SHA-256 `98aa6d055a5719044f6786fe4a9e0d47d982fe5d200c8854ad556e8598c2daed`，8 步无 flag；readability、deep-check、zh-check、英中本章 mobile 和 Steps 1／3／5 中文字号门全过。
 - 当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实连接、模型、GPU、辅助技术和全站回归未运行。
+
+### Omni-172 跟进：容器、色块与阶段内边界
+
+- 跟进 reviewer 终审 **GO**。桌面嵌套卡标签逐行显示，所有 `g[data-card]` 内可见文字都留在自己的卡片矩形内；Step 1 手机恢复等待／已读色块，Step 3 手机恢复排队声音色块。Steps 3／5 在台上补齐 API 进程位置和 `delivery is not playback`。
+- `report-before-followup.json` 复现 **325 个失败**；`report-after-followup.json` 为 **46 个舞台入口、166 个舞台状态、24 个 deep 状态，`failures=[]`**。强制长标签负控在 Step 5 产生 **4 条 containment failures**，不声称该负控覆盖 Steps 1／3。
+- 跟进 transcript 连跑同 SHA-256 `57537670e92930c4e5668972193e6475ce7d5aaf900a3baba39dbabe30176f45`，8 步无 flag。build、readability、deep-check、zh-check、英中 mobile 和 Steps 1／3／5 中文字号门全过。评分表 worst-two 均为 #4／#5 的 2/2，没有更低项；显示洞仅指 DOM／几何审计，不包括 PNG 目检。

@@ -7,7 +7,7 @@
 - 生成器已经做出 10 秒声音，生成已经结束。它的流消息进入 API 进程内的 coordinator 队列。队列里的蓝色字节计入交付积压。
 - `Coordinator.stream(): queue.get()` 从队列取出下一条消息，交给内部 client。HTTP runtime 和 socket 缓冲再把响应送往客户端；这些字节不再计入 coordinator 的账本。
 - 读者通过 `queue.get()` 取走 4 秒，coordinator 队列还剩 6 秒。灰色是已经读取的部分。交付到 HTTP runtime 或客户端不等于播放：本图不观察扬声器。
-- 算式只数 coordinator 队列里的 internal 24 kHz float32 payload。HTTP 输出是 mono 16-bit，所以这些字节不是 raw PCM 的交付字节数。
+- 算式只数 coordinator 队列里的 internal 24 kHz float32 payload。HTTP 输出是 mono 16-bit，所以这些字节不是 raw PCM 的交付字节数。手机上，蓝色色块标出等待声音，灰色色块标出已经读取的声音。
 - 这是构造算例，不是实测延迟。第 8 章第 3 步已经展示播放时间线。socket 缓冲是已经交给操作系统或 HTTP runtime 的字节；它们也在等客户端，但不属于 coordinator 的账本。
 
 ### 公式
@@ -93,7 +93,7 @@ $$
 
 ### 图上是什么
 
-- 第 1 步的链仍在图上：生成器 → coordinator 队列（计入） → `Coordinator.stream(): queue.get()` → HTTP/socket（不计入） → 客户端。两图都从 8 B 待读声音、上次读取时刻 0 秒、现在 2 秒开始。
+- 第 1 步的链仍在图上：生成器 → coordinator 队列（API 进程内、计入） → `Coordinator.stream(): queue.get()` → HTTP/socket（不计入） → 客户端。手机用蓝色色块标出排队声音。两图都从 8 B 待读声音、上次读取时刻 0 秒、现在 2 秒开始。
 - 左图 `queue.get()` 取走 4 B。高亮的读取面板变成 4 B，上次读取改成 2 秒，所以空闲为 0。
 - 右图生成器向 coordinator 队列新增 4 B，队列变成 12 B，上次读取仍是 0 秒，所以空闲为 2 秒。
 - 这个钟只观察队列读取。交付不等于播放，所以它不知道扬声器播到哪里。
@@ -175,7 +175,7 @@ $$
 
 ### 图上是什么
 
-- 三幅图上方都保留交付链：生成器 → coordinator 队列（计入） → `Coordinator.stream(): queue.get()` → HTTP/socket（不计入） → 客户端。交付不等于播放。
+- 三幅图上方都保留交付链：生成器 → coordinator 队列（API 进程内、计入） → `Coordinator.stream(): queue.get()` → HTTP/socket（不计入） → 客户端。交付不等于播放。
 - 三幅图保持相同顺序：`req-oldest`、`req-older`、`req-fresh`。淘汰循环发生在 coordinator 内，早于读者用 `queue.get()` 取走这些排队消息。
 - 开始时前两路有 2 B 和 4 B，`req-fresh` 从 4 B 增加 6 B 到 10 B，总量 16 B。
 - 第一次移除 `req-oldest` 的 2 B，`req-fresh` 仍有 10 B，所以还剩 14 B，仍大于 12 B。

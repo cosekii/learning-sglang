@@ -1,3 +1,25 @@
+## lane k1 · 2026-12-16 · Omni-172 跟进：卡片容器、手机色块与阶段内边界
+
+- **范围**：HEAD＝`56696b37`，工作树干净。只修用户指出的四项：桌面嵌套卡文字出框、手机色块缺失、Steps 3／5 缺 API 进程位置和交付边界、报告评分细节。另核对选单顺序，不改其他章、其他书或 `.bot/memory/`。
+- **修复**：Step 1 把两个长标签拆成卡内短行；审计给嵌套卡和 Steps 3／5 面板加 `g[data-card]`，逐个可见 `<text>` 验证自身卡片矩形。Step 1 手机恢复等待／已读色块，Step 3 恢复排队声音色块。Steps 3／5 的台上补齐 API 进程位置和 `delivery is not playback`；手机高度没有增加。
+- **负控与终态**：`report-before-followup.json` 为 **325 failures**，`report-after-followup.json` 为 **46 entries、166 stage states（含 reduced）、24 deep states、`failures=[]`**。强制长标签负控在 Step 5 产生 **4 条 containment failures**，不声称负控覆盖其他两步。最低桌面／手机字 **10.629963／10.760237 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- **独立冷审**：general reviewer scoped **GO**。四项均闭合；24 个双语 deep 状态与 16 组 direct／previous 逐相比较全过。真实儿童冷读和 PNG 目检未运行，显示洞仅指 DOM／几何审计。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 | 最差两条 |
+|---|---|---:|---:|---:|---:|---|
+| 1 | 生成器做出 10 秒声音，读者取走 4 秒，还有 6 秒留在 coordinator 队列；交付不等于播放。 | 12 | 24 | 0 | 0 | #4 图自己说话 2/2；#5 颜色一个意思 2/2 |
+| 3 | 读者取走 4 B，没读取的计时变 0；生成器新增 4 B，计时仍是 2 秒。 | 12 | 24 | 0 | 0 | #4 图自己说话 2/2；#5 颜色一个意思 2/2 |
+| 5 | 最久没读的两路依次失败，总量从 16 B 变 14 B 再变 10 B，终于不超过 12 B。 | 12 | 24 | 0 | 0 | #4 图自己说话 2/2；#5 颜色一个意思 2/2 |
+
+- **硬门**：build **137 页**；transcript 连跑同 SHA-256 `57537670e92930c4e5668972193e6475ce7d5aaf900a3baba39dbabe30176f45`、8 steps、0 flags；readability 8 steps、0 mechanical problems；deep-check 8 steps；zh-check all clear；英中本章 mobile 与 Steps 1／3／5 中文字号门均 no layout breaks；`git diff --check` 通过。
+- **选单顺序核对**：`Omni-51～122` 都已有本报告「lane 顺序核对」逐项列出的已推材料，按 owner rule 保持待审，不重复返工。用户点名的 **Omni-123** 已有 `fb434e98`、`e9ea539e`、`4e753280`，**Omni-124** 已有 `2b5bc570`，**Omni-125** 已有 `6708bd8c`、`3364a4f8`，**Omni-126** 已有 `69b9a23d`；`Omni-127～159` 在 review 中已关闭或已有修复材料，`Omni-168／169` 分别已有 `8496e0b9`、`31168e4a`。因此这些旧 P1 都不是无材料的下一单元，下一合格新工作为 **Omni-173**。
+- **证据边界**：代表图 `.bot/out/omni172-delivery-chain/after-followup-s1-zh-390-direct-p3.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实连接、模型、GPU、辅助技术和全站回归未运行。检查使用本树 4969 dev server，轮末关闭。
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-172 跟进四项：嵌套卡文字出框、手机色块缺失、Steps 3／5 的 API 进程位置与交付边界，以及报告评分细节。
+general reviewer scoped GO，三步均 12/12、24/24、0＋0 洞；最差两条均为 #4／#5 的 2/2。
+基线 325 failures 降为 0；build 137、transcript 双跑同 SHA、readability／deep／zh-check／英中 mobile 全过。
+选单已核对旧 P1 的已推材料；下一合格单元为 Omni-173。截图 `.bot/out/omni172-delivery-chain/after-followup-s1-zh-390-direct-p3.png`，PNG 目检和真实儿童冷读未跑。
+
 ## lane k1 · 2026-12-16 · Omni-172：Ch.14 Steps 1／3／5 补齐 coordinator 交付链
 
 - **起点与范围**：HEAD＝`b345a65f`，工作树干净。按 direction 取下一合格开放 P1 **Omni-172**。只改 Ch.14 Steps 1／3／5、对应双语 deep／出处、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

@@ -4,6 +4,7 @@ import { launch, sleep } from './lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4969/learning-sglang/omni/ch/14-slow-reader-backpressure/';
 const LABEL = process.env.LABEL || 'after';
 const QUICK = process.env.QUICK === '1';
+const NEGATIVE = process.env.NEGATIVE === '1';
 const STEPS = (process.env.STEPS || '1,3,5').split(',').map(Number);
 const OUT = new URL('../.bot/out/omni172-delivery-chain/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
@@ -51,6 +52,15 @@ const stateExpression = `(() => {
     const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     if (x > 1 && y > 1) overlaps.push([a.text, b.text, x, y]);
   }
+  const containment = [...svg.querySelectorAll('g[data-card]')].flatMap((card) => {
+    const box = card.querySelector(':scope > rect')?.getBoundingClientRect();
+    if (!box) return [];
+    return [...card.querySelectorAll('text')].filter(shown).flatMap((el) => {
+      const r = el.getBoundingClientRect();
+      const outside = Math.max(box.left-r.left, r.right-box.right, box.top-r.top, r.bottom-box.bottom, 0);
+      return outside > 1 ? [{ text: el.textContent.trim(), outside }] : [];
+    });
+  });
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const caption = document.querySelector('.caption');
   const captionRect = caption?.getBoundingClientRect();
@@ -64,7 +74,10 @@ const stateExpression = `(() => {
     captionOverflow: caption ? caption.scrollHeight - caption.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps,
+    overflow, overlaps, containment,
+    cardCount: svg.querySelectorAll('g[data-card]').length,
+    legendWaiting: !!svg.querySelector('[data-legend-waiting]'),
+    legendRead: !!svg.querySelector('[data-legend-read]'),
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     svgHeight: sr.height,
@@ -81,13 +94,13 @@ function requiredContent(step, lang, width) {
   const phone = width < 600;
   const common = ['Coordinator.stream(): queue.get()', 'HTTP', 'socket'];
   if (lang === 'zh') {
-    if (step === 1) return [...common, 'coordinator 队列', 'API 进程', '客户端', '6 秒', '4 秒', '计入', '不计入', '交付不等于播放'];
-    if (step === 3) return [...common, 'coordinator 队列（计入）', '客户端', '读者取走 4 B', '生成器新增 4 B', 'idle = 0 s', 'idle = 2 s'];
-    return [...common, 'coordinator 队列（计入）', '客户端', '失败流 = 2', 'total = 10 B ≤ 12 B'];
+    if (step === 1) return [...common, 'coordinator 队列', 'API 进程', '客户端', '6 秒', '4 秒', '计入', '不计入', '交付不等于播放', ...(phone ? ['等待', '已读'] : [])];
+    if (step === 3) return [...common, 'API 进程', '客户端', '交付不等于播放', '读者取走 4 B', '生成器新增 4 B', 'idle = 0 s', 'idle = 2 s', ...(phone ? ['排队声音', '8 B'] : [])];
+    return [...common, 'API 进程', '客户端', '交付不等于播放', '失败流 = 2', 'total = 10 B ≤ 12 B'];
   }
-  if (step === 1) return [...common, phone ? 'COORDINATOR QUEUE' : 'API PROCESS', 'CLIENT', '6 s', '4 s', 'counted', 'not counted', 'delivery is not playback'];
-  if (step === 3) return [...common, 'coordinator queue (counted)', 'client', 'READER TAKES 4 B', 'GENERATOR ADDS 4 B', 'idle = 0 s', 'idle = 2 s'];
-  return [...common, 'coordinator queue (counted)', 'client', 'failed streams = 2', 'total = 10 B ≤ 12 B'];
+  if (step === 1) return [...common, phone ? 'COORDINATOR QUEUE' : 'API PROCESS', 'CLIENT', '6 s', '4 s', 'counted', 'not counted', 'delivery is not playback', ...(phone ? ['waiting', 'read'] : [])];
+  if (step === 3) return [...common, 'API process', 'client', 'delivery is not playback', 'READER TAKES 4 B', 'GENERATOR ADDS 4 B', 'idle = 0 s', 'idle = 2 s', ...(phone ? ['queued audio', '8 B'] : [])];
+  return [...common, 'API process', 'client', 'delivery is not playback', 'failed streams = 2', 'total = 10 B ≤ 12 B'];
 }
 
 function checkPhase(step, scope, state) {
@@ -120,6 +133,11 @@ async function stageEntry(step, { lang, width, height, entry, reduced = false })
       await page.press('ArrowRight');
     }
     await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${step - 1}'`);
+    if (NEGATIVE) await page.evaluate(`(() => {
+      const label = document.querySelector('g[data-card] text');
+      if (label) label.textContent = 'COORDINATOR QUEUE OVERFLOW';
+      document.querySelector('[data-legend-waiting]')?.remove();
+    })()`);
     const seen = new Set();
     const started = Date.now();
     while (Date.now() - started < 10000) {
@@ -136,6 +154,11 @@ async function stageEntry(step, { lang, width, height, entry, reduced = false })
         if (state.aria !== state.captionText) fail(scope, 'ARIA/caption mismatch');
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
+        for (const item of state.containment) fail(scope, `phase ${state.phase} card containment ${JSON.stringify(item)}`);
+        const expectedCards = step === 1 ? 2 : step === 3 ? 2 : 3;
+        if (state.cardCount !== expectedCards) fail(scope, `phase ${state.phase} has ${state.cardCount} instrumented cards, expected ${expectedCards}`);
+        if (width < 600 && step === 1 && (!state.legendWaiting || !state.legendRead)) fail(scope, 'phone waiting/read swatch missing');
+        if (width < 600 && step === 3 && !state.legendWaiting) fail(scope, 'phone queued-audio swatch missing');
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
         if (width < 600 && state.controlsBottom > height + 1) fail(scope, `controls bottom ${state.controlsBottom} > ${height}`);
