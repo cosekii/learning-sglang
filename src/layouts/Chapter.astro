@@ -166,14 +166,16 @@ const image = new URL(`${base}/og.png`, Astro.site);
             </nav>
           </header>
           <slot />
-          {currentBook.id === 'omni' && (
+          {(currentBook.id === 'omni' || currentBook.id === 'voxt') && (
             <script is:inline>
               (() => {
                 const stage = document.currentScript.closest('.stage');
+                const currentBookId = stage.dataset.book;
                 stage.addEventListener('keydown', (event) => {
                   if (event.key !== 'Escape') return;
                   const details = event.target instanceof Element ? event.target.closest('details[open]') : null;
                   if (!details || details.parentElement !== stage) return;
+                  if (currentBookId === 'voxt' && !details.classList.contains('source-notes')) return;
                   event.preventDefault();
                   event.stopPropagation();
                   details.open = false;

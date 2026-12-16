@@ -10,7 +10,7 @@ export const deep = await deepFor('voxt-personal-dictionary');
 
 <PersonalDictionary client:load {...voxtNeighbors('personal-dictionary')} deep={deep} />
 
-<details class="i18n-en">
+<details class="i18n-en source-notes">
 <summary>Where this chapter's claims come from</summary>
 
 Step 1 follows one dictation through six stages: audio, speech model, recognized text, local alias replacement (outside the language model), language-model cleanup, and final text. `spoken()` replaces aliases before `transcribe()` enters cleanup (`session/run.go:301,312`); it also reads the term and its parts. A term is `store.Term`: `Term`, `Aliases`, `Note`, `Enabled`, timestamps. `Clean` trims each to one line, drops empty aliases, the term itself and case-insensitive duplicates, and keeps at most `MaxAliases = 10`; `Check` refuses an empty term, a newline, or more than `MaxTermChars = 80` runes (`dict.go`).
@@ -39,7 +39,7 @@ Source revisions: `sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b44968
 
 </details>
 
-<details class="i18n-zh">
+<details class="i18n-zh source-notes">
 <summary>本章说法的出处</summary>
 
 第 1 步沿一次听写的六个阶段走：声音、语音模型、识别文字、本地别名替换（在语言模型之外）、语言模型清理、最终文字。`spoken()` 在 `transcribe()` 进入清理之前替换别名（`session/run.go:301,312`）；同时也读词条和它的组成部分。一个词条是 `store.Term`：`Term`、`Aliases`、`Note`、`Enabled` 和两个时间。`Clean` 把它压成单行，丢掉空别名、词条本身和仅大小写不同的重复别名，最多留 `MaxAliases = 10` 个；`Check` 拒绝空词条、含换行、或超过 `MaxTermChars = 80` 个字符的词条（`dict.go`）。

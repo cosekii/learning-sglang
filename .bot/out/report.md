@@ -20357,3 +20357,17 @@ build 138、transcript 双跑 md5 `99f2de98…`、readability／deep-check／zh-
 **本轮总结（≤5 行）**：lane k2 修 ML Systems Ch.36 Step 1 的 ML-211：补全异步路径、无界 `A+R` 风险、首现计数定义与统一容量术语，并修通 Step 2 构造队列接缝和手机布局。
 general reviewer 终审 GO：12/12、23/24、0 内容洞、0 DOM／几何洞；40 entries／264 states（含 8 reduced）与全章 42／336＋56 states 均零失败，build 138、transcript 双跑同 SHA。
 代表图 `.bot/out/ml211-final-zh390/s1-final.png`，本地 `http://localhost:4321/learning-sglang/ml-sys/ch/36-staleness-aware-rollout/?step=1`。本模型未目检 PNG；ML-211 待协调复审，下一 P1 为 ML-212。
+
+
+## lane d · 2026-12-16 · Voxt-205：出处详情改为非模态面板，实测键盘路径
+
+- **起点与单元**：HEAD＝`6f5d2616`，工作树干净（`8bb7ce8e`、`45041b53`、`6f5d2616` 的 Voxt-200／201 为已推待审，保持原样）。按 direction 14:50／review 18:00「收尾当前单元后，无 queued 取本书最老合格开放 P1」及上一轮「同章余 Voxt-205」，取 **Voxt-205（P1 · personal-dictionary 展开出处详情会使舞台塌缩，键盘行为未验）**。只改 `src/pages/voxt/ch/personal-dictionary.mdx` 的两个出处 `<details>` 加 `source-notes` 类、`src/styles/global.css` 的 Voxt `source-notes` 面板和 `src/layouts/Chapter.astro` 的 Voxt Escape 处理；不改任何步骤、双语 deep、`numbers.ts`、其他书或 `.bot/memory/`。类型为「修旧」。Voxt-205 保持开放待协调复审。
+- **修复前**：`.bot/out/voxt205-audit.mjs` 基线 **314 checks、85 failures**。桌面打开出处后 document 从 **900→2429**、canvas **566.3→26**、viz **716→0**，面板在视口外且无内部滚动；手机 360 文档从 **846→8634**；Escape 不关闭，连续 Escape 丢焦点。
+- **修复**：Voxt 的 `details.source-notes[open]` 离开 `.stage` flex 布局，固定为右侧面板（桌面 `--deep-w`、手机底部 60vh，summary sticky、内部滚动、z-index 20），背景页面不滚动；`Chapter.astro` 在 Voxt 仅对这些 `source-notes` 响应 Escape，关闭后 `summary.focus()`；其他 Voxt 章与 Omni 的样式和脚本不变。
+- **修复后与键盘**：审计连跑两次均 **298 checks、0 failures**（`report-after.json`、`report-after2.json`）。8 组（en／zh × desktop 1440×900、360／390／430）桌面打开 document 保持 900、canvas 566.3→600.3；手机 panel `337.6…844`、canvas 不缩、document 不增长；打开与滚动面板后 `pageScrollY` 保持 0。真实 `page.press` 事件：Enter 打开且焦点留 summary，Space 关闭再打开，Escape 关闭并还焦点给 summary；Deep dive 可独立打开、Tab 圈在 dialog、Escape 关 Deep dive 还焦点给按钮且出处保持打开，再 Escape 关出处还焦点给 summary；Deep dive Enter／Space 与 Escape 返回均通过。既有 `scripts/omni-source-notes-audit.mjs` 实测 **246 checks、0 failures**。
+- **硬门与证据**：build **138 页**；transcript 双跑同 md5 `99f2de98a4aae4256662c628b7081d69`、11 步 0 flag（本次只加 class，无文本 diff）；`ONLY=8 STEP=1 readability` 0；`BOOK=voxt deep-check 8` ok（11 steps）；`zh-check` all clear；英中本章 `mobile` 与 Step 1 中文逐步字号门三宽 no layout breaks；`git diff --check` 干净；dev 4761 轮末关闭。代表图 `.bot/out/voxt205-audit/after-en-desktop-source.png`、`after-zh-390-source.png`；本模型无图像输入，PNG 未目检、未声称视觉通过；真人目检、真实儿童冷读、真实 Voxt 产品与辅助技术未运行。评分卡沿用原有步骤分，本轮不改内容分；Voxt-205 待协调复审，同章余 P2 Voxt-230，下一合格 P1 由协调按 review 取最老（按表序 Voxt-202）。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-205：personal-dictionary 的两个出处详情改为非模态固定面板（桌面右侧、手机 60vh 底部），舞台不再塌缩，Escape 关闭并还焦点给 summary。
+基线 314 checks／85 failures 降到 298 checks、0 failures（连跑两次，8 组语言×视口、打开与滚动 pageScrollY 均 0）；Enter／Space／Escape 与 Deep dive 焦点路径全过，既有 Omni 审计 246 checks 零失败。
+build 138、transcript 双跑同 md5 `99f2de98…`、readability／deep-check／zh-check／英中与中文 Step 1 mobile 全过；`git diff --check` 干净。
+代表图 `.bot/out/voxt205-audit/after-en-desktop-source.png`、`after-zh-390-source.png`；PNG 未目检与真实儿童冷读未跑；Voxt-205 待协调复审，同章余 P2 Voxt-230。
