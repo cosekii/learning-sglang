@@ -19676,3 +19676,21 @@ build 137、transcript 双跑同 md5 `c3bd7d5b…`、mobile 三宽与 zh Step 2�
 上一提交误改的 output 0／caption／deep／aria 已恢复到 `4da2aa78`，git 历史不变；审计改成从 DOM 重算同屏权重与乘积，负控把 `0.756` 改 `0.757` 能被 `product2` 捕获。
 build 137、transcript 双跑同 md5 `555e9be5…`、mobile 三宽与 zh Step 2、deep-check、zh-check、readability 全过；评分卡已更新；coldread 尾空格已清。
 `#4` 与真实儿童冷读仍未跑，不写 24/24；下一单元取同书更老的开放 P1。
+
+
+### 2026-12-15 22:15 d · Voxt-168／169／170（microphone-to-voice-frames Steps 4／5／7）
+
+- **起点与范围**：HEAD＝`187afd56`（Voxt-216 已推），工作树干净。按 direction 05:10「先收尾当前单元，再回最老合格开放 P1」，本轮续做上一单元所在的 `microphone-to-voice-frames`，依次修 **Voxt-168（Step 4）、Voxt-169（Step 5）、Voxt-170（Step 7）** 三个开放 P1；不扩 Steps 1–3／6／8–10，不改 Voxt-216／167 已通过的机制。
+- **Voxt-168（Step 4 PCM16）**：旧舞台只有 `16,383 ÷ 256 = 63 余 255` 和字节顺序，读者看不到 16,383 从哪来、两字节能否拼回、是否小端、正负边界。舞台补 `trunc(0.5 × 32,767) = 16,383`、`16,383 = 255 + 63 × 256`、`LE = little-endian · low byte first: 255 → 63`，并加脚注「本例只展开非负数；−1 用补码 FF FF，这里不画」。数值从 `VOXT_DEMO_PCM_VALUE／_LOW_BYTE／_HIGH_BYTE` 推导；双语 deep 补拼回行、补 `−1 → FF FF`，改写「图外推导」不再说转换未画。
+- **Voxt-169（Step 5 flush）**：补「安静不等于停止：只有 Stop 才调用 flush」，画 `flush → capture.pcm → session`，并把 `100 ÷ 16,000 = 6.25 ms · 100 × 2 = 200 B` 上台，保留「最后一帧更短、不补齐」。双语 deep 增「安静不停采集」「flush→capture.pcm→session」，把 6.25 ms 从「图外」移到台上。
+- **Voxt-170（Step 7 high-pass）**：补默认拐点 `80 Hz = −3.01 dB`，把响应绑到两条波：`50 Hz ≈ −16.4 dB · quieter, not gone`、`200 Hz ≈ 0 dB · passes unchanged`，说明「拐点以下是调小、不是删掉」。新增 `VOXT_HIGH_PASS_CORNER_RESPONSE_DB = -3.01`，并补上此前缺失的 `VOXT_HIGH_PASS_CORNER_HZ` 导入；双语 deep 改「主图写出拐点与两条波响应」。
+- **过程中修的一个真 bug（会记入后续检查）**：先在 Step 6 分支内联插值 `VOXT_HIGH_PASS_CORNER_HZ` 却漏了 import。`astro build` 只 SSR 渲染 Step 0，未暴露；运行到 Step 7 时抛 `ReferenceError`，导致该步 hydration 失败、`data-animation-step` 停在 0。用逐行回退＋`probe4`（同一标签逐步导航到 final phase）定位到该行，补 import 后 10 步全部 hydrate。教训：`astro build` 不覆盖只在非首步渲染的未定义标识符，改非首步时要用 mobile／transcript 真跑到那一步。
+- **硬门（preview 4325，BOOK=voxt ONLY=3，dist 为最终源码构建）**：build **137 页**；transcript 10 步 0 flag；mobile `STEP=4／5／7` 英中各 **no layout breaks at 360, 390, 430 px**（Step 4 脚注最初英文手机越 SVG 80–97 px，已拆成两条手机脚注）；`deep-check 3` ok；`zh-check ONLY=3` ok／all clear；`readability ONLY=3` 0 mechanical problem；`git diff --check 187afd56..HEAD` 干净。
+- **事实一致**：Step 4 的 16383＝trunc(0.5×32767)、255+63×256；Step 5 的 100/16000=6.25 ms、100×2=200 B；Step 7 的 80 Hz −3.01 dB、50 Hz −16.4 dB（与 drawn ratio 10^(−16.4/20) 一致）、200 Hz ≈0 dB。均与 src/voxt/numbers.ts 同源。
+- **提交**：`5166d04b`（Voxt-168，后 rebase 到 `2799d996` 链）、`2a43a316`（Voxt-169）、`2799d996`（Voxt-170），均已推 `origin/tutorials`。
+- **未闭合／边界**：真实儿童冷读、真实 Voxt／AVAudioConverter／DFlash 模型未跑；`#4` 就本模型无图像输入未目检。本单元只到 Step 7；`microphone-to-voice-frames` 余 **Voxt-171（Steps 8／10 VAD 切片与阈值）、Voxt-172（Steps 9–10 dB／dBFS）、Voxt-173（Step 2 deep 36／72／54 一致性）** 未做，留给下一轮。Voxt-04（P0，speech-recognition-routes 的 stop→WAV→Final／切分合并／preview→Final）仍开放，需先确认其机制在 8 次 rev 后是否已实质闭合再决定是否动它。
+
+**本轮总结（≤5 行）**：d 续做 microphone-to-voice-frames，修 Voxt-168／169／170 三个开放 P1：Step 4 补 `0.5×32767→16383`、`255+63×256` 拼回、little-endian 与非负边界；Step 5 补「只有 Stop 调 flush」、`flush→capture.pcm→session`、`6.25 ms／200 B`；Step 7 补拐点 `80 Hz −3.01 dB` 并把 50 Hz −16.4 dB、200 Hz≈0 dB 绑到两条波。
+过程中发现并修一个只在本步渲染的 `ReferenceError`（漏 import `VOXT_HIGH_PASS_CORNER_HZ`），`astro build` 不覆盖非首步。
+build 137、transcript 10 步 0 flag、mobile Step 4／5／7 英中三宽无断裂、deep-check／zh-check／readability 全过、diff --check 干净；3 个提交已推。
+本模型无图像输入，`#4` 未目检；真实儿童与真实模型未跑。同章余 Voxt-171／172／173；Voxt-04（P0）机制疑已闭合，待核对。
