@@ -10,7 +10,7 @@
 - The helper averages each column, $(\text{A}+\text{B})/2$, and writes one number below: $(0.12+0.24)/2=0.18$.
 - The bottom row is the one track every later step works on.
 - Two rows at the example device rate of 48,000 numbers a second each make 96,000 numbers arrive each second; after the average one row carries 48,000. That average is the only step that can halve the count: two descriptions of one sound become one.
-- The path under the rows names the capture chain from the microphone: mic (2 channels) → one track → 16 kHz → 100 ms frames, with the average marked as where this step stands. The stage names where the later boxes are shown: 16 kHz at Step 2, frames at Step 3, the two copies at Step 6.
+- The path under the rows names the capture chain from the microphone: mic (2 channels) → one track → 16 kHz → 100 ms frames, with the average marked as where this step stands. The stage names where the later boxes are shown: 16 kHz at Step 2, frames at Step 3, the two copies at Step 6. On a phone that four-node path is replaced by the same note as a footnote (`later: 16 kHz at Step 2 · copies at Step 6`), which preserves the destination without the desktop row.
 
 ### Formula
 
@@ -427,11 +427,12 @@ $$
 | Quantity | Calculation | Result |
 |---|---|---:|
 | Consecutive onset frames | $60/20$ | 3 frames |
+| Slices in one 100 ms frame | $100/20$ | 5 slices |
+| Samples in one 20 ms slice | $16{,}000\times20/1{,}000$ | 320 samples |
 
 ### Derived · not drawn
 
-- Samples per analysis frame: $16{,}000\times20/1{,}000=320$ samples. The stage labels this beneath the panels.
-- One 100 ms audio frame from Step 3 yields $100/20=5$ consecutive 20 ms analysis slices; the stage labels the 5-slice split, and Step 3's 100 ms is not redrawn here.
+- Step 3's 100 ms audio frame is not redrawn; the 5-slice split and 320 samples are labeled under the panels.
 - The segment start moves back to the first of the three onset slices rather than the end of the third, so waiting for confirmation does not cut off the beginning of the speech (<code>Voxt/<wbr>internal/<wbr>vad/<wbr>vad.go:239-278</code>). The stage names the start backfill rather than drawing the segment geometry.
 - By default, every onset frame must also satisfy both $L>\text{noise floor}+10\,\mathrm{dB}$ and $L>-60\,\mathrm{dBFS}$ (<code>Voxt/<wbr>internal/<wbr>vad/<wbr>vad.go:21-57</code>). The stage names both thresholds. The implementation uses strict comparisons; the documentation summarizes both as “above.”
 
@@ -573,17 +574,19 @@ $$
 |---|---|---:|
 | Default ceiling | Public default | −1 dBFS |
 | Ceiling as a fraction of full scale | $10^{-1/20}$ | About 0.891× |
+| Marker drop at the crossing | Drawn peak 35 / 60 | About 0.58 |
+| Recovery time | Public default | 50 ms |
 
 ### Derived · not drawn
 
 - Ceiling in PCM16 amplitude units: $32{,}768\times10^{-1/20}\approx29{,}205$ (not drawn).
-- Recovery time constant: 50 ms by default (<code>Voxt/<wbr>internal/<wbr>dsp/<wbr>params.go:30-38,<wbr>41-56</code>). The stage names the 50 ms recovery but does not animate it.
+- Recovery time constant: 50 ms by default (<code>Voxt/<wbr>internal/<wbr>dsp/<wbr>params.go:30-38,<wbr>41-56</code>). The marker on the stage sits at about 0.58 at the crossing (drawn peak 35 / 60) and moves to 1 along the 50 ms strip; the ceiling in PCM16 units is not drawn.
 
 The peak heights are illustrative, not measurements from a public audio fixture. The public tests separately verify that file and stream outputs stay within the ceiling for full-scale square waves and gained speech.
 
 ### Scope
 
-The limiter has no look-ahead: it lowers the multiplier when a sample would cross, then recovers over the default 50 ms release. The stage names that 50 ms recovery but does not animate it. File recognition applies its whole-recording gain and then limits each sample; streaming smooths its gain and applies the same per-sample ceiling.
+The limiter has no look-ahead: it lowers the multiplier when a sample would cross, then recovers over the default 50 ms release. The marker on the stage sits at about 0.58 at the crossing (drawn peak 35 / 60) and moves to 1 along the 50 ms strip; the ceiling in PCM16 units is not drawn. File recognition applies its whole-recording gain and then limits each sample; streaming smooths its gain and applies the same per-sample ceiling.
 
 ### Next
 

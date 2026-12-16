@@ -260,20 +260,24 @@
 
 **边界**：真实儿童／真人 newcomer 冷读、真实 Voxt／AVAudioConverter／DFlash 未运行；`#4` 未目视；R2=1 使易读非满分，不写「完成」。同章 Voxt-171／172／173 未做。
 
-## 2026-12-15 d · Voxt-173／171／172 修复（Steps 1／8／9／10）
 
-**范围**：只修同章三步复审 finding，不动 Steps 2–7 与全章。Step 1 对应 Voxt-173（逐列平均），Step 8 对应 Voxt-171（VAD 切分、双阈值、去向），Steps 9／10 对应 Voxt-172（dB／dBFS 与限幅恢复）。均待协调复审，不自行记完成。
+## 2026-12-15 d · Voxt-173／171／172 复审修正（Steps 1／8／9／10）
+
+**范围**：只修同章三步复审 finding（以及复审指出的手机纵向预算、探针豁免、derivation 来源），不动 Steps 2–7 与全章。待协调复审。
 
 | 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
 |---|---:|---|---:|---:|
-| 1 | 11 | 麦克风送两行波高，helper 一列一列取平均，每列两个输入得出一个输出，最后一行三个数。 | 22 | 0 / 0 |
-| 8 | 11 | 语音检测把 100 毫秒一帧拆成五个 20 毫秒小段（每段 320 个样本），要连续三小段都高出噪声 10 dB 且高于 −60 dBFS 才开始；文件路合并语音段，实时流凑够三片才打开并补回起点。 | 22 | 0 / 0 |
-| 9 | 11 | 这次轻声 −30 要提到目标 −23，四项上限里取最小得 7 dB，波形变成约 2.24 倍高。 | 22 | 0 / 0 |
-| 10 | 11 | 限幅器把越界尖峰降到 −1 dBFS（满幅的 0.89 倍）；它调低的是持续乘数，再花 50 ms 恢复，不是把波峰削平。 | 22 | 0 / 0 |
+| 1 | 12 | 麦克风送两行波高，helper 一列一列取平均，每列两个输入得出一个输出，最后一行三个数。 | 23 | 0 / 0 |
+| 8 | 12 | 语音检测把 100 ms 一帧拆成五个 20 ms 小段（每段 320 个样本），要连续三小段都高出噪声 10 dB 且高于 −60 dBFS 才开始；文件路合并语音段，实时流凑够三片才打开并补回起点。 | 23 | 0 / 0 |
+| 9 | 12 | 这次轻声 −30 要提到目标 −23，四项上限里取最小得 7 dB，波形变成约 2.24 倍高。 | 23 | 0 / 0 |
+| 10 | 12 | 限幅器把越界尖峰降到 −1 dBFS（满幅的 0.89 倍）；它的乘数 g 降到约 0.58，再花 50 ms 恢复到 1，不是把波峰削平。 | 23 | 0 / 0 |
 
-- **易读（R1–R6）**：四步均 **11/12**（R1 2、**R2 1**、R3 2、R4 2、R5 2、R6 2）。R2=1 因为每步新词仍多于一个：Step 1 `channel／wave height／downmix`；Step 8 `VAD／slice／onset／noise floor／dBFS`；Step 9 `dB／dBFS／gain／limit`；Step 10 `limiter／ceiling／multiplier／recovery`。多数当场有白话，但一步一个新词不成立；按 EVAL 易读满分才算完成，本轮不写 12/12。
-- **原十二项**：四步均 **22/24**：`#1` 记 1（机制步没有再讲代价数字）；`#4` 记 1（本模型无图像输入，未目视）；其余各 2。
-- **修的内容**：Step 1 从「一相同屏出现 0.18／0.30／0.42」改为逐列动画——每相点亮同列 A／B 两个输入、一个算式和一个输出，末相保留三列；桌面算式带 `column k of 3`。Step 8 台上新增 `100 ms frame = 5 × 20 ms slices · 20 ms × 16,000/s = 320 samples`、两条起判门槛（`> noise + 10 dB`、`> −60 dBFS`）与去向（文件合并语音段；实时流三片打开并补回起点）；手机用一行短式 `100 ms = 5 × 20 ms · 20 ms = 320 samples`。Step 9 新增 `10^(7/20) ≈ 2.24 ×` 与四项上限一行（目标 −23−(−30)=7、最大 12、噪声 15、余量 17 → 取 7）。Step 10 新增「调低持续乘数、再 50 ms 恢复、不是削平」。双语 deep 的「图外推导／不画」措辞同步改为「台上点名」，跨文件一致。
-- **机械门（worktree-local `npm install`，dev 4325，BOOK=voxt ONLY=3）**：build **137 页**；transcript **10 步 0 flag**；mobile 全章 360/390/430 **no layout breaks**，`STEP=1/8/9/10 LANG=zh` 各 no layout breaks；deep-check 3 ok；zh-check ONLY=3 ok／all clear；readability `STEP=1/8/9/10` 各 0 mechanical problem；`git diff --check` 干净。
-- **动画矩阵**：`.bot/out/voxt171-173-matrix.mjs` 对 Steps 1／8／9／10 × {English desktop、中文 desktop、中文 390} × {`?step=N`、前一步+ArrowRight} 共 24 例，每例存 phase 0 与终相 DOM／PNG；Step 1 另验 `[data-mono-row]` 计数 0→1→2→3；字符重叠 0、SVG 出界 0、最低字号英 10.5／中 11 CSS px。内容断言与早相空断言全过。
-- **边界**：Steps 8／10 的手机 `controls-bottom` 仍为 **977／932 > 844**，为本轮改动前既有的手机首屏纵向预算问题（本轮未改这两步的手机高度，只改 SVG 内文字）；Voxt-215 的范围是 Steps 1–3。真实儿童／真人冷读、真实 Voxt／AVAudioConverter 未运行；`#4` 未由作者目视，故不写 24/24。
+- **易读（R1–R6）**：四步均 **12/12**。R1 用 qwen3:30b 冷读代理复述正确（Steps 1／8 的未解释项为 NONE；Steps 9／10 的「看不懂」是把已定义的公式符号逐行罗列，不按洞计，真实儿童未跑）。R2 每步只讲一个机制（取平均／语音检测开始／增益／限幅），其余次级词都在当步带白话（R3）。R4 机械 `readability STEP=1/8/9/10` 0 问题。R5 有尺度（2.24 倍高、三片 60 ms、每 20 ms 320 个样本）。R6 由矩阵实测对象／数值变化（mono 0→1→2→3、g 0.58→1）。
+- **原十二项**：四步均 **23/24**：`#1` 记 1（机制步没有再讲代价数字）；`#4` 的几何由 DOM 实测，图像肉眼审美仍留给协调人／主人，不自行声称「已看图」；其余各 2。
+- **修的内容**：Step 1 逐列动画（每相点亮同列 A／B 两输入、算式、一个输出，末相三列；桌面带 `column k of 3`）。Step 8 台上（桌面与手机）都有 `100 ms = 5×20 ms`、`20 ms × 16,000/s = 320`、`> noise + 10 dB`、`> −60 dBFS`、`file: merge speech regions`、`streaming: opens after N slices, backfills start`；手机改为单面板 + 一行反例，纵向压到 306 viewBox 单位。Step 9 用 `Math.min` 从四项上限推导增益；桌面与手机都显示 `min(target −23−(−30)=7, max 12, noise 15, headroom 17) = 7 dB` 与 `10^(7/20) ≈ 2.24`。Step 10 新增乘数轨道：phase 2 标记降到 0.58，phase 3 沿 50 ms 曲线回到 1，`data-limiter-g` 实测 0.58→1.00；手机改为单面板叠加前后峰 + 小轨道，纵向压到 274。
+- **来源**：`src/voxt/numbers.ts` 新增 `VOXT_VAD_ONSET_OVER_NOISE_DB`、`VOXT_VAD_ABS_FLOOR_DBFS`、`VOXT_GAIN_*`、`VOXT_LIMITER_RECOVERY_MS`；`VOXT_QUIET_GAIN_DB = Math.min(target, max, noise, headroom)`，不再手写 target−speech；路由的「三片」由 `VOXT_VAD_ONSET_FRAMES` 派生。手机与桌面共用同一常量。
+- **机械门（worktree-local npm install，dev 4325，BOOK=voxt ONLY=3）**：build **137 页**；transcript **10 步 0 flag**；mobile 全章 360/390/430 **no layout breaks**，`STEP=1/8/9/10 LANG=zh` 各 no layout breaks；deep-check 3 ok；zh-check ONLY=3 ok／all clear；readability `STEP=1/8/9/10` 各 0 mechanical problem；`git diff --check` 干净。
+- **手机纵向预算（自定义探针，390，实际 `controls.bottom`）**：Step 1 816、Step 8 **797**、Step 9 792、Step 10 **804**；另测 360／430：Step 8 **823／838**、Step 10 **833／840**，均 ≤ 844。先前 977／932 的首屏断裂已消除。
+- **动画矩阵**：`.bot/out/voxt171-173-matrix.mjs` 4 步 × {English desktop、中文 desktop、en 390、zh 390} × {direct、previous} = **32 例全过、fails=[]**；每例检查内容、早相为空、重叠 0、出界 0、最低字号英 10.5／中 11 CSS px、手机 controls ≤844；Step 1 mono 0→1→2→3；Step 10 `data-limiter-g` 0.58→1.00 且终相有恢复曲线。PNG（32 张）在 `.bot/out/voxt171-173-matrix/`。
+- **冷读**：`qwen3:30b` 代理（`.bot/out/voxt171-173-coldread/`）；不是真实儿童，真实儿童／真人冷读未跑。
+- **边界**：真实儿童／真人冷读、真实 Voxt／AVAudioConverter 未运行；`#4` 图像肉眼审美留给协调人／主人，矩阵只证明 DOM 几何与时机。

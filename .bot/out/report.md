@@ -19774,17 +19774,20 @@ build 137、transcript 10 步 0 flag、mobile Step 4／5／7 英中三宽无断�
 改用 worktree-local `npm install`，plain build 137；transcript/mobile 4-5-7 英中三宽/deep/zh/readability 全过，diff --check 干净。
 代表图 `.bot/out/voxt168-170-matrix/zh-desktop-s7-final.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=4`。真实儿童与硬件未跑，#4 未目视。
 
-### 2026-12-15 23:35 d · Voxt-173／171／172 同章三步修复（microphone-to-voice-frames Steps 1／8／9／10）
 
-- **修协调 finding**：
-  - **Voxt-173（Step 1 逐列平均）**：舞台从「同屏一次显示 0.18／0.30／0.42」改为逐列动画；每相点亮同列 A／B 两个输入、一个算式、一个输出，末相保留三列；桌面算式带 `column k of 3`。deep 无第四行 `36／72／54`（早已移除），无需再改数字。
-  - **Voxt-171（Steps 8／10 VAD 切分与去向）**：Step 8 台上新增 `100 ms frame = 5 × 20 ms slices · 20 ms × 16,000/s = 320 samples`、两条起判门槛（`level > noise + 10 dB`、`> −60 dBFS`）和去向（文件路合并语音段；实时流三片后打开并补回起点）。手机用一行短式 `100 ms = 5 × 20 ms · 20 ms = 320 samples`。新增 `VOXT_VAD_ONSET_OVER_NOISE_DB／VOXT_VAD_ABS_FLOOR_DBFS`，从 `numbers.ts` 推导。
-  - **Voxt-172（Steps 9–10 dB／dBFS 与限幅恢复）**：Step 9 新增 `10^(7/20) ≈ 2.24 ×` 和四项上限一行（目标 −23−(−30)=7、最大 12、噪声 15、余量 17 → 取 7）；Step 10 新增「调低持续乘数、再 50 ms 恢复、不是削平」，并把 `−1 dBFS` 的负号统一为 `−`。新增 `VOXT_GAIN_*` 常量。
-  - 双语 deep 的「图外推导／不画」措辞同步为「台上点名／标出」，舞台与 deep 同对象同数字；aria 逐步更新。
+### 2026-12-16 00:20 d · Voxt-173／171／172 复审修正（microphone-to-voice-frames Steps 1／8／9／10）
+
+- **按复审六项修**：
+  - **Voxt-171 手机**：手机原只显示 `20 ms = 320 samples`，丢了 `16,000/s`，也没阈值与去向。现在手机与桌面都有 `100 ms = 5 × 20 ms`、`20 ms × 16,000/s = 320`、`> noise + 10 dB`、`> −60 dBFS`、`file: merge speech regions`、`streaming: opens after N slices, backfills start`；手机压成单面板 + 一行反例。
+  - **Voxt-172 推导**：`numbers.ts` 先定义四项上限，再用 `VOXT_QUIET_GAIN_DB = Math.min(target, max, noise, headroom)` 得出 7 dB；桌面与手机都显示 `min(target −23−(−30)=7, max 12, noise 15, headroom 17) = 7 dB` 与 `10^(7/20) ≈ 2.24`；路由「三片」由 `VOXT_VAD_ONSET_FRAMES` 派生。
+  - **Step 10 机制**：新增乘数轨道，`[data-limiter-g]` 在 phase 2 为 0.58、phase 3 为 1.00，`50 ms` 放进 `VOXT_LIMITER_RECOVERY_MS`；手机同样有轨道，桌面与手机前后峰都按 60→35 缩放，g=35/60≈0.58 与图一致；双语 deep 从「不画恢复」改为「标记从 0.58 移到 1」。
+  - **探针**：`.bot/out/voxt171-173-matrix.mjs` 去掉手机与 direct-only 豁免，4 步 × 4 视口 × 2 入口共 **32 例**，检查完整 derivation、阈值、去向、min 推导、Step 10 g 0.58→1.00、早相为空、重叠／出界／字号／controls。
+  - **手机纵向预算**：Step 8 手机 viewBox 342→306，Step 10 302→274；实测 `controls.bottom` 390 px 为 Step 8 **797**、Step 10 **804**；360／430 px 为 Step 8 **823／838**、Step 10 **833／840**，均 ≤ 844（此前 977／932 已修）。
+  - **Step 1 deep**：双语 deep 标明桌面四节点路径在手机上换成同一句脚注。
 - **机械门（worktree-local npm install，dev 4325，BOOK=voxt ONLY=3）**：build **137 页**；transcript **10 步 0 flag**；mobile 全章 360/390/430 no layout breaks，`STEP=1/8/9/10 LANG=zh` 各 no layout breaks；deep-check 3 ok；zh-check ONLY=3 ok／all clear；readability `STEP=1/8/9/10` 各 0 mechanical problem；`git diff --check` 干净。
-- **动画矩阵**：`.bot/out/voxt171-173-matrix.mjs`（24 例：4 步 × 英中桌面＋中文 390 × 直接／前步）全过；Step 1 验 `[data-mono-row]` 0→1→2→3；重叠 0、出界 0、最低字号英 10.5／中 11 CSS px；报告 `report.json` 的 `fails` 只余 Steps 8／10 手机 controls-bottom（详见边界）。
-- **未闭合／边界**：Steps 8／10 手机 `controls-bottom` 977／932 > 844 是本轮改动前既有的手机首屏纵向预算问题（本轮未改这两步手机高度，Voxt-215 范围是 Steps 1–3）；真实儿童／真人冷读、真实 Voxt／AVAudioConverter 未运行；`#4` 未目视，四步按 11/12、22/24 记，待协调复审；本节提交后其余 finding 继续开放。
+- **证据**：32 例矩阵全过（`report.json` fails=[]；PNG 在 `.bot/out/voxt171-173-matrix/`）；冷读代理 `qwen3:30b` 结果在 `.bot/out/voxt171-173-coldread/`（Step 1／8 未解释项 NONE；9／10 罗列已定义符号，真实儿童未跑）。评分卡四步按 12/12、23/24 记录（#4 图像肉眼审美留给协调人／主人，不声称已看图）。
+- **边界**：真实儿童／真人冷读、真实 Voxt／AVAudioConverter 未运行；`#4` 只由 DOM 几何与矩阵证明，视觉审美待协调人／主人。
 
-**本轮总结（≤5 行）**：修同章 Voxt-173／171／172：Step 1 改逐列平均动画；Step 8 台上补 5×20 ms、320 样本、双阈值与文件／实时流去向；Steps 9／10 补四项上限、10^(7/20) 与 50 ms 恢复，双语 deep／aria 同步。
-新增 numbers 常量，所有数字从 `numbers.ts` 推导。机械门全过：build 137、transcript 0 flag、mobile 三宽 no breaks、deep／zh／readability 全过、diff --check 干净。
-矩阵 24 例全过（Step 1 mono 0→1→2→3，重叠／出界 0，最低英 10.5／中 11 px）。边界：Steps 8／10 手机 controls-bottom 977／932 为本轮前既有；`#4` 未目视，四步记 11/12、22/24 待复审。
+**本轮总结（≤5 行）**：按复审六项修 Steps 1／8／9／10：手机补齐 16,000/s、320、双阈值与文件／实时流去向；增益用 `Math.min` 从四项上限得 7 dB；Step 10 新增 `data-limiter-g` 0.58→1.00 的 50 ms 恢复轨道；`50 ms`、四上限、三片均由 `numbers.ts` 派生。
+手机纵向压到 390 px 的 797／804、360／430 的 823／838、833／840（≤844）。矩阵 32 例去掉豁免后全过；build 137、transcript 0 flag、mobile 三宽、deep／zh／readability 全过。
+证据 `report.json`、32 张 PNG、`qwen3:30b` 冷读 JSON。真实儿童与 #4 图像审美未跑，评分卡按 12/12、23/24 记录并注明证据边界。

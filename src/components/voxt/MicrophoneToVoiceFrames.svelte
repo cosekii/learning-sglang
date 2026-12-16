@@ -44,6 +44,7 @@
     VOXT_HIGH_PASS_HUM_RATIO,
     VOXT_LIMITER_CEILING_DB,
     VOXT_LIMITER_CEILING_RATIO,
+    VOXT_LIMITER_RECOVERY_MS,
     VOXT_QUIET_GAIN_DB,
     VOXT_QUIET_GAIN_RATIO,
     VOXT_QUIET_SPEECH_DB,
@@ -119,11 +120,11 @@
     en: 'Both panels show three measured slices under a dotted room-noise line. A dashed threshold line appears. A highlight scans the one-click panel first: the loud slice turns blue with a bracket of 20 milliseconds, then the next quiet slice turns faint and the bracket clears. Then the same scan runs on the speech panel, where the bracket stays and grows to 20, 40, then 60 milliseconds. The one-click panel has a current run of zero; its longest run was one 20 millisecond slice. The speech panel reaches three in a row. A closing line derives one 100 ms frame into five 20 ms slices, each 320 samples, names the two onset floors (10 dB over the noise and −60 dBFS), and gives the destinations: the file route merges speech regions, while the streaming gate opens after three slices and backfills the start.',
     zh: '两块面板各画出三个测量的小段，还有一条点线表示房间噪声。随后出现一条虚线门槛。高亮先扫过按键声那块：较响的小段变蓝，上面出现 20 毫秒的括号；下一个安静小段变淡，括号也就消失。然后同样的扫描在说话那块进行，括号一路留着，从 20 长到 40、再到 60 毫秒。按键声那块最后的当前连续段是 0，最长只连过 1 个 20 毫秒小段；说话那块凑够三段。结尾一行把一帧 100 毫秒拆成五个 20 毫秒小段、每段 320 个样本，点出两条起判门槛（高出噪声 10 dB、且高于 −60 dBFS），并写出去向：文件路合并各段语音，实时流凑够三片才打开并补回起点。',
   }, {
-    en: 'The quiet wave appears before processing, then the same wave 2.24 times taller after 7 decibels of gain. Two lines show where 7 comes from: the smallest of four limits (target −23 minus speech −30 = 7, max 12, noise 15, headroom 17 dB), and 10^(7/20) ≈ 2.24.',
-    zh: '先出现处理前较轻的波形，增加 7 分贝增益后，同一波形变成约 2.24 倍高。随后两行给出 7 的来源：四项上限里取最小（目标 −23 减说话 −30 = 7、最大 12、噪声 15、余量 17 dB），再由 10^(7/20) ≈ 2.24 得到波形比。',
+    en: 'The quiet wave appears before processing, then the same wave 2.24 times taller after 7 decibels of gain. Lines show where 7 comes from: min(target −23−(−30)=7, max 12, noise 15, headroom 17) = 7 dB, and 10^(7/20) ≈ 2.24.',
+    zh: '先出现处理前较轻的波形，增加 7 分贝增益后，同一波形变成约 2.24 倍高。随后几行给出 7 的来源：min(目标 −23−(−30)=7、最大 12、噪声 15、余量 17) = 7 dB，再由 10^(7/20) ≈ 2.24 得到波形比。',
   }, {
-    en: 'The dashed ceiling and the crossing peak appear before processing, then the peak after processing, lowered to touch the ceiling. A line notes that the limiter lowers a running multiplier and recovers over 50 ms rather than clipping the top flat. A closing line sends this model copy to the speech model for a live stream or a file, and sends the kept recording from Step 6 to Retry, which runs the recording again.',
-    zh: '先出现虚线上限和处理前越界的尖峰，随后出现处理后的尖峰，降到刚好碰到上限。一行说明限幅器调低的是持续乘数，再花 50 ms 恢复，不是把波峰削平。最后一行写明：这份模型副本交给识别模型，用于实时流或一个文件；第 6 步保留的录音交给重试，重试会把这段录音再跑一遍。',
+    en: 'The dashed ceiling and the crossing peak appear before processing, then the peak after processing, lowered to touch the ceiling. The limiter\u2019s multiplier drops to about 0.58 at the crossing, then a strip shows it recovering to 1 over 50 ms rather than clipping the top flat. A closing line sends this model copy to the speech model for a live stream or a file, and sends the kept recording from Step 6 to Retry, which runs the recording again.',
+    zh: '先出现虚线上限和处理前越界的尖峰，随后出现处理后的尖峰，降到刚好碰到上限。限幅器的乘数在越界时降到约 0.58，随后一条小轨道画出它在 50 ms 内回到 1，不是把波峰削平。最后一行写明：这份模型副本交给识别模型，用于实时流或一个文件；第 6 步保留的录音交给重试，重试会把这段录音再跑一遍。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -142,8 +143,8 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const DESKTOP_H = [500, 490, 430, 320, 340, 370, 420, 430, 300, 390];
-  const PHONE_H = [282, 322, 276, 510, 450, 475, 480, 478, 320, 400];
+  const DESKTOP_H = [500, 490, 430, 320, 340, 370, 420, 430, 300, 420];
+  const PHONE_H = [282, 322, 276, 510, 450, 475, 480, 306, 320, 274];
   const H = $derived((phone ? PHONE_H : DESKTOP_H)[step]);
   const frames = Array.from({ length: VOXT_CAPTURE_FRAME_COUNT }, (_, i) => ({
     seq: i,
@@ -252,7 +253,7 @@
   // and 10 play before then after on each row.
   const PHASE_COUNTS = [4, 5, 12, 7, 6, 4, 6, 9, 4, 4];
   // Phone LoopProgress spot per step, kept clear of rows, legends and footnotes.
-  const LP_PHONE: [number, number][] = [[222, 112], [225, 116], [222, 48], [222, 499], [230, 56], [225, 430], [225, 430], [233, 82], [225, 265], [225, 284]];
+  const LP_PHONE: [number, number][] = [[222, 112], [225, 116], [222, 48], [222, 499], [230, 56], [225, 430], [225, 430], [232, 100], [225, 265], [232, 96]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -286,36 +287,53 @@
     `${VOXT_CAPTURE_FRAME_MS} 毫秒一帧 = ${VOXT_CAPTURE_FRAME_MS / VOXT_VAD_FRAME_MS} 个 ${VOXT_VAD_FRAME_MS} 毫秒小段 · ${VOXT_VAD_FRAME_MS} 毫秒 × 每秒 ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} 个 = ${VOXT_VAD_FRAME_SAMPLES} 个样本`,
   ));
   const vadSlicePhone = $derived(t(
-    `${VOXT_CAPTURE_FRAME_MS} ms = ${VOXT_CAPTURE_FRAME_MS / VOXT_VAD_FRAME_MS} × ${VOXT_VAD_FRAME_MS} ms · ${VOXT_VAD_FRAME_MS} ms = ${VOXT_VAD_FRAME_SAMPLES} samples`,
-    `${VOXT_CAPTURE_FRAME_MS} 毫秒 = ${VOXT_CAPTURE_FRAME_MS / VOXT_VAD_FRAME_MS} × ${VOXT_VAD_FRAME_MS} 毫秒 · ${VOXT_VAD_FRAME_MS} 毫秒 = ${VOXT_VAD_FRAME_SAMPLES} 个样本`,
+    `${VOXT_CAPTURE_FRAME_MS} ms = ${VOXT_CAPTURE_FRAME_MS / VOXT_VAD_FRAME_MS} × ${VOXT_VAD_FRAME_MS} ms · ${VOXT_VAD_FRAME_MS} ms × ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')}/s = ${VOXT_VAD_FRAME_SAMPLES}`,
+    `${VOXT_CAPTURE_FRAME_MS} ms = ${VOXT_CAPTURE_FRAME_MS / VOXT_VAD_FRAME_MS}×${VOXT_VAD_FRAME_MS} ms · ${VOXT_VAD_FRAME_MS} ms×${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')}/s = ${VOXT_VAD_FRAME_SAMPLES}`,
   ));
   const vadThresholdText = $derived(t(
-    `onset also needs level > noise + ${VOXT_VAD_ONSET_OVER_NOISE_DB} dB and > ${u(VOXT_VAD_ABS_FLOOR_DBFS)} dBFS (0 dBFS = loudest)`,
-    `起判还要 音量 > 噪声 + ${VOXT_VAD_ONSET_OVER_NOISE_DB} dB，且 > ${u(VOXT_VAD_ABS_FLOOR_DBFS)} dBFS（0 dBFS = 最响）`,
+    `to start, level > noise + ${VOXT_VAD_ONSET_OVER_NOISE_DB} dB and > ${u(VOXT_VAD_ABS_FLOOR_DBFS)} dBFS (0 dBFS = loudest)`,
+    `要开始，音量要 > 噪声 + ${VOXT_VAD_ONSET_OVER_NOISE_DB} dB，且 > ${u(VOXT_VAD_ABS_FLOOR_DBFS)} dBFS（0 dBFS = 最响）`,
   ));
   const vadRouteText = $derived(t(
-    'file: merge speech regions · streaming: opens after 3 slices, backfills the start',
-    '文件：合并各段语音 · 实时流：凑够三片才打开，再补回起点',
+    `file: merge speech regions · streaming: opens after ${VOXT_VAD_ONSET_FRAMES} slices, backfills the start`,
+    `文件：合并各段语音 · 实时流：凑够 ${VOXT_VAD_ONSET_FRAMES} 片才打开，再补回起点`,
   ));
-  // Step 9: the four gain caps that pick the smallest, and the dB-to-ratio step.
+  // Step 9: the four gain limits; the applied gain is their minimum.
   const gainCapsText = $derived(t(
-    `limits: target ${u(VOXT_TARGET_SPEECH_DB)}−(${u(VOXT_QUIET_SPEECH_DB)})=${VOXT_GAIN_TARGET_LIMIT_DB} · max ${VOXT_GAIN_MAX_BOOST_DB} · noise ${VOXT_GAIN_NOISE_LIMIT_DB} · headroom ${VOXT_GAIN_CAP_LIMIT_DB} dB → pick ${VOXT_QUIET_GAIN_DB}`,
-    `四项上限：目标 ${u(VOXT_TARGET_SPEECH_DB)}−(${u(VOXT_QUIET_SPEECH_DB)})=${VOXT_GAIN_TARGET_LIMIT_DB} · 最大 ${VOXT_GAIN_MAX_BOOST_DB} · 噪声 ${VOXT_GAIN_NOISE_LIMIT_DB} · 余量 ${VOXT_GAIN_CAP_LIMIT_DB} dB → 取 ${VOXT_QUIET_GAIN_DB}`,
+    `min(target ${u(VOXT_TARGET_SPEECH_DB)}−(${u(VOXT_QUIET_SPEECH_DB)})=${VOXT_GAIN_TARGET_LIMIT_DB}, max ${VOXT_GAIN_MAX_BOOST_DB}, noise ${VOXT_GAIN_NOISE_LIMIT_DB}, headroom ${VOXT_GAIN_CAP_LIMIT_DB}) = ${VOXT_QUIET_GAIN_DB} dB`,
+    `min(目标 ${u(VOXT_TARGET_SPEECH_DB)}−(${u(VOXT_QUIET_SPEECH_DB)})=${VOXT_GAIN_TARGET_LIMIT_DB}，最大 ${VOXT_GAIN_MAX_BOOST_DB}，噪声 ${VOXT_GAIN_NOISE_LIMIT_DB}，余量 ${VOXT_GAIN_CAP_LIMIT_DB}) = ${VOXT_QUIET_GAIN_DB} dB`,
   ));
-  const gainCapsPhoneText = $derived(t(
-    `limits: ${VOXT_GAIN_TARGET_LIMIT_DB}, ${VOXT_GAIN_MAX_BOOST_DB}, ${VOXT_GAIN_NOISE_LIMIT_DB}, ${VOXT_GAIN_CAP_LIMIT_DB} dB → pick ${VOXT_QUIET_GAIN_DB}`,
-    `四项上限：${VOXT_GAIN_TARGET_LIMIT_DB}、${VOXT_GAIN_MAX_BOOST_DB}、${VOXT_GAIN_NOISE_LIMIT_DB}、${VOXT_GAIN_CAP_LIMIT_DB} dB → 取 ${VOXT_QUIET_GAIN_DB}`,
+  const gainCapsPhoneA = $derived(t(
+    `${u(VOXT_TARGET_SPEECH_DB)}−(${u(VOXT_QUIET_SPEECH_DB)})=${VOXT_GAIN_TARGET_LIMIT_DB} · max ${VOXT_GAIN_MAX_BOOST_DB} · noise ${VOXT_GAIN_NOISE_LIMIT_DB} · headroom ${VOXT_GAIN_CAP_LIMIT_DB}`,
+    `${u(VOXT_TARGET_SPEECH_DB)}−(${u(VOXT_QUIET_SPEECH_DB)})=${VOXT_GAIN_TARGET_LIMIT_DB} · 最大 ${VOXT_GAIN_MAX_BOOST_DB} · 噪声 ${VOXT_GAIN_NOISE_LIMIT_DB} · 余量 ${VOXT_GAIN_CAP_LIMIT_DB}`,
   ));
+  const gainCapsPhoneB = $derived(
+    `min(${VOXT_GAIN_TARGET_LIMIT_DB}, ${VOXT_GAIN_MAX_BOOST_DB}, ${VOXT_GAIN_NOISE_LIMIT_DB}, ${VOXT_GAIN_CAP_LIMIT_DB}) = ${VOXT_QUIET_GAIN_DB} dB`,
+  );
   const gainRatioText = $derived(`10^(${VOXT_QUIET_GAIN_DB}/20) ≈ ${VOXT_QUIET_GAIN_RATIO.toFixed(2)} ×`);
-  // Step 10: the limiter lowers a running multiplier and recovers over 50 ms; it does not clip flat.
+  // Step 10: the limiter's multiplier drops at the crossing, then recovers over the release.
+  const limiterDropRatio = 35 / 60;
+  const limiterG = $derived(phase < 2 ? 1 : phase === 2 ? limiterDropRatio : 1);
   const limiterRecoveryText = $derived(t(
-    'lowers a running multiplier, then recovers over 50 ms (no flat clip)',
-    '调低一个持续乘数，再花 50 ms 慢慢恢复（不是削平）',
+    `then the times-by number g recovers to 1 over ${VOXT_LIMITER_RECOVERY_MS} ms (no flat clip)`,
+    `随后倍数 g 再花 ${VOXT_LIMITER_RECOVERY_MS} ms 恢复到 1（不是削平）`,
   ));
   const limiterRecoveryPhone = $derived(t(
-    'multiplier drops, then 50 ms recovery (not flat)',
-    '乘数调低，再 50 ms 恢复（不削平）',
+    `g ${limiterDropRatio.toFixed(2)} → 1 · recovers over ${VOXT_LIMITER_RECOVERY_MS} ms`,
+    `g ${limiterDropRatio.toFixed(2)} → 1 · ${VOXT_LIMITER_RECOVERY_MS} ms 内恢复`,
   ));
+  // Step 8 phone: one speech panel plus the counterexample, short enough for the phone first screen.
+  const vadThresholdPhone = $derived(t(
+    `to start: > noise + ${VOXT_VAD_ONSET_OVER_NOISE_DB} dB · > ${u(VOXT_VAD_ABS_FLOOR_DBFS)} dBFS`,
+    `要开始：> 噪声 + ${VOXT_VAD_ONSET_OVER_NOISE_DB} dB · > ${u(VOXT_VAD_ABS_FLOOR_DBFS)} dBFS`,
+  ));
+  const vadRouteFilePhone = $derived(t('file: merge speech regions', '文件：合并各段语音'));
+  const vadRouteStreamPhone = $derived(t(
+    `streaming: opens after ${VOXT_VAD_ONSET_FRAMES} slices, backfills start`,
+    `实时流：凑够 ${VOXT_VAD_ONSET_FRAMES} 片才打开，再补回起点`,
+  ));
+  const phoneVadBars = [0, 1, 2].map((j) => ({ x: 64 + j * 66, w: 40, cx: 84 + j * 66 }));
+  const phJudged = $derived(Math.min(Math.max(phase - 1, 0), 3));
   // Step 5: the after copy keeps full height, then drops to the filtered ratio.
   const humAfter = (full: number) => phase >= 3 ? full * VOXT_HIGH_PASS_HUM_RATIO : phase === 2 ? full * Math.sqrt(VOXT_HIGH_PASS_HUM_RATIO) : full;
   // Step 6: the one-click panel is scanned at phases 2-4, the speech panel at 5-7.
@@ -768,6 +786,30 @@
       {:else}
       <text x={W / 2} y="75" text-anchor="middle" class="definition">{t('grey dotted = room noise · amber dashed = must pass · blue = loud enough · faint = skipped', '灰点线 = 房间噪声 · 琥珀虚线 = 必须越过 · 蓝色 = 够响 · 淡框 = 跳过')}</text>
       {/if}
+      {#if phone}
+      <g in:fade={{ duration: 250 }}>
+        <rect x="15" y="74" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+        <text x={W / 2} y="88" text-anchor="middle" class="label">{t('THREE VOICE SLICES', '连续三个说话小段')}</text>
+        <line x1="31" y1="132" x2="269" y2="132" stroke="var(--muted)" stroke-dasharray="2 4" />
+        {#if phase >= 1}
+        <line in:fade={{ duration: 250 }} x1="31" y1="116" x2="269" y2="116" stroke="var(--gen)" stroke-dasharray="6 4" />
+        {/if}
+        {#each phoneVadBars as bar, j}
+          {@const kept = j < phJudged}
+          <rect x={bar.x} y="112" width={bar.w} height="40" rx="4" fill={kept ? 'var(--accent-soft)' : 'var(--bg)'} stroke={kept ? 'var(--accent)' : 'var(--line)'} stroke-width={kept ? 2 : 1} />
+          <text x={bar.cx} y="166" text-anchor="middle" class="detail">{VOXT_VAD_FRAME_MS} ms</text>
+        {/each}
+        {#if phase >= 1 && phase <= 3}
+        <rect in:fade={{ duration: 200 }} x={phoneVadBars[Math.min(phase - 1, 2)].x - 8} y="96" width={phoneVadBars[Math.min(phase - 1, 2)].w + 16} height="56" rx="6" fill="var(--accent)" opacity="0.08" stroke="var(--accent)" stroke-dasharray="4 3" />
+        {/if}
+        {#if phJudged > 0}
+        {@const x0 = phoneVadBars[0].x + 2}
+        {@const x1 = phoneVadBars[phJudged - 1].x + phoneVadBars[phJudged - 1].w - 2}
+        <path d={`M${x0},108 L${x0},116 L${x1},116 L${x1},108`} fill="none" stroke="var(--accent)" stroke-width="2" />
+        <text x={(x0 + x1) / 2} y="104" text-anchor="middle" class="cut">{phJudged * VOXT_VAD_FRAME_MS} ms</text>
+        {/if}
+      </g>
+      {:else}
       {#each vadPanels as panel, pi}
         {@const run = vadRun(pi)}
         <g in:fade={{ duration: 250 }}>
@@ -797,10 +839,20 @@
         {/if}
         </g>
       {/each}
-      {#if phase >= 8}
+      {/if}
       {#if phone}
-      <text in:fade={{ duration: 250 }} x={W / 2} y="442" text-anchor="middle" class="detail">{vadSlicePhone}</text>
+      {#if phase >= 4}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="190" text-anchor="middle" class="cut">{t(`${VOXT_VAD_ONSET_FRAMES} × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_ONSET_MS} ms · SPEECH`, `${VOXT_VAD_ONSET_FRAMES} × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_ONSET_MS} ms · 说话段`)}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="204" text-anchor="middle" class="detail">{t(`one click = 1 × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_FRAME_MS} ms < ${VOXT_VAD_ONSET_MS} ms → not yet`, `一次按键 = 1 × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_FRAME_MS} ms < ${VOXT_VAD_ONSET_MS} ms → 还不够`)}</text>
+      {/if}
+      {#if phase >= 8}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="220" text-anchor="middle" class="formula">{vadSlicePhone}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="236" text-anchor="middle" class="detail">{vadThresholdPhone}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="252" text-anchor="middle" class="detail">{vadRouteFilePhone}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="268" text-anchor="middle" class="detail">{vadRouteStreamPhone}</text>
+      {/if}
       {:else}
+      {#if phase >= 8}
       <text in:fade={{ duration: 250 }} x={W / 2} y="320" text-anchor="middle" class="formula">{VOXT_VAD_ONSET_MS} ms ÷ {VOXT_VAD_FRAME_MS} ms = {VOXT_VAD_ONSET_FRAMES} {t('slices in a row', '个连续小段')}</text>
       <text in:fade={{ duration: 250 }} x={W / 2} y="344" text-anchor="middle" class="detail">{vadSliceDesktop}</text>
       <text in:fade={{ duration: 250 }} x={W / 2} y="366" text-anchor="middle" class="detail">{vadThresholdText}</text>
@@ -829,8 +881,9 @@
       {/if}
       {#if phase >= 3}
       {#if phone}
-      <text in:fade={{ duration: 250 }} x={W / 2} y="232" text-anchor="middle" class="formula">{gainRatioText}</text>
-      <text in:fade={{ duration: 250 }} x={W / 2} y="252" text-anchor="middle" class="detail">{gainCapsPhoneText}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="222" text-anchor="middle" class="formula">{gainRatioText}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="240" text-anchor="middle" class="detail">{gainCapsPhoneA}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="256" text-anchor="middle" class="formula">{gainCapsPhoneB}</text>
       {:else}
       <text in:fade={{ duration: 250 }} x={W / 2} y="214" text-anchor="middle" class="formula">{gainRatioText}</text>
       <text in:fade={{ duration: 250 }} x={W / 2} y="244" text-anchor="middle" class="detail">{gainCapsText}</text>
@@ -838,36 +891,68 @@
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public gain value; constructed waves share one scale.', '增益数值来自公开测试；波形同尺度构造。')}</text>
       {:else}
-      <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('LIMITER TURNS DOWN CROSSING PEAKS', '限幅器调低越过上限的尖峰')}</text>
-      <text x={W / 2} y={phone ? 47 : 53} text-anchor="middle" class="subtitle">{t('0 dBFS = full scale (maximum)', '0 dBFS = 满幅（最大刻度）')}</text>
-      <text x={W / 2} y={phone ? 69 : 75} text-anchor="middle" class="definition">{u(VOXT_LIMITER_CEILING_DB)} dBFS ≈ {VOXT_LIMITER_CEILING_RATIO.toFixed(2)} × {t('full scale', '满幅')}</text>
+      <text x={W / 2} y={phone ? 16 : 30} text-anchor="middle" class="title">{t('LIMITER TURNS DOWN CROSSING PEAKS', '限幅器调低越过上限的尖峰')}</text>
+      <text x={W / 2} y={phone ? 32 : 53} text-anchor="middle" class="subtitle">{t('0 dBFS = full scale (maximum)', '0 dBFS = 满幅（最大刻度）')}</text>
+      <text x={W / 2} y={phone ? 48 : 75} text-anchor="middle" class="definition">{u(VOXT_LIMITER_CEILING_DB)} dBFS ≈ {VOXT_LIMITER_CEILING_RATIO.toFixed(2)} × {t('full scale', '满幅')}</text>
+      {#if phone}
+      <text x={W / 2} y="62" text-anchor="middle" class="detail">{t('BEFORE dashed · AFTER solid', '虚线 处理前 · 实线 处理后')}</text>
+      <line x1="20" y1="125" x2="280" y2="125" stroke="var(--gen)" stroke-dasharray="4 3" />
+      <text x="280" y="120" text-anchor="end" class="detail amber">{t('CEILING', '上限')}</text>
+      <g transform="translate(20 0)"><path d={spike(260, 160, 60)} fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 3" opacity="0.6" /></g>
+      <line x1="20" y1="160" x2="280" y2="160" stroke="var(--line)" />
+      {#if phase >= 2}
       <g in:fade={{ duration: 250 }}>
-      <text x={phone ? 75 : 190} y="125" text-anchor="middle" class="detail">{t('BEFORE', '处理前')}</text>
-      <line x1={phone ? 20 : 80} y1="190" x2={phone ? 130 : 300} y2="190" stroke="var(--gen)" stroke-dasharray="4 3" />
-      <text x={phone ? 130 : 300} y="185" text-anchor="end" class="detail amber">{t('CEILING', '上限')}</text>
-      <g transform={`translate(${phone ? 20 : 80} 0)`}><path d={spike(phone ? 110 : 220, 225, 60)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
+      <g transform="translate(20 0)"><path d={spike(260, 160, 35)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
+      </g>
+      {/if}
+      {#if phase >= 2}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="176" text-anchor="middle" class="cut">{t(`times-by g drops to ${limiterDropRatio.toFixed(2)}`, `倍数 g 降到 ${limiterDropRatio.toFixed(2)}`)}</text>
+      {/if}
+      {#if phase >= 2}
+      <line x1="40" y1="206" x2="260" y2="206" stroke="var(--line)" />
+      <text x="40" y="220" text-anchor="middle" class="detail">0</text>
+      <text x="260" y="220" text-anchor="middle" class="detail">{VOXT_LIMITER_RECOVERY_MS} ms</text>
+      {#if phase >= 3}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="190" text-anchor="middle" class="detail">{limiterRecoveryPhone}</text>
+      <path in:fade={{ duration: 250 }} d={Array.from({ length: 21 }, (_, i) => { const t = i / 20; const g = 1 - (1 - limiterDropRatio) * Math.exp(-4 * t); const p = (g - limiterDropRatio) / (1 - limiterDropRatio); return `${i ? 'L' : 'M'}${(40 + p * 220).toFixed(1)},${(206 - p * 14).toFixed(1)}`; }).join(' ')} fill="none" stroke="var(--accent)" stroke-width="2" />
+      {/if}
+      <circle data-limiter-g={limiterG.toFixed(2)} cx={(40 + ((limiterG - limiterDropRatio) / (1 - limiterDropRatio)) * 220).toFixed(1)} cy={(206 - ((limiterG - limiterDropRatio) / (1 - limiterDropRatio)) * 14).toFixed(1)} r="4" fill="var(--accent)" />
+      {/if}
+      <text x={W / 2} y="238" text-anchor="middle" class="cut">{t('copy → speech model · kept → Retry', '副本 → 识别模型 · 保留的 → 重试')}</text>
+      {:else}
+      <g in:fade={{ duration: 250 }}>
+      <text x="190" y="120" text-anchor="middle" class="detail">{t('BEFORE', '处理前')}</text>
+      <line x1="80" y1="190" x2="300" y2="190" stroke="var(--gen)" stroke-dasharray="4 3" />
+      <text x="300" y="185" text-anchor="end" class="detail amber">{t('CEILING', '上限')}</text>
+      <g transform="translate(80 0)"><path d={spike(220, 225, 60)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
       </g>
       {#if phase >= 1}
-      <line in:fade={{ duration: 250 }} x1={phone ? 137 : 330} y1="225" x2={phone ? 158 : 390} y2="225" stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
+      <line in:fade={{ duration: 250 }} x1="330" y1="225" x2="390" y2="225" stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
       {/if}
       {#if phase >= 2}
       <g in:fade={{ duration: 250 }}>
-      <text x={phone ? 225 : 530} y="125" text-anchor="middle" class="detail">{t('AFTER', '处理后')}</text>
-      <line x1={phone ? 170 : 420} y1="190" x2={phone ? 280 : 640} y2="190" stroke="var(--gen)" stroke-dasharray="4 3" />
-      <text x={phone ? 280 : 640} y="185" text-anchor="end" class="detail amber">{t('CEILING', '上限')}</text>
-      <g transform={`translate(${phone ? 170 : 420} 0)`}><path d={spike(phone ? 110 : 220, 225, 35)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
+      <text x="530" y="120" text-anchor="middle" class="detail">{t('AFTER', '处理后')}</text>
+      <line x1="420" y1="190" x2="640" y2="190" stroke="var(--gen)" stroke-dasharray="4 3" />
+      <text x="640" y="185" text-anchor="end" class="detail amber">{t('CEILING', '上限')}</text>
+      <g transform="translate(420 0)"><path d={spike(220, 225, 35)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
       </g>
+      <text in:fade={{ duration: 250 }} x="530" y="255" text-anchor="middle" class="cut">{t('peak at the ceiling', '尖峰降到上限')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="278" text-anchor="middle" class="detail">{limiterRecoveryText}</text>
       {/if}
+      {#if phase >= 2}
+      <line x1="80" y1="316" x2="640" y2="316" stroke="var(--line)" />
+      <text x="80" y="334" text-anchor="middle" class="detail">0</text>
+      <text x="640" y="334" text-anchor="middle" class="detail">{VOXT_LIMITER_RECOVERY_MS} ms</text>
+      <text x="86" y="306" text-anchor="start" class="detail">{`g ${limiterDropRatio.toFixed(2)}`}</text>
+      <text x="634" y="286" text-anchor="end" class="detail">{t('g 1', 'g 1')}</text>
       {#if phase >= 3}
-      <text in:fade={{ duration: 250 }} x={phone ? 225 : 530} y="275" text-anchor="middle" class="cut">{t('peak at the ceiling', '尖峰降到上限')}</text>
-      {#if phone}
-      <text in:fade={{ duration: 250 }} x={W / 2} y="252" text-anchor="middle" class="detail">{limiterRecoveryPhone}</text>
-      {:else}
-      <text in:fade={{ duration: 250 }} x={W / 2} y="297" text-anchor="middle" class="detail">{limiterRecoveryText}</text>
+      <path in:fade={{ duration: 250 }} d={Array.from({ length: 21 }, (_, i) => { const t = i / 20; const g = 1 - (1 - limiterDropRatio) * Math.exp(-4 * t); const p = (g - limiterDropRatio) / (1 - limiterDropRatio); return `${i ? 'L' : 'M'}${(80 + p * 560).toFixed(1)},${(316 - p * 24).toFixed(1)}`; }).join(' ')} fill="none" stroke="var(--accent)" stroke-width="2" />
       {/if}
+      <circle data-limiter-g={limiterG.toFixed(2)} cx={(80 + ((limiterG - limiterDropRatio) / (1 - limiterDropRatio)) * 560).toFixed(1)} cy={(316 - ((limiterG - limiterDropRatio) / (1 - limiterDropRatio)) * 24).toFixed(1)} r="4" fill="var(--accent)" />
       {/if}
-      <text x={W / 2} y="322" text-anchor="middle" class="cut">{t('model copy → speech model (live or file)', '模型副本 → 识别模型（实时流或文件）')}</text>
-      <text x={W / 2} y="344" text-anchor="middle" class="detail muted">{t('kept recording (Step 6) → Retry (run it again)', '保留的录音（第 6 步）→ 重试（再跑一次）')}</text>
+      <text x={W / 2} y="358" text-anchor="middle" class="cut">{t('model copy → speech model (live or file)', '模型副本 → 识别模型（实时流或文件）')}</text>
+      <text x={W / 2} y="380" text-anchor="middle" class="detail muted">{t('kept recording (Step 6) → Retry (run it again)', '保留的录音（第 6 步）→ 重试（再跑一次）')}</text>
+      {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public ceiling; constructed peak; same scale.', '公开默认上限；尖峰同尺度构造。')}</text>
       {/if}
     </svg>

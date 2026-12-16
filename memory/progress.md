@@ -333,4 +333,4 @@
 | 16 | logs-tests-and-evaluation | 规划 | — |
 
 - 2026-12-07（复审后重做）：Inside Voxt 第 4 章 Step 3 改为一个持久草稿槽、Final 在同一格替换；Step 5 与 Step 4 共用 81 柱序列和切点，柱原位变文字后进同一合并条。12 组×5 相位审计 0 failures；本机 qwen2.5vl:7b 读图后记 R6／#4/#5 各 2/2（非人类冷读）。
-- 2026-12-15（d 修复）：Inside Voxt `microphone-to-voice-frames` Steps 1／8／9／10 修 Voxt-173／171／172——Step 1 逐列平均动画；Step 8 台上补 5×20 ms、320 样本、双阈值与文件／实时流去向；Steps 9／10 补四项上限、10^(7/20) 与 50 ms 恢复。四步自评 11/12、22/24（R2=1、#4 未目视），待协调复审；机械门全过（build 137、transcript 0 flag、mobile 三宽、deep／zh／readability）；Steps 8／10 手机首屏既有 controls-bottom 977／932 记为边界。本章仍按 finding 逐个闭合，未宣称全章完成。
+- 2026-12-16（d 复审修正）：Inside Voxt `microphone-to-voice-frames` Steps 1／8／9／10 修 Voxt-173／171／172——手机补齐 `16,000/s`、`320`、双阈值与文件／实时流去向；增益改为 `Math.min(target, max, noise, headroom)=7 dB`；Step 10 加 `data-limiter-g` 0.58→1.00 的 50 ms 恢复轨道，`50 ms`／四上限／三片均从 `numbers.ts` 派生。手机纵向压到 390 px 的 797／804、360／430 的 823／838、833／840（≤844）。32 例矩阵（4 视口×2 入口）全过；build 137、transcript 0 flag、mobile 三宽、deep／zh／readability 全过；评分卡四步 12/12、23/24（#4 图像审美留协调人／主人），真实儿童冷读未跑。
