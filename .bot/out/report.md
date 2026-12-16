@@ -19823,3 +19823,16 @@ build 137、transcript 10 步 0 flag、mobile Step 4／5／7 英中三宽无断�
 **本轮总结（≤5 行）**：按复审六项修 Steps 1／8／9／10：手机补齐 16,000/s、320、双阈值与文件／实时流去向；增益用 `Math.min` 从四项上限得 7 dB；Step 10 新增 `data-limiter-g` 0.58→1.00 的 50 ms 恢复轨道；`50 ms`、四上限、三片均由 `numbers.ts` 派生。
 手机纵向压到 390 px 的 797／804、360／430 的 823／838、833／840（≤844）。矩阵 32 例去掉豁免后全过；build 137、transcript 0 flag、mobile 三宽、deep／zh／readability 全过。
 证据 `report.json`、32 张 PNG、`qwen3:30b` 冷读 JSON。真实儿童与 #4 图像审美未跑，评分卡按 12/12、23/24 记录并注明证据边界。
+
+### 2026-12-16 d · Voxt-217 手机首屏纵向布局（microphone-to-voice-frames Steps 2／4／5／6）
+
+- **复审项**：固定 `2a43a316` 的 Voxt-217（P2）Steps 4／5／6 direct 手机入口把 controls 推到 844 px 首屏以下，Step 2 英文 430×900 controls bottom **858.5**。复现（430 px）：Step 2 **858.5**、Step 4 **1104.67**、Step 5 **1026.11**、Step 6 **1058.84**；360 px 同组 **1042.05／977.48／1004.38**。
+- **改法**：手机 viewBox 高度改为 305／306／306／305，并顺带压 Step 7（480→306）与 Step 9（320→305）；Step 4 两列并排、样本与字节一行；Step 5 帧高 40、每帧一行数值；Step 7 after 文案居中；Step 2 的 48k 重合说明并成一行。桌面几何未动，transcript 无 diff。
+- **结果**：114 例（en／zh × 360／390／430 × direct／前一步 × 10 步）`controls.bottom` 最大 **843.89**（Step 1，未改），本次六步最大 **837.55**；阅读顺序、SVG 出界、文字互撞全过。逐相位 **192 样本 0 failures**，并修掉两个只在中间相的英文字出界与一处 1px 互撞。
+- **机械门（构建产物 + 4401 静态服务，BOOK=voxt ONLY=3）**：build **137 页**；transcript 10 步 0 flag；mobile 英中三宽 no layout breaks；`STEP=4/5/6/7 LANG=zh` 字号门过；readability 0；zh-check all clear；deep-check 3 ok；`git diff --check` 干净。
+- **遗留**：真实儿童／真人冷读与真机未跑；`#4` 视觉审美留给协调人；未重打内容分；Voxt-217 待协调复审关闭。
+
+**本轮总结（≤5 行）**：修 Voxt-217：手机 Steps 2／4／5／6（顺带 7／9）的 viewBox 压到 305／306，controls 从 1026–1104 降到 ≤837.55（首屏 844）。
+桌面几何未动，机制与相位未改；114 例 direct／前一步全过，逐相位 192 样本 0 failures，并修掉两个只在中间相出现的英文出界。
+build 137、transcript 0 flag、mobile 英中三宽、STEP 字号门、readability／zh／deep 全过。
+证据 `.bot/out/voxt217-phone-fit/`、`.bot/out/voxt217-phase/`（本地 4401 静态服务已关）。真实儿童、真机与 #4 视觉未跑。

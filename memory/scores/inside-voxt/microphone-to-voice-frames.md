@@ -301,3 +301,17 @@
 - **动画矩阵**：`.bot/out/voxt171-173-matrix.mjs` 4 步 × {English desktop、中文 desktop、en 390、zh 390} × {direct、previous} = **32 例全过、fails=[]**；每例检查内容、早相为空、重叠 0、出界 0、最低字号英 10.5／中 11 CSS px、手机 controls ≤844；Step 1 mono 0→1→2→3；Step 10 `data-limiter-g` 0.58→1.00 且终相有恢复曲线。PNG（32 张）在 `.bot/out/voxt171-173-matrix/`。
 - **冷读**：`qwen3:30b` 代理（`.bot/out/voxt171-173-coldread/`）；不是真实儿童，真实儿童／真人冷读未跑。
 - **边界**：真实儿童／真人冷读、真实 Voxt／AVAudioConverter 未运行；`#4` 图像肉眼审美留给协调人／主人，矩阵只证明 DOM 几何与时机。
+
+## 2026-12-16 d · Voxt-217 手机首屏纵向布局（microphone-to-voice-frames Steps 2／4／5／6）
+
+**范围**：只修协调复审 Voxt-217 的手机纵向布局（Steps 4–6 direct 入口 controls 出首屏、Step 2 英文 430×900 controls bottom 858.5），并顺带压同章共享手机预算下仍会出首屏的 Step 7／9（不改桌面几何、不改机制与动画相位）。
+
+**修复前复现（自建探针 `.bot/out/voxt217-phone-fit.mjs`，430 px）**：Step 2 **858.5**、Step 4 **1104.67**、Step 5 **1026.11**、Step 6 **1058.84**，360 px 同组 **1042.05／977.48／1004.38**，均 > 844。
+
+**改法**：手机 viewBox 高度 Step 2 322→305、Step 4 510→306、Step 5 450→306、Step 6 475→305、Step 7 480→306、Step 9 320→305；Step 4 的两列并排、样本与字节合成一行；Step 5 的 full／partial 帧压到 40 单位、每帧样本与字节一行；Step 7 两条 after 文案居中到 W/2；Step 2 的 48k 重合说明合成一行（`重叠 ≠ 复制` 保留）。所有机制对象（路由、WAV 字节、切点、两块、预览与 Final、高通前后、增益、限幅）和 4–12 个相位不变。
+
+**修复后（114 例 = en／zh × 360／390／430 × direct／前一步 × 10 步，第 1 步无前一步）**：`controls.bottom` 最大 **843.89**（Step 1，未改）；本次六步最大 **837.55**；图→caption→controls 阅读顺序全部成立；SVG 文字出界 **0**、文字互撞 **0**。逐相位扫描（6 步 × 2 语言 × 3 宽度 × 全部相位 = **192 个样本**）**0 failures**，并据此修掉两个只在中间相出现的英文字出界（Step 7 after 行）和一处中间相 1px 互撞（Step 2 输入标签 vs 说明行）。
+
+**机械门（静态构建 + 本地 4401 服务，BOOK=voxt ONLY=3）**：build **137 页**；transcript **10 步 0 flag**（桌面无 diff）；mobile 英中 360/390/430 **no layout breaks**；`STEP=4/5/6/7 LANG=zh` 字号门全过；readability **0 mechanical problem**；zh-check **all clear**；deep-check 3 **ok**；`git diff --check` 干净。
+
+**边界**：真实儿童／真人冷读与真机未跑；`#4` 图像审美留给协调人／主人；本轮只改手机几何，未重打内容分（Steps 1／8／9／10 仍按 12/12、23/24；Steps 4／5／7 仍按 11/12、22/24 待协调复审）。Voxt-217 待协调复审关闭。

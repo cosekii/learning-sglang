@@ -144,7 +144,7 @@
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
   const DESKTOP_H = [500, 490, 430, 320, 340, 370, 420, 430, 300, 420];
-  const PHONE_H = [282, 322, 276, 510, 450, 475, 480, 306, 320, 274];
+  const PHONE_H = [282, 305, 276, 306, 306, 305, 306, 306, 305, 274];
   const H = $derived((phone ? PHONE_H : DESKTOP_H)[step]);
   const frames = Array.from({ length: VOXT_CAPTURE_FRAME_COUNT }, (_, i) => ({
     seq: i,
@@ -235,9 +235,9 @@
       samples: full ? VOXT_CAPTURE_FRAME_SAMPLES : VOXT_DEMO_TAIL_SAMPLES,
       bytes: full ? VOXT_CAPTURE_FRAME_BYTES : VOXT_DEMO_TAIL_BYTES,
       x: phone ? 25 : 40 + i * 260,
-      y: phone ? 95 + i * 80 : 115,
+      y: phone ? 70 + i * 44 : 115,
       width: full ? width : width * VOXT_DEMO_TAIL_SAMPLES / VOXT_CAPTURE_FRAME_SAMPLES,
-      height: phone ? 60 : 90,
+      height: phone ? 40 : 90,
     };
   }));
   // Every step builds its mechanism as a looping process, in the capture code's
@@ -253,7 +253,7 @@
   // and 10 play before then after on each row.
   const PHASE_COUNTS = [4, 5, 12, 7, 6, 4, 6, 9, 4, 4];
   // Phone LoopProgress spot per step, kept clear of rows, legends and footnotes.
-  const LP_PHONE: [number, number][] = [[222, 112], [225, 116], [222, 48], [222, 499], [230, 56], [225, 430], [225, 430], [232, 100], [225, 265], [232, 96]];
+  const LP_PHONE: [number, number][] = [[222, 112], [225, 116], [222, 48], [222, 2], [225, 2], [225, 2], [225, 2], [232, 100], [225, 265], [232, 96]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -484,8 +484,8 @@
         <line x1={resampleOut1.x} y1={resampleOut1.y} x2={resampleOut1.x} y2={phone ? 140 : 210} stroke="var(--gen)" stroke-dasharray="3 4" opacity="0.7" />
         <path d={`M${resamplePoints[0].x},${resamplePoints[0].y - 6} L${resamplePoints[0].x + 6},${resamplePoints[0].y} L${resamplePoints[0].x},${resamplePoints[0].y + 6} L${resamplePoints[0].x - 6},${resamplePoints[0].y} z`} fill="var(--gen)" />
         <path d={`M${resampleOut1.x},${resampleOut1.y - 6} L${resampleOut1.x + 6},${resampleOut1.y} L${resampleOut1.x},${resampleOut1.y + 6} L${resampleOut1.x - 6},${resampleOut1.y} z`} fill="var(--gen)" />
-        <text x={phone ? 18 : 80} y={phone ? 158 : 232} text-anchor={phone ? 'start' : 'middle'} class="detail amber">{t(`output 0 = ${resamplePoints[0].v.toFixed(2)}`, `输出 0 = ${resamplePoints[0].v.toFixed(2)}`)}</text>
-        <text x={resampleOut1.x} y={phone ? 158 : 232} text-anchor="middle" class="detail amber">{t(`output 1 ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`, `输出 1 ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`)}</text>
+        <text x={phone ? 18 : 80} y={phone ? 152 : 232} text-anchor={phone ? 'start' : 'middle'} class="detail amber">{t(`output 0 = ${resamplePoints[0].v.toFixed(2)}`, `输出 0 = ${resamplePoints[0].v.toFixed(2)}`)}</text>
+        <text x={resampleOut1.x} y={phone ? 152 : 232} text-anchor="middle" class="detail amber">{t(`output 1 ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`, `输出 1 ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`)}</text>
       </g>
       {/if}
       {#if phase >= 3}
@@ -497,19 +497,18 @@
       {/if}
       {#if phase >= 3}
       <g in:fade={{ duration: 250 }} data-resample-formula>
-        <text x={W / 2} y={phone ? 176 : 250} text-anchor="middle" class="formula">{resampleRatioText}</text>
-        <text x={W / 2} y={phone ? 192 : 268} text-anchor="middle" class="formula">{resampleFractionText}</text>
-        <text x={W / 2} y={phone ? 208 : 286} text-anchor="middle" class="formula">{resampleLowWeightText}</text>
-        <text x={W / 2} y={phone ? 226 : 310} text-anchor="middle" class="formula">{phone ? resampleBlendPhone : resampleBlendDesktop}</text>
-        <text x={W / 2} y={phone ? 242 : 332} text-anchor="middle" class="formula">{phone ? resampleProductPhone : resampleProductText}</text>
-        <text x={W / 2} y={phone ? 258 : 354} text-anchor="middle" class="cut">{resampleWholeText}</text>
+        <text x={W / 2} y={phone ? 170 : 250} text-anchor="middle" class="formula">{resampleRatioText}</text>
+        <text x={W / 2} y={phone ? 185 : 268} text-anchor="middle" class="formula">{resampleFractionText}</text>
+        <text x={W / 2} y={phone ? 200 : 286} text-anchor="middle" class="formula">{resampleLowWeightText}</text>
+        <text x={W / 2} y={phone ? 218 : 310} text-anchor="middle" class="formula">{phone ? resampleBlendPhone : resampleBlendDesktop}</text>
+        <text x={W / 2} y={phone ? 233 : 332} text-anchor="middle" class="formula">{phone ? resampleProductPhone : resampleProductText}</text>
+        <text x={W / 2} y={phone ? 249 : 354} text-anchor="middle" class="cut">{resampleWholeText}</text>
       </g>
       {/if}
       {#if phase >= 4}
       <g in:fade={{ duration: 250 }}>
         {#if phone}
-        <text x={W / 2} y="276" text-anchor="middle" class="detail">{t(`${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}: output times coincide`, `${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}：输出时间重合`)}</text>
-        <text x={W / 2} y="292" text-anchor="middle" class="detail">{t('coinciding is not copying', '重合不等于复制')}</text>
+        <text x={W / 2} y="276" text-anchor="middle" class="detail">{t(`${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR} · coincide ≠ copy`, `${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR} · 重合 ≠ 复制`)}</text>
         {:else}
         <text x="40" y="390" class="label">{t('A 48,000-A-SECOND MIC', '每秒 48,000 个的麦克风')}</text>
         <text x="40" y="412" class="detail">{t(`${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}: output times coincide with every third input time`, `${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}：输出时间与每第三个输入时间重合`)}</text>
@@ -609,171 +608,179 @@
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('default frame 100 ms · waveform constructed', '默认每帧 100 ms · 波形是示意图')}</text>
       {/if}
       {:else if step === 3}
-      <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('ONE SOUND MEASUREMENT = TWO BYTES', '一次声音测量 = 两个字节')}</text>
-      <text x={W / 2} y={phone ? 50 : 54} text-anchor="middle" class="definition">{t('byte = a box holding 0–255 · 0 through 255 = 256 values', '字节 = 能存 0–255 的格子 · 共 256 种数')}</text>
-      <text x={W / 2} y={phone ? 66 : 72} text-anchor="middle" class="detail">{t('trunc = drop the fraction, keep the whole number', 'trunc = 去掉小数，只留整数')}</text>
+      <text x={W / 2} y={phone ? 27 : 30} text-anchor="middle" class="title">{t('ONE SOUND MEASUREMENT = TWO BYTES', '一次声音测量 = 两个字节')}</text>
+      <text x={W / 2} y={phone ? 44 : 54} text-anchor="middle" class="definition">{t('byte = a box holding 0–255 · 0 through 255 = 256 values', '字节 = 能存 0–255 的格子 · 共 256 种数')}</text>
+      <text x={W / 2} y={phone ? 58 : 72} text-anchor="middle" class="detail">{t('trunc = drop the fraction, keep the whole number', 'trunc = 去掉小数，只留整数')}</text>
 
-      <rect x={phone ? 85 : 30} y={phone ? 82 : 85} width="130" height={phone ? 75 : 145} rx="10" fill="var(--bg)" stroke="var(--line)" />
-      <text x={phone ? 150 : 95} y={phone ? 103 : 110} text-anchor="middle" class="label">{t('EXAMPLE', '例子')}</text>
-      <text data-pcm-int={VOXT_DEMO_PCM_VALUE} x={phone ? 150 : 95} y={phone ? 137 : 153} text-anchor="middle" class="number">{VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')}</text>
+      <rect x={phone ? 35 : 30} y={phone ? 64 : 85} width={phone ? 110 : 130} height={phone ? 64 : 145} rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 90 : 95} y={phone ? 82 : 110} text-anchor="middle" class="label">{t('EXAMPLE', '例子')}</text>
+      <text data-pcm-int={VOXT_DEMO_PCM_VALUE} x={phone ? 90 : 95} y={phone ? 114 : 153} text-anchor="middle" class="number">{VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')}</text>
       {#if !phone}<text x="95" y="190" text-anchor="middle" class="detail">{t('whole-number form', '整数形式')}</text>{/if}
       {#if phase >= 1}
-      <line in:fade={{ duration: 250 }} x1={phone ? 150 : 163} y1={phone ? 161 : 150} x2={phone ? 150 : 220} y2={phone ? 180 : 150} stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
+      <line in:fade={{ duration: 250 }} x1={phone ? 145 : 163} y1={phone ? 96 : 150} x2={phone ? 165 : 220} y2={phone ? 96 : 150} stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
       {/if}
 
       {#if phase >= 2}
       <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 85 : 225} y={phone ? 185 : 85} width="130" height={phone ? 75 : 145} rx="10" fill="var(--bg)" stroke="var(--line)" />
-      <text x={phone ? 150 : 290} y={phone ? 206 : 110} text-anchor="middle" class="label">{t('SPLIT BY 256', '按 256 分组')}</text>
-      <text x={phone ? 150 : 290} y={phone ? 232 : 148} text-anchor="middle" class="small-formula">{VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')} ÷ {VOXT_BYTE_STATES}</text>
+      <rect x={phone ? 165 : 225} y={phone ? 64 : 85} width={phone ? 110 : 130} height={phone ? 64 : 145} rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 220 : 290} y={phone ? 82 : 110} text-anchor="middle" class="label">{t('SPLIT BY 256', '按 256 分组')}</text>
+      <text x={phone ? 220 : 290} y={phone ? 102 : 148} text-anchor="middle" class="small-formula">{VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')} ÷ {VOXT_BYTE_STATES}</text>
       {#if phase >= 3}
-      <text in:fade={{ duration: 250 }} x={phone ? 150 : 290} y={phone ? 250 : 181} text-anchor="middle" class="detail">{t('= 63 remainder 255', '= 63 余 255')}</text>
+      <text in:fade={{ duration: 250 }} x={phone ? 220 : 290} y={phone ? 118 : 181} text-anchor="middle" class="detail">{t('= 63 remainder 255', '= 63 余 255')}</text>
       {/if}
       </g>
       {/if}
       {#if phase >= 4}
-      <line in:fade={{ duration: 250 }} x1={phone ? 150 : 358} y1={phone ? 264 : 150} x2={phone ? 150 : 420} y2={phone ? 283 : 150} stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
+      <line in:fade={{ duration: 250 }} x1={phone ? 150 : 358} y1={phone ? 130 : 150} x2={phone ? 150 : 420} y2={phone ? 140 : 150} stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
 
       <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 35 : 445} y={phone ? 292 : 85} width={phone ? 95 : 105} height={phone ? 120 : 145} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
-      <text x={phone ? 82.5 : 497.5} y={phone ? 314 : 110} text-anchor="middle" class="label">{t('BYTE 1', '第 1 个字节')}</text>
-      <text data-byte1={VOXT_DEMO_LOW_BYTE} x={phone ? 82.5 : 497.5} y={phone ? 350 : 153} text-anchor="middle" class="number">{VOXT_DEMO_LOW_BYTE}</text>
-      <text x={phone ? 82.5 : 497.5} y={phone ? 374 : 184} text-anchor="middle" class="detail">{t('leftover', '余下的数')}</text>
-      <text x={phone ? 82.5 : 497.5} y={phone ? 398 : 208} text-anchor="middle" class="order">{t('1st', '先放')}</text>
+      <rect x={phone ? 35 : 445} y={phone ? 142 : 85} width={phone ? 110 : 105} height={phone ? 84 : 145} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+      <text x={phone ? 90 : 497.5} y={phone ? 160 : 110} text-anchor="middle" class="label">{t('BYTE 1', '第 1 个字节')}</text>
+      <text data-byte1={VOXT_DEMO_LOW_BYTE} x={phone ? 90 : 497.5} y={phone ? 188 : 153} text-anchor="middle" class="number">{VOXT_DEMO_LOW_BYTE}</text>
+      <text x={phone ? 90 : 497.5} y={phone ? 206 : 184} text-anchor="middle" class="detail">{t('leftover', '余下的数')}</text>
+      <text x={phone ? 90 : 497.5} y={phone ? 220 : 208} text-anchor="middle" class="order">{t('1st', '先放')}</text>
       </g>
       {/if}
 
       {#if phase >= 5}
       <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 170 : 575} y={phone ? 292 : 85} width={phone ? 95 : 105} height={phone ? 120 : 145} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
-      <text x={phone ? 217.5 : 627.5} y={phone ? 314 : 110} text-anchor="middle" class="label">{t('BYTE 2', '第 2 个字节')}</text>
-      <text data-byte2={VOXT_DEMO_HIGH_BYTE} x={phone ? 217.5 : 627.5} y={phone ? 350 : 153} text-anchor="middle" class="number">{VOXT_DEMO_HIGH_BYTE}</text>
-      <text x={phone ? 217.5 : 627.5} y={phone ? 374 : 184} text-anchor="middle" class="detail">{t('how many 256s', '有几个 256')}</text>
-      <text x={phone ? 217.5 : 627.5} y={phone ? 398 : 208} text-anchor="middle" class="order">{t('2nd', '后放')}</text>
+      <rect x={phone ? 165 : 575} y={phone ? 142 : 85} width={phone ? 110 : 105} height={phone ? 84 : 145} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+      <text x={phone ? 220 : 627.5} y={phone ? 160 : 110} text-anchor="middle" class="label">{t('BYTE 2', '第 2 个字节')}</text>
+      <text data-byte2={VOXT_DEMO_HIGH_BYTE} x={phone ? 220 : 627.5} y={phone ? 188 : 153} text-anchor="middle" class="number">{VOXT_DEMO_HIGH_BYTE}</text>
+      <text x={phone ? 220 : 627.5} y={phone ? 206 : 184} text-anchor="middle" class="detail">{t('how many 256s', '有几个 256')}</text>
+      <text x={phone ? 220 : 627.5} y={phone ? 220 : 208} text-anchor="middle" class="order">{t('2nd', '后放')}</text>
       </g>
       {/if}
 
       {#if phase >= 6}
       <g in:fade={{ duration: 250 }}>
-      <text x={W / 2} y={phone ? 430 : 248} text-anchor="middle" class="formula">trunc({VOXT_DEMO_SAMPLE} × {VOXT_PCM_MAX.toLocaleString('en-US')}) = {VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')}</text>
-      <text x={W / 2} y={phone ? 448 : 270} text-anchor="middle" class="formula">{VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')} = {VOXT_DEMO_LOW_BYTE} + {VOXT_DEMO_HIGH_BYTE} × 256</text>
-      <text x={W / 2} y={phone ? 466 : 290} text-anchor="middle" class="label">{t(`LE = little-endian · low byte first: ${VOXT_DEMO_LOW_BYTE} → ${VOXT_DEMO_HIGH_BYTE}`, `LE = little-endian（小端）· 低字节先存：${VOXT_DEMO_LOW_BYTE} → ${VOXT_DEMO_HIGH_BYTE}`)}</text>
+      <text x={W / 2} y={phone ? 238 : 248} text-anchor="middle" class="formula">trunc({VOXT_DEMO_SAMPLE} × {VOXT_PCM_MAX.toLocaleString('en-US')}) = {VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')}</text>
+      <text x={W / 2} y={phone ? 254 : 270} text-anchor="middle" class="formula">{VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')} = {VOXT_DEMO_LOW_BYTE} + {VOXT_DEMO_HIGH_BYTE} × 256</text>
+      <text x={W / 2} y={phone ? 272 : 290} text-anchor="middle" class="label">{t(`LE = little-endian · low byte first: ${VOXT_DEMO_LOW_BYTE} → ${VOXT_DEMO_HIGH_BYTE}`, `LE = little-endian（小端）· 低字节先存：${VOXT_DEMO_LOW_BYTE} → ${VOXT_DEMO_HIGH_BYTE}`)}</text>
       </g>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Non-negative sample only; negatives are left out.', '本例只展开非负数；负数的存法这里不讲。')}</text>
       {:else if step === 4}
-      <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('STOP KEEPS THE LAST PARTIAL FRAME', '停止时，末尾不足一帧也保留')}</text>
-      <text x={W / 2} y={phone ? 48 : 55} text-anchor="middle" class="subtitle">{t(`${VOXT_DEMO_TOTAL_SAMPLES.toLocaleString('en-US')} samples · ${VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')} fill one frame`, `共 ${VOXT_DEMO_TOTAL_SAMPLES.toLocaleString('en-US')} 个样本 · 每 ${VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')} 个装满一帧`)}</text>
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 76 : 88} text-anchor="middle" class="formula">{VOXT_DEMO_TOTAL_SAMPLES.toLocaleString('en-US')} = {VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')} + {VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')} + {VOXT_DEMO_TAIL_SAMPLES}</text>
+      <text x={W / 2} y={phone ? 27 : 30} text-anchor="middle" class="title">{t('STOP KEEPS THE LAST PARTIAL FRAME', '停止时，末尾不足一帧也保留')}</text>
+      <text x={W / 2} y={phone ? 44 : 55} text-anchor="middle" class="subtitle">{t(`${VOXT_DEMO_TOTAL_SAMPLES.toLocaleString('en-US')} samples · ${VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')} fill one frame`, `共 ${VOXT_DEMO_TOTAL_SAMPLES.toLocaleString('en-US')} 个样本 · 每 ${VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')} 个装满一帧`)}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 62 : 88} text-anchor="middle" class="formula">{VOXT_DEMO_TOTAL_SAMPLES.toLocaleString('en-US')} = {VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')} + {VOXT_CAPTURE_FRAME_SAMPLES.toLocaleString('en-US')} + {VOXT_DEMO_TAIL_SAMPLES}</text>
       {#each partialLayout as frame}
         {@const showAt = frame.full ? frame.seq + 1 : 4}
         {#if phase >= showAt}
         <g in:fade={{ duration: 250 }}>
         <rect data-frame={frame.seq} data-full={frame.full ? '1' : '0'} data-samples={frame.samples} data-bytes={frame.bytes} x={frame.x} y={frame.y} width={frame.width} height={frame.height} rx="7" fill={frame.full ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={frame.full ? 'var(--accent)' : 'var(--gen)'} stroke-width={frame.full ? 1.5 : 2.5} />
         {#if frame.full}
-          <text x={frame.x + frame.width / 2} y={frame.y + (phone ? 19 : 27)} text-anchor="middle" class="label">{t(`FULL FRAME ${frame.seq}`, `完整帧 ${frame.seq}`)}</text>
-          <text x={frame.x + frame.width / 2} y={frame.y + (phone ? 39 : 52)} text-anchor="middle" class="detail">{frame.samples.toLocaleString('en-US')} {t('samples', '个样本')}</text>
-          <text x={frame.x + frame.width / 2} y={frame.y + (phone ? 54 : 73)} text-anchor="middle" class="detail">{frame.bytes.toLocaleString('en-US')} {t('bytes', '个字节')}</text>
+          <text x={frame.x + frame.width / 2} y={frame.y + (phone ? 12 : 27)} text-anchor="middle" class="label">{t(`FULL FRAME ${frame.seq}`, `完整帧 ${frame.seq}`)}</text>
+          {#if phone}
+          <text x={frame.x + frame.width / 2} y={frame.y + 36} text-anchor="middle" class="detail">{frame.samples.toLocaleString('en-US')} {t('samples', '个样本')} · {frame.bytes.toLocaleString('en-US')} {t('bytes', '个字节')}</text>
+          {:else}
+          <text x={frame.x + frame.width / 2} y={frame.y + 52} text-anchor="middle" class="detail">{frame.samples.toLocaleString('en-US')} {t('samples', '个样本')}</text>
+          <text x={frame.x + frame.width / 2} y={frame.y + 73} text-anchor="middle" class="detail">{frame.bytes.toLocaleString('en-US')} {t('bytes', '个字节')}</text>
+          {/if}
         {:else}
-          <text x={frame.x + (phone ? 30 : 27)} y={frame.y + (phone ? 15 : 23)} class="label amber">{t(`FINAL FRAME ${frame.seq}`, `最后一帧 ${frame.seq}`)}</text>
-          <text x={frame.x + (phone ? 30 : 27)} y={frame.y + (phone ? 35 : 48)} class="detail">{frame.samples} {t('samples', '个样本')}</text>
-          <text x={frame.x + (phone ? 30 : 27)} y={frame.y + (phone ? 52 : 70)} class="detail">{frame.bytes} {t('bytes', '个字节')}</text>
+          <text x={frame.x + (phone ? 30 : 27)} y={frame.y + (phone ? 11 : 23)} class="label amber">{t(`FINAL FRAME ${frame.seq}`, `最后一帧 ${frame.seq}`)}</text>
+          {#if phone}
+          <text x={frame.x + 30} y={frame.y + 34} class="detail">{frame.samples} {t('samples', '个样本')} · {frame.bytes} {t('bytes', '个字节')}</text>
+          {:else}
+          <text x={frame.x + 27} y={frame.y + 48} class="detail">{frame.samples} {t('samples', '个样本')}</text>
+          <text x={frame.x + 27} y={frame.y + 70} class="detail">{frame.bytes} {t('bytes', '个字节')}</text>
+          {/if}
         {/if}
         </g>
         {/if}
       {/each}
       {#if phase >= 3}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 336 : 235} text-anchor="middle" class="cut amber">{t('Stop (not silence) → flush (send the rest)', '停止、不是安静 → flush（送出剩下的）')}</text>
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 354 : 255} text-anchor="middle" class="detail">{t('flush → capture.pcm → session (this recording)', 'flush → capture.pcm → session（这次录音）')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 216 : 235} text-anchor="middle" class="cut amber">{t('Stop (not silence) → flush (send the rest)', '停止、不是安静 → flush（送出剩下的）')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 232 : 255} text-anchor="middle" class="detail">{t('flush → capture.pcm → session (this recording)', 'flush → capture.pcm → session（这次录音）')}</text>
       {/if}
       {#if phase >= 5}
       <g in:fade={{ duration: 250 }}>
-      <text x={W / 2} y={phone ? 374 : 275} text-anchor="middle" class="formula">{VOXT_DEMO_TAIL_SAMPLES} ÷ {VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = {(VOXT_DEMO_TAIL_SAMPLES / VOXT_CAPTURE_SAMPLE_RATE).toFixed(5)} s</text>
-      <text x={W / 2} y={phone ? 392 : 293} text-anchor="middle" class="formula">= {(VOXT_DEMO_TAIL_SAMPLES / VOXT_CAPTURE_SAMPLE_RATE * 1000).toFixed(2)} ms · {VOXT_DEMO_TAIL_SAMPLES} × 2 = {VOXT_DEMO_TAIL_BYTES} B</text>
+      <text x={W / 2} y={phone ? 250 : 275} text-anchor="middle" class="formula">{VOXT_DEMO_TAIL_SAMPLES} ÷ {VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = {(VOXT_DEMO_TAIL_SAMPLES / VOXT_CAPTURE_SAMPLE_RATE).toFixed(5)} s</text>
+      <text x={W / 2} y={phone ? 266 : 293} text-anchor="middle" class="formula">= {(VOXT_DEMO_TAIL_SAMPLES / VOXT_CAPTURE_SAMPLE_RATE * 1000).toFixed(2)} ms · {VOXT_DEMO_TAIL_SAMPLES} × 2 = {VOXT_DEMO_TAIL_BYTES} B</text>
       </g>
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('capture.pcm = the helper’s frame message', 'capture.pcm = helper 送的帧消息')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Public test example; the last frame is shorter, not padded.', '公开测试示例；最后一帧更短，不补齐。')}</text>
       {:else if step === 5}
-      <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('ONE RECORDING, TWO COPIES', '同一段录音，分成两份')}</text>
-      <text x={W / 2} y={phone ? 49 : 55} text-anchor="middle" class="subtitle">{t('on the path: helper → 16 kHz → here, two copies', '这条路：helper → 16 kHz → 到这里，分成两份')}</text>
-      <rect x={phone ? 45 : 250} y={phone ? 70 : 80} width={phone ? 210 : 220} height={phone ? 60 : 70} rx="10" fill="var(--bg)" stroke="var(--line)" />
-      <text x={W / 2} y={phone ? 96 : 108} text-anchor="middle" class="label">{t('AUDIO FRAMES FROM HELPER', 'helper 送来的音频帧')}</text>
-      <text x={W / 2} y={phone ? 117 : 131} text-anchor="middle" class="detail">{t('16 kHz (Step 2) · PCM16 bytes (Step 4)', '16 kHz（第 2 步）· PCM16 字节（第 4 步）')}</text>
+      <text x={W / 2} y={phone ? 27 : 30} text-anchor="middle" class="title">{t('ONE RECORDING, TWO COPIES', '同一段录音，分成两份')}</text>
+      <text x={W / 2} y={phone ? 44 : 55} text-anchor="middle" class="subtitle">{t('on the path: helper → 16 kHz → here, two copies', '这条路：helper → 16 kHz → 到这里，分成两份')}</text>
+      <rect x={phone ? 35 : 250} y={phone ? 56 : 80} width={phone ? 230 : 220} height={phone ? 54 : 70} rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={W / 2} y={phone ? 73 : 108} text-anchor="middle" class="label">{t('AUDIO FRAMES FROM HELPER', 'helper 送来的音频帧')}</text>
+      <text x={W / 2} y={phone ? 93 : 131} text-anchor="middle" class="detail">{t('16 kHz (Step 2) · PCM16 bytes (Step 4)', '16 kHz（第 2 步）· PCM16 字节（第 4 步）')}</text>
       {#if phase >= 1}
-      <line in:fade={{ duration: 250 }} x1={phone ? 105 : 310} y1={phone ? 132 : 151} x2={phone ? 80 : 180} y2={phone ? 177 : 184} stroke="var(--gen)" stroke-width="2" marker-end="url(#original-arrow)" />
+      <line in:fade={{ duration: 250 }} x1={phone ? 105 : 310} y1={phone ? 110 : 151} x2={phone ? 80 : 180} y2={phone ? 128 : 184} stroke="var(--gen)" stroke-width="2" marker-end="url(#original-arrow)" />
       <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 15 : 40} y={phone ? 190 : 195} width={phone ? 130 : 290} height={phone ? 190 : 105} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="2" />
-      <text x={phone ? 80 : 185} y={phone ? 219 : 224} text-anchor="middle" class="label amber">{t('KEPT HISTORY', '保留的历史录音')}</text>
-      <text x={phone ? 80 : 185} y={phone ? 246 : 252} text-anchor="middle" class="detail">{t('ORIGINAL SOUND', '原来的声音')}</text>
-      <text x={phone ? 80 : 185} y={phone ? 270 : 275} text-anchor="middle" class="detail">{t('unchanged', '保持原样')}</text>
+      <rect x={phone ? 15 : 40} y={phone ? 134 : 195} width={phone ? 130 : 290} height={phone ? 118 : 105} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="2" />
+      <text x={phone ? 80 : 185} y={phone ? 155 : 224} text-anchor="middle" class="label amber">{t('KEPT HISTORY', '保留的历史录音')}</text>
+      <text x={phone ? 80 : 185} y={phone ? 177 : 252} text-anchor="middle" class="detail">{t('ORIGINAL SOUND', '原来的声音')}</text>
+      <text x={phone ? 80 : 185} y={phone ? 197 : 275} text-anchor="middle" class="detail">{t('unchanged', '保持原样')}</text>
       {#if phone}
-        <text x="80" y="311" text-anchor="middle" class="detail">{t('same bytes', '同样的字节')}</text>
-        <text x="80" y="345" text-anchor="middle" class="detail">{t('as received', '按收到的保存')}</text>
+        <text x="80" y="214" text-anchor="middle" class="detail">{t('same bytes', '同样的字节')}</text>
+        <text x="80" y="234" text-anchor="middle" class="detail">{t('as received', '按收到的保存')}</text>
       {:else}
         <text x="185" y="294" text-anchor="middle" class="detail">{t('same bytes as received', '按收到的字节保存')}</text>
       {/if}
       </g>
       {/if}
       {#if phase >= 2}
-      <line in:fade={{ duration: 250 }} x1={phone ? 195 : 410} y1={phone ? 132 : 151} x2={phone ? 220 : 540} y2={phone ? 177 : 184} stroke="var(--accent)" stroke-width="2" marker-end="url(#frame-arrow)" />
+      <line in:fade={{ duration: 250 }} x1={phone ? 195 : 410} y1={phone ? 110 : 151} x2={phone ? 220 : 540} y2={phone ? 128 : 184} stroke="var(--accent)" stroke-width="2" marker-end="url(#frame-arrow)" />
       <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 155 : 390} y={phone ? 190 : 195} width={phone ? 130 : 290} height={phone ? 190 : 105} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
-      <text x={phone ? 220 : 535} y={phone ? 219 : 224} text-anchor="middle" class="label">{t('MODEL COPY', '识别模型副本')}</text>
-      <text x={phone ? 220 : 535} y={phone ? 246 : 252} text-anchor="middle" class="detail">{t('COPIED SOUND', '复制出的声音')}</text>
-      <text x={phone ? 220 : 535} y={phone ? 270 : 275} text-anchor="middle" class="detail">{t('processing changes it', '处理只改这份')}</text>
+      <rect x={phone ? 155 : 390} y={phone ? 134 : 195} width={phone ? 130 : 290} height={phone ? 118 : 105} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+      <text x={phone ? 220 : 535} y={phone ? 155 : 224} text-anchor="middle" class="label">{t('MODEL COPY', '识别模型副本')}</text>
+      <text x={phone ? 220 : 535} y={phone ? 177 : 252} text-anchor="middle" class="detail">{t('COPIED SOUND', '复制出的声音')}</text>
+      <text x={phone ? 220 : 535} y={phone ? 197 : 275} text-anchor="middle" class="detail">{t('processing changes it', '处理只改这份')}</text>
       {#if phone}
-        <text x="220" y="311" text-anchor="middle" class="detail">{t('same sound', '同样的声音')}</text>
-        <text x="220" y="337" text-anchor="middle" class="detail">{t('new storage', '另存一份')}</text>
-        <text x="220" y="356" text-anchor="middle" class="detail">{t('for the model', '送给模型')}</text>
+        <text x="220" y="212" text-anchor="middle" class="detail">{t('same sound', '同样的声音')}</text>
+        <text x="220" y="230" text-anchor="middle" class="detail">{t('new storage', '另存一份')}</text>
+        <text x="220" y="248" text-anchor="middle" class="detail">{t('for the model', '送给模型')}</text>
       {:else}
         <text x="535" y="294" text-anchor="middle" class="detail">{t('same sound, new storage', '同样的声音，另存一份')}</text>
       {/if}
       </g>
       {/if}
       {#if phase >= 3}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 414 : 328} text-anchor="middle" class="formula">{t('ORIGINAL STAYS · COPY CHANGES', '原件不动 · 副本处理')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 264 : 328} text-anchor="middle" class="formula">{t('ORIGINAL STAYS · COPY CHANGES', '原件不动 · 副本处理')}</text>
       {/if}
       {#if phone}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Processing is on here;', '图中开启处理；')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('keeping audio is a separate setting.', '是否保存录音由另一项设置决定。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('keeping audio is a separate setting.', '是否保存录音由另一项设置决定。')}</text>
       {:else}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Processing is on here; keeping audio is a separate setting.', '图中开启处理；是否保存录音由另一项设置决定。')}</text>
       {/if}
       {:else if step === 6}
-      <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('HIGH-PASS REDUCES LOW HUM', '高通滤波减弱低沉嗡声')}</text>
-      <text x={W / 2} y={phone ? 47 : 53} text-anchor="middle" class="subtitle">{t('high-pass = turns down below a corner (where it starts)', '高通 = 拐点以下调小（拐点就是开始变小的地方）')}</text>
-      <text x={W / 2} y={phone ? 68 : 75} text-anchor="middle" class="definition">{hpCornerText}</text>
-      <text x={W / 2} y={phone ? 96 : 103} text-anchor="middle" class="label">{VOXT_HIGH_PASS_HUM_HZ} Hz {t('hum', '低沉嗡声')}</text>
-      <text x={phone ? 75 : 190} y={phone ? 119 : 126} text-anchor="middle" class="detail">{t('BEFORE', '处理前')}</text>
-      <line x1={phone ? 20 : 80} y1={phone ? 161 : 168} x2={phone ? 130 : 300} y2={phone ? 161 : 168} stroke="var(--line)" />
-      <g transform={`translate(${phone ? 20 : 80} 0)`}><path data-wave="hum-before" data-amp="34" d={sine(phone ? 110 : 220, phone ? 161 : 168, 34, 3)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
+      <text x={W / 2} y={phone ? 27 : 30} text-anchor="middle" class="title">{t('HIGH-PASS REDUCES LOW HUM', '高通滤波减弱低沉嗡声')}</text>
+      <text x={W / 2} y={phone ? 44 : 53} text-anchor="middle" class="subtitle">{t('high-pass = turns down below a corner (where it starts)', '高通 = 拐点以下调小（拐点就是开始变小的地方）')}</text>
+      <text x={W / 2} y={phone ? 60 : 75} text-anchor="middle" class="definition">{hpCornerText}</text>
+      <text x={W / 2} y={phone ? 76 : 103} text-anchor="middle" class="label">{VOXT_HIGH_PASS_HUM_HZ} Hz {t('hum', '低沉嗡声')}</text>
+      <text x={phone ? 75 : 190} y={phone ? 90 : 126} text-anchor="middle" class="detail">{t('BEFORE', '处理前')}</text>
+      <line x1={phone ? 20 : 80} y1={phone ? 124 : 168} x2={phone ? 130 : 300} y2={phone ? 124 : 168} stroke="var(--line)" />
+      <g transform={`translate(${phone ? 20 : 80} 0)`}><path data-wave="hum-before" data-amp="34" d={sine(phone ? 110 : 220, phone ? 124 : 168, 34, 3)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
       {#if phase >= 1}
-      <line in:fade={{ duration: 250 }} x1={phone ? 137 : 330} y1={phone ? 161 : 168} x2={phone ? 158 : 390} y2={phone ? 161 : 168} stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
+      <line in:fade={{ duration: 250 }} x1={phone ? 137 : 330} y1={phone ? 124 : 168} x2={phone ? 158 : 390} y2={phone ? 124 : 168} stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
       <g in:fade={{ duration: 250 }}>
-      <text x={phone ? 225 : 530} y={phone ? 119 : 126} text-anchor="middle" class="detail">{t('AFTER', '处理后')}</text>
-      <line x1={phone ? 170 : 420} y1={phone ? 161 : 168} x2={phone ? 280 : 640} y2={phone ? 161 : 168} stroke="var(--line)" />
-      <g transform={`translate(${phone ? 170 : 420} 0)`}><path data-wave="hum-after" data-amp={humAfter(34).toFixed(2)} d={sine(phone ? 110 : 220, phone ? 161 : 168, humAfter(34), 3)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
+      <text x={phone ? 225 : 530} y={phone ? 90 : 126} text-anchor="middle" class="detail">{t('AFTER', '处理后')}</text>
+      <line x1={phone ? 170 : 420} y1={phone ? 124 : 168} x2={phone ? 280 : 640} y2={phone ? 124 : 168} stroke="var(--line)" />
+      <g transform={`translate(${phone ? 170 : 420} 0)`}><path data-wave="hum-after" data-amp={humAfter(34).toFixed(2)} d={sine(phone ? 110 : 220, phone ? 124 : 168, humAfter(34), 3)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
       </g>
       {/if}
       {#if phase >= 3}
-      <text in:fade={{ duration: 250 }} x={phone ? 225 : 530} y={phone ? 211 : 218} text-anchor="middle" class="cut">{hpHumAfterText}</text>
+      <text in:fade={{ duration: 250 }} x={phone ? W / 2 : 530} y={phone ? 172 : 218} text-anchor="middle" class="cut">{hpHumAfterText}</text>
       {/if}
       {#if phase >= 4}
       <g in:fade={{ duration: 250 }}>
-      <text x={W / 2} y={phone ? 280 : 263} text-anchor="middle" class="label">{VOXT_HIGH_PASS_CLEAR_HZ} Hz {t('sound', '声音')}</text>
-      <text x={phone ? 75 : 190} y={phone ? 303 : 286} text-anchor="middle" class="detail">{t('BEFORE', '处理前')}</text>
-      <line x1={phone ? 20 : 80} y1={phone ? 355 : 328} x2={phone ? 130 : 300} y2={phone ? 355 : 328} stroke="var(--line)" />
-      <g transform={`translate(${phone ? 20 : 80} 0)`}><path data-wave="clear-before" data-amp="25" d={sine(phone ? 110 : 220, phone ? 355 : 328, 25, 10)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
+      <text x={W / 2} y={phone ? 194 : 263} text-anchor="middle" class="label">{VOXT_HIGH_PASS_CLEAR_HZ} Hz {t('sound', '声音')}</text>
+      <text x={phone ? 75 : 190} y={phone ? 208 : 286} text-anchor="middle" class="detail">{t('BEFORE', '处理前')}</text>
+      <line x1={phone ? 20 : 80} y1={phone ? 242 : 328} x2={phone ? 130 : 300} y2={phone ? 242 : 328} stroke="var(--line)" />
+      <g transform={`translate(${phone ? 20 : 80} 0)`}><path data-wave="clear-before" data-amp="25" d={sine(phone ? 110 : 220, phone ? 242 : 328, 25, 10)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
       </g>
       {/if}
       {#if phase >= 5}
       <g in:fade={{ duration: 250 }}>
-      <line x1={phone ? 137 : 330} y1={phone ? 355 : 328} x2={phone ? 158 : 390} y2={phone ? 355 : 328} stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
-      <text x={phone ? 225 : 530} y={phone ? 303 : 286} text-anchor="middle" class="detail">{t('AFTER', '处理后')}</text>
-      <line x1={phone ? 170 : 420} y1={phone ? 355 : 328} x2={phone ? 280 : 640} y2={phone ? 355 : 328} stroke="var(--line)" />
-      <g transform={`translate(${phone ? 170 : 420} 0)`}><path data-wave="clear-after" data-amp="25" d={sine(phone ? 110 : 220, phone ? 355 : 328, 25, 10)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
-      <text x={phone ? 225 : 530} y={phone ? 410 : 378} text-anchor="middle" class="cut">{hpClearAfterText}</text>
+      <line x1={phone ? 137 : 330} y1={phone ? 242 : 328} x2={phone ? 158 : 390} y2={phone ? 242 : 328} stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
+      <text x={phone ? 225 : 530} y={phone ? 208 : 286} text-anchor="middle" class="detail">{t('AFTER', '处理后')}</text>
+      <line x1={phone ? 170 : 420} y1={phone ? 242 : 328} x2={phone ? 280 : 640} y2={phone ? 242 : 328} stroke="var(--line)" />
+      <g transform={`translate(${phone ? 170 : 420} 0)`}><path data-wave="clear-after" data-amp="25" d={sine(phone ? 110 : 220, phone ? 242 : 328, 25, 10)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
+      <text x={phone ? W / 2 : 530} y={phone ? 266 : 378} text-anchor="middle" class="cut">{hpClearAfterText}</text>
       </g>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t(`corner ${VOXT_HIGH_PASS_CORNER_HZ} Hz = ${VOXT_HIGH_PASS_CORNER_RESPONSE_DB} dB · public response`, `拐点 ${VOXT_HIGH_PASS_CORNER_HZ} Hz = ${VOXT_HIGH_PASS_CORNER_RESPONSE_DB} dB · 按公开响应`)}</text>
@@ -861,7 +868,7 @@
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed slices; public detector defaults.', '构造示例；采用公开检测器默认值。')}</text>
       {:else if step === 8}
-      <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('GAIN RAISES QUIET SPEECH', '增益让较轻的说话声变响')}</text>
+      <text x={W / 2} y={phone ? 27 : 30} text-anchor="middle" class="title">{t('GAIN RAISES QUIET SPEECH', '增益让较轻的说话声变响')}</text>
       <text x={W / 2} y={phone ? 47 : 53} text-anchor="middle" class="subtitle">{t('gain = makes sound stronger · dB = a sound-level unit', '增益 = 让声音变强 · dB = 分贝，音量单位')}</text>
       <text x={W / 2} y={phone ? 69 : 75} text-anchor="middle" class="definition">+{VOXT_QUIET_GAIN_DB} dB ≈ {VOXT_QUIET_GAIN_RATIO.toFixed(2)} × {t('wave height', '波形高度')}</text>
       <g in:fade={{ duration: 250 }}>
