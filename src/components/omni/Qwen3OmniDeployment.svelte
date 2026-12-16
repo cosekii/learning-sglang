@@ -319,7 +319,7 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} style:--small-desktop={step === 9 ? '14px' : H > 600 ? '13px' : '12px'} style:--small-desktop-footnote={step === 9 ? '13.2px' : H > 600 ? '13px' : '12px'}>
       {#if step === 0}
-        <text x={phone ? 15 : 20} y={phone ? 16 : 24} class="rowlabel">{t('ONE REQUEST · STAGES BEFORE PROCESS COUNTS', '一条请求 · 先看 STAGE，再数进程')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 16 : 24} class="rowlabel">{t(phone ? 'ONE REQUEST · STAGES' : 'ONE REQUEST · STAGES BEFORE PROCESS COUNTS', phone ? '一条请求 · 先看 STAGE' : '一条请求 · 先看 STAGE，再数进程')}</text>
         <text x={phone ? 15 : 20} y={phone ? 32 : 49} class="tag">{phone ? t('stage = one job · process = program running stages', 'stage = 一件工作 · process = 运行 stage 的程序') : t('stage = one request job · process = the program that runs stages', 'stage = 请求中的一件工作 · process = 运行这些工作的程序')}</text>
         <text x={phone ? 15 : 20} y={phone ? 48 : 72} class="tag strong">{t('constructed R: image + audio + question → text only', '构造请求 R：图像＋声音＋问题 → 只输出文字')}</text>
         {#if !phone}
@@ -370,7 +370,7 @@
           <marker id="qwen-input-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="var(--accent)" /></marker>
           <marker id="qwen-audio-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" /></marker>
         </defs>
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phase < 2 ? '1 of 5 · MAP THE FIVE DEPLOYMENT CHOICES' : phone ? '1/5 · ROUTE · JOIN INPUTS → OUTPUTS' : '1 of 5 · ROUTE · JOIN INPUTS, THEN CHOOSE OUTPUTS', phase < 2 ? '1/5 · 五个部署选择' : '1/5 · 输出路线 · 先汇合输入，再选择输出')}</text>
+        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phase < 2 ? phone ? '1/5 · FIVE CHOICES' : '1 of 5 · MAP THE FIVE DEPLOYMENT CHOICES' : phone ? '1/5 · INPUTS → OUTPUTS' : '1 of 5 · ROUTE · JOIN INPUTS, THEN CHOOSE OUTPUTS', phase < 2 ? '1/5 · 五个部署选择' : '1/5 · 输出路线 · 输入 → 输出')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">modalities = {t('the output kinds you ask for', '你要求的输出种类')}</text>
         <line x1={phone ? 15 : 20} y1="68" x2={phone ? 27 : 32} y2="68" stroke="var(--accent)" stroke-width="2" />
         <text x={phone ? 32 : 38} y="72" class="tag">{t('active', '活跃')}</text>
@@ -470,7 +470,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Public default = ["text"]; both modes accept multimodal input; text-only returns no audio.', '公开默认 ["text"]；两种模式都接受多模态输入；纯文字不返回声音。')}</text>
         {/if}
       {:else if step === 2}
-        <text x={phone ? 15 : 20} y={phone ? 24 : 24} class="rowlabel">{t(phone ? 'H200 · 2/5 · PLACEMENT · TP2 + RULERS' : '2 of 5 · PLACEMENT · START → FIRST AUDIO → REQUEST END', phone ? 'H200 · 2/5 · 摆卡 · TP2 + 两把尺' : '2/5 · 摆卡 · 开始 → 首音 → 请求结束')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 24 : 24} class="rowlabel">{t(phone ? 'H200 · TP2 + RULERS' : '2 of 5 · PLACEMENT · START → FIRST AUDIO → REQUEST END', phone ? 'H200 · TP2 + 两把尺' : '2/5 · 摆卡 · 开始 → 首音 → 请求结束')}</text>
         <text x={phone ? 15 : 20} y={phone ? 40 : 49} class="tag">p90 = 90% {t('at/below', '不超过')} · p50 = 50% {t('at/below', '不超过')}</text>
         {#if phone}
           <text x="15" y="56" class="tag">{t(`${measuredTp} = rank 0 leader + rank 1 follower, one thinker`, `${measuredTp} = rank 0 leader 与 rank 1 follower 共同运行一个 thinker`)}</text>
@@ -557,7 +557,7 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('c=8:16/arm · c=1:count? · success/null/∞: unreported', 'c=8：16/组 · c=1：数量未知 · 成功/null/∞ 处理未报') : t('c=8: 16 requests/arm · c=1: sample count not reported · success and null/∞ handling not reported', 'c=8：每组 16 请求 · c=1：样本数未报 · 成功与 null/∞ 处理未报')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('p50: 10–30% noise · no finer split · Step 10 TP1: re-measure', 'p50：10–30% 噪声 · 无更细分解 · 第 10 步 TP1 重测') : t('PR #1235: p50 end deltas lie inside the 10–30% noise band · no finer split · Step 10 TP1 needs a new A/B', 'PR #1235：p50 结束差值在 10–30% 噪声带内 · 无更细分解 · 第 10 步 TP1 需重新 A/B')}</text>
       {:else if step === 3}
-        <text x={phone ? 15 : 20} y={phone ? 16 : 24} class="rowlabel">{t(phone ? '2/5 · NEW EXAMPLE · H100 TP1 · ONE CARD' : '2 of 5 · PLACEMENT · NEW EXAMPLE · H100 TP1 · WHOLE CARD = 100%', phone ? '2/5 · 新例 · H100 TP1 同卡 · 整卡 = 100%' : '2/5 · 摆卡 · 新例 · H100 TP1 同卡 · 整卡 = 100%')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 16 : 24} class="rowlabel">{t(phone ? '2/5 · H100 TP1 · 100%' : '2 of 5 · PLACEMENT · NEW EXAMPLE · H100 TP1 · WHOLE CARD = 100%', phone ? '2/5 · H100 TP1 同卡 · 100%' : '2/5 · 摆卡 · 新例 · H100 TP1 同卡 · 整卡 = 100%')}</text>
         <text x={phone ? 15 : 20} y={phone ? 32 : 49} class="tag">{t(phone ? 'AR = auto-regressive · token/code uses earlier ones' : 'AR = auto-regressive · each new token/code uses earlier ones', 'AR = auto-regressive · 每个新 token/code 都读前面的')}</text>
         <text x={phone ? 15 : 20} y={phone ? 48 : 72} class="tag">{t(`thinker 78% = AR-stage ${QWEN_THINKER_EFFECTIVE_AR_PERCENT}% + encoder reserve 5 points`, `thinker 78% = AR-stage ${QWEN_THINKER_EFFECTIVE_AR_PERCENT}% + encoder 预留 5 个百分点`)}</text>
         <text x={phone ? 15 : 20} y={phone ? 64 : 95} class="tag">{t(phone ? 'THIS CONFIG · mem_fraction_static unset → AR 73%' : 'THIS CONFIG · thinker.engine.mem_fraction_static = unset → factory derives AR 73%', phone ? '本例 · mem_fraction_static 未设置 → AR 73%' : '本例配置 · thinker.engine.mem_fraction_static 未设置 → 工厂推导 AR 73%')}</text>
@@ -585,7 +585,7 @@
         </g>
         {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('The 6% grey segment is outside declarations, not measured free memory.', '灰色 6% 在申报比例之外，不是实测空闲显存。')}</text>{/if}
       {:else if step === 4}
-        <text x={phone ? 15 : 20} y={phone ? 16 : 24} class="rowlabel">{t(phone ? '2/5 · PLACEMENT · FIX THE OVERFLOW' : '2 of 5 · PLACEMENT · FIX THE OVERFLOW', phone ? '2/5 · 摆卡 · 修复超出' : '2/5 · 摆卡 · 修复显存超出')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 16 : 24} class="rowlabel">{t(phone ? '2/5 · FIX THE OVERFLOW' : '2 of 5 · PLACEMENT · FIX THE OVERFLOW', phone ? '2/5 · 修复显存超出' : '2/5 · 摆卡 · 修复显存超出')}</text>
         {#if phone}
           <text data-memory-opening x="15" y="32" class="tag strong">{t(`${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(1)} − ${QWEN_VIDEO_TEST_CARD_GB} = ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB over · default 2 GPUs: no fit`, `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(1)} − ${QWEN_VIDEO_TEST_CARD_GB} = ${(QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB - QWEN_VIDEO_TEST_CARD_GB).toFixed(1)} GB，默认两卡仍超出`)}</text>
           <text data-memory-backreference x="15" y="48" class="tag">Learning SGLang {t('Ch. 19 Step 4', '第 19 章第 4 步')}</text>
@@ -647,7 +647,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Learning SGLang Ch. 19 Step 4: previous ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · PR #2735: current default ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')}`, `Learning SGLang 第 19 章第 4 步：旧例 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · PR #2735：当前默认 ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')}`)}</text>
         {/if}
       {:else if step === 5}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '3/5 · PRECISION SCOPE · NO TOTAL/WINNER' : '3 of 5 · PRECISION SCOPE, NOT A MEMORY TOTAL', '3/5 · 量化范围 · 无总账或赢家')}</text>
+        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '3/5 · PRECISION SCOPE' : '3 of 5 · PRECISION SCOPE, NOT A MEMORY TOTAL', phone ? '3/5 · 量化范围' : '3/5 · 量化范围 · 无总账或赢家')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">{t('weight = saved model number · bit = one 0 or 1', '权重 = 模型保存的数 · bit = 一个 0 或 1')}</text>
         <text x={phone ? 15 : 20} y="72" class="tag">{t('P = rounded weight count · Learning SGLang Ch. 19 Step 1', 'P = 权重个数（四舍五入） · Learning SGLang 第 19 章第 1 步')}</text>
         {#if !phone}<text x="20" y="95" class="tag">{t('quantization scope = which weights use fewer bits · rows are not memory totals', '量化范围 = 哪些权重使用更少 bit · 各行不是显存总账')}</text>{/if}
@@ -690,7 +690,7 @@
         </g>
         {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 350ms">{t('No measured winner · Step 10 keeps independent fit, readiness, quality and local A/B checks', '没有实测赢家 · 第 10 步分别检查显存、readiness、质量并做本地 A/B')}</text>{/if}
       {:else if step === 6}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '4/5 · CAPACITY · ADD ONE SPEECH PAIR' : '4 of 5 · CAPACITY · ADD ONE TALKER + CODE2WAV PAIR', phone ? '4/5 · 容量 · 增加一对语音副本' : '4/5 · 容量 · 增加一对 TALKER + CODE2WAV')}</text>
+        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '4/5 · ADD A SPEECH PAIR' : '4 of 5 · CAPACITY · ADD ONE TALKER + CODE2WAV PAIR', phone ? '4/5 · 增加一对语音副本' : '4/5 · 容量 · 增加一对 TALKER + CODE2WAV')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">running cap = {t('most requests one stage works on at once', '一个 stage 同时最多处理的请求数')}</text>
         <text x={phone ? 15 : 20} y="72" class="tag">{t(phone ? 'r0=1st ·r1=2nd ·replica pair=talker_ar+code2wav' : 'r0 = first · r1 = second · replica pair = talker_ar + code2wav', 'r0=第一组 ·r1=第二组 ·replica pair=talker_ar+code2wav')}</text>
         <text x={phone ? 15 : 20} y="95" class="tag">{t(phone ? 'blue = talker or speech pair' : 'blue = talker or speech pair · white box = GPU 0 stages', phone ? '蓝 = talker 或语音副本对' : '蓝 = talker 或语音副本对 · 白框 = GPU 0 stages')}</text>
@@ -737,7 +737,7 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('unchanged: preprocessing · 2 encoders · thinker · decode', '不变：preprocessing · 2 encoders · thinker · decode') : t('Unchanged: preprocessing · image_encoder · audio_encoder · thinker · decode', '不变：preprocessing · image_encoder · audio_encoder · thinker · decode')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Pairing keeps code2wav on one GPU; custom policies differ', '配对让 code2wav 留在一卡；自定义策略可能不同') : t('Default pairing keeps each code2wav stream on one GPU; a custom policy need not preserve it.', '默认配对让每路 code2wav 流留在一卡；自定义策略不保证这种配对。')}</text>
       {:else if step === 7}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phase < 4 ? phone ? '4/5 · CAPACITY · TWO CODEC POOLS' : '4 of 5 · CAPACITY · EACH CODE2WAV PROCESS OWNS A POOL' : phone ? '4/5 · CAPACITY · POOL FULL' : '4 of 5 · CAPACITY · WHAT HAPPENS WHEN A POOL IS FULL?', phase < 4 ? phone ? '4/5 · 容量 · 两个 CODEC 状态池' : '4/5 · 容量 · 每个 CODE2WAV 进程各有状态池' : '4/5 · 容量 · 状态池满了怎么办？')}</text>
+        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phase < 4 ? phone ? '4/5 · TWO CODEC POOLS' : '4 of 5 · CAPACITY · EACH CODE2WAV PROCESS OWNS A POOL' : phone ? '4/5 · POOL FULL' : '4 of 5 · CAPACITY · WHAT HAPPENS WHEN A POOL IS FULL?', phase < 4 ? phone ? '4/5 · 两个 CODEC 状态池' : '4/5 · 容量 · 每个 CODE2WAV 进程各有状态池' : '4/5 · 状态池满了')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">{phase < 4 ? t('codec state slot = saved decoder state for one stream', 'codec 状态位 = 一路声音保存的 decoder 状态') : t(phone ? 'slot = saved state · stateless = none between windows' : 'codec slot = saved state · stateless = no saved state between windows', '状态位 = 保存状态 · 无状态 = 窗口间不保存')}</text>
         <text x={phone ? 15 : 20} y="72" class="tag">{phase < 4 ? t('Step 7: each talker can run at most 32 requests', '第 7 步：每个 talker 最多同时处理 32 个请求') : t(phone ? `each: 2×32=${QWEN_REPLICA2_CODEC_STATE_SLOTS} slots · r0 pool ≠ r1 pool` : `each code2wav: 2 talkers × 32 = ${QWEN_REPLICA2_CODEC_STATE_SLOTS} slots · two separate pools`, `每个：2×32=${QWEN_REPLICA2_CODEC_STATE_SLOTS} 位 · r0 池 ≠ r1 池`)}</text>
         <text x={phone ? 15 : 20} y="95" class="tag">{phase < 4 ? t(phone && phase === 0 ? 'blue = capacity inputs' : 'blue = capacity inputs · orange = codec state slots', phone && phase === 0 ? '蓝 = 容量计算输入' : '蓝 = 容量计算输入 · 橙 = codec 状态位') : t(phone ? 'orange=full pool · blue=new · grey=old/discarded' : 'orange = full pool · blue = new frames/sound · grey = old frames/discarded sound', '橙 = 满池 · 蓝 = 新帧/新声音 · 灰 = 旧帧/丢弃声音')}</text>
@@ -841,7 +841,7 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phase < 4 ? phone ? t('Full pool: stateless left-context fallback', '状态池满：退回左侧上下文的无状态解码') : t('A full pool falls back to stateless left-context decoding; it does not reject the stream.', '状态池满时退回看左侧上下文的无状态解码，不会拒绝这路流。') : phone ? t('Rereading adds work · latency not measured', '重读增加工作 · 本章未实测延迟') : t('Rereading old frames can add work; this chapter reports no measured latency cost or benefit.', '重读旧帧可能增加工作；本章没有实测延迟成本或收益。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Capacity covers both; pairing routes to one', '容量覆盖两个 talker；配对只选一路') : t('Capacity covers both talkers; default pairing routes each stream to one code2wav process.', '容量按两个 talker 计算；默认配对把每路流交给一个 code2wav 进程。')}</text>
       {:else if step === 8}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · EVIDENCE · HEALTH BEFORE SPEED' : '5 of 5 · EVIDENCE · HEALTH BEFORE SPEED', phone ? '5/5 · 证据 · 先能跑，再测速' : '5/5 · 证据 · 先确认能跑，再测快慢')}</text>
+        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · HEALTH BEFORE SPEED' : '5 of 5 · EVIDENCE · HEALTH BEFORE SPEED', phone ? '5/5 · 先能跑，再测速' : '5/5 · 证据 · 先确认能跑，再测快慢')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">readiness = {t('a startup health check, not a speed result', '启动健康检查，不是速度结果')}</text>
         <text x={phone ? 15 : 20} y="72" class="tag">{phone ? t('sgl-omni serve · replica2.yaml · port 8091', 'sgl-omni serve · replica2.yaml · 端口 8091') : t('LAUNCH · sgl-omni serve --config examples/configs/qwen3_omni_speech_replica2.yaml --port 8091', '启动 · sgl-omni serve --config examples/configs/qwen3_omni_speech_replica2.yaml --port 8091')}</text>
         <text x={phone ? 15 : 20} y="95" class="tag strong">{phone ? t('POST /v1/chat/completions×2→HTTP 200×2→UP→A/B', 'POST /v1/chat/completions×2→HTTP 200×2→UP→A/B') : t('POST /v1/chat/completions ×2 → HTTP 200 ×2 → UP → A/B', 'POST /v1/chat/completions ×2 → HTTP 200 ×2 → UP → A/B')}</text>
@@ -960,7 +960,7 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Readiness skips larger inputs and batches.', 'readiness 可能没有预热更大的输入和 batch。') : t('Readiness can leave video, large batches and other input sizes unwarmed.', 'readiness 可能没有预热视频、大 batch 和其他输入大小。')}</text>
         {/if}
       {:else if step === 9}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · EVIDENCE · NOT-RUN RECORDS' : '5 of 5 · EVIDENCE · CHECKS AND NOT-RUN RECORDS', phone ? '5/5 · 证据 · 未运行记录' : '5/5 · 证据 · 检查与未运行记录')}</text>
+        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · NOT-RUN RECORDS' : '5 of 5 · EVIDENCE · CHECKS AND NOT-RUN RECORDS', phone ? '5/5 · 未运行记录' : '5/5 · 证据 · 检查与未运行记录')}</text>
         <text x={phone ? 15 : 20} y={phone ? 44 : 49} class="tag strong">{phone ? t('RECORD TEMPLATES · real runs = 0', '记录模板 · 实际运行 = 0') : t('RECORD TEMPLATES · no real server or benchmark · real runs = 0', '记录模板 · 没有真跑服务器或 benchmark · 实际运行 = 0')}</text>
         {#if phase >= 1 && phase <= 6}
           <text x={phone ? 15 : 20} y={phone ? 62 : 72} class="tag">{t('blue outline = record changing now', '蓝框 = 现在正在变化的记录')}</text>
@@ -1096,7 +1096,7 @@
         {/if}
       {/if}
       {#if PHASE_COUNTS[step] > 0}
-        <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={step === 0 ? 6 : 4} label="loops" />
+        <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label="loops" />
       {/if}
     </svg>
   </div>
