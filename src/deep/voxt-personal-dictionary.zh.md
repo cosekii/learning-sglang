@@ -481,20 +481,20 @@ CSV 的 `note` 列、`Merge` 保留的已有备注、文本格式丢掉的备注
 
 ## 第 9 步 · 一个手动改对的词变成建议
 
-> **一句话：** 识别结果粘贴进别的应用的输入框之后，Voxt 最多看那个输入框 30 秒，把你改对的一个整词条变成建议；它不会自动保存，点「添加」把词条存成新的一行，只有词条；点「编辑…」先打开词条对话框，可以改词条、别名、行内备注和启用再保存。
+> **一句话：** 识别结果粘贴进别的应用的输入框之后，Voxt 最多看那个输入框 30 秒，把你改对的一个整词条变成建议；它读到的输入框文字不保存、不发送，建议本身会先存进 `dict:suggestions`，点「添加」或保存成功之前不会写词典行。
 
 ### 图上是什么
 
-- 左上是那个别的应用的输入框，识别结果就粘贴在那里：你改之前是 `call Preeya.`，改之后是 `call Priya.`（第 1 步的别名和词条）。
-- 观察框写明观察目标：它看的是那个应用的输入框，不是 Voxt 自己的窗口。最多看 30 秒，头一次读取在粘贴后 0.9 秒，之后每秒读一次，取插入点前后各 300 个 UTF-16 单位（`internal/learn/watch.go:15,21,24,28,31-35,178-186`）。
-- 本地规则框写明不用模型；列出一个整词条、最多四个词，数字和时间跳过，以及 `改动次数 ÷ 整段粘贴字数 ≤ 80%`。台上的两条算例是 `2 ÷ 42 ≈ 4.8% ✓ 留下` 和 `9 ÷ 5 = 180% > 80% ✗ 丢掉`。
-- 建议卡写着词条 `Priya`、`听成：Preeya`、`来自你的改正`，还有「添加」「编辑…」「忽略」；末行写点按钮前什么都不存。
-- 底下两张卡是同一条建议的两个选择。**「添加」** 马上存成新的一行，不开对话框：词条 `Priya`、启用 ✓、别名 —、行内备注 —。**「编辑…」** 先打开词条对话框：一开始是 `Priya`、启用 ✓、无别名、无行内备注；你可以改词条、别名、行内备注和启用（台上的构造改动是别名 `Preeya`、行内备注 `在设计团队里`），然后点保存，走同一条接受路径存下这一行。`听成：Preeya` 只显示在建议卡上，不会自己填进别名。两个选择都会移除建议，都不碰全词典的 `settings.Dictionary.Notes`。
-- **建议**是这里的新词：Voxt 提出来的一个词，还不是词典里的词条。
+- 左上是这个构造例里别的应用的输入框：你改之前是 `call Preeya.`，改之后是 `call Priya.`（第 1 步的别名和词条）。
+- 观察框写明观察目标：它看的是那个应用的输入框，不是 Voxt 自己的窗口。最多看 30 秒，头一次读取在粘贴后 0.9 秒，之后每秒读一次，取插入点前后各 300 个 UTF-16 单位（helper 读输入框时用的固定编码单位）；它读到的输入框文字不保存、不发送（`internal/learn/watch.go:15,21,24,28,31-35,37-40,178-186`；`dictionary_page.go:135`）。
+- 本地规则框写明不用模型，并把两条算例都标成构造例。规则是 `改动次数 ÷ 整段粘贴字数 ≤ 80%`。接受例就是上面输入框里的修改 `call Preeya.` → `call Priya.`：12 个粘贴字符、2 次改动，`2 ÷ 12 ≈ 16.7% ≤ 80% ✓ 留下`。另一个独立的拒绝例是 `Priya` → `Kubernetes`：5 个粘贴字符、9 次改动，`9 ÷ 5 = 180% > 80% ✗ 丢掉`。改出来的得是一个整词条、最多四个词，数字和时间跳过。
+- 第 3 相的建议卡显示 `Book.Propose` 已经存下的东西：`已存建议 · dict:suggestions`（保存建议的存储）、词条 `Priya`、`听成：Preeya`、`来自你的改正`，还有「添加」「编辑…」「忽略」；末行写 `点「添加」或保存前不写词典行`。
+- 底下区域随后显示的是**两个选择（alternatives）**，不是先后两步：标题写 `两个分支选一个 · 各自有一份建议副本`。每个分支从自己那份已存建议开始，走到自己的终态。**「添加」分支**：自己那份建议副本 `Priya` 被移除，点「添加」写下一行新词典行：词条 `Priya`、启用 ✓、别名 —、行内备注 —，不开对话框。**「编辑…」分支**：自己那份建议副本 `Priya` 被移除，点「编辑…」打开词条对话框，预填 `Priya`、启用 ✓、别名 —、备注 —；构造的改动填别名 `Preeya`、行内备注 `on the design team`，再点保存写下 `Priya · 别名 Preeya · 备注 on the design team · ✓` 这一行。`听成：Preeya` 只显示在建议卡上，不会自己填进别名。两个分支都不碰全词典的 `settings.Dictionary.Notes`。
+- **建议**是这里的新词：Voxt 提出、并存进 `dict:suggestions` 的一个词，还不是词典行。
 
 ### 这个词从哪来
 
-`suggestionFromEdit` 先判断这次改动，再过词条规则（`internal/learn/propose.go:45-61`）。`editRatio` 是改前和改后输入框的编辑距离，除以整段粘贴文字的长度，不是被改那个词的长度（`propose.go:147-155`）；只有这个比例不超过 `maxEditRatio = 0.8`，也就是 80%，才留下（`propose.go:15,124-128`）。算例：粘贴 `please call Preeya about the design review`（42 个字符），把 `Preeya` 改成 `Priya` 是 2 次编辑（一个 `e` 改成 `i`，再删掉另一个 `e`），2 ÷ 42 ≈ 4.8%，不超过 80%，留下。反例：粘贴 `Priya`（5 个字符）后整段改写成 `Kubernetes` 是 9 次编辑，9 ÷ 5 = 1.8 = 180%，超过 80%，这次改动当重写丢掉。算比例前两边都转小写并去掉首尾空白。改前或改后的文字超过 `maxExactLength = 2000` 时，`editRatio` 返回 1，超过上限，这次改动丢掉。改出来的东西要像词条：2–48 个字符、在一行里、最多四个词，或者一个最多八个字的汉字词；只改了数字或时间的丢掉（`propose.go:15-19,45-61,273-289`）。一次改动最多得出一条建议，词条用你写的样子，`Heard` 记识别原本写的样子（`propose.go:61`）。
+`suggestionFromEdit` 先判断这次改动，再过词条规则（`internal/learn/propose.go:45-61`）。`editRatio` 是改前和改后输入框的编辑距离，除以整段粘贴文字的长度，不是被改那个词的长度（`propose.go:147-155`）；只有这个比例不超过 `maxEditRatio = 0.8`，也就是 80%，才留下（`propose.go:15,124-128`）。构造的接受例里，粘贴 `call Preeya.`（12 个字符）后改成 `call Priya.` 是 2 次编辑（一个 `e` 改成 `i`，再删掉另一个 `e`），2 ÷ 12 ≈ 16.7%，不超过 80%，留下。构造的拒绝例里，粘贴 `Priya`（5 个字符）后整段改写成 `Kubernetes` 是 9 次编辑，9 ÷ 5 = 1.8 = 180%，超过 80%，这次改动当重写丢掉。算比例前两边都转小写并去掉首尾空白。改前或改后的文字超过 `maxExactLength = 2000` 时，`editRatio` 返回 1，超过上限，这次改动丢掉。改出来的东西要像词条：2–48 个字符、在一行里、最多四个词，或者一个最多八个字的汉字词；只改了数字或时间的丢掉（`propose.go:15-19,45-61,273-289`）。一次改动最多得出一条建议，词条用你写的样子，`Heard` 记识别原本写的样子（`propose.go:61`）。上面接受例和拒绝例的输入都是构造例，不是实测值。
 
 | 符号 | 含义 | 出处 |
 |---|---|---|
@@ -505,9 +505,9 @@ CSV 的 `note` 列、`Merge` 保留的已有备注、文本格式丢掉的备注
 
 ### 代码里
 
-`learnFromSession` 只对确实插入、知道位置、没有自动按键的听写结果开始观察，而且 `Dictionary.Enabled` 和 `Dictionary.Learn` 都得开着（`learn_link.go:42-54`）。`Learn` 的默认值变过。本章钉住的 `3a31bd72`（设置版本 6）默认关（`internal/settings/settings.go:303-306`）；当前 `origin/main@2748ec0b`（版本 7）对全新安装默认开（`Defaults` 里 `Learn: true`，`settings.go:398`），而 `Migrate` 对版本 7 之前的旧文档保留它原来的值（`settings.go:435-445`）。所以现在全新安装默认会观察改正，升级上来的文档保持原来的开关。`Learner.Learn` 读那个输入框，`suggestionFromEdit` 做判断（`internal/learn/watch.go:134`）；读到的文字只在内存里，日志只写长度和结果（`watch.go:37-40`）。页面提示也是这么说的：读到的内容不保存、不发送（`dictionary_page.go:135`）。观察目标是那个应用的输入框：`Insertion` 就是粘贴进别的应用输入框的识别结果（`watch.go:31-35`），`follow` 通过 helper 的 textio read 按该应用的进程 ID 读取，范围从插入点前 300 个 UTF-16 单位开始，越过粘贴的文字再加上后 300 个单位（`watch.go:178-186`）；位置未知、插入后又按过键、文字为空时都不观察（`watch.go:159-169`）。`Book.Propose` 存这条建议：词典里已有的词条或别名丢掉，90 天内忽略过的丢掉，同一个词再来就合并 `Heard` 并移到最前，最多 200 条等待（`internal/learn/book.go:19-22,113-151`）。
+`learnFromSession` 只对确实插入、知道位置、没有自动按键的听写结果开始观察，而且 `Dictionary.Enabled` 和 `Dictionary.Learn` 都得开着（`learn_link.go:42-54`）。`Learn` 的默认值变过。本章钉住的 `3a31bd72`（设置版本 6）默认关（`internal/settings/settings.go:303-306`）；当前 `origin/main@2748ec0b`（版本 7）对全新安装默认开（`Defaults` 里 `Learn: true`，`settings.go:398`），而 `Migrate` 对版本 7 之前的旧文档保留它原来的值（`settings.go:435-445`）。所以现在全新安装默认会观察改正，升级上来的文档保持原来的开关。`Learner.Learn` 读那个输入框，`suggestionFromEdit` 做判断（`internal/learn/watch.go:134`）；读到的输入框文字只在内存里，不保存、不发送（`watch.go:37-40`；`dictionary_page.go:135`）。改动被留下时，`Book.Propose` 把建议放进建议文档并调 `b.save`，在任何按钮被点之前就写进 `dict:suggestions`（保存建议的存储，`book.go:19,81-87,117-151`）。一条建议只有 `Term`、`Heard`、`Source`（`learn.go:25-29`），没有输入框文字，也没有应用。观察目标是那个应用的输入框：`Insertion` 就是粘贴进别的应用输入框的识别结果（`watch.go:31-35`），`follow` 通过 helper 的 textio read 按该应用的进程 ID 读取，范围从插入点前 300 个 UTF-16 单位开始，越过粘贴的文字再加上后 300 个单位（`watch.go:178-186`）；位置未知、插入后又按过键、文字为空时都不观察（`watch.go:159-169`）。`Book.Propose` 丢掉词典里已有的词条或别名、90 天内忽略过的，同一个词再来就合并 `Heard`，最多留 200 条（`internal/learn/book.go:19-22,113-151`）。
 
-点按钮之前什么都不存（`dictionary_suggest.go:60-68`）。点「添加」调用 `acceptDictionarySuggestion`，把 `suggestion.AsTerm()` 以 `fromDialog` 为 false 交给 `acceptSuggestion`（`dictionary_suggest_controller.go:42-49`）。`AsTerm` 是 `{Term: s.Term, Enabled: true}`：只有词条、启用、无别名、行内备注为空（`internal/learn/learn.go:34-35`）。`acceptSuggestion` 调 `Book.Accept`：清洗这一行，用 `dict.Merge`（导入用的合并规则）合并，写下改动的行，再移除建议键（`dictionary_suggest_controller.go:62-68`；`book.go:153-188`）。点「编辑…」调用 `editDictionarySuggestion`，用 `openTerm(suggestion.AsTerm())` 打开词条对话框，并记下 `edit.suggestion = key`（`dictionary_suggest_controller.go:51-60`；`dictionary_controller.go:290-296`）。这一行还没有 id，所以对话框标题是 `Add term`；字段有 Term、Heard as／Aliases of the term、`Note on the term`（行内备注）和 `Use this term`（启用）（`Voxt/dictionary_page.go:315-337`）。因为 `AsTerm` 不带别名，对话框打开时别名和备注都为空；`Heard` 只显示在建议卡上，从不自动加进别名（`learn.go:25-29`）。点保存调用 `submitTerm`，清洗改过的字段；因为设了 `edit.suggestion`，它调用 `acceptSuggestion(key, term, true)`，同一个 `Book.Accept` 合并改过的行并移除建议（`dictionary_controller.go:298-311`；`dictionary_suggest_controller.go:62-84`）。两个按钮都不碰全词典 `settings.Dictionary.Notes`；「忽略」把折叠后的写法藏 90 天（`book.go:190-215`；`dictionary_suggest_controller.go:86-100`）。
+点「添加」或保存成功之前不会写词典行。两个按钮是二选一：它们是同一条已存建议分出的两个独立分支，不是一次运行里的先后两步，所以台上给每个分支自己一份建议副本和自己的终态。点「添加」调用 `acceptDictionarySuggestion`，把 `suggestion.AsTerm()` 以 `fromDialog` 为 false 交给 `acceptSuggestion`（`dictionary_suggest_controller.go:42-49`）。`AsTerm` 是 `{Term: s.Term, Enabled: true}`：只有词条、启用、无别名、行内备注为空（`internal/learn/learn.go:34-35`）。`acceptSuggestion` 调 `Book.Accept`：清洗这一行，用 `dict.Merge`（导入用的合并规则）合并，写下改动的行，再移除建议键；如果合并后写行失败，`Accept` 的注释说明建议会留着，再接受一次会继续合并（`dictionary_suggest_controller.go:62-68`；`book.go:153-188`）。点「编辑…」调用 `editDictionarySuggestion`，用 `openTerm(suggestion.AsTerm())` 打开词条对话框，并记下 `edit.suggestion = key`（`dictionary_suggest_controller.go:51-60`；`dictionary_controller.go:290-296`）。这一行还没有 id，所以对话框标题是 `Add term`；字段有 Term、Heard as／Aliases of the term、`Note on the term`（行内备注）和 `Use this term`（启用）（`Voxt/dictionary_page.go:315-337`）。因为 `AsTerm` 不带别名，对话框打开时别名和备注都为空；`Heard` 只显示在建议卡上，从不自动加进别名（`learn.go:25-29`）。点保存调用 `submitTerm`，清洗改过的字段；因为设了 `edit.suggestion`，它调用 `acceptSuggestion(key, term, true)`，同一个 `Book.Accept` 合并改过的行并移除建议（`dictionary_controller.go:298-311`；`dictionary_suggest_controller.go:62-84`）。两个按钮都不碰全词典 `settings.Dictionary.Notes`。点「忽略」调用 `Book.Dismiss`，移除建议并把折叠后的写法藏 90 天（`dictionary_suggest_controller.go:86-100`；`book.go:190-215`）。构造的「编辑…」分支里的别名 `Preeya` 和备注 `on the design team` 是用户在对话框里输入的，不是从 `Heard` 预填的。
 
 ### 接下来
 

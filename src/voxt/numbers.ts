@@ -276,8 +276,8 @@ const learnEditDistance = (a: string, b: string) => {
   }
   return row[t.length];
 };
-export const VOXT_LEARN_EXAMPLE_PASTE = 'please call Preeya about the design review';
-export const VOXT_LEARN_EXAMPLE_FIXED = 'please call Priya about the design review';
+export const VOXT_LEARN_EXAMPLE_PASTE = 'call Preeya.';
+export const VOXT_LEARN_EXAMPLE_FIXED = 'call Priya.';
 export const VOXT_LEARN_EXAMPLE_PASTE_CHARS = [...VOXT_LEARN_EXAMPLE_PASTE].length;
 export const VOXT_LEARN_EXAMPLE_EDITS = learnEditDistance(VOXT_LEARN_EXAMPLE_PASTE, VOXT_LEARN_EXAMPLE_FIXED);
 export const VOXT_LEARN_EXAMPLE_PERCENT = Math.round((VOXT_LEARN_EXAMPLE_EDITS / VOXT_LEARN_EXAMPLE_PASTE_CHARS) * 1000) / 10;
