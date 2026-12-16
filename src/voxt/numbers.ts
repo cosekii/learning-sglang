@@ -163,6 +163,13 @@ export const VOXT_LLM_DESTINATION_COUNT = 1;
 export const VOXT_LLM_SETUP_SAMPLE_COUNT = 3;
 export const VOXT_LLM_READY_SETUP_COUNT = 2;
 
+// Same request over http:// and https://: on an unencrypted network path both parts are readable; HTTPS exposes none there.
+export const VOXT_LLM_HTTP_READABLE_PART_COUNT = 2;
+export const VOXT_LLM_HTTPS_READABLE_PART_COUNT = 0;
+
+// Error detail is clipped to this many bytes after secrets are hidden (Voxt/internal/llm/errors.go clip; openai_http.go hide).
+export const VOXT_LLM_ERROR_CLIP_BYTES = 300;
+
 // A rejected request can be relaxed for at most three rounds; one round may drop several fields.
 export const VOXT_LLM_RELAX_FIELD_LIMIT = 3;
 

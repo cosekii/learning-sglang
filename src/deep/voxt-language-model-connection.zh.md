@@ -258,17 +258,13 @@ Voxt 用 `"Bearer " + token` 拼出请求头值，再调用 `req.Header.Set`。�
 
 钥匙为空时不写 `Authorization` 请求头。要求钥匙的预设会在传输前拒绝请求（和第 4 步同一个 `MissingKey` 检查）。允许空钥匙的预设可以不带这个请求头发送。登录令牌路线另有规则，不在本章展开。
 
-### 传输和错误边界
+### 传输边界
 
-Voxt 向外部服务发出请求后，钥匙串保存并不能把这次发出的钥匙留在 Mac 上。选定的服务收到请求头，请求文字则随正文发出。
-
-Voxt 的公开配置指南允许 API key 服务使用 HTTP，同时警告 HTTP 会明文传输 API key 和文字。外部服务应使用 HTTPS。把钥匙放进请求头以及给错误打码，都不能让 HTTP 加密。
-
-服务可能在错误响应里复述钥匙。`Chat` 调用 `scrub`，把结构化错误参数里的已知秘密替换成 `[key]`。这样，Voxt 把错误记进 session 历史时，可以减少留下的秘密。
+Voxt 向外部服务发出请求后，钥匙串保存并不能把这次发出的钥匙留在 Mac 上。选定的服务收到请求头，请求文字则随正文发出。第 7 步沿路看这两部分，第 8 步看服务器在错误里引用钥匙时发生什么。
 
 ### 接下来
 
-这次请求已经完整。下一步看服务器拒绝其中一个字段时，Voxt 怎么办。
+这次请求已经完整。下一步看请求在去服务的路上能被读到什么。
 
 ### 源码出处
 
@@ -277,10 +273,115 @@ Voxt 的公开配置指南允许 API key 服务使用 HTTP，同时警告 HTTP �
 - session 打开连接时读取钥匙：<code>Voxt/<wbr>remote_link.go:189-200</code>。
 - 传输前检查必需钥匙和可选钥匙：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:177-190</code>。
 - `Bearer` 前缀、空钥匙行为和请求头位置：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:22-25,<wbr>51-66</code>。
-- HTTP 明文警告：<code>docs/<wbr>get_started/<wbr>voxt-tutorials/<wbr>byok.md:17-19</code>；英文：<code>docs/<wbr>get_started/<wbr>voxt-tutorials/<wbr>en/<wbr>byok.md:17-19</code>。
-- 错误打码：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:154-174</code>；拒绝、错误正文和流式情形：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_test.go:241-269</code>。
 
-## 第 7 步 · 去掉被拒的字段再发
+## 第 7 步 · 明文 HTTP 请求在路上能被读到
+
+> **一句话：** HTTP 不加密就发送同一把钥匙和文字，所以路上能读到两者；HTTPS 把路上内容加密，服务照样读到请求。
+
+### 图上是什么
+
+- 画面按顺序形成：先是同一个请求卡，写着 `Authorization: Bearer sk-…1234` 和 `body: “Good morning.”`；然后出现左右两个面板：左边 `http:// · 没有加密`，右边 `https:// · 已加密`。HTTP 面板里先出现「在路上」和「路上能读到：」，接着是 `header: Bearer sk-…1234`，再是 `body: “Good morning.”`。HTTPS 面板里「在路上」和「路上看到：」带着 `8f 3a 9c 71 …` 和「加密 · 读不懂」出现。随后两个面板都显示「服务照样收到」，计数行显示「路上能读到：http:// 2 · https:// 0」，最后一行写「外部服务：用 https://」。
+- 同一个请求画两次，每种协议一次；两个面板里的文字、模型名和钥匙都一样，只换地址里的协议。
+- `http:// · 没有加密` 用红色。这里的红色表示路上暴露，不是拒绝或缺项。
+- `Authorization: Bearer sk-…1234` 是第 6 步的请求头，`body: “Good morning.”` 是第 5 步的简略正文。走 HTTP 时，这台 Mac 和服务之间的网络能读到这两部分。
+- `8f 3a 9c 71 …` 代表 HTTPS 路上的加密字节。两端之间的网络看到的是这些字节，不是钥匙和文字。另一端的服务解开连接后，读到的还是同一个请求。
+- `路上能读到：http:// 2 · https:// 0` 数的是请求的两部分（请求头和正文）里有几部分能在路上读到。真实请求使用完整钥匙；图上给它打码。
+
+### 公式
+
+$$
+R(\text{scheme}) = \text{路上能读到的请求部分数}
+$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R$ | 网络路径能读到的请求部分数 | 本步的计数行 |
+| $H$ | 带着钥匙的 `Authorization` 请求头 | 第 6 步 |
+| $B$ | 带着文字的正文 | 第 5 步 |
+| $\text{scheme}$ | 地址协议，`http` 或 `https` | 两个面板 |
+
+### 代入图上的数
+
+| 要算的量 | 算式 | 结果 |
+|---|---|---:|
+| `http://` 路上能读到的部分 | $H + B = 1 + 1$ | 2 |
+| `https://` 路上能读到的部分 | 路上是加密字节 | 0 |
+
+### 传输规则
+
+Voxt 的公开配置指南允许 API key 服务使用 HTTP，并警告：`HTTP sends the API key and text without encryption, so use it only on a network you trust.`（HTTP 不加密就发送 API key 和文字，所以只用在信任的网络里。）外部服务要用 HTTPS。地址解析还拒绝带用户名或密码的 URL；登录令牌路线在这台 Mac 之外要求 HTTPS。本章的配置是 API key 服务，所以 `http://` 和 `https://` 都能通过解析；台上那行规则告诉读者离开这台 Mac 时该选哪个。
+
+把钥匙放进请求头（第 6 步）和给错误打码（第 8 步）都不能给路上加密。HTTPS 保护两端之间的路；目的地服务照样读到钥匙和文字。回环 `http://` 留在这台 Mac（第 2 步）；外部 `http://` 离开时没有加密。
+
+### 接下来
+
+HTTPS 保护了路上。下一步看服务器的错误里引用钥匙时，Voxt 怎么做。
+
+### 源码出处
+
+公开基线：<code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>，路径均相对该仓库。
+
+- HTTP 明文警告：<code>docs/<wbr>get_started/<wbr>voxt-tutorials/<wbr>byok.md:18</code>；英文：<code>docs/<wbr>get_started/<wbr>voxt-tutorials/<wbr>en/<wbr>byok.md:18</code>。
+- 协议规则和地址检查：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>presets.go:103-138</code>；地址测试，包括 API key 服务允许远程 HTTP、拒绝带凭据的地址：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_test.go:272-300</code>。
+- 发往该地址的请求头和正文：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:22-66</code>。
+
+## 第 8 步 · 错误信息把钥匙换成 [key]
+
+> **一句话：** 服务器的错误回复可能引用钥匙；Voxt 在截断前、也在错误存进 session 历史前，把已知秘密换成 `[key]`。
+
+### 图上是什么
+
+- 画面按顺序形成：左边先出现 `服务器 · 400 回复` 面板，里面是构造的 JSON 正文，消息引用了 `sk-…1234`；接着出现箭头和「截到 300 字节前先换掉钥匙」；然后右边出现 `交回 session 的错误` 面板，写着 `code: llm.bad_request`，`detail` 里的钥匙已经是 `[key]`。一行写「session 历史记下这个错误 · 没有钥匙」，另一行写「非 JSON 错误回复和坏掉的流事件也一样」。
+- 服务器的正文是结构化错误回复：`{"error": {"message": "bad header: Authorization: Bearer sk-…1234"}}`。服务器可以引用它收到的任何东西；回显请求头的服务器就把钥匙写进了消息里。
+- 箭头表示变换：`hide(raw)` 先把原始回复字节里的每个已知秘密换成 `[key]`，再由 `errorDetail` 取出消息，`clip` 把 detail 截到 300 字节。`hide` 在截断前运行，因为被截掉一半的钥匙已经不再和 `scrub` 要找的完整秘密相同。
+- `交回 session 的错误` 是 `Chat` 返回的 `*Error`；它的 `detail` 参数写着 `bad header: Authorization: Bearer [key]`。`Chat` 还会调用 `scrub(err)`，遍历 `err.Params` 里的每个字符串值，把已知秘密换成 `[key]`。
+- 最后一行点名同一个 `hide` 覆盖的其他回复形状：非 JSON 错误正文和格式坏掉的流事件。测试 `TestOpenAIErrorsHideKey` 检查结构化 400、HTML 正文和坏流事件，并且带和不带一段把钥匙推到截断边界附近的长前缀都测。
+- 教学图给钥匙打码；真实的 `hide` 换掉完整钥匙（以及所有记住的长度至少 4 的令牌）。
+
+### 公式
+
+$$
+\text{保留的 detail} = \text{clip}(\text{errorDetail}(\text{hide}(\text{raw})), 300)
+$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $\text{raw}$ | 服务器 400 回复的原始字节 | 构造的服务器面板 |
+| $\text{hide}$ | 在解析或截断前把每个已知秘密换成 `[key]` | 下方源码 |
+| $\text{errorDetail}$ | 从结构化错误正文里取出消息 | 下方源码 |
+| $\text{clip}(\cdot, 300)$ | 对 bad request 的 detail 最多保留 300 字节 | 下方源码 |
+| $\text{保留的 detail}$ | 返回错误和 session 历史里的 `detail` | 右侧面板 |
+
+### 代入图上的数
+
+| 要算的量 | 从哪来 | 结果 |
+|---|---|---:|
+| 保留 detail 里的秘密数 | 钥匙已换成 `[key]` | 0 |
+| detail 字节上限 | 这个 400 走 `clip(detail, 300)` | 300 字节 |
+
+构造的消息很短，300 字节上限不会截到它。上限仍然决定了顺序：隐藏发生在截断前的原始字节上。
+
+### 打码规则
+
+`scrub` 只作用于 `*Error` 值；它遍历 `e.Params` 的值，不处理请求正文或任意字符串。配置的钥匙长度至少 4 字节时会被替换，见过的登录令牌长度至少 4 字节时也会被替换；更短的字符串跳过，免得把普通单词抹掉。`hide` 在 `errorDetail` 和 `clip` 之前对原始回复正文做同样的替换，因此也覆盖非 JSON 正文和格式坏掉的流事件。登录路线上，过期的令牌会被记住，第二次尝试的错误也会被打码。
+
+这不能让明文 HTTP 路变保密（第 7 步），也不会改变服务器已经收到的内容。它限制的是交回的错误和 session 历史留下什么。
+
+### 接下来
+
+错误已经干净了。下一步看服务器拒绝请求里的一个字段时，Voxt 怎么办。
+
+### 源码出处
+
+公开基线：<code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>，路径均相对该仓库。
+
+- `Chat` 返回 `o.scrub(err)`；`scrub` 替换 `e.Params` 里的已知秘密：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:154-174</code>。
+- `hide` 在截断前抹掉秘密：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:140-197</code>。
+- 结构化正文提取和 300 字节 detail 截断：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:198-240</code>；<code>Voxt/<wbr>internal/<wbr>llm/<wbr>errors.go:167-204,<wbr>213-222</code>。
+- 非 JSON 回复和坏流事件也调用 `hide`：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:352-369,<wbr>387-410</code>。
+- 拒绝、错误正文和流式测试情形：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_test.go:241-270</code>。
+
+## 第 9 步 · 去掉被拒的字段再发
 
 > **一句话：** 服务器用 400 拒绝一个字段时，Voxt 去掉错误点名的那部分，重新组正文再发一次，最多三轮。
 
@@ -324,7 +425,7 @@ Voxt 的公开配置指南允许 API key 服务使用 HTTP，同时警告 HTTP �
 - 两次发送之间重组正文：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:235-236</code>。
 - `ExtraBody` 和思考相关的判断：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:333-343</code>。
 
-## 第 8 步 · 回复以事件流到达
+## 第 10 步 · 回复以事件流到达
 
 > **一句话：** 流式回复是一串小 data 事件拼成文字；`[DONE]` 或结束原因能结束它，两者都没有、而文字已经发出去时，这次就失败。
 
@@ -361,7 +462,7 @@ Voxt 的公开配置指南允许 API key 服务使用 HTTP，同时警告 HTTP �
 
 ### 接下来：第 6 章
 
-连接现在有了目的地、正文、授权信息、对被拒字段的重发，以及读取回复的办法。本章停在已经组装好的 `messages` 列表，没有展开列表内部。第 6 章《文字加工厂》先讲识别结果能进入的三种任务，第 2 步再讲 `messages` 列表里怎样放入固定说明、本次输入和输出约定。
+连接现在有了目的地、正文、授权信息、网络路径、错误打码、对被拒字段的重发，以及读取回复的办法。本章停在已经组装好的 `messages` 列表，没有展开列表内部。第 6 章《文字加工厂》先讲识别结果能进入的三种任务，第 2 步再讲 `messages` 列表里怎样放入固定说明、本次输入和输出约定。
 
 ### 源码出处
 

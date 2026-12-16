@@ -13,6 +13,9 @@
     VOXT_LLM_SETUP_SAMPLE_COUNT,
     VOXT_LLM_READY_SETUP_COUNT,
     VOXT_LLM_RELAX_FIELD_LIMIT,
+    VOXT_LLM_HTTP_READABLE_PART_COUNT,
+    VOXT_LLM_HTTPS_READABLE_PART_COUNT,
+    VOXT_LLM_ERROR_CLIP_BYTES,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -35,6 +38,12 @@
   }, {
     caption: 'The key follows Bearer in the Authorization header. It stays out of the body.',
     captionZh: '钥匙跟在 Bearer 后面，放进 Authorization 请求头。正文里没有钥匙。',
+  }, {
+    caption: 'HTTP lets the network path read the key and text. Use HTTPS for an external service.',
+    captionZh: '走 HTTP 时，路上能读到钥匙和文字。外部服务要用 HTTPS。',
+  }, {
+    caption: 'A server’s error can repeat the key. Voxt replaces it with [key] before saving the error.',
+    captionZh: '服务器的错误里可能重复钥匙。Voxt 在保存错误前把它换成 [key]。',
   }, {
     caption: 'A server can reject one field with code 400. Voxt drops the rejected field and sends again, at most three rounds.',
     captionZh: '服务器可以用 400 拒绝一个字段。Voxt 去掉被拒的字段再发一次，最多三轮。',
@@ -61,6 +70,12 @@
     en: 'The picture builds in order: the Keychain item llm.demo with its full masked key stands on the left, a request with its finished body stands on the right with an empty Authorization slot. The Authorization label appears, then the word Bearer, then the same key leaves the Keychain card and lands after Bearer in the header while the item title changes to STILL SAVED and a dashed slot marks where the key was, and a line states the key is in the header, not the body.',
     zh: '画面按顺序形成：左边是装着完整打码钥匙的钥匙串项目 llm.demo，右边是正文已完成、Authorization 空着的一次请求。先出现 Authorization 标签，再出现 Bearer 一词，随后同一把钥匙离开钥匙串卡片，落到请求头的 Bearer 后面，钥匙串项目的标题改成「仍然保存着」，虚线槽标出钥匙原来的位置，最后一行说明钥匙在请求头而不在正文。',
   }, {
+    en: 'The picture builds in order: the same request card with its Authorization key and body text appears at the top, then two panels for http:// and https:// appear below it. In the http:// panel, ON THE PATH appears, then the network path reads the header with the key, then the body text. In the https:// panel, ON THE PATH appears with encrypted bytes that are not readable. Then both panels say the service gets it, a line counts two readable parts on the HTTP path and zero on HTTPS, and a line says to use https:// for an external service.',
+    zh: '画面按顺序形成：顶部先出现同一个请求卡，带着 Authorization 钥匙和正文文字；下面出现 http:// 与 https:// 两个面板。http:// 面板里先出现「在路上」，再显示路上能读到带钥匙的请求头，然后读到正文文字。https:// 面板里「在路上」显示加密后的字节，读不懂。随后两个面板都显示服务照样收到，出现一行计数：http:// 路上能读到 2 部分、https:// 0 部分，最后一行写外部服务用 https://。',
+  }, {
+    en: 'The picture builds in order: a server’s 400 response appears on the left, quoting the key in its error message. An arrow appears with the note that the key is replaced before the 300-byte clip. Then the cleaned error returned to the session appears on the right with [key] in place of the key in its detail. A line says session history keeps this error with no key, and last a line says non-JSON error bodies and bad stream events are handled the same way.',
+    zh: '画面按顺序形成：左边先出现服务器的 400 回复，错误消息里引用了钥匙。随后出现箭头和说明：在截到 300 字节前先换掉钥匙。接着右边出现交回 session 的清理后错误，detail 里的钥匙换成 [key]。一行写明 session 历史记下这个错误、没有钥匙；最后一行写非 JSON 错误回复和坏掉的流事件也一样处理。',
+  }, {
     en: 'The picture builds in order: a request body with model, messages, stream_options and temperature appears beside an empty server box. The first send draws an arrow and the server answers 400 naming stream_options; the stream_options row is struck out as dropped; a second arrow sends again and the server answers 200; the limit of three relax rounds appears.',
     zh: '画面按顺序形成：一个带着 model、messages、stream_options 和 temperature 的请求正文出现在空服务框旁。第一次发送画出箭头，服务器回答 400 并点名 stream_options；stream_options 一行被划掉并标为去掉；第二个箭头再发一次，服务器回答 200；最后出现最多三轮放宽的限制。',
   }, {
@@ -81,8 +96,8 @@
     return () => query.removeEventListener('change', update);
   });
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [570, 640, 660, 650, 620, 640, 640, 660] : [430, 440, 470, 400, 440, 450, 430, 430])[step]);
+  const W = $derived(phone ? (step === 6 || step === 7 ? 340 : 300) : 720);
+  const H = $derived((phone ? [570, 640, 660, 650, 620, 640, 345, 362, 640, 660] : [430, 440, 470, 400, 440, 450, 460, 420, 430, 430])[step]);
   // Every step builds its state instead of highlighting finished boxes:
   // Step 1: service box, then text, model name and key cards, then the arrows
   //   and the 1+1+1 count.
@@ -98,12 +113,17 @@
   //   Authorization slot is empty; the label, then Bearer, then the same key
   //   moves into the header while its item keeps a dashed slot. The body never
   //   holds a key in any phase.
-  // Step 7: body and server, a send that gets 400 naming a field, that field
+  // Step 7: the same request goes over http:// and https://; the network path
+  //   reads both parts on http, sees encrypted bytes on https, and both reach
+  //   the service.
+  // Step 8: a server's 400 quotes the key; the key is replaced before the
+  //   300-byte clip, and the error returned to session history holds [key].
+  // Step 9: body and server, a send that gets 400 naming a field, that field
   //   dropped, a resend that gets 200, and the three-round relax limit.
-  // Step 8: SSE data rows arrive one at a time; a [DONE] or finish reason
+  // Step 10: SSE data rows arrive one at a time; a [DONE] or finish reason
   //   completes the reply; a labelled early-close case fails and is not retried.
-  const ANIMATED = [true, true, true, true, true, true, true, true];
-  const PHASE_COUNTS = [5, 5, 6, 6, 4, 5, 5, 6];
+  const ANIMATED = [true, true, true, true, true, true, true, true, true, true];
+  const PHASE_COUNTS = [5, 5, 6, 6, 4, 5, 6, 5, 5, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -143,7 +163,7 @@
         </marker>
       </defs>
       {#if !reduced}
-        {#if phone}<LoopProgress ms={lapMs} {lap} x={228} y={60} />{:else}<LoopProgress ms={lapMs} {lap} />{/if}
+        {#if phone}<LoopProgress ms={lapMs} {lap} x={step === 6 || step === 7 ? W - 70 : 228} y={step === 6 || step === 7 ? 6 : 60} />{:else}<LoopProgress ms={lapMs} {lap} />{/if}
       {/if}
       {#if step === 0}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('ONE REQUEST · TEXT, MODEL NAME AND KEY', '一次请求 · 文字、模型名和钥匙')}</text>
@@ -371,6 +391,100 @@
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed request · key masked here.', '构造的请求 · 钥匙在图上打码。')}</text>
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('The real request uses the complete key.', '真实请求使用完整钥匙。')}</text>
       {:else if step === 6}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t(phone ? 'HTTP OR HTTPS · ON THE PATH' : 'HTTP OR HTTPS · WHAT THE PATH SEES', phone ? 'HTTP 还是 HTTPS · 路上' : 'HTTP 还是 HTTPS · 路上能看见什么')}</text>
+        <text x={W / 2} y={phone ? 45 : 50} text-anchor="middle" class="subtitle">{t('the text and key leave this Mac for another computer', '文字和钥匙离开这台 Mac，去另一台电脑')}</text>
+
+        <rect x={phone ? 15 : 190} y={phone ? 54 : 68} width={phone ? 310 : 340} height={phone ? 64 : 82} rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" />
+        <text x={W / 2} y={phone ? 73 : 90} text-anchor="middle" class="label">{t('THE SAME REQUEST', '同一个请求')}</text>
+        <text x={W / 2} y={phone ? 93 : 116} text-anchor="middle" class="mono">Authorization: Bearer <tspan fill="var(--gen)">sk-…1234</tspan></text>
+        <text x={W / 2} y={phone ? 112 : 142} text-anchor="middle" class="mono" fill="var(--accent)">body: “Good morning.”</text>
+
+        {#if phase >= 1}
+          <g transition:fade>
+            <rect x={phone ? 6 : 25} y={phone ? 124 : 172} width={phone ? 164 : 325} height={phone ? 144 : 205} rx="10" fill="var(--bg)" stroke="var(--eos)" stroke-width="1.5" />
+            <text x={phone ? 88 : 187.5} y={phone ? 142 : 196} text-anchor="middle" class="label" fill="var(--eos)">{t('http:// · NOT ENCRYPTED', 'http:// · 没有加密')}</text>
+            <text x={phone ? 88 : 187.5} y={phone ? 159 : 218} text-anchor="middle" class="mono">{phone ? 'api.example.com' : 'http://api.example.com/v1'}</text>
+            <rect x={phone ? 170 : 370} y={phone ? 124 : 172} width={phone ? 164 : 325} height={phone ? 144 : 205} rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" />
+            <text x={phone ? 252 : 532.5} y={phone ? 142 : 196} text-anchor="middle" class="label">{t('https:// · ENCRYPTED', 'https:// · 已加密')}</text>
+            <text x={phone ? 252 : 532.5} y={phone ? 159 : 218} text-anchor="middle" class="mono">{phone ? 'api.example.com' : 'https://api.example.com/v1'}</text>
+          </g>
+        {/if}
+
+        {#if phase >= 2}
+          <g transition:fade>
+            <text x={phone ? 88 : 187.5} y={phone ? 178 : 250} text-anchor="middle" class="label" fill="var(--eos)">{t('ON THE PATH', '在路上')}</text>
+            <text x={phone ? 88 : 187.5} y={phone ? 194 : 276} text-anchor="middle" class="detail">{t('network path can read:', '路上能读到：')}</text>
+            <text x={phone ? 88 : 187.5} y={phone ? 211 : 302} text-anchor="middle" class="mono">header: Bearer <tspan fill="var(--gen)">sk-…1234</tspan></text>
+          </g>
+        {/if}
+        {#if phase >= 3}
+          <text x={phone ? 88 : 187.5} y={phone ? 227 : 330} text-anchor="middle" class="mono" fill="var(--accent)" transition:fade>body: “Good morning.”</text>
+        {/if}
+        {#if phase >= 5}
+          <text x={phone ? 88 : 187.5} y={phone ? 248 : 360} text-anchor="middle" class="detail" transition:fade>{t('service gets it', '服务照样收到')}</text>
+        {/if}
+
+        {#if phase >= 4}
+          <g transition:fade>
+            <text x={phone ? 252 : 532.5} y={phone ? 178 : 250} text-anchor="middle" class="label">{t('ON THE PATH', '在路上')}</text>
+            <text x={phone ? 252 : 532.5} y={phone ? 194 : 276} text-anchor="middle" class="detail">{t('network path sees:', '路上看到：')}</text>
+            <text x={phone ? 252 : 532.5} y={phone ? 211 : 302} text-anchor="middle" class="mono">8f 3a 9c 71 …</text>
+            <text x={phone ? 252 : 532.5} y={phone ? 227 : 330} text-anchor="middle" class="detail">{t('encrypted · not readable', '加密 · 读不懂')}</text>
+          </g>
+        {/if}
+        {#if phase >= 5}
+          <text x={phone ? 252 : 532.5} y={phone ? 248 : 360} text-anchor="middle" class="detail" transition:fade>{t('service gets it', '服务照样收到')}</text>
+          <text x={W / 2} y={phone ? 284 : 400} text-anchor="middle" class="label" transition:fade>{t(`readable on the path: http:// ${VOXT_LLM_HTTP_READABLE_PART_COUNT} · https:// ${VOXT_LLM_HTTPS_READABLE_PART_COUNT}`, `路上能读到：http:// ${VOXT_LLM_HTTP_READABLE_PART_COUNT} · https:// ${VOXT_LLM_HTTPS_READABLE_PART_COUNT}`)}</text>
+          <text x={W / 2} y={phone ? 302 : 424} text-anchor="middle" class="cut" transition:fade>{t('EXTERNAL SERVICE: USE https://', '外部服务：用 https://')}</text>
+        {/if}
+        {#if phone}
+          <text x={W / 2} y={H - 25} text-anchor="middle" class="footnote">{t('HTTP is allowed for API-key services.', 'API-key 服务允许 HTTP。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Use it only on a network you trust.', '只用在信任的网络里。')}</text>
+        {:else}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('HTTP is allowed for API-key services; use it only on a network you trust.', 'API-key 服务允许 HTTP；只用在信任的网络里。')}</text>
+        {/if}
+      {:else if step === 7}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('AN ERROR MESSAGE · KEY BECOMES [key]', '错误信息 · 钥匙变成 [key]')}</text>
+        <text x={W / 2} y={phone ? 45 : 50} text-anchor="middle" class="subtitle">{t('a 400 reply can quote the key', '400 回复里可能引用钥匙')}</text>
+
+        <rect x={phone ? 15 : 20} y={phone ? 52 : 75} width={phone ? 310 : 330} height={phone ? 100 : 170} rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" />
+        <text x={phone ? 170 : 185} y={phone ? 68 : 100} text-anchor="middle" class="label">{t('SERVER · 400 RESPONSE', '服务器 · 400 回复')}</text>
+        <text x={phone ? 28 : 40} y={phone ? 85 : 128} class="mono">HTTP 400</text>
+        <text x={phone ? 28 : 40} y={phone ? 101 : 152} class="mono">{'{"error": {'}</text>
+        <text x={phone ? 28 : 40} y={phone ? 116 : 176} class="mono">{'  "message": "bad header:'}</text>
+        <text x={phone ? 28 : 40} y={phone ? 131 : 200} class="mono">{'  Authorization: Bearer'}</text>
+        <text x={phone ? 46 : 58} y={phone ? 146 : 224} class="mono" fill="var(--gen)">{'sk-…1234" }}'}</text>
+
+        {#if phase >= 1}
+          {#if phone}
+            <line x1="170" y1="158" x2="170" y2="170" stroke="var(--muted)" stroke-width="2" marker-end="url(#llm-arrow)" transition:fade />
+          {:else}
+            <line x1="352" y1="160" x2="382" y2="160" stroke="var(--muted)" stroke-width="2" marker-end="url(#llm-arrow)" transition:fade />
+          {/if}
+          <text x={W / 2} y={phone ? 184 : 270} text-anchor="middle" class="detail" transition:fade>{t(`key replaced before the ${VOXT_LLM_ERROR_CLIP_BYTES}-byte clip`, `截到 ${VOXT_LLM_ERROR_CLIP_BYTES} 字节前先换掉钥匙`)}</text>
+        {/if}
+
+        {#if phase >= 2}
+          <g transition:fade>
+            <rect x={phone ? 15 : 385} y={phone ? 190 : 75} width={phone ? 310 : 315} height={phone ? 92 : 170} rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" />
+            <text x={phone ? 170 : 542.5} y={phone ? 207 : 100} text-anchor="middle" class="label">{t('ERROR RETURNED TO SESSION', '交回 session 的错误')}</text>
+            <text x={phone ? 28 : 405} y={phone ? 223 : 128} class="mono">code: llm.bad_request</text>
+            <text x={phone ? 28 : 405} y={phone ? 239 : 152} class="mono">{'detail: "bad header:'}</text>
+            <text x={phone ? 28 : 405} y={phone ? 255 : 176} class="mono">{'  Authorization: Bearer'}</text>
+            <text x={phone ? 28 : 405} y={phone ? 271 : 200} class="mono" fill="var(--gen)">{'  [key]"'}</text>
+          </g>
+        {/if}
+
+        {#if phase >= 3}
+          <text x={W / 2} y={phone ? 301 : 305} text-anchor="middle" class="cut" transition:fade>{t('session history keeps this error · no key', 'session 历史记下这个错误 · 没有钥匙')}</text>
+        {/if}
+        {#if phase >= 4}
+          <text x={W / 2} y={phone ? 320 : 335} text-anchor="middle" class="detail" transition:fade>{t('also non-JSON error bodies and bad stream events', '非 JSON 错误回复和坏掉的流事件也一样')}</text>
+        {/if}
+
+        <text x={W / 2} y={phone ? H - 24 : H - 28} text-anchor="middle" class="footnote">{t('Constructed 400 reply · key masked here.', '构造的 400 回复 · 钥匙在图上打码。')}</text>
+        <text x={W / 2} y={phone ? H - 8 : H - 12} text-anchor="middle" class="footnote">{t('scrub() also checks returned error params.', 'scrub() 还会检查返回的错误参数。')}</text>
+      {:else if step === 8}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('A REJECTED FIELD · DROP AND RESEND', '被拒的字段 · 去掉再发')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('400 = the server will not take this request', '400 = 服务器不接受这次请求')}</text>
 
@@ -412,7 +526,7 @@
           <text x={W / 2} y={phone ? 500 : 356} text-anchor="middle" class="cut" transition:fade>{t('Up to', '最多')} {VOXT_LLM_RELAX_FIELD_LIMIT} {t('relax rounds', '轮放宽')}</text>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed exchange · a retry happens before the reply.', '构造的往返 · 重发发生在收到回复之前。')}</text>
-      {:else if step === 7}
+      {:else if step === 9}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('THE REPLY ARRIVES AS A STREAM', '回复以事件流到达')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('How do the three tasks build their requests?', '三种任务怎样组成各自的请求？')}</text>
 

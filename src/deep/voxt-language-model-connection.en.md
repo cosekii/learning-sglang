@@ -258,17 +258,13 @@ Voxt constructs the value as `"Bearer " + token` and sets it with `req.Header.Se
 
 An empty key produces no `Authorization` header. A preset that requires a key rejects the request before transport (the same `MissingKey` check as Step 4). A preset with an optional key can send the request without this header. Signed-in token routes have extra rules outside this chapter.
 
-### Transport and error boundaries
+### Transport boundary
 
-Keychain storage does not keep the key on this Mac after Voxt sends a request to an external service. The selected service receives the header, and the request's text travels in the body.
-
-Voxt's public setup guide permits HTTP for API-key services but warns that HTTP sends the API key and text without encryption. Use HTTPS for an external service. Header placement and error redaction do not make HTTP confidential.
-
-A server can quote a key in its error response. `Chat` calls `scrub`, which replaces known secrets in structured error parameters with `[key]`. This limits what the session history retains when Voxt records that error.
+Keychain storage does not keep the key on this Mac after Voxt sends a request to an external service. The selected service receives the header, and the request's text travels in the body. Step 7 follows both parts along the network path, and Step 8 follows what happens when a server quotes the key in an error.
 
 ### Next
 
-The request is complete. Next, see what Voxt does when the server rejects one field of it.
+The request is complete. Next, see what the network path can read on the way to the service.
 
 ### Sources
 
@@ -277,10 +273,115 @@ Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e115
 - Session-time key retrieval: <code>Voxt/<wbr>remote_link.go:189-200</code>.
 - Required and optional keys before transport: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:177-190</code>.
 - `Bearer` prefix, empty-key behavior and header placement: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:22-25,<wbr>51-66</code>.
-- HTTP plaintext warning: <code>docs/<wbr>get_started/<wbr>voxt-tutorials/<wbr>en/<wbr>byok.md:17-19</code>; Chinese: <code>docs/<wbr>get_started/<wbr>voxt-tutorials/<wbr>byok.md:17-19</code>.
-- Error scrubbing: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:154-174</code>; rejection, malformed-body and stream cases: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_test.go:241-269</code>.
 
-## Step 7 · Drop a rejected field and resend
+## Step 7 · The network path can read a plain HTTP request
+
+> **In one line:** HTTP sends the same key and text without encryption, so the network path can read both; HTTPS encrypts them on the path, and the service still reads the request.
+
+### On the stage
+
+- The picture builds in order: the same request card appears with `Authorization: Bearer sk-…1234` and `body: “Good morning.”`; then two panels appear, `http:// · NOT ENCRYPTED` on the left and `https:// · ENCRYPTED` on the right. In the HTTP panel, `ON THE PATH` and `network path can read:` appear, then `header: Bearer sk-…1234`, then `body: “Good morning.”`. In the HTTPS panel, `ON THE PATH` and `network path sees:` appear with `8f 3a 9c 71 …` and `encrypted · not readable`. Then both panels say `service gets it`, the count line reads `readable on the path: http:// 2 · https:// 0`, and the closing line says `EXTERNAL SERVICE: USE https://`.
+- One request is shown twice, once per scheme; the text, model and key are the same in both panels. Only the scheme in the address changes.
+- `http:// · NOT ENCRYPTED` is drawn in red. Red here means exposed on the network path, not rejected or missing.
+- `Authorization: Bearer sk-…1234` is the header from Step 6 and `body: “Good morning.”` is the abbreviated body from Step 5. On the HTTP path, the network between this Mac and the service can read both parts.
+- `8f 3a 9c 71 …` stands for encrypted bytes on the HTTPS path. A network path between the two ends sees those bytes instead of the key and text. The service at the other end decrypts the connection and reads the same request.
+- `readable on the path: http:// 2 · https:// 0` counts how many of the two request parts (header and body) are readable on the path. The real request uses the complete key; the stage masks it.
+
+### Formula
+
+$$
+R(\text{scheme}) = \text{readable parts on the path}
+$$
+
+| Symbol | Meaning | Where it comes from |
+|---|---|---|
+| $R$ | Request parts a network path can read | This step's count line |
+| $H$ | The `Authorization` header carrying the key | Step 6 |
+| $B$ | The body carrying the text | Step 5 |
+| $\text{scheme}$ | Address scheme, `http` or `https` | The two panels |
+
+### The numbers on the stage
+
+| Quantity | Calculation | Result |
+|---|---|---:|
+| Parts readable on an `http://` path | $H + B = 1 + 1$ | 2 |
+| Parts readable on an `https://` path | Encrypted bytes on the path | 0 |
+
+### Transport rules
+
+Voxt's public setup guide permits HTTP for API-key services and warns: `HTTP sends the API key and text without encryption, so use it only on a network you trust.` Use HTTPS for an external service. The address parser also rejects URLs with a user or password; sign-in token routes require HTTPS off this Mac. This chapter's setup is an API-key service, so both `http://` and `https://` parse; the rule on the stage tells the reader which one to use off this Mac.
+
+Header placement (Step 6) and error scrubbing (Step 8) do not encrypt the path. HTTPS protects the path between the two ends; the destination service still reads the key and text. Loopback `http://` stays on this Mac (Step 2); an external `http://` leaves it unencrypted.
+
+### Next
+
+HTTPS protects the path. Next, see what Voxt does when the server's error quotes the key.
+
+### Sources
+
+Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>; paths are relative to that repository.
+
+- HTTP plaintext warning: <code>docs/<wbr>get_started/<wbr>voxt-tutorials/<wbr>en/<wbr>byok.md:18</code>; Chinese: <code>docs/<wbr>get_started/<wbr>voxt-tutorials/<wbr>byok.md:18</code>.
+- Scheme rules and address checks: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>presets.go:103-138</code>; address tests, including remote HTTP allowed for API-key services and credentials rejected: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_test.go:272-300</code>.
+- The request header and body sent to the address: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:22-66</code>.
+
+## Step 8 · An error message replaces the key with [key]
+
+> **In one line:** A server's error response can quote the key; Voxt replaces known secrets with `[key]` before clipping and before the error is saved in session history.
+
+### On the stage
+
+- The picture builds in order: a `SERVER · 400 RESPONSE` panel appears with a constructed JSON body whose message quotes `sk-…1234`; an arrow appears with `key replaced before the 300-byte clip`; then an `ERROR RETURNED TO SESSION` panel appears with `code: llm.bad_request` and a `detail` whose key is now `[key]`. A line says `session history keeps this error · no key`, and a separate line says `also non-JSON error bodies and bad stream events`.
+- The server's body is a structured error response: `{"error": {"message": "bad header: Authorization: Bearer sk-…1234"}}`. A server can quote whatever it received; one that echoes the header puts the key in its message.
+- The arrow is the transformation: `hide(raw)` replaces every known secret in the raw response bytes with `[key]` before `errorDetail` extracts the message and `clip` cuts the detail to 300 bytes. `hide` runs before the clip because a key cut in half by the clip would no longer match the full secret that `scrub` looks for.
+- `ERROR RETURNED TO SESSION` is the `*Error` returned by `Chat`; its `detail` parameter holds `bad header: Authorization: Bearer [key]`. `Chat` also calls `scrub(err)`, which walks every string value in `err.Params` and replaces known secrets with `[key]`.
+- The last line names the other response shapes covered by the same `hide`: a non-JSON error body and a malformed stream event. The test `TestOpenAIErrorsHideKey` checks a structured 400, an HTML body and a bad stream event, with and without a long prefix that puts the key near the clip boundary.
+- The key is masked in the teaching display; the real `hide` replaces the complete key (and any remembered tokens of length at least four).
+
+### Formula
+
+$$
+\text{kept detail} = \text{clip}(\text{errorDetail}(\text{hide}(\text{raw})), 300)
+$$
+
+| Symbol | Meaning | Where it comes from |
+|---|---|---|
+| $\text{raw}$ | Server's 400 response body bytes | Constructed server panel |
+| $\text{hide}$ | Replace every known secret with `[key]` before parsing or clipping | Source below |
+| $\text{errorDetail}$ | Pull the message out of a structured error body | Source below |
+| $\text{clip}(\cdot, 300)$ | Keep at most 300 bytes of detail for a bad request | Source below |
+| $\text{kept detail}$ | `detail` stored in the returned error and session history | Right panel |
+
+### The numbers on the stage
+
+| Quantity | Where it comes from | Result |
+|---|---|---:|
+| Secrets in the kept detail | The key replaced with `[key]` | 0 |
+| Detail byte cap | `clip(detail, 300)` for this 400 | 300 bytes |
+
+The constructed message is short, so the 300-byte cap does not cut it. The cap still sets the order: hiding runs on raw bytes before the clip.
+
+### Scrubbing rules
+
+`scrub` applies to `*Error` values only; it loops over `e.Params` values, not the request body or arbitrary strings. It replaces the configured key when its length is at least 4 bytes and any seen sign-in token of length at least 4 bytes; shorter strings are skipped so ordinary words are not blanked. `hide` applies the same replacement to the raw response body before `errorDetail` and `clip`, which also covers non-JSON bodies and malformed stream events. On signed-in routes, a stale token is remembered so the second attempt's error is scrubbed too.
+
+This does not make a plain HTTP path confidential (Step 7) and does not change what the server already received. It limits what the returned error and session history retain.
+
+### Next
+
+The error is clean. Next, see what Voxt does when the server rejects one field of the request.
+
+### Sources
+
+Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>; paths are relative to that repository.
+
+- `Chat` returns `o.scrub(err)`; `scrub` replaces known secrets in `e.Params`: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:154-174</code>.
+- `hide` blanks secrets before clipping: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:140-197</code>.
+- Structured body extraction and 300-byte detail clip: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:198-240</code>; <code>Voxt/<wbr>internal/<wbr>llm/<wbr>errors.go:167-204,<wbr>213-222</code>.
+- Non-JSON response and bad stream event also call `hide`: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:352-369,<wbr>387-410</code>.
+- Rejection, malformed-body and stream test cases: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_test.go:241-270</code>.
+
+## Step 9 · Drop a rejected field and resend
 
 > **In one line:** When a server rejects a request field with code 400, Voxt removes what the error names, rebuilds the body and sends once more, at most three rounds.
 
@@ -324,7 +425,7 @@ Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e115
 - Body rebuild between sends: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:235-236</code>.
 - `ExtraBody` and thinking mentions: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:333-343</code>.
 
-## Step 8 · The reply arrives as a stream
+## Step 10 · The reply arrives as a stream
 
 > **In one line:** A streamed reply arrives as small data events that build the text; a `[DONE]` marker or a finish reason closes it, and a stream that ends with neither fails once text was already sent.
 
@@ -361,7 +462,7 @@ This step shows the Chat Completions stream. The Responses API streams a differe
 
 ### Next: Chapter 6
 
-The connection now has its destination, body, authorization, a retry for rejected fields, and a way to read the reply. This chapter leaves the inside of `messages` assembled but unexplained. Chapter 6, **The text workshop**, starts with the three tasks a recognized result can enter; Step 2 then fills the `messages` list with stable instructions, this run's input and the output convention.
+The connection now has its destination, body, authorization, the network path, error scrubbing, a retry for rejected fields, and a way to read the reply. This chapter leaves the inside of `messages` assembled but unexplained. Chapter 6, **The text workshop**, starts with the three tasks a recognized result can enter; Step 2 then fills the `messages` list with stable instructions, this run's input and the output convention.
 
 ### Sources
 
