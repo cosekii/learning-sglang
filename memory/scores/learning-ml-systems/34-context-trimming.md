@@ -1,0 +1,14 @@
+# 第 34 章评分卡
+
+## 2026-12-15 ML-194 Steps 1–2：先看构造时间线，再算重算成本（待协调固定复审）
+
+- **范围**：只改 Steps 1–2 及相邻接缝。Step 1 先展示 `24,000 → +3,000×120 → 384,000 → 删除 96,000 → 24,000 不动＋264,000 左移`，再用同一 token 比例比较 96,000 与 360,000 个 prefill token。首轮前说明构造的 system prompt／工具指南前缀并定义 window。Step 2 沿用同一前缀，解释为什么普通追加轮只 prefill 3,000 个新 token。全部标为构造例，不当作线上测量。
+- **冷审整改**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮 **NO-GO**，指出中文方向误写、Step 1→2 问答错位、手机 controls 越界和标题碰撞。逐项修复后，同一 reviewer 终审 **GO**：两步各易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`scripts/ml194-audit.mjs` 与 Ch.11 合计 **35 entries、123 stage states＋24 deep states、88 mechanism transitions、failures=[]**。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **11.298214285714286 CSS px**，手机 controls 最大底边 **841.046875 < 844**，负控可检出小字。
+- **硬门**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `27ba705e6eb9a16e9a66075fd5bb77b8db7be0fb90f2fad6e03a61feaa80d7a1`；readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；本章英文及 Steps 1／2 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **边界**：代表图 `.bot/out/ml194-audit/ml34-s1-en-390-direct-p4.png`、`ml34-s1-zh-390-direct-p4.png` 和 `ml34-s2-zh-390-direct-p3.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；结论来自 pinned 来源、双语 transcript、真实 DOM、逐相几何和独立文本冷审。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。ML-194 保持开放，下一合格 P1 为 ML-195。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 1 | 12 | 删掉 96,000 个旧 token 后，264,000 个保留 token 左移要重算，32 轮总算 360,000，不是 96,000。 | 24 | 0 | 0 |
+| 2 | 12 | 每轮多 3,000 个 token，旧部分的计算结果接着用，所以只算这 3,000 个。 | 24 | 0 | 0 |

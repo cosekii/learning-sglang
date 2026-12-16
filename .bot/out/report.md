@@ -15,6 +15,22 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/omni154-audit-final2/s4-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑。
 本提交推 `origin/tutorials`；本地页 `http://localhost:4967/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=4`（server 轮末关闭）。
 
+## lane k2 · 2026-12-15 20:15 · ML-194 Ch.11 Step 1 与 Ch.34 Steps 1–2：起点、时间线与构造账
+
+- **起点与范围**：HEAD＝`d53409e6`，工作树干净，direction 的 k2 queued 为空，接续上一轮取最老合格 P1 **ML-194**。只改 Ch.11 Step 1、Ch.34 Steps 1–2 及相邻接缝、双语 deep／出处、生成 transcript、两份评分卡、定向审计和本报告，不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。ML-194 保持开放，下一合格 P1 为 ML-195；ML-210 是 P2，不插队。
+- **Ch.11 ratio 起点**：同分对照 `w = 1` 与本例 `w = 0.999975 < 1` 同台，说明训练端给同一 token 的概率略小。手机保留 `exp` 把对数还原成概率的白话、`e`、两章回指、差距和完整算式，Step 1→2 继续追问两个分数为何不同。
+- **Ch.34 时间线与成本**：Step 1 先给 `24,000 → +3,000×120 → 384,000 → 删除 96,000 → 24,000 不动＋264,000 左移`，再读 `384,000 × 75% − 24,000 = 264,000` 和 360,000 的 prefill 总账。首轮前说明构造的 system prompt／工具指南前缀并定义 window；Step 2 以同一前缀解释普通追加轮只 prefill 3,000 个新 token。所有数值标为构造例，不当作线上测量。
+- **独立冷审整改**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮 **NO-GO**，指出手机 `exp` 解释缺失、中文方向误写、Step 1→2 问答错位、多个手机 controls 越界和标题碰撞。逐项修复后，同一 reviewer 终审 **GO**。三步各 **12/12、24/24、0 内容洞、0 最终显示洞**。R1 分别为「同一个模型两边给同一个词的分数差一点，所以更新时乘的是 0.999975，不是 1」「删掉旧 token 后，保留 token 左移要重算，32 轮总算 360,000」「旧部分接着用，每轮只算新增 3,000」。这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml194-audit/report.json` 为 **35 entries、123 stage states＋24 deep states、88 mechanism transitions、M=3／S=0／F=0／X=0、failures=[]**，由 `BASE=http://localhost:4890/learning-sglang node scripts/ml194-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；逐步核对时间线、ratio 起点、中文方向、接缝、`exp` 白话、逐相机制、卡内 containment、文字重叠与出界、字号、controls 纵向预算、deep 焦点和公式／表格横溢。最低可见 SVG 字 **11.298214285714286 CSS px**；手机 controls 最大底边 **841.046875 < 844**；小字负控可检出。
+- **硬门**：build **137 页**；Ch.11 transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `a6eb63edc4c07e945a9274487a3e0b029851cda319de022812084b7366c6aab2`；Ch.34 连跑均 **6 steps、0 flags**，SHA-256 同为 `27ba705e6eb9a16e9a66075fd5bb77b8db7be0fb90f2fad6e03a61feaa80d7a1`。两章 readability 均 **0 mechanical problems**；deep-check 分别 **ok（7／6 steps）**；zh-check 均 **all clear**；本章英文及整改步中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml194-audit/ml11-s1-en-390-direct-p3.png`、`ml34-s1-en-390-direct-p4.png` 和 `ml34-s2-zh-390-direct-p3.png`，同目录有各组合逐相图和抽屉图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU／训练、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变。检查使用本树 4890 dev server，轮末关闭。Ch.11 与 Ch.34 分步提交并推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-194 的 Ch.11 Step 1 与 Ch.34 Steps 1–2，讲清 ratio 起点和从构造时间线到 360,000 的成本账。
+独立 reviewer 终审 GO，三步均 12/12、24/24、0＋0 洞，finding 保持开放，下一合格 P1 为 ML-195。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；123 组舞台与 24 组抽屉状态零失败。
+截图 `.bot/out/ml194-audit/ml34-s1-en-390-direct-p4.png`；PNG 目检和真实儿童冷读未跑。
+两个分步提交推 `origin/tutorials`；本地页 `http://localhost:4890/learning-sglang/ml-sys/ch/34-context-trimming/?step=1`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-15 15:35 · ML-193 Ch.33 Step 1：五次前向的代价与全章地图
 
 - **起点与范围**：HEAD＝`be9c9b0d`，工作树干净，direction 的 k2 queued 为空，接续上一轮取 **ML-193**。只改 Ch.33 的章首地图、setup→schedule→decode→output 顺序、相邻接缝、双语 deep／出处、规划、生成 transcript、评分卡、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」。基础提交 `7fcc5cbd` 已推，随后按冷审修复并复审。ML-193 保持开放，下一合格 P1 为 ML-194。

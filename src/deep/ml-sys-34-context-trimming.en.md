@@ -4,20 +4,22 @@
 
 ### On the stage
 
-- A trim drops old context when the prompt is full. Re-prefill means computing KV again, not rereading a saved copy.
-- Both panels cover the same 32 rounds and use the same bar length per token. Blue is 96,000 newly produced tokens. Orange is 264,000 retained tokens whose positions move.
-- Without a trim, prefill handles only the blue segment. With one trim, it handles blue plus orange.
-- The calculation below the orange bar keeps 75% of the 384,000-token window, then subtracts the unmoved 24,000-token prefix. The remaining 264,000 tokens move and need new KV.
+- The opening timeline labels every value as constructed. A window is the prompt's token capacity. The example starts with 24,000 tokens for a system prompt and tool guide, appends `3,000 × 120` tokens to fill the 384,000-token window, then drops 96,000 old tokens.
+- A trim drops old context when the prompt is full. Re-prefill means computing KV again, not rereading a saved copy. The trim leaves 288,000 tokens: 24,000 stay in place and 264,000 move.
+- Only after that timeline do the two panels compare costs over the same 32 rounds, using the same bar length per token. Blue is 96,000 newly produced tokens. Orange is 264,000 retained tokens whose positions move.
+- Without a trim, prefill handles only the blue segment. With one trim, it handles blue plus orange. The calculation below the orange bar keeps 75% of the window, then subtracts the unmoved prefix.
 
 ### Formula and symbols
 
-$$T=Nn+S,\qquad \bar{T}=T/N,\qquad Q=\bar{T}/n$$
+$$S=0.75W-P,\qquad T=Nn+S,\qquad \bar{T}=T/N,\qquad Q=\bar{T}/n$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
+| $W$ | Prompt window | 384,000 tokens in this constructed example |
+| $P$ | Unmoved system-prompt and tool-guide prefix | 24,000 tokens in this constructed example |
 | $N$ | Rounds in one cycle | 32 in this constructed example |
 | $n$ | New tokens produced per round | 3,000 |
-| $S$ | Retained tokens that move and need new KV | 264,000 |
+| $S$ | Retained tokens that move and need new KV | $0.75W-P=264{,}000$ |
 | $T$ | Total tokens sent through prefill in the cycle | $Nn+S$ |
 | $\bar{T}$ | Average prefill tokens per round | $T/N$ |
 | $Q$ | Average cost relative to the no-trim path | $\bar{T}/n$ |
@@ -42,9 +44,10 @@ Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sgl
 
 ### On the stage
 
+- The first lines repeat Step 1's constructed setup: the window holds 384,000 tokens, and the initial 24,000 tokens are a system prompt and tool guide.
 - Prefix reuse reads the old KV rather than computing it again. Prefill computes KV for tokens that have no cache.
 - The blue bars are cached prompt KV and the narrow orange bars are the new 3,000-token tails. Every bar uses the same length per token.
-- Round 1 starts from a nonzero 24,000-token prefix. Round 120 reaches the 384,000-token window, with 381,000 tokens already cached before the new tail.
+- Round 1 starts from the nonzero prefix. Round 120 reaches the window, with 381,000 tokens already cached before the new tail.
 - Both rounds prefill only 3,000 tokens, not the whole prompt.
 
 ### Formula and symbols

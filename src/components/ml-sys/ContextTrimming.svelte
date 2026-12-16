@@ -18,16 +18,16 @@
     foot: 'Constructed 32-round example · token counts, not latency or official harness behavior.',
     footZh: '32 轮构造例 · 只数 token，不代表耗时或官方 harness 行为。',
     mobileFoot: 'Constructed counts · not official harness behavior.', mobileFootZh: '构造计数 · 非官方 harness 行为。',
-    phaseCount: 4, desktopH: 620, phoneH: 800,
+    phaseCount: 5, desktopH: 620, phoneH: 240,
   }, {
     caption: `Before trimming, each round appends ${fmt(NEW_PER_ROUND)} tokens to the old prompt. Prefix reuse leaves only those ${fmt(NEW_PER_ROUND)} for prefill.`,
     captionZh: `裁剪前，每轮在旧 prompt 后加 ${fmt(NEW_PER_ROUND)} 个 token。复用前缀后，只需 prefill 这些新 token。`,
     title: 'Append a tail, reuse the old KV', titleZh: '接上尾部，复用旧 KV',
-    mobileTitle: 'Append 3,000 each round', mobileTitleZh: '每轮追加 3,000',
+    mobileTitle: 'Append 3,000', mobileTitleZh: '每轮追加 3,000',
     foot: 'Same constructed example · bar lengths show total prompt tokens on one scale.',
     footZh: '同一构造例 · 各柱用同一比例表示 prompt 总 token 数。',
     mobileFoot: 'One token scale · constructed example.', mobileFootZh: '同一 token 比例 · 构造例。',
-    phaseCount: 4, desktopH: 620, phoneH: 800,
+    phaseCount: 4, desktopH: 620, phoneH: 245,
   }, {
     caption: `This trim keeps 75% of ${fmt(WINDOW)} tokens. The ${fmt(FREE)} free slots hold ${ROUNDS} rounds of ${fmt(NEW_PER_ROUND)} new tokens.`,
     captionZh: `这次裁剪保留 ${fmt(WINDOW)} 的 75%。空出的 ${fmt(FREE)} 个位置，够 ${ROUNDS} 轮各加 ${fmt(NEW_PER_ROUND)} 个 token。`,
@@ -133,61 +133,108 @@
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
 
       {#if step === 0}
-        <text x={phone ? 18 : 30} y="58" class="label">{t('trim = drop old context when the prompt is full', 'trim = prompt 装满后，删掉旧内容')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('re-prefill = new KV · one token scale', 're-prefill = 重算 KV · 同一比例') : t('re-prefill = compute KV again · both bars use one token scale', 're-prefill = 重新计算 KV · 两条柱用同一 token 比例')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('new tokens', '新 token')} <tspan fill="var(--gen)">■</tspan> {t('shifted tokens re-prefilled', '位置移动后重算的 token')}</text>
-        {#each [0, 1] as panel}
-          {@const x = phone ? 18 : 30 + panel * 345}
-          {@const y = phone ? 140 + panel * 300 : 150}
-          {@const barX = x + 20}
-          <rect {x} {y} width={phone ? 264 : 315} height={phone ? 270 : 320} rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x={x + (phone ? 132 : 157.5)} y={y + 32} text-anchor="middle" class="small strong">{panel === 0 ? t('WITHOUT TRIM · 32 ROUNDS', '不裁剪 · 32 轮') : t('WITH ONE TRIM · 32 ROUNDS', '裁剪一次 · 32 轮')}</text>
-          <text x={x + 20} y={y + 68} class="tiny">{t('tokens sent through prefill', '送入 prefill 的 token')}</text>
-          <rect x={barX} y={y + 88} width={barMax} height="38" rx="4" fill="var(--bg)" stroke="var(--line)" />
-          <rect data-new-bar={panel} x={barX} y={y + 88} width={newWidth} height="38" rx="4" fill="var(--accent)" />
-          {#if panel === 1}
-            <rect data-shift-bar x={barX + newWidth} y={y + 88} width={phase >= 1 ? shiftedWidth : 0} height="38" fill="var(--gen)" />
-          {/if}
-          <text x={x + 20} y={y + 154} class="result">{panel === 0 ? `${ROUNDS} × ${fmt(NEW_PER_ROUND)} = ${fmt(NEW_PER_CYCLE)}` : `${fmt(NEW_PER_CYCLE)} + ${fmt(SHIFTED)} = ${fmt(WITH_SHIFT)}`}</text>
-          {#if panel === 1}
-            <text x={x + 20} y={y + 184} class="tiny" opacity={phase >= 2 ? 1 : 0}>{fmt(WINDOW)} × 75% − {fmt(PREFIX)} = {fmt(SHIFTED)} {t('shifted', '位置移动')}</text>
-          {/if}
-          <text x={x + 20} y={y + 220} class="small" opacity={panel === 0 || phase >= 2 ? 1 : 0}>{panel === 0 ? `${fmt(NEW_PER_CYCLE)} ÷ ${ROUNDS} = ${fmt(NEW_PER_ROUND)} / ${t('round', '轮')}` : `${fmt(WITH_SHIFT)} ÷ ${ROUNDS} = ${fmt(AVERAGE)} / ${t('round', '轮')}`}</text>
-          {#if panel === 1}
-            <text data-cost-ratio x={x + 20} y={y + 260} class="result" opacity={phase >= 3 ? 1 : 0}>{fmt(AVERAGE)} ÷ {fmt(NEW_PER_ROUND)} = {COST_RATIO}×</text>
-          {/if}
-        {/each}
-        <text x={W / 2} y={phone ? 755 : 555} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('Why must retained tokens compute KV again?', '保留下来的 token 为什么还要重算 KV？')}</text>
+        {#if phone}
+          <text x="200" y="30" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('new', '新')} <tspan fill="var(--gen)">■</tspan> {t('re-prefill', '重算')}</text>
+          <text x="18" y="46" class="label">{t('constructed · window = prompt capacity', '构造例 · window = prompt 容量')}</text>
+          <text x="18" y="60" class="small">24,000 {t('system prompt + tool guide', 'system prompt + 工具指南')}</text>
+          <text x="18" y="74" class="small" opacity={phase >= 1 ? 1 : 0}>+3,000 × 120 → 384,000 {t('full', '装满')}</text>
+          <text x="18" y="88" class="tiny" opacity={phase >= 2 ? 1 : 0}>{t('trim = drop', 'trim = 删除')} 96,000 → 288,000 {t('kept', '保留')}</text>
+          <text x="18" y="102" class="tiny" opacity={phase >= 2 ? 1 : 0}>24,000 {t('stay', '不动')} + 264,000 {t('shift', '左移')} → {t('new KV', '新 KV')}</text>
+          <g opacity={phase >= 3 ? 1 : 0}>
+            <text x="18" y="116" class="tiny strong">{t('NO TRIM', '不裁剪')} · 32 × 3,000 = 96,000</text>
+            <rect x="38" y="124" width={barMax} height="10" rx="3" fill="var(--bg)" stroke="var(--line)" />
+            <text x="18" y="144" class="tiny">96,000 ÷ 32 = 3,000 / {t('round', '轮')}</text>
+          </g>
+          <rect data-new-bar="0" x="38" y="124" width={phase >= 3 ? newWidth : 0} height="10" rx="3" fill="var(--accent)" />
+          <text x="18" y="160" class="tiny" opacity={phase >= 2 ? 1 : 0}>{fmt(WINDOW)} × 75% − {fmt(PREFIX)} = {fmt(SHIFTED)} {t('shifted', '左移')}</text>
+          <g opacity={phase >= 3 ? 1 : 0}>
+            <text x="18" y="176" class="tiny strong">{t('ONE TRIM', '裁剪一次')} · 96,000 + 264,000 = 360,000</text>
+            <rect x="38" y="184" width={barMax} height="10" rx="3" fill="var(--bg)" stroke="var(--line)" />
+          </g>
+          <rect data-new-bar="1" x="38" y="184" width={phase >= 3 ? newWidth : 0} height="10" rx="3" fill="var(--accent)" />
+          <rect data-shift-bar x={38 + newWidth} y="184" width={phase >= 2 ? shiftedWidth : 0} height="10" fill="var(--gen)" />
+          <text data-cost-ratio x="18" y="200" class="tiny" opacity={phase >= 4 ? 1 : 0}>÷ 32 = {fmt(AVERAGE)} · ÷ 3,000 = {COST_RATIO}×</text>
+          <text x="18" y="216" class="tiny strong" opacity={phase >= 4 ? 1 : 0}>{t('Before trimming, why prefill only the new tail?', '裁剪前，为什么只 prefill 新尾部？')}</text>
+        {:else}
+          <text x="30" y="58" class="label">{t('CONSTRUCTED · window = prompt capacity · 24,000 = system prompt + tool guide', '构造例 · window = prompt 容量 · 24,000 = system prompt + 工具指南')}</text>
+          <text x="30" y="86" class="small" opacity={phase >= 1 ? 1 : 0}>24,000 → +3,000 × 120 → 384,000 {t('full', '装满')} → {t('trim', '裁剪')} −96,000 → 288,000 {t('kept', '保留')}</text>
+          <text x="30" y="114" class="tiny" opacity={phase >= 2 ? 1 : 0}>{t('trim = drop old context when full', 'trim = 装满后删除旧内容')} · 288,000 {t('kept', '保留')} = 24,000 {t('unmoved', '不动')} + 264,000 {t('shifted', '左移')}</text>
+          <text x="30" y="140" class="tiny">{t('re-prefill = new KV · ', 're-prefill = 重算 KV · ')}<tspan fill="var(--accent)">■</tspan> {t('new tokens', '新 token')} <tspan fill="var(--gen)">■</tspan> {t('shifted tokens', '左移 token')}</text>
+          {#each [0, 1] as panel}
+            {@const x = 30 + panel * 345}
+            {@const y = 170}
+            {@const barX = x + 20}
+            <rect {x} {y} width="315" height="320" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x={x + 157.5} y={y + 32} text-anchor="middle" class="small strong">{panel === 0 ? t('WITHOUT TRIM · 32 ROUNDS', '不裁剪 · 32 轮') : t('WITH ONE TRIM · 32 ROUNDS', '裁剪一次 · 32 轮')}</text>
+            <text x={x + 20} y={y + 68} class="tiny">{t('tokens sent through prefill', '送入 prefill 的 token')}</text>
+            <rect x={barX} y={y + 88} width={barMax} height="38" rx="4" fill="var(--bg)" stroke="var(--line)" />
+            <rect data-new-bar={panel} x={barX} y={y + 88} width={phase >= 3 ? newWidth : 0} height="38" rx="4" fill="var(--accent)" />
+            {#if panel === 1}
+              <rect data-shift-bar x={barX + newWidth} y={y + 88} width={phase >= 2 ? shiftedWidth : 0} height="38" fill="var(--gen)" />
+            {/if}
+            <text x={x + 20} y={y + 154} class="result" opacity={phase >= 3 ? 1 : 0}>{panel === 0 ? `${ROUNDS} × ${fmt(NEW_PER_ROUND)} = ${fmt(NEW_PER_CYCLE)}` : `${fmt(NEW_PER_CYCLE)} + ${fmt(SHIFTED)} = ${fmt(WITH_SHIFT)}`}</text>
+            {#if panel === 1}
+              <text x={x + 20} y={y + 184} class="tiny" opacity={phase >= 2 ? 1 : 0}>{fmt(WINDOW)} × 75% − {fmt(PREFIX)} = {fmt(SHIFTED)} {t('shifted', '左移')}</text>
+            {/if}
+            <text x={x + 20} y={y + 220} class="small" opacity={phase >= 3 ? 1 : 0}>{panel === 0 ? `${fmt(NEW_PER_CYCLE)} ÷ ${ROUNDS} = ${fmt(NEW_PER_ROUND)} / ${t('round', '轮')}` : `${fmt(WITH_SHIFT)} ÷ ${ROUNDS} = ${fmt(AVERAGE)} / ${t('round', '轮')}`}</text>
+            {#if panel === 1}
+              <text data-cost-ratio x={x + 20} y={y + 260} class="result" opacity={phase >= 4 ? 1 : 0}>{fmt(AVERAGE)} ÷ {fmt(NEW_PER_ROUND)} = {COST_RATIO}×</text>
+            {/if}
+          {/each}
+          <text x={W / 2} y="555" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('Before trimming, why does each round prefill only its new tail?', '裁剪前，为什么每轮只 prefill 新尾部？')}</text>
+        {/if}
       {/if}
 
       {#if step === 1}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('prefix reuse = read old KV', 'prefix reuse = 读旧 KV') : t('prefix reuse = read old KV instead of computing it again', 'prefix reuse = 直接读旧 KV，不再重算')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{t('prefill = compute KV for tokens that are not cached', 'prefill = 给没有缓存的 token 计算 KV')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached prompt KV', '已缓存 prompt KV')} <tspan fill="var(--gen)">■</tspan> {t('new tail', '新尾部')}</text>
-        {#each [0, 1] as panel}
-          {@const x = phone ? 18 : 30 + panel * 345}
-          {@const y = phone ? 140 + panel * 300 : 150}
-          {@const barX = x + 20}
-          {@const cachedWidth = panel === 0 ? roundOneCachedWidth : fullCachedWidth}
-          <rect {x} {y} width={phone ? 264 : 315} height={phone ? 270 : 320} rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x={x + (phone ? 132 : 157.5)} y={y + 32} text-anchor="middle" class="small strong">{panel === 0 ? t('ROUND 1 · NONZERO PREFIX', '第 1 轮 · 已有前缀') : t('ROUND 120 · WINDOW FULL', '第 120 轮 · 窗口装满')}</text>
-          <text x={x + 20} y={y + 68} class="tiny">{t('prompt length · one shared scale', 'prompt 长度 · 同一比例')}</text>
-          <rect x={barX} y={y + 88} width={panel === 0 ? cachedWidth + newTokenWidth : barMax} height="38" rx="4" fill="var(--bg)" stroke="var(--line)" />
-          <rect data-cached-bar={panel} x={barX} y={y + 88} width={panel === 0 || phase >= 1 ? cachedWidth : 0} height="38" rx="4" fill="var(--accent)" />
-          {#if panel === 0 || phase >= 1}
-            <rect data-new-tail={panel} x={barX + cachedWidth} y={y + 88} width={newTokenWidth} height="38" fill="var(--gen)" />
-          {/if}
-          {#if panel === 0}
-            <text x={x + 20} y={y + 154} class="result">{fmt(PREFIX)} + {fmt(NEW_PER_ROUND)} = {fmt(PREFIX + NEW_PER_ROUND)}</text>
-            <text x={x + 20} y={y + 184} class="tiny">{fmt(PREFIX)} {t('cached', '已缓存')} + {fmt(NEW_PER_ROUND)} {t('new', '新增')}</text>
-          {:else}
-            <text x={x + 20} y={y + 154} class="result" opacity={phase >= 2 ? 1 : 0}>{fmt(PREFIX)} + {FIRST_FULL_ROUND} × {fmt(NEW_PER_ROUND)}</text>
-            <text x={x + 20} y={y + 184} class="result" opacity={phase >= 2 ? 1 : 0}>= {fmt(WINDOW)}</text>
-            <text x={x + 20} y={y + 214} class="tiny" opacity={phase >= 2 ? 1 : 0}>{fmt(WINDOW - NEW_PER_ROUND)} {t('cached', '已缓存')} + {fmt(NEW_PER_ROUND)} {t('new', '新增')}</text>
-          {/if}
-          <text x={x + 20} y={y + 250} class="small strong" opacity={panel === 0 || phase >= 2 ? 1 : 0}>prefill = {fmt(NEW_PER_ROUND)} {t('new tokens only', '只算新 token')}</text>
-        {/each}
-        <text x={W / 2} y={phone ? 755 : 535} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('The next 3,000 would make 387,000. What gets dropped?', '再来 3,000 就变成 387,000。该删掉什么？')}</text>
+        {#if phone}
+          <text x="200" y="30" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached', '缓存')} <tspan fill="var(--gen)">■</tspan> {t('new', '新增')}</text>
+          <text x="18" y="50" class="label">{t('window = prompt capacity · 384,000', 'window = prompt 容量 · 384,000')}</text>
+          <text x="18" y="66" class="small">24,000 = {t('system prompt + tool guide', 'system prompt + 工具指南')}</text>
+          <text x="18" y="82" class="small">{t('prefix reuse = read old KV', 'prefix reuse = 读旧 KV')}</text>
+          <text x="18" y="98" class="small">{t('prefill = KV for uncached tokens', 'prefill = 给未缓存 token 算 KV')}</text>
+          <text x="18" y="120" class="tiny strong">{t('ROUND 1', '第 1 轮')} · 24,000 + 3,000 = 27,000</text>
+          <rect x="38" y="128" width={roundOneCachedWidth + newTokenWidth} height="10" rx="3" fill="var(--bg)" stroke="var(--line)" />
+          <rect data-cached-bar="0" x="38" y="128" width={roundOneCachedWidth} height="10" rx="3" fill="var(--accent)" />
+          <rect data-new-tail="0" x={38 + roundOneCachedWidth} y="128" width={newTokenWidth} height="10" fill="var(--gen)" />
+          <text x="18" y="148" class="tiny">24,000 {t('cached', '缓存')} + 3,000 {t('new', '新增')} · prefill = 3,000</text>
+          <g opacity={phase >= 1 ? 1 : 0}>
+            <text x="18" y="170" class="tiny strong">{t('ROUND 120', '第 120 轮')} · 24,000 + 120 × 3,000 = 384,000</text>
+            <rect x="38" y="178" width={barMax} height="10" rx="3" fill="var(--bg)" stroke="var(--line)" />
+          </g>
+          <rect data-cached-bar="1" x="38" y="178" width={phase >= 1 ? fullCachedWidth : 0} height="10" rx="3" fill="var(--accent)" />
+          {#if phase >= 1}<rect data-new-tail="1" x={38 + fullCachedWidth} y="178" width={newTokenWidth} height="10" fill="var(--gen)" />{/if}
+          <text x="18" y="198" class="tiny" opacity={phase >= 2 ? 1 : 0}>381,000 {t('cached', '缓存')} + 3,000 {t('new', '新增')} · prefill = 3,000</text>
+          <text x="18" y="220" class="tiny strong" opacity={phase >= 3 ? 1 : 0}>{t('Next: 387,000 > window · what gets dropped?', '387,000 > window · 该删什么？')}</text>
+        {:else}
+          <text x="30" y="58" class="label">{t('window = prompt capacity · 384,000 tokens in this constructed example', 'window = prompt 容量 · 本构造例为 384,000 个 token')}</text>
+          <text x="30" y="86" class="small">24,000 = {t('system prompt + tool guide', 'system prompt + 工具指南')} · {t('prefix reuse = read old KV', 'prefix reuse = 直接读旧 KV')}</text>
+          <text x="30" y="110" class="small">{t('prefill = compute KV for tokens that are not cached', 'prefill = 给没有缓存的 token 计算 KV')}</text>
+          <text x="30" y="138" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached prompt KV', '已缓存 prompt KV')} <tspan fill="var(--gen)">■</tspan> {t('new tail', '新尾部')}</text>
+          {#each [0, 1] as panel}
+            {@const x = 30 + panel * 345}
+            {@const y = 165}
+            {@const barX = x + 20}
+            {@const cachedWidth = panel === 0 ? roundOneCachedWidth : fullCachedWidth}
+            <rect {x} {y} width="315" height="320" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x={x + 157.5} y={y + 32} text-anchor="middle" class="small strong">{panel === 0 ? t('ROUND 1 · NONZERO PREFIX', '第 1 轮 · 已有前缀') : t('ROUND 120 · WINDOW FULL', '第 120 轮 · 窗口装满')}</text>
+            <text x={x + 20} y={y + 68} class="tiny">{t('prompt length · one shared scale', 'prompt 长度 · 同一比例')}</text>
+            <rect x={barX} y={y + 88} width={panel === 0 ? cachedWidth + newTokenWidth : barMax} height="38" rx="4" fill="var(--bg)" stroke="var(--line)" />
+            <rect data-cached-bar={panel} x={barX} y={y + 88} width={panel === 0 || phase >= 1 ? cachedWidth : 0} height="38" rx="4" fill="var(--accent)" />
+            {#if panel === 0 || phase >= 1}
+              <rect data-new-tail={panel} x={barX + cachedWidth} y={y + 88} width={newTokenWidth} height="38" fill="var(--gen)" />
+            {/if}
+            {#if panel === 0}
+              <text x={x + 20} y={y + 154} class="result">{fmt(PREFIX)} + {fmt(NEW_PER_ROUND)} = {fmt(PREFIX + NEW_PER_ROUND)}</text>
+              <text x={x + 20} y={y + 184} class="tiny">{fmt(PREFIX)} {t('cached', '已缓存')} + {fmt(NEW_PER_ROUND)} {t('new', '新增')}</text>
+            {:else}
+              <text x={x + 20} y={y + 154} class="result" opacity={phase >= 2 ? 1 : 0}>{fmt(PREFIX)} + {FIRST_FULL_ROUND} × {fmt(NEW_PER_ROUND)}</text>
+              <text x={x + 20} y={y + 184} class="result" opacity={phase >= 2 ? 1 : 0}>= {fmt(WINDOW)}</text>
+              <text x={x + 20} y={y + 214} class="tiny" opacity={phase >= 2 ? 1 : 0}>{fmt(WINDOW - NEW_PER_ROUND)} {t('cached', '已缓存')} + {fmt(NEW_PER_ROUND)} {t('new', '新增')}</text>
+            {/if}
+            <text x={x + 20} y={y + 250} class="small strong" opacity={panel === 0 || phase >= 2 ? 1 : 0}>prefill = {fmt(NEW_PER_ROUND)} {t('new tokens only', '只算新 token')}</text>
+          {/each}
+          <text x={W / 2} y="535" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('The next 3,000 would make 387,000. What gets dropped?', '再来 3,000 就变成 387,000。该删掉什么？')}</text>
+        {/if}
       {/if}
 
       {#if step === 2}
