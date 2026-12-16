@@ -8,9 +8,9 @@
 |---|---:|---|---:|---:|---|
 | 1（含 Ch.18→19 接缝） | 12 | 回到 S 创建时，open 把它的发声停顿设为 400 ms；服务器 profile 仍是 200 ms，不用重启。 | 24 | 0 / 0 | GO · 作者材料 |
 
-- 舞台和双语 deep 改为 `before Ch. 18 Step 4's restart`，并明写 Ch.18 的 session 更新在第 2–3 步，第 4 步修改服务器 profile 而不是 S。旧句 `Ch. 18 Step 4 showed later updates` 及中文对应句已删除。Ch.18 的 closing question 改用 `when it is created`，不再提前使用未定义的 `at open`。
+- 舞台、双语 deep 和 MDX 都明确 Ch.18 的 session 更新在第 2–3 步，Ch.19 回到第 4 步重启之前，第 4 步修改服务器 profile 而不是 S。旧句 `Ch. 18 Step 4 showed later updates`、MDX 的 `before that chapter's later updates` 及中文对应句已删除。Ch.18 的 closing question 改用 `when it is created`，不再提前使用未定义的 `at open`。
 - `.bot/out/omni156-seam-report.json`：**8 entries、failures=[]**。探针现在要求正确的 restart 指代、拒绝旧句，并逐步测量两边 drawer 的焦点、`.deep-body` 和 document overflow；英中桌面与 360／390／430 px 的两项 overflow 均为 **0**。
-- build **137 页**；Ch.19 transcript 双跑同 SHA-256 `e50fda8c0bc1929910d07e1bc13b25aedc8a6b2543c0c670f6dc800b651aee7d`，Ch.18 为 `00ef8157615b35a89e8aff02ba9b36a759e3884111ba0094327e63902525dff2`；两章 readability、deep-check、zh-check、英中三宽 mobile 全过。`.bot/out/omni19-audit/report-s1.json` 保持 **42 stage states＋8 deep states、failures=[]**。最终两章恢复 `ready:false`。
+- build **137 页**；Ch.19 transcript 双跑同 SHA-256 `8ccbb0b61598f3bf71e8c712a2172da2b7fc9db4ce062c9605e8c4f81952462f`，Ch.18 为 `00ef8157615b35a89e8aff02ba9b36a759e3884111ba0094327e63902525dff2`；两章 readability、deep-check、zh-check、英中三宽 mobile 全过。`.bot/out/omni19-audit/report-s1.json` 保持 **42 stage states＋8 deep states、failures=[]**。最终两章恢复 `ready:false`。
 - 真实儿童冷读、PNG 目检、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。
 
 ## 2026-12-16 作者 scoped 复审 · Omni-156 Step 1 与 Ch.18→19 接缝

@@ -1,3 +1,5 @@
+// Chapter-link assertions need Ch.18 and Ch.19 temporarily set to ready:true so omniNeighbors exposes both links.
+// Restore both entries to ready:false after the scoped checks; stage and drawer assertions do not depend on that flag.
 import { writeFileSync } from 'node:fs';
 import { launch } from '../../scripts/lib/browser.mjs';
 

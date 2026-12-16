@@ -1,3 +1,10 @@
+## lane k1 · 2026-12-16 · Omni-156 MDX 与 seam 复现说明跟进
+
+- **范围**：HEAD＝`b5c51427`，工作树干净。按协调反馈只改 Ch.19 的双语 MDX、生成 transcript、评分卡、seam 注释和本报告；Omni-155 的 `ddad4c15 a9968054` 未动，Omni-156 保持开放。
+- **MDX 指代**：双语正文现在明写 Ch.18 第 2–3 步更新构造 session S，本章回到第 4 步重启之前的 S 创建时，第 4 步修改服务器 profile 而不是 S。删除 `before that chapter's later updates` 和 `也就是那章后续更新之前`。Ch.19 transcript 临时 `ready:true` 双跑后恢复 `ready:false`，SHA-256 均为 `8ccbb0b61598f3bf71e8c712a2172da2b7fc9db4ce062c9605e8c4f81952462f`，4 steps、0 flags。
+- **复现说明**：`.bot/out/omni156-seam.mjs` 文件头现在写明章间链接断言需要 Ch.18／19 临时 `ready:true`，检查后恢复 `ready:false`；舞台和 drawer 断言不依赖该标记。上一轮已验证该脚本在正确前提下为 **8 entries、failures=[]**，本轮未把 shipped `ready:false` 的缺链接结果冒充通过。
+- **分数与边界**：两步作者材料仍为 **12/12、24/24、0＋0 洞**，协调尚未关闭 Omni-156。真实儿童冷读和 PNG 目检未运行；本轮只重生成文本并复核 diff，不声称新的视觉或通过。4969 server 在本轮所有单元收尾时关闭。
+
 ## lane k1 · 2026-12-16 22:25 · Omni-156 跟进：修正 Step 4 指代与 closing question
 
 - **范围**：HEAD＝`a265360b`，工作树干净。按协调反馈只修 Ch.18 Step 4→Ch.19 Step 1 的引用、时间和措辞，不改其他步、其他书或 `.bot/memory/`。Omni-156 保持开放，下一合格 P1 为 Omni-157。
