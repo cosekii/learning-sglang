@@ -1,3 +1,19 @@
+## lane k1 · 2026-12-16 22:10 · Omni-156 Ch.18 Step 4→Ch.19 Step 1：重启与 open 覆盖的交棒
+
+- **起点与范围**：HEAD＝`187afd56`，工作树干净。k1 的 `ddad4c15 a9968054` 仍是 Omni-155 未审材料，保持原样；按 direction 取下一合格开放 P1 **Omni-156**。只改 Ch.18 Step 4、Ch.19 Step 1 及章间接缝、双语 deep／出处、生成 transcript、定向审计、两份评分卡和本报告，不改其他步、其他书或 `.bot/memory/`。类型为「修旧」。Omni-156 保持开放，下一合格 P1 为 Omni-157，未处理 P2。
+- **同一 S 与时间顺序**：Ch.18 Step 4 把第 1–3 步的构造 session 命名为 S，保留 `max_sessions 16→32` 必须重启的机制，末相追问 S 在 open 时能不用重启覆盖什么。Ch.19 Step 1 明写回到 S 创建时，早于 Ch.18 后续更新；open 前没有 200 ms 的 S 记录，`params.nodes.tts.sentence_pause_ms=400` 直接创建 400 ms 的 S，launch profile 保持 200 ms。节点选项不用重启，profile 修改仍到下一次服务器运行才生效；没有把 `max_sessions` 画成可按 session 覆盖。
+- **手机接缝**：实际章间按钮出现后，英文手机 controls 曾越过 844 px。两章手机章链接收紧到 32%，Ch.18 末相压缩为 310 units，并保留全部设置地图、问题与脚注。中文 recap 改为 `16 → 重启 → 同时 32 个 session`，recap／问题／脚注分别位于 y=270／284／300。最终英中三宽均无文字碰撞或首屏越界。
+- **独立冷审整改**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 **NO-GO**：Ch.18 Step 4 **11/12、22/24**，指出中文 recap 未翻译和末相文字相碰；Ch.19 Step 1 已为 **12/12、24/24**。逐项修复后，同一 reviewer 终审 **GO**：两步各 **12/12、24/24、0 内容洞、0 最终显示洞**。R1 为「改服务器上限要重启；回到 S 创建时，只改它的发声停顿不用重启，200 ms 变成 400 ms。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/omni156-seam-report.json` 为 **8 entries、failures=[]**，覆盖英中 × 1440／360／390／430，核对实际章间链接、双语 deep `Next`、S 的身份与时间顺序、所有可见 SVG 文本碰撞、文档横溢和 controls 首屏底边。`.bot/out/omni19-audit/report-s1.json` 为 **10 stage entries、42 stage states（含 2 reduced）＋8 deep states，M=1／S=0／F=0／X=0，failures=[]**；桌面／手机最小 SVG 字 **11.000004／10.999994 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- **硬门**：build **137 页**；Ch.18 transcript 连跑同 SHA-256 `9ccbf7f9831a22c10f8e3ba6e616d0c7d40d5091903f264e042fb3e10d15eba2`，Ch.19 为 `7d357964358220d5bad834b50ba1e6be9c6cfa3968f758a314fe778ef36e2a50`，均 **4 steps、0 flags**；两步 readability **0 mechanical problems**；两章 deep-check、zh-check、英文整章及整改步中文 360／390／430 px mobile 全过；`git diff --check` 通过，第 1 本受保护路径零 diff。两章只在 scoped 检查时临时 `ready:true`，最终均恢复 `ready:false`。
+- **图像与环境边界**：代表图 `.bot/out/omni156-final/ch19-s1-zh-390.png`，同目录有 Ch.18／19 英中桌面和中文手机图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实 session／服务器重启／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变。检查使用本树 4969 dev server，轮末关闭。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-156 的 Ch.18 Step 4→Ch.19 Step 1，同一 S 串起 profile 重启与 open 的 400 ms 节点覆盖。
+general reviewer 终审 GO，两步均 12/12、24/24、0＋0 洞，finding 保持开放，下一合格 P1 为 Omni-157。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；42 组舞台、8 组抽屉和 8 组章间状态零失败。
+截图 `.bot/out/omni156-final/ch19-s1-zh-390.png`；PNG 目检和真实儿童冷读未跑。
+两步提交推 `origin/tutorials`；本地页 `http://localhost:4969/learning-sglang/omni/ch/19-session-node-replacement/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-15 20:45 · Omni-155 显示跟进：图例只在有对应记录时出现
 
 - **定点修复**：HEAD＝`a9968054`，工作树干净。Step 10 的「蓝框 = 现在正在变化的记录」改为只在 phase 1–6 显示。phase 0 没有这条图例；phase 7 的决策／汇总框仍保留，但不再被图例称为正在变化的记录。Omni-155 保持开放，不改其他步或 `.bot/memory/`。

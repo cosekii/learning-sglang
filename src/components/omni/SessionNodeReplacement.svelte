@@ -27,8 +27,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps: Step[] = [{
     scene: 'overlay',
-    caption: 'This constructed session asks for more silence between sentences. It opens at 400 ms; the profile keeps 200 ms.',
-    captionZh: '这个构造 session 想要更长的句间静音。它以 400 ms 打开；profile 保持 200 ms。',
+    caption: "Return to session S's open. Its TTS pause overrides the profile's 200 ms with 400 ms; no restart.",
+    captionZh: '回到 S 的 open。TTS 用 400 ms，profile 仍 200 ms，不重启。',
     title: 'One session changes its own pause',
     titleZh: '一个 session 只改自己的停顿',
     phoneTitle: '400 ms pause',
@@ -109,9 +109,9 @@
       <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
       <text x={phone ? 18 : 30} y={phone ? 16 : 32} class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
       {#if cur.scene === 'overlay'}
-        <text x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'node = conversation part · TTS = speech' : 'node = one conversation component · TTS turns text into speech', phone ? 'node = 对话组件 · TTS = 发声' : 'node = 对话中的一个组件 · TTS 把文字变成声音')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t('pause = silence before a later sentence', '停顿 = 后一句话发声前的静音')}</text>
-        {#if phone}<text x="18" y="70" class="small">{t('ms = 0.001 s · values for this session only', 'ms = 0.001 秒 · 这些值只用于本 session')}</text>{:else}<text x="30" y="97" class="small">{t('ms = 0.001 s · session-only values leave the launch profile unchanged', 'ms = 0.001 秒 · 本 session 的值不改变启动 profile')}</text>{/if}
+        <text data-session-handoff="ch18-step4-back-to-open" x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'S OPEN · Ch. 18 Step 4 later · TTS = speech' : "BACK TO S'S OPEN · Ch. 18 Step 4 showed later updates · TTS makes speech", phone ? 'S open · Ch. 18 Step 4 在后 · TTS 发声' : '回到 S 的 open · Ch. 18 Step 4 是后续更新 · TTS 把文字变成声音')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t(phone ? 'node = part · pause = silence between sentences' : 'node = one conversation component · pause = silence before a later sentence', phone ? 'node = 组件 · 停顿 = 两句之间的静音' : 'node = 对话中的一个组件 · 停顿 = 后一句话发声前的静音')}</text>
+        {#if phone}<text x="18" y="70" class="small">{t('ms=0.001 s · node no restart · profile restart', 'ms=0.001 秒 · 节点不重启 · profile 重启')}</text>{:else}<text x="30" y="97" class="small">{t('ms = 0.001 s · node option = this session, no restart · profile edit = next server run', 'ms = 0.001 秒 · 节点选项只用于本 session，不重启 · profile 修改到下次运行')}</text>{/if}
       {:else if cur.scene === 'configure'}
         <text x={phone ? 18 : 30} y={phone ? 38 : 57} class="small">{t(phone ? 'pending = later · active = in use' : 'pending = saved for later · active = used by reply A now', phone ? 'pending = 以后用 · active = 正在用' : 'pending = 先存下 · active = 回答 A 正在使用')}</text>
         <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t('configure = ask to change this node’s settings', 'configure = 请求修改这个节点的设置')}</text>
@@ -168,7 +168,7 @@
           <text x="48" y="467" class="tag">{t('the client asks for twice the profile’s sentence pause', '客户端请求两倍的 profile 句间停顿')}</text>
         </g>
         <path data-node-overlay={phase >= 2 ? 'applied' : 'waiting'} d="M 555 390 V 365" fill="none" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width="3" opacity={phase >= 1 ? 1 : 0} style="transition: stroke 300ms" />
-        <text data-node-recap={phase >= 4} x="360" y="510" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>profile {NODE_PROFILE_PAUSE_MS} · open sets {NODE_OPEN_PAUSE_MS} → session {NODE_OPEN_PAUSE_MS} · {NODE_OPEN_PAUSE_MS} ÷ {NODE_PROFILE_PAUSE_MS} = {NODE_OPEN_PAUSE_OVER_PROFILE}</text>
+        <text data-node-recap={phase >= 4} x="360" y="510" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>profile {NODE_PROFILE_PAUSE_MS} · open sets {NODE_OPEN_PAUSE_MS} → session {NODE_OPEN_PAUSE_MS}, {t('no restart', '不重启')} · {NODE_OPEN_PAUSE_MS} ÷ {NODE_PROFILE_PAUSE_MS} = {NODE_OPEN_PAUSE_OVER_PROFILE}</text>
         <text x="360" y="544" text-anchor="middle" class="footnote">{t('Vivian launch.yaml gives 200 ms; 400 ms is a constructed open parameter.', 'Vivian launch.yaml 给出 200 ms；400 ms 是构造的 open 参数。')}</text>
         <text x="360" y="560" text-anchor="middle" class="footnote">{t('Source-derived state change; no server or model was run.', '按源码推演状态变化；没有运行服务器或模型。')}</text>
       {:else}
@@ -189,7 +189,7 @@
           <text x="30" y="243" class="code">sentence_pause_ms={NODE_OPEN_PAUSE_MS}</text>
           <text x="30" y="259" class="tag">{t('only this session · no restart', '只改这个 session · 没有重启')}</text>
         </g>
-        <text data-node-recap={phase >= 4} x="150" y="280" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{NODE_PROFILE_PAUSE_MS}→{NODE_OPEN_PAUSE_MS} · {NODE_OPEN_PAUSE_MS} ÷ {NODE_PROFILE_PAUSE_MS} = {NODE_OPEN_PAUSE_OVER_PROFILE}</text>
+        <text data-node-recap={phase >= 4} x="150" y="280" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{NODE_PROFILE_PAUSE_MS}→{NODE_OPEN_PAUSE_MS} · {t('no restart', '不重启')} · {NODE_OPEN_PAUSE_MS} ÷ {NODE_PROFILE_PAUSE_MS} = {NODE_OPEN_PAUSE_OVER_PROFILE}</text>
         <text x="150" y="300" text-anchor="middle" class="footnote">{t('200=profile · 400=constructed · no run', '200=profile · 400=构造 · 未运行')}</text>
       {/if}
       {:else if cur.scene === 'configure'}
@@ -438,6 +438,6 @@
     .code { font-size: 11px; }
     .tag { font-size: 11px; }
     .footnote { font-size: 11px; }
-    :global(.controls .buttons .chapter) { max-width: 50%; }
+    :global(.controls .buttons .chapter) { max-width: 32%; }
   }
 </style>

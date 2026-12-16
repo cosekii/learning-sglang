@@ -81,6 +81,12 @@ const stateExpression = `(() => {
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
     overflow, overlaps, footnoteCollisions, undefinedVars, firstFill,
+    handoff: value('[data-session-handoff]', 'data-session-handoff'),
+    openPatch: value('[data-node-open-patch]', 'data-node-open-patch'),
+    overlay: value('[data-node-overlay]', 'data-node-overlay'),
+    activePause: value('[data-node-active-pause]', 'data-node-active-pause'),
+    profilePause: value('[data-node-profile-pause]', 'data-node-profile-pause'),
+    nodeRecap: value('[data-node-recap]', 'data-node-recap'),
     request: value('[data-node-configure-request]', 'data-node-configure-request'),
     active: value('[data-node-active-config]', 'data-node-active-config'),
     pending: value('[data-node-pending-config]', 'data-node-pending-config'),
@@ -132,7 +138,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        signatures.add([state.request, state.active, state.pending, state.configured, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation, state.adoptOperation, state.sessionLanguage, state.languageState, state.sentenceLanguage].join('|'));
+        signatures.add([state.handoff, state.openPatch, state.overlay, state.activePause, state.profilePause, state.nodeRecap, state.request, state.active, state.pending, state.configured, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation, state.adoptOperation, state.sessionLanguage, state.languageState, state.sentenceLanguage].join('|'));
         if (state.counter !== counterText) fail(scope, `counter ${state.counter}, expected ${counterText}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
@@ -143,7 +149,15 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
-        if (STEP === 4) {
+        if (STEP === 1) {
+          const expectedOpenPatch = reduced || state.phase >= 1 ? 'shown' : 'hidden';
+          const expectedOverlay = reduced || state.phase >= 2 ? 'applied' : 'waiting';
+          const expectedActivePause = reduced || state.phase >= 3 ? '400' : 'not-created';
+          const expectedRecap = reduced || state.phase >= 4 ? 'true' : 'false';
+          if (state.handoff !== 'ch18-step4-back-to-open' || state.openPatch !== expectedOpenPatch || state.overlay !== expectedOverlay || state.activePause !== expectedActivePause || state.profilePause !== '200' || state.nodeRecap !== expectedRecap) {
+            fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ handoff: state.handoff, openPatch: state.openPatch, overlay: state.overlay, activePause: state.activePause, profilePause: state.profilePause, recap: state.nodeRecap })}`);
+          }
+        } else if (STEP === 4) {
           const expectedOperation = reduced ? 'recap' : ['before', 'copying', 'copied', 'started', 'used', 'recap'][state.phase];
           const expectedSessionLanguage = reduced || state.phase >= 2 ? 'Chinese' : 'None';
           const expectedLanguageState = reduced ? 'recap' : ['before', 'copying', 'copied', 'started', 'used', 'recap'][state.phase];
@@ -170,11 +184,13 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
             fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.request, active: state.active, pending: state.pending, configured: state.configured, reply: state.reply })}`);
           }
         }
-        const finalRequired = STEP === 4
-          ? (lang === 'zh' ? ['中文', 'session_language', '600 ms', '复制', 'profile 200', 'open 400', 'pending 600', 'active 600'] : ['Chinese', 'session_language', '600 ms', 'copied', 'profile 200', 'open 400', 'pending 600', 'active 600'])
-          : STEP === 3
-            ? (lang === 'zh' ? ['400 ms', '600 ms', '复制', '取消', '关闭旧节点', '启动新节点', 'pending'] : ['400 ms', '600 ms', 'copy', 'cancel', 'close old', 'start new', 'pending'])
-            : ['400 ms', '600 ms', '200 ms', 'configured', 'pending'];
+        const finalRequired = STEP === 1
+          ? (lang === 'zh' ? ['400 ms', '200 ms', '不重启', 'Ch. 18 Step 4', 'params.nodes.tts', 'profile'] : ['400 ms', '200 ms', 'no restart', 'Ch. 18 Step 4', 'params.nodes.tts', 'profile'])
+          : STEP === 4
+            ? (lang === 'zh' ? ['中文', 'session_language', '600 ms', '复制', 'profile 200', 'open 400', 'pending 600', 'active 600'] : ['Chinese', 'session_language', '600 ms', 'copied', 'profile 200', 'open 400', 'pending 600', 'active 600'])
+            : STEP === 3
+              ? (lang === 'zh' ? ['400 ms', '600 ms', '复制', '取消', '关闭旧节点', '启动新节点', 'pending'] : ['400 ms', '600 ms', 'copy', 'cancel', 'close old', 'start new', 'pending'])
+              : ['400 ms', '600 ms', '200 ms', 'configured', 'pending'];
         if (state.phase === FINAL_PHASE) for (const required of finalRequired) {
           if (!state.visibleText.toLowerCase().includes(required.toLowerCase())) fail(scope, `final missing ${required}`);
         }
@@ -276,7 +292,7 @@ try {
     { lang: 'en', width: 1440, height: 900, entry: 'direct', reduced: true },
     { lang: 'zh', width: 390, height: 844, entry: 'direct', reduced: true },
   ];
-  for (const config of configs) await stageEntry(config.lang, config.width, config.height, config.entry, !!config.reduced);
+  for (const config of configs.filter((config) => STEP !== 1 || config.entry !== 'previous')) await stageEntry(config.lang, config.width, config.height, config.entry, !!config.reduced);
   for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
 } finally {
   await browser.close();

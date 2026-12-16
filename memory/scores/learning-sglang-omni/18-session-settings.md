@@ -1,5 +1,18 @@
 # 第 18 章评分卡 · Change a live session
 
+## 2026-12-16 作者 scoped 复审 · Omni-156 Step 4 与 Ch.18→19 接缝
+
+**作者材料，Omni-156 保持开放，不转成协调 verdict。** general reviewer 初审为 Ch.18 Step 4 **11/12、22/24**，指出中文手机 recap 未翻译和末相文字相碰；修复后，同一 reviewer 终审 **GO**。两步均为易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 4（含 Ch.18→19 接缝） | 12 | 改服务器上限要重启；回到 S 创建时，只改它的发声停顿不用重启，200 ms 变成 400 ms。 | 24 | 0 / 0 | GO · 作者材料 |
+
+- Step 4 把第 1–3 步的构造 session 命名为 S，保留 `max_sessions 16→32` 需要重启的机制，末相追问 S 在 open 时能不用重启覆盖什么。Ch.19 Step 1 回到 S 创建时，而不是改写后续记录，用 `params.nodes.tts.sentence_pause_ms=400` 回答；profile 保持 200 ms，只有这个 session 的 TTS 停顿变为 400 ms。
+- `.bot/out/omni156-seam-report.json`：**8 entries、failures=[]**，覆盖英中 × 1440／360／390／430。探针核对实际 Ch.18 下一章链接、Ch.19 上一章链接、双语 deep `Next`、S 的身份与时间顺序、全部可见 SVG 文本碰撞、文档横溢和 controls 首屏底边。
+- build **137 页**；Ch.18 transcript 双跑同 SHA-256 `9ccbf7f9831a22c10f8e3ba6e616d0c7d40d5091903f264e042fb3e10d15eba2`，Ch.19 为 `7d357964358220d5bad834b50ba1e6be9c6cfa3968f758a314fe778ef36e2a50`；两章 readability、deep-check、zh-check、英中三宽 mobile 均通过。两章仅在 scoped 检查时临时 `ready:true`，最终均恢复 `ready:false`。
+- pstack-reviewer 因配置模型不存在未运行，改用 general reviewer。真实儿童冷读、PNG 目检、真实 realtime session／服务器重启／模型／GPU、辅助技术和全站回归未运行。
+
 ## 2026-12-15 协调固定复审 `e73bd35d` · Omni-145 Step 1 与 Ch.17→18 接缝
 
 **Step 1 与 Ch.17→18 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 中间相显示洞。Omni-145 的内容交棒关闭；手机 phase 0 的设置说明与 A 卡边框相交另记 Omni-163（P2）。不扩其他步或全章。**

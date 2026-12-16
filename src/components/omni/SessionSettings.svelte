@@ -106,7 +106,7 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'scopes' ? 292 : 330) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
+  const H = $derived(phone ? (cur.scene === 'scopes' ? 292 : cur.scene === 'restart' ? 310 : 330) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
   const stroke = (at: number) => phase === at ? 'var(--fg)' : 'var(--line)';
   const width = (at: number) => phase === at ? 3 : 1;
 </script>
@@ -347,11 +347,10 @@
         <text x="28" y="212" class="tag">{SETTINGS_UNIT_MS} ms input · {SETTINGS_MAX_OUTPUT_LEAD_MS} ms lead</text>
         <text x="28" y="228" class="tag">{t('other launch settings · unchanged', '其他启动设置 · 不变')}</text>
         <text x="28" y="242" class="small">prompt: instructions</text>
-        <text x="28" y="256" class="small">reply: sampling</text>
-        <text x="28" y="270" class="small">server run: profile limits</text>
-        <text data-restart-recap={phase >= 5} x="150" y="280" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{SETTINGS_INITIAL_MAX_SESSIONS} → restart → {SETTINGS_UPDATED_MAX_SESSIONS} at once</text>
-        <text data-next-chapter-question={phase >= 5 ? 'shown' : 'hidden'} x="150" y="296" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('What can S override at open without restart?', 'S 在 open 时能不用重启覆盖什么？')}</text>
-        <text x="150" y="320" text-anchor="middle" class="footnote">{t('defaults 16 · 200 ms · 1,000 ms · 32 = guide override', '默认值 16 · 200 ms · 1,000 ms · 32 = 文档覆盖例')}</text>
+        <text x="28" y="256" class="small">reply: sampling · server run: profile limits</text>
+        <text data-restart-recap={phase >= 5} x="150" y="270" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t(`${SETTINGS_INITIAL_MAX_SESSIONS} → restart → ${SETTINGS_UPDATED_MAX_SESSIONS} at once`, `${SETTINGS_INITIAL_MAX_SESSIONS} → 重启 → 同时 ${SETTINGS_UPDATED_MAX_SESSIONS} 个 session`)}</text>
+        <text data-next-chapter-question={phase >= 5 ? 'shown' : 'hidden'} x="150" y="284" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('What can S override at open without restart?', 'S 在 open 时能不用重启覆盖什么？')}</text>
+        <text x="150" y="300" text-anchor="middle" class="footnote">{t('defaults 16 · 200 ms · 1,000 ms · 32 = guide override', '默认值 16 · 200 ms · 1,000 ms · 32 = 文档覆盖例')}</text>
       {/if}
     </svg>
   </div>
@@ -374,6 +373,6 @@
     .code { font-size: 11px; }
     .tag { font-size: 11px; }
     .footnote { font-size: 11px; }
-    :global(.controls .buttons .chapter) { max-width: 50%; }
+    :global(.controls .buttons .chapter) { max-width: 32%; }
   }
 </style>

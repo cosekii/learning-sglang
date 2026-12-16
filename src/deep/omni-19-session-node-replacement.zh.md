@@ -1,15 +1,15 @@
 ## 第 1 步 · 一个 session 只改自己的停顿
 
-> **一句话：** 构造听者需要在两句话之间听出间隔，因此 session S 创建时就是 400 ms；启动 profile 保持 200 ms。
+> **一句话：** 回到 session S 创建时：TTS 停顿在 open 时就是 400 ms，启动 profile 保持 200 ms，不需要重启。
 
 ### 图上是什么
 
-- 左卡是公开的 Vivian 启动 profile。node 是对话中的一个组件，TTS 节点把回答文字变成声音。
+- 舞台回到 S 创建时，也就是 Ch. 18 Step 4 的后续更新之前。左卡是公开的 Vivian 启动 profile。node 是对话中的一个组件，TTS 节点把回答文字变成声音。
 - `sentence_pause_ms` 是之后每句话发声前配置的静音。`ms` 表示毫秒，即千分之一秒。profile 把这段停顿设为 200 ms。
-- 右卡起初是 `SESSION S · NOT OPEN YET`。此前不存在一条 200 ms 的 session 记录，因为 session 在 `open` 前还不存在。
-- `/v1/session` 的 open 参数请求 `params.nodes.tts.sentence_pause_ms=400`。这些值只属于 session S，不修改启动 profile。构造听者需要在两句话之间听出明显间隔，因此用 400 ms 让这段间隔容易看清。
+- 右卡起初是 `SESSION S · NOT OPEN YET`。在这个较早时点，不存在一条 200 ms 的 session 记录，因为 S 在 `open` 前还不存在。这里不是改写 Ch. 18 的后续更新，而是解释 S 最初怎样创建。
+- `/v1/session` 的 open 参数请求 `params.nodes.tts.sentence_pause_ms=400`。这些值只属于 session S，不修改启动 profile，所以这个节点选项不需要重启。服务器 profile 的修改仍到下一次服务器运行才生效。构造听者需要在两句话之间听出明显间隔，因此用 400 ms 让这段间隔容易看清。
 - 箭头表示 session 创建。新记录出现时已经带上 400 ms。随后两张卡一起留在台上：profile 是 200，session S 是 400，服务器继续运行。
-- 末相是 `profile 200 · open sets 400 → session 400 · 400 ÷ 200 = 2`。除法比较停顿长度，`open sets` 表示 open 设定新值，不把两个数字相加。
+- 末相是 `profile 200 · open sets 400 → session 400，不重启 · 400 ÷ 200 = 2`。除法比较停顿长度，`open sets` 表示 open 设定新值，不把两个数字相加。
 
 ### 公式
 
