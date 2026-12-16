@@ -41,8 +41,8 @@
     caption: 'An app may use 60% of the Mac memory, minus what other apps hold. If it is short, it drops its own unused models first.',
     captionZh: '一个应用最多用 Mac 内存的 60%，再减去别的应用占的。还不够时，先卸掉自己没在用的模型。',
   }, {
-    caption: 'Two apps paste through one clipboard. Each says "I am pasting"; the other waits up to 500 ms, then pastes anyway.',
-    captionZh: '两个应用共用一个剪贴板。每个都说「我正在粘贴」，另一个最多等 500 毫秒，然后照样粘。',
+    caption: 'Two apps share one clipboard; each says "I am pasting". How does a script read the history?',
+    captionZh: '两个应用共用一个剪贴板；每个都说「我正在粘贴」。脚本怎样读历史？',
   }];
 
   const ariaLabels = [{
@@ -415,7 +415,7 @@
         {/if}
       {:else if step === 4}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('ONE CLIPBOARD, TWO APPS', '一个剪贴板，两个应用')}</text>
-        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t(`wait for the other paste, at most ${VOXT_FAMILY_PASTE_WAIT_MS} ms`, `等别人粘完，最多 ${VOXT_FAMILY_PASTE_WAIT_MS} 毫秒`)}</text>
+        <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('How does a script read the history?', '脚本怎样读历史？')}</text>
         {#if phone}
           <rect x="15" y="66" width="270" height="120" rx="9" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
           <text x="28" y="90" class="label">{t('VOXT runtime', 'VOXT 运行时')}</text>

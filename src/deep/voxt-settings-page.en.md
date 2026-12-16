@@ -138,4 +138,4 @@ The rollback paths are in `Voxt/docs/settings.md:53-56`: copy the backup back (q
 
 ### Next
 
-The book ends here. This is the last ready chapter, so it leaves no question for another chapter.
+The page and its keys are in place. Chapter 30 Step 1 starts behind the app with the helper program it launches: one small process that owns the microphone and keyboard, talking in one JSON line per request or answer.

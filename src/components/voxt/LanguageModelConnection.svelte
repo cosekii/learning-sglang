@@ -39,8 +39,8 @@
     caption: 'A server can reject one field with code 400. Voxt drops the rejected field and sends again, at most three rounds.',
     captionZh: '服务器可以用 400 拒绝一个字段。Voxt 去掉被拒的字段再发一次，最多三轮。',
   }, {
-    caption: 'The reply arrives as a stream of small data events. A [DONE] or finish reason ends it; a cut stream after text is not retried.',
-    captionZh: '回复是一串小的 data 事件流。[DONE] 或结束原因都能结束它；发过文字后断掉就不重试。',
+    caption: 'The reply arrives as a stream; a [DONE] or finish reason ends it. With the connection ready, how do the three tasks build their requests?',
+    captionZh: '回复是一串 data 事件流；[DONE] 或结束原因都能结束它。连接准备好后，三种任务怎样组成各自的请求？',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: the empty service box appears first, then the text card Good morning arrives, then the model-name card demo-model, then the masked API key card, and finally arrows draw all three into the one configured service with the count one plus one plus one equals three.',
@@ -414,7 +414,7 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed exchange · a retry happens before the reply.', '构造的往返 · 重发发生在收到回复之前。')}</text>
       {:else if step === 7}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('THE REPLY ARRIVES AS A STREAM', '回复以事件流到达')}</text>
-        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('each row adds a piece of the text', '每行加一小段文字')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('How do the three tasks build their requests?', '三种任务怎样组成各自的请求？')}</text>
 
         <text x={phone ? 20 : 30} y={phone ? 84 : 84} class="label">{t('EVENTS FROM THE SERVICE', '来自服务的事件')}</text>
         {#each [

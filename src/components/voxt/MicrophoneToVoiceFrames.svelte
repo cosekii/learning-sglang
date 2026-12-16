@@ -65,8 +65,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const u = (n: number) => String(n).replace('-', '−');
   const steps = [{
-    caption: 'The same sound arrives twice, once per channel. The helper averages the two rows into one.',
-    captionZh: '同一个声音，麦克风按两个声道各送一行。helper 把两行平均成一行。',
+    caption: 'Continuous sound arrives as rows of numbers, one per channel. The helper averages the two rows into one.',
+    captionZh: '连续的声音变成一行行数字，每个声道一行。helper 把两行平均成一行。',
   }, {
     caption: 'A second example uses a 44,100-a-second mic. It computes 16,000 numbers a second; sound, speed, and length stay the same.',
     captionZh: '第二个例子用一台每秒 44,100 个的麦克风。它算出每秒 16,000 个数；声音、速度和长度都不变。',

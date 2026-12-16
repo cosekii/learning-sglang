@@ -361,7 +361,7 @@ This step shows the Chat Completions stream. The Responses API streams a differe
 
 ### Next: Chapter 6
 
-The connection now has its destination, body, authorization, a retry for rejected fields, and a way to read the reply. This chapter leaves the inside of `messages` assembled but unexplained. Chapter 6, **The text workshop**, explains the roles, instructions, cleanup inputs and output conventions inside that list.
+The connection now has its destination, body, authorization, a retry for rejected fields, and a way to read the reply. This chapter leaves the inside of `messages` assembled but unexplained. Chapter 6, **The text workshop**, starts with the three tasks a recognized result can enter; Step 2 then fills the `messages` list with stable instructions, this run's input and the output convention.
 
 ### Sources
 

@@ -26,8 +26,8 @@
     caption: 'Microphone permission controls sound, not keys. Without it, recording cannot start.',
     captionZh: '麦克风权限只管声音，不管按键。未开启时，录音不能开始。',
   }, {
-    caption: 'Mac has three more permissions: Speech Recognition, Screen Recording and System Audio. Each is asked only when its feature needs it.',
-    captionZh: 'Mac 还有三项权限：语音识别、屏幕录制和系统声音。每一项只在对应功能用到时才申请。',
+    caption: 'Three more Mac permissions are asked only when a feature needs them. With every door open, how does sound become chunks?',
+    captionZh: 'Mac 另有三项权限，只在对应功能用到时才申请。门都开了，连续的声音怎样变成一块块数据？',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: you tap Right Option, the Swift helper recognizes it, one JSON message box appears and its three fields arrive one row at a time, then the Go app appears idle, and the message switches it to START.',
@@ -213,7 +213,7 @@
         <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{t('Microphone permission = Mac allows sound input', '麦克风权限 = Mac 允许声音进入')}</text>
         <text x={W / 2} y={phone ? 61 : 72} text-anchor="middle" class="subtitle">{t('Accessibility stays on in both panels', '两幅图都保持 Accessibility 开启')}</text>
       {:else}
-        <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{t('A Mac setting each, asked by a helper method', '各自是 Mac 的一项设置，由 helper 方法申请')}</text>
+        <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{t('How does sound become chunks?', '连续的声音怎样变成一块块数据？')}</text>
       {/if}
 
       {#if step === 0}

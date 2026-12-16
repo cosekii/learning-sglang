@@ -108,3 +108,7 @@
 ### 代码里
 
 `readMeetingTabNow` 对在录音的浏览器发 `browser.url`，超时 2 秒。浏览器已经放开麦克风就删掉记录；否则标签读不到或不是会议网页时，记一个 `meetingTabRetry`，延迟先是 1 秒、再 2 秒、然后 5 秒，并安排下一次读（`Voxt/meeting_detect.go:228-251`）。这个浏览器切到前台时，`meetingTabFront` 清掉重试记录，绕过并清零退避（`meeting_detect.go:277-286`）。`releaseUnusedAccessibility` 对离开名单的 pid 把 `AXEnhancedUserInterface` 设成 false，但只有那些在 helper 打开之前读到是关的 pid 才会被记下来；本来就开或读不到的属性不动（`Voxt/helper/Sources/VoxtNewHelper/FrontApps.swift:100-113`）。重试那一问是独立的 `.retry` 认领，和切前台的 `.activation` 分开（`Browser.swift:57-60`）。文档里的边界一样：恢复只能尽力而为，另一个辅助功能客户端可能也持有这棵树，崩溃则收不回来（`Voxt/docs/helper-protocol.md` §4）。地址用于应用规则（域名和路径）和会议检查（只比域名）；不保留，也不发给模型（`helper-protocol.md:132`）。
+
+### 接下来
+
+没有浏览器在录音、开关也关回去以后，读地址就停了。第 28 章第 1 步看用嘴停下的命令：把选好的词说在最后、停一下，录音就像按了停止键一样结束。

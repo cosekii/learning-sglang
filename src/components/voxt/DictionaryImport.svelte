@@ -40,8 +40,8 @@
     caption: 'The command reads the file itself. It sends name and bytes over a local socket; Voxt merges them, then replies counts.',
     captionZh: '命令自己读文件。它把名字和字节通过本机 socket 送过去，Voxt 合并后只回计数。',
   }, {
-    caption: '--dry-run counts only. --json prints one object; exit codes name the four failures.',
-    captionZh: '--dry-run 只数不存。--json 打一个对象；退出码说明四种失败。',
+    caption: '--dry-run counts only; --json prints one object; exit codes name four failures. On a fresh Mac, what does first start set up?',
+    captionZh: '--dry-run 只数不改；--json 打一个对象；退出码说出四种失败。新 Mac 第一次启动会设置什么？',
   }];
 
   const ariaLabels = [{
@@ -396,7 +396,7 @@
 
       {#if step === 4}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('COUNT FIRST, THEN RUN', '先数一数，再真跑')}</text>
-        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('flags change the answer, not the merge', '参数只改回答，不改合并规则')}</text>
+        <text x={W / 2} y={phone ? 44 : 52} text-anchor="middle" class="subtitle">{t('On a fresh Mac, what does first start set up?', '新 Mac 第一次启动会设置什么？')}</text>
 
         {#if phone}
           <rect x="12" y="64" width="276" height="120" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />

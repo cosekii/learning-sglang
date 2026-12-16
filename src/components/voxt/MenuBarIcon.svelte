@@ -27,8 +27,8 @@
     caption: 'The Microphone submenu checks the input a recording would use. Clicking one moves it to the front of the Settings preference list.',
     captionZh: '麦克风子菜单勾出这次录音会用的设备。点一个，就把它移到设置里首选项列表的最前面。',
   }, {
-    caption: 'Closing hides the window while Keep running is on; Open Voxt brings it back. With Keep running off, the close quits.',
-    captionZh: '「关窗后继续运行」开着时，关闭只是隐藏，点「打开 Voxt」能回来。关掉它，关窗就退出。',
+    caption: 'Closing hides the window while Keep running is on; with it off, close quits. What runs behind the hidden window?',
+    captionZh: '「关窗后继续运行」开着时，关闭只是隐藏；关掉它就退出。窗口藏起来以后，背后是谁在跑？',
   }];
   const ariaLabels = [{
     en: `A macOS menu bar holds one microphone. At rest it uses the Idle 36 pixel template PNG; while a session listens or works it swaps to the Recording PNG, the same microphone with a solid dot at its top right. The menu's first item reads Start transcribing while the session is not live, and Stop transcribing while it is. A meeting alone shows the dot while the label still reads Start transcribing: the dot asks whether a session is live or a meeting is active, the label asks only whether the session is live. macOS tints both template images.`,
@@ -294,7 +294,7 @@
         {/if}
       {:else}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('CLOSING THE WINDOW', '关掉窗口')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('hide, or quit', '隐藏，还是退出')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('What runs behind the hidden window?', '窗口藏起来以后，背后是谁在跑？')}</text>
 
         {#if phone}
           {#if phase < 2 || phase >= 3}

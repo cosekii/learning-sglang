@@ -136,4 +136,4 @@ The stable and beta rows are in the channel table at `docs/release.md:138-146`: 
 
 ### Next
 
-That is the whole path: a tag, a folder, a seal, a ticket, a release object, and two automatic channels plus one manual artifact. The update the app performs after it sees a release is Ch. 11 Step 6.
+That is the whole release path: a tag, a folder, a seal, a ticket, a release object, and two automatic channels plus one manual artifact. Chapter 38 Step 1 turns to a different file that arrives on the Mac: a word list merged into the running app by one command, with no retyping.

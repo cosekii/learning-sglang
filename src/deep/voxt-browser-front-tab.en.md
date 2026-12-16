@@ -108,3 +108,7 @@ A browser that records a non-meeting tab still gets re-read. Step 4 shows the sp
 ### In code
 
 `readMeetingTabNow` sends `browser.url` for a browser that records, with a 2 s timeout. If the browser has let go of the microphone it drops the entry; otherwise, when the tab is unreadable or not a meeting page, it sets a `meetingTabRetry` whose delay is 1 s, then 2 s, then 5 s, and schedules the next read (`Voxt/meeting_detect.go:228-251`). `meetingTabFront` clears the retry entry when that browser comes to the front, so the backoff is bypassed and reset (`meeting_detect.go:277-286`). `releaseUnusedAccessibility` sets `AXEnhancedUserInterface` false for a pid that left the list, but only pids whose attribute was read false before the helper enabled it are recorded at all; an already-on or unreadable attribute is left alone (`Voxt/helper/Sources/VoxtNewHelper/FrontApps.swift:100-113`). The retry ask is its own `.retry` claim, separate from activation (`Browser.swift:57-60`). The documented boundary is the same: restoration is best effort, another accessibility client may own the tree, and a crash cannot restore it (`Voxt/docs/helper-protocol.md` §4). The address is used for app rules (host and path) and the meeting check (host only); it is not kept and never sent to a model (`helper-protocol.md:132`).
+
+### Next
+
+The browser reads stop when no browser records and the stored switch goes back off. Chapter 28 Step 1 follows the voice command that stops a recording: say the chosen word last, pause, and the recording stops as if you pressed Stop.

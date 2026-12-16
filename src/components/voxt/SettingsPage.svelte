@@ -38,8 +38,8 @@
     caption: 'Keys stay in the Keychain, not on the page. Four values can follow a shared file until Voxt is told to use its own.',
     captionZh: '钥匙放在钥匙串里，不在设置纸上。四个值可以跟着共享文件，直到 Voxt 改用自己的。',
   }, {
-    caption: 'Restore returns the page and its model setups; Reset or Delete forget them. All three keep keys in the Keychain.',
-    captionZh: '备份恢复整张纸和模型设置；恢复全部或删行会忘掉。三条路都保留钥匙串里的钥匙。',
+    caption: 'Restore returns the page; Reset or Delete forget it, while keys stay in the Keychain. What small program owns the microphone behind the app?',
+    captionZh: '备份恢复整张纸；恢复全部或删行会忘掉，钥匙都在钥匙串。应用背后哪个小程序管着麦克风和键盘？',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: a Settings window with five switches and a Shortcuts row. A second panel shows the same five values as one page, settings:app, and a database row labelled documents points at that page. The same page also holds the transcribe prompt that the zip copies. The point: every switch is a slot on this one page, not a key of its own.',
@@ -566,7 +566,7 @@
         {/if}
       {:else if step === 6}
         <text x={W / 2} y={phone ? 22 : 27} text-anchor="middle" class="title">{t('GETTING THE PAGE BACK', '把这张纸找回来')}</text>
-        <text x={W / 2} y={phone ? 40 : 50} text-anchor="middle" class="subtitle">{t('what each way does to the saved model setups', '每种办法对模型设置做了什么')}</text>
+        <text x={W / 2} y={phone ? 40 : 50} text-anchor="middle" class="subtitle">{t('What small program owns the microphone?', '哪个小程序管着麦克风？')}</text>
         {#if !phone}
           <text x="16" y="66" class="tag">{t('THREE SEPARATE PAGES · ONE ROW EACH; “modelSetups” IS THE COUNT OF SAVED MODEL SETUPS', '三张各自独立的纸 · 每行一张；modelSetups 是保存的模型设置个数')}</text>
           {#if phase >= 0}

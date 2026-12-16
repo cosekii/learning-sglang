@@ -334,7 +334,7 @@ This step leaves out what happens after each door opens. Screen Recording's pict
 
 ### Next
 
-Every permission in this chapter opens a door into the helper. What comes through the sound door is a continuous stream, not one message. The next chapter cuts that stream into frames.
+Every permission in this chapter opens a door into the helper. What comes through the sound door is a continuous stream of values, not one message. Chapter 3 Step 1 receives the same sound as rows of numbers, one per channel, and averages them into one row before cutting the stream into frames.
 
 ### Source
 

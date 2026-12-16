@@ -41,8 +41,8 @@
     caption: 'Files wait in a private draft. Publish makes them public; the check runs after, and withdrawing returns the previous stable.',
     captionZh: '文件先在私有草稿里等着。发布让它公开；之后才跑检查，撤回则退回上一个正式版。',
   }, {
-    caption: 'Stable and beta update in place; nightly is a manual download. Automatic updates never go down.',
-    captionZh: '正式版和 beta 原地更新；nightly 要自己下载。自动更新只往上走。',
+    caption: 'Stable and beta update in place; nightly is a download. Updates never go down; how does a word-list file merge?',
+    captionZh: '正式版和 beta 原地更新；nightly 手动下载，更新从不降级。词表文件怎样并进正在运行的 app？',
   }];
 
   const ariaLabels = [{
@@ -507,7 +507,7 @@
 
       {#if step === 6}
         <text x={W / 2} y={phone ? 16 : 30} text-anchor="middle" class="title">{t('TWO AUTOMATIC, ONE MANUAL', '两个自动，一个手动')}</text>
-        <text x={W / 2} y={phone ? 32 : 52} text-anchor="middle" class="subtitle">{t('stable + beta update; nightly is a download', '正式版 + beta 自动更新；nightly 要下载')}</text>
+        <text x={W / 2} y={phone ? 32 : 52} text-anchor="middle" class="subtitle">{t('How does a word-list file merge into the app?', '词表文件怎样并进正在运行的 app？')}</text>
 
         {#if phone}
           <rect x="12" y="36" width="276" height="28" rx="9" fill="var(--bg)" stroke={phase >= 0 ? 'var(--accent)' : 'var(--line)'} />

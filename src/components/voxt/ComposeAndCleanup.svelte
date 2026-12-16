@@ -11,8 +11,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'Recognition can feed three tasks. Rewrite treats speech as an instruction.',
-    captionZh: '识别结果可以进入三种任务。改写任务把口述当作指令。',
+    caption: 'Recognition can feed three tasks. Each builds its own messages; Rewrite treats speech as an instruction.',
+    captionZh: '识别结果可以进入三种任务。每种各自组装 messages；改写把口述当作指令。',
   }, {
     caption: 'Stable instructions stay in system. This run’s input stays in user.',
     captionZh: '固定说明放进 system。本次输入放进 user。',

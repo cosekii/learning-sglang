@@ -113,4 +113,4 @@ The stage draws Transcribe only. The same session loop serves Translate and Rewr
 
 ### Next
 
-The appendix ends here. Earlier chapters cover where the result goes: Ch. 7 delivers it, and Ch. 9 keeps its history.
+The streaming result and Retry now drop the word; a batch model keeps it. Chapter 29 Step 1 follows what the menu bar shows while a session runs: the microphone icon gains a Recording dot and Start turns into Stop.

@@ -171,4 +171,4 @@ The stage does not draw how the update replaces the bundle, which process notice
 
 ### Next
 
-The appendix ends here. Earlier chapters cover what the helper operates: Ch. 2 the hotkeys and permissions, Ch. 3 the microphone frames, Ch. 10 the file route, Ch. 23 the pill, and Ch. 29 the menu bar icon that shows the app is still running.
+The helper is not restarted until you relaunch the app. Chapter 37 answers the next question: one built and signed app is copied to many Macs, and Step 1 shows how one wrong update address can leave installed apps unable to find the next release.

@@ -29,8 +29,8 @@
     caption: 'Each use of a server is a lease; the first marks it busy. A switch waits for the old one to stop; at 180s the next starts anyway.',
     captionZh: '每次使用服务器都算一次租用；第一次把它标成忙。换模型要等旧的停；满 180 秒就启动下一个。',
   }, {
-    caption: 'After the last use, ten minutes with no use stops the server. While it serves, each heartbeat resets a 15s timer; a 15s gap kills it.',
-    captionZh: '最后一次用完之后，十分钟没人用就停掉服务器。服务时，每次心跳把 15 秒的计时器归零；15 秒没心跳就杀掉它。',
+    caption: 'After 10 min unused it stops; a 15 s silent heartbeat kills it. How do several apps share one model file?',
+    captionZh: '十分钟没人用就停；心跳沉默 15 秒就杀掉。几个应用怎样共用一份模型文件？',
   }];
 
   const ariaLabels = [{
@@ -280,7 +280,7 @@
         {/if}
       {:else if step === 3}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('TWO WAYS A SERVER ENDS', '服务器自己结束的两种方式')}</text>
-        <text x={W / 2} y={phone ? 45 : 56} text-anchor="middle" class="subtitle">{t('run A: unused · run B: a silent reply', '运行 A：没人用 · 运行 B：回答沉默')}</text>
+        <text x={W / 2} y={phone ? 45 : 56} text-anchor="middle" class="subtitle">{t('How do several apps share one model file?', '几个应用怎样共用一份模型文件？')}</text>
         {#if phone}
           <rect data-run="idle" x="15" y="66" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="92" class="label">{t(`RUN A · UNUSED ${VOXT_OMNI_IDLE_TIMEOUT_MIN} MIN`, `运行 A · 没人用 ${VOXT_OMNI_IDLE_TIMEOUT_MIN} 分钟`)}</text>

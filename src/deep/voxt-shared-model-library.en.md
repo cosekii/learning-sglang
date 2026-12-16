@@ -141,4 +141,4 @@ The stage does not draw the family's shortcut-conflict checks, shared language a
 
 ### Next
 
-The appendix ends here. Earlier chapters cover the pieces this shared layer connects: Ch. 9 the history and recording files, Ch. 11 the model files and deletes, Ch. 30 the helper process, and Ch. 31 the speech servers that load the models.
+The shared library and clipboard track ends here. Chapter 33 Step 1 opens the door a script uses to read the history: one local pipe, mode 0600, no network, with the switch off by default and the command exiting 3 without it.

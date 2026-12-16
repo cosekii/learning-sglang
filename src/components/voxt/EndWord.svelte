@@ -23,8 +23,8 @@
     caption: 'The word alone does not stop it. The live text must stay the same for one second.',
     captionZh: '只说一次还不够。实时文字要保持一秒不变，才会停。',
   }, {
-    caption: 'The word and the punctuation before it are dropped from the result and Retry. A batch model has no live text; its setting hides and the word stays.',
-    captionZh: '结束词和它前面的标点会从结果和重试里去掉。停止后才读的模型没有实时文字，设置不显示，词会留着。',
+    caption: 'Streaming text drops the word and the punctuation before it; a batch model keeps it. What icon sits in the menu bar while a session runs?',
+    captionZh: '实时文字去掉结束词和前面的标点；停止后才读的模型留着。录音时菜单栏上是什么图标？',
   }];
   const ariaLabels = [{
     en: 'The picture sets the Transcribe shortcut row End with a word from Off to over. The same recorded line hello world over has two endings: pressing Stop ends the recording, and saying over last then pausing one second also ends it. Both drop the end word, so both results are hello world; only the way you stop differs.',
@@ -277,7 +277,7 @@
         {/if}
       {:else if step === 3}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('OUT OF THE TEXT · LIVE MODELS ONLY', '从文字里去掉 · 只限实时模型')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('result and Retry drop it', '结果和重试都会去掉')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('What icon sits in the menu bar?', '录音时菜单栏上是什么图标？')}</text>
         {#if !phone}
           <rect x="20" y="84" width="330" height="300" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x="36" y="110" class="label">{t('STREAMING MODEL', '流式模型')}</text>

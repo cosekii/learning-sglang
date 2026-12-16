@@ -19,8 +19,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
 
   const steps = [{
-    caption: 'Off: no local pipe, and the command stops with exit 3. On: one pipe in your home folder, mode 0600, no network.',
-    captionZh: '关着：没有本机管子，命令以 3 退出。开着：主文件夹里多一根管子，0600，不走网络。',
+    caption: 'A script reads history through one local pipe, mode 0600, no network. Off: no pipe, so the command exits 3.',
+    captionZh: '脚本通过一根本机管道读历史，权限 0600，不走网络。关着：没有管道，命令以 3 退出。',
   }, {
     caption: 'The switch covers this command, not the data file. A non-sandboxed program running as you can read voxtnew.db directly; that is not logged.',
     captionZh: '开关只管这条命令，不管数据文件。以你身份运行的非沙盒程序能直接读 voxtnew.db，不留记录。',

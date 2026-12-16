@@ -104,4 +104,4 @@ The stage does not draw the draft model, the memory budget's own bookkeeping, th
 
 ### Next
 
-The appendix ends here. Earlier chapters cover what the servers operate: Ch. 4 the recognition routes, Ch. 10 the file route, Ch. 11 the model files and their unload, and Ch. 30 the helper process that owns the microphone.
+An unused server stops after 10 minutes, and a silent reply is killed after 15 seconds. Chapter 32 Step 1 follows the same 2.47 GB model file on disk: two apps share one copy instead of holding two.

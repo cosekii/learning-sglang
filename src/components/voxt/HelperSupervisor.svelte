@@ -32,8 +32,8 @@
     caption: 'Stop marks the exit as on purpose. It sends shutdown, closes the input, then waits 3 s before killing.',
     captionZh: '停止时把这次退出标成「故意的」。先发 shutdown、关掉输入，等 3 秒还没走就杀掉。',
   }, {
-    caption: 'An update replaces the whole app. The app starts no helper and asks for a restart.',
-    captionZh: '更新换掉整个应用。应用不启动 helper，只提示你重启。',
+    caption: 'An update replaces the whole app; it starts no helper until you restart. How does one build reach many Macs?',
+    captionZh: '更新会换掉整个 app；不重启就不起 helper。一个构建怎样到达很多台 Mac？',
   }];
 
   const ariaLabels = [{
@@ -379,7 +379,7 @@
         {/if}
       {:else}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('AFTER AN UPDATE', '更新之后')}</text>
-        <text x={W / 2} y={phone ? 45 : 56} text-anchor="middle" class="subtitle">{t('stale app · no start', '应用已换 · 不启动')}</text>
+        <text x={W / 2} y={phone ? 45 : 56} text-anchor="middle" class="subtitle">{t('no start; how does one build reach many Macs?', '不启动；一个构建怎样到达很多台 Mac？')}</text>
 
         {#if phone}
           <rect x="20" y="76" width="260" height="96" rx="10" fill="var(--bg)" stroke={phase === 0 ? 'var(--gen)' : 'var(--line)'} />
