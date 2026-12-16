@@ -116,28 +116,29 @@
       frame(10, 2, 'rollout.wait(4) returns the selected four. A stays 10.', 'rollout.wait(4) 返回选中的 4 个。A 仍为 10。', [lane('consumer', 'direct wait · selected results', 'direct wait · 选中的结果', shuffledFour, 'orange'), lane('requeued', 'pending results · 7', '待取结果 · 7', ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], 'grey')], { rejected: 1, showFormula: true, resultCount: 7, selectedOrder: shuffledFour, requeuedOrder: ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], consumerOrder: shuffledFour, phoneAction: 'wait(4) returns 4 · A = 10', phoneActionZh: 'wait(4) 返回 4 份 · A = 10', notes: [{ en: '11 results = 10 accepted + t12 None · select 4 → 7 pending · A = 10', zh: '11 份结果 = 10 份 accepted + t12 None · 选 4 份 → 剩 7 份 · A = 10' }, { en: 'Oldest first chooses members · shuffle changes only their order', zh: '最老优先决定选谁 · 只打乱选中项的顺序' }, { en: 'Constructed direct wait · trainer normally waits one at a time and skips None', zh: '构造 direct wait · trainer 通常每次取 1 份并跳过 None' }], phoneNotes: [{ en: '11 = 10 accepted + t12 None · 7 left · A = 10', zh: '11 = 10 份 accepted + t12 None · 剩 7 份 · A = 10' }, { en: 'Oldest first selects · shuffle selected only', zh: '最老优先选结果 · 只打乱选中项' }, { en: 'Direct wait demo · trainer waits 1, skips None', zh: 'direct wait 构造例 · trainer 取 1 份并跳过 None' }] }),
     ],
   }, {
-    caption: 'A weight update raises the version allowance by four. Only resume reopens submission.',
-    captionZh: '权重版本增加 4 个名额。只有 resume 会重新打开提交。',
-    title: 'A new version opens four slots', titleZh: '新权重版本打开四个名额',
-    mobileTitle: 'Pause · v1 · four slots', mobileTitleZh: '暂停 · v1 · 四个名额',
-    desktopH: 620, phoneH: 960,
-    before: frame(10, 2, 'The constructed trainer input is t3,t1,t4,t2.', '构造的 trainer 输入是 t3、t1、t4、t2。', [lane('consumer', 'constructed input · accepted trajectories', '构造输入 · accepted trajectory', shuffledFour, 'orange'), lane('requeued', 'pending results · 7', '待取结果 · 7', ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], 'grey')], { rejected: 1, showFormula: true, resultCount: 7, consumerOrder: shuffledFour }),
+    caption: 'set_version(1) raises the cumulative allowance by four. resume reopens submission, then results drain.',
+    captionZh: 'set_version(1) 把累计额度提高 4 格。resume 重新开放提交，随后才取出结果。',
+    title: 'Set the version, then resume', titleZh: '先设版本，再恢复提交',
+    mobileTitle: 'set v1 → resume', mobileTitleZh: '设 v1 → resume',
+    desktopH: 620, phoneH: 302, toneKey: true,
+    before: frame(10, 2, 'The constructed trainer input is t3,t1,t4,t2.', '构造的 trainer 输入是 t3、t1、t4、t2。', [lane('consumer', 'constructed input · accepted results', '构造输入 · accepted 结果', shuffledFour, 'orange'), lane('requeued', 'pending results · 7', '待取结果 · 7', ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], 'grey')], { rejected: 1, showFormula: true, resultCount: 7, consumerOrder: shuffledFour }),
     frames: [
-      frame(10, 2, 'The constructed trainer input is t3,t1,t4,t2.', '构造的 trainer 输入是 t3、t1、t4、t2。', [lane('consumer', 'constructed input · accepted trajectories', '构造输入 · accepted trajectory', shuffledFour, 'orange'), lane('requeued', 'pending results · 7', '待取结果 · 7', ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], 'grey')], { rejected: 1, showFormula: true, resultCount: 7, consumerOrder: shuffledFour }),
-      frame(10, 2, 'actor.ppo_update consumes that input. A stays 10.', 'actor.ppo_update 消费这批输入。A 仍为 10。', [lane('consumer', 'actor.ppo_update · input consumed', 'actor.ppo_update · 输入已消费', shuffledFour, 'orange'), lane('requeued', 'pending results · 7', '待取结果 · 7', ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], 'grey')], { rejected: 1, showFormula: true, resultCount: 7, consumerOrder: shuffledFour }),
-      frame(10, 2, 'rollout.pause stops new submissions; t11 and t13 keep running.', 'rollout.pause 停止新提交，t11 和 t13 继续运行。', [lane('running', 'running · not cancelled', 'running · 未取消', ['t11', 't13'], 'blue')], { rejected: 1, paused: true, showFormula: true, resultCount: 7 }),
-      frame(10, 2, 'actor.update_weights finishes. The version and counters stay fixed.', 'actor.update_weights 完成。版本和计数不变。', [lane('weights', 'weights updated · still v0', '权重已更新 · 仍为 v0', ['v0'], 'grey'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, paused: true, showFormula: true, resultCount: 7 }),
-      frame(11, 1, 't11 finishes accepted and waits for result draining.', 't11 被接受，等待结果被取出。', [lane('done', 'done-awaiting-drain · t11', '完成待取出 · t11', ['t11'], 'orange'), lane('running', 'running · t13', 'running · t13', ['t13'], 'blue')], { rejected: 1, paused: true, showFormula: true, resultCount: 7, notes: [{ en: 'Manager updated · result not queued yet', zh: 'manager 已更新 · 结果尚未入队' }] }),
-      frame(12, 0, 't13 also finishes. v0 still gives zero capacity.', 't13 也完成。v0 的 capacity 仍为 0。', [lane('done', 'done-awaiting-drain · t11, t13', '完成待取出 · t11、t13', ['t11', 't13'], 'orange')], { rejected: 1, paused: true, showFormula: true, resultCount: 7, notes: [{ en: 'A = 12 · R = 0 · no result drained during pause', zh: 'A = 12 · R = 0 · 暂停期间不取出结果' }] }),
-      frame(12, 0, 'set_version(1) changes only v. The producer remains paused.', 'set_version(1) 只改 v。producer 仍暂停。', [lane('version', 'version provider · v1', 'version provider · v1', ['v1'], 'orange'), lane('done', 'done-awaiting-drain · t11, t13', '完成待取出 · t11、t13', ['t11', 't13'], 'grey')], { rejected: 1, version: 1, paused: true, showFormula: true, resultCount: 7, notes: [{ en: 'capacity = 4 · submission is still paused', zh: 'capacity = 4 · 提交仍暂停' }] }),
-      frame(12, 0, 'resume wakes the producer and drains t11 and t13 into results.', 'resume 唤醒 producer，并取出 t11、t13 的结果。', [lane('results', 'new pending results · t11, t13', '新待取结果 · t11、t13', ['t11', 't13'], 'orange')], { rejected: 1, version: 1, showFormula: true, resultCount: 9, notes: [{ en: 'Nine old results wait · no counter was reset', zh: '9 份旧结果待取 · 计数没有重置' }] }),
+      frame(10, 2, 'The constructed trainer input is t3,t1,t4,t2.', '构造的 trainer 输入是 t3、t1、t4、t2。', [lane('consumer', 'constructed input · accepted results', '构造输入 · accepted 结果', shuffledFour, 'orange'), lane('requeued', 'pending results · 7', '待取结果 · 7', ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], 'grey')], { rejected: 1, showFormula: true, resultCount: 7, consumerOrder: shuffledFour, phoneAction: 'input: t3,t1,t4,t2 · 7 pending', phoneActionZh: '输入：t3,t1,t4,t2 · 7 份待取' }),
+      frame(10, 2, 'actor.ppo_update consumes that input. A stays 10.', 'actor.ppo_update 消费这批输入。A 仍为 10。', [lane('consumer', 'actor.ppo_update · input consumed', 'actor.ppo_update · 输入已消费', shuffledFour, 'orange'), lane('requeued', 'pending results · 7', '待取结果 · 7', ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], 'grey')], { rejected: 1, showFormula: true, resultCount: 7, consumerOrder: shuffledFour, phoneAction: 'ppo_update used 4 · A=10 · 7 left', phoneActionZh: 'ppo_update 消费 4 份 · 剩 7 份' }),
+      frame(10, 2, 'rollout.pause stops new submissions; t11 and t13 keep running.', 'rollout.pause 停止新提交，t11 和 t13 继续运行。', [lane('running', 'running · not cancelled', 'running · 未取消', ['t11', 't13'], 'blue')], { rejected: 1, paused: true, showFormula: true, resultCount: 7, phoneAction: 'pause: no new submit · t11,t13 running', phoneActionZh: 'pause：停止新提交 · t11,t13 继续' }),
+      frame(10, 2, 'actor.update_weights finishes. v, A, R, and pending results stay fixed.', 'actor.update_weights 完成。v、A、R 和待取结果都不变。', [lane('weights', 'weights updated · still v0', '权重已更新 · 仍为 v0', ['v0'], 'red'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, paused: true, showFormula: true, resultCount: 7, phoneAction: 'actor.update_weights · still v0 · 7 left', phoneActionZh: 'actor.update_weights · 仍为 v0 · 剩 7' }),
+      frame(11, 1, 't11 finishes accepted and waits for result draining.', 't11 被接受，等待结果被取出。', [lane('done', 'done-awaiting-drain · t11', '完成待取出 · t11', ['t11'], 'orange'), lane('running', 'running · t13', 'running · t13', ['t13'], 'blue')], { rejected: 1, paused: true, showFormula: true, resultCount: 7, phoneAction: 't11 accepted · A=11,R=1 · not drained', phoneActionZh: '接受 t11 · A=11,R=1 · 未取出', notes: [{ en: 'Manager updated · result not queued yet', zh: 'manager 已更新 · 结果尚未入队' }] }),
+      frame(12, 0, 't13 also finishes. v0 still gives zero capacity.', 't13 也完成。v0 的 capacity 仍为 0。', [lane('done', 'done-awaiting-drain · t11, t13', '完成待取出 · t11、t13', ['t11', 't13'], 'orange')], { rejected: 1, paused: true, showFormula: true, resultCount: 7, phoneAction: 't13 accepted · A=12,R=0 · zero capacity', phoneActionZh: '接受 t13 · A=12,R=0 · capacity 仍为 0', notes: [{ en: 'A = 12 · R = 0 · no result drained during pause', zh: 'A = 12 · R = 0 · 暂停期间不取出结果' }] }),
+      frame(12, 0, 'set_version(1) raises the cumulative allowance to 16. Submission stays paused.', 'set_version(1) 把累计额度升至 16。提交仍暂停。', [lane('version', 'version provider · v1', 'version provider · v1', ['v1'], 'red'), lane('done', 'done-awaiting-drain · t11, t13', '完成待取出 · t11、t13', ['t11', 't13'], 'orange'), lane('requeued', 'pending results · 7', '待取结果 · 7', ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], 'grey')], { rejected: 1, version: 1, paused: true, showFormula: true, resultCount: 7, phoneAction: 'set_version(1): 12→16 · still paused', phoneActionZh: 'set_version(1)：12→16 · 仍暂停', notes: [{ en: 'capacity = 4 · submission is still paused', zh: 'capacity = 4 · 提交仍暂停' }] }),
+      frame(12, 0, 'resume reopens submission. t11 and t13 are not drained yet.', 'resume 重新开放提交。t11 和 t13 尚未取出。', [lane('version', 'version provider · v1', 'version provider · v1', ['v1'], 'red'), lane('done', 'done-awaiting-drain · t11, t13', '完成待取出 · t11、t13', ['t11', 't13'], 'orange'), lane('requeued', 'pending results · 7', '待取结果 · 7', ['t5', 't6', 't7', 't8', 't9', 't10', 't12'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 7, phoneAction: 'resume: submit open · still 7 pending', phoneActionZh: 'resume：开放提交 · 仍有 7 份待取', notes: [{ en: 'capacity = 4 came from set_version(1), not resume', zh: 'capacity = 4 来自 set_version(1)，不是 resume' }], phoneNotes: [{ en: 'capacity 4 came from set v1', zh: 'capacity 4 来自 set v1' }] }),
+      frame(12, 0, 'After resume, draining makes 7 + 2 = 9 pending results.', 'resume 后取出结果，7＋2＝9 份待取。', [lane('consumer', 'earlier input · consumed by ppo_update', '早前输入 · 已被 ppo_update 消费', shuffledFour, 'orange'), lane('version', 'version provider · v1 · allowance 16', 'version provider · v1 · 额度 16', ['v1'], 'red'), lane('results', 'pending results · 7 old + t11,t13 new = 9', '待取结果 · 7 旧＋t11,t13 新增＝9', ['t5', 't6', 't7', 't8', 't9', 't10', 't12', 't11', 't13'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 9, consumerOrder: shuffledFour, phoneAction: 'after resume: 7+2=9 pending', phoneActionZh: 'resume 后：7+2=9 份待取', notes: [{ en: 'First direct wait: 11 → 7 pending · ppo_update consumed four', zh: '第一次 direct wait：11→7 份待取 · ppo_update 消费 4 份' }, { en: 'update_weights kept v0 · completions: A=12,R=0 · set_version(1): 12 → 16', zh: 'update_weights 仍为 v0 · 完成后 A=12,R=0 · set_version(1)：12→16' }], phoneNotes: [{ en: 'direct wait: 11→7 · update: still v0 · set v1: 12→16', zh: 'direct wait：11→7 · update：仍为 v0 · set v1：12→16' }] }),
     ],
   }, {
-    caption: 'Version 1 admits four more rollouts. Their accepted results fill the allowance again.',
-    captionZh: 'version 1 再接纳 4 个 rollout。它们被接受后，额度再次占满。',
+    caption: 'Version 1 admits four more rollouts. Submissions fill the allowance; completions keep it full.',
+    captionZh: 'version 1 再接纳 4 个 rollout。提交占满额度，完成只把任务移到 accepted。',
     title: 'Four new tasks fill the version-1 allowance', titleZh: '四个新任务占满 v1 额度',
     mobileTitle: 'A = 16 · capacity = 0', mobileTitleZh: 'A = 16 · capacity = 0',
-    desktopH: 600, phoneH: 900,
+    desktopH: 600, phoneH: 302, toneKey: true,
     before: frame(12, 0, 'Version 1 has four new slots; nine old results wait.', 'v1 新增 4 个名额，9 份旧结果待取。', [lane('results', 'old pending results · 9', '旧待取结果 · 9', ['t5', 't6', 't7', 't8', 't9', 't10', 't12', 't11', 't13'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 9 }),
     frames: [
       frame(12, 0, 'Version 1 has four new slots; nine old results wait.', 'v1 新增 4 个名额，9 份旧结果待取。', [lane('results', 'old pending results · 9', '旧待取结果 · 9', ['t5', 't6', 't7', 't8', 't9', 't10', 't12', 't11', 't13'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 9 }),
@@ -223,7 +224,10 @@
   const toneFill = (tone: Tone) => tone === 'blue' ? 'var(--accent-soft)' : tone === 'orange' ? 'var(--gen-soft)' : tone === 'red' ? 'var(--eos-soft)' : 'var(--panel)';
   const toneStroke = (tone: Tone) => tone === 'blue' ? 'var(--accent)' : tone === 'orange' ? 'var(--gen)' : tone === 'red' ? 'var(--eos)' : 'var(--line)';
   const activeTones = $derived([...new Set(current.lanes.map((item) => item.tone))]);
-  const toneKeyLabel = (tone: Tone) => t(
+  const toneKeyLabel = (tone: Tone) => (step === 4 || step === 5) ? t(
+    tone === 'blue' ? 'running tasks' : tone === 'orange' ? 'completed results' : tone === 'red' ? 'weights / version' : 'pending results',
+    tone === 'blue' ? '运行任务' : tone === 'orange' ? '完成结果' : tone === 'red' ? '权重 / 版本' : '待取结果',
+  ) : t(
     tone === 'blue' ? 'sorted results' : tone === 'orange' ? 'trainer results' : tone === 'red' ? 'weights / version' : 'queued results',
     tone === 'blue' ? '排序结果' : tone === 'orange' ? '训练结果' : tone === 'red' ? '权重 / 版本' : '待取结果',
   );
@@ -260,8 +264,8 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={12} />{/if}
-      <text x={phone ? 15 : 20} y={phone && step <= 3 ? 18 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
-      <text x={phone ? 15 : 20} y={phone && step <= 3 ? 34 : 54} class="label">{phone
+      <text x={phone ? 15 : 20} y={phone && step <= 5 ? 18 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 15 : 20} y={phone && step <= 5 ? 34 : 54} class="label">{phone
         ? t(`B=batch ${STALENESS_BATCH_SIZE} · C=concurrent cap ${STALENESS_MAX_CONCURRENT} · eta=version lag ${STALENESS_MAX_VERSION_LAG}`, `B=批大小 ${STALENESS_BATCH_SIZE} · C=并发上限 ${STALENESS_MAX_CONCURRENT} · eta=版本差 ${STALENESS_MAX_VERSION_LAG}`)
         : `${step === 0 ? 'one manager' : 'one manager/rank'} · B=batch ${STALENESS_BATCH_SIZE} · C=concurrent cap ${STALENESS_MAX_CONCURRENT} · eta=version lag ${STALENESS_MAX_VERSION_LAG}`}</text>
       {#if step === 0}
@@ -301,7 +305,7 @@
         {#each current.lanes as item, i}
           <text data-phone-lane={item.key} x="15" y={246 + i * 15} class="small">{phoneLaneLabel(item)}: {item.ids.join(',')}</text>
         {/each}
-      {:else if phone && step >= 1 && step <= 3}
+      {:else if phone && step >= 1 && step <= 5}
         {@const compactNotes = current.phoneNotes ?? current.notes ?? []}
         <rect x="15" y="46" width="270" height="82" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
         <text x="26" y="60" class="small">{t('start', '开始')}: v={cur.before.version} · A={cur.before.accepted} · R={cur.before.running} · capacity={beforeTerms.capacity}</text>
@@ -317,6 +321,7 @@
         {#each current.lanes as item, i}
           {@const laneY = 170 + compactNotes.length * 15 + i * 32}
           {@const visibleIds = item.ids.slice(0, 4)}
+          {#if step === 4 || step === 5}<rect data-tone-key={item.tone} x="2" y={laneY - 9} width="8" height="8" rx="2" fill={toneFill(item.tone)} stroke={toneStroke(item.tone)} />{/if}
           <text data-lane-label={item.key} data-lane-ids={item.ids.join(',')} x="15" y={laneY} class="small strong">{t(item.label, item.labelZh)}</text>
           {#each visibleIds as id, j}
             {@const x = 15 + j * 56}
@@ -367,7 +372,7 @@
           {/if}
         {/each}
       {/if}
-      {#if cur.toneKey}
+      {#if cur.toneKey && !phone}
         {#each activeTones as tone, i}
           {@const x = (phone ? 15 : 20) + i * (phone ? 92 : 140)}
           <rect data-tone-key={tone} x={x} y={H - 42} width="8" height="8" rx="2" fill={toneFill(tone)} stroke={toneStroke(tone)} />

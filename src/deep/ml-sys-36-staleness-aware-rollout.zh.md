@@ -141,17 +141,17 @@ $$A_{after}=A_{before}=10,\qquad |requeued|=11-4=7$$
 
 来源：`areal/core/workflow_executor.py:489-611,1017-1038`；`areal/core/async_task_runner.py:34-50,440-466`；`areal/experimental/trainer/rl.py:193-204`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
 
-## 第 5 步 · 新权重版本打开四个名额
+## 第 5 步 · 先设版本，再恢复提交
 
-**一句话。** trainer 暂停 rollout 并更新权重后，`set_version(1)` 让额度增加 4；只有 `resume` 会唤醒 producer 并取出完成结果。
+**一句话。** `set_version(1)` 在提交仍暂停时把累计额度提高 4 格；`resume` 重新开放提交，随后才取出结果。
 
 ### 图上是什么
 
-- 在构造的交接中，`actor.ppo_update` 消费 `[t3,t1,t4,t2]`。消费不减少 accepted，所以 `accepted` 仍为 10。
-- `rollout.pause()` 阻止新提交，但不取消 t11 或 t13。`actor.update_weights` 完成时，版本和计数不变。
+- 第一次 direct wait 已把待取结果从 11 减到 7。在构造的交接中，`actor.ppo_update` 消费 `[t3,t1,t4,t2]`，累计 `accepted` 仍为 10。
+- `rollout.pause()` 阻止新提交，但不取消 t11 或 t13。`actor.update_weights` 完成时，`v=0`、`A=10`、`R=2` 和 7 份待取结果都不变。
 - 随后 t11 和 t13 在构造时刻被接受。manager 达到 `A=12,R=0`，但结果处于 `done-awaiting-drain`，尚未进入结果队列。
-- `rollout.set_version(1)` 只改 `v`，所以在 `paused=true` 时 capacity 为 4。`resume` 清除暂停、通知 producer，并让 runner 取出 t11 和 t13。现在有 9 份旧结果待取。
-- 固定 trainer 在设置版本和恢复之间还执行保存、checkpoint、评估和统计。这些操作不画进舞台。
+- `rollout.set_version(1)` 把 `v` 改为 1，累计额度从 12 升至 16，所以在 `paused=true` 时 capacity 为 4。它不会唤醒 producer。`resume` 先清除暂停、重新开放提交，此时仍有 7 份待取结果；capacity 4 来自 `set_version`，不是 `resume`。
+- runner 和 fetch loop 随后取出 t11 和 t13，把它们接在原来的 7 份后面，得到 `7＋2＝9` 份待取结果。末相保留已消费输入、版本额度和全部 9 份待取结果。固定 trainer 在设置版本和恢复之间还执行保存、checkpoint、评估和统计。这些操作不画进舞台。
 
 ### 公式与符号
 
@@ -162,26 +162,28 @@ $$L(v)=(\eta+v+1)B,\qquad L(1)-L(0)=B=4$$
 | $L(v)$ | 版本 $v$ 的 accepted + running 上限 | `StalenessManager.get_capacity` |
 | $v$ | rollout policy 版本 | `RemoteInfEngine.set_version` |
 | `done-awaiting-drain` | 工作流已完成且 manager 已更新，结果尚未取出 | `AsyncTaskRunner._run_async_loop` |
-| `paused` | 新提交和结果取出都被按住 | dispatcher 与 runner 的暂停状态 |
+| `paused` | 新提交和 runner 侧的完成处理都被按住 | dispatcher 与 runner 的暂停状态 |
 
 ### 代入图上的数
 
-版本更新前 $c=\min(10,(2+0+1)\times4-12)=0$。`set_version(1)` 后 $c=\min(10,(2+1+1)\times4-12)=4$。`set_version` 不重置计数，也不唤醒 producer；`resume` 才负责唤醒并允许取出结果。
+第一次 direct wait 留下 $11-4=7$ 份待取结果。加载权重后仍是 $v=0$、$(A,R)=(10,2)$。两个任务随后完成，$(A,R)$ 变为 $(12,0)$，所以版本改变前 $c=\min(10,(2+0+1)\times4-12)=0$。
+
+`set_version(1)` 把 $L(0)=12$ 提高到 $L(1)=16$，所以即使提交仍暂停，也有 $c=\min(10,(2+1+1)\times4-12)=4$。它不重置计数，也不唤醒 producer。刚执行 `resume` 时仍有 7 份待取结果。随后取出的 t11 和 t13 接在原来的 7 份后面：$7+2=9$。
 
 ### 接下来
 
-version 1 接纳 t14–t17。它们被接受后，`A` 达到 16，额度再次占满。
+version 1 接纳 t14–t17。提交占满额度，接受完成让 `A` 达到 16，同时让额度保持占满。
 
 来源：`areal/experimental/trainer/rl.py:263-297,345-346`；`areal/core/workflow_executor.py:435-452`；`areal/core/async_task_runner.py:343-368,641-657`；`areal/core/remote_inf_engine.py:441-449,535-558`；`areal/core/staleness_manager.py:97-111`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
 
 ## 第 6 步 · 四个新任务占满 v1 额度
 
-**一句话。** version 1 接纳 t14–t17，它们被接受后让累计 `A` 达到 16，capacity 回到 0。
+**一句话。** version 1 接纳 t14–t17，提交占满额度；接受完成让累计 `A` 达到 16，同时让 capacity 保持为 0。
 
 ### 图上是什么
 
 - producer 依次提交 t14、t15、t16、t17。`A` 保持 12，`R` 增至 4，capacity 从 4 降到 0。
-- 这 4 个任务被接受后，各自从 `R` 移到累计 `A`。`A+R` 保持 16，所以 version left 始终为 0。
+- 这 4 个任务被接受后，各自从 `R` 移到累计 `A`。`A+R` 保持 16，所以 version left 和 capacity 始终为 0。提交占满额度，接受完成让额度保持占满。
 - 末相为 `A=16`、`R=0`，有 13 份待取结果：9 份旧结果加 t14–t17。
 
 ### 公式与符号

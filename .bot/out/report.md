@@ -14,6 +14,25 @@ general reviewer 终审 scoped GO，Step 8 为 12/12、24/24、0＋0 洞；findi
 基线 5＋7 failures 降为 0；build 138、transcript 双跑同 SHA、readability／deep／zh-check／mobile 全过，130 组舞台状态零失败。
 截图 `.bot/out/omni178-shot/s8.png`；PNG 目检、上游测试执行和真实儿童冷读未跑。
 本地页 `http://localhost:4969/learning-sglang/omni/ch/14-slow-reader-backpressure/?step=8`（server 轮末关闭）。
+## lane k2 · 2026-12-16 · ML-214：Ch.36 Step 5 的版本、恢复与结果取出时序
+
+- **起点与范围**：HEAD＝`61cc9b13`，工作树干净。按上一轮记录取下一合格 P1 **ML-214**。只改 Ch.36 Step 5、Step 4→5→6 接缝、对应双语 deep／出处、共享定向审计、生成 transcript、评分卡和本报告；不改其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **事件拆开**：`actor.update_weights` 完成时仍为 `v=0,A=10,R=2`，7 份待取不变。t11、t13 随后完成，manager 到 `A=12,R=0`。`set_version(1)` 把累计额度从 12 提到 16，capacity 在暂停中已为 4。新增的独立 resume 相只重新开放提交，仍有 7 份待取；下一相才取出 t11、t13，接在旧 7 份后得到 9 份。第一次 direct wait 的 `11→7` 和 `[t3,t1,t4,t2]` 消费对象保留到末相。
+- **接缝与呈现**：Step 5 末相和 Step 6 开相保持同一 pending 顺序。Step 6 改成提交占满额度、完成保持占满。两步都有桌面色块图例和手机逐栏色块，紧凑手机舞台不删记录。caption、ARIA、双语 deep、MDX 和生成 transcript 使用同一时序。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 **NO-GO**（10/12、19/24），二审 **NO-GO**（12/12、22/24）；逐项修复 resume 独立相、队列顺序、Step 6 归因、术语、中文语态、色块、transcript 和手机纵向后，终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、显示洞 **0**。R1：「只换好权重还不会增加名额；把版本从 v0 改成 v1 才多出 4 格，按“继续”后才又能交新任务，两份跑完的结果随后排到原来的 7 份后面。」
+- **基线与终态**：`ml36-audit-ml214-before.json` 为 **747 failures**。最终 `ml36-audit-ml214-final.json` 为 **48 stage entries、304 stage states、16 deep states、`failures=[]`**，覆盖 Steps 5／6、英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。最低桌面／手机字 **10.999989／10.760037 CSS px**；手机 controls 最大底边在 780／844／932 高视口分别为 **778.219／792.406／880.406**。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `22f10869e6879ccedc1bc9821cb55aaff873bf64601e357b06207772f33b498f`、7 steps、0 flags；readability 7 steps、0 mechanical problems；deep-check 7 steps；zh-check all clear；英中全章 mobile 与 Steps 5／6 中文字号门均 no layout breaks；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml214-desktop-resume/s5-en-resume.png`、`.bot/out/ml214-desktop-final/s5-en-final.png`、`.bot/out/ml214-phone-final/s6-zh390-final.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、实时 reduced-motion 切换、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4325 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci`，package 文件未变。finding 保持开放，下一合格 P1 为 **ML-215**，P2 的 ML-213 不插队。新增／关闭协调 finding **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 5 | 换好权重不加名额；设成 v1 才多 4 格，按继续后才又能交新任务，两份结果随后排到旧 7 份后面。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.36 Step 5 的 ML-214 作者返工，分开权重更新、t11／t13 完成、set_version、resume 和结果取出。
+general reviewer 终审 scoped GO，Step 5 与相邻接缝为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-215。
+基线 747 failures 降为 0；最终 48 entries／304 stage states＋16 deep states 全过，build 138、英中 mobile、readability、deep／zh-check、transcript 双跑同 SHA 全过。
+截图 `.bot/out/ml214-desktop-resume/s5-en-resume.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
+本地页 `http://localhost:4325/learning-sglang/ml-sys/ch/36-staleness-aware-rollout/?step=5`（server 轮末关闭）。
 
 ## lane k1 · 2026-12-16 · Omni-177：Ch.14 Step 6 的 abort 对象与流失败结果
 

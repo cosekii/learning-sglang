@@ -88,6 +88,7 @@ const stateExpression = `(() => {
     overflow, overlaps, undefinedVars, tasks, laneIds, toneKeys, mapNodes, phoneLanes,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
+    captionText: document.querySelector('.caption')?.textContent.replace(/\\s+/g, ' ').trim(),
     captionTop: caption?.top,
     captionBottom: caption?.bottom,
     svgHeight: sr.height,
@@ -131,7 +132,7 @@ async function stageEntry(step, lang, width, height, entry) {
         for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
         if (state.documentOverflow > 1) fail(scope, `document overflow ${state.documentOverflow}`);
         if (width >= 600 && state.minFont < 10) fail(scope, `phase ${state.phase} desktop font ${state.minFont}`);
-        if ((step === 1 || step === 7) && width < 600 && state.minFont < 10) fail(scope, `phase ${state.phase} phone font ${state.minFont}`);
+        if ((step === 1 || step === 5 || step === 6 || step === 7) && width < 600 && state.minFont < 10) fail(scope, `phase ${state.phase} phone font ${state.minFont}`);
         if (step === 1) {
           const expectedMap = 'producer,gate,runner,results,trainer,update';
           if (state.mapNodes.join(',') !== expectedMap) fail(scope, `phase ${state.phase} async map ${state.mapNodes.join(',')}`);
@@ -148,7 +149,7 @@ async function stageEntry(step, lang, width, height, entry) {
             if (width < 600 && state.phoneLanes.length !== 3) fail(scope, `phone lane count ${state.phoneLanes.length}`);
           }
         }
-        if (width < 600 && step >= 2 && step <= 4) {
+        if (width < 600 && step >= 2 && step <= 6) {
           if (state.controlsBottom > height + 1) fail(scope, `phase ${state.phase} controls below first screen ${state.controlsBottom} > ${height}`);
           if (state.captionTop >= state.controlsBottom) fail(scope, `phase ${state.phase} caption/control order`);
           if (state.captionTop > height + 1) fail(scope, `phase ${state.phase} caption below first screen ${state.captionTop} > ${height}`);
@@ -242,7 +243,79 @@ async function stageEntry(step, lang, width, height, entry) {
             for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `missing Step 4 final account ${text}`);
           }
         }
-        if (step === 7) {
+        if (step === 5) {
+          const expected = [
+            ['0', '10', '2', '0', '7', 'false'],
+            ['0', '10', '2', '0', '7', 'false'],
+            ['0', '10', '2', '0', '7', 'true'],
+            ['0', '10', '2', '0', '7', 'true'],
+            ['0', '11', '1', '0', '7', 'true'],
+            ['0', '12', '0', '0', '7', 'true'],
+            ['1', '12', '0', '4', '7', 'true'],
+            ['1', '12', '0', '4', '7', 'false'],
+            ['1', '12', '0', '4', '9', 'false'],
+          ][state.phase];
+          const actual = [state.version, state.accepted, state.running, state.capacity, state.resultCount, state.paused];
+          if (actual.join(',') !== expected.join(',')) fail(scope, `phase ${state.phase} conflated timeline ${actual.join(',')} != ${expected.join(',')}`);
+          const phaseText = width < 600 ? (lang === 'zh' ? [
+            null, null, null,
+            ['actor.update_weights', '仍为 v0'],
+            ['t11', '完成待取出'],
+            ['t13', '仍为 0'],
+            ['set_version(1)', '仍暂停'],
+            ['resume', '仍有 7 份'],
+            ['resume', '7+2=9'],
+          ][state.phase] : [
+            null, null, null,
+            ['actor.update_weights', 'still v0'],
+            ['t11', 'done-awaiting-drain'],
+            ['t13', 'zero capacity'],
+            ['set_version(1)', 'paused'],
+            ['resume', 'still 7 pending'],
+            ['resume', '7+2=9'],
+          ][state.phase]) : (lang === 'zh' ? [
+            null, null, null,
+            ['actor.update_weights', '仍为 v0'],
+            ['t11', '完成待取出'],
+            ['t13', '仍为 0'],
+            ['set_version(1)', '仍暂停'],
+            ['resume', '尚未取出'],
+            ['resume', '7＋2＝9'],
+          ][state.phase] : [
+            null, null, null,
+            ['actor.update_weights', 'still v0'],
+            ['t11', 'done-awaiting-drain'],
+            ['t13', 'zero capacity'],
+            ['set_version(1)', 'paused'],
+            ['resume', 'not drained yet'],
+            ['resume', '7 + 2 = 9'],
+          ][state.phase]);
+          for (const text of phaseText ?? []) if (!state.visibleText.includes(text)) fail(scope, `phase ${state.phase} missing event ${text}`);
+          if (state.phase === state.finalPhase) {
+            const expectedLanes = { consumer: 't3,t1,t4,t2', version: 'v1', results: 't5,t6,t7,t8,t9,t10,t12,t11,t13' };
+            for (const [laneName, ids] of Object.entries(expectedLanes)) {
+              const actualIds = state.laneIds.find((lane) => lane.lane === laneName)?.ids;
+              if (actualIds !== ids) fail(scope, `final ${laneName} ids ${actualIds} != ${ids}`);
+            }
+            if (state.consumerOrder !== 't3,t1,t4,t2') fail(scope, `final consumed identity ${state.consumerOrder}`);
+            const finalText = width < 600 ? (lang === 'zh'
+              ? ['direct wait：11→7', 'update：仍为 v0', 'set v1：12→16']
+              : ['direct wait: 11→7', 'update: still v0', 'set v1: 12→16']) : (lang === 'zh'
+              ? ['第一次 direct wait：11→7 份待取', 'update_weights 仍为 v0', 'set_version(1)：12→16']
+              : ['First direct wait: 11 → 7 pending', 'update_weights kept v0', 'set_version(1): 12 → 16']);
+            for (const text of finalText) if (!state.visibleText.includes(text)) fail(scope, `missing final timing chain ${text}`);
+          }
+        }
+        if (step === 6) {
+          const expectedCaption = lang === 'zh' ? '提交占满额度' : 'Submissions fill the allowance';
+          if (!state.captionText.includes(expectedCaption)) fail(scope, `Step 6 caption misattributes capacity ${state.captionText}`);
+          if (state.phase === 0) {
+            const ids = state.laneIds.find((lane) => lane.lane === 'results')?.ids;
+            const expectedIds = 't5,t6,t7,t8,t9,t10,t12,t11,t13';
+            if (ids !== expectedIds) fail(scope, `Step 5→6 pending order ${ids} != ${expectedIds}`);
+          }
+        }
+        if (step === 5 || step === 6 || step === 7) {
           const taskTones = [...new Set(state.tasks.map((task) => task.state))].sort().join(',');
           const keyTones = [...new Set(state.toneKeys.map((key) => key.tone))].sort().join(',');
           if (taskTones !== keyTones) fail(scope, `phase ${state.phase} tone key mismatch ${taskTones} != ${keyTones}`);
@@ -267,7 +340,7 @@ async function stageEntry(step, lang, width, height, entry) {
     }
     stageEntries.push({ scope, step, lang, width, entry, changed: !!(first && last && signature(first) !== signature(last)), states });
   } catch (error) {
-    fail(scope, error.message);
+    fail(scope, error.stack || error.message);
   } finally {
     await page.close();
   }
@@ -323,6 +396,14 @@ async function deepEntry(step, lang, width, height) {
       if (!record.text.includes('actor.prepare_batch')) fail(scope, 'missing actor.prepare_batch call path');
       if (record.text.includes('PPOTrainer.prepare_batch')) fail(scope, 'nonexistent PPOTrainer.prepare_batch call path');
     }
+    if (step === 5) {
+      const required = lang === 'zh' ? ['第一次 direct wait', 'set_version(1)', 'resume', '7＋2＝9'] : ['first direct wait', 'set_version(1)', 'resume', '7+2=9'];
+      for (const text of required) if (!record.text.includes(text)) fail(scope, `missing deep timing chain ${text}`);
+    }
+    if (step === 6) {
+      const required = lang === 'zh' ? ['提交占满额度'] : ['submissions fill the allowance'];
+      for (const text of required) if (!record.text.includes(text)) fail(scope, `missing deep submission account ${text}`);
+    }
     if (step === 7) {
       const required = ['active_submit_and_wait', 'version 2'];
       for (const text of required) if (!record.text.includes(text)) fail(scope, `missing deep content ${text}`);
@@ -340,24 +421,25 @@ async function deepEntry(step, lang, width, height) {
   }
 }
 
-const stageConfigs = TAG === 'stage-en' ? [['en', 1440, 900]]
+const stageConfigs = TAG === 'ml214-debug' ? [['en', 1440, 900]]
+  : TAG === 'stage-en' ? [['en', 1440, 900]]
   : TAG === 'stage-zh' ? [['zh', 1440, 900]]
   : TAG === 'stage-phone' ? [['zh', 390, 844]]
-  : TAG === 'ml211' || TAG.startsWith('ml212') ? [['en', 1440, 900], ['zh', 1440, 900], ['en', 360, 780], ['zh', 360, 780], ['en', 390, 844], ['zh', 390, 844], ['en', 430, 932], ['zh', 430, 932]]
+  : TAG === 'ml211' || TAG.startsWith('ml212') || TAG.startsWith('ml214') ? [['en', 1440, 900], ['zh', 1440, 900], ['en', 360, 780], ['zh', 360, 780], ['en', 390, 844], ['zh', 390, 844], ['en', 430, 932], ['zh', 430, 932]]
   : TAG === 'deep' ? []
   : [['en', 1440, 900], ['zh', 1440, 900], ['zh', 390, 844]];
-const stepNumbers = TAG === 'ml211' ? [1, 2] : TAG === 'ml212-s2' ? [2] : TAG === 'ml212-s3' ? [3] : TAG === 'ml212-s4' ? [4] : TAG === 'ml212' ? [2, 3, 4] : [1, 2, 3, 4, 5, 6, 7];
+const stepNumbers = TAG === 'ml211' ? [1, 2] : TAG === 'ml212-s2' ? [2] : TAG === 'ml212-s3' ? [3] : TAG === 'ml212-s4' ? [4] : TAG === 'ml212' ? [2, 3, 4] : TAG === 'ml214-final' ? [5, 6] : TAG.startsWith('ml214') ? [5] : [1, 2, 3, 4, 5, 6, 7];
 for (const [lang, width, height] of stageConfigs) {
   for (const step of stepNumbers) {
     const entries = [
       stageEntry(step, lang, width, height, 'direct'),
       stageEntry(step, lang, width, height, step === 1 ? 'initial' : 'previous'),
     ];
-    if ((TAG === 'ml211' && step === 1) || TAG.startsWith('ml212')) entries.push(stageEntry(step, lang, width, height, 'reduced'));
+    if ((TAG === 'ml211' && step === 1) || TAG.startsWith('ml212') || TAG.startsWith('ml214')) entries.push(stageEntry(step, lang, width, height, 'reduced'));
     await Promise.all(entries);
   }
 }
-if (TAG === 'all' || TAG === 'deep') for (let step = 1; step <= 7; step++) {
+if (TAG === 'all' || TAG === 'deep' || TAG === 'ml214-final') for (const step of TAG === 'ml214-final' ? [5, 6] : [1, 2, 3, 4, 5, 6, 7]) {
   for (const lang of ['en', 'zh']) for (const [width, height] of [[1440, 900], [360, 780], [390, 844], [430, 932]]) {
     await deepEntry(step, lang, width, height);
   }

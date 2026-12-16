@@ -141,17 +141,17 @@ In the chapter's constructed handoff, the trainer receives `[t3,t1,t4,t2]` as it
 
 Sources: `areal/core/workflow_executor.py:489-611,1017-1038`; `areal/core/async_task_runner.py:34-50,440-466`; `areal/experimental/trainer/rl.py:193-204`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
 
-## Step 5 · A new version opens four slots
+## Step 5 · Set the version, then resume
 
-**One sentence.** After the trainer pauses rollout and updates weights, `set_version(1)` raises the allowance by four; only `resume` wakes the producer and drains completed results.
+**One sentence.** `set_version(1)` raises the cumulative allowance by four while submission is paused; `resume` reopens submission, and result draining follows.
 
 ### On the stage
 
-- In the constructed handoff, `actor.ppo_update` consumes `[t3,t1,t4,t2]`. `accepted` stays 10 because consumption does not decrement it.
-- `rollout.pause()` blocks new submissions without cancelling t11 or t13. `actor.update_weights` completes while the version and counters remain fixed.
+- The first direct wait has already reduced pending results from 11 to 7. In the constructed handoff, `actor.ppo_update` consumes `[t3,t1,t4,t2]`; cumulative `accepted` stays 10.
+- `rollout.pause()` blocks new submissions without cancelling t11 or t13. `actor.update_weights` completes with `v=0`, `A=10`, `R=2`, and seven pending results unchanged.
 - t11 and t13 then finish accepted at constructed points. The manager reaches `A=12,R=0`, but their results are `done-awaiting-drain`, not new entries in the result queue.
-- `rollout.set_version(1)` changes only `v`, giving capacity 4 while `paused=true`. `resume` clears pause, notifies the producer, and lets the runner drain t11 and t13. Nine old results now wait.
-- The pinned trainer also saves, checkpoints, evaluates, and logs statistics between version setting and resume. Those operations stay off the stage.
+- `rollout.set_version(1)` changes `v` and raises the cumulative allowance from 12 to 16, giving capacity 4 while `paused=true`. It does not wake the producer. `resume` first clears pause and reopens submission with seven results still pending; capacity 4 came from `set_version`, not `resume`.
+- The runner and fetch loop then drain t11 and t13, appending them after the old seven in the pending-results queue: `7+2=9`. The final frame retains the consumed input, the version allowance, and all nine pending results. The pinned trainer also saves, checkpoints, evaluates, and logs statistics between version setting and resume. Those operations stay off the stage.
 
 ### Formula and symbols
 
@@ -162,26 +162,28 @@ $$L(v)=(\eta+v+1)B,\qquad L(1)-L(0)=B=4$$
 | $L(v)$ | Accepted-plus-running ceiling at version $v$ | `StalenessManager.get_capacity` |
 | $v$ | Rollout policy version | `RemoteInfEngine.set_version` |
 | `done-awaiting-drain` | Workflow finished and manager updated, result not yet drained | `AsyncTaskRunner._run_async_loop` |
-| `paused` | New submission and result draining are held | Dispatcher and runner pause state |
+| `paused` | New submission and runner-side completion processing are held | Dispatcher and runner pause state |
 
 ### The numbers on the stage
 
-Before the version update, $c=\min(10,(2+0+1)\times4-12)=0$. After `set_version(1)`, $c=\min(10,(2+1+1)\times4-12)=4$. `set_version` resets no counter and does not wake the producer; `resume` performs the wakeup and permits result draining.
+The first direct wait leaves $11-4=7$ pending results. Weight loading leaves $v=0$ and $(A,R)=(10,2)$ unchanged. The two completions then produce $(A,R)=(12,0)$, so $c=\min(10,(2+0+1)\times4-12)=0$ before the version change.
+
+`set_version(1)` raises $L(0)=12$ to $L(1)=16$, so $c=\min(10,(2+1+1)\times4-12)=4$ even while submission is paused. It resets no counter and does not wake the producer. Immediately after `resume`, seven results remain pending. Draining then appends t11 and t13 after the old seven: $7+2=9$.
 
 ### Next
 
-Version 1 admits t14–t17. Their accepted completions bring `A` to 16 and fill the allowance again.
+Version 1 admits t14–t17. Their submissions fill the allowance, and their accepted completions keep it full while bringing `A` to 16.
 
 Sources: `areal/experimental/trainer/rl.py:263-297,345-346`; `areal/core/workflow_executor.py:435-452`; `areal/core/async_task_runner.py:343-368,641-657`; `areal/core/remote_inf_engine.py:441-449,535-558`; `areal/core/staleness_manager.py:97-111`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
 
 ## Step 6 · Four new tasks fill the version-1 allowance
 
-**One sentence.** Version 1 admits t14–t17, and their accepted completions raise cumulative `A` to 16 and return capacity to 0.
+**One sentence.** Version 1 admits t14–t17, whose submissions fill the allowance; their accepted completions raise cumulative `A` to 16 while keeping capacity at 0.
 
 ### On the stage
 
 - The producer submits t14, t15, t16, and t17 one at a time. `A` stays 12 while `R` rises to 4 and capacity falls from 4 to 0.
-- Accepting those four tasks moves each one from `R` to cumulative `A`. `A+R` stays 16, so version left remains 0.
+- Accepting those four tasks moves each one from `R` to cumulative `A`. `A+R` stays 16, so version left and capacity remain 0. Submissions filled the allowance; completions keep it full.
 - The final frame has `A=16`, `R=0`, and 13 pending results: nine old results plus t14–t17.
 
 ### Formula and symbols

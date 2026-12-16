@@ -52,3 +52,17 @@ Step 2 只复核接缝与 t9 的入队、构造队列已满、成功重试序列
 | 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
 |---|---:|---|---:|---:|---:|
 | 4 | 12 | 系统取最老的 4 份结果，只打乱这 4 份，留下 7 份待取；accepted 总数仍是 10。 | 24 | 0 | 0 |
+
+## 2026-12-16 ML-214 Step 5 与 Step 4→5→6 接缝（待协调固定复审）
+
+- **范围**：返工 Step 5 及相邻接缝，不扩评其他章。保留第一次 direct wait 的 `11→7` 待取账和 `[t3,t1,t4,t2]` 消费对象。ML-214 留待协调复审，下一合格 P1 为 ML-215，P2 的 ML-213 不插队。
+- **事件顺序**：`actor.update_weights` 完成时仍为 `v=0,A=10,R=2`，7 份待取不变。t11、t13 随后完成，`A=12,R=0`。`set_version(1)` 把累计额度从 12 提到 16，capacity 在暂停中已为 4。独立的 resume 相只重新开放提交，仍有 7 份待取；下一相才把 t11、t13 接在旧 7 份后，得到 9 份。
+- **接缝与呈现**：Step 5 末相和 Step 6 开相使用同一队列顺序。Step 6 改为提交占满额度、完成保持占满，不再把 capacity 0 归因于接受。两步都有桌面色块图例和手机逐栏色块，手机使用紧凑舞台保留全部记录。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 **NO-GO**（10/12、19/24），二审 **NO-GO**（12/12、22/24）；修复 resume 独立相、队列顺序、Step 6 归因、术语、中文语态、色块、transcript 和手机纵向后，终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、显示洞 **0**。R1：「只换好权重还不会增加名额；把版本从 v0 改成 v1 才多出 4 格，按“继续”后才又能交新任务，两份跑完的结果随后排到原来的 7 份后面。」
+- **基线与终态**：`ml36-audit-ml214-before.json` 为 **747 failures**。最终 `ml36-audit-ml214-final.json` 为 **48 stage entries、304 stage states、16 deep states、`failures=[]`**，覆盖 Steps 5／6、英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。最低桌面／手机字 **10.999989／10.760037 CSS px**；手机 controls 最大底边在 780／844／932 高视口分别为 **778.219／792.406／880.406**。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `22f10869e6879ccedc1bc9821cb55aaff873bf64601e357b06207772f33b498f`、7 steps、0 flags；readability 7 steps、0 mechanical problems；deep-check 7 steps；zh-check all clear；英中全章 mobile 与 Steps 5／6 中文字号门均 no layout breaks；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml214-desktop-resume/s5-en-resume.png`、`.bot/out/ml214-desktop-final/s5-en-final.png`、`.bot/out/ml214-phone-final/s6-zh390-final.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、实时 reduced-motion 切换、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---:|---|---:|---:|---:|
+| 5 | 12 | 换好权重不加名额；设成 v1 才多 4 格，按继续后才又能交新任务，两份结果随后排到旧 7 份后面。 | 24 | 0 | 0 |
