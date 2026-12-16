@@ -14,3 +14,16 @@
 - 证据：`.bot/out/omni154-audit-final2/report-s4.json` 为 **13 entries、79 stage states（含 2 reduced）＋8 deep states，M=1/S=0/F=0/X=0、failures=[]**；桌面最小 SVG 字 **11.000006 CSS px**，手机 **10.592221 CSS px**，手机 controls 最大底边 **832.5625 < 844**。Step 3 接缝回归 `.bot/out/omni154-step3-regression-r2/report-s3.json` 为 **13 entries、167 stage states＋8 deep states、failures=[]**。负控把期望 WAV 字节改成 69,165 后，审计在全部七相拒绝实际值 69,164。
 - 硬门：build 137 页；transcript 连跑均 **4 steps、0 flags**，SHA-256 同为 `8cd7da9d15b59bc6f226dc16a173d2a3ca950694ab0a5e3829d82e2fd96f146d`；Step 4 readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；本章英中及 Step 4 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
 - 源码固定到 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`。只读取公开代码与文档，未运行 Python 测试、服务器、模型或 GPU。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真人目检、辅助技术和全站回归未运行。
+
+## 2026-12-16 协调固定复审 `52825375` · Omni-154 Step 4
+
+**Step 4 与 Step 3→4 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-154 关闭。** 固定版含 scoped ancestor `f7493539` 的教程实现；只评本步与接缝，不扩其他步、后续提交或全章。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 4 | 12 | 九段短声音先组成一个 WAV 文件，再编码成可随 HTTP 响应发送的 base64 文本；接收方能还原同一文件。 | 24 | 0 / 0 |
+
+- 同一组 aligned frames 到 PCM16、44-byte WAV header、base64、`choices[0].message.audio.data` 与调用方写入 `accompaniment.wav` 的消费者链闭合；公开实现固定 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`，`offline.py:216-226` 与双语 deep 一致。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；transcript 双跑同 SHA `8cd7da9d15b59bc6f226dc16a173d2a3ca950694ab0a5e3829d82e2fd96f146d`。
+- 协调审计 **13 stage entries、79 stage states（含 2 reduced）＋8 deep entries、failures=[]**；桌面／手机最低字 **11.000006／10.592221 CSS px**，手机 controls 最大底边 **832.5625 < 844**。英中桌面、中文手机、direct／previous 与 reduced 代表图已目检。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。后续 `a9968054` 只算 Omni-155 未审材料，不继承本 verdict。证据 `state/coord-1216-0410-review/fixed-review.md`、`omni/coord-omni154/report-s4.json`。

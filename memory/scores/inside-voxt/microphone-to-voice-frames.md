@@ -181,3 +181,16 @@
 - 手机与桌面几何审计 **24 rows、0 failures**：手机 caption 顶边与 controls 底边均进入 844 px 首屏，controls 底边为 **792–830 px**，最低可见字为桌面 **10 CSS px**、手机 **11 CSS px**，无 SVG 出界、文字重叠或页面横溢。重采样审计 **12 rows、0 failures**，直接／前步入终相一致；中文 390 px 与英文桌面代表终相已目检。
 - 通用矩阵的 12 条 Step 2 失败是过期断言：固定 DOM 已有 `resampleFormula:true` 与 `48,000 ÷ 16,000 = 3`，不再按旧文案 `48,000 ÷ 3 = 16,000` 判失败。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／部署／辅助技术验证未运行。后续 `b7681e98`、`f7493539`、`52825375`、`8dc43929` 只算未审材料，不继承本 verdict。证据 `state/coord-1216-0250-review/fixed-review.md`、`voxt/matrix-report.json`、`voxt/resample-report.json`。
+
+## 2026-12-16 协调固定复审 `8dc43929` · Step 2 重采样数字一致性
+
+**Step 2 与相邻接缝 scoped NO-GO：易读 12/12、原十二项 23/24、1 内容洞、0 最终显示洞；新增 Voxt-216（P1）。** Voxt-167 只对原「抽丢」范围保持关闭；本项是后续标签与算式之间的新一致性缺口，不扩其他步、后续提交或全章。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 2 | 12 | 每个输出在自己的时间位置上，由相邻两个输入按距离重算；声音的速度和长度不变。 | 23 | 1 / 0 |
+
+- 台上显示四舍五入权重 `0.244／0.756`，但 `MicrophoneToVoiceFrames.svelte:171-173` 的 `resampleProductText` 用未舍入权重生成 `0.04875 + 0.30250 = 0.35125`。这些乘积不是台上两个显示权重相乘的结果；读者无法照着可见数字复算。统一显示精度，或把乘积与和改为同一组舍入权重并说明舍入。
+- 其余重采样方向、相邻输入位置、44,100→16,000 与 48,000→16,000 对照、真实 converter filter 不在直线教学例内的边界均通过；公开 Voxt 来源固定 `91d06c70b00746c0b2b84db12a318240db360f1d`，每个输入使用 medium-quality `AVAudioConverter`。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；transcript 双跑同 SHA `34eaaca7ace2596776f102aab8d6071da856b732ef0701fe251197e471e63164`。重采样审计 **12 direct／previous desktop/mobile rows、fails=[]**；英中桌面与手机代表终相、接缝图已目检，无最终显示洞。
+- 冷读中已被 transcript 或 deep 回答的指控不另计洞；输出量级担忧不构成本步机制错误，也未新增为第二个内容洞。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／部署／辅助技术验证未运行。后续 `b7681e98` 只算未审材料，不继承本 verdict。证据 `state/coord-1216-0410-review/fixed-review.md`、`voxt/voxt167-resample/report.json`。
