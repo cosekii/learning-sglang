@@ -120,13 +120,13 @@
 
 ## Omni-175 作者返工（2026-12-16）
 
-本单元只改 Step 8 的请求记录与 ID 占用生命周期。桌面和手机都让同一个 `[data-record="req-1"]` 经过七个状态：创建时 `RUNNING + partial_results=output + 12 B 未读 + delivered=0`；上限失败后 `FAILED + 12→0 B + future 删除`，但 queue 注册和 output 仍在；首次 abort 广播失败后才清空 `partial_results`；读者清理再次 abort 失败并删除 `stream_queues[req-1]`；同名 `req-1` 被拒；外部代码选择 `await abort("req-1")` 或停止 coordinator；最后四类持有者都为空，ID 才释放。transport 不可用只是本例首次失败原因。手机末相和 reduced-motion 也保留 create／cap／abort／reader cleanup 的完整账。finding 不自行关闭，等协调固定复审。
+本单元只改 Step 8 的请求记录与 ID 占用生命周期。桌面和手机都让同一个 `[data-record="req-1"]` 经过八个状态：创建时 `PENDING→RUNNING`，有结果等待 future 和输出队列映射，`partial_results` 不存在、queue 为 0 B、delivered 为 0 B；一个 terminal 的结果和后续 chunks 之后才有 output 和 12 B 未读；上限失败后 `FAILED + 12→0 B + future 删除`，但 queue 注册和 output 仍在；首次 abort 广播失败后才清空 `partial_results`；读者清理再次 abort 失败并删除 `stream_queues[req-1]`；同名 `req-1` 被拒；外部代码选择 `await abort("req-1")` 或停止 coordinator；最后四类持有者都为空，ID 才释放。transport 不可用只是本例首次失败原因。台上注明 `completion_futures = 结果等待记录`、`stream_queues = 输出队列映射`，deep 只把 Ch. 3 Step 3 写成 requests 和 completion_futures 的出处。手机末相和 reduced-motion 也保留完整账。finding 不自行关闭，等协调固定复审。
 
 | 步 | R1 小学生复述 | 作者易读分 /12 | 作者原十二项 /24 | 内容洞 | 已观察显示洞 | 最差两条 |
 |---|---|---:|---:|---:|---:|---|
 | 8 | 关闭读者会删掉队列，但旧请求的名字仍被占用；有人清掉旧记录后，这个名字才能再用。 | 12 | 24 | 0 | 0 | #4 图自己说话 2/2；#12 深入讲解完整 2/2 |
 
-- 独立 general reviewer 初审 **NO-GO**：11/12、18/24，指出 queue 注册未清、`partial_results` 清理顺序反了、桌面不是同一记录变化。修复后复评仍有手机末相缺因果细节和 deep 把 `completion_futures` 错标成未画两处问题。补齐后同一 reviewer 终审 **scoped GO**：12/12、24/24、内容洞 0、DOM／几何显示洞 0。真实儿童冷读未运行。
-- 加强审计在初版前复现 **383 failures**。最终 `report-after-omni175-final-v2.json` 为 **18 stage entries、114 stage states（含 reduced motion）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。审计逐相断言同一个 `req-1` 元素，拒绝提前清空 `partial_results` 或在读者清理前释放 ID。最低桌面／手机字 **10.231803／10.760237 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
-- 共享 Steps 1／2／3／5 回归为 **64 entries、232 stage states、32 deep states、`failures=[]`**。build **138 页**；transcript 连跑同 SHA-256 `70e2649e208cbbe8c97eddfdbcc2b1d8b421725959cd3dbcc2e9d7a499cd7d9b`，8 步无 flag；readability 8 步 0 机械问题；deep-check、zh-check、英中本章 mobile 与 Step 8 中文字号门均通过；`git diff --check` 通过。
+- 独立 general reviewer 初审 **NO-GO**：11/12、18/24，指出 queue 注册未清、`partial_results` 清理顺序反了、桌面不是同一记录变化。后续独立缺陷复核又指出 CREATE 虚构 output／12 B 和 Ch. 3 出处错误；本轮改成真实创建与后续部分结果两个状态，并把创建出处定为 `coordinator.py:628-708`。最终 reviewer **scoped GO**：12/12、24/24、内容洞 0、DOM／几何显示洞 0。真实儿童冷读未运行。
+- 加强审计在初版前复现 **383 failures**，创建纠错前另复现 **728 failures**。最终 `report-after-omni175-create-fix-final.json` 为 **18 stage entries、130 stage states（含 reduced motion）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。审计逐相断言同一个 `req-1` 元素，拒绝创建时凭空出现 output／12 B、提前清空 `partial_results` 或在读者清理前释放 ID。最低桌面／手机字 **10.231803／10.760237 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- 共享 Steps 1／2／3／5 回归为 **64 entries、232 stage states、32 deep states、`failures=[]`**。build **138 页**；transcript 连跑同 SHA-256 `14070c248533ea05d9c7db726a952f47fe168df2bbea11100afa260586f1e46d`，8 步无 flag；Step 8 readability 0 机械问题；deep-check、zh-check、英中 Step 8 mobile 均通过；`git diff --check` 通过。
 - 当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实连接、模型、GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-176**。

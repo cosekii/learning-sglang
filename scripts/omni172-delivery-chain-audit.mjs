@@ -7,7 +7,7 @@ const QUICK = process.env.QUICK === '1';
 const NEGATIVE = process.env.NEGATIVE === '1';
 const STEPS = (process.env.STEPS || '1,3,5').split(',').map(Number);
 const FINDING = process.env.FINDING || 'Omni-172';
-const FINAL_PHASE = { 1: 3, 2: 3, 3: 3, 5: 3, 8: 6 };
+const FINAL_PHASE = { 1: 3, 2: 3, 3: 3, 5: 3, 8: 7 };
 const OUT = process.env.AUDIT_OUT || new URL('../.bot/out/omni172-delivery-chain/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -111,21 +111,21 @@ function requiredContent(step, lang, width) {
   if (lang === 'zh') {
     if (step === 8) {
       if (phone) return [
-        '1 创建 · RUNNING · 12 B 未读', '2 上限失败 · FAILED · 12 B → 0 B',
-        '3 abort 未送达 · transport unavailable', '4 读者清理 · stream queue 删除',
-        '5 同名 req-1 → 拒绝', '6 外部清理 · abort / 停止 coordinator',
-        '7 已释放 · requests = {} · ID false', 'create: partial_results = output · delivered = 0 B',
-        'cap: partial_results = output · 注册仍留', 'abort: 本例首次原因 · 随后 partial_results → {}',
-        'reader cleanup: stream queue 删除', '四类持有者都为空 · ID false', 'request_id_is_reserved("req-1") = false',
+        '1 创建 · 0 B', '2 部分结果 · 12 B', '3 上限失败', '4 abort 失败',
+        '5 读者清理', '6 同名被拒', '7 外部清理', '8 四类全空', 'create: PENDING→RUNNING · 0 B · 无 partial_results',
+        'partial: output + 12 B · delivered = 0 B', 'cap: partial_results = output · 注册仍留',
+        'abort: 本例首次原因 · 随后 partial_results → {}', 'reader cleanup: stream queue 删除',
+        'request_id_is_reserved("req-1") = false',
       ];
       return [
-        '工作记录', '已产生的结果', 'delivered = 读者已取输出 ≠ 播放',
-        '1 创建 · RUNNING · 12 B 未读', 'partial_results = output · delivered = 0 B',
-        '2 上限失败 · FAILED · 12 B → 0 B', 'partial_results = output · 注册仍留',
-        '3 abort 未送达 · transport unavailable', '本例首次原因 · 随后 partial_results → {}',
-        '4 读者清理 · stream queue 删除', '清理时 abort 失败 · requests FAILED 保留',
-        '5 同名 req-1 → 拒绝', '6 外部清理 · abort / 停止 coordinator', '没有后台释放 · 完成前 ID true',
-        '7 已释放 · requests = {} · ID false', '四类持有者都为空 · 记录删除', 'request_id_is_reserved("req-1") = false',
+        '工作记录', '已产生的结果', 'delivered = 读者已取输出 ≠ 播放', '结果等待记录', '输出队列映射',
+        '1 创建 · PENDING → RUNNING · 0 B', 'futures = 结果等待 · queues = 输出队列',
+        '2 部分结果 · output + 12 B 未读', 'requests RUNNING · delivered = 0 B',
+        '3 上限失败 · FAILED · 12 B → 0 B', 'partial_results = output · 注册仍留',
+        '4 abort 未送达 · transport unavailable', '本例首次原因 · 随后 partial_results → {}',
+        '5 读者清理 · stream queue 删除', '清理时 abort 失败 · requests FAILED 保留',
+        '6 同名 req-1 → 拒绝', '7 外部清理 · abort / 停止 coordinator', '没有后台释放 · 完成前 ID true',
+        '8 已释放 · requests = {} · ID false', '四类持有者都为空 · 记录删除', 'request_id_is_reserved("req-1") = false',
       ];
     }
     if (step === 1) return [...common, 'coordinator 队列', 'API 进程', '客户端', '6 秒', '4 秒', '计入', '不计入', '交付不等于播放', ...(phone ? ['等待', '已读'] : [])];
@@ -134,21 +134,21 @@ function requiredContent(step, lang, width) {
   }
   if (step === 8) {
     if (phone) return [
-      '1 CREATE · RUNNING · 12 B queued', '2 CAP · FAILED · queue 12 B → 0 B',
-      '3 ABORT not delivered · transport unavailable', '4 READER CLEANUP · stream queue removed',
-      '5 DUPLICATE · create req-1 → REJECTED', '6 EXTERNAL · await abort / stop coordinator',
-      '7 RELEASED · requests = {} · ID false', 'create: partial_results = output · delivered = 0 B',
+      '1 CREATE · 0 B', '2 PARTIAL · 12 B', '3 CAP · FAILED', '4 ABORT FAILS',
+      '5 READER CLEANUP', '6 DUPLICATE', '7 RETRY / STOP', '8 ALL 4 EMPTY',
+      'create: PENDING→RUNNING · 0 B · no partial_results', 'partial: output + 12 B · delivered = 0 B',
       'cap: partial_results = output · registered', 'abort: first cause · then partial_results → {}',
-      'reader cleanup: stream queue removed', 'all four owners empty · ID false', 'request_id_is_reserved("req-1") = false',
+      'reader cleanup: stream queue removed', 'request_id_is_reserved("req-1") = false',
     ];
     return [
-      'work records', 'saved output', 'delivered = reader-taken output ≠ playback',
-      '1 CREATE · RUNNING · 12 B queued', 'partial_results = output · delivered = 0 B',
-      '2 CAP · FAILED · queue 12 B → 0 B', 'partial_results = output · registered',
-      '3 ABORT not delivered · transport unavailable', 'first cause · then partial_results → {}',
-      '4 READER CLEANUP · stream queue removed', 'cleanup abort fails · requests FAILED stays',
-      '5 DUPLICATE · create req-1 → REJECTED', '6 EXTERNAL · await abort / stop coordinator',
-      'no background release · ID true until done', '7 RELEASED · requests = {} · ID false',
+      'work records', 'saved output', 'delivered = reader-taken output ≠ playback', 'result-wait record', 'output queue map',
+      '1 CREATE · PENDING → RUNNING · 0 B', 'futures = result wait · queues = output map',
+      '2 PARTIAL · output + 12 B queued', 'requests RUNNING · delivered = 0 B',
+      '3 CAP · FAILED · queue 12 B → 0 B', 'partial_results = output · registered',
+      '4 ABORT not delivered · transport unavailable', 'first cause · then partial_results → {}',
+      '5 READER CLEANUP · stream queue removed', 'cleanup abort fails · requests FAILED stays',
+      '6 DUPLICATE · create req-1 → REJECTED', '7 EXTERNAL · await abort / stop coordinator',
+      'no background release · ID true until done', '8 RELEASED · requests = {} · ID false',
       'all four owners empty · record removed', 'request_id_is_reserved("req-1") = false',
     ];
   }
@@ -180,41 +180,47 @@ function checkPhase(step, scope, state) {
     const zh = langIsZh(state.visibleText);
     if (state.recordCount !== 1) fail(scope, `expected one rendered req-1 record, got ${state.recordCount}`);
     if (state.phase === 0) {
-      for (const required of ['requests[req-1] = RUNNING', 'partial_results[req-1] = output', 'stream queue = 12 B', 'delivered = 0 B', zh ? '工作记录' : 'work records', zh ? '已产生的结果' : 'so far', zh ? '未读' : 'unread', zh ? '读者已取' : 'reader took']) {
-        if (!state.recordText.includes(required)) fail(scope, `create record missing ${required}`);
+      for (const required of ['PENDING → RUNNING', 'completion_futures[req-1]', 'stream_queues[req-1]', 'partial_results: absent', 'stream queue = 0 B', 'delivered = 0 B', zh ? '工作记录' : 'work records', zh ? '结果等待记录' : 'result-wait record', zh ? '输出队列映射' : 'output queue map']) {
+        if (!state.recordText.includes(required)) fail(scope, `real create record missing ${required}`);
       }
-      if (state.recordText.includes('RUNNING → FAILED')) fail(scope, 'cap failure appeared before the create state');
+      for (const wrong of ['partial_results[req-1] = output', 'stream queue = 12 B']) if (state.recordText.includes(wrong)) fail(scope, `create record invents ${wrong}`);
     }
     if (state.phase === 1) {
+      for (const required of ['requests[req-1] = RUNNING', 'partial_results[req-1] = output', 'stream queue = 12 B', 'delivered = 0 B', zh ? '一个 terminal' : 'one terminal']) {
+        if (!state.recordText.includes(required)) fail(scope, `partial-result record missing ${required}`);
+      }
+    }
+    if (state.phase === 2) {
       for (const required of ['RUNNING → FAILED', 'stream queue: 12 B → 0 B', 'completion_futures[req-1]', 'partial_results = output', zh ? '尚未清空' : 'not cleared yet', zh ? '注册仍留' : 'registered']) {
         if (!state.recordText.includes(required)) fail(scope, `cap failure record missing ${required}`);
       }
       if (state.recordText.includes('partial_results[req-1] → {}')) fail(scope, 'partial_results cleared before the failed abort');
     }
-    if (state.phase === 2) {
+    if (state.phase === 3) {
       for (const required of ['transport unavailable', zh ? '本例首次原因' : 'first cause in this example', zh ? 'abort(req-1) → 未送达' : 'abort(req-1) → not delivered', 'partial_results[req-1] → {}', 'requests FAILED']) {
         if (!state.recordText.includes(required)) fail(scope, `failed abort record missing ${required}`);
       }
     }
-    if (state.phase === 3) {
+    if (state.phase === 4) {
       for (const required of [zh ? '取走错误，或读者关闭' : 'error taken OR reader closes', zh ? '清理时 abort → 未送达' : 'cleanup abort → not delivered', 'stream_queues[req-1]', 'requests[req-1] = FAILED']) {
         if (!state.recordText.includes(required)) fail(scope, `reader cleanup record missing ${required}`);
       }
     }
-    if (state.phase === 4) {
+    if (state.phase === 5) {
       for (const required of [zh ? '同名 req-1 → 拒绝' : 'create req-1 again → REJECTED', 'request_id_is_reserved("req-1") = true']) {
         if (!state.recordText.includes(required)) fail(scope, `retained ID duplicate check missing ${required}`);
       }
     }
-    if (state.phase === 5) {
+    if (state.phase === 6) {
       for (const required of ['await abort("req-1")', zh ? '或停止 coordinator' : 'or stop coordinator', zh ? '没有后台释放' : 'no background release', 'request_id_is_reserved("req-1") = true']) {
         if (!state.recordText.includes(required)) fail(scope, `external release record missing ${required}`);
       }
     }
-    if (state.phase === 6) {
-      for (const required of ['requests = {}', 'partial_results = {}', zh ? '四类持有者都为空' : 'all four owners empty']) {
+    if (state.phase === 7) {
+      for (const required of ['requests = {}', 'partial_results = {}']) {
         if (!state.recordText.includes(required)) fail(scope, `released record missing ${required}`);
       }
+      if (!state.visibleText.includes(zh ? '四类' : 'all four owners empty') && !state.visibleText.includes('ALL 4 EMPTY')) fail(scope, 'final state does not show all owners empty');
       if (!state.visibleText.includes('request_id_is_reserved("req-1") = false')) fail(scope, 'released reservation is not false');
     }
   }
@@ -263,7 +269,7 @@ async function stageEntry(step, { lang, width, height, entry, reduced = false })
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         for (const item of state.containment) fail(scope, `phase ${state.phase} card containment ${JSON.stringify(item)}`);
-        const expectedCards = step === 8 ? 7 : step === 1 || step === 3 ? 2 : 3;
+        const expectedCards = step === 8 ? 8 : step === 1 || step === 3 ? 2 : 3;
         if (state.cardCount !== expectedCards) fail(scope, `phase ${state.phase} has ${state.cardCount} instrumented cards, expected ${expectedCards}`);
         if (width < 600 && step === 1 && (!state.legendWaiting || !state.legendRead)) fail(scope, 'phone waiting/read swatch missing');
         if (width < 600 && step === 2 && (!state.legendCounted || !state.legendExcluded)) fail(scope, 'phone counted/excluded swatch missing');
@@ -330,7 +336,7 @@ async function deepEntry(step, lang, width, height) {
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'drawer overflow');
     if (record.rawMath) fail(scope, 'raw math');
     const requiredDeep = step === 8
-      ? ['requests', 'partial_results', 'delivered', 'stream_queues', lang === 'zh' ? 'transport 不可用' : 'transport unavailable', '497-553', '560-577', lang === 'zh' ? '没有后台释放' : 'no background release']
+      ? ['requests', 'partial_results', 'delivered', 'stream_queues', lang === 'zh' ? 'transport 不可用' : 'transport unavailable', '497-553', '628-708', '1006', lang === 'zh' ? '结果等待记录' : 'result-wait record', lang === 'zh' ? '输出队列映射' : 'output queue map', lang === 'zh' ? '第 3 章第 3 步介绍了 requests 和 completion_futures' : 'Ch. 3 Step 3 introduced requests and completion_futures', lang === 'zh' ? '没有后台释放' : 'no background release']
       : step === 2
         ? ['top-level', '96,000', '3.1/N', 'nested.audio_waveform', lang === 'zh' ? '不是请求截止时间' : 'not a request deadline']
         : step === 3

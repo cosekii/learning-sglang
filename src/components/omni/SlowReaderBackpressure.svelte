@@ -89,88 +89,122 @@
   const desktopFont = (base: number) => `${desktopSmall[step] ?? base}px`;
 
   // Each step plays its mechanism in held phases, then rests on the finished scene before looping.
-  const PHASE_COUNTS = [4, 4, 4, 4, 4, 5, 4, 7];
+  const PHASE_COUNTS = [4, 4, 4, 4, 4, 5, 4, 8];
   const PHASE_MS = 1100, REST_MS = 2500;
   const LIFECYCLE = [
     {
       title: ['1 · CREATE req-1', '1 · 创建 req-1'],
       phone: [
-        ['requests[req-1] = RUNNING · work records', 'requests[req-1] = RUNNING · 工作记录'],
-        ['partial_results[req-1] = output · so far', 'partial_results[req-1] = output · 已产生的结果'],
-        ['stream queue = 12 B · unread', 'stream queue = 12 B · 未读'],
+        ['requests[req-1]: PENDING → RUNNING', 'requests[req-1]: PENDING → RUNNING'],
+        ['requests = work records', 'requests = 工作记录'],
+        ['completion_futures[req-1] = result-wait record', 'completion_futures[req-1] = 结果等待记录'],
+        ['stream_queues[req-1] = output queue map', 'stream_queues[req-1] = 输出队列映射'],
+        ['partial_results: absent · stream queue = 0 B', 'partial_results: absent（无） · stream queue = 0 B'],
         ['delivered = 0 B · reader took ≠ playback', 'delivered = 0 B · 读者已取 ≠ 播放'],
       ],
-      recap: ['1 CREATE · RUNNING · 12 B queued', '1 创建 · RUNNING · 12 B 未读'],
-      detail: ['partial_results = output · delivered = 0 B', 'partial_results = output · delivered = 0 B'],
+      recap: ['1 CREATE · PENDING → RUNNING · 0 B', '1 创建 · PENDING → RUNNING · 0 B'],
+      detail: ['futures = result wait · queues = output map', 'futures = 结果等待 · queues = 输出队列'],
     },
     {
-      title: ['2 · CAP FAILURE · req-1', '2 · 上限失败 · req-1'],
+      title: ['2 · PARTIAL RESULT + 12 B · req-1', '2 · 部分结果 + 12 B · req-1'],
+      phone: [
+        ['requests[req-1] = RUNNING · still working', 'requests[req-1] = RUNNING · 仍在工作'],
+        ['partial_results[req-1] = output · one terminal', 'partial_results[req-1] = output · 一个 terminal'],
+        ['stream queue = 12 B unread · after chunks', 'stream queue = 12 B 未读 · 后续 chunks'],
+        ['delivered = 0 B · reader took ≠ playback', 'delivered = 0 B · 读者已取 ≠ 播放'],
+      ],
+      recap: ['2 PARTIAL · output + 12 B queued', '2 部分结果 · output + 12 B 未读'],
+      detail: ['requests RUNNING · delivered = 0 B', 'requests RUNNING · delivered = 0 B'],
+    },
+    {
+      title: ['3 · CAP FAILURE · req-1', '3 · 上限失败 · req-1'],
       phone: [
         ['requests[req-1]: RUNNING → FAILED', 'requests[req-1]: RUNNING → FAILED'],
         ['stream queue: 12 B → 0 B · registered', 'stream queue: 12 B → 0 B · 注册仍留'],
         ['completion_futures[req-1] → removed', 'completion_futures[req-1] → 删除'],
         ['partial_results = output · not cleared yet', 'partial_results = output · 尚未清空'],
       ],
-      recap: ['2 CAP · FAILED · queue 12 B → 0 B', '2 上限失败 · FAILED · 12 B → 0 B'],
+      recap: ['3 CAP · FAILED · queue 12 B → 0 B', '3 上限失败 · FAILED · 12 B → 0 B'],
       detail: ['partial_results = output · registered', 'partial_results = output · 注册仍留'],
     },
     {
-      title: ['3 · ABORT FAILS · req-1', '3 · abort 未送达 · req-1'],
+      title: ['4 · ABORT FAILS · req-1', '4 · abort 未送达 · req-1'],
       phone: [
         ['transport unavailable', 'transport unavailable'],
         ['first cause in this example', '本例首次原因'],
         ['abort(req-1) → not delivered', 'abort(req-1) → 未送达'],
         ['partial_results[req-1] → {} · requests FAILED', 'partial_results[req-1] → {} · requests FAILED'],
       ],
-      recap: ['3 ABORT not delivered · transport unavailable', '3 abort 未送达 · transport unavailable'],
+      recap: ['4 ABORT not delivered · transport unavailable', '4 abort 未送达 · transport unavailable'],
       detail: ['first cause · then partial_results → {}', '本例首次原因 · 随后 partial_results → {}'],
     },
     {
-      title: ['4 · READER CLEANUP · req-1', '4 · 读者清理 · req-1'],
+      title: ['5 · READER CLEANUP · req-1', '5 · 读者清理 · req-1'],
       phone: [
         ['error taken OR reader closes', '取走错误，或读者关闭'],
         ['cleanup abort → not delivered', '清理时 abort → 未送达'],
         ['stream_queues[req-1] → removed', 'stream_queues[req-1] → 删除'],
         ['requests[req-1] = FAILED · remains', 'requests[req-1] = FAILED · 保留'],
       ],
-      recap: ['4 READER CLEANUP · stream queue removed', '4 读者清理 · stream queue 删除'],
+      recap: ['5 READER CLEANUP · stream queue removed', '5 读者清理 · stream queue 删除'],
       detail: ['cleanup abort fails · requests FAILED stays', '清理时 abort 失败 · requests FAILED 保留'],
     },
     {
-      title: ['5 · DUPLICATE · req-1', '5 · 同名请求 · req-1'],
+      title: ['6 · DUPLICATE · req-1', '6 · 同名请求 · req-1'],
       phone: [
         ['requests[req-1] = FAILED · remains', 'requests[req-1] = FAILED · 保留'],
         ['partial_results = {} · queue gone', 'partial_results = {} · queue 已删除'],
         ['request_id_is_reserved("req-1") = true', 'request_id_is_reserved("req-1") = true'],
         ['create req-1 again → REJECTED', '同名 req-1 → 拒绝'],
       ],
-      recap: ['5 DUPLICATE · create req-1 → REJECTED', '5 同名 req-1 → 拒绝'],
+      recap: ['6 DUPLICATE · create req-1 → REJECTED', '6 同名 req-1 → 拒绝'],
       detail: ['request_id_is_reserved = true', 'request_id_is_reserved = true'],
     },
     {
-      title: ['6 · EXTERNAL RELEASE · req-1', '6 · 外部清理 · req-1'],
+      title: ['7 · EXTERNAL RELEASE · req-1', '7 · 外部清理 · req-1'],
       phone: [
         ['await abort("req-1") · or stop coordinator', 'await abort("req-1") · 或停止 coordinator'],
         ['external code chooses one', '外部代码二选一'],
         ['no background release', '没有后台释放'],
         ['request_id_is_reserved("req-1") = true', 'request_id_is_reserved("req-1") = true'],
       ],
-      recap: ['6 EXTERNAL · await abort / stop coordinator', '6 外部清理 · abort / 停止 coordinator'],
+      recap: ['7 EXTERNAL · await abort / stop coordinator', '7 外部清理 · abort / 停止 coordinator'],
       detail: ['no background release · ID true until done', '没有后台释放 · 完成前 ID true'],
     },
     {
-      title: ['7 · RELEASED · req-1', '7 · 已释放 · req-1'],
+      title: ['8 · RELEASED · req-1', '8 · 已释放 · req-1'],
       phone: [
         ['requests = {} · partial_results = {}', 'requests = {} · partial_results = {}'],
-        ['create: partial_results = output · delivered = 0 B', 'create: partial_results = output · delivered = 0 B'],
+        ['create: PENDING→RUNNING · 0 B', 'create: PENDING→RUNNING · 0 B'],
+        ['create: partial_results absent', 'create: partial_results 无'],
+        ['partial: output + 12 B · delivered = 0 B', 'partial: output + 12 B · delivered = 0 B'],
         ['cap: partial_results = output · registered', 'cap: partial_results = output · 注册仍留'],
         ['abort: first cause · then partial_results → {}', 'abort: 本例首次原因 · 随后 partial_results → {}'],
         ['reader cleanup: stream queue removed', 'reader cleanup: stream queue 删除'],
-        ['all four owners empty · ID false', '四类持有者都为空 · ID false'],
+        ['request_id_is_reserved("req-1") = false', 'request_id_is_reserved("req-1") = false'],
       ],
-      recap: ['7 RELEASED · requests = {} · ID false', '7 已释放 · requests = {} · ID false'],
+      compact: [
+        ['requests = {} · partial_results = {}', 'requests = {} · partial_results = {}'],
+        ['create: PENDING→RUNNING · 0 B · no partial_results', 'create: PENDING→RUNNING · 0 B · 无 partial_results'],
+        ['partial: output + 12 B · delivered = 0 B', 'partial: output + 12 B · delivered = 0 B'],
+        ['cap: partial_results = output · registered', 'cap: partial_results = output · 注册仍留'],
+        ['abort: first cause · then partial_results → {}', 'abort: 本例首次原因 · 随后 partial_results → {}'],
+        ['reader cleanup: stream queue removed', 'reader cleanup: stream queue 删除'],
+        ['request_id_is_reserved("req-1") = false', 'request_id_is_reserved("req-1") = false'],
+      ],
+      recap: ['8 RELEASED · requests = {} · ID false', '8 已释放 · requests = {} · ID false'],
       detail: ['all four owners empty · record removed', '四类持有者都为空 · 记录删除'],
     },
+  ] as const;
+  const PHONE_RECAP = [
+    ['1 CREATE · 0 B', '1 创建 · 0 B'],
+    ['2 PARTIAL · 12 B', '2 部分结果 · 12 B'],
+    ['3 CAP · FAILED', '3 上限失败'],
+    ['4 ABORT FAILS', '4 abort 失败'],
+    ['5 READER CLEANUP', '5 读者清理'],
+    ['6 DUPLICATE', '6 同名被拒'],
+    ['7 RETRY / STOP', '7 外部清理'],
+    ['8 ALL 4 EMPTY', '8 四类全空'],
   ] as const;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -551,6 +585,7 @@
         {@const current = LIFECYCLE[phase]}
         {#if !phone}
           <text x="20" y="52" class="tag">{t('requests = work records · partial_results = saved output · delivered = reader-taken output ≠ playback', 'requests = 工作记录 · partial_results = 已产生的结果 · delivered = 读者已取输出 ≠ 播放')}</text>
+          <text x="20" y="76" class="tag">{t('completion_futures = result-wait record · stream_queues = output queue map', 'completion_futures = 结果等待记录 · stream_queues = 输出队列映射')}</text>
           <g data-lifecycle-current data-record="req-1">
             <rect x="40" y="90" width="300" height="330" rx="11" fill="var(--bg)" stroke="var(--fg)" />
             <text x="56" y="120" class="tag strong">{t(current.title[0], current.title[1])}</text>
@@ -561,23 +596,25 @@
           <rect x="380" y="90" width="300" height="330" rx="11" fill="var(--bg)" stroke="var(--line)" />
           {#each LIFECYCLE as card, i}
             <g data-card data-lifecycle={i} opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
-              <text x="392" y={116 + i * 44} class="tag strong">{t(card.recap[0], card.recap[1])}</text>
-              <text x="392" y={136 + i * 44} class="tag">{t(card.detail[0], card.detail[1])}</text>
+              <text x="392" y={116 + i * 39} class="tag strong">{t(card.recap[0], card.recap[1])}</text>
+              <text x="392" y={136 + i * 39} class="tag">{t(card.detail[0], card.detail[1])}</text>
             </g>
           {/each}
-          <text x={W / 2} y="558" text-anchor="middle" class="result">request_id_is_reserved("req-1") = {phase >= 6 ? 'false' : 'true'}</text>
+          <text x={W / 2} y="558" text-anchor="middle" class="result">request_id_is_reserved("req-1") = {phase >= 7 ? 'false' : 'true'}</text>
         {:else}
-          <text x={W / 2} y="38" text-anchor="middle" class="tag strong">request_id_is_reserved("req-1") = {phase >= 6 ? 'false' : 'true'}</text>
+          <text x="15" y="34" class="tag">completion_futures = {t('result-wait record', '结果等待记录')}</text>
+          <text x="15" y="50" class="tag">stream_queues = {t('output queue map', '输出队列映射')}</text>
+          {@const compact = 'compact' in current ? current.compact : current.phone}
           <g data-lifecycle-current data-record="req-1">
-            <rect x="15" y="46" width="270" height="96" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="27" y="60" class="tag strong">{t(current.title[0], current.title[1])}</text>
-            {#each current.phone as line, j}
-              <text x="27" y={current.phone.length > 4 ? 72 + j * 12 : 76 + j * 19} class="tag">{t(line[0], line[1])}</text>
+            <rect x="15" y="60" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="27" y="74" class="tag strong">{t(current.title[0], current.title[1])}</text>
+            {#each compact as line, j}
+              <text x="27" y={compact.length > 4 ? 86 + j * 12 : 90 + j * 19} class="tag">{t(line[0], line[1])}</text>
             {/each}
           </g>
-          {#each LIFECYCLE as card, i}
+          {#each PHONE_RECAP as recap, i}
             <g data-card data-lifecycle={i} opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
-              <text x="30" y={156 + i * 14} class="tag">{t(card.recap[0], card.recap[1])}</text>
+              <text x={i % 2 === 0 ? 15 : 158} y={172 + Math.floor(i / 2) * 24} class="tag">{t(recap[0], recap[1])}</text>
             </g>
           {/each}
         {/if}

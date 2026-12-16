@@ -291,12 +291,13 @@ The next step separates queue cleanup from request-ID release.
 
 ### On the stage
 
-- Every card follows the same constructed `req-1`. Card 1 creates it with `requests[req-1] = RUNNING`. The `requests` map holds work records. `partial_results[req-1] = output` is the output produced so far. Its stream queue holds 12 B unread, while `delivered = 0 B` means the reader has taken no output. Delivery is not playback.
-- Card 2 applies the cap failure. The same record changes from `RUNNING` to `FAILED`, and eviction drains the payload from 12 B to 0 B and removes the completion future. The stream-queue registration stays. `partial_results` still holds the output at this point.
-- Card 3 makes the abort transport unavailable. This is the first failure's constructed cause, not a general claim about every abort. The broadcast fails before failure handling clears `partial_results[req-1]` to `{}`. The `FAILED` record and stream-queue registration remain.
-- Card 4 takes the error or closes the reader. Reader cleanup retries the abort, which also fails in this example, then removes `stream_queues[req-1]`. The `FAILED` request record remains.
-- Card 5 tries to create `req-1` again, and the reservation check rejects the duplicate. Card 6 offers external `await abort("req-1")` or coordinator stop, with no background release before one path finishes. Card 7 removes the request record after the queue and future are already gone. All four owners are then empty, so `request_id_is_reserved("req-1")` becomes false.
-- Desktop and phone change one rendered `req-1` record through the same seven states. A seven-row recap preserves the causal chain: create, cap failure, failed abort, reader cleanup, rejected duplicate, external release, released ID.
+- Every card follows the same constructed `req-1`. Card 1 creates it: `requests[req-1]` moves from `PENDING` to `RUNNING`, and `requests` means work records. `completion_futures[req-1]` is its result-wait record, and `stream_queues[req-1]` is its output queue map. `partial_results` is absent, the stream queue holds 0 B, and `delivered = 0 B` means the reader has taken no output. Delivery is not playback.
+- Card 2 advances past one terminal result and later chunks. The request is still running, `partial_results[req-1] = output` now exists, and the stream queue holds 12 B unread. The reader still has taken 0 B.
+- Card 3 applies the cap failure. The same record changes from `RUNNING` to `FAILED`, and eviction drains the payload from 12 B to 0 B and removes the completion future. The stream-queue registration stays. `partial_results` still holds the output at this point.
+- Card 4 makes the abort transport unavailable. This is the first failure's constructed cause, not a general claim about every abort. The broadcast fails before failure handling clears `partial_results[req-1]` to `{}`. The `FAILED` record and stream-queue registration remain.
+- Card 5 takes the error or closes the reader. Reader cleanup retries the abort, which also fails in this example, then removes `stream_queues[req-1]`. The `FAILED` request record remains.
+- Card 6 tries to create `req-1` again, and the reservation check rejects the duplicate. Card 7 offers external `await abort("req-1")` or coordinator stop, with no background release before one path finishes. Card 8 removes the request record after the queue and future are already gone. All four owners are then empty, so `request_id_is_reserved("req-1")` becomes false.
+- Desktop and phone change one rendered `req-1` record through the same eight states. Desktop uses eight detailed recap rows. Phone uses a two-column eight-entry recap, and its final current record retains the creation, partial-result, abort and cleanup details.
 
 ### Formula
 
@@ -313,15 +314,16 @@ $$
 |---|---|---|
 | $q$ | Request ID | Constructed `req-1` |
 | $R$ | `requests`, the work records | Card 1 |
-| $F$ | `completion_futures`, the result-wait records | Card 2 |
+| $F$ | `completion_futures`, the result-wait records | Cards 1 and 3 |
 | $Q$ | `stream_queues`, the streaming output queues | Card 1 |
 | $T$ | `abort_tasks`, cancellation tasks still running | Derived · not drawn |
 
-Ch. 3 Step 3 introduced these four owners. This step draws the request record, completion future and stream queue. The formula also includes `abort_tasks` because a running cancellation reserves the ID.
+Ch. 3 Step 3 introduced requests and completion_futures. This step introduces stream_queues and abort_tasks. Card 1 draws `stream_queues`. `abort_tasks` stays derived and not drawn because a running cancellation also reserves the ID.
 
 ### The numbers on the stage
 
-- Creation: $R=\{req\text{-}1\}$, the queue holds 12 B, `delivered = 0 B`, and the reservation is true.
+- Creation: $R=\{req\text{-}1\}$ moves from `PENDING` to `RUNNING`, the future and stream-queue registration exist, `partial_results` is absent, and the queue holds 0 B. `delivered = 0 B`, and the reservation is true.
+- After one terminal result and later chunks: the request is still running, `partial_results[req-1] = output` now exists, and the queue holds 12 B. The reader still has taken 0 B.
 - Cap failure: `RUNNING → FAILED`, the payload changes from 12 B to 0 B, and the completion future is removed. The stream-queue registration and `partial_results = output` remain.
 - Failed abort and reader cleanup: the failed broadcast precedes `partial_results: output → {}`. Reader cleanup then removes `stream_queues[req-1]`, while the `FAILED` record keeps $\operatorname{reserved}(req\text{-}1)=\mathrm{true}$. The duplicate submission is rejected.
 - External release: the reservation remains true until cleanup finishes. With all four owners empty, $\operatorname{reserved}(req\text{-}1)=\mathrm{false}$.
@@ -335,9 +337,9 @@ Ch. 3 Step 3 introduced these four owners. This step draws the request record, c
 
 ### Boundary and sources
 
-Cap-failure handling and the remaining failed record are in <code>sglang_omni/pipeline/<wbr>coordinator.py:940-958,1098-1144</code>, with tests in <code>tests/unit_test/pipeline/<wbr>test_coordinator.py:1465-1505,1643-1664</code>. Partial-result cleanup after one of two terminals is tested at `1667-1688`. Reader cleanup and its `finally` removal are in `497-553`, with the early-close test at `1625-1638`.
+Creation allocates the work record, result-wait future and stream queue with an empty backlog in <code>sglang_omni/pipeline/<wbr>coordinator.py:628-708</code>. `partial_results` is populated only after a terminal result in `1006`. Cap-failure handling and the remaining failed record are in `940-958,1098-1144`, with tests in <code>tests/unit_test/pipeline/<wbr>test_coordinator.py:1465-1505,1643-1664</code>. Partial-result cleanup after one of two terminals is tested at `1667-1688`. Reader cleanup and its `finally` removal are in `497-553`, with the early-close test at `1625-1638`.
 
-Duplicate submission checks the reservation and raises `ValueError` in <code>sglang_omni/pipeline/<wbr>coordinator.py:560-577</code>. Reservation ownership is in `733-740`, the explicit retry is in `761-844`, and the stop path is in `250-281`. The displayed seven-state sequence is constructed from these implementation branches, not from a timing measurement or a dedicated retry unit test.
+Duplicate submission checks the reservation and raises `ValueError` in <code>sglang_omni/pipeline/<wbr>coordinator.py:560-577</code>. Reservation ownership is in `733-740`, the explicit retry is in `761-844`, and the stop path is in `250-281`. The displayed eight-state sequence is constructed from these implementation branches, not from a timing measurement or a dedicated retry unit test.
 
 ### Next
 
