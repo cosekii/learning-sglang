@@ -1,0 +1,253 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { launch, sleep } from './lib/browser.mjs';
+
+const BASE = process.env.BASE || 'http://localhost:4969/learning-sglang/omni/ch/14-slow-reader-backpressure/';
+const LABEL = process.env.LABEL || 'after';
+const QUICK = process.env.QUICK === '1';
+const STEPS = (process.env.STEPS || '1,3,5').split(',').map(Number);
+const OUT = new URL('../.bot/out/omni172-delivery-chain/', import.meta.url).pathname;
+mkdirSync(OUT, { recursive: true });
+const browser = await launch({ port: 0 });
+const failures = [];
+const stageEntries = [];
+const deepEntries = [];
+const finalViews = new Map();
+const phaseViews = new Map();
+const fail = (scope, message) => failures.push(`${scope}: ${message}`);
+
+async function waitFor(page, expression, timeout = 15000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    if (await page.evaluate(expression)) return;
+    await sleep(60);
+  }
+  throw new Error(`Timed out: ${expression}`);
+}
+
+const stateExpression = `(() => {
+  const fig = document.querySelector('figure.viz');
+  const svg = fig?.querySelector('svg');
+  if (!fig || !svg) return null;
+  const shown = (el) => {
+    for (let node = el; node && node !== svg; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden' || +style.opacity < 0.05) return false;
+    }
+    return true;
+  };
+  const sr = svg.getBoundingClientRect();
+  const texts = [...svg.querySelectorAll('text')].filter((el) => shown(el) && !el.classList.contains('loops')).map((el) => {
+    const r = el.getBoundingClientRect();
+    const ctm = el.getScreenCTM();
+    return { text: el.textContent.trim(), left: r.left, right: r.right, top: r.top, bottom: r.bottom,
+      size: parseFloat(getComputedStyle(el).fontSize) * (ctm ? Math.hypot(ctm.b, ctm.d) : 1) };
+  });
+  const overflow = texts.filter((r) => r.left < sr.left - 1 || r.right > sr.right + 1 || r.top < sr.top - 1 || r.bottom > sr.bottom + 1)
+    .map((r) => ({ text: r.text, left: r.left - sr.left, right: r.right - sr.right, top: r.top - sr.top, bottom: r.bottom - sr.bottom }));
+  const overlaps = [];
+  for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+    const a = texts[i], b = texts[j];
+    const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (x > 1 && y > 1) overlaps.push([a.text, b.text, x, y]);
+  }
+  const controls = document.querySelector('.controls')?.getBoundingClientRect();
+  const caption = document.querySelector('.caption');
+  const captionRect = caption?.getBoundingClientRect();
+  return {
+    phase: +fig.dataset.animationPhase,
+    finalPhase: +fig.dataset.animationFinalPhase,
+    counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
+    aria: svg.getAttribute('aria-label'),
+    captionText: caption?.textContent.replace(/\\s+/g, ' ').trim(),
+    captionBottom: captionRect?.bottom,
+    captionOverflow: caption ? caption.scrollHeight - caption.clientHeight : null,
+    visibleText: texts.map((r) => r.text).join(' | '),
+    minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
+    overflow, overlaps,
+    documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    controlsBottom: controls?.bottom,
+    svgHeight: sr.height,
+    svgBottom: sr.bottom,
+    captionTop: captionRect?.top,
+    viewportHeight: innerHeight,
+    apiQueueInside: !!svg.querySelector('[data-api-process] [data-coordinator-queue]'),
+    readHighlight: svg.querySelector('[data-delivery-read]')?.getAttribute('stroke'),
+  };
+})()`;
+new Function(stateExpression);
+
+function requiredContent(step, lang, width) {
+  const phone = width < 600;
+  const common = ['Coordinator.stream(): queue.get()', 'HTTP', 'socket'];
+  if (lang === 'zh') {
+    if (step === 1) return [...common, 'coordinator 队列', 'API 进程', '客户端', '6 秒', '4 秒', '计入', '不计入', '交付不等于播放'];
+    if (step === 3) return [...common, 'coordinator 队列（计入）', '客户端', '读者取走 4 B', '生成器新增 4 B', 'idle = 0 s', 'idle = 2 s'];
+    return [...common, 'coordinator 队列（计入）', '客户端', '失败流 = 2', 'total = 10 B ≤ 12 B'];
+  }
+  if (step === 1) return [...common, phone ? 'COORDINATOR QUEUE' : 'API PROCESS', 'CLIENT', '6 s', '4 s', 'counted', 'not counted', 'delivery is not playback'];
+  if (step === 3) return [...common, 'coordinator queue (counted)', 'client', 'READER TAKES 4 B', 'GENERATOR ADDS 4 B', 'idle = 0 s', 'idle = 2 s'];
+  return [...common, 'coordinator queue (counted)', 'client', 'failed streams = 2', 'total = 10 B ≤ 12 B'];
+}
+
+function checkPhase(step, scope, state) {
+  if (step === 1) {
+    if (state.phase === 0 && (!state.visibleText.includes('10 s') || state.visibleText.includes('4 s of audio taken') || state.visibleText.includes('取走 4 秒声音'))) fail(scope, 'Step 1 starts after the read');
+    if (state.phase >= 1 && (!state.visibleText.includes('6 s') && !state.visibleText.includes('6 秒'))) fail(scope, 'Step 1 lost the six-second queue');
+  }
+  if (step === 3) {
+    if (state.phase === 1 && !state.visibleText.includes('idle = 0 s')) fail(scope, 'queue.get() did not reset the clock');
+    if (state.phase === 3 && !state.visibleText.includes('idle = 2 s')) fail(scope, 'producing changed the idle clock');
+  }
+  if (step === 5 && state.phase === 3 && !state.visibleText.includes(langIsZh(state.visibleText) ? '失败流 = 2' : 'failed streams = 2')) fail(scope, 'missing two failed streams');
+}
+const langIsZh = (text) => /[一-鿿]/.test(text);
+
+async function stageEntry(step, { lang, width, height, entry, reduced = false }) {
+  const scope = `s${step}-${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
+  const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
+  const states = [];
+  const signatures = new Set();
+  const finalPhase = 3;
+  try {
+    const first = entry === 'previous' ? step - 1 : step;
+    const url = `${BASE}?step=${first}`;
+    await page.goto(url);
+    await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
+    await page.goto(url);
+    if (entry === 'previous') {
+      await waitFor(page, `document.querySelector('.counter')?.textContent.includes('${String(first).padStart(2, '0')} / 08')`);
+      await page.press('ArrowRight');
+    }
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${step - 1}'`);
+    const seen = new Set();
+    const started = Date.now();
+    while (Date.now() - started < 10000) {
+      let state = await page.evaluate(stateExpression);
+      if (!state) throw new Error('missing figure');
+      if (!seen.has(state.phase)) {
+        await sleep(700);
+        state = await page.evaluate(stateExpression);
+        seen.add(state.phase);
+        states.push(state);
+        signatures.add(state.visibleText);
+        phaseViews.set(`${scope}-p${state.phase}`, state.visibleText);
+        if (state.counter !== `0${step} / 08`) fail(scope, `counter ${state.counter}`);
+        if (state.aria !== state.captionText) fail(scope, 'ARIA/caption mismatch');
+        for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
+        for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
+        if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
+        if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
+        if (width < 600 && state.controlsBottom > height + 1) fail(scope, `controls bottom ${state.controlsBottom} > ${height}`);
+        if (width < 600 && state.svgBottom > state.captionTop + 1) fail(scope, 'figure overlaps caption');
+        checkPhase(step, scope, state);
+        if (state.phase === finalPhase) {
+          for (const required of requiredContent(step, lang, width)) if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+          if (step === 1 && !state.apiQueueInside) fail(scope, 'coordinator queue is outside the API process');
+          finalViews.set(scope, state.visibleText);
+        }
+        if ((lang === 'en' && width === 1440 && entry === 'direct') || (lang === 'zh' && width === 390 && entry === 'direct')) {
+          writeFileSync(`${OUT}${LABEL}-${scope}-p${state.phase}.png`, await page.screenshot());
+        }
+      }
+      if (seen.has(finalPhase) || reduced) break;
+      await sleep(60);
+    }
+    if (!reduced && seen.size !== finalPhase + 1) fail(scope, `expected four phases, got ${[...seen]}`);
+    if (reduced && (!seen.has(finalPhase) || states.length !== 1)) fail(scope, 'reduced motion did not land on final');
+    if (signatures.size < (reduced ? 1 : 2)) fail(scope, 'mechanism states did not change');
+    stageEntries.push({ scope, step, lang, width, entry, reduced, states });
+  } catch (error) {
+    fail(scope, error.stack || error.message);
+  } finally {
+    await page.close();
+  }
+}
+
+async function deepEntry(step, lang, width, height) {
+  const scope = `s${step}-deep-${lang}-${width}`;
+  const page = await browser.tab({ width, height, mobile: width < 600 });
+  try {
+    await page.goto(`${BASE}?step=${step}`);
+    await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
+    await page.goto(`${BASE}?step=${step}`);
+    await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+    await page.press('D');
+    await waitFor(page, `document.querySelector('#deep-panel')?.open === true`);
+    const record = await page.evaluate(`(() => {
+      const panel = document.querySelector('#deep-panel');
+      const body = document.querySelector('.deep-body');
+      const br = body.getBoundingClientRect();
+      const copy = body.cloneNode(true);
+      copy.querySelectorAll('.katex-mathml').forEach((el) => el.remove());
+      return {
+        expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
+        open: panel.open,
+        focusInside: panel.contains(document.activeElement),
+        bodyOverflow: body.scrollWidth - body.clientWidth,
+        documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        mathOverflow: [...body.querySelectorAll('.katex')].map((el) => { const r = el.getBoundingClientRect(); return Math.max(br.left-r.left,r.right-br.right,0); }),
+        tableOverflow: [...body.querySelectorAll('table')].map((el) => { const r = el.getBoundingClientRect(); return Math.max(br.left-r.left,r.right-br.right,0); }),
+        rawMath: copy.textContent.includes('$$'),
+        heading: body.querySelector('h2')?.textContent,
+        text: copy.textContent.replace(/\\s+/g, ' '),
+      };
+    })()`);
+    if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer identity or focus failed');
+    if (!record.heading?.includes(lang === 'zh' ? `第 ${step} 步` : `Step ${step}`)) fail(scope, `wrong drawer ${record.heading}`);
+    if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'drawer overflow');
+    if (record.rawMath) fail(scope, 'raw math');
+    for (const required of ['Coordinator.stream()', 'queue.get()', lang === 'zh' ? '交付不等于播放' : 'Delivery is not playback']) {
+      if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
+    }
+    deepEntries.push({ scope, ...record });
+  } catch (error) {
+    fail(scope, error.stack || error.message);
+  } finally {
+    await page.close();
+  }
+}
+
+try {
+  for (const step of STEPS) {
+    if (QUICK) {
+      await stageEntry(step, { lang: 'en', width: 1440, height: 900, entry: 'direct' });
+      continue;
+    }
+    for (const lang of ['en', 'zh']) for (const entry of (step === 1 ? ['direct'] : ['direct', 'previous'])) {
+      await Promise.all([[1440, 900], [360, 844], [390, 844], [430, 844]].map(([width, height]) => stageEntry(step, { lang, width, height, entry })));
+    }
+    await stageEntry(step, { lang: 'en', width: 1440, height: 900, entry: 'direct', reduced: true });
+    await stageEntry(step, { lang: 'zh', width: 390, height: 844, entry: 'direct', reduced: true });
+    for (const lang of ['en', 'zh']) await Promise.all([1440, 360, 390, 430].map((width) => deepEntry(step, lang, width, width === 1440 ? 900 : 844)));
+  }
+} finally {
+  await browser.close();
+}
+
+if (!QUICK) for (const step of STEPS.filter((step) => step > 1)) for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) {
+  const scope = `s${step}-${lang}-${width}`;
+  const direct = finalViews.get(`${scope}-direct`);
+  const previous = finalViews.get(`${scope}-previous`);
+  if (direct && previous && direct !== previous) fail(`${scope}-seam`, 'direct and previous final states differ');
+  for (let phase = 0; phase <= 3; phase++) {
+    const a = phaseViews.get(`${scope}-direct-p${phase}`);
+    const b = phaseViews.get(`${scope}-previous-p${phase}`);
+    if (!a || !b) fail(`${scope}-seam`, `missing phase ${phase} comparison`);
+    else if (a !== b) fail(`${scope}-seam`, `direct and previous phase ${phase} differ`);
+  }
+}
+
+const report = {
+  finding: 'Omni-172', label: LABEL,
+  stageEntryCount: stageEntries.length,
+  stageStateCount: stageEntries.reduce((sum, entry) => sum + entry.states.length, 0),
+  deepEntryCount: deepEntries.length,
+  minDesktopFont: Math.min(...stageEntries.filter((entry) => entry.width === 1440).flatMap((entry) => entry.states.map((state) => state.minFont))),
+  minPhoneFont: Math.min(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.minFont))),
+  maxPhoneControlsBottom: Math.max(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.controlsBottom))),
+  stageEntries, deepEntries, failures,
+};
+writeFileSync(`${OUT}report-${LABEL}.json`, JSON.stringify(report, null, 2));
+console.log(JSON.stringify({ label: LABEL, stageEntries: report.stageEntryCount, stageStates: report.stageStateCount, deepEntries: report.deepEntryCount, minDesktopFont: report.minDesktopFont, minPhoneFont: report.minPhoneFont, maxPhoneControlsBottom: report.maxPhoneControlsBottom, failureCount: failures.length, failures: failures.slice(0, 30) }, null, 2));
+if (failures.length) process.exitCode = 1;

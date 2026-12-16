@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-16 · Omni-172：Ch.14 Steps 1／3／5 补齐 coordinator 交付链
+
+- **起点与范围**：HEAD＝`b345a65f`，工作树干净。按 direction 取下一合格开放 P1 **Omni-172**。只改 Ch.14 Steps 1／3／5、对应双语 deep／出处、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **交付链**：三步骤持续画出 `generator → coordinator queue（API 进程内、计入） → Coordinator.stream(): queue.get() → HTTP runtime/socket（不计入） → client`。Step 1 明确 `10−4=6 s` 仍在 coordinator 队列，Step 3 把 `queue.get()` 放在读取路径并高亮读取面板，Step 5 在淘汰两路流时保留同一链。三步骤都注明交付不等于播放。
+- **手机布局**：三步改成紧凑手机构图，保留因果对象、数值变化顺序和终态记录，不以缩小文字换通过。审计最低手机字 **10.760237 CSS px**，controls 最大底边 **840.59375 < 844**。
+- **基线与终态**：`report-baseline.json` 复现 **17 个缺失交付链失败**。`report-after.json` 为 **46 个舞台入口、166 个舞台状态（含 reduced motion）、24 个双语 deep 状态，`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous、全部四相、抽屉焦点与横溢；Steps 3／5 的 direct／previous 逐相同一。最低桌面字 **10.629963 CSS px**。
+- **独立冷审**：general reviewer 初审 **NO-GO**，唯一阻塞是 transcript 仍写旧的 `client.py:206-220`；重生成后同一 reviewer 终审 **GO**。Steps 1／3／5 均 **易读 12/12、原十二项 24/24、内容洞 0、已观察显示洞 0**。finding 保持开放，真实儿童冷读未运行。
+- **硬门**：build **137 页**；Ch.14 transcript 连跑同 SHA-256 `98aa6d055a5719044f6786fe4a9e0d47d982fe5d200c8854ad556e8598c2daed`、8 steps、0 flags；readability 8 steps、0 mechanical problems；deep-check 8 steps；zh-check all clear；英中本章 mobile 与 Steps 1／3／5 中文字号门均 no layout breaks；`git diff --check` 通过。
+- **源码与证据边界**：pin `9725235249df851281d4dc62a04b2d34b02ac0fe` 的 `coordinator.py:497-520` 和 `client.py:181-195` 已核对；当前 `origin/main@46d06d76` 的对应机制未变。代表图 `.bot/out/omni172-delivery-chain/after-s1-zh-390-direct-p3.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实连接、模型、GPU、辅助技术和全站回归未运行。检查使用本树 4969 dev server，轮末关闭。下一合格 P1 为 **Omni-173**，P2 不插队。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-172，给 Ch.14 Steps 1／3／5 持续补上 coordinator queue→`queue.get()`→HTTP/socket→client 的交付链，并分清交付与播放。
+general reviewer 终审 GO，三步均 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 Omni-173。
+基线 17 个缺失链失败降为 0；审计 166 组舞台＋24 组抽屉状态零失败，build 137、transcript 双跑同 SHA、readability／deep／zh-check／英中 mobile 全过。
+截图 `.bot/out/omni172-delivery-chain/after-s1-zh-390-direct-p3.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4969/learning-sglang/omni/ch/14-slow-reader-backpressure/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-169：Ch.13 Steps 3／5 恢复 SVG 前景色
 
 - **起点与范围**：HEAD＝`8496e0b9`，工作树干净。按协调指定取下一合格开放 P1 **Omni-169**。只改 Ch.13 组件的七个颜色变量、定向计算样式审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。

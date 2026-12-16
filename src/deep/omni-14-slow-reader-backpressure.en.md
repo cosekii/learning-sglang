@@ -4,9 +4,9 @@
 
 ### On the stage
 
-- The generator made ten seconds of audio and has finished. The reader takes audio at playback speed, while generation can be faster than real time. Once the socket buffer fills, unread audio accumulates in this coordinator queue.
-- The API process is the server process that hands audio to the reader. The reader is the client taking that audio.
-- The delivery backlog is audio made but not yet taken by the reader. The reader took four seconds, leaving six seconds in blue. Grey marks audio already read.
+- The generator made ten seconds of audio and has finished. Its stream messages enter the coordinator queue inside the API process. Blue bytes in this queue count toward the backlog.
+- `Coordinator.stream(): queue.get()` takes the next message from that queue and yields it to the internal client. The HTTP runtime and its socket buffer carry the response onward to the client; those bytes no longer count in the coordinator ledger.
+- The reader took four seconds through `queue.get()`, leaving six seconds in the coordinator queue. Grey marks audio already read. Delivery to the HTTP runtime or client is not playback: this slide does not observe the speaker.
 - The formula uses the coordinator's internal 24 kHz float32 payload. HTTP output is mono 16-bit, so the byte count is not a raw PCM delivery count.
 - This is a constructed example, not a latency measurement. Ch. 8 Step 3 showed playback timing. Socket buffering means bytes already handed to the operating system or HTTP runtime; those bytes wait outside the coordinator's ledger.
 
@@ -36,7 +36,7 @@ One second contains $24{,}000\times4=96{,}000\ \text{B}$. Six queued seconds con
 
 ### Boundary and sources
 
-A finished request releases generation capacity, while unread streamed audio can remain in the API process (`docs/cookbook/qwen3_tts/tuning.md:22-26`). The coordinator records undelivered bytes for each stream (`sglang_omni/pipeline/coordinator.py:103-109,213-223`). Bytes already handed to the operating system or HTTP runtime are socket-buffered and stay outside that ledger.
+A finished request releases generation capacity, while unread streamed audio can remain in the API process (`docs/cookbook/qwen3_tts/tuning.md:22-26`). The coordinator records undelivered bytes for each stream (`sglang_omni/pipeline/coordinator.py:103-109,213-223`). `Coordinator.stream()` creates the queue, calls `queue.get()`, subtracts the payload and yields the message (`sglang_omni/pipeline/coordinator.py:497-520`); the internal `Client.generate()` iterates those messages (`sglang_omni/client/client.py:181-195`). Bytes already handed to the operating system or HTTP runtime are socket-buffered and stay outside that ledger. Delivery is not playback.
 
 ### Next
 
@@ -93,10 +93,10 @@ When the total crosses the cap, the coordinator needs a rule for choosing a stre
 
 ### On the stage
 
-- Both panels start with 8 B queued, a last read at time 0 and a current time of 2 seconds.
-- On the left, the reader takes 4 B. The queue falls to 4 B, the last-read time becomes 2 and idle time becomes 0.
-- On the right, the generator adds 4 B. The queue rises to 12 B, the last-read time stays 0 and idle time stays 2 seconds.
-- This clock observes queue reads only. It does not observe the playback position.
+- Step 1's chain stays on the stage: generator → coordinator queue (counted) → `Coordinator.stream(): queue.get()` → HTTP/socket (not counted) → client. Both panels start with 8 B queued, a last read at time 0 and a current time of 2 seconds.
+- On the left, `queue.get()` takes 4 B. The highlighted read panel falls to 4 B, the last-read time becomes 2 and idle time becomes 0.
+- On the right, the generator adds 4 B to the coordinator queue. The queue rises to 12 B, the last-read time stays 0 and idle time stays 2 seconds.
+- This clock observes queue reads only. Delivery is not playback, so the clock does not observe the playback position.
 
 ### Formula
 
@@ -175,7 +175,8 @@ If removing the longest-idle stream still leaves too many bytes, the coordinator
 
 ### On the stage
 
-- All three panels keep the same order: `req-oldest`, `req-older`, `req-fresh`.
+- The delivery chain stays above all three panels: generator → coordinator queue (counted) → `Coordinator.stream(): queue.get()` → HTTP/socket (not counted) → client. Delivery is not playback.
+- All three panels keep the same order: `req-oldest`, `req-older`, `req-fresh`. The eviction loop runs inside the coordinator, before a reader can take these queued messages with `queue.get()`.
 - Initially the first two hold 2 B and 4 B. `req-fresh` grows from 4 B by 6 B to 10 B, making 16 B in total.
 - The first eviction removes `req-oldest` and its 2 B. `req-fresh` still holds 10 B, so 14 B remains and still exceeds 12 B.
 - The second removes `req-older` and its 4 B. Only the fresh stream's 10 B remains, so the loop stops with two failed streams.
