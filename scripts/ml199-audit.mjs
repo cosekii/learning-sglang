@@ -137,6 +137,15 @@ function mechanismProblems(step, phase, state) {
       need(text.includes('K_tool(p2)') && text.includes('(0, 1)'), 'recomputed rotated key');
       need(text.includes('= 0'), 'new-position score');
     }
+  } else if (step === 6) {
+    need(text.includes('NEXT 32'), 'next-cycle identity');
+    if (phase >= 2) need(text.includes('360,000') && text.includes('96,000'), 'next-cycle prefill account');
+    if (phase >= 3) {
+      need((text.includes('storage address') || text.includes('存储地址')) && text.includes('token position'), 'storage address versus token position');
+      need(text.includes('p2 request') && text.includes('slot 17') && text.includes('K_tool(p4)') && text.includes('MISMATCH'), 'p2 request reads a p4 cache slot');
+      need(text.includes('slot 99'), 'moving storage does not repair position');
+      need(text.includes('11,250'), 'final average');
+    }
   }
   return problems;
 }

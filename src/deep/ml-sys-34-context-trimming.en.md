@@ -192,9 +192,10 @@ Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/
 ### On the stage
 
 - The retained bar splits 288,000 tokens into 24,000 unmoved prefix tokens and 264,000 shifted tokens. Blue means cache reuse; orange means prefill work.
-- The prefill bar contains the same 264,000 shifted tokens plus 96,000 new tokens from 32 rounds. Both bars use the same length per token.
-- The final calculations give 360,000 prefill tokens in the cycle, 11,250 per round and 3.75 times the no-trim path.
-- Among retained tokens, only the shifted suffix needs new KV. New tokens also need prefill, as the orange 96,000-token segment shows.
+- The next-cycle bar is explicitly `NEXT 32 ROUNDS · AFTER THIS TRIM`. It contains the same 264,000 shifted tokens plus 96,000 new tokens from the next 32 rounds. Both bars use the same length per token.
+- The final calculations give 360,000 prefill tokens in the next cycle, 11,250 per round and 3.75 times the earlier append-only rounds.
+- Storage address means where the bytes sit. Token position is the p used by RoPE. A p2 request that reads cache slot 17 containing `K_tool(p4) + V_tool` has a position mismatch.
+- Moving that pair to constructed slot 99 does not change the key's p4 rotation. It is still wrong for p2. Only the shifted suffix needs new KV among retained tokens.
 
 ### Formula and symbols
 
@@ -209,7 +210,7 @@ $$R=U+S,\qquad T=S+Na,\qquad \bar{T}=T/N,\qquad Q=\bar{T}/a$$
 | $a$ | New tokens per round | 3,000 |
 | $T$ | Total prefill work in that cycle | $S+Na=360{,}000$ |
 | $\bar{T}$ | Average prefill tokens per round | $T/N=11{,}250$ |
-| $Q$ | Average cost relative to the no-trim path | $\bar{T}/a=3.75$ |
+| $Q$ | Average cost relative to the earlier append-only rounds | $\bar{T}/a=3.75$ |
 
 ### The numbers on the stage
 
@@ -217,10 +218,10 @@ $$R=24{,}000+264{,}000=288{,}000$$
 $$T=264{,}000+32\times3{,}000=360{,}000$$
 $$\bar{T}=360{,}000/32=11{,}250,\qquad Q=11{,}250/3{,}000=3.75$$
 
-The source article discusses re-prefilling the whole retained context. This constructed example deliberately reuses the unmoved 24,000-token prefix, so it computes only the shifted suffix and does not reproduce the article's approximate 12,200-token or 4.1× figures.
+The source article discusses re-prefilling the whole retained context. This constructed example deliberately reuses the unmoved 24,000-token prefix, so it computes only the shifted suffix and does not reproduce the article's approximate 12,200-token or 4.1× figures. Slots 17 and 99 are constructed storage addresses used only to show that relocation does not change RoPE position.
 
 ### Chapter close
 
-Append-only rounds reuse old KV. A middle trim preserves token IDs but changes positions, so the shifted suffix needs new KV. Moving KV to another storage place cannot repair that position mismatch. Other KV storage layouts, looking-forward compaction and latency prediction are **not expanded in this deep dive**.
+Append-only rounds reuse old KV. A middle trim preserves token IDs but changes positions, so the shifted suffix needs new KV. A storage address is not a token position, so moving KV to another slot cannot repair that mismatch. Other KV storage layouts, looking-forward compaction and latency prediction are **not expanded in this deep dive**.
 
 Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:137-141`; `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/layers/rotary_embedding.py:206-254`.
