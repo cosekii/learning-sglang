@@ -51,6 +51,7 @@ const stateExpression = `(() => {
     const r = el.getBoundingClientRect();
     return { id: el.dataset.taskId, lane: el.dataset.lane, state: el.dataset.taskState, x: r.x, y: r.y, bottom: r.bottom };
   });
+  const laneIds = [...fig.querySelectorAll('[data-lane-label]')].map((el) => ({ lane: el.dataset.laneLabel, ids: el.dataset.laneIds }));
   const toneKeys = [...fig.querySelectorAll('[data-tone-key]')].map((el) => ({
     tone: el.dataset.toneKey,
     label: el.nextSibling?.textContent,
@@ -84,7 +85,7 @@ const stateExpression = `(() => {
     aria: svg.getAttribute('aria-label'),
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, undefinedVars, tasks, toneKeys, mapNodes, phoneLanes,
+    overflow, overlaps, undefinedVars, tasks, laneIds, toneKeys, mapNodes, phoneLanes,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     captionTop: caption?.top,
@@ -164,16 +165,42 @@ async function stageEntry(step, lang, width, height, entry) {
           const expected = lang === 'zh' ? 't12 仍在 running，尚未 accepted · A 仍为 5' : 't12 is running, not accepted · A stays 5';
           if (!state.visibleText.includes(expected)) fail(scope, `missing t12 submission identity ${expected}`);
         }
-        if (step === 3 && state.phase === state.finalPhase) {
-          const rejected = state.tasks.find((task) => task.id === 't12');
-          const refill = state.tasks.find((task) => task.id === 't13');
-          if (state.accepted !== '10' || state.running !== '2' || state.rejected !== '1') fail(scope, 'wrong Step 3 final counters');
-          if (rejected?.lane !== 'rejected' || rejected?.state !== 'red') fail(scope, 't12 rejected None is not visible in the final state');
-          if (refill?.lane !== 'running') fail(scope, 't13 refill is not visible in the final state');
-          const expected = width < 600
-            ? (lang === 'zh' ? 't12 提交 ✓ → 拒绝 None → t13 补入' : 't12 submit ✓ → rejected None → t13')
-            : (lang === 'zh' ? 't12 提交成功 → 拒绝并返回 None → t13 补入' : 't12 submitted → rejected None → t13 refilled the slot');
-          if (!state.visibleText.includes(expected)) fail(scope, `missing t12 to t13 causal chain ${expected}`);
+        if (step === 3) {
+          const expectedLanes = [
+            { running: 't6,t7,t8,t9,t10,t11,t12' },
+            { running: 't6,t7,t8,t9,t10,t11', rejected: 't12' },
+            { running: 't6,t7,t8,t9,t10,t11', pending: 't13', rejected: 't12' },
+            { running: 't6,t7,t8,t9,t10,t11,t13', rejected: 't12' },
+            { accepted: 't6', running: 't7,t8,t9,t10,t11,t13', rejected: 't12' },
+            { accepted: 't7,t6', running: 't8,t9,t10,t11,t13', rejected: 't12' },
+            { accepted: 't8,t7,t6', running: 't9,t10,t11,t13', rejected: 't12' },
+            { accepted: 't9,t8,t7,t6', running: 't10,t11,t13', rejected: 't12' },
+            { accepted: 't10,t9,t8,t7,t6', running: 't11,t13', rejected: 't12' },
+          ][state.phase];
+          if (state.laneIds.length !== Object.keys(expectedLanes).length) fail(scope, `phase ${state.phase} lane count ${state.laneIds.length}`);
+          for (const [laneName, ids] of Object.entries(expectedLanes)) {
+            const actual = state.laneIds.find((lane) => lane.lane === laneName)?.ids;
+            if (actual !== ids) fail(scope, `phase ${state.phase} ${laneName} ids ${actual} != ${ids}`);
+          }
+          if (state.phase === 1) {
+            const gloss = width < 600
+              ? (lang === 'zh' ? 'None = 没有可用于训练的结果' : 'None = no usable training result')
+              : (lang === 'zh' ? 'None = 没有返回可用于训练的结果' : 'None = no usable training result was returned');
+            if (!state.visibleText.includes(gloss)) fail(scope, `missing None gloss ${gloss}`);
+          }
+          if (state.phase === state.finalPhase) {
+            const rejected = state.tasks.find((task) => task.id === 't12');
+            const refill = state.tasks.find((task) => task.id === 't13');
+            const accepted = state.tasks.find((task) => task.id === 't10');
+            if (state.accepted !== '10' || state.running !== '2' || state.rejected !== '1') fail(scope, 'wrong Step 3 final counters');
+            if (rejected?.lane !== 'rejected' || rejected?.state !== 'red') fail(scope, 't12 rejected None is not visible in the final state');
+            if (refill?.lane !== 'running') fail(scope, 't13 refill is not visible in the final state');
+            if (accepted?.lane !== 'accepted') fail(scope, 't10 acceptance is not visible in the final state');
+            const expected = width < 600
+              ? (lang === 'zh' ? 't12 提交 ✓ → 拒绝 None → t13 补入' : 't12 submit ✓ → rejected None → t13')
+              : (lang === 'zh' ? 't12 提交成功 → 拒绝并返回 None → t13 补入' : 't12 submitted → rejected None → t13 refilled the slot');
+            if (!state.visibleText.includes(expected)) fail(scope, `missing t12 to t13 causal chain ${expected}`);
+          }
         }
         if (step === 4) {
           if (state.phase === 0 && (state.resultCount !== '11' || state.accepted !== '10')) fail(scope, 'Step 4 must start with 11 results and A=10');

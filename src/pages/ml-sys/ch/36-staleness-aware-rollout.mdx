@@ -19,7 +19,7 @@ Step 1 maps `producer → admission gate → runner → results → trainer → 
 
 Step 2 follows `areal/core/workflow_executor.py:306-338,384-399,473-487`. Enqueueing increments only `enqueued`. The constructed runner input queue reaches its separate `max_queue_size`, not the `C=10` rollout concurrency cap; that branch returns t9 with `appendleft` and no submitted callback. Successful `runner.submit` calls invoke `on_rollout_submitted`, moving t9–t12 from pending input to running and reducing capacity from 4 to 0. The final frame keeps t12 visible as running, not accepted, so `A=5`.
 
-Step 3 follows `areal/core/staleness_manager.py:121-146` and the acceptance callbacks in `areal/core/workflow_executor.py:865-980`. Rejecting t12 decrements running and increments rejected, opening one slot for t13. Accepting t6–t10 moves five tasks from running to cumulative accepted, leaving `accepted+running=12` and staleness capacity at 0.
+Step 3 follows `areal/core/staleness_manager.py:121-146` and the acceptance callbacks in `areal/core/workflow_executor.py:865-980`. Rejecting t12 decrements running and increments rejected, opening one slot for t13. `None` means that no usable training result was returned. The rejected t12 card remains visible through the final frame, which also retains `t12 submitted → rejected None → t13 refilled the slot`. Accepting t6–t10 moves five tasks from running to cumulative accepted, leaving `accepted+running=12` and staleness capacity at 0. The accepted lane puts the newest card first, and the running lane marks omitted cards with `+N`.
 
 Step 4 follows `areal/core/workflow_executor.py:489-611,1017-1038`. A constructed direct `rollout.wait(4)` sorts eleven results by runner task `create_time`, selects t1–t4, requeues seven, and applies the fixed selected-only permutation `[t3,t1,t4,t2]`. Consumption leaves `accepted=10`. `PPOTrainer.prepare_batch` instead uses `active_submit_and_wait`, normally requesting one accepted result at a time and skipping `None`; the stage does not conflate that path with the direct selection example.
 
@@ -40,7 +40,7 @@ Step 7 follows `areal/core/workflow_executor.py:489-611,1017-1038`, `areal/exper
 
 第 2 步依据 `areal/core/workflow_executor.py:306-338,384-399,473-487`。入队只增加 `enqueued`。构造的 runner 输入队列达到单独的 `max_queue_size`，不是 `C=10` 这个 rollout 并发上限；该分支用 `appendleft` 放回 t9，不执行 submitted 回调。`runner.submit` 成功后执行 `on_rollout_submitted`，把 t9–t12 从 pending 输入移入 running，capacity 从 4 降到 0。末相保留 t12 的 running 状态，它尚未 accepted，所以 `A=5`。
 
-第 3 步依据 `areal/core/staleness_manager.py:121-146` 和 `areal/core/workflow_executor.py:865-980` 的完成回调。拒绝 t12 会让 running 减 1、rejected 加 1，为 t13 释放一格。接受 t6–t10 把五个任务从 running 移到累计 accepted，`accepted+running=12` 不变，staleness capacity 仍为 0。
+第 3 步依据 `areal/core/staleness_manager.py:121-146` 和 `areal/core/workflow_executor.py:865-980` 的完成回调。拒绝 t12 会让 running 减 1、rejected 加 1，为 t13 释放一格。`None` 表示没有返回可用于训练的结果。被拒绝的 t12 卡一直留到末相，末行保留 `t12 提交成功 → 拒绝并返回 None → t13 补入`。接受 t6–t10 把五个任务从 running 移到累计 accepted，`accepted+running=12` 不变，staleness capacity 仍为 0。accepted 栏把最新一张放在最前，running 栏用 `+N` 标出没画出的卡。
 
 第 4 步依据 `areal/core/workflow_executor.py:489-611,1017-1038`。构造的 direct `rollout.wait(4)` 按 runner 任务的 `create_time` 排序 11 份结果，选择 t1–t4，放回 7 份，只对选中项应用固定排列 `[t3,t1,t4,t2]`。消费后 `accepted=10` 不变。`PPOTrainer.prepare_batch` 走 `active_submit_and_wait`，通常每次取一份 accepted 结果并跳过 `None`；本章不把默认取批路径与 direct 选择例混为一谈。
 

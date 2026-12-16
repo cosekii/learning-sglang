@@ -79,10 +79,10 @@ Sources: `areal/core/workflow_executor.py:306-338,384-399,473-487`; `areal/core/
 
 ### On the stage
 
-- Rejecting t12 produces a `None` result. `on_rollout_rejected` decrements `R` and increments `J`, giving `A=5,R=6,J=1` and `capacity=1`.
-- t13 enters pending input and then submits successfully, returning to `R=7` and `capacity=0`.
-- Accepting t6, t7, t8, t9, and t10 increments `A` and decrements `R` each time. `A+R` stays 12 and version left stays 0, although concurrent left rises.
-- The final frame has `A=10`, `R=2`, and `J=1`. t11 and t13 are still running.
+- Rejecting t12 returns `None`, meaning that no usable training result was returned. `on_rollout_rejected` decrements `R` and increments `J`, giving `A=5,R=6,J=1` and `capacity=1`. The rejected t12 card remains visible through every later phase.
+- t13 enters pending input and then submits successfully, returning to `R=7` and `capacity=0`. The two cards make the replacement visible: t12 was rejected, then t13 took the open slot.
+- Accepting t6, t7, t8, t9, and t10 increments `A` and decrements `R` each time. `A+R` stays 12 and version left stays 0, although concurrent left rises. The accepted lane puts the newest card first so the current transition stays visible. The running lane keeps the remaining IDs and marks omitted cards with `+N`.
+- The final frame has `A=10`, `R=2`, and `J=1`. t11 and t13 are still running. t10 is the first accepted card, the rejected t12 card stays beside them, and the closing note preserves `t12 submitted → rejected None → t13 refilled the slot`.
 
 ### Formula and symbols
 

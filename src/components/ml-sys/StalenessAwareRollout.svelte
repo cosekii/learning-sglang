@@ -48,6 +48,7 @@
   const shuffledFour = STALENESS_SELECTED_PERMUTATION.map((index) => selectedFour[index]);
   const secondSelectedFour = ['t5', 't6', 't7', 't8'];
   const secondShuffledFour = STALENESS_SELECTED_PERMUTATION.map((index) => secondSelectedFour[index]);
+  const rejectedT12 = lane('rejected', 'rejected None · t12', '拒绝 None · t12', ['t12'], 'red');
   const start = frame(0, 0, 'Ch. 6 Step 8 waits for weights before rollout.', '第 6 章第 8 步等权重更新后才进入下一轮。', [], { showFormula: false });
   const steps: StepSpec[] = [{
     caption: 'Producer and trainer work together. Eight admitted tasks leave four slots.',
@@ -91,14 +92,14 @@
     before: frame(5, 7, 'All seven running tasks occupy the v0 allowance.', '7 个 running 任务已占满 v0 额度。', [lane('running', 'running · t6–t12', 'running · t6–t12', ['t6', 't7', 't8', 't9', 't10', 't11', 't12'], 'blue')], { showFormula: true }),
     frames: [
       frame(5, 7, 'All seven running tasks occupy the v0 allowance.', '7 个 running 任务已占满 v0 额度。', [lane('running', 'running · t6–t12', 'running · t6–t12', ['t6', 't7', 't8', 't9', 't10', 't11', 't12'], 'blue')], { showFormula: true }),
-      frame(5, 6, 'Reject t12: R decreases and J increases, opening one slot.', '拒绝 t12：R 减 1、J 加 1，释放 1 格。', [lane('rejected', 'None · rejected result', 'None · rejected 结果', ['t12'], 'red')], { rejected: 1, showFormula: true, notes: [{ en: 'A = 5 · R = 6 · J = 1 · capacity = 1', zh: 'A = 5 · R = 6 · J = 1 · capacity = 1' }] }),
-      frame(5, 6, 't13 enters pending input; the open slot remains available.', 't13 进入 pending 输入，释放的名额仍在。', [lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t13'], 'grey')], { rejected: 1, enqueued: 1, showFormula: true }),
-      frame(5, 7, 't13 submits successfully and takes the open slot.', 't13 提交成功，占上释放的名额。', [lane('running', 'running · t13', 'running · t13', ['t13'], 'blue')], { rejected: 1, showFormula: true }),
-      frame(6, 6, 'Accept t6. A + R stays 12 and capacity stays 0.', '接受 t6。A + R 仍为 12，capacity 仍为 0。', [lane('accepted', 'accepted · t6', 'accepted · t6', ['t6'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
-      frame(7, 5, 'Accept t7. Only the task location changes.', '接受 t7。只有任务所在位置改变。', [lane('accepted', 'accepted · t7', 'accepted · t7', ['t7'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
-      frame(8, 4, 'Accept t8. A + R = 12.', '接受 t8。A + R = 12。', [lane('accepted', 'accepted · t8', 'accepted · t8', ['t8'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
-      frame(9, 3, 'Accept t9. A + R = 12.', '接受 t9。A + R = 12。', [lane('accepted', 'accepted · t9', 'accepted · t9', ['t9'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
-      frame(10, 2, 'Accept t10. A = 10 and R = 2, with no new slot.', '接受 t10。A = 10、R = 2，没有新增名额。', [lane('accepted', 'accepted · t6–t10', 'accepted · t6–t10', ['t6', 't7', 't8', 't9', 't10'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue')], { rejected: 1, showFormula: true }),
+      frame(5, 6, 'Reject t12: R decreases and J increases, opening one slot.', '拒绝 t12：R 减 1、J 加 1，释放 1 格。', [lane('running', 'running · 6 remain', 'running · 还剩 6 个', ['t6', 't7', 't8', 't9', 't10', 't11'], 'blue'), rejectedT12], { rejected: 1, showFormula: true, phoneAction: 't12 rejected · one slot open', phoneActionZh: 't12 被拒 · 释放 1 格', notes: [{ en: 'A = 5 · R = 6 · J = 1 · capacity = 1', zh: 'A = 5 · R = 6 · J = 1 · capacity = 1' }, { en: 'None = no usable training result was returned', zh: 'None = 没有返回可用于训练的结果' }], phoneNotes: [{ en: 'A = 5 · R = 6 · J = 1 · capacity = 1', zh: 'A = 5 · R = 6 · J = 1 · capacity = 1' }, { en: 'None = no usable training result', zh: 'None = 没有可用于训练的结果' }] }),
+      frame(5, 6, 't13 enters pending input; the open slot remains available.', 't13 进入 pending 输入，释放的名额仍在。', [lane('running', 'running · 6 remain', 'running · 还剩 6 个', ['t6', 't7', 't8', 't9', 't10', 't11'], 'blue'), lane('pending', 'pending input · E = 1', 'pending 输入 · E = 1', ['t13'], 'grey'), rejectedT12], { rejected: 1, enqueued: 1, showFormula: true, phoneAction: 't13 pending · slot still open', phoneActionZh: 't13 待提交 · 名额仍空着' }),
+      frame(5, 7, 't13 submits successfully and takes the open slot.', 't13 提交成功，占上释放的名额。', [lane('running', 'running · t6–t11, t13', 'running · t6–t11、t13', ['t6', 't7', 't8', 't9', 't10', 't11', 't13'], 'blue'), rejectedT12], { rejected: 1, showFormula: true, phoneAction: 't13 submitted · slot filled', phoneActionZh: 't13 已提交 · 补上 1 格' }),
+      frame(6, 6, 'Accept t6. A + R stays 12 and capacity stays 0.', '接受 t6。A + R 仍为 12，capacity 仍为 0。', [lane('accepted', 'accepted · latest first', 'accepted · 最新在前', ['t6'], 'orange'), lane('running', 'running · 6 remain', 'running · 还剩 6 个', ['t7', 't8', 't9', 't10', 't11', 't13'], 'blue'), rejectedT12], { rejected: 1, showFormula: true, phoneAction: 'Accept t6 · A+R = 12', phoneActionZh: '接受 t6 · A+R = 12' }),
+      frame(7, 5, 'Accept t7. Only the task location changes.', '接受 t7。只有任务所在位置改变。', [lane('accepted', 'accepted · latest first', 'accepted · 最新在前', ['t7', 't6'], 'orange'), lane('running', 'running · 5 remain', 'running · 还剩 5 个', ['t8', 't9', 't10', 't11', 't13'], 'blue'), rejectedT12], { rejected: 1, showFormula: true, phoneAction: 'Accept t7 · only its lane changes', phoneActionZh: '接受 t7 · 只改变所在栏' }),
+      frame(8, 4, 'Accept t8. A + R = 12.', '接受 t8。A + R = 12。', [lane('accepted', 'accepted · latest first', 'accepted · 最新在前', ['t8', 't7', 't6'], 'orange'), lane('running', 'running · 4 remain', 'running · 还剩 4 个', ['t9', 't10', 't11', 't13'], 'blue'), rejectedT12], { rejected: 1, showFormula: true }),
+      frame(9, 3, 'Accept t9. A + R = 12.', '接受 t9。A + R = 12。', [lane('accepted', 'accepted · latest first', 'accepted · 最新在前', ['t9', 't8', 't7', 't6'], 'orange'), lane('running', 'running · 3 remain', 'running · 还剩 3 个', ['t10', 't11', 't13'], 'blue'), rejectedT12], { rejected: 1, showFormula: true }),
+      frame(10, 2, 'Accept t10. A = 10 and R = 2, with no new slot.', '接受 t10。A = 10、R = 2，没有新增名额。', [lane('accepted', 'accepted · latest first', 'accepted · 最新在前', ['t10', 't9', 't8', 't7', 't6'], 'orange'), lane('running', 'running · t11, t13', 'running · t11、t13', ['t11', 't13'], 'blue'), rejectedT12], { rejected: 1, showFormula: true, phoneAction: 'Accept t10 · A = 10, R = 2', phoneActionZh: '接受 t10 · A = 10、R = 2', notes: [{ en: 't12 submitted → rejected None → t13 refilled the slot', zh: 't12 提交成功 → 拒绝并返回 None → t13 补入' }], phoneNotes: [{ en: 't12 submit ✓ → rejected None → t13', zh: 't12 提交 ✓ → 拒绝 None → t13 补入' }] }),
     ],
   }, {
     caption: 'The dispatcher selects the oldest four and shuffles only those four. Consuming them leaves accepted unchanged.',
@@ -316,7 +317,7 @@
         {#each current.lanes as item, i}
           {@const laneY = 170 + compactNotes.length * 15 + i * 32}
           {@const visibleIds = item.ids.slice(0, 4)}
-          <text x="15" y={laneY} class="small strong">{t(item.label, item.labelZh)}</text>
+          <text data-lane-label={item.key} data-lane-ids={item.ids.join(',')} x="15" y={laneY} class="small strong">{t(item.label, item.labelZh)}</text>
           {#each visibleIds as id, j}
             {@const x = 15 + j * 56}
             <rect data-lane={item.key} data-task-id={id} data-task-state={item.tone} x={x} y={laneY + 5} width="48" height="18" rx="4" fill={toneFill(item.tone)} stroke={toneStroke(item.tone)} />
@@ -353,7 +354,7 @@
         {/each}
         {#each current.lanes as item, i}
           {@const y = mechanismY + 36 + (current.notes?.length ?? 0) * 22 + i * 50}
-          <text x={phone ? 15 : 20} y={y} class="small strong">{t(item.label, item.labelZh)}</text>
+          <text data-lane-label={item.key} data-lane-ids={item.ids.join(',')} x={phone ? 15 : 20} y={y} class="small strong">{t(item.label, item.labelZh)}</text>
           {@const visibleIds = item.ids.slice(0, phone ? 3 : 4)}
           {#each visibleIds as id, j}
             {@const cardW = phone ? 48 : 62}

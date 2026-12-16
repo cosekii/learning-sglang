@@ -79,10 +79,10 @@ $$E_{after}=E_{before}-1,\qquad R_{after}=R_{before}+1\qquad\text{仅在提交�
 
 ### 图上是什么
 
-- 拒绝 t12 产生 `None` 结果。`on_rollout_rejected` 让 `R` 减 1、`J` 加 1，得到 `A=5,R=6,J=1`、`capacity=1`。
-- t13 先进入 pending 输入，再成功提交，回到 `R=7`、`capacity=0`。
-- 接受 t6、t7、t8、t9、t10 时，每次 `A` 加 1、`R` 减 1。`A+R` 始终为 12，version left 始终为 0，尽管 concurrent left 变大。
-- 末相为 `A=10`、`R=2`、`J=1`。t11 和 t13 仍在运行。
+- 拒绝 t12 会返回 `None`，意思是没有返回可用于训练的结果。`on_rollout_rejected` 让 `R` 减 1、`J` 加 1，得到 `A=5,R=6,J=1`、`capacity=1`。之后的每一相都保留这张被拒绝的 t12 卡。
+- t13 先进入 pending 输入，再成功提交，回到 `R=7`、`capacity=0`。两张卡画出替换顺序：t12 先被拒绝，t13 再补上释放的名额。
+- 接受 t6、t7、t8、t9、t10 时，每次 `A` 加 1、`R` 减 1。`A+R` 始终为 12，version left 始终为 0，尽管 concurrent left 变大。accepted 栏把最新一张放在最前，让读者看到当前移动的任务；running 栏保留其余 ID，并用 `+N` 标出没画出的卡。
+- 末相为 `A=10`、`R=2`、`J=1`。t11 和 t13 仍在运行，t10 是 accepted 栏的第一张卡，被拒绝的 t12 卡也留在旁边。末行保留 `t12 提交成功 → 拒绝并返回 None → t13 补入` 的顺序。
 
 ### 公式与符号
 
