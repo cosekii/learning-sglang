@@ -42,7 +42,7 @@ const SETTLE_ANIMATION = `(() => {
         const finalPhase = root.getAttribute('data-animation-final-phase');
         if (root.getAttribute('data-animation-phase') === finalPhase) { resolve(true); return; }
       }
-      if (Date.now() >= deadline) { reject(new Error('animation did not reach the requested step\\'s final phase')); return; }
+      if (Date.now() >= deadline) { reject(new Error('animation did not reach the requested step final phase')); return; }
       setTimeout(check, 50);
     };
     check();

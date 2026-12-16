@@ -116,12 +116,13 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:93-103`, pinned 
 
 - The first card trains the 128 completed records. During that active training, r385's generator stays on v0 and writes the first two suffix tokens.
 - The training card then announces v1. The same r385 writer remains on v0 and writes the other three suffix tokens.
+- From that announcement onward, the stage labels the answer `stale`: its writer is one version behind the latest weights. The visible gap is $1-0=1$, separate from v1 becoming ready.
 - This option needs both conditions from the article: generation and training do not interfere, and the request's generator keeps using its original policy. Overlap alone would not keep a v0 writer alive.
 - The first three cells stay v0. Five empty cells fill with v0, ending with $0/8$ tokens from v1.
 
 ### Formula and symbols
 
-$$T=P+R,\qquad N_{v1}=0$$
+$$T=P+R,\qquad N_{v1}=0,\qquad \Delta=v_{\text{latest}}-v_{\text{writer}}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -129,10 +130,11 @@ $$T=P+R,\qquad N_{v1}=0$$
 | $P$ | Kept v0 prefix | Step 3: 3 tokens |
 | $R$ | New v0 tokens after the split | Filled here: 5 tokens |
 | $N_{v1}$ | Final cells written by v1 | Count here: 0 of 8 |
+| $\Delta$ | Latest version minus the writer's version | Stage gap after v1 arrives |
 
 ### The numbers on the stage
 
-$$3+5=8,\qquad 8\ \text{cells are v0},\quad 0\ \text{cells are v1}$$
+$$3+5=8,\qquad 8\ \text{cells are v0},\quad 0\ \text{cells are v1},\qquad \Delta=1-0=1$$
 
 ### Derived · not drawn
 

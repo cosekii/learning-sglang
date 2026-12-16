@@ -133,7 +133,7 @@
   const cur = $derived(steps[step]);
   const m = $derived(mobile[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [580, 650, 750, 630, 650, 920][step] : [470, 650, 470, 480, 500, 630][step]);
+  const H = $derived(phone ? [580, 650, 750, 296, 650, 920][step] : [470, 650, 470, 480, 500, 630][step]);
 </script>
 
 {#snippet tokenStrip(x: number, y: number, w: number, items: Cell[])}
@@ -267,20 +267,34 @@
         {/each}
         {#if phase >= 3}<text x={W / 2} y={phone ? 710 : 438} text-anchor="middle" class="small">{phone ? t(`same r${N.PARTIAL_TRACKED_REQUEST} · same ${N.PARTIAL_PREFIX_TOKENS} + ${N.PARTIAL_REMAINING_TOKENS} input`, `同一个 r${N.PARTIAL_TRACKED_REQUEST}、同一份 ${N.PARTIAL_PREFIX_TOKENS} + ${N.PARTIAL_REMAINING_TOKENS}`) : t(`same r${N.PARTIAL_TRACKED_REQUEST} and the same ${N.PARTIAL_PREFIX_TOKENS} + ${N.PARTIAL_REMAINING_TOKENS} input on every card`, `每张卡都是同一个 r${N.PARTIAL_TRACKED_REQUEST}、同一份 ${N.PARTIAL_PREFIX_TOKENS} + ${N.PARTIAL_REMAINING_TOKENS} 输入`)}</text>{/if}
       {:else if step === 3}
-        {@const a = topPos(0)}
-        {@const b = topPos(1)}
+        {@const a = phone ? { x: 20, y: 64, w: 125, h: 60 } : topPos(0)}
+        {@const b = phone ? { x: 155, y: 64, w: 125, h: 60 } : topPos(1)}
         {@const visible = [0, 1, 2, 2, 3, 4, 5, 5][phase]}
         <rect x={a.x} y={a.y} width={a.w} height={a.h} rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x={a.x + a.w / 2} y={a.y + 28} text-anchor="middle" class="small strong">{N.PARTIAL_TRAIN_REQUESTS} · TRAIN</text>
-        <text x={a.x + a.w / 2} y={a.y + 56} text-anchor="middle" class="tiny">{t(phase >= 3 ? 'new weights v1 ready' : `training with the first ${N.PARTIAL_TRAIN_REQUESTS}`, phase >= 3 ? '新权重 v1 就绪' : `先用 ${N.PARTIAL_TRAIN_REQUESTS} 个训练`)}</text>
+        <text x={a.x + a.w / 2} y={a.y + (phone ? 22 : 28)} text-anchor="middle" class={phone ? 'tiny strong' : 'small strong'}>{N.PARTIAL_TRAIN_REQUESTS} · TRAIN</text>
+        <text x={a.x + a.w / 2} y={a.y + (phone ? 44 : 56)} text-anchor="middle" class="tiny">{t(phase >= 3 ? 'new weights v1 ready' : phone ? `train first ${N.PARTIAL_TRAIN_REQUESTS}` : `training with the first ${N.PARTIAL_TRAIN_REQUESTS}`, phase >= 3 ? '新权重 v1 就绪' : `先用 ${N.PARTIAL_TRAIN_REQUESTS} 个训练`)}</text>
         <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="11" fill="var(--bg)" stroke="var(--accent)" />
-        <text x={b.x + b.w / 2} y={b.y + 28} text-anchor="middle" class="small strong">r{N.PARTIAL_TRACKED_REQUEST} · CONTINUE v0</text>
-        <text x={b.x + b.w / 2} y={b.y + 56} text-anchor="middle" class="tiny">{t(phase >= 1 ? `v0 writes token ${N.PARTIAL_PREFIX_TOKENS + 1} onward` : 'keeps v0 while training runs', phase >= 1 ? `从第 ${N.PARTIAL_PREFIX_TOKENS + 1} 个起仍由 v0 写出` : '训练时继续用 v0')}</text>
-        <text x={W / 2} y={phone ? 300 : 220} text-anchor="middle" class="small">r{N.PARTIAL_TRACKED_REQUEST} · {N.PARTIAL_PREFIX_TOKENS} kept + {N.PARTIAL_REMAINING_TOKENS} later v0 = {N.PARTIAL_ANSWER_TOKENS}</text>
-        {@render tokenStrip(phone ? 30 : 60, phone ? 320 : 240, phone ? 240 : 600, fillingTokens('v0', visible))}
+        <text x={b.x + b.w / 2} y={b.y + (phone ? 22 : 28)} text-anchor="middle" class={phone ? 'tiny strong' : 'small strong'}>r{N.PARTIAL_TRACKED_REQUEST} · {phone ? 'v0' : 'CONTINUE v0'}</text>
+        <text x={b.x + b.w / 2} y={b.y + (phone ? 44 : 56)} text-anchor="middle" class="tiny">{t(phase >= 1 ? phone ? `writes v0 from token ${N.PARTIAL_PREFIX_TOKENS + 1}` : `v0 writes token ${N.PARTIAL_PREFIX_TOKENS + 1} onward` : phone ? 'keep v0 writer' : 'keeps v0 while training runs', phase >= 1 ? phone ? `从第 ${N.PARTIAL_PREFIX_TOKENS + 1} 个写 v0` : `从第 ${N.PARTIAL_PREFIX_TOKENS + 1} 个起仍由 v0 写出` : '训练时继续用 v0')}</text>
+        <text x={W / 2} y={phone ? 138 : 220} text-anchor="middle" class={phone ? 'tiny' : 'small'}>r{N.PARTIAL_TRACKED_REQUEST} · {N.PARTIAL_PREFIX_TOKENS} kept + {N.PARTIAL_REMAINING_TOKENS} later v0 = {N.PARTIAL_ANSWER_TOKENS}</text>
+        {@render tokenStrip(phone ? 30 : 60, phone ? 156 : 240, phone ? 240 : 600, fillingTokens('v0', visible))}
+        {#if phase >= 3}
+          <g data-stale-gap="1">
+            {#if phone}
+              <text x={W / 2} y="196" text-anchor="middle" class="tiny strong">{t('stale = old writer after v1 arrives', 'stale = v1 已就绪，写出者仍是 v0')}</text>
+              <text x={W / 2} y="212" text-anchor="middle" class="tiny">{t('version gap = 1 − 0 = 1', '版本差 = 1 − 0 = 1')}</text>
+            {:else}
+              <text x={W / 2} y="292" text-anchor="middle" class="tiny strong">{t('stale = old writer after v1 arrives · version gap = 1 − 0 = 1', 'stale = v1 已就绪，写出者仍是 v0 · 版本差 = 1 − 0 = 1')}</text>
+            {/if}
+          </g>
+        {/if}
         {#if phase >= 7}
-          {@render accountRows(phone ? 390 : 320, phone ? 92 : 48, options[0], false)}
-          <text x={W / 2} y={phone ? 550 : 430} text-anchor="middle" class="small">{phone ? t(`all ${N.PARTIAL_ANSWER_TOKENS} are v0 · nothing discarded`, `${N.PARTIAL_ANSWER_TOKENS} 个全是 v0 · 没有丢弃`) : t(`all ${N.PARTIAL_ANSWER_TOKENS} are v0 · no old token was discarded`, `${N.PARTIAL_ANSWER_TOKENS} 个全是 v0 · 没有丢弃旧 token`)}</text>
+          {#if phone}
+            <text x={W / 2} y="230" text-anchor="middle" class="tiny strong">{t(`keep ${N.PARTIAL_PREFIX_TOKENS} · write ${N.PARTIAL_REMAINING_TOKENS} v0 · final v1 0/${N.PARTIAL_ANSWER_TOKENS}`, `保留 ${N.PARTIAL_PREFIX_TOKENS} · 写 ${N.PARTIAL_REMAINING_TOKENS} 个 v0 · 最终 v1 0/${N.PARTIAL_ANSWER_TOKENS}`)}</text>
+          {:else}
+            {@render accountRows(320, 48, options[0], false)}
+          {/if}
+          <text x={W / 2} y={phone ? 252 : 430} text-anchor="middle" class={phone ? 'tiny' : 'small'}>{phone ? t(`all ${N.PARTIAL_ANSWER_TOKENS} are v0 · nothing discarded`, `${N.PARTIAL_ANSWER_TOKENS} 个全是 v0 · 没有丢弃`) : t(`all ${N.PARTIAL_ANSWER_TOKENS} are v0 · no old token was discarded`, `${N.PARTIAL_ANSWER_TOKENS} 个全是 v0 · 没有丢弃旧 token`)}</text>
         {/if}
       {:else if step === 4}
         {@const a = topPos(0)}
