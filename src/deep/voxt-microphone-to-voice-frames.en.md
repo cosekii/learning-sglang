@@ -184,9 +184,9 @@ Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db3
 
 ### On the stage
 
-- A **sample** is what the stage calls one sound measurement. The stage starts with its whole-number form, `16,383`, and focuses only on splitting it into two bytes. The conversion that produced this integer is not drawn; it is derived below.
+- A **sample** is what the stage calls one sound measurement. The stage shows the whole-number form `16,383` together with the formula that produced it, $\operatorname{trunc}(0.5\times32{,}767)=16{,}383$; the input `0.5` is named but not drawn. The stage then splits that integer into two bytes.
 - A **byte** is a basic storage unit. This stage displays each byte as an unsigned value, so one box shows 0–255. Counting both endpoints gives 256 possible values, so the split uses groups of 256.
-- The stage writes `16,383 ÷ 256 = 63 remainder 255`. Byte 1 holds remainder `255` and is called the **low byte** in this format; byte 2 holds `63` groups of 256 and is called the **high byte**. A separate line gives this measurement's byte order in the frame: `255` first, then `63`.
+- The stage writes `16,383 ÷ 256 = 63 remainder 255`. Byte 1 holds remainder `255` and is called the **low byte** in this format; byte 2 holds `63` groups of 256 and is called the **high byte**. A line rebuilds the number, `255 + 63 × 256 = 16,383`, so the two bytes restore the whole. Another line names the order little-endian: the low byte `255` goes first, then the high byte `63`.
 - This format is called `PCM16 LE`. `16` means 16 binary digits per sample, or two bytes. `LE` means little-endian: store the low byte first. Low and high name the byte jobs, not their number sizes; this example has `255 > 63`.
 
 ### Formula
@@ -217,6 +217,7 @@ $$
 |---|---|---:|
 | Low byte | $16{,}383-63\times256$ | $255$ |
 | High byte | $(16{,}383-255)/256$ | $63$ |
+| Rebuild | $255+63\times256$ | $16{,}383$ |
 | Storage order | Low byte, then high byte | `255 → 63` |
 
 The public test checks these exact results.
@@ -226,6 +227,7 @@ The public test checks these exact results.
 - The stage starts at the already-converted `16,383`. The public test produced it from input `0.5` through the formula above: $\operatorname{trunc}(0.5\times32{,}767)=16{,}383$. Neither `0.5` nor `32,767` is drawn.
 - The 16,000-a-second stream from Step 2, cut into 100 ms frames at Step 3, gives 1,600 numbers per frame, so one full frame holds $1{,}600\times2=3{,}200$ bytes. This frame total stays off the stage.
 - In hexadecimal, the test's stored bytes are `0xFF` then `0x3F` (`FF 3F`). The stage shows the decimal values only.
+- A negative sample would use two's complement: `−1` becomes `FF FF` (`0xFFFF`). The stage expands only the non-negative `16,383`; how negatives are stored is left out here.
 
 ### Scope
 

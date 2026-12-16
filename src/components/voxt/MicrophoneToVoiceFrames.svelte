@@ -89,8 +89,8 @@
     en: 'The helper sends sound in 100 millisecond messages, cut from the 16,000-a-second row; each holds 1,600 numbers, and this constructed one-second example shows ten messages in order. A live stream can receive each message before Stop, while a file transcriber waits for the whole recording and receives it after Stop.',
     zh: 'helper 把这每秒 16,000 个的一行装进 100 毫秒的消息，每条消息 1,600 个数；画面把一秒声音切成十条消息，按顺序出现。实时流在停止前就能逐条收到；文件转写要等整段录完才收到。',
   }, {
-    en: 'The example 16383 appears first, then the split by 256 with its result 63 remainder 255, then byte 1 holding 255 and byte 2 holding 63 in storage order.',
-    zh: '先出现例子 16383，再出现按 256 分组和结果 63 余 255，随后第 1 个字节存 255、第 2 个字节存 63，按存放顺序出现。',
+    en: 'A worked positive example: the sample value 0.5 times 32,767, truncated, gives 16,383. That 16,383 appears first, then the split by 256 with result 63 remainder 255, then byte 1 holding 255 and byte 2 holding 63 in storage order. Two closing lines rebuild 16,383 = 255 + 63 × 256 and name the format PCM16 little-endian: the low byte goes first. Only this non-negative sample is expanded.',
+    zh: '一个正数算例：样本值 0.5 乘 32,767 再截断，得到 16,383。先出现 16,383，再出现按 256 分组、结果 63 余 255，随后第 1 个字节存 255、第 2 个字节存 63，按存放顺序出现。最后两行把 16,383 = 255 + 63 × 256 拼回去，并说明格式是 PCM16 小端：低字节先放。本例只展开这个非负数。',
   }, {
     en: 'The total 3300 samples split into 1600 plus 1600 plus 100. Two full frames appear one at a time, then the stop signal, and the leftover 100 samples form a shorter final frame.',
     zh: '共 3300 个样本拆成 1600 加 1600 加 100。两个完整帧依次出现，随后停止信号到达，剩下的 100 个样本装成更短的最后一帧。',
@@ -569,11 +569,16 @@
 
       {#if phase >= 6}
       <g in:fade={{ duration: 250 }}>
-      <text x={W / 2} y={phone ? 438 : 256} text-anchor="middle" class="formula">{VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')} &gt; 255 · {t('one byte cannot hold it', '一个字节装不下')}</text>
-      <text x={W / 2} y={phone ? 464 : 281} text-anchor="middle" class="label">{t('BYTE ORDER IN THE FRAME: 255 → 63', '这次测量在帧里的字节顺序：255 → 63')}</text>
-      <rect x={W / 2 - 80} y={phone ? 482 : 299} width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={W / 2 - 60} y={phone ? 493 : 310} class="detail">{t('blue = stored bytes', '蓝色 = 存好的字节')}</text>
+      <text x={W / 2} y={phone ? 430 : 248} text-anchor="middle" class="formula">trunc(0.5 × 32,767) = {VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')}</text>
+      <text x={W / 2} y={phone ? 448 : 270} text-anchor="middle" class="formula">{VOXT_DEMO_PCM_VALUE.toLocaleString('en-US')} = {VOXT_DEMO_LOW_BYTE} + {VOXT_DEMO_HIGH_BYTE} × 256</text>
+      <text x={W / 2} y={phone ? 466 : 290} text-anchor="middle" class="label">{t(`LE = little-endian · low byte first: ${VOXT_DEMO_LOW_BYTE} → ${VOXT_DEMO_HIGH_BYTE}`, `LE = little-endian（小端）· 低字节先存：${VOXT_DEMO_LOW_BYTE} → ${VOXT_DEMO_HIGH_BYTE}`)}</text>
       </g>
+      {/if}
+      {#if phone}
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Non-negative example here; −1 is two\u2019s complement', '本例只展开非负数；−1 用补码')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('FF FF, not drawn here', 'FF FF，这里不画')}</text>
+      {:else}
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Non-negative example; −1 would be stored as FF FF (two\u2019s complement) — not drawn.', '本例只展开非负数；−1 会存成 FF FF（补码），这里不画。')}</text>
       {/if}
       {:else if step === 4}
       <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('STOP KEEPS THE LAST PARTIAL FRAME', '停止时，末尾不足一帧也保留')}</text>
