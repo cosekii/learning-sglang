@@ -1,3 +1,20 @@
+## lane k2 · 2026-12-16 · ML-196／ML-163 Ch.26 Steps 2／5：命中、采样与 ready 导航
+
+- **起点与范围**：HEAD＝`a32e27b2`，工作树干净。`5940e4d3` 的 ML-195 已推待审，保持原样；接续上一轮的下一合格 P1 取 **ML-196**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。只改 Ch.26 Steps 2／5、共享 ML 章头、双语 deep／出处、生成 transcript、定向审计和本报告，不改 Ch.5、Ch.42／43、其他书或 `.bot/memory/`。类型为「修旧」。评审中的 `42／43` 是旧报告标号，不按当前 roster 改写两章草稿。
+- **Step 2 实际选择**：概率出现后，新增明标构造的 `SAMPLER PICKS true`，再显示朴素成本。mask 只留下 `true` 与 `false`，sampler 才选择 token；没有运行模型。手机保留 prefix、六行记录、采样结果及 `128,000/token × 4 tokens = 512,000 checks`，只省略重复的下一步提示。首轮冷审发现手机丢 prefix 和 `4` 的含义，已补回并加入回归断言。
+- **Step 5 后来的 HIT**：保留默认 `MISS → ERROR`、启用后的 `MISS → BUILD`、B 的 `PENDING → WAIT` 和首次复用。随后两个 matcher 各自执行第二次查询，已有条目产生 `CALL 2 · LOOKUP → HIT`；最终是 1 次构建、2 次命中。构建完成和共享 pending 不再被当成之后的命中。命中只提供 mask，不选择 token。
+- **共享导航**：`Chapter.astro` 只在 `ml-sys` 分支按最近 ready 章计算 header 前后章，其他书逻辑不变。Ch.34 末步的 header 与 controls 都到 Ch.36，Ch.36 首步都回 Ch.34，不再把未 ready 的 Ch.35 当「soon」放在章头。这个实现同时覆盖 ML-163 的章头／controls 不一致。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 NO-GO，指出 Step 2 手机缺 prefix 和成本操作数；补回后，同一 reviewer 终审 **GO**。Steps 2／5 均 **12/12、24/24、0 内容洞、0 个已观察最终显示洞**，证据支持关闭 ML-196 与 ML-163 的所述范围，但 finding 保持开放，不代替协调 verdict。R1 分别为「mask 先排掉不合法 token，sampler 再从 true 和 false 中选出 true」和「第一次只建一份 mask，后来两个 matcher 直接查到它，缓存不替 sampler 选 token」。真实儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml196-before/report.json` 复现旧缺口；`.bot/out/ml196-final3/report.json` 为 **70 stage states＋16 deep states＋2 nav states＋3 deployment boundary states，failures=[]**。覆盖英中桌面、中文 390 px、direct／previous、reduced motion、英中 360／390／430 px 抽屉，以及 Ch.34↔36 的非连续 ready roster。逐相检查采样顺序、第二次 HIT、ARIA、文字几何、首屏 controls、抽屉焦点和横溢；另验 Ch.5 的固定 Dynamo 路径、构造时间与 `NOT VERIFIED HERE` 边界未丢。最低可见 SVG 字 **10.7604 CSS px**，手机 controls 最大底边 **820.609375 < 844**。
+- **硬门**：build **137 页**；transcript 连跑均 **8 steps、0 flags**，SHA-256 同为 `8013d6d98c684d193466925f37f126fedd3ca0aadbbd952c6f140a94e6a88b8a`；全章 readability **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 2／5 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **图像与环境边界**：代表图 `.bot/out/ml196-final3/s2-zh-390-direct-final.png` 和 `s5-zh-390-direct-final.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实 XGrammar／server／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4892 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。下一合格 P1 为 ML-197，ML-210 是 P2，不插队。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-196 的 Ch.26 Steps 2／5，分开 mask 构建、后续缓存 HIT 和 sampler 的实际选择；ML-163 的章头也按 ready roster 导航。
+general reviewer 终审 GO，两步均 12/12、24/24、0＋0 洞，证据支持关闭 ML-196 与 ML-163；finding 保持开放，下一合格 P1 为 ML-197。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；70 组舞台、16 组抽屉与导航／部署边界检查零失败。
+截图 `.bot/out/ml196-final3/s2-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`；本地页 `http://localhost:4892/learning-sglang/ml-sys/ch/26-constraint-decoding/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-157 Ch.5 Steps 2–3：逐 target 的 DataRef、Pending 与 ACK
 
 - **起点与范围**：HEAD＝`e0422457`，工作树干净。按本书下一合格开放 P1 取 **Omni-157**；最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。只改 Ch.5 Steps 2–3、相邻接缝、双语 deep／出处、生成 transcript、评分卡、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」。Omni-166 是独立 P2，不并入本 P1 单元。
