@@ -315,3 +315,21 @@
 **机械门（静态构建 + 本地 4401 服务，BOOK=voxt ONLY=3）**：build **137 页**；transcript **10 步 0 flag**（桌面无 diff）；mobile 英中 360/390/430 **no layout breaks**；`STEP=4/5/6/7 LANG=zh` 字号门全过；readability **0 mechanical problem**；zh-check **all clear**；deep-check 3 **ok**；`git diff --check` 干净。
 
 **边界**：真实儿童／真人冷读与真机未跑；`#4` 图像审美留给协调人／主人；本轮只改手机几何，未重打内容分（Steps 1／8／9／10 仍按 12/12、23/24；Steps 4／5／7 仍按 11/12、22/24 待协调复审）。Voxt-217 待协调复审关闭。
+
+## 2026-12-16 协调固定复审 `a1bc57ce` · Voxt-174 ready 导航与手机几何
+
+**Steps 4／7、Step 3→4→5 接缝及 Ch.37 Step 1→2 的 ready 导航 scoped GO：各 12/12、24/24、0＋0 洞，Voxt-174 关闭。Steps 2／5／6／8／9／10 各 12/12、23/24、0 内容洞、1 最终显示洞 scoped NO-GO；共享手机纵向阅读断裂仍归 Voxt-217，保持开放。只覆盖 pinned 步、接缝和导航，不扩其他步、后续提交或全章。**
+
+| 步 | 易读 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | verdict |
+|---|---:|---:|---:|---|
+| 2 | 12 | 23 | 0 / 1 | NO-GO（Voxt-217） |
+| 4 | 12 | 24 | 0 / 0 | GO |
+| 5 | 12 | 23 | 0 / 1 | NO-GO（Voxt-217） |
+| 6 | 12 | 23 | 0 / 1 | NO-GO（Voxt-217） |
+| 7 | 12 | 24 | 0 / 0 | GO |
+| 8 | 12 | 23 | 0 / 1 | NO-GO（Voxt-217） |
+| 9 | 12 | 23 | 0 / 1 | NO-GO（Voxt-217） |
+| 10 | 12 | 23 | 0 / 1 | NO-GO（Voxt-217） |
+
+- 固定 build **137 页**，目标 readability／deep／zh／英中三宽 mobile 通过，transcript 双跑同 SHA；独立 Voxt 复核已完成。`Error: no ready chapters matched` 是 ready-only roster 行为，`preExistingOverflow:true` 不归 Voxt-174。
+- 真实儿童冷读、实时动画 pacing、真实 Voxt／realtime session／模型／GPU／部署和辅助技术验证未运行。
