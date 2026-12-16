@@ -253,9 +253,10 @@ Public baseline: <code>sglang-omni@<wbr>f6827ed1907e392f<wbr>d67d5f13fa315c016e2
 ### On the stage
 
 - This example uses the public test's 3,300 samples. Each blue box holds 1,600 samples, or the 3,200 bytes derived in Step 4.
+- Silence does not stop capture: while the room is quiet the framer keeps filling frames. Only the user's Stop reaches `flush()`, and the stage shows the final frame leaving along `flush → capture.pcm → session`.
 - The narrow amber box is the partial final frame. It uses the same horizontal scale as the full frames: 100 is one sixteenth of 1,600, so its width is one sixteenth of a blue box.
-- Here, `flush` means emitting leftover samples when capture stops before they fill a frame. The final frame keeps its own sequence number, drawn as `FINAL FRAME 2`. Its sample offset is derived below, not drawn.
-- The final frame holds only the 100 remaining samples. It adds no blank samples, so it occupies the drawn 200 bytes. Its 6.25 ms duration is derived below, not drawn.
+- Here, `flush` means emitting leftover samples when the user stops before they fill a frame. The final frame keeps its own sequence number, drawn as `FINAL FRAME 2`. Its sample offset is derived below, not drawn.
+- The final frame holds only the 100 remaining samples. It adds no blank samples, so it occupies the drawn 200 bytes, and at 16,000 a second those 100 samples last 6.25 ms; the stage shows `100 ÷ 16,000 = 6.25 ms · 100 × 2 = 200 B`.
 
 ### Formula
 
@@ -278,13 +279,13 @@ $$
 | Full frames | $\lfloor3{,}300/1{,}600\rfloor$ | 2 frames |
 | Remaining samples | $3{,}300-2\times1{,}600$ | 100 samples |
 | Final-frame bytes | $100\times2$ | 200 bytes |
+| Final-frame duration | $100/16{,}000$ | 6.25 ms |
 
 The public test checks these two full frames and the final 200 bytes.
 
 ### Derived · not drawn
 
 - Final-frame start: $2\times1{,}600$ gives sample offset $3{,}200$ (public test; not drawn).
-- Final-frame duration: $100/16{,}000$ seconds $=0.00625$ seconds $=6.25$ ms (not drawn).
 - If no samples remain at stop, `flush()` does not invent an empty frame (<code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PCMFramer.swift:70-87</code>; not drawn).
 
 ### Next

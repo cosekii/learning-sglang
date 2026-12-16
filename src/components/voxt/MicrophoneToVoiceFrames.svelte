@@ -92,8 +92,8 @@
     en: 'A worked positive example: the sample value 0.5 times 32,767, truncated, gives 16,383. That 16,383 appears first, then the split by 256 with result 63 remainder 255, then byte 1 holding 255 and byte 2 holding 63 in storage order. Two closing lines rebuild 16,383 = 255 + 63 × 256 and name the format PCM16 little-endian: the low byte goes first. Only this non-negative sample is expanded.',
     zh: '一个正数算例：样本值 0.5 乘 32,767 再截断，得到 16,383。先出现 16,383，再出现按 256 分组、结果 63 余 255，随后第 1 个字节存 255、第 2 个字节存 63，按存放顺序出现。最后两行把 16,383 = 255 + 63 × 256 拼回去，并说明格式是 PCM16 小端：低字节先放。本例只展开这个非负数。',
   }, {
-    en: 'The total 3300 samples split into 1600 plus 1600 plus 100. Two full frames appear one at a time, then the stop signal, and the leftover 100 samples form a shorter final frame.',
-    zh: '共 3300 个样本拆成 1600 加 1600 加 100。两个完整帧依次出现，随后停止信号到达，剩下的 100 个样本装成更短的最后一帧。',
+    en: 'The total 3300 samples split into 1600 plus 1600 plus 100. Two full frames appear one at a time, then the stop signal, and the leftover 100 samples form a shorter final frame. Only a stop, not silence, calls flush; the final frame goes flush → capture.pcm → session. At 16,000 a second the 100 samples last 6.25 ms and take 100 × 2 = 200 bytes, not padded.',
+    zh: '共 3300 个样本拆成 1600 加 1600 加 100。两个完整帧依次出现，随后停止信号到达，剩下的 100 个样本装成更短的最后一帧。是停止、不是安静，才调用 flush；这最后一帧走 flush → capture.pcm → session。按每秒 16,000 个算，100 个样本是 6.25 毫秒，占 100 × 2 = 200 字节，不补齐。',
   }, {
     en: 'The audio frames from the helper appear first, then split two ways: the kept history box keeps the original sound unchanged, and the model copy box holds the copy that processing changes. The frames come from the capture path drawn in Step 1, after the 16 kHz resample and the cut at Step 3; here the model copy becomes two.',
     zh: '先出现 helper 送来的音频帧，再分成两路：保留的历史录音框原样保存，识别模型副本框装的是处理会修改的副本。这些帧来自第 1 步那条采集路：第 2 步重采样成 16 kHz，第 3 步切成帧；到这里模型副本分成两份。',
@@ -602,11 +602,12 @@
         {/if}
       {/each}
       {#if phase >= 3}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 346 : 241} text-anchor="middle" class="cut amber">{t('STOP → flush sends the leftover', '停止 → flush 送出剩下的样本')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 336 : 235} text-anchor="middle" class="cut amber">{t('Stop (not silence) calls flush', '是停止、不是安静，才调用 flush')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 354 : 255} text-anchor="middle" class="detail">{t('flush → capture.pcm → session', 'flush → capture.pcm → session')}</text>
       {/if}
       {#if phase >= 5}
       <g in:fade={{ duration: 250 }}>
-      <text x={W / 2} y={phone ? 378 : 272} text-anchor="middle" class="formula">{VOXT_DEMO_TAIL_SAMPLES} {t('samples', '个样本')} × 2 {t('bytes', '个字节')} = {VOXT_DEMO_TAIL_BYTES} {t('bytes', '个字节')}</text>
+      <text x={W / 2} y={phone ? 378 : 278} text-anchor="middle" class="formula">{VOXT_DEMO_TAIL_SAMPLES} ÷ {VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = {(VOXT_DEMO_TAIL_SAMPLES / VOXT_CAPTURE_SAMPLE_RATE * 1000).toFixed(2)} ms · {VOXT_DEMO_TAIL_SAMPLES} × 2 = {VOXT_DEMO_TAIL_BYTES} B</text>
       <rect x={phone ? 36 : 191} y={phone ? 403 : 296} width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 56 : 211} y={phone ? 414 : 307} class="detail">{t('full frames', '完整帧')}</text>
       <rect x={phone ? 165 : 414} y={phone ? 403 : 296} width="12" height="12" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
