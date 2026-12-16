@@ -73,8 +73,8 @@
     en: 'The picture builds in order: the same request card with its Authorization key and body text appears at the top, then two panels for http:// and https:// appear below it. In the http:// panel, ON THE PATH appears, then the network path reads the header with the key, then the body text. In the https:// panel, ON THE PATH appears with encrypted bytes that are not readable. Then both panels say the service gets it, a line counts two readable parts on the HTTP path and zero on HTTPS, and a line says to use https:// for an external service.',
     zh: '画面按顺序形成：顶部先出现同一个请求卡，带着 Authorization 钥匙和正文文字；下面出现 http:// 与 https:// 两个面板。http:// 面板里先出现「在路上」，再显示路上能读到带钥匙的请求头，然后读到正文文字。https:// 面板里「在路上」显示加密后的字节，读不懂。随后两个面板都显示服务照样收到，出现一行计数：http:// 路上能读到 2 部分、https:// 0 部分，最后一行写外部服务用 https://。',
   }, {
-    en: 'The picture builds in order: a server’s 400 response appears on the left, quoting the key in its error message. An arrow appears with the note that the key is replaced before the 300-byte clip. Then the cleaned error returned to the session appears on the right with [key] in place of the key in its detail. A line says session history keeps this error with no key, and last a line says non-JSON error bodies and bad stream events are handled the same way.',
-    zh: '画面按顺序形成：左边先出现服务器的 400 回复，错误消息里引用了钥匙。随后出现箭头和说明：在截到 300 字节前先换掉钥匙。接着右边出现交回 session 的清理后错误，detail 里的钥匙换成 [key]。一行写明 session 历史记下这个错误、没有钥匙；最后一行写非 JSON 错误回复和坏掉的流事件也一样处理。',
+    en: 'The picture builds in order: a 400 reply appears on the left; 400 means the server will not take this request, and the reply quotes the key in its error message. An arrow appears with the note that the key is replaced before the 300-byte clip. Then the cleaned error returned to the session appears on the right with [key] in place of the key in its detail. A line says session history keeps this error with no key, and last a line says non-JSON error bodies and bad stream events are handled the same way.',
+    zh: '画面按顺序形成：左边先出现 400 回复；400 表示服务器不接受这次请求，回复的错误消息里引用了钥匙。随后出现箭头和说明：在截到 300 字节前先换掉钥匙。接着右边出现交回 session 的清理后错误，detail 里的钥匙换成 [key]。一行写明 session 历史记下这个错误、没有钥匙；最后一行写非 JSON 错误回复和坏掉的流事件也一样处理。',
   }, {
     en: 'The picture builds in order: a request body with model, messages, stream_options and temperature appears beside an empty server box. The first send draws an arrow and the server answers 400 naming stream_options; the stream_options row is struck out as dropped; a second arrow sends again and the server answers 200; the limit of three relax rounds appears.',
     zh: '画面按顺序形成：一个带着 model、messages、stream_options 和 temperature 的请求正文出现在空服务框旁。第一次发送画出箭头，服务器回答 400 并点名 stream_options；stream_options 一行被划掉并标为去掉；第二个箭头再发一次，服务器回答 200；最后出现最多三轮放宽的限制。',
@@ -445,7 +445,7 @@
         {/if}
       {:else if step === 7}
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('AN ERROR MESSAGE · KEY BECOMES [key]', '错误信息 · 钥匙变成 [key]')}</text>
-        <text x={W / 2} y={phone ? 45 : 50} text-anchor="middle" class="subtitle">{t('a 400 reply can quote the key', '400 回复里可能引用钥匙')}</text>
+        <text x={W / 2} y={phone ? 45 : 50} text-anchor="middle" class="subtitle">{t('400 = the server will not take this request', '400 = 服务器不接受这次请求')}</text>
 
         <rect x={phone ? 15 : 20} y={phone ? 52 : 75} width={phone ? 310 : 330} height={phone ? 100 : 170} rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5" />
         <text x={phone ? 170 : 185} y={phone ? 68 : 100} text-anchor="middle" class="label">{t('SERVER · 400 RESPONSE', '服务器 · 400 回复')}</text>
