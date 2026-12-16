@@ -61,7 +61,7 @@ helper 每写一行 stdout，就发送一个 JSON 消息。`hotkey.event` 是通
 
 - 四行是路由器认识的四种状态：`IDLE`、`RECORDING`、`BUSY`、`COMPOSING`。表格按相位一行一行填，刚出现的那一行有蓝边框。两列是两个键：听写键和取消键。
 - `IDLE`：没有 session，或者上一个已经结束。听写键开一个 session（`START`）。取消键在这里什么都不做，按键照常送给前台 app。
-- `RECORDING`：麦克风开着。任何听写绑定都让它停止（`STOP`），session 接着去识别。取消键放弃整个 session。
+- `RECORDING`：麦克风开着。Strict 快捷键关着（默认）时，任何听写绑定都让它停止（`STOP`），session 接着去识别。取消键放弃整个 session。第 3 步再看 Strict 快捷键开着时改了什么。
 - `BUSY`：app 正在识别或交付。听写键先等，只有取消键有动作。
 - `COMPOSING`：答案卡还在流出。听写键开一个新 session，旧答案在后台自己写完。取消键放弃这个还在流的 session。
 - 开始、停止、取消是这张表里的三个动作；每个格子下面用大白话写这个动作做了什么。
@@ -98,13 +98,13 @@ $$
 
 `Route` 先处理特殊键。Return 结束绑在一个 finish id 上，只有 `Recording` 且计划里 Return 结束开着时才停止。取消键在状态不是 `Idle` 时都取消。粘贴上一条在 `Idle` 粘贴；录音中只有它自己的组合键是 Return、而且 Return 结束开着时才停止，否则等。会话槽位的键在 `Idle` 或 `Composing` 时开始或切换那个槽位。Note 键开一条笔记。
 
-表里也省略了共同停止的一部分：`Idle` 和 `Composing` 下，按一下、双击、长按都能开始；长按在 `down` 开始，在它自己的 `up` 停止。`Recording` 时打开 Strict 快捷键，只有发起 session 的那个功能的键能停。这些规则改变哪个绑定会触发，不改变四行的读法，所以舞台只留两个常见键。
+表里也省略了共同停止的一部分：`Idle` 和 `Composing` 下，按一下、双击、长按都能开始；长按在 `down` 开始，在它自己的 `up` 停止。`Recording` 时打开 Strict 快捷键，只有发起 session 的那个功能的键能停；第 3 步比较这个开关关和开。这些规则改变哪个绑定会触发，不改变四行的读法，所以舞台只留两个常见键。
 
 没有 `active`（既没在录音，也没卡片在显示）时，helper 根本不判断取消键，取消键会送给前台 app。这就是 `idle` 格里写的「按键照常放行」。
 
 ### 接下来
 
-这张表只能处理 helper 收到的按键。任何一个键到这里之前，Mac 要先允许 helper 看见你在别的 app 里按的键。下一步就是这道门。
+这张表在录音时把每个听写键都看成一样。有一项设置 Strict 快捷键，把停止缩小到发起这个 session 的那个功能。下一步用同一段录音比较它关着和开着。
 
 ### 源码出处
 
@@ -116,7 +116,75 @@ $$
 - 表格测试：<code>Voxt/internal/hotkey/<wbr>hotkey_test.go:426,<wbr>476,<wbr>500,<wbr>606</code>。
 - 没有 `active` 时不判断取消键：<code>Voxt/docs/<wbr>helper-protocol.md:115</code>。
 
-## 第 3 步 · Accessibility 决定按键路线能否开始
+## 第 3 步 · Strict 快捷键决定哪个键能停止录音
+
+> **一句话：** Strict 快捷键关着时，另一个功能的听写键也能停止录音；开着时这个键什么都不做，要由发起录音的那个键来停。两种情况下 session 都还是原来那个功能，落到光标的也是同一个结果。
+
+### 图上是什么
+
+- 两幅图从同一段构造的 Transcribe 录音开始：状态条写 `Transcribe · RECORDING · mic on`。两个快捷键是 `transcribe/0`（Transcribe 自己的默认听写键）和 `rewrite/0`（另一个功能 Rewrite 的听写键；Rewrite 用来改写你说的话）。两幅图只差 `Strict shortcuts` 这项设置，它默认关。
+- 左图 `Strict 快捷键：关（默认）`：`Rewrite 键 · rewrite/0` 的框出现，标着 `按 · 另一个功能的听写键（Rewrite = 改写文字）`；手机一行较短，写 `按 · Rewrite 键（改写文字）`。路由回答 `路由：停止`，下面是 `transcribe/0 · 任何听写键都能停`。状态条变成 `Transcribe · 录音已结束`，结果框 `光标处：“中午见。”` 出现。
+- 右图 `Strict 快捷键：开`：同一个 `Rewrite 键 · rewrite/0` 到达。路由回答 `路由：无动作`，下面是 `transcribe/0 · 按键什么都不做，不停止`；状态条仍是 `Transcribe · 录音中 · 麦克风开着`。然后 Transcribe 自己的键 `Transcribe 键 · transcribe/0` 到达，标着 `按 · 发起录音那个功能的键（Transcribe）`；路由回答 `路由：停止`，下面是 `transcribe/0 · 只有发起录音的键能停`；状态条变成 `Transcribe · 录音已结束`，同一个 `光标处：“中午见。”` 出现。
+- 两幅图最后都在光标处得到同一个 Transcribe 结果。停止只决定录音是否结束；两种情况下 session 都还是 Transcribe，所以落下的结果是 Transcribe 的答案，不是 Rewrite 的答案。
+- 蓝色表示停止这条路和它的结果；红色表示什么都不做的按键。
+
+### 对应关系
+
+$$
+A=\mathrm{Route}(E,P,H,S,F)
+$$
+
+$$
+\begin{gathered}
+\mathrm{Route}(\texttt{rewrite/0},\mathrm{Recording},\texttt{""},\texttt{""},F)=\mathrm{stop}\\
+\mathrm{Route}(\texttt{rewrite/0},\mathrm{Recording},\texttt{""},\texttt{transcribe},F)=\mathrm{none}\\
+\mathrm{Route}(\texttt{transcribe/0},\mathrm{Recording},\texttt{""},\texttt{transcribe},F)=\mathrm{stop}
+\end{gathered}
+$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $E$ | 按键事件：绑定 `rewrite/0` 或 `transcribe/0`，相位 `trigger` | helper 为一次按一下发出的 `hotkey.event` |
+| $P$ | session 相位：两幅图都是 `Recording` | 录音由第 1 步的空闲路线开始 |
+| $H$ | 发起这次 session 的长按绑定：`""`（按一下发起的） | session |
+| $S$ | 开着 Strict 快捷键时，发起 session 的那个功能：`""`（关）或 `transcribe`（开） | 设置和 session |
+| $F$ | 这次录音计划里的 Return 结束是否开着 | 这个键不是 Return，答案不依赖它 |
+| $A$ | `stop` 或 `none`（空决定） | Route 的 `Decision.Action` |
+
+### 代入图上的数
+
+同一段录音，左图多收到一个键，右图多收到两个键。
+
+| Strict 快捷键 | 录音中按的键 | $S$ | 路由回答 | 录音 | 光标处结果 |
+|---|---|---|---|---|---|
+| 关（默认） | `rewrite/0` | `""` | `stop` | 结束 | Transcribe 结果 |
+| 开 | `rewrite/0` | `transcribe` | `none`（无动作） | 继续 | — |
+| 开 | `transcribe/0` | `transcribe` | `stop` | 结束 | 同一个 Transcribe 结果 |
+
+这些数量只说明这个构造对照，不是按键频率或速度。`“中午见。”` 是构造的听写结果，不是测量到的模型输出。
+
+### 源码里的检查与省略
+
+`Route` 先检查结束绑定和取消键，再看 Strict 规则。处于 `Recording` 时，打开 Strict 快捷键则 `strict` 是 session 的功能（`strictFeature`：`note`、`translate`、`rewrite` 或 `transcribe`）；设置关着时它是 `""`。对另一个功能的绑定，`strict != "" && feature != strict` 在停止分支之前就返回空决定（`Voxt/internal/hotkey/route.go:122-134`）。设置关着时，两个听写键按一下都返回 `stop`。helper 仍然认出这个组合键并发来 `hotkey.event`；路由器的空决定让 session 继续录音，功能也不变。默认的 Transcribe 和 Rewrite 快捷键都只由修饰键组成，而只由修饰键组成的组合键从不被吞掉（`Voxt/docs/helper-protocol.md:115`；`HotkeyRecognizer.swift:11-18`）；所以舞台说这个键什么都不做，不说按键被挡住。
+
+这里没有画保留的特殊键。Return 结束（`FinishID`）和开着 Return 结束时的粘贴上一条，都在 Strict 规则之前返回 `stop`；取消键在两种设置下、任何非空闲相位都返回 `cancel`。双击和长按遵循同一功能规则；开着 Strict 时只有发起长按自己的 `up` 能停。这些绑定在第 2 步的深入讲解里列出。停止之后，session 接着识别、整理和交付（第 4 章起）；这一步停在交付结果，不画这些阶段。本例假设交付检查通过、结果落到光标；第 7 步画这些检查和退回答案卡的路径。录音和答案都是构造的：公开端到端测试 `TestStrictShortcuts` 用的是 Rewrite session 和假模型，不是这一步的 Transcribe 文字。
+
+### 接下来
+
+路由器对 helper 收到的按键给出了答案。任何一个键到这里之前，Mac 要先允许 helper 看见你在别的 app 里按的键。下一步就是这道门。
+
+### 源码出处
+
+公开基线：<code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>，路径均相对该仓库。
+
+- Strict 快捷键设置，默认关：<code>Voxt/internal/settings/<wbr>features.go:31-34</code>；默认值与往返测试：<code>Voxt/internal/settings/<wbr>settings_test.go:731-745</code>。
+- 当前 session 的 strict 功能：<code>Voxt/session_hotkeys.go:47-61</code>。
+- Strict 过滤与停止分支：<code>Voxt/internal/hotkey/<wbr>route.go:83-135</code>，尤其 122-134 行。
+- Strict 规则按功能与按法的测试：<code>Voxt/internal/hotkey/<wbr>hotkey_test.go:477-535</code>。
+- Rewrite 录音在 Transcribe 键下关／开 Strict 的端到端对照：<code>Voxt/session_e2e_rewrite_test.go:65-105</code>。
+- 只由修饰键组成的组合键不会被吞掉：<code>Voxt/docs/<wbr>helper-protocol.md:115</code>；<code>Voxt/helper/Sources/<wbr>VoxtNewHelperKit/<wbr>HotkeyRecognizer.swift:11-18</code>。
+
+## 第 4 步 · Accessibility 决定按键路线能否开始
 
 > **一句话：** Accessibility 是 Mac 的一项设置；未开启时 helper 收不到全局按键，开启并成功接收后，同一个右 Option 才能沿第 1 步的路线变成一条消息。
 
@@ -174,7 +242,7 @@ helper 用 `AXIsProcessTrusted()` 读取 Accessibility 状态。macOS 把它归�
 - 识别后发送 `hotkey.event`：<code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:240-250,<wbr>269-274</code>。
 - 空闲状态收到 `trigger` 后返回 `Start`：<code>Voxt/internal/hotkey/<wbr>route.go:114-121</code>。
 
-## 第 4 步 · 建好监听，不等于装好
+## 第 5 步 · 建好监听，不等于装好
 
 > **一句话：** macOS 可以把监听对象交给 helper，却仍然把普通按键滤掉；所以 helper 要读回系统实际放行的事件，只有申请的事件全在，才算装好。
 
@@ -214,11 +282,11 @@ helper 在创建自己的监听前，先用 `CGGetEventTapList` 读系统的监�
 
 检查失败就作废这个端口，记一条写明输入监控的错误，每 2 秒重试。检查通过才把监听启用。状态里的 `installed` 就是「有没有一个通过检查的监听」。
 
-这项检查不直接读输入监控权限，它只信读回来的事件集合。输入监控是缺了就会让按键被滤掉的那项授权。创建监听仍然需要辅助功能，那是第 3 步的门。
+这项检查不直接读输入监控权限，它只信读回来的事件集合。输入监控是缺了就会让按键被滤掉的那项授权。创建监听仍然需要辅助功能，那是第 4 步的门。
 
 ### 接下来
 
-helper 现在能看见按键了。声音是另一道门：第 5 步发出 `capture.start`，比较麦克风权限关和开。
+helper 现在能看见按键了。声音是另一道门：第 6 步发出 `capture.start`，比较麦克风权限关和开。
 
 ### 源码出处
 
@@ -230,7 +298,7 @@ helper 现在能看见按键了。声音是另一道门：第 5 步发出 `captu
 - 检查通过才启用监听：<code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:86-94</code>；每 2 秒重试：同文件 155-169。
 - 协议说明里的同一条规则：<code>Voxt/docs/<wbr>helper-protocol.md:115</code>。
 
-## 第 5 步 · 麦克风权限决定声音能否进入
+## 第 6 步 · 麦克风权限决定声音能否进入
 
 > **一句话：** 两边在按键后发出同一个 `capture.start`；麦克风权限拒绝时 helper 返回错误，允许且输入设备正常时声音才送回 Go app。
 
@@ -287,7 +355,7 @@ helper 用 `AVCaptureDevice.authorizationStatus(for: .audio)` 读取麦克风权
 - 启动失败不会发送 `capture.started`：<code>Voxt/internal/helper/<wbr>proto/capture.go:20-25</code>；首个音频与后续 `capture.pcm`：同文件 `56-72,82-90`。
 - Go session 把麦克风权限错误归类为 `ProblemMicrophone`：<code>Voxt/internal/session/<wbr>session.go:464-483</code>。
 
-## 第 6 步 · 另外三扇权限门
+## 第 7 步 · 另外三扇权限门
 
 > **一句话：** 除了看见按键和听见麦克风，helper 还有三扇权限门：在本机读你的语音、拍一张 app 窗口图、录 Mac 自己播放的声音。
 

@@ -1,17 +1,34 @@
 # 第 2 章评分卡 · Hotkeys and permissions
 
-日期：2026-11-24。评分办法：`EVAL.md` 易读性 R1–R6 与原 12 项，每项 0 / 1 / 2。
-第 1 步材料：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch02-s01-20261124-1613/final/`。
-第 2 步最新材料：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch02-s02-wording-20261124-1821/final/`。
-第 3 步材料：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch02-s03-20261124-1941/final/`；检查日志在相邻的 `checks/`。冷读者没有编程前置知识，只读主图、累计 transcript 和前章 transcript。
+> 2026-12-16 更新：本章在 2026-11-30（Voxt-18）从 3 步扩到 6 步；本轮（Voxt-202）在第 2 步后新增第 3 步，现为 7 步。旧表与下方历史章节的步号对应：旧第 2 步 = 当前第 4 步（Accessibility），旧第 3 步 = 当前第 6 步（Microphone）。当前 Steps 1／4／6 沿用 2026-11-24 独立冷读分数；Steps 2／3／5／7 为作者自检，待协调固定复审。
 
-| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 冷读者洞数 | 最差的两条 | 日期 |
-|---|---:|---|---:|---:|---|---|
-| 1 | 12 | 我按一下右边的 Option，辅助程序认出后告诉主程序「按键了」，主程序开始听写，然后请辅助程序采集麦克风的声音。 | 24 | 0 | — | 2026-11-24 |
-| 2 | 12 | 同样按右 Option，没开 Accessibility 时 helper 看不见按键，Go app 不动；开了以后 helper 看见按键、发出一条消息，Go app 开始听写。 | 24 | 0 | — | 2026-11-24 |
-| 3 | 12 | 麦克风权限只管声音，不管按键；没权限就录不了，有权限也还要麦克风能收音才行。 | 24 | 0 | — | 2026-11-24 |
+| 步 | 题材 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 冷读者洞数 | 最差的两条 | 日期 |
+|---|---|---:|---|---:|---:|---|---|
+| 1 | 按键变成消息并开始听写 | 12 | 我按一下右边的 Option，辅助程序认出后告诉主程序「按键了」，主程序开始听写，然后请辅助程序采集麦克风的声音。 | 24 | 0 | — | 2026-11-24 |
+| 2 | 一个键，四种 session 状态 | 12（作者自检） | 同一个听写键看 session 在哪个状态：空闲就开一个，录音中停下，忙时先等，答案还在到就再开一个；取消键在非空闲时放弃整个 session。 | 24（作者自检） | 0（作者自检） | 真实儿童冷读未跑；2026-11-30 新增时只跑机械门与 DOM 审计 | 2026-12-16 |
+| 3 | Strict 快捷键关／开：同一段录音的 hotkey 路径和落字结果 | 12（作者自检） | 同一段录音， Strict 快捷键关着时另一个听写键也能让它停下；开着时这个键什么都不做，要由发起录音的键来停；两种情况最后都把同一个 Transcribe 结果放到光标。 | 24（作者自检） | 0（作者自检） | 真实儿童冷读未跑；PNG 未目检（无图像输入，VLM 只读 3 张代表图） | 2026-12-16 |
+| 4 | 辅助功能决定按键路线能否开始（旧第 2 步） | 12 | 同样按右 Option，没开 Accessibility 时 helper 看不见按键，Go app 不动；开了以后 helper 看见按键、发出一条消息，Go app 开始听写。 | 24 | 0 | — | 2026-11-24 |
+| 5 | 建好监听，不等于装好（旧第 4 步） | 12（作者自检） | macOS 可能建好监听却滤掉普通按键；helper 要读回系统实际放行的事件，申请的都在才算装好。 | 24（作者自检） | 0（作者自检） | 真实儿童冷读未跑；2026-11-30 新增时只跑机械门与 DOM 审计 | 2026-12-16 |
+| 6 | 麦克风权限决定声音能否进入（旧第 3 步） | 12 | 麦克风权限只管声音，不管按键；没权限就录不了，有权限也还要麦克风能收音才行。 | 24 | 0 | — | 2026-11-24 |
+| 7 | 另外三扇权限门（旧第 6 步） | 12（作者自检） | Mac 另有三项权限：语音识别、屏幕录制和系统声音，只在对应功能用到时才向系统申请。 | 24（作者自检） | 0（作者自检） | 真实儿童冷读未跑；2026-11-30 新增时只跑机械门与 DOM 审计 | 2026-12-16 |
 
-**当前平均：24 / 24；最低：24；总洞数：0；3/3 个步骤易读满分。** 本章完成。
+**当前平均：24.00 / 24（含 4 步作者自检）；最低：24；总洞数：0；7/7 个步骤文本易读检查 0 机械问题。** Steps 2／3／5／7 的独立冷读与全部步骤的协调固定复审仍待做。
+
+## 2026-12-16 作者修复材料 · Voxt-202（Strict 关／开同一录音对照）
+
+**范围：** 在 `src/components/voxt/HelperPermissionsHotkeys.svelte` 的第 2 步后新增第 3 步（共 7 步），原 Steps 3–6 顺延为 4–7；同步双语 deep、MDX 出处与 leaves-out、`src/deep/voxt-meeting-capture-modes.{en,zh}.md` 的 `Ch. 2 Step 3`→`Step 6` 回指、transcript、本卡与 progress。其它步骤内容与所有已有分数不变；不改其他书或 `.bot/memory/`。Voxt-202 保持开放，待协调固定复审。
+
+- **修的洞：** 旧版只在第 2 步 deep 用一句「Strict 快捷键只有发起 session 的那个功能的键能停」带过，没有用同一段录音对照 Strict-off／Strict-on 的 hotkey 路径和最终落字边界。新 Step 3 两幅同布局面板从同一段构造 Transcribe 录音开始（`Transcribe · RECORDING · mic on`；`transcribe/0` 默认识别键与 `rewrite/0` 另一个功能 Rewrite 的听写键都来自 `Voxt/internal/settings/settings.go:357-359` 的默认值）：
+  - 左 OFF（默认）：按另一个功能的听写键 `rewrite/0` → `route: stop`（`transcribe/0 · any dictation key stops it`）→ `Transcribe · recording ended` → `AT CURSOR: “See you at noon.”`。停止不换功能，落下的仍是 Transcribe 结果。
+  - 右 ON：同一个 `rewrite/0` → `route: none`（`key does nothing; no stop`）；再按发起录音的 `transcribe/0` → `route: stop`（`only the key that started it stops`）→ 同一个 `AT CURSOR: “See you at noon.”`。终态保留两次按键、两条路由与同一个落字结果。
+  - 颜色：蓝＝停止路径与落到光标的结果，红＝什么都不做的按键；图例各自随第一个同色对象出现（phase≥2／phase≥6）。
+- **源码边界（pinned `sglang-omni@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`）：** `route.go:83-135`（Strict 过滤在 122-134；`FinishID` 与取消键在此之前）、`session_hotkeys.go:47-61`（`strictFeature`）、`hotkey_test.go:477-535`（`TestRouteStrict`）、`session_e2e_rewrite_test.go:65-105`（Rewrite 录音被 Transcribe 键停的关／开端到端对照，是镜像例不是本台文字）、`features.go:31-34` 与 `settings_test.go:731-745`（默认关）、`helper-protocol.md:115` 与 `HotkeyRecognizer.swift:11-18`（默认快捷键为只含修饰键的 chord，不被吞掉；舞台因此写 does nothing 而不写 swallowed）。未画：Return finishing、Paste last、取消键、长按 `up`、停止后的识别／整理／交付阶段（第 4 章起；交付检查第 7 章）；这些写入 deep 的 source checks and omissions。
+- **动画（R6）：** 新步 11 个相位（0–10），每相只新增/改变一件事：0 两幅标题与录音条；1 OFF 按键到达；2 OFF `route: stop`；3 OFF 录音结束；4 OFF 落字；5 ON 同键到达；6 ON `route: none`；7 ON 起始键到达；8 ON `route: stop`；9 ON 录音结束；10 ON 同结果落字。
+- **定向审计（`.bot/out/voxt202-hotkeys-audit.mjs`，`.bot/out/voxt202-hotkeys-audit/report.json`）：** **42 entries、0 failures**（7 步 × {en-desktop, zh-desktop, zh-390} × {direct `?step=N`, previous-step ArrowRight / chapter link}），每次采完步内全部相位：identity（counter、`data-animation-step/final-phase`、hydrate、语言）、逐相机制文字出现与旧值消失、p1→末相可见文字变化（步 3 为 12 处）、无文字重叠、无 SVG 文字越出 viewBox、桌面最小可见字 **14.064 CSS px**（步 3 同值；全章 14.064）。步 3 每相 11 状态与 count 断言（落字在左 phase 4 出现 1 次、右 phase 10 后共 2 次；录音结束条 phase 9 后 2 个）均通过。
+- **deep drawer 探针：** 步 3 在 en／zh-desktop 与 en／zh-360／390／430 打开后 `aria-expanded=true`、面板打开、焦点进入、document 与 `.deep-body` `scrollWidth-clientWidth` 均 ≤1 px、无表格越出面板；先前同脚本对全 7 步探针亦 ok。
+- **VLM 读图（非人眼）：** 本模型无图像输入；用本机 `qwen2.5vl:7b` 读 3 张代表图 `.bot/out/voxt202-shots/en-s3-final.png`、`zh-s3-final.png`、`zh-390-s3-final.png`，回答均未报文字重叠、裁切或出框，且能复述这是 Strict 关／开的 Rewrite／Transcribe 键对照。非真人／儿童冷读，不据此声称视觉验收。
+- **硬门（dev 4361，BOOK=voxt ONLY=2）：** `npm run build` **138 页**；transcript 重生成 **7 steps** 0 flag，连跑两次同 md5 `470465885779982a69a49fcb14214bc6`；`BOOK=voxt ONLY=2 STEP=3 node scripts/readability.mjs` 0 mechanical problems（全章 7 步也 0）；`BOOK=voxt deep-check 2` ok（7 steps）；`BASE=... BOOK=voxt ONLY=2 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=2 node scripts/mobile.mjs` 三宽 no layout breaks；`BOOK=voxt ONLY=2 STEP=3 LANG=zh node scripts/mobile.mjs` 三宽 no layout breaks；`git diff --check` 干净。
+- **边界与下一步：** 真实儿童／真人冷读、真实 Voxt 产品与辅助功能、真实模型／GPU 未运行；PNG 未由人眼查看。Voxt-202 待协调固定复审；同章余 **P2 Voxt-230（Step 6 手机 controls 越出首屏）** 与本轮新入库 **Voxt-225（特殊 hotkey 路由未上演）** 不插本轮；下一合格 P1 按 review 表序为 **Voxt-203**。证据与命令记录见 `.bot/out/report.md`。
 
 ## 第 1 步冷读与检查
 

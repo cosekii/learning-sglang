@@ -20443,3 +20443,20 @@ general reviewer 终审 GO：12/12、23/24、0 内容洞、0 DOM／几何洞；4
 审计 386 checks、0 failures（连跑三次；基线 314 checks／85 failures，上一版删除的两条断言恢复后 16 组曾全部失败）；Tab 进入 `.source-notes-body`、Space 键盘滚动、Escape 返回 summary 与 Deep dive 焦点路径全过，既有 Omni 审计 246 checks 零失败。
 build 138、transcript 双跑同 md5 `22f252de…`、readability／deep-check／zh-check／英中与中文 mobile／Step 1 中文 mobile 全过；`git diff --check` 干净。
 代表图 `.bot/out/voxt205-audit/after-en-desktop-source.png`、`after-zh-390-source.png`；PNG 未目检与真实儿童冷读未跑；Voxt-205 待协调复审，同章余 P2 Voxt-230。
+
+---
+
+## lane d · 2026-12-16 · Voxt-202：Strict 快捷键关／开用同一段录音对照 hotkey 路径与落字边界
+
+- **起点与单元**：起始 HEAD＝`df7c1afd`，工作树干净。按 direction 14:50「无 queued 时取本书最老合格开放 P1」及上一轮遗留「下一合格 P1 由协调按 review 取最老（表序 Voxt-202）」，取 **Voxt-202（P1 · Strict 开关下 hotkey 路由未用同一录音对照）**。只改 `helper-permissions-hotkeys` 的第 2→3 步新增、旧 3–6 顺延为 4–7、对应双语 deep／MDX／transcript／评分卡／progress，并同步 `meeting-capture-modes` 双语 deep 的 `Ch. 2 Step 3`→`Step 6` 回指；不碰其他步内容、其他书或 `.bot/memory/`。类型为「修旧」。Voxt-202 保持开放待协调复审。
+- **修法与舞台**：第 2 步后新 Step 3「SAME RECORDING · STRICT OFF / ON」，两幅同布局面板从同一段构造 Transcribe 录音开始（`Transcribe · RECORDING · mic on`；默认 `transcribe/0` 与 Rewrite 的 `rewrite/0` 来自 pinned `settings.go:357-359`）。左 OFF（默认）：按另一个功能的听写键 `rewrite/0` → `route: stop`（`transcribe/0 · any dictation key stops it`）→ `Transcribe · recording ended` → `AT CURSOR: “See you at noon.”`。右 ON：同一 `rewrite/0` → `route: none`（`key does nothing; no stop`）→ 再按起始键 `transcribe/0` → `route: stop`（`only the key that started it stops`）→ 同一个落字结果。停止不换功能；终态保留两次按键、两条路由与同一个落字边界。蓝＝停止路径与结果，红＝什么都不做的按键；图例各自随首个同色对象出现（phase≥2／≥6）。11 个相位每相只变一件事。
+- **源码与措辞**：pinned `sglang-omni@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`：`route.go:83-135`（Strict 过滤 122-134；FinishID 与取消键先查）、`session_hotkeys.go:47-61`（`strictFeature`）、`hotkey_test.go:477-535`（`TestRouteStrict`）、`session_e2e_rewrite_test.go:65-105`（镜像 Rewrite 例）、`features.go:31-34`／`settings_test.go:731-745`（默认关）、`helper-protocol.md:115` 与 `HotkeyRecognizer.swift:11-18`（默认键为只含修饰键的 chord，不被吞掉——舞台写 does nothing 不写 swallowed）。未画的 Return finishing／Paste last／取消键／长按 up 与停止后的识别／整理／交付（第 4 章起、交付检查第 7 章）写入 deep 的 source checks and omissions。
+- **定向审计（`.bot/out/voxt202-hotkeys-audit.mjs` → `.bot/out/voxt202-hotkeys-audit/report.json`）**：**42 entries、0 failures**（7 步 × {en-desktop, zh-desktop, zh-390} × {direct、previous-step}），采完整步内相位，逐相断言身份、机制文字出现与旧值消失、p1→末相可见变化（步 3 为 12 处）、无重叠、无 SVG 文字出界、桌面最小可见字 **14.064 CSS px**（全章同）；步 3 每相 11 状态与 count 断言通过。deep drawer 探针在 en／zh-desktop 与 en／zh-360／390／430 打开步 3：`aria-expanded=true`、焦点进入、document 与 `.deep-body` 横溢 ≤1 px、无表格越界。
+- **硬门（dev 4361，BOOK=voxt ONLY=2）**：`npm run build` **138 页**；transcript 重生成 **7 steps** 0 flag，连跑两次同 md5 `470465885779982a69a49fcb14214bc6`（1257 词）；`BOOK=voxt ONLY=2 STEP=3 node scripts/readability.mjs` 0 mechanical problems（全章 7 步也 0）；`BOOK=voxt deep-check 2` ok（7 steps）；`BASE=... BOOK=voxt ONLY=2 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=2 node scripts/mobile.mjs` 三宽 no layout breaks；`BOOK=voxt ONLY=2 STEP=3 LANG=zh node scripts/mobile.mjs` 三宽 no layout breaks；`git diff --check` 干净。`node_modules` 原为指向协调 checkout 的符号链接，仅在本目录删除链接并 `npm ci --cache .bot/out/npm-cache` 本地安装。
+- **图像与边界**：本模型无图像输入，PNG 未由人眼或本模型读取，未声称视觉通过；用本机 `qwen2.5vl:7b` 读代表图 `.bot/out/voxt202-shots/{en-s3-final,zh-s3-final,zh-390-s3-final}.png`，三次均未报重叠／裁切／出框（非人类冷读）。真实儿童／真人冷读、真实 Voxt 产品／辅助功能、真实模型或 GPU 未运行。
+- **遗留／下一步**：Voxt-202 待协调固定复审；同章余 **P2 Voxt-230（Step 6 手机 controls 越出首屏）**，新入库 **Voxt-225（特殊 hotkey 路由）** 不插本轮；下一合格 P1 按表序为 **Voxt-203**。dev 4361 已停，本轮自启浏览器已关。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-202：第 2 章新增 Step 3，用同一段 Transcribe 录音对照 Strict 关／开——OFF 另一个听写键停、ON 同一键什么都不做、起始键停，两者都把同一结果放到光标。
+原 Steps 3–6 顺延为 4–7，双语 deep／MDX／transcript 与 `meeting-capture-modes` 的 Ch.2 Step 6 回指同步；42 entries 审计 0 failures，步 3 11 相位与 count 全过，桌面最低字 14.064 CSS px。
+build 138、transcript 双跑同 md5 `47046588…`、readability／deep-check／zh-check／mobile 全过；VLM 读 3 张代表图无重叠／裁切（非人眼），真实冷读与真机未跑。
+代表图 `.bot/out/voxt202-shots/en-s3-final.png`、`zh-s3-final.png`、`zh-390-s3-final.png`；Voxt-202 待协调复审，同章余 P2 Voxt-230 与 Voxt-225，下一 P1 为 Voxt-203。

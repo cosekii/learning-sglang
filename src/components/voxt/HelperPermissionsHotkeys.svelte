@@ -17,6 +17,9 @@
     caption: 'The same key starts or stops depending on the session. The table lists what it does in each state.',
     captionZh: '同一个键在 session 的不同状态下开始或停止。这张表列出每种状态下它做什么。',
   }, {
+    caption: 'With Strict shortcuts off, another dictation key stops the recording. With it on, that key does nothing; the starting key stops it.',
+    captionZh: 'Strict 快捷键关着时，另一个听写键能停止录音。开着时这个键什么都不做，发起录音的键仍能停止。',
+  }, {
     caption: 'Accessibility lets the helper see keys you press in other apps. Without it, this route stops.',
     captionZh: 'Accessibility 让 helper 看见你在其他 app 按的键。未开启时，这条路线断开。',
   }, {
@@ -35,6 +38,9 @@
   }, {
     en: 'A table with four session states as rows and two keys as columns appears. Each row arrives in turn: idle starts a session with a dictation key and lets the cancel key pass; recording stops with any dictation key and cancels with the cancel key; busy waits on a dictation key and cancels with the cancel key; composing starts a new session with a dictation key and cancels with the cancel key.',
     zh: '一张表出现，四行是 session 的四种状态，两列是两个按键。四行依次到达：空闲时听写键开一个 session、取消键照常放行；录音中听写键停止、取消键放弃 session；忙时听写键先等、取消键放弃 session；答案还在到达时听写键开新 session、取消键放弃 session。',
+  }, {
+    en: 'Two panels compare the same Transcribe recording, already recording with the microphone on, and differ only in Strict shortcuts. The OFF panel plays another feature\'s dictation key, rewrite/0, arriving; the route answers stop because any dictation key stops it; the recording ends and the Transcribe result appears at the cursor. The ON panel plays the same rewrite/0 key arriving; the route answers none, so the key does nothing and there is no stop; then Transcribe\'s own key, transcribe/0, arrives, the route answers stop, the recording ends and the same Transcribe result appears at the cursor.',
+    zh: '两幅图比较同一段 Transcribe 录音，两边的麦克风都开着录音，只改变 Strict 快捷键设置。左图演示另一个功能的听写键 rewrite/0 到达，路由回答停止，因为任何听写键都能停；录音结束，Transcribe 结果出现在光标处。右图演示同一个 rewrite/0 按键到达，路由回答什么都不做，这个键不停止录音；然后 Transcribe 自己的键 transcribe/0 到达，路由回答停止，录音结束，同一个 Transcribe 结果出现在光标处。',
   }, {
     en: 'Both panels appear with only their titles first. The OFF panel plays the tap reaching a neutral Mac setting, the OFF answer landing on it, the onward route turning red with a cross, no key seen, zero messages and an idle Go app; then the ON panel plays the same tap, the ON answer landing, the route turning blue into the helper, one message and the Go app starting.',
     zh: '两幅图先只出现标题。左图演示按键到达中立的 Mac 设置、OFF 答案落在它上面、前路变红打叉、看不见按键、零条消息、Go app 仍空闲；随后右图演示同一个按键、ON 答案落下、前路变蓝进入 helper、一条消息、Go app 开始。',
@@ -148,15 +154,16 @@
   // All steps build as a process. Step 1 walks the tap into the helper, the
   // message box and its field rows, then the Go app appears idle and the
   // message switches it to START; Step 2 reveals the routing table one
-  // session state at a time; Step 3 plays each tap into a neutral Mac
-  // setting, then the OFF/ON answer lands and the onward route breaks or
-  // enters the helper; Step 4 compares a created tap whose granted events
-  // are read back; Step 5 plays each request into a neutral microphone;
-  // Step 6 opens the three other permission gates one card at a time.
-  const ANIMATED = [true, true, true, true, true, true];
-  const PHASE_COUNTS = [8, 5, 11, 4, 7, 4];
+  // session state at a time; Step 3 compares the same recording with Strict
+  // shortcuts off and on; Step 4 plays each tap into a neutral Mac setting,
+  // then the OFF/ON answer lands and the onward route breaks or enters the
+  // helper; Step 5 compares a created tap whose granted events are read
+  // back; Step 6 plays each request into a neutral microphone; Step 7 opens
+  // the three other permission gates one card at a time.
+  const ANIMATED = [true, true, true, true, true, true, true];
+  const PHASE_COUNTS = [8, 5, 11, 11, 4, 7, 4];
   // Phone LoopProgress spot per step, kept clear of titles, panels and footnotes.
-  const LP_PHONE: [number, number][] = [[225, 489], [225, 424], [225, 271], [225, 484], [225, 489], [225, 486]];
+  const LP_PHONE: [number, number][] = [[225, 489], [225, 424], [225, 271], [225, 271], [225, 484], [225, 489], [225, 486]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -198,18 +205,20 @@
       <text x={W / 2} y={phone ? 24 : 32} text-anchor="middle" class="title">{step === 0 ? t(
         `${HOTKEY_PRESS_COUNT} KEY · ${HOTKEY_PROGRAM_COUNT} PROGRAMS · ${HOTKEY_MESSAGE_COUNT} MESSAGE`,
         `${HOTKEY_PRESS_COUNT} 次按键 · ${HOTKEY_PROGRAM_COUNT} 个程序 · ${HOTKEY_MESSAGE_COUNT} 条消息`,
-      ) : step === 1 ? t(`ONE KEY · ${HOTKEY_ROUTE_STATE_COUNT} SESSION STATES`, `同一个键 · ${HOTKEY_ROUTE_STATE_COUNT} 种 session 状态`) : step === 2 ? t('SAME KEY · TWO SETTINGS', '同一个按键 · 两种设置') : step === 3 ? t('CREATED IS NOT INSTALLED', '建好监听，不等于装好') : step === 4 ? t('SAME REQUEST · MICROPHONE OFF / ON', '同一个请求 · 麦克风权限关 / 开') : t('THREE MORE PERMISSION DOORS', '另外三扇权限门')}</text>
+      ) : step === 1 ? t(`ONE KEY · ${HOTKEY_ROUTE_STATE_COUNT} SESSION STATES`, `同一个键 · ${HOTKEY_ROUTE_STATE_COUNT} 种 session 状态`) : step === 2 ? t('SAME RECORDING · STRICT OFF / ON', '同一段录音 · Strict 快捷键关 / 开') : step === 3 ? t('SAME KEY · TWO SETTINGS', '同一个按键 · 两种设置') : step === 4 ? t('CREATED IS NOT INSTALLED', '建好监听，不等于装好') : step === 5 ? t('SAME REQUEST · MICROPHONE OFF / ON', '同一个请求 · 麦克风权限关 / 开') : t('THREE MORE PERMISSION DOORS', '另外三扇权限门')}</text>
       {#if step === 0}
         <text x={W / 2} y={phone ? 45 : 55} text-anchor="middle" class="subtitle">{t('The key becomes a message, not sound', '按键变成消息，不是声音')}</text>
       {:else if step === 1}
         <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{t('What the same dictation key does now', '同一个听写键，现在会做什么')}</text>
       {:else if step === 2}
+        <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{phone ? t('Same Transcribe recording; only Strict differs', '同一段 Transcribe 录音，只改 Strict 设置') : t('Same Transcribe recording; only Strict shortcuts differ', '同一段 Transcribe 录音，只改 Strict 快捷键设置')}</text>
+      {:else if step === 3}
         <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{t('Accessibility = a Mac setting', 'Accessibility = Mac 的一项设置')}</text>
         <text x={W / 2} y={phone ? 61 : 72} text-anchor="middle" class="subtitle">{t('It lets helper see keys from other apps', '让 helper 看见其他 app 的按键')}</text>
-      {:else if step === 3}
+      {:else if step === 4}
         <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{t('Accessibility is on in both panels', '两幅图的辅助功能都开着')}</text>
         <text x={W / 2} y={phone ? 61 : 72} text-anchor="middle" class="subtitle">{t('Input Monitoring differs', '输入监控不同')}</text>
-      {:else if step === 4}
+      {:else if step === 5}
         <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{t('Microphone permission = Mac allows sound input', '麦克风权限 = Mac 允许声音进入')}</text>
         <text x={W / 2} y={phone ? 61 : 72} text-anchor="middle" class="subtitle">{t('Accessibility stays on in both panels', '两幅图都保持 Accessibility 开启')}</text>
       {:else}
@@ -320,6 +329,69 @@
         <text x={W / 2} y={H - (phone ? 34 : 38)} text-anchor="middle" class="footnote">{t('Long press: down starts, up stops.', '长按：按下开始，松开停止。')}</text>
         <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('Return-finish and paste-last are in the deep dive.', 'Return 结束和粘贴上一条在深入讲解里。')}</text>
       {:else if step === 2}
+        {#each [0, 1] as side}
+          {@const strictOn = side === 1}
+          {@const panelX = phone ? 10 : (side === 0 ? 20 : 370)}
+          {@const panelY = phone ? (side === 0 ? 78 : 282) : 76}
+          {@const panelW = phone ? 280 : 330}
+          {@const panelH = phone ? 190 : 196}
+          {@const base = side === 0 ? 1 : 5}
+          {@const stopped = side === 0 ? phase >= 3 : phase >= 9}
+          {@const inserted = side === 0 ? phase >= 4 : phase >= 10}
+          <g transform={`translate(${panelX} ${panelY})`}>
+            <rect width={panelW} height={panelH} rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x="14" y="20" class="label">{strictOn ? t('STRICT SHORTCUTS: ON', 'Strict 快捷键：开') : t('STRICT SHORTCUTS: OFF (default)', 'Strict 快捷键：关（默认）')}</text>
+
+            <rect x="14" y="26" width={panelW - 28} height={phone ? 26 : 32} rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x={panelW / 2} y={phone ? 43 : 47} text-anchor="middle" class="cell">{stopped ? t('Transcribe · recording ended', 'Transcribe · 录音已结束') : t('Transcribe · RECORDING · mic on', 'Transcribe · 录音中 · 麦克风开着')}</text>
+
+            {#if phase >= base}
+            <g in:fade={{ duration: 250 }}>
+            <rect x="14" y="56" width={panelW - 28} height={phone ? 50 : 52} rx="8" fill="var(--bg)" stroke={phase >= base + 1 ? (strictOn ? 'var(--eos)' : 'var(--accent)') : 'var(--line)'} />
+            <text x="24" y={phone ? 69 : 77} class="phasedetail">{phone ? t("PRESS · Rewrite key (rewrites text)", '按 · Rewrite 键（改写文字）') : t("PRESS · other feature's key (Rewrite = rewrite text)", '按 · 另一个功能的听写键（Rewrite = 改写文字）')}</text>
+            <text x="24" y={phone ? 85 : 94} class="cell">{t('Rewrite key · rewrite/0', 'Rewrite 键 · rewrite/0')}</text>
+            {#if phase >= base + 1}
+            <text x={panelW - 24} y={phone ? 69 : 94} text-anchor="end" class={strictOn ? 'blocked' : 'message'}>{strictOn ? t('route: none', '路由：无动作') : t('route: stop', '路由：停止')}</text>
+            <text x="24" y={phone ? 101 : 108} class="detail">{phone ? (strictOn ? t('transcribe/0 · does nothing; no stop', 'transcribe/0 · 不做动作，不停止') : t('transcribe/0 · any dictation key stops', 'transcribe/0 · 任何听写键都能停')) : (strictOn ? t('transcribe/0 · key does nothing; no stop', 'transcribe/0 · 按键什么都不做，不停止') : t('transcribe/0 · any dictation key stops it', 'transcribe/0 · 任何听写键都能停'))}</text>
+            {/if}
+            </g>
+            {/if}
+
+            {#if strictOn && phase >= 7}
+            <g in:fade={{ duration: 250 }}>
+            <rect x="14" y={phone ? 110 : 110} width={panelW - 28} height={phone ? 50 : 52} rx="8" fill="var(--bg)" stroke={phase >= 8 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="24" y={phone ? 123 : 131} class="phasedetail">{phone ? t("PRESS · starting feature's key", '按 · 发起录音那个功能的键') : t("PRESS · the starting feature's key (Transcribe)", '按 · 发起录音那个功能的键（Transcribe）')}</text>
+            <text x="24" y={phone ? 139 : 148} class="cell">{t('Transcribe key · transcribe/0', 'Transcribe 键 · transcribe/0')}</text>
+            {#if phase >= 8}
+            <text x={panelW - 24} y={phone ? 123 : 148} text-anchor="end" class="message">{t('route: stop', '路由：停止')}</text>
+            <text x="24" y={phone ? 155 : 162} class="detail">{phone ? t('transcribe/0 · the starting key stops', 'transcribe/0 · 发起录音的键能停') : t('transcribe/0 · only the key that started it stops', 'transcribe/0 · 只有发起录音的键能停')}</text>
+            {/if}
+            </g>
+            {/if}
+
+            {#if inserted}
+            <g in:fade={{ duration: 250 }}>
+            <rect x="14" y={phone ? 162 : 170} width={panelW - 28} height={phone ? 24 : 22} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={panelW / 2} y={phone ? 178 : 186} text-anchor="middle" class="cell">{phone ? t('AT CURSOR: “See you at noon.”', '光标处：“中午见。”') : t('AT CURSOR: “See you at noon.”', '光标处：“中午见。”')}</text>
+            </g>
+            {/if}
+          </g>
+        {/each}
+        {#if phase >= 2}
+        <g in:fade={{ duration: 250 }}>
+          <rect x={phone ? 30 : 214} y={phone ? 481 : 287} width="9" height="9" rx="2" fill="var(--accent)" />
+          <text x={phone ? 44 : 229} y={phone ? 490 : 296} class="detail">{t('stop → answer at cursor', '停止 → 结果落到光标')}</text>
+        </g>
+        {/if}
+        {#if phase >= 6}
+        <g in:fade={{ duration: 250 }}>
+          <rect x={phone ? 189 : 390} y={phone ? 481 : 287} width="9" height="9" rx="2" fill="var(--eos)" />
+          <text x={phone ? 203 : 405} y={phone ? 490 : 296} class="detail">{t('does nothing', '不做动作')}</text>
+        </g>
+        {/if}
+        <text x={W / 2} y={H - (phone ? 34 : 38)} text-anchor="middle" class="footnote">{phone ? t('Same Transcribe recording in both panels.', '两幅图是同一段 Transcribe 录音。') : t('Same constructed Transcribe recording in both panels.', '两幅图是同一段构造的 Transcribe 录音。')}</text>
+        <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('Strict shortcuts is a setting, off by default.', 'Strict 快捷键是一项设置，默认关。')}</text>
+      {:else if step === 3}
         {#each permissionPanels as panel, pi}
           {@const base = pi === 0 ? 1 : 6}
           {@const keyX = phone ? 12 : 16}
@@ -378,7 +450,7 @@
         {/each}
         <text x={W / 2} y={H - (phone ? 34 : 38)} text-anchor="middle" class="footnote">{t('Both panels use the same Right Option tap.', '两幅图里，你都按同一个右 Option。')}</text>
         <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('The Go app starts idle.', 'Go app 起初都空闲。')}</text>
-      {:else if step === 3}
+      {:else if step === 4}
         {#each tapPanels as panel, pi}
           {@const panelX = phone ? 10 : (pi === 0 ? 20 : 370)}
           {@const panelY = phone ? (pi === 0 ? 76 : 280) : 78}
@@ -417,7 +489,7 @@
         {/each}
         <text x={W / 2} y={H - (phone ? 34 : 38)} text-anchor="middle" class="footnote">{t('Both panels have Accessibility on.', '两幅图的辅助功能都开着。')}</text>
         <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('Reading the tap list needs no permission.', '读取监听列表不需要权限。')}</text>
-      {:else if step === 4}
+      {:else if step === 5}
         {#each permissionPanels as panel, pi}
           {@const base = pi === 0 ? 1 : 4}
           {@const panelW = phone ? 280 : 330}

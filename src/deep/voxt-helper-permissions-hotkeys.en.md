@@ -61,7 +61,7 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 
 - Four rows are the four states the router knows: `IDLE`, `RECORDING`, `BUSY` and `COMPOSING`. The table fills one row per phase, and the row that just arrived has the blue border. Two columns are the two keys: a dictation key and the cancel key.
 - `IDLE`: no session, or one that already ended. A dictation key opens a session (`START`). The cancel key does nothing here; those keys go to the app in front.
-- `RECORDING`: the microphone is on. Any dictation binding stops it (`STOP`) and the session goes on to recognition. The cancel key drops the whole session.
+- `RECORDING`: the microphone is on. With Strict shortcuts off (the default), any dictation binding stops it (`STOP`) and the session goes on to recognition. The cancel key drops the whole session. Step 3 shows what Strict shortcuts changes.
 - `BUSY`: the app is recognising or delivering. A dictation key waits; only the cancel key acts.
 - `COMPOSING`: an answer card is still streaming. A dictation key opens a new session, and the old answer finishes in the background. The cancel key drops the streaming session.
 - Start, stop and cancel are the three actions in this table. Each cell also says what the action does in plain words.
@@ -98,13 +98,13 @@ The counts describe this constructed table, not how often each state occurs. The
 
 `Route` checks the special keys before the table. Return finishing is bound to a finish id and only stops a `Recording` when the plan has Return finishing live. The cancel key cancels whenever the phase is not `Idle`. `Paste last` pastes in `Idle`, and while recording it only stops when its own chord is Return and Return finishing is live; otherwise it waits. A session slot's key starts or switches that slot in `Idle` or `Composing`. A note key starts a note.
 
-The table also hides parts of the common stop. A tap, a double tap and a long press can all start under `Idle` and `Composing`; a long press starts on `down` and stops on its own `up`. While `Recording`, Strict shortcuts narrow the stop to the key that started the session. Those rules change which binding fires, not how the four rows read, so the stage keeps the two common keys.
+The table also hides parts of the common stop. A tap, a double tap and a long press can all start under `Idle` and `Composing`; a long press starts on `down` and stops on its own `up`. While `Recording`, Strict shortcuts narrow the stop to the feature that started the session; Step 3 compares that setting off and on. Those rules change which binding fires, not how the four rows read, so the stage keeps the two common keys.
 
 Without `active` (nothing recording or showing), the helper does not judge the cancel binding at all, so the cancel key reaches the app in front. That is the `idle` cell's "keys pass through".
 
 ### Next
 
-The table can only act on keys the helper receives. Before any key arrives here, the Mac must let the helper see keys typed in other apps. The next step is that gate.
+The table treats every dictation key alike while recording. One setting, Strict shortcuts, narrows the stop to the feature that started the session. The next step compares the same recording with it off and on.
 
 ### Source
 
@@ -116,7 +116,75 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - Table tests: <code>Voxt/internal/hotkey/<wbr>hotkey_test.go:426,<wbr>476,<wbr>500,<wbr>606</code>.
 - The cancel binding is not judged without `active`: <code>Voxt/docs/<wbr>helper-protocol.md:115</code>.
 
-## Step 3 · Accessibility decides whether the key route can start
+## Step 3 · Strict shortcuts decide which key can stop a recording
+
+> **In one line:** With Strict shortcuts off, another feature's dictation key stops a recording; with it on, that key does nothing and the key that started the session stops it. Either way the session keeps its feature and the same result reaches the cursor.
+
+### On the stage
+
+- Both panels start with the same constructed Transcribe recording: the status bar reads `Transcribe · RECORDING · mic on`. The two shortcuts are `transcribe/0`, Transcribe's own default dictation key, and `rewrite/0`, a dictation key of another feature, Rewrite, which rewrites what you say. Both panels differ only in the setting `Strict shortcuts`, which is off by default.
+- Left, `STRICT SHORTCUTS: OFF (default)`: the `Rewrite key · rewrite/0` box arrives under `PRESS · other feature's key (Rewrite = rewrite text)`. Its phone line is shorter, `PRESS · Rewrite key (rewrites text)`. The route answers `route: stop`, with `transcribe/0 · any dictation key stops it`. The status bar changes to `Transcribe · recording ended`, and the result box `AT CURSOR: “See you at noon.”` appears.
+- Right, `STRICT SHORTCUTS: ON`: the same `Rewrite key · rewrite/0` arrives. The route answers `route: none`, with `transcribe/0 · key does nothing; no stop`; the status bar still reads `Transcribe · RECORDING · mic on`. Then Transcribe's own key `Transcribe key · transcribe/0` arrives under `PRESS · the starting feature's key (Transcribe)`; the route answers `route: stop`, with `transcribe/0 · only the key that started it stops`; the bar changes to `Transcribe · recording ended`, and the same `AT CURSOR: “See you at noon.”` appears.
+- Both panels end with the same Transcribe result at the cursor. A stop only ends the recording; the session stays Transcribe in both panels, so the result that lands is the Transcribe answer, not a Rewrite answer.
+- Blue marks the stop path and its result; red marks the key that does nothing.
+
+### The mapping
+
+$$
+A=\mathrm{Route}(E,P,H,S,F)
+$$
+
+$$
+\begin{gathered}
+\mathrm{Route}(\texttt{rewrite/0},\mathrm{Recording},\texttt{""},\texttt{""},F)=\mathrm{stop}\\
+\mathrm{Route}(\texttt{rewrite/0},\mathrm{Recording},\texttt{""},\texttt{transcribe},F)=\mathrm{none}\\
+\mathrm{Route}(\texttt{transcribe/0},\mathrm{Recording},\texttt{""},\texttt{transcribe},F)=\mathrm{stop}
+\end{gathered}
+$$
+
+| Symbol | What it is | Where it comes from |
+|---|---|---|
+| $E$ | The key event: binding `rewrite/0` or `transcribe/0`, phase `trigger` | The helper's `hotkey.event` for a tap |
+| $P$ | Session phase: `Recording` in both panels | The recording started from Step 1's idle route |
+| $H$ | The long-press binding that started this session: `""` (a tap started it) | The session |
+| $S$ | The feature that started this session when Strict shortcuts is on: `""` (off) or `transcribe` (on) | Settings and the session |
+| $F$ | Whether Return finishing is live | This key is not Return, so the answer does not depend on it |
+| $A$ | `stop` or `none` (an empty decision) | `Route`'s `Decision.Action` |
+
+### The numbers on the stage
+
+The same recording receives one added key in the left panel and two in the right.
+
+| Strict shortcuts | Key pressed while recording | $S$ | Route answer | Recording | Result at cursor |
+|---|---|---|---|---|---|
+| OFF (default) | `rewrite/0` | `""` | `stop` | ends | Transcribe result |
+| ON | `rewrite/0` | `transcribe` | `none` (no action) | keeps going | — |
+| ON | `transcribe/0` | `transcribe` | `stop` | ends | the same Transcribe result |
+
+These counts describe this constructed comparison, not key frequency or speed. `“See you at noon.”` is a constructed dictation result, not a measured model output.
+
+### The source checks and omissions
+
+`Route` checks the finish binding and the cancel binding before the Strict rule. In `Recording`, with Strict shortcuts on, `strict` is the session's feature (`strictFeature`: `note`, `translate`, `rewrite` or `transcribe`); with the setting off it is `""`. For another feature's binding, `strict != "" && feature != strict` returns an empty decision before the stop branch (`Voxt/internal/hotkey/route.go:122-134`). With the setting off, a tap of either dictation key returns `stop`. The helper still recognizes the chord and sends its `hotkey.event`; the router's empty decision leaves the session recording and its feature unchanged. The default Transcribe and Rewrite shortcuts are modifier-only chords, and modifier-only chords are never swallowed (`Voxt/docs/helper-protocol.md:115`; `HotkeyRecognizer.swift:11-18`); the stage says the key does nothing instead of claiming the keystroke is blocked.
+
+Retained special keys are not drawn here. Return finishing (`FinishID`) and `Paste last` with Return finishing live return `stop` before the Strict rule; cancel returns `cancel` in every non-idle phase under either setting. Double tap and long press follow the same feature rule; under Strict only the starting hold's `up` stops. Step 2's deep dive lists those bindings. After a stop the session goes on to recognition, clean-up and delivery (Chapter 4 onwards); this step ends at the delivered result without drawing those stages. The example assumes the delivery checks pass and the result reaches the cursor; Chapter 7 draws the checks and the result-card fallback. The recording and answer are constructed: the public end-to-end test `TestStrictShortcuts` uses a Rewrite session and a fake model, not this stage's Transcribe text.
+
+### Next
+
+The router has answered for keys the helper receives. Before any key arrives here, the Mac must let the helper see keys typed in other apps. The next step is that gate.
+
+### Source
+
+Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>. Paths are relative to that repository.
+
+- Strict shortcuts setting, default off: <code>Voxt/internal/settings/<wbr>features.go:31-34</code>; default and round-trip tests: <code>Voxt/internal/settings/<wbr>settings_test.go:731-745</code>.
+- The strict feature for the current session: <code>Voxt/session_hotkeys.go:47-61</code>.
+- The Strict filter and the stop branch: <code>Voxt/internal/hotkey/<wbr>route.go:83-135</code>, especially lines 122-134.
+- Strict routing tests across features and taps: <code>Voxt/internal/hotkey/<wbr>hotkey_test.go:477-535</code>.
+- The end-to-end comparison of a Rewrite recording stopped by the Transcribe key off and on: <code>Voxt/session_e2e_rewrite_test.go:65-105</code>.
+- Modifier-only chords are not swallowed: <code>Voxt/docs/<wbr>helper-protocol.md:115</code>; <code>Voxt/helper/Sources/<wbr>VoxtNewHelperKit/<wbr>HotkeyRecognizer.swift:11-18</code>.
+
+## Step 4 · Accessibility decides whether the key route can start
 
 > **In one line:** Accessibility is a Mac setting. Without it, the helper cannot receive global keys. With permission and successful key reception, the same Right Option tap follows Step 1's route as one message.
 
@@ -174,7 +242,7 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - Recognition and `hotkey.event` delivery: <code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:240-250,<wbr>269-274</code>.
 - `trigger` while idle returns `Start`: <code>Voxt/internal/hotkey/<wbr>route.go:114-121</code>.
 
-## Step 4 · A created tap is not a working tap
+## Step 5 · A created tap is not a working tap
 
 > **In one line:** macOS can hand the helper a tap object and still drop the ordinary keys, so the helper reads back the events it actually got and counts the tap as installed only when every asked event is there.
 
@@ -214,11 +282,11 @@ Before creating its tap, the helper reads the system's tap list with `CGGetEvent
 
 A failed check invalidates the port, records an error that names Input Monitoring, and retries every 2 s. A verified tap is enabled after the check. The status field `installed` is simply whether a verified tap exists.
 
-The check does not read an Input Monitoring permission; it trusts the granted event mask. Input Monitoring is the authorization whose absence produces the stripped tap. Accessibility is still needed to create the tap at all, which is Step 3's gate.
+The check does not read an Input Monitoring permission; it trusts the granted event mask. Input Monitoring is the authorization whose absence produces the stripped tap. Accessibility is still needed to create the tap at all, which is Step 4's gate.
 
 ### Next
 
-The helper can now see keys. Sound is a separate gate: Step 5 sends `capture.start` and compares Microphone permission off and on.
+The helper can now see keys. Sound is a separate gate: Step 6 sends `capture.start` and compares Microphone permission off and on.
 
 ### Source
 
@@ -230,7 +298,7 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - The tap is enabled only after the check: <code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:86-94</code>; the 2 s retry: lines 155-169.
 - The same rule in the protocol notes: <code>Voxt/docs/<wbr>helper-protocol.md:115</code>.
 
-## Step 5 · Microphone permission decides whether sound can enter
+## Step 6 · Microphone permission decides whether sound can enter
 
 > **In one line:** Both panels send the same `capture.start` after the hotkey. If Microphone permission is denied, the helper returns an error. With permission and a working input, sound returns to the Go app.
 
@@ -287,7 +355,7 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - A failed start sends no `capture.started`: <code>Voxt/internal/helper/<wbr>proto/capture.go:20-25</code>; first audio and subsequent `capture.pcm`: lines 56-72 and 82-90.
 - The Go session classifies this permission error as `ProblemMicrophone`: <code>Voxt/internal/session/<wbr>session.go:464-483</code>.
 
-## Step 6 · Three more permission doors
+## Step 7 · Three more permission doors
 
 > **In one line:** Besides seeing keys and hearing the microphone, the helper has three more permission gates: reading your speech on this Mac, taking one picture of the app window, and recording the sound the Mac plays.
 
