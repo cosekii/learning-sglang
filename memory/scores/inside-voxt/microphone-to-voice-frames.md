@@ -165,3 +165,19 @@
 - 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；transcript 双跑同 SHA `46a91f2ce856e93dc9cc93e93d65dc1cf62e61945b78cfd91fa5eb187c4fafc8`。英中桌面、中文 390 px 三步及英文桌面 Step 1 代表终相已目检。
 - 独立探针 **24 rows／30 failures**：18 个英中 × 360／390／430 px × 三步的 controls 底边均超过 844 px；Steps 1／3 另有 12 个 caption 顶边超过首屏。中文 390 px 的 caption 顶边依次 **897／756／968**，controls 底边 **1143／954／1166**；SVG `outside=[]`、`overlaps=[]`，最低可见字 11 CSS px。故这是纵向阅读断裂，不是文字碰撞或横向出界。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／部署／辅助技术验证未运行。后续 `e00fb083`、`aee9d16c`、`45f1e550` 只算未审材料，不继承本 verdict。证据 `state/coord-1216-0143-review/fixed-review.md`、固定树 `.bot/out/voxt166-probe/report.json`。
+
+## 2026-12-16 协调固定复审 `45f1e550` · Voxt-215／167 Steps 1–3
+
+**Steps 1／2／3 与相邻接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Voxt-215 与 Voxt-167 关闭。** 只评固定版三步及接缝，不扩其他步、后续提交或全章。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 1 | 12 | 两个声道各送一行波高，helper 对应位置取平均，合成一行。 | 24 | 0 / 0 |
+| 2 | 12 | 44,100 Hz 例中，每个输出在自己的时间上由相邻两个输入重算；48,000→16,000 的整数间隔也不是每三个扔两个。 | 24 | 0 / 0 |
+| 3 | 12 | 重采样后的一行每 100 ms 切一帧，每帧 1,600 个数，再交给实时流或文件。 | 24 | 0 / 0 |
+
+- Step 2 同轴画出蓝色输入与琥珀色输出，第二个输出落在 `0.20` 与 `0.40` 两个输入之间，以 `0.244×0.20+0.756×0.40≈0.35` 展示构造例；另给 `44,100÷16,000≈2.756` 和 `48,000÷16,000=3` 的间隔对照，并明确图上直线混合不是实际滤波器。Voxt-167 原 Step 3 在采集链重排后对应本固定版 Step 2。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；transcript 双跑同 SHA `a3eca5c92a397ac53177db44ca06e24ad235a78c88ddef862ec667983b42c937`。
+- 手机与桌面几何审计 **24 rows、0 failures**：手机 caption 顶边与 controls 底边均进入 844 px 首屏，controls 底边为 **792–830 px**，最低可见字为桌面 **10 CSS px**、手机 **11 CSS px**，无 SVG 出界、文字重叠或页面横溢。重采样审计 **12 rows、0 failures**，直接／前步入终相一致；中文 390 px 与英文桌面代表终相已目检。
+- 通用矩阵的 12 条 Step 2 失败是过期断言：固定 DOM 已有 `resampleFormula:true` 与 `48,000 ÷ 16,000 = 3`，不再按旧文案 `48,000 ÷ 3 = 16,000` 判失败。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／部署／辅助技术验证未运行。后续 `b7681e98`、`f7493539`、`52825375`、`8dc43929` 只算未审材料，不继承本 verdict。证据 `state/coord-1216-0250-review/fixed-review.md`、`voxt/matrix-report.json`、`voxt/resample-report.json`。

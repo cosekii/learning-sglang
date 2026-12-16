@@ -45,3 +45,13 @@
 - 蓝框、灰虚线、两份到达记录及 waiting map 把本步与后续 buffered stream／decode feedback 分开；上一章的 S#8 身份和下一步的分段到达接缝可读。
 - 固定 build **137 页**；目标 readability／deep／zh／英中 mobile 通过；本章 transcript 双跑同 SHA `0eb49d074ea257bfadb6178fa11e8ac9c7a7b54aae98a8ab9e5cf8097acdf836`。中文 390 px 与英文桌面代表终相已目检。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0143-review/fixed-review.md`。
+
+## 2026-12-16 协调固定复审 `21828acb` · Step 9 状态写入与还原
+
+**Step 9 与 Step 8→9→10 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 只评固定版本步与相邻接缝，不扩其他步、后续提交或全章。
+
+- R1：`state.stream_state` 里的 `token_ids=[7,11]`、`text="Hi"`、`emitted_text="H"` 先由 `store_state` 整体写入 `payload.data`，再由 `load_state` 还原成同样三项；写入是替换而不是合并，请求仍是 A。
+- 四相依次区分尚未写入、完成写入、完成还原和 `3 / 3 fields match`；第 8 步的就绪条件、下一步空 `stream_state` 的边界与本步不混讲。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；本章 transcript 双跑同 SHA `0eb49d074ea257bfadb6178fa11e8ac9c7a7b54aae98a8ab9e5cf8097acdf836`。
+- 独立审计 **16 entries、24 stage＋8 deep states、failures=[]**，direct／previous 终相一致，最低可见 SVG 字约 **11 CSS px**；中文 390 px 与英文桌面代表终相已目检。报告 `negativeControlDetected=false`，本轮未把负控执行记为通过。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0250-review/fixed-review.md`、`omni/readiness-s9/report.json`。

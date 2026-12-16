@@ -75,3 +75,17 @@
 - 两个独立构造例分开 `receiver_terminal=false`、SHM 的 `sem.release`／`pending.pop` 与 KV retained list；明确 30 s 是每次等待的固定默认值、未运行真实计时器。下一章另起就绪 Llama 例，不把 KV 等待混入 batch。
 - 固定 build **137 页**；目标 readability／deep／zh／英中 mobile 通过；本章 transcript 双跑同 SHA `a2ae26b714bb04be533e53154e5a40c27f1972e8bfff51b428495380d940945c`。中文 390 px 与英文桌面代表终相已目检。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0143-review/fixed-review.md`。
+
+## 2026-12-16 协调固定复审 `21828acb` · Steps 1／2 数据本体与描述卡
+
+**Steps 1／2 与相邻接缝各 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。** 共享手机纵向阅读断裂新增 **Omni-166（P2）**；只评固定版两步及接缝，不扩其他步、后续提交或全章。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 1 | 12 | A 没读完时 B 不能覆盖同一格；A 读完后 B 才能安全复用。 | 23 | 0 / 1 |
+| 2 | 12 | DataRef 只写对象名字、SHM 路径和缓冲区信息，不带 tensor 本体；接收方据此找数据。 | 23 | 0 / 1 |
+
+- Step 1 的错误覆盖、A 读完和 B 安全进入分相出现；Step 2 的 `object_id`、`transport = SHM`、`buffer = info + length`、`version = 1` 与「不带 tensor 字节」闭合。构造、状态保留与投影接缝按公开实现核对，未把 DataRef 说成数据本体。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；本章 transcript 双跑同 SHA `a2ae26b714bb04be533e53154e5a40c27f1972e8bfff51b428495380d940945c`。
+- 修正后的独立审计 **32 entries、16 stage entries、44 stage＋16 deep states、`negativeControlDetected=true`**，最低可见 SVG 字约 **11 CSS px**。剩余 **22 条**失败全部是英中 390 px 的 controls 底边超过 844 px：Step 1 有 12 条，Step 2 有 10 条；中文为 **1201.5625 px**，英文为 **1262.015625 px**。direct／previous 终相一致，桌面、抽屉、SVG 出界与文字重叠检查通过，代表实图已目检。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0250-review/fixed-review.md`、`omni/c5-steps1-2-audit-v3/report.json`。
