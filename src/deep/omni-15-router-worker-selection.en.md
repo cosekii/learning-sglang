@@ -190,7 +190,7 @@ Sources: `sglang_omni_router/src/worker_pool/mod.rs:565-605,1358-1439`; `sglang_
 - This is a fresh single-request example. Selection changes the chosen worker's active count from 0 to 1 before dispatch, which means sending the request to that worker.
 - Upload and response headers leave the count at 1. Headers begin the downstream response; they do not end the upstream work or release the lease.
 - The release card covers response EOF, meaning the end of the response, an upstream error and downstream cancellation or another dropped response. Each path drops the lease once and returns the count to 0.
-- One ordinary request holds one credit. A speech batch holds item-weighted credits, so three items add and later subtract 3.
+- One ordinary request holds one credit.
 
 ### The numbers on the stage
 
@@ -204,6 +204,10 @@ Sources: `sglang_omni_router/src/worker_pool/mod.rs:565-605,1358-1439`; `sglang_
 The same lease owns admission permits and any optional WebSocket session permit. Dropping it releases those too. Cumulative dispatch counters remain unchanged; only active load decreases.
 
 For HTTP, this active count is not a per-worker request cap. It feeds least-requests selection, while the worker still owns its execution and queue capacity.
+
+### Source background · not drawn
+
+A speech batch holds item-weighted credits, so three items would add 3 at selection and subtract 3 at release. This three-item example is not drawn; the stage animates only the ordinary request's `0→1→0` sequence.
 
 ### Next
 

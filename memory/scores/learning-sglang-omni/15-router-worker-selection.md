@@ -88,3 +88,15 @@ Omni-04／19／29 和 Omni-02 的第 15 章部分均关闭，不重做本章。�
 - 独立 general reviewer 初审 **NO-GO**：12/12、22/24，指出手机 response 文本压在面板底边上，以及「咳嗽没有话语时」翻译腔。标签改为面板内 `y=700`，中文改成「咳嗽后一个字也没识别出来时」后，同一 reviewer 终审 **scoped GO**：12/12、24/24、内容洞 0、显示洞 0。英中 × 360／390／430 × 正常／reduced-motion 共 12 个终态均无跨边框、文字重叠或 SVG 出界。真实儿童冷读未运行。
 - `.bot/out/omni179-seam-report.json` 为 **4 entries、failures=[]**，覆盖英中、桌面／390、正常／reduced-motion，实际点击 next link 到 Ch.16 Step 1，并检查中文手机标签在面板内。build **138 页**；Ch.15 transcript 连跑同 SHA-256 `ea9b334ae9ee688d7d5ddeb894b622e15a1baed43ea9ea95177c405f9c23fff0`，9 步无 flag；Steps 9／1 readability 均 0 机械问题；两章 deep-check、`WAIT=9000` zh-check、英文 Ch.15 全章 mobile、中文 Step 9 和英中 Ch.16 Step 1 mobile 均通过；`git diff --check` 通过。
 - 代表图 `.bot/out/omni179-shot/s9.png` 和 `.bot/out/omni179-shot/s1.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实 router／session／模型／GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-180**。
+
+## 2026-12-16 · Omni-180 作者返工：Step 7 图外 speech_batch 账目归位
+
+本单元只改 Step 7 双语 deep 的内容归属，不改舞台机制。台上和 `On the stage` 继续只演普通请求的 `0→1→0`：选择时 active +1，响应结束、出错或取消时释放。三件 speech batch 的 `+3/-3` 不再写成图上内容，移到英文 `Source background · not drawn` 和中文 `源码背景 · 未画出`，明确这个三条目算例没有画出。finding 不自行关闭，等协调固定复审。
+
+| 步 | R1 小学生复述 | 作者易读分 /12 | 作者原十二项 /24 | 内容洞 | 已观察显示洞 | 最差两条 |
+|---|---|---:|---:|---:|---:|---|
+| 7 | router 给选中的 worker 加一个忙碌标记，回答完成、出错或停止时再拿走。 | 12 | 24 | 0 | 0 | R6 动画跟得上 2/2；#4 图自己说话 2/2 |
+
+- 独立 general reviewer 一次终审 **scoped GO**：12/12、24/24、内容洞 0、显示洞 0。英文 On the stage 只保留普通请求，双语背景段都包含三条目加减 3 和未画出声明；真实儿童冷读未运行。
+- `.bot/out/omni180-deep-report.json` 为 **4 entries、failures=[]**，覆盖英文桌面／360 和中文 390／430 的抽屉打开、焦点、分节归属和横溢。build **138 页**；Ch.15 transcript 连跑同 SHA-256 `ea9b334ae9ee688d7d5ddeb894b622e15a1baed43ea9ea95177c405f9c23fff0`，9 步无 flag；Step 7 readability 0 机械问题；deep-check、`WAIT=9000` zh-check、英文全章 mobile 和中文 Step 7 mobile 均通过；`git diff --check` 通过。
+- 代表图 `.bot/out/omni180-shot/s7.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实 router／模型／GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-181**。

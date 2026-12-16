@@ -1,3 +1,17 @@
+## lane k1 · 2026-12-16 · Omni-180：Ch.15 Step 7 图外 speech_batch 账目归位
+
+- **起点与范围**：HEAD＝`6c400320`，工作树干净。按固定复审指定取下一合格 P1 **Omni-180**，Omni-179 保持开放，不返工。只改 Step 7 双语 deep 的内容归属、生成 transcript、定向抽屉探针、评分卡和本报告；不改组件、其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。
+- **图内与图外**：台上和 `On the stage` 继续只演普通请求的 `0→1→0`。选择时 active +1，响应结束、出错或取消时释放。三件 speech batch 的 `+3/-3` 不再写成图上内容，移到英文 `Source background · not drawn` 和中文 `源码背景 · 未画出`，明确这个三条目算例没有画出。
+- **独立冷审**：general reviewer 一次终审 **scoped GO**：12/12、24/24、内容洞 0、显示洞 0。双语分节、普通请求动画和背景算术一致。R1：「router 给选中的 worker 加一个忙碌标记，回答完成、出错或停止时再拿走。」最弱关注项为 R6 与 #4，均 2/2。
+- **抽屉与硬门**：`.bot/out/omni180-deep-report.json` 为 **4 entries、failures=[]**，覆盖英文桌面／360 和中文 390／430 的抽屉打开、焦点、分节归属和横溢。build **138 页**；Ch.15 transcript 连跑同 SHA-256 `ea9b334ae9ee688d7d5ddeb894b622e15a1baed43ea9ea95177c405f9c23fff0`、9 steps、0 flags；Step 7 readability 0 mechanical problems；deep-check、`WAIT=9000` zh-check、英文全章 mobile 和中文 Step 7 mobile 均通过；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/omni180-shot/s7.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实 router／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4969 dev server，轮末关闭。finding 保持开放，下一合格 P1 为 **Omni-181**，P2 不插队。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-180 作者返工，Ch.15 Step 7 只把普通请求的 `0→1→0` 留在图上说明，三件 speech batch 的算术移入双语图外背景。
+general reviewer 一次终审 scoped GO，Step 7 为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 Omni-181。
+四组抽屉分节与焦点检查零失败；build 138、transcript 双跑同 SHA、readability／deep／zh-check／mobile 全过。
+截图 `.bot/out/omni180-shot/s7.png`；PNG 目检、上游测试执行和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/15-router-worker-selection/?step=7`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-179：Ch.15→16 的服务部分收尾与咳嗽交棒
 
 - **起点与范围**：HEAD＝`e5a8e139`，工作树干净。按固定复审指定取下一合格 P1 **Omni-179**，Omni-178 保持开放，不返工。只改 Ch.15 Step 9、对应双语 deep／MDX、生成 transcript、定向接缝探针、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。
