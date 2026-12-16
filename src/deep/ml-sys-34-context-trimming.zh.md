@@ -150,35 +150,38 @@ $$p'_i=p_i-c\ \text{for tokens after the cut},\qquad p'_i=p_i\ \text{for tokens 
 
 ## 第 5 步 · 新位置需要新的 key
 
-**一句话。** RoPE 让同一个 token 在 p4 和 p2 得到不同的旋转 key，所以 token 移动后，旧缓存的一对 K/V 不能原样复用。
+**一句话。** 一个二维构造例说明，`tool` 移到 p2 后，p4 的缓存 key 会算出错误的分数。
 
 ### 图上是什么
 
-- RoPE 按 token 位置旋转 query 和 key。K 帮 attention 找 token，V 装着 token 的内容。角度不同，K 也不同。
-- 同一张 `tool` 卡从 p4 变成 p2。缓存 key 是 `K_tool(p4) = RoPE(p4) · k_tool`，重算 key 是 `K_tool(p2) = RoPE(p2) · k_tool`。
-- 缓存 K 是按 `tool` 原来的 p4 位置旋转的。`tool` 移到 p2 后，移动后的序列需要 p2 的 K，这对缓存 K/V 不能原样复用。
+- RoPE 按 token 位置旋转 query 和 key，V 装内容且不旋转。构造例把 RoPE 前的 key 投影和 query 都设为 $k_{tool}=q=(1,0)$，角度为 $\theta(p)=p\times45^\circ$。
+- 缓存卡使用 p4。旋转得到 $K_{tool}(p4)=(-1,0)$，与 $V_{tool}$ 一起保存，分数为 $q\cdot K(p4)=-1$。
+- `tool` 移到 p2 后，同一个 RoPE 前的 $k_{tool}$ 必须改按 90° 旋转。新卡得到 $K_{tool}(p2)=(0,1)$ 和 $q\cdot K(p2)=0$。
+- 小写 $k_{tool}$ 是 RoPE 前的 key 投影，大写 $K_{tool}(p)$ 是存入 cache 的旋转 key。p2 请求若复用旧对，就会把 p4 的 key 用错位置，分数随之改变。
 - `SYS` 和 `A` 没有移动，所以缓存 key 仍适用于原位置。
 
 ### 公式与符号
 
-$$K(p)=\operatorname{RoPE}(p)\,k,\qquad K(4)\ne K(2)$$
+$$\theta(p)=45^\circ p,\qquad K(p)=\begin{pmatrix}\cos\theta(p)&-\sin\theta(p)\\\sin\theta(p)&\cos\theta(p)\end{pmatrix}k,\qquad s(p)=q\cdot K(p)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $p$ | token 的 position | 裁剪前为 p4，裁剪后为 p2 |
-| $k$ | `tool` 在 RoPE 前的 key 投影 | 模型计算，本步不虚构向量数值 |
-| $\operatorname{RoPE}(p)$ | 按位置旋转的操作 | SGLang `RotaryEmbedding.forward_native` |
-| $K(p)$ | 为 position $p$ 缓存的旋转 key | 图上的新旧两张卡 |
+| $k$ | `tool` 在 RoPE 前的 key 投影 | 构造值 $(1,0)$ |
+| $q$ | 检查分数所用的 query | 构造值 $(1,0)$ |
+| $\theta(p)$ | 旋转角度 | 每个 position 构造为 $45^\circ$ |
+| $K(p)$ | 为 position $p$ 缓存的旋转 key | 对 $k$ 施加旋转 |
+| $s(p)$ | 与 $q$ 的点积分数 | $q\cdot K(p)$ |
 
 ### 代入图上的数
 
-本步只代入 position 4 和 2，不编向量值。p4 读取第 4 个位置的 cosine/sine 项，p2 读取第 2 个位置的项，所以旋转后的 key 不同。
+在 p4，$\theta(4)=180^\circ$，所以 $K(4)=(-1,0)$，$s(4)=(1,0)\cdot(-1,0)=-1$。在 p2，$\theta(2)=90^\circ$，所以 $K(2)=(0,1)$，$s(2)=(1,0)\cdot(0,1)=0$。
 
-RoPE 旋转 Q 和 K，不旋转 V。Query 和 key 的位置不必相同，例如 p6 的 query 可以读 p4 的 key。这里的问题是 `tool` 自己移动了：缓存 K 仍记录旧的 p4，所以这 token 到 p2 后，旧的一对 K/V 不能原样复用，必须重算。
+RoPE 改 K，不改 V。这对缓存 K/V 仍不能原样移到 p2，因为其中的 K 属于 p4。Prefill 会在新位置计算一对新的 K/V。这里的向量值是教学构造，不是模型实测。
 
 ### 接下来
 
-第 6 步把这条规则代回大数例：24,000 个未移动前缀 token 保留缓存，264,000 个位置移动的 token 重算 KV。
+第 6 步把这条规则代回大数例，并分开一对 K/V 的存储地址和 token position。
 
 来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/layers/rotary_embedding.py:206-254`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dots3-note/readme-en.md:137-139`。
 

@@ -1802,6 +1802,28 @@ if (TRIM_FIRST_FULL_ROUND !== 120 || TRIM_RETAINED_TOKENS !== 288_000 || TRIM_SH
   throw new Error('Trim example arithmetic drifted');
 }
 
+// Chapter 34 Step 5: a constructed 2D rotation, not a measured model vector.
+export const TRIM_ROPE_DEGREES_PER_POSITION = 45;
+export const TRIM_ROPE_OLD_POSITION = 4;
+export const TRIM_ROPE_NEW_POSITION = 2;
+export const TRIM_ROPE_BASE_KEY = [1, 0];
+export const TRIM_ROPE_QUERY = [1, 0];
+const trimRopeAngle = (position: number) => position * TRIM_ROPE_DEGREES_PER_POSITION;
+const trimRopeKey = (position: number) => {
+  const radians = trimRopeAngle(position) * Math.PI / 180;
+  return [Number(Math.cos(radians).toFixed(0)), Number(Math.sin(radians).toFixed(0))];
+};
+const trimDot = (left: number[], right: number[]) => left[0] * right[0] + left[1] * right[1];
+export const TRIM_ROPE_OLD_ANGLE = trimRopeAngle(TRIM_ROPE_OLD_POSITION);
+export const TRIM_ROPE_NEW_ANGLE = trimRopeAngle(TRIM_ROPE_NEW_POSITION);
+export const TRIM_ROPE_OLD_KEY = trimRopeKey(TRIM_ROPE_OLD_POSITION);
+export const TRIM_ROPE_NEW_KEY = trimRopeKey(TRIM_ROPE_NEW_POSITION);
+export const TRIM_ROPE_OLD_SCORE = trimDot(TRIM_ROPE_QUERY, TRIM_ROPE_OLD_KEY);
+export const TRIM_ROPE_NEW_SCORE = trimDot(TRIM_ROPE_QUERY, TRIM_ROPE_NEW_KEY);
+if (TRIM_ROPE_OLD_KEY.join(',') !== '-1,0' || TRIM_ROPE_NEW_KEY.join(',') !== '0,1' || TRIM_ROPE_OLD_SCORE !== -1 || TRIM_ROPE_NEW_SCORE !== 0) {
+  throw new Error('Trim RoPE example arithmetic drifted');
+}
+
 // Chapter 35: the source's 2k-to-128k full-attention example, with k = 1,024 tokens.
 export const DUO_SHORT_PROMPT_K = 2;
 export const DUO_LONG_PROMPT_K = 128;

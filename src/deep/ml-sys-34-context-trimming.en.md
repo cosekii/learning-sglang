@@ -150,35 +150,38 @@ Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sgl
 
 ## Step 5 · A new position needs a new key
 
-**One sentence.** RoPE gives the same token different rotated keys at p4 and p2, so the old cached pair cannot be reused unchanged after the token moves.
+**One sentence.** A constructed 2D example shows why the cached p4 key gives the wrong score after `tool` moves to p2.
 
 ### On the stage
 
-- RoPE turns query and key vectors by an angle chosen by the token position. K helps attention find tokens; V carries their content. A different angle gives a different K.
-- The same `tool` card changes from p4 to p2. Its cached key is `K_tool(p4) = RoPE(p4) · k_tool`; the recomputed key is `K_tool(p2) = RoPE(p2) · k_tool`.
-- The cached K was rotated for `tool`'s old p4 position. After `tool` moves to p2, the shifted sequence needs K for p2. The cached pair cannot be reused unchanged.
+- RoPE turns query and key vectors by an angle chosen by token position. V carries content and is not rotated. The constructed example sets the pre-RoPE key projection and query to $k_{tool}=q=(1,0)$, with $\theta(p)=p\times45^\circ$.
+- The cached card uses p4. The rotation gives $K_{tool}(p4)=(-1,0)$, stored with $V_{tool}$. The score calculation gives $q\cdot K(p4)=-1$.
+- After `tool` moves to p2, the same pre-RoPE $k_{tool}$ must be rotated at 90°. The new card gives $K_{tool}(p2)=(0,1)$ and $q\cdot K(p2)=0$.
+- Lowercase $k_{tool}$ is the key projection before RoPE. Uppercase $K_{tool}(p)$ is the rotated key stored in the cache. Reusing the old pair would use the p4 key for a p2 request and change the score.
 - `SYS` and `A` did not move, so their cached keys remain valid at their unchanged positions.
 
 ### Formula and symbols
 
-$$K(p)=\operatorname{RoPE}(p)\,k,\qquad K(4)\ne K(2)$$
+$$\theta(p)=45^\circ p,\qquad K(p)=\begin{pmatrix}\cos\theta(p)&-\sin\theta(p)\\\sin\theta(p)&\cos\theta(p)\end{pmatrix}k,\qquad s(p)=q\cdot K(p)$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $p$ | Token position | p4 before the cut and p2 after it |
-| $k$ | Key projection for `tool` before RoPE | Model computation, illustrated rather than numerically evaluated |
-| $\operatorname{RoPE}(p)$ | Position-dependent rotation | SGLang `RotaryEmbedding.forward_native` |
-| $K(p)$ | Rotated key cached for position $p$ | Old and new cards on the stage |
+| $k$ | Key projection for `tool` before RoPE | Constructed $(1,0)$ |
+| $q$ | Query used for the score check | Constructed $(1,0)$ |
+| $\theta(p)$ | Rotation angle | Constructed $45^\circ$ per position |
+| $K(p)$ | Rotated key cached for position $p$ | Rotation applied to $k$ |
+| $s(p)$ | Dot-product score with $q$ | $q\cdot K(p)$ |
 
 ### The numbers on the stage
 
-The only inputs are positions 4 and 2. The stage does not invent vector values. It compares the construction: p4 selects the fourth-position cosine/sine entries and p2 selects the second-position entries, so their rotated keys differ.
+At p4, $\theta(4)=180^\circ$, so $K(4)=(-1,0)$ and $s(4)=(1,0)\cdot(-1,0)=-1$. At p2, $\theta(2)=90^\circ$, so $K(2)=(0,1)$ and $s(2)=(1,0)\cdot(0,1)=0$.
 
-RoPE rotates Q and K, not V. Query and key positions do not have to match: a query at p6 can attend to a key at p4. The problem here is that `tool` itself moved. Its cached K still encodes the old p4 position, so the cached K/V pair cannot be reused unchanged for that token's new p2 position.
+RoPE changes K, not V. The whole cached K/V pair still cannot move unchanged to p2 because its K belongs to p4. Prefill computes a fresh pair at the new position. These vector values are a teaching construction, not model measurements.
 
 ### Next
 
-Step 6 applies this rule to the large example: 24,000 unmoved prefix tokens stay cached, while 264,000 shifted tokens need new KV.
+Step 6 applies this rule to the large example and separates a pair's storage address from its token position.
 
 Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/layers/rotary_embedding.py:206-254`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:137-139`.
 

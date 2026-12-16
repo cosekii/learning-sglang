@@ -5,11 +5,12 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { TRIM_WINDOW_TOKENS as WINDOW, TRIM_PREFIX_TOKENS as PREFIX, TRIM_NEW_TOKENS_PER_ROUND as NEW_PER_ROUND, TRIM_FIRST_FULL_ROUND as FIRST_FULL_ROUND, TRIM_RETAINED_TOKENS as RETAINED, TRIM_CUT_TOKENS as CUT, TRIM_SHIFTED_TOKENS as SHIFTED, TRIM_FREE_TOKENS as FREE, TRIM_ROUNDS_PER_CYCLE as ROUNDS, TRIM_NEW_TOKENS_PER_CYCLE as NEW_PER_CYCLE, TRIM_CYCLE_WITH_SHIFT as WITH_SHIFT, TRIM_AVERAGE_WITH_SHIFT as AVERAGE, TRIM_COST_RATIO as COST_RATIO, TRIM_TOKEN_EXAMPLE as TOKENS } from '../../ml-sys/numbers';
+  import { TRIM_WINDOW_TOKENS as WINDOW, TRIM_PREFIX_TOKENS as PREFIX, TRIM_NEW_TOKENS_PER_ROUND as NEW_PER_ROUND, TRIM_FIRST_FULL_ROUND as FIRST_FULL_ROUND, TRIM_RETAINED_TOKENS as RETAINED, TRIM_CUT_TOKENS as CUT, TRIM_SHIFTED_TOKENS as SHIFTED, TRIM_FREE_TOKENS as FREE, TRIM_ROUNDS_PER_CYCLE as ROUNDS, TRIM_NEW_TOKENS_PER_CYCLE as NEW_PER_CYCLE, TRIM_CYCLE_WITH_SHIFT as WITH_SHIFT, TRIM_AVERAGE_WITH_SHIFT as AVERAGE, TRIM_COST_RATIO as COST_RATIO, TRIM_TOKEN_EXAMPLE as TOKENS, TRIM_ROPE_DEGREES_PER_POSITION as ROPE_DEGREES, TRIM_ROPE_OLD_POSITION as ROPE_OLD_P, TRIM_ROPE_NEW_POSITION as ROPE_NEW_P, TRIM_ROPE_BASE_KEY as ROPE_BASE, TRIM_ROPE_QUERY as ROPE_QUERY, TRIM_ROPE_OLD_ANGLE as ROPE_OLD_ANGLE, TRIM_ROPE_NEW_ANGLE as ROPE_NEW_ANGLE, TRIM_ROPE_OLD_KEY as ROPE_OLD_KEY, TRIM_ROPE_NEW_KEY as ROPE_NEW_KEY, TRIM_ROPE_OLD_SCORE as ROPE_OLD_SCORE, TRIM_ROPE_NEW_SCORE as ROPE_NEW_SCORE } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const fmt = (n: number) => n.toLocaleString('en-US');
+  const vec = (values: number[]) => `(${values.join(', ')})`;
   const steps = [{
     caption: `After one trim, ${ROUNDS} rounds prefill ${fmt(WITH_SHIFT)} tokens, including ${fmt(SHIFTED)} shifted tokens. The average is ${fmt(AVERAGE)} per round, ${COST_RATIO} times the earlier append-only rounds.`,
     captionZh: `裁剪后的 ${ROUNDS} 轮共 prefill ${fmt(WITH_SHIFT)} 个 token。平均每轮 ${fmt(AVERAGE)}，是之前追加轮的 ${COST_RATIO} 倍。`,
@@ -54,7 +55,7 @@
     foot: 'RoPE rotates Q/K, not V · a mismatched K prevents reuse of the cached pair.',
     footZh: 'RoPE 旋转 Q/K，不旋转 V · K 不匹配使这对缓存 K/V 不能复用。',
     mobileFoot: 'RoPE: Q/K, not V · recompute mismatched K.', mobileFootZh: 'RoPE 管 Q/K，不管 V · K 不匹配就重算。',
-    phaseCount: 4, desktopH: 700, phoneH: 800,
+    phaseCount: 4, desktopH: 700, phoneH: 325,
   }, {
     caption: `The ${fmt(PREFIX)}-token prefix stays cached; ${fmt(SHIFTED)} shifted tokens need new KV. Across ${ROUNDS} rounds, prefill averages ${fmt(AVERAGE)} tokens.`,
     captionZh: `${fmt(PREFIX)} 个前缀 token 继续用缓存，${fmt(SHIFTED)} 个移动 token 重算 KV。${ROUNDS} 轮平均每轮 prefill ${fmt(AVERAGE)} 个。`,
@@ -375,26 +376,45 @@
       {/if}
 
       {#if step === 4}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('RoPE = turn Q/K by position', 'RoPE = 按位置旋转 Q/K') : t('RoPE = turn Q/K by an angle chosen by the token position', 'RoPE = 按 token 位置旋转 Q/K')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('K finds · V carries · new angle, new K', 'K 找 token · V 装内容 · 新角度，新 K') : t('K finds tokens · V carries content · a different angle gives a different K', 'K 找 token · V 装内容 · 角度不同，K 不同')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached pair', '缓存的一对 K/V')} <tspan fill="var(--gen)">■</tspan> {t('recomputed pair', '重算的一对 K/V')}</text>
-        <text data-tool-position x={W / 2} y="155" text-anchor="middle" class="result">tool · {phase >= 1 ? 'p2' : 'p4'}</text>
-        {#each [0, 1] as panel}
-          {@const x = phone ? 18 : 30 + panel * 345}
-          {@const y = phone ? 190 + panel * 250 : 200}
-          <rect {x} {y} width={phone ? 264 : 315} height={phone ? 210 : 230} rx="10" fill={panel === 0 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={panel === 0 ? 'var(--accent)' : 'var(--gen)'} opacity={panel === 0 || phase >= 2 ? 1 : 0} />
-          {#if panel === 0 || phase >= 2}
-            <text x={x + 20} y={y + 34} class="small strong">{panel === 0 ? t('CACHED · p4', '已缓存 · p4') : t('AFTER TRIM · p2', '裁剪后 · p2')}</text>
-            <text x={x + 20} y={y + 78} class="result">K_tool(p{panel === 0 ? '4' : '2'})</text>
-            <text x={x + 20} y={y + 110} class="small">= RoPE(p{panel === 0 ? '4' : '2'}) · k_tool</text>
-            <text x={x + 20} y={y + 150} class="tiny">{panel === 0 ? t('stored with V_tool', '和 V_tool 一起存着') : t('compute a new K/V pair', '重算一对 K/V')}</text>
-            <text x={x + 20} y={y + 182} class="tiny">{panel === 0 ? t('computed for the token at p4', '为 p4 的 token 算出') : t('required for the token at p2', 'p2 的 token 需要新值')}</text>
-          {/if}
-        {/each}
-        <text x={W / 2} y={phone ? 665 : 500} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>K_tool(p4) ≠ K_tool(p2)</text>
-        <text x={W / 2} y={phone ? 700 : 540} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('The cached pair cannot be reused at p2.', '这对缓存 K/V 不能用于 p2。')}</text>
-        <text x={W / 2} y={phone ? 735 : 580} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Unmoved SYS and A keep valid cached keys.', '未移动的 SYS 和 A 的缓存 key 仍有效。')}</text>
-        <text x={W / 2} y={phone ? 770 : 640} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('How many retained tokens need this recompute?', '有多少保留 token 需要这样重算？')}</text>
+        {#if phone}
+          <text x="18" y="48" class="label">{t('RoPE = turn Q/K by position · V unchanged', 'RoPE = 按位置旋转 Q/K · V 不变')}</text>
+          <text x="18" y="62" class="tiny">2D: k_tool = q = {vec(ROPE_BASE)} · θ = p × {ROPE_DEGREES}°</text>
+          <text data-tool-position x="18" y="76" class="tiny">tool: {phase >= 1 ? 'p2' : 'p4'} · <tspan fill="var(--accent)">■</tspan> {t('cached', '缓存')} <tspan fill="var(--gen)">■</tspan> {t('recomputed', '重算')}</text>
+          <text x="18" y="100" class="small strong">CACHED · p4</text>
+          <text x="18" y="124" class="result">K_tool(p4) = {vec(ROPE_OLD_KEY)}</text>
+          <text x="18" y="140" class="tiny">k_tool = {vec(ROPE_BASE)} · θ = 4 × 45° = {ROPE_OLD_ANGLE}°</text>
+          <text x="18" y="156" class="tiny">q · K(p4) = {vec(ROPE_QUERY)} · {vec(ROPE_OLD_KEY)} = {ROPE_OLD_SCORE}</text>
+          <text x="18" y="172" class="tiny">{t('stored with V_tool · V is not rotated', '和 V_tool 一起存着 · V 不旋转')}</text>
+          <g opacity={phase >= 2 ? 1 : 0}>
+            <text x="18" y="196" class="small strong">AFTER TRIM · p2</text>
+            <text x="18" y="220" class="result">K_tool(p2) = {vec(ROPE_NEW_KEY)}</text>
+            <text x="18" y="236" class="tiny">k_tool = {vec(ROPE_BASE)} · θ = 2 × 45° = {ROPE_NEW_ANGLE}°</text>
+            <text x="18" y="252" class="tiny">q · K(p2) = {vec(ROPE_QUERY)} · {vec(ROPE_NEW_KEY)} = {ROPE_NEW_SCORE}</text>
+            <text x="18" y="268" class="tiny">{t('compute a new K/V pair', '重算一对 K/V')}</text>
+          </g>
+          <text x="18" y="292" class="tiny strong" opacity={phase >= 3 ? 1 : 0}>{t('Old K changes the score · recompute for p2', '旧 K 改变分数 · 为 p2 重算')}</text>
+        {:else}
+          <text x="30" y="58" class="label">{t('RoPE = turn Q/K by an angle chosen by the token position', 'RoPE = 按 token 位置旋转 Q/K')}</text>
+          <text x="30" y="86" class="small">{t('K finds tokens · V carries content · RoPE leaves V unchanged', 'K 找 token · V 装内容 · RoPE 不改变 V')}</text>
+          <text x="30" y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached pair', '缓存的一对 K/V')} <tspan fill="var(--gen)">■</tspan> {t('recomputed pair', '重算的一对 K/V')}</text>
+          <text data-tool-position x={W / 2} y="155" text-anchor="middle" class="small">tool: p4 → p2 · constructed 2D: k_tool = q = {vec(ROPE_BASE)} · θ = p × {ROPE_DEGREES}°</text>
+          {#each [0, 1] as panel}
+            {@const x = 30 + panel * 345}
+            {@const y = 200}
+            <rect {x} {y} width="315" height="230" rx="10" fill={panel === 0 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={panel === 0 ? 'var(--accent)' : 'var(--gen)'} opacity={panel === 0 || phase >= 2 ? 1 : 0} />
+            {#if panel === 0 || phase >= 2}
+              <text x={x + 20} y={y + 34} class="small strong">{panel === 0 ? t('CACHED · p4', '已缓存 · p4') : t('AFTER TRIM · p2', '裁剪后 · p2')}</text>
+              <text x={x + 20} y={y + 78} class="result">K_tool(p{panel === 0 ? ROPE_OLD_P : ROPE_NEW_P}) = {vec(panel === 0 ? ROPE_OLD_KEY : ROPE_NEW_KEY)}</text>
+              <text x={x + 20} y={y + 110} class="small">k_tool = {vec(ROPE_BASE)} · θ = {panel === 0 ? ROPE_OLD_P : ROPE_NEW_P} × 45° = {panel === 0 ? ROPE_OLD_ANGLE : ROPE_NEW_ANGLE}°</text>
+              <text x={x + 20} y={y + 150} class="tiny">q · K(p{panel === 0 ? ROPE_OLD_P : ROPE_NEW_P}) = {vec(ROPE_QUERY)} · {vec(panel === 0 ? ROPE_OLD_KEY : ROPE_NEW_KEY)} = {panel === 0 ? ROPE_OLD_SCORE : ROPE_NEW_SCORE}</text>
+              <text x={x + 20} y={y + 182} class="tiny">{panel === 0 ? t('stored with V_tool · V is not rotated', '和 V_tool 一起存着 · V 不旋转') : t('compute a new K/V pair', '重算一对 K/V')}</text>
+            {/if}
+          {/each}
+          <text x={W / 2} y="500" text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>K_tool(p4) ≠ K_tool(p2)</text>
+          <text x={W / 2} y="540" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('The wrong cached K changes the score, so the pair cannot move to p2.', '旧缓存 K 会改变分数，这对 K/V 不能直接移到 p2。')}</text>
+          <text x={W / 2} y="580" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Unmoved SYS and A keep valid cached keys.', '未移动的 SYS 和 A 的缓存 key 仍有效。')}</text>
+          <text x={W / 2} y="640" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('How many retained tokens need this recompute?', '有多少保留 token 需要这样重算？')}</text>
+        {/if}
       {/if}
 
       {#if step === 5}

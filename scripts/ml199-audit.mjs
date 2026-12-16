@@ -63,6 +63,7 @@ const inspect = `(() => {
     innerHeight,
     layout: Object.fromEntries(['before-prefix', 'before-cut', 'before-previous-new', 'after-prefix', 'after-shifted', 'after-free'].map((name) => [name, Number(svg.querySelector('[data-' + name + ']')?.getAttribute('width') || 0)])),
     afterTokens: [...svg.querySelectorAll('[data-after-token]')].map((el) => ({ id: el.getAttribute('data-after-token'), position: Number(el.getAttribute('data-position')) })),
+    toolPosition: svg.querySelector('[data-tool-position]')?.textContent.trim() || '',
   };
 })()`;
 
@@ -126,6 +127,15 @@ function mechanismProblems(step, phase, state) {
       need(state.afterTokens.find((token) => token.id === 'answer')?.position === 3, 'answer moves to p3');
       need(!state.afterTokens.some((token) => token.id === 'old 1' || token.id === 'old 2'), 'cut cards leave the after row');
       need(text.includes('FREE') && text.includes('NEXT_NEW'), 'free slots accept next-new tokens');
+    }
+  } else if (step === 5) {
+    need(text.includes('k_tool') && text.includes('45°'), 'constructed base vector and angle');
+    need(text.includes('K_tool(p4)') && text.includes('(-1, 0)'), 'cached rotated key');
+    need(text.includes('= −1') || text.includes('= -1'), 'cached-key score');
+    if (phase >= 1) need(state.toolPosition.includes('p2'), 'tool moves to p2');
+    if (phase >= 2) {
+      need(text.includes('K_tool(p2)') && text.includes('(0, 1)'), 'recomputed rotated key');
+      need(text.includes('= 0'), 'new-position score');
     }
   }
   return problems;
