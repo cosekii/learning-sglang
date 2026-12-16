@@ -77,7 +77,7 @@ $$
 |---|---|---|
 | $R_{\text{in}}$ | The device's numbers a second | Example 48,000 on the stage; the input reports it |
 | $R_{\text{out}}$ | The model stream's numbers a second | Helper default 16,000 |
-| $16{,}000/R_{\text{in}}$ | How many device numbers one output number covers | $1/3$ in this example |
+| $R_{\text{in}}/16{,}000$ | How many device numbers one output number covers | 3 in this example |
 
 ### The numbers on the stage
 
