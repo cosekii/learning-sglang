@@ -333,3 +333,16 @@
 
 - 固定 build **137 页**，目标 readability／deep／zh／英中三宽 mobile 通过，transcript 双跑同 SHA；独立 Voxt 复核已完成。`Error: no ready chapters matched` 是 ready-only roster 行为，`preExistingOverflow:true` 不归 Voxt-174。
 - 真实儿童冷读、实时动画 pacing、真实 Voxt／realtime session／模型／GPU／部署和辅助技术验证未运行。
+
+## 2026-12-16 协调固定复审 `b4041119` · Voxt-190 采集数字与合成语音解释
+
+**Ch.16 Steps 2／3 与 Step 1→2→3→4 接缝 scoped GO：各 12/12、24/24、0＋0 洞，Voxt-190 关闭。只覆盖 pinned 的 SplitPCM fixture、五段 dictionary clips、`NOT RUN HERE` 标签、手机总计／时长与合成语音解释，不扩其他步、后续提交或全章。**
+
+| 步／接缝 | 易读 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | verdict |
+|---|---:|---:|---:|---|
+| Step 2 | 12 | 24 | 0 / 0 | GO |
+| Step 3 | 12 | 24 | 0 / 0 | GO |
+| Step 1→2→3→4 | 12 | 24 | 0 / 0 | GO |
+
+- 固定审计 **1536 checks、256 states、failureCount=0、failures=[]**；最低字号 **10.118 CSS px**，手机 controls 最大底边 **838.44**。代表 direct／previous、桌面／手机截图已目检，证据归档于 `state/coord-1216-1120-review/d190/`。
+- 早先 `--help` 审计与错误工作树的 4501 重跑不作证据。独立 pinned 复核因 API key 未授权未运行；真实儿童冷读、实时动画 pacing、真实 Voxt／realtime session／模型／GPU／部署和辅助技术验证未运行。
