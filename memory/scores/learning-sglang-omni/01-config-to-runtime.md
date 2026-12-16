@@ -102,3 +102,11 @@
 - **定向矩阵**：`.bot/out/omni151-map-audit.json` 为 **210 entries、failures=[]**，含 200 个 direct states、6 个前步入口和 4 个 caption-scroll states，覆盖英中桌面、中文 360／390／430 px、40 步地图、R 身份、resolver 结果和四案例末相。最低 guide 字 **10 CSS px**，实测 SVG 字 **10.760216346153847 CSS px**。初审的手机文字碰撞、R 回指和基线身份问题已分别修复并复验。
 - **硬门**：build **137 页**；transcript 连跑均 **40 steps、0 flags**，SHA-256 同为 `6b365d27f78107ee8a59368145b30762a16e57bac4c0f846ae9075f6c7f0926a`；40 步 readability **0 mechanical problems**；deep-check **ok（40 steps）**；zh-check **all clear**；本章英文、中文 360／390／430 px mobile 及 Step 1 双语字号门均通过；`git diff --check` 通过，第 1 本受保护路径零 diff。
 - **证据边界**：代表图位于 `.bot/out/omni151-shots/`，当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真人目检、真实儿童冷读、真实模型／GPU／MPS daemon／上游 Python 测试、辅助技术和全站回归未运行。Omni-151 保持开放，下一合格 P1 为 Omni-152。
+
+## 2026-12-15 协调固定复审 `be9c9b0d` · Omni-151 全章地图
+
+**Omni-151 原范围关闭；新地图、请求主线及相邻接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。** 中文手机 Steps 1／9／28／34 首屏阅读断裂由 **Omni-164（P2）** 跟踪；不扩其他章、后续提交或整章其他 finding。
+
+- 固定 build **137 页**，目标硬门通过；transcript 双跑均 **40 steps**，SHA-256 同为 `6b365d27f78107ee8a59368145b30762a16e57bac4c0f846ae9075f6c7f0926a`。第二次的 unsettled top-level await 警告未改变产物，按同 SHA 接受。
+- 协调主线程冷读确认四区主线和 R 请求身份闭合；旧 aria／caption 失败是 stale harness 断言。修正后审计 **30 entries、15 个真实中文手机首屏失败**，代表 Step 1 中文 390 px 的 caption top **858.765625**、controls bottom **1056.9375**。后续 `e8399cdb` 仅属 Omni-152 未审材料。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。

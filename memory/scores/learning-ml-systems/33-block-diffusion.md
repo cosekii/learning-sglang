@@ -144,3 +144,11 @@
 - 固定 build **137 页**；transcript 双跑同 SHA，Steps 4–7 readability／deep／zh／英中三宽 mobile 全过。`ml33-audit.mjs` 为 **64 entries、402 stage states、32 deep entries、failures=[]**。
 - 代表实图 `state/coord-1215-2140-review/k2-audit/s4-en-1440-direct-p4.png`、`s5-zh-390-direct-p12.png`、`s6-en-1440-direct-p5.png`、`s7-zh-390-direct-p5.png` 及相邻相图已目检，未见碰撞、裁切或阅读断裂。
 - 后续提交只算未审材料，不继承本 verdict。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-2140-review/fixed-review.md`、`k2-audit/report.json`。
+
+## 2026-12-15 协调固定复审 `7fcc5cbd` · ML-193 Step 1
+
+**ML-193 关闭；新 Step 1 与相邻接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不扩其他步、后续提交或全章。
+
+- 固定 build **137 页**，目标硬门通过；transcript 双跑同 SHA-256 `630424b58f7b42a89830d9df9a361b53ca225a206b6d1c2bbcd8d5becfbe9ae3`。定向审计覆盖 **5 stage entries、29 stage states、failures=[]**。
+- 协调主线程冷读确认同一 r0 的 setup→schedule→decode→output、`4 + 1 = 5`、b0…b3 身份和 `[A,EOS]` 输出闭合。后续 `eb6192c8` 仅属 ML-193 follow-up 未审材料，不重复累计关闭。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。

@@ -91,3 +91,11 @@
 - 硬门（临时把 `src/voxt/chapters.ts:42` 置 `ready:true` 跑完恢复 `false`，最终树已复核）：`npm run build` **137 页**；`BOOK=voxt ONLY=28 npm run transcript` 双跑同 md5 **`6dc208ae00ef068761535c016b785773`**、4 步 0 flag；`BOOK=voxt ONLY=28 npm run mobile` 与 `STEP=4 LANG=zh` 均 **no layout breaks at 360, 390, 430 px**；`BOOK=voxt node scripts/deep-check.mjs 28` → `ok voxt end-word (4 steps)`；`BOOK=voxt ONLY=28 BASE=… node scripts/zh-check.mjs` → `ok end-word (4 steps)`、`all clear`；`BOOK=voxt ONLY=28 STEP=4 npm run readability` → 0 mechanical problem。
 - 探针：`voxt207-probe.mjs` 轮询 counter `04 / 04`、step 3、phase 5，英中 × 360/390/430 × 直接/上一步 = **12/12**，四个终值齐全、0 出界 0 重叠、caption 不裁、controls 首屏（390 中 792.41、430 英 820.95），字 ≥10；`voxt207-audit.mjs` **20/20** 且 `settled` 全 true，`NEGATIVE=1` 时 20/20 `not settled` 退出 1；`end-word-audit.mjs` 手机坐标改新位置后 **7/7**、`report.json` 绿，`NEGATIVE=1` 退出 1、6 例失败。
 - 边界：本模型无图像输入，PNG 未目检；真实儿童冷读、真实 Voxt 未跑。Voxt-207 是否关闭交协调复审。
+
+## 2026-12-15 协调固定复审 `2055f852` · Voxt-207 Step 4
+
+**Voxt-207 关闭；Step 4 与已审相邻接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** Voxt-164 内容子项保持此前关闭，不重复累计；不扩其他步、后续提交或全章。
+
+- 固定 build **137 页**，目标硬门通过；transcript 双跑同 SHA-256 `e164b1c77c257ac68c609fb0db557afb7de4af3044954f7612fae8e3c662f23e`。机制审计 **7 cases、failures=[]**，流式结果／Retry、上传型设置隐藏与保留结束词均正确。
+- 英中三宽、两种入口共 **12 个手机 probes、0 problems**，controls bottom 最大 **820.95 < 844**。后续 `c80ed73c e68931b1 c7a13e86 39827692` 仅属 Voxt-165 未审材料。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／辅助技术验证未运行。
