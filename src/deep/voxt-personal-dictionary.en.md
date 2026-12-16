@@ -142,18 +142,18 @@ Public performance evidence (kept with its PR, measurement head, setup and bound
 
 ## Step 4 · Aliases become the term before cleanup
 
-> **In one line:** The recognized sentence `call Preeya.` goes into the local swap outside the language model and comes out as `call Priya.` before any cleanup, so the swap still runs when the model is off or fails.
+> **In one line:** The recognized sentence `call Preeya.` goes into the local swap outside the language model and comes out as `call Priya.` before any cleanup, so in this one-sentence example the swap still runs when the model is off or fails.
 
 ### On the stage
 
 - The top row is the swap on one sentence, left to right: **recognized original** (`call Preeya.`, from the speech model), **local swap · outside the model**, **after the swap** (`call Priya.`), and **language-model cleanup** (receives `call Priya.`).
 - The highlight moves across one box at a time while only that box's content appears: first the recognized original; then `Preeya → Priya` in the local swap box; then the result `call Priya.` with `only Preeya changed`; then cleanup receives `call Priya.`. On desktop a moving red outline frames the current box; on phones the four rows stack top to bottom and the active row gets a thicker blue border.
-- The lower-left box lists the matching rules. The lower-right box is the model-off branch: before its phase it asks what the final text is when cleanup is skipped or errors; in its phase it answers `final text: call Priya.`, `not the raw call Preeya.`, `the swap already ran before cleanup`, with the code order `run.go:301 spoken(raw) → :312 transcribe(text)` and `cleanup.go:88 result := text`.
+- The lower-left box lists the matching rules. The lower-right box, headed `MODEL OFF OR FAILING · THIS SENTENCE`, is the model-off branch for this one-sentence example: before its phase it asks what the final text is when cleanup is skipped or errors; in its phase it answers `final text: call Priya.`, `not the raw call Preeya.`, `the swap already ran before cleanup`, `this one sentence: the swapped text stays whole`, with the code order `run.go:301 spoken(raw) → :312 transcribe(text)` and `cleanup.go:88 result := text`.
 - On phones the top sentence, local swap, result and cleanup stack as four rows; the matching rules and the model-off panel follow below, and the footnote keeps `dict.Replace` and the order `spoken()` before `transcribe()`.
 
 ### The corresponding example: one sentence in, one sentence out
 
-| Recognized original | Local swap | After the swap | Cleanup receives (model on) | Final text (model off or failing) |
+| Recognized original | Local swap | After the swap | Cleanup receives (model on) | Final text (this one sentence: model off or failing) |
 |---|---|---|---|---|
 | `call Preeya.` | `Preeya → Priya` | `call Priya.` | `call Priya.` | `call Priya.` |
 
@@ -164,10 +164,12 @@ Only the alias word changes; `call ` and the final `.` stay. A sentence that alr
 $$
 \begin{gathered}
 \text{replace}(\text{Preeya}) = \text{Priya}, \qquad \text{replace}(\text{Priya}) = \text{Priya}\\
-\text{final text} = \begin{cases}
+\text{final text (this one sentence)} = \begin{cases}
 \text{cleanup}(\text{replace}(\text{raw})), & \text{model on and cleanup succeeds}\\
 \text{replace}(\text{raw}), & \text{model off, skipped, or failing}
-\end{cases}
+\end{cases}\\
+\text{long dictation split into parts: } \text{cleaned parts keep } \text{cleanup}(\text{replace}(\text{part})),\\
+\text{a failed part keeps } \text{replace}(\text{part})
 \end{gathered}
 $$
 
@@ -179,7 +181,7 @@ $$
 | `replace` | whole-word, case-insensitive alias swap | this step's matching rules |
 | final text | the text Voxt uses for the result | `cleanup.go:224` |
 
-Substitution: $\text{raw}$ is `call Preeya.`, the alias is `Preeya`, the term is `Priya`. Then $\text{replace}(\text{raw}) = \text{call Priya.}$. With cleanup off, skipped or failing, the final text is still `call Priya.`.
+Substitution: $\text{raw}$ is `call Preeya.`, the alias is `Preeya`, the term is `Priya`. Then $\text{replace}(\text{raw}) = \text{call Priya.}$. With cleanup off, skipped or failing, in this one-sentence example the final text is still `call Priya.`. For a dictation split into several parts, `cleanParts` keeps the cleaned answers of parts that succeeded and uses `p.Text` (that part after the swap) for a part that failed (`cleanup.go:399-431`), so a model failure can return partially cleaned text, not always the whole `replace(raw)`.
 
 ### Matching rules
 
@@ -196,7 +198,7 @@ Three facts in order show the swap runs before cleanup and survives its absence:
 
 1. `session/run.go:301` sets `text := r.spoken(raw)`, and `run.go:312` passes that `text` to `r.transcribe(text)`. `spoken()` returns `raw` unchanged when the dictionary is off; otherwise it returns `dict.Replace(raw, r.terms)` (`session/cleanup.go:68-77`). Its comment says the swap happens "before the clean-up, so it holds without a language model too" (`cleanup.go:64-67`).
 2. `transcribe(text)` starts with `result := text` (`cleanup.go:88`). Cleanup is requested only when the cleanup feature is on and a model is ready (`cleanupRequested := cleanupEnabled && r.svc.LLM != nil`, `cleanup.go:90-91`). With cleanup off or no model ready, that block is skipped and `r.finish(Done, problem, r.expandSnippets(text, result), ...)` delivers the swapped `text` (`cleanup.go:224`).
-3. When cleanup is skipped or runs over its soft deadline, `result = text` (`cleanup.go:206-210`). When the model fails, the warning says "the text goes on as recognised", and `cleanTranscribe` returns the same input `text` on its error paths (`cleanup.go:236-237`, `:339`, `:384`), so the final text is still the already-swapped `call Priya.`, not the raw `call Preeya.`.
+3. When cleanup is skipped or runs over its soft deadline, `result = text` (`cleanup.go:206-210`). When the model fails, `result = output.text` (`:204`); `output.err != nil` is handled at `:214-216` and keeps that result while logging the warning "the text goes on as recognised". For this one-part sentence, a failed request gives back the input `text`: `cleanTranscribe` starts with `cleanupOutput{text: text}` (`:236-237`) and returns that input when the request cannot be built or the model is unavailable (`:339`, `:384`); `cleanParts` also appends `p.Text` for the failed part (`:414-422`) and `JoinParts` returns the single part (`:431`), so the final text is still the already-swapped `call Priya.`, not the raw `call Preeya.`. For a long dictation split into parts, successful parts keep their cleaned answers (`answers` is not reset) and only failed parts fall back to `p.Text` (`:414-422`, `:431`), so a model failure there can deliver partially cleaned text, not always the whole swapped input. What holds in every case is the order: the swap ran before cleanup.
 
 Note on the log wording: inside `transcribe(text)` the parameter `text` is already the swapped text; "as recognised" there means the input `transcribe` received, not the raw recognition output.
 

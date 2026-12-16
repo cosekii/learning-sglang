@@ -141,18 +141,18 @@ $$
 
 ## 第 4 步 · 别名在清理之前换回词条
 
-> **一句话：** 识别出的原句 `call Preeya.` 走进语言模型之外的本地替换，在清理之前变成 `call Priya.`；所以模型关掉或失败时，替换照样跑完。
+> **一句话：** 识别出的原句 `call Preeya.` 走进语言模型之外的本地替换，在清理之前变成 `call Priya.`；在这一句的例子里，模型关掉或失败时替换照样跑完。
 
 ### 图上是什么
 
 - 上面一行是一句话的替换过程，从左往右：**识别原句**（`call Preeya.`，来自语音模型）、**本地替换 · 模型之外**、**替换之后**（`call Priya.`）、**语言模型清理**（收到 `call Priya.`）。
 - 高亮每次只走过一个框，同时只让这一个框的内容出现：先是识别原句；接着本地替换框出现 `Preeya → Priya`；然后结果框出现 `call Priya.` 和「只换了 Preeya」；最后清理框显示它收到 `call Priya.`。桌面用移动的红框标出当前框；手机把四行从上到下叠放，当前行换成更粗的蓝色边框。
-- 左下框列匹配规则。右下框是模型关掉或失败的分支：它的相位之前问「清理被跳过或出错时最终文字是什么？」；到了这一相回答 `最终文字：call Priya.`、`不是原来的 call Preeya.`、`替换在清理之前已经跑完`，并写代码顺序 `run.go:301 spoken(raw) → :312 transcribe(text)` 与 `cleanup.go:88 result := text`。
+- 左下框列匹配规则。右下框标题是 `模型关掉或失败 · 这一句`，讲这一句的模型关掉分支：它的相位之前问「清理被跳过或出错时最终文字是什么？」；到了这一相回答 `最终文字：call Priya.`、`不是原来的 call Preeya.`、`替换在清理之前已经跑完`、`这一句：整句保持换好的文字`，并写代码顺序 `run.go:301 spoken(raw) → :312 transcribe(text)` 与 `cleanup.go:88 result := text`。
 - 手机上，一句话、本地替换、替换结果、清理叠成四行；匹配规则和模型关掉面板接在下面；脚注保留 `dict.Replace` 和 `spoken()` 在 `transcribe()` 之前的顺序。
 
 ### 对应的例子：一句进去，一句出来
 
-| 识别原句 | 本地替换 | 替换之后 | 清理收到（模型开着） | 最终文字（模型关掉或失败） |
+| 识别原句 | 本地替换 | 替换之后 | 清理收到（模型开着） | 最终文字（这一句：模型关掉或失败） |
 |---|---|---|---|---|
 | `call Preeya.` | `Preeya → Priya` | `call Priya.` | `call Priya.` | `call Priya.` |
 
@@ -163,10 +163,12 @@ $$
 $$
 \begin{gathered}
 \text{替换}(\text{Preeya}) = \text{Priya}, \qquad \text{替换}(\text{Priya}) = \text{Priya}\\
-\text{最终文字} = \begin{cases}
+\text{这一句的最终文字} = \begin{cases}
 \text{清理}(\text{替换}(\text{原句})), & \text{模型开着且清理成功}\\
 \text{替换}(\text{原句}), & \text{模型关掉、跳过或失败}
-\end{cases}
+\end{cases}\\
+\text{长听写分多段：成功的段保留 } \text{清理}(\text{替换}(\text{段})),\\
+\text{失败的段保留 } \text{替换}(\text{段})
 \end{gathered}
 $$
 
@@ -178,7 +180,7 @@ $$
 | `替换` | 整词、不分大小写的别名换词条 | 本步的匹配规则 |
 | 最终文字 | Voxt 用作结果的文字 | `cleanup.go:224` |
 
-代入：原句是 `call Preeya.`，别名是 `Preeya`，词条是 `Priya`。那么替换后是 `call Priya.`。清理关掉、被跳过或失败时，最终文字仍是 `call Priya.`。
+代入：原句是 `call Preeya.`，别名是 `Preeya`，词条是 `Priya`。那么替换后是 `call Priya.`。清理关掉、被跳过或失败时，这一句的最终文字仍是 `call Priya.`。长听写分成多段时，`cleanParts` 保留成功段的清理答案，失败段使用 `p.Text`（该段替换后的文字，`cleanup.go:399-431`），所以模型失败可能返回部分清理过的文字，不一定整段都是 `替换(原句)`。
 
 ### 匹配规则
 
@@ -195,7 +197,7 @@ $$
 
 1. `session/run.go:301` 写 `text := r.spoken(raw)`，`run.go:312` 再把这个 `text` 交给 `r.transcribe(text)`。词典关着时 `spoken()` 原样返回 `raw`；开着时返回 `dict.Replace(raw, r.terms)`（`session/cleanup.go:68-77`）。它的注释写着替换发生在「清理之前，所以没有语言模型也成立」（`cleanup.go:64-67`）。
 2. `transcribe(text)` 一开头写 `result := text`（`cleanup.go:88`）。只有清理功能开着并且模型就绪时才请求清理（`cleanupRequested := cleanupEnabled && r.svc.LLM != nil`，`cleanup.go:90-91`）。清理关掉或没有模型时整段跳过，最后 `r.finish(Done, problem, r.expandSnippets(text, result), ...)` 用的就是替换后的 `text`（`cleanup.go:224`）。
-3. 清理被跳过或超过软期限时写 `result = text`（`cleanup.go:206-210`）；模型失败时日志警告说「文字按识别结果继续」，而 `cleanTranscribe` 的错误路径原样返回输入的 `text`（`cleanup.go:236-237`、`:339`、`:384`），所以最终文字仍是已经换好的 `call Priya.`，不是原来的 `call Preeya.`。
+3. 清理被跳过或超过软期限时写 `result = text`（`cleanup.go:206-210`）。模型失败时写 `result = output.text`（`:204`）；`output.err != nil` 在 `:214-216` 处理，保留这个结果并记录警告「the text goes on as recognised」。对这一句的单段情况，失败的请求会拿回输入的 `text`：`cleanTranscribe` 以 `cleanupOutput{text: text}` 开头（`:236-237`），请求组不起来或模型不可用时返回该输入（`:339`、`:384`）；`cleanParts` 也会把失败段的 `p.Text` 加入 `answers`（`:414-422`），`JoinParts` 返回单段结果（`:431`），所以最终文字仍是已经换好的 `call Priya.`，不是原来的 `call Preeya.`。长听写分成多段时，成功的段保留清理后的答案（`answers` 不会重置），只有失败的段回落到 `p.Text`（`:414-422`、`:431`），所以模型失败可能交出部分清理过的文字，不一定整段都是替换后的输入。任何时候都成立的是顺序：替换在清理之前已经跑完。
 
 关于日志措辞：`transcribe(text)` 的参数 `text` 已经是替换后的文字；那里的「按识别结果」指的是 `transcribe` 收到的输入，不是最原始的识别输出。
 
