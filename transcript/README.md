@@ -37,7 +37,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | omni | 08 | [Measure first sound and stalls](omni/08-measure-streaming.md) | 8 |
 | omni | 09 | [Optimize AR and encoders](omni/09-ar-stage-optimization.md) | 7 |
 | omni | 10 | [Optimize the streaming vocoder](omni/10-vocoder-optimization.md) | 9 |
-| omni | 11 | [Fish S2 Pro: Dual-AR in practice](omni/11-fish-s2-pro.md) | 8 |
+| omni | 11 | [Fish S2 Pro: Dual-AR in practice](omni/11-fish-s2-pro.md) | 9 |
 | omni | 12 | [Full-duplex strategies and measurement](omni/12-full-duplex-strategies.md) | 9 |
 | omni | 13 | [Qwen3-Omni deployment choices](omni/13-qwen3-omni-deployment.md) | 10 |
 | omni | 14 | [When the client reads too slowly](omni/14-slow-reader-backpressure.md) | 8 |

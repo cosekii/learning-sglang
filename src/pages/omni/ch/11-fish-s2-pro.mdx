@@ -31,6 +31,8 @@ Step 7 sources: `scheduling/audio_stream.py:65-148,151-239,242-333`; `scheduling
 
 Step 8 sources: `scheduling/audio_vocoder.py:194-224`; `scheduling/streaming_simple_scheduler.py:311-390,434-480`; `stages.py:522-552`. Scope: the 90-frame and 40-frame completed requests are constructed; their shapes are not latency measurements. Collector limits are shipped defaults, and streaming remains per request.
 
+Step 9 sources: `scheduling/audio_vocoder.py:80-182`; `scheduling/streaming_simple_scheduler.py:618-695`; `scheduling/pipeline_state.py:403-429`; `streaming_vocoder.py:71-86`. Scope: Step 7's 90-frame request is constructed. The four-message order comes from source. `modality` and `sample_rate` are mandatory; `usage` and `finish_reason` are optional. No network or playback timing was measured.
+
 Code references in this chapter pin to `sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b449683be`. Fetching a newer ref failed with `Operation not permitted`. The chapter reads source; it does not run a model or benchmark.
 
 </details>
@@ -55,6 +57,8 @@ Code references in this chapter pin to `sglang-omni origin/main@3a31bd72e034db37
 第 7 步出处：`scheduling/audio_stream.py:65-148,151-239,242-333`；`scheduling/audio_vocoder.py:116-182`；`request_builders.py:276-298`。范围：新构造请求有 90 个接受帧，与第 6 步的分支无关。窗口取舍来自源码，不是 Fish 的实测延迟结果。
 
 第 8 步出处：`scheduling/audio_vocoder.py:194-224`；`scheduling/streaming_simple_scheduler.py:311-390,434-480`；`stages.py:522-552`。范围：90 帧和 40 帧的已完成请求是构造算例，形状不是延迟测量。收集器上限来自默认实现，流式 chunks 仍逐请求运行。
+
+第 9 步出处：`scheduling/audio_vocoder.py:80-182`；`scheduling/streaming_simple_scheduler.py:618-695`；`scheduling/pipeline_state.py:403-429`；`streaming_vocoder.py:71-86`。范围：第 7 步的 90 帧请求是构造算例。四条消息的顺序来自源码。`modality` 和 `sample_rate` 必有，`usage` 和 `finish_reason` 可选。本章未测网络或播放时间。
 
 本章代码出处固定到 `sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b449683be`。获取更新 ref 时出现 `Operation not permitted`。本章只读源码，没有运行模型或 benchmark。
 

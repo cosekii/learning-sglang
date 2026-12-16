@@ -5,6 +5,22 @@
 - **冷审与硬门**：general reviewer scoped **GO**，Steps 4／6 均 **12/12、24/24、0＋0 洞**，无剩余 blocker；finding 保持开放。build **137 页**；transcript 连跑同 SHA-256 `656ce995049713d0f9d6d54769bb950169efbfd8440e59e58dc16b45edd583b7`、6 steps、0 flags；readability、deep-check、zh-check、全章英中三宽 mobile 和 `git diff --check` 全过。
 - **边界**：截图已重生成于 `.bot/out/ml199-followup-s56/`，当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。下一合格 P1 为 **ML-202**。
 
+## lane k1 · 2026-12-16 · Omni-140 剩余范围：Fish Step 9 流式消息顺序与 Ch.11→12 身份接缝
+
+- **起点与范围**：HEAD＝`ef999f26`，工作树干净。Omni-157～159 均为已推待审材料，保持原样；按 direction 的明确余量取 **Omni-140 Steps 9–10**。本提交完成 **Step 9** 和相邻接缝，不改 Steps 1–8 的已通过机制，不改其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **流式输出轨**：Step 9 回到第 7 步同一构造请求 R（90 个接受帧），依次展示 `W0 type="stream" → W1 type="stream" → W2 type="stream" → type="result"`。三段声音分别保留 `40F−512`、`45F`、`5F+512`，outbox 定义成离开 scheduler 的消息队列，结果不是第四段声音。手机当前卡逐相变化，末相保留完整顺序，reduced-motion 直接落末相。
+- **字段与白话**：最终结果必有 `modality = audio (output kind)` 和 `sample_rate`，可选字段为 `usage?`、`finish_reason?`，`? = if present` 说明只有存在才出现，不再把可选项写成保证。outbox、result、usage 和 modality 都有首次出现的白话解释。双语 deep 与 MDX 增加 `pipeline_state.py:403-429` 的 usage 来源。
+- **接缝修正**：Step 8 的双语 deep 改成实际画出的流式窗口交棒。Ch.12 Step 1 的引用由 Ch.11 Step 8 改为 Step 9；它的舞台、双语 deep 和 MDX 明确另起一段 2.5 秒构造旧回答，独立于 R 的 4.18 秒，不再跨章暗换对象。
+- **独立冷审与返工**：general reviewer 首轮 **NO-GO**，指出可选字段保证、三个未解释术语、Step 8 deep 旧交棒、Ch.12 旧步号和 R／2.5 秒身份冲突；二轮只剩 modality 未解释，三轮只剩 transcript 未重生成。逐项修复并重生成后，同一 reviewer 终审 **GO：易读 12/12、原十二项 24/24、0 内容洞、0 个已观察显示洞**。R1 为「三段声音按窗口顺序先离开，最终结果随后离开；结果总有输出种类和采样率，可能还有计数和结束原因。」真实儿童冷读未运行，finding 保持开放。
+- **定向矩阵**：`scripts/omni140-residual-audit.mjs` 实跑 **18 entries、82 stage states（含 2 reduced）＋8 deep states、M=1／S=0／F=0／X=0、failures=[]**，覆盖英中桌面与 360／390／430 px、direct／previous、全部五相和双语抽屉。逐相核对消息顺序、字段、ARIA、文字碰撞、SVG／页面溢出、首屏 controls、drawer 焦点与横溢。最低可见 SVG 字为桌面 **10.80625 CSS px**、手机 **11.2984375 CSS px**，手机 controls 最大底边 **842.078125 < 844**。
+- **硬门**：build **137 页**；Ch.11／12 transcript 均 **9 steps、0 flags**，双跑 SHA-256 分别为 `566fb287bf872e0eca3f8395d656dee0923cc9d0b5a51588cf40adca01cedb58`、`3e2f92eb5767af1869856f03cfb81c3b125ae20bfea866c769dd56d435a39ae1`；Step 9 与 Ch.12 Step 1 readability 均 **0 mechanical problems**；两章 deep-check、zh-check、英中三宽 mobile 全过；`git diff --check` 通过。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变。检查使用本树 4969 dev server，轮末关闭。
+- **边界**：代表图 `.bot/out/omni140-step9/zh-390-direct-p4.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实 Fish／SGLang-Omni、网络、模型、GPU、辅助技术和全站回归未运行。Omni-140 不自行销项；下一提交继续 Step 10 的 D/H 范围。
+
+**本轮总结（≤5 行）**：lane k1 给 Fish 新增 Step 9，按 W0／W1／W2 顺序展示三段 stream 声音和最后的 result，并区分必有字段与可选字段。
+Ch.12 改接 Step 9，明确另起 2.5 秒构造旧回答；general reviewer 终审 GO，Step 9 为 12/12、24/24、0＋0 洞，finding 保持开放。
+主审计 82 组舞台＋8 组抽屉状态零失败，build 137、两章 transcript、readability、deep／zh-check、英中 mobile 全过。
+截图 `.bot/out/omni140-step9/zh-390-direct-p4.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4969/learning-sglang/omni/ch/11-fish-s2-pro/?step=9`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-159 再跟进：写入相持锁与图例双向一致
 
 - **范围**：HEAD＝`2f853cc4`，工作树干净。只改 Step 6 的锁框和图例显示条件、逐相审计、生成 transcript、评分卡与本报告；机制和双语 deep 不改。

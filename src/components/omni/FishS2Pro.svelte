@@ -83,6 +83,9 @@
   }, {
     caption: 'Dropping raw leaves ten code rows. Completed requests pad to [batch, rows, frames] = [2,10,90], then trim.',
     captionZh: '去掉 raw 后剩十行 codes。已完成请求补成 [batch, rows, frames] = [2,10,90]，再裁切。',
+  }, {
+    caption: 'Three audio chunks leave before the final result. It carries modality and sample rate, with optional usage and finish reason.',
+    captionZh: '三段声音先离开，最终结果随后才离开。结果有模态和采样率，也可能有用量和结束原因。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -99,7 +102,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [360, 360, 360, 360, 790, 400, 400, 360][step] : [650, 630, 600, 650, 600, 630, 730, 660][step]);
+  const H = $derived(phone ? [360, 360, 360, 360, 790, 400, 400, 360, 308][step] : [650, 630, 600, 650, 600, 630, 730, 660, 650][step]);
   const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
   const streamEvents = [
     {
@@ -125,10 +128,15 @@
       discard: 'other reread sound → discard', discardZh: '其余重读声音 → 丢弃',
     },
   ];
+  const streamOutputs = [
+    { window: 'W0', samples: `${FISH_FIRST_WINDOW_FRAMES}F−${FISH_STREAM_TAIL_SAMPLES}` },
+    { window: 'W1', samples: `${FISH_STREAM_NEXT_NEW_FRAMES}F` },
+    { window: 'W2', samples: `${FISH_STREAM_FINAL_NEW_FRAMES}F+${FISH_STREAM_TAIL_SAMPLES}` },
+  ];
 
   // Each phase changes the mechanism on screen, then holds the finished scene before looping.
-  const PHASE_COUNTS = [5, 4, 3, 12, 8, 6, 3, 4];
-  const PHASE_MS = [1000, 1100, 1100, 650, 1100, 1200, 1800, 1100];
+  const PHASE_COUNTS = [5, 4, 3, 12, 8, 6, 3, 4, 5];
+  const PHASE_MS = [1000, 1100, 1100, 650, 1100, 1200, 1800, 1100, 1200];
   const REST_MS = 1800;
   type Frame = { x: number; y: number; w: number; h: number };
   const motionFrames = (isPhone: boolean, s: number): Frame[] => {
@@ -188,6 +196,15 @@
     ] : [
       { x: 30, y: 90, w: 160, h: 365 }, { x: 228, y: 90, w: 224, h: 365 },
       { x: 244, y: 373, w: 192, h: 55 }, { x: 488, y: 90, w: 202, h: 365 },
+    ];
+    if (s === 8) return isPhone ? [
+      { x: 18, y: 86, w: 264, h: 96 }, { x: 18, y: 86, w: 264, h: 96 },
+      { x: 18, y: 86, w: 264, h: 96 }, { x: 18, y: 86, w: 264, h: 96 },
+      { x: 18, y: 194, w: 264, h: 72 },
+    ] : [
+      { x: 30, y: 90, w: 660, h: 88 }, { x: 30, y: 264, w: 145, h: 142 },
+      { x: 195, y: 264, w: 145, h: 142 }, { x: 360, y: 264, w: 145, h: 142 },
+      { x: 525, y: 264, w: 145, h: 164 },
     ];
     return [];
   };
@@ -878,9 +895,9 @@
             <text x="18" y="262" class="small" style="font-size:10px">call 0 = context, no code · Slow KV {t('kept', '保留')} · Fast {t('reset', '重置')}</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
-            <text x="18" y="286" class="small strong">{t('NEXT · interrupt an old reply', '下一步 · 打断一条旧回答')}</text>
-            <text x="18" y="308" class="small">{t('server queue → D delivered', '服务器队列 → D 已交付')}</text>
-            <text x="18" y="330" class="small">{t('client buffer → H heard', '客户端缓冲 → H 已播放')} · {t('drop what?', '能删什么？')}</text>
+            <text x="18" y="286" class="small strong">{t('NEXT · stream the windows', '下一步 · 流式送出三个窗口')}</text>
+            <text x="18" y="308" class="small">{t('W0 → W1 → W2 audio → result', '窗口 0 → 1 → 2 声音 → 结果')}</text>
+            <text x="18" y="330" class="small">{t('Which message order?', '消息顺序是什么？')}</text>
           </g>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Completed: max ${FISH_NONSTREAM_MAX_BATCH} · wait up to ${FISH_NONSTREAM_WAIT_MS} ms`, `已完成：最多 ${FISH_NONSTREAM_MAX_BATCH} 个 · 最多等 ${FISH_NONSTREAM_WAIT_MS} ms`)}</text>
         {:else}
@@ -934,9 +951,9 @@
           </g>
           <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="30" y="515" width="660" height="100" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="360" y="544" text-anchor="middle" class="small strong">{t('NEXT · INTERRUPT AN OLD REPLY', '下一步 · 打断一条旧回答')}</text>
-            <text x="360" y="567" text-anchor="middle" class="small">{t('server queue → D delivered → client buffer → H heard', '服务器队列 → D 已交付 → 客户端缓冲 → H 已播放')}</text>
-            <text x="360" y="594" text-anchor="middle" class="result">{t('What can the server drop, and what already left its queues?', '服务器能删什么，什么已经离开队列？')}</text>
+            <text x="360" y="544" text-anchor="middle" class="small strong">{t('NEXT · STREAM THE WINDOWS', '下一步 · 流式送出三个窗口')}</text>
+            <text x="360" y="567" text-anchor="middle" class="small">{t('W0 audio → W1 audio → W2 audio → result', '窗口 0 声音 → 窗口 1 声音 → 窗口 2 声音 → 结果')}</text>
+            <text x="360" y="594" text-anchor="middle" class="result">{t('Which messages leave, and in what order?', '哪些消息离开，顺序是什么？')}</text>
           </g>
         {:else}
           <rect x="18" y="82" width="264" height="128" rx="11" fill="var(--bg)" stroke="var(--line)" />
@@ -976,12 +993,79 @@
           </g>
           <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
             <rect x="18" y="785" width="264" height="92" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="809" text-anchor="middle" class="small strong">{t('NEXT · INTERRUPT AN OLD REPLY', '下一步 · 打断一条旧回答')}</text>
-            <text x="150" y="834" text-anchor="middle" class="small">{t('old work queued · D delivered · H heard', '旧工作仍在队列 · D 已交付 · H 已播放')}</text>
-            <text x="150" y="860" text-anchor="middle" class="result">{t('What can the server still drop?', '服务器还能删除什么？')}</text>
+            <text x="150" y="809" text-anchor="middle" class="small strong">{t('NEXT · STREAM THE WINDOWS', '下一步 · 流式送出三个窗口')}</text>
+            <text x="150" y="834" text-anchor="middle" class="small">{t('W0 → W1 → W2 audio → result', '窗口 0 → 1 → 2 声音 → 结果')}</text>
+            <text x="150" y="860" text-anchor="middle" class="result">{t('Which message order?', '消息顺序是什么？')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(`Completed: max ${FISH_NONSTREAM_MAX_BATCH} · wait up to ${FISH_NONSTREAM_WAIT_MS} ms`, `已完成：最多 ${FISH_NONSTREAM_MAX_BATCH} 个 · 最多等 ${FISH_NONSTREAM_WAIT_MS} ms`) : t(`Completed defaults: max ${FISH_NONSTREAM_MAX_BATCH}, wait up to ${FISH_NONSTREAM_WAIT_MS} ms for more. Streaming stays per request.`, `已完成请求默认最多 ${FISH_NONSTREAM_MAX_BATCH} 个，额外请求最多等 ${FISH_NONSTREAM_WAIT_MS} ms；流式 chunks 仍逐请求运行。`)}</text>
+        {/if}
+      {:else if step === 8}
+        {#if phone}
+          <text x="18" y="34" class="title">{t('Stream, then result', '先送声音，再送结果')}</text>
+          <text x="18" y="50" class="label">{t("Step 7's R · 90 accepted frames", '第 7 步的 R · 90 个接受帧')}</text>
+          <text x="18" y="72" class="small">{t('result = final note · usage = token/time counts', 'result = 最终说明 · usage = token／时间计数')}</text>
+          <rect x="18" y="86" width="264" height="96" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          {#if phase === 0}
+            <text x="32" y="114" class="small strong">R · 90 {t('accepted frames', '个接受帧')}</text>
+            <text x="32" y="142" class="small">W0 → W1 → W2</text>
+            <text x="32" y="168" class="small">{t('No message has left yet', '还没有消息离开')}</text>
+          {:else if phase < 4}
+            {@const output = streamOutputs[phase - 1]}
+            <text x="32" y="114" class="small strong">{phase} · {output.window} · type="stream"</text>
+            <text x="32" y="142" class="result">{t('audio', '声音')} = {output.samples}</text>
+            <text x="32" y="168" class="small">{t('one audio piece leaves', '一段声音离开')}</text>
+          {:else}
+            <text x="32" y="108" class="small strong">4 · type="result"</text>
+            <text x="32" y="132" class="small">modality = audio ({t('output kind', '输出种类')})</text>
+            <text x="32" y="154" class="small">sample_rate · usage?</text>
+            <text x="32" y="176" class="small">finish_reason? · ? = {t('if present', '如果存在')}</text>
+          {/if}
+          <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="18" y="194" width="264" height="72" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="32" y="216" class="small">1 W0 → 2 W1 → 3 W2 · stream audio</text>
+            <text x="32" y="238" class="small">4 result · modality + sample_rate</text>
+            <text x="32" y="260" class="small strong">3 {t('audio', '段声音')} + 1 result · {t('audio first', '声音在前')}</text>
+            <text x="18" y="282" class="small strong">{t('NEXT · D delivered / H heard · where waits?', '下一步 · D 已交付 / H 已播放 · 在哪等？')}</text>
+          </g>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed order · no network or playback timing', '构造顺序 · 未测网络或播放时间')}</text>
+        {:else}
+          <text x="30" y="30" class="title">{t('Streaming audio leaves before the final result', '流式声音先于最终结果离开')}</text>
+          <text x="30" y="55" class="label">{t("Step 7's constructed R · 90 accepted frames · one request", '第 7 步的构造请求 R · 90 个接受帧 · 同一请求')}</text>
+          <text x="30" y="78" class="small">{t('stream = one audio piece · result = final note · usage = token/time counts', 'stream = 一段声音 · result = 最终说明 · usage = token／时间计数')}</text>
+          <rect x="30" y="90" width="660" height="88" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="48" y="120" class="small strong">{t('THE SAME THREE WINDOWS FROM STEP 7', '第 7 步的同一组三个窗口')}</text>
+          <text x="48" y="150" class="small">W0 → W1 → W2 · 90 {t('accepted frames', '个接受帧')}</text>
+          <line x1="360" y1="184" x2="360" y2="234" stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 350ms" />
+          <text x="30" y="222" class="small strong">{t('OUTBOX · messages leaving the scheduler', 'OUTBOX · 离开 scheduler 的消息')}</text>
+          {#each streamOutputs as output, i}
+            {@const x = 30 + i * 165}
+            <g opacity={phase >= i + 1 ? 1 : 0} style="transition: opacity 350ms">
+              <rect x={x} y="264" width="145" height="142" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={x + 12} y="290" class="small strong">{i + 1} · {output.window}</text>
+              <text x={x + 12} y="318" class="small">type="stream"</text>
+              <text x={x + 12} y="348" class="result">{output.samples}</text>
+              <text x={x + 12} y="378" class="small">{t('audio leaves', '声音离开')}</text>
+              {#if i < 2}
+                <line x1={x + 149} y1="335" x2={x + 161} y2="335" stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" />
+              {/if}
+            </g>
+          {/each}
+          <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="525" y="264" width="145" height="164" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="537" y="290" class="small strong">4 · type="result"</text>
+            <text x="537" y="314" class="small">modality = audio</text>
+            <text x="537" y="336" class="small">({t('output kind', '输出种类')})</text>
+            <text x="537" y="358" class="small">sample_rate</text>
+            <text x="537" y="380" class="small">usage?</text>
+            <text x="537" y="400" class="small">finish_reason?</text>
+            <text x="537" y="420" class="small">? = {t('if present', '如果存在')}</text>
+            <rect x="30" y="470" width="660" height="110" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="360" y="500" text-anchor="middle" class="small strong">{t('NEXT · DELIVERED IS NOT HEARD', '下一步 · 已交付不等于已播放')}</text>
+            <text x="360" y="530" text-anchor="middle" class="small">D = delivered · H = heard</text>
+            <text x="360" y="558" text-anchor="middle" class="result">{t('Where does audio wait before it is heard?', '声音播放前在哪里等待？')}</text>
+          </g>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed message order from pinned source · no network or playback timing', '构造消息顺序来自 pinned 源码 · 未测网络或播放时间')}</text>
         {/if}
       {/if}
       {#if PHASE_COUNTS[step] > 0}

@@ -394,8 +394,8 @@ Sources: `scheduling/audio_stream.py:65-148,151-239,242-333`; `scheduling/audio_
 - Before the padded shape appears, the stage writes `11 stored rows − raw = 10 vocoder rows` and `[batch, code rows, frames]`. Thus `[2,10,90]` means two requests, ten vocoder code rows and 90 padded frames.
 - One `[2,10,90]` vocoder call returns two outputs. Trimming removes B's padding, so each request receives its own waveform.
 - The factory collects at most eight completed requests and waits up to 2 ms for additional requests. Streaming windows remain per request.
-- The closing card shows `server queue → D delivered → client buffer → H heard`. Old work may remain in the server queue, while D has reached the client and H is the portion already heard.
-- On phones, A and B, raw removal, the three axes, padding, trimming, the same-frame recap and the full D/H handoff use the same values in compact lines.
+- The closing card previews the streaming message order: `W0 audio → W1 audio → W2 audio → result`. It asks which messages leave and in what order.
+- On phones, A and B, raw removal, the three axes, padding, trimming, the same-frame recap and the streaming-window handoff use the same values in compact lines.
 
 ### Formula and the numbers on the stage
 
@@ -437,8 +437,54 @@ The two frame counts are constructed. The batch limit and collection wait are sh
 
 ### Next
 
-Chapter 12 Step 1 takes that same old reply. It compares `D = 2.0 s` delivered with `H = 1.2 s` heard, leaving 800 ms outside the server queues.
+Step 9 returns to Step 7's streaming request R and follows its three audio chunks into the outbox before the final result.
 
 Source shorthand: `fish/` = `sglang_omni/models/fishaudio_s2_pro/`; other paths start at `sglang_omni/`.
 
 Sources: `scheduling/audio_vocoder.py:194-224`; `scheduling/streaming_simple_scheduler.py:311-390,434-480`; `fish/stages.py:522-552`.
+
+## Step 9 · Audio chunks leave before the final result
+
+> **In one line:** A streaming request emits each window's audio first, then emits modality and sample rate, with usage and finish reason when present.
+
+### On the stage
+
+- This step returns to Step 7's constructed request R. It has 90 accepted frames in the same W0, W1 and W2 windows. R is one request, not three.
+- The outbox is the queue for messages leaving the scheduler. A result is a final note about the request. Modality is the output kind, which is audio here. Usage means token and time counters. A question mark marks an optional field: it appears only when present.
+- `type="stream"` marks one outgoing audio piece. W0 emits `40F−512` samples, W1 emits `45F` samples, and W2 emits `5F+512` samples. These are the delivery formulas from Step 7.
+- The outbox preserves this order: W0 audio, W1 audio, W2 audio, then `type="result"`. The final result always carries `modality` and `sample_rate`. It adds `usage` and `finish_reason` only when those values are present.
+- Phase 0 has no outgoing message. Phases 1–3 add one audio message each. Phase 4 adds the final result and keeps the complete order visible.
+- The closing card introduces `D = delivered` and `H = heard`. It asks where audio can still wait before the player hears it.
+- On phones, one current message card changes while a final recap preserves all three audio messages and the final result.
+
+### Formula and the numbers on the stage
+
+$$
+M_1 = \operatorname{stream}(40F-512)
+$$
+
+$$
+M_2 = \operatorname{stream}(45F)
+$$
+
+$$
+M_3 = \operatorname{stream}(5F+512)
+$$
+
+$$
+M_1 \prec M_2 \prec M_3 \prec R_{\text{final}}
+$$
+
+Here $\prec$ means “appears earlier in the outbox.” $F$ is 2,048 audio samples from Step 2. $M_1$, $M_2$ and $M_3$ are the three audio messages. $R_{\text{final}}$ is the final result for this same request R.
+
+The stage shows $3+1=4$ outgoing messages: three audio chunks followed by one final result. The result is not a fourth audio chunk. Its mandatory fields are `modality` and `sample_rate`; `usage` and `finish_reason` are optional and are not asserted for constructed R.
+
+`on_stream_done` flushes the remaining audio before appending the final result. If no audio ever streamed, a separate fallback vocodes the completed payload instead; that fallback is not this example.
+
+### Next
+
+Chapter 12 Step 1 starts a new constructed old reply, independent of R's 4.18 seconds. It compares delivered and heard positions to separate audio still queued by the server from audio already delivered to the client.
+
+Source shorthand: `fish/` = `sglang_omni/models/fishaudio_s2_pro/`; other paths start at `sglang_omni/`.
+
+Sources: `scheduling/audio_vocoder.py:80-182`; `scheduling/streaming_simple_scheduler.py:618-695`; `scheduling/pipeline_state.py:403-429`; `fish/streaming_vocoder.py:71-86`.

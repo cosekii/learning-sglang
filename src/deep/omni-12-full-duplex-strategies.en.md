@@ -1,10 +1,10 @@
 ## Step 1 · The old reply: delivered is not heard
 
-> **In one line:** Ch. 11's old reply leaves 500 ms in the server queue and another 800 ms delivered but unplayed in the client.
+> **In one line:** A new constructed old reply leaves 500 ms in the server queue and another 800 ms delivered but unplayed in the client.
 
 ### On the stage
 
-- Ch. 11 Step 8 hands off this old reply and its queued old work. Three rows share one audio scale: `MODEL → SERVER CONNECTION → PLAYER`.
+- Ch. 11 Step 9 asks where delivered audio can wait. This new constructed old reply is independent of R's 4.18 seconds. Three rows share one audio scale: `MODEL → SERVER CONNECTION → PLAYER`.
 - The model generated `G = 2.5 s`. The server connection took `D = 2.0 s`. The player reported `H = 1.2 s` heard.
 - The orange outline marks `G − D = 500 ms` that was generated but not handed to the connection. It remains in the server queue, called the pacer here.
 - The red outline marks `D − H = 800 ms` already delivered to the client but not played. It is outside the server queue.
