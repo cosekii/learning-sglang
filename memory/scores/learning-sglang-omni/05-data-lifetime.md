@@ -116,3 +116,10 @@
 - general reviewer 初审 NO-GO，指出 Step 4 的裸 `object_id = A` 无法匹配 Step 3 的 target 键，以及 `RelayOperation` 缺少白话；修订后同一 reviewer 终审 **GO，无剩余 must-fix**。pstack-reviewer 因配置模型不存在未运行；真实儿童冷读和 PNG 目检未运行。
 - `.bot/out/omni157-s3-*/report.json` 为 **6 entries、78 stage states、72/72 机制转变**，最低 **11 CSS px**，重叠、SVG 出界和页面横溢均为 0；中文 390 px controls bottom **837 < 844**。`.bot/out/omni157-seam/report.json` 为 **8 个 Steps 4／5 英中桌面／手机状态，failures=[]**。`.bot/out/omni157-deep-*/report.json` 共 **32 个 Steps 2–5 双语抽屉状态**，无页面／抽屉横溢，焦点进入 Close。
 - build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `eeb4b41c87dc77771c111f6a23c43f3bb8b4bb46f4d9726140ef23672877f169`；全章 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；全章英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+
+## 2026-12-16 · Omni-157 跟进 Step 1：单读者释放边界
+
+**Step 1 scoped GO：易读 12/12、原十二项 24/24、0 新增内容洞、0 新增显示洞；既有 Omni-166 P2 使整单元仍不是 gate-clean。**
+
+- R1：B 必须等 A 唯一的读者读完，才能占用 A 原来的格子。caption、舞台、双语 deep 和 MDX 都明确本例只有 `talker_ar`，没有 `code2wav`；第 2 步才加入第二个读者，第 3 步给每个 target 独立的 Pending/ACK 链。释放规则不再外推到两读者 fan-out。
+- general reviewer 终审 **GO，无 must-fix**。英中桌面／390 px 共 **4 states、0 failures**，截图在 `.bot/out/omni157-followup-s1/`。build **137 页**、Step 1 readability、deep-check、zh-check、英中 Step 1 三宽 mobile 和 `git diff --check` 全过。英文 390 px controls **1262.015625**、中文 **1201.5625** 仍归 Omni-166；PNG 目检和真实儿童冷读未运行。

@@ -14,9 +14,10 @@ const combos = [
 ];
 const states = [];
 const failures = [];
+const steps = (process.env.STEPS || '1,4,5,6,7').split(',').map(Number);
 const browser = await launch({ width: 1440, height: 900 });
 try {
-  for (const step of [4, 5]) for (const combo of combos) {
+  for (const step of steps) for (const combo of combos) {
     const phone = combo.width <= 900;
     const page = await browser.tab({ width: combo.width, height: combo.height, mobile: phone });
     const url = `${base}/omni/ch/05-data-lifetime/?step=${step}`;
@@ -68,11 +69,18 @@ try {
         controlsBottom: document.querySelector('.controls')?.getBoundingClientRect().bottom,
       };
     })()`);
-    const required = step === 4
-      ? ['DataRef(A→talker_ar)', 'object_id = A→talker_ar']
-      : ['DataAck(A→talker_ar)', 'pending[A→talker_ar] found', 'pending: no key', 'pending.pop(A→talker_ar)'];
+    const required = step === 1
+      ? [combo.lang === 'zh' ? '单读者' : 'one', 'talker_ar']
+      : step === 4
+        ? ['DataRef(A→talker_ar)', 'object_id = A→talker_ar']
+        : step === 5
+          ? ['DataAck(A→talker_ar)', 'pending[A→talker_ar] found', 'pending: no key', 'pending.pop(A→talker_ar)']
+          : step === 6
+            ? ['DataAck(F→talker_ar)', 'pending.pop(F→talker_ar)', 'retained list: [K→kv_reader]']
+            : ['pending.pop(F→talker_ar)', 'retained list: [K→kv_reader]'];
     const missing = required.filter((needle) => !state.lines.some((line) => line.includes(needle)));
-    const bareObjectId = state.lines.filter((line) => line === 'object_id = A' || line === 'DataRef(A)' || line === 'DataAck(A)');
+    const bareObjectId = state.lines.filter((line) => ['object_id = A', 'DataRef(A)', 'DataAck(A)', 'pending[A]', 'pending.pop(A) ✓', 'pending map: no A'].includes(line) || line.startsWith('retained list: [A]'));
+    if (step === 1 && state.lines.some((line) => line.includes('code2wav'))) missing.push('code2wav must not appear in the one-reader example');
     const counter = state.counter?.match(/\d+/g)?.map(Number);
     const problems = [];
     if (counter?.[0] !== step || counter?.[1] !== 7) problems.push(`counter ${state.counter}`);

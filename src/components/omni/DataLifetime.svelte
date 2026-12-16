@@ -20,8 +20,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: "Chapter 4 Step 9's request A continues here. Its bytes stay at thinker until talker_ar finishes reading; only then can B replace them.",
-    captionZh: '接着第 4 章第 9 步的请求 A。A 的字节留在 thinker，等 talker_ar 读完，B 才能替换。',
+    caption: "This one-reader example continues request A. Its bytes stay at thinker until talker_ar finishes reading; only then can B replace them.",
+    captionZh: '在这个单读者例中，A 的字节留在 thinker。talker_ar 读完，B 才能替换。',
   }, {
     caption: 'The sender builds two DataRefs for A, one per reader stage. Neither carries tensor bytes or a reader count.',
     captionZh: '发送方为 A 做两张 DataRef，每个读取 stage 一张。卡片不带 tensor 字节或读者计数。',
@@ -97,7 +97,7 @@
         </marker>
       </defs>
       {#if step === 0}
-      <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('Ch. 4 Step 9 · A · bytes at thinker', '第 4 章第 9 步 · A · 字节在 thinker') : t('Ch. 4 Step 9 · request A · bytes at thinker · talker_ar reading', '第 4 章第 9 步 · 请求 A · 字节在 thinker · talker_ar 正在读')}</text>
+      <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('Ch. 4 Step 9 · one reader: talker_ar', '第 4 章第 9 步 · 单读者：talker_ar') : t('Ch. 4 Step 9 · one-reader A · bytes at thinker · talker_ar reading', '第 4 章第 9 步 · 单读者 A · 字节在 thinker · talker_ar 正在读')}</text>
       <rect x={phone ? 15 : 20} y="33" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 31 : 36} y="42" class="tag">{t('A · first result', 'A · 先到的结果')}</text>
       <rect x={phone ? 147 : 175} y="33" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />

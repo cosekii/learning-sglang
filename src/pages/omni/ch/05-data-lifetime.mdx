@@ -13,7 +13,7 @@ export const deep = await deepFor('omni-05-data-lifetime');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 continues Ch. 4 Step 9's request A in a constructed storage example. A's bytes stay at `thinker` while `talker_ar` reads them; B becomes available before that read finishes. Reusing the space immediately would replace A before its reader finishes; keeping A readable makes B wait. The one-space pool is a teaching device, not a configured SGLang-Omni limit. This step covers safe reuse, not a particular transport, allocation algorithm or performance claim.
+Step 1 continues Ch. 4 Step 9's request A in an explicitly one-reader constructed storage example. `talker_ar` is A's only reader here; `code2wav` is not in this example. A's bytes stay at `thinker` while `talker_ar` reads them; B becomes available before that read finishes. Reusing the space immediately would replace A before its reader finishes; keeping A readable makes B wait. The one-space pool is a teaching device, not a configured SGLang-Omni limit. Steps 2–3 then add `code2wav` as a second reader and give each target its own Pending/ACK chain. This step covers safe reuse, not a particular transport, allocation algorithm or performance claim.
 
 Step 2 constructs two version-1 DataRefs for the same input A using SHM, one for `talker_ar` and one for `code2wav`. The stage uses `A→talker_ar` and `A→code2wav` as short names; the implementation's `object_id` also includes the destination stage. Each descriptor carries the transport and backend read information, not tensor bytes, a reader count or ACK state. The last phase previews field use without publishing either DataRef. The figure omits the other reconstruction fields and the direct same-process and PyTorch CUDA IPC bypasses.
 
@@ -34,7 +34,7 @@ Source revision for the chapter: `sglang-omni origin/main@0e641996a0c269601d03f1
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步接着第 4 章第 9 步的请求 A 构造存储例子。`talker_ar` 读取期间，A 的字节留在 `thinker`；B 在读取结束前已经可以写入。现在复用这一格会提前盖掉 A；让 A 保持可读，B 就必须等待。一格只是教学例子，不是 SGLang-Omni 的配置上限。本步只讲安全复用，不限定传输方式、分配算法，也不涉及性能。
+第 1 步接着第 4 章第 9 步的请求 A，明确构造一个单读者存储例子。这里只有 `talker_ar` 读取 A，没有 `code2wav`。`talker_ar` 读取期间，A 的字节留在 `thinker`；B 在读取结束前已经可以写入。现在复用这一格会提前盖掉 A；让 A 保持可读，B 就必须等待。一格只是教学例子，不是 SGLang-Omni 的配置上限。第 2–3 步再加入 `code2wav` 作为第二个读者，给每个 target 独立的 Pending/ACK 链。本步只讲安全复用，不限定传输方式、分配算法，也不涉及性能。
 
 第 2 步为同一份输入 A 构造两张第 1 版 DataRef，分别给 `talker_ar` 和 `code2wav`，传输方式固定为 SHM。台上用 `A→talker_ar` 和 `A→code2wav` 作简称；实现里的 `object_id` 也包含目标 stage。每张卡片记录传输方式和后端读取信息，不带 tensor 字节、读者计数或 ACK 状态。末相只预览字段用途，没有发布任何 DataRef。图中省略其他还原字段，也不展开同进程和直接 PyTorch CUDA IPC 旁路。
 

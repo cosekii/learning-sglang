@@ -1,10 +1,11 @@
 ## Step 1 · Do not reuse space while its reader is active
 
-> **In one sentence:** Ch. 4 Step 9's request A continues in this constructed example: its bytes stay at `thinker` until `talker_ar` finishes reading, then B may replace them.
+> **In one sentence:** This one-reader constructed example continues Ch. 4 Step 9's request A: its bytes stay at `thinker` until `talker_ar` finishes reading, then B may replace them.
 
 ### What the picture shows
 
 - This constructed continuation of Ch. 4 Step 9's request A keeps its bytes at `thinker` while `talker_ar` reads them. B is the next result. One reusable storage space makes the replacement conflict visible; it is not a configured pool or a claim that the state helper transported these bytes.
+- `talker_ar` is the only reader in this example; `code2wav` is not present. Step 2 deliberately adds `code2wav` as a second reader, and Step 3 shows that each target then has its own Pending/ACK chain before both operation chains can finish.
 - Both panels start with A in the space, `talker_ar` reading A, and B waiting outside. The left panel then shows the unsafe order: B takes the space while A is still being read, so a reader asking for A reads B instead.
 - The right panel shows the safe order in two later phases. First `talker_ar` finishes reading A while B still waits. Only then does B enter the space; the final panel does not claim that B has been read.
 - Blue marks A, the first result. Orange marks B, the next result. The letter inside the space tells you which result a reader would obtain there.
