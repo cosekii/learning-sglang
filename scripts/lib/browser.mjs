@@ -81,6 +81,7 @@ export async function launch({ port, width = 1440, height = 900 }) {
     if (reducedMotion) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }, sessionId);
     return {
       async goto(url) { const loaded = waitEvent('Page.loadEventFired', sessionId); await send('Page.navigate', { url }, sessionId); await loaded; },
+      async preload(source) { await send('Page.addScriptToEvaluateOnNewDocument', { source }, sessionId); },
       async press(name) {
         const def = KEYS[name] ?? { key: name, code: name };
         await send('Input.dispatchKeyEvent', { type: 'keyDown', ...def }, sessionId);
