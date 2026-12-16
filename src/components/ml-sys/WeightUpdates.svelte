@@ -254,7 +254,7 @@
   const cur = $derived(steps[step]);
   const bucketState = $derived(BUCKET_STATES[Math.min(Math.max(phase - 1, 0), BUCKET_STATES.length - 1)]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [560, 500, 510, 620, 850, 640, 720, 640][step] : [440, 470, 460, 500, 660, 490, 650, 500][step]);
+  const H = $derived(phone ? [560, 500, 510, 620, 330, 640, 720, 640][step] : [440, 470, 460, 500, 660, 490, 650, 500][step]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -275,29 +275,36 @@
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle ?? cur.title, cur.mobileTitleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobileSubtitle ?? cur.subtitle, cur.mobileSubtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
       {#if phone && step === 4}
-        <rect x="25" y="80" width="250" height="70" rx="11" fill="var(--bg)" stroke="var(--line)" />
-        <text x="150" y="100" text-anchor="middle" class="small strong">{t('WITHOUT BUCKETS', '不分桶')}</text>
-        <text x="150" y="121" text-anchor="middle" class="small">{t('SGLang + KV + all training weights', 'SGLang + KV + 整套训练权重')}</text>
-        <text x="150" y="140" text-anchor="middle" class="small">{t('can exceed the card', '可能超出显卡容量')}</text>
+        <rect x="20" y="60" width="260" height="44" rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x="150" y="75" text-anchor="middle" class="tiny strong">{t('WITHOUT · full model + SGLANG + KV', '不分桶 · 整套权重 + SGLANG + KV')}</text>
+        <text x="150" y="99" text-anchor="middle" class="tiny strong">{t('may not fit', '可能超出显卡容量')}</text>
         <g opacity={phase >= 1 ? 1 : 0}>
-          <rect x="25" y="165" width="250" height="130" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="150" y="185" text-anchor="middle" class="small strong">{t('WITH BUCKETS · SGLANG + KV', '分桶 · SGLANG + KV')}</text>
-          <rect data-bucket-state={bucketState.id} x="35" y="194" width="230" height="56" rx="7" fill={phase >= 8 ? 'var(--bg)' : 'var(--gen-soft)'} stroke={phase >= 8 ? 'var(--line)' : 'var(--gen)'} stroke-dasharray={phase >= 8 ? '5 4' : '0'} />
-          <text x="150" y="215" text-anchor="middle" class="small strong">{t(bucketState.title, bucketState.titleZh)}</text>
-          <text x="150" y="238" text-anchor="middle" class="small">{t(bucketState.detail, bucketState.detailZh)}</text>
-          <rect x="35" y="258" width="230" height="25" rx="7" fill={phase >= 9 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 9 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={phase >= 9 ? '0' : '5 4'} />
-          <text x="150" y="276" text-anchor="middle" class="small">{phase >= 9 ? `BUCKET 2 · ${t('ON GPU', '在 GPU 上')}` : t('LATER BUCKETS · WAIT OFF GPU', '后面的桶 · 在 GPU 外等待')}</text>
+          <rect x="20" y="104" width="260" height="100" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="120" text-anchor="middle" class="tiny strong">{t('WITH BUCKETS · SGLANG + KV', '分桶 · SGLANG + KV')}</text>
+          <rect data-bucket-state={bucketState.id} x="28" y="132" width="244" height="42" rx="7" fill={phase >= 8 ? 'var(--bg)' : 'var(--gen-soft)'} stroke={phase >= 8 ? 'var(--line)' : 'var(--gen)'} stroke-dasharray={phase >= 8 ? '5 4' : '0'} />
+          <text x="150" y="146" text-anchor="middle" class="tiny strong">{t(bucketState.title, bucketState.titleZh)}</text>
+          <text x="150" y="170" text-anchor="middle" class="tiny">{t(bucketState.detail, bucketState.detailZh)}</text>
+          <text x="150" y="196" text-anchor="middle" class="tiny">{phase >= 9 ? `BUCKET 2 · ${t('ON GPU', '在 GPU 上')}` : t('LATER BUCKETS · WAIT OFF GPU', '后面的桶 · 在 GPU 外等待')}</text>
         </g>
-        <text x="150" y="318" text-anchor="middle" class="small strong" opacity={phase >= 1 ? 1 : 0}>{t('BUCKET 1 · CONVERSION ORDER', '第 1 桶 · 按顺序转换')}</text>
-        <text x="150" y="339" text-anchor="middle" class="small" opacity={phase >= 1 ? 1 : 0}>{t('PP/EP = GPU groups for layers or expert submodels', 'PP/EP = 按层或专家子模型分组的 GPU')}</text>
+        <text x="150" y="220" text-anchor="middle" class="tiny" opacity={phase >= 1 && phase < 9 ? 1 : 0}>{t('PP/EP = layer or expert GPU groups', '顺序 · PP/EP = 按层或专家分组的 GPU')}</text>
         {#each BUCKET_STAGES as row, i}
-          <g opacity={phase >= i + 2 ? 1 : 0}>
-            <rect x="25" y={355 + i * 64} width="250" height="55" rx="9" fill="var(--bg)" stroke="var(--line)" />
-            <text x="40" y={375 + i * 64} class="small strong">{row.op}</text>
-            <text x="40" y={397 + i * 64} class="small">{t(row.result, row.resultZh)}</text>
+          {@const x = 10 + (i % 4) * 72}
+          {@const y = i < 4 ? 230 : 256}
+          <g opacity={phase >= i + 2 && phase < 9 ? 1 : 0}>
+            <rect {x} {y} width="66" height="22" rx="5" fill="var(--bg)" stroke="var(--line)" />
+            <text x={x + 30} y={y + 15} text-anchor="middle" class="tiny">{i + 1} {row.op === 'PP/EP broadcast' ? 'PP/EP' : row.op === 'TP gather' ? 'TP' : row.op === 'HF layout' ? 'HF' : row.op}</text>
           </g>
         {/each}
-        <text x="150" y="822" text-anchor="middle" class="small">{t('Blue = rollout state · orange = training weights', '蓝 = rollout 状态 · 橙 = 训练权重')}</text>
+        {#if phase >= 9}
+          <text x="150" y="230" text-anchor="middle" class="tiny">{t('PP/EP broadcast → TP gather', 'PP/EP 广播 → TP 聚成完整张量')}</text>
+          <text x="150" y="252" text-anchor="middle" class="tiny">{t('full tensor → unpad → Hugging Face', '去 padding → Hugging Face 名称和布局')}</text>
+          <text x="150" y="274" text-anchor="middle" class="tiny">{t('names + layout + GPU notes → ray.get', 'GPU 便签 → ray.get')}</text>
+          <text data-load-boundary x="150" y="296" text-anchor="middle" class="tiny strong">{t('loaded ≠ service ready → clear', '本桶装好 ≠ 服务就绪 → 清空')}</text>
+        {:else if phase >= 7}
+          <text data-load-boundary x="150" y="298" text-anchor="middle" class="tiny strong">{t('ray.get = loaded ≠ service ready', 'ray.get = 本桶已装入 · 不是服务就绪')}</text>
+        {:else if phase >= 1}
+          <text x="150" y="298" text-anchor="middle" class="tiny">{t('Orange = training weights', '橙 = 训练权重')}</text>
+        {/if}
       {:else if phone}
         {#each cur.mobile as item, i}
           {@const y = 80 + i * 91}
@@ -480,7 +487,11 @@
             <text x="235" y={356 + i * 40} class="small">{t(row.result, row.resultZh)}</text>
           </g>
         {/each}
-        <text x="360" y="632" text-anchor="middle" class="small">{t('Blue = rollout state · orange = training weights being updated', '蓝 = rollout 状态 · 橙 = 正在更新的训练权重')}</text>
+        {#if phase >= 7}
+          <text data-load-boundary x="360" y="632" text-anchor="middle" class="small">{t('ray.get = bucket loaded · not service ready · blue = rollout · orange = training', 'ray.get = 本桶已装入 · 不是服务就绪 · 蓝 = rollout · 橙 = 训练权重')}</text>
+        {:else}
+          <text x="360" y="632" text-anchor="middle" class="small">{t('Blue = rollout state · orange = training weights being updated', '蓝 = rollout 状态 · 橙 = 正在更新的训练权重')}</text>
+        {/if}
       {:else if step === 5}
         <rect x="35" y="90" width="190" height="121" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="130" y="124" text-anchor="middle" class="section">{t('BEFORE', '更新前')}</text>

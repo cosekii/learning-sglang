@@ -157,7 +157,8 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/sys-design/readme-1.md:51-60,132-204`; `v
 - The two panels compare the same SGLang and KV allocation with either the whole training model or one bucket beside it. The shapes are schematic, not a byte-scale drawing.
 - The orange `Bucket 1` card starts with source values and empty receiving copies. `PP/EP broadcast` runs where needed. PP puts different layers on different pipeline-parallel GPUs, and EP puts different experts on different expert-parallel GPUs. The broadcasts fill the empty copies, changing the card to each rank's TP piece.
 - `TP gather` joins those pieces, changing the same card to one full tensor that can still contain padding, meaning unused extra positions. `unpad` removes any padding. `HF layout` then changes the card to converted tensors with Hugging Face names and weight-table layout; HF means Hugging Face.
-- `handles` adds GPU location notes for the converted tensors, which stay alive. `ray.get` waits until SGLang finishes loading, and the loaded state still says that the converted copy is alive. Only then does `clear` release that copy.
+- `handles` adds GPU location notes for the converted tensors, which stay alive. `ray.get` waits until SGLang finishes loading this bucket, and the loaded state still says that the converted copy is alive. Only then does `clear` release that copy.
+- The `ray.get` boundary says this bucket is loaded, not that the service is ready. The final order summary keeps PP/EP broadcast, TP gathering into a full tensor, unpadding, Hugging Face names and layout, GPU notes, `ray.get` and `clear` visible together. Finishing this bucket's load is not the whole update, and it does not open generation or prove HTTP readiness. Step 6 checks those separate gates.
 - In the final phase, `Bucket 1` is cleared and `Bucket 2` is on the GPU. Only one bucket occupies the temporary training-weight space.
 
 ### Formula and symbols
