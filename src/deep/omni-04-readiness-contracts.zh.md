@@ -628,7 +628,7 @@ $$R.\mathrm{stream\_state}=S$$
 - 左侧 source 卡从 `stream_state = {}` 和 0 个字段开始，中间与右侧卡片先用灰虚线等待。
 - 操作行写 `store_state → to_dict · load_state → from_dict`。下一相说明 `store_state` 把 `to_dict()` 返回的字典赋给 `payload.data`。中间卡显示 `{}`，并明确没有写入 `stream_state` 字段。
 - 还原行写 `load_state → Qwen3OmniPipelineState.from_dict`，桌面行补上 `(payload.data)`。右侧卡还原出 `stream_state = {}`，仍为 0 个字段。
-- 蓝色表示当前结果。末相并列第 9 步的「3 个字段 → 3 个字段」和本步的「0 个字段 → 未写入 → 0 个字段」。
+- 蓝色表示当前结果。末相标出第 9 步的请求 A，并列它的「3 个字段 → 3 个字段」和本步的「0 个字段 → 未写入 → 0 个字段」。
 
 ### 公式
 
@@ -675,4 +675,4 @@ dataclass 用 `field(default_factory=dict)` 声明 `stream_state`，所以新建
 
 ### 接下来
 
-下一章接着看存下数据的生命周期。第 5 章第 1 步先问何时可以安全覆盖一份结果，第 2 步再介绍 DataRef。
+下一章接着第 9 步的请求 A 构造存储例子。状态往返没有说明 tensor 字节在哪里，所以第 5 章第 1 步先问 A 的 payload 在哪里等、B 何时才能替换，第 2 步再用 DataRef 通过 SHM 找到这些字节。

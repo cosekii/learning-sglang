@@ -699,10 +699,10 @@
       <text data-empty-state-arrow="store" x={phone ? 275 : 240} y={phone ? 88 : 205} text-anchor="middle" class="rowlabel" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">{phone ? '↓' : '→'}</text>
       <text data-empty-state-arrow="load" x={phone ? 275 : 480} y={phone ? 124 : 205} text-anchor="middle" class="rowlabel" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">{phone ? '↓' : '→'}</text>
       <text x={W / 2} y={phone ? 196 : 330} text-anchor="middle" class="tag strong">now: {emptyStateNow}</text>
-      <text data-empty-state-compare="previous" x={W / 2} y={phone ? 218 : 362} text-anchor="middle" class="mono strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{t('Step 9', '第 9 步')}: {READINESS_STATE_FIELD_COUNT} {t('fields', '个字段')} → {READINESS_STATE_FIELD_COUNT} {t('fields', '个字段')}</text>
+      <text data-empty-state-compare="previous" x={W / 2} y={phone ? 218 : 362} text-anchor="middle" class="mono strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{t('Step 9 · request A', '第 9 步 · 请求 A')}: {READINESS_STATE_FIELD_COUNT} {t('fields', '个字段')} → {READINESS_STATE_FIELD_COUNT} {t('fields', '个字段')}</text>
       <text data-empty-state-compare="empty" x={W / 2} y={phone ? 238 : 390} text-anchor="middle" class="mono strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{t('Step 10', '第 10 步')}: {READINESS_EMPTY_STATE_FIELD_COUNT} {t('fields', '个字段')} → {t('not written', '未写入')} → {READINESS_EMPTY_STATE_FIELD_COUNT} {t('fields', '个字段')}</text>
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Other state fields and transport stay outside this example.', '其他状态字段和传输过程不在本例展开。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next chapter: when can this stored data be replaced?', '下一章：这些存下的数据何时可以被覆盖？')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t("Next: where does A's payload wait before B replaces it?", '下一章：A 的 payload 在哪里等，B 何时替换？') : t("Next: Step 9 restored A's state; where can its payload wait before B replaces it?", '下一章：第 9 步还原了 A 的状态；A 的 payload 在哪里等，B 何时才能替换？')}</text>
       {/if}
     </svg>
   </div>

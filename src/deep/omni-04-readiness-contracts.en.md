@@ -628,7 +628,7 @@ The next step repeats the round trip with an empty `stream_state` and compares i
 - The source card starts with `stream_state = {}` and zero fields. The middle and right cards wait with gray dashes.
 - The operation line reads `store_state → to_dict · load_state → from_dict`. The next phase explains that `store_state` assigns the dictionary returned by `to_dict()` to `payload.data`. The middle card shows `{}` and states that no `stream_state` field was written.
 - The restore line reads `load_state → Qwen3OmniPipelineState.from_dict`; the desktop line adds `(payload.data)`. The right card restores `stream_state = {}` with zero fields.
-- Blue marks the current result. The last phase compares Step 9's `3 fields → 3 fields` with this step's `0 fields → not written → 0 fields`.
+- Blue marks the current result. The last phase names Step 9's request A and compares its `3 fields → 3 fields` with this step's `0 fields → not written → 0 fields`.
 
 ### Formula
 
@@ -675,4 +675,4 @@ Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6
 
 ### Next
 
-The next chapter follows stored data into its lifetime. Chapter 5 Step 1 asks when a stored result may be replaced safely; Step 2 introduces DataRef.
+The next chapter starts a constructed continuation of Step 9's request A. The state round trip did not locate tensor bytes, so Chapter 5 Step 1 asks where A's payload can wait before B replaces it; Step 2 locates those bytes with a DataRef over SHM.

@@ -1,10 +1,10 @@
 ## Step 1 · Do not reuse space while its reader is active
 
-> **In one sentence:** This example has one storage space, so `talker_ar` must finish reading A before B can safely replace it.
+> **In one sentence:** Ch. 4 Step 9's request A continues in this constructed example: its bytes stay at `thinker` until `talker_ar` finishes reading, then B may replace them.
 
 ### What the picture shows
 
-- The example follows the earlier `thinker → talker_ar` handoff and constructs two results, A then B. It assumes one reusable storage space so that the conflict is visible.
+- This constructed continuation of Ch. 4 Step 9's request A keeps its bytes at `thinker` while `talker_ar` reads them. B is the next result. One reusable storage space makes the replacement conflict visible; it is not a configured pool or a claim that the state helper transported these bytes.
 - Both panels start with A in the space, `talker_ar` reading A, and B waiting outside. The left panel then shows the unsafe order: B takes the space while A is still being read, so a reader asking for A reads B instead.
 - The right panel shows the safe order in two later phases. First `talker_ar` finishes reading A while B still waits. Only then does B enter the space; the final panel does not claim that B has been read.
 - Blue marks A, the first result. Orange marks B, the next result. The letter inside the space tells you which result a reader would obtain there.
@@ -42,7 +42,7 @@ Step 2 explains how a DataRef lets a reader find data in another process or on a
 
 ## Step 2 · DataRef is a descriptor for finding data
 
-> **In one sentence:** DataRef uses `object_id`, `transport` and `buffer` to describe how to find data, while the tensor bytes remain in the backend.
+> **In one sentence:** DataRef(A) locates the same bytes over SHM with `object_id`, `transport` and `buffer`; the descriptor carries no tensor bytes.
 
 ### What the picture shows
 

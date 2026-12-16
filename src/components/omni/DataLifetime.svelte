@@ -20,11 +20,11 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: "One space cannot hold results A and B together. B must wait until A's reader finishes.",
-    captionZh: '一格放不下 A、B 两份结果。等 A 的读者读完，B 才能用这一格。',
+    caption: "Chapter 4 Step 9's request A continues here. Its bytes stay at thinker until talker_ar finishes reading; only then can B replace them.",
+    captionZh: '接着第 4 章第 9 步的请求 A。A 的字节留在 thinker，等 talker_ar 读完，B 才能替换。',
   }, {
-    caption: 'A DataRef is a descriptor, not the payload. It names the object, transport and buffer used to fetch it.',
-    captionZh: 'DataRef 是找数据的小卡片，不带数据本身。卡片写明数据名字、走哪条路、在哪里。',
+    caption: 'DataRef(A) locates those bytes over SHM. The descriptor carries no tensor bytes.',
+    captionZh: 'DataRef(A) 通过 SHM 找到这些字节。卡片本身不带 tensor 字节。',
   }, {
     caption: 'Publishing sends the DataRef and creates a pending transfer. The sender keeps its write operation alive until an ack arrives.',
     captionZh: '发布时，DataRef 发给读者，发送方另留等待回执的记录。记录没结束，写入操作就不能收尾。',
@@ -93,7 +93,7 @@
         </marker>
       </defs>
       {#if step === 0}
-      <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('One space · A and B · initially reading A', '一格 · A、B · 起初在读 A') : t('Example: one space, two results; initially talker_ar is reading A', '示例：一格空间、两份结果；起初 talker_ar 在读 A')}</text>
+      <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('Ch. 4 Step 9 · A · bytes at thinker', '第 4 章第 9 步 · A · 字节在 thinker') : t('Ch. 4 Step 9 · request A · bytes at thinker · talker_ar reading', '第 4 章第 9 步 · 请求 A · 字节在 thinker · talker_ar 正在读')}</text>
       <rect x={phone ? 15 : 20} y="33" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 31 : 36} y="42" class="tag">{t('A · first result', 'A · 先到的结果')}</text>
       <rect x={phone ? 147 : 175} y="33" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
