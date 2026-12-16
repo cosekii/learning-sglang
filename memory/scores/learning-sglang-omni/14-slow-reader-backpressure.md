@@ -158,3 +158,18 @@
 - 基线 `report-before-omni177.json` 为 **17 failures**。最终 `report-after-omni177-attribution.json` 为 **18 stage entries、82 stage states（含 reduced motion）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。最低桌面／手机字 **10.580174／10.760381 CSS px**，手机 controls 最大底边 **843.203125 < 844**。
 - 共享 Step 5 回归为 **18 entries、66 stage states、8 deep states、`failures=[]`**。build **138 页**；transcript 连跑同 SHA-256 `c09b98d21ab5d0ec33fff71a01883dd098d0b6699d63a01132df1ee48200a5b6`，8 步无 flag；Step 6 readability 0 机械问题；deep-check 8 steps；`WAIT=6000` zh-check all clear；英文全章 mobile 与 Step 6 中文 mobile／字号门均 no layout breaks；`git diff --check` 通过。
 - 代表图 `.bot/out/omni177-shot/s6.png` 和 `.bot/out/omni172-delivery-chain/after-omni177-attribution-s6-zh-390-direct-p4.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实连接、模型、GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-178**。
+
+## Omni-178 作者返工（2026-12-16）
+
+本单元只改 Step 8 的两种外部释放路径及相邻接缝。第 7 格明确 `await abort("req-1") · this request only` 只处理这个请求；`stop coordinator` 是关闭路径，让 coordinator 仍持有的每个请求失败，不只 `req-1`，并清空 `requests + partial_results`。桌面末相保留 request-only abort、shutdown、全部持有请求失败、两本 map 清空和没有后台释放；手机末相保留 `ABORT req-1 / STOP ALL` 与 `stop=shutdown · requests = {} · partial_results = {}`，reduced-motion 也能复述完整区别。finding 不自行关闭，等协调固定复审。
+
+同一返工把 `partial_results[req-1] → {}` 改为 `removed`，因为实现删除的是这个 entry，不是留下空对象；最后的 `partial_results = {}` 仍表示整本 map 为空。`terminal = stage finished`、transport 消息通道和占住 ID 的记录／任务都在首次出现处解释。Step 8 改为每相 1.8 秒，让第 7 格的六行可读。双语 deep 与出处同步这些范围和删除语义。
+
+| 步 | R1 小学生复述 | 作者易读分 /12 | 作者原十二项 /24 | 内容洞 | 已观察显示洞 | 最差两条 |
+|---|---|---:|---:|---:|---:|---|
+| 8 | req-1 的停止消息没送到，旧记录就占着它的名字；abort 只清这个请求，stop 会关闭 coordinator，让它手里的请求都失败，并清掉请求记录和暂存结果。 | 12 | 24 | 0 | 0 | R2 一步一件新事 2/2；R6 动画跟得上 2/2 |
+
+- pstack-reviewer 的配置模型此前不可用，本轮使用独立 general reviewer。初审 **NO-GO**：9/12、20/24，指出末相和 reduced-motion 丢失释放范围、`partial_results[req-1] → {}` 错把删除画成空对象，以及 terminal／transport／owners 缺少白话。补齐终态范围、删除语义、术语解释和 1.8 秒相位后，同一 reviewer 终审 **scoped GO**：12/12、24/24、内容洞 0、DOM／几何显示洞 0。真实儿童冷读未运行。
+- 初版基线 `report-before-omni178.json` 为 **5 failures**；加强终态检查后 `report-before-omni178-final-chain.json` 另复现 **7 failures**。最终 `report-after-omni178-chain2.json` 为 **18 stage entries、130 stage states（含 reduced motion）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。最低桌面／手机字 **10.231803／10.760237 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- build **138 页**；transcript 连跑同 SHA-256 `ebb3ca70a8ae56ade656e76df74c494ea55b46a7bf2ba844200f088b494f4084`，8 步无 flag；Step 8 readability 0 机械问题；deep-check 8 steps；`WAIT=18000` zh-check all clear；英文全章 mobile 与 Step 8 中文 mobile／字号门均 no layout breaks；`git diff --check` 通过。
+- 代表图 `.bot/out/omni178-shot/s8.png` 和 `.bot/out/omni172-delivery-chain/after-omni178-chain2-s8-zh-390-direct-p7.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实连接、模型、GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-179**。

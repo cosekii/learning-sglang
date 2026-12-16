@@ -145,20 +145,20 @@ function requiredContent(step, lang, width) {
     if (step === 8) {
       if (phone) return [
         '1 创建 · 0 B', '2 部分结果 · 12 B', '3 上限失败', '4 abort 失败',
-        '5 读者清理', '6 同名被拒', '7 外部清理', '8 四类全空', 'create: PENDING→RUNNING · 0 B · 无 partial_results',
+        '5 读者清理', '6 同名被拒', '7 abort req-1 / stop 全部', '8 四类全空', 'create: PENDING→RUNNING · 0 B · 无 partial_results',
         'partial: output + 12 B · delivered = 0 B', 'cap: partial_results = output · 注册仍留',
-        'abort: 本例首次原因 · 随后 partial_results → {}', 'reader cleanup: stream queue 删除',
-        'request_id_is_reserved("req-1") = false',
+        'abort: 本例首次原因 · partial_results：删除 req-1', 'reader cleanup: stream queue 删除',
+'stop=shutdown · requests = {} · partial_results = {}', 'request_id_is_reserved("req-1") = false',
       ];
       return [
         '工作记录', '已产生的结果', 'delivered = 读者已取输出 ≠ 播放', '结果等待记录', '输出队列映射',
         '1 创建 · PENDING → RUNNING · 0 B', 'futures = 结果等待 · queues = 输出队列',
         '2 部分结果 · output + 12 B 未读', 'requests RUNNING · delivered = 0 B',
         '3 上限失败 · FAILED · 12 B → 0 B', 'partial_results = output · 注册仍留',
-        '4 abort 未送达 · transport unavailable', '本例首次原因 · 随后 partial_results → {}',
+        '4 abort 未送达 · transport unavailable', '本例首次原因 · partial_results：删除 req-1',
         '5 读者清理 · stream queue 删除', '清理时 abort 失败 · requests FAILED 保留',
-        '6 同名 req-1 → 拒绝', '7 外部清理 · abort / 停止 coordinator', '没有后台释放 · 完成前 ID true',
-        '8 已释放 · requests = {} · ID false', '四类持有者都为空 · 记录删除', 'request_id_is_reserved("req-1") = false',
+        '6 同名 req-1 → 拒绝', '7 ABORT req-1 ONLY / STOP = 关闭', '全部持有失败 · 清空 requests + partial_results', '没有后台释放 · 完成前 ID true',
+        '8 已释放 · requests = {} · ID false', '4 类占 ID 的记录／任务全空 · 记录删除', 'stop: requests = {} · partial_results = {}', 'abort = 只处理 req-1 · stop = 关闭路径', 'request_id_is_reserved("req-1") = false',
       ];
     }
     if (step === 1) return [...common, 'coordinator 队列', 'API 进程', '客户端', '6 秒', '4 秒', '计入', '不计入', '交付不等于播放', ...(phone ? ['等待', '已读'] : [])];
@@ -168,21 +168,21 @@ function requiredContent(step, lang, width) {
   if (step === 8) {
     if (phone) return [
       '1 CREATE · 0 B', '2 PARTIAL · 12 B', '3 CAP · FAILED', '4 ABORT FAILS',
-      '5 READER CLEANUP', '6 DUPLICATE', '7 RETRY / STOP', '8 ALL 4 EMPTY',
+      '5 READER CLEANUP', '6 DUPLICATE', '7 ABORT req-1 / STOP ALL', '8 ALL 4 EMPTY',
       'create: PENDING→RUNNING · 0 B · no partial_results', 'partial: output + 12 B · delivered = 0 B',
-      'cap: partial_results = output · registered', 'abort: first cause · then partial_results → {}',
-      'reader cleanup: stream queue removed', 'request_id_is_reserved("req-1") = false',
+      'cap: partial_results = output · registered', 'abort: first cause · partial_results: req-1 removed',
+      'reader cleanup: stream queue removed', 'stop=shutdown · requests = {} · partial_results = {}', 'request_id_is_reserved("req-1") = false',
     ];
     return [
       'work records', 'saved output', 'delivered = reader-taken output ≠ playback', 'result-wait record', 'output queue map',
       '1 CREATE · PENDING → RUNNING · 0 B', 'futures = result wait · queues = output map',
       '2 PARTIAL · output + 12 B queued', 'requests RUNNING · delivered = 0 B',
       '3 CAP · FAILED · queue 12 B → 0 B', 'partial_results = output · registered',
-      '4 ABORT not delivered · transport unavailable', 'first cause · then partial_results → {}',
+      '4 ABORT not delivered · transport unavailable', 'first cause · partial_results: req-1 removed',
       '5 READER CLEANUP · stream queue removed', 'cleanup abort fails · requests FAILED stays',
-      '6 DUPLICATE · create req-1 → REJECTED', '7 EXTERNAL · await abort / stop coordinator',
-      'no background release · ID true until done', '8 RELEASED · requests = {} · ID false',
-      'all four owners empty · record removed', 'request_id_is_reserved("req-1") = false',
+      '6 DUPLICATE · create req-1 → REJECTED', '7 ABORT req-1 ONLY / STOP = SHUTDOWN',
+      'all owned fail · clear requests + partial_results', 'no background release · ID true until done', '8 RELEASED · requests = {} · ID false',
+      '4 ID-holding records/tasks empty · record removed', 'stop: requests = {} · partial_results = {}', 'abort = req-1 only · stop = shutdown', 'request_id_is_reserved("req-1") = false',
     ];
   }
   if (step === 1) return [...common, phone ? 'COORDINATOR QUEUE' : 'API PROCESS', 'CLIENT', '6 s', '4 s', 'counted', 'not counted', 'delivery is not playback', ...(phone ? ['waiting', 'read'] : [])];
@@ -268,7 +268,7 @@ function checkPhase(step, scope, state) {
       for (const wrong of ['partial_results[req-1] = output', 'stream queue = 12 B']) if (state.recordText.includes(wrong)) fail(scope, `create record invents ${wrong}`);
     }
     if (state.phase === 1) {
-      for (const required of ['requests[req-1] = RUNNING', 'partial_results[req-1] = output', 'stream queue = 12 B', 'delivered = 0 B', zh ? '一个 terminal' : 'one terminal']) {
+      for (const required of ['requests[req-1] = RUNNING', 'partial_results[req-1] = output', 'stream queue = 12 B', 'delivered = 0 B', zh ? 'terminal = stage 完成' : 'terminal = stage finished']) {
         if (!state.recordText.includes(required)) fail(scope, `partial-result record missing ${required}`);
       }
     }
@@ -276,10 +276,10 @@ function checkPhase(step, scope, state) {
       for (const required of ['RUNNING → FAILED', 'stream queue: 12 B → 0 B', 'completion_futures[req-1]', 'partial_results = output', zh ? '尚未清空' : 'not cleared yet', zh ? '注册仍留' : 'registered']) {
         if (!state.recordText.includes(required)) fail(scope, `cap failure record missing ${required}`);
       }
-      if (state.recordText.includes('partial_results[req-1] → {}')) fail(scope, 'partial_results cleared before the failed abort');
+      if (state.recordText.includes('partial_results[req-1] → removed')) fail(scope, 'partial_results entry removed before the failed abort');
     }
     if (state.phase === 3) {
-      for (const required of ['transport unavailable', zh ? '本例首次原因' : 'first cause in this example', zh ? 'abort(req-1) → 未送达' : 'abort(req-1) → not delivered', 'partial_results[req-1] → {}', 'requests FAILED']) {
+      for (const required of [zh ? 'transport（消息通道）不可用' : 'transport (message channel) unavailable', zh ? '本例首次原因' : 'first cause in this example', zh ? 'abort(req-1) → 未送达' : 'abort(req-1) → not delivered', 'partial_results[req-1] → removed', 'requests FAILED']) {
         if (!state.recordText.includes(required)) fail(scope, `failed abort record missing ${required}`);
       }
     }
@@ -294,7 +294,14 @@ function checkPhase(step, scope, state) {
       }
     }
     if (state.phase === 6) {
-      for (const required of ['await abort("req-1")', zh ? '或停止 coordinator' : 'or stop coordinator', zh ? '没有后台释放' : 'no background release', 'request_id_is_reserved("req-1") = true']) {
+      for (const required of [
+        zh ? 'await abort("req-1") · 只处理这个请求' : 'await abort("req-1") · this request only',
+        zh ? '或 stop coordinator · 关闭路径' : 'or stop coordinator · shutdown path',
+        zh ? '让 coordinator 仍持有的每个请求失败，不只 req-1' : 'fail every request it still owns, not only req-1',
+        zh ? 'stop 清空 requests + partial_results' : 'stop clears requests + partial_results',
+        zh ? '没有后台释放' : 'no background release',
+        'request_id_is_reserved("req-1") = true',
+      ]) {
         if (!state.recordText.includes(required)) fail(scope, `external release record missing ${required}`);
       }
     }
@@ -302,7 +309,7 @@ function checkPhase(step, scope, state) {
       for (const required of ['requests = {}', 'partial_results = {}']) {
         if (!state.recordText.includes(required)) fail(scope, `released record missing ${required}`);
       }
-      if (!state.visibleText.includes(zh ? '四类' : 'all four owners empty') && !state.visibleText.includes('ALL 4 EMPTY')) fail(scope, 'final state does not show all owners empty');
+      if (!state.visibleText.includes(zh ? '4 类占 ID 的记录／任务全空' : '4 ID-holding records/tasks empty') && !state.visibleText.includes('ALL 4 EMPTY') && !state.visibleText.includes('四类全空')) fail(scope, 'final state does not show all ID-holding records and tasks empty');
       if (!state.visibleText.includes('request_id_is_reserved("req-1") = false')) fail(scope, 'released reservation is not false');
     }
   }
@@ -336,7 +343,7 @@ async function stageEntry(step, { lang, width, height, entry, reduced = false })
     })()`);
     const seen = new Set();
     const started = Date.now();
-    while (Date.now() - started < 10000) {
+    while (Date.now() - started < (step === 8 ? 22000 : 10000)) {
       let state = await page.evaluate(stateExpression);
       if (!state) throw new Error('missing figure');
       if (!seen.has(state.phase)) {
@@ -420,7 +427,7 @@ async function deepEntry(step, lang, width, height) {
     const requiredDeep = step === 6
       ? ['AbortMessage', 'req-1', 'req-stalled', '8 B', '1738-1762', lang === 'zh' ? '构造复合算例' : 'constructed composite', lang === 'zh' ? '所有 stage' : 'every stage', lang === 'zh' ? '未完成 stage' : 'unfinished stages', lang === 'zh' ? '排队声音' : 'queued audio', lang === 'zh' ? '读者' : 'reader', '940-967', '1098-1144']
       : step === 8
-      ? ['requests', 'partial_results', 'delivered', 'stream_queues', lang === 'zh' ? 'transport 不可用' : 'transport unavailable', '497-553', '628-708', '1006', lang === 'zh' ? '结果等待记录' : 'result-wait record', lang === 'zh' ? '输出队列映射' : 'output queue map', lang === 'zh' ? '第 3 章第 3 步介绍了 requests 和 completion_futures' : 'Ch. 3 Step 3 introduced requests and completion_futures', lang === 'zh' ? '没有后台释放' : 'no background release']
+      ? ['requests', 'partial_results', 'delivered', 'stream_queues', lang === 'zh' ? 'transport 不可用' : 'transport unavailable', '497-553', '628-708', '1006', lang === 'zh' ? '结果等待记录' : 'result-wait record', lang === 'zh' ? '输出队列映射' : 'output queue map', lang === 'zh' ? '第 3 章第 3 步介绍了 requests 和 completion_futures' : 'Ch. 3 Step 3 introduced requests and completion_futures', lang === 'zh' ? '没有后台释放' : 'no background release', lang === 'zh' ? '只处理这个请求' : 'this request only', lang === 'zh' ? '仍持有的每个请求失败' : 'every request it still owns', lang === 'zh' ? 'stop 清空 requests + partial_results' : 'stop clears requests + partial_results']
       : step === 4
         ? ['reader_idle_since_s', 'req-idle', 'req-behind', lang === 'zh' ? '触发者没有豁免' : 'no exemption for the trigger', lang === 'zh' ? '并列' : 'tie', lang === 'zh' ? '空候选集' : 'empty candidate set', '1102-1131', '1516-1539']
         : step === 2

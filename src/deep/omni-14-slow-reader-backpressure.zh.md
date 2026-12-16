@@ -324,11 +324,11 @@ WebSocket 的完成路径不在本步展开。实时 session 的输出预算和 
 ### 图上是什么
 
 - 每张卡都跟同一个构造请求 `req-1`。第 1 格创建它，`requests[req-1]` 从 `PENDING` 变成 `RUNNING`，`requests` 是工作记录。`completion_futures[req-1]` 是结果等待记录，`stream_queues[req-1]` 是输出队列映射。`partial_results` 不存在，stream queue 是 0 B，`delivered = 0 B` 表示读者还没取走输出。交付不等于播放。
-- 第 2 格已经过一个 terminal 的结果和后续 chunks。请求仍在运行，`partial_results[req-1] = output` 现在才存在，stream queue 有 12 B 未读内容。读者仍没取走任何输出。
+- 第 2 格已经过一个 terminal 的结果和后续 chunks。terminal 是 stage 的完成消息。请求仍在运行，`partial_results[req-1] = output` 现在才存在，stream queue 有 12 B 未读内容。读者仍没取走任何输出。
 - 第 3 格发生上限失败。同一记录从 `RUNNING` 变成 `FAILED`，淘汰把负载从 12 B 清成 0 B，并删除 completion future。stream queue 的注册仍留，`partial_results` 这时还保存 output。
-- 第 4 格让 abort transport 不可用。这是本例首次失败的构造原因，不是说每次 abort 都因此失败。广播先失败，失败处理随后才把 `partial_results[req-1]` 清成 `{}`。`FAILED` 记录和 stream queue 注册都保留。
+- 第 4 格让 abort transport 不可用。transport 是消息通道。这是本例首次失败的构造原因，不是说每次 abort 都因此失败。广播先失败，失败处理随后才从 `partial_results` 删除 `req-1` 这一项。`FAILED` 记录和 stream queue 注册都保留。
 - 第 5 格取走错误或让读者关闭。读者清理再次尝试 abort，本例也失败，随后删除 `stream_queues[req-1]`。`FAILED` 请求记录仍保留。
-- 第 6 格再次创建 `req-1`，占用检查拒绝同名请求。第 7 格让外部代码选择 `await abort("req-1")` 或停止 coordinator，完成前没有后台释放。第 8 格在 queue 和 future 已删除后清掉请求记录，四类持有者都为空，`request_id_is_reserved("req-1")` 变成 false。
+- 第 6 格再次创建 `req-1`，占用检查拒绝同名请求。第 7 格给出两种不同操作。`await abort("req-1") · 只处理这个请求` 只释放这个请求。另一条是 `或 stop coordinator · 关闭路径`，让 coordinator 仍持有的每个请求失败，不只 `req-1`；`stop 清空 requests + partial_results`。选定路径完成前没有后台释放。第 8 格在 queue 和 future 已删除后清掉请求记录，四类持有者就是占住这个 ID 的记录或任务。它们都为空后，`request_id_is_reserved("req-1")` 变成 false。
 - 桌面和手机都让同一个 `req-1` 记录依次经过八个状态。桌面保留八行详细回顾；手机用两列八格回顾，末相的当前记录仍保留创建、部分结果、abort 和读者清理的细节。
 
 ### 公式
@@ -357,14 +357,14 @@ $$
 - 创建时：$R=\{req\text{-}1\}$ 从 `PENDING` 变成 `RUNNING`，future 和 stream queue 注册已经存在，`partial_results` 不存在，queue 是 0 B。`delivered = 0 B`，ID 被占用。
 - 一个 terminal 的结果和后续 chunks 之后：请求仍在运行，`partial_results[req-1] = output` 现在才存在，queue 有 12 B。读者仍没取走任何输出。
 - 上限失败：`RUNNING → FAILED`，负载从 12 B 变成 0 B，completion future 被删除。stream queue 注册和 `partial_results = output` 仍保留。
-- abort 失败和读者清理：广播失败先于 `partial_results: output → {}`。读者清理随后删除 `stream_queues[req-1]`，`FAILED` 记录让 $\operatorname{reserved}(req\text{-}1)=\mathrm{true}$，所以同名请求被拒。
+- abort 失败和读者清理：广播失败后，失败处理才从 `partial_results` 删除 `req-1` 这一项。读者清理随后删除 `stream_queues[req-1]`，`FAILED` 记录让 $\operatorname{reserved}(req\text{-}1)=\mathrm{true}$，所以同名请求被拒。
 - 外部清理：完成前 ID 仍被占用。四类持有者都清空后，$\operatorname{reserved}(req\text{-}1)=\mathrm{false}$。
 
 ### 显式重试释放
 
-- transport 不可用只是本例首次失败的原因。失败处理先设置 `FAILED` 并等待广播，再清空 `partial_results`。读者清理会先再次调用 `abort()`，再在 `finally` 里删除 stream queue 和剩余提交记录。本例让这次重试的 transport 也不可用，所以 queue 删除后请求记录仍在。此后没有后台释放，外部代码必须再次调用 `abort()` 或停止 coordinator。
+- transport 不可用只是本例首次失败的原因。失败处理先设置 `FAILED` 并等待广播，再从 `partial_results` 删除 `req-1` 这一项。读者清理会先再次调用 `abort()`，再在 `finally` 里删除 stream queue 和剩余提交记录。本例让这次重试的 transport 也不可用，所以 queue 删除后请求记录仍在。此后没有后台释放，外部代码必须再次调用 `abort()` 或停止 coordinator。
 - `FAILED` 请求如果 abort 没送到，可以再次调用 `abort()`。`run_abort` 成功广播后，把请求标成 `ABORTED`，删除 `requests[req-1]` 和 `partial_results[req-1]`。task 完成回调再删除 abort task。读者清理已经完成，四类持有者就都为空。
-- `stop()` 是另一种释放路径，不是 abort 成功送达。它让待处理请求失败，再清空请求和暂存结果的 map。本步只展示两条路径都能释放 ID，不展开它们的作用范围或其余关闭过程。
+- `stop()` 是另一种释放路径，不是 abort 成功送达。它让 coordinator 仍持有的每个请求失败，并清空 `requests` 和 `partial_results`。舞台把这条 coordinator 级关闭路径与只处理 `req-1` 的 `await abort("req-1")` 对照。其余关闭过程不展开。
 - 已经 `COMPLETED` 或 `ABORTED` 的请求不需要重试释放，所以 `abort()` 对这两种状态返回 false。
 
 ### 边界与出处

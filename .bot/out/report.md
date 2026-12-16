@@ -1,3 +1,20 @@
+## lane k1 · 2026-12-16 · Omni-178：Ch.14 Step 8 的请求级 abort 与 coordinator 关闭
+
+- **起点与范围**：HEAD＝`86f871d8`，工作树干净。按固定复审指定取下一合格 P1 **Omni-178**，Omni-177 保持开放，不返工。只改 Ch.14 Step 8、对应双语 deep／出处、共享定向审计、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。
+- **两种释放范围**：第 7 格直接标 `await abort("req-1") · this request only`，只处理这个请求；`stop coordinator` 标为关闭路径，让 coordinator 仍持有的每个请求失败，不只 `req-1`，并清空 `requests + partial_results`。两条路径是 alternatives，完成前没有后台释放。
+- **终态与 reduced-motion**：桌面末相保留 request-only abort、shutdown、全部持有请求失败、两本 map 清空和没有后台释放；手机保留 `ABORT req-1 / STOP ALL` 与 `stop=shutdown · requests = {} · partial_results = {}`。不再用 `ONE / ALL OWNED` 或 `清 maps` 省略机制。Step 8 改为每相 1.8 秒，第 7 格六行有时间读完。
+- **删除与白话**：`partial_results[req-1] → {}` 改为 `removed`，因为 `pop(request_id, None)` 删除的是这个 entry；最后的 `partial_results = {}` 仍表示整本 map 为空。`terminal = stage finished`、transport 消息通道和占住 ID 的记录／任务都在首次出现处解释，双语 deep 与 MDX 同步。
+- **独立冷审**：general reviewer 初审 **NO-GO**，9/12、20/24，指出末相和 reduced-motion 丢失释放范围、entry 删除画成空对象，以及 terminal／transport／owners 缺白话。修复后同一 reviewer 终审 **scoped GO**：12/12、24/24、内容洞 0、DOM／几何显示洞 0。R1：「req-1 的停止消息没送到，旧记录就占着它的名字；abort 只清这个请求，stop 会关闭 coordinator，让它手里的请求都失败，并清掉请求记录和暂存结果。」最弱关注项为 R2 与 R6，均 2/2。
+- **基线与终态**：初版基线 `report-before-omni178.json` 为 **5 failures**；加强终态检查后 `report-before-omni178-final-chain.json` 另复现 **7 failures**。最终 `report-after-omni178-chain2.json` 为 **18 stage entries、130 stage states（含 reduced）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。最低桌面／手机字 **10.231803／10.760237 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `ebb3ca70a8ae56ade656e76df74c494ea55b46a7bf2ba844200f088b494f4084`、8 steps、0 flags；Step 8 readability 0 mechanical problems；deep-check 8 steps；`WAIT=18000` zh-check all clear；英文全章 mobile 与 Step 8 中文 mobile／字号门均 no layout breaks；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/omni178-shot/s8.png` 和 `.bot/out/omni172-delivery-chain/after-omni178-chain2-s8-zh-390-direct-p7.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实连接、模型、GPU、辅助技术和全站回归未运行。检查使用本树 4969 dev server，轮末关闭。finding 保持开放，下一合格 P1 为 **Omni-179**，P2 不插队。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-178 作者返工，Ch.14 Step 8 分清只处理 req-1 的 abort 与让全部持有请求失败的 coordinator 关闭路径。
+general reviewer 终审 scoped GO，Step 8 为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 Omni-179。
+基线 5＋7 failures 降为 0；build 138、transcript 双跑同 SHA、readability／deep／zh-check／mobile 全过，130 组舞台状态零失败。
+截图 `.bot/out/omni178-shot/s8.png`；PNG 目检、上游测试执行和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/14-slow-reader-backpressure/?step=8`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-177：Ch.14 Step 6 的 abort 对象与流失败结果
 
 - **起点与范围**：HEAD＝`df7c1afd`，工作树干净。按上一轮记录取下一合格 P1 **Omni-177**。只改 Ch.14 Step 6、对应双语 deep／出处、共享定向审计、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
