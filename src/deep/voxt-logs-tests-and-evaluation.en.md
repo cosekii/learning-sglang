@@ -17,23 +17,27 @@ Not expanded in this deep dive: the perf lineage (which change made which statio
 
 ### Next
 
-The first kind: 515 test files, and what three of them pin down.
+The first kind: 515 test files, and one test's input, check and result.
 
 ## Step 2 · Code tests: 515 self-checks
 
-> **In one line:** The pinned source tree holds 515 Go test files; each pins a behavior the app must keep, and three of them pin behaviors this book has already shown.
+> **In one line:** The pinned source tree holds 515 Go test files; each pins a behavior the app must keep, and SplitPCM shows one test from input to check to result.
 
 ### On the stage
 
-- The left panel counts test files by home: root package 258, session 53, meeting 36, then asr 16, omni 13, llm 10, compose 8 and everywhere else 121.
+- The left panel counts test files by home: root package 258, session 53, meeting 36, asr 16, omni 13, llm 10, compose 8 and everywhere else 121.
 - The sum panel adds the rows on stage: the formula 258 + 53 + 36 + 16 + 13 + 10 + 8 + 121 lands first, then the result = 515 test files, each pinning one behavior and re-run after each change.
-- Three pinned examples: the 9 s limit and 300 ms pause from Ch. 4 Step 4 are one test's fixture; a fake helper crashes and restarts on cue (Ch. 2); a test watches that keys never reach the log (Step 5).
+- Then one pinned test, SplitPCM (Ch. 4 Step 4): input = a 10 s clip with a 0.3 s pause at 8.5 s, split into pieces of at most 9 s; check = 2 pieces, the cut lands in the pause, and joining both pieces gives the input back; result = 8.75 s + 1.25 s, join = input, pass.
 
 ### The counts, in the tree
 
 The count was taken with `git ls-tree` on the pinned revision: 515 `Voxt/**` files ending in `_test.go` — 258 in the root package, 256 under `internal/`, 1 under `scripts/`. The `internal/` breakdown includes session 53, meeting 36, asr 16, omni 13, llm 10, compose 8 and archtest 7. One file can hold many checks, so the count is of files, not of assertions.
 
-The three examples are real tests. Ch. 4 Step 4's 9-second limit, 300 ms pause and 10-second recording come from the public `SplitPCM` fixture (`Voxt/internal/asr/split_test.go`). The supervisor tests drive a fake helper (`VOXTNEW_FAKE_HELPER`) through handshake, PCM capture, cancel, a stuck cancel, crash and restart, protocol mismatch and garble (`Voxt/internal/helper/supervisor_test.go`; the coverage list is in `Voxt/docs/helper-protocol.md`). The log tests cover rotation, the dropped-line warning and the redaction path (`Voxt/internal/logs/logs_test.go`).
+### The worked test: SplitPCM
+
+The fixture is `Voxt/internal/asr/split_test.go:13-21` on the pinned revision. It builds 10 s of sound (`320,000` bytes at 16 kHz mono PCM16: `16,000 × 2 = 32,000` bytes per second), clears `0.3 s` of it from `8.5 s` to `8.8 s`, and calls `SplitPCM(pcm, 0, 9*BytesPerSecond)`: pieces of at most `9 s`. `SplitPCM` (`Voxt/internal/asr/split.go:12-36`) looks for a quiet cut in the last quarter of the 9 s piece (from 6.75 s on): it scans 100 ms windows stepped by 50 ms from the 9 s end backwards, keeps the lowest energy, and on a tie keeps the first one seen. The pause is `[8.5 s, 8.8 s]`; the first all-quiet window is `[8.7 s, 8.8 s]`, so `cut = end − win / 2 = 8.8 s − 0.05 s = 8.75 s`. The two pieces are `8.75 s` (`280,000` bytes) and `1.25 s` (`40,000` bytes); joining them equals the 10 s input. The test fails unless there are 2 pieces, the first ends strictly inside the pause, and the join equals the input (`split_test.go:19-21`). The seconds on the stage come from applying the pinned function to that fixture; they are not a separate measurement.
+
+The other two examples in this chapter's prose are real tests too: the supervisor tests drive a fake helper (`VOXTNEW_FAKE_HELPER`) through handshake, capture, cancel, crash and restart (`Voxt/internal/helper/supervisor_test.go`), and the log tests cover rotation, the dropped-line warning and redaction (`Voxt/internal/logs/logs_test.go`). This step draws only SplitPCM.
 
 Not on the stage: the architecture guards (`internal/archtest`), which parse the Go sources to enforce import rules and file sizes — they check the code's shape, not a user-facing behavior.
 
@@ -43,17 +47,23 @@ The second kind: 31 fixed recordings, scored the same way every run.
 
 ## Step 3 · Sample evaluations: 31 fixed recordings
 
-> **In one line:** The eval doc defines 31 synthetic-voice recordings that get scored on every run — and warns, in its own text, that real dictation scores worse.
+> **In one line:** The eval doc defines 31 synthetic-voice recordings that get scored on every run; one clip shows how the dictionary fixes a term, and the doc warns that real dictation scores worse.
 
 ### On the stage
 
 - 29 short clips (169 s in all) and 2 long ones (95 s and 104 s): 29 + 2 = 31 fixed recordings, the same ones every run. The voices are synthetic — a model reading lines, not a person.
-- One score as an example: the dictionary test (Ch. 8). Of 10 dictated terms, 7 land with the dictionary as context; the 4 without then lands under it — 3 fewer.
+- One clip record, `dict-1`: its words are “VoxtNew 的新版本用 MLX 在本地跑语音模型。”; the check asks whether the dictionary term VoxtNew is written exactly as the dictionary spells it.
+- Without the dictionary, `asr.accurate` writes “Vox Tunew” → VoxtNew ✗; with the dictionary it writes “VoxtNew” → VoxtNew ✓.
+- Across the five dict clips' 10 terms on `asr.accurate`: 4 of 10 land without and 7 of 10 with (+3).
 - Three warnings: the eval doc itself says real dictation scores worse; the speaker 11 / 11 was the old scoring (Ch. 14 Step 6); the cleanup evaluations are a kept record and no longer run.
+
+### The clip record
+
+`Voxt/testdata/eval/clips.json:75-79` defines `dict-1`: its `text` and `clean` are “VoxtNew 的新版本用 MLX 在本地跑语音模型。”, its `terms` are `VoxtNew` and `MLX`, and its `heard` field is “Vox Tunew的新版本用MLX在本地跑语音模型。”, the transcript a speech model wrote without the dictionary. The score counts a term when the text writes it exactly as the dictionary does (`Voxt/docs/eval.md:30`). On this clip the term VoxtNew is written “Vox Tunew” without the dictionary, and the doc's context-bias note says the bias fixes “VoxtNew” on `asr.accurate` (`eval.md:104`), so the same check passes with the dictionary. Across the five `dict` clips (10 terms), the same table gives `asr.accurate` 7 of 10 with the dictionary against 4 of 10 without (`eval.md:97-102`); `asr.fast` is 4 against 3. The stage follows one term and one model, not every clip.
 
 ### The set, in the doc
 
-The set lives in `testdata/eval/`: 29 short clips plus 2 long, grouped zh-filler / zh-plain / en / mix / dict / dict2 / long, all Qwen3-TTS synthetic voices — "studio-clean synthetic speech: no noise, no accents, no real hesitation. Real dictation will score worse." (`Voxt/docs/eval.md`, eval-set section). Scores are normalised error rates (CER on Chinese, WER on English) plus term and fault checks. The runs are `TestEvalASR`, `TestEvalLongASR` and `TestEvalDictASR` behind `VOXTNEW_EVAL=1`; the dictionary number on the stage is the doc's context-bias result, 7/10 terms with the dictionary against 4/10 without.
+The set lives in `testdata/eval/`: 29 short clips plus 2 long, grouped zh-filler / zh-plain / en / mix / dict / dict2 / long, all Qwen3-TTS synthetic voices — "studio-clean synthetic speech: no noise, no accents, no real hesitation. Real dictation will score worse." (`Voxt/docs/eval.md`, eval-set section). Scores are normalised error rates (CER on Chinese, WER on English) plus term and fault checks. The runs are `TestEvalASR`, `TestEvalLongASR` and `TestEvalDictASR` behind `VOXTNEW_EVAL=1`; the dictionary number on the stage is the doc's context-bias result for asr.accurate: 7/10 terms with the dictionary against 4/10 without.
 
 Two boundaries the stage states. The multi-speaker 11/11 was measured under the old scoring rule — majority-voice per label, last round only — and never re-run under the PR's 1:1 matching rule (`Voxt/docs/MTDEvaluation.zh-CN.md`, the 2026-11-17 note). And the doc's large LLM sections are marked history: those evals ran the retired `voxtnew-llm` and were removed with it (`eval.md`, running-it section), so a "cleanup score" from them is a record, not a current guarantee.
 

@@ -15,6 +15,7 @@
     VOXT_EVAL_LONG_CLIPS,
     VOXT_EVAL_LONG_SECONDS,
     VOXT_EVAL_CLIP_COUNT,
+    VOXT_EVAL_DICT_CLIPS,
     VOXT_EVAL_DICT_TERMS,
     VOXT_EVAL_DICT_WITH,
     VOXT_EVAL_DICT_WITHOUT,
@@ -28,6 +29,17 @@
     VOXT_TEST_COMPOSE_FILES,
     VOXT_TEST_OTHER_FILES,
     VOXT_MANUAL_TEST_MINUTES,
+    VOXT_EVAL_DICT_CLIP_ID,
+    VOXT_EVAL_DICT_CLIP_TEXT,
+    VOXT_EVAL_DICT_CLIP_TERM,
+    VOXT_EVAL_DICT_CLIP_WRONG,
+    VOXT_EVAL_DICT_MODEL,
+    VOXT_SPLIT_TEST_SECONDS,
+    VOXT_SPLIT_TEST_PAUSE_AT_SECONDS,
+    VOXT_SPLIT_TEST_PAUSE_SECONDS,
+    VOXT_SPLIT_TEST_MAX_SECONDS,
+    VOXT_SPLIT_TEST_FIRST_PIECE_SECONDS,
+    VOXT_SPLIT_TEST_SECOND_PIECE_SECONDS,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -36,11 +48,11 @@
     caption: 'Chapter 15 asked which claims have evidence. Three kinds of proof hang on the route.',
     captionZh: '第 15 章问哪些结论有证据。三种证据挂上这条路线。',
   }, {
-    caption: 'The app checks itself with 515 test files. Each one pins a behavior.',
-    captionZh: 'app 用 515 份测试自己考自己。每份钉住一个行为。',
+    caption: 'The app checks itself with 515 test files. One test splits a 10-second clip and checks both pieces join back.',
+    captionZh: 'app 用 515 份测试自己考自己。一份测试切开 10 秒录音，再检查两段拼回原样。',
   }, {
-    caption: '31 fixed recordings get scored. The voices are synthetic, so real dictation scores worse.',
-    captionZh: '31 段固定录音被打分。嗓音是合成的，真人说的话分数更差。',
+    caption: '31 fixed recordings get scored. One clip shows the dictionary fixing VoxtNew: 7 of 10 terms land against 4.',
+    captionZh: '31 段固定录音被打分。有词典写对 VoxtNew，10 个术语中 7 个落上，没词典 4 个。',
   }, {
     caption: "The manual's required checks take about 80 minutes, not counting downloads. This book ran none of them.",
     captionZh: '手册的必做检查约 80 分钟，不含模型下载。本书一项也没跑。',
@@ -58,11 +70,11 @@
     en: 'The picture builds in order: chapter 15\'s question about evidence, then the book\'s six-station route from you press to save text. Three tag cards appear one at a time — code test, the app checks itself; sample eval, fixed recordings scored; real check, a person on a real Mac — and as each card appears, its coloured dot lands on the question bar. A last line lists the chapter\'s seven steps.',
     zh: '画面按顺序形成：第 15 章关于证据的问题，然后是本书从你按一下到保存文字的六站路线。三张标签卡逐个出现——代码测试，app 自己考自己；样本评测，固定录音打分；真机检查，人在真机上做——每出现一张，它的色点落到问题条上。最后一行列出本章七步。',
   }, {
-    en: 'The picture builds in order: test files counted by home, root package 258, session 53, meeting 36, then asr 16, omni 13, llm 10, compose 8 and everywhere else 121. The sum panel adds the rows up — the formula lands first, the result 515 test files follows — then three pinned examples: the nine-second split fixture, a fake helper crashing on cue, and a test watching that keys never reach the log.',
-    zh: '画面按顺序形成：按归属数出的测试文件，root 包 258、session 53、meeting 36，再是 asr 16、omni 13、llm 10、compose 8 和其余 121。合计面板把各行加起来——先落算式，再落结果 515 份测试——然后是三个钉住的例子：9 秒切分的测试夹具、一个按指令崩溃的假 helper，以及一个盯着钥匙不进日志的测试。',
+    en: 'The picture builds in order: test files counted by home, root package 258, session 53, meeting 36, asr 16, omni 13, llm 10, compose 8 and everywhere else 121. The sum panel adds the rows up — the formula lands first, the result 515 test files follows — then one pinned test, SplitPCM: its input is a 10-second clip with a 0.3-second pause at 8.5 seconds and a 9-second piece limit, the check asks for two pieces cut inside the pause that join back to the input, and the result is 8.75 seconds plus 1.25 seconds, joining back, pass.',
+    zh: '画面按顺序形成：按归属数出的测试文件，root 包 258、session 53、meeting 36、asr 16、omni 13、llm 10、compose 8 和其余 121。合计面板把各行加起来——先落算式，再落结果 515 份测试——然后是一份钉住的测试 SplitPCM：输入是 10 秒录音、8.5 秒处停 0.3 秒、每段最多 9 秒；检查要求切出 2 段、切点落在停顿里、两段拼回原样；结果是 8.75 秒加 1.25 秒，拼回原样，通过。',
   }, {
-    en: 'The picture builds in order: 29 short clip tiles and 2 long bars, the sum 29 plus 2 equals 31 fixed recordings with a note that the voices are synthetic. A score card shows the dictionary test — 7 of 10 terms with the dictionary first, then 4 of 10 without lands under it, three fewer. Warnings follow: real dictation scores worse, the speaker 11 of 11 was the old scoring, and the cleanup evals no longer run.',
-    zh: '画面按顺序形成：29 个短录音格和 2 条长录音，出现算式 29 加 2 等于 31 段固定录音，并注明嗓音是合成的。一张记分卡展示词典测试——先有词典 10 个词中 7 个，随后没有词典 4 个落在下面，少 3 个。随后是警示：真人听写分数更差，分人的 11/11 是旧口径，整理的评测不再跑了。',
+    en: 'The picture builds in order: 29 short clip tiles and 2 long bars, the sum 29 plus 2 equals 31 fixed recordings. One clip, dict-1, says “VoxtNew 的新版本用 MLX 在本地跑语音模型。”; the check asks whether the term VoxtNew is written exactly. Without the dictionary asr.accurate writes “Vox Tunew”, a miss; with the dictionary it writes “VoxtNew”, a hit. Across the five dict clips’ 10 terms, 4 of 10 land without and 7 of 10 with. Warnings follow: real dictation scores worse, the speaker 11 of 11 was the old scoring, and the cleanup evals no longer run.',
+    zh: '画面按顺序形成：29 个短录音格和 2 条长录音，出现算式 29 加 2 等于 31 段固定录音。一段录音 dict-1 说的是“VoxtNew 的新版本用 MLX 在本地跑语音模型。”；检查问术语 VoxtNew 是否写得完全一样。没有词典时 asr.accurate 写成“Vox Tunew”，没落上；有词典时写成“VoxtNew”，落上了。五个 dict 录音的 10 个术语里，没有词典落上 4 个，有词典落上 7 个。随后是警示：真人听写分数更差，分人的 11/11 是旧口径，整理的评测不再跑了。',
   }, {
     en: 'The picture builds one record: a MANUAL CHECKLIST card with a title saying this book ran none, a dark NOT RUN badge, four examples from the manual, the line required part ≈ 80 minutes (1 h 20) = two 40-minute classes, downloads excluded, and a title that says this book ran none. Four named entries — real microphone, permission dialogs, the key listener, reading other apps — appear one at a time inside the same record. The badge stays NOT RUN and no entry is ticked, because this book did not run the manual. A legend says dark is the real check status and red is the current focus.',
     zh: '画面搭出同一张记录：一张「手册清单」卡，标题写着「本书没有跑」、深色「没跑」徽标、手册里的四个例子，「必做部分 ≈ 80 分钟（1 h 20）= 两节 40 分钟的课、不含模型下载」一行，标题写着「本书没有跑」。四个条目——真麦克风、权限弹窗、按键监听、读别的 app——一条条出现在同一张记录里。徽标一直是「没跑」，没有一条打勾，因为本书没有跑这份清单。图例写明深色是真机检查的状态、红色是当前高亮。',
@@ -90,11 +102,12 @@
     return () => query.removeEventListener('change', update);
   });
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [700, 660, 640, 440, 740, 780, 680] : [470, 460, 470, 370, 520, 530, 530])[step]);
-  const LP_PHONE = [664, 624, 604, 528, 704, 744, 20];
+  const W = $derived(phone ? (step === 1 || step === 2 ? 335 : 300) : 720);
+  const H = $derived((phone ? [700, 320, 322, 440, 740, 780, 680] : [470, 460, 480, 370, 520, 530, 530])[step]);
+  const LP_PHONE_X = [236, 271, 271, 236, 236, 236, 236];
+  const LP_PHONE = [664, 304, 306, 528, 704, 744, 20];
 
-  const PHASE_COUNTS = [6, 6, 5, 5, 7, 6, 6];
+  const PHASE_COUNTS = [6, 8, 8, 5, 7, 6, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -117,16 +130,16 @@
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 13, y: 60, w: 274, h: 60 }, { x: 13, y: 140, w: 274, h: 150 }, { x: 13, y: 326, w: 274, h: 86 }, { x: 13, y: 428, w: 274, h: 86 }, { x: 13, y: 530, w: 274, h: 86 }, { x: 13, y: 612, w: 274, h: 50 }],
-    [{ x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 512, w: 274, h: 90 }],
-    [{ x: 13, y: 60, w: 274, h: 190 }, { x: 13, y: 266, w: 274, h: 50 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 490, w: 274, h: 90 }],
+    [{ x: 10, y: 48, w: 315, h: 95 }, { x: 10, y: 48, w: 315, h: 95 }, { x: 10, y: 48, w: 315, h: 95 }, { x: 10, y: 151, w: 315, h: 50 }, { x: 10, y: 151, w: 315, h: 50 }, { x: 10, y: 209, w: 315, h: 82 }, { x: 10, y: 209, w: 315, h: 82 }, { x: 10, y: 209, w: 315, h: 82 }],
+    [{ x: 10, y: 46, w: 315, h: 56 }, { x: 10, y: 46, w: 315, h: 56 }, { x: 10, y: 108, w: 315, h: 124 }, { x: 10, y: 108, w: 315, h: 124 }, { x: 10, y: 108, w: 315, h: 124 }, { x: 10, y: 108, w: 315, h: 124 }, { x: 10, y: 108, w: 315, h: 124 }, { x: 10, y: 240, w: 315, h: 48 }],
     [{ x: 13, y: 60, w: 274, h: 102 }, { x: 13, y: 174, w: 274, h: 38 }, { x: 13, y: 216, w: 274, h: 38 }, { x: 13, y: 258, w: 274, h: 38 }, { x: 13, y: 300, w: 274, h: 38 }],
     [{ x: 13, y: 60, w: 274, h: 130 }, { x: 13, y: 206, w: 274, h: 40 }, { x: 13, y: 262, w: 274, h: 90 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 504, w: 274, h: 180 }, { x: 13, y: 504, w: 274, h: 180 }],
     [{ x: 13, y: 60, w: 274, h: 340 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 440, w: 274, h: 190 }, { x: 13, y: 646, w: 274, h: 80 }],
     [{ x: 13, y: 450, w: 274, h: 40 }, { x: 13, y: 84, w: 274, h: 410 }, { x: 13, y: 178, w: 274, h: 316 }, { x: 13, y: 272, w: 274, h: 222 }, { x: 13, y: 366, w: 274, h: 152 }, { x: 13, y: 456, w: 274, h: 200 }],
   ] : [
     [{ x: 20, y: 62, w: 680, h: 40 }, { x: 30, y: 116, w: 660, h: 70 }, { x: 20, y: 222, w: 213, h: 118 }, { x: 253, y: 222, w: 213, h: 118 }, { x: 487, y: 222, w: 213, h: 118 }, { x: 20, y: 366, w: 680, h: 60 }],
-    [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
-    [{ x: 20, y: 66, w: 680, h: 130 }, { x: 20, y: 212, w: 680, h: 56 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 390, w: 680, h: 46 }],
+    [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }, { x: 20, y: 336, w: 680, h: 96 }, { x: 20, y: 336, w: 680, h: 96 }],
+    [{ x: 20, y: 66, w: 680, h: 130 }, { x: 20, y: 66, w: 680, h: 130 }, { x: 20, y: 258, w: 680, h: 140 }, { x: 20, y: 258, w: 680, h: 140 }, { x: 20, y: 258, w: 680, h: 140 }, { x: 20, y: 258, w: 680, h: 140 }, { x: 20, y: 258, w: 680, h: 140 }, { x: 20, y: 404, w: 680, h: 44 }],
     [{ x: 20, y: 66, w: 680, h: 110 }, { x: 20, y: 188, w: 680, h: 28 }, { x: 20, y: 218, w: 680, h: 28 }, { x: 20, y: 248, w: 680, h: 28 }, { x: 20, y: 278, w: 680, h: 28 }],
     [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 100 }, { x: 20, y: 394, w: 680, h: 100 }],
     [{ x: 30, y: 96, w: 660, h: 130 }, { x: 30, y: 96, w: 660, h: 160 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 20, y: 296, w: 680, h: 110 }, { x: 20, y: 422, w: 680, h: 60 }],
@@ -160,7 +173,7 @@
     { name: 'root package', count: VOXT_TEST_ROOT_FILES, phase: 1 },
     { name: 'session', count: VOXT_TEST_SESSION_FILES, phase: 1 },
     { name: 'meeting', count: VOXT_TEST_MEETING_FILES, phase: 1 },
-    { name: 'asr', count: VOXT_TEST_ASR_FILES, phase: 2 },
+    { name: 'asr', count: VOXT_TEST_ASR_FILES, phase: 1 },
     { name: 'omni', count: VOXT_TEST_OMNI_FILES, phase: 2 },
     { name: 'llm', count: VOXT_TEST_LLM_FILES, phase: 2 },
     { name: 'compose', count: VOXT_TEST_COMPOSE_FILES, phase: 2 },
@@ -252,104 +265,155 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Tags are this chapter\'s map legend, not a coverage audit.', '标签是本章的地图图例，不是覆盖审计。')}</text>
       {:else if step === 1}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('CODE TESTS · 515 SELF-CHECKS', '代码测试 · 515 份自检')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('a test = a small check the app runs on itself', '测试 = app 对自己跑的小检查')}</text>
-        <rect x={phone ? 13 : 20} y={phone ? 60 : 66} width={phone ? 274 : 350} height={phone ? 330 : 250} rx="10" fill="var(--bg)" stroke="var(--fg)" />
-        <text x={phone ? 30 : 40} y={phone ? 86 : 92} class="label">{t('TEST FILES BY HOME', '按归属数测试文件')}</text>
-        {#each testRows as row, i}
-          {#if phase >= row.phase}
-            <text x={phone ? 30 : 40} y={(phone ? 118 : 124) + i * (phone ? 30 : 26)} class="mono">{row.name}</text>
-            <text x={phone ? 270 : 350} y={(phone ? 118 : 124) + i * (phone ? 30 : 26)} text-anchor="end" class="mono">{row.count}</text>
-          {/if}
-        {/each}
-        {#if phase >= 3}
-          {#if phone}
-            <rect x="13" y="406" width="274" height="90" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="30" y="430" class="label blue">{t('IN ALL', '合计')}</text>
-            <text x="30" y="458" class="formula">{VOXT_TEST_ROOT_FILES}+{VOXT_TEST_SESSION_FILES}+{VOXT_TEST_MEETING_FILES}+{VOXT_TEST_ASR_FILES}+{VOXT_TEST_OMNI_FILES}+{VOXT_TEST_LLM_FILES}+{VOXT_TEST_COMPOSE_FILES}+{VOXT_TEST_OTHER_FILES}</text>
-            {#if phase >= 4}
-              <text x="30" y="482" class="formula" in:fade={{ duration: 250 }}>= {VOXT_TEST_FILE_COUNT} {t('test files', '份测试')}</text>
+        <text x={W / 2} y={phone ? 22 : 27} text-anchor="middle" class="title">{t('CODE TESTS · 515 SELF-CHECKS', '代码测试 · 515 份自检')}</text>
+        <text x={W / 2} y={phone ? 40 : 50} text-anchor="middle" class="subtitle">{t('a test = a small check the app runs on itself', '测试 = app 对自己跑的小检查')}</text>
+        {#if phone}
+          <rect x="10" y="48" width="315" height="95" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="20" y="64" class="label">{t('TEST FILES BY HOME', '按归属数测试文件')}</text>
+          {#each testRows as row, i}
+            {#if phase >= row.phase}
+              <text x={i < 4 ? 20 : 175} y={80 + (i % 4) * 17} class="mono">{row.name}</text>
+              <text x={i < 4 ? 160 : 315} y={80 + (i % 4) * 17} text-anchor="end" class="mono">{row.count}</text>
             {/if}
-          {:else}
-            <rect x="390" y="66" width="310" height="250" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="410" y="96" class="label blue">{t('IN ALL', '合计')}</text>
-            <text x="410" y="140" class="formula">{VOXT_TEST_ROOT_FILES} + {VOXT_TEST_SESSION_FILES} + {VOXT_TEST_MEETING_FILES}</text>
-            <text x="410" y="168" class="formula">+ {VOXT_TEST_ASR_FILES} + {VOXT_TEST_OMNI_FILES} + {VOXT_TEST_LLM_FILES} + {VOXT_TEST_COMPOSE_FILES} + {VOXT_TEST_OTHER_FILES}</text>
-            {#if phase >= 4}
-              <text x="410" y="212" class="formula" in:fade={{ duration: 250 }}>= {VOXT_TEST_FILE_COUNT} {t('test files', '份测试')}</text>
-              <text x="410" y="250" class="detail" in:fade={{ duration: 250 }}>{t('each pins one behavior', '每份钉住一个行为')}</text>
-              <text x="410" y="278" class="detail" in:fade={{ duration: 250 }}>{t('and runs again after each change', '每次改动后再跑')}</text>
-            {/if}
+          {/each}
+          <rect x="10" y="151" width="315" height="50" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="20" y="166" class="label blue">{t('IN ALL', '合计')}</text>
+          {#if phase >= 3}
+            <text x="20" y="182" class="formula">{VOXT_TEST_ROOT_FILES}+{VOXT_TEST_SESSION_FILES}+{VOXT_TEST_MEETING_FILES}+{VOXT_TEST_ASR_FILES}+{VOXT_TEST_OMNI_FILES}+{VOXT_TEST_LLM_FILES}+{VOXT_TEST_COMPOSE_FILES}+{VOXT_TEST_OTHER_FILES}</text>
           {/if}
-        {/if}
-        {#if phase >= 5}
-          {#if phone}
-            <text x="20" y="534" class="pt">·</text>
-            <text x="30" y="534" class="detail">{t('Ch. 4 Step 4\'s 9 s split is one test\'s fixture', '第 4 章第 4 步的 9 秒切分是测试夹具')}</text>
-            <text x="20" y="564" class="pt">·</text>
-            <text x="30" y="564" class="detail">{t('a fake helper crashes on cue (Ch. 2)', '假 helper 按指令崩溃（第 2 章）')}</text>
-            <text x="20" y="594" class="pt">·</text>
-            <text x="30" y="594" class="detail">{t('a test watches: keys never reach the log (Step 5)', '有测试盯着：钥匙进不了日志（第 5 步）')}</text>
-          {:else}
-            <rect x="20" y="336" width="680" height="96" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="40" y="360" class="label">{t('WHAT THEY PIN · three examples', '它们钉住什么 · 三个例子')}</text>
+          {#if phase >= 4}
+            <text x="20" y="197" class="formula" in:fade={{ duration: 250 }}>= {VOXT_TEST_FILE_COUNT} {t('test files', '份测试')}</text>
+          {/if}
+          <rect x="10" y="209" width="315" height="82" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="20" y="224" class="label">{t('ONE TEST · SplitPCM (Ch. 4 Step 4)', '一份测试 · SplitPCM（第 4 章第 4 步）')}</text>
+          {#if phase >= 5}
+            <text x="20" y="242" class="pt">·</text>
+            <text x="30" y="242" class="detail">{t(`in: ${VOXT_SPLIT_TEST_SECONDS} s clip · pause ${VOXT_SPLIT_TEST_PAUSE_SECONDS} s at ${VOXT_SPLIT_TEST_PAUSE_AT_SECONDS} s · max ${VOXT_SPLIT_TEST_MAX_SECONDS} s`, `输入：${VOXT_SPLIT_TEST_SECONDS} 秒声音，${VOXT_SPLIT_TEST_PAUSE_AT_SECONDS} 秒处停 ${VOXT_SPLIT_TEST_PAUSE_SECONDS} 秒，最长 ${VOXT_SPLIT_TEST_MAX_SECONDS} 秒`)}</text>
+          {/if}
+          {#if phase >= 6}
+            <text x="20" y="260" class="pt">·</text>
+            <text x="30" y="260" class="detail">{t('check: 2 pieces · cut in pause · join = input', '检查：2 段 · 切在停顿里 · 拼回原样')}</text>
+          {/if}
+          {#if phase >= 7}
+            <text x="20" y="278" class="pt">·</text>
+            <text x="30" y="278" class="detail">{t(`out: ${VOXT_SPLIT_TEST_FIRST_PIECE_SECONDS} s + ${VOXT_SPLIT_TEST_SECOND_PIECE_SECONDS} s · join ✓ · PASS`, `结果：${VOXT_SPLIT_TEST_FIRST_PIECE_SECONDS} 秒 + ${VOXT_SPLIT_TEST_SECOND_PIECE_SECONDS} 秒 · 拼回原样 ✓ · 通过`)}</text>
+          {/if}
+        {:else}
+          <rect x="20" y="66" width="350" height="250" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="40" y="92" class="label">{t('TEST FILES BY HOME', '按归属数测试文件')}</text>
+          {#each testRows as row, i}
+            {#if phase >= row.phase}
+              <text x="40" y={124 + i * 26} class="mono">{row.name}</text>
+              <text x="350" y={124 + i * 26} text-anchor="end" class="mono">{row.count}</text>
+            {/if}
+          {/each}
+          <rect x="390" y="66" width="310" height="250" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="410" y="96" class="label blue">{t('IN ALL', '合计')}</text>
+          {#if phase >= 3}
+            <text x="410" y="140" class="formula">{VOXT_TEST_ROOT_FILES} + {VOXT_TEST_SESSION_FILES} + {VOXT_TEST_MEETING_FILES} + {VOXT_TEST_ASR_FILES}</text>
+            <text x="410" y="168" class="formula">+ {VOXT_TEST_OMNI_FILES} + {VOXT_TEST_LLM_FILES} + {VOXT_TEST_COMPOSE_FILES} + {VOXT_TEST_OTHER_FILES}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="410" y="212" class="formula" in:fade={{ duration: 250 }}>= {VOXT_TEST_FILE_COUNT} {t('test files', '份测试')}</text>
+            <text x="410" y="250" class="detail" in:fade={{ duration: 250 }}>{t('each pins one behavior', '每份钉住一个行为')}</text>
+            <text x="410" y="278" class="detail" in:fade={{ duration: 250 }}>{t('and runs again after each change', '每次改动后再跑')}</text>
+          {/if}
+          <rect x="20" y="336" width="680" height="96" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="40" y="360" class="label">{t('ONE TEST · SplitPCM · Ch. 4 Step 4\'s fixture', '一份测试 · SplitPCM · 第 4 章第 4 步的夹具')}</text>
+          {#if phase >= 5}
             <text x="28" y="384" class="pt">·</text>
-            <text x="38" y="384" class="detail">{t('the 9 s limit and 300 ms pause from Ch. 4 Step 4 are one test\'s fixture', '第 4 章第 4 步的 9 秒上限和 300 ms 停顿就是一份测试的夹具')}</text>
+            <text x="38" y="384" class="detail">{t(`input: ${VOXT_SPLIT_TEST_SECONDS} s clip · ${VOXT_SPLIT_TEST_PAUSE_SECONDS} s pause at ${VOXT_SPLIT_TEST_PAUSE_AT_SECONDS} s · max piece ${VOXT_SPLIT_TEST_MAX_SECONDS} s`, `输入：${VOXT_SPLIT_TEST_SECONDS} 秒录音 · 在 ${VOXT_SPLIT_TEST_PAUSE_AT_SECONDS} 秒处停 ${VOXT_SPLIT_TEST_PAUSE_SECONDS} 秒 · 每段最多 ${VOXT_SPLIT_TEST_MAX_SECONDS} 秒`)}</text>
+          {/if}
+          {#if phase >= 6}
             <text x="28" y="404" class="pt">·</text>
-            <text x="38" y="404" class="detail">{t('a fake helper crashes and restarts on cue, watched by a test (Ch. 2)', '一个假 helper 按指令崩溃又重启，有测试看着（第 2 章）')}</text>
+            <text x="38" y="404" class="detail">{t('check: 2 pieces · cut inside the pause · joining both = input', '检查：切成 2 段 · 切点落在停顿里 · 两段拼回等于输入')}</text>
+          {/if}
+          {#if phase >= 7}
             <text x="28" y="424" class="pt">·</text>
-            <text x="38" y="424" class="detail">{t('a test watches that keys never reach the log (Step 5)', '有测试盯着钥匙永远进不了日志（第 5 步）')}</text>
+            <text x="38" y="424" class="detail">{t(`result: ${VOXT_SPLIT_TEST_FIRST_PIECE_SECONDS} s + ${VOXT_SPLIT_TEST_SECOND_PIECE_SECONDS} s = ${VOXT_SPLIT_TEST_SECONDS} s · join = input ✓ → PASS`, `结果：${VOXT_SPLIT_TEST_FIRST_PIECE_SECONDS} 秒 + ${VOXT_SPLIT_TEST_SECOND_PIECE_SECONDS} 秒 = ${VOXT_SPLIT_TEST_SECONDS} 秒 · 拼回输入 ✓ → 通过`)}</text>
           {/if}
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Counted at the pinned source · files hold many checks.' : 'Counted from the pinned source tree; each file can hold many checks.', '按固定的源码树数出；每份文件里有多条检查。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Pinned source count.', '按固定源码数出。') : t('Counted from the pinned source tree; each file can hold many checks.', '按固定的源码树数出；每份文件里有多条检查。')}</text>
       {:else if step === 2}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t(phone ? 'SAMPLE EVALUATIONS · SCORED' : 'SAMPLE EVALUATIONS · SCORED RECORDINGS', '样本评测 · 被打分的录音')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('a sample = the same recording, replayed every run', '样本 = 每次都重放的同一段录音')}</text>
-        <rect x={phone ? 13 : 20} y={phone ? 60 : 66} width={phone ? 274 : 440} height={phone ? 190 : 130} rx="10" fill="var(--bg)" stroke="var(--fg)" />
-        <text x={phone ? 30 : 40} y={phone ? 84 : 90} class="label">{t('SHORT CLIPS · SYNTHETIC VOICES', '短录音 · 合成嗓音')}</text>
-        {#each Array(VOXT_EVAL_SHORT_CLIPS) as _, i}
-          {@const perRow = phone ? 12 : 15}
-          <rect x={(phone ? 30 : 40) + (i % perRow) * (phone ? 19 : 27)} y={(phone ? 96 : 102) + Math.floor(i / perRow) * 24} width={phone ? 14 : 20} height="16" rx="3" fill="var(--gen-soft)" stroke="var(--gen)" />
-        {/each}
-        <text x={phone ? 30 : 40} y={phone ? 178 : 168} class="detail">{VOXT_EVAL_SHORT_CLIPS} {t('short ·', '段短的 · 共')} {VOXT_EVAL_SHORT_SECONDS} s</text>
-          <text x={phone ? 30 : 40} y={phone ? 200 : 186} class="detail">{t(phone ? 'synthetic voice = a model, not a person' : 'synthetic voice = a model reading lines, not a person', '合成嗓音 = 模型念稿子，不是真人')}</text>
-        {#if !phone}
+        <text x={W / 2} y={phone ? 22 : 27} text-anchor="middle" class="title">{t(phone ? 'SAMPLE EVALUATIONS · SCORED' : 'SAMPLE EVALUATIONS · SCORED RECORDINGS', '样本评测 · 被打分的录音')}</text>
+        <text x={W / 2} y={phone ? 40 : 50} text-anchor="middle" class="subtitle">{t('a sample = the same recording, replayed every run', '样本 = 每次都重放的同一段录音')}</text>
+        {#if phone}
+          <rect x="10" y="46" width="315" height="56" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="20" y="62" class="label">{t('31 FIXED RECORDINGS · SYNTHETIC VOICES', '31 段固定录音 · 合成嗓音')}</text>
+          {#each Array(VOXT_EVAL_SHORT_CLIPS) as _, i}
+            <rect x={20 + i * 9} y="66" width="6" height="8" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          {/each}
+          <rect x="20" y="78" width="140" height="5" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <rect x="168" y="78" width="148" height="5" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          {#if phase >= 1}
+            <text x={W / 2} y="97" text-anchor="middle" class="detail">{t(`${VOXT_EVAL_SHORT_CLIPS} + ${VOXT_EVAL_LONG_CLIPS} = ${VOXT_EVAL_CLIP_COUNT} · same ones every run`, `${VOXT_EVAL_SHORT_CLIPS} + ${VOXT_EVAL_LONG_CLIPS} = ${VOXT_EVAL_CLIP_COUNT} 段 · 每次重放同样几段`)}</text>
+          {/if}
+          <rect x="10" y="108" width="315" height="124" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="20" y="124" class="label blue">{t('ONE CLIP · dict-1 · DICTIONARY ON / OFF', '一段录音 · dict-1 · 有词典／没词典')}</text>
+          {#if phase >= 2}
+            <text x="20" y="142" class="detail">“{VOXT_EVAL_DICT_CLIP_TEXT}”</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="20" y="160" class="detail">{t(`check: is ${VOXT_EVAL_DICT_CLIP_TERM} written exactly?`, `检查：${VOXT_EVAL_DICT_CLIP_TERM} 写对了吗？`)}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="20" y="178" class="detail">{t(`without dictionary: writes “${VOXT_EVAL_DICT_CLIP_WRONG}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✗`, `没有词典：写成“${VOXT_EVAL_DICT_CLIP_WRONG}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✗`)}</text>
+          {/if}
+          {#if phase >= 5}
+            <text x="20" y="196" class="detail">{t(`with dictionary: writes “${VOXT_EVAL_DICT_CLIP_TERM}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✓`, `有词典：写成“${VOXT_EVAL_DICT_CLIP_TERM}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✓`)}</text>
+          {/if}
+          {#if phase >= 6}
+            <text x="20" y="214" class="detail">{t(`${VOXT_EVAL_DICT_MODEL} · ${VOXT_EVAL_DICT_TERMS} terms: ${VOXT_EVAL_DICT_WITHOUT}/${VOXT_EVAL_DICT_TERMS} → ${VOXT_EVAL_DICT_WITH}/${VOXT_EVAL_DICT_TERMS} (+${VOXT_EVAL_DICT_WITH - VOXT_EVAL_DICT_WITHOUT})`, `${VOXT_EVAL_DICT_MODEL} · ${VOXT_EVAL_DICT_TERMS} 个词：${VOXT_EVAL_DICT_WITHOUT}/${VOXT_EVAL_DICT_TERMS} → ${VOXT_EVAL_DICT_WITH}/${VOXT_EVAL_DICT_TERMS}（+${VOXT_EVAL_DICT_WITH - VOXT_EVAL_DICT_WITHOUT}）`)}</text>
+          {/if}
+          {#if phase >= 7}
+            <text x="18" y="248" class="pt">·</text>
+            <text x="28" y="248" class="detail">{t('real dictation scores worse (the doc says so)', '文档自己写：真人听写分数更差')}</text>
+            <text x="18" y="264" class="pt">·</text>
+            <text x="28" y="264" class="detail">{t('speaker 11/11 was old scoring (Ch. 14 Step 6)', '分人 11/11 是旧口径（第 14 章第 6 步）')}</text>
+            <text x="18" y="280" class="pt">·</text>
+            <text x="28" y="280" class="detail">{t('cleanup evals are a record; they no longer run', '整理的评测只留记录，不再跑')}</text>
+          {/if}
+        {:else}
+          <rect x="20" y="66" width="440" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="40" y="90" class="label">{t('SHORT CLIPS · SYNTHETIC VOICES', '短录音 · 合成嗓音')}</text>
+          {#each Array(VOXT_EVAL_SHORT_CLIPS) as _, i}
+            <rect x={40 + (i % 15) * 27} y={102 + Math.floor(i / 15) * 24} width="20" height="16" rx="3" fill="var(--gen-soft)" stroke="var(--gen)" />
+          {/each}
+          <text x="40" y="168" class="detail">{VOXT_EVAL_SHORT_CLIPS} {t('short ·', '段短的 · 共')} {VOXT_EVAL_SHORT_SECONDS} s</text>
+          <text x="40" y="186" class="detail">{t('synthetic voice = a model reading lines, not a person', '合成嗓音 = 模型念稿子，不是真人')}</text>
           <rect x="480" y="66" width="220" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="500" y="90" class="label">{t('LONG ONES', '长录音')}</text>
           <rect x="500" y="104" width="120" height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
           <rect x="500" y="130" width="120" height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x="500" y="176" class="detail">{VOXT_EVAL_LONG_CLIPS} {t('long ·', '段长的 ·')} {VOXT_EVAL_LONG_SECONDS[0]} s + {VOXT_EVAL_LONG_SECONDS[1]} s</text>
-        {:else}
-          <text x="30" y="236" class="detail">{VOXT_EVAL_LONG_CLIPS} {t('long ·', '段长的 ·')} {VOXT_EVAL_LONG_SECONDS[0]} s + {VOXT_EVAL_LONG_SECONDS[1]} s</text>
-        {/if}
-        {#if phase >= 1}
-          <text x={W / 2} y={phone ? 288 : 240} text-anchor="middle" class="formula">{VOXT_EVAL_SHORT_CLIPS} + {VOXT_EVAL_LONG_CLIPS} = {VOXT_EVAL_CLIP_COUNT} {t('fixed recordings · the same ones every run', '段固定录音 · 每次都重放这几段')}</text>
-        {/if}
-        {#if phase >= 2}
-          <rect x={phone ? 13 : 20} y={phone ? 352 : 284} width={phone ? 274 : 680} height={phone ? 120 : 108} rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-          <text x={phone ? 30 : 40} y={phone ? 378 : 310} class="label blue">{t('ONE SCORE · THE DICTIONARY TEST (Ch. 8)', '一次打分 · 词典测试（第 8 章）')}</text>
-          <text x={phone ? 30 : 40} y={phone ? 408 : 338} class="formula">{VOXT_EVAL_DICT_TERMS} {t('terms dictated', '个术语')}</text>
-          <text x={phone ? 30 : 40} y={phone ? 434 : 360} class="formula">{t('with the dictionary', '有词典')} {VOXT_EVAL_DICT_WITH} / {VOXT_EVAL_DICT_TERMS}</text>
-        {/if}
-        {#if phase >= 3}
-          <text x={phone ? 30 : 40} y={phone ? 460 : 382} class="formula" in:fade={{ duration: 250 }}>{t('without', '没有')} {VOXT_EVAL_DICT_WITHOUT} / {VOXT_EVAL_DICT_TERMS} · {t('the dictionary lands', '有词典多落上')} +{VOXT_EVAL_DICT_WITH - VOXT_EVAL_DICT_WITHOUT} {t('more', '个')}</text>
-        {/if}
-        {#if phase >= 4}
-          {#if phone}
-            <text x="20" y="510" class="pt">·</text>
-            <text x="30" y="510" class="detail">{t('the doc itself: real dictation scores worse', '文档自己写：真人听写分数更差')}</text>
-            <text x="20" y="540" class="pt">·</text>
-            <text x="30" y="540" class="detail">{t('11 / 11 speakers: the old scoring (Ch. 14)', '分人的 11/11 是旧口径（第 14 章）')}</text>
-            <text x="20" y="570" class="pt">·</text>
-            <text x="30" y="570" class="detail">{t('the cleanup evals are a record; they no longer run', '整理的评测只留下记录，不再跑了')}</text>
-          {:else}
-            <text x="28" y="412" class="pt">·</text>
-            <text x="38" y="412" class="detail">{t('studio-clean synthetic voices — the doc itself warns: real dictation scores worse', '录音棚级的干净合成嗓音 —— 文档自己警告：真人听写分数更差')}</text>
-            <text x="28" y="436" class="pt">·</text>
-            <text x="38" y="436" class="detail">{t('the speaker 11 / 11 was the old scoring (Ch. 14 Step 6); the cleanup evals are a kept record and no longer run', '分人的 11/11 是旧口径（第 14 章第 6 步）；整理的评测是留下的记录，不再跑了')}</text>
+          {#if phase >= 1}
+            <text x={W / 2} y="240" text-anchor="middle" class="formula">{VOXT_EVAL_SHORT_CLIPS} + {VOXT_EVAL_LONG_CLIPS} = {VOXT_EVAL_CLIP_COUNT} {t('fixed recordings · the same ones every run', '段固定录音 · 每次都重放这几段')}</text>
+          {/if}
+          <rect x="20" y="258" width="680" height="140" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="40" y="280" class="label blue">{t(`ONE CLIP · ${VOXT_EVAL_DICT_CLIP_ID} · THE DICTIONARY TEST (Ch. 8)`, `一段录音 · ${VOXT_EVAL_DICT_CLIP_ID} · 词典测试（第 8 章）`)}</text>
+          {#if phase >= 2}
+            <text x="40" y="298" class="detail">{t(`clip: ${VOXT_EVAL_DICT_CLIP_TEXT}`, `录音：${VOXT_EVAL_DICT_CLIP_TEXT}`)}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="40" y="316" class="detail">{t(`check: is ${VOXT_EVAL_DICT_CLIP_TERM} written exactly as the dictionary spells it?`, `检查：词典术语 ${VOXT_EVAL_DICT_CLIP_TERM} 是否写得完全一样？`)}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="40" y="338" class="detail">{t(`without dictionary: ${VOXT_EVAL_DICT_MODEL} writes “${VOXT_EVAL_DICT_CLIP_WRONG}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✗`, `没有词典：${VOXT_EVAL_DICT_MODEL} 写成“${VOXT_EVAL_DICT_CLIP_WRONG}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✗`)}</text>
+          {/if}
+          {#if phase >= 5}
+            <text x="40" y="356" class="detail">{t(`with dictionary: ${VOXT_EVAL_DICT_MODEL} writes “${VOXT_EVAL_DICT_CLIP_TERM}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✓`, `有词典：${VOXT_EVAL_DICT_MODEL} 写成“${VOXT_EVAL_DICT_CLIP_TERM}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✓`)}</text>
+          {/if}
+          {#if phase >= 6}
+            <text x="40" y="378" class="label blue">{t(`${VOXT_EVAL_DICT_CLIPS} dict clips · ${VOXT_EVAL_DICT_TERMS} terms: without ${VOXT_EVAL_DICT_WITHOUT}/${VOXT_EVAL_DICT_TERMS} → with ${VOXT_EVAL_DICT_WITH}/${VOXT_EVAL_DICT_TERMS} (+${VOXT_EVAL_DICT_WITH - VOXT_EVAL_DICT_WITHOUT})`, `${VOXT_EVAL_DICT_CLIPS} 个 dict 录音 · ${VOXT_EVAL_DICT_TERMS} 个术语：没有 ${VOXT_EVAL_DICT_WITHOUT}/${VOXT_EVAL_DICT_TERMS} → 有 ${VOXT_EVAL_DICT_WITH}/${VOXT_EVAL_DICT_TERMS}（+${VOXT_EVAL_DICT_WITH - VOXT_EVAL_DICT_WITHOUT}）`)}</text>
+          {/if}
+          {#if phase >= 7}
+            <text x="28" y="420" class="pt">·</text>
+            <text x="38" y="420" class="detail">{t('studio-clean synthetic voices — the doc itself warns: real dictation scores worse', '录音棚级的干净合成嗓音 —— 文档自己警告：真人听写分数更差')}</text>
+            <text x="28" y="442" class="pt">·</text>
+            <text x="38" y="442" class="detail">{t('the speaker 11 / 11 was the old scoring (Ch. 14 Step 6); the cleanup evals are a kept record and no longer run', '分人的 11/11 是旧口径（第 14 章第 6 步）；整理的评测是留下的记录，不再跑了')}</text>
           {/if}
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: Voxt/docs/eval.md at the pinned revision.', '出处：固定版本的 Voxt/docs/eval.md。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'eval.md (pinned).' : 'Source: Voxt/docs/eval.md at the pinned revision.', phone ? '出处：eval.md。' : '出处：固定版本的 Voxt/docs/eval.md。')}</text>
       {:else if step === 3}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('REAL-MAC CHECKS · THIS BOOK RAN NONE', '真机检查 · 本书没有跑')}</text>
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle" style="fill: var(--fg)">{t('four examples from the manual', '手册里的四个例子')}</text>
@@ -586,7 +650,7 @@
       {#if focus}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? LP_PHONE_X[step] : 640} y={phone ? LP_PHONE[step] : 20} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

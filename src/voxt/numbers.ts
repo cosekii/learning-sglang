@@ -522,10 +522,20 @@ export const VOXT_EVAL_LONG_SECONDS = [95, 104];
 export const VOXT_EVAL_CLIP_COUNT = VOXT_EVAL_SHORT_CLIPS + VOXT_EVAL_LONG_CLIPS;
 
 // Public dictionary eval (Voxt/docs/eval.md, dictionary section): of 10
-// dictated terms, 7 landed with the dictionary as context, 4 without.
+// dictated terms on asr.accurate, 7 landed with the dictionary as context,
+// 4 without.
+export const VOXT_EVAL_DICT_CLIPS = 5;
 export const VOXT_EVAL_DICT_TERMS = 10;
 export const VOXT_EVAL_DICT_WITH = 7;
 export const VOXT_EVAL_DICT_WITHOUT = 4;
+// One eval clip (Voxt/testdata/eval/clips.json, dict-1 @ a6e2fc6d):
+// heard without the dictionary gives "Vox Tunew"; on asr.accurate the
+// dictionary fixes VoxtNew (Voxt/docs/eval.md).
+export const VOXT_EVAL_DICT_CLIP_ID = 'dict-1';
+export const VOXT_EVAL_DICT_CLIP_TEXT = 'VoxtNew 的新版本用 MLX 在本地跑语音模型。';
+export const VOXT_EVAL_DICT_CLIP_TERM = 'VoxtNew';
+export const VOXT_EVAL_DICT_CLIP_WRONG = 'Vox Tunew';
+export const VOXT_EVAL_DICT_MODEL = 'asr.accurate';
 
 // Public test-file count at sglang-omni a6e2fc6d (git ls-tree, Voxt/**):
 // 515 Go test files; the root package holds 258, internal/ 256, scripts/ 1.
@@ -541,6 +551,19 @@ export const VOXT_TEST_OTHER_FILES =
   VOXT_TEST_FILE_COUNT - VOXT_TEST_ROOT_FILES - VOXT_TEST_SESSION_FILES -
   VOXT_TEST_MEETING_FILES - VOXT_TEST_ASR_FILES - VOXT_TEST_OMNI_FILES -
   VOXT_TEST_LLM_FILES - VOXT_TEST_COMPOSE_FILES;
+
+// TestSplitPCM fixture (Voxt/internal/asr/split_test.go:13-21 @ a6e2fc6d):
+// 10 s of sound with a 300 ms pause starting at 8.5 s, pieces of at most 9 s.
+// The pinned SplitPCM looks at 100 ms windows stepped by 50 ms back through
+// the last quarter of the 9 s piece; the first quiet window ends at 8.8 s,
+// so the cut lands at its middle, 8.75 s, leaving pieces of 8.75 s and 1.25 s.
+export const VOXT_SPLIT_TEST_SECONDS = 10;
+export const VOXT_SPLIT_TEST_PAUSE_AT_SECONDS = 8.5;
+export const VOXT_SPLIT_TEST_PAUSE_SECONDS = 0.3;
+export const VOXT_SPLIT_TEST_MAX_SECONDS = 9;
+export const VOXT_SPLIT_TEST_FIRST_PIECE_SECONDS = 8.75;
+export const VOXT_SPLIT_TEST_SECOND_PIECE_SECONDS =
+  VOXT_SPLIT_TEST_SECONDS - VOXT_SPLIT_TEST_FIRST_PIECE_SECONDS;
 
 // Public manual checklist (Voxt/docs/manual-test.md): about 80 minutes of
 // real-Mac checks for what automated tests cannot reach.

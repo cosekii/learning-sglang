@@ -1,3 +1,17 @@
+## lane d · 2026-12-16 · Voxt-190 Ch.16 Steps 2／3：SplitPCM 夹具与 dict-1 词典记录
+
+- **起点与范围**：HEAD＝`a1bc57ce`，工作树干净；最新回归只有泛化的 `Error: Uncaught／exit 1`，无可定位布局行。`a32e27b2 10253e2d`（Voxt-172／171、Voxt-217）为已推待审材料，保持原样；按 direction 09:00「无 queued 时取本书最老合格开放 P1」，按 ID 顺序跳过已有已推修复的 165–174 与暂缓的 116–125，取 **Voxt-190（P1，`logs-tests-and-evaluation` Steps 2–3 只有总账、没有样本过程）**。只改 Ch.16 Steps 2／3、相邻接缝说明、共享 numbers、双语 deep／MDX、生成 transcript、评分卡、定向审计和本报告；不改其他步／章／书或 `.bot/memory/`。类型为「修旧」。Voxt-190 保持开放交协调复审；Voxt-212 等 P2 未动。
+- **Step 2 的实际过程**：保留八行测试文件计数与 `258+53+36+16+13+10+8+121=515`，随后演 `SplitPCM`（`Voxt/internal/asr/split_test.go:13-21`）：输入 10 秒声音、8.5 秒处停 0.3 秒、每段最多 9 秒；检查 2 段、切点在停顿里、拼回输入；按 `split.go:12-36` 从 9 秒末端每 50 毫秒扫 100 毫秒窗、取最低能量且并列取先见者，首个全静窗 `[8.7,8.8]` 的中点给出 `cut=8.75` 秒，结果 `8.75 s + 1.25 s = 10 s`、拼回输入、PASS。桌面与手机都把输入、检查、结果分成三相渐次出现；未运行测试，前文其它两个真实例子留在 deep。
+- **Step 3 的实际过程**：保留 `29+2=31`、合成嗓音与三条警示；新增 `dict-1` 记录（`Voxt/testdata/eval/clips.json:75-79`）：录音是“VoxtNew 的新版本用 MLX 在本地跑语音模型。”，检查术语 `VoxtNew` 是否按词典拼写；`asr.accurate` 没有词典写 `Vox Tunew` → ✗，有词典写 `VoxtNew` → ✓；五个 dict 录音 10 个术语的合计 `4/10 → 7/10 (+3)`（`Voxt/docs/eval.md:97-104`；`asr.fast` 4/3 留在 deep）。未补造测量，Step 4–7 的 `NOT RUN`／记录边界未动。双语 deep 与 MDX 补齐 `split_test.go:13-21`、`split.go:12-36`、`clips.json:75-79`、`eval.md:30,97-104` 出处。
+- **动画、版式与审计**：Steps 2／3 各改为 **8 个机制相位**；手机 viewBox 专用 W=335、H=320／322（原 W=300、H=660／640），重排为紧凑面板并把 loops 徽标移到右下、配短脚注。`.bot/out/voxt190-audit.mjs` 实跑 **1536 checks、256 states、0 failures**：英中 × 桌面 1440 × 手机 360／390／430 × 直接 `?step=N`／前一步两条入口，逐相验证输入→检查→结果的 presence 变化、SVG 出界、文字互撞、卡内 containment、`aria-label`、字号与手机首屏 controls。最低可见 SVG 字 **10.118 CSS px**（手机 360 en），桌面最低 **11.0 CSS px**；手机 controls 最大底边 **838.44 < 844**（修复前 360／390 约 1125–1279）。PNG（代表图 `.bot/out/voxt190-audit/` 共 16 张）未由本模型目检。
+- **硬门**：build **137 页**；transcript 双跑同 SHA-256 `d7fc26a8a3a9c1ed60565316654fe29e829800b8cc49f25b3a11db552a8c6234`、7 步 0 flag；readability 全章 0 mechanical problem；deep-check 16 ok；zh-check 16 all clear；mobile 全章英中 360/390/430 no layout breaks，`STEP=2 LANG=zh`／`STEP=3 LANG=zh` 均无断裂；`git diff --check` 干净。`node_modules` 原指向协调 checkout，已删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变；dev server 4501 在轮末关闭。
+- **边界**：真实儿童／真人冷读、真实 Voxt／测试／评测／模型／GPU／辅助技术和全站回归未运行；本模型无图像输入，`#4` 图像审美留给协调人／主人。证据 `.bot/out/voxt190-audit/report.json`、`.bot/out/voxt190-audit.mjs`、`memory/scores/inside-voxt/logs-tests-and-evaluation.md`。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-190 的 Ch.16 Steps 2／3：保留 515 份测试与 31 段录音总账，分别演 `SplitPCM` 的输入→检查→结果和 `dict-1` 的有无词典对比（4/10→7/10）。
+审计 1536 checks／256 states 零失败，最低 SVG 字 10.118 px，手机 controls 最大底边 838.44 < 844；build 137、双跑 transcript 同 SHA-256、readability／deep／zh／mobile 全过。
+评分卡已记 Step 2／3 作者材料 12/12、23/24（#1=1、#4 仅 DOM 几何），finding 保持开放待协调复审；下一合格 P1 为 Voxt-192。
+截图目录 `.bot/out/voxt190-audit/`；PNG 目检与真实儿童冷读未跑；dev server 与 Chrome 已关。
+
 ## lane k2 · 2026-12-16 · ML-196／ML-163 Ch.26 Steps 2／5：命中、采样与 ready 导航
 
 - **起点与范围**：HEAD＝`a32e27b2`，工作树干净。`5940e4d3` 的 ML-195 已推待审，保持原样；接续上一轮的下一合格 P1 取 **ML-196**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。只改 Ch.26 Steps 2／5、共享 ML 章头、双语 deep／出处、生成 transcript、定向审计和本报告，不改 Ch.5、Ch.42／43、其他书或 `.bot/memory/`。类型为「修旧」。评审中的 `42／43` 是旧报告标号，不按当前 roster 改写两章草稿。

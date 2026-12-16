@@ -1,0 +1,4115 @@
+{
+  "base": "http://127.0.0.1:4501/learning-sglang",
+  "checks": 1536,
+  "states": 256,
+  "failures": [],
+  "minFont": {
+    "size": 10.118,
+    "text": "root package",
+    "step": 2,
+    "lang": "en",
+    "view": "phone",
+    "width": 360,
+    "phase": 1
+  },
+  "maxPhoneControlsBottom": 838.44,
+  "entries": [
+    {
+      "lang": "en",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "direct",
+      "shots": true,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "previous",
+      "shots": true,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "direct",
+      "shots": true,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "previous",
+      "shots": true,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "phone",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "phone",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "previous",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "phone",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "phone",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "previous",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "phone",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "phone",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "previous",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "phone",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "phone",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "previous",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "phone",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "phone",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "previous",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "phone",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "phone",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "previous",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "direct",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "previous",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "direct",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "previous",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "phone",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "phone",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "previous",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "phone",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "phone",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "previous",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "phone",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "shots": true,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "phone",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "previous",
+      "shots": true,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "phone",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "shots": true,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "phone",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "previous",
+      "shots": true,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "phone",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "phone",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "previous",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "rows1": false,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "rows1": true,
+            "rows2": false,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": false,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": false,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": false,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": false,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": false,
+            "pass": false,
+            "splitpcm": true
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "rows1": true,
+            "rows2": true,
+            "formula": true,
+            "result": true,
+            "input": true,
+            "check": true,
+            "out": true,
+            "pass": true,
+            "splitpcm": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "phone",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "phone",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "previous",
+      "shots": false,
+      "phases": [
+        {
+          "phase": 0,
+          "presence": {
+            "recordings": true,
+            "formula": false,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 1,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": false,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 2,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": false,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 3,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": false,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 4,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": false,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 5,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": false,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 6,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": false
+          },
+          "issues": 0
+        },
+        {
+          "phase": 7,
+          "presence": {
+            "recordings": true,
+            "formula": true,
+            "clip": true,
+            "check": true,
+            "without": true,
+            "with": true,
+            "totals": true,
+            "warnings": true
+          },
+          "issues": 0
+        }
+      ]
+    }
+  ],
+  "failureCount": 0
+}
