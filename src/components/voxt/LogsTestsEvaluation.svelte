@@ -131,7 +131,7 @@
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 13, y: 60, w: 274, h: 60 }, { x: 13, y: 140, w: 274, h: 150 }, { x: 13, y: 326, w: 274, h: 86 }, { x: 13, y: 428, w: 274, h: 86 }, { x: 13, y: 530, w: 274, h: 86 }, { x: 13, y: 612, w: 274, h: 50 }],
     [{ x: 10, y: 46, w: 315, h: 86 }, { x: 10, y: 46, w: 315, h: 86 }, { x: 10, y: 46, w: 315, h: 86 }, { x: 10, y: 138, w: 315, h: 84 }, { x: 10, y: 138, w: 315, h: 84 }, { x: 10, y: 228, w: 315, h: 68 }, { x: 10, y: 228, w: 315, h: 68 }, { x: 10, y: 228, w: 315, h: 68 }],
-    [{ x: 10, y: 46, w: 315, h: 66 }, { x: 10, y: 46, w: 315, h: 66 }, { x: 10, y: 118, w: 315, h: 124 }, { x: 10, y: 118, w: 315, h: 124 }, { x: 10, y: 118, w: 315, h: 124 }, { x: 10, y: 118, w: 315, h: 124 }, { x: 10, y: 118, w: 315, h: 124 }, { x: 10, y: 252, w: 315, h: 44 }],
+    [{ x: 10, y: 46, w: 315, h: 80 }, { x: 10, y: 46, w: 315, h: 80 }, { x: 10, y: 130, w: 315, h: 104 }, { x: 10, y: 130, w: 315, h: 104 }, { x: 10, y: 130, w: 315, h: 104 }, { x: 10, y: 130, w: 315, h: 104 }, { x: 10, y: 130, w: 315, h: 104 }, { x: 10, y: 244, w: 315, h: 48 }],
     [{ x: 13, y: 60, w: 274, h: 102 }, { x: 13, y: 174, w: 274, h: 38 }, { x: 13, y: 216, w: 274, h: 38 }, { x: 13, y: 258, w: 274, h: 38 }, { x: 13, y: 300, w: 274, h: 38 }],
     [{ x: 13, y: 60, w: 274, h: 130 }, { x: 13, y: 206, w: 274, h: 40 }, { x: 13, y: 262, w: 274, h: 90 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 504, w: 274, h: 180 }, { x: 13, y: 504, w: 274, h: 180 }],
     [{ x: 13, y: 60, w: 274, h: 340 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 440, w: 274, h: 190 }, { x: 13, y: 646, w: 274, h: 80 }],
@@ -340,41 +340,42 @@
         <text x={W / 2} y={phone ? 22 : 27} text-anchor="middle" class="title">{t(phone ? 'SAMPLE EVALUATIONS · SCORED' : 'SAMPLE EVALUATIONS · SCORED RECORDINGS', '样本评测 · 被打分的录音')}</text>
         <text x={W / 2} y={phone ? 40 : 50} text-anchor="middle" class="subtitle">{t('a sample = the same recording, replayed every run', '样本 = 每次都重放的同一段录音')}</text>
         {#if phone}
-          <rect x="10" y="46" width="315" height="66" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="20" y="60" class="label">{t('31 FIXED RECORDINGS · SYNTHETIC VOICES', '31 段固定录音 · 合成嗓音')}</text>
+          <rect x="10" y="46" width="315" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="20" y="58" class="label">{t('31 FIXED RECORDINGS · SYNTHETIC VOICES', '31 段固定录音 · 合成嗓音')}</text>
           {#each Array(VOXT_EVAL_SHORT_CLIPS) as _, i}
-            <rect x={20 + i * 9} y="64" width="6" height="8" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <rect x={20 + i * 9} y="62" width="6" height="8" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
           {/each}
-          <rect x="20" y="76" width="140" height="5" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <rect x="168" y="76" width="148" height="5" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={W / 2} y="94" text-anchor="middle" class="detail">{t(`${VOXT_EVAL_SHORT_CLIPS} short · ${VOXT_EVAL_SHORT_SECONDS} s · ${VOXT_EVAL_LONG_CLIPS} long · ${VOXT_EVAL_LONG_SECONDS[0]} s + ${VOXT_EVAL_LONG_SECONDS[1]} s`, `${VOXT_EVAL_SHORT_CLIPS} 段短 · ${VOXT_EVAL_SHORT_SECONDS} 秒 · ${VOXT_EVAL_LONG_CLIPS} 段长 · ${VOXT_EVAL_LONG_SECONDS[0]} 秒 + ${VOXT_EVAL_LONG_SECONDS[1]} 秒`)}</text>
+          <rect x="20" y="73" width="140" height="5" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <rect x="168" y="73" width="148" height="5" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={W / 2} y="91" text-anchor="middle" class="detail">{t(`${VOXT_EVAL_SHORT_CLIPS} short · ${VOXT_EVAL_SHORT_SECONDS} s · ${VOXT_EVAL_LONG_CLIPS} long · ${VOXT_EVAL_LONG_SECONDS[0]} s + ${VOXT_EVAL_LONG_SECONDS[1]} s`, `${VOXT_EVAL_SHORT_CLIPS} 段短 · ${VOXT_EVAL_SHORT_SECONDS} 秒 · ${VOXT_EVAL_LONG_CLIPS} 段长 · ${VOXT_EVAL_LONG_SECONDS[0]} 秒 + ${VOXT_EVAL_LONG_SECONDS[1]} 秒`)}</text>
           {#if phase >= 1}
-            <text x={W / 2} y="108" text-anchor="middle" class="detail">{t(`${VOXT_EVAL_SHORT_CLIPS} + ${VOXT_EVAL_LONG_CLIPS} = ${VOXT_EVAL_CLIP_COUNT} · same ones every run`, `${VOXT_EVAL_SHORT_CLIPS} + ${VOXT_EVAL_LONG_CLIPS} = ${VOXT_EVAL_CLIP_COUNT} 段 · 每次重放同样几段`)}</text>
+            <text x={W / 2} y="106" text-anchor="middle" class="detail">{t(`${VOXT_EVAL_SHORT_CLIPS} + ${VOXT_EVAL_LONG_CLIPS} = ${VOXT_EVAL_CLIP_COUNT} · same ones every run`, `${VOXT_EVAL_SHORT_CLIPS} + ${VOXT_EVAL_LONG_CLIPS} = ${VOXT_EVAL_CLIP_COUNT} 段 · 每次重放同样几段`)}</text>
           {/if}
-          <rect x="10" y="118" width="315" height="124" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
-          <text x="20" y="134" class="label blue">{t('ONE CLIP · dict-1 · DICTIONARY ON / OFF', '一段录音 · dict-1 · 有词典／没词典')}</text>
+          <text x={W / 2} y="121" text-anchor="middle" class="detail">{t('synthetic voice = a model reading lines, not a person', '合成嗓音 = 模型念稿子，不是真人')}</text>
+          <rect x="10" y="130" width="315" height="104" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="20" y="145" class="label blue">{t(`ONE CLIP · ${VOXT_EVAL_DICT_CLIP_ID} · ${VOXT_EVAL_DICT_MODEL}`, `一条录音 · ${VOXT_EVAL_DICT_CLIP_ID} · ${VOXT_EVAL_DICT_MODEL}`)}</text>
           {#if phase >= 2}
-            <text x="20" y="152" class="detail">“{VOXT_EVAL_DICT_CLIP_TEXT}”</text>
+            <text x="20" y="161" class="detail">“{VOXT_EVAL_DICT_CLIP_TEXT}”</text>
           {/if}
           {#if phase >= 3}
-            <text x="20" y="170" class="detail">{t(`check: is ${VOXT_EVAL_DICT_CLIP_TERM} written exactly?`, `检查：${VOXT_EVAL_DICT_CLIP_TERM} 写对了吗？`)}</text>
+            <text x="20" y="177" class="detail">{t(`check: is ${VOXT_EVAL_DICT_CLIP_TERM} written exactly?`, `检查：${VOXT_EVAL_DICT_CLIP_TERM} 写对了吗？`)}</text>
           {/if}
           {#if phase >= 4}
-            <text x="20" y="188" class="detail">{t(`without dictionary: writes “${VOXT_EVAL_DICT_CLIP_WRONG}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✗`, `没有词典：写成“${VOXT_EVAL_DICT_CLIP_WRONG}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✗`)}</text>
+            <text x="20" y="193" class="detail">{t(`without dictionary: writes “${VOXT_EVAL_DICT_CLIP_WRONG}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✗`, `没有词典：写成“${VOXT_EVAL_DICT_CLIP_WRONG}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✗`)}</text>
           {/if}
           {#if phase >= 5}
-            <text x="20" y="206" class="detail">{t(`with dictionary: writes “${VOXT_EVAL_DICT_CLIP_TERM}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✓`, `有词典：写成“${VOXT_EVAL_DICT_CLIP_TERM}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✓`)}</text>
+            <text x="20" y="209" class="detail">{t(`with dictionary: writes “${VOXT_EVAL_DICT_CLIP_TERM}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✓`, `有词典：写成“${VOXT_EVAL_DICT_CLIP_TERM}” → ${VOXT_EVAL_DICT_CLIP_TERM} ✓`)}</text>
           {/if}
           {#if phase >= 6}
-            <text x="20" y="224" class="detail">{t(`${VOXT_EVAL_DICT_MODEL} · ${VOXT_EVAL_DICT_TERMS} terms: ${VOXT_EVAL_DICT_WITHOUT}/${VOXT_EVAL_DICT_TERMS} → ${VOXT_EVAL_DICT_WITH}/${VOXT_EVAL_DICT_TERMS} (+${VOXT_EVAL_DICT_WITH - VOXT_EVAL_DICT_WITHOUT})`, `${VOXT_EVAL_DICT_MODEL} · ${VOXT_EVAL_DICT_TERMS} 个词：${VOXT_EVAL_DICT_WITHOUT}/${VOXT_EVAL_DICT_TERMS} → ${VOXT_EVAL_DICT_WITH}/${VOXT_EVAL_DICT_TERMS}（+${VOXT_EVAL_DICT_WITH - VOXT_EVAL_DICT_WITHOUT}）`)}</text>
+            <text x="20" y="225" class="detail">{t(`${VOXT_EVAL_DICT_CLIPS} dict clips · ${VOXT_EVAL_DICT_TERMS} terms: ${VOXT_EVAL_DICT_WITHOUT}/${VOXT_EVAL_DICT_TERMS} → ${VOXT_EVAL_DICT_WITH}/${VOXT_EVAL_DICT_TERMS} (+${VOXT_EVAL_DICT_WITH - VOXT_EVAL_DICT_WITHOUT})`, `${VOXT_EVAL_DICT_CLIPS} 个 dict 录音 · ${VOXT_EVAL_DICT_TERMS} 个术语：${VOXT_EVAL_DICT_WITHOUT}/${VOXT_EVAL_DICT_TERMS} → ${VOXT_EVAL_DICT_WITH}/${VOXT_EVAL_DICT_TERMS}（+${VOXT_EVAL_DICT_WITH - VOXT_EVAL_DICT_WITHOUT}）`)}</text>
           {/if}
           {#if phase >= 7}
-            <text x="18" y="258" class="pt">·</text>
-            <text x="28" y="258" class="detail">{t('real dictation scores worse (the doc says so)', '文档自己写：真人听写分数更差')}</text>
-            <text x="18" y="274" class="pt">·</text>
-            <text x="28" y="274" class="detail">{t('speaker 11/11 was old scoring (Ch. 14 Step 6)', '分人 11/11 是旧口径（第 14 章第 6 步）')}</text>
-            <text x="18" y="290" class="pt">·</text>
-            <text x="28" y="290" class="detail">{t('cleanup evals are a record; they no longer run', '整理的评测只留记录，不再跑')}</text>
+            <text x="18" y="252" class="pt">·</text>
+            <text x="28" y="252" class="detail">{t('real dictation scores worse (the doc says so)', '文档自己写：真人听写分数更差')}</text>
+            <text x="18" y="268" class="pt">·</text>
+            <text x="28" y="268" class="detail">{t('speaker 11/11 was old scoring (Ch. 14 Step 6)', '分人 11/11 是旧口径（第 14 章第 6 步）')}</text>
+            <text x="18" y="284" class="pt">·</text>
+            <text x="28" y="284" class="detail">{t('cleanup evals are a record; they no longer run', '整理的评测只留记录，不再跑')}</text>
           {/if}
         {:else}
           <rect x="20" y="66" width="440" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />

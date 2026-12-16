@@ -1,3 +1,16 @@
+## lane d · 2026-12-16 · Voxt-190 复审修正：Ch.16 Step 3 手机补齐合成嗓音解释与五段 dict 录音合计
+
+- **起点与范围**：HEAD＝`610f39d1`，工作树干净；只改 Ch.16 Step 3 手机分支、定向审计、评分卡与本报告，Step 2 已获认可的修正保持原样。Step 3 手机此前只显示 `SYNTHETIC VOICES`／`合成嗓音` 与 `asr.accurate · 10 terms...`，缺少共享 deep 列出的完整解释句和 `VOXT_EVAL_DICT_CLIPS = 5`；桌面和双语 deep 一直有这些字段。
+- **Step 3 手机改动**：顶部面板补 `synthetic voice = a model reading lines, not a person`／`合成嗓音 = 模型念稿子，不是真人`；标题用 `ONE CLIP · dict-1 · asr.accurate`／`一条录音 · dict-1 · asr.accurate`，合计行用 `VOXT_EVAL_DICT_CLIPS` 显示 `5 dict clips · 10 terms: 4/10 → 7/10 (+3)`／`5 个 dict 录音 · 10 个术语：4/10 → 7/10（+3）`。手机面板重排为顶部 `46..126`、clip `130..234`、警示 `252/268/284`，仍用 W=335、H=322，controls 最大底边保持 **838.44 < 844**。
+- **审计收紧与重跑**：`.bot/out/voxt190-audit.mjs` 的 `recordings` 现在要求完整合成嗓音解释句（不再接受单独的 `SYNTHETIC`／`合成嗓音`），`totals` 要求 `asr.accurate`、`5 dict clips`／`5 个 dict 录音`、`10 terms`／`10 个术语`、`4/10`、`7/10`、`+3`；保留逐相 `NOT RUN HERE`／`本章未跑` 边界与拒绝 `PASS`／`通过`／`join ✓`／`✓`。全量 audit 实跑 **1536 checks、256 states、0 failures**（英中 × 桌面 1440／手机 360／390／430 × 直接／前一步）；`.bot/out/voxt190-audit/report.json` 已重新生成，旧报告里的假通过状态已被替换。最低可见 SVG 字 **10.118 CSS px**，桌面最低 **11.0 CSS px**。
+- **机械门**：build **137 页**；transcript 双跑同 SHA-256 `cc4fb57da993b8df867ff1fb35d2dba8c34fab0d0259b5e86ece3136da214846`、7 步 0 flag；readability 全章 0 mechanical problem；deep-check 16 ok；zh-check 16 all clear；mobile 全章英中 360/390/430 no layout breaks，`STEP=2 LANG=zh`／`STEP=3 LANG=zh` 均无断裂；`git diff --check` 干净。dev server 4501 与自启 Chrome 在轮末关闭。
+- **边界**：真实儿童／真人冷读、真实 Voxt／测试／评测／模型／GPU／辅助技术和全站回归未运行；本模型无图像输入，`#4` 图像审美留给协调人／主人。Voxt-190 保持开放待协调复审。
+
+**本轮总结（≤5 行）**：lane d 补 Voxt-190 Step 3 手机两项字段：`synthetic voice = a model reading lines, not a person`／`合成嗓音 = 模型念稿子，不是真人`，以及用 `VOXT_EVAL_DICT_CLIPS` 表示的 `5 dict clips · 10 terms: 4/10 → 7/10 (+3)`。
+审计收紧后全量重跑 1536 checks／256 states 零失败，最低 SVG 字 10.118 px，手机 controls 最大底边 838.44 < 844；report.json 已重生成。
+build 137、双跑 transcript 同 SHA-256 `cc4fb57d…`、readability／deep／zh／mobile 全过；本轮结果已提交并推 `origin/tutorials`。
+真实儿童冷读、真机与 PNG 目检未跑；Voxt-190 保持开放待协调复审。
+
 ## lane d · 2026-12-16 · Voxt-190 Ch.16 Steps 2／3：SplitPCM 夹具与 dict-1 词典记录
 
 - **起点与范围**：HEAD＝`a1bc57ce`，工作树干净；最新回归只有泛化的 `Error: Uncaught／exit 1`，无可定位布局行。`a32e27b2 10253e2d`（Voxt-172／171、Voxt-217）为已推待审材料，保持原样；按 direction 09:00「无 queued 时取本书最老合格开放 P1」，按 ID 顺序跳过已有已推修复的 165–174 与暂缓的 116–125，取 **Voxt-190（P1，`logs-tests-and-evaluation` Steps 2–3 只有总账、没有样本过程）**。只改 Ch.16 Steps 2／3、相邻接缝说明、共享 numbers、双语 deep／MDX、生成 transcript、评分卡、定向审计和本报告；不改其他步／章／书或 `.bot/memory/`。类型为「修旧」。Voxt-190 保持开放交协调复审；Voxt-212 等 P2 未动。**复审修正（本轮）**：① Step 2 不再声称未跑的测试 `PASS`／`通过`／`join ✓`，台上、ARIA、双语 deep、MDX、评分卡与本报告统一为按钉住的函数推出的预期结果，并标 `NOT RUN HERE`／`本章未跑`；② 手机补回共享 deep 所列字段：Step 2 的 `each pins one behavior` 与 `and runs again after each change`，Step 3 的 `169 s`、`95 s`、`104 s`，审计 presence 扩展并拒绝 `PASS`／`通过`。

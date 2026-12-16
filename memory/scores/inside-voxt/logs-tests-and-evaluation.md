@@ -31,3 +31,9 @@
 - **冷读与边界**：未跑真实儿童／真人冷读；本模型无图像输入，`#4` 只由 DOM 几何与相位矩阵证明，图像审美留给协调人／主人。Step 2／3 的新读数来自钉住的源码／夹具代入，没有新增测量。
 - **机械门**：build **137 页**；transcript 双跑同 SHA-256 `cc4fb57da993b8df867ff1fb35d2dba8c34fab0d0259b5e86ece3136da214846`、7 步 0 flag；readability 全章 0 mechanical problem；deep-check 16 ok；zh-check 16 all clear；mobile 全章英中 360/390/430 no layout breaks，`STEP=2／3 LANG=zh` 各三步无断裂；`git diff --check` 干净。
 - **未闭合**：Voxt-190 保持开放待协调复审；Voxt-192 是更老的开放 P1 中下一个无已推修复项；Voxt-217～219、Voxt-212 等 P2 未动。
+
+## 2026-12-16 d · Voxt-190 Step 3 手机补齐（复审修正）
+
+- **问题与修复**：手机 Step 3 原先少了共享 deep 与桌面都有的两项字段：完整解释 `synthetic voice = a model reading lines, not a person`／`合成嗓音 = 模型念稿子，不是真人`，以及 `VOXT_EVAL_DICT_CLIPS = 5` 的 `5 dict clips`／`5 个 dict 录音` 合计。手机顶部面板现在显示完整解释句；标题显示 `ONE CLIP · dict-1 · asr.accurate`，合计行显示 `5 dict clips · 10 terms: 4/10 → 7/10 (+3)`（中文 `5 个 dict 录音 · 10 个术语：4/10 → 7/10（+3）`）。手机面板重排为顶部 `46..126`、clip `130..234`、警示 `252/268/284`，W=335、H=322 不变。
+- **审计收紧**：`.bot/out/voxt190-audit.mjs` 的 `recordings` 要求完整合成嗓音解释句，`totals` 要求模型名、五段 dict 录音、十个术语、`4/10`、`7/10`、`+3`；保留 `NOT RUN HERE`／`本章未跑` 边界并拒绝 `PASS`／`通过`／`join ✓`／`✓`。全量实跑 **1536 checks、256 states、0 failures**，`report.json` 已重生成；最低可见 SVG 字 **10.118 CSS px**，手机 controls 最大底边 **838.44 < 844**。
+- **硬门**：build **137 页**；transcript 双跑同 SHA-256 `cc4fb57da993b8df867ff1fb35d2dba8c34fab0d0259b5e86ece3136da214846`、7 步 0 flag；readability 全章 0；deep-check 16 ok；zh-check 16 all clear；mobile 英中全章与 `STEP=2／3 LANG=zh` 全过；`git diff --check` 干净。真实儿童冷读、真机与 PNG 目检未跑；Voxt-190 保持开放待协调复审。

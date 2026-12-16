@@ -18,7 +18,7 @@ const PANELS = {
   },
   3: {
     desktop: [{ x: 20, y: 66, w: 440, h: 130 }, { x: 480, y: 66, w: 220, h: 130 }, { x: 20, y: 258, w: 680, h: 140 }],
-    phone: [{ x: 10, y: 46, w: 315, h: 66 }, { x: 10, y: 118, w: 315, h: 124 }],
+    phone: [{ x: 10, y: 46, w: 315, h: 80 }, { x: 10, y: 130, w: 315, h: 104 }],
   },
 };
 
@@ -82,14 +82,17 @@ const presence = (step, lang, texts) => {
     };
   }
   return {
-    recordings: has('SYNTHETIC') || has('合成嗓音') || has('synthetic'),
+    recordings: (has('SYNTHETIC') || has('合成嗓音')) && (has('synthetic voice = a model reading lines, not a person') || has('合成嗓音 = 模型念稿子，不是真人')),
+    syntheticExplain: has('synthetic voice = a model reading lines, not a person') || has('合成嗓音 = 模型念稿子，不是真人'),
     durations: has('169') && has('95') && has('104') && (has(' s') || has('秒')),
+    dictClips5: has('5 dict clips') || has('5 个 dict 录音'),
+    terms10: has('10 terms') || has('10 个术语'),
     formula: has('29 + 2 = 31'),
     clip: has('VoxtNew 的新版本用 MLX 在本地跑语音模型。'),
     check: lang === 'en' ? has('check: is VoxtNew') : has('检查：') && has('VoxtNew'),
     without: has('Vox Tunew') && (has('without') || has('没有词典')),
     with: lang === 'en' ? has('with dictionary:') && has('VoxtNew ✓') : has('有词典：') && has('VoxtNew ✓'),
-    totals: has('4/10') && has('7/10') && has('+3'),
+    totals: has('asr.accurate') && (has('5 dict clips') || has('5 个 dict 录音')) && (has('10 terms') || has('10 个术语')) && has('4/10') && has('7/10') && has('+3'),
     warnings: (has('real dictation') || has('真人听写')) && (has('11/11') || has('11 / 11')) && (has('cleanup evals') || has('整理的评测')),
   };
 };
@@ -109,16 +112,15 @@ const EXPECT = {
   },
   3: {
     presence: [
-      { recordings: true, durations: true, formula: false, clip: false, check: false, without: false, with: false, totals: false, warnings: false },
-      { recordings: true, durations: true, formula: true, clip: false, check: false, without: false, with: false, totals: false, warnings: false },
-      { recordings: true, durations: true, formula: true, clip: true, check: false, without: false, with: false, totals: false, warnings: false },
-      { recordings: true, durations: true, formula: true, clip: true, check: true, without: false, with: false, totals: false, warnings: false },
-      { recordings: true, durations: true, formula: true, clip: true, check: true, without: true, with: false, totals: false, warnings: false },
-      { recordings: true, durations: true, formula: true, clip: true, check: true, without: true, with: true, totals: false, warnings: false },
-      { recordings: true, durations: true, formula: true, clip: true, check: true, without: true, with: true, totals: true, warnings: false },
-      { recordings: true, durations: true, formula: true, clip: true, check: true, without: true, with: true, totals: true, warnings: true },
-    ],
-  },
+      { recordings: true, syntheticExplain: true, durations: true, dictClips5: false, terms10: false, formula: false, clip: false, check: false, without: false, with: false, totals: false, warnings: false },
+      { recordings: true, syntheticExplain: true, durations: true, dictClips5: false, terms10: false, formula: true, clip: false, check: false, without: false, with: false, totals: false, warnings: false },
+      { recordings: true, syntheticExplain: true, durations: true, dictClips5: false, terms10: false, formula: true, clip: true, check: false, without: false, with: false, totals: false, warnings: false },
+      { recordings: true, syntheticExplain: true, durations: true, dictClips5: false, terms10: false, formula: true, clip: true, check: true, without: false, with: false, totals: false, warnings: false },
+      { recordings: true, syntheticExplain: true, durations: true, dictClips5: false, terms10: false, formula: true, clip: true, check: true, without: true, with: false, totals: false, warnings: false },
+      { recordings: true, syntheticExplain: true, durations: true, dictClips5: false, terms10: false, formula: true, clip: true, check: true, without: true, with: true, totals: false, warnings: false },
+      { recordings: true, syntheticExplain: true, durations: true, dictClips5: true, terms10: true, formula: true, clip: true, check: true, without: true, with: true, totals: true, warnings: false },
+      { recordings: true, syntheticExplain: true, durations: true, dictClips5: true, terms10: true, formula: true, clip: true, check: true, without: true, with: true, totals: true, warnings: true },
+    ],  },
 };
 
 const browser = await launch({ port: 9366 });
