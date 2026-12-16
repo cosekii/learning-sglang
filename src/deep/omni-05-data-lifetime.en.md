@@ -232,15 +232,15 @@ Step 6 compares a failed terminal ACK with a local KV failure that has no termin
 ### What the picture shows
 
 - A terminal ACK is the receiver's final answer, whether it reports success or failure. Red marks a failure. Orange marks resources retained without a terminal answer.
-- The upper SHM example has `retain=false`, one pending put, one held write permit and no ACK. `E` means the read error. The failed `DataAck(A)` sets `receiver_terminal=true`. The watcher then marks the receiver failed. The put's wait unlinks the block, returns the permit in `finally`, and only then does the watcher remove `pending[A]`.
-- The permit count changes from one free to two free before `pending.pop(A)`. These are separate phases, so the figure does not suggest that deleting the record returns the permit.
-- The lower example is a new paged-KV transfer, not a consequence of the SHM failure. Its flag means "keep on local failure," and its lease is the reservation keeping the KV resources alive. A local sender error arrives before any ACK, leaving `receiver_terminal=false`.
-- The watcher removes A from the active pending map and appends it to the retained list, which means kept pending records. The list has one entry, and the lease stays held until the process exits. The stage states the reason: a local error does not prove that the reader stopped.
+- The upper SHM example is a newly constructed transfer with `object_id = F→talker_ar`, not Step 5's A transfer. It has `retain=false`, one pending put, one held write permit and no ACK. `E` means the read error. The failed `DataAck(F→talker_ar)` sets `receiver_terminal=true`. The watcher then marks the receiver failed. The put's wait unlinks the block, returns the permit in `finally`, and only then does the watcher remove `pending[F→talker_ar]`.
+- The permit count changes from one free to two free before `pending.pop(F→talker_ar)`. These are separate phases, so the figure does not suggest that deleting the record returns the permit.
+- The lower example is another newly constructed paged-KV transfer with `object_id = K→kv_reader`, not a consequence of the SHM failure. Its flag means "keep on local failure," and its lease is the reservation keeping the KV resources alive. A local sender error arrives before any ACK, leaving `receiver_terminal=false`.
+- The watcher removes `K→kv_reader` from the active pending map and appends it to the retained list, which means kept pending records. The list has one entry, and the lease stays held until the process exits. The stage states the reason: a local error does not prove that the reader stopped.
 - These are different transfer types and failure sources, not a controlled comparison. No real transfer or process failure ran.
 
 ### The two failure chains
 
-1. The SHM receiver reports the failed read with `DataAckMessage(success=false)`. `ack_transfer()` marks the receiver terminal and completes `pending.ack` with an exception.
+1. The SHM receiver reports the failed read with `DataAckMessage(object_id=F→talker_ar, success=false)`. `ack_transfer()` marks the receiver terminal and completes `pending.ack` with an exception.
 2. The ordinary failure branch calls `mark_receiver_failed(E)` and awaits the put. `ShmPutOperation.wait_for_completion()` catches the error, calls `unlink_if_present()`, then marks the operation complete and invokes `release_cb=self.sem.release` in `finally`.
 3. After that wait returns, `watch_pending()` removes the active pending record. An optional lease would also be released here because this branch is not retained.
 4. In the separate KV example, the failure guard is `retain_pending_on_failure && !receiver_terminal`. Both conditions hold. `retain_pending_kv_transfer()` pops the active map entry and appends the same pending object to the retained list. The `finally` block skips both the ordinary pending removal and `lease.release()`.
@@ -299,10 +299,10 @@ Step 7 keeps the same two resource rules, but removes the ACK entirely. The ACK 
 
 ### On the stage
 
-- These are two independent constructed examples with no real timer. The pinned default is `ack_timeout_s = 30 s`. Each ACK wait and each operation wait receives its own timeout; 30 seconds is not a shared budget for the whole transfer.
+- These are independent no-ACK runs of Step 6's constructed F and K examples, with no real timer. The SHM run keeps `object_id = F→talker_ar`; the KV run keeps `object_id = K→kv_reader`. The pinned default is `ack_timeout_s = 30 s`. Each ACK wait and each operation wait receives its own timeout; 30 seconds is not a shared budget for the whole transfer.
 - On phones, SHM and KV use the same panel slot one after another instead of two tall panels. The last phase keeps both outcome summaries and the SHM cleanup chain.
-- In the upper SHM example, no ACK arrives. The ACK wait raises `TimeoutError`, labelled `E`, while `receiver_terminal` remains false. The watcher calls `mark_receiver_failed(E)`. The SHM wait then unlinks the block and returns one write permit in `finally`, changing the free count from one to two. Only afterward does the watcher remove `pending[A]`.
-- In the lower KV example, `retain_pending_on_failure = true`. Its ACK wait also times out without a terminal ACK. The retention guard therefore keeps the record: the active pending map loses A, the retained list gains A, and the lease stays held until the process exits. The retained transfer does not resume or become ready request work.
+- In the upper SHM example, no ACK arrives. The ACK wait raises `TimeoutError`, labelled `E`, while `receiver_terminal` remains false. The watcher calls `mark_receiver_failed(E)`. The SHM wait then unlinks the block and returns one write permit in `finally`, changing the free count from one to two. Only afterward does the watcher remove `pending[F→talker_ar]`.
+- In the lower KV example, `retain_pending_on_failure = true`. Its ACK wait also times out without a terminal ACK. The retention guard therefore keeps the record: the active pending map loses `K→kv_reader`, the retained list gains `K→kv_reader`, and the lease stays held until the process exits. The retained transfer does not resume or become ready request work.
 - Red marks the timeout. Orange marks the retained KV resources. A timeout is a local sender outcome, not the receiver's terminal answer.
 
 ### The numbers on the stage
@@ -343,4 +343,4 @@ Line numbers refer to `origin/main@0e641996a0c2`.
 
 ### Next
 
-The chapter's answer is now complete. DataRef locates data, pending tracks the read, and terminal ACKs tell the sender which cleanup is safe. A's retained KV transfer is still waiting, not ready work. The next chapter contrasts that wait with a separate ready Llama example: when can ready requests share one weight read, and when does batching only add delay?
+The chapter's answer is now complete. DataRef locates data, pending tracks the read, and terminal ACKs tell the sender which cleanup is safe. The retained `K→kv_reader` transfer is still waiting, not ready work. The next chapter contrasts that wait with a separate ready Llama example: when can ready requests share one weight read, and when does batching only add delay?

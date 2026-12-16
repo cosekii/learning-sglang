@@ -232,15 +232,15 @@ SHM 使用 `put_chunks_async()`，其他 relay 使用 `put_async()`。两种 put
 ### 图上是什么
 
 - 终态 ACK 是接收方的最后回复，成功或失败都算。红色表示失败，橙色表示没有终态回复而保留的资源。
-- 上方 SHM 例子的 `retain=false`，开场有一张 pending put、一个被占用的写入名额和尚未到达的 ACK。`E` 是读取错误。失败 `DataAck(A)` 把 `receiver_terminal` 设为 true。watcher 随后把接收方标为失败。put 的等待操作移除共享块名字，在 `finally` 归还名额，最后 watcher 才删除 `pending[A]`。
-- 空闲名额先从一个变成两个，下一阶段才执行 `pending.pop(A)`。两个阶段分开，避免把删除记录误读成归还名额的原因。
-- 下方是新的分页 KV 例子，不是 SHM 失败引起的后续事件。保留标记表示「本地失败时保留」，租约是让 KV 资源保持可用的预留。本地发送方在任何 ACK 之前出错，所以 `receiver_terminal=false`。
-- watcher 把 A 从活动 pending 表移出，追加到保留列表，也就是留下的 pending 记录。列表有一项，租约一直保留到进程退出。图上也写出原因：本地出错不能证明读者已经停止。
+- 上方是新构造的 SHM 传输，`object_id = F→talker_ar`，不是第 5 步的 A。它的 `retain=false`，开场有一张 pending put、一个被占用的写入名额和尚未到达的 ACK。`E` 是读取错误。失败 `DataAck(F→talker_ar)` 把 `receiver_terminal` 设为 true。watcher 随后把接收方标为失败。put 的等待操作移除共享块名字，在 `finally` 归还名额，最后 watcher 才删除 `pending[F→talker_ar]`。
+- 空闲名额先从一个变成两个，下一阶段才执行 `pending.pop(F→talker_ar)`。两个阶段分开，避免把删除记录误读成归还名额的原因。
+- 下方是另一个新构造的分页 KV 传输，`object_id = K→kv_reader`，不是 SHM 失败引起的后续事件。保留标记表示「本地失败时保留」，租约是让 KV 资源保持可用的预留。本地发送方在任何 ACK 之前出错，所以 `receiver_terminal=false`。
+- watcher 把 `K→kv_reader` 从活动 pending 表移出，追加到保留列表，也就是留下的 pending 记录。列表有一项，租约一直保留到进程退出。图上也写出原因：本地出错不能证明读者已经停止。
 - 两例的传输类型和失败来源不同，不是受控对照，也没有运行真实传输或进程故障。
 
 ### 两条失败链
 
-1. SHM 接收方用 `DataAckMessage(success=false)` 报告读取失败。`ack_transfer()` 把 receiver 标为终态，并用异常完成 `pending.ack`。
+1. SHM 接收方用 `DataAckMessage(object_id=F→talker_ar, success=false)` 报告读取失败。`ack_transfer()` 把 receiver 标为终态，并用异常完成 `pending.ack`。
 2. 普通失败分支调用 `mark_receiver_failed(E)` 并等待 put。`ShmPutOperation.wait_for_completion()` 捕获错误，调用 `unlink_if_present()`，再在 `finally` 把 operation 标为完成并调用 `release_cb=self.sem.release`。
 3. 等待返回后，`watch_pending()` 删除活动 pending。这个分支没有保留记录，所以可选租约也会在这里释放。
 4. 另一个 KV 例子的失败守卫是 `retain_pending_on_failure && !receiver_terminal`。两个条件都成立。`retain_pending_kv_transfer()` 把记录从活动表移到保留列表。`finally` 因此跳过普通 pending 删除和 `lease.release()`。
@@ -299,10 +299,10 @@ $$R=\mathrm{true}\land\neg\mathrm{false}=\mathrm{true}$$
 
 ### 图上是什么
 
-- 两个例子彼此独立，都是构造例，没有运行真实计时器。固定源码的默认值是 `ack_timeout_s = 30 s`。每次 ACK 等待和每次 operation 等待各自有这个超时，不是整次传输共用 30 秒。
+- 这是第 6 步 F、K 两个构造例的独立无 ACK 运行，没有真实计时器。SHM 保持 `object_id = F→talker_ar`，KV 保持 `object_id = K→kv_reader`。固定源码的默认值是 `ack_timeout_s = 30 s`。每次 ACK 等待和每次 operation 等待各自有这个超时，不是整次传输共用 30 秒。
 - 手机上，SHM 和 KV 先后使用同一个面板位置，不再上下叠两张高面板。最后一相保留两种结果的摘要和 SHM 清理链。
-- 上方 SHM 例子一直没有 ACK。ACK 等待抛出 `TimeoutError`，记作 `E`，`receiver_terminal` 仍为 false。watcher 调用 `mark_receiver_failed(E)`。SHM 等待随后移除共享块名字，并在 `finally` 归还一个写入名额，空闲数从一变二。之后 watcher 才删除 `pending[A]`。
-- 下方 KV 例子的 `retain_pending_on_failure = true`。ACK 等待同样超时，且没有终态 ACK。保留条件因此成立：活动 pending 表移除 A，保留列表加入 A，租约一直保留到进程退出。留下的传输不会重跑，也不会变成就绪的请求工作。
+- 上方 SHM 例子一直没有 ACK。ACK 等待抛出 `TimeoutError`，记作 `E`，`receiver_terminal` 仍为 false。watcher 调用 `mark_receiver_failed(E)`。SHM 等待随后移除共享块名字，并在 `finally` 归还一个写入名额，空闲数从一变二。之后 watcher 才删除 `pending[F→talker_ar]`。
+- 下方 KV 例子的 `retain_pending_on_failure = true`。ACK 等待同样超时，且没有终态 ACK。保留条件因此成立：活动 pending 表移除 `K→kv_reader`，保留列表加入 `K→kv_reader`，租约一直保留到进程退出。留下的传输不会重跑，也不会变成就绪的请求工作。
 - 红色表示超时，橙色表示保留的 KV 资源。超时是发送方本地得到的结果，不是接收方的终态回复。
 
 ### 代入图上的数
@@ -343,4 +343,4 @@ operation 等待也接收 `timeout=self.ack_timeout_s`。SHM 例子已经通过 
 
 ### 接下来
 
-现在可以回答章首问题：DataRef 帮读者找数据，pending 记录读取状态，终态 ACK 告诉发送方怎样清理才安全。A 留下的 KV 传输仍在等待，不是就绪工作。下一章用另起的就绪 Llama 例子作对照：就绪请求何时能共用一次权重读取，凑批何时只增加等待？
+现在可以回答章首问题：DataRef 帮读者找数据，pending 记录读取状态，终态 ACK 告诉发送方怎样清理才安全。留下的 `K→kv_reader` 传输仍在等待，不是就绪工作。下一章用另起的就绪 Llama 例子作对照：就绪请求何时能共用一次权重读取，凑批何时只增加等待？

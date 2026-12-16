@@ -123,3 +123,10 @@
 
 - R1：B 必须等 A 唯一的读者读完，才能占用 A 原来的格子。caption、舞台、双语 deep 和 MDX 都明确本例只有 `talker_ar`，没有 `code2wav`；第 2 步才加入第二个读者，第 3 步给每个 target 独立的 Pending/ACK 链。释放规则不再外推到两读者 fan-out。
 - general reviewer 终审 **GO，无 must-fix**。英中桌面／390 px 共 **4 states、0 failures**，截图在 `.bot/out/omni157-followup-s1/`。build **137 页**、Step 1 readability、deep-check、zh-check、英中 Step 1 三宽 mobile 和 `git diff --check` 全过。英文 390 px controls **1262.015625**、中文 **1201.5625** 仍归 Omni-166；PNG 目检和真实儿童冷读未运行。
+
+## 2026-12-16 · Omni-157 跟进 Step 6：新构造例的独立 ID
+
+**Step 6 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 新增显示洞；整单元仍不是 gate-clean。**
+
+- R1：F 收到最终失败回执，所以等待记录可以删除；K 没有最终回执，所以记录和它持有的资源必须留下。SHM 例使用共享常量 `F→talker_ar` 贯穿 `DataAck`、SHM block、pending 和 `pending.pop`；独立 KV 例使用 `K→kv_reader` 贯穿活动表和 retained list，不再冒充第 5 步的 A。
+- general reviewer 终审 **GO，无 must-fix**。双语 deep 和 MDX 都声明 F／K 是新构造例。英中桌面／390 px 共 **4 states、0 failures**，`bareObjectId=[]`，截图在 `.bot/out/omni157-followup-s6/`。build **137 页**、全章 readability、deep-check、zh-check、英中 Step 6 三宽 mobile 和 `git diff --check` 全过；PNG 目检和真实儿童冷读未运行。

@@ -85,6 +85,8 @@
     { stage: 'talker_ar', ref: 'A→talker_ar', describe: 1, use: 2, write: 1, pending: 2, notify: 3, watch: 4, ready: 5, ack: 11 },
     { stage: 'code2wav', ref: 'A→code2wav', describe: 3, use: 4, write: 6, pending: 7, notify: 8, watch: 9, ready: 10, ack: 12 },
   ];
+  const FAILURE_SHM_REF = 'F→talker_ar';
+  const FAILURE_KV_REF = 'K→kv_reader';
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -446,7 +448,7 @@
       <text x={phone ? 31 : 36} y="42" class="tag">{t('failure', '失败')}</text>
       <rect x={phone ? 78 : 90} y="33" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
       <text x={phone ? 94 : 106} y="42" class="tag">{t('retained resources', '保留的资源')}</text>
-      <text x={phone ? 185 : 215} y="42" class="tag">{t('two separate examples', '两个独立构造例')}</text>
+      <text x={phone ? 185 : 215} y="42" class="tag">{phone ? t('new: F/K', '新例：F/K') : t(`new: ${FAILURE_SHM_REF} + ${FAILURE_KV_REF}`, `新例：${FAILURE_SHM_REF} + ${FAILURE_KV_REF}`)}</text>
 
       {#if !phone}
         <rect x="20" y="65" width="680" height="170" rx="12" fill="var(--bg)" stroke={phase >= 1 && phase <= 5 ? 'var(--eos)' : 'var(--line)'} />
@@ -456,7 +458,7 @@
         <g data-failure="ack">
           <rect x="35" y="130" width="180" height="85" rx="8" fill={phase >= 1 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 1 ? 'var(--eos)' : 'var(--line)'} />
           <text x="48" y="151" class="rowlabel">1 · ACK</text>
-          <text x="48" y="174" class="mono">{phase >= 1 ? 'DataAck(A)' : 'DataAck(A) · waiting'}</text>
+          <text x="48" y="174" class="mono">{phase >= 1 ? `DataAck(${FAILURE_SHM_REF})` : `DataAck(${FAILURE_SHM_REF}) · waiting`}</text>
           <text x="48" y="195" class="mono">{phase >= 1 ? 'success = false' : 'receiver_terminal = false'}</text>
           {#if phase >= 1}<text x="48" y="211" class="tag">receiver_terminal = true</text>{/if}
         </g>
@@ -465,15 +467,15 @@
           <rect x="235" y="130" width="220" height="85" rx="8" fill={phase >= 2 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
           <text x="248" y="151" class="rowlabel">2 · SHM PUT</text>
           <text x="248" y="174" class="mono">{phase >= 2 ? 'mark_receiver_failed(E)' : 'SHM put · waiting'}</text>
-          <text x="248" y="195" class="mono">{phase >= 3 ? 'unlink_if_present' : phase >= 2 ? t('receiver marked failed', '接收方标记失败') : 'SHM block A · linked'}</text>
-          <text x="248" y="211" class="tag">{phase >= 4 ? 'finally: sem.release' : phase >= 3 ? 'SHM block A · unlinked' : 'free permits = 1'}</text>
+          <text x="248" y="195" class="mono">{phase >= 3 ? 'unlink_if_present' : phase >= 2 ? t('receiver marked failed', '接收方标记失败') : `SHM block ${FAILURE_SHM_REF} · linked`}</text>
+          <text x="248" y="211" class="tag">{phase >= 4 ? 'finally: sem.release' : phase >= 3 ? `SHM block ${FAILURE_SHM_REF} · unlinked` : 'free permits = 1'}</text>
         </g>
 
         <g data-failure="record">
           <rect x="475" y="130" width="210" height="85" rx="8" fill="white" stroke="var(--line)" />
           <text x="488" y="151" class="rowlabel">3 · SENDER RECORD</text>
           <text x="488" y="174" class="mono">{phase >= 4 ? `${LIFETIME_SHM_FREE_PERMITS_BEFORE} + 1 = ${LIFETIME_SHM_FREE_PERMITS_AFTER} free` : `free permits = ${LIFETIME_SHM_FREE_PERMITS_BEFORE}`}</text>
-          <text x="488" y="195" class="mono">{phase >= 5 ? 'pending.pop(A) ✓' : 'pending[A] · waiting'}</text>
+          <text x="488" y="195" class="mono">{phase >= 5 ? `pending.pop(${FAILURE_SHM_REF}) ✓` : `pending[${FAILURE_SHM_REF}] · waiting`}</text>
           <text x="488" y="211" class="tag">{phase >= 5 ? t('pending removed · permit returned', 'pending 已删除 · 名额已归还') : t('record still held', '记录仍保留')}</text>
         </g>
 
@@ -485,7 +487,7 @@
           <g data-failure="kv-pending">
             <rect x="35" y="318" width="190" height="87" rx="8" fill="white" stroke="var(--line)" />
             <text x="48" y="339" class="rowlabel">1 · PENDING</text>
-            <text x="48" y="362" class="mono">{phase >= 8 ? 'pending map: no A' : 'pending[A]'}</text>
+            <text x="48" y="362" class="mono">{phase >= 8 ? `pending map: no ${FAILURE_KV_REF}` : `pending[${FAILURE_KV_REF}]`}</text>
             <text x="48" y="383" class="tag">retain_pending_on_failure = true</text>
             <text x="48" y="400" class="tag">{phase >= 8 ? t('active map is empty', '活动表已清空') : t('lease held', '租约仍持有')}</text>
           </g>
@@ -501,7 +503,7 @@
           <g data-failure="kv-retained">
             <rect x="455" y="318" width="230" height="87" rx="8" fill={phase >= 8 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 8 ? 'var(--gen)' : 'var(--line)'} />
             <text x="468" y="339" class="rowlabel">3 · {t('RETAINED = KEPT PENDING', '保留 = 留下的 pending')}</text>
-            <text x="468" y="362" class="mono">{phase >= 8 ? `retained list: [A] · ${LIFETIME_KV_RETAINED_COUNT}` : 'retained list: empty'}</text>
+            <text x="468" y="362" class="mono">{phase >= 8 ? `retained list: [${FAILURE_KV_REF}] · ${LIFETIME_KV_RETAINED_COUNT}` : 'retained list: empty'}</text>
             <text x="468" y="383" class="tag">{phase >= 8 ? t('no proof reader stopped', '不能证明读者已停') : t('nothing retained yet', '还没有保留项')}</text>
             <text x="468" y="400" class="tag">{phase >= 8 ? t('lease held until process exits', '租约保留到进程退出') : t('no early release', '不能提前释放')}</text>
           </g>
@@ -513,21 +515,21 @@
         <g data-failure="ack">
           <rect x="30" y="120" width="240" height="60" rx="7" fill={phase >= 1 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 1 ? 'var(--eos)' : 'var(--line)'} />
           <text x="42" y="140" class="rowlabel">1 · ACK</text>
-          <text x="42" y="160" class="mono">{phase >= 1 ? 'DataAck(A) · success = false' : 'DataAck(A) · waiting'}</text>
+          <text x="42" y="160" class="mono">{phase >= 1 ? `DataAck(${FAILURE_SHM_REF}) · success = false` : `DataAck(${FAILURE_SHM_REF}) · waiting`}</text>
           <text x="42" y="176" class="tag">receiver_terminal = {phase >= 1 ? 'true' : 'false'}</text>
         </g>
         <g data-failure="operation">
           <rect x="30" y="190" width="240" height="76" rx="7" fill={phase >= 2 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
           <text x="42" y="210" class="rowlabel">2 · SHM PUT</text>
           <text x="42" y="230" class="mono">{phase >= 2 ? 'mark_receiver_failed(E)' : 'SHM put · waiting'}</text>
-          <text x="42" y="248" class="mono">{phase >= 3 ? 'unlink_if_present' : phase >= 2 ? t('receiver marked failed', '接收方标记失败') : 'SHM block A · linked'}</text>
-          <text x="42" y="263" class="tag">{phase >= 4 ? 'finally: sem.release' : phase >= 3 ? 'SHM block A · unlinked' : 'free permits = 1'}</text>
+          <text x="42" y="248" class="mono">{phase >= 3 ? 'unlink_if_present' : phase >= 2 ? t('receiver marked failed', '接收方标记失败') : `SHM block ${FAILURE_SHM_REF} · linked`}</text>
+          <text x="42" y="263" class="tag">{phase >= 4 ? 'finally: sem.release' : phase >= 3 ? `SHM block ${FAILURE_SHM_REF} · unlinked` : 'free permits = 1'}</text>
         </g>
         <g data-failure="record">
           <rect x="30" y="276" width="240" height="60" rx="7" fill="white" stroke="var(--line)" />
           <text x="42" y="296" class="rowlabel">3 · SENDER RECORD</text>
           <text x="42" y="316" class="mono">{phase >= 4 ? `${LIFETIME_SHM_FREE_PERMITS_BEFORE} + 1 = ${LIFETIME_SHM_FREE_PERMITS_AFTER} free` : `free permits = ${LIFETIME_SHM_FREE_PERMITS_BEFORE}`}</text>
-          <text x="42" y="332" class="mono">{phase >= 5 ? 'pending.pop(A) ✓' : 'pending[A] · waiting'}</text>
+          <text x="42" y="332" class="mono">{phase >= 5 ? `pending.pop(${FAILURE_SHM_REF}) ✓` : `pending[${FAILURE_SHM_REF}] · waiting`}</text>
         </g>
 
         <g opacity={phase >= 6 ? 1 : 0.22}>
@@ -538,7 +540,7 @@
           <g data-failure="kv-pending">
             <rect x="30" y="448" width="240" height="65" rx="7" fill="white" stroke="var(--line)" />
             <text x="42" y="468" class="rowlabel">1 · PENDING</text>
-            <text x="42" y="488" class="mono">{phase >= 8 ? 'pending map: no A' : 'pending[A] · retain = true'}</text>
+            <text x="42" y="488" class="mono">{phase >= 8 ? `pending map: no ${FAILURE_KV_REF}` : `pending[${FAILURE_KV_REF}] · retain = true`}</text>
             <text x="42" y="505" class="tag">{phase >= 8 ? t('moved to retained list', '移到保留列表') : t('lease held', '租约仍持有')}</text>
           </g>
           <g data-failure="kv-error">
@@ -550,7 +552,7 @@
           <g data-failure="kv-retained">
             <rect x="30" y="598" width="240" height="82" rx="7" fill={phase >= 8 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 8 ? 'var(--gen)' : 'var(--line)'} />
             <text x="42" y="618" class="rowlabel">3 · {t('RETAINED = KEPT PENDING', '保留 = 留下的 pending')}</text>
-            <text x="42" y="638" class="mono">{phase >= 8 ? `retained list: [A] · ${LIFETIME_KV_RETAINED_COUNT}` : 'retained list: empty'}</text>
+            <text x="42" y="638" class="mono">{phase >= 8 ? `retained list: [${FAILURE_KV_REF}] · ${LIFETIME_KV_RETAINED_COUNT}` : 'retained list: empty'}</text>
             <text x="42" y="656" class="tag">{phase >= 8 ? t('no proof reader stopped', '不能证明读者已停') : t('nothing retained yet', '还没有保留项')}</text>
             <text x="42" y="674" class="tag">{phase >= 8 ? t('lease held until process exits', '租约保留到进程退出') : t('no early release', '不能提前释放')}</text>
           </g>
@@ -564,7 +566,7 @@
       <text x={phone ? 31 : 36} y="42" class="tag">{t('timeout', '超时')}</text>
       <rect x={phone ? 78 : 90} y="33" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
       <text x={phone ? 94 : 106} y="42" class="tag">{t('retained resources', '保留的资源')}</text>
-      <text x={phone ? 185 : 215} y="42" class="tag">{phone ? t('E = TimeoutError', 'E = 超时错误') : t('E = TimeoutError · two examples', 'E = 超时错误 · 两个独立例')}</text>
+      <text x={phone ? 185 : 215} y="42" class="tag">{phone ? t('same F/K', '同一 F/K') : t('same F/K · independent no-ACK runs', '同一 F/K · 独立无 ACK 例')}</text>
 
       {#if !phone}
         <rect x="20" y="65" width="680" height="170" rx="12" fill="var(--bg)" stroke={phase >= 1 && phase <= 5 ? 'var(--eos)' : 'var(--line)'} />
@@ -583,15 +585,15 @@
           <rect x="235" y="130" width="220" height="85" rx="8" fill={phase >= 2 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
           <text x="248" y="151" class="rowlabel">2 · SHM PUT</text>
           <text x="248" y="174" class="mono">{phase >= 2 ? 'mark_receiver_failed(E)' : 'SHM put · waiting'}</text>
-          <text x="248" y="195" class="mono">{phase >= 3 ? 'unlink_if_present' : phase >= 2 ? t('receiver marked failed', '接收方标记失败') : 'SHM block A · linked'}</text>
-          <text x="248" y="211" class="tag">{phase >= 4 ? 'finally: sem.release' : phase >= 3 ? 'SHM block A · unlinked' : 'free permits = 1'}</text>
+          <text x="248" y="195" class="mono">{phase >= 3 ? 'unlink_if_present' : phase >= 2 ? t('receiver marked failed', '接收方标记失败') : `SHM block ${FAILURE_SHM_REF} · linked`}</text>
+          <text x="248" y="211" class="tag">{phase >= 4 ? 'finally: sem.release' : phase >= 3 ? `SHM block ${FAILURE_SHM_REF} · unlinked` : 'free permits = 1'}</text>
         </g>
 
         <g data-timeout="shm-record">
           <rect x="475" y="130" width="210" height="85" rx="8" fill="white" stroke="var(--line)" />
           <text x="488" y="151" class="rowlabel">3 · SENDER RECORD</text>
           <text x="488" y="174" class="mono">{phase >= 4 ? `${LIFETIME_SHM_FREE_PERMITS_BEFORE} + 1 = ${LIFETIME_SHM_FREE_PERMITS_AFTER} free` : `free permits = ${LIFETIME_SHM_FREE_PERMITS_BEFORE}`}</text>
-          <text x="488" y="195" class="mono">{phase >= 5 ? 'pending.pop(A) ✓' : 'pending[A] · waiting'}</text>
+          <text x="488" y="195" class="mono">{phase >= 5 ? `pending.pop(${FAILURE_SHM_REF}) ✓` : `pending[${FAILURE_SHM_REF}] · waiting`}</text>
           <text x="488" y="211" class="tag">{phase >= 5 ? t('pending removed · permit returned', 'pending 已删除 · 名额已归还') : t('record still held', '记录仍保留')}</text>
         </g>
 
@@ -603,7 +605,7 @@
           <g data-timeout="kv-pending">
             <rect x="35" y="318" width="190" height="87" rx="8" fill="white" stroke="var(--line)" />
             <text x="48" y="339" class="rowlabel">1 · PENDING</text>
-            <text x="48" y="362" class="mono">{phase >= 7 ? 'pending map: no A' : 'pending[A]'}</text>
+            <text x="48" y="362" class="mono">{phase >= 7 ? `pending map: no ${FAILURE_KV_REF}` : `pending[${FAILURE_KV_REF}]`}</text>
             <text x="48" y="383" class="tag">retain_pending_on_failure = true</text>
             <text x="48" y="400" class="tag">{phase >= 7 ? t('active map is empty', '活动表已清空') : t('lease held', '租约仍持有')}</text>
           </g>
@@ -619,7 +621,7 @@
           <g data-timeout="kv-retained">
             <rect x="455" y="318" width="230" height="87" rx="8" fill={phase >= 7 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 7 ? 'var(--gen)' : 'var(--line)'} />
             <text x="468" y="339" class="rowlabel">3 · {t('RETAINED = KEPT PENDING', '保留 = 留下的 pending')}</text>
-            <text x="468" y="362" class="mono">{phase >= 7 ? `retained list: [A] · ${LIFETIME_KV_RETAINED_COUNT}` : 'retained list: empty'}</text>
+            <text x="468" y="362" class="mono">{phase >= 7 ? `retained list: [${FAILURE_KV_REF}] · ${LIFETIME_KV_RETAINED_COUNT}` : 'retained list: empty'}</text>
             <text x="468" y="383" class="tag">{phase >= 7 ? t('no terminal ACK · transfer not resumed', '无终态 ACK · 传输不重跑') : t('nothing retained yet', '还没有保留项')}</text>
             <text x="468" y="400" class="tag">{phase >= 7 ? t('lease held until process exits', '租约保留到进程退出') : t('no early release', '不能提前释放')}</text>
           </g>
@@ -631,7 +633,7 @@
             <text x="28" y="70" class="rowlabel">SHM · {t('NO ACK', '没有 ACK')}</text>
             <text x="28" y="90" class="tag">{phase >= 1 ? `TimeoutError · T = ${LIFETIME_ACK_TIMEOUT_SECONDS} s` : 'wait_for(pending.ack)'}</text>
             <text x="28" y="108" class="tag">{phase >= 4 ? 'finally: sem.release' : phase >= 3 ? 'unlink_if_present' : phase >= 2 ? 'mark_receiver_failed(E)' : 'SHM put · waiting'}</text>
-            <text x="28" y="126" class="tag">{phase >= 5 ? 'pending.pop(A) ✓' : phase >= 4 ? `${LIFETIME_SHM_FREE_PERMITS_BEFORE} + 1 = ${LIFETIME_SHM_FREE_PERMITS_AFTER} free` : phase >= 3 ? 'SHM block A · unlinked · free = 1' : 'SHM block A · linked · free = 1'}</text>
+            <text x="28" y="126" class="tag">{phase >= 5 ? `pending.pop(${FAILURE_SHM_REF}) ✓` : phase >= 4 ? `${LIFETIME_SHM_FREE_PERMITS_BEFORE} + 1 = ${LIFETIME_SHM_FREE_PERMITS_AFTER} free` : phase >= 3 ? `SHM block ${FAILURE_SHM_REF} · unlinked · free = 1` : `SHM block ${FAILURE_SHM_REF} · linked · free = 1`}</text>
             <text x="28" y="144" class="tag">receiver_terminal = false · retain = false</text>
           </g>
         {:else if phase === 6}
@@ -641,7 +643,7 @@
             <text x="28" y="90" class="tag">TimeoutError</text>
             <text x="28" y="108" class="tag">retain_pending_on_failure = true</text>
             <text x="28" y="126" class="tag">receiver_terminal = false</text>
-            <text x="28" y="144" class="tag">pending[A] · retained list: empty</text>
+            <text x="28" y="144" class="tag">{`pending[${FAILURE_KV_REF}] · retained list: empty`}</text>
           </g>
         {:else}
           <g data-timeout="shm-record">
@@ -649,7 +651,7 @@
             <text x="28" y="70" class="rowlabel">SHM · {t('CLEANED UP', '已清理')}</text>
             <text x="28" y="90" class="tag">TimeoutError → mark_receiver_failed(E)</text>
             <text x="28" y="108" class="tag">unlink_if_present → finally: sem.release</text>
-            <text x="28" y="126" class="tag">{LIFETIME_SHM_FREE_PERMITS_BEFORE} + 1 = {LIFETIME_SHM_FREE_PERMITS_AFTER} free → pending.pop(A) ✓</text>
+            <text x="28" y="126" class="tag">{LIFETIME_SHM_FREE_PERMITS_BEFORE} + 1 = {LIFETIME_SHM_FREE_PERMITS_AFTER} free → {`pending.pop(${FAILURE_SHM_REF}) ✓`}</text>
             <text x="28" y="144" class="tag">{t('pending removed · permit returned', 'pending 已删除 · 名额已归还')}</text>
           </g>
           <g data-timeout="kv-retained">
@@ -657,7 +659,7 @@
             <text x="28" y="180" class="rowlabel">KV · {t('RETAINED', '已保留')}</text>
             <text x="28" y="198" class="tag">TimeoutError · receiver_terminal = false</text>
             <text x="28" y="214" class="tag">retain_pending_on_failure = true</text>
-            <text x="28" y="230" class="tag">pending map: no A → retained list: [A] · {LIFETIME_KV_RETAINED_COUNT}</text>
+            <text x="28" y="230" class="tag">{`map: no K → retained: [${FAILURE_KV_REF}] · ${LIFETIME_KV_RETAINED_COUNT}`}</text>
             <text x="28" y="246" class="tag">{t('lease held · transfer not resumed', '租约保留 · 传输不重跑')}</text>
           </g>
         {/if}

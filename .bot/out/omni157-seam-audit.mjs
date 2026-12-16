@@ -77,7 +77,7 @@ try {
           ? ['DataAck(A→talker_ar)', 'pending[A→talker_ar] found', 'pending: no key', 'pending.pop(A→talker_ar)']
           : step === 6
             ? ['DataAck(F→talker_ar)', 'pending.pop(F→talker_ar)', 'retained list: [K→kv_reader]']
-            : ['pending.pop(F→talker_ar)', 'retained list: [K→kv_reader]'];
+            : ['pending.pop(F→talker_ar)', combo.width <= 900 ? 'retained: [K→kv_reader]' : 'retained list: [K→kv_reader]'];
     const missing = required.filter((needle) => !state.lines.some((line) => line.includes(needle)));
     const bareObjectId = state.lines.filter((line) => ['object_id = A', 'DataRef(A)', 'DataAck(A)', 'pending[A]', 'pending.pop(A) ✓', 'pending map: no A'].includes(line) || line.startsWith('retained list: [A]'));
     if (step === 1 && state.lines.some((line) => line.includes('code2wav'))) missing.push('code2wav must not appear in the one-reader example');
