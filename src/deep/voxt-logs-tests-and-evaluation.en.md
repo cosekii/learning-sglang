@@ -21,13 +21,13 @@ The first kind: 515 test files, and one test's input, check and result.
 
 ## Step 2 · Code tests: 515 self-checks
 
-> **In one line:** The pinned source tree holds 515 Go test files; each pins a behavior the app must keep, and SplitPCM shows one test from input to check to result.
+> **In one line:** The pinned source tree holds 515 Go test files; each pins a behavior the app must keep, and SplitPCM shows one test's fixture, check and expected result without running it.
 
 ### On the stage
 
 - The left panel counts test files by home: root package 258, session 53, meeting 36, asr 16, omni 13, llm 10, compose 8 and everywhere else 121.
 - The sum panel adds the rows on stage: the formula 258 + 53 + 36 + 16 + 13 + 10 + 8 + 121 lands first, then the result = 515 test files, each pinning one behavior and re-run after each change.
-- Then one pinned test, SplitPCM (Ch. 4 Step 4): input = a 10 s clip with a 0.3 s pause at 8.5 s, split into pieces of at most 9 s; check = 2 pieces, the cut lands in the pause, and joining both pieces gives the input back; result = 8.75 s + 1.25 s, join = input, pass.
+- Then one pinned test, SplitPCM (Ch. 4 Step 4): input = a 10 s clip with a 0.3 s pause at 8.5 s, split into pieces of at most 9 s; check = 2 pieces, the cut lands in the pause, and joining both pieces gives the input back; expected result from the pinned function = 8.75 s + 1.25 s, join = input; NOT RUN HERE.
 
 ### The counts, in the tree
 
@@ -35,7 +35,7 @@ The count was taken with `git ls-tree` on the pinned revision: 515 `Voxt/**` fil
 
 ### The worked test: SplitPCM
 
-The fixture is `Voxt/internal/asr/split_test.go:13-21` on the pinned revision. It builds 10 s of sound (`320,000` bytes at 16 kHz mono PCM16: `16,000 × 2 = 32,000` bytes per second), clears `0.3 s` of it from `8.5 s` to `8.8 s`, and calls `SplitPCM(pcm, 0, 9*BytesPerSecond)`: pieces of at most `9 s`. `SplitPCM` (`Voxt/internal/asr/split.go:12-36`) looks for a quiet cut in the last quarter of the 9 s piece (from 6.75 s on): it scans 100 ms windows stepped by 50 ms from the 9 s end backwards, keeps the lowest energy, and on a tie keeps the first one seen. The pause is `[8.5 s, 8.8 s]`; the first all-quiet window is `[8.7 s, 8.8 s]`, so `cut = end − win / 2 = 8.8 s − 0.05 s = 8.75 s`. The two pieces are `8.75 s` (`280,000` bytes) and `1.25 s` (`40,000` bytes); joining them equals the 10 s input. The test fails unless there are 2 pieces, the first ends strictly inside the pause, and the join equals the input (`split_test.go:19-21`). The seconds on the stage come from applying the pinned function to that fixture; they are not a separate measurement.
+The fixture is `Voxt/internal/asr/split_test.go:13-21` on the pinned revision. It builds 10 s of sound (`320,000` bytes at 16 kHz mono PCM16: `16,000 × 2 = 32,000` bytes per second), clears `0.3 s` of it from `8.5 s` to `8.8 s`, and calls `SplitPCM(pcm, 0, 9*BytesPerSecond)`: pieces of at most `9 s`. `SplitPCM` (`Voxt/internal/asr/split.go:12-36`) looks for a quiet cut in the last quarter of the 9 s piece (from 6.75 s on): it scans 100 ms windows stepped by 50 ms from the 9 s end backwards, keeps the lowest energy, and on a tie keeps the first one seen. The pause is `[8.5 s, 8.8 s]`; the first all-quiet window is `[8.7 s, 8.8 s]`, so `cut = end − win / 2 = 8.8 s − 0.05 s = 8.75 s`. The two pieces are `8.75 s` (`280,000` bytes) and `1.25 s` (`40,000` bytes); joining them equals the 10 s input. The test fails unless there are 2 pieces, the first ends strictly inside the pause, and the join equals the input (`split_test.go:19-21`). The seconds on the stage come from applying the pinned function to that fixture; they are not a separate measurement. No test was run for this chapter, so the stage marks the expected result NOT RUN HERE.
 
 The other two examples in this chapter's prose are real tests too: the supervisor tests drive a fake helper (`VOXTNEW_FAKE_HELPER`) through handshake, capture, cancel, crash and restart (`Voxt/internal/helper/supervisor_test.go`), and the log tests cover rotation, the dropped-line warning and redaction (`Voxt/internal/logs/logs_test.go`). This step draws only SplitPCM.
 

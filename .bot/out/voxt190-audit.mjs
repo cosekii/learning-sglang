@@ -14,7 +14,7 @@ mkdirSync(OUT, { recursive: true });
 const PANELS = {
   2: {
     desktop: [{ x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
-    phone: [{ x: 10, y: 48, w: 315, h: 95 }, { x: 10, y: 151, w: 315, h: 50 }, { x: 10, y: 209, w: 315, h: 82 }],
+    phone: [{ x: 10, y: 46, w: 315, h: 86 }, { x: 10, y: 138, w: 315, h: 84 }, { x: 10, y: 228, w: 315, h: 68 }],
   },
   3: {
     desktop: [{ x: 20, y: 66, w: 440, h: 130 }, { x: 480, y: 66, w: 220, h: 130 }, { x: 20, y: 258, w: 680, h: 140 }],
@@ -71,10 +71,13 @@ const presence = (step, lang, texts) => {
       rows2: has('omni') && has('13') && (has('everywhere else') || has('其余各处')),
       formula: has('121') && (has('258+53') || has('258 + 53')),
       result: has('515 test files') || has('515 份测试'),
+      pins: has('each pins one behavior') || has('每份钉住一个行为'),
+      reruns: has('and runs again after each change') || has('每次改动后再跑'),
       input: lang === 'en' ? has('in: 10 s clip') || has('input: 10 s clip') : has('输入：'),
       check: lang === 'en' ? has('check: 2 pieces') : has('检查：') && has('2 段'),
-      out: lang === 'en' ? has('out: 8.75 s + 1.25 s') || has('result: 8.75 s + 1.25 s') : has('结果：8.75 秒 + 1.25 秒'),
-      pass: has('PASS') || has('通过'),
+      out: (has('8.75') && has('1.25')) && ((lang === 'en' ? has('expected:') : has('预期：')) && (has('NOT RUN HERE') || has('本章未跑'))),
+      expected: lang === 'en' ? has('expected:') : has('预期：'),
+      boundary: has('NOT RUN HERE') || has('本章未跑'),
       splitpcm: has('SplitPCM'),
     };
   }
@@ -93,14 +96,14 @@ const presence = (step, lang, texts) => {
 const EXPECT = {
   2: {
     presence: [
-      { rows1: false, rows2: false, formula: false, result: false, input: false, check: false, out: false, pass: false },
-      { rows1: true, rows2: false, formula: false, result: false, input: false, check: false, out: false, pass: false },
-      { rows1: true, rows2: true, formula: false, result: false, input: false, check: false, out: false, pass: false },
-      { rows1: true, rows2: true, formula: true, result: false, input: false, check: false, out: false, pass: false },
-      { rows1: true, rows2: true, formula: true, result: true, input: false, check: false, out: false, pass: false },
-      { rows1: true, rows2: true, formula: true, result: true, input: true, check: false, out: false, pass: false },
-      { rows1: true, rows2: true, formula: true, result: true, input: true, check: true, out: false, pass: false },
-      { rows1: true, rows2: true, formula: true, result: true, input: true, check: true, out: true, pass: true },
+      { rows1: false, rows2: false, formula: false, result: false, pins: false, reruns: false, input: false, check: false, out: false, expected: false, boundary: false },
+      { rows1: true, rows2: false, formula: false, result: false, pins: false, reruns: false, input: false, check: false, out: false, expected: false, boundary: false },
+      { rows1: true, rows2: true, formula: false, result: false, pins: false, reruns: false, input: false, check: false, out: false, expected: false, boundary: false },
+      { rows1: true, rows2: true, formula: true, result: false, pins: false, reruns: false, input: false, check: false, out: false, expected: false, boundary: false },
+      { rows1: true, rows2: true, formula: true, result: true, pins: true, reruns: true, input: false, check: false, out: false, expected: false, boundary: false },
+      { rows1: true, rows2: true, formula: true, result: true, pins: true, reruns: true, input: true, check: false, out: false, expected: false, boundary: false },
+      { rows1: true, rows2: true, formula: true, result: true, pins: true, reruns: true, input: true, check: true, out: false, expected: false, boundary: false },
+      { rows1: true, rows2: true, formula: true, result: true, pins: true, reruns: true, input: true, check: true, out: true, expected: true, boundary: true },
     ],
   },
   3: {
@@ -168,7 +171,11 @@ const checkState = (rec, data) => {
   if (data.step !== step - 1) issues.push(`wrong animation step ${data.step}, wanted ${step - 1}`);
   // aria describes the same objects
   if (step === 2) {
-    if (!/SplitPCM/.test(data.aria) || !/8\.75/.test(data.aria) || !/1\.25/.test(data.aria)) issues.push('step 2 aria missing SplitPCM result');
+    if (!/SplitPCM/.test(data.aria) || !/8\.75/.test(data.aria) || !/1\.25/.test(data.aria)) issues.push('step 2 aria missing SplitPCM expected result');
+    if (!/NOT RUN HERE|本章未跑/.test(data.aria)) issues.push('step 2 aria missing NOT RUN HERE boundary');
+    if (/\bpass(?:ed|es)?\b|通过|✓/i.test(data.aria)) issues.push('step 2 aria claims unrun test passed');
+    const badText = data.texts.filter((x) => /\bPASS\b|通过|join ✓|✓/.test(x.t));
+    if (badText.length) issues.push(`step 2 visible text claims pass: ${JSON.stringify(badText.map((x) => x.t.slice(0, 60)))}`);
   } else {
     if (!/dict-1/.test(data.aria) || !/Vox Tunew/.test(data.aria) || !/4 of 10|4 个/.test(data.aria)) issues.push('step 3 aria missing clip record');
   }
