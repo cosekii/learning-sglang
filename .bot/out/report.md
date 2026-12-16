@@ -19,6 +19,21 @@ build 137、双跑 transcript 同 SHA、readability／draft deep-check／zh／�
 - **冷审与硬门**：general reviewer scoped **GO**，Steps 4／6 均 **12/12、24/24、0＋0 洞**，无剩余 blocker；finding 保持开放。build **137 页**；transcript 连跑同 SHA-256 `656ce995049713d0f9d6d54769bb950169efbfd8440e59e58dc16b45edd583b7`、6 steps、0 flags；readability、deep-check、zh-check、全章英中三宽 mobile 和 `git diff --check` 全过。
 - **边界**：截图已重生成于 `.bot/out/ml199-followup-s56/`，当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。下一合格 P1 为 **ML-202**。
 
+## lane k1 · 2026-12-16 · Omni-140 收尾：Fish Step 10 的 D/H 位置与跨章身份
+
+- **起点与范围**：Step 9 已由 `e4514b9d` 推到 origin。本提交完成 Omni-140 剩余 **Step 10**，只改 D/H 位置图、相邻接缝、双语 deep／出处、生成 transcript、评分卡和本报告，不改 Steps 1–9 的已通过机制，不改其他书或 `.bot/memory/`。
+- **同一位置账**：Step 10 使用与 Ch.12 Step 1 相同的 2.5 秒构造旧回答，明确独立于 Step 9 R 的 4.18 秒。`G=2.5 s`、`D=2.0 s`、`H=1.2 s` 共用一把时间尺；`G−D=0.5 s` 是仍在服务器队列的声音，`D−H=0.8 s` 已交付但客户端未播放。交付只表示交给客户端连接，不证明真实播放。
+- **颜色与手机**：蓝条是生成、交付、播放位置，橙色是服务器队列，红色只表示客户端未播放；焦点改为中性描边，图例改为 `loops · frame = current`，不再与红色数据含义冲突。中文手机保留 `已生成／已交付／已播放`，两个手机页面都标明 `new reply ≠ R`／`独立新回答 ≠ R`，保留跨章同一记录。
+- **独立冷审与返工**：general reviewer 首轮 **NO-GO**，指出红色一色两义、中文手机缺 G/D/H 白话、手机没有声明新回答独立于 R；逐项修复后，二轮只剩 transcript 未重生成。重生成后同一 reviewer 终审 **GO：易读 12/12、原十二项 24/24、0 内容洞、0 个已观察显示洞**。R1 为「model 做出 2.5 秒声音，只播放了 1.2 秒；0.5 秒还在服务器，0.8 秒已在客户端但没播放。」真实儿童冷读未运行，finding 保持开放。
+- **定向矩阵**：`STEP=10 TOTAL=10 node scripts/omni140-residual-audit.mjs` 实跑 **18 entries、82 stage states（含 2 reduced）＋8 deep states、M=1／S=0／F=0／X=0、failures=[]**，覆盖英中桌面与 360／390／430 px、direct／previous、全部五相和双语抽屉。最低可见 SVG 字为桌面 **10.629098 CSS px**、手机 **11.2984375 CSS px**，手机 controls 最大底边 **839.453125 < 844**。Step 9 以 `TOTAL=10` 回归同为 **82＋8、failures=[]**，其 controls 最大底边 **842.078125 < 844**。
+- **硬门**：build **137 页**；Ch.11 **10 steps**、Ch.12 **9 steps**，transcript 双跑 SHA-256 分别为 `c1d2109d848e9fc51e612cff48004ecccfce350090e9225945e6e52be4175708`、`8ed9903d103124f3b87f34d8bfa063f274441621e3c5966673ca14f32e8e3a9a`，均 0 flags；Step 10 与 Ch.12 Step 1 readability 均 **0 mechanical problems**；两章 deep-check、zh-check、英中三宽 mobile 全过；`git diff --check` 通过。
+- **边界**：代表图 `.bot/out/omni140-step10/zh-390-direct-p4.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。Omni-140 的 Steps 9–10 作者材料已齐，finding 不自行关闭，等协调固定复审。
+
+**本轮总结（≤5 行）**：lane k1 完成 Fish Step 10，按同一尺展示 G／D／H 和服务器 0.5 秒、客户端 0.8 秒两段等待，并保持 Ch.12 使用同一构造旧回答。
+中性焦点与红色数据分开，中文手机补回白话并声明新回答独立于 R；general reviewer 终审 GO，Step 10 为 12/12、24/24、0＋0 洞。
+两步各 82 组舞台＋8 组抽屉状态零失败，build 137、两章 transcript、readability、deep／zh-check、英中 mobile 全过。
+截图 `.bot/out/omni140-step10/zh-390-direct-p4.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4969/learning-sglang/omni/ch/11-fish-s2-pro/?step=10`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-140 剩余范围：Fish Step 9 流式消息顺序与 Ch.11→12 身份接缝
 
 - **起点与范围**：HEAD＝`ef999f26`，工作树干净。Omni-157～159 均为已推待审材料，保持原样；按 direction 的明确余量取 **Omni-140 Steps 9–10**。本提交完成 **Step 9** 和相邻接缝，不改 Steps 1–8 的已通过机制，不改其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

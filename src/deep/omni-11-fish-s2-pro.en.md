@@ -483,8 +483,52 @@ The stage shows $3+1=4$ outgoing messages: three audio chunks followed by one fi
 
 ### Next
 
-Chapter 12 Step 1 starts a new constructed old reply, independent of R's 4.18 seconds. It compares delivered and heard positions to separate audio still queued by the server from audio already delivered to the client.
+Step 10 starts the same new constructed 2.5-second reply used by Chapter 12 Step 1. It compares delivered and heard positions to separate audio still queued by the server from audio already delivered to the client.
 
 Source shorthand: `fish/` = `sglang_omni/models/fishaudio_s2_pro/`; other paths start at `sglang_omni/`.
 
 Sources: `scheduling/audio_vocoder.py:80-182`; `scheduling/streaming_simple_scheduler.py:618-695`; `scheduling/pipeline_state.py:403-429`; `fish/streaming_vocoder.py:71-86`.
+
+## Step 10 · Delivered is not heard
+
+> **In one line:** One constructed reply has 500 ms still in the server queue and another 800 ms delivered but unplayed in the client.
+
+### On the stage
+
+- This is the same new constructed 2.5-second reply used by Chapter 12 Step 1. It is independent of R's 4.18 seconds.
+- `G = 2.5 s` is generated audio, `D = 2.0 s` is audio delivered to the client connection, and `H = 1.2 s` is audio the player reports as heard.
+- All three bars use one time scale. Blue bars mark generated, delivered and heard audio. Orange marks `G − D = 500 ms` still in the server queue. Red marks `D − H = 800 ms` delivered but not played in the client.
+- Phase 0 shows G, phase 1 adds D, and phase 2 adds H. Phase 3 adds both gaps and their formulas. Phase 4 asks what the server can still drop and what already left its queues. A neutral focus outline marks the current mechanism; it does not reuse the red client-unplayed meaning.
+- On phones, the same three positions, one scale, colored gaps and formulas stay in a compact timeline. The label says this reply is new and independent of Step 9's R.
+
+### Formula
+
+$$
+Q = G - D,\qquad U = D - H
+$$
+
+| Symbol | Meaning | Value | Where it comes from |
+|---|---|---:|---|
+| $Q$ | Generated audio still in the server queue | 500 ms | This formula |
+| $G$ | Audio the model generated | 2,500 ms | Constructed example |
+| $D$ | Audio handed to the client connection | 2,000 ms | Constructed example |
+| $U$ | Delivered audio not yet played | 800 ms | This formula |
+| $H$ | Audio the client reports as played | 1,200 ms | Constructed example |
+
+### The numbers on the stage
+
+$$
+2{,}500 - 2{,}000 = 500\ \text{ms}
+$$
+
+$$
+2{,}000 - 1{,}200 = 800\ \text{ms}
+$$
+
+The orange 500 ms remains inside the server queue. The red 800 ms has already left that queue and waits in the client. Delivery records the handoff to the client connection; it does not prove acoustic playback.
+
+### Next
+
+Chapter 12 Step 1 uses this same constructed reply and these exact positions. It begins the interruption decision: which queued work can the server drop, and which delivered audio cannot be recalled?
+
+Sources: `sglang_omni/pipeline/session_delivery.py:65-75,106-148`; `sglang_omni/pipeline/session_graph.py:212-232`.

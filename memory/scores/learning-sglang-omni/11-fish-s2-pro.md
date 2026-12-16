@@ -1,5 +1,19 @@
 # 第 11 章评分卡 · Fish S2 Pro: Dual-AR in practice
 
+## 2026-12-16 作者修复 · Omni-140 Step 10 的 D/H 位置与 Ch.11→12 接缝
+
+**general reviewer 终审 GO：Step 10 易读 12/12、原十二项 24/24、0 内容洞、0 个已观察显示洞（DOM 几何）。** 这是作者材料，不是协调 verdict；Omni-140 保持开放。
+
+| 步／接缝 | 易读 /12 | 原十二项 /24 | 内容洞 / 显示洞 | R1 小学生复述 |
+|---|---:|---:|---:|---|
+| 10（含 Step 9→10 与 Ch.11→12 接缝） | 12 | 24 | 0 / 0 | model 做出 2.5 秒声音，只播放了 1.2 秒；0.5 秒还在服务器，0.8 秒已在客户端但没播放。 |
+
+- 同一构造旧回答在 Step 10 与 Ch.12 Step 1 保持 `G=2.5 s`、`D=2.0 s`、`H=1.2 s`，并明确独立于 Step 9 R 的 4.18 秒。三根条共用一把尺，`G−D=0.5 s` 是服务器队列，`D−H=0.8 s` 是客户端未播放。
+- 中文手机保留 `已生成／已交付／已播放`。焦点改为中性描边，图例改为 `loops · frame = current`，红色只表示客户端未播放，不再一色两义。
+- 定向审计 `STEP=10 TOTAL=10 node scripts/omni140-residual-audit.mjs`：**18 entries、82 stage states（含 2 reduced）＋8 deep states、M=1／S=0／F=0／X=0、failures=[]**。最低可见 SVG 字为桌面 **10.629098 CSS px**、手机 **11.2984375 CSS px**，手机 controls 最大底边 **839.453125 < 844**。Step 9 以 `TOTAL=10` 回归同为 **82＋8、failures=[]**。
+- 硬门：build **137 页**；Ch.11 **10 steps**、Ch.12 **9 steps**，transcript 双跑 SHA-256 分别为 `c1d2109d848e9fc51e612cff48004ecccfce350090e9225945e6e52be4175708`、`8ed9903d103124f3b87f34d8bfa063f274441621e3c5966673ca14f32e8e3a9a`，均 0 flags；Step 10 与 Ch.12 Step 1 readability 均 **0 mechanical problems**；两章 deep-check、zh-check、英中三宽 mobile 全过；`git diff --check` 通过。
+- 代表图 `.bot/out/omni140-step10/zh-390-direct-p4.png`。当前模型和 reviewer 均未读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。
+
 ## 2026-12-16 作者修复 · Omni-140 Step 9 与 Ch.11→12 接缝
 
 **general reviewer 终审 GO：Step 9 易读 12/12、原十二项 24/24、0 内容洞、0 个已观察显示洞（DOM 几何）。** 这是作者材料，不是协调 verdict；Omni-140 保持开放。

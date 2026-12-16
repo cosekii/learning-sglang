@@ -107,21 +107,49 @@ function requiredContent(lang, width) {
       '4 · type="result"', 'modality = audio', 'output kind', 'sample_rate', 'usage?', 'finish_reason?', '? = if present', 'D = delivered · H = heard',
     ];
   }
+  if (STEP === 10) {
+    if (lang === 'zh') return phone ? [
+      '独立新回答 ≠ R', 'G = 2.5 s', 'D = 2.0 s', 'H = 1.2 s',
+      'G−D = 0.5 s · 服务器队列', 'D−H = 0.8 s · 客户端未播放',
+      '下一步 · 第 12 章第 1 步 · 服务器能删什么？',
+    ] : [
+      '新构造旧回答', 'G = 2.5 s', 'D = 2.0 s', 'H = 1.2 s',
+      'G−D = 2.5−2.0 = 0.5 s · 服务器队列', 'D−H = 2.0−1.2 = 0.8 s · 客户端未播放',
+      '下一步 · 服务器能删什么？', 'Ch. 12 Step 1',
+    ];
+    return phone ? [
+      'new reply ≠ R', 'G = 2.5 s', 'D = 2.0 s', 'H = 1.2 s',
+      'G−D = 0.5 s · server queue', 'D−H = 0.8 s · client unplayed',
+      'NEXT · Ch. 12 Step 1 · what can the server drop?',
+    ] : [
+      'New constructed old reply', 'G = 2.5 s', 'D = 2.0 s', 'H = 1.2 s',
+      'G−D = 2.5−2.0 = 0.5 s · server queue', 'D−H = 2.0−1.2 = 0.8 s · client unplayed',
+      'NEXT · WHAT CAN THE SERVER DROP?', 'Ch. 12 Step 1',
+    ];
+  }
   throw new Error(`No required content defined for Step ${STEP}`);
 }
 
 function checkPhase(scope, state, width) {
-  if (STEP !== 9) return;
   const phone = width < 600;
-  if (state.phase === 0 && (state.visibleText.includes('type="stream"') || state.visibleText.includes('type="result"'))) {
-    fail(scope, 'phase 0 already contains an outgoing message');
+  if (STEP === 9) {
+    if (state.phase === 0 && (state.visibleText.includes('type="stream"') || state.visibleText.includes('type="result"'))) {
+      fail(scope, 'phase 0 already contains an outgoing message');
+    }
+    if (state.phase >= 1 && state.phase <= 3) {
+      const id = `${state.phase} · W${state.phase - 1}`;
+      if (!state.visibleText.includes(id)) fail(scope, `phase ${state.phase} missing ${id}`);
+      if (!state.visibleText.includes('type="stream"')) fail(scope, `phase ${state.phase} missing stream message`);
+      if (state.phase < 3 && state.visibleText.includes(`${state.phase + 1} · W${state.phase}`)) fail(scope, `phase ${state.phase} reveals a later window early`);
+      if (phone && !state.visibleText.includes('one audio piece leaves') && !state.visibleText.includes('一段声音离开')) fail(scope, `phase ${state.phase} missing audio consumer`);
+    }
   }
-  if (state.phase >= 1 && state.phase <= 3) {
-    const id = `${state.phase} · W${state.phase - 1}`;
-    if (!state.visibleText.includes(id)) fail(scope, `phase ${state.phase} missing ${id}`);
-    if (!state.visibleText.includes('type="stream"')) fail(scope, `phase ${state.phase} missing stream message`);
-    if (state.phase < 3 && state.visibleText.includes(`${state.phase + 1} · W${state.phase}`)) fail(scope, `phase ${state.phase} reveals a later window early`);
-    if (phone && !state.visibleText.includes('one audio piece leaves') && !state.visibleText.includes('一段声音离开')) fail(scope, `phase ${state.phase} missing audio consumer`);
+  if (STEP === 10) {
+    if (state.phase === 0 && (!state.visibleText.includes('G = 2.5 s') || state.visibleText.includes('D = 2.0 s') || state.visibleText.includes('G−D'))) fail(scope, 'phase 0 does not show G alone');
+    if (state.phase === 1 && !state.visibleText.includes('D = 2.0 s')) fail(scope, 'phase 1 missing delivered position');
+    if (state.phase === 2 && !state.visibleText.includes('H = 1.2 s')) fail(scope, 'phase 2 missing heard position');
+    if (state.phase === 3 && (!state.visibleText.includes('G−D') || !state.visibleText.includes('D−H'))) fail(scope, 'phase 3 missing queue formulas');
+    if (state.phase === 4 && !state.visibleText.includes('Ch. 12 Step 1') && !state.visibleText.includes('第 12 章第 1 步')) fail(scope, 'phase 4 missing chapter seam');
   }
 }
 
@@ -242,7 +270,9 @@ async function deepEntry(lang, width, height) {
     if ((record.mathCount && (record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1))) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
-    const requiredDeep = STEP === 9 ? (lang === 'zh' ? ['outbox 保持这个顺序', '三段声音，随后一个最终结果', '另一个回退路径'] : ['The outbox preserves this order', 'three audio chunks followed by one final result', 'fallback vocodes the completed payload']) : [];
+    const requiredDeep = STEP === 9
+      ? (lang === 'zh' ? ['outbox 保持这个顺序', '三段声音，随后一个最终结果', '另一个回退路径'] : ['The outbox preserves this order', 'three audio chunks followed by one final result', 'fallback vocodes the completed payload'])
+      : (lang === 'zh' ? ['已生成但仍在服务器队列的声音', '已交付但还没播放的声音', '同一构造旧回答'] : ['Generated audio still in the server queue', 'Delivered audio not yet played', 'same new constructed 2.5-second reply']);
     for (const required of requiredDeep) if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     await page.press('Tab');
     const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);

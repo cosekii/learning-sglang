@@ -162,7 +162,7 @@
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       {#if step === 0}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Delivered is not heard' : 'Old reply: delivered is not heard', '旧回答：交付不等于听过')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'constructed reply · model → connection → player' : 'New constructed old reply · model → server connection → player · one time scale', phone ? '构造旧回答 · model → connection → player' : '新构造旧回答 · model → server connection → player · 同一把时间尺')}</text>
+        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'new reply ≠ R · model → connection → player' : 'New constructed old reply · model → server connection → player · one time scale', phone ? '独立新回答 ≠ R · model → connection → player' : '新构造旧回答 · model → server connection → player · 同一把时间尺')}</text>
         <text x={phone ? 18 : 30} y="73" class="label">{t('orange = server queue · red = client unplayed', '橙 = 服务器队列（pacer） · 红 = 客户端未播放')}</text>
         {#if !phone}
           {#each [

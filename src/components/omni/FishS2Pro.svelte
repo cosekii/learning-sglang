@@ -54,6 +54,11 @@
     FISH_NONSTREAM_B_SAMPLES,
     FISH_NONSTREAM_MAX_BATCH,
     FISH_NONSTREAM_WAIT_MS,
+    DUPLEX_GENERATED_MS,
+    DUPLEX_DELIVERED_MS,
+    DUPLEX_HEARD_MS,
+    DUPLEX_SERVER_QUEUED_MS,
+    DUPLEX_DELIVERED_UNPLAYED_MS,
     VOC_FISH_CODEBOOK_ROWS,
   } from '../../omni/numbers';
 
@@ -86,6 +91,9 @@
   }, {
     caption: 'Three audio chunks leave before the final result. It carries modality and sample rate, with optional usage and finish reason.',
     captionZh: '三段声音先离开，最终结果随后才离开。结果有模态和采样率，也可能有用量和结束原因。',
+  }, {
+    caption: 'G, D and H are 2.5, 2.0 and 1.2 seconds. The gaps show where audio still waits.',
+    captionZh: 'G=2.5 秒、D=2.0 秒、H=1.2 秒。两段差距说明声音还在哪里等。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -102,7 +110,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [360, 360, 360, 360, 790, 400, 400, 360, 308][step] : [650, 630, 600, 650, 600, 630, 730, 660, 650][step]);
+  const H = $derived(phone ? [360, 360, 360, 360, 790, 400, 400, 360, 308, 306][step] : [650, 630, 600, 650, 600, 630, 730, 660, 650, 610][step]);
   const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
   const streamEvents = [
     {
@@ -133,10 +141,18 @@
     { window: 'W1', samples: `${FISH_STREAM_NEXT_NEW_FRAMES}F` },
     { window: 'W2', samples: `${FISH_STREAM_FINAL_NEW_FRAMES}F+${FISH_STREAM_TAIL_SAMPLES}` },
   ];
+  const timeRows = [
+    { key: 'G', name: 'MODEL · G', nameZh: 'MODEL · G', ms: DUPLEX_GENERATED_MS, gloss: 'generated', glossZh: '已生成', at: 0 },
+    { key: 'D', name: 'SERVER CONNECTION · D', nameZh: 'SERVER CONNECTION · D', ms: DUPLEX_DELIVERED_MS, gloss: 'delivered', glossZh: '已交付', at: 1 },
+    { key: 'H', name: 'PLAYER · H', nameZh: 'PLAYER · H', ms: DUPLEX_HEARD_MS, gloss: 'heard', glossZh: '已播放', at: 2 },
+  ];
+  const seconds = (ms: number) => (ms / 1000).toFixed(1);
+  const barWidth = (ms: number) => 410 * ms / DUPLEX_GENERATED_MS;
+  const phoneBarWidth = (ms: number) => 174 * ms / DUPLEX_GENERATED_MS;
 
   // Each phase changes the mechanism on screen, then holds the finished scene before looping.
-  const PHASE_COUNTS = [5, 4, 3, 12, 8, 6, 3, 4, 5];
-  const PHASE_MS = [1000, 1100, 1100, 650, 1100, 1200, 1800, 1100, 1200];
+  const PHASE_COUNTS = [5, 4, 3, 12, 8, 6, 3, 4, 5, 5];
+  const PHASE_MS = [1000, 1100, 1100, 650, 1100, 1200, 1800, 1100, 1200, 1200];
   const REST_MS = 1800;
   type Frame = { x: number; y: number; w: number; h: number };
   const motionFrames = (isPhone: boolean, s: number): Frame[] => {
@@ -205,6 +221,15 @@
       { x: 30, y: 90, w: 660, h: 88 }, { x: 30, y: 264, w: 145, h: 142 },
       { x: 195, y: 264, w: 145, h: 142 }, { x: 360, y: 264, w: 145, h: 142 },
       { x: 525, y: 264, w: 145, h: 164 },
+    ];
+    if (s === 9) return isPhone ? [
+      { x: 110, y: 96, w: 174, h: 24 }, { x: 110, y: 140, w: 139.2, h: 24 },
+      { x: 110, y: 184, w: 83.52, h: 24 }, { x: 18, y: 218, w: 264, h: 50 },
+      { x: 18, y: 218, w: 264, h: 50 },
+    ] : [
+      { x: 240, y: 110, w: 410, h: 50 }, { x: 240, y: 200, w: 328, h: 50 },
+      { x: 240, y: 290, w: 196.8, h: 50 }, { x: 30, y: 420, w: 660, h: 66 },
+      { x: 30, y: 510, w: 660, h: 70 },
     ];
     return [];
   };
@@ -1067,12 +1092,61 @@
           </g>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed message order from pinned source · no network or playback timing', '构造消息顺序来自 pinned 源码 · 未测网络或播放时间')}</text>
         {/if}
+      {:else if step === 9}
+        {#if phone}
+          <text x="18" y="34" class="title">{t('Delivered is not heard', '交付不等于播放')}</text>
+          <text x="18" y="50" class="label">{t('new reply ≠ R · Ch. 12 Step 1', '独立新回答 ≠ R · 第 12 章第 1 步')}</text>
+          <text x="18" y="72" class="small">G = generated · D = delivered · H = heard</text>
+          {#each timeRows as row}
+            <g opacity={phase >= row.at ? 1 : 0} style="transition: opacity 350ms">
+              <text x="18" y={96 + row.at * 44 + 16} class="small strong">{row.key} = {seconds(row.ms)} s</text>
+              <text x="18" y={96 + row.at * 44 + 34} class="small">{t(row.gloss, row.glossZh)}</text>
+              <rect x="110" y={96 + row.at * 44} width={phoneBarWidth(row.ms)} height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            </g>
+          {/each}
+          <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 350ms">
+            <rect x={110 + phoneBarWidth(DUPLEX_DELIVERED_MS)} y="96" width={phoneBarWidth(DUPLEX_SERVER_QUEUED_MS)} height="24" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <rect x={110 + phoneBarWidth(DUPLEX_HEARD_MS)} y="140" width={phoneBarWidth(DUPLEX_DELIVERED_UNPLAYED_MS)} height="24" rx="6" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="18" y="236" class="small" style="fill:var(--gen)">G−D = {seconds(DUPLEX_SERVER_QUEUED_MS)} s · {t('server queue', '服务器队列')}</text>
+            <text x="18" y="258" class="small" style="fill:var(--eos)">D−H = {seconds(DUPLEX_DELIVERED_UNPLAYED_MS)} s · {t('client unplayed', '客户端未播放')}</text>
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 350ms">
+            <text x="18" y="278" class="small strong">{t('NEXT · Ch. 12 Step 1 · what can the server drop?', '下一步 · 第 12 章第 1 步 · 服务器能删什么？')}</text>
+          </g>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed positions · delivery ≠ acoustic playback', '构造位置 · 交付不等于真实播放')}</text>
+        {:else}
+          <text x="30" y="30" class="title">{t('Delivered is not heard', '交付不等于播放')}</text>
+          <text x="30" y="55" class="label">{t('New constructed old reply · same 2.5 s as Ch. 12 Step 1', '新构造旧回答 · 与第 12 章第 1 步同为 2.5 秒')}</text>
+          <text x="30" y="78" class="small">G = generated · D = delivered · H = heard · {t('one time scale', '同一把时间尺')}</text>
+          {#each timeRows as row}
+            {@const y = 110 + row.at * 90}
+            <g opacity={phase >= row.at ? 1 : 0} style="transition: opacity 350ms">
+              <text x="30" y={y + 20} class="small strong">{t(row.name, row.nameZh)}</text>
+              <text x="30" y={y + 42} class="small">{row.key} = {seconds(row.ms)} s · {t(row.gloss, row.glossZh)}</text>
+              <rect x="240" y={y} width={barWidth(row.ms)} height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="655" y={y + 31} text-anchor="end" class="result">{seconds(row.ms)} s</text>
+            </g>
+          {/each}
+          <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 350ms">
+            <rect x={240 + barWidth(DUPLEX_DELIVERED_MS)} y="110" width={barWidth(DUPLEX_SERVER_QUEUED_MS)} height="50" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <rect x={240 + barWidth(DUPLEX_HEARD_MS)} y="200" width={barWidth(DUPLEX_DELIVERED_UNPLAYED_MS)} height="50" rx="7" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <rect x="30" y="420" width="660" height="66" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="48" y="444" class="small" style="fill:var(--gen)">G−D = {seconds(DUPLEX_GENERATED_MS)}−{seconds(DUPLEX_DELIVERED_MS)} = {seconds(DUPLEX_SERVER_QUEUED_MS)} s · {t('server queue', '服务器队列')}</text>
+            <text x="48" y="470" class="small" style="fill:var(--eos)">D−H = {seconds(DUPLEX_DELIVERED_MS)}−{seconds(DUPLEX_HEARD_MS)} = {seconds(DUPLEX_DELIVERED_UNPLAYED_MS)} s · {t('client unplayed', '客户端未播放')}</text>
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 350ms">
+            <rect x="30" y="510" width="660" height="70" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="360" y="538" text-anchor="middle" class="small strong">{t('NEXT · WHAT CAN THE SERVER DROP?', '下一步 · 服务器能删什么？')}</text>
+            <text x="360" y="564" text-anchor="middle" class="small">Ch. 12 Step 1 · {t('same constructed reply · what is outside its queues?', '同一构造旧回答 · 什么已经离开队列？')}</text>
+          </g>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed positions · delivery does not prove acoustic playback', '构造位置 · 交付不能证明真实播放')}</text>
+        {/if}
       {/if}
       {#if PHASE_COUNTS[step] > 0}
-        <LoopProgress ms={lapMs} {lap} x={phone ? (step === 4 ? 236 : 214) : 640} y={phone ? 8 : 68} label={step === 6 ? t('loops', '循环') : t('loops · red = current', '循环 · 红框 = 当前')} />
+        <LoopProgress ms={lapMs} {lap} x={phone ? (step === 4 ? 236 : 214) : 640} y={phone ? 8 : 68} label={step === 6 ? t('loops', '循环') : step === 9 ? t('loops · frame = current', '循环 · 描边 = 当前') : t('loops · red = current', '循环 · 红框 = 当前')} />
       {/if}
       {#if focus}
-        <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="12" fill="none" stroke="var(--eos)" stroke-width="3" />
+        <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="12" fill="none" stroke={step === 9 ? 'var(--fg)' : 'var(--eos)'} stroke-width="3" />
       {/if}
     </svg>
   </div>
