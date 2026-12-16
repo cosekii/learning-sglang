@@ -285,61 +285,59 @@ The pre-audio JSON 503 paths are in `sglang_omni/serve/openai_api.py:2202-2260,1
 
 The next step separates queue cleanup from request-ID release.
 
-## Step 8 · Clean the queue, then release the request ID explicitly
+## Step 8 · One retained request record holds its ID
 
-> **In one line:** If an abort and reader cleanup leave a request record retained, external code must retry `abort()` or stop the coordinator to release its ID.
+> **In one line:** An undelivered abort can retain `req-1` and reject another request with that name until external code releases the record.
 
 ### On the stage
 
-- The left panel is an early close for constructed `req-1`, with no cap failure. It starts with 12 B unread and retained output so far. The first abort fails before queue cleanup. The queue and backlog then fall to 0 B, while `requests[req-1]` and the output so far remain until the explicit cleanup.
-- “Reserved” means the request's name is still taken. The `requests` map holds work records. Ch. 3 Step 3 showed that record and the request's taken name.
-- The right panel is an alternative cap-failure case for `req-1`. Its output so far is already empty because failure handling clears `partial_results` even when the abort broadcast fails. The failed abort precedes the error read or reader close and the subsequent queue cleanup. The request ID remains taken until the explicit cleanup.
-- The lower panel shows the order: abort not delivered, reader cleanup with no background release, external `await abort("req-1")` or coordinator stop, then cleanup done. `request_id_is_reserved("req-1")` stays true through the first three states and becomes false only in the last. The constructed last state follows a successful explicit retry; the stop alternative also ends with released maps, not with `run_abort` delivery.
-- “Output so far” on the stage names `partial_results`, the saved output from unfinished request work. Both top panels and the final card use that same plain label.
+- Every card follows the same constructed `req-1`. Card 1 creates it with `requests[req-1] = RUNNING`. The `requests` map holds work records. `partial_results[req-1] = output` is the output produced so far. Its stream queue holds 12 B unread, while `delivered = 0 B` means the reader has taken no output. Delivery is not playback.
+- Card 2 applies the cap failure. The same record changes from `RUNNING` to `FAILED`, and eviction drains the payload from 12 B to 0 B and removes the completion future. The stream-queue registration stays. `partial_results` still holds the output at this point.
+- Card 3 makes the abort transport unavailable. This is the first failure's constructed cause, not a general claim about every abort. The broadcast fails before failure handling clears `partial_results[req-1]` to `{}`. The `FAILED` record and stream-queue registration remain.
+- Card 4 takes the error or closes the reader. Reader cleanup retries the abort, which also fails in this example, then removes `stream_queues[req-1]`. The `FAILED` request record remains.
+- Card 5 tries to create `req-1` again, and the reservation check rejects the duplicate. Card 6 offers external `await abort("req-1")` or coordinator stop, with no background release before one path finishes. Card 7 removes the request record after the queue and future are already gone. All four owners are then empty, so `request_id_is_reserved("req-1")` becomes false.
+- Desktop and phone change one rendered `req-1` record through the same seven states. A seven-row recap preserves the causal chain: create, cap failure, failed abort, reader cleanup, rejected duplicate, external release, released ID.
 
 ### Formula
 
+The coordinator reserves a request ID while any owner still holds it:
+
 $$
 \begin{gathered}
-T_{queue,after}=\\
-T_{queue,before}-\\
-Q_{close}
+\operatorname{reserved}(q) \iff {}\\
+q \in R \lor q \in F \lor q \in Q \lor q \in T
 \end{gathered}
 $$
 
-| Symbol | Meaning | Size | Source |
-|---|---|---:|---|
-| $T_{queue,before}$ | Shared backlog before early close | 12 B | Left constructed example |
-| $Q_{close}$ | Unread bytes left by this reader | 12 B | Left constructed example |
-| $T_{queue,after}$ | Shared backlog after early-close cleanup | 0 B | This step |
+| Symbol | Meaning | Source |
+|---|---|---|
+| $q$ | Request ID | Constructed `req-1` |
+| $R$ | `requests`, the work records | Card 1 |
+| $F$ | `completion_futures`, the result-wait records | Card 2 |
+| $Q$ | `stream_queues`, the streaming output queues | Card 1 |
+| $T$ | `abort_tasks`, cancellation tasks still running | Derived · not drawn |
+
+Ch. 3 Step 3 introduced these four owners. This step draws the request record, completion future and stream queue. The formula also includes `abort_tasks` because a running cancellation reserves the ID.
 
 ### The numbers on the stage
 
-This formula belongs only to the early-close panel:
-
-$$
-\begin{gathered}
-T_{queue,after}=\\
-12-12=0\ \text{B}
-\end{gathered}
-$$
-
-The cap-failure panel already reached 0 B during eviction. Its queue cleanup does not subtract another 12 B. Across the lower panel, the same ID's reservation stays true after the failed abort, reader cleanup and the external code's retry. It becomes false only after cleanup finishes.
+- Creation: $R=\{req\text{-}1\}$, the queue holds 12 B, `delivered = 0 B`, and the reservation is true.
+- Cap failure: `RUNNING → FAILED`, the payload changes from 12 B to 0 B, and the completion future is removed. The stream-queue registration and `partial_results = output` remain.
+- Failed abort and reader cleanup: the failed broadcast precedes `partial_results: output → {}`. Reader cleanup then removes `stream_queues[req-1]`, while the `FAILED` record keeps $\operatorname{reserved}(req\text{-}1)=\mathrm{true}$. The duplicate submission is rejected.
+- External release: the reservation remains true until cleanup finishes. With all four owners empty, $\operatorname{reserved}(req\text{-}1)=\mathrm{false}$.
 
 ### Explicit release retry
 
-- `request_id_is_reserved` checks `requests`, `completion_futures`, `stream_queues` and `abort_tasks`. Queue cleanup removes the stream queue and completion future, but the retained `requests` record still makes the answer true.
-- Reader cleanup can itself call `abort()` whenever that record remains (`stream()`'s `finally`). This constructed example keeps the abort transport unavailable through that cleanup attempt too. The record therefore remains after the queue is gone. There is no background release after this cleanup; external code must invoke `abort()` again or stop the coordinator.
-- A `FAILED` request whose abort was not delivered is eligible for another `abort()` call. A successful `run_abort` broadcasts the abort, marks the request `ABORTED`, and removes `requests[req-1]` and `partial_results[req-1]`. Its done callback removes the abort task. With the queue and future already gone, all four owners are then empty and the reservation is false.
-- The two top panels have different starting states. Cap-failure handling marks the record `FAILED` and removes `partial_results` even when its broadcast fails. Early close can retain a running record and its output so far until the successful retry. The stage animates the early output changing to empty while the cap-failure output starts empty.
-- `stop()` is an alternative release path, not a successful abort delivery. It fails pending requests and clears their request and partial-result maps. The shared final card therefore says “cleanup done · ID released,” not “delivered.” This step does not expand the rest of shutdown.
+- The unavailable transport is only this example's first failure cause. Failure handling sets `FAILED`, awaits the broadcast, then clears `partial_results`. Reader cleanup calls `abort()` again before its `finally` removes the stream queue and any remaining submission records. This example keeps the transport unavailable for that retry too, so the request record remains after the queue is gone. There is no background release after cleanup, so external code must call `abort()` again or stop the coordinator.
+- A `FAILED` request whose abort was not delivered is eligible for another `abort()` call. A successful `run_abort` broadcasts the abort, marks the request `ABORTED`, and removes `requests[req-1]` and `partial_results[req-1]`. Its done callback removes the abort task. With reader cleanup already complete, all four owners are then empty.
+- `stop()` is an alternative release path, not a successful abort delivery. It fails pending requests and clears their request and partial-result maps. This step shows only that both paths release the ID; it does not expand their scopes or the rest of shutdown.
 - An already `COMPLETED` or `ABORTED` request needs no release retry, so `abort()` returns false for those states.
 
 ### Boundary and sources
 
-Conditional abort, queue removal and accounting on close are in <code>sglang_omni/pipeline/<wbr>coordinator.py:497-553</code>. The early-close test is <code>tests/unit_test/pipeline/<wbr>test_coordinator.py:1625-1638</code>. Audio draining during cap failure and the remaining error queue are in <code>sglang_omni/pipeline/<wbr>coordinator.py:1116-1144</code> and <code>tests/unit_test/pipeline/<wbr>test_coordinator.py:1491-1505</code>.
+Cap-failure handling and the remaining failed record are in <code>sglang_omni/pipeline/<wbr>coordinator.py:940-958,1098-1144</code>, with tests in <code>tests/unit_test/pipeline/<wbr>test_coordinator.py:1465-1505,1643-1664</code>. Partial-result cleanup after one of two terminals is tested at `1667-1688`. Reader cleanup and its `finally` removal are in `497-553`, with the early-close test at `1625-1638`.
 
-Reservation ownership and the explicit retry are in <code>sglang_omni/pipeline/<wbr>coordinator.py:733-740,761-844</code>. The stop path is in `250-281`. The failed-request broadcast boundary is in `940-958`; its retained-ID test is <code>tests/unit_test/pipeline/<wbr>test_coordinator.py:1643-1664</code>. The displayed retry sequence is constructed directly from these implementation branches, not from a timing measurement or a dedicated retry unit test.
+Duplicate submission checks the reservation and raises `ValueError` in <code>sglang_omni/pipeline/<wbr>coordinator.py:560-577</code>. Reservation ownership is in `733-740`, the explicit retry is in `761-844`, and the stop path is in `250-281`. The displayed seven-state sequence is constructed from these implementation branches, not from a timing measurement or a dedicated retry unit test.
 
 ### Next
 

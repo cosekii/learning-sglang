@@ -7,6 +7,7 @@ const QUICK = process.env.QUICK === '1';
 const NEGATIVE = process.env.NEGATIVE === '1';
 const STEPS = (process.env.STEPS || '1,3,5').split(',').map(Number);
 const FINDING = process.env.FINDING || 'Omni-172';
+const FINAL_PHASE = { 1: 3, 2: 3, 3: 3, 5: 3, 8: 6 };
 const OUT = process.env.AUDIT_OUT || new URL('../.bot/out/omni172-delivery-chain/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -90,6 +91,8 @@ const stateExpression = `(() => {
     apiQueueInside: !!svg.querySelector('[data-api-process] [data-coordinator-queue]'),
     readHighlight: svg.querySelector('[data-delivery-read]')?.getAttribute('stroke'),
     queueGetHighlight: svg.querySelector('[data-queue-get]')?.getAttribute('text-decoration'),
+    recordCount: svg.querySelectorAll('[data-record="req-1"]').length,
+    recordText: svg.querySelector('[data-record="req-1"]')?.textContent.replace(/\\s+/g, ' ').trim() || '',
   };
 })()`;
 new Function(stateExpression);
@@ -106,9 +109,48 @@ function requiredContent(step, lang, width) {
     lang === 'zh' ? '不是请求截止时间' : 'not a request deadline',
   ];
   if (lang === 'zh') {
+    if (step === 8) {
+      if (phone) return [
+        '1 创建 · RUNNING · 12 B 未读', '2 上限失败 · FAILED · 12 B → 0 B',
+        '3 abort 未送达 · transport unavailable', '4 读者清理 · stream queue 删除',
+        '5 同名 req-1 → 拒绝', '6 外部清理 · abort / 停止 coordinator',
+        '7 已释放 · requests = {} · ID false', 'create: partial_results = output · delivered = 0 B',
+        'cap: partial_results = output · 注册仍留', 'abort: 本例首次原因 · 随后 partial_results → {}',
+        'reader cleanup: stream queue 删除', '四类持有者都为空 · ID false', 'request_id_is_reserved("req-1") = false',
+      ];
+      return [
+        '工作记录', '已产生的结果', 'delivered = 读者已取输出 ≠ 播放',
+        '1 创建 · RUNNING · 12 B 未读', 'partial_results = output · delivered = 0 B',
+        '2 上限失败 · FAILED · 12 B → 0 B', 'partial_results = output · 注册仍留',
+        '3 abort 未送达 · transport unavailable', '本例首次原因 · 随后 partial_results → {}',
+        '4 读者清理 · stream queue 删除', '清理时 abort 失败 · requests FAILED 保留',
+        '5 同名 req-1 → 拒绝', '6 外部清理 · abort / 停止 coordinator', '没有后台释放 · 完成前 ID true',
+        '7 已释放 · requests = {} · ID false', '四类持有者都为空 · 记录删除', 'request_id_is_reserved("req-1") = false',
+      ];
+    }
     if (step === 1) return [...common, 'coordinator 队列', 'API 进程', '客户端', '6 秒', '4 秒', '计入', '不计入', '交付不等于播放', ...(phone ? ['等待', '已读'] : [])];
     if (step === 3) return [...common, 'API 进程', '客户端', '交付不等于播放', 'chunk = 一条新到的消息', phone ? '顶层 bytes +4 B' : '顶层 bytes 加入队列', 'old-1 = old-2 = 4 B', 'old-1', 'old-2', 'new-3', 'old-1 + old-2 仍在队列', 'idle = 0 s', 'idle = 2 s', ...(phone ? ['排队声音', '8 B'] : [])];
     return [...common, 'API 进程', '客户端', '交付不等于播放', '失败流 = 2', 'total = 10 B ≤ 12 B'];
+  }
+  if (step === 8) {
+    if (phone) return [
+      '1 CREATE · RUNNING · 12 B queued', '2 CAP · FAILED · queue 12 B → 0 B',
+      '3 ABORT not delivered · transport unavailable', '4 READER CLEANUP · stream queue removed',
+      '5 DUPLICATE · create req-1 → REJECTED', '6 EXTERNAL · await abort / stop coordinator',
+      '7 RELEASED · requests = {} · ID false', 'create: partial_results = output · delivered = 0 B',
+      'cap: partial_results = output · registered', 'abort: first cause · then partial_results → {}',
+      'reader cleanup: stream queue removed', 'all four owners empty · ID false', 'request_id_is_reserved("req-1") = false',
+    ];
+    return [
+      'work records', 'saved output', 'delivered = reader-taken output ≠ playback',
+      '1 CREATE · RUNNING · 12 B queued', 'partial_results = output · delivered = 0 B',
+      '2 CAP · FAILED · queue 12 B → 0 B', 'partial_results = output · registered',
+      '3 ABORT not delivered · transport unavailable', 'first cause · then partial_results → {}',
+      '4 READER CLEANUP · stream queue removed', 'cleanup abort fails · requests FAILED stays',
+      '5 DUPLICATE · create req-1 → REJECTED', '6 EXTERNAL · await abort / stop coordinator',
+      'no background release · ID true until done', '7 RELEASED · requests = {} · ID false',
+      'all four owners empty · record removed', 'request_id_is_reserved("req-1") = false',
+    ];
   }
   if (step === 1) return [...common, phone ? 'COORDINATOR QUEUE' : 'API PROCESS', 'CLIENT', '6 s', '4 s', 'counted', 'not counted', 'delivery is not playback', ...(phone ? ['waiting', 'read'] : [])];
   if (step === 3) return [...common, 'API process', 'client', 'delivery is not playback', 'chunk = one newly arrived message', phone ? 'top-level bytes +4 B' : 'top-level bytes join the queue', 'old-1 = old-2 = 4 B', 'queue.get(): old-1', 'new chunk: new-3', 'old-1 + old-2 still queued', 'idle = 0 s', 'idle = 2 s', ...(phone ? ['queued audio', '8 B'] : [])];
@@ -134,6 +176,48 @@ function checkPhase(step, scope, state) {
     if (state.phase === 3 && !state.visibleText.includes('idle = 2 s')) fail(scope, 'producing changed the idle clock');
     if (state.phase === 3 && !state.visibleText.includes(langIsZh(state.visibleText) ? 'old-1 + old-2 仍在队列' : 'old-1 + old-2 still queued')) fail(scope, 'the new chunk erased the unread old-message identities');
   }
+  if (step === 8) {
+    const zh = langIsZh(state.visibleText);
+    if (state.recordCount !== 1) fail(scope, `expected one rendered req-1 record, got ${state.recordCount}`);
+    if (state.phase === 0) {
+      for (const required of ['requests[req-1] = RUNNING', 'partial_results[req-1] = output', 'stream queue = 12 B', 'delivered = 0 B', zh ? '工作记录' : 'work records', zh ? '已产生的结果' : 'so far', zh ? '未读' : 'unread', zh ? '读者已取' : 'reader took']) {
+        if (!state.recordText.includes(required)) fail(scope, `create record missing ${required}`);
+      }
+      if (state.recordText.includes('RUNNING → FAILED')) fail(scope, 'cap failure appeared before the create state');
+    }
+    if (state.phase === 1) {
+      for (const required of ['RUNNING → FAILED', 'stream queue: 12 B → 0 B', 'completion_futures[req-1]', 'partial_results = output', zh ? '尚未清空' : 'not cleared yet', zh ? '注册仍留' : 'registered']) {
+        if (!state.recordText.includes(required)) fail(scope, `cap failure record missing ${required}`);
+      }
+      if (state.recordText.includes('partial_results[req-1] → {}')) fail(scope, 'partial_results cleared before the failed abort');
+    }
+    if (state.phase === 2) {
+      for (const required of ['transport unavailable', zh ? '本例首次原因' : 'first cause in this example', zh ? 'abort(req-1) → 未送达' : 'abort(req-1) → not delivered', 'partial_results[req-1] → {}', 'requests FAILED']) {
+        if (!state.recordText.includes(required)) fail(scope, `failed abort record missing ${required}`);
+      }
+    }
+    if (state.phase === 3) {
+      for (const required of [zh ? '取走错误，或读者关闭' : 'error taken OR reader closes', zh ? '清理时 abort → 未送达' : 'cleanup abort → not delivered', 'stream_queues[req-1]', 'requests[req-1] = FAILED']) {
+        if (!state.recordText.includes(required)) fail(scope, `reader cleanup record missing ${required}`);
+      }
+    }
+    if (state.phase === 4) {
+      for (const required of [zh ? '同名 req-1 → 拒绝' : 'create req-1 again → REJECTED', 'request_id_is_reserved("req-1") = true']) {
+        if (!state.recordText.includes(required)) fail(scope, `retained ID duplicate check missing ${required}`);
+      }
+    }
+    if (state.phase === 5) {
+      for (const required of ['await abort("req-1")', zh ? '或停止 coordinator' : 'or stop coordinator', zh ? '没有后台释放' : 'no background release', 'request_id_is_reserved("req-1") = true']) {
+        if (!state.recordText.includes(required)) fail(scope, `external release record missing ${required}`);
+      }
+    }
+    if (state.phase === 6) {
+      for (const required of ['requests = {}', 'partial_results = {}', zh ? '四类持有者都为空' : 'all four owners empty']) {
+        if (!state.recordText.includes(required)) fail(scope, `released record missing ${required}`);
+      }
+      if (!state.visibleText.includes('request_id_is_reserved("req-1") = false')) fail(scope, 'released reservation is not false');
+    }
+  }
   if (step === 5 && state.phase === 3 && !state.visibleText.includes(langIsZh(state.visibleText) ? '失败流 = 2' : 'failed streams = 2')) fail(scope, 'missing two failed streams');
 }
 const langIsZh = (text) => /[一-鿿]/.test(text);
@@ -143,7 +227,7 @@ async function stageEntry(step, { lang, width, height, entry, reduced = false })
   const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
   const states = [];
   const signatures = new Set();
-  const finalPhase = 3;
+  const finalPhase = FINAL_PHASE[step] ?? 3;
   try {
     const first = entry === 'previous' ? step - 1 : step;
     const url = `${BASE}?step=${first}`;
@@ -179,7 +263,7 @@ async function stageEntry(step, { lang, width, height, entry, reduced = false })
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         for (const item of state.containment) fail(scope, `phase ${state.phase} card containment ${JSON.stringify(item)}`);
-        const expectedCards = step === 1 || step === 3 ? 2 : 3;
+        const expectedCards = step === 8 ? 7 : step === 1 || step === 3 ? 2 : 3;
         if (state.cardCount !== expectedCards) fail(scope, `phase ${state.phase} has ${state.cardCount} instrumented cards, expected ${expectedCards}`);
         if (width < 600 && step === 1 && (!state.legendWaiting || !state.legendRead)) fail(scope, 'phone waiting/read swatch missing');
         if (width < 600 && step === 2 && (!state.legendCounted || !state.legendExcluded)) fail(scope, 'phone counted/excluded swatch missing');
@@ -201,7 +285,7 @@ async function stageEntry(step, { lang, width, height, entry, reduced = false })
       if (seen.has(finalPhase) || reduced) break;
       await sleep(60);
     }
-    if (!reduced && seen.size !== finalPhase + 1) fail(scope, `expected four phases, got ${[...seen]}`);
+    if (!reduced && seen.size !== finalPhase + 1) fail(scope, `expected ${finalPhase + 1} phases, got ${[...seen]}`);
     if (reduced && (!seen.has(finalPhase) || states.length !== 1)) fail(scope, 'reduced motion did not land on final');
     if (signatures.size < (reduced ? 1 : 2)) fail(scope, 'mechanism states did not change');
     stageEntries.push({ scope, step, lang, width, entry, reduced, states });
@@ -245,11 +329,13 @@ async function deepEntry(step, lang, width, height) {
     if (!record.heading?.includes(lang === 'zh' ? `第 ${step} 步` : `Step ${step}`)) fail(scope, `wrong drawer ${record.heading}`);
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'drawer overflow');
     if (record.rawMath) fail(scope, 'raw math');
-    const requiredDeep = step === 2
-      ? ['top-level', '96,000', '3.1/N', 'nested.audio_waveform', lang === 'zh' ? '不是请求截止时间' : 'not a request deadline']
-      : step === 3
-        ? ['Coordinator.stream()', 'queue.get()', 'old-1', 'old-2', 'new-3', lang === 'zh' ? '顶层 bytes' : 'top-level bytes', lang === 'zh' ? '不能证明' : 'does not prove']
-        : ['Coordinator.stream()', 'queue.get()', lang === 'zh' ? '交付不等于播放' : 'Delivery is not playback'];
+    const requiredDeep = step === 8
+      ? ['requests', 'partial_results', 'delivered', 'stream_queues', lang === 'zh' ? 'transport 不可用' : 'transport unavailable', '497-553', '560-577', lang === 'zh' ? '没有后台释放' : 'no background release']
+      : step === 2
+        ? ['top-level', '96,000', '3.1/N', 'nested.audio_waveform', lang === 'zh' ? '不是请求截止时间' : 'not a request deadline']
+        : step === 3
+          ? ['Coordinator.stream()', 'queue.get()', 'old-1', 'old-2', 'new-3', lang === 'zh' ? '顶层 bytes' : 'top-level bytes', lang === 'zh' ? '不能证明' : 'does not prove']
+          : ['Coordinator.stream()', 'queue.get()', lang === 'zh' ? '交付不等于播放' : 'Delivery is not playback'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
@@ -283,7 +369,7 @@ if (!QUICK) for (const step of STEPS.filter((step) => step > 1)) for (const lang
   const direct = finalViews.get(`${scope}-direct`);
   const previous = finalViews.get(`${scope}-previous`);
   if (direct && previous && direct !== previous) fail(`${scope}-seam`, 'direct and previous final states differ');
-  for (let phase = 0; phase <= 3; phase++) {
+  for (let phase = 0; phase <= (FINAL_PHASE[step] ?? 3); phase++) {
     const a = phaseViews.get(`${scope}-direct-p${phase}`);
     const b = phaseViews.get(`${scope}-previous-p${phase}`);
     if (!a || !b) fail(`${scope}-seam`, `missing phase ${phase} comparison`);

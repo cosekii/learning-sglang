@@ -1,3 +1,19 @@
+## lane k1 · 2026-12-16 · Omni-175：Ch.14 Step 8 的请求记录与 ID 占用生命周期
+
+- **起点与范围**：HEAD＝`48b6cf83`，工作树干净。按上一轮记录取下一合格 P1 **Omni-175**。只改 Ch.14 Step 8、对应双语 deep／出处、共享定向审计、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **同一记录的七状态**：桌面和手机都让同一个 `[data-record="req-1"]` 原位变化。创建是 `RUNNING + partial_results=output + 12 B 未读 + delivered=0`；上限失败变成 `FAILED`，负载 `12→0 B`、future 删除，但 queue 注册和 output 仍在；首次 abort 广播失败后才清空 `partial_results`；读者清理再次 abort 失败并删除 `stream_queues[req-1]`；同名 `req-1` 被拒；外部代码选择 `await abort("req-1")` 或停止 coordinator；最后四类持有者都为空，ID 才释放。transport 不可用只是本例首次原因，delivered 不等于播放。
+- **接缝与手机**：Step 7 的读者关闭问题在 Step 8 的 reader cleanup 状态回答。手机当前卡与七行回顾保留完整顺序，末相和 reduced-motion 另保留 create／cap／abort／reader cleanup 的细节，不用短标题代替因果链。Chapter 15 继续回答两个 API 进程谁接收下个请求。
+- **独立冷审**：general reviewer 初审 **NO-GO**，11/12、18/24，指出 queue 注册未清、`partial_results` 清理顺序反了、桌面不是同一记录变化。修复后复评为 12/12、22/24，只剩手机末相缺因果细节和 deep 把 `completion_futures` 错标成未画。补齐后同一 reviewer 终审 **scoped GO**：12/12、24/24、内容洞 0、DOM／几何显示洞 0。R1：「关闭读者会删掉队列，但旧请求的名字仍被占用；有人清掉旧记录后，这个名字才能再用。」最差两条为 #4 与 #12，均 2/2。
+- **基线与终态**：加强审计在初版前复现 **383 failures**。最终 `report-after-omni175-final-v2.json` 为 **18 stage entries、114 stage states（含 reduced）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。审计逐相断言同一个 `req-1` 元素，拒绝提前清空 `partial_results` 或在读者清理前释放 ID。最低桌面／手机字 **10.231803／10.760237 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- **硬门**：共享 Steps 1／2／3／5 回归为 **64 entries、232 stage states、32 deep states、`failures=[]`**。build **138 页**；transcript 连跑同 SHA-256 `70e2649e208cbbe8c97eddfdbcc2b1d8b421725959cd3dbcc2e9d7a499cd7d9b`、8 steps、0 flags；readability 8 steps、0 mechanical problems；deep-check 8 steps；zh-check all clear；英中本章 mobile 与 Step 8 中文字号门均 no layout breaks；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/omni172-delivery-chain/after-omni175-final-v2-s8-zh-390-direct-p6.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实连接、模型、GPU、辅助技术和全站回归未运行。检查使用本树 4969 dev server，轮末关闭。finding 保持开放，下一合格 P1 为 **Omni-176**，P2 不插队。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-175 作者返工，Ch.14 Step 8 用同一个 `req-1` 的七状态演清失败、读者清理、同名拒绝与显式释放。
+general reviewer 终审 scoped GO，Step 8 为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 Omni-176。
+基线 383 failures 降为 0；build 138、transcript 双跑同 SHA、readability／deep／zh-check／英中 mobile 全过，共享回归 232 状态零失败。
+截图 `.bot/out/omni172-delivery-chain/after-omni175-final-v2-s8-zh-390-direct-p6.png`；PNG 目检、上游测试执行和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/14-slow-reader-backpressure/?step=8`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-174：Ch.14 Step 3 的 chunk 身份与读取空闲钟
 
 - **起点与范围**：HEAD＝`60dbb8b8`，工作树干净。按上一轮记录取下一合格 P1 **Omni-174**。只改 Ch.14 Step 3、对应双语 deep／出处、共享定向审计、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
