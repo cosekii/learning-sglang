@@ -89,8 +89,8 @@ The next four steps walk this map one destination at a time, each marked "k of 4
 
 ### On the stage
 
-- The blue box on the left lists two enabled terms: `Priya` (changed most recently, so it comes first) and `MOSS-Transcribe` (the dictionary's second term; the first two steps drew only `Priya`). Once the send starts, its last line counts `2 terms → 2 hints`.
-- An arrow points to the speech model on the right, titled `speech model` with `hints = words to favour`.
+- The blue box on the left lists two enabled terms: `Priya` (changed most recently, so it comes first) and `MOSS-Transcribe` (the dictionary's second term; the first two steps drew only `Priya`). Its last line counts `2 terms → 2 hints`, and the box and arrow stay the same through all three phases.
+- Only the speech-model card on the right changes from phase to phase; the source card, the arrow and the why-hints lines keep the same colour and text.
 - Phase 0: the speech model says `waiting for hints`.
 - Phase 1: the speech model lists `1 · Priya` and `2 · MOSS-Transcribe`, with `2 hints · newest first · no aliases`.
 - Phase 2: the speech model changes to a constructed `service with 1 slot`: `slot 1: Priya ✓` stays and `MOSS-Transcribe` is `dropped from the end`; the model adds `newest-changed stay at the front`.

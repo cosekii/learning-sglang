@@ -20083,3 +20083,18 @@ preview 与自启 Chrome 已关闭；真实儿童与真机未跑；Voxt-174 待�
 双语 deep 补 `asr.go`、阿里云 500 热词、豆包 duplex 100 token 与「偏向但不强迫」；手机 H 640→324，controls ≤839.05（首屏 844）。
 定向审计 48 个状态、2072 checks、0 failures，最低字 10.760 CSS px；build 137、transcript 0 flag、readability／deep-check／zh-check／mobile 全过。
 代表图 `.bot/out/voxt197-audit/en-desktop-direct-p2.png`；PNG 目检与真实儿童冷读未跑；Voxt-197 待协调复审，下一合格 P1 为 Voxt-198。
+
+
+### lane d · 2026-12-16 · Voxt-197 复审修正：R6 只让语音模型卡变化，英文 caption 改槽位不足
+
+- **起点与范围**：HEAD＝`7788c013`，工作树干净。按复审两项只改 Voxt-197 的 Step 3、审计、双语 deep、transcript 与记录；Voxt-197 保持开放，不开始 Voxt-198。
+- **R6 与灰字**：原有 phase 0→1 同时改左卡描边与文字、箭头、语音模型卡、why 行，且 why 行在 phase 0 用 `var(--muted)`。现在左卡 `data-source-card` 恒为 `var(--line)`／1 px，左卡第二行恒写 `2 terms → 2 hints`；箭头 `data-hint-arrow` 恒为 `var(--muted)`＋`url(#dict-arrow)`；`WHY HINTS HELP` 两行（`data-why-line`／`data-why-lean`）恒用 `var(--fg)`；桌面 `.motion-focus` 三相都只框住右边的语音模型卡（`data-speech-card`），只有这张卡在每相改变高亮与文字（phase 0 等待、phase 1 两条提示、phase 2 构造 1 槽位）。手机同样只有语音模型卡变化。双语 deep 写明「只有语音模型卡逐相变化，左卡、箭头和 why 两行保持同色同字」。
+- **英文 caption**：`a full service drops from the end` 改为 `a service with fewer slots drops hints from the end`（每句 ≤15 词），中文不变；审计期望与 `transcript/voxt/personal-dictionary.md` 同步重生成，transcript 双跑同 md5 `8efe69ad74a3cc366e6e8ff5b632539f`、11 步 0 flag。
+- **审计加强**：`.bot/out/voxt197-audit.mjs` 现在跨相断言：左卡 stroke／stroke-width／fill 与箭头 stroke／width／marker 三相相同；所有非 `data-speech-line` 文本三相相同；why 两行文字与计算后 fill 三相相同且不等于脚注 fill；语音模型卡文本 p0→p1→p2 每相都变；桌面 focus 三相坐标相同且中心落在语音模型卡内、不碰左卡；手机无 focus。另加 **8** 组 en／zh × 桌面 1440×900、360／390／430 的 deep drawer 打开检查（`aria-expanded`、焦点进入、打开时最低 SVG 字、caption 不裁、page 与 `.deep-body` 横溢 ≤1、排除 KaTeX 隐藏 `.katex-mathml` 后的可视越界为 0、Escape 关闭并把焦点还给 Deep dive 按钮）。结果 **2296 checks、0 failures**，**56** 张图（48 相位＋8 drawer），`report.json` 在 `.bot/out/voxt197-audit/`；最低可见字 **10.760 CSS px**，手机 controls 最大底边 **839.05 ≤ 844**（en-430）。本模型无图像输入，PNG 未目检。
+- **硬门（dev 4711）**：`npm run build` **137 页**；transcript 双跑同 md5 `8efe69ad74a3cc366e6e8ff5b632539f`、11 步 0 flag；`readability` 11 步 0 mechanical problem；`BOOK=voxt deep-check 8` ok；`zh-check` all clear；英中本章 `mobile` 三宽 no layout breaks，Step 3 中文逐步字号门通过；`git diff --check` 干净；dev server 轮末关闭。
+- **评分与边界**：评分卡撤回 Voxt-197 的 12/12，改记「待冷读（R6 修正后）」，原十二项不重评；真实儿童／真人冷读、PNG 目检与真实 Voxt 未跑。Voxt-197 保持开放待复审；下一合格 P1 仍为 **Voxt-198**。
+
+**本轮总结（≤5 行）**：lane d 按复审修正 Voxt-197：左卡、箭头与 why 两行三相不变且 why 用正文色，只有语音模型卡逐相变化，桌面 focus 固定框住它。
+英文 caption 改为 `a service with fewer slots drops hints from the end`；审计扩到 2296 checks、0 failures（含 8 组 drawer），最低字 10.760、controls ≤839.05。
+build 137、transcript 双跑同 md5 `8efe69ad…`、readability／deep-check／zh-check／mobile 全过；评分卡撤回 12/12 记「待冷读」。
+代表图 `.bot/out/voxt197-audit/en-desktop-direct-p2.png`；PNG 目检与真实儿童冷读未跑；Voxt-197 保持开放，下一 P1 为 Voxt-198。

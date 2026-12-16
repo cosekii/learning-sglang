@@ -41,7 +41,7 @@
     caption: 'One row helps three ways. Dictionary-wide notes are the fourth; two routes work outside the language model.',
     captionZh: '一行词条有三个去处。整部词典的备注是第四个；两个去处不用语言模型。',
   }, {
-    caption: 'Hints are words to favour. Enabled terms go newest first; a full service drops from the end.',
+    caption: 'Hints are words to favour. Enabled terms go newest first; a service with fewer slots drops hints from the end.',
     captionZh: '提示是让识别器偏向的词。启用的词条按最近改的排前面；槽位不够就从末尾删。',
   }, {
     caption: 'Aliases become the term before cleanup. This works without the language model.',
@@ -137,7 +137,7 @@
   ] : [
     [{ x: 20, y: 62, w: 102, h: 88 }, { x: 135, y: 62, w: 102, h: 88 }, { x: 250, y: 62, w: 102, h: 88 }, { x: 365, y: 62, w: 102, h: 88 }, { x: 480, y: 62, w: 102, h: 88 }, { x: 595, y: 62, w: 102, h: 88 }],
     [{ x: 20, y: 162, w: 680, h: 64 }, { x: 30, y: 266, w: 352, h: 88 }, { x: 30, y: 364, w: 352, h: 100 }, { x: 414, y: 266, w: 276, h: 100 }, { x: 414, y: 376, w: 276, h: 90 }],
-    [{ x: 20, y: 66, w: 300, h: 176 }, { x: 384, y: 66, w: 316, h: 176 }, { x: 384, y: 66, w: 316, h: 176 }],
+    [{ x: 384, y: 66, w: 316, h: 176 }, { x: 384, y: 66, w: 316, h: 176 }, { x: 384, y: 66, w: 316, h: 176 }],
     [{ x: 20, y: 76, w: 150, h: 66 }, { x: 204, y: 76, w: 176, h: 66 }, { x: 414, y: 76, w: 286, h: 66 }, { x: 20, y: 164, w: 370, h: 176 }, { x: 410, y: 164, w: 290, h: 150 }],
     [{ x: 334, y: 158, w: 352, h: 60 }, { x: 334, y: 205, w: 352, h: 16 }, { x: 334, y: 224, w: 352, h: 94 }],
     [{ x: 20, y: 72, w: 240, h: 140 }, { x: 324, y: 72, w: 376, h: 140 }, { x: 20, y: 240, w: 680, h: 90 }],
@@ -431,63 +431,63 @@
         <text x={phone ? 14 : 20} y={phone ? 16 : 22} class="tag strong">{t('1 OF 4 · TERM → SPEECH HINTS', '第 1/4 个 · 词条 → 语音提示')}</text>
         {#if phone}
           <text x="14" y="30" class="tag">{t('Hints are words to favour: it leans toward them.', '提示是让识别器偏向的词：它会更倾向于写这些词。')}</text>
-          <rect x="14" y="34" width="272" height="62" rx="8" fill="var(--accent-soft)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+          <rect x="14" y="34" width="272" height="62" rx="8" fill="var(--accent-soft)" stroke="var(--line)" stroke-width="1" data-source-card />
           <text x="26" y="48" class="rowlabel">{t('enabled terms (switched on)', '启用的词条（开着的）')}</text>
           <text x="26" y="62" class="mono strong">1 · {VOXT_DICT_TERM}</text>
           <text x="26" y="76" class="mono strong">2 · {VOXT_DICT_SECOND_TERM}</text>
-          <text x="26" y="90" class="detail">{phase >= 1 ? t(`${VOXT_DICT_TERM_COUNT} terms → ${VOXT_DICT_HINT_COUNT} hints · newest first`, `${VOXT_DICT_TERM_COUNT} 个词条 → ${VOXT_DICT_HINT_COUNT} 条提示 · 最近改的在前`) : t('waiting to be sent · newest first', '等着发出去 · 最近改的在前')}</text>
-          <path d="M150 96 V106" stroke={phase >= 1 ? 'var(--accent)' : 'var(--muted)'} stroke-width="2" marker-end={phase >= 1 ? 'url(#dict-arrow-accent)' : 'url(#dict-arrow)'} />
-          <rect x="14" y="108" width="272" height="64" rx="8" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 ? 2 : 1} />
-          <text x="26" y="122" class="rowlabel">{t('speech model · hints = words to favour', '语音模型 · 提示 = 让它偏向的词')}</text>
+          <text x="26" y="90" class="detail">{t(`${VOXT_DICT_TERM_COUNT} terms → ${VOXT_DICT_HINT_COUNT} hints · newest first`, `${VOXT_DICT_TERM_COUNT} 个词条 → ${VOXT_DICT_HINT_COUNT} 条提示 · 最近改的在前`)}</text>
+          <path d="M150 96 V106" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" data-hint-arrow />
+          <rect x="14" y="108" width="272" height="64" rx="8" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 ? 2 : 1} data-speech-card />
+          <text x="26" y="122" class="rowlabel" data-speech-line>{t('speech model · hints = words to favour', '语音模型 · 提示 = 让它偏向的词')}</text>
           {#if phase === 0}
-            <text x="26" y="143" class="detail">{t('waiting for hints', '等提示')}</text>
+            <text x="26" y="143" class="detail" data-speech-line>{t('waiting for hints', '等提示')}</text>
           {:else if phase === 1}
-            <text x="26" y="137" class="mono strong">1 · {VOXT_DICT_TERM} · 2 · {VOXT_DICT_SECOND_TERM}</text>
-            <text x="26" y="152" class="detail">{t(`${VOXT_DICT_HINT_COUNT} hints · no aliases`, `${VOXT_DICT_HINT_COUNT} 条提示 · 没有别名`)}</text>
+            <text x="26" y="137" class="mono strong" data-speech-line>1 · {VOXT_DICT_TERM} · 2 · {VOXT_DICT_SECOND_TERM}</text>
+            <text x="26" y="152" class="detail" data-speech-line>{t(`${VOXT_DICT_HINT_COUNT} hints · no aliases`, `${VOXT_DICT_HINT_COUNT} 条提示 · 没有别名`)}</text>
           {:else}
-            <text x="26" y="137" class="detail">{t(`service with ${VOXT_DICT_HINT_SLOTS} slot (constructed)`, `只有 ${VOXT_DICT_HINT_SLOTS} 个槽位的服务（构造例）`)}</text>
-            <text x="26" y="152" class="mono strong" data-hint-slot="1">slot 1: {VOXT_DICT_TERM} ✓</text>
-            <text x="26" y="167" class="detail">{t(`dropped from end: ${VOXT_DICT_SECOND_TERM}`, `从末尾删掉：${VOXT_DICT_SECOND_TERM}`)}</text>
+            <text x="26" y="137" class="detail" data-speech-line>{t(`service with ${VOXT_DICT_HINT_SLOTS} slot (constructed)`, `只有 ${VOXT_DICT_HINT_SLOTS} 个槽位的服务（构造例）`)}</text>
+            <text x="26" y="152" class="mono strong" data-hint-slot="1" data-speech-line>slot 1: {VOXT_DICT_TERM} ✓</text>
+            <text x="26" y="167" class="detail" data-speech-line>{t(`dropped from end: ${VOXT_DICT_SECOND_TERM}`, `从末尾删掉：${VOXT_DICT_SECOND_TERM}`)}</text>
           {/if}
           <rect x="14" y="176" width="272" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="26" y="190" class="rowlabel">{t('WHY HINTS HELP', '提示为什么有帮助')}</text>
-          <text x="26" y="205" class="tag">{t('sound “call Priya” → no hint: guesses Preeya', '声音是 “call Priya” → 没有提示：猜成 Preeya')}</text>
-          <text x="26" y="220" class="tag" style="fill: {phase >= 1 ? 'var(--accent)' : 'var(--muted)'}">{t('hint Priya → leans to Priya (more likely)', '提示里有 Priya → 偏向 Priya（更可能）')}</text>
+          <text x="26" y="205" class="tag" style="fill: var(--fg)" data-why-line>{t('sound “call Priya” → no hint: guesses Preeya', '声音是 “call Priya” → 没有提示：猜成 Preeya')}</text>
+          <text x="26" y="220" class="tag" style="fill: var(--fg)" data-why-lean>{t('hint Priya → leans to Priya (more likely)', '提示里有 Priya → 偏向 Priya（更可能）')}</text>
           <text x="26" y="235" class="detail">{t('favour = more likely, not forced', '偏向 = 更可能选中，不是强迫')}</text>
           <rect x="14" y="244" width="272" height="34" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x="26" y="257" class="tag strong" fill="var(--gen)">{t(`${VOXT_DICT_ALIAS} ✗ · alias not sent`, `${VOXT_DICT_ALIAS} ✗ · 别名不发`)}</text>
           <text x="26" y="272" class="tag">{t('sending it would favour the wrong spelling', '发过去等于让它偏向错误的拼法')}</text>
         {:else}
           <text x="20" y="46" class="tag">{t('Hints are words to favour: the recognizer leans toward them.', '提示是让识别器偏向的词：它会更倾向于写这些词。')}</text>
-          <rect x="20" y="66" width="300" height="176" rx="10" fill="var(--accent-soft)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+          <rect x="20" y="66" width="300" height="176" rx="10" fill="var(--accent-soft)" stroke="var(--line)" stroke-width="1" data-source-card />
           <text x="34" y="92" class="rowlabel">{t('enabled terms (switched on)', '启用的词条（开着的）')}</text>
           <text x="34" y="126" class="mono strong">{VOXT_DICT_TERM}</text>
           <text x="304" y="126" text-anchor="end" class="detail">{t('changed most recently', '最近改过')}</text>
           <text x="34" y="156" class="mono strong">{VOXT_DICT_SECOND_TERM}</text>
           <text x="304" y="156" text-anchor="end" class="detail">{t('second term', '第二个词条')}</text>
           <text x="34" y="190" class="detail">{t('most recently changed first', '最近改过的排前面')}</text>
-          <text x="34" y="216" class="detail">{phase >= 1 ? t(`${VOXT_DICT_TERM_COUNT} terms → ${VOXT_DICT_HINT_COUNT} hints`, `${VOXT_DICT_TERM_COUNT} 个词条 → ${VOXT_DICT_HINT_COUNT} 条提示`) : t('waiting to be sent', '等着发出去')}</text>
-          <path d="M324 154 H370" stroke={phase >= 1 ? 'var(--accent)' : 'var(--muted)'} stroke-width="2" marker-end={phase >= 1 ? 'url(#dict-arrow-accent)' : 'url(#dict-arrow)'} />
-          <rect x="384" y="66" width="316" height="176" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 ? 2 : 1} />
-          <text x="398" y="92" class="rowlabel">{t('speech model', '语音模型')}</text>
-          <text x="398" y="114" class="detail">{t('hints = words to favour', '提示 = 让它偏向的词')}</text>
+          <text x="34" y="216" class="detail">{t(`${VOXT_DICT_TERM_COUNT} terms → ${VOXT_DICT_HINT_COUNT} hints`, `${VOXT_DICT_TERM_COUNT} 个词条 → ${VOXT_DICT_HINT_COUNT} 条提示`)}</text>
+          <path d="M324 154 H370" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" data-hint-arrow />
+          <rect x="384" y="66" width="316" height="176" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 ? 2 : 1} data-speech-card />
+          <text x="398" y="92" class="rowlabel" data-speech-line>{t('speech model', '语音模型')}</text>
+          <text x="398" y="114" class="detail" data-speech-line>{t('hints = words to favour', '提示 = 让它偏向的词')}</text>
           {#if phase === 0}
-            <text x="398" y="152" class="detail">{t('waiting for hints', '等提示')}</text>
+            <text x="398" y="152" class="detail" data-speech-line>{t('waiting for hints', '等提示')}</text>
           {:else if phase === 1}
-            <text x="398" y="144" class="mono strong">1 · {VOXT_DICT_TERM}</text>
-            <text x="398" y="166" class="mono strong">2 · {VOXT_DICT_SECOND_TERM}</text>
-            <text x="398" y="200" class="detail">{t(`${VOXT_DICT_HINT_COUNT} hints · newest first · no aliases`, `${VOXT_DICT_HINT_COUNT} 条提示 · 最近改的在前 · 没有别名`)}</text>
+            <text x="398" y="144" class="mono strong" data-speech-line>1 · {VOXT_DICT_TERM}</text>
+            <text x="398" y="166" class="mono strong" data-speech-line>2 · {VOXT_DICT_SECOND_TERM}</text>
+            <text x="398" y="200" class="detail" data-speech-line>{t(`${VOXT_DICT_HINT_COUNT} hints · newest first · no aliases`, `${VOXT_DICT_HINT_COUNT} 条提示 · 最近改的在前 · 没有别名`)}</text>
           {:else}
-            <text x="398" y="140" class="detail">{t(`service with ${VOXT_DICT_HINT_SLOTS} slot (constructed)`, `只有 ${VOXT_DICT_HINT_SLOTS} 个槽位的服务（构造例）`)}</text>
+            <text x="398" y="140" class="detail" data-speech-line>{t(`service with ${VOXT_DICT_HINT_SLOTS} slot (constructed)`, `只有 ${VOXT_DICT_HINT_SLOTS} 个槽位的服务（构造例）`)}</text>
             <rect x="398" y="150" width="288" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="408" y="166" class="detail" data-hint-slot="1">slot 1: {VOXT_DICT_TERM} ✓</text>
-            <text x="408" y="194" class="detail">{t(`dropped from the end: ${VOXT_DICT_SECOND_TERM}`, `从末尾删掉：${VOXT_DICT_SECOND_TERM}`)}</text>
-            <text x="398" y="222" class="detail">{t('newest-changed stay at the front', '最近改的留在前面')}</text>
+            <text x="408" y="166" class="detail" data-hint-slot="1" data-speech-line>slot 1: {VOXT_DICT_TERM} ✓</text>
+            <text x="408" y="194" class="detail" data-speech-line>{t(`dropped from the end: ${VOXT_DICT_SECOND_TERM}`, `从末尾删掉：${VOXT_DICT_SECOND_TERM}`)}</text>
+            <text x="398" y="222" class="detail" data-speech-line>{t('newest-changed stay at the front', '最近改的留在前面')}</text>
           {/if}
           <rect x="20" y="254" width="680" height="106" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="278" class="rowlabel">{t('WHY HINTS HELP', '提示为什么有帮助')}</text>
-          <text x="34" y="302" class="tag">{t('The sound is “call Priya”. Without a hint the recognizer guesses a similar spelling: call Preeya.', '声音是 “call Priya”。没有提示时，识别器会猜一个相近的拼法：写成 call Preeya。')}</text>
-          <text x="34" y="326" class="tag" style="fill: {phase >= 1 ? 'var(--accent)' : 'var(--muted)'}">{t('With Priya in the hint list, it leans toward Priya: the right name is more likely.', '提示里有 Priya，识别器就会偏向 Priya：更可能写对。')}</text>
+          <text x="34" y="302" class="tag" style="fill: var(--fg)" data-why-line>{t('The sound is “call Priya”. Without a hint the recognizer guesses a similar spelling: call Preeya.', '声音是 “call Priya”。没有提示时，识别器会猜一个相近的拼法：写成 call Preeya。')}</text>
+          <text x="34" y="326" class="tag" style="fill: var(--fg)" data-why-lean>{t('With Priya in the hint list, it leans toward Priya: the right name is more likely.', '提示里有 Priya，识别器就会偏向 Priya：更可能写对。')}</text>
           <text x="34" y="346" class="detail">{t('favour = more likely to pick, not forced', '偏向 = 更可能选中，不是强迫')}</text>
           <rect x="20" y="370" width="680" height="54" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x="34" y="394" class="tag strong" fill="var(--gen)">{t(`${VOXT_DICT_ALIAS} ✗ · an alias is not sent`, `${VOXT_DICT_ALIAS} ✗ · 别名不发`)}</text>
