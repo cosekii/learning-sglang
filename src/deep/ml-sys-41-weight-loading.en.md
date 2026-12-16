@@ -42,16 +42,16 @@ This step covers one layer at TP1 with no quantization. It does not cover the re
 
 Step 2 follows the Q/K/V mapping used by both loading paths: replace each checkpoint name, attach its shard ID, and select its group of rows.
 
-## Step 2 · Shard IDs choose three groups of rows
+## Step 2 · Legacy and v2 choose the same rows
 
-> **In one line:** Each checkpoint name gets a `qkv_proj` destination and a shard ID, which chooses a group of rows that sit next to one another.
+> **In one line:** Legacy uses its table and `weight_loader`; v2 uses `LlamaAttention.load_weights` and `StackedParamsDispatch.try_load`, but both choose the same Q/K/V row ranges.
 
 ### On the stage
 
-- The checkpoint panel fixes the prefix `model.layers.0.self_attn.` and keeps all three source names visible. Each mapping adds `.q_proj → .qkv_proj`, `.k_proj → .qkv_proj` or `.v_proj → .qkv_proj`, plus shard ID `q`, `k` or `v`. The loader changes its working name, not the checkpoint file or its stored names.
-- On desktop, each coloured route ends at the same `model.layers.0.self_attn.qkv_proj.weight`. Phones keep the same mapping arrows and colour records without the route paths. A shard ID is the Q, K or V label that selects a group of rows that sit next to one another.
-- The fused parameter has 3,072 rows, numbered from 0. Q occupies rows 0–2,047, K occupies rows 2,048–2,559 and V occupies rows 2,560–3,071. Both endpoints are included. Desktop band heights and phone band widths use the same `2048 : 512 : 512 = 4 : 1 : 1` scale, and adjacent groups do not overlap.
-- This slide isolates the routing fields and copies no values. In a real run, each matched tensor immediately goes to the destination parameter's writer; the loader does not rename all three tensors and then pause before copying them.
+- Two columns compare the same three checkpoint records. The legacy side shows `stacked_params_mapping`: `.q_proj → .qkv_proj` with shard ID `q`, then the corresponding K and V entries, followed by `weight_loader(...)`. The v2 side shows `LlamaAttention.load_weights`, `STANDARD_QKV_MAPPING` and `StackedParamsDispatch.try_load`, then its matching `try_load → qkv_proj` route. The loader changes its working name, not the checkpoint file or its stored names.
+- Each phase reveals one Q, K or V record on both paths, so the comparison stays on the same input. Phones keep the paired legacy and v2 lines inside the same coloured card. A shard ID is the Q, K or V label that selects a group of rows that sit next to one another.
+- Both sides end at the same fused parameter and row ranges. Q occupies rows 0–2,047, K occupies rows 2,048–2,559 and V occupies rows 2,560–3,071. Both endpoints are included. The final account shows that the different call chains cover exactly 3,072 rows with no gap or shared row.
+- This slide isolates the routing fields and copies no values. In a real run, each matched tensor immediately goes to the destination parameter's writer; the loader does not rename all three tensors and then pause before copying them. The `weight_loader_v2` internals remain outside this slide.
 
 ### Formula and symbols
 

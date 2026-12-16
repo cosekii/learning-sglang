@@ -181,7 +181,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
           if (summary?.state !== expectedSummary) fail(scope, `phase ${state.phase} summary=${summary?.state}, expected ${expectedSummary}`);
           if (state.phase === 0 && !reduced && routed.some((m) => m.id !== 'q')) fail(scope, 'negative control: K or V routed before its phase');
           if (state.phase === state.finalPhase) {
-            for (const required of ['q_proj.weight', 'k_proj.weight', 'v_proj.weight', 'qkv_proj.weight', 'shard q', 'shard k', 'shard v', '0–2,047', '2,048–2,559', '2,560–3,071', '3,072 rows']) {
+            for (const required of ['q_proj.weight', 'k_proj.weight', 'v_proj.weight', 'qkv_proj.weight', 'LEGACY', 'stacked_params_mapping', 'weight_loader', 'LlamaAttention.load_weights', 'STANDARD_QKV_MAPPING', 'StackedParamsDispatch.try_load', 'try_load', 'both paths', 'shard q', 'shard k', 'shard v', '0–2,047', '2,048–2,559', '2,560–3,071', '3,072 rows']) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }

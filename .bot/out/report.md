@@ -12,6 +12,20 @@
 基线 376 failures 降为 0；build 137、transcript 双跑同 SHA、readability／deep／zh-check／英中 mobile 全过。
 截图 `.bot/out/omni169-svg-color/after-s3-en-desktop-direct-final.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4969/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=3`（server 轮末关闭）。
 
+## lane k2 · 2026-12-16 · ML-207 Ch.41 Step 2：legacy 与 v2 的同布局对照
+
+- **起点与范围**：HEAD＝`4bd6fc86`，工作树干净。按主人指定取下一合格 P1，只改 Ch.41 Step 2、双语 deep、定向审计、生成 transcript、评分卡和本报告；Step 3 另缩短一个回归检出 2.36 px 越界的手机动作行，不改机制。ML-206 保持待协调复审，ML-208 不在本单元处理，其他书不改。本章最终仍为 `ready: false`，transcript roster 无改动。
+- **实际机制**：legacy 一栏展示 `stacked_params_mapping`、`.q_proj/.k_proj/.v_proj → .qkv_proj`、shard ID 和 `weight_loader(...)`；v2 一栏展示 `LlamaAttention.load_weights`、`STANDARD_QKV_MAPPING`、`StackedParamsDispatch.try_load` 和 `try_load → qkv_proj`。两栏逐相处理同一 Q/K/V 记录，最终都落到 Q `0–2,047`、K `2,048–2,559`、V `2,560–3,071`。手机把两条路径放进同一张卡，保留相同行段与 `stacked_params_mapping`。`weight_loader_v2` 内部不展开。
+- **冷审整改**：general reviewer 初审 NO-GO，指出 deep 所称的 `stacked_params_mapping` 在手机舞台上缺席，违反跨视口一致性。补出手机表头 `LEGACY TABLE · stacked_params_mapping` 并加入终相可见断言后，同一 reviewer 终审 **GO**：Step 2 **12/12、24/24、0 内容洞、0 DOM／几何显示洞**。finding 保持开放，真实儿童冷读未运行。
+- **回归矩阵**：Steps 1／2 各 **15 entries、67 stage states（含 2 reduced）＋8 deep states、failures=[]**；Steps 3／4 各 **106 stage states（含 2 reduced）＋8 deep states、failures=[]**。Step 2 为 **M=1／S=0／F=0／X=0**，最低桌面字 **10.130859 CSS px**、手机字 **10.208333 CSS px**，controls 最大底边 **835.65625 < 844**。覆盖 direct／previous、英中桌面、英中三宽手机、reduced motion 和双语抽屉。
+- **硬门**：build **137 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `1ab434c4fbb0346a43e0ee4173b4b5c3e395dae49bd62a593913c99df466ba1b`、4 steps、0 flags；readability **0 mechanical problems**；draft-aware deep-check **ok（4 steps）**；zh-check **all clear**；全章英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **图像与环境边界**：代表图 `.bot/out/ml41-audit/s2-zh-390-direct-final.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／checkpoint／GPU、辅助技术和全站回归未运行。检查使用本树 4995 dev server，轮末关闭。下一合格 P1 为 **ML-208**。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-207 的 Ch.41 Step 2，用同布局对照 legacy 表与 v2 dispatch，并让两条路径落到相同 Q/K/V 行段。
+general reviewer 终审 GO，Step 2 为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-208。
+build 137、双跑 transcript 同 SHA、readability／draft deep-check／zh／英中 mobile 全过；四步分别 67＋8、67＋8、106＋8、106＋8 状态零失败。
+截图 `.bot/out/ml41-audit/s2-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4995/learning-sglang/ml-sys/ch/41-weight-loading/?step=2`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-16 · ML-206 Ch.47 Step 1：同一组数值沿三条数据路径移动
 
 - **起点与范围**：HEAD＝`f876502f`，工作树干净。接续上一轮指定的下一合格 P1，只改 Ch.47 Step 1、共享 numbers、双语 deep／MDX、定向审计、生成 transcript、评分卡和本报告。ML-207／208 不在本单元处理，其他书不改。本章最终仍为 `ready: false`，transcript roster 无改动。

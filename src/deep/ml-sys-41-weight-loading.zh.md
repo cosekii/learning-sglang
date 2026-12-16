@@ -42,16 +42,16 @@ $$r_{qkv}=r_q+r_k+r_v$$
 
 第 2 步沿着两条加载路径共用的 Q/K/V 映射，改写每个 checkpoint 名称、附上 shard ID，并选择对应连续行段。
 
-## 第 2 步 · shard ID 选择三段行
+## 第 2 步 · legacy 与 v2 选择相同的行段
 
-> **一句话：** 每个 checkpoint 名称都指向 `qkv_proj` 并附上 shard ID，ID 选择一段连续的行。
+> **一句话：** legacy 使用映射表和 `weight_loader`；v2 使用 `LlamaAttention.load_weights` 和 `StackedParamsDispatch.try_load`，但两者选择相同的 Q/K/V 行段。
 
 ### 图上是什么
 
-- Checkpoint 面板固定前缀 `model.layers.0.self_attn.`，并始终保留三个来源名称。每次映射分别添加 `.q_proj → .qkv_proj`、`.k_proj → .qkv_proj` 或 `.v_proj → .qkv_proj`，以及 shard ID `q`、`k` 或 `v`。加载器修改的是内存中的工作名称，不会改写 checkpoint 文件或文件中保存的名称。
-- 桌面上，每条彩色路线都指向同一个 `model.layers.0.self_attn.qkv_proj.weight`。手机保留相同的映射箭头与颜色记录，但不画路线。shard ID 是标明 Q、K、V 哪一部分的标签，用来选择一段连续的行。
-- fused 参数共有 3,072 行，行号从 0 开始。Q 占第 0–2,047 行，K 占第 2,048–2,559 行，V 占第 2,560–3,071 行，范围包含首尾两行。桌面行段高度与手机行段宽度都按 `2048 : 512 : 512 = 4 : 1 : 1` 绘制，相邻行段不重叠。
-- 本页单独拆出路由字段，不复制数值。真实加载中，每个匹配的张量会立即进入目标参数的写入函数。加载器不会先改完三个名字，再停下来等待复制。
+- 两栏对照同样三条 checkpoint 记录。legacy 一栏展示 `stacked_params_mapping`：`.q_proj → .qkv_proj` 附上 shard ID `q`，随后是 K、V 的对应项和 `weight_loader(...)`。v2 一栏展示 `LlamaAttention.load_weights`、`STANDARD_QKV_MAPPING` 和 `StackedParamsDispatch.try_load`，再给出匹配的 `try_load → qkv_proj` 路径。加载器修改的是内存中的工作名称，不会改写 checkpoint 文件或文件中保存的名称。
+- 每一相都在两条路径上揭示同一个 Q、K 或 V 记录，保证比较使用同一个输入。手机把配对的 legacy 与 v2 行放进同一张彩色卡片。shard ID 是标明 Q、K、V 哪一部分的标签，用来选择一段连续的行。
+- 两条路径最终指向同一个 fused 参数和行段。Q 占第 0–2,047 行，K 占第 2,048–2,559 行，V 占第 2,560–3,071 行，范围包含首尾两行。末相说明不同调用链恰好覆盖 3,072 行，没有空缺或共同占用的行。
+- 本页单独拆出路由字段，不复制数值。真实加载中，每个匹配的张量会立即进入目标参数的写入函数。加载器不会先改完三个名字，再停下来等待复制。`weight_loader_v2` 的内部实现不在本页展开。
 
 ### 公式与符号
 
