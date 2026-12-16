@@ -49,7 +49,7 @@ $$W=N-S=2-1=1$$
 - 左框是发送方后端，蓝色大块是数据 A 的 tensor 字节，两次发送使用同一份输入。SHM 就是共享内存。
 - 动画起初没有描述卡片，先构造上面的 `talker_ar` 卡片，再构造下面的 `code2wav` 卡片。每张白色 DataRef 都有 `version = 1`、`transport = SHM`、`buffer = info + length` 和自己的 `object_id`。图上另写明 `info` 是 A 的位置，`length` 是字节数。
 - 台上把两个键简写为 `A→talker_ar` 和 `A→code2wav`。实现里的完整形式是 `request_id:payload:from_stage:to_stage`，目标也在键里。这是两张卡片，不是一张卡片记录两个读者。
-- `talker_ar` 先使用自己的卡片，`code2wav` 在末相使用自己的卡片。两边分别找到 A、选择 SHM、读取 buffer 信息。`使用字段 · 尚未发布` 说明这只是字段使用预览，不是 DataReady 到达或发布。第 3 步先跟随 `talker_ar` 的发送；`code2wav` 有自己的生命周期。
+- `talker_ar` 先使用自己的卡片，`code2wav` 在末相使用自己的卡片。两边分别找到 A、选择 SHM、读取 buffer 信息。`使用字段 · 尚未发布` 说明这只是字段使用预览，不是 DataReady 到达或发布。第 3 步按同样顺序执行两次发送。
 - 图只列出找数据最需要看的字段。`kind`、`layout`、`header`、`tensors` 等字段继续描述数据种类、布局和 tensor 还原方式，不在这张简图里展开。
 
 ### 卡片字段怎样接起来
@@ -87,46 +87,48 @@ Router 在创建 DataRef 之前按两端位置和数据设备选路。普通 pay
 
 ### 接下来
 
-第 3 步先跟随 `talker_ar` 的卡片，建立它的 `PendingTransfer`。`code2wav` 的发送有自己的记录和 ACK 生命周期。
+第 3 步按同样顺序发布两张卡片，每个 target 各建一张 `PendingTransfer`，分别等待自己读者的 ACK。
 
-## 第 3 步 · 发布时另留一张等待回执的记录
+## 第 3 步 · 每个 target 各有一张 pending 和 ACK
 
-> **一句话：** 数据写入 relay 后，发送方按 `object_id` 登记 `PendingTransfer`，再发布 DataRef；`send_payload()` 返回仍不表示接收方已经读取。
+> **一句话：** 两次顺序发送建立两张带目标名字的 `PendingTransfer`；每个 ACK 只推进自己 target 的 watcher。
 
 ### 图上是什么
 
-- 第 1 格起初还在写入数据 A，随后 relay 写入返回 DataRef(A) 和仍存活的 `RelayOperation`。写入完成不等于操作已经收尾，蓝色数据仍由这次传输使用。
-- 第 2 格起初是 `pending: no A`。写入返回后，发送方才建立 `pending[A]`，列出 `ops`、等待中的 `ack`，以及与 DataRef 的 `object_id` 对应的键 A。
-- 第 3 格起初是 `DataReady · not sent`。登记 pending 后，`DataReady` 控制消息才带着序列化后的 DataRef 发给 `talker_ar`。箭头只表示通知发出，不表示数据已被读取或收到 ACK。
-- 最下面随后启动 `watch_pending`，在后台等待 ACK。最后一相 worker 才完成 `job.ready`，让 `send_payload()` 返回。本图把「写入 + 通知完成」与「接收方已读取」分开，没有画 scheduler 或业务计算。
+- 两条流程起初都没有发布。上面属于 `talker_ar`，下面属于 `code2wav`。图按实现的逐 target 顺序执行：相位 1–5 完成 `talker_ar` 的写入、pending 登记、DataReady、watcher 和 `job.ready`；相位 6–10 按同样顺序完成 `code2wav`。
+- 每条流程的写入都返回 DataRef 和仍存活的 `RelayOperation`，图上把「仍存活」解释为「写入操作未完成」。pending 卡随后得到与第 2 步相同、带目标名字的键，之后 DataReady 才发给这个目标。`job.ready` 只表示发布完成，不表示读者已经消费数据。
+- 相位 11 只把 `talker_ar` 的 `ack = waiting` 改为 `ack = done ✓`，`code2wav` 仍在等待。相位 12 才完成第二个 ACK。图中没有全局 ACK，DataRef 里也没有共享的确认计数。
+- ACK 让对应 target 的 watcher 继续执行 operation 收尾链。本步不删除 pending；第 5 步展示 SHM 收尾和删除顺序。两个 ACK 都到了，两条 target 链才都能收尾。
+- 手机把同样两条流程压成紧凑记录，保留 target 键、`RelayOperation`、发布状态和 ACK 相位。底部状态在手机和桌面上都保留两个 target 的结果。下一步回到 `talker_ar` 接收方，解释它的读取怎样产生 ACK，不声称重放 `code2wav` 的接收路径。
 
-### 实际调用顺序
+### 每个 target 的调用顺序
 
-1. <code>stage_io.<wbr>write_payload()</code> 抽取并打包 tensor，调用 relay 的 put：DataRef 和仍存活的 `RelayOperation`。
-2. <code>publish_<wbr>data_ready()</code> 以 `object_id` 为键登记 `PendingTransfer`：operations、ACK future 及 watcher 所需状态。
-3. 发送 <code>DataReadyMessage(<wbr>data_ref=<wbr>data_ref.to_dict())</code>：接收方可解析的 DataRef。
-4. 控制消息发出后启动 `watch_pending()`：等待 ACK 的后台任务。
-5. worker 完成 `job.ready`：等待中的 `send_payload()` 可以返回。
+1. <code>stage_io.<wbr>write_payload()</code> 抽取并打包 tensor，调用 relay 的 put：得到 `object_id` 带这个目标的 DataRef 和仍存活的 `RelayOperation`。
+2. <code>publish_<wbr>data_ready()</code> 按这个 `object_id` 登记 `PendingTransfer`：本次发送的 operations、ACK future 和 watcher 状态。
+3. 给这个目标发送 <code>DataReadyMessage(<wbr>data_ref=<wbr>data_ref.to_dict())</code>。
+4. 控制消息发出后启动这张记录的 `watch_pending()`。
+5. worker 完成这次 job 的 `ready`：等待中的 `send_payload()` 可以返回，runtime 再处理下一个 target。
 
 SHM 使用 `put_chunks_async()`，其他 relay 使用 `put_async()`。两种 put 都返回异步操作及接收端所需元数据；put 完成不是接收方消费完成。`stage_io.write_payload()` 内部的 tensor 抽取和打包属于图外实现细节，本图没有展开。
 
 ### PendingTransfer 记什么
 
-通用记录保存 `ops`、`ack` future 和 watcher task，这三项都在图上。它还可以保存可选 KV lease 和终态标志，这些不在图上。ACK 状态在这张发送方记录里，不在 DataRef 里。正常路径的后续清理由 watcher 等待 ACK 后推动，第 5 步展开。
+每张通用记录各存自己的 `ops`、`ack` future 和 watcher task。它还可以保存可选 KV lease 和终态标志，这些不在图上。ACK 状态在发送方的逐 target 记录里，不在 DataRef 里。
 
-如果同一数据发给多个 target，每个 target 走自己的发送与 Pending/ACK 生命周期。本图只画 A 发给一个 `talker_ar` 的路径。
+`ack_transfer()` 按 `ack.object_id` 查记录，所以一个 target 的 ACK 不能完成另一个 target 的 future。两次发送共享输入 A，不共享 ACK 或 pending。两个 ACK 都到后，两条 watcher 链都可以收尾；图中没有另造一次全局资源释放。
 
 ### 源码出处
 
-- `sglang_omni/comm/stage_io.py:496-534`：写入 payload、构造 DataRef、返回 operation。
+- <code>sglang_omni/pipeline/stage/<wbr>runtime.py:1939-1954</code>：逐 target 顺序发送。
+- `sglang_omni/comm/stage_io.py:496-534`：写入 payload 并返回 operation；`521-524`：`object_id` 包含目标。
 - `sglang_omni/relay/base.py:91-153`：relay 的 put/get 接口和异步操作契约。
-- `sglang_omni/comm/engine.py:68-75`：`PendingTransfer` 字段；`222-270`：`send_payload()` 等待 `ready`；`1011-1038`：worker 写入；`1052-1061`：完成 `job.ready`；`1125-1208`：登记 pending、发送 DataReady、启动 watcher。
+- `sglang_omni/comm/engine.py:68-75`：`PendingTransfer` 字段；`222-270`：`send_payload()` 等待 `ready`；`930-971`：按 `object_id` 匹配 ACK；`1011-1061`：worker 写入和 `job.ready`；`1125-1208`：登记 pending、发送 DataReady、启动 watcher。
 
 行号对应 `origin/main@0e641996a0c2`。
 
 ### 接下来
 
-第 4 步从接收方收到 DataReady 开始：按 DataRef 读取、重建 payload，读完后发送 ACK。
+第 4 步回到 `talker_ar` 接收方：它按自己的 DataRef 读取并重建 payload，再发送第 3 步匹配到 `talker_ar` 记录的 ACK。
 
 ## 第 4 步 · 读完先回 ACK，再交给 scheduler
 
@@ -137,7 +139,7 @@ SHM 使用 `put_chunks_async()`，其他 relay 使用 `put_async()`。两种 put
 - 第 1 格解析 DataRef，按 `transport` 选择 relay，并使用 `buffer.info` 找到后端数据。
 - 第 2 格按 `buffer.length` 准备 `uint8` 接收空间，调用 `get_async()` 创建 `ShmGetOperation`。上方是源 SHM 块，下方是接收空间。接收空间先从空变成 `复制完成 ✓`，此时源句柄仍未关闭。下一相源块才变成 `SHM A · unlinked`，句柄关闭，随后返回复制后的接收空间用于还原。这些变化都发生在 `wait_for_completion()` 内。
 - 第 3 格有两份输入。`DataRef.header` 提供 request id、request 和非 tensor 的 payload 结构，台上简写为「请求 + 非 tensor 结构」。复制后的字节和 `TensorMeta` 还原 tensor。`TensorMeta` 记录每个 tensor 的 path、shape、dtype、device、offset 和 size，台上展示 shape、dtype、device 和 offset。`restore_tensors(header.data, tensors)` 把这些 tensor 插回 header 的结构，得到数据 A。只有复制后的字节并不能还原整份 payload。
-- 第 4 格是成功 ACK：`object_id = A`、`success = true`。ACK 回发送方，还原的数据则继续交给 input handler，之后才轮到 scheduler。
+- 第 4 格是成功 ACK：`object_id = A→talker_ar`、`success = true`。ACK 回发送方，还原的数据则继续交给 input handler，之后才轮到 scheduler。
 - 图的顺序是「复制 → close + unlink → 还原 → ACK → input handler」。ACK 不表示 `talker_ar` 已完成计算，更不表示整个请求已结束。
 
 ### SHM 接收链
@@ -151,7 +153,7 @@ SHM 使用 `put_chunks_async()`，其他 relay 使用 `put_async()`。两种 put
 7. 在同一次等待的 `finally` 里，先 <code>existing_shm.<wbr>close()</code> 再 <code>existing_shm.<wbr>unlink()</code>：关闭接收方句柄，并移除共享块的名字。
 8. <code>read_transfer_<wbr>buffer()</code> 返回复制后的字节；切片与 `TensorMeta` 的 path、shape、dtype、device、offset、size 还原 tensor。
 9. `restore_tensors(header.data, tensors)` 把这些 tensor 插回 header 的结构。返回的 `StagePayload` 使用 `header.request_id` 和 `header.request`。
-10. `DataAckMessage(object_id=A, success=true)`：发送方可匹配的读完回执。
+10. `DataAckMessage(object_id=A→talker_ar, success=true)`：发送方可匹配的读完回执。
 11. input handler 接收 payload，作为后续 scheduler 输入。
 
 失败读取也会回 ACK，但 `success=False` 并带错误信息；随后执行 cleanup 并上报 stage failure。这样的 ACK 表示读取已经终止且失败，不能被理解为成功消费。
@@ -172,7 +174,7 @@ SHM 使用 `put_chunks_async()`，其他 relay 使用 `put_async()`。两种 put
 
 ### 接下来
 
-第 5 步回到发送方：按 ACK 的 `object_id` 找到 pending，完成 SHM put、归还写入名额，再删除生命周期记录。
+第 5 步回到发送方：按 ACK 的 `object_id = A→talker_ar` 找到同一个 pending 键，完成 SHM put、归还写入名额，再删除生命周期记录。
 
 ## 第 5 步 · ACK 让 operation 收尾，记录才可删除
 
@@ -180,11 +182,11 @@ SHM 使用 `put_chunks_async()`，其他 relay 使用 `put_async()`。两种 put
 
 ### 图上是什么
 
-- 第 1 格收到 `DataAck(A)`。`ack_transfer()` 用 A 找到 `pending[A]`，成功 ACK 会把这张记录里的 ACK future 置为完成。
+- 第 1 格收到 `DataAck(A→talker_ar)`。`ack_transfer()` 用完全相同、带目标名字的键找到 `pending[A→talker_ar]`，成功 ACK 会把这张记录里的 ACK future 置为完成。
 - 第 1 格还画出 `ack_transfer()` 完成 `pending.ack`，让 `watch_pending()` 得以继续。
 - 第 2 格是 `watch_pending()` 的正常 SHM 路径：先调 `mark_receiver_done()`，下方状态从 `接收方：正在读` 变成 `接收方：已读完 ✓`，再等待 `wait_for_completion()`。在这次等待的 `finally` 里，`ShmPutOperation` 调 `sem.release`，图上的空闲名额从一个变成两个，然后等待才返回。
-- 第 3 格的 `pending: no A` 和 `pending.pop(A)` 表示只删除生命周期记录。第 4 步已在复制后关闭接收方句柄、移除共享块名字；这里的 pop 不释放复制后的接收空间。
-- 最下面固定顺序：`sem.release` 在 `wait_for_completion()` 的 `finally` 里执行，先于 `pending.pop(A)`。其他 relay 保留各自的资源语义。
+- 第 3 格的 `pending: no key` 和 `pending.pop(key)` 表示只删除生命周期记录；`key` 就是第 1 格可见的 `A→talker_ar`。第 4 步已在复制后关闭接收方句柄、移除共享块名字；这里的 pop 不释放复制后的接收空间。
+- 最下面固定顺序：`sem.release` 在 `wait_for_completion()` 的 `finally` 里执行，先于 `pending.pop(A→talker_ar)`。其他 relay 保留各自的资源语义。
 
 ### 正常完成链
 

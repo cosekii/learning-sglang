@@ -102,3 +102,17 @@
 - 两个 target 依次形成 DataRef 并使用字段：相位 1／2 为 `talker_ar`，相位 3／4 为 `code2wav`。每张卡片分别列出 `version = 1 · format`、`transport = SHM`、`buffer = info + length` 和 `info = find A · length = byte count`；没有 reader count 或 global ACK。`object_id` 的教学简称带目标 stage，与 pinned `stage_io.py:521-524` 一致。
 - `.bot/out/omni157-s2-*/report.json` 覆盖英中桌面、中文 390 px、direct／previous，共 **6 entries、30 stage states、24/24 机制转变**；逐相 built 数为 **0/1/1/2/2**，字段使用数为 **0/0/1/1/2**，最低 **11 CSS px**，文字重叠、SVG 出界和页面横溢均为 0。中文 390 px controls bottom 仍为既有 **1201.5625 > 844**，归 Omni-166，不在本 P1 单元扩修。
 - `.bot/out/omni157-deep-*/report.json` 为 **8 个双语抽屉状态**，`aria-expanded=true`、焦点进入 Close、页面与抽屉横溢均为 0。build **137 页**、transcript **7 steps／0 flags**、Step 2 readability、deep-check、zh-check、英中 Step 2 三宽 mobile 和 `git diff --check` 全过。
+
+## 2026-12-16 · Omni-157 Step 3 作者复评（待协调固定复审）
+
+**Step 3 与 Step 3→4→5 身份接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 个本范围最终显示洞。Steps 4／5 只复核身份连续与标签溢出，不重评其既有整步布局。**
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---|
+| 3 | 12 | 两次发送留下两张等待记录；每张读取回执只唤醒目标名字相同的那张记录。 | 24 | 0 / 0 |
+
+- `talker_ar` 在相位 1–5 依次完成 write→pending→DataReady→watch→job.ready，`code2wav` 在相位 6–10 重走同一顺序。相位 11 只有 `talker_ar` 的 ACK 完成，相位 12 才完成第二个 ACK。pending 不提前删除，没有 global ACK；两个 ACK 到齐后两条 operation 链才可收尾。
+- `RelayOperation` 旁有 `write still open`／`写入操作未完成`，ACK 后改为 `watcher can finish`／`watcher 可收尾`。Step 4 使用 `DataRef(A→talker_ar)` 和同名 `object_id`，Step 5 以同名 `DataAck` 找到 pending，再用 `pending.pop(A→talker_ar)` 删除；小卡中的 `key` 由双语 deep 明确定义。
+- general reviewer 初审 NO-GO，指出 Step 4 的裸 `object_id = A` 无法匹配 Step 3 的 target 键，以及 `RelayOperation` 缺少白话；修订后同一 reviewer 终审 **GO，无剩余 must-fix**。pstack-reviewer 因配置模型不存在未运行；真实儿童冷读和 PNG 目检未运行。
+- `.bot/out/omni157-s3-*/report.json` 为 **6 entries、78 stage states、72/72 机制转变**，最低 **11 CSS px**，重叠、SVG 出界和页面横溢均为 0；中文 390 px controls bottom **837 < 844**。`.bot/out/omni157-seam/report.json` 为 **8 个 Steps 4／5 英中桌面／手机状态，failures=[]**。`.bot/out/omni157-deep-*/report.json` 共 **32 个 Steps 2–5 双语抽屉状态**，无页面／抽屉横溢，焦点进入 Close。
+- build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `eeb4b41c87dc77771c111f6a23c43f3bb8b4bb46f4d9726140ef23672877f169`；全章 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；全章英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。

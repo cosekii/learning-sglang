@@ -26,8 +26,8 @@
     caption: 'The sender builds two DataRefs for A, one per reader stage. Neither carries tensor bytes or a reader count.',
     captionZh: '发送方为 A 做两张 DataRef，每个读取 stage 一张。卡片不带 tensor 字节或读者计数。',
   }, {
-    caption: 'Publishing sends the DataRef and creates a pending transfer. The sender keeps its write operation alive until an ack arrives.',
-    captionZh: '发布时，DataRef 发给读者，发送方另留等待回执的记录。记录没结束，写入操作就不能收尾。',
+    caption: "Each send creates its own pending transfer. An ACK releases only that target's wait.",
+    captionZh: '每次发送各建一张 pending。ACK 只结束对应 target 的等待。',
   }, {
     caption: "The SHM receiver copies the bytes, then closes and unlinks the block. It joins the header with the tensors, then acknowledges before scheduling.",
     captionZh: '接收方复制 SHM 字节，再关闭句柄、移除共享块名字。随后把 header 和 tensor 合成 payload，回 ACK 再交给 scheduler。',
@@ -47,7 +47,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 5, 6, 7, 6, 9, 8];
+  const PHASE_COUNTS = [4, 5, 13, 7, 6, 9, 8];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -76,7 +76,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 6 ? 290 : step === 5 ? 760 : 700) : (step === 2 ? 430 : step >= 5 ? 470 : 390));
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 6 ? 290 : step === 2 ? 390 : step === 5 ? 760 : 700) : (step === 2 ? 470 : step >= 5 ? 470 : 390));
   const panels = $derived([
     { title: t('REUSE NOW · WRONG READ', '现在覆盖 · 读错'), x: phone ? 15 : 20, y: phone ? 105 : 105, w: phone ? 270 : 325 },
     { title: t('WAIT FOR THE READER', '等读者读完'), x: phone ? 15 : 375, y: phone ? 365 : 105, w: phone ? 270 : 325 },
@@ -90,7 +90,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(cur.caption, cur.captionZh)}>
-      {#if PHASE_COUNTS[step] > 1}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? (step === 6 ? 20 : step === 5 ? 710 : 644) : 20} />{/if}
+      {#if PHASE_COUNTS[step] > 1}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? (step === 6 ? 20 : step === 2 ? 280 : step === 5 ? 710 : 644) : 20} />{/if}
       <defs>
         <marker id="lifetime-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
@@ -194,86 +194,77 @@
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Target in object_id · no reader count or ACK state', 'object_id 带 target · 无读者计数或 ACK') : t('Each object_id names its target; DataRef has no reader count or ACK state.', '每个 object_id 都带 target；DataRef 没有读者计数或 ACK 状态。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: one pending per target', '下一步：每个 target 各留 pending') : t('Next: one pending record per target.', '下一步：每个 target 各留一张 pending 记录。')}</text>
       {:else if step === 2}
-      <text x={phone ? 15 : 20} y="20" class="tag strong">pending = {phone ? t("sender's record waiting for a read receipt", '发送方等待读取回执的记录') : t("sender's record waiting for an ACK · ACK = read receipt", '发送方等待 ACK 的记录 · ACK = 读取回执')}</text>
-      <text x={phone ? 15 : 20} y="45" class="tag">{t('Object A: write first, register pending, then send DataReady', '数据 A：先写入，再登记 pending，最后发 DataReady')}</text>
+      <text x={phone ? 15 : 20} y="20" class="tag strong">pending = {phone ? t("one record per target · ACK = read receipt", '每 target 一张 pending · ACK = 读取回执') : t("sender's record waiting for an ACK · ACK = read receipt", '发送方等待 ACK 的记录 · ACK = 读取回执')}</text>
+      <text x={phone ? 15 : 20} y="45" class="tag">{t('target = reader stage · two sequential sends · no global ACK', 'target = 读取 stage · 两次顺序发送 · 没有全局 ACK')}</text>
       {#if !phone}
-        <path d="M225 180 H252" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={phase >= 2 ? 1 : 0.15} />
-        <path d="M462 180 H490" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={phase >= 3 ? 1 : 0.15} />
-        <rect x="20" y="80" width="205" height="210" rx="12" fill="var(--bg)" stroke={phase === 0 || phase === 1 ? 'var(--accent)' : 'var(--line)'} />
-        <text x="35" y="108" class="rowlabel">1 · {t('WRITE', '写入')}</text>
-        {#if phase >= 1}
-          <text x="122" y="132" text-anchor="middle" class="mono strong">DataRef(A)</text>
-          <text x="122" y="154" text-anchor="middle" class="mono strong">RelayOperation</text>
-        {:else}
-          <text x="122" y="142" text-anchor="middle" class="mono strong">write_payload()</text>
-        {/if}
-        <rect x="43" y="162" width="159" height="52" rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-        <text x="122" y="194" text-anchor="middle" class="mono">{phase >= 1 ? t('payload A written', '数据 A 已写入') : t('payload A · writing…', '数据 A · 正在写入…')}</text>
-        <text x="122" y="246" text-anchor="middle" class="tag">{phase >= 1 ? t('operation still open', '操作仍未收尾') : t('DataRef + operation not returned', 'DataRef 和 operation 未返回')}</text>
+        {#each fanout as item, i}
+          {@const y = 65 + i * 155}
+          {@const written = phase >= item.write}
+          {@const registered = phase >= item.pending}
+          {@const notified = phase >= item.notify}
+          {@const watching = phase >= item.watch}
+          {@const ready = phase >= item.ready}
+          {@const acked = phase >= item.ack}
+          <g data-fanout-lane={item.stage}>
+          <rect x="20" y={y} width="680" height="135" rx="11" fill="white" stroke="var(--line)" />
+          <text x="32" y={y + 18} class="rowlabel">TARGET {i + 1} · {item.stage}</text>
+          <path d={`M177 ${y + 74} H190`} stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={registered ? 1 : 0.15} />
+          <path d={`M355 ${y + 74} H368`} stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={notified ? 1 : 0.15} />
+          <path d={`M513 ${y + 74} H526`} stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={watching ? 1 : 0.15} />
 
-        <rect x="257" y="80" width="205" height="210" rx="12" fill="white" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 2 ? 2 : 1} />
-        <text x="272" y="108" class="rowlabel">2 · {t('REMEMBER', '登记')}</text>
-        {#if phase >= 2}
-          <text x="360" y="142" text-anchor="middle" class="mono strong">pending[A]</text>
-          <text x="282" y="178" class="mono">ops = [operation]</text>
-          <text x="282" y="208" class="mono">ack = waiting</text>
-          <text x="282" y="238" class="mono">key = object_id A</text>
-          <text x="360" y="268" text-anchor="middle" class="tag">{t('sender keeps this record', '发送方保存这张记录')}</text>
-        {:else}
-          <text x="360" y="142" text-anchor="middle" class="mono strong">pending: no A</text>
-          <text x="360" y="178" text-anchor="middle" class="tag">{t('not registered', '尚未登记')}</text>
-          <text x="360" y="208" text-anchor="middle" class="tag">{t('ack · no future yet', 'ack · 还没有 future')}</text>
-          <text x="360" y="238" text-anchor="middle" class="tag">{phase >= 1 ? t('waiting for registration', '等待登记') : t('DataRef not returned', 'DataRef 未返回')}</text>
-        {/if}
+          <rect x="32" y={y + 28} width="145" height="92" rx="7" fill={written ? 'var(--accent-soft)' : 'var(--bg)'} stroke={written ? 'var(--accent)' : 'var(--line)'} />
+          <text x="42" y={y + 47} class="rowlabel">1 · {t('WRITE', '写入')}</text>
+          <text x="42" y={y + 69} class="tag strong">{written ? 'DataRef + RelayOperation' : 'write_payload()'}</text>
+          <text x="42" y={y + 90} class="mono">{written ? item.ref : t('not returned', '尚未返回')}</text>
+          <text x="42" y={y + 112} class="tag">{written ? (acked ? t('watcher can finish', 'watcher 可收尾') : t('write still open', '写入操作未完成')) : t('waiting for write', '等待写入')}</text>
 
-        <rect x="495" y="80" width="205" height="210" rx="12" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-        <text x="510" y="108" class="rowlabel">3 · {t('NOTIFY', '通知')}</text>
-        <rect x="518" y="127" width="159" height="64" rx="7" fill="white" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-        <text x="597" y="153" text-anchor="middle" class="mono strong">{phase >= 3 ? 'DataReady' : 'DataReady · not sent'}</text>
-        <text x="597" y="178" text-anchor="middle" class="mono">{phase >= 3 ? 'DataRef(A)' : t('notice not sent', '通知未发送')}</text>
-        <text x="597" y="224" text-anchor="middle" class="tag">{phase >= 3 ? '→ talker_ar' : phase >= 2 ? t('ready to notify', '可以通知') : t('waiting for pending', '等待 pending')}</text>
-        <text x="597" y="258" text-anchor="middle" class="tag">{phase >= 3 ? t('notice sent', '通知已发出') : t('no receiver read or ACK', '接收方未读取或回 ACK')}</text>
+          <rect x="190" y={y + 28} width="165" height="92" rx="7" fill={registered ? 'var(--accent-soft)' : 'var(--bg)'} stroke={registered ? 'var(--accent)' : 'var(--line)'} />
+          <text x="200" y={y + 47} class="rowlabel">2 · {t('REMEMBER', '登记')}</text>
+          <text x="200" y={y + 69} class="mono strong">{registered ? 'pending' : 'pending · none'}</text>
+          <text x="200" y={y + 90} class="mono">{registered ? item.ref : t('no target key', '没有 target 键')}</text>
+          <text data-fanout-ack={item.stage} x="200" y={y + 112} class="tag strong">{registered ? (acked ? 'ack = done ✓' : 'ack = waiting') : 'ack · no future'}</text>
 
-        <rect x="20" y="312" width="680" height="76" rx="7" fill="white" stroke="var(--line)" />
-        <text x="360" y="333" text-anchor="middle" class="tag strong">{phase >= 4 ? 'watch_pending = background ACK wait' : 'watch_pending · not started'}</text>
-        <text x="360" y="356" text-anchor="middle" class="tag">{phase >= 5 ? 'job.ready = publication done ✓' : 'job.ready · waiting'}</text>
-        <text x="360" y="379" text-anchor="middle" class="tag strong">send_payload(): {phase >= 5 ? t('write + notice complete · no read implied', '写入 + 通知完成 · 不表示已读取') : t('waiting', '等待中')}</text>
+          <rect x="368" y={y + 28} width="145" height="92" rx="7" fill={notified ? 'var(--accent-soft)' : 'var(--bg)'} stroke={notified ? 'var(--accent)' : 'var(--line)'} />
+          <text x="378" y={y + 47} class="rowlabel">3 · {t('NOTIFY', '通知')}</text>
+          <text x="378" y={y + 69} class="mono strong">DataReady</text>
+          <text x="378" y={y + 90} class="tag">{notified ? t('sent to this target', '发给这个 target') : t('not sent', '尚未发送')}</text>
+          <text x="378" y={y + 112} class="tag">{t('notice ≠ read', '通知 ≠ 已读取')}</text>
+
+          <rect x="526" y={y + 28} width="162" height="92" rx="7" fill={ready ? 'var(--accent-soft)' : 'var(--bg)'} stroke={watching ? 'var(--accent)' : 'var(--line)'} />
+          <text x="536" y={y + 47} class="rowlabel">4 · {t('WATCH', '等待')}</text>
+          <text x="536" y={y + 69} class="mono">{watching ? 'watch_pending' : t('not started', '尚未启动')}</text>
+          <text x="536" y={y + 90} class="tag strong">{ready ? 'job.ready ✓' : 'job.ready · waiting'}</text>
+          <text x="536" y={y + 112} class="tag">{ready ? t('send_payload returns', 'send_payload 返回') : t('publication waits', '发布等待中')}</text>
+          </g>
+        {/each}
+        <rect x="20" y="375" width="680" height="55" rx="8" fill="white" stroke="var(--line)" />
+        <text x="360" y="398" text-anchor="middle" class="tag strong">{phase >= 12 ? '2/2 target ACKs → both operation chains can finish' : phase >= 11 ? 'talker_ar ACK ✓ · code2wav still waits' : 'Each ACK will match its own target key'}</text>
+        <text x="360" y="420" text-anchor="middle" class="tag">{phase >= 12 ? t('No global ACK · pending records stay until Step 5', '没有全局 ACK · pending 到第 5 步才清理') : t('An ACK advances only its own watcher · no read is implied by job.ready', 'ACK 只推进自己的 watcher · job.ready 不表示已读取')}</text>
       {:else}
-        <path d="M150 190 V215" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={phase >= 2 ? 1 : 0.15} />
-        <path d="M150 340 V365" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={phase >= 3 ? 1 : 0.15} />
-        <rect x="15" y="70" width="270" height="120" rx="10" fill="var(--bg)" stroke={phase === 0 || phase === 1 ? 'var(--accent)' : 'var(--line)'} />
-        <text x="30" y="94" class="rowlabel">1 · {t('WRITE', '写入')}</text>
-        <text x="150" y="121" text-anchor="middle" class="mono strong">{phase >= 1 ? 'DataRef(A) + RelayOperation' : 'write_payload()'}</text>
-        <rect x="40" y="132" width="220" height="30" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-        <text x="150" y="152" text-anchor="middle" class="mono">{phase >= 1 ? t('payload A written', '数据 A 已写入') : t('payload A · writing…', '数据 A · 正在写入…')}</text>
-        <text x="150" y="181" text-anchor="middle" class="tag">{phase >= 1 ? t('operation still open', '操作仍未收尾') : t('DataRef + op not returned', 'DataRef 和 operation 未返回')}</text>
-
-        <rect x="15" y="220" width="270" height="120" rx="10" fill="white" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 2 ? 2 : 1} />
-        <text x="30" y="244" class="rowlabel">2 · {t('REMEMBER', '登记')}</text>
-        {#if phase >= 2}
-          <text x="150" y="273" text-anchor="middle" class="mono strong">pending[A]</text>
-          <text x="42" y="302" class="mono">ops = [operation]</text>
-          <text x="42" y="326" class="mono">ack = waiting · key = A</text>
-        {:else}
-          <text x="150" y="273" text-anchor="middle" class="mono strong">pending: no A</text>
-          <text x="150" y="302" text-anchor="middle" class="tag">{t('not registered · no ACK future', '尚未登记 · 没有 ACK future')}</text>
-          <text x="150" y="328" text-anchor="middle" class="tag">{phase >= 1 ? t('waiting for registration', '等待登记') : t('DataRef not returned', 'DataRef 未返回')}</text>
-        {/if}
-
-        <rect x="15" y="370" width="270" height="120" rx="10" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-        <text x="30" y="394" class="rowlabel">3 · {t('NOTIFY', '通知')}</text>
-        <rect x="40" y="408" width="220" height="55" rx="6" fill="white" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-        <text x="150" y="431" text-anchor="middle" class="mono strong">{phase >= 3 ? 'DataReady · DataRef(A)' : 'DataReady · not sent'}</text>
-        <text x="150" y="453" text-anchor="middle" class="tag">{phase >= 3 ? '→ talker_ar' : phase >= 2 ? t('ready to notify', '可以通知') : t('waiting for pending', '等待 pending')}</text>
-        <text x="150" y="479" text-anchor="middle" class="tag">{phase >= 3 ? t('notice sent · no read implied', '通知已发 · 不表示已读取') : t('no receiver read or ACK', '接收方未读取或回 ACK')}</text>
-
-        <rect x="15" y="515" width="270" height="100" rx="7" fill="white" stroke="var(--line)" />
-        <text x="150" y="540" text-anchor="middle" class="tag strong">{phase >= 4 ? 'watch_pending = background ACK wait' : 'watch_pending · not started'}</text>
-        <text x="150" y="568" text-anchor="middle" class="tag">{phase >= 5 ? 'job.ready = publication done ✓' : 'job.ready · waiting'}</text>
-        <text x="150" y="596" text-anchor="middle" class="tag strong">send_payload(): {phase >= 5 ? t('returns · no read implied', '返回 · 不表示已读取') : t('waiting', '等待中')}</text>
+        {#each fanout as item, i}
+          {@const y = 55 + i * 115}
+          {@const written = phase >= item.write}
+          {@const registered = phase >= item.pending}
+          {@const notified = phase >= item.notify}
+          {@const watching = phase >= item.watch}
+          {@const ready = phase >= item.ready}
+          {@const acked = phase >= item.ack}
+          <g data-fanout-lane={item.stage}>
+          <rect x="15" y={y} width="270" height="105" rx="10" fill="white" stroke="var(--line)" />
+          <text x="27" y={y + 17} class="rowlabel">TARGET {i + 1} · {item.stage}</text>
+          <text x="27" y={y + 36} class="tag strong">1 {written ? 'DataRef + RelayOperation' : 'write_payload()'}</text>
+          {#if written}<text x="273" y={y + 36} text-anchor="end" class="tag">{acked ? t('watcher can finish', 'watcher 可收尾') : t('write still open', '写入操作未完成')}</text>{/if}
+          <text data-fanout-ack={item.stage} x="27" y={y + 55} class="tag">2 {registered ? `PENDING(${item.ref}) · ${acked ? 'ack = done ✓' : 'ack = waiting'}` : 'PENDING · no record'}</text>
+          <text x="27" y={y + 74} class="tag strong">3 {!notified ? 'DataReady · not sent' : watching ? 'DataReady ✓ → watch_pending' : t('DataReady ✓ · notice ≠ read', 'DataReady ✓ · 通知 ≠ 已读取')}</text>
+          <text x="27" y={y + 93} class="tag">4 {ready ? t('job.ready ✓ · send_payload returns', 'job.ready ✓ · send_payload 返回') : watching ? 'job.ready · waiting' : t('watcher · not started', 'watcher · 尚未启动')}</text>
+          </g>
+        {/each}
+        <rect x="15" y="295" width="270" height="50" rx="8" fill="white" stroke="var(--line)" />
+        <text x="150" y="315" text-anchor="middle" class="tag strong">{phase >= 12 ? '2/2 target ACKs ✓' : phase >= 11 ? 'talker_ar ACK ✓ · code2wav waits' : t('Each ACK matches its own target', '每个 ACK 只认自己的 target')}</text>
+        <text x="150" y="338" text-anchor="middle" class="tag">{phase >= 12 ? t('Both chains can finish · no global ACK', '两条链都能收尾 · 没有全局 ACK') : t('Only that target\'s watcher advances', '只推进对应 target 的 watcher')}</text>
       {/if}
-      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('pending uses object_id; DataRef has no ACK state.', 'pending 用 object_id 对应数据；DataRef 里仍没有 ACK 状态。') : t('The pending key is object_id; the DataRef still has no ACK state.', 'pending 用 object_id 对应数据；DataRef 里仍没有 ACK 状态。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: read, rebuild and acknowledge.', '下一步：接收方取字节、还原数据，再回 ACK。') : t('Next: the receiver gets the bytes, rebuilds the payload and acknowledges.', '下一步：接收方取字节、还原数据，再回 ACK。')}</text>
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Each key names a target · no global ACK', '每个键都带 target · 没有全局 ACK') : t('Each pending key names its target; each ACK matches only that key.', '每个 pending 键都带 target；每个 ACK 只匹配自己的键。')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t("Next: talker_ar's read produces its ACK", '下一步：talker_ar 读完回 ACK') : t("Next: how the talker_ar receiver's read produces its ACK.", '下一步：talker_ar 接收方怎样读完并回 ACK。')}</text>
       {:else if step === 3}
       <text x={phone ? 15 : 20} y="20" class="tag strong">ACK = {t('receipt: the data-plane read has finished', '回执：数据平面已经读完')}</text>
       <text x={phone ? 15 : 20} y="45" class="tag">{phone ? t('SHM: copy → close handle + unlink name → ACK', 'SHM：复制 → 关句柄 + 移除名字 → ACK') : t('SHM receiver: parse → copy → close handle + unlink name → rebuild → ACK', 'SHM 接收方：解析 → 复制 → 关句柄 + 移除名字 → 还原 → ACK')}</text>
@@ -283,7 +274,7 @@
         <path d="M520 180 H542" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={phase >= 6 ? 1 : 0.25} />
         <rect x="20" y="80" width="150" height="220" rx="11" fill="var(--bg)" stroke="var(--line)" />
         <text x="32" y="108" class="rowlabel">1 · {t('PARSE', '解析')}</text>
-        <text x="95" y="145" text-anchor="middle" class="mono strong">DataRef(A)</text>
+        <text x="95" y="145" text-anchor="middle" class="mono strong">DataRef(A→talker_ar)</text>
         <text x="95" y="181" text-anchor="middle" class="mono">SHM</text>
         <text x="95" y="211" text-anchor="middle" class="mono">buffer.info</text>
         <text x="95" y="258" text-anchor="middle" class="tag">{t('choose the relay', '选择 relay')}</text>
@@ -320,7 +311,7 @@
         <g opacity={phase >= 6 ? 1 : 0.25}>
           <rect x="545" y="80" width="155" height="220" rx="11" fill="white" stroke="var(--accent)" stroke-width="2" />
           <text x="557" y="108" class="rowlabel">4 · ACK</text>
-          <text x="622" y="143" text-anchor="middle" class="mono strong">object_id = A</text>
+          <text x="622" y="143" text-anchor="middle" class="mono strong">object_id = A→talker_ar</text>
           <text x="622" y="175" text-anchor="middle" class="mono">{phase >= 6 ? 'success = true' : 'success · waiting'}</text>
           <text x="622" y="211" text-anchor="middle" class="tag strong">{phase >= 6 ? t('read finished ✓', '读取完成 ✓') : t('not acknowledged yet', '尚未回 ACK')}</text>
           <line x1="565" y1="229" x2="680" y2="229" stroke="var(--line)" />
@@ -334,7 +325,7 @@
         <path d="M150 371 V391" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={phase >= 5 ? 1 : 0.25} />
         <path d="M150 491 V511" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={phase >= 6 ? 1 : 0.25} />
         <rect x="15" y="66" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--line)" />
-        <text x="30" y="90" class="rowlabel">1 · {t('PARSE', '解析')} · DataRef(A)</text>
+        <text x="30" y="90" class="rowlabel">1 · {t('PARSE', '解析')} · DataRef(A→talker_ar)</text>
         <text x="150" y="121" text-anchor="middle" class="mono">SHM · buffer.info</text>
         <text x="150" y="148" text-anchor="middle" class="tag">{t('choose the relay', '选择 relay')}</text>
 
@@ -364,14 +355,14 @@
 
         <g opacity={phase >= 6 ? 1 : 0.25}>
           <rect x="15" y="511" width="270" height="115" rx="10" fill="white" stroke="var(--accent)" stroke-width="2" />
-          <text x="30" y="535" class="rowlabel">4 · ACK · object_id = A</text>
+          <text x="30" y="535" class="rowlabel">4 · ACK · object_id = A→talker_ar</text>
           <text x="150" y="566" text-anchor="middle" class="mono">{phase >= 6 ? 'success = true' : 'success · waiting'}</text>
           <text x="150" y="594" text-anchor="middle" class="tag strong">{phase >= 6 ? t('read finished ✓', '读取完成 ✓') : t('not acknowledged yet', '尚未回 ACK')}</text>
           <text x="150" y="616" text-anchor="middle" class="tag">{phase >= 6 ? t('then → scheduler', '然后 → scheduler') : t('scheduler waits', 'scheduler 等待')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Tensor bytes use the copy, not the unlinked name.', 'tensor 字节用副本，不再读已移除的名字。') : t('Tensor bytes come from the copy, not the unlinked block name.', 'tensor 字节来自复制后的接收空间，不再读已移除的共享块名字。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: return a sender write permit, then clear pending.', '下一步：发送方归还写入名额，再删除 pending。') : t('Next: the sender returns a write permit, then removes pending[A].', '下一步：发送方归还写入名额，再删除 pending[A]。')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: return a sender write permit, then clear pending.', '下一步：发送方归还写入名额，再删除 pending。') : t('Next: the sender returns a write permit, then removes pending[A→talker_ar].', '下一步：发送方归还写入名额，再删除 pending[A→talker_ar]。')}</text>
       {:else if step === 4}
       <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('ACK → finish SHM put → return permit → clear pending', 'ACK → SHM put 收尾 → 归还名额 → 删除 pending') : t('Normal SHM sender path: ACK → finish put → return permit → clear pending', 'SHM 发送方正常路径：ACK → put 收尾 → 归还名额 → 删除 pending')}</text>
       <text x={phone ? 15 : 20} y="45" class="tag">{t('Example: sem = 2 write permits · this put holds 1', '示例：sem = 2 个写入名额 · 本次 put 占 1 个')}</text>
@@ -380,11 +371,11 @@
         <path d="M462 180 H490" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={phase >= 5 ? 1 : 0.25} />
         <rect x="20" y="80" width="205" height="220" rx="12" fill="white" stroke="var(--accent)" stroke-width="2" />
         <text x="35" y="108" class="rowlabel">1 · {t('MATCH', '匹配')} · ack_transfer</text>
-        <text x="122" y="142" text-anchor="middle" class="mono strong">DataAck(A)</text>
+        <text x="122" y="142" text-anchor="middle" class="mono strong">DataAck(A→talker_ar)</text>
         <text x="122" y="174" text-anchor="middle" class="mono">success = true</text>
         <path d="M122 191 V215" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" />
         <rect x="43" y="222" width="159" height="46" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="122" y="250" text-anchor="middle" class="mono">pending[A] found</text>
+        <text x="122" y="250" text-anchor="middle" class="tag">pending[A→talker_ar] found</text>
         <text x="122" y="290" text-anchor="middle" class="mono">{phase >= 1 ? 'pending.ack.set_result ✓' : 'pending.ack · waiting'}</text>
 
         <g opacity={phase >= 2 ? 1 : 0.25}>
@@ -406,21 +397,21 @@
           <rect x="495" y="80" width="205" height="220" rx="12" fill="var(--bg)" stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} />
           <text x="510" y="108" class="rowlabel">3 · {t('CLEAR', '清除记录')}</text>
           <rect x="518" y="127" width="159" height="52" rx="7" fill="white" stroke="var(--faint)" stroke-dasharray={phase >= 5 ? '4 3' : '0'} />
-          <text x="597" y="158" text-anchor="middle" class="mono">{phase >= 5 ? 'pending: no A' : 'pending[A] · waiting'}</text>
-          <text x="597" y="211" text-anchor="middle" class="mono strong">{phase >= 5 ? 'pending.pop(A) ✓' : 'pending.pop · waiting'}</text>
+          <text x="597" y="158" text-anchor="middle" class="mono">{phase >= 5 ? 'pending: no key' : 'pending[key] · waiting'}</text>
+          <text x="597" y="211" text-anchor="middle" class="mono strong">{phase >= 5 ? 'pending.pop(key) ✓' : 'pending.pop · waiting'}</text>
           <text x="597" y="250" text-anchor="middle" class="tag">{t('only the record is removed', '这里只删除记录')}</text>
         </g>
 
         <rect x="20" y="320" width="680" height="30" rx="7" fill="white" stroke="var(--line)" />
-        <text x="360" y="340" text-anchor="middle" class="tag strong">wait_for_completion · finally: sem.release → pending.pop(A)</text>
+        <text x="360" y="340" text-anchor="middle" class="tag strong">wait_for_completion · finally: sem.release → pending.pop(A→talker_ar)</text>
       {:else}
         <path d="M150 190 V215" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={phase >= 2 ? 1 : 0.25} />
         <path d="M150 375 V395" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={phase >= 5 ? 1 : 0.25} />
         <rect x="15" y="70" width="270" height="120" rx="10" fill="white" stroke="var(--accent)" stroke-width="2" />
         <text x="30" y="94" class="rowlabel">1 · {t('MATCH', '匹配')} · ack_transfer</text>
-        <text x="150" y="120" text-anchor="middle" class="mono">DataAck(A) · success = true</text>
+        <text x="150" y="120" text-anchor="middle" class="tag">DataAck(A→talker_ar) · success = true</text>
         <rect x="40" y="130" width="220" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="150" y="150" text-anchor="middle" class="mono">pending[A] found</text>
+        <text x="150" y="150" text-anchor="middle" class="tag">pending[A→talker_ar] found</text>
         <text x="150" y="181" text-anchor="middle" class="mono">{phase >= 1 ? 'pending.ack.set_result ✓' : 'pending.ack · waiting'}</text>
 
         <g opacity={phase >= 2 ? 1 : 0.25}>
@@ -439,12 +430,12 @@
           <rect x="15" y="395" width="270" height="100" rx="10" fill="var(--bg)" stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} />
           <text x="30" y="419" class="rowlabel">3 · {t('CLEAR', '清除记录')}</text>
           <rect x="40" y="437" width="220" height="32" rx="6" fill="white" stroke="var(--faint)" stroke-dasharray={phase >= 5 ? '4 3' : '0'} />
-          <text x="150" y="458" text-anchor="middle" class="mono">{phase >= 5 ? 'pending: no A' : 'pending[A] · waiting'}</text>
-          <text x="150" y="487" text-anchor="middle" class="mono strong">{phase >= 5 ? 'pending.pop(A) ✓' : 'pending.pop · waiting'}</text>
+          <text x="150" y="458" text-anchor="middle" class="mono">{phase >= 5 ? 'pending: no key' : 'pending[key] · waiting'}</text>
+          <text x="150" y="487" text-anchor="middle" class="mono strong">{phase >= 5 ? 'pending.pop(key) ✓' : 'pending.pop · waiting'}</text>
         </g>
 
         <rect x="15" y="515" width="270" height="55" rx="7" fill="white" stroke="var(--line)" />
-        <text x="150" y="539" text-anchor="middle" class="tag strong">finally: sem.release → pending.pop(A)</text>
+        <text x="150" y="539" text-anchor="middle" class="tag strong">finally: sem.release → pending.pop(A→talker_ar)</text>
         <text x="150" y="560" text-anchor="middle" class="tag">{t('inside wait_for_completion', '在 wait_for_completion 内部')}</text>
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('SHM normal path; other relays use their own operations.', 'SHM 正常路径；其他 relay 用自己的 operation。') : t('This is SHM completion; other relays keep their own resource semantics.', '本图是 SHM 完成路径；其他 relay 保留各自的资源语义。')}</text>

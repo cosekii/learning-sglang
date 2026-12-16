@@ -49,7 +49,7 @@ Step 2 explains how a DataRef lets a reader find data in another process or on a
 - The left box is the sender backend. Its blue block holds payload A's tensor bytes, which are the same input for both sends. SHM means shared memory.
 - The animation starts with no descriptors. It builds the upper `talker_ar` card first and the lower `code2wav` card later. Each white DataRef has `version = 1`, `transport = SHM`, `buffer = info + length` and its own `object_id`. The visible gloss says `info` locates A and `length` is its byte count.
 - The stage shortens the two keys to `A→talker_ar` and `A→code2wav`. In the implementation, the full form is `request_id:payload:from_stage:to_stage`, so the destination is part of the key. These are two descriptors, not one card with a two-reader count.
-- `talker_ar` uses its card first; `code2wav` uses its own card in the last phase. Each locates A, chooses SHM and uses the buffer information. `FIELDS IN USE · NOT SENT` makes this a field-use preview, not a DataReady arrival or publication. Step 3 follows the `talker_ar` send; `code2wav` has its own lifecycle.
+- `talker_ar` uses its card first; `code2wav` uses its own card in the last phase. Each locates A, chooses SHM and uses the buffer information. `FIELDS IN USE · NOT SENT` makes this a field-use preview, not a DataReady arrival or publication. Step 3 performs the two sends in that same order.
 - The figure keeps only the fields needed to find data. `kind`, `layout`, `header`, `tensors` and other fields describe the data kind, layout and tensor reconstruction.
 
 ### How the fields connect
@@ -87,46 +87,48 @@ All line numbers refer to `origin/main@0e641996a0c2`.
 
 ### Next
 
-Step 3 follows the `talker_ar` descriptor and creates its `PendingTransfer`. The `code2wav` send has its own record and ACK lifecycle.
+Step 3 publishes both descriptors in that order and creates one `PendingTransfer` per target. Each record waits for its own receiver's ACK.
 
-## Step 3 · Publication leaves a record waiting for acknowledgement
+## Step 3 · Each target gets its own pending record and ACK
 
-> **In one sentence:** After the relay write, the sender registers `PendingTransfer` by `object_id` and publishes the DataRef; `send_payload()` can return before the receiver reads.
+> **In one sentence:** Two sequential sends create two target-qualified `PendingTransfer` records; each ACK advances only its own target's watcher.
 
 ### What the picture shows
 
-- The first box starts with payload A still writing. The relay write then returns DataRef(A) and a live `RelayOperation`; a completed write does not mean a completed operation because the transfer still uses the blue data.
-- The second box starts with `pending: no A`. Only after the write returns does the sender create `pending[A]` with `ops`, a waiting `ack`, and key A matching the DataRef's `object_id`.
-- The third box starts with `DataReady · not sent`. After pending registration, the `DataReady` control message goes to `talker_ar` with the serialized DataRef. Its arrow means that the notice was sent, not that the data was read or acknowledged.
-- The bottom status then starts `watch_pending`, a background task waiting for the ACK. Only in the last phase does the worker complete `job.ready`, so `send_payload()` can return. The figure separates “write + notice complete” from “receiver read” and does not show a scheduler or application computation.
+- Both lanes start before publication. The upper lane belongs to `talker_ar`; the lower lane belongs to `code2wav`. The stage follows the implementation's sequential target loop: phases 1–5 complete the `talker_ar` write, pending registration, DataReady notice, watcher start and `job.ready`; phases 6–10 repeat that order for `code2wav`.
+- In each lane, the write returns DataRef and a live `RelayOperation`; the stage glosses “live” as `write still open` (`写入操作未完成` on the Chinese stage). The pending card then gains the same target-qualified key shown in Step 2. Only afterward does DataReady go to that target. `job.ready` means publication finished, not that the reader consumed the payload.
+- Phase 11 changes only `talker_ar`'s `ack = waiting` to `ack = done ✓`. The `code2wav` record still waits. Phase 12 completes the second ACK. There is no global ACK and no shared acknowledgement count inside DataRef.
+- An ACK releases that target's watcher to continue its operation-completion chain. It does not pop the pending record on this slide; Step 5 shows the SHM completion and removal order. Both ACKs are required before both target chains can finish.
+- On phones, the same two lanes become compact records with the same target keys, `RelayOperation`, publication states and ACK phases. The bottom status preserves the two-target outcome on phones and desktop. The next step returns to the `talker_ar` receiver to explain how its read produced the ACK; it does not claim to replay the `code2wav` receive path.
 
-### The call sequence
+### The call sequence for each target
 
-1. <code>stage_io.<wbr>write_payload()</code> extracts and packs tensors, then calls the relay's put: a DataRef and a live `RelayOperation`.
-2. <code>publish_<wbr>data_ready()</code> registers `PendingTransfer` by `object_id`: operations, an ACK future and watcher state.
-3. Send <code>DataReadyMessage(<wbr>data_ref=<wbr>data_ref.to_dict())</code>: a DataRef the receiver can parse.
-4. Start `watch_pending()` after sending the control message: a background task waiting for ACK.
-5. The worker completes `job.ready`: the waiting `send_payload()` can return.
+1. <code>stage_io.<wbr>write_payload()</code> extracts and packs tensors, then calls the relay's put: a DataRef whose `object_id` includes this target and a live `RelayOperation`.
+2. <code>publish_<wbr>data_ready()</code> registers `PendingTransfer` by that `object_id`: this send's operations, an ACK future and watcher state.
+3. Send <code>DataReadyMessage(<wbr>data_ref=<wbr>data_ref.to_dict())</code> to this target.
+4. Start this record's `watch_pending()` after sending the control message.
+5. The worker completes this job's `ready`: the waiting `send_payload()` can return, and the runtime can continue to the next target.
 
 SHM uses `put_chunks_async()`, while other relays use `put_async()`. Both return an asynchronous operation and receiver metadata. Finishing the put does not mean that the receiver consumed the data. Tensor extraction and packing inside `stage_io.write_payload()` are implementation detail, not drawn on this slide.
 
 ### What PendingTransfer stores
 
-The generic record holds `ops`, an `ack` future and a watcher task, all visible on this slide. It can also hold an optional KV lease and terminal-state flags, which are not drawn. The sender's record owns the ACK state; DataRef does not. On the normal path, the watcher advances cleanup after the ACK, as Step 5 explains.
+Each generic record holds its own `ops`, `ack` future and watcher task. It can also hold an optional KV lease and terminal-state flags, which are not drawn. The sender's per-target record owns the ACK state; DataRef does not.
 
-Fan-out gives each target its own send and Pending/ACK lifecycle. The figure follows one send from A to one `talker_ar`.
+`ack_transfer()` looks up `ack.object_id`, so one target's ACK cannot complete another target's future. The two sends share input A, not an ACK or a pending record. After both ACKs, both watcher chains may finish; the figure does not invent one global resource-release event.
 
 ### Source references
 
-- `sglang_omni/comm/stage_io.py:496-534`: payload write, DataRef construction and returned operation.
+- <code>sglang_omni/pipeline/stage/<wbr>runtime.py:1939-1954</code>: sequential per-target sends.
+- `sglang_omni/comm/stage_io.py:496-534`: payload write and returned operation; `521-524`: target-qualified `object_id`.
 - `sglang_omni/relay/base.py:91-153`: relay put/get interface and asynchronous operation contract.
-- `sglang_omni/comm/engine.py:68-75`: `PendingTransfer` fields; `222-270`: `send_payload()` waiting for `ready`; `1011-1038`: worker write; `1052-1061`: `job.ready` completion; `1125-1208`: pending registration, DataReady send and watcher start.
+- `sglang_omni/comm/engine.py:68-75`: `PendingTransfer` fields; `222-270`: `send_payload()` waiting for `ready`; `930-971`: ACK lookup by `object_id`; `1011-1061`: worker write and `job.ready`; `1125-1208`: pending registration, DataReady send and watcher start.
 
 Line numbers refer to `origin/main@0e641996a0c2`.
 
 ### Next
 
-Step 4 starts with DataReady at the receiver: it uses the DataRef to read and rebuild the payload, then sends an ACK.
+Step 4 returns to the `talker_ar` receiver: it uses its DataRef to read and rebuild the payload, then sends the ACK that Step 3 matched to the `talker_ar` record.
 
 ## Step 4 · Acknowledge the read before scheduling
 
@@ -137,7 +139,7 @@ Step 4 starts with DataReady at the receiver: it uses the DataRef to read and re
 - The first box parses the DataRef, selects a relay from `transport`, and uses `buffer.info` to locate backend data.
 - The second box allocates a `uint8` receive buffer using `buffer.length` and calls `get_async()` to create a `ShmGetOperation`. Its upper block is the source SHM block, and its lower block is the receive buffer. The receive buffer changes from empty to `copy ✓` while the source handle remains open. The next phase changes the source to `SHM A · unlinked` and closes the handle. Only then does the copied buffer return for reconstruction. These changes happen inside `wait_for_completion()`.
 - The third box has two inputs. `DataRef.header` supplies the request id, request and non-tensor payload structure, shortened to `request + data structure` on stage. The copied buffer and `TensorMeta` restore the tensors. `TensorMeta` records each tensor's path, shape, dtype, device, offset and size; the stage shows shape, dtype, device and offset. `restore_tensors(header.data, tensors)` inserts those tensors into the header's data structure, producing payload A. The copied bytes alone are not the whole payload.
-- The fourth box is a successful ACK with `object_id = A` and `success = true`. The ACK returns to the sender, while the rebuilt payload continues to the input handler and then the scheduler.
+- The fourth box is a successful ACK with `object_id = A→talker_ar` and `success = true`. The ACK returns to the sender, while the rebuilt payload continues to the input handler and then the scheduler.
 - The order is “copy → close + unlink → rebuild → ACK → input handler.” The ACK does not mean that `talker_ar` finished computing or that the whole request finished.
 
 ### The SHM receive chain
@@ -151,7 +153,7 @@ Step 4 starts with DataReady at the receiver: it uses the DataRef to read and re
 7. In the same wait's `finally`, <code>existing_shm.<wbr>close()</code> then <code>existing_shm.<wbr>unlink()</code>: the receiver closes its handle and removes the shared block's name.
 8. <code>read_transfer_<wbr>buffer()</code> returns the copied bytes; slices plus `TensorMeta`'s path, shape, dtype, device, offset and size restore the tensors.
 9. `restore_tensors(header.data, tensors)` inserts those tensors into the header's data structure. The returned `StagePayload` uses `header.request_id` and `header.request`.
-10. `DataAckMessage(object_id=A, success=true)`: a read receipt the sender can match.
+10. `DataAckMessage(object_id=A→talker_ar, success=true)`: a read receipt the sender can match.
 11. The input handler receives the payload for later scheduler input.
 
 A failed read also produces an ACK, but with `success=False` and error information. Cleanup and stage-failure reporting follow. That ACK reports a terminated, failed read, not successful consumption.
@@ -172,7 +174,7 @@ Line numbers refer to `origin/main@0e641996a0c2`.
 
 ### Next
 
-Step 5 returns to the sender: match the ACK's `object_id` to pending, finish the SHM put, return its write permit, then remove the lifetime record.
+Step 5 returns to the sender: match the ACK's `object_id = A→talker_ar` to the same pending key, finish the SHM put, return its write permit, then remove the lifetime record.
 
 ## Step 5 · ACK completes operations before the record disappears
 
@@ -180,11 +182,11 @@ Step 5 returns to the sender: match the ACK's `object_id` to pending, finish the
 
 ### What the picture shows
 
-- The first box receives `DataAck(A)`. `ack_transfer()` uses A to find `pending[A]`; a successful ACK completes that record's ACK future.
+- The first box receives `DataAck(A→talker_ar)`. `ack_transfer()` uses the exact target-qualified key to find `pending[A→talker_ar]`; a successful ACK completes that record's ACK future.
 - The first box also shows `ack_transfer()` resolving `pending.ack`, which releases `watch_pending()` to continue.
 - The second box is `watch_pending()` on its normal SHM path. It calls `mark_receiver_done()`, and the status below changes from `receiver: reading` to `receiver: done ✓`. It then awaits `wait_for_completion()`. Inside that wait's `finally`, `ShmPutOperation` calls `sem.release`, and the visible count changes from one free permit to two before the await returns.
-- In the third box, `pending: no A` and `pending.pop(A)` mean that only the lifetime record has been removed. Step 4 already closed the receiver's handle and unlinked the block's name after copying; this pop does not free the copied buffer.
-- The bottom line fixes the order: `sem.release` runs inside `wait_for_completion()`'s `finally`, before `pending.pop(A)`. Other relays keep their own resource semantics.
+- In the third box, `pending: no key` and `pending.pop(key)` mean that only the lifetime record has been removed; `key` is the visible `A→talker_ar` from the first box. Step 4 already closed the receiver's handle and unlinked the block's name after copying; this pop does not free the copied buffer.
+- The bottom line fixes the order: `sem.release` runs inside `wait_for_completion()`'s `finally`, before `pending.pop(A→talker_ar)`. Other relays keep their own resource semantics.
 
 ### The normal completion chain
 

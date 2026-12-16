@@ -7,7 +7,7 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const base = (process.env.BASE || 'http://localhost:4969/learning-sglang').replace(/\/$/, '');
 const step = Number(process.env.STEP) || 2;
-if (step !== 2) throw new Error('This revision audits Step 2; extend the rules with Step 3');
+if (![2, 3].includes(step)) throw new Error('STEP must be 2 or 3');
 const lang = process.env.LANG === 'zh' ? 'zh' : 'en';
 const entry = process.env.ENTRY === 'prev' ? 'prev' : 'direct';
 const width = Number(process.env.WIDTH) || 1440;
@@ -15,14 +15,43 @@ const height = width <= 900 ? 844 : 900;
 const phone = width <= 900;
 const out = process.env.OUT || `.bot/out/omni157-s${step}-${lang}${phone ? width : 'desktop'}-${entry}`;
 mkdirSync(out, { recursive: true });
-const expectedFinal = 4;
-const required = [
+const expectedFinal = step === 2 ? 4 : 12;
+const required = step === 2 ? [
   [lang === 'zh' ? 'SHM = 共享内存' : 'Two'],
   ['object_id = A→talker_ar'],
   [lang === 'zh' ? '使用字段 · 尚未发布' : 'FIELDS IN USE · NOT SENT'],
   ['object_id = A→code2wav'],
   [lang === 'zh' ? '使用字段 · 尚未发布' : 'FIELDS IN USE · NOT SENT'],
+] : [
+  [lang === 'zh' ? '两次顺序发送' : 'two sequential sends'],
+  ['DataRef', lang === 'zh' ? '写入操作未完成' : 'write still open'],
+  ['ack = waiting'],
+  [phone ? 'DataReady ✓' : (lang === 'zh' ? '发给这个 target' : 'sent to this target')],
+  ['watch_pending'],
+  ['job.ready ✓'],
+  ['DataRef', lang === 'zh' ? '写入操作未完成' : 'write still open'],
+  ['ack = waiting'],
+  [phone ? 'DataReady ✓' : (lang === 'zh' ? '发给这个 target' : 'sent to this target')],
+  ['watch_pending'],
+  ['job.ready ✓'],
+  ['ack = done ✓'],
+  ['2/2 target ACKs'],
 ];
+const laneRequired = step === 3 ? [
+  null,
+  ['talker_ar', 'DataRef'],
+  ['talker_ar', 'ack = waiting'],
+  ['talker_ar', phone ? 'DataReady ✓' : (lang === 'zh' ? '发给这个 target' : 'sent to this target')],
+  ['talker_ar', 'watch_pending'],
+  ['talker_ar', 'job.ready ✓'],
+  ['code2wav', 'DataRef'],
+  ['code2wav', 'ack = waiting'],
+  ['code2wav', phone ? 'DataReady ✓' : (lang === 'zh' ? '发给这个 target' : 'sent to this target')],
+  ['code2wav', 'watch_pending'],
+  ['code2wav', 'job.ready ✓'],
+  ['talker_ar', 'ack = done ✓'],
+  ['code2wav', 'ack = done ✓'],
+] : [];
 
 const browser = await launch({ width, height });
 const states = [];
@@ -110,6 +139,8 @@ try {
         aria: svg.getAttribute('aria-label'),
         text: texts.map((el) => el.textContent.trim().replace(/\\s+/g, ' ')),
         refs: [...svg.querySelectorAll('[data-fanout-ref]')].map((el) => el.getAttribute('data-fanout-ref')),
+        lanes: Object.fromEntries([...svg.querySelectorAll('[data-fanout-lane]')].map((el) => [el.getAttribute('data-fanout-lane'), el.textContent.trim().replace(/\\s+/g, ' ')])),
+        acks: Object.fromEntries([...svg.querySelectorAll('[data-fanout-ack]')].map((el) => [el.getAttribute('data-fanout-ack'), el.textContent.trim().replace(/\\s+/g, ' ')])),
         minFont: Math.round(smallest.size * 1000) / 1000,
         minFontText: smallest.text,
         overlaps,
@@ -129,24 +160,46 @@ try {
     }
     const missing = required[target].filter((text) => !state.text.some((line) => line.includes(text)));
     if (missing.length) throw new Error(`phase ${target}: missing ${missing.join(', ')}`);
-    const forbidden = [
+    const forbidden = step === 2 ? [
       ...(target < 1 ? ['object_id = A→talker_ar'] : []),
       ...(target < 3 ? ['object_id = A→code2wav'] : []),
       'DataReady',
       'global ACK',
       'reader count = 2',
+    ] : [
+      ...(target < (phone ? 2 : 1) ? ['A→talker_ar'] : []),
+      ...(target < 2 ? ['ack = waiting'] : []),
+      ...(target < 4 ? ['watch_pending'] : []),
+      ...(target < 5 ? ['job.ready ✓'] : []),
+      ...(target < (phone ? 7 : 6) ? ['A→code2wav'] : []),
+      ...(target < 11 ? ['ack = done ✓'] : []),
+      'global ACK = true',
+      'reader count = 2',
     ];
     const premature = forbidden.filter((text) => state.text.some((line) => line.includes(text)));
     if (premature.length) throw new Error(`phase ${target}: premature or false state ${premature.join(', ')}`);
-    if (state.refs.length !== 2 || !state.refs.includes('talker_ar') || !state.refs.includes('code2wav')) {
-      throw new Error(`phase ${target}: wrong target cards ${JSON.stringify(state.refs)}`);
-    }
-    const builtCount = state.text.filter((line) => line.includes('object_id = A→')).length;
-    const fieldUseCount = state.text.filter((line) => line.includes(lang === 'zh' ? '使用字段 · 尚未发布' : 'FIELDS IN USE · NOT SENT')).length;
-    const expectedBuilt = [0, 1, 1, 2, 2][target];
-    const expectedFieldUse = [0, 0, 1, 1, 2][target];
-    if (builtCount !== expectedBuilt || fieldUseCount !== expectedFieldUse) {
-      throw new Error(`phase ${target}: expected ${expectedBuilt} built and ${expectedFieldUse} field-use cards, got ${builtCount} and ${fieldUseCount}`);
+    if (step === 2) {
+      if (state.refs.length !== 2 || !state.refs.includes('talker_ar') || !state.refs.includes('code2wav')) {
+        throw new Error(`phase ${target}: wrong target cards ${JSON.stringify(state.refs)}`);
+      }
+      const builtCount = state.text.filter((line) => line.includes('object_id = A→')).length;
+      const fieldUseCount = state.text.filter((line) => line.includes(lang === 'zh' ? '使用字段 · 尚未发布' : 'FIELDS IN USE · NOT SENT')).length;
+      const expectedBuilt = [0, 1, 1, 2, 2][target];
+      const expectedFieldUse = [0, 0, 1, 1, 2][target];
+      if (builtCount !== expectedBuilt || fieldUseCount !== expectedFieldUse) {
+        throw new Error(`phase ${target}: expected ${expectedBuilt} built and ${expectedFieldUse} field-use cards, got ${builtCount} and ${fieldUseCount}`);
+      }
+    } else {
+      const laneRule = laneRequired[target];
+      if (laneRule && !state.lanes[laneRule[0]]?.includes(laneRule[1])) {
+        throw new Error(`phase ${target}: ${laneRule[0]} lane missing ${laneRule[1]}: ${state.lanes[laneRule[0]]}`);
+      }
+      if (target === 11 && (!state.acks.talker_ar?.includes('done') || state.acks.code2wav?.includes('done'))) {
+        throw new Error(`phase 11: ACK independence failed: ${JSON.stringify(state.acks)}`);
+      }
+      if (target === 12 && (!state.acks.talker_ar?.includes('done') || !state.acks.code2wav?.includes('done'))) {
+        throw new Error(`phase 12: both target ACKs must be done: ${JSON.stringify(state.acks)}`);
+      }
     }
     const signature = createHash('sha256').update(JSON.stringify(state.mechanism)).digest('hex');
     const changed = previousSignature === null ? null : signature !== previousSignature;

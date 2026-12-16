@@ -6,6 +6,19 @@
 - **Step 2 证据**：6 个语言／视口／入口组合共 **30 stage states、24/24 机制转变**，逐相 built 数 **0/1/1/2/2**、字段使用数 **0/0/1/1/2**，最低 **11 CSS px**，重叠、SVG 出界与页面横溢均为 0；8 个双语抽屉状态无页面／抽屉横溢，焦点进入 Close。中文 390 px controls bottom 保持既有 **1201.5625 > 844**，归 Omni-166。代表图 `.bot/out/omni157-s2-zh390-direct/s2-p4.png`。
 - **Step 2 硬门**：build **137 页**；transcript **7 steps、0 flags**；Step 2 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；英中 Step 2 三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变；4969 server 在本轮所有单元收尾时关闭。
 
+- **Step 3 两条发布链**：相位 1–5 依次完成 `talker_ar` 的 write→pending→DataReady→watch→job.ready，相位 6–10 由 `code2wav` 重走同一顺序。相位 11 只有 `talker_ar` 的 ACK 完成，相位 12 才完成第二个 ACK。两个 pending 键分别匹配自己的 ACK，不提前 pop，也不设 global ACK；两个 ACK 到齐后两条 operation 链才可收尾。手机把同样两条链压成两条紧凑记录，保留 target 键与 `RelayOperation`，controls bottom **837 < 844**。
+- **Step 3→4→5 身份接缝**：Step 4 改为 `DataRef(A→talker_ar)` 和同名 `object_id`，Step 5 用同名 `DataAck` 找到 `pending[A→talker_ar]`，最终 `pending.pop(A→talker_ar)`；小卡里的 `key` 在双语 deep 中定义。Step 3 的 `RelayOperation` 旁新增 `write still open`／`写入操作未完成`，ACK 后只让对应 target 显示 `watcher can finish`／`watcher 可收尾`。
+- **Step 3 冷审与分数**：general reviewer 初审 NO-GO，指出裸 `object_id = A` 破坏 ACK 匹配、`RelayOperation` 缺白话；修订后同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 个本范围最终显示洞**，无剩余 must-fix。Steps 4／5 只复核身份连续和标签溢出，不重评既有整步布局。R1 为「两次发送留下两张等待记录；每张读取回执只唤醒目标名字相同的那张记录。」真实儿童冷读和 PNG 目检未运行。
+- **Step 3 证据**：6 个语言／视口／入口组合共 **78 stage states、72/72 机制转变**，最低 **11 CSS px**，重叠、SVG 出界与页面横溢均为 0。身份接缝审计 **8 states、failures=[]**；Steps 2–5 双语抽屉共 **32 states**，无页面／抽屉横溢，焦点进入 Close。代表图 `.bot/out/omni157-s3-zh390-direct/s3-p11.png` 和 `.bot/out/omni157-seam/s5-zh-390.png`。
+- **最终硬门**：build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `eeb4b41c87dc77771c111f6a23c43f3bb8b4bb46f4d9726140ef23672877f169`；全章 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；全章英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。两次浏览器启动失败与一次超时孤儿已分诊，只有本轮孤儿 Chrome 及其 profile 被清理，其他 lane 资源未动。
+- **交接**：Step 2 提交 `f581c2b9` 已推 `origin/tutorials`。Omni-157 不自行销项；下一合格 P1 为 Omni-158，Omni-166 等 P2 未处理。真实 SGLang-Omni、SHM 进程间传输、模型、GPU、辅助技术和全站回归未运行。
+
+**本轮总结（≤5 行）**：lane k1 修 Omni-157 的 Ch.5 Steps 2–3，用两个 target 分别展示 DataRef、Pending 与 ACK，并把同一键接到 Steps 4–5。
+general reviewer 终审 GO，两步均 12/12、24/24；Step 2 仅余既有 Omni-166 手机洞，Step 3 为 0＋0 洞，finding 保持开放，下一合格 P1 为 Omni-158。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；78 组 Step 3 舞台、32 组抽屉和 8 组接缝状态零失败。
+截图 `.bot/out/omni157-s3-zh390-direct/s3-p11.png`；PNG 目检和真实儿童冷读未跑。
+两步提交推 `origin/tutorials`；本地页 `http://localhost:4969/learning-sglang/omni/ch/05-data-lifetime/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-156 MDX 与 seam 复现说明跟进
 
 - **范围**：HEAD＝`b5c51427`，工作树干净。按协调反馈只改 Ch.19 的双语 MDX、生成 transcript、评分卡、seam 注释和本报告；Omni-155 的 `ddad4c15 a9968054` 未动，Omni-156 保持开放。
