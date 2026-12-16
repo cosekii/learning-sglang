@@ -122,8 +122,11 @@
 - **为什么重排**：公开实现是 `device channels → downmix → resample → PCM16 framer`（`CaptureSource.swift` 的 downmix 与 `MonoResampler`，`Capture.swift:703-737` 的 tap → 合并 → 转换 → `framer.push`）。旧版先讲切帧、再讲合并与重采样，顺序与代码相反，读者会以为帧是从多声道声音直接切出来的。
 - **改了什么**：第 1 步改为「两个声道并成一路」，用 −1…1 波高单位的构造值（0.12／0.24 → 0.18 等），把 `2 × 48,000 = 96,000` 与平均后 `48,000` 放在同一屏；第 2 步重采样把 `48,000 ÷ 3 = 16,000` 接上，不再提 1,600；第 3 步才切帧，补 `16,000 × 0.1 s = 1,600`，并写清实时流／文件两个消费者。舞台底部的采集链改成 `MIC · 2 CHANNELS → ONE TRACK → 16 kHz SOUND → 100 ms FRAMES`，本步标在取平均。
 - **术语**：声道改定义为「同一段声音的一条信号线，不是第二支麦克风」，每个数说明是「那一刻波的高度」；不再把一路声道说成一支麦克风。
-- **验证**（无图像输入，只报 DOM／几何）：`.bot/out/voxt166-probe.mjs` 覆盖英中 × 桌面 1440／手机 360・390・430 × 三步，等 `data-animation-phase` 到终相再量：0 文字出 SVG、0 文字重叠，手机最低可见字 11 CSS px，桌面最低 10 px。build 137 页；`BOOK=voxt ONLY=3` transcript 双跑同 md5 `f2ddfd1b983361137544dfb2cf49f3f2`（10 步 0 flag）；mobile 三宽与 Step 1／2／3 中文步均 no layout breaks；deep-check `ok (10 steps)`；zh-check `ok / all clear`；readability 10 步 0 mechanical problem。
-- **未闭合**：本步手机纵向高度（第 1 步 560、第 3 步 620 用户单位）仍让 caption 与 controls 落在 844 px 首屏之下；这是整章既有（第 4–10 步同样如此），本次没有加高任何一步，第 1 步从 700 降到 560、帧步从 700 降到 620。真实儿童冷读与真实 Voxt 未运行；PNG 只作协调实读材料，我没有图像输入。
+- **手机上必须落在首屏**（复审后修）：三步手机舞台重排到 **282／276／276** 用户单位（原 700／440／700），480 px 宽的桌面舞台不变。英中 × 360／390／430 共 18 组：caption 顶 594–608、controls 底 792–806，全部 `< 844`；0 文字出 SVG、0 文字重叠；可见字最低 10.5（桌面）／11（手机）CSS px，按 CTM 折算。
+- **动画证据**（R6 的 2 分由这里支持）：`.bot/out/voxt166-matrix.mjs` 对英中桌面 1440、中文 390 三步，各跑直接 `?step=N` 与「上一步 → ArrowRight」两条入口（第 1 步没有上一步，第二条入口为不带参数的章节页），每例存 early／final 两张图并断言变化：第 1 步 mono row 由无到有、终相含 0.18／0.30／0.42；第 2 步模型条由无到有、终相含 `48,000 ÷ 3 = 16,000`；第 3 步帧框 0 → 10、波形揭示宽度 5 → 625（桌面）／255（手机）、终相含 `= 1,600`。15 例全过，另存 30 张 early／final PNG。
+- **深入讲解抽屉**：`.bot/out/voxt166-drawer.mjs` 对英中 × 1440／360／390／430 × 三步打开抽屉，断言 `aria-expanded=true`、焦点落在面板内（`.close`）、文档与 `.deep-body` 横向溢出 0、每个 KaTeX 块与表格都在 `.deep-body` 内、桌面抽屉打开时可见 SVG 字 **11 CSS px**、桌面 caption 恰好 3 行；24 例全过，各存一张 PNG。
+- **机械门**：build 137 页；`BOOK=voxt ONLY=3` transcript 双跑同 md5（见 report 本轮记录）；mobile 三宽与 Step 1／2／3 中文步均 no layout breaks；deep-check `ok (10 steps)`；zh-check `ok / all clear`；readability 10 步 0 mechanical problem。
+- **未闭合**：真实儿童冷读与真实 Voxt 未运行；PNG 只作协调实读材料，我没有图像输入，所以 #4／#5 仍不写「目视通过」。本步「手机上先把数据变小、再切帧」的顺序按公开实现，未展开 `AVAudioConverter` 的插值算法（第 2 步 deep 已写明只数个数）。
 
 ## 2026-12-15 协调固定复审 `39827692` · Voxt-165 Steps 1／6／10
 

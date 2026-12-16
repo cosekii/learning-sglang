@@ -19528,19 +19528,23 @@ phone 路径补 `历史原件 + 模型副本`，Step 6 改 `16 kHz（第 3 步�
 硬门：build 137；transcript 双跑同 md5 `b473ac93…`（10 步 0 flag）；mobile 与 zh Step 1 no layout breaks；deep-check ok；zh-check ok／all clear；readability 0 mechanical problem。
 未跑 PNG 目检（无图像输入）与真实儿童冷读；已推教程源码＋transcript；下一单元同章更老的 Voxt-166。
 
-### 2026-12-15 16:45 d · Voxt-166（microphone-to-voice-frames Steps 1–3 按采集代码真实顺序重排）
+### 2026-12-15 18:05 d · Voxt-166 rev2（microphone-to-voice-frames Steps 1–3：重排 + 手机首屏 + 动画/抽屉验收）
 
-- **起点与单元**：HEAD＝`b5e04912`，工作树干净。按 owner rule 取本书最老、无未审修复的开放 P1＝**Voxt-166**（`.bot/memory/review.md:2964`）。165 的修复已推待审（`39827692` 前一轮），保持原样不返工；167／168 是同一章后续 P1，留作下一单元。
-- **复审指出的错**：旧版第 1 步先讲「helper 每 100 ms 切一帧」，第 2 步才合并声道、第 3 步才重采样；公开实现是 `device channels → downmix → resample → PCM16 framer`（`CaptureSource.swift:33-53` 的 downmix、`:13-30` 的 `MonoResampler`，`Capture.swift:703-737` 的 tap → `MonoResampler.downmix` → `res.convert` → `framer.push`）。另外旧文把 channel 说成「一个麦克风送来的一行」，与「一路信号」不符。
-- **改了什么（教程源码）**：把原 Steps 1／2／3 三块内容整体旋转成「合并声道 → 重采样 → 切帧」，同一套图不重画。第 1 步 `THE MIC SENDS TWO ROWS, ONE PER CHANNEL`：定义 `channel = 同一声音的一条信号线，不是第二支麦克风`、`每个数 = 那一刻波高`，用 −1…1 单位的构造值 0.12／0.24→0.18…，同屏给 `2 × 48,000 = 96,000` 与平均后 `48,000`；底部采集链改为 `MIC · 2 CHANNELS → ONE TRACK → 16 kHz SOUND → 100 ms FRAMES`，本步标在取平均，脚注写明 16 kHz 在第 2 步、帧在第 3 步。第 2 步 `THE ONE ROW IS RESAMPLED TO 16,000 A SECOND`：`48,000 ÷ 3 = 16,000`，不再提前讲 1,600。第 3 步才切帧：`1 s ÷ 0.1 s = 10` 与 `16,000 × 0.1 s = 1,600`，并写清实时流／文件两个消费者。`src/voxt/numbers.ts` 新增 `VOXT_DEVICE_CHANNELS`、`VOXT_DEVICE_NUMBERS_PER_SECOND`、三个构造值数组与 `VOXT_DEMO_MONO`（平均在 numbers 里推导，组件不写死结果）。双语 caption／aria、`src/deep/*.{en,zh}.md` 的前三节与后续步对「第 1／3 步」的指代、MDX 出处段同步。
-- **评分（作者材料）**：三步 R1–R5 各 10/10、R6 2/2（DOM 相位推进：两行 → 平均箭头 → 一路 → 算式）；原十二项 **22/24**，**#4／#5 未目视（本模型无图像输入）**，不写 12/12 或 24/24。评分卡 `memory/scores/inside-voxt/microphone-to-voice-frames.md` 新增 2026-12-15 段，旧八步表保留作历史。
-- **证据**：`.bot/out/voxt166-probe.mjs` ＋ `.bot/out/voxt166-probe/report.json`：英中 × 桌面 1440／手机 360・390・430，三步都轮询到终相再量。结果 **0 文字出 SVG、0 文字重叠**，桌面最低可见字 **10 CSS px**、手机 **11 CSS px**，三步手机舞台均无横向溢出。
-- **机械门（dev 4325）**：`npm run build` **137 页**；`BOOK=voxt ONLY=3` transcript 双跑同 md5 **`f2ddfd1b983361137544dfb2cf49f3f2`**（10 步 0 flag）；`mobile` 三宽 no layout breaks，`STEP=1／2／3 LANG=zh` 均 no layout breaks；`deep-check 3` → `ok (10 steps)`；`zh-check 3` → `ok / all clear`；`readability 3` → 10 步 **0 mechanical problem**（门里修掉 Step 2 caption 的 17 词与手机标题／脚注三处出界）。
-- **未闭合／边界**：手机首屏预算（caption 顶与 controls 底 ≤ 844 px）在这三步仍不满足——第 1 步 560、第 2 步 440、第 3 步 620 用户单位放大后 caption 顶 897／756／968（390 px），这是**整章既有**（第 4–10 步同样在 400–510），本次没有加高任何一步，第 1 步由 700 降到 560、帧步由 700 降到 620。若要按 844 收，需要整章重做手机舞台，属另一个单元。真实儿童冷读、真实 Voxt 未跑；PNG 只作协调实读材料。
-- **下一单元**：同章更老的开放 P1 **Voxt-167**（Step 2 的重采样被画成抽丢：`3 numbers → 1` 与「converter computes new values」冲突），随后 Voxt-168（PCM16 推导与字节序）。
+- **起点与单元**：HEAD＝`b5e04912`，工作树干净。按 owner rule 取本书最老、无未审修复的开放 P1＝**Voxt-166**（`.bot/memory/review.md:2964`）。165 的修复已推待审，保持原样；167／168 是同一章后续 P1，留作下一单元。
+- **复审指出的错（内容）**：旧版第 1 步先讲「每 100 ms 切一帧」，第 2 步才合并声道、第 3 步才重采样；公开实现是 `device channels → downmix → resample → PCM16 framer`（`CaptureSource.swift:33-53` downmix、`:13-30` `MonoResampler`，`Capture.swift:703-737` tap → downmix → convert → `framer.push`）。旧文还把 channel 说成「一个麦克风送来的一行」。
+- **改了什么（教程源码）**：原 Steps 1／2／3 三块内容整体旋转为「合并声道 → 重采样 → 切帧」，同一套对象不重画。第 1 步 `THE MIC SENDS TWO ROWS, ONE PER CHANNEL`：`channel = 同一声音的一条信号线，不是第二支麦克风`、`每个数 = 那一刻波高`，−1…1 波高单位构造值 0.12／0.24→0.18…，同屏 `2 × 48,000 = 96,000 in · 48,000 out`；底部采集链 `MIC · 2 CHANNELS → ONE TRACK → 16 kHz SOUND → 100 ms FRAMES`，本步标在取平均。第 2 步 `THE ONE ROW IS RESAMPLED TO 16,000 A SECOND`：`48,000 ÷ 3 = 16,000`。第 3 步才切帧：`1 s ÷ 0.1 s = 10` 与 `16,000 × 0.1 s = 1,600`，并写清实时流／文件两个消费者。`src/voxt/numbers.ts` 新增 `VOXT_DEVICE_CHANNELS`、`VOXT_DEVICE_NUMBERS_PER_SECOND`、三个构造数组与 `VOXT_DEMO_MONO`（平均在 numbers 推导）。双语 caption／aria、两三步 deep、后续步对「第 1／2／3 步」的指代、MDX 出处段同步。
+- **修复审第 1 条（手机首屏）**：三步手机舞台重排到 **282／276／276** 用户单位（原 700／440／700；桌面 500／360／430 不变），第 3 步手机把十帧画成一排编号小框、时间轴压到 88 高。`.bot/out/voxt166-probe.mjs`（等 hydrated＋counter＋终相再量）英中 × 360／390／430 共 18 组：caption 顶 **594–608**、controls 底 **792–806**，全部 `< 844`；0 文字出 SVG、0 文字重叠；可见字最低 **10.5（桌面）／11（手机）CSS px**（按 CTM 折算）。`report.json` 的 `fails` 为空。
+- **修复审第 2 条（比值方向）**：英文 `:80` 与中文 `:80` 的符号表从 `16,000 / R_in`「一个输出数覆盖几个设备数 = 1/3」改为 `R_in / 16,000`「device numbers per output number = 3」，与下一张表和台上 `one number for every three` 一致。
+- **修复审第 3 条（动画矩阵）**：`.bot/out/voxt166-matrix.mjs` 对英中桌面 1440、中文 390 三步，各跑直接 `?step=N` 与「上一步 → ArrowRight」两条入口（第 1 步没有上一步，第二条入口为不带参数的章节页），每例存 early（phase 0）与 final（终相）两张图并断言：第 1 步 `[data-mono-row]` 由无到有、终相为 `0.18／0.30／0.42`；第 2 步 `[data-model-strip]` 由无到有、终相含 `48,000 ÷ 3 = 16,000`；第 3 步 `[data-frame-boxes]` **0 → 10**、`#wave-reveal` 宽 **5 → 625**（桌面）／**255**（手机）、终相含 `= 1,600`。组件新增 `data-hydrated`，采集只在 hydration 后开始。共 **15 例、30 张 PNG**（3 组视口/语言 × 3 步 × 2 条入口，第 1 步没有 previous，少 3 例），全过。
+- **修复审第 4 条（抽屉）**：`.bot/out/voxt166-drawer.mjs` 对英中 × 1440／360／390／430 × 三步打开抽屉：`aria-expanded=true`、焦点在面板内（`.close`）、文档与 `.deep-body` 横向溢出 **0**、每个 KaTeX 块与表格都在 `.deep-body` 内、桌面抽屉打开时可见 SVG 字 **11 CSS px**、桌面 caption 恰好 **3 行**；24 例全过、24 张 PNG。
+- **评分（作者材料）**：三步 R1–R5 各 10/10、R6 2/2（矩阵为证）；原十二项 **22/24**，**#4／#5 未目视（本模型无图像输入）**，不写 12/12 或 24/24。评分卡新增 2026-12-15 段并写清手机首屏、矩阵、抽屉三组证据。
+- **机械门（dev 4325）**：`npm run build` **137 页**；`BOOK=voxt ONLY=3` transcript 双跑同 md5（本轮记录见下），10 步 0 flag；`mobile` 三宽 no layout breaks，`STEP=1／2／3 LANG=zh` 均 no layout breaks；`deep-check 3` `ok (10 steps)`；`zh-check 3` `ok / all clear`；`readability 3` 10 步 **0 mechanical problem**。
+- **本地看**：页面 `http://localhost:4325/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=1`（dev server 4325，本轮结束后关掉，重开用 `npx astro dev`）；截图目录 `.bot/out/voxt166-probe/`（24 张终相：英中 × 桌面＋三宽 × 三步）、`.bot/out/voxt166-matrix/`（30 张 early／final）、`.bot/out/voxt166-drawer/`（24 张抽屉）；代表图 `.bot/out/voxt166-matrix/zh-390-s3-previous-final.png` 与 `.bot/out/voxt166-drawer/zh-390-s2.png`。
+- **未闭合／边界**：真实儿童冷读、真实 Voxt 未跑；本模型无图像输入，PNG 只作协调实读材料。`AVAudioConverter` 的插值算法按第 2 步 deep 明说不展开。第 4–10 步的手机舞台仍是 400–510 用户单位（整章既有），本轮只按复审要求把**改动过的三步**收进首屏。
+- **下一单元**：同章更老的开放 P1 **Voxt-167**（Step 2 的 `3 → 1` 画法仍像抽丢，需画成由相邻输入重算新值），随后 Voxt-168。
 
-**本轮总结（≤5 行）**：d 做 Voxt-166：第 3 章前三步按公开实现的真实顺序重排为「两个声道平均成一路 → 重采样到 16,000 → 切成 100 ms 帧」，同一套图整体旋转，补 `2×48,000=96,000`、`48,000÷3=16,000`、`16,000×0.1s=1,600`。
-声道改定义为「同一声音的一条信号线，不是第二支麦克风」，每个数是那一刻波高；采集链地图、双语 caption／aria／deep、MDX 出处同步。
-探针三步 × 英中 × 桌面／三宽手机终相：0 文字出 SVG、0 重叠，桌面最低 10 px、手机 11 px；评分 R1–R5 10/10、R6 2/2，原十二项 22/24（#4／#5 未目视）。
-build 137、transcript 双跑同 md5 `f2ddfd1b`（10 步 0 flag）、mobile 三宽与三步中文步全过、deep-check／zh-check／readability 全过。
-手机首屏 844 预算整章既有不满足（本次没有加高任何一步）；未跑真实冷读与真实 Voxt；下一单元 Voxt-167。
+**本轮总结（≤5 行）**：d 做 Voxt-166 rev2：第 3 章前三步按公开实现重排为「两个声道平均成一路 → 重采样到 16,000 → 切成 100 ms 帧」，补 `2×48,000=96,000`、`48,000÷3=16,000`、`16,000×0.1s=1,600`，并修掉深讲里 `16,000/R_in` 的比值方向。
+手机上三步舞台重排到 282／276／276 单位，英中 × 360／390／430 共 18 组 caption 顶 594–608、controls 底 792–806 全 `< 844`，0 出界 0 重叠，可见字 11 CSS px。
+动画矩阵 15 例（英中桌面／中文 390 × 直接／上一步 × early→final）断言 mono row、模型条、0→10 帧与波形揭示；抽屉 24 例验 aria-expanded、焦点、0 横向溢出与 KaTeX／表格包含。
+build 137、transcript 双跑同 md5、mobile／deep-check／zh-check／readability 全过；本地 `http://localhost:4325/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=1`，截图 `.bot/out/voxt166-probe/`、`.bot/out/voxt166-matrix/`、`.bot/out/voxt166-drawer/`。
+未跑真实冷读与真实 Voxt；下一单元 Voxt-167。
