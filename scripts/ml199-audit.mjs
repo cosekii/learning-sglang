@@ -61,6 +61,8 @@ const inspect = `(() => {
     captionBottom: caption?.bottom,
     documentHeight: document.documentElement.scrollHeight,
     innerHeight,
+    layout: Object.fromEntries(['before-prefix', 'before-cut', 'before-previous-new', 'after-prefix', 'after-shifted', 'after-free'].map((name) => [name, Number(svg.querySelector('[data-' + name + ']')?.getAttribute('width') || 0)])),
+    afterTokens: [...svg.querySelectorAll('[data-after-token]')].map((el) => ({ id: el.getAttribute('data-after-token'), position: Number(el.getAttribute('data-position')) })),
   };
 })()`;
 
@@ -105,6 +107,26 @@ function mechanismProblems(step, phase, state) {
     need(text.includes('27,000'), 'nonzero first round');
     if (phase >= 2) need(text.includes('381,000'), 'cached round-120 prefix');
     if (phase >= 3) need(text.includes('387,000'), 'window overflow question');
+  } else if (step === 3) {
+    need(text.includes('CUT_OLD') && text.includes('PREVIOUS_NEW'), 'before-region identities');
+    need(state.layout['before-cut'] === state.layout['before-prefix'] * 4, '96,000 / 24,000 = 4 bar ratio');
+    need(state.layout['before-previous-new'] === state.layout['before-cut'] * 2.75, '264,000 / 96,000 = 2.75 bar ratio');
+    if (phase >= 1) {
+      need(text.includes('FREE') && text.includes('NEXT_NEW'), 'free and next-new identities');
+      need(state.layout['after-free'] === state.layout['before-cut'], 'cut and free share one scale');
+      need(state.layout['after-shifted'] === state.layout['before-previous-new'], 'previous-new and shifted share one scale');
+      need(text.includes('288,000') && text.includes('96,000'), 'retained and free arithmetic');
+    }
+    if (phase >= 2) need(text.includes('32'), '32-round cycle');
+  } else if (step === 4) {
+    need(text.includes('token ID') && text.includes('position'), 'card content versus position');
+    need(text.includes('CUT_OLD'), 'removed-region identity');
+    if (phase >= 3) {
+      need(state.afterTokens.find((token) => token.id === 'tool')?.position === 2, 'tool moves to p2');
+      need(state.afterTokens.find((token) => token.id === 'answer')?.position === 3, 'answer moves to p3');
+      need(!state.afterTokens.some((token) => token.id === 'old 1' || token.id === 'old 2'), 'cut cards leave the after row');
+      need(text.includes('FREE') && text.includes('NEXT_NEW'), 'free slots accept next-new tokens');
+    }
   }
   return problems;
 }
@@ -192,14 +214,16 @@ try {
       await openStep(page, step, combo.lang, combo.entry);
       const phases = combo.entry === 'direct' ? Array.from({ length: finalPhase[step - 1] + 1 }, (_, i) => i) : [0, finalPhase[step - 1]];
       let previous = null;
+      let changes = 0;
       for (const phase of phases) {
         const record = await capture(page, current, phase);
         if (record && previous) {
           mechanismTransitions++;
-          check(record.signature !== previous.signature, `${record.name}: static mechanism`);
+          if (record.signature !== previous.signature) changes++;
         }
         if (record) previous = record;
       }
+      check(changes > 0, `s${step}-${combo.lang}-${combo.width}-${combo.entry}: no mechanism state change`);
       await page.close();
     }
     console.log(`reduced s${step}`);

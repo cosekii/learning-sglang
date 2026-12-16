@@ -81,8 +81,9 @@ Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sgl
 
 ### On the stage
 
-- The window is the maximum number of tokens one prompt can hold. Retained tokens stay after the trim; free slots can hold future tokens.
-- The full bar starts at 384,000 tokens. The grey 96,000-token portion disappears, leaving 288,000 blue retained tokens and a dashed 96,000-token free region.
+- The window is the maximum number of tokens one prompt can hold. BEFORE and AFTER use the same length per token.
+- BEFORE splits the full window into 24,000 unmoved tokens at p0, 96,000 `CUT_OLD` tokens at p24,000, and 264,000 `PREVIOUS_NEW` tokens at p120,000. These are the three regions `[24,000 | 96,000 | 264,000]`.
+- AFTER keeps the 24,000 tokens in place, moves the 264,000 `PREVIOUS_NEW` tokens to p24,000 as the shifted suffix, and turns the 96,000 removed positions into `FREE` space at p288,000. `NEXT_NEW` names the future tokens that can use this space.
 - The arithmetic derives both the retained count and the cycle length: 96,000 free tokens divided by 3,000 new tokens per round is 32 rounds.
 - The 75% rule is a constructed exact example. It is not the official NL2repo rule, which retains recent messages and complete tool-call pairs rather than this fixed percentage.
 
@@ -105,7 +106,7 @@ $$R=384{,}000\times0.75=288{,}000$$
 $$F=384{,}000-288{,}000=96{,}000$$
 $$N=96{,}000/3{,}000=32$$
 
-The dropped 96,000 tokens and the free 96,000 slots are the same capacity shown in two states, not two different memory budgets.
+The dropped 96,000 tokens and the free 96,000 slots are the same capacity shown in two states, not two different memory budgets. The position labels give each region's starting point: `CUT_OLD` begins at p24,000, `PREVIOUS_NEW` at p120,000, the shifted suffix at p24,000 after the cut, and `FREE` at p288,000.
 
 ### Next
 
@@ -119,10 +120,10 @@ Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sgl
 
 ### On the stage
 
-- Position is a token's zero-based numbered place in the prompt. The six cards are `SYS`, `A`, `old 1`, `old 2`, `tool` and `answer`.
-- The top row keeps the original positions 0 through 5. In the bottom row, `old 1` and `old 2` disappear.
-- The `tool` card moves from p4 to p2 in one phase. The `answer` card moves from p5 to p3 in the next phase. Their IDs do not change.
-- Blue cards did not move, orange cards moved and grey cards were removed. This small map illustrates the middle cut; it does not replace Step 3's token counts.
+- Position is a token's zero-based numbered place in the prompt. Each card contains a token ID; the `pN` label below the card gives its position. Card content and position are separate fields.
+- `SYS` and `A` form the unmoved prefix. `old 1` and `old 2` are `CUT_OLD`. `tool` and `answer` form the shifted suffix.
+- The top row keeps the original positions 0 through 5. In the bottom row, `old 1` and `old 2` disappear. The `tool` card moves from p4 to p2 in one phase. The `answer` card moves from p5 to p3 in the next phase. Their IDs do not change.
+- Blue cards did not move, orange cards moved and grey cards were removed. The two dashed positions p4 and p5 are `FREE` for `NEXT_NEW`, matching Step 3's freed region.
 
 ### Formula and symbols
 
