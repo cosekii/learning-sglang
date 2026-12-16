@@ -194,3 +194,17 @@
 - 其余重采样方向、相邻输入位置、44,100→16,000 与 48,000→16,000 对照、真实 converter filter 不在直线教学例内的边界均通过；公开 Voxt 来源固定 `91d06c70b00746c0b2b84db12a318240db360f1d`，每个输入使用 medium-quality `AVAudioConverter`。
 - 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；transcript 双跑同 SHA `34eaaca7ace2596776f102aab8d6071da856b732ef0701fe251197e471e63164`。重采样审计 **12 direct／previous desktop/mobile rows、fails=[]**；英中桌面与手机代表终相、接缝图已目检，无最终显示洞。
 - 冷读中已被 transcript 或 deep 回答的指控不另计洞；输出量级担忧不构成本步机制错误，也未新增为第二个内容洞。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／部署／辅助技术验证未运行。后续 `b7681e98` 只算未审材料，不继承本 verdict。证据 `state/coord-1216-0410-review/fixed-review.md`、`voxt/voxt167-resample/report.json`。
+
+## 2026-12-15 d · Voxt-216 精度修复
+
+**Step 2 与相邻接缝：1 个内容洞已修；机械门全过；`#4` 未由作者目视，等协调复审。**
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 2 | 12 | 每个输出在自己的时间位置上，由相邻两个输入按距离重算；声音的速度和长度不变。 | 待复审（协调固定 23/24 的那个洞已补） | 0 / 0 |
+
+- 修复：手机视图的乘积行改为从同屏显示的 3 位小数权重算出 `0.0488 + 0.3024 = 0.3512 ≈ 0.35`；桌面保留 5 位小数 `0.04875 + 0.30250 = 0.35125 ≈ 0.35`。`MicrophoneToVoiceFrames.svelte` 新增 `resampleProductPhone`，只在该视口使用；未改已通过的 output 0／1、44,100 位置、48,000 对照或真实滤波器边界。
+- 审计：`voxt167-resample.mjs` 现在按视口要求乘积字符串，并从 DOM 解析同屏的权重行与乘积行，逐项验算 `p1 = w1×0.20`、`p2 = w2×0.40`、`sum = p1+p2`、结果约等于 `0.35`；负控把手机权重 `0.756` 改成 `0.757`，`product2` 断言捕获。12 cases、`fails=[]`。
+- 证据：build 137；transcript 双跑同 md5 `555e9be5b0f7f9f59eeffff3d89cb18e`、10 步 0 flag；mobile 三宽与 `STEP=2 LANG=zh` 均 no layout breaks；deep-check ok（10 steps）；zh-check ok／all clear；readability `STEP=2` 0 mechanical problem；`git diff --check` 通过。
+- 冷读：qwen3 30b 精确算出手机 `0.244×0.20=0.0488`、`0.756×0.40=0.3024` 并确认与乘积行一致（YES），桌面同样 YES；这是辅助复算，不是真实儿童。`#4 图自己说话` 未由作者目视，不记 24/24。真实儿童冷读、真实 Voxt／AVAudioConverter 未跑。
+- 上一轮 `c42f1a8f` 误把 output 0／caption 改动当成 Voxt-216；本轮已在新提交恢复到 `4da2aa78` 行为，只保留精度修复。更正记录见 `.bot/out/report.md` 的 21:32 节。

@@ -19641,3 +19641,22 @@ build 137、transcript 双跑同 md5、mobile／deep-check／zh-check／readabil
 现只画落在两个输入之间的 output 1，48,000 行改成“每个输出仍混合附近的数”，caption 改成“快慢和长短不变”，双语 deep 补“时间零点的输出为何不画”，公式与数值不动。
 build 137、transcript 双跑同 md5 `c3bd7d5b…`、mobile 三宽与 zh Step 2、deep-check、zh-check、readability 全过；12 例审计 + 负控通过，0 出界 0 重叠，controls ≤836。
 本模型无图像输入，`#4` 仍 unrun；真实儿童与真实滤波器未跑。下一单元取同书更老的开放 P1。
+
+**更正（21:32）**：上一节把 output 0／caption 的改动当成 Voxt-216，实际 finding 是手机 3 位权重与 5 位乘积不属于同一组数；上一节写的 `git diff --check` 也没有覆盖当时新增的 coldread 文本，`git show --check c42f1a8f` 报 3–15 行尾空格。那些无关改动已在新提交回退，下面只记真正的修复。
+
+### 2026-12-15 21:32 d · Voxt-216 精度修复（只改一处）
+
+- **起点与范围**：HEAD＝`c42f1a8f`，工作树干净。按 `.bot/memory/review.md:3018` 的 Voxt-216 原文：台上手机视图显示四舍五入权重 `0.244／0.756`，但乘积行仍用未舍入权重显示 `0.04875 + 0.30250 = 0.35125`，读者不能用可见数字复算。只修 Step 2 与相邻接缝；不扩其他步，不改 `45f1e550` 已通过的 output 0／1、44,100 位置、48,000 对照和真实滤波器边界。
+- **回退无关改动**：把上一提交改过的 `MicrophoneToVoiceFrames.svelte`、双语 deep 和 `transcript/voxt/microphone-to-voice-frames.md` 恢复到 `4da2aa78` 的行为；output 0、caption、48,000 行、aria 与 deep 文字都回到原样。没有改 git 历史，用新提交覆盖。
+- **精度修复**：新增 `resampleProductPhone`，只给手机视图用同屏显示的 3 位小数权重生成乘积行：`0.0488 + 0.3024 = 0.3512 ≈ 0.35`；桌面继续用 5 位小数：`0.04875 + 0.30250 = 0.35125 ≈ 0.35`。`resampleBlendPhone` 与 `resampleProductPhone` 现在来自同一组 `0.244／0.756`。
+- **审计加强**：`.bot/out/voxt167-resample.mjs` 删掉“乘积只要含 `0.04875 + 0.30250 = 0.35125` 就过”的通用断言，改为按视口要求各自的乘积行；再从 DOM 解析同屏的权重行与乘积行，逐项验算 `p1 = w1×0.20`、`p2 = w2×0.40`、`sum = p1+p2`、结果与混合行一致（手机容差 5e-5，桌面 5e-6）。负控把手机权重 `0.756` 改成 `0.757`，`product2` 断言捕获；几何负控仍把菱形改成三角形并捕获。12 cases、`fails=[]`；`report.json` 的 zh 390 终相已含 `0.244 × 0.20 + 0.756 × 0.40 ≈ 0.35` 与 `0.0488 + 0.3024 = 0.3512 ≈ 0.35`。
+- **硬门（dev 4342，BOOK=voxt）**：`npm run build` **137 页**；transcript 双跑同 md5 **`555e9be5b0f7f9f59eeffff3d89cb18e`**、10 步 0 flag；mobile 三宽与 `STEP=2 LANG=zh` 均 **no layout breaks at 360, 390, 430 px**；deep-check 3 **ok（10 steps）**；zh-check **ok／all clear**；readability `STEP=2` **0 mechanical problem**；`git diff --check` 通过。
+- **冷读（辅助复算，不作儿童验收）**：qwen3 30b 精确算出手机 `0.244×0.20=0.0488`、`0.756×0.40=0.3024`，并回答这两个结果就是乘积行等号前的两个数（YES）；桌面同样 YES。上一版 coldread 的 3–15 行尾空格已去掉。`#4 图自己说话` 未由作者目视，不记 24/24；真实儿童冷读、真实 Voxt／AVAudioConverter 未跑。
+- **评分卡**：已在本提交更新 `memory/scores/inside-voxt/microphone-to-voice-frames.md` 的 2026-12-15 节，记当前 Step 2 的 R1、0／0 洞、机械门证据和未跑的 `#4`／真实儿童检查；不把协调的 23/24 自行改成 24/24。
+- **本地看**：`http://localhost:4342/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=2`（本轮 dev server 收尾关闭）；代表图 `.bot/out/voxt216-shots/zh-390.png` 与审计图 `.bot/out/voxt167-resample/zh-390-direct-final.png`。
+- **未闭合／边界**：真实儿童冷读、真实模型与真实滤波器未跑；`#4` 待目视；协调复审仍可判 NO-GO。下一单元取同书更老的合格开放 P1（先核对 Voxt-04 的更大 draft／split／merge／Final 范围是否仍开放）；P2 放到新步之后，每轮最多两个。
+
+**本轮总结（≤5 行）**：按 review.md 的 Voxt-216 原文只修精度：手机乘积行改用同屏的 `0.244／0.756`，得 `0.0488 + 0.3024 = 0.3512 ≈ 0.35`；桌面保留 5 位精确链。
+上一提交误改的 output 0／caption／deep／aria 已恢复到 `4da2aa78`，git 历史不变；审计改成从 DOM 重算同屏权重与乘积，负控把 `0.756` 改 `0.757` 能被 `product2` 捕获。
+build 137、transcript 双跑同 md5 `555e9be5…`、mobile 三宽与 zh Step 2、deep-check、zh-check、readability 全过；评分卡已更新；coldread 尾空格已清。
+`#4` 与真实儿童冷读仍未跑，不写 24/24；下一单元取同书更老的开放 P1。

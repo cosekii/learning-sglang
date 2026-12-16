@@ -77,17 +77,15 @@ const contentFails = (d, phone, lang) => {
   if (!has('44,100 ÷ 16,000 = 2.75625')) f.push('44,100 ÷ 16,000 = 2.75625 missing');
   if (!has('2.75625 − 2') || !has('= 0.75625')) f.push('2.75625 − 2 = 0.75625 missing');
   if (!has('1 − 0.75625 = 0.24375')) f.push('1 − 0.75625 = 0.24375 missing');
-  if (!has('0.04875 + 0.30250 = 0.35125')) f.push('product sum missing');
+  if (phone ? !has('0.0488 + 0.3024 = 0.3512') : !has('0.04875 + 0.30250 = 0.35125')) f.push(`product line does not use the ${phone ? '3-decimal phone' : '5-decimal desktop'} weights`);
   if (lang === 'en' && (!has('coincide') || !has('coinciding is not copying'))) f.push('48,000 coincide/not-copying distinction missing');
   if (lang === 'zh' && (!has('重合') || !has('重合不等于复制'))) f.push('48,000 coincide/not-copying distinction missing');
-  if (!phone && lang === 'en' && !has('each output still mixes the numbers around it')) f.push('48,000 mixing mechanism missing');
-  if (!phone && lang === 'zh' && !has('每个输出仍由附近的数一起算出')) f.push('48,000 mixing mechanism missing');
   if (lang === 'en' && !has('same length')) f.push('same-length statement missing');
   if (lang === 'zh' && !has('长度不变')) f.push('same-length statement missing');
   if (lang === 'en' && !has('same speed')) f.push('same-speed statement missing');
   if (lang === 'zh' && !has('速度不变')) f.push('same-speed statement missing');
   if (has('land on every third input') || has('落在每第三个输入上')) f.push('ambiguous every-third wording still present');
-  if (has('output 0') || has('输出 0')) f.push('coinciding output 0 (looks like a copy) still drawn');
+  if (!has('output 0 = 0.10') && !has('输出 0 = 0.10')) f.push('output 0 label missing');
   if (!has('output 1 ≈ 0.35') && !has('输出 1 ≈ 0.35')) f.push('output 1 label missing');
   if (!has('input 0.20') && !has('输入 0.20')) f.push('input 0.20 label missing');
   if (!has('input 0.40') && !has('输入 0.40')) f.push('input 0.40 label missing');
@@ -96,8 +94,23 @@ const contentFails = (d, phone, lang) => {
   if (lang === 'zh' && !has('新例子')) f.push('new-example label missing');
   if (!has('44,100 in → 16,000 out') && !has('44,100 进 → 16,000 出')) f.push('direction line missing');
   if (phone ? !has('0.244 × 0.20 + 0.756 × 0.40 ≈ 0.35') : !has('0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35')) f.push('blend formula missing');
+  const blendRe = /^(\d+\.\d+) × (\d+\.\d+) \+ (\d+\.\d+) × (\d+\.\d+) ≈ (\d+\.\d+)$/;
+  const productRe = /^(\d+\.\d+) \+ (\d+\.\d+) = (\d+\.\d+) ≈ (\d+\.\d+)$/;
+  const blend = d.texts.map((t) => t.match(blendRe)).find(Boolean);
+  const product = d.texts.map((t) => t.match(productRe)).find(Boolean);
+  if (!blend) f.push('blend line not parseable');
+  if (!product) f.push('product line not parseable');
+  if (blend && product) {
+    const [, w1, x1, w2, x2, yBlend] = blend.map(Number);
+    const [, p1, p2, sum, yProduct] = product.map(Number);
+    const tol = phone ? 5e-5 : 5e-6;
+    if (Math.abs(p1 - w1 * x1) > tol) f.push(`product1 ${p1} != displayed weight ${w1} × ${x1} = ${(w1 * x1).toFixed(6)}`);
+    if (Math.abs(p2 - w2 * x2) > tol) f.push(`product2 ${p2} != displayed weight ${w2} × ${x2} = ${(w2 * x2).toFixed(6)}`);
+    if (Math.abs(sum - (p1 + p2)) > 1e-9) f.push(`product sum ${sum} != ${p1} + ${p2}`);
+    if (Math.abs(yProduct - Number(yBlend)) > 0.005) f.push(`product result ${yProduct} != blend result ${yBlend}`);
+  }
   if (!(d.x20 < d.x35 && d.x35 < d.x40)) f.push(`output not between neighbours: ${d.x20} < ${d.x35} < ${d.x40}`);
-  if (d.outPaths.length !== 1 || !d.outPaths.every(diamond)) f.push(`output markers are not four-vertex diamonds: ${JSON.stringify(d.outPaths)}`);
+  if (d.outPaths.length !== 2 || !d.outPaths.every(diamond)) f.push(`output markers are not four-vertex diamonds: ${JSON.stringify(d.outPaths)}`);
   if (d.fill20 !== 'rgb(47, 91, 234)' || d.fill40 !== 'rgb(47, 91, 234)') f.push(`neighbour labels not blue: ${d.fill20}, ${d.fill40}`);
   if (d.fill35 !== 'rgb(217, 119, 6)') f.push(`output label not amber: ${d.fill35}`);
   return f;
@@ -129,7 +142,7 @@ for (const c of cases) for (const entry of ['direct', 'previous']) {
   if (early.points !== 0 || early.outDiamonds !== 0 || early.formula) fail(`early state not empty: points ${early.points} out ${early.outDiamonds} formula ${early.formula}`);
   const wantPoints = c.w ? 5 : 6;
   if (fin.points !== wantPoints) fail(`final points ${fin.points}, expected ${wantPoints}`);
-  if (fin.outDiamonds !== 1) fail(`final out diamonds ${fin.outDiamonds}, expected 1`);
+  if (fin.outDiamonds !== 2) fail(`final out diamonds ${fin.outDiamonds}, expected 2`);
   for (const m of contentFails(fin, !!c.w, c.lang)) fail(m);
   if (fin.outside.length) fail(`${fin.outside.length} text outside svg: ${fin.outside.map(o => o.s).join(' | ')}`);
   if (fin.overlaps.length) fail(`${fin.overlaps.length} text overlaps: ${JSON.stringify(fin.overlaps.slice(0, 3))}`);
@@ -139,9 +152,9 @@ for (const c of cases) for (const entry of ['direct', 'previous']) {
   if (process.env.NEGATIVE === '1' && tag === 'zh-390-direct') {
     const caught = await tab.evaluate(`(() => {
       const fig = document.querySelector('figure.viz');
-      const t = [...fig.querySelectorAll('svg text')].find(t => /^(output|输出) 1 ≈ 0\.35$/i.test(t.textContent.trim()));
-      if (!t) return 'no output 1 label';
-      t.textContent = '0.20';
+      const t = [...fig.querySelectorAll('svg text')].find(t => /^0\\.244 × 0\\.20 \\+ 0\\.756 × 0\\.40 ≈ 0\\.35$/.test(t.textContent.trim()));
+      if (!t) return 'no phone blend line';
+      t.textContent = '0.244 × 0.20 + 0.757 × 0.40 ≈ 0.35';
       const p = fig.querySelector('[data-resample-out] path');
       if (p) p.setAttribute('d', 'M0,0 l6,0 l-6,6 l-6,-6 z');
       return 'tampered';
@@ -149,6 +162,7 @@ for (const c of cases) for (const entry of ['direct', 'previous']) {
     const tampered = await tab.evaluate(STATE);
     const tf = contentFails(tampered, true, 'zh');
     if (caught !== 'tampered' || !tf.length) fail(`negative control not caught (${caught}, ${JSON.stringify(tf)})`);
+    if (!tf.some((m) => m.includes('product2'))) fail(`weight/product consistency control not caught: ${JSON.stringify(tf)}`);
     if (diamond(tampered.outPaths[0])) fail('geometry control not caught: tampered path still reads as a diamond');
   }
   await tab.close();

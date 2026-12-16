@@ -1,18 +1,9 @@
-1) The mic's numbers are used to create new numbers at 16,000 per second by resampling, keeping the same speed and duration.
+Voxt-216 precision cold read (phone vs desktop visible arithmetic)
 
-2) - 44,100-a-second mic  
-   - 16,000 numbers a second  
-   - RESAMPLED: NEW NUMBERS AT 16,000 A SECOND  
-   - resample = put output numbers at their own times, using the mic numbers near them · same speed, same length  
-   - 44,100 ÷ 16,000 = 2.75625 inputs per output  
-   - 2.75625 − 2 (input before) = 0.75625  
-   - 1 − 0.75625 = 0.24375  
-   - 0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35  
-   - 0.04875 + 0.30250 = 0.35125 ≈ 0.35  
-   - 2.75625 is not whole: output between inputs  
-   - 48,000 ÷ 16,000 = 3: output times coincide with every third input time  
-   - coinciding is not copying: each output still mixes the numbers around it  
-   - _footnote:_ A straight-line blend is drawn; the converter uses its own filter (AVAudioQuality.medium).  
-   - _footnote:_ 44,100 and 48,000 are example device rates; the input reports its own.
+1) $ 0.244 \times 0.20 = 0.0488 $
+2) $ 0.756 \times 0.40 = 0.3024 $
+3) YES
 
-3) NONE
+4) $ 0.24375 \times 0.20 = 0.04875 $
+5) $ 0.75625 \times 0.40 = 0.30250 $
+6) YES
