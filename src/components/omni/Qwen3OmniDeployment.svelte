@@ -59,6 +59,7 @@
     QWEN_POOL_FULL_EXAMPLE_INPUT_FRAMES,
     QWEN_WARMUP_AUDIO_SECONDS,
     QWEN_WARMUP_MAX_NEW_TOKENS,
+    QWEN_BENCH_REPEATS,
     QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS,
     QWEN_VIDEO_TEST_CARD_GB,
     QWEN_VIDEO_TEST_THINKER_PARAMS_B,
@@ -124,8 +125,8 @@
     caption: 'Launch the replica2 config, then finish two warmups in order. A/B starts after readiness and records client time and listener stalls.',
     captionZh: '先启动 replica2 配置，再依次跑完两个预热请求。readiness 通过后，A/B 分别记录客户端耗时和听者卡顿。',
   }, {
-    caption: `Cap context at ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}, then require BF16/FP8 memory checks and readiness. Compare precision at c=8 only after both pass.`,
-    captionZh: `先把 context 降到 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}，BF16 和 FP8 分别查显存和 readiness。都通过后，再只比 c=8 的精度。`,
+    caption: `Plan both checkpoints' checks, then fill ${QWEN_BENCH_REPEATS} NOT-RUN templates per arm. Empty real records cannot choose a winner.`,
+    captionZh: `先列两种 checkpoint 的检查，再各填 ${QWEN_BENCH_REPEATS} 份未运行记录模板。真实记录为空，不能选赢家。`,
   }];
   let step = $state(0);
   $effect(() => {
@@ -289,8 +290,11 @@
     { label: '5 of 5 · evidence', labelZh: '5/5 · 证据', steps: 'Steps 9–10', stepsZh: '第 9–10 步', detail: 'readiness · A/B records', detailZh: 'readiness · A/B 记录' },
   ];
 
+  const precisionRequestIds = Array.from({ length: QWEN_PLACEMENT_CONCURRENCY }, (_, index) => `R${index}`);
+  const precisionRequestRange = `${precisionRequestIds[0]}…${precisionRequestIds[precisionRequestIds.length - 1]}`;
+
   // Each scene builds its own objects and numbers, then holds the finished state.
-  const PHASE_COUNTS = [7, 5, 6, 3, 5, 4, 3, 8, 8, 7];
+  const PHASE_COUNTS = [7, 5, 6, 3, 5, 4, 3, 8, 8, 8];
   const PHASE_MS = 1100, REST_MS = 2500;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -956,53 +960,138 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Readiness skips larger inputs and batches.', 'readiness 可能没有预热更大的输入和 batch。') : t('Readiness can leave video, large batches and other input sizes unwarmed.', 'readiness 可能没有预热视频、大 batch 和其他输入大小。')}</text>
         {/if}
       {:else if step === 9}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · EVIDENCE · PRECISION A/B' : '5 of 5 · EVIDENCE · FIRST A/B CHANGES PRECISION ONLY', phone ? '5/5 · 证据 · 只比精度' : '5/5 · 证据 · 首轮 A/B 只改精度')}</text>
-        <text x={phone ? 15 : 20} y="49" class="tag">{t('blue = fixed for this A/B · orange = evidence to collect', '蓝 = 本次 A/B 固定 · 橙 = 要收集的证据')}</text>
-        <text x={phone ? 15 : 20} y={phone ? 68 : 72} class="tag strong">{phone ? t(`c=8 · context cap=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · earlier first audio`, `c=8 · context 上限=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · 首音更早`) : t(`EXAMPLE: c = 8 spoken requests · context cap = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · earlier first audio`, `算例：c = 8 路语音请求 · context 上限 = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · 首音更早`)}</text>
-        {#each [
-          { label: 'FIXED ROUTE', labelZh: '固定路线', a: 'modalities=["text", "audio"]', aZh: 'modalities=["text", "audio"]', b: 'default speech graph · text + sound', bZh: '默认语音图 · 文字 + 声音', evidence: false },
-          { label: 'FIXED PLACEMENT', labelZh: '固定摆卡', a: 'GPU 0: encoders + thinker + code2wav', aZh: 'GPU 0：encoders + thinker + code2wav', b: 'GPU 1: talker · TP1 = one thinker process', bZh: 'GPU 1：talker · TP1 = 一个 thinker 进程', evidence: false },
-          { label: 'BF16 FIT + LIMITS', labelZh: 'BF16 账目 + 上限', a: `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)}−${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)}=${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB`, aZh: `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)}−${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)}=${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB`, b: phone ? `${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB free · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} · both: fit+HTTP 200` : `${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB free · 32 − 8 = ${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} headroom · both: fit + HTTP 200 first`, bZh: phone ? `空余 ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} · 两者先查显存+HTTP 200` : `空余 ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB · 32 − 8 = ${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} 个请求余量 · 两者先查显存 + HTTP 200`, evidence: false },
-          { label: 'A/B · PRECISION', labelZh: 'A/B · 精度', a: 'A BF16 ↔ B native FP8 checkpoint · same 8 requests', aZh: 'A：BF16 ↔ B：原生 FP8 checkpoint · 同样 8 路请求', b: 'same cards · 5 repeats = 5 runs / choice', bZh: '同样摆卡 · 重复 5 次 = 每种选择 5 次', evidence: true },
-          { label: 'FIRST AUDIO', labelZh: '首音记录', a: 'median = middle wait · p90 from Step 3', aZh: '中位数 = 正中间的等待 · p90 见第 3 步', b: 'two summaries of the same first-audio waits', bZh: '两个数总结同一批首音等待', evidence: true },
-          { label: 'OTHER RECORDS', labelZh: '其他记录', a: 'total time · stalls · failures · memory · raw results', aZh: '总耗时 · 卡顿 · 失败 · 显存 · 原始结果', b: 'quality checks run separately · Ch. 8 Step 8', bZh: '质量检查另做 · 第 8 章第 8 步', evidence: true },
-        ] as row, i}
-          {@const y = phone ? 95 : 105 + i * 62}
-          {#if !phone || phase === i}
-          <g data-precision-row={i} opacity={phone ? 1 : phase >= i ? 1 : 0.12} style="transition: opacity 450ms">
-            <rect x={phone ? 5 : 20} {y} width={phone ? 290 : 680} height={phone ? 88 : 52} rx="8" fill={row.evidence ? 'var(--gen-soft)' : 'var(--accent-soft)'} fill-opacity="0.25" stroke={row.evidence ? 'var(--gen)' : 'var(--accent)'} />
-            <text x={phone ? 29 : 34} y={y + (phone ? 24 : 22)} class="tag strong" fill={row.evidence ? 'var(--gen)' : 'var(--accent)'}>{t(row.label, row.labelZh)}</text>
-            <text x={phone ? 29 : 170} y={y + (phone ? 49 : 22)} class="tag strong">{t(row.a, row.aZh)}</text>
-            <text x={phone ? 29 : 170} y={y + (phone ? 73 : 42)} class="tag">{t(row.b, row.bZh)}</text>
+        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '5/5 · EVIDENCE · NOT-RUN RECORDS' : '5 of 5 · EVIDENCE · CHECKS AND NOT-RUN RECORDS', phone ? '5/5 · 证据 · 未运行记录' : '5/5 · 证据 · 检查与未运行记录')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 44 : 49} class="tag strong">{phone ? t('RECORD TEMPLATES · real runs = 0', '记录模板 · 实际运行 = 0') : t('RECORD TEMPLATES · no real server or benchmark · real runs = 0', '记录模板 · 没有真跑服务器或 benchmark · 实际运行 = 0')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 62 : 72} class="tag">{t('blue outline = record changing now', '蓝框 = 现在正在变化的记录')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 74 : 92} class="tag strong">{phone ? t(`NEW EXAMPLE · ${precisionRequestRange} · cap=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · c=${QWEN_PLACEMENT_CONCURRENCY}`, `新算例 · ${precisionRequestRange} · 上限=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · c=${QWEN_PLACEMENT_CONCURRENCY}`) : t(`NEW EXAMPLE · same ${precisionRequestRange} · context cap = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · c = ${QWEN_PLACEMENT_CONCURRENCY}`, `新算例 · 同样 ${precisionRequestRange} · context 上限 = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · c = ${QWEN_PLACEMENT_CONCURRENCY}`)}</text>
+        {#if phone && phase < 7}
+          {@const card = [
+            { title: 'SHARED CONFIG', titleZh: '同一配置', lines: [
+              ['A BF16 ↔ B native FP8', 'A BF16 ↔ B native FP8'],
+              [`same ${precisionRequestRange} · two GPUs · TP1`, `同样 ${precisionRequestRange} · 两张 GPU · TP1`],
+              ['default speech · text + audio', '默认语音 · 文字 + 声音'],
+              [`context cap = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`, `context 上限 = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`],
+              ['only the checkpoint changes', '只有 checkpoint 不同'],
+            ] },
+            { title: '1 · A FIT STATE', titleZh: '1 · A 显存状态', lines: [
+              ['A BF16', 'A BF16'],
+              [`${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)} − ${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)}`, `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)} − ${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)}`],
+              [`= ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} ≤ ${QWEN_VIDEO_TEST_CARD_GB} GB · paper`, `= ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} ≤ ${QWEN_VIDEO_TEST_CARD_GB} GB · 纸面`],
+              [`free: ${QWEN_VIDEO_TEST_CARD_GB} − ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} = ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB`, `空余：${QWEN_VIDEO_TEST_CARD_GB} − ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} = ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB`],
+              ['runtime fit: NOT RUN', '实际显存检查：NOT RUN'],
+            ] },
+            { title: '2 · B FIT STATE', titleZh: '2 · B 显存状态', lines: [
+              ['B native FP8', 'B native FP8'],
+              ["resolve this checkpoint's own total", '解析这个 checkpoint 自己的总账'],
+              ['total: UNKNOWN · do not copy A', '总账：UNKNOWN · 不能照抄 A'],
+              ['runtime fit: NOT RUN', '实际显存检查：NOT RUN'],
+              ['A cannot prove B fits', 'A 不能证明 B 装得下'],
+            ] },
+            { title: '3 · A READINESS STATE', titleZh: '3 · A 就绪状态', lines: [
+              ['A BF16', 'A BF16'],
+              ['same small request as Step 9', '用第 9 步的同一个小请求'],
+              ['readiness: NOT RUN', 'readiness：NOT RUN'],
+              ['HTTP response: —', 'HTTP 响应：—'],
+              ['need a real HTTP 200 before timing', '计时前需要真实 HTTP 200'],
+            ] },
+            { title: '4 · B READINESS STATE', titleZh: '4 · B 就绪状态', lines: [
+              ['B native FP8', 'B native FP8'],
+              ['same small request as Step 9', '用第 9 步的同一个小请求'],
+              ['readiness: NOT RUN', 'readiness：NOT RUN'],
+              ['HTTP response: —', 'HTTP 响应：—'],
+              ['real A/B stays blocked', '真实 A/B 仍不能开始'],
+            ] },
+            { title: '5 · A RECORD TEMPLATE', titleZh: '5 · A 记录模板', lines: [
+              ['A BF16 · run 1 of 5 · NOT RUN', 'A BF16 · 第 1/5 次 · NOT RUN'],
+              [`input: ${precisionRequestRange} · 5 = Step 9 repeats`, `输入：${precisionRequestRange} · 5 = 第 9 步重复数`],
+              ['audio_ttfp_s=[] · successful/total=—', 'audio_ttfp_s=[] · 成功数/总数=—'],
+              ['valid = success + not null/∞ · failed=∞', '有效 = 成功 + 非 null/∞ · 失败=∞'],
+              ['skip not_exercised · median/p90=EMPTY', '排除 not_exercised · 中位数/p90=EMPTY'],
+            ] },
+            { title: '6 · B RECORD TEMPLATE', titleZh: '6 · B 记录模板', lines: [
+              ['B native FP8 · run 1 of 5 · NOT RUN', 'B native FP8 · 第 1/5 次 · NOT RUN'],
+              [`input: ${precisionRequestRange} · 5 = Step 9 repeats`, `输入：${precisionRequestRange} · 5 = 第 9 步重复数`],
+              ['audio_ttfp_s=[] · successful/total=—', 'audio_ttfp_s=[] · 成功数/总数=—'],
+              ['valid = success + not null/∞ · failed=∞', '有效 = 成功 + 非 null/∞ · 失败=∞'],
+              ['skip not_exercised · median/p90=EMPTY', '排除 not_exercised · 中位数/p90=EMPTY'],
+            ] },
+          ][phase]}
+          <g data-phone-practice-card={phase} data-fit-check={phase === 1 ? 'A' : phase === 2 ? 'B' : null} data-readiness-check={phase === 3 ? 'A' : phase === 4 ? 'B' : null} data-run-record={phase === 5 ? 'A' : phase === 6 ? 'B' : null} data-state={phase === 0 ? 'config' : phase <= 2 ? 'not-run-fit' : phase <= 4 ? 'not-run-readiness' : 'not-run-record'}>
+            <rect x="10" y="92" width="280" height="122" rx="10" fill="var(--accent-soft)" fill-opacity="0.25" stroke="var(--accent)" />
+            <text x="24" y="110" class="rowlabel">{t(card.title, card.titleZh)}</text>
+            {#each card.lines as line, i}
+              <text x="24" y={130 + i * 17} class={i === 0 || i === 2 ? 'tag strong' : 'tag'}>{t(line[0], line[1])}</text>
+            {/each}
           </g>
-          {/if}
-        {/each}
-        {#if phone && phase === 6}
+        {:else if phone}
           <g data-phone-final-map>
-            <text x="15" y="84" class="tag strong" fill="var(--accent)">{t('FIXED ROUTE · modalities=["text","audio"]', '固定路线 · modalities=["text","audio"]')}</text>
-            <text x="15" y="97" class="tag" fill="var(--accent)">GPU 0: encoders + thinker + code2wav</text>
-            <text x="15" y="110" class="tag" fill="var(--accent)">{t('GPU 1: talker · TP1 = one thinker process', 'GPU 1：talker · TP1 = 一个 thinker 进程')}</text>
-            <text x="15" y="123" class="tag strong" fill="var(--accent)">{t(`BF16: ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB · free ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB`, `BF16：${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} GB · 空余 ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB`)}</text>
-            <text x="15" y="136" class="tag" fill="var(--accent)">{t(`both: fit + HTTP 200 · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} headroom`, `两者：显存 + HTTP 200 · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} 余量`)}</text>
-            <text x="15" y="149" class="tag strong" fill="var(--gen)">{t('A BF16 ↔ B native FP8 · 8 requests · 5 runs each', 'A：BF16 ↔ B：原生 FP8 · 8 路请求 · 各 5 次')}</text>
-            <text x="15" y="162" class="tag" fill="var(--gen)">{t('FIRST AUDIO: median + p90 · quality checks separate', '首音：中位数 + p90 · 质量检查另做')}</text>
-            <text x="15" y="175" class="tag" fill="var(--gen)">{t('OTHER: total · stalls · failures · memory · raw', '其他：总耗时 · 卡顿 · 失败 · 显存 · 原始结果')}</text>
-            <text x="15" y="188" class="tag strong">{t('compare all records → BF16 or FP8 · no winner yet', '比较所有记录 → BF16 或 FP8 · 还没有实测优胜者')}</text>
-            <text x="15" y="201" class="tag">{t('queued audio = unread sound in the API process', 'queued audio = API 进程里等客户端读取的声音')}</text>
-            <text x="15" y="214" class="tag strong">{t('client ← queued audio · reader too slow?', 'client ← queued audio · 客户端读得太慢会怎样？')}</text>
+            <rect x="8" y="82" width="284" height="158" rx="9" fill="var(--accent-soft)" fill-opacity="0.25" stroke="var(--accent)" />
+            <text x="15" y="88" class="tag strong">{t(`default speech · 2 GPUs · TP1 · cap=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`, `默认语音 · 两张 GPU · TP1 · 上限=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`)}</text>
+            <text data-fit-check="A" data-state="not-run" x="15" y="100" class="tag">{t(`A BF16 · paper ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} · fit NOT RUN`, `A BF16 · 纸面 ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} · 显存 NOT RUN`)}</text>
+            <text data-fit-check="B" data-state="not-run" x="15" y="112" class="tag">{t('B native FP8 · total UNKNOWN · fit NOT RUN', 'B native FP8 · 总账 UNKNOWN · 显存 NOT RUN')}</text>
+            <text x="15" y="124" class="tag">{t('A/B readiness: NOT RUN · HTTP result: —', 'A/B readiness：NOT RUN · HTTP 结果：—')}</text>
+            <text data-run-record="A" data-state="not-run" x="15" y="136" class="tag">{t(`A: ${QWEN_BENCH_REPEATS} templates · NOT RUN`, `A：${QWEN_BENCH_REPEATS} 份模板 · NOT RUN`)}</text>
+            <text data-run-record="B" data-state="not-run" x="15" y="148" class="tag">{t(`B: ${QWEN_BENCH_REPEATS} templates · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} · NOT RUN`, `B：${QWEN_BENCH_REPEATS} 份模板 · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} · NOT RUN`)}</text>
+            <text x="15" y="160" class="tag strong">{t(`same ${precisionRequestRange} · only precision changes`, `同样 ${precisionRequestRange} · 只有精度不同`)}</text>
+            <text x="15" y="172" class="tag">{t('skip not_exercised · successful/total=—', '排除 not_exercised · 成功数/总数=—')}</text>
+            <text x="15" y="184" class="tag">{t('valid samples=0 · failed=∞ · p90=EMPTY', '有效样本=0 · 失败=∞ · p90=EMPTY')}</text>
+            <text x="15" y="196" class="tag">{t('total/stalls/memory/raw=— · quality separate', '总耗时/卡顿/显存/原始结果=— · 质量另测')}</text>
+            <text x="15" y="208" class="tag strong">{t('no real records → no measured winner', '没有真实记录 → 没有实测赢家')}</text>
+            <text x="15" y="220" class="tag">{t('queued audio = unread sound in the API process', 'queued audio = API 进程里等客户端读取的声音')}</text>
+            <text x="15" y="232" class="tag strong">{t('client ← queued audio · reader too slow?', 'client ← queued audio · 客户端读得太慢会怎样？')}</text>
           </g>
+        {:else}
+          {#each [
+            { name: 'A', checkpoint: 'BF16', fitPhase: 1, readyPhase: 3, recordPhase: 5, fitNote: `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)} − ${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)} = ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)}`, fitNoteZh: `${QWEN_VIDEO_TEST_CURRENT_WITHOUT_TALKER_GB.toFixed(6)} − ${QWEN_VIDEO_TEST_KV_REDUCTION_GB.toFixed(6)} = ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)}`, fitDetail: `${QWEN_VIDEO_TEST_CARD_GB} − ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} = ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB · paper only`, fitDetailZh: `${QWEN_VIDEO_TEST_CARD_GB} − ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} = ${QWEN_VIDEO_TEST_FIXED_FREE_GB.toFixed(6)} GB · 仅纸面` },
+            { name: 'B', checkpoint: 'native FP8', fitPhase: 2, readyPhase: 4, recordPhase: 6, fitNote: "total: UNKNOWN · resolve B's own total", fitNoteZh: '总账：UNKNOWN · 解析 B 自己的总账', fitDetail: 'do not infer it from A', fitDetailZh: '不能由 A 推出' },
+          ] as arm, i}
+            {@const fitDone = phase >= arm.fitPhase}
+            {@const readyDone = phase >= arm.readyPhase}
+            {@const recordOpened = phase >= arm.recordPhase}
+            <g data-practice-arm={arm.name}>
+              <rect x={20 + i * 360} y="112" width="320" height="396" rx="11" fill="var(--bg)" stroke="var(--line)" />
+              <text x={36 + i * 360} y="138" class="rowlabel">{arm.name} · {arm.checkpoint}</text>
+              <text x={36 + i * 360} y="160" class="tag">{t('default speech · text+audio · 2 GPUs · TP1', '默认语音 · 文字+声音 · 两张 GPU · TP1')}</text>
+              <g data-fit-check={arm.name} data-state={fitDone ? 'not-run' : 'waiting'}>
+                <rect x={32 + i * 360} y="176" width="296" height="76" rx="8" fill={phase === arm.fitPhase ? 'var(--accent-soft)' : 'var(--bg)'} fill-opacity={phase === arm.fitPhase ? '0.25' : '1'} stroke={phase === arm.fitPhase ? 'var(--accent)' : 'var(--line)'} />
+                <text x={46 + i * 360} y="199" class="tag strong">{fitDone ? t('runtime fit: NOT RUN', '实际显存检查：NOT RUN') : t('fit state: waiting', '显存状态：等待')}</text>
+                <text x={46 + i * 360} y="220" class="tag">{t(arm.fitNote, arm.fitNoteZh)}</text>
+                <text x={46 + i * 360} y="240" class="tag">{t(arm.fitDetail, arm.fitDetailZh)}</text>
+              </g>
+              <g data-readiness-check={arm.name} data-state={readyDone ? 'not-run' : 'waiting'}>
+                <rect x={32 + i * 360} y="264" width="296" height="66" rx="8" fill={phase === arm.readyPhase ? 'var(--accent-soft)' : 'var(--bg)'} fill-opacity={phase === arm.readyPhase ? '0.25' : '1'} stroke={phase === arm.readyPhase ? 'var(--accent)' : 'var(--line)'} />
+                <text x={46 + i * 360} y="288" class="tag strong">{readyDone ? t('readiness: NOT RUN · HTTP response: —', 'readiness：NOT RUN · HTTP 响应：—') : t('readiness: waiting', 'readiness：等待')}</text>
+                <text x={46 + i * 360} y="314" class="tag">{t('real HTTP 200 required · Step 9 request', '需要真实 HTTP 200 · 第 9 步请求')}</text>
+              </g>
+              <g data-run-record={arm.name} data-state={recordOpened ? 'not-run' : 'waiting'}>
+                <rect x={32 + i * 360} y="342" width="296" height="150" rx="8" fill={phase === arm.recordPhase ? 'var(--accent-soft)' : 'var(--bg)'} fill-opacity={phase === arm.recordPhase ? '0.25' : '1'} stroke={phase === arm.recordPhase ? 'var(--accent)' : 'var(--line)'} />
+                <text x={46 + i * 360} y="360" class="tag strong">{recordOpened ? t(`run 1/${QWEN_BENCH_REPEATS} · Step 9 repeats · NOT RUN`, `第 1/${QWEN_BENCH_REPEATS} 次 · 第 9 步重复数 · NOT RUN`) : t('run records: waiting', '运行记录：等待')}</text>
+                {#if recordOpened}
+                  <text x={46 + i * 360} y="380" class="tag">{t(`input: ${precisionRequestRange} · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} headroom`, `输入：${precisionRequestRange} · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} 余量`)}</text>
+                  <text x={46 + i * 360} y="400" class="tag">audio_ttfp_s=[] · total_s/stalls=—</text>
+                  <text x={46 + i * 360} y="420" class="tag">{t('memory/raw=— · successful/total=—', '显存/原始结果=— · 成功数/总数=—')}</text>
+                  <text x={46 + i * 360} y="440" class="tag">{t('valid = success + not null/∞ · samples=0', '有效 = 成功 + 非 null/∞ · 样本=0')}</text>
+                  <text x={46 + i * 360} y="460" class="tag">{t('skip not_exercised · failed=∞', '排除 not_exercised · 失败=∞')}</text>
+                  <text x={46 + i * 360} y="480" class="tag">{t('empty valid set → median/p90=EMPTY', '有效集合为空 → 中位数/p90=EMPTY')}</text>
+                {/if}
+              </g>
+            </g>
+          {/each}
+          <text data-practice-gate x={W / 2} y="535" text-anchor="middle" class="tag strong">{phase === 0 ? t('start: same config, both checks waiting', '开始：同一配置，两边都等检查') : phase === 1 ? t('A paper arithmetic saved · runtime fit NOT RUN', '记下 A 纸面算式 · 实际显存 NOT RUN') : phase === 2 ? t('B total UNKNOWN · both runtime fit NOT RUN', 'B 总账 UNKNOWN · 两边实际显存都 NOT RUN') : phase === 3 ? t('A readiness NOT RUN · B waiting', 'A readiness NOT RUN · B 等待') : phase === 4 ? t('both readiness NOT RUN · real A/B blocked', '两边 readiness NOT RUN · 真实 A/B 不能开始') : phase === 5 ? t('A record template created · B waiting', 'A 记录模板已建立 · B 等待') : phase === 6 ? t('both record templates created · real runs = 0', '两边记录模板已建立 · 实际运行 = 0') : t('empty real records → no measured winner', '真实记录为空 → 没有实测赢家')}</text>
+          {#if phase >= 7}
+            <g data-phone-decision>
+              <rect x="100" y="546" width="520" height="52" rx="8" fill="var(--accent-soft)" fill-opacity="0.25" stroke="var(--accent)" />
+              <text x={W / 2} y="566" text-anchor="middle" class="tag">{t('real A/B: BLOCKED until fit + HTTP 200 on both arms', '真实 A/B：两边显存和 HTTP 200 都通过前不能开始')}</text>
+              <text x={W / 2} y="588" text-anchor="middle" class="tag strong">{t('empty real records → no winner · quality checks run separately', '真实记录为空 → 没有赢家 · 质量检查另做')}</text>
+            </g>
+          {/if}
+          <text x={W / 2} y="615" text-anchor="middle" class="tag">{t('queued audio = sound waiting in the API process for the client to read', 'queued audio = API 进程里等客户端读取的声音')}</text>
+          <text x={W / 2} y="638" text-anchor="middle" class="tag strong">{t('client ← queued audio (API process) · What happens when the client reads too slowly?', 'client ← queued audio (API process) · 客户端读得太慢会怎样？')}</text>
         {/if}
         {#if !phone}
-          <g data-phone-decision opacity={phase >= 6 ? 1 : 0.12} style="transition: opacity 450ms">
-            <text x={W / 2} y="498" text-anchor="middle" class="rowlabel">{t('DECISION RULE', '决策规则')}</text>
-            <text x={W / 2} y="522" text-anchor="middle" class="tag">{t('compare records → keep BF16 or switch to FP8', '比较所有记录 → 保留 BF16 或改用 FP8')}</text>
-            <text x={W / 2} y="546" text-anchor="middle" class="tag">{t('no measured winner yet · retest after any other change', '还没有实测优胜者 · 其他改动要另测')}</text>
-            <text x={W / 2} y="590" text-anchor="middle" class="tag">{t('queued audio = sound waiting in the API process for the client to read', 'queued audio = API 进程里等客户端读取的声音')}</text>
-            <text x={W / 2} y="615" text-anchor="middle" class="tag strong">{t('client ← queued audio (API process) · What happens when the client reads too slowly?', 'client ← queued audio (API process) · 客户端读得太慢会怎样？')}</text>
-          </g>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('BF16 is the default start; INT4 needs separate memory and quality evidence.', '先用默认 BF16；INT4 另需显存和质量证据。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Templates document required evidence; no fit check, HTTP request or benchmark ran.', '模板只列出要收集的证据；显存检查、HTTP 请求和 benchmark 都没运行。')}</text>
         {/if}
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('BF16 starts · INT4 needs separate evidence', '先比 BF16/FP8 · INT4 另需证据') : t('BF16 is the default start; INT4 needs separate memory and quality evidence.', '先用默认 BF16；INT4 另需显存和质量证据。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Steps 3 + 5 · local fit, readiness and A/B required', '第 3、5 步 · 仍需本地显存、readiness 和 A/B') : t('Constructed plan from Steps 3 and 5; local fit, readiness and A/B required.', '由第 3、5 步构造的方案，仍需本地显存检查、readiness 和 A/B。')}</text>
       {/if}
       {#if PHASE_COUNTS[step] > 0}
         <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={step === 0 ? 6 : 4} label="loops" />

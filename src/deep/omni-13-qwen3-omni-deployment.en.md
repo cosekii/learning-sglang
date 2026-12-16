@@ -443,22 +443,21 @@ The benchmark client records request wall time (`benchmarks/metrics/performance.
 
 ### Next
 
-The final step applies this method to one eight-request BF16/FP8 comparison.
+The final step starts a new constructed default-speech example on two GPUs with TP1, then applies this method to one eight-request BF16/FP8 comparison.
 
 ## Step 10 · Fit both checkpoints, then change precision only
 
-> **In one line:** Cap context at 32,768 and require each checkpoint to pass its memory check and readiness before the eight-request BF16/FP8 comparison.
+> **In one line:** Plan both checkpoints' checks and fill explicit NOT-RUN A/B record templates; empty real records cannot choose a winner.
 
 ### On the stage
 
-- The goal is `c = 8`, meaning eight spoken requests running together, with earlier first audio. The fixed route requests text and audio from the default speech graph. The top line fixes the context cap at 32,768.
-- The fixed placement keeps input encoders, thinker and code2wav on GPU 0 and the talker on GPU 1. `TP1 = one thinker process` means the thinker is not split across GPUs. This two-GPU starting hypothesis is motivated by Step 3's different H200/TP2 experiment.
-- The BF16 fit row reuses Step 5's arithmetic: `80.891456 − 3.145728 = 77.745728 GB`, leaving 2.254272 GB free in the constructed lower bound. The same row leaves `32 − 8 = 24` requests of talker-cap headroom.
-- Before timing, both A and B must pass their own fit check and readiness HTTP 200. These are required gates on the plan, not results already measured.
-- Only after those gates does the A/B change the precision used to store weights, using Step 6's BF16 and FP8 labels. Both choices use the same cards and the same eight requests. Five repeats make five runs per choice. INT4 needs separate memory and quality evidence and is not part of this A/B.
-- The first-audio record keeps two summaries of the same waits. The median is the middle wait, and p90 uses Step 3's definition. For an odd number of results, the median is the middle value; for an even number, it is the mean of the two middle values. The off-stage procedure below calculates p90 because the shipped summary does not provide it.
-- The other records are total time, playback stalls, failures, memory and raw per-run results. Output-quality checks run separately, following Ch. 8 Step 8; they sit outside generate-only.
-- The decision rule compares all records before keeping BF16 or switching to FP8. Any later change needs another comparison. No local model run has produced a measured winner. The closing line defines `queued audio` as sound waiting in the API process for the client to read, then asks what happens when that reader is too slow.
+- This is a **new constructed default-speech example** on two GPUs with TP1. Step 9 used replica2 on three GPUs; only its comparison method carries over. The new example keeps request IDs `R0…R7`, the 32,768-token context cap and `c = 8` fixed. Choice A uses BF16, and choice B uses the native FP8 checkpoint. Only the checkpoint changes. `TP1 = one thinker process` means the thinker is not split across GPUs.
+- A blue outline marks the record changing in the current phase. The top line keeps `real runs = 0` visible throughout. No checkmark claims that an unrun check succeeded.
+- A's fit record keeps Step 5's full paper arithmetic: `80.891456 − 3.145728 = 77.745728`, then `80 − 77.745728 = 2.254272 GB`. Its runtime fit state is `NOT RUN`. B's total is `UNKNOWN`, so its runtime fit state is also `NOT RUN`; A cannot prove that B fits.
+- The readiness records then change in the same order. A and B each need a real HTTP 200 from Step 9's small request before timing. Both show `readiness: NOT RUN` and `HTTP response: —`, so the real A/B stays blocked.
+- A and B then each receive a concrete record template for `run 1/5`, where five comes from Step 9's repeat count. The input is `R0…R7`, the operation differs only by checkpoint, and the status is `NOT RUN`. The output fields exist as empty values: `audio_ttfp_s=[]`, `total_s=—`, `stalls=—`, `memory=—`, `raw=—`, and `successful/total=—`. Runs 2–5 use the same template.
+- The template classifies missing evidence. `not_exercised` is excluded. A failed real request stays in the total and keeps `∞` in its raw first-audio field. The percentile input uses successful, non-null, finite first-audio values. An empty finite set gives `median/p90=EMPTY`, not zero and not a winner. Output-quality checks run separately, following Ch. 8 Step 8.
+- The records also show `32 − 8 = 24` requests of talker-cap headroom. This is configuration room, not measured spare throughput. The final state keeps the default-speech route, two GPUs, TP1, A's `77.745728` paper value, both NOT-RUN gates, both template sets and the no-winner decision. The closing line defines `queued audio` as sound waiting in the API process for the client to read, then asks what happens when that reader is too slow.
 
 ### Formula
 
@@ -499,11 +498,11 @@ The BF16 figures are a constructed lower bound, not measured occupancy. The requ
 
 ### Decision boundary
 
-This is a constructed TP1 starting hypothesis from H200/TP2 evidence, not a benchmark winner. INT4 is outside this first A/B; the chapter neither rejects it nor claims to have measured it. First set the 32,768-token context cap and resolve each arm's configuration separately. Choice A uses the default BF16 checkpoint, and choice B uses the native FP8 checkpoint. Check each arm's memory and run its readiness check. Start timing only after both arms pass.
+This is a constructed TP1 starting hypothesis from H200/TP2 evidence, not a benchmark winner. INT4 is outside this first A/B; the chapter neither rejects it nor claims to have measured it. Every fit, readiness and run-template state is `NOT RUN`. The chapter did not run a fit check, send an HTTP request or execute an A/B. The templates document the evidence an operator must collect; they do not claim that evidence exists.
 
-Step 5 proves only that BF16's constructed lower bound fits. Step 6 supplies no FP8 total-memory estimate, so it cannot prove FP8 fits. FP8 needs its own resolved memory check and HTTP 200 just like BF16. The stage does not claim that either check has run.
+Step 5 proves only that BF16's constructed lower bound fits on paper. Step 6 supplies no FP8 total-memory estimate, so it cannot prove FP8 fits. In a real comparison, each arm must resolve its own checkpoint configuration, check its own memory and pass its own readiness HTTP 200 before timing starts.
 
-After both arms pass, hold the starting layout, context cap and Step 9's other controls fixed at target concurrency 8. With only `c = 8`, five repeats give five runs per arm. Off the stage, the shipped summary provides first-audio median, p95 and p99. For the p90 shown on this slide, apply `numpy.percentile(..., 90)` to non-null `per_request.audio_ttfp_s` values from successful streaming requests, separately for each arm at `c = 8` (`benchmarks/metrics/performance.py:219-223,480`). Keep separate first-audio, total-time and listener results, and run the output-quality checks outside the generate-only sweep. Compare all records before keeping BF16 or switching to FP8; memory or quality can outweigh a first-audio gain. Retest after any later change.
+After both real arms pass, hold the starting layout, context cap and Step 9's other controls fixed at target concurrency 8. With only `c = 8`, five repeats give five runs per arm. Off the stage, the shipped summary provides first-audio median, p95 and p99. For the p90 shown on this slide, apply `numpy.percentile(..., 90)` to non-null `per_request.audio_ttfp_s` values from successful streaming requests, separately for each arm at `c = 8` (`benchmarks/metrics/performance.py:219-223,480`). For this chapter's evidence record, exclude `not_exercised`, keep each failed request in the total and write `∞` in its raw first-audio field. Calculate percentiles from successful, non-null, finite values and report `EMPTY` when that set is empty. Keep successful/total counts and non-empty finite sample counts beside those summaries. Keep separate first-audio, total-time and listener results, and run the output-quality checks outside the generate-only sweep. Compare all records before keeping BF16 or switching to FP8; memory or quality can outweigh a first-audio gain. Retest after any later change.
 
 ### Next
 

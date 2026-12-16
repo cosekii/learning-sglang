@@ -3,8 +3,8 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4321/learning-sglang/omni/ch/13-qwen3-omni-deployment/';
 const STEP = Number(process.env.STEP || 9);
-const OUT = new URL(STEP === 10 ? '../.bot/out/omni148-step10/' : '../.bot/out/omni134-step9/', import.meta.url).pathname;
-const FINAL_PHASE = STEP === 10 ? 6 : 7;
+const OUT = new URL(STEP === 10 ? (process.env.NEGATIVE === '1' ? '../.bot/out/omni155-step10-negative/' : '../.bot/out/omni155-step10/') : '../.bot/out/omni134-step9/', import.meta.url).pathname;
+const FINAL_PHASE = STEP === 10 ? 7 : 7;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -74,7 +74,7 @@ const stateExpression = `(() => {
     captionBottom: captionRect?.bottom,
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
-    mechanism: [...svg.querySelectorAll('[data-precision-row], [data-phone-decision]')].map((el) => (el.getAttribute('data-precision-row') || 'decision') + ':' + getComputedStyle(el).opacity).join('|') + '|final=' + !!svg.querySelector('[data-phone-final-map]'),
+    mechanism: [...svg.querySelectorAll('[data-fit-check], [data-readiness-check], [data-run-record], [data-practice-gate], [data-phone-practice-card]')].map((el) => (el.getAttribute('data-fit-check') || el.getAttribute('data-readiness-check') || el.getAttribute('data-run-record') || el.getAttribute('data-practice-gate') || el.getAttribute('data-phone-practice-card') || 'state') + ':' + (el.getAttribute('data-state') || '') + ':' + el.textContent.trim()).join('|') + '|final=' + !!svg.querySelector('[data-phone-final-map]'),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
     overflow, overlaps, footnoteCollisions,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -92,21 +92,29 @@ function requiredFinal(lang, width) {
   const phone = width < 600;
   if (STEP === 10) {
     if (lang === 'zh') return [
-      phone ? 'modalities=["text","audio"]' : 'modalities=["text", "audio"]',
-      phone ? 'GPU 0: encoders + thinker + code2wav' : 'GPU 0：encoders + thinker + code2wav',
-      'GPU 1：talker · TP1 = 一个 thinker 进程',
-      phone ? 'BF16：77.745728 GB · 空余 2.254272 GB' : '80.891456−3.145728=77.745728 GB',
-      phone ? '两者：显存 + HTTP 200 · 32−8=24 余量' : '空余 2.254272 GB · 32 − 8 = 24 个请求余量 · 两者先查显存 + HTTP 200',
-      phone ? 'A：BF16 ↔ B：原生 FP8 · 8 路请求 · 各 5 次' : 'A：BF16 ↔ B：原生 FP8 checkpoint · 同样 8 路请求',
+      '记录模板', '实际运行 = 0', 'R0…R7',
+      phone ? '默认语音 · 两张 GPU · TP1 · 上限=32,768' : '默认语音 · 文字+声音 · 两张 GPU · TP1',
+      phone ? 'A BF16 · 纸面 77.745728 · 显存 NOT RUN' : 'A · BF16',
+      phone ? 'B native FP8 · 总账 UNKNOWN · 显存 NOT RUN' : 'B · native FP8',
+      phone ? 'A/B readiness：NOT RUN · HTTP 结果：—' : '实际显存检查：NOT RUN',
+      phone ? 'A：5 份模板 · NOT RUN' : 'readiness：NOT RUN · HTTP 响应：—',
+      phone ? 'B：5 份模板 · 32−8=24 · NOT RUN' : '第 1/5 次 · 第 9 步重复数 · NOT RUN',
+      'not_exercised', '成功数/总数',
+      phone ? '有效样本=0 · 失败=∞ · p90=EMPTY' : '样本=0',
+      phone ? '没有真实记录 → 没有实测赢家' : '真实记录为空 → 没有实测赢家',
       phone ? 'client ← queued audio · 客户端读得太慢会怎样？' : 'client ← queued audio (API process) · 客户端读得太慢会怎样？',
     ];
     return [
-      phone ? 'FIXED ROUTE · modalities=["text","audio"]' : 'modalities=["text", "audio"]',
-      'GPU 0: encoders + thinker + code2wav',
-      'GPU 1: talker · TP1 = one thinker process',
-      phone ? 'BF16: 77.745728 GB · free 2.254272 GB' : '80.891456−3.145728=77.745728 GB',
-      phone ? 'both: fit + HTTP 200 · 32−8=24 headroom' : '2.254272 GB free · 32 − 8 = 24 headroom · both: fit + HTTP 200 first',
-      phone ? 'A BF16 ↔ B native FP8 · 8 requests · 5 runs each' : 'A BF16 ↔ B native FP8 checkpoint · same 8 requests',
+      'RECORD TEMPLATES', 'real runs = 0', 'R0…R7',
+      phone ? 'default speech · 2 GPUs · TP1 · cap=32,768' : 'default speech · text+audio · 2 GPUs · TP1',
+      phone ? 'A BF16 · paper 77.745728 · fit NOT RUN' : 'A · BF16',
+      phone ? 'B native FP8 · total UNKNOWN · fit NOT RUN' : 'B · native FP8',
+      phone ? 'A/B readiness: NOT RUN · HTTP result: —' : 'runtime fit: NOT RUN',
+      phone ? 'A: 5 templates · NOT RUN' : 'readiness: NOT RUN · HTTP response: —',
+      phone ? 'B: 5 templates · 32−8=24 · NOT RUN' : 'run 1/5 · Step 9 repeats · NOT RUN',
+      'not_exercised', 'successful/total',
+      phone ? 'valid samples=0 · failed=∞ · p90=EMPTY' : 'samples=0',
+      phone ? 'no real records → no measured winner' : 'empty real records → no measured winner',
       phone ? 'client ← queued audio · reader too slow?' : 'client ← queued audio (API process) · What happens when the client reads too slowly?',
     ];
   }
@@ -124,16 +132,19 @@ function requiredFinal(lang, width) {
   ];
 }
 
-function requiredPrecisionPhase(lang, phase, width) {
+function requiredPracticePhase(lang, phase) {
   const zh = lang === 'zh';
-  const phone = width < 600;
+  const fitNotRun = zh ? '实际显存检查：NOT RUN' : 'runtime fit: NOT RUN';
+  const readyNotRun = zh ? 'readiness：NOT RUN' : 'readiness: NOT RUN';
   return [
-    'modalities=["text", "audio"]',
-    zh ? 'GPU 1：talker · TP1 = 一个 thinker 进程' : 'GPU 1: talker · TP1 = one thinker process',
-    zh ? (phone ? '两者先查显存+HTTP 200' : '两者先查显存 + HTTP 200') : (phone ? 'both: fit+HTTP 200' : 'both: fit + HTTP 200 first'),
-    zh ? '原生 FP8 checkpoint' : 'native FP8 checkpoint',
-    zh ? '中位数 = 正中间的等待' : 'median = middle wait',
-    zh ? '质量检查另做' : 'quality checks run separately',
+    [zh ? '新算例' : 'NEW EXAMPLE', 'R0…R7', 'BF16', 'native FP8', 'TP1'],
+    ['BF16', '80.891456 − 3.145728', '77.745728', fitNotRun],
+    ['native FP8', zh ? '总账：UNKNOWN' : 'total: UNKNOWN', fitNotRun],
+    ['BF16', readyNotRun, zh ? 'HTTP 响应：—' : 'HTTP response: —'],
+    ['native FP8', readyNotRun, zh ? 'HTTP 响应：—' : 'HTTP response: —'],
+    ['BF16', 'NOT RUN', 'audio_ttfp_s=[]', zh ? '成功数/总数=—' : 'successful/total=—', 'R0…R7'],
+    ['native FP8', 'NOT RUN', 'audio_ttfp_s=[]', zh ? '成功数/总数=—' : 'successful/total=—', 'R0…R7'],
+    ['R0…R7', 'not_exercised', zh ? '成功数/总数' : 'successful/total'],
   ][phase];
 }
 
@@ -182,12 +193,16 @@ async function stageEntry({ lang, width, height, entry, reduced = false }) {
           }
         }
         if (STEP === 10 && state.phase < FINAL_PHASE) {
-          const required = requiredPrecisionPhase(lang, state.phase, width);
-          if (!state.visibleText.includes(required)) fail(scope, `phase ${state.phase} missing ${required}`);
+          for (const required of requiredPracticePhase(lang, state.phase)) {
+            if (!state.visibleText.includes(required)) fail(scope, `phase ${state.phase} missing ${required}`);
+          }
         }
         if (state.phase === FINAL_PHASE) {
           for (const required of requiredFinal(lang, width)) {
             if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+          }
+          if (STEP === 10 && process.env.NEGATIVE === '1' && !state.visibleText.includes('MEASURED WINNER CONFIRMED')) {
+            fail(scope, 'negative control: fabricated measured winner is absent');
           }
           finalViews.set(scope, state.visibleText);
         }
@@ -263,7 +278,7 @@ async function deepEntry(lang, width, height) {
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
     const deepRequired = STEP === 10
-      ? (lang === 'zh' ? ['80.891456 − 3.145728 = 77.745728 GB', 'A 使用默认 BF16 checkpoint', '舞台没有声称这些检查已经运行'] : ['80.891456 − 3.145728 = 77.745728 GB', 'Choice A uses the default BF16 checkpoint', 'The stage does not claim that either check has run'])
+      ? (lang === 'zh' ? ['80.891456 − 3.145728 = 77.745728', '所有显存、readiness 和运行模板状态都是 NOT RUN', 'not_exercised', '集合为空时报告 EMPTY'] : ['80.891456 − 3.145728 = 77.745728', 'Every fit, readiness and run-template state is NOT RUN', 'not_exercised', 'report EMPTY when that set is empty'])
       : (lang === 'zh' ? ['sgl-omni serve --config examples/configs/qwen3_omni_speech_replica2.yaml --port 8091', 'launcher 为每个预热请求设置 modalities=["text","audio"]', '本章没有启动本地服务器'] : ['sgl-omni serve --config examples/configs/qwen3_omni_speech_replica2.yaml --port 8091', 'The launcher sends each warmup with modalities=["text","audio"]', 'this chapter did not launch a local server']);
     for (const required of deepRequired) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
@@ -285,21 +300,25 @@ async function deepEntry(lang, width, height) {
 }
 
 try {
-  for (const lang of ['en', 'zh']) {
-    for (const entry of ['direct', 'previous']) {
-      for (const [width, height] of [[1440, 900], [360, 844], [390, 844], [430, 844]]) {
-        await stageEntry({ lang, width, height, entry });
+  if (process.env.NEGATIVE === '1') {
+    await stageEntry({ lang: 'en', width: 1440, height: 900, entry: 'direct' });
+  } else {
+    for (const lang of ['en', 'zh']) {
+      for (const entry of ['direct', 'previous']) {
+        for (const [width, height] of [[1440, 900], [360, 844], [390, 844], [430, 844]]) {
+          await stageEntry({ lang, width, height, entry });
+        }
       }
     }
+    await stageEntry({ lang: 'en', width: 1440, height: 900, entry: 'direct', reduced: true });
+    await stageEntry({ lang: 'zh', width: 390, height: 844, entry: 'direct', reduced: true });
+    for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
   }
-  await stageEntry({ lang: 'en', width: 1440, height: 900, entry: 'direct', reduced: true });
-  await stageEntry({ lang: 'zh', width: 390, height: 844, entry: 'direct', reduced: true });
-  for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
 } finally {
   await browser.close();
 }
 
-for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) {
+if (process.env.NEGATIVE !== '1') for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) {
   const direct = finalViews.get(`${lang}-${width}-direct`);
   const previous = finalViews.get(`${lang}-${width}-previous`);
   if (direct && previous && direct !== previous) fail(`${lang}-${width}-seam`, 'direct and previous final states differ');
@@ -313,7 +332,7 @@ for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) {
 
 const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.length, 0);
 const report = {
-  finding: STEP === 10 ? 'Omni-148' : 'Omni-134', step: STEP,
+  finding: STEP === 10 ? 'Omni-155' : 'Omni-134', step: STEP,
   loopBadgeNote: 'Shared loops badge is excluded from scoped geometry and font checks; Omni-149 remains a separate open P2.',
   stageEntryCount: stageEntries.length,
   stageStateCount,
