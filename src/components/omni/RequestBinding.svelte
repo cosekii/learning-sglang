@@ -687,7 +687,11 @@
       <text x={phone ? 30 : 35} y={statusY + 28} class="rowlabel">CLOSE SESSION {sessionId}#{oldOpenIndex}</text>
       <text x={phone ? 30 : 35} y={statusY + (phone ? 60 : 52)} class="legend strong">confirmed closes = {closedOwnerCount} / {REQUEST_BINDING_SESSION_OWNERS.length}</text>
       <text x={phone ? 30 : 35} y={statusY + (phone ? 94 : 80)} class="tag">{phase >= 1 ? t('outputs dropped · pending inputs cleared', '排队输出丢弃 · 待处理输入清空') : t('outputs queued · pending inputs waiting', '输出在排队 · 输入待处理')}</text>
-      <text x={phone ? 30 : 35} y={statusY + (phone ? 128 : 108)} class="mono">sessions[{sessionId}] = {phase >= 5 ? `opening ${newOpenIndex}` : phase >= 4 ? '—' : `opening ${oldOpenIndex}`}</text>
+      {#if phone}
+        <text x="30" y={statusY + 128} class="mono">{phase >= 5 ? `${sessionId}#${newOpenIndex} · A → thinker:0` : phase >= 4 ? 'sessions[S] = —' : `sessions[S] = opening ${oldOpenIndex}`}</text>
+      {:else}
+        <text x="35" y={statusY + 108} class="mono">sessions[{sessionId}] = {phase >= 5 ? `opening ${newOpenIndex} · next A → thinker:0` : phase >= 4 ? '—' : `opening ${oldOpenIndex}`}</text>
+      {/if}
       <text x={phone ? 30 : 35} y={statusY + (phone ? 158 : 136)} class="tag strong">capacity = {phase >= 5 ? t(`reserved for ${sessionId}#${newOpenIndex}`, `为 ${sessionId}#${newOpenIndex} 保留`) : phase === 4 ? t('free', '已释放') : t('reserved', '仍保留')}</text>
 
       {@const staleY = phone ? 820 : 400}
@@ -695,7 +699,7 @@
       <text x={phone ? 30 : 35} y={staleY + (phone ? 38 : 25)} class="legend strong">{phase >= 6 ? t(`old ticket ${sessionId}#${oldOpenIndex} · append`, `旧票号 ${sessionId}#${oldOpenIndex} · append`) : phase >= 5 ? t(`new ticket ${sessionId}#${newOpenIndex} · current`, `新票号 ${sessionId}#${newOpenIndex} · 当前开场`) : t(`name ${sessionId} may open again later`, `名字 ${sessionId} 之后可能再次开场`)}</text>
       <text x={phone ? 30 : 35} y={staleY + (phone ? 78 : 48)} class="tag strong">{phase >= 6 ? `${oldOpenIndex} ≠ ${newOpenIndex} → stale · rejected` : phase >= 5 ? t('the new opening is current', '当前是这次新开场') : t('closing finished before reopening', '先关闭，再重新开场')}</text>
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Unconfirmed owner → capacity stays reserved', 'owner 未确认 → 容量仍保留') : t('If an owner does not confirm, its capacity stays reserved.', '如果有 owner 没有确认关闭，它的容量仍然保留。')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: when may the bound copy start computing?', '下一章：绑定后，下游什么时候才能开始算？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t("Next: when can S#8's thinker:0 dispatch request A?", '下一章：S#8 的 thinker:0 何时把请求 A 交给 scheduler？')}</text>
       {/if}
     </svg>
   </div>

@@ -1,10 +1,10 @@
 ## Step 1 · Dispatch after both complete inputs arrive
 
-> **In one sentence:** In the speech topology, image-only request A waits for complete results from both `image_encoder` and `preprocessing` to reach `thinker`, then dispatches the merged request to its scheduler.
+> **In one sentence:** Ch. 3 Step 9's current `S#8` sends request A to its bound `thinker:0`; both complete results must arrive before a one-shot handoff to the scheduler, not prefill.
 
 ### What the picture shows
 
-- This example uses the speech topology and isolates `image_encoder → thinker` and `preprocessing → thinker`. Request A contains an image but no audio, so it needs these two sources. The complete image result arrives first, followed by preprocessing.
+- This example continues Ch. 3 Step 9's current `S#8` and uses the bound `thinker:0` in the speech topology. It isolates `image_encoder → thinker` and `preprocessing → thinker`. Request A contains an image but no audio, so it needs these two sources. The complete image result arrives first, followed by preprocessing.
 - A **one-shot handoff** means that each source delivers its complete result to `thinker` in one piece, not as a sequence of chunks. The sources can arrive separately; “one-shot” does not mean simultaneous arrival.
 - The waiting map labels this rule 1 of 3. Steps 2–3 share rule 2, **buffered stream**, split into `store 1 of 2` and `build 2 of 2`. Step 4 is rule 3, **decode feedback**. Step 5 follows an excluded row out of and back into the batch. Step 6 covers the failure branch, and Steps 7–8 separately cover stream endings and state transport.
 - One request panel changes as complete results reach `thinker`. At 0/2 and 1/2, the same input slots and dispatch slot wait. At 2/2, the second input arrives, then the dispatch slot changes to `thinker → scheduler`. The early image result stays in thinker's input tray.

@@ -1,10 +1,10 @@
 ## 第 1 步 · 两份完整输入到齐才交接
 
-> **一句话：** speech 路线里，只有图的请求 A 等 `image_encoder` 和 `preprocessing` 两份完整结果都到 `thinker`，才把合并后的请求交给 scheduler。
+> **一句话：** 第 3 章第 9 步的当前 `S#8` 把请求 A 交给绑定的 `thinker:0`；两份完整结果到齐才 one-shot 交给 scheduler，不是开始 prefill。
 
 ### 图上是什么
 
-- 本例使用 speech 路线，抽出 `image_encoder → thinker` 和 `preprocessing → thinker` 两条交接。请求 A 只有图，所以需要这两个来源；image 的完整结果先到，preprocessing 随后到达。
+- 本例接着第 3 章第 9 步的当前 `S#8`，使用 speech 路线里绑定的 `thinker:0`，抽出 `image_encoder → thinker` 和 `preprocessing → thinker` 两条交接。请求 A 只有图，所以需要这两个来源；image 的完整结果先到，preprocessing 随后到达。
 - **one-shot handoff**：每个来源各自把完整结果一次交给 `thinker`，不是把结果分成一串 chunk。两个来源可以先后到达，「一次」不表示同时到达。
 - 等待地图把本步标为第 1 类规则。第 2–3 步共用第 2 类 **buffered stream**，拆成 `store 1 of 2` 和 `build 2 of 2`；第 4 步是第 3 类 **decode feedback**。第 5 步跟踪被排除的行怎样离开并回到 batch。第 6 步讲失败分支，第 7–8 步另讲流的结束和状态传递。
 - 同一个请求面板随完整结果到达而变化：0/2 和 1/2 时，相同的输入格和交接格都在等待；2/2 时第二份输入到达，交接格随后变成 `thinker → scheduler`。先到的 image 结果留在 `thinker` 的收件格。

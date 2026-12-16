@@ -501,7 +501,7 @@ $$O=(\mathrm{source},\mathrm{sink}),\qquad \operatorname{cleanup}(O)=\operatorna
 - **session** 让一串输入使用同一条固定路线。**owner** 是这条路线固定打开的 stage 副本。本例依次打开 `thinker:0`、`talker_ar:0` 和 `code2wav:0`。
 - `S#7` 由 session 名 `S` 和开场编号 7 组成。之后同名 S 再次开场时，编号用来区分新旧两次。
 - 关闭时先丢弃排队输出、清空待处理输入，再依次关闭 owner 3、owner 2、owner 1。确认关闭的计数从 0 增至 3。
-- 三次确认全部完成后，`sessions[S]` 清空，保留的容量释放。之后 `S#8` 开场，再次占用容量。
+- 三次确认全部完成后，`sessions[S]` 清空，保留的容量释放。之后 `S#8` 开场，再次占用容量。下一份构造输入是请求 A，固定走 `thinker:0`。
 - 旧票号 `S#7` 不能向 `S#8` 追加输入：7 不等于 8，旧引用已过期，因此被拒。
 - 蓝色表示开着的 owner 或当前票号。灰色虚线卡表示已关闭。橙色表示旧票号。
 
@@ -544,4 +544,4 @@ $$\operatorname{valid}(r)\iff \operatorname{sessions}[r.id].\operatorname{identi
 
 ### 接下来
 
-下一章问绑定的副本什么时候可以开始算，上游什么时候必须等结果。
+下一章沿用 `S#8` 和请求 A，问绑定的 `thinker:0` 何时能把 A 交给 scheduler。交给 scheduler 仍不等于开始 prefill。

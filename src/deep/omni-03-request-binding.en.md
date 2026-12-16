@@ -501,7 +501,7 @@ The next step follows a full close on three fixed owners, including failed-close
 - A **session** lets a sequence of inputs use one fixed route. Its **owners** are the resolved stage copies that the route opens. This example uses `thinker:0`, `talker_ar:0` and `code2wav:0`, opened in that order.
 - `S#7` combines session name `S` with opening number 7. The opening number distinguishes this opening from a later session that reuses the name S.
 - Closing first drops queued outputs and clears pending inputs. It then closes owner 3, owner 2 and owner 1. The counter advances from 0 to 3 confirmed closes.
-- After all three confirmations, `sessions[S]` is empty and the reserved capacity is free. A later `S#8` opening reserves capacity again.
+- After all three confirmations, `sessions[S]` is empty and the reserved capacity is free. A later `S#8` opening reserves capacity again. Its next constructed input is request A, bound to `thinker:0`.
 - The old `S#7` ticket cannot append to `S#8`: 7 does not equal 8, so the reference is stale and rejected.
 - Blue marks an open owner or current ticket. A grey dashed card is closed. Orange marks the stale ticket.
 
@@ -544,4 +544,4 @@ Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1
 
 ### Next
 
-The next chapter asks when a bound copy may start computing and when upstream must wait.
+The next chapter keeps `S#8` and request A. It asks when the bound `thinker:0` may dispatch A to its scheduler; dispatch still does not start prefill.
