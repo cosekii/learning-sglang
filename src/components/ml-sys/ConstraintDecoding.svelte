@@ -19,13 +19,13 @@
     mobileFoot: 'Constructed outputs · not a measured rate.', mobileFootZh: '构造输出 · 不是实测比率。',
     phaseCount: 5, desktopH: 660, phoneH: 820,
   }, {
-    caption: 'A mask sets invalid logits to −∞ before sampling. Naive checking touches all 128,000 tokens each step.',
-    captionZh: 'mask 在采样前把不合法 logit 设为 −∞。朴素检查每步都要碰 128,000 个 token。',
+    caption: 'A mask sets invalid logits to −∞ before sampling. This constructed sampler picks true; naive checking touches 128,000 tokens per step.',
+    captionZh: 'mask 在采样前把不合法 logit 设为 −∞。构造 sampler 选中 true；朴素检查每步碰 128,000 个 token。',
     title: 'Mask first, then sample', titleZh: '先遮住，再采样',
     mobileTitle: 'Mask first · then sample', mobileTitleZh: '先遮住 · 再采样',
-    foot: 'Six toy entries · 128,000-token source example · no runtime measured.', footZh: '6 个教学词表项 · 128,000 来自来源例 · 未测运行时间。',
-    mobileFoot: 'Toy vocabulary · runtime not measured.', mobileFootZh: '教学词表 · 未测运行时间。',
-    phaseCount: 5, desktopH: 740, phoneH: 850,
+    foot: 'Six toy entries · constructed sampling result · 128,000-token source example · no runtime measured.', footZh: '6 个教学词表项 · 构造采样结果 · 128,000 来自来源例 · 未测运行时间。',
+    mobileFoot: 'Toy entries · constructed sample · no runtime measured.', mobileFootZh: '教学项 · 构造采样 · 未测运行时间。',
+    phaseCount: 6, desktopH: 740, phoneH: 250,
   }, {
     caption: 'Three optimizations attack different costs: cache local decisions, retain parent state, overlap independent work.',
     captionZh: '三种优化各管一笔成本：缓存、父状态、重叠。',
@@ -43,13 +43,13 @@
     mobileFoot: 'Eager cache · dynamic compile next.', mobileFootZh: '预先缓存 · 下一步讲动态编译。',
     phaseCount: 5, desktopH: 620, phoneH: 930,
   }, {
-    caption: 'Default lookup errors on a miss. Dynamic compilation builds once for both.',
-    captionZh: '默认配置遇到缺失 mask 会报错。动态编译只建一次，两个 matcher 复用它。',
+    caption: 'Default lookup errors on a miss. A later lookup hits after one shared build.',
+    captionZh: '默认查询缺失会报错。共享构建一次后，再次查询命中缓存。',
     title: '1 of 3 · Build a missing mask once', titleZh: '1 of 3 · 缺失的 mask 只建一次',
     mobileTitle: '1 of 3 · build once', mobileTitleZh: '1 of 3 · 只建一次',
-    foot: 'Optional XGrammar path · enable_dynamic_compilation defaults to false · no speed claim.', footZh: 'XGrammar 可选路径 · enable_dynamic_compilation 默认 false · 不声称提速。',
-    mobileFoot: 'Optional path · default false · no speed claim.', mobileFootZh: '可选路径 · 默认 false · 不声称提速。',
-    phaseCount: 7, desktopH: 600, phoneH: 296,
+    foot: 'Optional XGrammar path · default false · cache hit supplies a mask, not a token.', footZh: 'XGrammar 可选路径 · 默认 false · 命中只提供 mask，不选 token。',
+    mobileFoot: 'Default false · cache hit supplies a mask, not a token.', mobileFootZh: '默认 false · 命中只提供 mask，不选 token。',
+    phaseCount: 8, desktopH: 600, phoneH: 250,
   }, {
     caption: 'A closing parenthesis needs an unmatched opener. The parent parsing state carries that history.',
     captionZh: '右括号要有还没配对的左括号。父解析状态保存这段历史。',
@@ -145,17 +145,16 @@
       {/if}
       {#if step === 1}
         {#if phone}
-          <text x="18" y="50" class="label">{t('prefix {"ok": · 6 toy tokens', '前缀 {"ok": · 6 个教学 token')}</text>
-          <text x="18" y="72" class="tiny">{t('vocabulary = all token choices', 'vocabulary = 全部 token 选项')}</text>
-          <text x="18" y="92" class="tiny">{t('logit = token score · sample = pick one', 'logit = token 分数 · sample = 选一个')}</text>
+          <text x="18" y="48" class="label">{t('prefix {"ok": · 6 vocabulary choices', '前缀 {"ok": · 6 个 vocabulary 选项')}</text>
+          <text x="18" y="64" class="tiny">{t('logit = score · sample = pick one', 'logit = 分数 · sample = 选一个')}</text>
         {:else}
           <text x="30" y="58" class="label">{t('6 toy entries from a 128,000-token vocabulary · prefix {"ok":', '128,000-token 词表中的 6 个教学项 · 前缀 {"ok":')}</text>
           <text x="30" y="82" class="tiny">{t('vocabulary = all token choices · logit = token score · sample = pick one', 'vocabulary = 全部 token 选项 · logit = token 分数 · sample = 选一个')}</text>
         {/if}
-        <text x={phone ? 30 : 60} y={phone ? 120 : 100} class="tiny strong">token</text>
-        <text x={phone ? 120 : 280} y={phone ? 120 : 100} class="tiny strong">logit</text>
-        <text x={phone ? 180 : 430} y={phone ? 120 : 100} class="tiny strong">{phone ? t('after', '后') : t('masked', 'mask 后')}</text>
-        <text x={phone ? 252 : 640} y={phone ? 120 : 100} text-anchor="end" class="tiny strong">{phone ? t('prob', '概率') : t('probability', '概率')}</text>
+        <text x={phone ? 30 : 60} y={phone ? 80 : 100} class="tiny strong">token</text>
+        <text x={phone ? 120 : 280} y={phone ? 80 : 100} class="tiny strong">logit</text>
+        <text x={phone ? 180 : 430} y={phone ? 80 : 100} class="tiny strong">{phone ? t('after', '后') : t('masked', 'mask 后')}</text>
+        <text x={phone ? 252 : 640} y={phone ? 80 : 100} text-anchor="end" class="tiny strong">{phone ? t('prob', '概率') : t('probability', '概率')}</text>
         {#each [
           { token: 'true', before: '0', after: '0', prob: '0.5', valid: true },
           { token: 'false', before: '0', after: '0', prob: '0.5', valid: true },
@@ -164,22 +163,31 @@
           { token: '}', before: '2', after: '−∞', prob: '0', valid: false },
           { token: '"', before: '1', after: '−∞', prob: '0', valid: false },
         ] as item, i}
-          {@const y = phone ? 142 + i * 68 : 122 + i * 62}
-          <rect data-vocab-row={item.token} x={phone ? 20 : 40} {y} width={phone ? 260 : 640} height={phone ? 54 : 48} rx="7" fill={item.valid ? 'var(--accent-soft)' : phase >= 1 ? 'var(--bg)' : 'var(--panel)'} stroke={item.valid ? 'var(--accent)' : phase >= 1 ? 'var(--eos)' : 'var(--line)'} />
-          <text x={phone ? 30 : 60} y={y + 30} class="mono">{item.token}</text>
-          <text x={phone ? 120 : 280} y={y + 30} class="mono">{item.before}</text>
-          <text data-masked-logit={item.token} x={phone ? 180 : 430} y={y + 30} class="mono">{phase >= 1 ? item.after : '?'}</text>
-          <text data-token-probability={item.token} x={phone ? 252 : 640} y={y + 30} text-anchor="end" class="mono">{phase >= 2 ? item.prob : '?'}</text>
+          {@const y = phone ? 88 + i * 18 : 122 + i * 62}
+          <rect data-vocab-row={item.token} x={phone ? 20 : 40} {y} width={phone ? 260 : 640} height={phone ? 14 : 48} rx="5" fill={item.valid ? 'var(--accent-soft)' : phase >= 1 ? 'var(--bg)' : 'var(--panel)'} stroke={item.valid ? 'var(--accent)' : phase >= 1 ? 'var(--eos)' : 'var(--line)'} />
+          <text x={phone ? 30 : 60} y={y + (phone ? 11 : 30)} class="mono">{item.token}</text>
+          <text x={phone ? 120 : 280} y={y + (phone ? 11 : 30)} class="mono">{item.before}</text>
+          <text data-masked-logit={item.token} x={phone ? 180 : 430} y={y + (phone ? 11 : 30)} class="mono">{phase >= 1 ? item.after : '?'}</text>
+          <text data-token-probability={item.token} x={phone ? 252 : 640} y={y + (phone ? 11 : 30)} text-anchor="end" class="mono">{phase >= 2 ? item.prob : '?'}</text>
         {/each}
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <rect x={phone ? 20 : 60} y={phone ? 570 : 540} width={phone ? 260 : 600} height="110" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 604 : 574} text-anchor="middle" class="small strong">{t('NAIVE FULL-VOCABULARY CHECKS', '朴素全词表检查')}</text>
-          <text x={W / 2} y={phone ? 644 : 620} text-anchor="middle" class="result">{T.vocabSize.toLocaleString('en-US')} × {T.generatedTokens} = {T.naiveChecks.toLocaleString('en-US')}</text>
-          <text x={W / 2} y={phone ? 670 : 650} text-anchor="middle" class="tiny">{t('checks per token × generated tokens', '每 token 检查数 × 生成 token 数')}</text>
+          <text data-sample-outcome x={W / 2} y={phone ? 206 : 510} text-anchor="middle" class={phone ? 'small strong' : 'result'}>{t('SAMPLER PICKS true · constructed', 'sampler 选中 true · 构造结果')}</text>
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 772 : 700} text-anchor="middle" class="small strong">{t('Next: which checks can be avoided?', '下一步：哪些检查可以不做？')}</text>
+          {#if phone}
+            <text x={W / 2} y="222" text-anchor="middle" class="tiny">{t(`${T.vocabSize.toLocaleString('en-US')}/token × ${T.generatedTokens} tokens = ${T.naiveChecks.toLocaleString('en-US')} checks`, `${T.vocabSize.toLocaleString('en-US')}/token × ${T.generatedTokens} token = ${T.naiveChecks.toLocaleString('en-US')} 次检查`)}</text>
+          {:else}
+            <rect x="60" y="540" width="600" height="110" rx="11" fill="var(--panel)" stroke="var(--line)" />
+            <text x={W / 2} y="574" text-anchor="middle" class="small strong">{t('NAIVE FULL-VOCABULARY CHECKS', '朴素全词表检查')}</text>
+            <text x={W / 2} y="620" text-anchor="middle" class="result">{T.vocabSize.toLocaleString('en-US')} × {T.generatedTokens} = {T.naiveChecks.toLocaleString('en-US')}</text>
+            <text x={W / 2} y="650" text-anchor="middle" class="tiny">{t('checks per token × generated tokens', '每 token 检查数 × 生成 token 数')}</text>
+          {/if}
         </g>
+        {#if !phone}
+          <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+            <text x={W / 2} y="700" text-anchor="middle" class="small strong">{t('Next: which checks can be avoided?', '下一步：哪些检查可以不做？')}</text>
+          </g>
+        {/if}
       {/if}
       {#if step === 2}
         <text x={phone ? 18 : 30} y={phone ? 52 : 58} class="label">{phone ? t('Complementary mechanisms', '互补机制') : t('Different mechanisms, not interchangeable backends', '互补机制，不是可互换的 backend')}</text>
@@ -241,15 +249,15 @@
       {#if step === 4}
         {#if phone}
           <text x="18" y="50" class="label">enable_dynamic_compilation = {phase === 0 ? 'false' : 'true'}</text>
-          <text x="18" y="68" class="tiny">{phase === 0 ? t('red = default lookup error', '红色 = 默认查询报错') : t('orange = building · blue = stored', '橙色 = 构建中 · 蓝色 = 已保存')}</text>
+          <text x="18" y="64" class="tiny">{phase === 0 ? t('red = default lookup error', '红色 = 默认查询报错') : t('orange = building · blue = stored', '橙色 = 构建中 · 蓝色 = 已保存')}</text>
         {:else}
           <text x="30" y="58" class="label">{phase === 0 ? t('enable_dynamic_compilation = false · XGrammar default', 'enable_dynamic_compilation = false · 默认配置') : t('enable_dynamic_compilation = true · build on first use', 'enable_dynamic_compilation = true · 首次使用时构建')}</text>
           <text x="30" y="84" class="tiny">{phase === 0 ? t('Same ParserState = bool_value · red = default lookup error', '同一 ParserState = bool_value · 红色 = 默认查询报错') : t('Same ParserState = bool_value · orange = building · blue = stored', '同一 ParserState = bool_value · 橙色 = 构建中 · 蓝色 = 已保存')}</text>
         {/if}
         {#if phone}
-          <rect data-dynamic-cache x="20" y="82" width="260" height="42" rx="11" fill={phase >= 3 ? 'var(--accent-soft)' : phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : phase >= 1 ? 'var(--gen)' : 'var(--eos)'} />
-          <text data-cache-state x="34" y="100" class="small strong">{phase === 0 ? t('DEFAULT · no entry', '默认 · 没有条目') : phase < 3 ? t('PENDING · build 1 in progress', 'PENDING · 第 1 次构建中') : `STORED · ${T.cacheAccepted} accepted + ${T.cacheRejected} rejected`}</text>
-          <text data-cache-detail x="34" y="118" class="tiny">{phase === 0 ? t('lookup error · 0 builds', '查询报错 · 0 次构建') : phase < 3 ? t('one pending record · shared', '一条 pending 记录 · 共享') : `${T.cacheUncertain} uncertain · ${T.cacheVocabulary} entries · 1 build`}</text>
+          <rect data-dynamic-cache x="20" y="70" width="260" height="36" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : phase >= 1 ? 'var(--gen)' : 'var(--eos)'} />
+          <text data-cache-state x="30" y="85" class="small strong">{phase === 0 ? t('DEFAULT · no entry', '默认 · 没有条目') : phase < 3 ? t('PENDING · build 1', 'PENDING · 第 1 次构建') : `STORED · ${T.cacheAccepted} accepted + ${T.cacheRejected} rejected`}</text>
+          <text data-cache-detail x="30" y="100" class="tiny">{phase === 0 ? t('lookup error · 0 builds', '查询报错 · 0 次构建') : phase < 3 ? t('one pending record · shared', '一条 pending 记录 · 共享') : `${T.cacheUncertain} uncertain · ${T.cacheVocabulary} entries · 1 build`}</text>
         {:else}
           <rect data-dynamic-cache x="170" y="116" width="380" height="104" rx="11" fill={phase >= 3 ? 'var(--accent-soft)' : phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : phase >= 1 ? 'var(--gen)' : 'var(--eos)'} />
           <text x="190" y="146" class="small strong">{phase === 0 ? t('DEFAULT · cache miss', '默认 · 缓存未命中') : phase < 3 ? t('PENDING · one build', 'PENDING · 一次构建') : t('STORED · adaptive mask', 'STORED · 自适应 mask')}</text>
@@ -257,19 +265,19 @@
           <text data-cache-detail x="190" y="200" class="tiny">{phase === 0 ? t('lookup error · 0 builds', '查询报错 · 0 次构建') : phase < 3 ? t('one pending record others can share', '其他调用方可共享一条 pending 记录') : `${T.cacheUncertain} uncertain · ${T.cacheVocabulary} entries · 1 build`}</text>
         {/if}
 
-        <rect x={phone ? 20 : 60} y={phone ? 136 : 250} width={phone ? 260 : 600} height={phone ? 44 : 104} rx="11" fill={phase >= 4 ? 'var(--accent-soft)' : phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : phase >= 1 ? 'var(--gen)' : 'var(--eos)'} />
-        <text x={phone ? 34 : 82} y={phone ? 154 : 280} class="small strong">matcher A · bool_value</text>
-        <text data-matcher-a x={phone ? 34 : 82} y={phone ? 176 : 306} class="small strong">{phase === 0 ? t('MISS → ERROR · default false', 'MISS → ERROR · 默认 false') : phase < 4 ? phone ? t('MISS → BUILD · no entry', 'MISS → BUILD · 空') : t('MISS → BUILD · caller A constructs', 'MISS → BUILD · 调用方 A 构建') : phone ? t('REUSE stored mask · no rebuild', 'REUSE 已存 mask · 不再构建') : t('REUSE · stored mask received', 'REUSE · 收到已存 mask')}</text>
-        {#if !phone}<text x="82" y="330" class="tiny">{phase === 0 ? t('default false · lookup needs an existing entry', '默认 false · 查询要求已有条目') : phase < 4 ? t('MISS = no entry · BUILD = make it', 'MISS = 空 · BUILD = 构建') : t('same stored mask · no rebuild', '同一份已存 mask · 不再构建')}</text>{/if}
+        <rect x={phone ? 20 : 60} y={phone ? 114 : 250} width={phone ? 260 : 600} height={phone ? 36 : 104} rx={phone ? 8 : 11} fill={phase >= 4 ? 'var(--accent-soft)' : phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : phase >= 1 ? 'var(--gen)' : 'var(--eos)'} />
+        <text x={phone ? 30 : 82} y={phone ? 129 : 280} class="small strong">matcher A · bool_value</text>
+        <text data-matcher-a x={phone ? 30 : 82} y={phone ? 145 : 306} class="small strong">{phase === 0 ? t('MISS → ERROR · default false', 'MISS → ERROR · 默认 false') : phase < 4 ? phone ? t('MISS → BUILD · no entry', 'MISS → BUILD · 空') : t('MISS → BUILD · caller A constructs', 'MISS → BUILD · 调用方 A 构建') : phase < 6 ? phone ? t('REUSE stored mask · no rebuild', 'REUSE 已存 mask · 不再构建') : t('REUSE · stored mask received', 'REUSE · 收到已存 mask') : t('CALL 2 · LOOKUP → HIT', '第 2 次查询 → 命中')}</text>
+        {#if !phone}<text x="82" y="330" class="tiny">{phase === 0 ? t('default false · lookup needs an existing entry', '默认 false · 查询要求已有条目') : phase < 4 ? t('MISS = no entry · BUILD = make it', 'MISS = 空 · BUILD = 构建') : phase < 6 ? t('same stored mask · no rebuild', '同一份已存 mask · 不再构建') : t('second lookup · existing entry · reuse its mask', '再次查询 · 找到已有条目 · 复用 mask')}</text>{/if}
 
-        <rect x={phone ? 20 : 60} y={phone ? 190 : 380} width={phone ? 260 : 600} height={phone ? 44 : 104} rx="11" fill={phase >= 5 ? 'var(--accent-soft)' : phase === 0 ? 'var(--bg)' : 'var(--panel)'} stroke={phase >= 5 ? 'var(--accent)' : phase === 0 ? 'var(--eos)' : 'var(--line)'} />
-        <text x={phone ? 34 : 82} y={phone ? 208 : 410} class="small strong">matcher B · bool_value</text>
-        <text data-matcher-b x={phone ? 34 : 82} y={phone ? 230 : 436} class="small strong">{phase === 0 ? t('MISS → ERROR · default false', 'MISS → ERROR · 默认 false') : phase < 2 ? t('needs the same mask', '需要同一份 mask') : phase < 5 ? phone ? t('PENDING → WAIT · build 1 only', 'PENDING → WAIT · 只建第 1 次') : t('PENDING → WAIT · no duplicate', 'PENDING → WAIT · 不重复构建') : t('WAKE → REUSE · same mask', 'WAKE → REUSE · 同一份 mask')}</text>
-        {#if !phone}<text x="82" y="460" class="tiny">{phase === 0 ? t('default false · lookup needs an existing entry', '默认 false · 查询要求已有条目') : phase < 2 ? t('waiting to look up', '等待查询') : phase < 5 ? t('WAIT = share build 1 · no build 2', 'WAIT = 等第 1 次 · 不建第 2 次') : t('same stored mask · no rebuild', '同一份已存 mask · 不再构建')}</text>{/if}
+        <rect x={phone ? 20 : 60} y={phone ? 158 : 380} width={phone ? 260 : 600} height={phone ? 36 : 104} rx={phone ? 8 : 11} fill={phase >= 5 ? 'var(--accent-soft)' : phase === 0 ? 'var(--bg)' : 'var(--panel)'} stroke={phase >= 5 ? 'var(--accent)' : phase === 0 ? 'var(--eos)' : 'var(--line)'} />
+        <text x={phone ? 30 : 82} y={phone ? 173 : 410} class="small strong">matcher B · bool_value</text>
+        <text data-matcher-b x={phone ? 30 : 82} y={phone ? 189 : 436} class="small strong">{phase === 0 ? t('MISS → ERROR · default false', 'MISS → ERROR · 默认 false') : phase < 2 ? t('needs the same mask', '需要同一份 mask') : phase < 5 ? phone ? t('PENDING → WAIT · build 1 only', 'PENDING → WAIT · 只建第 1 次') : t('PENDING → WAIT · no duplicate', 'PENDING → WAIT · 不重复构建') : phase < 6 ? t('WAKE → REUSE · same mask', 'WAKE → REUSE · 同一份 mask') : t('CALL 2 · LOOKUP → HIT', '第 2 次查询 → 命中')}</text>
+        {#if !phone}<text x="82" y="460" class="tiny">{phase === 0 ? t('default false · lookup needs an existing entry', '默认 false · 查询要求已有条目') : phase < 2 ? t('waiting to look up', '等待查询') : phase < 5 ? t('WAIT = share build 1 · no build 2', 'WAIT = 等第 1 次 · 不建第 2 次') : phase < 6 ? t('same stored mask · no rebuild', '同一份已存 mask · 不再构建') : t('second lookup · existing entry · reuse its mask', '再次查询 · 找到已有条目 · 复用 mask')}</text>{/if}
 
-        <g opacity={phase >= 6 ? 1 : 0} class="reveal">
-          <text data-build-summary x={W / 2} y={phone ? 248 : 526} text-anchor="middle" class="result">{phone ? t('false: error, 0 · true: 1, 2 reuse', 'false：报错，0 次 · true：1 次，2 个复用') : t('default: error, 0 builds · enabled: 1 build, 2 reusers', '默认：报错，0 次构建 · 启用：1 次构建，2 个 matcher 复用')}</text>
-          <text x={W / 2} y={phone ? 270 : 566} text-anchor="middle" class="small strong">{t('Next: uncertain entries need parent state.', '下一步：不确定项需要父状态。')}</text>
+        <g opacity={phase >= 7 ? 1 : 0} class="reveal">
+          <text data-build-summary x={W / 2} y={phone ? 206 : 526} text-anchor="middle" class={phone ? 'tiny strong' : 'result'}>{phone ? t('0 builds on error · 1 build, 2 HITs', '默认报错 0 次 · 启用 1 次构建，2 次命中') : t('default: error, 0 builds · enabled: 1 build, 2 HITs', '默认：报错，0 次构建 · 启用：1 次构建，2 次命中')}</text>
+          <text x={W / 2} y={phone ? 222 : 566} text-anchor="middle" class="small strong">{t('Next: uncertain entries need parent state.', '下一步：不确定项需要父状态。')}</text>
         </g>
       {/if}
       {#if step === 5}

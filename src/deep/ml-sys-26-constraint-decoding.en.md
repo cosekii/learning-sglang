@@ -48,7 +48,9 @@ Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sg
 - After the prefix `{"ok":`, the toy rule accepts `true` and `false`. The other four toy tokens are invalid.
 - The finite logits are constructed. Invalid entries change to $-\infty$ before sampling; their probability becomes zero.
 - The two valid logits are both zero, so each valid token has probability $1/2$ after masking.
+- The next phase reveals one constructed sampling outcome: the sampler picks true. The mask does not choose for the sampler; it only leaves `true` and `false` available.
 - The source article's Llama-3 example has 128,000 vocabulary entries. Four generated tokens require $4\times128,000=512,000$ naive checks.
+- The phone layout keeps the six rows, the sampling result and the naive cost. It omits only the repeated next-step line.
 
 ### Formula and symbols
 
@@ -178,16 +180,19 @@ Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compil
 - The next phase changes only the option to `true`. The layout, parser state and two callers stay the same, but now a missing entry can be constructed on first use.
 - A publishes one pending record and constructs the mask. B finds that pending record and waits instead of starting a second build.
 - The stored mask keeps Step 4's classification: two accepted, four rejected and one uncertain entry, seven entries in total.
-- Red marks the default lookup error. Orange marks the enabled build, and blue marks the stored mask. A reuses it first, then B wakes and reuses the same entry. The final count is one build for two matchers.
+- A reuses the mask it built, then B wakes and reuses it. These events complete the first build; neither is a later cache hit.
+- Both matchers then make a second lookup. The existing entry produces a HIT and the same mask without another build. A cache hit supplies a mask; it does not select a token. Step 2 shows the sampler making that separate choice.
+- Red marks the default lookup error. Orange marks the enabled build, and blue marks the stored mask.
 
 ### Formula and symbols
 
-$$N_{build}^{false}=0,\qquad N_{build}^{true}=1,\qquad |E|=|A|+|R|+|U|=2+4+1=7$$
+$$N_{build}^{false}=0,\qquad N_{build}^{true}=1,\qquad N_{hit}^{true}=2,\qquad |E|=|A|+|R|+|U|=2+4+1=7$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $N_{build}^{false}$ | Constructions before the default lookup error | Phase 0, with no pending record |
 | $N_{build}^{true}$ | Constructions shared by the two enabled callers | The pending record and final counter |
+| $N_{hit}^{true}$ | Later lookups that find the existing entry | One second lookup by each matcher |
 | $E$ | The seven toy vocabulary entries in the stored mask | Step 4's constructed `bool_value` example |
 | $A$ | Two accepted entries | Step 4's `true` and `false` |
 | $R$ | Four rejected entries | Step 4's `tru`, `Paris`, `}` and `)` |
@@ -203,9 +208,10 @@ $$N_{build}^{false}=0,\qquad N_{build}^{true}=1,\qquad |E|=|A|+|R|+|U|=2+4+1=7$$
 | 3 | Building | Waiting | Stored · $2+4+1=7$ |
 | 4 | Reusing the stored mask | Waiting | Stored · no rebuild |
 | 5 | Reusing the stored mask | `WAKE → REUSE` | Stored · no rebuild |
-| 6 | Reusing the stored mask | Reusing the stored mask | $N_{build}^{true}=1$ |
+| 6 | `CALL 2 · LOOKUP → HIT` | `CALL 2 · LOOKUP → HIT` | Existing entry · no rebuild |
+| 7 | Reusing the stored mask | Reusing the stored mask | $N_{build}^{true}=1$, $N_{hit}^{true}=2$ |
 
-The default and enabled runs use the same two callers and the same empty cache. Only the option changes. Both enabled callers receive the stored mask, and the uncertain `true}` entry remains uncertain.
+The default and enabled runs use the same two callers and the same empty cache. Only the option changes. Both enabled callers receive the stored mask, and the uncertain `true}` entry remains uncertain. The second lookup is the cache hit; building and waiting are earlier events. No phase selects a token.
 
 ### Source boundary · not drawn on the stage
 
