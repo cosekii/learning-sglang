@@ -53,8 +53,8 @@
     caption: 'queue.get() resets the idle clock. A new chunk adds bytes without reading old messages, so the idle clock stays unchanged.',
     captionZh: 'queue.get() 把空闲钟归零。新 chunk 增加字节，却没有读取旧消息，所以空闲钟不变。',
   }, {
-    caption: 'The longest-idle stream fails first, even when another stream holds more bytes.',
-    captionZh: '最久没读取的流先失败，哪怕另一流积压更多。',
+    caption: 'req-behind triggers the overflow. req-idle fails because its reader has waited longest.',
+    captionZh: 'req-behind 触发超限。req-idle 的读者等待最久，所以它失败。',
   }, {
     caption: 'The coordinator fails another longest-idle stream until the total fits. This example fails two.',
     captionZh: 'coordinator 继续让最久没读的流失败，直到总量合格。这里失败两路。',
@@ -83,7 +83,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [290, 270, 290, 850, 260, 800, 850, 290][step] : [560, 700, 620, 660, 680, 610, 640, 656][step]);
+  const H = $derived(phone ? [290, 270, 290, 290, 260, 800, 850, 290][step] : [560, 700, 620, 660, 680, 610, 640, 656][step]);
   const bytes = (n: number) => n.toLocaleString('en-US');
   const desktopSmall: (number | null)[] = [12, 14, 13, 13.5, 14, 12.5, 13.5, 13];
   const desktopFont = (base: number) => `${desktopSmall[step] ?? base}px`;
@@ -433,37 +433,73 @@
         <text x={W / 2} y={phone ? 266 : 550} text-anchor="middle" class="rowlabel">{t('Which stream has the longest idle time?', '哪一路流最久没读取？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'delivery is not playback · constructed times' : 'Constructed times. This clock does not observe playback.', '交付不等于播放 · 构造时刻')}</text>
       {:else if step === 3}
-        <text x={phone ? 15 : 20} y="26" class="rowlabel">{t('THE LONGEST-IDLE STREAM FAILS FIRST', '最久没读取的流先失败')}</text>
-        <text x={phone ? 15 : 20} y="52" class="tag">{t('fail = end the stream with an error · cap = 12 B', '失败 = 用错误结束这一路流 · 上限 = 12 B')}</text>
-        <text x={phone ? 15 : 20} y="76" class="tag">{phone ? t('blue = kept · orange = failed stream', '蓝 = 保留 · 橙 = 失败流') : t('blue = queued and kept · orange = failed stream; its bytes leave the total', '蓝 = 保留的积压 · 橙 = 失败流；它的字节从总量减去')}</text>
-        <rect x={phone ? 15 : 20} y="104" width={phone ? 270 : 680} height="190" rx="11" fill="var(--bg)" stroke="var(--line)" />
-        <text x={W / 2} y="133" text-anchor="middle" class="tag strong">{t('BEFORE · total fits', '之前 · 总量不超上限')}</text>
-        <text x={W / 2} y="158" text-anchor="middle" class="formula">{DELIVERY_IDLE_CASE_STREAMS[0].bytes} + {DELIVERY_IDLE_CASE_STREAMS[1].bytes} = {DELIVERY_IDLE_BEFORE_BYTES} B ≤ {DELIVERY_TEST_CAP_BYTES} B</text>
-        {#each DELIVERY_IDLE_CASE_STREAMS as stream, i}
-          {@const x = phone ? 27 + i * 132 : 40 + i * 340}
-          <rect {x} y="180" width={phone ? 120 : 300} height="88" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={x + 12} y="205" class="mono">{stream.id}</text>
-          <text x={x + 12} y="232" class="tag strong">{stream.bytes} B · idle {stream.idleSeconds} s</text>
-          <text x={x + 12} y="255" class="tag">{i === 0 ? t('longest idle time', '最久没读取') : t('larger backlog', '积压更大')}</text>
-        {/each}
-        <g opacity={phase >= 1 ? 1 : 0.18} style="transition: opacity 400ms">
-          <rect x={phone ? 15 : 170} y="320" width={phone ? 270 : 380} height="66" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={W / 2} y="347" text-anchor="middle" class="tag strong">req-behind + {DELIVERY_IDLE_TRIGGER_BYTES} B</text>
-          <text x={W / 2} y="373" text-anchor="middle" class="result">{DELIVERY_IDLE_BEFORE_BYTES} + {DELIVERY_IDLE_TRIGGER_BYTES} = {DELIVERY_IDLE_OVER_BYTES} B &gt; {DELIVERY_TEST_CAP_BYTES} B</text>
+        {@const beforeY = phone ? 70 : 112}
+        {@const streamY = beforeY + (phone ? 42 : 68)}
+        {@const triggerY = phone ? 70 : 320}
+        {@const outcomeY = phone ? 70 : 412}
+        {@const cardY = outcomeY + (phone ? 36 : 51)}
+        {@const formulaY = outcomeY + (phone ? 88 : 147)}
+        {@const noteY = outcomeY + (phone ? 104 : 181)}
+        <text x={phone ? 15 : 20} y={phone ? 12 : 26} class="rowlabel">{t('THE LONGEST-IDLE STREAM FAILS FIRST', '最久没读取的流先失败')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 28 : 52} class="tag">{phone ? t('trigger = stream crossing cap · cap = 12 B', '触发者 = 新增后超限的流 · 上限 12 B') : t('trigger = stream whose new bytes cross the cap · fail = end a stream with an error · cap = 12 B', '触发者 = 新增字节后让总量超限的流 · 失败 = 用错误结束一路流 · 上限 = 12 B')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 44 : 76} class="tag">{phone ? t('unread bytes · longest wait fails · trigger can fail too', '有未读字节 · 等待最久先失败 · 触发者也会失败') : t('RULE · only streams with unread bytes · the longest-waiting reader fails · the trigger can fail too', '规则 · 只看还有未读字节的流 · 读者等待最久的先失败 · 触发者也可能失败')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 60 : 96} class="tag">{phone ? t('fail = stream error · blue kept · orange failed', '失败 = 错误结束 · 蓝 = 保留 · 橙 = 失败流') : t('blue = kept · orange = stream chosen to fail; its bytes leave the total', '蓝 = 保留 · 橙 = 选中失败的流；它的字节从总量减去')}</text>
+        <g opacity={phone ? (phase === 0 ? 1 : 0) : 1} style="transition: opacity 400ms" data-card>
+          <rect x={phone ? 15 : 20} y={beforeY} width={phone ? 270 : 680} height={phone ? 84 : 190} rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y={beforeY + (phone ? 12 : 21)} text-anchor="middle" class="tag strong">{t('BEFORE · total fits', '之前 · 总量不超上限')}</text>
+          <text x={W / 2} y={beforeY + (phone ? 32 : 46)} text-anchor="middle" class="formula">{DELIVERY_IDLE_CASE_STREAMS[0].bytes} + {DELIVERY_IDLE_CASE_STREAMS[1].bytes} = {DELIVERY_IDLE_BEFORE_BYTES} B ≤ {DELIVERY_TEST_CAP_BYTES} B</text>
+          {#each DELIVERY_IDLE_CASE_STREAMS as stream, i}
+            {@const x = phone ? 27 + i * 132 : 40 + i * 340}
+            <rect {x} y={streamY} width={phone ? 120 : 300} height={phone ? 40 : 88} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={x + 12} y={streamY + (phone ? 10 : 25)} class="mono">{stream.id}</text>
+            <text x={x + 12} y={streamY + (phone ? 23 : 52)} class="tag strong">{stream.bytes} B · idle {stream.idleSeconds} s</text>
+            <text x={x + 12} y={streamY + (phone ? 35 : 75)} class="tag">{i === 0 ? t('longest idle time', '最久没读取') : t('larger backlog', '积压更大')}</text>
+          {/each}
         </g>
-        <g opacity={phase >= 2 ? 1 : 0.12} style="transition: opacity 500ms">
-          <rect x={phone ? 15 : 20} y="412" width={phone ? 270 : 680} height="150" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y="441" text-anchor="middle" class="tag strong">{t('AFTER · fail req-idle, keep req-behind', '之后 · req-idle 失败，req-behind 保留')}</text>
-          <rect x={phone ? 27 : 40} y="463" width={phone ? 120 : 300} height="72" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={phone ? 39 : 52} y="491" class="mono">req-idle</text>
-          <text x={phone ? 39 : 52} y="518" class="tag strong">FAIL · −{DELIVERY_IDLE_CASE_STREAMS[0].bytes} B</text>
-          <rect x={phone ? 159 : 380} y="463" width={phone ? 120 : 300} height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 171 : 392} y="491" class="mono">req-behind</text>
-          <text x={phone ? 171 : 392} y="518" class="tag strong">{DELIVERY_IDLE_AFTER_BYTES} B · {t('KEPT', '保留')}</text>
-          <text x={W / 2} y="596" text-anchor="middle" class="formula">{DELIVERY_IDLE_OVER_BYTES} − {DELIVERY_IDLE_CASE_STREAMS[0].bytes} = {DELIVERY_IDLE_AFTER_BYTES} B ≤ {DELIVERY_TEST_CAP_BYTES} B</text>
+        <g opacity={(phone ? phase === 1 : phase >= 1) ? 1 : 0} style="transition: opacity 400ms" data-card>
+          <rect x={phone ? 15 : 170} y={triggerY} width={phone ? 270 : 380} height={phone ? 84 : 76} rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={W / 2} y={triggerY + (phone ? 12 : 27)} text-anchor="middle" class="tag strong">TRIGGER · req-behind + {DELIVERY_IDLE_TRIGGER_BYTES} B</text>
+          <text x={W / 2} y={triggerY + (phone ? 34 : 53)} text-anchor="middle" class="result">{DELIVERY_IDLE_BEFORE_BYTES} + {DELIVERY_IDLE_TRIGGER_BYTES} = {DELIVERY_IDLE_OVER_BYTES} B &gt; {DELIVERY_TEST_CAP_BYTES} B</text>
+          <text x={W / 2} y={triggerY + (phone ? 58 : 71)} text-anchor="middle" class="tag">{phone ? t('new bytes crossed cap · not how coordinator chooses', '新增字节造成超限 · 触发身份不决定选谁') : t('new bytes crossed cap · not how the coordinator chooses', '新增字节让总量超限 · 触发身份不决定选谁')}</text>
         </g>
-        <text x={W / 2} y={phone ? 770 : 626} text-anchor="middle" class="rowlabel">{t('What if one failure is not enough?', '如果失败一路还不够呢？')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Unit-test values; idle timestamps were adjusted.', '单元测试算例；空闲时间戳经过调整。')}</text>
+        <g opacity={phase === 2 ? 1 : 0} style="transition: opacity 400ms" data-card>
+          <rect x={phone ? 15 : 20} y={outcomeY} width={phone ? 270 : 680} height={phone ? 110 : 196} rx="11" fill="var(--bg)" stroke="var(--fg)" />
+          <text x={W / 2} y={outcomeY + (phone ? 12 : 29)} text-anchor="middle" class="tag strong">{phone ? t('SELECT · unread bytes only', '选择 · 只看未读字节') : t('SELECT · only streams with unread bytes', '选择 · 只看还有未读字节的流')}</text>
+          <rect x={phone ? 27 : 40} y={cardY} width={phone ? 120 : 300} height={phone ? 40 : 72} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 39 : 52} y={cardY + (phone ? 10 : 28)} class="mono">req-idle</text>
+          <text x={phone ? 39 : 52} y={cardY + (phone ? 25 : 55)} class="tag strong">{phone ? t('100 s · LONGEST', '100 秒 · 最久') : t('idle 100 s · LONGEST WAIT → FAIL', '空闲 100 秒 · 等待最久 → 失败')}</text>
+          <rect x={phone ? 159 : 380} y={cardY} width={phone ? 120 : 300} height={phone ? 40 : 72} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 171 : 392} y={cardY + (phone ? 10 : 28)} class="mono">req-behind</text>
+          <text x={phone ? 171 : 392} y={cardY + (phone ? 25 : 55)} class="tag strong">{phone ? t('2 s · TRIGGER', '2 秒 · 触发者') : t('idle 2 s · trigger + larger · NOT SELECTED', '空闲 2 秒 · 触发＋更大 · 不选')}</text>
+          <text x={W / 2} y={formulaY} text-anchor="middle" class="formula">{phone ? t('100 s > 2 s → longest wait=req-idle', '100 秒 > 2 秒 → 等待最久=req-idle') : t('idle 100 s > 2 s → longest wait=req-idle', '空闲 100 秒 > 2 秒 → 等待最久=req-idle')}</text>
+          <text x={W / 2} y={noteY} text-anchor="middle" class="tag">{t('trigger and backlog size do not decide who fails', '触发身份和积压大小都不决定谁失败')}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 400ms" data-card>
+          <rect x={phone ? 15 : 20} y={outcomeY} width={phone ? 270 : 680} height={phone ? 110 : 196} rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x={W / 2} y={outcomeY + (phone ? 12 : 29)} text-anchor="middle" class="tag strong">{phone ? t('AFTER · longest wait fails · trigger kept', '之后 · 等待最久者失败 · 触发者保留') : t('AFTER · longest-waiting req-idle FAILS · trigger req-behind KEPT', '之后 · 等待最久的 req-idle 失败 · 触发者 req-behind 保留')}</text>
+          <rect x={phone ? 27 : 40} y={cardY} width={phone ? 120 : 300} height={phone ? 40 : 72} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 39 : 52} y={cardY + (phone ? 10 : 28)} class="mono">req-idle</text>
+          <text x={phone ? 39 : 52} y={cardY + (phone ? 25 : 55)} class="tag strong">FAIL · −{DELIVERY_IDLE_CASE_STREAMS[0].bytes} B</text>
+          <rect x={phone ? 159 : 380} y={cardY} width={phone ? 120 : 300} height={phone ? 40 : 72} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 171 : 392} y={cardY + (phone ? 10 : 28)} class="mono">req-behind</text>
+          <text x={phone ? 171 : 392} y={cardY + (phone ? 25 : 55)} class="tag strong">{DELIVERY_IDLE_AFTER_BYTES} B · {t('KEPT', '保留')}</text>
+          <text x={W / 2} y={formulaY} text-anchor="middle" class="formula">{DELIVERY_IDLE_OVER_BYTES} − {DELIVERY_IDLE_CASE_STREAMS[0].bytes} = {DELIVERY_IDLE_AFTER_BYTES} B ≤ {DELIVERY_TEST_CAP_BYTES} B</text>
+          <text x={W / 2} y={noteY} text-anchor="middle" class="tag">{phone ? t(`${DELIVERY_IDLE_CASE_STREAMS[0].bytes} B · idle ${DELIVERY_IDLE_CASE_STREAMS[0].idleSeconds} s · ${DELIVERY_IDLE_CASE_STREAMS[1].bytes} B · idle ${DELIVERY_IDLE_CASE_STREAMS[1].idleSeconds} s`, `${DELIVERY_IDLE_CASE_STREAMS[0].bytes} B · idle ${DELIVERY_IDLE_CASE_STREAMS[0].idleSeconds} s · ${DELIVERY_IDLE_CASE_STREAMS[1].bytes} B · idle ${DELIVERY_IDLE_CASE_STREAMS[1].idleSeconds} s`) : t('req-behind stays because its queue read is fresher, not because it triggered', 'req-behind 因读取较新而保留，不是因为它是触发者')}</text>
+        </g>
+        {#if phone}
+          <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+            <rect x="15" y="190" width="270" height="34" rx="7" fill="var(--bg)" stroke={phase === 1 ? 'var(--fg)' : 'var(--line)'} />
+            <text x="24" y="202" class="tag strong">{t('BEFORE → TRIGGER · req-behind + 4 B', '之前 → TRIGGER · req-behind + 4 B')}</text>
+            <text x="24" y="218" class="tag">{DELIVERY_IDLE_CASE_STREAMS[0].bytes} + {DELIVERY_IDLE_CASE_STREAMS[1].bytes} = {DELIVERY_IDLE_BEFORE_BYTES} B ≤ {DELIVERY_TEST_CAP_BYTES} B · {DELIVERY_IDLE_BEFORE_BYTES} + {DELIVERY_IDLE_TRIGGER_BYTES} = {DELIVERY_IDLE_OVER_BYTES} B &gt; {DELIVERY_TEST_CAP_BYTES} B</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+            <rect x="15" y="228" width="270" height="34" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="24" y="240" class="tag strong">{t('3 SELECT longest wait = req-idle → 4 AFTER', '3 选择等待最久 req-idle → 4 之后')}</text>
+            <text x="24" y="256" class="tag">{DELIVERY_IDLE_OVER_BYTES} − {DELIVERY_IDLE_CASE_STREAMS[0].bytes} = {DELIVERY_IDLE_AFTER_BYTES} B ≤ {DELIVERY_TEST_CAP_BYTES} B · {t('trigger kept', '触发者保留')}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={phone ? 276 : 626} text-anchor="middle" class="rowlabel">{t('What if one failure is not enough?', '如果失败一路还不够呢？')}</text>
+        {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Unit-test values; idle timestamps were adjusted.', '单元测试算例；空闲时间戳经过调整。')}</text>{/if}
       {:else if step === 4}
         <text x={phone ? 5 : 20} y={phone ? 18 : 26} class="rowlabel">{t('REPEAT UNTIL THE TOTAL FITS', '重复失败，直到总量合格')}</text>
         <text x={phone ? 5 : 20} y={phone ? 36 : 52} class="tag">{phone ? t('longest idle time · at least 1 B waiting', '最久没读 · 至少 1 B 等待') : t('same rule: longest idle time among streams with at least 1 B waiting', '每次规则相同：从至少 1 B 等待的流里选最久没读的')}</text>

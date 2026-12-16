@@ -108,6 +108,22 @@ function requiredContent(step, lang, width) {
     lang === 'zh' ? '合计未读内部声音' : 'aggregate unread internal audio',
     lang === 'zh' ? '不是请求截止时间' : 'not a request deadline',
   ];
+  if (step === 4) {
+    if (lang === 'zh') return [
+      'req-idle', 'req-behind', '4 B · idle 100 s', '8 B · idle 2 s',
+      phone ? '有未读字节 · 等待最久先失败 · 触发者也会失败' : '规则 · 只看还有未读字节的流 · 读者等待最久的先失败 · 触发者也可能失败',
+      'TRIGGER · req-behind + 4 B', '12 + 4 = 16 B > 12 B',
+      phone ? '之后 · 等待最久者失败 · 触发者保留' : '之后 · 等待最久的 req-idle 失败 · 触发者 req-behind 保留',
+      '16 − 4 = 12 B ≤ 12 B',
+    ];
+    return [
+      'req-idle', 'req-behind', '4 B · idle 100 s', '8 B · idle 2 s',
+      phone ? 'unread bytes · longest wait fails · trigger can fail too' : 'RULE · only streams with unread bytes · the longest-waiting reader fails · the trigger can fail too',
+      'TRIGGER · req-behind + 4 B', '12 + 4 = 16 B > 12 B',
+      phone ? 'AFTER · longest wait fails · trigger kept' : 'AFTER · longest-waiting req-idle FAILS · trigger req-behind KEPT',
+      '16 − 4 = 12 B ≤ 12 B',
+    ];
+  }
   if (lang === 'zh') {
     if (step === 8) {
       if (phone) return [
@@ -175,6 +191,35 @@ function checkPhase(step, scope, state) {
     if (state.phase === 1 && state.queueGetHighlight !== 'underline') fail(scope, 'queue.get() location is not underlined during the read');
     if (state.phase === 3 && !state.visibleText.includes('idle = 2 s')) fail(scope, 'producing changed the idle clock');
     if (state.phase === 3 && !state.visibleText.includes(langIsZh(state.visibleText) ? 'old-1 + old-2 仍在队列' : 'old-1 + old-2 still queued')) fail(scope, 'the new chunk erased the unread old-message identities');
+  }
+  if (step === 4) {
+    const zh = langIsZh(state.visibleText);
+    const selectTitle = zh ? '选择 ·' : 'SELECT ·';
+    const afterTitle = zh ? '之后 ·' : 'AFTER ·';
+    if (state.phase === 0) {
+      if (!state.visibleText.includes('4 + 8 = 12 B ≤ 12 B')) fail(scope, 'Step 4 does not start at the fitting total');
+      if (state.visibleText.includes('TRIGGER · req-behind')) fail(scope, 'Step 4 reveals the trigger before its phase');
+    }
+    if (state.phase === 1) {
+      for (const required of ['TRIGGER · req-behind + 4 B', '12 + 4 = 16 B > 12 B', zh ? '不决定选谁' : 'coordinator chooses']) {
+        if (!state.visibleText.includes(required)) fail(scope, `trigger phase missing ${required}`);
+      }
+      if (state.visibleText.includes(selectTitle)) fail(scope, 'selection appears before the trigger finishes');
+    }
+    if (state.phase === 2) {
+      for (const required of [selectTitle, 'req-idle', 'req-behind', zh ? '触发身份和积压大小都不决定谁失败' : 'trigger and backlog size do not decide who fails']) {
+        if (!state.visibleText.includes(required)) fail(scope, `selection phase missing ${required}`);
+      }
+      if (!state.visibleText.includes('100') || !state.visibleText.includes('2')) fail(scope, 'selection phase lost the two idle times');
+      if (!state.visibleText.includes('longest wait=req-idle') && !state.visibleText.includes('等待最久=req-idle')) fail(scope, 'selection phase does not name the longest-waiting stream');
+      if (state.visibleText.includes(afterTitle)) fail(scope, 'outcome appears before selection finishes');
+    }
+    if (state.phase === 3) {
+      for (const required of [afterTitle, 'req-idle', 'req-behind', '16 − 4 = 12 B ≤ 12 B']) {
+        if (!state.visibleText.includes(required)) fail(scope, `outcome phase missing ${required}`);
+      }
+      if (!state.visibleText.includes(zh ? '触发者 req-behind 保留' : 'trigger req-behind KEPT') && !state.visibleText.includes(zh ? '触发者保留' : 'trigger kept')) fail(scope, 'final state does not preserve the triggering stream');
+    }
   }
   if (step === 8) {
     const zh = langIsZh(state.visibleText);
@@ -269,7 +314,7 @@ async function stageEntry(step, { lang, width, height, entry, reduced = false })
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         for (const item of state.containment) fail(scope, `phase ${state.phase} card containment ${JSON.stringify(item)}`);
-        const expectedCards = step === 8 ? 8 : step === 1 || step === 3 ? 2 : 3;
+        const expectedCards = step === 8 ? 8 : step === 4 ? 4 : step === 1 || step === 3 ? 2 : 3;
         if (state.cardCount !== expectedCards) fail(scope, `phase ${state.phase} has ${state.cardCount} instrumented cards, expected ${expectedCards}`);
         if (width < 600 && step === 1 && (!state.legendWaiting || !state.legendRead)) fail(scope, 'phone waiting/read swatch missing');
         if (width < 600 && step === 2 && (!state.legendCounted || !state.legendExcluded)) fail(scope, 'phone counted/excluded swatch missing');
@@ -337,11 +382,13 @@ async function deepEntry(step, lang, width, height) {
     if (record.rawMath) fail(scope, 'raw math');
     const requiredDeep = step === 8
       ? ['requests', 'partial_results', 'delivered', 'stream_queues', lang === 'zh' ? 'transport 不可用' : 'transport unavailable', '497-553', '628-708', '1006', lang === 'zh' ? '结果等待记录' : 'result-wait record', lang === 'zh' ? '输出队列映射' : 'output queue map', lang === 'zh' ? '第 3 章第 3 步介绍了 requests 和 completion_futures' : 'Ch. 3 Step 3 introduced requests and completion_futures', lang === 'zh' ? '没有后台释放' : 'no background release']
-      : step === 2
-        ? ['top-level', '96,000', '3.1/N', 'nested.audio_waveform', lang === 'zh' ? '不是请求截止时间' : 'not a request deadline']
-        : step === 3
-          ? ['Coordinator.stream()', 'queue.get()', 'old-1', 'old-2', 'new-3', lang === 'zh' ? '顶层 bytes' : 'top-level bytes', lang === 'zh' ? '不能证明' : 'does not prove']
-          : ['Coordinator.stream()', 'queue.get()', lang === 'zh' ? '交付不等于播放' : 'Delivery is not playback'];
+      : step === 4
+        ? ['reader_idle_since_s', 'req-idle', 'req-behind', lang === 'zh' ? '触发者没有豁免' : 'no exemption for the trigger', lang === 'zh' ? '并列' : 'tie', lang === 'zh' ? '空候选集' : 'empty candidate set', '1102-1131', '1516-1539']
+        : step === 2
+          ? ['top-level', '96,000', '3.1/N', 'nested.audio_waveform', lang === 'zh' ? '不是请求截止时间' : 'not a request deadline']
+          : step === 3
+            ? ['Coordinator.stream()', 'queue.get()', 'old-1', 'old-2', 'new-3', lang === 'zh' ? '顶层 bytes' : 'top-level bytes', lang === 'zh' ? '不能证明' : 'does not prove']
+            : ['Coordinator.stream()', 'queue.get()', lang === 'zh' ? '交付不等于播放' : 'Delivery is not playback'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }

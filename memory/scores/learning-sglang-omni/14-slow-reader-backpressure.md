@@ -130,3 +130,16 @@
 - 加强审计在初版前复现 **383 failures**，创建纠错前另复现 **728 failures**。最终 `report-after-omni175-create-fix-final.json` 为 **18 stage entries、130 stage states（含 reduced motion）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。审计逐相断言同一个 `req-1` 元素，拒绝创建时凭空出现 output／12 B、提前清空 `partial_results` 或在读者清理前释放 ID。最低桌面／手机字 **10.231803／10.760237 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
 - 共享 Steps 1／2／3／5 回归为 **64 entries、232 stage states、32 deep states、`failures=[]`**。build **138 页**；transcript 连跑同 SHA-256 `14070c248533ea05d9c7db726a952f47fe168df2bbea11100afa260586f1e46d`，8 步无 flag；Step 8 readability 0 机械问题；deep-check、zh-check、英中 Step 8 mobile 均通过；`git diff --check` 通过。
 - 当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实连接、模型、GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-176**。
+
+## Omni-176 作者返工（2026-12-16）
+
+本单元只改 Step 4 的触发者与淘汰选择规则及相邻接缝。`req-behind` 新增 4 B，让总量从 12 B 变成 16 B；舞台新增独立的 SELECT 相，只比较仍有未读字节的两路，用 `100 s > 2 s` 选出等待最久的 `req-idle`，再减去它的 4 B 回到 12 B。触发身份和积压大小都不决定谁失败。`req-behind` 因读取较新而保留，不是因为触发者有豁免；如果触发者的读取时刻也最老，同一条规则也会选它。双语 deep 给出 `argmin`、空候选集边界、并列时字典插入顺序和不保证更广公平性的边界。手机改成单面板动画加两行回顾，末相和 reduced-motion 都保留触发、选择与扣账。finding 不自行关闭，等协调固定复审。
+
+| 步 | R1 小学生复述 | 作者易读分 /12 | 作者原十二项 /24 | 内容洞 | 已观察显示洞 | 最差两条 |
+|---|---|---:|---:|---:|---:|---|
+| 4 | `req-behind` 新增 4 字节，让总量超过 12；`req-idle` 因读者等待最久而失败，总量又回到 12。 | 12 | 24 | 0 | 0 | R2 一步一件新事 2/2；R3 新词白话 2/2 |
+
+- 独立 general reviewer 初审 **NO-GO**：10/12、22/24，指出 `positive-backlog`、`queue-read timestamp`、`exemption` 和 `selection key` 同相堆叠且缺少白话。舞台改成「只有未读字节的流候选、等待最久者失败、触发者也会失败、触发身份和积压大小不决定选谁」后，同一 reviewer 终审 **scoped GO**：12/12、24/24、内容洞 0、DOM／几何显示洞 0。真实儿童冷读未运行。
+- 基线 `report-before.json` 为 **332 failures**，包含缺少 SELECT 相、触发者规则不明和手机 controls 越出首屏。最终 `report-after-plain-final.json` 为 **18 stage entries、66 stage states（含 reduced motion）、8 deep states、`failures=[]`**，覆盖英中、桌面／360／390／430、direct／previous 和抽屉。最低桌面／手机字 **10.560938／10.760237 CSS px**，手机 controls 最大底边 **840.59375 < 844**。
+- 共享 Steps 1／2／3／5 回归为 **64 entries、232 stage states、32 deep states、`failures=[]`**。build **138 页**；transcript 连跑同 SHA-256 `f0e7c184276d5bcd5a0d13cad190b005a0241da885ae1e87c050b9ead000606e`，8 步无 flag；Step 4 readability 0 mechanical problems；deep-check 8 steps；zh-check all clear；英中全章 mobile 与改动步复测均 no layout breaks；`git diff --check` 通过。
+- 当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实连接、模型、GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-177**。

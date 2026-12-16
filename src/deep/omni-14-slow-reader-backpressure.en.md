@@ -144,23 +144,28 @@ The next step gives two streams different idle durations and backlog sizes to sh
 
 ## Step 4 · The longest-idle reader fails first
 
-> **In one line:** Over the cap, the coordinator picks the stream with the longest idle time rather than the largest backlog.
+> **In one line:** `req-behind` triggers the overflow, but the coordinator fails `req-idle` because its queue-read timestamp is oldest.
 
 ### On the stage
 
-- The cap is 12 B. Initially `req-idle` holds 4 B with 100 idle seconds, while `req-behind` holds 8 B with 2 idle seconds. They total exactly 12 B.
-- `req-behind` adds 4 B, making `12 + 4 = 16 B` and crossing the cap.
-- Orange marks `req-idle` failing and its 4 B leaving the shared total. Blue marks `req-behind` staying.
-- Removing 4 B returns the total to 12 B. The larger backlog survives because its reader is fresher. Step 8 covers the remaining queue and ID cleanup.
+- The cap is 12 B. A trigger is the stream whose new bytes cross that cap. Candidates are streams with unread bytes. The rule picks the oldest `reader_idle_since_s`, and the trigger can fail too.
+- Initially `req-idle` holds 4 B with 100 idle seconds, while `req-behind` holds 8 B with 2 idle seconds. They total exactly 12 B.
+- `req-behind` adds 4 B, making `12 + 4 = 16 B` and crossing the cap. Its trigger identity and larger backlog do not decide who fails.
+- The selection phase compares the same two candidates. Since 100 idle seconds exceeds 2, it picks `req-idle`.
+- Orange marks `req-idle` failing and its 4 B leaving the shared total. Blue marks `req-behind` staying because its queue read is fresher. Removing 4 B returns the total to 12 B. Phones show one changing panel and retain the same records in a two-row recap. Step 8 covers queue and ID cleanup.
 
 ### Formula
 
 $$
-T_{queue,after}=T_{queue,before}+A_{added}-Q_{failed}
+F=\operatorname{argmin}_{s:Q_s>0}R_s,\qquad T_{queue,after}=T_{queue,before}+A_{added}-Q_{failed}
 $$
 
 | Symbol | Meaning | Size | Source |
 |---|---|---:|---|
+| $F$ | Stream selected to fail | `req-idle` | Selection rule |
+| $s$ | Candidate stream | `req-idle` or `req-behind` | This step |
+| $Q_s$ | Candidate's undelivered bytes, required to be positive | 4 B or 12 B after the addition | Unit test |
+| $R_s$ | Candidate's `reader_idle_since_s` timestamp | Older for `req-idle` | Unit test with adjusted times |
 | $T_{queue,before}$ | Shared backlog before the new message | 12 B | Unit test |
 | $A_{added}$ | Added audio | 4 B | Unit test |
 | $Q_{failed}$ | Backlog removed with the failed stream | 4 B | Longest-idle `req-idle` |
@@ -169,11 +174,13 @@ $$
 
 ### The numbers on the stage
 
+At one current time, 100 idle seconds is older than 2 idle seconds, so $R_{req\text{-}idle}<R_{req\text{-}behind}$ and $F=req\text{-}idle$.
+
 $$
 T_{queue,after}=12+4-4=12\ \text{B}\leq C_{cap}=12\ \text{B}
 $$
 
-Selection runs only while $T_{queue}>C_{cap}$, so equality does not trigger it. Candidates must hold positive undelivered bytes. The oldest last-read timestamp identifies the stream with the longest current idle time.
+Selection runs only while $T_{queue}>C_{cap}$, so equality does not trigger it. A consistent ledger cannot have an empty candidate set while its total exceeds the cap. The implementation's `min` has no empty-set default. On a tie, Python's `min` returns the first stream encountered in the backlog dictionary's insertion order. There is no exemption for the trigger: if that stream also has the oldest timestamp, the same rule selects it. This example gives no broader fairness guarantee.
 
 ### Boundary and sources
 
