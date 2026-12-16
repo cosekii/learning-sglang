@@ -14,6 +14,10 @@
     TENSOR_PATH_AMPERE_LOCAL_ROWS, TENSOR_PATH_AMPERE_OUTPUT_COLUMNS,
     TENSOR_PATH_AMPERE_OUTPUT_ROWS, TENSOR_PATH_AMPERE_OUTPUT_VALUES,
     TENSOR_PATH_AMPERE_VALUES_PER_LANE, TENSOR_PATH_GENERATION_COUNT,
+    TENSOR_PATH_AMPERE_A_EXAMPLE_REGISTERS, TENSOR_PATH_AMPERE_B_EXAMPLE_REGISTERS,
+    TENSOR_PATH_AMPERE_A_EXAMPLE_COORDINATES, TENSOR_PATH_AMPERE_B_EXAMPLE_COORDINATES,
+    TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW, TENSOR_PATH_LDMATRIX_X1_VALUE_ROW,
+    TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -83,6 +87,32 @@
       phoneZh: `下一步：lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} 的 8 个 A、4 个 B`,
     },
   ];
+  const inputActions: Localized[] = [
+    {
+      en: 'A uses two rows and two K pairs: eight values for lane 5.',
+      phoneEn: 'A: 2 rows × 2 K pairs = 8 values',
+      zh: 'A 用两行和两段 K：lane 5 共持有八个值。',
+      phoneZh: 'A：2 行 × 2 段 K = 8 个值',
+    },
+    {
+      en: 'B uses two K pairs in one N column: four values for lane 5.',
+      phoneEn: 'B: 2 K pairs × 1 N column = 4 values',
+      zh: 'B 在同一 N 列中用两段 K：lane 5 共持有四个值。',
+      phoneZh: 'B：2 段 K × 1 个 N 列 = 4 个值',
+    },
+    {
+      en: `For ldmatrix.x1, lanes 0–7 supply row addresses. Lane 5 supplies row ${TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW}'s address.`,
+      phoneEn: `address: lane 5 → row ${TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW}`,
+      zh: `ldmatrix.x1 让 lane 0–7 提供行地址，lane 5 提供第 ${TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW} 行的地址。`,
+      phoneZh: `地址：lane 5 → 第 ${TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW} 行`,
+    },
+    {
+      en: `Receiving values is a separate role: lane 5 gets row ${TENSOR_PATH_LDMATRIX_X1_VALUE_ROW}, columns ${TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join(' and ')}.`,
+      phoneEn: `receive: lane 5 → row ${TENSOR_PATH_LDMATRIX_X1_VALUE_ROW}, cols ${TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join(',')}`,
+      zh: `接收值是另一件事：lane 5 收到第 ${TENSOR_PATH_LDMATRIX_X1_VALUE_ROW} 行、第 ${TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join('、')} 列。`,
+      phoneZh: `接收：lane 5 → 第 ${TENSOR_PATH_LDMATRIX_X1_VALUE_ROW} 行，第 ${TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join('、')} 列`,
+    },
+  ];
   const steps = [{
     caption: `D = A × B + C stays unchanged. ${TENSOR_PATH_GENERATION_COUNT} GPU generations place A, B and the running result differently.`,
     captionZh: `公式 D = A × B + C 不变。${TENSOR_PATH_GENERATION_COUNT} 代 GPU 把 A、B 和累计结果放在不同位置。`,
@@ -91,6 +121,10 @@
     caption: `Lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} owns four C/D values. Its group picks two rows; its position picks two columns.`,
     captionZh: `lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} 持有 4 个 C/D 值。所在组选两行，组内位置选两列。`,
     actions: fragmentActions, desktopH: 600, phoneH: 360,
+  }, {
+    caption: `Lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} holds eight A values and four B values. ldmatrix separates supplying an address from receiving values.`,
+    captionZh: `lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} 持有 8 个 A 值、4 个 B 值。ldmatrix 把提供地址和接收值分开。`,
+    actions: inputActions, desktopH: 660, phoneH: 400,
   }];
   const generations = [
     { id: 'ampere', name: 'AMPERE', subtitleEn: 'earlier GPU generation', subtitleZh: '较早的 GPU 代' },
@@ -156,6 +190,8 @@
     : 40 + column * 34;
   const gridY = (row: number) => phone ? 90 + (row % TENSOR_PATH_AMPERE_LOCAL_ROWS) * 14 : 132 + row * 20;
   const exampleCoordinateText = TENSOR_PATH_AMPERE_EXAMPLE_COORDINATES.map(({ row, column }) => `(${row},${column})`).join(' ');
+  const aCoordinateText = TENSOR_PATH_AMPERE_A_EXAMPLE_COORDINATES.join(' ');
+  const bCoordinateText = TENSOR_PATH_AMPERE_B_EXAMPLE_COORDINATES.join(' ');
   const cellState = (row: number, column: number) => {
     if (phase >= 3 && TENSOR_PATH_AMPERE_CD_LANE(row, column) === TENSOR_PATH_AMPERE_EXAMPLE_LANE) return 'value';
     if (phase === 1 && TENSOR_PATH_AMPERE_EXAMPLE_ROWS.includes(row)) return 'rows';
@@ -252,7 +288,7 @@
       </g>
       {#if !phone}<text x="360" y="574" class="footnote" text-anchor="middle">{t('common instruction paths · some Blackwell modes read A from TMEM', '常见指令路径 · 部分 Blackwell 模式从 TMEM 读取 A')}</text>{/if}
       <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('common paths · Blackwell A can also use TMEM · no GPU ran', '常见路径 · Blackwell 的 A 也可在 TMEM · 未运行 GPU') : t('constructed map from the pinned source · no kernel or GPU ran', '依据固定来源构造对照 · 未运行 kernel 或 GPU')}</text>
-      {:else}
+      {:else if step === 1}
         <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('Ampere C/D · owner lanes', 'Ampere C/D · 持有 lane') : t(`Ampere C/D · ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} values, ${TENSOR_PATH_AMPERE_LANES} owner lanes`, `Ampere C/D · ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} 个值，${TENSOR_PATH_AMPERE_LANES} 个持有 lane`)}</text>
         <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('C/D owner map · number = lane ID', 'C/D 所有者图 · 数字 = lane ID') : t('C and D share this map; each grid number is a lane ID.', 'C 和 D 共用这张图；格中数字是 lane ID。')}</text>
         {#if phase === FINAL_PHASE}
@@ -362,6 +398,92 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('pinned m16n8k16 map · no GPU ran', '固定 m16n8k16 映射 · 未运行 GPU') : t('constructed from the pinned m16n8k16 C/D map · no instruction or GPU ran', '按固定的 m16n8k16 C/D 映射构造 · 未运行指令或 GPU')}</text>
+      {:else}
+        <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('A/B fragments + ldmatrix', 'A/B fragment + ldmatrix') : t('Lane 5 · A/B fragments and ldmatrix', 'lane 5 · A/B fragment 与 ldmatrix')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('m16n8k16 · fp16/bf16', 'm16n8k16 · fp16/bf16') : t('mma.sync.m16n8k16 · A row-major · B column-major · fp16/bf16 inputs', 'mma.sync.m16n8k16 · A 按行排列 · B 按列排列 · fp16/bf16 输入')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 52 : 76} class="action">{actionText}</text>
+        <g data-mech="blue-key">
+          <rect x={phone ? 210 : 560} y={phone ? 310 : 392} width={phone ? 10 : 12} height={phone ? 10 : 12} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 224 : 578} y={phone ? 320 : 404} class="tag">{t('blue = current', '蓝 = 当前')}</text>
+        </g>
+
+        {#if !phone}
+          <g data-mech="a-fragment" data-state={ruleState(0)} data-values={aCoordinateText} class:current-field={phase === 0}>
+            <rect x="20" y="100" width="335" height="250" rx="10" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="36" y="126" class="boxtitle">{t('A · row-major · (m,k) · 8 values', 'A · 按行 · (m,k) · 8 个值')}</text>
+            <text x="36" y="152" class="mono">{t('rows', '行')} = g, g + 8 · {t('K pairs', 'K 段')} = 2t, 2t + 8</text>
+            <text x="36" y="176" class="small">{t('each pair includes start, start + 1', '每段包含 start、start + 1')}</text>
+            {#each TENSOR_PATH_AMPERE_A_EXAMPLE_REGISTERS as { register, row, columns }}
+              <text x="36" y={208 + register * 28} class="mono">r{register} · ({row},{columns[0]}) ({row},{columns[1]})</text>
+            {/each}
+            <text x="36" y="326" class="small">{t('2 × 16-bit values per 32-bit register', '每个 32-bit register 装 2 个 16-bit 值')}</text>
+          </g>
+          <g data-mech="b-fragment" data-state={ruleState(1)} data-values={bCoordinateText} class:current-field={phase === 1}>
+            <rect x="365" y="100" width="335" height="250" rx="10" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="381" y="126" class="boxtitle">{t('B · column-major · (k,n) · 4 values', 'B · 按列 · (k,n) · 4 个值')}</text>
+            <text x="381" y="152" class="mono">{t('N column', 'N 列')} = g · {t('K pairs', 'K 段')} = 2t, 2t + 8</text>
+            <text x="381" y="176" class="small">{t('each pair includes start, start + 1', '每段包含 start、start + 1')}</text>
+            {#if phase >= 1}
+              {#each TENSOR_PATH_AMPERE_B_EXAMPLE_REGISTERS as { register, n, rows }}
+                <text x="381" y={208 + register * 32} class="mono">r{register} · ({rows[0]},{n}) ({rows[1]},{n})</text>
+              {/each}
+              <text x="381" y="294" class="mono">g = 1 → N = 1 · t = 1 → K = 2, 10</text>
+            {:else}
+              <text x="381" y="216" class="small">{t('same g = 1, t = 1 · B coordinates come next', '同样 g=1、t=1 · 下一步看 B 坐标')}</text>
+            {/if}
+            <text x="381" y="326" class="small">{t('2 × 16-bit values per 32-bit register', '每个 32-bit register 装 2 个 16-bit 值')}</text>
+          </g>
+
+          <rect x="20" y="380" width="680" height="212" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="40" y="410" class="boxtitle">{t('ldmatrix.x1 · SMEM → registers · one 8 × 8 tile · 32 lanes', 'ldmatrix.x1 · SMEM → register · 1 个 8 × 8 tile · 32 个 lane')}</text>
+          <g data-mech="ldmatrix-address" data-state={ruleState(2)} data-values={`lane=${TENSOR_PATH_AMPERE_EXAMPLE_LANE};row=${TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW}`} class:current-field={phase === 2}>
+            <rect x="40" y="432" width="300" height="106" rx="8" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="56" y="458" class="boxtitle">{t('ADDRESS', '地址')} · lanes 0–7</text>
+            <text x="56" y="482" class="small">{t('each supplies where one row starts', '每个 lane 指出一行的起始位置')}</text>
+            {#if phase >= 2}<text x="56" y="514" class="total">lane 5 → {t('row', '第')} {TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW} {t('address', '行地址')}</text>{/if}
+          </g>
+          <g data-mech="ldmatrix-receive" data-state={ruleState(3)} data-values={`lane=${TENSOR_PATH_AMPERE_EXAMPLE_LANE};row=${TENSOR_PATH_LDMATRIX_X1_VALUE_ROW};columns=${TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join(',')}`} class:current-field={phase === 3}>
+            <rect x="380" y="432" width="300" height="106" rx="8" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="396" y="458" class="boxtitle">{t('RECEIVE', '接收')} · row = lane // 4</text>
+            <text x="396" y="482" class="small">{t('columns', '列')} = 2t, 2t + 1</text>
+            {#if phase >= 3}<text x="396" y="514" class="total">lane 5 → {t('row', '第')} {TENSOR_PATH_LDMATRIX_X1_VALUE_ROW}{t(', columns', ' 行，第')} {TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join(', ')}{t('', ' 列')}</text>{/if}
+          </g>
+          {#if phase >= 3}<text x="360" y="570" class="small" text-anchor="middle">{t("lane 5 supplies row 5's address, but receives row 1's columns 2 and 3.", 'lane 5 提供第 5 行地址，却收到第 1 行的第 2、3 列。')}</text>{/if}
+          <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('Draft stops here · Hopper descriptors are not drawn yet.', '草稿到此为止 · 尚未画出 Hopper descriptor。')}</text>
+        {:else}
+          <g data-mech="a-fragment" data-state={ruleState(0)} data-values={aCoordinateText} class:current-field={phase === 0}>
+            <rect x="6" y="64" width="288" height="110" rx="8" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="80" class="boxtitle">{t('A · row-major · (m,k) · 8 values', 'A · 按行 · (m,k) · 8 个值')}</text>
+            <text x="14" y="96" class="small">{t('rows', '行')} g,g+8 · {t('K pairs', 'K 段')} 2t,2t+8 · +0,1</text>
+            {#each TENSOR_PATH_AMPERE_A_EXAMPLE_REGISTERS as { register, row, columns }}
+              <text x="14" y={114 + register * 15} class="mono">r{register} · ({row},{columns[0]}) ({row},{columns[1]})</text>
+            {/each}
+          </g>
+          <g data-mech="b-fragment" data-state={ruleState(1)} data-values={bCoordinateText} class:current-field={phase === 1}>
+            <rect x="6" y="180" width="288" height="110" rx="8" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="196" class="boxtitle">{t('B · column-major · (k,n) · 4 values', 'B · 按列 · (k,n) · 4 个值')}</text>
+            <text x="14" y="212" class="small">N = g · {t('K pairs', 'K 段')} 2t,2t+8 · +0,1</text>
+            {#if phase >= 1}
+              {#each TENSOR_PATH_AMPERE_B_EXAMPLE_REGISTERS as { register, n, rows }}
+                <text x="14" y={232 + register * 20} class="mono">r{register} · ({rows[0]},{n}) ({rows[1]},{n})</text>
+              {/each}
+              <text x="14" y="276" class="small">g=1 → N=1 · t=1 → K=2,10</text>
+            {:else}
+              <text x="14" y="238" class="small">{t('same g,t · B coordinates come next', '同样 g,t · 下一步看 B 坐标')}</text>
+            {/if}
+          </g>
+          <rect x="6" y="296" width="288" height="82" rx="8" fill="var(--panel)" stroke="var(--line)" />
+          <text x="14" y="306" class="boxtitle">ldmatrix.x1 · SMEM → {t('registers', 'register')}</text>
+          <text x="14" y="320" class="small">{t('one 8 × 8 tile', '1 个 8 × 8 tile')}</text>
+          <g data-mech="ldmatrix-address" data-state={ruleState(2)} data-values={`lane=${TENSOR_PATH_AMPERE_EXAMPLE_LANE};row=${TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW}`} class:current-field={phase === 2}>
+            <text x="14" y="334" class="small" fill={phase === 2 ? 'var(--accent)' : 'var(--fg)'}>{t('ADDRESS', '地址')} · lanes 0–7 {#if phase >= 2}· lane 5 → {t('row', '第')} {TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW}{t('', ' 行')}{/if}</text>
+          </g>
+          <g data-mech="ldmatrix-receive" data-state={ruleState(3)} data-values={`lane=${TENSOR_PATH_AMPERE_EXAMPLE_LANE};row=${TENSOR_PATH_LDMATRIX_X1_VALUE_ROW};columns=${TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join(',')}`} class:current-field={phase === 3}>
+            <text x="14" y="352" class="small" fill={phase === 3 ? 'var(--accent)' : 'var(--fg)'}>{t('RECEIVE', '接收')} · row=lane//4, cols=2t,2t+1</text>
+            {#if phase >= 3}<text x="14" y="368" class="mono" fill="var(--accent)">lane 5 → {t('row', '第')} {TENSOR_PATH_LDMATRIX_X1_VALUE_ROW}{t(', columns', ' 行，第')} {TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join(', ')}{t('', ' 列')}</text>{/if}
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('draft ends here · no instruction or GPU ran', '草稿到此为止 · 未运行指令或 GPU') : t('pinned mappings and ldmatrix rule · no instruction or GPU ran', '固定映射与 ldmatrix 规则 · 未运行指令或 GPU')}</text>
       {/if}
     </svg>
   </div>

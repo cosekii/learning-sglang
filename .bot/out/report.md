@@ -1,3 +1,17 @@
+## lane k2 · 2026-12-16 · ML-202 Ch.47 Step 3：lane 5 A/B fragment 与 ldmatrix
+
+- **起点与范围**：接续 Ch.34 跟进提交 `7c944a57`，只改 Ch.47 Step 3、共享 numbers、双语 deep／MDX、draft-aware deep-check、定向审计、生成 transcript、评分卡和本报告。ML-206／207／208 不在本单元重做，其他书不改。本章最终仍为 `ready: false`，没有虚假 Step 4 前向链接。
+- **实际机制**：例型限定为 `mma.sync.m16n8k16`、row-major A、column-major B 和 fp16／bf16 输入。A 的八个坐标为 `(1,2) (1,3) (9,2) (9,3) (1,10) (1,11) (9,10) (9,11)`，B 的四个坐标为 `(2,1) (3,1) (10,1) (11,1)`。`ldmatrix.x1` 明确为 SMEM→registers，只搬一个 `8 × 8` tile；lane 5 指出第 5 行起始位置，却接收第 1 行第 2、3 列。A→B→地址结果→接收结果逐相出现，末相保留全部记录。
+- **冷审整改**：general reviewer 两轮 NO-GO，先后指出精度与路径范围、中文、图例、手机高亮、base address 白话和 swatch 与 LoopProgress 碰撞。修复后终审 **scoped GO**：Step 3 **12/12、24/24、0 内容洞、0 DOM／几何显示洞**。finding 保持开放待协调复审，真实儿童冷读未运行。
+- **回归矩阵**：Steps 1／2／3 分别 **42＋8、57＋8、46＋8 stage＋deep states，failures=[]**。Step 3 为 **M=1／S=0／F=0／X=0**，最低桌面字 **10.521875 CSS px**、手机字 **10 CSS px**，controls 最大底边 **831.1875 < 844**。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉，逐相检查记录、实际 accent、图例、文字几何、抽屉焦点和横溢。
+- **硬门**：build **137 页**；临时 ready 生成后恢复 `ready:false` 和 README roster，transcript 连跑同 SHA-256 `9237063b87396e562b57b41ba6360bc2c2b5544915c40e06877cdb9fc7114aab`、3 steps、0 flags；readability **0 mechanical problems**；draft-aware deep-check **ok（3 steps）**；zh-check **all clear**；全章英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。`scripts/deep-check.mjs` 现在可按显式 `BOOK`＋章节号检查 draft，默认 ready 行为不变。
+- **图像与环境边界**：代表图 `.bot/out/ml202-audit/s3-zh-390-direct-final.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4894 dev server，轮末关闭。下一合格 P1 为 **ML-206**。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 实现 ML-202 的 Ch.47 Step 3，用 lane 5 的 8 个 A、4 个 B 和 ldmatrix.x1 的地址／接收两角色补上不存在的 slide。
+general reviewer 终审 GO，Step 3 为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-206。
+build 137、双跑 transcript 同 SHA、readability／draft deep-check／zh／英中 mobile 全过；三步分别 42＋8、57＋8、46＋8 状态零失败。
+截图 `.bot/out/ml202-audit/s3-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4894/learning-sglang/ml-sys/ch/47-tensor-core-data-paths/?step=3`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-16 · Ch.34 手机颜色、收尾与报告口径跟进
 
 - **三项修正**：Step 4 手机 AFTER 的 SYS／A 恢复 `stroke='var(--accent)'`，与 `blue = unmoved` 一致；Step 6 手机用 H=278 保留完整的 `storage address = byte location`、`token position = p for RoPE` 和常规文本 `Close: only the shifted suffix needs new KV`；原报告已改成 caption 仍保留 3.75 倍总结，只是不再提前使用 prefill。

@@ -100,3 +100,55 @@ $$F(5)=\{(1,2),(1,3),(9,2),(9,3)\}$$
 ### 接下来
 
 第 3 步继续关注 lane 5，推出它的八个 A 坐标和四个 B 坐标，再展示 `ldmatrix` 怎样把 shared memory 中的值装进指令要求的 register fragment。
+
+## 第 3 步 · lane 5 的 A/B fragment 与 ldmatrix
+
+> **一句话：** lane 5 持有八个 A 值和四个 B 值；在 `ldmatrix` 中，提供行地址和接收值是两件事。
+
+### 图上是什么
+
+- 开头标签把例子限定为 `mma.sync.m16n8k16`、按行排列的 A、按列排列的 B，以及 `fp16` 或 `bf16` 输入。每个输入值是 16 bit，因此一个 32-bit register 能装两个值。手机用短标签写出指令和精度，A、B 卡片都标明排列方式。
+- A 卡使用 `(m,k)` 坐标：m 是行，k 是输入索引。第 2 步的 `g = 1`、`t = 1` 选出第 `g`、`g + 8` 行，再选出从 `2t`、`2t + 8` 开始的相邻对，每对包含 start 和 start + 1。四个 register 行依次是 `r0 = (1,2) (1,3)`、`r1 = (9,2) (9,3)`、`r2 = (1,10) (1,11)`、`r3 = (9,10) (9,11)`，共八个 A 值。
+- B 卡使用 `(k,n)` 坐标：k 是同一个输入索引，n 是输出列。这里 `g = 1` 选出唯一的 N 列，两段 K 分别从 `2t = 2` 和 `2t + 8 = 10` 开始。两个 register 行是 `r0 = (2,1) (3,1)` 和 `r1 = (10,1) (11,1)`，共四个 B 值。B 的坐标在 A 之后出现。
+- `ldmatrix.x1` 面板明确写 `SMEM → register`：把一个 `8 × 8` shared-memory tile 搬进 register fragment，不是完整的 A 或 B 操作数。lane 0–7 指出八行各自从哪里开始，因此 lane 5 指出第 5 行的起始位置。
+- 接收规则是另一件事：`row = lane // 4`，`columns = 2t, 2t + 1`，其中 `t = lane % 4`。lane 5 收到第 1 行、第 2 和 3 列。提供第 5 行地址，不代表 lane 5 收到第 5 行的值。
+- 通用的地址和接收规则从一开始就可见。动画依次展示 A 的坐标、B 的坐标、lane 5 的具体地址结果和具体接收结果。蓝色标出当前记录，手机会实际改变当前角色的文字颜色。末相保留全部坐标和两条 `ldmatrix` 规则。减少动态效果时直接显示同一末相。
+
+### 公式和符号
+
+A 使用 $g=1$、$t=1$：
+
+$$r_0=(g,2t+\{0,1\}),\quad r_1=(g+8,2t+\{0,1\}),\quad r_2=(g,2t+8+\{0,1\}),\quad r_3=(g+8,2t+8+\{0,1\})$$
+
+B 使用：
+
+$$r_0=(2t+\{0,1\},g),\qquad r_1=(2t+8+\{0,1\},g)$$
+
+对一个 `ldmatrix.x1` tile 和 lane $l$：
+
+$$\operatorname{address\ row}(l)=l\quad(l\in[0,7]),\qquad \operatorname{receive\ row}(l)=l\mathbin{//}4,\qquad \operatorname{receive\ columns}(l)=\{2(l\bmod4),2(l\bmod4)+1\}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $m,n$ | A 的行和输出列 | 卡片上的坐标标签 |
+| $k$ | A、B 共用的输入索引 | 卡片上的坐标标签 |
+| $g,t$ | lane 5 所在的四人小组和组内位置 | 第 2 步的 $5\mathbin{//}4=1$ 和 $5\bmod4=1$ |
+| $r_0\ldots r_3$ | fragment 卡上的 register 行 | 固定的 A/B fragment 映射 |
+| K pair | 两个相邻输入索引：start 和 start + 1 | 图上的 `+0,1` 标签 |
+| `.x1` | `ldmatrix` 搬运的一个 `8 × 8` 矩阵 | 图上的 `ldmatrix.x1` 面板 |
+
+### 代入图上的数
+
+A 的坐标是 `(1,2) (1,3) (9,2) (9,3) (1,10) (1,11) (9,10) (9,11)`。B 的坐标是 `(2,1) (3,1) (10,1) (11,1)`。固定映射把每个相邻对装进一个 32-bit register。桌面卡片写出这条打包规则；较小的手机卡片保留同样的 register 和坐标，省略这句重复说明。
+
+在 `ldmatrix.x1` 中，lane 5 属于提供地址的 lane 0–7，所以它提供第 5 行起始地址。接收时，$5\mathbin{//}4=1$、$5\bmod4=1$，因此 lane 5 收到第 1 行、第 $2\times1=2$ 列和第 $2\times1+1=3$ 列。
+
+### 来源和边界
+
+A/B 映射以及地址与接收的区别来自 [Modern GPU Programming for ML Systems 的「A Concrete Fragment Mapping」和「ldmatrix: Building a Fragment from Shared Memory」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#a-concrete-fragment-mapping)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`。来源把映射限定为 `mma.sync.aligned.m16n8k16`、按行排列的 A、按列排列的 B 和 `fp16` 或 `bf16` 输入，并给出相同的八个 A 坐标、四个 B 坐标，以及 `row = lane // 4`、`columns = 2t, 2t + 1` 的分配规则。普通 load 和 register 操作也能构造同样的 fragment，本步没有说 `ldmatrix` 是唯一路径。
+
+**不在本步深入展开：** `.x2`、`.x4` 的完整过程、`.trans`、`stmatrix`、Hopper descriptor、Blackwell 完成等待、scale factor 和性能。`x1` 例子没有搬完整的 A 或 B 操作数。本例没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+这是当前草稿的最后一张 slide。规划中的 Hopper descriptor slide 尚未就绪，没有前向链接。本章保持 `ready: false`。

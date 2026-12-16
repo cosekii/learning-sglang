@@ -100,3 +100,55 @@ The mapping comes from [Modern GPU Programming for ML Systems, “A Concrete Fra
 ### Next
 
 Step 3 keeps lane 5 and derives its eight A coordinates and four B coordinates, then shows how `ldmatrix` places shared-memory values into the required register fragments.
+
+## Step 3 · Lane 5’s A/B fragments and ldmatrix
+
+> **In one line:** Lane 5 holds eight A values and four B values, while `ldmatrix` makes supplying a row address and receiving values two separate roles.
+
+### On the stage
+
+- The opening labels scope the example to `mma.sync.m16n8k16`, row-major A, column-major B and `fp16` or `bf16` inputs. Each input value is 16 bits, so two values fit in one 32-bit register. The phone shows the instruction and precision in short form; both A and B cards name their layout.
+- The A card uses `(m,k)` coordinates: `m` is a row and `k` is an input index. The same `g = 1` and `t = 1` from Step 2 select rows `g` and `g + 8`, then adjacent pairs beginning at `2t` and `2t + 8`. Each pair contains its start and start + 1. Four register rows appear in order: `r0 = (1,2) (1,3)`, `r1 = (9,2) (9,3)`, `r2 = (1,10) (1,11)`, and `r3 = (9,10) (9,11)`. That is eight A values.
+- The B card uses `(k,n)` coordinates: `k` is the same input index and `n` is an output column. Here `g = 1` selects the single N column, while the two K pairs begin at `2t = 2` and `2t + 8 = 10`. The two register rows are `r0 = (2,1) (3,1)` and `r1 = (10,1) (11,1)`. That is four B values. The B coordinates appear after the A coordinates.
+- The `ldmatrix.x1` panel explicitly says `SMEM → registers`: it moves one `8 × 8` shared-memory tile into register fragments, not the complete A or B operand. Lanes 0–7 supply the address where each of the eight rows starts. Lane 5 therefore supplies the starting address of row 5.
+- The receiving rule is separate: `row = lane // 4` and `columns = 2t, 2t + 1`, with `t = lane % 4`. Lane 5 receives row 1, columns 2 and 3. Supplying row 5's address does not mean lane 5 receives row 5's values.
+- The general address and receiving rules are visible from the start. The phases reveal A's coordinates, then B's coordinates, then lane 5's concrete address result, then its concrete receiving result. Blue marks the current record; the phone changes the current role's actual text fill. The final frame retains every coordinate and both `ldmatrix` rules. Reduced motion shows that same final frame immediately.
+
+### Formula and symbols
+
+For A, with $g=1$ and $t=1$:
+
+$$r_0=(g,2t+\{0,1\}),\quad r_1=(g+8,2t+\{0,1\}),\quad r_2=(g,2t+8+\{0,1\}),\quad r_3=(g+8,2t+8+\{0,1\})$$
+
+For B:
+
+$$r_0=(2t+\{0,1\},g),\qquad r_1=(2t+8+\{0,1\},g)$$
+
+For one `ldmatrix.x1` tile and lane $l$:
+
+$$\operatorname{address\ row}(l)=l\quad(l\in[0,7]),\qquad \operatorname{receive\ row}(l)=l\mathbin{//}4,\qquad \operatorname{receive\ columns}(l)=\{2(l\bmod4),2(l\bmod4)+1\}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $m,n$ | A row and an output column | The coordinate labels on the cards |
+| $k$ | An input index shared by A and B | The coordinate labels on the cards |
+| $g,t$ | Lane 5's four-lane group and position in that group | Step 2: $5\mathbin{//}4=1$ and $5\bmod4=1$ |
+| $r_0\ldots r_3$ | Register rows shown on the fragment cards | The pinned A/B fragment mapping |
+| K pair | Two adjacent input indices: start and start + 1 | The `+0,1` label on the stage |
+| `.x1` | One `8 × 8` matrix loaded by `ldmatrix` | The `ldmatrix.x1` panel |
+
+### The numbers on the stage
+
+The A coordinate list is `(1,2) (1,3) (9,2) (9,3) (1,10) (1,11) (9,10) (9,11)`. The B coordinate list is `(2,1) (3,1) (10,1) (11,1)`. The pinned mapping packs each adjacent pair into one 32-bit register. The desktop cards state this packing rule; the smaller phone cards keep the same register and coordinate values without the extra sentence.
+
+For `ldmatrix.x1`, lane 5 is one of lanes 0–7, so it supplies row 5's base address. Its receiving calculation is $5\mathbin{//}4=1$ and $5\bmod4=1$, so it receives row 1, columns $2\times1=2$ and $2\times1+1=3$.
+
+### Source and scope
+
+The A/B mappings and the address-versus-receive rule come from [Modern GPU Programming for ML Systems, “A Concrete Fragment Mapping” and “ldmatrix: Building a Fragment from Shared Memory”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#a-concrete-fragment-mapping), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. The source scopes this mapping to `mma.sync.aligned.m16n8k16`, row-major A, column-major B and `fp16` or `bf16` inputs. It gives the same eight A coordinates, four B coordinates and the `row = lane // 4`, `columns = 2t, 2t + 1` distribution. Ordinary loads and register operations could construct the same fragments; this slide does not claim `ldmatrix` is the only route.
+
+**Not expanded in this deep dive:** `.x2` and `.x4` walkthroughs, `.trans`, `stmatrix`, Hopper descriptors, Blackwell completion, scale factors and performance. The `x1` example does not load the complete A or B operand. No instruction, kernel, model or GPU ran.
+
+### Next
+
+This is the last slide in the current draft. The planned Hopper descriptor slide is not ready and has no forward link. The chapter remains `ready: false`.

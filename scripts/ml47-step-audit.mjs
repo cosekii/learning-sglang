@@ -6,8 +6,8 @@ const OUT = process.env.OUT || new URL('../.bot/out/ml47-audit/', import.meta.ur
 const NEGATIVE = process.env.NEGATIVE === '1';
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const STEP = Number(process.env.STEP || 1);
-const TOTAL = Number(process.env.TOTAL || 2);
-const FINAL_PHASE = 4;
+const TOTAL = Number(process.env.TOTAL || 3);
+const FINAL_PHASE = STEP === 3 ? 3 : 4;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -66,7 +66,8 @@ const stateExpression = `(() => {
     kind: el.getAttribute('data-mech'), id: el.getAttribute('data-id') || el.getAttribute('data-mech'),
     state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
     highlighted: el.classList.contains('current-field'),
-    text: el.textContent.replace(/\\s+/g, ' ').trim(),
+    accent: el.querySelector('rect')?.getAttribute('stroke') || el.querySelector('text')?.getAttribute('fill') || '',
+    text: el.textContent.replace(/\s+/g, ' ').trim(),
     x: el.getBoundingClientRect().x, y: el.getBoundingClientRect().y,
   }));
   const owners = [...fig.querySelectorAll('[data-owner]')].map((el) => ({ coordinate: el.getAttribute('data-coordinate'), owner: +el.getAttribute('data-owner') }));
@@ -176,7 +177,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (!state.visibleText.includes(smemDefinition)) fail(scope, `SMEM definition missing: ${smemDefinition}`);
           if (!state.visibleText.includes(tmemDefinition)) fail(scope, `TMEM definition missing: ${tmemDefinition}`);
         }
-        } else {
+        } else if (STEP === 2) {
           const expectedRuleState = (at) => state.phase < at ? 'waiting' : state.phase === at ? 'current' : 'complete';
           if (mechState('cd-grid') !== (state.phase === 0 ? 'current' : 'complete')) fail(scope, `phase ${state.phase} grid state`);
           if (mechState('group-rule') !== expectedRuleState(1)) fail(scope, `phase ${state.phase} group state=${mechState('group-rule')}`);
@@ -217,6 +218,36 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             const next = state.mechanism.find((m) => m.kind === 'next-ab');
             if (next?.value !== 'A=8;B=4') fail(scope, `next values=${next?.value}`);
             for (const required of ['g = lane // 4', 't = lane % 4', '(1,2)', '(1,3)', '(9,2)', '(9,3)', 'C/D']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+          }
+        } else {
+          const expectedRuleState = (at) => state.phase < at ? 'waiting' : state.phase === at ? 'current' : 'complete';
+          for (const [kind, at] of [['a-fragment', 0], ['b-fragment', 1], ['ldmatrix-address', 2], ['ldmatrix-receive', 3]]) {
+            if (mechState(kind) !== expectedRuleState(at)) fail(scope, `phase ${state.phase} ${kind}=${mechState(kind)}, expected ${expectedRuleState(at)}`);
+          }
+          const expectedCurrent = ['a-fragment', 'b-fragment', 'ldmatrix-address', 'ldmatrix-receive'][state.phase];
+          const currentKinds = state.mechanism.filter((m) => m.state === 'current').map((m) => m.id);
+          if (currentKinds.length !== 1 || currentKinds[0] !== expectedCurrent) fail(scope, `phase ${state.phase} current=${currentKinds}, expected ${expectedCurrent}`);
+          const currentRecord = state.mechanism.find((m) => m.id === expectedCurrent);
+          if (currentRecord?.accent !== 'var(--accent)') fail(scope, `phase ${state.phase} ${expectedCurrent} lacks a visible accent: ${currentRecord?.accent}`);
+          if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${state.phase} blue swatch missing`);
+          const expectedValues = {
+            'a-fragment': '(1,2) (1,3) (9,2) (9,3) (1,10) (1,11) (9,10) (9,11)',
+            'b-fragment': '(2,1) (3,1) (10,1) (11,1)',
+            'ldmatrix-address': 'lane=5;row=5',
+            'ldmatrix-receive': 'lane=5;row=1;columns=2,3',
+          };
+          for (const [kind, value] of Object.entries(expectedValues)) {
+            const actual = state.mechanism.find((m) => m.kind === kind)?.value;
+            if (actual !== value) fail(scope, `${kind} values=${actual}, expected ${value}`);
+          }
+          if (state.phase < 2 && state.visibleText.includes('lane 5 → row 5 address')) fail(scope, `phase ${state.phase} address result revealed early`);
+          if (state.phase < 3 && state.visibleText.includes('lane 5 → row 1, columns 2, 3')) fail(scope, `phase ${state.phase} receive result revealed early`);
+          if (state.phase === FINAL_PHASE) {
+            const shared = ['(1,10)', '(1,11)', '(9,10)', '(9,11)', '(2,1)', '(3,1)', '(10,1)', '(11,1)', 'ldmatrix.x1'];
+            const roles = lang === 'zh' ? ['地址', '接收', '第 5 行', '第 1 行', '第 2, 3 列'] : ['ADDRESS', 'RECEIVE', 'row 5', 'row 1', 'columns 2, 3'];
+            for (const required of [...shared, ...roles]) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
@@ -291,7 +322,9 @@ async function deepEntry(lang, width, height) {
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
     const requiredDeep = STEP === 1
       ? ['Ampere', 'Hopper', 'Blackwell', '128', '32', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
-      : ['lane 5', '(1,2)', '(1,3)', '(9,2)', '(9,3)', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
+      : STEP === 2
+        ? ['lane 5', '(1,2)', '(1,3)', '(9,2)', '(9,3)', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+        : ['lane 5', '(1,10)', '(9,11)', '(10,1)', 'ldmatrix.x1', 'ready: false', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
@@ -318,7 +351,7 @@ try {
     { lang: 'zh', width: 360, height: 844 }, { lang: 'zh', width: 390, height: 844 }, { lang: 'zh', width: 430, height: 844 },
     { lang: 'en', width: 360, height: 844 }, { lang: 'en', width: 390, height: 844 }, { lang: 'en', width: 430, height: 844 },
     { lang: 'en', width: 1440, height: 900, reduced: true }, { lang: 'zh', width: 390, height: 844, reduced: true },
-    ...(STEP === 2 ? [
+    ...(STEP >= 2 ? [
       { lang: 'en', width: 1440, height: 900, entry: 'previous' },
       { lang: 'zh', width: 1440, height: 900, entry: 'previous' },
       { lang: 'zh', width: 390, height: 844, entry: 'previous' },
@@ -335,7 +368,9 @@ const report = {
   step: STEP, totalSteps: TOTAL,
   entryMatrixNote: STEP === 1
     ? 'Chapter opening: direct ?step=1 entries; the new part has no required prior-chapter question.'
-    : 'Step 2 covers direct ?step=2 and previous-step arrow entry for English desktop, Chinese desktop and Chinese 390px.',
+    : STEP === 2
+      ? 'Step 2 covers direct ?step=2 and previous-step arrow entry for English desktop, Chinese desktop and Chinese 390px.'
+      : 'Step 3 covers direct ?step=3 and previous-step arrow entry for English desktop, Chinese desktop and Chinese 390px.',
   stageEntryCount: stageEntries.length, stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
   deepEntryCount: deepEntries.length,

@@ -2935,3 +2935,38 @@ if (TENSOR_PATH_AMPERE_GROUP_COUNT !== 8 || TENSOR_PATH_AMPERE_EXAMPLE_GROUP !==
     .some((count) => count !== TENSOR_PATH_AMPERE_VALUES_PER_LANE)) {
   throw new Error('Ampere C/D fragment account drifted');
 }
+
+// Chapter 47 Step 3: the same lane's A/B input fragments and one ldmatrix.x1 distribution.
+export const TENSOR_PATH_AMPERE_K_PAIR_STARTS = [
+  2 * TENSOR_PATH_AMPERE_EXAMPLE_POSITION,
+  2 * TENSOR_PATH_AMPERE_EXAMPLE_POSITION + TENSOR_PATH_AMPERE_LOCAL_ROWS,
+];
+export const TENSOR_PATH_AMPERE_A_EXAMPLE_REGISTERS = TENSOR_PATH_AMPERE_K_PAIR_STARTS.flatMap((kStart, pairIndex) =>
+  TENSOR_PATH_AMPERE_EXAMPLE_ROWS.map((row, rowIndex) => ({
+    register: pairIndex * 2 + rowIndex,
+    row,
+    columns: [kStart, kStart + 1],
+  })));
+export const TENSOR_PATH_AMPERE_B_EXAMPLE_REGISTERS = TENSOR_PATH_AMPERE_K_PAIR_STARTS.map((kStart, register) => ({
+  register,
+  n: TENSOR_PATH_AMPERE_EXAMPLE_GROUP,
+  rows: [kStart, kStart + 1],
+}));
+export const TENSOR_PATH_AMPERE_A_EXAMPLE_COORDINATES = TENSOR_PATH_AMPERE_A_EXAMPLE_REGISTERS.flatMap(({ row, columns }) =>
+  columns.map((column) => `(${row},${column})`));
+export const TENSOR_PATH_AMPERE_B_EXAMPLE_COORDINATES = TENSOR_PATH_AMPERE_B_EXAMPLE_REGISTERS.flatMap(({ n, rows }) =>
+  rows.map((row) => `(${row},${n})`));
+export const TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW = TENSOR_PATH_AMPERE_EXAMPLE_LANE;
+export const TENSOR_PATH_LDMATRIX_X1_VALUE_ROW = Math.floor(TENSOR_PATH_AMPERE_EXAMPLE_LANE / TENSOR_PATH_AMPERE_GROUP_SIZE);
+export const TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS = [
+  2 * TENSOR_PATH_AMPERE_EXAMPLE_POSITION,
+  2 * TENSOR_PATH_AMPERE_EXAMPLE_POSITION + 1,
+];
+if (TENSOR_PATH_AMPERE_A_EXAMPLE_COORDINATES.length !== 8
+  || TENSOR_PATH_AMPERE_A_EXAMPLE_COORDINATES.join(' ') !== '(1,2) (1,3) (9,2) (9,3) (1,10) (1,11) (9,10) (9,11)'
+  || TENSOR_PATH_AMPERE_B_EXAMPLE_COORDINATES.length !== 4
+  || TENSOR_PATH_AMPERE_B_EXAMPLE_COORDINATES.join(' ') !== '(2,1) (3,1) (10,1) (11,1)'
+  || TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW !== 5 || TENSOR_PATH_LDMATRIX_X1_VALUE_ROW !== 1
+  || TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join(',') !== '2,3') {
+  throw new Error('Ampere A/B fragment or ldmatrix account drifted');
+}

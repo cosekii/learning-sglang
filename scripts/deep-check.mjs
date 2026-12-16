@@ -4,14 +4,15 @@
 // Per chapter: src/deep/<slug>.{en,zh}.md each have one "## " section per step, the component has no inline
 // deepDives left and passes deep to StepControls, and the MDX hands deep to the component.
 import { readFileSync, existsSync } from 'node:fs';
-import { pagePath, selectedChapters, transcriptPath } from './lib/roster.mjs';
+import { pagePath, roster, selectedChapters, transcriptPath } from './lib/roster.mjs';
 
 const only = process.argv[2];
 const book = process.env.BOOK || 'sglang';
 if (book !== 'sglang') {
-  if (only) process.env.ONLY = String(Number(only));
+  const chapters = only ? roster.filter((chapter) => chapter.book === book && chapter.n === Number(only)) : selectedChapters();
+  if (!chapters.length) throw new Error(`no chapters matched ${book} ${only}`);
   let bad = 0;
-  for (const chapter of selectedChapters()) {
+  for (const chapter of chapters) {
     const errs = [];
     const deepSlug = `${book}-${chapter.slug}`;
     const steps = (readFileSync(`transcript/${transcriptPath(chapter)}`, 'utf8').match(/^## Step /gm) ?? []).length;
