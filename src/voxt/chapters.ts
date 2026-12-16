@@ -64,6 +64,9 @@ export const voxtHrefOf = (slug: string) => `${base}/voxt/ch/${slug}/`;
 
 export function voxtNeighbors(slug: string): { prev?: NavLink; next?: NavLink } {
   const i = voxtChapters.findIndex((c) => c.slug === slug);
+  if (i < 0) return {};
   const link = (c?: Chapter) => (c ? { title: c.title, titleZh: c.titleZh, href: voxtHrefOf(c.slug), ready: c.ready } : undefined);
-  return { prev: link(voxtChapters[i - 1]), next: link(voxtChapters[i + 1]) };
+  const prev = voxtChapters.slice(0, i).reverse().find((c) => c.ready);
+  const next = voxtChapters.slice(i + 1).find((c) => c.ready);
+  return { prev: link(prev), next: link(next) };
 }

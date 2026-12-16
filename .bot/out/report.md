@@ -19836,3 +19836,17 @@ build 137、transcript 10 步 0 flag、mobile Step 4／5／7 英中三宽无断�
 桌面几何未动，机制与相位未改；114 例 direct／前一步全过，逐相位 192 样本 0 failures，并修掉两个只在中间相出现的英文出界。
 build 137、transcript 0 flag、mobile 英中三宽、STEP 字号门、readability／zh／deep 全过。
 证据 `.bot/out/voxt217-phone-fit/`、`.bot/out/voxt217-phase/`（本地 4401 静态服务已关）。真实儿童、真机与 #4 视觉未跑。
+
+### 2026-12-16 d · Voxt-174 共享章导航跳过未 ready 章、previous 落到上一章末步
+
+- **起点与单元**：HEAD＝`10253e2d`，工作树干净。按 direction 09:00「无 queued 时取本书最老合格开放 P1」，按 ID 顺序跳过已有已推修复的 165–173，本轮取 **Voxt-174**（P1 · 共享章导航未扫描最近 ready 章且 previous 落点错误）；Voxt-217～219 是 P2，不抢占开放 P1。只改共享 `StepControls.svelte` 与 `src/voxt/chapters.ts`，不改其他书、章节内容或 `.bot/memory/`。
+- **改了什么**：`voxtNeighbors` 改为向前／向后都扫描最近的 `ready: true` 章（与 `mlSysNeighbors` 一致），不再只取相邻章；`StepControls` 在第一步渲染的上一章链接补上 `?step=last`，并在共享控件里统一解析 `?step=last`：`onMount` 时若查询串为 `step=last` 就 `onchange(total - 1)`。所有 136 个可视化都通过同一 `StepControls` 和 `onchange={(s) => (step = s)}` 驱动，所以四本书的 `?step=last` 都由共享解析落地，不需要改各组件。
+- **实际跨越**：`meeting-detection` 末步 → `settings-page`（跳过未 ready 的 `dictation-collection`）；`settings-page` 末步 → `helper-supervisor`（跳过 `browser-front-tab`／`end-word`／`menu-bar-icon`）；`helper-supervisor` 末步 → `release-pipeline`（跳过 6 个未 ready 附录）；`find-search` 末步没有下一章（后面只有未 ready 附录）；对应的 previous 链接都指向上一 ready 章并带 `?step=last`。
+- **验证（preview 4402，构建产物，脚本 `.bot/out/voxt174-audit.mjs`）**：63 行、**0 failures**。覆盖全部 30 个 ready Voxt 章 × en／zh：第一步只有 prev（无 next）且 prev href 为上一 ready 章 `/?step=last`；直接打开 `/?step=last` 落到 `N / N` 末步且只有 next（无 prev）；逐章从第一步点上一章链接落到上一章 `N / N`，其下一步链接回到原章；另验共享解析在 `ch/02-attention/`、`omni/ch/02-spg-topology/`、`ml-sys/ch/02-inference-memory-budget/` 的 `?step=last` 均落到末步。zh 语言经 `localStorage.lang=zh` 设置并核对 `html[data-lang]`。
+- **硬门**：`npm run build` **137 页**；`git diff --check` 干净；本轮未改任何舞台文字、几何、caption 或 aria，transcript 无内容变化，故未重生成（无 diff）。dev/preview 与自启 Chrome 已关闭。
+- **边界**：真实儿童冷读与真机未跑；本模型无图像输入，本轮是导航行为修复，视觉图未目检。Voxt-174 待协调复审关闭。
+
+**本轮总结（≤5 行）**：d 修 Voxt-174：`voxtNeighbors` 前后都扫描最近 ready 章，`StepControls` 的上一章链接补 `?step=last` 并在共享控件内解析该值。
+30 个 ready Voxt 章 × en／zh 直接 `?step=last` 均落到末步，章界 previous／next 正确跳过未 ready 章；另验首本、Omni、ML 的共享解析。
+审计 63 行、0 failures；build 137 页、`git diff --check` 干净，未改舞台内容故 transcript 无 diff。
+preview 与自启 Chrome 已关闭；真实儿童与真机未跑；Voxt-174 待协调复审。

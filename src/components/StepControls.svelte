@@ -1,6 +1,7 @@
 <script lang="ts">
   // Reusable step controller. Every visualization is "a function of a step number";
   // this component owns the number, the caption and the keyboard; the viz owns the drawing.
+  import { onMount } from 'svelte';
   import type { NavLink } from '../chapters';
   import { lang, syncLang } from '../i18n';
   interface Props {
@@ -11,6 +12,11 @@
   let { step, total, caption, captionZh, deep, deepZh, onchange, prev, next }: Props = $props();
   // Pick up the saved language after hydration, same pattern as ?step= in the viz components.
   $effect(() => { syncLang(); });
+  // The shared "previous chapter" link asks for the last step; every chapter uses this control,
+  // so the last-step request is handled here rather than in each visualization.
+  onMount(() => {
+    if (new URLSearchParams(window.location.search).get('step') === 'last') onchange(total - 1);
+  });
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const shown = $derived($lang === 'zh' && captionZh ? captionZh : caption);
   const shownDeep = $derived($lang === 'zh' && deepZh ? deepZh : deep);
@@ -34,7 +40,7 @@
   });
   const atStart = $derived(step === 0);
   const atEnd = $derived(step === total - 1);
-  const prevLink = $derived(atStart && prev?.ready ? prev : undefined);
+  const prevLink = $derived(atStart && prev?.ready ? { ...prev, href: `${prev.href}?step=last` } : undefined);
   const nextLink = $derived(atEnd && next?.ready ? next : undefined);
 
   function go(delta: number) {
