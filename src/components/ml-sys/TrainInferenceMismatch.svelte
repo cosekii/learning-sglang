@@ -38,6 +38,7 @@
       { en: `gap = |${N.TIM_ROLLOUT_LOGPROB} − (${N.TIM_TRAINING_LOGPROB})| = ${N.TIM_LOGPROB_DIFF}`, zh: `差距 = |${N.TIM_ROLLOUT_LOGPROB} − (${N.TIM_TRAINING_LOGPROB})| = ${N.TIM_LOGPROB_DIFF}` },
       { en: 'e ≈ 2.71828, a fixed number', zh: 'e ≈ 2.71828，一个固定数值' },
       { en: 'exp(x) = e^x · turns a log value back into a probability', zh: 'exp(x) = e^x · 把对数还原成概率' },
+      { en: 'same scores → w = 1 · here training gives a slightly smaller probability', zh: '同分 → w = 1 · 这里训练端给的概率略小' },
       { en: `w = exp(${N.TIM_TRAINING_LOGPROB} − (${N.TIM_ROLLOUT_LOGPROB})) = ${N.TIM_PROB_RATIO_TEXT}`, zh: `w = exp(${N.TIM_TRAINING_LOGPROB} − (${N.TIM_ROLLOUT_LOGPROB})) = ${N.TIM_PROB_RATIO_TEXT}` },
       { en: 'Next: why can the two log probs differ?', zh: '下一步：两个 log prob 为什么不同？' },
     ],
@@ -47,10 +48,9 @@
       foot: 'Constructed scores; input is identical.', footZh: '构造分数；输入相同。',
       legend: [{ tone: 'blue', en: 'rollout', zh: 'rollout' }, { tone: 'orange', en: 'training', zh: '训练' }],
       formulas: [
-        { en: 'Same weights: Ch. 7 Step 6', zh: '同一权重：第 7 章第 6 步' },
-        { en: `gap = ${N.TIM_LOGPROB_DIFF}`, zh: `差距 = ${N.TIM_LOGPROB_DIFF}` },
-        { en: 'e ≈ 2.71828, a fixed number', zh: 'e ≈ 2.71828，一个固定数值' },
-        { en: 'exp(x) = e^x · log value → probability', zh: 'exp(x) = e^x · 对数 → 概率' },
+        { en: `Ch. 7 Step 6 · gap = ${N.TIM_LOGPROB_DIFF}`, zh: `第 7 章第 6 步 · 差距 = ${N.TIM_LOGPROB_DIFF}` },
+        { en: 'exp(x) = e^x · e ≈ 2.71828 · log → probability', zh: 'exp(x) = e^x · e ≈ 2.71828 · 对数 → 概率' },
+        { en: 'same scores → 1 · training is slightly lower', zh: '同分 → 1 · 训练概率略低' },
         { en: `w = exp(logpₜ − logpᵣ) = ${N.TIM_PROB_RATIO_TEXT}`, zh: `w = exp(logpₜ − logpᵣ) = ${N.TIM_PROB_RATIO_TEXT}` },
         { en: 'Next: why are they different?', zh: '下一步：为什么不同？' },
       ],
@@ -291,7 +291,7 @@
   const activeLegend = $derived(phone ? cur.mobile?.legend ?? cur.legend : cur.legend);
   const formulaStart = 290;
   const legendY = $derived(phone ? start + cur.nodes.length * 96 + 15 + formulas.length * 27 : formulaStart + (cur.formulas.length - 1) * 18 + 32);
-  const H = $derived(phone ? legendY + 55 : Math.max(500, legendY + 24));
+  const H = $derived(phone ? (step === 0 ? 276 : legendY + 55) : Math.max(500, legendY + 24));
   const nodeW = (count: number) => count === 2 ? 260 : count === 3 ? 200 : 155;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : count === 3 ? 35 + i * 225 : 25 + i * 175;
   const resultFor = (i: number) => {
@@ -355,7 +355,28 @@
       <defs><marker id="tim-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
-      {#if phone}
+      {#if phone && step === 0}
+        {#each cur.nodes as node, i}
+          {@const x = i % 2 === 0 ? 18 : 156}
+          {@const y = i < 2 ? 64 : 112}
+          <g>
+            <rect {x} {y} width="126" height="44" rx="8" fill={fill(node.tone)} stroke={stroke(node.tone)} />
+            <text x={x + 63} y={y + 14} text-anchor="middle" class="small">{i === 3 ? `PPO · ${resultFor(i)}` : resultFor(i)}</text>
+            <text x={x + 63} y={y + 33} text-anchor="middle" class="small">{bodyFor(i)}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= PHASE_COUNTS[step] - 1 ? 1 : 0}>
+          {#each formulas as line, i}
+            {@const y = 170 + i * 16}
+            <text x="18" {y} class="pt">·</text><text x="28" {y} class="small">{t(line.en, line.zh)}</text>
+          {/each}
+          {#each activeLegend as item, i}
+            {@const x = i * 150}
+            <rect x={x + 12} y="239" width="12" height="12" rx="2" fill={fill(item.tone)} stroke={stroke(item.tone)} />
+            <text x={x + 30} y="250" class="small">{t(item.en, item.zh)}</text>
+          {/each}
+        </g>
+      {:else if phone}
         {#each cur.nodes as node, i}
           {@const y = start + i * 96}
           <g opacity={opacityFor(i)}>

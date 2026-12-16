@@ -6,7 +6,7 @@
 
 - The first card gives the same input to both engines: preceding token `"New"`, then chosen token `" York"`. The token's probability depends on that preceding context, so the context must match too.
 - Phase 1 writes rollout's constructed log prob, `−2.318417`. Phase 2 writes training's constructed log prob, `−2.318442`. Both engines hold the same weights after Ch. 7 Step 6's complete update.
-- Phase 3 changes the PPO ratio card from `w = ?` to `w = 0.999975`. Ch. 8 Step 4 introduced this ratio in the actor loss. It compares probabilities, not log probs.
+- Phase 3 changes the PPO ratio card from `w = ?` to `w = 0.999975`. Ch. 8 Step 4 introduced this ratio in the actor loss. It compares probabilities, not log probs. The final lines contrast matching scores, which would give `w = 1`, with this example: training gives the token a slightly smaller probability, so `w < 1`.
 
 ### Formula and symbols
 
