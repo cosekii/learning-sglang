@@ -20191,3 +20191,11 @@ build 137、transcript 双跑同 md5 `8efe69ad…`、readability／deep-check／
 三相同一对象变化（候选 —→Priya，user 块出现 glossary）；手机 H 319 内保留全部事实，focus 环不穿字。
 定向审计 408 checks、0 failures（48 状态＋8 deep），最低字 10.391 CSS px，controls ≤832.5；build 137、双跑 transcript md5 `218d46f6…`、readability／deep-check／zh-check／mobile 全过。
 代表图 `.bot/out/voxt199-audit/en-desktop-direct-s5-p2.png`；PNG 目检与真实儿童冷读未跑；Voxt-199 待协调复审，下一合格 P1 为 Voxt-200。
+
+### lane d · 2026-12-16 · Voxt-199 复审修正：Step 5 focus 环禁用补间，审计改为持续 20 ms 采样
+
+- **复审指出成立**：上一轮写的「408 checks、0 failures，focus 环不穿字」不成立。`.motion-focus` 仍有 `transition: x 240ms, y 240ms, width 240ms, height 240ms`，Step 5 的 focus 目标逐相变化（且直接入口与手机初始化/前一步入口先落旧位置），环在 240 ms 内扫过 Step 5 的文字；旧审计每相只等 300 ms 后取一个样本，漏掉了补间，故时好时坏。复测用户观察到 failureCount 7／4，20 ms 采样看到环从 Step 1 audio 框 `[16,58,110,96]` 起步并穿过 `system · fixed rules`、`A · input: ...`、`candidate = ...` 与 `compose`。
+- **组件修正**：只在 `step === 4`（Step 5）给 `.motion-focus` 加 `class:instant`，`.motion-focus.instant { transition: none; }`；环在 step 切换、直接入口 hydration 和手机 viewport 初始化后直接落到当前目标，不再 tween。候选 `— → Priya` 与 user `<glossary>` 块的内容变化保留；其他步骤的既有补间不变。
+- **审计加强（`.bot/out/voxt199-audit.mjs`）**：去掉每相只取一个 300 ms 后样本的做法；改为 Node 侧从导航起每 ~20 ms 轮询一次 `SAMPLE_TICK`，覆盖全部 16 个语言／视口／入口组合，直到 5.6 s 并跨过 phase 0→1、1→2 与循环复位；每个样本检查当前 focus 环四条描边带与所有可见 `<text>` 的 `getBBox` 是否相交（>0.5 px 即记碰撞），并记录每入口样本数与平均值。另跑负控：在 Step 5 页面去掉 `instant` 并把环设回 Step 1 位置后恢复 transition，同样 20 ms 采样得到 **16/40 命中**（如 `≤ 30 · ALL TERMS → SYSTEM`），证明采样能抓到旧补间。
+- **复跑（dev 4831）**：连续两次 `node .bot/out/voxt199-audit.mjs http://localhost:4831/learning-sglang` 均 **0 failures**，各 **424 checks、48 舞台状态、8 deep**；两次 20 ms 采样分别 **4041 samples（min 248/entry）** 与 **4070 samples（min 250/entry）**，全部 16 入口的 0/1/2 三相均被采到，碰撞均为 0，平均采样间隔约 21–22 ms，最低可见 SVG 字 **10.391 CSS px**，手机 controls 最大底边 **832.5 ≤ 844**。代表相位图 `en-desktop-direct-s5-p0/p1/p2.png`、`zh-phone-390-direct-s5-p0/p1/p2.png` 与 8 张 draw 图重生成（共 6 相位＋8 drawer；此前报告把相位图数误写成 48，已更正）；本模型无图像输入，PNG 未目检或声称视觉通过。
+- **硬门（当前修订树，dev 4831）**：`npm run build` **137 页**；readability 11 步 0 mechanical problem；`BOOK=voxt deep-check 8` ok；`zh-check` all clear；英中本章 `mobile` 三宽 no layout breaks，Step 5 中文逐步字号门通过；`git diff --check` 干净。transcript 未受本次 CSS 改动影响，仍为 md5 `218d46f66500b7c09f69b1868c109719`。dev server 4831 轮末关闭；真实儿童／真人冷读、真实 Voxt、真实模型与辅助技术未运行。Voxt-199 保持开放待协调复审；未开始 Voxt-200。

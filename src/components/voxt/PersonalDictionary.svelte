@@ -1116,7 +1116,7 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('recording → history: next chapter', '录音 → 历史：下一章') : t('The recording and its history are next. Source: session/cleanup.go spoken()', '接下来看录音和历史。出处：session/cleanup.go spoken()')}</text>
       {/if}
       {#if focus}
-        <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
+        <rect class="motion-focus" class:instant={step === 4} x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
       <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? H - 30 : 20} />
     </svg>
@@ -1128,4 +1128,5 @@
 <style>
   .detail { font-size: 11px; fill: var(--fg); }
   .motion-focus { pointer-events: none; transition: x 240ms, y 240ms, width 240ms, height 240ms; }
+  .motion-focus.instant { transition: none; }
 </style>
