@@ -1,5 +1,13 @@
 # 第 22 章评分卡 · ML-185 章间接缝（待协调固定复审）
 
+## 2026-12-16 协调固定复审 `5940e4d3` · ML-195 Step 1
+
+**ML-195 关闭。Ch.22 Step 1 与 Ch.21 Step 6→本步→Step 2 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不扩其他步、后续提交或全章。
+
+- `200 ms serial · 120 ms overlapped`、`A=80 ms、B=120 ms` 在 caption、持续可见标签、脚注和双语 deep 中均标为构造时长；图中只推理想重叠，未把结果冒充真实 server 延迟、吞吐或成功结果。
+- 固定审计 **38 entries、110 stage states（含 6 reduced）＋16 deep states、72/72 visible-state checks、failures=[]**；最低可见字 **11.2984375 CSS px**，手机 controls 最大底边 **840.640625 < 844**。固定 build **137 页**，目标硬门通过，transcript 双跑同 SHA-256 `2e9bb400437382e6254d5a8a45a72553a1af781b00d8e9eab8e46468d77c7c82`。
+- 主线程已目检中文 390 px phase 3 代表图。真实儿童冷读、真实工具／server／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0900-review/k2/report.json`、`ch22-zh-390-direct-p3.png`。
+
 ## 2026-12-15 ML-195：构造时长与理想模型边界
 
 - **范围**：只改 Step 1 的构造标注、测量边界和相邻接缝说明，并统一 Steps 3／4 脚注里的构造时长身份；不改执行机制、数值、其他章或其他书。Step 1 的 caption、手机标题、持续可见的 r3 标签和脚注都标出构造例。桌面脚注明确未测 server 延迟、吞吐和成功结果，手机脚注明确未测 server；双语 deep 与出处写出本对照没有运行 server。
