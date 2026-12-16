@@ -13,6 +13,8 @@ export const deep = await deepFor('voxt-personal-dictionary');
 <details class="i18n-en source-notes">
 <summary>Where this chapter's claims come from</summary>
 
+<div class="source-notes-body" tabindex="0" role="region" aria-label="Source notes">
+
 Step 1 follows one dictation through six stages: audio, speech model, recognized text, local alias replacement (outside the language model), language-model cleanup, and final text. `spoken()` replaces aliases before `transcribe()` enters cleanup (`session/run.go:301,312`); it also reads the term and its parts. A term is `store.Term`: `Term`, `Aliases`, `Note`, `Enabled`, timestamps. `Clean` trims each to one line, drops empty aliases, the term itself and case-insensitive duplicates, and keeps at most `MaxAliases = 10`; `Check` refuses an empty term, a newline, or more than `MaxTermChars = 80` runes (`dict.go`).
 
 Step 2 maps the four destinations onto that chain: hints reach the speech model, alias replacement runs locally outside the language model, and glossary and dictionary notes ride inside the language-model request. A row's `store.Term.Note` is private and is not sent anywhere (`internal/store/store.go:215-230`). `SpeechHints` returns `dict.Hints` only when `Dictionary.Enabled && Dictionary.ASRHints` (`session/run_audio.go`). `spoken()` replaces aliases only when `Dictionary.Enabled` (`session/cleanup.go`). `glossary()` copies only `Term` and `Aliases` into `compose.Term`, only when `Dictionary.Enabled && Dictionary.Glossary` (`session/run_transcribe.go:110-120`). The separate dictionary-wide `settings.Dictionary.Notes` goes to `PromptDictionary` only when `Dictionary.Enabled && !NotesOff` (`session/text.go:120-126`).
@@ -37,10 +39,14 @@ Step 11 is a status read: `SpeechHints` and `spoken()`/`dict.Replace` do not cal
 
 Source revisions: `sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b449683be` for Steps 1–8 and 11, and `origin/main@2748ec0b35d793608c42a3cf3b5f4d90d46b1d0e` for the Step 9 change of the `Learn` default. The deep dive lists exact files and lines.
 
+</div>
+
 </details>
 
 <details class="i18n-zh source-notes">
 <summary>本章说法的出处</summary>
+
+<div class="source-notes-body" tabindex="0" role="region" aria-label="本章说法的出处">
 
 第 1 步沿一次听写的六个阶段走：声音、语音模型、识别文字、本地别名替换（在语言模型之外）、语言模型清理、最终文字。`spoken()` 在 `transcribe()` 进入清理之前替换别名（`session/run.go:301,312`）；同时也读词条和它的组成部分。一个词条是 `store.Term`：`Term`、`Aliases`、`Note`、`Enabled` 和两个时间。`Clean` 把它压成单行，丢掉空别名、词条本身和仅大小写不同的重复别名，最多留 `MaxAliases = 10` 个；`Check` 拒绝空词条、含换行、或超过 `MaxTermChars = 80` 个字符的词条（`dict.go`）。
 
@@ -65,5 +71,7 @@ Source revisions: `sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b44968
 第 11 步是状态盘点：`SpeechHints` 和 `spoken()`／`dict.Replace` 不调用语言模型；`Glossary` 和 `addDictionary` 只在组装清理请求时用到。
 
 本章源码版本：第 1–8 步和第 11 步用 `sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b449683be`；第 9 步 `Learn` 默认值的改动用 `origin/main@2748ec0b35d793608c42a3cf3b5f4d90d46b1d0e`。精确文件和行号见深入讲解。
+
+</div>
 
 </details>
