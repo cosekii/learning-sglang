@@ -53,8 +53,8 @@
     caption: 'ServiceClass picks the admission bucket. Sessions need a free slot, while fixed targets skip the selection policy.',
     captionZh: 'ServiceClass 决定使用哪个 admission 桶。session 还要有空槽位；固定目标不经过选择策略。',
   }, {
-    caption: 'C can fail after selection, and the router does not retry that response on B. RESET releases C’s lease, while health probes decide later eligibility.',
-    captionZh: 'C 被选中后仍可能故障，router 不会把这个响应转到 B 重试。RESET 释放 C 的凭证，后续能否入选仍看健康探测。',
+    caption: 'C can fail after selection, and the router does not retry that response on B. If a cough produces no words, can the interrupted reply resume?',
+    captionZh: 'C 被选中后仍可能故障，router 不会把这个响应转到 B 重试。咳嗽后一个字也没识别出来时，旧回答还能接着播放吗？',
   }];
   let step = $state(0);
   $effect(() => {
@@ -119,7 +119,7 @@
   };
   const leastLockHeld = (p: number) => p >= 1 && p <= 8;
   const W = $derived(phone ? ([4, 5, 6].includes(step) ? 410 : 300) : 720);
-  const H = $derived(phone ? [730, 750, 830, 1040, 420, 420, 420, 850, 880][step] : [600, 560, 600, 640, 570, 680, 560, 600, 650][step]);
+  const H = $derived(phone ? [730, 750, 830, 1040, 420, 420, 420, 850, 880][step] : [600, 560, 600, 640, 570, 680, 560, 600, 670][step]);
 
   // Each step reveals one routing event at a time, then holds the finished scene before looping.
   const PHASE_COUNTS = [5, 5, 4, 7, 7, LEAST_FINAL_PHASE + 1, 5, 5, 6];
@@ -529,11 +529,12 @@
           <text x="32" y="653" class="small" opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 350ms">{t('probe thresholds decide later health', '后续 health 仍看探测门槛')}</text>
         {/if}
         </g>
-        <text x={W / 2} y={phone ? 735 : 495} text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 350ms">{t('This response stops; B does not continue it.', '这个响应停止，B 不会接着发送。')}</text>
-        <text x={W / 2} y={phone ? 778 : 545} text-anchor="middle" class="result" style="fill:var(--gen)">{t(phone ? 'RESET releases C’s lease, while' : 'RESET releases C’s lease, while health probes decide later eligibility.', phone ? 'RESET 释放 C 的凭证，' : 'RESET 释放 C 的凭证，后续能否入选仍看健康探测。')}</text>
-        {#if phone}
-          <text x="150" y="815" text-anchor="middle" class="result" style="fill:var(--gen)">{t('health probes decide later eligibility.', '后续能否入选仍看健康探测。')}</text>
-        {/if}
+        <text x={W / 2} y={phone ? 700 : 495} text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 350ms">{t('This response stops; B does not continue it.', '这个响应停止，B 不会接着发送。')}</text>
+        <text x={W / 2} y={phone ? 742 : 545} text-anchor="middle" class="result" style="fill:var(--gen)">{t('RESET releases C’s lease.', 'RESET 释放 C 的凭证。')}</text>
+        <text x={W / 2} y={phone ? 774 : 570} text-anchor="middle" class="result" style="fill:var(--gen)">{t('health probes decide later eligibility.', '后续能否入选仍看健康探测。')}</text>
+        <text x={W / 2} y={phone ? 810 : 600} text-anchor="middle" class="result">{t('NEXT · If a cough produces no words,', 'NEXT · 咳嗽后一个字也没识别出来时，')}</text>
+        <text x={W / 2} y={phone ? 834 : 622} text-anchor="middle" class="result">{t('can the interrupted reply resume?', '旧回答还能接着播放吗？')}</text>
+        <text x={W / 2} y={phone ? 856 : 640} text-anchor="middle" class="small strong">{t('Ch. 16 Step 1 · reply A: 3 audio chunks', 'Ch. 16 Step 1 · 回答 A：3 段声音')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed reset · no retry on B' : 'Constructed reset · no alternate-dispatch loop in this path', phone ? '构造的 reset · 不在 B 重试' : '构造的 reset · 这条路径没有备选 dispatch 循环')}</text>
       {/if}
       <g class="router-loop">

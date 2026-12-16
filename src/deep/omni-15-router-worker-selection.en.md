@@ -273,8 +273,10 @@ Sources: `sglang_omni_router/src/worker_pool/profile.rs:15-82,133-139`; `sglang_
 
 The upstream HTTP client disables retries, and the relay performs one send to the selected target. There is no alternate-dispatch loop. The response-body lease still terminates and releases its count, as the final $2\rightarrow1$ shows, but that cleanup does not turn the partial response into a complete one.
 
-### Book boundary
+### Serving part boundary and next
 
-This is the book's final chapter. Selection chooses one target, terminal cleanup releases its lease, and health probes govern later selections. The stage has answered the lease-cleanup part of the reset; it does not promise a completed response.
+This chapter closes the serving part. Selection chooses one target, terminal cleanup releases its lease, and health probes govern later selections. The stage has answered the lease-cleanup part of the reset; it does not promise a completed response.
+
+If a cough produces no words, can the interrupted reply resume? Chapter 16 Step 1 starts a new constructed reply A with three audio chunks. The cough interrupts A, and A2 and A3 never reach the listener. The empty final does not restart A on the ordinary path.
 
 Sources: `sglang_omni_router/src/worker_pool/resolver.rs:108-125`; `sglang_omni_router/src/http_relay/mod.rs:151-209`; `sglang_omni_router/src/http_relay/response_body.rs:38-72`; `sglang_omni_router/tests/chat_http.rs:1419-1432`.

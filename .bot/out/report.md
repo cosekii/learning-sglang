@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-16 · Omni-179：Ch.15→16 的服务部分收尾与咳嗽交棒
+
+- **起点与范围**：HEAD＝`e5a8e139`，工作树干净。按固定复审指定取下一合格 P1 **Omni-179**，Omni-178 保持开放，不返工。只改 Ch.15 Step 9、对应双语 deep／MDX、生成 transcript、定向接缝探针、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。
+- **章位与问题**：Ch.16 已在 ready roster 中，MDX 和双语 deep 不再称 Ch.15 为本书最后一章，改为服务部分收尾。Step 9 保留 C 的选择、RESET 释放 lease 和后续 health 门槛，再提出 `If a cough produces no words, can the interrupted reply resume?`，并标出 `Ch. 16 Step 1 · reply A: 3 audio chunks`。
+- **真实接缝**：中文统一为「咳嗽后一个字也没识别出来时，旧回答还能接着播放吗？」。实际 next link 的英中、正常／reduced-motion 四次导航均到 Ch.16 Step 1，A1 已听、A2／A3 未听，原路径不恢复 A；ARIA 与当前 caption 一致。
+- **独立冷审**：general reviewer 初审 **NO-GO**，12/12、22/24，指出手机 response 文本压在面板底边上，以及「咳嗽没有话语时」翻译腔。标签改为面板内 `y=700`，中文改成「咳嗽后一个字也没识别出来时」后，同一 reviewer 终审 **scoped GO**：12/12、24/24、内容洞 0、显示洞 0。英中 × 360／390／430 × 正常／reduced-motion 共 12 个终态均无跨边框、文字重叠或 SVG 出界。R1：「router 选了 C，但 C 断线，B 不接着完成；下一页咳嗽打断回答 A，三段声音只听到 A1。」
+- **接缝与硬门**：`.bot/out/omni179-seam-report.json` 为 **4 entries、failures=[]**，验证真实 next link、三段声音和中文手机面板包含关系。build **138 页**；Ch.15 transcript 连跑同 SHA-256 `ea9b334ae9ee688d7d5ddeb894b622e15a1baed43ea9ea95177c405f9c23fff0`、9 steps、0 flags；Steps 9／1 readability 均 0 mechanical problems；两章 deep-check、`WAIT=9000` zh-check、英文 Ch.15 全章 mobile、中文 Step 9 和英中 Ch.16 Step 1 mobile 均通过；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/omni179-shot/s9.png` 和 `.bot/out/omni179-shot/s1.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实 router／session／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4969 dev server，轮末关闭。finding 保持开放，下一合格 P1 为 **Omni-180**，P2 不插队。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-179 作者返工，Ch.15 Step 9 改为服务部分收尾，并用咳嗽问题接入 Ch.16 Step 1 的三段声音。
+general reviewer 终审 scoped GO，Step 9 为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 Omni-180。
+真实 next-link 四组导航零失败；build 138、transcript 双跑同 SHA、readability／deep／zh-check／mobile 全过，12 个手机终态无碰撞。
+截图 `.bot/out/omni179-shot/s9.png`；PNG 目检、上游测试执行和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/15-router-worker-selection/?step=9`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-178：Ch.14 Step 8 的请求级 abort 与 coordinator 关闭
 
 - **起点与范围**：HEAD＝`86f871d8`，工作树干净。按固定复审指定取下一合格 P1 **Omni-178**，Omni-177 保持开放，不返工。只改 Ch.14 Step 8、对应双语 deep／出处、共享定向审计、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。

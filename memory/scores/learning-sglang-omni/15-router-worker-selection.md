@@ -76,3 +76,15 @@ Omni-04／19／29 和 Omni-02 的第 15 章部分均关闭，不重做本章。�
 - **机制裁决**：R1 持 selector lock 读取 `[2,0,0]`，选择 B、写 active +1 与 recency 后释放；R2 随后读取新 `[2,1,0]`，选择 C 并同样更新后释放。R3／R4 继续读到前一请求留下的计数；recency 只在并列最少者中轮换，锁只管这组 worker 的选择，active 不是 GPU 用量或 worker 队列。对照固定公开实现 `3a31bd72` 的 `sglang_omni_router/src/worker_pool/mod.rs:565-617,1411-1474`，主链、来源和接缝一致。
 - **独立证据**：固定 build **138 页**；目标 readability、deep、zh 及英中 360／390／430 px mobile 通过；两次九步 transcript 提取同 SHA-256 `359ef7b442caf1b01452db3ce25f057f995f819c20fd29e5da2a896a999801fd`。协调探针覆盖 **7 entries、6 个接缝状态**，代表实图已目检。57 条原始失败中，48 条 `loops／循环` 几何问题归既有共享 **Omni-149**（保持开放，不重复建 finding），8 条为可见同义新文案造成的过期 exact-text 断言，1 条为把固定尺寸 UI 徽标误当 reduced-motion 机制相的探针预期；均不是本步新的内容或最终显示洞。
 - **证据边界**：作者引用的 `.bot/out/omni159-audit` 与 `.bot/out/omni159-seam` 未找到，作者 reviewer GO 和计数不继承。独立 source-check 因子代理 API key 未授权未运行；真实儿童冷读、实时动画 pacing 和真实 router／模型／GPU 验证未运行。证据存于 `state/coord-1216-1450-review/`。
+
+## 2026-12-16 · Omni-179 作者返工：Ch.15→16 的咳嗽交棒
+
+本单元只改 Ch.15 Step 9 的章位收尾、Ch.16 Step 1 交棒和相邻接缝。Ch.16 已在 ready roster 中，MDX 和双语 deep 不再把 Ch.15 称为本书最后一章，改为服务部分收尾。Step 9 保留 C 的选择、RESET 释放 lease 和后续 health 门槛，再提出 `If a cough produces no words, can the interrupted reply resume?`。中文统一为「咳嗽后一个字也没识别出来时，旧回答还能接着播放吗？」台上另标 `Ch. 16 Step 1 · reply A: 3 audio chunks`。点击真实 next link 后，Ch.16 Step 1 的 A1 已听、A2／A3 未听，原路径不恢复 A。finding 不自行关闭，等协调固定复审。
+
+| 步 | R1 小学生复述 | 作者易读分 /12 | 作者原十二项 /24 | 内容洞 | 已观察显示洞 | 最差两条 |
+|---|---|---:|---:|---:|---:|---|
+| 9 | router 选了 C，但 C 断线，B 不接着完成；下一页咳嗽打断回答 A，三段声音只听到 A1。 | 12 | 24 | 0 | 0 | #4 图自己说话 2/2；#11 中文说人话 2/2 |
+
+- 独立 general reviewer 初审 **NO-GO**：12/12、22/24，指出手机 response 文本压在面板底边上，以及「咳嗽没有话语时」翻译腔。标签改为面板内 `y=700`，中文改成「咳嗽后一个字也没识别出来时」后，同一 reviewer 终审 **scoped GO**：12/12、24/24、内容洞 0、显示洞 0。英中 × 360／390／430 × 正常／reduced-motion 共 12 个终态均无跨边框、文字重叠或 SVG 出界。真实儿童冷读未运行。
+- `.bot/out/omni179-seam-report.json` 为 **4 entries、failures=[]**，覆盖英中、桌面／390、正常／reduced-motion，实际点击 next link 到 Ch.16 Step 1，并检查中文手机标签在面板内。build **138 页**；Ch.15 transcript 连跑同 SHA-256 `ea9b334ae9ee688d7d5ddeb894b622e15a1baed43ea9ea95177c405f9c23fff0`，9 步无 flag；Steps 9／1 readability 均 0 机械问题；两章 deep-check、`WAIT=9000` zh-check、英文 Ch.15 全章 mobile、中文 Step 9 和英中 Ch.16 Step 1 mobile 均通过；`git diff --check` 通过。
+- 代表图 `.bot/out/omni179-shot/s9.png` 和 `.bot/out/omni179-shot/s1.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实 router／session／模型／GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-180**。

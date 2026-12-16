@@ -273,8 +273,10 @@ B 的凭证同时持有普通活跃数 +1 和额外的 session permit。凭证�
 
 上游 HTTP 客户端禁用重试，relay 只向选中目标发送一次，没有备选 dispatch 循环。响应体凭证仍会终止并释放计数，如最后的 $2\rightarrow1$ 所示，但清理不会把部分响应变成完整响应。
 
-### 全书边界
+### 服务部分收尾与接下来
 
-这是本书最后一章。选择决定一个目标，终止清理释放凭证，health probe 决定后续选择。图上已经回答 RESET 后凭证怎样释放，但不承诺响应完整完成。
+本章结束服务部分。选择决定一个目标，终止清理释放凭证，health probe 决定后续选择。图上已经回答 RESET 后凭证怎样释放，但不承诺响应完整完成。
+
+咳嗽后一个字也没识别出来时，旧回答还能接着播放吗？第 16 章第 1 步另构造一个有三段声音的回答 A。咳嗽打断 A，A2 和 A3 都播不到听者。原路径的空 final 不会让 A 重新播放。
 
 来源：`sglang_omni_router/src/worker_pool/resolver.rs:108-125`；`sglang_omni_router/src/http_relay/mod.rs:151-209`；`sglang_omni_router/src/http_relay/response_body.rs:38-72`；`sglang_omni_router/tests/chat_http.rs:1419-1432`。
