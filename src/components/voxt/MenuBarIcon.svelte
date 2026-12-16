@@ -27,8 +27,8 @@
     caption: 'The Microphone submenu checks the input a recording would use. Clicking one moves it to the front of the Settings preference list.',
     captionZh: '麦克风子菜单勾出这次录音会用的设备。点一个，就把它移到设置里首选项列表的最前面。',
   }, {
-    caption: 'Closing hides the window while Keep running is on; with it off, close quits. What runs behind the hidden window?',
-    captionZh: '「关窗后继续运行」开着时，关闭只是隐藏；关掉它就退出。窗口藏起来以后，背后是谁在跑？',
+    caption: 'Keep running on hides on close; Open Voxt brings it back; off quits. What runs behind the hidden window?',
+    captionZh: '「继续运行」开着：关闭只隐藏，打开 Voxt 能回来；关掉退出。窗口藏起来后，背后是谁在跑？',
   }];
   const ariaLabels = [{
     en: `A macOS menu bar holds one microphone. At rest it uses the Idle 36 pixel template PNG; while a session listens or works it swaps to the Recording PNG, the same microphone with a solid dot at its top right. The menu's first item reads Start transcribing while the session is not live, and Stop transcribing while it is. A meeting alone shows the dot while the label still reads Start transcribing: the dot asks whether a session is live or a meeting is active, the label asks only whether the session is live. macOS tints both template images.`,

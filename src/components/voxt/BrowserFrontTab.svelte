@@ -34,8 +34,8 @@
     caption: 'To read the address, the helper tries three places in order. If all miss, it asks again, waits, and reads once more.',
     captionZh: '读地址时，helper 按顺序找三个地方。都没找到，就再请它建一次树，等一小会儿，再读一次。',
   }, {
-    caption: `While recording, an unreadable tab re-reads at ${VOXT_BROWSER_TAB_AGAIN_SEC}, ${VOXT_BROWSER_TAB_SECOND_SEC}, ${VOXT_BROWSER_TAB_STEADY_SEC} s; coming back reads now. Leaving restores the switch; what word stops a recording?`,
-    captionZh: '录音时读不到的标签按 1、2、5 秒重读，切回前台马上读。离开时恢复开关；说什么词能让录音停下？',
+    caption: `While recording, an unreadable or non-meeting tab re-reads at ${VOXT_BROWSER_TAB_AGAIN_SEC}, ${VOXT_BROWSER_TAB_SECOND_SEC}, ${VOXT_BROWSER_TAB_STEADY_SEC} s. Leaving restores the switch only if off; what word stops a recording?`,
+    captionZh: '录音时，读不到或非会议页的标签按 1、2、5 秒重读。离开时只在之前关着才恢复开关；说什么词能让录音停下？',
   }];
   const ariaLabels = [{
     en: "The picture builds a browser window whose address bar fills with meet.google.com and a page whose tree is marked a map, built when asked. A card on the right says app rules compare host and path, while the meeting check compares the host alone; the address is not kept and never sent to a model. A cost panel compares the browser with the tree off and then on with URL retries: CPU on one core goes from 71 to 79 percent and memory from 1,592 to 1,599 mebibytes, while 19 of 20 frames are at or under 17.5 milliseconds; CPU and memory are the middle of three runs.",

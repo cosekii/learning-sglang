@@ -41,7 +41,7 @@
     caption: 'Files wait in a private draft. Publish makes them public; the check runs after, and withdrawing returns the previous stable.',
     captionZh: '文件先在私有草稿里等着。发布让它公开；之后才跑检查，撤回则退回上一个正式版。',
   }, {
-    caption: 'Stable and beta update in place; nightly is a download. Updates never go down; how does a word-list file merge?',
+    caption: 'Stable and beta update in place; nightly is a manual download. Updates never go down; how does a word-list file merge?',
     captionZh: '正式版和 beta 原地更新；nightly 手动下载，更新从不降级。词表文件怎样并进正在运行的 app？',
   }];
 

@@ -1,15 +1,16 @@
 ## lane d · 2026-12-16 · Voxt-192：补上章末问题与下一章首句的接缝
 
 - **起点与范围**：HEAD＝`b4041119`，工作树干净；`a32e27b2 10253e2d` 等已推材料保持原样。按 direction 09:00「无 queued 时取本书最老合格开放 P1」取 **Voxt-192（P1，多处章末问题与下一章首句没有接上）**。只改 15 个章的末步／下一步 caption、末步 stage 问题行和双语 `Next`，加对应 transcript 与本报告；不改其他书、不改机制或几何。类型为「修旧」。
-- **修复的接缝**：Ch.2→3 权限→连续声音改为「门都开了，连续的声音怎样变成一块块数据？」由 Ch.3 Step 1「连续的声音变成一行行数字」回答；Ch.5→6 回复流→messages 组装改为「连接准备好后，三种任务怎样组成各自的请求？」由 Ch.6 Step 1「每种各自组装 messages」回答。草稿章按 plan 接好：browser-front-tab→end-word、end-word→menu-bar-icon、menu-bar-icon→helper-supervisor、local-model-servers→shared-model-library、shared-model-library→history-for-scripts；因 `browser-front-tab`、`end-word`、`menu-bar-icon`、`local-model-servers`、`shared-model-library`、`history-for-scripts` 仍为 `ready:false`，按 EVAL 的 ready roster 重写并同步就绪路线上的接缝：settings-page→helper-supervisor、helper-supervisor→release-pipeline、release-pipeline→dictionary-import、dictionary-import→setup-guide（setup-guide→find-search 原已接上）。双语 deep `Next` 与 `docs/plan-voxt.md` 不冲突；只改章末文案，未改机制。
-- **硬门**：`npm run build` **137 页**；15 个目标章 transcript 重新生成且 **0 flag**；readability 15 章全 **0 mechanical problem**；deep-check 15 章全 **ok**；zh-check 10 个就绪章全 **all clear**；ready touched 章 mobile 英中 360／390／430 全 **no layout breaks**；未就绪 6 章临时 `ready:true` 跑 transcript/mobile 后已恢复（shared-model-library Step 4 仍报既有 `cap 9.6` svg-shape，不属本步改动）；`git diff --check` 干净。
+- **修复的接缝**：Ch.2→3 权限→连续声音改为「门都开了，连续的声音怎样变成一行行数字？」（stage 同问「How does sound become rows of numbers?」），由 Ch.3 Step 1「连续的声音变成一行行数字，每个声道一行」回答；Ch.5→6 回复流→messages 组装改为「连接准备好后，三种任务怎样组成各自的请求？」由 Ch.6 Step 1「每种各自组装 messages」回答。草稿章按 plan 接好：browser-front-tab→end-word、end-word→menu-bar-icon、menu-bar-icon→helper-supervisor、local-model-servers→shared-model-library、shared-model-library→history-for-scripts；因 `browser-front-tab`、`end-word`、`menu-bar-icon`、`local-model-servers`、`shared-model-library`、`history-for-scripts` 仍为 `ready:false`，按 EVAL 的 ready roster 重写并同步就绪路线上的接缝：settings-page→helper-supervisor、helper-supervisor→release-pipeline、release-pipeline→dictionary-import、dictionary-import→setup-guide（setup-guide→find-search 原已接上）。双语 deep `Next` 与 `docs/plan-voxt.md` 不冲突；只改章末文案，未改机制。
+- **复审修正（05:xx）**：① Ch.2→3 问题从「chunks」改为「rows of numbers」，与本报告实际由 Step 1 平均两个声道回答一致，不再声称 Step 1 切成帧；② `BrowserFrontTab` 恢复 `non-meeting tab` 重读范围与「only if off／只在之前关着」恢复条件，并保留章末问题；③ 保留各步原机制：settings-page 恢复备份带回模型设置与 Reset／Delete 忘掉（并保留钥匙串），language-model-connection 补回 `发过文字后断掉不重试`，end-word 补回结果与 Retry 去词、批量模型藏设置并保留，shared-model-library 补回另一应用最多等 500 毫秒再照样粘，menu-bar-icon 补回 `Open Voxt` 带回隐藏窗口与关掉退出，local-model-servers 补回每次心跳归零 15 秒计时与 15 秒间隔杀掉，release-pipeline 英文恢复 `manual download`。全部仍为两句 caption；无临时 `ready` 残留。
+- **硬门**：`npm run build` **137 页**；15 个目标章 transcript 重新生成且 **0 flag**；readability 15 章全 **0 mechanical problem**；deep-check 15 章全 **ok**；zh-check 10 个就绪章与 5 个临时就绪草稿章全 **all clear**；ready touched 章 mobile 英中 360／390／430 全 **no layout breaks**；未就绪章临时 `ready:true` 跑 transcript/mobile/zh-check 后已恢复（shared-model-library Step 4 仍报既有 `cap 9.6` svg-shape，不属本步改动）；`git diff --check` 干净。
 - **评分与边界**：本轮只改章末问题与首句，不改机制动画，R6 沿用各章既有证据；Voxt-192 作者材料待协调复审，不自行销项。真实儿童冷读、真机与 PNG 目检未运行；本模型无图像输入，未声称视觉通过。dev server 已在轮末关闭，自启 Chrome 已关闭。
 - **下一合格 P1**：Voxt-196（personal-dictionary）；P2 不插队。
 
-**本轮总结（≤5 行）**：lane d 修 Voxt-192：补 Ch.2→3 连续声音、Ch.5→6 messages 组装，以及 settings→helper、helper→release、release→dictionary、dictionary→setup 与草稿章 browser／end-word／menu-bar／servers／shared-library／history 的章末问题与下章首句。
-双语 deep Next 与末步 stage 问题行同步；choose ready roster 避开未 ready 章，不重开已通过的机制。
-build 137、15 章 transcript 0 flag、readability／deep-check 15 章全过、就绪章 zh-check all clear、mobile 英中三宽全过；`git diff --check` 干净。
-真实儿童冷读、真机与 PNG 目检未跑；Voxt-192 待协调复审，下一合格 P1 为 Voxt-196。
+**本轮总结（≤5 行）**：lane d 修 Voxt-192 并跟进复审：Ch.2→3 改问 rows of numbers，补 Ch.5→6 messages 组装，以及 settings→helper、helper→release、release→dictionary、dictionary→setup 与草稿章 browser／end-word／menu-bar／servers／shared-library／history 的章末问题与下章首句。
+复审恢复 browser 的 non-meeting／仅原来关着条件、settings 的模型设置区别、language-model 断流不重试、end-word 结果与 Retry／批量设置、shared 的 500 ms、menu-bar 的 Open Voxt、local-servers 的心跳归零和 release 的 manual download。
+build 137、15 章 transcript 0 flag、readability／deep-check 15 章全过、就绪与临时就绪草稿章 zh-check all clear、mobile 英中三宽全过；`git diff --check` 干净。
+真实儿童冷读、真机与 PNG 目检未跑；Voxt-192 仍待协调复审，下一合格 P1 为 Voxt-196。
 
 ## lane d · 2026-12-16 · Voxt-190 复审修正：Ch.16 Step 3 手机补齐合成嗓音解释与五段 dict 录音合计
 

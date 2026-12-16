@@ -38,8 +38,8 @@
     caption: 'Keys stay in the Keychain, not on the page. Four values can follow a shared file until Voxt is told to use its own.',
     captionZh: '钥匙放在钥匙串里，不在设置纸上。四个值可以跟着共享文件，直到 Voxt 改用自己的。',
   }, {
-    caption: 'Restore returns the page; Reset or Delete forget it, while keys stay in the Keychain. What small program owns the microphone behind the app?',
-    captionZh: '备份恢复整张纸；恢复全部或删行会忘掉，钥匙都在钥匙串。应用背后哪个小程序管着麦克风和键盘？',
+    caption: 'Restore brings back the page and its model setups; Reset or Delete forget them. All three keep keys in the Keychain; what small program owns the microphone?',
+    captionZh: '备份恢复整张纸和模型设置；恢复全部或删行会忘掉。三条路钥匙都在钥匙串；谁在应用背后管着麦克风？',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: a Settings window with five switches and a Shortcuts row. A second panel shows the same five values as one page, settings:app, and a database row labelled documents points at that page. The same page also holds the transcribe prompt that the zip copies. The point: every switch is a slot on this one page, not a key of its own.',

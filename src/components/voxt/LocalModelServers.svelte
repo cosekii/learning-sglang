@@ -29,8 +29,8 @@
     caption: 'Each use of a server is a lease; the first marks it busy. A switch waits for the old one to stop; at 180s the next starts anyway.',
     captionZh: '每次使用服务器都算一次租用；第一次把它标成忙。换模型要等旧的停；满 180 秒就启动下一个。',
   }, {
-    caption: 'After 10 min unused it stops; a 15 s silent heartbeat kills it. How do several apps share one model file?',
-    captionZh: '十分钟没人用就停；心跳沉默 15 秒就杀掉。几个应用怎样共用一份模型文件？',
+    caption: 'Ten idle minutes stop it; each heartbeat resets 15 s; a 15 s gap kills. How do several apps share one model file?',
+    captionZh: '十分钟没人用就停；每次心跳归零 15 秒计时，隔 15 秒就杀。几个应用怎样共用一份模型文件？',
   }];
 
   const ariaLabels = [{

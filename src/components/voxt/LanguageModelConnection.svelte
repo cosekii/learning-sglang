@@ -39,8 +39,8 @@
     caption: 'A server can reject one field with code 400. Voxt drops the rejected field and sends again, at most three rounds.',
     captionZh: '服务器可以用 400 拒绝一个字段。Voxt 去掉被拒的字段再发一次，最多三轮。',
   }, {
-    caption: 'The reply arrives as a stream; a [DONE] or finish reason ends it. With the connection ready, how do the three tasks build their requests?',
-    captionZh: '回复是一串 data 事件流；[DONE] 或结束原因都能结束它。连接准备好后，三种任务怎样组成各自的请求？',
+    caption: 'Replies stream to [DONE] or finish reason; a cut stream after text is not retried. With the connection ready, how do the three tasks build their requests?',
+    captionZh: '回复流到 [DONE] 或结束原因为止；发过文字后断掉不重试。连接准备好后，三种任务怎样组成各自的请求？',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: the empty service box appears first, then the text card Good morning arrives, then the model-name card demo-model, then the masked API key card, and finally arrows draw all three into the one configured service with the count one plus one plus one equals three.',

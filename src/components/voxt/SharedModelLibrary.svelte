@@ -41,8 +41,8 @@
     caption: 'An app may use 60% of the Mac memory, minus what other apps hold. If it is short, it drops its own unused models first.',
     captionZh: '一个应用最多用 Mac 内存的 60%，再减去别的应用占的。还不够时，先卸掉自己没在用的模型。',
   }, {
-    caption: 'Two apps share one clipboard; each says "I am pasting". How does a script read the history?',
-    captionZh: '两个应用共用一个剪贴板；每个都说「我正在粘贴」。脚本怎样读历史？',
+    caption: 'Each app marks "pasting"; the other waits at most 500 ms, then pastes anyway. How does a script read the history?',
+    captionZh: '一个应用标「正在粘贴」；另一个最多等 500 毫秒，然后照样粘。脚本怎样读历史？',
   }];
 
   const ariaLabels = [{
