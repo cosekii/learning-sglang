@@ -7,6 +7,7 @@
   import type { Deep } from '../../deep';
   import {
     VOXT_DICT_TERM, VOXT_DICT_ALIAS, VOXT_DICT_SECOND_TERM, VOXT_DICT_TERM_COUNT,
+    VOXT_DICT_ROW_NOTE, VOXT_DICT_WIDE_NOTE_1, VOXT_DICT_WIDE_NOTE_2,
     VOXT_DICT_HINT_COUNT, VOXT_DICT_HINT_SLOTS, VOXT_ASR_ALIYUN_MAX_HOT_WORDS,
     VOXT_ASR_DOUBAO_DUPLEX_HINT_TOKENS, VOXT_DICT_GLOSSARY_ALL_UP_TO,
     VOXT_DICT_GLOSSARY_MAX_TERMS, VOXT_DICT_GLOSSARY_MAX_BYTES,
@@ -58,8 +59,8 @@
     caption: 'A dictionary holds named profiles, like Default and Work. Only the active profile feeds the three routes; dictionary notes and speech context stay shared.',
     captionZh: '词典可以分成有名字的档案，比如 Default 和 Work（profile）。三个去处只读当前档案；全词典备注和说话背景不变。',
   }, {
-    caption: 'Importing a file adds new terms and fills gaps in known ones. On Work, it never overwrites a note you already wrote.',
-    captionZh: '导入文件会把新词加进来，并补上老词缺的别名或备注。在 Work 里，你写过的备注不会被覆盖。',
+    caption: 'Importing a file adds new terms and fills gaps in known ones. On Work, it never overwrites a row note you already wrote.',
+    captionZh: '导入文件加新词，并补上老词缺的别名或行内备注。在 Work 里，你写过的行内备注不会被覆盖。',
   }, {
     caption: 'After you paste, Voxt can suggest one word you fixed. Nothing saves by itself: Add saves it as is, Edit changes it first.',
     captionZh: '粘贴之后，Voxt 会把你改对的一个词变成建议。它不会自己保存：点「添加」原样存，点「编辑」改完再存。',
@@ -71,8 +72,8 @@
     captionZh: '提示和别名替换不需要模型；术语表和全词典备注需要。Voxt 把录音留多久？',
   }];
   const ariaLabels = [{
-    en: 'One dictation walks through six stages: audio, speech model, recognized text, local swap, language-model cleanup, and final text. Your voice says call Priya, the speech model writes call Preeya, and the dictionary row swaps the alias Preeya to the term Priya locally, outside the language model. The language-model cleanup is the model stage and receives call Priya; by hand the fix costs 6 deletes plus 5 keys, 11 keystrokes.',
-    zh: '一次听写走过六个阶段：声音、语音模型、识别文字、本地替换、语言模型清理、最终文字。你的声音说 call Priya，语音模型写成 call Preeya，词典那一行在语言模型之外本地把别名 Preeya 换成词条 Priya。语言模型清理是模型那一步，收到的是 call Priya；手动改要删 6 个字符再打 5 个字符，共 11 次按键。',
+    en: 'One dictation walks through six stages: audio, speech model, recognized text, local swap, language-model cleanup, and final text. Your voice says call Priya, the speech model writes call Preeya, and the dictionary row swaps the alias Preeya to the term Priya locally, outside the language model. The language-model cleanup is the model stage and receives call Priya; by hand the fix costs 6 deletes plus 5 keys, 11 keystrokes. The dictionary row’s own row note stays private and is never sent anywhere.',
+    zh: '一次听写走过六个阶段：声音、语音模型、识别文字、本地替换、语言模型清理、最终文字。你的声音说 call Priya，语音模型写成 call Preeya，词典那一行在语言模型之外本地把别名 Preeya 换成词条 Priya。语言模型清理是模型那一步，收到的是 call Priya；手动改要删 6 个字符再打 5 个字符，共 11 次按键。词典这一行自己的行内备注私有，从不发送到任何地方。',
   }, {
     en: 'One dictation runs through six stages: audio, speech model, recognized text, local swap, language-model cleanup, and final text. One dictionary row has term Priya, alias Preeya, and a private row note that is not sent. Route 1 sends the enabled term as hints to the speech model, outside the language model. Route 2 uses the alias to replace Preeya with Priya in local text, outside the language model and before cleanup. Route 3 sends term and aliases as the glossary inside the language-model prompt. Route 4 sends dictionary-wide settings.Dictionary.Notes inside the language-model prompt when notes are on.',
     zh: '一次听写走过六个阶段：声音、语音模型、识别文字、本地替换、语言模型清理、最终文字。词典一行有词条 Priya、别名 Preeya，和一个不发送的私有行内备注。第 1 个去处把启用的词条当提示发给语音模型，在语言模型之外。第 2 个去处用别名在本地文字里把 Preeya 换成 Priya，也在语言模型之外、清理之前。第 3 个去处把词条和别名组成术语表，放进语言模型的提示里。第 4 个去处把整部词典的 settings.Dictionary.Notes 放进语言模型的提示里，需要在备注开启时。',
@@ -86,17 +87,17 @@
     en: 'With 30 distinct enabled terms, all 30 become candidates and the rendered glossary sits in the system message; with 31 distinct terms, only terms the replaced text or its aliases name become candidates, and system keeps only the generic rule. System holds fixed rules for every dictation; user holds this dictation\'s text. Example A names Priya, so its user message opens with a non-empty glossary, then the input; example B names none, so its user message is only the input. The request input is call Priya after alias replacement. Cleanup reads the glossary to write each term exactly as listed, even when the recognizer heard it differently. Candidates stay in store order, alphabetical ignoring case then id, and the glossary keeps the longest candidate prefix within both 60 lines and 2,000 bytes, stopping at the first line that would cross either limit; later shorter lines are not taken. On phones the same rules appear in compact lines. The on-stage 900-byte lines are a constructed example.',
     zh: '30 个不同的启用词条时，全部 30 个成为候选，渲染出的术语表放在 system 消息里；31 个不同词条时，只有替换后的文字或其别名点到的词条成为候选，system 只留通用规则。system 放每次听写都一样的固定规则；user 放这次听写的文字。例 A 点到 Priya，user 消息先放非空术语表，再放输入；例 B 没点到，user 消息只有输入。这次请求的输入是别名替换后的 call Priya。清理读取术语表，把每个术语按上面的写法输出，即使识别器听成了别的写法。候选保持存储顺序（忽略大小写按字母序，再按 id），术语表只取同时不超过 60 行和 2,000 字节的最长候选前缀，遇到第一个会超限的行就停；后面的短行也不再取。手机上用紧凑行写出同样的规则。舞台上的 900 字节行是构造例。',
   }, {
-    en: 'Dictionary-wide settings.Dictionary.Notes is free text, separate from a row’s private store.Term.Note. When enabled, it joins the language model system layers and never goes to the speech model or transcript replacement. Final messages are system, then history, then user; this request input sits only in user. Notes-off keeps the dictionary notes out of the prompt even while the dictionary is on.',
-    zh: '整部词典的 settings.Dictionary.Notes 是自由文字，和行内私有的 store.Term.Note 不同。开启时，它作为单独一层进入语言模型的 system，从不去语音模型或文字稿替换。最终消息顺序是 system、history、user，这次请求的输入只在 user 里。即使词典开着，关掉备注也能让全词典备注不进提示。',
+    en: 'Dictionary-wide settings.Dictionary.Notes is free text, separate from a row’s private store.Term.Note. When enabled, it joins the language model system layers and never goes to the speech model or transcript replacement. Final messages are system, then history, then user; this request input sits only in user. Notes-off keeps the dictionary notes out of the prompt even while the dictionary is on. The example is a shared Markdown note, not the row note on the design team; that row note stays on its row and is never sent.',
+    zh: '整部词典的 settings.Dictionary.Notes 是自由文字，和行内私有的 store.Term.Note 不同。开启时，它作为单独一层进入语言模型的 system，从不去语音模型或文字稿替换。最终消息顺序是 system、history、user，这次请求的输入只在 user 里。即使词典开着，关掉备注也能让全词典备注不进提示。例子是一段共享的 Markdown 备注，不是那一行的行内备注；行内备注留在自己那一行，从不发送。',
   }, {
     en: 'The dictionary has two named profiles, Default and Work. Default starts active with three rows, two of them switched on; those two enabled rows feed the three routes: speech hints, alias replacement and the glossary. A switch makes Work active, and the same three routes now read Work’s two terms while Default’s rows wait untouched. A strip at the bottom stays shared by both: dictionary notes, which are the personal-dictionary Markdown from the previous step, and speech context, which says who is speaking and about what.',
     zh: '词典有两个有名字的档案，Default 和 Work。Default 一开始是当前档案，有三行、其中两行开着；这两个开着的词条进入三个去处：语音提示、别名替换和术语表。切换后 Work 成为当前档案，同样的三个去处改读 Work 的两个词条，Default 的行原样等着。底部一条是两个档案共享的：全词典备注（也就是上一步的个人词典 Markdown）和说话背景（谁在说、说什么）。',
   }, {
-    en: 'The active profile is Work. A file comes in with three rows: a known term with a new alias and a note, a new term, and a row whose term is empty. Import matches each row to the active profile by term, ignoring case. The known term only gains the alias it lacked; its existing note stays and the file’s note is ignored. The new term is added, the row with the empty term is skipped, and Sam, who is not in the file, stays unchanged.',
-    zh: '当前档案是 Work。进来一个文件，三行：一个老词条带着新别名和一条备注，一个新词条，一个词条为空的记录。导入按词条把每行对进当前档案，不分大小写。老词条只补它缺的别名；它原来的备注留着，文件里的备注被忽略。新词条加进来，词条为空的那行跳过；Sam 不在文件里，保持不变。',
+    en: 'The active profile is Work. A file comes in with three rows: a known term with a new alias and a row note, a new term, and a row whose term is empty. Import matches each row to the active profile by term, ignoring case. The known term only gains the alias it lacked; its existing row note stays and the file’s row note is ignored. The new term is added, the row with the empty term is skipped, and Sam, who is not in the file, stays unchanged. The note column is the row note; dictionary-wide settings.Dictionary.Notes is a separate field and no import or export touches it.',
+    zh: '当前档案是 Work。进来一个文件，三行：一个老词条带着新别名和一条行内备注，一个新词条，一个词条为空的记录。导入按词条把每行对进当前档案，不分大小写。老词条只补它缺的别名；它原来的行内备注留着，文件里的行内备注被忽略。新词条加进来，词条为空的那行跳过；Sam 不在文件里，保持不变。CSV 的 note 列是行内备注；全词典的 settings.Dictionary.Notes 是另一处字段，导入和导出都不碰它。',
   }, {
-    en: `After a Transcribe result is pasted into another app, Voxt can watch that text field for up to ${VOXT_LEARN_WATCH_SECONDS} seconds: the first read comes after ${learnFirstReadSec} seconds, then one read every ${learnPollSec} second, taking ${VOXT_LEARN_READ_PAD} characters on each side of the insertion. A local rule compares the field before and after the fix: the edit distance must be at most ${VOXT_LEARN_MAX_EDIT_PERCENT} percent of the whole pasted result's length, not of the changed term, and the changed piece must be one whole term of up to four words, with numbers and times skipped. It then turns the fixed term into a suggestion, Priya suggested after you replaced the heard Preeya. This road sends nothing to a language model and keeps the text in memory. The suggestion card offers Add, Edit and Ignore. Voxt saves nothing by itself: Add saves the suggestion as it stands, with no alias, while Edit opens the term dialog, lets you change it, and saves it through the same accept path.`,
-    zh: `一次识别结果粘贴进别的应用后，Voxt 可以看着那个输入框最多 ${VOXT_LEARN_WATCH_SECONDS} 秒：头一次读取在 ${learnFirstReadSec} 秒后，之后每 ${learnPollSec} 秒读一次，取插入点前后各 ${VOXT_LEARN_READ_PAD} 个字符。一条本地规则比较改前和改后的输入框：改动的编辑距离不能超过整段粘贴文字长度的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%，不是被改词条的长度；改出来的得是一个整词条、最多四个词，数字和时间跳过。这样它才把改对的词变成建议，比如把听错的 Preeya 换成 Priya 后建议 Priya。这条路不把文字发给语言模型，只在内存里放着。建议卡上有「添加」「编辑…」「忽略」。Voxt 不会自己保存：点「添加」原样存，不带别名；点「编辑」打开词条对话框，改完再走同一条接受路径保存。`,
+    en: `After a Transcribe result is pasted into another app, Voxt can watch that text field for up to ${VOXT_LEARN_WATCH_SECONDS} seconds: the first read comes after ${learnFirstReadSec} seconds, then one read every ${learnPollSec} second, taking ${VOXT_LEARN_READ_PAD} characters on each side of the insertion. A local rule compares the field before and after the fix: the edit distance must be at most ${VOXT_LEARN_MAX_EDIT_PERCENT} percent of the whole pasted result's length, not of the changed term, and the changed piece must be one whole term of up to four words, with numbers and times skipped. It then turns the fixed term into a suggestion, Priya suggested after you replaced the heard Preeya. This road sends nothing to a language model and keeps the text in memory. The suggestion card offers Add, Edit and Ignore. Voxt saves nothing by itself: Add saves a new row with the term only, enabled, no alias and an empty row note; Edit opens the term dialog, where you can change the term, aliases, the row note (Note on the term) and enabled, and saves that row through the same accept path. Neither button touches the dictionary-wide notes.`,
+    zh: `一次识别结果粘贴进别的应用后，Voxt 可以看着那个输入框最多 ${VOXT_LEARN_WATCH_SECONDS} 秒：头一次读取在 ${learnFirstReadSec} 秒后，之后每 ${learnPollSec} 秒读一次，取插入点前后各 ${VOXT_LEARN_READ_PAD} 个字符。一条本地规则比较改前和改后的输入框：改动的编辑距离不能超过整段粘贴文字长度的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%，不是被改词条的长度；改出来的得是一个整词条、最多四个词，数字和时间跳过。这样它才把改对的词变成建议，比如把听错的 Preeya 换成 Priya 后建议 Priya。这条路不把文字发给语言模型，只在内存里放着。建议卡上有「添加」「编辑…」「忽略」。Voxt 不会自己保存：点「添加」新建一行，只存词条、启用，不带别名，行内备注为空；点「编辑」打开词条对话框，可以改词条、别名、行内备注（Note on the term）和启用，再走同一条接受路径保存这一行。两个按钮都不碰全词典备注。`,
   }, {
     en: `Scan history is the other road. Voxt takes the finished Transcribe results it has not read yet, oldest first, and sends them ${VOXT_LEARN_SCAN_BATCH} at a time to the language model that Transcribe uses, with a fixed prompt that asks for names and terms; each result is cut to its first ${VOXT_LEARN_SCAN_RECORD_CHARS} characters, and the dictionary is never sent. A local filter drops generic words, reference phrases, route and transport numbers, and names the model made up. The kept names become suggestions, not dictionary entries. After a successful batch of ${VOXT_LEARN_SCAN_BATCH}, its ${VOXT_LEARN_SCAN_UNREAD} unread results become ${VOXT_LEARN_SCAN_UNREAD} − ${VOXT_LEARN_SCAN_BATCH} = ${scanUnreadAfter} and the mark moves so the next scan starts after them. Stopping keeps the suggestions already found; at most ${VOXT_LEARN_MAX_PENDING} wait, ${VOXT_LEARN_MAX_DISMISSED} ignored stay hidden for ${VOXT_LEARN_DISMISS_DAYS} days, and a word already in the dictionary as a term or alias is never suggested.`,
     zh: `扫描历史是另一条路。Voxt 取还没读过的识别结果，从最旧的开始，每 ${VOXT_LEARN_SCAN_BATCH} 条一批，发给听写用的那个语言模型，用固定的提示词要它找名字和术语；每条结果只留前 ${VOXT_LEARN_SCAN_RECORD_CHARS} 个字符，词典从不发出去。一条本地规则会丢掉通用词、指代短语、路线和车次航班号，以及模型自己编的名字。留下的名字变成建议，不直接进词典。一批 ${VOXT_LEARN_SCAN_BATCH} 条成功后，没读的 ${VOXT_LEARN_SCAN_UNREAD} 条变成 ${VOXT_LEARN_SCAN_UNREAD} − ${VOXT_LEARN_SCAN_BATCH} = ${scanUnreadAfter} 条，标记前移，下次扫描从它后面开始。中途停止会保留已经找到的建议；最多 ${VOXT_LEARN_MAX_PENDING} 条等待，${VOXT_LEARN_MAX_DISMISSED} 条忽略的记录保留 ${VOXT_LEARN_DISMISS_DAYS} 天，词典里已有的词条或别名不会再被建议。`,
@@ -119,7 +120,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [310, 330, 324, 320, 319, 620, 700, 720, 680, 760, 620] : [440, 500, 452, 450, 520, 430, 500, 520, 480, 520, 520])[step]);
+  const H = $derived((phone ? [310, 324, 324, 320, 319, 620, 700, 720, 680, 760, 620] : [440, 500, 452, 450, 520, 452, 500, 520, 480, 520, 520])[step]);
 
   const PHASE_COUNTS = [6, 5, 3, 5, 3, 3, 5, 5, 5, 5, 4];
   const PHASE_MS = 800;
@@ -133,7 +134,7 @@
     [{ x: 20, y: 62, w: 260, h: 120 }, { x: 20, y: 212, w: 260, h: 96 }, { x: 20, y: 330, w: 260, h: 70 }],
     [{ x: 20, y: 72, w: 260, h: 140 }, { x: 20, y: 372, w: 260, h: 150 }, { x: 20, y: 232, w: 260, h: 120 }, { x: 20, y: 372, w: 260, h: 150 }, { x: 20, y: 540, w: 260, h: 80 }],
     [{ x: 20, y: 62, w: 260, h: 280 }, { x: 28, y: 100, w: 244, h: 58 }, { x: 28, y: 388, w: 244, h: 76 }, { x: 28, y: 470, w: 244, h: 80 }, { x: 20, y: 568, w: 260, h: 72 }],
-    [{ x: 20, y: 62, w: 260, h: 48 }, { x: 20, y: 120, w: 260, h: 48 }, { x: 20, y: 182, w: 260, h: 84 }, { x: 20, y: 280, w: 260, h: 134 }, { x: 20, y: 426, w: 260, h: 196 }],
+    [{ x: 20, y: 62, w: 260, h: 48 }, { x: 20, y: 120, w: 260, h: 48 }, { x: 20, y: 182, w: 260, h: 84 }, { x: 20, y: 280, w: 260, h: 134 }, { x: 20, y: 426, w: 260, h: 214 }],
     [{ x: 20, y: 62, w: 260, h: 110 }, { x: 20, y: 190, w: 260, h: 96 }, { x: 20, y: 300, w: 260, h: 110 }, { x: 20, y: 420, w: 260, h: 96 }, { x: 20, y: 530, w: 260, h: 150 }],
     [{ x: 20, y: 80, w: 260, h: 66 }, { x: 20, y: 160, w: 260, h: 66 }, { x: 20, y: 240, w: 260, h: 66 }, { x: 20, y: 320, w: 260, h: 66 }],
   ] : [
@@ -145,7 +146,7 @@
     [{ x: 20, y: 72, w: 240, h: 140 }, { x: 324, y: 72, w: 376, h: 140 }, { x: 20, y: 240, w: 680, h: 90 }],
     [{ x: 20, y: 72, w: 300, h: 150 }, { x: 400, y: 72, w: 300, h: 292 }, { x: 20, y: 250, w: 300, h: 132 }, { x: 400, y: 72, w: 300, h: 292 }, { x: 20, y: 400, w: 680, h: 60 }],
     [{ x: 20, y: 66, w: 320, h: 316 }, { x: 28, y: 126, w: 304, h: 60 }, { x: 368, y: 108, w: 324, h: 70 }, { x: 368, y: 188, w: 324, h: 106 }, { x: 20, y: 398, w: 680, h: 64 }],
-    [{ x: 20, y: 72, w: 320, h: 54 }, { x: 20, y: 154, w: 320, h: 54 }, { x: 20, y: 236, w: 320, h: 84 }, { x: 384, y: 66, w: 316, h: 120 }, { x: 384, y: 206, w: 316, h: 206 }],
+    [{ x: 20, y: 72, w: 320, h: 54 }, { x: 20, y: 154, w: 320, h: 54 }, { x: 20, y: 236, w: 320, h: 84 }, { x: 384, y: 66, w: 316, h: 120 }, { x: 384, y: 206, w: 316, h: 238 }],
     [{ x: 20, y: 64, w: 680, h: 96 }, { x: 20, y: 176, w: 210, h: 88 }, { x: 270, y: 176, w: 190, h: 88 }, { x: 500, y: 176, w: 200, h: 88 }, { x: 20, y: 300, w: 680, h: 120 }],
     [{ x: 20, y: 80, w: 510, h: 52 }, { x: 20, y: 146, w: 510, h: 52 }, { x: 20, y: 212, w: 510, h: 52 }, { x: 20, y: 278, w: 510, h: 52 }],
   ])[s];
@@ -246,7 +247,7 @@
           <text x="32" y="188" class="rowlabel">{t('dictionary row', '词典一行')}</text>
           <text x="32" y="212" class="tag">{t('term', '词条')} <tspan class="mono strong" style="fill: var(--accent)">{VOXT_DICT_TERM}</tspan></text>
           <text x="124" y="212" class="tag">{t('alias', '别名')} <tspan class="mono strong" style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan></text>
-          <text x="32" y="232" class="tag">{t('note: on the design team · private · not sent', '备注：在设计团队里 · 私有 · 不发送')}</text>
+          <text x="32" y="232" class="tag">{t(`row note: ${VOXT_DICT_ROW_NOTE} · private, not sent`, `行内备注：在设计团队里 · 私有、不发送`)}</text>
           <text x="32" y="254" class="tag">{phase >= 3 ? t(`alias matches → local swap writes ${VOXT_DICT_TERM}`, `别名匹配 → 本地替换写成 ${VOXT_DICT_TERM}`) : t('alias matches the recognized word', '别名匹配识别文字')}</text>
         {:else}
           <text x="20" y="44" class="tag">{t('One row swaps the name locally, before the language-model cleanup.', '词典一行先在本地把名字换对，再交给语言模型清理。')}</text>
@@ -301,7 +302,7 @@
           <text x="34" y="196" class="rowlabel">{t('dictionary row', '词典一行')}</text>
           <text x="34" y="224" class="tag">{t('term', '词条')} <tspan class="mono strong" style="fill: var(--accent)">{VOXT_DICT_TERM}</tspan></text>
           <text x="160" y="224" class="tag">{t('alias', '别名')} <tspan class="mono strong" style="fill: var(--gen)">{VOXT_DICT_ALIAS}</tspan></text>
-          <text x="320" y="224" class="tag">{t('note', '备注')} <tspan style="fill: var(--fg)">{t('on the design team', '在设计团队里')}</tspan></text>
+          <text x="320" y="224" class="tag">{t('row note', '行内备注')} <tspan style="fill: var(--fg)">{t(VOXT_DICT_ROW_NOTE, '在设计团队里')}</tspan></text>
           <text x="686" y="224" text-anchor="end" class="tag">{t('private · not sent anywhere', '私有 · 不发送到任何地方')}</text>
           <text x="34" y="248" class="tag">{phase >= 3 ? t(`the alias ${VOXT_DICT_ALIAS} matches the recognized word; local swap writes ${VOXT_DICT_TERM}`, `别名 ${VOXT_DICT_ALIAS} 匹配识别文字；本地替换写成 ${VOXT_DICT_TERM}`) : t('the alias is what recognition writes; the term is what you want; the note is free text.', '别名是识别会写的样子；词条是你要的写法；备注是自由文字。')}</text>
           <text x="20" y="286" class="tag strong">{t('fixing by hand: 6 deletes + 5 keys = 11 keystrokes', '手动改：删 6 个字符 + 打 5 个字符 = 11 次按键')}</text>
@@ -340,7 +341,7 @@
             </g>
           {/each}
           <rect x="20" y="158" width="260" height="18" rx="5" fill="var(--accent-soft)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
-          <text x="28" y="171" class="tag">{t(`term ${VOXT_DICT_TERM} · alias ${VOXT_DICT_ALIAS} · note private/not sent`, `词条 ${VOXT_DICT_TERM} · 别名 ${VOXT_DICT_ALIAS} · 备注私有、不发送`)}</text>
+          <text x="28" y="171" class="tag">{t(`term ${VOXT_DICT_TERM} · alias ${VOXT_DICT_ALIAS} · row note not sent`, `词条 ${VOXT_DICT_TERM} · 别名 ${VOXT_DICT_ALIAS} · 行内备注不发送`)}</text>
           {#each [
             { id: '1', group: 'outside', y: 180, title: t('1 · SPEECH MODEL · hints', '1 · 语音模型 · 提示'), sent: t(`sent: ${VOXT_DICT_TERM} · dict + speech hints`, `发送：${VOXT_DICT_TERM} · 词典 + 语音提示`), wait: t('term only · dict + speech hints', '只发词条 · 词典 + 语音提示') },
             { id: '2', group: 'outside', y: 208, title: t('2 · TRANSCRIPT · local swap', '2 · 文字稿 · 本地替换'), sent: t(`replace: ${VOXT_DICT_ALIAS} → ${VOXT_DICT_TERM} · dict on`, `替换：${VOXT_DICT_ALIAS} → ${VOXT_DICT_TERM} · 词典开着`), wait: t('alias → term · dict on', '别名 → 词条 · 词典开着') },
@@ -712,8 +713,8 @@
           <rect x="20" y="62" width="260" height="120" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="34" y="86" class="rowlabel">{t('dictionary-wide notes', '全词典备注')}</text>
           <text x="34" y="112" class="detail">settings.Dictionary.Notes</text>
-          <text x="34" y="136" class="detail">{t('e.g. “Priya is on the design team;', '例如 “Priya 在设计团队；')}</text>
-          <text x="34" y="158" class="detail">{t('heard as ‘Preeya’.”', '被听成 ‘Preeya’。”')}</text>
+          <text x="34" y="136" class="detail">{t(`e.g. “${VOXT_DICT_WIDE_NOTE_1}`, `例如 “文档里写全 MOSS-Transcribe；`)}</text>
+          <text x="34" y="158" class="detail">{t(`${VOXT_DICT_WIDE_NOTE_2}”`, `不缩写成 MT。”`)}</text>
           <path d="M150 182 V204" stroke="var(--accent)" stroke-width="2" marker-end="url(#dict-arrow-accent)" />
           <rect x="20" y="212" width="260" height="96" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="236" class="rowlabel">{t('system prompt · notes layer', 'system 提示 · 备注一层')}</text>
@@ -728,13 +729,15 @@
           <text x="20" y="452" class="tag">{t('this request is in user', '这次请求的输入在 user')}</text>
           <text x="20" y="490" class="tag">{t('notes-off keeps them out', '关掉备注就不进提示')}</text>
           <text x="20" y="514" class="tag">{t('even while the dictionary is on', '词典开着也一样')}</text>
+          <text x="20" y="552" class="tag">{t('row note (store.Term.Note):', '行内备注（store.Term.Note）：')}</text>
+          <text x="20" y="574" class="tag">{t('stays on its row · private · never sent', '留在自己那一行 · 私有 · 从不发送')}</text>
         {:else}
           <rect x="20" y="72" width="240" height="140" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="34" y="98" class="rowlabel">{t('dictionary-wide notes', '全词典备注')}</text>
           <text x="34" y="126" class="detail">settings.Dictionary.Notes</text>
-          <text x="34" y="152" class="detail">{t('“Priya is on the design team;', '“Priya 在设计团队；')}</text>
-          <text x="34" y="174" class="detail">{t('heard as ‘Preeya’.”', '被听成 ‘Preeya’。”')}</text>
-          <text x="34" y="198" class="detail">{t('any notes that help', '任何有用的说明都行')}</text>
+          <text x="34" y="152" class="detail">{t(`“${VOXT_DICT_WIDE_NOTE_1}`, `“文档里写全 MOSS-Transcribe；`)}</text>
+          <text x="34" y="174" class="detail">{t(`${VOXT_DICT_WIDE_NOTE_2}”`, `不缩写成 MT。”`)}</text>
+          <text x="34" y="198" class="detail">{t('shared Markdown · separate from row notes', '共享 Markdown · 不是行内备注')}</text>
           <path d="M260 142 H312" stroke="var(--accent)" stroke-width="2" marker-end="url(#dict-arrow-accent)" />
           <rect x="324" y="72" width="376" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="338" y="98" class="rowlabel">{t('system prompt · notes layer', 'system 提示 · 备注一层')}</text>
@@ -749,6 +752,7 @@
           {/if}
           <text x="20" y="356" class="tag">{t('messages: system → history → user · this request is in user', '消息：system → history → user · 这次请求的输入在 user')}</text>
           <text x="20" y="384" class="tag">{t('Notes-off keeps the notes out of the prompt even while the dictionary is on.', '即使词典开着，关掉备注也能让全词典备注不进提示。')}</text>
+          <text x="20" y="410" class="tag">{t('A row note (store.Term.Note) stays on its row, private, never sent.', '行内备注（store.Term.Note）留在自己那一行，私有，从不发送。')}</text>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('PromptDictionary · compose addDictionary', 'PromptDictionary · compose addDictionary') : t('Source: session/text.go PromptDictionary() · compose/dictionary.go addDictionary()', '出处：session/text.go PromptDictionary() · compose/dictionary.go addDictionary()')}</text>
 
@@ -784,8 +788,8 @@
           {#if phase >= 4}
             <rect x="20" y="540" width="260" height="80" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="34" y="566" class="rowlabel">{t('shared by every profile', '每个档案共享')}</text>
-            <text x="34" y="592" class="tag">• {t('notes (Step 6 Markdown)', '备注（第 6 步的 Markdown）')}</text>
-            <text x="34" y="614" class="tag">• {t('speech context: who, about what', '说话背景：谁在说、说什么')}</text>
+            <text x="34" y="592" class="tag">• {t('dictionary notes (Step 6 Markdown)', '全词典备注（第 6 步 Markdown）')}</text>
+            <text x="34" y="614" class="tag">• {t('speech: who, what · row notes stay in rows', '说话背景：谁、说什么 · 行内备注留在行里')}</text>
           {/if}
         {:else}
           <rect x="20" y="72" width="300" height="150" rx="10" fill={phase >= 3 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--line)' : 'var(--accent)'} stroke-width={phase >= 3 ? 1 : 2} />
@@ -828,7 +832,7 @@
           {#if phase >= 4}
             <rect x="20" y="400" width="680" height="60" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="34" y="426" class="rowlabel">{t('shared by every profile', '每个档案共享')}</text>
-            <text x="34" y="448" class="tag">{t('dictionary notes (Step 6’s Markdown) · speech context: who speaks, about what', '全词典备注（第 6 步的 Markdown）· 说话背景：谁在说、说什么')}</text>
+            <text x="34" y="448" class="tag">{t('dictionary notes (Step 6’s Markdown) · speech context: who speaks, about what · row notes stay in rows', '全词典备注（第 6 步的 Markdown）· 说话背景：谁在说、说什么 · 行内备注留在行里')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dictionary_profiles.go · the active profile', 'dictionary_profiles.go · 当前档案') : t('Source: dictionary_profiles.go · store.ActivateProfile() · docs/dictionary-profiles.md', '出处：dictionary_profiles.go · store.ActivateProfile() · docs/dictionary-profiles.md')}</text>
@@ -840,7 +844,7 @@
           <rect x="20" y="62" width="260" height="280" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="86" class="rowlabel">{t('the file you import', '你导入的文件')}</text>
           <rect x="28" y="100" width="244" height="58" rx="7" fill="var(--faint)" />
-          <text x="40" y="122" class="tag strong">{VOXT_DICT_IMPORT_KNOWN_TERM} · {VOXT_DICT_IMPORT_ALIAS} · {t('note:', '备注：')} {VOXT_DICT_IMPORT_NOTE}</text>
+          <text x="40" y="122" class="tag strong">{VOXT_DICT_IMPORT_KNOWN_TERM} · {VOXT_DICT_IMPORT_ALIAS} · {t('row note:', '行内备注：')} {VOXT_DICT_IMPORT_NOTE}</text>
           <text x="40" y="144" class="detail">{phase >= 2 ? t('known term · alias added', '老词条 · 补上别名') : phase >= 1 ? t('known term · matched', '老词条 · 对上了') : t('a known term', '一个老词条')}</text>
           <rect x="28" y="168" width="244" height="58" rx="7" fill="var(--bg)" stroke="var(--line)" />
           <text x="40" y="190" class="tag strong">{VOXT_DICT_IMPORT_NEW_TERM} · {VOXT_DICT_IMPORT_NEW_ALIAS}</text>
@@ -854,7 +858,7 @@
           <text x="34" y="380" class="rowlabel">{t(`the dictionary after · ${VOXT_DICT_IMPORT_ACTIVE_PROFILE}`, `导入后的词典 · ${VOXT_DICT_IMPORT_ACTIVE_PROFILE}`)}</text>
           <text x="34" y="406" class="tag strong" fill="var(--accent)">{VOXT_DICT_IMPORT_KNOWN_TERM}</text>
           <text x="34" y="428" class="detail">{phase >= 2 ? t(`aliases: ${VOXT_DICT_IMPORT_KNOWN_ALIAS}, ${VOXT_DICT_IMPORT_ALIAS}`, `别名：${VOXT_DICT_IMPORT_KNOWN_ALIAS}、${VOXT_DICT_IMPORT_ALIAS}`) : t(`alias: ${VOXT_DICT_IMPORT_KNOWN_ALIAS}`, `别名：${VOXT_DICT_IMPORT_KNOWN_ALIAS}`)}</text>
-          <text x="34" y="452" class="detail">{t(`note: ${VOXT_DICT_IMPORT_KNOWN_NOTE}`, `备注：${VOXT_DICT_IMPORT_KNOWN_NOTE}`)}{phase >= 2 ? t(' · kept', ' · 保留') : ''}</text>
+          <text x="34" y="452" class="detail">{t(`row note: ${VOXT_DICT_IMPORT_KNOWN_NOTE}`, `行内备注：${VOXT_DICT_IMPORT_KNOWN_NOTE}`)}{phase >= 2 ? t(' · kept', ' · 保留') : ''}</text>
           {#if phase >= 3}
             <text x="34" y="486" class="tag strong" fill="var(--gen)">{VOXT_DICT_IMPORT_NEW_TERM}</text>
             <text x="34" y="508" class="detail">{t('alias: ', '别名：')}{VOXT_DICT_IMPORT_NEW_ALIAS}</text>
@@ -867,18 +871,19 @@
           <rect x="20" y="568" width="260" height="72" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="590" class="tag strong">{t('added', '新增')} {phase >= 3 ? VOXT_DICT_IMPORT_ADDED : 0} · {t('updated', '更新')} {phase >= 2 ? VOXT_DICT_IMPORT_UPDATED : 0} · {t('skipped', '跳过')} {phase >= 3 ? VOXT_DICT_IMPORT_SKIPPED : 0}</text>
           {#if phase >= 4}
-            <text x="34" y="612" class="detail">{t('CSV keeps term, aliases, note, enabled', 'CSV 保留词条、别名、备注、启用')}</text>
-            <text x="34" y="628" class="detail">{t('text drops the note; disabled rows skipped', '文本丢备注；停用行会跳过')}</text>
+            <text x="34" y="612" class="detail">{t('CSV keeps term, aliases, row note, enabled', 'CSV 保留词条、别名、行内备注、启用')}</text>
+            <text x="34" y="628" class="detail">{t('text drops the row note; skips off rows', '文本丢行内备注；停用行跳过')}</text>
           {:else}
-            <text x="34" y="612" class="detail">{t('a note you wrote is never overwritten', '你写过的备注不会被覆盖')}</text>
+            <text x="34" y="612" class="detail">{t('a row note you wrote is never overwritten', '你写过的行内备注不会被覆盖')}</text>
           {/if}
+          <text x="20" y="662" class="tag">{t('dictionary notes are separate, not in the file', '全词典备注是另一处设置，不在这份文件里')}</text>
         {:else}
           <rect x="20" y="66" width="320" height="316" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="92" class="rowlabel">{t('the file you import', '你导入的文件')}</text>
-          <text x="34" y="114" class="detail">{t('rows: term · aliases · note', '每行：词条 · 别名 · 备注')}</text>
+          <text x="34" y="114" class="detail">{t('rows: term · aliases · row note', '每行：词条 · 别名 · 行内备注')}</text>
           <rect x="28" y="126" width="304" height="60" rx="7" fill="var(--faint)" />
-          <text x="40" y="152" class="tag strong">{VOXT_DICT_IMPORT_KNOWN_TERM} · {VOXT_DICT_IMPORT_ALIAS} · {t('note:', '备注：')} {VOXT_DICT_IMPORT_NOTE}</text>
-          <text x="40" y="174" class="detail">{phase >= 2 ? t('known term · alias added; its note is ignored', '老词条 · 补上别名；文件备注被忽略') : phase >= 1 ? t('known term · matched; its note will not replace yours', '老词条 · 对上了；文件备注不会换掉你的') : t('a known term with a new alias and a note', '一个老词条带着新别名和备注')}</text>
+          <text x="40" y="152" class="tag strong">{VOXT_DICT_IMPORT_KNOWN_TERM} · {VOXT_DICT_IMPORT_ALIAS} · {t('row note:', '行内备注：')} {VOXT_DICT_IMPORT_NOTE}</text>
+          <text x="40" y="174" class="detail">{phase >= 2 ? t('known term · alias added; its row note is ignored', '老词条 · 补上别名；文件行内备注被忽略') : phase >= 1 ? t('known term · matched; file row note ignored', '老词条 · 对上了；文件行内备注忽略') : t('a known term with a new alias and a row note', '一个老词条带着新别名和行内备注')}</text>
           <rect x="28" y="196" width="304" height="60" rx="7" fill="var(--bg)" stroke="var(--line)" />
           <text x="40" y="222" class="tag strong">{VOXT_DICT_IMPORT_NEW_TERM} · {VOXT_DICT_IMPORT_NEW_ALIAS}</text>
           <text x="40" y="244" class="detail">{t('a new term', '一个新词条')}</text>
@@ -891,7 +896,7 @@
           <text x="374" y="92" class="rowlabel">{t(`the dictionary after import · ${VOXT_DICT_IMPORT_ACTIVE_PROFILE}`, `导入后的词典 · ${VOXT_DICT_IMPORT_ACTIVE_PROFILE}`)}</text>
           <text x="374" y="120" class="tag strong" fill="var(--accent)">{VOXT_DICT_IMPORT_KNOWN_TERM}</text>
           <text x="374" y="144" class="detail">{phase >= 2 ? t(`aliases: ${VOXT_DICT_IMPORT_KNOWN_ALIAS}, ${VOXT_DICT_IMPORT_ALIAS}`, `别名：${VOXT_DICT_IMPORT_KNOWN_ALIAS}、${VOXT_DICT_IMPORT_ALIAS}`) : t(`alias: ${VOXT_DICT_IMPORT_KNOWN_ALIAS}`, `别名：${VOXT_DICT_IMPORT_KNOWN_ALIAS}`)}</text>
-          <text x="374" y="168" class="detail">{t(`note: ${VOXT_DICT_IMPORT_KNOWN_NOTE}`, `备注：${VOXT_DICT_IMPORT_KNOWN_NOTE}`)}{phase >= 2 ? t(' · kept', ' · 保留') : ''}</text>
+          <text x="374" y="168" class="detail">{t(`row note: ${VOXT_DICT_IMPORT_KNOWN_NOTE}`, `行内备注：${VOXT_DICT_IMPORT_KNOWN_NOTE}`)}{phase >= 2 ? t(' · kept', ' · 保留') : ''}</text>
           {#if phase >= 3}
             <text x="374" y="206" class="tag strong" fill="var(--gen)">{VOXT_DICT_IMPORT_NEW_TERM}</text>
             <text x="374" y="230" class="detail">{t('alias: ', '别名：')}{VOXT_DICT_IMPORT_NEW_ALIAS}</text>
@@ -904,9 +909,9 @@
 
           <rect x="20" y="398" width="680" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="424" class="tag strong">{t('added', '新增')} {phase >= 3 ? VOXT_DICT_IMPORT_ADDED : 0} · {t('updated', '更新')} {phase >= 2 ? VOXT_DICT_IMPORT_UPDATED : 0} · {t('skipped', '跳过')} {phase >= 3 ? VOXT_DICT_IMPORT_SKIPPED : 0}</text>
-          <text x="34" y="448" class="detail">{phase >= 4 ? t('CSV keeps term, aliases, note, enabled; text drops the note and skips disabled rows', 'CSV 保留词条、别名、备注、启用；文本丢备注，停用行会跳过') : t('a note you wrote is never overwritten', '你写过的备注永远不会被覆盖')}</text>
+          <text x="34" y="448" class="detail">{phase >= 4 ? t('CSV keeps term, aliases, row note, enabled; text drops the row note; dictionary notes never imported', 'CSV 保留词条、别名、行内备注、启用；文本丢行内备注；全词典备注不导入') : t('a row note you wrote is never overwritten', '你写过的行内备注永远不会被覆盖')}</text>
         {/if}
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dict.Import() · Merge() keeps an existing note', 'dict.Import() · Merge() 保留已有备注') : t('Source: dict.Import() · Merge() fills a gap and keeps an existing note', '出处：dict.Import() · Merge() 补缺口，保留已有备注')}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dict.Import() · Merge() keeps a row note', 'dict.Import() · Merge() 保留行内备注') : t('Source: dict.Import() · Merge() fills a gap and keeps an existing row note; dictionary notes are not imported', '出处：dict.Import() · Merge() 补缺口、保留已有行内备注；全词典备注不导入')}</text>
 
       {:else if step === 8}
         <text x="20" y="22" class="tag strong">{t('A WORD YOU FIXED BY HAND', '你手动改对的一个词')}</text>
@@ -932,7 +937,7 @@
           <text x="34" y="352" class="detail">{t(`edits ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}% of the paste`, `改动不超过这段话的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%`)}</text>
           <text x="34" y="374" class="detail">{t('numbers and times skipped', '数字和时间跳过')}</text>
           <text x="34" y="396" class="detail">{t('text stays on this Mac', '文字不出这台 Mac')}</text>
-          <rect x="20" y="426" width="260" height="196" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="20" y="426" width="260" height="214" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
           <text x="34" y="452" class="rowlabel">{t('SUGGESTION', '建议')}</text>
           {#if phase >= 3}
             <text x="34" y="484" class="tag strong" fill="var(--accent)">{VOXT_LEARN_SUGGESTED_TERM}</text>
@@ -949,7 +954,8 @@
             <rect x="194" y="548" width="70" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
             <text x="229" y="567" text-anchor="middle" class="tag">{t('Ignore', '忽略')}</text>
           {/if}
-          <text x="34" y="606" class="detail">{t('Add saves as is · Edit changes it first', '「添加」原样存 ·「编辑」先改再存')}</text>
+          <text x="34" y="600" class="detail">{t('Add: term only, no alias, no row note', '「添加」：只存词条，不带别名和行内备注')}</text>
+          <text x="34" y="622" class="detail">{t('Edit opens the row dialog, then saves', '「编辑」打开词条对话框，改完再存')}</text>
         {:else}
           <text x="20" y="66" class="tag">{t('before you fix', '你改之前')}</text>
           <rect x="20" y="72" width="320" height="54" rx="8" fill="var(--faint)" />
@@ -971,7 +977,7 @@
           <text x="398" y="140" class="detail">{t(`edits ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}% of the paste`, `改动不超过这段话的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%`)}</text>
           <text x="398" y="162" class="detail">{t('numbers and times skipped', '数字和时间跳过')}</text>
           <text x="398" y="184" class="detail">{t('text stays on this Mac', '文字不出这台 Mac')}</text>
-          <rect x="384" y="206" width="316" height="206" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="384" y="206" width="316" height="238" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
           <text x="398" y="232" class="rowlabel">{t('SUGGESTION', '建议')}</text>
           {#if phase >= 3}
             <text x="398" y="264" class="tag strong" fill="var(--accent)">{VOXT_LEARN_SUGGESTED_TERM}</text>
@@ -988,9 +994,10 @@
             <rect x="582" y="326" width="104" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
             <text x="634" y="345" text-anchor="middle" class="tag">{t('Ignore', '忽略')}</text>
           {/if}
-          <text x="398" y="392" class="detail">{t('Add saves as is · Edit changes it first', '「添加」原样存 ·「编辑」先改再存')}</text>
+          <text x="398" y="390" class="detail">{t('Add saves the term only: no alias, no row note', '「添加」只存词条：不带别名和行内备注')}</text>
+          <text x="398" y="412" class="detail">{t('Edit opens the row dialog, then saves it', '「编辑」打开词条对话框，改完再存')}</text>
         {/if}
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Source: internal/learn/watch.go · Add saves the word alone', '出处：internal/learn/watch.go · 「添加」只加词') : t('Source: internal/learn/watch.go, propose.go, book.go · Add saves the term alone, no alias', '出处：internal/learn/watch.go、propose.go、book.go · 「添加」只加词条，不带别名')}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('internal/learn · Add: term only, no alias or row note', 'internal/learn · 「添加」只存词条，不带别名或行内备注') : t('Source: internal/learn/watch.go, propose.go, book.go · Add saves the term alone, no alias, no row note', '出处：internal/learn/watch.go、propose.go、book.go · 「添加」只存词条，不带别名、不带行内备注')}</text>
 
       {:else if step === 9}
         <text x="20" y="22" class="tag strong">{t('SCAN HISTORY', '扫描历史')}</text>

@@ -7,7 +7,7 @@
 - On desktop, six boxes across the top are one dictation, read left to right: **audio** (your voice saying “call Priya”), **speech model** (writes words), **recognized text** (orange, `call Preeya.`), **local swap** (blue, `Preeya → Priya`), **language-model cleanup** (receives `call Priya.`), and **final text** (`call Priya.`). On phones the same six stages stack top to bottom in six rows, each row with the stage name on the left and its text on the right.
 - The highlight moves through those stages one stage at a time and the text appears as it goes: recognized text first shows `call Preeya.`, local swap writes `call Priya.`, language-model cleanup gets the corrected sentence, and final text shows `call Priya.`. On desktop a moving red outline frames the current box; on phones the current row gets a thicker blue border.
 - **local swap** is marked `outside model`: Voxt runs it on the recognized text before any cleanup. **language-model cleanup** is marked `inside model`: this is the stage where the language model runs.
-- The blue box below is one dictionary row: term `Priya`, alias `Preeya`, note "on the design team". The row note is private and is not sent anywhere.
+- The blue box below is one dictionary row: term `Priya`, alias `Preeya`, row note "on the design team". The row note belongs to this row, is private and is not sent anywhere; it is not the dictionary-wide notes of Step 6.
 - The stage also says fixing by hand takes `6 deletes + 5 keys = 11 keystrokes`. On desktop, a line under the row adds that the local swap runs before the language-model cleanup, so it works even when the model is off.
 
 ### The three parts
@@ -16,7 +16,7 @@
 |---|---|---|
 | term | the correct spelling you want | `Priya` |
 | alias | what recognition tends to write instead; one term can have several | `Preeya` |
-| note | free text you write once, optional | on the design team |
+| row note | free text on this row, optional and private; never sent | on the design team |
 
 `store.Term` also has `Enabled` and two timestamps. `Enabled` controls whether the row is active, while `UpdatedAt` controls hint order in Step 3 (`Voxt/internal/dict/dict.go`). `Check` refuses an empty term, a newline, or more than `MaxTermChars = 80` runes (`dict.go:70`); `Clean` keeps at most `MaxAliases = 10` aliases (`dict.go:50`).
 
@@ -324,14 +324,22 @@ Terms and aliases are covered. The next step covers separate dictionary-wide not
 
 ### On the stage
 
-- The blue box on the left is **dictionary-wide notes**, sourced from `settings.Dictionary.Notes`, such as "Priya is on the design team; heard as Preeya".
+- The blue box on the left is **dictionary-wide notes**, sourced from `settings.Dictionary.Notes`, such as "Write MOSS-Transcribe in full; never shorten it to MT." It is a shared Markdown field, not the row note "on the design team".
 - An arrow points to the notes layer in system on the right, which explicitly says this request's input is not in system.
 - The orange box below lists the two places the notes **never** go: the speech model and transcript replacement.
-- The bottom lines give `system → history → user`, then say notes-off keeps dictionary notes out of the prompt.
+- The bottom lines give `system → history → user`, then say notes-off keeps dictionary notes out of the prompt. The last line names a row note `store.Term.Note`: it stays on its row, private, never sent.
 
 ### The two kinds of note
 
 A row's `store.Term.Note` is private; the source says “not sent anywhere” (`internal/store/store.go:215-230`). This step concerns separate `settings.Dictionary.Notes`: one Markdown passage shared by the whole dictionary and shown only to the language model.
+
+| | row note | dictionary-wide notes |
+|---|---|---|
+| Stored as | `store.Term.Note`, a field on one row | `settings.Dictionary.Notes`, one Markdown passage for the whole dictionary |
+| Follows the active profile? | yes, it moves with its row | no, shared by every profile (`Voxt/docs/dictionary-profiles.md:9`) |
+| Edited where | the row dialog's `Note on the term` field (`Voxt/dictionary_page.go:334`) | the Personal dictionary Markdown view, with its own `Add to the language model prompt` switch (`Voxt/dictionary_notes.go:36-42`) |
+| Saved by | adding or editing that row; autosave of the Markdown field (`Voxt/dictionary_notes_controller.go:9-35`) | the Markdown field's autosave only; import and export do not read it |
+| Sent where | nowhere; never sent | language-model system prompt only, when `Dictionary.Enabled && !NotesOff` (`session/text.go:120-126`) |
 
 `PromptDictionary` returns those dictionary notes only when `Dictionary.Enabled && !NotesOff` (`Voxt/internal/session/text.go:120-126`). `addDictionary` trims them and adds the `dictionary` layer after the task instructions and before scene and glossary (`Voxt/internal/compose/dictionary.go:11-17`). Layers are joined with a blank line.
 
@@ -395,12 +403,12 @@ Voxt's dictionary repository reads and writes the active profile, so the page, s
 
 The two shared items are not rows, so they stay the same when the active profile switches (`Voxt/docs/dictionary-profiles.md:9`):
 
-- **dictionary notes** are `settings.Dictionary.Notes`, the personal-dictionary Markdown from Step 6: Markdown the user writes once, going only to the language-model system prompt and never to speech recognition (`Voxt/internal/settings/settings.go:296-300`).
+- **dictionary notes** are `settings.Dictionary.Notes`, the personal-dictionary Markdown from Step 6: Markdown the user writes once, going only to the language-model system prompt and never to speech recognition (`Voxt/internal/settings/settings.go:296-300`). A row note is not shared: it is part of a row and moves with that row when the active profile switches.
 - **speech context** is `settings.Dictionary.SpeechContext`, free text about the speech (who speaks, about what) that the speech model gets before the hints, with the dictionary on or off; a service that takes no prompt ignores it (`Voxt/internal/settings/settings.go:291-295`).
 
 | Thing | Follows the active profile? | Source |
 |---|---|---|
-| terms, aliases, notes, switches | yes | `Voxt/internal/store/store.go:250-262` |
+| terms, aliases, row notes (`store.Term.Note`), switches | yes; a row note moves with its row | `Voxt/internal/store/store.go:250-262` |
 | speech hints, alias replacement, glossary | yes | `Voxt/docs/dictionary-profiles.md:3` |
 | imports, exports, selected-text additions, suggestions | yes | `Voxt/docs/dictionary-profiles.md:9` |
 | dictionary notes (Step 6’s Markdown, `settings.Dictionary.Notes`) | no, shared | `Voxt/internal/settings/settings.go:296-300` |
@@ -428,7 +436,7 @@ Other programs switch the profile with `voxtnew://dictionary/profile?name=Work` 
 
 ### Boundary
 
-The picker is hidden while only one profile exists. Creating a profile is always inactive. The URL switch changes no page and needs no new permission. Old data migrates into one active profile named Default, keeping each entry's term, aliases, notes, switch and timestamps (`Voxt/docs/dictionary-profiles.md:5`; the migration test is `sqlitestore_test.go:492-530`).
+The picker is hidden while only one profile exists. Creating a profile is always inactive. The URL switch changes no page and needs no new permission. Old data migrates into one active profile named Default, keeping each entry's term, aliases, row notes, switch and timestamps (`Voxt/docs/dictionary-profiles.md:5`; the migration test is `sqlitestore_test.go:492-530`).
 
 ### Next
 
@@ -436,27 +444,27 @@ The profiles are set. The next step imports a whole file of terms and shows how 
 
 ## Step 8 · Importing a file merges, it does not overwrite
 
-> **In one line:** With Work active, an import matches each row to the active profile by term, ignoring case. A new term is added, a known term only gains the aliases it lacked, and a note the user already wrote is kept.
+> **In one line:** With Work active, an import matches each row to the active profile by term, ignoring case. A new term is added, a known term only gains the aliases it lacked, and a row note the user already wrote is kept; dictionary-wide notes are not part of the file.
 
 ### On the stage
 
 - The active profile is **Work**, the one Step 7 ended on; imports read and write the active profile (`Voxt/dictionary_profiles.go:3-7`; `Voxt/docs/dictionary-profiles.md:3`).
-- The left card is the file being imported: a known row `Ascend NPU · AscendVC · note: a friend`, a new row `PostgreSQL · postgres`, and a row whose term field is empty (`CSV row: , , , true`).
-- The right card is the Work dictionary after the import. `Ascend NPU` gains the alias `AscendVC` next to `Ascend` and keeps its note `the team's accelerator`; `PostgreSQL` is added.
+- The left card is the file being imported: a known row `Ascend NPU · AscendVC · row note: a friend`, a new row `PostgreSQL · postgres`, and a row whose term field is empty (`CSV row: , , , true`).
+- The right card is the Work dictionary after the import. `Ascend NPU` gains the alias `AscendVC` next to `Ascend` and keeps its row note `the team's accelerator`; `PostgreSQL` is added.
 - The empty-term row is skipped, and the bottom strip counts `added 1 · updated 1 · skipped 1`.
 - `Sam`, the other Work row, is not in the file and stays unchanged; the panel keeps him and marks him unchanged.
 - **import** is the new word here: a file of rows joined into the active profile.
-- The existing note `the team's accelerator` and the file's note `a friend` are constructed for this example; the merge rule they show is from `dict.go`.
+- The existing row note `the team's accelerator` and the file's row note `a friend` are constructed for this example; the merge rule they show is from `dict.go`. A separate line states that dictionary notes are a different setting and are not in the file.
 
 ### What Import and Merge do
 
 `Import` reads CSV or text and runs each row through `Clean` before `Check`; `Clean` collapses whitespace with `oneLine`, so a term containing a newline becomes one line and is not rejected for the newline (`dict.go:38-42`, `170-177`). A row is skipped only when the cleaned term is empty or longer than `MaxTermChars = 80` runes. A blank line in text input is skipped without counting; the skipped row here is a CSV record whose term field is empty. Before that it trims the UTF-8 BOM and refuses a file that is not UTF-8 (`dict.go:166-169`). Text reads one term per line as `Term = alias, alias`, with `#` and `//` comments and a tab fallback; CSV reads `term, aliases, note, enabled`, by a header naming those columns or in that order (`dict.go:178-227`, `230-251`). A file with more than `MaxImportRows = 10000` **valid** rows is an error, not a silent cut; the check counts the rows that passed `Check`, not every input line (`dict.go:170-177`, `189-190`, `223-224`).
 
-`Merge` builds a map from the active profile's existing terms, keyed by the lower-cased, trimmed term string (`dict.go:267-272`). A row whose key is absent is appended as a new term and counted in `added`. A row whose key is present goes through `Clean` with the existing aliases plus the imported ones, so it gains only the aliases it lacked; the note is filled only when the existing note is empty (`dict.go:284-297`). The existing note and switch are never overwritten, and a row that changes nothing is not counted as updated. Import does not delete the other rows: `Merge` starts from `slices.Clone(have)`, so every existing row is in the result, and `mergeImported` calls `repo.Put` only for the changed rows (`dict.go:267-269`; `dictionary_import.go:130-148`).
+`Merge` builds a map from the active profile's existing terms, keyed by the lower-cased, trimmed term string (`dict.go:267-272`). A row whose key is absent is appended as a new term and counted in `added`. A row whose key is present goes through `Clean` with the existing aliases plus the imported ones, so it gains only the aliases it lacked; the row note is filled only when the existing row note is empty (`dict.go:284-297`). The existing row note and switch are never overwritten, and a row that changes nothing is not counted as updated. Import does not delete the other rows: `Merge` starts from `slices.Clone(have)`, so every existing row is in the result, and `mergeImported` calls `repo.Put` only for the changed rows (`dict.go:267-269`; `dictionary_import.go:130-148`).
 
 | File row | Work before | Work after | Count |
 |---|---|---|---|
-| `Ascend NPU, AscendVC, a friend, true` | `Ascend NPU`, alias `Ascend`, note `the team's accelerator` | adds `AscendVC`; keeps the note | updated |
+| `Ascend NPU, AscendVC, a friend, true` | `Ascend NPU`, alias `Ascend`, row note `the team's accelerator` | adds `AscendVC`; keeps the row note | updated |
 | `PostgreSQL, postgres, , true` | absent | `PostgreSQL`, alias `postgres` | added |
 | `, , , true` | — | dropped by `Check` (empty term) | skipped |
 
@@ -465,12 +473,16 @@ $$\text{added} = 1,\qquad \text{updated} = 1,\qquad \text{skipped} = 1$$
 | Symbol | Meaning | Source |
 |---|---|---|
 | added | rows whose term was absent and got appended | `dict.go:277-282` |
-| updated | known rows that gained an alias or a note | `dict.go:284-297` |
+| updated | known rows that gained an alias or a row note | `dict.go:284-297` |
 | skipped | rows that failed `Check` inside `Import` | `dict.go:170-177` |
 
 ### Export
 
-`Export` writes CSV with a UTF-8 BOM and the header `term, aliases, note, enabled`, aliases joined by `; ` (`dict.go:148-155`); CSV keeps all four fields. The text format writes `Term = alias, alias` per line and drops the note, and it writes a disabled term as a `#` comment (`dict.go:134-147`); `Import` treats `#` lines as comments (`dict.go:180-182`), so a text export does not round-trip a note or a disabled row. Export is not animated here; the stage says CSV keeps all four fields while text keeps only the term and its aliases.
+`Export` writes CSV with a UTF-8 BOM and the header `term, aliases, note, enabled`, aliases joined by `; ` (`dict.go:148-155`); CSV keeps all four fields. The text format writes `Term = alias, alias` per line and drops the row note, and it writes a disabled term as a `#` comment (`dict.go:134-147`); `Import` treats `#` lines as comments (`dict.go:180-182`), so a text export does not round-trip a row note or a disabled row. Export is not animated here; the stage says CSV keeps all four fields while text keeps only the term and its aliases.
+
+### Row notes, not dictionary notes
+
+The CSV `note` column, the existing note that `Merge` keeps, and the text format that drops it all mean `store.Term.Note`, the row note. The same field is edited in the row dialog under `Note on the term` (`Voxt/dictionary_page.go:334`) and saved with the row in the active profile. It is not `settings.Dictionary.Notes`, the dictionary-wide Markdown from Step 6: no import or export reads or writes that field.
 
 ### Next
 
@@ -478,14 +490,14 @@ The import is merged. The next step shows how one word you fix by hand turns int
 
 ## Step 9 · A word you fix by hand becomes a suggestion
 
-> **In one line:** After a result is pasted, Voxt can watch the field for up to 30 seconds and turn one whole term you fixed into a suggestion; nothing is saved automatically, Add saves it as is, and Edit can change it first.
+> **In one line:** After a result is pasted, Voxt can watch the field for up to 30 seconds and turn one whole term you fixed into a suggestion; nothing is saved automatically, Add saves the term as a new row with no alias and no row note, and Edit opens the row dialog where you can change the term, aliases, row note and enabled switch.
 
 ### On the stage
 
 - The left column is the app's text field: before the fix it says `call Preeya.`, after the fix `call Priya.` (the alias and the term from Step 1).
 - The middle box is the watcher: it reads for up to 30 seconds, the first read 0.9 seconds after the paste, then one read every second, 300 characters each side of the insertion (`internal/learn/watch.go:15,21,24,28`).
 - The right box lists the local rules: one whole term of up to four words, a change of 80% or less, numbers and times skipped, and the text never leaves this Mac.
-- The suggestion card is new: term `Priya`, `heard as: Preeya`, `from your correction`, with Add, Edit… and Ignore. The line under it says Add saves it as is and Edit changes it first.
+- The suggestion card is new: term `Priya`, `heard as: Preeya`, `from your correction`, with Add, Edit… and Ignore. The lines under it say Add saves the term only, with no alias and no row note, and Edit opens the row dialog and then saves it.
 - **suggestion** is the new word here: a word Voxt offers, not a dictionary entry.
 
 ### Where the word comes from
@@ -501,7 +513,7 @@ Not expanded in this deep dive: how a multi-line field is cut to the line the in
 
 ### In code
 
-`learnFromSession` starts a watch only for a Transcribe result that landed at a known point with no automatic key press, and only when both `Dictionary.Enabled` and `Dictionary.Learn` are on (`learn_link.go:42-54`). The default of `Learn` changed. At this chapter's pinned `3a31bd72` (settings Version 6) it was off by default (`internal/settings/settings.go:303-306`). The current `origin/main@2748ec0b` (Version 7) turns it on for a fresh install (`Defaults` sets `Learn: true`, `settings.go:398`) and `Migrate` keeps the saved value for a pre-version-7 document (`settings.go:435-445`). So a fresh install now watches corrections by default; an upgraded document keeps whatever switch it had. `Learner.Learn` reads the field and `suggestionFromEdit` decides (`internal/learn/watch.go:134`); the text stays in memory, and the log keeps only lengths and outcomes (`watch.go:37-40`). The page's tooltip says the same: nothing it reads is saved or sent (`dictionary_page.go:135`). `Book.Propose` stores the suggestion: a term already in the dictionary as a term or an alias is dropped, one dismissed in the last 90 days is dropped, a repeat merges `Heard` and moves to the top, and at most 200 wait (`internal/learn/book.go:19-22,123-153`). Nothing is saved until a button: Add saves `Suggestion.AsTerm`, the term only and enabled, with no aliases (`internal/learn/learn.go:34-35`); Edit is labelled "Edit %s first, then add it" (`dictionary_suggest.go:63-67`), opens the term dialog with the suggestion filled (`dictionary_suggest_controller.go:50-58`), and submitting it saves the edited term through `acceptSuggestion` → `Book.Accept` (`dictionary_controller.go:306-307`). Ignore hides the folded spelling for 90 days (`book.go:188-215`; `dictionary_suggest_controller.go:67,91`).
+`learnFromSession` starts a watch only for a Transcribe result that landed at a known point with no automatic key press, and only when both `Dictionary.Enabled` and `Dictionary.Learn` are on (`learn_link.go:42-54`). The default of `Learn` changed. At this chapter's pinned `3a31bd72` (settings Version 6) it was off by default (`internal/settings/settings.go:303-306`). The current `origin/main@2748ec0b` (Version 7) turns it on for a fresh install (`Defaults` sets `Learn: true`, `settings.go:398`) and `Migrate` keeps the saved value for a pre-version-7 document (`settings.go:435-445`). So a fresh install now watches corrections by default; an upgraded document keeps whatever switch it had. `Learner.Learn` reads the field and `suggestionFromEdit` decides (`internal/learn/watch.go:134`); the text stays in memory, and the log keeps only lengths and outcomes (`watch.go:37-40`). The page's tooltip says the same: nothing it reads is saved or sent (`dictionary_page.go:135`). `Book.Propose` stores the suggestion: a term already in the dictionary as a term or an alias is dropped, one dismissed in the last 90 days is dropped, a repeat merges `Heard` and moves to the top, and at most 200 wait (`internal/learn/book.go:19-22,123-153`). Nothing is saved until a button: Add saves `Suggestion.AsTerm`, a new row with the term only, enabled, no aliases and an empty row note (`internal/learn/learn.go:34-35`); Edit is labelled "Edit %s first, then add it" (`dictionary_suggest.go:63-67`), opens the term dialog prefilled with that row (`Voxt/dictionary_suggest_controller.go:51-57`), where the term, aliases, `Note on the term` (the row note) and enabled switch can be changed (`Voxt/dictionary_page.go:334`), and submitting saves the edited row through `acceptSuggestion` → `Book.Accept` (`Voxt/dictionary_controller.go:298-311`). Neither button touches the dictionary-wide `settings.Dictionary.Notes`. Ignore hides the folded spelling for 90 days (`book.go:188-215`; `dictionary_suggest_controller.go:67,91`).
 
 ### Next
 

@@ -7,7 +7,7 @@
 - 桌面版顶部六个框是同一次听写，从左往右读：**声音**（你说 “call Priya”）、**语音模型**（写出文字）、**识别文字**（橙色，`call Preeya.`）、**本地替换**（蓝色，`Preeya → Priya`）、**语言模型清理**（收到 `call Priya.`）、**最终文字**（`call Priya.`）。手机版把同样六个阶段从上往下叠成六行，每行左边是阶段名，右边是文字。
 - 高亮一个阶段一个阶段往前走，文字也跟着出现：识别文字先写出 `call Preeya.`，本地替换写成 `call Priya.`，语言模型清理收到已经改好的句子，最终文字显示 `call Priya.`。桌面版用移动的红框框住当前框；手机版把当前那行的蓝色描边加粗。
 - **本地替换**标着 `模型外`：Voxt 在识别文字上、清理之前就做这一步。**语言模型清理**标着 `模型内`：语言模型只在这个阶段运行。
-- 下面蓝色框是词典的一行：词条 `Priya`、别名 `Preeya`、备注「在设计团队里」。行内备注私有，不发送到任何地方。
+- 下面蓝色框是词典的一行：词条 `Priya`、别名 `Preeya`、行内备注「在设计团队里」。行内备注属于这一行，私有，不发送到任何地方；它不是第 6 步的全词典备注。
 - 图上还写着手动改要 `删 6 个字符 + 打 5 个字符 = 11 次按键`。桌面版在行下多一行：本地替换在语言模型清理之前运行，所以模型关掉也照样换。
 
 ### 三个部分各是什么
@@ -16,7 +16,7 @@
 |---|---|---|
 | 词条（term） | 你希望写出来的正确写法 | `Priya` |
 | 别名（alias） | 识别常写成的样子；一个词条可以有多个 | `Preeya` |
-| 备注（note） | 你写一次的自由文字，可选 | 在设计团队里 |
+| 行内备注（row note） | 写在这一行上的自由文字，可选、私有、从不发送 | 在设计团队里 |
 
 `store.Term` 还有 `Enabled` 和两个时间戳。`Enabled` 决定词条是否生效，`UpdatedAt` 决定第 3 步提示的顺序（`Voxt/internal/dict/dict.go`）。`Check` 拒绝空词条、带换行的词条、以及超过 `MaxTermChars = 80` 个字符的词条（`dict.go:70`）；`Clean` 最多保留 `MaxAliases = 10` 个别名（`dict.go:50`）。
 
@@ -317,14 +317,22 @@ $$B(G) = \sum_{g \in G}\operatorname{bytes}(g) + \max(|G| - 1, 0)$$
 
 ### 图上是什么
 
-- 左边蓝色框是**全词典备注**，来源写成 `settings.Dictionary.Notes`，例如「Priya 在设计团队；可能被听成 Preeya」。
+- 左边蓝色框是**全词典备注**，来源写成 `settings.Dictionary.Notes`，例如「文档里写全 MOSS-Transcribe；不缩写成 MT。」它是共享的 Markdown，不是那一行的行内备注「在设计团队里」。
 - 箭头指向右边 system 提示的备注一层。这里明确写着：这次请求的输入不在 system。
 - 下方橙色框列出**从不发到**的两个地方：语音模型、文字稿替换。
-- 底部先给消息顺序 `system → history → user`，再说关掉备注能挡住全词典备注。
+- 底部先给消息顺序 `system → history → user`，再说关掉备注能挡住全词典备注。最后一行写行内备注 `store.Term.Note`：留在自己那一行，私有，从不发送。
 
 ### 两种备注不是一回事
 
 行内的 `store.Term.Note` 是私有备注，源码明确写着「不发送到任何地方」（`internal/store/store.go:215-230`）。本步讲的是另一处 `settings.Dictionary.Notes`：整部词典共用的一段 Markdown，只给语言模型看。
+
+| | 行内备注 | 全词典备注 |
+|---|---|---|
+| 存在哪 | `store.Term.Note`，某一行的字段 | `settings.Dictionary.Notes`，整部词典共用的一段 Markdown |
+| 跟当前档案走吗 | 是，跟着所在的行 | 不跟，所有档案共享（`Voxt/docs/dictionary-profiles.md:9`） |
+| 在哪编辑 | 词条对话框的 `Note on the term` 栏（`Voxt/dictionary_page.go:334`） | 「个人词典 Markdown」视图，带自己的「加到语言模型的提示词里」开关（`Voxt/dictionary_notes.go:36-42`） |
+| 谁保存 | 添加或编辑那一行时保存；Markdown 栏自动保存（`Voxt/dictionary_notes_controller.go:9-35`） | 只有 Markdown 栏自动保存；导入和导出不碰它 |
+| 发到哪 | 哪都不发，从不发送 | 只在 `Dictionary.Enabled && !NotesOff` 时进语言模型的 system 提示（`session/text.go:120-126`） |
 
 `PromptDictionary` 只在 `Dictionary.Enabled && !NotesOff` 时返回这段全词典备注（`Voxt/internal/session/text.go:120-126`）。`addDictionary` 去掉首尾空白，把它作为 `dictionary` 一层加在任务说明之后、scene 和术语表之前（`Voxt/internal/compose/dictionary.go:11-17`）。层与层之间用空行连接。
 
@@ -386,12 +394,12 @@ Voxt 的词典仓库读写的是当前档案，所以页面、会话、会议、
 
 两个共享项不是词条，切换当前档案时它们不变（`Voxt/docs/dictionary-profiles.md:9`）：
 
-- **全词典备注**是 `settings.Dictionary.Notes`，也就是第 6 步的个人词典 Markdown：用户写一次的 Markdown，只进语言模型的 system 提示，从不进语音识别（`Voxt/internal/settings/settings.go:296-300`）。
+- **全词典备注**是 `settings.Dictionary.Notes`，也就是第 6 步的个人词典 Markdown：用户写一次的 Markdown，只进语言模型的 system 提示，从不进语音识别（`Voxt/internal/settings/settings.go:296-300`）。行内备注不共享：它属于某一行，切换当前档案时跟着那一行走。
 - **说话背景**是 `settings.Dictionary.SpeechContext`，一段说明这段话的文字（谁在说、说什么），语音模型在收到提示之前拿到它，词典开着关着都发；不接受提示的服务会忽略它（`Voxt/internal/settings/settings.go:291-295`）。
 
 | 东西 | 跟着当前档案？ | 出处 |
 |---|---|---|
-| 词条、别名、备注、开关 | 是 | `Voxt/internal/store/store.go:250-262` |
+| 词条、别名、行内备注（`store.Term.Note`）、开关 | 是；行内备注跟着所在的行 | `Voxt/internal/store/store.go:250-262` |
 | 语音提示、别名替换、术语表 | 是 | `Voxt/docs/dictionary-profiles.md:3` |
 | 导入、导出、从选区添加、接受的建议 | 是 | `Voxt/docs/dictionary-profiles.md:9` |
 | 全词典备注（第 6 步的 Markdown，`settings.Dictionary.Notes`） | 不跟，共享 | `Voxt/internal/settings/settings.go:296-300` |
@@ -419,7 +427,7 @@ $$\text{当前档案} = 1,\qquad \text{它喂的去处} = 3,\qquad \text{共享}
 
 ### 边界
 
-只有一个档案时选择器不显示。新建的档案总是非当前。URL 切换不改页面，也不需要新权限。旧数据会迁进一个当前档案 Default，每个词条的词条、别名、备注、开关和时间戳都保留（`Voxt/docs/dictionary-profiles.md:5`；迁移测试在 `sqlitestore_test.go:492-530`）。
+只有一个档案时选择器不显示。新建的档案总是非当前。URL 切换不改页面，也不需要新权限。旧数据会迁进一个当前档案 Default，每个词条的行内备注、开关和时间戳都保留（`Voxt/docs/dictionary-profiles.md:5`；迁移测试在 `sqlitestore_test.go:492-530`）。
 
 ### 接下来
 
@@ -427,27 +435,27 @@ $$\text{当前档案} = 1,\qquad \text{它喂的去处} = 3,\qquad \text{共享}
 
 ## 第 8 步 · 导入是合并，不是覆盖
 
-> **一句话：** 当前档案是 Work 时，导入按词条把每一行对进当前档案，不分大小写。新词条加进来，老词条只补它缺的别名，你写过的备注留着。
+> **一句话：** 当前档案是 Work 时，导入按词条把每一行对进当前档案，不分大小写。新词条加进来，老词条只补它缺的别名，你写过的行内备注留着；全词典备注不在这份文件里。
 
 ### 图上是什么
 
 - 当前档案是 **Work**，也就是第 7 步最后停在的那个；导入读写当前档案（`Voxt/dictionary_profiles.go:3-7`；`Voxt/docs/dictionary-profiles.md:3`）。
-- 左边卡片是要导入的文件：一个老词条行 `Ascend NPU · AscendVC · 备注：a friend`，一个新词条行 `PostgreSQL · postgres`，一个词条字段为空的记录（`CSV 行：, , , true`）。
-- 右边卡片是导入后的 Work 词典。`Ascend NPU` 在 `Ascend` 旁边补上别名 `AscendVC`，备注 `团队的加速卡` 留着；`PostgreSQL` 加进来。
+- 左边卡片是要导入的文件：一个老词条行 `Ascend NPU · AscendVC · 行内备注：a friend`，一个新词条行 `PostgreSQL · postgres`，一个词条字段为空的记录（`CSV 行：, , , true`）。
+- 右边卡片是导入后的 Work 词典。`Ascend NPU` 在 `Ascend` 旁边补上别名 `AscendVC`，行内备注 `团队的加速卡` 留着；`PostgreSQL` 加进来。
 - 词条为空的那行被跳过，底部条计数 `新增 1 · 更新 1 · 跳过 1`。
 - Work 里另一个词条 `Sam` 不在文件里，保持不变；右侧卡里留着他，并标成未改动。
 - 这一步的新词是**导入**：把一整份行文件并进当前档案。
-- 已有备注 `团队的加速卡` 和文件备注 `a friend` 是这一步的构造例；它们演示的合并规则来自 `dict.go`。
+- 已有行内备注 `团队的加速卡` 和文件里的行内备注 `a friend` 是这一步的构造例；它们演示的合并规则来自 `dict.go`。另有一行写明全词典备注是另一处设置，不在这份文件里。
 
 ### Import 和 Merge 做了什么
 
 `Import` 读 CSV 或文本，每行先过 `Clean` 再过 `Check`；`Clean` 用 `oneLine` 把空白收成一行，所以带换行的词条会变成一行、不会因为换行被拒（`dict.go:38-42`、`170-177`）。只有清洗后词条为空、或超过 `MaxTermChars = 80` 个字符的行才计入跳过。文本里的空白行直接跳过、不计数；这里的跳过行是一条词条字段为空的 CSV 记录。之前先去掉 UTF-8 BOM，不是 UTF-8 的文件直接拒收（`dict.go:166-169`）。文本一行一个词条，写成 `Term = alias, alias`，`#` 和 `//` 是注释，也接受制表符分隔；CSV 读 `term, aliases, note, enabled`，可以带表头指名这几列，也可以按这个顺序给（`dict.go:178-227`、`230-251`）。超过 `MaxImportRows = 10000` 个**有效**词条的文件报错，不会悄悄截断；这个检查数的是通过 `Check` 的行，不是所有输入行（`dict.go:170-177`、`189-190`、`223-224`）。
 
-`Merge` 先用当前档案的现有词条建一张表，键是去掉两边空格、转成小写的词条（`dict.go:267-272`）。键不存在的行当作新词条追加，计入 `added`。键存在的行把现有别名加上导入的别名一起过一遍 `Clean`，所以只补它缺的别名；备注只在现有备注为空时才填（`dict.go:284-297`）。已有的备注和开关永远不被覆盖，什么都没变的行不计成 updated。导入不会删掉别的词条：`Merge` 从 `slices.Clone(have)` 开始，现有词条都在结果里，`mergeImported` 只对变了的行调用 `repo.Put`（`dict.go:267-269`；`dictionary_import.go:130-148`）。
+`Merge` 先用当前档案的现有词条建一张表，键是去掉两边空格、转成小写的词条（`dict.go:267-272`）。键不存在的行当作新词条追加，计入 `added`。键存在的行把现有别名加上导入的别名一起过一遍 `Clean`，所以只补它缺的别名；行内备注只在现有行内备注为空时才填（`dict.go:284-297`）。已有的行内备注和开关永远不被覆盖，什么都没变的行不计成 updated。导入不会删掉别的词条：`Merge` 从 `slices.Clone(have)` 开始，现有词条都在结果里，`mergeImported` 只对变了的行调用 `repo.Put`（`dict.go:267-269`；`dictionary_import.go:130-148`）。
 
 | 文件行 | Work 导入前 | Work 导入后 | 计数 |
 |---|---|---|---|
-| `Ascend NPU, AscendVC, a friend, true` | `Ascend NPU`，别名 `Ascend`，备注 `团队的加速卡` | 补上 `AscendVC`；备注留着 | 更新 |
+| `Ascend NPU, AscendVC, a friend, true` | `Ascend NPU`，别名 `Ascend`，行内备注 `团队的加速卡` | 补上 `AscendVC`；行内备注留着 | 更新 |
 | `PostgreSQL, postgres, , true` | 没有 | `PostgreSQL`，别名 `postgres` | 新增 |
 | `, , , true` | — | 被 `Check` 丢掉（词条为空） | 跳过 |
 
@@ -456,12 +464,16 @@ $$\text{新增} = 1,\qquad \text{更新} = 1,\qquad \text{跳过} = 1$$
 | 符号 | 含义 | 出处 |
 |---|---|---|
 | 新增 | 词条原本没有、被追加的行 | `dict.go:277-282` |
-| 更新 | 补上了别名或备注的老词条行 | `dict.go:284-297` |
+| 更新 | 补上了别名或行内备注的老词条行 | `dict.go:284-297` |
 | 跳过 | `Import` 里没通过 `Check` 的行 | `dict.go:170-177` |
 
 ### 导出
 
-`Export` 写 CSV 时带 UTF-8 BOM 和表头 `term, aliases, note, enabled`，别名用 `; ` 连接（`dict.go:148-155`），四个字段都在。文本格式一行一个 `Term = alias, alias`，不写备注，停用的词条写成 `#` 注释（`dict.go:134-147`）；`Import` 把 `#` 行当注释跳过（`dict.go:180-182`），所以文本导出再导入会丢备注、也带不回停用的行。导出这一步不在图上动，舞台说 CSV 保留四个字段、文本只留词条和别名。
+`Export` 写 CSV 时带 UTF-8 BOM 和表头 `term, aliases, note, enabled`，别名用 `; ` 连接（`dict.go:148-155`），四个字段都在。文本格式一行一个 `Term = alias, alias`，不写行内备注，停用的词条写成 `#` 注释（`dict.go:134-147`）；`Import` 把 `#` 行当注释跳过（`dict.go:180-182`），所以文本导出再导入会丢行内备注、也带不回停用的行。导出这一步不在图上动，舞台说 CSV 保留四个字段、文本只留词条和别名。
+
+### 行内备注，不是全词典备注
+
+CSV 的 `note` 列、`Merge` 保留的已有备注、文本格式丢掉的备注，指的都是 `store.Term.Note`，也就是行内备注。同一个字段在词条对话框的 `Note on the term` 栏里编辑（`Voxt/dictionary_page.go:334`），随那一行存进当前档案。它不是第 6 步的全词典 `settings.Dictionary.Notes`：导入和导出都不读也不写那个字段。
 
 ### 接下来
 
@@ -469,14 +481,14 @@ $$\text{新增} = 1,\qquad \text{更新} = 1,\qquad \text{跳过} = 1$$
 
 ## 第 9 步 · 一个手动改对的词变成建议
 
-> **一句话：** 识别结果粘贴之后，Voxt 最多看那个输入框 30 秒，把你改对的一个整词条变成建议；它不会自动保存，点「添加」原样存，点「编辑」可以先改再存。
+> **一句话：** 识别结果粘贴之后，Voxt 最多看那个输入框 30 秒，把你改对的一个整词条变成建议；它不会自动保存，点「添加」把词条存成新的一行，不带别名也不带行内备注；点「编辑」打开词条对话框，可以改词条、别名、行内备注和启用。
 
 ### 图上是什么
 
 - 左边一列是那个 app 的输入框：改之前是 `call Preeya.`，改之后是 `call Priya.`（第 1 步的别名和词条）。
 - 中间是观察框：最多看 30 秒，头一次读取在粘贴后 0.9 秒，之后每秒读一次，取插入点前后各 300 个字符（`internal/learn/watch.go:15,21,24,28`）。
 - 右边列出本地规则：一个整词条、最多四个词，改动不超过 80%、数字和时间跳过、文字不出这台 Mac。
-- 建议卡是新的：词条 `Priya`、`听成：Preeya`、`来自你的改正`，还有「添加」「编辑…」「忽略」。下面一行说「添加」原样存、「编辑」先改再存。
+- 建议卡是新的：词条 `Priya`、`听成：Preeya`、`来自你的改正`，还有「添加」「编辑…」「忽略」。下面两行说「添加」只存词条，不带别名和行内备注；「编辑」打开词条对话框，改完再存。
 - **建议**是这里的新词：Voxt 提出来的一个词，还不是词典里的词条。
 
 ### 这个词从哪来
@@ -492,7 +504,7 @@ $$\text{新增} = 1,\qquad \text{更新} = 1,\qquad \text{跳过} = 1$$
 
 ### 代码里
 
-`learnFromSession` 只对确实插入、知道位置、没有自动按键的听写结果开始观察，而且 `Dictionary.Enabled` 和 `Dictionary.Learn` 都得开着（`learn_link.go:42-54`）。`Learn` 的默认值变过。本章钉住的 `3a31bd72`（设置版本 6）默认关（`internal/settings/settings.go:303-306`）；当前 `origin/main@2748ec0b`（版本 7）对全新安装默认开（`Defaults` 里 `Learn: true`，`settings.go:398`），而 `Migrate` 对版本 7 之前的旧文档保留它原来的值（`settings.go:435-445`）。所以现在全新安装默认会观察改正，升级上来的文档保持原来的开关。`Learner.Learn` 读那个输入框，`suggestionFromEdit` 做判断（`internal/learn/watch.go:134`）；读到的文字只在内存里，日志只写长度和结果（`watch.go:37-40`）。页面提示也是这么说的：读到的内容不保存、不发送（`dictionary_page.go:135`）。`Book.Propose` 存这条建议：词典里已有的词条或别名丢掉，90 天内忽略过的丢掉，同一个词再来就合并 `Heard` 并移到最前，最多 200 条等待（`internal/learn/book.go:19-22,123-153`）。点按钮之前什么都不存：「添加」存 `Suggestion.AsTerm`，只有词条、启用、不带别名（`internal/learn/learn.go:34-35`）；「编辑…」的标签是 `Edit %s first, then add it`（`dictionary_suggest.go:63-67`），点开词条对话框、把建议填进去（`dictionary_suggest_controller.go:50-58`），提交后经 `acceptSuggestion` → `Book.Accept` 把改过的词条存下（`dictionary_controller.go:306-307`）；「忽略」把折叠后的写法藏 90 天（`book.go:188-215`；`dictionary_suggest_controller.go:67,91`）。
+`learnFromSession` 只对确实插入、知道位置、没有自动按键的听写结果开始观察，而且 `Dictionary.Enabled` 和 `Dictionary.Learn` 都得开着（`learn_link.go:42-54`）。`Learn` 的默认值变过。本章钉住的 `3a31bd72`（设置版本 6）默认关（`internal/settings/settings.go:303-306`）；当前 `origin/main@2748ec0b`（版本 7）对全新安装默认开（`Defaults` 里 `Learn: true`，`settings.go:398`），而 `Migrate` 对版本 7 之前的旧文档保留它原来的值（`settings.go:435-445`）。所以现在全新安装默认会观察改正，升级上来的文档保持原来的开关。`Learner.Learn` 读那个输入框，`suggestionFromEdit` 做判断（`internal/learn/watch.go:134`）；读到的文字只在内存里，日志只写长度和结果（`watch.go:37-40`）。页面提示也是这么说的：读到的内容不保存、不发送（`dictionary_page.go:135`）。`Book.Propose` 存这条建议：词典里已有的词条或别名丢掉，90 天内忽略过的丢掉，同一个词再来就合并 `Heard` 并移到最前，最多 200 条等待（`internal/learn/book.go:19-22,123-153`）。点按钮之前什么都不存：「添加」存 `Suggestion.AsTerm`，新建一行，只有词条、启用，不带别名，行内备注也为空（`internal/learn/learn.go:34-35`）；「编辑…」的标签是 `Edit %s first, then add it`（`dictionary_suggest.go:63-67`），点开词条对话框、把这一行填进去（`Voxt/dictionary_suggest_controller.go:51-57`），可以改词条、别名、`Note on the term`（行内备注）和启用（`Voxt/dictionary_page.go:334`），提交后经 `acceptSuggestion` → `Book.Accept` 把改过的这一行存下（`Voxt/dictionary_controller.go:298-311`）；两个按钮都不碰全词典 `settings.Dictionary.Notes`；「忽略」把折叠后的写法藏 90 天（`book.go:188-215`；`dictionary_suggest_controller.go:67,91`）。
 
 ### 接下来
 

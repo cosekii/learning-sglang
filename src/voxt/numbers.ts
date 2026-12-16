@@ -202,10 +202,14 @@ export const VOXT_DELIVER_VERIFY_MS = 1000;
 export const VOXT_RESTORE_AFTER_INSERT_MS = 150;
 export const VOXT_RESTORE_DEFAULT_MS = 500;
 
-// Constructed dictionary example: two terms, the alias recognition hears, and a note.
+// Constructed dictionary example: two terms, the alias recognition hears, and a row note.
 export const VOXT_DICT_TERM = 'Priya';
 export const VOXT_DICT_ALIAS = 'Preeya';
 export const VOXT_DICT_SECOND_TERM = 'MOSS-Transcribe';
+export const VOXT_DICT_ROW_NOTE = 'on the design team';
+// Constructed dictionary-wide notes example: one shared Markdown field, separate from every row note.
+export const VOXT_DICT_WIDE_NOTE_1 = 'Write MOSS-Transcribe in full;';
+export const VOXT_DICT_WIDE_NOTE_2 = 'never shorten it to MT.';
 export const VOXT_DICT_TERM_COUNT = 2;
 export const VOXT_DICT_HINT_COUNT = VOXT_DICT_TERM_COUNT;
 // Constructed small speech service: one hint slot, so hints after the first are dropped from the end.
