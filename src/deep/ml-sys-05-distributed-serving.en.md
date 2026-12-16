@@ -233,11 +233,12 @@ Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:97-106`; <code>
 - The top row is the `preflight`, checks before startup: use one model, keep software versions compatible and reach the shared `dist-init-addr`. This is an experiment checklist, not a check that Dynamo performs automatically.
 - Each node retains Step 5's four TP workers. Labels `r0 ✓` through `r7 ✓` mark workers that have signaled readiness.
 - Node 0 enters HTTP input after local readiness. Node 1 stays at `in=none` while its workers join the same TP group.
+- Only the final phase labels the service ready: all eight workers have signaled readiness and node 0's HTTP input is running. No request has been sent at that point, so worker readiness, service readiness and a successful response remain three different states.
 - The bottom records the old guide's limitation: if an SGLang worker fails during initialization, `dynamo-run` may exit silently. Without readiness, inspect worker processes and logs instead of watching only the HTTP port.
 
 ### Formula and symbols
 
-$$N_{\mathrm{ready},0}=|R_0|=4,\qquad N_{\mathrm{ready},1}=|R_1|=4$$
+$$N_{\mathrm{ready},0}=|R_0|,\qquad N_{\mathrm{ready},1}=|R_1|,\qquad S=(N_{\mathrm{ready},0}=4)\land(N_{\mathrm{ready},1}=4)\land H$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -245,10 +246,14 @@ $$N_{\mathrm{ready},0}=|R_0|=4,\qquad N_{\mathrm{ready},1}=|R_1|=4$$
 | $N_{\mathrm{ready},0}$ | Ready local workers on node 0 | Readiness check in this step |
 | $N_{\mathrm{ready},1}$ | Ready local workers on node 1 | Readiness check in this step |
 | $|R_r|$ | Number of ranks in set $R_r$ | Step 5: four in each set |
+| $H$ | Node 0's HTTP input is running | Final service-ready line |
+| $S$ | Service ready, before any request | All eight workers ready and $H$ true |
 
 ### The numbers on the stage
 
-$$N_{\mathrm{TP}}=N_{\mathrm{ready},0}+N_{\mathrm{ready},1}=4+4=8$$
+$$N_{\mathrm{TP}}=4+4=8,\qquad N_{\mathrm{ready},0}=N_{\mathrm{ready},1}=4\ \land\ H=\mathrm{true}\Rightarrow S=\mathrm{true}$$
+
+The request count is still zero when $S$ first becomes true. A later response is a separate check, not part of this readiness state.
 
 At the fixed commit, the source says that these SGLang workers must all start together. Each node's `SgLangWorker::start` waits for every ready notification in its local `process_group`; node 0 runs `Input::Http` only after `make_engine` returns. Its HTTP log therefore proves that its local startup path reached HTTP, but it does not prove that the other node can answer a request correctly.
 

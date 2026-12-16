@@ -89,7 +89,7 @@
   const arrivalTopZh = $derived(['收到第 1 个 delta', '收到第 2 个 delta', '收到第 3 个 delta', '收到末个 delta'][arrivalIndex]);
   const gapsSoFar = $derived(DEMO_ITL_GAPS_MS.slice(0, arrivalIndex).reduce((sum, gap) => sum + gap, 0));
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 550 : step === 1 ? 500 : step === 2 ? 600 : step === 5 ? 650 : step === 6 ? 640 : step === 7 ? 790 : step === 8 ? 630 : step === 9 ? 760 : 520) : (step === 1 || step === 2 ? 400 : step === 5 || step === 9 ? 460 : step === 6 ? 460 : step === 7 ? 440 : 400));
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 550 : step === 1 ? 500 : step === 2 ? 600 : step === 5 ? 310 : step === 6 ? 640 : step === 7 ? 790 : step === 8 ? 630 : step === 9 ? 760 : 520) : (step === 1 || step === 2 ? 400 : step === 5 ? 490 : step === 9 ? 460 : step === 6 ? 460 : step === 7 ? 440 : 400));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -332,26 +332,28 @@
             </g>
           {/each}
           <text x="360" y="416" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{DYNAMO_TP_PER_NODE} local + {DYNAMO_TP_PER_NODE} local = {DYNAMO_TP_SIZE} {t('workers must start', '个 worker 都要启动')}</text>
+          {#if phase >= 4}
+            <text data-service-ready x="360" y="442" text-anchor="middle" class="small strong">{t(`service ready = ${DYNAMO_TP_SIZE} workers + HTTP :${DYNAMO_HTTP_PORT} · request not sent`, `服务就绪 = ${DYNAMO_TP_SIZE} 个 worker + HTTP :${DYNAMO_HTTP_PORT} · 尚未发请求`)}</text>
+          {/if}
         {:else}
-          {#each ['same model', 'compatible versions', 'meeting address reachable'] as check, i}
-            <rect x="20" y={72 + i * 36} width="260" height="30" rx="8" fill="var(--panel)" stroke="var(--line)" />
-            <text x="150" y={92 + i * 36} text-anchor="middle" class="small">✓ {t(check, ['同一模型', '版本兼容', '会合地址可达'][i])}</text>
-          {/each}
+          <rect x="20" y="60" width="260" height="44" rx="8" fill="var(--panel)" stroke="var(--line)" />
+          <text x="150" y="78" text-anchor="middle" class="tiny">✓ {t('same model · compatible versions', '同一模型 · 版本兼容')}</text>
+          <text x="150" y="95" text-anchor="middle" class="tiny">✓ {t('meeting address reachable', '会合地址可达')}</text>
           {#each DYNAMO_TP_RANKS_BY_NODE as ranks, node}
-            {@const y = 194 + node * 156}
+            {@const x = 20 + node * 135}
             <g opacity={phase >= (node === 0 ? 1 : 3) ? 1 : 0}>
-              <rect x="20" y={y} width="260" height="140" rx="12" fill="var(--bg)" stroke={node === 0 ? 'var(--gen)' : 'var(--accent)'} />
-              <text x="150" y={y + 26} text-anchor="middle" class="section">NODE {node}</text>
-              {#each ranks as rank, i}
-                <rect x={31 + i * 61} y={y + 42} width="52" height="42" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-                <text x={57 + i * 61} y={y + 69} text-anchor="middle" class="result">r{rank} ✓</text>
-              {/each}
-              <text x="150" y={y + 112} text-anchor="middle" class="small">{phase >= (node === 0 ? 2 : 4) ? `${DYNAMO_TP_PER_NODE} ready → ${node === 0 ? `HTTP :${DYNAMO_HTTP_PORT}` : 'in=none'}` : `${DYNAMO_TP_PER_NODE} ${t('workers ready', '个 worker 就绪')}`}</text>
+              <rect {x} y="112" width="125" height="88" rx="9" fill="var(--bg)" stroke={node === 0 ? 'var(--gen)' : 'var(--accent)'} />
+              <text x={x + 62.5} y="128" text-anchor="middle" class="tiny strong">NODE {node}</text>
+              <text x={x + 62.5} y="146" text-anchor="middle" class="tiny">r{ranks[0]} ✓ · r{ranks[1]} ✓</text>
+              <text x={x + 62.5} y="162" text-anchor="middle" class="tiny">r{ranks[2]} ✓ · r{ranks[3]} ✓</text>
+              <text x={x + 62.5} y="180" text-anchor="middle" class="tiny">{phase >= (node === 0 ? 2 : 4) ? `4 ready → ${node === 0 ? `HTTP :${DYNAMO_HTTP_PORT}` : 'in=none'}` : `4 ${t('workers ready', '个 worker 就绪')}`}</text>
+              <text x={x + 62.5} y="195" text-anchor="middle" class="tiny">{node === 0 ? t('after local ready', '本机就绪后启动') : t('joins the TP group', '加入 TP 组')}</text>
             </g>
           {/each}
           <g opacity={phase >= 4 ? 1 : 0}>
-            <text x="150" y="535" text-anchor="middle" class="result">{DYNAMO_TP_PER_NODE} + {DYNAMO_TP_PER_NODE} = {DYNAMO_TP_SIZE} {t('workers must start', '个 worker 都要启动')}</text>
-            <text x="150" y="567" text-anchor="middle" class="small">{t('a ready log is not a response yet', '就绪日志还不等于请求成功')}</text>
+            <text x="150" y="218" text-anchor="middle" class="tiny strong">{DYNAMO_TP_PER_NODE} + {DYNAMO_TP_PER_NODE} = {DYNAMO_TP_SIZE} {t('workers must start', '个 worker 都要启动')}</text>
+            <text x="150" y="238" text-anchor="middle" class="tiny">{t('a ready log is not a response yet', '就绪日志还不等于请求成功')}</text>
+            <text data-service-ready x="150" y="264" text-anchor="middle" class="tiny strong">{t(`service ready = ${DYNAMO_TP_SIZE} workers + HTTP · no request yet`, `服务就绪 = ${DYNAMO_TP_SIZE} 个 worker + HTTP · 尚未发请求`)}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Old guide: initialization failure may exit silently.', '旧版指南提醒：初始化失败可能静默退出。')}</text>

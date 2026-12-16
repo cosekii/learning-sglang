@@ -233,11 +233,12 @@ dynamo-run in=none out=sglang --model-path <model> \
 - 顶部三项是 `preflight`，即启动前检查：两边使用同一模型，软件版本兼容，并且能连到共同的 `dist-init-addr`。这是实验核对单，不是 Dynamo 自动完成的检查。
 - 两台节点各保留第 5 步的 4 个 TP worker。`r0 ✓` 到 `r7 ✓` 表示对应 worker 已发出就绪信号。
 - node 0 在本机 worker 就绪后进入 HTTP 输入；node 1 保持 `in=none`，其 worker 加入同一个 TP 组。
+- 只有末相才把服务标为就绪：8 个 worker 都已发出就绪信号，并且 node 0 的 HTTP 输入正在运行。这时还没有发请求，所以 worker 就绪、服务就绪和请求成功是三个不同状态。
 - 底部提醒旧版指南的限制：SGLang worker 初始化失败时，`dynamo-run` 可能静默退出。因此没有 ready 时要检查 worker 进程与日志，不能只看 HTTP 端口。
 
 ### 公式与符号
 
-$$N_{\mathrm{ready},0}=|R_0|=4,\qquad N_{\mathrm{ready},1}=|R_1|=4$$
+$$N_{\mathrm{ready},0}=|R_0|,\qquad N_{\mathrm{ready},1}=|R_1|,\qquad S=(N_{\mathrm{ready},0}=4)\land(N_{\mathrm{ready},1}=4)\land H$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -245,10 +246,14 @@ $$N_{\mathrm{ready},0}=|R_0|=4,\qquad N_{\mathrm{ready},1}=|R_1|=4$$
 | $N_{\mathrm{ready},0}$ | node 0 已就绪的本机 worker 数 | 本步就绪检查 |
 | $N_{\mathrm{ready},1}$ | node 1 已就绪的本机 worker 数 | 本步就绪检查 |
 | $|R_r|$ | 集合 $R_r$ 中的 rank 数 | 第 5 步，每集合 4 个 |
+| $H$ | node 0 的 HTTP 输入正在运行 | 末相服务就绪行 |
+| $S$ | 尚未发请求时的服务就绪状态 | 8 个 worker 全就绪且 $H$ 为真 |
 
 ### 代入图上的数
 
-$$N_{\mathrm{TP}}=N_{\mathrm{ready},0}+N_{\mathrm{ready},1}=4+4=8$$
+$$N_{\mathrm{TP}}=4+4=8,\qquad N_{\mathrm{ready},0}=N_{\mathrm{ready},1}=4\ \land\ H=\mathrm{true}\Rightarrow S=\mathrm{true}$$
+
+$S$ 首次为真时，请求数仍为 0。之后的响应是另一项检查，不属于这个就绪状态。
 
 固定版本源码注明这些 SGLang worker 必须一起启动。每个节点的 `SgLangWorker::start` 逐一等待本机 `process_group` 的 ready 通知；node 0 的 `make_engine` 返回后才运行 `Input::Http`。因此，node 0 的 HTTP 日志说明它的本地启动路径已经走到 HTTP，不能单独证明另一个节点能正确回答请求。
 

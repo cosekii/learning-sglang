@@ -12,6 +12,23 @@
 评分卡已记 Step 2／3 作者材料 12/12、23/24（#1=1、#4 仅 DOM 几何），finding 保持开放待协调复审；下一合格 P1 为 Voxt-192。
 截图目录 `.bot/out/voxt190-audit/`；PNG 目检与真实儿童冷读未跑；dev server 与 Chrome 已关。
 
+## lane k2 · 2026-12-16 · ML-197 Ch.17 Step 4、Ch.7 Step 5、Ch.5 Step 6：三种完成状态
+
+- **起点与范围**：HEAD＝`10253e2d`。接续本线未完成的 ML-197 工作树，只改这三步、对应双语 deep／MDX、生成 transcript、共享 transcript 检查脚本、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught`；定位为 `SETTLE_ANIMATION` 字符串里多出的反斜杠导致浏览器语法错误，已做一行修复，随后三章 transcript 均正常生成。
+- **Ch.17 Step 4**：v1 就绪后，r385 仍由 v0 写出后续 token；同相显示 `stale = old writer after v1 arrives` 和 `version gap = 1 − 0 = 1`。最终 8 个 token 全是 v0，权重就绪与 token 来源不再合成一个状态。手机保留同一因果链和两条脚注。
+- **Ch.7 Step 5**：同一桶经过转换、`ray.get` 和 `clear`；`ray.get` 只表示本桶装入，不表示完整更新或服务就绪，Step 6 仍要求全部参数更新后才能生成。手机末相用四行保留完整转换链，phase 0 不显示无对象的颜色图例，reduced motion 也保留整条链。
+- **Ch.5 Step 6**：node 0 的 4 个本机 worker 先就绪并启动 HTTP；只有两节点共 8 个 worker 和 HTTP 都在末相齐备后才显示 `service ready`，此时请求数仍为 0，Step 7 才发请求。双语 deep 改为 `S=(N_ready,0=4)∧(N_ready,1=4)∧H`，配置的 `N_TP=8` 不再被当成已就绪人数。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 Ch.17 GO；Ch.7 指出手机转换链缺失和无对象图例，Ch.5 指出 readiness 公式在 node 1 未就绪时也成立。逐项修复后，三步终审均 **GO，12/12、24/24、0 内容洞、0 个已观察最终显示洞**。R1 分别为「新权重已经就绪，r385 仍用旧权重写完全部 8 个 token，所以回答落后一版」「slime 每次装一桶，等 SGLang 装好并清掉副本再装下一桶；生成要等全部参数」「8 个 worker 和 HTTP 都齐了服务才就绪，但这时还没有人发请求」。真实儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml197-audit/report-all.json` 为 **24 entries、164 stage states＋24 deep states、failures=[]**，负控可检出。覆盖英中桌面、英文 390、中文 360／390／430、direct／previous、reduced motion 和双语四宽抽屉；逐相核对 stale、桶状态、readiness、ARIA、文字几何、controls 首屏、抽屉焦点和横溢。最低可见 SVG 字 **10.2332 CSS px**；所有 controls 均在各自首屏内，最紧的是 Ch.17 英文 390 的 **841.359375 < 844**。
+- **硬门**：build **137 页**；三章 transcript 连跑同 SHA，Ch.17／7／5 分别为 `5b0cf99e22d5c22ef6bc23a085bd92ca82a71b9a88b4957685350a1246caa7a6`、`4a8858f5064aa66d4748c205cb8b949f130b4da76e6a151999a206f3112ee36c`、`41ef75a55289d90c7b33d4402eba143028e8943db126354d1944ec3c123501ea`，均 **6／8／10 steps、0 flags**；三章 readability 均 **0 mechanical problems**；deep-check 分别 **ok（6／8／10 steps）**；zh-check 均 **all clear**；本章英文及整改步中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像与环境边界**：代表图 `.bot/out/ml197-final-phone/ch17-s4-zh.png`，另有 Ch.7／5 手机图和三张英文桌面图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实服务／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4893 dev server，轮末关闭。ML-197 的证据支持关闭所述范围，但 finding 保持开放，不代替协调 verdict；其他 P1 留 direction 队列，P2 未处理。三步分别提交并推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-197 的 Ch.17 Step 4、Ch.7 Step 5、Ch.5 Step 6，分开 stale token、单桶装入、worker／服务就绪和请求成功。
+general reviewer 终审三步均 GO，12/12、24/24、0＋0 洞，finding 保持开放。
+build 137、三章双跑 transcript、英中 mobile、readability、deep／zh-check 全过；164 组舞台和 24 组抽屉状态零失败。
+截图 `.bot/out/ml197-final-phone/ch17-s4-zh.png`；PNG 目检和真实儿童冷读未跑。
+三步提交推 `origin/tutorials`；本地页 `http://localhost:4893/learning-sglang/ml-sys/ch/17-partial-rollout/?step=4`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-16 · ML-196／ML-163 Ch.26 Steps 2／5：命中、采样与 ready 导航
 
 - **起点与范围**：HEAD＝`a32e27b2`，工作树干净。`5940e4d3` 的 ML-195 已推待审，保持原样；接续上一轮的下一合格 P1 取 **ML-196**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。只改 Ch.26 Steps 2／5、共享 ML 章头、双语 deep／出处、生成 transcript、定向审计和本报告，不改 Ch.5、Ch.42／43、其他书或 `.bot/memory/`。类型为「修旧」。评审中的 `42／43` 是旧报告标号，不按当前 roster 改写两章草稿。
