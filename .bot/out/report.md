@@ -1,3 +1,14 @@
+## lane k1 · 2026-12-16 · Omni-159 再跟进：写入相持锁与图例双向一致
+
+- **范围**：HEAD＝`2f853cc4`，工作树干净。只改 Step 6 的锁框和图例显示条件、逐相审计、生成 transcript、评分卡与本报告；机制和双语 deep 不改。
+- **写入相持锁**：`leastLockHeld` 现在覆盖 phases 1–8，而不只奇数相。R1／R2／R3／R4 在写入计数和 recency 时锁框仍保持蓝色，各更新相末尾才释放；phases 9–10 才回到灰色 recap。
+- **图例双向一致**：蓝色计数在 phases 9–10 仍可见，因此蓝色图例也保留。phase 0 没有蓝色对象，图例隐藏；phases 1–10 只要有蓝色对象就显示图例。审计现在同时拒绝「有图例无对象」和「有对象无图例」，并要求 phases 1–8 每相都有持锁蓝框。
+- **复跑结果**：主审计 **24 entries、176 stage states＋8 deep states、160 mechanism transitions、failures=[]**；接缝审计 **32 entries、64 stage states、failures=[]**，最低可见 SVG 字 **10.235 CSS px**，手机 controls 最大底边 **839.28125 < 844**。build **137 页**；transcript 双跑同 SHA-256 `359ef7b442caf1b01452db3ce25f057f995f819c20fd29e5da2a896a999801fd`、9 steps、0 flags；readability、deep-check、zh-check、英中 mobile 和 `git diff --check` 均通过。
+- **边界**：截图 `.bot/out/omni159-final-phone/s6-zh.png` 已重生成，当前模型不能读取 PNG；真实儿童冷读、真实 router／模型／GPU、辅助技术和全站回归未运行。Omni-159 保持开放待协调复审。4969 dev server 轮末关闭。
+
+**本轮总结（≤5 行）**：lane k1 修正 Omni-159 的显示时序：phases 1–8 读取和写入都保持蓝色持锁框，phases 9–10 才释放为灰色 recap。
+蓝色图例与蓝色对象在 phases 0–10 双向一致；主审计 176＋8、接缝 64 组状态均零失败，build／transcript／readability／deep／zh／mobile 全过。
+
 ## lane k1 · 2026-12-16 · Omni-159 跟进：R3／R4 锁相位与逐相图例对象
 
 - **范围**：HEAD＝`29b3014c`，工作树干净。只改 Ch.15 Step 6 的锁横幅与逐相审计，重新生成 transcript、评分卡和本报告；Step 5／7、其他章和其他书保持原样。初轮 `29b3014c` 的 R1／R2 并发机制不改。

@@ -117,7 +117,7 @@
     if (p === 8) return t('all four +1 updates are now recorded', '四次加一现在都已写入');
     return t('R2 then read [2,1,0], wrote C +1 + order, released', '随后 R2 读取 [2,1,0]，写入 C +1 和顺序后释放');
   };
-  const leastLockHeld = (p: number) => p >= 1 && p <= 7 && p % 2 === 1;
+  const leastLockHeld = (p: number) => p >= 1 && p <= 8;
   const W = $derived(phone ? ([4, 5, 6].includes(step) ? 410 : 300) : 720);
   const H = $derived(phone ? [730, 750, 830, 1040, 420, 420, 420, 850, 880][step] : [600, 560, 600, 640, 570, 680, 560, 600, 650][step]);
 
@@ -332,7 +332,7 @@
       {:else if step === 5}
         <text x={phone ? 18 : 30} y={phone ? 26 : 30} class="title">{t(phone ? 'Least requests · active counts' : 'Least requests compares active work', 'least requests 比较活跃工作数')}</text>
         <text x={phone ? 18 : 30} y={phone ? 48 : 55} class="label">{t(phone ? 'active = selected and not finished' : 'active requests = selected work whose response has not finished', phone ? '活跃 = 已选择但还没结束' : 'active requests = 已选择但响应还没结束的工作')}</text>
-        {#if phase >= 1 && phase <= 8}
+        {#if phase >= 1}
           <text x={phone ? 18 : 30} y={phone ? 68 : 79} class="label">{t(phone ? 'selector lock = one at a time · blue = held + writes' : 'selector lock = one chooser at a time · blue = held lock + its writes', 'selector lock = 一次一个选择者 · 蓝 = 持锁与写入')}</text>
         {:else}
           <text x={phone ? 18 : 30} y={phone ? 68 : 79} class="label">{t(phone ? 'selector lock = one at a time' : 'selector lock = one chooser at a time', 'selector lock = 一次一个选择者')}</text>
