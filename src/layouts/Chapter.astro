@@ -25,8 +25,9 @@ const hook: string | undefined = fm.hook ?? chapter?.hook;
 const hookZh: string | undefined = chapter?.hookZh;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const pad = (n: number) => String(n).padStart(2, '0');
-const prev = currentBook.id === 'ml-sys' ? bookChapters.slice(0, Math.max(0, idx)).reverse().find((c) => c.ready) : idx > 0 ? bookChapters[idx - 1] : undefined;
-const next = currentBook.id === 'ml-sys' ? bookChapters.slice(idx + 1).find((c) => c.ready) : idx >= 0 ? bookChapters[idx + 1] : undefined;
+const scanReady = currentBook.id === 'ml-sys' || currentBook.id === 'voxt';
+const prev = scanReady ? bookChapters.slice(0, Math.max(0, idx)).reverse().find((c) => c.ready) : idx > 0 ? bookChapters[idx - 1] : undefined;
+const next = scanReady ? bookChapters.slice(idx + 1).find((c) => c.ready) : idx >= 0 ? bookChapters[idx + 1] : undefined;
 // what a shared link shows: the home page is the site alone, a chapter its title and hook; one card image for all (npm run og)
 const pageTitle = chapter ? `${title} · ${bookName}` : bookName;
 const pageTitleZh = chapter ? `${titleZh} · ${bookName}` : bookName;

@@ -19842,11 +19842,25 @@ build 137、transcript 0 flag、mobile 英中三宽、STEP 字号门、readabili
 - **起点与单元**：HEAD＝`10253e2d`，工作树干净。按 direction 09:00「无 queued 时取本书最老合格开放 P1」，按 ID 顺序跳过已有已推修复的 165–173，本轮取 **Voxt-174**（P1 · 共享章导航未扫描最近 ready 章且 previous 落点错误）；Voxt-217～219 是 P2，不抢占开放 P1。只改共享 `StepControls.svelte` 与 `src/voxt/chapters.ts`，不改其他书、章节内容或 `.bot/memory/`。
 - **改了什么**：`voxtNeighbors` 改为向前／向后都扫描最近的 `ready: true` 章（与 `mlSysNeighbors` 一致），不再只取相邻章；`StepControls` 在第一步渲染的上一章链接补上 `?step=last`，并在共享控件里统一解析 `?step=last`：`onMount` 时若查询串为 `step=last` 就 `onchange(total - 1)`。所有 136 个可视化都通过同一 `StepControls` 和 `onchange={(s) => (step = s)}` 驱动，所以四本书的 `?step=last` 都由共享解析落地，不需要改各组件。
 - **实际跨越**：`meeting-detection` 末步 → `settings-page`（跳过未 ready 的 `dictation-collection`）；`settings-page` 末步 → `helper-supervisor`（跳过 `browser-front-tab`／`end-word`／`menu-bar-icon`）；`helper-supervisor` 末步 → `release-pipeline`（跳过 6 个未 ready 附录）；`find-search` 末步没有下一章（后面只有未 ready 附录）；对应的 previous 链接都指向上一 ready 章并带 `?step=last`。
-- **验证（preview 4402，构建产物，脚本 `.bot/out/voxt174-audit.mjs`）**：63 行、**0 failures**。覆盖全部 30 个 ready Voxt 章 × en／zh：第一步只有 prev（无 next）且 prev href 为上一 ready 章 `/?step=last`；直接打开 `/?step=last` 落到 `N / N` 末步且只有 next（无 prev）；逐章从第一步点上一章链接落到上一章 `N / N`，其下一步链接回到原章；另验共享解析在 `ch/02-attention/`、`omni/ch/02-spg-topology/`、`ml-sys/ch/02-inference-memory-budget/` 的 `?step=last` 均落到末步。zh 语言经 `localStorage.lang=zh` 设置并核对 `html[data-lang]`。
+- **首轮验证（preview 4402，构建产物，脚本 `.bot/out/voxt174-audit.mjs`；只查 controls，漏检 header 与手机纵向，见 rev2）**：63 行、**0 failures**。覆盖全部 30 个 ready Voxt 章 × en／zh：第一步只有 prev（无 next）且 prev href 为上一 ready 章 `/?step=last`；直接打开 `/?step=last` 落到 `N / N` 末步且只有 next（无 prev）；逐章从第一步点上一章链接落到上一章 `N / N`，其下一步链接回到原章；另验共享解析在 `ch/02-attention/`、`omni/ch/02-spg-topology/`、`ml-sys/ch/02-inference-memory-budget/` 的 `?step=last` 均落到末步。zh 语言经 `localStorage.lang=zh` 设置并核对 `html[data-lang]`。
 - **硬门**：`npm run build` **137 页**；`git diff --check` 干净；本轮未改任何舞台文字、几何、caption 或 aria，transcript 无内容变化，故未重生成（无 diff）。dev/preview 与自启 Chrome 已关闭。
 - **边界**：真实儿童冷读与真机未跑；本模型无图像输入，本轮是导航行为修复，视觉图未目检。Voxt-174 待协调复审关闭。
 
 **本轮总结（≤5 行）**：d 修 Voxt-174：`voxtNeighbors` 前后都扫描最近 ready 章，`StepControls` 的上一章链接补 `?step=last` 并在共享控件内解析该值。
-30 个 ready Voxt 章 × en／zh 直接 `?step=last` 均落到末步，章界 previous／next 正确跳过未 ready 章；另验首本、Omni、ML 的共享解析。
+30 个 ready Voxt 章 × en／zh 直接 `?step=last` 均落到末步，controls 的章界 previous／next 正确跳过未 ready 章；另验首本、Omni、ML 的共享解析。
 审计 63 行、0 failures；build 137 页、`git diff --check` 干净，未改舞台内容故 transcript 无 diff。
 preview 与自启 Chrome 已关闭；真实儿童与真机未跑；Voxt-174 待协调复审。
+
+### 2026-12-16 d · Voxt-174 rev2：header 改扫 ready 章、手机章链缩进同一行并补几何审计
+
+- **复审指出两点成立并已修**：首轮只改了 `voxtNeighbors` 与 `StepControls`，`Chapter.astro` 的 header 仍只对 `ml-sys` 扫 ready（Voxt 仍取相邻章），且手机 `.chapter` 用 `flex: 0 1 auto` 在新章链出现时换行，把 controls 推出首屏。首轮审计只选 `.controls a.chapter`，所以报告里「章界 previous／next 正确跳过未 ready 章」没有覆盖 header，是错误的过度声明，已在上节改标为仅 controls。
+- **Header 改法**：`src/layouts/Chapter.astro:28-30` 抽 `scanReady = currentBook.id === 'ml-sys' || currentBook.id === 'voxt'`；Voxt 与 ML 都向前／向后扫描最近 ready 章，第一本与 Omni 分支保持原逻辑（仍显示相邻未 ready 的 soon）。Voxt 的 `meeting-detection`、`settings-page`、`helper-supervisor`、`release-pipeline`、`find-search` header 现在与 controls 指向同一对角 ready 章，且不再出现未 ready 的 `soon` span。
+- **手机章链改法**：`src/components/StepControls.svelte:178-179` 的 `@media (max-width: 900px)` 中把 `.chapter` 改为 `flex: 1 1 0; min-width: 0; padding: 0 0.6rem; font-size: 0.82rem;`，并给 `.chapter span` 加 `max-width: 100%` 保留省略号。章链现在在既有按钮行内收缩，不再新增一行；桌面样式未动。
+- **扩展后的审计（`.bot/out/voxt174-audit.mjs`，preview 4403，`BASE=http://127.0.0.1:4403/learning-sglang`）**：**99 行、0 failures**（`rows` 63 行导航＋`phoneRows` 36 行手机几何）。导航部分每章每一步同时断言 `.chapter-nav a` 与 `.controls a.chapter` 对齐最近 ready 的 prev／next，header 无未 ready span；首本 `ch/21-full-duplex/` 与 Omni `omni/ch/16-false-barge-in-recovery/` 仍保留 soon span，证明两书未改。
+- **手机几何结果（844 px 高，英中 × 360／390／430 × 三个新接边界共 36 例）**：三个新接边界为 `meeting-detection→settings-page`、`settings-page→helper-supervisor`、`helper-supervisor→release-pipeline`；测试 `meeting-detection` last、`settings-page` first／last、`helper-supervisor` first／last、`release-pipeline` first。所有 36 例 `controls.bottom` 与 `counter.bottom` 相同，均等于隐藏章链后的基线（无一行新增）；按钮行高均 **40**，首行宽均为 **336／366／406**（360／390／430 的 `vw−24`），gap 7.2 px，章链缩在行内。**`settings-page` Step 7 全过首屏**：英 360／390／430 = **792.41／819.19／835.83**，中 = **792.41／795.20／835.83**（均 ≤844；首轮曾为英 390 866.38、中 430 883.02、英 430 907）。其余边界步骤（`meeting-detection` last、`settings-page` first、`helper-supervisor` first／last、`release-pipeline` first）的基线本身已超过 844（例如 `meeting-detection` last 英 390 1401.70、`release-pipeline` first 英 390 1163.61），本轮章链在这些页面不增加任何高度（with == without），记录为 `preExistingOverflow: true`，不回写成通过，也作为后续章节纵向预算问题保留。
+- **机械门**：`npm run build` **137 页**；`BOOK=voxt ONLY=26 mobile` 与 `ONLY=26 STEP=7 LANG=zh mobile` 均 **no layout breaks at 360, 390, 430 px**；`git diff --check` 干净。本轮未改舞台文字或 caption，transcript 无 diff；preview 4403 与自启 Chrome 已关闭。真实儿童冷读、真机与视觉目检未跑；Voxt-174 待协调复审关闭。
+
+**本轮总结（≤5 行）**：修 Voxt-174 复审两项：`Chapter.astro` 让 Voxt header 也扫最近 ready 章（首本／Omni 不变）；手机 `.chapter` 改 `flex: 1 1 0` 并缩字号／内边距，章链收进原按钮行。
+审计扩到 99 行、0 failures：每步同时验 header 与 controls 对齐，36 例边界手机几何验 with==without、单行高 40、首行宽 ≤336／366／406；`settings-page` Step 7 英中三宽全部 ≤835.83（≤844）。
+其余 5 个边界步骤基线已超过 844（如 meeting-detection last 1401.70、release-pipeline first 1163.61），章链不增加高度，已如实记录为既存溢出；build 137、mobile ONLY=26 英中三宽通过。
+报告更正了首轮未限定 controls 的声称；preview 与 Chrome 已关，真实儿童与真机未跑；Voxt-174 待协调复审。

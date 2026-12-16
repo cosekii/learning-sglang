@@ -1,0 +1,1553 @@
+{
+  "boundaries": [
+    {
+      "from": "meeting-detection",
+      "to": "settings-page"
+    },
+    {
+      "from": "settings-page",
+      "to": "helper-supervisor"
+    },
+    {
+      "from": "helper-supervisor",
+      "to": "release-pipeline"
+    }
+  ],
+  "rows": [
+    {
+      "lang": "en",
+      "slug": "one-dictation",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/helper-permissions-hotkeys/"
+      ],
+      "prev": null,
+      "next": "/learning-sglang/voxt/ch/helper-permissions-hotkeys/"
+    },
+    {
+      "lang": "en",
+      "slug": "helper-permissions-hotkeys",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/microphone-to-voice-frames/",
+        "/learning-sglang/voxt/ch/one-dictation/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/one-dictation/?step=last",
+      "next": "/learning-sglang/voxt/ch/microphone-to-voice-frames/"
+    },
+    {
+      "lang": "en",
+      "slug": "microphone-to-voice-frames",
+      "steps": 10,
+      "header": [
+        "/learning-sglang/voxt/ch/helper-permissions-hotkeys/",
+        "/learning-sglang/voxt/ch/speech-recognition-routes/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/helper-permissions-hotkeys/?step=last",
+      "next": "/learning-sglang/voxt/ch/speech-recognition-routes/"
+    },
+    {
+      "lang": "en",
+      "slug": "speech-recognition-routes",
+      "steps": 8,
+      "header": [
+        "/learning-sglang/voxt/ch/language-model-connection/",
+        "/learning-sglang/voxt/ch/microphone-to-voice-frames/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=last",
+      "next": "/learning-sglang/voxt/ch/language-model-connection/"
+    },
+    {
+      "lang": "en",
+      "slug": "language-model-connection",
+      "steps": 8,
+      "header": [
+        "/learning-sglang/voxt/ch/compose-and-cleanup/",
+        "/learning-sglang/voxt/ch/speech-recognition-routes/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/speech-recognition-routes/?step=last",
+      "next": "/learning-sglang/voxt/ch/compose-and-cleanup/"
+    },
+    {
+      "lang": "en",
+      "slug": "compose-and-cleanup",
+      "steps": 10,
+      "header": [
+        "/learning-sglang/voxt/ch/deliver-text-safely/",
+        "/learning-sglang/voxt/ch/language-model-connection/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/language-model-connection/?step=last",
+      "next": "/learning-sglang/voxt/ch/deliver-text-safely/"
+    },
+    {
+      "lang": "en",
+      "slug": "deliver-text-safely",
+      "steps": 5,
+      "header": [
+        "/learning-sglang/voxt/ch/compose-and-cleanup/",
+        "/learning-sglang/voxt/ch/personal-dictionary/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/compose-and-cleanup/?step=last",
+      "next": "/learning-sglang/voxt/ch/personal-dictionary/"
+    },
+    {
+      "lang": "en",
+      "slug": "personal-dictionary",
+      "steps": 11,
+      "header": [
+        "/learning-sglang/voxt/ch/deliver-text-safely/",
+        "/learning-sglang/voxt/ch/history-retry-retention/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/deliver-text-safely/?step=last",
+      "next": "/learning-sglang/voxt/ch/history-retry-retention/"
+    },
+    {
+      "lang": "en",
+      "slug": "history-retry-retention",
+      "steps": 10,
+      "header": [
+        "/learning-sglang/voxt/ch/file-transcription/",
+        "/learning-sglang/voxt/ch/personal-dictionary/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/personal-dictionary/?step=last",
+      "next": "/learning-sglang/voxt/ch/file-transcription/"
+    },
+    {
+      "lang": "en",
+      "slug": "file-transcription",
+      "steps": 11,
+      "header": [
+        "/learning-sglang/voxt/ch/history-retry-retention/",
+        "/learning-sglang/voxt/ch/models-and-app-updates/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/history-retry-retention/?step=last",
+      "next": "/learning-sglang/voxt/ch/models-and-app-updates/"
+    },
+    {
+      "lang": "en",
+      "slug": "models-and-app-updates",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/file-transcription/",
+        "/learning-sglang/voxt/ch/meeting-capture-modes/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/file-transcription/?step=last",
+      "next": "/learning-sglang/voxt/ch/meeting-capture-modes/"
+    },
+    {
+      "lang": "en",
+      "slug": "meeting-capture-modes",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/meeting-live-and-final/",
+        "/learning-sglang/voxt/ch/models-and-app-updates/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/models-and-app-updates/?step=last",
+      "next": "/learning-sglang/voxt/ch/meeting-live-and-final/"
+    },
+    {
+      "lang": "en",
+      "slug": "meeting-live-and-final",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/meeting-capture-modes/",
+        "/learning-sglang/voxt/ch/meeting-speaker-labels/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/meeting-capture-modes/?step=last",
+      "next": "/learning-sglang/voxt/ch/meeting-speaker-labels/"
+    },
+    {
+      "lang": "en",
+      "slug": "meeting-speaker-labels",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/meeting-live-and-final/",
+        "/learning-sglang/voxt/ch/meeting-summary-and-export/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/meeting-live-and-final/?step=last",
+      "next": "/learning-sglang/voxt/ch/meeting-summary-and-export/"
+    },
+    {
+      "lang": "en",
+      "slug": "meeting-summary-and-export",
+      "steps": 9,
+      "header": [
+        "/learning-sglang/voxt/ch/logs-tests-and-evaluation/",
+        "/learning-sglang/voxt/ch/meeting-speaker-labels/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/meeting-speaker-labels/?step=last",
+      "next": "/learning-sglang/voxt/ch/logs-tests-and-evaluation/"
+    },
+    {
+      "lang": "en",
+      "slug": "logs-tests-and-evaluation",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/meeting-summary-and-export/",
+        "/learning-sglang/voxt/ch/rewrite-and-translate/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/meeting-summary-and-export/?step=last",
+      "next": "/learning-sglang/voxt/ch/rewrite-and-translate/"
+    },
+    {
+      "lang": "en",
+      "slug": "rewrite-and-translate",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/logs-tests-and-evaluation/",
+        "/learning-sglang/voxt/ch/snippets-and-triggers/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/logs-tests-and-evaluation/?step=last",
+      "next": "/learning-sglang/voxt/ch/snippets-and-triggers/"
+    },
+    {
+      "lang": "en",
+      "slug": "snippets-and-triggers",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/answer-cards-and-sessions/",
+        "/learning-sglang/voxt/ch/rewrite-and-translate/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/rewrite-and-translate/?step=last",
+      "next": "/learning-sglang/voxt/ch/answer-cards-and-sessions/"
+    },
+    {
+      "lang": "en",
+      "slug": "answer-cards-and-sessions",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/library-to-another-mac/",
+        "/learning-sglang/voxt/ch/snippets-and-triggers/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/snippets-and-triggers/?step=last",
+      "next": "/learning-sglang/voxt/ch/library-to-another-mac/"
+    },
+    {
+      "lang": "en",
+      "slug": "library-to-another-mac",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/answer-cards-and-sessions/",
+        "/learning-sglang/voxt/ch/bring-the-previous-voxt/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=last",
+      "next": "/learning-sglang/voxt/ch/bring-the-previous-voxt/"
+    },
+    {
+      "lang": "en",
+      "slug": "bring-the-previous-voxt",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/library-to-another-mac/",
+        "/learning-sglang/voxt/ch/what-home-counted/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/library-to-another-mac/?step=last",
+      "next": "/learning-sglang/voxt/ch/what-home-counted/"
+    },
+    {
+      "lang": "en",
+      "slug": "what-home-counted",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/bring-the-previous-voxt/",
+        "/learning-sglang/voxt/ch/floating-pill/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/bring-the-previous-voxt/?step=last",
+      "next": "/learning-sglang/voxt/ch/floating-pill/"
+    },
+    {
+      "lang": "en",
+      "slug": "floating-pill",
+      "steps": 8,
+      "header": [
+        "/learning-sglang/voxt/ch/meeting-detection/",
+        "/learning-sglang/voxt/ch/what-home-counted/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/what-home-counted/?step=last",
+      "next": "/learning-sglang/voxt/ch/meeting-detection/"
+    },
+    {
+      "lang": "en",
+      "slug": "meeting-detection",
+      "steps": 4,
+      "header": [
+        "/learning-sglang/voxt/ch/floating-pill/",
+        "/learning-sglang/voxt/ch/settings-page/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/floating-pill/?step=last",
+      "next": "/learning-sglang/voxt/ch/settings-page/"
+    },
+    {
+      "lang": "en",
+      "slug": "settings-page",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/helper-supervisor/",
+        "/learning-sglang/voxt/ch/meeting-detection/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/meeting-detection/?step=last",
+      "next": "/learning-sglang/voxt/ch/helper-supervisor/"
+    },
+    {
+      "lang": "en",
+      "slug": "helper-supervisor",
+      "steps": 5,
+      "header": [
+        "/learning-sglang/voxt/ch/release-pipeline/",
+        "/learning-sglang/voxt/ch/settings-page/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/settings-page/?step=last",
+      "next": "/learning-sglang/voxt/ch/release-pipeline/"
+    },
+    {
+      "lang": "en",
+      "slug": "release-pipeline",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/dictionary-import/",
+        "/learning-sglang/voxt/ch/helper-supervisor/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/helper-supervisor/?step=last",
+      "next": "/learning-sglang/voxt/ch/dictionary-import/"
+    },
+    {
+      "lang": "en",
+      "slug": "dictionary-import",
+      "steps": 5,
+      "header": [
+        "/learning-sglang/voxt/ch/release-pipeline/",
+        "/learning-sglang/voxt/ch/setup-guide/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/release-pipeline/?step=last",
+      "next": "/learning-sglang/voxt/ch/setup-guide/"
+    },
+    {
+      "lang": "en",
+      "slug": "setup-guide",
+      "steps": 5,
+      "header": [
+        "/learning-sglang/voxt/ch/dictionary-import/",
+        "/learning-sglang/voxt/ch/find-search/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/dictionary-import/?step=last",
+      "next": "/learning-sglang/voxt/ch/find-search/"
+    },
+    {
+      "lang": "en",
+      "slug": "find-search",
+      "steps": 5,
+      "header": [
+        "/learning-sglang/voxt/ch/setup-guide/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/setup-guide/?step=last",
+      "next": null
+    },
+    {
+      "lang": "zh",
+      "slug": "one-dictation",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/helper-permissions-hotkeys/"
+      ],
+      "prev": null,
+      "next": "/learning-sglang/voxt/ch/helper-permissions-hotkeys/"
+    },
+    {
+      "lang": "zh",
+      "slug": "helper-permissions-hotkeys",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/microphone-to-voice-frames/",
+        "/learning-sglang/voxt/ch/one-dictation/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/one-dictation/?step=last",
+      "next": "/learning-sglang/voxt/ch/microphone-to-voice-frames/"
+    },
+    {
+      "lang": "zh",
+      "slug": "microphone-to-voice-frames",
+      "steps": 10,
+      "header": [
+        "/learning-sglang/voxt/ch/helper-permissions-hotkeys/",
+        "/learning-sglang/voxt/ch/speech-recognition-routes/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/helper-permissions-hotkeys/?step=last",
+      "next": "/learning-sglang/voxt/ch/speech-recognition-routes/"
+    },
+    {
+      "lang": "zh",
+      "slug": "speech-recognition-routes",
+      "steps": 8,
+      "header": [
+        "/learning-sglang/voxt/ch/language-model-connection/",
+        "/learning-sglang/voxt/ch/microphone-to-voice-frames/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=last",
+      "next": "/learning-sglang/voxt/ch/language-model-connection/"
+    },
+    {
+      "lang": "zh",
+      "slug": "language-model-connection",
+      "steps": 8,
+      "header": [
+        "/learning-sglang/voxt/ch/compose-and-cleanup/",
+        "/learning-sglang/voxt/ch/speech-recognition-routes/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/speech-recognition-routes/?step=last",
+      "next": "/learning-sglang/voxt/ch/compose-and-cleanup/"
+    },
+    {
+      "lang": "zh",
+      "slug": "compose-and-cleanup",
+      "steps": 10,
+      "header": [
+        "/learning-sglang/voxt/ch/deliver-text-safely/",
+        "/learning-sglang/voxt/ch/language-model-connection/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/language-model-connection/?step=last",
+      "next": "/learning-sglang/voxt/ch/deliver-text-safely/"
+    },
+    {
+      "lang": "zh",
+      "slug": "deliver-text-safely",
+      "steps": 5,
+      "header": [
+        "/learning-sglang/voxt/ch/compose-and-cleanup/",
+        "/learning-sglang/voxt/ch/personal-dictionary/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/compose-and-cleanup/?step=last",
+      "next": "/learning-sglang/voxt/ch/personal-dictionary/"
+    },
+    {
+      "lang": "zh",
+      "slug": "personal-dictionary",
+      "steps": 11,
+      "header": [
+        "/learning-sglang/voxt/ch/deliver-text-safely/",
+        "/learning-sglang/voxt/ch/history-retry-retention/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/deliver-text-safely/?step=last",
+      "next": "/learning-sglang/voxt/ch/history-retry-retention/"
+    },
+    {
+      "lang": "zh",
+      "slug": "history-retry-retention",
+      "steps": 10,
+      "header": [
+        "/learning-sglang/voxt/ch/file-transcription/",
+        "/learning-sglang/voxt/ch/personal-dictionary/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/personal-dictionary/?step=last",
+      "next": "/learning-sglang/voxt/ch/file-transcription/"
+    },
+    {
+      "lang": "zh",
+      "slug": "file-transcription",
+      "steps": 11,
+      "header": [
+        "/learning-sglang/voxt/ch/history-retry-retention/",
+        "/learning-sglang/voxt/ch/models-and-app-updates/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/history-retry-retention/?step=last",
+      "next": "/learning-sglang/voxt/ch/models-and-app-updates/"
+    },
+    {
+      "lang": "zh",
+      "slug": "models-and-app-updates",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/file-transcription/",
+        "/learning-sglang/voxt/ch/meeting-capture-modes/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/file-transcription/?step=last",
+      "next": "/learning-sglang/voxt/ch/meeting-capture-modes/"
+    },
+    {
+      "lang": "zh",
+      "slug": "meeting-capture-modes",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/meeting-live-and-final/",
+        "/learning-sglang/voxt/ch/models-and-app-updates/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/models-and-app-updates/?step=last",
+      "next": "/learning-sglang/voxt/ch/meeting-live-and-final/"
+    },
+    {
+      "lang": "zh",
+      "slug": "meeting-live-and-final",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/meeting-capture-modes/",
+        "/learning-sglang/voxt/ch/meeting-speaker-labels/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/meeting-capture-modes/?step=last",
+      "next": "/learning-sglang/voxt/ch/meeting-speaker-labels/"
+    },
+    {
+      "lang": "zh",
+      "slug": "meeting-speaker-labels",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/meeting-live-and-final/",
+        "/learning-sglang/voxt/ch/meeting-summary-and-export/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/meeting-live-and-final/?step=last",
+      "next": "/learning-sglang/voxt/ch/meeting-summary-and-export/"
+    },
+    {
+      "lang": "zh",
+      "slug": "meeting-summary-and-export",
+      "steps": 9,
+      "header": [
+        "/learning-sglang/voxt/ch/logs-tests-and-evaluation/",
+        "/learning-sglang/voxt/ch/meeting-speaker-labels/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/meeting-speaker-labels/?step=last",
+      "next": "/learning-sglang/voxt/ch/logs-tests-and-evaluation/"
+    },
+    {
+      "lang": "zh",
+      "slug": "logs-tests-and-evaluation",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/meeting-summary-and-export/",
+        "/learning-sglang/voxt/ch/rewrite-and-translate/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/meeting-summary-and-export/?step=last",
+      "next": "/learning-sglang/voxt/ch/rewrite-and-translate/"
+    },
+    {
+      "lang": "zh",
+      "slug": "rewrite-and-translate",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/logs-tests-and-evaluation/",
+        "/learning-sglang/voxt/ch/snippets-and-triggers/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/logs-tests-and-evaluation/?step=last",
+      "next": "/learning-sglang/voxt/ch/snippets-and-triggers/"
+    },
+    {
+      "lang": "zh",
+      "slug": "snippets-and-triggers",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/answer-cards-and-sessions/",
+        "/learning-sglang/voxt/ch/rewrite-and-translate/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/rewrite-and-translate/?step=last",
+      "next": "/learning-sglang/voxt/ch/answer-cards-and-sessions/"
+    },
+    {
+      "lang": "zh",
+      "slug": "answer-cards-and-sessions",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/library-to-another-mac/",
+        "/learning-sglang/voxt/ch/snippets-and-triggers/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/snippets-and-triggers/?step=last",
+      "next": "/learning-sglang/voxt/ch/library-to-another-mac/"
+    },
+    {
+      "lang": "zh",
+      "slug": "library-to-another-mac",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/answer-cards-and-sessions/",
+        "/learning-sglang/voxt/ch/bring-the-previous-voxt/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/answer-cards-and-sessions/?step=last",
+      "next": "/learning-sglang/voxt/ch/bring-the-previous-voxt/"
+    },
+    {
+      "lang": "zh",
+      "slug": "bring-the-previous-voxt",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/library-to-another-mac/",
+        "/learning-sglang/voxt/ch/what-home-counted/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/library-to-another-mac/?step=last",
+      "next": "/learning-sglang/voxt/ch/what-home-counted/"
+    },
+    {
+      "lang": "zh",
+      "slug": "what-home-counted",
+      "steps": 6,
+      "header": [
+        "/learning-sglang/voxt/ch/bring-the-previous-voxt/",
+        "/learning-sglang/voxt/ch/floating-pill/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/bring-the-previous-voxt/?step=last",
+      "next": "/learning-sglang/voxt/ch/floating-pill/"
+    },
+    {
+      "lang": "zh",
+      "slug": "floating-pill",
+      "steps": 8,
+      "header": [
+        "/learning-sglang/voxt/ch/meeting-detection/",
+        "/learning-sglang/voxt/ch/what-home-counted/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/what-home-counted/?step=last",
+      "next": "/learning-sglang/voxt/ch/meeting-detection/"
+    },
+    {
+      "lang": "zh",
+      "slug": "meeting-detection",
+      "steps": 4,
+      "header": [
+        "/learning-sglang/voxt/ch/floating-pill/",
+        "/learning-sglang/voxt/ch/settings-page/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/floating-pill/?step=last",
+      "next": "/learning-sglang/voxt/ch/settings-page/"
+    },
+    {
+      "lang": "zh",
+      "slug": "settings-page",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/helper-supervisor/",
+        "/learning-sglang/voxt/ch/meeting-detection/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/meeting-detection/?step=last",
+      "next": "/learning-sglang/voxt/ch/helper-supervisor/"
+    },
+    {
+      "lang": "zh",
+      "slug": "helper-supervisor",
+      "steps": 5,
+      "header": [
+        "/learning-sglang/voxt/ch/release-pipeline/",
+        "/learning-sglang/voxt/ch/settings-page/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/settings-page/?step=last",
+      "next": "/learning-sglang/voxt/ch/release-pipeline/"
+    },
+    {
+      "lang": "zh",
+      "slug": "release-pipeline",
+      "steps": 7,
+      "header": [
+        "/learning-sglang/voxt/ch/dictionary-import/",
+        "/learning-sglang/voxt/ch/helper-supervisor/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/helper-supervisor/?step=last",
+      "next": "/learning-sglang/voxt/ch/dictionary-import/"
+    },
+    {
+      "lang": "zh",
+      "slug": "dictionary-import",
+      "steps": 5,
+      "header": [
+        "/learning-sglang/voxt/ch/release-pipeline/",
+        "/learning-sglang/voxt/ch/setup-guide/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/release-pipeline/?step=last",
+      "next": "/learning-sglang/voxt/ch/setup-guide/"
+    },
+    {
+      "lang": "zh",
+      "slug": "setup-guide",
+      "steps": 5,
+      "header": [
+        "/learning-sglang/voxt/ch/dictionary-import/",
+        "/learning-sglang/voxt/ch/find-search/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/dictionary-import/?step=last",
+      "next": "/learning-sglang/voxt/ch/find-search/"
+    },
+    {
+      "lang": "zh",
+      "slug": "find-search",
+      "steps": 5,
+      "header": [
+        "/learning-sglang/voxt/ch/setup-guide/"
+      ],
+      "prev": "/learning-sglang/voxt/ch/setup-guide/?step=last",
+      "next": null
+    },
+    {
+      "shared": "ch/02-attention/",
+      "counter": "14 / 14"
+    },
+    {
+      "shared": "omni/ch/02-spg-topology/",
+      "counter": "09 / 09"
+    },
+    {
+      "shared": "ml-sys/ch/02-inference-memory-budget/",
+      "counter": "06 / 06"
+    }
+  ],
+  "phoneRows": [
+    {
+      "lang": "en",
+      "width": 360,
+      "slug": "meeting-detection",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 1321.7,
+      "counterBottom": 1321.7,
+      "baselineControlsBottom": 1321.7,
+      "baselineCounterBottom": 1321.7,
+      "buttonsHeight": 40,
+      "firstRowWidth": 336,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 111.34,
+          "l": 236.66,
+          "r": 348,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "slug": "settings-page",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1128.02,
+      "counterBottom": 1128.02,
+      "baselineControlsBottom": 1128.02,
+      "baselineCounterBottom": 1128.02,
+      "buttonsHeight": 40,
+      "firstRowWidth": 336,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 158.53,
+          "l": 189.47,
+          "r": 348,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "slug": "settings-page",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 792.41,
+      "counterBottom": 792.41,
+      "baselineControlsBottom": 792.41,
+      "baselineCounterBottom": 792.41,
+      "buttonsHeight": 40,
+      "firstRowWidth": 336,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 111.34,
+          "l": 236.66,
+          "r": 348,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": false,
+      "fitsViewport": true
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "slug": "helper-supervisor",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1290.09,
+      "counterBottom": 1290.09,
+      "baselineControlsBottom": 1290.09,
+      "baselineCounterBottom": 1290.09,
+      "buttonsHeight": 40,
+      "firstRowWidth": 336,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 158.53,
+          "l": 189.47,
+          "r": 348,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "slug": "helper-supervisor",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 1290.09,
+      "counterBottom": 1290.09,
+      "baselineControlsBottom": 1290.09,
+      "baselineCounterBottom": 1290.09,
+      "buttonsHeight": 40,
+      "firstRowWidth": 336,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 111.34,
+          "l": 236.66,
+          "r": 348,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "slug": "release-pipeline",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1107.61,
+      "counterBottom": 1107.61,
+      "baselineControlsBottom": 1107.61,
+      "baselineCounterBottom": 1107.61,
+      "buttonsHeight": 40,
+      "firstRowWidth": 336,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 158.53,
+          "l": 189.47,
+          "r": 348,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "slug": "meeting-detection",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 1401.7,
+      "counterBottom": 1401.7,
+      "baselineControlsBottom": 1401.7,
+      "baselineCounterBottom": 1401.7,
+      "buttonsHeight": 40,
+      "firstRowWidth": 366,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 141.34,
+          "l": 236.66,
+          "r": 378,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "slug": "settings-page",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1190.02,
+      "counterBottom": 1190.02,
+      "baselineControlsBottom": 1190.02,
+      "baselineCounterBottom": 1190.02,
+      "buttonsHeight": 40,
+      "firstRowWidth": 366,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 188.53,
+          "l": 189.47,
+          "r": 378,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "slug": "settings-page",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 819.19,
+      "counterBottom": 819.19,
+      "baselineControlsBottom": 819.19,
+      "baselineCounterBottom": 819.19,
+      "buttonsHeight": 40,
+      "firstRowWidth": 366,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 141.34,
+          "l": 236.66,
+          "r": 378,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": false,
+      "fitsViewport": true
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "slug": "helper-supervisor",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1329.7,
+      "counterBottom": 1329.7,
+      "baselineControlsBottom": 1329.7,
+      "baselineCounterBottom": 1329.7,
+      "buttonsHeight": 40,
+      "firstRowWidth": 366,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 188.53,
+          "l": 189.47,
+          "r": 378,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "slug": "helper-supervisor",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 1329.7,
+      "counterBottom": 1329.7,
+      "baselineControlsBottom": 1329.7,
+      "baselineCounterBottom": 1329.7,
+      "buttonsHeight": 40,
+      "firstRowWidth": 366,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 141.34,
+          "l": 236.66,
+          "r": 378,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "slug": "release-pipeline",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1163.61,
+      "counterBottom": 1163.61,
+      "baselineControlsBottom": 1163.61,
+      "baselineCounterBottom": 1163.61,
+      "buttonsHeight": 40,
+      "firstRowWidth": 366,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 188.53,
+          "l": 189.47,
+          "r": 378,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "slug": "meeting-detection",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 1484.39,
+      "counterBottom": 1484.39,
+      "baselineControlsBottom": 1484.39,
+      "baselineCounterBottom": 1484.39,
+      "buttonsHeight": 40,
+      "firstRowWidth": 406,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 181.34,
+          "l": 236.66,
+          "r": 418,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "slug": "settings-page",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1248.7,
+      "counterBottom": 1248.7,
+      "baselineControlsBottom": 1248.7,
+      "baselineCounterBottom": 1248.7,
+      "buttonsHeight": 40,
+      "firstRowWidth": 406,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 228.53,
+          "l": 189.47,
+          "r": 418,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "slug": "settings-page",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 835.83,
+      "counterBottom": 835.83,
+      "baselineControlsBottom": 835.83,
+      "baselineCounterBottom": 835.83,
+      "buttonsHeight": 40,
+      "firstRowWidth": 406,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 181.34,
+          "l": 236.66,
+          "r": 418,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": false,
+      "fitsViewport": true
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "slug": "helper-supervisor",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1401.72,
+      "counterBottom": 1401.72,
+      "baselineControlsBottom": 1401.72,
+      "baselineCounterBottom": 1401.72,
+      "buttonsHeight": 40,
+      "firstRowWidth": 406,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 228.53,
+          "l": 189.47,
+          "r": 418,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "slug": "helper-supervisor",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 1401.72,
+      "counterBottom": 1401.72,
+      "baselineControlsBottom": 1401.72,
+      "baselineCounterBottom": 1401.72,
+      "buttonsHeight": 40,
+      "firstRowWidth": 406,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 181.34,
+          "l": 236.66,
+          "r": 418,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "slug": "release-pipeline",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1216.2,
+      "counterBottom": 1216.2,
+      "baselineControlsBottom": 1216.2,
+      "baselineCounterBottom": 1216.2,
+      "buttonsHeight": 40,
+      "firstRowWidth": 406,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 228.53,
+          "l": 189.47,
+          "r": 418,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "slug": "meeting-detection",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 1297.72,
+      "counterBottom": 1297.72,
+      "baselineControlsBottom": 1297.72,
+      "baselineCounterBottom": 1297.72,
+      "buttonsHeight": 40,
+      "firstRowWidth": 336,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 122.3,
+          "l": 225.7,
+          "r": 348,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "slug": "settings-page",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1104.03,
+      "counterBottom": 1104.03,
+      "baselineControlsBottom": 1104.03,
+      "baselineCounterBottom": 1104.03,
+      "buttonsHeight": 40,
+      "firstRowWidth": 336,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 169.48,
+          "l": 178.52,
+          "r": 348,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "slug": "settings-page",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 792.41,
+      "counterBottom": 792.41,
+      "baselineControlsBottom": 792.41,
+      "baselineCounterBottom": 792.41,
+      "buttonsHeight": 40,
+      "firstRowWidth": 336,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 122.3,
+          "l": 225.7,
+          "r": 348,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": false,
+      "fitsViewport": true
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "slug": "helper-supervisor",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1211.64,
+      "counterBottom": 1211.64,
+      "baselineControlsBottom": 1211.64,
+      "baselineCounterBottom": 1211.64,
+      "buttonsHeight": 40,
+      "firstRowWidth": 336,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 169.48,
+          "l": 178.52,
+          "r": 348,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "slug": "helper-supervisor",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 1211.64,
+      "counterBottom": 1211.64,
+      "baselineControlsBottom": 1211.64,
+      "baselineCounterBottom": 1211.64,
+      "buttonsHeight": 40,
+      "firstRowWidth": 336,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 122.3,
+          "l": 225.7,
+          "r": 348,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "slug": "release-pipeline",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1061.55,
+      "counterBottom": 1061.55,
+      "baselineControlsBottom": 1061.55,
+      "baselineCounterBottom": 1061.55,
+      "buttonsHeight": 40,
+      "firstRowWidth": 336,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 169.48,
+          "l": 178.52,
+          "r": 348,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "slug": "meeting-detection",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 1377.72,
+      "counterBottom": 1377.72,
+      "baselineControlsBottom": 1377.72,
+      "baselineCounterBottom": 1377.72,
+      "buttonsHeight": 40,
+      "firstRowWidth": 366,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 152.3,
+          "l": 225.7,
+          "r": 378,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "slug": "settings-page",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1166.03,
+      "counterBottom": 1166.03,
+      "baselineControlsBottom": 1166.03,
+      "baselineCounterBottom": 1166.03,
+      "buttonsHeight": 40,
+      "firstRowWidth": 366,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 199.48,
+          "l": 178.52,
+          "r": 378,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "slug": "settings-page",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 795.2,
+      "counterBottom": 795.2,
+      "baselineControlsBottom": 795.2,
+      "baselineCounterBottom": 795.2,
+      "buttonsHeight": 40,
+      "firstRowWidth": 366,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 152.3,
+          "l": 225.7,
+          "r": 378,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": false,
+      "fitsViewport": true
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "slug": "helper-supervisor",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1283.64,
+      "counterBottom": 1283.64,
+      "baselineControlsBottom": 1283.64,
+      "baselineCounterBottom": 1283.64,
+      "buttonsHeight": 40,
+      "firstRowWidth": 366,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 199.48,
+          "l": 178.52,
+          "r": 378,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "slug": "helper-supervisor",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 1283.64,
+      "counterBottom": 1283.64,
+      "baselineControlsBottom": 1283.64,
+      "baselineCounterBottom": 1283.64,
+      "buttonsHeight": 40,
+      "firstRowWidth": 366,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 152.3,
+          "l": 225.7,
+          "r": 378,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "slug": "release-pipeline",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1117.55,
+      "counterBottom": 1117.55,
+      "baselineControlsBottom": 1117.55,
+      "baselineCounterBottom": 1117.55,
+      "buttonsHeight": 40,
+      "firstRowWidth": 366,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 199.48,
+          "l": 178.52,
+          "r": 378,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "slug": "meeting-detection",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 1462.31,
+      "counterBottom": 1462.31,
+      "baselineControlsBottom": 1462.31,
+      "baselineCounterBottom": 1462.31,
+      "buttonsHeight": 40,
+      "firstRowWidth": 406,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 192.3,
+          "l": 225.7,
+          "r": 418,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "slug": "settings-page",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1248.7,
+      "counterBottom": 1248.7,
+      "baselineControlsBottom": 1248.7,
+      "baselineCounterBottom": 1248.7,
+      "buttonsHeight": 40,
+      "firstRowWidth": 406,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 239.48,
+          "l": 178.52,
+          "r": 418,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "slug": "settings-page",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 835.83,
+      "counterBottom": 835.83,
+      "baselineControlsBottom": 835.83,
+      "baselineCounterBottom": 835.83,
+      "buttonsHeight": 40,
+      "firstRowWidth": 406,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 192.3,
+          "l": 225.7,
+          "r": 418,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": false,
+      "fitsViewport": true
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "slug": "helper-supervisor",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1379.64,
+      "counterBottom": 1379.64,
+      "baselineControlsBottom": 1379.64,
+      "baselineCounterBottom": 1379.64,
+      "buttonsHeight": 40,
+      "firstRowWidth": 406,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 239.48,
+          "l": 178.52,
+          "r": 418,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "slug": "helper-supervisor",
+      "step": "last",
+      "vh": 844,
+      "controlsBottom": 1379.64,
+      "counterBottom": 1379.64,
+      "baselineControlsBottom": 1379.64,
+      "baselineCounterBottom": 1379.64,
+      "buttonsHeight": 40,
+      "firstRowWidth": 406,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 192.3,
+          "l": 225.7,
+          "r": 418,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "slug": "release-pipeline",
+      "step": "first",
+      "vh": 844,
+      "controlsBottom": 1192.22,
+      "counterBottom": 1192.22,
+      "baselineControlsBottom": 1192.22,
+      "baselineCounterBottom": 1192.22,
+      "buttonsHeight": 40,
+      "firstRowWidth": 406,
+      "rowGap": "7.2px",
+      "chapterLinks": [
+        {
+          "w": 239.48,
+          "l": 178.52,
+          "r": 418,
+          "h": 40
+        }
+      ],
+      "preExistingOverflow": true,
+      "fitsViewport": false
+    }
+  ],
+  "fails": []
+}

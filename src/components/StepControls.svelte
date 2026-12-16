@@ -175,8 +175,8 @@
     .caption span { max-width: 100%; overflow-wrap: anywhere; }
     .row { flex-wrap: wrap; gap: 0.6rem 0.75rem; }
     .buttons { flex: 1 1 100%; min-width: 0; margin-right: 0; flex-wrap: wrap; }
-    .chapter { flex: 0 1 auto; min-width: 0; }
-    .chapter span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chapter { flex: 1 1 0; min-width: 0; padding: 0 0.6rem; font-size: 0.82rem; }
+    .chapter span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .progress { flex: 1 1 0; min-width: 0; gap: 3px; }
     .seg { flex: 1 1 26px; width: auto; min-width: 3px; max-width: 26px; height: 8px; }
     .icon { flex: 0 0 40px; }
