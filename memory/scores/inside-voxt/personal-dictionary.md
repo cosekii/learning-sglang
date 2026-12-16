@@ -1,5 +1,22 @@
 # 第 8 章评分卡 · Your small dictionary（你的小词典）
 
+## 2026-12-16 作者修复材料 · Voxt-199（Step 5 system／user 角色、30 条边界、排序、字节账与术语表用途）
+
+**范围：** 只改 Step 5 的舞台、caption、ARIA、双语 deep、MDX 出处、transcript 与定向审计；不改其他步、其他书或 `.bot/memory/`。Voxt-199 保持开放，待协调复审。
+
+- **修的洞：** 旧 Step 5 分清了小词典放 system、大词典放 user，也给了 60 行／2,000 字节终止例，但没有讲清 system 与 user 各放什么、30 条边界的代入、两种排序、以及术语表在清理里到底做什么。现在桌面左上框标 `system · fixed rules, same every dictation`，列出 `- MOSS-Transcribe`、`- Priya (heard as: Preeya)` 和「cleanup reads it: write these terms exactly, even when the recognizer heard them differently」；其下 `user · this dictation’s text` 放 `call Priya.`，并写明 `Order: store A→Z (term, id), not newest first`。左下代入面板写 `n = 30 distinct → all 30 candidates`、`n = 31 distinct → only named candidates`，再用「文字先提 Priya、后提 MOSS-Transcribe，术语表仍先列 MOSS-Transcribe 再列 Priya」演出存储顺序不按提到先后。
+- **大词典与术语表用途：** 右框 system 写固定通用规则（write `<glossary>` terms exactly; never output the block）；A 例保留 `<glossary>` 块、别名 `heard as: Preeya` 与输入，B 例 `call Sam.` 无候选无块；底部写明清理模板句、60 行／2,000 UTF-8 字节（行字节 + 换行）与构造例 `900 留 · 900+1+900=1,801 留 · 1,801+1+900=2,702 > 2,000 停`，并写明术语表只影响清理输出、从不发给语音模型或本地替换、不强迫模型。手机用紧凑行保留同样的事实：system 固定规则两行词条、user 这行文字、store 顺序、`n = 30／31`、A／B 例与两行字节账。
+- **动画（R6）：** 三相同一对象变化：phase 0 A 例候选为 `—`、user 消息只有 `call Priya.` 与「还没有术语表行」；phase 1 只把候选改成 `Priya`；phase 2 只让 user 消息出现 `<glossary>`、`- Priya (heard as: Preeya)`、`</glossary> call Priya.`。桌面 `.motion-focus` 三相依次只框组装框、候选行、user 消息框；手机同一 line 框先框 A 候选、再框 user 消息框。
+- **双语 deep 与出处：** 新增「System 和 user 的角色，以及清理怎么用术语表」与「30 条边界和排序的代入例」两节；按 `compose.go:1-25`、`253-258`、`366-377`、`411-416`、`523-543`、`576-582`、`585-599`、`run_transcribe.go:110-120`、`templates/en|zh-Hans/glossary.txt`、`templates/en/glossary-user.txt`、`sqlitestore/dictionary.go:95` 写清角色、匹配归一化（去空格／连字符／下划线再小写）、候选保持存储顺序、`size += len(line)+1` 的字节检查与 `heard as` 行格式。MDX 双语出处同步。
+- **定向审计（`.bot/out/voxt199-audit.mjs`，`.bot/out/voxt199-audit/report.json`）：** **408 checks、0 failures**，覆盖 en／zh × 桌面 1440×900、手机 360／390／430 × direct `?step=5`／前一步 `ArrowRight`（16 入口 × 三相 = **48 states**）与 **8** 组 deep drawer。每相核对 `.counter`（`05 / 11`）、`data-animation-step`／`data-animation-phase`／`data-animation-final-phase`、caption、ARIA 的角色／30→31／排序／字节／模板句、candidate 与 block 属性、R6 跨相仅候选变化再仅 user 块变化、focus 环不穿文字且桌面三相互异、无文字重叠／出界／面板溢出、最低可见 SVG 字 **10.391 CSS px**、手机 controls 最大底边 **832.5 ≤ 844**；drawer 核对打开、焦点进入、page 与 `.deep-body` 横溢 ≤1、公式／表格横溢、角色与边界小节文字、Escape 关闭并还焦点。代表图 `.bot/out/voxt199-audit/en-desktop-direct-s5-p2.png`、`zh-phone-390-direct-s5-p2.png`、`en-desktop-1440-deep.png`；本模型无图像输入，PNG 未目检或声称视觉通过。
+- **硬门（dev 4831，BOOK=voxt ONLY=8）：** `npm run build` **137 页**；transcript 双跑同 md5 `218d46f66500b7c09f69b1868c109719`、11 步 0 flag；readability 11 步 0 mechanical problem；`BOOK=voxt deep-check 8` ok（11 steps）；`zh-check` all clear；英中本章 `mobile` 三宽 no layout breaks，Step 5 中文逐步字号门通过；`git diff --check` 干净；dev server 轮末关闭。
+
+| 步 | R1 小学生复述（作者自检） | 易读分 R1–R6 | 原十二项 | 内容洞 | 最差两条 |
+|---|---|---|---|---|---|
+| 5 | 清理照着术语表把词写对；小词典全放 system，大词典只把点到的词条按存储顺序放在 user 开头，最多 60 行、2,000 字节。 | 12/12（作者自检） | 23/24（#4 记 1） | 0（作者自检） | #4 PNG 未目检；真实儿童冷读未跑；待协调复审 |
+
+- **边界：** 本模型无图像输入，`#4` 与 PNG 目检未运行；真实儿童／真人冷读、真实 Voxt、真实模型与辅助技术未运行。Voxt-199 保持开放待复审；同章余 **Voxt-200（行内备注 vs 整本备注）、Voxt-201（Step 9 watcher/80%/Add-Edit）、Voxt-205（details 键盘）**；下一合格 P1 为 **Voxt-200**。证据与命令记录见 `.bot/out/report.md`。
+
 ## 2026-12-16 作者修复材料 · Voxt-198（Step 4 识别原句 → 本地替换对应例与不依赖语言模型的证据）
 
 **范围：** 只改 Step 4 的舞台、caption、ARIA、双语 deep、MDX 出处、transcript 与定向审计；不重开已审的 Steps 1–3，不开始 Voxt-199。Voxt-198 保持开放，待协调复审。

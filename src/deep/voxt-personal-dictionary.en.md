@@ -214,29 +214,37 @@ Public performance evidence (kept with its PR and boundary; not part of the pinn
 
 ## Step 5 · Which message holds the glossary
 
-> **In one line:** A small dictionary puts the glossary in system; a large one puts matched terms at the start of user, before this request's input, only when the rendered glossary is not empty.
+> **In one line:** A small dictionary puts the whole glossary in system; a large one puts only the matched terms at the start of user, in store order, within 60 lines and 2,000 bytes, and cleanup reads those lines to write each term exactly as listed.
 
 ### On the stage
 
-- On desktop, the left panel holds at most 30 distinct terms: system holds general rules, `- MOSS-Transcribe` and `- Priya (heard as: Preeya)`, while user holds `call Priya.`. Both terms from Step 3 are here.
-- The glossary lists terms in the store's alphabetical order (`term COLLATE NOCASE, id`), so `MOSS-Transcribe` comes before `Priya`. That is a different sort from the speech hints in Step 3, which go newest-changed first; in this example the two routes show the same two terms in opposite order.
-- On desktop, the right panel holds more than 30 distinct terms: system holds only generic rules. Each example has a labelled compose box (the input and its candidates) and a separate labelled user message box (the rendered glossary when it is non-empty, plus the request input).
-- Example A names a term: its compose box lists `Priya` as a candidate, then its user message box opens with `<glossary>` and contains `call Priya.`.
-- Example B uses the input `call Sam.`, which names no term. Its compose box has no candidate, so its user message box is only `call Sam.`, with no `<glossary>` block.
-- On phones the panels stack. The small-dictionary panel keeps both `- MOSS-Transcribe` and `- Priya (heard as: Preeya)` with `call Priya.`; example A keeps a labelled `compose` box and a labelled `user · message` box, and example B is one compact line labelled `compose` and `user · message`.
+- On desktop, the left top panel holds at most 30 distinct enabled terms. Its system box (`system · fixed rules, same every dictation`) lists `- MOSS-Transcribe` and `- Priya (heard as: Preeya)` and says cleanup reads it to write these terms exactly, even when the recognizer heard them differently. Its user box (`user · this dictation’s text`) holds `call Priya.`.
+- The glossary lists terms in the store’s order (`term COLLATE NOCASE, id`), so `MOSS-Transcribe` comes before `Priya`. That is a different sort from the speech hints in Step 3, which go newest-changed first; in this example the two routes show the same two terms in opposite order.
+- On desktop, the right panel holds more than 30 distinct terms. Its system box holds only the generic rule: write the `<glossary>` terms exactly and never output the block. Each example has a labelled compose box (the input and its candidates) and a separate labelled user message box (the rendered glossary when it is non-empty, then the request input).
+- Example A names `Priya`: its compose box lists `Priya` as a candidate, then its user message box opens with `<glossary>`, `- Priya (heard as: Preeya)`, `</glossary>`, then `call Priya.`. Example B uses the input `call Sam.`, which names no term: its compose box has no candidate, so its user message box is only `call Sam.`, with no `<glossary>` block.
+- The lower-left worked panel substitutes the 30-term boundary: with `n = 30` distinct enabled terms, all 30 become candidates; with `n = 31`, only named terms do. It also gives an order example: if the text names `Priya` and then `MOSS-Transcribe`, the glossary still lists `MOSS-Transcribe` then `Priya`, because candidates keep store order, not mention order.
+- On phones the same facts stack in compact lines: the small-dictionary system box with `call Priya.` as the user text, the large-dictionary box with the boundary and examples A and B, and two cap lines.
 - The glossary example uses `call Priya.` because Step 4 has already replaced `Preeya` with `Priya`; the language model receives the replaced text (`session/run.go:301-312`).
-- The bottom lines state the selection rule, the caps (60 lines, 2,000 bytes) and one example: three candidate lines of 900 bytes each give 900, then 1,801, then 2,702 at the third line, so only the first two stay.
+- The bottom lines give the caps (60 lines, 2,000 UTF-8 bytes, counted as line bytes plus newline separators) and the constructed 3×900-byte example: 900 kept, 1,801 kept, then 2,702 > 2,000 stops and later lines are not taken. They also state that the glossary shapes cleanup only and is never sent to the speech model or local swap.
+
+### System and user roles, and what cleanup does with the glossary
+
+`system` is the fixed instruction layer. It carries Voxt’s role, input policy, cleanup rules, task, dictionary notes, scene, the glossary layer (or the generic `<glossary>` rule), the output contract and the Transcribe example. For the small dictionary the rendered glossary is one more system layer. For the large dictionary system carries only the generic rule, and the user message opens with a `<glossary>` block when matched terms exist.
+
+`user` holds this dictation’s text: after Step 4’s alias replacement, the request input is `call Priya.`, placed inside the user message, followed by no history in this example. The final message order is system, then history, then user (`compose.go:253-258`). Voxt keeps dictated text out of system so speech cannot pose as rules, and so the system prompt stays unchanged across dictations for the provider’s prompt cache (`compose.go:20-25`). For the same reason the glossary that depends on the text goes in user when the dictionary is large.
+
+Cleanup reads the glossary to spell terms. The system template for a small dictionary says: “Glossary: write these terms exactly as below, also when the recognizer heard them differently.” (`templates/en/glossary.txt`; Chinese template at `templates/zh-Hans/glossary.txt`). For a large dictionary the system template says the user message may open with a `<glossary>` block of the terms the text mentions; write those terms exactly as listed, even when the recognizer heard them differently, and never output the block (`templates/en/glossary-user.txt`). The `heard as:` aliases name the misspellings that map to that term. In this Transcribe request the glossary is read from enabled rows only when `Dictionary.Enabled && Dictionary.Glossary` (`run_transcribe.go:110-120`); it never goes to the speech model or `dict.Replace`. It shapes the cleanup output only: it does not change recognition, does not force the model to comply, and when cleanup or the model is off no cleanup request is built, so the glossary is not sent at all.
 
 ### Candidates and message placement
 
 `compose.Build` de-duplicates terms, then selects candidates by the distinct-term count (`Voxt/internal/compose/compose.go:366-377`, `585-599`):
 
-| Distinct terms | Candidates | System | User |
+| Distinct enabled terms | Candidates | System | User |
 |---|---|---|---|
 | $n \le 30$ | all distinct terms in store order (`term COLLATE NOCASE, id`) | generic rules + the rendered glossary | the replaced input |
 | $n > 30$ | only terms the text names, or whose alias it names | generic rules only | <code>&lt;<wbr>glossary&gt;</code> first when it is non-empty, then the replaced input |
 
-If no term matches from a large dictionary, or no matched term's line fits the caps, the rendered glossary is empty, so user has no `<glossary>` block while system's generic instruction remains (`compose.go:411-416`, `576-582`).
+If no term matches from a large dictionary, or no matched term’s line fits the caps, the rendered glossary is empty, so user has no `<glossary>` block while system’s generic instruction remains (`compose.go:411-416`, `576-582`).
 
 ### Formula
 
@@ -259,24 +267,36 @@ $$B(G) = \sum_{g \in G}\operatorname{bytes}(g) + \max(|G| - 1, 0)$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $n$ | number of enabled terms after de-duplication | <code>distinct<wbr>Terms</code>, <code>compose.<wbr>go:<wbr>585-599</code> |
-| $C$ | candidate terms in dictionary order; a term enters when the text contains its term or any alias | this step's selection rule |
+| $n$ | number of enabled terms after trimming, dropping empty terms and case-insensitive de-duplication | <code>distinct<wbr>Terms</code>, <code>compose.<wbr>go:<wbr>585-599</code> |
+| $C$ | candidate terms in store order; when $n > 30$, a term enters when normalized text contains its term or any alias | this step’s selection rule |
 | $G$ | the consecutive prefix actually sent | <code>compose.<wbr>go:<wbr>576-580</code> |
 | $\lvert G\rvert$ | number of complete lines sent | this step |
 | $g \in G$ | one complete glossary line in $G$ | <code>- Term<wbr> (heard as:<wbr> alias)</code> |
 | $\sum_{g \in G}$ | add the byte count of every line in $G$ | this step |
-| $\operatorname{bytes}(g)$ | the line's UTF-8 byte count | Go's <code>len(<wbr>string)</code> |
+| $\operatorname{bytes}(g)$ | the line’s UTF-8 byte count, including `- `, the alias list and parentheses | Go’s <code>len(<wbr>string)</code> |
 | $\max(\lvert G\rvert-1, 0)$ | newline separators between lines, or 0 for no lines | <code>strings.<wbr>Join(<wbr>lines,<wbr> "\n")</code> |
 | $B(G)$ | line bytes plus newline separators, excluding `<glossary>` tags | <code>compose.<wbr>go:<wbr>576-582</code> |
 | 30 / 60 / 2000 | all-candidates threshold / line cap / byte cap | <code>compose.<wbr>go:<wbr>244-250</code> |
 
-The loop breaks at the first line that does not fit. It does not skip that line to seek a shorter later one, and it never truncates a line. Newlines appear only between lines, so $N$ lines have $N-1$ separators.
+The loop breaks at the first line that does not fit. It does not skip that line to seek a shorter later one, and it never truncates a line. Newlines appear only between lines, so $N$ lines have $N-1$ separators. The code accumulates `size += len(line) + 1` after each kept line and checks `size+len(line) > 2000` before the next, which is the same quantity $B(G)$ including the separator before the candidate line.
 
 The “longest prefix” here is just the first N candidate lines, kept in order. 2000 bytes is about one page of plain text; a common Chinese character usually takes 3 bytes, and some take 4, so the same cap holds fewer Chinese characters than ASCII letters.
 
+### The 30-term boundary and order, worked
+
+This constructed table substitutes the threshold and the two orders. The dictionary holds terms alphabetically in the store; the example large dictionary includes `Priya` and `MOSS-Transcribe`.
+
+| Distinct enabled terms $n$ | Replaced text | Candidates $C$ | What changes |
+|---|---|---|---|
+| 30 | `call Priya.` | all 30 terms, store order (`MOSS-Transcribe` before `Priya`) | text does not filter the list |
+| 31 | `call Priya about MOSS-Transcribe.` | `MOSS-Transcribe`, `Priya` | only the two named terms; still store order even though `Priya` is mentioned first |
+| 31 | `call Sam.` | none | no `<glossary>` block in user; generic rule stays in system |
+
+The comparison uses `Glossary`’s normalization: remove spaces, hyphens and underscores, then lowercase; a term matches when normalized `Instruction + "\n" + Text + "\n" + Typed` contains its normalized term or any alias (`compose.go:366`, `523-543`). For a Transcribe request `Text` is the replaced dictation, so the replacement rules from Step 4 already ran. The candidate slice keeps the order returned by the store (`ORDER BY term COLLATE NOCASE, id`, `sqlitestore/dictionary.go:95`); the loop over `all` filters matches in that order, so mention order never reorders lines. After selection, both cases still pass through the 60-line and 2,000-byte cap: a small dictionary with very long lines can stop before it writes all 30.
+
 ### The 900-byte example on the stage
 
-The stage's bottom line uses this constructed example, with three candidate lines of 900 bytes each:
+The stage’s bottom line uses this constructed example, with three candidate lines of 900 bytes each:
 
 | Candidate | Output bytes if added | Result |
 |---|---|---|
@@ -288,11 +308,11 @@ So $G$ contains only the first two complete lines. If line 61 crosses the line c
 
 ### What the cache can promise
 
-For a small dictionary, the glossary lives in system, and system does not vary with this dictation's text. With other settings unchanged, the provider **may** reuse the prompt cache for that unchanged prefix; the tests prove only that the system string is independent of the input (`compose_test.go:574-577`, `595-630`). In plain terms, the model service may already hold that unchanged opening text and skip re-reading it, which could save time and tokens; nothing here promises it.
+For a small dictionary, the glossary lives in system, and system does not vary with this dictation’s text. With other settings unchanged, the provider **may** reuse the prompt cache for that unchanged prefix; the tests prove only that the system string is independent of the input (`compose_test.go:574-577`, `595-630`). In plain terms, the model service may already hold that unchanged opening text and skip re-reading it, which could save time and tokens; nothing here promises it.
 
 ### Boundary
 
-The glossary only shapes the language model's output; it does not change recognition and does not force the model to comply. With the glossary switch off, `glossary()` returns empty (`run_transcribe.go:110-112`).
+The glossary only shapes the language model’s output; it does not change recognition and does not force the model to comply. With the glossary switch off, `glossary()` returns empty (`run_transcribe.go:110-112`); with cleanup off or the model unavailable, no cleanup request is built and no glossary is sent.
 
 ### Next
 

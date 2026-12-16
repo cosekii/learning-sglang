@@ -213,27 +213,35 @@ $$
 
 ## 第 5 步 · 术语表放在哪条消息里
 
-> **一句话：** 小词典把术语表放在 system；大词典把匹配到的词条放在 user 开头，然后才是这次请求的输入，前提是渲染出的术语表非空。
+> **一句话：** 小词典把整份术语表放进 system；大词典只把匹配到的词条按存储顺序放在 user 开头，同时受 60 行和 2,000 字节限制；清理读取这些行，把每个术语按上面的写法写对。
 
 ### 图上是什么
 
-- 桌面上，左面板是不超过 30 个不同词条：system 里有通用规则、`- MOSS-Transcribe` 和 `- Priya (heard as: Preeya)`，user 里是 `call Priya.`。第 3 步的两个词条都在。
-- 术语表按存储的字母序排列（`term COLLATE NOCASE, id`），所以 `MOSS-Transcribe` 排在 `Priya` 前面。这和上一步的语音提示是两种排法：提示按 `UpdatedAt` 最近改的在前。本例里两条路线用的是同两个词条，顺序正好相反。
-- 桌面上，右面板是超过 30 个不同词条：system 只有通用规则。每个例子各有一个标好的「组装」框（输入和候选）和一个单独的「user · 消息」框（渲染出的术语表非空时放术语表，再放请求输入）。
-- 例 A 点名词条：它的组装框列出候选 `Priya`，随后它的 user 消息框先放 `<glossary>`，再写 `call Priya.`。
-- 例 B 的输入是 `call Sam.`，它没点名词条。组装框没有候选，user 消息框就只有 `call Sam.`，也没有 `<glossary>` 块。
-- 手机上两块面板上下叠放。小词典面板仍写出 `- MOSS-Transcribe` 和 `- Priya (heard as: Preeya)`，并保留 `call Priya.`；例 A 保留标好的「组装」框和「user · 消息」框，例 B 用一行紧凑写出 `组装` 和 `user · 消息`。
+- 桌面上，左上方面板是不超过 30 个不同的启用词条。system 框（`system · 固定规则，每次听写都一样`）列出 `- MOSS-Transcribe` 和 `- Priya (heard as: Preeya)`，并说明清理读取它，把这些术语按原样写出，即使识别器听成了别的写法。user 框（`user · 这次听写的文字`）里是 `call Priya.`。
+- 术语表按存储顺序排列（`term COLLATE NOCASE, id`），所以 `MOSS-Transcribe` 排在 `Priya` 前面。这和上一步的语音提示是两种排法：提示按 `UpdatedAt` 最近改的在前。本例里两条路线用的是同两个词条，顺序正好相反。
+- 桌面上，右面板是超过 30 个不同词条。system 框只有通用规则：把 `<glossary>` 里的术语按原样写出，不要输出这个块。每个例子各有一个标好的「组装」框（输入和候选）和一个单独的「user · 消息」框（渲染出的术语表非空时先放术语表，再放请求输入）。
+- 例 A 点到 `Priya`：组装框列出候选 `Priya`，user 消息框依次放 `<glossary>`、`- Priya (heard as: Preeya)`、`</glossary>`，再写 `call Priya.`。例 B 的输入是 `call Sam.`，没点到词条：组装框没有候选，user 消息框只有 `call Sam.`，也没有 `<glossary>` 块。
+- 左下方的代入面板把 30 条边界算出来：`n = 30` 个不同启用词条时，全部 30 个成为候选；`n = 31` 时只有点到的词条成为候选。它还给出排序例：如果文字先提到 `Priya`、再提到 `MOSS-Transcribe`，术语表仍先列 `MOSS-Transcribe`，再列 `Priya`，因为候选保持存储顺序，不按提到先后。
+- 手机上同样的内容压成紧凑行：小词典的 system 框和 `call Priya.` 这行 user 文字、大词典框里的边界与例 A／例 B，以及两行上限说明。
 - 有术语表的例子用 `call Priya.`，因为第 4 步已把 `Preeya` 换成 `Priya`，语言模型收到的是替换后的文字（`session/run.go:301-312`）。
-- 底部几行给出候选规则、两个上限（60 行、2,000 字节）和一个例子：3 条各 900 字节的候选行依次得到 900、1,801，第 3 行是 2,702，所以只留下前两条。
+- 底部几行给出两个上限（60 行、2,000 个 UTF-8 字节，按行字节加换行分隔计算）和一个构造例：3 条各 900 字节的候选行依次得到 900、1,801 留下，第 3 行是 2,702 > 2,000 停止，后面的行不再取。它们还说明术语表只影响清理，从不去语音模型或本地替换。
+
+### system 和 user 的角色，以及清理怎么用术语表
+
+`system` 是固定规则层：放 Voxt 的角色、输入说明、清理规则、任务、词典备注、场景、术语表层（或通用的 `<glossary>` 规则）、输出约定和听写清理示例。小词典把渲染后的术语表作为 system 的一层；大词典的 system 只留通用规则，匹配到词条时 user 消息才以 `<glossary>` 块开头。
+
+`user` 放这次听写的文字：经过第 4 步的别名替换后，请求输入是 `call Priya.`，放在 user 消息里；本例没有 history。最终消息顺序是 system、history、user（`compose.go:253-258`）。Voxt 不把听写文字放进 system，一是说话内容不能假装成规则，二是同一设置下 system 提示不变，provider 的 prompt 缓存可以复用（`compose.go:20-25`）。同理，随文字变化的术语表在大词典时必须放在 user。
+
+清理读取术语表来写对术语的拼法。小词典的 system 模板写：「术语表：下面的词按这里的写法输出，即使语音识别听成了别的写法。」（`templates/zh-Hans/glossary.txt`，英文版在 `templates/en/glossary.txt`）。大词典的 system 模板说：user 消息可能以 `<glossary>` 块开头，里面是文字点到、词典里的词条；把这些词条按列出的写法输出，即使识别器听成了别的写法，且永远不要输出这个块（`templates/en/glossary-user.txt`）。`heard as:` 后面的别名说明哪些听错写法对应这个词条。这次听写请求只在 `Dictionary.Enabled && Dictionary.Glossary` 时从启用的词条读术语表（`run_transcribe.go:110-120`）；它从不去语音模型或 `dict.Replace`。它只影响清理输出：不改识别结果，不强迫模型照做；清理关掉或模型不可用时根本不会组装清理请求，术语表也不会发送。
 
 ### 候选和发送位置
 
-`compose.Build` 先忽略大小写去重，再按不同词条数选择候选（`Voxt/internal/compose/compose.go:366-377`、`585-599`）：
+`compose.Build` 先去重，再按不同词条数选择候选（`Voxt/internal/compose/compose.go:366-377`、`585-599`）：
 
-| 不同词条数 | 候选 | system | user |
+| 不同启用词条数 | 候选 | system | user |
 |---|---|---|---|
 | $n \le 30$ | 全部不同词条，保持存储顺序（`term COLLATE NOCASE, id`） | 通用规则 + 渲染后的术语表 | 替换后的输入 |
-| $n > 30$ | 只挑替换后的文字点到词条本身或它的任一别名的那些词条 | 只有通用规则 | 渲染出的术语表非空时，先放 `<glossary>`，再放替换后的输入 |
+| $n > 30$ | 只挑文字点到词条本身或它的任一别名的那些词条 | 只有通用规则 | 渲染出的术语表非空时，先放 `<glossary>`，再放替换后的输入 |
 
 大词典没有匹配，或匹配到的词条没有一行放得下时，渲染出的术语表为空，user 开头就没有 `<glossary>` 块，system 的通用规则仍在（`compose.go:411-416`、`576-582`）。
 
@@ -252,20 +260,32 @@ $$B(G) = \sum_{g \in G}\operatorname{bytes}(g) + \max(|G| - 1, 0)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $n$ | 去重后的启用词条数 | <code>distinct<wbr>Terms</code>，<code>compose.<wbr>go:<wbr>585-599</code> |
-| $C$ | 按词典顺序排好的候选词条；文字含某词条本身或任一别名，该词条才成为候选 | 本步的选择规则 |
+| $n$ | 去掉首尾空白、去掉空词条、忽略大小写去重后的启用词条数 | <code>distinct<wbr>Terms</code>，<code>compose.<wbr>go:<wbr>585-599</code> |
+| $C$ | 按存储顺序排好的候选词条；$n > 30$ 时，规范化文字含某词条本身或任一别名，该词条才成为候选 | 本步的选择规则 |
 | $G$ | 实际发送的连续前缀 | <code>compose.<wbr>go:<wbr>576-580</code> |
 | $\lvert G\rvert$ | 发送的完整行数 | 本步 |
 | $g \in G$ | $G$ 中的一条完整术语表行 | <code>- Term<wbr> (heard as:<wbr> alias)</code> |
 | $\sum_{g \in G}$ | 把 $G$ 中每一行的字节数加起来 | 本步 |
-| $\operatorname{bytes}(g)$ | 这一行的 UTF-8 字节数 | Go 的 <code>len(<wbr>string)</code> |
+| $\operatorname{bytes}(g)$ | 这一行的 UTF-8 字节数，包含 `- `、别名列表和括号 | Go 的 <code>len(<wbr>string)</code> |
 | $\max(\lvert G\rvert-1, 0)$ | 行与行之间的换行数；没有行时为 0 | <code>strings.<wbr>Join(<wbr>lines,<wbr> "\n")</code> |
 | $B(G)$ | 行内容和换行分隔的字节数，不含 `<glossary>` 标签 | <code>compose.<wbr>go:<wbr>576-582</code> |
 | 30 / 60 / 2000 | 整份候选阈值 / 行数上限 / 字节上限 | <code>compose.<wbr>go:<wbr>244-250</code> |
 
-循环遇到首个放不下的行就 `break`。它不跳过该行去找更短的行，也不把任何一行截成两半。只有相邻两行之间才有换行，所以 $N$ 行有 $N-1$ 个换行。
+循环遇到首个放不下的行就 `break`。它不跳过该行去找更短的行，也不把任何一行截成两半。只有相邻两行之间才有换行，所以 $N$ 行有 $N-1$ 个换行。代码每留下一行就累加 `size += len(line) + 1`，下一行前检查 `size+len(line) > 2000`，两种写法算的是同一个 $B(G)$（包含候选行前的分隔换行）。
 
 这里说的「最长前缀」就是按顺序保留下来的前 N 行。2000 字节大约是一页普通文字；常见汉字通常占 3 字节，也有汉字占 4 字节，所以同样的上限装得下的汉字比 ASCII 字母少。
+
+### 30 条边界和排序的代入例
+
+下面的构造表把阈值和两种顺序代进去。词典按存储顺序放词条；例子里的大词典包含 `Priya` 和 `MOSS-Transcribe`。
+
+| 不同启用词条数 $n$ | 替换后的文字 | 候选 $C$ | 变化 |
+|---|---|---|---|
+| 30 | `call Priya.` | 全部 30 个词条，存储顺序（`MOSS-Transcribe` 排在 `Priya` 前） | 文字不筛选列表 |
+| 31 | `call Priya about MOSS-Transcribe.` | `MOSS-Transcribe`、`Priya` | 只留点到的两个；虽然先提到 `Priya`，仍保持存储顺序 |
+| 31 | `call Sam.` | 无 | user 里没有 `<glossary>` 块；system 的通用规则还在 |
+
+匹配用的是 `Glossary` 的归一化规则：去掉空格、连字符和下划线，再转小写；规范化后的 `Instruction + "\n" + Text + "\n" + Typed` 含某词条的规范化词条或任一别名，该词条就匹配（`compose.go:366`、`523-543`）。听写请求的 `Text` 是替换后的识别文字，所以第 4 步的替换已经跑过。候选切片保持存储返回的顺序（`ORDER BY term COLLATE NOCASE, id`，`sqlitestore/dictionary.go:95`）；循环按这个顺序筛选匹配，所以提到先后不会重排行。选完后两种情况都还要过 60 行和 2,000 字节上限：小词典如果每行很长，也可能在写满 30 条前就停。
 
 ### 舞台上的 900 字节例
 
@@ -285,7 +305,7 @@ $$B(G) = \sum_{g \in G}\operatorname{bytes}(g) + \max(|G| - 1, 0)$$
 
 ### 边界
 
-术语表只影响语言模型的输出；它不改识别结果，也不保证模型一定照做。术语表开关关掉时，`glossary()` 返回空（`run_transcribe.go:110-112`）。
+术语表只影响语言模型的输出；它不改识别结果，也不保证模型一定照做。术语表开关关掉时，`glossary()` 返回空（`run_transcribe.go:110-112`）；清理关掉或模型不可用时不会组装清理请求，术语表也不会发送。
 
 ### 接下来
 
