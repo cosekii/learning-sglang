@@ -7,7 +7,7 @@ const NEGATIVE = process.env.NEGATIVE === '1';
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 3);
-const FINAL_PHASE = STEP === 3 ? 3 : 4;
+const FINAL_PHASE = STEP === 1 ? 8 : STEP === 3 ? 3 : 4;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -97,7 +97,11 @@ const stateExpression = `(() => {
 })()`;
 new Function(stateExpression);
 
-const expectedGenerationState = (index, phase) => phase < index + 1 ? 'waiting' : phase === index + 1 ? 'current' : 'complete';
+const GENERATION_PHASES = [{ start: 1, end: 2 }, { start: 3, end: 4 }, { start: 5, end: 7 }];
+const expectedGenerationState = (index, phase) => {
+  const { start, end } = GENERATION_PHASES[index];
+  return phase < start ? 'waiting' : phase <= end ? 'current' : 'complete';
+};
 
 async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
   const scope = `${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
@@ -143,31 +147,76 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (STEP === 1) {
         if (mechState('equation') !== (state.phase === 0 ? 'current' : 'complete')) fail(scope, `phase ${state.phase} equation state`);
         if (mechState('next-preview') !== (state.phase === FINAL_PHASE ? 'current' : 'waiting')) fail(scope, `phase ${state.phase} preview state`);
+        const expectedGenerationValues = {
+          ampere: 'A0=2 B0=3 C0=4;D0=10;A=registers;B=registers;C,D=registers',
+          hopper: 'A0=2 B0=3 C0=4;D0=10;A=registers|SMEM;B=SMEM;C,D=registers',
+          blackwell: 'A0=2 B0=3 C0=4;D0=10;A=SMEM;B=SMEM;C,D=TMEM',
+        };
+        const expectedInputValues = {
+          ampere: 'A0=2 B0=3 C0=4;from=A,B,C: registers;to=mma.sync',
+          hopper: 'A0=2 B0=3 C0=4;from=A: registers or SMEM;to=wgmma.mma_async',
+          blackwell: 'A0=2 B0=3 C0=4;from=A,B: SMEM;to=tcgen05.mma',
+        };
         for (const [index, id] of ['ampere', 'hopper', 'blackwell'].entries()) {
+          const { start, end } = GENERATION_PHASES[index];
           const generation = state.mechanism.find((m) => m.kind === 'generation' && m.id === id);
           const expected = expectedGenerationState(index, state.phase);
           if (generation?.state !== expected) fail(scope, `phase ${state.phase} ${id}=${generation?.state}, expected ${expected}`);
-          const expectedValues = { ampere: 'A,B,C,D=registers', hopper: 'A=registers|SMEM;B=SMEM;C,D=registers', blackwell: 'A,B=SMEM;C,D=TMEM' }[id];
-          if (generation?.value !== expectedValues) fail(scope, `phase ${state.phase} ${id} values=${generation?.value}`);
-          if (expected === 'waiting' && generation?.text.includes('→')) fail(scope, `phase ${state.phase} ${id} revealed its path early`);
+          if (generation?.value !== expectedGenerationValues[id]) fail(scope, `phase ${state.phase} ${id} values=${generation?.value}`);
+          if (expected === 'waiting' && generation?.text.includes('A0=')) fail(scope, `phase ${state.phase} ${id} revealed its values early`);
+          const inputs = state.mechanism.find((m) => m.kind === 'path-inputs' && m.id === `${id}-inputs`);
+          const expectedInputs = state.phase < start ? undefined : state.phase === start ? 'source' : 'instruction';
+          if (inputs?.state !== expectedInputs || (inputs && inputs.value !== expectedInputValues[id])) {
+            fail(scope, `phase ${state.phase} ${id} inputs=${JSON.stringify(inputs)}, expected ${expectedInputs}`);
+          }
+          if (state.phase === start + 1) {
+            const previous = states.find((item) => item.phase === start);
+            const before = previous?.mechanism.find((m) => m.kind === 'path-inputs' && m.id === `${id}-inputs`);
+            if (!before || !inputs || (Math.abs(before.x - inputs.x) <= 1 && Math.abs(before.y - inputs.y) <= 1)) {
+              fail(scope, `${id} input record did not move from source to instruction`);
+            }
+          }
+          const result = state.mechanism.find((m) => m.kind === 'path-result' && m.id === `${id}-D0`);
+          const expectedResult = state.phase < start + 1 ? undefined : state.phase === start + 1 ? (id === 'blackwell' ? 'tmem' : 'registers') : id === 'blackwell' && state.phase === end ? 'registers' : 'complete';
+          const expectedLocation = id === 'blackwell' && state.phase >= end ? 'registers' : id === 'blackwell' ? 'TMEM' : 'registers';
+          if (result?.state !== expectedResult || (result && result.value !== `D0=10;at=${expectedLocation}`)) {
+            fail(scope, `phase ${state.phase} ${id} result=${JSON.stringify(result)}, expected ${expectedResult} at ${expectedLocation}`);
+          }
+          if (id === 'blackwell' && state.phase === end) {
+            const previous = states.find((item) => item.phase === start + 1);
+            const before = previous?.mechanism.find((m) => m.kind === 'path-result' && m.id === `${id}-D0`);
+            if (!before || !result || (Math.abs(before.x - result.x) <= 1 && Math.abs(before.y - result.y) <= 1)) {
+              fail(scope, 'Blackwell D0 did not move to the register output');
+            }
+          }
+        }
+        if (width < 600) {
+          const registerOutputs = state.visibleText.split('D0=10→registers').length - 1;
+          const tmemOutputs = state.visibleText.split('D0=10→TMEM').length - 1;
+          const expectedRegisterOutputs = Number(state.phase >= 2) + Number(state.phase >= 4) + Number(state.phase >= 7);
+          const expectedTmemOutputs = Number(state.phase >= 6 && state.phase < 7);
+          if (registerOutputs !== expectedRegisterOutputs || tmemOutputs !== expectedTmemOutputs) {
+            fail(scope, `phase ${state.phase} visible outputs registers=${registerOutputs}/${expectedRegisterOutputs} TMEM=${tmemOutputs}/${expectedTmemOutputs}`);
+          }
         }
         const currentKinds = state.mechanism.filter((m) => m.state === 'current').map((m) => m.id);
-        const expectedCurrent = ['equation', 'ampere', 'hopper', 'blackwell', 'next-preview'][state.phase];
+        const expectedCurrent = ['equation', 'ampere', 'ampere', 'hopper', 'hopper', 'blackwell', 'blackwell', 'blackwell', 'next-preview'][state.phase];
         if (currentKinds.length !== 1 || currentKinds[0] !== expectedCurrent) fail(scope, `phase ${state.phase} current=${currentKinds}, expected ${expectedCurrent}`);
         if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${state.phase} blue key missing`);
         if (state.phase === FINAL_PHASE) {
           const expectedCount = NEGATIVE ? 129 : 128;
           const preview = state.mechanism.find((m) => m.kind === 'next-preview');
           if (preview?.value !== `${expectedCount}/32=4`) fail(scope, `preview=${preview?.value}, expected ${expectedCount}/32=4`);
-          for (const required of ['D = A × B + C', 'AMPERE', 'HOPPER', 'BLACKWELL', '16 × 8', '128', '32 lanes = 32', '4']) {
+          const calculation = width === 1440 ? 'D0 = 2 × 3 + 4 = 10' : '2×3+4=10';
+          for (const required of ['D = A × B + C', 'AMPERE', 'HOPPER', 'BLACKWELL', 'A0=2', 'B0=3', 'C0=4', 'D0=10', calculation, 'tcgen05.ld', '16 × 8', '128', '32 lanes = 32', '4']) {
             if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
           }
-          const registerDefinition = width === 1440 ? (lang === 'zh' ? 'register = 每个 lane 的 | 小存储' : 'registers = each lane’s | small storage') : (lang === 'zh' ? '每个 lane 的小存储' : 'each lane’s small storage');
-          const smemDefinition = width === 1440 ? (lang === 'zh' ? 'SMEM = 芯片内 | 共享存储' : 'SMEM = shared | on-chip storage') : (lang === 'zh' ? '芯片内共享存储' : 'shared on-chip storage');
-          const tmemDefinition = width === 1440 ? (lang === 'zh' ? 'TMEM = lane + column | 存储' : 'TMEM = lane + column | storage') : (lang === 'zh' ? 'lane + column 存储' : 'lane + column storage');
-          const inputDefinition = width === 1440 ? (lang === 'zh' ? 'A、B = 输入的小块数' : 'A, B = input number blocks') : (lang === 'zh' ? 'A,B = 输入的小块数' : 'A,B = input blocks');
+          const registerDefinition = width === 1440 ? (lang === 'zh' ? '每个 lane 的小存储' : 'each lane’s small storage') : (lang === 'zh' ? 'register = lane 私有存储' : 'registers = per-lane storage');
+          const smemDefinition = lang === 'zh' ? 'SMEM = 芯片内共享存储' : 'SMEM = shared on-chip storage';
+          const tmemDefinition = lang === 'zh' ? 'TMEM = lane + column 存储' : 'TMEM = lane + column storage';
+          const inputDefinition = width === 1440 ? (lang === 'zh' ? 'A、B = 输入的小块数' : 'A, B = input number blocks') : (lang === 'zh' ? 'A,B = 输入' : 'A,B = inputs');
           const workerDefinition = lang === 'zh' ? '32 个计算单元' : '32 workers';
-          const readDirection = width === 1440 ? (lang === 'zh' ? '读取 A、B、C：register' : 'read A, B, C: registers') : (lang === 'zh' ? '读取 A、B、C：register' : 'read A,B,C: registers');
+          const readDirection = lang === 'zh' ? 'A、B、C：register' : 'A,B,C: registers';
           const motivation = lang === 'zh' ? (width === 1440 ? '结果也会算错' : '结果出错') : 'wrong result';
           if (!state.visibleText.includes(readDirection)) fail(scope, 'explicit Ampere read direction missing');
           if (!state.visibleText.includes(motivation)) fail(scope, 'wrong-element motivation missing');
@@ -321,7 +370,7 @@ async function deepEntry(lang, width, height) {
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
     const requiredDeep = STEP === 1
-      ? ['Ampere', 'Hopper', 'Blackwell', '128', '32', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+      ? ['Ampere', 'Hopper', 'Blackwell', 'A0', 'B0', 'C0', 'D0', 'tcgen05.ld', '128', '32', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
       : STEP === 2
         ? ['lane 5', '(1,2)', '(1,3)', '(9,2)', '(9,3)', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
         : ['lane 5', '(1,10)', '(9,11)', '(10,1)', 'ldmatrix.x1', 'ready: false', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];

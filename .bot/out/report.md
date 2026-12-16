@@ -1,3 +1,17 @@
+## lane k2 · 2026-12-16 · ML-206 Ch.47 Step 1：同一组数值沿三条数据路径移动
+
+- **起点与范围**：HEAD＝`f876502f`，工作树干净。接续上一轮指定的下一合格 P1，只改 Ch.47 Step 1、共享 numbers、双语 deep／MDX、定向审计、生成 transcript、评分卡和本报告。ML-207／208 不在本单元处理，其他书不改。本章最终仍为 `ready: false`，transcript roster 无改动。
+- **实际机制**：同一构造记录 `A0=2`、`B0=3`、`C0=4` 在每代都算 `D0=2×3+4=10`。Ampere 使用 registers→`mma.sync`→registers；Hopper 的 B0 来自 SMEM、A0 可来自 register 或 SMEM、C0/D0 留在 registers；Blackwell 的 A0/B0 来自 SMEM、C0/D0 放在 TMEM，再由 `tcgen05.ld` 把 D0 装入 registers。输入记录逐相从来源移入指令行，D0 随后出现并改变位置；构造值不代表实测指令结果。
+- **冷审整改**：general reviewer 初审 NO-GO，指出手机末相和 reduced-motion 只在 metadata 保留输出位置，破坏终端因果链。补出持久的 `D0=10→registers`、Blackwell 的 `D0=10→TMEM→registers` 可见记录与逐相计数断言后，同一 reviewer 终审 **GO**：Step 1 **12/12、24/24、0 内容洞、0 DOM／几何显示洞**。finding 保持开放，真实儿童冷读未运行。
+- **回归矩阵**：Step 1 为 **10 entries、74 stage states（含 2 reduced）＋8 deep states、failures=[]**，M=1／S=0／F=0／X=0；Steps 2／3 分别 **57＋8、46＋8 stage＋deep states，failures=[]**。Step 1 最低桌面字 **10.999989 CSS px**、手机字 **10.416667 CSS px**，controls 最大底边 **831.1875 < 844**。覆盖英中桌面、英中 360／390／430、direct、reduced motion 和双语抽屉；负控检出故意的 `128→129` preview 数量变化。
+- **硬门**：build **137 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `f8008d749fa75cf2d52384bbd7800860f25423e08aa756b6f44cb9f460e64a99`、3 steps、0 flags；readability **0 mechanical problems**；draft-aware deep-check **ok（3 steps）**；zh-check **all clear**；全章英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **图像与环境边界**：代表图 `.bot/out/ml206-audit/s1-zh-390-direct-final.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4995 dev server，轮末关闭；本树 node_modules 已改为本地安装，未写入协调人的 checkout。下一合格 P1 为 **ML-207**。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-206 的 Ch.47 Step 1，用同一组 2、3、4、10 演示三代 GPU 的输入、累计结果和输出路径。
+general reviewer 终审 GO，Step 1 为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-207。
+build 137、双跑 transcript 同 SHA、readability／draft deep-check／zh／英中 mobile 全过；三步分别 74＋8、57＋8、46＋8 状态零失败。
+截图 `.bot/out/ml206-audit/s1-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑；本地页 `http://localhost:4995/learning-sglang/ml-sys/ch/47-tensor-core-data-paths/?step=1`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-16 · ML-202 Ch.47 Step 3：lane 5 A/B fragment 与 ldmatrix
 
 - **起点与范围**：接续 Ch.34 跟进提交 `7c944a57`，只改 Ch.47 Step 3、共享 numbers、双语 deep／MDX、draft-aware deep-check、定向审计、生成 transcript、评分卡和本报告。ML-206／207／208 不在本单元重做，其他书不改。本章最终仍为 `ready: false`，没有虚假 Step 4 前向链接。

@@ -17,7 +17,8 @@
     TENSOR_PATH_AMPERE_A_EXAMPLE_REGISTERS, TENSOR_PATH_AMPERE_B_EXAMPLE_REGISTERS,
     TENSOR_PATH_AMPERE_A_EXAMPLE_COORDINATES, TENSOR_PATH_AMPERE_B_EXAMPLE_COORDINATES,
     TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW, TENSOR_PATH_LDMATRIX_X1_VALUE_ROW,
-    TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS,
+    TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS, TENSOR_PATH_A0, TENSOR_PATH_B0,
+    TENSOR_PATH_C0, TENSOR_PATH_D0,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -25,28 +26,52 @@
   type Localized = { en: string; phoneEn: string; zh: string; phoneZh: string };
   const actions: Localized[] = [
     {
-      en: 'One logical equation comes first; the three placement rules follow.',
-      phoneEn: 'one equation · three placement rules',
-      zh: '先看同一个公式，再看三条数据路径。',
-      phoneZh: '一个公式 · 三条数据路径',
+      en: 'One equation and one numeric record come first.',
+      phoneEn: `A0=${TENSOR_PATH_A0} · B0=${TENSOR_PATH_B0} · C0=${TENSOR_PATH_C0}`,
+      zh: '先看一个公式和同一组数。',
+      phoneZh: `A0=${TENSOR_PATH_A0} · B0=${TENSOR_PATH_B0} · C0=${TENSOR_PATH_C0}`,
     },
     {
-      en: 'Ampere reads A, B and C from registers, then writes D to registers.',
-      phoneEn: 'Ampere: A+B+C → registers · D → registers',
-      zh: 'Ampere 从 register 读取 A、B、C，再把 D 写回 register。',
-      phoneZh: 'Ampere：A+B+C → register · D → register',
+      en: `Ampere reads A0=${TENSOR_PATH_A0}, B0=${TENSOR_PATH_B0} and C0=${TENSOR_PATH_C0} from registers.`,
+      phoneEn: 'Ampere: A0,B0,C0 ← registers',
+      zh: `Ampere 从 register 读取 A0=${TENSOR_PATH_A0}、B0=${TENSOR_PATH_B0}、C0=${TENSOR_PATH_C0}。`,
+      phoneZh: 'Ampere：A0、B0、C0 ← register',
     },
     {
-      en: 'Hopper reads B from SMEM, permits A in registers or SMEM, and keeps C/D in registers.',
-      phoneEn: 'Hopper: B → SMEM · C+D stay in registers',
-      zh: 'Hopper 从 SMEM 读取 B，A 可在 register 或 SMEM，C/D 仍在 register。',
-      phoneZh: 'Hopper：B → SMEM · C+D 留在 register',
+      en: `mma.sync computes ${TENSOR_PATH_A0} × ${TENSOR_PATH_B0} + ${TENSOR_PATH_C0} = ${TENSOR_PATH_D0}, then writes D0=${TENSOR_PATH_D0} to registers.`,
+      phoneEn: `mma.sync: D0=${TENSOR_PATH_D0} → registers`,
+      zh: `mma.sync 算出 ${TENSOR_PATH_A0} × ${TENSOR_PATH_B0} + ${TENSOR_PATH_C0} = ${TENSOR_PATH_D0}，把 D0=${TENSOR_PATH_D0} 写回 register。`,
+      phoneZh: `mma.sync：D0=${TENSOR_PATH_D0} → register`,
     },
     {
-      en: 'Blackwell commonly reads A and B from SMEM and keeps C/D in TMEM.',
-      phoneEn: 'Blackwell: A+B → SMEM · C+D → TMEM',
-      zh: 'Blackwell 通常从 SMEM 读取 A、B，并把 C/D 放在 TMEM。',
-      phoneZh: 'Blackwell：A+B → SMEM · C+D → TMEM',
+      en: 'Hopper reads B0 from SMEM, A0 from registers or SMEM, and C0 from registers.',
+      phoneEn: 'Hopper: B0 ← SMEM · C0 ← registers',
+      zh: 'Hopper 从 SMEM 读取 B0，A0 可来自 register 或 SMEM，C0 来自 register。',
+      phoneZh: 'Hopper：B0 ← SMEM · C0 ← register',
+    },
+    {
+      en: `wgmma.mma_async computes the same D0=${TENSOR_PATH_D0} and keeps it in registers.`,
+      phoneEn: `wgmma: D0=${TENSOR_PATH_D0} → registers`,
+      zh: `wgmma.mma_async 算出同一个 D0=${TENSOR_PATH_D0}，并把它留在 register。`,
+      phoneZh: `wgmma：D0=${TENSOR_PATH_D0} → register`,
+    },
+    {
+      en: 'Blackwell reads A0 and B0 from SMEM, and C0 from TMEM.',
+      phoneEn: 'Blackwell: A0+B0 ← SMEM · C0 ← TMEM',
+      zh: 'Blackwell 从 SMEM 读取 A0、B0，从 TMEM 读取 C0。',
+      phoneZh: 'Blackwell：A0+B0 ← SMEM · C0 ← TMEM',
+    },
+    {
+      en: `tcgen05.mma computes the same D0=${TENSOR_PATH_D0} and writes it to TMEM.`,
+      phoneEn: `tcgen05.mma: D0=${TENSOR_PATH_D0} → TMEM`,
+      zh: `tcgen05.mma 算出同一个 D0=${TENSOR_PATH_D0}，并把它写入 TMEM。`,
+      phoneZh: `tcgen05.mma：D0=${TENSOR_PATH_D0} → TMEM`,
+    },
+    {
+      en: `tcgen05.ld moves D0=${TENSOR_PATH_D0} from TMEM to registers for output.`,
+      phoneEn: `tcgen05.ld: D0=${TENSOR_PATH_D0} → registers`,
+      zh: `tcgen05.ld 把 D0=${TENSOR_PATH_D0} 从 TMEM 装入 register，交给输出处理。`,
+      phoneZh: `tcgen05.ld：D0=${TENSOR_PATH_D0} → register`,
     },
     {
       en: `Next: on Ampere, which lane owns each of the ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} result values?`,
@@ -114,8 +139,8 @@
     },
   ];
   const steps = [{
-    caption: `D = A × B + C stays unchanged. ${TENSOR_PATH_GENERATION_COUNT} GPU generations place A, B and the running result differently.`,
-    captionZh: `公式 D = A × B + C 不变。${TENSOR_PATH_GENERATION_COUNT} 代 GPU 把 A、B 和累计结果放在不同位置。`,
+    caption: `The same A0=${TENSOR_PATH_A0}, B0=${TENSOR_PATH_B0} and C0=${TENSOR_PATH_C0} make D0=${TENSOR_PATH_D0}. ${TENSOR_PATH_GENERATION_COUNT} GPU generations use different storage paths.`,
+    captionZh: `同样 A0=${TENSOR_PATH_A0}、B0=${TENSOR_PATH_B0}、C0=${TENSOR_PATH_C0} 算出 D0=${TENSOR_PATH_D0}。${TENSOR_PATH_GENERATION_COUNT} 代 GPU 使用不同的存储路径。`,
     actions, desktopH: 600, phoneH: 384,
   }, {
     caption: `Lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} owns four C/D values. Its group picks two rows; its position picks two columns.`,
@@ -127,10 +152,28 @@
     actions: inputActions, desktopH: 660, phoneH: 400,
   }];
   const generations = [
-    { id: 'ampere', name: 'AMPERE', subtitleEn: 'earlier GPU generation', subtitleZh: '较早的 GPU 代' },
-    { id: 'hopper', name: 'HOPPER', subtitleEn: 'H100’s GPU generation', subtitleZh: 'H100 的 GPU 代' },
-    { id: 'blackwell', name: 'BLACKWELL', subtitleEn: 'newer GPU generation', subtitleZh: '较新的 GPU 代' },
+    {
+      id: 'ampere', name: 'AMPERE', subtitleEn: 'earlier GPU generation', subtitleZh: '较早的 GPU 代',
+      start: 1, end: 2, instruction: 'mma.sync', phoneInstruction: 'mma.sync',
+      sourceEn: 'A,B,C: registers', sourceZh: 'A、B、C：register',
+      sourceSecondEn: 'each lane’s small storage', sourceSecondZh: '每个 lane 的小存储', result: 'registers',
+    },
+    {
+      id: 'hopper', name: 'HOPPER', subtitleEn: 'H100’s GPU generation', subtitleZh: 'H100 的 GPU 代',
+      start: 3, end: 4, instruction: 'wgmma.mma_async', phoneInstruction: 'wgmma',
+      sourceEn: 'A: registers or SMEM', sourceZh: 'A：register 或 SMEM',
+      sourceSecondEn: 'B: SMEM · C: registers', sourceSecondZh: 'B：SMEM · C：register', result: 'registers',
+    },
+    {
+      id: 'blackwell', name: 'BLACKWELL', subtitleEn: 'newer GPU generation', subtitleZh: '较新的 GPU 代',
+      start: 5, end: 7, instruction: 'tcgen05.mma', phoneInstruction: 'tcgen05.mma',
+      sourceEn: 'A,B: SMEM', sourceZh: 'A、B：SMEM',
+      sourceSecondEn: 'C: TMEM = lane + column storage', sourceSecondZh: 'C：TMEM = lane + column 存储', result: 'TMEM',
+    },
   ] as const;
+  const inputText = `A0=${TENSOR_PATH_A0} B0=${TENSOR_PATH_B0} C0=${TENSOR_PATH_C0}`;
+  const resultText = `D0=${TENSOR_PATH_D0}`;
+  const calculationText = `D0 = ${TENSOR_PATH_A0} × ${TENSOR_PATH_B0} + ${TENSOR_PATH_C0} = ${TENSOR_PATH_D0}`;
 
   let step = $state(0);
   $effect(() => {
@@ -179,8 +222,23 @@
 
   const current = $derived(cur.actions[Math.min(phase, FINAL_PHASE)]);
   const actionText = $derived(phone ? t(current.phoneEn, current.phoneZh) : t(current.en, current.zh));
-  const generationState = (index: number) => phase < index + 1 ? 'waiting' : phase === index + 1 ? 'current' : 'complete';
-  const generationValues = (id: string) => id === 'ampere' ? 'A,B,C,D=registers' : id === 'hopper' ? 'A=registers|SMEM;B=SMEM;C,D=registers' : 'A,B=SMEM;C,D=TMEM';
+  const generationState = (index: number) => {
+    const generation = generations[index];
+    return phase < generation.start ? 'waiting' : phase <= generation.end ? 'current' : 'complete';
+  };
+  const generationValues = (id: string) => {
+    const generation = id === 'ampere' ? generations[0] : id === 'hopper' ? generations[1] : generations[2];
+    return `${inputText};${resultText};A=${generation.id === 'ampere' ? 'registers' : generation.id === 'hopper' ? 'registers|SMEM' : 'SMEM'};B=${generation.id === 'ampere' ? 'registers' : 'SMEM'};C,D=${generation.result}`;
+  };
+  const inputState = (start: number) => phase < start ? 'waiting' : phase === start ? 'source' : 'instruction';
+  const resultState = (generation: (typeof generations)[number]) => {
+    if (phase < generation.start + 1) return 'waiting';
+    if (phase === generation.start + 1) return generation.id === 'blackwell' ? 'tmem' : 'registers';
+    if (generation.id === 'blackwell' && phase === generation.end) return 'registers';
+    return 'complete';
+  };
+  const resultLocation = (generation: (typeof generations)[number]) =>
+    generation.id === 'blackwell' && phase >= generation.end ? 'registers' : generation.result;
   const gridCells = Array.from({ length: TENSOR_PATH_AMPERE_OUTPUT_ROWS * TENSOR_PATH_AMPERE_OUTPUT_COLUMNS }, (_, index) => ({
     row: Math.floor(index / TENSOR_PATH_AMPERE_OUTPUT_COLUMNS),
     column: index % TENSOR_PATH_AMPERE_OUTPUT_COLUMNS,
@@ -216,36 +274,43 @@
       <text x={phone ? 8 : 20} y={phone ? 52 : 82} class="action">{actionText}</text>
 
       <g data-mech="equation" data-state={phase === 0 ? 'current' : 'complete'} class:current-field={phase === 0}>
-        <rect x={phone ? 6 : 20} y={phone ? 58 : 102} width={phone ? 288 : 680} height={phone ? 46 : 70} rx="10" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
-        <text x={phone ? 150 : 360} y={phone ? 77 : 133} class="total" text-anchor="middle">D = A × B + C</text>
-        <text x={phone ? 150 : 360} y={phone ? 96 : 157} class="small" text-anchor="middle">{phone ? t('A,B = input blocks · C = old result · D = new result', 'A,B = 输入的小块数 · C = 原结果 · D = 新结果') : t('A, B = input number blocks · C = old running result · D = updated result', 'A、B = 输入的小块数 · C = 原累计结果 · D = 更新后的结果')}</text>
+        <rect x={phone ? 6 : 20} y={phone ? 58 : 102} width={phone ? 288 : 680} height={phone ? 46 : 78} rx="10" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+        <text x={phone ? 150 : 360} y={phone ? 77 : 128} class="total" text-anchor="middle">D = A × B + C</text>
+        <text x={phone ? 150 : 360} y={phone ? 96 : 150} class="small" text-anchor="middle">{phone ? t(`A,B = inputs · C = old · D = new · ${TENSOR_PATH_A0}×${TENSOR_PATH_B0}+${TENSOR_PATH_C0}=${TENSOR_PATH_D0}`, `A,B = 输入 · C = 原结果 · D = 新结果 · ${TENSOR_PATH_A0}×${TENSOR_PATH_B0}+${TENSOR_PATH_C0}=${TENSOR_PATH_D0}`) : t('A, B = input number blocks · C = old running result · D = updated result', 'A、B = 输入的小块数 · C = 原累计结果 · D = 更新后的结果')}</text>
+        {#if !phone}<text x="360" y="170" class="small" text-anchor="middle">{calculationText}</text>{/if}
       </g>
 
       {#if !phone}
         {#each generations as generation, index}
           {@const x = 20 + index * 236}
           {@const state = generationState(index)}
+          {@const inputs = inputState(generation.start)}
+          {@const result = resultState(generation)}
           <g data-mech="generation" data-id={generation.id} data-state={state} data-values={generationValues(generation.id)} class:current-field={state === 'current'}>
-            <rect x={x} y="190" width="212" height="250" rx="12" fill={state === 'current' ? 'var(--accent-soft)' : 'var(--panel)'} stroke={state === 'current' ? 'var(--accent)' : 'var(--line)'} stroke-width={state === 'current' ? 2 : 1} />
-            <text x={x + 14} y="216" class="boxtitle">{generation.name}</text>
-            <text x={x + 14} y="236" class="tag">{t(generation.subtitleEn, generation.subtitleZh)}</text>
+            <rect x={x} y="182" width="212" height="290" rx="12" fill={state === 'current' ? 'var(--accent-soft)' : 'var(--panel)'} stroke={state === 'current' ? 'var(--accent)' : 'var(--line)'} stroke-width={state === 'current' ? 2 : 1} />
+            <text x={x + 14} y="206" class="boxtitle">{generation.name}</text>
+            <text x={x + 14} y="226" class="tag">{t(generation.subtitleEn, generation.subtitleZh)}</text>
             {#if state !== 'waiting'}
-              {#if generation.id === 'ampere'}
-                <text x={x + 14} y="274" class="mono">{t('read A, B, C: registers', '读取 A、B、C：register')}</text>
-                <text x={x + 14} y="342" class="mono">{t('write D: registers', '写入 D：register')}</text>
-              {:else if generation.id === 'hopper'}
-                <text x={x + 14} y="266" class="mono">{t('read A: registers or SMEM', '读取 A：register 或 SMEM')}</text>
-                <text x={x + 14} y="290" class="mono">{t('read B: SMEM', '读取 B：SMEM')}</text>
-                <text x={x + 14} y="314" class="mono">{t('read C: registers', '读取 C：register')}</text>
-                <text x={x + 14} y="342" class="mono">{t('write D: registers', '写入 D：register')}</text>
-              {:else}
-                <text x={x + 14} y="270" class="mono">{t('read A + B: SMEM', '读取 A + B：SMEM')}</text>
-                <text x={x + 14} y="294" class="mono">{t('read C: TMEM', '读取 C：TMEM')}</text>
-                <text x={x + 14} y="330" class="total">{t('write D: TMEM', '写入 D：TMEM')}</text>
-                <text x={x + 14} y="358" class="mono">{t('output: D → registers', '输出：D → register')}</text>
+              <rect x={x + 10} y="236" width="192" height="64" rx="7" fill={inputs === 'source' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={inputs === 'source' ? 'var(--accent)' : 'var(--line)'} />
+              <text x={x + 14} y="250" class="small">{t(generation.sourceEn, generation.sourceZh)}</text>
+              <text x={x + 14} y="266" class="tag">{t(generation.sourceSecondEn, generation.sourceSecondZh)}</text>
+              <rect x={x + 10} y="308" width="192" height="64" rx="7" fill={inputs === 'instruction' && state === 'current' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={inputs === 'instruction' && state === 'current' ? 'var(--accent)' : 'var(--line)'} />
+              <text x={x + 14} y="322" class="small">{generation.instruction}</text>
+              {#if phase >= generation.start + 1}<text x={x + 14} y="364" class="small">{calculationText}</text>{/if}
+              <g data-mech="path-inputs" data-id={`${generation.id}-inputs`} data-state={inputs} data-values={`${inputText};from=${generation.sourceEn};to=${generation.instruction}`}>
+                <text x={x + 14} y={inputs === 'source' ? 286 : 344} class="mono">{inputText}</text>
+              </g>
+              <rect x={x + 10} y="380" width="192" height="48" rx="7" fill={result !== 'waiting' && result !== 'complete' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={result !== 'waiting' && result !== 'complete' ? 'var(--accent)' : 'var(--line)'} />
+              <text x={x + 14} y="394" class="small">WRITE · {generation.result}</text>
+              {#if generation.id === 'blackwell'}
+                <rect x={x + 10} y="436" width="192" height="34" rx="7" fill={phase === generation.end ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === generation.end ? 'var(--accent)' : 'var(--line)'} />
+                <text x={x + 14} y="448" class="tag">tcgen05.ld → registers</text>
               {/if}
-              <text x={x + 14} y="396" class="small">{generation.id === 'blackwell' ? 'TMEM = lane + column' : generation.id === 'hopper' ? t('SMEM = shared', 'SMEM = 芯片内') : t('registers = each lane’s', 'register = 每个 lane 的')}</text>
-              <text x={x + 14} y="416" class="small">{generation.id === 'blackwell' ? t('storage', '存储') : generation.id === 'hopper' ? t('on-chip storage', '共享存储') : t('small storage', '小存储')}</text>
+              {#if result !== 'waiting'}
+                <g data-mech="path-result" data-id={`${generation.id}-D0`} data-state={result} data-values={`${resultText};at=${resultLocation(generation)}`}>
+                  <text x={x + 14} y={generation.id === 'blackwell' && phase >= generation.end ? 465 : 416} class="mono">{resultText}</text>
+                </g>
+              {/if}
             {/if}
           </g>
         {/each}
@@ -253,41 +318,42 @@
         {#each generations as generation, index}
           {@const y = 112 + index * 64}
           {@const state = generationState(index)}
+          {@const inputs = inputState(generation.start)}
+          {@const result = resultState(generation)}
           <g data-mech="generation" data-id={generation.id} data-state={state} data-values={generationValues(generation.id)} class:current-field={state === 'current'}>
-            <rect x="6" y={y} width="288" height="56" rx="8" fill={state === 'current' ? 'var(--accent-soft)' : 'var(--panel)'} stroke={state === 'current' ? 'var(--accent)' : 'var(--line)'} stroke-width={state === 'current' ? 2 : 1} />
-            <text x="14" y={y + 12} class="boxtitle">{generation.name} · {t(generation.subtitleEn, generation.subtitleZh)}</text>
+            <rect x="6" y={y} width="288" height="58" rx="8" fill={state === 'current' ? 'var(--accent-soft)' : 'var(--panel)'} stroke={state === 'current' ? 'var(--accent)' : 'var(--line)'} stroke-width={state === 'current' ? 2 : 1} />
+            <text x="14" y={y + 10} class="boxtitle">{generation.name} · {t(generation.subtitleEn, generation.subtitleZh)}</text>
             {#if state !== 'waiting'}
-              {#if generation.id === 'ampere'}
-                <text x="14" y={y + 28} class="mono">{t('read A,B,C: registers', '读取 A、B、C：register')}</text>
-                <text x="14" y={y + 41} class="mono">{t('write D: registers', '写入 D：register')}</text>
-                <text x="14" y={y + 53} class="tag">{t('registers = each lane’s small storage', 'register = 每个 lane 的小存储')}</text>
-              {:else if generation.id === 'hopper'}
-                <text x="14" y={y + 28} class="mono">{t('read A: registers or SMEM · read B: SMEM', '读取 A：register 或 SMEM · 读取 B：SMEM')}</text>
-                <text x="14" y={y + 41} class="mono">{t('read C + write D: registers', '读取 C + 写入 D：register')}</text>
-                <text x="14" y={y + 53} class="tag">{t('SMEM = shared on-chip storage', 'SMEM = 芯片内共享存储')}</text>
-              {:else}
-                <text x="14" y={y + 28} class="mono">{t('read A+B: SMEM · read C: TMEM', '读取 A+B：SMEM · 读取 C：TMEM')}</text>
-                <text x="14" y={y + 41} class="mono">{t('write D: TMEM · later: D → registers', '写入 D：TMEM · 随后 D → register')}</text>
-                <text x="14" y={y + 53} class="tag">{t('TMEM = lane + column storage', 'TMEM = lane + column 存储')}</text>
+              <text x="14" y={y + 24} class="small">{generation.id === 'blackwell' && phase >= generation.end ? t('A,B:SMEM · C:TMEM · tcgen05.ld:D0→registers', 'A、B：SMEM · C：TMEM · tcgen05.ld：D0→register') : generation.id === 'hopper' ? t('A: registers or SMEM · B: SMEM · C: registers', 'A：register 或 SMEM · B：SMEM · C：register') : generation.id === 'blackwell' ? t('A,B: SMEM · C: TMEM', 'A、B：SMEM · C：TMEM') : t(generation.sourceEn, generation.sourceZh)}</text>
+              <g data-mech="path-inputs" data-id={`${generation.id}-inputs`} data-state={inputs} data-values={`${inputText};from=${generation.sourceEn};to=${generation.instruction}`}>
+                <text x={inputs === 'source' ? 14 : 46} y={y + 39} class="mono">{inputText}</text>
+              </g>
+              <text x="154" y={y + 39} class="small">→</text>
+              <text x="170" y={y + 39} class="small">{generation.phoneInstruction}</text>
+              {#if result !== 'waiting'}
+                <g data-mech="path-result" data-id={`${generation.id}-D0`} data-state={result} data-values={`${resultText};at=${resultLocation(generation)}`}>
+                  <text x={generation.id === 'blackwell' && phase >= generation.end ? 170 : 174} y={y + 55} class="mono">{generation.id === 'blackwell' && phase < generation.end ? 'D0=10→TMEM' : 'D0=10→registers'}</text>
+                </g>
               {/if}
+              <text x="14" y={y + 55} class="tag">{generation.id === 'blackwell' ? t('TMEM = lane + column storage', 'TMEM = lane + column 存储') : generation.id === 'hopper' ? t('SMEM = shared on-chip storage', 'SMEM = 芯片内共享存储') : t('registers = per-lane storage', 'register = lane 私有存储')}</text>
             {/if}
           </g>
         {/each}
       {/if}
 
       <g data-mech="blue-key">
-        <rect x={phone ? 8 : 20} y={phone ? 308 : 462} width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x={phone ? 28 : 40} y={phone ? 318 : 473} class="tag">{t('blue = the current change', '蓝色 = 当前变化')}</text>
+        <rect x={phone ? 8 : 20} y={phone ? 308 : 490} width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 28 : 40} y={phone ? 318 : 501} class="tag">{t('blue = the current change', '蓝色 = 当前变化')}</text>
       </g>
       <g data-mech="next-preview" data-state={phase === FINAL_PHASE ? 'current' : 'waiting'} data-values={`${TENSOR_PATH_AMPERE_OUTPUT_VALUES}/${TENSOR_PATH_AMPERE_LANES}=${TENSOR_PATH_AMPERE_VALUES_PER_LANE}`} class:current-field={phase === FINAL_PHASE}>
         {#if phase === FINAL_PHASE}
-          <rect x={phone ? 6 : 20} y={phone ? 324 : 490} width={phone ? 288 : 680} height={phone ? 38 : 52} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 150 : 360} y={phone ? 338 : 513} class={phone ? 'small' : 'total'} text-anchor="middle">{t(`Ampere preview · ${TENSOR_PATH_AMPERE_OUTPUT_ROWS} × ${TENSOR_PATH_AMPERE_OUTPUT_COLUMNS} result tile = ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} values`, `Ampere 预览 · ${TENSOR_PATH_AMPERE_OUTPUT_ROWS} × ${TENSOR_PATH_AMPERE_OUTPUT_COLUMNS} 结果 tile = ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} 个值`)}</text>
-          <text x={phone ? 150 : 360} y={phone ? 354 : 536} class="small" text-anchor="middle">{t(`${TENSOR_PATH_AMPERE_LANES} lanes = ${TENSOR_PATH_AMPERE_LANES} workers · ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} ÷ ${TENSOR_PATH_AMPERE_LANES} = ${TENSOR_PATH_AMPERE_VALUES_PER_LANE} values per lane`, `${TENSOR_PATH_AMPERE_LANES} lanes = ${TENSOR_PATH_AMPERE_LANES} 个计算单元 · ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} ÷ ${TENSOR_PATH_AMPERE_LANES} = 每个 lane ${TENSOR_PATH_AMPERE_VALUES_PER_LANE} 个值`)}</text>
+          <rect x={phone ? 6 : 20} y={phone ? 324 : 510} width={phone ? 288 : 680} height={phone ? 38 : 52} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 150 : 360} y={phone ? 338 : 533} class={phone ? 'small' : 'total'} text-anchor="middle">{t(`Ampere preview · ${TENSOR_PATH_AMPERE_OUTPUT_ROWS} × ${TENSOR_PATH_AMPERE_OUTPUT_COLUMNS} result tile = ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} values`, `Ampere 预览 · ${TENSOR_PATH_AMPERE_OUTPUT_ROWS} × ${TENSOR_PATH_AMPERE_OUTPUT_COLUMNS} 结果 tile = ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} 个值`)}</text>
+          <text x={phone ? 150 : 360} y={phone ? 354 : 556} class="small" text-anchor="middle">{t(`${TENSOR_PATH_AMPERE_LANES} lanes = ${TENSOR_PATH_AMPERE_LANES} workers · ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} ÷ ${TENSOR_PATH_AMPERE_LANES} = ${TENSOR_PATH_AMPERE_VALUES_PER_LANE} values per lane`, `${TENSOR_PATH_AMPERE_LANES} lanes = ${TENSOR_PATH_AMPERE_LANES} 个计算单元 · ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} ÷ ${TENSOR_PATH_AMPERE_LANES} = 每个 lane ${TENSOR_PATH_AMPERE_VALUES_PER_LANE} 个值`)}</text>
         {/if}
       </g>
-      {#if !phone}<text x="360" y="574" class="footnote" text-anchor="middle">{t('common instruction paths · some Blackwell modes read A from TMEM', '常见指令路径 · 部分 Blackwell 模式从 TMEM 读取 A')}</text>{/if}
-      <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('common paths · Blackwell A can also use TMEM · no GPU ran', '常见路径 · Blackwell 的 A 也可在 TMEM · 未运行 GPU') : t('constructed map from the pinned source · no kernel or GPU ran', '依据固定来源构造对照 · 未运行 kernel 或 GPU')}</text>
+      {#if !phone}<text x="360" y="574" class="footnote" text-anchor="middle">{t('SMEM = shared on-chip storage · common paths; some Blackwell modes read A from TMEM', 'SMEM = 芯片内共享存储 · 常见路径；部分 Blackwell 模式从 TMEM 读取 A')}</text>{/if}
+      <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('common paths · Blackwell A can also use TMEM · no GPU ran', '常见路径 · Blackwell 的 A 也可在 TMEM · 未运行 GPU') : t('constructed values from the pinned paths · no kernel or GPU ran', '按固定路径构造数值例 · 未运行 kernel 或 GPU')}</text>
       {:else if step === 1}
         <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('Ampere C/D · owner lanes', 'Ampere C/D · 持有 lane') : t(`Ampere C/D · ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} values, ${TENSOR_PATH_AMPERE_LANES} owner lanes`, `Ampere C/D · ${TENSOR_PATH_AMPERE_OUTPUT_VALUES} 个值，${TENSOR_PATH_AMPERE_LANES} 个持有 lane`)}</text>
         <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('C/D owner map · number = lane ID', 'C/D 所有者图 · 数字 = lane ID') : t('C and D share this map; each grid number is a lane ID.', 'C 和 D 共用这张图；格中数字是 lane ID。')}</text>

@@ -1,44 +1,53 @@
 ## Step 1 · One equation, three data paths
 
-> **In one line:** Ampere, Hopper and Blackwell compute the same `D = A × B + C`, but their instructions read A, B and C from different places and keep D in different places.
+> **In one line:** Ampere, Hopper and Blackwell compute the same `D0 = 2 × 3 + 4 = 10`, but their instructions read and write those values through different storage.
 
 ### On the stage
 
 - The opening motivation gives the consequence: one value in the wrong place is read as another matrix element, so the result is wrong. The phone title carries the same `wrong slot → another element → wrong result` chain.
-- The opening card keeps the logical operation fixed: `D = A × B + C`. A and B are input number blocks. Their product makes new result values. C is the old running result, and D is the updated running result. The map changes storage locations, not this equation or its values.
-- The three panels are an enumeration map for the chapter. **Ampere** is an earlier GPU generation. Its panel says `read A, B, C: registers` and `write D: registers`, making both directions explicit. **Hopper** is H100’s GPU generation. Its panel reads A from registers or SMEM, reads B from SMEM, and reads C from and writes D to registers. **Blackwell** is a newer GPU generation. Its common path reads A and B from SMEM, reads C from and writes D to TMEM, then moves D into registers for output processing.
+- The opening card keeps the logical operation fixed: `D = A × B + C`. A and B are input number blocks. Their product makes new result values. C is the old running result, and D is the updated running result. A constructed scalar record fixes `A0 = 2`, `B0 = 3` and `C0 = 4`, so every generation computes the same `D0 = 2 × 3 + 4 = 10`. The map changes storage locations, not the equation or its values.
+- The three panels are an enumeration map for the chapter. **Ampere** is an earlier GPU generation. `mma.sync` reads A0, B0 and C0 from registers, then writes D0 to registers. **Hopper** is H100’s GPU generation. `wgmma.mma_async` reads B0 from SMEM, permits A0 in registers or SMEM, reads C0 from registers and writes D0 to registers. **Blackwell** is a newer GPU generation. Its common path reads A0 and B0 from SMEM and C0 from TMEM. `tcgen05.mma` writes D0 to TMEM, then `tcgen05.ld` moves that same D0 into registers for output processing.
 - The storage labels use the chapter’s earlier meanings. Registers are small storage owned by each lane. SMEM is shared on-chip storage, the destination used by Ch. 46. TMEM uses lane and column coordinates, introduced in Ch. 44 Step 1. The Blackwell footnote limits the map to the common path: some modes read A from TMEM instead.
-- Each animation phase adds one generation’s record. Blue marks only the new record, then moves to the closing calculation. The phone keeps the same three records and storage definitions in shorter rows. Reduced motion shows the complete map immediately.
+- The animation carries the same records along each route. A0, B0 and C0 first appear beside their source labels, then move into the instruction row. The calculated D0 appears in the generation’s accumulator location. On Blackwell, one more phase changes D0’s location from TMEM to registers and shows `tcgen05.ld`. The phone keeps the same records, state changes and storage definitions in shorter rows. Its final and reduced-motion frames also keep `D0=10→registers` visible; Blackwell shows `D0=10→TMEM` before the load. Reduced motion shows the complete map immediately.
 - The closing Ampere example identifies the `16 × 8` result tile as 128 values. It defines 32 lanes as 32 workers, then divides `128 ÷ 32 = 4` result values per lane. The question asks which lane owns each result value; the exact coordinate rule belongs to Step 2.
 
 ### Formula and symbols
 
 $$D=AB+C$$
 
+$$D_0=A_0B_0+C_0=2\times3+4=10$$
+
 $$V=16\times8=128,\qquad L=32,\qquad q=\frac{V}{L}=\frac{128}{32}=4$$
 
 | Symbol | What it means | From where |
 |---|---|---|
 | $A,B$ | The two matrices multiplied together | The fixed logical operation on the stage |
+| $A_0,B_0$ | One constructed pair of input values: 2 and 3 | The numeric record on every generation’s path |
 | $C$ | The old running result added to the product | The stage’s `old running result` label |
+| $C_0$ | The constructed incoming value, 4 | The numeric record on every generation’s path |
 | $D$ | The updated running result | $AB+C$ on the stage |
+| $D_0$ | The constructed output, $2\times3+4=10$ | The calculation and result record on every panel |
 | $V$ | Number of C/D values in the Ampere `m16n8k16` example | $16\times8$ on the stage |
 | $L$ | Number of lanes sharing those values | One Ampere warp: 32 lanes |
 | $q$ | C/D values held by each lane | $V/L=4$ on the stage |
 
 ### The numbers on the stage
 
-| GPU generation | A input | B input | C input | D result |
+Every path uses the same inputs $A_0=2$, $B_0=3$ and $C_0=4$.
+
+| GPU generation | A0 = 2 | B0 = 3 | C0 = 4 | D0 = 10 |
 |---|---|---|---|---|
 | Ampere | registers | registers | registers | registers |
 | Hopper | registers or SMEM | SMEM | registers | registers |
 | Blackwell, common path | SMEM | SMEM | TMEM | TMEM, then registers for output processing |
 
+For each row, $D_0=A_0B_0+C_0=2\times3+4=10$. The arithmetic stays fixed while the storage path changes.
+
 The Ampere preview divides 128 result values among 32 lanes. Every lane holds four values: $128\div32=4$. This count describes distribution, not elapsed time or throughput.
 
 ### Source and scope
 
-The data paths come from [Modern GPU Programming for ML Systems, “The Evolution of Tensor Core Data Layouts”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. Its comparison table supplies the register, SMEM and TMEM locations. Its Ampere section supplies the `16 × 8` C/D shape, 32 lanes and four values per lane. The running-result wording explains the source’s **accumulator** term: C is the incoming accumulator and D is the updated accumulator.
+The data paths come from [Modern GPU Programming for ML Systems, “The Evolution of Tensor Core Data Layouts”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. Its comparison table supplies the register, SMEM and TMEM locations. Its Blackwell section supplies the `tcgen05.ld` result path. Its Ampere section supplies the `16 × 8` C/D shape, 32 lanes and four values per lane. The running-result wording explains the source’s **accumulator** term: C is the incoming accumulator and D is the updated accumulator. The scalar values 2, 3, 4 and 10 are a constructed teaching record, not a reported instruction result.
 
 **Not expanded in this deep dive:** exact PTX operands, A/B fragment mappings, `ldmatrix`, matrix descriptors, asynchronous completion, scale factors and performance. Those mechanisms need their own slides. No instruction, kernel, model or GPU ran.
 
