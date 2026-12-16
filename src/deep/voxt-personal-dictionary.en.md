@@ -4,8 +4,8 @@
 
 ### On the stage
 
-- Six boxes across the top are one dictation, read left to right: **audio** (your voice saying “call Priya”), **speech model** (writes words), **recognized text** (orange, `call Preeya.`), **local swap** (blue, `Preeya → Priya`), **language-model cleanup** (receives `call Priya.`), and **final text** (`call Priya.`).
-- The highlight moves through those boxes one stage at a time and the text appears as it goes: recognized text first shows `call Preeya.`, local swap writes `call Priya.`, language-model cleanup gets the corrected sentence, and final text shows `call Priya.`.
+- On desktop, six boxes across the top are one dictation, read left to right: **audio** (your voice saying “call Priya”), **speech model** (writes words), **recognized text** (orange, `call Preeya.`), **local swap** (blue, `Preeya → Priya`), **language-model cleanup** (receives `call Priya.`), and **final text** (`call Priya.`). On phones the same six stages stack top to bottom in six rows, each row with the stage name on the left and its text on the right.
+- The highlight moves through those stages one stage at a time and the text appears as it goes: recognized text first shows `call Preeya.`, local swap writes `call Priya.`, language-model cleanup gets the corrected sentence, and final text shows `call Priya.`. On desktop a moving red outline frames the current box; on phones the current row gets a thicker blue border.
 - **local swap** is marked `outside model`: Voxt runs it on the recognized text before any cleanup. **language-model cleanup** is marked `inside model`: this is the stage where the language model runs.
 - The blue box below is one dictionary row: term `Priya`, alias `Preeya`, note "on the design team". The row note is private and is not sent anywhere.
 - The stage also says fixing by hand takes `6 deletes + 5 keys = 11 keystrokes`. On desktop, a line under the row adds that the local swap runs before the language-model cleanup, so it works even when the model is off.
@@ -50,14 +50,14 @@ One row has three parts. The next step shows where the term and aliases go, and 
 
 ## Step 2 · Three row routes and one settings route
 
-> **In one line:** On the same six-stage dictation chain, the term goes to the speech model as hints, the alias goes to local transcript replacement, and only the term and aliases enter the glossary; those two local routes run outside the language model, while the glossary and separate dictionary-wide `settings.Dictionary.Notes` ride inside the language-model request. The row note stays private.
+> **In one line:** On the same six-stage dictation chain, the term goes to the speech model as hints, the alias goes to local transcript replacement, and only the term and aliases enter the glossary; those two routes run outside the language model, while the glossary and separate dictionary-wide `settings.Dictionary.Notes` ride inside the language-model request. The row note stays private.
 
 ### On the stage
 
-- The same six-stage chain runs across the top: **audio**, **speech model**, **recognized text**, **local swap**, **language-model cleanup**, **final text**. The moving highlight marks which stage the current route reaches: the speech model for hints, the local swap for transcript replacement, and the language-model cleanup for glossary and notes.
+- On desktop, the same six-stage chain runs left to right across the top: **audio**, **speech model**, **recognized text**, **local swap**, **language-model cleanup**, **final text**. On phones the same six stages stack top to bottom in six short rows. On both layouts the moving highlight marks which stage the current route reaches: the speech model for hints, the local swap for transcript replacement, and the language-model cleanup for glossary and notes.
 - The blue box below the chain is the dictionary row: term `Priya`, alias `Preeya`, row note "on the design team". The row note is private and is not sent anywhere.
-- Four cards below the row sit in two labelled groups. **OUTSIDE THE LANGUAGE MODEL · local** holds route 1, speech-model hints, and route 2, transcript local swap before cleanup. **INSIDE THE LANGUAGE MODEL · its request** holds route 3, the glossary of term + aliases, and route 4, dictionary-wide `settings.Dictionary.Notes`.
-- Each card shows the payload it sends once highlighted (`sent: Priya`, `replace: Preeya → Priya`, `sent: Priya + Preeya`, `sent: notes text`) and the switches it needs.
+- On desktop, four cards below the row sit in two labelled group panels. **OUTSIDE THE LANGUAGE MODEL** holds route 1, speech-model hints, and route 2, transcript local swap before cleanup. **INSIDE THE LANGUAGE MODEL · its request** holds route 3, the glossary of term + aliases, and route 4, dictionary-wide `settings.Dictionary.Notes`. On phones there are no group panels: the subtitle reads `outside the model: 1–2 · inside the model: 3–4`, and the four routes stack below the row as condensed rows, each with its title and one line for its payload and switches. Route 1 only goes outside the language model: the speech model may be a remote ASR service, so its hints can leave the Mac. Only route 2 is a local swap.
+- Once highlighted, each desktop card shows the payload it sends (`sent: Priya`, `replace: Preeya → Priya`, `sent: Priya + Preeya`, `sent: notes text`) and its switches; each phone route row puts that payload and its switches on the second line.
 - The fourth route comes from separate `settings.Dictionary.Notes`, not from the row's own note.
 
 ### The four destinations and their switches
@@ -77,7 +77,7 @@ The switches live in `settings.Dictionary`: `Enabled`, `ASRHints`, `Glossary`, `
 
 ### Why the split
 
-The two left routes run outside the language model: the recognizer reads a word list, and local replacement reads aliases before cleanup. The two right routes ride inside the request sent to the language model: the glossary copies only terms and aliases, and dictionary-wide notes come from separate settings. The row note belongs to none of these sending routes. The chain keeps the order visible: hints reach the speech model, the local swap happens before cleanup, and glossary and notes go inside the cleanup request.
+The two left routes run outside the language model: the recognizer reads a word list (the speech model may be a remote ASR service), and local replacement reads aliases before cleanup. The two right routes ride inside the request sent to the language model: the glossary copies only terms and aliases, and dictionary-wide notes come from separate settings. The row note belongs to none of these sending routes. The chain keeps the order visible: hints reach the speech model, the local swap happens before cleanup, and glossary and notes go inside the cleanup request.
 
 ### Next
 

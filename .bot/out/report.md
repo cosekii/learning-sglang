@@ -32,20 +32,21 @@ Ch.12 改接 Step 9，明确另起 2.5 秒构造旧回答；general reviewer 终
 **本轮总结（≤5 行）**：lane k1 修正 Omni-159 的显示时序：phases 1–8 读取和写入都保持蓝色持锁框，phases 9–10 才释放为灰色 recap。
 蓝色图例与蓝色对象在 phases 0–10 双向一致；主审计 176＋8、接缝 64 组状态均零失败，build／transcript／readability／deep／zh／mobile 全过。
 
-## lane d · 2026-12-16 · Voxt-196：Steps 1–2 画出一次听写的六阶段链
+## lane d · 2026-12-16 · Voxt-196：Steps 1–2 画出一次听写的六阶段链（复审修正）
 
-- **起点与单元**：HEAD＝`2f853cc4`，工作树干净。按 direction 09:00「无 queued 时取本书最老合格开放 P1」及上一轮记录，跳过已有已推修复的 Finding、P2 不插队，取 **Voxt-196（P1 · personal-dictionary Steps 1–2 缺一次听写的完整处理链）**。只改 Steps 1–2 与对应双语文案／deep／MDX／transcript／评分卡／审计；不改其他步、其他书或 `.bot/memory/`。
-- **修了什么**：两屏顶部共用同一条链：`audio → speech model → recognized text → local swap → language-model cleanup → final text`。Step 1 六相依次高亮各阶段并显示值的变化：识别文字写出 `call Preeya.`，本地替换（标 `outside model`）写出 `call Priya.`，语言模型清理（标 `inside model`）收到改好的句子，最终文字显示 `call Priya.`；下方词典一行写出 `term Priya`、`alias Preeya`、私有且不发送的行内备注，以及 `6 deletes + 5 keys = 11 keystrokes` 和本地替换先于清理、模型关掉也有效的说明。Step 2 五相：phase 0 高亮词典行，phases 1–4 高亮四个去处卡片与其到达的链上阶段；卡片分成 `OUTSIDE THE LANGUAGE MODEL · local`（1 语音模型提示、2 文字稿本地替换）和 `INSIDE THE LANGUAGE MODEL · its request`（3 术语表、4 全词典备注）两组，高亮时显示 `sent: Priya`／`replace: Preeya → Priya`／`sent: Priya + Preeya`／`sent: notes text` 和各自开关；行内备注标为私有、不发送，第四个去处来自 `settings.Dictionary.Notes`。
-- **手机与布局**：phone viewBox Step 1 高度 310、Step 2 高度 330，W 仍 300；手机不放 `.motion-focus`（避免紧排对象被红框穿字），用当前框自己的 2 px 描边、底色和值变化表示高亮；桌面链节点与卡片间隙留 ≥13 px，静止采样无红框穿字、文字互撞或出 SVG。桌面最低可见 SVG 字 **10.806 CSS px**；八组视口语言搭配的 controls 最大底边 **840.7 ≤ 844**（430 px 英文 Step 2），其余 786.2–818.8。
-- **双语 deep 与出处**：`src/deep/voxt-personal-dictionary.en.md`、`.zh.md` 的 Steps 1／2 改写为同一条六阶段链、模型外本地替换与模型内术语表／备注的分组，新增「为什么这一步是本地替换」并保留 `session/run.go:301,312`、`session/cleanup.go` 来源；MDX 双语 provenance 同步加入链与内外分组。caption 改短并保持英文每句 ≤15 词、中文每句 ≤25 字，`readability` 11 步 0 机械问题。ARIA 改为六阶段链、当前阶段和四个去处，随步跟链。
-- **定向审计**：新增 `.bot/out/voxt196-audit.mjs`，覆盖 en／zh × 桌面 1440×900、手机 360／390／430 × direct／前一步入口 × Steps 1–2；逐步逐相断言六个 `[data-chain]` 身份、当前高亮阶段、`outside`／`inside` 标签、Step 2 payload 与内外分组、私有备注、ARIA、文字互撞／出界／红框穿字、桌面字号与手机 controls 底边。结果 **796 checks、0 failures**（相位稳定后 320 ms 采样）。报告与代表相位 PNG 在 `.bot/out/voxt196-audit/`（`report.json`）。本模型无图像输入，PNG 未目检或声称视觉通过。
-- **硬门（dev 4701，BOOK=voxt ONLY=8）**：`npm run build` **137 页**；`transcript` 双跑同 md5 `b2f4984fd3fbb4707f648dbbc9520c1a`、11 步 0 flag；`readability` 11 步 0 mechanical problem；`deep-check 8` ok（11 steps）；`zh-check` all clear；英中本章 `mobile` 三宽度 no layout breaks，Steps 1／2 中文逐步字号门通过；`git diff --check` 干净。
-- **评分与边界（作者自评，待协调复审）**：Step 1／2 易读均 12/12、原十二项均 23/24（#4 记 1，PNG 未目检）、作者自检内容洞 0；真实儿童／真人冷读、真实 Voxt／模型／辅助技术未运行。Voxt-196 待协调复审，不自行关闭。下一步取同书下一合格开放 P1（Voxt-197；Voxt-217～219 为 P2，不插队）。
+- **起点与单元**：HEAD＝`ded8301c`，工作树干净。按 direction 09:00「无 queued 时取本书最老合格开放 P1」及上一轮记录，取 **Voxt-196（P1 · personal-dictionary Steps 1–2 缺一次听写的完整处理链）**；本轮只修上一轮提交的复审问题，Voxt-196 保持开放。只改 Steps 1–2 与对应双语文案／deep／MDX／transcript／评分卡／审计；不改其他步、其他书或 `.bot/memory/`。
+- **六阶段链与分组**：两屏顶部共用同一条链：`audio → speech model → recognized text → local swap → language-model cleanup → final text`。Step 1 六相依次高亮各阶段并显示值的变化：识别文字写出 `call Preeya.`，本地替换（标 `outside model`）写出 `call Priya.`，语言模型清理（标 `inside model`）收到改好的句子，最终文字显示 `call Priya.`；下方词典一行写出 `term Priya`、`alias Preeya`、私有且不发送的行内备注，以及 `6 deletes + 5 keys = 11 keystrokes` 和本地替换先于清理、模型关掉也有效的说明。Step 2 五相：phase 0 高亮词典行，phases 1–4 高亮四个去处卡片与其到达的链上阶段；桌面卡片分成 `OUTSIDE THE LANGUAGE MODEL`（1 语音模型提示、2 文字稿本地替换）和 `INSIDE THE LANGUAGE MODEL · its request`（3 术语表、4 全词典备注）两组，高亮时显示 `sent: Priya`／`replace: Preeya → Priya`／`sent: Priya + Preeya`／`sent: notes text` 和各自开关。**只有 route 2 是本地替换**；route 1 只是不经过语言模型，语音模型可以是另一台机器上的远程 ASR 服务，所以组标题不再写 `local`，route 1 也不叫 local。
+- **手机与布局**：phone viewBox Step 1 高度 310、Step 2 高度 330，W 仍 300；手机不放 `.motion-focus`（避免紧排对象被红框穿字），用当前框自己的 2 px 描边、底色和值变化表示高亮；桌面链节点与卡片间隙留 ≥13 px，静止采样无红框穿字、文字互撞或出 SVG。桌面最低可见 SVG 字 **10.806 CSS px**；八组视口语言搭配的 controls 最大底边 **840.7 ≤ 844**（430 px 英文 Step 2），其余 786.2–818.8。手机没有桌面组面板：副标题写 `outside the model: 1–2 · inside the model: 3–4`／`模型外：1–2 · 模型内：3–4`，四个去处叠成紧凑行，每行标题加一行 payload 与开关。
+- **双语 deep 与出处**：`src/deep/voxt-personal-dictionary.en.md`、`.zh.md` 的 Steps 1／2 改为同步描述：桌面从左往右横排（Step 1）或横排链加两组桌面卡片（Step 2），手机从上往下叠成六行并用紧凑 route 行与副标题内外映射；明确只有 route 2 是本地替换、route 1 的语音模型可以是远程 ASR 服务；保留 `session/run.go:301,312`、`session/cleanup.go` 来源。MDX 双语 provenance 同步加入链与内外分组。caption 保持英文每句 ≤15 词、中文每句 ≤25 字，`readability` 11 步 0 机械问题。ARIA 改为六阶段链、当前阶段和四个去处，随步跟链。
+- **定向审计（复审后加强）**：`.bot/out/voxt196-audit.mjs` 覆盖 en／zh × 桌面 1440×900、手机 360／390／430 × direct／前一步入口 × Steps 1–2。组件给链节点加 `data-value`（英中 waiting／等待与真实值），给四条去处加 `data-route`、`data-group`、`data-active`；审计逐相核对：六链身份与当前高亮（含可见 2 px 描边）、Step 1 recap／local／cleanup／final 在各相位从 `waiting／等待` 到 `call Preeya.`／`Preeya → Priya`／`call Priya.`／`call Priya.` 的精确值且末相全局无 `waiting／等待`、Step 2 四条 route 的 id／group／active、每个 phase 的完整可见 title＋payload＋switches 行、桌面组标题不再含 `local`／`本地`、手机副标题且无桌面组面板。每次截图前核对 `.counter`、`data-animation-step`、`data-animation-phase`，按真实 step／phase 存图（**76** 张，均 `>1 kB`）。结果连跑两次均为 **2596 checks、0 failures**（相位稳定 450 ms 采样），`report.json` 在 `.bot/out/voxt196-audit/`；代表终相图 `.bot/out/voxt196-audit/en-desktop-direct-s2-p4.png` 与 `.bot/out/voxt196-audit/en-desktop-direct-s1-p5.png` 为当前组件重生成并核对存在。本模型无图像输入，PNG 未目检或声称视觉通过。
+- **硬门（dev 4701，BOOK=voxt ONLY=8）**：`npm run build` **137 页**；`transcript` 双跑同 md5 `4fb21dfd82e4e557bd4fef43fa320094`、11 步 0 flag；`readability` 11 步 0 mechanical problem；`deep-check 8` ok（11 steps）；`zh-check` all clear；英中本章 `mobile` 三宽度 no layout breaks，Steps 1／2 中文逐步字号门通过；`git diff --check` 干净。
+- **评分与边界（作者自评，待协调复审）**：Step 1／2 易读均 12/12、原十二项均 23/24（#4 记 1，PNG 未目检）、作者自检内容洞 0；真实儿童／真人冷读、真实 Voxt／模型／辅助技术未运行。Voxt-196 保持开放待协调复审；下一步取同书下一合格开放 P1（Voxt-197）。
 
-**本轮总结（≤5 行）**：lane d 修 Voxt-196：`personal-dictionary` Steps 1／2 同屏画出 audio→speech model→recognized text→local swap→language-model cleanup→final text 六阶段链，逐相高亮当前阶段，并把模型外本地替换与模型内 glossary／notes 分组。
-Step 1 六相显示 `Preeya → Priya` 到清理／最终文字；Step 2 四个去处分两组并逐相揭示 payload 与开关；手机高度 310／330，controls 底边 ≤840.7（首屏 844）。
-定向审计 796 checks、0 failures；桌面最低字 10.806 CSS px；build 137、transcript 双跑同 md5、readability／deep-check／zh-check／mobile 全过。
-双语 deep 与 MDX 出处同步；`#4` 与真实儿童冷读未跑；Voxt-196 待协调复审，下一合格 P1 为 Voxt-197。
+**本轮总结（≤5 行）**：lane d 修 Voxt-196 复审四项：去掉 route 1 所在的假 `local` 组名，明确只有 route 2 是本地替换、route 1 可去远程 ASR；双语 deep 分写桌面横排／手机竖排及手机紧凑内外映射。
+审计加强为 2596 checks 并连跑两次 0 failures：逐相精确断言 route id／group／active／payload／switches、Step 1 各阶段链值与英中 `等待`，核对 `.counter` 并保存 76 张真实 step／phase 图。
+build 137、transcript 双跑同 md5 `4fb21dfd…`、readability／deep-check／zh-check／mobile 全过；手机 controls ≤840.7，桌面字 ≥10.806。
+证据图 `.bot/out/voxt196-audit/en-desktop-direct-s2-p4.png`（存在，PNG 未目检）；Voxt-196 保持开放，下一合格 P1 为 Voxt-197。
+
 
 ## lane k1 · 2026-12-16 · Omni-159 跟进：R3／R4 锁相位与逐相图例对象
 
