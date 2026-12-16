@@ -18,7 +18,7 @@ const PANELS = {
   },
   3: {
     desktop: [{ x: 20, y: 66, w: 440, h: 130 }, { x: 480, y: 66, w: 220, h: 130 }, { x: 20, y: 258, w: 680, h: 140 }],
-    phone: [{ x: 10, y: 46, w: 315, h: 56 }, { x: 10, y: 108, w: 315, h: 124 }],
+    phone: [{ x: 10, y: 46, w: 315, h: 66 }, { x: 10, y: 118, w: 315, h: 124 }],
   },
 };
 
@@ -83,6 +83,7 @@ const presence = (step, lang, texts) => {
   }
   return {
     recordings: has('SYNTHETIC') || has('合成嗓音') || has('synthetic'),
+    durations: has('169') && has('95') && has('104') && (has(' s') || has('秒')),
     formula: has('29 + 2 = 31'),
     clip: has('VoxtNew 的新版本用 MLX 在本地跑语音模型。'),
     check: lang === 'en' ? has('check: is VoxtNew') : has('检查：') && has('VoxtNew'),
@@ -108,14 +109,14 @@ const EXPECT = {
   },
   3: {
     presence: [
-      { recordings: true, formula: false, clip: false, check: false, without: false, with: false, totals: false, warnings: false },
-      { recordings: true, formula: true, clip: false, check: false, without: false, with: false, totals: false, warnings: false },
-      { recordings: true, formula: true, clip: true, check: false, without: false, with: false, totals: false, warnings: false },
-      { recordings: true, formula: true, clip: true, check: true, without: false, with: false, totals: false, warnings: false },
-      { recordings: true, formula: true, clip: true, check: true, without: true, with: false, totals: false, warnings: false },
-      { recordings: true, formula: true, clip: true, check: true, without: true, with: true, totals: false, warnings: false },
-      { recordings: true, formula: true, clip: true, check: true, without: true, with: true, totals: true, warnings: false },
-      { recordings: true, formula: true, clip: true, check: true, without: true, with: true, totals: true, warnings: true },
+      { recordings: true, durations: true, formula: false, clip: false, check: false, without: false, with: false, totals: false, warnings: false },
+      { recordings: true, durations: true, formula: true, clip: false, check: false, without: false, with: false, totals: false, warnings: false },
+      { recordings: true, durations: true, formula: true, clip: true, check: false, without: false, with: false, totals: false, warnings: false },
+      { recordings: true, durations: true, formula: true, clip: true, check: true, without: false, with: false, totals: false, warnings: false },
+      { recordings: true, durations: true, formula: true, clip: true, check: true, without: true, with: false, totals: false, warnings: false },
+      { recordings: true, durations: true, formula: true, clip: true, check: true, without: true, with: true, totals: false, warnings: false },
+      { recordings: true, durations: true, formula: true, clip: true, check: true, without: true, with: true, totals: true, warnings: false },
+      { recordings: true, durations: true, formula: true, clip: true, check: true, without: true, with: true, totals: true, warnings: true },
     ],
   },
 };
