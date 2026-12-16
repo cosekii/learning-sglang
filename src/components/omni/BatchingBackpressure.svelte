@@ -94,8 +94,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'A and B share one 16 GB weight read from chapter 5 Step 2. Follow their route through each queue and limit.',
-    captionZh: 'A、B 共用一次 16 GB 权重读取，和第 5 章第 2 步相同。跟着它们走过每条队列和上限。',
+    caption: "Chapter 5 Step 7's retained transfer is not ready work. A separate ready Llama example lets A and B share one 16 GB weight read.",
+    captionZh: '第 5 章第 7 步留下的传输不是就绪工作。另起就绪的 Llama 例子，A、B 共用一次 16 GB 权重读取。',
   }, {
     caption: 'The shipped zero-wait path starts A and B now. The five-ms comparison starts them five ms later; C misses both.',
     captionZh: '出厂的零等待路径立即收集 A、B。教学对照等到 5 ms，C 在 6 ms 才到，仍没赶上。',
@@ -288,8 +288,8 @@
         </marker>
       </defs>
       {#if scene === -1}
-      <text x={phone ? 15 : 20} y="20" class="tag strong">{t('Ch. 5 Step 2 · one weight read can serve two requests', '第 5 章第 2 步 · 一次权重读取可以服务两条请求')}</text>
-      <text x={phone ? 15 : 20} y="42" class="tag">{phone ? t('A + B · Ch. 5 example · not Omni timing', '构造 A + B · 第 5 章例子 · 非 Omni 耗时') : t('constructed A + B · Llama-3-8B/H100 example, not Omni timing', '构造 A + B · Llama-3-8B/H100 例子，不是 Omni 耗时')}</text>
+      <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('Learning SGLang Ch. 5 Step 2 · ready A + B share weights', 'Learning SGLang 第 5 章第 2 步 · 就绪 A+B 共用权重读取') : t('Learning SGLang Ch. 5 Step 2 · two ready requests share one weight read', 'Learning SGLang 第 5 章第 2 步 · 两条就绪请求共用一次权重读取')}</text>
+      <text x={phone ? 15 : 20} y="42" class="tag">{phone ? t('Omni Ch. 5 Step 7 · retained transfer ≠ ready', 'Omni 第 5 章第 7 步 · 留下的传输 ≠ 就绪') : t('Omni Ch. 5 Step 7 · retained transfer = KV wait, not ready work · below = separate Llama example', 'Omni 第 5 章第 7 步 · 留下的传输在等 KV，不是就绪工作 · 下图另起 Llama 例子')}</text>
       {#if phone}
         <rect x="15" y="56" width="130" height="104" rx="9" fill="var(--bg)" stroke="var(--line)" />
         <rect x="155" y="56" width="130" height="104" rx="9" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 2 ? 2 : 1} />
@@ -395,7 +395,7 @@
           <text x="375" y="408" class="tag strong">Step 2 · 5 ms = {t('teaching counterfactual', '教学反事实')}</text>
         {/if}
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Ch. 5 Step 2 example · no Omni measurement', '第 5 章第 2 步的例子 · 非 Omni 实测') : t('16 GB and 4.8 ms come from Ch. 5 Step 2; this is not a measured Omni request.', '16 GB 和 4.8 ms 来自第 5 章第 2 步；这不是 Omni 实测请求。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('KV leases excluded · borrowed example · no Omni timing', 'KV 租约不计入 · 借用例子 · 非 Omni 实测') : t('KV leases are excluded; 16 GB and 4.8 ms come from Learning SGLang Ch. 5 Step 2, not an Omni measurement.', 'KV 租约不计入；16 GB 和 4.8 ms 来自 Learning SGLang 第 5 章第 2 步，不是 Omni 实测。')}</text>
       {:else if scene === 0}
       <text x={phone ? 15 : 20} y="20" class="tag strong">SimpleScheduler.collect_batch · {t('shipped path plays first', '先演出厂路径')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">{phone ? t(`${BATCH_WAIT_FIRST_ID} first @ ${BATCH_WAIT_FIRST_ARRIVAL_MS} ms · B ready · ${BATCH_WAIT_LATE_ID} @ ${BATCH_WAIT_LATE_MS} ms · cap ${BATCH_WAIT_MAX_SIZE}`, `${BATCH_WAIT_FIRST_ID} ${BATCH_WAIT_FIRST_ARRIVAL_MS} ms 首到 · B 就绪 · ${BATCH_WAIT_LATE_ID} ${BATCH_WAIT_LATE_MS} ms 到 · 上限 ${BATCH_WAIT_MAX_SIZE}`) : t(`max_batch_size = ${BATCH_WAIT_MAX_SIZE} · ${BATCH_WAIT_FIRST_ID} arrives first at ${BATCH_WAIT_FIRST_ARRIVAL_MS} ms · B also ready · ${BATCH_WAIT_LATE_ID} @ ${BATCH_WAIT_LATE_MS} ms`, `max_batch_size = ${BATCH_WAIT_MAX_SIZE} · ${BATCH_WAIT_FIRST_ID} 在 ${BATCH_WAIT_FIRST_ARRIVAL_MS} ms 首到 · B 也已就绪 · ${BATCH_WAIT_LATE_ID} 在 ${BATCH_WAIT_LATE_MS} ms 到`)}</text>

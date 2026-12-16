@@ -1,10 +1,10 @@
 ## 第 1 步 · 一张请求地图和一次共享权重读取
 
-> **一句话：** A、B 可以共享一次 16 GB 权重读取；这条语音请求路线标出了本章队列、可选路径和上限的位置。
+> **一句话：** 第 5 章第 7 步留下的 KV 传输不会变成就绪工作；另起就绪的 Llama 例子，A、B 共用一次 16 GB 权重读取，再展开本章的语音请求队列地图。
 
 ### 图上是什么
 
-- 上方对照沿用 Learning SGLang 第 5 章第 2 步的 Llama-3-8B/H100 例子。分开读取两次 16 GB，权重流量是 32 GB；A、B 共用一次读取则是 16 GB，两个 token 仍共用一个 4.8 ms 的步。这是机制示例，不是 Omni 实测。
+- Omni 第 5 章第 7 步留下的 KV 传输不会重跑或变成就绪工作，它的租约也不计入权重流量。上方对照另起 Learning SGLang 第 5 章第 2 步的就绪 Llama-3-8B/H100 例子。分开读取两次 16 GB，权重流量是 32 GB；A、B 共用一次读取则是 16 GB，两个 token 仍共用一个 4.8 ms 的步。这是机制示例，不是 Omni 实测。
 - 实现地图跟随一条构造语音请求，从 Router／coordinator 准入，经过 `audio_encoder`、`thinker + talker_ar`（`OmniScheduler`）、`code2wav` 和 `DirectResponseBody`，最后回到客户端。`SimpleScheduler` 收集现成工作，`OmniScheduler` 保留 running 和 waiting 行，`DirectResponseBody` 转发客户端 poll。FIFO 表示先到先处理。
 - 步号标出后续每个机制的位置：第 2 步收集，第 3 步 AR，第 4 步可选参考编码，第 5 步音频编码，第 6 步完整请求和流式 Code2Wav，第 7 步 FIFO 实测，第 8 步准入，第 9 步响应 poll。地图明确标出第 2 步的 5 ms 反事实、第 4 步的教学上限 4、第 6 步的构造选择器、第 8 步的教学上限 2 和 no-fail-fast 虚线（假想的队列），以及第 9 步的假设 pump。测量卡上的 B 表示 batch 上限，不是请求 B：B1 每次调用一条，B8 每次最多八条。
 - 地图使用真实实现名称和构造的 A、B。可选参考编码是侧边输入；历史 FIFO 测量是 batching 的证据，不是请求路线里的另一个 stage。

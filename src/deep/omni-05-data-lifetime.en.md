@@ -297,7 +297,7 @@ Step 7 keeps the same two resource rules, but removes the ACK entirely. The ACK 
 - These are two independent constructed examples with no real timer. The pinned default is `ack_timeout_s = 30 s`. Each ACK wait and each operation wait receives its own timeout; 30 seconds is not a shared budget for the whole transfer.
 - On phones, SHM and KV use the same panel slot one after another instead of two tall panels. The last phase keeps both outcome summaries and the SHM cleanup chain.
 - In the upper SHM example, no ACK arrives. The ACK wait raises `TimeoutError`, labelled `E`, while `receiver_terminal` remains false. The watcher calls `mark_receiver_failed(E)`. The SHM wait then unlinks the block and returns one write permit in `finally`, changing the free count from one to two. Only afterward does the watcher remove `pending[A]`.
-- In the lower KV example, `retain_pending_on_failure = true`. Its ACK wait also times out without a terminal ACK. The retention guard therefore keeps the record: the active pending map loses A, the retained list gains A, and the lease stays held until the process exits.
+- In the lower KV example, `retain_pending_on_failure = true`. Its ACK wait also times out without a terminal ACK. The retention guard therefore keeps the record: the active pending map loses A, the retained list gains A, and the lease stays held until the process exits. The retained transfer does not resume or become ready request work.
 - Red marks the timeout. Orange marks the retained KV resources. A timeout is a local sender outcome, not the receiver's terminal answer.
 
 ### The numbers on the stage
@@ -338,4 +338,4 @@ Line numbers refer to `origin/main@0e641996a0c2`.
 
 ### Next
 
-The chapter's answer is now complete. DataRef locates data, pending tracks the read, and terminal ACKs tell the sender which cleanup is safe. A slow or unreachable reader can hold resources longer; the next chapter asks when waiting for a batch adds delay without adding work.
+The chapter's answer is now complete. DataRef locates data, pending tracks the read, and terminal ACKs tell the sender which cleanup is safe. A's retained KV transfer is still waiting, not ready work. The next chapter contrasts that wait with a separate ready Llama example: when can ready requests share one weight read, and when does batching only add delay?

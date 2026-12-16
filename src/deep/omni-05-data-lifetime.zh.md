@@ -297,7 +297,7 @@ $$R=\mathrm{true}\land\neg\mathrm{false}=\mathrm{true}$$
 - 两个例子彼此独立，都是构造例，没有运行真实计时器。固定源码的默认值是 `ack_timeout_s = 30 s`。每次 ACK 等待和每次 operation 等待各自有这个超时，不是整次传输共用 30 秒。
 - 手机上，SHM 和 KV 先后使用同一个面板位置，不再上下叠两张高面板。最后一相保留两种结果的摘要和 SHM 清理链。
 - 上方 SHM 例子一直没有 ACK。ACK 等待抛出 `TimeoutError`，记作 `E`，`receiver_terminal` 仍为 false。watcher 调用 `mark_receiver_failed(E)`。SHM 等待随后移除共享块名字，并在 `finally` 归还一个写入名额，空闲数从一变二。之后 watcher 才删除 `pending[A]`。
-- 下方 KV 例子的 `retain_pending_on_failure = true`。ACK 等待同样超时，且没有终态 ACK。保留条件因此成立：活动 pending 表移除 A，保留列表加入 A，租约一直保留到进程退出。
+- 下方 KV 例子的 `retain_pending_on_failure = true`。ACK 等待同样超时，且没有终态 ACK。保留条件因此成立：活动 pending 表移除 A，保留列表加入 A，租约一直保留到进程退出。留下的传输不会重跑，也不会变成就绪的请求工作。
 - 红色表示超时，橙色表示保留的 KV 资源。超时是发送方本地得到的结果，不是接收方的终态回复。
 
 ### 代入图上的数
@@ -338,4 +338,4 @@ operation 等待也接收 `timeout=self.ack_timeout_s`。SHM 例子已经通过 
 
 ### 接下来
 
-现在可以回答章首问题：DataRef 帮读者找数据，pending 记录读取状态，终态 ACK 告诉发送方怎样清理才安全。读者较慢或无法回复时，资源会占用更久；下一章问：凑批等待何时只增加延迟，没有增加工作。
+现在可以回答章首问题：DataRef 帮读者找数据，pending 记录读取状态，终态 ACK 告诉发送方怎样清理才安全。A 留下的 KV 传输仍在等待，不是就绪工作。下一章用另起的就绪 Llama 例子作对照：就绪请求何时能共用一次权重读取，凑批何时只增加等待？

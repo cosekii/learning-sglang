@@ -633,7 +633,7 @@
             <rect x="455" y="318" width="230" height="87" rx="8" fill={phase >= 7 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 7 ? 'var(--gen)' : 'var(--line)'} />
             <text x="468" y="339" class="rowlabel">3 · {t('RETAINED = KEPT PENDING', '保留 = 留下的 pending')}</text>
             <text x="468" y="362" class="mono">{phase >= 7 ? `retained list: [A] · ${LIFETIME_KV_RETAINED_COUNT}` : 'retained list: empty'}</text>
-            <text x="468" y="383" class="tag">{phase >= 7 ? t('timeout is not a terminal ACK', '超时不算终态 ACK') : t('nothing retained yet', '还没有保留项')}</text>
+            <text x="468" y="383" class="tag">{phase >= 7 ? t('no terminal ACK · transfer not resumed', '无终态 ACK · 传输不重跑') : t('nothing retained yet', '还没有保留项')}</text>
             <text x="468" y="400" class="tag">{phase >= 7 ? t('lease held until process exits', '租约保留到进程退出') : t('no early release', '不能提前释放')}</text>
           </g>
         </g>
@@ -671,12 +671,12 @@
             <text x="28" y="198" class="tag">TimeoutError · receiver_terminal = false</text>
             <text x="28" y="214" class="tag">retain_pending_on_failure = true</text>
             <text x="28" y="230" class="tag">pending map: no A → retained list: [A] · {LIFETIME_KV_RETAINED_COUNT}</text>
-            <text x="28" y="246" class="tag">{t('timeout is not a terminal ACK · lease held', '超时不算终态 ACK · 租约仍持有')}</text>
+            <text x="28" y="246" class="tag">{t('lease held · transfer not resumed', '租约保留 · 传输不重跑')}</text>
           </g>
         {/if}
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Default 30 s per wait · constructed; no timer ran.', '默认每次等待 30 秒 · 构造例，未跑计时器。') : t('Pinned default: 30 s per wait, not one shared budget. Constructed examples; no timer ran.', '固定源码默认每次等待 30 秒，不是共用总预算。构造例，未跑计时器。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: when does a batch wait add only delay?', '下一章：凑批等待何时只增加延迟？') : t('Next chapter: when does waiting for a batch add delay without adding work?', '下一章：凑批等待何时只增加延迟，没有增加工作？')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: when can ready requests share one weight read?', '下一章：就绪请求何时共用一次权重读取？') : t("Next: A's retained transfer is not ready work; when can ready requests share one weight read?", '下一章：A 留下的传输不是就绪工作；就绪请求何时共用一次权重读取？')}</text>
       {/if}
     </svg>
   </div>

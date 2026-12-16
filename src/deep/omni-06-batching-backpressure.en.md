@@ -1,10 +1,10 @@
 ## Step 1 · One request map and one shared weight read
 
-> **In one sentence:** A and B can share one 16 GB weight read, and their speech-request route shows where this chapter's queues, optional paths and limits sit.
+> **In one sentence:** Ch. 5 Step 7's retained KV transfer does not become ready work; in a separate ready Llama example, A and B share one 16 GB weight read before this chapter maps speech-request queues.
 
 ### What the picture shows
 
-- The top comparison reuses Learning SGLang Ch. 5 Step 2's Llama-3-8B/H100 example. Two separate 16 GB reads cost 32 GB of weight traffic. A and B sharing one read cost 16 GB, and two tokens still use one 4.8 ms step. This is a mechanism example, not an Omni benchmark.
+- Omni Ch. 5 Step 7's retained KV transfer does not resume or become ready work, and its lease is excluded from weight traffic. The top comparison then starts a separate, ready Learning SGLang Ch. 5 Step 2 Llama-3-8B/H100 example. Two separate 16 GB reads cost 32 GB of weight traffic. A and B sharing one read cost 16 GB, and two tokens still use one 4.8 ms step. This is a mechanism example, not an Omni benchmark.
 - The implementation map follows a constructed speech request through Router/coordinator admission, `audio_encoder`, `thinker + talker_ar` (`OmniScheduler`), `code2wav` and `DirectResponseBody`, back to the client. `SimpleScheduler` collects ready work, `OmniScheduler` keeps running and waiting rows, and `DirectResponseBody` forwards client polls. FIFO means first in, first out.
 - Step labels locate every following mechanism: collection in Step 2, AR in Step 3, optional reference encoding in Step 4, audio encoding in Step 5, whole-request and streaming Code2Wav in Step 6, the measured FIFO comparison in Step 7, admission in Step 8 and response polling in Step 9. The map explicitly marks Step 2's five-ms counterfactual, Step 4's teaching cap four, Step 6's constructed selector, Step 8's teaching cap two and no-fail-fast lane (a made-up queue), and Step 9's hypothetical pump. On the measurement card, B names a batch cap rather than request B: B1 handles one request per call and B8 handles up to eight.
 - The map uses real implementation names with constructed A and B. Optional reference encoding is a side input, and the historical FIFO measurement is evidence about batching rather than another stage in the request route.
