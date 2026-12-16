@@ -15,6 +15,8 @@
     OPT_REF_CACHE_MAX_ITEMS,
     OPT_REF_CACHE_MAX_MB,
     OPT_SPEAKER_CACHE_MAX_MB,
+    OPT_AUDIO_WARMUP_ITERATIONS,
+    OPT_AUDIO_CAPTURE_RUN,
     OPT_AUDIO_TOKEN_BUCKETS,
     OPT_AUDIO_REAL_TOKENS,
     OPT_AUDIO_BUCKET_TOKENS,
@@ -40,8 +42,8 @@
     caption: 'Async decode lets the GPU start step N before the CPU finishes step N−1. Their work can overlap.',
     captionZh: '异步 decode 让 GPU 先开始第 N 步，CPU 后收尾第 N−1 步。两边的工作可以重叠。',
   }, {
-    caption: 'The audio encoder can capture its layer stack once. Matching calls replay those kernels as one graph.',
-    captionZh: 'audio encoder 可以把整层序列录一次。匹配的调用把同一组 kernels 作为一张 graph 重放。',
+    caption: 'Three runs warm up; the fourth records. Handled capture failure clears every graph before publication.',
+    captionZh: '先普通运行三次，第四次才录制。可处理的录制失败会清空所有 graph，不发布。',
   }, {
     caption: `A ${OPT_AUDIO_REAL_TOKENS}-token input uses the ${OPT_AUDIO_BUCKET_TOKENS}-token graph. It pads ${OPT_AUDIO_PADDING_TOKENS} zeros, replays, then keeps the first ${OPT_AUDIO_REAL_TOKENS} outputs.`,
     captionZh: `${OPT_AUDIO_REAL_TOKENS} 个 token 选用 ${OPT_AUDIO_BUCKET_TOKENS} 格 graph。补 ${OPT_AUDIO_PADDING_TOKENS} 个零后重放，只留前 ${OPT_AUDIO_REAL_TOKENS} 份输出。`,
@@ -54,7 +56,7 @@
     const q = Number(new URLSearchParams(window.location.search).get('step'));
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
-  const PHASE_COUNTS = [5, 6, 9, 5, 7, 4, 8];
+  const PHASE_COUNTS = [5, 6, 9, 5, 10, 4, 8];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -83,7 +85,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 940, 860, 830, 810, 800, 900][step] : [500, 510, 590, 650, 560, 600, 620][step]);
+  const H = $derived(phone ? [790, 940, 860, 830, 325, 800, 900][step] : [500, 510, 590, 650, 680, 600, 620][step]);
   const fade = 'transition: opacity 300ms';
   // Step 2: the service stats line counts misses and hits as each request resolves.
   const cacheStats = $derived(`stats: misses ${phase >= 1 ? 1 : 0} · hits ${phase >= 4 ? 2 : phase >= 3 ? 1 : 0}`);
@@ -110,7 +112,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} class:small-text-13={[2, 3, 4, 5, 6].includes(step)}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} class:small-text-13={[2, 3, 4, 5, 6].includes(step)} class:compact-phone-graph={phone && step === 4}>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <defs>
         <marker id="opt-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
@@ -478,70 +480,103 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Ordering only · MOSS default off' : 'Constructed ordering; no speedup claimed. MOSS-TTS-Local defaults async decode off.', phone ? '只看顺序 · MOSS 默认关闭' : '构造顺序，不声称加速。MOSS-TTS-Local 默认关闭异步 decode。')}</text>
       {:else if step === 4}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'audio graph · 4/4 · 1/2' : 'Qwen3-Omni audio graph · 4 of 4 · 1/2', phone ? 'audio graph · 4/4 · 1/2' : 'Qwen3-Omni audio graph · 4 / 4 · 1/2')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'CUDA graph = record once, then replay' : 'Learning SGLang Ch. 11 Steps 6–7: a CUDA graph records launches, then replays them', phone ? 'CUDA graph = 录一次，再重放' : 'Learning SGLang 第 11 章第 6–7 步：CUDA graph 录下 launches，再重放')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue kernels · orange graph · grey CPU' : 'blue = GPU kernels · orange = graph · grey = CPU dispatch', phone ? '蓝 kernels · 橙 graph · 灰 CPU' : '蓝 = GPU kernels · 橙 = graph · 灰 = CPU dispatch')}</text>
-        {#if !phone}
-          {#each [false, true] as graphed}
-            {@const x = graphed ? 375 : 30}
-            <rect x={x} y="102" width="315" height="389" rx="12" fill="var(--bg)" stroke={graphed ? 'var(--gen)' : 'var(--line)'} />
-            <text x={x + 15} y="128" class="small strong">{graphed ? t('CUDA GRAPH', 'CUDA GRAPH') : t('EAGER · EVERY CALL', 'EAGER · 每次调用')}</text>
-            <rect x={x + 45} y="143" width="225" height="35" rx="7" fill="white" stroke={graphed ? 'var(--gen)' : 'var(--faint)'} />
-            <text x={x + 157} y="166" text-anchor="middle" class="small">{graphed ? (phase >= 6 ? t('replay once → whole stack', '重放一次 → 整层序列') : phase >= 5 ? t('capture: record the stack', 'capture：录下层序列') : t('waiting for a matching call', '等待匹配的调用')) : (phase >= 1 && phase <= 4 ? t('one dispatch at a time', '一次 dispatch 一个') : t('CPU dispatches every kernel', 'CPU 逐个 dispatch kernels'))}</text>
-            {#if graphed}
-              <g opacity={phase >= 5 ? 1 : 0} style={fade}>
-                <rect x={x + 24} y="190" width="267" height="250" rx="10" fill="var(--gen-soft)" fill-opacity="0.35" stroke="var(--gen)" stroke-width="2" />
-                <text x={x + 39} y="210" class="small strong">GRAPH</text>
-              </g>
-              {#if phase >= 6}
-                <line x1={x + 157} y1="179" x2={x + 157} y2="189" stroke="var(--gen)" stroke-width="3" />
-              {/if}
-            {/if}
-            {#each [t('attention', '注意力'), 'MLP', t('attention', '注意力'), 'MLP', '…'] as kernel, i}
-              {@const y = 222 + i * 43}
-              {@const executed = graphed ? phase >= 5 : phase > i && i < 4}
-              <g opacity={graphed && phase < 5 ? 0 : 1} style={fade}>
-                <rect x={x + 52} y={y} width="211" height="30" rx="5" fill={executed ? 'var(--accent-soft)' : 'var(--bg)'} stroke={executed ? 'var(--accent)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
-                <text x={x + 157} y={y + 21} text-anchor="middle" class="small">{kernel}</text>
-                {#if !graphed && phase === i + 1 && i < 4}
-                  <line x1={x + 157} y1={y - 11} x2={x + 157} y2={y - 3} stroke="var(--faint)" stroke-width="3" />
-                {/if}
-              </g>
-            {/each}
-            <text x={x + 157} y="469" text-anchor="middle" class="small strong" opacity={(graphed ? phase >= 6 : phase >= 4) ? 1 : 0} style={fade}>{graphed ? t('one graph replay for the stack', '整层序列一次 graph replay') : t('one dispatch per kernel', '每个 kernel 一次 dispatch')}</text>
-          {/each}
-          <text x="360" y="522" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0} style={fade}>{t('Same kernels and math; only the CPU submission path changes.', 'kernels 和数学不变；改变的是 CPU 提交路径。')}</text>
-        {:else}
-          {#each [false, true] as graphed}
-            {@const y = graphed ? 423 : 98}
-            <rect x="18" y={y} width="264" height="303" rx="11" fill="var(--bg)" stroke={graphed ? 'var(--gen)' : 'var(--line)'} />
-            <text x="32" y={y + 24} class="small strong">{graphed ? 'CUDA GRAPH' : 'EAGER'}</text>
-            <rect x="32" y={y + 37} width="236" height="32" rx="6" fill="white" stroke={graphed ? 'var(--gen)' : 'var(--faint)'} />
-            <text x="150" y={y + 58} text-anchor="middle" class="small">{graphed ? (phase >= 6 ? t('replay once → stack', '重放一次 → 层序列') : phase >= 5 ? t('capture: record stack', 'capture：录下层序列') : t('waiting for a match', '等待匹配调用')) : (phase >= 1 && phase <= 4 ? t('one dispatch at a time', '一次 dispatch 一个') : t('CPU dispatches each kernel', 'CPU 逐个 dispatch'))}</text>
-            {#if graphed}
-              <g opacity={phase >= 5 ? 1 : 0} style={fade}>
-                <rect x="27" y={y + 78} width="246" height="181" rx="8" fill="var(--gen-soft)" fill-opacity="0.35" stroke="var(--gen)" />
-                <text x="39" y={y + 97} class="small strong">GRAPH</text>
-              </g>
-              {#if phase >= 6}
-                <line x1="150" y1={y + 70} x2="150" y2={y + 77} stroke="var(--gen)" stroke-width="3" />
-              {/if}
-            {/if}
-            {#each [t('attention', '注意力'), 'MLP', t('attention', '注意力'), 'MLP', '…'] as kernel, i}
-              {@const ky = y + 105 + i * 31}
-              {@const executed = graphed ? phase >= 5 : phase > i && i < 4}
-              <g opacity={graphed && phase < 5 ? 0 : 1} style={fade}>
-                <rect x="58" y={ky} width="184" height="24" rx="5" fill={executed ? 'var(--accent-soft)' : 'var(--bg)'} stroke={executed ? 'var(--accent)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
-                <text x="150" y={ky + 17} text-anchor="middle" class="small">{kernel}</text>
-                {#if !graphed && phase === i + 1 && i < 4}
-                  <line x1="150" y1={ky - 7} x2="150" y2={ky - 2} stroke="var(--faint)" stroke-width="3" />
-                {/if}
-              </g>
-            {/each}
-            <text x="150" y={y + 282} text-anchor="middle" class="small strong" opacity={(graphed ? phase >= 6 : phase >= 4) ? 1 : 0} style={fade}>{graphed ? t('one graph replay', '一次 graph replay') : t('dispatch per kernel', '逐个 dispatch')}</text>
-          {/each}
-          <text x="150" y="754" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0} style={fade}>{t('Same kernels; new submission path.', 'kernels 不变；提交路径改变。')}</text>
+        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'capture = record · publish = install' : 'capture = record one run · publish = install the graph runner and wrapper', phone ? 'capture = 录制 · publish = 安装' : 'capture = 录下一次运行 · publish = 安装 graph runner 和 wrapper')}</text>
+        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? (phase === 9 ? 'orange graph · red error' : 'blue warm · orange graph · red error') : 'blue = ordinary run · orange = captured/published · red = caught failure', phone ? (phase === 9 ? '橙 graph · 红失败' : '蓝预热 · 橙 graph · 红失败') : '蓝 = 普通运行 · 橙 = 已录制/已发布 · 红 = 捕获的失败')}</text>
+        {#if !phone || phase === 0}
+          <rect data-capture-eligibility="option+cuda+packed-attention" x={phone ? 18 : 30} y="96" width={phone ? 264 : 660} height="80" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 32 : 45} y="119" class="small strong">{t(phone ? 'STARTUP CHECK · else: eager, no runner' : 'STARTUP CHECK · ALL MUST PASS', phone ? '启动检查 · 否则 eager，无 runner' : '启动检查 · 必须全部通过')}</text>
+          <text x={phone ? 32 : 45} y="142" class="small">{t(phone ? 'ON · CUDA · packed attention ✓' : "option ON · CUDA · packed attention = this stack's attention path", phone ? '开启 · CUDA · packed attention ✓' : '选项开启 · CUDA · packed attention = 本层序列的 attention 路径')}</text>
+          <text x={phone ? 32 : 45} y="163" class="small">{t(phone ? "= this stack's attention · fp16/bf16" : 'supported: fp16/bf16 · otherwise: eager, no graph runner', phone ? '= 本层序列的 attention · fp16/bf16' : '支持 fp16/bf16 · 否则 eager，不建 graph runner')}</text>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Opt-in · eager fallback remains' : 'Opt-in audio-layer graphs; eager fallback remains. No timing win claimed.', phone ? '可选开启 · 保留 eager 回退' : '可选 audio 层 graph；保留 eager 回退，不声称耗时收益。')}</text>
+        {#if !phone}
+          <rect data-graph-success-state={phase >= 6 ? 'published' : phase >= 5 ? 'captured-all' : phase >= 4 ? 'capturing' : 'warming'} data-graph-success-count={phase >= 5 ? OPT_AUDIO_GRAPH_COUNT : phase >= 4 ? 1 : 0} x="30" y="194" width="315" height="442" rx="12" fill="var(--bg)" stroke={phase >= 6 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="45" y="220" class="small strong">{t('SUCCESS RUN · DEFAULT STARTUP', '成功轮 · 默认启动')}</text>
+          <text x="45" y="244" class="small">{t('one bucket: 128 = captured input size', '一个 bucket：128 = 已 capture 的输入大小')}</text>
+          <text x="45" y="267" class="code">WARMUP_ITERATIONS = {OPT_AUDIO_WARMUP_ITERATIONS}</text>
+          {#each [1, 2, 3] as run}
+            {@const y = 249 + run * 29}
+            <rect x="45" y={y} width="270" height="24" rx="5" fill={phase >= run ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= run ? 'var(--accent)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
+            <text data-graph-warmup={run} x="57" y={y + 17} class="small">run {run} · {t('ordinary · output discarded', '普通运行 · 丢弃输出')}</text>
+          {/each}
+          <rect x="45" y="370" width="270" height="29" rx="5" fill={phase >= 4 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
+          <text x="57" y="390" class="small strong">run {OPT_AUDIO_CAPTURE_RUN} · CAPTURE</text>
+          <text data-graph-catalogue="success" x="45" y="424" class="small">{phase >= 5 ? 'graphs = {128, 256, 512, 1024, 2048, 4096}' : phase >= 4 ? 'graphs = {128}' : 'graphs = {}'}</text>
+          <text x="45" y="447" class="small">{phase >= 5 ? t('capture_all returned · 6 graphs', 'capture_all 返回 · 6 张 graph') : t('not published yet', '尚未发布')}</text>
+          <rect x="45" y="465" width="270" height="67" rx="8" fill={phase >= 6 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--gen)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
+          <text data-graph-publication="success" x="57" y="490" class="small strong">{phase >= 6 ? 'PUBLISH ✓' : t('PUBLISH · waiting', '发布 · 等待')}</text>
+          <text x="57" y="515" class="small">{phase >= 6 ? t('runner + GraphedLayerStack installed', '已安装 runner + GraphedLayerStack') : t('wrapper not installed', 'wrapper 未安装')}</text>
+          <text x="45" y="564" class="small strong" opacity={phase >= 6 ? 1 : 0} style={fade}>{t('after publication: many dispatches → 1 graph replay', '发布后：多次 dispatch → 1 次 graph replay')}</text>
+          <text x="45" y="594" class="small" opacity={phase >= 6 ? 1 : 0} style={fade}>{t('same kernels and math', 'kernels 和数学不变')}</text>
+
+          <rect data-graph-failure-state={phase >= 9 ? 'eager-unpublished' : phase >= 8 ? 'cleared' : phase >= 7 ? 'caught' : 'waiting'} data-graph-failure-count={phase >= 8 ? 0 : phase >= 7 ? 3 : 0} x="375" y="194" width="315" height="442" rx="12" fill="var(--bg)" stroke={phase >= 7 && phase < 9 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="390" y="220" class="small strong">{t('SEPARATE RUN · HANDLED FAILURE', '另一轮 · 可处理的失败')}</text>
+          <text x="390" y="244" class="small">{t('start over · same default buckets', '重新开始 · 相同默认 bucket')}</text>
+          <text x="390" y="278" class="small">{phase >= 7 ? t('128, 256, 512 captured first', '先录好 128、256、512') : t('a constructed failure comes later', '稍后出现构造的失败')}</text>
+          <text x="390" y="307" class="small">{phase >= 7 ? t('1024: 3 warmups → exception caught', '1024：三次预热 → 异常被捕获') : t('no failure yet', '尚未失败')}</text>
+          <text x="390" y="333" class="small">{phase >= 7 ? t('capture() → None · capture_all() receives None', 'capture() → None · capture_all() 收到 None') : t('publication has not happened here', '这一轮尚未发布')}</text>
+          <rect x="390" y="354" width="285" height="91" rx="8" fill={phase >= 8 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase >= 8 ? 'var(--eos)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
+          <text x="402" y="379" class="small">{phase >= 8 ? 'disabled_reason = capture failed at 1024' : t('disabled_reason = none', 'disabled_reason = 无')}</text>
+          <text data-graph-catalogue="failure" x="402" y="405" class="small strong">{phase >= 8 ? 'graphs.clear() → {}' : t('graphs not cleared yet', 'graphs 尚未清空')}</text>
+          <text x="402" y="429" class="small">{phase >= 8 ? t('2048 and 4096 not attempted', '不再尝试 2048 和 4096') : t('later buckets wait', '后续 bucket 等待')}</text>
+          <rect x="390" y="465" width="285" height="91" rx="8" fill="var(--bg)" stroke={phase >= 9 ? 'var(--eos)' : 'var(--line)'} />
+          <text data-graph-publication="failure" x="402" y="490" class="small strong">{phase >= 9 ? t('NO PUBLICATION', '不发布') : t('PUBLICATION · undecided', '发布 · 未定')}</text>
+          <text x="402" y="515" class="small">{phase >= 9 ? t('original tower stays eager', '原来的 tower 保持 eager') : t('wrapper not installed', 'wrapper 未安装')}</text>
+          <text x="402" y="539" class="small">{phase >= 9 ? t('GraphedLayerStack never installed', '从未安装 GraphedLayerStack') : t('no eager fallback inside a wrapper', '不是 wrapper 内的 eager 回退')}</text>
+          <text x="390" y="594" class="small strong" opacity={phase >= 9 ? 1 : 0} style={fade}>{t('failure clears old graphs too', '失败也会清空此前录好的 graph')}</text>
+        {:else}
+          {#if phase >= 1 && phase <= 6}
+            <rect data-graph-success-state={phase >= 6 ? 'published' : phase >= 5 ? 'captured-all' : phase >= 4 ? 'capturing' : 'warming'} data-graph-success-count={phase >= 5 ? OPT_AUDIO_GRAPH_COUNT : phase >= 4 ? 1 : 0} x="18" y="96" width="264" height="160" rx="10" fill="var(--bg)" stroke={phase >= 6 ? 'var(--gen)' : 'var(--line)'} />
+            <text x="32" y="119" class="small strong">{t('SUCCESS · DEFAULT STARTUP', '成功 · 默认启动')}</text>
+            {#if phase <= 3}
+              <text x="32" y="142" class="small">{t('bucket 128 = captured input size', 'bucket 128 = 已 capture 的输入大小')}</text>
+              <text x="32" y="163" class="code">WARMUP_ITERATIONS = {OPT_AUDIO_WARMUP_ITERATIONS}</text>
+              {#each [1, 2, 3] as run}
+                {@const y = 154 + run * 24}
+                <rect x="32" y={y} width="236" height="20" rx="4" fill={phase >= run ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= run ? 'var(--accent)' : 'var(--line)'} />
+                <text data-graph-warmup={run} x="41" y={y + 14} class="small">run {run} · {t('ordinary · discard output', '普通运行 · 丢弃输出')}</text>
+              {/each}
+            {:else if phase === 4}
+              <text x="32" y="151" class="small strong">run {OPT_AUDIO_CAPTURE_RUN} · CAPTURE</text>
+              <text data-graph-catalogue="success" x="32" y="183" class="small">{'graphs = {128}'}</text>
+              <text x="32" y="209" class="small">{t('one captured bucket · not published', '一个 bucket 已录制 · 未发布')}</text>
+              <text x="32" y="235" class="small">{t('continue the default buckets', '继续处理默认 bucket')}</text>
+            {:else if phase === 5}
+              <text data-graph-catalogue="success" x="32" y="143" class="small">{'graphs = {128, 256, 512, 1024,'}</text>
+              <text x="32" y="166" class="small">{'2048, 4096} · 6 graphs'}</text>
+              <text x="32" y="195" class="small">capture_all returned</text>
+              <text x="32" y="220" class="small">{t('all six captured · not published yet', '六个已录制 · 尚未发布')}</text>
+            {:else}
+              <text data-graph-publication="success" x="32" y="145" class="small strong">{t('PUBLISH ✓ · runner + wrapper', '发布 ✓ · runner + wrapper')}</text>
+              <text x="32" y="172" class="small">GraphedLayerStack ✓</text>
+              <text x="32" y="204" class="small strong">{t('many dispatches → 1 graph replay', '多次 dispatch → 1 次 graph replay')}</text>
+              <text x="32" y="232" class="small">{t('same kernels and math', 'kernels 和数学不变')}</text>
+            {/if}
+          {:else if phase === 7 || phase === 8}
+            <rect data-graph-failure-state={phase >= 8 ? 'cleared' : 'caught'} data-graph-failure-count={phase >= 8 ? 0 : 3} x="18" y="96" width="264" height="160" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+            <text x="32" y="119" class="small strong">{t('SEPARATE RUN · HANDLED FAILURE', '另一轮 · 可处理的失败')}</text>
+            <text x="32" y="145" class="small">128, 256, 512 {t('captured first', '先录好')}</text>
+            <text x="32" y="170" class="small">1024: 3 warmups → exception caught</text>
+            <text x="32" y="195" class="small">capture() → None · capture_all() gets None</text>
+            {#if phase >= 8}
+              <text x="32" y="222" class="small">disabled_reason = capture failed at 1024</text>
+              <text data-graph-catalogue="failure" x="32" y="246" class="small strong">{'graphs.clear() → {} · later buckets stop'}</text>
+            {:else}
+              <text x="32" y="230" class="small">{t('exception caught · cleanup comes next', '异常被捕获 · 下一步清理')}</text>
+            {/if}
+          {:else if phase === 9}
+            <rect data-graph-success-state="published" data-graph-success-count={OPT_AUDIO_GRAPH_COUNT} x="18" y="96" width="264" height="73" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="32" y="119" class="small strong">{t('SUCCESS · 3 warmups + run 4 CAPTURE', '成功 · 三次预热 + 第 4 次 CAPTURE')}</text>
+            <text data-graph-catalogue="success" x="32" y="142" class="small">all six → PUBLISH → 1 graph replay</text>
+            <text data-graph-publication="success" x="32" y="162" class="small">runner + GraphedLayerStack ✓</text>
+            <rect data-graph-failure-state="eager-unpublished" data-graph-failure-count="0" x="18" y="179" width="264" height="73" rx="9" fill="var(--bg)" stroke="var(--eos)" />
+            <text x="32" y="202" class="small strong">{t('FAILURE · 3 saved → 1024 error', '失败 · 已存 3 张 → 1024 异常')}</text>
+            <text data-graph-catalogue="failure" x="32" y="225" class="small">capture() → None → graphs.clear() = 0</text>
+            <text data-graph-publication="failure" x="32" y="245" class="small">NO PUBLICATION · no wrapper · eager</text>
+            <text data-capture-eligibility="final-summary" x="150" y="278" text-anchor="middle" class="small">{t('eligible: ON + CUDA + fp16/bf16 packed attention', '条件：开启 + CUDA + fp16/bf16 packed attention')}</text>
+          {/if}
+        {/if}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Constructed 1024 capture error · inside try' : "Constructed 1024 failure inside capture()'s try; setup errors outside it are not shown.", phone ? '构造 1024 在 try 内失败 · 不展开 try 外错误' : '构造 1024 在 capture() 的 try 内失败；不展开 try 外的设置错误。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'same kernels · no timing · replay errors ≠ eager' : 'No timing result. Actual replay exceptions are not converted to eager here.', phone ? 'kernels 不变 · 无耗时 · replay 异常不转 eager' : '无耗时结果。实际 replay 异常不会在这里转成 eager。')}</text>
       {:else if step === 5}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'audio buckets · 4/4·2/2' : 'Qwen3-Omni audio buckets · 4 of 4 · 2/2', phone ? 'audio buckets · 4/4·2/2' : 'Qwen3-Omni audio buckets · 4 / 4 · 2/2')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'bucket = captured size' : 'token bucket = captured input size · Learning SGLang Ch. 11 Steps 10–11 showed pad and crop', phone ? 'bucket = 已 capture 的大小' : 'token bucket = 已 capture 的输入大小 · Learning SGLang 第 11 章第 10–11 步已讲补位和裁切')}</text>
@@ -711,6 +746,7 @@
     .small-text-13 :global(.tag), .small-text-13 :global(.footnote) { font-size: 13px; }
   }
   @media (max-width: 900px) {
+    .compact-phone-graph { max-height: 380px; }
     .title { font-size: 16px; }
     .label, .small { font-size: 12px; }
     .result { font-size: 12px; }

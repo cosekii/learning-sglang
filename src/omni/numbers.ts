@@ -1035,7 +1035,9 @@ export const OPT_REF_CACHE_MAX_ITEMS = 256;
 export const OPT_REF_CACHE_MAX_MB = 64;
 export const OPT_SPEAKER_CACHE_MAX_MB = 512;
 
-// Qwen3-Omni audio-layer graph buckets and a constructed 300-token replay.
+// Qwen3-Omni audio-layer graph capture and a constructed 300-token replay.
+export const OPT_AUDIO_WARMUP_ITERATIONS = 3;
+export const OPT_AUDIO_CAPTURE_RUN = OPT_AUDIO_WARMUP_ITERATIONS + 1;
 export const OPT_AUDIO_TOKEN_BUCKETS = [128, 256, 512, 1024, 2048, 4096] as const;
 export const OPT_AUDIO_REAL_TOKENS = 300;
 export const OPT_AUDIO_BUCKET_TOKENS = OPT_AUDIO_TOKEN_BUCKETS.find((bucket) => bucket >= OPT_AUDIO_REAL_TOKENS)!;

@@ -142,40 +142,47 @@ $$I_{\mathrm{overlap}}=I_{\mathrm{launch},N}\cap I_{\mathrm{resolve},N-1}$$
 
 来源：`sglang_omni/model_runner/base.py:137-166,502-516,577-605`；`sglang_omni/scheduling/omni_scheduler.py:5125-5197`；<code>sglang_omni/scheduling/<wbr>sglang_backend/output_processor.py:23-68</code>；`sglang_omni/models/moss_tts_local/stages.py:326-346`；`Awesome-ML-SYS-Tutorial/sglang/sglang-omni/moss-tts-local-v15-blog-zh.md:210-216`。
 
-## 第 5 步 · 录下 audio 层序列，再重放
+## 第 5 步 · 预热、录制，再发布或清空
 
-**一句话。** Qwen3-Omni 可以把 audio encoder 的层序列录成 CUDA graph，匹配输入时重放这些 kernels，不再逐个 dispatch。
+**一句话。** audio encoder 每个 bucket 先普通预热三次，再在 capture 下运行第四次；默认录制序列全部成功才发布，遇到可处理的录制失败则清空所有已录条目。
 
 ### 图上是什么
 
-- Learning SGLang 第 11 章第 6–7 步讲过 `CUDA graph`：先录下一串 kernel，再重放。本步把这个办法用到 Qwen3-Omni 的 audio encoder。
-- 两幅图都有相同的 attention 和 MLP kernels。`Eager` 的灰色 dispatch 箭头每到一个 kernel，那个框就变蓝。随后 graph 图在 `capture: record the stack` 相位形成橙色边界。下一相才把提交标签改成 `replay once → whole stack`，为匹配调用提交一次 graph replay。
-- 蓝框是 GPU kernels，橙色是 graph 边界和重放路径，灰箭头是 CPU dispatch。graph 里的 kernels 和模型数学不变。
-- `一张 graph` 不等于一个 kernel，也不覆盖整个请求。输入拷贝和 metadata 更新仍在层序列 replay 前后进行。
-- 这条路径由 `enable_layer_cuda_graph` 主动打开，需要 CUDA 和受支持的 packed attention。capture 失败或没有匹配 graph 时，`GraphedLayerStack.forward` 会按原层序列 eager 运行。
+- `capture` 是把一次运行录成 CUDA graph，`publish` 是 encoder 安装 `AudioLayerGraphRunner` 和 `GraphedLayerStack`，让后续调用可以选择 graph。Learning SGLang 第 11 章第 6–7 步讲过录制和重放，本页补上两者之间的生命周期。
+- 启动检查要求 `enable_layer_cuda_graph = true`、CUDA device 和受支持的 packed attention。packed attention 是这段已 capture 层序列使用的 attention 实现；CUDA 搭配 fp16 或 bf16 时才有这条路径。底层构造函数默认关闭该选项，本章所用的 Qwen 出厂 stage 配置会打开它。不符合条件的 encoder 不建这个 graph runner，保留原层序列。
+- `bucket` 是一种已 capture 的输入大小。成功轮里，`WARMUP_ITERATIONS = 3` 对 bucket 128 产生三次普通 `run_layers` 调用，输出都丢弃。`run 4 · CAPTURE` 是在 `torch.cuda.CUDAGraph` 下单独进行的第四次 `run_layers`，不是第四次预热。
+- 一个 bucket 录制成功后写入 `graphs[bucket]`，128 的例子先变成 `graphs = {128}`。默认序列继续处理 128、256、512、1024、2048、4096。`capture_all()` 返回且 graph 可用后，encoder 才发布 runner 和 wrapper。最后的 `多次 dispatch → 1 次 graph replay` 发生在发布之后，kernels 和模型数学不变。
+- 右图是另一轮构造的失败，不是成功轮发布后的延续。128、256、512 已经写入，1024 在三次预热后于 `capture()` 的 `try` 内抛出异常。`except` 路径返回 `None`；`capture_all()` 收到 `None` 后设置 `disabled_reason`，调用 `graphs.clear()`，不再尝试 2048 和 4096。graph 数从三变成零，此前的条目也删掉。
+- 这种可处理的失败会阻止发布。原来的 tower 保持 eager，因为从未安装 `GraphedLayerStack`。这与下一步的请求级 replay 拒绝不同。本页也不声称 `capture()` 的 `try` 外设置错误或实际 replay 异常会变成 eager 重试。
 
 ### 公式与符号
 
-$$D_{\mathrm{eager}}=k,\qquad D_{\mathrm{graph}}=1$$
+$$R=W+1,\qquad G_s=6,\qquad G_f=0,\qquad D_{\mathrm{graph}}=1$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $k$ | 录制的层序列里的 kernel launch 数 | 模型真实层序列，本步不虚构数量 |
-| $D_{\mathrm{eager}}$ | 不用 graph 时这些 kernels 的 CPU dispatch 数 | Eager 图 |
-| $D_{\mathrm{graph}}$ | 匹配层序列 replay 的 graph 提交数 | Graph 图 |
+| $W$ | 每个 bucket 的普通预热调用数 | `WARMUP_ITERATIONS = 3` |
+| $R$ | 成功录制一个 bucket 的 `run_layers` 总调用数 | 三次预热加一次 capture |
+| $G_s$ | 默认序列成功后的条目数 | 六个默认 bucket |
+| $G_f$ | 构造的可处理失败后的条目数 | `graphs.clear()` |
+| $D_{\mathrm{graph}}$ | 匹配层序列 replay 的 graph 提交数 | 已发布的成功图 |
 
 ### 代入图上的数
 
-本步不填写 $k$ 或节省时间，只比较 $k$ 次单独 kernel dispatch 和一次 graph 提交。capture、预热有启动成本，replay 前后的拷贝也还在，所以 $D_{\mathrm{graph}}=1$ 不是整个请求的 launch 总数。
+$$R=3+1=4,\qquad 6\times4=24\ \text{次成功启动调用}$$
+
+24 次调用包括 18 次预热和 6 次 capture。这里只数调用，不测耗时。失败轮在 1024 失败时清空此前三个 bucket 条目。`has_graphs` 还要求 `disabled_reason = None`，所以已清空、已禁用的 runner 不能发布。之后的 replay 仍有输入拷贝和 metadata 更新，因此 $D_{\mathrm{graph}}=1$ 不是整个请求的 launch 总数。
 
 ### 接下来
 
-graph 的输入大小在 capture 时固定。下一步看 300 个真实 token 怎样选择并补进六个已录大小之一。
+发布后，每个请求还要检查进程、device、segment、bucket 和 segment slots。下一步逐项检查，再进行 300-token replay。
 
-来源：Learning SGLang 第 11 章第 6–7 步；`sglang_omni/models/qwen3_omni/components/`：
+来源：Learning SGLang 第 11 章第 6–7 步；`sglang_omni/models/qwen3_omni/`：
 
-- `audio_layer_graph.py:163-221`
-- `audio_encoder.py:170-197,200-268`
+- `components/audio_layer_graph.py:22-32,86-120,171-217`
+- `components/audio_encoder.py:170-197,200-268`
+- `components/packed_attention.py:16-29`
+- `config.py:120-131,546-556`
 
 ## 第 6 步 · 选择 token bucket，再裁掉 padding
 

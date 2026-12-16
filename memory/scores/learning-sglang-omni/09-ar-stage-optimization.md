@@ -50,3 +50,14 @@
 - `.bot/out/omni13-mechanism-matrix-final/report.json` 覆盖 **152 状态、0 failures**，其中英中桌面 direct 全相位 **82**、双语 deep **14**，最低可见字号 **11.76 CSS px**。手机图例修改后 Step 3 再跑 **22 状态、0 failures**。每条 direct／前步入口均验证 counter、phase、机制签名变化、终态对象、重叠、SVG 出界、页面和 deep 横溢。
 - build **73 页**、七步 readability、deep-check、zh-check、英中 360／390／430 px mobile 全过。transcript 连续重生成零 diff，**1,974 词**，SHA-256 `874387d80192c9dc6c1f3127ad475646af9f5f8b0baca925cbb42ca75e0b3a14`。
 - 独立 `pstack-explorer` 因模型配置不存在未运行，不计证据。当前模型不支持图像输入；只用英文 OCR 和真实 DOM／几何检查，不声称视觉通过。未跑真实模型、GPU、全站回归或主人最终视觉验收。Omni-13 只记作者修复完成，待协调固定复审；下一开放 P0 为 Omni-14。
+
+## 2026-12-16 · Omni-158 Step 5 录制生命周期
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 | 日期 |
+|---|---:|---|---:|---:|---:|---|
+| 5 | 12 | 编码器先练习三次，第四次才录制；六张都录好就能重放。另一轮遇到被捕获的失败，会把所有录制清空，继续用原来的方法。 | 24 | 0 | 0 | 2026-12-16 |
+
+- 默认成功例从 bucket 128 的 `graphs = {}` 走到 `{128}`、六张 graph 和发布；另一轮在 1024 的 `capture()` 内失败，经 `capture() → None` 让 `capture_all()` 清空此前的 128、256、512，不安装 wrapper。资格、bucket、packed attention 的角色和未定义 `k` 已补清；实际 replay 异常不冒充 eager 回退。
+- 独立 general reviewer 初审 **NO-GO（8/12、16/24、4 内容洞、2 显示洞）**，逐项修复后，同一 reviewer 终审 **GO（12/12、24/24、0＋0 洞）**。Omni-158 保持开放，作者评分不转成协调 verdict。
+- 定向审计共 **58 states、failures=[]**：英中桌面全相位、英中 360／390／430 px 的 direct／previous、2 个 reduced-motion 状态，以及英中四宽度 deep 抽屉。最低可见 SVG 字 **11 CSS px**，手机 controls 最大底边 **840.875 < 844**。证据在 `.bot/out/omni158-s5-*/report.json`。
+- build **137 页**；transcript 连跑均 **7 steps、0 flags**，SHA-256 同为 `050c3a3c20f8a8b660860af8cd9ebcaca697e93ec2cdd7d74c15e2a30a0bfa64`；Step 5 readability **0 mechanical problems**；deep-check、zh-check、英中 Step 5 三宽 mobile 均通过；`git diff --check` 通过。当前模型无图像输入，PNG 目检、真实儿童冷读、真实模型／GPU 和全站回归未运行。

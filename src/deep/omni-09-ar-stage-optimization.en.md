@@ -142,40 +142,47 @@ Overlap can hide some CPU waiting without removing GPU work. The next mechanism 
 
 Sources: `sglang_omni/model_runner/base.py:137-166,502-516,577-605`; `sglang_omni/scheduling/omni_scheduler.py:5125-5197`; <code>sglang_omni/scheduling/<wbr>sglang_backend/output_processor.py:23-68</code>; `sglang_omni/models/moss_tts_local/stages.py:326-346`; `Awesome-ML-SYS-Tutorial/sglang/sglang-omni/moss-tts-local-v15-blog-zh.md:210-216`.
 
-## Step 5 · Capture the audio layer stack, then replay it
+## Step 5 · Warm up, capture, then publish or clear
 
-**One sentence.** Qwen3-Omni can record its audio encoder's layer stack in a CUDA graph and replay the recorded kernels for a matching input instead of dispatching each one again.
+**One sentence.** The audio encoder runs three ordinary warmups and a fourth run under capture for each bucket, publishes only after the default capture sequence succeeds, and clears every captured entry after a handled capture failure.
 
 ### On the stage
 
-- Learning SGLang Ch. 11 Steps 6–7 introduced `CUDA graph`: record a kernel sequence once, then replay it. This step applies that idea to Qwen3-Omni's audio encoder.
-- Both panels contain the same attention and MLP kernels. `Eager` turns one kernel blue at a time as the grey dispatch arrow reaches it. The graph panel then forms its orange boundary during `capture: record the stack`. Only the next phase changes the submission label to `replay once → whole stack`, which submits one graph replay for a matching call.
-- Blue boxes are GPU kernels. Orange marks the graph boundary and its replay path. Grey arrows are CPU dispatch. The kernels and model math do not change inside the graph.
-- `One graph` does not mean one kernel, and it does not cover the whole request. Input copies and metadata updates still surround the layer-stack replay.
-- This path is opt-in through `enable_layer_cuda_graph`. It needs CUDA and supported packed attention. If capture fails or no graph matches, `GraphedLayerStack.forward` runs the original layers eagerly.
+- `Capture` means recording one run as a CUDA graph. `Publish` means the encoder installs `AudioLayerGraphRunner` and `GraphedLayerStack`, so later calls can select a graph. Learning SGLang Ch. 11 Steps 6–7 introduced recording and replay; this slide adds the lifecycle between them.
+- The startup check requires `enable_layer_cuda_graph = true`, a CUDA device and supported packed attention. Packed attention is the attention implementation used by this captured layer stack; it is available for CUDA with fp16 or bf16. The low-level constructor option defaults off; the shipped Qwen stage configurations used here enable it. An ineligible encoder does not build this graph runner and keeps its original layers.
+- A `bucket` is one captured input size. In the success run, `WARMUP_ITERATIONS = 3` produces three ordinary `run_layers` calls for bucket 128. Their outputs are discarded. `run 4 · CAPTURE` is a separate fourth `run_layers` call under `torch.cuda.CUDAGraph`, not a fourth warmup.
+- A successful bucket capture inserts `graphs[bucket]`; the 128 example first becomes `graphs = {128}`. The default sequence continues through 128, 256, 512, 1024, 2048 and 4096. Only after `capture_all()` returns with usable graphs does the encoder publish the runner and wrapper. The final `many dispatches → 1 graph replay` applies after that publication; the kernels and model math stay unchanged.
+- The right panel is a separate constructed run, not a continuation of the published success run. Buckets 128, 256 and 512 have already been inserted. Bucket 1024 then raises inside the `try` in `capture()`, after its three warmups. The `except` path returns `None`; `capture_all()` receives `None`, sets `disabled_reason`, calls `graphs.clear()` and skips 2048 and 4096. The graph count changes from three to zero, including the old entries.
+- That handled failure prevents publication. The original tower stays eager because `GraphedLayerStack` was never installed. This differs from a later request-level replay decline, which the next step covers. The slide also does not claim that setup errors outside `capture()`'s `try`, or exceptions during actual replay, become an eager retry.
 
 ### Formula and symbols
 
-$$D_{\mathrm{eager}}=k,\qquad D_{\mathrm{graph}}=1$$
+$$R=W+1,\qquad G_s=6,\qquad G_f=0,\qquad D_{\mathrm{graph}}=1$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $k$ | Kernel launches in the recorded layer stack | The model's actual layer stack; no count invented here |
-| $D_{\mathrm{eager}}$ | CPU dispatches for those kernels without a graph | Eager panel |
-| $D_{\mathrm{graph}}$ | Graph submissions for one matching layer-stack replay | Graph panel |
+| $W$ | Ordinary warmup calls per bucket | `WARMUP_ITERATIONS = 3` |
+| $R$ | Total `run_layers` calls per successfully captured bucket | Three warmups plus one capture run |
+| $G_s$ | Entries after the successful default sequence | Six default buckets |
+| $G_f$ | Entries after the constructed handled failure | `graphs.clear()` |
+| $D_{\mathrm{graph}}$ | Graph submissions for one matching layer-stack replay | Published success panel |
 
 ### The numbers on the stage
 
-This step does not assign $k$ or a time saving. It compares $k$ individual kernel dispatches with one graph submission for the recorded stack. Capture and warmup have their own startup cost, and the copies around replay remain, so $D_{\mathrm{graph}}=1$ is not an end-to-end launch count.
+$$R=3+1=4,\qquad 6\times4=24\ \text{successful startup calls}$$
+
+The 24 calls comprise 18 warmup calls and six capture calls. This is a call count, not a timing result. In the failure run, three earlier bucket entries are cleared when 1024 fails. `has_graphs` also requires `disabled_reason = None`, so the cleared, disabled runner cannot publish. Input copies and metadata updates still surround a later replay, so $D_{\mathrm{graph}}=1$ is not an end-to-end launch count.
 
 ### Next
 
-A graph has a fixed captured input size. The next step shows how 300 real tokens select and pad into one of the six captured sizes.
+Publication makes the graphs available, but each request still needs the right process, device, segments, bucket and segment slots. The next step checks those conditions before the 300-token replay.
 
-Sources: Learning SGLang Ch. 11 Steps 6–7; `sglang_omni/models/qwen3_omni/components/`:
+Sources: Learning SGLang Ch. 11 Steps 6–7; `sglang_omni/models/qwen3_omni/`:
 
-- `audio_layer_graph.py:163-221`
-- `audio_encoder.py:170-197,200-268`
+- `components/audio_layer_graph.py:22-32,86-120,171-217`
+- `components/audio_encoder.py:170-197,200-268`
+- `components/packed_attention.py:16-29`
+- `config.py:120-131,546-556`
 
 ## Step 6 · Select a token bucket and crop the padding
 
