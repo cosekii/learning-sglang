@@ -1,5 +1,24 @@
 # 第 8 章评分卡 · Your small dictionary（你的小词典）
 
+## 2026-12-16 作者修复材料 · Voxt-198（Step 4 识别原句 → 本地替换对应例与不依赖语言模型的证据）
+
+**范围：** 只改 Step 4 的舞台、caption、ARIA、双语 deep、MDX 出处、transcript 与定向审计；不重开已审的 Steps 1–3，不开始 Voxt-199。Voxt-198 保持开放，待协调复审。
+
+- **修的洞：** 旧 Step 4 只说「替换在清理前」、到一个虚线框里静态写「模型关掉仍是 call Priya.」，输入与输出没有对上，也没有演示模型关掉/失败这条分支。现在桌面顶行从左到右是同一句话的替换：**识别原句** `call Preeya.`（来自语音模型）→ **本地替换 · 模型之外** `Preeya → Priya` → **替换之后** `call Priya.`（`only Preeya changed`、`call and . stay`）→ **语言模型清理** `receives: call Priya.`。手机把同一句的替换、结果和清理叠成四行，副标题写「只有别名那个词变了，在清理之前」。
+- **对应例：** 舞台上就是 `call Preeya.` 进、`call Priya.` 出，中间的本地替换框写 `Preeya → Priya`，结果框写「只换了 Preeya；call 和 . 不变」。双语 deep 增加对应示例表（识别原句／本地替换／替换之后／清理收到／最终文字）、一套 `replace(Preeya) = Priya` 与分段 `final text` 公式，并注明已写对的 `call Priya.` 仍是 `call Priya.`，快照 `Raw` 与历史保留识别原文（`session/cleanup.go:64-67`）。
+- **不依赖模型的证据：** 右下分支面板先前问「清理被跳过或出错时最终文字是什么？」，末相回答 **最终文字：call Priya.**、**不是原来的 call Preeya.**、**替换在清理之前已经跑完**，并列出代码顺序 `run.go:301 spoken(raw) → :312 transcribe(text)` 与 `cleanup.go:88 result := text`。双语 deep 按三条顺序给出出处：`run.go:301` 调 `spoken(raw)`、`:312` 把 `text` 交给 `transcribe(text)`（`spoken()` 在 `cleanup.go:68-77` 调 `dict.Replace`，注释 `:64-67` 说在清理之前、没有语言模型也成立）；`transcribe` 开头 `result := text`（`:88`），只有清理开着且模型就绪才请求清理（`:90-91`）；清理跳过或超软期限 `result = text`（`:206-210`），模型失败时警告写「the text goes on as recognised」而错误路径返回输入 `text`（`:236-237`、`:339`、`:384`），`:224` 用 `text, result` 收尾，所以最终文字仍是已经换好的 `call Priya.`。同时说明日志里的「as recognised」指 `transcribe` 收到的已替换文本，不是原始识别输出。
+- **动画（R6）：** 五相依次只改变一个对象：phase 0 识别原句、phase 1 本地替换出现 `Preeya → Priya`、phase 2 结果出现 `call Priya.`、phase 3 清理收到 `call Priya.`、phase 4 模型关掉/失败分支改为最终文字。桌面 `.motion-focus` 五相分别且只框住这五个框；手机不画 `.motion-focus`，用当前框自身的 2 px 蓝色描边与底色表示高亮，其余框保持 1 px。所有其他框文字、箭头与匹配规则跨相不变。
+- **手机纵向与硬门：** 手机 H 从 700 压到 320，四行 + 匹配规则 + 模型分支 + 脚注完整保留；audit 实测手机 controls 最大底边 **833.81 ≤ 844**（en-430），最低可见 SVG 字桌面 **11.000**／手机 **10.760 CSS px**。
+- **定向审计（`.bot/out/voxt198-audit.mjs`，`.bot/out/voxt198-audit/report.json`）：** **2308 checks、0 failures**，覆盖 en／zh × 桌面 1440×900、手机 360／390／430 × direct `?step=4`／前一步 `ArrowRight` 入口 × 五相（**16** 组入口、**80** 个相位状态），加 en／zh × 桌面与 360／390／430 的 **8** 组 deep drawer 状态，共 **88** 张 PNG。每相核对 `.counter`（`04 / 11`）、`data-animation-step`、`data-animation-phase`、`data-animation-final-phase`、语言、caption 原文与不裁切、ARIA 关键句，逐相断言 original／swap／result／cleanup／branch 五处的精确文本与「等待→出现」时机并拒绝提前出现；几何断言无出界、无文字两两重叠、最低 CSS 字号、桌面 focus 中心落在当前变化框且不碰相邻框、手机无 focus 且只有当前框 2 px、controls 底边 ≤844；drawer 断言打开／`aria-expanded`／焦点进入、page 与 `.deep-body` 横溢 ≤1、深讲内 SVG 最低字 ≥10、Escape 关闭并还焦点。代表图 `.bot/out/voxt198-audit/en-desktop-direct-p4.png`、`zh-390-prev-p2.png`；本模型无图像输入，PNG 未目检或声称视觉通过。
+- **硬门（dev 4821，BOOK=voxt ONLY=8）：** `npm run build` **137 页**；transcript 双跑同 md5 `31e294a152a8e25065a98da961e2e10f`、11 步 0 flag；readability Step 4 0 mechanical problem；`BOOK=voxt deep-check 8` ok（11 steps）；`zh-check` all clear；英中本章 `mobile` 三宽 no layout breaks，Step 4 中文与英文逐步字号门通过；`git diff --check` 干净；dev server 轮末关闭。
+
+| 步 | R1 小学生复述（作者自检） | 易读分 R1–R6 | 原十二项 | 内容洞 | 最差两条 |
+|---|---|---|---|---|---|
+| 4 | 识别写成的 call Preeya. 在清理之前先由词典本地换成 call Priya.；模型关掉或失败时，最后得到的仍是 call Priya.，不是原句。 | 12/12（作者自检） | 23/24（#4 记 1） | 0（作者自检） | #4 PNG 未目检；真实儿童冷读未跑；待协调复审 |
+
+- **边界：** 本模型无图像输入，`#4` 与 PNG 目检未运行；真实儿童／真人冷读、真实 Voxt、真实模型与辅助技术未运行。Voxt-198 保持开放待复审；下一合格 P1 为 **Voxt-199**（personal-dictionary Step 5 请求角色、30 条边界与字节账）。证据与命令记录见 `.bot/out/report.md`。
+
+
 ## 2026-12-16 作者修复材料 · Voxt-197（Step 3 hints 为何帮助识别与容量例）
 
 **范围：** 只改 Step 3 的舞台、caption、ARIA、双语 deep、MDX 出处与 `numbers.ts` 常量；不重开 Voxt-196 的 Steps 1–2 或其他步。Voxt-197 保持开放，待协调复审。

@@ -44,8 +44,8 @@
     caption: 'Hints are words to favour. Enabled terms go newest first; a service with fewer slots drops hints from the end.',
     captionZh: '提示是让识别器偏向的词。启用的词条按最近改的排前面；槽位不够就从末尾删。',
   }, {
-    caption: 'Aliases become the term before cleanup. This works without the language model.',
-    captionZh: '别名在清理之前就换成词条。没有语言模型也照样换。',
+    caption: 'The recognized sentence goes in; the alias comes out as the term. It runs before cleanup, so the swap works with the model off.',
+    captionZh: '识别出的句子进去，别名换回词条再出来。清理前就换好，模型关掉也照样换。',
   }, {
     caption: "Small dictionaries put the glossary in system. Large ones list matches at user's start, within both 60 lines and 2,000 bytes.",
     captionZh: '小词典把术语表放进 system。大词典把匹配到的词条放在 user 开头，60 行和 2,000 字节内。',
@@ -78,8 +78,8 @@
     en: `Hints are words to favour: the speech model leans toward these spellings, so a rare name like Priya is more likely to be written right. The enabled terms alone are sent, newest change first; on a constructed service with ${VOXT_DICT_HINT_SLOTS} hint slot, slot 1 keeps Priya and ${VOXT_DICT_SECOND_TERM} is dropped from the end. The alias ${VOXT_DICT_ALIAS} is not sent, because sending it would ask the recognizer to favour the wrong spelling. Both dictionary and speech hints must be on. Real caps are ${VOXT_ASR_ALIYUN_MAX_HOT_WORDS} hot words for Aliyun and ${VOXT_ASR_DOUBAO_DUPLEX_HINT_TOKENS} tokens for Doubao duplex.`,
     zh: `提示是让语音模型偏向的词：它会更容易写出这些拼法，所以 Priya 这样的生僻名字更可能写对。只发启用的词条，最近改过的排前面；在一个只有 ${VOXT_DICT_HINT_SLOTS} 个槽位的构造例服务里，槽位 1 留下 Priya，${VOXT_DICT_SECOND_TERM} 从末尾被删。别名 ${VOXT_DICT_ALIAS} 不发，因为发过去等于让识别器偏向错误的拼法。词典和语音提示要同时开着。真实上限是阿里云 ${VOXT_ASR_ALIYUN_MAX_HOT_WORDS} 个热词、豆包 duplex ${VOXT_ASR_DOUBAO_DUPLEX_HINT_TOKENS} 个 token。`,
   }, {
-    en: 'After recognition, enabled aliases are replaced by their term in the text, before any language-model cleanup. A Latin alias like Preeya matches whole words, ignoring case: a letter or digit outside Han, Hiragana, Katakana and Hangul on either side blocks the match. A side of the alias that ends in punctuation skips that side’s boundary check. Aliases written in Han, Hiragana, Katakana or Hangul match anywhere; when several aliases could match at the same spot, the longest wins. A term already written correctly is left alone, so this works with the language model off or failing.',
-    zh: '识别之后、语言模型清理之前，启用的别名会在文字里换回词条。像 Preeya 这样的拉丁别名按整词匹配、不分大小写：旁边紧挨着汉字、平假名、片假名、韩文以外的字母或数字就不匹配。若别名某一端是标点，那一端不查边界。用汉字、平假名、片假名或韩文写的别名可以在任意位置匹配；同一位置有多个别名能匹配时，最长的胜出。已经写对的词条保持原样，所以语言模型关掉或失败时这一步照样有效。',
+    en: 'The recognized sentence call Preeya. goes into the local swap outside the language model. The alias Preeya becomes the term Priya; the small words call and the final period stay unchanged, so the result is call Priya. With the language model on, cleanup receives call Priya. With the model off or failing, cleanup is skipped or errors, and the final text is still call Priya., the already swapped text, not the raw call Preeya.; the swap runs before cleanup. A Latin alias like Preeya matches whole words, ignoring case: a letter or digit outside Han, Hiragana, Katakana and Hangul on either side blocks the match. A side of the alias that ends in punctuation skips that side’s boundary check. Aliases written in Han, Hiragana, Katakana or Hangul match anywhere; when several aliases could match at the same spot, the longest wins. A term already written correctly is left alone.',
+    zh: '识别出的原句 call Preeya. 走进语言模型之外的本地替换。别名 Preeya 换成词条 Priya，前后的 call 和最后的句号不变，结果是 call Priya.。语言模型开着时，清理收到 call Priya.；模型关掉或失败时，清理被跳过或出错，最终文字仍是已经换好的 call Priya.，不是原来的 call Preeya.；因为替换在清理之前已经跑完。像 Preeya 这样的拉丁别名按整词匹配、不分大小写：旁边紧挨着汉字、平假名、片假名、韩文以外的字母或数字就不匹配。若别名某一端是标点，那一端不查边界。用汉字、平假名、片假名或韩文写的别名可以在任意位置匹配；同一位置有多个别名能匹配时，最长的胜出。已经写对的词条保持原样。',
   }, {
     en: 'With 30 or fewer distinct enabled terms, all terms become candidates and the rendered glossary sits in the system message. With more than 30, a term becomes a candidate when the replaced text mentions it or any of its aliases; system keeps generic rules. Each example has a labelled compose box with the input and its candidates, and a separate labelled user message box. Example A names a term, so its user message opens with a non-empty glossary, then the input; example B names none, so its user message is only the input. The request input is call Priya after alias replacement. In both cases the glossary keeps the longest candidate prefix within both 60 lines and 2,000 bytes, stopping at the first line that would cross either limit; later shorter lines are not taken. On phones the two panels stack: example A keeps a labelled compose box and a labelled user message box, and example B keeps its compose and user message on one compact labelled line. The on-stage 900-byte lines are a constructed example.',
     zh: '不超过 30 个不同的启用词条时，全部成为候选，渲染出的术语表放在 system 消息里。超过 30 个时，替换后的文字提到某个词条本身或它的任一别名，那个词条才成为候选；system 只留通用规则。每个例子各有一个「组装」框，放输入和候选，另有一个单独的「user · 消息」框。例 A 点名词条，user 消息先放非空术语表，再放输入；例 B 没点到，user 消息只有输入。这次请求的输入是别名替换后的 call Priya。两种情况都只取候选行里同时不超过 60 行和 2,000 字节的最长一段，遇到第一个会超限的行就停；后面的短行也不再取。手机上两块面板上下叠放：例 A 保留标好的「组装」框和「user · 消息」框，例 B 的组装和 user 消息合成一行、仍带两个标签。舞台上的 900 字节行是构造例。',
@@ -117,7 +117,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [310, 330, 324, 700, 319, 620, 700, 720, 680, 760, 620] : [440, 500, 452, 450, 520, 430, 500, 520, 480, 520, 520])[step]);
+  const H = $derived((phone ? [310, 330, 324, 320, 319, 620, 700, 720, 680, 760, 620] : [440, 500, 452, 450, 520, 430, 500, 520, 480, 520, 520])[step]);
 
   const PHASE_COUNTS = [6, 5, 3, 5, 3, 3, 5, 5, 5, 5, 4];
   const PHASE_MS = 800;
@@ -126,7 +126,7 @@
     [],
     [],
     [],
-    [{ x: 20, y: 62, w: 260, h: 58 }, { x: 20, y: 146, w: 260, h: 58 }, { x: 20, y: 230, w: 260, h: 52 }, { x: 20, y: 306, w: 260, h: 134 }, { x: 20, y: 454, w: 260, h: 70 }],
+    [],
     [{ x: 24, y: 142, w: 252, h: 22 }, { x: 24, y: 142, w: 252, h: 22 }, { x: 24, y: 166, w: 252, h: 46 }],
     [{ x: 20, y: 62, w: 260, h: 120 }, { x: 20, y: 212, w: 260, h: 96 }, { x: 20, y: 330, w: 260, h: 70 }],
     [{ x: 20, y: 72, w: 260, h: 140 }, { x: 20, y: 372, w: 260, h: 150 }, { x: 20, y: 232, w: 260, h: 120 }, { x: 20, y: 372, w: 260, h: 150 }, { x: 20, y: 540, w: 260, h: 80 }],
@@ -138,7 +138,7 @@
     [{ x: 20, y: 62, w: 102, h: 88 }, { x: 135, y: 62, w: 102, h: 88 }, { x: 250, y: 62, w: 102, h: 88 }, { x: 365, y: 62, w: 102, h: 88 }, { x: 480, y: 62, w: 102, h: 88 }, { x: 595, y: 62, w: 102, h: 88 }],
     [{ x: 20, y: 162, w: 680, h: 64 }, { x: 30, y: 266, w: 352, h: 88 }, { x: 30, y: 364, w: 352, h: 100 }, { x: 414, y: 266, w: 276, h: 100 }, { x: 414, y: 376, w: 276, h: 90 }],
     [{ x: 384, y: 66, w: 316, h: 176 }, { x: 384, y: 66, w: 316, h: 176 }, { x: 384, y: 66, w: 316, h: 176 }],
-    [{ x: 20, y: 76, w: 150, h: 66 }, { x: 204, y: 76, w: 176, h: 66 }, { x: 414, y: 76, w: 286, h: 66 }, { x: 20, y: 164, w: 370, h: 176 }, { x: 410, y: 164, w: 290, h: 150 }],
+    [{ x: 20, y: 62, w: 150, h: 82 }, { x: 190, y: 62, w: 150, h: 82 }, { x: 360, y: 62, w: 150, h: 82 }, { x: 530, y: 62, w: 170, h: 82 }, { x: 376, y: 156, w: 324, h: 186 }],
     [{ x: 334, y: 158, w: 352, h: 60 }, { x: 334, y: 205, w: 352, h: 16 }, { x: 334, y: 224, w: 352, h: 94 }],
     [{ x: 20, y: 72, w: 240, h: 140 }, { x: 324, y: 72, w: 376, h: 140 }, { x: 20, y: 240, w: 680, h: 90 }],
     [{ x: 20, y: 72, w: 300, h: 150 }, { x: 400, y: 72, w: 300, h: 292 }, { x: 20, y: 250, w: 300, h: 132 }, { x: 400, y: 72, w: 300, h: 292 }, { x: 20, y: 400, w: 680, h: 60 }],
@@ -496,56 +496,122 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dict.Hints · asr.go: hints are words to favour', 'dict.Hints · asr.go：提示是让模型偏向的词') : t(`Source: dict.Hints() · asr.go (hints are words to favour) · caps: Aliyun ${VOXT_ASR_ALIYUN_MAX_HOT_WORDS} hot words, Doubao duplex ${VOXT_ASR_DOUBAO_DUPLEX_HINT_TOKENS} tokens`, `出处：dict.Hints() · asr.go（提示是让模型偏向的词）· 上限：阿里云 ${VOXT_ASR_ALIYUN_MAX_HOT_WORDS} 个热词、豆包 duplex ${VOXT_ASR_DOUBAO_DUPLEX_HINT_TOKENS} 个 token`)}</text>
 
       {:else if step === 3}
-        <text x="20" y="22" class="tag strong">{t('2 OF 4 · ALIAS → TRANSCRIPT', '第 2/4 个 · 别名 → 文字稿')}</text>
-        <text x="20" y="46" class="tag">{t('Swapped before cleanup, while it is still plain text.', '在清理之前换掉，此时还是纯文字。')}</text>
+        <text x={phone ? 14 : 20} y={phone ? 16 : 22} class="tag strong">{t('2 OF 4 · ALIAS → TRANSCRIPT', '第 2/4 个 · 别名 → 文字稿')}</text>
         {#if phone}
-          <rect x="20" y="62" width="260" height="58" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="34" y="86" class="rowlabel">{t('recognized', '识别结果')}</text>
-          <text x="34" y="108" class="tag">call <tspan fill="var(--gen)">Preeya</tspan>.</text>
-          <path d="M150 120 V140" stroke="var(--accent)" stroke-width="2" marker-end="url(#dict-arrow-accent)" />
-          <rect x="20" y="146" width="260" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="34" y="170" class="rowlabel">{phase >= 1 ? t('replaced', '替换后') : t('before the swap', '换之前')}</text>
-          <text x="34" y="192" class="tag">call <tspan fill={phase >= 1 ? 'var(--accent)' : 'var(--gen)'} font-weight={phase >= 1 ? '600' : '400'}>{phase >= 1 ? VOXT_DICT_TERM : VOXT_DICT_ALIAS}</tspan>.</text>
-          <path d="M150 204 V224" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
-          <rect x="20" y="230" width="260" height="60" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="34" y="252" class="rowlabel">{t('language-model cleanup', '语言模型清理')}</text>
-          <text x="34" y="274" class="tag">{phase >= 2 ? t('receives: call Priya.', '收到：call Priya.') : t('waits for plain text', '等纯文字')}</text>
-          <text x="20" y="312" class="tag strong">{t('matching rules', '匹配规则')}</text>
-          <text x="20" y="336" class="tag">{t('Preeya: whole words, any case', 'Preeya：整词，不分大小写')}</text>
-          <text x="20" y="360" class="tag">{t('alias ends in punctuation: that end is not checked', '别名以标点结尾：那一端不查边界')}</text>
-          <text x="20" y="384" class="tag">{t('Han / Hiragana / Katakana / Hangul: anywhere', '汉字/平假名/片假名/韩文：任意位置')}</text>
-          <text x="20" y="408" class="tag">{t('same spot: the longest wins', '同一位置：最长的胜出')}</text>
-          <text x="20" y="432" class="tag">{t('a correct term is left alone', '已经对的词条不动')}</text>
-          <rect x="20" y="454" width="260" height="70" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
-          <text x="34" y="478" class="tag strong">{phase >= 4 ? t('model off: still call Priya', '模型关掉：仍是 call Priya') : t('model off or failed?', '模型关了或失败？')}</text>
-          <text x="34" y="504" class="tag">{t('still “call Priya”', '仍是 “call Priya”')}</text>
+          <text x="14" y="30" class="tag">{t('Only the alias word changes, before cleanup.', '只有别名那个词变了，在清理之前。')}</text>
+          <g>
+            <rect data-box="original" x="14" y="36" width="272" height="24" rx="6" fill="var(--gen-soft)" stroke={phase === 0 ? 'var(--accent)' : 'var(--gen)'} stroke-width={phase === 0 ? 2 : 1} />
+            <text x="24" y="52" class="tag strong">{t('recognized original', '识别原句')}</text>
+            <text x="276" y="52" text-anchor="end" class="tag strong" data-swap-original>call <tspan fill="var(--gen)">{VOXT_DICT_ALIAS}</tspan>.</text>
+          </g>
+          <g>
+            <rect data-box="swap" x="14" y="63" width="272" height="24" rx="6" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
+            <text x="24" y="79" class="tag strong">{t('local swap · outside model', '本地替换 · 模型外')}</text>
+            {#if phase >= 1}
+              <text x="276" y="79" text-anchor="end" class="tag strong" data-swap-value><tspan fill="var(--gen)">{VOXT_DICT_ALIAS}</tspan> → <tspan fill="var(--accent)">{VOXT_DICT_TERM}</tspan></text>
+            {:else}
+              <text x="276" y="79" text-anchor="end" class="tag" data-swap-value>{t('waiting', '等待')}</text>
+            {/if}
+          </g>
+          <g>
+            <rect data-box="result" x="14" y="90" width="272" height="24" rx="6" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+            <text x="24" y="106" class="tag strong">{t('after the swap', '替换之后')}</text>
+            {#if phase >= 2}
+              <text x="276" y="106" text-anchor="end" class="tag strong" data-swap-result>call <tspan fill="var(--accent)">{VOXT_DICT_TERM}</tspan>.</text>
+            {:else}
+              <text x="276" y="106" text-anchor="end" class="tag" data-swap-result>{t('waiting', '等待')}</text>
+            {/if}
+          </g>
+          <g>
+            <rect data-box="cleanup" x="14" y="117" width="272" height="24" rx="6" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2 : 1} />
+            <text x="24" y="133" class="tag strong">{t('language-model cleanup', '语言模型清理')}</text>
+            {#if phase >= 3}
+              <text x="276" y="133" text-anchor="end" class="tag strong" data-swap-cleanup>{t('receives: call ', '收到：call ')}{VOXT_DICT_TERM}.</text>
+            {:else}
+              <text x="276" y="133" text-anchor="end" class="tag" data-swap-cleanup>{t('waiting', '等待')}</text>
+            {/if}
+          </g>
+          <rect x="14" y="145" width="272" height="78" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="26" y="158" class="rowlabel">{t('matching rules', '匹配规则')}</text>
+          <text x="26" y="172" class="tag">{VOXT_DICT_ALIAS}{t(': whole words, any case', '：整词，不分大小写')}</text>
+          <text x="26" y="184" class="tag">{t('punctuation end: that side not checked', '标点端：那一端不查边界')}</text>
+          <text x="26" y="196" class="tag">{t('Han / Hiragana / Katakana / Hangul: anywhere', '汉字/平假名/片假名/韩文：任意位置')}</text>
+          <text x="26" y="208" class="tag">{t('same spot: the longest wins', '同一位置：最长的胜出')}</text>
+          <text x="26" y="220" class="tag">{t('a correct term stays', '已经对的词条不动')}</text>
+          <rect data-box="branch" x="14" y="227" width="272" height="64" rx="8" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1} />
+          <text x="26" y="241" class="rowlabel">{t('MODEL OFF OR FAILING', '模型关掉或失败时')}</text>
+          {#if phase >= 4}
+            <text x="26" y="257" class="tag strong" fill="var(--accent)" data-swap-branch>{t('final text: call ', '最终文字：call ')}{VOXT_DICT_TERM}.</text>
+            <text x="26" y="273" class="tag" data-swap-branch>{t('not raw call Preeya. · swap ran first', '不是原句 call Preeya. · 替换先跑')}</text>
+          {:else}
+            <text x="26" y="257" class="tag" data-swap-branch>{t('cleanup skipped or fails', '清理被跳过或出错')}</text>
+            <text x="26" y="273" class="tag" data-swap-branch>{t('what is the final text?', '最终文字是什么？')}</text>
+          {/if}
         {:else}
-          <rect x="20" y="76" width="150" height="66" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="34" y="100" class="rowlabel">{t('recognized', '识别结果')}</text>
-          <text x="34" y="126" class="tag">call <tspan fill="var(--gen)">Preeya</tspan>.</text>
-          <path d="M170 109 H192" stroke="var(--accent)" stroke-width="2" marker-end="url(#dict-arrow-accent)" />
-          <rect x="204" y="76" width="176" height="66" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="218" y="100" class="rowlabel">{phase >= 1 ? t('replaced', '替换后') : t('before the swap', '换之前')}</text>
-          <text x="218" y="126" class="tag">call <tspan fill={phase >= 1 ? 'var(--accent)' : 'var(--gen)'} font-weight={phase >= 1 ? '600' : '400'}>{phase >= 1 ? VOXT_DICT_TERM : VOXT_DICT_ALIAS}</tspan>.</text>
-          <path d="M380 109 H402" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
-          <rect x="414" y="76" width="286" height="66" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="428" y="100" class="rowlabel">{t('language-model cleanup', '语言模型清理')}</text>
-          <text x="428" y="126" class="detail">{phase >= 2 ? t('receives: call Priya.', '收到：call Priya.') : t('waits for plain text', '等纯文字')}</text>
-          <rect x="20" y="164" width="370" height="176" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="34" y="190" class="rowlabel">{t('matching rules', '匹配规则')}</text>
-          <text x="34" y="216" class="tag">{t('Preeya: whole words, any case', 'Preeya：整词，不分大小写')}</text>
-          <text x="34" y="240" class="tag">{t('alias ends in punctuation: that end is not checked', '别名以标点结尾：那一端不查边界')}</text>
-          <text x="34" y="264" class="tag">{t('Han / Hiragana / Katakana / Hangul: anywhere', '汉字/平假名/片假名/韩文：任意位置都能匹配')}</text>
-          <text x="34" y="288" class="tag">{t('when several could match at one spot, the longest wins', '同一位置有多个能匹配时，最长的胜出')}</text>
-          <text x="34" y="312" class="tag">{t('a term already written stays', '已经写对的词条保持原样')}</text>
-          <rect x="410" y="164" width="290" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
-          <text x="424" y="190" class="rowlabel">{phase >= 4 ? t('model off: the swap still ran', '模型关掉：替换照样跑了') : t('with the model off or failing', '模型关掉或失败时')}</text>
-          <text x="424" y="222" class="tag strong">call <tspan fill="var(--accent)">{VOXT_DICT_TERM}</tspan>.</text>
-          <text x="424" y="252" class="tag">{t('the swap runs before cleanup', '替换在清理之前跑')}</text>
-          <text x="424" y="276" class="tag">{t('so it does not need the model', '所以不靠语言模型')}</text>
+          <text x="20" y="46" class="tag">{t('One sentence goes in; only the alias word changes. Swap runs before cleanup.', '一句话走进去，只把别名那个词换掉。替换在清理之前跑。')}</text>
+          <g data-box="original">
+            <rect x="20" y="62" width="150" height="82" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="32" y="82" class="rowlabel">{t('recognized original', '识别原句')}</text>
+            <text x="32" y="110" class="tag strong" data-swap-original>call <tspan fill="var(--gen)">{VOXT_DICT_ALIAS}</tspan>.</text>
+            <text x="32" y="131" class="detail">{t('from the speech model', '来自语音模型')}</text>
+          </g>
+          <path d="M172 103 H188" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
+          <g data-box="swap">
+            <rect x="190" y="62" width="150" height="82" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="202" y="81" class="rowlabel">{t('local swap', '本地替换')}</text>
+            <text x="202" y="96" class="detail">{t('outside the model', '模型之外')}</text>
+            {#if phase >= 1}
+              <text x="202" y="119" class="tag strong" data-swap-value><tspan fill="var(--gen)">{VOXT_DICT_ALIAS}</tspan> → <tspan fill="var(--accent)">{VOXT_DICT_TERM}</tspan></text>
+            {:else}
+              <text x="202" y="119" class="tag" data-swap-value>{t('waiting', '等待')}</text>
+            {/if}
+          </g>
+          <path d="M342 103 H358" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
+          <g data-box="result">
+            <rect x="360" y="62" width="150" height="82" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="372" y="80" class="rowlabel">{t('after the swap', '替换之后')}</text>
+            {#if phase >= 2}
+              <text x="372" y="104" class="tag strong" data-swap-result>call <tspan fill="var(--accent)">{VOXT_DICT_TERM}</tspan>.</text>
+              <text x="372" y="121" class="detail">{t('only Preeya changed', '只换了 Preeya')}</text>
+              <text x="372" y="137" class="detail">{t('call and . stay', 'call 和 . 不变')}</text>
+            {:else}
+              <text x="372" y="108" class="tag" data-swap-result>{t('waiting', '等待')}</text>
+            {/if}
+          </g>
+          <path d="M512 103 H528" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
+          <g data-box="cleanup">
+            <rect x="530" y="62" width="170" height="82" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="542" y="81" class="rowlabel">{t('language-model cleanup', '语言模型清理')}</text>
+            {#if phase >= 3}
+              <text x="542" y="110" class="tag strong" data-swap-cleanup>{t('receives: call ', '收到：call ')}{VOXT_DICT_TERM}.</text>
+              <text x="542" y="131" class="detail">{t('gets the swapped text', '收到的是换好的文字')}</text>
+            {:else}
+              <text x="542" y="110" class="tag" data-swap-cleanup>{t('waiting', '等待')}</text>
+            {/if}
+          </g>
+          <rect x="20" y="156" width="340" height="186" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="182" class="rowlabel">{t('matching rules', '匹配规则')}</text>
+          <text x="34" y="212" class="tag">{VOXT_DICT_ALIAS}{t(': whole words, any case', '：整词，不分大小写')}</text>
+          <text x="34" y="236" class="tag">{t('alias ends in punctuation: that end is not checked', '别名以标点结尾：那一端不查边界')}</text>
+          <text x="34" y="260" class="tag">{t('Han / Hiragana / Katakana / Hangul: anywhere', '汉字/平假名/片假名/韩文：任意位置都能匹配')}</text>
+          <text x="34" y="284" class="tag">{t('same spot: the longest wins', '同一位置有多个能匹配时，最长的胜出')}</text>
+          <text x="34" y="308" class="tag">{t('a term already written stays', '已经写对的词条保持原样')}</text>
+          <g data-box="branch">
+            <rect x="376" y="156" width="324" height="186" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="390" y="182" class="rowlabel">{t('MODEL OFF OR FAILING', '模型关掉或失败时')}</text>
+            {#if phase >= 4}
+              <text x="390" y="216" class="tag strong" fill="var(--accent)" data-swap-branch>{t('final text: call ', '最终文字：call ')}{VOXT_DICT_TERM}.</text>
+              <text x="390" y="240" class="tag" data-swap-branch>{t('not the raw call Preeya.', '不是原来的 call Preeya.')}</text>
+              <text x="390" y="264" class="tag" data-swap-branch>{t('the swap already ran before cleanup', '替换在清理之前已经跑完')}</text>
+            {:else}
+              <text x="390" y="216" class="detail" data-swap-branch>{t('cleanup skipped or errors', '清理被跳过或出错')}</text>
+              <text x="390" y="240" class="detail" data-swap-branch>{t('what is the final text?', '最终文字是什么？')}</text>
+            {/if}
+            <text x="390" y="304" class="detail">{t('run.go:301 spoken(raw) → :312 transcribe(text)', 'run.go:301 spoken(raw) → :312 transcribe(text)')}</text>
+            <text x="390" y="322" class="detail">{t('cleanup.go:88 result := text', 'cleanup.go:88 result := text')}</text>
+          </g>
         {/if}
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dict.Replace · spoken() before transcribe()', 'dict.Replace · transcribe() 前的 spoken()') : t('Source: dict.Replace() · session.cleanup.go spoken() runs before transcribe()', '出处：dict.Replace() · session.cleanup.go 的 spoken() 在 transcribe() 之前')}</text>
-
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dict.Replace · spoken() before transcribe() · run.go:301,312', 'dict.Replace · transcribe() 前的 spoken() · run.go:301,312') : t('Source: dict.Replace() · run.go:301 spoken(raw) → :312 transcribe(text) · cleanup.go:88 result := text', '出处：dict.Replace() · run.go:301 spoken(raw) → :312 transcribe(text) · cleanup.go:88 result := text')}</text>
       {:else if step === 4}
         <text x="20" y="22" class="tag strong">{t('3 OF 4 · GLOSSARY → MODEL MESSAGES', '第 3/4 个 · 术语表 → 模型消息')}</text>
         {#if !phone}

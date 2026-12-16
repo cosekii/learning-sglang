@@ -142,14 +142,44 @@ Public performance evidence (kept with its PR, measurement head, setup and bound
 
 ## Step 4 · Aliases become the term before cleanup
 
-> **In one line:** After recognition, enabled aliases are replaced by their term before any cleanup, so this path does not need the language model.
+> **In one line:** The recognized sentence `call Preeya.` goes into the local swap outside the language model and comes out as `call Priya.` before any cleanup, so the swap still runs when the model is off or fails.
 
 ### On the stage
 
-- The orange box is the recognized text `call Preeya.`
-- An arrow points to the blue box with `call Priya.` after replacement.
-- Further right is the **language-model cleanup**: the text it receives is already right.
-- Two lower boxes: matching rules on the left; a dashed box on the right says with the model off or failing, the result is still `call Priya.`
+- The top row is the swap on one sentence, left to right: **recognized original** (`call Preeya.`, from the speech model), **local swap · outside the model**, **after the swap** (`call Priya.`), and **language-model cleanup** (receives `call Priya.`).
+- The highlight moves across one box at a time while only that box's content appears: first the recognized original; then `Preeya → Priya` in the local swap box; then the result `call Priya.` with `only Preeya changed`; then cleanup receives `call Priya.`. On desktop a moving red outline frames the current box; on phones the four rows stack top to bottom and the active row gets a thicker blue border.
+- The lower-left box lists the matching rules. The lower-right box is the model-off branch: before its phase it asks what the final text is when cleanup is skipped or errors; in its phase it answers `final text: call Priya.`, `not the raw call Preeya.`, `the swap already ran before cleanup`, with the code order `run.go:301 spoken(raw) → :312 transcribe(text)` and `cleanup.go:88 result := text`.
+- On phones the top sentence, local swap, result and cleanup stack as four rows; the matching rules and the model-off panel follow below, and the footnote keeps `dict.Replace` and the order `spoken()` before `transcribe()`.
+
+### The corresponding example: one sentence in, one sentence out
+
+| Recognized original | Local swap | After the swap | Cleanup receives (model on) | Final text (model off or failing) |
+|---|---|---|---|---|
+| `call Preeya.` | `Preeya → Priya` | `call Priya.` | `call Priya.` | `call Priya.` |
+
+Only the alias word changes; `call ` and the final `.` stay. A sentence that already says `call Priya.` has nothing to swap and stays `call Priya.` (`alias.go:90`). The recognized original is not overwritten: the snapshot's `Raw` and the history keep the recognized text (`session/cleanup.go:64-67`).
+
+### Formula
+
+$$
+\begin{gathered}
+\text{replace}(\text{Preeya}) = \text{Priya}, \qquad \text{replace}(\text{Priya}) = \text{Priya}\\
+\text{final text} = \begin{cases}
+\text{cleanup}(\text{replace}(\text{raw})), & \text{model on and cleanup succeeds}\\
+\text{replace}(\text{raw}), & \text{model off, skipped, or failing}
+\end{cases}
+\end{gathered}
+$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| recognized raw | what the speech model wrote | the speech model from Step 3 |
+| alias | the spelling being replaced | Step 1 |
+| term | the correct spelling it becomes | Step 1 |
+| `replace` | whole-word, case-insensitive alias swap | this step's matching rules |
+| final text | the text Voxt uses for the result | `cleanup.go:224` |
+
+Substitution: $\text{raw}$ is `call Preeya.`, the alias is `Preeya`, the term is `Priya`. Then $\text{replace}(\text{raw}) = \text{call Priya.}$. With cleanup off, skipped or failing, the final text is still `call Priya.`.
 
 ### Matching rules
 
@@ -160,23 +190,15 @@ Public performance evidence (kept with its PR, measurement head, setup and bound
 - When several patterns match at one place, the **longest** wins (patterns are sorted by size descending, `alias.go:73`).
 - A term already written as itself is left alone, so running this twice does not break it (`alias.go:90`).
 
-$$
-\begin{gathered}
-\text{replace}(\text{Preeya}) = \text{Priya}\\
-\text{when the dictionary}\\
-\text{and the term are enabled}
-\end{gathered}
-$$
-
-| Symbol | Meaning | Source |
-|---|---|---|
-| recognized text | what the speech model wrote | the speech model from Step 3 |
-| alias | the spelling being replaced | Step 1 |
-| term | the correct spelling it becomes | Step 1 |
-
 ### Why this does not depend on the model
 
-This replacement still works when the language model is missing or errors. `spoken()` calls `dict.Replace(raw, r.terms)` at `session/cleanup.go:68`; `session/run.go:301` hands it the recognized text first, and `run.go:312` enters cleanup only after that. The order is what guarantees it.
+Three facts in order show the swap runs before cleanup and survives its absence:
+
+1. `session/run.go:301` sets `text := r.spoken(raw)`, and `run.go:312` passes that `text` to `r.transcribe(text)`. `spoken()` returns `raw` unchanged when the dictionary is off; otherwise it returns `dict.Replace(raw, r.terms)` (`session/cleanup.go:68-77`). Its comment says the swap happens "before the clean-up, so it holds without a language model too" (`cleanup.go:64-67`).
+2. `transcribe(text)` starts with `result := text` (`cleanup.go:88`). Cleanup is requested only when the cleanup feature is on and a model is ready (`cleanupRequested := cleanupEnabled && r.svc.LLM != nil`, `cleanup.go:90-91`). With cleanup off or no model ready, that block is skipped and `r.finish(Done, problem, r.expandSnippets(text, result), ...)` delivers the swapped `text` (`cleanup.go:224`).
+3. When cleanup is skipped or runs over its soft deadline, `result = text` (`cleanup.go:206-210`). When the model fails, the warning says "the text goes on as recognised", and `cleanTranscribe` returns the same input `text` on its error paths (`cleanup.go:236-237`, `:339`, `:384`), so the final text is still the already-swapped `call Priya.`, not the raw `call Preeya.`.
+
+Note on the log wording: inside `transcribe(text)` the parameter `text` is already the swapped text; "as recognised" there means the input `transcribe` received, not the raw recognition output.
 
 ### Next
 
