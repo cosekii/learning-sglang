@@ -10,6 +10,7 @@
 - 后续 `c42f1a8f 187afd56` 只算 Voxt-216 未审材料，继续留 review queue，不继承本 verdict。
 - 独立 `4f13` 冷读因本机无此模型且 LM Studio 端口未监听而未运行，未换模型；真实儿童冷读、真实 Voxt／realtime session 与辅助技术验证未运行。证据 `state/coord-1216-0500-review/fixed-review.md`。
 
+
 日期：2026-11-25。评分办法：`EVAL.md` 易读性 R1–R6 与原 12 项，每项 0 / 1 / 2。
 第 1 步材料：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/voxt-ch03-s01-20261125-0353/final/`；第 2 步材料：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch03-s02-20261125-0710/final/`；第 3 步材料：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch03-s03-20261125-0950/checks/`；第 4 步材料：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch03-s04-20261125-0954/checks/`；第 5 步材料：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch03-s05-20261125-0958/checks/`；第 6 步材料：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch03-s06-20261125-1002/checks/`；第 7 步材料：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch03-s07-gain-20261125-1011/checks/`；第 8 步材料：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch03-s08-20261125-1015/checks/`。冷读者没有编程前置知识，只读主图、累计 transcript 和前两章 transcript。
 
@@ -154,9 +155,67 @@
 
 ## 2026-12-15 d · Voxt-167 重采样：输出点由相邻输入算出
 
-- 单元：`Voxt-167`（P1，microphone-to-voice-frames Step 2）。旧图 `3 numbers → 1` 读起来像每三个扔两个；现在同一条时间轴上画第二个构造例子（每秒 44,100 个的麦克风，不是第 1 步那行 48,000 的数）的蓝点输入，两个 16,000 输出时间是琥珀色菱形，第二个落在第三、第四个输入之间。舞台先写精确推导 `44,100 ÷ 16,000 = 2.75625`、`2.75625 − 2 = 0.75625`、`1 − 0.75625 = 0.24375`，再按 `0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35` 混合两个邻居；下面再给 48,000 的整数间隔反例。第 1 步与第 2 步的 `Next` 都写明这是换到第二个构造例子，不再偷偷替换记录。
-- 评分：Step 2 R1「第二个例子每秒送 44,100 个数；helper 在 16,000 个输出自己的时间上，用旁边两个数算出新数 0.35；48,000 的整数间隔也是同样算法。」R1–R5 各 2、R6 机制 2（early phase 0 → final phase 4：输入点、输出菱形、推导链与混合公式依次出现）；**12/12**。十二项 **22/24**，**#4／#5 记 unrun**（本模型无图像输入；VLM 读图只作补充，不当作视觉 verdict）；#10 由 `CaptureSource.swift:13-30`（`AVAudioConverter`、`AVAudioQuality.medium`）支撑。
-- 冷读（模拟，不是真人儿童）：本地 `qwen3:4b` 只读第 1 步与第 2 步 caption／舞台文字，复述「把每秒很多次采样变成每秒 16,000 次，用附近的数算新数」，正确解释 0.20／0.40／0.35／44,100／16,000／2.75625，并写「没有问题」；本地 `qwen2.5vl:7b` 读 zh 390 与 en 桌面终相，也复述了 44,100／16,000／0.20／0.40／0.35／2.75625，没有报颜色冲突。原始答案 `.bot/out/voxt167-coldread/coldread.json`；局限：不是儿童或独立真人，VLM 不采纳为视觉通过。
-- 机制证据：`.bot/out/voxt167-resample.mjs`（NEGATIVE=1）先导航到章节页再设 `localStorage.lang`，修掉此前 zh 用例实际读英文的 harness 错误；覆盖英中桌面 1440、中文 360／390／430、英文 390 × direct／previous，各存 early phase 0 与 final phase 4 图并断言：early 无输入点／输出标记／公式；final 桌面 6 点、手机 5 点、两个输出标记都是四顶点菱形（按每点到中心的距离验算，不再只数 `<path>`）、`0.20 < 0.35 < 0.40` 的实际 x 顺序、三条推导链与两条混合公式、`NEW EXAMPLE`／`新例子`、0.20 与 0.40 标签为蓝、0.35 为琥珀；文字不出 SVG、不重叠；手机 controls 底 792–816 < 844；最低可见字 10.5（桌面）／11（手机）CSS px。负控把 `0.35` 改成 `0.20` 并把第一条输出路径改成三角形，内容门与几何门都捕获。`report.json` 的 `fails` 为空。
-- 硬门（dev 4334）：`npm run build` **137 页**；`BOOK=voxt ONLY=3 npm run transcript` 双跑同 md5 `b735084635a61b7c4b374eaad639dc86`、10 步 0 flag；`BOOK=voxt ONLY=3 npm run mobile` 与 `BOOK=voxt ONLY=3 STEP=2 LANG=zh npm run mobile` 均 no layout breaks（360/390/430）；`BOOK=voxt node scripts/deep-check.mjs 3` ok（10 步）；`BASE=http://localhost:4334/learning-sglang BOOK=voxt ONLY=3 node scripts/zh-check.mjs` ok／all clear；`BOOK=voxt ONLY=3 STEP=2 npm run readability` 0 mechanical problem。
-- 边界：本模型无图像输入，PNG 未目检；真实儿童冷读与真实 Voxt 未跑。`AVAudioConverter` 的真实滤波系数仍未画，deep 明说图上是直线混合。Voxt-167 关闭交协调复审。
+- 单元：`Voxt-167`（P1，microphone-to-voice-frames Step 2）。旧图 `3 numbers → 1` 读起来像每三个扔两个；现在同一条时间轴上画第二个构造例子（舞台标 `NEW EXAMPLE` 与 `same length · 44,100 in → 16,000 out`，不是第 1 步那行 48,000 的数）的蓝点输入，两个 16,000 输出时间是琥珀色菱形，第二个落在第三、第四个输入之间。台上直接标 `input 0.20`、`input 0.40`、`output 0 = 0.10`、`output 1 ≈ 0.35`；caption 与定义写明 `sound, speed, and length stay the same`／`声音、速度和长度都不变`、`resample = new numbers at new times, same speed`。推导链是 `44,100 ÷ 16,000 = 2.75625 inputs per output`、`2.75625 − 2 (input before) = 0.75625`、`1 − 0.75625 = 0.24375`、`0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35` 与 `0.04875 + 0.30250 = 0.35125 ≈ 0.35`。48,000 反例改成 `output times coincide with every third input time` 加 `coinciding is not copying; the converter filters nearby inputs (not drawn)`；双语 deep 明说 `f=0` 只取 $x_i$ 是直线教学例的性质，不是复制一个输入并扔掉另外两个，真实 `AVAudioConverter` 的滤波器在直线例之外。第 1 步与第 2 步的 `Next` 都写明这是换到第二个构造例子。
+- 评分：Step 2 R1「第二个例子每秒送 44,100 个数；电脑在 16,000 个输出自己的时间上，用旁边两个数算出新数 0.35；声音的播放速度和长度不变；48,000 只是输出时间与每第三个输入时间重合，不是复制一个丢掉两个。」R1–R6 各 2 → **12/12**。十二项 **22/24**：`#4` 记 **unrun**（隐藏 caption 的 zh 390／en 桌面图仍把 44,100→16,000 的方向读反或把 0.20／0.40 读成时间位置，并列出缺少插值公式／步骤；不 discard 这些负面部分），其余 11 项各 2（含 `#5` 颜色语义：两图都说蓝色是输入、橙色是输出，没有一种颜色同时表示两件事）。
+- 冷读（模拟，不是真人儿童）：本地 `qwen3:4b` 只读第 1 步与第 2 步 caption／舞台文字，复述「把 44,100 变成 16,000，用附近的数据算新数」，正确解释 0.20／0.40／0.35／44,100／16,000／2.75625，并写「没有问题」；原答把 16,000 称作「降速后的采样速度」，但同一句明确说「声音还是原来的快慢和长短」，因此按采样率降低记录，不记成播放速度变慢。`qwen2.5vl:7b` 的 zh／en 终相回答识别输入／输出与两种颜色，未报颜色冲突，但 zh 方向读反、en 把 0.20／0.40 读成时间位置，且都没有写「没有问题」，因此只作补充，不冒充 0 洞。原始答案 `.bot/out/voxt167-coldread/coldread.json`、`.bot/out/voxt167-visual-review/review.json`。
+- 机制证据：`.bot/out/voxt167-resample.mjs`（NEGATIVE=1）先导航到章节页再设 `localStorage.lang`，覆盖英中桌面 1440、中文 360／390／430、英文 390 × direct／previous，各存 early phase 0 与 final phase 4 图并断言：early 无输入点／输出标记／公式；final 桌面 6 点、手机 5 点、两个输出标记都是四顶点菱形（按每点到中心的距离验算）、`input 0.20 < output 1 ≈ 0.35 < input 0.40` 的实际 x 顺序、方向行、`same length`／`长度不变`、`same speed`／`速度不变`、三条推导链、乘积和、两条混合公式、48,000 的 `coincide`／`重合` 与 `coinciding is not copying`／`重合不等于复制`、并拒绝旧的 `land on every third input`／`落在每第三个输入上`；0.20／0.40 标签为蓝、0.35 为琥珀；文字不出 SVG、不重叠；手机 controls 底 **792–836 < 844**；最低可见字 10.5（桌面）／11（手机）CSS px。负控把 `output 1 ≈ 0.35` 改成 `0.20` 并把第一条输出路径改成三角形，内容门与几何门都捕获。`report.json` 的 `fails` 为空。
+- 硬门（dev 4334）：`npm run build` **137 页**；`BOOK=voxt ONLY=3 node scripts/transcript.mjs http://localhost:4334/learning-sglang` 双跑同 md5 `555e9be5b0f7f9f59eeffff3d89cb18e`、10 步 0 flag；`BOOK=voxt ONLY=3 node scripts/mobile.mjs http://localhost:4334/learning-sglang` 与 `BOOK=voxt ONLY=3 STEP=2 LANG=zh node scripts/mobile.mjs http://localhost:4334/learning-sglang` 均 no layout breaks（360/390/430）；`BOOK=voxt node scripts/deep-check.mjs 3` ok（10 步）；`BASE=http://localhost:4334/learning-sglang BOOK=voxt ONLY=3 node scripts/zh-check.mjs` ok／all clear；`BOOK=voxt ONLY=3 STEP=2 npm run readability` 0 mechanical problem。
+- 边界：本模型无图像输入，PNG 未目检；真实儿童冷读、真实 Voxt 与真实滤波器未跑。`AVAudioConverter` 的真实滤波系数仍未画，deep 明说图上是直线混合、真实滤波器在直线例之外。Voxt-167 交协调复审；`#4` 仍未评，下一轮先补这一步的图自身表达评审，再进入 Voxt-168。
+
+## 2026-12-16 协调固定复审 `65ff0d58` · Voxt-166 Steps 1–3
+
+**Voxt-166 原内容范围关闭；Steps 1／2／3 与相邻接缝各 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。** 共享手机首屏几何问题新增 **Voxt-215（P2）**；不扩其他步、后续 Voxt-167 或全章。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 1 | 12 | 同一声音的两个声道各是一行波高；helper 对应位置取平均，合成一行。 | 23 | 0 / 1 |
+| 2 | 12 | helper 把一行从每秒 48,000 个数重采样成 16,000 个；本固定例只讲数量关系。 | 23 | 0 / 1 |
+| 3 | 12 | helper 每 100 ms 切一帧，每帧 1,600 个数；实时流逐帧拿，文件等停止。 | 23 | 0 / 1 |
+
+- 公开实现 `91d06c70b00746c0b2b84db12a318240db360f1d` 的采集顺序、mono downmix→resample→PCM16 framer、`48,000 ÷ 3 = 16,000` 与 `16,000 × 0.1 s = 1,600` 均与台上、caption、双语 deep 和 transcript 一致；Steps 1→2→3→4 接缝及实时流／文件消费者边界通过。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；transcript 双跑同 SHA `46a91f2ce856e93dc9cc93e93d65dc1cf62e61945b78cfd91fa5eb187c4fafc8`。英中桌面、中文 390 px 三步及英文桌面 Step 1 代表终相已目检。
+- 独立探针 **24 rows／30 failures**：18 个英中 × 360／390／430 px × 三步的 controls 底边均超过 844 px；Steps 1／3 另有 12 个 caption 顶边超过首屏。中文 390 px 的 caption 顶边依次 **897／756／968**，controls 底边 **1143／954／1166**；SVG `outside=[]`、`overlaps=[]`，最低可见字 11 CSS px。故这是纵向阅读断裂，不是文字碰撞或横向出界。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／部署／辅助技术验证未运行。后续 `e00fb083`、`aee9d16c`、`45f1e550` 只算未审材料，不继承本 verdict。证据 `state/coord-1216-0143-review/fixed-review.md`、固定树 `.bot/out/voxt166-probe/report.json`。
+
+## 2026-12-16 协调固定复审 `45f1e550` · Voxt-215／167 Steps 1–3
+
+**Steps 1／2／3 与相邻接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Voxt-215 与 Voxt-167 关闭。** 只评固定版三步及接缝，不扩其他步、后续提交或全章。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 1 | 12 | 两个声道各送一行波高，helper 对应位置取平均，合成一行。 | 24 | 0 / 0 |
+| 2 | 12 | 44,100 Hz 例中，每个输出在自己的时间上由相邻两个输入重算；48,000→16,000 的整数间隔也不是每三个扔两个。 | 24 | 0 / 0 |
+| 3 | 12 | 重采样后的一行每 100 ms 切一帧，每帧 1,600 个数，再交给实时流或文件。 | 24 | 0 / 0 |
+
+- Step 2 同轴画出蓝色输入与琥珀色输出，第二个输出落在 `0.20` 与 `0.40` 两个输入之间，以 `0.244×0.20+0.756×0.40≈0.35` 展示构造例；另给 `44,100÷16,000≈2.756` 和 `48,000÷16,000=3` 的间隔对照，并明确图上直线混合不是实际滤波器。Voxt-167 原 Step 3 在采集链重排后对应本固定版 Step 2。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；transcript 双跑同 SHA `a3eca5c92a397ac53177db44ca06e24ad235a78c88ddef862ec667983b42c937`。
+- 手机与桌面几何审计 **24 rows、0 failures**：手机 caption 顶边与 controls 底边均进入 844 px 首屏，controls 底边为 **792–830 px**，最低可见字为桌面 **10 CSS px**、手机 **11 CSS px**，无 SVG 出界、文字重叠或页面横溢。重采样审计 **12 rows、0 failures**，直接／前步入终相一致；中文 390 px 与英文桌面代表终相已目检。
+- 通用矩阵的 12 条 Step 2 失败是过期断言：固定 DOM 已有 `resampleFormula:true` 与 `48,000 ÷ 16,000 = 3`，不再按旧文案 `48,000 ÷ 3 = 16,000` 判失败。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／部署／辅助技术验证未运行。后续 `b7681e98`、`f7493539`、`52825375`、`8dc43929` 只算未审材料，不继承本 verdict。证据 `state/coord-1216-0250-review/fixed-review.md`、`voxt/matrix-report.json`、`voxt/resample-report.json`。
+
+## 2026-12-16 协调固定复审 `8dc43929` · Step 2 重采样数字一致性
+
+**Step 2 与相邻接缝 scoped NO-GO：易读 12/12、原十二项 23/24、1 内容洞、0 最终显示洞；新增 Voxt-216（P1）。** Voxt-167 只对原「抽丢」范围保持关闭；本项是后续标签与算式之间的新一致性缺口，不扩其他步、后续提交或全章。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 2 | 12 | 每个输出在自己的时间位置上，由相邻两个输入按距离重算；声音的速度和长度不变。 | 23 | 1 / 0 |
+
+- 台上显示四舍五入权重 `0.244／0.756`，但 `MicrophoneToVoiceFrames.svelte:171-173` 的 `resampleProductText` 用未舍入权重生成 `0.04875 + 0.30250 = 0.35125`。这些乘积不是台上两个显示权重相乘的结果；读者无法照着可见数字复算。统一显示精度，或把乘积与和改为同一组舍入权重并说明舍入。
+- 其余重采样方向、相邻输入位置、44,100→16,000 与 48,000→16,000 对照、真实 converter filter 不在直线教学例内的边界均通过；公开 Voxt 来源固定 `91d06c70b00746c0b2b84db12a318240db360f1d`，每个输入使用 medium-quality `AVAudioConverter`。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；transcript 双跑同 SHA `34eaaca7ace2596776f102aab8d6071da856b732ef0701fe251197e471e63164`。重采样审计 **12 direct／previous desktop/mobile rows、fails=[]**；英中桌面与手机代表终相、接缝图已目检，无最终显示洞。
+- 冷读中已被 transcript 或 deep 回答的指控不另计洞；输出量级担忧不构成本步机制错误，也未新增为第二个内容洞。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／部署／辅助技术验证未运行。后续 `b7681e98` 只算未审材料，不继承本 verdict。证据 `state/coord-1216-0410-review/fixed-review.md`、`voxt/voxt167-resample/report.json`。
+
+## 2026-12-15 d · Voxt-216 精度修复
+
+**Step 2 与相邻接缝：1 个内容洞已修；机械门全过；`#4` 未由作者目视，等协调复审。**
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 2 | 12 | 每个输出在自己的时间位置上，由相邻两个输入按距离重算；声音的速度和长度不变。 | 待复审（协调固定 23/24 的那个洞已补） | 0 / 0 |
+
+- 修复：手机视图的乘积行改为从同屏显示的 3 位小数权重算出 `0.0488 + 0.3024 = 0.3512 ≈ 0.35`；桌面保留 5 位小数 `0.04875 + 0.30250 = 0.35125 ≈ 0.35`。`MicrophoneToVoiceFrames.svelte` 新增 `resampleProductPhone`，只在该视口使用；未改已通过的 output 0／1、44,100 位置、48,000 对照或真实滤波器边界。
+- 审计：`voxt167-resample.mjs` 现在按视口要求乘积字符串，并从 DOM 解析同屏的权重行与乘积行，逐项验算 `p1 = w1×0.20`、`p2 = w2×0.40`、`sum = p1+p2`、结果约等于 `0.35`；负控把手机权重 `0.756` 改成 `0.757`，`product2` 断言捕获。12 cases、`fails=[]`。
+- 证据：build 137；transcript 双跑同 md5 `555e9be5b0f7f9f59eeffff3d89cb18e`、10 步 0 flag；mobile 三宽与 `STEP=2 LANG=zh` 均 no layout breaks；deep-check ok（10 steps）；zh-check ok／all clear；readability `STEP=2` 0 mechanical problem；`git diff --check` 通过。
+- 冷读：qwen3 30b 精确算出手机 `0.244×0.20=0.0488`、`0.756×0.40=0.3024` 并确认与乘积行一致（YES），桌面同样 YES；这是辅助复算，不是真实儿童。`#4 图自己说话` 未由作者目视，不记 24/24。真实儿童冷读、真实 Voxt／AVAudioConverter 未跑。
+- 上一轮 `c42f1a8f` 误把 output 0／caption 改动当成 Voxt-216；本轮已在新提交恢复到 `4da2aa78` 行为，只保留精度修复。更正记录见 `.bot/out/report.md` 的 21:32 节。
