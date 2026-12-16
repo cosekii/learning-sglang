@@ -1,5 +1,14 @@
 # 第 3 章评分卡 · From microphone to audio frames
 
+## 2026-12-16 协调固定复审 `2a43a316` · Voxt-168／169 Steps 2／4／5／6
+
+**Voxt-168／169 的机制范围关闭，Voxt-216 保持已关闭且不重复累计；Steps 2／4／5／6 与相邻接缝各 scoped NO-GO：易读 12/12，原十二项 23/24，0 内容洞，1 最终显示洞。共享手机首屏几何另记 Voxt-217（P2），不扩其他步、后续提交或全章。**
+
+- 定点范围含 queued ancestors `5166d04b 187afd56 c42f1a8f`。算术、Stop→`flush`→`capture.pcm`→session 的主链及相邻接缝均闭合；previous-entry 的内容／计数失败是探针过早导航，direct-entry 内容与几何分别裁决。
+- 固定 build **137 页**；目标 readability、deep、zh、英中三宽 mobile 通过，transcript 双跑同 SHA-256 `3df251ba216adf17687da1a7f42e18cbf504ffd9ad4603b7fbbaec1fbfa539e5`。审计 **80 cases、213 条字符串失败**已逐类分诊，不把探针标签当产品缺陷。
+- Steps 4–6 手机 controls 被推到首屏以下；Step 2 英文 430 px controls bottom **858.5 > 844**，其余 direct 手机 case 能放入首屏。桌面 controls bottom **848.40625 < 900**。共享缺口只记 Voxt-217，不改已通过机制。
+- 后续 `a88ec321 ad398002 2799d996 d561e861 79ab3f83` 只算未审材料，不继承本 verdict。独立 `4f13` 因模型不可用未运行且未换模型；真实儿童冷读、真实 Voxt／realtime session／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0600-review/fixed-review.md`。
+
 ## 2026-12-16 协调固定复审 `b7681e98` · Voxt-216／167 Step 2
 
 **Voxt-216 在此固定范围关闭，Voxt-167 原「抽丢」范围保持关闭；Step 2 与 Step 1→2→3 接缝 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩其他步、后续提交或全章。

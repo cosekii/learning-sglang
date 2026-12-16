@@ -1,5 +1,14 @@
 # 第 18 章评分卡 · Change a live session
 
+## 2026-12-16 协调固定复审 `ad57be89` · Omni-156 Step 4 与 Ch.18→19 接缝
+
+**Omni-156 的机制范围关闭；Step 4 与 Ch.18→19 接缝 scoped NO-GO：易读 12/12，原十二项 23/24，0 内容洞，1 最终显示洞。共享手机首屏几何另记 Omni-170（P2），不扩其他步、后续提交或全章。**
+
+- Ch.18 Step 4 把同一个 session S 和 `params.nodes.tts.sentence_pause_ms=400` 交给 Ch.19 Step 1；启动 profile 仍为 200 ms。S 创建时的 node override 与需要重启的 profile 上限已分清。
+- 固定 build **137 页**；目标 readability、deep、zh、英中三宽 mobile 通过，transcript 双跑同 SHA-256 `9ccbf7f9831a22c10f8e3ba6e616d0c7d40d5091903f264e042fb3e10d15eba2`。
+- 修正审计 **20 rows**。4 个 previous-entry-only 失败标签是探针导航 artifact：direct 与 previous 的实际几何相同，中文 390 px controls bottom **848.97 > 844**，两种入口均支持本 verdict；代表实图已目检。
+- 后续 `48496f8f a265360b b5c51427` 只算未审材料，不继承本 verdict。独立 `4f13` 因模型不可用未运行且未换模型；真实儿童冷读、真实 realtime session／服务器重启／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0600-review/fixed-review.md`。
+
 ## 2026-12-16 作者跟进复审 · closing question 与 deep 指代
 
 **作者材料，Omni-156 保持开放。** general reviewer 跟进终审 **GO，无剩余 must-fix**：Step 4 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
