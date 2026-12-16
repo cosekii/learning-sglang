@@ -19765,3 +19765,18 @@ build 137、transcript 10 步 0 flag、mobile Step 4／5／7 英中三宽无断�
 评分卡改为三步各 11/12（R2=1，新词>1），逐项对照冷读清单，作者自检 0 个真实洞；矩阵改读同一对象值（字节 255/63、帧 0→3、50Hz amp 34→5.15、bbox 68→10.2），18/18 写进 report.json。
 改用 worktree-local `npm install`，plain build 137；transcript/mobile 4-5-7 英中三宽/deep/zh/readability 全过，diff --check 干净。
 代表图 `.bot/out/voxt168-170-matrix/zh-desktop-s7-final.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=4`。真实儿童与硬件未跑，#4 未目视。
+
+### 2026-12-15 23:35 d · Voxt-173／171／172 同章三步修复（microphone-to-voice-frames Steps 1／8／9／10）
+
+- **修协调 finding**：
+  - **Voxt-173（Step 1 逐列平均）**：舞台从「同屏一次显示 0.18／0.30／0.42」改为逐列动画；每相点亮同列 A／B 两个输入、一个算式、一个输出，末相保留三列；桌面算式带 `column k of 3`。deep 无第四行 `36／72／54`（早已移除），无需再改数字。
+  - **Voxt-171（Steps 8／10 VAD 切分与去向）**：Step 8 台上新增 `100 ms frame = 5 × 20 ms slices · 20 ms × 16,000/s = 320 samples`、两条起判门槛（`level > noise + 10 dB`、`> −60 dBFS`）和去向（文件路合并语音段；实时流三片后打开并补回起点）。手机用一行短式 `100 ms = 5 × 20 ms · 20 ms = 320 samples`。新增 `VOXT_VAD_ONSET_OVER_NOISE_DB／VOXT_VAD_ABS_FLOOR_DBFS`，从 `numbers.ts` 推导。
+  - **Voxt-172（Steps 9–10 dB／dBFS 与限幅恢复）**：Step 9 新增 `10^(7/20) ≈ 2.24 ×` 和四项上限一行（目标 −23−(−30)=7、最大 12、噪声 15、余量 17 → 取 7）；Step 10 新增「调低持续乘数、再 50 ms 恢复、不是削平」，并把 `−1 dBFS` 的负号统一为 `−`。新增 `VOXT_GAIN_*` 常量。
+  - 双语 deep 的「图外推导／不画」措辞同步为「台上点名／标出」，舞台与 deep 同对象同数字；aria 逐步更新。
+- **机械门（worktree-local npm install，dev 4325，BOOK=voxt ONLY=3）**：build **137 页**；transcript **10 步 0 flag**；mobile 全章 360/390/430 no layout breaks，`STEP=1/8/9/10 LANG=zh` 各 no layout breaks；deep-check 3 ok；zh-check ONLY=3 ok／all clear；readability `STEP=1/8/9/10` 各 0 mechanical problem；`git diff --check` 干净。
+- **动画矩阵**：`.bot/out/voxt171-173-matrix.mjs`（24 例：4 步 × 英中桌面＋中文 390 × 直接／前步）全过；Step 1 验 `[data-mono-row]` 0→1→2→3；重叠 0、出界 0、最低字号英 10.5／中 11 CSS px；报告 `report.json` 的 `fails` 只余 Steps 8／10 手机 controls-bottom（详见边界）。
+- **未闭合／边界**：Steps 8／10 手机 `controls-bottom` 977／932 > 844 是本轮改动前既有的手机首屏纵向预算问题（本轮未改这两步手机高度，Voxt-215 范围是 Steps 1–3）；真实儿童／真人冷读、真实 Voxt／AVAudioConverter 未运行；`#4` 未目视，四步按 11/12、22/24 记，待协调复审；本节提交后其余 finding 继续开放。
+
+**本轮总结（≤5 行）**：修同章 Voxt-173／171／172：Step 1 改逐列平均动画；Step 8 台上补 5×20 ms、320 样本、双阈值与文件／实时流去向；Steps 9／10 补四项上限、10^(7/20) 与 50 ms 恢复，双语 deep／aria 同步。
+新增 numbers 常量，所有数字从 `numbers.ts` 推导。机械门全过：build 137、transcript 0 flag、mobile 三宽 no breaks、deep／zh／readability 全过、diff --check 干净。
+矩阵 24 例全过（Step 1 mono 0→1→2→3，重叠／出界 0，最低英 10.5／中 11 px）。边界：Steps 8／10 手机 controls-bottom 977／932 为本轮前既有；`#4` 未目视，四步记 11/12、22/24 待复审。

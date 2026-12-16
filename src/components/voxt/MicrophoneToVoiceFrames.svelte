@@ -46,13 +46,23 @@
     VOXT_LIMITER_CEILING_RATIO,
     VOXT_QUIET_GAIN_DB,
     VOXT_QUIET_GAIN_RATIO,
+    VOXT_QUIET_SPEECH_DB,
+    VOXT_TARGET_SPEECH_DB,
+    VOXT_GAIN_TARGET_LIMIT_DB,
+    VOXT_GAIN_MAX_BOOST_DB,
+    VOXT_GAIN_NOISE_LIMIT_DB,
+    VOXT_GAIN_CAP_LIMIT_DB,
     VOXT_VAD_FRAME_MS,
+    VOXT_VAD_FRAME_SAMPLES,
     VOXT_VAD_ONSET_FRAMES,
     VOXT_VAD_ONSET_MS,
+    VOXT_VAD_ONSET_OVER_NOISE_DB,
+    VOXT_VAD_ABS_FLOOR_DBFS,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const u = (n: number) => String(n).replace('-', '−');
   const steps = [{
     caption: 'The same sound arrives twice, once per channel. The helper averages the two rows into one.',
     captionZh: '同一个声音，麦克风按两个声道各送一行。helper 把两行平均成一行。',
@@ -85,8 +95,8 @@
     captionZh: '限幅器把越界尖峰降到 −1 dBFS 上限。',
   }];
   const ariaLabels = [{
-    en: 'Two rows of numbers appear, channel A and channel B, with three instants each; a number is the wave height at that instant, and a channel is one signal path for the same sound, not a second microphone. An arrow averages each column, so a third row appears holding 0.18, 0.30 and 0.42. Two rows at 48,000 numbers a second make 96,000 arriving; after the average one row carries 48,000. A path under the rows names the capture chain from the microphone: mic → one track → 16 kHz → frames, with the average marked as where this step stands.',
-    zh: '先出现两行带数字的格子，声道 A 和声道 B，各三个瞬间；一个数是那一刻波的高度，一个声道是同一声音的一条信号线，不是第二支麦克风。一个箭头把每一列平均，于是下面出现第三行，装着 0.18、0.30、0.42。两行每秒各 48,000 个，合起来每秒 96,000 个进来；平均之后一路每秒 48,000 个。格子下面画出采集这条路：麦克风 → 一路 → 16 kHz → 帧，并标出这一步站在取平均。',
+    en: 'Two rows of numbers appear, channel A and channel B, with three instants each; a number is the wave height at that instant, and a channel is one signal path for the same sound, not a second microphone. An arrow averages each column in turn, lighting one column\u2019s two inputs, its formula and one output at a time: 0.18, then 0.30, then 0.42, and the last phase keeps all three outputs. Two rows at 48,000 numbers a second make 96,000 arriving; after the average one row carries 48,000. A path under the rows names the capture chain from the microphone: mic → one track → 16 kHz → frames, with the average marked as where this step stands.',
+    zh: '先出现两行带数字的格子，声道 A 和声道 B，各三个瞬间；一个数是那一刻波的高度，一个声道是同一声音的一条信号线，不是第二支麦克风。一个箭头逐列取平均，每次点亮同一列的两个输入、一个算式和一个输出：先是 0.18，再是 0.30，再是 0.42，最后一相保留三个输出。两行每秒各 48,000 个，合起来每秒 96,000 个进来；平均之后一路每秒 48,000 个。格子下面画出采集这条路：麦克风 → 一路 → 16 kHz → 帧，并标出这一步站在取平均。',
   }, {
     en: 'A second constructed example uses a 44,100-a-second mic, not Step 1\u2019s 48,000 row. Its numbers are blue dots on a time line. Two output times appear as amber diamonds; the first lands on the first input dot, the second between the third and fourth input dots. The stage labels the first output output 0 = 0.10 and the second output 1 ≈ 0.35. It labels the two neighbours input 0.20 and input 0.40, derives the weights: 44,100 ÷ 16,000 = 2.75625, 2.75625 − 2 = 0.75625, 1 − 0.75625 = 0.24375, then blends the two inputs as 0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35. The formula shows 2.75625 is not a whole number of inputs per output. A second line gives a 48,000-a-second mic, where 48,000 ÷ 16,000 = 3, a whole spacing, still computed the same way.',
     zh: '第二个构造例子用一台每秒 44,100 个的麦克风，不是第 1 步那行 48,000 的数。它的数画成时间轴上的蓝点。两个输出时间画成琥珀色菱形；第一个落在第一个输入点上，第二个落在第三、第四个输入点之间。舞台把第一个输出标成 输出 0 = 0.10，把第二个标成 输出 1 ≈ 0.35；两个邻居标成 输入 0.20 和 输入 0.40，再推权重：44,100 ÷ 16,000 = 2.75625，2.75625 − 2 = 0.75625，1 − 0.75625 = 0.24375，最后把两个输入按 0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35 合起来。算式说明 2.75625 不是整数个输入对应一个输出。第二行换成每秒 48,000 个的麦克风，48,000 ÷ 16,000 = 3 是整数间隔，算法仍一样。',
@@ -106,14 +116,14 @@
     en: 'The 50 Hz wave appears first, then a copy appears beside it at the same height and drops to the smaller filtered height, 50 Hz becomes about −16.4 dB = 0.151 times the input height, quieter but not gone. Then the 200 Hz row appears, and its copy keeps the same height, about 0 dB. dB is a change in loudness, and a negative value means quieter; the corner is 80 Hz at −3 dB, shown in the footnote; below the corner sound is turned down, not removed.',
     zh: '先出现 50 Hz 的波形，旁边再出现一份同样高的副本，然后副本降到滤波后更小的高度，50 Hz 变成约 −16.4 dB = 输入高度的 0.151 倍，变小但没消失。随后出现 200 Hz 这一行，它的副本保持同样高，约 0 dB。dB 是响度的变化，负数是变小；拐点在 80 Hz、−3 dB，写在脚注里；拐点以下的声音只是被调小，不是消失。',
   }, {
-    en: 'Both panels show three measured slices under a dotted room-noise line. A dashed threshold line appears. A highlight scans the one-click panel first: the loud slice turns blue with a bracket of 20 milliseconds, then the next quiet slice turns faint and the bracket clears. Then the same scan runs on the speech panel, where the bracket stays and grows to 20, 40, then 60 milliseconds. The one-click panel has a current run of zero; its longest run was one 20 millisecond slice. The speech panel reaches three in a row.',
-    zh: '两块面板各画出三个测量的小段，还有一条点线表示房间噪声。随后出现一条虚线门槛。高亮先扫过按键声那块：较响的小段变蓝，上面出现 20 毫秒的括号；下一个安静小段变淡，括号也就消失。然后同样的扫描在说话那块进行，括号一路留着，从 20 长到 40、再到 60 毫秒。按键声那块最后的当前连续段是 0，最长只连过 1 个 20 毫秒小段；说话那块凑够三段。',
+    en: 'Both panels show three measured slices under a dotted room-noise line. A dashed threshold line appears. A highlight scans the one-click panel first: the loud slice turns blue with a bracket of 20 milliseconds, then the next quiet slice turns faint and the bracket clears. Then the same scan runs on the speech panel, where the bracket stays and grows to 20, 40, then 60 milliseconds. The one-click panel has a current run of zero; its longest run was one 20 millisecond slice. The speech panel reaches three in a row. A closing line derives one 100 ms frame into five 20 ms slices, each 320 samples, names the two onset floors (10 dB over the noise and −60 dBFS), and gives the destinations: the file route merges speech regions, while the streaming gate opens after three slices and backfills the start.',
+    zh: '两块面板各画出三个测量的小段，还有一条点线表示房间噪声。随后出现一条虚线门槛。高亮先扫过按键声那块：较响的小段变蓝，上面出现 20 毫秒的括号；下一个安静小段变淡，括号也就消失。然后同样的扫描在说话那块进行，括号一路留着，从 20 长到 40、再到 60 毫秒。按键声那块最后的当前连续段是 0，最长只连过 1 个 20 毫秒小段；说话那块凑够三段。结尾一行把一帧 100 毫秒拆成五个 20 毫秒小段、每段 320 个样本，点出两条起判门槛（高出噪声 10 dB、且高于 −60 dBFS），并写出去向：文件路合并各段语音，实时流凑够三片才打开并补回起点。',
   }, {
-    en: 'The quiet wave appears before processing, then the same wave 2.24 times taller after 7 decibels of gain.',
-    zh: '先出现处理前较轻的波形，增加 7 分贝增益后，同一波形变成约 2.24 倍高。',
+    en: 'The quiet wave appears before processing, then the same wave 2.24 times taller after 7 decibels of gain. Two lines show where 7 comes from: the smallest of four limits (target −23 minus speech −30 = 7, max 12, noise 15, headroom 17 dB), and 10^(7/20) ≈ 2.24.',
+    zh: '先出现处理前较轻的波形，增加 7 分贝增益后，同一波形变成约 2.24 倍高。随后两行给出 7 的来源：四项上限里取最小（目标 −23 减说话 −30 = 7、最大 12、噪声 15、余量 17 dB），再由 10^(7/20) ≈ 2.24 得到波形比。',
   }, {
-    en: 'The dashed ceiling and the crossing peak appear before processing, then the peak after processing, lowered to touch the ceiling. A closing line sends this model copy to the speech model for a live stream or a file, and sends the kept recording from Step 6 to Retry, which runs the recording again.',
-    zh: '先出现虚线上限和处理前越界的尖峰，随后出现处理后的尖峰，降到刚好碰到上限。最后一行写明：这份模型副本交给识别模型，用于实时流或一个文件；第 6 步保留的录音交给重试，重试会把这段录音再跑一遍。',
+    en: 'The dashed ceiling and the crossing peak appear before processing, then the peak after processing, lowered to touch the ceiling. A line notes that the limiter lowers a running multiplier and recovers over 50 ms rather than clipping the top flat. A closing line sends this model copy to the speech model for a live stream or a file, and sends the kept recording from Step 6 to Retry, which runs the recording again.',
+    zh: '先出现虚线上限和处理前越界的尖峰，随后出现处理后的尖峰，降到刚好碰到上限。一行说明限幅器调低的是持续乘数，再花 50 ms 恢复，不是把波峰削平。最后一行写明：这份模型副本交给识别模型，用于实时流或一个文件；第 6 步保留的录音交给重试，重试会把这段录音再跑一遍。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -132,7 +142,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const DESKTOP_H = [500, 490, 430, 320, 340, 370, 420, 360, 300, 360];
+  const DESKTOP_H = [500, 490, 430, 320, 340, 370, 420, 430, 300, 390];
   const PHONE_H = [282, 322, 276, 510, 450, 475, 480, 478, 320, 400];
   const H = $derived((phone ? PHONE_H : DESKTOP_H)[step]);
   const frames = Array.from({ length: VOXT_CAPTURE_FRAME_COUNT }, (_, i) => ({
@@ -268,6 +278,44 @@
   // Step 1: the wave is revealed up to the current 100 ms piece.
   const waveW = $derived(phone ? 250 : 620);
   const revealW = $derived(Math.min(Math.max(phase, 0), VOXT_CAPTURE_FRAME_COUNT) / VOXT_CAPTURE_FRAME_COUNT * waveW);
+  // Step 1: averaging lights one column's two inputs, one formula and one output at a time.
+  const avgCol = $derived(Math.min(Math.max(phase - 1, 0), VOXT_DEMO_MONO.length - 1));
+  // Step 8: the slice count per 100 ms frame, the samples per slice, and the two onset floors.
+  const vadSliceDesktop = $derived(t(
+    `${VOXT_CAPTURE_FRAME_MS} ms frame = ${VOXT_CAPTURE_FRAME_MS / VOXT_VAD_FRAME_MS} × ${VOXT_VAD_FRAME_MS} ms slices · ${VOXT_VAD_FRAME_MS} ms × ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')}/s = ${VOXT_VAD_FRAME_SAMPLES} samples`,
+    `${VOXT_CAPTURE_FRAME_MS} 毫秒一帧 = ${VOXT_CAPTURE_FRAME_MS / VOXT_VAD_FRAME_MS} 个 ${VOXT_VAD_FRAME_MS} 毫秒小段 · ${VOXT_VAD_FRAME_MS} 毫秒 × 每秒 ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} 个 = ${VOXT_VAD_FRAME_SAMPLES} 个样本`,
+  ));
+  const vadSlicePhone = $derived(t(
+    `${VOXT_CAPTURE_FRAME_MS} ms = ${VOXT_CAPTURE_FRAME_MS / VOXT_VAD_FRAME_MS} × ${VOXT_VAD_FRAME_MS} ms · ${VOXT_VAD_FRAME_MS} ms = ${VOXT_VAD_FRAME_SAMPLES} samples`,
+    `${VOXT_CAPTURE_FRAME_MS} 毫秒 = ${VOXT_CAPTURE_FRAME_MS / VOXT_VAD_FRAME_MS} × ${VOXT_VAD_FRAME_MS} 毫秒 · ${VOXT_VAD_FRAME_MS} 毫秒 = ${VOXT_VAD_FRAME_SAMPLES} 个样本`,
+  ));
+  const vadThresholdText = $derived(t(
+    `onset also needs level > noise + ${VOXT_VAD_ONSET_OVER_NOISE_DB} dB and > ${u(VOXT_VAD_ABS_FLOOR_DBFS)} dBFS (0 dBFS = loudest)`,
+    `起判还要 音量 > 噪声 + ${VOXT_VAD_ONSET_OVER_NOISE_DB} dB，且 > ${u(VOXT_VAD_ABS_FLOOR_DBFS)} dBFS（0 dBFS = 最响）`,
+  ));
+  const vadRouteText = $derived(t(
+    'file: merge speech regions · streaming: opens after 3 slices, backfills the start',
+    '文件：合并各段语音 · 实时流：凑够三片才打开，再补回起点',
+  ));
+  // Step 9: the four gain caps that pick the smallest, and the dB-to-ratio step.
+  const gainCapsText = $derived(t(
+    `limits: target ${u(VOXT_TARGET_SPEECH_DB)}−(${u(VOXT_QUIET_SPEECH_DB)})=${VOXT_GAIN_TARGET_LIMIT_DB} · max ${VOXT_GAIN_MAX_BOOST_DB} · noise ${VOXT_GAIN_NOISE_LIMIT_DB} · headroom ${VOXT_GAIN_CAP_LIMIT_DB} dB → pick ${VOXT_QUIET_GAIN_DB}`,
+    `四项上限：目标 ${u(VOXT_TARGET_SPEECH_DB)}−(${u(VOXT_QUIET_SPEECH_DB)})=${VOXT_GAIN_TARGET_LIMIT_DB} · 最大 ${VOXT_GAIN_MAX_BOOST_DB} · 噪声 ${VOXT_GAIN_NOISE_LIMIT_DB} · 余量 ${VOXT_GAIN_CAP_LIMIT_DB} dB → 取 ${VOXT_QUIET_GAIN_DB}`,
+  ));
+  const gainCapsPhoneText = $derived(t(
+    `limits: ${VOXT_GAIN_TARGET_LIMIT_DB}, ${VOXT_GAIN_MAX_BOOST_DB}, ${VOXT_GAIN_NOISE_LIMIT_DB}, ${VOXT_GAIN_CAP_LIMIT_DB} dB → pick ${VOXT_QUIET_GAIN_DB}`,
+    `四项上限：${VOXT_GAIN_TARGET_LIMIT_DB}、${VOXT_GAIN_MAX_BOOST_DB}、${VOXT_GAIN_NOISE_LIMIT_DB}、${VOXT_GAIN_CAP_LIMIT_DB} dB → 取 ${VOXT_QUIET_GAIN_DB}`,
+  ));
+  const gainRatioText = $derived(`10^(${VOXT_QUIET_GAIN_DB}/20) ≈ ${VOXT_QUIET_GAIN_RATIO.toFixed(2)} ×`);
+  // Step 10: the limiter lowers a running multiplier and recovers over 50 ms; it does not clip flat.
+  const limiterRecoveryText = $derived(t(
+    'lowers a running multiplier, then recovers over 50 ms (no flat clip)',
+    '调低一个持续乘数，再花 50 ms 慢慢恢复（不是削平）',
+  ));
+  const limiterRecoveryPhone = $derived(t(
+    'multiplier drops, then 50 ms recovery (not flat)',
+    '乘数调低，再 50 ms 恢复（不削平）',
+  ));
   // Step 5: the after copy keeps full height, then drops to the filtered ratio.
   const humAfter = (full: number) => phase >= 3 ? full * VOXT_HIGH_PASS_HUM_RATIO : phase === 2 ? full * Math.sqrt(VOXT_HIGH_PASS_HUM_RATIO) : full;
   // Step 6: the one-click panel is scanned at phases 2-4, the speech panel at 5-7.
@@ -308,41 +356,47 @@
       {#if phone}
       <text x={W / 2} y="68" text-anchor="middle" class="label">{t('CHANNEL A', 'CHANNEL A')}</text>
       {#each VOXT_DEMO_CHANNEL_A as v, k}
-        <rect x={40 + k * 80} y="76" width="60" height="26" rx="6" fill="var(--bg)" stroke="var(--line)" />
+        <rect x={40 + k * 80} y="76" width="60" height="26" rx="6" fill={phase >= 1 && k === avgCol ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 && k === avgCol ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 && k === avgCol ? 2 : 1} />
         <text x={70 + k * 80} y="94" text-anchor="middle" class="detail">{v.toFixed(2)}</text>
       {/each}
       <text x={W / 2} y="116" text-anchor="middle" class="label">CHANNEL B</text>
       {#each VOXT_DEMO_CHANNEL_B as v, k}
-        <rect x={40 + k * 80} y="124" width="60" height="26" rx="6" fill="var(--bg)" stroke="var(--line)" />
+        <rect x={40 + k * 80} y="124" width="60" height="26" rx="6" fill={phase >= 1 && k === avgCol ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 && k === avgCol ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 && k === avgCol ? 2 : 1} />
         <text x={70 + k * 80} y="142" text-anchor="middle" class="detail">{v.toFixed(2)}</text>
       {/each}
       {#if phase >= 1}
       <text in:fade={{ duration: 250 }} x="14" y="164" class="cut">{t('average each column', '每一列取平均')}</text>
       <line in:fade={{ duration: 250 }} x1="286" y1="156" x2="286" y2="178" stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
       {/if}
-      {#if phase >= 2}
-      <g in:fade={{ duration: 250 }} data-mono-row>
+      {#if phase >= 1}
+      <g in:fade={{ duration: 250 }}>
       <text x={W / 2} y="182" text-anchor="middle" class="label">{t('ONE TRACK', '并成的一路')}</text>
       {#each VOXT_DEMO_MONO as v, k}
-        <rect x={40 + k * 80} y="190" width="60" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+        {#if k <= avgCol}
+        <g in:fade={{ duration: 200 }} data-mono-row>
+        <rect x={40 + k * 80} y="190" width="60" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width={k === avgCol ? 2.5 : 1.5} />
         <text x={70 + k * 80} y="208" text-anchor="middle" class="detail">{v.toFixed(2)}</text>
+        </g>
+        {/if}
       {/each}
       </g>
       {/if}
+      {#if phase >= 1}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="230" text-anchor="middle" class="formula">{t(`(${VOXT_DEMO_CHANNEL_A[avgCol].toFixed(2)} + ${VOXT_DEMO_CHANNEL_B[avgCol].toFixed(2)}) ÷ 2 = ${VOXT_DEMO_MONO[avgCol].toFixed(2)}`, `(${VOXT_DEMO_CHANNEL_A[avgCol].toFixed(2)} + ${VOXT_DEMO_CHANNEL_B[avgCol].toFixed(2)}) ÷ 2 = ${VOXT_DEMO_MONO[avgCol].toFixed(2)}`)}</text>
+      {/if}
       {#if phase >= 3}
-      <text in:fade={{ duration: 250 }} x={W / 2} y="230" text-anchor="middle" class="formula">{t(`(${VOXT_DEMO_CHANNEL_A[0].toFixed(2)} + ${VOXT_DEMO_CHANNEL_B[0].toFixed(2)}) ÷ 2 = ${VOXT_DEMO_MONO[0].toFixed(2)}`, `(${VOXT_DEMO_CHANNEL_A[0].toFixed(2)} + ${VOXT_DEMO_CHANNEL_B[0].toFixed(2)}) ÷ 2 = ${VOXT_DEMO_MONO[0].toFixed(2)}`)}</text>
       <text x={W / 2} y="246" text-anchor="middle" class="cut">{t(`${VOXT_DEVICE_CHANNELS} rows × ${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_DEVICE_NUMBERS_PER_SECOND.toLocaleString('en-US')} in · 48,000 out`, `${VOXT_DEVICE_CHANNELS} 行 × ${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} = 进来 ${VOXT_DEVICE_NUMBERS_PER_SECOND.toLocaleString('en-US')} 个 · 出去 48,000 个`)}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('later: 16 kHz at Step 2 · copies at Step 6', '后面：16 kHz 在第 2 步 · 副本在第 6 步')}</text>
             {:else}
       <text x="30" y="118" class="label">{t('CHANNEL A', 'CHANNEL A')}</text>
       {#each VOXT_DEMO_CHANNEL_A as v, k}
-        <rect x={300 + k * 100} y="98" width="70" height="40" rx="7" fill="var(--bg)" stroke="var(--line)" />
+        <rect x={300 + k * 100} y="98" width="70" height="40" rx="7" fill={phase >= 1 && k === avgCol ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 && k === avgCol ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 && k === avgCol ? 2 : 1} />
         <text x={335 + k * 100} y="124" text-anchor="middle" class="detail">{v.toFixed(2)}</text>
       {/each}
       <text x="30" y="184" class="label">CHANNEL B</text>
       {#each VOXT_DEMO_CHANNEL_B as v, k}
-        <rect x={300 + k * 100} y="164" width="70" height="40" rx="7" fill="var(--bg)" stroke="var(--line)" />
+        <rect x={300 + k * 100} y="164" width="70" height="40" rx="7" fill={phase >= 1 && k === avgCol ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 && k === avgCol ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 && k === avgCol ? 2 : 1} />
         <text x={335 + k * 100} y="190" text-anchor="middle" class="detail">{v.toFixed(2)}</text>
       {/each}
       {#if phase >= 1}
@@ -351,19 +405,23 @@
       <text x="466" y="228" class="cut">{t('average each column', '每一列取平均')}</text>
       </g>
       {/if}
-      {#if phase >= 2}
+      {#if phase >= 1}
       <g in:fade={{ duration: 250 }}>
-      <g data-mono-row>
       <text x="30" y="258" class="label">{t('ONE TRACK', '并成的一路')}</text>
       {#each VOXT_DEMO_MONO as v, k}
-        <rect x={300 + k * 100} y="238" width="70" height="40" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+        {#if k <= avgCol}
+        <g in:fade={{ duration: 200 }} data-mono-row>
+        <rect x={300 + k * 100} y="238" width="70" height="40" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width={k === avgCol ? 2.5 : 1.5} />
         <text x={335 + k * 100} y="264" text-anchor="middle" class="detail">{v.toFixed(2)}</text>
+        </g>
+        {/if}
       {/each}
       </g>
-      </g>
+      {/if}
+      {#if phase >= 1}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="308" text-anchor="middle" class="formula">{t(`(${VOXT_DEMO_CHANNEL_A[avgCol].toFixed(2)} + ${VOXT_DEMO_CHANNEL_B[avgCol].toFixed(2)}) ÷ 2 = ${VOXT_DEMO_MONO[avgCol].toFixed(2)} · column ${avgCol + 1} of ${VOXT_DEMO_MONO.length}`, `(${VOXT_DEMO_CHANNEL_A[avgCol].toFixed(2)} + ${VOXT_DEMO_CHANNEL_B[avgCol].toFixed(2)}) ÷ 2 = ${VOXT_DEMO_MONO[avgCol].toFixed(2)} · 第 ${avgCol + 1} 列，共 ${VOXT_DEMO_MONO.length} 列`)}</text>
       {/if}
       {#if phase >= 3}
-      <text in:fade={{ duration: 250 }} x={W / 2} y="308" text-anchor="middle" class="formula">{t(`(${VOXT_DEMO_CHANNEL_A[0].toFixed(2)} + ${VOXT_DEMO_CHANNEL_B[0].toFixed(2)}) ÷ 2 = ${VOXT_DEMO_MONO[0].toFixed(2)} · each column likewise`, `(${VOXT_DEMO_CHANNEL_A[0].toFixed(2)} + ${VOXT_DEMO_CHANNEL_B[0].toFixed(2)}) ÷ 2 = ${VOXT_DEMO_MONO[0].toFixed(2)} · 每一列同样算`)}</text>
       <text x={W / 2} y="332" text-anchor="middle" class="cut">{t(`${VOXT_DEVICE_CHANNELS} rows × ${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_DEVICE_NUMBERS_PER_SECOND.toLocaleString('en-US')} a second · after the average, one row: ${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')}`, `${VOXT_DEVICE_CHANNELS} 行 × ${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} = 每秒 ${VOXT_DEVICE_NUMBERS_PER_SECOND.toLocaleString('en-US')} 个 · 平均后一行：每秒 ${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} 个`)}</text>
       {/if}
       <text x={W / 2} y="368" text-anchor="middle" class="maphead">{t('THE CAPTURE PATH · you are here: the average', '采集这条路 · 现在在这里：取平均')}</text>
@@ -740,7 +798,14 @@
         </g>
       {/each}
       {#if phase >= 8}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 442 : 320} text-anchor="middle" class="formula">{VOXT_VAD_ONSET_MS} ms ÷ {VOXT_VAD_FRAME_MS} ms = {VOXT_VAD_ONSET_FRAMES} {t('slices in a row', '个连续小段')}</text>
+      {#if phone}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="442" text-anchor="middle" class="detail">{vadSlicePhone}</text>
+      {:else}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="320" text-anchor="middle" class="formula">{VOXT_VAD_ONSET_MS} ms ÷ {VOXT_VAD_FRAME_MS} ms = {VOXT_VAD_ONSET_FRAMES} {t('slices in a row', '个连续小段')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="344" text-anchor="middle" class="detail">{vadSliceDesktop}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="366" text-anchor="middle" class="detail">{vadThresholdText}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="388" text-anchor="middle" class="detail">{vadRouteText}</text>
+      {/if}
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed slices; public detector defaults.', '构造示例；采用公开检测器默认值。')}</text>
       {:else if step === 8}
@@ -763,13 +828,19 @@
       </g>
       {/if}
       {#if phase >= 3}
-      <text in:fade={{ duration: 250 }} x={phone ? 225 : 530} y="240" text-anchor="middle" class="cut">+{VOXT_QUIET_GAIN_DB} dB · {t('louder', '更响')}</text>
+      {#if phone}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="232" text-anchor="middle" class="formula">{gainRatioText}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="252" text-anchor="middle" class="detail">{gainCapsPhoneText}</text>
+      {:else}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="214" text-anchor="middle" class="formula">{gainRatioText}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y="244" text-anchor="middle" class="detail">{gainCapsText}</text>
+      {/if}
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public gain value; constructed waves share one scale.', '增益数值来自公开测试；波形同尺度构造。')}</text>
       {:else}
       <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('LIMITER TURNS DOWN CROSSING PEAKS', '限幅器调低越过上限的尖峰')}</text>
       <text x={W / 2} y={phone ? 47 : 53} text-anchor="middle" class="subtitle">{t('0 dBFS = full scale (maximum)', '0 dBFS = 满幅（最大刻度）')}</text>
-      <text x={W / 2} y={phone ? 69 : 75} text-anchor="middle" class="definition">{VOXT_LIMITER_CEILING_DB} dBFS ≈ {VOXT_LIMITER_CEILING_RATIO.toFixed(2)} × {t('full scale', '满幅')}</text>
+      <text x={W / 2} y={phone ? 69 : 75} text-anchor="middle" class="definition">{u(VOXT_LIMITER_CEILING_DB)} dBFS ≈ {VOXT_LIMITER_CEILING_RATIO.toFixed(2)} × {t('full scale', '满幅')}</text>
       <g in:fade={{ duration: 250 }}>
       <text x={phone ? 75 : 190} y="125" text-anchor="middle" class="detail">{t('BEFORE', '处理前')}</text>
       <line x1={phone ? 20 : 80} y1="190" x2={phone ? 130 : 300} y2="190" stroke="var(--gen)" stroke-dasharray="4 3" />
@@ -789,9 +860,14 @@
       {/if}
       {#if phase >= 3}
       <text in:fade={{ duration: 250 }} x={phone ? 225 : 530} y="275" text-anchor="middle" class="cut">{t('peak at the ceiling', '尖峰降到上限')}</text>
+      {#if phone}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="252" text-anchor="middle" class="detail">{limiterRecoveryPhone}</text>
+      {:else}
+      <text in:fade={{ duration: 250 }} x={W / 2} y="297" text-anchor="middle" class="detail">{limiterRecoveryText}</text>
       {/if}
-      <text x={W / 2} y="300" text-anchor="middle" class="cut">{t('model copy → speech model (live or file)', '模型副本 → 识别模型（实时流或文件）')}</text>
-      <text x={W / 2} y="320" text-anchor="middle" class="detail muted">{t('kept recording (Step 6) → Retry (run it again)', '保留的录音（第 6 步）→ 重试（再跑一次）')}</text>
+      {/if}
+      <text x={W / 2} y="322" text-anchor="middle" class="cut">{t('model copy → speech model (live or file)', '模型副本 → 识别模型（实时流或文件）')}</text>
+      <text x={W / 2} y="344" text-anchor="middle" class="detail muted">{t('kept recording (Step 6) → Retry (run it again)', '保留的录音（第 6 步）→ 重试（再跑一次）')}</text>
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public ceiling; constructed peak; same scale.', '公开默认上限；尖峰同尺度构造。')}</text>
       {/if}
     </svg>

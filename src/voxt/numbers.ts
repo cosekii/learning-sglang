@@ -78,6 +78,9 @@ export const VOXT_VAD_FRAME_MS = 20;
 export const VOXT_VAD_ONSET_MS = 60;
 export const VOXT_VAD_ONSET_FRAMES = VOXT_VAD_ONSET_MS / VOXT_VAD_FRAME_MS;
 export const VOXT_VAD_FRAME_SAMPLES = VOXT_CAPTURE_SAMPLE_RATE * VOXT_VAD_FRAME_MS / 1000;
+// A slice counts toward onset only above the noise floor by this many dB and above an absolute floor.
+export const VOXT_VAD_ONSET_OVER_NOISE_DB = 10;
+export const VOXT_VAD_ABS_FLOOR_DBFS = -60;
 
 // Public GainFor quiet-voice example; the wave shapes are constructed.
 export const VOXT_QUIET_SPEECH_DB = -30;
@@ -88,6 +91,16 @@ export const VOXT_QUIET_GAIN_RATIO = 10 ** (VOXT_QUIET_GAIN_DB / 20);
 // Public limiter default; the crossing peak is constructed.
 export const VOXT_LIMITER_CEILING_DB = -1;
 export const VOXT_LIMITER_CEILING_RATIO = 10 ** (VOXT_LIMITER_CEILING_DB / 20);
+
+// Public GainFor defaults for the quiet case; the four limits are named on the stage.
+export const VOXT_GAIN_MAX_BOOST_DB = 12;
+export const VOXT_NOISE_CEIL_DBFS = -50;
+export const VOXT_NOISE_FLOOR_DBFS = -65;
+export const VOXT_QUIET_SPEECH_PEAK_DBFS = -12;
+export const VOXT_LIMITER_HEADROOM_DB = 6;
+export const VOXT_GAIN_TARGET_LIMIT_DB = VOXT_TARGET_SPEECH_DB - VOXT_QUIET_SPEECH_DB;
+export const VOXT_GAIN_NOISE_LIMIT_DB = VOXT_NOISE_CEIL_DBFS - VOXT_NOISE_FLOOR_DBFS;
+export const VOXT_GAIN_CAP_LIMIT_DB = VOXT_LIMITER_CEILING_DB + VOXT_LIMITER_HEADROOM_DB - VOXT_QUIET_SPEECH_PEAK_DBFS;
 
 // ASR route map: one constructed second of already-captured PCM, one selected route.
 export const VOXT_ASR_ROUTE_COUNT = 3;

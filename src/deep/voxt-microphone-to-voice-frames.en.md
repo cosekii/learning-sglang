@@ -398,7 +398,7 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 
 - These 20 ms analysis slices differ from the helper's 100 ms audio frames in Step 3. How many slices one audio frame yields is derived below.
 - The dotted grey line is the room-noise estimate, which follows quiet slices. The dashed amber line is the level a slice must pass. The stage scans one panel at a time, in time order: a slice below the line turns faint and is skipped, a slice above it turns blue. A bracket over the consecutive loud slices shows the current run in a row.
-- A slice that fails the line resets the run to zero, so the bracket clears when the next quiet slice arrives. That is why the one-click panel grows one 20 ms bracket and then loses it. The stage focuses on the time condition; the real onset also requires an absolute minimum level. The left example's current run ends at zero; its longest run was one 20 ms slice, and its verdict says “longest run 1 × 20 = 20 ms < 60 ms · not yet.” The right example reaches three loud slices in a row, and speech starts when the third arrives.
+- A slice that fails the line resets the run to zero, so the bracket clears when the next quiet slice arrives. That is why the one-click panel grows one 20 ms bracket and then loses it. The stage names both onset floors below the panels: 10 dB over the noise and an absolute −60 dBFS. The left example's current run ends at zero; its longest run was one 20 ms slice, and its verdict says “longest run 1 × 20 = 20 ms < 60 ms · not yet.” The right example reaches three loud slices in a row, and speech starts when the third arrives.
 
 ### Formula
 
@@ -430,16 +430,16 @@ $$
 
 ### Derived · not drawn
 
-- Samples per analysis frame: $16{,}000\times20/1{,}000=320$ samples. The stage draws only the 20 ms duration.
-- One 100 ms audio frame from Step 3 yields $100/20=5$ consecutive 20 ms analysis slices; Step 3's 100 ms is not redrawn here.
-- The segment start moves back to the first of the three onset slices rather than the end of the third, so waiting for confirmation does not cut off the beginning of the speech (<code>Voxt/<wbr>internal/<wbr>vad/<wbr>vad.go:239-278</code>). The stage does not draw the segment start; it shows only the 60 ms waiting condition.
-- By default, every onset frame must also satisfy both $L>\text{noise floor}+10\,\mathrm{dB}$ and $L>-60\,\mathrm{dBFS}$ (<code>Voxt/<wbr>internal/<wbr>vad/<wbr>vad.go:21-57</code>). The implementation uses strict comparisons; the documentation summarizes both as “above.”
+- Samples per analysis frame: $16{,}000\times20/1{,}000=320$ samples. The stage labels this beneath the panels.
+- One 100 ms audio frame from Step 3 yields $100/20=5$ consecutive 20 ms analysis slices; the stage labels the 5-slice split, and Step 3's 100 ms is not redrawn here.
+- The segment start moves back to the first of the three onset slices rather than the end of the third, so waiting for confirmation does not cut off the beginning of the speech (<code>Voxt/<wbr>internal/<wbr>vad/<wbr>vad.go:239-278</code>). The stage names the start backfill rather than drawing the segment geometry.
+- By default, every onset frame must also satisfy both $L>\text{noise floor}+10\,\mathrm{dB}$ and $L>-60\,\mathrm{dBFS}$ (<code>Voxt/<wbr>internal/<wbr>vad/<wbr>vad.go:21-57</code>). The stage names both thresholds. The implementation uses strict comparisons; the documentation summarizes both as “above.”
 
 ### Scope
 
 This stage covers only the default energy detector's onset condition. It does not expand model-assisted detection, noise-floor updates or the complete file-versus-stream sending routes. After onset, the continuation threshold falls to 6 dB above the noise floor. Speech ends after 300 ms below that threshold, with the segment end returning to the last frame that met it.
 
-With high-pass enabled, detection also listens to the original recording. The file route merges speech found in either version, and the streaming gate can open from either one. This conservative rule keeps speech found on either side instead of letting the filter cut an onset.
+With high-pass enabled, detection also listens to the original recording. The file route merges speech found in either version, and the streaming gate can open from either one, backfilling the segment start. This conservative rule keeps speech found on either side instead of letting the filter cut an onset.
 
 ### Next
 
@@ -502,7 +502,7 @@ $$
 
 ### Derived · not drawn
 
-The public quiet case supplies speech $S=-30$, noise floor $F=-65$ and speech peak $P=-12$, against the defaults in the formula above. The four limits are not drawn:
+The public quiet case supplies speech $S=-30$, noise floor $F=-65$ and speech peak $P=-12$, against the defaults in the formula above. The stage names the four limits in one line; their arithmetic is below:
 
 | Quantity | Calculation | Result |
 |---|---|---:|
@@ -577,13 +577,13 @@ $$
 ### Derived · not drawn
 
 - Ceiling in PCM16 amplitude units: $32{,}768\times10^{-1/20}\approx29{,}205$ (not drawn).
-- Recovery time constant: 50 ms by default (<code>Voxt/<wbr>internal/<wbr>dsp/<wbr>params.go:30-38,<wbr>41-56</code>). The stage shows only the crossing instant, not the recovery.
+- Recovery time constant: 50 ms by default (<code>Voxt/<wbr>internal/<wbr>dsp/<wbr>params.go:30-38,<wbr>41-56</code>). The stage names the 50 ms recovery but does not animate it.
 
 The peak heights are illustrative, not measurements from a public audio fixture. The public tests separately verify that file and stream outputs stay within the ceiling for full-scale square waves and gained speech.
 
 ### Scope
 
-The limiter has no look-ahead: it lowers the multiplier when a sample would cross, then recovers over the default 50 ms release. The stage shows only the crossing instant, not that recovery. File recognition applies its whole-recording gain and then limits each sample; streaming smooths its gain and applies the same per-sample ceiling.
+The limiter has no look-ahead: it lowers the multiplier when a sample would cross, then recovers over the default 50 ms release. The stage names that 50 ms recovery but does not animate it. File recognition applies its whole-recording gain and then limits each sample; streaming smooths its gain and applies the same per-sample ceiling.
 
 ### Next
 
