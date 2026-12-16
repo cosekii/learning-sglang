@@ -116,17 +116,18 @@ $$
 - 表格测试：<code>Voxt/internal/hotkey/<wbr>hotkey_test.go:426,<wbr>476,<wbr>500,<wbr>606</code>。
 - 没有 `active` 时不判断取消键：<code>Voxt/docs/<wbr>helper-protocol.md:115</code>。
 
-## 第 3 步 · Strict 快捷键决定哪个键能停止录音
+## 第 3 步 · Strict 快捷键只让发起录音那个功能的绑定停止录音
 
-> **一句话：** Strict 快捷键关着时，另一个功能的听写键也能停止录音；开着时这个键什么都不做，要由发起录音的那个键来停。两种情况下 session 都还是原来那个功能，落到光标的也是同一个结果。
+> **一句话：** Strict 快捷键关着时，另一个功能的听写键也能停止录音；开着时这个键什么都不做，只有发起录音那个功能的绑定能停。两种情况下 session 都还是原来那个功能，落到光标的也是同一个结果。
 
 ### 图上是什么
 
-- 两幅图从同一段构造的 Transcribe 录音开始：状态条写 `Transcribe · RECORDING · mic on`。两个快捷键是 `transcribe/0`（Transcribe 自己的默认听写键）和 `rewrite/0`（另一个功能 Rewrite 的听写键；Rewrite 用来改写你说的话）。两幅图只差 `Strict shortcuts` 这项设置，它默认关。
-- 左图 `Strict 快捷键：关（默认）`：`Rewrite 键 · rewrite/0` 的框出现，标着 `按 · 另一个功能的听写键（Rewrite = 改写文字）`；手机一行较短，写 `按 · Rewrite 键（改写文字）`。路由回答 `路由：停止`，下面是 `transcribe/0 · 任何听写键都能停`。状态条变成 `Transcribe · 录音已结束`，结果框 `光标处：“中午见。”` 出现。
-- 右图 `Strict 快捷键：开`：同一个 `Rewrite 键 · rewrite/0` 到达。路由回答 `路由：无动作`，下面是 `transcribe/0 · 按键什么都不做，不停止`；状态条仍是 `Transcribe · 录音中 · 麦克风开着`。然后 Transcribe 自己的键 `Transcribe 键 · transcribe/0` 到达，标着 `按 · 发起录音那个功能的键（Transcribe）`；路由回答 `路由：停止`，下面是 `transcribe/0 · 只有发起录音的键能停`；状态条变成 `Transcribe · 录音已结束`，同一个 `光标处：“中午见。”` 出现。
+- 两幅图从同一段构造的 Transcribe 录音开始：状态条写 `Transcribe · RECORDING · mic on`。两个绑定是 `transcribe/0`（Transcribe 自己的默认听写键）和 `rewrite/0`（另一个功能 Rewrite 的听写键；Rewrite 用来改写你说的话）。两幅图只差 `Strict shortcuts` 这项设置，它默认关。
+- 左图 `Strict 快捷键：关（默认）`：`Rewrite 键 · rewrite/0` 这一行出现，上面标着 `按 · 另一个功能的听写键（Rewrite = 改写文字）`。路由回答 `路由：停止`，规则行是 `另一个功能 · 任何听写键都能停`。状态条变成 `Transcribe · 录音已结束`，结果框 `光标处：“中午见。”` 出现。
+- 右图 `Strict 快捷键：开`：同一个 `Rewrite 键 · rewrite/0` 到达；路由回答 `路由：无动作`，规则行是 `另一个功能 · 什么都不做，不停止`，状态条仍是 `Transcribe · 录音中 · 麦克风开着`。然后 `Transcribe 键 · transcribe/0` 到达，上面标着 `按 · 发起录音那个功能的键（Transcribe）`；路由回答 `路由：停止`，规则行是 `发起录音的功能 · 只有它的绑定能停`；状态条变成 `Transcribe · 录音已结束`，同一个 `光标处：“中午见。”` 出现。
 - 两幅图最后都在光标处得到同一个 Transcribe 结果。停止只决定录音是否结束；两种情况下 session 都还是 Transcribe，所以落下的结果是 Transcribe 的答案，不是 Rewrite 的答案。
 - 蓝色表示停止这条路和它的结果；红色表示什么都不做的按键。
+- 手机上这两幅图上下叠在同一条共享状态条下面：两边都在录时状态写 `Transcribe · 录音中 · 麦克风开着`，左边结束后写 `关：已结束 · 开：仍在录音`，右边也结束后写 `Transcribe · 录音已结束`。每个事件是一行两行（第一行键和路由，第二行规则）；桌面上的 `按 · ……` 说明行省略，两条脚注合成一条。
 
 ### 对应关系
 
@@ -138,13 +139,14 @@ $$
 \begin{gathered}
 \mathrm{Route}(\texttt{rewrite/0},\mathrm{Recording},\texttt{""},\texttt{""},F)=\mathrm{stop}\\
 \mathrm{Route}(\texttt{rewrite/0},\mathrm{Recording},\texttt{""},\texttt{transcribe},F)=\mathrm{none}\\
-\mathrm{Route}(\texttt{transcribe/0},\mathrm{Recording},\texttt{""},\texttt{transcribe},F)=\mathrm{stop}
+\mathrm{Route}(\texttt{transcribe/0},\mathrm{Recording},\texttt{""},\texttt{transcribe},F)=\mathrm{stop}\\
+\mathrm{Route}(\texttt{transcribe/1},\mathrm{Recording},\texttt{""},\texttt{transcribe},F)=\mathrm{stop}\quad\text{（推导，未画出）}
 \end{gathered}
 $$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $E$ | 按键事件：绑定 `rewrite/0` 或 `transcribe/0`，相位 `trigger` | helper 为一次按一下发出的 `hotkey.event` |
+| $E$ | 按键事件：绑定 `rewrite/0` 或 `transcribe/0`（画出的两行），相位 `trigger`；最后一条公式代入 `transcribe/1` 作推导反例 | helper 为一次按一下发出的 `hotkey.event` |
 | $P$ | session 相位：两幅图都是 `Recording` | 录音由第 1 步的空闲路线开始 |
 | $H$ | 发起这次 session 的长按绑定：`""`（按一下发起的） | session |
 | $S$ | 开着 Strict 快捷键时，发起 session 的那个功能：`""`（关）或 `transcribe`（开） | 设置和 session |
@@ -161,13 +163,17 @@ $$
 | 开 | `rewrite/0` | `transcribe` | `none`（无动作） | 继续 | — |
 | 开 | `transcribe/0` | `transcribe` | `stop` | 结束 | 同一个 Transcribe 结果 |
 
-这些数量只说明这个构造对照，不是按键频率或速度。`“中午见。”` 是构造的听写结果，不是测量到的模型输出。
+最后一条推导公式不是画出的行：`transcribe/1` 是同一个功能的第二个绑定，按同一功能规则也返回 `stop`。这些数量只说明这个构造对照，不是按键频率或速度。`“中午见。”` 是构造的听写结果，不是测量到的模型输出。
 
 ### 源码里的检查与省略
 
-`Route` 先检查结束绑定和取消键，再看 Strict 规则。处于 `Recording` 时，打开 Strict 快捷键则 `strict` 是 session 的功能（`strictFeature`：`note`、`translate`、`rewrite` 或 `transcribe`）；设置关着时它是 `""`。对另一个功能的绑定，`strict != "" && feature != strict` 在停止分支之前就返回空决定（`Voxt/internal/hotkey/route.go:122-134`）。设置关着时，两个听写键按一下都返回 `stop`。helper 仍然认出这个组合键并发来 `hotkey.event`；路由器的空决定让 session 继续录音，功能也不变。默认的 Transcribe 和 Rewrite 快捷键都只由修饰键组成，而只由修饰键组成的组合键从不被吞掉（`Voxt/docs/helper-protocol.md:115`；`HotkeyRecognizer.swift:11-18`）；所以舞台说这个键什么都不做，不说按键被挡住。
+`Route` 先检查结束绑定和取消键，再看 Strict 规则。处于 `Recording` 时，打开 Strict 快捷键则 `strict` 是 session 的功能（`strictFeature`：`note`、`translate`、`rewrite` 或 `transcribe`）；设置关着时它是 `""`。过滤器比较的是从 binding id 解析出来的功能，不是恰好那个绑定：`strict != "" && feature != strict` 在停止分支之前就返回空决定（`Voxt/internal/hotkey/route.go:122-134`）。所以 `transcribe/0`、`transcribe/1` 以及 Transcribe 的其它绑定在 Strict 下都能停，而 `rewrite/0` 和 Rewrite 的每个绑定都返回空决定。`TestRouteStrict` 遍历每个功能对每个其它功能，并要求 `transcribe/1`（以及 `/0`、`/1` 和 `/3` 按下）在它自己的功能下停止，而另一个功能的 `/0`、`/1`、`/3` 返回空决定（`Voxt/internal/hotkey/hotkey_test.go:477-535`，尤其 495-501 行）。舞台每个功能只画一个绑定，`rewrite/0` 和 `transcribe/0`；规则行写的是 `发起录音的功能 · 只有它的绑定能停`，没有说发起录音的那一个键是唯一能停的键。
+
+设置关着时，两个听写键按一下都返回 `stop`。helper 仍然认出这个组合键并发来 `hotkey.event`；路由器的空决定让 session 继续录音，功能也不变。默认的 Transcribe 和 Rewrite 快捷键都只由修饰键组成，而只由修饰键组成的组合键从不被吞掉（`Voxt/docs/helper-protocol.md:115`；`HotkeyRecognizer.swift:11-18`）；所以舞台说这个键什么都不做，不说按键被挡住。
 
 这里没有画保留的特殊键。Return 结束（`FinishID`）和开着 Return 结束时的粘贴上一条，都在 Strict 规则之前返回 `stop`；取消键在两种设置下、任何非空闲相位都返回 `cancel`。双击和长按遵循同一功能规则；开着 Strict 时只有发起长按自己的 `up` 能停。这些绑定在第 2 步的深入讲解里列出。停止之后，session 接着识别、整理和交付（第 4 章起）；这一步停在交付结果，不画这些阶段。本例假设交付检查通过、结果落到光标；第 7 步画这些检查和退回答案卡的路径。录音和答案都是构造的：公开端到端测试 `TestStrictShortcuts` 用的是 Rewrite session 和假模型，不是这一步的 Transcribe 文字。
+
+已对照当前 `origin/main@46d06d76`：Strict 路由行为不变。Strict 过滤器在 `Voxt/internal/hotkey/route.go:133-136`；session 辅助代码和端到端 `TestStrictShortcuts` 现在位于 `Voxt/app/session_hotkeys.go:47-61` 和 `Voxt/app/session_e2e_rewrite_test.go:67-107`。上面 `hotkey_test.go`、`features.go`、`settings_test.go`、`helper-protocol.md` 和 `HotkeyRecognizer.swift` 的行号仍按固定基线；行为与当前 main 一致。
 
 ### 接下来
 
@@ -175,13 +181,13 @@ $$
 
 ### 源码出处
 
-公开基线：<code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>，路径均相对该仓库。
+公开基线：<code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>，路径均相对该仓库（标为当前的除外）。
 
 - Strict 快捷键设置，默认关：<code>Voxt/internal/settings/<wbr>features.go:31-34</code>；默认值与往返测试：<code>Voxt/internal/settings/<wbr>settings_test.go:731-745</code>。
-- 当前 session 的 strict 功能：<code>Voxt/session_hotkeys.go:47-61</code>。
-- Strict 过滤与停止分支：<code>Voxt/internal/hotkey/<wbr>route.go:83-135</code>，尤其 122-134 行。
-- Strict 规则按功能与按法的测试：<code>Voxt/internal/hotkey/<wbr>hotkey_test.go:477-535</code>。
-- Rewrite 录音在 Transcribe 键下关／开 Strict 的端到端对照：<code>Voxt/session_e2e_rewrite_test.go:65-105</code>。
+- 当前 session 的 strict 功能：固定 <code>Voxt/session_hotkeys.go:47-61</code>；当前 <code>Voxt/app/session_hotkeys.go:47-61</code>。
+- Strict 过滤与停止分支：固定 <code>Voxt/internal/hotkey/<wbr>route.go:83-135</code>，尤其 122-134 行；当前 <code>Voxt/internal/hotkey/<wbr>route.go:133-136</code>。
+- Strict 规则按功能、绑定与按法的测试（同一功能 `/1` 也能停）：<code>Voxt/internal/hotkey/<wbr>hotkey_test.go:477-535</code>，尤其 495-501 行；当前 <code>hotkey_test.go:501-559</code>。
+- Rewrite 录音在 Transcribe 键下关／开 Strict 的端到端对照：固定 <code>Voxt/session_e2e_rewrite_test.go:65-105</code>；当前 <code>Voxt/app/session_e2e_rewrite_test.go:67-107</code>。
 - 只由修饰键组成的组合键不会被吞掉：<code>Voxt/docs/<wbr>helper-protocol.md:115</code>；<code>Voxt/helper/Sources/<wbr>VoxtNewHelperKit/<wbr>HotkeyRecognizer.swift:11-18</code>。
 
 ## 第 4 步 · Accessibility 决定按键路线能否开始

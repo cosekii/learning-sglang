@@ -116,17 +116,18 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - Table tests: <code>Voxt/internal/hotkey/<wbr>hotkey_test.go:426,<wbr>476,<wbr>500,<wbr>606</code>.
 - The cancel binding is not judged without `active`: <code>Voxt/docs/<wbr>helper-protocol.md:115</code>.
 
-## Step 3 · Strict shortcuts decide which key can stop a recording
+## Step 3 · Strict shortcuts let only the starting feature's bindings stop a recording
 
-> **In one line:** With Strict shortcuts off, another feature's dictation key stops a recording; with it on, that key does nothing and the key that started the session stops it. Either way the session keeps its feature and the same result reaches the cursor.
+> **In one line:** With Strict shortcuts off, another feature's dictation key stops a recording; with it on, that key does nothing and only bindings of the feature that started the session stop it. Either way the session keeps its feature and the same result reaches the cursor.
 
 ### On the stage
 
-- Both panels start with the same constructed Transcribe recording: the status bar reads `Transcribe · RECORDING · mic on`. The two shortcuts are `transcribe/0`, Transcribe's own default dictation key, and `rewrite/0`, a dictation key of another feature, Rewrite, which rewrites what you say. Both panels differ only in the setting `Strict shortcuts`, which is off by default.
-- Left, `STRICT SHORTCUTS: OFF (default)`: the `Rewrite key · rewrite/0` box arrives under `PRESS · other feature's key (Rewrite = rewrite text)`. Its phone line is shorter, `PRESS · Rewrite key (rewrites text)`. The route answers `route: stop`, with `transcribe/0 · any dictation key stops it`. The status bar changes to `Transcribe · recording ended`, and the result box `AT CURSOR: “See you at noon.”` appears.
-- Right, `STRICT SHORTCUTS: ON`: the same `Rewrite key · rewrite/0` arrives. The route answers `route: none`, with `transcribe/0 · key does nothing; no stop`; the status bar still reads `Transcribe · RECORDING · mic on`. Then Transcribe's own key `Transcribe key · transcribe/0` arrives under `PRESS · the starting feature's key (Transcribe)`; the route answers `route: stop`, with `transcribe/0 · only the key that started it stops`; the bar changes to `Transcribe · recording ended`, and the same `AT CURSOR: “See you at noon.”` appears.
+- Both panels show the same constructed Transcribe recording: the status bar reads `Transcribe · RECORDING · mic on`. The two bindings are `transcribe/0`, Transcribe's own default dictation key, and `rewrite/0`, a dictation key of another feature, Rewrite, which rewrites what you say. Both panels differ only in the setting `Strict shortcuts`, which is off by default.
+- Left, `STRICT SHORTCUTS: OFF (default)`: the `Rewrite key · rewrite/0` row arrives under `PRESS · other feature's key (Rewrite = rewrite text)`. The route answers `route: stop`, with the rule line `other feature · any dictation key stops`. The status bar changes to `Transcribe · recording ended`, and the result box `AT CURSOR: “See you at noon.”` appears.
+- Right, `STRICT SHORTCUTS: ON`: the same `Rewrite key · rewrite/0` row arrives; the route answers `route: none`, with `other feature · does nothing; no stop`, and the bar still reads `Transcribe · RECORDING · mic on`. Then `Transcribe key · transcribe/0` arrives under `PRESS · the starting feature's key (Transcribe)`; the route answers `route: stop`, with `starting feature · only its bindings stop`; the bar changes to `Transcribe · recording ended`, and the same `AT CURSOR: “See you at noon.”` appears.
 - Both panels end with the same Transcribe result at the cursor. A stop only ends the recording; the session stays Transcribe in both panels, so the result that lands is the Transcribe answer, not a Rewrite answer.
 - Blue marks the stop path and its result; red marks the key that does nothing.
+- On the phone the same two panels stack under one shared status bar. The status reads `Transcribe · RECORDING · mic on` while both record, `OFF ended · ON still recording` after the left recording ends, and `Transcribe · recording ended` when the right one ends. Each event is a two-line row in the same order (key and route, then the rule); the desktop-only `PRESS · ...` line is omitted, and one footnote keeps both notes.
 
 ### The mapping
 
@@ -138,13 +139,14 @@ $$
 \begin{gathered}
 \mathrm{Route}(\texttt{rewrite/0},\mathrm{Recording},\texttt{""},\texttt{""},F)=\mathrm{stop}\\
 \mathrm{Route}(\texttt{rewrite/0},\mathrm{Recording},\texttt{""},\texttt{transcribe},F)=\mathrm{none}\\
-\mathrm{Route}(\texttt{transcribe/0},\mathrm{Recording},\texttt{""},\texttt{transcribe},F)=\mathrm{stop}
+\mathrm{Route}(\texttt{transcribe/0},\mathrm{Recording},\texttt{""},\texttt{transcribe},F)=\mathrm{stop}\\
+\mathrm{Route}(\texttt{transcribe/1},\mathrm{Recording},\texttt{""},\texttt{transcribe},F)=\mathrm{stop}\quad\text{(derived, not drawn)}
 \end{gathered}
 $$
 
 | Symbol | What it is | Where it comes from |
 |---|---|---|
-| $E$ | The key event: binding `rewrite/0` or `transcribe/0`, phase `trigger` | The helper's `hotkey.event` for a tap |
+| $E$ | The key event: binding `rewrite/0` or `transcribe/0` (the drawn rows), phase `trigger`; the last formula substitutes `transcribe/1` as a derived counterexample | The helper's `hotkey.event` for a tap |
 | $P$ | Session phase: `Recording` in both panels | The recording started from Step 1's idle route |
 | $H$ | The long-press binding that started this session: `""` (a tap started it) | The session |
 | $S$ | The feature that started this session when Strict shortcuts is on: `""` (off) or `transcribe` (on) | Settings and the session |
@@ -161,13 +163,17 @@ The same recording receives one added key in the left panel and two in the right
 | ON | `rewrite/0` | `transcribe` | `none` (no action) | keeps going | — |
 | ON | `transcribe/0` | `transcribe` | `stop` | ends | the same Transcribe result |
 
-These counts describe this constructed comparison, not key frequency or speed. `“See you at noon.”` is a constructed dictation result, not a measured model output.
+The derived last formula is not a drawn row: `transcribe/1` is a second binding of the same feature, so it follows the same feature rule and also returns `stop`. These counts describe this constructed comparison, not key frequency or speed. `“See you at noon.”` is a constructed dictation result, not a measured model output.
 
 ### The source checks and omissions
 
-`Route` checks the finish binding and the cancel binding before the Strict rule. In `Recording`, with Strict shortcuts on, `strict` is the session's feature (`strictFeature`: `note`, `translate`, `rewrite` or `transcribe`); with the setting off it is `""`. For another feature's binding, `strict != "" && feature != strict` returns an empty decision before the stop branch (`Voxt/internal/hotkey/route.go:122-134`). With the setting off, a tap of either dictation key returns `stop`. The helper still recognizes the chord and sends its `hotkey.event`; the router's empty decision leaves the session recording and its feature unchanged. The default Transcribe and Rewrite shortcuts are modifier-only chords, and modifier-only chords are never swallowed (`Voxt/docs/helper-protocol.md:115`; `HotkeyRecognizer.swift:11-18`); the stage says the key does nothing instead of claiming the keystroke is blocked.
+`Route` checks the finish binding and the cancel binding before the Strict rule. In `Recording`, with Strict shortcuts on, `strict` is the session's feature (`strictFeature`: `note`, `translate`, `rewrite` or `transcribe`); with the setting off it is `""`. The filter uses the feature parsed from the binding ID, not the exact binding: `strict != "" && feature != strict` returns an empty decision before the stop branch (`Voxt/internal/hotkey/route.go:122-134`). Thus `transcribe/0`, `transcribe/1` and any other binding of Transcribe stop under Strict, while `rewrite/0` and every Rewrite binding return nothing. `TestRouteStrict` loops every feature against every other feature and expects `transcribe/1` (its `/0`, `/1` and `/3` down cases) to stop under its own feature while another feature's `/0`, `/1` and `/3` return an empty decision (`Voxt/internal/hotkey/hotkey_test.go:477-535`, especially 495-501). The stage draws one binding per feature, `rewrite/0` and `transcribe/0`; its rule line says `starting feature · only its bindings stop`, not that the exact starting key is the only key that can stop.
+
+With the setting off, a tap of either dictation key returns `stop`. The helper still recognizes the chord and sends its `hotkey.event`; the router's empty decision leaves the session recording and its feature unchanged. The default Transcribe and Rewrite shortcuts are modifier-only chords, and modifier-only chords are never swallowed (`Voxt/docs/helper-protocol.md:115`; `HotkeyRecognizer.swift:11-18`); the stage says the key does nothing instead of claiming the keystroke is blocked.
 
 Retained special keys are not drawn here. Return finishing (`FinishID`) and `Paste last` with Return finishing live return `stop` before the Strict rule; cancel returns `cancel` in every non-idle phase under either setting. Double tap and long press follow the same feature rule; under Strict only the starting hold's `up` stops. Step 2's deep dive lists those bindings. After a stop the session goes on to recognition, clean-up and delivery (Chapter 4 onwards); this step ends at the delivered result without drawing those stages. The example assumes the delivery checks pass and the result reaches the cursor; Chapter 7 draws the checks and the result-card fallback. The recording and answer are constructed: the public end-to-end test `TestStrictShortcuts` uses a Rewrite session and a fake model, not this stage's Transcribe text.
+
+Checked against current `origin/main@46d06d76`: Strict routing is unchanged. The Strict filter is at `Voxt/internal/hotkey/route.go:133-136`; the session helpers and the end-to-end `TestStrictShortcuts` now live at `Voxt/app/session_hotkeys.go:47-61` and `Voxt/app/session_e2e_rewrite_test.go:67-107`. The line numbers above for `hotkey_test.go`, `features.go`, `settings_test.go`, `helper-protocol.md` and `HotkeyRecognizer.swift` remain the pinned baseline's; their behavior matches current main.
 
 ### Next
 
@@ -175,13 +181,13 @@ The router has answered for keys the helper receives. Before any key arrives her
 
 ### Source
 
-Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>. Paths are relative to that repository.
+Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>. Paths are relative to that repository unless marked current.
 
 - Strict shortcuts setting, default off: <code>Voxt/internal/settings/<wbr>features.go:31-34</code>; default and round-trip tests: <code>Voxt/internal/settings/<wbr>settings_test.go:731-745</code>.
-- The strict feature for the current session: <code>Voxt/session_hotkeys.go:47-61</code>.
-- The Strict filter and the stop branch: <code>Voxt/internal/hotkey/<wbr>route.go:83-135</code>, especially lines 122-134.
-- Strict routing tests across features and taps: <code>Voxt/internal/hotkey/<wbr>hotkey_test.go:477-535</code>.
-- The end-to-end comparison of a Rewrite recording stopped by the Transcribe key off and on: <code>Voxt/session_e2e_rewrite_test.go:65-105</code>.
+- The strict feature for the current session: pinned <code>Voxt/session_hotkeys.go:47-61</code>; current <code>Voxt/app/session_hotkeys.go:47-61</code>.
+- The Strict filter and the stop branch: pinned <code>Voxt/internal/hotkey/<wbr>route.go:83-135</code>, especially 122-134; current <code>Voxt/internal/hotkey/<wbr>route.go:133-136</code>.
+- Strict routing tests across features, bindings and taps (same feature `/1` stops): <code>Voxt/internal/hotkey/<wbr>hotkey_test.go:477-535</code>, especially 495-501; current <code>hotkey_test.go:501-559</code>.
+- The end-to-end comparison of a Rewrite recording stopped by the Transcribe key off and on: pinned <code>Voxt/session_e2e_rewrite_test.go:65-105</code>; current <code>Voxt/app/session_e2e_rewrite_test.go:67-107</code>.
 - Modifier-only chords are not swallowed: <code>Voxt/docs/<wbr>helper-protocol.md:115</code>; <code>Voxt/helper/Sources/<wbr>VoxtNewHelperKit/<wbr>HotkeyRecognizer.swift:11-18</code>.
 
 ## Step 4 · Accessibility decides whether the key route can start
