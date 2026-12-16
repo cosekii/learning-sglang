@@ -52,8 +52,8 @@
     caption: 'The same sound arrives twice, once per channel. The helper averages the two rows into one.',
     captionZh: '同一个声音，麦克风按两个声道各送一行。helper 把两行平均成一行。',
   }, {
-    caption: 'A second example uses a 44,100-a-second mic. The helper computes each 16,000-a-second output from the mic numbers around its time.',
-    captionZh: '第二个例子用一台每秒 44,100 个的麦克风。helper 用这个时间附近的麦克风数算出每个每秒 16,000 个的输出。',
+    caption: 'A second example uses a 44,100-a-second mic. It computes 16,000 numbers a second; sound, speed, and length stay the same.',
+    captionZh: '第二个例子用一台每秒 44,100 个的麦克风。它算出每秒 16,000 个数；声音、速度和长度都不变。',
   }, {
     caption: 'The helper cuts the row into 100 ms frames, 1,600 numbers in each. A live stream takes each frame as it is cut; a file waits for Stop.',
     captionZh: 'helper 把这一行切成 100 毫秒一帧，每帧 1,600 个数。实时流切一帧拿一帧；文件等到停止。',
@@ -366,9 +366,9 @@
       {/if}
       {:else if step === 1}
       <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{phone ? t('NEW NUMBERS AT 16,000 A SECOND', '每秒 16,000 个新数') : t('RESAMPLED: NEW NUMBERS AT 16,000 A SECOND', '重采样：每秒 16,000 个新数')}</text>
-      <text x={W / 2} y={phone ? 38 : 53} text-anchor="middle" class="definition">{phone ? t('resample = new numbers at new times', '重采样 = 在新的时间上算新数') : t('resample = put output numbers at their own times, using the mic numbers near them', '重采样 = 在输出自己的时间上，用附近的麦克风数算新数')}</text>
+      <text x={W / 2} y={phone ? 38 : 53} text-anchor="middle" class="definition">{phone ? t('resample = new numbers at new times, same speed', '重采样 = 在新的时间上算新数，速度不变') : t('resample = put output numbers at their own times, using the mic numbers near them · same speed, same length', '重采样 = 在输出自己的时间上，用附近的麦克风数算新数 · 速度不变，长度不变')}</text>
       <text x={phone ? W / 2 : 40} y={phone ? 56 : 84} text-anchor={phone ? 'middle' : 'start'} class="label">{phone ? t('NEW EXAMPLE · 44,100 A SECOND', '新例子 · 每秒 44,100 个') : t('NEW EXAMPLE · A 44,100-A-SECOND MIC', '新例子 · 每秒 44,100 个的麦克风')}</text>
-      <text x={phone ? W / 2 : 40} y={phone ? 84 : 102} text-anchor={phone ? 'middle' : 'start'} class="detail">{t('44,100 in → 16,000 out', '44,100 进 → 16,000 出')}</text>
+      <text x={phone ? W / 2 : 40} y={phone ? 84 : 102} text-anchor={phone ? 'middle' : 'start'} class="detail">{t('same length · 44,100 in → 16,000 out', '长度不变 · 44,100 进 → 16,000 出')}</text>
       {#if phone}
       <circle cx="30" cy="66" r="3.5" fill="var(--accent)" />
       <text x="38" y="70" class="detail">{t('mic number', '麦克风数')}</text>
@@ -419,11 +419,12 @@
       {#if phase >= 4}
       <g in:fade={{ duration: 250 }}>
         {#if phone}
-        <text x={W / 2} y="276" text-anchor="middle" class="detail">{t(`${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}`, `${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}`)}</text>
-        <text x={W / 2} y="292" text-anchor="middle" class="detail">{t('output lands on every third input', '输出落在每第三个输入上')}</text>
+        <text x={W / 2} y="276" text-anchor="middle" class="detail">{t(`${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}: output times coincide`, `${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}：输出时间重合`)}</text>
+        <text x={W / 2} y="292" text-anchor="middle" class="detail">{t('coinciding is not copying', '重合不等于复制')}</text>
         {:else}
         <text x="40" y="390" class="label">{t('A 48,000-A-SECOND MIC', '每秒 48,000 个的麦克风')}</text>
-        <text x="40" y="412" class="detail">{t(`${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}: output times land on every third input`, `${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}：输出落在每第三个输入上`)}</text>
+        <text x="40" y="412" class="detail">{t(`${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}: output times coincide with every third input time`, `${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}：输出时间与每第三个输入时间重合`)}</text>
+        <text x="40" y="434" class="detail">{t('coinciding is not copying; the converter filters nearby inputs (not drawn)', '重合不等于复制；转换器把附近的输入过滤起来（图中不画）')}</text>
         {/if}
       </g>
       {/if}

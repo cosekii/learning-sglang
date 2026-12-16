@@ -78,8 +78,13 @@ const contentFails = (d, phone, lang) => {
   if (!has('2.75625 − 2') || !has('= 0.75625')) f.push('2.75625 − 2 = 0.75625 missing');
   if (!has('1 − 0.75625 = 0.24375')) f.push('1 − 0.75625 = 0.24375 missing');
   if (!has('0.04875 + 0.30250 = 0.35125')) f.push('product sum missing');
-  if (lang === 'en' && !has('every third input')) f.push('48,000 consequence missing');
-  if (lang === 'zh' && !has('输出落在每第三个输入上')) f.push('48,000 consequence missing');
+  if (lang === 'en' && (!has('coincide') || !has('coinciding is not copying'))) f.push('48,000 coincide/not-copying distinction missing');
+  if (lang === 'zh' && (!has('重合') || !has('重合不等于复制'))) f.push('48,000 coincide/not-copying distinction missing');
+  if (lang === 'en' && !has('same length')) f.push('same-length statement missing');
+  if (lang === 'zh' && !has('长度不变')) f.push('same-length statement missing');
+  if (lang === 'en' && !has('same speed')) f.push('same-speed statement missing');
+  if (lang === 'zh' && !has('速度不变')) f.push('same-speed statement missing');
+  if (has('land on every third input') || has('落在每第三个输入上')) f.push('ambiguous every-third wording still present');
   if (!has('output 0 = 0.10') && !has('输出 0 = 0.10')) f.push('output 0 label missing');
   if (!has('output 1 ≈ 0.35') && !has('输出 1 ≈ 0.35')) f.push('output 1 label missing');
   if (!has('input 0.20') && !has('输入 0.20')) f.push('input 0.20 label missing');
