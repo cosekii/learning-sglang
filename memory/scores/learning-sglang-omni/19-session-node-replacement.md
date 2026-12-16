@@ -1,5 +1,13 @@
 # 第 19 章评分卡 · Change one session’s node
 
+## 2026-12-16 协调固定复审 `48496f8f` · Omni-156 后续 Steps 1–4
+
+**Steps 1／2／3 与 Ch.18→19 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。Step 4 与 Step 3→4 接缝 scoped NO-GO：12/12、23/24、0 内容洞、1 最终显示洞。** Omni-156 原机制范围保持已关闭，不重复计数；新增 **Omni-171（P2）** 只记录 Step 4 英文 430 px 终相长句左右各越界约 **1.03125 CSS px**。不扩其他步、后续提交或全章。
+
+- Steps 1–3 固定审计覆盖 session 创建、400 ms override、服务器 profile 与节点替换交棒，接缝和 deep 均为 `failures=[]`。Step 4 审计 **13 entries、68 stage states（含 2 reduced）＋8 deep states**，最低可见字约 **11 CSS px**，手机 controls 最大底边 **842.796875 < 844**；唯一失败为 `en-430-direct` phase 5 的 `pending 600 → active 600 · realtime close returns what?` 出界。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过，transcript 双跑同 SHA。主线程已目检 Step 4 英文 430 px 终相图；真实儿童冷读、实时动画 pacing、真实 session／模型／GPU／部署／辅助技术验证未运行。
+- 证据 `state/coord-1216-0900-review/k1/`、固定树 `.bot/out/omni19-audit/report-s4.json`；代表图 `state/coord-1216-0900-review/k1/s4-en430-direct-final.png`。
+
 ## 2026-12-16 作者跟进复审 · EVAL:127 引用与时间顺序
 
 **作者材料，Omni-156 保持开放。** general reviewer 跟进终审 **GO，无剩余 must-fix**：Step 1 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
