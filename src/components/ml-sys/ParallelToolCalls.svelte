@@ -10,12 +10,12 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: `r3 keeps the previous chapter's ${N.PARALLEL_TOOLS.calls[0].expression} and ${N.PARALLEL_TOOLS.calls[1].expression}. Serial waits ${N.PARALLEL_TOOLS.serialMs} ms; ideal overlap waits ${N.PARALLEL_TOOLS.overlappedMs} ms.`,
-    captionZh: `r3 沿用第 21 章第 6 步的 ${N.PARALLEL_TOOLS.calls[0].expression} 和 ${N.PARALLEL_TOOLS.calls[1].expression}。串行等待 ${N.PARALLEL_TOOLS.serialMs} ms，理想并行等待 ${N.PARALLEL_TOOLS.overlappedMs} ms。`,
+    caption: `r3 keeps the previous chapter's ${N.PARALLEL_TOOLS.calls[0].expression} and ${N.PARALLEL_TOOLS.calls[1].expression}. Its constructed serial wait is ${N.PARALLEL_TOOLS.serialMs} ms; ideal overlap is ${N.PARALLEL_TOOLS.overlappedMs} ms.`,
+    captionZh: `r3 沿用第 21 章第 6 步的 ${N.PARALLEL_TOOLS.calls[0].expression} 和 ${N.PARALLEL_TOOLS.calls[1].expression}。构造的串行等待是 ${N.PARALLEL_TOOLS.serialMs} ms，理想并行是 ${N.PARALLEL_TOOLS.overlappedMs} ms。`,
     title: 'Two independent calls can share the wait', titleZh: '两个独立调用可以共享等待',
-    mobileTitle: '200 ms serial · 120 ms overlapped', mobileTitleZh: '串行 200 ms · 并行 120 ms',
-    foot: 'Constructed times · zero scheduling overhead · not a benchmark.', footZh: '构造时长 · 调度开销为 0 · 不是实测。',
-    mobileFoot: 'Constructed · zero overhead · not measured.', mobileFootZh: '构造例 · 开销为 0 · 未实测。',
+    mobileTitle: 'Constructed: 200 → 120 ms', mobileTitleZh: '构造例：串行 200 → 并行 120 ms',
+    foot: 'Constructed ideal model · zero overhead · server latency, throughput and success: not measured.', footZh: '构造的理想模型 · 开销为 0 · 未测 server 延迟、吞吐或成功结果。',
+    mobileFoot: 'Constructed ideal model · no server measurements.', mobileFootZh: '构造理想模型 · 未测 server 结果。',
     phaseCount: 4, desktopH: 520, phoneH: 254,
   }, {
     caption: 'The parser finds A and B in model output order. The cap allows two, so both are selected.',
@@ -30,16 +30,16 @@
     captionZh: 'asyncio.gather 让 A 和 B 一起开始。B 在 80 ms 先完成，A 在 120 ms 完成。',
     title: 'Gather overlaps the independent waits', titleZh: 'gather 让独立等待重叠',
     mobileTitle: 'B releases at 80 · A at 120 ms', mobileTitleZh: 'B 在 80 释放 · A 在 120 ms',
-    foot: 'Durations include create → execute → release; overhead is zero.', footZh: '时长包含创建 → 执行 → 释放；额外开销为 0。',
-    mobileFoot: 'Create → execute → release · zero overhead.', mobileFootZh: '创建 → 执行 → 释放 · 开销为 0。',
+    foot: 'Constructed durations include create → execute → release; overhead is zero.', footZh: '构造时长包含创建 → 执行 → 释放；额外开销为 0。',
+    mobileFoot: 'Constructed · zero scheduling overhead.', mobileFootZh: '构造时长 · 调度开销为 0。',
     phaseCount: 5, desktopH: 640, phoneH: 700,
   }, {
     caption: 'B finishes first, but gather returns [R_A, R_B]. This fitting example appends one tool block and its GEN tail in call order.',
     captionZh: 'B 先完成，但 gather 返回 [R_A, R_B]。本例容量足够，工具块和 GEN 按调用顺序一次追加。',
     title: 'Completion order does not reorder the record', titleZh: '完成先后不改变记录顺序',
     mobileTitle: 'Finish B first · record A then B', mobileTitleZh: 'B 先完成 · 记录仍先 A 后 B',
-    foot: 'Constructed IDs · response_length = 12 · one user turn.', footZh: '构造 ID · response_length = 12 · 计一轮 user turn。',
-    mobileFoot: 'Constructed IDs · 8 < 12 · one user turn.', mobileFootZh: '构造 ID · 8 < 12 · 一轮 user turn。',
+    foot: 'Constructed r3, durations and IDs · response_length = 12 · one user turn.', footZh: '构造 r3、时长和 ID · response_length = 12 · 计一轮 user turn。',
+    mobileFoot: 'Constructed r3 · 8 < 12 · one user turn.', mobileFootZh: '构造 r3 · 8 < 12 · 一轮 user turn。',
     phaseCount: 6, desktopH: 700, phoneH: 950,
   }, {
     caption: 'A fails, but finally releases both created instances. The gathered tool block is not appended.',
@@ -125,7 +125,7 @@
       {#if step === 0}
         {#if phone}
           {@const compactScale = 0.45}
-          <text x="18" y="48" class="tiny">{N.PARALLEL_TOOLS.requestId} · Ch. 21 Step 6</text>
+          <text x="18" y="48" class="tiny">{N.PARALLEL_TOOLS.requestId} · {t('constructed', '构造例')} · Ch. 21 Step 6</text>
           <text x="18" y="66" class="tiny">A {N.PARALLEL_TOOLS.calls[0].expression} 120 ms · B {N.PARALLEL_TOOLS.calls[1].expression} 80 ms</text>
           <text x="18" y="84" class="tiny">{t("Independent = neither needs the other's result", '独立 = 两个调用都不需要对方的结果')}</text>
           <rect x="15" y="96" width="130" height="100" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -151,11 +151,11 @@
           <text x={W / 2} y="210" text-anchor="middle" class="tiny">{t('Next: which calls can run together?', '下一步：哪些调用可以一起运行？')}</text>
         {:else}
         {#if phone}
-          <text x="18" y="48" class="code">{N.PARALLEL_TOOLS.requestId} · Ch. 21 Step 6</text>
+          <text x="18" y="48" class="code">{N.PARALLEL_TOOLS.requestId} · {t('constructed', '构造例')} · Ch. 21 Step 6</text>
           <text x="18" y="70" class="code">A = {N.PARALLEL_TOOLS.calls[0].expression} · B = {N.PARALLEL_TOOLS.calls[1].expression}</text>
           <text x="18" y="92" class="code">{t("Independent = neither needs the other's result", '独立 = 两个调用都不需要对方的结果')}</text>
         {:else}
-          <text x="36" y="58" class="tiny">{N.PARALLEL_TOOLS.requestId} · Ch. 21 Step 6: A = {N.PARALLEL_TOOLS.calls[0].expression}, B = {N.PARALLEL_TOOLS.calls[1].expression} · {t("independent = neither uses the other's result", '独立 = 两个调用都不需要对方的结果')}</text>
+          <text x="36" y="58" class="tiny">{N.PARALLEL_TOOLS.requestId} · {t('constructed', '构造例')} · Ch. 21 Step 6: A = {N.PARALLEL_TOOLS.calls[0].expression}, B = {N.PARALLEL_TOOLS.calls[1].expression} · {t("independent = neither uses the other's result", '独立 = 两个调用都不需要对方的结果')}</text>
         {/if}
         <g transform={phone ? 'translate(0,24)' : undefined}>
         <text x={phone ? 18 : 36} y={phone ? 100 : 92} class="small strong">SERIAL · {t('same time scale', '相同时间刻度')}</text>

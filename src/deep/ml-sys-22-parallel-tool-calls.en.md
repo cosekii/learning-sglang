@@ -28,7 +28,7 @@ $$T_{serial}=120+80=200\ \mathrm{ms}$$
 $$T_{overlap}=max(120,80)=120\ \mathrm{ms}$$
 $$T_{saved}=200-120=80\ \mathrm{ms}$$
 
-The 80 ms difference belongs only to this idealized example. Parsing, tokenization, scheduling and contention cost zero here. Real tools may block the event loop or contend for a resource, so this is not a promised speedup.
+The 80 ms difference belongs only to this idealized example. Parsing, tokenization, scheduling and contention cost zero here. Real tools may block the event loop or contend for a resource, so this is not a promised speedup. No server ran for this comparison; it reports no server latency, throughput or successful-call result.
 
 ### Source boundary
 

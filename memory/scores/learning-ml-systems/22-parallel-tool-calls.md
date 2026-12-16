@@ -1,5 +1,17 @@
 # 第 22 章评分卡 · ML-185 章间接缝（待协调固定复审）
 
+## 2026-12-15 ML-195：构造时长与理想模型边界
+
+- **范围**：只改 Step 1 的构造标注、测量边界和相邻接缝说明，并统一 Steps 3／4 脚注里的构造时长身份；不改执行机制、数值、其他章或其他书。Step 1 的 caption、手机标题、持续可见的 r3 标签和脚注都标出构造例。桌面脚注明确未测 server 延迟、吞吐和成功结果，手机脚注明确未测 server；双语 deep 与出处写出本对照没有运行 server。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行。general reviewer 按 `sequential: Ch.21 Steps 1–6 + Ch.22 Step 1 and its next-step seam` 终审 **GO，12/12、24/24、0 内容洞、0 个 DOM／几何最终显示洞**，认为证据支持关闭 ML-195。R1 为「在这个编造例子里，两个互不需要对方答案的工作，一个接一个要 200 毫秒，一起做要 120 毫秒。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml195-audit/report.json` 为 **38 entries、110 stage states（含 6 reduced）＋16 deep states、72/72 visible-state checks、failures=[]**。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；最低可见 SVG 字 **11.2984375 CSS px**，手机 controls 最大底边 **840.640625 < 844**。另逐项检查其中 **51 个 Ch.22 stage states**，每个相位均保留构造 caption、构造台上标签和 server 非实测边界。
+- **硬门**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `2e9bb400437382e6254d5a8a45a72553a1af781b00d8e9eab8e46468d77c7c82`；六步 readability 均 **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；本章英中及 Step 1 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
+- **图像边界**：代表图 `.bot/out/ml195-audit/ch22-zh-390-direct-p3.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实工具／server／模型／GPU、辅助技术和全站回归未运行。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞（DOM） |
+|---|---:|---|---:|---:|---:|
+| 1 | 12 | 在这个编造例子里，两个互不需要对方答案的工作，一个接一个要 200 毫秒，一起做要 120 毫秒。 | 24 | 0 | 0 |
+
 ## 2026-12-15 ML-209：手机同屏比较串行与理想并行
 
 - **范围**：只改 Step 1 手机布局，两章桌面合计 18 个 direct 状态的文字逐项不变。手机 viewBox 高从 640 收至 254，串行和理想并行改为同屏双栏；同一 r3、独立定义、四个时间条、两种算式和 80 ms 差值保留，四条柱共用一把尺。

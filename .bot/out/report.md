@@ -14,6 +14,21 @@ build 137、双跑 transcript、英中 mobile、readability、deep／zh-check �
 截图 `.bot/out/omni156-final/ch19-s1-zh-390.png`；PNG 目检和真实儿童冷读未跑。
 两步提交推 `origin/tutorials`；本地页 `http://localhost:4969/learning-sglang/omni/ch/19-session-node-replacement/?step=1`（server 轮末关闭）。
 
+## lane k2 · 2026-12-15 22:10 · ML-195 Ch.22 Step 1：构造时长与理想模型边界
+
+- **起点与范围**：HEAD＝`7baad0ca`，工作树干净。按 direction 的 k2 指定单元取 **ML-195**；最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位的布局行。只改 Ch.22 Step 1 的构造标注、测量边界和相邻接缝说明，并统一 Steps 3／4 脚注里的构造时长身份；同步双语 deep／出处、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。类型为「修旧」。ML-195 保持开放，下一合格 P1 为 ML-196；ML-210 是 P2，不插队。
+- **持续标注与边界**：Step 1 的 caption 直接写构造的串行 200 ms 与理想并行 120 ms；手机标题改为 `Constructed: 200 → 120 ms／构造例：串行 200 → 并行 120 ms`；所有相位的 r3 标签都带 `constructed／构造例`。桌面脚注明确未测 server 延迟、吞吐和成功结果，手机脚注明确未测 server。Steps 3／4 的既有 80／120 ms 也在持续脚注里归为构造时长。双语 deep 与出处写明本对照没有运行 server，串行面板不是 verl 的另一套实现；数值、柱长和执行机制不变。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行。general reviewer 按 `sequential: Ch.21 Steps 1–6 + Ch.22 Step 1 and its next-step seam` 终审 **GO，12/12、24/24、0 内容洞、0 个 DOM／几何最终显示洞**，认为证据支持关闭 ML-195。R1 为「在这个编造例子里，两个互不需要对方答案的工作，一个接一个要 200 毫秒，一起做要 120 毫秒。」这是作者材料，不转成协调 verdict；真人儿童冷读未运行。
+- **定向矩阵**：`.bot/out/ml195-audit/report.json` 为 **38 entries、110 stage states（含 6 reduced）＋16 deep states、72/72 visible-state checks、failures=[]**，由 `BASE=http://localhost:4891/learning-sglang OUT=.bot/out/ml195-audit node .bot/out/ml185-audit.mjs` 重跑。覆盖英中桌面、英中 360／390／430、direct／previous、reduced motion 和双语抽屉；逐步核对同一 r3、120:80 柱长、串行首尾相接、并行同起点、文字几何、ARIA、字号、controls 纵向预算、deep 焦点和公式／表格横溢。最低可见 SVG 字 **11.2984375 CSS px**，手机 controls 最大底边 **840.640625 < 844**。另逐项检查其中 **51 个 Ch.22 stage states**，每个相位均保留构造 caption、构造台上标签和 server 非实测边界，失败为 0。
+- **硬门**：build **137 页**；transcript 连跑均 **6 steps、0 flags**，SHA-256 同为 `2e9bb400437382e6254d5a8a45a72553a1af781b00d8e9eab8e46468d77c7c82`；六步 readability 均 **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；本章英中及 Step 1 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。首次 transcript 误用默认 4321 而得到 counter-null，改用本树 4891 后取得上述连续成功结果，不记为教程失败。
+- **图像与环境边界**：代表图 `.bot/out/ml195-audit/ch22-zh-390-direct-p3.png`，同目录有英文桌面和中文手机的逐相图及双语抽屉状态。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真人目检、真实儿童冷读、真实工具／server／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并 `npm ci --cache .bot/out/npm-cache`，package 文件未变。检查使用本树 4891 dev server，轮末关闭。本提交推 `origin/tutorials`；新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k2 修 ML-195 的 Ch.22 Step 1，让 200／120 ms 在 caption、手机标题、每相 r3 标签和脚注里都明确是构造值。
+独立 reviewer 终审 GO，12/12、24/24、0＋0 洞，证据支持关闭 ML-195；finding 保持开放，下一合格 P1 为 ML-196。
+build 137、双跑 transcript、英中 mobile、readability、deep／zh-check 全过；110 组舞台与 16 组抽屉状态零失败。
+截图 `.bot/out/ml195-audit/ch22-zh-390-direct-p3.png`；PNG 目检和真实儿童冷读未跑。
+本提交推 `origin/tutorials`；本地页 `http://localhost:4891/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-15 20:45 · Omni-155 显示跟进：图例只在有对应记录时出现
 
 - **定点修复**：HEAD＝`a9968054`，工作树干净。Step 10 的「蓝框 = 现在正在变化的记录」改为只在 phase 1–6 显示。phase 0 没有这条图例；phase 7 的决策／汇总框仍保留，但不再被图例称为正在变化的记录。Omni-155 保持开放，不改其他步或 `.bot/memory/`。
