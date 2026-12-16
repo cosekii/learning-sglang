@@ -31,3 +31,12 @@
 - Step 4 桌面 viewBox 高度 **650→520**，两个分支面板和结果卡同步压缩空白。英文桌面最低 **8.3125→10.391 CSS px**，中文桌面 **8.903→11.129**，中文 390 px 保持 **11.760**。build、Step 4 readability、中文三宽度字号门、deep-check、zh-check 与 transcript 零 diff 全过；direct／前步入口 **6 组合、12 相位、0 failures**。内容分与洞数不变，修复待协调复审。
 - Step 5 桌面 viewBox 高度 **590→510**，owner、关闭状态与旧票号面板同步压缩空白。英文桌面最低 **9.158→10.594 CSS px**，中文桌面 **9.809→11.347**，中文 390 px 保持 **11.760**。
 - 全章 build（73 页）、五步 readability、deep-check、zh-check、英中三宽度 mobile 与双次 transcript 零 diff 全过。五步 × 英中桌面／中文 390 px × direct／前步入口为 **30 组合、60 个首末采样状态（phase 0 与末相）、0 failures**；Steps 1／4／5 的英中桌面 deep-open 另过 **6 个末相**。独立 `explore` 终审五步均 **PASS**。当前模型不支持图像输入，原 #4／#5 不重新打分，内容分与洞数不变；第 3 章修复待协调复审，Omni-02 其他章部分继续开放。
+
+## 2026-12-16 协调固定复审 `21828acb` · Omni-153 Step 4
+
+**Step 4 与 Step 3→4→5 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-153 的本步子项通过。** 只评固定版及相邻接缝，不扩其他步、后续提交或全章。
+
+- R1：两份副本都清掉 A 的工作记录，却保留取消标记；所以再用 A 会被拒，换新 D 才能继续。
+- 台上把 `comm.cleanup(A)`、stop 消息、两份 abort marker 和 A／D 的名字检查连成同一因果链；脚注明确只画清理调用，不虚构 GPU 页操作，并接到共享 KV 页的释放问题。
+- 固定 build **137 页**；目标 readability／deep／zh／英中 mobile 通过；本章 transcript 双跑同 SHA `4c5f1fa533dc227c648e6470618b0507300a7da18eeb745387c1da1dc84946cf`。中文 390 px 与英文桌面代表终相已目检。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0143-review/fixed-review.md`。

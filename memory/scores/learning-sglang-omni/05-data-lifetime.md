@@ -66,3 +66,12 @@
 - `.bot/out/omni50-phase-audit.mjs` 覆盖 Steps 4／5 × 英中 × direct／前步入口 × 桌面／360／390／430 px，共 **32 组合、208 状态、176/176 机制转变、176 个唯一 PNG 哈希**。最低 **10.760 CSS px**，重叠、SVG 出界、页面横溢和提前完成状态均为 0。
 - 双语 Steps 4／5 在 360／390／430／1440 px 共 **16 个打开抽屉视图**通过目标文本、展开身份、页面和抽屉横溢、KaTeX 与 raw-math 检查。桌面抽屉打开后的舞台最低 **8.006 CSS px**，焦点记录为空，仍属共享 ML-21／22，本单元不改也不声称这两项通过。
 - 当前模型不能读取 PNG；结论来自构建、transcript、源码、独立冷读、DOM 与几何检查，未声称看过图片或视觉通过。未跑全站回归、真实 SGLang-Omni、SHM 进程间传输、模型、GPU 或 reduced-motion 动态切换。剩余是 Omni-09 的协调固定复审、共享 ML-21／22、具备图像能力的复审和主人最终视觉验收。
+
+## 2026-12-16 协调固定复审 `21828acb` · Omni-153 Step 7
+
+**Step 7 与 Step 6→7→下一章 Step 1 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-153 的本步子项通过。** 只评固定版及相邻接缝，不扩其他步、后续提交或全章。
+
+- R1：30 秒内没有回执时，普通 SHM 会清理并归还名额；标记 KV 因没有终态 ACK，改为保留 pending 和租约，不把 retained transfer 当成可继续计算的就绪工作。
+- 两个独立构造例分开 `receiver_terminal=false`、SHM 的 `sem.release`／`pending.pop` 与 KV retained list；明确 30 s 是每次等待的固定默认值、未运行真实计时器。下一章另起就绪 Llama 例，不把 KV 等待混入 batch。
+- 固定 build **137 页**；目标 readability／deep／zh／英中 mobile 通过；本章 transcript 双跑同 SHA `a2ae26b714bb04be533e53154e5a40c27f1972e8bfff51b428495380d940945c`。中文 390 px 与英文桌面代表终相已目检。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0143-review/fixed-review.md`。

@@ -150,3 +150,18 @@
 - 机制证据：`.bot/out/voxt167-resample.mjs`（NEGATIVE=1）先导航到章节页再设 `localStorage.lang`，修掉此前 zh 用例实际读英文的 harness 错误；覆盖英中桌面 1440、中文 360／390／430、英文 390 × direct／previous，各存 early phase 0 与 final phase 4 图并断言：early 无输入点／输出标记／公式；final 桌面 6 点、手机 5 点、两个输出标记都是四顶点菱形（按每点到中心的距离验算，不再只数 `<path>`）、`0.20 < 0.35 < 0.40` 的实际 x 顺序、三条推导链与两条混合公式、`NEW EXAMPLE`／`新例子`、0.20 与 0.40 标签为蓝、0.35 为琥珀；文字不出 SVG、不重叠；手机 controls 底 792–816 < 844；最低可见字 10.5（桌面）／11（手机）CSS px。负控把 `0.35` 改成 `0.20` 并把第一条输出路径改成三角形，内容门与几何门都捕获。`report.json` 的 `fails` 为空。
 - 硬门（dev 4334）：`npm run build` **137 页**；`BOOK=voxt ONLY=3 npm run transcript` 双跑同 md5 `b735084635a61b7c4b374eaad639dc86`、10 步 0 flag；`BOOK=voxt ONLY=3 npm run mobile` 与 `BOOK=voxt ONLY=3 STEP=2 LANG=zh npm run mobile` 均 no layout breaks（360/390/430）；`BOOK=voxt node scripts/deep-check.mjs 3` ok（10 步）；`BASE=http://localhost:4334/learning-sglang BOOK=voxt ONLY=3 node scripts/zh-check.mjs` ok／all clear；`BOOK=voxt ONLY=3 STEP=2 npm run readability` 0 mechanical problem。
 - 边界：本模型无图像输入，PNG 未目检；真实儿童冷读与真实 Voxt 未跑。`AVAudioConverter` 的真实滤波系数仍未画，deep 明说图上是直线混合。Voxt-167 关闭交协调复审。
+
+## 2026-12-16 协调固定复审 `65ff0d58` · Voxt-166 Steps 1–3
+
+**Voxt-166 原内容范围关闭；Steps 1／2／3 与相邻接缝各 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。** 共享手机首屏几何问题新增 **Voxt-215（P2）**；不扩其他步、后续 Voxt-167 或全章。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 1 | 12 | 同一声音的两个声道各是一行波高；helper 对应位置取平均，合成一行。 | 23 | 0 / 1 |
+| 2 | 12 | helper 把一行从每秒 48,000 个数重采样成 16,000 个；本固定例只讲数量关系。 | 23 | 0 / 1 |
+| 3 | 12 | helper 每 100 ms 切一帧，每帧 1,600 个数；实时流逐帧拿，文件等停止。 | 23 | 0 / 1 |
+
+- 公开实现 `91d06c70b00746c0b2b84db12a318240db360f1d` 的采集顺序、mono downmix→resample→PCM16 framer、`48,000 ÷ 3 = 16,000` 与 `16,000 × 0.1 s = 1,600` 均与台上、caption、双语 deep 和 transcript 一致；Steps 1→2→3→4 接缝及实时流／文件消费者边界通过。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；transcript 双跑同 SHA `46a91f2ce856e93dc9cc93e93d65dc1cf62e61945b78cfd91fa5eb187c4fafc8`。英中桌面、中文 390 px 三步及英文桌面 Step 1 代表终相已目检。
+- 独立探针 **24 rows／30 failures**：18 个英中 × 360／390／430 px × 三步的 controls 底边均超过 844 px；Steps 1／3 另有 12 个 caption 顶边超过首屏。中文 390 px 的 caption 顶边依次 **897／756／968**，controls 底边 **1143／954／1166**；SVG `outside=[]`、`overlaps=[]`，最低可见字 11 CSS px。故这是纵向阅读断裂，不是文字碰撞或横向出界。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／部署／辅助技术验证未运行。后续 `e00fb083`、`aee9d16c`、`45f1e550` 只算未审材料，不继承本 verdict。证据 `state/coord-1216-0143-review/fixed-review.md`、固定树 `.bot/out/voxt166-probe/report.json`。

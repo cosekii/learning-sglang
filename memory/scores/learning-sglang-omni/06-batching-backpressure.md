@@ -50,3 +50,12 @@
 - 最终 `build`（60 页）、八步 `readability`、`deep-check 06`、`zh-check`、英中全章与中文改动步三宽度 `mobile`、`git diff --check` 全过。transcript 连续生成哈希一致：**2,437 词**，SHA-256 `8f4f6e9b97a9f0a1a34e3722bc7a06572b7134c468e31ac46e4c31f87cfeb94d`。
 - 双语 deep 在 1440／390 px 共 **32 个展开视图**均对齐当前动画，页面和抽屉横溢、KaTeX、raw-math 失败为 0。桌面抽屉缩舞台最低 **8.006 CSS px**，仍属共享 ML-21；手机焦点仍属共享 ML-22，本单元未改也不声称这两项通过。
 - 代表截图：`.bot/out/omni10-matrix-final/s4-zh390-direct/s4-p2.png`、`.bot/out/omni10-step2-recheck/s2-endesktop-direct/s2-p1.png`。当前模型不能读 PNG，视觉、原 #4/#5 和主人最终验收仍待。
+
+## 2026-12-16 协调固定复审 `21828acb` · Omni-153 Step 1
+
+**Step 1 与上一章 Step 7→Step 1→Step 2 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-153 关闭。** 只评固定版及相邻接缝，不扩其他步、后续提交或全章。
+
+- R1：上一章 retained transfer 是 KV 等待，不是就绪工作；另起两个就绪 Llama 请求，A、B 共用一次 16 GB 权重读取，而不是各读一次合计 32 GB。
+- 章首地图把 SimpleScheduler、OmniScheduler、reference voice、code2wav 和 DirectResponseBody 指到后续步；16 GB／4.8 ms 明确来自 Learning SGLang Ch.5 Step 2，不是 Omni 实测，KV lease 排除在例子外。
+- 固定 build **137 页**；目标 readability／deep／zh／英中 mobile 通过；本章 transcript 双跑同 SHA `bab6570c04cd5c9e016951bc8a1d22e68a483f66bb7500a61fd4409eec84af47`。中文 390 px 与英文桌面代表终相已目检。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0143-review/fixed-review.md`。

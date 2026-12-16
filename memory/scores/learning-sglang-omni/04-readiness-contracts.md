@@ -36,3 +36,12 @@
 - **硬门**：默认 `npm run build` **113 页**；本章 transcript 连续两次 SHA-256 均为 `d9d056176981a730beb64ad5d4889b19f401233c3a98fe43d052c99fb34ce3bd`，**7 步、0 flags**；Step 4 readability **0 机械问题**；deep-check／zh-check 通过；英文章级与中文 Step 4 的 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。未跑全站回归。
 - **逐相证据**：`.bot/out/omni73-feedback-pad-audit/report.json` 为 **14 entries、24 舞台状态＋8 deep 状态、`failures=[]`、`negativeFeedbackControlDetected=true`**，覆盖英中桌面、中文 390 px、direct／前步入口及全部六相，最低可见 SVG 字号 **11.00008 CSS px**。代表图 `.bot/out/omni73-feedback-pad-audit/s4-zh-390-direct-p5.png`。本模型不能读取 PNG，未声称人类视觉通过。
 - **图像代理冷读**：`.bot/out/omni73-feedback-pad-audit/coldread.json` 保存 qwen2.5vl:7b 对三组前后相图的原始回答。代理未报文字碰撞或裁切，但漏述部分求和与 feedback 条件，因此不把它当作满分或人类冷读证据；最终判断来自固定源码、最终 transcript、实时 DOM、机械门和 general reviewer 复审。未运行上游 Python 测试、真实 SGLang-Omni、模型、GPU、辅助技术、实际儿童冷读或主人最终视觉验收。
+
+## 2026-12-16 协调固定复审 `21828acb` · Omni-153 Step 1
+
+**Step 1 与上一章末→Step 1→Step 2 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-153 的本步子项通过。** 只评固定版及相邻接缝，不扩其他步、后续提交或全章。
+
+- R1：S#8 的请求 A 沿用绑定的 thinker:0；image_encoder 和 preprocessing 各交来一份完整结果后，才 one-shot 交给 scheduler，这不等于开始 prefill。
+- 蓝框、灰虚线、两份到达记录及 waiting map 把本步与后续 buffered stream／decode feedback 分开；上一章的 S#8 身份和下一步的分段到达接缝可读。
+- 固定 build **137 页**；目标 readability／deep／zh／英中 mobile 通过；本章 transcript 双跑同 SHA `0eb49d074ea257bfadb6178fa11e8ac9c7a7b54aae98a8ab9e5cf8097acdf836`。中文 390 px 与英文桌面代表终相已目检。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0143-review/fixed-review.md`。
