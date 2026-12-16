@@ -66,3 +66,17 @@ Step 2 只复核接缝与 t9 的入队、构造队列已满、成功重试序列
 | 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 显示洞 |
 |---|---:|---|---:|---:|---:|
 | 5 | 12 | 换好权重不加名额；设成 v1 才多 4 格，按继续后才又能交新任务，两份结果随后排到旧 7 份后面。 | 24 | 0 | 0 |
+
+## 2026-12-16 ML-215 Step 7 与 Step 6→7 接缝（待协调固定复审）
+
+- **范围**：只返工 Step 7 的版本年龄账和 Step 6→7 接缝。保留第二次 direct wait、`[t7,t5,t8,t6]`、9 份待取、`A=16` 和 version 2 打开 4 格的既有顺序；不扩评其他步或其他章。Ch.37 保持 `ready:false`，不接前向导航。
+- **构造 trace**：t1–t4 在 v0 生成并在 rollout v0 消费，lag 0；t5–t8 在 v0 生成并在 rollout v1 消费，lag 1；t9 在 v0 生成，到 rollout v2 仍待取，lag 2。t9 在 `set_version(2)` 从 lag 1 变为 2，已消费两组保留各自训练时的版本。台上、双语 deep 和 MDX 都标明这只是构造 trace，不证明一般 staleness。
+- **动画与手机**：t5–t8 的 trace 在 `actor.ppo_update` 相位出现，t9 的版本年龄在 `set_version(2)` 相位变化。手机用紧凑布局保留同一账本、动作、结果 ID、完整三行 trace 和 t12 None 跳过规则；reduced-motion 直接到末相也保留完整因果链。
+- **独立 reviewer**：general reviewer 初审 **scoped GO**，易读 12/12、原十二项 23/24，指出中文「只有消费时」措辞不清；改为「单靠消费」后，同一 reviewer 终审确认 **12/12、24/24、0 内容洞、0 DOM／几何显示洞**。R1：「拿走 4 份旧结果不会多出名额；第二次更新版本才多出 4 格，t9 还在等，已经旧了 2 版。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml36-audit/ml36-audit-ml215-final.json` 为 **48 stage entries、304 stage states、16 deep states、`failures=[]`**，覆盖 Steps 6／7、英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。末相 trace 全部等于 `t1–t4:0:0:0|t5–t8:0:1:1|t9:0:2:2`。最低桌面／手机字 **10.212／10.760 CSS px**；手机 controls 最大底边在 780／844／932 高视口分别为 **769.609／792.406／880.406**。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `428c133c6a92205592b9e23f31d14782e35dd8369da993e1a6b694e85ed9e748`、7 steps、0 flags；readability 7 steps、0 mechanical problems；deep-check 7 steps；zh-check all clear；英中全章 mobile 与 Step 7 中文字号门均 no layout breaks；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml215-desktop/s7.png` 与 `.bot/out/ml215-phone/s7.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。finding 保持开放，下一合格 P1 为 **ML-217**，P2 的 ML-213／216 不插队。新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---:|---|---:|---:|---:|
+| 7 | 12 | 拿走 4 份旧结果不会多出名额；第二次更新版本才多出 4 格，t9 还在等，已经旧了 2 版。 | 24 | 0 | 0 |

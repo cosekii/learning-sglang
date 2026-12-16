@@ -217,12 +217,14 @@ Sources: `areal/core/staleness_manager.py:97-111,121-146`; `areal/core/workflow_
 - In the constructed handoff, `actor.ppo_update` consumes that input. Consumption leaves cumulative `accepted` at 16, so it does not reopen the staleness gate.
 - The trainer pauses rollout and updates weights while the version remains 1. `set_version(2)` then raises the allowance from 16 to 20 and opens four slots while submission is still paused. `resume` reopens submission with nine results still pending.
 - The closing frame keeps the causal chain visible: selected results become trainer input, consumption leaves `A=16`, and the version update opens capacity. The version ceilings are 12, 16, and 20 for v0, v1, and v2.
+- A constructed trace records version age. t1–t4 were generated under v0 and consumed while rollout was at v0, so their training-time lag was 0. t5–t8 were also generated under v0, but the trainer consumed them while rollout was at v1, so their lag was 1. t9 remains pending; its row uses the current rollout version, so `set_version(2)` changes its lag from 1 to 2. The consumed rows keep their historical training-time versions instead of advancing with t9.
 - The swatch key gives each colour one meaning: blue sorts results, orange marks results selected for training, red marks weights or the version, and grey marks queued results.
 
 ### Formula and symbols
 
 $$A_{after}=A_{before}=16,\qquad |results_{after}|=13-4=9$$
 $$L(2)-L(1)=(2+2+1)B-(2+1+1)B=B=4$$
+$$\mathrm{lag}=v_{\mathrm{rollout}}-v_{\mathrm{generated}}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -230,10 +232,13 @@ $$L(2)-L(1)=(2+2+1)B-(2+1+1)B=B=4$$
 | $L(v)$ | Accepted-plus-running ceiling at version $v$ | Step 1's capacity formula |
 | $B$ | Trainer batch size, 4 in this manager | `consumer_batch_size` |
 | $results$ | Pending results before the second direct wait | Step 6's nine old results plus t14–t17 |
+| $\mathrm{lag}$ | Rollout version minus the version that generated the result | Constructed trace on this step |
 
 ### The numbers on the stage
 
 The second wait selects four of thirteen results and requeues $13-4=9$. Before the version update, $c=\min(10,(2+1+1)\times4-16)=0$. After `set_version(2)`, $c=\min(10,(2+2+1)\times4-16)=4$. Consumption alone leaves the first calculation unchanged.
+
+The constructed trace gives t1–t4 a lag of $0-0=0$, t5–t8 a lag of $1-0=1$, and pending t9 a final lag of $2-0=2$. These are training-time or pending versions from this teaching trace, not a general proof about staleness.
 
 The direct wait is a **constructed selection example**, not a claim that `actor.prepare_batch` fetches four results in one call. The pinned `PPOTrainer.train` path uses `active_submit_and_wait`, normally waiting for one accepted result at a time and skipping `None`. Saving, evaluation, statistics, off-policy loss, and partial-request lifecycle handling are not expanded in this chapter.
 

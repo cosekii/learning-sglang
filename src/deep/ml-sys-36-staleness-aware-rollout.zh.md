@@ -217,12 +217,14 @@ $$A_{final}=12+4=16,\qquad R_{final}=4-4=0,\qquad \text{version left}=(2+1+1)\ti
 - 在构造的交接中，`actor.ppo_update` 消费这批输入。消费不会让累计 `accepted` 减少，所以不会重新打开 staleness 闸门。
 - trainer 暂停 rollout 并更新权重时，版本仍为 1。随后 `set_version(2)` 把额度从 16 提高到 20，在提交仍暂停时打开 4 格。`resume` 重新打开提交，仍有 9 份结果待取。
 - 末相保留这条因果链：选中结果成为 trainer 输入，消费后 `A=16`，版本更新打开 capacity。v0、v1、v2 的版本额度分别是 12、16、20。
+- 构造 trace 记录版本年龄。t1–t4 在 v0 生成，并在 rollout 仍为 v0 时被消费，所以训练时的 lag 为 0。t5–t8 也在 v0 生成，但 trainer 在 rollout 为 v1 时消费它们，所以 lag 为 1。t9 仍在待取队列；它这一行使用当前 rollout 版本，因此 `set_version(2)` 把它的 lag 从 1 改为 2。已消费的两行保留各自训练时的历史版本，不跟着 t9 一起增长。
 - 色块图例给每种颜色一个含义：蓝色是排序结果，橙色是交给 trainer 的结果，红色是权重或版本，灰色是待取结果。
 
 ### 公式与符号
 
 $$A_{after}=A_{before}=16,\qquad |results_{after}|=13-4=9$$
 $$L(2)-L(1)=(2+2+1)B-(2+1+1)B=B=4$$
+$$\mathrm{lag}=v_{\mathrm{rollout}}-v_{\mathrm{generated}}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -230,10 +232,13 @@ $$L(2)-L(1)=(2+2+1)B-(2+1+1)B=B=4$$
 | $L(v)$ | 版本 $v$ 的 accepted + running 上限 | 第 1 步的 capacity 公式 |
 | $B$ | trainer 批大小，本例为 4 | `consumer_batch_size` |
 | $results$ | 第二次 direct wait 前的待取结果 | 第 6 步的 9 份旧结果加 t14–t17 |
+| $\mathrm{lag}$ | rollout 版本减去生成该结果时的版本 | 本步的构造 trace |
 
 ### 代入图上的数
 
-第二次 wait 从 13 份结果中选 4 份，放回 $13-4=9$ 份。版本更新前 $c=\min(10,(2+1+1)\times4-16)=0$。`set_version(2)` 后 $c=\min(10,(2+2+1)\times4-16)=4$。只有消费时，第一道算式不变。
+第二次 wait 从 13 份结果中选 4 份，放回 $13-4=9$ 份。版本更新前 $c=\min(10,(2+1+1)\times4-16)=0$。`set_version(2)` 后 $c=\min(10,(2+2+1)\times4-16)=4$。单靠消费，第一道算式不变。
+
+构造 trace 给出 t1–t4 的 lag 为 $0-0=0$，t5–t8 为 $1-0=1$，待取的 t9 最后为 $2-0=2$。这些是这个教学 trace 中训练时或待取时的版本，不证明一般 staleness。
 
 direct wait 是**构造的选择示例**，不表示 `actor.prepare_batch` 一次取 4 份结果。固定 `PPOTrainer.train` 路径使用 `active_submit_and_wait`，通常每次等待一条 accepted 结果并跳过 `None`。本章不展开保存、评估、统计、off-policy loss 或 partial-request 生命周期。
 

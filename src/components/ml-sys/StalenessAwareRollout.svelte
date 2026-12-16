@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { STALENESS_AREAL_COMMIT, STALENESS_BATCH_SIZE, STALENESS_MAX_CONCURRENT, STALENESS_MAX_VERSION_LAG, STALENESS_SELECTED_PERMUTATION, stalenessTerms, type StalenessState } from '../../ml-sys/numbers';
+  import { STALENESS_AREAL_COMMIT, STALENESS_BATCH_SIZE, STALENESS_MAX_CONCURRENT, STALENESS_MAX_VERSION_LAG, STALENESS_SELECTED_PERMUTATION, STALENESS_VERSION_TRACE, stalenessTerms, type StalenessState } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -48,6 +48,17 @@
   const shuffledFour = STALENESS_SELECTED_PERMUTATION.map((index) => selectedFour[index]);
   const secondSelectedFour = ['t5', 't6', 't7', 't8'];
   const secondShuffledFour = STALENESS_SELECTED_PERMUTATION.map((index) => secondSelectedFour[index]);
+  const stepSevenPhoneActions: readonly Localized[] = [
+    { en: '13 results wait · v1 capacity 0', zh: '13 份待取 · v1 capacity 0' },
+    { en: 'sort 13 by create_time', zh: '按 create_time 排序 13 份' },
+    { en: 'select t5–t8 · requeue 9', zh: '选 t5–t8 · 放回 9 份' },
+    { en: 'shuffle selected: t7,t5,t8,t6', zh: '只打乱选中项：t7,t5,t8,t6' },
+    { en: 'wait(4) returns 4 · A=16', zh: 'wait(4) 返回 4 份 · A=16' },
+    { en: 'ppo_update consumes 4 · A=16', zh: 'ppo_update 消费 4 份 · A=16' },
+    { en: 'pause + update weights · still v1', zh: '暂停并更新权重 · 仍为 v1' },
+    { en: 'set_version(2): 16→20 · paused', zh: 'set_version(2)：16→20 · 仍暂停' },
+    { en: 'resume: submit open · 4 slots · 9 pending', zh: 'resume：开放提交 · 4 格 · 9 份待取' },
+  ];
   const rejectedT12 = lane('rejected', 'None = no usable training result · t12', 'None = 无可用训练结果 · t12', ['t12'], 'red');
   const start = frame(0, 0, 'Ch. 6 Step 8 waits for weights before rollout.', '第 6 章第 8 步等权重更新后才进入下一轮。', [], { showFormula: false });
   const steps: StepSpec[] = [{
@@ -152,11 +163,11 @@
       frame(16, 0, 'Accept t17. A = 16 and thirteen results wait.', '接受 t17。A = 16，13 份结果待取。', [lane('accepted', 'accepted · t14–t17', 'accepted · t14–t17', ['t14', 't15', 't16', 't17'], 'orange')], { rejected: 1, version: 1, showFormula: true, resultCount: 13, notes: [{ en: 'A + R = 16 · capacity = 0', zh: 'A + R = 16 · capacity = 0' }] }),
     ],
   }, {
-    caption: 'The trainer consumes the next four accepted results. Version 2, not consumption, opens four slots.',
-    captionZh: 'trainer 再消费 4 条 accepted 结果。打开 4 格的是 version 2，不是消费。',
+    caption: 'Consumption does not open slots. At v2, t5–t8 are one version old and t9 is two versions old.',
+    captionZh: '消费结果不会释放名额。到 v2 时，t5–t8 已旧 1 版，t9 已旧 2 版。',
     title: 'Consumption does not open slots', titleZh: '消费结果不会释放名额',
-    mobileTitle: 'Version 2 opens four slots', mobileTitleZh: 'version 2 打开 4 格',
-    desktopH: 640, phoneH: 960, toneKey: true,
+    mobileTitle: 'v2 opens 4 slots', mobileTitleZh: 'v2 打开 4 格',
+    desktopH: 680, phoneH: 294, toneKey: true,
     before: frame(16, 0, 'Thirteen results wait; v1 still gives zero capacity.', '13 份结果待取，v1 的 capacity 仍为 0。', [lane('results', 'pending results · 13', '待取结果 · 13', ['t5', 't6', 't7', 't8', 't9', 't10', 't12', 't11', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 13 }),
     frames: [
       frame(16, 0, 'Thirteen results wait; v1 still gives zero capacity.', '13 份结果待取，v1 的 capacity 仍为 0。', [lane('results', 'pending results · 13', '待取结果 · 13', ['t5', 't6', 't7', 't8', 't9', 't10', 't12', 't11', 't13', 't14', 't15', 't16', 't17'], 'grey')], { rejected: 1, version: 1, showFormula: true, resultCount: 13 }),
@@ -215,6 +226,10 @@
   const current = $derived(cur.frames[phase]);
   const currentTerms = $derived(stalenessTerms(current));
   const beforeTerms = $derived(stalenessTerms(cur.before));
+  const traceRows = $derived(STALENESS_VERSION_TRACE.map((row, index) => {
+    const rollout = row.pending ? current.version : row.rollout;
+    return { ...row, rollout, lag: rollout - row.generated, visible: phase >= [0, 5, 0][index] };
+  }));
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const ledgerPosition = (after: boolean) => phone
@@ -253,6 +268,13 @@
     item.key === 'incoming' ? 'incoming' : item.key === 'pending' ? 'pending input' : item.key,
     item.key === 'incoming' ? '新请求' : item.key === 'pending' ? 'pending 输入' : item.key,
   );
+  const phoneTraceLane = (item: Lane) => {
+    const label = item.key === 'consumer' ? 'trainer' : item.key === 'requeued' || item.key === 'results' ? t('pending', '待取') : item.key;
+    const visibleIds = item.ids.slice(0, item.ids.length > 4 ? 1 : 4).join(',');
+    const omitted = item.ids.length > 4 ? ` +${item.ids.length - 1}` : '';
+    const none = item.ids.includes('t12') ? t(' · t12=None skipped', ' · t12=None 跳过') : '';
+    return `${label}: ${visibleIds}${omitted}${none}`;
+  };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.frames.length - 1}
@@ -260,12 +282,13 @@
   data-version={current.version} data-capacity={currentTerms.capacity} data-concurrency-capacity={currentTerms.concurrency}
   data-staleness-capacity={currentTerms.staleness} data-paused={current.paused} data-before-capacity={beforeTerms.capacity}
   data-result-count={current.resultCount} data-selected-order={current.selectedOrder?.join(',')}
-  data-requeued-order={current.requeuedOrder?.join(',')} data-consumer-order={current.consumerOrder?.join(',')}>
+  data-requeued-order={current.requeuedOrder?.join(',')} data-consumer-order={current.consumerOrder?.join(',')}
+  data-version-trace={step === 6 ? traceRows.filter((row) => row.visible).map((row) => `${row.ids}:${row.generated}:${row.rollout}:${row.lag}`).join('|') : undefined}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={12} />{/if}
-      <text x={phone ? 15 : 20} y={phone && step <= 5 ? 18 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
-      <text x={phone ? 15 : 20} y={phone && step <= 5 ? 34 : 54} class="label">{phone
+      <text x={phone ? 15 : 20} y={phone ? 18 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 15 : 20} y={phone ? 34 : 54} class="label">{phone
         ? t(`B=batch ${STALENESS_BATCH_SIZE} · C=concurrent cap ${STALENESS_MAX_CONCURRENT} · eta=version lag ${STALENESS_MAX_VERSION_LAG}`, `B=批大小 ${STALENESS_BATCH_SIZE} · C=并发上限 ${STALENESS_MAX_CONCURRENT} · eta=版本差 ${STALENESS_MAX_VERSION_LAG}`)
         : `${step === 0 ? 'one manager' : 'one manager/rank'} · B=batch ${STALENESS_BATCH_SIZE} · C=concurrent cap ${STALENESS_MAX_CONCURRENT} · eta=version lag ${STALENESS_MAX_VERSION_LAG}`}</text>
       {#if step === 0}
@@ -305,6 +328,27 @@
         {#each current.lanes as item, i}
           <text data-phone-lane={item.key} x="15" y={246 + i * 15} class="small">{phoneLaneLabel(item)}: {item.ids.join(',')}</text>
         {/each}
+      {:else if phone && step === 6}
+        <rect x="15" y="46" width="270" height="82" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+        <text x="26" y="60" class="small">{t('start', '开始')}: v={cur.before.version} · A={cur.before.accepted} · R={cur.before.running} · capacity={beforeTerms.capacity}</text>
+        <text x="26" y="74" class="small">{t('now', '现在')}: A={current.accepted} · R={current.running} · J={current.rejected} · results={current.resultCount}</text>
+        <text x="26" y="88" class="mono">A+R={current.accepted + current.running} · capacity=min({currentTerms.concurrency},{currentTerms.staleness})={currentTerms.capacity}</text>
+        <text x="26" y="102" class="small">concurrent left = {currentTerms.concurrency}</text>
+        <text x="26" y="116" class="small">version left = {currentTerms.staleness}</text>
+        <text data-phone-action x="15" y="146" class="small strong">{t(stepSevenPhoneActions[phase].en, stepSevenPhoneActions[phase].zh)}</text>
+        {#each current.lanes as item, i}
+          <text data-lane-label={item.key} data-lane-ids={item.ids.join(',')} x="15" y={162 + i * 15} class="small">{phoneTraceLane(item)}</text>
+        {/each}
+        <text x="15" y="216" class="small strong">{t('CONSTRUCTED TRACE · lag = rollout v − generated v', '构造 trace · lag = rollout v − 生成 v')}</text>
+        {#each traceRows as row, i}
+          {#if row.visible}
+            <g data-trace-row={row.ids} data-trace-generated={row.generated} data-trace-rollout={row.rollout} data-trace-lag={row.lag} data-trace-pending={row.pending}>
+              <text x="15" y={232 + i * 16} class="small">{row.pending
+                ? t(`${row.ids} · gen v${row.generated} → pending at rollout v${row.rollout} · lag ${row.lag}`, `${row.ids} · 生成 v${row.generated} → 待取时 rollout v${row.rollout} · lag ${row.lag}`)
+                : t(`${row.ids} · gen v${row.generated} → train at rollout v${row.rollout} · lag ${row.lag}`, `${row.ids} · 生成 v${row.generated} → 训练时 rollout v${row.rollout} · lag ${row.lag}`)}</text>
+            </g>
+          {/if}
+        {/each}
       {:else if phone && step >= 1 && step <= 5}
         {@const compactNotes = current.phoneNotes ?? current.notes ?? []}
         <rect x="15" y="46" width="270" height="82" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
@@ -321,7 +365,7 @@
         {#each current.lanes as item, i}
           {@const laneY = 170 + compactNotes.length * 15 + i * 32}
           {@const visibleIds = item.ids.slice(0, 4)}
-          {#if step === 4 || step === 5}<rect data-tone-key={item.tone} x="2" y={laneY - 9} width="8" height="8" rx="2" fill={toneFill(item.tone)} stroke={toneStroke(item.tone)} />{/if}
+          {#if step >= 4}<rect data-tone-key={item.tone} x="2" y={laneY - 9} width="8" height="8" rx="2" fill={toneFill(item.tone)} stroke={toneStroke(item.tone)} />{/if}
           <text data-lane-label={item.key} data-lane-ids={item.ids.join(',')} x="15" y={laneY} class="small strong">{t(item.label, item.labelZh)}</text>
           {#each visibleIds as id, j}
             {@const x = 15 + j * 56}
@@ -371,6 +415,18 @@
             <text x={(phone ? 15 : 20) + visibleIds.length * ((phone ? 48 : 62) + 8)} y={y + 28} class="small">+{item.ids.length - visibleIds.length}</text>
           {/if}
         {/each}
+        {#if step === 6}
+          <text x="20" y="556" class="small strong">{t('CONSTRUCTED TRACE · lag = rollout v − generated v', '构造 trace · lag = rollout v − 生成 v')}</text>
+          {#each traceRows as row, i}
+            {#if row.visible}
+              <g data-trace-row={row.ids} data-trace-generated={row.generated} data-trace-rollout={row.rollout} data-trace-lag={row.lag} data-trace-pending={row.pending}>
+                <text x="20" y={578 + i * 22} class="small">{row.pending
+                  ? t(`${row.ids} · generated v${row.generated} → pending at rollout v${row.rollout} · lag ${row.lag}`, `${row.ids} · 生成 v${row.generated} → 待取时 rollout v${row.rollout} · lag ${row.lag}`)
+                  : t(`${row.ids} · generated v${row.generated} → trainer at rollout v${row.rollout} · lag ${row.lag}`, `${row.ids} · 生成 v${row.generated} → 训练时 rollout v${row.rollout} · lag ${row.lag}`)}</text>
+              </g>
+            {/if}
+          {/each}
+        {/if}
       {/if}
       {#if cur.toneKey && !phone}
         {#each activeTones as tone, i}
@@ -379,7 +435,9 @@
           <text x={x + 12} y={H - 34} class="tonekey">{toneKeyLabel(tone)}</text>
         {/each}
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {shortCommit} · {phone ? t('constructed counts · one rank', '构造计数 · 单 rank') : t('constructed counts on one manager/rank · no wall-clock timing', '单 manager/rank 的构造计数 · 不表示实际耗时')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {shortCommit} · {step === 6
+        ? phone ? t('constructed trace · no general proof', '仅构造 trace · 不证明一般 staleness') : t('constructed trace only · no general staleness proof', '仅构造 trace · 不证明一般 staleness')
+        : phone ? t('constructed counts · one rank', '构造计数 · 单 rank') : t('constructed counts on one manager/rank · no wall-clock timing', '单 manager/rank 的构造计数 · 不表示实际耗时')}</text>
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

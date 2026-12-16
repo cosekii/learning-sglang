@@ -52,6 +52,7 @@ const stateExpression = `(() => {
     return { id: el.dataset.taskId, lane: el.dataset.lane, state: el.dataset.taskState, x: r.x, y: r.y, bottom: r.bottom };
   });
   const laneIds = [...fig.querySelectorAll('[data-lane-label]')].map((el) => ({ lane: el.dataset.laneLabel, ids: el.dataset.laneIds }));
+  const versionTrace = [...fig.querySelectorAll('[data-trace-row]')].map((el) => el.dataset.traceRow + ':' + el.dataset.traceGenerated + ':' + el.dataset.traceRollout + ':' + el.dataset.traceLag).join('|');
   const toneKeys = [...fig.querySelectorAll('[data-tone-key]')].map((el) => ({
     tone: el.dataset.toneKey,
     label: el.nextSibling?.textContent,
@@ -81,7 +82,9 @@ const stateExpression = `(() => {
     selectedOrder: fig.dataset.selectedOrder,
     requeuedOrder: fig.dataset.requeuedOrder,
     consumerOrder: fig.dataset.consumerOrder,
-    counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
+    versionTrace,
+    versionTraceData: fig.dataset.versionTrace,
+    counter: document.querySelector('.counter')?.textContent.replace(/\s+/g, ' ').trim(),
     aria: svg.getAttribute('aria-label'),
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
@@ -149,7 +152,7 @@ async function stageEntry(step, lang, width, height, entry) {
             if (width < 600 && state.phoneLanes.length !== 3) fail(scope, `phone lane count ${state.phoneLanes.length}`);
           }
         }
-        if (width < 600 && step >= 2 && step <= 6) {
+        if (width < 600 && step >= 2) {
           if (state.controlsBottom > height + 1) fail(scope, `phase ${state.phase} controls below first screen ${state.controlsBottom} > ${height}`);
           if (state.captionTop >= state.controlsBottom) fail(scope, `phase ${state.phase} caption/control order`);
           if (state.captionTop > height + 1) fail(scope, `phase ${state.phase} caption below first screen ${state.captionTop} > ${height}`);
@@ -315,6 +318,12 @@ async function stageEntry(step, lang, width, height, entry) {
             if (ids !== expectedIds) fail(scope, `Step 5→6 pending order ${ids} != ${expectedIds}`);
           }
         }
+        if (step === 7) {
+          const pending = `t9:0:${state.version}:${state.version}`;
+          const expectedTrace = state.phase >= 5 ? `t1–t4:0:0:0|t5–t8:0:1:1|${pending}` : `t1–t4:0:0:0|${pending}`;
+          if (state.versionTrace !== expectedTrace) fail(scope, `phase ${state.phase} version trace ${state.versionTrace} != ${expectedTrace}`);
+          if (state.versionTraceData !== expectedTrace) fail(scope, `phase ${state.phase} figure trace ${state.versionTraceData} != ${expectedTrace}`);
+        }
         if (step === 5 || step === 6 || step === 7) {
           const taskTones = [...new Set(state.tasks.map((task) => task.state))].sort().join(',');
           const keyTones = [...new Set(state.toneKeys.map((key) => key.tone))].sort().join(',');
@@ -328,13 +337,22 @@ async function stageEntry(step, lang, width, height, entry) {
     if (!first || !last || last.phase !== last.finalPhase) fail(scope, 'did not reach final phase');
     const expectedStateCount = entry === 'reduced' ? 1 : (last?.finalPhase ?? 0) + 1;
     if (seen.size !== expectedStateCount) fail(scope, `phase coverage ${seen.size}/${expectedStateCount}`);
-    const signature = (s) => JSON.stringify([s.accepted, s.running, s.rejected, s.enqueued, s.version, s.capacity, s.resultCount, s.selectedOrder, s.consumerOrder, s.tasks]);
+    const signature = (s) => JSON.stringify([s.accepted, s.running, s.rejected, s.enqueued, s.version, s.capacity, s.resultCount, s.selectedOrder, s.consumerOrder, s.versionTrace, s.tasks]);
     if (entry !== 'reduced' && first && last && signature(first) === signature(last)) fail(scope, 'static mechanism');
     if (step === 7 && last) {
       if (last.version !== '2' || last.accepted !== '16' || last.running !== '0' || last.capacity !== '4' || last.resultCount !== '9') fail(scope, 'wrong final ledger');
       if (last.consumerOrder !== 't7,t5,t8,t6') fail(scope, `wrong consumer order ${last.consumerOrder}`);
-      for (const text of ['trainer input', 'version 2', 'pending results', 'A = cumulative accepted', 'v0: 12', 't12 = rejected None']) {
-        const expected = lang === 'zh' ? ({ 'trainer input': 'trainer 输入', 'version 2': 'version 2', 'pending results': '待取结果', 'A = cumulative accepted': 'A 是累计 accepted', 'v0: 12': 'v0：12', 't12 = rejected None': 't12 是被拒绝的 None' })[text] : text;
+      const finalTexts = width < 600
+        ? ['trainer', 'version', 'pending', 'constructed trace', 't1–t4', 't5–t8', 'rollout v2', 'lag 2', 't12=None']
+        : ['trainer input', 'version 2', 'pending results', 'A = cumulative accepted', 'v0: 12', 't12 = rejected None', 'constructed trace', 't1–t4', 't5–t8', 'rollout v2', 'lag 2'];
+      const zhText = {
+        trainer: 'trainer', version: 'version', pending: '待取', 't12=None': 't12=None',
+        'trainer input': 'trainer 输入', 'version 2': 'version 2', 'pending results': '待取结果',
+        'A = cumulative accepted': 'A 是累计 accepted', 'v0: 12': 'v0：12', 't12 = rejected None': 't12 是被拒绝的 None',
+        'constructed trace': '构造 trace', 't1–t4': 't1–t4', 't5–t8': 't5–t8', 'rollout v2': 'rollout v2', 'lag 2': 'lag 2',
+      };
+      for (const text of finalTexts) {
+        const expected = lang === 'zh' ? zhText[text] : text;
         if (!last.visibleText.includes(expected)) fail(scope, `missing final chain text ${expected}`);
       }
     }
@@ -405,8 +423,10 @@ async function deepEntry(step, lang, width, height) {
       for (const text of required) if (!record.text.includes(text)) fail(scope, `missing deep submission account ${text}`);
     }
     if (step === 7) {
-      const required = ['active_submit_and_wait', 'version 2'];
+      const required = ['active_submit_and_wait', 'version 2', 't1–t4', 't5–t8', 't9', 'lag'];
       for (const text of required) if (!record.text.includes(text)) fail(scope, `missing deep content ${text}`);
+      const scopeText = lang === 'zh' ? '不证明一般 staleness' : 'not a general proof about staleness';
+      if (!record.text.includes(scopeText)) fail(scope, `missing constructed-trace boundary ${scopeText}`);
     }
     await page.press('Escape');
     await waitFor(page, `document.querySelector('#deep-panel')?.open === false`);
@@ -425,21 +445,21 @@ const stageConfigs = TAG === 'ml214-debug' ? [['en', 1440, 900]]
   : TAG === 'stage-en' ? [['en', 1440, 900]]
   : TAG === 'stage-zh' ? [['zh', 1440, 900]]
   : TAG === 'stage-phone' ? [['zh', 390, 844]]
-  : TAG === 'ml211' || TAG.startsWith('ml212') || TAG.startsWith('ml214') ? [['en', 1440, 900], ['zh', 1440, 900], ['en', 360, 780], ['zh', 360, 780], ['en', 390, 844], ['zh', 390, 844], ['en', 430, 932], ['zh', 430, 932]]
+  : TAG === 'ml211' || TAG.startsWith('ml212') || TAG.startsWith('ml214') || TAG.startsWith('ml215') ? [['en', 1440, 900], ['zh', 1440, 900], ['en', 360, 780], ['zh', 360, 780], ['en', 390, 844], ['zh', 390, 844], ['en', 430, 932], ['zh', 430, 932]]
   : TAG === 'deep' ? []
   : [['en', 1440, 900], ['zh', 1440, 900], ['zh', 390, 844]];
-const stepNumbers = TAG === 'ml211' ? [1, 2] : TAG === 'ml212-s2' ? [2] : TAG === 'ml212-s3' ? [3] : TAG === 'ml212-s4' ? [4] : TAG === 'ml212' ? [2, 3, 4] : TAG === 'ml214-final' ? [5, 6] : TAG.startsWith('ml214') ? [5] : [1, 2, 3, 4, 5, 6, 7];
+const stepNumbers = TAG === 'ml211' ? [1, 2] : TAG === 'ml212-s2' ? [2] : TAG === 'ml212-s3' ? [3] : TAG === 'ml212-s4' ? [4] : TAG === 'ml212' ? [2, 3, 4] : TAG === 'ml214-final' ? [5, 6] : TAG.startsWith('ml214') ? [5] : TAG === 'ml215-final' ? [6, 7] : TAG.startsWith('ml215') ? [7] : [1, 2, 3, 4, 5, 6, 7];
 for (const [lang, width, height] of stageConfigs) {
   for (const step of stepNumbers) {
     const entries = [
       stageEntry(step, lang, width, height, 'direct'),
       stageEntry(step, lang, width, height, step === 1 ? 'initial' : 'previous'),
     ];
-    if ((TAG === 'ml211' && step === 1) || TAG.startsWith('ml212') || TAG.startsWith('ml214')) entries.push(stageEntry(step, lang, width, height, 'reduced'));
+    if ((TAG === 'ml211' && step === 1) || TAG.startsWith('ml212') || TAG.startsWith('ml214') || TAG.startsWith('ml215')) entries.push(stageEntry(step, lang, width, height, 'reduced'));
     await Promise.all(entries);
   }
 }
-if (TAG === 'all' || TAG === 'deep' || TAG === 'ml214-final') for (const step of TAG === 'ml214-final' ? [5, 6] : [1, 2, 3, 4, 5, 6, 7]) {
+if (TAG === 'all' || TAG === 'deep' || TAG === 'ml214-final' || TAG === 'ml215-final') for (const step of TAG === 'ml214-final' ? [5, 6] : TAG === 'ml215-final' ? [6, 7] : [1, 2, 3, 4, 5, 6, 7]) {
   for (const lang of ['en', 'zh']) for (const [width, height] of [[1440, 900], [360, 780], [390, 844], [430, 932]]) {
     await deepEntry(step, lang, width, height);
   }

@@ -12,6 +12,27 @@ general reviewer 一次终审 scoped GO，Step 7 为 12/12、24/24、0＋0 洞�
 截图 `.bot/out/omni180-shot/s7.png`；PNG 目检、上游测试执行和真实儿童冷读未跑。
 本地页 `http://localhost:4969/learning-sglang/omni/ch/15-router-worker-selection/?step=7`（server 轮末关闭）。
 
+## lane k2 · 2026-12-16 · ML-215：Ch.36 Step 7 的构造版本年龄账
+
+- **起点与范围**：HEAD＝`6c400320`，工作树干净。按上一轮记录取下一合格 P1 **ML-215**。只改 Ch.36 Step 7、Step 6→7 接缝、对应双语 deep／出处、共享数字与定向审计、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **构造 trace**：t1–t4 在 v0 生成并在 rollout v0 消费，lag 0；t5–t8 在 v0 生成并在 rollout v1 消费，lag 1；t9 在 v0 生成，到 rollout v2 仍待取，lag 2。t9 在 `set_version(2)` 从 lag 1 变为 2，已消费两组保留训练时的历史版本。`STALENESS_VERSION_TRACE` 统一供组件和断言使用，台上、双语 deep 和 MDX 都限定为构造版本账，不证明一般 staleness。
+- **接缝与导航**：Step 6 末相到 Step 7 开相保持 `v1,A=16,R=0,J=1`、capacity 0、13 份结果及原 pending 顺序。第二次 direct wait 仍选 t5–t8、打乱为 `[t7,t5,t8,t6]`、留下 9 份；消费不减少 `accepted`，version 2 才打开 4 格。Ch.37 保持 `ready:false`，未接前向导航。
+- **动画与手机**：t5–t8 的 trace 在 `actor.ppo_update` 相位出现，t9 的版本年龄在 `set_version(2)` 相位从 1 变为 2。手机改为 294-unit 紧凑舞台，保留同一账本、九相动作、结果 ID、三行 trace 和 t12 None 跳过规则；reduced-motion 末相保留完整链。没有靠缩小文字或删机制过门。
+- **独立 reviewer**：general reviewer 初审 **scoped GO**，易读 12/12、原十二项 23/24，指出中文「只有消费时」措辞不清；改为「单靠消费」后，同一 reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。R1：「拿走 4 份旧结果不会多出名额；第二次更新版本才多出 4 格，t9 还在等，已经旧了 2 版。」
+- **基线与终态**：首轮审计复现手机 controls 越出首屏、英文动作与说明溢出、loops 标题碰撞和中文 deep 边界断言失败。最终 `.bot/out/ml36-audit/ml36-audit-ml215-final.json` 为 **48 stage entries、304 stage states、16 deep states、`failures=[]`**，覆盖 Steps 6／7、英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。末相 trace 全为 `t1–t4:0:0:0|t5–t8:0:1:1|t9:0:2:2`。最低桌面／手机字 **10.212／10.760 CSS px**；手机 controls 最大底边在 780／844／932 高视口分别为 **769.609／792.406／880.406**。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `428c133c6a92205592b9e23f31d14782e35dd8369da993e1a6b694e85ed9e748`、7 steps、0 flags；readability 7 steps、0 mechanical problems；deep-check 7 steps；zh-check all clear；英中全章 mobile 与 Step 7 中文字号门均 no layout breaks；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml215-desktop/s7.png` 与 `.bot/out/ml215-phone/s7.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4325 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci`，package 文件未变。finding 保持开放，下一合格 P1 为 **ML-217**，P2 的 ML-213／216 不插队。新增／关闭协调 finding **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 7 | 拿走 4 份旧结果不会多出名额；第二次更新版本才多出 4 格，t9 还在等，已经旧了 2 版。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.36 Step 7 的 ML-215 作者返工，补齐 t1–t4、t5–t8、t9 的生成版本、rollout version 与 lag。
+general reviewer 终审 scoped GO，Step 7 与 Step 6→7 接缝为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-217。
+最终 48 entries／304 stage states＋16 deep states 全过，build 138、英中 mobile、readability、deep／zh-check、transcript 双跑同 SHA 全过。
+截图 `.bot/out/ml215-desktop/s7.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
+本地页 `http://localhost:4325/learning-sglang/ml-sys/ch/36-staleness-aware-rollout/?step=7`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-179：Ch.15→16 的服务部分收尾与咳嗽交棒
 
 - **起点与范围**：HEAD＝`e5a8e139`，工作树干净。按固定复审指定取下一合格 P1 **Omni-179**，Omni-178 保持开放，不返工。只改 Ch.15 Step 9、对应双语 deep／MDX、生成 transcript、定向接缝探针、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。
