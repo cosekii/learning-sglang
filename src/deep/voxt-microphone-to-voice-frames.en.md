@@ -62,9 +62,9 @@ Public baseline: <code>sglang-omni@<wbr>91d06c70b00746c0<wbr>b2b84db12a318240db3
 
 ### On the stage
 
-- This is a new constructed example, labelled NEW EXAMPLE on the stage: a 44,100-a-second mic, not Step 1's 48,000 row. The time line holds its numbers; each blue dot is one number, and its height is the wave height then.
-- Two amber diamonds mark output times at 16,000 a second. The first lands on the first input dot; the second lands between the third and fourth input dots, so its value cannot be either of them.
-- The two neighbours hold 0.20 and 0.40; their labels are blue like the input dots. The stage first writes the exact chain: $44{,}100\div16{,}000=2.75625$, then $2.75625-2=0.75625$, then $1-0.75625=0.24375$. It then blends the neighbours as $0.24375\times0.20+0.75625\times0.40\approx0.35$; the phone stage shows the same weights rounded to three decimals. The output marker and its 0.35 label are amber.
+- This is a new constructed example, labelled NEW EXAMPLE on the stage with the direction 44,100 in → 16,000 out: a 44,100-a-second mic, not Step 1's 48,000 row. The time line holds its numbers; each blue dot is one number, and its height is the wave height then.
+- Two amber diamonds mark output times at 16,000 a second. The first lands on the first input dot and is labelled output 0 = 0.10; the second lands between the third and fourth input dots and is labelled output 1 ≈ 0.35, so its value cannot be either of them.
+- The two neighbours are labelled input 0.20 and input 0.40; their labels are blue like the input dots. The stage first writes the exact chain: $44{,}100\div16{,}000=2.75625$, then $2.75625-2=0.75625$, then $1-0.75625=0.24375$. It then blends the neighbours as $0.24375\times0.20+0.75625\times0.40\approx0.35$; the phone stage shows the same weights rounded to three decimals. The output marker and its 0.35 label are amber.
 - The stage writes $2.75625$ is not a whole number of inputs per output, so there is no “every third input” to keep.
 - A second line gives a 48,000-a-second mic, where $48{,}000\div16{,}000=3$ is a whole spacing; the output is still computed at its own time, not copied from one input.
 - The footnotes say the drawn blend is a straight line and the converter uses its own filter, and that 44,100 and 48,000 are example device rates.

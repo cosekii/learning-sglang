@@ -52,8 +52,8 @@
     caption: 'The same sound arrives twice, once per channel. The helper averages the two rows into one.',
     captionZh: '同一个声音，麦克风按两个声道各送一行。helper 把两行平均成一行。',
   }, {
-    caption: 'A second example uses a 44,100-a-second mic. The helper computes each 16,000 number from the mic numbers around its time.',
-    captionZh: '第二个例子用一台每秒 44,100 个的麦克风。helper 用这个时间附近的麦克风数算出每个 16,000 的数。',
+    caption: 'A second example uses a 44,100-a-second mic. The helper computes each 16,000-a-second output from the mic numbers around its time.',
+    captionZh: '第二个例子用一台每秒 44,100 个的麦克风。helper 用这个时间附近的麦克风数算出每个每秒 16,000 个的输出。',
   }, {
     caption: 'The helper cuts the row into 100 ms frames, 1,600 numbers in each. A live stream takes each frame as it is cut; a file waits for Stop.',
     captionZh: 'helper 把这一行切成 100 毫秒一帧，每帧 1,600 个数。实时流切一帧拿一帧；文件等到停止。',
@@ -83,8 +83,8 @@
     en: 'Two rows of numbers appear, channel A and channel B, with three instants each; a number is the wave height at that instant, and a channel is one signal path for the same sound, not a second microphone. An arrow averages each column, so a third row appears holding 0.18, 0.30 and 0.42. Two rows at 48,000 numbers a second make 96,000 arriving; after the average one row carries 48,000. A path under the rows names the capture chain from the microphone: mic → one track → 16 kHz → frames, with the average marked as where this step stands.',
     zh: '先出现两行带数字的格子，声道 A 和声道 B，各三个瞬间；一个数是那一刻波的高度，一个声道是同一声音的一条信号线，不是第二支麦克风。一个箭头把每一列平均，于是下面出现第三行，装着 0.18、0.30、0.42。两行每秒各 48,000 个，合起来每秒 96,000 个进来；平均之后一路每秒 48,000 个。格子下面画出采集这条路：麦克风 → 一路 → 16 kHz → 帧，并标出这一步站在取平均。',
   }, {
-    en: 'A second constructed example uses a 44,100-a-second mic, not Step 1\u2019s 48,000 row. Its numbers are blue dots on a time line. Two output times appear as amber diamonds; the first lands on the first input dot, the second between the third and fourth input dots. The stage derives the weights: 44,100 ÷ 16,000 = 2.75625, 2.75625 − 2 = 0.75625, 1 − 0.75625 = 0.24375, then blends the two neighbours 0.20 and 0.40 as 0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35. The formula shows 2.75625 is not a whole number of inputs per output. A second line gives a 48,000-a-second mic, where 48,000 ÷ 16,000 = 3, a whole spacing, still computed the same way.',
-    zh: '第二个构造例子用一台每秒 44,100 个的麦克风，不是第 1 步那行 48,000 的数。它的数画成时间轴上的蓝点。两个输出时间画成琥珀色菱形；第一个落在第一个输入点上，第二个落在第三、第四个输入点之间。舞台先推权重：44,100 ÷ 16,000 = 2.75625，2.75625 − 2 = 0.75625，1 − 0.75625 = 0.24375，再把相邻的 0.20 和 0.40 按 0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35 合起来。算式说明 2.75625 不是整数个输入对应一个输出。第二行换成每秒 48,000 个的麦克风，48,000 ÷ 16,000 = 3 是整数间隔，算法仍一样。',
+    en: 'A second constructed example uses a 44,100-a-second mic, not Step 1\u2019s 48,000 row. Its numbers are blue dots on a time line. Two output times appear as amber diamonds; the first lands on the first input dot, the second between the third and fourth input dots. The stage labels the first output output 0 = 0.10 and the second output 1 ≈ 0.35. It labels the two neighbours input 0.20 and input 0.40, derives the weights: 44,100 ÷ 16,000 = 2.75625, 2.75625 − 2 = 0.75625, 1 − 0.75625 = 0.24375, then blends the two inputs as 0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35. The formula shows 2.75625 is not a whole number of inputs per output. A second line gives a 48,000-a-second mic, where 48,000 ÷ 16,000 = 3, a whole spacing, still computed the same way.',
+    zh: '第二个构造例子用一台每秒 44,100 个的麦克风，不是第 1 步那行 48,000 的数。它的数画成时间轴上的蓝点。两个输出时间画成琥珀色菱形；第一个落在第一个输入点上，第二个落在第三、第四个输入点之间。舞台把第一个输出标成 输出 0 = 0.10，把第二个标成 输出 1 ≈ 0.35；两个邻居标成 输入 0.20 和 输入 0.40，再推权重：44,100 ÷ 16,000 = 2.75625，2.75625 − 2 = 0.75625，1 − 0.75625 = 0.24375，最后把两个输入按 0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35 合起来。算式说明 2.75625 不是整数个输入对应一个输出。第二行换成每秒 48,000 个的麦克风，48,000 ÷ 16,000 = 3 是整数间隔，算法仍一样。',
   }, {
     en: 'The helper sends sound in 100 millisecond messages, cut from the 16,000-a-second row; each holds 1,600 numbers, and this constructed one-second example shows ten messages in order. A live stream can receive each message before Stop, while a file transcriber waits for the whole recording and receives it after Stop.',
     zh: 'helper 把这每秒 16,000 个的一行装进 100 毫秒的消息，每条消息 1,600 个数；画面把一秒声音切成十条消息，按顺序出现。实时流在停止前就能逐条收到；文件转写要等整段录完才收到。',
@@ -128,7 +128,7 @@
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
   const DESKTOP_H = [500, 490, 430, 320, 340, 370, 420, 360, 300, 360];
-  const PHONE_H = [282, 300, 276, 510, 450, 475, 480, 478, 320, 400];
+  const PHONE_H = [282, 322, 276, 510, 450, 475, 480, 478, 320, 400];
   const H = $derived((phone ? PHONE_H : DESKTOP_H)[step]);
   const frames = Array.from({ length: VOXT_CAPTURE_FRAME_COUNT }, (_, i) => ({
     seq: i,
@@ -165,12 +165,13 @@
   const resampleUpperValue = VOXT_DEMO_RESAMPLE_INPUT[VOXT_DEMO_RESAMPLE_LOWER_INDEX + 1];
   const resampleWeightLow = 1 - VOXT_DEMO_RESAMPLE_FRACTION;
   const resampleWeightHigh = VOXT_DEMO_RESAMPLE_FRACTION;
-  const resampleRatioText = `${VOXT_DEVICE_SAMPLE_RATE_ALT.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_RATIO_ALT.toFixed(5)}`;
-  const resampleFractionText = `${VOXT_RESAMPLE_RATIO_ALT.toFixed(5)} − ${VOXT_DEMO_RESAMPLE_LOWER_INDEX} = ${VOXT_DEMO_RESAMPLE_FRACTION.toFixed(5)}`;
+  const resampleRatioText = $derived(`${VOXT_DEVICE_SAMPLE_RATE_ALT.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_RATIO_ALT.toFixed(5)} ${t('inputs per output', '个输入对应一个输出')}`);
+  const resampleFractionText = $derived(`${VOXT_RESAMPLE_RATIO_ALT.toFixed(5)} − ${VOXT_DEMO_RESAMPLE_LOWER_INDEX} ${t('(input before)', '（前一个输入）')} = ${VOXT_DEMO_RESAMPLE_FRACTION.toFixed(5)}`);
   const resampleLowWeightText = `1 − ${VOXT_DEMO_RESAMPLE_FRACTION.toFixed(5)} = ${resampleWeightLow.toFixed(5)}`;
   const resampleBlendDesktop = `${resampleWeightLow.toFixed(5)} × ${resampleLowerValue.toFixed(2)} + ${resampleWeightHigh.toFixed(5)} × ${resampleUpperValue.toFixed(2)} ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`;
   const resampleBlendPhone = `${resampleWeightLow.toFixed(3)} × ${resampleLowerValue.toFixed(2)} + ${resampleWeightHigh.toFixed(3)} × ${resampleUpperValue.toFixed(2)} ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`;
-  const resampleWholeText = $derived(`${VOXT_RESAMPLE_RATIO_ALT.toFixed(5)} ${t('is not a whole number of inputs per output', '不是整数个输入对应一个输出')}`);
+  const resampleProductText = `${(resampleWeightLow * resampleLowerValue).toFixed(5)} + ${(resampleWeightHigh * resampleUpperValue).toFixed(5)} = ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(5)} ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`;
+  const resampleWholeText = $derived(`${VOXT_RESAMPLE_RATIO_ALT.toFixed(5)} ${t('is not whole: output between inputs', '不是整数：输出落在输入之间')}`);
   const vadPanels = $derived([0, 1].map((pi) => {
     const x = phone ? 15 : 40 + pi * 340;
     const y = phone ? 94 + pi * 170 : 92;
@@ -367,6 +368,7 @@
       <text x={W / 2} y={phone ? 20 : 30} text-anchor="middle" class="title">{phone ? t('NEW NUMBERS AT 16,000 A SECOND', '每秒 16,000 个新数') : t('RESAMPLED: NEW NUMBERS AT 16,000 A SECOND', '重采样：每秒 16,000 个新数')}</text>
       <text x={W / 2} y={phone ? 38 : 53} text-anchor="middle" class="definition">{phone ? t('resample = new numbers at new times', '重采样 = 在新的时间上算新数') : t('resample = put output numbers at their own times, using the mic numbers near them', '重采样 = 在输出自己的时间上，用附近的麦克风数算新数')}</text>
       <text x={phone ? W / 2 : 40} y={phone ? 56 : 84} text-anchor={phone ? 'middle' : 'start'} class="label">{phone ? t('NEW EXAMPLE · 44,100 A SECOND', '新例子 · 每秒 44,100 个') : t('NEW EXAMPLE · A 44,100-A-SECOND MIC', '新例子 · 每秒 44,100 个的麦克风')}</text>
+      <text x={phone ? W / 2 : 40} y={phone ? 84 : 102} text-anchor={phone ? 'middle' : 'start'} class="detail">{t('44,100 in → 16,000 out', '44,100 进 → 16,000 出')}</text>
       {#if phone}
       <circle cx="30" cy="66" r="3.5" fill="var(--accent)" />
       <text x="38" y="70" class="detail">{t('mic number', '麦克风数')}</text>
@@ -393,16 +395,15 @@
         <line x1={resampleOut1.x} y1={resampleOut1.y} x2={resampleOut1.x} y2={phone ? 140 : 210} stroke="var(--gen)" stroke-dasharray="3 4" opacity="0.7" />
         <path d={`M${resamplePoints[0].x},${resamplePoints[0].y - 6} L${resamplePoints[0].x + 6},${resamplePoints[0].y} L${resamplePoints[0].x},${resamplePoints[0].y + 6} L${resamplePoints[0].x - 6},${resamplePoints[0].y} z`} fill="var(--gen)" />
         <path d={`M${resampleOut1.x},${resampleOut1.y - 6} L${resampleOut1.x + 6},${resampleOut1.y} L${resampleOut1.x},${resampleOut1.y + 6} L${resampleOut1.x - 6},${resampleOut1.y} z`} fill="var(--gen)" />
-        <text x={phone ? 30 : 80} y={phone ? 158 : 232} text-anchor="middle" class="detail">{t('output 0', '输出 0')}</text>
-        <text x={resampleOut1.x} y={phone ? 158 : 232} text-anchor="middle" class="detail">{t('output 1', '输出 1')}</text>
+        <text x={phone ? 18 : 80} y={phone ? 158 : 232} text-anchor={phone ? 'start' : 'middle'} class="detail amber">{t(`output 0 = ${resamplePoints[0].v.toFixed(2)}`, `输出 0 = ${resamplePoints[0].v.toFixed(2)}`)}</text>
+        <text x={resampleOut1.x} y={phone ? 158 : 232} text-anchor="middle" class="detail amber">{t(`output 1 ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`, `输出 1 ≈ ${VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}`)}</text>
       </g>
       {/if}
       {#if phase >= 3}
       <g in:fade={{ duration: 250 }}>
         <line x1={resamplePoints[VOXT_DEMO_RESAMPLE_LOWER_INDEX].x} y1={resamplePoints[VOXT_DEMO_RESAMPLE_LOWER_INDEX].y} x2={resamplePoints[VOXT_DEMO_RESAMPLE_LOWER_INDEX + 1].x} y2={resamplePoints[VOXT_DEMO_RESAMPLE_LOWER_INDEX + 1].y} stroke="var(--accent)" stroke-width="4" opacity="0.7" />
-        <text x={resamplePoints[VOXT_DEMO_RESAMPLE_LOWER_INDEX].x} y={resamplePoints[VOXT_DEMO_RESAMPLE_LOWER_INDEX].y - 12} text-anchor="middle" class="detail" style="fill: var(--accent)">{VOXT_DEMO_RESAMPLE_INPUT[VOXT_DEMO_RESAMPLE_LOWER_INDEX].toFixed(2)}</text>
-        <text x={resamplePoints[VOXT_DEMO_RESAMPLE_LOWER_INDEX + 1].x} y={resamplePoints[VOXT_DEMO_RESAMPLE_LOWER_INDEX + 1].y - 12} text-anchor="middle" class="detail" style="fill: var(--accent)">{VOXT_DEMO_RESAMPLE_INPUT[VOXT_DEMO_RESAMPLE_LOWER_INDEX + 1].toFixed(2)}</text>
-        <text x={resampleOut1.x} y={resampleOut1.y + 22} text-anchor="middle" class="detail amber">{VOXT_DEMO_RESAMPLE_OUTPUT.toFixed(2)}</text>
+        <text x={resamplePoints[VOXT_DEMO_RESAMPLE_LOWER_INDEX].x} y={resamplePoints[VOXT_DEMO_RESAMPLE_LOWER_INDEX].y - 12} text-anchor={phone ? 'end' : 'middle'} class="detail" style="fill: var(--accent)">{t(`input ${VOXT_DEMO_RESAMPLE_INPUT[VOXT_DEMO_RESAMPLE_LOWER_INDEX].toFixed(2)}`, `输入 ${VOXT_DEMO_RESAMPLE_INPUT[VOXT_DEMO_RESAMPLE_LOWER_INDEX].toFixed(2)}`)}</text>
+        <text x={resamplePoints[VOXT_DEMO_RESAMPLE_LOWER_INDEX + 1].x} y={resamplePoints[VOXT_DEMO_RESAMPLE_LOWER_INDEX + 1].y - 12} text-anchor={phone ? 'start' : 'middle'} class="detail" style="fill: var(--accent)">{t(`input ${VOXT_DEMO_RESAMPLE_INPUT[VOXT_DEMO_RESAMPLE_LOWER_INDEX + 1].toFixed(2)}`, `输入 ${VOXT_DEMO_RESAMPLE_INPUT[VOXT_DEMO_RESAMPLE_LOWER_INDEX + 1].toFixed(2)}`)}</text>
       </g>
       {/if}
       {#if phase >= 3}
@@ -411,16 +412,18 @@
         <text x={W / 2} y={phone ? 192 : 268} text-anchor="middle" class="formula">{resampleFractionText}</text>
         <text x={W / 2} y={phone ? 208 : 286} text-anchor="middle" class="formula">{resampleLowWeightText}</text>
         <text x={W / 2} y={phone ? 226 : 310} text-anchor="middle" class="formula">{phone ? resampleBlendPhone : resampleBlendDesktop}</text>
-        <text x={W / 2} y={phone ? 244 : 332} text-anchor="middle" class="cut">{resampleWholeText}</text>
+        <text x={W / 2} y={phone ? 242 : 332} text-anchor="middle" class="formula">{resampleProductText}</text>
+        <text x={W / 2} y={phone ? 258 : 354} text-anchor="middle" class="cut">{resampleWholeText}</text>
       </g>
       {/if}
       {#if phase >= 4}
       <g in:fade={{ duration: 250 }}>
         {#if phone}
-        <text x={W / 2} y="262" text-anchor="middle" class="detail">{t(`${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR} is also a spacing`, `${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR} 也是间隔`)}</text>
+        <text x={W / 2} y="276" text-anchor="middle" class="detail">{t(`${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}`, `${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}`)}</text>
+        <text x={W / 2} y="292" text-anchor="middle" class="detail">{t('output lands on every third input', '输出落在每第三个输入上')}</text>
         {:else}
-        <text x="40" y="382" class="label">{t('A 48,000-A-SECOND MIC', '每秒 48,000 个的麦克风')}</text>
-        <text x="40" y="404" class="detail">{t(`${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}: a whole spacing, still computed at each output time`, `${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}：整数间隔，仍然在每个输出时间上算`)}</text>
+        <text x="40" y="390" class="label">{t('A 48,000-A-SECOND MIC', '每秒 48,000 个的麦克风')}</text>
+        <text x="40" y="412" class="detail">{t(`${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}: output times land on every third input`, `${VOXT_DEVICE_SAMPLE_RATE.toLocaleString('en-US')} ÷ ${VOXT_CAPTURE_SAMPLE_RATE.toLocaleString('en-US')} = ${VOXT_RESAMPLE_DIVISOR}：输出落在每第三个输入上`)}</text>
         {/if}
       </g>
       {/if}

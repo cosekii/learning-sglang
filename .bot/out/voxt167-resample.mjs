@@ -34,8 +34,9 @@ const STATE = `(async () => {
   const visible = rects.filter(r => r.s !== 'loops' && r.s !== '循环');
   const cap = document.querySelector('.caption')?.getBoundingClientRect();
   const ctl = document.querySelector('.controls')?.getBoundingClientRect();
-  const textX = (s) => { const t = ts.find(t => norm(t.textContent) === s); return t ? t.getBoundingClientRect().x + t.getBoundingClientRect().width / 2 : null; };
-  const fillOf = (s) => { const t = ts.find(t => norm(t.textContent) === s); return t ? getComputedStyle(t).fill : null; };
+  const label = (re) => ts.find(t => re.test(norm(t.textContent)));
+  const textX = (re) => { const t = label(re); return t ? t.getBoundingClientRect().x + t.getBoundingClientRect().width / 2 : null; };
+  const fillOf = (re) => { const t = label(re); return t ? getComputedStyle(t).fill : null; };
   return {
     hydrated: fig.dataset.hydrated,
     counter: norm(document.querySelector('.counter')?.textContent),
@@ -44,8 +45,8 @@ const STATE = `(async () => {
     outDiamonds: fig.querySelectorAll('[data-resample-out] path').length,
     outPaths: [...fig.querySelectorAll('[data-resample-out] path')].map(p => p.getAttribute('d')),
     formula: !!fig.querySelector('[data-resample-formula]'),
-    x20: textX('0.20'), x35: textX('0.35'), x40: textX('0.40'),
-    fill20: fillOf('0.20'), fill35: fillOf('0.35'), fill40: fillOf('0.40'),
+    x20: textX(/^(input|输入) 0\.20$/i), x35: textX(/^(output|输出) 1 ≈ 0\.35$/i), x40: textX(/^(input|输入) 0\.40$/i),
+    fill20: fillOf(/^(input|输入) 0\.20$/i), fill35: fillOf(/^(output|输出) 1 ≈ 0\.35$/i), fill40: fillOf(/^(input|输入) 0\.40$/i),
     captionTop: cap ? Math.round(cap.y) : null, controlsBottom: ctl ? Math.round(ctl.bottom) : null,
     minFs: Math.round(Math.min(...visible.map(r => r.fs)) * 100) / 100,
     outside, overlaps, texts: texts(),
@@ -74,13 +75,19 @@ const contentFails = (d, phone, lang) => {
   const has = (s) => d.texts.some(t => t.includes(s));
   if (!d.formula) f.push('formula group missing');
   if (!has('44,100 ÷ 16,000 = 2.75625')) f.push('44,100 ÷ 16,000 = 2.75625 missing');
-  if (!has('2.75625 − 2 = 0.75625')) f.push('2.75625 − 2 = 0.75625 missing');
+  if (!has('2.75625 − 2') || !has('= 0.75625')) f.push('2.75625 − 2 = 0.75625 missing');
   if (!has('1 − 0.75625 = 0.24375')) f.push('1 − 0.75625 = 0.24375 missing');
-  if (!has('0.35')) f.push('0.35 missing');
-  if (!has('0.20') || !has('0.40')) f.push('neighbour values missing');
+  if (!has('0.04875 + 0.30250 = 0.35125')) f.push('product sum missing');
+  if (lang === 'en' && !has('every third input')) f.push('48,000 consequence missing');
+  if (lang === 'zh' && !has('输出落在每第三个输入上')) f.push('48,000 consequence missing');
+  if (!has('output 0 = 0.10') && !has('输出 0 = 0.10')) f.push('output 0 label missing');
+  if (!has('output 1 ≈ 0.35') && !has('输出 1 ≈ 0.35')) f.push('output 1 label missing');
+  if (!has('input 0.20') && !has('输入 0.20')) f.push('input 0.20 label missing');
+  if (!has('input 0.40') && !has('输入 0.40')) f.push('input 0.40 label missing');
   if (!has('48,000 ÷ 16,000 = 3')) f.push('48,000 ÷ 16,000 = 3 missing');
   if (lang === 'en' && !has('NEW EXAMPLE')) f.push('new-example label missing');
   if (lang === 'zh' && !has('新例子')) f.push('new-example label missing');
+  if (!has('44,100 in → 16,000 out') && !has('44,100 进 → 16,000 出')) f.push('direction line missing');
   if (phone ? !has('0.244 × 0.20 + 0.756 × 0.40 ≈ 0.35') : !has('0.24375 × 0.20 + 0.75625 × 0.40 ≈ 0.35')) f.push('blend formula missing');
   if (!(d.x20 < d.x35 && d.x35 < d.x40)) f.push(`output not between neighbours: ${d.x20} < ${d.x35} < ${d.x40}`);
   if (d.outPaths.length !== 2 || !d.outPaths.every(diamond)) f.push(`output markers are not four-vertex diamonds: ${JSON.stringify(d.outPaths)}`);
@@ -125,8 +132,8 @@ for (const c of cases) for (const entry of ['direct', 'previous']) {
   if (process.env.NEGATIVE === '1' && tag === 'zh-390-direct') {
     const caught = await tab.evaluate(`(() => {
       const fig = document.querySelector('figure.viz');
-      const t = [...fig.querySelectorAll('svg text')].find(t => t.textContent.trim() === '0.35');
-      if (!t) return 'no 0.35 text';
+      const t = [...fig.querySelectorAll('svg text')].find(t => /^(output|输出) 1 ≈ 0\.35$/i.test(t.textContent.trim()));
+      if (!t) return 'no output 1 label';
       t.textContent = '0.20';
       const p = fig.querySelector('[data-resample-out] path');
       if (p) p.setAttribute('d', 'M0,0 l6,0 l-6,6 l-6,-6 z');
