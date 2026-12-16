@@ -55,3 +55,12 @@
 - 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；本章 transcript 双跑同 SHA `0eb49d074ea257bfadb6178fa11e8ac9c7a7b54aae98a8ab9e5cf8097acdf836`。
 - 独立审计 **16 entries、24 stage＋8 deep states、failures=[]**，direct／previous 终相一致，最低可见 SVG 字约 **11 CSS px**；中文 390 px 与英文桌面代表终相已目检。报告 `negativeControlDetected=false`，本轮未把负控执行记为通过。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0250-review/fixed-review.md`、`omni/readiness-s9/report.json`。
+
+## 2026-12-16 协调固定复审 `dcc016a1` · Step 1 手机几何纠正
+
+**Step 1 与 Ch.3 Step 9→Step 1→Step 2 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。** 内容机制与 `21828acb` 的前次 scoped GO 一致；本次用更完整的 controls-bottom 探针纠正其「0 最终显示洞」结论，不重开已关闭的 Omni-153，新增共享手机几何 finding Omni-167。不扩其他步、后续提交或全章。
+
+- R1：S#8 的请求 A 沿用 thinker:0；image_encoder 和 preprocessing 各交来一份完整结果后，才 one-shot 交给 scheduler，这不等于开始 prefill。与 Ch.3 Step 9 的 `S#8 · A → thinker:0` 身份接缝闭合。
+- `dcc016a1..21828acb` 不改 Step 1 机制；本章 transcript 变化来自 Step 9 标签。固定版本章 transcript 双跑同 SHA `7a10637d00338087a28cfa5ac2d706d5b19f448fc1a65f1140ebcb560fe15a05`，目标 build／readability／deep／zh／英中三宽 mobile 通过。
+- 专用探针 **4 entries、12 states、6 个手机失败行**：英文 390 px controls 底边 **978.46875**，中文 390 px 为 **885.21875**，均超过 844 px；桌面和深入讲解内容一致。前次只记录代表图 caption 可见，未记录 controls 底边，故不能据此保留显示 GO。
+- Ch.4 Step 10 与 Ch.4→Ch.5 接缝的越界回归均通过，不计入本步 verdict。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1920-review/omni04-step1/report.json`、`omni03-04-seam-final/report.json`。

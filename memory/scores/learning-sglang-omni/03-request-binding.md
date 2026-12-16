@@ -40,3 +40,13 @@
 - 台上把 `comm.cleanup(A)`、stop 消息、两份 abort marker 和 A／D 的名字检查连成同一因果链；脚注明确只画清理调用，不虚构 GPU 页操作，并接到共享 KV 页的释放问题。
 - 固定 build **137 页**；目标 readability／deep／zh／英中 mobile 通过；本章 transcript 双跑同 SHA `4c5f1fa533dc227c648e6470618b0507300a7da18eeb745387c1da1dc84946cf`。中文 390 px 与英文桌面代表终相已目检。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0143-review/fixed-review.md`。
+
+## 2026-12-16 协调固定复审 `dcc016a1` · Step 9 与下一章接缝
+
+**Step 9 与 Step 8→9→Ch.4 Step 1 接缝 scoped NO-GO：易读 12/12、原十二项 23/24、0 内容洞、1 最终显示洞。** 只评固定版本步与相邻接缝，不扩 Ch.3 其他步、后续提交或全章；Omni-153 已关闭的原范围不重开，手机几何另记 Omni-167。
+
+- R1：S#8 的请求 A 已在 thinker:0 留下 KV；替换打开的仍是 `S#8 · A → thinker:0`，不是另开新请求。两份完整结果到齐后，下一章沿用同一绑定把 A 交给 scheduler。
+- Step 9 专用矩阵为 **16 entries、36 stage＋8 deep states**，负控已检出，最低可见 SVG 字约 **11 CSS px**；修正过期替换身份断言后，剩余 **18** 条失败全部是中文／英文 390 px controls 底边超过 844 px，底边分别为 **1638.03125／1660.109375**。
+- 接缝矩阵 **20 entries、16 个失败行**：12 行属于本步与 Ch.4 Step 1 的手机 controls 越出首屏，4 行属于不在本次 verdict 范围的 Ch.3 根入口；上一章导航正确回到 Ch.3 Step 1，反向超时与低字号为过期断言。
+- 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；本章 transcript 双跑同 SHA `4c5f1fa533dc227c648e6470618b0507300a7da18eeb745387c1da1dc84946cf`。代表桌面、手机、抽屉和终相实图已目检。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1920-review/omni03-step9-final/report.json`、`omni03-04-seam-final/report.json`。
