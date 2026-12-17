@@ -1,3 +1,26 @@
+## lane k2 · 2026-12-17 · ML-231：Ch.39 Step 3 的 tokenizer 入口与信任边界
+
+- **起点与范围**：HEAD＝`99312472f3`，工作树干净。ML-230 经主人复审无需返工，按 direction 接 **ML-231**。只改 Ch.39 Step 3 及 Steps 2→3→4 接缝、双语 deep／MDX、规划来源、生成 transcript、定向审计、评分卡和本报告；不改 ML-230、ML-229、ML-232、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **真实入口与对象**：Step 3 新增准备相位，展示 `run_benchmark → get_tokenizer → AutoTokenizer.from_pretrained → tokenizer`，再进入 X/A 的 `tokenizer.encode(prompt)`。deep 补充 `tokenizer_id` 的 `--tokenizer → /model_info → args.model` 回退链，并把请求 `model_id` 与 tokenizer 分开；这条路径不在客户端加载模型权重。
+- **信任与失败**：SGLang 写死 `trust_remote_code=True`，Transformers 5.19.0 默认 `False`，所以本 benchmark 不需要额外 trust CLI flag。自定义 tokenizer/config 代码可能在 benchmark 客户端执行，不来自 ShareGPT JSON。未捕获的加载错误会阻止数据集构造和生成请求，但此前的 readiness／model-info HTTP 调用可能已经发生。构造例不证明某个仓库需要 remote code。
+- **记录与终相**：真实 random 调用 `tokenizer.encode`，教程 ID `[10,20,30]` 仍是构造值。3 个 ID 重复为 9 个，保留前 8 个，申请输出仍是 4，不是原 assistant 的 50。`--tokenize-prompt` 保留 `input_ids`，默认解码为 `text`；两种模式都会加载 tokenizer。手机末相用完整摘要保留准备、信任、失败、重复、截断、输出与 X/A→Y 接缝，reduced-motion 不再丢准备信息。
+- **来源核对**：直接读取 pinned `serving.py`、`benchmark/utils.py`、`datasets/random.py` 和 Transformers 5.19.0 的 `tokenization_auto.py`。核实了 `2180-2201` 的选择与加载顺序、`67-85` 的 hardcoded trust、`720-723` 的默认及本地执行警告、`95-131` 的 encode／decode 分支，以及 `2089-2092` 的精确 backend 限制。
+- **独立 reviewer**：首轮 NO-GO 指出 reduced-motion 丢失准备信息、手机调用链绕开 `get_tokenizer`、默认文本分支缺失；跟进又指出早期标题把 tokenizer 放到 helper 前。逐项修正并补强 phase 0／终相顺序与内容断言后，同一 reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml231-final/report.json` 为 **24 entries／44 stage states、8 deep states、`failures=[]`**，覆盖英中桌面与 360／390／430 px、direct／previous／reduced、全部五相、Step 4 接缝和双语三宽抽屉。逐相检查入口顺序、加载对象、trust、CLI、客户端代码、失败、默认文本、重复截断、接缝、卡片包含、字号和手机纵向预算。最低可见字 **10.760417 CSS px**，controls 最大底边 **830.546875 < 844**；KaTeX error、deep overflow 均为 0。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `c14affb54c009831b59c006adf20afeb1f563778241ef08071a007afd898b065`、6 steps、0 flags；全章 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=23000` zh-check **all clear**；本章英文 mobile 和 Step 3 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/ml231-final/s3-zh-390-reduced-p4.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 tokenizer／SGLang／服务器／GPU、辅助技术和全站回归未运行。检查使用本树 **4533** dev server，轮末关闭。`node_modules` 已在上一轮改为本目录本地安装，package 文件未变。
+- **修复与剩余**：ML-231 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。未处理 P2。下一单元先重读 direction／review，候选 **ML-233**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 3 | SGLang 先准备把文字变成 ID 的工具，三个构造 ID 重复成九个，再去掉第九个，申请输出仍是 4。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.39 Step 3 的 ML-231 作者返工，讲清 tokenizer 入口、加载对象、trust 边界、失败分支和两种请求表示。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+最终 24 entries／44 states＋8 deep 全过，build、transcript 双跑同 SHA、readability、deep-check、zh-check、mobile 全过。
+截图 `.bot/out/ml231-final/s3-zh-390-reduced-p4.png`；PNG 目检和真实儿童冷读未跑，真实 tokenizer／SGLang／GPU 也未运行。
+本地页 `http://localhost:4533/learning-sglang/ml-sys/ch/39-benchmark-inputs/?step=3`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-17 · ML-230：Ch.39 Steps 1／4 的原始行映射与覆盖身份
 
 - **起点与范围**：HEAD＝`74909128cd`，工作树干净。ML-229 与 ML-232 已完成并留审，按 direction 接 **ML-230**。只改 Ch.39 Step 1、Step 4 及 Step 1→2、Step 3→4→5 接缝、共享数字、双语 deep／MDX、规划来源、生成 transcript、定向审计、评分卡和本报告；不改 ML-228 已关闭结果、ML-229、ML-232、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

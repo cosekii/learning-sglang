@@ -79,22 +79,34 @@ $$\mathrm{low}=\max(\operatorname{int}(\mathrm{full}\times r),1),\qquad \ell\sim
 
 ## 第 3 步 · 先重复，再截断 prompt
 
-> **一句话：** `random` 数据集重复 user prompt 的 ID，再按抽到的输入长度切片。
+> **一句话：** SGLang 先按自己的信任选择加载 tokenizer，`random` 再重复 prompt ID，并按抽到的长度切片。
 
 ### 图上是什么
 
-- 构造的洗牌记录属于 X/A，包含 user 文本 `add 2 and 3`，用符号 ID `[10,20,30]` 表示。这些不是实际 tokenizer ID。
-- X/A 需要 8 个输入 token。重复次数是 `ceil(8 / 3) = 3`，因此得到 9 个 ID。
-- 前 8 个 ID 保持蓝色。第 9 个变成灰色虚线格，表示截断把它去掉。
+- 准备相位倒回第 2 步随机抽长度之前。`run_benchmark` 调用 `get_tokenizer`，后者调用 `AutoTokenizer.from_pretrained`，返回 tokenizer 对象，不是模型权重。
+- SGLang 传入 `trust_remote_code=True`，Transformers 文档中的默认值是 `False`。SGLang 已经选择允许，所以 benchmark 不需要另一个 trust CLI flag。所选仓库的自定义 tokenizer 或 config 代码可能在 benchmark 客户端执行，不来自 ShareGPT JSON。
+- 未捕获的 tokenizer 加载错误会在构造数据集和发送生成请求前停止，不会退到本例的构造 ID。
+- 随后记录相位展示 X/A。真实 `random` 对第一段 user prompt 调用 `tokenizer.encode`。本教程把结果换成 `add 2 and 3` 的构造 ID `[10,20,30]`，没有运行 tokenizer。
+- X/A 需要 8 个输入 token。重复次数是 `ceil(8 / 3) = 3`，得到 9 个 ID。前 8 个保持蓝色，第 9 个变成灰色虚线格。
 - X/A 的申请输出仍是第 2 步独立抽取的 4。原 assistant 记录的 50 个 token 不会替换这个值。
-- 接缝标明 X/A 的 prompt 长度是 8、申请输出是 4，再标明第 5 步改用另一组 Y 行：prompt 长度 16、申请输出 8。
+- 接缝保留 X/A 的 `8 + 4`，再接第 5 步另一组 Y 行的 `16 + 8`。`--tokenize-prompt` 为 `input_ids` 保留 ID；默认 random 模式解码为 `text`。两种模式都会加载 tokenizer。
 
 ### 公式
+
+$$
+\begin{aligned}
+&\operatorname{AutoTokenizer.from\_pretrained}(\\
+&\quad \mathrm{tokenizer\_id},\ \mathrm{trust\_remote\_code}=\mathrm{True})\\
+&\qquad \rightarrow \mathrm{tokenizer}
+\end{aligned}
+$$
 
 $$r=\left\lceil\frac{p}{|u|}\right\rceil,\qquad q=(u\times r)[0:p]$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
+| $\mathrm{tokenizer\_id}$ | 为 tokenizer 选择的仓库或本地路径 | 固定版回退链中的 `--tokenizer`、`/model_info`、`args.model` |
+| $\mathrm{tokenizer}$ | `random` 使用的 tokenizer 对象 | `benchmark/utils.py` 的 `get_tokenizer` |
 | $u$ | 第一段 user prompt 的 token ID | 记录卡上构造的 `[10,20,30]` |
 | $p$ | 抽到的输入长度 | 第 2 步中 A 的 8 |
 | $r$ | 重复次数 | $\lceil8/3\rceil=3$ |
@@ -104,15 +116,23 @@ $$r=\left\lceil\frac{p}{|u|}\right\rceil,\qquad q=(u\times r)[0:p]$$
 
 - $[10,20,30]\times3=[10,20,30,10,20,30,10,20,30]$。
 - $q=[10,20,30,10,20,30,10,20]$，所以 $p=8$。
-- 输出字段仍是 $o=4$，不是原 assistant 的 50。
+- 输出字段仍是 $o=4$，不是原 assistant 的 50。trust 选择是布尔值，不是 token 数量。
 
 ### 实现边界
 
-固定版 `datasets/common.py:112-126` 保留前两轮。`datasets/random.py:95-131` 洗牌记录、读取 `data[0]`、重复或截断 prompt ID，再创建 `DatasetRow`。`serving.py:2089-2092,2743-2747` 把 `--tokenize-prompt` 限定到原生 `sglang` 后端。`random-ids` 走另一条分支，不在本步范围内。第 4 步的独立 ShareGPT 覆盖在过滤前改变申请 `o`，不会产生第 5 步 Y 的实际输出或延迟。
+固定版 `serving.py:2180` 设置请求的 `model_id = args.served_model_name or args.model`。tokenizer 选择是另一条链：`2181-2193` 依次使用 `--tokenizer`、`/model_info` 的 `tokenizer_path` 或 `model_path`、`args.model`。因此 `--served-model-name` 不直接覆盖 tokenizer。`2195-2201` 在 `get_dataset` 前加载 tokenizer，`2220-2246` 才启动 benchmark 请求。此前的 readiness 和 model-info HTTP 调用可能已经发生，所以失败边界是不构造数据集、不发送生成请求，不是没有网络活动。
+
+`benchmark/utils.py:67-85` 处理普通 model/repository-ID 路径，返回 `AutoTokenizer.from_pretrained(tokenizer_id, trust_remote_code=True)`。具体类由所选配置决定；`datasets/random.py:43-64` 接受 `PreTrainedTokenizerBase`。这条路径不在 benchmark 客户端加载模型权重。特殊 `.json`、`.model`、`.gguf` 文件和 `--rust-client` 走其他分支，不在本例范围内。
+
+固定依赖是 Transformers 5.19.0（`python/pyproject.toml:102`）。其 `models/auto/tokenization_auto.py:720-723` 写明 `trust_remote_code=False`，并警告 `True` 会在本地执行所信任的 Hub 代码。`805-811,897-949` 展示 config 加载和动态 tokenizer 选择。SGLang 显式传入 `True`，因此不经过 remote-code 拒绝或询问分支。内部仍可能发生类选择回退，所以台上写**未捕获**的加载错误会停止 benchmark，而不是每个内部 config 错误都必然终止。普通 `get_tokenizer` 调用外没有 SGLang `try/except`。
+
+`datasets/common.py:112-126` 保留前两条消息。`datasets/random.py:95-131` 洗牌记录、读取 `data[0]`、调用 `tokenizer.encode`、重复或截断 ID，再创建 `DatasetRow`。`123-131` 默认把 ID 解码为文本，使用 `--tokenize-prompt` 时保留 ID。`serving.py:2089-2092,2743-2747` 把该 flag 限定到精确的 `--backend sglang`；它控制请求表示，不控制 tokenizer 加载或信任。`random-ids` 是另一条分支，不在本步范围内。
+
+这份构造图不证明某个具体仓库需要 remote code，只展示 SGLang 写死的信任决定及其边界。第 4 步独立的 ShareGPT 路径拒绝 `--tokenize-prompt`；其输出覆盖在过滤前改变申请 `o`，不会产生第 5 步 Y 的实际输出或延迟。
 
 ### 接下来
 
-`random` 用记录构造 prompt ID。下一步改用 `sharegpt`，看统一输出长度为什么会改变通过过滤的记录。
+`random` 在 tokenizer 准备后用记录构造 prompt ID。下一步改用 `sharegpt`，看统一输出长度为什么会改变通过过滤的记录。
 
 ## 第 4 步 · 一个覆盖值改变入选样本
 

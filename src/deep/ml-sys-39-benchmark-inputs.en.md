@@ -79,22 +79,34 @@ The length fields do not say which token IDs fill the prompt. The next step repe
 
 ## Step 3 · Repeat, then truncate the prompt
 
-> **In one line:** The `random` dataset repeats a user prompt's IDs and slices the result to the sampled input length.
+> **In one line:** SGLang loads a tokenizer with its own trust choice, then `random` repeats and slices the prompt IDs to the sampled length.
 
 ### On the stage
 
-- The constructed shuffled record belongs to X/A. It has user text `add 2 and 3`, represented by symbolic IDs `[10,20,30]`. These are not real tokenizer IDs.
-- X/A needs 8 input tokens. The repeat count is `ceil(8 / 3) = 3`, producing nine IDs.
-- The first eight IDs remain blue. The ninth becomes a dashed grey cell to show that truncation removes it.
+- The setup phase rewinds before Step 2's random draws. `run_benchmark` calls `get_tokenizer`, which calls `AutoTokenizer.from_pretrained` and returns a tokenizer object, not model weights.
+- SGLang passes `trust_remote_code=True`. Transformers documents `False` as its default. The benchmark needs no additional trust CLI flag because SGLang has already opted in. Custom tokenizer or config code from the selected repository may execute inside the benchmark client. It does not come from the ShareGPT JSON.
+- An uncaught tokenizer-load error stops before dataset construction and benchmark generation requests. It does not fall back to this example's constructed IDs.
+- The record phase then shows X/A. Real `random` calls `tokenizer.encode` on the first user prompt. This tutorial replaces that result with constructed IDs `[10,20,30]` for `add 2 and 3`; no tokenizer ran.
+- X/A needs 8 input tokens. The repeat count is `ceil(8 / 3) = 3`, producing nine IDs. The first eight remain blue, and the ninth becomes a dashed grey cell.
 - X/A's requested output stays 4, the independent draw from Step 2. The original assistant record's 50 tokens do not replace it.
-- The closing seam names X/A with prompt length 8 and requested output 4, then Step 5's different Y rows with prompt length 16 and requested output 8.
+- The closing seam keeps X/A at `8 + 4`, then Step 5's different Y rows at `16 + 8`. `--tokenize-prompt` keeps IDs for `input_ids`; default random mode decodes text for `text`. Tokenizer loading happens in both modes.
 
 ### Formula
+
+$$
+\begin{aligned}
+&\operatorname{AutoTokenizer.from\_pretrained}(\\
+&\quad \mathrm{tokenizer\_id},\ \mathrm{trust\_remote\_code}=\mathrm{True})\\
+&\qquad \rightarrow \mathrm{tokenizer}
+\end{aligned}
+$$
 
 $$r=\left\lceil\frac{p}{|u|}\right\rceil,\qquad q=(u\times r)[0:p]$$
 
 | Symbol | What it means | From where |
 |---|---|---|
+| $\mathrm{tokenizer\_id}$ | Repository or local path selected for the tokenizer | `--tokenizer`, then `/model_info`, then `args.model` in the pinned fallback chain |
+| $\mathrm{tokenizer}$ | The loaded tokenizer object used by `random` | `get_tokenizer` in `benchmark/utils.py` |
 | $u$ | The first user prompt's token IDs | Constructed `[10,20,30]` on the record card |
 | $p$ | The sampled input length | 8 for A in Step 2 |
 | $r$ | Repeat count | $\lceil8/3\rceil=3$ |
@@ -104,15 +116,23 @@ $$r=\left\lceil\frac{p}{|u|}\right\rceil,\qquad q=(u\times r)[0:p]$$
 
 - $[10,20,30]\times3=[10,20,30,10,20,30,10,20,30]$.
 - $q=[10,20,30,10,20,30,10,20]$, so $p=8$.
-- The output field remains $o=4$, not the original assistant's 50.
+- The output field remains $o=4$, not the original assistant's 50. The trust choice is a boolean, not a token count.
 
 ### Implementation boundary
 
-Pinned `datasets/common.py:112-126` retains the first two turns. `datasets/random.py:95-131` shuffles records, takes `data[0]`, repeats or truncates the prompt IDs and creates `DatasetRow`. `serving.py:2089-2092,2743-2747` restricts `--tokenize-prompt` to the native `sglang` backend. `random-ids` follows a different branch and is not covered. Step 4's separate ShareGPT override changes requested `o` before filtering. It does not create Y's reported output or latency in Step 5.
+Pinned `serving.py:2180` sets request `model_id = args.served_model_name or args.model`. Tokenizer selection is separate at `2181-2193`: `--tokenizer`, then `/model_info`'s `tokenizer_path` or `model_path`, then `args.model`. `--served-model-name` therefore does not directly override the tokenizer. `2195-2201` loads the tokenizer before `get_dataset`; `2220-2246` starts benchmark requests later. Earlier readiness and model-info HTTP calls may already have happened, so the failure boundary is no dataset construction and no generation requests, not no network activity.
+
+`benchmark/utils.py:67-85` handles the normal model/repository-ID path and returns `AutoTokenizer.from_pretrained(tokenizer_id, trust_remote_code=True)`. Its concrete class depends on the selected configuration; `datasets/random.py:43-64` accepts `PreTrainedTokenizerBase`. This path does not load model weights in the benchmark client. Special `.json`, `.model` and `.gguf` files and `--rust-client` use different branches and are outside this example.
+
+The pinned dependency is Transformers 5.19.0 (`python/pyproject.toml:102`). Its `models/auto/tokenization_auto.py:720-723` documents `trust_remote_code=False` and warns that `True` executes trusted Hub code locally. `805-811,897-949` shows config loading and dynamic tokenizer selection. SGLang's explicit `True` skips the remote-code denial or prompt path. Internal class-selection fallbacks can still occur, so the stage says an **uncaught** load error stops the benchmark, not that every internal config error is fatal. No SGLang `try/except` wraps this normal `get_tokenizer` call.
+
+`datasets/common.py:112-126` retains the first two entries. `datasets/random.py:95-131` shuffles records, takes `data[0]`, calls `tokenizer.encode`, repeats or truncates the IDs and creates `DatasetRow`. `123-131` decodes those IDs by default and retains them with `--tokenize-prompt`. `serving.py:2089-2092,2743-2747` restricts that flag to exact `--backend sglang`; it controls request representation, not tokenizer loading or trust. `random-ids` is another branch and is not covered.
+
+This constructed diagram does not prove that a particular repository needs remote code. It demonstrates SGLang's hardcoded trust decision and its boundary. Step 4's separate ShareGPT path rejects `--tokenize-prompt`; its output override changes requested `o` before filtering and does not create Y's reported output or latency in Step 5.
 
 ### Next
 
-Random constructs prompt IDs from a record. The next step switches to `sharegpt`, where output-length overriding can change which records survive filtering.
+Random constructs prompt IDs from a record after tokenizer setup. The next step switches to `sharegpt`, where output-length overriding can change which records survive filtering.
 
 ## Step 4 · One override changes the sample
 

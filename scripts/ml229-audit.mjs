@@ -6,7 +6,7 @@ import { launch, sleep } from './lib/browser.mjs';
 const base = (process.env.BASE || 'http://localhost:4530/learning-sglang').replace(/\/$/, '');
 const out = process.env.OUT || '.bot/out/ml229-audit';
 const steps = (process.env.STEPS || '3,5').split(',').map(Number);
-const finals = { 3: 3, 4: 13, 5: process.env.BASELINE === '1' ? 3 : 4 };
+const finals = { 3: 4, 4: 13, 5: process.env.BASELINE === '1' ? 3 : 4 };
 const failures = [];
 const states = [];
 const deepStates = [];
@@ -38,7 +38,7 @@ const inspect = `(() => {
     const ctm = el.getScreenCTM();
     return { text: el.textContent.trim().replace(/\\s+/g, ' '), size: ctm ? parseFloat(getComputedStyle(el).fontSize) * Math.hypot(ctm.b, ctm.d) : 0 };
   });
-  const uncontained = [...svg.querySelectorAll('[data-repeat-index],[data-output-card],[data-response-config],[data-response-table],[data-response-row],[data-token-account],[data-metric-account]')].flatMap((card) => {
+  const uncontained = [...svg.querySelectorAll('[data-repeat-index],[data-output-card],[data-response-config],[data-response-table],[data-response-row],[data-token-account],[data-metric-account],[data-tokenizer-card]')].flatMap((card) => {
     const bound = card.querySelector('rect')?.getBoundingClientRect();
     if (!bound) return [];
     return [...card.querySelectorAll('text')].filter((el) => opacity(el) >= 0.9).map((el) => {
@@ -111,14 +111,46 @@ function contentProblems(step, phase, lang, state) {
   const text = state.visibleTexts.join(' | ');
   const problems = [];
   const need = (condition, label) => { if (!condition) problems.push(label); };
-  if (step === 3 && phase === finals[step]) {
-    need(text.includes('X/A'), 'Step 3 identifies X/A');
-    need(text.includes('prompt 8') && (text.includes('requested output 4') || text.includes('requested 4') || text.includes('申请输出 4') || text.includes('申请 4')), 'X/A prompt and requested output');
-    need(text.includes('Y') && text.includes('prompt 16') && (text.includes('requested output 8') || text.includes('requested 8') || text.includes('申请输出 8') || text.includes('申请 8')), 'Step 5 Y identity on the Step 3 seam');
-    need(text.includes('original assistant 50') || text.includes('original assistant = 50') || text.includes('原 assistant 50') || text.includes('原 assistant = 50'), 'independent original assistant length');
+  if (step === 3) {
+    if (phase === 0) {
+      need(text.includes('run_benchmark') && text.includes('get_tokenizer'), 'tokenizer entry path');
+      const run = text.indexOf('run_benchmark'), helper = text.indexOf('get_tokenizer'), loader = text.indexOf('AutoTokenizer.from_pretrained');
+      need(run >= 0 && helper > run && loader > helper, 'setup preserves run_benchmark → get_tokenizer → from_pretrained order');
+      need(text.includes('AutoTokenizer.from_pretrained') && text.includes('tokenizer'), 'loaded tokenizer object');
+      need(text.includes('trust_remote_code=True'), 'SGLang trust opt-in');
+      need(text.includes('HF default False') || text.includes('Transformers default False') || text.includes('HF 默认 False') || text.includes('Transformers 默认 False'), 'Transformers default');
+      need(text.includes('no CLI flag') || text.includes('no extra CLI flag') || text.includes('无需 CLI flag') || text.includes('无需额外 CLI flag'), 'no extra trust CLI flag');
+      need(text.includes('client') || text.includes('客户端'), 'client-side trust boundary');
+      need(text.includes('no dataset') || text.includes('不构造数据集'), 'load failure stops before dataset and requests');
+    }
+    if (phase >= 1) {
+      need(text.includes('X/A') && text.includes('tokenizer.encode(prompt)'), 'real encode operation on X/A');
+      need(text.includes('constructed') || text.includes('构造'), 'constructed IDs remain explicit');
+      need(text.includes('trust') && (text.includes('HF default False') || text.includes('Transformers default False') || text.includes('HF 默认 False') || text.includes('Transformers 默认 False')), 'persistent trust boundary');
+    }
+    if (phase >= 2) need(text.includes('9 IDs'), 'repeat produces nine IDs');
+    if (phase >= 3) need(text.includes('8 kept') && text.includes('1 removed'), 'truncate to eight IDs');
+    if (phase === finals[step]) {
+      need(text.includes('X/A'), 'Step 3 identifies X/A');
+      need(text.includes('prompt 8') || text.includes('prompt_len = 8') || text.includes('8 + 4') || text.includes('申请输出 4') || text.includes('申请 4'), 'X/A prompt and requested output');
+      need(text.includes('Y') && (text.includes('prompt 16') || text.includes('16 + 8') || text.includes('申请输出 8') || text.includes('申请 8')), 'Step 5 Y identity on the Step 3 seam');
+      need(text.includes('original assistant 50') || text.includes('original assistant = 50') || text.includes('原 assistant 50') || text.includes('原 assistant = 50') || text.includes('not 50') || text.includes('不是 50'), 'independent original assistant length');
+      need(text.includes('AutoTokenizer.from_pretrained'), 'final state preserves from_pretrained');
+      need(text.includes('not weights') || text.includes('not model weights') || text.includes('不是权重') || text.includes('不是模型权重'), 'final tokenizer object is not model weights');
+      need(text.includes('no CLI flag') || text.includes('no extra CLI flag') || text.includes('无需 CLI flag') || text.includes('无需额外 CLI flag'), 'final state preserves no-extra-flag boundary');
+      need(text.includes('custom code in client') || text.includes('custom tokenizer/config code') || text.includes('自定义代码在客户端') || text.includes('自定义 tokenizer/config 代码'), 'final state preserves client code boundary');
+      need(text.includes('uncaught') || text.includes('未捕获'), 'final state preserves uncaught failure');
+      need(text.includes('generation requests') || text.includes('生成请求'), 'final failure names generation requests');
+      need(text.includes('input_ids') && (text.includes('default: text') || text.includes('default decodes text') || text.includes('默认：text') || text.includes('默认解码为文本')), 'final state preserves ID and default-text request modes');
+      need(text.includes('--tokenize-prompt') && (text.includes('both modes') || text.includes('loading still happens') || text.includes('两种请求模式') || text.includes('仍会加载')), 'request representation is separate from tokenizer loading');
+      if (state.innerWidth < 600) {
+        const run = text.indexOf('run_benchmark'), helper = text.indexOf('get_tokenizer'), loader = text.indexOf('AutoTokenizer.from_pretrained');
+        need(run >= 0 && helper > run && loader > helper, 'phone preserves run_benchmark → get_tokenizer → from_pretrained order');
+      }
+    }
   }
   if (step === 4 && phase === finals[step]) {
-    need(text.includes('NEW SHAREGPT SET') || text.includes('新的 SHAREGPT 记录集'), 'Step 4 starts a separate ShareGPT record set');
+    need(text.includes('CONSTRUCTED SHAREGPT SET') || text.includes('CONSTRUCTED RAW ROWS') || text.includes('构造 SHAREGPT 记录集') || text.includes('构造原始行'), 'Step 4 starts a separate ShareGPT record set');
     need(text.includes('no DatasetRow or replay') || text.includes('不生成 DatasetRow 或 replay') || (text.includes('未检查行不生成请求') && text.includes('没有 replay')), 'unchecked rows have no DatasetRow or replay');
   }
   if (step === 5) {
@@ -162,7 +194,7 @@ async function capture(page, combo, phase) {
   const name = `s${combo.step}-${combo.lang}-${combo.width}-${combo.entry}-p${phase}`;
   check(!state.missing, `${name}: missing viz`);
   if (state.missing) return null;
-  check(state.step === combo.step && state.phase === phase && state.finalPhase === finals[combo.step] && state.counter === `0${combo.step} / 05`, `${name}: wrong identity`);
+  check(state.step === combo.step && state.phase === phase && state.finalPhase === finals[combo.step] && state.counter === `0${combo.step} / 06`, `${name}: wrong identity`);
   check(state.aria === state.caption, `${name}: ARIA/caption mismatch`);
   check(state.minFont >= 10, `${name}: small text ${state.minFont} on ${state.minFontText}`);
   check(!state.overlaps.length && !state.overflow.length && !state.uncontained.length && !state.footerCollisions.length && !state.pageOverflow && !state.captionClipped, `${name}: geometry ${JSON.stringify({ overlaps: state.overlaps, overflow: state.overflow, uncontained: state.uncontained, footerCollisions: state.footerCollisions, pageOverflow: state.pageOverflow, captionClipped: state.captionClipped })}`);
@@ -212,7 +244,13 @@ async function captureDeep(browser, step, lang, width) {
     check(result.stageMinFont >= 10 && !result.stageCaptionClipped, `${name}: open-drawer stage font/caption ${JSON.stringify({ stageMinFont: result.stageMinFont, stageCaptionClipped: result.stageCaptionClipped })}`);
     check(result.heading.includes(lang === 'en' ? `Step ${step}` : `第 ${step} 步`), `${name}: wrong heading ${result.heading}`);
     check(result.katexErrors === 0 && result.bodyOverflow <= 1 && result.pageOverflow <= 1 && result.uncontained === 0, `${name}: deep rendering/overflow`);
-    if (step === 3) check(result.text.includes('X/A') && (result.text.includes('prompt length 16') || result.text.includes('prompt 长度 16')) && (result.text.includes('requested output 8') || result.text.includes('申请输出 8')), `${name}: missing X/A to Y seam`);
+    if (step === 3) {
+      check(result.text.includes('X/A') && (result.text.includes('prompt length 16') || result.text.includes('prompt 长度 16') || result.text.includes('16 + 8')) && (result.text.includes('requested output 8') || result.text.includes('申请输出 8') || result.text.includes('16 + 8')), `${name}: missing X/A to Y seam`);
+      check(result.text.includes('get_tokenizer') && result.text.includes('AutoTokenizer.from_pretrained'), `${name}: missing tokenizer entry and loaded object`);
+      check(result.text.includes('trust_remote_code=True') && result.text.includes('False'), `${name}: missing trust choice and Transformers default`);
+      check(result.text.includes('uncaught') || result.text.includes('未捕获'), `${name}: missing uncaught failure boundary`);
+      check(result.text.includes('2181-2193') && result.text.includes('2220'), `${name}: missing selection and request-order citations`);
+    }
     if (step === 5) {
       for (const value of ['88', '410', '2.000', '44', '1,640', '1,840', '160']) check(result.text.includes(value), `${name}: missing ${value}`);
       check(result.text.includes('1302') && result.text.includes('1689-1698'), `${name}: missing metric and wall-clock citations`);

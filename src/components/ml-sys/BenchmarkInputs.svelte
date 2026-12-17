@@ -53,15 +53,16 @@
     captionZh: `random 重复 [${BENCH_USER_TOKEN_IDS.join(',')}]，再保留 ${BENCH_PROMPT_TARGET_LEN} 个 prompt ID。输出长度仍由第 2 步独立抽取。`,
     title: 'Repeat, then truncate the prompt', titleZh: '先重复，再截断 prompt',
     mobileTitle: 'Three IDs become eight', mobileTitleZh: '3 个 ID 变成 8 个',
-    subtitle: L('prompt text · 2 of 4 in the dataset map', 'prompt 文本 · 数据地图的第 2 项'),
-    footnote: L('constructed IDs · tokenize-prompt sends IDs, not text', '构造 ID · tokenize-prompt 发送 ID，不发送文本'),
-    note: L('Original assistant length does not set output_len.', '原 assistant 长度不会决定 output_len。'),
+    subtitle: L('tokenizer + prompt text · 2 of 4 in the dataset map', 'tokenizer + prompt 文本 · 数据地图的第 2 项'),
+    footnote: L('constructed IDs · --tokenize-prompt keeps IDs; default decodes text', '构造 ID · --tokenize-prompt 保留 ID；默认解码为文本'),
+    note: L('--tokenize-prompt selects input_ids or text; tokenizer loading happens either way.', '--tokenize-prompt 选择 input_ids 或文本；两种情况都会加载 tokenizer。'),
     desktopH: 550, phoneH: 300,
     actions: [
-      L(`One record starts with three constructed user IDs.`, `一条记录以 3 个构造 user ID 开始。`),
+      L('Setup: AutoTokenizer, with trust=True built in.', '准备：AutoTokenizer 内置 trust=True。'),
+      L('Real random encodes; these IDs are constructed.', '真实 random 会分词；这里的 ID 是构造的。'),
       L(`Repeat ⌈${BENCH_PROMPT_TARGET_LEN} ÷ ${BENCH_USER_TOKEN_IDS.length}⌉ = ${BENCH_PROMPT_REPEAT_COUNT} times to reach nine IDs.`, `重复 ⌈${BENCH_PROMPT_TARGET_LEN} ÷ ${BENCH_USER_TOKEN_IDS.length}⌉ = ${BENCH_PROMPT_REPEAT_COUNT} 次，得到 9 个 ID。`),
       L(`Keep only the first ${BENCH_PROMPT_TARGET_LEN}; the ninth ID is removed.`, `只保留前 ${BENCH_PROMPT_TARGET_LEN} 个，第 9 个 ID 被截掉。`),
-      L(`X/A: prompt 8, requested output 4; Step 5: Y = prompt 16, requested output 8.`, `X/A：prompt 8、申请输出 4；第 5 步：Y = prompt 16、申请输出 8。`),
+      L('X/A = 8 + 4; Step 5 Y = 16 + 8; tokenizer loads in both modes.', 'X/A = 8 + 4；第 5 步 Y = 16 + 8；两种请求模式都加载 tokenizer。'),
     ],
   }, {
     caption: 'Overriding output length selects B,D instead of B,E. Their pre-send totals are 18 and 15.',
@@ -234,7 +235,7 @@
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={10} />{/if}
       <text x={phone ? 14 : 20} y="32" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 14 : 20} y="56" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
-      <text x={phone ? 14 : 20} y="82" class="action">{step === 2 && phase === 3 && phone ? t('X/A: 8 + 4; Step 5: Y = 16 + 8.', 'X/A：8 + 4；第 5 步：Y = 16 + 8。') : t(current.en, current.zh)}</text>
+      <text x={phone ? 14 : 20} y="82" class="action">{step === 2 && phase === 4 && phone ? t('default: text · --tokenize-prompt: input_ids', '默认：text · --tokenize-prompt：input_ids') : t(current.en, current.zh)}</text>
       {#if step === 0}
         <rect x="20" y={phone ? 94 : 98} width={W - 40} height={phone ? 26 : 44} rx="12" fill="var(--panel)" stroke="var(--line)" data-trace-card />
         {#if phone}
@@ -328,36 +329,75 @@
           {/if}
         {/if}
       {:else if step === 2}
-        <rect x="20" y="98" width={W - 40} height={phone ? 58 : 94} rx="12" fill="var(--panel)" stroke="var(--line)" />
-        <text x="34" y={phone ? 114 : 124} class="boxtitle">{t(phone ? 'SHUFFLED RECORD · X/A' : 'SHUFFLED RECORD · X/A · FIRST USER PROMPT', phone ? '洗牌记录 · X/A' : '洗牌后的记录 · X/A · 第一段 user prompt')}</text>
-        <text x="34" y={phone ? 132 : 151} class="mono">user: "add 2 and 3" → [{BENCH_USER_TOKEN_IDS.join(',')}]</text>
-        <text x="34" y={phone ? 150 : 176} class="small">{t(`constructed IDs · original assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN}`, `构造 ID · 原 assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN} token`)}</text>
-        {#if phase >= 1}
-          <rect x="20" y={phone ? 162 : 214} width={W - 40} height={phone ? 70 : 142} rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="34" y={phone ? 174 : 241} class="boxtitle">{phase >= 2 ? t(`KEEP FIRST ${BENCH_PROMPT_TARGET_LEN}`, `保留前 ${BENCH_PROMPT_TARGET_LEN} 个`) : t(`REPEAT ${BENCH_PROMPT_REPEAT_COUNT}×`, `重复 ${BENCH_PROMPT_REPEAT_COUNT} 次`)}</text>
-          <text x="34" y={phone ? 188 : 267} class="mono">⌈{BENCH_PROMPT_TARGET_LEN} ÷ {BENCH_USER_TOKEN_IDS.length}⌉ = {BENCH_PROMPT_REPEAT_COUNT} → {BENCH_REPEATED_TOKEN_IDS.length} IDs</text>
+        {#if !phone || phase < 4}<g data-tokenizer-card data-tokenizer-stage={phase === 0 ? 'setup' : 'record'}>
+          <rect x="20" y="98" width={W - 40} height={phone ? 96 : 136} rx="12" fill="var(--panel)" stroke="var(--line)" />
+          {#if phase === 0}
+            <text x="34" y={phone ? 110 : 124} class="boxtitle">{t(phone ? 'SETUP · run_benchmark' : 'SETUP · run_benchmark → get_tokenizer', phone ? '准备 · run_benchmark' : '准备 · run_benchmark → get_tokenizer')}</text>
+            <text x="34" y={phone ? 124 : 148} class={phone ? 'tag' : 'mono'} data-tokenizer-path>{t(phone ? '→ get_tokenizer → AutoTokenizer.from_pretrained' : 'AutoTokenizer.from_pretrained → tokenizer', phone ? '→ get_tokenizer → AutoTokenizer.from_pretrained' : 'AutoTokenizer.from_pretrained → tokenizer 对象')}</text>
+            <text x="34" y={phone ? 138 : 172} class={phone ? 'tag' : 'small'} data-trust-boundary>{t(phone ? 'trust_remote_code=True · HF default False' : 'trust_remote_code=True · Transformers default False · no extra CLI flag', phone ? 'trust_remote_code=True · HF 默认 False' : 'trust_remote_code=True · Transformers 默认 False · 无需额外 CLI flag')}</text>
+            <text x="34" y={phone ? 152 : 196} class={phone ? 'tag' : 'small'}>{t(phone ? 'no CLI flag · custom code in client' : 'custom tokenizer/config code may execute in the benchmark client, not model weights', phone ? '无需 CLI flag · 自定义代码在客户端执行' : '自定义 tokenizer/config 代码可能在 benchmark 客户端执行；这里不加载模型权重')}</text>
+            {#if phone}
+              <text x="34" y="166" class="tag">{t('uncaught load error', '未捕获的加载错误')}</text>
+              <text x="34" y="180" class="tag" data-load-failure>{t('→ no dataset or generation requests', '→ 不构造数据集，也不发生成请求')}</text>
+            {:else}
+              <text x="34" y="220" class="small" data-load-failure>{t('uncaught load error → no dataset construction or generation requests', '未捕获的加载错误 → 不构造数据集，也不发生成请求')}</text>
+            {/if}
+          {:else if phone}
+            <text x="34" y="110" class="boxtitle" data-real-encode>X/A · tokenizer.encode(prompt)</text>
+            <text x="34" y="124" class="tag" data-tokenizer-path>{t('get_tokenizer → AutoTokenizer · trust=True', 'get_tokenizer → AutoTokenizer · trust=True')}</text>
+            <text x="34" y="136" class="tag">{t('HF default False · uncaught load error', 'HF 默认 False · 未捕获的加载错误')}</text>
+            <text x="34" y="148" class="tag" data-load-failure>{t('→ no dataset or generation requests', '→ 不构造数据集，也不发生成请求')}</text>
+            <text x="34" y="160" class="tag">user: "add 2 and 3" → constructed [{BENCH_USER_TOKEN_IDS.join(',')}]</text>
+            <text x="34" y="172" class="tag">{t(`constructed IDs · original assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN}`, `构造 ID · 原 assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN} token`)}</text>
+          {:else}
+            <text x="34" y="118" class="boxtitle" data-real-encode>{t('X/A · tokenizer.encode(prompt), not model weights', 'X/A · tokenizer.encode(prompt)，不是模型权重')}</text>
+            <text x="34" y="136" class="mono" data-tokenizer-path>{t('run_benchmark → get_tokenizer → AutoTokenizer.from_pretrained → tokenizer', 'run_benchmark → get_tokenizer → AutoTokenizer.from_pretrained → tokenizer 对象')}</text>
+            <text x="34" y="154" class="small" data-trust-boundary>{t('trust_remote_code=True · Transformers default False · no extra CLI flag', 'trust_remote_code=True · Transformers 默认 False · 无需额外 CLI flag')}</text>
+            <text x="34" y="172" class="small">{t('custom tokenizer/config code may execute in the benchmark client', '自定义 tokenizer/config 代码可能在 benchmark 客户端执行')}</text>
+            <text x="34" y="190" class="small" data-load-failure>{t('uncaught load error → no dataset construction or generation requests', '未捕获的加载错误 → 不构造数据集，也不发生成请求')}</text>
+            <text x="34" y="208" class="mono">user: "add 2 and 3" → [{BENCH_USER_TOKEN_IDS.join(',')}]</text>
+            <text x="34" y="226" class="small">{t(`constructed IDs · original assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN}`, `构造 ID · 原 assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN} token`)}</text>
+          {/if}
+        </g>{/if}
+        {#if phase >= 2 && (!phone || phase < 4)}
+          <rect x="20" y={phone ? 196 : 246} width={W - 40} height={phone ? 70 : 142} rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="34" y={phone ? 208 : 273} class="boxtitle">{phase >= 3 ? t(`KEEP FIRST ${BENCH_PROMPT_TARGET_LEN}`, `保留前 ${BENCH_PROMPT_TARGET_LEN} 个`) : t(`REPEAT ${BENCH_PROMPT_REPEAT_COUNT}×`, `重复 ${BENCH_PROMPT_REPEAT_COUNT} 次`)}</text>
+          <text x="34" y={phone ? 222 : 299} class="mono">⌈{BENCH_PROMPT_TARGET_LEN} ÷ {BENCH_USER_TOKEN_IDS.length}⌉ = {BENCH_PROMPT_REPEAT_COUNT} → {BENCH_REPEATED_TOKEN_IDS.length} IDs</text>
           {#each BENCH_REPEATED_TOKEN_IDS as id, i}
             {@const kept = i < BENCH_PROMPT_TARGET_LEN}
             {@const x = (phone ? 27 : 96) + i * (phone ? 27 : 52)}
-            <g data-repeat-index={i} data-kept={phase >= 2 ? kept : true}>
-              <rect x={x} y={phone ? 198 : 288} width={phone ? 24 : 44} height={phone ? 20 : 32} rx="4" fill={phase >= 2 && !kept ? 'var(--bg)' : 'var(--accent)'} stroke={phase >= 2 && !kept ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={phase >= 2 && !kept ? '3 2' : undefined} />
-              <text x={x + (phone ? 12 : 22)} y={phone ? 213 : 309} text-anchor="middle" class={phase >= 2 && !kept ? 'removed-id' : 'token-id'}>{id}</text>
+            <g data-repeat-index={i} data-kept={phase >= 3 ? kept : true}>
+              <rect x={x} y={phone ? 232 : 320} width={phone ? 24 : 44} height={phone ? 20 : 32} rx="4" fill={phase >= 3 && !kept ? 'var(--bg)' : 'var(--accent)'} stroke={phase >= 3 && !kept ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={phase >= 3 && !kept ? '3 2' : undefined} />
+              <text x={x + (phone ? 12 : 22)} y={phone ? 247 : 341} text-anchor="middle" class={phase >= 3 && !kept ? 'removed-id' : 'token-id'}>{id}</text>
             </g>
           {/each}
-          {#if phase >= 2}<text x={W / 2} y={phone ? 228 : 343} text-anchor="middle" class="small" data-truncated-length={BENCH_PROMPT_TARGET_LEN}>{BENCH_PROMPT_TARGET_LEN} kept · 1 removed</text>{/if}
+          {#if phase >= 3}<text x={W / 2} y={phone ? 262 : 375} text-anchor="middle" class="small" data-truncated-length={BENCH_PROMPT_TARGET_LEN}>{BENCH_PROMPT_TARGET_LEN} kept · 1 removed</text>{/if}
         {/if}
-        {#if phase >= 3}
-          <g data-output-card>
-            <rect x="20" y={phone ? 240 : 378} width={W - 40} height={phone ? 36 : 94} rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
-            {#if phone}
-              <text x="34" y="254" class="small">{t('X/A · prompt 8 · requested 4', 'X/A · prompt 8 · 申请 4')}</text>
-              <text x="34" y="270" class="small">{t('Step 5: Y · prompt 16 · requested 8', '第 5 步：Y · prompt 16 · 申请 8')}</text>
-            {:else}
-              <text x="34" y="405" class="boxtitle">{t('THE OTHER LENGTH STAYS INDEPENDENT', '另一个长度仍独立抽取')}</text>
-              <text x="34" y="432" class="mono">output_len = {BENCH_X_OUTPUT_LENS[0]} · prompt_len = {BENCH_PROMPT_TARGET_LEN}</text>
-              <text x="34" y="457" class="small">{t(`original assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ requested ${BENCH_X_OUTPUT_LENS[0]}`, `原 assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ 申请 ${BENCH_X_OUTPUT_LENS[0]}`)}</text>
-            {/if}
-          </g>
+        {#if phase >= 4}
+          {#if phone}
+            <g data-output-card data-final-summary>
+              <rect x="20" y="98" width={W - 40} height="178" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x="34" y="110" class="boxtitle">X/A · tokenizer.encode(prompt)</text>
+              <text x="34" y="124" class="tag" data-tokenizer-path>run_benchmark → get_tokenizer</text>
+              <text x="34" y="138" class="tag">→ AutoTokenizer.from_pretrained → tokenizer</text>
+              <text x="34" y="152" class="tag" data-trust-boundary>{t('trust_remote_code=True · HF default False', 'trust_remote_code=True · HF 默认 False')}</text>
+              <text x="34" y="166" class="tag">{t('no CLI flag · custom code in client', '无需 CLI flag · 自定义代码在客户端执行')}</text>
+              <text x="34" y="180" class="tag">{t('uncaught load error', '未捕获的加载错误')}</text>
+              <text x="34" y="194" class="tag" data-load-failure>{t('→ no dataset or generation requests', '→ 不构造数据集，也不发生成请求')}</text>
+              <text x="34" y="208" class="tag">user: "add 2 and 3" → constructed [{BENCH_USER_TOKEN_IDS.join(',')}]</text>
+              <text x="34" y="222" class="tag">3 IDs → repeat {BENCH_PROMPT_REPEAT_COUNT}× = {BENCH_REPEATED_TOKEN_IDS.length} IDs → {BENCH_PROMPT_TARGET_LEN} kept · 1 removed</text>
+              <text x="34" y="236" class="tag">output_len = {BENCH_X_OUTPUT_LENS[0]} · original assistant {BENCH_ORIGINAL_ASSISTANT_LEN} ≠ {BENCH_X_OUTPUT_LENS[0]}</text>
+              <text x="34" y="250" class="tag">Step 5 Y = 16 + 8 · X/A = 8 + 4</text>
+              <text x="34" y="264" class="tag">{t('tokenizer, not weights · loads in both modes', 'tokenizer 不是权重 · 两种请求模式都加载')}</text>
+            </g>
+          {:else}
+            <g data-output-card>
+              <rect x="20" y="410" width={W - 40} height="94" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x="34" y="437" class="boxtitle">{t('THE OTHER LENGTH STAYS INDEPENDENT', '另一个长度仍独立抽取')}</text>
+              <text x="34" y="464" class="mono">output_len = {BENCH_X_OUTPUT_LENS[0]} · prompt_len = {BENCH_PROMPT_TARGET_LEN}</text>
+              <text x="34" y="489" class="small">{t(`original assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ requested ${BENCH_X_OUTPUT_LENS[0]}`, `原 assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ 申请 ${BENCH_X_OUTPUT_LENS[0]}`)}</text>
+            </g>
+          {/if}
         {/if}
       {:else if step === 3}
         <g data-filter-card>
