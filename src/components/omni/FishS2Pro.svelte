@@ -110,7 +110,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [360, 360, 360, 360, 790, 400, 400, 360, 308, 306][step] : [650, 630, 600, 650, 600, 630, 730, 660, 650, 610][step]);
+  const H = $derived(phone ? [360, 360, 360, 360, 309, 400, 400, 360, 308, 306][step] : [650, 630, 600, 650, 600, 630, 730, 660, 650, 610][step]);
   const fmt = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 0 });
   const streamEvents = [
     {
@@ -187,10 +187,10 @@
       { x: 428, y: 462, w: 244, h: 93 },
     ];
     if (s === 4) return isPhone ? [
-      { x: 32, y: 102, w: 101, h: 58 }, { x: 171, y: 102, w: 97, h: 58 },
-      { x: 18, y: 337, w: 264, h: 130 }, { x: 18, y: 205, w: 264, h: 120 },
-      { x: 18, y: 479, w: 264, h: 105 }, { x: 18, y: 596, w: 264, h: 174 },
-      { x: 18, y: 596, w: 264, h: 174 }, { x: 18, y: 596, w: 264, h: 174 },
+      { x: 18, y: 60, w: 264, h: 40 }, { x: 18, y: 60, w: 264, h: 40 },
+      { x: 18, y: 142, w: 264, h: 50 }, { x: 18, y: 104, w: 264, h: 34 },
+      { x: 18, y: 196, w: 264, h: 34 }, { x: 18, y: 232, w: 264, h: 76 },
+      { x: 18, y: 232, w: 264, h: 76 }, { x: 18, y: 232, w: 264, h: 76 },
     ] : [
       { x: 48, y: 106, w: 185, h: 47 }, { x: 435, y: 106, w: 237, h: 47 },
       { x: 255, y: 190, w: 210, h: 190 }, { x: 30, y: 190, w: 210, h: 190 },
@@ -619,7 +619,7 @@
         {/if}
       {:else if step === 4}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Reuse map' : 'Four reuse domains', '四种复用范围')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'KV = attention work · blue codes · orange Slow' : 'KV = saved attention keys + values · blue = codes · orange = Slow KV', phone ? 'KV = 注意力工作 · 蓝 codes · 橙 Slow' : 'KV = 存下的注意力 key、value · 蓝 = codes · 橙 = Slow KV')}</text>
+        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'KV = attention work · blue codes · orange' : 'KV = saved attention keys + values · blue = codes · orange = Slow KV', phone ? 'KV = 注意力工作 · 蓝 codes · 橙 Slow' : 'KV = 存下的注意力 key、value · 蓝 = codes · 橙 = Slow KV')}</text>
         {#if !phone}
           <rect x="30" y="86" width="660" height="86" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <rect x="48" y="106" width="185" height="47" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -690,67 +690,48 @@
             {/if}
           </g>
         {:else}
-          <rect x="18" y="82" width="264" height="101" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <rect x="32" y="102" width="101" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="82" y="127" text-anchor="middle" class="small strong">frame f</text>
-          <text x="82" y="150" text-anchor="middle" class="small">raw + {VOC_FISH_CODEBOOK_ROWS} codes</text>
+          <rect x="18" y="60" width="264" height="40" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="32" y="74" class="small strong">frame f · raw + {VOC_FISH_CODEBOOK_ROWS} codes</text>
           <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 350ms">
-            <line x1="140" y1="131" x2="159" y2="131" stroke="var(--accent)" stroke-width="2" marker-end="url(#fish-arrow)" />
-            <rect x="171" y="102" width="97" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="219" y="127" text-anchor="middle" class="small strong">f+1 · Slow</text>
-            <text x="219" y="150" text-anchor="middle" class="small">input + forward</text>
-            <text x="150" y="176" text-anchor="middle" class="small">{t('forward = compute → Slow raw', '前向 = 计算 → Slow raw')}</text>
+            <text x="32" y="90" class="small">{t('f+1 · Slow input + forward = compute', 'f+1 · Slow 输入 + 前向 = 计算')}</text>
           </g>
 
-          <rect x="18" y="205" width="264" height="120" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="32" y="232" class="result" style="fill:var(--gen)">Slow KV</text>
-          <text x="32" y="260" class="small">frame f → frame f+1</text>
+          <rect x="18" y="104" width="264" height="34" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="32" y="118" class="small strong" style="fill:var(--gen)">Slow KV · frame f → frame f+1</text>
           <g opacity={phase >= 3 ? 1 : 0.06} style="transition: opacity 350ms">
-            <rect x="32" y="278" width="236" height="34" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="300" text-anchor="middle" class="small strong">{t('prompt + earlier frames', 'prompt + 之前的帧')}</text>
+            <text x="32" y="132" class="small">{t('prompt + earlier frames stay', 'prompt + 之前的帧保留')}</text>
           </g>
 
-          <rect x="18" y="337" width="264" height="130" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="32" y="364" class="result">Fast KV</text>
-          <g opacity={phase >= 2 ? 0.25 : 1} style="transition: opacity 350ms">
-            <rect x="32" y="381" width="110" height="38" rx="7" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray={phase >= 2 ? '5 4' : undefined} />
-            <text x="87" y="405" text-anchor="middle" class="small">{t('old 0–9', '旧 0–9')}</text>
-          </g>
-          <g opacity={phase >= 2 ? 1 : 0.08} style="transition: opacity 350ms">
-            <rect x="158" y="381" width="110" height="38" rx="7" fill="var(--bg)" stroke="var(--muted)" />
-            <text x="213" y="405" text-anchor="middle" class="small">{t('fresh 0–9', '新 0–9')}</text>
-          </g>
+          <rect x="18" y="142" width="264" height="50" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="32" y="156" class="small strong">Fast KV · {t('old 0–9 → fresh 0–9', '旧 0–9 → 新 0–9')}</text>
           <g opacity={phase >= 2 ? 1 : 0.06} style="transition: opacity 350ms">
-            <text x="32" y="440" class="small strong">{t('call 0: reset KV + Slow hidden state', '第 0 次：重置 KV + Slow hidden state')}</text>
-            <text x="32" y="460" class="small">{t('engine c0 → Fast calls 1–9 · one frame', 'engine c0 → Fast 第 1–9 次 · 本帧')}</text>
+            <text x="32" y="170" class="small">{t('Slow raw → call 0: reset KV + Slow hidden', 'Slow raw → 第 0 次：重置 KV + Slow hidden')}</text>
+            <text x="32" y="184" class="small">{t('engine c0 → Fast calls 1–9 · one frame', 'engine c0 → Fast 第 1–9 次 · 本帧')}</text>
           </g>
 
-          <rect x="18" y="479" width="264" height="105" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="32" y="506" class="result">CPU reference cache</text>
+          <rect x="18" y="196" width="264" height="34" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="32" y="210" class="small strong">CPU reference cache · [10,22] codes</text>
           <g opacity={phase >= 4 ? 1 : 0.06} style="transition: opacity 350ms">
-            <rect x="32" y="520" width="236" height="30" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="540" text-anchor="middle" class="small strong">[10,22] codes · CPU copies</text>
-            <text x="32" y="574" class="small">{t('encoded artifact · not AR KV', '编码成品 · 不是 AR KV')}</text>
+            <text x="32" y="224" class="small">{t('CPU copies · encoded artifact · not AR KV', 'CPU 副本 · 编码成品 · 不是 AR KV')}</text>
           </g>
 
           <g opacity={phase >= 5 ? 1 : 0.06} style="transition: opacity 350ms">
-            <rect x="18" y="596" width="264" height="174" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="32" y="618" class="small strong">{t('RADIX PREFIX KV = shared attention work', 'RADIX 前缀 KV = 共享的注意力工作')}</text>
-            <text x="32" y="640" class="small">{t('A/B constructed · extra_key = fingerprint', '构造 A/B · extra_key = 指纹')}</text>
-            <text x="32" y="664" class="small">A · c0={FISH_REFERENCE_A_CODES[0]} · c1–c9={FISH_REFERENCE_A_CODES[1]},{FISH_REFERENCE_A_CODES[2]},…,{FISH_REFERENCE_A_CODES[9]}</text>
-            <text x="32" y="688" class="small">B · c0={FISH_REFERENCE_B_CODES[0]} · c1–c9={FISH_REFERENCE_B_CODES[1]},{FISH_REFERENCE_B_CODES[2]},…,{FISH_REFERENCE_B_CODES[9]}</text>
-            <text x="32" y="712" class="small strong">{t('A ≠ B → no shared prefix', 'A ≠ B → 不共享前缀')}</text>
-            <text x="32" y="738" class="small">{phase === 5
+            <rect x="18" y="232" width="264" height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="32" y="244" class="tag strong">{t('RADIX PREFIX KV = shared attention work', 'RADIX 前缀 KV = 共享的注意力工作')}</text>
+            <text x="32" y="256" class="tag">{t('A/B constructed · extra_key = all 10 rows', '构造 A/B · extra_key = 全部十行')}</text>
+            <text x="32" y="268" class="tag">A [{FISH_REFERENCE_A_CODES[0]},{FISH_REFERENCE_A_CODES[1]},{FISH_REFERENCE_A_CODES[2]},…,{FISH_REFERENCE_A_CODES[9]}] · B [{FISH_REFERENCE_B_CODES[0]},{FISH_REFERENCE_B_CODES[1]},{FISH_REFERENCE_B_CODES[2]},…,{FISH_REFERENCE_B_CODES[9]}]</text>
+            <text x="32" y="280" class="tag strong">{t('A ≠ B → no shared prefix', 'A ≠ B → 不共享前缀')}</text>
+            <text x="32" y="292" class="tag">{phase === 5
               ? t('C/D · same rows · CACHED → reuse', 'C/D · 十行相同 · CACHED → 复用')
               : phase === 6
                 ? t('C/D · shared prefix · EVICTED', 'C/D · 共享前缀 · EVICTED（已逐出）')
                 : t('C/D · shared prefix · RECOMPUTED', 'C/D · 共享前缀 · RECOMPUTED（已重算）')}</text>
             {#if phase >= 7}
-              <text x="32" y="760" class="small">CACHED → EVICTED → RECOMPUTED</text>
+              <text x="32" y="304" class="tag">CACHED → EVICTED → RECOMPUTED</text>
             {/if}
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Fast resets after Slow samples · a cache miss recomputes', 'Fast 在 Slow 采样后重置 · 缓存未命中就重算')}</text>
+        {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Fast resets after Slow samples · a cache miss recomputes', 'Fast 在 Slow 采样后重置 · 缓存未命中就重算')}</text>{/if}
       {:else if step === 5}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Stop map' : 'Budget first, then three exits', phone ? '三个出口' : '先看上限，再看三个出口')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'blue = accepted · orange = not delivered' : 'blue = accepted · orange = terminal or pending work', phone ? '蓝 = 接受帧 · 橙 = 不交付' : '蓝 = 接受帧 · 橙 = 结束或待交付工作')}</text>

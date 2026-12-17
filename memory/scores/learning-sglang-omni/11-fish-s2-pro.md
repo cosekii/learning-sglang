@@ -1,5 +1,18 @@
 # 第 11 章评分卡 · Fish S2 Pro: Dual-AR in practice
 
+## 2026-12-16 作者修复 · Omni-160 Step 5 手机纵向布局
+
+**general reviewer 终审 scoped GO：Step 5 与 Step 4→5→6 接缝易读 12/12、原十二项 24/24、0 内容洞、0 个已观察最终显示洞（DOM 几何）。** 这是作者材料，不是协调 verdict；Omni-160 保持开放。
+
+| 步／接缝 | 易读 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | R1 小学生复述 |
+|---|---:|---:|---:|---|
+| 5（含 Step 4→5→6 接缝） | 12 | 24 | 0 / 0 | Slow 把上一帧的 raw 和十行 codes 送进下一帧再选择；Fast 随后清空本帧的小记录，再补九个细节 codes。 |
+
+- 手机舞台从 790 缩到 309 个 viewBox 单位，桌面不变。四类复用、Slow 采样后 Fast 重置、构造 A/B 和 `CACHED → EVICTED → RECOMPUTED` 均保留，手机焦点框随新布局移动。
+- 修复前中文 390×844 的 controls bottom 为 **1343.875**、caption bottom 为 **1267.5**。最终 `.bot/out/omni160-after/report.json` 为 **8 entries、22 states、failures=[]**，覆盖英中三宽、direct／previous 和 reduced motion；controls 最大底边 **843.390625 < 844**，caption 最大底边 **767.015625**，最低可见 SVG 字 **10.7604166667 CSS px**。
+- 硬门：build **139 页**；Ch.11 transcript 连跑同 SHA-256 `c1d2109d848e9fc51e612cff48004ecccfce350090e9225945e6e52be4175708`、10 steps、0 flags；Step 5 readability **0 mechanical problems**；deep-check 10 steps；英文全章 mobile、中文 Step 5 mobile、zh-check 和 `git diff --check` 全过。
+- 代表图 `.bot/out/omni160-after/s5-zh-390-direct-final.png`。当前模型和 reviewer 均未读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。
+
 ## 2026-12-16 作者修复 · Omni-140 Step 10 的 D/H 位置与 Ch.11→12 接缝
 
 **general reviewer 终审 GO：Step 10 易读 12/12、原十二项 24/24、0 内容洞、0 个已观察显示洞（DOM 几何）。** 这是作者材料，不是协调 verdict；Omni-140 保持开放。
