@@ -1,5 +1,17 @@
 # 第 16 章评分卡 · Recover a false barge-in
 
+## 2026-12-17 作者 scoped 复审 · Omni-185 Step 2 与相邻接缝
+
+**general reviewer scoped GO，must-fix 0；Omni-185 留给协调固定复审。** Step 2 与 Step 1→2→3 接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 小学生复述：一种方式让回答等待并留下两段声音，另一种让回答停止并丢掉那两段声音。
+
+- `policy` 改为用咳嗽的开始和 final 事件解释：它让回答 A 等待、恢复或停止，同时给语音开始分组并跟踪回答 turn。桌面和手机保留同一决定集合，`yield_output` 仍只暂停声音，不取消模型工作。
+- Run S 的生效组件契约、sources、policy 和两段暂存不变；Run U 的替换 kind 仍走普通 `INTERRUPT`。没有改回已关闭的 Omni-183 机制，也没有改 Steps 4–5。
+- build **139 页**；transcript **5 steps、0 flags**；Step 2 英中三宽 mobile、readability、deep-check、`WAIT=23000` zh-check 与 `git diff --check` 全过。截图在 `.bot/out/omni185-step2/`；当前模型和 reviewer 均不能读取 PNG，未声称视觉通过。真实儿童冷读、真实 session／ASR／模型／GPU、辅助技术和全站回归未运行。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 2 | 12 | 一种方式让回答等待并留下两段声音，另一种让回答停止并丢掉那两段。 | 24 | 0 / 0 | GO · Omni-185 作者材料 |
+
 ## 2026-12-17 作者 scoped 复审 · Omni-185 Step 1 与 Step 1→2 接缝
 
 **general reviewer 跟进终审 scoped GO，must-fix 0；Omni-185 留给协调固定复审。** Step 1 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 小学生复述：咳嗽让回答 A 停下。咳嗽没有识别出话，所以没有新回答，A 剩下的两段声音也没有播出。

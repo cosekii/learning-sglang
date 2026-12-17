@@ -63,7 +63,7 @@ Dialog 的普通 `SPEECH_STARTED` 分支只在回答打开时调用 `interrupt_r
 ### 图上是什么
 
 - 运行 S 和 U 是两个独立的构造 session，不是同一个线上 session 的两种结局。运行 S 对应固定测试里的 `enabled`，运行 U 对应 `replacement-recognizer`。它们各有请求 R 和回答 A；本对照把各自回答都叫作 turn 1。运行 U 把整份 `nodes.asr` 选项替换为 `kind = streaming_transcription`，并提供这个类型需要的 `base_url` 和 `model`。让恢复契约失败的字段是替换后的 **kind**。手机也保留 session 映射和 turn 身份。
-- **生效组件**是应用 session-open 参数后实际使用的命名节点。恢复契约要求 reply owner 是 Dialog、转写来源是 `openai_transcription`，而且 Dialog 唯一的对话转写生产者就是这个来源。**policy** 是每个 graph 的一份记录：它给语音开始分组，跟踪一个回答 turn，再选择暂存、恢复或打断。`yield_output` 暂停声音，不取消模型工作。
+- **生效组件**是应用 session-open 参数后实际使用的命名节点。恢复契约要求 reply owner 是 Dialog、转写来源是 `openai_transcription`，而且 Dialog 唯一的对话转写生产者就是这个来源。**policy** 是每个 graph 的一份记录：它根据咳嗽的开始和 final 事件，让回答 A 等待、恢复或停止。它给语音开始分组，并跟踪一个回答 turn。`yield_output` 暂停声音，不取消模型工作。
 - 两个运行都打开 `tentative_barge_in`，使用自动 turn detection。运行 S 保留 `nodes.asr.kind = openai_transcription`，一整段语音结束后返回一个 final。运行 U 的替换组件既返回部分结果，也返回完成后的 final。契约拒绝的是替换后的组件类型，不是因为它没有 final。
 - 检查卡写的是动画相位编号，所以能看到 `3 → 7`。第 4–6 相依次展示运行 S 通过准入的 sources 和 policy、发出 `yield_output`、暂存两段声音。policy 把 S1 绑到活动的回答 turn 1，graph 只暂停这个 turn 按播放速度交付的声音。A1 记为已听完，A2、A3 变为暂存，模型工作继续运行。
 - 运行 U 没有恢复元数据、sources 或 policy，因此 Dialog 的 `tentative_barge_in = false`。普通 `SPEECH_STARTED` 分支调用 `interrupt_reply`，旧路径删除 A2、A3，并请求取消旧模型工作。A1 记为已听完。
