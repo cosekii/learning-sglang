@@ -1,5 +1,9 @@
 # 第 19 章评分卡 · Change one session’s node
 
+## 2026-12-17 作者 scoped 复审 · Omni-74（4/4）
+
+**general reviewer scoped GO，must-fix 0；只审徽标与 reduced-motion，原内容分不变，Omni-74 保持开放。** Steps 1–4 的 session、pending、TTS 与语言字段都随相位变化，四个徽标保留；reduced-motion 下全部隐藏。全批审计 **104 entries、128 states、failures=[]**，build **139 页**，六章目标硬门通过。
+
 ## 2026-12-16 协调固定复审 `48496f8f` · Omni-156 后续 Steps 1–4
 
 **Steps 1／2／3 与 Ch.18→19 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。Step 4 与 Step 3→4 接缝 scoped NO-GO：12/12、23/24、0 内容洞、1 最终显示洞。** Omni-156 原机制范围保持已关闭，不重复计数；新增 **Omni-171（P2）** 只记录 Step 4 英文 430 px 终相长句左右各越界约 **1.03125 CSS px**。不扩其他步、后续提交或全章。

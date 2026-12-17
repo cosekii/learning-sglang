@@ -66,6 +66,7 @@
   });
 
   const PHASE_COUNTS = [27, 37, batchFinalPhase + 1, 7], PHASE_MS = 900, REST_MS = 2400;
+  const NO_LOOP_BADGE_STEPS = new Set([4]);
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -158,7 +159,7 @@
       data-batch-summary={step === 2 ? (phase >= batchSummaryPhase ? 'shown' : 'waiting') : undefined}
       data-wav-bytes={step === 3 ? MRT3_OFFLINE_WAV_BYTES : undefined} data-base64-chars={step === 3 ? MRT3_OFFLINE_BASE64_CHARS : undefined}
       data-output-response={step === 3 ? (phase >= outputRows.length - 1 ? 'client-file' : 'pending') : undefined}>
-      {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
+      {#if !reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1)}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
       {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'MUSIC → BACKING' : 'MUSIC IN, ACCOMPANIMENT OUT', phone ? '音乐 → 伴奏' : '输入音乐，输出伴奏')}</text>
       <text x={phone ? 14 : 30} y={phone ? 34 : 56} class="pt">·</text>

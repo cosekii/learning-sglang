@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-17 · Omni-74（4/4）：Ch.19–24 的循环徽标归属
+
+- **起点与范围**：HEAD＝`4cb7528ba9`，工作树干净。续 **Omni-74** 最后一批，只改 Ch.19／20 的 reduced-motion 徽标条件、Ch.23 Step 4 的徽标条件、生成 transcript、六份评分卡和本报告；不改其他书、其他 finding 或 `.bot/memory/`。类型为「修旧」，本轮一个 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **25 步分类**：24 步保留 `loops／循环`，只有 **Ch.23 Step 4** 摘掉。Ch.21 Step 1 的持续 panel 会获得行、行数、encode 和客户端输出字段，符合 held reveal；Ch.23 Step 4 只依次挂载七张预写结果卡，卡的状态恒为 `shown`，根节点完成标记不算领域对象变化。Ch.19／20 的四步机制都保留徽标，并在 reduced-motion 下隐藏；Ch.21／22／24 原有正常与 reduced-motion 行为不变。
+- **独立 reviewer**：pstack-explorer 因配置模型不存在未运行。general reviewer 先逐步分类，再对 diff、组件、transcript 和审计报告给出 **scoped GO**，must-fix 0；确认保留 24、摘除 1，Ch.19–24 最终仍为 `ready:false`，transcript 索引没有临时行。原内容分不变，Omni-74 保持开放，新增／关闭协调 finding **0／0**。
+- **定向审计**：`.bot/out/omni74-badges-group4/report.json` 为 **104 entries、128 states、`failures=[]`**。覆盖六章每步的英文桌面与中文 390 px、normal／reduced；Ch.23 Step 4 另覆盖 previous 入口和全部七相。探针逐步断言徽标数量、七张卡恒定 `shown` 和 reduced-motion 终相。
+- **硬门**：build **139 页**；六章 transcript 连跑均无 flags，最终 SHA-256 分别为 `8ccbb0b61598f3bf71e8c712a2172da2b7fc9db4ce062c9605e8c4f81952462f`、`ade7b1a67f2e70ccca6c8f145be3f71bbf73235cef73610ac176541d401b312f`、`0dddcf5c949a77bb2e8cff73bc9bc5059c4cb3212ae8294f97ff4013500efbe8`、`ada999fad9dac57114e23829a785db899ec99983a8bc24991c5d5cfb0a00f20d`、`47c9f51fb22187d22af30ac1fe30a2b1b1641c0dca376f9e7338a6b2f53d1b20`、`0564d9f3a5269fe18bdff9f9b6d96957149e553b4691790c06f98f1c406ec9c3`；25 步 readability、六章 deep-check／英文 mobile／zh-check 及 Ch.23 Step 4 中文字号门全过；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`。
+- **证据边界**：代表图 `.bot/out/omni74-badges-group4/23-s4-zh-390-direct-p6.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、动态 reduced-motion 切换、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4969** dev server，轮末关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **剩余**：Omni-74 四批作者返工已完成，finding 等协调固定复审。下一单元先重读 direction／review，再取最老合格开放 P1；新 intake 项不插队。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-74 第 4 批，审查 Ch.19–24 共 25 步，保留 24 个机制徽标，摘掉 Ch.23 Step 4 的静态结果卡徽标。
+general reviewer 终审 scoped GO；104 entries／128 states 全过，六章目标硬门全过。
+截图 `.bot/out/omni74-badges-group4/23-s4-zh-390-direct-p6.png`；PNG 目检和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=4`（server 收尾关闭）。
+
 ## lane k2 · 2026-12-17 · ML-228：Ch.39 Steps 1／2／4 的构造记录与筛选规则
 
 - **起点与范围**：HEAD＝`b194cfa467`，工作树干净。重读 direction／review 后取下一合格 P1 **ML-228**，不返工已接受的 ML-226。只改 Ch.39 Steps 1、2、4 及相邻接缝、对应双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 Step 3、Step 5、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

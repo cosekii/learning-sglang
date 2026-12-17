@@ -1,5 +1,9 @@
 # Omni Ch.24 · Magenta RT3: reuse a released row
 
+## 2026-12-17 作者 scoped 复审 · Omni-74（4/4）
+
+**general reviewer scoped GO，must-fix 0；只审徽标归属，原内容分不变，Omni-74 保持开放。** Steps 1–7 的行、缓存、mask、codes、decode 与计数器都随相位变化，七个徽标保留。全批审计 **104 entries、128 states、failures=[]**，build **139 页**，六章目标硬门通过。
+
 Scoped author reviews on 2026-12-16. Each score covers the named step and its adjacent handoff, not the whole chapter.
 
 | Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Display holes | Weakest criteria | Date |

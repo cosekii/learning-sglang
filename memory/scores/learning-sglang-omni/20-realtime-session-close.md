@@ -1,5 +1,9 @@
 # 第 20 章评分卡 · Close a realtime session
 
+## 2026-12-17 作者 scoped 复审 · Omni-74（4/4）
+
+**general reviewer scoped GO，must-fix 0；只审徽标与 reduced-motion，原内容分不变，Omni-74 保持开放。** Steps 1–4 的关闭请求、pending 输入、清理状态和回执都随相位变化，四个徽标保留；reduced-motion 下全部隐藏。全批审计 **104 entries、128 states、failures=[]**，build **139 页**，六章目标硬门通过。
+
 ## 2026-12-17 协调固定复审 · Omni-161
 
 - 固定 `a49621d802a3f760a88a25f0aa6e5c7c976a5d2c`，只审 Step 3 与 Step 2→3→4 接缝，不扩其他步、后续提交或全章；本章仍 `ready:false`。

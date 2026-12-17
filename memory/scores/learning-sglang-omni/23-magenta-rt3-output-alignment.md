@@ -1,5 +1,9 @@
 # Omni 23 · Magenta RT3: align the offline file
 
+## 2026-12-17 作者 scoped 复审 · Omni-74（4/4）
+
+**general reviewer scoped GO，must-fix 0；只审徽标归属，原内容分不变，Omni-74 保持开放。** Steps 1–3 的槽位、回答和 batch 状态随相位变化，保留徽标。Step 4 只依次挂载七张预写结果卡，卡的状态恒为 `shown`，根节点完成标记不算领域对象变化，因此摘掉徽标。全批审计 **104 entries、128 states、failures=[]**，build **139 页**，六章目标硬门通过。
+
 范围：Omni-154，Step 4 与 Step 3→4 接缝。章节保持 `ready:false`；Steps 1–3 不在本轮重新评分。
 
 | 步 | 易读分 | R1 小学生复述 | 原十二项 | 内容洞 | 显示洞 | 最差两项 | 日期 |
