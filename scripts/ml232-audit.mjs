@@ -235,7 +235,7 @@ async function captureDeep(browser, step, lang, width) {
     check(result.katexErrors === 0 && result.bodyOverflow <= 1 && result.pageOverflow <= 1 && result.uncontained === 0, `${name}: deep rendering/overflow ${JSON.stringify({ bodyOverflow: result.bodyOverflow, pageOverflow: result.pageOverflow, uncontained: result.uncontained, overflowers: result.overflowers })}`);
     if (step === 5) check(result.text.includes('Step 6') || result.text.includes('第 6 步'), `${name}: next step seam`);
     if (step === 6) {
-      for (const value of ['130-165', '201-226', '355-362', '69-80', 'model_id', 'pickle.load', 'maxsize=1']) check(result.text.includes(value), `${name}: missing ${value}`);
+      for (const value of ['130-165', '201-226', '361-365', '69-80', 'model_id', 'pickle.load', 'maxsize=1']) check(result.text.includes(value), `${name}: missing ${value}`);
       check(result.text.includes('Chapter 40') || result.text.includes('第 40 章'), `${name}: next chapter seam`);
     }
     const png = await page.screenshot();

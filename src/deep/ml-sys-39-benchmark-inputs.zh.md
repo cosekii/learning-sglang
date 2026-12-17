@@ -239,7 +239,7 @@ $$C=(r=1)\land(n=1)\land\neg s$$
 
 固定版 `generated_shared_prefix.py:130-165` 用 seed、组数和每组条数、三种长度、非 uniform 分布及其 Zipf alpha、`input_ids`、`ordered`、`fast_prepare` 和 `tokenizer.__class__.__name__` 生成文件名。台上的 `settings` 概括这些字段，`tokenizer 类型` 指类名。`108-127` 的 `load` 接受 `model_id`，但没有把它传给采样函数或文件名。因此，两个模型使用同一个 tokenizer 类名时可能撞 key；文件名不能证明模型或词表内容相同。model-B 的不同 ID 是构造反例，不是真实 tokenizer 对比。
 
-`generated_shared_prefix.py:201-226` 计算缓存路径，并在 `gsp_range_ratio != 1`、`gsp_send_routing_key` 为 true 或 `gsp_num_turns != 1` 时绕过。台上只展示 ratio 和多轮规则，不画 routing-key 分支。可缓存且路径存在时直接返回 `pickle.load`。`355-362` 在生成后写入新的 pickle，台上的 `数据行文件` 就是这个 pickle 文件。这里没有过期检查、内容哈希、schema 校验或“读取失败后重新生成”的分支。输出长度变化会改变 key；第 4 步的 ShareGPT 输出覆盖属于另一个数据集，不进入这个 GSP key。第 2 步的 `random_range_ratio` 只决定 random 长度抽样，不会触发这里的 GSP 绕过。
+`generated_shared_prefix.py:201-226` 计算缓存路径，并在 `gsp_range_ratio != 1`、`gsp_send_routing_key` 为 true 或 `gsp_num_turns != 1` 时绕过。台上只展示 ratio 和多轮规则，不画 routing-key 分支。可缓存且路径存在时直接返回 `pickle.load`。`361-365` 在生成后写入新的 pickle，台上的 `数据行文件` 就是这个 pickle 文件。这里没有过期检查、内容哈希、schema 校验或“读取失败后重新生成”的分支。输出长度变化会改变 key；第 4 步的 ShareGPT 输出覆盖属于另一个数据集，不进入这个 GSP key。第 2 步的 `random_range_ratio` 只决定 random 长度抽样，不会触发这里的 GSP 绕过。
 
 `datasets/common.py:69-80` 用 `@lru_cache(maxsize=1)` 实现 `get_available_tokens(tokenizer)`。内存 key 是 tokenizer 参数，值是排好序的词表列表。参数变化或进程重启会未命中；下一个 key 还可能替换唯一驻留项。台上的 `新 tokenizer = 新列表` 就是在说这条替换规则。GSP 通过 `81-89` 的 `gen_prompt` 使用这个 helper。第 1–5 步的 random 和 random-ids 分支不用这份内存缓存，本步也不画另一条 Hugging Face 原始文件缓存。
 
