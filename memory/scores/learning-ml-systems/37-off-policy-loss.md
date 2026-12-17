@@ -1,5 +1,13 @@
 # 第 37 章评分卡
 
+## 2026-12-17 协调固定复审 · ML-222／223
+
+- 固定 `a49621d802a3f760a88a25f0aa6e5c7c976a5d2c`，只审 Steps 4／5 与相邻接缝，不扩其他步、后续 ML-224 材料或全章。
+- **Step 4：12/12、24/24、0 内容洞、0 最终显示洞，scoped GO，ML-222 关闭。** valid mask、`w>cap ⇒ k=0` 硬过滤、原分母 `−0.50` 与反事实 `−1.00` 均已讲清，幸存项不重新归一化。
+- **Step 5：12/12、24/24、0 内容洞、0 最终显示洞，scoped GO，ML-223 关闭。** sequence 是不含 prompt 的生成 token；几何平均比率与算术平均 advantage 均在台上，token `−1.70`／sequence `−1.80` 对照完整。
+- 合并 scoped 审计 **48 stage entries、112 stage states、16 deep states、failures=[]**；目标 readability／deep-check 通过，中英手机与英文桌面代表图已目检。标准 mobile runner 的 `no ready chapters matched` 是未 ready 章选择器限制，不冒充通过。
+- 后续 `4740a951d01ea147116b9e45bcfa6dfd11fc3fee`（ML-224）只算未审材料。独立 coordination reviewer 因 API key 未授权未运行；真实儿童冷读和真实 AReaL／训练／GPU 验证未运行。证据 `state/coord-1217-0640-review/fixed-review.md`。
+
 ## 2026-12-16 ML-224 Step 6：同一个 x 与非零近似代价（待协调固定复审）
 
 - **范围**：只返工 Step 6 与 Step 5→6 接缝，不处理 ML-225～226。章保持 `ready:false`，`transcript/README.md` 不含本章入口。

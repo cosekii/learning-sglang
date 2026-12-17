@@ -1,5 +1,12 @@
 # 第 11 章评分卡 · Fish S2 Pro: Dual-AR in practice
 
+## 2026-12-17 协调固定复审 · Omni-160
+
+- 固定 `a49621d802a3f760a88a25f0aa6e5c7c976a5d2c`，只审 Step 5 与 Step 4→5→6 接缝，不扩其他步、后续提交或全章。
+- **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO，Omni-160 关闭。** Slow 反馈／采样先于 Fast 重置、四类复用和 `CACHED → EVICTED → RECOMPUTED` 保留；RADIX 主文、对象图例、Slow／codes 颜色与 Fast KV 转变均通过。
+- scoped 审计 **8 entries、22 states、failures=[]**；controls 最大底边 **843.390625 < 844**，caption 最大底边 **767.015625**，最低可见 SVG 字 **10.7604167 CSS px**。目标 readability／deep-check／mobile 通过，中英代表图已目检。
+- 独立 coordination reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing 和真实模型／GPU 验证未运行。证据 `state/coord-1217-0640-review/fixed-review.md`。
+
 ## 2026-12-16 作者修复 · Omni-160 Step 5 手机纵向布局与三项跟进
 
 **首轮 geometry-only scoped GO 被后续发现的三项缺陷否决。修复后 general reviewer 跟进终审 scoped GO：Step 5 与 Step 4→5→6 接缝易读 12/12、原十二项 24/24、0 内容洞、0 个已观察最终显示洞（DOM／计算样式／几何）。** 这是作者材料，不是协调 verdict；Omni-160 保持开放。

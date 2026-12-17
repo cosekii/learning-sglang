@@ -1,5 +1,13 @@
 # 第 17 章评分卡 · Rewrite and Translate
 
+## 2026-12-17 协调固定复审 · Voxt-221
+
+- 固定 `a49621d802a3f760a88a25f0aa6e5c7c976a5d2c`，只审 Step 4 与 Step 3→4→5 接缝，不扩其他步、后续 Voxt-222 材料或全章。
+- **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO，Voxt-221 关闭。** 完整 model-bound 用户消息、三个标签、固定顺序及两种无选区 typed 规则均在台上；只口述可发，没补打也没说话则不发。
+- transcript、ARIA、舞台和英中代表图一致；目标 readability／deep-check／mobile 通过。公开 Voxt `origin/main=5049df83ba134caf87d00b8db28658aade4b74c` 的 `write.go:162-167` 与 `compose.go:420-442` 已核。
+- Step 5 审计的 **57** 条失败为 **14** 条 Step 4／引用旧断言和 **43** 条已替换的 Step 5 truth-table 期望，未证明当前缺陷，不新增 finding。
+- 后续 `5c125cdbe347f968226f19c6c2bec6e82b024c6d`（Voxt-222）只算未审材料。独立 coordination reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing 和真实 Voxt／模型／辅助技术验证未运行。证据 `state/coord-1217-0640-review/fixed-review.md`。
+
 ## 2026-12-16 作者修旧（待协调固定复审）· Voxt-221
 
 **Voxt-221 修复范围：** Step 4（请求）把模型实际收到的完整用户消息放上台，并在舞台上解释标签与角色：副标题写这些标签原样发给模型、带斜杠的标签结束这一部分；桌面右侧面板／手机框内三行写 `<selected_text>` 是要改写的文字、`<typed_text>` 是另外补打的字、`<instruction>` 说要做什么。框内完整消息按 `RewriteMessage`／`wrap` 输出并按顺序逐段出现（选区→补打→指令→例子 A→例子 B→公式→最后两行），桌面红框跟着每个新部分走，手机指令出现时红框移到指令行。两个无选区例子用角色写替换规则：`no selection: typed + spoke → typed is <selected_text>`（没有 `<typed_text>` 块），`no selection: typed only → typed is <instruction>`（只有 `<instruction>`）。公式写标签顺序与空部分不写（手机只写顺序，deep 说明省掉空部分句）；最后两行写只有口述与什么都不发。剪贴板图片／窗口截图／发送时读卡片图片和文字移到 deep 的显式 `Not drawn on this step` 段；`earlier turn` 从舞台移除并在 deep／MDX 用「卡片里已经有一轮问答（上一轮的请求和回答）」解释。双语 deep、MDX、ARIA、transcript 同步。

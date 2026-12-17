@@ -1,5 +1,12 @@
 # 第 20 章评分卡 · Close a realtime session
 
+## 2026-12-17 协调固定复审 · Omni-161
+
+- 固定 `a49621d802a3f760a88a25f0aa6e5c7c976a5d2c`，只审 Step 3 与 Step 2→3→4 接缝，不扩其他步、后续提交或全章；本章仍 `ready:false`。
+- **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO，Omni-161 关闭。** 完整 `response.done · cancelled/client_closed` 留在所属卡片，queued→drain→WebSocket 1000 机制不变。
+- scoped 审计 **13 stage entries、90 stage states（含 2 reduced）＋8 deep states、failures=[]**，SVG text→own-card containment 通过；最低桌面／手机字 **10.999962／10.999994 CSS px**，手机 controls 最大底边 **842.796875 < 844**，原中文 390 px 右侧越框 **6.208469 CSS px** 已归零。目标 readability／deep-check 通过，代表图已目检。
+- 标准 mobile runner 的 `no ready chapters matched` 是未 ready 章选择器限制，不冒充通过。独立 coordination reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing 和真实 realtime session／模型／GPU 验证未运行。证据 `state/coord-1217-0640-review/fixed-review.md`。
+
 ## 2026-12-16 作者修复 · Omni-161 Step 3 手机文本归属
 
 **general reviewer 终审 scoped GO：Step 3 与 Step 2→3→4 接缝易读 12/12、原十二项 24/24、0 内容洞、0 个已观察最终显示洞（DOM 几何）。** 这是作者材料，不是协调 verdict；Omni-161 保持开放，本章保持 `ready:false`。
