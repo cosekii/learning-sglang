@@ -35,6 +35,9 @@
     caption: 'A claim is a note that says "I use this model". The second app sees the same model and writes its note without downloading.',
     captionZh: '认领条是一张小纸条，写着「我要用这个模型」。另一个应用看到同一个模型，写下自己的纸条，不用下载。',
   }, {
+    caption: 'Gather writes models.root after its checks pass. Five inputs end differently: one blocks the write, four still write it.',
+    captionZh: '检查通过后 Gather 才写 models.root。五种输入结局不同：一种不写，四种照写。',
+  }, {
     caption: 'Deleting for every app drops our claim and deletes the files, even in use. It then writes a delete note the other app reads later.',
     captionZh: '所有应用一起删时，先去掉 Voxt 的认领，别人还用也删文件。然后写一张删除条，别的应用下次读到再去掉认领。',
   }, {
@@ -46,11 +49,14 @@
   }];
 
   const ariaLabels = [{
-    en: 'At each start Voxt opens ~/Library/Application Support/ActNow, creates it if missing, and reads settings.json. When models.root is unset, Voxt follows the family, and the family format is supported (not a newer one), it runs Gather: other apps’ claimed models in libraries on the same disk are hard-linked into ~/Library/Application Support/SGLang Omni/models; other-volume libraries are skipped and do not block the root write. Gather calls Import, then notBrought, then writes models.root: a model installed in an accepted source library but missing from the hub blocks the write (nothing is written and the next start retries); a claimed model absent from every source library returns ImportAbsent and does not block; models.root is written after those checks succeed. A chosen root, a newer family format, or follow=false skips this. Apps that follow models.root read that folder and use snapshot a8379a2: one 2.47 GB copy is stored; two 2.47 GB copies would total 4.94 GB.',
-    zh: '每次启动，Voxt 打开 ~/Library/Application Support/ActNow，没有就创建，并读取 settings.json。没设 models.root、跟随家族设置且家族格式受支持（不是更新版格式）时，它运行 Gather：把同一块盘上别的应用认领的模型硬链接进 ~/Library/Application Support/SGLang Omni/models；别的盘上的库跳过，不挡写入。Gather 先调 Import，再调 notBrought，然后才写 models.root：被接受的来源库装了、但 hub 里没有的模型会挡住写入（什么都不写，下次启动再试）；所有来源库都没有的认领返回 ImportAbsent，不挡写入；这些检查通过后才写 models.root。用户已选的路径、更新的家族格式或不跟随都会跳过。跟随 models.root 的应用读这个文件夹并使用快照 a8379a2：存一份 2.47 GB；两份各 2.47 GB，共 4.94 GB。',
+    en: 'At each start Voxt opens the shared ActNow folder (creating it if missing) and reads settings.json. If models.root is not set, Voxt uses this shared setting, and the folder format is supported (not newer), Voxt runs Gather: sister models in a folder on the same disk are hard-linked into Voxt’s own model folder, ~/Library/Application Support/SGLang Omni/models, which is another name for the same files with no new copy (0 bytes downloaded); then models.root is written with that folder. A path already set, a newer folder format, or Voxt keeping its own setting skips Gather. Once models.root names the folder, apps using this setting share it: one 2.47 GB copy is stored; two 2.47 GB copies would total 4.94 GB.',
+    zh: '每次启动，Voxt 打开共享的 ActNow 文件夹（没有就创建）并读 settings.json。没设 models.root、Voxt 用这个共享设置、且文件夹格式受支持（不是更新版）时，它运行 Gather：同一块盘上别的应用文件夹里的模型用硬链接带进 Voxt 自己的模型文件夹 ~/Library/Application Support/SGLang Omni/models，只是同一个文件的另一个名字，不占第二份（下载 0 字节）；然后把 models.root 写成这个文件夹。已经设了路径、文件夹格式更新、或 Voxt 用自己的设置，都会跳过 Gather。models.root 指向这个文件夹后，用这个共享设置的应用共用它：存一份 2.47 GB；两份各 2.47 GB，共 4.94 GB。',
   }, {
     en: `The model folder already holds snapshot ${VOXT_FAMILY_MODEL_COMMIT}, 2.47 GB. The claims folder has the sister app note. Voxt checks the same repository and commit, finds it on disk, and downloads 0 bytes; its card says the sister app installed it. After "use directly", Voxt writes its own claim with origin reused. Removing Voxt claim leaves the sister claim and the files.`,
     zh: `模型文件夹里已经有快照 ${VOXT_FAMILY_MODEL_COMMIT}，2.47 GB。认领文件夹里有一张同系列应用的纸条。Voxt 核对同一个仓库和版本，发现磁盘上已经有，下载 0 字节，卡片写「由同系列应用安装」。点「直接使用」后，Voxt 写下自己的认领，来源是复用。去掉 Voxt 的认领后，同系列应用的认领和文件都还在。`,
+  }, {
+    en: 'Gather writes models.root in four cases and skips the write in one. A: a sister claim’s model is in a folder on the same disk, so a hard link brings it into Voxt’s folder and models.root is written. B: a sister claim has no installed files in any source folder, so nothing comes over and models.root is still written. C: the files are in a sister source folder but cannot be brought over (busy or an error), so the check fails, models.root is not written, and the next start retries. D: no other app claims a model, so the import and missing check are skipped and models.root is still written. E: the sister’s files are on another disk, so that library is skipped and models.root is still written.',
+    zh: 'Gather 在四种情况下写 models.root，一种情况不写。A：同系列认领的模型在同一块盘的某个文件夹里，硬链接把它带进 Voxt 的文件夹，写 models.root。B：同系列认领了，但哪个来源文件夹都没有装好的文件，没东西可带，照样写 models.root。C：文件在同系列的来源文件夹里，但带不过来（忙或出错），检查失败，不写 models.root，下次启动再试。D：别的应用没有认领任何模型，跳过导入和缺失检查，照样写 models.root。E：同系列的文件在另一块盘，跳过那个库，照样写 models.root。',
   }, {
     en: 'One model with two claims. The left card is This App: Voxt drops its claim, the sister claim keeps the files, and nothing is deleted. The right card is All Apps, in order: Voxt drops its claim, the files are deleted even while the sister claims them, a delete note goes into models/removed.json, and the sister app reads it later and drops its claim. If the sister app is downloading the model and holds its repo lock, the delete fails at once with BusyError; the claim is restored and the files are unchanged.',
     zh: '一个模型，两张认领。左边是只删本应用：Voxt 去掉认领，同系列还要，文件留着，什么都没删。右边是所有应用一起删，按顺序来：Voxt 去掉认领，别人还认领也删文件，往 models/removed.json 写一张删除条，同系列应用下次读到再去掉自己的认领。如果同系列应用正在下载、占着仓库锁，删除马上失败，报 BusyError；认领恢复，文件不变。',
@@ -77,9 +83,43 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [258, 660, 660, 700, 640] : [530, 540, 560, 560, 520])[step]);
+  const H = $derived((phone ? [246, 660, 224, 660, 700, 640] : [530, 540, 530, 560, 560, 520])[step]);
 
-  const PHASE_COUNTS = [5, 5, 5, 5, 5];
+  const PHASE_COUNTS = [5, 5, 6, 5, 5, 5];
+
+  const SCENARIOS = [
+    { id: 'A', phase: 1, outcome: 'write',
+      head: ['A · INSTALLED IN SISTER’S FOLDER', 'A · 文件在同系列文件夹里'],
+      headPhone: ['A · claim + files in sister’s folder', 'A · 认领 + 文件在同系列文件夹'],
+      input: ['sister claims it; her folder has the files', '同系列认领了它，她的文件夹里有文件'],
+      out: ['→ hard link brings it over → WRITE models.root', '→ 硬链接带过来 → 写 models.root'],
+      outPhone: ['→ hard link → WRITE', '→ 硬链接 → 写'] },
+    { id: 'B', phase: 2, outcome: 'write',
+      head: ['B · CLAIMED, BUT NO FOLDER HAS THE FILES', 'B · 认领了，但哪个文件夹都没有文件'],
+      headPhone: ['B · claim, but no folder has files', 'B · 认领了，哪里都没有文件'],
+      input: ['sister claims it; no source folder has the files', '同系列认领了它，但哪个来源文件夹都没有文件'],
+      out: ['→ nothing to bring → WRITE models.root', '→ 没东西可带 → 写 models.root'],
+      outPhone: ['→ nothing to bring → WRITE', '→ 没东西可带 → 写'] },
+    { id: 'C', phase: 3, outcome: 'no-write',
+      head: ['C · FILES CAN’T COME OVER (busy / error)', 'C · 文件带不过来（忙／出错）'],
+      headPhone: ['C · files can’t come over (busy/error)', 'C · 文件带不过来（忙／出错）'],
+      input: ['files are in her folder, but cannot be brought', '文件在她文件夹里，但带不过来'],
+      out: ['→ check fails → NO write · next start retries', '→ 检查失败 → 不写 · 下次启动再试'],
+      outPhone: ['→ NO write · next start retries', '→ 不写 · 下次启动再试'] },
+    { id: 'D', phase: 4, outcome: 'write',
+      head: ['D · NO OTHER APP CLAIMS A MODEL', 'D · 别的应用都没有认领'],
+      headPhone: ['D · no other app claims a model', 'D · 没有别的应用认领'],
+      input: ['no sister claim at all', '同系列没有认领任何模型'],
+      out: ['→ skip import + check → WRITE models.root', '→ 跳过导入和检查 → 写 models.root'],
+      outPhone: ['→ skip import/check → WRITE', '→ 跳过导入和检查 → 写'] },
+    { id: 'E', phase: 5, outcome: 'write',
+      head: ['E · SISTER’S FILES ARE ON ANOTHER DISK', 'E · 同系列的文件在另一块盘'],
+      headPhone: ['E · sister’s files on another disk', 'E · 文件在另一块盘'],
+      input: ['sister claims it; her files are off this disk', '同系列认领了它，文件不在这块盘'],
+      out: ['→ skipped, not missing → WRITE models.root', '→ 跳过，不算缺失 → 写 models.root'],
+      outPhone: ['→ skipped, not missing → WRITE', '→ 跳过，不算缺失 → 写'] },
+  ];
+  const scT = (pair: string[], zh: boolean) => (zh ? pair[1] : pair[0]);
   const PHASE_MS = 1000;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -124,41 +164,36 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
       {#if step === 0}
-        <text x={W / 2} y={phone ? 14 : 30} text-anchor="middle" class="title">{phone ? t('VOXT + SISTER · ONE LIBRARY', 'VOXT 和同系列 · 一个模型库') : t('ONE LIBRARY, MANY APPS', '一个模型库，几个应用')}</text>
+        <text x={W / 2} y={phone ? 14 : 30} text-anchor="middle" class="title">{t('ONE MODEL FOLDER, TWO APPS', '一个模型文件夹，两个应用')}</text>
         <text x={W / 2} y={phone ? 28 : 52} text-anchor="middle" class="subtitle">{t('2.47 GB once; two 2.47 GB copies total 4.94 GB', '存一份 2.47 GB；两份各 2.47 GB，共 4.94 GB')}</text>
         {#if phone}
           <rect data-part="family" x="10" y="33" width="280" height="45" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="18" y="46" class="mono">~/Library/Application Support/ActNow/</text>
-          <text x="18" y="60" class="detail">family.json · settings.json · claims/</text>
+          <text x="14" y="60" class="detail">{t('settings.json · models.root = model folder', 'settings.json · models.root = 模型文件夹')}</text>
           {#if phase < 3}
-            <text x="18" y="74" class="detail" data-root="unset">{t('models.root: unset', 'models.root：没设')}</text>
+            <text x="18" y="74" class="detail" data-root="unset">{t('models.root: not set', 'models.root：没设')}</text>
           {:else}
-            <text x="18" y="74" class="cut" data-root="set">{t('models.root = SGLang Omni/models', 'models.root = SGLang Omni/models')}</text>
+            <text x="10" y="74" class="cut" data-root="set">{t('models.root = SGLang Omni/models', 'models.root = SGLang Omni/models')}</text>
           {/if}
-          <text x="12" y="89" class="detail">{t('AT STARTUP · open ActNow, read settings.json', '每次启动 · 打开 ActNow，读 settings.json')}</text>
+          <text x="12" y="89" class="detail">{t('AT STARTUP: open shared folder · read settings.json', '每次启动：打开共享文件夹 · 读 settings.json')}</text>
           {#if phase >= 1}
-            <text x="12" y="103" class="detail">{t('unset ✓ · follows ✓ · format ok ✓', '没设 ✓ · 跟随 ✓ · 格式支持 ✓')}</text>
-            <text x="12" y="117" class="detail muted">{t('skip: root set · newer format · not following', '跳过：已设路径 · 家族格式更新 · 不跟随')}</text>
-          {/if}
-          {#if phase === 2}
-            <text x="12" y="131" class="detail cut">{t('Gather: link sister’s model, no copy', 'Gather：链接同系列模型，不多一份')}</text>
-          {:else if phase >= 3}
-            <text x="12" y="131" class="detail cut">{t('Gather ✓ Import + check → write root', 'Gather ✓ 导入和检查 → 写 models.root')}</text>
+            <text x="12" y="103" class="detail">{t('not set ✓ · uses shared setting ✓', '没设 ✓ · 用共享设置 ✓')}</text>
+            <text x="12" y="117" class="detail muted">{t('folder format OK ✓ · skip: path/newer/own', '格式支持 ✓ · 跳过：已设／更新／用自己的')}</text>
           {/if}
           {#if phase >= 2}
-            <text x="12" y="145" class="detail muted">{t('block: source has it, hub lacks', '挡住：来源有、hub 没有')}</text>
-            <text x="12" y="159" class="detail muted">{t('absent everywhere: write root anyway', '哪里都没有：照样写 models.root')}</text>
+            <text x="12" y="131" class="detail cut">{t('Gather = bring sister’s model over', 'Gather = 把同系列的模型带过来')}</text>
+            <text x="12" y="145" class="detail">{t('hard link = same file, 0 B', '硬链接 = 同一个文件，0 字节')}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="12" y="159" class="cut">{t('all came over ✓ → write root', '全过来了 ✓ → 写 root')}</text>
           {/if}
           {#if phase >= 2}
-            <rect data-part="library" x="10" y="166" width="280" height="74" rx="8" fill="var(--bg)" stroke="var(--gen)" />
+            <rect data-part="library" x="10" y="166" width="280" height="62" rx="8" fill="var(--bg)" stroke="var(--gen)" />
             <text x="18" y="178" class="mono">~/Library/Application Support/</text>
             <text x="18" y="192" class="mono">SGLang Omni/models/</text>
-            <text x="14" y="206" class="detail">models--&lt;owner&gt;--&lt;name&gt;/ {VOXT_FAMILY_MODEL_NAME}</text>
-            <text x="18" y="220" class="detail">snapshots/{VOXT_FAMILY_MODEL_COMMIT}/ · blobs/ · refs/main</text>
+            <text x="14" y="206" class="detail">{t('sister’s model (2.47 GB)', '同系列的模型（2.47 GB）')}</text>
             {#if phase >= 4}
-              <text x="18" y="234" class="cut">{t('apps that follow models.root → a8379a2', '跟随 models.root 的应用 → a8379a2')}</text>
-            {:else}
-              <text x="18" y="234" class="detail muted">{t('other volumes skipped · no block · 0 B', '别的盘跳过，不挡写入 · 0 字节')}</text>
+              <text x="14" y="220" class="cut">{t('using this setting → this folder', '用这个共享设置 → 同一文件夹')}</text>
             {/if}
           {/if}
           <text x={W / 2} y={H - 6} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.19/3.27 · 2.47 GB: Ch.11 Step 3', '出处：behavior.md §3.19/3.27 · 2.47 GB：第 11 章第 3 步')}</text>
@@ -173,45 +208,41 @@
           <text x="48" y="212" class="detail muted">{t('wants the same model', '也要同一个')}</text>
           <rect data-part="startup" x="20" y="252" width="230" height="218" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="36" y="276" class="label">{t('AT STARTUP', '每次启动时')}</text>
-          <text x="36" y="302" class="detail">{t('open ActNow · read settings.json', '打开 ActNow · 读 settings.json')}</text>
+          <text x="36" y="302" class="detail">{t('open shared folder · read settings.json', '打开共享文件夹 · 读 settings.json')}</text>
           {#if phase >= 1}
-            <text x="36" y="326" class="detail">{t('unset ✓ · follows ✓ · format ok ✓', '没设 ✓ · 跟随 ✓ · 格式支持 ✓')}</text>
-            <text x="36" y="344" class="detail muted">{t('skip: root set · newer family format', '跳过：已设路径 · 家族格式更新')}</text>
-            <text x="36" y="362" class="detail muted">{t('· not following family', '· 不跟随家族')}</text>
+            <text x="36" y="326" class="detail">{t('models.root not set ✓', '没设 models.root ✓')}</text>
+            <text x="36" y="344" class="detail">{t('Voxt uses shared setting ✓', 'Voxt 用共享设置 ✓')}</text>
+            <text x="36" y="362" class="detail">{t('folder format OK ✓', '文件夹格式支持 ✓')}</text>
+            <text x="36" y="380" class="detail muted">{t('skip: path set · newer folder', '跳过：已设路径 · 更新格式')}</text>
+            <text x="36" y="398" class="detail muted">{t('· Voxt keeps own setting', '· Voxt 用自己的设置')}</text>
           {/if}
           {#if phase >= 2}
-            <text x="36" y="384" class="detail cut">{t('Gather: hard-link models', 'Gather：硬链接模型')}</text>
-            <text x="36" y="402" class="detail">{t('sister claims Qwen3-ASR', '同系列认领了 Qwen3-ASR')}</text>
-            <text x="36" y="420" class="detail muted">{t('fail: source has it, hub lacks · retry', '挡住：来源有、hub 没有 · 重试')}</text>
-            <text x="36" y="438" class="detail muted">{t('absent everywhere: write root anyway', '哪里都没有：照样写 models.root')}</text>
+            <text x="36" y="422" class="detail cut">{t('Gather = bring models over', 'Gather = 把模型带过来')}</text>
+            <text x="36" y="442" class="detail">{t('hard link = same file, 0 B', '硬链接 = 同一个文件，0 字节')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="36" y="456" class="cut">{t('Import + notBrought ✓ → write root', '导入和 notBrought ✓ → 写 root')}</text>
+            <text x="36" y="460" class="cut">{t('all came over ✓ → write root', '全过来了 ✓ → 写 root')}</text>
           {/if}
-          <rect data-part="family" x="300" y="74" width="400" height="200" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="316" y="100" class="mono">~/Library/Application Support/ActNow/</text>
-          <text x="316" y="124" class="detail">family.json</text>
-          <text x="316" y="148" class="detail">settings.json</text>
-          <text x="316" y="172" class="detail">apps/ · models/claims/</text>
-          <text x="316" y="196" class="detail">models/removed.json</text>
+          <rect data-part="family" x="300" y="74" width="400" height="180" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="316" y="98" class="label">{t('SHARED FOLDER · ActNow', '共享文件夹 · ActNow')}</text>
+          <text x="316" y="122" class="mono">~/Library/Application Support/ActNow/</text>
+          <text x="316" y="148" class="detail">{t('settings.json = shared settings', 'settings.json = 共享设置')}</text>
+          <text x="316" y="172" class="detail">{t('models.root = which folder holds models', 'models.root = 哪个文件夹放模型')}</text>
           {#if phase < 3}
-            <text x="316" y="226" class="detail" data-root="unset">{t('models.root: unset', 'models.root：没设')}</text>
+            <text x="316" y="202" class="detail" data-root="unset">{t('models.root: not set', 'models.root：没设')}</text>
           {:else}
-            <text x="316" y="226" class="cut" data-root="set">{t('models.root =', 'models.root =')}</text>
-            <text x="316" y="250" class="mono">~/Library/Application Support/SGLang Omni/models</text>
+            <text x="316" y="202" class="cut" data-root="set">{t('models.root =', 'models.root =')}</text>
+            <text x="316" y="226" class="mono">~/Library/Application Support/SGLang Omni/models</text>
           {/if}
           {#if phase >= 2}
-            <rect data-part="library" x="300" y="292" width="400" height="178" rx="10" fill="var(--bg)" stroke="var(--gen)" />
-            <text x="316" y="316" class="mono">~/Library/Application Support/SGLang Omni/models/</text>
-            <text x="316" y="342" class="detail">models--&lt;owner&gt;--&lt;name&gt;/</text>
-            <text x="316" y="366" class="detail">{VOXT_FAMILY_MODEL_NAME}</text>
-            <text x="316" y="390" class="detail">snapshots/{VOXT_FAMILY_MODEL_COMMIT}/ · blobs/ · refs/main</text>
+            <rect data-part="library" x="300" y="270" width="400" height="200" rx="10" fill="var(--bg)" stroke="var(--gen)" />
+            <text x="316" y="294" class="label">{t('VOXT’S MODEL FOLDER', 'VOXT 的模型文件夹')}</text>
+            <text x="316" y="320" class="mono">~/Library/Application Support/SGLang Omni/models/</text>
+            <text x="316" y="346" class="detail">{t('sister’s model (2.47 GB)', '同系列的模型（2.47 GB）')}</text>
+            <text x="316" y="370" class="detail">{t('hard link = another name for the same file · 0 B', '硬链接 = 同一个文件的另一个名字 · 0 字节')}</text>
             {#if phase >= 4}
-              <text x="316" y="420" class="cut">{t('apps that follow models.root → a8379a2', '跟随 models.root 的应用 → a8379a2')}</text>
-              <text x="316" y="442" class="detail">{t('one 2.47 GB copy; two 2.47 GB copies total 4.94 GB', '一份 2.47 GB；两份各 2.47 GB，共 4.94 GB')}</text>
-            {:else}
-              <text x="316" y="420" class="detail">{t('Gather: same-disk models come over; other volumes skipped', 'Gather：同盘模型带过来；别的盘跳过，不挡写入')}</text>
-              <text x="316" y="442" class="detail muted">{t('hard link = another name, not a copy · 0 B', '硬链接 = 另一个名字，不是第二份 · 0 字节')}</text>
+              <text x="316" y="400" class="cut">{t('apps using this setting → this folder', '用这个共享设置的应用 → 这个文件夹')}</text>
+              <text x="316" y="426" class="detail">{t('one 2.47 GB copy; two 2.47 GB copies total 4.94 GB', '一份 2.47 GB；两份各 2.47 GB，共 4.94 GB')}</text>
             {/if}
           {/if}
           {#if phase >= 4}
@@ -304,6 +335,34 @@
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.1, §3.19 · manager.go:57-78 · claims.go:25-62,262-283', '出处：behavior.md §3.1、§3.19 · manager.go:57-78 · claims.go:25-62,262-283')}</text>
         {/if}
       {:else if step === 2}
+        <text x={W / 2} y={phone ? 14 : 30} text-anchor="middle" class="title">{t('WHEN GATHER WRITES models.root', 'Gather 什么时候写 models.root')}</text>
+        <text x={W / 2} y={phone ? 28 : 52} text-anchor="middle" class="subtitle">{t('five inputs · different ends', '五种输入 · 不同结局')}</text>
+        {#if phone}
+          {#each SCENARIOS as sc, i}
+            <g data-scenario={sc.id} data-outcome={sc.outcome}>
+              <text x="12" y={46 + i * 30} class="label">{scT(sc.headPhone, $lang === 'zh')}</text>
+              {#if phase >= sc.phase}
+                <text x="12" y={60 + i * 30} class={sc.outcome === 'write' ? 'detail cut' : 'detail eos'}>{scT(sc.outPhone, $lang === 'zh')}</text>
+              {/if}
+            </g>
+          {/each}
+          <text x={W / 2} y="202" text-anchor="middle" class="detail muted">{t('blue = WRITE models.root · red = NO write', '蓝 = 写 models.root · 红 = 不写')}</text>
+          <text x={W / 2} y={H - 6} text-anchor="middle" class="footnote">{t('Source: claims.go:175-190,230-240 · import.go:228-237', '出处：claims.go:175-190,230-240 · import.go:228-237')}</text>
+        {:else}
+          {#each SCENARIOS as sc, i}
+            <g data-scenario={sc.id} data-outcome={sc.outcome}>
+              <rect x="20" y={76 + i * 70} width="680" height="62" rx="10" fill="var(--bg)" stroke="var(--line)" />
+              <text x="34" y={96 + i * 70} class="label">{scT(sc.head, $lang === 'zh')}</text>
+              <text x="34" y={118 + i * 70} class="detail muted">{scT(sc.input, $lang === 'zh')}</text>
+              {#if phase >= sc.phase}
+                <text x="370" y={118 + i * 70} class={sc.outcome === 'write' ? 'detail cut' : 'detail eos'}>{scT(sc.out, $lang === 'zh')}</text>
+              {/if}
+            </g>
+          {/each}
+          <text x={W / 2} y="450" text-anchor="middle" class="detail muted">{t('blue = WRITE models.root · red = NO write', '蓝 = 写 models.root · 红 = 不写')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: claims.go:175-190,230-240 · import.go:228-237', '出处：claims.go:175-190,230-240 · import.go:228-237')}</text>
+        {/if}
+      {:else if step === 3}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('WHO GETS TO DELETE IT', '谁说了算')}</text>
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('remove my claim, or delete for every app', '只去掉我的认领，或者所有应用一起删')}</text>
         {#if phone}
@@ -371,7 +430,7 @@
           {/if}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.3, §3.21, §3.24 · claims.go:25-55 · manager.go:197-211', '出处：behavior.md §3.3、§3.21、§3.24 · claims.go:25-55 · manager.go:197-211')}</text>
         {/if}
-      {:else if step === 3}
+      {:else if step === 4}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('MAKE ROOM BEFORE LOADING', '装之前先腾地方')}</text>
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t(`budget = ${VOXT_FAMILY_CAP_PCT}% of ${VOXT_FAMILY_PHYSICAL_GB} GB − the other app`, `上限 = ${VOXT_FAMILY_PHYSICAL_GB} GB 的 ${VOXT_FAMILY_CAP_PCT}%，减去别的应用`)}</text>
         {#if phone}
@@ -442,7 +501,7 @@
           {/if}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.29; runtime.go:122-135,202-238 · 16/2.5/1.2 GB are constructed', '出处：behavior.md §3.29；runtime.go:122-135,202-238 · 16／2.5／1.2 GB 是构造的')}</text>
         {/if}
-      {:else if step === 4}
+      {:else if step === 5}
         <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('ONE CLIPBOARD, TWO APPS', '一个剪贴板，两个应用')}</text>
         <text x={W / 2} y={phone ? 45 : 52} text-anchor="middle" class="subtitle">{t('How does a script read the history?', '脚本怎样读历史？')}</text>
         {#if phone}
@@ -508,7 +567,7 @@
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.29; runtime.go:240-254 · the runtime file carries the flag', '出处：behavior.md §3.29；runtime.go:240-254 · 运行时文件带着标记')}</text>
         {/if}
       {/if}
-      {#if !reduced}<LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? H - 70 : 20} />{/if}
+      {#if !reduced}<LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 0 ? H - 40 : step === 2 ? H - 42 : H - 70) : 20} />{/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

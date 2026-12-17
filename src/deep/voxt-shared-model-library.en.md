@@ -1,14 +1,14 @@
-## Step 1 · One library, many apps
+## Step 1 · One model folder, two apps
 
-> **In one line:** Several small apps on one Mac keep their shared records in one family folder; at startup, with `models.root` unset, Voxt gathers the other apps' models into `~/Library/Application Support/SGLang Omni/models` and writes `models.root`, so a 2.47 GB speech model sits on disk once instead of once per app.
+> **In one line:** At startup Voxt reads the shared ActNow folder's settings; if `models.root` is unset and Voxt uses that shared setting, it brings the sister app's model into its own folder as a hard link and writes `models.root` — so one 2.47 GB model is stored once instead of two 2.47 GB copies totaling 4.94 GB.
 
 ### On the stage
 
-- Two apps, `VOXT` and a `SISTER APP`, both want the same speech model. Both are constructed as apps that follow `models.root`; each reads it at its own startup, so a setting written now is used when the other app next starts.
-- At each startup Voxt opens `~/Library/Application Support/ActNow/` (creating it if missing) and reads `settings.json`. That folder holds `family.json`, the shared `settings.json`, `apps/`, `models/claims/` and `models/removed.json`. On the phone, the folder line compresses this to `family.json · settings.json · claims/`; `apps/` and `models/removed.json` are not drawn there.
-- When the check passes (`models.root` unset, Voxt follows the family, the family folder is in a supported format), Voxt runs Gather. It hard-links the other apps' claimed models from libraries on the same disk into `~/Library/Application Support/SGLang Omni/models/`; nothing is downloaded (`0 B`). Other-volume libraries are skipped and do not block the root write. A model installed in an accepted source library but missing from the hub blocks the write; a claimed model absent from every source library does not.
-- A hard link is another name for the same file on the same disk, so nothing is copied or downloaded. Gather calls `Import`, then `notBrought`, then writes `models.root` into `settings.json` with that folder. `notBrought` fails only when an accepted source library has the model installed and the hub does not; a claim absent from every source library returns `ImportAbsent` without an error and does not block the write. If an accepted same-disk model exists in a source but cannot come over (busy or an error), nothing is written and the next start retries. A chosen root, a newer family format, or `follow=false` (Voxt uses its own setting instead of the family's) skips Gather. Other-volume libraries are left to their own app and never hold back `models.root`.
-- The model folder uses the Hugging Face layout: `models--<owner>--<name>/` with `blobs/`, `snapshots/<commit>/` and `refs/main`. Once `models.root` names it, apps that follow `models.root` read that library when they start and point at snapshot `a8379a2`: one 2.47 GB copy is stored; two 2.47 GB copies would total 4.94 GB. An app that does not follow `models.root` keeps its own folder.
+- Two apps, `VOXT` and a `SISTER APP`, both want the same speech model.
+- At startup Voxt opens the shared `ActNow` folder (`~/Library/Application Support/ActNow/`, created if missing) and reads `settings.json`. `settings.json` holds shared settings; `models.root` is the setting that says which folder holds the models.
+- With `models.root` not set, Voxt using this shared setting, and the folder format supported (not a newer format), Voxt runs Gather: the sister's model is brought into Voxt's own folder, `~/Library/Application Support/SGLang Omni/models/`, as a hard link — another name for the same file on the same disk, no second copy, 0 bytes downloaded.
+- When everything has come over, Voxt writes `models.root` with that folder. An already-set path, a newer folder format, or Voxt keeping its own setting skips Gather.
+- Once `models.root` names the folder, apps that use this setting share it: one 2.47 GB copy is stored; two 2.47 GB copies total 4.94 GB.
 
 ### The numbers on the stage
 
@@ -16,20 +16,19 @@
 |---|---|
 | 2.47 GB | the catalogue job from Ch. 11 Step 3: the model's nine files plus the VAD's two |
 | 4.94 GB | two 2.47 GB copies total 4.94 GB (constructed from the same size) |
-| a8379a2 | the short commit of the pinned Qwen3-ASR 1.7B 8bit snapshot, the 2.47 GB model |
-| 0 B | downloaded by Gather: other apps' models come over by hard links on the same disk |
+| 0 B | downloaded by Gather: sister's model comes over as a hard link on the same disk |
 
 ### In code
 
-The family directory defaults to `~/Library/Application Support/ActNow` (`Voxt/internal/actnow/actnow.go:83-92`); v1.x's old layout is not used. The files under it are listed in `Voxt/docs/architecture.md:346`: `family.json`, `apps/<bundle id>.json`, `models/claims/<bundle id>.json`, `models/removed.json`, `runtime/<bundle id>.json` and the shared `settings.json`. An app writes its manifest at every start and when its version, shortcuts, capabilities or model folder change (`Voxt/internal/actnow/manifest.go:1-5,108-117`). The shared keys Voxt participates in are `general.language`, `network.proxy`, `network.hfEndpoints` and `models.root` (`Voxt/internal/actnow/shared.go:19-25`).
+The family directory defaults to `~/Library/Application Support/ActNow` (`Voxt/internal/actnow/actnow.go:83-92`); v1.x's old layout is not used. The files under it are listed in `Voxt/docs/architecture.md:346`: `family.json`, `apps/<bundle id>.json`, `models/claims/<bundle id>.json`, `models/removed.json`, `runtime/<bundle id>.json` and the shared `settings.json`. Not drawn on this stage: those other files, and the Hugging Face layout inside the model folder (`models--<owner>--<name>/`, `snapshots/<commit>/`, `blobs/`, `refs/main`, `a8379a2`). The claim term is defined in Step 2. An app writes its manifest at every start and when its version, shortcuts, capabilities or model folder change (`Voxt/internal/actnow/manifest.go:1-5,108-117`). The shared keys Voxt participates in are `general.language`, `network.proxy`, `network.hfEndpoints` and `models.root` (`Voxt/internal/actnow/shared.go:19-25`); the model folder `$HUB` defaults to `~/Library/Application Support/SGLang Omni/models` (`Voxt/internal/models/hub.go:106-114`; `Voxt/internal/actnow/library.go:1-5`).
 
 At start `openFamily` calls `actnow.Open`, which ensures the family folder and `family.json`, reads `settings.json`, and resolves `$HUB`: the family's `models.root` when Voxt follows it and it is set, else Voxt's own `~/Library/Application Support/SGLang Omni/models` (`Voxt/internal/actnow/actnow.go:83-92,142-152`; `Voxt/internal/models/hub.go:106-114`). Then `startFamily` runs in the background; after the first-start migration it calls `gatherModels` (`Voxt/family.go:77-108`). `gatherModels` returns without doing anything when `models.root` is already set, the family folder is in a newer format than this Voxt knows (its `ReadOnly` flag is set when `family.json`'s spec version is newer, and Voxt writes nothing there; `Voxt/internal/actnow/actnow.go:103-110`), or Voxt does not follow `models.root` (`Voxt/family.go:60-72`); the follow flag for `models.root` is `false` when the user chose a different setting for Voxt, and a missing flag counts as following (`Voxt/internal/settings/family.go:46-50`; `Voxt/internal/actnow/actnow.go:142-152`).
 
-Otherwise `models.Manager.Gather` ensures the hub, hard-links the other apps' claimed models from the library each keeps them in (an empty claim root means the family's old default, `ActNow/models/hub`) into `SGLang Omni/models`, and accepts only libraries on the same disk (`sameDisk` calls `models.SameVolume`; `Voxt/family.go:70`; `Voxt/internal/models/claims.go:162-191,193-204`). `want` contains only claims from accepted same-disk libraries: `others` drops a library when `keep(root)` is false (`claims.go:180,196-209`), so other-volume models are never brought, never fail `notBrought`, and do not block `commit`. `Gather` then calls `Import`, `notBrought`, and `commit`, which writes `settings.json: models.root = <Voxt hub>` (`Voxt/family.go:71`; `Voxt/internal/models/claims.go:175-190`). `notBrought` (`claims.go:230-240`) only marks a repo missing when some source has it installed (`there == true`) and the hub does not; if every source lacks the installed snapshot, `Import` returns `ImportAbsent` without an error (`actnowkit@v0.9.1/models/import.go:228-237`; the absent wanted case is tested in `actnowkit@v0.9.1/models/v08_test.go:134-144`), `notBrought` adds nothing, and `commit` still writes `models.root`. An accepted same-disk model that exists in a source but cannot be brought (busy or an error) returns before `commit`: `models.root` stays unset and the next start tries again; a library on another disk is skipped and its app brings its models over itself (`claims.go:169-174`). Once `models.root` names that folder, an app that follows `models.root` reads that folder and uses it at its next start; claims still decide which app uses which model (Step 2). This is a format check, not a Unix write-permission check: on a supported folder where writing is denied, `ReadOnly` stays false, Gather attempts the work and fails, which also writes no root and retries next start. So sharing is automatic only under those conditions: a user-chosen root stays, and a newer family format or `follow=false` skips the write. The stage's two-app example is constructed; the paths, defaults, order and 2.47 GB job size are real.
+Otherwise `models.Manager.Gather` ensures the hub, hard-links the other apps' claimed models from the library each keeps them in (an empty claim root means the family's old default, `ActNow/models/hub`) into `SGLang Omni/models`, and accepts only libraries on the same disk (`sameDisk` calls `models.SameVolume`; `Voxt/family.go:70`; `Voxt/internal/models/claims.go:162-191,193-204`). It then writes `settings.json: models.root = <Voxt hub>` via `commit` (`Voxt/family.go:71`). Which inputs write `models.root`, which still write it with no claims, and which block it are the five rows of Step 3. Once `models.root` names that folder, an app that follows it reads that folder at its next start; claims still decide which app uses which model (Step 2). This is a format check, not a Unix write-permission check: on a supported folder where writing is denied, `ReadOnly` stays false, Gather attempts the work and fails, which also writes no root and retries next start. The stage's two-app example is constructed; the paths, defaults, format rule and 2.47 GB job size are real.
 
 ### Next
 
-If one app already downloaded the snapshot, how does the other one know it may use it?
+If one app already claims the model, how does the other app see it on disk without downloading?
 
 ## Step 2 · A claim says I use this
 
@@ -56,9 +55,37 @@ Claims live in the family's model store; `Use` claims installed models with orig
 
 ### Next
 
-So a claim decides whether the model counts as installed. What happens when someone wants the files gone?
+When Gather runs on startup, which inputs write `models.root` and which block it?
 
-## Step 3 · Who gets to delete it
+## Step 3 · When Gather writes models.root
+
+> **In one line:** Gather writes `models.root` after its import and missing-model check succeed; a model installed in an accepted same-disk source but missing from the hub blocks the write, while a claim absent from every source (`ImportAbsent`), no accepted claims at all, or a library on another volume still ends with `models.root` written.
+
+### On the stage
+
+- Five labelled rows, the same checks, different inputs and ends:
+- A · installed in sister's folder: sister claims it; her folder has the files → hard link brings it over → WRITE `models.root`.
+- B · claimed, but no folder has the files: sister claims it; no source folder has the files → nothing to bring → WRITE `models.root`.
+- C · files can't come over (busy / error): files are in her folder, but cannot be brought → check fails → NO write; next start retries.
+- D · no other app claims a model: no sister claim at all → skip import + check → WRITE `models.root`.
+- E · sister's files are on another disk: sister claims it; her files are off this disk → skipped, not missing → WRITE `models.root`.
+
+### The numbers on the stage
+
+| Value | Meaning |
+|---|---|
+| 0 B | downloaded by a hard link on the same disk (row A) |
+| no claims | `want` is empty: `Import` and `notBrought` are not called; `commit` still runs (row D) |
+
+### In code
+
+`Gather` ensures the hub, then calls `others` for `srcs, want`; only inside `if len(want) > 0` does it call `Import` and `notBrought`, and `commit()` is outside that block, so no accepted claims still writes `models.root` (`Voxt/internal/models/claims.go:175-190`; `Voxt/family.go:71`). `others` drops libraries where `keep(root)` is false (`claims.go:180,196-209`), which is how row E skips another-volume files without failing the check; `want` contains only claims from accepted same-disk libraries. `notBrought` (`claims.go:230-240`) only marks a repo missing when some source has it installed (`there == true`) and the hub does not — row C, where Import or the check returns an error before `commit` (`claims.go:182-186`), so `models.root` stays unset and the next start retries. A claim whose installed snapshot is absent from every source library returns `ImportAbsent` without an error (`actnowkit@v0.9.1/models/import.go:228-237`; tested in `actnowkit@v0.9.1/models/v08_test.go:134-144`), so `notBrought` adds nothing and `commit` still writes `models.root` (row B). Row A is the hard-link success, and row D is the empty-`want` path. The five rows are constructed inputs for this stage; the branch order and outcomes are real.
+
+### Next
+
+A claim says an app uses the model, and the files are shared. What happens when someone wants the files gone?
+
+## Step 4 · Who gets to delete it
 
 > **In one line:** This App drops Voxt's claim and leaves the files while another claim holds them; All Apps drops the claim, deletes the files even while the other app claims them, and then writes a delete note that the other app reads and acts on later.
 
@@ -83,9 +110,9 @@ So a claim decides whether the model counts as installed. What happens when some
 
 ### Next
 
-The same Mac also has one pool of memory and one clipboard. How do two apps share them?
+The same Mac also has one pool of memory. How do two apps share it?
 
-## Step 4 · Make room before loading
+## Step 5 · Make room before loading
 
 > **In one line:** An app's model budget is 60% of the Mac's memory minus what the other apps hold; when a load does not fit, the app drops its own models idle for 60 s first, largest first, then asks the others and loads anyway after a short wait.
 
@@ -116,7 +143,7 @@ Each running app writes a runtime file, `runtime/<bundle id>.json`, with its pid
 
 Memory is one shared resource. The clipboard is the other one.
 
-## Step 5 · One clipboard, two apps
+## Step 6 · One clipboard, two apps
 
 > **In one line:** Each app writes a paste flag while it uses the clipboard; another app waits at most 500 ms for that flag, then pastes anyway, so a paste never waits longer than 500 ms and two pastes can overlap after that.
 

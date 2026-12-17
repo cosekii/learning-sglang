@@ -1,14 +1,14 @@
-## Step 1 · 一个模型库，几个应用
+## Step 1 · 一个模型文件夹，两个应用
 
-> **一句话：** 同一台 Mac 上几个小应用把共用记录放在同一个小队文件夹里；启动时如果 `models.root` 没设，Voxt 把别的应用的模型用硬链接收进 `~/Library/Application Support/SGLang Omni/models`，再把 `models.root` 写成这个路径，所以一个 2.47 GB 的语音模型在磁盘上只放一份，不是每个应用一份。
+> **一句话：** 启动时 Voxt 读共享的 ActNow 文件夹里的设置；如果 `models.root` 没设、Voxt 用这个共享设置，它把同系列的模型用硬链接带进自己的文件夹并写下 `models.root`——所以一个 2.47 GB 的模型只存一份，不是两份各 2.47 GB、共 4.94 GB。
 
 ### 图上是什么
 
-- 两个应用，`VOXT` 和一个同系列应用，都要同一个语音模型。这里把两个应用都构造为跟随 `models.root` 的应用；每个应用在自己的启动时读它，所以现在写下的设置会在另一个应用下次启动时用上。
-- 每次启动，Voxt 打开 `~/Library/Application Support/ActNow/`（没有就创建）并读 `settings.json`。里面有 `family.json`、共享的 `settings.json`、`apps/`、`models/claims/` 和 `models/removed.json`。手机上文件夹这一行压缩成 `family.json · settings.json · claims/`；`apps/` 和 `models/removed.json` 不画在那儿。
-- 检查通过时（`models.root` 没设、Voxt 跟随家族、家族文件夹格式受支持），Voxt 运行 Gather：把同一块盘上别的应用认领的模型硬链接进 `~/Library/Application Support/SGLang Omni/models/`，不下载（`0 B`）。别的盘上的库跳过，不挡写入 `models.root`。被接受的来源库里装了、但 hub 里没有的模型会挡住写入；所有来源库都没有的认领不挡。
-- 硬链接是同一块盘上同一个文件的另一个名字，不复制也不下载。Gather 先调 `Import`，再调 `notBrought`，然后才把 `models.root` 写进 `settings.json`，值就是那个文件夹。`notBrought` 只在被接受的来源库装了、而 hub 没有时失败；所有来源库都没有的认领返回 `ImportAbsent`，不报错，也不挡写入。被接受的同盘模型在来源里有但带不过来（忙或出错）就不写，下次启动再试。用户已选的路径、更新的家族格式或 `follow=false`（Voxt 不用家族的设置，用自己的）会跳过 Gather。别的盘上的库留给它自己的应用，从不挡 `models.root`。
-- 模型文件夹用 Hugging Face 的样子：`models--<owner>--<name>/`，里面是 `blobs/`、`snapshots/<commit>/` 和 `refs/main`。`models.root` 指向它以后，跟随 `models.root` 的应用在启动时读这个库并指向快照 `a8379a2`：存一份 2.47 GB；两份各 2.47 GB，共 4.94 GB。不跟随 `models.root` 的应用用自己的文件夹。
+- 两个应用，`VOXT` 和一个同系列应用，都要同一个语音模型。
+- 每次启动 Voxt 打开共享的 `ActNow` 文件夹（`~/Library/Application Support/ActNow/`，没有就创建）并读 `settings.json`。`settings.json` 放共享设置；`models.root` 是「哪个文件夹放模型」这一项。
+- `models.root` 没设、Voxt 用这个共享设置、且文件夹格式受支持（不是更新版格式）时，Voxt 运行 Gather：同系列的模型被带进 Voxt 自己的文件夹 `~/Library/Application Support/SGLang Omni/models/`，方式是一个硬链接——同一块盘上同一个文件的另一个名字，不占第二份，下载 0 字节。
+- 全部过来了，Voxt 就把 `models.root` 写成这个文件夹。已经设了路径、文件夹格式更新、或 Voxt 用自己的设置，会跳过 Gather。
+- `models.root` 指向这个文件夹后，用这个共享设置的应用共用它：存一份 2.47 GB；两份各 2.47 GB，共 4.94 GB。
 
 ### 代入图上的数
 
@@ -16,20 +16,19 @@
 |---|---|
 | 2.47 GB | 第 11 章第 3 步那个目录任务：模型的九个文件加 VAD 的两个 |
 | 4.94 GB | 两份各 2.47 GB，共 4.94 GB（用同一个大小构造） |
-| a8379a2 | 钉住的 Qwen3-ASR 1.7B 8bit 快照的短 commit，就是 2.47 GB 这个模型 |
-| 0 B | Gather 下载的字节：别的应用在同一块盘上的模型用硬链接带过来 |
+| 0 B | Gather 下载的字节：同系列的模型在同一块盘上用硬链接过来 |
 
 ### 代码里
 
-小队文件夹默认是 `~/Library/Application Support/ActNow`（`Voxt/internal/actnow/actnow.go:83-92`），不用 1.x 的旧布局。里面的文件见 `Voxt/docs/architecture.md:346`：`family.json`、`apps/<bundle id>.json`、`models/claims/<bundle id>.json`、`models/removed.json`、`runtime/<bundle id>.json` 和共享的 `settings.json`。应用每次启动都会写名片，版本、快捷键、能力或模型文件夹变了也重写（`Voxt/internal/actnow/manifest.go:1-5,108-117`）。Voxt 参与的共享键是 `general.language`、`network.proxy`、`network.hfEndpoints` 和 `models.root`（`Voxt/internal/actnow/shared.go:19-25`）。
+小队文件夹默认是 `~/Library/Application Support/ActNow`（`Voxt/internal/actnow/actnow.go:83-92`），不用 1.x 的旧布局。里面的文件见 `Voxt/docs/architecture.md:346`：`family.json`、`apps/<bundle id>.json`、`models/claims/<bundle id>.json`、`models/removed.json`、`runtime/<bundle id>.json` 和共享的 `settings.json`。图上没有画这些别的文件，也没有画模型文件夹里的 Hugging Face 布局（`models--<owner>--<name>/`、`snapshots/<commit>/`、`blobs/`、`refs/main`、`a8379a2`）。认领这个词在第 2 步定义。应用每次启动都会写名片，版本、快捷键、能力或模型文件夹变了也重写（`Voxt/internal/actnow/manifest.go:1-5,108-117`）。Voxt 参与的共享键是 `general.language`、`network.proxy`、`network.hfEndpoints` 和 `models.root`（`Voxt/internal/actnow/shared.go:19-25`）；模型文件夹 `$HUB` 默认 `~/Library/Application Support/SGLang Omni/models`（`Voxt/internal/models/hub.go:106-114`；`Voxt/internal/actnow/library.go:1-5`）。
 
 启动时 `openFamily` 调用 `actnow.Open`：确保小队文件夹和 `family.json` 存在，读 `settings.json`，并决定 `$HUB`——跟随家族且 `models.root` 已设时用它，否则用 Voxt 自己的 `~/Library/Application Support/SGLang Omni/models`（`Voxt/internal/actnow/actnow.go:83-92,142-152`；`Voxt/internal/models/hub.go:106-114`）。之后 `startFamily` 在后台跑；第一次用家族协议启动的迁移做完后，调用 `gatherModels`（`Voxt/family.go:77-108`）。`gatherModels` 在三种情况下什么都不做：`models.root` 已经设了、小队文件夹的格式比这个 Voxt 认识的更新（`family.json` 的规范版本更新时 `ReadOnly` 标志为真，Voxt 不往里写；`Voxt/internal/actnow/actnow.go:103-110`）、或 Voxt 不跟随 `models.root`（`Voxt/family.go:60-72`）；`models.root` 的跟随标志在用户给 Voxt 单独设了值时为 `false`，没有写标志算跟随（`Voxt/internal/settings/family.go:46-50`；`Voxt/internal/actnow/actnow.go:142-152`）。
 
-否则 `models.Manager.Gather` 先确保 hub 存在，把别的应用认领的模型从它们各自的库里（认领的目录为空时算家族的旧默认库 `ActNow/models/hub`）硬链接进 `SGLang Omni/models`，且只接受同一块盘上的库（`sameDisk` 调 `models.SameVolume`；`Voxt/family.go:70`；`Voxt/internal/models/claims.go:162-191,193-204`）。`want` 只包含被接受的同盘库的认领：`others` 在 `keep(root)` 为假时丢掉那个库（`claims.go:180,196-209`），所以别的盘上的模型既不会被带过来，也不会让 `notBrought` 失败，还不挡 `commit`。`Gather` 依次调用 `Import`、`notBrought`、`commit`，才写入 `settings.json: models.root = <Voxt hub>`（`Voxt/family.go:71`；`Voxt/internal/models/claims.go:175-190`）。`notBrought`（`claims.go:230-240`）只在某个来源装了（`there == true`）而 hub 没有时才把它记为缺失；如果所有来源都没有已安装的快照，`Import` 返回 `ImportAbsent` 而不报错（`actnowkit@v0.9.1/models/import.go:228-237`；这个缺席的 want 例在 `actnowkit@v0.9.1/models/v08_test.go:134-144` 测过），`notBrought` 什么都不加，`commit` 照样写入 `models.root`。被接受的同盘模型在来源里有但带不过来（忙或出错），会在 `commit` 之前返回：`models.root` 保持没设，下次启动再试；另一块盘上的库会被跳过，由它的应用自己带过来（`claims.go:169-174`）。`models.root` 指向这个文件夹后，跟随 `models.root` 的应用在下次启动时读这个文件夹并使用它；哪个应用用哪个模型仍由认领条决定（第 2 步）。这是格式检查，不是 Unix 写权限检查：格式受支持的文件夹若写入被拒，`ReadOnly` 仍为假，Gather 会尝试并失败，同样不写 `models.root`、下次启动再试。所以共用只在这些条件下自动发生：用户选过的路径不动，更新的家族格式或 `follow=false` 不写。台上两个应用是构造的；路径、默认值、顺序和 2.47 GB 的目录大小是真的。
+否则 `models.Manager.Gather` 先确保 hub 存在，把别的应用认领的模型从它们各自的库里（认领的目录为空时算家族的旧默认库 `ActNow/models/hub`）硬链接进 `SGLang Omni/models`，且只接受同一块盘上的库（`sameDisk` 调 `models.SameVolume`；`Voxt/family.go:70`；`Voxt/internal/models/claims.go:162-191,193-204`）。然后经 `commit` 写入 `settings.json: models.root = <Voxt hub>`（`Voxt/family.go:71`）。哪些输入会写 `models.root`、哪些没有认领也照写、哪些会挡住，见第 3 步的五种情况。`models.root` 指向这个文件夹后，跟随它的应用在下次启动时读这个文件夹并使用它；哪个应用用哪个模型仍由认领条决定（第 2 步）。这是格式检查，不是 Unix 写权限检查：格式受支持的文件夹若写入被拒，`ReadOnly` 仍为假，Gather 会尝试并失败，同样不写 `models.root`、下次启动再试。台上两个应用是构造的；路径、默认值、格式规则和 2.47 GB 的目录大小是真的。
 
 ### 接下来
 
-一个应用已经下好了这份快照，另一个怎样知道它可以直接用？
+一个应用已经认领了这个模型，另一个怎样不下载就看到它在磁盘上？
 
 ## Step 2 · 认领条说「我要用」
 
@@ -56,9 +55,37 @@
 
 ### 接下来
 
-认领决定模型算不算装了。那要删文件的时候，谁说了算？
+启动时 Gather 运行，哪些输入会写 `models.root`，哪些会挡住它？
 
-## Step 3 · 谁说了算
+## Step 3 · Gather 什么时候写 models.root
+
+> **一句话：** Gather 在导入和缺失检查成功后才写 `models.root`；被接受的同盘来源里装了、但 hub 没有的模型会挡住写入，而所有来源都没有的认领（`ImportAbsent`）、根本没有被接受的认领、或库在另一块盘时，最后仍会写 `models.root`。
+
+### 图上是什么
+
+- 五行标号，同样的检查，不同的输入和结局：
+- A · 文件在同系列文件夹里：同系列认领了它，她的文件夹里有文件 → 硬链接带过来 → 写 `models.root`。
+- B · 认领了，但哪个文件夹都没有文件：同系列认领了它，但哪个来源文件夹都没有文件 → 没东西可带 → 写 `models.root`。
+- C · 文件带不过来（忙／出错）：文件在她文件夹里，但带不过来 → 检查失败 → 不写；下次启动再试。
+- D · 别的应用都没有认领：同系列没有认领任何模型 → 跳过导入和检查 → 写 `models.root`。
+- E · 同系列的文件在另一块盘：同系列认领了它，文件不在这块盘 → 跳过，不算缺失 → 写 `models.root`。
+
+### 代入图上的数
+
+| 数 | 意思 |
+|---|---|
+| 0 B | 同一块盘上用硬链接下载的字节（行 A） |
+| 没有认领 | `want` 为空：不调用 `Import` 和 `notBrought`，`commit` 仍运行（行 D） |
+
+### 代码里
+
+`Gather` 先确保 hub 存在，再用 `others` 得到 `srcs, want`；只有 `len(want) > 0` 时才调用 `Import` 和 `notBrought`，而 `commit()` 在这块之外，所以没有被接受的认领仍会写 `models.root`（`Voxt/internal/models/claims.go:175-190`；`Voxt/family.go:71`）。`others` 在 `keep(root)` 为假时丢掉那个库（`claims.go:180,196-209`），所以行 E 跳过另一块盘的文件、不让检查失败；`want` 只包含被接受的同盘库的认领。`notBrought`（`claims.go:230-240`）只在某个来源装了（`there == true`）而 hub 没有时才把它记为缺失——行 C，此时 Import 或检查在 `commit` 之前返回错误（`claims.go:182-186`），`models.root` 保持没设，下次启动再试。认领了但在所有来源库都没有已安装快照时，`Import` 返回 `ImportAbsent` 而不报错（`actnowkit@v0.9.1/models/import.go:228-237`；`actnowkit@v0.9.1/models/v08_test.go:134-144` 测过），`notBrought` 不加东西，`commit` 仍写 `models.root`（行 B）。行 A 是硬链接成功，行 D 是 `want` 为空。五种情况是这个台上的构造输入；分支顺序和结局是真的。
+
+### 接下来
+
+认领条说一个应用用这个模型，文件是共用的。有人想让文件消失时会怎样？
+
+## Step 4 · 谁说了算
 
 > **一句话：** 只删本应用时，Voxt 去掉认领；别的认领还要，文件就留着。所有应用一起删时，先去掉认领，别人还在用也删文件，然后写一张删除条，别的应用下次读到再去掉自己的认领。
 
@@ -83,9 +110,9 @@
 
 ### 接下来
 
-同一台 Mac 还只有一份内存和一个剪贴板。两个应用怎样共用？
+同一台 Mac 还有一份内存。两个应用怎样共用？
 
-## Step 4 · 装之前先腾地方
+## Step 5 · 装之前先腾地方
 
 > **一句话：** 一个应用给模型用的上限，是 Mac 内存的 60% 再减去别的应用占用的；一次加载放不下时，它先卸掉自己闲了 60 秒的模型（大的先），再问别的应用，等一小会儿然后照样加载。
 
@@ -116,7 +143,7 @@
 
 内存是一份共用的资源，剪贴板是另一份。
 
-## Step 5 · 一个剪贴板，两个应用
+## Step 6 · 一个剪贴板，两个应用
 
 > **一句话：** 每个应用用剪贴板时都写下「正在粘贴」；另一个应用最多等这个标记 500 毫秒，然后照样粘贴，所以一次粘贴最多等 500 毫秒，之后两次粘贴可能重叠。
 

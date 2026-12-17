@@ -1,8 +1,8 @@
 {
   "base": "http://localhost:4377/learning-sglang",
-  "checks": 5407,
-  "states": 48,
-  "entries": 8,
+  "checks": 12366,
+  "states": 104,
+  "entries": 16,
   "failures": [],
   "neg": [
     {
@@ -19,284 +19,1711 @@
     }
   ],
   "shots": [
-    ".bot/out/voxt244-audit/en-desktop-p0.png",
-    ".bot/out/voxt244-audit/en-desktop-p1.png",
-    ".bot/out/voxt244-audit/en-desktop-p2.png",
-    ".bot/out/voxt244-audit/en-desktop-p3.png",
-    ".bot/out/voxt244-audit/en-desktop-p4.png",
-    ".bot/out/voxt244-audit/en-desktop-p3.png",
-    ".bot/out/voxt244-audit/zh-390-p0.png",
-    ".bot/out/voxt244-audit/zh-390-p1.png",
-    ".bot/out/voxt244-audit/zh-390-p2.png",
-    ".bot/out/voxt244-audit/zh-390-p3.png",
-    ".bot/out/voxt244-audit/zh-390-p4.png",
-    ".bot/out/voxt244-audit/zh-390-p1.png"
+    ".bot/out/voxt244-audit/en-desktop-s1-p0.png",
+    ".bot/out/voxt244-audit/en-desktop-s1-p1.png",
+    ".bot/out/voxt244-audit/en-desktop-s1-p2.png",
+    ".bot/out/voxt244-audit/en-desktop-s1-p3.png",
+    ".bot/out/voxt244-audit/en-desktop-s1-p4.png",
+    ".bot/out/voxt244-audit/zh-390-s1-p0.png",
+    ".bot/out/voxt244-audit/zh-390-s1-p1.png",
+    ".bot/out/voxt244-audit/zh-390-s1-p2.png",
+    ".bot/out/voxt244-audit/zh-390-s1-p3.png",
+    ".bot/out/voxt244-audit/zh-390-s1-p4.png",
+    ".bot/out/voxt244-audit/zh-390-s1-p0.png"
   ],
   "rows": [
     {
       "name": "en-desktop",
+      "step": 1,
       "states": 5,
       "minFont": 10.217806603773585,
       "controlsBottom": null,
       "captionTop": null,
-      "maxCaptionBottom": null,
-      "docHeight": 900,
+      "canvasHeight": 518.3125
+    },
+    {
+      "name": "en-desktop",
+      "step": 3,
+      "states": 6,
+      "minFont": 10.217806603773585,
+      "controlsBottom": null,
+      "captionTop": null,
       "canvasHeight": 518.3125
     },
     {
       "name": "zh-desktop",
+      "step": 1,
       "states": 5,
       "minFont": 10.715919811320754,
       "controlsBottom": null,
       "captionTop": null,
-      "maxCaptionBottom": null,
-      "docHeight": 900,
+      "canvasHeight": 542.3125
+    },
+    {
+      "name": "zh-desktop",
+      "step": 3,
+      "states": 6,
+      "minFont": 10.715919811320754,
+      "controlsBottom": null,
+      "captionTop": null,
       "canvasHeight": 542.3125
     },
     {
       "name": "en-390",
+      "step": 1,
       "states": 5,
-      "minFont": 11.00000535368217,
-      "controlsBottom": 808.4375,
-      "captionTop": 610.265625,
-      "maxCaptionBottom": 732.0625,
-      "docHeight": 860,
-      "canvasHeight": 316.59375
+      "minFont": 10.999996230309959,
+      "controlsBottom": 794.328125,
+      "captionTop": 596.15625,
+      "canvasHeight": 302.484375
+    },
+    {
+      "name": "en-390",
+      "step": 3,
+      "states": 6,
+      "minFont": 10.999999885416667,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375,
+      "canvasHeight": 288.59375
     },
     {
       "name": "zh-390",
+      "step": 1,
       "states": 5,
       "minFont": 10.999999885416667,
       "controlsBottom": 792.40625,
       "captionTop": 594.234375,
-      "maxCaptionBottom": 716.03125,
-      "docHeight": 844,
-      "canvasHeight": 331.609375
+      "canvasHeight": 324.5625
+    },
+    {
+      "name": "zh-390",
+      "step": 3,
+      "states": 6,
+      "minFont": 10.999999885416667,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375,
+      "canvasHeight": 311.625
     },
     {
       "name": "en-360",
+      "step": 1,
       "states": 5,
-      "minFont": 11.000002483042637,
-      "controlsBottom": 815.03125,
-      "captionTop": 616.859375,
-      "maxCaptionBottom": 738.65625,
-      "docHeight": 867,
-      "canvasHeight": 290.796875
+      "minFont": 11.000028887195121,
+      "controlsBottom": 802.125,
+      "captionTop": 603.953125,
+      "canvasHeight": 277.890625
+    },
+    {
+      "name": "en-360",
+      "step": 3,
+      "states": 6,
+      "minFont": 11.000051145833332,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375,
+      "canvasHeight": 261.203125
     },
     {
       "name": "zh-360",
+      "step": 1,
       "states": 5,
       "minFont": 11.000051145833332,
       "controlsBottom": 792.40625,
       "captionTop": 594.234375,
-      "maxCaptionBottom": 716.03125,
-      "docHeight": 844,
-      "canvasHeight": 306.71875
+      "canvasHeight": 300.265625
+    },
+    {
+      "name": "zh-360",
+      "step": 3,
+      "states": 6,
+      "minFont": 11.000051145833332,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375,
+      "canvasHeight": 288.4375
     },
     {
       "name": "en-430",
+      "step": 1,
       "states": 5,
-      "minFont": 10.999999890988372,
-      "controlsBottom": 842.84375,
-      "captionTop": 644.671875,
-      "maxCaptionBottom": 766.46875,
-      "docHeight": 894,
-      "canvasHeight": 351
+      "minFont": 10.999999105691057,
+      "controlsBottom": 827.125,
+      "captionTop": 628.953125,
+      "canvasHeight": 335.28125
+    },
+    {
+      "name": "en-430",
+      "step": 3,
+      "states": 6,
+      "minFont": 10.99999454799107,
+      "controlsBottom": 798.328125,
+      "captionTop": 600.15625,
+      "canvasHeight": 306.484375
     },
     {
       "name": "zh-430",
+      "step": 1,
       "states": 5,
       "minFont": 10.99999390625,
       "controlsBottom": 792.40625,
       "captionTop": 594.234375,
-      "maxCaptionBottom": 716.03125,
-      "docHeight": 844,
-      "canvasHeight": 359.859375
+      "canvasHeight": 352
+    },
+    {
+      "name": "zh-430",
+      "step": 3,
+      "states": 6,
+      "minFont": 10.99999390625,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375,
+      "canvasHeight": 337.59375
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "en-desktop",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · INSTALLED IN SISTER’S FOLDER",
+            "sister claims it; her folder has the files",
+            "→ hard link brings it over → WRITE models.root"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · CLAIMED, BUT NO FOLDER HAS THE FILES",
+            "sister claims it; no source folder has the files",
+            "→ nothing to bring → WRITE models.root"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · FILES CAN’T COME OVER (busy / error)",
+            "files are in her folder, but cannot be brought",
+            "→ check fails → NO write · next start retries"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · NO OTHER APP CLAIMS A MODEL",
+            "no sister claim at all",
+            "→ skip import + check → WRITE models.root"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · SISTER’S FILES ARE ON ANOTHER DISK",
+            "sister claims it; her files are off this disk",
+            "→ skipped, not missing → WRITE models.root"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "en-desktop",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · INSTALLED IN SISTER’S FOLDER",
+            "sister claims it; her folder has the files",
+            "→ hard link brings it over → WRITE models.root"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · CLAIMED, BUT NO FOLDER HAS THE FILES",
+            "sister claims it; no source folder has the files",
+            "→ nothing to bring → WRITE models.root"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · FILES CAN’T COME OVER (busy / error)",
+            "files are in her folder, but cannot be brought",
+            "→ check fails → NO write · next start retries"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · NO OTHER APP CLAIMS A MODEL",
+            "no sister claim at all",
+            "→ skip import + check → WRITE models.root"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · SISTER’S FILES ARE ON ANOTHER DISK",
+            "sister claims it; her files are off this disk",
+            "→ skipped, not missing → WRITE models.root"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zh-desktop",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · 文件在同系列文件夹里",
+            "同系列认领了它，她的文件夹里有文件",
+            "→ 硬链接带过来 → 写 models.root"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · 认领了，但哪个文件夹都没有文件",
+            "同系列认领了它，但哪个来源文件夹都没有文件",
+            "→ 没东西可带 → 写 models.root"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · 文件带不过来（忙／出错）",
+            "文件在她文件夹里，但带不过来",
+            "→ 检查失败 → 不写 · 下次启动再试"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · 别的应用都没有认领",
+            "同系列没有认领任何模型",
+            "→ 跳过导入和检查 → 写 models.root"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · 同系列的文件在另一块盘",
+            "同系列认领了它，文件不在这块盘",
+            "→ 跳过，不算缺失 → 写 models.root"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zh-desktop",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · 文件在同系列文件夹里",
+            "同系列认领了它，她的文件夹里有文件",
+            "→ 硬链接带过来 → 写 models.root"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · 认领了，但哪个文件夹都没有文件",
+            "同系列认领了它，但哪个来源文件夹都没有文件",
+            "→ 没东西可带 → 写 models.root"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · 文件带不过来（忙／出错）",
+            "文件在她文件夹里，但带不过来",
+            "→ 检查失败 → 不写 · 下次启动再试"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · 别的应用都没有认领",
+            "同系列没有认领任何模型",
+            "→ 跳过导入和检查 → 写 models.root"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · 同系列的文件在另一块盘",
+            "同系列认领了它，文件不在这块盘",
+            "→ 跳过，不算缺失 → 写 models.root"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "en-390",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · claim + files in sister’s folder",
+            "→ hard link → WRITE"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · claim, but no folder has files",
+            "→ nothing to bring → WRITE"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · files can’t come over (busy/error)",
+            "→ NO write · next start retries"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · no other app claims a model",
+            "→ skip import/check → WRITE"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · sister’s files on another disk",
+            "→ skipped, not missing → WRITE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "en-390",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · claim + files in sister’s folder",
+            "→ hard link → WRITE"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · claim, but no folder has files",
+            "→ nothing to bring → WRITE"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · files can’t come over (busy/error)",
+            "→ NO write · next start retries"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · no other app claims a model",
+            "→ skip import/check → WRITE"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · sister’s files on another disk",
+            "→ skipped, not missing → WRITE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zh-390",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · 认领 + 文件在同系列文件夹",
+            "→ 硬链接 → 写"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · 认领了，哪里都没有文件",
+            "→ 没东西可带 → 写"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · 文件带不过来（忙／出错）",
+            "→ 不写 · 下次启动再试"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · 没有别的应用认领",
+            "→ 跳过导入和检查 → 写"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · 文件在另一块盘",
+            "→ 跳过，不算缺失 → 写"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zh-390",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · 认领 + 文件在同系列文件夹",
+            "→ 硬链接 → 写"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · 认领了，哪里都没有文件",
+            "→ 没东西可带 → 写"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · 文件带不过来（忙／出错）",
+            "→ 不写 · 下次启动再试"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · 没有别的应用认领",
+            "→ 跳过导入和检查 → 写"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · 文件在另一块盘",
+            "→ 跳过，不算缺失 → 写"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "en-360",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · claim + files in sister’s folder",
+            "→ hard link → WRITE"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · claim, but no folder has files",
+            "→ nothing to bring → WRITE"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · files can’t come over (busy/error)",
+            "→ NO write · next start retries"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · no other app claims a model",
+            "→ skip import/check → WRITE"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · sister’s files on another disk",
+            "→ skipped, not missing → WRITE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "en-360",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · claim + files in sister’s folder",
+            "→ hard link → WRITE"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · claim, but no folder has files",
+            "→ nothing to bring → WRITE"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · files can’t come over (busy/error)",
+            "→ NO write · next start retries"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · no other app claims a model",
+            "→ skip import/check → WRITE"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · sister’s files on another disk",
+            "→ skipped, not missing → WRITE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zh-360",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · 认领 + 文件在同系列文件夹",
+            "→ 硬链接 → 写"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · 认领了，哪里都没有文件",
+            "→ 没东西可带 → 写"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · 文件带不过来（忙／出错）",
+            "→ 不写 · 下次启动再试"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · 没有别的应用认领",
+            "→ 跳过导入和检查 → 写"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · 文件在另一块盘",
+            "→ 跳过，不算缺失 → 写"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zh-360",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · 认领 + 文件在同系列文件夹",
+            "→ 硬链接 → 写"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · 认领了，哪里都没有文件",
+            "→ 没东西可带 → 写"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · 文件带不过来（忙／出错）",
+            "→ 不写 · 下次启动再试"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · 没有别的应用认领",
+            "→ 跳过导入和检查 → 写"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · 文件在另一块盘",
+            "→ 跳过，不算缺失 → 写"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "en-430",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · claim + files in sister’s folder",
+            "→ hard link → WRITE"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · claim, but no folder has files",
+            "→ nothing to bring → WRITE"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · files can’t come over (busy/error)",
+            "→ NO write · next start retries"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · no other app claims a model",
+            "→ skip import/check → WRITE"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · sister’s files on another disk",
+            "→ skipped, not missing → WRITE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "en-430",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · claim + files in sister’s folder",
+            "→ hard link → WRITE"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · claim, but no folder has files",
+            "→ nothing to bring → WRITE"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · files can’t come over (busy/error)",
+            "→ NO write · next start retries"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · no other app claims a model",
+            "→ skip import/check → WRITE"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · sister’s files on another disk",
+            "→ skipped, not missing → WRITE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zh-430",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · 认领 + 文件在同系列文件夹",
+            "→ 硬链接 → 写"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · 认领了，哪里都没有文件",
+            "→ 没东西可带 → 写"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · 文件带不过来（忙／出错）",
+            "→ 不写 · 下次启动再试"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · 没有别的应用认领",
+            "→ 跳过导入和检查 → 写"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · 文件在另一块盘",
+            "→ 跳过，不算缺失 → 写"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zh-430",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · 认领 + 文件在同系列文件夹",
+            "→ 硬链接 → 写"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · 认领了，哪里都没有文件",
+            "→ 没东西可带 → 写"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · 文件带不过来（忙／出错）",
+            "→ 不写 · 下次启动再试"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · 没有别的应用认领",
+            "→ 跳过导入和检查 → 写"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · 文件在另一块盘",
+            "→ 跳过，不算缺失 → 写"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reduced-en-desktop-s3",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · INSTALLED IN SISTER’S FOLDER",
+            "sister claims it; her folder has the files",
+            "→ hard link brings it over → WRITE models.root"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · CLAIMED, BUT NO FOLDER HAS THE FILES",
+            "sister claims it; no source folder has the files",
+            "→ nothing to bring → WRITE models.root"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · FILES CAN’T COME OVER (busy / error)",
+            "files are in her folder, but cannot be brought",
+            "→ check fails → NO write · next start retries"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · NO OTHER APP CLAIMS A MODEL",
+            "no sister claim at all",
+            "→ skip import + check → WRITE models.root"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · SISTER’S FILES ARE ON ANOTHER DISK",
+            "sister claims it; her files are off this disk",
+            "→ skipped, not missing → WRITE models.root"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reduced-zh-desktop-s3",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · 文件在同系列文件夹里",
+            "同系列认领了它，她的文件夹里有文件",
+            "→ 硬链接带过来 → 写 models.root"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · 认领了，但哪个文件夹都没有文件",
+            "同系列认领了它，但哪个来源文件夹都没有文件",
+            "→ 没东西可带 → 写 models.root"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · 文件带不过来（忙／出错）",
+            "文件在她文件夹里，但带不过来",
+            "→ 检查失败 → 不写 · 下次启动再试"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · 别的应用都没有认领",
+            "同系列没有认领任何模型",
+            "→ 跳过导入和检查 → 写 models.root"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · 同系列的文件在另一块盘",
+            "同系列认领了它，文件不在这块盘",
+            "→ 跳过，不算缺失 → 写 models.root"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reduced-en-390-s3",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · claim + files in sister’s folder",
+            "→ hard link → WRITE"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · claim, but no folder has files",
+            "→ nothing to bring → WRITE"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · files can’t come over (busy/error)",
+            "→ NO write · next start retries"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · no other app claims a model",
+            "→ skip import/check → WRITE"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · sister’s files on another disk",
+            "→ skipped, not missing → WRITE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reduced-zh-390-s3",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · 认领 + 文件在同系列文件夹",
+            "→ 硬链接 → 写"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · 认领了，哪里都没有文件",
+            "→ 没东西可带 → 写"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · 文件带不过来（忙／出错）",
+            "→ 不写 · 下次启动再试"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · 没有别的应用认领",
+            "→ 跳过导入和检查 → 写"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · 文件在另一块盘",
+            "→ 跳过，不算缺失 → 写"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reduced-en-360-s3",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · claim + files in sister’s folder",
+            "→ hard link → WRITE"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · claim, but no folder has files",
+            "→ nothing to bring → WRITE"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · files can’t come over (busy/error)",
+            "→ NO write · next start retries"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · no other app claims a model",
+            "→ skip import/check → WRITE"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · sister’s files on another disk",
+            "→ skipped, not missing → WRITE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reduced-zh-360-s3",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · 认领 + 文件在同系列文件夹",
+            "→ 硬链接 → 写"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · 认领了，哪里都没有文件",
+            "→ 没东西可带 → 写"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · 文件带不过来（忙／出错）",
+            "→ 不写 · 下次启动再试"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · 没有别的应用认领",
+            "→ 跳过导入和检查 → 写"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · 文件在另一块盘",
+            "→ 跳过，不算缺失 → 写"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reduced-en-430-s3",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · claim + files in sister’s folder",
+            "→ hard link → WRITE"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · claim, but no folder has files",
+            "→ nothing to bring → WRITE"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · files can’t come over (busy/error)",
+            "→ NO write · next start retries"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · no other app claims a model",
+            "→ skip import/check → WRITE"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · sister’s files on another disk",
+            "→ skipped, not missing → WRITE"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "reduced-zh-430-s3",
+      "outcomes": [
+        {
+          "id": "A",
+          "outcome": "write",
+          "texts": [
+            "A · 认领 + 文件在同系列文件夹",
+            "→ 硬链接 → 写"
+          ]
+        },
+        {
+          "id": "B",
+          "outcome": "write",
+          "texts": [
+            "B · 认领了，哪里都没有文件",
+            "→ 没东西可带 → 写"
+          ]
+        },
+        {
+          "id": "C",
+          "outcome": "no-write",
+          "texts": [
+            "C · 文件带不过来（忙／出错）",
+            "→ 不写 · 下次启动再试"
+          ]
+        },
+        {
+          "id": "D",
+          "outcome": "write",
+          "texts": [
+            "D · 没有别的应用认领",
+            "→ 跳过导入和检查 → 写"
+          ]
+        },
+        {
+          "id": "E",
+          "outcome": "write",
+          "texts": [
+            "E · 文件在另一块盘",
+            "→ 跳过，不算缺失 → 写"
+          ]
+        }
+      ]
     }
   ],
   "deep": [
     {
-      "name": "deep-en-desktop",
+      "name": "deep-s1-en-desktop",
+      "step": 1,
+      "entry": "direct",
       "expanded": "true",
       "open": true,
       "focusInside": true,
+      "matchesModal": true,
+      "tab": {
+        "count": 2,
+        "afterShift": true,
+        "afterTab": true
+      },
       "docOverflow": 0,
       "bodyOverflow": 0,
-      "tables": [
-        {
-          "sw": 441,
-          "cw": 441,
-          "leftOver": 0,
-          "rightOver": 0
-        }
-      ]
+      "panelRect": {
+        "w": 489.59375,
+        "h": 900,
+        "top": 0,
+        "bottom": 900
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "stageMinFont": 10.217806603773585
     },
     {
-      "name": "deep-zh-desktop",
+      "name": "deep-s1-zh-desktop",
+      "step": 1,
+      "entry": "direct",
       "expanded": "true",
       "open": true,
       "focusInside": true,
+      "matchesModal": true,
+      "tab": {
+        "count": 2,
+        "afterShift": true,
+        "afterTab": true
+      },
       "docOverflow": 0,
       "bodyOverflow": 0,
-      "tables": [
-        {
-          "sw": 441,
-          "cw": 441,
-          "leftOver": 0,
-          "rightOver": 0
-        }
-      ]
+      "panelRect": {
+        "w": 489.59375,
+        "h": 900,
+        "top": 0,
+        "bottom": 900
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "stageMinFont": 10.715919811320754
     },
     {
-      "name": "deep-en-360",
+      "name": "deep-s1-en-390",
+      "step": 1,
+      "entry": "direct",
       "expanded": "true",
       "open": true,
       "focusInside": true,
+      "matchesModal": true,
+      "tab": {
+        "count": 2,
+        "afterShift": true,
+        "afterTab": true
+      },
       "docOverflow": 0,
       "bodyOverflow": 0,
-      "tables": [
-        {
-          "sw": 312,
-          "cw": 312,
-          "leftOver": 0,
-          "rightOver": 0
-        }
-      ]
+      "panelRect": {
+        "w": 390,
+        "h": 506.390625,
+        "top": 337.609375,
+        "bottom": 844
+      },
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "stageMinFont": 10.999996230309959
     },
     {
-      "name": "deep-en-390",
+      "name": "deep-s1-zh-390",
+      "step": 1,
+      "entry": "direct",
       "expanded": "true",
       "open": true,
       "focusInside": true,
+      "matchesModal": true,
+      "tab": {
+        "count": 2,
+        "afterShift": true,
+        "afterTab": true
+      },
       "docOverflow": 0,
       "bodyOverflow": 0,
-      "tables": [
-        {
-          "sw": 342,
-          "cw": 342,
-          "leftOver": 0,
-          "rightOver": 0
-        }
-      ]
+      "panelRect": {
+        "w": 390,
+        "h": 506.390625,
+        "top": 337.609375,
+        "bottom": 844
+      },
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "stageMinFont": 10.999999885416667
     },
     {
-      "name": "deep-en-430",
+      "name": "deep-s1-en-360",
+      "step": 1,
+      "entry": "direct",
       "expanded": "true",
       "open": true,
       "focusInside": true,
+      "matchesModal": true,
+      "tab": {
+        "count": 2,
+        "afterShift": true,
+        "afterTab": true
+      },
       "docOverflow": 0,
       "bodyOverflow": 0,
-      "tables": [
-        {
-          "sw": 382,
-          "cw": 382,
-          "leftOver": 0,
-          "rightOver": 0
-        }
-      ]
+      "panelRect": {
+        "w": 360,
+        "h": 506.390625,
+        "top": 337.609375,
+        "bottom": 844
+      },
+      "viewport": {
+        "w": 360,
+        "h": 844
+      },
+      "stageMinFont": 11.000028887195121
     },
     {
-      "name": "deep-zh-360",
+      "name": "deep-s1-zh-360",
+      "step": 1,
+      "entry": "direct",
       "expanded": "true",
       "open": true,
       "focusInside": true,
+      "matchesModal": true,
+      "tab": {
+        "count": 2,
+        "afterShift": true,
+        "afterTab": true
+      },
       "docOverflow": 0,
       "bodyOverflow": 0,
-      "tables": [
-        {
-          "sw": 312,
-          "cw": 312,
-          "leftOver": 0,
-          "rightOver": 0
-        }
-      ]
+      "panelRect": {
+        "w": 360,
+        "h": 506.390625,
+        "top": 337.609375,
+        "bottom": 844
+      },
+      "viewport": {
+        "w": 360,
+        "h": 844
+      },
+      "stageMinFont": 11.000051145833332
     },
     {
-      "name": "deep-zh-390",
+      "name": "deep-s1-en-430",
+      "step": 1,
+      "entry": "direct",
       "expanded": "true",
       "open": true,
       "focusInside": true,
+      "matchesModal": true,
+      "tab": {
+        "count": 2,
+        "afterShift": true,
+        "afterTab": true
+      },
       "docOverflow": 0,
       "bodyOverflow": 0,
-      "tables": [
-        {
-          "sw": 342,
-          "cw": 342,
-          "leftOver": 0,
-          "rightOver": 0
-        }
-      ]
+      "panelRect": {
+        "w": 430,
+        "h": 506.390625,
+        "top": 337.609375,
+        "bottom": 844
+      },
+      "viewport": {
+        "w": 430,
+        "h": 844
+      },
+      "stageMinFont": 10.999999105691057
     },
     {
-      "name": "deep-zh-430",
+      "name": "deep-s1-zh-430",
+      "step": 1,
+      "entry": "direct",
       "expanded": "true",
       "open": true,
       "focusInside": true,
+      "matchesModal": true,
+      "tab": {
+        "count": 2,
+        "afterShift": true,
+        "afterTab": true
+      },
       "docOverflow": 0,
       "bodyOverflow": 0,
-      "tables": [
-        {
-          "sw": 382,
-          "cw": 382,
-          "leftOver": 0,
-          "rightOver": 0
-        }
-      ]
+      "panelRect": {
+        "w": 430,
+        "h": 506.390625,
+        "top": 337.609375,
+        "bottom": 844
+      },
+      "viewport": {
+        "w": 430,
+        "h": 844
+      },
+      "stageMinFont": 10.99999390625
+    },
+    {
+      "name": "deep-s3-prev-en-desktop",
+      "step": 3,
+      "entry": "previous",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "matchesModal": true,
+      "tab": {
+        "count": 3,
+        "afterShift": true,
+        "afterTab": true
+      },
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "panelRect": {
+        "w": 489.59375,
+        "h": 900,
+        "top": 0,
+        "bottom": 900
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "stageMinFont": 10.217806603773585
+    },
+    {
+      "name": "deep-s3-prev-zh-desktop",
+      "step": 3,
+      "entry": "previous",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "matchesModal": true,
+      "tab": {
+        "count": 3,
+        "afterShift": true,
+        "afterTab": true
+      },
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "panelRect": {
+        "w": 489.59375,
+        "h": 900,
+        "top": 0,
+        "bottom": 900
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      },
+      "stageMinFont": 10.715919811320754
+    },
+    {
+      "name": "deep-s3-prev-en-390",
+      "step": 3,
+      "entry": "previous",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "matchesModal": true,
+      "tab": {
+        "count": 3,
+        "afterShift": true,
+        "afterTab": true
+      },
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "panelRect": {
+        "w": 390,
+        "h": 506.390625,
+        "top": 337.609375,
+        "bottom": 844
+      },
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "stageMinFont": 10.999999885416667
+    },
+    {
+      "name": "deep-s3-prev-zh-390",
+      "step": 3,
+      "entry": "previous",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "matchesModal": true,
+      "tab": {
+        "count": 3,
+        "afterShift": true,
+        "afterTab": true
+      },
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "panelRect": {
+        "w": 390,
+        "h": 506.390625,
+        "top": 337.609375,
+        "bottom": 844
+      },
+      "viewport": {
+        "w": 390,
+        "h": 844
+      },
+      "stageMinFont": 10.999999885416667
     }
   ],
   "reduced": [
     {
-      "name": "reduced-en-desktop",
+      "name": "reduced-en-desktop-s1",
       "phase": 4,
       "minFont": 10.217806603773585,
       "controlsBottom": null,
       "captionTop": null
     },
     {
-      "name": "reduced-zh-desktop",
+      "name": "reduced-en-desktop-s3",
+      "phase": 5,
+      "minFont": 10.217806603773585,
+      "controlsBottom": null,
+      "captionTop": null
+    },
+    {
+      "name": "reduced-zh-desktop-s1",
       "phase": 4,
       "minFont": 10.715919811320754,
       "controlsBottom": null,
       "captionTop": null
     },
     {
-      "name": "reduced-en-360",
-      "phase": 4,
-      "minFont": 11.836058624031008,
-      "controlsBottom": 815.03125,
-      "captionTop": 616.859375
+      "name": "reduced-zh-desktop-s3",
+      "phase": 5,
+      "minFont": 10.715919811320754,
+      "controlsBottom": null,
+      "captionTop": null
     },
     {
-      "name": "reduced-en-390",
+      "name": "reduced-en-390-s1",
       "phase": 4,
-      "minFont": 12.9359253875969,
-      "controlsBottom": 808.4375,
-      "captionTop": 610.265625
+      "minFont": 12.93603912601626,
+      "controlsBottom": 794.328125,
+      "captionTop": 596.15625
     },
     {
-      "name": "reduced-en-430",
-      "phase": 4,
-      "minFont": 14.402858527131784,
-      "controlsBottom": 842.84375,
-      "captionTop": 644.671875
-    },
-    {
-      "name": "reduced-zh-360",
-      "phase": 4,
-      "minFont": 11.836458333333333,
+      "name": "reduced-en-390-s3",
+      "phase": 5,
+      "minFont": 12.936458333333333,
       "controlsBottom": 792.40625,
       "captionTop": 594.234375
     },
     {
-      "name": "reduced-zh-390",
+      "name": "reduced-zh-390-s1",
       "phase": 4,
       "minFont": 12.936458333333333,
       "controlsBottom": 792.40625,
       "captionTop": 594.234375
     },
     {
-      "name": "reduced-zh-430",
+      "name": "reduced-zh-390-s3",
+      "phase": 5,
+      "minFont": 12.936458333333333,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375
+    },
+    {
+      "name": "reduced-en-360-s1",
       "phase": 4,
+      "minFont": 11.836318597560975,
+      "controlsBottom": 802.125,
+      "captionTop": 603.953125
+    },
+    {
+      "name": "reduced-en-360-s3",
+      "phase": 5,
+      "minFont": 11.836458333333333,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375
+    },
+    {
+      "name": "reduced-zh-360-s1",
+      "phase": 4,
+      "minFont": 11.836458333333333,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375
+    },
+    {
+      "name": "reduced-zh-360-s3",
+      "phase": 5,
+      "minFont": 11.836458333333333,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375
+    },
+    {
+      "name": "reduced-en-430-s1",
+      "phase": 4,
+      "minFont": 14.402566056910569,
+      "controlsBottom": 827.125,
+      "captionTop": 628.953125
+    },
+    {
+      "name": "reduced-en-430-s3",
+      "phase": 5,
+      "minFont": 14.402971540178571,
+      "controlsBottom": 798.328125,
+      "captionTop": 600.15625
+    },
+    {
+      "name": "reduced-zh-430-s1",
+      "phase": 4,
+      "minFont": 14.403125,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375
+    },
+    {
+      "name": "reduced-zh-430-s3",
+      "phase": 5,
       "minFont": 14.403125,
       "controlsBottom": 792.40625,
       "captionTop": 594.234375
