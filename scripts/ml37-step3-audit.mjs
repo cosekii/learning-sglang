@@ -124,21 +124,24 @@ async function stageEntry(lang, width, height, entry) {
             fail(scope, `phone examples lack a neutral shared panel ${JSON.stringify(state.cardPanelFills)}`);
           }
           if (width < 600 && state.cardDividerCount !== 0) fail(scope, `phone example divider count ${state.cardDividerCount}`);
-          for (const text of ['[1, 0]', '0.50', '+0.50', '−0.50', 'Ch. 6 Step 5', 'Ch. 19 Step 1', width < 600 ? (lang === 'zh' ? '手算' : 'A=+2') : (lang === 'zh' ? '手算例' : 'HAND EXAMPLE'), lang === 'zh' ? '最小化 loss' : 'minimize loss']) {
+          for (const text of ['[1, 0]', '0.50', '+0.50', '−0.50', 'a = reward', 'Ch. 6 Step 5', 'Ch. 19 Step 1', width < 600 ? (lang === 'zh' ? '手算' : 'a=+2') : (lang === 'zh' ? '手算例' : 'HAND EXAMPLE'), lang === 'zh' ? '最小化 loss' : 'minimize loss']) {
             if (!state.visibleText.includes(text)) fail(scope, `missing final object ${text}`);
           }
           if (width >= 600 && lang === 'en') {
-            for (const text of ['each response token inherits', 'A = ±2 for hand arithmetic']) {
+            for (const text of ['each response token inherits', 'a = ±2 for hand arithmetic']) {
               if (!state.visibleText.includes(text)) fail(scope, `missing final inheritance ${text}`);
             }
           }
           if (width < 600 && lang === 'en') {
-            for (const text of ['response tokens inherit', 'cards: A = ±2']) {
+            for (const text of ['response tokens inherit', 'cards: a = ±2']) {
               if (!state.visibleText.includes(text)) fail(scope, `missing final inheritance ${text}`);
             }
           }
-          for (const text of ['raw r = 1.50', '−min(A r, A clip(r))', lang === 'zh' ? '不再推高 p_theta' : 'no further p_theta push']) {
+          for (const text of ['raw r = 1.50', '−min(a r, a clip(r))', lang === 'zh' ? '不再推高 p_theta' : 'no further p_theta push']) {
             if (!state.visibleText.includes(text)) fail(scope, `missing final selected-branch consequence ${text}`);
+          }
+          for (const text of ['A = +2', 'A = −2', 'A=+2', 'A=−2', '−min(A r, A clip(r))']) {
+            if (state.visibleText.includes(text)) fail(scope, `stale advantage/token notation ${text}`);
           }
         }
         if (entry === 'direct' && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) {
@@ -194,7 +197,7 @@ async function deepEntry(lang, width, height) {
     if (record.bodyOverflow > 1 || record.documentOverflow > 1) fail(scope, `overflow body=${record.bodyOverflow} document=${record.documentOverflow}`);
     if (record.formulaOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (!record.heading?.includes('3')) fail(scope, `wrong heading ${record.heading}`);
-    for (const text of ['[1,0]', '0.50', '+0.50', '−0.50', lang === 'zh' ? '第 6 章第 5 步' : 'Ch. 6 Step 5', lang === 'zh' ? '第 19 章第 1 步' : 'Ch. 19 Step 1', '+2', '−2', lang === 'zh' ? '原目标' : 'original objective']) {
+    for (const text of ['[1,0]', '0.50', '+0.50', '−0.50', 'a>0', lang === 'zh' ? '第 6 章第 5 步' : 'Ch. 6 Step 5', lang === 'zh' ? '第 19 章第 1 步' : 'Ch. 19 Step 1', '+2', '−2', lang === 'zh' ? '原目标' : 'original objective']) {
       if (!record.text.includes(text)) fail(scope, `missing deep content ${text}`);
     }
     await page.press('Escape');

@@ -81,33 +81,33 @@ Sources: `areal/utils/functional/functional.py:175-220`; `areal/api/cli_args.py:
 - The constructed prompt has two responses with rewards $[1,0]$. Token `x` belongs to the reward-1 response; the other response is its constructed companion.
 - The expectation is $(1+0)/2=0.50$. Subtracting it gives response advantages $[+0.50,-0.50]$. Ch. 6 Step 5 demonstrated this same-prompt centering.
 - Every generated token in a response inherits that response's advantage. Ch. 19 Step 1 defines advantage as what happened minus what the model expected.
-- The loss cards are a separate hand-arithmetic example: they replace the derived values with $A=+2$ and $A=-2$, preserving only the signs. Minimizing the raw candidate $-Ar$ favors a larger $p_\theta$ when $A>0$ and a smaller $p_\theta$ when $A<0$. Those directions describe the raw branch before `max` selects a winner.
+- The loss cards are a separate hand-arithmetic example: they replace the derived values with $a=+2$ and $a=-2$, preserving only the signs. Minimizing the raw candidate $-ar$ favors a larger $p_\theta$ when $a>0$ and a smaller $p_\theta$ when $a<0$. Those directions describe the raw branch before `max` selects a winner.
 - The ratio ruler marks $[1-0.20,1+0.20]=[0.80,1.20]$. Only the clipped candidate must stay inside it. The raw candidate keeps $r=1.50$, even though that value is outside the interval.
-- For $A=+2$, `max` selects the clipped candidate $-2.40$ over $-3.00$. That clipped branch stays at 1.20 beyond the bound, so the selected loss gives no further $p_\theta$ push. For $A=-2$, `max` selects the raw candidate $+3.00$ over $+2.40$, which still favors a lower $p_\theta$. A raw winner does not violate the interval because that branch is not clipped.
-- The original objective in PPO maximizes $\min(Ar,A r_{clip})$. Training minimizes its negative, so the implementation uses $\max(-Ar,-A r_{clip})=-\min(Ar,A r_{clip})$. These policy losses precede behavior weighting.
+- For $a=+2$, `max` selects the clipped candidate $-2.40$ over $-3.00$. That clipped branch stays at 1.20 beyond the bound, so the selected loss gives no further $p_\theta$ push. For $a=-2$, `max` selects the raw candidate $+3.00$ over $+2.40$, which still favors a lower $p_\theta$. A raw winner does not violate the interval because that branch is not clipped.
+- The original objective in PPO maximizes $\min(ar,a r_{clip})$. Training minimizes its negative, so the implementation uses $\max(-ar,-a r_{clip})=-\min(ar,a r_{clip})$. These policy losses precede behavior weighting.
 
 ### Formula and symbols
 
-$$\bar R=\frac{1}{2}\sum_{j=1}^{2}R_j,\qquad A_j=R_j-\bar R,\qquad A_{j,t}=A_j$$
+$$\bar R=\frac{1}{2}\sum_{j=1}^{2}R_j,\qquad a_j=R_j-\bar R,\qquad a_{j,t}=a_j$$
 $$r_{clip}=\operatorname{clamp}(r,1-\epsilon,1+\epsilon)$$
-$$\ell_1=-Ar,\qquad \ell_2=-Ar_{clip},\qquad \ell=\max(\ell_1,\ell_2)=-\min(Ar,A r_{clip})$$
+$$\ell_{\mathrm{raw}}=-ar,\qquad \ell_{\mathrm{clip}}=-ar_{clip},\qquad \ell=\max(\ell_{\mathrm{raw}},\ell_{\mathrm{clip}})=-\min(ar,a r_{clip})$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $R_j$ | Reward for response $j$ to the same prompt | Constructed as 1 and 0 |
 | $\bar R$ | Mean reward across those responses | 0.50; Ch. 6 Step 5's centering rule |
-| $A_j,A_{j,t}$ | Response advantage and the same value inherited by token $t$ | Derived as +0.50 and −0.50; Ch. 19 Step 1's definition |
-| $A$ | Advantage in the hand-arithmetic loss cards | Constructed as +2 or −2, not the derived ±0.50 |
+| $a_j,a_{j,t}$ | Response advantage and the same value inherited by token $t$ | Derived as +0.50 and −0.50; Ch. 19 Step 1's definition |
+| $a$ | Advantage in the hand-arithmetic loss cards | Constructed as +2 or −2, not the derived ±0.50 |
 | $r$ | Current-policy ratio, 1.50 | Step 2 |
 | $\epsilon$ | Clip width, 0.20 | `eps_clip` |
-| $\ell_1,\ell_2$ | Raw and clipped policy-loss candidates | `pg_loss1` and `pg_loss2` |
+| $\ell_{\mathrm{raw}},\ell_{\mathrm{clip}}$ | Raw and clipped policy-loss candidates | `pg_loss1` and `pg_loss2` |
 | $\ell$ | Larger candidate before behavior weighting | `pg_loss` |
 
 ### The numbers on the stage
 
-The reward chain is $[1,0]\rightarrow\bar R=0.50\rightarrow[A_1,A_2]=[1-0.50,0-0.50]=[+0.50,-0.50]$. All tokens in response 1 inherit +0.50; all tokens in response 2 inherit −0.50.
+The reward chain is $[1,0]\rightarrow\bar R=0.50\rightarrow[a_1,a_2]=[1-0.50,0-0.50]=[+0.50,-0.50]$. All tokens in response 1 inherit +0.50; all tokens in response 2 inherit −0.50.
 
-For the separate hand example with $A=+2$, $\ell_1=-2\times1.50=-3.00$ and $\ell_2=-2\times1.20=-2.40$, so $\ell=-2.40$. The original objective's candidates are $3.00$ and $2.40$; their minimum is $2.40$, whose negative is the same loss. For $A=-2$, $\ell_1=+3.00$ and $\ell_2=+2.40$, so $\ell=+3.00$. Now the original candidates are $-3.00$ and $-2.40$; their minimum is $-3.00$, whose negative selects the raw loss. At $r=1$, both candidates are identical for either sign.
+For the separate hand example with $a=+2$, $\ell_{\mathrm{raw}}=-2\times1.50=-3.00$ and $\ell_{\mathrm{clip}}=-2\times1.20=-2.40$, so $\ell=-2.40$. The original objective's candidates are $3.00$ and $2.40$; their minimum is $2.40$, whose negative is the same loss. For $a=-2$, $\ell_{\mathrm{raw}}=+3.00$ and $\ell_{\mathrm{clip}}=+2.40$, so $\ell=+3.00$. Now the original candidates are $-3.00$ and $-2.40$; their minimum is $-3.00$, whose negative selects the raw loss. At $r=1$, both candidates are identical for either sign.
 
 ### Next
 
@@ -117,16 +117,16 @@ Sources: `areal/utils/functional/functional.py:192-208`; `areal/api/cli_args.py:
 
 ## Step 4 · A behavior cap filters the numerator
 
-**One sentence.** The default keeps both behavior-weighted tokens, while an optional 1.5 cap zeroes A's contribution without removing A from the original valid-token denominator.
+**One sentence.** The default keeps both behavior-weighted tokens, while an optional 1.5 cap zeroes t1's contribution without removing t1 from the original valid-token denominator.
 
 ### On the stage
 
-- Token A reuses Step 3's selected policy loss $-2.40$ and Step 2's behavior weight $w_A=2.00$. Token B has policy loss $-1.00$ and behavior weight $w_B=1.00$.
-- The default panel has `behav_imp_weight_cap=None`. The complete A loss is $\ell_A=2.00\times\max(-3.00,-2.40)=-4.80$. B contributes $-1.00$, giving mean $-2.90$.
-- The optional panel sets the cap to 1.50. A exceeds it, so A's behavior weight becomes zero. B remains at one.
+- Token t1 reuses Step 3's selected policy loss $\ell_1=-2.40$ and Step 2's behavior weight $w_1=2.00$. Token t2 has $p_{prox}=p_{behave}=0.40$, so $w_2=1.00$; with $r_2=1.00$ and $a_2=+1$, its selected policy loss is $\ell_2=-1.00$.
+- The default panel has `behav_imp_weight_cap=None`. The complete t1 contribution is $w_1\ell_1=2.00\times\max(-3.00,-2.40)=-4.80$. The t2 contribution is $w_2\ell_2=1.00\times-1.00=-1.00$, giving mean $-2.90$.
+- The optional panel sets the cap to 1.50. t1 exceeds it, so t1's behavior weight becomes zero. t2 remains at one.
 - Both final cards show `valid = 2`. The cap changes `behav_mask`, not the original `loss_mask` used for the denominator.
 
-**Derived · not drawn.** Step 2's identity also checks A's inputs: $w_Ar_A=2.00\times1.50=3.00$.
+**Derived · not drawn.** Step 2's identity also checks t1's inputs: $w_1r_1=2.00\times1.50=3.00$.
 
 ### Formula and symbols
 
@@ -135,15 +135,15 @@ $$L=\frac{\sum_i m_i\,\ell_i\,w_i\,k_i}{\max(\sum_i m_i,1)}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $\ell_i$ | Selected policy loss for token $i$ | Step 3; B uses $r=1,A=1$ |
-| $w_i$ | Behavior importance weight for token $i$ | Step 2; B has $0.40/0.40=1$ |
+| $\ell_i$ | Selected policy loss for token $i$ | Step 3; t2 uses $r_2=1,a_2=+1$ |
+| $w_i$ | Behavior importance weight for token $i$ | Step 2; t2 has $0.40/0.40=1$ |
 | $k_i$ | Optional behavior-cap filter | `behav_imp_weight <= behav_imp_weight_cap` |
 | $m_i$ | Original valid-token mask, $[1,1]$ here | `loss_mask`; independent of the behavior cap |
 | $L$ | Mean actor loss over original valid tokens | Final sum divided by `loss_mask_count` |
 
 ### The numbers on the stage
 
-With no cap, $\ell_A=2.00\times\max(-3.00,-2.40)=2.00\times-2.40=-4.80$, so $L=(-4.80-1.00)/2=-2.90$. With cap 1.50, A's contribution becomes $-2.40\times0=0$, so $L=(0-1.00)/2=-0.50$. The denominator remains 2; it does not become 1 after A is filtered. The implementation clipped only $r$ in Step 3; this optional cap acts on $w$, not on the product $w\times r$.
+With no cap, $w_1\ell_1=2.00\times\max(-3.00,-2.40)=2.00\times-2.40=-4.80$, so $L=(-4.80-1.00)/2=-2.90$. With cap 1.50, t1's contribution becomes $-2.40\times0=0$, so $L=(0-1.00)/2=-0.50$. The denominator remains 2; it does not become 1 after t1 is filtered. The implementation clipped only $r$ in Step 3; this optional cap acts on $w$, not on the product $w\times r$.
 
 An empty original mask makes the numerator zero and the implementation's denominator fallback 1, so the result is 0. This edge case is not drawn.
 

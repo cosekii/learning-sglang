@@ -1,3 +1,24 @@
+## lane k2 · 2026-12-16 · ML-221：Ch.37 Steps 3→4 的 advantage/token 分名与 t2 输入
+
+- **起点与范围**：HEAD＝`687a78f7`，工作树干净。按上一轮报告与用户指定取下一合格 P1 **ML-221**。只改 Ch.37 Steps 3／4、Step 3→4 接缝、对应双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 Step 5、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **对象分名**：advantage 统一写 `a`，token 改为 `t1/t2`。双语 deep 用 `ℓ_raw／ℓ_clip` 表示 Step 3 的两种候选，用 `ℓ1／ℓ2` 表示 Step 4 两个 token 的选中 loss，消除跨步符号复用。
+- **t2 与两栏**：桌面和手机都写出 `p_prox=p_behave=0.40 → w2=1.00`、`r2=1.00, a2=+1 → ℓ2=−1.00` 和 `w2ℓ2=−1.00`。t1 的完整默认 loss、可选 cap、原 valid 分母 2 与两种 mean 保持原账，未扩写 ML-222。
+- **独立 reviewer**：初审 **NO-GO**，发现 MDX source note 仍有 `−A r`、`positive-A／negative-A`，Step 3 为 11/12、23/24。修正 MDX并给审计增加只覆盖 Step 3 双语 source note 的断言后，同一 reviewer 终审 **scoped GO**：Steps 3／4 均易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。真实儿童冷读未运行。
+- **定向审计**：Step 3 基线负控 **149** 个缺口，最终 `.bot/out/ml37-step3-audit/report.json` 为 **24 entries／120 states＋8 deep、`failures=[]`**；ratio 基线负控 **208** 个缺口，最终 `.bot/out/ml37-ratio-loss-audit/report.json` 为 **48 entries／112 states＋8 chain entries／24 states＋16 deep、`failures=[]`**。最低可见字 **10.760 CSS px**；360／390／430 手机 controls 最大底边 **765.984／792.406／880.406**，均小于各自视口高度。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `102c6793873911e125906ed2c38e83cdaab1d9959d9c0919bcfdc398cdaa4470`、6 steps、0 flags；Steps 3／4 readability 均 **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=16000` zh-check **all clear**；本章英文 mobile 和 Steps 3／4 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/ml37-ratio-loss-audit/s4-en-1440-p2.png` 与 `.bot/out/ml37-ratio-loss-audit/s4-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4325 dev server，轮末关闭。ML-221 保持开放，下一合格 P1 为 **ML-222**。新增／关闭协调 finding **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 3 | 两个回答得 1 和 0，减去平均 0.50 就知道哪组 token 该增该减；a=+2 选 1.20 后不再推高，a=−2 选 1.50 继续压低。 | 12 | 24 | 0 | 0 |
+| 4 | 不设上限时 t1、t2 平均 −2.90；上限 1.50 把 t1 算成 0，但仍除以 2，所以是 −0.50。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.37 Steps 3→4 的 ML-221 作者返工，分开 advantage `a` 与 token `t1/t2`，并补齐 t2 全部台上输入。
+general reviewer 终审 scoped GO，两步均 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-222。
+Step 3 最终 24 entries／120 states＋8 deep，ratio 最终 48 entries／112 states＋8 chain／24 states＋16 deep，均零失败；全部目标硬门通过。
+截图 `.bot/out/ml37-ratio-loss-audit/s4-zh-390-p2.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
+本地页 `http://localhost:4325/learning-sglang/ml-sys/ch/37-off-policy-loss/?step=4`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-16 · ML-220：Ch.37 Step 3 的 clip/raw 边界与 max 方向
 
 - **起点与范围**：HEAD＝`9b7106a5`，工作树干净。按上一轮报告取下一合格 P1 **ML-220**。只改 Ch.37 Step 3、Step 2→3→4 接缝、对应双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

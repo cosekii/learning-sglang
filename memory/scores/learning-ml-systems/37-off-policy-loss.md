@@ -1,5 +1,21 @@
 # 第 37 章评分卡
 
+## 2026-12-16 ML-221 Steps 3→4：advantage 与 token 分名、t2 输入上台（待协调固定复审）
+
+- **范围**：只返工 Steps 3／4 与 Step 3→4 接缝，不处理 ML-222～226。Step 5 的独立 `A` 记号和 cap/mask 机制保持不变，章保持 `ready:false`。
+- **对象分名**：advantage 统一写 `a`，token 改为 `t1/t2`。Step 3 的候选 loss 在双语 deep 中写 `ℓ_raw／ℓ_clip`，Step 4 的 token 选中 loss 写 `ℓ1／ℓ2`，避免接缝两侧复用同一符号指不同对象。
+- **t2 输入与两栏推导**：台上明确 `t2: p_prox=p_behave=0.40 → w2=1.00`、`r2=1.00, a2=+1 → ℓ2=−1.00`，再写 `w2ℓ2=−1.00`。t1 保留 `w1=2.00`、`ℓ1=max(−3.00,−2.40)=−2.40` 和默认贡献 −4.80；可选 cap 保留 t1=0、t2=−1.00、原分母 2 与 mean −0.50。
+- **独立 reviewer**：初审 **NO-GO**，发现 MDX source note 仍混用 `A/a`，Step 3 为 11/12、23/24，Step 4 内容已 GO。补齐 MDX、新增只抽取 Step 3 双语 source note 的漂移断言，并恢复 `ready:false` 后，同一 reviewer 终审 **scoped GO**：两步均易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。
+- **定向审计**：Step 3 基线负控 **149** 个缺口，最终 **24 entries／120 states＋8 deep** 全过；ratio 基线负控 **208** 个缺口，最终 **48 entries／112 states＋8 chain entries／24 states＋16 deep** 全过。覆盖英中、1440／360／390／430、direct／previous／reduced、章内连续入口和双语抽屉。最低可见字 **10.760 CSS px**；360／390／430 手机 controls 最大底边 **765.984／792.406／880.406**，均小于各自视口高度。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `102c6793873911e125906ed2c38e83cdaab1d9959d9c0919bcfdc398cdaa4470`、6 steps、0 flags；Steps 3／4 readability 均 **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=16000` zh-check **all clear**；本章英文 mobile 和 Steps 3／4 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`，transcript 索引不含本章。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。
+- **证据边界**：代表图 `.bot/out/ml37-ratio-loss-audit/s4-en-1440-p2.png` 与 `.bot/out/ml37-ratio-loss-audit/s4-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。ML-221 保持开放，下一合格 P1 为 **ML-222**。新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 3 | 12 | 两个回答得 1 和 0，减去平均 0.50 就知道哪组 token 该增该减；a=+2 选 1.20 后不再推高，a=−2 选 1.50 继续压低。 | 24 | 0 | 0 |
+| 4 | 12 | 不设上限时 t1、t2 平均 −2.90；上限 1.50 把 t1 算成 0，但仍除以 2，所以是 −0.50。 | 24 | 0 | 0 |
+
 ## 2026-12-16 ML-220 Step 3：clip/raw 边界与 max 方向（待协调固定复审）
 
 - **范围**：只返工 Step 3 与 Step 2→3→4 接缝，不处理 ML-221～226。章保持 `ready:false`。

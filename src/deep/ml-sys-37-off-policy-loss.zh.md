@@ -81,33 +81,33 @@ behavior 修正为 $w=0.50\div0.25=2.00$，current-policy 比率为 $r=0.75\div0
 - 构造的 prompt 有两个回答，reward 为 $[1,0]$。token `x` 在 reward 为 1 的回答里，另一个是构造的对照回答。
 - 平均 reward 是 $(1+0)/2=0.50$。每个 reward 减去平均值，得到回答的 advantage $[+0.50,-0.50]$。第 6 章第 5 步演过同样的同 prompt 居中。
 - 回答中的每个生成 token 都继承这个回答的 advantage。第 19 章第 1 步把 advantage 定义为实际结果减模型预期。
-- loss 卡是另一个手算例：把上面算出的值换成 $A=+2$ 和 $A=-2$，只保留正负。最小化原始候选 $-Ar$ 时，$A>0$ 会偏向更大的 $p_\theta$，$A<0$ 会偏向更小的 $p_\theta$。这些方向说的是 `max` 选出结果之前的原始支路。
+- loss 卡是另一个手算例：把上面算出的值换成 $a=+2$ 和 $a=-2$，只保留正负。最小化原始候选 $-ar$ 时，$a>0$ 会偏向更大的 $p_\theta$，$a<0$ 会偏向更小的 $p_\theta$。这些方向说的是 `max` 选出结果之前的原始支路。
 - 比率尺标出 $[1-0.20,1+0.20]=[0.80,1.20]$。只有裁剪候选必须留在区间里。原始候选始终保持 $r=1.50$，即使它在区间外。
-- $A=+2$ 时，`max` 选择裁剪候选值 $-2.40$，不选 $-3.00$。裁剪支路越过边界后一直保持 1.20，所以选中的 loss 不会再推高 $p_\theta$。$A=-2$ 时，`max` 选择原始候选值 $+3.00$，不选 $+2.40$，仍会压低 $p_\theta$。原始候选胜出并不违反区间，因为这一支没有裁剪。
-- PPO 的原目标最大化 $\min(Ar,A r_{clip})$。训练改为最小化它的负数，所以实现使用 $\max(-Ar,-A r_{clip})=-\min(Ar,A r_{clip})$。这些 policy loss 还没有乘 behavior weight。
+- $a=+2$ 时，`max` 选择裁剪候选值 $-2.40$，不选 $-3.00$。裁剪支路越过边界后一直保持 1.20，所以选中的 loss 不会再推高 $p_\theta$。$a=-2$ 时，`max` 选择原始候选值 $+3.00$，不选 $+2.40$，仍会压低 $p_\theta$。原始候选胜出并不违反区间，因为这一支没有裁剪。
+- PPO 的原目标最大化 $\min(ar,a r_{clip})$。训练改为最小化它的负数，所以实现使用 $\max(-ar,-a r_{clip})=-\min(ar,a r_{clip})$。这些 policy loss 还没有乘 behavior weight。
 
 ### 公式与符号
 
-$$\bar R=\frac{1}{2}\sum_{j=1}^{2}R_j,\qquad A_j=R_j-\bar R,\qquad A_{j,t}=A_j$$
+$$\bar R=\frac{1}{2}\sum_{j=1}^{2}R_j,\qquad a_j=R_j-\bar R,\qquad a_{j,t}=a_j$$
 $$r_{clip}=\operatorname{clamp}(r,1-\epsilon,1+\epsilon)$$
-$$\ell_1=-Ar,\qquad \ell_2=-Ar_{clip},\qquad \ell=\max(\ell_1,\ell_2)=-\min(Ar,A r_{clip})$$
+$$\ell_{\mathrm{raw}}=-ar,\qquad \ell_{\mathrm{clip}}=-ar_{clip},\qquad \ell=\max(\ell_{\mathrm{raw}},\ell_{\mathrm{clip}})=-\min(ar,a r_{clip})$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $R_j$ | 同一 prompt 的第 $j$ 个回答的 reward | 构造为 1 和 0 |
 | $\bar R$ | 这些回答的平均 reward | 0.50；第 6 章第 5 步的居中规则 |
-| $A_j,A_{j,t}$ | 回答的 advantage，以及 token $t$ 继承的同一个值 | 算得 +0.50 和 −0.50；第 19 章第 1 步的定义 |
-| $A$ | 手算 loss 卡中的 advantage | 构造为 +2 或 −2，不是上面算出的 ±0.50 |
+| $a_j,a_{j,t}$ | 回答的 advantage，以及 token $t$ 继承的同一个值 | 算得 +0.50 和 −0.50；第 19 章第 1 步的定义 |
+| $a$ | 手算 loss 卡中的 advantage | 构造为 +2 或 −2，不是上面算出的 ±0.50 |
 | $r$ | current-policy 比率 1.50 | 第 2 步 |
 | $\epsilon$ | 裁剪宽度 0.20 | `eps_clip` |
-| $\ell_1,\ell_2$ | 原始和裁剪后的 policy-loss 候选值 | `pg_loss1` 和 `pg_loss2` |
+| $\ell_{\mathrm{raw}},\ell_{\mathrm{clip}}$ | 原始和裁剪后的 policy-loss 候选值 | `pg_loss1` 和 `pg_loss2` |
 | $\ell$ | 乘 behavior weight 前选出的较大值 | `pg_loss` |
 
 ### 代入图上的数
 
-奖励链为 $[1,0]\rightarrow\bar R=0.50\rightarrow[A_1,A_2]=[1-0.50,0-0.50]=[+0.50,-0.50]$。回答 1 的所有 token 继承 +0.50，回答 2 的所有 token 继承 −0.50。
+奖励链为 $[1,0]\rightarrow\bar R=0.50\rightarrow[a_1,a_2]=[1-0.50,0-0.50]=[+0.50,-0.50]$。回答 1 的所有 token 继承 +0.50，回答 2 的所有 token 继承 −0.50。
 
-另一个手算例中，$A=+2$ 时 $\ell_1=-2\times1.50=-3.00$、$\ell_2=-2\times1.20=-2.40$，所以 $\ell=-2.40$。原目标的两个候选是 $3.00$ 和 $2.40$，较小值 $2.40$ 取负后也是这个 loss。$A=-2$ 时 $\ell_1=+3.00$、$\ell_2=+2.40$，所以 $\ell=+3.00$。此时原目标的候选是 $-3.00$ 和 $-2.40$，较小值 $-3.00$ 取负后选出原始 loss。$r=1$ 时，无论正负，两个候选值都相同。
+另一个手算例中，$a=+2$ 时 $\ell_{\mathrm{raw}}=-2\times1.50=-3.00$、$\ell_{\mathrm{clip}}=-2\times1.20=-2.40$，所以 $\ell=-2.40$。原目标的两个候选是 $3.00$ 和 $2.40$，较小值 $2.40$ 取负后也是这个 loss。$a=-2$ 时 $\ell_{\mathrm{raw}}=+3.00$、$\ell_{\mathrm{clip}}=+2.40$，所以 $\ell=+3.00$。此时原目标的候选是 $-3.00$ 和 $-2.40$，较小值 $-3.00$ 取负后选出原始 loss。$r=1$ 时，无论正负，两个候选值都相同。
 
 ### 接下来
 
@@ -117,16 +117,16 @@ $$\ell_1=-Ar,\qquad \ell_2=-Ar_{clip},\qquad \ell=\max(\ell_1,\ell_2)=-\min(Ar,A
 
 ## 第 4 步 · behavior 上限只过滤分子
 
-**一句话。** 默认保留两份 behavior-weighted token；可选 1.5 上限把 A 的贡献清零，却不把 A 从原 valid-token 分母中删掉。
+**一句话。** 默认保留两份 behavior-weighted token；可选 1.5 上限把 t1 的贡献清零，却不把 t1 从原 valid-token 分母中删掉。
 
 ### 图上是什么
 
-- token A 沿用第 3 步选出的 policy loss $-2.40$ 和第 2 步的 behavior weight $w_A=2.00$。token B 的 policy loss 为 $-1.00$，behavior weight 为 $w_B=1.00$。
-- 默认面板为 `behav_imp_weight_cap=None`。A 的完整 loss 是 $\ell_A=2.00\times\max(-3.00,-2.40)=-4.80$，B 贡献 $-1.00$，mean 为 $-2.90$。
-- 可选面板把上限设为 1.50。A 超过上限，所以 behavior weight 变为 0；B 仍为 1。
+- token t1 沿用第 3 步选出的 policy loss $\ell_1=-2.40$ 和第 2 步的 behavior weight $w_1=2.00$。token t2 有 $p_{prox}=p_{behave}=0.40$，所以 $w_2=1.00$；再有 $r_2=1.00$、$a_2=+1$，选出的 policy loss 为 $\ell_2=-1.00$。
+- 默认面板为 `behav_imp_weight_cap=None`。t1 的完整贡献是 $w_1\ell_1=2.00\times\max(-3.00,-2.40)=-4.80$，t2 的贡献是 $w_2\ell_2=1.00\times-1.00=-1.00$，mean 为 $-2.90$。
+- 可选面板把上限设为 1.50。t1 超过上限，所以 behavior weight 变为 0；t2 仍为 1。
 - 两张末相卡都写着 `valid = 2`。上限改变的是 `behav_mask`，不是分母使用的原始 `loss_mask`。
 
-**图外推导 · 未画出。** 第 2 步恒等式也核对 A 的输入：$w_Ar_A=2.00\times1.50=3.00$。
+**图外推导 · 未画出。** 第 2 步恒等式也核对 t1 的输入：$w_1r_1=2.00\times1.50=3.00$。
 
 ### 公式与符号
 
@@ -135,15 +135,15 @@ $$L=\frac{\sum_i m_i\,\ell_i\,w_i\,k_i}{\max(\sum_i m_i,1)}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $\ell_i$ | token $i$ 选出的 policy loss | 第 3 步；B 使用 $r=1,A=1$ |
-| $w_i$ | token $i$ 的 behavior importance weight | 第 2 步；B 为 $0.40/0.40=1$ |
+| $\ell_i$ | token $i$ 选出的 policy loss | 第 3 步；t2 使用 $r_2=1,a_2=+1$ |
+| $w_i$ | token $i$ 的 behavior importance weight | 第 2 步；t2 为 $0.40/0.40=1$ |
 | $k_i$ | 可选 behavior 上限过滤器 | `behav_imp_weight <= behav_imp_weight_cap` |
 | $m_i$ | 原始 valid-token mask，这里是 $[1,1]$ | `loss_mask`，与 behavior 上限无关 |
 | $L$ | 按原始 valid token 数求平均的 actor loss | 最终求和除以 `loss_mask_count` |
 
 ### 代入图上的数
 
-不设上限时，$\ell_A=2.00\times\max(-3.00,-2.40)=2.00\times-2.40=-4.80$，所以 $L=(-4.80-1.00)/2=-2.90$。上限为 1.50 时，A 的贡献变为 $-2.40\times0=0$，所以 $L=(0-1.00)/2=-0.50$。分母仍是 2，不会因 A 被过滤而变成 1。实现第 3 步只裁 $r$；这里的可选 cap 作用于 $w$，不是乘积 $w\times r$。
+不设上限时，$w_1\ell_1=2.00\times\max(-3.00,-2.40)=2.00\times-2.40=-4.80$，所以 $L=(-4.80-1.00)/2=-2.90$。上限为 1.50 时，t1 的贡献变为 $-2.40\times0=0$，所以 $L=(0-1.00)/2=-0.50$。分母仍是 2，不会因 t1 被过滤而变成 1。实现第 3 步只裁 $r$；这里的可选 cap 作用于 $w$，不是乘积 $w\times r$。
 
 若原始 mask 全为空，分子为 0，实现中的分母回退为 1，结果为 0。这个边界例没有画出。
 

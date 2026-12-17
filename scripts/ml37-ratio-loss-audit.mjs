@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4325/learning-sglang/ml-sys/ch/37-off-policy-loss/';
@@ -130,10 +130,14 @@ async function stageEntry(step, lang, width, height, entry) {
           const expectedCards = state.phase === 0 ? ['default-cap'] : ['default-cap', 'optional-cap'];
           if (state.cards.join(',') !== expectedCards.join(',')) fail(scope, `phase ${state.phase} cards ${state.cards.join(',')}`);
           if (state.phase === 2) {
-            const fullLoss = width < 600 ? 'A: ℓ=2.00×max(−3.00,−2.40)=−4.80' : lang === 'zh' ? 'A：ℓ = 2.00 × max(−3.00, −2.40)' : 'A: ℓ = 2.00 × max(−3.00, −2.40)';
+            const fullLoss = width < 600 ? 't1: w1ℓ1=2.00×max(−3.00,−2.40)=−4.80' : 't1: w1 = 2.00 · ℓ1 = max(−3.00, −2.40) = −2.40';
             if (!state.visibleText.includes(fullLoss)) fail(scope, `missing full default loss ${fullLoss}`);
-            for (const text of ['−4.80', '−2.90', '−0.50', 'valid = 2']) {
-              if (!state.visibleText.includes(text)) fail(scope, `missing cap result ${text}`);
+            const secondInputs = width < 600 ? ['t2: p_prox=p_behave=0.40', 'w2=1.00', 'r2 = 1.00', 'a2 = +1', 'ℓ2 = −1.00'] : ['t2: p_prox = p_behave = 0.40', 'w2 = 1.00', 'r2 = 1.00', 'a2 = +1', 'ℓ2 = −1.00'];
+            for (const text of [...secondInputs, '−4.80', '−2.90', '−0.50', 'valid = 2']) {
+              if (!state.visibleText.includes(text)) fail(scope, `missing cap input/result ${text}`);
+            }
+            for (const text of ['A:', 'A：', 'B:', 'B：']) {
+              if (state.visibleText.includes(text)) fail(scope, `stale token label ${text}`);
             }
           }
         }
@@ -229,7 +233,7 @@ async function deepEntry(step, lang, width, height) {
     if (record.bodyOverflow > 1 || record.documentOverflow > 1) fail(scope, `overflow body=${record.bodyOverflow} document=${record.documentOverflow}`);
     if (record.formulaOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (!record.heading?.includes(String(step))) fail(scope, `wrong heading ${record.heading}`);
-    const expected = step === 2 ? ['3.00', 'pθ/pbehave', lang === 'zh' ? '另一种算法' : 'different algorithm'] : ['max(-3.00,-2.40)', '−4.80', 'w×r'];
+    const expected = step === 2 ? ['3.00', 'pθ/pbehave', lang === 'zh' ? '另一种算法' : 'different algorithm'] : ['max(-3.00,-2.40)', '−4.80', 'w×r', 't1', 't2'];
     for (const text of expected) if (!record.text.includes(text)) fail(scope, `missing deep content ${text}`);
     await page.press('Escape');
     await waitFor(page, `document.querySelector('#deep-panel')?.open === false`);
@@ -257,6 +261,17 @@ for (const [lang, width, height] of [
 }
 for (const step of [2, 4]) for (const lang of ['en', 'zh']) for (const [width, height] of [[1440, 900], [360, 780], [390, 844], [430, 932]]) {
   await deepEntry(step, lang, width, height);
+}
+const mdx = readFileSync(new URL('../src/pages/ml-sys/ch/37-off-policy-loss.mdx', import.meta.url), 'utf8');
+const step3Prose = [
+  mdx.match(/Step 3 follows[\s\S]*?(?=\n\nStep 4 follows)/)?.[0],
+  mdx.match(/第 3 步依据[\s\S]*?(?=\n\n第 4 步依据)/)?.[0],
+];
+for (const [index, prose] of step3Prose.entries()) {
+  if (!prose) { fail(`prose-${index}`, 'missing scoped Step 3 source note'); continue; }
+  for (const text of ['−A r', '−A clip(r)', 'positive-A', 'negative-A']) {
+    if (prose.includes(text)) fail(`prose-${index}`, `stale advantage notation ${text}`);
+  }
 }
 browser.close();
 const report = {
