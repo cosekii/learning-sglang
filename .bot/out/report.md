@@ -1,3 +1,24 @@
+## lane k1 · 2026-12-17 · Omni-184：Ch.16 Step 5 的 ASR 失败关闭顺序
+
+- **起点与队列**：HEAD＝`836a3bea4d`，工作树干净。direction 指定 Omni-195→196→197，但三个 finding 都与当前教程不对应：当前 Ch.24 是 Magenta 数据行复用，没有 profile／PATCH／epoch／micros；当前 Ch.16 Step 3 只恢复旧回答，没有接管、取消或旧资源释放。两个只读 general reviewer 分别核对后建议不要改写其他章冒充修复。按最老合格开放 P1 改做 **Omni-184**，只改 Ch.16 Step 5、Step 4→5 接缝、对应双语 deep／MDX、生成 transcript、评分卡和本报告。Omni-195～197 保持开放，等待协调重新定位；Omni-183 的 Steps 2–3 未回改。
+- **Step 5 独立失败分支**：从 Step 4 起初的暂存回答另起分支，S1 改为空 final，S2 改为 HTTP 500。S1 的 policy／Dialog final ID 记录从 `—` 变为 S1，S2 不产生 final，也不新增用户消息。read 请求被取消并拒绝，不是回答 A 的 turn 取消。
+- **真实关闭顺序**：ASR node 先取消 task 并等待 `client.aclose()`，node session 随后关闭；`route_graph_outputs` 在 node 关闭后才抛出错误，`graph_task.done` 再开始 graph close。没有 `Dialog.end_reply`、`Dialog.interrupt_reply`、`policy.reply_finished` 或 `active_reply_turn=None`。graph close 取消其余本地 task，A2／A3 被丢弃，`held_turn=None`，graph 在 A 仍绑定的状态下被移除。没有虚构迟到的 S2 final；关闭边界只写 task 取消和输出清理。
+- **手机与颜色**：四条紧凑记录保留同一顺序。游标在第 1 相变化，ASR client 在第 7 相关闭，node／graph 在第 9 相关闭，其余 task 在第 11 相取消。橙色只表示暂存输出，红色表示关闭及被删输出或工作。桌面和手机都保留 A 未完成、无用户消息和 `active_reply_turn` 未清空。
+- **独立 reviewer**：初审 NO-GO 后逐项修掉游标提前、跨步身份回滚、术语未解释、deep 图外内容未标、颜色混用和手机碰撞；后续又修掉终卡颜色、紧凑手机漏操作、相位高亮与 deep 容器错指。general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni184-audit/report.json` 为 **12 entries、102 stage states、12 deep states、`failures=[]`**。覆盖英中桌面 direct／previous、中文 390 px direct／previous、英中 360／390／430 px reduced-motion 和双语抽屉。最低可见字 **10.130859375 CSS px**，手机 controls 最大底边 **843.203125 < 844**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `5c372a9409abff112782905829cdf4da488b143f3f4b75eaaf414eaf47043753`、5 steps、0 flags；Step 5 readability、全章英文 mobile、中文 Step 5 三宽 mobile、deep-check、`WAIT=23000` zh-check 和 `git diff --check` 全过。代表图 `.bot/out/omni184-audit/zh-390-direct-p15.png`。当前模型不能读取 PNG，未目检或声称视觉通过。真实 session／ASR／模型／GPU、辅助技术和全站回归未运行。
+- **环境与剩余**：检查使用本树 **4969** dev server，轮末关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。Omni-184 作者范围完成，finding 等协调固定复审；新增／关闭协调 finding **0／0**。下一单元先重读 direction／review，再重新核对目标是否存在及是否已有待审材料。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 5 | 识别器出错后，程序先关识别器，再关整个对话；两段声音没播出，回答也没被标成完成。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-184 作者返工，Ch.16 Step 5 拆清 ASR node 关闭先于 graph close、read 取消不等于回答取消、回答未完成与历史／迟到事件边界。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，Omni-195～197 因目标错配待协调重新定位。
+最终审计 12 entries／102 states＋12 deep 全过，build 139 页、transcript 双跑同 SHA、全部目标硬门通过。
+截图 `.bot/out/omni184-audit/zh-390-direct-p15.png`；PNG 目检和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/16-false-barge-in-recovery/?step=5`（server 收尾关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-183：Ch.16 Steps 2–3 的恢复身份与重播边界
 
 - **起点与范围**：HEAD＝`65617bdf6c`，工作树干净。Omni-74 已完成，按最老无待审材料开放 P1 取 **Omni-183**。只改 Ch.16 Steps 2／3、对应双语 deep／MDX、生成 transcript 和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

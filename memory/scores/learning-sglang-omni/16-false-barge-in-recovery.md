@@ -1,5 +1,19 @@
 # 第 16 章评分卡 · Recover a false barge-in
 
+## 2026-12-17 作者 scoped 复审 · Omni-184 Step 5 与 Step 4→5 接缝
+
+**general reviewer 终审 scoped GO，must-fix 0；finding 留给协调固定复审。** Step 5 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、显示洞 **0**。R1 小学生复述：第二段语音识别失败后，程序先关掉识别器，再关掉整个对话；两段暂存声音没有播出，旧回答也没有被标成完成。
+
+- 另起失败分支，回到 Step 4 起初的暂存回答。S1 的 final ID 记录从 `—` 变为 S1，S2 的 HTTP 500 不产生 final。read 请求被取消并拒绝，不是回答 A 的 turn 取消。
+- ASR node 先取消 task 并执行 `client.aclose()`，再关闭 node；router 随后才读到错误并开始 graph close。其余本地 task 随后取消，A2／A3 被丢弃，`held_turn=None`，graph 在 A 未完成的绑定状态下被移除。
+- 手机用四条紧凑记录保留同一顺序和相位变化，红色表示关闭及被删输出或工作，橙色只表示暂存输出。没有虚构迟到的 S2 final；只声明 task 取消和输出清理，没有 ASR 专用的关闭后游标检查。
+- `.bot/out/omni184-audit/report.json`：**12 entries、102 stage states、12 deep states、`failures=[]`**。覆盖英中桌面 direct／previous、中文 390 px direct／previous、英中 360／390／430 px reduced-motion 和双语抽屉。最低可见字 **10.130859375 CSS px**，手机 controls 最大底边 **843.203125 < 844**。
+- build **139 页**；transcript 为 **5 steps、0 flags**；Step 5 readability、deep-check、英文全章 mobile、中文 Step 5 三宽 mobile、`WAIT=23000` zh-check 和 `git diff --check` 全过。真实儿童冷读、真实 session／模型／GPU、辅助技术和全站回归未运行；当前模型不能读取 PNG，未声称视觉通过。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 5 | 12 | 识别器出错后，程序先关识别器，再关整个对话；两段声音没播出，回答也没被标成完成。 | 24 | 0 / 0 | GO · Omni-184 作者材料 |
+
 ## 2026-12-15 作者 scoped 复审 · Omni-144 Step 2 与 Step 1→2→3 接缝
 
 **作者材料，finding 保持开放，不转成协调 verdict。** 独立 reviewer 终审 **GO**：Step 2 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**，Step 1→2→3 接缝通过。初审与后续复审曾指出 unsupported 输入、来源范围、手机身份、A1 状态回退、术语负荷、输出焦点和色块缺口；均已修复后复核。

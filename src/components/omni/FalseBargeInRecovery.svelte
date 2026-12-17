@@ -123,33 +123,39 @@
     footnote: 'Coordinator fences sound; Dialog cancels model work', footnoteZh: 'coordinator 删除声音；Dialog 取消模型工作',
     phoneFootnote: 'coordinator: fence · Dialog: cancel', phoneFootnoteZh: 'coordinator：删除 · Dialog：取消', desktopH: 580,
   }, {
-    caption: "S1's empty final leaves S2 waiting. S2's ASR error gives no final, so the session closes without resuming A.",
-    captionZh: 'S1 空 final 后只剩 S2。S2 识别失败，没有 final，session 关闭，A 不恢复。',
+    caption: "New branch: S1's final is empty. S2's ASR error closes the session; A never resumes.",
+    captionZh: '新分支里，S1 空 final。S2 识别失败，session 关闭，A 不恢复。',
     title: 'ASR failure closes the session', titleZh: 'ASR 失败会关闭 session',
     phoneTitle: 'ASR error: no resume', phoneTitleZh: 'ASR 失败：不恢复',
-    example: 'S1 = empty final · S2 = ASR error · same held reply A', exampleZh: 'S1 = 空 final · S2 = ASR 失败 · 同一个暂存回答 A',
-    phoneExample: 'S1 = empty · S2 = ASR error', phoneExampleZh: 'S1 = 空 · S2 = ASR 失败',
+    example: "NEW FAILURE BRANCH · Step 4's initial held reply · S1 empty, S2 HTTP 500", exampleZh: '新失败分支 · 回到第 4 步起初的暂存回答 · S1 空，S2 HTTP 500',
+    phoneExample: 'NEW BRANCH · S1 empty · S2 HTTP 500', phoneExampleZh: '新分支 · S1 空 · S2 HTTP 500',
     definition: 'ASR failure = the request errors before it can make a final', definitionZh: 'ASR 失败 = 请求出错，未能产生 final',
-    definition2: 'no final = no resume or interrupt decision; the error closes the session', definition2Zh: '没有 final = 不作恢复或打断决定；错误随后关闭 session',
-    phoneDefinition: ['ASR error = no final', 'session closes; A never resumes'], phoneDefinitionZh: ['ASR 失败 = 没有 final', 'session 关闭，A 不恢复'],
-    legend: 'blue = playing or heard · orange = held or discarded output', legendZh: '蓝 = 播放中或已听 · 橙 = 暂存或删除的声音',
-    phoneLegend: 'blue = heard · orange = held or discarded', phoneLegendZh: '蓝 = 已听 · 橙 = 暂存或删除',
+    definition2: 'cursor = last speech start with a final · held_turn = reply with paused sound', definition2Zh: '游标 = 最后有 final 的语音开始 · held_turn = 声音被暂存的回答',
+    phoneDefinition: ['ASR error=no final · cursor=last final ID', 'held_turn=paused reply · orange held · red close'], phoneDefinitionZh: ['ASR 失败=无 final · 游标=最后 final ID', 'held_turn=暂存回答 · 橙=暂存 · 红=关闭'],
+    legend: 'blue = playing or heard · orange = held output · red = close and discarded output/work', legendZh: '蓝 = 播放或已听 · 橙 = 暂存输出 · 红 = 关闭及被删输出或工作',
+    phoneLegend: 'blue = heard · orange = held · red = close', phoneLegendZh: '蓝 = 已听 · 橙 = 暂存 · 红 = 关闭',
     events: [
-      { at: 1, title: '1 · S1 final = “”', titleZh: '1 · S1 final =「空」', detail: '{S1, S2} → {S2}; keep holding', detailZh: '{S1, S2} → {S2}；继续暂存' },
-      { at: 3, title: `2 · S2 ASR = HTTP ${BARGE_IN_ASR_ERROR_STATUS}`, titleZh: `2 · S2 ASR = HTTP ${BARGE_IN_ASR_ERROR_STATUS}`, detail: 'No final; {S2} stays waiting', detailZh: '没有 final；仍等待 {S2}' },
-      { at: 5, title: '3 · session close starts', titleZh: '3 · session 开始关闭', detail: 'The error reaches session cleanup', detailZh: '错误进入 session 清理' },
+      { at: 1, title: '1 · S1 final = “”', titleZh: '1 · S1 final =「空」', detail: 'cursors: — → S1 · {S2} waits · no user message', detailZh: '游标：— → S1 · 等待 {S2} · 没有用户消息' },
+      { at: 3, title: `2 · S2 ASR = HTTP ${BARGE_IN_ASR_ERROR_STATUS}`, titleZh: `2 · S2 ASR = HTTP ${BARGE_IN_ASR_ERROR_STATUS}`, detail: 'finished (task done) stores error · no final', detailZh: 'finished（task 完成）记录错误 · 无 final' },
+      { at: 5, title: '3 · output read fails', titleZh: '3 · 输出读取失败', detail: 'read = wait for output · abort + reject it · no turn INTERRUPT', detailZh: 'read = 等待输出 · 取消并拒绝它 · 无回答 INTERRUPT' },
+      { at: 7, title: '4 · ASR node closes', titleZh: '4 · ASR node 关闭', detail: 'task cancel → client.aclose() → node closed', detailZh: 'task 取消 → client.aclose() → node 关闭' },
+      { at: 9, title: '5 · router = output delivery', titleZh: '5 · router = 输出传递者', detail: 'node error starts graph close · A not finished', detailZh: 'node 错误开始关闭 graph · A 未完成' },
+      { at: 11, title: '6 · graph-wide close', titleZh: '6 · 整个 graph 关闭', detail: 'cancel local tasks → clear output → discard graph', detailZh: '取消本地 task → 清除输出 → 丢弃 graph' },
     ],
     phoneEvents: [
-      { title: '1 · S1 empty', titleZh: '1 · S1 空', detail: 'S2 left', detailZh: '剩 S2' },
-      { title: `2 · HTTP ${BARGE_IN_ASR_ERROR_STATUS}`, titleZh: `2 · HTTP ${BARGE_IN_ASR_ERROR_STATUS}`, detail: 'no final', detailZh: '无 final' },
-      { title: '3 · close', titleZh: '3 · 关闭', detail: 'no resume', detailZh: '不恢复' },
+      { title: '1 · S1 empty', titleZh: '1 · S1 空', detail: 'cursors=S1', detailZh: '游标=S1' },
+      { title: `2 · HTTP ${BARGE_IN_ASR_ERROR_STATUS}`, titleZh: `2 · HTTP ${BARGE_IN_ASR_ERROR_STATUS}`, detail: 'finished', detailZh: 'finished' },
+      { title: '3 · read abort', titleZh: '3 · read 取消', detail: 'not reply A', detailZh: '非回答 A' },
+      { title: '4 · ASR close', titleZh: '4 · ASR 关闭', detail: 'client.aclose', detailZh: 'client.aclose' },
+      { title: '5 · graph close', titleZh: '5 · graph 关闭', detail: 'A not finished', detailZh: 'A 未完成' },
+      { title: '6 · tasks cancel', titleZh: '6 · task 取消', detail: 'clear output', detailZh: '清除输出' },
     ],
-    heardAt: 0, outputAt: 7, secondOutputAt: 8, outputState: 'not-heard', initialState: 'held', groupStart: 'pair', sessionClosedAt: 5, workClosedAt: 6, heldTurnClearedAt: 9, cancelAt: null,
+    heardAt: 0, outputAt: 12, secondOutputAt: 13, outputState: 'not-heard', initialState: 'held', groupStart: 'pair', sessionClosedAt: 9, workClosedAt: 11, heldTurnClearedAt: 14, cancelAt: null,
     costResult: `${BARGE_IN_MISSED_CHUNK_COUNT} held → ${BARGE_IN_MISSED_CHUNK_COUNT} not heard`, costResultZh: `${BARGE_IN_MISSED_CHUNK_COUNT} 段暂存 → ${BARGE_IN_MISSED_CHUNK_COUNT} 段没听到`,
-    costLabel: '· no resume', costLabelZh: '· 不恢复', costDetail: 'held_turn = None · no Dialog INTERRUPT', costDetailZh: 'held_turn = None · 无 Dialog INTERRUPT',
-    costDetail2: 'no user message · session error', costDetail2Zh: '没有用户消息 · session 出错',
+    costLabel: '· no resume', costLabelZh: '· 不恢复', costDetail: 'held_turn = None · graph discarded · no user message', costDetailZh: 'held_turn = None · graph 已丢弃 · 没有用户消息',
+    costDetail2: 'A not finished · active_reply_turn not cleared', costDetail2Zh: 'A 未完成 · active_reply_turn 未清空',
     footnote: 'Constructed failure · no retry or recovery timeout is shown', footnoteZh: '构造失败例 · 不展示重试或恢复超时',
-    phoneFootnote: 'constructed · no retry or recovery timeout', phoneFootnoteZh: '构造例 · 不展示重试或恢复超时', desktopH: 600,
+    phoneFootnote: 'no late S2 final · tasks cancel + output clears', phoneFootnoteZh: '无迟到 S2 final · task 取消 + 输出清除', desktopH: 640,
   }];
   let step = $state(0);
   $effect(() => {
@@ -166,7 +172,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [8, 9, 10, 8, 11];
+  const PHASE_COUNTS = [8, 9, 10, 8, 16];
   const NO_LOOP_BADGE_STEPS = new Set<number>();
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
@@ -192,18 +198,18 @@
   });
 
   const W = $derived(phone ? 300 : 720);
-  const phonePanelY = $derived(cur.sessionClosedAt !== undefined ? 164 : 174);
-  const phonePendingY = $derived(cur.sessionClosedAt !== undefined ? 180 : 190);
-  const phoneWorkY = $derived(cur.sessionClosedAt !== undefined ? 197 : cur.groupStart ? 207 : 190);
-  const phoneChunkY = $derived(cur.sessionClosedAt !== undefined ? 205 : cur.groupStart ? 215 : 198);
-  const phoneCostY = $derived(cur.sessionClosedAt !== undefined ? 248 : cur.groupStart ? 258 : 238);
-  const H = $derived(phone ? (step === 1 ? 291 : cur.costDetail2 ? 327 : cur.groupStart ? 324 : 304) : cur.desktopH);
+  const phonePanelY = $derived(cur.sessionClosedAt !== undefined ? 156 : 174);
+  const phonePendingY = $derived(cur.sessionClosedAt !== undefined ? 170 : 190);
+  const phoneWorkY = $derived(cur.sessionClosedAt !== undefined ? 186 : cur.groupStart ? 207 : 190);
+  const phoneChunkY = $derived(cur.sessionClosedAt !== undefined ? 192 : cur.groupStart ? 215 : 198);
+  const phoneCostY = $derived(cur.sessionClosedAt !== undefined ? 222 : cur.groupStart ? 258 : 238);
+  const H = $derived(phone ? (step === 1 ? 291 : cur.sessionClosedAt !== undefined ? 292 : cur.costDetail2 ? 327 : cur.groupStart ? 324 : 304) : cur.desktopH);
   const dy = $derived(cur.definition2 ? 20 : 0);
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const pendingSpeechIds = $derived(cur.groupStart === undefined ? [] : cur.groupStart === 'single' && phase < cur.events[0].at ? BARGE_IN_GROUP_SPEECH_IDS.slice(0, 1) : cur.groupStart === 'single' && phase < cur.events[1].at ? [...BARGE_IN_GROUP_SPEECH_IDS] : cur.groupStart === 'pair' && phase < cur.events[0].at ? [...BARGE_IN_GROUP_SPEECH_IDS] : phase < cur.events[2].at || cur.sessionClosedAt !== undefined ? BARGE_IN_GROUP_SPEECH_IDS.slice(1) : []);
-  const workState = () => cur.workClosedAt !== undefined && phase >= cur.workClosedAt ? 'session-closed' : cur.cancelAt !== null && phase >= cur.cancelAt ? 'cancel-requested' : 'running';
-  const workLabel = $derived(workState() === 'session-closed' ? t('session closed', 'session 已关闭') : workState() === 'cancel-requested' ? t('cancel requested', '已请求取消') : t('running', '运行中'));
-  const phoneWorkLabel = $derived(workState() === 'session-closed' ? t('session closed', 'session 已关闭') : workState() === 'cancel-requested' ? t('cancel', '取消') : t('running', '运行中'));
+  const workState = () => cur.workClosedAt !== undefined && phase >= cur.workClosedAt ? 'graph-close-cancelled' : cur.cancelAt !== null && phase >= cur.cancelAt ? 'cancel-requested' : 'running';
+  const workLabel = $derived(workState() === 'graph-close-cancelled' ? t('cancelled by close', '被关闭取消') : workState() === 'cancel-requested' ? t('cancel requested', '已请求取消') : t('running', '运行中'));
+  const phoneWorkLabel = $derived(workState() === 'graph-close-cancelled' ? t('cancelled by close', '被关闭取消') : workState() === 'cancel-requested' ? t('cancel', '取消') : t('running', '运行中'));
   const pendingLabel = $derived(cur.sessionClosedAt !== undefined ? t('before close · waiting for final', '关闭前 · 等待 final') : t(phone ? 'waiting' : 'waiting for final', phone ? '等待' : '等待 final'));
   const replyStartLabel = $derived(cur.sessionClosedAt !== undefined || cur.initialState === 'held' || cur.resumeAt !== undefined ? t('reply A starts held', '回答 A 起初暂存') : t('reply A is playing', '回答 A 正在播放'));
   const chunkOutputAt = (index: number) => index === 2 ? (cur.secondOutputAt ?? cur.outputAt) : cur.outputAt;
@@ -220,6 +226,21 @@
     state === 'queued' ? 'queued' : state === 'held' ? 'held' : state === 'not-heard' ? 'not heard' : state === 'heard' ? 'heard' : 'playing',
     state === 'queued' ? '排队中' : state === 'held' ? '暂存' : state === 'not-heard' ? '没听到' : state === 'heard' ? '已听完' : '播放中',
   );
+
+  const closePhoneLine = (index: number) => {
+    if (index === 0) return phase >= 3
+      ? t(`1–2 · cursor S1 · S2 ${BARGE_IN_ASR_ERROR_STATUS} → task done`, `1–2 · 游标 S1 · S2 ${BARGE_IN_ASR_ERROR_STATUS} → task 完成`)
+      : phase >= 1
+        ? t('1 · S1 empty → cursor S1', '1 · S1 空 → 游标 S1')
+        : t('1 · wait for S1 final · cursor —', '1 · 等待 S1 final · 游标 —');
+    if (index === 1) return t('3 · read=output wait · abort it, not A', '3 · read=等待输出 · 取消它，非 A');
+    if (index === 2) return phase >= 9
+      ? t('4–5 · ASR cancel → client.aclose() → node closed', '4–5 · ASR 取消 → client.aclose() → node 关闭')
+      : t('4 · ASR task cancel → client.aclose()', '4 · ASR task 取消 → client.aclose()');
+    return phase >= 11
+      ? t('5–6 · graph close → remaining tasks cancel', '5–6 · graph 关闭 → 其余 task 取消')
+      : t('5 · node closed → graph close', '5 · node 关闭 → graph 关闭');
+  };
 
   const RECOVERY_CHECKS = [
     { id: 'opt-in', at: 1, outcome: 'present', title: 'PHASE 1 · both runs: internal opt-in', titleZh: '第 1 相 · 两个运行：内部选项', detail: 'tentative_barge_in = true', detailZh: 'tentative_barge_in = true', detail2: 'session-open option, off by default', detail2Zh: 'session-open 选项，默认关闭' },
@@ -313,42 +334,52 @@
         <text x="30" y="77" class="small">{t(cur.definition, cur.definitionZh)}</text>
         {#if cur.definition2}<text x="30" y="97" class="small">{t(cur.definition2, cur.definition2Zh ?? '')}</text>{/if}
         <text x="30" y={101 + dy} class="small">{t(cur.legend, cur.legendZh)}</text>
-        <rect x="30" y={125 + dy} width="400" height="58" rx="9" fill="var(--bg)" stroke="var(--line)" />
-        <text x="46" y={149 + dy} class="small strong">VAD = {t('detects speech starts', '检测语音开始')} · {replyStartLabel}</text>
-        <text x="46" y={172 + dy} class="small">{t('ASR = turns the sound into text', 'ASR = 把声音转成文字')}</text>
+        {#if cur.sessionClosedAt === undefined}
+          <rect x="30" y={125 + dy} width="400" height="58" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="46" y={149 + dy} class="small strong">VAD = {t('detects speech starts', '检测语音开始')} · {replyStartLabel}</text>
+          <text x="46" y={172 + dy} class="small">{t('ASR = turns the sound into text', 'ASR = 把声音转成文字')}</text>
+        {/if}
         {#each cur.events as event, i}
-          {@const y = 205 + dy + i * 80}
+          {@const y = cur.sessionClosedAt !== undefined ? 145 + i * 56 : 205 + dy + i * 80}
+          {@const eventH = cur.sessionClosedAt !== undefined ? 48 : 62}
           <g data-recovery-event={i + 1} opacity={phase >= event.at ? 1 : 0.14} style="transition: opacity 350ms">
-            <rect x="30" y={y} width="400" height="62" rx="9" fill="var(--bg)" stroke={phase === event.at ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === event.at ? 3 : 1} style="transition: stroke 250ms, stroke-width 250ms" />
-            <text x="46" y={y + 23} class="small strong">{t(event.title, event.titleZh)}</text>
-            <text x="46" y={y + 44} class="small">{t(event.detail, event.detailZh)}</text>
+            <rect x="30" y={y} width="400" height={eventH} rx="9" fill="var(--bg)" stroke={phase === event.at ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === event.at ? 3 : 1} style="transition: stroke 250ms, stroke-width 250ms" />
+            <text x="46" y={y + (cur.sessionClosedAt !== undefined ? 18 : 23)} class="small strong">{t(event.title, event.titleZh)}</text>
+            <text x="46" y={y + (cur.sessionClosedAt !== undefined ? 37 : 44)} class="small">{t(event.detail, event.detailZh)}</text>
           </g>
         {/each}
-        <rect x="470" y={125 + dy} width="220" height="305" rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <rect x="470" y={125 + dy} width="220" height={cur.sessionClosedAt !== undefined ? 330 : 305} rx="11" fill="var(--bg)" stroke="var(--line)" />
         <text x="488" y={153 + dy} class="small strong">REPLY A · {BARGE_IN_REPLY_CHUNK_COUNT} {t('CHUNKS', '段声音')}</text>
         {#each BARGE_IN_REPLY_CHUNKS as chunk, i}
           {@const heard = i < BARGE_IN_HEARD_CHUNK_COUNT}
           {@const state = chunkState(heard, i)}
           {@const stopped = state === 'held' || state === 'not-heard'}
+          {@const closing = cur.sessionClosedAt !== undefined && state === 'not-heard'}
           {@const active = state === 'playing' || state === 'heard'}
           {@const y = 177 + dy + i * 61}
           {@const changing = cur.sessionClosedAt !== undefined && !heard && phase === chunkOutputAt(i)}
           <g data-reply-chunk={chunk} data-state={state}>
-            <rect x="490" y={y} width="180" height="48" rx="8" fill={stopped ? 'var(--gen-soft)' : active ? 'var(--accent-soft)' : 'var(--bg)'} stroke={changing ? 'var(--fg)' : stopped ? 'var(--gen)' : active ? 'var(--accent)' : 'var(--line)'} stroke-width={changing ? 3 : 1} style="transition: fill 350ms, stroke 350ms, stroke-width 350ms" />
+            <rect x="490" y={y} width="180" height="48" rx="8" fill={closing ? 'var(--eos-soft)' : stopped ? 'var(--gen-soft)' : active ? 'var(--accent-soft)' : 'var(--bg)'} stroke={changing ? 'var(--fg)' : closing ? 'var(--eos)' : stopped ? 'var(--gen)' : active ? 'var(--accent)' : 'var(--line)'} stroke-width={changing ? 3 : 1} style="transition: fill 350ms, stroke 350ms, stroke-width 350ms" />
             <text x="580" y={y + 20} text-anchor="middle" class="code">{chunk}</text>
             <text x="580" y={y + 39} text-anchor="middle" class="small">{heard ? t(state === 'heard' ? 'heard' : 'playing', state === 'heard' ? '已听完' : '播放中') : chunkLabel(state)}</text>
           </g>
         {/each}
         {#if cur.groupStart !== undefined}<text data-pending-speech-ids={pendingSpeechIds.join(',')} x="488" y="190" class="small">{pendingLabel}: {'{'}{pendingSpeechIds.join(', ')}{'}'}</text>{/if}
-        <text data-model-work={workState()} x="488" y={cur.sessionClosedAt !== undefined ? 382 : cur.groupStart !== undefined ? 390 : 375 + dy} class="small" style={workState() !== 'running' ? 'fill:var(--gen)' : ''}>{t('LLM/TTS work:', 'LLM/TTS 工作：')} {workLabel}</text>
-        {#if cur.sessionClosedAt !== undefined}<text data-held-turn={phase >= (cur.heldTurnClearedAt ?? cur.sessionClosedAt) ? 'none' : 'reply-A'} x="488" y="406" class="small" style={phase === cur.heldTurnClearedAt ? 'fill:var(--gen);font-weight:650' : ''}>held_turn = {phase >= (cur.heldTurnClearedAt ?? cur.sessionClosedAt) ? 'None' : 'reply A'}</text>{/if}
-        <text x="488" y={cur.sessionClosedAt !== undefined ? 430 : cur.groupStart !== undefined ? 420 : 405 + dy} class="small">{t('A1 already reached the listener.', 'A1 已经播给听者。')}</text>
+        <text data-model-work={workState()} x="488" y={cur.sessionClosedAt !== undefined ? 382 : cur.groupStart !== undefined ? 390 : 375 + dy} class="small" style={workState() === 'graph-close-cancelled' ? 'fill:var(--eos)' : workState() !== 'running' ? 'fill:var(--gen)' : ''}>{cur.sessionClosedAt !== undefined ? 'LLM/TTS:' : t('LLM/TTS work:', 'LLM/TTS 工作：')} {workLabel}</text>
+        {#if cur.sessionClosedAt !== undefined}
+          <text data-held-turn={phase >= (cur.heldTurnClearedAt ?? cur.sessionClosedAt) ? 'none' : 'reply-A'} x="488" y="406" class="small" style={phase === cur.heldTurnClearedAt ? 'fill:var(--eos);font-weight:650' : ''}>held_turn = {phase >= (cur.heldTurnClearedAt ?? cur.sessionClosedAt) ? 'None' : 'reply A'}</text>
+          <text data-final-cursors={phase >= 1 ? 'S1' : 'pending'} x="488" y="430" class="small">final cursors = {phase >= 1 ? 'S1' : '—'} · {t('no user message', '没有用户消息')}</text>
+          <text data-active-reply="not-cleared" x="488" y="454" class="small">{t('active_reply_turn not cleared', 'active_reply_turn 未清空')}</text>
+        {:else}
+          <text x="488" y={cur.groupStart !== undefined ? 420 : 405 + dy} class="small">{t('A1 already reached the listener.', 'A1 已经播给听者。')}</text>
+        {/if}
         <g data-cost-visible={phase >= finalPhase} visibility={phase >= finalPhase ? 'visible' : 'hidden'} opacity={phase >= finalPhase ? 1 : 0} style="transition: opacity 350ms">
-          <rect x="30" y={450 + dy} width="660" height={cur.costDetail2 ? 90 : 70} rx="10" fill="var(--gen-soft)" stroke={phase >= finalPhase ? 'var(--gen)' : 'var(--line)'} />
-          <text x="360" y={477 + dy} text-anchor="middle" class="result">{#if cur.costResult}{t(cur.costResult, cur.costResultZh ?? cur.costResult)}{:else}{BARGE_IN_REPLY_CHUNK_COUNT} − {BARGE_IN_HEARD_CHUNK_COUNT} = {BARGE_IN_MISSED_CHUNK_COUNT}{/if} {t(cur.costLabel, cur.costLabelZh)}</text>
-          <text x="360" y={502 + dy} text-anchor="middle" class="small">{t(cur.costDetail, cur.costDetailZh)}</text>
-          {#if cur.costDetail2}<text x="360" y={522 + dy} text-anchor="middle" class="small">{t(cur.costDetail2, cur.costDetail2Zh ?? cur.costDetail2)}</text>{/if}
+          <rect x="30" y={cur.sessionClosedAt !== undefined ? 495 : 450 + dy} width="660" height={cur.costDetail2 ? 90 : 70} rx="10" fill={cur.sessionClosedAt !== undefined ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase >= finalPhase ? cur.sessionClosedAt !== undefined ? 'var(--eos)' : 'var(--gen)' : 'var(--line)'} />
+          <text x="360" y={cur.sessionClosedAt !== undefined ? 522 : 477 + dy} text-anchor="middle" class="result">{#if cur.costResult}{t(cur.costResult, cur.costResultZh ?? cur.costResult)}{:else}{BARGE_IN_REPLY_CHUNK_COUNT} − {BARGE_IN_HEARD_CHUNK_COUNT} = {BARGE_IN_MISSED_CHUNK_COUNT}{/if} {t(cur.costLabel, cur.costLabelZh)}</text>
+          <text x="360" y={cur.sessionClosedAt !== undefined ? 547 : 502 + dy} text-anchor="middle" class="small">{t(cur.costDetail, cur.costDetailZh)}</text>
+          {#if cur.costDetail2}<text x="360" y={cur.sessionClosedAt !== undefined ? 572 : 522 + dy} text-anchor="middle" class="small">{t(cur.costDetail2, cur.costDetail2Zh ?? cur.costDetail2)}</text>{/if}
         </g>
+        {#if cur.sessionClosedAt !== undefined}<text x="360" y={H - 26} text-anchor="middle" class="footnote">{t('No late S2 final in this example · close cancels tasks and clears queued output', '本例没有迟到的 S2 final · 关闭会取消 task 并清除排队输出')}</text>{/if}
         <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t(cur.footnote, cur.footnoteZh)}</text>
         {/if}
       {:else}
@@ -396,38 +427,47 @@
         <text x="18" y="35" class="small">{t(cur.phoneExample ?? 'NEW EXAMPLE · reply A: 3 chunks', cur.phoneExampleZh ?? '新构造例 · 三段声音')}</text>
         <text x="18" y="51" class="small">{t('VAD detects starts · ASR makes text', 'VAD 检测开始 · ASR 转成文字')}</text>
         {#each cur.phoneDefinition as line, i}<text x="18" y={68 + i * 17} class="small">{t(line, cur.phoneDefinitionZh[i])}</text>{/each}
-        <text x="18" y={68 + cur.phoneDefinition.length * 17} class="small">{t(cur.phoneLegend, cur.phoneLegendZh)}</text>
-        {#each cur.events as event, i}
-          {@const x = 18 + i * 90}
-          <g data-recovery-event={i + 1} opacity={phase >= event.at ? 1 : 0.14} style="transition: opacity 350ms">
-            <rect x={x} y="110" width="84" height={cur.sessionClosedAt !== undefined ? 46 : 56} rx="7" fill="var(--bg)" stroke={phase === event.at ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === event.at ? 3 : 1} style="transition: stroke 250ms, stroke-width 250ms" />
-            <text x={x + 6} y="128" class="small strong">{t(cur.phoneEvents[i].title, cur.phoneEvents[i].titleZh)}</text>
-            <text x={x + 6} y="153" class="small">{t(cur.phoneEvents[i].detail, cur.phoneEvents[i].detailZh)}</text>
-          </g>
-        {/each}
-        <rect x="18" y={phonePanelY} width="264" height={cur.groupStart ? 76 : 56} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        {#if cur.sessionClosedAt === undefined}<text x="18" y={68 + cur.phoneDefinition.length * 17} class="small">{t(cur.phoneLegend, cur.phoneLegendZh)}</text>{/if}
         {#if cur.sessionClosedAt !== undefined}
-          <text data-pending-speech-ids={pendingSpeechIds.join(',')} data-held-turn={phase >= (cur.heldTurnClearedAt ?? cur.sessionClosedAt) ? 'none' : 'reply-A'} x="30" y={phonePendingY} class="small" style={phase === cur.heldTurnClearedAt ? 'fill:var(--gen);font-weight:650' : ''}>{t('before close', '关闭前')}: {'{'}{pendingSpeechIds.join(', ')}{'}'} · held_turn = {phase >= (cur.heldTurnClearedAt ?? cur.sessionClosedAt) ? 'None' : 'reply A'}</text>
+          {#each [0, 1, 2, 3] as i}
+            <g data-recovery-event={i + 1} opacity={phase >= [1, 5, 7, 9][i] ? 1 : 0.14} style="transition: opacity 350ms">
+              <text x="18" y={104 + i * 14} class="small" style={phase === [1, 5, 7, 9][i] || (i === 0 && phase === 3) || (i === 3 && phase === 11) ? 'font-weight:650' : ''}>{closePhoneLine(i)}</text>
+            </g>
+          {/each}
+        {:else}
+          {#each cur.events as event, i}
+            {@const x = 18 + i * 90}
+            <g data-recovery-event={i + 1} opacity={phase >= event.at ? 1 : 0.14} style="transition: opacity 350ms">
+              <rect x={x} y="110" width="84" height="56" rx="7" fill="var(--bg)" stroke={phase === event.at ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === event.at ? 3 : 1} style="transition: stroke 250ms, stroke-width 250ms" />
+              <text x={x + 6} y="128" class="small strong">{t(cur.phoneEvents[i].title, cur.phoneEvents[i].titleZh)}</text>
+              <text x={x + 6} y="153" class="small">{t(cur.phoneEvents[i].detail, cur.phoneEvents[i].detailZh)}</text>
+            </g>
+          {/each}
+        {/if}
+        <rect x="18" y={phonePanelY} width="264" height={cur.sessionClosedAt !== undefined ? 60 : cur.groupStart ? 76 : 56} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        {#if cur.sessionClosedAt !== undefined}
+          <text data-pending-speech-ids={pendingSpeechIds.join(',')} data-held-turn={phase >= (cur.heldTurnClearedAt ?? cur.sessionClosedAt) ? 'none' : 'reply-A'} x="30" y={phonePendingY} class="small" style={phase === cur.heldTurnClearedAt ? 'fill:var(--eos);font-weight:650' : ''}>{t('before close', '关闭前')}: {'{'}{pendingSpeechIds.join(', ')}{'}'} · held_turn = {phase >= (cur.heldTurnClearedAt ?? cur.sessionClosedAt) ? 'None' : 'reply A'}</text>
         {:else if cur.groupStart}<text data-pending-speech-ids={pendingSpeechIds.join(',')} x="30" y={phonePendingY} class="small">{pendingLabel}: {'{'}{pendingSpeechIds.join(', ')}{'}'}</text>{/if}
-        <text data-model-work={workState()} x="30" y={phoneWorkY} class="small strong" style={workState() !== 'running' ? 'fill:var(--gen)' : ''}>REPLY A · LLM/TTS: {phoneWorkLabel}</text>
+        <text data-model-work={workState()} x="30" y={phoneWorkY} class="small strong" style={workState() === 'graph-close-cancelled' ? 'fill:var(--eos)' : workState() !== 'running' ? 'fill:var(--gen)' : ''}>REPLY A · LLM/TTS: {phoneWorkLabel}</text>
         {#each BARGE_IN_REPLY_CHUNKS as chunk, i}
           {@const heard = i < BARGE_IN_HEARD_CHUNK_COUNT}
           {@const state = chunkState(heard, i)}
           {@const stopped = state === 'held' || state === 'not-heard'}
+          {@const closing = cur.sessionClosedAt !== undefined && state === 'not-heard'}
           {@const active = state === 'playing' || state === 'heard'}
           {@const x = 34 + i * 83}
           {@const changing = cur.sessionClosedAt !== undefined && !heard && phase === chunkOutputAt(i)}
           <g data-reply-chunk={chunk} data-state={state}>
-            <rect x={x} y={phoneChunkY} width="72" height="28" rx="6" fill={stopped ? 'var(--gen-soft)' : active ? 'var(--accent-soft)' : 'var(--bg)'} stroke={changing ? 'var(--fg)' : stopped ? 'var(--gen)' : active ? 'var(--accent)' : 'var(--line)'} stroke-width={changing ? 3 : 1} style="transition: fill 350ms, stroke 350ms, stroke-width 350ms" />
-            <text x={x + 36} y={phoneChunkY + 9} text-anchor="middle" class="code">{chunk}</text>
-            <text x={x + 36} y={phoneChunkY + 25} text-anchor="middle" class="small">{heard ? t(state === 'heard' ? 'heard' : 'playing', state === 'heard' ? '已听完' : '播放中') : chunkLabel(state)}</text>
+            <rect x={x} y={phoneChunkY} width="72" height={cur.sessionClosedAt !== undefined ? 24 : 28} rx="6" fill={closing ? 'var(--eos-soft)' : stopped ? 'var(--gen-soft)' : active ? 'var(--accent-soft)' : 'var(--bg)'} stroke={changing ? 'var(--fg)' : closing ? 'var(--eos)' : stopped ? 'var(--gen)' : active ? 'var(--accent)' : 'var(--line)'} stroke-width={changing ? 3 : 1} style="transition: fill 350ms, stroke 350ms, stroke-width 350ms" />
+            <text x={x + 36} y={phoneChunkY + (cur.sessionClosedAt !== undefined ? 8 : 9)} text-anchor="middle" class="code">{chunk}</text>
+            <text x={x + 36} y={phoneChunkY + (cur.sessionClosedAt !== undefined ? 22 : 25)} text-anchor="middle" class="small">{heard ? t(state === 'heard' ? 'heard' : 'playing', state === 'heard' ? '已听完' : '播放中') : chunkLabel(state)}</text>
           </g>
         {/each}
         <g data-cost-visible={phase >= finalPhase} visibility={phase >= finalPhase ? 'visible' : 'hidden'} opacity={phase >= finalPhase ? 1 : 0} style="transition: opacity 350ms">
-          <rect x="18" y={phoneCostY} width="264" height={cur.costDetail2 ? 58 : 48} rx="8" fill="var(--gen-soft)" stroke={phase >= finalPhase ? 'var(--gen)' : 'var(--line)'} />
-          <text x="150" y={phoneCostY + 18} text-anchor="middle" class="result">{#if cur.costResult}{t(cur.costResult, cur.costResultZh ?? cur.costResult)}{:else}{BARGE_IN_REPLY_CHUNK_COUNT} − {BARGE_IN_HEARD_CHUNK_COUNT} = {BARGE_IN_MISSED_CHUNK_COUNT}{/if} {t(cur.costLabel, cur.costLabelZh)}</text>
-          <text x="150" y={phoneCostY + 37} text-anchor="middle" class="small">{t(cur.costDetail, cur.costDetailZh)}</text>
-          {#if cur.costDetail2}<text x="150" y={phoneCostY + 55} text-anchor="middle" class="small">{t(cur.costDetail2, cur.costDetail2Zh ?? cur.costDetail2)}</text>{/if}
+          <rect x="18" y={phoneCostY} width="264" height={cur.sessionClosedAt !== undefined ? 48 : cur.costDetail2 ? 58 : 48} rx="8" fill={cur.sessionClosedAt !== undefined ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase >= finalPhase ? cur.sessionClosedAt !== undefined ? 'var(--eos)' : 'var(--gen)' : 'var(--line)'} />
+          <text x="150" y={phoneCostY + (cur.sessionClosedAt !== undefined ? 14 : 18)} text-anchor="middle" class="result">{#if cur.costResult}{t(cur.costResult, cur.costResultZh ?? cur.costResult)}{:else}{BARGE_IN_REPLY_CHUNK_COUNT} − {BARGE_IN_HEARD_CHUNK_COUNT} = {BARGE_IN_MISSED_CHUNK_COUNT}{/if} {t(cur.costLabel, cur.costLabelZh)}</text>
+          <text x="150" y={phoneCostY + (cur.sessionClosedAt !== undefined ? 29 : 37)} text-anchor="middle" class="small">{t(cur.costDetail, cur.costDetailZh)}</text>
+          {#if cur.costDetail2}<text x="150" y={phoneCostY + (cur.sessionClosedAt !== undefined ? 44 : 55)} text-anchor="middle" class="small">{t(cur.costDetail2, cur.costDetail2Zh ?? cur.costDetail2)}</text>{/if}
         </g>
         <text x="150" y={H - 10} text-anchor="middle" class="footnote">{t(cur.phoneFootnote, cur.phoneFootnoteZh)}</text>
         {/if}

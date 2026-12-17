@@ -172,22 +172,25 @@ Dialog's `handle_automatic_final` sees the combined nonempty text and calls `int
 
 ### Next
 
-The next step gives S2 an ASR error instead of a final. The failed request leaves S2 unresolved, then closes the session without resuming reply A.
+The next step starts an independent failure branch from this step's initial held reply, not from its completed “stop” outcome. It changes S1 back to an empty final and gives S2 an ASR error. The failed request leaves S2 unresolved, then closes the session without resuming reply A.
 
 Sources: `sglang_omni/pipeline/tentative_barge_in.py:74-149`; `sglang_omni/pipeline/session_graph.py:205-230,256-305`; `sglang_omni/models/streaming_cascade/dialog.py:583-644,943-976`; `docs/developer_reference/full_duplex_guide.md:299-305`.
 
 ## Step 5 · ASR failure leaves no final, then closes the session
 
-> **In one line:** S1 finishes empty, but S2's ASR request fails without a final, so the session closes and reply A never resumes.
+> **In one line:** S2's ASR node closes before the graph router raises its error; graph-wide close then cancels the remaining tasks and discards reply A's held output without finishing the reply.
 
 ### On the stage
 
-- The constructed example keeps the same held reply A. S1 has a successful empty final; S2 has a constructed HTTP 500 ASR error. A1 has already reached the listener.
-- S1's empty final changes the waiting set from `{S1, S2}` to `{S2}`. A2 and A3 stay held because the group is incomplete.
-- S2 returns HTTP 500 before producing a final. The waiting set stays `{S2}` at the error instant. No `resume_output` or `INTERRUPT` decision occurs, and Dialog receives no S2 final.
-- The component error starts session cleanup. The work record changes to session closed first, then A2 and A3 change from held to not heard one at a time, and `held_turn` changes from reply A to `None` last. This constructed breakdown gives each change its own phase; it is not a timing measurement.
-- The final card records no resume, no Dialog `INTERRUPT`, no user message and a session error. `before close · waiting for final: {S2}` labels the last policy state before close, not a live group after close. The phone combines the same records on one visible line: `before close: {S2} · held_turn = reply A`, then `None`.
-- The footnote limits this example. It shows no retry and no recovery timeout.
+- This is an independent failure branch from Step 4's initial held reply, before its “stop” outcome. S1 returns to a successful empty final and S2 has a constructed HTTP 500 ASR error. A1 has already reached the listener; A2 and A3 start held again.
+- **Phase 1:** S1's empty final changes the waiting set from `{S1, S2}` to `{S2}` and the displayed cursors from `—` to `S1`. The stage's `final cursors = S1` summarizes the policy's `latest_final_speech_id` and Dialog's `last_consumed_automatic_final_id`. Neither record advances for S2. The group is incomplete, so Dialog calls no `queue_input` and adds no user message.
+- **Phase 2:** S2 returns HTTP 500 before producing a final. `ComponentSession.finished` stores the component task's error. The waiting set stays `{S2}`; no S2 final reaches the policy or Dialog, so no `resume_output` or `INTERRUPT` decision occurs.
+- **Phase 3:** the failed read request is aborted and rejected. This request-level abort does not name reply A and does not send a turn-targeted `INTERRUPT`.
+- **Phase 4:** the ASR node session closes first. Its component task is cancelled and awaited, then `OpenAITranscriptionRecognizer.close` awaits `client.aclose()`. The scheduler marks the node session closed, and the coordinator removes that node session.
+- **Phase 5:** only after that node session has closed does the output router report its error and start graph-wide close. The stage keeps reply A unfinished and `active_reply_turn` not cleared.
+- **Phase 6:** graph-wide close cancels the remaining local node and reply tasks. A2 and A3 change from held to not heard. The graph clears `held_turn`, then the runtime discards the graph while reply A is still bound. It does not mark A finished.
+- The final stage records no resume, no canonical `INTERRUPT`, no user message, and no cleared `active_reply_turn`. Event 3 carries the `no turn INTERRUPT` label; the final card keeps A unfinished. `before close · waiting for final: {S2}` labels the last policy state before close, not a live group after close.
+- This example constructs no late S2 final. The footnote claims only the source-supported boundary: close cancels tasks and clears queued output. It shows no retry or recovery timeout.
 
 ### Formula
 
@@ -209,16 +212,28 @@ A successful empty final has $F=\{S1\}$ even though its text is empty. An ASR er
 | S1 succeeds with empty text | `{S1, S2}` | `{S1}` | `{S2}` | Keep holding |
 | S2 returns HTTP 500 | `{S2}` | $\varnothing$ | `{S2}` | No resume or interrupt decision |
 
-Session close is not another call to `transcript_final`. It clears retained output and `held_turn` after the last row.
+Session close is not another call to `transcript_final`. The close sequence on the stage is:
+
+| Phase | Object that changes | Result before the next phase |
+|---|---|---|
+| 2 | ASR component task | `finished` stores HTTP 500; S2 has no final |
+| 3 | Failed read request | The read request is aborted and rejected; reply A has no turn-targeted abort |
+| 4 | ASR node session | Component task cancelled → `client.aclose()` → node session closed and removed |
+| 5 | Graph router | The closed node's error starts graph-wide close; reply A is not marked finished |
+| 6 | Remaining graph nodes and held output | Local tasks cancelled → A2/A3 discarded → `held_turn=None` → graph discarded |
 
 ### Source background
 
-`OpenAITranscriptionRecognizer` calls `response.raise_for_status()` before validating and yielding the final transcript. HTTP 500 therefore cannot attach S2 to a final. A recognizer that ends normally without any final also raises `RuntimeError`; it does not synthesize empty text.
+`OpenAITranscriptionRecognizer` calls `response.raise_for_status()` before validating and yielding the final transcript. HTTP 500 therefore cannot attach S2 to a final. This recognizer uses one whole-utterance HTTP POST, so “ASR stream close” on this slide means cancellation of the component task followed by `httpx.AsyncClient.aclose()`, not closure of a streaming transcription connection (`models/streaming_cascade/recognizers.py:280-315`).
 
-`ComponentSession.finished` invokes the component failure handler. The scheduler emits that output error, and the session read fails. `route_graph_outputs` consumes the error, so its task callback begins graph close (`models/streaming_cascade/session.py:81-91`; `scheduling/session.py:637-645,683-688`; `pipeline/sessions.py:576-632,782-807`; `pipeline/session_graph.py:1019-1030,727-750`). Graph close stops node work, clears retained outputs, sets `held_turn=None` and removes the graph. The stage does not specify an exact client error payload. This sequence is derived across the recognizer, policy, component-failure and close paths; the pinned tests do not include one end-to-end ASR failure inside a two-ID tentative group.
+The order of phases 4 and 5 follows two source conditions. `session_outputs` raises the stored error only after `session.is_closed` becomes true, and `cleanup_session` closes the stage owners before setting that flag (`pipeline/sessions.py:576-632,1098-1108,1117-1157`). `SessionScheduler.close_session` calls the component hook before marking its `StageSession` closed (`scheduling/session.py:595-617`). The read request's failure path schedules this cleanup (`pipeline/sessions.py:793-807,997-1017`). After that cleanup, `route_graph_outputs` raises the stored error and `graph_task.done` calls `begin_graph_close` (`pipeline/session_graph.py:727-750,1019-1030`).
+
+**Reply and history boundary.** This path calls neither `Dialog.end_reply` nor `Dialog.interrupt_reply`. It sends no canonical `INTERRUPT`, calls no `TentativeBargeInPolicy.reply_finished`, and does not assign `active_reply_turn = None`. Graph close cancels local node and reply tasks, clears retained outputs and `held_turn`, then removes the runtime object with A still bound (`pipeline/session_graph.py:1528-1594`; `models/streaming_cascade/session.py:208-215`; `models/streaming_cascade/base.py:356-398`). S1 and S2 add no user message because the group never completes. Close performs no terminal `Dialog.messages` update and does not commit A1 as a heard prefix (`models/streaming_cascade/dialog.py:583-675,853-880,943-978`).
+
+**Late-event boundary · not drawn.** This example has no late S2 final to isolate. Before close, the policy's replay check can ignore an already consumed final. After close, the supported boundary is task cancellation plus queue and retained-output cleanup, not an ASR-specific post-close cursor guard. The pinned tests cover replay and generic held-terminal close, not an end-to-end two-ID ASR failure or a post-close late ASR final (`tests/unit_test/pipeline/test_session_graph.py:1698-1769,2695-2729`).
 
 ### Next
 
 This closes the recovery path. Successful empty finals can resume, nonempty finals can interrupt, and ASR failure closes the session without inventing a fallback.
 
-Sources: `sglang_omni/models/streaming_cascade/recognizers.py:63-97,280-312`; `sglang_omni/models/streaming_cascade/session.py:81-91,208-215`; `sglang_omni/scheduling/session.py:637-645,683-688`; `sglang_omni/pipeline/sessions.py:576-632,782-807`; `sglang_omni/pipeline/tentative_barge_in.py:74-149`; `sglang_omni/pipeline/session_graph.py:205-231,727-750,1019-1030,1429-1488,1555-1594`; `sglang_omni/models/streaming_cascade/dialog.py:583-644`; `tests/unit_test/models/test_streaming_cascade.py:1730-1740`; `tests/unit_test/pipeline/test_session_graph.py:2695-2729`; `docs/developer_reference/full_duplex_guide.md:297-305`.
+Sources: `sglang_omni/models/streaming_cascade/recognizers.py:63-97,280-315`; `sglang_omni/models/streaming_cascade/session.py:75-95,208-215`; `sglang_omni/models/streaming_cascade/base.py:356-398`; `sglang_omni/scheduling/session.py:595-645`; `sglang_omni/pipeline/sessions.py:576-632,793-807,997-1017,1098-1157`; `sglang_omni/pipeline/tentative_barge_in.py:74-149`; `sglang_omni/pipeline/session_graph.py:727-750,1019-1030,1528-1594`; `sglang_omni/models/streaming_cascade/dialog.py:583-675,853-880,943-978`; `tests/unit_test/pipeline/test_session_graph.py:1698-1769,2695-2729`; `docs/developer_reference/full_duplex_guide.md:297-305`.
