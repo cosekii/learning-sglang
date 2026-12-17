@@ -1,5 +1,20 @@
 # 第 8 章评分卡 · Your small dictionary（你的小词典）
 
+## 2026-12-17 复审跟进 · Voxt-197 Step 3 手机同步、中文术语、上限归属与审计矩阵（仍阻塞）
+
+**范围：** 继续只改 Step 3（舞台、ARIA、双语 deep、MDX、transcript、审计与本记录）；未改其他步、其他章、其他书或 `.bot/memory/`。**Voxt-197 明确保持阻塞、未关闭，不前进 Voxt-236。**
+
+- **阻塞条件未解除：** `.bot/memory/review.md:76` 要的是真实 offline-switch 与 dictionary-add 界面证据；本轮仍只有 pinned 公开源码引用和教程页 DOM／截图，真实 Voxt 未运行，没有真实开关点击或 Add term 流程日志。来源补强不满足该条件。
+- **手机补全界面证据（问题 2）：** 手机词条卡现在保留 `enabled terms · Use this term ✓`，一行写 `1 · Priya · 2 · MOSS-Transcribe`，再写 `Settings: Use the dictionary + Speech hints` 与 `Dictionary page: Add term → Use this term ✓`；手机 phase 1 写 `2 hints · newest first · no aliases`；手机底部两条脚注分别写 `Voxt limits: Aliyun 500 terms · Doubao duplex 100 tokens` 与 `dict.Hints · asr.go: words to favour`，Step 3 手机 LoopProgress 移到右上 y=8 给脚注让位。手机省掉单独计数行、桌面右侧最近改过／第二词条细节与桌面完整 why 句子；双语 deep 手机段逐项披露保留与省略，并说明绿色别名警告缩短成 `sending it would favour the wrong spelling`／「发过去等于让它偏向错误的拼法」。
+- **中文术语一致（问题 3）：** captionZh 与 zh deep Step 3 的 `识别器` 改为 `语音模型`；audit 期望同步为 `提示是让语音模型偏向的词。启用的词条按最近改的排前面；槽位不够就从末尾删。`，不再把旧 caption 当「未变」放过。其他步（Steps 2／4／5／11）zh deep 还有 `识别器`，不在 Step 3 范围，留待其他单元。
+- **Aliyun 上限归属（问题 4）：** pinned `Voxt/internal/asr/aliyun/inference.go:33-38` 写 `maxVocabulary = 500`，注释说服务本身按模型接受 500 到 2000 个；`doubao/payload.go:51-56` 写 `streamHintTokens = 100`。台上脚注改 `Voxt limits: Aliyun 500 terms, Doubao duplex 100 tokens`／`Voxt 上限：阿里云 500 个词条、豆包 duplex 100 个 token`；双语 deep「为什么提示有帮助」与「边界」、MDX 中英都改为 Voxt 发送上限，并把阿里云服务的 500–2000 单独写出。
+- **概率规则一致（问题 5）：** 双语 deep「为什么别名不发」改为「让错误拼法更可能出现；不强迫一定写错」，与台上 `not forced`／「不是强迫」一致，不再说 `pins the error in place`／「把错误钉死」。
+- **审计重写（问题 6）：** `.bot/out/voxt197-interface-audit.mjs` 现在覆盖 **16 个舞台入口**（en／zh × 桌面 1440／360／390／430 × direct `?step=3`／previous `?step=2` 再按 ArrowRight）、**48 个当前相位状态**（逐相读取 `data-animation-phase`，分别断言 phase 0 等待、phase 1 两条提示、phase 2 构造 1 槽位与删末尾，并拒绝晚相文字提前出现），检查源卡与语音卡描边、非语音卡文字三相同恒、手机界面字段与 caps 必在、caption 精确、ARIA 界面名／slot／上限归属且无 `recognizer`／`识别器`、卡片内边界、文字交叉 >1px 为 0、不出 SVG、页面横溢 0、手机 controls ≤844、可见 SVG 字 ≥10 CSS px；另有 **8 组 deep drawer**（en／zh × 桌面与三宽手机）断言 `aria-expanded="true"`、dialog `[open]` 与 `:modal`、焦点入面板、面板在视口内、document／`.deep-body`／KaTeX／table 横溢 0、抽屉开时舞台字 ≥10 CSS px、Escape 关闭且焦点回按钮；共 **1488 checks、0 failures、56 张 PNG**（48 相位＋8 drawer），`report.json` 同步。审计不再把 Add term 限定在桌面。
+- **图像复审与 EVAL：** 56 张 PNG 已存 `.bot/out/voxt197-interface-audit/`；general 子代理 Read 两张代表图仍返回 image-input 错误，未获得图像内容。R6／#4／#5 仍未评，音画验收未完成；Voxt-197 仍阻塞。
+- **硬门（dev 4377，`BOOK=voxt ONLY=8`）：** `npm run build` **139 页**；transcript 11 steps 0 flag，双跑同 SHA-256 `e31bd160c245a42f9706c678db150bfa737f2f93b80976e06b882e80c16d7e3c`；`readability` Step 3 0；`deep-check 8` ok；`zh-check` all clear；英中整章与 Step 3 英中 `mobile` 360／390／430 均 no layout breaks；`voxt-coverage` 通过；`git diff --check` 干净；dev 4377 已停。
+- **下一步：** 不进入 Voxt-236；等真实 Voxt 界面证据与图像复审后再审 Voxt-197。
+
+
 ## 2026-12-17 作者修复材料 · Voxt-197 接口证据补强（Step 3 开关、Add term 与术语口径）
 
 **范围：** 只改 Step 3 的舞台、ARIA、双语 deep、MDX 出处、transcript 与本记录；不改 caption、其他步、其他章或 `.bot/memory/`。Voxt-197 保持开放，待协调固定复审。

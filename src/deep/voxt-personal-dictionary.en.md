@@ -96,8 +96,8 @@ The next four steps walk this map one destination at a time, each marked "k of 4
 - Phase 2: the speech model changes to a constructed `service with 1 slot = 1 hint spot (constructed)`: `slot 1: Priya ✓` stays and `MOSS-Transcribe` is `dropped from the end`; the model adds `newest-changed stay at the front`. The stage thus defines a slot as one hint spot.
 - The `WHY HINTS HELP` box below reuses the sentence from Step 1. The sound is “call Priya”; without a hint the speech model guesses a similar spelling, `call Preeya.`; with `Priya` in the hint list it leans toward `Priya`, so the right name is more likely. A line defines `favour = more likely to pick, not forced`.
 - The green box holds `Preeya ✗`: an alias is not sent, because sending it would tell the speech model to favour the wrong spelling it already writes.
-- On phones the same cards stack top to bottom; the heading still says `enabled terms · Use this term ✓`, the count line reads `2 terms → 2 hints · Settings: Speech hints on`, the subtitle is shortened to `Hints are words the speech model leans toward.`, the `newest-changed stay at the front` line is dropped there, and the why-hints lines use shorter wording.
-- The footnote gives real service caps: Aliyun 500 terms (hot words) and Doubao duplex 100 tokens.
+- On phones the same cards stack top to bottom. The source card keeps the heading `enabled terms · Use this term ✓` and shows one terms line `1 · Priya · 2 · MOSS-Transcribe`, then `Settings: Use the dictionary + Speech hints` and `Dictionary page: Add term → Use this term ✓`. The phone card omits the separate `2 terms → 2 hints` count line and the right-side `changed most recently` / `second term` details; the two terms on that line, the speech model's `2 hints · newest first · no aliases`, and the caption carry those facts. The subtitle is shortened to `Hints are words the speech model leans toward.`, the `newest-changed stay at the front` line is dropped there, the why-hints lines use shorter wording, and the green alias warning is shortened to `sending it would favour the wrong spelling`. Both footnotes are present on phones: `Voxt limits: Aliyun 500 terms · Doubao duplex 100 tokens` at the second-to-last line and `dict.Hints · asr.go: words to favour` at the bottom.
+- The desktop footnote gives Voxt's own send limits: at most 500 terms to Aliyun and 100 tokens of hot words to Doubao duplex. The Aliyun service itself accepts 500 to 2000 hot words depending on the model; 500 is Voxt's `maxVocabulary` bound (see Boundary).
 
 ### How the list is ordered
 
@@ -121,11 +121,11 @@ $$
 
 ### Why hints help
 
-Recognition picks among similar-sounding spellings, and a rare name can lose to a common spelling; Step 1's dictation came out `call Preeya.`. A hint is a hot word the speech model is told to favour. Voxt's ASR layer defines hints as “words to favour” and folds them into the prompt for speech models without a separate hints slot (`Voxt/internal/asr/asr.go:68-70`). Aliyun's inline hot-word map gives each hint the documented weight 4 and keeps at most 500 (`Voxt/internal/asr/aliyun/inference.go:33-38,120-131`); Doubao's duplex endpoints give hot words 100 tokens of room (`Voxt/internal/asr/doubao/payload.go:50-54`). A hint biases the choice; it does not force the spelling, and the public code promises no accuracy number.
+Recognition picks among similar-sounding spellings, and a rare name can lose to a common spelling; Step 1's dictation came out `call Preeya.`. A hint is a hot word the speech model is told to favour. Voxt's ASR layer defines hints as “words to favour” and folds them into the prompt for speech models without a separate hints slot (`Voxt/internal/asr/asr.go:68-70`). Voxt's Aliyun client puts each hint in the inline hot-word map at the documented weight 4 and sends at most 500 terms (`maxVocabulary = 500`); the Aliyun service itself accepts 500 to 2000 depending on the model (`Voxt/internal/asr/aliyun/inference.go:33-38,120-131`). Voxt's Doubao client allows 100 tokens of hot words on the duplex endpoints (`streamHintTokens = 100`, `Voxt/internal/asr/doubao/payload.go:50-54`). A hint biases the choice; it does not force the spelling, and the public code promises no accuracy number.
 
 ### Why the alias stays out
 
-An alias is exactly what recognition gets wrong. Sending it as a hint tells the speech model to lean toward that spelling and pins the error in place. The hint list carries correct terms only.
+An alias is exactly what recognition gets wrong. Sending it as a hint tells the speech model to lean toward that spelling, which makes the wrong spelling more likely; it does not force it. The hint list carries correct terms only.
 
 ### The interface: the dictionary switch, Speech hints and Add term
 
@@ -138,7 +138,7 @@ The interface details above come from the pinned public source `sglang-omni@3a31
 
 ### Boundary
 
-The 1-slot service is a constructed example so the cut from the end is visible with the same two terms. Real services take far more hints: Aliyun up to 500 hot words (that is, terms), Doubao duplex 100 tokens (how many model tokens the hints may occupy); both caps are far above the two terms on stage. The `dict.Hints` comment says a service that takes fewer cuts the list from the end. Truncating the tail keeps the front of the list, so newest-changed terms survive. The switch and Add term evidence is source-level at the pinned revision; the real app was not run.
+The 1-slot service is a constructed example so the cut from the end is visible with the same two terms. Real services take far more hints, though the numbers are Voxt's own send limits: Voxt sends at most 500 terms to Aliyun in its inline hot-word map (`maxVocabulary = 500`; the Aliyun service itself accepts 500 to 2000 depending on the model, `Voxt/internal/asr/aliyun/inference.go:33-38`), and at most 100 tokens of hot words to Doubao duplex (`streamHintTokens = 100`, `Voxt/internal/asr/doubao/payload.go:51-56`). Both Voxt limits are far above the two terms on stage. The `dict.Hints` comment says a service that takes fewer cuts the list from the end. Truncating the tail keeps the front of the list, so newest-changed terms survive. The switch and Add term evidence is source-level at the pinned revision; the real app was not run.
 
 ### Next
 
