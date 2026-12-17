@@ -85,19 +85,19 @@ The next four steps walk this map one destination at a time, each marked "k of 4
 
 ## Step 3 · Terms become speech hints
 
-> **In one line:** Hints are words to favour: enabled terms are sent most-recently-changed first, a service with fewer slots drops them from the end, and aliases stay out because sending one would favour the wrong spelling.
+> **In one line:** Hints are words to favour: enabled terms are sent most-recently-changed first, a service with fewer hint spots (slots) drops them from the end, and aliases stay out because sending one would favour the wrong spelling.
 
 ### On the stage
 
-- The blue box on the left lists two enabled terms: `Priya` (changed most recently, so it comes first) and `MOSS-Transcribe` (the dictionary's second term; the first two steps drew only `Priya`). Its last line counts `2 terms → 2 hints`, and the box and arrow stay the same through all three phases.
+- The blue box on the left lists two enabled terms: `Priya` (changed most recently, so it comes first) and `MOSS-Transcribe` (the dictionary's second term; the first two steps drew only `Priya`). Its heading reads `enabled terms · Use this term ✓`; below the count `2 terms → 2 hints` it names the two switches (`Settings: Use the dictionary + Speech hints`) and how a row arrives (`Dictionary page: Add term → Use this term ✓`). The subtitle calls hints words the speech model leans toward. The box and arrow stay the same through all three phases.
 - Only the speech-model card on the right changes from phase to phase; the source card, the arrow and the why-hints lines keep the same colour and text.
 - Phase 0: the speech model says `waiting for hints`.
 - Phase 1: the speech model lists `1 · Priya` and `2 · MOSS-Transcribe`, with `2 hints · newest first · no aliases`.
-- Phase 2: the speech model changes to a constructed `service with 1 slot`: `slot 1: Priya ✓` stays and `MOSS-Transcribe` is `dropped from the end`; the model adds `newest-changed stay at the front`.
-- The `WHY HINTS HELP` box below reuses the sentence from Step 1. The sound is “call Priya”; without a hint the recognizer guesses a similar spelling, `call Preeya.`; with `Priya` in the hint list it leans toward `Priya`, so the right name is more likely. A line defines `favour = more likely to pick, not forced`.
-- The green box holds `Preeya ✗`: an alias is not sent, because sending it would tell the recognizer to favour the wrong spelling it already writes.
-- On phones the same cards stack top to bottom; the `newest-changed stay at the front` line is dropped there, and the why-hints lines use shorter wording.
-- The footnote gives real service caps: Aliyun 500 hot words and Doubao duplex 100 tokens.
+- Phase 2: the speech model changes to a constructed `service with 1 slot = 1 hint spot (constructed)`: `slot 1: Priya ✓` stays and `MOSS-Transcribe` is `dropped from the end`; the model adds `newest-changed stay at the front`. The stage thus defines a slot as one hint spot.
+- The `WHY HINTS HELP` box below reuses the sentence from Step 1. The sound is “call Priya”; without a hint the speech model guesses a similar spelling, `call Preeya.`; with `Priya` in the hint list it leans toward `Priya`, so the right name is more likely. A line defines `favour = more likely to pick, not forced`.
+- The green box holds `Preeya ✗`: an alias is not sent, because sending it would tell the speech model to favour the wrong spelling it already writes.
+- On phones the same cards stack top to bottom; the heading still says `enabled terms · Use this term ✓`, the count line reads `2 terms → 2 hints · Settings: Speech hints on`, the subtitle is shortened to `Hints are words the speech model leans toward.`, the `newest-changed stay at the front` line is dropped there, and the why-hints lines use shorter wording.
+- The footnote gives real service caps: Aliyun 500 terms (hot words) and Doubao duplex 100 tokens.
 
 ### How the list is ordered
 
@@ -117,6 +117,7 @@ $$
 | alias `Preeya` | what recognition tends to write | Step 1 |
 | `UpdatedAt` | when the term last changed | this step, `dict.go:95` |
 | `ASRHints` | whether terms go to the speech model | dictionary settings |
+| slot (hint spot) | one hint position a service accepts | this step |
 
 ### Why hints help
 
@@ -124,11 +125,20 @@ Recognition picks among similar-sounding spellings, and a rare name can lose to 
 
 ### Why the alias stays out
 
-An alias is exactly what recognition gets wrong. Sending it as a hint tells the recognizer to lean toward that spelling and pins the error in place. The hint list carries correct terms only.
+An alias is exactly what recognition gets wrong. Sending it as a hint tells the speech model to lean toward that spelling and pins the error in place. The hint list carries correct terms only.
+
+### The interface: the dictionary switch, Speech hints and Add term
+
+The stage's `Use the dictionary`, `Speech hints`, and `Add term` names are the pinned app's own labels:
+
+- **Two switches gate hints.** The Dictionary page's settings dialog holds `Use the dictionary` (`Voxt/dictionary_settings.go:20-25`) and `Speech hints`, with the help text “Terms go to the speech model as words to expect.” (`:27-32`); the same items also sit in the page's ⋯ menu (`Voxt/dictionary_page.go:96-108`). While `Use the dictionary` is off, `Speech hints` is disabled (`Disabled(off)`, `dictionary_settings.go:29`), and `SpeechHints` returns `nil` unless both `Dictionary.Enabled` and `Dictionary.ASRHints` are true (`Voxt/internal/session/run_audio.go:36-40`). So a hint needs the master switch, the hints switch and the row's own switch all on.
+- **A row is added with `Add term`.** The header's `Add term` button (`Voxt/dictionary_page.go:137-139`) opens a dialog titled `Add term` (`:310-355`) with `Term` (help “As it should be written: Voxt, Kubernetes, 豆包.”), `Heard as` (wrong spellings, comma-separated, stored as aliases), `Note` (“Only for you, never sent.”), and the checkbox `Use this term`, which is the row's `Enabled`; Save writes the row. `dict.Hints` keeps only rows whose `Enabled` is true (`dict.go:100-103`), so a row saved with `Use this term` unticked never becomes a hint.
+
+The interface details above come from the pinned public source `sglang-omni@3a31bd72`, not from running the Voxt app; no real click-through or screenshot of the Dictionary page was made.
 
 ### Boundary
 
-The 1-slot service is a constructed example so the cut from the end is visible with the same two terms. Real services take far more hints: Aliyun up to 500 hot words, Doubao duplex 100 tokens. The `dict.Hints` comment says a service that takes fewer cuts the list from the end. Truncating the tail keeps the front of the list, so newest-changed terms survive.
+The 1-slot service is a constructed example so the cut from the end is visible with the same two terms. Real services take far more hints: Aliyun up to 500 hot words (that is, terms), Doubao duplex 100 tokens (how many model tokens the hints may occupy); both caps are far above the two terms on stage. The `dict.Hints` comment says a service that takes fewer cuts the list from the end. Truncating the tail keeps the front of the list, so newest-changed terms survive. The switch and Add term evidence is source-level at the pinned revision; the real app was not run.
 
 ### Next
 

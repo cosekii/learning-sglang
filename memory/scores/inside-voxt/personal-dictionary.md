@@ -1,5 +1,18 @@
 # 第 8 章评分卡 · Your small dictionary（你的小词典）
 
+## 2026-12-17 作者修复材料 · Voxt-197 接口证据补强（Step 3 开关、Add term 与术语口径）
+
+**范围：** 只改 Step 3 的舞台、ARIA、双语 deep、MDX 出处、transcript 与本记录；不改 caption、其他步、其他章或 `.bot/memory/`。Voxt-197 保持开放，待协调固定复审。
+
+- **背景：** 协调固定 `8bb7ce8e` 判 Steps 1–3 已展示机制 scoped GO，但 **Voxt-196／197 保持开放，等待真实 offline-switch 与 dictionary-add 接口证据**。本轮从 pinned 公开源码 `sglang-omni@3a31bd72` 补上 Step 3 的界面证据，并说明这是源码级证据、未运行真实 Voxt app。
+- **舞台（英中同步）：** 左卡标题改 `enabled terms · Use this term ✓`／`启用的词条 · 勾了「使用这个词条」`；桌面新增 `Settings: Use the dictionary + Speech hints`／`设置：使用词典 + 识别热词` 与 `Dictionary page: Add term → Use this term ✓`／`词典页：添加词条 → 勾「使用这个词条」`；手机计数行改 `2 terms → 2 hints · Settings: Speech hints on`／`2 个词条 → 2 条提示 · 设置：识别热词开`。phase 2 的构造服务写 `service with 1 slot = 1 hint spot (constructed)`／`只有 1 个槽位的服务 = 只放 1 条提示（构造例）`，定义 slot；字幕、why 两行与绿框把 `recognizer`／`识别器` 改为 `speech model`／`语音模型`。脚注上限写单位：`Aliyun 500 terms (hot words), Doubao duplex 100 tokens`／`阿里云 500 个热词（按词条算）、豆包 duplex 100 个 token`。ARIA 同步界面名与 slot 定义。caption 未改。
+- **双语 deep 与 MDX：** Step 3 新增「界面：词典开关、Speech hints 与 Add term」小节：`Dictionary settings` 对话框 `Use the dictionary`（`Voxt/dictionary_settings.go:20-25`）与 `Speech hints`（帮助文字 “Terms go to the speech model as words to expect.”，`:27-32`），总开关关时 hints 变灰（`Disabled(off)`，`:29`）；同样的项目也在词典页 ⋯ 菜单（`Voxt/dictionary_page.go:96-108`）；`SpeechHints` 要 `Dictionary.Enabled` 与 `Dictionary.ASRHints` 同时为真（`Voxt/internal/session/run_audio.go:36-40`）。页头 `Add term`（`dictionary_page.go:137-139`）打开 `termDialog`（`:310-355`）：`Term`、`Heard as`、`Note`（“Only for you, never sent.”）、`Use this term` 复选框存 `Enabled`，Save 写下该行；`dict.Hints` 只留启用词条（`dict.go:100-103`）。符号表补 `slot（hint spot）` 行；Boundary 说明两项服务上限分别是按词条数／模型 token 数算并远高于台上 2 个词条，同时写明界面证据为 pinned 源码级而非真实 app 运行。MDX 第 3 步中英出处同步并把 `termDialog` 行号改为 `:310-355`。
+- **定向审计（`.bot/out/voxt197-interface-audit.mjs` → `.bot/out/voxt197-interface-audit/report.json`）：** 英中 × 桌面 1440×900、手机 360／390／430 共 **8 entries、108 checks、0 failures**；逐项断言 counter `03 / 11`、step 2、final phase 2、caption 未变、新界面／slot 文案出现、旧文案（`enabled terms (switched on)`／`most recently changed first` 等）消失、卡片内文字不出卡、文字两两交叉 >1px 为 0、手机 controls 底边 ≤844、桌面 deep drawer 打开且含 `dictionary_settings.go:20-25`／`Add term`／`3a31bd72`。
+- **独立文本冷读（general 子代理，scope sequential，无图像）：** 首轮内容洞 0，R1–R5 记 2／2／1／2／1，nit 为 slot、recognizer 未在台上解释，界面名未写位置。按 nit 补 slot gloss、改 speech model、在台上标 `Settings:`／`Dictionary page:`、补 caps 单位与比较后复读：R1–R5 各 2，内容洞 0；R6 与 #4／#5 未目检。来源核对确认全部引用行号与标签准确，`termDialog` 行号改为 `:310-355`。
+- **硬门（dev 4377，`BOOK=voxt ONLY=8`）：** `npm run build` **139 页**；transcript 11 steps 0 flag，双跑同 SHA-256 `0abf60add2e9db67be7a0b891bf9f6366d0077edfe5b9b5ffbf705ff5ab6014e`；`readability` Step 3 0；`deep-check 8` ok（11 steps）；`zh-check` all clear；英中整章与 Step 3 英中 `mobile` 360／390／430 均 no layout breaks；`voxt-coverage` 通过；`git diff --check` 干净；dev 4377 已停。
+- **边界与下一步：** 真实 Voxt app、真实开关点击与真实 Add term 流程未运行；界面证据是 pinned 公开源码级，不是真机截图。PNG 未目检，R6／#4／#5 待视觉复审；真实儿童冷读未跑。Voxt-197 待协调固定复审；按 direction 下一单元为 **Voxt-236**。
+
+
 ## 2026-12-17 协调固定复审 · Voxt-196／197／200
 
 **固定提交 `8bb7ce8eb24a5a6d43ac59b24f879c9e11f1bfc8`；只审 Voxt-196 Steps 1–2、Voxt-197 Step 3、Voxt-200 Steps 1／2／6–9 及相邻接缝，不扩 Steps 4／5／10／11、后续提交或全章。** Voxt-198／199／201／205 沿用此前 verdict，不重复关闭或计分。
