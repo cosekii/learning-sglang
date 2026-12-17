@@ -25,7 +25,9 @@ Step 5 returns to random Y, not Step 4's separate ShareGPT set, and uses four su
 
 The response-count update comes from `serving.py:725-728,755-800`; latency is recorded at `751,799`. `serving.py:1162-1201,1268-1302` filters successful responses, computes the token rates and averages per-response latency into `mean_e2e_latency_ms`. `serving.py:1663-1698` derives `benchmark_duration` before `calculate_metrics` at `1689-1698`. In this constructed record, using reported output changes the numerator but not the fixed window. Step 4's override changes requested output before filtering, not `completion_tokens`, E2E or `D`. Other backends and responses without a usable count are outside this example.
 
-Step 5 also closes [zero-to-sglang Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html), §§4.1 and 5.2: choose the request set deliberately and count tokens for the workload actually measured. This chapter does not compare tokenizers or token/s across models, replay agentic traces or claim a cache benefit.
+Step 6 starts a separate constructed `generated-shared-prefix` example. `generated_shared_prefix.py:130-165` derives a pickle filename from generation parameters and `tokenizer.__class__.__name__`, not `model_id` or a content hash. K5 uses output length 5 and K6 uses output length 6. `201-226` loads an existing cacheable path, bypasses disk for `gsp_range_ratio` other than 1, routing keys or multiple turns, and does not validate freshness. `355-362` writes newly generated rows; a malformed existing pickle is not rebuilt. `datasets/common.py:69-89` supplies the separate one-entry memory cache for a tokenizer's sorted vocabulary. A same-class model can reuse stale rows, while a disk hit skips vocabulary generation. These cache states are constructed and make no speedup claim.
+
+Step 5 closes the dataset-to-metric part of [zero-to-sglang Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html), §§4.1 and 5.2: choose the request set deliberately and count tokens for the workload actually measured. This chapter does not compare tokenizers or token/s across models, replay agentic traces or claim a cache speedup.
 
 The implementation references are pinned to `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`.
 
@@ -46,7 +48,9 @@ The implementation references are pinned to `sgl-project/sglang@09cd93015a328781
 
 响应计数更新来自 `serving.py:725-728,755-800`，延迟记录于 `751,799`。`serving.py:1162-1201,1268-1302` 筛选成功响应、计算 token 速率，并把每个响应的延迟平均为 `mean_e2e_latency_ms`。`serving.py:1663-1698` 推导 `benchmark_duration`，再在 `1689-1698` 调用 `calculate_metrics`。在这份构造记录里，使用实际输出只改变分子，不改变固定窗口。第 4 步的覆盖只改过滤前的申请输出，不改 `completion_tokens`、E2E 或 `D`。其他后端和没有可用计数的响应不在本例范围内。
 
-第 5 步用 [zero-to-sglang 第 1 部分第 5 章：Benchmark 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.html) §§4.1、5.2 收束：有意选择请求集，并按实际测量的负载统计 token。本章不比较不同 tokenizer 或跨模型 token/s，不回放 agentic trace，也不声称缓存收益。
+第 6 步改用独立的 `generated-shared-prefix` 构造例。`generated_shared_prefix.py:130-165` 根据生成参数和 `tokenizer.__class__.__name__` 得到 pickle 文件名，不使用 `model_id`，也不计算内容哈希。K5 的输出长度是 5，K6 是 6。`201-226` 读取已有的可缓存路径；`gsp_range_ratio` 不为 1、使用 routing key 或多轮时绕过磁盘，并且不检查内容是否过期。`355-362` 写入新生成的数据行；已有的坏 pickle 不会自动重建。`datasets/common.py:69-89` 提供另一个一项内存缓存，保存 tokenizer 排好序的词表。类名相同的模型可能读到旧数据，磁盘命中则跳过词表生成。这些缓存状态都是构造的，不声称提速。
+
+第 5 步用 [zero-to-sglang 第 1 部分第 5 章：Benchmark 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.html) §§4.1、5.2 收束数据到指标的主线：有意选择请求集，并按实际测量的负载统计 token。本章不比较不同 tokenizer 或跨模型 token/s，不回放 agentic trace，也不声称缓存能提速多少。
 
 实现出处固定为 `sgl-project/sglang@09cd93015a328781e52fe993bc7e0c67fe59f445`。
 

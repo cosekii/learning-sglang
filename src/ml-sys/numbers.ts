@@ -2183,6 +2183,32 @@ const benchSampleTokens = (samples: typeof BENCH_NATURAL_SAMPLES) => ({
 export const BENCH_NATURAL_TOKEN_TOTALS = benchSampleTokens(BENCH_NATURAL_SAMPLES);
 export const BENCH_OVERRIDE_TOKEN_TOTALS = benchSampleTokens(BENCH_OVERRIDE_SAMPLES);
 
+// Chapter 39 Step 6: a separate generated-shared-prefix cache example. No cache runs.
+export const BENCH_GSP_SEED = 7;
+export const BENCH_GSP_NUM_GROUPS = 2;
+export const BENCH_GSP_PROMPTS_PER_GROUP = 2;
+export const BENCH_GSP_SYSTEM_PROMPT_LEN = 4;
+export const BENCH_GSP_QUESTION_LEN = 3;
+export const BENCH_GSP_OUTPUT_LEN = 5;
+export const BENCH_GSP_CHANGED_OUTPUT_LEN = 6;
+export const BENCH_GSP_TOKENIZER_CLASS = 'PreTrainedTokenizerFast';
+export const BENCH_GSP_MODEL_ID = 'model-A';
+export const BENCH_GSP_OTHER_MODEL_ID = 'model-B';
+export const BENCH_GSP_RANGE_RATIO = 1;
+export const BENCH_GSP_BYPASS_RANGE_RATIO = 0.5;
+export const BENCH_GSP_NUM_TURNS = 1;
+export const BENCH_GSP_SEND_ROUTING_KEY = false;
+export const BENCH_GSP_ROW_COUNT = BENCH_GSP_NUM_GROUPS * BENCH_GSP_PROMPTS_PER_GROUP;
+export const BENCH_GSP_VOCABULARY = [1, 2, 3];
+const benchGspCacheKey = (outputLen: number) => `gen_shared_prefix_v2_${BENCH_GSP_SEED}_${BENCH_GSP_NUM_GROUPS}_${BENCH_GSP_PROMPTS_PER_GROUP}_${BENCH_GSP_SYSTEM_PROMPT_LEN}_${BENCH_GSP_QUESTION_LEN}_${outputLen}_${BENCH_GSP_TOKENIZER_CLASS}.pkl`;
+export const BENCH_GSP_CACHE_KEY = benchGspCacheKey(BENCH_GSP_OUTPUT_LEN);
+export const BENCH_GSP_CHANGED_CACHE_KEY = benchGspCacheKey(BENCH_GSP_CHANGED_OUTPUT_LEN);
+export const BENCH_GSP_CACHEABLE = BENCH_GSP_RANGE_RATIO === 1 && !BENCH_GSP_SEND_ROUTING_KEY && BENCH_GSP_NUM_TURNS === 1;
+
+if (!BENCH_GSP_CACHEABLE || BENCH_GSP_ROW_COUNT !== 4 || BENCH_GSP_CACHE_KEY !== 'gen_shared_prefix_v2_7_2_2_4_3_5_PreTrainedTokenizerFast.pkl' || BENCH_GSP_CHANGED_CACHE_KEY !== 'gen_shared_prefix_v2_7_2_2_4_3_6_PreTrainedTokenizerFast.pkl') {
+  throw new Error('Benchmark generated-shared-prefix cache example drifted');
+}
+
 // Chapter 40: constructed native SSE fixtures. No server or tokenizer runs.
 type BenchNativeEvent = {
   atMs: number;

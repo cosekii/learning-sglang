@@ -140,7 +140,7 @@ $$\operatorname{keep}(r)\iff p_r\geq2\ \land\ o_r\geq2\ \land\ p_r+o_r\leq C$$
 
 ### 接下来
 
-数据集提供的是申请输出长度。最后一步对照服务器报告的 `completion_tokens`，重新计算指标里的 token 分子。
+数据集提供的是申请输出长度。第 5 步对照服务器报告的 `completion_tokens`，重新计算指标里的 token 分子。
 
 ## 第 5 步 · 同一组响应，两本指标账
 
@@ -186,4 +186,65 @@ $$T=\sum_{i=1}^{4}(p_i+c_i),\qquad L_i=\mathrm{done}_i-\mathrm{start}_i,\qquad \
 
 ### 接下来
 
-第 40 章第 1 步把 warmup W 排除在正式响应之外。第 2 步推导同一个 2.000 s 报告窗口，第 5 步再把四个分子都除以它。agentic trace、其他数据集、tokenizer 对比和缓存收益不展开。
+第 6 步改用独立的 generated-shared-prefix 构造例，检查 cache key 和复用边界。
+
+## 第 6 步 · 什么时候能复用旧数据行？
+
+> **一句话：** file key 可以复用旧数据行，内存可以复用一份有序 ID 列表，但两者都不检查模型或 ID 是否已经变化。
+
+### 图上是什么
+
+- 这个独立的 GSP 构造例让多条 prompt 共用开头。两组、每组两条 prompt，共生成四行。基础例的输出长度是 5、`GSP ratio = 1`、一轮对话。model-A 使用 tokenizer 类型 A。
+- K5 是由设置组成的 file key，其中包括输出长度和 tokenizer 类型。文件名不来自数据行内容，也不来自模型名。输出长度改为 6 后改用 K6。
+- 第一次内存未命中会保存排好序的 prompt 可选 ID `[1,2,3]`。换一个 tokenizer 就替换这份唯一驻留的列表。第一次磁盘未命中会把四行写入 K5。下一次相同调用直接读旧行，不调用内存。
+- 输出改为 6 会让 K6 磁盘未命中并再次写入，内存则命中。`GSP ratio = 0.5` 可能改变生成长度，却不改文件名，所以不读也不写磁盘。多轮会改变数据行形状，也不进入 key，因此同样绕过。
+- model-B 的 tokenizer 类型相同，但 ID 不同。它可能按同一个 key 读到 model-A 的旧行，而这些 ID 可能不适合 model-B。损坏的数据行文件会读取失败，不会自动重建。
+- 末相回顾先保留首次内存未命中和磁盘写入，再展示 K5 命中。内存结果只属于 K6 的重新生成，磁盘结果只属于 K5 不生成直接读旧行。ratio 和轮数都不进入 key。台上随后回到 A–D，问 warmup W 是否加入那 88 个 token。
+
+### 公式 · 图外推导
+
+下面的精确字符串来自固定版文件名函数。台上只用 K5 和 K6 作为简称，不打印这些完整字符串。
+
+$$K(o)=\operatorname{concat}(P,o,S)$$
+
+$$P=\texttt{gen\_shared\_prefix\_v2\_7\_2\_2\_4\_3\_}$$
+
+$$S=\texttt{\_PreTrainedTokenizerFast.pkl}$$
+
+$$C=(r=1)\land(n=1)\land\neg s$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $o$ | `gsp_output_len` | 台上的 K5 用 5，K6 用 6 |
+| $K(o)$ | 精确的数据行缓存文件名 | 固定版 `get_gen_prefix_cache_path` 应用到这份构造配置；图外推导 |
+| $P$ | 输出长度之前的 key 前缀 | 由 seed 7、组数和长度推导；`concat` 表示连接字符串，不是相乘 |
+| $S$ | tokenizer 类名后缀 | `_PreTrainedTokenizerFast.pkl`；图外推导 |
+| $r$ | `gsp_range_ratio` | 可缓存的运行用 1，台上绕过示例用 0.5 |
+| $n$ | `gsp_num_turns` | 台上的一轮对话 |
+| $s$ | `gsp_send_routing_key` | 图外示例为 false；若为 true 会绕过磁盘缓存，台上没有这一相位 |
+| $C$ | 这次调用能否读写数据行缓存 | 由三条可缓存条件推导，不作为台上数值展示 |
+
+### 代入图上的数
+
+- 两组、每组两条 prompt，得到 $2\times2=4$ 行。K5 的输出长度是 5，K6 是 6。
+- 排好序的符号可选 ID 是 $[1,2,3]$，表示 prompt 构造器可选择的 ID，不是真实 tokenizer 的输出。
+- 只有绕过相位把 `GSP ratio` 从 1 改为 0.5。第 2 步的 `random_range_ratio` 是另一个数据集上的不同参数。
+
+### 图外推导
+
+- 当 $r=1,n=1,s=\mathrm{false}$ 时，$C=\mathrm{true}$。当 $r=0.5$ 时，$C=\mathrm{false}$，所以即使 K5 已存在也绕过磁盘。
+- 精确的 K5 文件名由 `gen_shared_prefix_v2_7_2_2_4_3_5_` 和 `PreTrainedTokenizerFast.pkl` 连接而成。只改输出长度，就得到对应的 K6 结尾 `_6_PreTrainedTokenizerFast.pkl`。
+
+### 实现边界
+
+固定版 `generated_shared_prefix.py:130-165` 用 seed、组数和每组条数、三种长度、非 uniform 分布及其 Zipf alpha、`input_ids`、`ordered`、`fast_prepare` 和 `tokenizer.__class__.__name__` 生成文件名。台上的 `settings` 概括这些字段，`tokenizer 类型` 指类名。`108-127` 的 `load` 接受 `model_id`，但没有把它传给采样函数或文件名。因此，两个模型使用同一个 tokenizer 类名时可能撞 key；文件名不能证明模型或词表内容相同。model-B 的不同 ID 是构造反例，不是真实 tokenizer 对比。
+
+`generated_shared_prefix.py:201-226` 计算缓存路径，并在 `gsp_range_ratio != 1`、`gsp_send_routing_key` 为 true 或 `gsp_num_turns != 1` 时绕过。台上只展示 ratio 和多轮规则，不画 routing-key 分支。可缓存且路径存在时直接返回 `pickle.load`。`355-362` 在生成后写入新的 pickle，台上的 `数据行文件` 就是这个 pickle 文件。这里没有过期检查、内容哈希、schema 校验或“读取失败后重新生成”的分支。输出长度变化会改变 key；第 4 步的 ShareGPT 输出覆盖属于另一个数据集，不进入这个 GSP key。第 2 步的 `random_range_ratio` 只决定 random 长度抽样，不会触发这里的 GSP 绕过。
+
+`datasets/common.py:69-80` 用 `@lru_cache(maxsize=1)` 实现 `get_available_tokens(tokenizer)`。内存 key 是 tokenizer 参数，值是排好序的词表列表。参数变化或进程重启会未命中；下一个 key 还可能替换唯一驻留项。台上的 `新 tokenizer = 新列表` 就是在说这条替换规则。GSP 通过 `81-89` 的 `gen_prompt` 使用这个 helper。第 1–5 步的 random 和 random-ids 分支不用这份内存缓存，本步也不画另一条 Hugging Face 原始文件缓存。
+
+本步的缓存状态和 ID 都是构造的，没有运行 tokenizer、pickle 文件、模型或服务器，也不声称缓存能提速多少。
+
+### 接下来
+
+台上最后回到 A–D，问 warmup W 是否加入那 88 个 token。第 40 章第 1 步回答：W 的 24 个 token 不进入 88 token 的报告。第 2 步推导 2.000 s 报告窗口，第 5 步把四种吞吐率的分子都除以这个窗口。

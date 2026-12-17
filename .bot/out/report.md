@@ -40,7 +40,26 @@ general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持�
 最终审计 24 entries／56 states＋16 deep 全过，build 139 页、transcript 双跑同 SHA、全部目标硬门通过。
 截图 `.bot/out/omni183-audit/s3-zh-390-direct-p9.png`；PNG 目检和真实儿童冷读未跑。
 本地页 `http://localhost:4969/learning-sglang/omni/ch/16-false-barge-in-recovery/?step=3`（server 收尾关闭）。
+## lane k2 · 2026-12-17 · ML-232：Ch.39 Step 6 的 cache key 与复用边界
 
+- **起点与范围**：HEAD＝`df34387b7a`，工作树干净。按 direction 先复核 ML-228 后续，独立 reviewer 对 `f9091b5780` 与当前接缝给 **scoped GO**，无需返工。随后接 ML-232，只新增 Ch.39 Step 6、Step 5→6→Ch.40 接缝、共享数字、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **真实机制**：台上用独立 GSP 构造例展示 generated-shared-prefix 的 pickle 数据行缓存和 `get_available_tokens` 的一项内存缓存。K5 来自设置和 tokenizer 类型，model 名与数据行内容不进入 key；输出 6 改用 K6。GSP ratio 改变长度但不改 key，因此绕过磁盘，多轮也在 key 外。model-B 类型相同但 ID 不同，可能读旧行；损坏文件报错且不自动重建。
+- **终态与接缝**：末相保留首次内存未命中和磁盘写入；K5 命中不调用内存，K6 重建才命中内存。GSP ratio 与第 2 步 `random_range_ratio` 分开。最后回到 A–D，问 warmup W 是否加入 88 token；Ch.40 Step 1 回答 W 的 24 token 不进入报告。
+- **独立 reviewer**：第一轮 NO-GO 指出终态混用、术语、deep 对齐、ratio 撞名和断链。修复后第二轮又指出临时 ready 和首相状态错误；恢复 `ready:false`、改成未来保存并补齐 ratio／turns 原因后，同一 reviewer 终审 **scoped GO**：Step 6 与相邻接缝 **12/12、24/24、0＋0 洞**，must-fix 0。独立冷读剩余理解洞 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml232-audit/report.json` 为 **32 entries／88 stage states、16 deep states、`failures=[]`**，覆盖英中桌面与 360／390／430 px、direct／previous／reduced、全部九相和双语抽屉；逐相检查缓存状态、GSP ratio、冷启动、model-B、损坏文件、章末交棒、own-card containment、字号和手机纵向预算。最低可见字 **10.760 CSS px**，controls 最大底边 **842.797 < 844**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `1cacb7eaa7990e5a89be928c77d366d977d1f7335e8fc8ec535134c51adbd56b`、6 steps、0 flags；全章 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；本章英文 mobile 和 Step 6 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/ml232-audit/s6-zh-390-direct-p8.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 tokenizer／pickle／模型／服务器／GPU、辅助技术和全站回归未运行。检查使用本树 **4531** dev server，轮末关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-232 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。未处理 P2。下一单元按 direction 接 **ML-233**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 6 | 设置不变时直接读旧行；输出长度变了就换新文件，内存仍留一份有序 ID 供重建。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.39 Step 6 的 ML-232 作者返工，讲清 K5／K6、内存命中、磁盘复用、过期与损坏文件边界。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+最终 32 entries／88 states＋16 deep 全过，build、transcript 双跑同 SHA、readability、deep-check、zh-check、mobile 全过。
+截图 `.bot/out/ml232-audit/s6-zh-390-direct-p8.png`；PNG 目检和真实儿童冷读未跑，真实缓存／GPU 也未运行。
+本地页 `http://localhost:4531/learning-sglang/ml-sys/ch/39-benchmark-inputs/?step=6`（server 轮末关闭）。
 ## lane k1 · 2026-12-17 · Omni-74（4/4）：Ch.19–24 的循环徽标归属
 
 - **起点与范围**：HEAD＝`4cb7528ba9`，工作树干净。续 **Omni-74** 最后一批，只改 Ch.19／20 的 reduced-motion 徽标条件、Ch.23 Step 4 的徽标条件、生成 transcript、六份评分卡和本报告；不改其他书、其他 finding 或 `.bot/memory/`。类型为「修旧」，本轮一个 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

@@ -6,7 +6,19 @@
 
 - 协调审计 **32 entries、108 stage states、24 deep states、failures=[]**；最低可见字 **10.80625 CSS px**，手机 controls 最大底边 **843.796875 px**。固定 build **139 页**，scoped `git diff --check` 通过。
 - 上方 ML-229 Step 3／Step 5 及 ML-228 作者 section 原样保留；作者段的「ML-228 保持开放」由本节按已审范围更新。真实儿童冷读、真实 SGLang／tokenizer／服务器／GPU 与辅助技术验证未运行。证据 `state/coord-1217-1010-review/fixed-review.md`。
+## 2026-12-17 ML-232 Step 6：cache key、内存／磁盘复用与失效边界（待协调固定复审）
 
+- **范围**：按 direction 先复核 ML-228 后续，独立 reviewer 对 `f9091b5780` 及当前接缝给 scoped GO，无新增工作。随后只新增 Ch.39 Step 6 并改 Step 5→6→Ch.40 接缝、共享数字、双语 deep／MDX、生成 transcript 和定向审计；不改 ML-229／230／231、其他章或其他书。章保持 `ready:false`，`transcript/README.md` 不含本章。
+- **真实缓存路径**：台上用独立的 GSP 构造例说明 generated-shared-prefix 的 pickle 数据行缓存，以及 `get_available_tokens` 的一项内存缓存。K5 由设置和 tokenizer 类型组成，model 名不进入 key，文件名不来自数据行内容。输出 6 改用 K6；GSP ratio 改变长度但不改 key，所以绕过磁盘；多轮也留在 key 外。model-B 类型相同但 ID 不同，可能读到旧行；损坏文件报错且不自动重建。
+- **终态与接缝**：末相保留首次内存未命中和磁盘写入，K5 命中不调用内存，K6 重建才命中内存，不把两次运行混成同一状态。GSP ratio 与第 2 步 `random_range_ratio` 分开。最后回到 A–D，问 warmup W 是否加入 88 token；Ch.40 Step 1 回答 W 的 24 token 不进入报告。
+- **独立 reviewer**：第一轮 NO-GO 指出终态状态混用、术语未解释、deep／舞台不一致、ratio 撞名和章末断链。第二轮确认这些修复后又指出临时 ready 和首相“已有副本”错误；恢复 `ready:false`、改成未来保存，并补 ratio／turns 不进 key 的原因后，同一 reviewer 终审 **scoped GO**：Step 6 与相邻接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**，must-fix 0。独立冷读确认剩余理解洞为 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml232-audit/report.json` 为 **32 entries／88 stage states、16 deep states、`failures=[]`**，覆盖英中桌面与 360／390／430 px、direct／previous／reduced、全部九相和双语抽屉。逐相检查内存／磁盘状态、K5／K6、GSP ratio、冷启动、model-B、损坏文件、章末交棒、own-card containment、字号和手机纵向预算。最低可见字 **10.760 CSS px**，controls 最大底边 **842.797 < 844**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `1cacb7eaa7990e5a89be928c77d366d977d1f7335e8fc8ec535134c51adbd56b`、6 steps、0 flags；全章 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；本章英文 mobile 和 Step 6 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。代表图 `.bot/out/ml232-audit/s6-zh-390-direct-p8.png`；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 tokenizer／pickle／模型／服务器／GPU、辅助技术和全站回归未运行。ML-232 保持开放，新增／关闭协调 finding **0／0**。下一单元按 direction 接 ML-233。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 6 | 12 | 设置不变时直接读旧行；输出长度变了就换新文件，内存仍留一份有序 ID 供重建。 | 24 | 0 | 0 |
 ## 2026-12-17 ML-229 Step 3：X/A 到 Y 的记录身份与 ShareGPT 接缝（待协调固定复审）
 
 - **范围**：只返工 Step 3 及 Step 2→3→4 接缝，不改 Step 5 的指标账、其他章或其他书。Step 4 只标明新的 ShareGPT 记录集并保留全部筛选规则与结果。章保持 `ready:false`，`transcript/README.md` 不含本章入口。

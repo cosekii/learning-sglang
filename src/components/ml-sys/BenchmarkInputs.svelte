@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW, BENCH_USER_TOKEN_IDS, BENCH_PROMPT_TARGET_LEN, BENCH_PROMPT_REPEAT_COUNT, BENCH_REPEATED_TOKEN_IDS, BENCH_ORIGINAL_ASSISTANT_LEN, BENCH_CONTEXT_LEN, BENCH_NUM_PROMPTS, BENCH_OVERRIDE_OUTPUT_LEN, BENCH_SAMPLE_CANDIDATES, BENCH_NATURAL_SAMPLES, BENCH_OVERRIDE_SAMPLES, BENCH_NATURAL_TOKEN_TOTALS, BENCH_OVERRIDE_TOKEN_TOTALS, BENCH_REPORTED_OUTPUT_LENS, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_RESPONSE_RECORDS, BENCH_E2E_LATENCIES_MS, BENCH_E2E_TOTAL_MS, BENCH_MEAN_E2E_MS, BENCH_GATHER_MS, BENCH_POST_GATHER_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_TOTAL_THROUGHPUT } from '../../ml-sys/numbers';
+  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW, BENCH_USER_TOKEN_IDS, BENCH_PROMPT_TARGET_LEN, BENCH_PROMPT_REPEAT_COUNT, BENCH_REPEATED_TOKEN_IDS, BENCH_ORIGINAL_ASSISTANT_LEN, BENCH_CONTEXT_LEN, BENCH_NUM_PROMPTS, BENCH_OVERRIDE_OUTPUT_LEN, BENCH_SAMPLE_CANDIDATES, BENCH_NATURAL_SAMPLES, BENCH_OVERRIDE_SAMPLES, BENCH_NATURAL_TOKEN_TOTALS, BENCH_OVERRIDE_TOKEN_TOTALS, BENCH_REPORTED_OUTPUT_LENS, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_RESPONSE_RECORDS, BENCH_E2E_LATENCIES_MS, BENCH_E2E_TOTAL_MS, BENCH_MEAN_E2E_MS, BENCH_GATHER_MS, BENCH_POST_GATHER_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_TOTAL_THROUGHPUT, BENCH_GSP_NUM_GROUPS, BENCH_GSP_PROMPTS_PER_GROUP, BENCH_GSP_OUTPUT_LEN, BENCH_GSP_CHANGED_OUTPUT_LEN, BENCH_GSP_MODEL_ID, BENCH_GSP_OTHER_MODEL_ID, BENCH_GSP_RANGE_RATIO, BENCH_GSP_BYPASS_RANGE_RATIO, BENCH_GSP_NUM_TURNS, BENCH_GSP_ROW_COUNT, BENCH_GSP_VOCABULARY } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -102,6 +102,26 @@
       L(`Mean L is ${BENCH_MEAN_E2E_MS} ms; D is ${BENCH_GATHER_MS + BENCH_POST_GATHER_MS} ms, a different quantity.`, `平均 L 是 ${BENCH_MEAN_E2E_MS} ms；D 是 ${BENCH_GATHER_MS + BENCH_POST_GATHER_MS} ms，两者不同。`),
       L(`Total throughput = ${BENCH_RETURNED_TOKEN_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} s = ${BENCH_TOTAL_THROUGHPUT} tokens/s.`, `总吞吐 = ${BENCH_RETURNED_TOKEN_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} s = ${BENCH_TOTAL_THROUGHPUT} token/s。`),
     ],
+  }, {
+    caption: 'One key reuses old rows; memory keeps one sorted ID list. Neither checks freshness.',
+    captionZh: '同一个 key 会读旧行，内存只留一份有序 ID 列表。两者都不查是否过期。',
+    title: 'When can old rows be used again?', titleZh: '什么时候能复用旧数据行？',
+    mobileTitle: 'Reuse or rebuild?', mobileTitleZh: '复用还是重建？',
+    subtitle: L('GSP: prompts share a beginning', 'GSP：多条 prompt 共用开头'),
+    footnote: L('constructed cache states · no real cache run', '构造缓存状态 · 未实际运行缓存'),
+    note: L('File names come from settings, not row contents.', '文件名来自设置，不来自数据行的内容。'),
+    desktopH: 600, phoneH: 310,
+    actions: [
+      L('Memory will hold ID choices; disk will hold four rows.', '内存将保存可选 ID，磁盘将保存四行。'),
+      L(`Memory misses, then stores [${BENCH_GSP_VOCABULARY.join(',')}].`, `内存未命中后存入 [${BENCH_GSP_VOCABULARY.join(',')}]。`),
+      L(`Disk misses too, so ${BENCH_GSP_ROW_COUNT} rows are written under K5.`, `磁盘也没找到，于是把 ${BENCH_GSP_ROW_COUNT} 行写入 K5。`),
+      L('Same K5: reuse rows; skip memory.', '同一个 K5：读旧行，跳过内存。'),
+      L(`Output ${BENCH_GSP_CHANGED_OUTPUT_LEN} chooses K6; memory reuses its sorted list.`, `输出改为 ${BENCH_GSP_CHANGED_OUTPUT_LEN} 后改用 K6，内存继续用有序列表。`),
+      L(`Ratio ${BENCH_GSP_BYPASS_RANGE_RATIO} changes lengths, not key → bypass.`, `GSP ratio ${BENCH_GSP_BYPASS_RANGE_RATIO} 改变长度，不改 key → 绕过。`),
+      L(`${BENCH_GSP_OTHER_MODEL_ID} has different IDs but the same key.`, `${BENCH_GSP_OTHER_MODEL_ID} 的 ID 不同，key 却相同。`),
+      L('A damaged row file fails to open; no new file is made.', '数据行文件损坏后读取失败，不会自动新建。'),
+      L('Next: A–D · does warmup W join the 88 tokens?', '下一步：warmup W 加入那 88 个 token 吗？'),
+    ],
   }];
 
   let step = $state(0);
@@ -164,10 +184,45 @@
   }));
   const reportWindowMs = BENCH_REPORT_DURATION_MS.toLocaleString('en-US');
   const metricCards = $derived([
-    { phase: 2, id: 'tokens', color: 'var(--accent)', text: t(phone ? `${BENCH_Y_PRE_SEND_TOTAL} requested → ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} reported = ${BENCH_RETURNED_TOKEN_TOTAL}` : `${BENCH_Y_INPUT_TOTAL} input + ${BENCH_Y_OUTPUT_TOTAL} requested = ${BENCH_Y_PRE_SEND_TOTAL} → ${BENCH_Y_INPUT_TOTAL} input + ${BENCH_REPORTED_OUTPUT_TOTAL} reported = ${BENCH_RETURNED_TOKEN_TOTAL}`, phone ? `申请 ${BENCH_Y_PRE_SEND_TOTAL} → ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} 实际 = ${BENCH_RETURNED_TOKEN_TOTAL}` : `${BENCH_Y_INPUT_TOTAL} 输入 + ${BENCH_Y_OUTPUT_TOTAL} 申请 = ${BENCH_Y_PRE_SEND_TOTAL} → ${BENCH_Y_INPUT_TOTAL} 输入 + ${BENCH_REPORTED_OUTPUT_TOTAL} 实际 = ${BENCH_RETURNED_TOKEN_TOTAL}`) },
+    { phase: 2, id: 'tokens', color: 'var(--accent)', text: t(phone ? `${BENCH_Y_PRE_SEND_TOTAL} requested → ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} reported = ${BENCH_RETURNED_TOKEN_TOTAL}` : `${BENCH_Y_INPUT_TOTAL} input + ${BENCH_Y_OUTPUT_TOTAL} requested = ${BENCH_Y_PRE_SEND_TOTAL} → ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} reported = ${BENCH_RETURNED_TOKEN_TOTAL}`, phone ? `申请 ${BENCH_Y_PRE_SEND_TOTAL} → ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} 实际 = ${BENCH_RETURNED_TOKEN_TOTAL}` : `${BENCH_Y_INPUT_TOTAL} 输入 + ${BENCH_Y_OUTPUT_TOTAL} 申请 = ${BENCH_Y_PRE_SEND_TOTAL} → ${BENCH_Y_INPUT_TOTAL} 输入 + ${BENCH_REPORTED_OUTPUT_TOTAL} 实际 = ${BENCH_RETURNED_TOKEN_TOTAL}`) },
     { phase: 3, id: 'mean', color: 'var(--line)', text: t(phone ? `ΣL = ${BENCH_E2E_TOTAL_MS.toLocaleString('en-US')} ÷ 4 = ${BENCH_MEAN_E2E_MS} ms` : `mean E2E = (${BENCH_E2E_LATENCIES_MS.join(' + ')}) ÷ 4 = ${BENCH_E2E_TOTAL_MS.toLocaleString('en-US')} ÷ 4 = ${BENCH_MEAN_E2E_MS} ms`, `平均 L = ${BENCH_E2E_TOTAL_MS.toLocaleString('en-US')} ÷ 4 = ${BENCH_MEAN_E2E_MS} ms`) },
     { phase: 3, id: 'window', color: 'var(--line)', text: t(phone ? `D = ${BENCH_GATHER_MS.toLocaleString('en-US')} + ${BENCH_POST_GATHER_MS} = ${reportWindowMs} ms ≠ ${BENCH_MEAN_E2E_MS} ms` : `D = ${BENCH_GATHER_MS.toLocaleString('en-US')} gather + ${BENCH_POST_GATHER_MS} client cleanup = ${reportWindowMs} ms ≠ mean E2E ${BENCH_MEAN_E2E_MS} ms`, phone ? `D = ${BENCH_GATHER_MS.toLocaleString('en-US')} + ${BENCH_POST_GATHER_MS} = ${reportWindowMs} ms ≠ ${BENCH_MEAN_E2E_MS} ms` : `D = ${BENCH_GATHER_MS.toLocaleString('en-US')} 收齐 + ${BENCH_POST_GATHER_MS} 客户端收尾 = ${reportWindowMs} ms ≠ 平均 E2E ${BENCH_MEAN_E2E_MS} ms`) },
     { phase: 4, id: 'throughput', color: 'var(--gen)', text: t(`total throughput = ${BENCH_RETURNED_TOKEN_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} s = ${BENCH_TOTAL_THROUGHPUT} tokens/s`, `总吞吐 = ${BENCH_RETURNED_TOKEN_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} s = ${BENCH_TOTAL_THROUGHPUT} token/s`) },
+  ]);
+  const cacheOutputLen = $derived(phase === 4 ? BENCH_GSP_CHANGED_OUTPUT_LEN : BENCH_GSP_OUTPUT_LEN);
+  const cacheRatio = $derived(phase === 5 ? BENCH_GSP_BYPASS_RANGE_RATIO : BENCH_GSP_RANGE_RATIO);
+  const cacheModel = $derived(phase === 6 ? BENCH_GSP_OTHER_MODEL_ID : BENCH_GSP_MODEL_ID);
+  const cacheKeyName = $derived(phase === 4 ? 'K6' : 'K5');
+  const cacheModelType = $derived(phase === 6 ? t(phone ? 'same type, new IDs' : 'same tokenizer type · different IDs', phone ? '类型相同，ID 不同' : 'tokenizer 类型相同 · ID 不同') : t(phone ? 'type A' : 'tokenizer type A', 'tokenizer 类型 A'));
+  const cacheKeyNote = $derived(phase === 8 ? t('ratio + turns outside key', 'ratio 和轮数不进 key') : t(phone ? 'model not in key · not from contents' : 'name from settings, not row contents', phone ? '模型名不进 key · 不来自内容' : '文件名来自设置，不来自数据行内容'));
+  const memoryState = $derived([
+    { status: t('EMPTY', '空'), detail: t('no vocabulary list', '没有词表列表') },
+    { status: t('MISS → STORE', '未命中 → 存入'), detail: `tokenizer → [${BENCH_GSP_VOCABULARY.join(',')}]` },
+    { status: t('STORED', '已存'), detail: `tokenizer → [${BENCH_GSP_VOCABULARY.join(',')}]` },
+    { status: t('NOT CALLED', '未调用'), detail: t(phone ? 'disk hit: skip' : 'disk hit skips generation', phone ? '磁盘命中：跳过' : '磁盘命中，跳过生成') },
+    { status: t('HIT', '命中'), detail: t(phone ? 'same tokenizer' : 'same tokenizer; no re-sort', phone ? '同一 tokenizer' : '同一 tokenizer，不再排序') },
+    { status: t('HIT', '命中'), detail: t(phone ? 'reuse sorted list' : 'regeneration uses the list', phone ? '复用有序列表' : '重新生成仍用这份列表') },
+    { status: t('NOT CALLED', '未调用'), detail: t(phone ? 'disk hit: skip' : 'disk hit skips generation', phone ? '磁盘命中：跳过' : '磁盘命中，跳过生成') },
+    { status: t('NOT CALLED', '未调用'), detail: t(phone ? 'load error: stop' : 'load fails before generation', phone ? '读取失败：停止' : '读取失败，未进入生成') },
+    { status: t('K6: HIT', 'K6：命中'), detail: t(phone ? 'while rebuilding' : 'only while regenerating', '只在重建时') },
+  ][phase]);
+  const diskState = $derived([
+    { status: t('K5 MISSING', 'K5 不存在'), detail: t('no row file yet', '还没有数据行文件') },
+    { status: t('K5 MISSING', 'K5 不存在'), detail: t('rows are being built', '正在生成数据行') },
+    { status: t('K5 ← 4 ROWS', 'K5 ← 4 行'), detail: t('MISS → WRITE', '未命中 → 写入') },
+    { status: t('K5 → OLD ROWS', 'K5 → 旧数据行'), detail: t('HIT · no generation', '命中 · 不再生成') },
+    { status: t('K6 ← 4 ROWS', 'K6 ← 4 行'), detail: t('MISS → WRITE', '未命中 → 写入') },
+    { status: t('BYPASS', '绕过'), detail: t('no disk read or write', '不读盘，也不写盘') },
+    { status: t('K5 OLD ROWS', 'K5 旧数据行'), detail: t('wrong IDs possible', 'ID 可能不匹配') },
+    { status: t('DAMAGED → ERROR', '损坏 → 报错'), detail: t('no new file', '不会新建文件') },
+    { status: t('K5 → OLD ROWS', 'K5 → 旧数据行'), detail: t('HIT · no generation', '命中 · 不再生成') },
+  ][phase]);
+  const cacheReviewLines = $derived([
+    t('COLD: memory MISS + disk WRITE → K5 HIT', '首次：内存未命中 + 磁盘写入 → K5 命中'),
+    t(`output ${BENCH_GSP_CHANGED_OUTPUT_LEN} → K6 MISS + MEMORY HIT`, `输出 ${BENCH_GSP_CHANGED_OUTPUT_LEN} → K6 未命中 + 内存命中`),
+    t(`GSP ratio ${BENCH_GSP_BYPASS_RANGE_RATIO} → BYPASS`, `GSP ratio ${BENCH_GSP_BYPASS_RANGE_RATIO} → 绕过`),
+    t(`${BENCH_GSP_OTHER_MODEL_ID} same key → OLD ROWS`, `${BENCH_GSP_OTHER_MODEL_ID} 同一个 key → 旧数据行`),
+    t('damaged row file → ERROR, no rebuild', '数据行文件损坏 → 报错，不重建'),
   ]);
 </script>
 
@@ -384,9 +439,59 @@
             </g>
           {/if}
         {/each}
+      {:else if step === 5}
+        {#if !phone}<g data-cache-config>
+          <rect x="20" y="96" width={W - 40} height="78" rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x="34" y="116" class="boxtitle">{t('NEW EXAMPLE', '新的构造例')} · {BENCH_GSP_NUM_GROUPS} {t('groups', '组')} × {BENCH_GSP_PROMPTS_PER_GROUP} {t('prompts each', '条 prompt')} = {BENCH_GSP_ROW_COUNT} {t('rows', '行')}</text>
+          <text x="34" y="140" class="mono">output {cacheOutputLen} · GSP ratio {cacheRatio} · {t(`one conversation turn`, `一轮对话`)}</text>
+          <text x="34" y="162" class="small">{cacheModel} · {cacheModelType}</text>
+        </g>{/if}
+        <g data-cache-key={cacheKeyName}>
+          <rect x="20" y={phone ? 96 : 186} width={W - 40} height={phone ? 70 : 72} rx="12" fill="var(--panel)" stroke="var(--gen)" />
+          {#if phone}
+            <text x="28" y="110" class="small">{BENCH_GSP_NUM_GROUPS} × {BENCH_GSP_PROMPTS_PER_GROUP} = {BENCH_GSP_ROW_COUNT} {t('rows', '行')} · GSP ratio {cacheRatio} · {t('one turn', '一轮')}</text>
+            <text x="28" y="126" class="small">{cacheModel} · {cacheModelType} · output {cacheOutputLen}</text>
+            <text x="28" y="142" class="boxtitle">{cacheKeyName} · {t('SETTINGS + TOKENIZER', '设置 + TOKENIZER')}</text>
+            <text x="28" y="158" class="small">{cacheKeyNote}</text>
+          {:else}
+            <text x="34" y="206" class="boxtitle">{cacheKeyName} · {t('SETTINGS + TOKENIZER TYPE', '设置 + TOKENIZER 类型')}</text>
+            <text x="34" y="233" class="small">{phase === 8 ? t('K5 HIT · no generation', 'K5 命中 · 不再生成') : t('output in key · model name outside', '输出长度进入 key · 模型名不进入')}</text>
+            <text x="34" y="251" class="small">{cacheKeyNote}</text>
+          {/if}
+        </g>
+        <g data-memory-cache>
+          <rect x={phone ? 12 : 20} y={phone ? 174 : 270} width={phone ? 132 : 330} height={phone ? 60 : 150} rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 18 : 36} y={phone ? 187 : 294} class="boxtitle">{t('MEMORY · ONE LIST', '内存 · 一份列表')}</text>
+          <text x={phone ? 18 : 36} y={phone ? 201 : 318} class={phone ? 'mono' : 'small'}>{t('prompt ID choices', 'prompt 可选 ID')}</text>
+          <text x={phone ? 18 : 36} y={phone ? 215 : 352} class="total" data-memory-status>{memoryState.status}</text>
+          <text x={phone ? 18 : 36} y={phone ? 229 : 380} class={phone ? 'mono' : 'small'} data-memory-detail>{memoryState.detail}</text>
+          {#if !phone}<text x="36" y="405" class="small">{t('a different tokenizer replaces the list', '换一个 tokenizer 就替换这份列表')}</text>{/if}
+        </g>
+        <g data-disk-cache>
+          <rect x={phone ? 156 : 370} y={phone ? 174 : 270} width={phone ? 132 : 330} height={phone ? 60 : 150} rx="12" fill="var(--gen-soft)" stroke={phase >= 6 && phase <= 7 ? 'var(--eos)' : 'var(--gen)'} />
+          <text x={phone ? 162 : 386} y={phone ? 187 : 294} class="boxtitle">{t('DISK · ROW FILE', '磁盘 · 数据行文件')}</text>
+          <text x={phone ? 162 : 386} y={phone ? 201 : 318} class={phone ? 'mono' : 'small'}>{t('saved rows', '保存的数据行')}</text>
+          <text x={phone ? 162 : 386} y={phone ? 215 : 352} class="total" data-disk-status>{diskState.status}</text>
+          <text x={phone ? 162 : 386} y={phone ? 229 : 380} class={phone ? 'mono' : 'small'} data-disk-detail>{diskState.detail}</text>
+          {#if !phone}<text x="386" y="405" class="small">~/.cache/sglang/benchmark</text>{/if}
+        </g>
+        <g data-cache-rules>
+          <rect x="20" y={phone ? 238 : 432} width={W - 40} height={phone ? 72 : 120} rx="12" fill="var(--panel)" stroke="var(--line)" />
+          {#if phase === 8}
+            {#each cacheReviewLines as line, i}
+              <text x={phone ? 28 : 34} y={(phone ? 249 : 450) + i * (phone ? 14 : 22)} class="mono" data-cache-review={i}>{line}</text>
+            {/each}
+          {:else}
+            <text x={phone ? 28 : 34} y={phone ? 250 : 452} class="boxtitle">{t('RULES', '规则')}</text>
+            <text x={phone ? 28 : 34} y={phone ? 264 : 476} class={phone ? 'mono' : 'small'}>{t('KEY · settings + tokenizer type', 'key · 设置 + tokenizer 类型')}</text>
+            <text x={phone ? 28 : 34} y={phone ? 278 : 500} class={phone ? 'mono' : 'small'}>{t('MEMORY · new tokenizer = new list', '内存 · 新 tokenizer = 新列表')}</text>
+            <text x={phone ? 28 : 34} y={phone ? 292 : 524} class={phone ? 'mono' : 'small'}>{t('ratio + turns outside key → bypass', 'ratio 和轮数不进 key → 绕过')}</text>
+            <text x={phone ? 28 : 34} y={phone ? 306 : 548} class={phone ? 'mono' : 'small'}>{t('NO CHECK · model or IDs can change', '不检查 · 模型或 ID 可能已变化')}</text>
+          {/if}
+        </g>
       {/if}
-      {#if !phone || (step !== 2 && step !== 3 && step !== 4)}<text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>{/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {phone ? t('constructed · no server run', '构造例 · 未运行服务器') : t(cur.footnote.en, cur.footnote.zh)}</text>
+      {#if !phone || (step !== 2 && step !== 3 && step !== 4 && step !== 5)}<text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>{/if}
+      {#if !phone || step !== 5}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {phone ? t('constructed · no server run', '构造例 · 未运行服务器') : t(cur.footnote.en, cur.footnote.zh)}</text>{/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

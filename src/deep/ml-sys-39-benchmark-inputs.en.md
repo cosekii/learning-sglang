@@ -140,7 +140,7 @@ Pinned `datasets/sharegpt.py:55-86` shuffles and calls the filter. `datasets/com
 
 ### Next
 
-The dataset supplies requested output lengths. The final step compares those requests with the server's reported `completion_tokens` and rebuilds the metric's token numerator.
+The dataset supplies requested output lengths. Step 5 compares those requests with the server's reported `completion_tokens` and rebuilds the metric's token numerator.
 
 ## Step 5 · One response set, two metric accounts
 
@@ -186,4 +186,65 @@ Pinned `serving.py:687-705` sends `output_len` as `max_new_tokens` and controls 
 
 ### Next
 
-Chapter 40 Step 1 excludes warmup W from the measured responses. Step 2 derives the same 2.000 s report window, and Step 5 divides all four numerators by it. Agentic traces, other datasets, tokenizer comparisons and cache benefits are not expanded.
+Step 6 switches to a separate generated-shared-prefix example and checks its cache keys and reuse boundaries.
+
+## Step 6 · When old rows can be used again
+
+> **In one line:** A file key can reuse old rows and memory can reuse one sorted ID list, but neither checks whether the model or IDs have changed.
+
+### On the stage
+
+- This separate constructed GSP example has prompts that share a beginning. Two groups with two prompts each produce four rows. The base case has output length 5, `GSP ratio = 1` and one conversation turn. Model-A uses tokenizer type A.
+- K5 is a file key built from settings, including output length and tokenizer type. Its name does not come from row contents or the model name. Output length 6 selects K6 instead.
+- The first memory miss stores sorted prompt ID choices `[1,2,3]`. A different tokenizer replaces the one resident list. The first disk miss writes four rows under K5. The next identical call reuses those old rows and does not call memory.
+- Output 6 causes a K6 disk miss and another write while memory hits. `GSP ratio = 0.5` can change the generated lengths without changing the filename, so disk reads and writes are bypassed. Multiple turns change the row shape and also stay outside the key, so they bypass too.
+- Model-B has the same tokenizer type but different IDs. It can therefore read model-A's old rows under the same key, and those IDs may be wrong for it. A damaged row file fails to open and is not rebuilt.
+- The terminal review preserves the cold memory miss and disk write before the K5 hit. Its memory result belongs to K6 regeneration; its disk result belongs to K5 reuse without generation. Ratio and turns stay outside the key. The visible handoff returns to A–D and asks whether warmup W joins their 88 tokens.
+
+### Formula · derived, not drawn
+
+The exact strings below come from the pinned filename function. They are not printed on the stage, which uses K5 and K6 as shorthand.
+
+$$K(o)=\operatorname{concat}(P,o,S)$$
+
+$$P=\texttt{gen\_shared\_prefix\_v2\_7\_2\_2\_4\_3\_}$$
+
+$$S=\texttt{\_PreTrainedTokenizerFast.pkl}$$
+
+$$C=(r=1)\land(n=1)\land\neg s$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $o$ | `gsp_output_len` | 5 for K5; 6 for K6 on the stage |
+| $K(o)$ | Exact generated-row cache filename | Pinned `get_gen_prefix_cache_path` applied to the constructed configuration; derived, not drawn |
+| $P$ | The key prefix before output length | Derived from seed 7, group counts and lengths; `concat` joins strings rather than multiplying values |
+| $S$ | The tokenizer-class suffix | `_PreTrainedTokenizerFast.pkl`; derived, not drawn |
+| $r$ | `gsp_range_ratio` | 1 for cacheable runs; 0.5 for the bypass example on the stage |
+| $n$ | `gsp_num_turns` | One conversation turn on the stage |
+| $s$ | `gsp_send_routing_key` | False in this derived example; true would bypass disk caching and is not a stage phase |
+| $C$ | Whether this call may read and write the row cache | Derived from the three cacheability conditions, not displayed as a stage value |
+
+### The numbers on the stage
+
+- Two groups with two prompts each give $2\times2=4$ rows. K5 has output length 5; K6 has output length 6.
+- The sorted symbolic ID choices are $[1,2,3]$. They stand for IDs the prompt builder may choose, not output from a real tokenizer.
+- `GSP ratio` changes from 1 to 0.5 only in the bypass phase. Step 2's `random_range_ratio` is a different parameter on another dataset.
+
+### Derived · not drawn
+
+- With $r=1,n=1,s=\mathrm{false}$, $C=\mathrm{true}$. With $r=0.5$, $C=\mathrm{false}$, so the call bypasses disk even if K5 exists.
+- The exact K5 filename joins `gen_shared_prefix_v2_7_2_2_4_3_5_` and `PreTrainedTokenizerFast.pkl`. Changing only output length gives the corresponding K6 ending `_6_PreTrainedTokenizerFast.pkl`.
+
+### Implementation boundary
+
+Pinned `generated_shared_prefix.py:130-165` builds the filename from the seed, group and prompt counts, three lengths, non-uniform distribution and Zipf alpha when present, `input_ids`, `ordered`, `fast_prepare`, and `tokenizer.__class__.__name__`. The stage says `settings` for these fields and `tokenizer type` for the class name. `load` accepts `model_id` at `108-127` but does not pass it into the sampler or filename. Two models using the same tokenizer class can therefore collide; the filename proves neither the model nor the vocabulary content. Model-B's different IDs are a constructed counterexample, not a real tokenizer comparison.
+
+`generated_shared_prefix.py:201-226` computes the cache path and bypasses when `gsp_range_ratio != 1`, `gsp_send_routing_key` is true or `gsp_num_turns != 1`. Only the ratio and multi-turn rules appear on the stage; the routing-key branch is not drawn. A cacheable existing path returns `pickle.load` immediately. `355-362` writes a new pickle after generation. The stage's `row file` is this pickle file. There is no expiry check, content hash, schema validation or catch-and-regenerate branch for a malformed existing file. A different output length changes the key; Step 4's ShareGPT output override belongs to another dataset and is not an input to this GSP key. Step 2's `random_range_ratio` only samples random lengths; it does not trigger this GSP bypass.
+
+`datasets/common.py:69-80` implements `get_available_tokens(tokenizer)` with `@lru_cache(maxsize=1)`. Its memory key is the tokenizer argument, and its value is the sorted vocabulary list. A different key or process restart misses; the next key can evict the one resident entry. The stage's `new tokenizer = new list` states that replacement rule. GSP reaches the helper through `gen_prompt` at `81-89`. The random and random-ids branches in Steps 1–5 do not use this memory cache, and this step does not draw the separate Hugging Face raw-file cache.
+
+All cache states and IDs on this slide are constructed. No tokenizer, pickle file, model or server ran, and the diagram makes no speedup claim.
+
+### Next
+
+The stage ends by returning to A–D and asking whether warmup W joins their 88 tokens. Chapter 40 Step 1 answers that W contributes 24 tokens outside the 88-token report. Step 2 derives the 2.000 s report window and Step 5 divides all four throughput numerators by that window.
