@@ -84,48 +84,50 @@
 
 ## 第 4 步 · 谁来判定说话
 
-> **一句话：** 实时转写打开 Silero 流时，由 Silero 的说话概率判定；每次听到说话就把 `heard` 设为当前时间，于是 `Quiet` 清零。没打开 Silero 流的音轨走第 5 步的房间底噪规则。
+> **一句话：** Silero 按 512 个样本的小块给结果，Speech 每次推进 10 毫秒小帧（160 个样本）；没收满一块的帧沿用上一次说话判定。说话帧经 `noteSpeech()` 把 `Quiet` 清零；没有 Silero 流时走第 5 步的房间底噪规则。
 
 ### 图上是什么
 
-- 上面板 `WITH SILERO STREAM · tr.silero = true`（中文 `有 SILERO 流 · tr.silero = true`）画实时识别和安静计时。
-- 实时音轨推入 10 毫秒小帧；Silero 每 512 个样本（32 毫秒）给一个说话概率，和 0.5 比较。
-- 构造的柱子是 0.07、0.64、0.88、0.09、0.06；达到或超过 0.5 的柱子是说话（蓝色），低于的灰色。
-- 安静计时依次读 `已安静 32 毫秒`，第一根说话柱后变 `已安静 0 毫秒`，第二根说话柱后仍是 `0 毫秒`，再变 `32 毫秒`、`64 毫秒`。
-- 公式是 `Quiet = Elapsed − heard`；听到说话时 `live.spoke()` 改变，`noteSpeech()` 把 `heard = Elapsed`，`Quiet` 回到 0；手机面板把这句缩成 `noteSpeech() 把 heard = Elapsed → 安静 0`。
-- 下面板画没有 Silero 的路：桌面写 `NO SILERO STREAM · tr.silero = false`、`Speech → energy VAD fallback (Ch. 3 Step 8)`、`Quiet → room-floor rule → Step 5` 和 `track.go skips floor.heard when tr.silero is true`；手机面板用更短的行保留同一条路（`没有 SILERO 流 · tr.silero = false`、`Speech → 能量 VAD`、`Quiet → 房间底噪（第 5 步）`），不写章节回指。
-- 明确的时间跳变后安静计时读 `已安静 5 分钟 = 300 秒`，桌面卡片问 `会议结束了？`（英文桌面 `The meeting ended?`，手机英文 `Meeting ended?`）并给 `结束记录`。
-- 脚注：概率是构造的；32 毫秒小块来自 512 个样本 ÷ 每秒 16,000 个。
+- 上面板 `WITH SILERO STREAM`（中文 `有 SILERO 流`）画 8 根 10 毫秒分析帧（标 `1` 到 `8`，桌面还标 `10 ms` 到 `80 ms`）和会议安静计时。桌面写每根帧是 160 个样本、一个 Silero 小块是 512 个样本（32 毫秒）、概率（0–1）≥ 0.5 算说话；手机把这行缩成 `10 毫秒帧 = 160 样本 · 小块 512 = 32 毫秒 · 概率 ≥ 0.5`。
+- 小帧格子按顺序填出：蓝是说话（概率 ≥ 0.5），灰是没说话。格子下面，收满一块的帧写概率（第 4 帧 `0.64`，第 7 帧 `0.09`）；没有新概率的帧写 `hold`。图例写 `hold = 没给新概率，沿用上一次判定`（手机写 `沿用判定`）。
+- 第 4 帧在 40 毫秒收满第一块（640 个样本，剩 128 个），说话开始。第 5–6 帧保持说话。第 7 帧在 70 毫秒收满第二块（608 个样本，剩 96 个），说话停止。第 1–3 帧和第 8 帧保持没说话。
+- 会议安静计时在第 1–3 帧读 `已安静 10 毫秒`、`20 毫秒`、`30 毫秒`，在说话的第 4–6 帧读 `0 毫秒`，然后第 7 帧读 `10 毫秒`、第 8 帧读 `20 毫秒`。桌面标签是 `会议安静计时 · 离上次说话多久` 和 `安静时间 = 现在 − 上次说话`；手机标签是 `会议安静计时` 和 `现在 − 上次说话`。
+- 一帧的判定是说话（新结果或沿用）就把安静时间清零；判定不是说话就增加。80 毫秒时安静 = 80 − 60 = 20 毫秒，因为最后一根说话帧是 60 毫秒的第 6 帧。
+- 下面板画没有 Silero 流的路：桌面写 `NO SILERO STREAM`、`two checks: live speech → energy VAD (Ch. 3 Step 8) · meeting quiet → room-floor rule (Step 5)` 和 `with a Silero stream, both use Silero instead`；手机面板保留 `live speech → energy VAD · meeting quiet → room floor (Step 5)`，不写检查数量和章节回指。
+- 桌面还列两条样本算术（第 4 帧：`4 × 160 = 640`，剩 128；第 7 帧：`128 + 3 × 160 = 608`，剩 96）、hold 规则和清零／20 毫秒那一行；手机保留小帧格子、`hold` 标签、安静计时和 `80 − 60 = 20 毫秒`，省略这些说明行。
+- 脚注：时间线是构造的（每次更新一根 10 毫秒帧），桌面脚注还写 Silero 是第 11 章的语音检测模型；手机保留较短的构造说明；出处是 `speech.go`、`speech_test.go`、`track_transcribe.go` 和 `manager.go`。
 
 ### 公式
 
+$$ \text{每帧样本数} = 16{,}000 \times 0.01 = 160 $$
+$$ \text{一个块} = 512\text{ 个样本} = 32\text{ 毫秒的声音} $$
+$$ \text{累计样本} \ge 512 \text{ 时收满一块} $$
 $$ \text{说话}(c) \iff p(c) \ge 0.5 $$
-$$ \text{安静}(t) = \max(\text{已过时间}(t) - \text{heard},\ 0) $$
-$$ \text{听到说话时} \quad \text{heard} = \text{已过时间} $$
-$$ 512 \div 16{,}000 = 0.032\text{ 秒} = 32\text{ 毫秒} $$
-$$ \text{问结束} \iff \text{安静} \ge 300\text{ 秒} $$
+$$ \text{判定}(f) = \begin{cases}\text{说话}(c) & \text{第 } f \text{ 帧收满块 } c \\ \text{判定}(f-1) & \text{否则沿用（hold）}\end{cases} $$
+$$ \text{安静}(t) = \max(\text{已过时间}(t) - \text{heard},\ 0),\quad \text{说话帧上 } \text{heard} = \text{已过时间} $$
 
 ### 代入图上的数
 
 | 符号 | 值 | 从哪来 |
 |---|---|---|
-| $p(c)$ | 第 $c$ 块的说话概率 | 0.07、0.64、0.88、0.09、0.06（构造）来自 Silero 流；`speech.go:78-94` |
-| $c$ | 一个 512 样本小块 | 512 个样本 = 32 毫秒；`VADTuning{Chunk: 512}`（`internal/omni/models.go:288`），512 ÷ 16,000 = 32 毫秒 |
-| $\text{说话}(c)$ | 第 $c$ 块算不算说话 | $p(c) \ge 0.5$；阈值来自 `VADTuning{Threshold: 0.5}`（`models.go:288`） |
-| 说话小帧 | 10 毫秒 | `speechFrame`（`internal/meeting/speech.go:9`） |
-| $\text{安静}(t)$ | 安静计时 | $\max(\text{已过时间}(t) - \text{heard}, 0)$；`track.go:109-112` |
-| $\text{已过时间}(t)$ | 会议时间线 | 构造的块末：32、64、96、128、160 毫秒；`manager.go:523-528` |
-| $\text{heard}$ | 最后一次说话的时间 | `noteSpeech()` 把它设为 $\text{已过时间}$（`track_transcribe.go:134-136`） |
-| 每根柱后的安静 | 32、0、0、32、64 毫秒 | 本段上 `(i + 1) × 32 毫秒 − 最后一次说话结束` |
+| 小帧 | 10 毫秒 = 160 个样本 | `speechFrame = 10 ms`（`internal/meeting/speech.go:9`）；16,000 × 0.01 = 160 |
+| 小块 $c$ | 512 个样本 = 32 毫秒 | `VADTuning{Chunk: 512}`（`internal/omni/models.go:288`）；512 ÷ 16,000 = 32 毫秒 |
+| 阈值 | 0.5 | `VADTuning{Threshold: 0.5}`（`models.go:288`） |
+| $p(c)$ | 小块概率 | 第 1 块 0.64，第 2 块 0.09（构造）；`speech.go:85-95` |
+| $\text{判定}(f)$ | 第 $f$ 帧算不算说话 | 1–3 没说话，4–6 说话，7–8 没说话；第 1–3、5–6、8 帧为 hold（`speech.go:76-102`） |
+| $\text{说话}(c)$ | 第 $c$ 块算不算说话 | $p(c) \ge 0.5$；`speech.go:85-95` |
+| $\text{已过时间}(t)$ | 帧末时间 | 第 1–8 帧为 10、20、…、80 毫秒（`speech_test.go:97-107` 的逐帧构造例） |
+| $\text{heard}$ | 最后一次说话帧末 | 说话帧 4–6 由 `noteSpeech()` 重置（`track_transcribe.go:134-136`；`manager.go:523-528`） |
+| 安静读数 | 10、20、30、0、0、0、10、20 毫秒 | 帧末时间减最后一次说话帧末；`track.go:109-112` |
 | 安静到问 | 5 分钟 = 300 秒 | `meetingQuietAsk`（`Voxt/meeting_detect_end.go:16-18`） |
 
 ### 代码里
 
-有 VAD 模型时（`ta.VADModel`，否则 `m.cfg.VAD`），`newTrackTranscriber` 打开 Silero 流并设 `tr.silero = vadStream != nil`，再用它构造 `Live.Speech = NewSpeech(asr.SampleRate, vadStream)`（`Voxt/internal/meeting/track_transcribe.go:65-78,92`）。`Speech.Push` 按 10 毫秒小帧前进（`speech.go:9,48-74`）；`frameSpeaking` 里 Silero 流每 512 个样本给一个概率，任一 `p >= s.model.Threshold()`（`VADTuning` 里是 0.5，`Voxt/internal/omni/models.go:288`）就把该帧记为说话（`speech.go:76-102`）。`onPCM` 在 `Push` 前后检查 `tr.live.spoke()`；`tr.silero` 为 true 且说话变了时，`noteSpeech()` 把 `heard = m.timeline.Elapsed()`（`track_transcribe.go:127-136`；`manager.go:523-528`）。`track.go:109-112` 只在 `!tr.silero` 时调用 `floor.heard`，并重算 `Quiet = max(Elapsed - heard, 0)`。`followRecordedMeeting` 在 5 分钟时问（`meeting_detect_end.go:16-18,46-62`）。图上的柱子和逐块安静读数是构造的；`Feed` 调用失败时 `frameSpeaking` 会标 `modelBroken` 并用能量检测（本图没画）。
+`Speech.Push` 把音频切成 10 毫秒小帧（`speechFrame = 10 ms`，`internal/meeting/speech.go:9,48-74`）。`frameSpeaking` 里 Silero 流的 `Feed` 只在收满 512 个样本的小块时返回概率（`speech.go:76-102`；`VADTuning` 的 `Chunk: 512`、`Threshold: 0.5`，`internal/omni/models.go:141-152,288`）。`Feed` 没返回概率时，`frameSpeaking` 原样返回上一次的 `s.modelSpeaking`；`TestSpeechModelHoldsStateAcrossSubChunkFrames` 明确要求这个 hold（`speech_test.go:91-114`）。从空流开始，第一个 512 样本小块在第 4 根 10 毫秒帧收满：4 × 160 = 640 个样本、40 毫秒、剩 128 个（`speech_test.go:97-101`）。`Feed` 返回概率时，任一 `p >= Threshold()` 就把该帧的 `s.modelSpeaking` 设为说话（`speech.go:85-95`）。`onPCM` 在 `Push` 前后检查 `tr.live.spoke()`；`tr.silero` 为 true 且说话变了时，`noteSpeech()` 把 `heard = m.timeline.Elapsed()`（`track_transcribe.go:127-136`；`manager.go:523-528`）。`track.go:109-112` 只在 `!tr.silero` 时调用 `floor.heard`，并重算 `Quiet = max(Elapsed - heard, 0)`。本图按公开测试的做法一次推一根 10 毫秒帧；真实 helper 的 PCM 块可以含好几帧，所以应用里 `noteSpeech()` 在该次 `Push` 之后运行。`Feed` 调用失败时 `frameSpeaking` 会标 `modelBroken` 并用能量检测（本图没画）。
 
 ### 接下来
 
-没打开 Silero 流的音轨走兜底。第 5 步画 `Quiet` 的房间底噪规则。
+没打开 Silero 流的音轨走兜底。第 5 步画 `Quiet` 的房间底噪规则和 `Detect meetings` 开关。
 
 ## 第 5 步 · 安静的五分钟（没有 Silero 的兜底）
 
@@ -135,12 +137,13 @@ $$ \text{问结束} \iff \text{安静} \ge 300\text{ 秒} $$
 
 - 标题写 `NO SILERO · FIVE QUIET MINUTES`（中文 `没有 SILERO · 安静的五分钟`），标明这是没有 Silero 的规则；有 Silero 流时走第 4 步。
 - 一条构造的音量波形随游标前进逐根出现，画在两条线下面：房间底噪，和 `底噪 + 8 dB`。
-- 底噪每个样本都重算一次：取最近 30 秒音量的第 20 百分位。这段构造的窗口假设它前面 30 秒是安静的房间（0 dB），所以底噪是 0 dB、线在 8 dB。每根柱子是一段 100 毫秒的音量。
-- 第一根越过线的样本只是「预备」；之后每根加 100 毫秒，第 4 根用 300 毫秒的分格时间越过 250 毫秒门槛（索引 7，第 8 根），只有它是说话。低于线的样本一律返回 false，永远不是说话。
-- 波形有 24 根、每根 100 毫秒，共 2.4 秒。最后一根说话在索引 7（第 8 根），所以游标走到末尾时可见的安静是 16 根 × 100 毫秒 = 1.6 秒，图上写 `已安静 1.6 秒`。随后图上明确跳一下时间（不按比例）到五分钟后的状态。
+- 一个音量是一段 100 毫秒的响度读数；每条音轨各有自己的房间底噪记录。底噪每个样本都重算一次：取最近 30 秒音量里最低的 20%（第 20 百分位）。这段构造的窗口假设它前面 30 秒是安静的房间（0 dB），所以底噪是 0 dB、线在 8 dB；脚注写舞台假设前面 30 秒安静，应用用已收到的音量。每根柱子是一段 100 毫秒的音量。
+- 说话 = 高出底噪 8 dB 持续 250 毫秒；第一根越线开始计数，第 4 根到 250 毫秒，300 毫秒以内的停顿不清零。单独一根越线不算，永远不是说话。
+- 波形有 24 根、每根 100 毫秒，共 2.4 秒。最后一根说话在索引 7（第 8 根），所以游标走到末尾时可见的安静是 16 根 × 100 毫秒 = 1.6 秒，图上写 `已安静 1.6 秒 = 16 × 100 毫秒`（手机 `已安静 1.6 秒 = 16 × 100 毫秒`）。随后图上明确跳一下时间（不按比例）到五分钟后的状态。
 - 说话串前面那根孤立高柱、以及安静段里那根，音量高但不算说话。
-- 到 5 分钟，卡片问会议是不是结束了，并给出 `结束记录`。
-- 图上还写着：麦克风自己就有 −32 到 −42 dBFS 的底噪；每 1000 分钟误报在 6 dB 时 352 次、8 dB 时 7 次；模拟 1200 段 5 分钟没有误报，高出 15 dB 的话 5 秒内听到。
+- 到 5 分钟，单独的 `meeting.end` 卡片（不是第 2 步的询问卡）问会议是不是结束了，并给出 `结束记录`（`meeting_detect_end.go:20-22,61-62`）。
+- 图上还写着：麦克风自己就有 −32 到 −42 dBFS 的底噪；每 1000 分钟误报在 6 dB 时 352 次、8 dB 时 7 次；模拟 1200 段 5 分钟没有误报，高出噪声 15 dB 的话 5 秒内听到。
+- 台上画一个设置格子「检测会议」，拨钮在开；桌面写 `features.meeting.noDetect = false`、`false = 开着 · 结束卡开着才会问`（false 表示检测开着）并问「检测会议这个开关住在哪里？」，手机小卡写「检测会议 · 开」并问「这个开关住在哪里？」。下一章 `settings-page` 回答它。
 
 ### 公式
 
@@ -168,8 +171,8 @@ $$ \text{问结束} \iff \text{连续 } 300\text{ 秒未检测到说话} $$
 
 ### 代码里
 
-在没有 Silero 流的音轨上（`tr.silero = false`），`followRecordedMeeting` 在 `meetSnap.Quiet` 到 `meetingQuietAsk` = 5 分钟时问（`Voxt/meeting_detect_end.go:16-18,46-62`）。`Speech` 用 `model == nil` 构造，实时说话判断退回能量检测 `vad.NewDetector`（`internal/meeting/speech.go:27-37,76-102`），`track.go:109-112` 运行 `roomFloor.heard`：它留着最近 30 秒的音量，每个样本都重算一次第 20 百分位作底噪；第一根越过 `底噪 + 8 dB` 的只会预备，后面的样本把时间加进总数，到 250 毫秒才算说话，最多 300 毫秒的停顿不清零（`internal/meeting/quiet.go:26-79`）。本图移植了整个调用（含底噪重算），并在窗口前补了 30 秒 0 dB 作一个写明了的教学假设；helper 回放用的是 50 毫秒的音量（`quiet.go:21-25`）。图上这 2.4 秒不是五分钟回放：五分钟那个状态是单独、明确画出的时间跳变，图里不用柱子的位置换算分钟。8 dB 是拿 helper 的 50 毫秒音量回放定出来的：10 dB 时高出 −35 dBFS 噪声约 7 dB 的轻声最多漏听 8.5 秒；每 1000 分钟误报在 6 dB 时 352 次、8 dB 时 7 次（`quiet.go:21-25`）。1200 段模拟和 15 dB 的例子在 `behavior.md` §9.27。有 Silero 流时，由 `noteSpeech` 用实时说话设置 `heard`（第 4 步），`track.go:109-112` 不调用 `roomFloor.heard`。
+在没有 Silero 流的音轨上（`tr.silero = false`），`followRecordedMeeting` 在 `meetSnap.Quiet` 到 `meetingQuietAsk` = 5 分钟时问（`Voxt/meeting_detect_end.go:16-18,46-62`）。`Speech` 用 `model == nil` 构造，实时说话判断退回能量检测 `vad.NewDetector`（`internal/meeting/speech.go:27-37,76-102`），`track.go:109-112` 运行 `roomFloor.heard`：它留着最近 30 秒的音量，每个样本都重算一次第 20 百分位作底噪；第一根越过 `底噪 + 8 dB` 的只会预备，后面的样本把时间加进总数，到 250 毫秒才算说话，最多 300 毫秒的停顿不清零（`internal/meeting/quiet.go:26-79`）。本图移植了整个调用（含底噪重算），并在窗口前补了 30 秒 0 dB 作一个写明了的教学假设；helper 回放用的是 50 毫秒的音量（`quiet.go:21-25`）。图上这 2.4 秒不是五分钟回放：五分钟那个状态是单独、明确画出的时间跳变，图里不用柱子的位置换算分钟。8 dB 是拿 helper 的 50 毫秒音量回放定出来的：10 dB 时高出 −35 dBFS 噪声约 7 dB 的轻声最多漏听 8.5 秒；每 1000 分钟误报在 6 dB 时 352 次、8 dB 时 7 次（`quiet.go:21-25`）。1200 段模拟和 15 dB 的例子在 `behavior.md` §9.27。有 Silero 流时，由 `noteSpeech` 用实时说话设置 `heard`（第 4 步），`track.go:109-112` 不调用 `roomFloor.heard`。本步画的「检测会议」开关就是 `features.meeting.noDetect`（`Voxt/internal/settings/meeting.go:25-27`、`Voxt/docs/settings.md:249`）：`noDetect` 为 false 时开关是开的，它是下一章 `settings-page` 所画设置页 `settings:app` 上的一个格子。这里的会议安静时间是 `meetSnap.Quiet`；第 3 步的 `Quiet` = 2 分钟是检测器判断 app 离开后清零的常量，是另一个值。没有 Silero 的这条路有两项不同的说话检查：字幕用的实时 `Speech` 用 10 dB／60 毫秒能量 VAD（`speech.go:27-37,76-102`），会议安静计时用 `roomFloor.heard`（高出 30 秒底噪 8 dB、持续 250 毫秒）。取低百分位而不是最安静值，是为了让停顿把底噪留在房间噪声上，又不随噪声抖动往下沉（`quiet.go:12-15`）；误报是指只有噪声却算成了说话。每 1000 分钟 6 dB 的 352 次和 8 dB 的 7 次，是在 helper 的 50 毫秒音量上回放一个 −38 dBFS、每格抖动 3 dB 的噪声（`quiet.go:21-25`）；模拟 1200 段 5 分钟是 `behavior.md` §9.27 的另一项测试。音量历史不足 30 秒时，`roomFloor.heard` 就用已收到的音量算百分位；舞台假设前面 30 秒安静，是写明了的教学假设。`followRecordedMeeting` 只在 `detectMeetings()` 为 true 时问（`meeting_detect_end.go:58`），而 `features.meeting.noDetect` 为 true 或 Meetings 被隐藏时 `detectMeetings()` 为 false（`meeting_detect.go:80-84`）。
 
 ### 接下来
 
-这一部分到这里结束。接下来看为评测送出的是什么：先看一份条目要哪三样。
+本步舞台上的「检测会议」开关，是所有开关背后那张设置页上的一个格子。第 26 章（`settings-page`）打开这张纸 `settings:app`，看一个格子的类型错了会怎样。

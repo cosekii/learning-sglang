@@ -31,6 +31,7 @@
     VOXT_MEETING_SILERO_CHUNK_SAMPLES,
     VOXT_MEETING_SILERO_CHUNK_MS,
     VOXT_MEETING_SPEECH_FRAME_MS,
+    VOXT_CAPTURE_SAMPLE_RATE,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -45,11 +46,11 @@
     caption: 'Zoom with its meeting process asks at once; other meeting apps wait one second. Chat apps count only microphone time, need two minutes, and forget after two minutes off.',
     captionZh: '带会议进程的 Zoom 马上问，其他会议 app 等 1 秒。聊天 app 只累计麦克风时间，攒够 2 分钟，离开 2 分钟就清零。',
   }, {
-    caption: "With Silero, its live detector decides speech and resets the quiet clock. Without a Silero stream, the next step's level rule decides.",
-    captionZh: '有 Silero 时，实时检测说了算，听到说话就清零安静计时。没有 Silero 流时，用下一步的音量规则。',
+    caption: 'Silero scores 512 samples, so its first result lands on frame 4. Frames without a result hold the last verdict, and speech resets Quiet.',
+    captionZh: 'Silero 每 512 个样本算一次，第一根结果落在第 4 帧。没出结果的帧沿用上次判定，听到说话就把安静计时清零。',
   }, {
-    caption: "No Silero: speech is 8 dB over the room's 30 s floor for 250 ms. Five quiet minutes ask if the meeting ended.",
-    captionZh: '没有 Silero 时，说话就是高出 30 秒房间底噪 8 dB、持续 250 毫秒。连续五分钟没检测到说话，就问是不是结束了。',
+    caption: "Without Silero, quiet counts speech at 8 dB over the room's floor for 250 ms. Where does the Detect meetings switch live?",
+    captionZh: '没有 Silero 时，安静计时把高出房间底噪 8 dB、持续 250 毫秒算说话。检测会议这个开关住在哪里？',
   }];
   const ariaLabels = [{
     en: 'The picture builds one row at a time. A row names a process using the microphone and a verdict chip resolves. Zoom with its meeting process aomhost running asks; Voxt treats the process name aomhost as a meeting clue, not proof the meeting itself. Zoom with only its microphone test has no aomhost, so it does not ask. Chrome asks only when its front tab is a meeting page such as meet.google.com; a document tab does not. WeChat is not a meeting app, so it does not ask. The stage reads which process uses the microphone and, for a browser, its front tab; it does not read the sound, the microphone check needs no permission, and the browser tab is read with Accessibility.',
@@ -61,11 +62,11 @@
     en: `Three lanes fill at different rates. Zoom has its meeting process running, so it skips the wait and asks at once. Other meeting apps fill a one-second bar. The chat lane counts only time on the microphone: ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} seconds on, ${VOXT_DETECT_CHAT_SAMPLE_OFF_SEC} seconds off holds at ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} seconds, on again to ${VOXT_DETECT_CHAT_HOLD_SEC} seconds, and two minutes off resets it to 0 seconds. The chat lane never starts a meeting automatically.`,
     zh: `三条道以不同速度填满。Zoom 的会议进程在跑，跳过等待，马上问。其他会议 app 填满 1 秒的条。聊天这条道只累计用麦克风的时间：用 ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} 秒，停 ${VOXT_DETECT_CHAT_SAMPLE_OFF_SEC} 秒仍停在 ${VOXT_DETECT_CHAT_SAMPLE_ON_SEC} 秒，再用到 ${VOXT_DETECT_CHAT_HOLD_SEC} 秒；离开满 2 分钟就清零回 0 秒。聊天这条道从不自动开始会议。`,
   }, {
-    en: `The picture shows the Silero path on one track. A live recognizer pushes ${VOXT_MEETING_SPEECH_FRAME_MS} ms frames; Silero answers one speech probability per ${VOXT_MEETING_SILERO_CHUNK_SAMPLES}-sample chunk (${VOXT_MEETING_SILERO_CHUNK_MS} ms) and compares it with ${VOXT_MEETING_SILERO_THRESHOLD}. The constructed bars are 0.07, 0.64, 0.88, 0.09 and 0.06: a bar at or over ${VOXT_MEETING_SILERO_THRESHOLD} is speech. When speech is heard, live.spoke() changes, noteSpeech() sets heard to Elapsed, and the quiet clock resets to 0 ms; the quiet reading after each bar is 32 ms, 0 ms, 0 ms, 32 ms and 64 ms. A separate panel shows the no-Silero path: tr.silero is false, Speech falls back to the energy detector, and Quiet uses the room-floor level rule shown in Step 5; the room-floor call is skipped on a track with Silero. At the explicit time jump the quiet clock reaches 5 minutes (300 seconds) and the card asks whether the meeting ended.`,
-    zh: `画面画一条音轨走 Silero 的路。实时识别每次推入 ${VOXT_MEETING_SPEECH_FRAME_MS} 毫秒小帧；Silero 每 ${VOXT_MEETING_SILERO_CHUNK_SAMPLES} 个样本（${VOXT_MEETING_SILERO_CHUNK_MS} 毫秒）给一个说话概率，和 ${VOXT_MEETING_SILERO_THRESHOLD} 比较。构造的柱子是 0.07、0.64、0.88、0.09、0.06：达到或超过 ${VOXT_MEETING_SILERO_THRESHOLD} 才算说话。听到说话时 live.spoke() 改变，noteSpeech() 把 heard 设为 Elapsed，安静计时清零回 0 毫秒；每根柱子后的安静读数是 32、0、0、32、64 毫秒。下面另一块画没有 Silero 的路：tr.silero 为 false，Speech 退回能量检测，Quiet 用第 5 步的房间底噪音量规则；有 Silero 的音轨不调用房间底噪规则。明确的时间跳变后安静计时到 5 分钟（300 秒），卡片问会议是不是结束了。`,
+    en: `The picture shows a Silero stream on one track over eight 10 ms analysis frames, from 10 to 80 ms. Each frame is 160 samples; one Silero chunk is 512 samples (32 ms of audio), and a chunk probability of at least 0.5 is speech. Frame cells fill in order, blue for speech and grey for not speech; the label below shows the chunk probability on a frame that closes a chunk (0.64 on frame 4 at 40 ms, 0.09 on frame 7 at 70 ms) or hold on a frame with no new probability. Frame 4 closes the first chunk after 640 samples (128 left), so speech starts; frames 5 and 6 hold speech; frame 7 closes the second chunk after 608 samples (96 left), so speech stops; frames 1 to 3 and 8 hold not speech. The quiet clock reads 10, 20 and 30 ms on frames 1 to 3, 0 ms on speech frames 4 to 6, and 10 and 20 ms on frames 7 and 8; every speech frame, new or held, resets quiet to 0. Quiet time is now minus last speech. A separate panel shows the no-Silero stream: Speech falls back to the energy VAD shown in Ch. 3 Step 8, meeting quiet uses the room-floor rule shown in Step 5, and the room-floor rule is not called when a Silero stream is open. The last line says that after 5 quiet minutes the card asks (Step 5).`,
+    zh: `画面画一条音轨上的 Silero 流，共 8 根 10 毫秒分析帧，从 10 到 80 毫秒。每根帧是 160 个样本；一个 Silero 小块是 512 个样本（32 毫秒的声音），小块概率至少 0.5 才算说话。小帧格子按顺序填出，蓝色表示说话、灰色表示没说话；格子下面在收满一块时写概率（第 4 帧 40 毫秒 0.64，第 7 帧 70 毫秒 0.09），没有新概率的帧写 hold。第 4 帧在累计 640 个样本（剩 128）时收满第一块，说话开始；第 5、6 帧保持说话；第 7 帧在累计 608 个样本（剩 96）时收满第二块，说话停止；第 1 到 3 帧和第 8 帧保持没说话。会议安静计时在第 1 到 3 帧读 10、20、30 毫秒，在说话的第 4 到 6 帧读 0 毫秒，在第 7、8 帧读 10、20 毫秒；每一帧判定说话（新结果或沿用）都把安静时间清零。安静时间 = 现在 − 上次说话。另一块面板画没有 Silero 流的路：Speech 退回第 3 章第 8 步的能量 VAD，会议安静计时用第 5 步的房间底噪规则；有 Silero 流时不调用房间底噪规则。末尾一行写安静满 5 分钟后卡片会问（第 5 步）。`,
   }, {
-    en: 'Without a Silero stream, a constructed volume trace is revealed as a cursor crosses it, under a line eight decibels above the room floor, which is the 20th-percentile level of the last thirty seconds. The trace has 24 bars of 100 ms, so it covers 2.4 s; the last speech sample is index 7 (the 8th bar), so the stage shows 1.6 s of quiet, then an explicit time jump, not to scale, to the five-minute state. Levels count as speech only when they stay over the line and add to 0.25 seconds through dips of up to 0.3 seconds; a single spike does not count. At five minutes with no speech detected, the card asks whether the meeting ended. A fixed threshold fails because the microphone itself sits at minus 32 to minus 42 dBFS; the dictation energy detector never raises its floor. The 8 dB line was chosen from replays: 352 false detections per 1000 minutes at 6 dB, 7 at 8 dB, and 1200 simulated 5-minute runs with no false positive. This step is the no-Silero fallback: with Silero, Step 4\'s live detector decides and the room-floor rule is skipped.',
-    zh: '没有 Silero 流时，一条构造的音量波形随游标前进逐根出现，画在房间底噪上方 8 dB 的线下面；底噪是最近 30 秒音量的第 20 百分位。波形有 24 根、每根 100 毫秒，共 2.4 秒；最后一根说话在索引 7（第 8 根），所以图上先显示已安静 1.6 秒，再明确跳一下时间（不按比例）到五分钟后的状态。只有音量越过这条线、并且累计 0.25 秒才算说话，0.3 秒以内的停顿不打断，单独一下的尖峰不算。连续五分钟没检测到说话，卡片就问会议是不是结束了。固定音量门槛不行，因为麦克风自己就有 −32 到 −42 dBFS 的底噪；听写用的能量检测又从不抬高底噪。8 dB 这条线是回放定出来的：6 dB 时每 1000 分钟误报 352 次，8 dB 时 7 次；模拟 1200 段 5 分钟，没有一次误报。本步是没有 Silero 的兜底：有 Silero 时由第 4 步的实时检测判定，不读房间底噪规则。',
+    en: 'Without a Silero stream, a constructed volume trace is revealed as a cursor crosses it, under a line eight decibels above the room floor, which is the lowest 20% of the last 30 s of levels. The trace has 24 bars of 100 ms, so it covers 2.4 s; the last speech sample is index 7 (the 8th bar), so the stage shows 1.6 s of quiet, 16 bars × 100 ms, then an explicit time jump, not to scale, to the five-minute state. Meeting quiet counts speech only when levels stay over the line for 250 ms; the first over-line bar arms only, the next three add 100 ms each so the 4th bar passes 250 ms, dips of up to 300 ms keep the run, and a single spike does not count. Live speech for captions is a separate check that uses the energy VAD from Ch. 3 Step 8. At five minutes with no speech detected, the card asks whether the meeting ended. A fixed threshold fails because the microphone itself sits at minus 32 to minus 42 dBFS; the dictation energy detector never raises its floor. The 8 dB line was chosen from replays: 352 false detections per 1000 minutes at 6 dB, 7 at 8 dB, and 1200 simulated 5-minute runs with no false positive, while 15 dB over noise was heard within 5 s. A settings switch labelled Detect meetings, with features.meeting.noDetect = false, meaning the switch is on and the card asks only while detection is on, is drawn as one slot; the stage asks where that switch lives, and the next chapter, The page behind every switch, answers it. This step is the no-Silero fallback: with Silero, Step 4\'s live detector decides and the room-floor rule is skipped.',
+    zh: '没有 Silero 流时，一条构造的音量波形随游标前进逐根出现，画在房间底噪上方 8 dB 的线下面；底噪是最近 30 秒音量里最低的 20%（第 20 百分位）。波形有 24 根、每根 100 毫秒，共 2.4 秒；最后一根说话在索引 7（第 8 根），所以图上先显示已安静 1.6 秒（16 根 × 100 毫秒），再明确跳一下时间（不按比例）到五分钟后的状态。会议安静计时只有在音量连续越过这条线、累计 250 毫秒时才算说话；第一根越线只预备，接下来三根各加 100 毫秒，所以第 4 根越过 250 毫秒，300 毫秒以内的停顿不清零，单独一下的尖峰不算。字幕用的实时说话是另一项检查，用第 3 章第 8 步的能量 VAD。连续五分钟没检测到说话，卡片就问会议是不是结束了。固定音量门槛不行，因为麦克风自己就有 −32 到 −42 dBFS 的底噪；听写用的能量检测又从不抬高底噪。8 dB 这条线是回放定出来的：6 dB 时每 1000 分钟误报 352 次，8 dB 时 7 次；模拟 1200 段 5 分钟，没有一次误报；高出噪声 15 dB 的话 5 秒内听到。台上另画一个设置开关「检测会议」，对应 features.meeting.noDetect = false，意思是开关开着、开着才会问；图上问这个开关住在哪里，下一章「所有开关背后的那一页」回答它。本步是没有 Silero 的兜底：有 Silero 时由第 4 步的实时检测判定，不读房间底噪规则。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -82,9 +83,9 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? (step >= 3 ? 340 : 300) : 720);
-  const H = $derived((phone ? [820, 700, 740, 360, 368] : [560, 480, 480, 560, 560])[step]);
+  const H = $derived((phone ? [820, 700, 740, 350, 350] : [560, 480, 480, 560, 560])[step]);
 
-  const PHASE_COUNTS = [6, 4, 8, 6, 7];
+  const PHASE_COUNTS = [6, 4, 8, 8, 7];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -110,13 +111,13 @@
     [0, 1, 2, 3, 4, 5].map((i) => i < 5 ? { x: 15, y: 92 + i * 84, w: 270, h: 72 } : { x: 15, y: 516, w: 270, h: 56 }),
     [{ x: 15, y: 160, w: 270, h: 124 }, { x: 15, y: 160, w: 270, h: 40 }, { x: 15, y: 160, w: 270, h: 124 }, { x: 15, y: 340, w: 270, h: 210 }],
     [{ x: 15, y: 96, w: 270, h: 374 }, { x: 15, y: 96, w: 270, h: 114 }, { x: 15, y: 226, w: 270, h: 114 }, { x: 15, y: 226, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }],
-    [{ x: 10, y: 52, w: 320, h: 174 }, { x: 10, y: 52, w: 320, h: 174 }, { x: 10, y: 52, w: 320, h: 174 }, { x: 10, y: 52, w: 320, h: 174 }, { x: 10, y: 52, w: 320, h: 174 }, { x: 206, y: 230, w: 124, h: 64 }],
-    [{ x: 10, y: 52, w: 320, h: 164 }, { x: 10, y: 52, w: 320, h: 164 }, { x: 10, y: 52, w: 320, h: 164 }, { x: 10, y: 52, w: 320, h: 164 }, { x: 10, y: 52, w: 320, h: 164 }, { x: 10, y: 224, w: 320, h: 72 }, { x: 10, y: 224, w: 320, h: 72 }],
+    [{ x: 10, y: 52, w: 320, h: 198 }, { x: 10, y: 52, w: 320, h: 198 }, { x: 10, y: 52, w: 320, h: 198 }, { x: 10, y: 52, w: 320, h: 198 }, { x: 10, y: 52, w: 320, h: 198 }, { x: 10, y: 52, w: 320, h: 198 }, { x: 10, y: 52, w: 320, h: 198 }, { x: 10, y: 52, w: 320, h: 198 }],
+    [{ x: 10, y: 52, w: 320, h: 164 }, { x: 10, y: 52, w: 320, h: 164 }, { x: 10, y: 52, w: 320, h: 164 }, { x: 10, y: 52, w: 320, h: 164 }, { x: 10, y: 52, w: 320, h: 164 }, { x: 10, y: 224, w: 320, h: 52 }, { x: 10, y: 224, w: 320, h: 52 }],
   ] : [
     [0, 1, 2, 3, 4, 5].map((i) => i < 5 ? { x: 20, y: 108 + i * 62, w: 680, h: 52 } : { x: 20, y: 420, w: 680, h: 60 }),
     [{ x: 20, y: 150, w: 260, h: 160 }, { x: 20, y: 152, w: 260, h: 62 }, { x: 20, y: 150, w: 260, h: 160 }, { x: 420, y: 100, w: 280, h: 300 }],
     [{ x: 20, y: 100, w: 680, h: 254 }, { x: 20, y: 100, w: 680, h: 74 }, { x: 20, y: 190, w: 680, h: 74 }, { x: 20, y: 190, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }],
-    [{ x: 20, y: 74, w: 680, h: 206 }, { x: 20, y: 74, w: 680, h: 206 }, { x: 20, y: 74, w: 680, h: 206 }, { x: 20, y: 74, w: 680, h: 206 }, { x: 20, y: 74, w: 680, h: 206 }, { x: 420, y: 294, w: 280, h: 112 }],
+    [{ x: 20, y: 74, w: 680, h: 240 }, { x: 20, y: 74, w: 680, h: 240 }, { x: 20, y: 74, w: 680, h: 240 }, { x: 20, y: 74, w: 680, h: 240 }, { x: 20, y: 74, w: 680, h: 240 }, { x: 20, y: 74, w: 680, h: 240 }, { x: 20, y: 74, w: 680, h: 240 }, { x: 20, y: 74, w: 680, h: 240 }],
     [{ x: 20, y: 90, w: 440, h: 240 }, { x: 20, y: 90, w: 440, h: 240 }, { x: 20, y: 90, w: 440, h: 240 }, { x: 20, y: 90, w: 440, h: 240 }, { x: 20, y: 326, w: 220, h: 24 }, { x: 300, y: 78, w: 150, h: 24 }, { x: 480, y: 120, w: 220, h: 120 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
@@ -191,25 +192,26 @@
   const jumped = $derived(phase >= 5);
   const atFiveMin = $derived(phase >= 6);
 
-  const SILERO_PROBS = [0.07, 0.64, 0.88, 0.09, 0.06];
-  function simulateSilero(probs: number[]) {
-    let heard = 0, lastSpeech = -1;
-    const flags: boolean[] = [];
-    const quiets: number[] = [];
-    for (let i = 0; i < probs.length; i++) {
-      const end = (i + 1) * VOXT_MEETING_SILERO_CHUNK_MS;
-      const speech = probs[i] >= VOXT_MEETING_SILERO_THRESHOLD;
-      flags.push(speech);
-      if (speech) { heard = end; lastSpeech = i; }
-      quiets.push(Math.max(end - heard, 0));
+  const SILERO_FRAME_MS = VOXT_MEETING_SPEECH_FRAME_MS;
+  const SILERO_FRAME_SAMPLES = (VOXT_CAPTURE_SAMPLE_RATE * SILERO_FRAME_MS) / 1000;
+  const SILERO_FRAME_COUNT = 8;
+  const SILERO_CHUNKS = [{ frame: 4, prob: 0.64 }, { frame: 7, prob: 0.09 }];
+  function simulateSileroFrames(count: number) {
+    let verdict = false;
+    let lastSpeech = 0;
+    const rows: { frame: number; t: number; prob: number | null; verdict: boolean; hold: boolean; quiet: number }[] = [];
+    for (let f = 1; f <= count; f++) {
+      const t = f * SILERO_FRAME_MS;
+      const chunk = SILERO_CHUNKS.find((c) => c.frame === f);
+      if (chunk) verdict = chunk.prob >= VOXT_MEETING_SILERO_THRESHOLD;
+      if (verdict) lastSpeech = t;
+      rows.push({ frame: f, t, prob: chunk ? chunk.prob : null, verdict, hold: !chunk, quiet: Math.max(t - lastSpeech, 0) });
     }
-    return { flags, quiets, lastSpeech };
+    return rows;
   }
-  const silCount = $derived(Math.min(phase + 1, SILERO_PROBS.length));
-  const silSeen = $derived(SILERO_PROBS.slice(0, silCount));
-  const silSim = $derived(simulateSilero(silSeen));
-  const silQuiet = $derived(phase >= 5 ? VOXT_QUIET_ASK_SEC * 1000 : (silSim.quiets[silSim.quiets.length - 1] ?? 0));
-  const silJumped = $derived(phase >= 5);
+  const silFrames = $derived(simulateSileroFrames(Math.min(phase + 1, SILERO_FRAME_COUNT)));
+  const silLast = $derived(silFrames[silFrames.length - 1]);
+  const silQuiet = $derived(silLast?.quiet ?? 0);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1} data-focus-lane={step === 2 ? FOCUS_LANE[Math.min(phase, 7)] : ''} data-bar-full={step === 2 ? (phone ? 240 : 560) : ''}>
@@ -341,90 +343,76 @@
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: meetdetect.go:99-118.', '出处：meetdetect.go:99-118。')}</text>
         {/if}
       {:else if step === 3}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('WHICH DETECTOR DECIDES SPEECH', '谁来判定说话')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('with Silero: its live detector decides', '有 Silero 时：实时检测说了算')}</text>
+        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('SILERO SCORES 512 SAMPLES AT A TIME', 'SILERO 每 512 个样本给一次结果')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('a held verdict fills the frames between results', '两次结果之间的帧沿用上一次判定')}</text>
         {#if !phone}
-          <rect x="20" y="74" width="680" height="206" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-          <text x="36" y="100" class="label accent">{t('WITH SILERO STREAM · tr.silero = true', '有 SILERO 流 · tr.silero = true')}</text>
-          <rect x="36" y="112" width="380" height="154" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="48" y="134" class="detail">{t(`Speech.Push: ${VOXT_MEETING_SPEECH_FRAME_MS} ms frames`, `Speech.Push：${VOXT_MEETING_SPEECH_FRAME_MS} 毫秒小帧`)}</text>
-          <text x="48" y="152" class="detail">{t(`Silero chunk: ${VOXT_MEETING_SILERO_CHUNK_SAMPLES} samples = ${VOXT_MEETING_SILERO_CHUNK_MS} ms`, `Silero 小块：${VOXT_MEETING_SILERO_CHUNK_SAMPLES} 个样本 = ${VOXT_MEETING_SILERO_CHUNK_MS} 毫秒`)}</text>
-          <text x="48" y="170" class="detail">{t(`speech when probability ≥ ${VOXT_MEETING_SILERO_THRESHOLD}`, `概率 ≥ ${VOXT_MEETING_SILERO_THRESHOLD} 时算说话`)}</text>
-          <line x1="48" y1="217" x2="404" y2="217" stroke="var(--accent)" stroke-dasharray="5 4" />
-          <text x="404" y="212" text-anchor="end" class="detail accent">{VOXT_MEETING_SILERO_THRESHOLD}</text>
-          {#each silSeen as p, i}
-            {@const speech = silSim.flags[i]}
-            {@const h = p * 54}
-            <rect x={56 + i * 66} y={244 - h} width="34" height={h} rx="3"
-              fill={speech ? 'var(--accent)' : 'var(--muted)'}
-              data-silero-prob={p} data-silero-speech={speech ? '1' : '0'} />
-            <text x={56 + i * 66 + 17} y="262" text-anchor="middle" class="detail">{p.toFixed(2)}</text>
+          <rect x="20" y="74" width="680" height="240" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="36" y="100" class="label accent">{t('WITH SILERO STREAM', '有 SILERO 流')}</text>
+          <text x="36" y="120" class="detail">{t(`each 10 ms analysis frame = ${SILERO_FRAME_SAMPLES} samples · Silero chunk = ${VOXT_MEETING_SILERO_CHUNK_SAMPLES} samples (${VOXT_MEETING_SILERO_CHUNK_MS} ms) · probability (0–1) ≥ ${VOXT_MEETING_SILERO_THRESHOLD} is speech`, `每个 10 毫秒分析帧 = ${SILERO_FRAME_SAMPLES} 个样本 · Silero 小块 = ${VOXT_MEETING_SILERO_CHUNK_SAMPLES} 个样本（${VOXT_MEETING_SILERO_CHUNK_MS} 毫秒）· 概率（0–1）≥ ${VOXT_MEETING_SILERO_THRESHOLD} 算说话`)}</text>
+          {#each Array(SILERO_FRAME_COUNT) as _, i}
+            {@const row = silFrames[i]}
+            {@const speech = Boolean(row?.verdict)}
+            <text x={36 + i * 82 + 35} y="140" text-anchor="middle" class="detail">{`${i + 1} · ${(i + 1) * SILERO_FRAME_MS} ms`}</text>
+            <rect x={36 + i * 82} y="148" width="70" height="38" rx="5"
+              fill={speech ? 'var(--accent)' : row ? 'var(--muted)' : 'var(--bg)'}
+              stroke={row ? (speech ? 'var(--accent)' : 'var(--muted)') : 'var(--line)'}
+              data-silero-frame={i + 1} data-revealed={row ? '1' : '0'}
+              data-verdict={row ? (speech ? 'speech' : 'quiet') : ''}
+              data-hold={row?.hold ? '1' : '0'} data-prob={row?.prob ?? ''} />
+            {#if row}
+              <text x={36 + i * 82 + 35} y="202" text-anchor="middle" class="detail">{row.prob !== null ? row.prob.toFixed(2) : t('hold', 'hold')}</text>
+            {/if}
           {/each}
-          <rect x="432" y="112" width="252" height="154" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="448" y="136" class="label">{t('QUIET CLOCK', '安静计时')}</text>
-          <text x="448" y="166" class="mono quiet-value" data-quiet-ms={silQuiet}>{silJumped ? t(`quiet 5 min = ${VOXT_QUIET_ASK_SEC} s`, `已安静 5 分钟 = ${VOXT_QUIET_ASK_SEC} 秒`) : t(`quiet ${silQuiet} ms`, `已安静 ${silQuiet} 毫秒`)}</text>
-          <text x="448" y="190" class="detail">Quiet = Elapsed − heard</text>
-          <text x="448" y="214" class="detail">{t('speech: live.spoke() changes', '说话：live.spoke() 改变')}</text>
-          <text x="448" y="234" class="detail">{t('→ noteSpeech(): heard = Elapsed', '→ noteSpeech()：heard = Elapsed')}</text>
-          <text x="448" y="254" class="detail">{t('→ Quiet resets to 0', '→ 安静计时清零')}</text>
-          <rect x="20" y="294" width="380" height="112" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="36" y="320" class="label">{t('NO SILERO STREAM · tr.silero = false', '没有 SILERO 流 · tr.silero = false')}</text>
-          <text x="36" y="344" class="detail">{t('Speech → energy VAD fallback (Ch. 3 Step 8)', 'Speech → 能量 VAD 兜底（第 3 章第 8 步）')}</text>
-          <text x="36" y="366" class="detail">{t('Quiet → room-floor rule → Step 5', 'Quiet → 房间底噪规则 → 第 5 步')}</text>
-          <text x="36" y="388" class="detail">{t('track.go skips floor.heard when tr.silero is true', 'tr.silero 为 true 时 track.go 不调用 floor.heard')}</text>
-          {#if !silJumped}
-            <rect x="420" y="294" width="280" height="112" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
-            <text x="436" y="332" class="detail">{t('quiet reaches 5 min (300 s)', '安静到 5 分钟（300 秒）')}</text>
-            <text x="436" y="356" class="detail">{t('→ the card asks whether the meeting ended', '→ 卡片问会议是不是结束了')}</text>
-          {:else}
-            <rect x="420" y="294" width="280" height="112" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="436" y="320" class="label">{t('The meeting ended?', '会议结束了？')}</text>
-            <text x="436" y="344" class="detail">{t(`${VOXT_QUIET_ASK_SEC / 60} min without speech · time jump`, `${VOXT_QUIET_ASK_SEC / 60} 分钟没说话 · 时间跳变`)}</text>
-            <rect x="436" y="360" width="132" height="28" rx="7" fill="var(--accent)" />
-            <text x="502" y="379" text-anchor="middle" class="cta">{t('Stop recording', '结束记录')}</text>
-          {/if}
-          <text x="28" y="444" class="pt">·</text>
-          <text x="38" y="444" class="detail">{t('tr.silero = true when the live transcriber opens a Silero stream', '实时识别打开 Silero 流时 tr.silero = true')}</text>
-          <text x="28" y="468" class="pt">·</text>
-          <text x="38" y="468" class="detail">{t('with Silero, the room-floor rule is not called (track.go: !tr.silero)', '有 Silero 时不调用房间底噪规则（track.go: !tr.silero）')}</text>
-          <text x="28" y="492" class="pt">·</text>
-          <text x="38" y="492" class="detail">{t('no Silero stream: Speech and Quiet use the fallback, shown in Step 5', '没有 Silero 流：Speech 和 Quiet 走兜底，画在第 5 步')}</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`constructed probabilities · ${VOXT_MEETING_SILERO_CHUNK_MS} ms chunk = ${VOXT_MEETING_SILERO_CHUNK_SAMPLES} samples ÷ 16,000/s`, `构造的概率 · ${VOXT_MEETING_SILERO_CHUNK_MS} 毫秒 = ${VOXT_MEETING_SILERO_CHUNK_SAMPLES} 样本 ÷ 16,000/秒`)}</text>
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: speech.go:48-102; track_transcribe.go:65-78,127-136; track.go:109-112; manager.go:523-528.', '出处：speech.go:48-102；track_transcribe.go:65-78,127-136；track.go:109-112；manager.go:523-528。')}</text>
+          <text x="36" y="222" class="detail">{t('blue = speech (probability ≥ 0.5) · grey = not speech · hold = no new probability, last verdict stays (start: not speech)', '蓝 = 说话（概率 ≥ 0.5）· 灰 = 没说话 · hold = 没给新概率，沿用上一次判定（开始：没说话）')}</text>
+          <text x="36" y="246" class="label">{t('MEETING QUIET · time since speech', '会议安静计时 · 离上次说话多久')}</text>
+          <text x="255" y="246" class="mono quiet-value" data-quiet-ms={silQuiet}>{t(`quiet ${silQuiet} ms`, `已安静 ${silQuiet} 毫秒`)}</text>
+          <text x="350" y="246" class="detail">{t('quiet time = now − last speech', '安静时间 = 现在 − 上次说话')}</text>
+          <text x="36" y="270" class="detail">{t('speech verdict on a frame (new or held) resets quiet to 0', '一帧的判定是说话（新结果或沿用）就把安静时间清零')}</text>
+          <text x="36" y="290" class="detail">{t('no speech verdict: quiet time grows; held frames keep the last verdict', '判定不是说话：安静时间增加；hold 帧沿用上次判定')}</text>
+          <rect x="20" y="326" width="680" height="68" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="36" y="348" class="label">{t('NO SILERO STREAM', '没有 SILERO 流')}</text>
+          <text x="36" y="368" class="detail">{t('two checks: live speech (captions) → energy VAD (Ch. 3 Step 8) · meeting quiet → room-floor rule (Step 5)', '两种检查：实时说话（字幕）→ 能量 VAD（第 3 章第 8 步）· 会议安静计时 → 房间底噪规则（第 5 步）')}</text>
+          <text x="36" y="386" class="detail">{t('with a Silero stream, both use Silero instead', '有 Silero 流时这两项都改用 Silero')}</text>
+          <text x="28" y="418" class="pt">·</text>
+          <text x="38" y="418" class="detail">{t('frame 4 closes chunk 1: 4 × 160 = 640 ≥ 512, leaving 128 samples', '第 4 帧收满第 1 块：4 × 160 = 640 ≥ 512，剩 128 个样本')}</text>
+          <text x="28" y="442" class="pt">·</text>
+          <text x="38" y="442" class="detail">{t('frame 7 closes chunk 2: 128 + 3 × 160 = 608 ≥ 512, leaving 96 samples', '第 7 帧收满第 2 块：128 + 3 × 160 = 608 ≥ 512，剩 96 个样本')}</text>
+          <text x="28" y="466" class="pt">·</text>
+          <text x="38" y="466" class="detail">{t('frames 1–3 start as not speech; frames 5–6 and 8 keep the last verdict (speech, then not speech)', '第 1–3 帧开始是没说话；第 5–6、8 帧沿用上一次判定（先是说话，再是没说话）')}</text>
+          <text x="28" y="490" class="pt">·</text>
+          <text x="38" y="490" class="detail">{t('speech verdict on frames 4–6 resets quiet; at 80 ms quiet = 80 − 60 = 20 ms; 5 min asks (Step 5)', '第 4–6 帧判定说话，安静清零；80 毫秒时安静 = 80 − 60 = 20 毫秒；5 分钟后问（第 5 步）')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`constructed: one ${SILERO_FRAME_MS} ms frame per update · ${VOXT_CAPTURE_SAMPLE_RATE} samples/s × 0.01 s = ${SILERO_FRAME_SAMPLES} samples · Silero = speech detector model (Ch. 11)`, `构造：每次更新一根 ${SILERO_FRAME_MS} 毫秒帧 · 每秒 ${VOXT_CAPTURE_SAMPLE_RATE} 个样本 × 0.01 秒 = ${SILERO_FRAME_SAMPLES} 个样本 · Silero 是语音检测模型（第 11 章）`)}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: speech.go:9,48-102; speech_test.go:94-114; track_transcribe.go:127-136; manager.go:523-528.', '出处：speech.go:9,48-102；speech_test.go:94-114；track_transcribe.go:127-136；manager.go:523-528。')}</text>
         {:else}
-          <rect x="10" y="52" width="320" height="174" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-          <text x="20" y="70" class="label accent">{t('WITH SILERO STREAM · tr.silero = true', '有 SILERO 流 · tr.silero = true')}</text>
-          <text x="20" y="86" class="detail">{t(`${VOXT_MEETING_SPEECH_FRAME_MS} ms frames · ${VOXT_MEETING_SILERO_CHUNK_SAMPLES}-sample chunk = ${VOXT_MEETING_SILERO_CHUNK_MS} ms`, `${VOXT_MEETING_SPEECH_FRAME_MS} 毫秒小帧 · ${VOXT_MEETING_SILERO_CHUNK_SAMPLES} 样本小块 = ${VOXT_MEETING_SILERO_CHUNK_MS} 毫秒`)}</text>
-          <text x="20" y="100" class="detail">{t(`speech when probability ≥ ${VOXT_MEETING_SILERO_THRESHOLD}`, `概率 ≥ ${VOXT_MEETING_SILERO_THRESHOLD} 时算说话`)}</text>
-          <line x1="20" y1="135" x2="320" y2="135" stroke="var(--accent)" stroke-dasharray="5 4" />
-          <text x="320" y="131" text-anchor="end" class="detail accent">{VOXT_MEETING_SILERO_THRESHOLD}</text>
-          {#each silSeen as p, i}
-            {@const speech = silSim.flags[i]}
-            {@const h = p * 42}
-            <rect x={34 + i * 60} y={156 - h} width="34" height={h} rx="3"
-              fill={speech ? 'var(--accent)' : 'var(--muted)'}
-              data-silero-prob={p} data-silero-speech={speech ? '1' : '0'} />
-            <text x={51 + i * 60} y="171" text-anchor="middle" class="detail">{p.toFixed(2)}</text>
+          <rect x="10" y="52" width="320" height="198" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="20" y="70" class="label accent">{t('WITH SILERO STREAM', '有 SILERO 流')}</text>
+          <text x="20" y="86" class="detail">{t(`10ms frame = ${SILERO_FRAME_SAMPLES} · chunk ${VOXT_MEETING_SILERO_CHUNK_SAMPLES} = ${VOXT_MEETING_SILERO_CHUNK_MS}ms · probability ≥ ${VOXT_MEETING_SILERO_THRESHOLD}`, `10 毫秒帧 = ${SILERO_FRAME_SAMPLES} 样本 · 小块 ${VOXT_MEETING_SILERO_CHUNK_SAMPLES} = ${VOXT_MEETING_SILERO_CHUNK_MS} 毫秒 · 概率 ≥ ${VOXT_MEETING_SILERO_THRESHOLD}`)}</text>
+          {#each Array(SILERO_FRAME_COUNT) as _, i}
+            {@const row = silFrames[i]}
+            {@const speech = Boolean(row?.verdict)}
+            <text x={20 + i * 36 + 16} y="100" text-anchor="middle" class="detail">{`${i + 1}`}</text>
+            <rect x={20 + i * 36} y="106" width="32" height="26" rx="4"
+              fill={speech ? 'var(--accent)' : row ? 'var(--muted)' : 'var(--bg)'}
+              stroke={row ? (speech ? 'var(--accent)' : 'var(--muted)') : 'var(--line)'}
+              data-silero-frame={i + 1} data-revealed={row ? '1' : '0'}
+              data-verdict={row ? (speech ? 'speech' : 'quiet') : ''}
+              data-hold={row?.hold ? '1' : '0'} data-prob={row?.prob ?? ''} />
+            {#if row}
+              <text x={20 + i * 36 + 16} y="146" text-anchor="middle" class="detail">{row.prob !== null ? row.prob.toFixed(2) : t('hold', 'hold')}</text>
+            {/if}
           {/each}
-          <text x="20" y="190" class="mono quiet-value" data-quiet-ms={silQuiet}>{silJumped ? t(`quiet 5 min = ${VOXT_QUIET_ASK_SEC} s`, `已安静 5 分钟 = ${VOXT_QUIET_ASK_SEC} 秒`) : t(`quiet ${silQuiet} ms`, `已安静 ${silQuiet} 毫秒`)}</text>
-          <text x="320" y="190" text-anchor="end" class="detail">Quiet = Elapsed − heard</text>
-          <text x="20" y="208" class="detail">{t('speech: noteSpeech() sets heard = Elapsed → Quiet 0', '说话：noteSpeech() 把 heard = Elapsed → 安静 0')}</text>
-          <rect x="10" y="230" width="196" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="20" y="248" class="label">{t('NO SILERO · tr.silero = false', '没有 SILERO 流 · tr.silero = false')}</text>
-          <text x="20" y="264" class="detail">{t('Speech → energy VAD', 'Speech → 能量 VAD')}</text>
-          <text x="20" y="280" class="detail">{t('Quiet → room floor (Step 5)', 'Quiet → 房间底噪（第 5 步）')}</text>
-          {#if !silJumped}
-            <rect x="216" y="230" width="114" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
-            <text x="224" y="252" class="detail">{t('5 min quiet', '安静 5 分钟')}</text>
-            <text x="224" y="268" class="detail">{t('→ card asks', '→ 卡片问')}</text>
-          {:else}
-            <rect x="216" y="230" width="114" height="64" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="224" y="248" class="label">{t('Meeting ended?', '会议结束了？')}</text>
-            <rect x="224" y="258" width="98" height="24" rx="6" fill="var(--accent)" />
-            <text x="273" y="275" text-anchor="middle" class="cta">{t('Stop recording', '结束记录')}</text>
-          {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`constructed probabilities · 32 ms chunk = 512 ÷ 16,000 s`, `构造的概率 · 32 毫秒小块 = 512 ÷ 16,000 秒`)}</text>
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: speech.go; track_transcribe.go; track.go.', '出处：speech.go；track_transcribe.go；track.go。')}</text>
+          <text x="20" y="160" class="detail">{t('blue = speech (p ≥ 0.5) · grey = quiet · hold = held verdict', '蓝 = 说话（p ≥ 0.5）· 灰 = 没说话 · hold = 沿用判定')}</text>
+          <text x="20" y="176" class="label">{t('MEETING QUIET', '会议安静计时')}</text>
+          <text x="110" y="176" class="mono quiet-value" data-quiet-ms={silQuiet}>{t(`quiet ${silQuiet} ms`, `已安静 ${silQuiet} 毫秒`)}</text>
+          <text x="320" y="176" text-anchor="end" class="detail">{t('now − last speech', '现在 − 上次说话')}</text>
+          <text x="20" y="194" class="detail">{t('speech verdict (new or held) resets quiet to 0', '判定说话（新结果或沿用）就把安静清零')}</text>
+          <text x="20" y="210" class="detail">{t('no speech: quiet grows · hold keeps last verdict', '没说话：安静增加 · hold 沿用上次判定')}</text>
+          <text x="20" y="226" class="detail">{t('at 80 ms: 80 − 60 = 20 ms · 5 min asks (Step 5)', '80 毫秒时：80 − 60 = 20 毫秒 · 5 分钟问（第 5 步）')}</text>
+          <rect x="10" y="258" width="320" height="50" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="20" y="276" class="label">{t('NO SILERO STREAM', '没有 SILERO 流')}</text>
+          <text x="20" y="294" class="detail">{t('live speech → VAD · quiet → room floor (Step 5)', '实时说话 → VAD · 安静计时 → 房间底噪（第 5 步）')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`constructed: one ${SILERO_FRAME_MS} ms frame per update · ${SILERO_FRAME_SAMPLES}/frame`, `构造：每次更新一根 ${SILERO_FRAME_MS} 毫秒帧 · 每帧 ${SILERO_FRAME_SAMPLES}`)}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: speech.go; speech_test.go:94-114; manager.go.', '出处：speech.go；speech_test.go:94-114；manager.go。')}</text>
         {/if}
       {:else if step === 4}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('NO SILERO · FIVE QUIET MINUTES', '没有 SILERO · 安静的五分钟')}</text>
@@ -432,7 +420,7 @@
         {#if !phone}
           <rect x="20" y="82" width="440" height="240" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <line x1="40" y1="250" x2="440" y2="250" stroke="var(--muted)" stroke-dasharray="6 4" />
-          <text x="40" y="268" class="detail">{t(`room floor · lowest ${VOXT_QUIET_FLOOR_PCT * 100}% of ${VOXT_QUIET_FLOOR_WINDOW_SEC} s`, `房间底噪 · ${VOXT_QUIET_FLOOR_WINDOW_SEC} 秒里最低的 ${VOXT_QUIET_FLOOR_PCT * 100}%`)}</text>
+          <text x="40" y="268" class="detail">{t(`room floor = lowest ${VOXT_QUIET_FLOOR_PCT * 100}% of last ${VOXT_QUIET_FLOOR_WINDOW_SEC} s (100 ms levels)`, `房间底噪 = 最近 ${VOXT_QUIET_FLOOR_WINDOW_SEC} 秒（每 100 毫秒一个音量）最低的 ${VOXT_QUIET_FLOOR_PCT * 100}%`)}</text>
           <line x1="40" y1="202" x2="440" y2="202" stroke="var(--accent)" stroke-dasharray="6 4" />
           <text x="440" y="198" text-anchor="end" class="detail accent">{t(`floor + ${VOXT_QUIET_OVER_FLOOR_DB} dB`, `底噪 + ${VOXT_QUIET_OVER_FLOOR_DB} dB`)}</text>
           {#each TRACE_DB.slice(0, visibleIdx + 1) as db, i}
@@ -442,9 +430,9 @@
               data-db={db} data-speech={sim.flags[i] ? '1' : '0'} />
           {/each}
           <line x1={44 + cursorIdx * (368 / TRACE_LAST)} y1="90" x2={44 + cursorIdx * (368 / TRACE_LAST)} y2="254" stroke="var(--fg)" stroke-width="1.5" />
-          <text x="20" y="340" class="label">{t(`quiet so far: ${quietSec.toFixed(1)} s`, `已安静 ${quietSec.toFixed(1)} 秒`)}</text>
-          <text x="20" y="362" class="detail">{t(`speech = ${VOXT_QUIET_OVER_FLOOR_DB} dB over floor for ${VOXT_QUIET_SPEECH_HOLD_MS} ms; gaps ≤ ${VOXT_QUIET_SPEECH_GAP_MS} ms`, `说话 = 高出 ${VOXT_QUIET_OVER_FLOOR_DB} dB、持续 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒；停顿 ≤ ${VOXT_QUIET_SPEECH_GAP_MS} 毫秒`)}</text>
-          <text x="20" y="384" class="mono">{t(`bar ${SAMPLE_MS} ms · first over bar arms · 3 more pass the ${VOXT_QUIET_SPEECH_HOLD_MS} ms hold (4th bar)`, `每根 ${SAMPLE_MS} 毫秒 · 第一根只预备 · 再过 3 根越过 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒（第 4 根）`)}</text>
+          <text x="20" y="340" class="label">{t(`quiet so far: ${quietSec.toFixed(1)} s = ${Math.round(quietSec * 10)} × ${SAMPLE_MS} ms`, `已安静 ${quietSec.toFixed(1)} 秒 = ${Math.round(quietSec * 10)} × ${SAMPLE_MS} 毫秒`)}</text>
+          <text x="20" y="362" class="detail">{t(`meeting quiet: ${VOXT_QUIET_OVER_FLOOR_DB} dB over floor for ${VOXT_QUIET_SPEECH_HOLD_MS} ms; gaps ≤ ${VOXT_QUIET_SPEECH_GAP_MS} ms keep the run`, `会议安静计时：高出底噪 ${VOXT_QUIET_OVER_FLOOR_DB} dB 持续 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒；停顿 ≤ ${VOXT_QUIET_SPEECH_GAP_MS} 毫秒不清零`)}</text>
+          <text x="20" y="384" class="mono">{t(`100 ms/bar · 1st over arms · next 3 add 100 ms · 4th passes ${VOXT_QUIET_SPEECH_HOLD_MS} ms`, `每根 100 毫秒 · 第 1 根越线只预备 · 再 3 根各加 100 毫秒 · 第 4 根过 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒`)}</text>
           {#if jumped}
             <text x="440" y="94" text-anchor="end" class="detail accent">{t('time jump → 5 min later', '时间跳到 5 分钟后')}</text>
           {/if}
@@ -455,20 +443,27 @@
             <rect x="496" y="186" width="120" height="28" rx="7" fill="var(--accent)" />
             <text x="556" y="205" text-anchor="middle" class="cta">{t('Stop recording', '结束记录')}</text>
           {/if}
+          <rect x="480" y="254" width="220" height="68" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="496" y="274" class="label">{t('Detect meetings', '检测会议')}</text>
+          <text x="496" y="292" class="detail">features.meeting.noDetect = false</text>
+          <text x="496" y="308" class="detail">{t('false = on · end card asks only if on', 'false = 开着 · 结束卡开着才会问')}</text>
+          <rect x="636" y="262" width="44" height="20" rx="10" fill="var(--accent)" data-switch="detect-meetings" data-switch-on="1" />
+          <circle cx="670" cy="272" r="7" fill="var(--bg)" />
+          <text x={W / 2} y="512" text-anchor="middle" class="label">{t('Where does the Detect meetings switch live?', '检测会议这个开关住在哪里？')}</text>
           <text x="28" y="408" class="pt">·</text>
           <text x="38" y="408" class="detail">{t(`mic noise alone: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS, sound below the line`, `麦克风自己的底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS，有声音但在线下面`)}</text>
           <text x="28" y="432" class="pt">·</text>
           <text x="38" y="432" class="detail">{t('one spike over the line is not speech; the run that clears it is', '单独一根越过线不算说话；能连续越过的那串才算')}</text>
           <text x="28" y="456" class="pt">·</text>
-          <text x="38" y="456" class="detail">{t(`false detections / 1000 min: ${VOXT_QUIET_FALSE_6DB} at 6 dB, ${VOXT_QUIET_FALSE_8DB} at 8 dB`, `每 1000 分钟误报：6 dB 时 ${VOXT_QUIET_FALSE_6DB}，8 dB 时 ${VOXT_QUIET_FALSE_8DB}`)}</text>
+          <text x="38" y="456" class="detail">{t(`false detections (noise alone called speech) / 1000 min: ${VOXT_QUIET_FALSE_6DB} at 6 dB, ${VOXT_QUIET_FALSE_8DB} at 8 dB`, `误报（只有噪声却算说话）/ 1000 分钟：6 dB 时 ${VOXT_QUIET_FALSE_6DB}，8 dB 时 ${VOXT_QUIET_FALSE_8DB}`)}</text>
           <text x="28" y="480" class="pt">·</text>
-          <text x="38" y="480" class="detail">{t(`${VOXT_QUIET_SIM_RUNS} × 5 min: no false positive; ${VOXT_QUIET_HEARD_DB} dB speech heard in 5 s`, `${VOXT_QUIET_SIM_RUNS} 段 5 分钟无误报；高出 ${VOXT_QUIET_HEARD_DB} dB 的话 5 秒内听到`)}</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`prior ${VOXT_QUIET_FLOOR_WINDOW_SEC} s assumed quiet (0 dB); each bar ${SAMPLE_MS} ms`, `假设前面 ${VOXT_QUIET_FLOOR_WINDOW_SEC} 秒安静（0 dB）；每根 ${SAMPLE_MS} 毫秒`)}</text>
+          <text x="38" y="480" class="detail">{t(`${VOXT_QUIET_SIM_RUNS} simulated 5-min runs: no false positive; ${VOXT_QUIET_HEARD_DB} dB over noise heard in 5 s`, `模拟 ${VOXT_QUIET_SIM_RUNS} 段 5 分钟：无误报；高出噪声 ${VOXT_QUIET_HEARD_DB} dB 的话 5 秒内听到`)}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`stage assumes 30 s prior quiet (0 dB); app uses levels so far · each bar ${SAMPLE_MS} ms`, `舞台假设前面 30 秒安静（0 dB）；应用用已收到的音量 · 每根 ${SAMPLE_MS} 毫秒`)}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: meeting_detect_end.go:16-18; internal/meeting/quiet.go:26-79; behavior.md §9.27.', '出处：meeting_detect_end.go:16-18；internal/meeting/quiet.go:26-79；behavior.md §9.27。')}</text>
         {:else}
           <rect x="10" y="52" width="320" height="164" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <line x1="20" y1="188" x2="320" y2="188" stroke="var(--muted)" stroke-dasharray="6 4" />
-          <text x="20" y="204" class="detail">{t(`room floor · lowest ${VOXT_QUIET_FLOOR_PCT * 100}% of ${VOXT_QUIET_FLOOR_WINDOW_SEC} s`, `房间底噪 · ${VOXT_QUIET_FLOOR_WINDOW_SEC} 秒里最低的 ${VOXT_QUIET_FLOOR_PCT * 100}%`)}</text>
+          <text x="20" y="204" class="detail">{t(`room floor = lowest ${VOXT_QUIET_FLOOR_PCT * 100}% of last ${VOXT_QUIET_FLOOR_WINDOW_SEC} s (100 ms levels)`, `房间底噪 = 最近 ${VOXT_QUIET_FLOOR_WINDOW_SEC} 秒（100 毫秒音量）最低 ${VOXT_QUIET_FLOOR_PCT * 100}%`)}</text>
           <line x1="20" y1="156" x2="320" y2="156" stroke="var(--accent)" stroke-dasharray="6 4" />
           <text x="20" y="124" class="detail accent">{t(`floor + ${VOXT_QUIET_OVER_FLOOR_DB} dB`, `底噪 + ${VOXT_QUIET_OVER_FLOOR_DB} dB`)}</text>
           {#each TRACE_DB.slice(0, visibleIdx + 1) as db, i}
@@ -477,25 +472,30 @@
               fill={db >= VOXT_QUIET_OVER_FLOOR_DB ? 'var(--accent)' : 'var(--muted)'}
               data-db={db} data-speech={sim.flags[i] ? '1' : '0'} />
           {/each}
-          <line x1={22 + cursorIdx * (300 / TRACE_LAST)} y1="132" x2={22 + cursorIdx * (300 / TRACE_LAST)} y2="192" stroke="var(--fg)" stroke-width="1.5" />
-          <text x="20" y="72" class="label">{t(`quiet so far: ${quietSec.toFixed(1)} s`, `已安静 ${quietSec.toFixed(1)} 秒`)}</text>
-          <text x="20" y="88" class="detail">{t(`bar ${SAMPLE_MS} ms · arm + 3 more = ${VOXT_QUIET_SPEECH_HOLD_MS} ms · gaps ≤ ${VOXT_QUIET_SPEECH_GAP_MS} ms`, `每根 ${SAMPLE_MS} 毫秒 · 第 4 根到 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒 · 停顿 ≤ ${VOXT_QUIET_SPEECH_GAP_MS} 毫秒`)}</text>
+          <line x1={22 + cursorIdx * (300 / TRACE_LAST)} y1="140" x2={22 + cursorIdx * (300 / TRACE_LAST)} y2="192" stroke="var(--fg)" stroke-width="1.5" />
+          <rect x="130" y="92" width="190" height="44" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="138" y="108" class="label">{t('Detect meetings · on', '检测会议 · 开')}</text>
+          <rect x="280" y="98" width="32" height="16" rx="8" fill="var(--accent)" data-switch="detect-meetings" data-switch-on="1" />
+          <circle cx="304" cy="106" r="5.5" fill="var(--bg)" />
+          <text x="138" y="126" class="detail">{t('where does this switch live?', '这个开关住在哪里？')}</text>
+          <text x="20" y="72" class="label">{t(`quiet ${quietSec.toFixed(1)} s = ${Math.round(quietSec * 10)} × ${SAMPLE_MS} ms`, `已安静 ${quietSec.toFixed(1)} 秒 = ${Math.round(quietSec * 10)} × ${SAMPLE_MS} 毫秒`)}</text>
+          <text x="20" y="88" class="detail">{t(`${SAMPLE_MS}ms/bar · 1st arms · +3×${SAMPLE_MS} → 4th≥${VOXT_QUIET_SPEECH_HOLD_MS}ms · gaps≤${VOXT_QUIET_SPEECH_GAP_MS}ms`, `${SAMPLE_MS} 毫秒/根 · 第 1 根预备 · 再 3 根 → 第 4 根 ${VOXT_QUIET_SPEECH_HOLD_MS} · 停顿 ≤ ${VOXT_QUIET_SPEECH_GAP_MS}`)}</text>
           {#if jumped}
             <text x="320" y="68" text-anchor="end" class="detail accent">{t('time jump → 5 min later', '时间跳到 5 分钟后')}</text>
           {/if}
           {#if atFiveMin}
-            <rect x="10" y="224" width="320" height="72" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="10" y="224" width="320" height="52" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="22" y="246" class="label">{t('The meeting ended?', '会议结束了？')}</text>
             <text x="22" y="266" class="detail">{t(`${VOXT_QUIET_ASK_SEC / 60} min no speech detected`, `${VOXT_QUIET_ASK_SEC / 60} 分钟没检测到说话`)}</text>
             <rect x="204" y="240" width="114" height="26" rx="7" fill="var(--accent)" />
             <text x="261" y="258" text-anchor="middle" class="cta">{t('Stop recording', '结束记录')}</text>
           {:else}
-            <rect x="10" y="224" width="320" height="72" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+            <rect x="10" y="224" width="320" height="52" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
             <text x="22" y="256" class="detail">{t(`quiet reaches ${VOXT_QUIET_ASK_SEC / 60} min (${VOXT_QUIET_ASK_SEC} s) → card asks`, `安静到 ${VOXT_QUIET_ASK_SEC / 60} 分钟（${VOXT_QUIET_ASK_SEC} 秒）→ 卡片问`)}</text>
           {/if}
-          <text x="20" y="312" class="detail">{t(`false / 1000 min: ${VOXT_QUIET_FALSE_6DB} at 6 dB, ${VOXT_QUIET_FALSE_8DB} at 8 dB · ${VOXT_QUIET_HEARD_DB} dB in 5 s`, `每千分钟误报：6 dB ${VOXT_QUIET_FALSE_6DB}，8 dB ${VOXT_QUIET_FALSE_8DB} · ${VOXT_QUIET_HEARD_DB} dB 5 秒内听到`)}</text>
-          <text x="20" y="326" class="detail">{t(`mic noise ${VOXT_QUIET_NOISE_LOW_DBFS}..${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS · ${VOXT_QUIET_SIM_RUNS} × 5 min: no false`, `麦克风底噪 ${VOXT_QUIET_NOISE_LOW_DBFS}..${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS · ${VOXT_QUIET_SIM_RUNS} 段 5 分钟无误报`)}</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`prior ${VOXT_QUIET_FLOOR_WINDOW_SEC} s quiet (0 dB); ${SAMPLE_MS} ms/bar`, `假设前面 ${VOXT_QUIET_FLOOR_WINDOW_SEC} 秒安静（0 dB）；每根 ${SAMPLE_MS} 毫秒`)}</text>
+          <text x="20" y="292" class="detail">{t(`false/1000 min: ${VOXT_QUIET_FALSE_6DB}@6dB, ${VOXT_QUIET_FALSE_8DB}@8dB · ${VOXT_QUIET_HEARD_DB}dB over noise in 5s`, `每千分钟误报：6 dB ${VOXT_QUIET_FALSE_6DB}，8 dB ${VOXT_QUIET_FALSE_8DB} · 高出噪声 ${VOXT_QUIET_HEARD_DB} dB 5 秒内听到`)}</text>
+          <text x="20" y="306" class="detail">{t(`mic ${VOXT_QUIET_NOISE_LOW_DBFS}..${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS · ${VOXT_QUIET_SIM_RUNS} simulated 5-min: no false`, `麦克风底噪 ${VOXT_QUIET_NOISE_LOW_DBFS}..${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS · 模拟 ${VOXT_QUIET_SIM_RUNS} 段 5 分钟无误报`)}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('assumes 30 s prior quiet; app uses levels so far', '假设前面 30 秒安静；应用用已收到的音量')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: quiet.go:26-79; behavior.md §9.27.', '出处：quiet.go:26-79；behavior.md §9.27。')}</text>
         {/if}
       {/if}
