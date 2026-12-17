@@ -68,12 +68,15 @@
   const cur = $derived(steps[step]);
   const PHASE_COUNTS = [3, 5, 3, 6, 4, 3, 5, 3, 4, 4];
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
     phase = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -170,7 +173,7 @@
       <text x={phone ? 15 : 20} y="20" class="tag strong">one-shot handoff = {t('each source delivers one whole result', '每个来源一次交来整份结果')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">{t('Blue border = whole result arrived · gray dashes = not yet', '蓝框 = 整份结果已到 · 灰虚线 = 还没到')}</text>
       <text x={phone ? 15 : 20} y="68" class="tag">{phone ? t('S#8 · A → thinker:0 · early results wait', 'S#8 · A → thinker:0 · 先到的等待') : t('S#8 · request A → thinker:0 · image only · early results wait', 'S#8 · 请求 A → thinker:0 · 只有图 · 先到的等待')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 76 : 16} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 76 : 16} />
 
       {#if !phone}
         {@const panel = { x: 255, y: 100, w: 210, h: 170 }}
@@ -218,7 +221,7 @@
       <text x={phone ? 134 : 146} y="42" class="tag">{t('new chunk', '新到的小段')}</text>
       <text x={phone ? 15 : 20} y="64" class="tag">thinker → talker_ar · {t('chunk numbers start at 0', 'chunk 编号从 0 开始')}</text>
       <text x={phone ? 15 : 20} y="86" class="tag">{t('opt in = this stage allows early chunks', 'opt in = 这个 stage 允许早到 chunk')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 95 : 16} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 95 : 16} />
 
       {#if !phone}
         {@const accepted = { x: 30, y: 110, w: 310, h: 220 }}
@@ -328,7 +331,7 @@
       <text x={phone ? 31 : 36} y="90" class="tag">{t('item ready', '该项就绪')}</text>
       <rect x={phone ? 137 : 140} y="81" width="10" height="10" rx="2" fill="white" stroke="var(--faint)" stroke-dasharray="3 2" />
       <text x={phone ? 153 : 156} y="90" class="tag">{t('not ready', '未就绪')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 96 : 16} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 96 : 16} />
 
       {#if !phone}
         {@const panel = { x: 140, y: 116, w: 210, h: 188 }}
@@ -405,7 +408,7 @@
       <text x={phone ? 31 : 36} y="90" class="tag">{t('input ready', '输入已到')}</text>
       <rect x={phone ? 137 : 140} y="81" width="10" height="10" rx="2" fill="white" stroke="var(--faint)" stroke-dasharray="3 2" />
       <text x={phone ? 153 : 156} y="90" class="tag">{t('not yet', '还没到')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 96 : 16} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 96 : 16} />
 
       <rect data-feedback="original-panel" x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke={nextReady ? 'var(--accent)' : 'var(--line)'} stroke-width={nextReady ? 2 : 1} style="transition: stroke 300ms" />
       <text x={panel.x + 10} y={panel.y + (phone ? 16 : 24)} class="rowlabel">A · {t('NEXT DECODE', '下一步 DECODE')}</text>
@@ -491,7 +494,7 @@
       <text x={phone ? 31 : 36} y="91" class="tag">{t('ready to decode', '可以 decode')}</text>
       <rect x={phone ? 137 : 150} y="82" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
       <text x={phone ? 153 : 166} y="91" class="tag">{t('waiting for input', '等待输入')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 44 : 16} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 44 : 16} />
 
       <rect data-rejoin="running-panel" x={phone ? 10 : 60} y="110" width={phone ? 280 : 600} height={phone ? 190 : 140} rx="12" fill="var(--bg)" stroke="var(--line)" />
       <text x={phone ? 20 : 72} y="132" class="rowlabel">running batch · {runningCount} {t(runningCount === 1 ? 'row' : 'rows', '行')}</text>
@@ -528,7 +531,7 @@
       <text x={phone ? 31 : 36} y="91" class="tag">{t('waiting A', '等待的 A')}</text>
       <rect data-failure="b-swatch" x={phone ? 137 : 150} y="82" width="10" height="10" rx="2" fill={failed ? 'var(--eos-soft)' : 'var(--accent-soft)'} stroke={failed ? 'var(--eos)' : 'var(--accent)'} />
       <text x={phone ? 153 : 166} y="91" class="tag">{failed ? t('failed B', '失败的 B') : t('decoding B', '正在 decode 的 B')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y="16" />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y="16" />
 
       <rect data-failure="running-panel" x={phone ? 10 : 60} y={phone ? 100 : 110} width={phone ? 280 : 600} height={phone ? 180 : 140} rx="12" fill="var(--bg)" stroke="var(--line)" />
       <text x={phone ? 20 : 72} y={phone ? 122 : 132} class="rowlabel">running batch · {merged ? 2 : 1} {t(merged ? 'rows' : 'row', '行')}</text>
@@ -565,7 +568,7 @@
       <text x={phone ? 166 : 246} y="68" class="tag">close</text>
       <rect x={phone ? 220 : 340} y="58" width="10" height="10" rx="2" fill="white" stroke="var(--faint)" stroke-dasharray="3 2" />
       <text x={phone ? 236 : 356} y="68" class="tag">{t('not yet', '尚未')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       {#each terminalPanels as panel}
         {@const happened = phase >= panel.at}
         <rect data-terminal-panel={panel.key} x={panel.x} y={panel.y} width={phone ? 270 : 210} height={phone ? 150 : 220} rx="10" fill="var(--bg)" stroke={happened ? panel.color : 'var(--line)'} stroke-width={happened ? 2 : 1} style="transition: stroke 300ms" />
@@ -598,7 +601,7 @@
         <rect data-lookup-legend="pending" x={phone ? 205 : 340} y="58" width="10" height="10" rx="2" fill="white" stroke="var(--faint)" stroke-dasharray="3 2" />
         <text x={phone ? 221 : 356} y="68" class="tag">{t('not resolved', '尚未确定')}</text>
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
 
       <rect data-lookup-state x={phone ? 15 : 20} y="85" width={phone ? 270 : 680} height={phone ? 50 : 60} rx="9" fill="var(--panel)" stroke="var(--line)" />
       <text x={phone ? 27 : 32} y={phone ? 104 : 107} class="mono">queues = {'{}'} · {t('no queue for A or X', 'A 和 X 都没有队列')}</text>
@@ -642,7 +645,7 @@
           <text x={phone ? 161 : 206} y="68" class="tag">{t('not written yet', '尚未写入')}</text>
         </g>
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       {#each stateCards as card}
         {@const filled = stateFilled(card.key)}
         <rect data-state-card={card.key} x={card.x} y={card.y} width={phone ? 220 : 200} height={phone ? 130 : 210} rx="10" fill={filled ? 'var(--accent-soft)' : 'white'} stroke={filled ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={filled ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
@@ -676,7 +679,7 @@
           <text x={phone ? 161 : 206} y="68" class="tag">{t('not resolved yet', '尚未还原')}</text>
         </g>
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       {#each emptyStateCards as card}
         {@const filled = stateFilled(card.key)}
         <rect data-empty-state-card={card.key} x={card.x} y={card.y} width={phone ? 220 : 200} height={phone ? 32 : 180} rx="10" fill={filled ? 'var(--accent-soft)' : 'white'} stroke={filled ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={filled ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />

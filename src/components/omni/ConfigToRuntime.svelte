@@ -280,6 +280,7 @@
   });
   const processGuideName = $derived(step <= 10 ? 'FORM' : step <= 16 ? 'FAIL' : 'SHARE');
   const PHASE_COUNTS = [7, 6, 4, 6, 5, 3, 3, 3, 8, 8, 7, 5, 5, 8, 9, 7, 6, 7, 6, 8, 7, MPS_CLEANUP_EVENT_COUNT + 3, 5, 5, 6, MPS_NORMAL_STOP_EVENT_COUNT + 3, 3, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 4, 4, QWEN_THINKER_WAIT_SOURCE_CASE_COUNT, 4, 6, 5, 6, 6, 6, 5, 5];
+  const NO_LOOP_BADGE_STEPS = new Set([6, 7, 8, 33]);
   const mergeOrderPanels = [
     { id: 'file-first', input: MODEL_PATH_RESOLVER_FILE_FIRST, application: MODEL_PATH_RESOLVER_FILE_FIRST_APPLICATION, winner: MODEL_PATH_RESOLVER_FILE_FIRST_WINNER, sortAt: 1, resultAt: 3 },
     { id: 'flag-first', input: MODEL_PATH_RESOLVER_FLAG_FIRST, application: MODEL_PATH_RESOLVER_FLAG_FIRST_APPLICATION, winner: MODEL_PATH_RESOLVER_FLAG_FIRST_WINNER, sortAt: 2, resultAt: 4 },
@@ -340,12 +341,15 @@
   const correctGate = $derived(phase >= 4 ? 3 : phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
   const gateValueOffset = $derived([0, 160, 326][Math.max(0, correctGate - 1)]);
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
     phase = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -721,7 +725,7 @@
     </div>
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(cur.caption, cur.captionZh)} data-scene-label={scene === 37 ? t(`After successful cleanup, started is false and no MPS resources remain held. A second stop call checks if not started, returns immediately, and performs zero teardown or resource-close calls. The cleaned-up state stays unchanged`, `第一次 stop 成功清理后，started 为 false，MPS 资源占用为 0。第二次调用 stop 时，if not started 判断为 true，于是直接返回；这次调用不执行 teardown，也不重复关闭资源，清理后的状态不变`) : scene === 36 ? t(`One live pipeline child reaches MPS retirement. The retirement raises RuntimeError("retire failed"), so the runner logs the error and returns from the helper. The same child still receives terminate. CUDA cleanup is not proved and later cleanup is not drawn`, `一个存活的 pipeline 子进程进入 MPS 退役。退役抛出 RuntimeError("retire failed")，runner 记录日志后从清理函数返回。同一个子进程仍收到 terminate。GPU 清理是否成功尚未证明，后续清理不画`) : scene === 35 ? t(`With weight sharing on, gen@r0 leads wave 1 and enters the persistent ready list. During wave 2, gen@r1 marks the leader dead while still starting. The runner raises gen@r0 exited, cancels the remaining wait, skips registration and keeps started false`, `开启共享权重后，gen@r0 是第 1 批的 leader，就绪后进入持续检查的名单。第 2 批中，gen@r1 仍在启动，同时把 leader 标为退出。runner 报 gen@r0 exited，取消剩余等待，不注册，started 保持 false`) : scene === 33 ? t(`A public normal-stop test cancels stop while shutdown_stages is waiting. Teardown still finishes the wave shutdown, closes MPS, cancels the completion task, stops the coordinator, clears groups and closes the runtime directory. The caller receives CancelledError and zero MPS resources remain held`, `公开正常停止测试在等待 shutdown_stages 时取消 stop。清理仍完成各批关闭，关闭 MPS，取消 completion task，停止 coordinator，清空进程组并关闭运行目录。调用方收到 CancelledError，MPS 资源占用为 0`) : scene === 32 ? t(`Public failed-start tests keep one pipeline child alive. The runner records process start attempts, clears the child's GPU state before terminate, joins and closes channels, cleans parent resources, then closes MPS with the same attempts. A successful close leaves zero MPS resources held. A failed close becomes the attached reason while the original CancelledError stays primary`, `公开失败启动测试保留一个存活的 pipeline 子进程。runner 先记录启动尝试，在 terminate 前清理子进程的 GPU 状态，再等待并关闭通道、清理父资源，最后用同一份启动尝试关闭 MPS。成功关闭后 MPS 资源占用为 0；关闭失败成为附带原因，原 CancelledError 仍是主报错`) : scene === 31 ? t(`The public manager test expects owner-a for process a and owner-b for process b. Snapshot 1 has client 101 mapped to owner-a; snapshot 2 replaces it with client 202 mapped to owner-b. The snapshots do not accumulate. MpsError reports process a missing at the test deadline. Step 17's runner order then raises before registration`, `公开 manager 测试预期进程 a 使用 owner-a，进程 b 使用 owner-b。第 1 份快照把 client 101 映射为 owner-a，第 2 份替换为 client 202 映射的 owner-b，两份不会累加。MpsError 在测试期限报告缺进程 a；按第 17 步的 runner 顺序，随后在注册前报错`) : scene === 28 ? t(`Runner code and public tests show MPS starting and per-process settings before two startup waves. The MPS check follows both ready waves and precedes registration and started = true. The 2 of 2 attached result is an example; no model or GPU runs`, `runner 代码和公开测试展示 MPS 先启动、每个进程拿到设置，再启动两批进程。两批就绪后先做 MPS 检查，再注册并设 started = true。2 / 2 接入是举例，没有运行模型或 GPU`) : scene === 30 ? t(`The Qwen config example writes ${QWEN_UNKNOWN_STAGE_NAME} with gpu_memory_fraction ${QWEN_UNKNOWN_STAGE_FRACTION}. That name is absent from the model class's ${COLOCATED_STAGE_COUNT} stages, so the program raises no stage named before this entry can change settings. Startup is not reached`, `Qwen 配置例写入 ${QWEN_UNKNOWN_STAGE_NAME} 和 gpu_memory_fraction ${QWEN_UNKNOWN_STAGE_FRACTION}。这个名字不在模型类的 ${COLOCATED_STAGE_COUNT} 个 stage 里，所以程序在这项改动生效前报 no stage named，不会继续启动`) : scene === 34 ? t(`Public resolver tests sort different layers before applying patches. Within one CLI layer, an explicit dotted 0.6 beats broadcast 0.3 without conflict. An independent equal-rank disagreement between /models/a and /models/b raises DuplicatePatchError before application. A container env patch applies before its nested OMP_NUM_THREADS patch. No model runs`, `公开解析器测试先按层级排序。同一 CLI 层里，显式点式的 0.6 胜过广播的 0.3，且不冲突。独立的同 rank 分歧 /models/a 与 /models/b 在应用前抛出 DuplicatePatchError。容器 env 补丁先于嵌套的 OMP_NUM_THREADS 应用。不运行模型`) : scene === 26 ? t(`A separate public config test uses ${MODEL_PATH_PUBLIC_CONFIG_CLASS}. The YAML file sets model_path to ${MODEL_PATH_PUBLIC_FILE_VALUE} at layer ${MODEL_PATH_YAML_LAYER}; --model-path ${MODEL_PATH_PUBLIC_FLAG_VALUE} creates a CLI patch at layer ${MODEL_PATH_CLI_LAYER}. The resolver applies YAML first and CLI last, so model_path becomes ${MODEL_PATH_PUBLIC_FLAG_VALUE}. The public diff also lists name: ${MODEL_PATH_PUBLIC_FILE_VALUE} → ${MODEL_PATH_RESOLVED_NAME}, the display name derived from the path. No model runs`, `另一个公开配置测试使用 ${MODEL_PATH_PUBLIC_CONFIG_CLASS}。YAML 文件把 model_path 写成 ${MODEL_PATH_PUBLIC_FILE_VALUE}，位于第 ${MODEL_PATH_YAML_LAYER} 层；--model-path ${MODEL_PATH_PUBLIC_FLAG_VALUE} 生成第 ${MODEL_PATH_CLI_LAYER} 层的 CLI 补丁。解析器先应用 YAML、后应用 CLI，所以 model_path 变成 ${MODEL_PATH_PUBLIC_FLAG_VALUE}。公开差异还列出 name：${MODEL_PATH_PUBLIC_FILE_VALUE} → ${MODEL_PATH_RESOLVED_NAME}，它是由路径生成的显示名。没有运行模型`) : scene === 29 ? t(`Step 11's five remaining children are cleaned by group. Group 0 terminates and joins two children, then closes its channels. Group 1 repeats with three children. Parent cleanup follows both groups`, `第 11 步剩下的五个子进程按组清理。第 0 组先让两个子进程退出并等待，再关闭本组通道。第 1 组用同样顺序清理三个子进程。两组结束后才清理父资源`) : scene === 9 ? t(`A separate failed start raises ${FAILED_START_CLEANUP_ERROR} during cleanup. The runner ignores that second error, clears its saved way to reach the coordinator, closes the runtime directory, and rethrows the original ${FAILED_START_ORIGINAL_ERROR} startup error`, `另一次失败启动在清理时报 ${FAILED_START_CLEANUP_ERROR}。runner 忽略这个清理报错，清空保存的 coordinator 联系方式并关闭运行目录，再把原来的 ${FAILED_START_ORIGINAL_ERROR} 启动报错交给调用方`) : scene === 12 ? t('The public test starts gen@r0 then gen@r1, but shuts down gen@r1 then gen@r0. The follower stops before the leader whose weights it uses', '公开测试先启动 gen@r0、再启动 gen@r1，关闭时先停 gen@r1、再停 gen@r0。follower 先于自己所用权重的 leader 停止') : scene === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : scene === 1 ? t('config_cls selects the model class. Its defaults supply seven stages. One file change updates thinker memory from None (not set) to 0.78; rebuilding preserves next and process', 'config_cls 选择模型类，类的默认设置给出 7 个 stage。一项文件改动把 thinker 显存从 None（未设置）改成 0.78，重建保留 next 和 process') : scene === 2 ? t('The 7 stages run in 6 processes; talker_ar and code2wav share one', '7 个 stage 跑在 6 个进程里，talker_ar 和 code2wav 共用一个') : scene === 3 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : scene === 4 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : scene === 5 ? t('gen@r0 becomes ready, then gen@r1 marks it dead before the runner appends it to the ready list. wait_wave_ready() appends the group, finds the exit, and raises. Its finally block cancels the remaining wait without stopping the second process. Registration is not reached and started stays false', 'gen@r0 先就绪，随后 gen@r1 在 runner 把它加入就绪名单前，先把它标成已退出。wait_wave_ready() 加入这个组，发现退出并报错。finally 取消剩余等待，但不停止第二个进程。不会执行注册，started 保持 false') : scene === 6 ? t('gen@r0 becomes ready, then reports failure while gen@r1 is still starting. any_dead() stays false, but failure_summary() returns gen@r0 failed. wait_wave_ready() raises, cancels the other wait, and skips registration', 'gen@r0 先就绪，随后在 gen@r1 仍启动时报告失败。any_dead() 保持 false，但 failure_summary() 返回 gen@r0 failed。wait_wave_ready() 报错，取消另一个等待，不执行注册') : scene === 7 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : scene === 8 ? t(`A separate failed start has one child alive after join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S}). The runner calls kill(), waits with join(timeout=${FAILED_START_SECOND_JOIN_TIMEOUT_S}), then closes the group's control channels. The second join can return without proving the child exited`, `另一次失败启动中，一个子进程在 join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S}) 后仍存活。runner 调用 kill()，再用 join(timeout=${FAILED_START_SECOND_JOIN_TIMEOUT_S}) 等待，随后关闭这组控制通道。第二次 join 返回也不能证明子进程退出`) : scene === 10 ? t('Weight sharing starts the first process, then the second. Both waves finish before stage registration and started = true', '共享权重先启动第一个进程，再启动第二个。两批都就绪后才注册 stage 并设 started = true') : scene === 11 ? t(`start(timeout=${startupTimeoutText}) passes ${startupTimeoutText} seconds to the leader's wait and the same ${startupTimeoutText} seconds to the follower's wait. The first wait does not reduce the second. These are test arguments, not measured durations`, `start(timeout=${startupTimeoutText}) 把 ${startupTimeoutText} 秒交给 leader 的等待，也把同样的 ${startupTimeoutText} 秒交给 follower 的等待。第一批不会扣减第二批。这些是测试参数，不是实测耗时`) : scene === 13 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : scene === 14 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : scene === 15 ? t(`audio_encoder keeps input_features but _active changes from true to false. Its three hand-offs disappear, leaving ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT}. All ${COLOCATED_STAGE_COUNT} stages and ${COLOCATED_PROCESS_COUNT} processes stay deployed`, `audio_encoder 保留 input_features，但 _active 从 true 变为 false。它的 3 次交接消失，剩 ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 次；${COLOCATED_STAGE_COUNT} 个 stage 和 ${COLOCATED_PROCESS_COUNT} 个进程都不变`) : scene === 16 ? t(`audio_encoder keeps _active = true and input_features, but _skip changes from false to true. Its three hand-offs disappear, leaving ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT}. All ${COLOCATED_STAGE_COUNT} stages and ${COLOCATED_PROCESS_COUNT} processes stay deployed`, `audio_encoder 保持 _active = true 和 input_features，但 _skip 从 false 变为 true。它的 3 次交接消失，剩 ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 次；${COLOCATED_STAGE_COUNT} 个 stage 和 ${COLOCATED_PROCESS_COUNT} 个进程都不变`) : scene === 17 ? t('Four independent public cases select thinker wait lists. Audio input requires preprocessing and audio_encoder. With _active unset, missing audio leaves preprocessing alone; _active = false and _skip = true do too', '四个独立公开例选择 thinker 的等待名单。有音频输入时需要 preprocessing 和 audio_encoder；未设 _active 时，缺音频只留下 preprocessing，_active = false 和 _skip = true 也一样') : scene === 18 ? t('A separate direct encoder call selects the result saved in the request. It skips cache lookup and the model, then saves that result in two result lists', '另起一次直接 encoder 调用，选用请求里保存的结果。它不查缓存、不调用模型，把结果保存到两份结果名单里') : scene === 19 ? t(`The model owns thinker's route to ${INTERNAL_NEXT_VALUE}. YAML next: ${INTERNAL_NEXT_VALUE} names a real field, but gate 1 refuses it as internal. Gates 2 and 3 are not reached, so no patch forms`, `模型持有 thinker 到 ${INTERNAL_NEXT_VALUE} 的路线。YAML 的 next: ${INTERNAL_NEXT_VALUE} 字段存在，第一关却以内部字段为由拒绝。第二、三关不会走到，补丁不会生成`) : scene === 20 ? t('The file gets load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared', '文件先做加载检查，显式 factory kwargs 再检查签名；placement 值只在声明时注入') : scene === 21 ? t(`factory.gpu_id: ${FACTORY_GPU_ID} passes two file checks, but configuration validation refuses the placement-owned name before the worker. Removing that line lets placement inject gpu_id = ${PLACEMENT_GPU_ID} into the declared factory parameter`, `factory.gpu_id: ${FACTORY_GPU_ID} 通过前两关，配置校验却在 worker 前拒绝这个 placement 持有的名字。删掉该行后，placement 向工厂声明的参数注入 gpu_id = ${PLACEMENT_GPU_ID}`) : scene === 22 ? t(`A factory accepting only model_path is refused with gpu = ${MISSING_GPU_ID_TEST_GPU_ID} because placement cannot deliver gpu_id. With gpu = None, argument resolution returns model_path = ${MISSING_GPU_ID_MODEL_PATH} and leaves gpu_id absent`, `只接受 model_path 的工厂在 gpu = ${MISSING_GPU_ID_TEST_GPU_ID} 时被拒，因为 placement 无法交付 gpu_id。gpu = None 时，参数解析返回 model_path = ${MISSING_GPU_ID_MODEL_PATH}，不包含 gpu_id`) : scene === 23 ? t('The author supplies disable_cuda_graph and the file adds mem_fraction_static. Gate 3 accepts the outer server_args_overrides name, then the factory receives both entries in one mapping', '作者提供 disable_cuda_graph，文件加入 mem_fraction_static。第三关接受外层 server_args_overrides 名称，工厂随后在同一映射里收到两项') : scene === 24 ? t(`tp_size: ${TP_SIZE_FLOAT_TEXT} passes field lookup, but gate 2 rejects the file's float type. No coerced value returns, so gate 3 and the factory are not reached`, `tp_size: ${TP_SIZE_FLOAT_TEXT} 通过字段检查，第二关拒绝文件里的 float 类型。没有转换后的值返回，第三关和工厂都不会走到`) : scene === 25 ? t(`factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes the file checks and reaches gate 3. The thinker factory rejects the unknown parameter before _invoke() can call it`, `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 通过文件检查并到达第三关。thinker 工厂在 _invoke() 调用前拒绝这个未声明参数`) : 'The file passes load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared'}>
       {#if scene === 0}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
       <text data-request-r="deployment" x={phone ? 20 : 35} y="30" class="rowlabel">{t(phone ? 'R · review Ch.19 Step 3' : 'R deployment · review first book, Ch.19 Step 3', phone ? 'R · 复习 Ch.19 Step 3' : 'R 的部署 · 复习第 1 本 Ch.19 Step 3')}</text>
       <text x={phone ? 20 : 35} y="50" class="tag">{t(phone ? 'config file = startup list' : 'config file = the program’s startup list', '配置文件 = 程序启动时读的清单')}</text>
       <rect x={phone ? 12 : 25} y="64" width={phone ? 276 : 350} height={phone ? 174 : 200} rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -754,7 +758,7 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
       <text data-request-r="config" x={phone ? 12 : 20} y={phone ? 22 : 24} class="rowlabel">{t(phone ? 'R config · Step 1 file → defaults' : 'R config · same file as Step 1 · class defaults + file changes', phone ? 'R 的配置 · 第 1 步文件 → 默认设置' : 'R 的配置 · 接着第 1 步的同一份文件 · 模型默认设置 + 文件改动')}</text>
       <rect data-resolution-legend="current" x={phone ? 12 : 20} y={phone ? 34 : 36} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 30 : 38} y={phone ? 43 : 45} class="tag">{t('blue = current change', '蓝色 = 本相改动')}</text>
@@ -865,7 +869,7 @@
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'One file change; model loading not drawn.' : 'This picture follows one file change; other file patches and model loading are not drawn.', '只跟踪一项文件改动；其他文件补丁和模型加载不画。')}</text>
       {:else if scene === 30}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'QWEN CONFIG EXAMPLE' : 'QWEN CONFIG EXAMPLE · no model run', phone ? 'Qwen 配置例' : 'Qwen 配置例 · 不运行模型')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'no model run · stages: existing stages only' : 'stages: changes existing stages; it cannot add one', phone ? '不运行模型 · stages: 只能改已有 stage' : 'stages: 只能改已有 stage，不能新增')}</text>
       {#if !phone}
@@ -959,7 +963,7 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 66 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 66 : 16} />
       <text x={phone ? 12 : 20} y={phone ? 20 : 24} class="rowlabel">{t(phone ? `PUBLIC TEST · ${MODEL_PATH_PUBLIC_CONFIG_CLASS}` : `SEPARATE PUBLIC CONFIG TEST · ${MODEL_PATH_PUBLIC_CONFIG_CLASS} · no model run`, phone ? `公开测试 · ${MODEL_PATH_PUBLIC_CONFIG_CLASS}` : `另一个公开配置测试 · ${MODEL_PATH_PUBLIC_CONFIG_CLASS} · 不运行模型`)}</text>
       {#if phone}
         <text x="12" y="40" class="tag">{t('another model’s config class · no model run', '另一个模型的配置类 · 不运行模型')}</text>
@@ -1029,7 +1033,7 @@
         {#if phone}<text x={W / 2} y="652" text-anchor="middle" class="legend strong">{t('Does the winner change?', '结果会变吗？')}</text>{/if}
       {/if}
       {:else if scene === 34}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 12 : 20} y={phone ? 20 : 24} class="rowlabel">{t(phone ? 'PUBLIC RESOLVER TESTS' : 'PUBLIC RESOLVER TESTS · different layers, then one layer', phone ? '公开解析器测试' : '公开解析器测试 · 先看不同层，再看同一层')}</text>
       {#if (phase >= 1 && phase <= 2) || (phase >= 5 && phase <= 6) || ((phase >= 8 && phase <= 9) || (phase >= 11 && phase <= 12))}
         <rect x={phone ? 12 : 20} y={phone ? 32 : 36} width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
@@ -1176,7 +1180,7 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Public precedence tests · no model run.' : 'Public precedence tests read, not run · no model run.', phone ? '公开优先级测试 · 不运行模型' : '公开优先级测试只读未跑 · 不运行模型')}</text>
       {:else if scene >= 38 && scene <= 40}
       {@const slide = resolverSlide}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 12 : 20} y={phone ? 22 : 24} class="rowlabel">{t(slide.titleEn, slide.titleZh)}</text>
       <g data-resolver-slide={scene} transform={`translate(${phone ? 12 : 20} ${phone ? 40 : 50})`}>
         <rect width={phone ? 276 : 332} height="240" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -1207,7 +1211,7 @@
         </marker>
       </defs>
       {#if !phone}
-        <LoopProgress ms={lapMs} {lap} x={640} y={16} />
+        <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={640} y={16} />
         <text data-request-r="processes" x="20" y="26" class="rowlabel">{t('R config · back to Step 2 · review Ch.17 Step 3', 'R 的配置 · 回到第 2 步 · 复习 Ch.17 Step 3')}</text>
         <text x="20" y="55" class="tag strong">{COLOCATED_STAGE_COUNT} {t('stages', '个 stage')}</text>
         <text x="340" y="55" class="tag strong">{formedProcessCount} {t('stage processes', '个 stage 进程')}</text>
@@ -1241,7 +1245,7 @@
         {/each}
         {#if phase >= 7}<text x={W / 2} y="366" text-anchor="middle" class="legend strong">{t(`${singleStageProcessCount} one-stage processes + 1 shared process = ${COLOCATED_PROCESS_COUNT} processes`, `${singleStageProcessCount} 个单 stage 进程 + 1 个共用进程 = ${COLOCATED_PROCESS_COUNT} 个进程`)}</text>{/if}
       {:else}
-        <LoopProgress ms={lapMs} {lap} x={230} y={16} />
+        <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={230} y={16} />
         <text data-request-r="processes" x="16" y="24" class="rowlabel">{t('R config · back to Step 2', 'R 的配置 · 回到第 2 步')}</text>
         <text x="16" y="43" class="tag">{t('Ch.17 Step 3: stages can share a process', 'Ch.17 Step 3：stage 可共用进程')}</text>
         <rect x="12" y="56" width="276" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -1279,7 +1283,7 @@
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`This counts only the ${COLOCATED_PROCESS_COUNT} stage processes above.`, `这里只数上面 ${COLOCATED_PROCESS_COUNT} 个 stage 进程。`)}</text>
       {:else if scene === 3}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <text data-request-r="devices" x={phone ? 16 : 20} y="26" class="rowlabel">{t(phone ? 'R · Step 9 · devices' : `R · same ${COLOCATED_PROCESS_COUNT} processes as Step 9 · device = GPU or CPU`, phone ? `R · 第 9 步 · 设备` : `R · 第 9 步的 ${COLOCATED_PROCESS_COUNT} 个进程 · 设备 = GPU 或 CPU`)}</text>
       <rect x={phone ? 12 : 20} y={phone ? 48 : 52} width={phone ? 276 : 420} height={phone ? 282 : 278} rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
       <text x={phone ? 24 : 36} y={phone ? 72 : 78} class="rowlabel">GPU 0 · {t('one card', '同一张卡')}</text>
@@ -1308,7 +1312,7 @@
       {#if phase >= 7}<text x={W / 2} y={phone ? 532 : 360} text-anchor="middle" class="legend strong">{COLOCATED_GPU_PROCESS_COUNT} + {COLOCATED_CPU_PROCESS_COUNT} = {COLOCATED_PROCESS_COUNT} {t('processes', '个进程')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'One box = one process; shared counts once.' : 'One box is one process; the shared process still counts once.', '一框一个进程；共用进程仍只算一次。')}</text>
       {:else if scene === 4}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <text data-request-r="startup" x={phone ? 16 : 20} y="26" class="rowlabel">{t(phone ? 'R · Step 10 placed 6 processes' : 'R · Step 10 placed 6 processes · startup comes next', phone ? 'R · 第 10 步摆好 6 个进程' : 'R · 第 10 步摆好 6 个进程 · 接下来启动')}</text>
       {#if phone}
         <text x="16" y="44" class="tag">{t('wave = processes spawned together', 'wave = 一起启动的进程')}</text>
@@ -1370,7 +1374,7 @@
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Two separate starts · code order, not a local model launch.', '两次独立启动 · 展示代码顺序，不是本机模型运行。')}</text>
       {:else if scene === 5 || scene === 6}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{reportedFailure ? t(phone ? 'reported_failure = true' : 'Public test branch · reported_failure = true', phone ? 'reported_failure = true' : '公开测试分支 · reported_failure = true') : t(phone ? 'New example · two test processes' : 'New constructed example · two test processes in one startup wave', phone ? '新构造的示例 · 两个测试进程' : '新构造的示例 · 两个测试进程在同一个启动批次')}</text>
       {#if phone}
         <text x="16" y="42" class="tag">{t('ready list = groups the runner added', '就绪名单 = runner 加入的进程组')}</text>
@@ -1415,7 +1419,7 @@
       </g>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{reportedFailure ? t('Public test branch · no exit is reported; cleanup omitted.', '公开测试分支 · 没有进程退出报告，不画清理。') : t('Public code test · no model launch; cleanup omitted.', '根据公开代码测试构造的示例 · 不启动模型，不画清理。')}</text>
       {:else if scene === 7}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 16 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 16 : 16} />
       {#if phone}
         <text x="16" y="24" class="rowlabel">{t("Step 11's failed start", '第 11 步的失败启动')}</text>
         <text x="16" y="42" class="tag">{t('thinker is already dead', 'thinker 已经退出')}</text>
@@ -1475,7 +1479,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Rows group work by type; all five exit; calls return.' : 'Rows group work by resource type; all five children exit and every call returns.', '按资源类型分相；五个子进程都退出，调用都返回。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: the same cleanup, one group at a time.', '下一步：同一次清理，按组展开。')}</text>
       {:else if scene === 29}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 22 : 26} class="rowlabel">{t(phone ? "STEP 14'S FAILED START" : "STEP 14'S FAILED START · SAME FIVE CHILDREN", phone ? '第 14 步 · 五个子进程' : '第 14 步的失败启动 · 同样五个子进程')}</text>
       <text x={phone ? 16 : 20} y={phone ? 42 : 46} class="tag">{t(`join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S}) = wait up to ${FAILED_START_FIRST_JOIN_TIMEOUT_S} s for each child`, `join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S}) = 每个子进程最多等 ${FAILED_START_FIRST_JOIN_TIMEOUT_S} 秒`)}</text>
       <text x={phone ? 16 : 20} y={phone ? 60 : 64} class="tag">{t('one group = its children + message channels', '一组 = 本组子进程 + 传消息的通道')}</text>
@@ -1511,7 +1515,7 @@
       </g>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed 2 + 3 · five exits · no model run.' : 'Constructed 2 + 3 partition · source cleanup order · no model run.', phone ? '构造 2 + 3 分组 · 五个退出 · 不运行模型。' : '2 + 3 分组是构造 · 清理顺序来自源码 · 不运行模型。')}</text>
       {:else if scene === 8}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'NEW RUN · one live child' : 'NEW RUN · one group, one live child', phone ? '新例 · 一个存活子进程' : '另一次失败启动 · 一组一个存活子进程')}</text>
       {#if phone}
         <text x="16" y="42" class="tag">{t('terminate() = ask the child to exit', 'terminate() = 让子进程退出')}</text>
@@ -1546,7 +1550,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? `${FAILED_START_FIRST_JOIN_TIMEOUT_S} and ${FAILED_START_SECOND_JOIN_TIMEOUT_S} are wait limits, not measured times.` : `Source-derived branch; ${FAILED_START_FIRST_JOIN_TIMEOUT_S} and ${FAILED_START_SECOND_JOIN_TIMEOUT_S} are timeout arguments, not measured durations.`, `${FAILED_START_FIRST_JOIN_TIMEOUT_S} 和 ${FAILED_START_SECOND_JOIN_TIMEOUT_S} 是等待上限，不是实测耗时。`)}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: a cleanup call fails after startup fails.', '下一步：启动失败后，一个清理调用也失败。')}</text>
       {:else if scene === 9}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'NEW FAILED START' : 'NEW FAILED START · coordinator.stop() also fails', phone ? '新的失败启动 · 停止也失败' : '另一次失败启动 · coordinator.stop() 也失败')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('cleanup error = a second error while returning resources', '清理报错 = 归还资源时出现的第二个报错')}</text>
       <text x={phone ? 16 : 20} y={phone ? 62 : 64} class="tag">{t('original error = why startup failed · start() keeps it', '原启动报错 = 启动失败的原因 · start() 保留它')}</text>
@@ -1593,7 +1597,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Source-derived · no test · close() returns here.' : 'Source-derived branch · no public test or model run; directory close returns here.', '按源码构造 · 没有公开测试或模型运行 · 本例目录关闭正常返回。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: a shared-weight start uses two waves.', '下一步：共享权重的启动分两批。')}</text>
       {:else if scene === 10}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <text x={phone ? 16 : 20} y="26" class="rowlabel">{t(phone ? 'One GPU · two waves' : 'Constructed · one GPU · two processes share weights', '同一块 GPU · 两批启动')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('weight sharing = processes use the same model weights', '共享权重 = 多个进程使用同一份模型权重')}</text>
       {#if phone}
@@ -1638,7 +1642,7 @@
       </g>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed example · code order, not a model launch.', '构造例 · 展示代码顺序，不是本机模型运行。')}</text>
       {:else if scene === 35}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <text x={phone ? 16 : 20} y={phone ? 20 : 26} class="rowlabel">{t(phone ? 'weight_share = on · test' : 'PUBLIC TEST · weight_share = on · reported_failure = false', phone ? '公开测试 · weight_share = on' : '公开测试 · weight_share = on · reported_failure = false')}</text>
       {#if phone}
         <text x="16" y="34" class="tag">reported_failure = false</text>
@@ -1692,7 +1696,7 @@
       </g>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Test: error; rest: source · no model; cleanup omitted.' : 'Public test · error asserted; intermediate states from source · no model run; cleanup omitted.', phone ? '报错来自测试 · 其余来自源码 · 不运行模型，不画清理。' : '公开测试断言报错 · 中间状态来自源码 · 不运行模型，不画清理。')}</text>
       {:else if scene === 36}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 12 : 20} y={phone ? 20 : 26} class="rowlabel">{t(phone ? 'RETIREMENT FAILURE' : 'SOURCE-DERIVED · retirement failure in a failed start', phone ? '退役失败' : '按源码构造 · 失败启动中的退役失败')}</text>
       <text x={phone ? 12 : 20} y={phone ? 40 : 48} class="tag">{t("retire = try to clear the child's GPU state", '退役 = 尝试清理子进程的 GPU 状态')}</text>
       <text x={phone ? 12 : 20} y={phone ? 56 : 66} class="tag">{t('return = end this helper, not the whole runner', '返回 = 只结束这个清理函数，不是整个 runner')}</text>
@@ -1716,7 +1720,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Source-derived · no matching public test.' : 'Source-derived failure branch · no specific public test is claimed.', phone ? '按源码构造 · 没有对应的公开测试。' : '按源码构造的失败分支 · 不声称有对应的公开测试。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'No model run · next: each wave’s timeout.' : 'No model or GPU run · next: each wave’s start timeout.', phone ? '没有运行模型 · 下一步：每批 timeout。' : '没有运行模型或 GPU · 下一步：每批的启动 timeout。')}</text>
       {:else if scene === 33}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 12 : 20} y={phone ? 22 : 26} class="rowlabel">{t(phone ? 'PUBLIC TEST · normal stop' : 'PUBLIC TEST · normal stop with a second interrupt', phone ? '公开测试 · 正常停止' : '公开测试 · 正常停止时再次中断')}</text>
       <text x={phone ? 10 : 10} y={phone ? 43 : 48} class="pt">·</text>
       <text x={phone ? 22 : 28} y={phone ? 43 : 48} class="tag">{t(phone ? 'second interrupt = cancel during stop' : 'second interrupt = another cancel while stop is running', phone ? '再次中断 = stop 运行时取消' : '再次中断 = stop 正在运行时又收到取消')}</text>
@@ -1752,7 +1756,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Public test · cancel during shutdown_stages.' : 'Public test · stop is cancelled while shutdown_stages is waiting.', phone ? '公开测试 · 等待 shutdown_stages 时取消。' : '公开测试 · 等待 shutdown_stages 时取消 stop。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'No model run · next: another stop.' : 'No model or GPU run · next: another stop() after cleanup.', phone ? '没有运行模型 · 下一步：再次 stop。' : '没有运行模型或 GPU · 下一步：清理后再次 stop。')}</text>
       {:else if scene === 37}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 12 : 20} y={phone ? 18 : 26} class="rowlabel">{t(phone ? 'AFTER SUCCESSFUL CLEANUP' : 'SOURCE-DERIVED · a second call after successful cleanup', phone ? '成功清理之后' : '按源码构造 · 成功清理后再次调用')}</text>
       <text x={phone ? 12 : 20} y={phone ? 34 : 48} class="tag">{t('second stop = call stop() again after cleanup', '再次停止 = 清理完成后又调用一次 stop()')}</text>
       <g data-repeat-stop-initial="cleaned">
@@ -1788,7 +1792,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Source guard · no matching public test.' : 'Source-derived guard after successful cleanup · no specific public test is claimed.', phone ? '源码里的判断 · 没有对应的公开测试。' : '成功清理后的源码判断 · 不声称有对应的公开测试。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'No model run · next: request route.' : 'No model or GPU run · next: the request route.', phone ? '没有运行模型 · 下一步：请求路线。' : '没有运行模型或 GPU · 下一步：请求路线。')}</text>
       {:else if scene === 32}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 12 : 20} y={phone ? 22 : 26} class="rowlabel">{t(phone ? 'PUBLIC MPS TESTS' : 'PUBLIC MPS TESTS · failed start with one live child', phone ? '公开 MPS 测试 · 失败启动' : '公开 MPS 测试 · 一个存活子进程的失败启动')}</text>
       <text x={phone ? 12 : 20} y={phone ? 42 : 48} class="tag">{t('retire = clear the child’s GPU state before terminate', '退役 = 在 terminate 前清理子进程的 GPU 状态')}</text>
       <text x={phone ? 12 : 20} y={phone ? 62 : 66} class="tag">{t('attempts = processes the runner tried to start', '启动尝试 = runner 试过启动的进程')}</text>
@@ -1825,7 +1829,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Public tests · success and failed close are separate runs.' : 'Public tests · successful and failed closes are separate runs with the same base fixture.', phone ? '公开测试 · 成功与关闭失败是不同运行。' : '公开测试 · 成功和关闭失败使用同一基础 fixture，但属于不同运行。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'No model run · next: retirement fails.' : 'No model or GPU run · next: a failed retirement.', phone ? '没有运行模型 · 下一步：退役失败。' : '没有运行模型或 GPU · 下一步：退役失败。')}</text>
       {:else if scene === 31}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 12 : 20} y={phone ? 22 : 26} class="rowlabel">{t(phone ? 'PUBLIC MPS TEST' : 'PUBLIC TEST · manager = the program checking MPS', phone ? '公开 MPS 测试' : '公开测试 · manager = 检查 MPS 的程序')}</text>
       <text x={phone ? 12 : 20} y={phone ? 42 : 48} class="tag">{phone ? t(`manager = MPS checker · ${MPS_VERIFY_TEST_TIMEOUT_S} s deadline`, `manager = 检查 MPS 的程序 · ${MPS_VERIFY_TEST_TIMEOUT_S} 秒`) : t(`test deadline = ${MPS_VERIFY_TEST_TIMEOUT_S} s`, `测试期限 = ${MPS_VERIFY_TEST_TIMEOUT_S} 秒`)}</text>
       {#if phone}
@@ -1888,7 +1892,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Public test · snapshots never accumulate.' : 'Public test · snapshots do not accumulate; 0.02 s is the test deadline.', phone ? '公开测试 · 快照不累加。' : '公开测试 · 快照不累加，0.02 秒是测试期限。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? '0.02 s deadline · next: MPS cleanup.' : 'No model or GPU run · next: failed-start MPS cleanup.', phone ? '0.02 秒期限 · 下一步：MPS 清理。' : '没有运行模型或 GPU · 下一步：失败启动的 MPS 清理。')}</text>
       {:else if scene === 28}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'PUBLIC TESTS · mps=on' : 'RUNNER CODE + PUBLIC TESTS · mps=on', phone ? '公开测试 · mps=on' : 'runner 代码 + 公开测试 · mps=on')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 48} class="tag">{t("MPS = NVIDIA's shared-GPU service", 'MPS = NVIDIA 的共享 GPU 服务')}</text>
       <text x={phone ? 16 : 20} y={phone ? 62 : 66} class="tag">{t('MPS check = both processes are present', 'MPS 检查 = 两个进程都在')}</text>
@@ -1950,7 +1954,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Runner + public tests · no real GPU.' : 'Runner code + public tests · 2 / 2 is an example.', phone ? 'runner + 公开测试 · 没有真实 GPU。' : 'runner 代码 + 公开测试 · 2 / 2 是举例。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? '2 / 2 is an example · next: real snapshots.' : 'No model or GPU run · next: the real current snapshots.', phone ? '2 / 2 是举例 · 下一步：真实快照。' : '没有运行模型或 GPU · 下一步：真实的当前快照。')}</text>
       {:else if scene === 11}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Step 18 layout · public test' : 'Same two-wave layout as Step 18 · public test', phone ? '第 18 步布局 · 公开测试' : '沿用第 18 步的两批布局 · 公开测试')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'timeout = no-progress wait limit' : "timeout = each starting process's no-progress wait limit", phone ? 'timeout = 无进展等待上限' : 'timeout = 每个启动中进程的无进展等待上限')}</text>
       {#if phone}<text x="16" y="62" class="tag">{t('for each starting process', '每个启动中的进程各自计算')}</text>{/if}
@@ -1982,7 +1986,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Public test · arguments, not measured time.' : 'Public code test · timeout arguments, not measured durations.', '公开代码测试 · timeout 参数，不是实测耗时。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'No model launch · next: reverse shutdown.' : 'No model launch · next: reverse the shutdown waves.', '没有运行模型 · 下一步：反序关闭两批。')}</text>
       {:else if scene === 12}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Public shutdown test' : 'Same public fixture · startup order is reversed for shutdown', phone ? '公开关闭测试' : '同一组公开测试数据 · 关闭顺序与启动相反')}</text>
       {#if phone}
         <text x="16" y="44" class="tag">{t('coordinator = sends stop calls', 'coordinator = 发送关闭调用')}</text>
@@ -2030,7 +2034,7 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
       <text data-request-r="route" x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t(phone ? 'R · Step 11 started = true' : 'Request R · Step 11 started = true · image + audio in; text + sound out', phone ? 'R · 第 11 步 started = true' : '请求 R · 第 11 步成功启动 · 图像和音频输入，文本和声音输出')}</text>
       {#if phone}
         <text x={W / 2} y="40" text-anchor="middle" class="tag">{t('image + audio → text + speech · arrow = hand-off', '图像 + 音频 → 文本 + 语音 · 箭头 = 交接')}</text>
@@ -2078,7 +2082,7 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
       <text data-request-variants="R-A R-B" x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t('R-A / R-B = independent variants of R', 'R-A／R-B = R 的独立变化例')}</text>
       {#if phone}
         <text data-request-variant={phase === 0 ? 'R' : phase === 1 ? 'R-A' : 'R-B'} x={W / 2} y="40" text-anchor="middle" class="tag">{phase === 0 ? t('R · image + audio', 'R · 图像 + 音频') : phase === 1 ? t('R-A · no image', 'R-A · 没有图像') : t('R-B · no image or audio', 'R-B · 没有图像或音频')}</text>
@@ -2128,7 +2132,7 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
       <text data-request-variant="R-C" x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t(phone ? 'R-C · independent variant of R' : 'R-C = independent variant of R · only the audio marker changes', phone ? 'R-C = R 的独立变化例' : 'R-C = R 的独立变化例 · 只改音频标记')}</text>
       {#if phone}
         <text x={W / 2} y="40" text-anchor="middle" class="tag">{t('_active = false · do not use this branch', '_active = false · 不用这个分支')}</text>
@@ -2184,7 +2188,7 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
       <text data-request-variant="R-D" x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t(phone ? 'R-D · Step 28 route · only _skip changes' : 'R-D = independent variant of R · Step 28 route · only _skip changes', phone ? 'R-D · 第 28 步路线 · 只改 _skip' : 'R-D = R 的独立变化例 · 第 28 步路线 · 只改 _skip 标记')}</text>
       {#if phone}
         <text x={W / 2} y="40" text-anchor="middle" class="tag">{t('_skip = true · stop the audio-to-number encoder', '_skip = true · 停止把声音变成数字的 encoder')}</text>
@@ -2237,7 +2241,7 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 200 : 640} y={phone ? 506 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 200 : 640} y={phone ? 506 : 16} />
       <text x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t(phone ? '4 independent cases · not R · wait list' : 'Four independent public cases · not R · thinker’s wait list', phone ? '4 个独立公开例 · 不是 R · 等待名单' : '四个独立公开例 · 不是 R · thinker 的等待名单')}</text>
       {#if phone}
         <text x={W / 2} y="44" text-anchor="middle" class="tag">{t('wait list = results thinker needs', '等待名单 = thinker 需要的结果')}</text>
@@ -2293,7 +2297,7 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--accent)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 82 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 82 : 16} />
       <text x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t(phone ? 'DIRECT CALL · not R · public input' : 'SEPARATE DIRECT CALL · not R · public _skip input', phone ? '直接调用 · 不是 R · 公开输入' : '另起一次直接调用 · 不是 R · 公开 _skip 输入')}</text>
       <text x={W / 2} y="46" text-anchor="middle" class="tag">{t('_result = an answer saved in the request', '_result = 请求里保存的一份结果')}</text>
       <text x={W / 2} y="66" text-anchor="middle" class="tag">{t(phone ? 'this function only · not Step 31’s route' : 'direct call = run this function, not Step 31’s pruned route', phone ? '只调用这个函数 · 不走第 31 步路线' : '直接调用 = 运行这个函数，不走第 31 步裁剪后的路线')}</text>
@@ -2352,7 +2356,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Public input · source-derived direct call.' : 'Public input; direct execution follows source, not that route test.', phone ? '公开输入 · 直接调用按源码推演' : '输入来自公开测试；直接执行按源码推演，不是那个路线测试。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Step 31’s route is separate · no model run.' : 'Step 31’s pruned route is separate; no model run here.', phone ? '第 31 步路线是另一回事 · 没有运行模型' : '第 31 步裁剪后的路线是另一回事；这里没有运行模型。')}</text>
       {:else if scene === 19}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Gate 1 · owner check' : 'Gate 1 also checks who owns the field', phone ? '第一关 · 归谁管' : '第一关还检查字段归谁管')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'next = request destination · model-owned' : 'next = where a request goes next · the model owns this route', phone ? 'next = 请求去向 · 模型持有' : 'next = 请求接下来去哪里 · 路线由模型持有')}</text>
       <rect data-internal-next="route" x={phone ? 12 : 16} y={phone ? 56 : 62} width={phone ? 276 : 196} height={phone ? 112 : 148} rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -2466,7 +2470,7 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--accent)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t('File checks + a factory-kwarg check', '文件检查 + factory-kwarg 检查')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'factory = builds a stage' : 'one correct line · one with a wrong name · factory = the function that builds a stage', phone ? 'factory = 搭 stage 的函数' : '一行写对 · 一行写错名字 · factory = 搭建一个 stage 的函数')}</text>
       <rect x={phone ? 12 : 16} y={phone ? 56 : 62} width={phone ? 276 : 196} height={phone ? 112 : 148} rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -2547,7 +2551,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Optional placement defaults use the signature.' : 'An explicit factory kwarg the factory does not declare is refused; optional placement defaults are injected only when declared.', phone ? 'placement 可选默认值按签名处理' : '显式 factory kwarg 若未声明会被拒绝；placement 可选默认值只在声明时注入。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Checks run at load and before each stage starts.' : 'Checks run when the file loads and again before each stage starts.', '读文件时检查一遍，每个 stage 启动前再查一遍。')}</text>
       {:else if scene === 21}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Who owns gpu_id?' : 'Placement owns the GPU number', phone ? 'gpu_id 归谁管？' : 'GPU 编号由 placement 持有')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'placement = picks the GPU · factory.* = factory values' : 'placement = chooses each stage’s GPU · factory.* = values for the stage factory', phone ? 'placement = 选 GPU · factory.* = 给工厂的值' : 'placement = 给每个 stage 选 GPU · factory.* = 交给 stage 工厂的值')}</text>
       {#if !phone}
@@ -2655,7 +2659,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Other reserved names: see the deep dive.' : 'Only gpu_id is drawn; two other placement-owned names stay in the deep dive.', '图上只画 gpu_id；另外两个 placement 保留名写在深入讲解。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Positive control is source-derived; no launch.' : 'Public refusal test + source-derived positive control; no model launch.', '公开拒绝测试 + 源码推演的通过对照；没有启动模型。')}</text>
       {:else if scene === 22}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'One signature, two placements' : 'GPU placement needs a gpu_id destination', phone ? '一个签名，两种摆放' : 'GPU placement 需要接收 gpu_id 的参数')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('The factory declares model_path, not gpu_id', '工厂声明了 model_path，没有 gpu_id')}</text>
       {#if !phone}
@@ -2740,7 +2744,7 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--accent)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Two sources, one engine bag' : 'Code and file feed one factory argument', phone ? '两个来源，一包引擎设置' : '程序和文件进入同一个工厂参数')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">server_args_overrides = {t('one bag of engine settings', '一包引擎设置')}</text>
       {#if !phone}
@@ -2842,7 +2846,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Mappings merge by key; this example has no duplicate key.', '映射按设置名合并；本例没有重名设置。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed from the public unit test; no model launch.', '取自公开单元测试的构造例，没有启动模型。')}</text>
       {:else if scene === 24}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Gate 2 · value type' : "Gate 2 checks the file's value type", phone ? '第二关 · 值类型' : '第二关检查文件里的值类型')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('int = whole numbers · float = decimals · bool = true/false', 'int = 整数 · float = 小数 · bool = 真／假')}</text>
       <rect x={phone ? 12 : 16} y={phone ? 56 : 62} width={phone ? 276 : 196} height="112" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -2914,7 +2918,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Integer 32 passes gate 2 only; later validation still applies.', '整数 32 只通过第二关；后续校验仍会执行。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Bool is refused on this int field; bool-enabled fields differ.', '这个 int 字段拒绝 bool；允许 bool 的字段另算。')}</text>
       {:else if scene === 25}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t('One set key reaches gate 3', '同一个设置键走到第三关')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('factory.* = values meant for the stage factory', 'factory.* = 准备交给 stage 工厂的值')}</text>
       <rect x={phone ? 12 : 16} y={phone ? 56 : 62} width={phone ? 276 : 196} height={phone ? 112 : 148} rx="10" fill="var(--bg)" stroke="var(--line)" />

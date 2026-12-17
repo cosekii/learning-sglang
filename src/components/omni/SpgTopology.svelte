@@ -87,12 +87,15 @@
   const cur = $derived(steps[step]);
   const PHASE_COUNTS = [6, 5, 5, 6, 6, 5, 5, 5, 5];
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
     phase = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -166,7 +169,7 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 7 ? t('Two one-process copies use replica_devices [0, 0]. The list becomes r0 [0] and r1 [0], so both groups pass and s@r0 and s@r1 use GPU 0. Step 7 instead repeated GPU 0 inside one TP pair', '两个单进程副本使用 replica_devices [0, 0]。列表分成 r0 [0] 和 r1 [0]，两组都通过，s@r0 和 s@r1 都用 GPU 0。第 7 步则是在同一个 TP 组里重复 GPU 0') : step === 0 ? 'First separate the speech stages: seven total processes and GPU ids 0 and 1, then add one copy of each: nine total processes and GPU ids 0, 1, and 2' : step === 1 ? t('One logical tail process becomes tail@r0 and tail@r1. Each replica keeps decode and postprocess with the same index and logical route, giving four stage copies', '一个 tail 逻辑进程变成 tail@r0 和 tail@r1。每份保留相同编号的 decode 和 postprocess，逻辑路线不变，共有四个 stage 副本') : step === 2 ? t(cur.caption, cur.captionZh) : step === 3 ? t(`One constructed stage splits four weights across two TP ranks on two GPUs. Local results ${TP_ROW_EXAMPLE_PARTITIONS[0].partial} and ${TP_ROW_EXAMPLE_PARTITIONS[1].partial} are summed by all-reduce, so both ranks produce ${TP_ROW_EXAMPLE_TOTAL}, matching one process`, `一个构造 stage 把四个权重分给两张 GPU 上的两个 TP rank。SUM all-reduce 把局部结果 ${TP_ROW_EXAMPLE_PARTITIONS[0].partial} 和 ${TP_ROW_EXAMPLE_PARTITIONS[1].partial} 相加，两个 rank 都得到 ${TP_ROW_EXAMPLE_TOTAL}，与一个进程相同`) : step === 4 ? t(`Two processes share input [${TP_COLUMN_EXAMPLE_INPUT.join(', ')}] but compute different answers ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' and ')}. all-gather gives both the full output [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}], matching one process`, `两个进程共用输入 [${TP_COLUMN_EXAMPLE_INPUT.join(', ')}]，分别算出 ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' 和 ')}。all-gather 让两边都得到完整答案 [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]，与一个进程相同`) : step === 5 ? t(`The same two TP processes compute ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' and ')}. gather_output = true gives both [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]; false returns only [${TP_COLUMN_EXAMPLE_OUTPUTS[0]}] on process 0 and [${TP_COLUMN_EXAMPLE_OUTPUTS[1]}] on process 1`, `同样的两个 TP 进程分别算出 ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' 和 ')}。gather_output = true 让两边都得到 [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]；false 时进程 0 只返回 [${TP_COLUMN_EXAMPLE_OUTPUTS[0]}]，进程 1 只返回 [${TP_COLUMN_EXAMPLE_OUTPUTS[1]}]`) : step === 6 ? t('Two TP replicas split four GPU ids into [0, 1] and [2, 3]. A separate configuration repeats 0 inside replica 0 and is rejected before worker startup', '两个 TP 副本把四个 GPU 编号分成 [0, 1] 和 [2, 3]。另一个配置在副本 0 里重复写 0，在 worker 启动前被拒绝') : t('tp_size two forms leader rank 0 and follower rank 1 on two GPUs; only rank 0 accepts request A and sends results to other stages, while an internal work queue passes work to rank 1', 'tp_size 为 2 时，rank 0 是 leader，rank 1 是 follower；只有 rank 0 接收请求 A 并发结果给其他 stage，内部工作队列把活交给 rank 1')}>
       {#if step === 0}
       <text x={phone ? 15 : 30} y={phone ? 18 : 22} class="tag strong">copy = {t(phone ? 'one more stage process' : 'one more process for the same stage', '同一个 stage 多一个进程')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 0 : 10} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 0 : 10} />
       <text x={phone ? 15 : 30} y={phone ? 39 : 43} class="tag">{t('Two configs assign GPU positions; → marks a move.', '两种配置指定 GPU 位置；→ 表示换卡。')}</text>
       <rect x={phone ? 15 : 400} y="51" width="11" height="11" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 32 : 418} y="61" class="tag">{t('unchanged', '不变')}</text>
@@ -241,7 +244,7 @@
           <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--muted)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 8 : 10} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 8 : 10} />
       <text x={phone ? 15 : 30} y="22" class="tag strong">replica = {t(phone ? 'a whole-process copy' : 'a copy of the whole process, not one stage alone', '整个进程的副本')}</text>
       <text x={phone ? 15 : 30} y="44" class="tag">{t(phone ? 'logical = plan before copies · NEW TEST' : 'logical = the plan before copies · NEW CPU UNIT TEST', 'logical = 复制前的计划 · 新的 CPU 单测')}</text>
       <rect x={phone ? 15 : 30} y="56" width="11" height="11" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
@@ -293,7 +296,7 @@
           <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--muted)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 0 : 10} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 0 : 10} />
       <rect x={phone ? 15 : 30} y="12" width="11" height="11" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
       <text x={phone ? 32 : 48} y="22" class="tag strong">{t('process boundary', '进程边界')}</text>
       <rect x={phone ? 150 : 255} y="12" width="11" height="11" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -367,7 +370,7 @@
           <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--muted)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 200 : 640} y="10" />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 200 : 640} y="10" />
       <text x={phone ? 15 : 30} y="22" class="tag strong">TP rank = {t('one process sharing one stage’s work', '分担同一 stage 的一个进程')}</text>
       <text x={phone ? 15 : 30} y="44" class="tag">weight = {t('learned number', '模型学好的数字')} · {phone ? t(`${TP_ROW_EXAMPLE_WEIGHTS.length} weights → ${TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS} + ${TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS}`, `${TP_ROW_EXAMPLE_WEIGHTS.length} 个权重 → ${TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS} + ${TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS}`) : t(`split ${TP_ROW_EXAMPLE_WEIGHTS.length} weights as ${TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS} + ${TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS} on ${TP_EXAMPLE_GPU_COUNT} GPUs`, `${TP_ROW_EXAMPLE_WEIGHTS.length} 个权重分到 ${TP_EXAMPLE_GPU_COUNT} 张 GPU，各 ${TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS} 个`)}</text>
       <text x={phone ? 15 : 30} y="66" class="tag">SUM all-reduce = {t(phone ? 'add answer parts; both get the total' : 'add the answer parts; every rank gets the total', '把部分答案相加；每个 rank 都得到总和')}</text>
@@ -442,7 +445,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'One replica · constructed · split input' : 'One replica · constructed example · input starts split', '一个副本 · 构造例 · 输入已分好')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: what if each process computes a different answer?', '下一步：每个进程各算一个答案会怎样？')}</text>
       {:else if step === 4}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 200 : 640} y="10" />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 200 : 640} y="10" />
       <text x={phone ? 15 : 30} y="22" class="tag strong">{t('one layer = multiply matching positions, then add', '同一层 = 对应位置相乘，再相加')}</text>
       <text x={phone ? 15 : 30} y="44" class="tag">{t('same input · different weights → different answers', '同一输入 · 不同权重 → 不同答案')}</text>
       <text x={phone ? 15 : 30} y="66" class="tag">all-gather = {phone ? t('collect answers; everyone gets the full list', '收齐答案；每个进程都得到完整答案') : t('collect each process’s answer; every process gets the full list', '收齐每个进程算出的答案；每个进程都得到完整答案')}</text>
@@ -511,7 +514,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'constructed · gather_output = true' : 'constructed with gather_output = true · every process keeps the full input', phone ? '构造设置 gather_output = true' : '构造设置 gather_output = true · 每个进程都保留完整输入')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: what if each process returns only its own answer?', '下一步：每个进程只返回自己的答案会怎样？')}</text>
       {:else if step === 5}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 200 : 640} y="10" />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 200 : 640} y="10" />
       <text x={phone ? 15 : 30} y="22" class="tag strong">{phone ? t('false = keep your own answer', 'false = 只留自己的答案') : t('gather_output = false = return only your own answer', 'gather_output = false = 只返回自己算的答案')}</text>
       <text x={phone ? 15 : 30} y="44" class="tag">{t('same input and weights · only this setting changes', '输入和权重相同 · 只有这个设置不同')}</text>
       <rect x={phone ? 15 : 30} y="56" width="11" height="11" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -559,7 +562,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'constructed · Step 5 inputs' : 'constructed · same input and weights as Step 5', phone ? '构造 · 同第 5 步输入' : '构造 · 输入和权重与第 5 步相同')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: how do four GPU ids split into two pairs?', '下一步：四个 GPU 编号怎样分成两组？')}</text>
       {:else if step === 6}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 200 : 640} y={10} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 200 : 640} y={10} />
       <text x={phone ? 15 : 30} y={phone ? 14 : 22} class="tag strong">TP = {phone ? t('one stage’s worker team', '同组做一个 stage') : t('processes computing one stage together', '多个进程一起做一个 stage 的活儿')}</text>
       <text x={phone ? 15 : 30} y={phone ? 31 : 44} class="tag">replica_devices = {t('GPU ids in copy order', '按副本顺序排列的 GPU 编号')}</text>
       {#if phone}
@@ -634,7 +637,7 @@
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Public unit-test fixtures · validation only, not a model launch', '公开单测输入 · 只讲配置校验，不启动模型')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: can two copies use one GPU?', '下一步：两个副本能共用一张 GPU 吗？')}</text>
       {:else if step === 7}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 200 : 640} y="10" />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 200 : 640} y="10" />
       <text x={phone ? 15 : 30} y={phone ? 14 : 22} class="tag strong">tp_size = 1 = {t('one process per copy', '每个副本一个进程')}</text>
       <text x={phone ? 15 : 30} y={phone ? 31 : 44} class="tag">replica_devices = {t('GPU ids in copy order', '按副本顺序排列的 GPU 编号')}</text>
       <g data-shared="configured-legend" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
@@ -703,7 +706,7 @@
           <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--muted)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 0 : 10} />
+      <svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 0 : 10} />
       <text x={phone ? 15 : 30} y="22" class="tag strong">TP = {t('processes computing one stage together', '多个进程一起做一个 stage 的活儿')}</text>
       <text x={phone ? 15 : 30} y="44" class="tag">{t('rank = TP process number · tp_size = rank count', 'rank = TP 进程编号 · tp_size = rank 数')}</text>
       <rect x={phone ? 15 : 30} y="59" width="11" height="11" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />

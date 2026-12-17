@@ -50,3 +50,9 @@
 - 接缝矩阵 **20 entries、16 个失败行**：12 行属于本步与 Ch.4 Step 1 的手机 controls 越出首屏，4 行属于不在本次 verdict 范围的 Ch.3 根入口；上一章导航正确回到 Ch.3 Step 1，反向超时与低字号为过期断言。
 - 固定 build **137 页**；目标 readability／deep／zh／英中三宽 mobile 通过；本章 transcript 双跑同 SHA `4c5f1fa533dc227c648e6470618b0507300a7da18eeb745387c1da1dc84946cf`。代表桌面、手机、抽屉和终相实图已目检。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1920-review/omni03-step9-final/report.json`、`omni03-04-seam-final/report.json`。
+
+## 2026-12-17 · Omni-74 徽标范围（lane k1）
+
+- Steps 1／3／4 只渐亮预先写好的绑定或清理快照，不再显示 `loops／循环`；其余正常动画步保留，九步在 reduced-motion 下都隐藏徽标。底层演示未改。
+- general reviewer 给本组 **scoped GO**。本组审计 **170 entries**，本章占 **18 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属修复，不把上述静态步重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。

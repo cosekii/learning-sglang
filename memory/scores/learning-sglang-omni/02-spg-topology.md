@@ -126,3 +126,9 @@
 - 前置定义、权重切分、rank 身份、部分积和 `17 + 53 = 70` 的 SUM all-reduce 闭合；中文矩阵与桌面通过。英文 360／390／430 px 的 direct／previous 在 phase 2 都把长句 `now: two TP ranks form; each gets two weights on its own GPU` 裁出右侧，扩展矩阵 **24 entries、96 stage＋8 deep states、80 transitions、6 failures**，六条同属此根因；最低可见字 **10.760294117647058 CSS px**，负控可检出。
 - 固定 build **137 页**；transcript 双跑同 SHA；readability／deep／zh／目标英中三宽 mobile 通过。代表实图 `state/coord-1216-0031-review/k1/full-matrix/s4-en-390-direct-p2.png` 与中文、桌面代表图已目检，英文手机裁切属实，不是 stale harness。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。后续提交只算未审材料，不继承本 verdict。证据 `state/coord-1216-0031-review/fixed-review.md`、`k1/full-matrix/report.json`。
+
+## 2026-12-17 · Omni-74 reduced-motion 徽标（lane k1）
+
+- 九步的正常机制动画和 `loops／循环` 徽标保留；reduced-motion 直接到末相时隐藏不再循环的徽标。教程文字和 transcript 未变。
+- general reviewer 给第 1–6 章 **scoped GO**。本组审计 **170 entries**，本章占 **18 entries**，`failures=[]`；build、transcript、readability、deep-check、zh-check 和英文 mobile 全过。
+- 原评分不变。PNG 目检、真实儿童冷读和全站回归未运行；Omni-74 全书范围保持开放。

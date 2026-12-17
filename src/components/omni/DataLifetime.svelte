@@ -49,6 +49,7 @@
   const cur = $derived(steps[step]);
   const PHASE_COUNTS = [4, 5, 13, 7, 6, 9, 8];
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
@@ -56,7 +57,9 @@
     phase = 0;
     const count = PHASE_COUNTS[s];
     if (count <= 1) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -92,7 +95,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(cur.caption, cur.captionZh)}>
-      {#if PHASE_COUNTS[step] > 1}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? (step === 6 ? 20 : step === 2 ? 280 : step === 5 ? 710 : 644) : 20} />{/if}
+      {#if PHASE_COUNTS[step] > 1}<svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? (step === 6 ? 20 : step === 2 ? 280 : step === 5 ? 710 : 644) : 20} />{/if}
       <defs>
         <marker id="lifetime-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />

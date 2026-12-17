@@ -132,14 +132,18 @@
   const cur = $derived(steps[step]);
   const scene = $derived(step === 0 ? -1 : step === steps.length - 1 ? 8 : step - 1);
   const PHASE_COUNTS = [11, 5, 4, 14, 3, 11, 4, 16, RELAY_BACKPRESSURE_PHASES.length, 9];
+  const NO_LOOP_BADGE_STEPS = new Set([7, 10]);
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const s = step;
     phase = 0;
     const count = PHASE_COUNTS[s];
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -278,7 +282,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (scene === 8 || scene === 5 ? 8 : scene === 2 || scene === 3 || scene === 4 || scene === 6 ? 20 : 76) : (scene === 4 ? 50 : 20)} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 221 : 640} y={phone ? (scene === 8 || scene === 5 ? 8 : scene === 2 || scene === 3 || scene === 4 || scene === 6 ? 20 : 76) : (scene === 4 ? 50 : 20)} />
       <defs>
         <marker id="batch-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />

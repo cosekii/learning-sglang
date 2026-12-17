@@ -18,6 +18,20 @@ general reviewer 终审 scoped GO，Step 6 为 12/12、24/24、0＋0 洞；findi
 截图 `.bot/out/reviewer-ml225/s6-zh-390-p2.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
 本地页 `http://localhost:4400/learning-sglang/ml-sys/ch/37-off-policy-loss/?step=6`（server 轮末关闭）。
 
+## lane k1 · 2026-12-17 · Omni-74（1/4）：Ch.1–6 的循环徽标归属
+
+- **起点与范围**：HEAD＝`55c1cbaf5a`，工作树干净。按上一轮报告取 **Omni-74**，只改 Omni 第 1–6 章的徽标条件、生成 transcript、六份评分卡和本报告；不改其他书、其他 finding 或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **作者修复**：Ch.1 Steps 6／7／8／33、Ch.3 Steps 1／3／4、Ch.6 Steps 7／10 只有静态结果、渐亮或焦点回顾，摘掉 `loops／循环`。六章全部 85 步在 reduced-motion 下隐藏不再循环的徽标；其余正常机制步保留。底层演示、caption 和 deep 未改，transcript 只删除这 9 行徽标。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 终审 **scoped GO**，must-fix 0；确认 nine-step 排除表、`step + 1` 映射、null 渲染、SSR／hydration 和 reduced-motion 处理。此 verdict 只覆盖徽标归属，不把静态步重新记为机制动画满分。
+- **审计与硬门**：`.bot/out/omni74-badges/report.json` 为 **170 entries、9 个正常模式排除步、`failures=[]`**，覆盖六章每步 normal＋reduced。build **139 页**；六章 transcript 无 flags；85 步 readability、六章 deep-check／英文 mobile／zh-check 及 9 个中文改动步三宽 mobile 全过；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/omni74-badges/01-config-to-runtime-s6-final.png`、`03-request-binding-s1-final.png`、`06-batching-backpressure-s7-final.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、动态 reduced-motion 切换、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4969** dev server。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **剩余**：Omni-74 全书 finding 保持开放；下一批为 Ch.7–12，之后 Ch.13–18、Ch.19–24。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-74 第 1 批，摘掉 Ch.1／3／6 共 9 个无机制对象的循环徽标，并让 Ch.1–6 在 reduced-motion 下不再显示空徽标。
+general reviewer scoped GO；170 个 normal／reduced 状态全过，六章目标硬门全过。
+截图 `.bot/out/omni74-badges/01-config-to-runtime-s6-final.png`；PNG 目检和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/01-config-to-runtime/?step=6`（server 收尾关闭）。
+
 ## lane k2 · 2026-12-16 · ML-224：Ch.37 Step 6 的同一个 x 与非零近似代价
 
 - **起点与范围**：HEAD＝`a49621d8`，工作树干净。按上一轮报告取下一合格 P1 **ML-224**；手机 own-card 跟进从 `4740a951` 开始。只改 Ch.37 Step 6、Step 5→6 接缝、对应双语 deep／MDX、共享数字、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

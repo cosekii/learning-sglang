@@ -64,3 +64,9 @@
 - `dcc016a1..21828acb` 不改 Step 1 机制；本章 transcript 变化来自 Step 9 标签。固定版本章 transcript 双跑同 SHA `7a10637d00338087a28cfa5ac2d706d5b19f448fc1a65f1140ebcb560fe15a05`，目标 build／readability／deep／zh／英中三宽 mobile 通过。
 - 专用探针 **4 entries、12 states、6 个手机失败行**：英文 390 px controls 底边 **978.46875**，中文 390 px 为 **885.21875**，均超过 844 px；桌面和深入讲解内容一致。前次只记录代表图 caption 可见，未记录 controls 底边，故不能据此保留显示 GO。
 - Ch.4 Step 10 与 Ch.4→Ch.5 接缝的越界回归均通过，不计入本步 verdict。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-1920-review/omni04-step1/report.json`、`omni03-04-seam-final/report.json`。
+
+## 2026-12-17 · Omni-74 reduced-motion 徽标（lane k1）
+
+- 十步的正常机制动画和 `loops／循环` 徽标保留；reduced-motion 直接到末相时隐藏不再循环的徽标。教程文字和 transcript 未变。
+- general reviewer 给第 1–6 章 **scoped GO**。本组审计 **170 entries**，本章占 **20 entries**，`failures=[]`；build、transcript、readability、deep-check、zh-check 和英文 mobile 全过。
+- 原评分不变。PNG 目检、真实儿童冷读和全站回归未运行；Omni-74 全书范围保持开放。

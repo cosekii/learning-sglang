@@ -142,3 +142,9 @@
 
 - Step 2 固定中文 390 px 探针为 **5 states／4 transitions**，`maxControlsBottom=1201.5625`；Step 3 中文 390 px 为 **13 states／12 transitions**，`maxControlsBottom=837`，英文桌面为 `848.40625/900`。双语 deep390 共 **8 states**；Step 3→4→5 接缝 **8 states，failures=[]**。
 - 固定 build **137 页**，目标 readability／deep／zh／英中三宽 mobile 通过，transcript 双跑同 SHA。独立 Omni source-check 因 `Invalid or unauthorized API key` 未运行；真实儿童冷读、实时动画 pacing 和真实模型／GPU／辅助技术验证未运行。代表图 `state/coord-1216-1120-review/k1/s2-zh390/s2-p4.png`。
+
+## 2026-12-17 · Omni-74 reduced-motion 徽标（lane k1）
+
+- 七步的正常机制动画和 `loops／循环` 徽标保留；reduced-motion 直接到末相时隐藏不再循环的徽标。教程文字和 transcript 未变。
+- general reviewer 给第 1–6 章 **scoped GO**。本组审计 **170 entries**，本章占 **14 entries**，`failures=[]`；build、transcript、readability、deep-check、zh-check 和英文 mobile 全过。
+- 原评分不变。PNG 目检、真实儿童冷读和全站回归未运行；Omni-74 全书范围保持开放。

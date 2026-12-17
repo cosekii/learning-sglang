@@ -119,3 +119,9 @@
 - **R1 复述**：「说明在自己的盒子里滚动，课程图不会被挤没；深入讲解另开一扇窗，Esc 关掉正在用的那一层。」这是 reviewer 的儿童视角转写，不是实际儿童冷读。
 - **硬门**：build **137 页**；transcript 连跑同 SHA-256 `6b365d27f78107ee8a59368145b30762a16e57bac4c0f846ae9075f6c7f0926a`、40 steps、0 flags；readability 40 steps、0 mechanical problems；deep-check 40 steps；zh-check all clear；最终英中本章 mobile 均 no layout breaks；`git diff --check` 通过。
 - **证据边界**：代表图 `.bot/out/omni168-source-notes/after-en-desktop-source.png` 与 `after-zh-390-source.png`。当前模型与 reviewer 均无 PNG 图像输入，未目检或声称视觉通过。真实儿童冷读、真实辅助技术和全站回归未运行。Omni-168 保持开放，等协调固定复审；下一合格 P1 为 Omni-169。
+
+## 2026-12-17 · Omni-74 徽标范围（lane k1）
+
+- Steps 6／7／8／33 只渐亮静态比较或结果，不再显示 `loops／循环`；其余正常动画步保留徽标，全部 40 步在 reduced-motion 下隐藏徽标。底层演示、caption 和 deep 未改。
+- general reviewer 给本组 **scoped GO**，无 must-fix。本组审计 **170 entries**，覆盖第 1–6 章每步 normal＋reduced，`failures=[]`；本章占 **80 entries**。build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属修复，不把上述静态步重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放，待后续章和协调复审。

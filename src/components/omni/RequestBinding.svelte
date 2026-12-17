@@ -64,13 +64,17 @@
   });
   const cur = $derived(steps[step]);
   const PHASE_COUNTS = [4, 5, 3, 3, 5, 6, 5, 6, 7];
+  const NO_LOOP_BADGE_STEPS = new Set([1, 3, 4]);
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
     phase = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -218,7 +222,7 @@
       <text x={phone ? 15 : 30} y="42" class="tag">{t('An arrow shows which copy receives the request.', '箭头表示请求去了哪一份。')}</text>
       <text x={phone ? 5 : 20} y="64" class="pt">·</text>
       <text x={phone ? 15 : 30} y="64" class="tag">{t('The counter starts at 0; the two copies take turns.', '计数从 0 开始，两个副本轮流接。')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 76 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 76 : 16} />
 
       {#each panels as panel, i}
       <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
@@ -281,7 +285,7 @@
       <text data-projection="choices" data-choice-count={processChoices} x={phone ? 15 : 30} y="70" class="mono strong">{phone ? 'choices' : 'process choices'} = {processChoices} · {t(phone ? 'admissions, not stage visits' : 'admission selections, not stage visits', '选副本，不是 stage 运行次数')}</text>
       <rect x={phone ? 15 : 30} y="84" width="10" height="10" rx="2" fill="var(--accent)" />
       <text x={phone ? 31 : 46} y="93" class="tag">{t('blue = saved binding and its route', '蓝 = 记住的绑定和路线')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y="16" />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y="16" />
 
       {#each projectionPanels as panel}
         {@const requestId = `req${panel.index}`}
@@ -329,7 +333,7 @@
       </defs>
       <text x={phone ? 15 : 30} y="20" class="tag strong">request id = {t(`the request's name; ${releaseId} in this example`, `请求的名字；本例叫 ${releaseId}`)}</text>
       <text x={phone ? 15 : 30} y="48" class="tag">{t('Each row is a record under A’s name. — means cleared.', '每一行都是以 A 的名字登记的一条记录；— 表示已清空。')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 70 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 70 : 16} />
 
       {#each releasePanels as panel, i}
       <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
@@ -360,7 +364,7 @@
       <text x={phone ? 5 : 20} y="48" class="pt">·</text>
       <text x={phone ? 15 : 30} y="48" class="tag">{t('Blue border = record remains.', '蓝框 = 记录还在。')}</text>
       <text x={phone ? 15 : 30} y="70" class="tag">{t('— = no record now: not created yet, or cleared.', '— = 现在没记录：还没建立，或已经清掉。')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 78 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 78 : 16} />
 
       {#each abortPanels as panel, i}
       <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
@@ -421,7 +425,7 @@
         <rect x={phone ? 150 : 270} y={phone ? 100 : 96} width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
         <text x={phone ? 166 : 286} y={phone ? 109 : 105} class="tag">{t('released', '已释放')}</text>
       </g>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y="16" />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y="16" />
 
       {#each abortTransferCards as card}
         {@const sender = card.key === 'sender'}
@@ -517,7 +521,7 @@
         <rect x={phone ? 15 : 300} y={phone ? 76 : 58} width="10" height="10" rx="2" fill="var(--gen)" />
         <text x={phone ? 31 : 316} y={phone ? 85 : 67} class="tag">{t('orange = KV cancelled', '橙 = KV 传输取消')}</text>
       </g>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y="16" />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y="16" />
 
       {#each trimPanels as panel}
         {@const stageSet = panel.key === 'stage'}
@@ -573,7 +577,7 @@
       <rect x={phone ? 115 : 160} y={phone ? 38 : 34} width="10" height="10" rx="2" fill="var(--gen)" />
       <text x={phone ? 131 : 176} y={phone ? 47 : 43} class="tag">{t('merge stopped', '合不上了')}</text>
       <text x={phone ? 235 : 300} y={phone ? 47 : 43} class="tag">— = {t('empty', '空')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 70 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 70 : 16} />
 
       {#each ['normal', 'abort'] as branch}
         {@const normal = branch === 'normal'}
@@ -624,7 +628,7 @@
       <text x={phone ? 31 : 46} y="125" class="tag">{t('confirmed operation', '操作已确认')}</text>
       <rect x={phone ? 135 : 170} y="116" width="10" height="10" rx="2" fill="var(--gen)" />
       <text x={phone ? 151 : 186} y="125" class="tag">{t('failed operation', '操作失败')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 104 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 104 : 16} />
 
       {#each sessionCases as panel}
         {@const outcome = sessionOutcome(panel.key)}
@@ -669,7 +673,7 @@
       <text x={phone ? 101 : 141} y="71" class="tag">{t('closed', '已关')}</text>
       <rect x={phone ? 175 : 230} y="62" width="10" height="10" rx="2" fill="var(--gen)" />
       <text x={phone ? 191 : 246} y="71" class="tag">{t('stale ticket', '旧票号')}</text>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 82 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 82 : 16} />
 
       {#each REQUEST_BINDING_SESSION_OWNERS as owner, i}
         {@const closed = (i === 2 && phase >= 2) || (i === 1 && phase >= 3) || (i === 0 && phase >= 4)}

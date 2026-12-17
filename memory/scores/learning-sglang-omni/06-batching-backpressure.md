@@ -59,3 +59,9 @@
 - 章首地图把 SimpleScheduler、OmniScheduler、reference voice、code2wav 和 DirectResponseBody 指到后续步；16 GB／4.8 ms 明确来自 Learning SGLang Ch.5 Step 2，不是 Omni 实测，KV lease 排除在例子外。
 - 固定 build **137 页**；目标 readability／deep／zh／英中 mobile 通过；本章 transcript 双跑同 SHA `bab6570c04cd5c9e016951bc8a1d22e68a483f66bb7500a61fd4409eec84af47`。中文 390 px 与英文桌面代表终相已目检。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1216-0143-review/fixed-review.md`。
+
+## 2026-12-17 · Omni-74 徽标范围（lane k1）
+
+- Step 7 只渐亮历史测量结果，Step 10 只移动回顾焦点；两步不再显示 `loops／循环`。其余正常动画步保留，十步在 reduced-motion 下都隐藏徽标。底层演示未改。
+- general reviewer 给本组 **scoped GO**。本组审计 **170 entries**，本章占 **20 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属修复，不把上述静态结果或焦点回顾重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。
