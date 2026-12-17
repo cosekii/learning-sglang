@@ -65,43 +65,51 @@ The behavior correction is $w=0.50\div0.25=2.00$. The current-policy ratio is $r
 
 ### Next
 
-The next step clamps $r=1.50$ to the configured range $[0.80,1.20]$, then reuses Ch. 8 Step 4's signed-advantage rule to select the larger policy-loss candidate.
+The next step derives advantages from two rewards for the same prompt, then clamps $r=1.50$ to $[0.80,1.20]$. Ch. 6 Step 5 supplies same-prompt centering; Ch. 19 Step 1 supplies the advantage definition.
 
 Sources: `areal/utils/functional/functional.py:175-220`; `areal/api/cli_args.py:642-647`. Both are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
 
-## Step 3 · Clip the ratio, then compare losses
+## Step 3 · From rewards to a clipped loss
 
-**One sentence.** Clipping limits the current-policy ratio to $[0.80,1.20]$, and the advantage sign determines which loss candidate is larger.
+**One sentence.** Same-prompt rewards produce token advantages, whose signs determine which policy-loss candidate is larger.
 
 ### On the stage
 
-- The ratio ruler marks the configured interval $[1-0.20,1+0.20]=[0.80,1.20]$. The marker moves from $r=1.50$ to $r_{clip}=1.20$.
-- The blue card uses $A=+2$. The raw candidate is $-3.00$, the clipped candidate is $-2.40$, and `max` selects $-2.40$.
-- The orange card uses $A=-2$. The raw candidate is $+3.00$, the clipped candidate is $+2.40$, and `max` selects $+3.00$.
-- These are policy-loss candidates before multiplication by the behavior weight. Ch. 8 Step 4 already introduced advantage as result minus expectation and the same signed comparison.
+- The constructed prompt has two responses with rewards $[1,0]$. Token `x` belongs to the reward-1 response; the other response is its constructed companion.
+- The expectation is $(1+0)/2=0.50$. Subtracting it gives response advantages $[+0.50,-0.50]$. Ch. 6 Step 5 demonstrated this same-prompt centering.
+- Every generated token in a response inherits that response's advantage. Ch. 19 Step 1 defines advantage as what happened minus what the model expected.
+- The loss cards are a separate hand-arithmetic example: they replace the derived values with $A=+2$ and $A=-2$, preserving only the signs. Minimizing $-Ar$ favors a larger $p_\theta$ when $A>0$ and a smaller $p_\theta$ when $A<0$.
+- The ratio ruler marks $[1-0.20,1+0.20]=[0.80,1.20]$. The marker moves from $r=1.50$ to $r_{clip}=1.20$.
+- For $A=+2$, `max` selects the clipped candidate $-2.40$ over $-3.00$. For $A=-2$, it selects the raw candidate $+3.00$ over $+2.40$. These policy losses precede behavior weighting.
 
 ### Formula and symbols
 
+$$\bar R=\frac{1}{2}\sum_{j=1}^{2}R_j,\qquad A_j=R_j-\bar R,\qquad A_{j,t}=A_j$$
 $$r_{clip}=\operatorname{clamp}(r,1-\epsilon,1+\epsilon)$$
 $$\ell_1=-Ar,\qquad \ell_2=-Ar_{clip},\qquad \ell=\max(\ell_1,\ell_2)$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
+| $R_j$ | Reward for response $j$ to the same prompt | Constructed as 1 and 0 |
+| $\bar R$ | Mean reward across those responses | 0.50; Ch. 6 Step 5's centering rule |
+| $A_j,A_{j,t}$ | Response advantage and the same value inherited by token $t$ | Derived as +0.50 and −0.50; Ch. 19 Step 1's definition |
+| $A$ | Advantage in the hand-arithmetic loss cards | Constructed as +2 or −2, not the derived ±0.50 |
 | $r$ | Current-policy ratio, 1.50 | Step 2 |
 | $\epsilon$ | Clip width, 0.20 | `eps_clip` |
-| $A$ | Advantage: result minus expectation | Ch. 8 Step 4; constructed as +2 or −2 here |
 | $\ell_1,\ell_2$ | Raw and clipped policy-loss candidates | `pg_loss1` and `pg_loss2` |
 | $\ell$ | Larger candidate before behavior weighting | `pg_loss` |
 
 ### The numbers on the stage
 
-For $A=+2$, $\ell_1=-2\times1.50=-3.00$ and $\ell_2=-2\times1.20=-2.40$, so $\ell=-2.40$. For $A=-2$, $\ell_1=+3.00$ and $\ell_2=+2.40$, so $\ell=+3.00$. At $r=1$, $r_{clip}=1$ too, so both candidates are identical for either sign.
+The reward chain is $[1,0]\rightarrow\bar R=0.50\rightarrow[A_1,A_2]=[1-0.50,0-0.50]=[+0.50,-0.50]$. All tokens in response 1 inherit +0.50; all tokens in response 2 inherit −0.50.
+
+For the separate hand example with $A=+2$, $\ell_1=-2\times1.50=-3.00$ and $\ell_2=-2\times1.20=-2.40$, so $\ell=-2.40$. For $A=-2$, $\ell_1=+3.00$ and $\ell_2=+2.40$, so $\ell=+3.00$. At $r=1$, both candidates are identical for either sign.
 
 ### Next
 
 The next step multiplies these selected losses by the behavior weight. It compares the default uncapped path with an optional 1.5 cap on the same two tokens.
 
-Sources: `areal/utils/functional/functional.py:192-208`; `areal/api/cli_args.py:555-562`. Both are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`. No higher asymmetric clip or dual clip is used in this chapter.
+Sources: `areal/utils/functional/functional.py:192-208`; `areal/api/cli_args.py:555-562`. Both are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`. The reward pair and the ±2 hand values are constructed. Ch. 6 Step 5 supplies same-prompt centering; Ch. 19 Step 1 supplies the advantage definition; Ch. 8 Step 4 shows the same signed loss comparison on another backend. No higher asymmetric clip or dual clip is used in this chapter.
 
 ## Step 4 · A behavior cap filters the numerator
 

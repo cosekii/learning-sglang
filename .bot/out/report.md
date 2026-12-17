@@ -1,3 +1,23 @@
+## lane k2 · 2026-12-16 · ML-218：Ch.37 Step 3 的 reward→advantage 数值链
+
+- **起点与范围**：HEAD＝`981bc0d4`，工作树干净。按上一轮报告取下一合格 P1 **ML-218**。只改 Ch.37 Step 3、Step 1→2→3 接缝、对应双语 deep／MDX／规划回指、共享数字、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **数值链与回指**：同一 prompt 的构造回答对为 `reward=[1,0] → expectation=0.50 → advantage=[+0.50,−0.50]`；`x` 属于 reward 1 的回答，回答内 token 继承该回答的 advantage。`A=±2` 只作手算例，正负分别对应提高和降低 `p_theta`。居中回指 Ch. 6 Step 5，定义回指 Ch. 19 Step 1；Ch. 8 Step 4 仅保留同类正负 loss 比较。
+- **动画、手机与接缝**：七相依次揭示 reward、平均与 advantage、token 继承和 ±2 边界，再演 `r=1.50→1.20` 及正负两例。Step 2 的 `w=2.00／r=1.50` 接入本步，Step 1 的三份概率保持来源。手机使用紧凑中性共享面板，保留全部数值、两种正负结果和方向；reduced-motion 末相也不丢链。
+- **独立 reviewer**：初审 **NO-GO**，发现负例落在正例蓝卡；二审 **NO-GO**，发现新增分隔线穿过负例文本。改为无分隔线的中性共享面板后，同一 reviewer 终审 **GO**：Step 3 与 Step 1→2→3 接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+- **定向审计**：`.bot/out/ml37-step3-audit/report.json` 为 **24 stage entries、120 stage states（含 reduced-motion）、8 deep states、`failures=[]`**，覆盖英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。全部手机末相使用中性面板且 `cardDividerCount=0`。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `40dbf5016806d977e221f3a5813bd5b90c4660cf1fcf5017f2d40327915149cf`、6 steps、0 flags；Step 3 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=16000` zh-check **all clear**；本章英文 mobile 和 Step 3 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`。
+- **证据边界**：代表图 `.bot/out/ml37-step3-audit/en-1440-p6.png` 与 `.bot/out/ml37-step3-audit/zh-390-p6.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4325 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci`，package 文件未变。finding 保持开放，下一合格 P1 为 **ML-219**。新增／关闭协调 finding **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 3 | 两个回答的得分是 1 和 0，减去平均分 0.50 后，模型知道该提高一组 token 的机会、降低另一组的；裁剪则把 1.50 拉到 1.20。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.37 Step 3 的 ML-218 作者返工，补齐 reward→expectation→advantage→token→loss 的数值链和正确回指。
+general reviewer 终审 GO，Step 3 与 Step 1→2→3 接缝为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-219。
+最终 24 entries／120 stage states＋8 deep states 全过；build 138、transcript 双跑同 SHA、readability／deep／zh-check／英中 mobile 全过。
+截图 `.bot/out/ml37-step3-audit/zh-390-p6.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
+本地页 `http://localhost:4325/learning-sglang/ml-sys/ch/37-off-policy-loss/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-181：Ch.18 Step 2 的 hot 声明到能力链
 
 - **起点与范围**：HEAD＝`841e6ec6`，工作树干净。按上一轮记录取下一合格 P1 **Omni-181**，Omni-180 保持待审，不返工。只改 Ch.18 Step 2、对应双语 deep／出处、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

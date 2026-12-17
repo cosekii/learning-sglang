@@ -2002,6 +2002,11 @@ export const OFF_POLICY_FIRST = makeOffPolicyToken(0.25, 0.50, 0.75, 2);
 export const OFF_POLICY_SECOND = makeOffPolicyToken(0.40, 0.40, 0.40, 1);
 export const OFF_POLICY_NEGATIVE = makeOffPolicyToken(0.25, 0.50, 0.75, -2);
 
+// Two constructed answers to x's prompt motivate the advantage sign before the ±2 hand example.
+export const OFF_POLICY_REWARDS = [1, 0];
+export const OFF_POLICY_REWARD_EXPECTATION = OFF_POLICY_REWARDS.reduce((sum, reward) => sum + reward, 0) / OFF_POLICY_REWARDS.length;
+export const OFF_POLICY_ADVANTAGES = OFF_POLICY_REWARDS.map((reward) => reward - OFF_POLICY_REWARD_EXPECTATION);
+
 export function offPolicyLossMean(rows: { policyLoss: number; behaviorWeight: number; valid: boolean }[], behaviorCap: number | null = OFF_POLICY_DEFAULT_BEHAVIOR_CAP) {
   const denominator = rows.filter((row) => row.valid).length || 1;
   const total = rows.reduce((sum, row) => {
@@ -2048,6 +2053,9 @@ if (offPolicyLossMean([]) !== 0 || offPolicyLossMean([{ ...OFF_POLICY_FIRST, val
 }
 if (Math.abs(OFF_POLICY_SEQUENCE_RATIO * OFF_POLICY_SEQUENCE_RATIO - 1.5) > 1e-9 || Math.abs(OFF_POLICY_SEQUENCE_TOKEN_LOSS + 1.8) > 1e-9 || OFF_POLICY_LOG_APPROX !== OFF_POLICY_LOG_GROUND_TRUTH) {
   throw new Error('Off-policy sequence or approximation arithmetic drifted');
+}
+if (OFF_POLICY_REWARD_EXPECTATION !== 0.5 || OFF_POLICY_ADVANTAGES[0] !== 0.5 || OFF_POLICY_ADVANTAGES[1] !== -0.5) {
+  throw new Error('Off-policy reward-to-advantage arithmetic drifted');
 }
 
 // Chapter 38: constructed clients around fixed per-request durations, not a server benchmark.

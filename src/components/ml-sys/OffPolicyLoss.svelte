@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_CURRENT, OFF_POLICY_LOG_RATIO, OFF_POLICY_NEGATIVE, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
+  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_CURRENT, OFF_POLICY_LOG_RATIO, OFF_POLICY_NEGATIVE, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -22,6 +22,7 @@
   const L = (en: string, zh: string): Localized => ({ en, zh });
   const card = (id: string, title: Localized, tone: Tone, lines: readonly Localized[], chips: readonly string[] = []): Card => ({ id, title, tone, lines, chips });
   const first = OFF_POLICY_FIRST;
+  const signed = (value: number) => value < 0 ? `−${Math.abs(value).toFixed(2)}` : `+${value.toFixed(2)}`;
   const nextVersion = OFF_POLICY_CURRENT_VERSION + 1;
   const timeline = [
     { id: 'generate', title: L('1 · v0 GENERATE', '1 · v0 生成'), lines: [
@@ -67,17 +68,19 @@
   const behaviorRatioDone = { ...behaviorRatio, chips: [`w = ${first.behaviorWeight.toFixed(2)}`, 'x'] };
   const policyRatioDone = { ...policyRatio, chips: [`r = ${first.ratio.toFixed(2)}`, 'x'] };
 
-  const positiveLoss = card('positive-loss', L('positive advantage · A = +2', '正 advantage · A = +2'), 'blue', [
+  const positiveLoss = card('positive-loss', L('HAND EXAMPLE · A = +2', '手算例 · A = +2'), 'blue', [
     L('raw: −A × r = −2 × 1.50 = −3.00', '原始：−A × r = −2 × 1.50 = −3.00'),
     L('clipped: −A × 1.20 = −2.40', '裁剪：−A × 1.20 = −2.40'),
     L('max(−3.00, −2.40) = −2.40', 'max(−3.00, −2.40) = −2.40'),
     L('the clipped candidate wins', '选择裁剪后的候选值'),
+    L('minimize loss → raise p_theta', '最小化 loss → 提高 p_theta'),
   ]);
-  const negativeLoss = card('negative-loss', L('negative advantage · A = −2', '负 advantage · A = −2'), 'orange', [
+  const negativeLoss = card('negative-loss', L('HAND EXAMPLE · A = −2', '手算例 · A = −2'), 'orange', [
     L(`raw: −A × r = +2 × 1.50 = +${OFF_POLICY_NEGATIVE.unclippedLoss.toFixed(2)}`, `原始：−A × r = +2 × 1.50 = +${OFF_POLICY_NEGATIVE.unclippedLoss.toFixed(2)}`),
     L(`clipped: −A × 1.20 = +${Math.abs(OFF_POLICY_NEGATIVE.clippedLoss).toFixed(2)}`, `裁剪：−A × 1.20 = +${Math.abs(OFF_POLICY_NEGATIVE.clippedLoss).toFixed(2)}`),
     L('max(+3.00, +2.40) = +3.00', 'max(+3.00, +2.40) = +3.00'),
     L('the raw candidate wins', '选择未裁剪的候选值'),
+    L('minimize loss → lower p_theta', '最小化 loss → 降低 p_theta'),
   ]);
 
   const defaultCap = card('default-cap', L('DEFAULT · cap = None', '默认 · cap = None'), 'blue', [
@@ -163,14 +166,17 @@
       { action: L('Name the outputs w and r; keep them separate.', '把两个结果记为 w 和 r，不要混用。'), cards: [behaviorRatioDone, policyRatioDone], note: L('Default importance_sampling_level=token: every token gets its own r.', '默认 importance_sampling_level=token：每个 token 各自计算 r。') },
     ],
   }, {
-    caption: 'Clipping bounds the ratio, then the loss takes the larger value. The advantage sign decides which value wins.',
-    captionZh: '先裁剪比率，再取较大的 loss。advantage 的正负决定选哪个。',
-    title: 'Clip the ratio, then compare losses', titleZh: '先裁比率，再比较 loss',
-    mobileTitle: '1.50 → 1.20 · compare signs', mobileTitleZh: '1.50 → 1.20 · 比较正负',
-    subtitle: L('advantage = result − expectation · Ch. 8 Step 4', 'advantage = 实际结果 − 模型预期 · 第 8 章第 4 步'),
-    footnote: L(`policy loss before behavior weight · eps_clip=${OFF_POLICY_EPS_CLIP.toFixed(2)}`, `乘 behavior weight 前的 policy loss · eps_clip=${OFF_POLICY_EPS_CLIP.toFixed(2)}`),
-    kind: 'clip', desktopH: 560, phoneH: 740, cardH: 280, phoneCardH: 240,
+    caption: 'Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.',
+    captionZh: '奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。',
+    title: 'From rewards to a clipped loss', titleZh: '从奖励到裁剪后的 loss',
+    mobileTitle: 'rewards → loss', mobileTitleZh: '奖励 → loss',
+    subtitle: L('advantage = result − expectation · Ch. 19 Step 1', 'advantage = 实际结果 − 模型预期 · 第 19 章第 1 步'),
+    footnote: L(`constructed rewards; ±2 is only for hand arithmetic · eps_clip=${OFF_POLICY_EPS_CLIP.toFixed(2)}`, `构造奖励；±2 只供手算 · eps_clip=${OFF_POLICY_EPS_CLIP.toFixed(2)}`),
+    kind: 'clip', desktopH: 650, phoneH: 246, cardH: 280, phoneCardH: 190,
     frames: [
+      { action: L('One prompt has responses with rewards 1 and 0.', '同一个 prompt 的两个回答，reward 分别是 1 和 0。'), cards: [] },
+      { action: L('Mean 0.50 → advantages +0.50 and −0.50.', '平均 reward 0.50 → 优势分 +0.50 和 −0.50。'), cards: [] },
+      { action: L('Tokens inherit advantages; cards use ±2 by hand.', 'token 继承回答的优势分；卡片用 ±2 手算。'), cards: [] },
       { action: L('The raw ratio sits outside the allowed interval.', '原始比率落在允许区间之外。'), cards: [] },
       { action: L('Clamp 1.50 to the upper bound 1.20.', '把 1.50 裁到上界 1.20。'), cards: [] },
       { action: L('With A = +2, clipping gives the larger loss.', 'A = +2 时，裁剪后的 loss 更大。'), cards: [positiveLoss] },
@@ -258,7 +264,7 @@
   const current = $derived(cur.frames[Math.min(phase, cur.frames.length - 1)]);
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
-  const top = $derived(cur.kind === 'clip' ? 170 : 100);
+  const top = $derived(cur.kind === 'clip' ? (phone ? 310 : 300) : 100);
   const toneFill = (tone: Tone) => tone === 'blue' ? 'var(--accent-soft)' : tone === 'orange' ? 'var(--gen-soft)' : tone === 'red' ? 'var(--eos-soft)' : 'var(--panel)';
   const toneStroke = (tone: Tone) => tone === 'blue' ? 'var(--accent)' : tone === 'orange' ? 'var(--gen)' : tone === 'red' ? 'var(--eos)' : 'var(--line)';
   const cardBox = (index: number, count: number) => {
@@ -274,7 +280,7 @@
       {#if !reduceMotion && cur.frames.length > 1}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={12} />{/if}
       <text x={phone ? 15 : 20} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 15 : 20} y="54" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
-      {#key phase}{#if !phone || cur.kind !== 'timeline'}<text x={phone ? 15 : 20} y="80" class="action" transition:fade={{ duration: 250 }}>{t(current.action.en, current.action.zh)}</text>{/if}{/key}
+      {#key phase}{#if !phone || (cur.kind !== 'timeline' && cur.kind !== 'clip')}<text x={phone ? 15 : 20} y="80" class="action" transition:fade={{ duration: 250 }}>{t(current.action.en, current.action.zh)}</text>{/if}{/key}
       {#if cur.kind === 'timeline'}
         <text x={phone ? 15 : 20} y={phone ? 72 : 100} class="tiny"><tspan data-legend-state="current" fill="var(--accent)">■</tspan> {t('current', '当前')}{#if phase > 0}<tspan data-legend-state="done" fill="var(--gen)"> ■</tspan> {t('done', '已完成')}{/if}{#if phase < 4}<tspan data-legend-state="waiting" fill="var(--muted)"> ■</tspan> {t('waiting', '等待')}{/if}</text>
         {#each timeline as item, i}
@@ -319,19 +325,67 @@
         </g>
       {/if}
       {#if cur.kind === 'clip'}
-        {@const railX = phone ? 30 : 80}
-        {@const railW = W - 2 * railX}
-        {@const markerRatio = phase === 0 ? first.ratio : first.clippedRatio}
-        <text x={phone ? 15 : 20} y="108" class="small">{t('ratio ruler · allowed [0.80, 1.20]', '比率尺 · 允许范围 [0.80, 1.20]')}</text>
-        <text x={W - (phone ? 15 : 20)} y="108" text-anchor="end" class="mono">{phase === 0 ? 'r = 1.50' : 'clipped r = 1.20'}</text>
-        <rect x={railX} y="126" width={railW} height="8" rx="4" fill="var(--panel)" stroke="var(--line)" />
-        <rect x={railX + railW * 0.4} y="126" width={railW * 0.2} height="8" fill="var(--accent-soft)" />
-        {#each [0, 0.8, 1.2, 2] as tick}
-          <line x1={railX + railW * tick / 2} x2={railX + railW * tick / 2} y1="134" y2="140" stroke="var(--muted)" />
-          <text x={railX + railW * tick / 2} y="153" text-anchor="middle" class="mono">{tick.toFixed(1)}</text>
-        {/each}
-        <circle data-ratio-marker={markerRatio} cx={railX + railW * markerRatio / 2} cy="130" r="7" fill="var(--eos)" />
+        <g data-advantage-chain>
+          <rect x={phone ? 15 : 20} y={phone ? 64 : 96} width={phone ? 270 : 680} height={phone ? 84 : 112} rx="10" fill="var(--panel)" stroke="var(--line)" />
+          {#if phone}
+            <g data-advantage-part="rewards" data-state="shown">
+              <text x="23" y="78" class="mono">{t('same prompt as x', '与 x 同 prompt')} · rewards = [{OFF_POLICY_REWARDS.join(', ')}]</text>
+            </g>
+            <g data-advantage-part="expectation" data-state={phase >= 1 ? 'shown' : 'waiting'} opacity={phase >= 1 ? 1 : 0.25}>
+              <text x="23" y="92" class="mono">expectation = (1+0)÷2 = {OFF_POLICY_REWARD_EXPECTATION.toFixed(2)}</text>
+              <text x="23" y="106" class="mono">A = reward − {OFF_POLICY_REWARD_EXPECTATION.toFixed(2)} = [{signed(OFF_POLICY_ADVANTAGES[0])}, {signed(OFF_POLICY_ADVANTAGES[1])}]</text>
+            </g>
+            <g data-advantage-part="inheritance" data-state={phase >= 2 ? 'shown' : 'waiting'} opacity={phase >= 2 ? 1 : 0.25}>
+              <text x="23" y="120" class="small">{t('response tokens inherit A', '回答中的 token 继承 A')} · Ch. 6 Step 5</text>
+              <text x="23" y="134" class="small">Ch. 19 Step 1 · {t('cards: A = ±2 by hand', '卡片：A = ±2 手算')}</text>
+            </g>
+          {:else}
+            <g data-advantage-part="rewards" data-state="shown">
+              <text x="32" y="118" class="small">{t('same prompt as x · response rewards', '与 x 同 prompt · 回答奖励')} = [{OFF_POLICY_REWARDS.join(', ')}]</text>
+            </g>
+            <g data-advantage-part="expectation" data-state={phase >= 1 ? 'shown' : 'waiting'} opacity={phase >= 1 ? 1 : 0.25}>
+              <text x="32" y="142" class="mono">expectation = (1 + 0) ÷ 2 = {OFF_POLICY_REWARD_EXPECTATION.toFixed(2)} · A = reward − expectation = [{signed(OFF_POLICY_ADVANTAGES[0])}, {signed(OFF_POLICY_ADVANTAGES[1])}]</text>
+            </g>
+            <g data-advantage-part="inheritance" data-state={phase >= 2 ? 'shown' : 'waiting'} opacity={phase >= 2 ? 1 : 0.25}>
+              <text x="32" y="166" class="small">{t('each response token inherits its response advantage', '每个 token 继承所在回答的 advantage')} · Ch. 6 Step 5 · Ch. 19 Step 1</text>
+              <text x="32" y="190" class="small">{t('cards below use A = ±2 for hand arithmetic, not the derived ±0.50', '下方卡片用 A = ±2 手算，不用上面算出的 ±0.50')}</text>
+            </g>
+          {/if}
+        </g>
+        {#if phase >= 3}
+          {@const markerRatio = phase === 3 ? first.ratio : first.clippedRatio}
+          {#if phone}
+            <text data-ratio-marker={markerRatio} x="15" y="158" class="small">{phase === 3 ? t('r = 1.50 · outside [0.80, 1.20]', 'r = 1.50 · 超出 [0.80, 1.20]') : t('r = 1.50 → 1.20 · allowed [0.80, 1.20]', 'r = 1.50 → 1.20 · 允许 [0.80, 1.20]')}</text>
+          {:else}
+            {@const railX = 80}
+            {@const railW = W - 2 * railX}
+            <text x="20" y="232" class="small">{t('ratio ruler · allowed [0.80, 1.20]', '比率尺 · 允许范围 [0.80, 1.20]')}</text>
+            <text x={W - 20} y="232" text-anchor="end" class="mono">{phase === 3 ? 'r = 1.50' : 'clipped r = 1.20'}</text>
+            <rect x={railX} y="250" width={railW} height="8" rx="4" fill="var(--panel)" stroke="var(--line)" />
+            <rect x={railX + railW * 0.4} y="250" width={railW * 0.2} height="8" fill="var(--accent-soft)" />
+            {#each [0, 0.8, 1.2, 2] as tick}
+              <line x1={railX + railW * tick / 2} x2={railX + railW * tick / 2} y1="258" y2="264" stroke="var(--muted)" />
+              <text x={railX + railW * tick / 2} y="277" text-anchor="middle" class="mono">{tick.toFixed(1)}</text>
+            {/each}
+            <circle data-ratio-marker={markerRatio} cx={railX + railW * markerRatio / 2} cy="254" r="7" fill="var(--eos)" />
+          {/if}
+        {/if}
       {/if}
+      {#if phone && cur.kind === 'clip'}
+        {#if phase >= 5}
+          <g data-card="positive-loss">
+            <rect x="15" y="166" width="270" height={phase >= 6 ? 60 : 32} rx="8" fill="var(--panel)" stroke="var(--line)" />
+            <text x="23" y="180" class="small">A=+2: max({signed(first.unclippedLoss)}, {signed(first.clippedLoss)}) = {signed(first.policyLoss)} · {t('clipped', '裁剪值')}</text>
+            <text x="23" y="194" class="small">{t('minimize loss → raise p_theta', '最小化 loss → 提高 p_theta')}</text>
+          </g>
+        {/if}
+        {#if phase >= 6}
+          <g data-card="negative-loss">
+            <text x="23" y="208" class="small">A=−2: max({signed(OFF_POLICY_NEGATIVE.unclippedLoss)}, {signed(OFF_POLICY_NEGATIVE.clippedLoss)}) = {signed(OFF_POLICY_NEGATIVE.policyLoss)} · {t('raw', '原始值')}</text>
+            <text x="23" y="222" class="small">{t('minimize loss → lower p_theta', '最小化 loss → 降低 p_theta')}</text>
+          </g>
+        {/if}
+      {:else}
       {#each current.cards as item, i (item.id)}
         {@const box = cardBox(i, cur.frames[cur.frames.length - 1].cards.length)}
         <g data-card={item.id} in:fly={{ y: 12, duration: 350 }}>
@@ -356,6 +410,7 @@
           {/if}
         {/if}
       {/each}
+      {/if}
       {#if current.note && !phone}<text x={W / 2} y={H - 38} text-anchor="middle" class="small">{t(current.note.en, current.note.zh)}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {STALENESS_AREAL_COMMIT.slice(0, 7)} · {phone ? t('constructed · no training run', '构造例 · 未运行训练') : t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
@@ -371,7 +426,7 @@
   .mono { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
   .arrow { font-size: 20px; fill: var(--muted); }
   @media (min-width: 601px) {
-    .footnote, .boxtitle { font-size: 12px; }
+    .mono, .footnote, .boxtitle { font-size: 13px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

@@ -65,43 +65,51 @@ behavior 修正为 $w=0.50\div0.25=2.00$，current-policy 比率为 $r=0.75\div0
 
 ### 接下来
 
-下一步把 $r=1.50$ 裁到配置范围 $[0.80,1.20]$，再沿用第 8 章第 4 步的正负 advantage 规则，选择较大的 policy-loss 候选值。
+下一步先用同一 prompt 的两个 reward 算出 advantage，再把 $r=1.50$ 裁到 $[0.80,1.20]$。同 prompt 居中来自第 6 章第 5 步，advantage 定义来自第 19 章第 1 步。
 
 来源：`areal/utils/functional/functional.py:175-220`；`areal/api/cli_args.py:642-647`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
 
-## 第 3 步 · 先裁比率，再比较 loss
+## 第 3 步 · 从奖励到裁剪后的 loss
 
-**一句话。** 先把 current-policy 比率裁到 $[0.80,1.20]$，advantage 的正负再决定哪个 loss 候选值更大。
+**一句话。** 同一 prompt 的 reward 先变成 token 的 advantage，正负再决定哪个 policy-loss 候选值更大。
 
 ### 图上是什么
 
-- 比率尺标出配置区间 $[1-0.20,1+0.20]=[0.80,1.20]$。圆点从 $r=1.50$ 移到 $r_{clip}=1.20$。
-- 蓝卡使用 $A=+2$。原始候选值为 $-3.00$，裁剪候选值为 $-2.40$，所以 `max` 选择 $-2.40$。
-- 橙卡使用 $A=-2$。原始候选值为 $+3.00$，裁剪候选值为 $+2.40$，所以 `max` 选择 $+3.00$。
-- 这些 policy-loss 候选值还没有乘 behavior weight。第 8 章第 4 步已经讲过 advantage 是实际结果减模型预期，也演示过相同的正负比较。
+- 构造的 prompt 有两个回答，reward 为 $[1,0]$。token `x` 在 reward 为 1 的回答里，另一个是构造的对照回答。
+- 平均 reward 是 $(1+0)/2=0.50$。每个 reward 减去平均值，得到回答的 advantage $[+0.50,-0.50]$。第 6 章第 5 步演过同样的同 prompt 居中。
+- 回答中的每个生成 token 都继承这个回答的 advantage。第 19 章第 1 步把 advantage 定义为实际结果减模型预期。
+- loss 卡是另一个手算例：把上面算出的值换成 $A=+2$ 和 $A=-2$，只保留正负。最小化 $-Ar$ 时，$A>0$ 会偏向更大的 $p_\theta$，$A<0$ 会偏向更小的 $p_\theta$。
+- 比率尺标出 $[1-0.20,1+0.20]=[0.80,1.20]$。圆点从 $r=1.50$ 移到 $r_{clip}=1.20$。
+- $A=+2$ 时，`max` 选择裁剪候选值 $-2.40$，不选 $-3.00$。$A=-2$ 时，选择原始候选值 $+3.00$，不选 $+2.40$。这些 policy loss 还没有乘 behavior weight。
 
 ### 公式与符号
 
+$$\bar R=\frac{1}{2}\sum_{j=1}^{2}R_j,\qquad A_j=R_j-\bar R,\qquad A_{j,t}=A_j$$
 $$r_{clip}=\operatorname{clamp}(r,1-\epsilon,1+\epsilon)$$
 $$\ell_1=-Ar,\qquad \ell_2=-Ar_{clip},\qquad \ell=\max(\ell_1,\ell_2)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
+| $R_j$ | 同一 prompt 的第 $j$ 个回答的 reward | 构造为 1 和 0 |
+| $\bar R$ | 这些回答的平均 reward | 0.50；第 6 章第 5 步的居中规则 |
+| $A_j,A_{j,t}$ | 回答的 advantage，以及 token $t$ 继承的同一个值 | 算得 +0.50 和 −0.50；第 19 章第 1 步的定义 |
+| $A$ | 手算 loss 卡中的 advantage | 构造为 +2 或 −2，不是上面算出的 ±0.50 |
 | $r$ | current-policy 比率 1.50 | 第 2 步 |
 | $\epsilon$ | 裁剪宽度 0.20 | `eps_clip` |
-| $A$ | advantage：实际结果减模型预期 | 第 8 章第 4 步；这里构造为 +2 或 −2 |
 | $\ell_1,\ell_2$ | 原始和裁剪后的 policy-loss 候选值 | `pg_loss1` 和 `pg_loss2` |
 | $\ell$ | 乘 behavior weight 前选出的较大值 | `pg_loss` |
 
 ### 代入图上的数
 
-$A=+2$ 时，$\ell_1=-2\times1.50=-3.00$，$\ell_2=-2\times1.20=-2.40$，所以 $\ell=-2.40$。$A=-2$ 时，$\ell_1=+3.00$，$\ell_2=+2.40$，所以 $\ell=+3.00$。$r=1$ 时 $r_{clip}=1$，无论正负，两个候选值都相同。
+奖励链为 $[1,0]\rightarrow\bar R=0.50\rightarrow[A_1,A_2]=[1-0.50,0-0.50]=[+0.50,-0.50]$。回答 1 的所有 token 继承 +0.50，回答 2 的所有 token 继承 −0.50。
+
+另一个手算例中，$A=+2$ 时 $\ell_1=-2\times1.50=-3.00$、$\ell_2=-2\times1.20=-2.40$，所以 $\ell=-2.40$。$A=-2$ 时 $\ell_1=+3.00$、$\ell_2=+2.40$，所以 $\ell=+3.00$。$r=1$ 时，无论正负，两个候选值都相同。
 
 ### 接下来
 
 下一步把选出的 loss 乘上 behavior weight，并在同一对 token 上比较默认不过滤和可选 1.5 上限两条路径。
 
-来源：`areal/utils/functional/functional.py:192-208`；`areal/api/cli_args.py:555-562`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。本章不使用更高的非对称裁剪或 dual clip。
+来源：`areal/utils/functional/functional.py:192-208`；`areal/api/cli_args.py:555-562`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。reward 对和 ±2 手算值都是构造的。同 prompt 居中见第 6 章第 5 步，advantage 定义见第 19 章第 1 步；第 8 章第 4 步在另一种后端上演过同样的正负 loss 比较。本章不使用更高的非对称裁剪或 dual clip。
 
 ## 第 4 步 · behavior 上限只过滤分子
 
