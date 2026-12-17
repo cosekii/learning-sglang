@@ -14,6 +14,7 @@
     VOXT_HELPER_RESTART_DELAYS_S,
     VOXT_HELPER_SHUTDOWN_WAIT_S,
     VOXT_HELPER_EXIT_WAIT_S,
+    VOXT_HELPER_STOP_EXIT_EXAMPLE_S,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -29,8 +30,8 @@
     caption: 'A crash fails the calls already waiting. The app restarts after 1, 2, then 4 s, three times at most.',
     captionZh: 'helper 崩了，正在等的请求马上失败。应用隔 1、2、4 秒重启，最多三次。',
   }, {
-    caption: 'Stop marks the exit as on purpose. It sends shutdown, closes the input, then waits 3 s before killing.',
-    captionZh: '停止时把这次退出标成「故意的」。先发 shutdown、关掉输入，等 3 秒还没走就杀掉。',
+    caption: `Stop marks the exit as on purpose. Shutdown, close input, wait ${VOXT_HELPER_EXIT_WAIT_S} s; kill only a helper still there.`,
+    captionZh: `停止时把这次退出标成「故意的」。发 shutdown、关输入、等 ${VOXT_HELPER_EXIT_WAIT_S} 秒；还在才杀掉。`,
   }, {
     caption: 'An update replaces the whole app; it starts no helper until you restart. How does one build reach many Macs?',
     captionZh: '更新会换掉整个 app；不重启就不起 helper。一个构建怎样到达很多台 Mac？',
@@ -46,8 +47,8 @@
     en: `An unexpected exit marks the helper failed and fails every call still waiting. The app then waits 1 s, 2 s, then 4 s before restarting, because the wait is the smaller of one second shifted by the number of restarts and 30 s. It allows at most ${VOXT_HELPER_MAX_RESTARTS} automatic restarts inside ${VOXT_HELPER_RESTART_WINDOW_MIN} minutes; a fourth crash stays failed until a manual restart.`,
     zh: `非预期退出把 helper 标成失败，并让所有还在等的请求立刻失败。应用随后等 1 秒、2 秒、4 秒再重启，因为等待时间取「1 秒左移重启次数」和 30 秒中较小的那个。${VOXT_HELPER_RESTART_WINDOW_MIN} 分钟内最多自动重启 ${VOXT_HELPER_MAX_RESTARTS} 次；第四次崩溃就停在失败，等手动重启。`,
   }, {
-    en: `Before Stop the helper runs and is not marked intentional. Stop marks the process intentional and sets its state to Stopped immediately, before it sends helper.shutdown with a ${VOXT_HELPER_SHUTDOWN_WAIT_S} second limit. It then closes the input and waits up to ${VOXT_HELPER_EXIT_WAIT_S} seconds for the process to exit before killing it. Because the supervisor already forgot this process, the later exit returns before any crash branch, so no restart is scheduled.`,
-    zh: `停止之前 helper 在跑，也没有标成 intentional。Stop 先把进程标成 intentional，并立刻把状态设成 Stopped，然后才发最多等 ${VOXT_HELPER_SHUTDOWN_WAIT_S} 秒的 helper.shutdown。接着关掉输入，最多等 ${VOXT_HELPER_EXIT_WAIT_S} 秒让它退出，还没走就杀掉。因为 supervisor 已经不再记着这个进程，后来的退出在崩溃分支之前就返回，所以不安排重启。`,
+    en: `Two separate runs show the same stop. In both, Stop marks the helper intentional and sets its state to stopped before it sends helper.shutdown with a ${VOXT_HELPER_SHUTDOWN_WAIT_S} second limit, then closes the input; the helper process may still be running while the state already says stopped. In run A the helper exits on its own at ${VOXT_HELPER_STOP_EXIT_EXAMPLE_S} seconds, before the ${VOXT_HELPER_EXIT_WAIT_S} second wait ends, so the app never calls kill. In run B the helper is still there after ${VOXT_HELPER_EXIT_WAIT_S} seconds, so the app calls kill and waits for it to exit. Both exits are intentional, so no crash branch runs and no restart is scheduled; a call still waiting fails with helper exited when the process exits. The ${VOXT_HELPER_STOP_EXIT_EXAMPLE_S} second exit time and ${VOXT_HELPER_STOP_EXIT_EXAMPLE_S / 2} second midpoint are constructed; 1 second and 3 seconds are real.`,
+    zh: `两次分开的运行演同一次停止。两边都是 Stop 先把 helper 标成 intentional、把状态设成 stopped，然后才发最多等 ${VOXT_HELPER_SHUTDOWN_WAIT_S} 秒的 helper.shutdown，再关掉输入；状态已经写着 stopped 时，helper 进程可能还在跑。A 运行里 helper 在 ${VOXT_HELPER_STOP_EXIT_EXAMPLE_S} 秒自己退出，没到 ${VOXT_HELPER_EXIT_WAIT_S} 秒的等待上限，所以应用不会调用 kill。B 运行里过了 ${VOXT_HELPER_EXIT_WAIT_S} 秒 helper 还在，应用就调用 kill，再等它退出。两次退出都是故意的，所以不走崩溃分支，也不安排重启；进程退出时，还在等的请求会以 helper exited 失败。${VOXT_HELPER_STOP_EXIT_EXAMPLE_S} 秒的退出时刻和 ${VOXT_HELPER_STOP_EXIT_EXAMPLE_S / 2} 秒的中点是构造的；1 秒和 3 秒是真实的。`,
   }, {
     en: `An update replaces the app bundle, helper binary included, while the app keeps running. Before the next start the app checks whether its own bundle is stale. If it is, the app starts no helper and marks the state failed with a restart message; it does not restart, because the new helper belongs to the new app. Separately, if the bundle is not stale but the helper answers another protocol, the app stops it and asks you to rebuild it.`,
     zh: `更新会换掉应用包，也换掉里面的 helper，而应用还在跑。下一次启动之前，应用先检查自己的包是不是已经被换掉。若已换掉，它不启动 helper，把状态标成失败并提示重启；它不会自动重启，因为新 helper 属于新应用。另一种情况：包没被换掉，但 helper 报出别的协议号，应用停掉它并提示重新构建。`,
@@ -65,10 +66,10 @@
     return () => query.removeEventListener('change', update);
   });
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [720, 720, 760, 720, 720] : [540, 560, 540, 520, 560])[step]);
+  const W = $derived(phone ? (step === 3 ? 340 : 300) : 720);
+  const H = $derived((phone ? [720, 720, 760, 330, 720] : [540, 560, 540, 540, 560])[step]);
 
-  const PHASE_COUNTS = [4, 4, 5, 4, 4];
+  const PHASE_COUNTS = [4, 4, 5, 8, 4];
   const PHASE_MS = 1000;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -96,11 +97,16 @@
   const used = $derived(Math.min(phase, VOXT_HELPER_MAX_RESTARTS));
   const clockA = $derived(phase >= 2 ? 0.4 : 0);
   const clockB = $derived(phase >= 3 ? VOXT_HELPER_HELLO_TIMEOUT_S : phase === 2 ? VOXT_HELPER_HELLO_TIMEOUT_S / 2 : 0);
+  const stopExitS = VOXT_HELPER_STOP_EXIT_EXAMPLE_S;
+  const stopClockA = $derived(phase >= 5 ? stopExitS : phase === 4 ? stopExitS / 2 : 0);
+  const stopClockB = $derived(phase >= 6 ? VOXT_HELPER_EXIT_WAIT_S : phase >= 5 ? stopExitS : phase === 4 ? stopExitS / 2 : 0);
+  const stopExitedA = $derived(phase >= 5);
+  const stopExitedB = $derived(phase >= 7);
   const stopRows = [
-    { en: ['Stop() is pressed', 'mark this exit intentional'], zh: ['按下停止', '把这次退出标成故意'] },
-    { en: ['send helper.shutdown', `answer within ${VOXT_HELPER_SHUTDOWN_WAIT_S} s`], zh: ['发送 helper.shutdown', `${VOXT_HELPER_SHUTDOWN_WAIT_S} 秒内回答`] },
-    { en: ['close the input', 'no more audio or requests'], zh: ['关掉输入', '不再收声音和请求'] },
-    { en: [`wait ${VOXT_HELPER_EXIT_WAIT_S} s`, '3 s to exit on its own, then kill'], zh: [`等 ${VOXT_HELPER_EXIT_WAIT_S} 秒`, '留 3 秒自己退出，再杀'] },
+    { en: 'Stop() pressed → mark intentional · state stopped', zh: '按下停止 → 标记 intentional · 状态 stopped' },
+    { en: `send helper.shutdown → answer within ${VOXT_HELPER_SHUTDOWN_WAIT_S} s`, zh: `发送 helper.shutdown → ${VOXT_HELPER_SHUTDOWN_WAIT_S} 秒内回答` },
+    { en: 'close the input → no more audio or requests', zh: '关掉输入 → 不再收声音和请求' },
+    { en: `wait up to ${VOXT_HELPER_EXIT_WAIT_S} s → exit on its own, or kill`, zh: `最多等 ${VOXT_HELPER_EXIT_WAIT_S} 秒 → 自己退出，或杀掉` },
   ];
 </script>
 
@@ -320,61 +326,126 @@
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {/if}
       {:else if step === 3}
-        <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('STOP ON PURPOSE', '故意停止')}</text>
-        <text x={W / 2} y={phone ? 45 : 56} text-anchor="middle" class="subtitle">{t(`shutdown · ${VOXT_HELPER_SHUTDOWN_WAIT_S} s · then ${VOXT_HELPER_EXIT_WAIT_S} s`, `shutdown · ${VOXT_HELPER_SHUTDOWN_WAIT_S} 秒 · 再等 ${VOXT_HELPER_EXIT_WAIT_S} 秒`)}</text>
+        <text x={W / 2} y={phone ? 26 : 30} text-anchor="middle" class="title">{t('STOP ON PURPOSE', '故意停止')}</text>
+        <text x={W / 2} y={phone ? 43 : 56} text-anchor="middle" class="subtitle">{t(`shutdown ${VOXT_HELPER_SHUTDOWN_WAIT_S} s → close input → wait up to ${VOXT_HELPER_EXIT_WAIT_S} s`, `shutdown ${VOXT_HELPER_SHUTDOWN_WAIT_S} 秒 → 关输入 → 最多等 ${VOXT_HELPER_EXIT_WAIT_S} 秒`)}</text>
 
         {#if phone}
-          <rect x="20" y="76" width="260" height="96" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="36" y="100" class="label">{t('HELPER', 'helper')}</text>
-          <text x="36" y="124" class="detail">{phase === 0 ? t('state: running', '状态：运行中') : t('state: stopped', '状态：已停止')}</text>
-          <text x="36" y="146" class="detail">{phase === 0 ? t('intentional: false', 'intentional：false') : t('intentional: true', 'intentional：true')}</text>
-          <text x="36" y="168" class="detail">{t('restartAt: — (no restart)', 'restartAt：—（不重启）')}</text>
+          <rect x="16" y="50" width="308" height="56" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="28" y="66" class="label">{t('HELPER', 'HELPER')}</text>
+          {#if phase >= 1}
+            <text x="312" y="66" text-anchor="end" class="label">{t('ON PURPOSE · NO RESTART', '故意的 · 不重启')}</text>
+          {/if}
+          <text x="28" y="83" class="detail">{phase === 0 ? t('state: running', '状态：运行中') : t('state: stopped · set before shutdown', '状态：已停止 · 在 shutdown 前设好')}</text>
+          <text x="28" y="99" class="detail">{phase === 0 ? t('intentional: false · next restart: none', 'intentional：false · 下次重启：无') : t('intentional: true · next restart: none', 'intentional：true · 下次重启：无')}</text>
 
+          <rect x="16" y="110" width="308" height="84" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="126" class="label">{t('STOP SEQUENCE', '停止顺序')}</text>
           {#each stopRows as row, i}
             {#if phase >= i + 1}
-              <text x="24" y={196 + i * 74} class="pt" fill="var(--accent)">·</text>
-              <text x="36" y={196 + i * 74} class="detail">{t(row.en[0], row.zh[0])}</text>
-              <text x="36" y={218 + i * 74} class="detail muted">{t(row.en[1], row.zh[1])}</text>
+              {@const active = Math.min(phase - 1, 3) === i}
+              <text x="24" y={141 + i * 15} class="pt" fill={active ? 'var(--accent)' : 'var(--muted)'}>·</text>
+              <text x="34" y={141 + i * 15} class="detail" fill={active ? 'var(--accent)' : 'var(--fg)'}>{t(row.en, row.zh)}</text>
             {/if}
           {/each}
 
-          {#if phase >= 3}
-            <rect x="20" y="492" width="260" height="80" rx="10" fill="var(--bg)" stroke="var(--gen)" />
-            <text x="36" y="516" class="label">{t('ON PURPOSE · NO RESTART', '故意的 · 不重启')}</text>
-            <text x="36" y="540" class="detail">{t('the planner makes no new process', '不安排新进程')}</text>
+          <rect x="16" y="198" width="148" height="84" rx="10" fill="var(--bg)" stroke={stopExitedA ? 'var(--gen)' : phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="28" y="213" class="label">{t(`A · EXITS IN ${stopExitS} s`, `A · ${stopExitS} 秒自己退出`)}</text>
+          <rect x="28" y="219" width="90" height="8" rx="4" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="28" y="219" width={(stopClockA / VOXT_HELPER_EXIT_WAIT_S) * 90} height="8" rx="4" fill={stopExitedA ? 'var(--gen)' : 'var(--accent)'} />
+          {#if phase >= 4}
+            <line x1={28 + (stopClockA / VOXT_HELPER_EXIT_WAIT_S) * 90} y1="215" x2={28 + (stopClockA / VOXT_HELPER_EXIT_WAIT_S) * 90} y2="231" stroke={stopExitedA ? 'var(--gen)' : 'var(--accent)'} stroke-width="2" />
           {/if}
-          {#if phase >= 1}
-            <text x="24" y="470" class="pt">·</text>
-            <text x="36" y="470" class="detail">{t('A call still waiting fails: helper exited.', '还在等的请求会失败：helper exited。')}</text>
+          <text x="122" y="227" class="detail muted">{VOXT_HELPER_EXIT_WAIT_S} s</text>
+          <text x="28" y="243" class="detail muted">{t(`clock: ${stopClockA.toFixed(1)} s`, `时钟：${stopClockA.toFixed(1)} 秒`)}</text>
+          <text x="28" y="259" class="detail" fill={stopExitedA ? 'var(--gen)' : 'var(--fg)'}>{stopExitedA ? t('exited on its own', '自己退出了') : phase >= 4 ? t('waiting for exit', '等它退出') : t('process: running', '进程：运行中')}</text>
+          {#if stopExitedA}
+            <text x="28" y="274" class="detail" fill="var(--gen)">{t('no kill()', '没调 kill()')}</text>
           {/if}
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: supervise.go:183-215 (1 s request, 3 s wait).', '出处：supervise.go:183-215（请求 1 秒，等待 3 秒）。')}</text>
-          {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 44} />{/if}
+
+          <rect x="176" y="198" width="148" height="84" rx="10" fill="var(--bg)" stroke={stopExitedB ? 'var(--gen)' : phase >= 6 ? 'var(--eos)' : phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="188" y="213" class="label">{t(`B · STILL AT ${VOXT_HELPER_EXIT_WAIT_S} s`, `B · ${VOXT_HELPER_EXIT_WAIT_S} 秒时还在`)}</text>
+          <rect x="188" y="219" width="90" height="8" rx="4" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="188" y="219" width={(stopClockB / VOXT_HELPER_EXIT_WAIT_S) * 90} height="8" rx="4" fill={stopExitedB ? 'var(--gen)' : phase >= 6 ? 'var(--eos)' : 'var(--accent)'} />
+          {#if phase >= 4}
+            <line x1={188 + (stopClockB / VOXT_HELPER_EXIT_WAIT_S) * 90} y1="215" x2={188 + (stopClockB / VOXT_HELPER_EXIT_WAIT_S) * 90} y2="231" stroke={stopExitedB ? 'var(--gen)' : phase >= 6 ? 'var(--eos)' : 'var(--accent)'} stroke-width="2" />
+          {/if}
+          <text x="282" y="227" class="detail muted">{VOXT_HELPER_EXIT_WAIT_S} s</text>
+          <text x="188" y="243" class="detail muted">{t(`clock: ${stopClockB.toFixed(1)} s`, `时钟：${stopClockB.toFixed(1)} 秒`)}</text>
+          <text x="188" y="259" class="detail" fill={stopExitedB ? 'var(--gen)' : phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 7 ? t('wait for exit', '等它退出') : phase === 6 ? t(`still there at ${VOXT_HELPER_EXIT_WAIT_S} s`, `${VOXT_HELPER_EXIT_WAIT_S} 秒时还在`) : phase === 5 ? t('still running', '还在跑') : phase >= 4 ? t('waiting for exit', '等它退出') : t('process: running', '进程：运行中')}</text>
+          {#if phase === 6}
+            <text x="188" y="274" class="detail" fill="var(--eos)">{t('→ kill()', '→ kill()')}</text>
+          {:else if phase >= 7}
+            <text x="188" y="274" class="detail" fill="var(--gen)">{t('→ exited · no restart', '→ 已退出 · 不重启')}</text>
+          {/if}
+
+          {#if stopExitedA}
+            <text x={W / 2} y="299" text-anchor="middle" class="detail">{t('A call still waiting fails: helper exited.', '还在等的请求会失败：helper exited。')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Source: supervise.go:183-215; ${stopExitS} s exit is constructed.`, `出处：supervise.go:183-215；${stopExitS} 秒退出是构造的。`)}</text>
+          {#if !reduced}<LoopProgress ms={lapMs} {lap} x={272} y={8} />{/if}
         {:else}
-          <rect x="470" y="94" width="210" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="488" y="120" class="label">{t('HELPER', 'helper')}</text>
-          <text x="488" y="148" class="detail">{phase === 0 ? t('state: running', '状态：运行中') : t('state: stopped', '状态：已停止')}</text>
-          <text x="488" y="176" class="detail">{phase === 0 ? t('intentional: false', 'intentional：false') : t('intentional: true', 'intentional：true')}</text>
-          <text x="488" y="204" class="detail">{t('restartAt: — (no restart)', 'restartAt：—（不重启）')}</text>
-          <text x="488" y="228" class="detail muted">{t('state goes straight to stopped', '状态直接变成 stopped')}</text>
+          <rect x="40" y="84" width="220" height="150" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="60" y="110" class="label">{t('HELPER', 'HELPER')}</text>
+          <text x="60" y="140" class="detail">{phase === 0 ? t('state: running', '状态：运行中') : t('state: stopped', '状态：已停止')}</text>
+          <text x="60" y="166" class="detail">{phase === 0 ? t('intentional: false', 'intentional：false') : t('intentional: true', 'intentional：true')}</text>
+          <text x="60" y="192" class="detail">{t('next restart: none', '下次重启：无')}</text>
+          <text x="60" y="218" class="detail muted">{phase === 0 ? t('not stopped yet', '还没停止') : t('set before helper.shutdown', '在 helper.shutdown 之前就设好')}</text>
 
+          <rect x="280" y="84" width="400" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="300" y="110" class="label">{t('STOP SEQUENCE', '停止顺序')}</text>
           {#each stopRows as row, i}
             {#if phase >= i + 1}
-              <text x="44" y={150 + i * 62} class="pt" fill="var(--accent)">·</text>
-              <text x="60" y={150 + i * 62} class="detail">{t(row.en[0], row.zh[0])}</text>
-              <text x="250" y={150 + i * 62} class="detail muted">{t(row.en[1], row.zh[1])}</text>
+              {@const active = Math.min(phase - 1, 3) === i}
+              <text x="290" y={138 + i * 24} class="pt" fill={active ? 'var(--accent)' : 'var(--muted)'}>·</text>
+              <text x="302" y={138 + i * 24} class="detail" fill={active ? 'var(--accent)' : 'var(--fg)'}>{t(row.en, row.zh)}</text>
             {/if}
           {/each}
 
-          {#if phase >= 3}
-            <rect x="40" y="414" width="640" height="70" rx="10" fill="var(--bg)" stroke="var(--gen)" />
-            <text x="60" y="440" class="label">{t('ON PURPOSE · NO RESTART', '故意的 · 不重启')}</text>
-            <text x="60" y="464" class="detail">{t('This exit is planned, so Step 3\'s 1/2/4 s waits are not used.', '这次退出是计划好的，不用第 3 步的 1／2／4 秒等待。')}</text>
+          <rect x="40" y="250" width="310" height="156" rx="10" fill="var(--bg)" stroke={stopExitedA ? 'var(--gen)' : phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="60" y="276" class="label">{t(`RUN A · EXITS IN ${stopExitS} s`, `A 运行 · ${stopExitS} 秒自己退出`)}</text>
+          <rect x="60" y="286" width="240" height="10" rx="5" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="60" y="286" width={(stopClockA / VOXT_HELPER_EXIT_WAIT_S) * 240} height="10" rx="5" fill={stopExitedA ? 'var(--gen)' : 'var(--accent)'} />
+          {#if phase >= 4}
+            <line x1={60 + (stopClockA / VOXT_HELPER_EXIT_WAIT_S) * 240} y1="282" x2={60 + (stopClockA / VOXT_HELPER_EXIT_WAIT_S) * 240} y2="300" stroke={stopExitedA ? 'var(--gen)' : 'var(--accent)'} stroke-width="2" />
           {/if}
+          {#each [0, 1, 2, 3] as sec}
+            <text x={60 + sec * 80} y="314" text-anchor={sec === 0 ? 'start' : 'middle'} class="detail muted">{sec === 0 ? '0' : `${sec} s`}</text>
+          {/each}
+          <text x="60" y="342" class="detail muted">{t(`clock: ${stopClockA.toFixed(1)} s / ${VOXT_HELPER_EXIT_WAIT_S} s`, `时钟：${stopClockA.toFixed(1)} 秒 / ${VOXT_HELPER_EXIT_WAIT_S} 秒`)}</text>
+          <text x="60" y="368" class="detail" fill={stopExitedA ? 'var(--gen)' : 'var(--fg)'}>{stopExitedA ? t('exited on its own', '自己退出了') : phase >= 4 ? t('waiting for exit', '等它退出') : t('process: running', '进程：运行中')}</text>
+          {#if stopExitedA}
+            <text x="60" y="392" class="detail" fill="var(--gen)">{t('no kill()', '没调 kill()')}</text>
+          {/if}
+
+          <rect x="370" y="250" width="310" height="156" rx="10" fill="var(--bg)" stroke={stopExitedB ? 'var(--gen)' : phase >= 6 ? 'var(--eos)' : phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="390" y="276" class="label">{t(`RUN B · STILL THERE AT ${VOXT_HELPER_EXIT_WAIT_S} s`, `B 运行 · ${VOXT_HELPER_EXIT_WAIT_S} 秒时还在`)}</text>
+          <rect x="390" y="286" width="240" height="10" rx="5" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="390" y="286" width={(stopClockB / VOXT_HELPER_EXIT_WAIT_S) * 240} height="10" rx="5" fill={stopExitedB ? 'var(--gen)' : phase >= 6 ? 'var(--eos)' : 'var(--accent)'} />
+          {#if phase >= 4}
+            <line x1={390 + (stopClockB / VOXT_HELPER_EXIT_WAIT_S) * 240} y1="282" x2={390 + (stopClockB / VOXT_HELPER_EXIT_WAIT_S) * 240} y2="300" stroke={stopExitedB ? 'var(--gen)' : phase >= 6 ? 'var(--eos)' : 'var(--accent)'} stroke-width="2" />
+          {/if}
+          {#each [0, 1, 2, 3] as sec}
+            <text x={390 + sec * 80} y="314" text-anchor={sec === 0 ? 'start' : 'middle'} class="detail muted">{sec === 0 ? '0' : `${sec} s`}</text>
+          {/each}
+          <text x="390" y="342" class="detail muted">{t(`clock: ${stopClockB.toFixed(1)} s / ${VOXT_HELPER_EXIT_WAIT_S} s`, `时钟：${stopClockB.toFixed(1)} 秒 / ${VOXT_HELPER_EXIT_WAIT_S} 秒`)}</text>
+          <text x="390" y="368" class="detail" fill={stopExitedB ? 'var(--gen)' : phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 7 ? t('wait for exit', '等它退出') : phase === 6 ? t(`still there at ${VOXT_HELPER_EXIT_WAIT_S} s`, `${VOXT_HELPER_EXIT_WAIT_S} 秒时还在`) : phase === 5 ? t('still running', '还在跑') : phase >= 4 ? t('waiting for exit', '等它退出') : t('process: running', '进程：运行中')}</text>
+          {#if phase === 6}
+            <text x="390" y="392" class="detail" fill="var(--eos)">{t('→ kill()', '→ kill()')}</text>
+          {:else if phase >= 7}
+            <text x="390" y="392" class="detail" fill="var(--gen)">{t('→ exited · no restart', '→ 已退出 · 不重启')}</text>
+          {/if}
+
           {#if phase >= 1}
-            <text x="44" y="376" class="pt">·</text>
-            <text x="60" y="376" class="detail">{t('A call still waiting fails: helper exited.', '还在等的请求会失败：helper exited。')}</text>
+            <rect x="40" y="420" width="640" height="76" rx="10" fill="var(--bg)" stroke="var(--gen)" />
+            <text x="60" y="444" class="label">{t('ON PURPOSE · NO RESTART', '故意的 · 不重启')}</text>
+            <text x="44" y="468" class="pt">·</text>
+            <text x="56" y="468" class="detail">{t("This exit is planned, so Step 3's 1/2/4 s waits are not used.", '这次退出是计划好的，不用第 3 步的 1／2／4 秒等待。')}</text>
           {/if}
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: supervise.go:183-215; supervise_proc.go:232-254.', '出处：supervise.go:183-215；supervise_proc.go:232-254。')}</text>
+          {#if stopExitedA}
+            <text x="44" y="490" class="pt">·</text>
+            <text x="56" y="490" class="detail">{t('A call still waiting fails: helper exited.', '还在等的请求会失败：helper exited。')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Source: supervise.go:183-215; supervise_proc.go:240-249. The ${stopExitS} s exit is constructed.`, `出处：supervise.go:183-215；supervise_proc.go:240-249。${stopExitS} 秒退出是构造的。`)}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {/if}
       {:else}

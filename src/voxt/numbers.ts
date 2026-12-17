@@ -1081,6 +1081,7 @@ export const VOXT_HELPER_RESTART_WINDOW_MIN = 10;
 export const VOXT_HELPER_RESTART_DELAYS_S = [1, 2, 4]; // min(1 s << n, 30 s), n = 0, 1, 2
 export const VOXT_HELPER_SHUTDOWN_WAIT_S = 1; // the shutdown request's own timeout
 export const VOXT_HELPER_EXIT_WAIT_S = 3;     // then wait 3 s, then kill
+export const VOXT_HELPER_STOP_EXIT_EXAMPLE_S = 1.2; // constructed: run A exits before the 3 s wait ends
 
 // Ch. 31 (appendix), the local model servers. Sources:
 // Voxt/internal/omni/runtime.go:21-34 (EnvRuntime, ServerBinary, StartTimeout

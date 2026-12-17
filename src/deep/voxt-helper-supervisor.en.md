@@ -107,17 +107,17 @@ A crash is not the only way the process ends. Step 4 is the stop the app asks fo
 
 ## Step 4 · Stop on purpose
 
-> **In one line:** A deliberate stop sets the state to stopped, sends `helper.shutdown`, closes the input and waits up to 3 s before killing, and it schedules no restart.
+> **In one line:** A deliberate stop marks the helper intentional and its state stopped at once, sends `helper.shutdown` and closes the input. Two runs wait up to 3 s: one helper exits on its own and is never killed; one is still there at 3 s, so the app kills it and waits for it to exit. Neither schedules a restart.
 
 - Before Stop the helper is running and is not marked intentional.
-- Stop marks it intentional and sets the state straight to stopped, then sends `helper.shutdown` with a one-second limit and closes the input.
-- It waits up to three seconds for the process to exit; if it stays, it kills it. None of this counts as a crash.
+- Stop marks it intentional and sets the state straight to stopped before sending `helper.shutdown` with a one-second limit, then closes the input; the process may still be running while the state already reads stopped.
+- Two runs wait up to three seconds: in run A the helper exits on its own at 1.2 s (constructed), before the limit, so `kill` is never called; in run B it is still there at 3 s, so the app kills it and waits for it to exit. Neither exit counts as a crash or schedules a restart.
 
 ### The stop sequence
 
-`Stop` sets `stopped`, stops any pending restart timer, marks the process `intentional`, clears `s.proc` and sets the state to `Stopped` before it talks to the helper (`supervise.go:183-200`). The state enum has no `stopping` value (`Voxt/internal/helper/helper.go:61-66`). It then sends `helper.shutdown` under a context of one second and closes the helper's stdin (`supervise.go:203-206`). It waits for `p.exited`, or after three seconds kills the process and waits for it (`supervise.go:207-212`).
+`Stop` sets `stopped`, stops any pending restart timer, marks the process `intentional`, clears `s.proc` and sets the state to `Stopped` before it talks to the helper (`supervise.go:183-200`). The state enum has no `stopping` value (`Voxt/internal/helper/helper.go:61-66`). It then sends `helper.shutdown` under a context of one second and closes the helper's stdin (`supervise.go:203-206`). It then selects on two things: `p.exited` or a three-second timer (`supervise.go:207-212`). In run A `p.exited` arrives at 1.2 s (constructed), inside the limit, so the select takes that branch and `p.kill()` is never called. In run B the three-second timer fires first; the code calls `p.kill()` and then waits on `<-p.exited` before returning.
 
-Because `Stop` has already set `s.proc = nil`, the later `exited` returns at `s.proc != p` (`supervise_proc.go:245-248`) before the intentional check below it. So this path records no failure and schedules no restart. The intentional branch at `supervise_proc.go:251-254` is the second guard for a process that is still current.
+Because `Stop` has already set `s.proc = nil`, the later `exited` returns at `s.proc != p` (`supervise_proc.go:246-249`) before the intentional check below it. So this path records no failure and schedules no restart. The intentional branch at `supervise_proc.go:251-254` is the second guard for a process that is still current. Pending calls still fail with `ErrExited` when the process actually exits, because `exited` closes them before it checks `s.proc` (`supervise_proc.go:240-243`).
 
 ### The numbers on the stage
 
@@ -125,13 +125,18 @@ Because `Stop` has already set `s.proc = nil`, the later `exited` returns at `s.
 | --- | --- | --- |
 | shutdown request limit | 1 s | `supervise.go:203` |
 | wait for exit | 3 s | `supervise.go:209` |
+| run A exit time | 1.2 s | constructed example, inside the 3 s limit |
+| midpoint clock | 0.6 s | constructed example (`1.2 ÷ 2`) |
+| run B kill time | 3 s | `time.After(3 * time.Second)`, `supervise.go:209-211` |
 | state | running → stopped | `helper.go:61-66`; `supervise.go:195` |
 | intentional | false → true | `supervise.go:191-193` |
-| restart scheduled | none | `supervise_proc.go:245-248` |
+| restart scheduled | none | `supervise_proc.go:246-249` |
+
+Both runs draw the same 0–3 s bar at one scale: run A's marker stops at 1.2 s, run B's reaches the 3 s end before the kill branch.
 
 ### Not on the stage
 
-The stage shows a waiting call failing, but not what happens to a job the helper was already running, or the cancel path's separate `CancelGrace` (3 s). It shows the stop handshake and the exit.
+The stage shows a waiting call failing when the process exits, but not what happens to a job the helper was already running, or the cancel path's separate `CancelGrace` (3 s). It shows the stop handshake and both wait outcomes, not the content of the shutdown reply.
 
 ### Next
 

@@ -107,17 +107,17 @@ hello 回答后 helper 就开跑了，然后它可能崩。第 3 步是重启预
 
 ## 第 4 步 · 故意停止
 
-> **一句话：** 故意停止把状态直接设成 stopped，发 `helper.shutdown`、关输入、最多等 3 秒再杀，而且不安排重启。
+> **一句话：** 故意停止先把 helper 标成 intentional、状态直接设成 stopped，再发 `helper.shutdown`、关输入。两次运行最多等 3 秒：一个 helper 自己退出，从不调 kill；一个 3 秒时还在，于是应用杀掉它再等它退出。两种都不安排重启。
 
 - 停止之前 helper 在跑，也没有标成 intentional。
-- Stop 先把它标成 intentional，状态直接设成 stopped，然后发最多等 1 秒的 `helper.shutdown`，关掉输入。
-- 它最多等 3 秒让进程退出；还不走就杀掉。这些都不算崩溃。
+- Stop 先把它标成 intentional，状态直接设成 stopped，然后才发最多等 1 秒的 `helper.shutdown`，再关掉输入；状态已经写着 stopped 时，helper 进程可能还在跑。
+- 两次运行都最多等 3 秒：A 运行里 helper 在 1.2 秒自己退出（构造值），没到上限，所以从不调用 `kill`；B 运行里 3 秒时它还在，应用就杀掉它，再等它退出。两种退出都不算崩溃，也不安排重启。
 
 ### 停止的顺序
 
-`Stop` 设 `stopped`，停掉还在等的重启定时器，把进程标成 `intentional`，清掉 `s.proc`，并在和 helper 说话之前就把状态设成 `Stopped`（`supervise.go:183-200`）。状态枚举里没有 `stopping`（`Voxt/internal/helper/helper.go:61-66`）。然后它在 1 秒的 context 下发 `helper.shutdown`，并关掉 helper 的标准输入（`supervise.go:203-206`）。它等 `p.exited`；3 秒还没到就杀掉进程再等（`supervise.go:207-212`）。
+`Stop` 设 `stopped`，停掉还在等的重启定时器，把进程标成 `intentional`，清掉 `s.proc`，并在和 helper 说话之前就把状态设成 `Stopped`（`supervise.go:183-200`）。状态枚举里没有 `stopping`（`Voxt/internal/helper/helper.go:61-66`）。然后它在 1 秒的 context 下发 `helper.shutdown`，并关掉 helper 的标准输入（`supervise.go:203-206`）。接着它在两件事里选一件：`p.exited` 或 3 秒定时器（`supervise.go:207-212`）。A 运行里 `p.exited` 在 1.2 秒到达（构造值），没到上限，`select` 走这一支，从不调用 `p.kill()`。B 运行里 3 秒定时器先到，代码调用 `p.kill()`，再等 `<-p.exited` 才返回。
 
-因为 `Stop` 已经把 `s.proc` 设成 nil，后来的 `exited` 在 `s.proc != p` 处就返回（`supervise_proc.go:245-248`），走到下面的 intentional 检查之前。所以这条路径不记录失败，也不安排重启。`supervise_proc.go:251-254` 的 intentional 分支是给「进程仍然是当前进程」的情况留的第二道检查。
+因为 `Stop` 已经把 `s.proc` 设成 nil，后来的 `exited` 在 `s.proc != p` 处就返回（`supervise_proc.go:246-249`），走到下面的 intentional 检查之前。所以这条路径不记录失败，也不安排重启。`supervise_proc.go:251-254` 的 intentional 分支是给「进程仍然是当前进程」的情况留的第二道检查。进程真正退出时，还在等的请求仍会返回 `ErrExited`，因为 `exited` 在检查 `s.proc` 之前就关掉了它们（`supervise_proc.go:240-243`）。
 
 ### 图上的数字
 
@@ -125,13 +125,18 @@ hello 回答后 helper 就开跑了，然后它可能崩。第 3 步是重启预
 | --- | --- | --- |
 | shutdown 请求上限 | 1 秒 | `supervise.go:203` |
 | 等退出 | 3 秒 | `supervise.go:209` |
+| A 运行退出时刻 | 1.2 秒 | 构造例，在 3 秒上限以内 |
+| 中点时钟 | 0.6 秒 | 构造例（`1.2 ÷ 2`） |
+| B 运行被杀时刻 | 3 秒 | `time.After(3 * time.Second)`，`supervise.go:209-211` |
 | 状态 | running → stopped | `helper.go:61-66`；`supervise.go:195` |
 | intentional | false → true | `supervise.go:191-193` |
-| 安排的重启 | 没有 | `supervise_proc.go:245-248` |
+| 安排的重启 | 没有 | `supervise_proc.go:246-249` |
+
+两次运行画同一把 0–3 秒的尺：A 的游标停在 1.2 秒，B 的游标走到 3 秒末端才进入 kill 分支。
 
 ### 图上没有画
 
-舞台画了还在等的请求会失败，但不画 helper 已经在跑的 job 会怎样，也不画取消路径另外的 `CancelGrace`（3 秒）。它画的是停止的握手和退出。
+舞台画了进程退出时还在等的请求会失败，但不画 helper 已经在跑的 job 会怎样，也不画取消路径另外的 `CancelGrace`（3 秒）。它画的是停止的握手和两种等待结局，不画 shutdown 回答的内容。
 
 ### 接下来
 

@@ -20855,3 +20855,22 @@ build 138、transcript 7 steps 0 flag、readability／deep-check／zh-check／�
 Step 4 自检分改为 12/12、24/24、0 洞（此前 12/12 被指不成立，修复后按 transcript 复核）；手机 H=356，controls 底边最大 841.98 ≤844，最低字 10.131／10.444 CSS px。
 审计 1509 checks、0 failures（16 例×7 相结构断言、112 快照描边间隙最小 0.798 CSS px、9 负控全检出、8 deep drawer）；build 139、transcript/readability/deep-check/zh-check/mobile 全过，PNG 未目检。
 截图 `.bot/out/voxt221-audit/s4-zh-phone390-final.png`；本地地址 `http://localhost:4324/learning-sglang/voxt/ch/rewrite-and-translate/?step=4`（dev server 已停止）；Voxt-221 待协调固定复审。
+
+---
+
+## 2026-12-16 lane d · Voxt-222（helper-supervisor Step 4 等待与 kill 分支）
+
+- **起点与单元**：工作树干净，HEAD `a49621d802`；按 direction 05:31「各线先收尾当前单元，再取 queued；无 queued 时取本书最老合格开放 P1，P2 不抢占 P1」及上一轮遗留「下一单元 Voxt-222」，取 **Voxt-222（P1 · helper-supervisor Step 4 等待与 kill 分支不可达）**。只改 Inside Voxt Ch.30 `helper-supervisor` 的 `HelperSupervisor.svelte`、双语 deep、MDX、`src/voxt/numbers.ts`、`docs/plan-voxt.md`、transcript、评分卡、progress 与本报告；未改其他步、其他章、其他书或 `.bot/memory/`。Voxt-222 保持开放待协调固定复审。
+- **修复机制**：`PHASE_COUNTS[3]` 4→8（phase 0–7），让原先永不可达的 `wait up to 3 s → exit on its own, or kill` 行可达，并演两个独立结局（同一布局、同一 0–3 秒尺，时钟 0→0.6→1.2／3.0）：
+  - 共有的执行顺序逐相出现：Stop 按下 → `intentional: true`、状态直接 `stopped`（`set before helper.shutdown`，进程在 A/B 退出前仍写 `process: running`）→ 发 `helper.shutdown`（1 秒内回答）→ 关输入 → 最多等 3 秒。
+  - **RUN A · EXITS IN 1.2 s**：helper 在 1.2 秒（构造值，deep／脚注／MDX 标明）自己退出，未到 3 秒上限，终态 `exited on its own` / `no kill()`。
+  - **RUN B · STILL THERE AT 3 s**：时钟走到 3.0 秒仍 `still there at 3 s → kill()`，下一相 `wait for exit → exited · no restart`。pending call 在进程退出后失败（电话在 phase≥5 出现，桌面 notes 第二行同相出现）；notes 第一行与标签 phase≥1 出现。`restartAt` 改白话 `next restart: none`。caption 改为「Stop marks the exit as on purpose. Shutdown, close input, wait 3 s; kill only a helper still there.」／「停止时把这次退出标成「故意的」。发 shutdown、关输入、等 3 秒；还在才杀掉。」，ARIA／双语 deep Step 4（含 `1.2 s`／`0.6 s` 构造值表与 `supervise.go:207-212`、`supervise_proc.go:240-243`、`:246-249`）与 MDX 同步；源码 pin 保持 `sglang-omni origin/main@4c9e486a1d`（`supervise.go` 与 `supervise_proc.go` 在该 pin 与当前 `55049df83b` 一致，核对行号）。
+- **手机布局**：Step 4 手机专用 W=340、H=330（其他步保持 W=300；`src/components/voxt/HelperSupervisor.svelte` 的 `W`/`H` 仅 Step 4 用新值），LoopProgress 移到右上 `(x=272, y=8)`；左上 helper 卡、四行停止顺序、并排 A/B 两卡（148×84，条宽 90 px = 3 秒）与底部 pending-call 行、脚注。双语 360／390／430 px controls 底边：en 828.66／825.38／840.22，zh 792.41／792.41／818.14（最大 840.22 ≤844）；caption 顶边在首屏内，无横向滚动；最低可见 SVG 字桌面 10.517、手机 360 10.444 CSS px。
+- **定向审计（`.bot/out/voxt222-audit.mjs` → `.bot/out/voxt222-audit/report.json`）**：**1018 checks、0 failures**。4 个全 8 相追踪（en／zh desktop 1440×900、zh 390、en 360）、8 个 direct 两相（0→7，覆盖 en／zh × 360／390／430 与两语桌面）、4 个前步入口 reduced-motion 终相（en／zh desktop、zh 390、en 360；隐藏 loops）。逐相断言 counter `04 / 05`、无文字重叠／出界、桌面／手机 ≥10 CSS px、running→stopped、停止顺序逐行出现、A/B 时钟与结局、pending-call 失败在进程退出后出现、ARIA 含 1.2 s 与 kill 分支；4 个 deep drawer（英中桌面、中文 390、英文 360）均 `aria-expanded=true`、焦点进入、`.deep-body` 与 document 横溢 0、表格不越界、含 `1.2 s`／`0.6 s`／`p.kill()`／`p.exited`／不重启／新行号，Escape 后焦点回 Deep dive 按钮。20 张代表相位 PNG（4 环境 × p0／p4／p5／p6／p7）存 `.bot/out/voxt222-audit/`，`sips` 核对尺寸 1440×900／390×844／360×844；本模型无图像输入，PNG 未目检。
+- **硬门（dev 4364，BOOK=voxt ONLY=30）**：`npm run build` **139 页**；transcript **5 steps** 0 flag（md5 `3eff014515f56c36d68ee2e7cb06dccd`）；`BOOK=voxt ONLY=30 readability` 5 步 0 mechanical problem；`BOOK=voxt deep-check 30` ok（5 steps）；`BOOK=voxt ONLY=30 zh-check` all clear；英中本章三宽 mobile、中文 Step 4 与英文 Step 4 三宽 mobile 均 no layout breaks；`git diff --check` 干净。`node_modules` 原为指向协调 checkout 的符号链接，仅在本目录删除链接并以 `npm ci --cache .bot/out/npm-cache --prefer-offline` 本地安装；dev server 轮末停止。
+- **评分与下一步**：新建 `memory/scores/inside-voxt/helper-supervisor.md`，Step 4 作者自检 R1–R6 12/12、原十二项 24/24、0 内容洞／0 最终显示洞（按 transcript 与 DOM 复核，非独立冷读；其他步骤未改记「本轮未改」）；PNG 未目检、真实儿童冷读与真实 Voxt 未运行。Voxt-222 待协调固定复审；按表序下一合格 P1 为 **Voxt-223**（P2 不抢占 P1；新 intake 243–248 不插队）。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-222（Inside Voxt Ch.30 `helper-supervisor` Step 4）：`PHASE_COUNTS[3]` 4→8，同一 0–3 秒尺上两次独立运行演完「3 秒内退出→不 kill」与「3 秒仍在→kill→等退出」，Stop 先标 intentional／状态 stopped 再发 1 秒 shutdown、关输入，`restartAt` 改白话 `next restart: none`。
+手机 Step 4 改 W=340、H=330 紧凑布局，LoopProgress 右上，双语三宽 controls 底边最大 840.22 ≤844；最低字桌面 10.517／手机 360 10.444 CSS px。
+双语 deep／MDX／ARIA／`numbers.ts`（新增 1.2 秒构造常量）／`docs/plan-voxt.md`／transcript／新评分卡／progress 同步；审计 1018 checks、0 failures（全 8 相＋两相＋reduced-motion 前步入口＋4 deep drawer＋20 PNG）。
+build 139、transcript 5 steps 0 flag、readability 0、deep-check／zh-check／英中与中文改步 mobile 全过；PNG 未目检、真实冷读与真实 Voxt 未跑；Voxt-222 待协调固定复审，下一 P1 按表序为 Voxt-223。
