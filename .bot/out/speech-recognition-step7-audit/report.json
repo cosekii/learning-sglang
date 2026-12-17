@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4377/learning-sglang",
-  "checks": 17888,
+  "checks": 18800,
   "states": 120,
   "failures": [],
   "minFont": {
@@ -61,7 +61,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -80,8 +80,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -99,8 +99,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -194,7 +194,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -213,8 +213,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -232,8 +232,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -327,7 +327,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -346,8 +346,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -365,8 +365,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -460,7 +460,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -479,8 +479,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -498,8 +498,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -593,7 +593,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -612,8 +612,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -631,8 +631,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -726,7 +726,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -745,8 +745,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -764,8 +764,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -859,7 +859,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -878,8 +878,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -897,8 +897,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -992,7 +992,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -1011,8 +1011,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -1030,8 +1030,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -1125,7 +1125,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -1144,8 +1144,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -1163,8 +1163,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -1258,7 +1258,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -1277,8 +1277,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -1296,8 +1296,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -1391,7 +1391,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -1410,8 +1410,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -1429,8 +1429,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -1524,7 +1524,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -1543,8 +1543,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -1562,8 +1562,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -1657,7 +1657,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -1676,8 +1676,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -1695,8 +1695,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -1790,7 +1790,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -1809,8 +1809,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -1828,8 +1828,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -1923,7 +1923,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -1942,8 +1942,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -1961,8 +1961,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -2056,7 +2056,7 @@
       "accepted": "1",
       "next": "",
       "guesses": [
-        "pending",
+        "kept",
         "pending",
         "pending"
       ],
@@ -2075,8 +2075,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "pending"
       ],
       "checks": [
@@ -2094,8 +2094,8 @@
       "accepted": "2",
       "next": "",
       "guesses": [
-        "pending",
-        "pending",
+        "kept",
+        "kept",
         "miss"
       ],
       "checks": [
@@ -2816,12 +2816,23 @@
       "sample": "phase 6 accepted card missing prefix Good, morning: ACCEPTED_COUNT | matched from the start | accepted_count = 2 | 2 kept: Good"
     },
     {
-      "mutation": "non-draft-label-removed",
-      "issues": 4,
-      "sample": "phase 6 missing label \"6 · NEXT TOKEN = target pick at accepted_count (2) → ! · non-draft: plain decode continues\""
+      "mutation": "without-dflash-removed",
+      "issues": 3,
+      "sample": "phase 6 missing label \"6 · NEXT TOKEN = target pick at accepted_count (2) → ! · without DFlash: plain decode continues\""
+    },
+    {
+      "mutation": "dflash-explanation-removed",
+      "issues": 1,
+      "sample": "stage missing DFlash helper-model explanation: [false,true,true]"
+    },
+    {
+      "mutation": "early-commit-missing",
+      "phase": 3,
+      "issues": 3,
+      "sample": "phase 3 accepted card missing immediate commit state: ACCEPTED_COUNT | matched from the start | accepted_count = 2 | matched: Good, morning"
     }
   ],
-  "seconds": 143,
+  "seconds": 150,
   "unexpected": [],
   "pass": true
 }

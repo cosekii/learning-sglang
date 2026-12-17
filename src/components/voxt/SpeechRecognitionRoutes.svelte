@@ -85,8 +85,8 @@
     en: 'The picture builds in order: the same live text box waits, then shows draft one Good at 0.1 seconds, replaces it in place with Good mor at 1.1 seconds, then Good morning at 2.1 seconds; after the three-second stop the default Final decodes the whole clip again, because three seconds is shorter than one eight-second window; the preview text is offered only as a guess the Final checks; last, a separate public measurement on an M4 MacBook Air, Qwen3-ASR 1.7B 8-bit with DFlash, 93 clips of 2–38 seconds and no dictionary, shows guess plus window reuse cut the Final mean from 535 to 290 milliseconds; guess alone was 15% faster and window reuse alone 30% faster, so 290 milliseconds needs both.',
     zh: '画面按顺序形成：同一个实时文字框先等待，在零点一秒显示草稿 Good，原地换成一点一秒的 Good mor，再换成二点一秒的 Good morning；三秒停止后，默认 Final 又把整段声音解码一遍，因为三秒短于一个八秒窗口；预览文字只作为待核对的猜测交给 Final；最后另起一行给出公开测量：M4 MacBook Air、Qwen3-ASR 1.7B 8-bit 加 DFlash、93 段 2–38 秒、无词典；猜测加窗口复用把 Final 平均从 535 毫秒降到 290 毫秒；只给猜测快 15%，只复用窗口快 30%，290 毫秒要两者一起。',
   }, {
-    en: 'This constructed guess check follows the non-draft branch and builds in order: a prompt and three guessed tokens Good, morning, and a period wait for one forward pass. The prompt pass fills the target\'s own next-token picks: Good after the prompt, morning after guess one, and an exclamation mark after guess two. Comparing in order, the first two picks match guesses one and two, so accepted_count becomes two; the third pick, an exclamation mark, does not match the third guess, a period, so it is the first mismatch. The model keeps the two matching guesses, trims one slot from the three guessed positions, drops the period, and uses its own pick, the exclamation mark, as the next token; in this non-draft branch plain decoding continues from it. DFlash\'s prompt pass checks the same guesses, then continues with block proposal and verification instead.',
-    zh: '这个构造的猜测核对走非 draft 分支，按顺序形成：一个 prompt 和三个猜测 token Good、morning、句号，等一次前向。Prompt pass 填出 target 自己选的下一个 token：prompt 之后选 Good，猜 1 之后选 morning，猜 2 之后选感叹号。按顺序比较，前两个选择和猜 1、猜 2 一样，所以 accepted_count 变成 2；第三个选择感叹号不等于第三个猜测句号，这就是第一个不一样。模型留下两个对上的猜测，把三个猜测按 3 减 2 截掉一格，丢掉句号，再把自己选的感叹号当作下一个 token；在这条非 draft 分支里从它继续普通解码。DFlash 的 prompt pass 核对同一批猜测，之后改为提出并核对块。',
+    en: 'This constructed guess check runs without DFlash and builds in order: a prompt and three guessed tokens Good, morning, and a period wait for one forward pass. The prompt pass fills the target\'s own next-token picks: Good after the prompt, morning after guess one, and an exclamation mark after guess two. Comparing in order, the first pick matches guess one, so the loop commits Good and accepted_count becomes one; the second pick matches guess two, so it commits morning and accepted_count becomes two; the third pick, an exclamation mark, does not match the third guess, a period, so the loop stops at the first mismatch. The model keeps the two committed guesses, trims one slot for the unmatched suffix from the three guessed positions, and drops the period. In this path without DFlash, the target\'s own pick, the exclamation mark, becomes the next token and plain decoding continues from it. DFlash is a separate helper model that proposes token blocks for the target to verify; it is not the streaming preview draft from Step 3.',
+    zh: '这个构造的猜测核对不使用 DFlash，按顺序形成：一个 prompt 和三个猜测 token Good、morning、句号，等一次前向。Prompt pass 填出 target 自己选的下一个 token：prompt 之后选 Good，猜 1 之后选 morning，猜 2 之后选感叹号。按顺序比较，第一个选择对上猜 1，循环马上提交 Good，accepted_count 变成 1；第二个选择对上猜 2，提交 morning，accepted_count 变成 2；第三个选择感叹号不等于第三个猜测句号，循环停在第一个不一样。模型留下两个已提交的猜测，把三个猜测位置里对不上的后缀截掉 1 格，丢掉句号。在这条不使用 DFlash 的路径里，target 自己选的感叹号成为下一个 token，从它继续普通解码。DFlash 是另一个辅助模型，提出 token 块交给 target 核对，不是第 3 步的流式预览草稿。',
   }, {
     en: 'The picture builds in order: the recording stops and the same live text box holds the preview Good morning; the Final starts and fails; the same box keeps that preview instead of dropping it and shows a warning; the kept text goes on to cleanup. A break during recording is different: it ends failed with nothing.',
     zh: '画面按顺序形成：录音停止，同一个实时文字框显示预览 Good morning；Final 开始后失败；同一个框没有丢字，保留这份预览并显示一个警告；留下的文字继续交给整理。录音途中出错则不同：直接以失败结束，不贴字。',
@@ -121,7 +121,7 @@
   // the raw text over.
   const PHASE_COUNTS = [5, 7, 5, 10, 5, 8, 7, 4, 4];
   // Phone LoopProgress spot per step, kept clear of rows, cards and footnotes.
-  const LP_PHONE: [number, number][] = [[225, 608], [225, 528], [225, 262], [225, 256], [225, 252], [225, 532], [225, 254], [225, 518], [225, 426]];
+  const LP_PHONE: [number, number][] = [[225, 608], [225, 528], [225, 262], [225, 256], [225, 252], [225, 532], [225, 267], [225, 518], [225, 426]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -188,11 +188,11 @@
   const guessPhaseText = (p: number, short: boolean) => {
     if (p <= 0) return { en: short ? `START · prompt + ${VOXT_ASR_GUESS_COUNT} guesses` : `START · prompt + ${VOXT_ASR_GUESS_COUNT} guesses · one forward pass next`, zh: short ? `开始 · prompt + ${VOXT_ASR_GUESS_COUNT} 个猜测` : `开始 · prompt + ${VOXT_ASR_GUESS_COUNT} 个猜测 · 接下来一次前向` };
     if (p === 1) return { en: short ? '1 · PROMPT PASS · read all at once' : `1 · PROMPT PASS · reads prompt + all ${VOXT_ASR_GUESS_COUNT} guesses once`, zh: short ? '1 · PROMPT PASS · 一次读完' : `1 · PROMPT PASS · 一次读完 prompt 和 ${VOXT_ASR_GUESS_COUNT} 个猜测` };
-    if (p === 2) return { en: short ? '2 · CHECK 1 · Good = Good ✓ · 1 kept' : `2 · CHECK 1 · ${guessPicks[0]} = ${guessTokens[0]} ✓ · accepted_count = 1`, zh: short ? '2 · 核对 1 · Good = Good ✓ · 留 1 个' : `2 · 核对第 1 个 · ${guessPicks[0]} = ${guessTokens[0]} ✓ · accepted_count = 1` };
-    if (p === 3) return { en: short ? '3 · CHECK 2 · morning = morning ✓ · 2 kept' : `3 · CHECK 2 · ${guessPicks[1]} = ${guessTokens[1]} ✓ · accepted_count = ${VOXT_ASR_GUESS_ACCEPTED_COUNT}`, zh: short ? '3 · 核对 2 · morning = morning ✓ · 留 2 个' : `3 · 核对第 2 个 · ${guessPicks[1]} = ${guessTokens[1]} ✓ · accepted_count = ${VOXT_ASR_GUESS_ACCEPTED_COUNT}` };
+    if (p === 2) return { en: short ? '2 · CHECK 1 · Good = Good ✓ · commit 1' : `2 · CHECK 1 · ${guessPicks[0]} = ${guessTokens[0]} ✓ · commit ${guessTokens[0]} · accepted_count = 1`, zh: short ? '2 · 核对 1 · Good = Good ✓ · 提交 1' : `2 · 核对第 1 个 · ${guessPicks[0]} = ${guessTokens[0]} ✓ · 提交 ${guessTokens[0]} · accepted_count = 1` };
+    if (p === 3) return { en: short ? '3 · CHECK 2 · morning = morning ✓ · commit 2' : `3 · CHECK 2 · ${guessPicks[1]} = ${guessTokens[1]} ✓ · commit ${guessTokens[1]} · accepted_count = ${VOXT_ASR_GUESS_ACCEPTED_COUNT}`, zh: short ? '3 · 核对 2 · morning = morning ✓ · 提交 2' : `3 · 核对第 2 个 · ${guessPicks[1]} = ${guessTokens[1]} ✓ · 提交 ${guessTokens[1]} · accepted_count = ${VOXT_ASR_GUESS_ACCEPTED_COUNT}` };
     if (p === 4) return { en: short ? `4 · FIRST MISS · ${guessPicks[2]} ≠ ${guessTokens[2]} ✗ · stop` : `4 · FIRST MISMATCH · ${guessPicks[2]} ≠ ${guessTokens[2]} ✗ · stop comparing`, zh: short ? `4 · 第一个错 · ${guessPicks[2]} ≠ ${guessTokens[2]} ✗ · 停` : `4 · 第一个不一样 · ${guessPicks[2]} ≠ ${guessTokens[2]} ✗ · 停止比较` };
-    if (p === 5) return { en: short ? `5 · COMMIT 2 · trim ${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT} slot` : `5 · COMMIT PREFIX + TRIM · keep ${VOXT_ASR_GUESS_ACCEPTED_COUNT} · trim ${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT} slot`, zh: short ? `5 · 提交 2 个 · 截掉 ${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT} 格` : `5 · 提交前缀并截尾 · 留 ${VOXT_ASR_GUESS_ACCEPTED_COUNT} 个 · 截掉 ${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT} 格` };
-    return { en: short ? `6 · NEXT = ${guessPicks[2]} · non-draft plain decode` : `6 · NEXT TOKEN = target pick at accepted_count (${VOXT_ASR_GUESS_ACCEPTED_COUNT}) → ${guessPicks[2]} · non-draft: plain decode continues`, zh: short ? `6 · 下一个 = ${guessPicks[2]} · 非 draft 继续解码` : `6 · 下一个 token = accepted_count（${VOXT_ASR_GUESS_ACCEPTED_COUNT}）处的 target 选择 → ${guessPicks[2]} · 非 draft：继续普通解码` };
+    if (p === 5) return { en: short ? `5 · TRIM ONLY · ${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT} slot` : `5 · TRIM ONLY · drop unmatched suffix · ${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT} slot`, zh: short ? `5 · 只截尾 · ${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT} 格` : `5 · 只截尾 · 丢掉对不上的后缀 · ${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT} 格` };
+    return { en: short ? `6 · NEXT = ${guessPicks[2]} · without DFlash: plain decode` : `6 · NEXT TOKEN = target pick at accepted_count (${VOXT_ASR_GUESS_ACCEPTED_COUNT}) → ${guessPicks[2]} · without DFlash: plain decode continues`, zh: short ? `6 · 下一个 = ${guessPicks[2]} · 不用 DFlash 继续解码` : `6 · 下一个 token = accepted_count（${VOXT_ASR_GUESS_ACCEPTED_COUNT}）处的 target 选择 → ${guessPicks[2]} · 不用 DFlash：继续普通解码` };
   };
   // Steps 4 and 5 share one bar series so the split rows carry over unchanged.
   const ASR_BAR_COUNT = 81;
@@ -492,82 +492,89 @@
       {:else if step === 6}
       {@const phaseLine = guessPhaseText(phase, phone)}
       {@const acceptedNow = phase >= 3 ? VOXT_ASR_GUESS_ACCEPTED_COUNT : phase >= 2 ? 1 : 0}
-      <text x={W / 2} y={phone ? 18 : 26} text-anchor="middle" class="title">{t('GUESSED TOKENS · ONE PASS CHECKS THEM', '猜测的 token · 一次前向核对')}</text>
-      <text x={W / 2} y={phone ? 33 : 48} text-anchor="middle" class="subtitle">{phone ? t('target = Final model · guess = token to check', 'target = 写 Final 的模型 · 猜测 = 待核对字') : t('target = the model that writes Final text · guess = a token it checks first', 'target = 写最终文字的模型 · 猜测 = 先交给它核对的一个 token')}</text>
-      <text x={W / 2} y={phone ? 47 : 67} text-anchor="middle" class="detail">{phone ? t('non-draft path · 1 word = 1 token', '非 draft 路径 · 本例 1 词 = 1 token') : t('constructed example · non-draft path · 1 word = 1 token', '构造例 · 非 draft 路径 · 本例 1 个词 = 1 个 token')}</text>
-      <text x={W / 2} y={phone ? 61 : 170} text-anchor="middle" class="cut">{t(phaseLine.en, phaseLine.zh)}</text>
+      <text x={W / 2} y={phone ? 15 : 26} text-anchor="middle" class="title">{t('GUESSED TOKENS · ONE PASS CHECKS THEM', '猜测的 token · 一次前向核对')}</text>
+      <text x={W / 2} y={phone ? 30 : 48} text-anchor="middle" class="subtitle">{phone ? t('target = Final model · guess = token to check', 'target = 写 Final 的模型 · 猜测 = 待核对字') : t('target = the model that writes Final text · guess = a token it checks first', 'target = 写最终文字的模型 · 猜测 = 先交给它核对的一个 token')}</text>
+      <text x={W / 2} y={phone ? 45 : 66} text-anchor="middle" class={phone ? 'tiny' : 'detail'}>{phone ? t('1 word = 1 token · without DFlash', '1 个词 = 1 个 token · 不用 DFlash') : t('constructed example · without DFlash · 1 word = 1 token', '构造例 · 不用 DFlash · 本例 1 个词 = 1 个 token')}</text>
+      {#if phone}
+      <text x={W / 2} y="58" text-anchor="middle" class="tiny">{t('DFlash = separate helper model proposing token blocks', 'DFlash 是另一个辅助模型，提出 token 块')}</text>
+      <text x={W / 2} y="71" text-anchor="middle" class="tiny">{t('not the streaming preview draft', '不是流式预览草稿')}</text>
+      {:else}
+      <text x={W / 2} y="82" text-anchor="middle" class="detail">{t('DFlash = separate helper model that proposes token blocks, not the streaming preview draft', 'DFlash 是另一个辅助模型，提出 token 块，不是流式预览草稿')}</text>
+      {/if}
+      <text x={W / 2} y={phone ? 85 : 182} text-anchor="middle" class="cut">{t(phaseLine.en, phaseLine.zh)}</text>
 
       {#if phone}
-      <rect data-guess-prompt="1" x="10" y="66" width="54" height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
-      <text x="37" y="87" text-anchor="middle" class="detail">{t('PROMPT', 'PROMPT')}</text>
+      <rect data-guess-prompt="1" x="10" y="89" width="54" height="32" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+      <text x="37" y="108" text-anchor="middle" class="detail">{t('PROMPT', 'PROMPT')}</text>
       {:else}
-      <rect data-guess-prompt="1" x="34" y="94" width="118" height="54" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
-      <text x="93" y="116" text-anchor="middle" class="label">{t('PROMPT', 'PROMPT')}</text>
-      <text x="93" y="134" text-anchor="middle" class="detail">{t('from earlier text', '前面的文字')}</text>
+      <rect data-guess-prompt="1" x="34" y="108" width="118" height="54" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+      <text x="93" y="130" text-anchor="middle" class="label">{t('PROMPT', 'PROMPT')}</text>
+      <text x="93" y="148" text-anchor="middle" class="detail">{t('from earlier text', '前面的文字')}</text>
       {/if}
 
       {#each guessTokens as g, i}
+        {@const committed = i < acceptedNow}
         {@const missed = phase >= 4 && i === VOXT_ASR_GUESS_ACCEPTED_COUNT}
-        {@const kept = phase >= 5 && i < VOXT_ASR_GUESS_ACCEPTED_COUNT}
         {@const dropped = phase >= 5 && i >= VOXT_ASR_GUESS_ACCEPTED_COUNT}
-        {#if !phone}<text x={guessX(i, phone) + guessW(phone) / 2} y="86" text-anchor="middle" class="detail">{t(`GUESS ${i + 1}`, `猜测 ${i + 1}`)}</text>{/if}
-        <rect data-guess={i + 1} data-guess-state={dropped ? 'dropped' : kept ? 'kept' : missed ? 'miss' : 'pending'} x={guessX(i, phone)} y={phone ? 66 : 94} width={guessW(phone)} height={phone ? 34 : 54} rx={phone ? 7 : 9} fill={kept ? 'var(--gen-soft)' : dropped ? 'var(--bg)' : 'var(--accent-soft)'} stroke={dropped || missed ? 'var(--eos)' : kept ? 'var(--gen)' : 'var(--accent)'} stroke-width={missed || kept ? 2 : 1.5} stroke-dasharray={dropped ? '4 3' : ''} />
-        {#if phone}<text x={guessX(i, phone) + guessW(phone) / 2} y="77" text-anchor="middle" class="tiny muted">{t(`G${i + 1}`, `猜${i + 1}`)}</text>{/if}
-        <text data-guess-token={i + 1} x={guessX(i, phone) + guessW(phone) / 2} y={phone ? 95 : 130} text-anchor="middle" class={`tok${dropped ? ' struck' : ''}`}>{g}</text>
+        {#if !phone}<text x={guessX(i, phone) + guessW(phone) / 2} y="100" text-anchor="middle" class="detail">{t(`GUESS ${i + 1}`, `猜测 ${i + 1}`)}</text>{/if}
+        <rect data-guess={i + 1} data-guess-state={dropped ? 'dropped' : committed ? 'kept' : missed ? 'miss' : 'pending'} x={guessX(i, phone)} y={phone ? 89 : 108} width={guessW(phone)} height={phone ? 32 : 54} rx={phone ? 7 : 9} fill={committed ? 'var(--gen-soft)' : dropped ? 'var(--bg)' : missed ? 'var(--eos-soft)' : 'var(--accent-soft)'} stroke={dropped || missed ? 'var(--eos)' : committed ? 'var(--gen)' : 'var(--accent)'} stroke-width={committed || missed ? 2 : 1.5} stroke-dasharray={dropped ? '4 3' : ''} />
+        {#if phone}<text x={guessX(i, phone) + guessW(phone) / 2} y="100" text-anchor="middle" class="tiny muted">{t(`G${i + 1}`, `猜${i + 1}`)}</text>{/if}
+        <text data-guess-token={i + 1} x={guessX(i, phone) + guessW(phone) / 2} y={phone ? 116 : 144} text-anchor="middle" class={`tok${dropped ? ' struck' : ''}`}>{g}</text>
       {/each}
 
       {#each guessPicks as pick, i}
         {@const state = phase >= 2 + i ? (i < VOXT_ASR_GUESS_ACCEPTED_COUNT ? 'match' : 'miss') : 'pending'}
         {@const active = (phase === 2 && i === 0) || (phase === 3 && i === 1) || (phase === 4 && i === 2)}
-        <rect data-check={i + 1} data-check-state={state} x={guessX(i, phone)} y={phone ? 104 : 182} width={guessW(phone)} height={phone ? 58 : 98} rx={phone ? 7 : 10} fill={state === 'miss' ? 'var(--eos-soft)' : state === 'match' ? 'var(--gen-soft)' : active ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'miss' ? 'var(--eos)' : state === 'match' ? 'var(--gen)' : active ? 'var(--accent)' : 'var(--line)'} stroke-width={active || state !== 'pending' ? 2 : 1} />
-        <text x={guessX(i, phone) + guessW(phone) / 2} y={phone ? 118 : 202} text-anchor="middle" class="detail muted">{phone ? (i === 0 ? t('prompt →', 'prompt 后') : t(`guess ${i} →`, `猜 ${i} 后`)) : (i === 0 ? t('after prompt', 'prompt 之后') : t(`after guess ${i}`, `猜 ${i} 之后`))}</text>
-        <text data-pick={i + 1} x={guessX(i, phone) + guessW(phone) / 2} y={phone ? 137 : 230} text-anchor="middle" class={`tok${phase < 1 ? ' muted' : ' amber'}`}>{phase >= 1 ? pick : '?'}</text>
-        <text data-compare={i + 1} x={guessX(i, phone) + guessW(phone) / 2} y={phone ? 154 : 260} text-anchor="middle" class={`${phone ? 'tiny' : 'detail'}${state === 'miss' ? ' miss' : state === 'match' ? ' amber' : ' muted'}`}>{state === 'pending' ? (phone ? t('later', '稍后') : t('compare later', '稍后比较')) : state === 'match' ? (phone ? t('same ✓', '一样 ✓') : `${pick} = ${guessTokens[i]} ✓`) : (phone ? t('first miss ✗', '第一个错 ✗') : `${pick} ≠ ${guessTokens[i]} ✗ first miss`)}</text>
+        <rect data-check={i + 1} data-check-state={state} x={guessX(i, phone)} y={phone ? 125 : 194} width={guessW(phone)} height={phone ? 56 : 98} rx={phone ? 7 : 10} fill={state === 'miss' ? 'var(--eos-soft)' : state === 'match' ? 'var(--gen-soft)' : active ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'miss' ? 'var(--eos)' : state === 'match' ? 'var(--gen)' : active ? 'var(--accent)' : 'var(--line)'} stroke-width={active || state !== 'pending' ? 2 : 1} />
+        <text x={guessX(i, phone) + guessW(phone) / 2} y={phone ? 138 : 214} text-anchor="middle" class="detail muted">{phone ? (i === 0 ? t('prompt →', 'prompt 后') : t(`guess ${i} →`, `猜 ${i} 后`)) : (i === 0 ? t('after prompt', 'prompt 之后') : t(`after guess ${i}`, `猜 ${i} 之后`))}</text>
+        <text data-pick={i + 1} x={guessX(i, phone) + guessW(phone) / 2} y={phone ? 156 : 242} text-anchor="middle" class={`tok${phase < 1 ? ' muted' : ' amber'}`}>{phase >= 1 ? pick : '?'}</text>
+        <text data-compare={i + 1} x={guessX(i, phone) + guessW(phone) / 2} y={phone ? 173 : 272} text-anchor="middle" class={`${phone ? 'tiny' : 'detail'}${state === 'miss' ? ' miss' : state === 'match' ? ' amber' : ' muted'}`}>{state === 'pending' ? (phone ? t('later', '稍后') : t('compare later', '稍后比较')) : state === 'match' ? (phone ? t('same ✓', '一样 ✓') : `${pick} = ${guessTokens[i]} ✓`) : (phone ? t('first miss ✗', '第一个错 ✗') : `${pick} ≠ ${guessTokens[i]} ✗ first miss`)}</text>
       {/each}
 
       {#if phone}
-      <rect data-result="accepted" x="10" y="168" width="88" height="80" rx="8" fill="var(--bg)" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 2 || phase === 3 ? 2 : 1.2} />
-      <text x="16" y="182" class="tiny muted">accepted_count</text>
-      <text data-accepted={acceptedNow} x="16" y="202" class="formula">= {acceptedNow}</text>
-      <text x="16" y="219" class="tiny">{phase >= 3 ? 'Good, morning' : phase === 2 ? 'Good' : t('not checked', '还没核对')}</text>
-      <text x="16" y="235" class="tiny">{phase >= 5 ? t('kept ✓', '留下 ✓') : phase === 4 ? t('stop at miss', '停在错处') : phase >= 2 ? t('matched ✓', '对上 ✓') : ''}</text>
+      <rect data-result="accepted" x="10" y="187" width="88" height="78" rx="8" fill="var(--bg)" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 2 || phase === 3 ? 2 : 1.2} />
+      <text x="16" y="200" class="tiny muted">accepted_count</text>
+      <text data-accepted={acceptedNow} x="16" y="219" class="formula">= {acceptedNow}</text>
+      <text x="16" y="235" class="tiny">{phase >= 3 ? 'Good, morning' : phase === 2 ? 'Good' : t('not checked', '还没核对')}</text>
+      <text x="16" y="250" class="tiny">{phase >= 5 ? t('kept ✓', '留下 ✓') : phase === 4 ? t('stop at miss', '停在错处') : phase >= 2 ? t('committed ✓', '已提交 ✓') : ''}</text>
 
-      <rect data-result="trim" x="102" y="168" width="88" height="80" rx="8" fill={phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1.2} />
-      <text x="108" y="182" class="tiny muted">trim</text>
-      <text data-trim={phase >= 5 ? `3-2=${VOXT_ASR_GUESS_TRIM_COUNT}` : ''} x="108" y="202" class={phase >= 5 ? 'formula' : 'tiny muted'}>{phase >= 5 ? `${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT}` : t('wait for miss', '先等第一个错')}</text>
-      <text x="108" y="219" class="tiny">{phase >= 5 ? t('slot cut', '截掉 1 格') : ''}</text>
-      <text x="108" y="235" class="tiny">{phase >= 5 ? t('drop .', '丢掉 .') : ''}</text>
+      <rect data-result="trim" x="102" y="187" width="88" height="78" rx="8" fill={phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1.2} />
+      <text x="108" y="200" class="tiny muted">trim</text>
+      <text data-trim={phase >= 5 ? `3-2=${VOXT_ASR_GUESS_TRIM_COUNT}` : ''} x="108" y="219" class={phase >= 5 ? 'formula' : 'tiny muted'}>{phase >= 5 ? `${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT}` : t('wait for miss', '先等第一个错')}</text>
+      <text x="108" y="235" class="tiny">{phase >= 5 ? t('slot cut', '截掉 1 格') : ''}</text>
+      <text x="108" y="250" class="tiny">{phase >= 5 ? t('drop .', '丢掉 .') : ''}</text>
 
-      <rect data-result="next" x="194" y="168" width="96" height="80" rx="8" fill={phase >= 6 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 6 ? 2 : 1.2} />
-      <text x="200" y="182" class="tiny muted">{t('NEXT · non-draft', 'NEXT · 非 draft')}</text>
-      <text data-next={phase >= 6 ? guessPicks[2] : ''} x="200" y={phase >= 6 ? '208' : '206'} class={phase >= 6 ? 'result amber' : 'result muted'}>{phase >= 6 ? guessPicks[2] : '?'}</text>
-      <text x="200" y="228" class="tiny">{phase >= 6 ? t('target pick', 'target 选择') : t('after trim', '截尾之后')}</text>
-      <text x="200" y="243" class="tiny">{phase >= 6 ? t('plain decode', '继续普通解码') : t('accepted_count', 'accepted_count')}</text>
+      <rect data-result="next" x="194" y="187" width="96" height="78" rx="8" fill={phase >= 6 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 6 ? 2 : 1.2} />
+      <text x="200" y="200" class="tiny muted">{t('NEXT TOKEN', 'NEXT TOKEN')}</text>
+      <text data-next={phase >= 6 ? guessPicks[2] : ''} x="200" y={phase >= 6 ? '222' : '220'} class={phase >= 6 ? 'result amber' : 'tok muted'}>{phase >= 6 ? guessPicks[2] : '?'}</text>
+      <text x="200" y="238" class="tiny">{t('without DFlash', '不用 DFlash')}</text>
+      <text x="200" y="252" class="tiny">{phase >= 6 ? t('plain decode', '继续解码') : t('after trim', '截尾之后')}</text>
 
-      <rect x="10" y="256" width="9" height="9" rx="2" fill="var(--accent)" />
-      <text x="23" y="264" class="tiny">{t('guess', '猜测')}</text>
-      <rect x="64" y="256" width="9" height="9" rx="2" fill="var(--gen)" />
-      <text x="77" y="264" class="tiny">{t('target', 'target')}</text>
-      <rect x="120" y="256" width="9" height="9" rx="2" fill="var(--eos)" />
-      <text x="133" y="264" class="tiny">{t('first miss', '第一个错')}</text>
+      <rect x="10" y="268" width="9" height="9" rx="2" fill="var(--accent)" />
+      <text x="23" y="276" class="tiny">{t('guess', '猜测')}</text>
+      <rect x="64" y="268" width="9" height="9" rx="2" fill="var(--gen)" />
+      <text x="77" y="276" class="tiny">{t('target', 'target')}</text>
+      <rect x="120" y="268" width="9" height="9" rx="2" fill="var(--eos)" />
+      <text x="133" y="276" class="tiny">{t('first miss', '第一个错')}</text>
       {:else}
-      <rect data-result="accepted" x="34" y="300" width="196" height="112" rx="11" fill="var(--bg)" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 2 || phase === 3 ? 2 : 1.5} />
-      <text x="48" y="322" class="label">ACCEPTED_COUNT</text>
-      <text x="48" y="338" class="detail muted">{t('matched from the start', '从开头连续对上几个')}</text>
-      <text data-accepted={acceptedNow} x="48" y="366" class="formula">accepted_count = {acceptedNow}</text>
-      <text x="48" y="390" class="detail">{phase >= 5 ? t(`${acceptedNow} kept: Good, morning`, `留 ${acceptedNow} 个：Good, morning`) : phase === 4 ? t('Good, morning · stop at miss', 'Good, morning · 停在错处') : phase === 3 ? t('matched: Good, morning', '对上：Good, morning') : phase === 2 ? t('matched: Good', '对上：Good') : t('nothing checked yet', '还没开始核对')}</text>
+      <rect data-result="accepted" x="34" y="308" width="196" height="112" rx="11" fill="var(--bg)" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 2 || phase === 3 ? 2 : 1.5} />
+      <text x="48" y="330" class="label">ACCEPTED_COUNT</text>
+      <text x="48" y="346" class="detail muted">{t('matched from the start', '从开头连续对上几个')}</text>
+      <text data-accepted={acceptedNow} x="48" y="370" class="formula">accepted_count = {acceptedNow}</text>
+      <text x="48" y="388" class="detail">{phase >= 5 ? t(`${acceptedNow} kept: Good, morning`, `留 ${acceptedNow} 个：Good, morning`) : phase >= 2 ? t(`committed: ${phase === 2 ? 'Good' : 'Good, morning'}`, `已提交：${phase === 2 ? 'Good' : 'Good, morning'}`) : t('nothing checked yet', '还没开始核对')}</text>
+      <text x="48" y="404" class="detail">{phase === 4 ? t('stop at miss', '停在错处') : ''}</text>
 
-      <rect data-result="trim" x="246" y="300" width="196" height="112" rx="11" fill={phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1.5} />
-      <text x="260" y="322" class="label">TRIM</text>
-      <text x="260" y="338" class="detail muted">{t('drop unmatched guesses', '丢掉对不上的猜测')}</text>
-      <text data-trim={phase >= 5 ? `3-2=${VOXT_ASR_GUESS_TRIM_COUNT}` : ''} x="260" y="366" class={phase >= 5 ? 'formula' : 'detail muted'}>{phase >= 5 ? t(`${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT} slot cut`, `截掉 ${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT} 格`) : t('wait for the first miss', '先等第一个错')}</text>
-      <text x="260" y="390" class={phase >= 5 ? 'detail' : 'detail muted'}>{phase >= 5 ? t('drop . · saved: prompt + 2', '丢掉 . · 留下：prompt + 2 个') : t('cut only after the miss', '只截错字后面的猜测')}</text>
+      <rect data-result="trim" x="246" y="308" width="196" height="112" rx="11" fill={phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1.5} />
+      <text x="260" y="330" class="label">TRIM</text>
+      <text x="260" y="346" class="detail muted">{t('drop unmatched suffix', '丢掉对不上的后缀')}</text>
+      <text data-trim={phase >= 5 ? `3-2=${VOXT_ASR_GUESS_TRIM_COUNT}` : ''} x="260" y="370" class={phase >= 5 ? 'formula' : 'detail muted'}>{phase >= 5 ? t(`${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT} slot cut`, `截掉 ${VOXT_ASR_GUESS_COUNT} − ${VOXT_ASR_GUESS_ACCEPTED_COUNT} = ${VOXT_ASR_GUESS_TRIM_COUNT} 格`) : t('wait for the first miss', '先等第一个错')}</text>
+      <text x="260" y="388" class={phase >= 5 ? 'detail' : 'detail muted'}>{phase >= 5 ? t('drop . · saved: prompt + 2', '丢掉 . · 留下：prompt + 2 个') : t('cut only after the miss', '只截错字后面的猜测')}</text>
 
-      <rect data-result="next" x="458" y="300" width="228" height="112" rx="11" fill={phase >= 6 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 6 ? 2 : 1.5} />
-      <text x="472" y="322" class="label">{t('NEXT TOKEN · NON-DRAFT', 'NEXT TOKEN · 非 draft')}</text>
-      <text x="472" y="338" class="detail muted">{t('target pick at accepted_count', 'accepted_count 处的 target 选择')}</text>
-      <text data-next={phase >= 6 ? guessPicks[2] : ''} x="472" y="366" class={phase >= 6 ? 'formula amber' : 'detail muted'}>{phase >= 6 ? t(`next token = ${guessPicks[2]}`, `下一个 token = ${guessPicks[2]}`) : '?'}</text>
-      <text x="472" y="390" class={phase >= 6 ? 'detail' : 'detail muted'}>{phase >= 6 ? t('non-draft: plain decoding continues', '非 draft：继续普通解码') : t('taken after the trim', '截尾之后再取')}</text>
+      <rect data-result="next" x="458" y="308" width="228" height="112" rx="11" fill={phase >= 6 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 6 ? 2 : 1.5} />
+      <text x="472" y="330" class="label">{t('NEXT TOKEN · WITHOUT DFLASH', 'NEXT TOKEN · 不用 DFlash')}</text>
+      <text x="472" y="346" class="detail muted">{t('target pick at accepted_count', 'accepted_count 处的 target 选择')}</text>
+      <text data-next={phase >= 6 ? guessPicks[2] : ''} x="472" y="370" class={phase >= 6 ? 'formula amber' : 'detail muted'}>{phase >= 6 ? t(`next token = ${guessPicks[2]}`, `下一个 token = ${guessPicks[2]}`) : '?'}</text>
+      <text x="472" y="388" class={phase >= 6 ? 'detail' : 'detail muted'}>{phase >= 6 ? t('without DFlash: plain decoding continues', '不用 DFlash：继续普通解码') : t('taken after the trim', '截尾之后再取')}</text>
 
       <rect x="142" y="430" width="10" height="10" rx="2" fill="var(--accent)" />
       <text x="158" y="438" class="detail">{t('prompt + guessed tokens', 'prompt + 猜测的 token')}</text>
@@ -576,7 +583,7 @@
       <rect x="452" y="430" width="10" height="10" rx="2" fill="var(--eos)" />
       <text x="468" y="438" class="detail">{t('first miss / dropped', '第一个错 / 丢掉')}</text>
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('non-draft · qwen3_asr_transcriber.cpp:370-397', '非 draft · qwen3_asr_transcriber.cpp:370-397') : t('Constructed 3-token example · non-draft branch: qwen3_asr_transcriber.cpp:370-397 · DFlash prompt pass: dflash_draft.cpp:246-284', '构造的 3 个猜测例子 · 非 draft 分支：qwen3_asr_transcriber.cpp:370-397 · DFlash prompt pass：dflash_draft.cpp:246-284')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('without DFlash · qwen3_asr_transcriber.cpp:370-397', '不用 DFlash · qwen3_asr_transcriber.cpp:370-397') : t('Constructed 3-token example · without DFlash: qwen3_asr_transcriber.cpp:370-397 · DFlash prompt pass: dflash_draft.cpp:246-284', '构造的 3 个猜测例子 · 不用 DFlash：qwen3_asr_transcriber.cpp:370-397 · DFlash prompt pass：dflash_draft.cpp:246-284')}</text>
       {:else if step === 7}
       <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('FINAL FAILS · KEEP THE PREVIEW', 'Final 失败 · 留住预览')}</text>
       <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('the same 3-second recording · this Final fails', '同一段 3 秒录音 · 这次 Final 失败')}</text>

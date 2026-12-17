@@ -363,17 +363,17 @@ $$
 
 ## 第 7 步 · 一次 prompt pass 核对猜测的 token
 
-> **一句话：** 一串猜测的 token 跟着 prompt 在同一次前向里交给 target 模型；target 从左到右比较自己选的下一个 token 和这些猜测，留下对上的开头，截掉对不上的猜测，再从第一个错处的自选字继续解码。
+> **一句话：** 一串猜测的 token 跟着 prompt 在同一次前向里交给 target 模型；target 从左到右比较自己选的下一个 token 和这些猜测，对上一个就提交一个，再截掉对不上的后缀，并从第一个错处自选的字继续解码。
 
 ### 图上是什么
 
-- 本步仍是第 1 步的本机 Qwen3-ASR，把第 6 步那句「Final 把预览文字当作猜测逐 token 核对」展开。舞台上的构造例走 transcriber 的**非 draft 分支**（`qwen3_asr_transcriber.cpp:360-404`）。刷新时保留的文字作为猜测也会走同样的 prompt pass 核对：realtime 配置在一次刷新解码前设置 `guessed_token_ids`（`realtime.cpp:194-216`），DFlash 路径也按同样方式核对猜测（`dflash_draft.cpp:246-284`），但核对之后 DFlash 改为提出并核对块，而不是继续普通解码（`dflash_draft.cpp:297-351`）。
-- 例子是构造的：一个 prompt，后面三个猜测 token `Good`、`morning`、`.`。本例里一个词就是一个 token。蓝色表示 prompt 和猜测，橙色表示 target 自己的选择和留下的前缀，红色表示第一个对不上的地方和被丢掉的猜测。
+- 本步仍是第 1 步的本机 Qwen3-ASR，把第 6 步那句「Final 把预览文字当作猜测逐 token 核对」展开。舞台上的构造例**不使用 DFlash**（`qwen3_asr_transcriber.cpp:360-404`）：target 直接核对猜测。先分清两个词：第 3、6 步说的 `draft`／草稿是边听边改的流式预览文字；DFlash 是另一个辅助模型，负责提出 token 块交给 target 核对。刷新时保留的文字作为猜测也会走同样的 prompt pass 核对：realtime 配置在一次刷新解码前设置 `guessed_token_ids`（`realtime.cpp:194-216`），DFlash 路径也用同一次核对（`dflash_draft.cpp:246-284`），但核对之后 DFlash 改为提出并核对块（`dflash_draft.cpp:297-351`），舞台没有画这一段。
+- 例子是构造的：一个 prompt，后面三个猜测 token `Good`、`morning`、`.`。本例里一个词就是一个 token。蓝色表示 prompt 和猜测，橙色表示 target 自己的选择和已提交的猜测，红色表示第一个对不上的地方和被丢掉的猜测。
 - target 模型就是写最终文字的模型。猜测是在它自己选之前先交给它核对的一个 token。一次 `prompt pass` 把 prompt 和三个猜测一起送进模型。
 - target 在这些位置各自选下一个 token：prompt 之后选 `Good`，猜 1 之后选 `morning`，猜 2 之后选 `!`。这三个选择就是猜测下面画出的三次核对；代码在最后一个猜测之后还会多算一个选择，只在所有猜测都对上时才用到。
-- 比较循环从左往右走。第 1 个选择和猜 1 一样（`Good`），`accepted_count` 变成 1；第 2 个选择和猜 2 一样（`morning`），`accepted_count` 变成 2；第 3 个选择 `!` 不等于猜 3 `.`，循环停在第一个错处。错处后面的猜测一律不接受。
-- 模型提交这两个对上的猜测，再截掉保存的模型位置：3 个猜测格减 2 个接受格，截掉 1 格。保存的位置只剩 prompt 和留下的两个猜测，对不上的 `.` 被丢掉。
-- 在舞台画的非 draft 分支里，target 在这个下标处自己选的字，也就是 `predicted[accepted_count]` = `!`，成为下一个 token。如果它是停止 token，解码就结束；否则从 `!` 开始继续普通解码。DFlash 路径用同一次核对，但随后进入提出并核对块的循环，舞台没有画这一段。
+- 比较循环从左往右走。第 1 个选择对上猜 1（`Good`）时，循环在循环体里先提交 `Good`，再把 `accepted_count` 加到 1；第 2 个选择对上猜 2（`morning`）时，提交 `morning`，把 `accepted_count` 加到 2；第 3 个选择 `!` 不等于猜 3 `.`，循环停在第一个错处，不为它提交任何字。错处后面的猜测一律不接受、也不提交。舞台在 phase 2 显示 `Good` 已提交、phase 3 显示 `morning` 已提交，两次提交一直保留到 phase 4。
+- 循环结束后，舞台的 phase 5 才截掉保存的模型位置里对不上的后缀：3 个猜测格减 2 个接受格，截掉 1 格。保存的位置只剩 prompt 和两个已提交的猜测，对不上的 `.` 被丢掉。phase 5 不提交任何字；两次提交已经在 phase 2、3 做完。
+- 在舞台画的不使用 DFlash 的路径里，target 在这个下标处自己选的字，也就是 `predicted[accepted_count]` = `!`，成为下一个 token。如果它是停止 token，解码就结束；否则从 `!` 开始继续普通解码。DFlash 路径用同一次 prompt pass 核对，但随后进入提出并核对块的循环，舞台没有画这一段。
 
 ### 公式
 
@@ -394,7 +394,7 @@ $$
 | $\text{trim}$ | 截掉的已保存位置数 | `cache.Trim(guessed_count - accepted_count)` |
 | $\text{next}$ | 接在接受前缀之后的 token | `predicted[accepted_count]` |
 
-prompt pass 把 prompt 的 embedding 和猜测的 embedding 拼在一起（`qwen3_asr_transcriber.cpp:372-377`），跑一次前向，再从最后那个 prompt 位置到最后一个猜测取 logits 的 `argmax`（`:379-384`）。比较循环和截尾在 `:386-395`，`next_token` 在 `:396-397`，接着在 `:400-403` 普通解码——这条非 draft 分支就是舞台画的那条。
+prompt pass 把 prompt 的 embedding 和猜测的 embedding 拼在一起（`qwen3_asr_transcriber.cpp:372-377`），跑一次前向，再从最后那个 prompt 位置到最后一个猜测取 logits 的 `argmax`（`:379-384`）。比较循环在对上时就在循环体里提交并递增 `accepted_count`（`:386-392`），截尾在循环之后（`:393-395`）。`next_token` 在 `:396-397`，接着在 `:400-403` 普通解码——这条不使用 DFlash 的路径就是舞台画的那条。
 
 ### 代入图上的数
 
@@ -408,11 +408,11 @@ prompt pass 把 prompt 的 embedding 和猜测的 embedding 拼在一起（`qwen
 | 留下的已保存位置 | 1 个 prompt + 2 个留下的猜测 | prompt + 2 |
 | 下一个 token | $P_2$ | `!` |
 
-prompt、token、选择和计数都是构造的。一次 prompt pass、从左到右比较、提交前缀和截尾来自固定源码；舞台画的继续解码是非 draft 分支的普通解码（`qwen3_asr_transcriber.cpp:400-403`），DFlash 的继续是下面那段块循环。舞台上没有画任何实测 DFlash 延迟数字。
+prompt、token、选择和计数都是构造的。一次 prompt pass、从左到右比较、对上一个就提交一个、以及截尾来自固定源码；舞台画的继续解码是不使用 DFlash 的路径的普通解码（`qwen3_asr_transcriber.cpp:400-403`），DFlash 的继续是下面那段块循环。舞台上没有画任何实测 DFlash 延迟数字。
 
 ### DFlash 与公开数字
 
-DFlash draft 路径在猜测跟着 prompt 一起进来时用同样的 prompt pass 核对（`dflash_draft.cpp:246-284`）。在这条路径里 target 自己的下一个选择成为 anchor，循环随后提出一个块并按同样方式核对：把 target 的预测和提出的 token 按顺序比较，提交对上的前缀再加 target 自己的下一个预测，把 cache 截到接受的几个位置（`dflash_draft.cpp:297-351`）。舞台把构造例标成非 draft 分支，所以台上的「继续普通解码」不会被读成 DFlash 的后续；在固定源码里，刷新给出猜测时，非 draft 分支跑这套猜测核对（`qwen3_asr_transcriber.cpp:360-404`）。
+DFlash 路径与流式预览草稿不是一回事：DFlash 是另一个辅助模型，提出 token 块交给 target 核对。当猜测跟着 prompt 一起进来时，`DFlashDraft::Decode` 用同样的 prompt pass 核对（`dflash_draft.cpp:246-284`）。在这条路径里 target 自己的下一个选择成为 anchor，循环随后提出一个块并按同样方式核对：把 target 的预测和提出的 token 按顺序比较，提交对上的前缀再加 target 自己的下一个预测，把 cache 截到接受的几个位置（`dflash_draft.cpp:297-351`）。舞台把构造例标成不使用 DFlash，所以台上的「继续普通解码」不会被读成 DFlash 的后续；在固定源码里，刷新给出猜测时，不使用 DFlash 的路径跑这套猜测核对（`qwen3_asr_transcriber.cpp:360-404`）。
 
 公开的 #3285 DFlash 测量写在章级说明里（本页末尾的「本章少讲了什么，为什么」）。它们是两个不同样本：一张 392 段录音的 decode 吞吐表，以及另一条保留的负结果——18 分钟的单 chunk，draft 更慢。benchmark 表没有绑定精确的测量 SHA，两个样本不合并成普遍提速；舞台两个数字都不画。
 

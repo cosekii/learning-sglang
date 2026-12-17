@@ -25,20 +25,20 @@ const PHASE_LABEL = (p, phone, lang) => {
   const en = {
     0: phone ? `START · prompt + ${G} guesses` : `START · prompt + ${G} guesses · one forward pass next`,
     1: phone ? '1 · PROMPT PASS · read all at once' : `1 · PROMPT PASS · reads prompt + all ${G} guesses once`,
-    2: phone ? '2 · CHECK 1 · Good = Good ✓ · 1 kept' : '2 · CHECK 1 · Good = Good ✓ · accepted_count = 1',
-    3: phone ? '3 · CHECK 2 · morning = morning ✓ · 2 kept' : `3 · CHECK 2 · morning = morning ✓ · accepted_count = ${A}`,
+    2: phone ? '2 · CHECK 1 · Good = Good ✓ · commit 1' : '2 · CHECK 1 · Good = Good ✓ · commit Good · accepted_count = 1',
+    3: phone ? '3 · CHECK 2 · morning = morning ✓ · commit 2' : `3 · CHECK 2 · morning = morning ✓ · commit morning · accepted_count = ${A}`,
     4: phone ? '4 · FIRST MISS · ! ≠ . ✗ · stop' : '4 · FIRST MISMATCH · ! ≠ . ✗ · stop comparing',
-    5: phone ? `5 · COMMIT 2 · trim ${G} − ${A} = ${T} slot` : `5 · COMMIT PREFIX + TRIM · keep ${A} · trim ${G} − ${A} = ${T} slot`,
-    6: phone ? `6 · NEXT = ! · non-draft plain decode` : `6 · NEXT TOKEN = target pick at accepted_count (${A}) → ! · non-draft: plain decode continues`,
+    5: phone ? `5 · TRIM ONLY · ${G} − ${A} = ${T} slot` : `5 · TRIM ONLY · drop unmatched suffix · ${G} − ${A} = ${T} slot`,
+    6: phone ? `6 · NEXT = ! · without DFlash: plain decode` : `6 · NEXT TOKEN = target pick at accepted_count (${A}) → ! · without DFlash: plain decode continues`,
   };
   const zh = {
     0: phone ? `开始 · prompt + ${G} 个猜测` : `开始 · prompt + ${G} 个猜测 · 接下来一次前向`,
     1: phone ? '1 · PROMPT PASS · 一次读完' : `1 · PROMPT PASS · 一次读完 prompt 和 ${G} 个猜测`,
-    2: phone ? '2 · 核对 1 · Good = Good ✓ · 留 1 个' : '2 · 核对第 1 个 · Good = Good ✓ · accepted_count = 1',
-    3: phone ? '3 · 核对 2 · morning = morning ✓ · 留 2 个' : `3 · 核对第 2 个 · morning = morning ✓ · accepted_count = ${A}`,
+    2: phone ? '2 · 核对 1 · Good = Good ✓ · 提交 1' : '2 · 核对第 1 个 · Good = Good ✓ · 提交 Good · accepted_count = 1',
+    3: phone ? '3 · 核对 2 · morning = morning ✓ · 提交 2' : `3 · 核对第 2 个 · morning = morning ✓ · 提交 morning · accepted_count = ${A}`,
     4: phone ? '4 · 第一个错 · ! ≠ . ✗ · 停' : '4 · 第一个不一样 · ! ≠ . ✗ · 停止比较',
-    5: phone ? `5 · 提交 2 个 · 截掉 ${G} − ${A} = ${T} 格` : `5 · 提交前缀并截尾 · 留 ${A} 个 · 截掉 ${G} − ${A} = ${T} 格`,
-    6: phone ? `6 · 下一个 = ! · 非 draft 继续解码` : `6 · 下一个 token = accepted_count（${A}）处的 target 选择 → ! · 非 draft：继续普通解码`,
+    5: phone ? `5 · 只截尾 · ${G} − ${A} = ${T} 格` : `5 · 只截尾 · 丢掉对不上的后缀 · ${G} − ${A} = ${T} 格`,
+    6: phone ? `6 · 下一个 = ! · 不用 DFlash 继续解码` : `6 · 下一个 token = accepted_count（${A}）处的 target 选择 → ! · 不用 DFlash：继续普通解码`,
   };
   return lang === 'zh' ? zh[p] : en[p];
 };
@@ -153,6 +153,8 @@ const expected = (phase, phone, lang, reduced) => {
   const guessState = [0, 1, 2].map((i) => {
     if (phase >= 5) return i < 2 ? 'kept' : 'dropped';
     if (phase === 4 && i === 2) return 'miss';
+    if (phase >= 3 && i < 2) return 'kept';
+    if (phase === 2 && i === 0) return 'kept';
     return 'pending';
   });
   const accepted = phase >= 3 ? 2 : phase >= 2 ? 1 : 0;
@@ -198,19 +200,31 @@ const verify = (rec, data, count = true) => {
     ok(accCard.includes(lang === 'zh' ? '还没' : 'check'), `phase ${phase} accepted card missing waiting text: ${accCard}`);
   } else if (phase === 2) {
     ok(accCard.includes('Good') && !accCard.includes('Good, morning'), `phase 2 accepted prefix must be Good only: ${accCard}`);
-    ok(accCard.includes(lang === 'zh' ? '对上' : 'matched'), `phase 2 accepted card missing matched state: ${accCard}`);
+    ok(accCard.includes(lang === 'zh' ? '已提交' : 'committed'), `phase 2 accepted card missing immediate commit state: ${accCard}`);
+  } else if (phase === 3) {
+    ok(accCard.includes('Good, morning'), `phase 3 accepted card missing prefix Good, morning: ${accCard}`);
+    ok(accCard.includes(lang === 'zh' ? '已提交' : 'committed'), `phase 3 accepted card missing immediate commit state: ${accCard}`);
+  } else if (phase === 4) {
+    ok(accCard.includes('Good, morning'), `phase 4 accepted card missing committed prefix Good, morning: ${accCard}`);
+    ok(accCard.includes(lang === 'zh' ? '停在错处' : 'stop at miss'), `phase 4 accepted card missing stop-at-miss state: ${accCard}`);
   } else {
     ok(accCard.includes('Good, morning'), `phase ${phase} accepted card missing prefix Good, morning: ${accCard}`);
-    if (phase === 3) ok(accCard.includes(lang === 'zh' ? '对上' : 'matched'), `phase 3 accepted card missing matched state: ${accCard}`);
-    if (phase === 4) ok(accCard.includes(lang === 'zh' ? '停在错处' : 'stop at miss'), `phase 4 accepted card missing stop-at-miss state: ${accCard}`);
-    if (phase >= 5) ok(accCard.includes(lang === 'zh' ? '留' : 'kept'), `phase ${phase} accepted card missing kept state: ${accCard}`);
+    ok(accCard.includes(lang === 'zh' ? '留' : 'kept'), `phase ${phase} accepted card missing kept state: ${accCard}`);
   }
   const stageAll = data.texts.map((x) => x.t).join('\n');
-  const nonDraftRe = lang === 'zh' ? /非 draft/ : /non-draft/i;
-  ok(nonDraftRe.test(stageAll), 'stage does not label the constructed example as non-draft');
-  ok(stageAll.includes(lang === 'zh' ? '非 draft 路径' : 'non-draft path'), 'stage missing non-draft path label');
-  ok(nonDraftRe.test(cardTexts('next').join(' | ')), 'next-token card missing non-draft scope');
-  if (phase === 6) ok(cardTexts('next').join(' | ').includes(lang === 'zh' ? '继续普通解码' : (phone ? 'plain decode' : 'plain decoding continues')), 'next-token card missing plain decode detail');
+  const hasWithout = lang === 'zh' ? stageAll.includes('不用 DFlash') : /without DFlash/i.test(stageAll);
+  ok(hasWithout, 'stage does not label the constructed example as without DFlash');
+  ok(!/non-draft/i.test(stageAll) && !stageAll.includes('非 draft'), 'stage still uses unexplained non-draft wording');
+  const dflashExplain = lang === 'zh'
+    ? [stageAll.includes('另一个辅助模型'), stageAll.includes('提出 token 块'), stageAll.includes('不是流式预览草稿')]
+    : [/separate helper model/i.test(stageAll), /propos(e|es|ing) token blocks/i.test(stageAll), /not the streaming preview draft/i.test(stageAll)];
+  ok(dflashExplain.every(Boolean), `stage missing DFlash helper-model explanation: ${JSON.stringify(dflashExplain)}`);
+  const nextCard = cardTexts('next').join(' | ');
+  ok(lang === 'zh' ? nextCard.includes('不用 DFlash') : /without DFlash/i.test(nextCard), 'next-token card missing without-DFlash scope');
+  if (phase === 6) {
+    const wantNextDetail = lang === 'zh' ? (phone ? '继续解码' : '继续普通解码') : (phone ? 'plain decode' : 'plain decoding continues');
+    ok(nextCard.includes(wantNextDetail), `next-token card missing plain decode detail: ${nextCard}`);
+  }
   for (let i = 0; i < 3; i++) {
     ok(data.guesses[i].token === ['Good', 'morning', '.'][i], `guess ${i + 1} token ${data.guesses[i].token}`);
     ok(data.guesses[i].state === want.guessState[i], `guess ${i + 1} state ${data.guesses[i].state} != ${want.guessState[i]} (phase ${phase})`);
@@ -235,13 +249,14 @@ const verify = (rec, data, count = true) => {
     ok(data.next.attr === '!', `next attr ${data.next.attr} != !`);
     const wantNextText = phone ? '!' : (lang === 'zh' ? '下一个 token = !' : 'next token = !');
     ok(data.next.text === wantNextText, `next text ${JSON.stringify(data.next.text)} != ${wantNextText}`);
-    ok(stageAll.includes(lang === 'zh' ? '继续普通解码' : (phone ? 'plain decode' : 'plain decoding continues')), 'missing plain decoding continuation');
+    ok(stageAll.includes(lang === 'zh' ? (phone ? '继续解码' : '继续普通解码') : (phone ? 'plain decode' : 'plain decoding continues')), 'missing plain decoding continuation');
   } else {
     ok(data.next.attr === '', `next attr present early: ${data.next.attr}`);
   }
   const expectedAria = lang === 'zh'
-    ? ['构造的猜测核对', '非 draft 分支', 'Good、morning、句号', 'Prompt pass', 'accepted_count 变成 2', '第一个不一样', '截掉一格', '继续普通解码', 'DFlash', '提出并核对块']
-    : ['constructed guess check', 'follows the non-draft branch', 'Good, morning, and a period', 'accepted_count becomes two', 'first mismatch', 'trims one slot', 'plain decoding continues', 'DFlash', 'block proposal and verification'];
+    ? ['构造的猜测核对', '不使用 DFlash', '提交 Good', '提交 morning', 'accepted_count 变成 1', 'accepted_count 变成 2', '第一个不一样', '截掉 1 格', '继续普通解码', '另一个辅助模型', '提出 token 块', '不是第 3 步的流式预览草稿']
+    : ['constructed guess check', 'runs without DFlash', 'commits Good', 'commits morning', 'accepted_count becomes one', 'accepted_count becomes two', 'first mismatch', 'trims one slot', 'plain decoding continues', 'separate helper model that proposes token blocks', 'not the streaming preview draft from Step 3'];
+  ok(!/non-draft/i.test(data.aria) && !data.aria.includes('非 draft'), 'aria still uses unexplained non-draft wording');
   for (const s of expectedAria) ok(data.aria.includes(s) || data.aria.toLowerCase().includes(s.toLowerCase()), `aria missing ${JSON.stringify(s)}`);
   ok(data.aria.includes(lang === 'zh' ? '一次前向' : 'one forward pass') || data.aria.includes(lang === 'zh' ? '一次 prompt pass' : 'one prompt pass'), 'aria missing one pass');
   if (rec.reduced) {
@@ -393,8 +408,10 @@ async function runDeepDrawer(browser, { lang, view }) {
     if (!info.text.includes(heading)) report.failures.push(`deep ${lang}/${view}: missing Step 7 section`);
     const hasFormula = info.text.includes('accepted_count') && info.text.includes('dflash_draft.cpp:246-284');
     if (!hasFormula) report.failures.push(`deep ${lang}/${view}: missing formula or source`);
-    const heading2 = lang === 'zh' ? '非 draft 分支' : 'non-draft branch';
-    if (!info.text.includes(heading2)) report.failures.push(`deep ${lang}/${view}: missing non-draft scope`);
+    const deepChecks = lang === 'zh'
+      ? [info.text.includes('不使用 DFlash'), info.text.includes('另一个辅助模型'), info.text.includes('提出 token 块'), info.text.includes('流式预览草稿'), info.text.includes('循环在循环体里先提交 Good'), !info.text.includes('非 draft')]
+      : [info.text.includes('without DFlash'), info.text.includes('separate helper model'), info.text.includes('proposes token blocks'), info.text.includes('streaming preview draft'), info.text.includes('commits Good inside the loop body'), !/non-draft/i.test(info.text)];
+    if (deepChecks.some((x) => !x)) report.failures.push(`deep ${lang}/${view}: missing commit-order or DFlash explanation: ${JSON.stringify(deepChecks)}`);
     report.deepDrawers.push({ lang, view, width: V.w, ...info, text: undefined, hasFormula });
     await page.press('Escape');
     await sleep(150);
@@ -427,7 +444,8 @@ async function runNegativeControls(browser) {
       { name: 'guess-state-wrong', js: `document.querySelector('[data-guess="1"]').setAttribute('data-guess-state', 'dropped')` },
       { name: 'trim-text-empty', js: `document.querySelector('[data-trim]').textContent = 'no trim'` },
       { name: 'prefix-text-wrong', js: `(() => { const el = [...document.querySelectorAll('figure.viz svg text')].find((t) => t.textContent.includes('Good, morning')); if (el) el.textContent = el.textContent.replace('Good, morning', 'Good'); })()` },
-      { name: 'non-draft-label-removed', js: `(() => { for (const el of document.querySelectorAll('figure.viz svg text')) { if (/non-draft/i.test(el.textContent)) el.textContent = el.textContent.replace(/non-draft/gi, 'draft'); } })()` },
+      { name: 'without-dflash-removed', js: `(() => { for (const el of document.querySelectorAll('figure.viz svg text')) { if (/without DFlash/i.test(el.textContent)) el.textContent = el.textContent.replace(/without DFlash/gi, 'plain path'); } })()` },
+      { name: 'dflash-explanation-removed', js: `(() => { for (const el of document.querySelectorAll('figure.viz svg text')) { if (/separate helper model/i.test(el.textContent)) el.textContent = el.textContent.replace(/separate helper model/gi, 'model'); } })()` },
     ];
     for (const m of mutations) {
       await page.evaluate(`(() => { ${m.js}; })()`);
@@ -440,6 +458,35 @@ async function runNegativeControls(browser) {
       await waitFor(async () => (await page.evaluate(`document.querySelector('figure.viz')?.dataset.animationStep === '${IDX}'`)), 'step 7 reload');
       await waitFor(async () => (await page.evaluate(`+document.querySelector('figure.viz').dataset.animationPhase === ${FINAL}`)), 'final phase reload', 12000);
     }
+  } finally {
+    await page.close();
+  }
+}
+
+async function runEarlyCommitNegative(browser) {
+  const V = VIEWS.desktop;
+  const page = await browser.tab({ width: V.w, height: V.h, mobile: false });
+  await page.preload(`try{localStorage.setItem('lang','en')}catch(e){}`);
+  try {
+    await page.goto(urlFor(STEP));
+    await waitFor(async () => (await page.evaluate(`document.querySelector('figure.viz')?.dataset.animationStep === '${IDX}'`)), 'step 7 for early commit');
+    await waitFor(async () => (await page.evaluate(`+document.querySelector('figure.viz').dataset.animationPhase === 3`)), 'phase 3 for early commit', 15000);
+    const rec = { lang: 'en', view: 'desktop', entry: 'direct', reduced: false, width: V.w, step: STEP };
+    const base = await page.evaluate(EXTRACT);
+    const baseIssues = verify(rec, base, false);
+    if (base.phase !== 3) report.failures.push(`early-commit base phase ${base.phase} != 3`);
+    if (baseIssues.length) report.failures.push(`early-commit base invalid: ${baseIssues[0]}`);
+    await page.evaluate(`(() => {
+      for (const i of [1, 2]) document.querySelector('[data-guess="' + i + '"]')?.setAttribute('data-guess-state', 'pending');
+      for (const el of document.querySelectorAll('figure.viz svg text')) {
+        if (el.textContent.includes('committed: Good, morning')) el.textContent = el.textContent.replace('committed: Good, morning', 'matched: Good, morning');
+      }
+    })()`);
+    const d = await page.evaluate(EXTRACT);
+    const issues = verify(rec, d, false);
+    report.negativeControls.push({ mutation: 'early-commit-missing', phase: d.phase, issues: issues.length, sample: issues[0] ?? null });
+    if (d.phase !== 3) report.failures.push(`early-commit mutation phase changed to ${d.phase}`);
+    if (issues.length === 0) report.failures.push('negative control early-commit-missing was not detected');
   } finally {
     await page.close();
   }
@@ -473,6 +520,7 @@ try {
   }
   for (const lang of ['en', 'zh']) for (const view of ['w360', 'w390', 'w430', 'desktop']) await runDeepDrawer(browser, { lang, view });
   await runNegativeControls(browser);
+  await runEarlyCommitNegative(browser);
 } finally {
   await browser.close();
 }
