@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_SGLANG_COMMIT, BENCH_REQUEST_IDS, BENCH_Y_INPUT_TOTAL, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_WARMUP_OUTPUT_CAP, BENCH_WARMUP_OUTPUT_LEN, BENCH_WARMUP_INPUT_LEN, BENCH_WARMUP_TOTAL_TOKENS, BENCH_WARMUP_INCLUDED_REQUESTS, BENCH_WARMUP_INCLUDED_INPUT, BENCH_WARMUP_INCLUDED_OUTPUT, BENCH_WARMUP_INCLUDED_TOTAL, BENCH_GATHER_MS, BENCH_PROGRESS_CLOSE_MS, BENCH_SERVER_INFO_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_POST_GATHER_MS, BENCH_RESPONSE_RECORDS, BENCH_ITL_SAMPLES, BENCH_ITL_TOTAL_MS, BENCH_MEAN_ITL_MS, BENCH_MEAN_TPOT_MS, BENCH_POST_FIRST_MS, BENCH_REQUEST_THROUGHPUT, BENCH_INPUT_THROUGHPUT, BENCH_OUTPUT_THROUGHPUT, BENCH_TOTAL_THROUGHPUT } from '../../ml-sys/numbers';
+  import { BENCH_SGLANG_COMMIT, BENCH_Y_INPUT_TOTAL, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_WARMUP_OUTPUT_CAP, BENCH_WARMUP_OUTPUT_LEN, BENCH_WARMUP_INPUT_LEN, BENCH_WARMUP_TOTAL_TOKENS, BENCH_WARMUP_INCLUDED_REQUESTS, BENCH_WARMUP_INCLUDED_INPUT, BENCH_WARMUP_INCLUDED_OUTPUT, BENCH_WARMUP_INCLUDED_TOTAL, BENCH_GATHER_MS, BENCH_PROGRESS_CLOSE_MS, BENCH_SERVER_INFO_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_POST_GATHER_MS, BENCH_RESPONSE_RECORDS, BENCH_ITL_SAMPLES, BENCH_ITL_TOTAL_MS, BENCH_MEAN_ITL_MS, BENCH_MEAN_TPOT_MS, BENCH_POST_FIRST_MS, BENCH_REQUEST_THROUGHPUT, BENCH_INPUT_THROUGHPUT, BENCH_OUTPUT_THROUGHPUT, BENCH_TOTAL_THROUGHPUT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -34,18 +34,18 @@
     { key: 'total', label: L('TOTAL TOKENS', '总 token'), numerator: BENCH_RETURNED_TOKEN_TOTAL, unit: 'tokens/s', phoneUnit: 'tok/s' },
   ];
   const steps: StepSpec[] = [{
-    caption: `Warmup reuses A with min(8, ${BENCH_WARMUP_OUTPUT_CAP}) = ${BENCH_WARMUP_OUTPUT_LEN}. Its ${BENCH_WARMUP_TOTAL_TOKENS} tokens stay outside the ${BENCH_RETURNED_TOKEN_TOTAL}-token report.`,
-    captionZh: `warmup 复用 A，输出上限是 min(8, ${BENCH_WARMUP_OUTPUT_CAP}) = ${BENCH_WARMUP_OUTPUT_LEN}。它的 ${BENCH_WARMUP_TOTAL_TOKENS} 个 token 不进入 ${BENCH_RETURNED_TOKEN_TOTAL} token 的报告。`,
+    caption: `Warmup W has ${BENCH_WARMUP_TOTAL_TOKENS} returned tokens and stays outside. A–D form the separate measured fixture.`,
+    captionZh: `warmup W 有 ${BENCH_WARMUP_TOTAL_TOKENS} 个返回 token，不计入。A–D 组成另一套正式记录。`,
     title: 'Warmup runs before the report', titleZh: 'warmup 在报告之前运行',
     mobileTitle: 'Warmup stays outside', mobileTitleZh: 'warmup 不计入报告',
     subtitle: L('warmup = one practice request before measurement', 'warmup = 正式测量前的 1 个练习请求'),
     footnote: L('constructed responses only', '仅使用构造响应'),
-    note: L('W copies A; it is not measured.', 'W 复制 A，不计入正式集合。'),
-    desktopH: 600, phoneH: 300,
+    note: L(`W's ${BENCH_WARMUP_TOTAL_TOKENS} = input + output; A–D are measured separately.`, `W 的 ${BENCH_WARMUP_TOTAL_TOKENS} = 输入＋输出；A–D 单独计量。`),
+    desktopH: 600, phoneH: 310,
     actions: [
-      L('W copies A: input 16, requested output 8.', 'W 复制 A：输入 16，申请输出 8。'),
+      L('A–D keep their full records; W copies only A.', 'A–D 保留完整记录；W 只复制 A。'),
       L(`W returns ${BENCH_WARMUP_TOTAL_TOKENS} tokens; it is excluded.`, `W 返回 ${BENCH_WARMUP_TOTAL_TOKENS} 个 token，被排除。`),
-      L(`Four successes carry ${BENCH_RETURNED_TOKEN_TOTAL} returned tokens.`, `四个成功请求带 ${BENCH_RETURNED_TOKEN_TOTAL} 个返回 token。`),
+      L(`A–D have ${BENCH_REPORTED_OUTPUT_TOTAL} output tokens and ${BENCH_RETURNED_TOKEN_TOTAL} returned tokens.`, `A–D 有 ${BENCH_REPORTED_OUTPUT_TOTAL} 个输出 token、${BENCH_RETURNED_TOKEN_TOTAL} 个返回 token。`),
       L(`Including W wrongly gives ${BENCH_WARMUP_INCLUDED_REQUESTS} requests and ${BENCH_WARMUP_INCLUDED_TOTAL} tokens.`, `错误计入 W 会得到 ${BENCH_WARMUP_INCLUDED_REQUESTS} 个请求和 ${BENCH_WARMUP_INCLUDED_TOTAL} 个 token。`),
     ],
   }, {
@@ -173,28 +173,32 @@
       <text x={phone ? 14 : 20} y="82" class="action">{t(current.en, current.zh)}</text>
       {#if step === 0}
         {#if phone}
-          <rect x="12" y="92" width="276" height="82" rx="10" fill="var(--panel)" stroke="var(--gen)" />
-          <text x="26" y="112" class="boxtitle">A → WARMUP W</text>
-          <text x="26" y="134" class="mono">16 in · min(8, {BENCH_WARMUP_OUTPUT_CAP}) = {BENCH_WARMUP_OUTPUT_LEN}</text>
+          <rect x="12" y="88" width="276" height="50" rx="10" fill="var(--panel)" stroke="var(--gen)" />
+          <text x="26" y="103" class="boxtitle">A → WARMUP W</text>
+          <text x="26" y="119" class="mono">16 in · min(8, {BENCH_WARMUP_OUTPUT_CAP}) = {BENCH_WARMUP_OUTPUT_LEN}</text>
           <g data-warmup="W" data-state={phase >= 1 ? 'excluded' : 'waiting'}>
             {#if phase >= 1}
-              <text x="26" y="158" class="total">W: 16 + 8 = 24 · {t('EXCLUDED', '排除')}</text>
+              <text x="26" y="136" class="total">W returned = 16 + 8 = 24 · {t('EXCLUDED', '排除')}</text>
             {:else}
-              <text x="26" y="158" class="mono">W · {t('waiting', '等待')}</text>
+              <text x="26" y="136" class="mono">W · {t('waiting', '等待')}</text>
             {/if}
           </g>
-          <rect x="12" y="182" width="276" height="52" rx="10" fill="var(--panel)" stroke="var(--accent)" />
-          <text x="26" y="204" class="boxtitle">{t('MEASURED A–D', '正式请求 A–D')}</text>
+          <rect x="12" y="144" width="276" height="102" rx="10" fill="var(--panel)" stroke="var(--accent)" />
+          <text x="26" y="159" class="boxtitle">{t('A–D · in/out · start→first→done', 'A–D · 输入/输出 · 开始→首段→完成')}</text>
+          {#each BENCH_RESPONSE_RECORDS as record, i}
+            <text x="26" y={176 + i * 16} class="mono" data-fixture-row={record.id} data-state="given">{record.id} {record.inputLen}/{record.outputLen} · {record.startMs}→{record.firstTextMs}→{record.doneMs}</text>
+          {/each}
           <g data-report-account data-populated={phase >= 2}>
             {#if phase >= 2}
-              <text x="26" y="229" class="total">4 / 4 · 64 + 24 = 88</text>
+              <text x="26" y="241" class="total">4/4 success · 64 in + 24 out = 88 returned</text>
             {:else}
-              <text x="26" y="229" class="mono">0 {t('responses', '个响应')}</text>
+              <text x="26" y="241" class="mono">{t('totals pending', '等待合计')}</text>
             {/if}
           </g>
           {#if phase >= 3}
-            <rect x="12" y="242" width="276" height="32" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" stroke-dasharray="4 3" data-counterfactual="warmup-included" />
-            <text x="26" y="264" class="total">{t(`WRONG: ${BENCH_WARMUP_INCLUDED_REQUESTS} req · ${BENCH_WARMUP_INCLUDED_INPUT} + ${BENCH_WARMUP_INCLUDED_OUTPUT} = ${BENCH_WARMUP_INCLUDED_TOTAL}`, `错误：${BENCH_WARMUP_INCLUDED_REQUESTS} 请求 · ${BENCH_WARMUP_INCLUDED_INPUT} + ${BENCH_WARMUP_INCLUDED_OUTPUT} = ${BENCH_WARMUP_INCLUDED_TOTAL}`)}</text>
+            <rect x="12" y="252" width="276" height="32" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" stroke-dasharray="4 3" data-counterfactual="warmup-included" />
+            <text x="26" y="265" class="boxtitle">{t('WRONG · W INCLUDED', '错误 · 计入 W')}</text>
+            <text x="26" y="279" class="mono">{BENCH_WARMUP_INCLUDED_REQUESTS} req · {BENCH_WARMUP_INCLUDED_INPUT} in + {BENCH_WARMUP_INCLUDED_OUTPUT} out = {BENCH_WARMUP_INCLUDED_TOTAL}</text>
           {/if}
         {:else}
         <rect x={warmupBox.x} y={warmupBox.y} width={warmupBox.w} height={warmupBox.h} rx="12" fill="var(--panel)" stroke="var(--gen)" />
@@ -218,20 +222,23 @@
 
         <rect x={reportBox.x} y={reportBox.y} width={reportBox.w} height={reportBox.h} rx="12" fill="var(--panel)" stroke="var(--accent)" />
         <rect x={reportBox.x + 14} y={reportBox.y + 14} width="12" height="12" rx="2" fill="var(--accent)" />
-        <text x={reportBox.x + 34} y={reportBox.y + 25} class="boxtitle">{t('MEASURED OUTPUTS', '正式输出集合')}</text>
-        <text x={reportBox.x + 16} y={reportBox.y + 60} class="mono">{BENCH_REQUEST_IDS.join(' · ')}</text>
+        <text x={reportBox.x + 34} y={reportBox.y + 25} class="boxtitle">{t('MEASURED FIXTURE A–D', '正式记录 A–D')}</text>
+        <text x={reportBox.x + 16} y={reportBox.y + 50} class="small">{t('in/out · start→first→done (ms)', '输入/输出 · 开始→首段→完成 (ms)')}</text>
+        {#each BENCH_RESPONSE_RECORDS as record, i}
+          <text x={reportBox.x + 16} y={reportBox.y + 76 + i * 22} class="mono" data-fixture-row={record.id} data-state="given">{record.id} {record.inputLen}/{record.outputLen} · {record.startMs}→{record.firstTextMs}→{record.doneMs}</text>
+        {/each}
         <g data-report-account data-populated={phase >= 2}>
           {#if phase >= 2}
-            <text x={reportBox.x + 16} y={reportBox.y + 96} class="total">4 / 4 {t('successful', '成功')}</text>
-            <text x={reportBox.x + 16} y={reportBox.y + 127} class="mono">Σ input = {BENCH_Y_INPUT_TOTAL}</text>
-            <text x={reportBox.x + 16} y={reportBox.y + 154} class="mono">Σ output = {BENCH_REPORTED_OUTPUT_TOTAL}</text>
-            <text x={reportBox.x + 16} y={reportBox.y + (phone ? 174 : 184)} class="total" data-returned-total={BENCH_RETURNED_TOKEN_TOTAL}>Σ returned = {BENCH_RETURNED_TOKEN_TOTAL}</text>
+            <text x={reportBox.x + 16} y={reportBox.y + 168} class="total">4 / 4 {t('successful', '成功')}</text>
+            <text x={reportBox.x + 16} y={reportBox.y + 192} class="mono">Σ input = {BENCH_Y_INPUT_TOTAL}</text>
+            <text x={reportBox.x + 16} y={reportBox.y + 216} class="mono">Σ output (A–D) = {BENCH_REPORTED_OUTPUT_TOTAL}</text>
+            <text x={reportBox.x + 16} y={reportBox.y + 240} class="total" data-returned-total={BENCH_RETURNED_TOKEN_TOTAL}>Σ returned = {BENCH_RETURNED_TOKEN_TOTAL}</text>
           {:else}
-            <text x={reportBox.x + 16} y={reportBox.y + 104} class="mono">0 {t('measured responses so far', '个正式响应')}</text>
+            <text x={reportBox.x + 16} y={reportBox.y + 196} class="mono">{t('totals pending', '等待合计')}</text>
           {/if}
         </g>
-        {#if !phone}
-          <text x={reportBox.x + 16} y={reportBox.y + 254} class="small">{t('W never enters this list or these sums.', 'W 不进入这个列表，也不进入这些求和。')}</text>
+        {#if !phone && phase >= 2}
+          <text x={reportBox.x + 16} y={reportBox.y + 270} class="small">{t(`Same ${BENCH_WARMUP_TOTAL_TOKENS} · W returned vs A–D output`, `同是 ${BENCH_WARMUP_TOTAL_TOKENS}：W 计返回，A–D 计输出`)}</text>
         {/if}
 
         {#if phase >= 3}

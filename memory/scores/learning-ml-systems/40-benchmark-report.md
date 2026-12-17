@@ -1,5 +1,19 @@
 # 第 40 章评分卡 · 作者材料
 
+## 2026-12-17 · ML-233 Step 1：完整记录与两种 24
+
+**scoped 范围为 Ch.40 Step 1，不扩成 Step 3、其他步或全章 verdict。ML-233 保持开放，等待 Step 3 的 B–D 原始事件与协调复审；本章继续 `ready:false`。**
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 1 | 12 | W 的 24 是输入加输出，不进入正式集合；A–D 的 24 只是输出，输入加输出合计是 88。 | 24 | 0 / 0 |
+
+- **finding 修复**：首相先给 A–D 的输入、输出、开始、首段文本与完成时刻，再显示合计。W 的 `24 returned = 16 input + 8 output` 与 A–D 的 `24 output` 分开命名；桌面写 `Same 24`，不用数值不等号。两个视口都显示 4/4 成功，首相占位改为等待合计。
+- **独立 reviewer**：初审 NO-GO，指出首相合计过早、`24 ≠ 24`、成功状态只在 deep。修正后，同一 reviewer 对 Step 1 给 **scoped GO，12/12、24/24、0＋0 洞**。Step 3 的 B–D 原始事件不在本次 verdict 内。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml40-audit/ml40-audit-all-s1.json` 为 **12 entries／42 stage states、8 deep states、`failures=[]`**，覆盖英中桌面、中文 360／390／430 px、direct／previous／reduced 和双语抽屉。探针检查完整 fixture、首相无汇总、两种 24、成功状态、文字几何、字号、手机 controls 和抽屉。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `693798355e2c7b5e1475ce74d31c9069b070919edfd74c3e01adecffc37254a4`、5 steps、0 flags；Step 1 readability **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；本章英文 mobile 和 Step 1 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 与 transcript 索引已恢复。
+- **证据边界**：代表图 `.bot/out/ml40-audit/s1-zh-390-direct-p3.png`。当前模型与 reviewer 均不能可靠读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实服务器、tokenizer、性能测量、辅助技术和全站回归未运行。
+
 ## 2026-12-15 · ML-186 Step 5：报告只引用第 14 章的记录格式
 
 **scoped 范围为 Ch.40 Step 5 与它指向 Ch.14 Step 7 的接缝，不扩成其他步或全章 verdict。ML-186 保持开放，等待协调复审；本章继续 `ready:false`。**

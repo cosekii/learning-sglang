@@ -4,9 +4,10 @@
 
 ### On the stage
 
+- The measured fixture is visible before any summary. Each A–D row gives `input/output · start→first text→done`: A `16/8 · 20→120→340`, B `16/3 · 500→700→1120`, C `16/8 · 1060→1180→1420` and D `16/5 · 1500→1580→1840`, all in milliseconds.
 - W is the default practice request before measurement. The left card derives it from A: input 16 and requested output `min(8, 32) = 8`. The cap leaves this row unchanged.
-- W returns 8 output tokens in this constructed example. Its card is marked `EXCLUDED FROM MEASURED OUTPUTS`.
-- The measured list contains A, B, C and D, all successful. Their totals are 64 input, 24 reported output and 88 returned tokens.
+- W has 24 returned tokens: 16 input plus 8 output. That is not the measured set's separate total of 24 output tokens. W is excluded.
+- The measured list contains A, B, C and D, all successful. Their totals are 64 input, 24 output and 88 returned tokens.
 - The final dashed card is a counterfactual, not a second report. Wrongly including W would produce 5 requests, 80 input, 32 output and 112 returned tokens.
 
 ### Formula
@@ -24,8 +25,16 @@ $$T_W=p_W+c_W,\qquad T=\sum_{i\in\{A,B,C,D\}}(p_i+c_i)$$
 
 ### The numbers on the stage
 
-- Warmup: $T_W=16+8=24$ tokens, excluded.
-- Measured: $T=4\times16+(8+3+8+5)=64+24=88$ tokens.
+| Response | Input | Output | Start (ms) | First text (ms) | Done (ms) |
+|---|---:|---:|---:|---:|---:|
+| A | 16 | 8 | 20 | 120 | 340 |
+| B | 16 | 3 | 500 | 700 | 1,120 |
+| C | 16 | 8 | 1,060 | 1,180 | 1,420 |
+| D | 16 | 5 | 1,500 | 1,580 | 1,840 |
+
+- Warmup: $T_W=16+8=24$ returned tokens, excluded.
+- Measured output: $8+3+8+5=24$ tokens. This is a different account from W's 24 returned tokens.
+- Measured returned tokens: $T=4\times16+(8+3+8+5)=64+24=88$ tokens.
 - Counterfactual inclusion: $T+T_W=88+24=112$ tokens and $4+1=5$ requests.
 
 ### Implementation boundary

@@ -61,7 +61,7 @@ const stateExpression = `(() => { try {
       if (x > 1 && y > 1) noteCollisions.push({ text: el.textContent.trim(), x, y });
     }
   }
-  const mechanism = [...fig.querySelectorAll('[data-warmup], [data-report-account], [data-counterfactual], [data-clock], [data-response-record], [data-event-row], [data-report-duration], [data-calculation], [data-itl-sample], [data-tpot-sample], [data-rate], [data-throughput-account], [data-throughput-rate], [data-report-handoff]')].map((el) => ({
+  const mechanism = [...fig.querySelectorAll('[data-warmup], [data-fixture-row], [data-report-account], [data-counterfactual], [data-clock], [data-response-record], [data-event-row], [data-report-duration], [data-calculation], [data-itl-sample], [data-tpot-sample], [data-rate], [data-throughput-account], [data-throughput-rate], [data-report-handoff]')].map((el) => ({
     kind: [...el.attributes].find((a) => a.name.startsWith('data-') && a.name !== 'data-state')?.name,
     state: el.getAttribute('data-state'),
     populated: el.getAttribute('data-populated'),
@@ -144,6 +144,11 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
           if (state.mechanism.some((m) => m.kind === 'data-warmup' && m.state === 'excluded')) fail(scope, 'negative control: warmup excluded too early');
           if (state.mechanism.some((m) => m.kind === 'data-report-account' && m.populated === 'true')) fail(scope, 'negative control: report populated too early');
           if (state.mechanism.some((m) => m.kind === 'data-counterfactual')) fail(scope, 'negative control: counterfactual visible too early');
+          if (state.mechanism.filter((m) => m.kind === 'data-fixture-row').length !== 4) fail(scope, 'complete fixture is not visible before summaries');
+          for (const summary of ['Σ returned', '88 returned', 'Same 24', '24 output', '≠']) {
+            if (state.visibleText.includes(summary) || state.captionText.includes(summary)) fail(scope, `summary or false inequality visible too early: ${summary}`);
+          }
+          if (state.visibleText.includes('0 measured') || state.visibleText.includes('0 responses') || state.visibleText.includes('0 个')) fail(scope, 'zero-response placeholder contradicts the four completed fixture rows');
         }
         if (step === 2) {
           const mechanism = (kind, value) => state.mechanism.find((m) => m.kind === kind && (!value || Object.values(m).includes(value)));
@@ -219,6 +224,14 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
       if (!last.mechanism.some((m) => m.kind === 'data-warmup' && m.state === 'excluded')) fail(scope, 'warmup not excluded in final phase');
       if (!last.mechanism.some((m) => m.kind === 'data-report-account' && m.populated === 'true' && m.text.includes('88'))) fail(scope, 'measured 88-token account missing');
       if (!last.mechanism.some((m) => m.kind === 'data-counterfactual') || !last.visibleText.includes('112')) fail(scope, '112-token counterfactual missing');
+      const fixtureRows = last.mechanism.filter((m) => m.kind === 'data-fixture-row');
+      const expectedFixture = ['A 16/8 · 20→120→340', 'B 16/3 · 500→700→1120', 'C 16/8 · 1060→1180→1420', 'D 16/5 · 1500→1580→1840'];
+      if (fixtureRows.map((m) => m.text).join('|') !== expectedFixture.join('|')) fail(scope, `incomplete A–D fixture ${fixtureRows.map((m) => m.text).join('|')}`);
+      if (!last.visibleText.includes('16 + 8 = 24') && !last.visibleText.includes('16 input + 8 output = 24')) fail(scope, 'warmup 24 returned-token derivation missing');
+      if (!last.visibleText.includes('24 out') && !last.visibleText.includes('output (A–D) = 24')) fail(scope, 'measured 24 output-token label missing');
+      if (!last.visibleText.includes('successful') && !last.visibleText.includes('success') && !last.visibleText.includes('成功')) fail(scope, '4/4 success state missing');
+      if (last.visibleText.includes('≠')) fail(scope, 'false numerical inequality between the two 24-token accounts');
+      if (width >= 600 && !last.visibleText.includes(lang === 'zh' ? '同是 24' : 'Same 24')) fail(scope, 'same-number different-account label missing');
     }
     if (step === 2 && last) {
       for (const value of ['1,840', '1,900', '2,000', '60', '100', '160', 'calculate_metrics']) {
