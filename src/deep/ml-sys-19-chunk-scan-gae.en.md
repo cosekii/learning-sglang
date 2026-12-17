@@ -214,6 +214,7 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:134-177,2
 - The full-matrix card computes all outputs together but has $T^2=17{,}179{,}869{,}184$ weight cells.
 - The stage derives $T/C=512$ chunks. $O(\ldots)$ means how a cost grows as $T$ and $C$ grow. Each chunk has $C^2$ local-matrix work, so the chunks give $512\times C^2=TC$ local work. The Chunk-Scan card also gives space $O(T+C^2)$ and $512-1=511$ boundary carries. Its space terms evaluate to $T+C^2=196{,}608$ cells in this cost model.
 - The timing bars repeat Step 1 on the same 0–6 second scale. The result is GAE-only. The chapter closes by requiring a separate whole-training measurement rather than subtracting these times from an imagined round.
+- A new consumer sketch connects Step 5's `8/8 advantages` to the same type of actor-loss input shown in Ch. 8 Step 4. It does not insert these constructed advantages into Ch. 8's existing records. Matching GAE outputs alone do not make two complete training results equal.
 - `Ch. 20 Step 6 · deltas_flat @ M` points to the next chapter's visible local-matrix multiplication. It uses the same mechanism as Step 4's shared small matrix, but starts a new constructed example with uneven answers rather than reusing this chapter's timing records.
 
 ### Formula and symbols
@@ -248,6 +249,6 @@ The pinned `tests/test_chunked_gae.py:12-60` compares serial and chunked advanta
 
 ### Next
 
-Use Chunk-Scan when measurement identifies serial GAE as a bottleneck, then measure memory and the complete training round for the actual workload. Chapter 20 opens the new RL batch shapes part with a separate constructed example: three responses of lengths 2, 3 and 4 are padded into one GAE batch. Its Step 6 shows `deltas_flat @ M`, the same local-matrix mechanism in reversed time. It does not continue this chapter's 131,072-token timing example.
+Use Chunk-Scan when measurement identifies serial GAE as a bottleneck, then measure memory and the complete training round for the actual workload. Chapter 20 opens the new RL batch shapes part with a separate constructed example: three responses of lengths 2, 3 and 4 are padded into one GAE batch. Its Step 6 shows `deltas_flat @ M`, the same local-matrix mechanism in reversed time. Its Step 8 continues the consumer sketch from nine matching advantages through the same type of actor-loss interface to a gradient and weight update. Neither chapter reuses the other chapter's constructed records or claims equal complete training results.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:172-177,184-254`; <code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code>, `slime/utils/ppo_utils.py:426-565` and `tests/test_chunked_gae.py:12-60`.

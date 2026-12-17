@@ -350,10 +350,11 @@
           <rect data-final-bar="chunk" x={barX} y={phone ? 580 : 415} width={barW * N.GAE_BENCH_CHUNK_S / N.GAE_BENCH_SCALE_S} height="25" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 640 : 485} text-anchor="middle" class="result">{N.GAE_BENCH_SERIAL_S.toFixed(6)} ÷ {N.GAE_BENCH_CHUNK_S.toFixed(6)} = {N.GAE_BENCH_SPEEDUP.toFixed(1)}× · GAE only</text>
-          <text data-next-chapter-mechanism="deltas_flat @ M" x={W / 2} y="520" text-anchor="middle" class="small">Ch. 20 Step 6 · deltas_flat @ M · {t('same local-matrix mechanism', '同一局部矩阵机制')}</text>
-          <text x={W / 2} y={phone ? 735 : 552} text-anchor="middle" class="small strong">{t(phone ? 'same GAE result · measure training separately' : 'same GAE result · measure whole training separately', phone ? 'GAE 结果相同 · 完整训练另测' : 'GAE 结果相同 · 完整训练另行测量')}</text>
-          <text data-next-chapter-question="variable-length-gae" x={W / 2} y={phone ? 790 : 585} text-anchor="middle" class="small strong">{t(phone ? 'Next: how can uneven answers share GAE?' : 'Next: how can uneven answers share one GAE batch?', phone ? '下一章：不等长回答怎样合批 GAE？' : '下一章：不等长回答怎样共用一次 GAE 合批？')}</text>
+          <text x={W / 2} y="475" text-anchor="middle" class="result">{N.GAE_BENCH_SERIAL_S.toFixed(6)} ÷ {N.GAE_BENCH_CHUNK_S.toFixed(6)} = {N.GAE_BENCH_SPEEDUP.toFixed(1)}× · GAE only</text>
+          <text data-actor-loss-consumer="8/8" x={W / 2} y="503" text-anchor="middle" class="small strong">{t('NEW CONSUMER SKETCH · Step 5: 8/8 advantages → actor loss input · Ch. 8 Step 4 type', '新增消费者示意 · 第 5 步：8/8 优势分 → actor loss 输入 · Ch. 8 Step 4 同类型接口')}</text>
+          <text x={W / 2} y="530" text-anchor="middle" class="small">{t('no Ch. 8 records inserted · same GAE ≠ same full training', '不写入 Ch. 8 的既有记录 · GAE 相同不等于完整训练相同')}</text>
+          <text data-next-chapter-mechanism="deltas_flat @ M" x={W / 2} y="557" text-anchor="middle" class="small">Ch. 20 Step 6 · deltas_flat @ M · {t('same local-matrix mechanism · new uneven example', '同一局部矩阵机制 · 改用不等长新例')}</text>
+          <text data-next-chapter-question="variable-length-gae" x={W / 2} y="585" text-anchor="middle" class="small strong">{t('Next: how can uneven answers share one GAE batch?', '下一章：不等长回答怎样共用一次 GAE 合批？')}</text>
         </g>
         {:else}
           <text x="18" y="48" class="label">T/C = {N.GAE_BENCH_TOKENS.toLocaleString('en-US')}/{N.GAE_BENCH_CHUNK_SIZE} = {N.GAE_BENCH_CHUNKS}</text>
@@ -380,9 +381,10 @@
             <rect data-final-bar="chunk" x="150" y="182" width={132 * N.GAE_BENCH_CHUNK_S / N.GAE_BENCH_SCALE_S} height="10" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
           </g>
           <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-            <text x="150" y="214" text-anchor="middle" class="small strong">{t('same GAE result · measure training separately', 'GAE 结果相同 · 完整训练另测')}</text>
-            <text data-next-chapter-mechanism="deltas_flat @ M" x="150" y="236" text-anchor="middle" class="small">Ch. 20 Step 6 · deltas_flat @ M</text>
-            <text x="150" y="256" text-anchor="middle" class="small">{t('same local-matrix mechanism · new uneven example', '同一局部矩阵机制 · 改用不等长新例')}</text>
+            <text data-actor-loss-consumer="8/8" x="150" y="206" text-anchor="middle" class="tiny strong">{t('8/8 advantages → actor loss · Ch. 8 Step 4 type', '8/8 优势分 → actor loss · Ch. 8 Step 4 同类型接口')}</text>
+            <text x="150" y="223" text-anchor="middle" class="tiny">{t('new interface sketch · no Ch. 8 records', '新增接口示意 · 不写入 Ch. 8 记录')}</text>
+            <text data-next-chapter-mechanism="deltas_flat @ M" x="150" y="241" text-anchor="middle" class="tiny">Ch. 20 Step 6 · deltas_flat @ M · {t('same local matrix', '同一局部矩阵')}</text>
+            <text x="150" y="258" text-anchor="middle" class="tiny">{t('new uneven example · same GAE ≠ same training', '改用不等长新例 · GAE 相同不等于训练相同')}</text>
             <text data-next-chapter-question="variable-length-gae" x="150" y="276" text-anchor="middle" class="small strong">{t('Next: how can uneven answers share GAE?', '下一章：不等长回答怎样合批 GAE？')}</text>
           </g>
         {/if}

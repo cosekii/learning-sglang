@@ -1,5 +1,19 @@
 # 第 19 章评分卡
 
+## 2026-12-17 ML-240 Step 6：8 个优势分的 actor loss 消费者（待协调固定复审）
+
+- **范围**：只修 Step 6 的 GAE 输出消费者及 Ch.19→20 接缝，不改其他步、其他章或其他书。Ch.20 Step 8 在下一提交继续同一消费者链。
+- **消费者示意**：末相新增 `Step 5: 8/8 advantages → actor loss input · Ch. 8 Step 4 type`。台上明确标为新增接口示意，不把构造值写入 Ch. 8 的既有记录，并写出 `same GAE ≠ same full training`。原有复杂度、511 次传递、322.8× GAE-only 计时和 Ch. 20 Step 6 局部矩阵接缝均保留。
+- **独立 reviewer**：general reviewer 对 Step 6 与 Ch.19→20 接缝给 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml240-audit/step6.json` 为 **16 entries／72 stage states、8 deep states、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct／previous／reduced 和双语抽屉。最低可见字 **10.8259 CSS px**；手机 controls 最大底边 **829.703125 < 844**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `e8a94c3276a7eef22136f301ac666e145446c13a41b47f304d7b7f6953559382`、6 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；本章英文及 Step 6 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。真实儿童冷读、真实训练／GPU、GAE 测试、辅助技术和全站回归未运行。
+- **证据边界**：代表图 `.bot/out/ml240-audit/step6-zh-390-direct-final.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。ML-240 保持开放，新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 6 | 12 | 8 个优势分算好后，可以交给 actor loss；这只是接口示意，不会把数塞进旧例子，也不代表整个训练都一样。 | 24 | 0 | 0 |
+
 ## 2026-12-17 ML-238 Step 6：复杂度收尾与下一章矩阵接缝（待协调固定复审）
 
 - **范围**：只修 Step 6 与 Step 5→6→Ch.20 Step 6 接缝，不改其他步、其他章或其他书。类型为「修旧」。

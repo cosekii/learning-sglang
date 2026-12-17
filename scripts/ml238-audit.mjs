@@ -2,9 +2,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './lib/browser.mjs';
 
-const BASE = process.env.BASE || 'http://localhost:4321/learning-sglang/ml-sys/ch/19-chunk-scan-gae/';
+const CHAPTER = Number(process.env.CHAPTER || 19);
+const SLUG = process.env.SLUG || '19-chunk-scan-gae';
+const BASE = process.env.BASE || `http://localhost:4321/learning-sglang/ml-sys/ch/${SLUG}/`;
 const STEP = Number(process.env.STEP || 4);
-const OUT = fileURLToPath(new URL('../.bot/out/ml238-audit/', import.meta.url));
+const AUDIT = process.env.AUDIT || 'ml238-audit';
+const OUT = fileURLToPath(new URL(`../.bot/out/${AUDIT}/`, import.meta.url));
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -89,6 +92,9 @@ const stateExpression = `(() => {
     localScans: fig.querySelector('[data-local-scans]')?.getAttribute('data-local-scans') || null,
     nextMechanism: visibleAttribute('[data-next-chapter-mechanism]', 'data-next-chapter-mechanism'),
     nextQuestion: visibleAttribute('[data-next-chapter-question]', 'data-next-chapter-question'),
+    actorLossConsumer: visibleAttribute('[data-actor-loss-consumer]', 'data-actor-loss-consumer'),
+    defaultMatch: visibleAttribute('[data-default-match]', 'data-default-match'),
+    shapePanels: [...fig.querySelectorAll('[data-shape-panel]')].filter(shown).map((el) => el.getAttribute('data-shape-panel')),
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     svgHeight: sr.height,
@@ -99,7 +105,7 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function checkState(scope, state, width, height) {
-  const expectedCounter = `${String(STEP).padStart(2, '0')} / 06`;
+  const expectedCounter = `${String(STEP).padStart(2, '0')} / ${String(CHAPTER === 20 ? 8 : 6).padStart(2, '0')}`;
   if (state.counter !== expectedCounter) fail(scope, `counter ${state.counter}, expected ${expectedCounter}`);
   if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch in phase ${state.phase}`);
   for (const item of state.overflow) fail(scope, `phase ${state.phase} SVG overflow ${JSON.stringify(item)}`);
@@ -178,13 +184,35 @@ function checkStep6(scope, state) {
   if (state.phase === state.finalPhase) {
     if (state.nextMechanism !== 'deltas_flat @ M') fail(scope, `next-chapter mechanism ${state.nextMechanism}`);
     if (!state.visibleText.includes('Ch. 20 Step 6')) fail(scope, 'Ch. 20 Step 6 locator missing');
-    if (!/same local-matrix mechanism|同一局部矩阵机制/.test(state.visibleText)) fail(scope, 'local-matrix mechanism wording missing');
-    if (!/measure (whole )?training separately|完整训练另/.test(state.visibleText)) fail(scope, 'whole-training measurement boundary missing');
+    if (!/same local-matrix mechanism|same local matrix|同一局部矩阵/.test(state.visibleText)) fail(scope, 'local-matrix mechanism wording missing');
+    if (state.actorLossConsumer !== '8/8') fail(scope, `actor-loss consumer ${state.actorLossConsumer}, expected 8/8`);
+    if (!/actor loss/.test(state.visibleText) || !state.visibleText.includes('Ch. 8 Step 4')) fail(scope, 'same-type actor-loss interface missing');
+    if (!/NEW CONSUMER SKETCH|new interface sketch|新增(消费者|接口)示意/.test(state.visibleText)) fail(scope, 'new consumer sketch label missing');
+    if (!/no Ch\. 8 records|不写入 Ch\. 8/.test(state.visibleText)) fail(scope, 'Ch. 8 record-isolation boundary missing');
+    if (!/same GAE ≠ same (full )?training|GAE 相同不等于(完整)?训练/.test(state.visibleText)) fail(scope, 'GAE versus full-training boundary missing');
     if (!/T\/C = 131,072\/256 = 512/.test(state.visibleText)) fail(scope, '512 chunk-count derivation missing');
     if (!/cost growth|成本增长/.test(state.visibleText) || !/512.*C².*TC/.test(state.visibleText)) fail(scope, 'plain Big-O explanation or TC derivation missing');
     if (state.nextQuestion !== 'variable-length-gae') fail(scope, `next-chapter question ${state.nextQuestion}`);
     if (!/O\(TC\)/.test(state.captionText) || !/O\(T\+C²\)/.test(state.captionText)) fail(scope, 'caption does not close both complexity terms');
   }
+}
+
+function checkStep8(scope, state) {
+  const expectedPanels = state.phase >= 2 ? ['direct', 'default'] : state.phase >= 1 ? ['direct'] : [];
+  if (JSON.stringify(state.shapePanels) !== JSON.stringify(expectedPanels)) fail(scope, `phase ${state.phase}: shape panels ${JSON.stringify(state.shapePanels)}, expected ${JSON.stringify(expectedPanels)}`);
+  if (state.phase < 3 && state.defaultMatch) fail(scope, 'negative control: matching advantages appeared before phase 3');
+  if (state.phase >= 3 && state.defaultMatch !== '9') fail(scope, `default match ${state.defaultMatch}, expected 9`);
+  if (state.phase < 4 && state.actorLossConsumer) fail(scope, 'negative control: actor-loss consumer appeared before phase 4');
+  if (state.phase !== state.finalPhase) return;
+  if (state.actorLossConsumer !== '9') fail(scope, `actor-loss consumer ${state.actorLossConsumer}, expected 9`);
+  for (const pattern of [/9 advantages → actor loss|9 个优势分 → actor loss/, /Ch\. 8 Step 4/, /→ gradient →/, /weight update|权重更新/]) {
+    if (!pattern.test(state.visibleText)) fail(scope, `consumer chain missing ${pattern}`);
+  }
+  if (!/NEW CONSUMER SKETCH|new sketch|新增消费者示意|新增示意/.test(state.visibleText)) fail(scope, 'new consumer sketch label missing');
+  if (!/no Ch\. 8 records|不写入 Ch\. 8/.test(state.visibleText)) fail(scope, 'Ch. 8 record-isolation boundary missing');
+  if (!/same GAE ≠ same training|GAE 相同不等于训练相同/.test(state.visibleText)) fail(scope, 'GAE versus training boundary missing');
+  if (!/same inputs \+ recurrence|输入和递推相同/.test(state.visibleText)) fail(scope, 'shared-input and recurrence account missing');
+  if (!/gradient|梯度/.test(state.captionText) || !/weight update|更新权重/.test(state.captionText)) fail(scope, 'caption does not reach gradient and weight update');
 }
 
 async function stageEntry(lang, width, height, entry, reduced = false) {
@@ -216,8 +244,9 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         seen.add(state.phase);
         states.push(state);
         checkState(scope, state, width, height);
-        if (STEP === 4) checkStep4(scope, state, width);
-        if (STEP === 6) checkStep6(scope, state);
+        if (CHAPTER === 19 && STEP === 4) checkStep4(scope, state, width);
+        if (CHAPTER === 19 && STEP === 6) checkStep6(scope, state);
+        if (CHAPTER === 20 && STEP === 8) checkStep8(scope, state);
         if (state.phase === state.finalPhase) {
           if (lang === 'zh' && width === 390 && entry === 'direct' && !reduced) {
             writeFileSync(`${OUT}step${STEP}-zh-390-direct-final.png`, await page.screenshot());
@@ -227,7 +256,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
       }
     }
     const expectedPhases = reduced ? [4] : [0, 1, 2, 3, 4];
-    if ([4, 6].includes(STEP) && JSON.stringify([...seen]) !== JSON.stringify(expectedPhases)) fail(scope, `phases ${JSON.stringify([...seen])}, expected ${expectedPhases}`);
+    if ([4, 6, 8].includes(STEP) && JSON.stringify([...seen]) !== JSON.stringify(expectedPhases)) fail(scope, `phases ${JSON.stringify([...seen])}, expected ${expectedPhases}`);
     stageEntries.push({ scope, lang, width, entry, reduced, states });
   } catch (error) {
     fail(scope, error.stack || String(error));
@@ -267,15 +296,23 @@ async function deepEntry(lang, width) {
     })()`);
     if (!state.expanded || !state.panelOpen || !state.focusInside) fail(scope, `drawer state ${JSON.stringify(state)}`);
     if (state.bodyOverflow > 1 || state.documentOverflow > 1 || state.outside.length) fail(scope, `drawer overflow ${JSON.stringify(state)}`);
-    if (STEP === 4) {
+    if (CHAPTER === 19 && STEP === 4) {
       for (const text of ['GAE_EXAMPLE_MATRIX_LOCAL', '8×8', 'W ⊤', '10.75']) {
         if (!state.text.includes(text)) fail(scope, `deep matrix fact missing ${text}`);
       }
     }
-    if (STEP === 6) {
-      for (const text of ['O(TC)', 'deltas_flat @ M', 'Ch. 20 Step 6', '196,608']) {
-        if (!state.text.includes(text)) fail(scope, `deep complexity fact missing ${text}`);
+    if (CHAPTER === 19 && STEP === 6) {
+      for (const text of ['O(TC)', 'deltas_flat @ M', 'Ch. 20 Step 6', '196,608', 'Ch. 8 Step 4']) {
+        if (!state.text.includes(text)) fail(scope, `deep complexity or consumer fact missing ${text}`);
       }
+      if (!/actor.loss/.test(state.text)) fail(scope, 'deep actor-loss interface missing');
+    }
+    if (CHAPTER === 20 && STEP === 8) {
+      for (const text of ['actor loss', 'Ch. 8 Step 4']) {
+        if (!state.text.includes(text)) fail(scope, `deep consumer fact missing ${text}`);
+      }
+      if (!/gradient|梯度/.test(state.text) || !/weight update|权重更新/.test(state.text)) fail(scope, 'deep gradient or weight-update consumer missing');
+      if (!/same GAE|Matching GAE|GAE 输出相同|GAE 相同/.test(state.text) || !/training|训练/.test(state.text)) fail(scope, 'deep GAE versus training boundary missing');
     }
     deepEntries.push({ scope, lang, width, ...state });
   } catch (error) {
@@ -298,7 +335,7 @@ for (const [lang, width, entry, reduced] of [
 for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width);
 
 await browser.close();
-const report = { step: STEP, stageEntries, deepEntries, failures };
+const report = { chapter: CHAPTER, step: STEP, stageEntries, deepEntries, failures };
 writeFileSync(`${OUT}step${STEP}.json`, JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ step: STEP, stageEntries: stageEntries.length, stageStates: stageEntries.reduce((n, entry) => n + entry.states.length, 0), deepStates: deepEntries.length, failures }, null, 2));
+console.log(JSON.stringify({ chapter: CHAPTER, step: STEP, stageEntries: stageEntries.length, stageStates: stageEntries.reduce((n, entry) => n + entry.states.length, 0), deepStates: deepEntries.length, failures }, null, 2));
 if (failures.length) process.exit(1);

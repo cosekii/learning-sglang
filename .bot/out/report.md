@@ -1,3 +1,17 @@
+## lane k2 · 2026-12-17 · ML-240（Ch.19）：8 个优势分的 actor loss 消费者
+
+- **起点与范围**：HEAD＝`7faf44903b`，工作树干净。ML-231、ML-233～239 已推送且留审，按 direction 接最老合格新项 **ML-240**。本提交只改 Ch.19 Step 6 及 Ch.19→20 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 ML-238 已覆盖机制、其他步、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **消费者链**：Step 6 末相把第 5 步的 `8/8 advantages` 接到 Ch. 8 Step 4 的同类型 actor loss 输入。舞台与双语说明均标为新增消费者示意，不写入 Ch. 8 的既有记录；GAE 相同不等于完整训练相同。原复杂度、511 次传递、GAE-only 计时和 Ch. 20 Step 6 局部矩阵接缝保持不变。
+- **独立 reviewer**：pstack 角色因配置模型不存在未运行。general reviewer 对 Step 6 和接缝给 **scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml240-audit/step6.json` 为 **16 entries／72 stage states、8 deep states、`failures=[]`**。覆盖英中桌面、英中 360／390／430 px、direct／previous／reduced 和双语抽屉；逐相核对消费者、记录隔离、训练边界、文字几何、ARIA 和手机 controls。最低可见字 **10.8259 CSS px**，手机 controls 最大底边 **829.703125 < 844**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `e8a94c3276a7eef22136f301ac666e145446c13a41b47f304d7b7f6953559382`、6 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；本章英文及 Step 6 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **来源与边界**：沿用 pinned `ppo-gae-chunk.md` 与 `slime/utils/ppo_utils.py` 的 GAE 机制；新增消费者只回指 Ch. 8 Steps 4–5 已展示的 actor loss、梯度和权重更新接口，不宣称运行训练。代表图 `.bot/out/ml240-audit/step6-zh-390-direct-final.png`；当前模型和 reviewer 均不能读取 PNG，未目检。真实儿童冷读、真实训练／GPU、GAE 测试、辅助技术和全站回归未运行。检查使用本树 **4324** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-240 的 Ch.19 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。下一提交完成 Ch.20 Step 8 的 `9/9 advantages → actor loss → gradient → weight update` 消费者链。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.19 Step 6 | 8 个优势分算好后，可以交给 actor loss；这只是接口示意，不会把数塞进旧例子，也不代表整个训练都一样。 | 12 | 24 | 0 | 0 |
+
 ## lane k2 · 2026-12-17 · ML-239 中文跟进：路径起点与最近字符
 
 - **缺陷与范围**：HEAD＝`5f5c64fe41`，工作树干净。只修 Ch.26 Step 6 中文显示层、中文 deep、定向审计、评分卡和本报告；不改英文输出、解析事件、其他步、其他书或 `.bot/memory/`。ML-239 保持开放，新增／关闭协调 finding **0／0**。
