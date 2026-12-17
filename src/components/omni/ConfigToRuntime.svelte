@@ -369,7 +369,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 || scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene >= 13 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 || scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene >= 13 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 || scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 83 : 100) + i * (phone ? 24 : 36);
@@ -1252,39 +1252,38 @@
         {#if phase >= 7}<text x={W / 2} y="366" text-anchor="middle" class="legend strong">{t(`${singleStageProcessCount} one-stage processes + 1 shared process = ${COLOCATED_PROCESS_COUNT} processes`, `${singleStageProcessCount} 个单 stage 进程 + 1 个共用进程 = ${COLOCATED_PROCESS_COUNT} 个进程`)}</text>{/if}
       {:else}
         <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={230} y={16} />
-        <text data-request-r="processes" x="16" y="24" class="rowlabel">{t('R config · back to Step 2', 'R 的配置 · 回到第 2 步')}</text>
-        <text x="16" y="43" class="tag">{t('Ch.17 Step 3: stages can share a process', 'Ch.17 Step 3：stage 可共用进程')}</text>
-        <rect x="12" y="56" width="276" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
-        <text x="24" y="76" class="tag strong">{COLOCATED_STAGE_COUNT} {t('stages', '个 stage')}</text>
+        <text data-request-r="processes" x="16" y="18" class="rowlabel">{t('R config · back to Step 2', 'R 的配置 · 回到第 2 步')}</text>
+        <text x="16" y="36" class="tag">{t('Ch.17 Step 3: stages can share a process', 'Ch.17 Step 3：stage 可共用进程')}</text>
+        <rect x="12" y="46" width="276" height="86" rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x="24" y="62" class="tag strong">{COLOCATED_STAGE_COUNT} {t('stages', '个 stage')}</text>
         {#each runtimeStages as name, i}
-          <text x={i < 4 ? 24 : 160} y={102 + (i % 4) * 24} class="mono">{name}</text>
+          <text x={i < 4 ? 24 : 160} y={80 + (i % 4) * 16} class="mono">{name}</text>
         {/each}
         {#if phase >= 1}
-          <line x1="150" y1="202" x2="150" y2="226" stroke="var(--muted)" marker-end="url(#process-arrow)" />
-          <text x="166" y="218" class="tag strong">{t(`start ${formedProcessCount} / ${COLOCATED_PROCESS_COUNT} processes`, `启动 ${formedProcessCount} / ${COLOCATED_PROCESS_COUNT} 个进程`)}</text>
+          <text x={W / 2} y="143" text-anchor="middle" class="tag strong">{t(`start ${formedProcessCount} / ${COLOCATED_PROCESS_COUNT} processes`, `启动 ${formedProcessCount} / ${COLOCATED_PROCESS_COUNT} 个进程`)}</text>
         {/if}
         {#each COLOCATED_PROCESS_GROUPS as group, i}
           {#if phase >= i + 1}
+            {@const cardX = i % 2 === 0 ? 12 : 153}
+            {@const cardY = 148 + Math.floor(i / 2) * 36}
             {#if i < 5}
               <g data-process-card>
-                <rect x="12" y={processY(i)} width="276" height="28" rx="7" fill="var(--bg)" stroke="var(--line)" />
-                <text x="24" y={processY(i) + 19} class="tag">{t('process', '进程')}: {group.name}</text>
-                <text x="276" y={processY(i) + 19} text-anchor="end" class="tag strong">{group.device}</text>
+                <rect x={cardX} y={cardY} width="135" height="30" rx="7" fill="var(--bg)" stroke="var(--line)" />
+                <text x={cardX + 8} y={cardY + 12} class="tag strong">{group.name}</text>
+                <text x={cardX + 8} y={cardY + 24} class="tag">1 stage · {group.device}</text>
               </g>
             {:else}
               <g data-process-card>
-                <rect x="12" y={processY(i)} width="276" height={phase >= 7 ? 74 : 46} rx="9" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
-                <text x="24" y={processY(i) + 17} class="tag strong">{t('shared process', '共用进程')}: {group.name}</text>
-                <text x="276" y={processY(i) + 17} text-anchor="end" class="tag strong">{group.device}</text>
-                <text data-process-member x="34" y={processY(i) + 42} class="mono">stage: {group.stages[0]}</text>
-                {#if phase >= 7}<text data-process-member x="34" y={processY(i) + 64} class="mono">stage: {group.stages[1]}</text>{/if}
+                <rect x={cardX} y={cardY} width="135" height="44" rx="9" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+                <text x={cardX + 8} y={cardY + 12} class="tag strong">{group.name} · {group.device}</text>
+                <text data-process-member x={cardX + 8} y={cardY + 27} class="mono">stage: {group.stages[0]}</text>
+                {#if phase >= 7}<text data-process-member x={cardX + 8} y={cardY + 40} class="mono">+ {group.stages[1]}</text>{/if}
               </g>
             {/if}
           {/if}
         {/each}
         {#if phase >= 7}
-          <text x={W / 2} y="516" text-anchor="middle" class="legend strong">{t(`${singleStageProcessCount} one-stage + 1 shared`, `${singleStageProcessCount} 个单 stage 进程 + 1 个共用进程`)}</text>
-          <text x={W / 2} y="538" text-anchor="middle" class="legend strong">{singleStageProcessCount} + 1 = {COLOCATED_PROCESS_COUNT} {t('processes', '个进程')}</text>
+          <text x={W / 2} y="282" text-anchor="middle" class="legend strong">{t(`${singleStageProcessCount} one-stage + 1 shared = ${COLOCATED_PROCESS_COUNT} processes`, `${singleStageProcessCount} 个单 stage + 1 个共用 = ${COLOCATED_PROCESS_COUNT} 个进程`)}</text>
         {/if}
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`This counts only the ${COLOCATED_PROCESS_COUNT} stage processes above.`, `这里只数上面 ${COLOCATED_PROCESS_COUNT} 个 stage 进程。`)}</text>
