@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_COMBINED_RATIO, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_FIRST_WEIGHTED_LOSS, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_APPROX_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_APPROX_POLICY_LOSS, OFF_POLICY_LOG_APPROX_PROB, OFF_POLICY_LOG_APPROX_RATIO, OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_GROUND_TRUTH, OFF_POLICY_LOG_LOSS_ERROR, OFF_POLICY_NEGATIVE, OFF_POLICY_RENORMALIZED_CAP_MEAN, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_MEAN, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, OFF_POLICY_TOKEN_LOSSES, OFF_POLICY_TOKEN_MEAN, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
+  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_COMBINED_RATIO, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_FIRST_WEIGHTED_LOSS, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_APPROX_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_APPROX_POLICY_LOSS, OFF_POLICY_LOG_APPROX_PROB, OFF_POLICY_LOG_APPROX_RATIO, OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS, OFF_POLICY_LOG_GROUND_TRUTH, OFF_POLICY_LOG_LOSS_ERROR, OFF_POLICY_NEGATIVE, OFF_POLICY_RENORMALIZED_CAP_MEAN, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_MEAN, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, OFF_POLICY_TOKEN_LOSSES, OFF_POLICY_TOKEN_MEAN, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -134,7 +134,7 @@
   const logLinearProx = card('loglinear-prox', L('OPTIONAL · log-linear approximation', '可选 · log-linear 近似'), 'orange', [
     L('v1 forward = 0 · estimated prox_logp', 'v1 forward = 0 · 估计 prox_logp'),
     L(`α = clamp((1−0)/(2−0),0,1) = ${OFF_POLICY_LOG_ALPHA.toFixed(2)}`, `α = clamp((1−0)/(2−0),0,1) = ${OFF_POLICY_LOG_ALPHA.toFixed(2)}`),
-    L(`prox̂ = ${signed4(OFF_POLICY_LOG_BEHAVIOR)} + 0.50 × 1.0986 = ${signed4(OFF_POLICY_LOG_APPROX)}`, `prox̂ = ${signed4(OFF_POLICY_LOG_BEHAVIOR)} + 0.50 × 1.0986 = ${signed4(OFF_POLICY_LOG_APPROX)}`),
+    L(`prox̂ = (ln 0.25 + ln 0.75) ÷ 2 = ${signed4(OFF_POLICY_LOG_APPROX)}`, `prox̂ = (ln 0.25 + ln 0.75) ÷ 2 = ${signed4(OFF_POLICY_LOG_APPROX)}`),
     L(`p̂_prox = exp(${signed4(OFF_POLICY_LOG_APPROX)}) = ${OFF_POLICY_LOG_APPROX_PROB.toFixed(4)}`, `p̂_prox = exp(${signed4(OFF_POLICY_LOG_APPROX)}) = ${OFF_POLICY_LOG_APPROX_PROB.toFixed(4)}`),
     L(`ŵ = r̂ = ${OFF_POLICY_LOG_APPROX_RATIO.toFixed(4)} → clip(r̂) = 1.20`, `ŵ = r̂ = ${OFF_POLICY_LOG_APPROX_RATIO.toFixed(4)} → clip(r̂) = 1.20`),
     L(`a = +2 · max(${signed4(-OFF_POLICY_FIRST.advantage * OFF_POLICY_LOG_APPROX_RATIO)}, −2.40) = ${signed(OFF_POLICY_LOG_APPROX_POLICY_LOSS)}`, `a = +2 · max(${signed4(-OFF_POLICY_FIRST.advantage * OFF_POLICY_LOG_APPROX_RATIO)}, −2.40) = ${signed(OFF_POLICY_LOG_APPROX_POLICY_LOSS)}`),
@@ -220,7 +220,7 @@
     captionZh: 'log-linear 跳过 v1 前向。x 的 loss 从 −4.80 变成 −4.1569。',
     title: 'Exact v1 or a log-linear estimate', titleZh: '重算 v1，或估计它的 log 分数',
     mobileTitle: 'same x · Steps 1–4', mobileTitleZh: '同一个 x（第 1–4 步）',
-    subtitle: L('v0 p=0.25, v1 p=0.50, v2 p=0.75 · a=+2', 'v0 p=0.25, v1 p=0.50, v2 p=0.75 · a=+2'),
+    subtitle: L('v0=0,v1=1,v2=2 · p=(0.25,0.50,0.75) · a=+2', 'v0=0,v1=1,v2=2 · p=(0.25,0.50,0.75) · a=+2'),
     footnote: L('same x from Steps 1–4 · default recompute against optional log-linear · no timing measured', '同一个 x（第 1–4 步） · 默认 recompute 对照可选 log-linear · 未测耗时'),
     kind: 'compare', desktopH: 520, phoneH: 252, cardH: 340, phoneCardH: 0,
     frames: [
@@ -465,19 +465,19 @@
         {/if}
       {:else if phone && step === 5}
         <g data-card="recompute-prox">
-          <rect x="15" y="64" width="270" height="64" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="23" y="76" class="small">DEFAULT · recompute · v1 forward = 1</text>
-          <text x="23" y="90" class="mono">prox_logp = ln 0.50 = {signed4(OFF_POLICY_LOG_GROUND_TRUTH)}</text>
-          <text x="23" y="104" class="mono">w = {first.behaviorWeight.toFixed(4)} · r = {first.ratio.toFixed(4)} → clip = 1.20</text>
-          <text x="23" y="118" class="mono">2.0000×max(−3.00,−2.40) = {signed(OFF_POLICY_FIRST_WEIGHTED_LOSS)}</text>
+          <rect x="15" y="64" width="270" height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="23" y="76" class="small">{t(`DEFAULT · ln0.50=${signed4(OFF_POLICY_LOG_GROUND_TRUTH)} · v1 forward = 1`, `默认 · ln0.50=${signed4(OFF_POLICY_LOG_GROUND_TRUTH)} · v1 前向 = 1`)}</text>
+          <text x="23" y="90" class="mono">w = {first.behaviorWeight.toFixed(4)} · r = {first.ratio.toFixed(4)} → clip = 1.20</text>
+          <text x="23" y="104" class="mono">2.0000×max(−3.00,−2.40) = {signed(OFF_POLICY_FIRST_WEIGHTED_LOSS)}</text>
         </g>
         {#if phase >= 1}
           <g data-card="loglinear-prox" data-state={phase >= 2 ? 'done' : 'shown'}>
-            <rect x="15" y="132" width="270" height="100" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="23" y="144" class="small">OPTIONAL · log-linear · v1 forward = 0</text>
-            <text x="23" y="158" class="mono">α = clamp((1−0)/(2−0),0,1) = {OFF_POLICY_LOG_ALPHA.toFixed(2)}</text>
-            <text x="23" y="172" class="mono">prox̂ = {signed4(OFF_POLICY_LOG_BEHAVIOR)} + 0.50×1.0986 = {signed4(OFF_POLICY_LOG_APPROX)}</text>
-            <text x="23" y="186" class="mono">p̂_prox = {OFF_POLICY_LOG_APPROX_PROB.toFixed(4)} · ŵ = r̂ = {OFF_POLICY_LOG_APPROX_RATIO.toFixed(4)} → clip = 1.20</text>
+            <rect x="15" y="118" width="270" height="110" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="23" y="130" class="small">{t('OPTIONAL · log-linear · v1 forward = 0', '可选 · log-linear · v1 前向 = 0')}</text>
+            <text x="23" y="144" class="mono">α = clamp((1−0)/(2−0),0,1) = {OFF_POLICY_LOG_ALPHA.toFixed(2)}</text>
+            <text x="23" y="158" class="mono">prox̂ = (ln 0.25 + ln 0.75) ÷ 2 = {signed4(OFF_POLICY_LOG_APPROX)}</text>
+            <text x="23" y="172" class="mono">p̂_prox = {OFF_POLICY_LOG_APPROX_PROB.toFixed(4)}</text>
+            <text x="23" y="186" class="mono">ŵ = r̂ = {OFF_POLICY_LOG_APPROX_RATIO.toFixed(4)} → clip = 1.20</text>
             {#if phase >= 2}
               <text x="23" y="200" class="mono">{OFF_POLICY_LOG_APPROX_BEHAVIOR_WEIGHT.toFixed(4)}×max({signed4(-OFF_POLICY_FIRST.advantage * OFF_POLICY_LOG_APPROX_RATIO)},−2.40) = {signed4(OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS)}</text>
               <text x="23" y="214" class="mono">Δ = {signed4(OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS)}−(−4.80) = {signed4(OFF_POLICY_LOG_LOSS_ERROR)}</text>

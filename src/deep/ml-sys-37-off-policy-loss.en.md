@@ -200,7 +200,7 @@ Sources: `areal/utils/functional/functional.py:51-142,177-190`; `areal/api/cli_a
 
 - This is the **same token x** from Steps 1–4. Its probabilities are $p_{behave}=0.25$, $p_{prox}=0.50$, and $p_\theta=0.75$, with $a=+2$. Each log score is the natural logarithm of its probability.
 - The default panel runs one v1 forward and gets the exact `prox_logp=ln(0.50)=−0.6931`. It keeps $w=2.0000$ and $r=1.5000$, clips only $r$ to 1.20, and computes weighted loss $2.0000\max(-3.00,-2.40)=-4.80$.
-- The optional panel runs zero v1 forwards. It computes $\alpha=\operatorname{clamp}((1-0)/(2-0),0,1)=0.50$, then estimates `prox_logp` as −0.8370 and $\hat p_{prox}=0.4330$.
+- The optional panel runs zero v1 forwards. It computes $\alpha=\operatorname{clamp}((1-0)/(2-0),0,1)=0.50$, then estimates `prox_logp` as $(\ln0.25+\ln0.75)/2=-0.8370$ and $\hat p_{prox}=0.4330$.
 - The estimate gives $\hat w=\hat r=1.7321$. After clipping $\hat r$ to 1.20, the approximate weighted loss is $1.7321\max(-3.4641,-2.40)=-4.1569$.
 - The final row subtracts the exact loss from the approximate loss: $-4.1569-(-4.80)=+0.6431$. The v1 forward count changes from 1 to 0. The stage reports no timing measurement.
 
@@ -221,7 +221,9 @@ $$\widehat{\log p_{prox}}=\log p_{behave}+\alpha(\log p_\theta-\log p_{behave})$
 
 ### The numbers on the stage
 
-The estimate is $-1.3863+0.50(-0.2877+1.3863)=-0.8370$, so $\hat p_{prox}=\exp(-0.8370)=0.4330$. Both approximate ratios are $\sqrt{0.75/0.25}=1.7321$. The exact path computes $2.0000\max(-3.00,-2.40)=-4.80$. The approximate path computes $1.7321\max(-3.4641,-2.40)=-4.1569$, a difference of $+0.6431$.
+The stage computes $(\ln0.25+\ln0.75)/2=-0.8370$, so $\hat p_{prox}=\exp(-0.8370)=0.4330$. Both approximate ratios are $\sqrt{0.75/0.25}=1.7321$. The exact path computes $2.0000\max(-3.00,-2.40)=-4.80$. The approximate path computes $1.7321\max(-3.4641,-2.40)=-4.1569$, a difference of $+0.6431$.
+
+**Derived · not drawn.** The logarithms are $\ln0.25=-1.3863$ and $\ln0.75=-0.2877$. The stage's interpolation is therefore $-1.3863+0.50(-0.2877+1.3863)=-0.8370$.
 
 **Source boundary · not drawn.** For equal behavior and current versions, the implementation's zero-denominator guard sets $\alpha=0$ and reuses the behavior score. Negative versions mark prompt tokens and also force $\alpha=0$; generated-token interpolation does not apply to them.
 

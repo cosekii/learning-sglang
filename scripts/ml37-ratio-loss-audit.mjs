@@ -43,6 +43,18 @@ const stateExpression = `(() => {
   });
   const overflow = texts.filter((r) => r.left < sr.left - 1 || r.right > sr.right + 1 || r.top < sr.top - 1 || r.bottom > sr.bottom + 1)
     .map((r) => ({ text: r.text, left: r.left - sr.left, right: r.right - sr.right }));
+  const cardOverflow = [...fig.querySelectorAll('[data-card]')].flatMap((card) => {
+    const boundary = card.querySelector('rect')?.getBoundingClientRect();
+    if (!boundary) return [];
+    return [...card.querySelectorAll('text')].filter(shown).map((el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        card: card.dataset.card, text: el.textContent.trim(),
+        left: Math.max(boundary.left - r.left, 0), right: Math.max(r.right - boundary.right, 0),
+        top: Math.max(boundary.top - r.top, 0), bottom: Math.max(r.bottom - boundary.bottom, 0),
+      };
+    }).filter((r) => Math.max(r.left, r.right, r.top, r.bottom) > 1);
+  });
   const overlaps = [];
   for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
     const a = texts[i], b = texts[j];
@@ -62,7 +74,7 @@ const stateExpression = `(() => {
     identity: fig.querySelector('[data-wr-identity]')?.getAttribute('data-state') ?? null,
     ratioMarker: fig.querySelector('[data-ratio-marker]')?.getAttribute('data-ratio-marker') ?? null,
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    overflow, cardOverflow, overlaps, documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, captionTop: caption?.getBoundingClientRect().top,
     svgHeight: sr.height, viewportHeight: innerHeight,
   };
@@ -70,6 +82,7 @@ const stateExpression = `(() => {
 
 function checkGeometry(scope, state, width, height) {
   for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
+  for (const item of state.cardOverflow) fail(scope, `phase ${state.phase} own-card overflow ${JSON.stringify(item)}`);
   for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
   if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
   if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
@@ -176,17 +189,23 @@ async function stageEntry(step, lang, width, height, entry) {
         } else {
           const expectedCards = state.phase === 0 ? ['recompute-prox'] : ['recompute-prox', 'loglinear-prox'];
           if (state.cards.join(',') !== expectedCards.join(',')) fail(scope, `phase ${state.phase} cards ${state.cards.join(',')}`);
-          for (const text of lang === 'zh' ? ['同一个 x', 'v0 p=0.25', 'v1 p=0.50', 'v2 p=0.75'] : ['same x', 'v0 p=0.25', 'v1 p=0.50', 'v2 p=0.75']) {
+          const defaultTitle = width < 600
+            ? (lang === 'zh' ? '默认 · ln0.50' : 'DEFAULT · ln0.50')
+            : (lang === 'zh' ? '默认 · 重算 v1' : 'DEFAULT · recompute v1');
+          for (const text of [...(lang === 'zh'
+            ? ['同一个 x', 'v0=0,v1=1,v2=2', 'p=(0.25,0.50,0.75)']
+            : ['same x', 'v0=0,v1=1,v2=2', 'p=(0.25,0.50,0.75)']), defaultTitle]) {
             if (!state.visibleText.includes(text)) fail(scope, `missing original-token identity ${text}`);
           }
           if (state.phase === 0 && !state.visibleText.includes('−0.6931')) fail(scope, 'missing exact proximal logp');
           if (state.phase >= 1) {
-            for (const text of ['clamp', '−0.8370', '0.4330', 'v1 forward = 0']) {
+            for (const text of ['clamp', 'ln 0.25 + ln 0.75', '−0.8370', '0.4330', lang === 'zh' && width < 600 ? 'v1 前向 = 0' : 'v1 forward = 0', lang === 'zh' ? '可选 · log-linear' : 'OPTIONAL · log-linear']) {
               if (!state.visibleText.includes(text)) fail(scope, `missing approximation input ${text}`);
             }
+            if (state.visibleText.includes('1.0986')) fail(scope, 'unlabelled log difference 1.0986');
           }
           if (state.phase === 2) {
-            for (const text of ['2.0000', '1.5000', '1.7321', '−3.4641', '−4.80', '−4.1569', '+0.6431', 'v1 forward = 1']) {
+            for (const text of ['2.0000', '1.5000', '1.7321', '−3.4641', '−4.80', '−4.1569', '+0.6431', lang === 'zh' && width < 600 ? 'v1 前向 = 1' : 'v1 forward = 1']) {
               if (!state.visibleText.includes(text)) fail(scope, `missing exact/approx loss arithmetic ${text}`);
             }
             for (const text of ['new v0→v2 token', 'r=w=0.7788', 'zero error']) {
@@ -303,6 +322,7 @@ async function deepEntry(step, lang, width, height) {
       '−0.6931', '−0.8370', '0.4330', '1.7321', '−4.80', '−4.1569', '+0.6431',
       lang === 'zh' ? '同一个 x' : 'same token x',
       lang === 'zh' ? '未测耗时' : 'no timing',
+      lang === 'zh' ? '图外推导' : 'Derived · not drawn',
     ];
     for (const text of expected) if (!record.text.includes(text)) fail(scope, `missing deep content ${text}`);
     await page.press('Escape');
