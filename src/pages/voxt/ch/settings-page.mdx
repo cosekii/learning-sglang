@@ -21,7 +21,7 @@ Step 3 is the type rule. `Migrate` starts from `Defaults()`, then `json.Unmarsha
 
 Step 4 is about names. An unknown field drops at the next save, a missing field takes its default, and a misspelled name adds a second field whose read is unreliable (`docs/settings.md:47-49`). The three names and values are constructed.
 
-Step 5 is normalization. `normalize` clamps window transparency to 5–15, snaps interface size to the nearest of 0.9, 1, 1.1 and 1.25, and replaces an opening length that is not 3000, 2000 or 1000 with 2000 (`service.go:167-195`, `docs/settings.md:50`). Most other values are not checked; a shortcut Voxt cannot parse or a service id it does not know leaves that feature without a working shortcut or model (`docs/settings.md:51`). The 20, 0.97 and 1500 are constructed inputs.
+Step 5 is normalization. `normalize` clamps window transparency to 5–15, snaps interface size to the nearest of 0.9, 1, 1.1 and 1.25, and replaces an opening length that is not 3000, 2000 or 1000 with 2000 (`service.go:167-195`, `docs/settings.md:50`). Most other values are not checked; a shortcut Voxt cannot parse or a service id it does not know leaves that feature without a working shortcut or model (`docs/settings.md:51`). The 20, 0.97 and 1400 are constructed inputs.
 
 Step 6 is the other two stores. API keys and the ChatGPT sign-in live in the login Keychain, service `VoxtNew`, accounts `llm.<id>` and `asr.<id>`, never in the settings (`docs/settings.md:10`, `secrets.go:3-6`). Four values can follow the shared `ActNow/settings.json`, which the other apps on this Mac (not people) read: `general.language`, `network.proxy`, `network.hfEndpoints` and `models.root`; `family.follow` is a per-key switch stored in Voxt's own `settings:app` document, not in the shared file, and a missing key follows (`Voxt/internal/settings/family.go:21-50`, `docs/settings.md:60-69,354`). The stage's constructed key is `general.language`: own `"en"`, shared `"zh-Hans"`, so `follow: true` uses `"zh-Hans"` and flipping it to `false` switches the effective value to `"en"` (`docs/settings.md:64,69,78`). The shared file's own format is not covered here (`docs/settings.md:60`).
 
@@ -44,7 +44,7 @@ Voxt 设置页上的每个开关，都是同一份 JSON 文档里的一个字段
 
 第 4 步讲名字。不认识的字段在下次保存时丢掉，缺的字段用默认值，拼错的名字会多出一个字段，读哪一个不可靠（`docs/settings.md:47-49`）。三个名字和值都是构造的。
 
-第 5 步讲规范化。`normalize` 把窗口透明度夹到 5–15，把界面大小取到 0.9、1、1.1、1.25 中最近的一个，把不在 3000、2000、1000 里的开场长度换成 2000（`service.go:167-195`、`docs/settings.md:50`）。别的多数值不检查；Voxt 读不懂的快捷键，或它不认识的服务 id，会让那个功能没有可用的快捷键或模型（`docs/settings.md:51`）。20、0.97、1500 是构造的输入。
+第 5 步讲规范化。`normalize` 把窗口透明度夹到 5–15，把界面大小取到 0.9、1、1.1、1.25 中最近的一个，把不在 3000、2000、1000 里的开场长度换成 2000（`service.go:167-195`、`docs/settings.md:50`）。别的多数值不检查；Voxt 读不懂的快捷键，或它不认识的服务 id，会让那个功能没有可用的快捷键或模型（`docs/settings.md:51`）。20、0.97、1400 是构造的输入。
 
 第 6 步是另外两个存放处。API key 和 ChatGPT 登录在登录钥匙串里，service 是 `VoxtNew`，账号是 `llm.<id>` 和 `asr.<id>`，从不写进设置（`docs/settings.md:10`、`secrets.go:3-6`）。有四个值可以跟随共享的 `ActNow/settings.json`（同一台 Mac 上别的应用读它，不是人）：`general.language`、`network.proxy`、`network.hfEndpoints`、`models.root`；`family.follow` 是每个键各自的开关，存在 Voxt 自己的 `settings:app` 文档里，不在共享文件中；缺的键算跟随（`Voxt/internal/settings/family.go:21-50`、`docs/settings.md:60-69,354`）。舞台上的构造键是 `general.language`：自己的 `"en"`、共享的 `"zh-Hans"`，所以 `follow: true` 用 `"zh-Hans"`，翻成 `false` 后改用 `"en"`（`docs/settings.md:64,69,78`）。共享文件自己的格式这里不展开（`docs/settings.md:60`）。
 

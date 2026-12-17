@@ -84,9 +84,9 @@ Names and types can be right while a value is out of range. Step 5 shows what Vo
 
 - **Transparency** 20 is clamped to 15, because the range is 5–15.
 - **Interface size** 0.97 snaps to the nearest offered size, 1.
-- **Opening length** 1500 is not 3000, 2000 or 1000, so it becomes the default 2000.
+- **Opening length** 1400 is nearer 1000 than 2000, yet it becomes the default 2000. The opening slider offers only 3000, 2000 or 1000, so 1400 can only come from an edited document; when Voxt starts it reads the document and replaces 1400 with the default. Unlike interface size, opening length is not snapped: a value that is not 3000, 2000 or 1000 is replaced by the default 2000.
 - **A dashed box** says most other values are not checked; a shortcut Voxt cannot parse, or a service id it does not know, leaves that feature broken until the user fixes it on its page.
-- The inputs 20, 0.97 and 1500 are constructed.
+- The inputs 20, 0.97 and 1400 are constructed.
 
 ### In code
 

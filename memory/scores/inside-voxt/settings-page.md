@@ -1,0 +1,14 @@
+# 第 26 章评分卡 · The page behind every switch（所有开关背后的那一页）
+
+## 2026-12-17 作者修旧（待协调固定复审）· Voxt-239 Step 5
+
+**Voxt-239 修复范围：** Step 5 的开场长度例子由 `1500 → 2000` 改为 `1400 → 2000`（`src/voxt/numbers.ts` 的 `VOXT_SETTINGS_BAD_OPENING_MS` 改为 1400）：1500 是 1000 与 2000 的中点，`1500 → 2000` 分不清「取最近档位」与「否则用默认」；1400 离 1000 更近却仍变成默认 2000，说明开场长度不取最近档位，不在 3000／2000／1000 里的值一律换成默认 2000。桌面与手机卡片右侧白话说改为 `nearer 1000, still default 2000`／`离 1000 更近，仍用默认 2000`；ARIA、双语 deep Step 5（并说明滑杆只有三档、1400 只能来自直接改过的文档，启动时读文档并换成默认值）与 MDX 中英出处、transcript 同步。Step 5 手机版重排为 W=312、H=316 的四张紧凑卡＋虚线框＋底部时机行，标题左对齐、LoopProgress 移到右上，英中三宽 caption 与 controls 进 844 首屏（原手机 H=700、controls 底边 1190–1353 px）。Steps 1–4、6–7 与其他步的桌面版未改。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 日期 |
+|---|---:|---|---:|---:|---|
+| 5 | 作者自检 R1–R5 按 transcript＋DOM 复核；R6 视觉未评 | 启动时 Voxt 把开场长度放回 3000、2000 或 1000 之一：1400 离 1000 更近，还是换成默认的 2000，不是最近的档位。 | 未评（#4／#5 视觉未跑） | 文本／DOM 0；视觉未判 | 2026-12-17 |
+
+- **Step 5 证据：** 舞台在 phase 2 起显示 `OPENING · 3000 / 2000 / 1000`、`1400 → 2000` 与 `nearer 1000, still default 2000`／`离 1000 更近，仍用默认 2000`；任何相位都不出现 `1500`／`2500`／`else the default`／`否则用默认`。ARIA 说明 1400 不在三档里、离 1000 更近却仍变成默认 2000、不是最近的档位。双语 deep 说明滑杆只有 3000／2000／1000 三档、1400 只能来自直接改过的文档、启动时读文档并换成默认值，并与界面大小的「取最近档位」对比；输入列表写 20、0.97、1400。MDX 中英出处同步为 1400。transcript Step 5 显示 `1400 → 2000` 与新白话行。
+- **定向审计（`.bot/out/voxt239-audit.mjs` → `.bot/out/voxt239-audit/report.json`）：** **15 entries、63 states、3029 checks、0 failures、7/7 负控全部检出、3 deep drawer、14 张相位／深读 PNG**。矩阵：英中 × 桌面 1440×900 与手机 360／390／430 的 direct 全 5 相，另 en／zh 桌面、zh 390、en 360 的 previous（Step 4 → ArrowRight）全 5 相，en／zh 桌面与 zh 390 的 reduced-motion 终相；deep drawer 覆盖 en／zh 桌面与 zh 390（打开后 aria-expanded=true、焦点入面板、panel 在视口内、document／`.deep-body` 横溢 0、Escape 关闭且焦点回按钮）。几何：无文字重叠、无文字出 SVG／屏幕左右边界、无文字出卡片、页面无横溢、caption 未裁；桌面最小可见字 **10.613 CSS px**，手机最小 **10.347 CSS px**（360），手机 controls 底边最大 **834.73 ≤ 844**。负控 7 个：把结果改回 `1500 → 2000`、白话改回 `else the default`、把白话改成「取最近档位 1000」、ARIA 改 1500、隐藏结果行、把结果改成 `1400 → 1000`、手机上把白话推到 SVG 外；全部检出。
+- **硬门（dev 4377，`BOOK=voxt ONLY=26`）：** `npm run build` **139 页**；transcript 7 steps 0 flag，双跑同 SHA-256 `8be6fd65ee9cbe61d8cdecd966b8df6f40d95252381e1b26fdb3d1190fe19347`；`readability` Step 5 0 mechanical；`deep-check 26` ok（7 steps）；`zh-check` all clear；`ONLY=26 STEP=5 mobile` 与 `ONLY=26 STEP=5 LANG=zh mobile` 三宽均 no layout breaks；`voxt-coverage` 通过；`git diff --check` 干净；dev 4377 已停。全章 `ONLY=26 mobile` 仍报 6 条既有 `svg-shape` 交叉，均在未改的 Step 4（`colour: "red"` 删除线）与 Step 7（`settings:app` 删行删除线）由故意划掉的 `<line>` 触发，Step 5 为 0；本章 Steps 1–4 既有手机纵向超 844 未在本步改动。
+- **边界与待办：** 自检分数按 transcript＋DOM＋audit 复核，不是独立冷读；本模型无图像输入，14 张 PNG 未目检，视觉 R6／#4／#5 未跑；真实儿童冷读与真实 Voxt 未运行。Voxt-239 待协调固定复审；同章 Voxt-232～238、240 仍开放，其中 Voxt-236 也针对 Step 5；下一单元按 direction 为 Voxt-211（Voxt-223 Steps 1／3 批次仍留在 review 未审队列，不重做）。

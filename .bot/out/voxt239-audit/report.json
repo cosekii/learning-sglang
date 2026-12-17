@@ -1,0 +1,405 @@
+{
+  "base": "http://localhost:4377/learning-sglang",
+  "entries": 15,
+  "states": 63,
+  "checks": 3029,
+  "failures": [],
+  "neg": [
+    {
+      "name": "midpoint-value-1500",
+      "caught": true,
+      "problems": [
+        "forbidden wording \"1500\" on stage",
+        "opening value missing: expected 1400 -> 2000"
+      ]
+    },
+    {
+      "name": "old-detail-wording",
+      "caught": true,
+      "problems": [
+        "forbidden wording \"否则用默认\" on stage",
+        "opening detail missing: \"离 1000 更近，仍用默认 2000\""
+      ]
+    },
+    {
+      "name": "nearest-size-claim",
+      "caught": true,
+      "problems": [
+        "opening detail missing: \"离 1000 更近，仍用默认 2000\""
+      ]
+    },
+    {
+      "name": "aria-midpoint",
+      "caught": true,
+      "problems": [
+        "forbidden wording \"1500\" in aria",
+        "aria missing \"开场长度 1400 不在 3000、2000、1000 里\""
+      ]
+    },
+    {
+      "name": "opening-result-hidden",
+      "caught": true,
+      "problems": [
+        "opening value missing: expected 1400 -> 2000"
+      ]
+    },
+    {
+      "name": "snap-to-1000",
+      "caught": true,
+      "problems": [
+        "opening value missing: expected 1400 -> 2000",
+        "1400 must not snap to 1000"
+      ]
+    },
+    {
+      "name": "phone-overflow",
+      "caught": true,
+      "problems": [
+        "svg horizontal overflow [\"离 1000 更近，仍用默认 2000\"]",
+        "screen horizontal overflow [\"离 1000 更近，仍用默认 2000\"]"
+      ]
+    }
+  ],
+  "deep": [
+    {
+      "name": "en-desktop-deep",
+      "lang": "en",
+      "phone": false,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "panelRect": {
+        "l": 950.40625,
+        "r": 1440,
+        "t": 0,
+        "b": 900,
+        "w": 489.59375,
+        "h": 900
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    {
+      "name": "zh-desktop-deep",
+      "lang": "zh",
+      "phone": false,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "panelRect": {
+        "l": 950.40625,
+        "r": 1440,
+        "t": 0,
+        "b": 900,
+        "w": 489.59375,
+        "h": 900
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    {
+      "name": "zh-390-deep",
+      "lang": "zh",
+      "phone": true,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "panelRect": {
+        "l": 0,
+        "r": 390,
+        "t": 337.609375,
+        "b": 844,
+        "w": 390,
+        "h": 506.390625
+      },
+      "viewport": {
+        "w": 390,
+        "h": 844
+      }
+    }
+  ],
+  "reduced": [
+    {
+      "name": "en-desktop-reduced",
+      "phase": 4,
+      "minFont": 10.613,
+      "controlsBottom": null
+    },
+    {
+      "name": "zh-desktop-reduced",
+      "phase": 4,
+      "minFont": 10.613,
+      "controlsBottom": null
+    },
+    {
+      "name": "zh-390-reduced",
+      "phase": 4,
+      "minFont": 11.308,
+      "controlsBottom": 794.2
+    }
+  ],
+  "shots": [
+    {
+      "file": ".bot/out/voxt239-audit/en-desktop-direct-p4.png",
+      "phase": 4,
+      "phaseAfter": 4,
+      "wantPhase": 4,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt239-audit/zh-desktop-direct-p4.png",
+      "phase": 4,
+      "phaseAfter": 4,
+      "wantPhase": 4,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt239-audit/zh-390-direct-p4.png",
+      "phase": 4,
+      "phaseAfter": 4,
+      "wantPhase": 4,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt239-audit/en-desktop-direct-p0.png",
+      "phase": 0,
+      "phaseAfter": 0,
+      "wantPhase": 0,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt239-audit/en-desktop-direct-p1.png",
+      "phase": 1,
+      "phaseAfter": 1,
+      "wantPhase": 1,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt239-audit/en-desktop-direct-p2.png",
+      "phase": 2,
+      "phaseAfter": 2,
+      "wantPhase": 2,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt239-audit/en-desktop-direct-p3.png",
+      "phase": 3,
+      "phaseAfter": 3,
+      "wantPhase": 3,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt239-audit/en-desktop-prev-p1.png",
+      "phase": 1,
+      "phaseAfter": 1,
+      "wantPhase": 1,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt239-audit/zh-desktop-prev-p1.png",
+      "phase": 1,
+      "phaseAfter": 1,
+      "wantPhase": 1,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt239-audit/zh-390-prev-p1.png",
+      "phase": 1,
+      "phaseAfter": 1,
+      "wantPhase": 1,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt239-audit/en-360-prev-p1.png",
+      "phase": 1,
+      "phaseAfter": 1,
+      "wantPhase": 1,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt239-audit/en-desktop-deep.png",
+      "phase": 0,
+      "phaseAfter": 0,
+      "wantPhase": null,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt239-audit/zh-desktop-deep.png",
+      "phase": 0,
+      "phaseAfter": 1,
+      "wantPhase": null,
+      "same": false
+    },
+    {
+      "file": ".bot/out/voxt239-audit/zh-390-deep.png",
+      "phase": 0,
+      "phaseAfter": 0,
+      "wantPhase": null,
+      "same": true
+    }
+  ],
+  "rows": [
+    {
+      "name": "en-desktop",
+      "lang": "en",
+      "phone": false,
+      "entry": "direct",
+      "minFont": 10.613,
+      "controlsBottom": 0
+    },
+    {
+      "name": "zh-desktop",
+      "lang": "zh",
+      "phone": false,
+      "entry": "direct",
+      "minFont": 10.613,
+      "controlsBottom": 0
+    },
+    {
+      "name": "en-360",
+      "lang": "en",
+      "phone": true,
+      "entry": "direct",
+      "minFont": 10.347,
+      "controlsBottom": 792.40625
+    },
+    {
+      "name": "zh-360",
+      "lang": "zh",
+      "phone": true,
+      "entry": "direct",
+      "minFont": 10.347,
+      "controlsBottom": 792.40625
+    },
+    {
+      "name": "en-390",
+      "lang": "en",
+      "phone": true,
+      "entry": "direct",
+      "minFont": 11.308,
+      "controlsBottom": 818.203125
+    },
+    {
+      "name": "zh-390",
+      "lang": "zh",
+      "phone": true,
+      "entry": "direct",
+      "minFont": 11.308,
+      "controlsBottom": 794.21875
+    },
+    {
+      "name": "en-430",
+      "lang": "en",
+      "phone": true,
+      "entry": "direct",
+      "minFont": 12.59,
+      "controlsBottom": 834.734375
+    },
+    {
+      "name": "zh-430",
+      "lang": "zh",
+      "phone": true,
+      "entry": "direct",
+      "minFont": 12.59,
+      "controlsBottom": 834.734375
+    },
+    {
+      "name": "en-desktop-prev",
+      "lang": "en",
+      "phone": false,
+      "entry": "previous",
+      "minFont": 10.613,
+      "controlsBottom": 0
+    },
+    {
+      "name": "zh-desktop-prev",
+      "lang": "zh",
+      "phone": false,
+      "entry": "previous",
+      "minFont": 10.613,
+      "controlsBottom": 0
+    },
+    {
+      "name": "zh-390-prev",
+      "lang": "zh",
+      "phone": true,
+      "entry": "previous",
+      "minFont": 11.308,
+      "controlsBottom": 794.21875
+    },
+    {
+      "name": "en-360-prev",
+      "lang": "en",
+      "phone": true,
+      "entry": "previous",
+      "minFont": 10.347,
+      "controlsBottom": 792.40625
+    },
+    {
+      "name": "en-desktop-reduced",
+      "lang": "en",
+      "phone": false,
+      "entry": "reduced",
+      "minFont": 10.613,
+      "controlsBottom": 0
+    },
+    {
+      "name": "zh-desktop-reduced",
+      "lang": "zh",
+      "phone": false,
+      "entry": "reduced",
+      "minFont": 10.613,
+      "controlsBottom": 0
+    },
+    {
+      "name": "zh-390-reduced",
+      "lang": "zh",
+      "phone": true,
+      "entry": "reduced",
+      "minFont": 11.308,
+      "controlsBottom": 794.21875
+    }
+  ],
+  "static": [
+    {
+      "name": "numbers",
+      "has1500": true,
+      "has2500": false,
+      "has1400": true
+    },
+    {
+      "name": "comp",
+      "has1500": false,
+      "has2500": false,
+      "has1400": true
+    },
+    {
+      "name": "deepEn",
+      "has1500": false,
+      "has2500": false,
+      "has1400": true
+    },
+    {
+      "name": "deepZh",
+      "has1500": false,
+      "has2500": false,
+      "has1400": true
+    },
+    {
+      "name": "mdx",
+      "has1500": false,
+      "has2500": false,
+      "has1400": true
+    }
+  ]
+}

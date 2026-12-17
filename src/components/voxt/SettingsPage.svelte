@@ -54,8 +54,8 @@
     en: 'The picture builds in order: three name problems side by side. An unknown name, colour, is crossed out and dropped at the next save. A missing name, keepAudio, shows its default false in grey. A misspelled keephistory sits beside keepHistory and makes a second slot, with a question mark over which one is read.',
     zh: '画面按顺序形成：三个名字问题并排。不认识的名字 colour 被打叉，保存时丢掉。缺少的名字 keepAudio 用灰色显示默认值 false。拼错的 keephistory 和 keepHistory 并排，多出一个格子，用问号标出读哪一个说不准。',
   }, {
-    en: 'The picture builds in order: three values outside their range are put back at start. Transparency 20 is clamped to 15, between 5 and 15. Interface size 0.97 snaps to the nearest offered size, 1. Opening length 1500 is not one of 3000, 2000 or 1000, so it becomes the default 2000. A last line says most other values are not checked: a shortcut Voxt cannot parse or a service id it does not know leaves that feature without a working shortcut or model.',
-    zh: '画面按顺序形成：三个超出范围的值在启动时被放回去。透明度 20 夹到 15（范围 5 到 15）。界面大小 0.97 取最近的档位 1。开场长度 1500 不在 3000、2000、1000 里，换成默认 2000。最后一行说别的多数不检查：Voxt 读不懂的快捷键，或它不认识的服务 id，会让那个功能没有可用的快捷键或模型。',
+    en: 'The picture builds in order: three values outside their range are put back at start. Transparency 20 is clamped to 15, between 5 and 15. Interface size 0.97 snaps to the nearest offered size, 1. Opening length 1400 is not one of 3000, 2000 or 1000; it is nearer 1000, yet it still becomes the default 2000, not the nearest size. A last line says most other values are not checked: a shortcut Voxt cannot parse or a service id it does not know leaves that feature without a working shortcut or model.',
+    zh: '画面按顺序形成：三个超出范围的值在启动时被放回去。透明度 20 夹到 15（范围 5 到 15）。界面大小 0.97 取最近的档位 1。开场长度 1400 不在 3000、2000、1000 里；它离 1000 更近，却仍换成默认 2000，不是最近的档位。最后一行说别的多数不检查：Voxt 读不懂的快捷键，或它不认识的服务 id，会让那个功能没有可用的快捷键或模型。',
   }, {
     en: 'The picture builds in order: the page holds Voxt\'s own general.language "en" and its per-key switch family.follow["general.language"], true at first, so Voxt uses the shared value. Then the Keychain, holding the keys under llm.<id> and asr.<id>, never on the page. Then the shared ActNow settings.json, which the other apps on this Mac, not people, read; it holds general.language "zh-Hans". Last the switch on the page flips to false, so Voxt uses its own "en".',
     zh: '画面按顺序形成：这张纸上有 Voxt 自己的 general.language「en」，还有它自己的按每个键的开关 family.follow["general.language"]，先是 true，所以 Voxt 用共享值。然后是钥匙串，钥匙存在 llm.<id> 和 asr.<id> 下，从不写在纸上。然后是共享的 ActNow settings.json，同一台 Mac 上别的应用（不是人）也读它；里面有 general.language「zh-Hans」。最后纸上的开关翻成 false，Voxt 改用自己的「en」。',
@@ -78,8 +78,8 @@
     return () => query.removeEventListener('change', update);
   });
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? (step === 6 ? 320 : 300) : 720);
-  const HEIGHTS = [620, 700, 680, 660, 700, 310, 325];
+  const W = $derived(phone ? (step === 6 ? 320 : step === 4 ? 312 : 300) : 720);
+  const HEIGHTS = [620, 700, 680, 660, 316, 310, 325];
   const H = $derived(phone ? HEIGHTS[step] : 560);
   const LP_PHONE = HEIGHTS.map((h) => h - 44);
 
@@ -422,8 +422,8 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md.', '出处：docs/settings.md。')}</text>
         {/if}
       {:else if step === 4}
-        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('PUT BACK IN RANGE', '放回范围里')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('clamped, snapped or a default at start', '启动时夹边界、取档位或换默认')}</text>
+        <text x={phone ? 10 : W / 2} y={phone ? 18 : 27} text-anchor={phone ? 'start' : 'middle'} class="title">{t('PUT BACK IN RANGE', '放回范围里')}</text>
+        <text x={phone ? 10 : W / 2} y={phone ? 35 : 50} text-anchor={phone ? 'start' : 'middle'} class="subtitle">{t('clamped, snapped or a default at start', '启动时夹边界、取档位或换默认')}</text>
         {#if !phone}
           {#if phase >= 0}
             <rect x="16" y="70" width="688" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" />
@@ -441,7 +441,7 @@
             <rect x="16" y="238" width="688" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" />
             <text x="34" y="264" class="label">{t('OPENING · 3000 / 2000 / 1000 ms', '开场 · 3000 / 2000 / 1000 毫秒')}</text>
             <text x="34" y="292" class="mono">{VOXT_SETTINGS_BAD_OPENING_MS} → {openedBad}</text>
-            <text x="688" y="278" text-anchor="end" class="detail">{t('else the default, 2000', '否则用默认 2000')}</text>
+            <text x="688" y="278" text-anchor="end" class="detail">{t('nearer 1000, still default 2000', '离 1000 更近，仍用默认 2000')}</text>
           {/if}
           {#if phase >= 3}
             <rect x="16" y="322" width="688" height="150" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
@@ -457,32 +457,32 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings/service.go (normalize).', '出处：settings/service.go（normalize）。')}</text>
         {:else}
           {#if phase >= 0}
-            <rect x="12" y="58" width="276" height="96" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="28" y="82" class="label">{t('TRANSPARENCY · 5–15', '透明度 · 5–15')}</text>
-            <text x="28" y="110" class="mono">{VOXT_SETTINGS_BAD_TRANSPARENCY} → {clampedBad}</text>
-            <text x="28" y="136" class="tag">{t('clamped to the nearest bound', '夹到最近的边界')}</text>
+            <rect x="8" y="44" width="296" height="46" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="20" y="60" class="label">{t('TRANSPARENCY · 5–15', '透明度 · 5–15')}</text>
+            <text x="20" y="78" class="mono">{VOXT_SETTINGS_BAD_TRANSPARENCY} → {clampedBad}</text>
+            <text x="292" y="78" text-anchor="end" class="detail">{t('clamped to the nearest bound', '夹到最近的边界')}</text>
           {/if}
           {#if phase >= 1}
-            <rect x="12" y="166" width="276" height="96" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="28" y="190" class="label">{t('SIZE · 0.9 / 1 / 1.1 / 1.25', '大小 · 0.9 / 1 / 1.1 / 1.25')}</text>
-            <text x="28" y="218" class="mono">{VOXT_SETTINGS_BAD_SCALE} → {snappedBad}</text>
-            <text x="28" y="244" class="tag">{t('snapped to the nearest size', '取最近的档位')}</text>
+            <rect x="8" y="96" width="296" height="46" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="20" y="112" class="label">{t('SIZE · 0.9 / 1 / 1.1 / 1.25', '大小 · 0.9 / 1 / 1.1 / 1.25')}</text>
+            <text x="20" y="130" class="mono">{VOXT_SETTINGS_BAD_SCALE} → {snappedBad}</text>
+            <text x="292" y="130" text-anchor="end" class="detail">{t('snapped to the nearest size', '取最近的档位')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="12" y="274" width="276" height="96" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="28" y="298" class="label">{t('OPENING · 3000 / 2000 / 1000', '开场 · 3000 / 2000 / 1000')}</text>
-            <text x="28" y="326" class="mono">{VOXT_SETTINGS_BAD_OPENING_MS} → {openedBad}</text>
-            <text x="28" y="352" class="tag">{t('else the default, 2000', '否则用默认 2000')}</text>
+            <rect x="8" y="148" width="296" height="46" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="20" y="164" class="label">{t('OPENING · 3000 / 2000 / 1000', '开场 · 3000 / 2000 / 1000')}</text>
+            <text x="20" y="182" class="mono">{VOXT_SETTINGS_BAD_OPENING_MS} → {openedBad}</text>
+            <text x="292" y="182" text-anchor="end" class="detail">{t('nearer 1000, still default 2000', '离 1000 更近，仍用默认 2000')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="12" y="382" width="276" height="150" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
-            <text x="28" y="406" class="label">{t('MOST OTHERS UNCHECKED', '别的多数不检查')}</text>
-            <text x="28" y="434" class="detail">{t('a bad shortcut or service id', '快捷键或服务名写错')}</text>
-            <text x="28" y="458" class="detail">{t('leaves that feature broken', '那个功能就用不了')}</text>
-            <text x="28" y="486" class="mono" fill="var(--eos)">{t('⌘⌥? → no shortcut', '⌘⌥? → 没有快捷键')}</text>
+            <rect x="8" y="200" width="296" height="58" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+            <text x="20" y="216" class="label">{t('MOST OTHERS UNCHECKED', '别的多数不检查')}</text>
+            <text x="292" y="216" text-anchor="end" class="mono" fill="var(--eos)">{t('⌘⌥? → no shortcut', '⌘⌥? → 没有快捷键')}</text>
+            <text x="20" y="233" class="detail">{t('a bad shortcut or service id', '快捷键或服务名写错')}</text>
+            <text x="20" y="249" class="detail">{t('leaves that feature broken', '那个功能就用不了')}</text>
           {/if}
           {#if phase >= 4}
-            <text x="28" y="556" class="tag">{t('at start, not when you type', '在启动时，不是你输入时')}</text>
+            <text x="10" y="278" class="tag">{t('at start, not when you type', '在启动时，不是你输入时')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: normalize().', '出处：normalize()。')}</text>
         {/if}
@@ -656,7 +656,7 @@
         {/if}
       {/if}
       {#if !reduced}
-        <LoopProgress ms={lapMs} {lap} x={phone ? (step === 6 ? 256 : 236) : 640} y={phone ? (step === 5 || step === 6 ? 8 : LP_PHONE[step]) : 20} />
+        <LoopProgress ms={lapMs} {lap} x={phone ? (step === 6 ? 256 : step === 4 ? 240 : 236) : 640} y={phone ? (step === 4 || step === 5 || step === 6 ? 8 : LP_PHONE[step]) : 20} />
       {/if}
     </svg>
   </div>

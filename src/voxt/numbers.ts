@@ -937,7 +937,8 @@ export const VOXT_SETTINGS_SCALES = [0.9, 1, 1.1, 1.25];
 export const VOXT_SETTINGS_OPENING_MS = [3000, 2000, 1000];
 export const VOXT_SETTINGS_BAD_TRANSPARENCY = 20;
 export const VOXT_SETTINGS_BAD_SCALE = 0.97;
-export const VOXT_SETTINGS_BAD_OPENING_MS = 1500;
+// 1400 is nearer 1000 than 2000, so the result 2000 shows the default rule, not snapping.
+export const VOXT_SETTINGS_BAD_OPENING_MS = 1400;
 
 // Ch. 23, the floating pill. The pill's geometry is internal/overlay/layout:
 // the row is IconSlot + Gap + WaveSlotW, height RowH; PillPadX/Y pad it. With
