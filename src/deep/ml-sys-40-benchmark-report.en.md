@@ -97,10 +97,12 @@ The 2.000-second window is fixed. The next step follows the native response even
 
 - Request A selects `stream: true` on SGLang's own `/generate` path, called native here. Text arrives in pieces rather than one whole response. `completion_tokens` is the server's cumulative output count, not the number carried by that one event.
 - The empty event at 80 ms is skipped. The first text, `a1`, arrives at 120 ms and ends the TTFT wait: `120 − 20 = 100 ms`. It does not create an ITL sample.
-- Three blue event cards show later cumulative text at 180, 260 and 320 ms. Each card derives the new-token count and divides the gap since the previous text event.
-- The right card collects one ITL entry per new token: three 20 ms entries, two 40 ms entries and two 30 ms entries. A has 7 samples totaling 200 ms.
+- On desktop, three blue event cards show later cumulative text at 180, 260 and 320 ms. On phone, compact rows show the same events. Both derive the new-token count and divide the gap since the previous text event.
+- Desktop's right card collects A's 7 ITL entries and prints their 200 ms sum: three 20 ms entries, two 40 ms entries and two 30 ms entries. Phone shows the same 7 entries in its compact rows; their 200 ms sum is **Derived · not drawn** there.
 - `[DONE]` means the stream has finished. It arrives at 340 ms, 20 ms after the last text. It adds no ITL sample, but A's E2E latency is `340 − 20 = 320 ms`.
-- The bottom card is a static report result from `calculate_metrics` after 2,000 ms, not a consequence of A's `[DONE]`. Beside A's 7 samples and 200 ms sum, it shows `B 2×150=300`, `C 2×40+5×24=200` and `D 80+3×40=200`. The four lists contain 20 samples totaling 900 ms, so their mean is 45 ms.
+- B–D's raw stream events stay visible before their results. Each timestamp has its cumulative `completion_tokens` in parentheses. B has `700(1)→1000(3)→1120[DONE]`; C has `1180(1)→1260(3)→1380(8)→1420[DONE]`; D has `1580(1)→1660(2)→1780(5)→1840[DONE]`.
+- Phases 5, 6 and 7 derive B, C and D in that order. B assigns two 150 ms samples; C assigns two 40 ms and five 24 ms samples; D assigns one 80 ms and three 40 ms samples.
+- Phase 8 runs `calculate_metrics` after 2,000 ms. The four lists contain 20 samples totaling 900 ms, so their mean is 45 ms.
 
 ### Formula
 
@@ -130,7 +132,13 @@ $$\overline{I}=\frac{\sum_{r\in\{A,B,C,D\}}\sum_{x\in I_r}x}{\sum_{r\in\{A,B,C,D
 | 320 ms, `a1…a8` | $6\to8$ | $2$ | $320-260=60$ ms | $[60/2,60/2]=[30,30]$ ms |
 
 - A: $20\times3+40\times2+30\times2=200$ ms across $3+2+2=7$ samples.
-- Other responses' visible terms: B is $2\times150=300$ ms, C is $2\times40+5\times24=200$ ms, and D is $80+3\times40=200$ ms.
+
+| Response | Raw later events and cumulative output count | Gap and new tokens | Assigned ITL samples |
+|---|---|---|---|
+| B | 700 ms: 1 → 1000 ms: 3 | $1000-700=300$ ms, 2 new | $[150,150]$ ms; sum 300 ms |
+| C | 1180 ms: 1 → 1260 ms: 3 → 1380 ms: 8 | $80$ ms, 2 new; then $120$ ms, 5 new | $[40,40]$ and $[24,24,24,24,24]$ ms; sum 200 ms |
+| D | 1580 ms: 1 → 1660 ms: 2 → 1780 ms: 5 | $80$ ms, 1 new; then $120$ ms, 3 new | $[80]$ and $[40,40,40]$ ms; sum 200 ms |
+
 - All four responses: $200+300+200+200=900$ ms across $7+2+7+4=20$ samples.
 - Mean ITL: $\overline{I}=900/20=45$ ms.
 - **Derived · not drawn.** A's ITL samples span $320-120=200$ ms. First text to done spans $340-120=220$ ms; the last $220-200=20$ ms belongs to E2E, not to another ITL entry.
@@ -155,7 +163,7 @@ The four ITL lists are fixed. The next step uses each response's completion time
 ### On the stage
 
 - The top card gives `TPOT = (E2E − TTFT) ÷ (output tokens − 1)`. Each response contributes one value because all four succeeded and returned more than one token. The `[DONE]` tail remains inside `E2E − TTFT`.
-- Four blue cards reveal A, B, C and D in order. Step 3 showed A's full event record but only B–D's ITL sums. The same constructed native fixture now supplies their done times, E2E latencies and TTFT values as additional inputs.
+- Four blue cards reveal A, B, C and D in order. Step 3 showed all four event streams and derived their ITL lists. The same constructed native fixture keeps those done times and adds E2E latencies and TTFT values.
 - A has `320 − 100 = 220 ms` after the first token and 7 later gaps, so its TPOT is `220 ÷ 7 = 31.43 ms`.
 - B, C and D evaluate `420 ÷ 2 = 210 ms`, `240 ÷ 7 = 34.29 ms` and `260 ÷ 4 = 65 ms`.
 - The report card runs after the 2,000 ms clock. It averages the four response values to 85.18 ms and contrasts that result with Step 3's 45 ms mean ITL.

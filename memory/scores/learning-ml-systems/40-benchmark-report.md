@@ -14,6 +14,20 @@
 - **硬门**：build **139 页**；transcript 连跑同 SHA-256 `693798355e2c7b5e1475ce74d31c9069b070919edfd74c3e01adecffc37254a4`、5 steps、0 flags；Step 1 readability **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；本章英文 mobile 和 Step 1 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 与 transcript 索引已恢复。
 - **证据边界**：代表图 `.bot/out/ml40-audit/s1-zh-390-direct-p3.png`。当前模型与 reviewer 均不能可靠读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实服务器、tokenizer、性能测量、辅助技术和全站回归未运行。
 
+## 2026-12-17 · ML-233 Step 3：B–D 原始事件与 ITL 推导
+
+**scoped 范围为 Ch.40 Step 3 及 Step 1→3→4 接缝，不扩成其他步、ML-234～237 或全章 verdict。ML-233 作者范围已覆盖，finding 保持开放，等待协调复审；本章继续 `ready:false`。**
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 3 | 12 | 每段后来到达的文本会带来新 token，SGLang 把距上一段文本的时间平分给它们；四条响应共有 20 段，900÷20=45 ms。 | 24 | 0 / 0 |
+
+- **finding 修复**：B–D 的时间与累计 `completion_tokens` 始终可见。第 5、6、7 相依次推导 B、C、D，第 8 相才汇总为 20 段和 45 ms。手机用紧凑行保留同一记录，不再只给预写合计。Step 4 保留已有 done，只新增 E2E 与 TTFT。
+- **独立 reviewer**：首轮指出 deep 的手机替代说明和 done 来源不清。补上 `/generate`、桌面／手机分工、手机 200 ms 的图外推导标记，以及 done 保留关系后，同一 reviewer 对 Step 3 与接缝给 **scoped GO，12/12、24/24、0＋0 洞**。真实儿童冷读未运行。
+- **定向审计**：Step 3 `.bot/out/ml40-audit/ml40-audit-stage-s3.json` 为 **12 entries／92 stage states、`failures=[]`**；最新 `.bot/out/ml40-audit/ml40-audit-deep-s3.json` 为 **8 deep states、`failures=[]`**。Step 4 接缝 `.bot/out/ml40-audit/ml40-audit-stage-s4.json` 为 **12 entries／62 stage states、`failures=[]`**，另有 8 deep states 通过。430 px controls 最大底边 **842.796875 < 844**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `7a45c21d6df70a570c5e52471092eb564bffec116e59e195b696296b639d9dbc`、5 steps、0 flags；Steps 3／4 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；本章英文 mobile 和 Steps 3／4 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 与 transcript 索引已恢复。
+- **证据边界**：代表图 `.bot/out/ml40-audit/s3-zh-390-direct-p8.png`。当前模型与 reviewer 均不能可靠读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实服务器、tokenizer、性能测量、辅助技术和全站回归未运行。
+
 ## 2026-12-15 · ML-186 Step 5：报告只引用第 14 章的记录格式
 
 **scoped 范围为 Ch.40 Step 5 与它指向 Ch.14 Step 7 的接缝，不扩成其他步或全章 verdict。ML-186 保持开放，等待协调复审；本章继续 `ready:false`。**

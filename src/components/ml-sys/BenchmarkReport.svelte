@@ -17,6 +17,9 @@
     subtitle: Localized; footnote: Localized; note: Localized; actions: readonly Localized[]; desktopH: number; phoneH: number;
   };
   const nativeA = BENCH_RESPONSE_RECORDS[0];
+  const nativeB = BENCH_RESPONSE_RECORDS[1];
+  const nativeC = BENCH_RESPONSE_RECORDS[2];
+  const nativeD = BENCH_RESPONSE_RECORDS[3];
   const nativeTotals = BENCH_RESPONSE_RECORDS.map((record) => ({
     id: record.id,
     count: record.itlMs.length,
@@ -24,7 +27,6 @@
   }));
   const decimal = (value: number) => Number.isInteger(value) ? ms(value) : value.toFixed(2);
   const sampleList = (samples: readonly number[]) => samples.map(decimal).join(', ');
-  const sampleTerms = (record: (typeof BENCH_RESPONSE_RECORDS)[number]) => record.itlGroups.map((group) => `${group.newTokens > 1 ? `${group.newTokens}×` : ''}${decimal(group.samples[0])}`).join(' + ');
   const tpotText = (record: (typeof BENCH_RESPONSE_RECORDS)[number]) => record.tpotMs === null ? '—' : decimal(record.tpotMs);
   const meanTpotTerms = BENCH_RESPONSE_RECORDS.map(tpotText).join(' + ');
   const throughputRows = [
@@ -64,20 +66,24 @@
       L(`The clock stops at ${ms(BENCH_REPORT_DURATION_MS)} ms; calculation starts afterward.`, `时钟停在 ${ms(BENCH_REPORT_DURATION_MS)} ms，随后才计算报告。`),
     ],
   }, {
-    caption: `After the first text, SGLang divides event gaps among new tokens. A has ${nativeA.itlMs.length} ITL samples, with ${BENCH_ITL_SAMPLES.length} across all four.`,
-    captionZh: `首段后，原生 SGLang 把间隔平分给新增 token。A 有 ${nativeA.itlMs.length} 段 ITL，四个响应共 ${BENCH_ITL_SAMPLES.length} 段。`,
+    caption: 'Native SGLang splits each later event gap among new tokens. Follow A, then B, C and D.',
+    captionZh: '原生 SGLang 把后续事件间隔平分给新增 token。依次看 A、B、C、D。',
     title: 'Split gaps that add tokens', titleZh: '平分新增 token 的事件间隔',
     mobileTitle: 'Split gaps that add tokens', mobileTitleZh: '平分新增 token 的间隔',
-    subtitle: L('completion_tokens = output count reported so far', 'completion_tokens = 服务器至今已报告的输出 token 数'),
+    subtitle: L('stream: true · completion_tokens = output so far', 'stream: true · completion_tokens = 已累计输出'),
     footnote: L('constructed native events · no server run', '构造的原生事件 · 未运行服务器'),
-    note: L(`[DONE] adds ${nativeA.doneMs - nativeA.lastTextMs} ms after the last text, not another ITL sample.`, `[DONE] 在最后文本后增加 ${nativeA.doneMs - nativeA.lastTextMs} ms，不新增 ITL 样本。`),
-    desktopH: 600, phoneH: 345,
+    note: L('', ''),
+    desktopH: 600, phoneH: 310,
     actions: [
       L('Empty text is skipped; a1 ends the TTFT wait.', '空文本跳过；a1 结束 TTFT 等待。'),
       L(`3 tokens share ${nativeA.itlGroups[0].gapMs} ms: three ${decimal(nativeA.itlGroups[0].samples[0])} ms gaps.`, `3 个 token 平分 ${nativeA.itlGroups[0].gapMs} ms，得到 3 段 ${decimal(nativeA.itlGroups[0].samples[0])} ms。`),
       L(`2 tokens share ${nativeA.itlGroups[1].gapMs} ms: two ${decimal(nativeA.itlGroups[1].samples[0])} ms gaps.`, `2 个 token 平分 ${nativeA.itlGroups[1].gapMs} ms，得到 2 段 ${decimal(nativeA.itlGroups[1].samples[0])} ms。`),
       L(`The last text adds two ${decimal(nativeA.itlGroups[2].samples[0])} ms gaps.`, `最后一段文本增加 2 段 ${decimal(nativeA.itlGroups[2].samples[0])} ms。`),
       L(`[DONE] adds no ITL; A's E2E is ${nativeA.latencyMs} ms.`, `[DONE] 不新增 ITL；A 的 E2E 是 ${nativeA.latencyMs} ms。`),
+      L(`B shares ${nativeB.itlGroups[0].gapMs} ms between two new tokens.`, `B 的两个新增 token 平分 ${nativeB.itlGroups[0].gapMs} ms。`),
+      L(`C splits ${nativeC.itlGroups[0].gapMs} ms two ways and ${nativeC.itlGroups[1].gapMs} ms five ways.`, `C：${nativeC.itlGroups[0].gapMs} ms 分 2 份，${nativeC.itlGroups[1].gapMs} ms 分 5 份。`),
+      L(`D keeps ${nativeD.itlGroups[0].gapMs} ms for one token and splits ${nativeD.itlGroups[1].gapMs} ms three ways.`, `D 的 1 个 token 占 ${nativeD.itlGroups[0].gapMs} ms，另外 3 个平分 ${nativeD.itlGroups[1].gapMs} ms。`),
+      L(`Pool all ${BENCH_ITL_SAMPLES.length} samples: ${BENCH_ITL_TOTAL_MS} ÷ ${BENCH_ITL_SAMPLES.length} = ${BENCH_MEAN_ITL_MS} ms.`, `汇总 ${BENCH_ITL_SAMPLES.length} 段：${BENCH_ITL_TOTAL_MS} ÷ ${BENCH_ITL_SAMPLES.length} = ${BENCH_MEAN_ITL_MS} ms。`),
     ],
   }, {
     caption: `Each response gets one TPOT from its done time. Their mean is ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms, not the ${BENCH_MEAN_ITL_MS} ms mean ITL.`,
@@ -87,9 +93,9 @@
     subtitle: L('TPOT = post-first time ÷ gaps after token 1', 'TPOT = 首个 token 后的时间 ÷ 后续间隔数'),
     footnote: L('constructed responses · no server run', '构造响应 · 未运行服务器'),
     note: L(`TPOT includes each [DONE] tail; the ${BENCH_MEAN_ITL_MS} ms mean ITL leaves it out.`, `TPOT 包含各响应的 [DONE] 尾段；${BENCH_MEAN_ITL_MS} ms 的平均 ITL 不包含。`),
-    desktopH: 600, phoneH: 340,
+    desktopH: 600, phoneH: 310,
     actions: [
-      L('The fixture adds done, E2E and TTFT for A–D.', '构造记录补上 A–D 的 done、E2E 和 TTFT。'),
+      L('Done stays; E2E and TTFT join A–D.', '保留 done，补上 E2E 和 TTFT。'),
       L(`A: ${BENCH_POST_FIRST_MS[0]} ÷ 7 = ${tpotText(BENCH_RESPONSE_RECORDS[0])} ms.`, `A：${BENCH_POST_FIRST_MS[0]} ÷ 7 = ${tpotText(BENCH_RESPONSE_RECORDS[0])} ms。`),
       L(`B: ${BENCH_POST_FIRST_MS[1]} ÷ 2 = ${tpotText(BENCH_RESPONSE_RECORDS[1])} ms.`, `B：${BENCH_POST_FIRST_MS[1]} ÷ 2 = ${tpotText(BENCH_RESPONSE_RECORDS[1])} ms。`),
       L(`C: ${BENCH_POST_FIRST_MS[2]} ÷ 7 = ${tpotText(BENCH_RESPONSE_RECORDS[2])} ms.`, `C：${BENCH_POST_FIRST_MS[2]} ÷ 7 = ${tpotText(BENCH_RESPONSE_RECORDS[2])} ms。`),
@@ -320,32 +326,29 @@
         {/if}
       {:else if step === 2}
         {#if phone}
-          <rect x="12" y="88" width="276" height="34" rx="7" fill="var(--panel)" stroke="var(--line)" />
-          <text x="24" y="102" class="small">stream: true · {nativeA.events[0].atMs} "" → {t('skip', '跳过')} · {nativeA.firstTextMs} {nativeA.events[1].text} ({nativeA.events[1].completionTokens})</text>
-          <text x="24" y="118" class="small">TTFT = {nativeA.firstTextMs}−{nativeA.startMs} = {nativeA.ttftMs} ms · {t('not ITL', '不算 ITL')}</text>
+          <text x="24" y="106" class="small">A /generate · {nativeA.startMs}→{nativeA.events[0].atMs}:"" {t('skip', '跳过')}→{nativeA.firstTextMs}:{nativeA.events[1].text}(1) · TTFT {nativeA.ttftMs}</text>
           {#each nativeA.itlGroups as group, i}
-            <g data-itl-sample={i} data-event-row={`itl-${i}`} data-state={phase >= i + 1 ? 'visible' : 'waiting'}>
-              <rect x="12" y={126 + i * 34} width="276" height="30" rx="6" fill={phase >= i + 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke="var(--accent)" stroke-dasharray={phase >= i + 1 ? undefined : '4 3'} />
-              {#if phase >= i + 1}
-                <text x="24" y={139 + i * 34} class="mono">{group.atMs} ms · {group.text} · {group.completionTokens - group.newTokens}→{group.completionTokens}</text>
-                <text x="24" y={154 + i * 34} class="mono">{group.atMs}−{group.previousTextMs}={group.gapMs} ÷{group.newTokens} → [{sampleList(group.samples)}] ms</text>
-              {:else}
-                <text x="24" y={145 + i * 34} class="small">{t('waiting for text', '等待文本事件')}</text>
-              {/if}
+            <g data-itl-sample={i} data-state={phase >= i + 1 ? 'visible' : 'waiting'}>
+              <text x="24" y={122 + i * 16} class={phase >= i + 1 ? 'total' : 'small'}>{group.atMs}:{group.text}({group.completionTokens}){#if phase >= i + 1} · {group.gapMs}÷{group.newTokens}={decimal(group.samples[0])}×{group.newTokens}{/if}</text>
             </g>
           {/each}
           <g data-response-record="native-done" data-state={phase >= 4 ? 'complete' : 'waiting'}>
-            <rect x="12" y="228" width="276" height="28" rx="6" fill="var(--panel)" stroke="var(--line)" />
-            <text x="24" y="241" class="small">{phase >= 4 ? `${nativeA.doneMs} ms · [DONE] = ${t('stream finished', '流结束')} · ${t('no ITL', '无 ITL')}` : t('[DONE] · waiting', '[DONE] · 等待')}</text>
-            {#if phase >= 4}<text x="24" y="255" class="small">E2E {nativeA.doneMs}−{nativeA.startMs}={nativeA.latencyMs} ms · tail {nativeA.doneMs}−{nativeA.lastTextMs}={nativeA.doneMs - nativeA.lastTextMs} ms</text>{/if}
+            <text x="24" y="170" class={phase >= 4 ? 'total' : 'small'}>{nativeA.doneMs}[DONE]={t('end', '结束')} · {phase >= 4 ? `E2E=${nativeA.doneMs}−${nativeA.startMs}=${nativeA.latencyMs} ms` : t('E2E waiting', '等待 E2E')}</text>
           </g>
-          <g data-rate="mean-itl" data-state="after-clock">
-            <rect x="12" y="258" width="276" height="68" rx="7" fill="var(--panel)" stroke="var(--accent)" />
-            <text x="24" y="268" class="small">{t(`REPORT · after ${ms(BENCH_REPORT_DURATION_MS)} ms · count / sum`, `报告 · ${ms(BENCH_REPORT_DURATION_MS)} ms 后计算 · 样本数 / 总和`)}</text>
-            <text x="24" y="281" class="mono">A {nativeTotals[0].count}/{nativeTotals[0].sum} · B {sampleTerms(BENCH_RESPONSE_RECORDS[1])}={nativeTotals[1].sum}</text>
-            <text x="24" y="294" class="mono">C {sampleTerms(BENCH_RESPONSE_RECORDS[2])}={nativeTotals[2].sum}</text>
-            <text x="24" y="307" class="mono">D {sampleTerms(BENCH_RESPONSE_RECORDS[3])}={nativeTotals[3].sum}</text>
-            <text x="24" y="322" class="total">{BENCH_ITL_SAMPLES.length} {t('samples', '段')} · {BENCH_ITL_TOTAL_MS} ÷ {BENCH_ITL_SAMPLES.length} = {BENCH_MEAN_ITL_MS} ms</text>
+          <g data-event-row="raw-B" data-state={phase >= 5 ? 'complete' : 'waiting'}>
+            <text x="24" y="186" class="small">B {nativeB.events[0].atMs}(1)→{nativeB.events[1].atMs}(3)→{nativeB.events[2].atMs}[DONE]</text>
+            <text x="24" y="202" class={phase >= 5 ? 'total' : 'small'}>{phase >= 5 ? `${nativeB.itlGroups[0].gapMs}÷${nativeB.itlGroups[0].newTokens}=${decimal(nativeB.itlGroups[0].samples[0])}×${nativeB.itlGroups[0].newTokens}` : t('ITL waiting', '等待 ITL')}</text>
+          </g>
+          <g data-event-row="raw-C" data-state={phase >= 6 ? 'complete' : 'waiting'}>
+            <text x="24" y="218" class="small">C {nativeC.events[0].atMs}(1)→{nativeC.events[1].atMs}(3)→{nativeC.events[2].atMs}(8)→{nativeC.events[3].atMs}[DONE]</text>
+            <text x="24" y="234" class={phase >= 6 ? 'total' : 'small'}>{phase >= 6 ? `${nativeC.itlGroups[0].gapMs}÷${nativeC.itlGroups[0].newTokens}=${decimal(nativeC.itlGroups[0].samples[0])}×${nativeC.itlGroups[0].newTokens} · ${nativeC.itlGroups[1].gapMs}÷${nativeC.itlGroups[1].newTokens}=${decimal(nativeC.itlGroups[1].samples[0])}×${nativeC.itlGroups[1].newTokens}` : t('ITL waiting', '等待 ITL')}</text>
+          </g>
+          <g data-event-row="raw-D" data-state={phase >= 7 ? 'complete' : 'waiting'}>
+            <text x="24" y="250" class="small">D {nativeD.events[0].atMs}(1)→{nativeD.events[1].atMs}(2)→{nativeD.events[2].atMs}(5)→{nativeD.events[3].atMs}[DONE]</text>
+            <text x="24" y="266" class={phase >= 7 ? 'total' : 'small'}>{phase >= 7 ? `${nativeD.itlGroups[0].gapMs}÷${nativeD.itlGroups[0].newTokens}=${decimal(nativeD.itlGroups[0].samples[0])} · ${nativeD.itlGroups[1].gapMs}÷${nativeD.itlGroups[1].newTokens}=${decimal(nativeD.itlGroups[1].samples[0])}×${nativeD.itlGroups[1].newTokens}` : t('ITL waiting', '等待 ITL')}</text>
+          </g>
+          <g data-rate="mean-itl" data-state={phase >= 8 ? 'after-clock' : 'waiting'}>
+            <text x="24" y="284" class={phase >= 8 ? 'total' : 'small'}>{phase >= 8 ? `after ${ms(BENCH_REPORT_DURATION_MS)} ms · ${nativeTotals.map((row) => row.count).join('+')}=${BENCH_ITL_SAMPLES.length} · ${BENCH_ITL_TOTAL_MS}÷${BENCH_ITL_SAMPLES.length}=${BENCH_MEAN_ITL_MS}ms` : t('report waiting', '等待报告')}</text>
           </g>
         {:else}
           <rect x="20" y="105" width="430" height="365" rx="12" fill="var(--panel)" stroke="var(--line)" />
@@ -388,11 +391,23 @@
             <text x="490" y="440" class="total">Σ ITL = {nativeTotals[0].sum} ms</text>
           {/if}
 
-          <g data-rate="mean-itl" data-state="after-clock">
-            <rect x="20" y="480" width="680" height="66" rx="10" fill="var(--panel)" stroke="var(--accent)" />
-            <text x="40" y="499" class="small">{t(`REPORT RESULT · calculate_metrics after ${ms(BENCH_REPORT_DURATION_MS)} ms`, `报告结果 · ${ms(BENCH_REPORT_DURATION_MS)} ms 后运行 calculate_metrics`)}</text>
-            <text x="40" y="520" class="mono">A {nativeTotals[0].count}/{nativeTotals[0].sum} · B {sampleTerms(BENCH_RESPONSE_RECORDS[1])}={nativeTotals[1].sum} · C {sampleTerms(BENCH_RESPONSE_RECORDS[2])}={nativeTotals[2].sum} · D {sampleTerms(BENCH_RESPONSE_RECORDS[3])}={nativeTotals[3].sum} ms</text>
-            <text x="40" y="539" class="total">{nativeTotals.map((row) => row.count).join(' + ')} = {BENCH_ITL_SAMPLES.length} samples · mean ITL = {BENCH_ITL_TOTAL_MS} ÷ {BENCH_ITL_SAMPLES.length} = {BENCH_MEAN_ITL_MS} ms</text>
+          <g data-rate="mean-itl" data-state={phase >= 8 ? 'after-clock' : 'waiting'}>
+            <text x="40" y="490" class={phase >= 8 ? 'total' : 'small'}>{phase >= 8 ? `calculate_metrics after ${ms(BENCH_REPORT_DURATION_MS)} ms · ${nativeTotals.map((row) => row.count).join('+')}=${BENCH_ITL_SAMPLES.length} samples · ${BENCH_ITL_TOTAL_MS}÷${BENCH_ITL_SAMPLES.length}=${BENCH_MEAN_ITL_MS} ms` : `calculate_metrics after ${ms(BENCH_REPORT_DURATION_MS)} ms · ${t('waiting for all four ITL lists', '等待四个 ITL 列表')}`}</text>
+          </g>
+          <g data-event-row="raw-B" data-state={phase >= 5 ? 'complete' : 'waiting'}>
+            <text x="40" y="515" class="small">B {nativeB.events[0].atMs}(1)→{nativeB.events[1].atMs}(3)</text>
+            <text x="40" y="535" class="small">{nativeB.events[2].atMs}[DONE]</text>
+            <text x="40" y="555" class={phase >= 5 ? 'total' : 'small'}>{phase >= 5 ? `${nativeB.itlGroups[0].gapMs}÷${nativeB.itlGroups[0].newTokens}=${decimal(nativeB.itlGroups[0].samples[0])}×${nativeB.itlGroups[0].newTokens}` : t('ITL waiting', '等待 ITL')}</text>
+          </g>
+          <g data-event-row="raw-C" data-state={phase >= 6 ? 'complete' : 'waiting'}>
+            <text x="270" y="515" class="small">C {nativeC.events[0].atMs}(1)→{nativeC.events[1].atMs}(3)</text>
+            <text x="270" y="535" class="small">{nativeC.events[2].atMs}(8)→{nativeC.events[3].atMs}[DONE]</text>
+            <text x="270" y="555" class={phase >= 6 ? 'total' : 'small'}>{phase >= 6 ? `${nativeC.itlGroups[0].gapMs}÷${nativeC.itlGroups[0].newTokens}=${decimal(nativeC.itlGroups[0].samples[0])}×${nativeC.itlGroups[0].newTokens} · ${nativeC.itlGroups[1].gapMs}÷${nativeC.itlGroups[1].newTokens}=${decimal(nativeC.itlGroups[1].samples[0])}×${nativeC.itlGroups[1].newTokens}` : t('ITL waiting', '等待 ITL')}</text>
+          </g>
+          <g data-event-row="raw-D" data-state={phase >= 7 ? 'complete' : 'waiting'}>
+            <text x="500" y="515" class="small">D {nativeD.events[0].atMs}(1)→{nativeD.events[1].atMs}(2)</text>
+            <text x="500" y="535" class="small">{nativeD.events[2].atMs}(5)→{nativeD.events[3].atMs}[DONE]</text>
+            <text x="500" y="555" class={phase >= 7 ? 'total' : 'small'}>{phase >= 7 ? `${nativeD.itlGroups[0].gapMs}÷${nativeD.itlGroups[0].newTokens}=${decimal(nativeD.itlGroups[0].samples[0])} · ${nativeD.itlGroups[1].gapMs}÷${nativeD.itlGroups[1].newTokens}=${decimal(nativeD.itlGroups[1].samples[0])}×${nativeD.itlGroups[1].newTokens}` : t('ITL waiting', '等待 ITL')}</text>
           </g>
         {/if}
       {:else if step === 3}
@@ -401,23 +416,23 @@
           <text x="24" y="112" class="small">{t('[DONE] tail included', '含 [DONE] 尾段')} · 4 / 4 {t('successful', '成功')}</text>
           {#each BENCH_RESPONSE_RECORDS as record, i}
             <g data-tpot-sample={record.id} data-state={phase > i ? 'complete' : 'waiting'} data-value={tpotText(record)}>
-              <rect x="4" y={118 + i * 36} width="292" height="32" rx="6" fill={phase > i ? 'var(--accent-soft)' : 'var(--panel)'} stroke="var(--accent)" stroke-dasharray={phase > i ? undefined : '4 3'} />
-              <text x="14" y={129 + i * 36} class="mono">{record.id} · done {record.doneMs} · E2E {record.latencyMs} · TTFT {record.ttftMs} · output {record.outputLen}</text>
+              <rect x="4" y={118 + i * 30} width="292" height="30" rx="6" fill={phase > i ? 'var(--accent-soft)' : 'var(--panel)'} stroke="var(--accent)" stroke-dasharray={phase > i ? undefined : '4 3'} />
+              <text x="14" y={128 + i * 30} class="mono">{record.id} · done {record.doneMs} · E2E {record.latencyMs} · TTFT {record.ttftMs} · output {record.outputLen}</text>
               {#if phase > i}
-                <text x="14" y={145 + i * 36} class="mono">TPOT {BENCH_POST_FIRST_MS[i]} ÷ {record.outputLen - 1} = {tpotText(record)} ms</text>
+                <text x="14" y={143 + i * 30} class="mono">TPOT {BENCH_POST_FIRST_MS[i]} ÷ {record.outputLen - 1} = {tpotText(record)} ms</text>
               {:else}
-                <text x="14" y={145 + i * 36} class="small">TPOT · {t('waiting', '等待')}</text>
+                <text x="14" y={143 + i * 30} class="small">TPOT · {t('waiting', '等待')}</text>
               {/if}
             </g>
           {/each}
           <g data-rate="mean-tpot" data-state={phase >= 5 ? 'after-clock' : 'waiting'}>
-            <rect x="12" y="264" width="276" height="44" rx="7" fill="var(--panel)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="24" y="275" class="small">{t(`REPORT · after ${ms(BENCH_REPORT_DURATION_MS)} ms · not ITL ${BENCH_MEAN_ITL_MS} ms`, `报告 · ${ms(BENCH_REPORT_DURATION_MS)} ms 后 · 不是 ITL ${BENCH_MEAN_ITL_MS} ms`)}</text>
+            <rect x="12" y="244" width="276" height="44" rx="7" fill="var(--panel)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="24" y="255" class="small">{t(`REPORT · after ${ms(BENCH_REPORT_DURATION_MS)} ms · not ITL ${BENCH_MEAN_ITL_MS} ms`, `报告 · ${ms(BENCH_REPORT_DURATION_MS)} ms 后 · 不是 ITL ${BENCH_MEAN_ITL_MS} ms`)}</text>
             {#if phase >= 5}
-              <text x="24" y="290" class="mono">({meanTpotTerms}) ÷ 4</text>
-              <text x="24" y="305" class="total">= {BENCH_MEAN_TPOT_MS.toFixed(2)} ms · 4 {t('responses', '个响应')}</text>
+              <text x="24" y="270" class="mono">({meanTpotTerms}) ÷ 4</text>
+              <text x="24" y="285" class="total">= {BENCH_MEAN_TPOT_MS.toFixed(2)} ms · 4 {t('responses', '个响应')}</text>
             {:else}
-              <text x="24" y="293" class="small">{t('waiting for four TPOT values', '等待四个 TPOT 值')}</text>
+              <text x="24" y="278" class="small">{t('waiting for four TPOT values', '等待四个 TPOT 值')}</text>
             {/if}
           </g>
         {:else}
@@ -508,7 +523,7 @@
           </g>
         {/if}
       {/if}
-      {#if !phone}<text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>{/if}
+      {#if !phone && cur.note.en}<text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
   </div>

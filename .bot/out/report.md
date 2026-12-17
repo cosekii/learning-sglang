@@ -21,6 +21,29 @@
 build 139 页、transcript 双跑同 SHA、全章英文 mobile、三步中文 mobile、readability、deep-check、zh-check 全过。
 截图 `.bot/out/omni185-step3-final/zh-phone-final.png`；PNG 目检和真实儿童冷读未跑，真实 session／ASR／GPU 也未运行。
 本地页 `http://localhost:4969/learning-sglang/omni/ch/16-false-barge-in-recovery/?step=3`（server 轮末关闭）。
+## lane k2 · 2026-12-17 · ML-233：Ch.40 Steps 1／3 的完整记录与 ITL 推导
+
+- **起点与范围**：HEAD＝`5e8768e569`，工作树干净。ML-231 已推送且留审，按 direction 接最老合格新项 **ML-233**。只改 Ch.40 Step 1、Step 3 及 Step 3→4 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 ML-230、ML-231、ML-232、ML-234～237、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **Step 1 完整 fixture**：A–D 先展示输入 16、输出 `[8,3,8,5]`、开始 `[20,500,1060,1500]`、首段文本 `[120,700,1180,1580]` 和完成 `[340,1120,1420,1840]` ms，再显示合计。warmup W 的 `24 returned = 16 input + 8 output` 与正式集合的 `24 output` 分开；桌面写 `Same 24`，不使用数值不等号。首相只给记录与等待合计，两个视口最终都显示 4/4 成功。Step 1 已由 `514b7e8c` 提交并推送。
+- **Step 3 原始事件**：B 为 `700(1)→1000(3)→1120[DONE]`，C 为 `1180(1)→1260(3)→1380(8)→1420[DONE]`，D 为 `1580(1)→1660(2)→1780(5)→1840[DONE]`。原始事件始终可见，第 5／6／7 相分别推出 B／C／D，第 8 相才汇总 20 段、900 ms 与 45 ms。手机用同一批紧凑行替代高卡片，430 px controls 从基线 888.625 降到 842.796875 px 以下。
+- **接缝与 deep**：Step 4 保留已有 done，只补 E2E 与 TTFT；其手机布局同步压缩并通过三宽检查。deep 区分桌面卡片与手机行，A 的 200 ms 在手机标为图外推导；所有 B–D 输入、间隔和样本都能从当前视口复算。
+- **来源核对**：直接读取 zero-to-sglang Part I Chapter 5 中英文 §§4.2、5.1，以及 pinned `serving.py` 的 native streaming 和 `calculate_metrics` 路径。构造记录继续从 `BENCH_NATIVE_FIXTURES` 与 `BENCH_RESPONSE_RECORDS` 派生，没有运行服务器或 tokenizer，也没有新增性能声明。
+- **独立 reviewer**：Step 1 初审指出首相汇总、`24 ≠ 24` 和成功状态缺失，修正后 scoped GO。Step 3 初审确认原始事件机制通过，但指出手机 deep 对齐和 done 来源问题；修正后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**。真实儿童冷读未运行。
+- **定向审计**：Step 1 为 **12 entries／42 stage states＋8 deep states、`failures=[]`**；Step 3 为 **12 entries／92 stage states＋8 deep states、`failures=[]`**；Step 4 接缝为 **12 entries／62 stage states＋8 deep states、`failures=[]`**。覆盖英中桌面、中文 360／390／430 px、direct／previous／reduced、全部相位和双语抽屉。探针检查完整 fixture、原始 B–D 事件、相位顺序、deep 对齐、文字几何、字号和手机 controls。
+- **硬门**：build **139 页**；Step 1 transcript 双跑同 SHA-256 `693798355e2c7b5e1475ce74d31c9069b070919edfd74c3e01adecffc37254a4`，Step 3 最终双跑同 SHA-256 `7a45c21d6df70a570c5e52471092eb564bffec116e59e195b696296b639d9dbc`，均 5 steps、0 flags；Steps 1／3／4 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；本章英文 mobile 和改动步中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/ml40-audit/s3-zh-390-direct-p8.png`。当前模型和 reviewer 均不能可靠读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实服务器／tokenizer／性能测量、辅助技术和全站回归未运行。检查使用本树 **4534** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-233 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。未处理 P2。下一单元先重读 direction／review，候选 **ML-234**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | W 的 24 是输入加输出，不进入正式集合；A–D 的 24 只是输出，输入加输出合计是 88。 | 12 | 24 | 0 | 0 |
+| 3 | 后来到达的文本带来新 token，SGLang 把距上一段文本的时间平分给它们；四条响应共有 20 段，900÷20=45 ms。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.40 Steps 1／3 的 ML-233 作者返工，补齐 A–D 原始记录、两种 24 和 B–D 的 ITL 推导。
+general reviewer 对 Step 1、Step 3 及接缝均给 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+Step 1／3／4 分别为 42／92／62 stage states，各有 8 deep states 通过；build、transcript 双跑同 SHA、readability、deep-check、zh-check、mobile 全过。
+截图 `.bot/out/ml40-audit/s3-zh-390-direct-p8.png`；PNG 目检和真实儿童冷读未跑，真实服务器／tokenizer／性能测量也未运行。
+本地页 `http://localhost:4534/learning-sglang/ml-sys/ch/40-benchmark-report/?step=3`（server 轮末关闭）。
 
 ## lane k2 · 2026-12-17 · ML-231：Ch.39 Step 3 的 tokenizer 入口与信任边界
 
