@@ -110,31 +110,39 @@ const LABELS = {
 const EXPECT = {
   en: {
     title: 'SEVEN STEPS', subtitle: '7 steps · a blue ring marks the current one',
-    caption: 'Seven steps: welcome, permissions, models, three tries and more. Each can be skipped; a try is a real session that saves nothing.',
+    caption: 'Seven steps: welcome, permissions, models, three tries and more; each can be skipped. A try is a real session that inserts no text and writes no history.',
     buttons: ['◀ Back', 'Continue ▶', 'Skip step'],
     tries: '4–6 are tries: pass with a result ✓',
+    skipNote: 'Skip leaves that step unchecked · Back can return to it',
     tries2: '7: rules for each app, dictionary, shortcuts',
+    deskLine1: 'Continue moves the ring; Back returns to an earlier step, even one skipped.',
+    deskLine2: 'Skip step moves on and leaves that step unchecked; the ring shows where you are, not what is done.',
+    deskLine3: 'No try has passed, so no check yet.',
     triesDesktop1: '4–6 are real tries: each passes only when its session ends with a result (✓).',
     triesDesktop2: '7 More: rules for each app (what Voxt does in a named app), the dictionary and shortcuts.',
     skipped: 'skipped', skipWord: '(skipped)',
     footnote: 'the guide starts at Welcome and ends at More',
     loop: 'replays',
-    aria: ['The seven steps are listed in order from Welcome to More', 'Continue moves the ring forward one step', 'Skip step moves on without passing it', 'a try is a real session that saves nothing', 'passes only when its session ends with a result', 'giving that step a check', 'rules for each app, which say what Voxt does in a named app', 'no step has a check'],
+    aria: ['The seven steps are listed in order from Welcome to More', 'Continue moves the ring forward one step', 'Back returns to an earlier step, even one skipped', 'Skip step moves on and leaves that step unchecked', 'a try is a real session that inserts no text and writes no history', 'passes only when its session ends with a result', 'giving that step a check', 'rules for each app, which say what Voxt does in a named app', 'no step has a check yet'],
     status: (n, lab) => `now on: ${n}. ${lab} · no check yet`,
     chip: (n, lab) => `${n}. ${lab}`,
   },
   zh: {
     title: '七个步骤', subtitle: '7 步 · 蓝框标出当前这一步',
-    caption: '七个步骤：欢迎、权限、模型、三次试用和更多。每步都能跳过；试用是一次真会话，什么都不保存。',
+    caption: '七个步骤：欢迎、权限、模型、三次试用和更多。每步都能跳过；试用是真会话，不插文字，不写历史。',
     buttons: ['◀ 上一步', '继续 ▶', '跳过这步'],
     tries: '4–6 是试用：带结果才通过 ✓',
+    skipNote: '跳过：那步没有勾 · 上一步能回去',
     tries2: '7：按应用的规则、词典、快捷键',
+    deskLine1: '「继续」挪蓝框；「上一步」回到更早一步，跳过的步也能回去。',
+    deskLine2: '「跳过这步」往前走，那一步没有勾；蓝框只表示现在在哪，不表示做完了。',
+    deskLine3: '还没有试用通过，所以还没有勾。',
     triesDesktop1: '4–6 是真跑一次的试用：会话带着结果结束才算通过（✓）。',
     triesDesktop2: '7 更多：按应用定的规则（说清 Voxt 在那个应用里做什么）、词典和快捷键。',
     skipped: '跳过', skipWord: '（跳过）',
     footnote: '引导从「欢迎」走到「更多」',
     loop: '会重播',
-    aria: ['七个步骤按顺序列出，从欢迎到更多', '点「继续」蓝框往前挪一步', '「跳过这步」不通过也能往前走', '试用是一次真会话，什么都不保存', '只有这次会话带着结果结束才算通过', '那一步才打勾', '按应用定的规则（说清 Voxt 在那个应用里做什么）', '还没有勾'],
+    aria: ['七个步骤按顺序列出，从欢迎到更多', '点「继续」蓝框往前挪一步', '点「上一步」回到更早的一步，跳过的步也能回去', '点「跳过这步」往前走，那一步没有勾', '试用是一次真会话，不插入文字，也不写历史', '只有这次会话带着结果结束才算通过', '那一步才打勾', '按应用定的规则（说清 Voxt 在那个应用里做什么）', '还没有勾'],
     status: (n, lab) => `现在在第 ${n}. ${lab} · 还没有勾`,
     chip: (n, lab) => `${n}. ${lab}`,
   },
@@ -211,10 +219,14 @@ function problems(rec, d, phase, reducedMode = false) {
   want(has(L.status(cur + 1, LABELS[rec.lang][cur])), `status missing: ${JSON.stringify(L.status(cur + 1, LABELS[rec.lang][cur]))}`);
   if (phone) {
     want(has(L.tries), `phone tries line missing`);
+    want(has(L.skipNote), `phone skip note missing`);
     want(has(L.tries2), `phone tries line 2 missing`);
     want(!has(L.footnote), `phone should omit footnote`);
     want(has(L.loop), `phone loop label missing`);
   } else {
+    want(has(L.deskLine1), `desktop line 1 missing`);
+    want(has(L.deskLine2), `desktop line 2 missing`);
+    want(has(L.deskLine3), `desktop line 3 missing`);
     want(has(L.triesDesktop1), `desktop tries line 1 missing`);
     want(has(L.triesDesktop2), `desktop tries line 2 missing`);
     want(!has(L.tries), `phone tries line should not be on desktop`);
@@ -273,7 +285,10 @@ async function capturePhase(page, p, timeout = 9000) {
 async function shot(page, name) {
   const r = await page.evaluate(EXTRACT);
   const f = `${out}/${name}.png`;
-  try { const png = await page.screenshot(); writeFileSync(f, png); } catch { return null; }
+  try { const png = await page.screenshot(); writeFileSync(f, png); } catch (e) {
+    ok(false, `screenshot ${name} failed: ${e?.message || e}`);
+    return null;
+  }
   const after = await page.evaluate(EXTRACT);
   const rec = { file: f, phase: r.phase, phaseAfter: after.phase, same: r.phase === after.phase };
   report.shots.push(rec);
@@ -492,6 +507,8 @@ try {
   await browser.close();
 }
 
+ok(report.shots.length === 32, `screenshot count ${report.shots.length} != 32`);
+ok(new Set(report.shots.map((s) => s.file)).size === report.shots.length, 'duplicate screenshot files');
 writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 2));
 console.log(`${report.entries} entries, ${report.states} states, ${report.checks} checks, ${report.failures.length} failures, ${report.neg.filter((n) => n.caught).length}/${report.neg.length} negatives caught, ${report.deep.length} deep, ${report.shots.length} shots`);
 for (const r of report.rows) console.log(`  ${r.name}: states p0-p${FINAL}, minFont=${r.minFont}, captionTop<=${r.captionTop}, captionBottom<=${r.captionBottom}, controlsBottom<=${r.controlsBottom}`);

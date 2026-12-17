@@ -2,7 +2,7 @@
   "base": "http://localhost:4377/learning-sglang",
   "entries": 16,
   "states": 64,
-  "checks": 5287,
+  "checks": 5461,
   "failures": [],
   "neg": [
     {

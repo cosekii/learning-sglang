@@ -21,14 +21,14 @@ Step 2 shows the seven steps in order and how a reader leaves one.
 
 ## Step 2 · The seven steps
 
-> **In one line:** The guide is a seven-step checklist — welcome, permissions, models, three tries and more — and every step can be skipped; a try is a real session that saves nothing, and it passes only when the session ends with a result.
+> **In one line:** The guide is a seven-step checklist — welcome, permissions, models, three tries and more — and every step can be skipped; a try is a real session that inserts no text and writes no history, and it passes only when the session ends with a result.
 
 ### On the stage
 
 - The steps, in order: `1 Welcome`, `2 Permissions`, `3 Models`, `4 Transcribe`, `5 Translate`, `6 Rewrite`, `7 More` (`onboarding.go:3-7`, `:48-54`).
-- The seven steps are listed in order from Welcome to More, with a blue ring on the current one. On desktop they sit in one row; on phones they stack in a column. In the app, Continue moves the ring forward one step; Back returns to an earlier step, and `Skip step` moves on without passing it. The ring shows where the reader is, not what is done.
+- The seven steps are listed in order from Welcome to More, with a blue ring on the current one. On desktop they sit in one row; on phones they stack in a column. In the app, Continue moves the ring forward one step; Back returns to an earlier step, even one skipped; `Skip step` moves on and leaves that step unchecked. The ring shows where the reader is, not what is done.
 - No step has a check yet, because no try has ended with a result. Step 3 shows the first check.
-- The three try steps are 4 Transcribe, 5 Translate and 6 Rewrite; step 7 More adds rules for each app (what Voxt does in a named app), the dictionary and the shortcut list (`onboarding.go:3-7`; `onboarding_steps.go:228-281`). The step labels 4–6 name those tries. The desktop rows under the map write the glosses: a try passes only when its session ends with a result (✓), and step 7 More adds rules for each app, the dictionary and shortcuts. The phone adds two short lines under the controls: `4–6 are tries: pass with a result ✓` and `7: rules for each app, dictionary, shortcuts`.
+- The three try steps are 4 Transcribe, 5 Translate and 6 Rewrite; step 7 More adds rules for each app (what Voxt does in a named app), the dictionary and the shortcut list (`onboarding.go:3-7`; `onboarding_steps.go:228-281`). The step labels 4–6 name those tries. The desktop rows under the map write the glosses: Back returns to an earlier step even one skipped, Skip leaves that step unchecked, a try passes only when its session ends with a result (✓), and step 7 More adds rules for each app, the dictionary and shortcuts. The phone adds three short lines under the controls: `4–6 are tries: pass with a result ✓`, `Skip leaves that step unchecked · Back can return to it`, and `7: rules for each app, dictionary, shortcuts`.
 
 ### In the sources
 

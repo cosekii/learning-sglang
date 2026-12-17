@@ -21662,3 +21662,21 @@ PNG 未目检、真实冷读与真实 Voxt 未跑；Voxt-211 待协调固定复�
 独立 EVAL §3 冷读（sequential，无图像）：修订后文本／DOM 易读 12/12，已评 11 项 19/22（#4 需图），余 1 个内容洞（跳过一步的后果／能否返回）；图像复审不可得，视觉 R6／#4／#5 未评。
 build 139、transcript 5 steps 双跑同 SHA `ba717d2e…e66ef4f`、readability／deep-check 39／zh-check／Step 2 英中与整章英中 mobile／coverage／diff --check 全过。
 **单元仍未完成**：1 个内容洞＋图像复审不可得，不宣称通过 EVAL、不前进 Voxt-197；本地页 `http://localhost:4377/learning-sglang/voxt/ch/setup-guide/?step=2`（dev 已停）。
+
+## lane d · 2026-12-17 · Voxt-211 复审跟进二（跳过语义、精确 try 定义、分数口径与审计加固；仍未完成）
+
+- **起点与范围**：起始 HEAD `b390a54b0c`（origin/tutorials 一致，工作树干净）。继续 Voxt-211，不进入 Voxt-197；类型「修旧」。改 Inside Voxt 第 39 章 `setup-guide` Step 2：`src/components/voxt/SetupGuide.svelte`、双语 deep、transcript、评分卡、progress、审计脚本／报告与本文件；未改 `.bot/memory/`、其他步、其他章或书。
+- **① 关闭冷读剩余洞（跳过一步的后果／返回）**：手机与桌面舞台都写清 `Skip step moves on and leaves that step unchecked` 与 `Back returns to an earlier step, even one skipped`（中文「跳过这步」往前走，那一步没有勾；「上一步」回到更早一步，跳过的步也能回去）。手机三行：`4–6 are tries: pass with a result ✓`、`Skip leaves that step unchecked · Back can return to it`、`7: rules for each app, dictionary, shortcuts`（中文「跳过：那步没有勾 · 上一步能回去」）；桌面第 1／2／3 行拆开写 Back／Skip／No try has passed, so no check yet.；ARIA、双语 deep 与 audit 期望同步。H 保持 268；手机步骤条压成 rect 高 16、行距 18、起点 24；进度线 154、按钮 160（高 20）、状态 195、三行说明 213／230／247、LoopProgress 258。
+- **② 精确 try 定义替换 `saves nothing`**：caption 改为 `Seven steps: welcome, permissions, models, three tries and more; each can be skipped. A try is a real session that inserts no text and writes no history.`／「七个步骤：欢迎、权限、模型、三次试用和更多。每步都能跳过；试用是真会话，不插文字，不写历史。」；ARIA 与双 deep 第 24 行同步改为 `inserts no text and writes no history`／「不插入文字，也不写历史」；Step 3 旧 `saves nothing` 不在本项范围，留作冷读备注。audit 对应字符串同步收紧，未弱化断言。
+- **③ 分数口径纠正**：评分卡不再把 R6 记为 2 或把易读分写成 12/12；改记 R1–R5 文本／DOM 各 2（10/10），**R6 待视觉复审（未评）**；原十二项只记可评 10 项 **18/20**（#1 2、#2 2、#3 2、#6 1、#7 2、#8 2、#9 1、#10 2、#11 2、#12 2），**#4、#5 需视觉复审（未评）**；内容洞 0（以最终冷读为准）。
+- **④ 审计加固**：`shot()` 的 catch 现在调用 `ok(false, ...)`，并在报告写入前断言截图数 `=== 32` 与文件名唯一（防未来截图失败被吞）。最终 `.bot/out/voxt211-audit.mjs` → `.bot/out/voxt211-audit/report.json`：**16 entries、64 states、5461 checks、0 failures、6/6 负控全检出、8 deep drawer、32 PNG**；手机英文 430 controls 底边 833.86 ≤844（caption top 635.69／bottom 757.48），zh 430 与 360／390 为 792.41／798.13；桌面最小字 10.985（en）／11.496（zh），手机最小 10.76 CSS px；drawer 8 组（en／zh × 桌面＋360／390／430）继续验证 `:modal`、背景 inert、Tab 首尾圈定、焦点回按钮、横溢 0、打开时舞台字 ≥10 CSS px、caption 未裁。
+- **冷读复跑（general 子代理，sequential scope，无图像）**：最终修订后 **R1–R5 各 2、内容洞 0**；原十二项可评 10 项 **18/20**，#4／#5／R6 待视觉；备注（非洞）：Step 3 caption 仍 `saves nothing`（范围外未改）、`blue ring` 画成圆角框加小三角（中文「蓝框」）、两条承载要点的桌面行用 muted 灰、中文状态行「现在在第 3. 模型 · 还没有勾」。
+- **图像复审不可得**：`general` 子代理 Read `.bot/out/voxt211-audit/en-430-direct-p4.png` 返回 `ERROR: Cannot read image (this model does not support image input)`；`pstack-reviewer` 因模型 `qweneval/qwen-latest-series-invite-1102#high` 不存在未运行。32 张 PNG 未目检，视觉 R6／#4／#5 仍未评，**Voxt-211 保持未完成，不前进 Voxt-197**。
+- **硬门（dev 4377，`BOOK=voxt ONLY=39`）**：`npm run build` **139 页**；transcript 5 steps 0 flag，重跑两次 SHA-256 同为 `52362ff080489c4bee4ee0d5f4ec13a290464c781bb3d4fdc20819f7e9c32a65`；`readability` 5 步 0；`deep-check 39` ok；`zh-check` all clear；`ONLY=39 STEP=2` 英中与整章 `ONLY=39` 英中 mobile 360／390／430 均 no layout breaks；`voxt-coverage` 通过；`git diff --check` 干净；dev 4377 已停，本轮自启浏览器已关。代表截图路径：`.bot/out/voxt211-audit/en-430-direct-p4.png`、`.bot/out/voxt211-audit/zh-430-direct-p4.png`（未目检）。本地页 `http://localhost:4377/learning-sglang/voxt/ch/setup-guide/?step=2`（dev server 已停）。
+
+**本轮总结（≤5 行）**：lane d 继续 Voxt-211：Step 2 手机／桌面舞台补「跳过一步没有勾、Back 能回到跳过的步」，手机压成三行说明仍在 H=268；caption／ARIA／deep 的 try 定义改为「真会话，不插文字，不写历史」。
+审计加固截图失败 `ok(false)` 并断言 32 张；16 entries／64 states／5461 checks／0 failures／6 负控／8 deep／32 PNG，手机英文 430 controls 底边 833.86 ≤844；评分卡改为 R1–R5 各 2（10/10）、R6 待视觉，#4／#5 待视觉，可评 10 项 18/20。
+独立 sequential 冷读：R1–R5 各 2、内容洞 0；图像复审不可得，32 张 PNG 未目检，视觉 R6／#4／#5 未评，**单元未完成，不前进 Voxt-197**。
+build 139、transcript 5 steps 双跑同 SHA `52362ff0…e9c32a65`、readability／deep-check 39／zh-check／Step 2 英中与整章英中 mobile／coverage／diff --check 全过。
+截图 `.bot/out/voxt211-audit/en-430-direct-p4.png`／`zh-430-direct-p4.png`（未目检）；本地页 `http://localhost:4377/learning-sglang/voxt/ch/setup-guide/?step=2`（dev 已停）。
+
