@@ -212,12 +212,14 @@ $$\begin{aligned}A=[&3.921875,5.84375,7.6875,9.375,\\&10.75,11.5,11,8]\end{align
 
 - 串行卡有 $T=131{,}072$ 次依赖 token 计算，不需要 $T^2$ 矩阵。
 - 完整矩阵卡同时得到所有输出，但有 $T^2=17{,}179{,}869{,}184$ 个权重格。
-- 舞台先算出 $T/C=512$ 个独立小块。Chunk-Scan 卡算出 $512-1=511$ 次块间传递，并给出成本模型的格子项 $T+C^2=196{,}608$。
+- 舞台先算出 $T/C=512$ 个小块。$O(\ldots)$ 表示成本怎样随 $T$ 和 $C$ 增长。每块有 $C^2$ 的局部矩阵工作，所以全部小块有 $512\times C^2=TC$ 的局部工作。Chunk-Scan 卡还给出空间 $O(T+C^2)$ 和 $512-1=511$ 次块间传递。空间成本项在这个模型中代入为 $T+C^2=196{,}608$ 格。
 - 耗时柱沿用第 1 步的 0–6 秒刻度。结果只限 GAE。本章最后要求另行测量完整训练，不从想象的总时长里减掉这两个数。
+- `Ch. 20 Step 6 · deltas_flat @ M` 指向下一章实际画出的局部矩阵乘法。它和第 4 步的共享小矩阵讲的是同一机制，但下一章改用不等长回答的新构造例，不沿用本章的计时记录。
 
 ### 公式与符号
 
 $$N_{\mathrm{chunks}}=\frac{T}{C},\qquad N_{\mathrm{carries}}=N_{\mathrm{chunks}}-1$$
+$$\mathrm{Time}_{\mathrm{chunk}}=O(TC),\qquad \mathrm{Space}_{\mathrm{chunk}}=O(T+C^2)$$
 $$M_{\mathrm{full}}=T^2,\qquad M_{\mathrm{chunk}}=T+C^2$$
 
 | 符号 | 是什么 | 从哪来 |
@@ -226,6 +228,8 @@ $$M_{\mathrm{full}}=T^2,\qquad M_{\mathrm{chunk}}=T+C^2$$
 | $C$ | 报告测试中每块的 token 数 | 公开表格：256 |
 | $N_{\mathrm{chunks}}$ | 每条序列的小块数 | $131{,}072/256=512$ |
 | $N_{\mathrm{carries}}$ | 这些小块之间的传递数 | $512-1=511$ |
+| $\mathrm{Time}_{\mathrm{chunk}}$ | Chunk-Scan 的时间怎样随 $T$ 和 $C$ 增长 | 文章：$O(TC)$ |
+| $\mathrm{Space}_{\mathrm{chunk}}$ | Chunk-Scan 的存储怎样随 $T$ 和 $C$ 增长 | 文章：$O(T+C^2)$ |
 | $M_{\mathrm{full}}$ | 完整矩阵的权重格项 | $T^2$ |
 | $M_{\mathrm{chunk}}$ | 文章成本模型中的 Chunk-Scan 格子项 | $T+C^2$ |
 
@@ -236,14 +240,14 @@ $$N_{\mathrm{carries}}=512-1=511$$
 $$M_{\mathrm{full}}=131{,}072^2=17{,}179{,}869{,}184$$
 $$M_{\mathrm{chunk}}=131{,}072+256^2=131{,}072+65{,}536=196{,}608$$
 
-图外推导：$M_{\mathrm{full}}/M_{\mathrm{chunk}}=87{,}381.3\times$。
+图外推导：$T\times C=131{,}072\times256=33{,}554{,}432$，以及 $M_{\mathrm{full}}/M_{\mathrm{chunk}}=87{,}381.3\times$。
 
-固定实现按反向时间依次处理 512 个小块。反向后的第一块从 0 开始，所以后面 511 块各接收一次跨边界的传入值。格子数是渐近成本项，不是实际分配字节。文章给 Chunk-Scan 的复杂度为时间 $O(TC)$、空间 $O(T+C^2)$。固定函数的默认值是 `chunk_size = 128`；256 是报告中的一个测试设置，不是普遍最优值。局部工作随 $C^2$ 增长，块间传递数随 $T/C$ 下降。
+固定实现按反向时间依次处理 512 个小块。反向后的第一块从 0 开始，所以后面 511 块各接收一次跨边界的传入值。格子数描述成本怎样增长，不是实际分配字节。文章给 Chunk-Scan 的复杂度为时间 $O(TC)$、空间 $O(T+C^2)$。固定函数的默认值是 `chunk_size = 128`；256 是报告中的一个测试设置，不是普遍最优值。局部工作随 $C^2$ 增长，块间传递数随 $T/C$ 下降。
 
 固定版本 `tests/test_chunked_gae.py:12-60` 在多种批长度和 chunk size 64、128、256 下比较串行与分块的 advantages 和 returns，容差为 $10^{-5}$。本章没有重跑这个测试或耗时实验。
 
 ### 接下来
 
-测量确认串行 GAE 是瓶颈时才考虑 Chunk-Scan，再针对实际负载测量显存和完整训练轮次。第 20 章开启新的「RL 批次形状」部分，另起构造例：把长度 2、3、4 的三条回答补零合批计算 GAE，不再沿用本章 131,072-token 的计时算例。
+测量确认串行 GAE 是瓶颈时才考虑 Chunk-Scan，再针对实际负载测量显存和完整训练轮次。第 20 章开启新的「RL 批次形状」部分，另起构造例：把长度 2、3、4 的三条回答补零合批计算 GAE。它的第 6 步用 `deltas_flat @ M` 展示反向时间下的同一局部矩阵机制，不再沿用本章 131,072-token 的计时算例。
 
 来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:172-177,184-254`；<code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code> 的 `slime/utils/ppo_utils.py:426-565` 和 `tests/test_chunked_gae.py:12-60`。

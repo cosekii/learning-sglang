@@ -212,12 +212,14 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:134-177,2
 
 - The serial card has $T=131{,}072$ dependent token steps and needs no $T^2$ matrix.
 - The full-matrix card computes all outputs together but has $T^2=17{,}179{,}869{,}184$ weight cells.
-- The stage derives $T/C=512$ independent local chunks. The Chunk-Scan card computes $512-1=511$ boundary carries and shows the cost-model terms $T+C^2=196{,}608$ cells.
+- The stage derives $T/C=512$ chunks. $O(\ldots)$ means how a cost grows as $T$ and $C$ grow. Each chunk has $C^2$ local-matrix work, so the chunks give $512\times C^2=TC$ local work. The Chunk-Scan card also gives space $O(T+C^2)$ and $512-1=511$ boundary carries. Its space terms evaluate to $T+C^2=196{,}608$ cells in this cost model.
 - The timing bars repeat Step 1 on the same 0–6 second scale. The result is GAE-only. The chapter closes by requiring a separate whole-training measurement rather than subtracting these times from an imagined round.
+- `Ch. 20 Step 6 · deltas_flat @ M` points to the next chapter's visible local-matrix multiplication. It uses the same mechanism as Step 4's shared small matrix, but starts a new constructed example with uneven answers rather than reusing this chapter's timing records.
 
 ### Formula and symbols
 
 $$N_{\mathrm{chunks}}=\frac{T}{C},\qquad N_{\mathrm{carries}}=N_{\mathrm{chunks}}-1$$
+$$\mathrm{Time}_{\mathrm{chunk}}=O(TC),\qquad \mathrm{Space}_{\mathrm{chunk}}=O(T+C^2)$$
 $$M_{\mathrm{full}}=T^2,\qquad M_{\mathrm{chunk}}=T+C^2$$
 
 | Symbol | Meaning | Source |
@@ -226,6 +228,8 @@ $$M_{\mathrm{full}}=T^2,\qquad M_{\mathrm{chunk}}=T+C^2$$
 | $C$ | Tokens per chunk in the reported test | Public table: 256 |
 | $N_{\mathrm{chunks}}$ | Chunks per sequence | $131{,}072/256=512$ |
 | $N_{\mathrm{carries}}$ | Carries across boundaries between those chunks | $512-1=511$ |
+| $\mathrm{Time}_{\mathrm{chunk}}$ | How Chunk-Scan time grows with $T$ and $C$ | Article: $O(TC)$ |
+| $\mathrm{Space}_{\mathrm{chunk}}$ | How Chunk-Scan storage grows with $T$ and $C$ | Article: $O(T+C^2)$ |
 | $M_{\mathrm{full}}$ | Full-matrix weight-cell term | $T^2$ |
 | $M_{\mathrm{chunk}}$ | Chunk-Scan cell terms in the article's model | $T+C^2$ |
 
@@ -236,14 +240,14 @@ $$N_{\mathrm{carries}}=512-1=511$$
 $$M_{\mathrm{full}}=131{,}072^2=17{,}179{,}869{,}184$$
 $$M_{\mathrm{chunk}}=131{,}072+256^2=131{,}072+65{,}536=196{,}608$$
 
-Derived · not drawn: $M_{\mathrm{full}}/M_{\mathrm{chunk}}=87{,}381.3\times$.
+Derived · not drawn: $T\times C=131{,}072\times256=33{,}554{,}432$ and $M_{\mathrm{full}}/M_{\mathrm{chunk}}=87{,}381.3\times$.
 
-The pinned implementation visits 512 chunks in reverse-time order. Its first reversed chunk starts from zero, so 511 later chunks receive a carry across a boundary. The cell counts are asymptotic model terms, not exact allocations. The article gives $O(TC)$ time and $O(T+C^2)$ space for Chunk-Scan. The pinned function's default is `chunk_size = 128`; 256 is one reported test setting, not a universal best choice. Its local work grows with $C^2$ while its boundary-carry count falls with $T/C$.
+The pinned implementation visits 512 chunks in reverse-time order. Its first reversed chunk starts from zero, so 511 later chunks receive a carry across a boundary. The cell counts describe cost growth, not exact allocations. The article gives $O(TC)$ time and $O(T+C^2)$ space for Chunk-Scan. The pinned function's default is `chunk_size = 128`; 256 is one reported test setting, not a universal best choice. Its local work grows with $C^2$ while its boundary-carry count falls with $T/C$.
 
 The pinned `tests/test_chunked_gae.py:12-60` compares serial and chunked advantages and returns at several batch lengths and chunk sizes 64, 128 and 256, with tolerance $10^{-5}$. This chapter did not rerun that test or the timing experiment.
 
 ### Next
 
-Use Chunk-Scan when measurement identifies serial GAE as a bottleneck, then measure memory and the complete training round for the actual workload. Chapter 20 opens the new RL batch shapes part with a separate constructed example: three responses of lengths 2, 3 and 4 are padded into one GAE batch. It does not continue this chapter's 131,072-token timing example.
+Use Chunk-Scan when measurement identifies serial GAE as a bottleneck, then measure memory and the complete training round for the actual workload. Chapter 20 opens the new RL batch shapes part with a separate constructed example: three responses of lengths 2, 3 and 4 are padded into one GAE batch. Its Step 6 shows `deltas_flat @ M`, the same local-matrix mechanism in reversed time. It does not continue this chapter's 131,072-token timing example.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:172-177,184-254`; <code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code>, `slime/utils/ppo_utils.py:426-565` and `tests/test_chunked_gae.py:12-60`.

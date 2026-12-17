@@ -20,6 +20,30 @@ general reviewer 终审四步均 scoped GO：12/12、24/24、0＋0 洞；finding
 截图 `.bot/out/omni164-after-s34-gloss/s34-zh-390-direct-normal.png`；PNG 目检和真实儿童冷读未跑，真实模型／GPU 也未运行。
 本地页 `http://localhost:4325/learning-sglang/omni/ch/01-config-to-runtime/?step=34`（server 轮末关闭）。
 
+## lane k2 · 2026-12-17 · ML-238：Ch.19 Steps 4／6 的共享矩阵与复杂度收尾
+
+- **起点与范围**：HEAD＝`08ad8e767c`，工作树干净。ML-231、ML-233～237 已推送且留审，P0 ML-115／116 已有本线修复，按 direction 接最老合格新项 **ML-238**。只改 Ch.19 Steps 4／6 及相邻接缝、共享数字、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **Step 4 共享矩阵**：两个 chunk 共用一张 4×4 上三角 `W`，逐格展示 `[1,2,3,4] @ Wᵀ → [3.25,4.5,5,4]` 和 `[5,6,7,8] @ Wᵀ → [10.75,11.5,11,8]`，明确不是 8×8 全序列矩阵，也不是逐块副本。`GAE_EXAMPLE_MATRIX_LOCAL` 独立验算两行。普通动画依次出现 `W`、输入和两行输出；reduced-motion 保留完整链。Step 4 首次提交在推送被拒后 rebase，最终为 `470f5541af`。
+- **Step 6 复杂度与章末接缝**：先写 `T/C = 131,072/256 = 512`，再用 `O(...) = cost growth` 和 `512 × C² = TC` 解释成本增长。台上保留时间 `O(TC)`、空间 `O(T+C²)`、`196,608` 格、511 次传递和同尺计时柱。末相连接 `Ch. 20 Step 6 · deltas_flat @ M` 的同一局部矩阵机制，注明下一章改用不等长回答新例，并保留完整训练另测的边界。Step 6 为本提交。
+- **手机与颜色**：两步都保留输入、计算、结果和下一步问题。手机使用紧凑构图，controls 最大底边 **829.703125 < 844**；Step 4 的蓝／橙色块和标签在两种视口都可见。普通与 reduced-motion 终相都能复述因果链。
+- **独立 reviewer**：Step 4 初审发现英文 430 px controls 越界和手机缺颜色图例，修复后终审 **scoped GO：12/12、24/24、0＋0 洞**。Step 6 先后指出 Big-O 缺白话、手机丢训练边界、512 缺来源和 transcript 未更新，补齐后终审 **scoped GO：12/12、24/24、0＋0 洞、0 生成物洞**。两项 must-fix 均为 0；真实儿童冷读未运行。
+- **定向审计**：Step 4 `.bot/out/ml238-audit/step4.json` 与 Step 6 `.bot/out/ml238-audit/step6.json` 各为 **16 entries／72 stage states、8 deep states、`failures=[]`**。覆盖英中桌面、英中 360／390／430 px、direct／previous／reduced 和双语抽屉；逐相核对矩阵、512 来源、复杂度、计时柱比例、颜色、文字边界和 controls。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `b6483b00cb16a437754e2feedc6ce10e537487f854793f656f295dbf4d414cc3`、6 steps、0 flags；六步 readability 均 **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；Steps 4／6 英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **来源核对**：读取 pinned `ppo-gae-chunk.md` 与 `slime/utils/ppo_utils.py`，核对 `deltas_flat @ M`、`chunk_size = 128`、时间 `O(TC)` 和空间 `O(T+C^2)`。本章没有直接对应的 zero-to-sglang 章节。没有运行 GAE 正确性测试、服务器或性能测量。
+- **证据边界与剩余**：代表图 `.bot/out/ml238-audit/step4-zh-390-direct-final.png` 和 `.bot/out/ml238-audit/step6-zh-390-direct-final.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实训练／GPU、GAE 测试、辅助技术和全站回归未运行。检查使用本树 **4324** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-238 的 Steps 4／6 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。未处理 P2。下一单元先重读 direction／review，候选 **ML-239**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 4 | 两组四个数共用一张叫 W 的 4×4 小表，各自算出结果，不用等另一组，也不用造 8×8 大表或第二张 W。 | 12 | 24 | 0 | 0 |
+| 6 | 长回答切成 512 块，各块先算自己的部分，再传递 511 次结果；工作量看 token×块长，存储看 token+块长平方。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.19 Steps 4／6 的 ML-238 作者返工，补上共享 4×4 矩阵、复杂度和 Ch.20 矩阵接缝。
+两位 reviewer 终审均 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+两步各 16 entries／72 stage states、8 deep states 通过；build、transcript 双跑同 SHA、readability、deep-check、zh-check、mobile 全过。
+截图 `.bot/out/ml238-audit/step6-zh-390-direct-final.png`；PNG 目检和真实儿童冷读未跑，真实训练／GPU 与 GAE 测试也未运行。
+本地页 `http://localhost:4324/learning-sglang/ml-sys/ch/19-chunk-scan-gae/?step=6`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-17 · ML-237：Ch.40 Steps 1／5 的报告口径动机与完整摘要
 
 - **起点与范围**：HEAD＝`068a1c7074`，工作树干净。ML-231、ML-233～236 已推送且留审，按 direction 接最老合格新项 **ML-237**。只改 Ch.40 Steps 1／5 及相邻接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 ML-233～236、ML-238、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

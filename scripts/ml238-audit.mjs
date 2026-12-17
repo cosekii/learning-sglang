@@ -56,6 +56,16 @@ const stateExpression = `(() => {
     value: Number(el.tagName.toLowerCase() === 'text' ? el.textContent : el.parentElement?.querySelector('text')?.textContent),
   }));
   const swatches = [...fig.querySelectorAll('[data-colour-swatch]')].filter(shown).map((el) => el.getAttribute('data-colour-swatch'));
+  const costCards = [...fig.querySelectorAll('[data-cost-card]')].filter(shown).map((el) => el.getAttribute('data-cost-card'));
+  const visibleAttribute = (selector, name) => {
+    const el = fig.querySelector(selector);
+    return el && shown(el) ? el.getAttribute(name) : null;
+  };
+  const finalBars = [...fig.querySelectorAll('[data-final-bar]')].filter(shown).map((el) => ({
+    kind: el.getAttribute('data-final-bar'),
+    width: el.getBoundingClientRect().width,
+    trackWidth: el.previousElementSibling?.getBoundingClientRect().width || 0,
+  }));
   const vars = new Set();
   for (const el of svg.querySelectorAll('*')) for (const name of ['fill', 'stroke']) {
     const match = (el.getAttribute(name) || '').match(/var\\((--[^,)]+)/);
@@ -75,8 +85,10 @@ const stateExpression = `(() => {
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
     smallFonts: texts.filter((r) => r.size < 10).map((r) => ({ text: r.text, size: r.size })),
-    overflow, overlaps, undefinedVars, cells, swatches,
+    overflow, overlaps, undefinedVars, cells, swatches, costCards, finalBars,
     localScans: fig.querySelector('[data-local-scans]')?.getAttribute('data-local-scans') || null,
+    nextMechanism: visibleAttribute('[data-next-chapter-mechanism]', 'data-next-chapter-mechanism'),
+    nextQuestion: visibleAttribute('[data-next-chapter-question]', 'data-next-chapter-question'),
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     svgHeight: sr.height,
@@ -147,6 +159,34 @@ function checkStep4(scope, state, width) {
   }
 }
 
+function checkStep6(scope, state) {
+  const expectedCards = state.phase >= 2 ? 3 : state.phase >= 1 ? 2 : state.phase >= 0 ? 1 : 0;
+  if (state.costCards.length !== expectedCards) fail(scope, `phase ${state.phase}: ${state.costCards.length} cost cards, expected ${expectedCards}`);
+  if (state.phase < 2 && state.costCards.includes('CHUNK-SCAN')) fail(scope, 'negative control: Chunk-Scan costs appeared before phase 2');
+  if (state.phase >= 2) {
+    if (!state.costCards.includes('CHUNK-SCAN')) fail(scope, 'Chunk-Scan cost card missing');
+    if (!/time O\(TC\)|时间 O\(TC\)/.test(state.visibleText)) fail(scope, 'O(TC) time missing');
+    if (!/space O\(T\+C²\)|空间 O\(T\+C²\)/.test(state.visibleText)) fail(scope, 'O(T+C²) space missing');
+    if (!state.visibleText.includes('196,608')) fail(scope, 'evaluated space terms missing');
+    if (!/512 − 1 = 511|511 carries|511 次传递/.test(state.visibleText)) fail(scope, '511 boundary carries missing');
+  }
+  if (state.phase < 4 && state.nextMechanism) fail(scope, 'negative control: next-chapter matrix link appeared early');
+  if (state.phase === 3) for (const bar of state.finalBars) {
+    const expected = bar.kind === 'serial' ? 5.935994 / 6 : 0.018390 / 6;
+    if (!bar.trackWidth || Math.abs(bar.width / bar.trackWidth - expected) > 0.002) fail(scope, `${bar.kind} bar scale ${bar.width}/${bar.trackWidth}, expected ${expected}`);
+  }
+  if (state.phase === state.finalPhase) {
+    if (state.nextMechanism !== 'deltas_flat @ M') fail(scope, `next-chapter mechanism ${state.nextMechanism}`);
+    if (!state.visibleText.includes('Ch. 20 Step 6')) fail(scope, 'Ch. 20 Step 6 locator missing');
+    if (!/same local-matrix mechanism|同一局部矩阵机制/.test(state.visibleText)) fail(scope, 'local-matrix mechanism wording missing');
+    if (!/measure (whole )?training separately|完整训练另/.test(state.visibleText)) fail(scope, 'whole-training measurement boundary missing');
+    if (!/T\/C = 131,072\/256 = 512/.test(state.visibleText)) fail(scope, '512 chunk-count derivation missing');
+    if (!/cost growth|成本增长/.test(state.visibleText) || !/512.*C².*TC/.test(state.visibleText)) fail(scope, 'plain Big-O explanation or TC derivation missing');
+    if (state.nextQuestion !== 'variable-length-gae') fail(scope, `next-chapter question ${state.nextQuestion}`);
+    if (!/O\(TC\)/.test(state.captionText) || !/O\(T\+C²\)/.test(state.captionText)) fail(scope, 'caption does not close both complexity terms');
+  }
+}
+
 async function stageEntry(lang, width, height, entry, reduced = false) {
   const scope = `s${STEP}-${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
   const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
@@ -177,6 +217,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         states.push(state);
         checkState(scope, state, width, height);
         if (STEP === 4) checkStep4(scope, state, width);
+        if (STEP === 6) checkStep6(scope, state);
         if (state.phase === state.finalPhase) {
           if (lang === 'zh' && width === 390 && entry === 'direct' && !reduced) {
             writeFileSync(`${OUT}step${STEP}-zh-390-direct-final.png`, await page.screenshot());
@@ -186,7 +227,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
       }
     }
     const expectedPhases = reduced ? [4] : [0, 1, 2, 3, 4];
-    if (STEP === 4 && JSON.stringify([...seen]) !== JSON.stringify(expectedPhases)) fail(scope, `phases ${JSON.stringify([...seen])}, expected ${expectedPhases}`);
+    if ([4, 6].includes(STEP) && JSON.stringify([...seen]) !== JSON.stringify(expectedPhases)) fail(scope, `phases ${JSON.stringify([...seen])}, expected ${expectedPhases}`);
     stageEntries.push({ scope, lang, width, entry, reduced, states });
   } catch (error) {
     fail(scope, error.stack || String(error));
@@ -229,6 +270,11 @@ async function deepEntry(lang, width) {
     if (STEP === 4) {
       for (const text of ['GAE_EXAMPLE_MATRIX_LOCAL', '8×8', 'W ⊤', '10.75']) {
         if (!state.text.includes(text)) fail(scope, `deep matrix fact missing ${text}`);
+      }
+    }
+    if (STEP === 6) {
+      for (const text of ['O(TC)', 'deltas_flat @ M', 'Ch. 20 Step 6', '196,608']) {
+        if (!state.text.includes(text)) fail(scope, `deep complexity fact missing ${text}`);
       }
     }
     deepEntries.push({ scope, lang, width, ...state });

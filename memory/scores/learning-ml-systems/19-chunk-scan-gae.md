@@ -1,5 +1,21 @@
 # 第 19 章评分卡
 
+## 2026-12-17 ML-238 Step 6：复杂度收尾与下一章矩阵接缝（待协调固定复审）
+
+- **范围**：只修 Step 6 与 Step 5→6→Ch.20 Step 6 接缝，不改其他步、其他章或其他书。类型为「修旧」。
+- **复杂度与白话**：舞台先给 `T/C = 131,072/256 = 512`，再用 `O(...) = cost growth` 和 `512 × C² = TC` 解释局部工作。Chunk-Scan 卡写出时间 `O(TC)`、空间 `O(T+C²)`、`196,608` 格和 511 次块间传递；计时柱仍共用 0–6 秒刻度。
+- **章末接缝**：末相保留 `same GAE result · measure training separately`、`Ch. 20 Step 6 · deltas_flat @ M` 和 `same local-matrix mechanism · new uneven example`。下一章实际展示 `[6,3] @ [3,3]`，使用不等长回答新例，不沿用本章计时记录。末问仍指向不等长回答怎样合批 GAE。
+- **手机与动画**：普通相位依次出现三种成本、计时柱和章末链；reduced-motion 末相保留完整记录。手机改用紧凑比较，仍保留 512 的来源、两种复杂度、时间柱、训练边界和下一章机制。
+- **独立 reviewer**：首轮指出 Big-O 没有白话、手机丢失训练边界；第二轮指出 512 的来源被删且 transcript 未重生成。补齐后，同一 reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**、生成物洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml238-audit/step6.json` 为 **16 entries／72 stage states、8 deep states、`failures=[]`**，覆盖英中桌面、英中 360／390／430 px、direct／previous／reduced 和双语抽屉。最低可见字 **10.8259 CSS px**，手机 controls 最大底边 **829.703125 < 844**，计时柱比例误差不超过 **2.35×10⁻⁷**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `b6483b00cb16a437754e2feedc6ce10e537487f854793f656f295dbf4d414cc3`、6 steps、0 flags；六步 readability 均 **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；Step 6 英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。Step 4 最终审计也保持 **16／72／8、failures=[]**。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。真实儿童冷读、GAE 正确性测试、benchmark、真实训练／GPU、辅助技术和全站回归未运行。
+- **证据边界**：代表图 `.bot/out/ml238-audit/step6-zh-390-direct-final.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。ML-238 保持开放，新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 6 | 12 | 长回答切成 512 块，各块先算自己的部分，再传递 511 次结果；工作量看 token×块长，存储看 token+块长平方。 | 24 | 0 | 0 |
+
 ## 2026-12-17 ML-238 Step 4：两个小块共享一张 4×4 矩阵（待协调固定复审）
 
 - **范围**：只修 Step 4 与 Step 3→4→5 接缝，不改其他步、其他章或其他书。类型为「修旧」。

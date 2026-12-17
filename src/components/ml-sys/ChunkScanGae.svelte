@@ -45,12 +45,12 @@
     foot: 'Normal-time view of reversed Chunk-Scan; final values are checked against serial GAE.', footZh: '把反向 Chunk-Scan 画回正常时间；最终结果与串行 GAE 逐项一致。',
     mobileFoot: 'Normal-time view; final values match serial GAE.', mobileFootZh: '正常时间画法；结果与串行 GAE 一致。',
   }, {
-    caption: `Chunk-Scan keeps ${N.GAE_BENCH_CARRIES} boundary carries, not ${N.GAE_BENCH_TOKENS.toLocaleString('en-US')} token waits. The reported GAE time falls to ${N.GAE_BENCH_CHUNK_S.toFixed(6)} seconds.`,
-    captionZh: `Chunk-Scan 只留下 ${N.GAE_BENCH_CARRIES} 次块间传递，不再逐 token 等待。报告中的 GAE 时间降到 ${N.GAE_BENCH_CHUNK_S.toFixed(6)} 秒。`,
+    caption: `Chunk-Scan costs O(TC) time and O(T+C²) space, with ${N.GAE_BENCH_CARRIES} boundary carries here. The reported GAE time falls to ${N.GAE_BENCH_CHUNK_S.toFixed(6)} seconds.`,
+    captionZh: `Chunk-Scan 的时间是 O(TC)，空间是 O(T+C²)，本例传递 ${N.GAE_BENCH_CARRIES} 次。报告中的 GAE 时间降到 ${N.GAE_BENCH_CHUNK_S.toFixed(6)} 秒。`,
     title: 'Chunk-Scan moves dependency to chunk boundaries', titleZh: 'Chunk-Scan 把依赖移到块边界',
     mobileTitle: 'Dependency at chunk boundaries', mobileTitleZh: '依赖移到块边界',
     foot: 'Pinned default chunk_size = 128; 256 is the reported test setting. GAE-only result.', footZh: '固定实现默认 chunk_size = 128；256 是报告测试设置。结果仅限 GAE。',
-    mobileFoot: 'Pinned default = 128; reported test = 256. GAE only.', mobileFootZh: '固定默认 128；报告测试 256。仅限 GAE。',
+    mobileFoot: 'Default 128 · test 256 · GAE only', mobileFootZh: '默认 128 · 测试 256 · 仅限 GAE',
   }];
   let step = $state(0);
   $effect(() => {
@@ -92,7 +92,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [540, 680, 700, 300, 780, 840][step] : [480, 480, 540, 550, 560, 620][step]);
+  const H = $derived(phone ? [540, 680, 700, 300, 780, 300][step] : [480, 480, 540, 550, 560, 620][step]);
   const barX = $derived(phone ? 35 : 100);
   const barW = $derived(phone ? 230 : 520);
   const serialW = $derived(phase >= 1 ? barW * N.GAE_BENCH_SERIAL_S / N.GAE_BENCH_SCALE_S : 0);
@@ -101,13 +101,13 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} class:cost-step={step === 5}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <defs>
         <marker id="gae-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" /></marker>
         <marker id="gae-carry" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--gen)" /></marker>
       </defs>
-      <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 18 : 36} y={phone && step === 5 ? 22 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
         <text x={phone ? 18 : 36} y="56" class="label">{t('GAE = one advantage score per token', 'GAE = 每个 token 一个优势分')}</text>
         <text x={phone ? 18 : 36} y="79" class="small">{t(phone ? 'advantage = actual − expected' : 'advantage = what happened − what the model expected', phone ? '优势分 = 实际 − 预期' : '优势分 = 实际结果 − 模型预期')}</text>
@@ -321,12 +321,13 @@
         </g>
         <text x={W / 2} y={phone ? 710 : 530} text-anchor="middle" class="small" opacity={phase >= 6 ? 1 : 0}>{t('Next: what does Chunk-Scan still cost?', '下一步：Chunk-Scan 仍有什么成本？')}</text>
       {:else if step === 5}
+        {#if !phone}
         <text x={phone ? 18 : 36} y="57" class="label">T = {N.GAE_BENCH_TOKENS.toLocaleString('en-US')} · C = {N.GAE_BENCH_CHUNK_SIZE}</text>
-        <text x={phone ? 18 : 36} y="80" class="small">T / C = {N.GAE_BENCH_CHUNKS} {t('independent local chunks', '个独立小块')}</text>
+        <text x={phone ? 18 : 36} y="80" class="small">T/C = {N.GAE_BENCH_TOKENS.toLocaleString('en-US')}/{N.GAE_BENCH_CHUNK_SIZE} = {N.GAE_BENCH_CHUNKS} · {N.GAE_BENCH_CHUNKS} × C² = TC · {t('O(...) = cost growth', 'O(...) 表示成本增长')}</text>
         {#each [
           { title: 'SERIAL', titleZh: '串行', value: N.GAE_BENCH_TOKENS.toLocaleString('en-US'), valueZh: N.GAE_BENCH_TOKENS.toLocaleString('en-US'), body: 'dependent steps · one per token', bodyZh: '次依赖计算 · 每个 token 一次', note: 'no T² matrix', noteZh: '不用 T² 矩阵', tone: 'blue' },
           { title: 'FULL MATRIX', titleZh: '完整矩阵', value: N.GAE_FULL_MATRIX_CELLS.toLocaleString('en-US'), valueZh: N.GAE_FULL_MATRIX_CELLS.toLocaleString('en-US'), body: 'weight cells · T²', bodyZh: '个权重格 · T²', note: 'all outputs together', noteZh: '同时得到所有输出', tone: 'plain' },
-          { title: 'CHUNK-SCAN', titleZh: '分块扫描', value: `${N.GAE_BENCH_CHUNKS} − 1 = ${N.GAE_BENCH_CARRIES}`, valueZh: `${N.GAE_BENCH_CHUNKS} − 1 = ${N.GAE_BENCH_CARRIES}`, body: 'boundary carries', bodyZh: '次块间传递', note: `T + C² = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} cells`, noteZh: `T + C² = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} 格`, tone: 'orange' },
+          { title: 'CHUNK-SCAN', titleZh: '分块扫描', value: `${N.GAE_BENCH_CHUNKS} − 1 = ${N.GAE_BENCH_CARRIES}`, valueZh: `${N.GAE_BENCH_CHUNKS} − 1 = ${N.GAE_BENCH_CARRIES}`, body: 'time O(TC) · boundary carries', bodyZh: '时间 O(TC) · 次块间传递', note: `space O(T+C²) = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} cells`, noteZh: `空间 O(T+C²) = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} 格`, tone: 'orange' },
         ] as card, i}
           {@const show = phase >= i}
           {@const px = phone ? 25 : 25 + i * 235}
@@ -350,11 +351,43 @@
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 640 : 485} text-anchor="middle" class="result">{N.GAE_BENCH_SERIAL_S.toFixed(6)} ÷ {N.GAE_BENCH_CHUNK_S.toFixed(6)} = {N.GAE_BENCH_SPEEDUP.toFixed(1)}× · GAE only</text>
-          <text x={W / 2} y={phone ? 705 : 525} text-anchor="middle" class="small strong">{t(phone ? 'same GAE result · measure training separately' : 'same GAE result · measure whole training separately', phone ? 'GAE 结果相同 · 完整训练另测' : 'GAE 结果相同 · 完整训练另行测量')}</text>
-          <text data-next-chapter-question="variable-length-gae" x={W / 2} y={phone ? 765 : 575} text-anchor="middle" class="small strong">{t(phone ? 'Next: how can uneven answers share GAE?' : 'Next: how can uneven answers share one GAE batch?', phone ? '下一章：不等长回答怎样合批 GAE？' : '下一章：不等长回答怎样共用一次 GAE 合批？')}</text>
+          <text data-next-chapter-mechanism="deltas_flat @ M" x={W / 2} y="520" text-anchor="middle" class="small">Ch. 20 Step 6 · deltas_flat @ M · {t('same local-matrix mechanism', '同一局部矩阵机制')}</text>
+          <text x={W / 2} y={phone ? 735 : 552} text-anchor="middle" class="small strong">{t(phone ? 'same GAE result · measure training separately' : 'same GAE result · measure whole training separately', phone ? 'GAE 结果相同 · 完整训练另测' : 'GAE 结果相同 · 完整训练另行测量')}</text>
+          <text data-next-chapter-question="variable-length-gae" x={W / 2} y={phone ? 790 : 585} text-anchor="middle" class="small strong">{t(phone ? 'Next: how can uneven answers share GAE?' : 'Next: how can uneven answers share one GAE batch?', phone ? '下一章：不等长回答怎样合批 GAE？' : '下一章：不等长回答怎样共用一次 GAE 合批？')}</text>
         </g>
+        {:else}
+          <text x="18" y="48" class="label">T/C = {N.GAE_BENCH_TOKENS.toLocaleString('en-US')}/{N.GAE_BENCH_CHUNK_SIZE} = {N.GAE_BENCH_CHUNKS}</text>
+          <text x="18" y="66" class="small">{t('O(...) = cost growth · 512 × C² = TC work', 'O(...) 表示成本增长 · 512 × 每块 C² = TC 工作')}</text>
+          <g opacity={phase >= 0 ? 1 : 0} class="reveal" data-cost-card="SERIAL">
+            <rect x="18" y="81" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="36" y="90" class="tiny">{t('SERIAL · 131,072 dependent steps · no T² matrix', '串行 · 131,072 次依赖计算 · 不用 T² 矩阵')}</text>
+          </g>
+          <g opacity={phase >= 1 ? 1 : 0} class="reveal" data-cost-card="FULL MATRIX">
+            <rect x="18" y="103" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--line)" />
+            <text x="36" y="112" class="tiny">{t('FULL MATRIX · 17,179,869,184 cells · T²', '完整矩阵 · 17,179,869,184 格 · T²')}</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal" data-cost-card="CHUNK-SCAN">
+            <rect x="18" y="121" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="36" y="130" class="tiny">{t('CHUNK-SCAN · time O(TC) · 511 carries', '分块扫描 · 时间 O(TC) · 511 次传递')}</text>
+            <text x="36" y="150" class="tiny">{t('space', '空间')} O(T+C²) = {N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} {t('cells', '格')}</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <text x="18" y="170" class="tiny">{t('serial', '串行')} · {N.GAE_BENCH_SERIAL_S.toFixed(6)} s</text>
+            <rect x="150" y="160" width="132" height="10" rx="4" fill="var(--bg)" stroke="var(--line)" />
+            <rect data-final-bar="serial" x="150" y="160" width={132 * N.GAE_BENCH_SERIAL_S / N.GAE_BENCH_SCALE_S} height="10" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="18" y="192" class="tiny">chunk 256 · {N.GAE_BENCH_CHUNK_S.toFixed(6)} s</text>
+            <rect x="150" y="182" width="132" height="10" rx="4" fill="var(--bg)" stroke="var(--line)" />
+            <rect data-final-bar="chunk" x="150" y="182" width={132 * N.GAE_BENCH_CHUNK_S / N.GAE_BENCH_SCALE_S} height="10" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <text x="150" y="214" text-anchor="middle" class="small strong">{t('same GAE result · measure training separately', 'GAE 结果相同 · 完整训练另测')}</text>
+            <text data-next-chapter-mechanism="deltas_flat @ M" x="150" y="236" text-anchor="middle" class="small">Ch. 20 Step 6 · deltas_flat @ M</text>
+            <text x="150" y="256" text-anchor="middle" class="small">{t('same local-matrix mechanism · new uneven example', '同一局部矩阵机制 · 改用不等长新例')}</text>
+            <text data-next-chapter-question="variable-length-gae" x="150" y="276" text-anchor="middle" class="small strong">{t('Next: how can uneven answers share GAE?', '下一章：不等长回答怎样合批 GAE？')}</text>
+          </g>
+        {/if}
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" class:footnote-large={step === 3}>{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" class:footnote-large={step === 3 || step === 5}>{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
@@ -370,7 +403,10 @@
   .equation { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
   .w-number { fill: var(--accent); }
   .l-number { fill: var(--gen); }
-  .footnote-large { font-size: 12px; }
+  @media (min-width: 601px) {
+    .footnote-large { font-size: 13px; }
+    .cost-step .tiny { font-size: 13px; }
+  }
   .bar { transition: width 800ms; }
   .reveal { transition: opacity 400ms; }
   @media (max-width: 600px) {
