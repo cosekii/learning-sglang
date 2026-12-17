@@ -1,5 +1,12 @@
 # 第 36 章评分卡
 
+## 2026-12-17 协调固定复审 · ML-212 Steps 2–4／ML-214 Step 5 scoped GO
+
+**固定 queued heads `61cc9b1331b2fce141a0e809a078ad79037c7254`、`d9bab9bae2f774d73d6820f190fba159ca522baa`、`fa29d1fdaccc62b042dfb6d3251f92033fa576e0`、`f552f493ed7b15052741fb49604aad976b7367af`；只审 Steps 2–5 及相邻接缝，不扩 Steps 1／6／7、后续提交或全章。** Steps 2–4 与 Step 5 各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO；ML-212／ML-214 关闭**。
+
+- 固定 build **138 页**；替换探针 **24 states、failures=[]**。全章聚合审计余下 **18** 条失败全部属于范围外 Step 7 中文 390 px `tone key mismatch`，不据此否定本范围，也不新增 finding。
+- 真实儿童冷读、实时动画 pacing 和真实训练／推理／模型／GPU 验证未运行。
+
 ## 2026-12-16 ML-211 Step 1 与 Step 1→2 接缝（待协调固定复审）
 
 - **范围**：只返工 Step 1 及它进入 Step 2 的接缝，不处理 ML-212～216，也不扩评 Steps 3–7。Ch.37 保持 `ready:false`，ML-211 留待协调复审。

@@ -1,5 +1,12 @@
 # 第 18 章评分卡 · Change a live session
 
+## 2026-12-17 协调固定复审 · Omni-181 Step 2 scoped GO
+
+**固定提交 `409199bfbff236b27488a39fc76133b5d1250ed3`；只审 Step 2 与 Step 1→2→3 接缝，不扩其他步、后续提交或全章。** Step 2 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO，Omni-181 关闭**。
+
+- 构造 profile 以 `ports.hot_settings={instructions,sampling}` 声明热更新能力；`supports_sampling_updates=true` 由声明产生，再写入 accepted record。运行中的回答 A 保持旧 sampling，新值经下一 prompt 进入回答 B；不把 negotiation 讲成任意实现的普遍保证。
+- 固定 build **138 页**；审计 **18 entries、130 stage states（含 reduced-motion）、16 deep states、failures=[]**。真实儿童冷读、实时动画 pacing 和真实模型／GPU／session 验证未运行。
+
 ## 2026-12-16 · Omni-181 作者返工：Step 2 的 hot 声明到能力链
 
 **作者材料，finding 保持开放，不转成协调 verdict。** general reviewer 首轮 **NO-GO（9/12、21/24）**，指出手机末相丢失下一 prompt 和 hot 缺少台上白话；二轮确认两项修复，只指出并行生成尚未完成的 transcript。重生成后，同一 reviewer 终审 **scoped GO**：Step 2 与 Step 1→2→3 接缝均为易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。

@@ -1,5 +1,18 @@
 # 第 8 章评分卡 · Your small dictionary（你的小词典）
 
+## 2026-12-17 协调固定复审 · Voxt-196／197／200
+
+**固定提交 `8bb7ce8eb24a5a6d43ac59b24f879c9e11f1bfc8`；只审 Voxt-196 Steps 1–2、Voxt-197 Step 3、Voxt-200 Steps 1／2／6–9 及相邻接缝，不扩 Steps 4／5／10／11、后续提交或全章。** Voxt-198／199／201／205 沿用此前 verdict，不重复关闭或计分。
+
+| 范围 | 易读分 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---:|---:|---|
+| Steps 1–3 已展示机制 | 12 | 24 | 0 / 0 | scoped GO；Voxt-196／197 保持开放，等待真实 offline-switch 与 dictionary-add 接口证据 |
+| Voxt-200 row-private 与 dictionary-wide notes 身份 | 12 | 24 | 0 / 0 | 该机制子项 scoped GO，Voxt-200 关闭 |
+| Steps 1／2／6–9 整步及相邻接缝 | 12 | 23 | 0 / 1 | scoped NO-GO；手机 controls 越出首屏 |
+
+- 中文 390 px controls 底边：Step 6 `1107.484375`、Step 7 `1201.5625`、Step 8 `1225.09375`、Step 9 `1178.046875`；Step 8 英文 430 px 最大底边 `1357.56`。Step 6 补入 **Voxt-230**，Steps 7–9 与英文 430 px 证据补入 **Voxt-231**，不另立重复 finding。
+- 固定 build **138 页**；替换探针 **42 states、8 failures**，全部是当前中文 390 px direct／previous 终相 controls 越出首屏。真实儿童冷读和真实 Voxt app／辅助技术验证未运行。
+
 
 ## 2026-12-16 作者修复材料 · Voxt-205（出处详情非模态面板＋可聚焦滚动区，恢复 Tab／Escape 断言）
 
