@@ -303,15 +303,15 @@ Source: <code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d5121
 
 ## Step 8 · Same 9 advantages, different chunk shapes
 
-**One sentence.** Direct $C=3$ and the wrapper's default $C=128$ return the same nine advantages while using different padding, row-chunk and carry counts.
+**One sentence.** Direct $C=3$ and the wrapper's default $C=128$ return the same nine advantages, which a new sketch then follows into actor loss, a gradient and a weight update.
 
 ### On the stage
 
 - Both panels start with the same four delta positions per row. The direct teaching call uses $C=3$; the wrapper uses its default $C=128$.
 - The direct panel appears first: each row pads from 4 to 6, splits into two chunks, and needs one carry. Across three rows, that is six chunk pads, six row-chunks and three carries.
 - The default panel then fills in: each row pads from 4 to 128 and stays in one chunk. Across three rows, that is 372 chunk pads, three row-chunks and zero consumed carries.
-- The final blue card reports nine matching advantages in both calls. It names the shared inputs and recurrence, not a timing result or a recommended chunk size.
-- This is a constructed shape comparison. The tiny $T=4$ example makes the two layouts visible; it does not measure which layout runs faster.
+- The final blue card reports nine matching advantages in both calls and names the shared inputs and recurrence. A new consumer sketch then follows one set of nine advantages into the same type of actor-loss input shown in Ch. 8 Step 4, then into a gradient and a weight update.
+- The sketch does not insert these constructed advantages into Ch. 8's existing records or run a training step. Matching GAE outputs alone do not make complete training results equal. The tiny $T=4$ shape comparison does not measure which layout runs faster or recommend a chunk size.
 
 ### Formula and symbols
 
@@ -341,6 +341,6 @@ With $C=128$, one chunk covers the whole padded row, so there is no inter-chunk 
 
 ### Next
 
-This closes the chapter. The direct $C=3$ call and the wrapper default illustrate shape changes; chapter 19 separately covers the source's reported GAE-only timings.
+This closes the chapter. The direct $C=3$ call and the wrapper default illustrate shape changes; chapter 19 separately covers the source's reported GAE-only timings. The actor-loss interface, gradient and weight update are a consumer schematic based on Ch. 8 Steps 4–5, not a training run or a claim that equal GAE outputs produce equal complete training results.
 
 Source: <code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code>, `slime/utils/ppo_utils.py:426` (default `chunk_size=128`) and lines 480–570 (padding, recurrence and output).

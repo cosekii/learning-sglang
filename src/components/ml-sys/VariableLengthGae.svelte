@@ -59,12 +59,12 @@
     foot: 'Reversed-time data view; each row uses one carry from chunk 0.', footZh: '反转时间的数据图；每行从 chunk 0 传入一个值。',
     mobileFoot: 'Reversed-time view · one carry per row.', mobileFootZh: '反转时间图 · 每行一次传递。',
   }, {
-    caption: `Direct C = ${N.GAE_BATCH.directC3.chunkSize} and default C = ${N.GAE_BATCH.wrapperDefault.chunkSize} return the same ${N.GAE_BATCH.realCells} advantages. Their padding and carry counts differ.`,
-    captionZh: `直接 C=${N.GAE_BATCH.directC3.chunkSize} 和默认 C=${N.GAE_BATCH.wrapperDefault.chunkSize} 得到相同的 ${N.GAE_BATCH.realCells} 个优势分。填充数和传递次数不同。`,
-    title: `Same ${N.GAE_BATCH.realCells} advantages, different chunk shapes`, titleZh: `优势分同为 ${N.GAE_BATCH.realCells} 个，chunk 形状不同`,
-    mobileTitle: `Same ${N.GAE_BATCH.realCells} · different chunk shapes`, mobileTitleZh: `同为 ${N.GAE_BATCH.realCells} 个 · chunk 形状不同`,
-    foot: 'Constructed shape comparison; no timing or chunk-size recommendation.', footZh: '构造形状对照；不计时，也不推荐 chunk size。',
-    mobileFoot: 'Shape comparison · no timing or size recommendation.', mobileFootZh: '形状对照 · 不计时，也不推荐 chunk 大小。',
+    caption: 'Different padding and carries return the same 9 advantages. Actor loss drives a gradient and weight update; training can still differ.',
+    captionZh: '填充和传递不同，仍返回 9 个相同优势分。随后算出梯度并更新权重；训练可以不同。',
+    title: 'Same 9 advantages, then actor loss', titleZh: '9 个优势分进入 actor loss',
+    mobileTitle: '9 advantages → actor loss', mobileTitleZh: '9 个优势分 → actor loss',
+    foot: 'Constructed shapes and consumer sketch; no timing or training run.', footZh: '构造形状和消费者示意；未计时或运行训练。',
+    mobileFoot: 'Constructed shapes and consumer sketch.', mobileFootZh: '构造形状和消费者示意。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -106,7 +106,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 1080, 920, 1220, 950, 1350, 1100, 880][step] : [500, 620, 630, 700, 820, 760, 520, 500][step]);
+  const H = $derived(phone ? [650, 1080, 920, 1220, 950, 1350, 1100, 310][step] : [500, 620, 630, 700, 820, 760, 520, 500][step]);
   const localRows = N.GAE_BATCH.rows.flatMap((row) => row.chunks.map((input, chunk) => ({
     id: `${row.id}·c${chunk}`,
     rowId: row.id,
@@ -585,38 +585,69 @@
         <text x={W / 2} y={H - 40} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t(`Next: what changes with the wrapper's default C = ${N.GAE_BATCH.wrapperDefault.chunkSize}?`, `下一步：wrapper 默认 C=${N.GAE_BATCH.wrapperDefault.chunkSize} 会改变什么？`)}</text>
       {/if}
       {#if step === 7}
-        <text x={W / 2} y="55" text-anchor="middle" class="label">T = {N.GAE_BATCH.T} {t(phone ? 'in both calls' : 'in both calls · same inputs and final advantages', '用于两次调用 · 输入和最终优势分相同')}</text>
-        {#each chunkComparisons as panel, i}
-          {@const reveal = i === 0 ? phase >= 1 : phase >= 2}
-          {@const x = phone ? 25 : 35 + i * 340}
-          {@const y = phone ? 95 + i * 325 : 85}
-          <rect {x} {y} width={phone ? 250 : 310} height="280" rx="12" fill="var(--panel)" stroke="var(--line)" />
-          <text x={x + 16} y={y + 27} class="tiny strong">{t(panel.title, panel.titleZh)}</text>
-          <text x={x + 16} y={y + 62} class="result">C = {panel.layout.chunkSize}</text>
-          <text x={x + 16} y={y + 94} class="mono">T = {N.GAE_BATCH.T}{reveal ? ` → T_pad = ${panel.layout.paddedT}` : ''}</text>
-          {#if reveal}
-            <g class="reveal" data-shape-panel={panel.id}>
-              <text x={x + 16} y={y + 128} class="mono">chunk pad = {panel.layout.padPerRow} / row</text>
-              <text x={x + 16} y={y + 156} class="mono">{N.GAE_BATCH.B} × {panel.layout.padPerRow} = {N.GAE_BATCH.B * panel.layout.padPerRow} total pads</text>
-              <text x={x + 16} y={y + 190} class="mono">{panel.layout.chunksPerRow} {panel.layout.chunksPerRow === 1 ? 'chunk' : 'chunks'} / row</text>
-              <text x={x + 16} y={y + 218} class="mono">{N.GAE_BATCH.B} × {panel.layout.chunksPerRow} = {panel.layout.rowChunks} row-chunks</text>
-              <text x={x + 16} y={y + 252} class="mono">{N.GAE_BATCH.B} × ({panel.layout.chunksPerRow} − 1) = {panel.layout.consumedCarries} carries</text>
+        <text x={W / 2} y={phone ? 48 : 55} text-anchor="middle" class="label">T = {N.GAE_BATCH.T} {t(phone ? 'in both calls' : 'in both calls · same inputs and final advantages', '用于两次调用 · 输入和最终优势分相同')}</text>
+        {#if phone}
+          {#each chunkComparisons as panel, i}
+            {@const reveal = i === 0 ? phase >= 1 : phase >= 2}
+            {@const x = 15 + i * 145}
+            <rect {x} y="60" width="125" height="95" rx="10" fill="var(--panel)" stroke="var(--line)" />
+            <text x={x + 62.5} y="76" text-anchor="middle" class="tiny strong">{t(i === 0 ? 'DIRECT' : 'DEFAULT', i === 0 ? '直接' : '默认')} · C={panel.layout.chunkSize}</text>
+            {#if reveal}
+              <g class="reveal" data-shape-panel={panel.id}>
+                <text x={x + 62.5} y="93" text-anchor="middle" class="tiny">T=4→{panel.layout.paddedT} · pad {panel.layout.padPerRow}/row</text>
+                <text x={x + 62.5} y="110" text-anchor="middle" class="tiny">{N.GAE_BATCH.B * panel.layout.padPerRow} pads · {panel.layout.chunksPerRow} {panel.layout.chunksPerRow === 1 ? 'chunk' : 'chunks'}/row</text>
+                <text x={x + 62.5} y="127" text-anchor="middle" class="tiny">{panel.layout.rowChunks} row-chunks</text>
+                <text x={x + 62.5} y="144" text-anchor="middle" class="tiny">{panel.layout.consumedCarries} carries</text>
+              </g>
+            {/if}
+          {/each}
+          {#if phase >= 3}
+            <g class="reveal" data-default-match="9">
+              <rect x="15" y="165" width="270" height="115" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="150" y="184" text-anchor="middle" class="small strong">C=3 vs C=128 → 9/9 {t('match', '一致')}</text>
+              <text x="150" y="201" text-anchor="middle" class="tiny">{t('same inputs + recurrence', '输入和递推相同')}</text>
+              {#if phase >= 4}
+                <g class="reveal" data-actor-loss-consumer="9">
+                  <text x="150" y="218" text-anchor="middle" class="tiny strong">{t('9 advantages → actor loss · Ch. 8 Step 4', '9 个优势分 → actor loss · Ch. 8 Step 4')}</text>
+                  <text x="150" y="235" text-anchor="middle" class="tiny strong">{t('same type → gradient → weight update', '同类型接口 → gradient → 权重更新')}</text>
+                  <text x="150" y="252" text-anchor="middle" class="tiny">{t('new sketch · no Ch. 8 records', '新增示意 · 不写入 Ch. 8 记录')}</text>
+                  <text x="150" y="269" text-anchor="middle" class="tiny">{t('same GAE ≠ same training', 'GAE 相同不等于训练相同')}</text>
+                </g>
+              {/if}
             </g>
           {/if}
-        {/each}
-        {#if phase >= 3}
-          <g class="reveal" data-default-match="9">
-            <rect x={phone ? 25 : 110} y={phone ? 735 : 405} width={phone ? 250 : 500} height={phone ? 90 : 60} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            {#if !phone}
-              <text x={W / 2} y="431" text-anchor="middle" class="result">C = {N.GAE_BATCH.directC3.chunkSize} {t('and', '和')} C = {N.GAE_BATCH.wrapperDefault.chunkSize} → {N.GAE_BATCH.realCells} / {N.GAE_BATCH.realCells} {t('matching advantages', '个优势分一致')}</text>
-            {:else}
-              <text x={W / 2} y="760" text-anchor="middle" class="result">C = {N.GAE_BATCH.directC3.chunkSize} vs C = {N.GAE_BATCH.wrapperDefault.chunkSize}</text>
-              <text x={W / 2} y="786" text-anchor="middle" class="small strong">{N.GAE_BATCH.realCells} / {N.GAE_BATCH.realCells} {t('matching advantages', '个优势分一致')}</text>
+        {:else}
+          {#each chunkComparisons as panel, i}
+            {@const reveal = i === 0 ? phase >= 1 : phase >= 2}
+            {@const x = 35 + i * 340}
+            <rect {x} y="85" width="310" height="260" rx="12" fill="var(--panel)" stroke="var(--line)" />
+            <text x={x + 16} y="112" class="tiny strong">{t(panel.title, panel.titleZh)}</text>
+            <text x={x + 16} y="147" class="result">C = {panel.layout.chunkSize}</text>
+            <text x={x + 16} y="179" class="mono">T = {N.GAE_BATCH.T}{reveal ? ` → T_pad = ${panel.layout.paddedT}` : ''}</text>
+            {#if reveal}
+              <g class="reveal" data-shape-panel={panel.id}>
+                <text x={x + 16} y="213" class="mono">chunk pad = {panel.layout.padPerRow} / row</text>
+                <text x={x + 16} y="241" class="mono">{N.GAE_BATCH.B} × {panel.layout.padPerRow} = {N.GAE_BATCH.B * panel.layout.padPerRow} total pads</text>
+                <text x={x + 16} y="275" class="mono">{panel.layout.chunksPerRow} {panel.layout.chunksPerRow === 1 ? 'chunk' : 'chunks'} / row</text>
+                <text x={x + 16} y="303" class="mono">{N.GAE_BATCH.B} × {panel.layout.chunksPerRow} = {panel.layout.rowChunks} row-chunks</text>
+                <text x={x + 16} y="337" class="mono">{N.GAE_BATCH.B} × ({panel.layout.chunksPerRow} − 1) = {panel.layout.consumedCarries} carries</text>
+              </g>
             {/if}
-            {#if phase >= 4}
-              <text x={W / 2} y={phone ? 812 : 454} text-anchor="middle" class="tiny">{t(phone ? 'same recurrence · different shapes' : 'same inputs · same recurrence · different padding and carries', '输入和递推相同 · 形状不同')}</text>
-            {/if}
-          </g>
+          {/each}
+          {#if phase >= 3}
+            <g class="reveal" data-default-match="9">
+              <rect x="110" y="355" width="500" height="125" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="360" y="378" text-anchor="middle" class="result">C = {N.GAE_BATCH.directC3.chunkSize} {t('and', '和')} C = {N.GAE_BATCH.wrapperDefault.chunkSize} → {N.GAE_BATCH.realCells} / {N.GAE_BATCH.realCells} {t('matching advantages', '个优势分一致')}</text>
+              <text x="360" y="400" text-anchor="middle" class="tiny">{t('same inputs + recurrence · different padding and carries', '输入和递推相同 · 填充和传递不同')}</text>
+              {#if phase >= 4}
+                <g class="reveal" data-actor-loss-consumer="9">
+                  <text x="360" y="425" text-anchor="middle" class="small strong">{t('9 advantages → actor loss input · Ch. 8 Step 4 type', '9 个优势分 → actor loss 输入 · Ch. 8 Step 4 同类型接口')}</text>
+                  <text x="360" y="448" text-anchor="middle" class="small strong">→ gradient → {t('weight update', '权重更新')}</text>
+                  <text x="360" y="472" text-anchor="middle" class="tiny">{t('NEW CONSUMER SKETCH · no Ch. 8 records · same GAE ≠ same training', '新增消费者示意 · 不写入 Ch. 8 记录 · GAE 相同不等于训练相同')}</text>
+                </g>
+              {/if}
+            </g>
+          {/if}
         {/if}
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

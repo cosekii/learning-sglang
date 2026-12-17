@@ -1,3 +1,24 @@
+## lane k2 · 2026-12-17 · ML-240（Ch.20）：9 个优势分进入 actor loss、梯度和权重更新
+
+- **起点与范围**：Ch.19 提交因 origin 新增提交而 rebase，最终以 `245b1a79c6` 推到 origin。当前工作树只含 Ch.20 修改。本提交只改 Step 8 及 Ch.19→20 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。
+- **消费者链**：两种调用仍返回相同的 9 个优势分，末相继续连接 `9 advantages → Ch. 8 Step 4 同类型 actor loss 输入 → gradient → weight update`。新增示意不写入 Ch. 8 的既有记录，GAE 相同不等于完整训练相同。形状对照的 `T_pad`、pad、row-chunk 和 carries 全部保留。
+- **手机与动画**：手机压缩为两个形状面板和一张消费者卡，没有删掉任何形状字段或消费者环节。普通相位依次出现直接形状、默认形状、9/9 匹配和消费者链；reduced-motion 保留完整链。手机 controls 最大底边 **842.796875 < 844**。
+- **独立 reviewer**：general reviewer 对 Step 8 和接缝给 **scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml240-audit/step8.json` 为 **16 entries／72 stage states、8 deep states、`failures=[]`**。覆盖英中桌面、英中 360／390／430 px、direct／previous／reduced 和双语抽屉；逐相核对形状、9/9、actor loss、梯度、权重更新、记录隔离和训练边界。最低可见字 **11.2981 CSS px**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `03b96c9361437140b970fc3c432a0215b3bd4dbf6b7eb2da1a733398080d8ad6`、8 steps、0 flags；Step 8 readability **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Step 8 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **来源与边界**：沿用 pinned wrapper 默认 `chunk_size=128` 和形状计算；新增消费者只回指 Ch. 8 Steps 4–5 的接口，不宣称运行训练。代表图 `.bot/out/ml240-audit/step8-zh-390-direct-final.png`；当前模型和 reviewer 均不能读取 PNG，未目检。真实儿童冷读、真实训练／GPU、GAE 测试、辅助技术和全站回归未运行。检查使用本树 **4324** dev server，轮末关闭。
+- **修复与剩余**：ML-240 的两章作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。下一单元先重读 direction／review，候选 **ML-241**，不重做 ML-233～240。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.20 Step 8 | 两种 chunk 形状都给出同样的 9 个优势分，actor loss 再用它们算梯度、更新权重；这不代表整个训练结果相同。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML-240，Ch.19 的 8/8 与 Ch.20 的 9/9 优势分都接入同类型 actor loss 消费者；Ch.20 继续到梯度和权重更新。
+两提交均标清新增示意、Ch. 8 记录隔离和完整训练边界；reviewer 对两步与接缝均给 scoped GO：12/12、24/24、0＋0 洞。
+build 139 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与两组 16 entries 审计全过。
+截图 `.bot/out/ml240-audit/step8-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实训练／GPU 未运行。
+本地页 `http://localhost:4324/learning-sglang/ml-sys/ch/20-variable-length-gae/?step=8`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-17 · ML-240（Ch.19）：8 个优势分的 actor loss 消费者
 
 - **起点与范围**：HEAD＝`7faf44903b`，工作树干净。ML-231、ML-233～239 已推送且留审，按 direction 接最老合格新项 **ML-240**。本提交只改 Ch.19 Step 6 及 Ch.19→20 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 ML-238 已覆盖机制、其他步、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
