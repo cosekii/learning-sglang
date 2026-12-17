@@ -18,6 +18,20 @@ general reviewer 终审 scoped GO，Step 6 与 Step 5→6 接缝为 12/12、24/2
 截图 `.bot/out/reviewer-ml224/s6-zh-390-p2.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
 本地页 `http://localhost:4325/learning-sglang/ml-sys/ch/37-off-policy-loss/?step=6`（server 轮末关闭）。
 
+## lane k1 · 2026-12-16 · Omni-58：Ch.14 Step 7 的协议字段与响应时点
+
+- **起点与范围**：HEAD＝`edfef8b5ca`，工作树干净。direction／review 没有可接的 queued k1 单元，开放 P1 均已有待审材料；Ch.24 已完成且没有 Ch.25，因此按最老合格 P2 取 **Omni-58**，不返工 Omni-160／161。只改 Ch.14 Step 7、双语 deep／MDX、定向审计、生成 transcript、评分卡和本报告，不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。本轮只处理一个 P2，下一候选为 Omni-74。
+- **协议归属与顺序**：HTTP SSE 与 Speech WebSocket 拆卡，`partial_audio=true` 和 `action=discard` 标为仅 SSE。六相依次展示 HTTP 503、SSE error、仅 SSE 字段、WebSocket error、`audio.done(error=true)` 和 raw 提前结束。首段边界统一为 `request accepted → first audio ready → HTTP response starts`，并补 `openai_api.py:2271-2336`。admission 拒绝和交付上限淘汰共用 `The request queue is full.`，不能只凭这句话分辨哪个队列。
+- **手机与审计**：手机使用同一顺序的 292-unit 紧凑舞台。`.bot/out/omni172-delivery-chain/report-omni58-final.json` 为 **18 stage entries、98 states＋8 deep states、failures=[]**，覆盖英中三宽、direct／previous／reduced 和双语抽屉；最低桌面／手机字 **10.890967／10.760381 CSS px**，controls 最大底边 **843.203125 < 844**。opacity 使用 `getComputedStyle`。
+- **独立 reviewer**：首轮 **NO-GO（12/12、21/24、1 内容洞）**，指出响应边界、中文量词、opacity 探针和报告元数据问题。全部修正后，general reviewer 跟进终审 **scoped GO**：Step 7 与 Step 6→7→8 接缝 **12/12、24/24、0 内容洞、0 最终显示洞**。R1：「HTTP 响应还没开始时，读者收到 503；声音已经发出后，SSE 让读者丢掉它，raw 提前结束，WebSocket 先发 error 再发完成消息。」真实儿童冷读未运行。
+- **硬门**：build **139 页**；Ch.14 transcript 连跑同 SHA-256 `a6be80d4306c550fbe20219508a5ac0d7782cdd1a89a298cc0877db84afeb117`、8 steps、0 flags；Step 7 readability、deep-check、英文全章 mobile、中文 Step 7 mobile、zh-check 和 `git diff --check` 全过。代表图 `.bot/out/omni172-delivery-chain/omni58-final-s7-zh-390-direct-p5.png`，当前模型和 reviewer 未读取 PNG；真实 SSE／WebSocket／raw 连接、模型、GPU、辅助技术和全站回归未运行。检查使用本树 **4969** dev server，轮末关闭。Omni-58 保持开放，新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-58 作者返工，Ch.14 Step 7 拆清 HTTP SSE、Speech WebSocket 和 raw 的字段及响应时点。
+general reviewer 跟进终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+最终审计 18 entries／98 states＋8 deep 全过；build 139、transcript 双跑同 SHA、readability／deep／zh-check／mobile 全过。
+截图 `.bot/out/omni172-delivery-chain/omni58-final-s7-zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实连接／GPU 未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/14-slow-reader-backpressure/?step=7`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-160 跟进：前景色、图例对象与 Fast KV 相位
 
 - **范围**：按主人指出的三项缺陷返工 `4cc9d901` 的 Ch.11 Step 5 手机布局，不改 Omni-161、其他步、其他章、其他书或 `.bot/memory/`。首轮 geometry-only scoped GO 已撤回，finding 保持开放。

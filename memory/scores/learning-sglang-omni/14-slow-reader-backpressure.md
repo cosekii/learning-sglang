@@ -1,5 +1,20 @@
 # 第 14 章评分卡 · When the client reads too slowly
 
+## Omni-58 作者返工（2026-12-16）
+
+本单元只改 Step 7 的协议归属、响应时点和手机布局，以及相邻接缝。`partial_audio=true` 和 `action=discard` 现在只出现在 HTTP SSE 卡；Speech WebSocket 单独演 `error → audio.done(error=true)`，不共享 SSE 字段。首段 HTTP 503、SSE error、raw 提前结束和 WebSocket 完成消息按 `request accepted → first audio ready → HTTP response starts` 排清。舞台、双语 deep 和 MDX 也说明 admission 拒绝与交付上限淘汰共用 `The request queue is full.`，不能只凭这句话分辨哪个队列。
+
+**general reviewer 首轮 NO-GO（12/12、21/24、1 内容洞），指出响应边界、中文量词、opacity 探针和报告元数据问题；全部修正后，跟进终审 scoped GO：Step 7 与 Step 6→7→8 接缝易读 12/12、原十二项 24/24、0 内容洞、0 个已观察最终显示洞（DOM／几何）。** 这是作者材料，不是协调 verdict；Omni-58 保持开放。
+
+| 步／接缝 | R1 小学生复述 | 易读 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---|---:|---:|---:|
+| 7（含 Step 6→7→8 接缝） | HTTP 响应还没开始时，读者收到 503；声音已经发出后，SSE 让读者丢掉它，raw 提前结束，WebSocket 先发 error 再发完成消息。 | 12 | 24 | 0 / 0 |
+
+- 六相依次展示 HTTP 503、SSE error、仅 SSE 字段、WebSocket error、`audio.done(error=true)` 和 raw 提前结束。手机使用同一顺序的 292-unit 紧凑舞台，direct／previous／reduced 都保留完整协议归属。
+- 最终 `.bot/out/omni172-delivery-chain/report-omni58-final.json` 的元数据为 `finding: Omni-58`，内容是 **18 stage entries、98 states（含 direct／previous／reduced）＋8 deep states、failures=[]**。最低桌面／手机字 **10.890967／10.760381 CSS px**，手机 controls 最大底边 **843.203125 < 844**。opacity 使用 `getComputedStyle` 逐相核验。
+- 硬门：build **139 页**；Ch.14 transcript 连跑同 SHA-256 `a6be80d4306c550fbe20219508a5ac0d7782cdd1a89a298cc0877db84afeb117`、8 steps、0 flags；Step 7 readability **0 mechanical problems**；deep-check 8 steps；英文全章 mobile、中文 Step 7 mobile、zh-check 和 `git diff --check` 全过。
+- 代表图 `.bot/out/omni172-delivery-chain/omni58-final-s7-zh-390-direct-p5.png`。当前模型和 reviewer 均未读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实 SSE／WebSocket／raw 连接、模型、GPU、辅助技术和全站回归未运行。
+
 日期：2026-11-27。
 
 ## 协调基线与本轮边界

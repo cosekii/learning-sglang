@@ -287,31 +287,32 @@ The reader now has a failed stream. The next step shows how each connection type
 
 ## Step 7 · Failure output before and after the response starts
 
-> **In one line:** HTTP SSE and raw audio return JSON 503 before first audio; after partial audio, SSE marks its error `partial_audio=true, action=discard`, while a raw response stream ends early.
+> **In one line:** HTTP SSE and raw audio return JSON 503 before the HTTP response starts; after partial audio, SSE marks its error `partial_audio=true, action=discard`, while a raw response stream ends early.
 
 ### On the stage
 
-- The top line scopes the pre-audio HTTP path to SSE and raw audio. Both return a JSON HTTP 503 before the first audio frame.
-- An event envelope is a named message wrapped around data. After SSE starts, the left connection sends an `error` beside audio and reports `The request queue is full.` Speech WebSocket also uses an error event and its own completion handling.
-- The next reveal adds `partial_audio=true` and `action=discard` below that same SSE error. The first field says audio already went out; the second tells this reader to discard the incomplete audio.
-- The right panel carries only raw audio samples after its response starts. With no general error envelope, the response stream ends early.
-- Orange marks failure output. Both panels show the same shared-cap failure, not two experiments.
+- The top line follows `request accepted → first audio ready → HTTP response starts`. Before that response starts, HTTP SSE and raw audio both return a JSON HTTP 503.
+- An event envelope is a named message wrapped around data. After the HTTP SSE response starts, its panel sends an `error` beside audio and reports `The request queue is full.`
+- The next phase marks the following two fields **SSE only**: `partial_audio=true` says audio already went out, and `action=discard` tells this reader to discard the incomplete audio.
+- The separate Speech WebSocket card does not use HTTP response timing. It sends the same error event, then `audio.done = completion · error=true`. Its payload has no `partial_audio` or `action` fields. Those fields belong to the SSE panel only.
+- The raw panel carries only audio samples after its response starts. With no general error envelope, the response stream ends early. Orange marks failure output in every panel.
+- `The request queue is full.` alone cannot identify the queue. Admission rejection and delivery-cap eviction share that message, so the reader needs the request and response timeline as well as the text.
 
 ### The exits
 
 | Connection and timing | How the reader sees the failure |
 |---|---|
-| HTTP SSE, before first audio | JSON HTTP 503 |
-| Raw HTTP audio, before first audio | JSON HTTP 503 |
-| Speech SSE, after the response starts | `error` event; after audio, `partial_audio=true` and `action=discard` |
-| Speech WebSocket | `error` event and its own completion handling |
+| HTTP SSE, before the HTTP response starts | JSON HTTP 503 |
+| Raw HTTP audio, before the HTTP response starts | JSON HTTP 503 |
+| HTTP SSE, after the response starts | `error` event; after audio, SSE-only `partial_audio=true` and `action=discard` |
+| Speech WebSocket | `error` event, then `audio.done` with `error=true`; no SSE-only fields |
 | Raw HTTP audio, after the response starts | Response stream ends early; no general error envelope |
 
-The WebSocket completion path is deliberately not expanded. Realtime-session output budgets and close codes use a separate protocol and sit outside this step. This cap does not refuse new requests at admission.
+The WebSocket close-code and realtime-session output-budget paths are deliberately not expanded. This cap does not refuse new requests at admission.
 
 ### Boundary and sources
 
-The pre-audio JSON 503 paths are in `sglang_omni/serve/openai_api.py:2202-2260,1945-1967` and `sglang_omni/serve/speech_errors.py:126-138`. The SSE error frame and partial-audio markers are in `sglang_omni/serve/speech_streaming.py:202-228`. The protocol exits and admission boundary are also documented in `docs/cookbook/qwen3_tts/tuning.md:24-28`.
+The pre-response JSON 503 paths are in `sglang_omni/serve/openai_api.py:2202-2260,1945-1967`. The response body yields the first audio bytes and returns the streaming response in `sglang_omni/serve/openai_api.py:2271-2336`; shared error mapping is in `sglang_omni/serve/speech_errors.py:126-138`. The SSE error frame and partial-audio markers are in `sglang_omni/serve/speech_streaming.py:202-228`. The WebSocket error payload has only its own fields in `sglang_omni/serve/speech_errors.py:78-93`; the generation failure and `audio.done` sequence is in `sglang_omni/serve/speech_ws.py:339-364`. The protocol exits, shared queue-full message and admission boundary are also documented in `docs/cookbook/qwen3_tts/tuning.md:22-28`.
 
 ### Next
 

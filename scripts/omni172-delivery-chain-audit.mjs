@@ -7,7 +7,7 @@ const QUICK = process.env.QUICK === '1';
 const NEGATIVE = process.env.NEGATIVE === '1';
 const STEPS = (process.env.STEPS || '1,3,5').split(',').map(Number);
 const FINDING = process.env.FINDING || 'Omni-172';
-const FINAL_PHASE = { 1: 3, 2: 3, 3: 3, 5: 3, 6: 4, 8: 7 };
+const FINAL_PHASE = { 1: 3, 2: 3, 3: 3, 5: 3, 6: 4, 7: 5, 8: 7 };
 const OUT = process.env.AUDIT_OUT || new URL('../.bot/out/omni172-delivery-chain/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -66,6 +66,10 @@ const stateExpression = `(() => {
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const caption = document.querySelector('.caption');
   const captionRect = caption?.getBoundingClientRect();
+  const opacityOf = (selector) => {
+    const el = svg.querySelector(selector);
+    return el ? Number(getComputedStyle(el).opacity) : -1;
+  };
   return {
     phase: +fig.dataset.animationPhase,
     finalPhase: +fig.dataset.animationFinalPhase,
@@ -98,6 +102,11 @@ const stateExpression = `(() => {
       failed: el.dataset.failed === 'true',
       reported: el.dataset.reported === 'true',
     })),
+    sseErrorOpacity: opacityOf('[data-sse-error]'),
+    sseFieldsOpacity: opacityOf('[data-sse-fields]'),
+    rawEndOpacity: opacityOf('[data-raw-end]'),
+    wsError: svg.querySelector('[data-ws-error]')?.getAttribute('data-ws-error') || 'missing',
+    wsDoneOpacity: opacityOf('[data-ws-done]'),
   };
 })()`;
 new Function(stateExpression);
@@ -105,6 +114,20 @@ new Function(stateExpression);
 function requiredContent(step, lang, width) {
   const phone = width < 600;
   const common = ['Coordinator.stream(): queue.get()', 'HTTP', 'socket'];
+  if (step === 7) {
+    if (lang === 'zh') return [
+      phone ? '接受 → 首音 → HTTP 开始 · 之前 JSON 503' : '接受请求 → 首音就绪 → HTTP 响应开始 · 开始前：JSON 503',
+      'HTTP SSE · 响应已开始', '仅 SSE', 'partial_audio=true', 'action=discard',
+      '语音 WebSocket · 无 partial_audio/action', 'audio.done = 完成消息 · error=true',
+      'raw 响应已开始', '响应流提前结束',
+    ];
+    return [
+      phone ? 'accepted → first audio → HTTP starts · JSON 503 before' : 'request accepted → first audio ready → HTTP response starts · before start: JSON 503',
+      'HTTP SSE · RESPONSE STARTED', 'SSE ONLY', 'partial_audio=true', 'action=discard',
+      'SPEECH WEBSOCKET · no partial_audio/action', 'audio.done = completion · error=true',
+      'RAW AUDIO · RESPONSE STARTED', 'RESPONSE STREAM ENDS EARLY',
+    ];
+  }
   if (step === 2) return [
     '96,000 B/s = 24,000 samples/s × 4 B/sample',
     'audio_waveform: 6 B', 'text: 100', 'nested.audio_waveform: 6 B', 'other_binary: 10 B',
@@ -258,6 +281,22 @@ function checkPhase(step, scope, state) {
     if (state.phase === 2 && !state.visibleText.includes('abort(req-1)')) fail(scope, 'running abort does not name req-1');
     if (state.phase === 4 && !state.visibleText.includes(langIsZh(state.visibleText) ? '没有未完成的 req-1 工作可停止' : 'No unfinished req-1 work to stop')) fail(scope, 'finished branch does not explain why no abort is needed');
   }
+  if (step === 7) {
+    const expected = {
+      sseErrorOpacity: state.phase >= 1 ? 1 : 0.08,
+      sseFieldsOpacity: state.phase >= 2 ? 1 : 0.08,
+      rawEndOpacity: state.phase >= 5 ? 1 : 0.08,
+      wsDoneOpacity: state.phase >= 4 ? 1 : 0,
+    };
+    for (const [key, value] of Object.entries(expected)) {
+      if (Math.abs(state[key] - value) > 0.02) fail(scope, `phase ${state.phase} ${key}=${state[key]}, expected ${value}`);
+    }
+    const expectedWsError = state.phase >= 3 ? 'sent' : 'waiting';
+    if (state.wsError !== expectedWsError) fail(scope, `phase ${state.phase} WebSocket error=${state.wsError}, expected ${expectedWsError}`);
+    if (state.visibleText.includes('SSE + SPEECH WEBSOCKET')) fail(scope, 'protocols still share one title');
+    if (state.phase >= 2 && !state.visibleText.includes(langIsZh(state.visibleText) ? '仅 SSE' : 'SSE ONLY')) fail(scope, 'SSE-only marker missing');
+    if (state.phase >= 4 && !state.visibleText.includes('audio.done')) fail(scope, 'WebSocket completion missing');
+  }
   if (step === 8) {
     const zh = langIsZh(state.visibleText);
     if (state.recordCount !== 1) fail(scope, `expected one rendered req-1 record, got ${state.recordCount}`);
@@ -343,7 +382,7 @@ async function stageEntry(step, { lang, width, height, entry, reduced = false })
     })()`);
     const seen = new Set();
     const started = Date.now();
-    while (Date.now() - started < (step === 8 ? 22000 : 10000)) {
+    while (Date.now() - started < (step === 8 ? 22000 : step === 7 ? 14000 : 10000)) {
       let state = await page.evaluate(stateExpression);
       if (!state) throw new Error('missing figure');
       if (!seen.has(state.phase)) {
@@ -424,7 +463,9 @@ async function deepEntry(step, lang, width, height) {
     if (!record.heading?.includes(lang === 'zh' ? `第 ${step} 步` : `Step ${step}`)) fail(scope, `wrong drawer ${record.heading}`);
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'drawer overflow');
     if (record.rawMath) fail(scope, 'raw math');
-    const requiredDeep = step === 6
+    const requiredDeep = step === 7
+      ? ['partial_audio=true', 'action=discard', 'audio.done', 'error=true', 'speech_errors.py:78-93', 'speech_ws.py:339-364', lang === 'zh' ? '仅 SSE' : 'SSE only', lang === 'zh' ? '不能分辨' : 'cannot identify']
+      : step === 6
       ? ['AbortMessage', 'req-1', 'req-stalled', '8 B', '1738-1762', lang === 'zh' ? '构造复合算例' : 'constructed composite', lang === 'zh' ? '所有 stage' : 'every stage', lang === 'zh' ? '未完成 stage' : 'unfinished stages', lang === 'zh' ? '排队声音' : 'queued audio', lang === 'zh' ? '读者' : 'reader', '940-967', '1098-1144']
       : step === 8
       ? ['requests', 'partial_results', 'delivered', 'stream_queues', lang === 'zh' ? 'transport 不可用' : 'transport unavailable', '497-553', '628-708', '1006', lang === 'zh' ? '结果等待记录' : 'result-wait record', lang === 'zh' ? '输出队列映射' : 'output queue map', lang === 'zh' ? '第 3 章第 3 步介绍了 requests 和 completion_futures' : 'Ch. 3 Step 3 introduced requests and completion_futures', lang === 'zh' ? '没有后台释放' : 'no background release', lang === 'zh' ? '只处理这个请求' : 'this request only', lang === 'zh' ? '仍持有的每个请求失败' : 'every request it still owns', lang === 'zh' ? 'stop 清空 requests + partial_results' : 'stop clears requests + partial_results']

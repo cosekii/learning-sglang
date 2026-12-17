@@ -287,31 +287,32 @@ $$
 
 ## 第 7 步 · 响应开始前后，失败输出不同
 
-> **一句话：** 首个声音前，HTTP SSE 和 raw audio 返回 JSON 503；发出部分声音后，SSE 的 error 标记 `partial_audio=true, action=discard`，raw 响应流只能提前结束。
+> **一句话：** HTTP 响应开始前，HTTP SSE 和 raw audio 返回 JSON 503；发出部分声音后，SSE 的 error 标记 `partial_audio=true, action=discard`，raw 响应流只能提前结束。
 
 ### 图上是什么
 
-- 顶行把首音前的 HTTP 路径限定为 SSE 和 raw audio。两者都在首个声音之前返回 JSON HTTP 503。
-- 事件外壳是包住数据、带有名字的消息。SSE 开始后，左图在声音之外发送 `error`，报告 `The request queue is full.`。语音 WebSocket 也使用 error 事件和自己的完成处理。
-- 下一相在同一个 SSE error 下补出 `partial_audio=true` 和 `action=discard`。第一个字段说明声音已经发出；第二个字段让这位读者丢掉不完整声音。
-- 右图的 raw 响应已经开始，只有声音样本。没有通用错误外壳，响应流只能提前结束。
-- 橙色只表示失败输出。两幅图都是同一个共享上限失败，不是两次实验。
+- 顶行按 `接受请求 → 首音就绪 → HTTP 响应开始` 排列。HTTP 响应开始之前，HTTP SSE 和 raw audio 都返回 JSON HTTP 503。
+- 事件外壳是包住数据、带有名字的消息。HTTP SSE 响应开始后，左图在声音之外发送 `error`，报告 `The request queue is full.`。
+- 下一相把下面两个字段标成**仅 SSE**：`partial_audio=true` 表示声音已经发出，`action=discard` 让这位读者丢掉不完整声音。
+- 独立的语音 WebSocket 卡不走 HTTP 响应时点。它先发送同一个 error 事件，再发送 `audio.done = 完成消息 · error=true`。它的 payload 没有 `partial_audio` 或 `action` 字段，这两个字段只属于 SSE。
+- raw 图在响应开始后只有声音样本。没有通用错误外壳，响应流只能提前结束。各图的橙色都表示失败输出。
+- 只看 `The request queue is full.` 不能分辨是哪个队列满了。admission 拒绝和交付上限淘汰共用这句话，所以还要读请求与响应的时间线。
 
 ### 出口
 
 | 连接和时刻 | 读者看到的失败方式 |
 |---|---|
-| HTTP SSE，首个声音前 | JSON HTTP 503 |
-| raw HTTP audio，首个声音前 | JSON HTTP 503 |
-| 语音 SSE，响应开始后 | `error` 事件；发出声音后带 `partial_audio=true` 和 `action=discard` |
-| 语音 WebSocket | `error` 事件和自己的完成处理 |
+| HTTP SSE，HTTP 响应开始前 | JSON HTTP 503 |
+| raw HTTP audio，HTTP 响应开始前 | JSON HTTP 503 |
+| HTTP SSE，响应开始后 | `error` 事件；发出声音后带仅 SSE 的 `partial_audio=true` 和 `action=discard` |
+| 语音 WebSocket | 先发 `error` 事件，再发 `error=true` 的 `audio.done`；没有仅 SSE 的字段 |
 | raw HTTP audio，响应开始后 | 响应流提前结束，没有通用错误外壳 |
 
-WebSocket 的完成路径不在本步展开。实时 session 的输出预算和 close code 是另一套协议，不在本步范围内。这个上限不在 admission 拒绝新请求。
+WebSocket 的 close code 和实时 session 输出预算不在本步展开。这个上限不在 admission 拒绝新请求。
 
 ### 边界与出处
 
-首音前的 JSON 503 路径见 `sglang_omni/serve/openai_api.py:2202-2260,1945-1967` 和 `sglang_omni/serve/speech_errors.py:126-138`。SSE 错误帧及部分声音标记见 `sglang_omni/serve/speech_streaming.py:202-228`。协议出口和 admission 边界也见 `docs/cookbook/qwen3_tts/tuning.md:24-28`。
+响应开始前的 JSON 503 路径见 `sglang_omni/serve/openai_api.py:2202-2260,1945-1967`。响应体先产出首段声音字节，再返回流式响应，见 `sglang_omni/serve/openai_api.py:2271-2336`；共享错误映射见 `sglang_omni/serve/speech_errors.py:126-138`。SSE 错误帧及部分声音标记见 `sglang_omni/serve/speech_streaming.py:202-228`。WebSocket error payload 只有自己的字段，见 `sglang_omni/serve/speech_errors.py:78-93`；生成失败到 `audio.done` 的顺序见 `sglang_omni/serve/speech_ws.py:339-364`。协议出口、共享 queue-full 消息和 admission 边界也见 `docs/cookbook/qwen3_tts/tuning.md:22-28`。
 
 ### 接下来
 
