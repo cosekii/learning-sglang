@@ -1,3 +1,16 @@
+## lane k1 · 2026-12-16 · Omni-160 跟进：前景色、图例对象与 Fast KV 相位
+
+- **范围**：按主人指出的三项缺陷返工 `4cc9d901` 的 Ch.11 Step 5 手机布局，不改 Omni-161、其他步、其他章、其他书或 `.bot/memory/`。首轮 geometry-only scoped GO 已撤回，finding 保持开放。
+- **三项修复**：RADIX 主文从灰色 `.tag` 改为本地 10px、普通前景色的 `radix-text`；codes 卡恢复蓝色、Slow KV 卡恢复橙色，图例补回 `orange／橙 Slow KV`；Fast KV 在相位 0–1 为 old=1／fresh=0.08，相位 2–7 为 old=0.25／fresh=1，direct／previous／reduced 保持一致。
+- **审计与评分**：加强 `.bot/out/omni160-161-phone-audit.mjs` 检查计算前景色、图例对象计算描边、逐相 old／fresh opacity 和完整图例文字。它先复现三项缺陷，修后 `.bot/out/omni160-after/report.json` 为 **8 entries、22 states、failures=[]**，controls 最大底边 **843.390625 < 844**，最低字 **10.7604166667 CSS px**。general reviewer 跟进终审 scoped GO：12/12、24/24、0＋0 洞。
+- **硬门**：build **139 页**；Ch.11 transcript 连跑同 SHA-256 `c1d2109d848e9fc51e612cff48004ecccfce350090e9225945e6e52be4175708`、10 steps、0 flags；Step 5 readability、deep-check、英文全章 mobile、中文 Step 5 mobile、zh-check 和 `git diff --check` 全过。代表图 `.bot/out/omni160-after/s5-zh-390-direct-final.png`，当前模型和 reviewer 未读取 PNG；真实儿童冷读、实时 pacing 和真实模型／GPU 未运行。检查使用本树 4969 dev server，轮末关闭。
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-160 首轮手机改写的灰色主文、无对象图例和静态 Fast KV，保留原有几何结果。
+general reviewer 跟进终审 scoped GO：12/12、24/24、0＋0 洞；Omni-160 保持开放，新增／关闭协调 finding 0／0。
+加强审计 8 entries／22 states 全过；build 139、transcript 双跑同 SHA、readability／deep／zh-check／mobile 全过。
+截图 `.bot/out/omni160-after/s5-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/11-fish-s2-pro/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-160／161：Ch.11 Step 5 与 Ch.20 Step 3 手机几何
 
 - **起点与范围**：HEAD＝`1abbdefb`，工作树干净。开放 P0 已关闭或 STALE，开放 P1 均已有待审材料；Ch.24 Steps 1–7 已完成，roster 没有 Ch.25。本轮按 owner rule 处理两个最老且无待审材料的 P2：**Omni-160／161**。只改 Ch.11 Step 5、Ch.20 Step 3、Ch.20 定向审计、两章评分卡和本报告，不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
