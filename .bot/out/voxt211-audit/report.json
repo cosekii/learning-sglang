@@ -1,15 +1,15 @@
 {
   "base": "http://localhost:4377/learning-sglang",
   "entries": 16,
-  "states": 64,
-  "checks": 5461,
+  "states": 76,
+  "checks": 6493,
   "failures": [],
   "neg": [
     {
       "name": "current-ring-stuck",
       "caught": true,
       "problems": [
-        "data current 5 != 2 at phase 2"
+        "data current 9 != 2 at phase 2"
       ]
     },
     {
@@ -32,6 +32,13 @@
       "caught": true,
       "problems": [
         "overlaps [[\"now on: 3. Models · no check yet\",\"4–6 are real tries: each passes only whe\"]]"
+      ]
+    },
+    {
+      "name": "back-after-skip-loses-skipped",
+      "caught": true,
+      "problems": [
+        "skipped chip 1 text not struck through at phase 5"
       ]
     },
     {
@@ -313,64 +320,64 @@
   "reduced": [
     {
       "name": "en-desktop-reduced",
-      "phase": 4,
+      "phase": 5,
       "minFont": 10.985,
       "controlsBottom": null
     },
     {
       "name": "zh-desktop-reduced",
-      "phase": 4,
+      "phase": 5,
       "minFont": 11.496,
       "controlsBottom": null
     },
     {
       "name": "en-430-reduced",
-      "phase": 4,
+      "phase": 5,
       "minFont": 13.094,
       "controlsBottom": 833.86
     },
     {
       "name": "zh-430-reduced",
-      "phase": 4,
+      "phase": 5,
       "minFont": 13.094,
       "controlsBottom": 792.41
     }
   ],
   "shots": [
     {
-      "file": ".bot/out/voxt211-audit/en-desktop-direct-p4.png",
-      "phase": 4,
-      "phaseAfter": 4,
+      "file": ".bot/out/voxt211-audit/en-desktop-direct-p5.png",
+      "phase": 5,
+      "phaseAfter": 5,
       "same": true
     },
     {
-      "file": ".bot/out/voxt211-audit/zh-desktop-direct-p4.png",
-      "phase": 4,
-      "phaseAfter": 4,
+      "file": ".bot/out/voxt211-audit/zh-desktop-direct-p5.png",
+      "phase": 5,
+      "phaseAfter": 5,
       "same": true
     },
     {
-      "file": ".bot/out/voxt211-audit/en-360-direct-p4.png",
-      "phase": 4,
-      "phaseAfter": 4,
+      "file": ".bot/out/voxt211-audit/en-360-direct-p5.png",
+      "phase": 5,
+      "phaseAfter": 5,
       "same": true
     },
     {
-      "file": ".bot/out/voxt211-audit/zh-360-direct-p4.png",
-      "phase": 4,
-      "phaseAfter": 4,
+      "file": ".bot/out/voxt211-audit/zh-360-direct-p5.png",
+      "phase": 5,
+      "phaseAfter": 5,
       "same": true
     },
     {
-      "file": ".bot/out/voxt211-audit/en-390-direct-p4.png",
-      "phase": 4,
-      "phaseAfter": 4,
+      "file": ".bot/out/voxt211-audit/en-390-direct-p5.png",
+      "phase": 5,
+      "phaseAfter": 5,
       "same": true
     },
     {
-      "file": ".bot/out/voxt211-audit/zh-390-direct-p4.png",
-      "phase": 4,
-      "phaseAfter": 4,
+      "file": ".bot/out/voxt211-audit/zh-390-direct-p5.png",
+      "phase": 5,
+      "phaseAfter": 5,
       "same": true
     },
     {
@@ -404,6 +411,12 @@
       "same": true
     },
     {
+      "file": ".bot/out/voxt211-audit/en-430-direct-p5.png",
+      "phase": 5,
+      "phaseAfter": 5,
+      "same": true
+    },
+    {
       "file": ".bot/out/voxt211-audit/zh-430-direct-p0.png",
       "phase": 0,
       "phaseAfter": 0,
@@ -434,6 +447,12 @@
       "same": true
     },
     {
+      "file": ".bot/out/voxt211-audit/zh-430-direct-p5.png",
+      "phase": 5,
+      "phaseAfter": 5,
+      "same": true
+    },
+    {
       "file": ".bot/out/voxt211-audit/en-desktop-direct-p0.png",
       "phase": 0,
       "phaseAfter": 0,
@@ -458,27 +477,33 @@
       "same": true
     },
     {
-      "file": ".bot/out/voxt211-audit/en-desktop-prev-p4.png",
+      "file": ".bot/out/voxt211-audit/en-desktop-direct-p4.png",
       "phase": 4,
       "phaseAfter": 4,
       "same": true
     },
     {
-      "file": ".bot/out/voxt211-audit/zh-desktop-prev-p4.png",
-      "phase": 4,
-      "phaseAfter": 4,
+      "file": ".bot/out/voxt211-audit/en-desktop-prev-p5.png",
+      "phase": 5,
+      "phaseAfter": 5,
       "same": true
     },
     {
-      "file": ".bot/out/voxt211-audit/zh-390-prev-p4.png",
-      "phase": 4,
-      "phaseAfter": 4,
+      "file": ".bot/out/voxt211-audit/zh-desktop-prev-p5.png",
+      "phase": 5,
+      "phaseAfter": 5,
       "same": true
     },
     {
-      "file": ".bot/out/voxt211-audit/en-430-prev-p4.png",
-      "phase": 4,
-      "phaseAfter": 4,
+      "file": ".bot/out/voxt211-audit/zh-390-prev-p5.png",
+      "phase": 5,
+      "phaseAfter": 5,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/en-430-prev-p5.png",
+      "phase": 5,
+      "phaseAfter": 5,
       "same": true
     },
     {

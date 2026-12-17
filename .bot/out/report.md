@@ -21680,3 +21680,18 @@ build 139、transcript 5 steps 双跑同 SHA `ba717d2e…e66ef4f`、readability�
 build 139、transcript 5 steps 双跑同 SHA `52362ff0…e9c32a65`、readability／deep-check 39／zh-check／Step 2 英中与整章英中 mobile／coverage／diff --check 全过。
 截图 `.bot/out/voxt211-audit/en-430-direct-p4.png`／`zh-430-direct-p4.png`（未目检）；本地页 `http://localhost:4377/learning-sglang/voxt/ch/setup-guide/?step=2`（dev 已停）。
 
+## lane d · 2026-12-17 · Voxt-211 复审跟进三（六相 Skip→Back、语句圆点、审计退出码与 EOF 清理；仍未完成）
+
+- **起点与范围**：起始 HEAD `4de4b7528e`（origin/tutorials 一致，工作树干净）。继续 Voxt-211；类型「修旧」。改 Inside Voxt 第 39 章 `setup-guide` Step 2：`src/components/voxt/SetupGuide.svelte`、双语 deep、transcript、评分卡、progress、审计脚本／报告与本文件；未改 `.bot/memory/`、其他步、其他章或书。
+- **① 新增第 6 相 post-Skip Back**：`PHASE_COUNTS[1] = 6`；`data-step1-current` 扩展为 `[0,1,2,1,2,1]`（按 `Math.min(phase,5)`），`data-step1-action` 扩展为 `['open','Continue','Continue','Back','Skip step','Back']`；`cur1 = Math.min(phase,5)`，`curStep`／`act1` 数组同步。末相蓝框回到被跳过的 Permissions（chip 1），chip 1 仍划掉并标「跳过／(skipped)」，`passed=none`，状态行 `now on: 2. Permissions · no check yet`；进度蓝线为 2/7。双语 deep 补末相 Back 回到被跳过的步且仍划掉、仍无勾。
+- **② 堆叠语句圆点**：桌面 5 条说明（y=248／270／292／314／336）各在 x=18 加 `<text class="pt">·</text>`；手机 3 条说明（y=213／230／247）各在 x=2 加同款圆点（均比正文 x 小 10）；不改纵向预算。transcript Step 2 现显示 5 个 `· …` 桌面语句行。
+- **③ 审计加固与退出码**：`shot()` catch 记 `ok(false)`、增加 `ok(rec.same, ...)` 相位门；断言截图数 **35** 与文件名唯一；结尾 `if (report.failures.length) process.exitCode = 1;`。审计新增负控 `back-after-skip-loses-skipped`（末相把 `2. Permissions` 删除线去掉），负控改为 7 个；当前框负控值改 `9`。最终 **16 entries、76 states、6493 checks、0 failures、7/7 负控、8 deep、35 PNG**。手机英文 430 controls 底边 833.86 ≤844；桌面最小字 10.985（en）／11.496（zh），手机最小 10.76 CSS px。
+- **④ EOF 空行清理**：`.bot/out/report.md`、`memory/progress.md` 去掉末尾多余空行（单换行结尾）；`git diff --check` 无告警。
+- **图像复审仍不可得与 EVAL §61**：`general` 子代理 Read PNG 仍返回 `ERROR: Cannot read image (this model does not support image input)`；`pstack-reviewer` 模型不存在。35 张 PNG 未目检，R6／#4／#5 未评，**Voxt-211 不记为完成**；已把视觉阻塞写入 `memory/progress.md`，按 EVAL §61 下一单元转 **Voxt-197**，不再做 score-only Voxt-211 轮。
+- **硬门（dev 4377，`BOOK=voxt ONLY=39`）**：`npm run build` **139 页**；transcript 5 steps 0 flag，重跑两次 SHA-256 同为 `8583a51ca44dc893967c3fb8e5930746cf323548a47aeece31c6b9291bb56849`；`readability` 5 步 0；`deep-check 39` ok；`zh-check` all clear；`ONLY=39 STEP=2` 英中与整章 `ONLY=39` 英中 mobile 360／390／430 均 no layout breaks；`voxt-coverage` 通过；`git diff --check` 干净；dev 4377 已停，本轮自启浏览器已关。代表截图：`.bot/out/voxt211-audit/en-430-direct-p5.png`、`.bot/out/voxt211-audit/zh-430-direct-p5.png`（未目检）。本地页 `http://localhost:4377/learning-sglang/voxt/ch/setup-guide/?step=2`（dev server 已停）。
+
+**本轮总结（≤5 行）**：lane d 继续 Voxt-211：Step 2 扩为六相，末相 Back 回到被跳过的 Permissions（仍划掉、仍 skipped、passed=none）；桌面 5 条／手机 3 条语句各加 10 单位左的 `·` 圆点。
+审计加固相位门与截图数 35 断言、失败时 `process.exitCode=1`，新增末相删除线负控；16 entries／76 states／6493 checks／0 failures／7 负控／8 deep／35 PNG，手机英文 430 controls 底边 833.86 ≤844。
+清理 `.bot/out/report.md`、`memory/progress.md` EOF 空行；build 139、transcript 5 steps 双跑同 SHA `8583a51c…1bb56849`、readability／deep-check 39／zh-check／Step 2 英中与整章英中 mobile／coverage／diff --check 全过。
+图像复审仍不可得，35 PNG 未目检，视觉 R6／#4／#5 未评，**Voxt-211 不记完成**；阻塞已记入 `memory/progress.md`，按 EVAL §61 下一单元转 Voxt-197。
+截图 `.bot/out/voxt211-audit/en-430-direct-p5.png`／`zh-430-direct-p5.png`（未目检）；本地页 `http://localhost:4377/learning-sglang/voxt/ch/setup-guide/?step=2`（dev 已停）。

@@ -8,7 +8,7 @@ const out = process.env.OUT || '.bot/out/voxt211-audit';
 if (!process.env.KEEP_OUT) rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const chapter = `${base}/voxt/ch/setup-guide/`;
-const STEP = 2, IDX = 1, FINAL = 4;
+const STEP = 2, IDX = 1, FINAL = 5;
 const report = { base, entries: 0, states: 0, checks: 0, failures: [], neg: [], deep: [], reduced: [], shots: [], rows: [] };
 const ok = (cond, msg) => { report.checks++; if (!cond) report.failures.push(msg); return !!cond; };
 
@@ -147,8 +147,8 @@ const EXPECT = {
     chip: (n, lab) => `${n}. ${lab}`,
   },
 };
-const CUR = [0, 1, 2, 1, 2];
-const ACT = ['open', 'Continue', 'Continue', 'Back', 'Skip step'];
+const CUR = [0, 1, 2, 1, 2, 1];
+const ACT = ['open', 'Continue', 'Continue', 'Back', 'Skip step', 'Back'];
 
 function problems(rec, d, phase, reducedMode = false) {
   const P = [];
@@ -168,9 +168,9 @@ function problems(rec, d, phase, reducedMode = false) {
   want(d.caption === L.caption, `caption mismatch: ${JSON.stringify(d.caption)}`);
   for (const s of L.aria) want(d.aria.includes(s), `aria missing ${JSON.stringify(s)}`);
   // seven chips, in order, current ring on CUR[phase], skipped only on phase 4
-  const cur = CUR[Math.min(phase, 4)];
+  const cur = CUR[Math.min(phase, CUR.length - 1)];
   want(d.current === String(cur), `data current ${d.current} != ${cur} at phase ${phase}`);
-  want(d.action === ACT[Math.min(phase, 4)], `data action ${d.action} != ${ACT[Math.min(phase, 4)]}`);
+  want(d.action === ACT[Math.min(phase, ACT.length - 1)], `data action ${d.action} != ${ACT[Math.min(phase, ACT.length - 1)]}`);
   want(d.skipped === (phase >= 4 ? '1' : 'none'), `skipped ${d.skipped} wrong at phase ${phase}`);
   want(d.passed === 'none', `passed ${d.passed} != none`);
   for (let i = 0; i < 7; i++) {
@@ -212,7 +212,7 @@ function problems(rec, d, phase, reducedMode = false) {
     const rect = d.rects.find((r) => r.btn === k);
     want(!!rect, `button rect ${k} missing`);
     if (rect) {
-      const on = ACT[Math.min(phase, 4)] === k;
+      const on = ACT[Math.min(phase, ACT.length - 1)] === k;
       want(on ? rect.fill === d.accent : rect.fill !== d.accent, `button ${k} active styling wrong at phase ${phase}`);
     }
   }
@@ -272,7 +272,7 @@ async function openLang(page, lang, url) {
   await page.evaluate(`document.documentElement.dataset.lang = '${lang}'; window.dispatchEvent(new CustomEvent('langchange', { detail: '${lang}' }));`);
   await sleep(120);
 }
-async function capturePhase(page, p, timeout = 9000) {
+async function capturePhase(page, p, timeout = 12000) {
   const end = Date.now() + timeout;
   let r = null;
   while (Date.now() < end) {
@@ -291,6 +291,7 @@ async function shot(page, name) {
   }
   const after = await page.evaluate(EXTRACT);
   const rec = { file: f, phase: r.phase, phaseAfter: after.phase, same: r.phase === after.phase };
+  ok(rec.same, `screenshot ${name}: phase changed ${r.phase} -> ${after.phase}`);
   report.shots.push(rec);
   return rec;
 }
@@ -329,7 +330,7 @@ try {
       rec.captionTop = Math.max(rec.captionTop, d.captionTop);
       rec.captionBottom = Math.max(rec.captionBottom, d.captionBottom);
       if (view.name === 'en-430' || view.name === 'zh-430') await shot(page, `${view.name}-direct-p${p}`);
-      if (p === 4 && view.name !== 'en-430' && view.name !== 'zh-430') await shot(page, `${view.name}-direct-p4`);
+      if (p === FINAL && view.name !== 'en-430' && view.name !== 'zh-430') await shot(page, `${view.name}-direct-p${FINAL}`);
     }
     report.rows.push({ ...rec, minFont: +rec.minFont.toFixed(3), controlsBottom: +rec.controlsBottom.toFixed(2), captionTop: +rec.captionTop.toFixed(2), captionBottom: +rec.captionBottom.toFixed(2) });
     await page.close();
@@ -341,7 +342,7 @@ try {
     if (await waitHydrated(page, 720)) {
       for (let p = 0; p <= FINAL; p++) {
         const d = await capturePhase(page, p);
-        if (d && d.phase === p && p < 4) await shot(page, `en-desktop-direct-p${p}`);
+        if (d && d.phase === p && p < FINAL) await shot(page, `en-desktop-direct-p${p}`);
       }
     }
     await page.close();
@@ -367,7 +368,7 @@ try {
       const d = await capturePhase(page, p);
       report.states++;
       if (!d || d.phase !== p) { ok(false, `${rec.name}@p${p}: phase timeout (${d?.phase})`); break; }
-      if (p === 4) await shot(page, `${rec.name}-p4`);
+      if (p === FINAL) await shot(page, `${rec.name}-p${FINAL}`);
       const { minFont } = problemsFail(rec, d, p, false, rec.name);
       rec.minFont = Math.min(rec.minFont, minFont);
       rec.controlsBottom = Math.max(rec.controlsBottom, d.controlsBottom);
@@ -478,10 +479,11 @@ try {
       report.neg.push({ name, caught: caught.length > 0, problems: caught.slice(0, 3) });
       ok(caught.length > 0, `neg ${name}: not caught`);
     };
-    await negCase('current-ring-stuck', `(() => { document.querySelector('.viz').setAttribute('data-step1-current','5'); })()`);
+    await negCase('current-ring-stuck', `(() => { document.querySelector('.viz').setAttribute('data-step1-current','9'); })()`);
     await negCase('skip-before-phase4', `(() => { document.querySelector('.viz').removeAttribute('data-step1-skipped'); document.querySelector('.viz').setAttribute('data-step1-skipped','1'); })()`);
     await negCase('missing-chip-label', `(() => { const t = [...document.querySelectorAll('.viz svg text')].find((e) => e.textContent.trim() === '5. Translate'); if (t) t.textContent = '5. ???'; })()`);
     await negCase('overlap-text', `(() => { const t = [...document.querySelectorAll('.viz svg text')].find((e) => e.textContent.trim().startsWith('4–6 are real tries:')); const w = [...document.querySelectorAll('.viz svg text')].find((e) => e.textContent.trim().startsWith('now on:')); if (t && w) t.setAttribute('y', w.getAttribute('y')); })()`);
+    await negCase('back-after-skip-loses-skipped', `(() => { const t = [...document.querySelectorAll('.viz svg text')].find((e) => e.textContent.trim() === '2. Permissions'); if (t) t.style.textDecoration = 'none'; })()`, 5);
     await page.close();
     const pv = views[6];
     const pp = await browser.tab({ width: pv.w, height: pv.h, mobile: true });
@@ -507,9 +509,10 @@ try {
   await browser.close();
 }
 
-ok(report.shots.length === 32, `screenshot count ${report.shots.length} != 32`);
+ok(report.shots.length === 35, `screenshot count ${report.shots.length} != 35`);
 ok(new Set(report.shots.map((s) => s.file)).size === report.shots.length, 'duplicate screenshot files');
 writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 2));
+if (report.failures.length) process.exitCode = 1;
 console.log(`${report.entries} entries, ${report.states} states, ${report.checks} checks, ${report.failures.length} failures, ${report.neg.filter((n) => n.caught).length}/${report.neg.length} negatives caught, ${report.deep.length} deep, ${report.shots.length} shots`);
 for (const r of report.rows) console.log(`  ${r.name}: states p0-p${FINAL}, minFont=${r.minFont}, captionTop<=${r.captionTop}, captionBottom<=${r.captionBottom}, controlsBottom<=${r.controlsBottom}`);
 if (report.failures.length) console.log(report.failures.slice(0, 30).join('\n'));

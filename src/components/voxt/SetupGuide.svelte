@@ -86,7 +86,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [236, 268, 275, 275, 236] : [490, 470, 470, 470, 460])[step]);
 
-  const PHASE_COUNTS = [2, 5, 4, 4, 4];
+  const PHASE_COUNTS = [2, 6, 4, 4, 4];
   const PHASE_MS = 1100;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -113,8 +113,8 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}
   data-step0-guide={step === 0 ? (phase >= 1 ? 'open' : 'closed') : 'n/a'}
-  data-step1-current={step === 1 ? String([0, 1, 2, 1, 2][Math.min(phase, 4)]) : 'n/a'}
-  data-step1-action={step === 1 ? ['open', 'Continue', 'Continue', 'Back', 'Skip step'][Math.min(phase, 4)] : 'n/a'}
+  data-step1-current={step === 1 ? String([0, 1, 2, 1, 2, 1][Math.min(phase, 5)]) : 'n/a'}
+  data-step1-action={step === 1 ? ['open', 'Continue', 'Continue', 'Back', 'Skip step', 'Back'][Math.min(phase, 5)] : 'n/a'}
   data-step1-skipped={step === 1 ? (phase >= 4 ? '1' : 'none') : 'n/a'}
   data-step1-passed={step === 1 ? 'none' : 'n/a'}
   data-step2-state={step === 2 ? ['idle', 'recording', 'working', 'done'][Math.min(phase, 3)] : 'n/a'}
@@ -198,9 +198,9 @@
       {/if}
 
       {#if step === 1}
-        {@const cur1 = Math.min(phase, 4)}
-        {@const curStep = [0, 1, 2, 1, 2][cur1]}
-        {@const act1 = ['open', 'Continue', 'Continue', 'Back', 'Skip step'][cur1]}
+        {@const cur1 = Math.min(phase, 5)}
+        {@const curStep = [0, 1, 2, 1, 2, 1][cur1]}
+        {@const act1 = ['open', 'Continue', 'Continue', 'Back', 'Skip step', 'Back'][cur1]}
         {@const skippedStep = cur1 >= 4 ? 1 : -1}
         <text x={W / 2} y={phone ? 18 : 30} text-anchor="middle" class="title">{t('SEVEN STEPS', '七个步骤')}</text>
         {#if !phone}
@@ -226,8 +226,11 @@
             <text x={b.x + b.w / 2} y="174" text-anchor="middle" class={act1 === b.k ? 'tag onbox' : 'tag'}>{$lang === 'zh' ? b.zh : b.en}</text>
           {/each}
           <text data-status="1" x="12" y="195" class="detail">{t('now on: ', '现在在第 ')}{curStep + 1}. {t(labels[curStep].en, labels[curStep].zh)}{t(' · no check yet', ' · 还没有勾')}</text>
+          <text x="2" y="213" class="pt">·</text>
           <text data-tries="1" x="12" y="213" class="detail">{t('4–6 are tries: pass with a result ✓', '4–6 是试用：带结果才通过 ✓')}</text>
+          <text x="2" y="230" class="pt">·</text>
           <text data-skip-note="1" x="12" y="230" class="detail">{t('Skip leaves that step unchecked · Back can return to it', '跳过：那步没有勾 · 上一步能回去')}</text>
+          <text x="2" y="247" class="pt">·</text>
           <text data-tries="2" x="12" y="247" class="detail">{t('7: rules for each app, dictionary, shortcuts', '7：按应用的规则、词典、快捷键')}</text>
         {:else}
           {#each labels as lab, i}
@@ -253,10 +256,15 @@
           {/each}
 
           <text data-status="1" x="28" y="220" class="detail">{t('now on: ', '现在在第 ')}{curStep + 1}. {t(labels[curStep].en, labels[curStep].zh)}{t(' · no check yet', ' · 还没有勾')}</text>
+          <text x="18" y="248" class="pt">·</text>
           <text x="28" y="248" class="detail" fill="var(--muted)">{t('Continue moves the ring; Back returns to an earlier step, even one skipped.', '「继续」挪蓝框；「上一步」回到更早一步，跳过的步也能回去。')}</text>
+          <text x="18" y="270" class="pt">·</text>
           <text x="28" y="270" class="detail" fill="var(--muted)">{t('Skip step moves on and leaves that step unchecked; the ring shows where you are, not what is done.', '「跳过这步」往前走，那一步没有勾；蓝框只表示现在在哪，不表示做完了。')}</text>
+          <text x="18" y="292" class="pt">·</text>
           <text x="28" y="292" class="detail">{t('No try has passed, so no check yet.', '还没有试用通过，所以还没有勾。')}</text>
+          <text x="18" y="314" class="pt">·</text>
           <text x="28" y="314" class="detail">{t('4–6 are real tries: each passes only when its session ends with a result (✓).', '4–6 是真跑一次的试用：会话带着结果结束才算通过（✓）。')}</text>
+          <text x="18" y="336" class="pt">·</text>
           <text x="28" y="336" class="detail">{t('7 More: rules for each app (what Voxt does in a named app), the dictionary and shortcuts.', '7 更多：按应用定的规则（说清 Voxt 在那个应用里做什么）、词典和快捷键。')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the guide starts at Welcome and ends at More', '引导从「欢迎」走到「更多」')}</text>
         {/if}
