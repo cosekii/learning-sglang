@@ -332,7 +332,7 @@ $$O_1=w_1(1-I_0)=w_1(1-1)=0$$
 - 第 1 帧计算 `写入格 = 1 mod 5 = 1`，距离为 `[1,0,4,3,2]`。B1 在 attention 前覆盖 A1。实存变成 `[B0,B1,A2,A3,A4]`。
 - 有效规则 `distance ≤ frame_index` 得到 `[1,1,0,0,0]`。attention 读取 B0 和 B1，A2–A4 仍实存但被遮住。12 个深度级重复第 5 步，产生第 1 帧的新 codes 和分数行；`frame_index` 变成 2。
 - decode first 标记已为 0，所以第二次 decode 计算 $w_2(1-0)=w_2$，写入 `B.raw[2]=w2`，没有首步零乘数。计数最后是 `received=3`、`generated=2`、`frame_index=2`。
-- `finally` 关闭第 4 行并删除 B 的主机记录。B 的输出张量仍属于请求。`B.raw[1:]` 丢掉 primer，把两帧交给 B 的对齐过程，然后才向调用方返回响应。
+- `finally` 关闭第 4 行并删除 B 的主机记录。输出卡写着 `B.raw：3 帧 → 丢掉第 0 帧（primer）→ B.raw[1:] = 2`。下一行把两帧请求自有输出送入 B 的对齐过程，再形成调用方响应。
 
 ### 公式 · 第 1 帧、第二次 decode 和输出
 
@@ -340,7 +340,7 @@ $$d_s=(1-s)\bmod5,\qquad v_s=\mathbf{1}[d_s\le1]$$
 
 $$O_2=w_2(1-I_1)=w_2(1-0)=w_2$$
 
-$$N_{\mathrm{stream}}=C_B-P_B=3-1=2$$
+$$N_{\mathrm{stream}}=N_{\mathrm{raw}}-N_{\mathrm{primer}}=3-1=2$$
 
 | 符号 | 含义 | 图上数值 | 来源 |
 |---|---|---:|---|
@@ -350,9 +350,9 @@ $$N_{\mathrm{stream}}=C_B-P_B=3-1=2$$
 | $w_2$ | B 第二次 decode 的帧 | 画成 w2，采样未测量 | `decode_step()` |
 | $I_1$ | 第二次 decode 时的 first 标记 | 0 | 第 6 步已清零 |
 | $O_2$ | `B.raw[2]` | $w_2$ | $w_2(1-I_1)$ |
-| $C_B$ | B 分配的原始输出帧 | 3 | 两帧音乐输入加一次 flush |
-| $P_B$ | 切片丢掉的 primer 帧 | 1 | `output[1:]` |
-| $N_{\mathrm{stream}}$ | 交给 B 对齐的帧数 | 2 | $C_B-P_B$ |
+| $N_{\mathrm{raw}}$ | B 分配的原始输出帧 | 3 | 图上 `B.raw：3 帧` |
+| $N_{\mathrm{primer}}$ | 切片丢掉的 primer 帧 | 1 | 图上 `丢掉第 0 帧（primer）` |
+| $N_{\mathrm{stream}}$ | 交给 B 对齐的帧数 | 2 | $N_{\mathrm{raw}}-N_{\mathrm{primer}}$ |
 
 ### 代入图上的数
 
@@ -364,7 +364,7 @@ $$N_{\mathrm{stream}}=C_B-P_B=3-1=2$$
 | 3 | 3 | 0 | A3 | — |
 | 4 | 2 | 0 | A4 | — |
 
-第二次 decode 把 $w_2$ 乘以 1。关闭后，`B.raw[1:]` 给调用方留下两帧属于 B 的输出，不是 A 的旧行状态。
+第二次 decode 把 $w_2$ 乘以 1。图上 `3 帧原始输出 → 丢掉第 0 帧（primer）→ B.raw[1:] = 2` 的账目把两帧请求自有输出交给 B 的对齐过程，再形成调用方响应。
 
 ### 公开证据与边界
 

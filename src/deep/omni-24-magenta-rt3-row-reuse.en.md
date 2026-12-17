@@ -332,7 +332,7 @@ Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/
 - Frame 1 computes `write slot = 1 mod 5 = 1` and distances `[1,0,4,3,2]`. B1 overwrites A1 before attention. Physical storage becomes `[B0,B1,A2,A3,A4]`.
 - The valid rule `distance ≤ frame_index` gives `[1,1,0,0,0]`. Attention reads B0 and B1, while A2–A4 remain stored but masked. The 12 depth levels repeat Step 5 and produce frame 1's new codes and score rows; `frame_index` becomes 2.
 - The decode first flag is now 0, so the second decode evaluates $w_2(1-0)=w_2$. It writes `B.raw[2]=w2`, with no first-step zero multiplier. The counters end at `received=3`, `generated=2`, and `frame_index=2`.
-- `finally` closes row 4 and removes B's host record. B's output tensor remains request-owned. `B.raw[1:]` drops the primer and supplies two frames to B's alignment before the caller receives a response.
+- `finally` closes row 4 and removes B's host record. The output card reads `B.raw: 3 frames → drop frame 0 (primer) → B.raw[1:] = 2`. The following line sends two request-owned frames through B's alignment to the caller's response.
 
 ### Formula · frame 1, second decode and output
 
@@ -340,7 +340,7 @@ $$d_s=(1-s)\bmod5,\qquad v_s=\mathbf{1}[d_s\le1]$$
 
 $$O_2=w_2(1-I_1)=w_2(1-0)=w_2$$
 
-$$N_{\mathrm{stream}}=C_B-P_B=3-1=2$$
+$$N_{\mathrm{stream}}=N_{\mathrm{raw}}-N_{\mathrm{primer}}=3-1=2$$
 
 | Symbol | Meaning | Value on stage | Source |
 |---|---|---:|---|
@@ -350,9 +350,9 @@ $$N_{\mathrm{stream}}=C_B-P_B=3-1=2$$
 | $w_2$ | Frames from B's second decode | Drawn as w2; samples not measured | `decode_step()` |
 | $I_1$ | Decode first flag during the second decode | 0 | Cleared in Step 6 |
 | $O_2$ | `B.raw[2]` | $w_2$ | $w_2(1-I_1)$ |
-| $C_B$ | B's allocated raw frames | 3 | Two music inputs plus one flush |
-| $P_B$ | Primer frames removed by slicing | 1 | `output[1:]` |
-| $N_{\mathrm{stream}}$ | Frames passed to B's alignment | 2 | $C_B-P_B$ |
+| $N_{\mathrm{raw}}$ | B's allocated raw frames | 3 | Visible `B.raw: 3 frames` |
+| $N_{\mathrm{primer}}$ | Primer frame dropped by slicing | 1 | Visible `drop frame 0 (primer)` |
+| $N_{\mathrm{stream}}$ | Frames passed to B's alignment | 2 | $N_{\mathrm{raw}}-N_{\mathrm{primer}}$ |
 
 ### The numbers on the stage
 
@@ -364,7 +364,7 @@ $$N_{\mathrm{stream}}=C_B-P_B=3-1=2$$
 | 3 | 3 | 0 | A3 | — |
 | 4 | 2 | 0 | A4 | — |
 
-The second decode multiplies $w_2$ by 1. After close, `B.raw[1:]` gives the caller two request-owned frames, not A's old row state.
+The second decode multiplies $w_2$ by 1. The visible `3 raw frames → drop frame 0 (primer) → B.raw[1:] = 2` account supplies two request-owned frames to B's alignment, which then produces the caller's response.
 
 ### Public evidence and scope
 

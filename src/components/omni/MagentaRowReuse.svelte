@@ -510,7 +510,9 @@
             ? t('second decode · w2 × (1 − 0) = w2', '第二次 decode · w2 × (1 − 0) = w2')
             : t('12 levels repeat Step 5 → new codes + scores', '12 级重复第 5 步 → 新 codes + 分数')}</text>
           <text x={phone ? 24 : 44} y={phone ? 267 : 416} class="tag">{phase >= 7
-            ? t(`B.raw[1:] → ${MRT3_REUSE_B_STREAM_FRAMES} frames for B's alignment · request-owned`, `B.raw[1:] → 给 B 对齐的 ${MRT3_REUSE_B_STREAM_FRAMES} 帧 · 属于请求`)
+            ? (phone
+              ? t(`3 raw → drop 0 (primer) → B.raw[1:] = ${MRT3_REUSE_B_STREAM_FRAMES}`, `3 帧 → 丢 primer → B.raw[1:] = ${MRT3_REUSE_B_STREAM_FRAMES}`)
+              : t(`B.raw: 3 frames → drop frame 0 (primer) → B.raw[1:] = ${MRT3_REUSE_B_STREAM_FRAMES}`, `B.raw：3 帧 → 丢掉第 0 帧（primer）→ B.raw[1:] = ${MRT3_REUSE_B_STREAM_FRAMES}`))
             : phase >= 6
             ? t('B.raw[2] = w2 · not forced silent', 'B.raw[2] = w2 · 不再强制静音')
             : t('frame_index 1→2', 'frame_index 1→2')}</text>
@@ -518,7 +520,9 @@
             <text x={phone ? 24 : 44} y={phone ? 281 : 434} class="tag">{t('received 2→3 · generated 1→2 · frame_index 1→2', 'received 2→3 · generated 1→2 · frame_index 1→2')}</text>
           {/if}
           {#if phase >= 7}
-            <text x={phone ? 24 : 44} y={phone ? 295 : 452} class="tag">{t('reset inputs · write current · mask stale · B keeps output', '重置输入 · 写当前格 · 遮住旧格 · B 保留输出')}</text>
+            <text x={phone ? 24 : 44} y={phone ? 295 : 452} class="tag">{phone
+              ? t(`2 request frames → B's alignment → caller`, `2 帧请求输出 → B 的对齐 → 调用方`)
+              : t(`2 request-owned frames → B's alignment → caller response`, `2 帧请求自有输出 → B 的对齐 → 调用方响应`)}</text>
           {/if}
         </g>
       {/if}
