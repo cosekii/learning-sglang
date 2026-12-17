@@ -108,14 +108,18 @@
   });
 
   const PHASE_COUNTS = [5, 5, 8, 6, 7];
+  const NO_LOOP_BADGE_STEPS = new Set<number>();
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
     phase = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -151,7 +155,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
       {#if cur.scene === 'position' && !phone}
         <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
         <text x="30" y="52" class="small">{t('NEW CONSTRUCTED EXAMPLE · bridge named A item_1 / turn 1 · response.cancel interrupts A', '新构造例 · bridge 把 A 命名为 item_1 / turn 1 · response.cancel 打断 A')}</text>

@@ -74,3 +74,9 @@
 - `.bot/out/omni145-audit/report.json`：共享审计为 **20 ordinary entries、46 stage states（含 6 reduced）＋16 drawer states，M=2／S=0／F=0／X=0，failures=[]**。最低可见 SVG 字 **10.80625 CSS px**，手机 controls 最大底边 **843.203125 < 844**。`.bot/out/omni145-seam.json` 另验证英中两种视口的章间链接，`failures=[]`。
 - build **137 页**；transcript 连跑均 **4 steps、0 flags**，SHA-256 同为 `cb05f092090fdbfc32496a2463ad388d399113d03e5c54f37b2f5190bb8ee66b`；四步 readability 均 **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；本章英文及 Step 1 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。
 - 本评分卡只覆盖 Step 1 与 Ch.17→18 接缝，不给 Steps 2–4 新的独立内容分。真人儿童冷读、PNG 目检、真实 realtime session／服务器重启／模型／GPU、辅助技术和全站回归未运行。
+
+## 2026-12-17 · Omni-74 徽标范围（lane k1）
+
+- 四步都改变设置记录、回答取值或服务器上限，正常模式继续显示 `loops／循环`；四步在 reduced-motion 下都隐藏徽标。底层设置生效机制未改。
+- general reviewer 给第 13–18 章 **scoped GO**。本组审计 **82 entries**，本章占 **8 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属修复，原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。

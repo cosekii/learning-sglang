@@ -380,3 +380,9 @@ Step 9 的 readiness／A/B／两类时钟信息密度仍扣一分；Step 10 的�
 - **独立冷审**：general reviewer scoped **GO**，两步均 **易读 12/12、原十二项 24/24、内容洞 0、显示洞 0（DOM／计算样式范围）**。reviewer 另核对 **248 个前后 primitive 比较**，无 mismatch。R1：「深色圆点标出时间，80 GB 虚线标出卡的上限；它们现在和文字用一样的深色。」这是 reviewer 转写，不是实际儿童冷读。
 - **硬门**：build **137 页**；transcript 连跑同 SHA-256 `38d59cd812a067298236a8b7efe5c63c4a4ea05df902ff46a8eb1334a5bcef35`、10 steps、0 flags；readability 10 steps、0 mechanical problems；deep-check 10 steps；zh-check all clear；英中本章 mobile 与 Steps 3／5 中文字号门均 no layout breaks；`git diff --check` 通过。
 - **证据边界**：代表图 `.bot/out/omni169-svg-color/after-s3-en-desktop-direct-final.png` 与 `after-s5-zh-390-direct-final.png`。当前模型与 reviewer 均无 PNG 图像输入，未目检或声称视觉通过。真实儿童冷读、真实辅助技术和全站回归未运行。Omni-169 保持开放，等协调固定复审。
+
+## 2026-12-17 · Omni-74 徽标范围（lane k1）
+
+- Steps 1／6／7／8 只渐亮静态部署、精度、容量或状态池结果，不再显示 `loops／循环`；其余正常机制步保留，十步在 reduced-motion 下都隐藏徽标。Step 5 的手机在同一显存例上改变状态和数值，保留徽标。
+- general reviewer 给第 13–18 章 **scoped GO**。本组审计 **82 entries**，本章占 **20 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属修复，不把静态结果重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。

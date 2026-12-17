@@ -23,3 +23,9 @@
 - 固定 build **137 页**；readability、deep-check、zh-check、英中目标 mobile 通过；transcript 双跑同 SHA-256 `6f013b8baa3fe5573f2ec96ac5017f3084af47e632642fbcba1d95bd77646bcf`。
 - 协调审计 **13 stage entries、101 stage states、8 deep entries、failures=[]**；最低可见 SVG 字 **10.80625 CSS px**，手机 controls 最大底边 **841.890625 < 844**。
 - 主线程实读中文手机 Step 2 与英文桌面 Step 3 代表图，未见文字碰撞、出界或纵向阅读断裂。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。
+
+## 2026-12-17 · Omni-74 徽标范围（lane k1）
+
+- 五步都改变回答声音、policy、识别组或模型工作的状态，正常模式继续显示 `loops／循环`；五步在 reduced-motion 下都隐藏徽标。底层恢复机制未改。
+- general reviewer 给第 13–18 章 **scoped GO**。本组审计 **82 entries**，本章占 **10 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属修复，原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。

@@ -20,6 +20,20 @@ general reviewer 跟进终审 scoped GO，三步均 12/12、24/24、0＋0 洞；
 截图 `.bot/out/ml228-audit/s4-en-390-direct-p13.png`；PNG 目检和真实儿童冷读未跑，真实 SGLang／GPU 也未运行。
 本地页 `http://localhost:4528/learning-sglang/ml-sys/ch/39-benchmark-inputs/?step=4`（server 轮末关闭）。
 
+## lane k1 · 2026-12-17 · Omni-74（3/4）与 Omni-182：Ch.13–18 徽标和 Step 4 过渡
+
+- **起点与范围**：HEAD＝`8adcd222cb`，工作树干净。续 **Omni-74**，只改 Omni 第 13–18 章徽标条件、生成 transcript 和六份评分卡；Ch.14 Step 4 的硬门另暴露 **Omni-182** 过渡叠字，本轮作为第二个 P2 一并修复。未改其他书、其他章、共享 `LoopProgress` 或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **徽标归属**：Ch.13 Steps 1／6／7／8、Ch.14 Steps 4／5、Ch.15 Steps 2／3／4／5／7／9 只有静态结果、渐亮或焦点回顾，摘掉 `loops／循环`。Ch.13 Step 5 的手机显存记录、Ch.14 Step 7 的协议状态和 Ch.15 Steps 1／6／8 的实际状态变化保留徽标；Ch.16–18 每步都有领域对象或持续记录变化，也保留。六章全部 41 步在 reduced-motion 下隐藏徽标。transcript 只删除上述 12 行徽标。
+- **Step 4 过渡**：默认 `zh-check` 先复现 7 处交叠。手机现在每相只显示 BEFORE、TRIGGER、SELECT、AFTER 中的一张主卡；桌面保留 BEFORE 和 TRIGGER，SELECT 切到 AFTER 时隐藏旧卡。加强探针在修前记录 **62 collisions**，修后为 **32 entries、0 collisions**，覆盖英中、桌面／390 px、direct／previous 和全部相位。general reviewer 对 Omni-74 与 Omni-182 均给 **scoped GO**，must-fix 0。
+- **审计与硬门**：`.bot/out/omni74-badges-group3/report.json` 为 **82 entries、12 个正常模式排除步、41 个 reduced-motion 状态、`failures=[]`**；`.bot/out/omni182-transition-audit/report.json` 为 **32 entries、0 collisions**。build **139 页**；六章 transcript 无 flags，Ch.13／14／15 连跑同 SHA-256 分别为 `6402bddb6483cbc7ea28aa835f1397e1808583c812ee719f9e43f6321559fd44`、`74c7fa50261dba9cbe1e264d9b00e3650ad06a3ec525a6eb63d0dc27db7b6387`、`1bd1f04d11377115f6afe01659d4089afd11ad2a38438f154a5a4c1bcd869b73`；41 步 readability、六章 deep-check／英文 mobile／zh-check 及 12 个中文改动步三宽 mobile 全过；`git diff --check` 通过。Ch.17／18 仅检查时临时 ready，交付前恢复 `ready:false`，transcript 索引不含临时行。
+- **证据边界**：代表图 `.bot/out/omni74-badges-group3/13-qwen3-omni-deployment-s1-normal.png`、`14-slow-reader-backpressure-s4-normal.png` 和 `15-router-worker-selection-s2-normal.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、动态 reduced-motion 切换、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4969** dev server，轮末关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **评分与剩余**：六份评分卡记录本次 scoped 修复，原有内容分不变。Omni-74 与 Omni-182 保持开放，等协调固定复审；新增／关闭协调 finding **0／0**。Omni-74 下一批为 Ch.19–24，完成后仍先重读 direction／review，不让新 intake P1 插队。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-74 第 3 批，摘掉 Ch.13–15 共 12 个无机制对象的循环徽标，并修复 Ch.14 Step 4 的 Omni-182 过渡叠字。
+general reviewer 对两项给 scoped GO；82 个徽标状态和 32 个过渡状态全过，六章目标硬门全过。
+截图 `.bot/out/omni74-badges-group3/14-slow-reader-backpressure-s4-normal.png`；PNG 目检和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/14-slow-reader-backpressure/?step=4`（server 收尾关闭）。
+
 ## lane k2 · 2026-12-17 · ML-226：Ch.19 Step 2 的右到左递推文案与相位断言
 
 - **起点与范围**：HEAD＝`2c97ea7cbc`，工作树干净。按上一轮报告取下一合格 P1 **ML-226**。只改 Ch.19 Step 2、Step 1→2→3 接缝、对应双语 deep、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

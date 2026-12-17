@@ -123,13 +123,17 @@
 
   // Each step reveals one routing event at a time, then holds the finished scene before looping.
   const PHASE_COUNTS = [5, 5, 4, 7, 7, LEAST_FINAL_PHASE + 1, 5, 5, 6];
+  const NO_LOOP_BADGE_STEPS = new Set([2, 3, 4, 5, 7, 9]);
   const PHASE_MS = 1100, REST_MS = 2500;
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const ms = count * PHASE_MS + REST_MS;
     let raf = 0, t0 = 0;
     const tick = (now: number) => {
@@ -538,7 +542,7 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed reset · no retry on B' : 'Constructed reset · no alternate-dispatch loop in this path', phone ? '构造的 reset · 不在 B 重试' : '构造的 reset · 这条路径没有备选 dispatch 循环')}</text>
       {/if}
       <g class="router-loop">
-        <LoopProgress ms={lapMs} {lap} x={phone ? ([4, 5, 6].includes(step) ? 324 : 214) : 640} y={4} label={t('loops', '循环')} />
+        <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? ([4, 5, 6].includes(step) ? 324 : 214) : 640} y={4} label={t('loops', '循环')} />
       </g>
     </svg>
   </div>

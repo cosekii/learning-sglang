@@ -202,3 +202,9 @@
 - **范围与 verdict：** 固定 `df7c1afd25526dddca72ac8d1df04cbdbd9168b4`，只审 Step 4 与 Step 3→4→5 接缝，不扩其他步、后续提交或全章。**12/12、23/24、0 内容洞、1 最终显示洞，scoped NO-GO。** 淘汰规则已明确选择 positive-backlog streams 中 queue-read timestamp 最旧者，且不淘汰触发者；**Omni-176 的已审机制范围关闭**。
 - **新显示缺口：Omni-182（P2）。** 英中 `previous` 入口在 phase 0→1 的真实过渡中，旧读出卡与新读出卡重叠；中文静态检查另有七处 Step 4 标签交叠。稳定 1440 px 的 phase 0–3 截图 `overlaps=[]` 只说明稳定帧无碰撞，不能推翻定时过渡证据。中文 `KEPT` 断言误报不采用，因为页面显示「保留」。Omni-149 只覆盖 Ch.13 的共享 `loops／循环`，不承担本章缺口。
 - **固定证据：** build **138 页**；目标 readability／deep／英中三宽 mobile 通过，`zh-check` 因上述七处交叠失败；两次 transcript 同 SHA-256 `f0e7c184276d5bcd5a0d13cad190b005a0241da885ae1e87c050b9ead000606e`。浏览器审计 **11 entries、41 states、6 seams、56 failures**；真实定时碰撞归 Omni-182，过期文本断言不另立项。独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时 pacing 和真实 realtime session／模型／GPU 验证未运行。证据 `state/coord-1216-2150-review/fixed-review.md`。
+
+## 2026-12-17 · Omni-74 徽标与 Omni-182 过渡（lane k1）
+
+- Steps 4／5 只渐亮固定的淘汰结果，不再显示 `loops／循环`；其余正常机制步保留，八步在 reduced-motion 下都隐藏徽标。Step 4 的手机每相只显示 BEFORE、TRIGGER、SELECT、AFTER 中的一张主卡，桌面保留 BEFORE 和 TRIGGER，SELECT 到 AFTER 不再叠字。
+- general reviewer 对两项均给 **scoped GO**。徽标审计 **82 entries**，本章占 **16 entries**，`failures=[]`；过渡审计从 **62 collisions** 降为 **32 entries、0 collisions**，覆盖英中、桌面／390 px、direct／previous 和全部相位。build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属和显示顺序修复，原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 与 Omni-182 保持开放，等协调固定复审。

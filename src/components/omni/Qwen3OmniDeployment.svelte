@@ -295,13 +295,17 @@
 
   // Each scene builds its own objects and numbers, then holds the finished state.
   const PHASE_COUNTS = [7, 5, 6, 3, 5, 4, 3, 8, 8, 8];
+  const NO_LOOP_BADGE_STEPS = new Set([1, 6, 7, 8]);
   const PHASE_MS = 1100, REST_MS = 2500;
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const ms = count * PHASE_MS + REST_MS;
     let raf = 0, t0 = 0;
     const tick = (now: number) => {
@@ -1096,7 +1100,7 @@
         {/if}
       {/if}
       {#if PHASE_COUNTS[step] > 0}
-        <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label="loops" />
+        <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label="loops" />
       {/if}
     </svg>
   </div>

@@ -90,6 +90,7 @@
 
   // Each step plays its mechanism in held phases, then rests on the finished scene before looping.
   const PHASE_COUNTS = [4, 4, 4, 4, 4, 5, 6, 8];
+  const NO_LOOP_BADGE_STEPS = new Set([4, 5]);
   const PHASE_MS = 1100, REST_MS = 2500;
   const LIFECYCLE = [
     {
@@ -209,11 +210,14 @@
     ['8 ALL 4 EMPTY', '8 四类全空'],
   ] as const;
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const phaseMs = step === 7 ? 1800 : PHASE_MS;
     const ms = count * phaseMs + REST_MS;
     let raf = 0, t0 = 0;
@@ -447,7 +451,7 @@
         <text x={phone ? 15 : 20} y={phone ? 28 : 52} class="tag">{phone ? t('trigger = stream crossing cap · cap = 12 B', '触发者 = 新增后超限的流 · 上限 12 B') : t('trigger = stream whose new bytes cross the cap · fail = end a stream with an error · cap = 12 B', '触发者 = 新增字节后让总量超限的流 · 失败 = 用错误结束一路流 · 上限 = 12 B')}</text>
         <text x={phone ? 15 : 20} y={phone ? 44 : 76} class="tag">{phone ? t('unread bytes · longest wait fails · trigger can fail too', '有未读字节 · 等待最久先失败 · 触发者也会失败') : t('RULE · only streams with unread bytes · the longest-waiting reader fails · the trigger can fail too', '规则 · 只看还有未读字节的流 · 读者等待最久的先失败 · 触发者也可能失败')}</text>
         <text x={phone ? 15 : 20} y={phone ? 60 : 96} class="tag">{phone ? t('fail = stream error · blue kept · orange failed', '失败 = 错误结束 · 蓝 = 保留 · 橙 = 失败流') : t('blue = kept · orange = stream chosen to fail; its bytes leave the total', '蓝 = 保留 · 橙 = 选中失败的流；它的字节从总量减去')}</text>
-        <g opacity={phone ? (phase === 0 ? 1 : 0) : 1} style="transition: opacity 400ms" data-card>
+        <g opacity={phone ? (phase === 0 ? 1 : 0) : 1} visibility={phone && phase !== 0 ? 'hidden' : 'visible'} style="transition: opacity 400ms" data-card>
           <rect x={phone ? 15 : 20} y={beforeY} width={phone ? 270 : 680} height={phone ? 84 : 190} rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x={W / 2} y={beforeY + (phone ? 12 : 21)} text-anchor="middle" class="tag strong">{t('BEFORE · total fits', '之前 · 总量不超上限')}</text>
           <text x={W / 2} y={beforeY + (phone ? 32 : 46)} text-anchor="middle" class="formula">{DELIVERY_IDLE_CASE_STREAMS[0].bytes} + {DELIVERY_IDLE_CASE_STREAMS[1].bytes} = {DELIVERY_IDLE_BEFORE_BYTES} B ≤ {DELIVERY_TEST_CAP_BYTES} B</text>
@@ -459,13 +463,13 @@
             <text x={x + 12} y={streamY + (phone ? 35 : 75)} class="tag">{i === 0 ? t('longest idle time', '最久没读取') : t('larger backlog', '积压更大')}</text>
           {/each}
         </g>
-        <g opacity={(phone ? phase === 1 : phase >= 1) ? 1 : 0} style="transition: opacity 400ms" data-card>
+        <g opacity={(phone ? phase === 1 : phase >= 1) ? 1 : 0} visibility={(phone ? phase === 1 : phase >= 1) ? 'visible' : 'hidden'} style="transition: opacity 400ms" data-card>
           <rect x={phone ? 15 : 170} y={triggerY} width={phone ? 270 : 380} height={phone ? 84 : 76} rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x={W / 2} y={triggerY + (phone ? 12 : 27)} text-anchor="middle" class="tag strong">TRIGGER · req-behind + {DELIVERY_IDLE_TRIGGER_BYTES} B</text>
           <text x={W / 2} y={triggerY + (phone ? 34 : 53)} text-anchor="middle" class="result">{DELIVERY_IDLE_BEFORE_BYTES} + {DELIVERY_IDLE_TRIGGER_BYTES} = {DELIVERY_IDLE_OVER_BYTES} B &gt; {DELIVERY_TEST_CAP_BYTES} B</text>
           <text x={W / 2} y={triggerY + (phone ? 58 : 71)} text-anchor="middle" class="tag">{phone ? t('new bytes crossed cap · not how coordinator chooses', '新增字节造成超限 · 触发身份不决定选谁') : t('new bytes crossed cap · not how the coordinator chooses', '新增字节让总量超限 · 触发身份不决定选谁')}</text>
         </g>
-        <g opacity={phase === 2 ? 1 : 0} style="transition: opacity 400ms" data-card>
+        <g opacity={phase === 2 ? 1 : 0} visibility={phase === 2 ? 'visible' : 'hidden'} style="transition: opacity 400ms" data-card>
           <rect x={phone ? 15 : 20} y={outcomeY} width={phone ? 270 : 680} height={phone ? 110 : 196} rx="11" fill="var(--bg)" stroke="var(--fg)" />
           <text x={W / 2} y={outcomeY + (phone ? 12 : 29)} text-anchor="middle" class="tag strong">{phone ? t('SELECT · unread bytes only', '选择 · 只看未读字节') : t('SELECT · only streams with unread bytes', '选择 · 只看还有未读字节的流')}</text>
           <rect x={phone ? 27 : 40} y={cardY} width={phone ? 120 : 300} height={phone ? 40 : 72} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
@@ -477,7 +481,7 @@
           <text x={W / 2} y={formulaY} text-anchor="middle" class="formula">{phone ? t('100 s > 2 s → longest wait=req-idle', '100 秒 > 2 秒 → 等待最久=req-idle') : t('idle 100 s > 2 s → longest wait=req-idle', '空闲 100 秒 > 2 秒 → 等待最久=req-idle')}</text>
           <text x={W / 2} y={noteY} text-anchor="middle" class="tag">{t('trigger and backlog size do not decide who fails', '触发身份和积压大小都不决定谁失败')}</text>
         </g>
-        <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 400ms" data-card>
+        <g opacity={phase >= 3 ? 1 : 0} visibility={phase >= 3 ? 'visible' : 'hidden'} style="transition: opacity 400ms" data-card>
           <rect x={phone ? 15 : 20} y={outcomeY} width={phone ? 270 : 680} height={phone ? 110 : 196} rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x={W / 2} y={outcomeY + (phone ? 12 : 29)} text-anchor="middle" class="tag strong">{phone ? t('AFTER · longest wait fails · trigger kept', '之后 · 等待最久者失败 · 触发者保留') : t('AFTER · longest-waiting req-idle FAILS · trigger req-behind KEPT', '之后 · 等待最久的 req-idle 失败 · 触发者 req-behind 保留')}</text>
           <rect x={phone ? 27 : 40} y={cardY} width={phone ? 120 : 300} height={phone ? 40 : 72} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
@@ -729,7 +733,7 @@
         <text x={W / 2} y={H - 28} text-anchor="middle" class="rowlabel">{phone ? t('NEXT · CLIENT URL → API A OR B?', '下一步 · 客户端网址 → API A 或 B？') : t('NEXT · PUBLIC URL = CLIENT ADDRESS → API A OR B: WHO TAKES IT?', '下一步 · 公开网址 = 客户端地址 → API A 或 B：谁接收？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed req-1 · no live connection.' : 'Constructed req-1 and first transport failure · no live connection.', '构造 req-1 · 未测量真实连接。')}</text>
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops', '循环')} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops', '循环')} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh} deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />

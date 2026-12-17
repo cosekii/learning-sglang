@@ -100,3 +100,9 @@ Omni-04／19／29 和 Omni-02 的第 15 章部分均关闭，不重做本章。�
 - 独立 general reviewer 一次终审 **scoped GO**：12/12、24/24、内容洞 0、显示洞 0。英文 On the stage 只保留普通请求，双语背景段都包含三条目加减 3 和未画出声明；真实儿童冷读未运行。
 - `.bot/out/omni180-deep-report.json` 为 **4 entries、failures=[]**，覆盖英文桌面／360 和中文 390／430 的抽屉打开、焦点、分节归属和横溢。build **138 页**；Ch.15 transcript 连跑同 SHA-256 `ea9b334ae9ee688d7d5ddeb894b622e15a1baed43ea9ea95177c405f9c23fff0`，9 步无 flag；Step 7 readability 0 机械问题；deep-check、`WAIT=9000` zh-check、英文全章 mobile 和中文 Step 7 mobile 均通过；`git diff --check` 通过。
 - 代表图 `.bot/out/omni180-shot/s7.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、上游测试执行、真实 router／模型／GPU、辅助技术和全站回归未运行。下一合格 P1 为 **Omni-181**。
+
+## 2026-12-17 · Omni-74 徽标范围（lane k1）
+
+- Steps 2／3／4／5／7／9 只渐亮路由结果、探测结果或焦点卡，不再显示 `loops／循环`；Steps 1／6／8 的兼容状态、锁内计数和 session 槽位会变化，保留徽标。九步在 reduced-motion 下都隐藏徽标。
+- general reviewer 给第 13–18 章 **scoped GO**。本组审计 **82 entries**，本章占 **18 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属修复，不把静态结果重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。

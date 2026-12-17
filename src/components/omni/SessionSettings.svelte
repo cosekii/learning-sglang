@@ -84,14 +84,18 @@
   });
 
   const PHASE_COUNTS = [6, 8, 7, 6];
+  const NO_LOOP_BADGE_STEPS = new Set<number>();
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
     phase = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -114,7 +118,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      <LoopProgress ms={lapMs} {lap} x={phone ? (cur.scene === 'hot' ? 260 : 214) : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? (cur.scene === 'hot' ? 260 : 214) : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
       <text x={phone ? 18 : 30} y={phone ? 24 : 32} class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
       <text x={phone ? 18 : 30} y={phone ? 47 : 57} class="small">{cur.scene === 'scopes' ? t(phone ? 'NEW SESSION = live conversation · no Ch. 17 item_1' : 'NEW CONSTRUCTED SESSION = this live conversation · not Ch. 17 item_1/history', phone ? '新 SESSION = 这场对话 · 不接 Ch. 17 的 item_1' : '新构造 SESSION = 这场对话 · 不接 Ch. 17 的 item_1／历史') : cur.scene === 'restart' ? t(phone ? 'S = session from Steps 1–3 · scope = timing' : 'SESSION S = the session from Steps 1–3 · scope = when a change applies', phone ? 'S = 第 1–3 步的 session · 范围 = 生效时机' : 'SESSION S = 第 1–3 步的 session · 范围 = 何时生效') : t(cur.scene === 'hot' && phone ? 'hot = change after opening session · constructed profile' : phone ? 'session = live conversation · scope = change timing' : cur.scene === 'hot' ? 'constructed session = this live conversation · scope = when a change applies' : 'session = this live conversation · scope = when a change applies', cur.scene === 'hot' && phone ? '热更新 = session 打开后可改 · 构造 profile' : cur.scene === 'hot' ? '构造 session = 这场对话 · 范围 = 何时生效' : 'session = 这场对话 · 范围 = 何时生效')}</text>
       <rect x={phone ? 18 : 30} y={phone ? 57 : 69} width="10" height="10" rx="2" fill="var(--accent)" />
