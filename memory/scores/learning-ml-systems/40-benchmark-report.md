@@ -1,5 +1,19 @@
 # 第 40 章评分卡 · 作者材料
 
+## 2026-12-17 · ML-237 Step 1：同一批响应与三个报告口径选择
+
+**scoped 范围为 Ch.40 Step 1 与 Step 1→2 接缝，不扩成其他步或全章 verdict。ML-237 的 Step 1 作者范围已覆盖，finding 保持开放，等待 Step 5 与协调复审；本章继续 `ready:false`。**
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 1 | 12 | W 是正式测量前的 1 个练习请求，它的 24 个 token 不计入；A–D 合计 88 个，错算 W 才会得到 112 个。 | 24 | 0 / 0 |
+
+- **finding 修复**：开场用同一批 A–D 响应引出 warmup、计时和平均方式三个口径选择，保留完整 fixture、W 排除和 88／112 的对照。桌面与手机都定义 warmup；手机 W 卡在所有相位保留短定义，reduced-motion 也不会漏掉。
+- **独立 reviewer**：初审指出手机定义缺失，复审指出 reduced-motion 跳到末相仍看不到定义。补上持久 W 卡定义后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml40-audit/ml40-audit-all-s1.json` 为 **12 entries／42 stage states、8 deep states、`failures=[]`**，覆盖英中桌面、中文 360／390／430 px、direct／previous／reduced 和双语抽屉。探针逐步检查三个口径选择、两种 warmup 定义、完整 fixture 和接缝。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `5efd26855725cb201c20cc00bffbebac7ce9e0cb223c86ff321011217c614617`、5 steps、0 flags；Step 1 readability **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；Step 1 英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。临时 ready 与 transcript 索引已恢复。
+- **来源与边界**：读取 zero-to-sglang Part I Chapter 5 中英文 §§3–5 和既有 pinned `serving.py` 路径。本步只增加报告口径动机和 warmup 定义，不改变构造记录或计算。代表图 `.bot/out/ml40-audit/s1-zh-390-direct-p3.png`；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实服务器／性能测量、辅助技术和全站回归未运行。
+
 ## 2026-12-17 · ML-236 Steps 3–4：平均方式与 [DONE] 尾段的 2×2 对照
 
 **scoped 范围为 Ch.40 Steps 3–4 及 Step 2→3→4 接缝，不扩成其他步、ML-237 或全章 verdict。ML-236 作者范围已覆盖，finding 保持开放，等待协调复审；本章继续 `ready:false`。**

@@ -145,6 +145,16 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
         if (width < 600 && state.controlsBottom > height + 1) fail(scope, `controls below viewport ${state.controlsBottom}>${height}`);
         if (step === 1 && state.phase === 0) {
+          if (lang === 'en' && (!state.captionText.includes('same A–D responses') || !state.captionText.includes('different reports'))) fail(scope, 'opening does not motivate different reports from the same responses');
+          if (lang === 'zh' && (!state.captionText.includes('同一批 A–D 响应') || !state.captionText.includes('不同报告'))) fail(scope, '中文开场没有说明同一批响应能得到不同报告');
+          const choiceMap = lang === 'en' ? 'warmup · clock · averaging' : 'warmup · 计时 · 平均';
+          if (!state.visibleText.includes(choiceMap)) fail(scope, `opening report-choice map missing: ${choiceMap}`);
+          const warmupDefinition = lang === 'en' ? 'warmup = one practice request before measurement' : 'warmup = 正式测量前的 1 个练习请求';
+          if (!state.visibleText.includes(warmupDefinition)) fail(scope, `opening warmup definition missing: ${warmupDefinition}`);
+          if (width < 600) {
+            const persistentDefinition = lang === 'en' ? '1 PRACTICE REQUEST · THEN MEASURE' : '正式测量前的 1 个练习请求';
+            if (!state.visibleText.includes(persistentDefinition)) fail(scope, `persistent phone warmup definition missing: ${persistentDefinition}`);
+          }
           if (state.mechanism.some((m) => m.kind === 'data-warmup' && m.state === 'excluded')) fail(scope, 'negative control: warmup excluded too early');
           if (state.mechanism.some((m) => m.kind === 'data-report-account' && m.populated === 'true')) fail(scope, 'negative control: report populated too early');
           if (state.mechanism.some((m) => m.kind === 'data-counterfactual')) fail(scope, 'negative control: counterfactual visible too early');
@@ -261,6 +271,10 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
     const changed = reduced ? !!last?.mechanism.length : !!(first && last && signature(first) !== signature(last));
     if (!changed) fail(scope, reduced ? 'missing reduced-motion final mechanism' : 'static mechanism');
     if (step === 1 && last) {
+      if (width < 600) {
+        const persistentDefinition = lang === 'en' ? '1 PRACTICE REQUEST · THEN MEASURE' : '正式测量前的 1 个练习请求';
+        if (!last.visibleText.includes(persistentDefinition)) fail(scope, `final phone warmup definition missing: ${persistentDefinition}`);
+      }
       if (!last.mechanism.some((m) => m.kind === 'data-warmup' && m.state === 'excluded')) fail(scope, 'warmup not excluded in final phase');
       if (!last.mechanism.some((m) => m.kind === 'data-report-account' && m.populated === 'true' && m.text.includes('88'))) fail(scope, 'measured 88-token account missing');
       if (!last.mechanism.some((m) => m.kind === 'data-counterfactual') || !last.visibleText.includes('112')) fail(scope, '112-token counterfactual missing');

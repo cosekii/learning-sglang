@@ -52,16 +52,16 @@
     { key: 'total', label: L('TOTAL TOKENS', '总 token'), numerator: BENCH_RETURNED_TOKEN_TOTAL, unit: 'tokens/s', phoneUnit: 'tok/s' },
   ];
   const steps: StepSpec[] = [{
-    caption: `Warmup W has ${BENCH_WARMUP_TOTAL_TOKENS} returned tokens and stays outside. A–D form the separate measured fixture.`,
-    captionZh: `warmup W 有 ${BENCH_WARMUP_TOTAL_TOKENS} 个返回 token，不计入。A–D 组成另一套正式记录。`,
-    title: 'Warmup runs before the report', titleZh: 'warmup 在报告之前运行',
-    mobileTitle: 'Warmup stays outside', mobileTitleZh: 'warmup 不计入报告',
-    subtitle: L('warmup = one practice request before measurement', 'warmup = 正式测量前的 1 个练习请求'),
+    caption: 'The same A–D responses can produce different reports. Warmup, the clock and averaging rules choose the numbers.',
+    captionZh: '同一批 A–D 响应能算出不同报告。warmup、计时和平均方式改变报告数字。',
+    title: 'Same responses, different reports', titleZh: '同一批响应，不同的报告',
+    mobileTitle: 'Same responses, 3 choices', mobileTitleZh: '同一批响应，3 个口径选择',
+    subtitle: L('warmup · clock · averaging', 'warmup · 计时 · 平均'),
     footnote: L('constructed responses only', '仅使用构造响应'),
     note: L(`W's ${BENCH_WARMUP_TOTAL_TOKENS} = input + output; A–D are measured separately.`, `W 的 ${BENCH_WARMUP_TOTAL_TOKENS} = 输入＋输出；A–D 单独计量。`),
     desktopH: 600, phoneH: 310,
     actions: [
-      L('A–D keep their full records; W copies only A.', 'A–D 保留完整记录；W 只复制 A。'),
+      L('warmup = one practice request before measurement', 'warmup = 正式测量前的 1 个练习请求'),
       L(`W returns ${BENCH_WARMUP_TOTAL_TOKENS} tokens; it is excluded.`, `W 返回 ${BENCH_WARMUP_TOTAL_TOKENS} 个 token，被排除。`),
       L(`A–D have ${BENCH_REPORTED_OUTPUT_TOTAL} output tokens and ${BENCH_RETURNED_TOKEN_TOTAL} returned tokens.`, `A–D 有 ${BENCH_REPORTED_OUTPUT_TOTAL} 个输出 token、${BENCH_RETURNED_TOKEN_TOTAL} 个返回 token。`),
       L(`Including W wrongly gives ${BENCH_WARMUP_INCLUDED_REQUESTS} requests and ${BENCH_WARMUP_INCLUDED_TOTAL} tokens.`, `错误计入 W 会得到 ${BENCH_WARMUP_INCLUDED_REQUESTS} 个请求和 ${BENCH_WARMUP_INCLUDED_TOTAL} 个 token。`),
@@ -203,8 +203,8 @@
       {#if step === 0}
         {#if phone}
           <rect x="12" y="88" width="276" height="50" rx="10" fill="var(--panel)" stroke="var(--gen)" />
-          <text x="26" y="103" class="boxtitle">A → WARMUP W</text>
-          <text x="26" y="119" class="mono">16 in · min(8, {BENCH_WARMUP_OUTPUT_CAP}) = {BENCH_WARMUP_OUTPUT_LEN}</text>
+          <text x="26" y="103" class="boxtitle">W = {t('1 PRACTICE REQUEST · THEN MEASURE', '正式测量前的 1 个练习请求')}</text>
+          <text x="26" y="119" class="mono">A: 16 in · min(8, {BENCH_WARMUP_OUTPUT_CAP}) = {BENCH_WARMUP_OUTPUT_LEN}</text>
           <g data-warmup="W" data-state={phase >= 1 ? 'excluded' : 'waiting'}>
             {#if phase >= 1}
               <text x="26" y="136" class="total">W returned = 16 + 8 = 24 · {t('EXCLUDED', '排除')}</text>

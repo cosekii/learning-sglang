@@ -1,9 +1,10 @@
-## Step 1 · Warmup runs before the report
+## Step 1 · Same responses, different reports
 
-> **In one line:** Default warmup reuses A, but its response never enters the four measured responses or their token totals.
+> **In one line:** Warmup, the clock and averaging rules can change the report for the same A–D responses; this step excludes default warmup W.
 
 ### On the stage
 
+- The opening caption and subtitle name three report choices: warmup inclusion, the clock and averaging. The first action defines warmup on both desktop and phone as one practice request before measurement. The phone W card keeps a short definition, `1 PRACTICE REQUEST · THEN MEASURE`, visible in every phase, including reduced motion. This step covers warmup; Steps 2–4 cover the other choices with the same fixture.
 - The measured fixture is visible before any summary. Each A–D row gives `input/output · start→first text→done`: A `16/8 · 20→120→340`, B `16/3 · 500→700→1120`, C `16/8 · 1060→1180→1420` and D `16/5 · 1500→1580→1840`, all in milliseconds.
 - W is the default practice request before measurement. The left card derives it from A: input 16 and requested output `min(8, 32) = 8`. The cap leaves this row unchanged.
 - W has 24 returned tokens: 16 input plus 8 output. That is not the measured set's separate total of 24 output tokens. W is excluded.
