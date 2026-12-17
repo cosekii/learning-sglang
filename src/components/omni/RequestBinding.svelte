@@ -94,7 +94,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const PHONE_HEIGHTS = [940, 980, 720, 900, 1020, 960, 950, 1000, 1000];
+  const PHONE_HEIGHTS = [940, 980, 720, 900, 1020, 960, 950, 1000, 304];
   const DESKTOP_HEIGHTS = [530, 580, 450, 500, 630, 580, 520, 580, 510];
   const W = $derived(phone ? 300 : 720), H = $derived((phone ? PHONE_HEIGHTS : DESKTOP_HEIGHTS)[step]);
   const firstResult = REQUEST_BINDING_TERMINAL_RESULTS[0];
@@ -667,41 +667,68 @@
       <text x={phone ? 15 : 30} y="20" class="tag strong">owners = {t('fixed stage copies · open 1 → 2 → 3', '固定的 stage 副本 · 打开顺序 1 → 2 → 3')}</text>
       <text x={phone ? 5 : 20} y="46" class="pt">·</text>
       <text x={phone ? 15 : 30} y="46" class="tag">{sessionId}#{oldOpenIndex} = {t('name + opening number · close in reverse', '名字 + 开场编号 · 倒序关闭')}</text>
-      <rect x={phone ? 15 : 30} y="62" width="10" height="10" rx="2" fill="var(--accent)" />
-      <text x={phone ? 31 : 46} y="71" class="tag">{t('open', '开着')}</text>
-      <rect x={phone ? 85 : 125} y="62" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
-      <text x={phone ? 101 : 141} y="71" class="tag">{t('closed', '已关')}</text>
-      <rect x={phone ? 175 : 230} y="62" width="10" height="10" rx="2" fill="var(--gen)" />
-      <text x={phone ? 191 : 246} y="71" class="tag">{t('stale ticket', '旧票号')}</text>
+      {#if phase < 4 || phase >= 5}
+        <g data-legend="open">
+          <rect x={phone ? 15 : 30} y="62" width="10" height="10" rx="2" fill="var(--accent)" />
+          <text x={phone ? 31 : 46} y="71" class="tag">{t('open', '开着')}</text>
+        </g>
+      {/if}
+      {#if phase >= 2}
+        <g data-legend="closed">
+          <rect x={phone ? 85 : 125} y="62" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+          <text x={phone ? 101 : 141} y="71" class="tag">{t('closed', '已关')}</text>
+        </g>
+      {/if}
+      {#if phase >= 6}
+        <g data-legend="stale">
+          <rect x={phone ? 175 : 230} y="62" width="10" height="10" rx="2" fill="var(--gen)" />
+          <text x={phone ? 191 : 246} y="71" class="tag">{t('stale ticket', '旧票号')}</text>
+        </g>
+      {/if}
       <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 82 : 16} />
 
       {#each REQUEST_BINDING_SESSION_OWNERS as owner, i}
         {@const closed = (i === 2 && phase >= 2) || (i === 1 && phase >= 3) || (i === 0 && phase >= 4)}
         {@const x = phone ? 15 : 20 + i * 235}
-        {@const y = phone ? 100 + i * 145 : 85}
-        <rect x={x} y={y} width={phone ? 270 : 215} height={phone ? 125 : 140} rx="10" fill="white" stroke={closed ? 'var(--line)' : 'var(--accent)'} stroke-dasharray={closed ? '4 3' : '0'} />
-        <text x={x + 15} y={y + 26} class="rowlabel">owner {i + 1}</text>
-        <text x={x + 15} y={y + 54} class="mono strong">{owner}</text>
-        <text x={x + 15} y={y + (phone ? 88 : 100)} class="legend strong">{closed ? `close ${REQUEST_BINDING_SESSION_OWNERS.length - i} · done` : t('open', '开着')}</text>
-        <text x={x + 15} y={y + (phone ? 110 : 125)} class="tag">{closed ? t('close confirmed', '关闭已确认') : t('waiting for reverse close', '等倒序关闭')}</text>
+        {@const y = phone ? 90 + i * 38 : 85}
+        <rect data-session-owner={i + 1} data-state={closed ? 'closed' : 'open'} x={x} y={y} width={phone ? 270 : 215} height={phone ? 32 : 140} rx="10" fill="white" stroke={closed ? 'var(--line)' : 'var(--accent)'} stroke-dasharray={closed ? '4 3' : '0'} />
+        {#if phone}
+          <text x={x + 12} y={y + 13} class="rowlabel">owner {i + 1} · {owner}</text>
+          <text x={x + 12} y={y + 26} class="tag strong">{closed ? `close ${REQUEST_BINDING_SESSION_OWNERS.length - i} · done · ${t('close confirmed', '关闭已确认')}` : `${t('open', '开着')} · ${t('waiting for reverse close', '等倒序关闭')}`}</text>
+        {:else}
+          <text x={x + 15} y={y + 26} class="rowlabel">owner {i + 1}</text>
+          <text x={x + 15} y={y + 54} class="mono strong">{owner}</text>
+          <text x={x + 15} y={y + 100} class="legend strong">{closed ? `close ${REQUEST_BINDING_SESSION_OWNERS.length - i} · done` : t('open', '开着')}</text>
+          <text x={x + 15} y={y + 125} class="tag">{closed ? t('close confirmed', '关闭已确认') : t('waiting for reverse close', '等倒序关闭')}</text>
+        {/if}
       {/each}
 
-      {@const statusY = phone ? 550 : 240}
-      <rect x={phone ? 15 : 20} y={statusY} width={phone ? 270 : 680} height={phone ? 240 : 145} rx="12" fill="var(--bg)" stroke="var(--line)" />
-      <text x={phone ? 30 : 35} y={statusY + 28} class="rowlabel">CLOSE SESSION {sessionId}#{oldOpenIndex}</text>
-      <text x={phone ? 30 : 35} y={statusY + (phone ? 60 : 52)} class="legend strong">confirmed closes = {closedOwnerCount} / {REQUEST_BINDING_SESSION_OWNERS.length}</text>
-      <text x={phone ? 30 : 35} y={statusY + (phone ? 94 : 80)} class="tag">{phase >= 1 ? t('outputs dropped · pending inputs cleared', '排队输出丢弃 · 待处理输入清空') : t('outputs queued · pending inputs waiting', '输出在排队 · 输入待处理')}</text>
       {#if phone}
-        <text x="30" y={statusY + 128} class="mono">{phase >= 5 ? `${sessionId}#${newOpenIndex} · A → thinker:0` : phase >= 4 ? 'sessions[S] = —' : `sessions[S] = opening ${oldOpenIndex}`}</text>
+        <rect data-session-panel x="15" y="204" width="270" height="62" rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x="30" y="215" class="tag strong">CLOSE SESSION {sessionId}#{oldOpenIndex} · confirmed closes = {closedOwnerCount} / {REQUEST_BINDING_SESSION_OWNERS.length}</text>
+        <text x="30" y="230" class="tag">{phase >= 1 ? t('outputs dropped · pending inputs cleared', '排队输出丢弃 · 待处理输入清空') : t('outputs queued · pending inputs waiting', '输出在排队 · 输入待处理')}</text>
+        <text data-session-route x="30" y="245" class="mono" style:fill={phase >= 5 ? 'var(--accent)' : 'var(--fg)'}>{phase >= 5 ? `${sessionId}#${newOpenIndex} · A → thinker:0` : phase >= 4 ? 'sessions[S] = —' : `sessions[S] = opening ${oldOpenIndex}`}</text>
+        <text x="270" y="245" text-anchor="end" class="tag strong">capacity = {phase >= 5 ? t('reserved', '已保留') : phase === 4 ? t('free', '已释放') : t('reserved', '仍保留')}</text>
+        {#if phase >= 6}
+          <text data-old-ticket x="30" y="260" class="tag strong" style:fill="var(--gen)">{t(`old ticket ${sessionId}#${oldOpenIndex} · append`, `旧票号 ${sessionId}#${oldOpenIndex} · append`)}</text>
+          <text data-old-ticket-verdict x="270" y="260" text-anchor="end" class="tag strong" style:fill="var(--gen)">{oldOpenIndex} ≠ {newOpenIndex} → stale · rejected</text>
+        {:else}
+          <text data-current-ticket={phase >= 5 ? 'true' : undefined} x="30" y="260" class="tag strong" style:fill={phase >= 5 ? 'var(--accent)' : 'var(--fg)'}>{phase >= 5 ? t(`new ticket ${sessionId}#${newOpenIndex} · current opening`, `新票号 ${sessionId}#${newOpenIndex} · 当前开场`) : t(`name ${sessionId} may reopen later · close finished first`, `名字 ${sessionId} 之后可重开 · 先完成关闭`)}</text>
+        {/if}
       {:else}
-        <text x="35" y={statusY + 108} class="mono">sessions[{sessionId}] = {phase >= 5 ? `opening ${newOpenIndex} · next A → thinker:0` : phase >= 4 ? '—' : `opening ${oldOpenIndex}`}</text>
-      {/if}
-      <text x={phone ? 30 : 35} y={statusY + (phone ? 158 : 136)} class="tag strong">capacity = {phase >= 5 ? t(`reserved for ${sessionId}#${newOpenIndex}`, `为 ${sessionId}#${newOpenIndex} 保留`) : phase === 4 ? t('free', '已释放') : t('reserved', '仍保留')}</text>
+        {@const statusY = 240}
+        <rect x="20" y={statusY} width="680" height="145" rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x="35" y={statusY + 28} class="rowlabel">CLOSE SESSION {sessionId}#{oldOpenIndex}</text>
+        <text x="35" y={statusY + 52} class="legend strong">confirmed closes = {closedOwnerCount} / {REQUEST_BINDING_SESSION_OWNERS.length}</text>
+        <text x="35" y={statusY + 80} class="tag">{phase >= 1 ? t('outputs dropped · pending inputs cleared', '排队输出丢弃 · 待处理输入清空') : t('outputs queued · pending inputs waiting', '输出在排队 · 输入待处理')}</text>
+        <text data-session-route x="35" y={statusY + 108} class="mono" style:fill={phase >= 5 ? 'var(--accent)' : 'var(--fg)'}>sessions[{sessionId}] = {phase >= 5 ? `opening ${newOpenIndex} · next A → thinker:0` : phase >= 4 ? '—' : `opening ${oldOpenIndex}`}</text>
+        <text x="35" y={statusY + 136} class="tag strong">capacity = {phase >= 5 ? t(`reserved for ${sessionId}#${newOpenIndex}`, `为 ${sessionId}#${newOpenIndex} 保留`) : phase === 4 ? t('free', '已释放') : t('reserved', '仍保留')}</text>
 
-      {@const staleY = phone ? 820 : 400}
-      <rect x={phone ? 15 : 20} y={staleY} width={phone ? 270 : 680} height={phone ? 120 : 60} rx="10" fill="white" stroke={phase >= 6 ? 'var(--gen)' : phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
-      <text x={phone ? 30 : 35} y={staleY + (phone ? 38 : 25)} class="legend strong">{phase >= 6 ? t(`old ticket ${sessionId}#${oldOpenIndex} · append`, `旧票号 ${sessionId}#${oldOpenIndex} · append`) : phase >= 5 ? t(`new ticket ${sessionId}#${newOpenIndex} · current`, `新票号 ${sessionId}#${newOpenIndex} · 当前开场`) : t(`name ${sessionId} may open again later`, `名字 ${sessionId} 之后可能再次开场`)}</text>
-      <text x={phone ? 30 : 35} y={staleY + (phone ? 78 : 48)} class="tag strong">{phase >= 6 ? `${oldOpenIndex} ≠ ${newOpenIndex} → stale · rejected` : phase >= 5 ? t('the new opening is current', '当前是这次新开场') : t('closing finished before reopening', '先关闭，再重新开场')}</text>
+        {@const staleY = 400}
+        <rect x="20" y={staleY} width="680" height="60" rx="10" fill="white" stroke={phase >= 6 ? 'var(--gen)' : phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
+        <text x="35" y={staleY + 25} class="legend strong">{phase >= 6 ? t(`old ticket ${sessionId}#${oldOpenIndex} · append`, `旧票号 ${sessionId}#${oldOpenIndex} · append`) : phase >= 5 ? t(`new ticket ${sessionId}#${newOpenIndex} · current`, `新票号 ${sessionId}#${newOpenIndex} · 当前开场`) : t(`name ${sessionId} may open again later`, `名字 ${sessionId} 之后可能再次开场`)}</text>
+        <text x="35" y={staleY + 48} class="tag strong">{phase >= 6 ? `${oldOpenIndex} ≠ ${newOpenIndex} → stale · rejected` : phase >= 5 ? t('the new opening is current', '当前是这次新开场') : t('closing finished before reopening', '先关闭，再重新开场')}</text>
+      {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Unconfirmed owner → capacity stays reserved', 'owner 未确认 → 容量仍保留') : t('If an owner does not confirm, its capacity stays reserved.', '如果有 owner 没有确认关闭，它的容量仍然保留。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t("Next: when can S#8's thinker:0 dispatch request A?", '下一章：S#8 的 thinker:0 何时把请求 A 交给 scheduler？')}</text>
       {/if}
