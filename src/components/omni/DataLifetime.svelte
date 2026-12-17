@@ -79,7 +79,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 304 : step === 6 ? 290 : step === 2 ? 390 : step === 5 ? 760 : 700) : (step === 2 ? 470 : step >= 5 ? 470 : 390));
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step <= 1 ? 304 : step === 6 ? 290 : step === 2 ? 390 : step === 5 ? 760 : 700) : (step === 2 ? 470 : step >= 5 ? 470 : 390));
   const panels = $derived([
     { title: t('REUSE NOW · WRONG READ', '现在覆盖 · 读错'), x: phone ? 15 : 20, y: phone ? 96 : 105, w: phone ? 270 : 325 },
     { title: t('WAIT FOR THE READER', '等读者读完'), x: phone ? 15 : 375, y: phone ? 182 : 105, w: phone ? 270 : 325 },
@@ -95,7 +95,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(cur.caption, cur.captionZh)}>
-      {#if PHASE_COUNTS[step] > 1}<svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? (step === 0 || step === 6 ? 20 : step === 2 ? 280 : step === 5 ? 710 : 644) : 20} />{/if}
+      {#if PHASE_COUNTS[step] > 1}<svelte:component this={!reducedMotion ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? (step <= 1 || step === 6 ? 20 : step === 2 ? 280 : step === 5 ? 710 : 644) : 20} />{/if}
       <defs>
         <marker id="lifetime-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
@@ -161,8 +161,8 @@
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Safe reuse only; no specific transport or pool size.', '本图只讲何时能安全复用，不限定传输方式或池子大小。') : t('The diagram covers safe reuse, not a particular transport or pool size.', '本图只讲何时能安全复用，不限定传输方式或池子大小。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: finding A and knowing the read finished.', '下一步：读者怎样找到 A，发送方怎样知道它读完了？') : t('Next: how does the reader find A, and how does the owner know it finished?', '下一步：读者怎样找到 A，发送方怎样知道它读完了？')}</text>
       {:else if step === 1}
-      <text x={phone ? 15 : 20} y="20" class="tag strong">DataRef = {t('a small descriptor for finding a payload', '找数据的小卡片')}</text>
-      <text x={phone ? 15 : 20} y="45" class="tag">{phone ? t('Two stages · one DataRef each · SHM = shared memory', '两个 stage · 各一张 DataRef · SHM = 共享内存') : t('Two reader stages · one descriptor per stage · SHM = shared memory', '两个读取 stage · 每个 stage 一张卡片 · SHM = 共享内存')}</text>
+      <text x={phone ? 15 : 20} y="20" class="tag strong">DataRef = {phone ? t('a card for finding A', '找 A 的小卡片') : t('a small descriptor for finding a payload', '找数据的小卡片')}</text>
+      <text x={phone ? 15 : 20} y={phone ? 42 : 45} class="tag">{phone ? t('Two stages · one DataRef each · SHM = shared memory', '两个 stage · 各一张 DataRef · SHM = 共享内存') : t('Two reader stages · one descriptor per stage · SHM = shared memory', '两个读取 stage · 每个 stage 一张卡片 · SHM = 共享内存')}</text>
       {#if !phone}
         <rect x="20" y="85" width="170" height="230" rx="12" fill="var(--bg)" stroke="var(--line)" />
         <text x="35" y="112" class="rowlabel">{t('SENDER BACKEND', '发送方后端')}</text>
@@ -198,27 +198,22 @@
           {/if}
         {/each}
       {:else}
-        <rect x="15" y="65" width="270" height="85" rx="10" fill="var(--bg)" stroke="var(--line)" />
-        <text x="30" y="90" class="rowlabel">{t('SENDER BACKEND', '发送方后端')}</text>
-        <rect x="40" y="103" width="220" height="32" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="150" y="125" text-anchor="middle" class="mono strong">{t('payload A · tensor bytes stay here', '数据 A · tensor 字节留在这里')}</text>
+        <rect x="15" y="48" width="270" height="22" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="27" y="63" class="tag">{t('SENDER · payload A · tensor bytes stay here', '发送方 · 数据 A · tensor 字节留在这里')}</text>
         {#each fanout as item, i}
-          {@const y = 165 + i * 210}
-          <rect data-fanout-ref={item.stage} x="15" y={y} width="270" height="200" rx="10" fill="white" stroke={phase >= item.describe ? 'var(--accent)' : 'var(--faint)'} stroke-width={phase >= item.describe ? 2 : 1} stroke-dasharray={phase >= item.describe ? '0' : '4 3'} />
+          {@const y = 76 + i * 94}
+          <rect data-fanout-ref={item.stage} x="15" y={y} width="270" height="84" rx="9" fill="white" stroke={phase >= item.describe ? 'var(--accent)' : 'var(--faint)'} stroke-width={phase >= item.describe ? 2 : 1} stroke-dasharray={phase >= item.describe ? '0' : '4 3'} />
           {#if phase >= item.describe}
-            <text x="30" y={y + 20} class="mono strong">DataRef</text>
-            <text x="30" y={y + 43} class="mono">object_id = {item.ref}</text>
-            <text x="30" y={y + 66} class="mono">version = {LIFETIME_DATA_REF_WIRE_VERSION} · {t('format', '格式')}</text>
-            <text x="30" y={y + 89} class="mono">transport = SHM</text>
-            <text x="30" y={y + 112} class="mono">buffer = info + length</text>
-            <text x="30" y={y + 136} class="tag">{t('info = find A · length = byte count', 'info = A 的位置 · length = 字节数')}</text>
+            <text x="27" y={y + 14} class="mono strong">DataRef · {item.stage}</text>
+            <text x="27" y={y + 27} class="mono">object_id = {item.ref}</text>
+            <text x="27" y={y + 40} class="tag">version = {LIFETIME_DATA_REF_WIRE_VERSION} · {t('format', '格式')} · transport = SHM</text>
+            <text x="27" y={y + 53} class="mono">buffer = info + length</text>
+            <text x="27" y={y + 66} class="tag">{t('info = find A · length = byte count', 'info = A 的位置 · length = 字节数')}</text>
           {:else}
-            <text x="150" y={y + 55} text-anchor="middle" class="mono strong">DataRef · not built</text>
-            <text x="150" y={y + 82} text-anchor="middle" class="tag">{t('no target key yet', '还没有 target 键')}</text>
+            <text x="27" y={y + 25} class="mono strong">DataRef · {item.stage} · not built</text>
+            <text x="27" y={y + 46} class="tag">{t('no target key yet', '还没有 target 键')}</text>
           {/if}
-          <line x1="30" x2="270" y1={y + 158} y2={y + 158} stroke="var(--line)" />
-          <text x="30" y={y + 183} class="rowlabel">{item.stage}</text>
-          <text x="270" y={y + 183} text-anchor="end" class="tag strong">{phase >= item.use ? t('FIELDS IN USE · NOT SENT', '使用字段 · 尚未发布') : t('waiting', '等待中')}</text>
+          <text x="27" y={y + 79} class="tag strong">{phase >= item.use ? t('FIELDS IN USE · NOT SENT', '使用字段 · 尚未发布') : t('waiting', '等待中')}</text>
         {/each}
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Target in object_id · no reader count or ACK state', 'object_id 带 target · 无读者计数或 ACK') : t('Each object_id names its target; DataRef has no reader count or ACK state.', '每个 object_id 都带 target；DataRef 没有读者计数或 ACK 状态。')}</text>
