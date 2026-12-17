@@ -14,8 +14,8 @@
 | 6 | 自检 12 | 空读取时 app 允许才用 ⌘C 复制，复制分四拍，旧剪贴板放回去。 | 自检 23 | 0 / 0 |
 | 7 | 自检 12 | 翻译沿用同一条路，看着没译就更坚决再问一次；回收规则后交棒片段。 | 自检 23 | 0 / 0 |
 
-- 作者自检（待协调固定复审）：定向审计 `.bot/out/voxt220-audit/report.json` 182 checks、18 failures，全部是既有的手机纵向超屏（旧 card/request 两步与本轮 Translate 的既有 Voxt-195 范围）；新／重排的 Steps 1／2／5／6 在英中 360／390／430 px controls 底边均 ≤844，全部 7 步在各视口 phase 0→final 可见文字有机制变化、无文字重叠／出界／页面横溢／caption 裁切，桌面可见字最低 ≥10 CSS px，14 个双语 deep drawer 打开、焦点进入、横溢 ≤1。PNG 未由人眼或本模型读取，视觉与真实儿童冷读未跑；Voxt-220 保持开放待协调固定复审。
-- 既有 Voxt-160 Step 6（现 Step 7）手机显示问题仍归 Voxt-195（P2）；旧 Step 2／3 手机纵向超屏未在本轮改，记录为既有显示项。
+- 作者自检（待协调固定复审）：定向审计 `.bot/out/voxt220-audit/report.json` **287 checks、0 failures**。Steps 3／4／7 按手机专用 W=340 重排为 H=306／352／356：Step 3 两框横排＋卡片内选区／补打与图格／发送／失败条；Step 4 三块各一行左右对齐＋请求框／两种补打规则条／三条提示；Step 7 两入口并排＋三迹象＋Strict 两分支（详情在框内）＋单行最终检查＋两行回收＋一行交棒。英中 360／390／430 px 的 direct 与前步入口 controls 底边最大 **841.98 ≤844**，全部 7 步各视口 phase 0→final 可见文字有机制变化、无文字重叠／出界／页面横溢／caption 裁切，全视口可见字最低 ≥10 CSS px；14 个桌面 deep drawer＋42 个英中×360／390／430 手机 deep drawer 打开、焦点进入、`.deep-body` 横溢 ≤1、无表格／公式越界；direct 56＋前步入口 21（English desktop、中文 desktop、中文 390 px × 7 步）＋deep drawer 14／42 全过。`npm run build` **139 页**。PNG 未由人眼或本模型读取，视觉与真实儿童冷读未跑；Voxt-220 保持开放待协调固定复审。
+- Step 3／4／7 的手机纵向超屏已在本 follow-up 修完；`npm run mobile` 只证明无横向布局断裂，不代替 controls 底边 ≤844 的纵向预算审计。
 
 ## 2026-12-15 协调固定复审 `994c8503` · Voxt-160 rev2 Step 6
 

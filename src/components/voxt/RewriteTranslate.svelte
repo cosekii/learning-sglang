@@ -102,9 +102,9 @@
     return t(a.en, a.zh);
   };
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? (step === 5 ? 340 : 300) : 720);
-  const H = $derived((phone ? [314, 300, 766, 746, 314, 356, 870] : [560, 430, 560, 560, 440, 560, 560])[step]);
-  const LP_PHONE = [6, 6, 722, 702, 6, 6, 6];
+  const W = $derived(phone ? (step === 2 || step === 3 || step === 5 || step === 6 ? 340 : 300) : 720);
+  const H = $derived((phone ? [314, 300, 306, 352, 314, 356, 356] : [560, 430, 560, 560, 440, 560, 560])[step]);
+  const LP_PHONE = [6, 6, 6, 6, 6, 6, 6];
 
   const PHASE_COUNTS = [6, 4, 5, 5, 6, 8, 6];
   const PHASE_MS = 900;
@@ -130,11 +130,11 @@
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 14, y: 60, w: 272, h: 46 }, { x: 14, y: 166, w: 272, h: 34 }, { x: 14, y: 196, w: 272, h: 18 }, { x: 14, y: 208, w: 272, h: 34 }, { x: 14, y: 60, w: 272, h: 42 }, { x: 14, y: 250, w: 272, h: 44 }],
     [{ x: 14, y: 70, w: 272, h: 54 }, { x: 14, y: 128, w: 272, h: 20 }, { x: 14, y: 146, w: 272, h: 36 }, { x: 14, y: 192, w: 272, h: 20 }],
-    [{ x: 15, y: 58, w: 270, h: 104 }, { x: 30, y: 204, w: 240, h: 60 }, { x: 30, y: 268, w: 240, h: 128 }, { x: 30, y: 408, w: 240, h: 88 }, { x: 15, y: 528, w: 270, h: 76 }],
-    [{ x: 15, y: 58, w: 270, h: 204 }, { x: 15, y: 272, w: 270, h: 64 }, { x: 15, y: 392, w: 270, h: 64 }, { x: 15, y: 468, w: 270, h: 64 }, { x: 15, y: 548, w: 270, h: 64 }],
+    [{ x: 8, y: 38, w: 324, h: 40 }, { x: 16, y: 102, w: 308, h: 44 }, { x: 16, y: 144, w: 308, h: 44 }, { x: 16, y: 186, w: 308, h: 42 }, { x: 16, y: 224, w: 308, h: 48 }],
+    [{ x: 8, y: 36, w: 324, h: 84 }, { x: 8, y: 122, w: 324, h: 44 }, { x: 8, y: 180, w: 324, h: 42 }, { x: 8, y: 222, w: 324, h: 42 }, { x: 8, y: 266, w: 324, h: 48 }],
     [{ x: 14, y: 60, w: 272, h: 48 }, { x: 14, y: 60, w: 272, h: 48 }, { x: 14, y: 60, w: 272, h: 48 }, { x: 14, y: 60, w: 272, h: 48 }, { x: 10, y: 238, w: 280, h: 44 }, { x: 14, y: 156, w: 272, h: 42 }],
-    [{ x: 14, y: 56, w: 312, h: 30 }, { x: 14, y: 88, w: 312, h: 58 }, { x: 10, y: 152, w: 320, h: 38 }, { x: 14, y: 208, w: 312, h: 24 }, { x: 14, y: 226, w: 312, h: 24 }, { x: 14, y: 244, w: 312, h: 24 }, { x: 14, y: 262, w: 312, h: 24 }, { x: 10, y: 306, w: 320, h: 32 }],
-    [{ x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 58, w: 270, h: 240 }, { x: 15, y: 566, w: 270, h: 200 }],
+    [{ x: 14, y: 58, w: 312, h: 26 }, { x: 14, y: 90, w: 312, h: 56 }, { x: 10, y: 156, w: 320, h: 34 }, { x: 14, y: 212, w: 312, h: 22 }, { x: 14, y: 230, w: 312, h: 22 }, { x: 14, y: 248, w: 312, h: 22 }, { x: 14, y: 266, w: 312, h: 22 }, { x: 10, y: 310, w: 320, h: 28 }],
+    [{ x: 8, y: 34, w: 324, h: 66 }, { x: 8, y: 99, w: 324, h: 26 }, { x: 8, y: 123, w: 324, h: 78 }, { x: 8, y: 208, w: 324, h: 58 }, { x: 8, y: 214, w: 324, h: 50 }, { x: 8, y: 260, w: 324, h: 74 }],
   ] : [
     [{ x: 16, y: 98, w: 318, h: 72 }, { x: 386, y: 98, w: 318, h: 62 }, { x: 386, y: 164, w: 318, h: 42 }, { x: 386, y: 210, w: 318, h: 52 }, { x: 16, y: 96, w: 318, h: 68 }, { x: 20, y: 292, w: 680, h: 108 }],
     [{ x: 16, y: 104, w: 688, h: 56 }, { x: 16, y: 168, w: 688, h: 44 }, { x: 16, y: 196, w: 688, h: 44 }, { x: 16, y: 246, w: 688, h: 28 }],
@@ -184,11 +184,11 @@
   ][Math.min(phase, 5)]);
   const translateStatus = $derived([
     t('waiting for the answer', '等答案'),
-    t('answer = the source?', '答案和原文一样？'),
-    t('same as the source → rejected', '和原文一样 → 拒绝'),
+    t('answer = source?', '答案和原文一样？'),
+    t('same as source → rejected', '和原文一样 → 拒绝'),
     t('Strict retry · asking again', 'Strict 重试 · 再问一次'),
-    t('a translation back → accepted', '译回来了 → 接受'),
-    t('a translation back → accepted', '译回来了 → 接受'),
+    t('translated back → accepted', '译回来了 → 接受'),
+    t('translated back → accepted', '译回来了 → 接受'),
   ][Math.min(phase, 5)]);
 
   // Step 6's clipboard: the snapshot value, the copied selection, then the
@@ -348,8 +348,8 @@
       {/if}
 
       {#if step === 2}
-        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('THE CARD · OPENS WITH THE MICROPHONE', '输入卡 · 和麦克风一起来')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('one press of the Rewrite shortcut does both', '按一下改写快捷键，两件事同时发生')}</text>
+        <text x={phone ? 14 : W / 2} y={phone ? 20 : 27} text-anchor={phone ? 'start' : 'middle'} class="title">{phone ? t('THE CARD · MIC ON', '输入卡 · 来了') : t('THE CARD · OPENS WITH THE MICROPHONE', '输入卡 · 和麦克风一起来')}</text>
+        <text x={W / 2} y={phone ? 34 : 50} text-anchor="middle" class="subtitle">{t('one press of the Rewrite shortcut does both', '按一下改写快捷键，两件事同时发生')}</text>
         {#if !phone}
           <rect x="20" y="110" width="170" height="60" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="105" y="136" text-anchor="middle" class="detail">{t('you press the', '你按下')}</text>
@@ -388,47 +388,45 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Source: rewrite_box.go — the box holds at most ${VOXT_BOX_MAX_IMAGES} pictures.`, `出处：rewrite_box.go —— 卡片最多装 ${VOXT_BOX_MAX_IMAGES} 张图。`)}</text>
         {:else}
-          <rect x="15" y="52" width="270" height="44" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="150" y="79" text-anchor="middle" class="detail">{t('you press the Rewrite shortcut', '你按下改写快捷键')}</text>
-          <rect x="15" y="112" width="270" height="44" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="150" y="139" text-anchor="middle" class="detail">{t('the microphone starts', '麦克风开始录音')}</text>
-          <rect x="15" y="172" width="270" height="330" rx="10" fill="none" stroke="var(--fg)" stroke-dasharray="6 5" />
+          <rect x="10" y="42" width="155" height="34" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="18" y="57" class="detail">{t('you press the', '你按下')}</text>
+          <text x="18" y="71" class="detail">{t('Rewrite shortcut', '改写快捷键')}</text>
+          <rect x="175" y="42" width="155" height="34" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="183" y="57" class="detail">{t('the microphone', '麦克风')}</text>
+          <text x="183" y="71" class="detail">{t('starts', '开始录音')}</text>
+          <rect x="10" y="84" width="320" height="196" rx="10" fill={phase >= 1 ? 'var(--bg)' : 'none'} stroke="var(--fg)" stroke-dasharray={phase >= 1 ? '' : '6 5'} />
           {#if phase >= 1}
-            <rect x="15" y="172" width="270" height="330" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="194" class="label">{t('THE CARD', '这张卡片')}</text>
-            <rect x="30" y="204" width="240" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="42" y="226" class="label blue">{t('SELECTED TEXT', '选中的文字')}</text>
-            <text x="42" y="248" class="mono">{selShort}</text>
+            <text x="22" y="100" class="label">{t('THE CARD', '这张卡片')}</text>
+            <rect x="20" y="106" width="300" height="36" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="30" y="120" class="label blue">{t('SELECTED TEXT', '选中的文字')}</text>
+            <text x="30" y="136" class="mono">{selShort}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="30" y="280" width="240" height="44" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="42" y="306" class="detail">{`TYPED · ${typedShown}`}</text>
-            <rect x="30" y="340" width="240" height="56" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <rect x="20" y="148" width="190" height="36" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="30" y="170" class="detail">{`TYPED · ${typedShown}`}</text>
             {#each Array(VOXT_BOX_MAX_IMAGES) as _, i}
-              <rect x={42 + i * 46} y="350" width="36" height="30" rx="6" fill="none" stroke="var(--fg)" stroke-dasharray="4 3" />
+              <rect x={220 + i * 25} y="150" width="20" height="18" rx="5" fill="none" stroke="var(--fg)" stroke-dasharray="4 3" />
             {/each}
-            <text x="228" y="370" class="detail">{`≤ ${VOXT_BOX_MAX_IMAGES}`}</text>
+            <text x="220" y="182" class="detail">{t(`≤ ${VOXT_BOX_MAX_IMAGES} pictures`, `≤ ${VOXT_BOX_MAX_IMAGES} 张图`)}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="30" y="412" width="240" height="76" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="42" y="436" class="detail">{t('shortcut again / Enter', '再按快捷键 / 回车')}</text>
-            <text x="42" y="458" class="detail">{t('· sends', '· 发送')}</text>
-            <text x="42" y="480" class="detail">{t('Esc closes · nothing sent', 'Esc 关闭 · 不发送')}</text>
+            <rect x="20" y="190" width="300" height="34" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="205" class="detail">{t('shortcut again / Enter · sends', '再按快捷键 / 回车 · 发送')}</text>
+            <text x="30" y="220" class="detail">{t('Esc closes · nothing sent', 'Esc 关闭 · 不发送')}</text>
           {/if}
           {#if phase >= 4}
-            <rect x="15" y="528" width="270" height="76" rx="10" fill="var(--bg)" stroke="var(--eos)" />
-            <text x="30" y="552" class="label">{t('a failed send comes back', '发送失败会回来')}</text>
-            <text x="30" y="576" class="detail">{t('everything kept', '所有内容保留')}</text>
-            <text x="30" y="596" class="detail">{t('Enter sends again', '回车再发一次')}</text>
+            <rect x="20" y="228" width="300" height="40" rx="8" fill="var(--bg)" stroke="var(--eos)" />
+            <text x="30" y="243" class="label">{t('a failed send comes back', '发送失败会回来')}</text>
+            <text x="30" y="259" class="detail">{t('everything kept · Enter sends again', '所有内容保留 · 回车再发一次')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Source: rewrite_box.go · ≤ ${VOXT_BOX_MAX_IMAGES} pictures.`, `出处：rewrite_box.go · 最多 ${VOXT_BOX_MAX_IMAGES} 张图。`)}</text>
         {/if}
       {/if}
 
       {#if step === 3}
-        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('ONE REQUEST · A FIXED ORDER', '一个请求 · 固定顺序')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('the parts always travel in the same order', '几个部分永远按同一个顺序走')}</text>
         {#if !phone}
+          <text x={W / 2} y="27" text-anchor="middle" class="title">{t('ONE REQUEST · A FIXED ORDER', '一个请求 · 固定顺序')}</text>
+          <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('the parts always travel in the same order', '几个部分永远按同一个顺序走')}</text>
           <rect x="20" y="86" width="300" height="64" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="36" y="110" class="label blue">{t('<selected_text>', '<selected_text>')}</text>
           <text x="36" y="134" class="mono">{selShort}</text>
@@ -463,38 +461,40 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/session/write.go; internal/compose/compose.go (RewriteMessage).', '出处：internal/session/write.go；internal/compose/compose.go（RewriteMessage）。')}</text>
         {:else}
-          <rect x="15" y="52" width="270" height="60" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="30" y="74" class="label blue">{t('<selected_text>', '<selected_text>')}</text>
-          <text x="30" y="98" class="mono">{selShort}</text>
-          <rect x="15" y="124" width="270" height="60" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="30" y="146" class="label">{t('<typed_text>', '<typed_text>')}</text>
-          <text x="30" y="170" class="mono">{typedText}</text>
-          <rect x="15" y="196" width="270" height="60" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="218" class="label">{t('<instruction>', '<instruction>')}</text>
-          <text x="30" y="242" class="mono">{t('spoken instruction', '口述的指令')}</text>
+          <text x="14" y="18" text-anchor="start" class="title">{t('ONE REQUEST · ORDER', '一个请求 · 固定顺序')}</text>
+          <text x={W / 2} y="33" text-anchor="middle" class="subtitle">{t('the parts always travel in the same order', '几个部分永远按同一个顺序走')}</text>
+          <rect x="10" y="40" width="320" height="24" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="20" y="56" class="label blue">{t('<selected_text>', '<selected_text>')}</text>
+          <text x="320" y="56" text-anchor="end" class="mono">{selShort}</text>
+          <rect x="10" y="68" width="320" height="24" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="20" y="84" class="label">{t('<typed_text>', '<typed_text>')}</text>
+          <text x="320" y="84" text-anchor="end" class="mono">{typedText}</text>
+          <rect x="10" y="96" width="320" height="24" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="20" y="112" class="label">{t('<instruction>', '<instruction>')}</text>
+          <text x="320" y="112" text-anchor="end" class="mono">{t('spoken: "make it sound sure"', '口述：make it sound sure')}</text>
           {#if phase >= 1}
-            <rect x="15" y="272" width="270" height="64" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="150" y="298" text-anchor="middle" class="label">{t('ONE REQUEST', '一个请求')}</text>
-            <text x="150" y="322" text-anchor="middle" class="detail">{requestLine}</text>
-            <text x={W / 2} y="366" text-anchor="middle" class="formula">{t('selected → typed → instruction', '选中 → 补打 → 指令')}</text>
+            <rect x="10" y="124" width="320" height="40" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="20" y="139" text-anchor="start" class="label">{t('ONE REQUEST', '一个请求')}</text>
+            <text x="20" y="156" text-anchor="start" class="detail">{requestLine}</text>
+            <text x={W / 2} y="178" text-anchor="middle" class="formula">{t('selected → typed → instruction', '选中 → 补打 → 指令')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="15" y="392" width="270" height="64" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="416" class="detail">{t('nothing selected? typed and spoke', '没选中？补打又说了话')}</text>
-            <text x="30" y="440" class="detail">{t('→ source; did not speak → instruction', '→ 是来源；没说话 → 变成指令')}</text>
+            <rect x="10" y="184" width="320" height="36" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="20" y="198" class="detail">{t('nothing selected? typed and spoke → source', '没选中？补打又说了话 → 是来源')}</text>
+            <text x="20" y="213" class="detail">{t('typed and did not speak → instruction', '补打但没说话 → 变成指令')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="15" y="468" width="270" height="64" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="492" class="detail">{t('nothing selected or typed? speech alone', '没选中也没补打？只有口述')}</text>
-            <text x="30" y="516" class="detail">{t('no typed or spoken instruction → nothing sent', '没补打也没说话 → 不发')}</text>
+            <rect x="10" y="225" width="320" height="36" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="20" y="239" class="detail">{t('nothing selected or typed? speech alone', '没选中也没补打？只有口述')}</text>
+            <text x="20" y="254" class="detail">{t('no typed or spoken instruction → nothing sent', '没补打也没说话 → 不发')}</text>
           {/if}
           {#if phase >= 4}
-            <text x="22" y="560" class="pt">·</text>
-            <text x="32" y="560" class="detail">{t('card text & pictures read at send', '发送时才读卡片的字和图')}</text>
-            <text x="22" y="582" class="pt">·</text>
-            <text x="32" y="582" class="detail">{t('they win over the clipboard picture', '它们盖过剪贴板的图')}</text>
-            <text x="22" y="604" class="pt">·</text>
-            <text x="32" y="604" class="detail">{t('an unsent window is never shot', '不发送的窗口不截图')}</text>
+            <text x="14" y="276" class="pt">·</text>
+            <text x="24" y="276" class="detail">{t('card text & pictures read at send', '发送时才读卡片的字和图')}</text>
+            <text x="14" y="292" class="pt">·</text>
+            <text x="24" y="292" class="detail">{t("they win over the clipboard picture", '它们盖过剪贴板的图')}</text>
+            <text x="14" y="308" class="pt">·</text>
+            <text x="24" y="308" class="detail">{t('an unsent window is never shot', '不发送的窗口不截图')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: write.go; compose.go.', '出处：write.go；compose.go。')}</text>
         {/if}
@@ -649,8 +649,8 @@
       {/if}
 
       {#if step === 6}
-        <text x={phone ? 14 : W / 2} y={phone ? 24 : 27} text-anchor={phone ? 'start' : 'middle'} class="title">{phone ? t('TRANSLATE · A LANGUAGE', '翻译 · 指令换成一种语言') : t('TRANSLATE · A LANGUAGE AS THE INSTRUCTION', '翻译 · 指令换成一种语言')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('the same route as Rewrite, one word changed', '和改写同一条路，只换了一个词')}</text>
+        <text x={phone ? 14 : W / 2} y={phone ? 18 : 27} text-anchor={phone ? 'start' : 'middle'} class="title">{phone ? t('TRANSLATE · A LANGUAGE', '翻译 · 指令换成一种语言') : t('TRANSLATE · A LANGUAGE AS THE INSTRUCTION', '翻译 · 指令换成一种语言')}</text>
+        <text x={W / 2} y={phone ? 33 : 50} text-anchor="middle" class="subtitle">{t('the same route as Rewrite, one word changed', '和改写同一条路，只换了一个词')}</text>
         {#if !phone}
           <rect x="20" y="64" width="330" height="58" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="86" class="detail">{t('you speak → translate what you said', '你说话 → 翻译你说的')}</text>
@@ -701,55 +701,47 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/session/write.go; internal/compose/translate.go.', '出处：internal/session/write.go；internal/compose/translate.go。')}</text>
         {:else}
-          <rect x="15" y="52" width="270" height="84" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="76" class="detail">{t('you speak → translate it', '你说话 → 翻译它')}</text>
-          <text x="30" y="106" class="mono">{t('明天见 → See you…', '明天见 → See you…')}</text>
-          <rect x="15" y="148" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="172" class="label">{t('SELECTION · NO SPEECH', '选中 · 不需要说话')}</text>
-          <text x="30" y="198" class="mono">{`source: ${sourceLine}`}</text>
-          <text x="30" y="224" class="mono" class:eos={phase === 2}>{`answer: ${translateAnswer}`}</text>
-          <text x="30" y="252" class="detail" class:eos={phase === 2}>{translateStatus}</text>
+          <rect x="8" y="36" width="150" height="32" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="16" y="49" class="detail">{t('you speak → translate it', '你说话 → 翻译它')}</text>
+          <text x="16" y="64" class="mono">{t('明天见 → See you…', '明天见 → See you…')}</text>
+          <rect x="162" y="36" width="170" height="62" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="170" y="49" class="label">{t('SELECTION · NO SPEECH', '选中 · 不需要说话')}</text>
+          <text x="170" y="64" class="mono">{`source: ${sourceLine}`}</text>
+          <text x="170" y="79" class="mono" class:eos={phase === 2}>{`answer: ${translateAnswer}`}</text>
+          <text x="170" y="94" class="detail" class:eos={phase === 2}>{translateStatus}</text>
           {#if phase >= 1}
-            <rect x="15" y="312" width="270" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="336" class="detail">{t('no language picked? back into', '没挑语言？译回你的')}</text>
-            <text x="30" y="358" class="detail">{t('your main language', '主要语言')}</text>
+            <rect x="8" y="102" width="324" height="20" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="16" y="116" class="detail">{t('no language picked? back in your main language', '没挑语言？译回你的主要语言')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="15" y="398" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="422" class="label">{t('THREE SIGNS · OTHER-SCRIPT SOURCE', '三种迹象 · 原文另一种文字')}</text>
-            <text x="34" y="450" class="pt">·</text>
-            <text x="44" y="450" class="detail">{t('= source again (not Chinese→Chinese)', '和原文一样（中文译中文不算）')}</text>
-            <text x="34" y="472" class="pt">·</text>
-            <text x="44" y="472" class="detail">{t('whole source beside it,', '原文整段在旁，')}</text>
-            <text x="44" y="490" class="detail">{t('a bracketed name is fine', '括号里的名字不算')}</text>
-            <text x="34" y="512" class="pt">·</text>
-            <text x="44" y="512" class="detail">{t('mostly the wrong script', '大多不是目标文字')}</text>
-            <text x="30" y="538" class="detail">{t('tags: normal → accept, echo → retry', '标签：正常 → 接受，重复 → 再问')}</text>
+            <rect x="8" y="126" width="324" height="72" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="16" y="139" class="label">{t('THREE SIGNS · OTHER-SCRIPT SOURCE', '三种迹象 · 原文另一种文字')}</text>
+            <text x="14" y="154" class="pt">·</text>
+            <text x="24" y="154" class="detail">{t('= source again (not Chinese→Chinese)', '和原文一样（中文译中文不算）')}</text>
+            <text x="14" y="169" class="pt">·</text>
+            <text x="24" y="169" class="detail">{t('whole source beside it; a bracketed name is fine', '原文整段在旁；括号里的名字不算')}</text>
+            <text x="14" y="184" class="pt">·</text>
+            <text x="24" y="184" class="detail">{t('mostly wrong script · tags: normal→accept, echo→retry', '大多不是目标文字 · 标签：正常→接受，重复→再问')}</text>
           {/if}
           {#if phase >= 3}
-            <text x={W / 2} y="576" text-anchor="middle" class="label blue">{t('one Strict retry · two failure branches', '同一个 Strict 重试 · 两条失败分支')}</text>
-            <rect x="15" y="584" width="270" height="52" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
-            <text x="28" y="604" class="label">{t('REQUEST FAILS', '请求失败')}</text>
-            <rect x="15" y="644" width="270" height="52" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
-            <text x="28" y="664" class="label">{t('RETURNS THE ECHO', '又回同样的回显')}</text>
+            <text x={W / 2} y="212" text-anchor="middle" class="label blue">{t('one Strict retry · two failure branches', '同一个 Strict 重试 · 两条失败分支')}</text>
+            <rect x="8" y="218" width="160" height="40" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
+            <text x="16" y="233" class="label">{t('REQUEST FAILS', '请求失败')}</text>
+            <rect x="172" y="218" width="160" height="40" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
+            <text x="180" y="233" class="label">{t('RETURNS THE ECHO', '又回同样的回显')}</text>
           {/if}
           {#if phase >= 4}
-            <text x="28" y="623" class="detail">{t('first answer kept → same check', '第一个答案留着 → 同一道检查')}</text>
-            <text x="28" y="683" class="detail">{t('same echo → same check', '同样的回显 → 同一道检查')}</text>
+            <text x="16" y="249" class="detail">{t('first answer → same check', '第一个答案留着 → 同一道检查')}</text>
+            <text x="180" y="249" class="detail">{t('same echo → same check', '同样的回显 → 同一道检查')}</text>
           {/if}
           {#if phase >= 5}
-            <line x1="150" y1="696" x2="150" y2="708" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
-            <rect x="15" y="706" width="270" height="52" rx="10" fill="var(--eos-soft)" stroke="var(--eos)" stroke-width="2" />
-            <text x="28" y="726" class="detail">{t('final check: echo + wrong script', '最后检查：回显 + 文字不对')}</text>
-            <text x="28" y="746" class="label" fill="var(--eos)">{t('→ FAILED · no insert', '→ FAILED · 不插入')}</text>
+            <rect x="8" y="264" width="324" height="22" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" stroke-width="2" />
+            <text x="16" y="279" class="detail">{t('final check: echo + wrong script → FAILED · no insert', '最后检查：回显 + 文字不对 → FAILED · 不插入')}</text>
+            <text x="16" y="295" class="detail">{t('· read first · ⌘C only if empty and allowed', '· 先读选区 · 空的且允许才用 ⌘C')}</text>
+            <text x="16" y="310" class="detail">{t('· no words → nothing sent · one Strict retry', '· 没补打也没说话 → 不发 · 一次 Strict 重试')}</text>
+            <text x={W / 2} y="328" text-anchor="middle" class="cut">{t('Next: one spoken trigger types a saved passage?', '下一章：一句暗号打出存好的一整段？')}</text>
           {/if}
-          {#if phase >= 5}
-            <text x="18" y="780" class="detail">{t('· read first · ⌘C only if empty and allowed', '· 先读选区 · 空的且允许才用 ⌘C')}</text>
-            <text x="18" y="798" class="detail">{t('· no typed/spoken → nothing sent · one Strict retry', '· 没补打也没说话 → 不发 · 一次 Strict 重试')}</text>
-            <text x={W / 2} y="822" text-anchor="middle" class="cut">{t('Next: how does one spoken trigger', '下一章：说一句暗号，')}</text>
-            <text x={W / 2} y="842" text-anchor="middle" class="cut">{t('type a whole saved passage?', '怎样打出存好的一整段？')}</text>
-          {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: write.go; translate.go.', '出处：write.go；translate.go。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('write.go; translate.go.', '出处：write.go；translate.go。')}</text>
         {/if}
       {/if}
       {#if focus}

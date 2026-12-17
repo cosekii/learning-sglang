@@ -20756,3 +20756,12 @@ build 138、transcript 5 steps、readability／deep-check／zh-check／mobile／
 Step 5 新增检查后贴回同一 app 的可见终态，旧异常形状表移入 deep 显式图外小节；Translate 末相回收规则再交棒 snippets；双语 deep／MDX／plan／transcript 同步。
 审计 182 checks：7 步英中×桌面／三宽手机 phase 0→final 均有机制变化、无重叠／出界／页面横溢，桌面字 ≥10 CSS px，14 deep drawer 全过；新 Steps 1／2／5／6 controls ≤844，剩余 18 失败为既有手机纵向超屏（旧 card／request 与 Translate Voxt-195）。
 build 138、transcript 7 steps 0 flag、readability／deep-check／zh-check／英中与中文 mobile 全过；PNG 未目检、真实冷读未跑；Voxt-220 待协调复审。
+
+
+## 2026-12-16 lane d · Voxt-220 复审修正（Steps 3／4／7 手机纵向预算、审计补全、评分纠正）
+
+- **范围：** 只改 Inside Voxt 第 17 章 `RewriteTranslate.svelte` 的手机专用布局（Steps 3 输入卡、4 请求、7 翻译），更新 `.bot/out/voxt220-audit.mjs`、生成 transcript、评分卡与本节记录；桌面舞台、caption、deep 与机制内容保留。Steps 2／3／5／6 改用 W=340；Steps 3／4／7 手机 H=306／352／356。
+- **Steps 3／4／7 手机重排（不删机制、字号 ≥10 CSS px）：** Step 3 把「按快捷键」「麦克风启动」两框并排，卡片内保留 SELECTED TEXT、TYPED（`add → add the time`）、最多 4 图格、发送条与失败条；Step 4 三块 `<selected_text>`／`<typed_text>`／`<instruction>` 各占 24 高一行（标签左、值右对齐），请求框、公式、两种补打规则条、三条提示全部保留；Step 7 两入口并排，选区框同时显示 source／answer／status，保留三迹象、Strict 重试两分支（`first answer → same check`／`same echo → same check` 在框内）、最终检查单行、回收两行与一行交棒。状态文案收短为 `answer = source?`／`same as source → rejected`／`translated back → accepted`。
+- **实测（`.bot/out/voxt220-audit/report.json`）：** **287 checks、0 failures**。direct 56（7 步×英中×桌面 1440×900＋手机 360／390／430）；前步入口 21（English desktop、中文 desktop、中文 390 px × 7 步，Step 1 从第 16 章末步 Next 进入，其余 `?step=N-1` 后 ArrowRight）；双语文 desktop deep drawer 14；英中×360／390／430×7 步手机 deep drawer 42。手机 controls 底边最大 **841.98 ≤844**（此前 Steps 3／4／7 为 1355.52／1331.98／1477.83 等 18 条失败已清零），所有 direct／prev 组合 phase 0→final 可见文字有机制变化，无文字重叠／出界／页面横溢／caption 裁切，全视口可见 SVG 字 ≥10 CSS px；14 桌面 drawer 打开并复测舞台小字，42 手机 drawer 全部 `aria-expanded=true`、焦点进入、`.deep-body` 与 document 横溢 ≤1、无表格／公式越界。
+- **纠正：** 上一轮把 18 条失败写成「既有 Voxt-195 范围」不准确——Step 3 不在 Voxt-195 文档点名范围内；现已全部修复并复测为零。标准 `mobile` 只检出横向布局断裂，不代替 EVAL 167 的 controls ≤844 纵向预算；`npm run build` 现为 **139 页**（上一轮报告 138 页已过时）。
+- **硬门（dev 4327，`BOOK=voxt ONLY=17`）：** build **139 页**；transcript 7 steps 0 flag；readability 7 步 0 mechanical problem；`BOOK=voxt deep-check 17` ok；`zh-check` all clear；英中 mobile 360／390／430 无布局断裂；中文 Steps 3／4／7 逐步字号门全过；`git diff --check` 干净。PNG 未由人眼或本模型查看，真实儿童冷读未跑；dev server 轮末关闭。
