@@ -1,3 +1,22 @@
+## lane k1 · 2026-12-17 · Omni-165：Ch.2 Step 4 的英文手机权重句
+
+- **起点与范围**：HEAD＝`30a7b9111d`，工作树干净。Omni-185／191／192／194 已有待审材料，Omni-186～190／193 仍是目标错配，Omni-195～197 等坐标迁移；本书没有下一章或新步可接。按上一轮候选处理最老未修 P2 **Omni-165**，只改 Ch.2 Step 4 phase 2 的英文手机短句和本报告；不改桌面、中文、其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **最小修复**：英文手机把 `two TP ranks form; each gets two weights on its own GPU` 缩为 `2 TP ranks form · each GPU gets 2 weights`。caption 已说明每张 GPU 一个 TP rank，phase 2 的 rank 0／GPU 0 与 rank 1／GPU 1 卡仍分别显示 `w0 = [5, 6]` 和 `w1 = [7, 8]`，所以权重分配与一卡一 rank 的机制未变。英文桌面和中文原文保持不变。
+- **定点复现与复审**：改前六种英文手机 direct／previous 组合都能在 counter `04 / 09`、phase 2 复现文字越出 SVG；改后同一探针六种组合均为零左右溢出。general reviewer 独立重跑这六组，确认两个 rank 卡均为 `formed`、opacity 1，页面与 caption 也无溢出；短句两侧余量分别为 **36.87／40.30／44.91 CSS px**。终审 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。
+- **动画与抽屉矩阵**：`.bot/out/omni165-row-allreduce-audit/report.json` 为 **14 entries、36 stage states、8 deep states、30 mechanism transitions、failures=[]**，覆盖英中桌面、中文 390 px、direct／previous、全部六相和双语三宽抽屉；最低可见字 **10.760294 CSS px**，负控可检出。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `2c5f2bf42afac7957bee1ee6a428fdcbeb61ec99ab792eb4312efdca8cdfd3b0`、9 steps、0 flags；Step 4 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Step 4 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。首次 transcript 误连默认 4321 返回 404，改传本树 4325 base 后通过；一次双跑总时限不足，第二次单跑完成，未计作教程失败。
+- **证据边界与剩余**：代表图 `.bot/out/omni165-shot/s4-en-390-direct-p2.png` 和 `s4-en-390-previous-p2.png`。当前模型不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4325** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。Omni-165 等协调固定复审，新增／关闭协调 finding **0／0**；下一轮先重读 direction／review，P2 候选为 Omni-166。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---|---:|---:|---:|
+| 4 | 同一个 stage 的四个权重分成两对，两个 TP rank 各在自己的 GPU 上拿到一对。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-165 作者返工，Ch.2 Step 4 的英文手机短句不再越出 SVG，两个 TP rank 各得两个权重的机制保持不变。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 139 页、transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 全过；定向审计 14 entries 零失败。
+截图 `.bot/out/omni165-shot/s4-en-390-direct-p2.png`；PNG 目检和真实儿童冷读未跑，真实模型／GPU 也未运行。
+本地页 `http://localhost:4325/learning-sglang/omni/ch/02-spg-topology/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-164：Ch.1 Steps 1／9／28／34 的中文手机首屏
 
 - **起点与范围**：HEAD＝`08ad8e767c`，工作树干净。Omni-185／191／192／194 已有待审材料，其他 P0／P1 已关闭、目标错配或等待坐标迁移；Ch.24 已收束全书。按上一轮候选处理最老未修 P2 **Omni-164**，只改 Ch.1 四个目标步的手机布局、评分卡和本报告；不改其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

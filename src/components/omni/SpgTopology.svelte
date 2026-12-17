@@ -437,7 +437,7 @@
       <text data-row="now" x={W / 2} y={phone ? 800 : 430} text-anchor="middle" class="tag strong">now: {[
         t(`one stage has ${TP_ROW_EXAMPLE_WEIGHTS.length} weights on one GPU`, `一个 stage 的 ${TP_ROW_EXAMPLE_WEIGHTS.length} 个权重在一张 GPU 上`),
         t(`one process computes y = ${TP_ROW_EXAMPLE_TOTAL}`, `一个进程算出 y = ${TP_ROW_EXAMPLE_TOTAL}`),
-        t(`two TP ranks form; each gets two weights on its own GPU`, `两个 TP rank 形成，各在自己的 GPU 上分到两个权重`),
+        t(phone ? `2 TP ranks form · each GPU gets 2 weights` : `two TP ranks form; each gets two weights on its own GPU`, `两个 TP rank 形成，各在自己的 GPU 上分到两个权重`),
         t(`rank 0 computes ${TP_ROW_EXAMPLE_PARTITIONS[0].partial}`, `rank 0 算出 ${TP_ROW_EXAMPLE_PARTITIONS[0].partial}`),
         t(`rank 1 computes ${TP_ROW_EXAMPLE_PARTITIONS[1].partial}`, `rank 1 算出 ${TP_ROW_EXAMPLE_PARTITIONS[1].partial}`),
         t(`SUM all-reduce gives both ranks ${TP_ROW_EXAMPLE_TOTAL}`, `SUM all-reduce 让两个 rank 都得到 ${TP_ROW_EXAMPLE_TOTAL}`),
