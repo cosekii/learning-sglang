@@ -2,15 +2,15 @@
 
 ## 2026-12-16 作者修旧（待协调固定复审）· Voxt-221
 
-**Voxt-221 修复范围：** Step 4（请求）把三个陈列块换成模型实际收到的完整用户消息框。框内按 `RewriteMessage` 的 `wrap` 输出完整的 `<selected_text>`…`</selected_text>`、`<typed_text>`…`</typed_text>`、`<instruction>`…`</instruction>` 三段，按顺序逐段出现；后面给出两个无选区例子的实际消息：补打 + 说话时补打的字填进 `<selected_text>`、没有 `<typed_text>` 块，只补打没说话时只剩 `<instruction>` 包着补打的字。公式写标签顺序与「空的部分不写」，底部保留只有口述、什么都不发与发送时读卡片／剪贴板图的说明；手机布局把每个带标签的部分压成一行（选区折成两行），合并发送时读取一行并在 deep 标明省略的剪贴板图片对比与单独空部分规则。双语 deep、MDX、transcript 同步。
+**Voxt-221 修复范围：** Step 4（请求）把模型实际收到的完整用户消息放上台，并在舞台上解释标签与角色：副标题写这些标签原样发给模型、带斜杠的标签结束这一部分；桌面右侧面板／手机框内三行写 `<selected_text>` 是要改写的文字、`<typed_text>` 是另外补打的字、`<instruction>` 说要做什么。框内完整消息按 `RewriteMessage`／`wrap` 输出并按顺序逐段出现（选区→补打→指令→例子 A→例子 B→公式→最后两行），桌面红框跟着每个新部分走，手机指令出现时红框移到指令行。两个无选区例子用角色写替换规则：`no selection: typed + spoke → typed is <selected_text>`（没有 `<typed_text>` 块），`no selection: typed only → typed is <instruction>`（只有 `<instruction>`）。公式写标签顺序与空部分不写（手机只写顺序，deep 说明省掉空部分句）；最后两行写只有口述与什么都不发。剪贴板图片／窗口截图／发送时读卡片图片和文字移到 deep 的显式 `Not drawn on this step` 段；`earlier turn` 从舞台移除并在 deep／MDX 用「卡片里已经有一轮问答（上一轮的请求和回答）」解释。双语 deep、MDX、ARIA、transcript 同步。
 
 | 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
 |---|---:|---|---:|---:|
-| 4 | 自检 12 | 模型收到一条文字消息：选中的文字、补打的字、口述指令包在三个标签里按顺序排；没选中时，补打的字填进 selected_text 或单独变成指令。 | 自检 24 | 0 / 0 |
+| 4 | 自检 12 | 模型收到一条文字消息：标签原样发给模型、斜杠结束一个部分；`<selected_text>` 是要改写的文字，`<typed_text>` 是另外补打的字，`<instruction>` 说要做什么；没选中时，有说话补打的字变成要改写的文字，没说话补打的字变成要做的事。 | 自检 24 | 0 / 0 |
 
-- 定向审计 `.bot/out/voxt221-audit.mjs` → `.bot/out/voxt221-audit/report.json` **352 checks、0 failures**：Step 4 × 英中 × 桌面 1440×900／360／390／430 × direct／前步入口；phase 0 与末相（phase 6）均无文字重叠／出界／越框／页面横溢／caption 裁切，手机 controls 底边最大 **837.36 ≤844**，可见 SVG 字最低桌面 **10.131**／手机 360 **10.444** CSS px；16 例均记录 phase 0 只有选区段、末相有完整消息与两个无选区例子（机制变化）。8 组 Step 4 deep drawer（英中 × 桌面／三宽手机）打开、焦点进入、document 与 `.deep-body` 横溢 0。
-- 硬门（dev 4324，`BOOK=voxt ONLY=17`）：`npm run build` **139 页**；transcript 7 steps 0 flag；readability 7 步 0；`BOOK=voxt deep-check 17` ok；`zh-check` all clear；英中本章与 Step 4 中文／英文 mobile 三宽 no layout breaks；`git diff --check` 干净。PNG 未由人眼或本模型查看，真实儿童冷读与真实 Voxt 未运行；Voxt-221 保持开放待协调固定复审。
-- 事实来源：运营会话 pin `sglang-omni origin/main@96e99a8c`；`Voxt/internal/session/write.go:156-161`（只补打时移进指令）、`:48-55`（无选区时补打顶替来源）、`Voxt/internal/compose/compose.go:421-441`（`RewriteMessage` 与 `wrap`，空部分省略、部分间空行）、`:412-418`（有 glossary 时前置）、`:271`（空指令拒绝）、`Voxt/rewrite_box.go:12-15`（只有口述）。
+- 作者按 transcript 复核（非独立冷读）：标签／斜杠、三个角色、为什么同一串补打的字会换角色（有说话时口述占「要做什么」、补打填「要改写的文字」；没说话时补打只能是「要做什么」）、只口述与不发均在舞台上找到答案；`earlier turn` 与图片只在 deep／MDX 出现且已解释或标为图外。PNG 未由人眼或本模型查看，真实儿童冷读与真实 Voxt 未运行；Voxt-221 待协调固定复审。
+- 定向审计 `.bot/out/voxt221-audit.mjs` → `.bot/out/voxt221-audit/report.json` **1509 checks、0 failures**：16 例（英中 × 桌面 1440×900／360／390／430 × direct／前步入口）逐相捕获 phase 0..6；每相做按消息结构的断言（主消息完整字符串逐相精确匹配；例子 A 精确且明禁 `typed_text`；例子 B 只有 `<instruction>`；公式 phase 5、尾注 phase 6），并测 `.motion-focus` 描边与所有可见 SVG 文本无交叠（最小间隙 **0.798 CSS px**，全部 112 个阶段快照 0 交叠）；9 个负控全部检出（phase 1–6 的结构故障＋两个真 DOM 注入：删主指令行、给例子 A 加 `typed_text`）。手机 controls 底边最大 **841.98 ≤844**，可见 SVG 字最低桌面 **10.131**／手机 360 **10.444** CSS px，无文字重叠／出界／越框／页面横溢／caption 裁切；8 组 Step 4 deep drawer 打开、焦点进入、document 与 `.deep-body` 横溢 0。
+- 硬门（dev 4324，`BOOK=voxt ONLY=17`）：`npm run build` **139 页**；transcript 7 steps 0 flag；readability 7 步 0；`BOOK=voxt deep-check 17` ok；`zh-check` all clear；英中本章与 Step 4 中文／英文 mobile 三宽 no layout breaks；`git diff --check` 干净。事实来源：pin `sglang-omni origin/main@96e99a8c`；`Voxt/internal/session/write.go:156-161`／`:48-55`、`Voxt/internal/compose/compose.go:421-441`／`:412-418`／`:271`、`Voxt/rewrite_box.go:12-15`。
 
 ## 2026-12-16 作者修旧（待协调固定复审）· Voxt-220
 
