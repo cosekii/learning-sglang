@@ -94,22 +94,23 @@ runtime 等 adapter 接受后才保存候选配置。session bridge 只发送图
 
 ### 接下来
 
-下一步在 patch 中加入 `model=other-model`。这个冻结修改会拒绝整个 patch，包括其中本来合法的 temperature 修改。
+下一步先尝试两次不合法的更新，再做一次合法重试。冻结的 model 修改和不在 profile 清单里的 sampling 字段，都会让各自整次更新被拒绝。
 
 来源：`docs/developer_reference/full_duplex_guide.md:1519,1744-1753`；`sglang_omni/serve/realtime/runtime.py:250-303`；`sglang_omni/serve/realtime/session_bridge.py:126-137,369-380`；`sglang_omni/serve/realtime/negotiation.py:33-59`；`sglang_omni/models/streaming_cascade/dialog.py:392-423`；`sglang_omni/models/streaming_cascade/generators.py:316-326`。
 
-## 第 3 步 · 冻结字段让整次更新被拒绝
+## 第 3 步 · 两次更新被拒绝，一次合法重试
 
-> **一句话：** patch 1 修改 model，整个 patch 被拒绝；patch 2 只改 temperature，因此被接受。
+> **一句话：** u1 和 u2 都没通过各自的准入检查，所以没有保存；u3 只修改 temperature，因此被接受。
 
 ### 图上是什么
 
 - 已存 session 起初是 `cascade-demo`、temperature 0.8 和 `Answer in Chinese.`，也就是第 2 步接受后的状态。model 是这个 session 使用的语言模型。
-- patch 是一组请求修改。patch 1 同时请求 `other-model` 和 temperature 0.9。冻结指 session 进入 OPEN 后固定。
-- model 比较失败：`cascade-demo ≠ other-model`。台上的错误是 `invalid_state · session field is frozen`。
-- 没有 `session.updated` 接受 patch 1。已存 model、说明和 temperature 都不变，其中看似合法的 temperature 部分也不会保存。
-- patch 2 先作为未确认的请求出现。下一相才保存 0.9 并发出 `session.updated`。末相仍是 `cascade-demo` 和相同说明，只有 temperature 变为 0.9。
-- 末相保留 `之前=0.8 → 拒绝后=0.8 → 重试后=0.9`，以及两个结果：patch 1 整体被拒绝，patch 2 单独被接受。
+- patch 是一组请求修改。u1、u2、u3 是对同一个 OPEN session 的三次独立更新，不是同一次请求的三种结果。
+- u1 同时请求 `other-model` 和 temperature 0.9。冻结指 session 进入 OPEN 后固定，所以 `cascade-demo ≠ other-model` 产生 `invalid_state · session field is frozen`。
+- u2 请求 temperature 0.9 和 `max_new_tokens=128`。schema 认识这个字段，但这个构造 profile 的 sampling 清单只有 `temperature` 和 `max_new_tokens_per_unit`，没有 `max_new_tokens`。不支持就是指字段不在这份清单里。
+- u2 报 `not_applicable`，参数是 `session.sglang.sampling`，台上同时指出不支持的字段。名字相近的 `max_new_tokens` 和 `max_new_tokens_per_unit` 是两个不同字段。
+- u1、u2 都没有 `session.updated`。其中看似合法的 temperature 也不会保存，两次拒绝后的已存 temperature 都仍是 0.8。
+- u3 先作为未确认的请求出现。下一相才保存 0.9 并发出 `session.updated`。末相保留两次拒绝后的 0.8 和 u3 接受后的 0.9。
 
 ### 公式
 
@@ -117,35 +118,43 @@ $$C_1=\operatorname{merge}(C_0,\{M_{\text{model}}=M_{\text{other}},T=0.9\})$$
 
 $$\operatorname{fixed}(C_1)\ne\operatorname{fixed}(C_0)\Rightarrow\operatorname{reject}(C_1),\quad C_{saved}=C_0$$
 
-$$C_2=\operatorname{merge}(C_0,\{T=0.9\})\Rightarrow\operatorname{accept}(C_2)$$
+$$C_2=\operatorname{merge}(C_0,\{T=0.9,N=128\}),\quad N\notin P\Rightarrow\operatorname{reject}(C_2),\quad C_{saved}=C_0$$
+
+$$C_3=\operatorname{merge}(C_0,\{T=0.9\})\Rightarrow\operatorname{accept}(C_3)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $C_0$ | patch 1 前保存的配置 | 第 2 步接受后的状态 |
-| $C_1$ | 同时含 model 和 temperature 修改的候选 | 构造 patch 1 |
-| $C_2$ | 只含 temperature 修改的候选 | 构造 patch 2 |
+| $C_0$ | u1 前保存的配置 | 第 2 步接受后的状态 |
+| $C_1$ | 同时含 model 和 temperature 修改的候选 | 构造更新 u1 |
+| $C_2$ | 含 temperature 和 `max_new_tokens` 的候选 | 构造更新 u2 |
+| $C_3$ | 只含 temperature 修改的候选 | 构造更新 u3 |
 | $\operatorname{fixed}$ | OPEN 后不能修改的字段 | `admission_fields` |
+| $N$ | 请求修改的 `max_new_tokens` 字段 | 构造更新 u2 |
+| $P$ | profile 的 sampling 清单：`temperature`、`max_new_tokens_per_unit` | 构造的 `ports.sampling_parameters` |
 | $C_{saved}$ | 拒绝后保留的配置 | runtime 赋值顺序 |
 
 ### 代入图上的数
 
 | 事件 | 已存 model | 已存 temperature | 已存说明 |
 |---|---|---:|---|
-| patch 1 之前 | `cascade-demo` | 0.8 | `Answer in Chinese.` |
-| patch 1 被拒绝 | `cascade-demo` | 0.8 | `Answer in Chinese.` |
-| patch 2 被接受 | `cascade-demo` | 0.9 | `Answer in Chinese.` |
+| u1 之前 | `cascade-demo` | 0.8 | `Answer in Chinese.` |
+| u1 被拒绝 | `cascade-demo` | 0.8 | `Answer in Chinese.` |
+| u2 被拒绝 | `cascade-demo` | 0.8 | `Answer in Chinese.` |
+| u3 被接受 | `cascade-demo` | 0.9 | `Answer in Chinese.` |
 
-0.8→0.9 只在合法重试中发生。不存在已经保存 `other-model` 或 patch 1 的 0.9 的中间状态。
+0.8→0.9 只在 u3 中发生。不存在已经保存 `other-model`、`max_new_tokens=128` 或任一被拒绝更新的 0.9 的中间状态。
 
 ### 源码背景 · 未画出
 
-negotiation 先合并 patch，再比较固定字段。runtime 在 adapter 接受后才保存候选。热更新支持取决于发布的图，本例不表示所有部署都接受 sampling 更新。
+`max_new_tokens` 是 schema 认识的字段，所以 u2 先通过 schema 校验，再由 negotiation 按不支持字段拒绝。negotiation 抛出 `ProtocolError(code="not_applicable", message="unsupported sampling parameters: max_new_tokens", param="session.sglang.sampling")`。两次被拒绝的更新都不会调用 adapter，也不会执行 runtime 保存。到传输边界时，u2 成为非 fatal 的 `invalid_request_error`，不是 `server_error`；这条路径没有调用下游服务器。
+
+对 u1，negotiation 先合并 patch，再比较固定字段。runtime 只有在 adapter 接受后才保存任何候选。热更新支持和 sampling 参数清单取决于发布的 profile，本例不表示所有部署都接受相同字段。
 
 ### 接下来
 
 下一步离开当前会话，修改服务器 profile 的上限；这项修改通过服务器重启生效。
 
-来源：`sglang_omni/serve/realtime/negotiation.py:15-28,33-59,69-86`；`sglang_omni/serve/realtime/runtime.py:250-303`；`docs/developer_reference/full_duplex_guide.md:1744`。
+来源：`sglang_omni/serve/realtime/negotiation.py:19-29,33-59,64-86,111-125,180-216`；`sglang_omni/serve/realtime/runtime.py:250-317`；`sglang_omni/serve/realtime/schema.py:134-160`；`sglang_omni/serve/realtime/session_bridge.py:116-143,369-381`；`sglang_omni/serve/realtime/types.py:41-45`；`sglang_omni/serve/realtime/protocol.py:195-200,229-230`；`sglang_omni/serve/realtime/projection.py:343-354`；`docs/developer_reference/full_duplex_guide.md:1744`。
 
 ## 第 4 步 · 服务器 profile 的修改需要重启
 

@@ -94,22 +94,23 @@ The runtime waits for the adapter before saving the accepted candidate. The sess
 
 ### Next
 
-The next step adds `model=other-model` to a patch. That frozen change rejects the whole patch, including its otherwise valid temperature change.
+The next step tries two invalid updates before a valid retry. A frozen model change and a sampling field outside the profile list each reject their whole patch.
 
 Sources: `docs/developer_reference/full_duplex_guide.md:1519,1744-1753`; `sglang_omni/serve/realtime/runtime.py:250-303`; `sglang_omni/serve/realtime/session_bridge.py:126-137,369-380`; `sglang_omni/serve/realtime/negotiation.py:33-59`; `sglang_omni/models/streaming_cascade/dialog.py:392-423`; `sglang_omni/models/streaming_cascade/generators.py:316-326`.
 
-## Step 3 · A frozen field rejects the whole patch
+## Step 3 · Two rejected patches, one valid retry
 
-> **In one line:** Patch 1 changes the model and is rejected as a whole; patch 2 changes only temperature and is accepted.
+> **In one line:** Updates u1 and u2 each fail their policy gate and save nothing; u3 changes only temperature and is accepted.
 
 ### On the stage
 
 - The saved session starts at model `cascade-demo`, temperature 0.8 and `Answer in Chinese.` This is the accepted state after Step 2. A model is the language model this session uses.
-- A patch is one requested set of setting changes. Patch 1 requests `other-model` and temperature 0.9 together. `frozen` means fixed after the session is OPEN.
-- The model comparison fails: `cascade-demo ≠ other-model`. The visible error is `invalid_state · session field is frozen`.
-- No `session.updated` accepts patch 1. The saved model, instructions and temperature stay unchanged, so the valid-looking temperature part is not saved either.
-- Patch 2 first appears as a request without an acknowledgment. Only the next phase saves 0.9 and emits `session.updated`. The final saved record is still `cascade-demo` with the same instructions, now at 0.9.
-- The final state keeps `before=0.8 → rejected=0.8 → retry=0.9` beside both outcomes: patch 1 rejected as a whole and patch 2 accepted alone.
+- A patch is one requested set of setting changes. Events u1, u2 and u3 are three separate updates to the same OPEN session, not three outcomes of one request.
+- u1 requests `other-model` and temperature 0.9 together. `frozen` means fixed after OPEN, so `cascade-demo ≠ other-model` produces `invalid_state · session field is frozen`.
+- u2 requests temperature 0.9 and `max_new_tokens=128`. The field is schema-known, but this constructed profile's sampling list contains `temperature` and `max_new_tokens_per_unit`, not `max_new_tokens`. `unsupported` means that the field is absent from that list.
+- u2 fails with `not_applicable`, parameter `session.sglang.sampling`, and the visible unsupported-field explanation. The similarly named `max_new_tokens` and `max_new_tokens_per_unit` are different fields.
+- Neither u1 nor u2 emits `session.updated`. Their valid-looking temperature parts stay unsaved, and the saved temperature remains 0.8 after each rejection.
+- u3 first appears as a request without an acknowledgment. The next phase saves 0.9 and emits `session.updated`. The final history keeps both rejections at 0.8 and u3's acceptance at 0.9.
 
 ### Formula
 
@@ -117,35 +118,43 @@ $$C_1=\operatorname{merge}(C_0,\{M_{\text{model}}=M_{\text{other}},T=0.9\})$$
 
 $$\operatorname{fixed}(C_1)\ne\operatorname{fixed}(C_0)\Rightarrow\operatorname{reject}(C_1),\quad C_{saved}=C_0$$
 
-$$C_2=\operatorname{merge}(C_0,\{T=0.9\})\Rightarrow\operatorname{accept}(C_2)$$
+$$C_2=\operatorname{merge}(C_0,\{T=0.9,N=128\}),\quad N\notin P\Rightarrow\operatorname{reject}(C_2),\quad C_{saved}=C_0$$
+
+$$C_3=\operatorname{merge}(C_0,\{T=0.9\})\Rightarrow\operatorname{accept}(C_3)$$
 
 | Symbol | What it is | Source |
 |---|---|---|
-| $C_0$ | Saved configuration before patch 1 | Step 2's accepted state |
-| $C_1$ | Candidate containing model and temperature changes | Constructed patch 1 |
-| $C_2$ | Candidate containing only the temperature change | Constructed patch 2 |
+| $C_0$ | Saved configuration before u1 | Step 2's accepted state |
+| $C_1$ | Candidate containing model and temperature changes | Constructed update u1 |
+| $C_2$ | Candidate containing temperature and `max_new_tokens` | Constructed update u2 |
+| $C_3$ | Candidate containing only the temperature change | Constructed update u3 |
 | $\operatorname{fixed}$ | Fields that may not change after OPEN | `admission_fields` |
+| $N$ | The requested `max_new_tokens` field | Constructed update u2 |
+| $P$ | Profile sampling list: `temperature`, `max_new_tokens_per_unit` | Constructed `ports.sampling_parameters` |
 | $C_{saved}$ | Configuration retained after rejection | Runtime assignment order |
 
 ### The numbers on the stage
 
 | Event | Saved model | Saved temperature | Saved instructions |
 |---|---|---:|---|
-| Before patch 1 | `cascade-demo` | 0.8 | `Answer in Chinese.` |
-| Patch 1 rejected | `cascade-demo` | 0.8 | `Answer in Chinese.` |
-| Patch 2 accepted | `cascade-demo` | 0.9 | `Answer in Chinese.` |
+| Before u1 | `cascade-demo` | 0.8 | `Answer in Chinese.` |
+| u1 rejected | `cascade-demo` | 0.8 | `Answer in Chinese.` |
+| u2 rejected | `cascade-demo` | 0.8 | `Answer in Chinese.` |
+| u3 accepted | `cascade-demo` | 0.9 | `Answer in Chinese.` |
 
-The 0.8→0.9 change happens only in the valid retry. There is no intermediate saved state with `other-model` or with patch 1's 0.9.
+The 0.8→0.9 change happens only in u3. No intermediate saved state contains `other-model`, `max_new_tokens=128`, or the 0.9 from either rejected update.
 
 ### Source background · not drawn
 
-Negotiation merges a patch before comparing the fixed fields. The runtime stores the candidate only after the adapter accepts it. Hot support depends on the published graph; this example does not claim that every deployment accepts sampling updates.
+`max_new_tokens` is schema-known, so u2 passes schema validation before negotiation rejects it as unsupported. Negotiation raises `ProtocolError(code="not_applicable", message="unsupported sampling parameters: max_new_tokens", param="session.sglang.sampling")`. The adapter and runtime save do not run for either rejected update. At the wire boundary, u2 becomes a nonfatal `invalid_request_error`, not a `server_error`; no downstream server is called.
+
+For u1, negotiation merges the patch before comparing fixed fields. The runtime stores any candidate only after the adapter accepts it. Hot support and the sampling-parameter list depend on the published profile; this example does not claim that every deployment accepts the same fields.
 
 ### Next
 
 The next step leaves the live session and changes a server-profile limit, which takes effect through a server restart.
 
-Sources: `sglang_omni/serve/realtime/negotiation.py:15-28,33-59,69-86`; `sglang_omni/serve/realtime/runtime.py:250-303`; `docs/developer_reference/full_duplex_guide.md:1744`.
+Sources: `sglang_omni/serve/realtime/negotiation.py:19-29,33-59,64-86,111-125,180-216`; `sglang_omni/serve/realtime/runtime.py:250-317`; `sglang_omni/serve/realtime/schema.py:134-160`; `sglang_omni/serve/realtime/session_bridge.py:116-143,369-381`; `sglang_omni/serve/realtime/types.py:41-45`; `sglang_omni/serve/realtime/protocol.py:195-200,229-230`; `sglang_omni/serve/realtime/projection.py:343-354`; `docs/developer_reference/full_duplex_guide.md:1744`.
 
 ## Step 4 · Server-profile changes need a restart
 

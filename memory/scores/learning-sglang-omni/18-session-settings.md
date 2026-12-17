@@ -1,5 +1,19 @@
 # 第 18 章评分卡 · Change a live session
 
+## 2026-12-17 · Omni-194 可定位范围作者返工：Step 3 的完整 patch 准入
+
+**作者材料，finding 保持开放，不转成协调 verdict。** 原 finding 的 Ch.24 坐标与 Magenta 内容不符；本轮只修 Ch.18 Step 3 已存在但未展开的 unsupported sampling 拒绝分支，不改 Ch.24，不处理未定位的 generation／policy update error。general reviewer 初审 **NO-GO（12/12、21/24）**，指出 schema-known 未上台、桌面文字出卡、手机 controls 越出首屏和颜色图例无对象。逐项修正后，同一 reviewer 终审 **scoped GO**：Step 3 与 Step 2→3→4 接缝均为易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 3（含相邻接缝） | 12 | 前两次更新各有一个字段不被允许，所以 temperature 仍是 0.8；第三次只改 temperature，才保存成 0.9。 | 24 | 0 / 0 | GO · 作者材料 |
+
+- u1 保留 `invalid_state · session field is frozen`。u2 新增 schema 认识但 profile 不支持的 `max_new_tokens=128`，台上给出 `not_applicable`、`session.sglang.sampling` 和 `schema-known · not in profile list`。构造 profile 只允许 `temperature` 与 `max_new_tokens_per_unit`。两次拒绝都不保存其中的 temperature 0.9，u3 才产生 `session.updated` 并保存 0.9。
+- 三次更新有独立 u1／u2／u3 身份，不再画成同一请求的三种结果。相位依次揭示 u1 拒绝、u2 拒绝和 u3 接受；reduced-motion 末相保留完整因果链。每张请求卡保留橙色请求标记，拒绝色块只在有拒绝对象时出现。
+- reviewer 复核 **32 entries、144 Step 3 states、16 deep states**：英中 × 1440／360／390／430 × direct／previous × normal／reduced-motion。正常入口覆盖 phases 0–7，无文字重叠、SVG 出界、卡片越界、缺色对象或 controls 越出首屏；最大手机 controls 底边 **827.5 < 844 px**。双语 drawer 的 body／document overflow、公式和表格边界均通过。
+- build **139 页**；Ch.18 transcript 连跑同 SHA-256 `8349f1987caa7a45362510cf1f8b2be564e982ecb5ce3d4aabcfa741add631be`、4 steps、0 flags；readability 4 steps、0 mechanical problems；deep-check 4 steps；zh-check all clear；全章英文及 Step 3 中文三宽 mobile 均 no layout breaks；`git diff --check` 通过。本章最终恢复 `ready:false`，transcript 索引不加入本章。
+- 代表图 `.bot/out/omni194-final/s3-zh-390.png`，双语 deep 图在 `.bot/out/omni194-deep/`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 realtime session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4969** dev server，轮末关闭。
+
 ## 2026-12-17 协调固定复审 · Omni-181 Step 2 scoped GO
 
 **固定提交 `409199bfbff236b27488a39fc76133b5d1250ed3`；只审 Step 2 与 Step 1→2→3 接缝，不扩其他步、后续提交或全章。** Step 2 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO，Omni-181 关闭**。

@@ -1,3 +1,25 @@
+## lane k1 · 2026-12-17 · Omni-194 可定位范围：Ch.18 Step 3 的完整 patch 准入
+
+- **起点与范围**：HEAD＝`cce359134d`，工作树干净。Omni-191／192 已完成作者材料。只读核对确认 Omni-193 的 profile discovery 在当前 Ch.24 没有落点，Omni-194 的原 Ch.24 坐标也错配；其余旧 P1 已关闭或已有待审材料。按真实机制位置，本轮只修 **Omni-194 在 Ch.18 Step 3 的剩余 PATCH 准入范围**及 Step 2→3→4 接缝，不改 Ch.24，不虚构 generation／policy update error，不处理 Omni-195～197。类型为「修旧」，未处理 P2。
+- **三次独立更新**：u1 同时请求 `other-model` 和 temperature 0.9，因冻结 model 报 `invalid_state`；u2 请求 temperature 0.9 和 `max_new_tokens=128`，该字段 schema 认识但不在构造 profile 的 sampling 清单，报 `not_applicable`、`session.sglang.sampling`。清单只有 `temperature` 与 `max_new_tokens_per_unit`。两次拒绝都保留已存 0.8，其中的 temperature 0.9 也不保存；u3 只改 temperature，才发出 `session.updated` 并保存 0.9。
+- **执行边界**：pinned `negotiation.py:180-216` 给出 u2 的 `unsupported sampling parameters` 拒绝；`runtime.py:250-317` 与 `session_bridge.py:369-381` 证明拒绝时不调用 adapter、不保存候选。u2 在传输边界是非 fatal 的 `invalid_request_error`，不是下游 `server_error`。双语 deep 和 MDX 已同步这些出处。
+- **相位与呈现**：u1、u2、u3 依次出现，拒绝不会提前显示，末相和 reduced-motion 都保留两次拒绝与一次接受。每张请求卡保留橙色请求标记，拒绝色块只在有拒绝对象时出现。手机改成 280-unit 紧凑构图，仍保留三个事件、已存值、schema-known、错误码和参数。
+- **独立 reviewer**：初审 **NO-GO（12/12、21/24，1 内容洞、3 最终显示洞）**，指出 schema-known 未上台、桌面文字出卡、手机 controls 越出首屏和颜色图例无对象。修正后，同一 reviewer 终审 **scoped GO**：Step 3 与相邻接缝 **12/12、24/24、0＋0 洞**，must-fix 0。真实儿童冷读未运行。
+- **定向复核**：reviewer 运行 **32 entries、144 Step 3 states、16 deep states**，覆盖英中 × 1440／360／390／430 × direct／previous × normal／reduced-motion。正常入口覆盖 phases 0–7；无文字重叠、SVG 出界、卡片越界、缺色对象或 controls 越出首屏。最大手机 controls 底边 **827.5 < 844 px**。双语 drawer 的 body／document overflow、公式和表格边界均通过。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `8349f1987caa7a45362510cf1f8b2be564e982ecb5ce3d4aabcfa741add631be`、4 steps、0 flags；全章 readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；全章英文及 Step 3 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/omni194-final/s3-zh-390.png`，另有桌面、previous、phase 0／4 和双语 deep 图。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 realtime session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4969** dev server，轮末关闭。
+- **环境与剩余**：`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。Omni-194 的可定位剩余范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。原 Ch.24 坐标和未定位的 generation／policy update error 仍待迁移；下一单元先重读 direction／review。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 3 | 前两次更新各有一个字段不被允许，所以 temperature 仍是 0.8；第三次只改 temperature，才保存成 0.9。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-194 可定位范围返工，Ch.18 Step 3 演清 u1 冻结字段、u2 不支持字段和 u3 合法重试的完整准入结果。
+general reviewer 从初审 21/24 转为终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 139 页、transcript 双跑同 SHA、readability、deep-check、zh-check、英中目标 mobile 全过；32 entries／144 states＋16 deep states 通过。
+截图 `.bot/out/omni194-final/s3-zh-390.png`；PNG 目检和真实儿童冷读未跑，真实 session／服务器／GPU 也未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/18-session-settings/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-192：Ch.16 Step 1 的停止边界与 Step 3 的恢复 ID
 
 - **起点与范围**：HEAD＝`1d33a05768`，工作树干净。direction／review 没有 Omni-185 的新返工项。按最老合格开放 P1 取 **Omni-192**；Omni-186～190 仍是目标错配，Omni-191 已完成，Omni-195～197 继续等坐标迁移。只改 Ch.16 Steps 1／3 的停止与身份说明、对应双语 deep／MDX、生成 transcript、评分卡和本报告；不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。Step 1 首次推送遇 d 新提交，按规则 stash 报告、rebase、恢复报告后推送；最终 Step 1 提交为 `e375aa5023`，Step 3 为本提交。

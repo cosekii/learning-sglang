@@ -52,12 +52,12 @@
     phoneTitleZh: 'A 0.2 → B 0.8',
   }, {
     scene: 'frozen',
-    caption: 'Changing the model rejects the whole update. A valid retry can still change settings.',
-    captionZh: '修改 model 会拒绝整次更新。合法重试仍能修改设置。',
-    title: 'A frozen field rejects the whole patch',
-    titleZh: '冻结字段让整次更新被拒绝',
-    phoneTitle: 'Patch rejected',
-    phoneTitleZh: '更新被拒绝',
+    caption: 'Frozen and unsupported fields each reject their whole update. A valid retry still saves.',
+    captionZh: '冻结或不支持的字段都会拒绝整次更新。合法重试仍能保存。',
+    title: 'Two rejected patches, one valid retry',
+    titleZh: '两次更新被拒绝，一次合法重试',
+    phoneTitle: '2 rejected · 1 saved',
+    phoneTitleZh: '两次拒绝 · 一次保存',
   }, {
     scene: 'restart',
     caption: 'Profile limits need a server restart. What can session S override when it is created?',
@@ -83,7 +83,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [6, 8, 7, 6];
+  const PHASE_COUNTS = [6, 8, 8, 6];
   const NO_LOOP_BADGE_STEPS = new Set<number>();
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
@@ -110,7 +110,7 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? (cur.scene === 'hot' ? 336 : 300) : 720);
-  const H = $derived(phone ? (cur.scene === 'scopes' ? 292 : cur.scene === 'hot' ? 325 : cur.scene === 'restart' ? 310 : 330) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
+  const H = $derived(phone ? (cur.scene === 'scopes' ? 292 : cur.scene === 'hot' ? 325 : cur.scene === 'restart' ? 310 : 280) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
   const stroke = (at: number) => phase === at ? 'var(--fg)' : 'var(--line)';
   const width = (at: number) => phase === at ? 3 : 1;
 </script>
@@ -125,7 +125,7 @@
       <text x={phone ? 33 : 46} y={phone ? 67 : 79} class="tag">{t('accepted', '已接受')}</text>
       <rect x={phone ? 98 : 130} y={phone ? 57 : 69} width="10" height="10" rx="2" fill="var(--gen)" />
       <text x={phone ? 113 : 146} y={phone ? 67 : 79} class="tag">{t('client asks', '客户端请求')}</text>
-      {#if cur.scene === 'frozen'}
+      {#if cur.scene === 'frozen' && phase >= 2}
         <rect x={phone ? 202 : 254} y={phone ? 57 : 69} width="10" height="10" rx="2" fill="var(--eos)" />
         <text x={phone ? 217 : 270} y={phone ? 67 : 79} class="tag">{t('rejected', '被拒绝')}</text>
       {/if}
@@ -286,51 +286,71 @@
         <rect x="30" y="108" width="300" height="222" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="48" y="135" class="small strong">SAVED SESSION</text>
         <text x="48" y="166" class="code">model: {SETTINGS_MODEL}</text>
-        <text data-saved-temperature={phase >= 5 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE} x="48" y="196" class="code">T: {phase >= 5 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE}</text>
+        <text data-saved-temperature={phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE} x="48" y="196" class="code">T: {phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE}</text>
         <text x="48" y="226" class="code">instructions:</text>
         <text x="48" y="250" class="code">{SETTINGS_UPDATED_INSTRUCTIONS}</text>
-        <g opacity={phase >= 3 ? 1 : 0.18}>
-          <text data-rejection-history={`before=${SETTINGS_UPDATED_TEMPERATURE},rejected=${SETTINGS_UPDATED_TEMPERATURE},retry=${SETTINGS_RETRY_TEMPERATURE}`} x="48" y="283" class="tag">before {SETTINGS_UPDATED_TEMPERATURE} → rejected {SETTINGS_UPDATED_TEMPERATURE}</text>
-          <text x="48" y="307" class="tag">→ retry {phase >= 5 ? SETTINGS_RETRY_TEMPERATURE : t('pending', '等待')}</text>
+        <g opacity={phase >= 3 ? 1 : 0}>
+          <text data-rejection-history={`before=${SETTINGS_UPDATED_TEMPERATURE},frozen=${SETTINGS_UPDATED_TEMPERATURE},unsupported=${SETTINGS_UPDATED_TEMPERATURE},retry=${SETTINGS_RETRY_TEMPERATURE}`} x="48" y="283" class="tag">before {SETTINGS_UPDATED_TEMPERATURE} → u1 rejected {SETTINGS_UPDATED_TEMPERATURE}</text>
+          <text data-no-update={phase < 6} x="48" y="307" class="tag">{phase >= 6 ? `u2 rejected ${SETTINGS_UPDATED_TEMPERATURE} → u3 accepted ${SETTINGS_RETRY_TEMPERATURE}` : phase >= 5 ? `→ u2 rejected ${SETTINGS_UPDATED_TEMPERATURE} → retry ?` : '→ retry ?'}</text>
         </g>
 
-        <rect x="390" y="108" width="300" height="134" rx="10" fill="var(--gen-soft)" stroke={stroke(1)} stroke-width={width(1)} />
-        <text x="408" y="135" class="small strong">PATCH 1</text>
-        <text x="408" y="166" class="code">model: {SETTINGS_OTHER_MODEL}</text>
-        <text x="408" y="196" class="code">T: {SETTINGS_RETRY_TEMPERATURE}</text>
-        <text x="408" y="224" class="tag">{t('two requested changes', '两项请求修改')}</text>
-        <g opacity={phase >= 2 ? 1 : 0.12} style="transition:opacity 300ms">
-          <rect x="390" y="260" width="300" height="94" rx="10" fill="var(--eos-soft)" stroke={stroke(2)} stroke-width={width(2)} />
-          <text x="408" y="287" class="small strong">ERROR · invalid_state</text>
-          <text x="408" y="314" class="code">session field is frozen</text>
-          <text x="408" y="338" class="tag">{SETTINGS_MODEL} ≠ {SETTINGS_OTHER_MODEL}</text>
+        <rect x="390" y="108" width="300" height="126" rx="10" fill={phase >= 2 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 2 ? 3 : 1} />
+        <rect x="396" y="124" width="6" height="6" rx="1" fill="var(--gen)" />
+        <text x="408" y="132" class="small strong">PATCH 1 · EVENT u1</text>
+        <text x="408" y="156" class="code">model: {SETTINGS_OTHER_MODEL}</text>
+        <text x="408" y="180" class="code">T: {SETTINGS_RETRY_TEMPERATURE}</text>
+        <g opacity={phase >= 2 ? 1 : 0} style="transition:opacity 300ms">
+          <text x="408" y="204" class="small strong">ERROR · invalid_state</text>
+          <text x="408" y="226" class="tag">session field is frozen</text>
         </g>
-        <text data-no-update={phase < 5} x="180" y="360" text-anchor="middle" class="small">{phase >= 3 && phase < 5 ? t('no session.updated · saved record kept', '没有 session.updated · 保留已存记录') : ''}</text>
-        <rect x="390" y="380" width="300" height="96" rx="10" fill="var(--bg)" stroke={stroke(5)} stroke-width={width(5)} />
-        <text x="408" y="408" class="small strong">PATCH 2 · VALID RETRY</text>
-        <text x="408" y="436" class="code">T: {SETTINGS_RETRY_TEMPERATURE}</text>
-        <text data-patch2-acknowledged={phase >= 5} x="408" y="461" class="tag">{phase >= 5 ? `session.updated · model ${SETTINGS_MODEL}` : t('requested · no acknowledgment yet', '已请求 · 尚未确认')}</text>
-        <text data-frozen-recap={phase >= 6} x="360" y="508" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0}>{t('patch 1 rejected as a whole · patch 2 accepted alone', 'patch 1 整体被拒绝 · patch 2 单独被接受')}</text>
-        <text x="360" y="550" text-anchor="middle" class="footnote">{t('frozen = fixed after OPEN; rejection does not save part of patch 1', '冻结 = OPEN 后固定；拒绝不会保存 patch 1 的一部分')}</text>
+
+        <g opacity={phase >= 3 ? 1 : 0} style="transition:opacity 300ms">
+          <rect x="390" y="246" width="300" height="126" rx="10" fill={phase >= 4 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 3 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} />
+          <rect x="396" y="262" width="6" height="6" rx="1" fill="var(--gen)" />
+          <text x="408" y="270" class="small strong">PATCH 2 · EVENT u2</text>
+          <text x="408" y="294" class="code">T: {SETTINGS_RETRY_TEMPERATURE} · max_new_tokens: 128</text>
+          <g opacity={phase >= 4 ? 1 : 0}>
+            <text data-unsupported-error={phase >= 4 ? 'not_applicable' : 'pending'} x="408" y="318" class="small strong">ERROR · not_applicable</text>
+            <text x="408" y="340" class="tag">param: session.sglang.sampling</text>
+            <text x="408" y="362" class="tag">schema-known · not in profile list</text>
+          </g>
+        </g>
+
+        <g opacity={phase >= 5 ? 1 : 0} style="transition:opacity 300ms">
+          <rect x="390" y="384" width="300" height="92" rx="10" fill={phase >= 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 5 || phase === 6 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 || phase === 6 ? 3 : 1} />
+          <rect x="396" y="400" width="6" height="6" rx="1" fill="var(--gen)" />
+          <text x="408" y="408" class="small strong">PATCH 3 · VALID RETRY</text>
+          <text x="408" y="436" class="code">T: {SETTINGS_RETRY_TEMPERATURE}</text>
+          <text data-patch3-acknowledged={phase >= 6} x="408" y="461" class="tag">{phase >= 6 ? `session.updated · model ${SETTINGS_MODEL}` : t('requested · no acknowledgment yet', '已请求 · 尚未确认')}</text>
+        </g>
+        <text data-frozen-recap={phase >= 7} x="360" y="500" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0}>{t('u1 + u2 rejected as whole patches · u3 accepted alone', 'u1、u2 整体被拒绝 · u3 单独被接受')}</text>
+        <text x="360" y="534" text-anchor="middle" class="footnote">{t('profile sampling list = temperature, max_new_tokens_per_unit', 'profile 的 sampling 清单 = temperature、max_new_tokens_per_unit')}</text>
+        <text x="360" y="550" text-anchor="middle" class="footnote">{t('frozen = fixed after OPEN · each rejected patch saves nothing', '冻结 = OPEN 后固定 · 每个被拒绝的 patch 都不保存')}</text>
       {:else if cur.scene === 'frozen'}
-        <text x="18" y="86" class="tag">{t('model = language model · patch = one change set', 'model = 语言模型 · patch = 一组请求修改')}</text>
-        <rect x="18" y="94" width="264" height="62" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="28" y="108" class="small strong">{t('saved session', '已存 session')}</text>
-        <text data-saved-temperature={phase >= 5 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE} x="28" y="123" class="code">{SETTINGS_MODEL} · T={phase >= 5 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE}</text>
-        <text x="28" y="137" class="tag">{SETTINGS_UPDATED_INSTRUCTIONS}</text>
-        <text data-rejection-history={`before=${SETTINGS_UPDATED_TEMPERATURE},rejected=${SETTINGS_UPDATED_TEMPERATURE},retry=${SETTINGS_RETRY_TEMPERATURE}`} x="28" y="151" class="tag" opacity={phase >= 3 ? 1 : 0.18}>{SETTINGS_UPDATED_TEMPERATURE} → rejected {SETTINGS_UPDATED_TEMPERATURE} → retry {phase >= 5 ? SETTINGS_RETRY_TEMPERATURE : '?'}</text>
-        <text x="28" y="170" class="small strong">patch 1 · {SETTINGS_OTHER_MODEL} + T={SETTINGS_RETRY_TEMPERATURE}</text>
-        <g opacity={phase >= 2 ? 1 : 0.12}>
-          <rect x="18" y="178" width="264" height="38" rx="7" fill="var(--eos-soft)" stroke={stroke(2)} stroke-width={width(2)} />
-          <text x="28" y="192" class="small strong">invalid_state</text>
-          <text x="28" y="208" class="code">session field is frozen</text>
+        <text x="18" y="82" class="tag">{t('model = language model · patch = one change set', 'model = 语言模型 · patch = 一组请求修改')}</text>
+        <rect x="18" y="90" width="264" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text data-saved-temperature={phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE} x="28" y="104" class="code">{t('saved', '已存')} · {SETTINGS_MODEL} · T={phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE}</text>
+        <text x="28" y="120" class="tag">{SETTINGS_UPDATED_INSTRUCTIONS}</text>
+        <text data-rejection-history={`before=${SETTINGS_UPDATED_TEMPERATURE},frozen=${SETTINGS_UPDATED_TEMPERATURE},unsupported=${SETTINGS_UPDATED_TEMPERATURE},retry=${SETTINGS_RETRY_TEMPERATURE}`} data-no-update={phase < 6} data-frozen-recap={phase >= 7} x="28" y="136" class="tag" opacity={phase >= 3 ? 1 : 0}>{phase >= 6 ? t(`u1,u2 kept ${SETTINGS_UPDATED_TEMPERATURE} · u3 saved ${SETTINGS_RETRY_TEMPERATURE}`, `u1、u2 保持 ${SETTINGS_UPDATED_TEMPERATURE} · u3 保存 ${SETTINGS_RETRY_TEMPERATURE}`) : phase >= 5 ? t(`u1,u2 kept ${SETTINGS_UPDATED_TEMPERATURE} · retry ?`, `u1、u2 保持 ${SETTINGS_UPDATED_TEMPERATURE} · 重试 ?`) : t(`u1 kept ${SETTINGS_UPDATED_TEMPERATURE} · retry ?`, `u1 保持 ${SETTINGS_UPDATED_TEMPERATURE} · 重试 ?`)}</text>
+        <rect x="18" y="146" width="264" height="36" rx="7" fill={phase >= 2 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 2 ? 3 : 1} />
+        <rect x="21" y="153" width="5" height="5" rx="1" fill="var(--gen)" />
+        <text x="28" y="160" class="small strong">u1 · {SETTINGS_OTHER_MODEL} + T={SETTINGS_RETRY_TEMPERATURE}</text>
+        <text x="28" y="176" class="tag">{phase >= 2 ? 'invalid_state · frozen after OPEN' : t('model + T requested', '请求修改 model + T')}</text>
+        <g opacity={phase >= 3 ? 1 : 0} style="transition:opacity 300ms">
+          <rect x="18" y="186" width="264" height="48" rx="7" fill={phase >= 4 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 3 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} />
+          <rect x="21" y="191" width="5" height="5" rx="1" fill="var(--gen)" />
+          <text x="28" y="198" class="code">u2 · max_new_tokens=128 + T={SETTINGS_RETRY_TEMPERATURE}</text>
+          <g opacity={phase >= 4 ? 1 : 0}>
+            <text data-unsupported-error={phase >= 4 ? 'not_applicable' : 'pending'} x="28" y="214" class="tag">not_applicable · session.sglang.sampling</text>
+            <text x="28" y="230" class="tag">schema-known · not in profile list</text>
+          </g>
         </g>
-        <text data-no-update={phase < 5} x="28" y="229" class="tag">{phase >= 3 && phase < 5 ? t('no update saved · old record kept', '没有保存更新 · 旧记录保留') : ''}</text>
-        <rect x="18" y="238" width="264" height="44" rx="7" fill="var(--bg)" stroke={stroke(5)} stroke-width={width(5)} />
-        <text x="28" y="252" class="small strong">patch 2 · T={SETTINGS_RETRY_TEMPERATURE}</text>
-        <text data-patch2-acknowledged={phase >= 5} x="28" y="274" class="tag">{phase >= 5 ? `session.updated · ${SETTINGS_MODEL}` : t('requested · not acknowledged', '已请求 · 尚未确认')}</text>
-        <text data-frozen-recap={phase >= 6} x="150" y="298" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0}>{t('patch 1 rejected · patch 2 accepted', 'patch 1 被拒绝 · patch 2 被接受')}</text>
-        <text x="150" y="320" text-anchor="middle" class="footnote">{t('frozen = fixed after OPEN', '冻结 = OPEN 后固定')}</text>
+        <g opacity={phase >= 5 ? 1 : 0} style="transition:opacity 300ms">
+          <rect x="18" y="238" width="264" height="20" rx="7" fill={phase >= 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 5 || phase === 6 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 || phase === 6 ? 3 : 1} />
+          <rect x="21" y="245" width="5" height="5" rx="1" fill="var(--gen)" />
+          <text data-patch3-acknowledged={phase >= 6} x="28" y="252" class="tag">u3 · T={SETTINGS_RETRY_TEMPERATURE} · {phase >= 6 ? 'session.updated' : t('requested', '已请求')}</text>
+        </g>
+        <text x="150" y="270" text-anchor="middle" class="footnote">{t('allowed = temperature + max_new_tokens_per_unit', '允许 = temperature、max_new_tokens_per_unit')}</text>
       {/if}
 
       {#if cur.scene === 'restart' && !phone}
