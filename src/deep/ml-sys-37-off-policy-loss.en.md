@@ -156,32 +156,35 @@ Sources: `areal/utils/functional/functional.py:209-220`; `areal/api/cli_args.py:
 
 ## Step 5 · Per-token or per-sequence ratios
 
-**One sentence.** Token mode keeps C and D's ratios and advantages separate, while sequence mode broadcasts one geometric-mean ratio and one mean advantage to both.
+**One sentence.** Token mode averages two separate losses to get −1.70, while sequence mode shares two averages and gets −1.80.
 
 ### On the stage
 
-- This is a **new constructed pair**, C and D, with both behavior weights fixed to one. That removes Step 4's correction from this comparison.
-- The default token panel has $r_C=1.50$, $r_D=1.00$, $A_C=2$, and $A_D=1$. After clipping, the policy losses are $-2.40$ and $-1.00$.
-- The optional sequence panel computes $r_{seq}=\sqrt{1.50\times1.00}=1.2247$ and $A_{seq}=(2+1)/2=1.50$.
-- Sequence mode broadcasts those shared values to C and D. Clipping gives 1.20, so both policy losses are $-1.80$ before the unit behavior weight.
+- A **sequence** here is the generated tokens in one response that participate in the loss. The prompt is excluded with mask 0. This new constructed response has generated tokens C and D, both with mask 1 and behavior weight 1.
+- The default token panel keeps $r_C=1.50$, $r_D=1.00$, $a_C=+2$, and $a_D=+1$ separate. Their selected policy losses are −2.40 and −1.00, whose mean is −1.70.
+- The optional sequence panel computes $r_{seq}=\exp[(\log1.50+\log1.00)/2]=1.2247$. This is a geometric mean: it averages log-ratios, then exponentiates.
+- It also computes $a_{seq}=(2+1)/2=1.50$, an arithmetic mean advantage. Both tokens inherit these shared values. Clipping the ratio to 1.20 gives each token loss −1.80, so their mean is −1.80.
+- The two columns change aggregation, not the input tokens. This constructed comparison does not measure which mode trains better.
 
 ### Formula and symbols
 
-$$r_{seq}=\exp\left(\frac{\sum_i m_i\log r_i}{\max(\sum_i m_i,1)}\right),\qquad A_{seq}=\frac{\sum_i m_iA_i}{\max(\sum_i m_i,1)}$$
+With zero advantage at padding, the masked forms are:
+
+$$r_{seq}=\exp\left(\frac{\sum_i m_i\log r_i}{\max(\sum_i m_i,1)}\right),\qquad a_{seq}=\frac{\sum_i m_i a_i}{\max(\sum_i m_i,1)}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $r_i$ | Token-level current-policy ratio | Constructed as 1.50 for C and 1.00 for D |
-| $A_i$ | Token advantage | Constructed as +2 for C and +1 for D |
-| $m_i$ | Original valid-token mask, 1 for both | The new pair's `loss_mask` |
-| $r_{seq}$ | Geometric-mean ratio shared across one response | `importance_sampling_level="sequence"` |
-| $A_{seq}$ | Mean advantage shared across that response | The same sequence-level helper |
+| $a_i$ | Token advantage | Constructed as +2 for C and +1 for D |
+| $m_i$ | Valid generated-token mask: 1 for C and D, 0 for prompt or padding | The new response's `loss_mask` |
+| $r_{seq}$ | Geometric-mean ratio shared within one response | `importance_sampling_level="sequence"` |
+| $a_{seq}$ | Arithmetic-mean advantage shared within that response | The same sequence-level helper |
 
 ### The numbers on the stage
 
-Token mode clips only C: $(r_C,r_D)\rightarrow(1.20,1.00)$, giving losses $(-2.40,-1.00)$. Sequence mode gives $\sqrt{1.50}=1.2247$, then clips the shared ratio to 1.20. The shared advantage is 1.50, so C and D each get $-1.50\times1.20=-1.80$.
+Token mode clips only C: $(r_C,r_D)\rightarrow(1.20,1.00)$, giving losses $(-2.40,-1.00)$ and mean $(-2.40-1.00)/2=-1.70$. Sequence mode gives $\sqrt{1.50\times1.00}=1.2247$ and mean advantage 1.50. After clipping, C and D each get $-1.50\times1.20=-1.80$, giving mean $(-1.80-1.80)/2=-1.80$.
 
-For an all-masked sequence, the masked sums are zero and the denominator fallback is 1. The ratio is $\exp(0)=1$ before masking, then the implementation applies the mask so the output ratio and advantage are zero. Packed one-dimensional inputs also need `cu_seqlens`; this step uses two padded token positions and does not expand that path.
+**Source boundary · not drawn.** For an all-masked padded row, the ratio becomes $\exp(0)=1$ before masking and 0 after masking. The pinned 2D helper does not mask its supplied advantage sum, so this slide does not assign a general empty-row advantage. Packed one-dimensional inputs need `cu_seqlens`; this step uses one padded response row and does not expand that path.
 
 ### Next
 

@@ -156,32 +156,35 @@ $$L=\frac{\sum_i m_i\,\ell_i\,w_i\,k_i}{\max(\sum_i m_i,1)}$$
 
 ## 第 5 步 · 逐 token 或逐 sequence 的比率
 
-**一句话。** token 模式保留 C、D 各自的比率与 advantage，sequence 模式则把同一个几何平均比率和平均 advantage 分给两者。
+**一句话。** token 模式把两个不同的 loss 平均成 −1.70，sequence 模式共用两种平均值，得到 −1.80。
 
 ### 图上是什么
 
-- 这里是**新构造的一对 token** C、D，behavior weight 都固定为 1，以排除第 4 步修正项对本次比较的影响。
-- 默认 token 面板有 $r_C=1.50$、$r_D=1.00$、$A_C=2$、$A_D=1$。裁剪后，policy loss 分别为 $-2.40$ 和 $-1.00$。
-- 可选 sequence 面板计算 $r_{seq}=\sqrt{1.50\times1.00}=1.2247$ 和 $A_{seq}=(2+1)/2=1.50$。
-- sequence 模式把这些共享值分给 C、D。裁剪后的共享比率为 1.20，所以两者的 policy loss 都是 $-1.80$，之后乘单位 behavior weight 不变。
+- 这里的 **sequence** 是同一回答中参与 loss 的生成 token，不含 prompt（mask 0）。新构造的回答有 C、D 两个生成 token，mask 都是 1，behavior weight 都是 1。
+- 默认 token 面板保留 $r_C=1.50$、$r_D=1.00$、$a_C=+2$、$a_D=+1$。选出的 policy loss 分别为 −2.40 和 −1.00，平均为 −1.70。
+- 可选 sequence 面板计算 $r_{seq}=\exp[(\log1.50+\log1.00)/2]=1.2247$。这叫几何平均：先平均 log-ratio，再取 exp。
+- 它还计算算术平均 advantage：$a_{seq}=(2+1)/2=1.50$。两个 token 共用这两个结果。共享比率裁到 1.20 后，每个 token 的 loss 都是 −1.80，平均也是 −1.80。
+- 两栏只改变聚合方式，不改变输入 token。这个构造对照没有测量哪种模式训练更好。
 
 ### 公式与符号
 
-$$r_{seq}=\exp\left(\frac{\sum_i m_i\log r_i}{\max(\sum_i m_i,1)}\right),\qquad A_{seq}=\frac{\sum_i m_iA_i}{\max(\sum_i m_i,1)}$$
+padding 处的 advantage 为 0 时，masked 形式为：
+
+$$r_{seq}=\exp\left(\frac{\sum_i m_i\log r_i}{\max(\sum_i m_i,1)}\right),\qquad a_{seq}=\frac{\sum_i m_i a_i}{\max(\sum_i m_i,1)}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $r_i$ | 逐 token 的 current-policy 比率 | C 构造为 1.50，D 构造为 1.00 |
-| $A_i$ | 逐 token 的 advantage | C 构造为 +2，D 构造为 +1 |
-| $m_i$ | 原始 valid-token mask，两者都为 1 | 新例的 `loss_mask` |
-| $r_{seq}$ | 一个 response 内共享的几何平均比率 | `importance_sampling_level="sequence"` |
-| $A_{seq}$ | 同一 response 内共享的平均 advantage | 同一个 sequence-level helper |
+| $a_i$ | 逐 token 的 advantage | C 构造为 +2，D 构造为 +1 |
+| $m_i$ | 有效生成 token 的 mask：C、D 为 1，prompt 或 padding 为 0 | 新回答的 `loss_mask` |
+| $r_{seq}$ | 同一回答内共享的几何平均比率 | `importance_sampling_level="sequence"` |
+| $a_{seq}$ | 同一回答内共享的算术平均 advantage | 同一个 sequence-level helper |
 
 ### 代入图上的数
 
-token 模式只裁 C：$(r_C,r_D)\rightarrow(1.20,1.00)$，loss 为 $(-2.40,-1.00)$。sequence 模式得到 $\sqrt{1.50}=1.2247$，再把共享比率裁为 1.20。共享 advantage 为 1.50，因此 C、D 都是 $-1.50\times1.20=-1.80$。
+token 模式只裁 C：$(r_C,r_D)\rightarrow(1.20,1.00)$，loss 为 $(-2.40,-1.00)$，平均为 $(-2.40-1.00)/2=-1.70$。sequence 模式得到 $\sqrt{1.50\times1.00}=1.2247$，算术平均 advantage 为 1.50。裁剪后，C、D 都是 $-1.50\times1.20=-1.80$，平均为 $(-1.80-1.80)/2=-1.80$。
 
-若 sequence 的 mask 全为空，masked sum 为 0，分母回退为 1。比率先得到 $\exp(0)=1$，随后实现再应用 mask，所以输出比率和 advantage 都是 0。一维 packed 输入还需要 `cu_seqlens`；本步使用两个 padded token 位置，不展开那条路径。
+**源码边界 · 未画出。** padded 行全部 masked 时，比率在 mask 前为 $\exp(0)=1$，mask 后为 0。pinned 二维 helper 没有再 mask 传入的 advantage 总和，所以本步不给全空行指定通用 advantage。一维 packed 输入需要 `cu_seqlens`；本步使用一个 padded 回答行，不展开那条路径。
 
 ### 接下来
 

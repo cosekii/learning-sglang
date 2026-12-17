@@ -2034,6 +2034,13 @@ export const OFF_POLICY_SEQUENCE_RATIO = Math.exp(OFF_POLICY_SEQUENCE_RATIOS.red
 export const OFF_POLICY_SEQUENCE_ADVANTAGE = OFF_POLICY_SEQUENCE_ADVANTAGES.reduce((sum, advantage) => sum + advantage, 0) / OFF_POLICY_SEQUENCE_ADVANTAGES.length;
 export const OFF_POLICY_SEQUENCE_CLIPPED_RATIO = Math.min(Math.max(OFF_POLICY_SEQUENCE_RATIO, 1 - OFF_POLICY_EPS_CLIP), 1 + OFF_POLICY_EPS_CLIP);
 export const OFF_POLICY_SEQUENCE_TOKEN_LOSS = -OFF_POLICY_SEQUENCE_ADVANTAGE * OFF_POLICY_SEQUENCE_CLIPPED_RATIO;
+export const OFF_POLICY_TOKEN_LOSSES = OFF_POLICY_SEQUENCE_RATIOS.map((ratio, index) => {
+  const advantage = OFF_POLICY_SEQUENCE_ADVANTAGES[index];
+  const clippedRatio = Math.min(Math.max(ratio, 1 - OFF_POLICY_EPS_CLIP), 1 + OFF_POLICY_EPS_CLIP);
+  return Math.max(-advantage * ratio, -advantage * clippedRatio);
+});
+export const OFF_POLICY_TOKEN_MEAN = OFF_POLICY_TOKEN_LOSSES.reduce((sum, loss) => sum + loss, 0) / OFF_POLICY_TOKEN_LOSSES.length;
+export const OFF_POLICY_SEQUENCE_MEAN = OFF_POLICY_SEQUENCE_RATIOS.reduce((sum) => sum + OFF_POLICY_SEQUENCE_TOKEN_LOSS, 0) / OFF_POLICY_SEQUENCE_RATIOS.length;
 
 // The pinned approximation test's v0 → v1 → v2 example.
 export const OFF_POLICY_LOG_BEHAVIOR = -1;
@@ -2059,6 +2066,9 @@ if (offPolicyLossMean([]) !== 0 || offPolicyLossMean([{ ...OFF_POLICY_FIRST, val
 }
 if (Math.abs(OFF_POLICY_SEQUENCE_RATIO * OFF_POLICY_SEQUENCE_RATIO - 1.5) > 1e-9 || Math.abs(OFF_POLICY_SEQUENCE_TOKEN_LOSS + 1.8) > 1e-9 || OFF_POLICY_LOG_APPROX !== OFF_POLICY_LOG_GROUND_TRUTH) {
   throw new Error('Off-policy sequence or approximation arithmetic drifted');
+}
+if (OFF_POLICY_TOKEN_LOSSES[0] !== -2.4 || OFF_POLICY_TOKEN_LOSSES[1] !== -1 || Math.abs(OFF_POLICY_TOKEN_MEAN + 1.7) > 1e-9 || Math.abs(OFF_POLICY_SEQUENCE_MEAN + 1.8) > 1e-9) {
+  throw new Error('Off-policy token or sequence mean arithmetic drifted');
 }
 if (OFF_POLICY_REWARD_EXPECTATION !== 0.5 || OFF_POLICY_ADVANTAGES[0] !== 0.5 || OFF_POLICY_ADVANTAGES[1] !== -0.5) {
   throw new Error('Off-policy reward-to-advantage arithmetic drifted');

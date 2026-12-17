@@ -2,10 +2,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4325/learning-sglang/ml-sys/ch/37-off-policy-loss/';
-const OUT = new URL('../.bot/out/ml37-ratio-loss-audit/', import.meta.url).pathname;
+const OUT = process.env.OUT || new URL('../.bot/out/ml37-ratio-loss-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
+const stageSteps = (process.env.STEPS || '2,4,5').split(',').map(Number);
+const runChain = process.env.CHAIN !== '0';
 const stageEntries = [];
 const chainEntries = [];
 const deepEntries = [];
@@ -126,7 +128,7 @@ async function stageEntry(step, lang, width, height, entry) {
             const measure = lang === 'zh' ? '衡量' : 'measures';
             if (!state.visibleText.includes(correction) || !state.visibleText.includes(measure)) fail(scope, 'missing ratio meanings');
           }
-        } else {
+        } else if (step === 4) {
           const expectedCards = state.phase === 0 ? ['default-cap'] : ['default-cap', 'optional-cap'];
           if (state.cards.join(',') !== expectedCards.join(',')) fail(scope, `phase ${state.phase} cards ${state.cards.join(',')}`);
           if (state.phase === 2) {
@@ -146,6 +148,24 @@ async function stageEntry(step, lang, width, height, entry) {
             }
             for (const text of ['A:', 'A：', 'B:', 'B：']) {
               if (state.visibleText.includes(text)) fail(scope, `stale token label ${text}`);
+            }
+          }
+        } else {
+          const expectedCards = state.phase === 0 ? ['token-level'] : ['token-level', 'sequence-level'];
+          if (state.cards.join(',') !== expectedCards.join(',')) fail(scope, `phase ${state.phase} cards ${state.cards.join(',')}`);
+          if (state.phase === 2) {
+            for (const text of ['r_seq', 'log 1.50', 'a_seq', '−1.70', '−1.80']) {
+              if (!state.visibleText.includes(text)) fail(scope, `missing sequence arithmetic ${text}`);
+            }
+            for (const text of lang === 'zh'
+              ? ['新回答', '生成 token，不含 prompt', '几何平均', '平均 advantage']
+              : ['new response', 'generated tokens, not prompt', 'geometric mean', 'mean advantage']) {
+              if (!state.visibleText.includes(text)) fail(scope, `missing sequence definition ${text}`);
+            }
+            const plainMean = width < 600 ? (lang === 'zh' ? '先相乘，再开根号' : 'multiply, then √') : (lang === 'zh' ? '先相乘，再开平方' : 'multiply them, then take the square root');
+            if (!state.visibleText.includes(plainMean)) fail(scope, `missing plain geometric-mean explanation ${plainMean}`);
+            for (const text of ['A_seq', 'A=+', 'A =']) {
+              if (state.visibleText.includes(text)) fail(scope, `stale advantage notation ${text}`);
             }
           }
         }
@@ -241,11 +261,17 @@ async function deepEntry(step, lang, width, height) {
     if (record.bodyOverflow > 1 || record.documentOverflow > 1) fail(scope, `overflow body=${record.bodyOverflow} document=${record.documentOverflow}`);
     if (record.formulaOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (!record.heading?.includes(String(step))) fail(scope, `wrong heading ${record.heading}`);
-    const expected = step === 2 ? ['3.00', 'pθ/pbehave', lang === 'zh' ? '另一种算法' : 'different algorithm'] : [
+    const expected = step === 2 ? ['3.00', 'pθ/pbehave', lang === 'zh' ? '另一种算法' : 'different algorithm'] : step === 4 ? [
       'max(-3.00,-2.40)', '−4.80', 'w×r', 't1', 't2', 'loss_mask',
       lang === 'zh' ? '真实回答 token' : 'real response token',
       lang === 'zh' ? '反事实' : 'counterfactual',
       lang === 'zh' ? '重新归一化' : 'renormaliz',
+    ] : [
+      'rseq', 'aseq', '−1.70', '−1.80',
+      lang === 'zh' ? '生成 token' : 'generated tokens',
+      lang === 'zh' ? '不含 prompt' : 'prompt',
+      lang === 'zh' ? '几何平均' : 'geometric',
+      lang === 'zh' ? '算术平均' : 'arithmetic',
     ];
     for (const text of expected) if (!record.text.includes(text)) fail(scope, `missing deep content ${text}`);
     await page.press('Escape');
@@ -267,12 +293,13 @@ for (const [lang, width, height] of [
   ['en', 430, 932], ['zh', 430, 932],
 ]) {
   await Promise.all([
-    stageEntry(2, lang, width, height, 'direct'), stageEntry(4, lang, width, height, 'direct'), chainEntry(lang, width, height),
+    ...stageSteps.map((step) => stageEntry(step, lang, width, height, 'direct')),
+    ...(runChain ? [chainEntry(lang, width, height)] : []),
   ]);
-  await Promise.all([stageEntry(2, lang, width, height, 'previous'), stageEntry(4, lang, width, height, 'previous')]);
-  await Promise.all([stageEntry(2, lang, width, height, 'reduced'), stageEntry(4, lang, width, height, 'reduced')]);
+  await Promise.all(stageSteps.map((step) => stageEntry(step, lang, width, height, 'previous')));
+  await Promise.all(stageSteps.map((step) => stageEntry(step, lang, width, height, 'reduced')));
 }
-for (const step of [2, 4]) for (const lang of ['en', 'zh']) for (const [width, height] of [[1440, 900], [360, 780], [390, 844], [430, 932]]) {
+for (const step of stageSteps) for (const lang of ['en', 'zh']) for (const [width, height] of [[1440, 900], [360, 780], [390, 844], [430, 932]]) {
   await deepEntry(step, lang, width, height);
 }
 const mdx = readFileSync(new URL('../src/pages/ml-sys/ch/37-off-policy-loss.mdx', import.meta.url), 'utf8');
@@ -296,6 +323,18 @@ for (const [index, prose] of step4Prose.entries()) {
     ? ['hard filter', 'real response token', 'padding', 'counterfactual', 'renormalization']
     : ['硬筛选', '真实回答 token', 'padding', '反事实', '重新归一化']) {
     if (!prose.includes(text)) fail(`prose4-${index}`, `missing cap/mask source note ${text}`);
+  }
+}
+const step5Prose = [
+  mdx.match(/Step 5 follows[\s\S]*?(?=\n\nStep 6 follows)/)?.[0],
+  mdx.match(/第 5 步依据[\s\S]*?(?=\n\n第 6 步依据)/)?.[0],
+];
+for (const [index, prose] of step5Prose.entries()) {
+  if (!prose) { fail(`prose5-${index}`, 'missing scoped Step 5 source note'); continue; }
+  for (const text of index === 0
+    ? ['generated tokens', 'prompt', 'geometric mean', 'arithmetic mean', '−1.70', '−1.80']
+    : ['生成 token', 'prompt', '几何平均', '算术平均', '−1.70', '−1.80']) {
+    if (!prose.includes(text)) fail(`prose5-${index}`, `missing sequence source note ${text}`);
   }
 }
 browser.close();

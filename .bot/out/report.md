@@ -29,6 +29,26 @@ general reviewer 均给 scoped GO：12/12、24/24、0＋0 洞；finding 保持�
 Omni-160 基线 controls 1343.875 降至 843.390625；Omni-161 own-card 门从 57 个失败降为 0，全部目标硬门通过。
 截图 `.bot/out/omni160-after/s5-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU／socket 未跑。
 本地页 `http://localhost:4969/learning-sglang/omni/ch/11-fish-s2-pro/?step=5`（server 轮末关闭）。
+## lane k2 · 2026-12-16 · ML-223：Ch.37 Step 5 的 sequence 单位、两种聚合与平均 loss
+
+- **起点与范围**：HEAD＝`1abbdefb`，工作树干净。按上一轮报告取下一合格 P1 **ML-223**。只改 Ch.37 Step 5、Step 4→5→6 接缝、对应双语 deep／MDX、共享数字、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **单位与聚合**：C、D 是新回答中的生成 token，prompt 不参与 loss。`r_seq=exp[(log 1.50+log 1.00)÷2]=1.2247` 是几何平均，`a_seq=(2+1)÷2=1.50` 是算术平均 advantage。手机也保留「先相乘，再开根号」的白话。
+- **两种平均 loss**：token 模式的 loss 为 −2.40、−1.00，平均 −1.70；sequence 模式共用裁剪后的 1.20 和 advantage 1.50，两个 loss 都是 −1.80，平均也是 −1.80。未比较训练质量。双语 deep 注明 pinned 二维 helper 不再 mask 传入的 advantage 总和。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 **NO-GO（11/12、22/24、2 内容洞）**，指出手机缺几何平均白话、台上缺新回答身份。补齐后，同一 reviewer 终审 **scoped GO**：Step 5 与 Step 4→5→6 接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。真实儿童冷读未运行。
+- **定向审计**：基线 `.bot/out/ml37-before-ml223-scoped/report.json` 有 **349** 个内容与布局缺口。最终 `.bot/out/ml37-ratio-loss-audit/report.json` 为 **72 stage entries／168 states、8 chain entries／24 states、24 deep states、`failures=[]`**；Step 5 为 **24 entries／56 states**。桌面最低可见字 **11.000 CSS px**，手机最低 **10.760 CSS px**；360／390／430 手机 controls 最大底边 **778.891／792.406／880.406**，均小于各自视口高度。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `ae16221b7a5e21b53be1d42e61904a783440291e692e3d7f3df651ad9770efca`、6 steps、0 flags；Step 5 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=10000` zh-check **all clear**；本章英文 mobile 和 Step 5 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/ml37-ratio-loss-audit/s5-en-1440-p2.png` 与 `.bot/out/ml37-ratio-loss-audit/s5-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4325 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。ML-223 保持开放，下一合格 P1 为 **ML-224**。新增／关闭协调 finding **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 5 | C、D 是新回答里的生成 token，不算 prompt；各算各的平均 loss 是 −1.70，共用平均后的比率和 advantage 则是 −1.80。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.37 Step 5 的 ML-223 作者返工，定义 sequence，分开几何平均比率与算术平均 advantage，并补齐 −1.70／−1.80 对照。
+general reviewer 终审 scoped GO，Step 5 与相邻接缝为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-224。
+基线 349 个缺口降为 0；最终 72 entries／168 states＋8 chain／24 states＋24 deep 全过，全部目标硬门通过。
+截图 `.bot/out/ml37-ratio-loss-audit/s5-zh-390-p2.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
+本地页 `http://localhost:4325/learning-sglang/ml-sys/ch/37-off-policy-loss/?step=5`（server 轮末关闭）。
+
 
 ## lane k2 · 2026-12-16 · ML-222：Ch.37 Step 4 的 cap 硬筛选、valid mask 与原分母
 

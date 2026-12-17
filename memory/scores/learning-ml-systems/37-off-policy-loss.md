@@ -1,5 +1,20 @@
 # 第 37 章评分卡
 
+## 2026-12-16 ML-223 Step 5：sequence 单位、两种聚合与两种平均 loss（待协调固定复审）
+
+- **范围**：只返工 Step 5 与 Step 4→5→6 接缝，不处理 ML-224～226。章保持 `ready:false`，`transcript/README.md` 不含本章入口。
+- **单位与聚合**：台上把 C、D 标为新回答中的生成 token，prompt 不参与 loss。`r_seq=exp[(log 1.50+log 1.00)÷2]=1.2247` 是几何平均，`a_seq=(2+1)÷2=1.50` 是算术平均 advantage。桌面和手机都保留两种定义与白话解释。
+- **完整对照**：token 模式的 loss 为 −2.40、−1.00，平均 −1.70；sequence 模式共用裁剪后的 1.20 和 advantage 1.50，两个 loss 都是 −1.80，平均也是 −1.80。两栏只改变聚合方式，未比较训练质量。双语 deep 另注明 pinned 二维 helper 不再 mask 传入的 advantage 总和，未给全空行指定通用 advantage。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 **NO-GO（11/12、22/24、2 内容洞）**，指出手机缺几何平均白话、台上缺新回答身份。补齐后，同一 reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。真实儿童冷读未运行。
+- **定向审计**：基线 `.bot/out/ml37-before-ml223-scoped/report.json` 有 **349** 个内容与布局缺口。最终 `.bot/out/ml37-ratio-loss-audit/report.json` 为 **72 stage entries／168 states、8 chain entries／24 states、24 deep states、`failures=[]`**；其中 Step 5 为 **24 entries／56 states**。桌面最低可见字 **11.000 CSS px**，手机最低 **10.760 CSS px**；360／390／430 手机 controls 最大底边 **778.891／792.406／880.406**，均小于各自视口高度。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `ae16221b7a5e21b53be1d42e61904a783440291e692e3d7f3df651ad9770efca`、6 steps、0 flags；Step 5 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=10000` zh-check **all clear**；本章英文 mobile 和 Step 5 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。
+- **证据边界**：代表图 `.bot/out/ml37-ratio-loss-audit/s5-en-1440-p2.png` 与 `.bot/out/ml37-ratio-loss-audit/s5-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。ML-223 保持开放，下一合格 P1 为 **ML-224**。新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 5 | 12 | C、D 是新回答里的生成 token，不算 prompt；各算各的平均 loss 是 −1.70，共用平均后的比率和 advantage 则是 −1.80。 | 24 | 0 | 0 |
+
 ## 2026-12-16 ML-222 Step 4：cap 硬筛选、valid mask 与原分母（待协调固定复审）
 
 - **范围**：只返工 Step 4 与 Step 3→4→5 接缝，不处理 ML-223～226。章保持 `ready:false`。

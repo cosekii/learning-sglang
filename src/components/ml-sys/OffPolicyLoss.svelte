@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_COMBINED_RATIO, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_FIRST_WEIGHTED_LOSS, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_CURRENT, OFF_POLICY_LOG_RATIO, OFF_POLICY_NEGATIVE, OFF_POLICY_RENORMALIZED_CAP_MEAN, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
+  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_COMBINED_RATIO, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_FIRST_WEIGHTED_LOSS, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_CURRENT, OFF_POLICY_LOG_RATIO, OFF_POLICY_NEGATIVE, OFF_POLICY_RENORMALIZED_CAP_MEAN, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_MEAN, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, OFF_POLICY_TOKEN_LOSSES, OFF_POLICY_TOKEN_MEAN, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -103,18 +103,21 @@
   const optionalCapDone = { ...optionalCap, chips: ['valid = 2'] };
 
   const tokenLevel = card('token-level', L('DEFAULT · one ratio per token', '默认 · 每个 token 一个比率'), 'blue', [
-    L(`C: r=${OFF_POLICY_SEQUENCE_RATIOS[0].toFixed(2)} → 1.20 · A=+2`, `C：r=${OFF_POLICY_SEQUENCE_RATIOS[0].toFixed(2)} → 1.20 · A=+2`),
-    L('loss C = −2 × 1.20 = −2.40', 'loss C = −2 × 1.20 = −2.40'),
-    L(`D: r=${OFF_POLICY_SEQUENCE_RATIOS[1].toFixed(2)} → 1.00 · A=+1`, `D：r=${OFF_POLICY_SEQUENCE_RATIOS[1].toFixed(2)} → 1.00 · A=+1`),
-    L('loss D = −1 × 1.00 = −1.00', 'loss D = −1 × 1.00 = −1.00'),
+    L(`C: r=${OFF_POLICY_SEQUENCE_RATIOS[0].toFixed(2)} → 1.20 · a=+2`, `C：r=${OFF_POLICY_SEQUENCE_RATIOS[0].toFixed(2)} → 1.20 · a=+2`),
+    L(`loss C = −2 × 1.20 = ${signed(OFF_POLICY_TOKEN_LOSSES[0])}`, `loss C = −2 × 1.20 = ${signed(OFF_POLICY_TOKEN_LOSSES[0])}`),
+    L(`D: r=${OFF_POLICY_SEQUENCE_RATIOS[1].toFixed(2)} → 1.00 · a=+1`, `D：r=${OFF_POLICY_SEQUENCE_RATIOS[1].toFixed(2)} → 1.00 · a=+1`),
+    L(`loss D = −1 × 1.00 = ${signed(OFF_POLICY_TOKEN_LOSSES[1])}`, `loss D = −1 × 1.00 = ${signed(OFF_POLICY_TOKEN_LOSSES[1])}`),
     L('ratios and advantages stay separate', '比率与 advantage 各自保留'),
+    L(`mean = (${signed(OFF_POLICY_TOKEN_LOSSES[0])} − ${Math.abs(OFF_POLICY_TOKEN_LOSSES[1]).toFixed(2)}) ÷ 2 = ${signed(OFF_POLICY_TOKEN_MEAN)}`, `平均 = (${signed(OFF_POLICY_TOKEN_LOSSES[0])} − ${Math.abs(OFF_POLICY_TOKEN_LOSSES[1]).toFixed(2)}) ÷ 2 = ${signed(OFF_POLICY_TOKEN_MEAN)}`),
   ]);
   const sequenceLevel = card('sequence-level', L('OPTIONAL · one ratio per sequence', '可选 · 每个 sequence 一个比率'), 'orange', [
-    L(`r_seq = √(1.50 × 1.00) = ${OFF_POLICY_SEQUENCE_RATIO.toFixed(4)}`, `r_seq = √(1.50 × 1.00) = ${OFF_POLICY_SEQUENCE_RATIO.toFixed(4)}`),
-    L(`A_seq = (2 + 1) ÷ 2 = ${OFF_POLICY_SEQUENCE_ADVANTAGE.toFixed(2)}`, `A_seq = (2 + 1) ÷ 2 = ${OFF_POLICY_SEQUENCE_ADVANTAGE.toFixed(2)}`),
+    L('r_seq = exp[(log 1.50 + log 1.00) ÷ 2]', 'r_seq = exp[(log 1.50 + log 1.00) ÷ 2]'),
+    L(`= ${OFF_POLICY_SEQUENCE_RATIO.toFixed(4)} · geometric mean`, `= ${OFF_POLICY_SEQUENCE_RATIO.toFixed(4)} · 几何平均`),
+    L(`a_seq = (2 + 1) ÷ 2 = ${OFF_POLICY_SEQUENCE_ADVANTAGE.toFixed(2)} · mean advantage`, `a_seq = (2 + 1) ÷ 2 = ${OFF_POLICY_SEQUENCE_ADVANTAGE.toFixed(2)} · 平均 advantage`),
     L(`clip(r_seq) = ${OFF_POLICY_SEQUENCE_CLIPPED_RATIO.toFixed(2)}`, `clip(r_seq) = ${OFF_POLICY_SEQUENCE_CLIPPED_RATIO.toFixed(2)}`),
-    L(`C and D: −1.50 × 1.20 = ${OFF_POLICY_SEQUENCE_TOKEN_LOSS.toFixed(2)}`, `C 和 D：−1.50 × 1.20 = ${OFF_POLICY_SEQUENCE_TOKEN_LOSS.toFixed(2)}`),
+    L(`C and D: −1.50 × 1.20 = ${signed(OFF_POLICY_SEQUENCE_TOKEN_LOSS)}`, `C 和 D：−1.50 × 1.20 = ${signed(OFF_POLICY_SEQUENCE_TOKEN_LOSS)}`),
     L('both tokens share ratio and advantage', '两个 token 共用比率与 advantage'),
+    L(`mean = (${signed(OFF_POLICY_SEQUENCE_TOKEN_LOSS)} − ${Math.abs(OFF_POLICY_SEQUENCE_TOKEN_LOSS).toFixed(2)}) ÷ 2 = ${signed(OFF_POLICY_SEQUENCE_MEAN)}`, `平均 = (${signed(OFF_POLICY_SEQUENCE_TOKEN_LOSS)} − ${Math.abs(OFF_POLICY_SEQUENCE_TOKEN_LOSS).toFixed(2)}) ÷ 2 = ${signed(OFF_POLICY_SEQUENCE_MEAN)}`),
   ]);
   const tokenLevelDone = { ...tokenLevel, chips: ['rC = 1.20', 'rD = 1.00'] };
   const sequenceLevelDone = { ...sequenceLevel, chips: ['rC = rD = 1.20'] };
@@ -197,13 +200,13 @@
       { action: L('The original loss_mask still counts two real response tokens.', '原 loss_mask 仍计入两个真实回答 token。'), cards: [defaultCapDone, optionalCapDone], note: L('This cap is optional; the shipped default leaves it unset.', '这个上限是可选项；出厂默认不设置。') },
     ],
   }, {
-    caption: 'Token mode keeps two ratios. Sequence mode shares their geometric mean and the mean advantage.',
-    captionZh: 'token 模式保留两个比率。sequence 模式共用几何平均比率和平均 advantage。',
+    caption: 'Token mean: −1.70. Sequence shares r,a: −1.80.',
+    captionZh: 'token 模式分开算，平均 loss 是 −1.70。sequence 模式共用比率和 advantage，平均 loss 是 −1.80。',
     title: 'Per-token or per-sequence ratios', titleZh: '逐 token 或逐 sequence 的比率',
-    mobileTitle: 'Two ratios or one shared ratio', mobileTitleZh: '两个比率或一个共享比率',
-    subtitle: L('new constructed pair C, D · behavior weights = 1', '新构造的 token C、D · behavior weight = 1'),
-    footnote: L('default token level against optional sequence level · same inputs', '默认 token level 对照可选 sequence level · 输入相同'),
-    kind: 'compare', desktopH: 500, phoneH: 680, cardH: 310, phoneCardH: 250,
+    mobileTitle: 'token vs sequence', mobileTitleZh: 'token 或 sequence',
+    subtitle: L('new response: C,D · generated tokens, not prompt', '新回答：C、D · 生成 token，不含 prompt'),
+    footnote: L('new constructed response · behavior weights = 1 · default token against optional sequence', '新构造的回答 · behavior weight = 1 · 默认 token 对照可选 sequence'),
+    kind: 'compare', desktopH: 500, phoneH: 252, cardH: 310, phoneCardH: 0,
     frames: [
       { action: L('Default token mode keeps C and D different.', '默认 token 模式保留 C、D 各自的结果。'), cards: [tokenLevel] },
       { action: L('Sequence mode computes one shared geometric mean.', 'sequence 模式计算一个共享几何平均。'), cards: [tokenLevel, sequenceLevel] },
@@ -281,7 +284,7 @@
       {#if !reduceMotion && cur.frames.length > 1}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={12} />{/if}
       <text x={phone ? 15 : 20} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 15 : 20} y="54" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
-      {#key phase}{#if !phone || (cur.kind !== 'timeline' && cur.kind !== 'clip' && step !== 1 && step !== 3)}<text x={phone ? 15 : 20} y="80" class="action" transition:fade={{ duration: 250 }}>{t(current.action.en, current.action.zh)}</text>{/if}{/key}
+      {#key phase}{#if !phone || (cur.kind !== 'timeline' && cur.kind !== 'clip' && step !== 1 && step !== 3 && step !== 4)}<text x={phone ? 15 : 20} y="80" class="action" transition:fade={{ duration: 250 }}>{t(current.action.en, current.action.zh)}</text>{/if}{/key}
       {#if cur.kind === 'timeline'}
         <text x={phone ? 15 : 20} y={phone ? 72 : 100} class="tiny"><tspan data-legend-state="current" fill="var(--accent)">■</tspan> {t('current', '当前')}{#if phase > 0}<tspan data-legend-state="done" fill="var(--gen)"> ■</tspan> {t('done', '已完成')}{/if}{#if phase < 4}<tspan data-legend-state="waiting" fill="var(--muted)"> ■</tspan> {t('waiting', '等待')}{/if}</text>
         {#each timeline as item, i}
@@ -432,6 +435,29 @@
             <text x="23" y="188" class="small">t2: k2=1→{signed(OFF_POLICY_SECOND.policyLoss)} · {t('no renormalization', '不重新归一化')}</text>
             <text x="23" y="203" class="small">{t(`original valid = 2: (0−1)÷2 = ${signed(OFF_POLICY_CAPPED_MEAN)}`, `原 valid = 2：(0−1)÷2 = ${signed(OFF_POLICY_CAPPED_MEAN)}`)}</text>
             <text x="23" y="218" class="small">{t(`counterfactual ÷1 = ${signed(OFF_POLICY_RENORMALIZED_CAP_MEAN)} · not used`, `反事实 ÷1 = ${signed(OFF_POLICY_RENORMALIZED_CAP_MEAN)} · 不采用`)}</text>
+          </g>
+        {/if}
+      {:else if phone && step === 4}
+        <g data-card="token-level">
+          <rect x="15" y="64" width="270" height="74" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="23" y="76" class="small">DEFAULT · token</text>
+          <text x="23" y="90" class="small">C,D: behavior weights = 1</text>
+          <text x="23" y="104" class="mono">C: r1.50→1.20 · a+2 → {signed(OFF_POLICY_TOKEN_LOSSES[0])}</text>
+          <text x="23" y="118" class="mono">D: r1.00→1.00 · a+1 → {signed(OFF_POLICY_TOKEN_LOSSES[1])}</text>
+          <text x="23" y="132" class="mono">mean=({signed(OFF_POLICY_TOKEN_LOSSES[0])}−{Math.abs(OFF_POLICY_TOKEN_LOSSES[1]).toFixed(2)})÷2={signed(OFF_POLICY_TOKEN_MEAN)}</text>
+        </g>
+        {#if phase >= 1}
+          <g data-card="sequence-level" data-state={phase >= 2 ? 'done' : 'shown'}>
+            <rect x="15" y="144" width="270" height="88" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="23" y="156" class="small">OPTIONAL · sequence</text>
+            <text x="23" y="170" class="mono">r_seq = exp[(log 1.50 + log 1.00)÷2]</text>
+            <text x="23" y="184" class="mono">= {OFF_POLICY_SEQUENCE_RATIO.toFixed(4)} · {t('geometric mean: multiply, then √', '几何平均：先相乘，再开根号')}</text>
+            <text x="23" y="198" class="mono">a_seq = (2+1)÷2 = {OFF_POLICY_SEQUENCE_ADVANTAGE.toFixed(2)}</text>
+            <text x="178" y="198" class="small">{t('mean advantage', '平均 advantage')}</text>
+            {#if phase >= 2}
+              <text x="23" y="212" class="mono">C,D share r,a: −1.50×clip {OFF_POLICY_SEQUENCE_CLIPPED_RATIO.toFixed(2)}={signed(OFF_POLICY_SEQUENCE_TOKEN_LOSS)}</text>
+              <text x="23" y="226" class="mono">mean=({signed(OFF_POLICY_SEQUENCE_TOKEN_LOSS)}−{Math.abs(OFF_POLICY_SEQUENCE_TOKEN_LOSS).toFixed(2)})÷2={signed(OFF_POLICY_SEQUENCE_MEAN)}</text>
+            {/if}
           </g>
         {/if}
       {:else}
