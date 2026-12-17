@@ -1,5 +1,20 @@
 # 第 37 章评分卡
 
+## 2026-12-16 ML-222 Step 4：cap 硬筛选、valid mask 与原分母（待协调固定复审）
+
+- **范围**：只返工 Step 4 与 Step 3→4→5 接缝，不处理 ML-223～226。章保持 `ready:false`。
+- **两种 mask**：原 `loss_mask` 用 `m=1` 标真实回答 token、`m=0` 标 padding，本例两个 token 都是真实回答。可选 cap 是硬筛选：`w1>1.50 ⇒ k1=0`，不把 w1 改成 1.50；`k2=1`。
+- **原分母与反事实**：实现保留原分母，得到 `(0−1)/2=−0.50`；留下的 t2 项不重新归一化。另列 `−1.00/1=−1.00` 作为不采用的反事实。训练稳定性未测量。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 终审 **scoped GO**：Step 4 与相邻接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：加强断言的基线 `report-before-ml222.json` 有 **256** 个内容缺口；最终 `report.json` 为 **48 stage entries／112 states、8 chain entries／24 states、16 deep states、`failures=[]`**，覆盖英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `c6d3af4d3e0e99c193ac66a8ec8cf2eceab4b4428b5941fe66c0fff7d0d8d7f7`、6 steps、0 flags；Step 4 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=10000` zh-check **all clear**；本章英文 mobile 和 Step 4 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`，transcript 索引不含本章。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。
+- **证据边界**：代表图 `.bot/out/ml37-ratio-loss-audit/s4-en-1440-p2.png` 与 `.bot/out/ml37-ratio-loss-audit/s4-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。ML-222 保持开放，下一合格 P1 为 **ML-223**。新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4 | 12 | 上限让第一个 token 的贡献变成 0，但仍除以两个真实 token；第二个贡献保持 −1.00，所以结果是 −0.50，不是 −1.00。 | 24 | 0 | 0 |
+
 ## 2026-12-17 协调固定复审 `981bc0d49027` · ML-217 Step 1
 
 **ML-217 关闭；Step 1 与 Step 1→2 接缝 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** Ch.37 保持 `ready:false`；不扩 ML-218、Steps 2–6、后续提交或全章 verdict。

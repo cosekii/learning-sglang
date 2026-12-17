@@ -136,6 +136,14 @@ async function stageEntry(step, lang, width, height, entry) {
             for (const text of [...secondInputs, '−4.80', '−2.90', '−0.50', 'valid = 2']) {
               if (!state.visibleText.includes(text)) fail(scope, `missing cap input/result ${text}`);
             }
+            for (const text of ['k1=0', 'k2=1', '(0−1)÷2 = −0.50', '÷1 = −1.00']) {
+              if (!state.visibleText.includes(text)) fail(scope, `missing cap/mask arithmetic ${text}`);
+            }
+            for (const text of lang === 'zh'
+              ? ['真实回答 token = 1', 'padding = 0', '硬筛选', '不把 w1 改成 1.50', '不重新归一化', '反事实']
+              : ['real response token = 1', 'padding = 0', 'hard filter', 'not w1=1.50', 'no renormalization', 'counterfactual']) {
+              if (!state.visibleText.includes(text)) fail(scope, `missing cap/mask explanation ${text}`);
+            }
             for (const text of ['A:', 'A：', 'B:', 'B：']) {
               if (state.visibleText.includes(text)) fail(scope, `stale token label ${text}`);
             }
@@ -233,7 +241,12 @@ async function deepEntry(step, lang, width, height) {
     if (record.bodyOverflow > 1 || record.documentOverflow > 1) fail(scope, `overflow body=${record.bodyOverflow} document=${record.documentOverflow}`);
     if (record.formulaOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (!record.heading?.includes(String(step))) fail(scope, `wrong heading ${record.heading}`);
-    const expected = step === 2 ? ['3.00', 'pθ/pbehave', lang === 'zh' ? '另一种算法' : 'different algorithm'] : ['max(-3.00,-2.40)', '−4.80', 'w×r', 't1', 't2'];
+    const expected = step === 2 ? ['3.00', 'pθ/pbehave', lang === 'zh' ? '另一种算法' : 'different algorithm'] : [
+      'max(-3.00,-2.40)', '−4.80', 'w×r', 't1', 't2', 'loss_mask',
+      lang === 'zh' ? '真实回答 token' : 'real response token',
+      lang === 'zh' ? '反事实' : 'counterfactual',
+      lang === 'zh' ? '重新归一化' : 'renormaliz',
+    ];
     for (const text of expected) if (!record.text.includes(text)) fail(scope, `missing deep content ${text}`);
     await page.press('Escape');
     await waitFor(page, `document.querySelector('#deep-panel')?.open === false`);
@@ -271,6 +284,18 @@ for (const [index, prose] of step3Prose.entries()) {
   if (!prose) { fail(`prose-${index}`, 'missing scoped Step 3 source note'); continue; }
   for (const text of ['−A r', '−A clip(r)', 'positive-A', 'negative-A']) {
     if (prose.includes(text)) fail(`prose-${index}`, `stale advantage notation ${text}`);
+  }
+}
+const step4Prose = [
+  mdx.match(/Step 4 follows[\s\S]*?(?=\n\nStep 5 follows)/)?.[0],
+  mdx.match(/第 4 步依据[\s\S]*?(?=\n\n第 5 步依据)/)?.[0],
+];
+for (const [index, prose] of step4Prose.entries()) {
+  if (!prose) { fail(`prose4-${index}`, 'missing scoped Step 4 source note'); continue; }
+  for (const text of index === 0
+    ? ['hard filter', 'real response token', 'padding', 'counterfactual', 'renormalization']
+    : ['硬筛选', '真实回答 token', 'padding', '反事实', '重新归一化']) {
+    if (!prose.includes(text)) fail(`prose4-${index}`, `missing cap/mask source note ${text}`);
   }
 }
 browser.close();

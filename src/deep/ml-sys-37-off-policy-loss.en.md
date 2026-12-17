@@ -121,10 +121,11 @@ Sources: `areal/utils/functional/functional.py:192-208`; `areal/api/cli_args.py:
 
 ### On the stage
 
+- The original valid mask is $m=[1,1]$: $m=1$ marks a real response token and $m=0$ marks padding. Both constructed tokens are real, so the original denominator is two.
 - Token t1 reuses Step 3's selected policy loss $\ell_1=-2.40$ and Step 2's behavior weight $w_1=2.00$. Token t2 has $p_{prox}=p_{behave}=0.40$, so $w_2=1.00$; with $r_2=1.00$ and $a_2=+1$, its selected policy loss is $\ell_2=-1.00$.
 - The default panel has `behav_imp_weight_cap=None`. The complete t1 contribution is $w_1\ell_1=2.00\times\max(-3.00,-2.40)=-4.80$. The t2 contribution is $w_2\ell_2=1.00\times-1.00=-1.00$, giving mean $-2.90$.
-- The optional panel sets the cap to 1.50. t1 exceeds it, so t1's behavior weight becomes zero. t2 remains at one.
-- Both final cards show `valid = 2`. The cap changes `behav_mask`, not the original `loss_mask` used for the denominator.
+- The optional panel sets the cap to 1.50. This is a hard filter: $w_1>1.50\Rightarrow k_1=0$, not $w_1=1.50$, while $k_2=1$. The t2 contribution stays $-1.00$ with no renormalization.
+- The implemented result uses the original denominator: $(0-1)/2=-0.50$. A separate counterfactual divides by one survivor and gives $-1.00$; the implementation does not use it. The cap changes `behav_mask`, not the original `loss_mask` used for the denominator.
 
 **Derived · not drawn.** Step 2's identity also checks t1's inputs: $w_1r_1=2.00\times1.50=3.00$.
 
@@ -138,12 +139,12 @@ $$L=\frac{\sum_i m_i\,\ell_i\,w_i\,k_i}{\max(\sum_i m_i,1)}$$
 | $\ell_i$ | Selected policy loss for token $i$ | Step 3; t2 uses $r_2=1,a_2=+1$ |
 | $w_i$ | Behavior importance weight for token $i$ | Step 2; t2 has $0.40/0.40=1$ |
 | $k_i$ | Optional behavior-cap filter | `behav_imp_weight <= behav_imp_weight_cap` |
-| $m_i$ | Original valid-token mask, $[1,1]$ here | `loss_mask`; independent of the behavior cap |
+| $m_i$ | Original valid-token mask: 1 for a real response token, 0 for padding; $[1,1]$ here | `loss_mask`; independent of the behavior cap |
 | $L$ | Mean actor loss over original valid tokens | Final sum divided by `loss_mask_count` |
 
 ### The numbers on the stage
 
-With no cap, $w_1\ell_1=2.00\times\max(-3.00,-2.40)=2.00\times-2.40=-4.80$, so $L=(-4.80-1.00)/2=-2.90$. With cap 1.50, t1's contribution becomes $-2.40\times0=0$, so $L=(0-1.00)/2=-0.50$. The denominator remains 2; it does not become 1 after t1 is filtered. The implementation clipped only $r$ in Step 3; this optional cap acts on $w$, not on the product $w\times r$.
+With no cap, $w_1\ell_1=2.00\times\max(-3.00,-2.40)=2.00\times-2.40=-4.80$, so $L=(-4.80-1.00)/2=-2.90$. With cap 1.50, the hard filter sets $k_1=0$ and t1's contribution becomes $-2.40\times0=0$; it does not clip $w_1$ to 1.50. The original denominator gives $L=(0-1.00)/2=-0.50$. The surviving t2 term is not amplified by renormalization. As a counterfactual only, dividing by the one survivor would give $-1.00/1=-1.00$, which is not the implementation. The implementation clipped only $r$ in Step 3; this optional cap acts on $w$, not on the product $w\times r$. Training stability was not measured.
 
 An empty original mask makes the numerator zero and the implementation's denominator fallback 1, so the result is 0. This edge case is not drawn.
 

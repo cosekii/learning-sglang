@@ -121,10 +121,11 @@ $$\ell_{\mathrm{raw}}=-ar,\qquad \ell_{\mathrm{clip}}=-ar_{clip},\qquad \ell=\ma
 
 ### 图上是什么
 
+- 原 valid mask 是 $m=[1,1]$：真实回答 token 为 $m=1$，padding 为 $m=0$。本例两个 token 都是真实回答，所以原分母为 2。
 - token t1 沿用第 3 步选出的 policy loss $\ell_1=-2.40$ 和第 2 步的 behavior weight $w_1=2.00$。token t2 有 $p_{prox}=p_{behave}=0.40$，所以 $w_2=1.00$；再有 $r_2=1.00$、$a_2=+1$，选出的 policy loss 为 $\ell_2=-1.00$。
-- 默认面板为 `behav_imp_weight_cap=None`。t1 的完整贡献是 $w_1\ell_1=2.00\times\max(-3.00,-2.40)=-4.80$，t2 的贡献是 $w_2\ell_2=1.00\times-1.00=-1.00$，mean 为 $-2.90$。
-- 可选面板把上限设为 1.50。t1 超过上限，所以 behavior weight 变为 0；t2 仍为 1。
-- 两张末相卡都写着 `valid = 2`。上限改变的是 `behav_mask`，不是分母使用的原始 `loss_mask`。
+- 默认面板为 `behav_imp_weight_cap=None`。t1 的完整贡献是 $w_1\ell_1=2.00\times\max(-3.00,-2.40)=-4.80$，t2 的贡献为 $w_2\ell_2=1.00\times-1.00=-1.00$，mean 为 $-2.90$。
+- 可选面板把上限设为 1.50。这是硬筛选：$w_1>1.50\Rightarrow k_1=0$，不把 w1 改成 1.50，而 $k_2=1$。t2 的贡献仍为 $-1.00$，不重新归一化。
+- 实现沿用原分母，得到 $(0-1)/2=-0.50$。另列的反事实只除以留下的 1 个 token，得到 $-1.00$；实现不采用这个分母。上限改变的是 `behav_mask`，不是分母使用的原始 `loss_mask`。
 
 **图外推导 · 未画出。** 第 2 步恒等式也核对 t1 的输入：$w_1r_1=2.00\times1.50=3.00$。
 
@@ -138,12 +139,12 @@ $$L=\frac{\sum_i m_i\,\ell_i\,w_i\,k_i}{\max(\sum_i m_i,1)}$$
 | $\ell_i$ | token $i$ 选出的 policy loss | 第 3 步；t2 使用 $r_2=1,a_2=+1$ |
 | $w_i$ | token $i$ 的 behavior importance weight | 第 2 步；t2 为 $0.40/0.40=1$ |
 | $k_i$ | 可选 behavior 上限过滤器 | `behav_imp_weight <= behav_imp_weight_cap` |
-| $m_i$ | 原始 valid-token mask，这里是 $[1,1]$ | `loss_mask`，与 behavior 上限无关 |
+| $m_i$ | 原始 valid-token mask：真实回答 token 为 1，padding 为 0；这里是 $[1,1]$ | `loss_mask`，与 behavior 上限无关 |
 | $L$ | 按原始 valid token 数求平均的 actor loss | 最终求和除以 `loss_mask_count` |
 
 ### 代入图上的数
 
-不设上限时，$w_1\ell_1=2.00\times\max(-3.00,-2.40)=2.00\times-2.40=-4.80$，所以 $L=(-4.80-1.00)/2=-2.90$。上限为 1.50 时，t1 的贡献变为 $-2.40\times0=0$，所以 $L=(0-1.00)/2=-0.50$。分母仍是 2，不会因 t1 被过滤而变成 1。实现第 3 步只裁 $r$；这里的可选 cap 作用于 $w$，不是乘积 $w\times r$。
+不设上限时，$w_1\ell_1=2.00\times\max(-3.00,-2.40)=2.00\times-2.40=-4.80$，所以 $L=(-4.80-1.00)/2=-2.90$。上限为 1.50 时，硬筛选令 $k_1=0$，t1 的贡献变为 $-2.40\times0=0$，并不把 $w_1$ 裁成 1.50。沿用原分母得到 $L=(0-1.00)/2=-0.50$。留下的 t2 项不重新归一化，因此不会放大。反事实地只除以留下的 1 个 token 会得到 $-1.00/1=-1.00$，但实现不这样做。实现第 3 步只裁 $r$；这里的可选 cap 作用于 $w$，不是乘积 $w\times r$。训练稳定性未测量。
 
 若原始 mask 全为空，分子为 0，实现中的分母回退为 1，结果为 0。这个边界例没有画出。
 

@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_COMBINED_RATIO, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_FIRST_WEIGHTED_LOSS, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_CURRENT, OFF_POLICY_LOG_RATIO, OFF_POLICY_NEGATIVE, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
+  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_COMBINED_RATIO, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_FIRST_WEIGHTED_LOSS, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_CURRENT, OFF_POLICY_LOG_RATIO, OFF_POLICY_NEGATIVE, OFF_POLICY_RENORMALIZED_CAP_MEAN, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -92,12 +92,12 @@
     L(`mean = (−4.80 − 1.00) ÷ 2 = ${signed(OFF_POLICY_DEFAULT_MEAN)}`, `mean = (−4.80 − 1.00) ÷ 2 = ${signed(OFF_POLICY_DEFAULT_MEAN)}`),
   ]);
   const optionalCap = card('optional-cap', L(`OPTIONAL · cap = ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)}`, `可选 · cap = ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)}`), 'red', [
-    L(`t1: w1 = ${first.behaviorWeight.toFixed(2)} > ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)} → masked`, `t1:w1 = ${first.behaviorWeight.toFixed(2)} > ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)} → 被屏蔽`),
-    L('t1 contribution = −2.40 × 0 = 0.00', 't1 贡献 = −2.40 × 0 = 0.00'),
-    L('t2: w2 = 1.00 ≤ 1.50 → kept', 't2:w2 = 1.00 ≤ 1.50 → 保留'),
-    L('t2 contribution = −1.00 × 1 = −1.00', 't2 贡献 = −1.00 × 1 = −1.00'),
-    L(`mean = (0.00 − 1.00) ÷ 2 = ${signed(OFF_POLICY_CAPPED_MEAN)}`, `mean = (0.00 − 1.00) ÷ 2 = ${signed(OFF_POLICY_CAPPED_MEAN)}`),
-    L('denominator = original valid tokens = 2', '分母 = 原来的 valid token 数 = 2'),
+    L(`t1: w1=${first.behaviorWeight.toFixed(2)} > ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)} → k1=0 · hard filter`, `t1：w1=${first.behaviorWeight.toFixed(2)} > ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)} → k1=0 · 硬筛选`),
+    L('not w1=1.50 · contribution = 0.00', '不把 w1 改成 1.50 · 贡献 = 0.00'),
+    L('t2: w2=1.00 ≤ 1.50 → k2=1', 't2：w2=1.00 ≤ 1.50 → k2=1'),
+    L(`t2 contribution = ${signed(OFF_POLICY_SECOND.policyLoss)} · no renormalization`, `t2 贡献仍为 ${signed(OFF_POLICY_SECOND.policyLoss)} · 不重新归一化`),
+    L(`original valid = 2: (0−1)÷2 = ${signed(OFF_POLICY_CAPPED_MEAN)}`, `原 valid = 2：(0−1)÷2 = ${signed(OFF_POLICY_CAPPED_MEAN)}`),
+    L(`counterfactual ÷1 = ${signed(OFF_POLICY_RENORMALIZED_CAP_MEAN)} · not used`, `反事实 ÷1 = ${signed(OFF_POLICY_RENORMALIZED_CAP_MEAN)} · 不采用`),
   ]);
   const defaultCapDone = { ...defaultCap, chips: ['valid = 2'] };
   const optionalCapDone = { ...optionalCap, chips: ['valid = 2'] };
@@ -184,17 +184,17 @@
       { action: L('a = −2 selects raw: the raw r was never clipped.', 'a = −2 选原始值：raw r 没有被裁剪。'), cards: [positiveLoss, negativeLoss], note: L('At r = 1, both candidates are equal and clipping changes nothing.', 'r = 1 时两个候选值相等，裁剪不改变结果。') },
     ],
   }, {
-    caption: "Default keeps both. A 1.5 cap zeroes t1's weight, but the denominator stays two.",
-    captionZh: '默认保留两者。1.5 上限把 t1 的权重清零，分母仍为 2。',
-    title: 'A behavior cap filters the numerator', titleZh: 'behavior 上限只过滤分子',
-    mobileTitle: 'cap t1 · valid = 2', mobileTitleZh: '屏蔽 t1 · valid = 2',
-    subtitle: L('same tokens t1 and t2 · original valid mask [1, 1]', '同一对 token t1、t2 · 原 valid mask [1, 1]'),
-    footnote: L('default cap=None against optional cap=1.50 · no dual clip', '默认 cap=None 对照可选 cap=1.50 · 不用 dual clip'),
-    kind: 'compare', desktopH: 500, phoneH: 240, cardH: 310, phoneCardH: 250,
+    caption: 'The cap removes t1 from the numerator. The original valid mask keeps the denominator at two.',
+    captionZh: '上限把 t1 从分子筛掉。原 valid mask 让分母仍为 2。',
+    title: 'A cap filters loss, not valid count', titleZh: '上限过滤 loss，不改 valid 数',
+    mobileTitle: 'cap k1=0 · valid = 2', mobileTitleZh: 'cap k1=0 · valid = 2',
+    subtitle: L('m: real response token = 1 · padding = 0 · [1, 1]', 'm：真实回答 token = 1 · padding = 0 · [1, 1]'),
+    footnote: L('default cap=None against optional cap=1.50 · constructed; stability not measured', '默认 cap=None 对照可选 cap=1.50 · 构造例，未测训练稳定性'),
+    kind: 'compare', desktopH: 500, phoneH: 252, cardH: 310, phoneCardH: 250,
     frames: [
       { action: L('Default cap=None applies both behavior weights.', '默认 cap=None，两份 behavior weight 都生效。'), cards: [defaultCap] },
-      { action: L('Cap 1.5 masks t1 but keeps t2.', '上限 1.5 屏蔽 t1，但保留 t2。'), cards: [defaultCap, optionalCap] },
-      { action: L('The cap changes the numerator, not valid = 2.', '上限只改变分子，不改变 valid = 2。'), cards: [defaultCapDone, optionalCapDone], note: L('This cap is optional; the shipped default leaves it unset.', '这个上限是可选项；出厂默认不设置。') },
+      { action: L('Cap 1.5 sets k1=0; it does not set w1=1.50.', '上限 1.5 令 k1=0，不把 w1 改成 1.50。'), cards: [defaultCap, optionalCap] },
+      { action: L('The original loss_mask still counts two real response tokens.', '原 loss_mask 仍计入两个真实回答 token。'), cards: [defaultCapDone, optionalCapDone], note: L('This cap is optional; the shipped default leaves it unset.', '这个上限是可选项；出厂默认不设置。') },
     ],
   }, {
     caption: 'Token mode keeps two ratios. Sequence mode shares their geometric mean and the mean advantage.',
@@ -426,11 +426,12 @@
         </g>
         {#if phase >= 1}
           <g data-card="optional-cap" data-state={phase >= 2 ? 'done' : 'shown'}>
-            <rect x="15" y="148" width="270" height="64" rx="8" fill="var(--panel)" stroke="var(--line)" />
-            <text x="23" y="162" class="small">OPTIONAL · cap = 1.50</text>
-            <text x="23" y="176" class="small">t1: w1 = {first.behaviorWeight.toFixed(2)} &gt; 1.50 → masked → 0.00</text>
-            <text x="23" y="190" class="small">t2: w2 = {OFF_POLICY_SECOND.behaviorWeight.toFixed(2)} ≤ 1.50 → kept → −1.00</text>
-            <text x="23" y="204" class="small">mean = (0−1)÷2 = −0.50 · valid = 2</text>
+            <rect x="15" y="148" width="270" height="80" rx="8" fill="var(--panel)" stroke="var(--line)" />
+            <text x="23" y="158" class="small">OPTIONAL · cap = 1.50 · {t('hard filter', '硬筛选')}</text>
+            <text x="23" y="173" class="small">t1: w1&gt;1.50→k1=0 ({t('not w1=1.50', '不把 w1 改成 1.50')})→0.00</text>
+            <text x="23" y="188" class="small">t2: k2=1→{signed(OFF_POLICY_SECOND.policyLoss)} · {t('no renormalization', '不重新归一化')}</text>
+            <text x="23" y="203" class="small">{t(`original valid = 2: (0−1)÷2 = ${signed(OFF_POLICY_CAPPED_MEAN)}`, `原 valid = 2：(0−1)÷2 = ${signed(OFF_POLICY_CAPPED_MEAN)}`)}</text>
+            <text x="23" y="218" class="small">{t(`counterfactual ÷1 = ${signed(OFF_POLICY_RENORMALIZED_CAP_MEAN)} · not used`, `反事实 ÷1 = ${signed(OFF_POLICY_RENORMALIZED_CAP_MEAN)} · 不采用`)}</text>
           </g>
         {/if}
       {:else}

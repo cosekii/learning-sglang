@@ -2022,6 +2022,10 @@ export function offPolicyLossMean(rows: { policyLoss: number; behaviorWeight: nu
 const offPolicyPair = [OFF_POLICY_FIRST, OFF_POLICY_SECOND].map((row) => ({ ...row, valid: true }));
 export const OFF_POLICY_DEFAULT_MEAN = offPolicyLossMean(offPolicyPair);
 export const OFF_POLICY_CAPPED_MEAN = offPolicyLossMean(offPolicyPair, OFF_POLICY_BEHAVIOR_CAP);
+// Counterfactual only: renormalizing over capped survivors is not the pinned implementation.
+const offPolicyValidCount = offPolicyPair.filter((row) => row.valid).length;
+const offPolicyCappedSurvivorCount = offPolicyPair.filter((row) => row.valid && row.behaviorWeight <= OFF_POLICY_BEHAVIOR_CAP).length;
+export const OFF_POLICY_RENORMALIZED_CAP_MEAN = OFF_POLICY_CAPPED_MEAN * offPolicyValidCount / offPolicyCappedSurvivorCount;
 
 // A separate pair isolates token-level versus sequence-level ratios; behavior weights are one.
 export const OFF_POLICY_SEQUENCE_RATIOS = [1.5, 1];
@@ -2047,7 +2051,7 @@ if (OFF_POLICY_FIRST.ratio !== 1.5 || OFF_POLICY_FIRST.behaviorWeight !== 2 || O
   throw new Error('Off-policy ratio or signed clipping arithmetic drifted');
 }
 const offPolicyIdentity = makeOffPolicyToken(0.5, 0.5, 0.5, 2);
-if (offPolicyIdentity.ratio !== 1 || offPolicyIdentity.policyLoss !== -2 || OFF_POLICY_DEFAULT_MEAN !== -2.9 || OFF_POLICY_CAPPED_MEAN !== -0.5) {
+if (offPolicyIdentity.ratio !== 1 || offPolicyIdentity.policyLoss !== -2 || OFF_POLICY_DEFAULT_MEAN !== -2.9 || OFF_POLICY_CAPPED_MEAN !== -0.5 || OFF_POLICY_RENORMALIZED_CAP_MEAN !== -1) {
   throw new Error('Off-policy identity or behavior-cap arithmetic drifted');
 }
 if (offPolicyLossMean([]) !== 0 || offPolicyLossMean([{ ...OFF_POLICY_FIRST, valid: false }]) !== 0) {
