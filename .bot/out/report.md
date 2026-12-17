@@ -17,6 +17,29 @@ build 139 页、transcript 双跑同 SHA，readability、deep-check、zh-check�
 截图 `.bot/out/omni165-shot/s4-en-390-direct-p2.png`；PNG 目检和真实儿童冷读未跑，真实模型／GPU 也未运行。
 本地页 `http://localhost:4325/learning-sglang/omni/ch/02-spg-topology/?step=4`（server 轮末关闭）。
 
+## lane k2 · 2026-12-17 · ML-239：Ch.26 Step 6 的持续解析记录与手机首屏
+
+- **起点与范围**：HEAD＝`30a7b9111d`，工作树干净。ML-231、ML-233～238 已推送且留审，按 direction 接最老合格新项 **ML-239**。只改 Ch.26 Step 6 及 Step 5→6→7 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **基线复现**：`.bot/out/ml239-before-audit/report.json` 为 **16 entries、86 stage states、8 deep states**。探针抓到 4 张预写卡、缺少持续记录，并复现中文 390×844 的 `captionTop=1203.0625`、`controlsBottom=1401.234375`、`documentHeight=1453`。旧 `phoneH:820` 与四卡布局是手机纵向断裂的直接来源。
+- **持续状态迁移**：记录 A 每相只收一个字符，依次显示 `empty,u=0,reject → (,u=1,accept → ((,u=2,accept → ((),u=1,accept → (()),u=0,reject`，在原记录里更新 prefix、u、last 和 path。第 5～6 相改由独立记录 B 收下 `(`、`)`，组成 `()`，不共享 A 的历史。两组事件来自同一份 `parserEvents`，组件断言末态；普通动画每相只改一条记录，reduced-motion 保留完整因果链。
+- **手机与接缝**：手机改为两条紧凑记录并排，保留输入、u、判断、路径、更新规则和下一步，不删机制。中文三宽 `captionTop=594.234375`、`controlsBottom=792.40625 < 844`、`documentHeight=844`，最低可见字 **11.2984375 CSS px**。Step 5 仍交棒父状态，Step 7 仍用保留状态生成下一份 mask。
+- **独立 reviewer**：general reviewer 独立复跑同矩阵后给 **scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞**，must-fix 0。另验两条记录的 DOM 身份、reduced-motion、deep 焦点圈定与 Esc 焦点恢复。真实儿童冷读未运行。
+- **定向审计**：最终 `.bot/out/ml239-audit/report.json` 为 **16 entries、100 stage states、8 deep states、`failures=[]`**。覆盖英中桌面、英中 360／390／430 px、direct／previous／reduced 和双语抽屉；逐相核对记录值、单记录更新、负控、颜色变量、文字边界、手机首屏和 ARIA。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `86a15b7d24d1f947ac2ed1c6db3ff3125a74314adfa39ee0bd90c656ae965513`、8 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文 mobile 与 Step 6 中文字号门均 **no layout breaks**；`git diff --check` 通过。
+- **来源核对**：读取 pinned `constraint-decoding/readme.md`、`earley_parser.h` 与 `test_grammar_matcher_ebnf.py`。保留父 `ParserState`、`rule_start_pos` 和当前 Earley matcher 的边界；本章没有直接对应的 zero-to-sglang 章节。没有运行 XGrammar、服务器、模型或性能测量。
+- **证据边界与剩余**：代表图 `.bot/out/ml239-final/s6-zh-390.png` 和 `.bot/out/ml239-final/s6-en-desktop.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 XGrammar／服务器／GPU、辅助技术和全站回归未运行。检查使用本树 **4324** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-239 的 Step 6 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。未处理 P2。下一单元先重读 direction／review，候选 **ML-240**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 6 | 每条记录各自数括号：`(` 加一，`)` 减一；还有左括号等待配对时，才能再收 `)`。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.26 Step 6 的 ML-239 作者返工，用两条持续记录逐字演示父状态，并修好中文手机首屏。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+最终 16 entries／100 stage states／8 deep states 零失败；build、transcript 双跑同 SHA、readability、deep-check、zh-check、mobile 全过。
+截图 `.bot/out/ml239-final/s6-zh-390.png`；PNG 目检和真实儿童冷读未跑，真实 XGrammar／服务器／GPU 也未运行。
+本地页 `http://localhost:4324/learning-sglang/ml-sys/ch/26-constraint-decoding/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-164：Ch.1 Steps 1／9／28／34 的中文手机首屏
 
 - **起点与范围**：HEAD＝`08ad8e767c`，工作树干净。Omni-185／191／192／194 已有待审材料，其他 P0／P1 已关闭、目标错配或等待坐标迁移；Ch.24 已收束全书。按上一轮候选处理最老未修 P2 **Omni-164**，只改 Ch.1 四个目标步的手机布局、评分卡和本报告；不改其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

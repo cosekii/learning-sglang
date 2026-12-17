@@ -10,6 +10,29 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const T = N.CONSTRAINT_DECODING;
+  const parserEvents = [
+    { phase: 1, record: 'A', char: '(' },
+    { phase: 2, record: 'A', char: '(' },
+    { phase: 3, record: 'A', char: ')' },
+    { phase: 4, record: 'A', char: ')' },
+    { phase: 5, record: 'B', char: '(' },
+    { phase: 6, record: 'B', char: ')' },
+  ] as const;
+  function parserState(record: 'A' | 'B', phase: number) {
+    let prefix = '', u = 0, last = 'start';
+    const history = ['empty'];
+    for (const event of parserEvents.filter((item) => item.record === record && item.phase <= phase)) {
+      prefix += event.char;
+      u += event.char === '(' ? 1 : -1;
+      last = `+ ${event.char}`;
+      history.push(prefix);
+    }
+    return { prefix: prefix || 'empty', u, last, history };
+  }
+  const parserCheckA = parserState('A', 4), parserCheckB = parserState('B', 6);
+  if (parserCheckA.prefix !== '(())' || parserCheckA.u !== 0 || parserCheckB.prefix !== '()' || parserCheckB.u !== 0) {
+    throw new Error('Parent-state teaching records drifted');
+  }
   const steps = [{
     caption: 'Two of three model answers break the JSON parser. The program needs a fixed structure.',
     captionZh: '3 个模型回答有 2 个过不了 JSON parser。程序需要固定结构。',
@@ -51,13 +74,13 @@
     mobileFoot: 'Default false · cache hit supplies a mask, not a token.', mobileFootZh: '默认 false · 命中只提供 mask，不选 token。',
     phaseCount: 8, desktopH: 600, phoneH: 250,
   }, {
-    caption: 'A closing parenthesis needs an unmatched opener. The parent parsing state carries that history.',
-    captionZh: '右括号要有还没配对的左括号。父解析状态保存这段历史。',
+    caption: 'Each character updates one parser record. An unmatched opener lets the record accept ).',
+    captionZh: '每次只收一个字符，同一条记录里的 u 跟着变。还有未配对左括号时，才接受右括号。',
     title: '2 of 3 · Parent state decides )', titleZh: '2 of 3 · 父状态决定 )',
     mobileTitle: '2 of 3 · parent state', mobileTitleZh: '2 of 3 · 父状态',
     foot: 'Current Earley matcher · old persistent stack is not presented as current.', footZh: '当前 Earley matcher · 旧 persistent stack 不当作当前机制。',
     mobileFoot: 'Current Earley matcher · history noted.', mobileFootZh: '当前 Earley matcher · 另记历史边界。',
-    phaseCount: 6, desktopH: 690, phoneH: 820,
+    phaseCount: 7, desktopH: 600, phoneH: 265,
   }, {
     caption: 'The next mask uses retained parser state, not current logits. CPU work can overlap GPU forward.',
     captionZh: '下一份 mask 用保留的解析状态，不用当前 logit。CPU 工作可与 GPU forward 重叠。',
@@ -113,6 +136,8 @@
     return () => timers.forEach(clearTimeout);
   });
   const cur = $derived(steps[step]);
+  const parserA = $derived(parserState('A', phase));
+  const parserB = $derived(parserState('B', phase));
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const timeX = $derived(phone ? 65 : 170);
@@ -124,7 +149,7 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
-      <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone && step === 5 ? 24 : 30} class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
         <text x={phone ? 18 : 30} y={phone ? 54 : 58} class="label">{phone ? t('JSON = named fields · parser = reader', 'JSON = 命名字段 · parser = 读取程序') : t('JSON = text with named fields · parser = the program reading it', 'JSON = 带命名字段的文本 · parser = 读取它的程序')}</text>
         {#each [
@@ -281,29 +306,39 @@
         </g>
       {/if}
       {#if step === 5}
-        <text x={phone ? 18 : 30} y={phone ? 50 : 58} class="label">{t('Rule: every ( must pair with a later )', '规则：每个 ( 都要与后面的 ) 配对')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 74 : 84} class="tiny">{t('u = unmatched openers still waiting to close', 'u = 仍在等待配对的左括号数')}</text>
-        <text x={phone ? 34 : 82} y="112" class="tiny strong">{t('accepted prefix', '已接受前缀')}</text>
-        <text x={phone ? 142 : 360} y="112" class="tiny strong">u</text>
-        <text x={phone ? 254 : 630} y="112" text-anchor="end" class="tiny strong">{t('next ) ?', '下一个 )？')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 42 : 58} class="label">{t('Rule: every ( must pair with a later )', '规则：每个 ( 都要与后面的 ) 配对')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 58 : 82} class="tiny">{t('prefix = accepted characters', 'prefix = 已接受的字符')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 72 : 106} class="tiny">{t('u = unmatched openers waiting for )', 'u = 仍在等待 ) 配对的左括号数')}</text>
+        <rect data-colour-swatch="accept" x={phone ? 10 : 30} y={phone ? 82 : 120} width="8" height="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 22 : 44} y={phone ? 90 : 128} class="tiny">{t('accept next )', '接受下一个 )')}</text>
+        <rect data-colour-swatch="reject" x={phone ? 155 : 220} y={phone ? 82 : 120} width="8" height="8" fill="var(--bg)" stroke="var(--eos)" />
+        <text x={phone ? 167 : 234} y={phone ? 90 : 128} class="tiny">{t('reject next )', '拒绝下一个 )')}</text>
         {#each [
-          { prefix: 'empty', prefixZh: '空', u: 0, ok: false },
-          { prefix: '(', prefixZh: '(', u: 1, ok: true },
-          { prefix: '()', prefixZh: '()', u: 0, ok: false },
-          { prefix: '((', prefixZh: '((', u: 2, ok: true },
-        ] as item, i}
-          {@const y = phone ? 128 + i * 112 : 128 + i * 88}
-          <g opacity={phase >= i + 1 ? 1 : 0} class="reveal">
-            <rect data-parent-state={i} x={phone ? 20 : 60} {y} width={phone ? 260 : 600} height={phone ? 88 : 68} rx="9" fill={item.ok ? 'var(--accent-soft)' : 'var(--bg)'} stroke={item.ok ? 'var(--accent)' : 'var(--eos)'} />
-            <text x={phone ? 34 : 82} y={y + 38} class="code">{t(item.prefix, item.prefixZh)}</text>
-            <text x={phone ? 142 : 360} y={y + 38} class="result">{item.u}</text>
-            <text x={phone ? 254 : 630} y={y + 38} text-anchor="end" class="small strong">{item.ok ? t('accept', '接受') : t('reject', '拒绝')}</text>
-            <text x={phone ? 34 : 82} y={y + (phone ? 70 : 56)} class="tiny">{item.u === 0 ? t('no opener waiting', '没有左括号等待配对') : item.u === 1 ? t('one opener can close', '一个左括号可以配对') : t('close the inner opener', '关闭内层左括号')}</text>
+          { id: 'A', name: t('RECORD A · nested', '记录 A · 嵌套'), short: t('A · nested', 'A · 嵌套'), state: parserA, x: phone ? 10 : 30 },
+          { id: 'B', name: t('RECORD B · independent', '记录 B · 独立'), short: t('B · new record', 'B · 新记录'), state: parserB, x: phone ? 155 : 380 },
+        ] as record}
+          {@const y = phone ? 96 : 150}
+          <g data-parser-record={record.id} data-prefix={record.state.prefix} data-u={record.state.u}
+            data-next-decision={record.state.u > 0 ? 'accept' : 'reject'} data-last-char={record.state.last}
+            data-history={record.state.history.join(' → ')}>
+            <rect x={record.x} {y} width={phone ? 135 : 310} height={phone ? 116 : 290} rx="9"
+              fill={record.state.u > 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={record.state.u > 0 ? 'var(--accent)' : 'var(--eos)'} />
+            <text x={record.x + 14} y={y + (phone ? 16 : 30)} class="small strong">{phone ? record.short : record.name}</text>
+            {#if !phone}<text x={record.x + 14} y={y + 60} class="tiny">{t('last', '刚收下')}: {record.state.last}</text>{/if}
+            <text x={record.x + 14} y={y + (phone ? 40 : 105)} class="code">{record.state.prefix === 'empty' ? t('empty', '空') : record.state.prefix}</text>
+            {#if phone}<text x={record.x + 121} y={y + 40} text-anchor="end" class="tiny">{record.state.last}</text>{/if}
+            <text x={record.x + 14} y={y + (phone ? 60 : 150)} class="result">u = {record.state.u}</text>
+            <text x={record.x + 14} y={y + (phone ? 78 : 195)} class="small strong">next ) → {record.state.u > 0 ? t('accept', '接受') : t('reject', '拒绝')}</text>
+            {#if !phone}<text x={record.x + 18} y={y + 225} class="tiny strong">{t('accepted path', '接受路径')}</text>{/if}
+            <text x={record.x + 14} y={y + (phone ? 92 : 253)} class="tiny">{phone ? record.state.history.slice(0, 3).join(' → ') : record.state.history.join(' → ')}</text>
+            {#if phone && record.state.history.length > 3}
+              <text x={record.x + 14} y={y + 106} class="tiny">→ {record.state.history.slice(3).join(' → ')}</text>
+            {/if}
           </g>
         {/each}
-        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 614 : 548} text-anchor="middle" class="result">{t('same token ) · different answers', '同一个 ) · 不同答案')}</text>
-          <text x={W / 2} y={phone ? 664 : 594} text-anchor="middle" class="small strong">{t('Next: can CPU mask work overlap GPU forward?', '下一步：CPU mask 能与 GPU forward 重叠吗？')}</text>
+        <text x={W / 2} y={phone ? 224 : 490} text-anchor="middle" class="small strong">{t('accept ( → u + 1 · accept ) → u − 1', '接受 ( → u + 1 · 接受 ) → u − 1')}</text>
+        <g opacity={phase >= 6 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 240 : 540} text-anchor="middle" class="small strong">{phone ? t('Next: CPU mask ∥ GPU forward?', '下一步：CPU mask ∥ GPU forward？') : t('Next: can CPU mask work overlap GPU forward?', '下一步：CPU mask 能与 GPU forward 重叠吗？')}</text>
         </g>
       {/if}
       {#if step === 6}

@@ -233,10 +233,11 @@ Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `include/xg
 
 ### On the stage
 
-- The toy rule balances parentheses. The counter $u$ records how many `(` tokens are still waiting for a partner.
-- Empty input has $u=0$, so `)` is rejected. After `(`, $u=1$, so `)` is accepted. After `()`, $u=0$ again. After `((`, $u=2$, so `)` closes the inner opener.
-- The same `)` token therefore has different answers in different parent states.
-- The phases reveal one prefix at a time, then place the four states together.
+- The toy rule balances parentheses. The prefix contains the characters accepted so far, and $u$ counts the `(` characters still waiting for a partner.
+- Record A follows nested input. Record B is an independent record for `()`; it does not share A's history.
+- Each phase accepts one character and updates the same record in place. Phases 1–4 update only A, then phases 5–6 update only B.
+- A blue border accepts `)` as the next token. A red border rejects it. The two swatches above the records state the same rule.
+- The path inside each record remains visible at the end, including A's `empty → ( → (( → (() → (())` and B's `empty → ( → ()`.
 
 ### Formula and symbols
 
@@ -246,18 +247,24 @@ $$\text{accept `(`}\implies u\leftarrow u+1,\qquad \text{accept `)`}\implies u\l
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $u$ | Unmatched opening-parenthesis count | Constructed view of parent parsing history |
+| $u$ | Unmatched opening-parenthesis count in this record | Constructed view of parent parsing history |
 | $\operatorname{valid}())$ | Whether `)` may be the next token | Parent-state check |
 | `(`, `)` | Opening and closing delimiter tokens | Toy balanced-parentheses rule |
 
 ### The numbers on the stage
 
-| Accepted prefix | $u$ before `)` | May `)` be next? | Reason |
-|---|---:|---|---|
-| empty | 0 | No | No unmatched `(` |
-| `(` | 1 | Yes | Closes that opener |
-| `()` | 0 | No | Earlier opener already matched |
-| `((` | 2 | Yes | Closes the inner opener |
+| Record and phase | Last character | Accepted prefix | $u$ after the update | Next `)` |
+|---|---|---|---:|---|
+| A, phase 0 | start | empty | 0 | Reject |
+| A, phase 1 | `(` | `(` | 1 | Accept |
+| A, phase 2 | `(` | `((` | 2 | Accept |
+| A, phase 3 | `)` | `(()` | 1 | Accept |
+| A, phase 4 | `)` | `(())` | 0 | Reject |
+| B, phases 0–4 | start | empty | 0 | Reject |
+| B, phase 5 | `(` | `(` | 1 | Accept |
+| B, phase 6 | `)` | `()` | 0 | Reject |
+
+Thus A follows `empty,u=0,reject → (,u=1,accept → ((,u=2,accept → ((),u=1,accept → (()),u=0,reject`. B reaches the same $u=0$ through a different, independent path.
 
 Accepting `)` means it is legal as the next token, not that the whole string is complete. Current XGrammar's uncertain entries require parent `ParserState` information. Parsing equality retains rule-start history even though the adaptive cache key can reuse local mask decisions across parent contexts.
 
