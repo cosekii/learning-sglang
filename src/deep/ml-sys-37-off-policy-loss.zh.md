@@ -192,39 +192,41 @@ token 模式只裁 C：$(r_C,r_D)\rightarrow(1.20,1.00)$，loss 为 $(-2.40,-1.0
 
 来源：`areal/utils/functional/functional.py:51-142,177-190`；`areal/api/cli_args.py:642-647`；`areal/tests/test_functional.py:42-80,503-533`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
 
-## 第 6 步 · 重算 v1，或插值它的 log 分数
+## 第 6 步 · 重算 v1，或估计它的 log 分数
 
-**一句话。** 默认 recompute 执行一次 v1 前向，可选 log-linear 则用 v0 和 v2 插值 proximal 分数，不执行该前向。
+**一句话。** 这个构造例跳过 v1 前向后，同一个 token 的加权 loss 从 −4.80 变为 −4.1569。
 
 ### 图上是什么
 
-- 这是一个新 token，v0 的 behavior log 分数为 $-1.00$，v2 的 current log 分数为 $-1.50$，proximal 版本为 v1。
-- 默认面板执行一次 v1 前向，得到构造真值 `prox_logp=-1.25`。
-- 可选面板计算 $\alpha=(1-0)/(2-0)=0.50$，再插值 $-1.00+0.50(-1.50+1.00)=-1.25$。`compute_logp` 返回 `None`，不执行 v1 前向。
-- 两个面板都得到 $r=w=0.7788$，再交给同一个 off-policy loss。末相胶囊标出这个消费者。
-- 构造真值与近似值相等，所以本例误差为 0。图上不声称其他输入也没有误差。
+- 这里沿用第 1–4 步的**同一个 x**。三份概率为 $p_{behave}=0.25$、$p_{prox}=0.50$、$p_\theta=0.75$，$a=+2$。每份 log 分数就是对应概率的自然对数。
+- 默认面板执行一次 v1 前向，得到精确的 `prox_logp=ln(0.50)=−0.6931`。它保留 $w=2.0000$ 和 $r=1.5000$，只把 $r$ 裁到 1.20，算出加权 loss $2.0000\max(-3.00,-2.40)=-4.80$。
+- 可选面板不执行 v1 前向。它先算 $\alpha=\operatorname{clamp}((1-0)/(2-0),0,1)=0.50$，再估计 `prox_logp` 为 −0.8370，$\hat p_{prox}=0.4330$。
+- 估计得到 $\hat w=\hat r=1.7321$。把 $\hat r$ 裁到 1.20 后，近似加权 loss 为 $1.7321\max(-3.4641,-2.40)=-4.1569$。
+- 最后一行用近似 loss 减精确 loss：$-4.1569-(-4.80)=+0.6431$。v1 前向次数从 1 变成 0，未测耗时。
 
 ### 公式与符号
 
 $$\alpha=\operatorname{clamp}\left(\frac{v_{prox}-v_{behave}}{v_\theta-v_{behave}},0,1\right)$$
-$$\log p_{prox}\approx\log p_{behave}+\alpha(\log p_\theta-\log p_{behave})$$
+$$\widehat{\log p_{prox}}=\log p_{behave}+\alpha(\log p_\theta-\log p_{behave})$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $v_{behave},v_{prox},v_\theta$ | 版本 0、1、2 | 第 1 步的 policy 顺序 |
 | $\alpha$ | log-linear 插值比例 | `compute_prox_logp_approximations` 中的版本差 |
-| $\log p_{behave}$ | behavior log 分数 −1.00 | 固定近似测试的构造输入 |
-| $\log p_\theta$ | current log 分数 −1.50 | 同一个构造输入 |
-| $\log p_{prox}$ | proximal log 分数 −1.25 | 重算真值或 log-linear 估计 |
+| $\log p_{behave}$ | behavior log 分数，$\ln(0.25)=-1.3863$ | 第 1 步的同一个 x |
+| $\log p_{prox}$ | 精确 proximal log 分数，$\ln(0.50)=-0.6931$ | 构造的一次 v1 前向 |
+| $\log p_\theta$ | current log 分数，$\ln(0.75)=-0.2877$ | 同一个 x 的 v2 前向 |
+| $\widehat{\log p_{prox}}$ | 估计的 proximal log 分数 −0.8370 | log-linear 插值，不执行 v1 前向 |
+| $\hat w,\hat r$ | 近似 behavior 权重与 current-policy 比率 | 用估计的 proximal 分数计算指数差 |
 
 ### 代入图上的数
 
-$\alpha=0.50$ 时，估计值为 $-1.00+0.50(-0.50)=-1.25$。随后 $r=\exp(-1.50-(-1.25))=0.7788$，$w=\exp(-1.25-(-1.00))=0.7788$。只有 proximal 分数的取得方式改变：默认一次 v1 前向，log-linear 模式零次。
+估计值为 $-1.3863+0.50(-0.2877+1.3863)=-0.8370$，所以 $\hat p_{prox}=\exp(-0.8370)=0.4330$。两个近似比率都是 $\sqrt{0.75/0.25}=1.7321$。精确路径计算 $2.0000\max(-3.00,-2.40)=-4.80$；近似路径计算 $1.7321\max(-3.4641,-2.40)=-4.1569$，差值为 $+0.6431$。
 
-若 behavior 与 current 版本相同，实现的零分母保护令 $\alpha=0$，复用 behavior 分数。负版本表示 prompt token，也令 $\alpha=0$，不对这些位置做生成 token 插值。这些边界例没有画出。
+**源码边界 · 未画出。** 若 behavior 与 current 版本相同，实现的零分母保护令 $\alpha=0$，复用 behavior 分数。负版本表示 prompt token，也令 $\alpha=0$，不对这些位置做生成 token 插值。
 
 ### 接下来
 
-本章到此闭环。现在可以按顺序读 loss：选择 proximal 分数路径，计算 $r$ 和 $w$，选择 token 或 sequence 比率，裁剪并按正负选择 policy loss，最后应用可选 behavior 上限且不改变原始 valid-token 分母。本章不展开 dual clip、M2PO 或训练速度。
+本章到此闭环。现在可以按顺序读 loss：选择 proximal 分数路径，计算 $r$ 和 $w$，选择 token 或 sequence 比率，裁剪并按正负选择 policy loss，最后应用可选 behavior 上限且不改变原始 valid-token 分母。本例说明，省去 v1 前向可能改变 loss。本章不展开 dual clip、M2PO 或训练速度。
 
 来源：`areal/engine/ppo/actor.py:123-138,524-586,607-686`；`areal/api/cli_args.py:649-659`；`areal/tests/test_prox_approx.py:22-40,63-80,148-183`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。

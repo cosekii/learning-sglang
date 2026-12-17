@@ -1,3 +1,23 @@
+## lane k2 · 2026-12-16 · ML-224：Ch.37 Step 6 的同一个 x 与非零近似代价
+
+- **起点与范围**：HEAD＝`a49621d8`，工作树干净。按上一轮报告取下一合格 P1 **ML-224**。只改 Ch.37 Step 6、Step 5→6 接缝、对应双语 deep／MDX、共享数字、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **原 token 与插值**：沿用第 1–4 步的同一个 x：`p_behave=0.25`、`p_prox=0.50`、`p_theta=0.75`、`a=+2`。台上写出 `α=clamp((1−0)/(2−0),0,1)=0.50` 和完整插值，对照精确 `prox_logp=−0.6931`、估计 `−0.8370` 与 `p̂_prox=0.4330`。
+- **完整对照**：精确 `w=2.0000`、`r=1.5000`，近似 `ŵ=r̂=1.7321`，两边都只裁 r 到 1.20。精确加权 loss `2.0000×max(−3.00,−2.40)=−4.80`，近似 `1.7321×max(−3.4641,−2.40)=−4.1569`，差值 `+0.6431`。v1 前向从 1 降为 0，未测耗时。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 终审 **scoped GO**：Step 6 与 Step 5→6 接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：基线 `.bot/out/ml37-before-ml224/report.json` 有 **774** 个缺口。最终 `.bot/out/reviewer-ml224/report.json` 为 **24 stage entries／56 states、8 deep states、`failures=[]`**，覆盖英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。最低可见字 **10.760 CSS px**；360／390／430 手机 controls 最大底边 **778.891／792.406／880.406**，均小于各自视口高度。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `8afbfcc7ec2c400fc23e4512f6f59b7103c1858ec9d354e9c49d61dba2098c0b`、6 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=10000` zh-check **all clear**；本章英文 mobile 和 Step 6 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/reviewer-ml224/s6-en-1440-p2.png` 与 `.bot/out/reviewer-ml224/s6-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4325 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。ML-224 保持开放，下一合格 P1 为 **ML-225**。新增／关闭协调 finding **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 6 | 不重算 v1，只用 v0、v2 猜分数，x 的加权 loss 就从 −4.80 变成 −4.1569。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.37 Step 6 的 ML-224 作者返工，回到同一个 x，补齐 log-linear 插值和精确／近似完整 loss。
+general reviewer 终审 scoped GO，Step 6 与 Step 5→6 接缝为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-225。
+基线 774 个缺口降为 0；最终 24 entries／56 states＋8 deep 全过，全部目标硬门通过。
+截图 `.bot/out/reviewer-ml224/s6-zh-390-p2.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
+本地页 `http://localhost:4325/learning-sglang/ml-sys/ch/37-off-policy-loss/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-160 跟进：前景色、图例对象与 Fast KV 相位
 
 - **范围**：按主人指出的三项缺陷返工 `4cc9d901` 的 Ch.11 Step 5 手机布局，不改 Omni-161、其他步、其他章、其他书或 `.bot/memory/`。首轮 geometry-only scoped GO 已撤回，finding 保持开放。

@@ -192,39 +192,41 @@ The next step returns to one token and compares the default recomputed proximal 
 
 Sources: `areal/utils/functional/functional.py:51-142,177-190`; `areal/api/cli_args.py:642-647`; `areal/tests/test_functional.py:42-80,503-533`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
 
-## Step 6 · Recompute v1 or interpolate its log score
+## Step 6 · Exact v1 or a log-linear estimate
 
-**One sentence.** Default recompute runs a v1 forward pass, while optional log-linear interpolation estimates the same proximal score from v0 and v2 without that pass.
+**One sentence.** Skipping the v1 forward changes the same token's weighted loss from −4.80 to −4.1569 in this constructed example.
 
 ### On the stage
 
-- This is a new token with behavior log score $-1.00$ at v0, current log score $-1.50$ at v2, and proximal version v1.
-- The default panel runs one v1 forward pass and obtains the constructed ground-truth `prox_logp=-1.25`.
-- The optional panel sets $\alpha=(1-0)/(2-0)=0.50$ and interpolates $-1.00+0.50(-1.50+1.00)=-1.25$. `compute_logp` returns `None`, so no v1 forward pass occurs.
-- Both panels derive $r=w=0.7788$ and hand those values to the same off-policy loss. The closing chips mark that consumer.
-- The constructed ground truth equals the approximation, so this example's error is zero. The stage does not claim zero error for other inputs.
+- This is the **same token x** from Steps 1–4. Its probabilities are $p_{behave}=0.25$, $p_{prox}=0.50$, and $p_\theta=0.75$, with $a=+2$. Each log score is the natural logarithm of its probability.
+- The default panel runs one v1 forward and gets the exact `prox_logp=ln(0.50)=−0.6931`. It keeps $w=2.0000$ and $r=1.5000$, clips only $r$ to 1.20, and computes weighted loss $2.0000\max(-3.00,-2.40)=-4.80$.
+- The optional panel runs zero v1 forwards. It computes $\alpha=\operatorname{clamp}((1-0)/(2-0),0,1)=0.50$, then estimates `prox_logp` as −0.8370 and $\hat p_{prox}=0.4330$.
+- The estimate gives $\hat w=\hat r=1.7321$. After clipping $\hat r$ to 1.20, the approximate weighted loss is $1.7321\max(-3.4641,-2.40)=-4.1569$.
+- The final row subtracts the exact loss from the approximate loss: $-4.1569-(-4.80)=+0.6431$. The v1 forward count changes from 1 to 0. The stage reports no timing measurement.
 
 ### Formula and symbols
 
 $$\alpha=\operatorname{clamp}\left(\frac{v_{prox}-v_{behave}}{v_\theta-v_{behave}},0,1\right)$$
-$$\log p_{prox}\approx\log p_{behave}+\alpha(\log p_\theta-\log p_{behave})$$
+$$\widehat{\log p_{prox}}=\log p_{behave}+\alpha(\log p_\theta-\log p_{behave})$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $v_{behave},v_{prox},v_\theta$ | Versions 0, 1, and 2 | Step 1's policy sequence |
 | $\alpha$ | Log-linear interpolation fraction | Version gaps in `compute_prox_logp_approximations` |
-| $\log p_{behave}$ | Behavior log score, −1.00 | Constructed from the pinned approximation test |
-| $\log p_\theta$ | Current log score, −1.50 | The same constructed input |
-| $\log p_{prox}$ | Proximal log score, −1.25 | Recomputed ground truth or log-linear estimate |
+| $\log p_{behave}$ | Behavior log score, $\ln(0.25)=-1.3863$ | The same token x from Step 1 |
+| $\log p_{prox}$ | Exact proximal log score, $\ln(0.50)=-0.6931$ | One constructed v1 forward |
+| $\log p_\theta$ | Current log score, $\ln(0.75)=-0.2877$ | The same token's v2 forward |
+| $\widehat{\log p_{prox}}$ | Estimated proximal log score, −0.8370 | Log-linear interpolation, with no v1 forward |
+| $\hat w,\hat r$ | Approximate behavior weight and current-policy ratio | Exponentiate differences using the estimated proximal score |
 
 ### The numbers on the stage
 
-With $\alpha=0.50$, the estimate is $-1.00+0.50(-0.50)=-1.25$. Then $r=\exp(-1.50-(-1.25))=0.7788$ and $w=\exp(-1.25-(-1.00))=0.7788$. The only changed field is how the proximal score is produced: one v1 forward by default, zero with log-linear mode.
+The estimate is $-1.3863+0.50(-0.2877+1.3863)=-0.8370$, so $\hat p_{prox}=\exp(-0.8370)=0.4330$. Both approximate ratios are $\sqrt{0.75/0.25}=1.7321$. The exact path computes $2.0000\max(-3.00,-2.40)=-4.80$. The approximate path computes $1.7321\max(-3.4641,-2.40)=-4.1569$, a difference of $+0.6431$.
 
-For equal behavior and current versions, the implementation's zero-denominator guard sets $\alpha=0$ and reuses the behavior score. Negative versions mark prompt tokens and also force $\alpha=0$; generated-token interpolation does not apply to them. These boundary cases are not drawn.
+**Source boundary · not drawn.** For equal behavior and current versions, the implementation's zero-denominator guard sets $\alpha=0$ and reuses the behavior score. Negative versions mark prompt tokens and also force $\alpha=0$; generated-token interpolation does not apply to them.
 
 ### Next
 
-This closes the chapter. The loss can now be read in order: choose the proximal-score path, compute $r$ and $w$, apply token or sequence ratios, clip and select the signed policy loss, then apply the optional behavior cap without changing the original valid-token denominator. Dual clip, M2PO, and training speed are not expanded.
+This closes the chapter. The loss can now be read in order: choose the proximal-score path, compute $r$ and $w$, apply token or sequence ratios, clip and select the signed policy loss, then apply the optional behavior cap without changing the original valid-token denominator. The example shows that avoiding a v1 forward can change the loss. Dual clip, M2PO, and training speed are not expanded.
 
 Sources: `areal/engine/ppo/actor.py:123-138,524-586,607-686`; `areal/api/cli_args.py:649-659`; `areal/tests/test_prox_approx.py:22-40,63-80,148-183`. All are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.

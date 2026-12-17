@@ -1,5 +1,20 @@
 # 第 37 章评分卡
 
+## 2026-12-16 ML-224 Step 6：同一个 x 与非零近似代价（待协调固定复审）
+
+- **范围**：只返工 Step 6 与 Step 5→6 接缝，不处理 ML-225～226。章保持 `ready:false`，`transcript/README.md` 不含本章入口。
+- **同一个 x**：沿用第 1–4 步的 `p_behave=0.25`、`p_prox=0.50`、`p_theta=0.75` 和 `a=+2`。台上写出 `α=clamp((1−0)/(2−0),0,1)=0.50`、完整插值、精确 `prox_logp=−0.6931`、估计 `−0.8370` 和 `p̂_prox=0.4330`。
+- **完整 loss 与代价**：精确路径 `w=2.0000`、`r=1.5000`，近似路径 `ŵ=r̂=1.7321`，两边都只裁 r 到 1.20。精确加权 loss 为 −4.80，近似为 −4.1569，近似减精确为 +0.6431。v1 前向从 1 降为 0，未测耗时。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 终审 **scoped GO**：Step 6 与 Step 5→6 接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：基线 `.bot/out/ml37-before-ml224/report.json` 有 **774** 个内容、接缝与布局缺口。最终 `.bot/out/reviewer-ml224/report.json` 为 **24 stage entries／56 states、8 deep states、`failures=[]`**，覆盖英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。最低可见字 **10.760 CSS px**；三宽手机 controls 最大底边 **778.891／792.406／880.406**，均小于各自视口高度。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `8afbfcc7ec2c400fc23e4512f6f59b7103c1858ec9d354e9c49d61dba2098c0b`、6 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=10000` zh-check **all clear**；本章英文 mobile 和 Step 6 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。
+- **证据边界**：代表图 `.bot/out/reviewer-ml224/s6-en-1440-p2.png` 与 `.bot/out/reviewer-ml224/s6-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。ML-224 保持开放，下一合格 P1 为 **ML-225**。新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 6 | 12 | 不重算 v1，只用 v0、v2 猜分数，x 的加权 loss 就从 −4.80 变成 −4.1569。 | 24 | 0 | 0 |
+
 ## 2026-12-16 ML-223 Step 5：sequence 单位、两种聚合与两种平均 loss（待协调固定复审）
 
 - **范围**：只返工 Step 5 与 Step 4→5→6 接缝，不处理 ML-224～226。章保持 `ready:false`，`transcript/README.md` 不含本章入口。

@@ -97,6 +97,11 @@ async function stageEntry(step, lang, width, height, entry) {
           if (!previousText.includes(text)) fail(scope, `missing Step 1 probability ${text}`);
         }
       }
+      if (step === 6) {
+        for (const text of ['−1.70', '−1.80']) {
+          if (!previousText.includes(text)) fail(scope, `Step 5→6 seam lost ${text}`);
+        }
+      }
       await page.press('ArrowRight');
     }
     await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${step - 1}'`);
@@ -150,7 +155,7 @@ async function stageEntry(step, lang, width, height, entry) {
               if (state.visibleText.includes(text)) fail(scope, `stale token label ${text}`);
             }
           }
-        } else {
+        } else if (step === 5) {
           const expectedCards = state.phase === 0 ? ['token-level'] : ['token-level', 'sequence-level'];
           if (state.cards.join(',') !== expectedCards.join(',')) fail(scope, `phase ${state.phase} cards ${state.cards.join(',')}`);
           if (state.phase === 2) {
@@ -167,6 +172,28 @@ async function stageEntry(step, lang, width, height, entry) {
             for (const text of ['A_seq', 'A=+', 'A =']) {
               if (state.visibleText.includes(text)) fail(scope, `stale advantage notation ${text}`);
             }
+          }
+        } else {
+          const expectedCards = state.phase === 0 ? ['recompute-prox'] : ['recompute-prox', 'loglinear-prox'];
+          if (state.cards.join(',') !== expectedCards.join(',')) fail(scope, `phase ${state.phase} cards ${state.cards.join(',')}`);
+          for (const text of lang === 'zh' ? ['同一个 x', 'v0 p=0.25', 'v1 p=0.50', 'v2 p=0.75'] : ['same x', 'v0 p=0.25', 'v1 p=0.50', 'v2 p=0.75']) {
+            if (!state.visibleText.includes(text)) fail(scope, `missing original-token identity ${text}`);
+          }
+          if (state.phase === 0 && !state.visibleText.includes('−0.6931')) fail(scope, 'missing exact proximal logp');
+          if (state.phase >= 1) {
+            for (const text of ['clamp', '−0.8370', '0.4330', 'v1 forward = 0']) {
+              if (!state.visibleText.includes(text)) fail(scope, `missing approximation input ${text}`);
+            }
+          }
+          if (state.phase === 2) {
+            for (const text of ['2.0000', '1.5000', '1.7321', '−3.4641', '−4.80', '−4.1569', '+0.6431', 'v1 forward = 1']) {
+              if (!state.visibleText.includes(text)) fail(scope, `missing exact/approx loss arithmetic ${text}`);
+            }
+            for (const text of ['new v0→v2 token', 'r=w=0.7788', 'zero error']) {
+              if (state.visibleText.includes(text)) fail(scope, `stale zero-error example ${text}`);
+            }
+            const noTiming = lang === 'zh' ? '未测耗时' : 'no timing measured';
+            if (!state.visibleText.includes(noTiming)) fail(scope, `missing timing boundary ${noTiming}`);
           }
         }
         if (entry === 'direct' && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) {
@@ -266,12 +293,16 @@ async function deepEntry(step, lang, width, height) {
       lang === 'zh' ? '真实回答 token' : 'real response token',
       lang === 'zh' ? '反事实' : 'counterfactual',
       lang === 'zh' ? '重新归一化' : 'renormaliz',
-    ] : [
+    ] : step === 5 ? [
       'rseq', 'aseq', '−1.70', '−1.80',
       lang === 'zh' ? '生成 token' : 'generated tokens',
       lang === 'zh' ? '不含 prompt' : 'prompt',
       lang === 'zh' ? '几何平均' : 'geometric',
       lang === 'zh' ? '算术平均' : 'arithmetic',
+    ] : [
+      '−0.6931', '−0.8370', '0.4330', '1.7321', '−4.80', '−4.1569', '+0.6431',
+      lang === 'zh' ? '同一个 x' : 'same token x',
+      lang === 'zh' ? '未测耗时' : 'no timing',
     ];
     for (const text of expected) if (!record.text.includes(text)) fail(scope, `missing deep content ${text}`);
     await page.press('Escape');
@@ -335,6 +366,18 @@ for (const [index, prose] of step5Prose.entries()) {
     ? ['generated tokens', 'prompt', 'geometric mean', 'arithmetic mean', '−1.70', '−1.80']
     : ['生成 token', 'prompt', '几何平均', '算术平均', '−1.70', '−1.80']) {
     if (!prose.includes(text)) fail(`prose5-${index}`, `missing sequence source note ${text}`);
+  }
+}
+const step6Prose = [
+  mdx.match(/Step 6 follows[\s\S]*?(?=\n\n<\/details>)/)?.[0],
+  mdx.match(/第 6 步依据[\s\S]*?(?=\n\n<\/details>)/)?.[0],
+];
+for (const [index, prose] of step6Prose.entries()) {
+  if (!prose) { fail(`prose6-${index}`, 'missing scoped Step 6 source note'); continue; }
+  for (const text of index === 0
+    ? ['same token x', 'clamp', '−0.6931', '−0.8370', '0.4330', '1.7321', '−4.80', '−4.1569', '+0.6431', 'No timing']
+    : ['同一个 x', 'clamp', '−0.6931', '−0.8370', '0.4330', '1.7321', '−4.80', '−4.1569', '+0.6431', '未测耗时']) {
+    if (!prose.includes(text)) fail(`prose6-${index}`, `missing approximation source note ${text}`);
   }
 }
 browser.close();

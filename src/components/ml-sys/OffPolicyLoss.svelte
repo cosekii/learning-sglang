@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_COMBINED_RATIO, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_FIRST_WEIGHTED_LOSS, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_CURRENT, OFF_POLICY_LOG_RATIO, OFF_POLICY_NEGATIVE, OFF_POLICY_RENORMALIZED_CAP_MEAN, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_MEAN, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, OFF_POLICY_TOKEN_LOSSES, OFF_POLICY_TOKEN_MEAN, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
+  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_COMBINED_RATIO, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_FIRST_WEIGHTED_LOSS, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_APPROX_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_APPROX_POLICY_LOSS, OFF_POLICY_LOG_APPROX_PROB, OFF_POLICY_LOG_APPROX_RATIO, OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_GROUND_TRUTH, OFF_POLICY_LOG_LOSS_ERROR, OFF_POLICY_NEGATIVE, OFF_POLICY_RENORMALIZED_CAP_MEAN, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_MEAN, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, OFF_POLICY_TOKEN_LOSSES, OFF_POLICY_TOKEN_MEAN, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -23,6 +23,7 @@
   const card = (id: string, title: Localized, tone: Tone, lines: readonly Localized[], chips: readonly string[] = []): Card => ({ id, title, tone, lines, chips });
   const first = OFF_POLICY_FIRST;
   const signed = (value: number) => value < 0 ? `−${Math.abs(value).toFixed(2)}` : `+${value.toFixed(2)}`;
+  const signed4 = (value: number) => value < 0 ? `−${Math.abs(value).toFixed(4)}` : `+${value.toFixed(4)}`;
   const nextVersion = OFF_POLICY_CURRENT_VERSION + 1;
   const timeline = [
     { id: 'generate', title: L('1 · v0 GENERATE', '1 · v0 生成'), lines: [
@@ -123,23 +124,25 @@
   const sequenceLevelDone = { ...sequenceLevel, chips: ['rC = rD = 1.20'] };
 
   const recomputeProx = card('recompute-prox', L('DEFAULT · recompute v1', '默认 · 重算 v1'), 'blue', [
-    L(`v0 behavior logp = ${OFF_POLICY_LOG_BEHAVIOR.toFixed(2)}`, `v0 behavior logp = ${OFF_POLICY_LOG_BEHAVIOR.toFixed(2)}`),
-    L(`v1 forward → prox_logp = ${OFF_POLICY_LOG_APPROX.toFixed(2)}`, `v1 前向 → prox_logp = ${OFF_POLICY_LOG_APPROX.toFixed(2)}`),
-    L(`v2 current logp = ${OFF_POLICY_LOG_CURRENT.toFixed(2)}`, `v2 current logp = ${OFF_POLICY_LOG_CURRENT.toFixed(2)}`),
-    L(`r = exp(−1.50 + 1.25) = ${OFF_POLICY_LOG_RATIO.toFixed(4)}`, `r = exp(−1.50 + 1.25) = ${OFF_POLICY_LOG_RATIO.toFixed(4)}`),
-    L(`w = exp(−1.25 + 1.00) = ${OFF_POLICY_LOG_BEHAVIOR_WEIGHT.toFixed(4)}`, `w = exp(−1.25 + 1.00) = ${OFF_POLICY_LOG_BEHAVIOR_WEIGHT.toFixed(4)}`),
-    L('v1 forward passes = 1', 'v1 前向次数 = 1'),
+    L(`v1 forward = 1 · exact prox_logp`, `v1 forward = 1 · 精确 prox_logp`),
+    L(`ln 0.50 = ${signed4(OFF_POLICY_LOG_GROUND_TRUTH)}`, `ln 0.50 = ${signed4(OFF_POLICY_LOG_GROUND_TRUTH)}`),
+    L(`w = 0.50 ÷ 0.25 = ${first.behaviorWeight.toFixed(4)}`, `w = 0.50 ÷ 0.25 = ${first.behaviorWeight.toFixed(4)}`),
+    L(`r = 0.75 ÷ 0.50 = ${first.ratio.toFixed(4)} → clip(r) = 1.20`, `r = 0.75 ÷ 0.50 = ${first.ratio.toFixed(4)} → clip(r) = 1.20`),
+    L('a = +2 · max(−3.00, −2.40) = −2.40', 'a = +2 · max(−3.00, −2.40) = −2.40'),
+    L(`weighted loss = 2.0000 × −2.40 = ${signed(OFF_POLICY_FIRST_WEIGHTED_LOSS)}`, `加权 loss = 2.0000 × −2.40 = ${signed(OFF_POLICY_FIRST_WEIGHTED_LOSS)}`),
   ]);
   const logLinearProx = card('loglinear-prox', L('OPTIONAL · log-linear approximation', '可选 · log-linear 近似'), 'orange', [
-    L(`alpha = (1 − 0) ÷ (2 − 0) = ${OFF_POLICY_LOG_ALPHA.toFixed(2)}`, `alpha = (1 − 0) ÷ (2 − 0) = ${OFF_POLICY_LOG_ALPHA.toFixed(2)}`),
-    L(`prox = −1.00 + 0.50 × (−0.50) = ${OFF_POLICY_LOG_APPROX.toFixed(2)}`, `prox = −1.00 + 0.50 × (−0.50) = ${OFF_POLICY_LOG_APPROX.toFixed(2)}`),
-    L('compute_logp → None · skip v1 forward', 'compute_logp → None · 跳过 v1 前向'),
-    L(`r = exp(−1.50 + 1.25) = ${OFF_POLICY_LOG_RATIO.toFixed(4)}`, `r = exp(−1.50 + 1.25) = ${OFF_POLICY_LOG_RATIO.toFixed(4)}`),
-    L(`w = exp(−1.25 + 1.00) = ${OFF_POLICY_LOG_BEHAVIOR_WEIGHT.toFixed(4)}`, `w = exp(−1.25 + 1.00) = ${OFF_POLICY_LOG_BEHAVIOR_WEIGHT.toFixed(4)}`),
-    L('v1 forward passes = 0', 'v1 前向次数 = 0'),
+    L('v1 forward = 0 · estimated prox_logp', 'v1 forward = 0 · 估计 prox_logp'),
+    L(`α = clamp((1−0)/(2−0),0,1) = ${OFF_POLICY_LOG_ALPHA.toFixed(2)}`, `α = clamp((1−0)/(2−0),0,1) = ${OFF_POLICY_LOG_ALPHA.toFixed(2)}`),
+    L(`prox̂ = ${signed4(OFF_POLICY_LOG_BEHAVIOR)} + 0.50 × 1.0986 = ${signed4(OFF_POLICY_LOG_APPROX)}`, `prox̂ = ${signed4(OFF_POLICY_LOG_BEHAVIOR)} + 0.50 × 1.0986 = ${signed4(OFF_POLICY_LOG_APPROX)}`),
+    L(`p̂_prox = exp(${signed4(OFF_POLICY_LOG_APPROX)}) = ${OFF_POLICY_LOG_APPROX_PROB.toFixed(4)}`, `p̂_prox = exp(${signed4(OFF_POLICY_LOG_APPROX)}) = ${OFF_POLICY_LOG_APPROX_PROB.toFixed(4)}`),
+    L(`ŵ = r̂ = ${OFF_POLICY_LOG_APPROX_RATIO.toFixed(4)} → clip(r̂) = 1.20`, `ŵ = r̂ = ${OFF_POLICY_LOG_APPROX_RATIO.toFixed(4)} → clip(r̂) = 1.20`),
+    L(`a = +2 · max(${signed4(-OFF_POLICY_FIRST.advantage * OFF_POLICY_LOG_APPROX_RATIO)}, −2.40) = ${signed(OFF_POLICY_LOG_APPROX_POLICY_LOSS)}`, `a = +2 · max(${signed4(-OFF_POLICY_FIRST.advantage * OFF_POLICY_LOG_APPROX_RATIO)}, −2.40) = ${signed(OFF_POLICY_LOG_APPROX_POLICY_LOSS)}`),
+    L(`weighted loss = ${OFF_POLICY_LOG_APPROX_BEHAVIOR_WEIGHT.toFixed(4)} × −2.40 = ${signed4(OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS)}`, `加权 loss = ${OFF_POLICY_LOG_APPROX_BEHAVIOR_WEIGHT.toFixed(4)} × −2.40 = ${signed4(OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS)}`),
+    L(`Δ = ${signed4(OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS)} − (−4.80) = ${signed4(OFF_POLICY_LOG_LOSS_ERROR)}`, `Δ = ${signed4(OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS)} − (−4.80) = ${signed4(OFF_POLICY_LOG_LOSS_ERROR)}`),
   ]);
-  const recomputeProxDone = { ...recomputeProx, chips: ['r, w → loss'] };
-  const logLinearProxDone = { ...logLinearProx, chips: ['r, w → loss'] };
+  const recomputeProxDone = { ...recomputeProx, chips: [`loss = ${signed(OFF_POLICY_FIRST_WEIGHTED_LOSS)}`] };
+  const logLinearProxDone = { ...logLinearProx, chips: [`loss = ${signed4(OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS)}`] };
 
   const steps: StepSpec[] = [{
     caption: 'v0 writes token x. Old x waits for v1 and v2 scores, then training broadcasts v3.',
@@ -213,17 +216,17 @@
       { action: L('Both tokens inherit the sequence ratio and advantage.', '两个 token 都使用 sequence 比率与 advantage。'), cards: [tokenLevelDone, sequenceLevelDone], note: L('Geometric mean for two ratios: multiply them, then take the square root.', '两个比率的几何平均：先相乘，再开平方。') },
     ],
   }, {
-    caption: 'Log-linear mode skips the v1 forward and averages log scores. Here it also returns −1.25.',
-    captionZh: 'log-linear 模式跳过 v1 前向，平均 log 分数。这里也算出 −1.25。',
-    title: 'Recompute v1 or interpolate its log score', titleZh: '重算 v1，或插值它的 log 分数',
-    mobileTitle: 'One v1 forward or none', mobileTitleZh: '一次 v1 前向，或零次',
-    subtitle: L('logp = log of token probability · Ch. 11 Step 1', 'logp = token 概率的对数 · 第 11 章第 1 步'),
-    footnote: L('new v0→v2 token · default recompute against optional log-linear', '新 v0→v2 token · 默认 recompute 对照可选 log-linear'),
-    kind: 'compare', desktopH: 510, phoneH: 720, cardH: 320, phoneCardH: 270,
+    caption: 'Log-linear skips the v1 forward. Its estimate changes x’s loss from −4.80 to −4.1569.',
+    captionZh: 'log-linear 跳过 v1 前向。x 的 loss 从 −4.80 变成 −4.1569。',
+    title: 'Exact v1 or a log-linear estimate', titleZh: '重算 v1，或估计它的 log 分数',
+    mobileTitle: 'same x · Steps 1–4', mobileTitleZh: '同一个 x（第 1–4 步）',
+    subtitle: L('v0 p=0.25, v1 p=0.50, v2 p=0.75 · a=+2', 'v0 p=0.25, v1 p=0.50, v2 p=0.75 · a=+2'),
+    footnote: L('same x from Steps 1–4 · default recompute against optional log-linear · no timing measured', '同一个 x（第 1–4 步） · 默认 recompute 对照可选 log-linear · 未测耗时'),
+    kind: 'compare', desktopH: 520, phoneH: 252, cardH: 340, phoneCardH: 0,
     frames: [
-      { action: L('Default recomputes v1 with one forward pass.', '默认 recompute 通过一次前向得到 v1 分数。'), cards: [recomputeProx] },
-      { action: L('Log-linear mode estimates v1 between v0 and v2.', 'log-linear 在 v0 与 v2 之间估计 v1。'), cards: [recomputeProx, logLinearProx] },
-      { action: L('Both paths hand r and w to the same loss.', '两条路径都把 r 和 w 交给同一个 loss。'), cards: [recomputeProxDone, logLinearProxDone], note: L('Constructed ground truth = −1.25; zero error here is not a guarantee.', '构造真值为 −1.25；本例零误差不代表普遍保证。') },
+      { action: L('Return to the same x and recompute its exact v1 score.', '回到同一个 x，重算它的精确 v1 分数。'), cards: [recomputeProx] },
+      { action: L('Estimate that score between v0 and v2 instead.', '改为在 v0 与 v2 之间估计这个分数。'), cards: [recomputeProx, logLinearProx] },
+      { action: L('Compare the two complete weighted losses.', '比较两条路径的完整加权 loss。'), cards: [recomputeProxDone, logLinearProxDone], note: L('No timing measured · v1 forward count: 1 → 0', '未测耗时 · v1 前向次数：1 → 0') },
     ],
   }];
 
@@ -284,7 +287,7 @@
       {#if !reduceMotion && cur.frames.length > 1}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={12} />{/if}
       <text x={phone ? 15 : 20} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 15 : 20} y="54" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
-      {#key phase}{#if !phone || (cur.kind !== 'timeline' && cur.kind !== 'clip' && step !== 1 && step !== 3 && step !== 4)}<text x={phone ? 15 : 20} y="80" class="action" transition:fade={{ duration: 250 }}>{t(current.action.en, current.action.zh)}</text>{/if}{/key}
+      {#key phase}{#if !phone || (cur.kind !== 'timeline' && cur.kind !== 'clip' && step !== 1 && step !== 3 && step !== 4 && step !== 5)}<text x={phone ? 15 : 20} y="80" class="action" transition:fade={{ duration: 250 }}>{t(current.action.en, current.action.zh)}</text>{/if}{/key}
       {#if cur.kind === 'timeline'}
         <text x={phone ? 15 : 20} y={phone ? 72 : 100} class="tiny"><tspan data-legend-state="current" fill="var(--accent)">■</tspan> {t('current', '当前')}{#if phase > 0}<tspan data-legend-state="done" fill="var(--gen)"> ■</tspan> {t('done', '已完成')}{/if}{#if phase < 4}<tspan data-legend-state="waiting" fill="var(--muted)"> ■</tspan> {t('waiting', '等待')}{/if}</text>
         {#each timeline as item, i}
@@ -460,6 +463,27 @@
             {/if}
           </g>
         {/if}
+      {:else if phone && step === 5}
+        <g data-card="recompute-prox">
+          <rect x="15" y="64" width="270" height="64" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="23" y="76" class="small">DEFAULT · recompute · v1 forward = 1</text>
+          <text x="23" y="90" class="mono">prox_logp = ln 0.50 = {signed4(OFF_POLICY_LOG_GROUND_TRUTH)}</text>
+          <text x="23" y="104" class="mono">w = {first.behaviorWeight.toFixed(4)} · r = {first.ratio.toFixed(4)} → clip = 1.20</text>
+          <text x="23" y="118" class="mono">2.0000×max(−3.00,−2.40) = {signed(OFF_POLICY_FIRST_WEIGHTED_LOSS)}</text>
+        </g>
+        {#if phase >= 1}
+          <g data-card="loglinear-prox" data-state={phase >= 2 ? 'done' : 'shown'}>
+            <rect x="15" y="132" width="270" height="100" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="23" y="144" class="small">OPTIONAL · log-linear · v1 forward = 0</text>
+            <text x="23" y="158" class="mono">α = clamp((1−0)/(2−0),0,1) = {OFF_POLICY_LOG_ALPHA.toFixed(2)}</text>
+            <text x="23" y="172" class="mono">prox̂ = {signed4(OFF_POLICY_LOG_BEHAVIOR)} + 0.50×1.0986 = {signed4(OFF_POLICY_LOG_APPROX)}</text>
+            <text x="23" y="186" class="mono">p̂_prox = {OFF_POLICY_LOG_APPROX_PROB.toFixed(4)} · ŵ = r̂ = {OFF_POLICY_LOG_APPROX_RATIO.toFixed(4)} → clip = 1.20</text>
+            {#if phase >= 2}
+              <text x="23" y="200" class="mono">{OFF_POLICY_LOG_APPROX_BEHAVIOR_WEIGHT.toFixed(4)}×max({signed4(-OFF_POLICY_FIRST.advantage * OFF_POLICY_LOG_APPROX_RATIO)},−2.40) = {signed4(OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS)}</text>
+              <text x="23" y="214" class="mono">Δ = {signed4(OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS)}−(−4.80) = {signed4(OFF_POLICY_LOG_LOSS_ERROR)}</text>
+            {/if}
+          </g>
+        {/if}
       {:else}
       {#each current.cards as item, i (item.id)}
         {@const box = cardBox(i, cur.frames[cur.frames.length - 1].cards.length)}
@@ -487,7 +511,7 @@
       {/each}
       {/if}
       {#if current.note && !phone}<text x={W / 2} y={H - 38} text-anchor="middle" class="small">{t(current.note.en, current.note.zh)}</text>{/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {STALENESS_AREAL_COMMIT.slice(0, 7)} · {phone ? t('constructed · no training run', '构造例 · 未运行训练') : t(cur.footnote.en, cur.footnote.zh)}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {STALENESS_AREAL_COMMIT.slice(0, 7)} · {phone ? (step === 5 ? t('constructed · no timing measured', '构造例 · 未测耗时') : t('constructed · no training run', '构造例 · 未运行训练')) : t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
