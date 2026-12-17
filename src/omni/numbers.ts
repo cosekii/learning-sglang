@@ -1496,3 +1496,36 @@ export const MRT3_BATCH_SHORT_OUTPUT_FRAMES = MRT3_BATCH_SHORT_CALLS - MRT3_OFFL
 if (MRT3_BATCH_SHARED_CALLS !== 4 || MRT3_BATCH_ENGINE_CALLS !== 10 || MRT3_BATCH_SEPARATE_CALLS !== 14 || MRT3_BATCH_SAVED_CALLS !== 4 || MRT3_BATCH_LONG_OUTPUT_FRAMES !== 9 || MRT3_BATCH_SHORT_OUTPUT_FRAMES !== 3) {
   throw new Error('The constructed batch must share calls 0–3, use ten engine calls and preserve nine and three output frames');
 }
+
+// Constructed row-reuse trace on sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa.
+export const MRT3_REUSE_SOURCE_SHA = '7dd20aa233176d1baf64c6abc44c662968c22efa';
+export const MRT3_REUSE_MAX_ROWS = 1;
+export const MRT3_REUSE_RESERVED_ROWS = MRT3_STEP_ROWS;
+export const MRT3_REUSE_STATE_ROWS = MRT3_REUSE_MAX_ROWS + MRT3_REUSE_RESERVED_ROWS;
+export const MRT3_REUSE_ROW_INDEX = MRT3_REUSE_STATE_ROWS - 1;
+export const MRT3_REUSE_A_MUSIC_FRAMES = 5;
+export const MRT3_REUSE_B_MUSIC_FRAMES = 2;
+export const MRT3_REUSE_A_CALLS = MRT3_REUSE_A_MUSIC_FRAMES + MRT3_OFFLINE_FLUSH_FRAMES;
+export const MRT3_REUSE_B_CALLS = MRT3_REUSE_B_MUSIC_FRAMES + MRT3_OFFLINE_FLUSH_FRAMES;
+export const MRT3_REUSE_A_MODEL_FRAMES = MRT3_REUSE_A_CALLS - MRT3_OFFLINE_PRIMING_FRAMES;
+export const MRT3_REUSE_B_MODEL_FRAMES = MRT3_REUSE_B_CALLS - MRT3_OFFLINE_PRIMING_FRAMES;
+export const MRT3_REUSE_ATTENTION_PAST_FRAMES = 4;
+export const MRT3_REUSE_WINDOW_SLOTS = MRT3_REUSE_ATTENTION_PAST_FRAMES + 1;
+export const MRT3_REUSE_REAL_WINDOW_SLOTS = 50 + 1;
+export const MRT3_REUSE_OUTPUT_CODEBOOKS = 12;
+export const MRT3_REUSE_MASKED_TOKEN = -1;
+export const MRT3_REUSE_B_STREAM_FRAMES = MRT3_REUSE_B_CALLS - MRT3_OFFLINE_PRIMING_FRAMES;
+export const MRT3_REUSE_B_CONTENT_ANSWERS = Math.max(MRT3_REUSE_B_STREAM_FRAMES - MRT3_CONTENT_LEAD_FRAMES, 0);
+export const MRT3_REUSE_FIRST_DISTANCES = Array.from({ length: MRT3_REUSE_WINDOW_SLOTS }, (_, slot) => (0 - slot + MRT3_REUSE_WINDOW_SLOTS) % MRT3_REUSE_WINDOW_SLOTS);
+export const MRT3_REUSE_SECOND_DISTANCES = Array.from({ length: MRT3_REUSE_WINDOW_SLOTS }, (_, slot) => (1 - slot + MRT3_REUSE_WINDOW_SLOTS) % MRT3_REUSE_WINDOW_SLOTS);
+export const MRT3_REUSE_FIRST_VALID = MRT3_REUSE_FIRST_DISTANCES.map((distance) => Number(distance <= 0));
+export const MRT3_REUSE_SECOND_VALID = MRT3_REUSE_SECOND_DISTANCES.map((distance) => Number(distance <= 1));
+if (MRT3_REUSE_STATE_ROWS !== 5 || MRT3_REUSE_ROW_INDEX !== 4 || MRT3_REUSE_A_CALLS !== 6 || MRT3_REUSE_B_CALLS !== 3 || MRT3_REUSE_A_MODEL_FRAMES !== 5 || MRT3_REUSE_B_MODEL_FRAMES !== 2) {
+  throw new Error('The constructed reuse trace must allocate row 4, run A for six calls and B for three calls');
+}
+if (MRT3_REUSE_WINDOW_SLOTS !== 5 || MRT3_REUSE_REAL_WINDOW_SLOTS !== 51 || MRT3_REUSE_B_STREAM_FRAMES !== 2 || MRT3_REUSE_B_CONTENT_ANSWERS !== 0) {
+  throw new Error('The reuse example must use five tiny window slots, name the real 51 and return two stream answers but no content answers');
+}
+if (MRT3_REUSE_FIRST_DISTANCES.join(',') !== '0,4,3,2,1' || MRT3_REUSE_FIRST_VALID.join(',') !== '1,0,0,0,0' || MRT3_REUSE_SECOND_DISTANCES.join(',') !== '1,0,4,3,2' || MRT3_REUSE_SECOND_VALID.join(',') !== '1,1,0,0,0') {
+  throw new Error('The two frame masks must match the modular distance formula');
+}

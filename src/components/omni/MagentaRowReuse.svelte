@@ -1,0 +1,140 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    MRT3_REUSE_RESERVED_ROWS, MRT3_REUSE_STATE_ROWS, MRT3_REUSE_ROW_INDEX,
+    MRT3_REUSE_A_CALLS, MRT3_REUSE_A_MODEL_FRAMES, MRT3_REUSE_WINDOW_SLOTS,
+    MRT3_REUSE_REAL_WINDOW_SLOTS,
+  } from '../../omni/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps = [{
+    caption: `A finishes six calls; <code>finally</code> frees row ${MRT3_REUSE_ROW_INDEX}. Five A K/V window slots remain stored.`,
+    captionZh: `A 完成六次调用，<code>finally</code> 释放第 ${MRT3_REUSE_ROW_INDEX} 行。五个 A 的 K/V 窗口格还留着。`,
+  }];
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  const cur = $derived(steps[step]);
+  const plain = (html: string) => html.replace(/<[^>]*>/g, '');
+  let phone = $state(false);
+  let reducedMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 900px)');
+    const update = () => (phone = query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  });
+  onMount(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (reducedMotion = query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  });
+
+  const PHASE_COUNTS = [5], PHASE_MS = 900, REST_MS = 2200;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = PHASE_COUNTS[step];
+    phase = 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const W = $derived(phone ? 320 : 720);
+  const H = $derived(phone ? 330 : 500);
+  const slots = Array.from({ length: MRT3_REUSE_WINDOW_SLOTS }, (_, i) => i);
+  const slotX = (i: number) => (phone ? 18 + i * 58 : 80 + i * 112);
+  const slotW = $derived(phone ? 50 : 96);
+  const hostState = $derived(phase === 0 ? 'held' : phase === 1 ? 'closing' : 'removed');
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={plain($lang === 'zh' ? cur.captionZh : cur.caption)}
+      data-reuse-row={MRT3_REUSE_ROW_INDEX} data-host-state={hostState} data-free-row={phase >= 2 ? MRT3_REUSE_ROW_INDEX : 'none'}
+      data-retained-caches={phase >= 3 ? MRT3_REUSE_A_MODEL_FRAMES : 'unmarked'} data-output-independent={phase >= 4 ? 'shown' : 'waiting'}>
+      {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
+      <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'FREE ROW, KEEP CELLS' : 'CLOSE FREES THE ROW, NOT ITS CELLS', phone ? '释放行，旧格还在' : '关闭释放数据行，不清掉里面的格子')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 36 : 56} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 36 : 56} class="small">{t(phone ? 'row = reusable workspace for one request' : 'row = one request\'s reusable workspace', phone ? '行 = 一个请求反复使用的工作区' : 'row = 一个请求可复用的工作区')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 56 : 78} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 56 : 78} class="small">{t(phone ? 'K/V = attention numbers · At = frame t' : 'K/V = numbers attention rereads · At = values from frame t', phone ? 'K/V = attention 要读的数 · At = 第 t 帧的数' : 'K/V = attention 重读的数 · At = 第 t 帧算出的数')}</text>
+
+      <text x={phone ? 14 : 30} y={phone ? 72 : 106} class="tag strong">{t(`1 request + ${MRT3_REUSE_RESERVED_ROWS} reserved = ${MRT3_REUSE_STATE_ROWS} rows`, `1 个请求行 + ${MRT3_REUSE_RESERVED_ROWS} 个保留行 = ${MRT3_REUSE_STATE_ROWS} 行`)}</text>
+      {#each Array.from({ length: MRT3_REUSE_STATE_ROWS }, (_, i) => i) as i (i)}
+        <g data-reuse-object={i === MRT3_REUSE_ROW_INDEX ? 'row-4' : `reserved-${i}`} data-state={i === MRT3_REUSE_ROW_INDEX ? (phase >= 2 ? 'free' : 'held') : 'reserved'}>
+          <rect x={phone ? 14 + i * 58 : 30 + i * 88} y={phone ? 80 : 116} width={phone ? 50 : 76} height={phone ? 28 : 40} rx="5"
+            fill={i === MRT3_REUSE_ROW_INDEX && phase < 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={i === MRT3_REUSE_ROW_INDEX && phase < 2 ? 'var(--gen)' : 'var(--line)'} />
+          <text x={phone ? 39 + i * 58 : 68 + i * 88} y={phone ? 99 : 142} text-anchor="middle" class="tag strong">{i === MRT3_REUSE_ROW_INDEX ? (phase >= 2 ? (phone ? `4 · free` : `row ${i} · free`) : `A · row ${i}`) : i}</text>
+        </g>
+      {/each}
+
+      <g data-reuse-object="host" data-state={hostState}>
+        <rect x={phone ? 14 : 30} y={phone ? 118 : 182} width={phone ? 292 : 660} height={phone ? 50 : 62} rx="6" fill="var(--bg)"
+          stroke={phase === 1 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? '5 3' : undefined} />
+        <text x={phone ? 24 : 44} y={phone ? 138 : 206} class="small strong">{phase < 2
+          ? t('A host record = “A uses row 4”', 'A 的主机记录 =「A 正在用第 4 行」')
+          : t('host record removed · this is not a reset', '主机记录已删除 · 这不是重置')}</text>
+        <text x={phone ? 24 : 44} y={phone ? 158 : 228} class="tag">{phase === 0
+          ? t(phone ? `6 received · 5 generated · 1 warm-up + 5 model` : `received=${MRT3_REUSE_A_CALLS} · generated=${MRT3_REUSE_A_MODEL_FRAMES} · 6 calls = 1 primer (warm-up) + 5 model frames`, phone ? `收到 6 · 生成 5 · 1 准备 + 5 模型` : `received=${MRT3_REUSE_A_CALLS} · generated=${MRT3_REUSE_A_MODEL_FRAMES} · 6 次调用 = 1 次 primer（准备）+ 5 次模型帧`)
+          : t(phone ? 'finally → close_row(4) → free for B' : 'finally → close_row(4) → free list = rows another request can take', phone ? 'finally → close_row(4) → B 可用' : 'finally → close_row(4) → 空闲列表 = 其他请求可取的行')}</text>
+      </g>
+
+      <rect x={phone ? 14 : 30} y={phone ? 174 : 260} width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 30 : 46} y={phone ? 186 : 272} class="small strong">{t(phone ? 'orange = A K/V · five window slots remain' : 'orange = A\'s stored K/V · five window slots remain', phone ? '橙色 = A 的 K/V · 五个窗口格还在' : '橙色 = A 的实存 K/V · 五个窗口格仍然保留')}</text>
+      {#each slots as i (i)}
+        <g data-reuse-object={`cache-${i}`} data-state="retained">
+          <rect x={slotX(i)} y={phone ? 196 : 282} width={slotW} height={phone ? 34 : 48} rx="5" fill="var(--gen-soft)"
+            stroke="var(--gen)" stroke-width={phase === 3 ? 2.5 : 1} />
+          <text x={slotX(i) + slotW / 2} y={phone ? 218 : 312} text-anchor="middle" class="tag strong">A{i}</text>
+        </g>
+      {/each}
+
+      {#if phase >= 4}
+        <g data-reuse-object="output" data-state="independent">
+          <rect x={phone ? 14 : 30} y={phone ? 242 : 382} width={phone ? 292 : 660} height={phone ? 48 : 50} rx="6" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 24 : 44} y={phone ? 262 : 404} class="small strong">{t('A.raw: 6 frames · A.raw[1:] → 5 frames', 'A.raw：6 帧 · A.raw[1:] → 5 帧')}</text>
+          <text x={phone ? 24 : 44} y={phone ? 280 : 422} class="tag">{t(phone ? 'B gets row 4 next: what resets?' : 'B takes row 4 next: which fields reset?', phone ? 'B 接着拿第 4 行：什么重置？' : 'B 接着使用第 4 行：哪些字段会重置？')}</text>
+        </g>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? `tiny 4+1=5 · real 50+1=${MRT3_REUSE_REAL_WINDOW_SLOTS} · not run` : `Constructed: 4 past + 1 current = 5 · real: 50 past + 1 current = ${MRT3_REUSE_REAL_WINDOW_SLOTS} · no model or GPU run`, phone ? `小例 4+1=5 · 真实 50+1=${MRT3_REUSE_REAL_WINDOW_SLOTS} · 未运行` : `构造小例：4 个历史帧 + 1 个当前帧 = 5 · 真实：50 + 1 = ${MRT3_REUSE_REAL_WINDOW_SLOTS} · 未运行模型或 GPU`)}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .small { font-size: 13px; fill: var(--fg); }
+  .tag { font-size: 12px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .footnote { font-size: 12px; }
+  @media (max-width: 900px) {
+    .title { font-size: 16px; }
+    .small { font-size: 11px; }
+    .tag { font-size: 10.5px; }
+    .footnote { font-size: 10.5px; }
+    :global(.controls .buttons .chapter) { max-width: 50%; }
+  }
+</style>
