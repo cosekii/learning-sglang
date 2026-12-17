@@ -1,3 +1,69 @@
+## lane k1 · 2026-12-17 · Omni-192：Ch.16 Step 1 的停止边界与 Step 3 的恢复 ID
+
+- **起点与范围**：HEAD＝`1d33a05768`，工作树干净。direction／review 没有 Omni-185 的新返工项。按最老合格开放 P1 取 **Omni-192**；Omni-186～190 仍是目标错配，Omni-191 已完成，Omni-195～197 继续等坐标迁移。只改 Ch.16 Steps 1／3 的停止与身份说明、对应双语 deep／MDX、生成 transcript、评分卡和本报告；不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。Step 1 首次推送遇 d 新提交，按规则 stash 报告、rebase、恢复报告后推送；最终 Step 1 提交为 `e375aa5023`，Step 3 为本提交。
+- **Step 1 分开四种结果**：Dialog 发出 `interrupt[A]`；graph/pacer 在交付控制前 fence A3；Dialog 请求取消对应的本地 LLM/TTS task；设备停止 A 的播放并丢弃未播放的 A2；已听 A1 保留。取消只写 `cancel requested`，不展示完成、资源释放或新的模型历史提交。手机红色完整写 `drop / stop / cancel request`，A2 的 `delivered` 和 A3 的 `unsent` 卡继续区分交付与播放。
+- **Step 3 分开两类 ID**：Step 2 准入的生效识别器类型是 `openai_transcription`；恢复检查读取 S1、S2 这些语音开始 ID 的 final 和 `active_reply_turn = 1`。S1、S2 不是识别器 ID。恢复仍要求等待集合为空、没有非空 final、同一 active turn 且没有更新的已确认输入，origin 不做相等比较。成功路径没有 fence 或取消。
+- **已审范围不变**：保留 Omni-183 的恢复身份与重播规则、Omni-184 的关闭顺序、Omni-185 的角色和 reply context 解释。Steps 2、4、5 和 Ch.17 未改，没有加入 request supersession、close race、取消完成、资源释放、所有权转移或历史裁切。
+- **独立 reviewer**：Step 1 初审发现手机红色标签与 `delivery≠play` 碰撞；删除重复底部标签，用 A2/A3 的位置卡保留区别后，跟进终审 **GO**。Step 3 初审发现中文 deep 写「用对号」而中文手机写「通过」；改成「手机标出准入类型已通过」后，跟进终审 **GO**。两步及相邻接缝均为易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `754741e0750a37fc5e232ddbb6ba0a3216eacb8c4997c462ca1a6a6152271b56`、**5 steps、0 flags**；全章五步 readability **0 mechanical problems**；全章英文 mobile 和 Steps 1／3 中文三宽 mobile 均 **no layout breaks**；deep-check **ok（5 steps）**；`WAIT=23000` zh-check **all clear**；`git diff --check` 通过。
+- **证据边界**：代表图在 `.bot/out/omni192-step1-final/zh-phone-final.png` 和 `.bot/out/omni192-step3/zh-phone-final.png`，另有相位、桌面与双语 deep 图。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 session／ASR／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4969** dev server，轮末关闭。
+- **修复与剩余**：Omni-192 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。下一单元先重读 direction／review，再核对 Omni-193／194 的坐标；不自行改写 Ch.24 冒充修复。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | 咳嗽让回答 A 的声音停止，两段没听的声音被丢弃，已听的一段保留，空识别不启动新回答。 | 12 | 24 | 0 | 0 |
+| 3 | 暂存的回答等两次语音开始都没有识别出话，再重新播放。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-192 作者返工，Ch.16 Step 1 分开播放停止、未播丢弃、取消请求和已听保留，Step 3 分开识别器准入与恢复读取的语音／回答 ID。
+两位 reviewer 跟进终审均 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 139 页、transcript 双跑同 SHA、五步 readability、英中目标 mobile、deep-check、zh-check 全过。
+截图 `.bot/out/omni192-step3/zh-phone-final.png`；PNG 目检和真实儿童冷读未跑，真实 session／ASR／GPU 也未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/16-false-barge-in-recovery/?step=3`（server 轮末关闭）。
+
+## lane k1 · 2026-12-17 · Read-only target audit, Omni-186 through Omni-192
+
+**Next eligible P1: Omni-192.** Omni-186 through Omni-190 still target mechanisms that their recorded steps do not contain. Omni-191 already has completed author material. Omni-192 has a real locus in Omni book Ch.16 Steps 1 and 3, with a narrow remaining scope.
+
+Audited HEAD: `1d33a057680858ae1d579d0cd34e3136e4d7d8ad`. The working tree was clean before this report. The ledger definitions come from `.bot/memory/review.md:2975-2981`. I did not rework Omni-183 Steps 2 and 3, Omni-184 Step 5, or Omni-185 Steps 1 through 3. I did not score Omni-185. Omni-195 through Omni-197 remain deferred for coordinate migration.
+
+### Target-by-target evidence
+
+- **Omni-186: target mismatch.** The recorded target is Ch.16 Step 4 request supersession, including listener replacement, pending-future cancellation, late-event filtering, and snapshot versus live state. Current Step 4 instead gives S1 the final "stop", fences held A2/A3, requests cancellation of old LLM/TTS work, and waits for S2 before creating the user message (`transcript/omni/16-false-barge-in-recovery.md:160-194`; `src/deep/omni-16-false-barge-in-recovery.en.md:158-196`). It has no request listener, replacement request, pending future, or snapshot/live-state pair. Do not manufacture those objects in this step.
+
+- **Omni-187: target mismatch.** Current Ch.16 Step 4 contains no close path or close versus in-flight-request race; its three events end with the completed "stop" group (`transcript/omni/16-false-barge-in-recovery.md:160-194`). Step 5 has a close sequence, but it is an independent ASR HTTP 500 branch and explicitly constructs no late S2 final. Its late-event boundary covers replay, task cancellation, and output cleanup, not the requested post-close concurrency result (`src/deep/omni-16-false-barge-in-recovery.en.md:204-218,250-258`). Step 5 is completed Omni-184 material, so it is not a substitute locus for Omni-187.
+
+- **Omni-188: target mismatch.** Omni book Ch.17 Step 1 starts a new ordinary-cascade example. The client's `response.cancel` interrupts reply A, and the bridge names it `item_1` and `turn=1`. No barge-in policy or recovery policy appears (`transcript/omni/17-interrupted-reply-history.md:8-40`; `src/deep/omni-17-interrupted-reply-history.en.md:1-11`). Step 5 builds the next prompt from repaired history and closes the old public heard-update slot. It does not create, inherit, or transfer a policy ID or reply ownership (`transcript/omni/17-interrupted-reply-history.md:155-193`; `src/deep/omni-17-interrupted-reply-history.en.md:209-220`). The requested cross-step policy chain has no current source locus here.
+
+- **Omni-189: target mismatch, and no false ASR zero in the current step.** Ch.17 Step 3 cuts reply history at the last completed word end. It does not show an ASR final (`transcript/omni/17-interrupted-reply-history.md:73-116`). The deep dive says this fixture has no heard-ASR boundary for the unfinished second sentence. Its `(0,0)` default defines the empty candidate set for the alignment calculation; it is not an ASR result (`src/deep/omni-17-interrupted-reply-history.en.md:98-150`). Changing that default would address a different mechanism, not Omni-189.
+
+- **Omni-190: target mismatch.** Ch.17 Step 4 handles a later client playback report. It changes `H` from 1,600 to 2,100 ms, recuts the same reply from 13 to 19 characters, and appends `reply.heard(19)` (`transcript/omni/17-interrupted-reply-history.md:118-153`; `src/deep/omni-17-interrupted-reply-history.en.md:156-207`). It contains no cancel request, handler observation, work-stopped state, or resource-release state. The `response.cancel` belongs to Step 1's separate opening phase and does not give Step 4 the required cancellation lifecycle.
+
+- **Omni-191: completed author material, not the next target.** Current Ch.16 Step 1 now maps listener PCM to VAD and ASR, VAD events and ASR finals to Dialog, and Dialog through LLM/TTS, pacer, server, and device. It separates A1 played, A2 delivered but unplayed, A3 fenced before delivery, empty-final `turn.queued` and `turn.empty`, and an independent nonempty reply B (`transcript/omni/16-false-barge-in-recovery.md:8-68`; `src/components/omni/FalseBargeInRecovery.svelte:282-306,323-399`). The author review records this material at `memory/scores/learning-sglang-omni/16-false-barge-in-recovery.md:55-67`. Do not select or rework Omni-191.
+
+### Why Omni-192 has a real locus
+
+Ch.16 Step 1 already shows the required objects in one causal chain. Dialog emits `interrupt[A]`; the pacer and server fence A3 before delivery; matching local LLM/TTS tasks cancel; the device drops delivered but unplayed A2; A1 stays played (`src/components/omni/FalseBargeInRecovery.svelte:296-306,361-399`). The deep dive also distinguishes delivery from playback and says the evidence does not prove a remote GPU abort or an acoustic stop time (`src/deep/omni-16-false-barge-in-recovery.en.md:43-51`). This is the right ordinary-path locus.
+
+The remaining gap is specific. The stage does not separately name device playback stopping, A2's unplayed drop, model-work cancellation, and preservation of A1's heard record. Its final chain says `tasks cancelled`, while its model-work state is `cancel-requested`, so it does not consistently distinguish a cancel request from completed work or released resources (`src/components/omni/FalseBargeInRecovery.svelte:301,306,353-354,391-394`). A1's played state is visible, but the stage does not explicitly say that the heard portion survives while the unplayed portions are dropped.
+
+Ch.16 Step 3 is the matching runtime-gate locus. It already names S1 and S2 as speech-start IDs, reply A as `turn 1`, the pending set, and `resume_output[turn 1]` (`transcript/omni/16-false-barge-in-recovery.md:124-158`). Its rule requires an empty pending set, no nonempty final, the same `active_reply_turn`, and no newer confirmed input. It also says `active_reply_origin_group_id` is not an equality check (`src/deep/omni-16-false-barge-in-recovery.en.md:111-150`). The stage needs to connect those existing facts into one explicit gate statement rather than add a new recovery mechanism.
+
+Two ID domains must stay separate:
+
+1. **Admission reads the effective recognizer and route.** Step 2's contract checks `nodes.asr.kind`: `openai_transcription` passes and `streaming_transcription` fails. It also requires Dialog as reply owner and the matching transcript source. The recognizer can emit a final in both runs, so final availability is not the admission discriminator (`src/deep/omni-16-false-barge-in-recovery.en.md:59-103`; `src/components/omni/FalseBargeInRecovery.svelte:245-280`). This material already exists and only needs a backward reference from Step 3.
+2. **Recovery decisions read speech and reply identity.** In Step 3, S1 and S2 identify speech starts, not recognizers. The policy tracks their finals and the same `active_reply_turn=1`; `resume_output[turn 1]` releases that reply. In Step 1, `interrupt[A]` names the reply, and ASR still returns a final afterward. The reply interrupt is therefore not a recognizer cancellation (`src/components/omni/FalseBargeInRecovery.svelte:299-306`; `src/deep/omni-16-false-barge-in-recovery.en.md:117-150`).
+
+Current Step 4 already supplies a useful boundary that should remain unchanged: the policy returns `INTERRUPT`, the graph fences presentation, and that fence does not cancel model work. Dialog subsequently emits the canonical interrupt that requests model-work cancellation (`src/deep/omni-16-false-barge-in-recovery.en.md:192-196`). Fence, reply `INTERRUPT`, and `cancel requested` are related events with different actors and effects.
+
+### Smallest valid scope for Omni-192
+
+1. **Ch.16 Step 1, existing phases only.** Keep the current cough, role map, and two final outcomes. Label the device playback stop separately from the A2 unplayed drop. Keep A3's pre-delivery fence with the pacer and server. Change the visible model-work wording to `cancel requested` unless a later completion state is actually shown. Label A1 as the preserved heard portion, without claiming a new model-history commit or moving Ch.17's history-repair example into this step.
+2. **Ch.16 Step 3, one gate clarification.** Beside the existing reply context and pending set, state that Step 2 admitted the effective `nodes.asr.kind=openai_transcription`, while this resume decision reads the final speech IDs S1 and S2 plus `active_reply_turn=1`. Keep `resume_output[turn 1]`, the no-newer-confirmed-input condition, and the existing origin-ID rule. Do not add a fence or cancellation to this successful empty-group path.
+3. **Synchronize only the corresponding English and Chinese deep dives and source notes.** Cite the existing pinned browser, graph, recognizer, and Dialog references. Preserve the Omni-183 recovery identity and replay rules, the Omni-184 close order, and the Omni-185 role and reply-context explanations. Leave Steps 2, 4, and 5 and Ch.17 unchanged.
+4. **Keep unrelated findings out.** Do not add request supersession, close races, cancellation completion, resource release, ownership transfer, or history recutting. Those additions would create a locus for Omni-186 through Omni-190 or deferred Omni-197 instead of resolving Omni-192.
+
+This audit read only the current tutorial and ledger. It did not open the external pinned SGLang-Omni checkout, run a session, regenerate transcripts, or issue a score verdict.
+
 ## lane k1 · 2026-12-17 · Omni-185：Ch.16 Steps 1–3 的咳嗽角色与策略术语
 
 - **起点与范围**：HEAD＝`5e8768e569`，工作树干净。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。按 direction 取最老合格开放 P1 **Omni-185**，只改 Ch.16 Steps 1–3 的术语与对应双语 deep／MDX、生成 transcript、评分卡和本报告；不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。Step 1 首次推送遇 k2 新提交，按规则 rebase 后推送；最终作者提交为 Step 1 `945dee9e14`、Step 2 `1338e9c3e0` 和本步提交。

@@ -1,5 +1,17 @@
 # 第 16 章评分卡 · Recover a false barge-in
 
+## 2026-12-17 作者 scoped 复审 · Omni-192 Step 3 与相邻接缝
+
+**general reviewer 跟进终审 scoped GO，must-fix 0；Omni-192 留给协调固定复审。** Step 3 与 Step 2→3→4 接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 小学生复述：暂存的回答等两次语音开始都没有识别出话，再重新播放。
+
+- Step 2 准入的生效识别器类型是 `openai_transcription`；恢复检查读取另一组身份：S1、S2 这些语音开始 ID 的 final 和 `active_reply_turn = 1`。S1、S2 不是识别器 ID。手机保留准入类型、turn 1、恢复读取和 `no earlier group (None)`，事件卡继续展示输入组。
+- 恢复条件不变：等待集合为空、没有非空 final、同一 active turn、没有更新的已确认输入；origin 仍不做相等比较。成功路径没有 fence 或取消，Step 4 才进入非空 final 的删除和取消分支。
+- 初审发现中文 deep 写「用对号」而中文手机实际写「通过」；改为「手机标出准入类型已通过」后复审通过。build **139 页**；transcript **5 steps、0 flags**；Step 3 英中三宽 mobile、readability、deep-check 全过。截图在 `.bot/out/omni192-step3/`；当前模型和 reviewer 均不能读取 PNG，未声称视觉通过。真实儿童冷读、真实 session／ASR／模型／GPU、辅助技术和全站回归未运行。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 3 | 12 | 暂存的回答等两次语音开始都没有识别出话，再重新播放。 | 24 | 0 / 0 | GO · Omni-192 作者材料 |
+
 ## 2026-12-17 作者 scoped 复审 · Omni-192 Step 1 与 Step 1→2 接缝
 
 **general reviewer 跟进终审 scoped GO，must-fix 0；Omni-192 留给协调固定复审。** Step 1 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 小学生复述：咳嗽让回答 A 的声音停止，两段没听的声音被丢弃，已听的一段保留，空识别不启动新回答。
