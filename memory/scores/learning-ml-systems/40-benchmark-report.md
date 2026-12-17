@@ -1,5 +1,20 @@
 # 第 40 章评分卡 · 作者材料
 
+## 2026-12-17 · ML-235 Step 3：同一事件的分配 ITL 样本
+
+**scoped 范围为 Ch.40 Step 3 及 Step 2→3→4 接缝，不扩成其他步、ML-236～237 或全章 verdict。ML-235 作者范围已覆盖，finding 保持开放，等待协调复审；本章继续 `ready:false`。**
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 3 | 12 | 一条消息一起带来 3 个 token，客户端只知道消息的到达时刻，所以把 60 ms 分成 3 个 20 ms 的分配样本。 | 24 | 0 / 0 |
+
+- **finding 修复**：180 ms 行保留 `a1…a4`、计数 `1→4` 和同一事件标记，再用 `180−120=60`、`60÷3=20` 得到 `[20,20,20]`。桌面样本列改名为 `A · ASSIGNED ITL SAMPLES`。两个视口都说明 `completion_tokens` 是累计计数，客户端没有每个 token 各自的到达时刻；这些样本不是三次独立实测。
+- **接缝与动画**：保留 ML-233 的 B–D 原始事件、第 5～7 相推导和第 8 相汇总，也保留 ML-234 的 2,000 ms 计算入口。Step 4 仍由每个响应的 done、E2E 和 TTFT 计算 TPOT，45 ms 平均 ITL 与 85.18 ms 平均 TPOT 的区别不变。普通动画与 reduced-motion 终相都保留同一事件到分配样本的因果链。
+- **独立 reviewer**：general reviewer 对 Step 3 与 Step 2→3→4 接缝给 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。reviewer 核对 pinned `serving.py:739-795` 的单一时间戳、累计计数和 `output.itl.extend`，未读取 PNG。真实儿童冷读未运行。
+- **定向审计**：Step 3 `.bot/out/ml40-audit/ml40-audit-all-s3.json` 为 **12 entries／92 stage states、8 deep states、`failures=[]`**；Step 4 接缝 `.bot/out/ml40-audit/ml40-audit-all-s4.json` 为 **12 entries／62 stage states、8 deep states、`failures=[]`**。覆盖英中桌面、中文 360／390／430 px、direct／previous／reduced、全部相位和双语三宽抽屉。Step 3 桌面最低可见字 **10.80625 CSS px**，手机最低 **10.999994 CSS px**，手机 controls 最大底边 **842.796875 < 844 px**。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `a8e091bdd1451ca302ea74a612c4484ead78790fb0838eb5ded0c619e175c6da`、5 steps、0 flags；Steps 3／4 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；`WAIT=14000` zh-check **all clear**；本章英文 mobile 和 Step 3 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 与 transcript 索引已恢复。
+- **来源与边界**：pinned `serving.py:775-778` 记录每个非空文本事件的一个客户端时刻和累计字段，`787-792` 按新增 token 数分配并重复追加样本。所有事件与数值仍是构造例，没有运行服务器、tokenizer 或性能测量。代表图 `.bot/out/ml40-audit/s3-zh-390-direct-p8.png`；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、辅助技术和全站回归未运行。
+
 ## 2026-12-17 · ML-234 Step 2：正式墙钟窗口与误停表对照
 
 **scoped 范围为 Ch.40 Step 2 及 Step 2→3 接缝，不扩成其他步、ML-235～237 或全章 verdict。ML-234 作者范围已覆盖，finding 保持开放，等待协调复审；本章继续 `ready:false`。**

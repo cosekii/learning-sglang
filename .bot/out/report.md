@@ -14,6 +14,28 @@ build 139 页、transcript 双跑同 SHA、readability、deep-check、zh-check�
 截图 `.bot/out/omni194-followup/s3-en-phase4.png`；PNG 目检和真实儿童冷读未跑，真实 session／GPU 也未运行。
 本地页 `http://localhost:4971/learning-sglang/omni/ch/18-session-settings/?step=3`（server 轮末关闭）。
 
+## lane k2 · 2026-12-17 · ML-235：Ch.40 Step 3 的同一事件与分配 ITL 样本
+
+- **起点与范围**：HEAD＝`cd4be218f4`，工作树干净。ML-231、ML-233 与 ML-234 已推送且留审，按 direction 接最老合格新项 **ML-235**。只改 Ch.40 Step 3 及 Step 2→3→4 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 ML-233、ML-234、ML-236～237、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **同一事件分配样本**：180 ms 行保留 `a1…a4`、累计计数 `1→4` 和同一事件标记，再由 `180−120=60`、`60÷3=20` 得到 `[20,20,20]`。桌面样本列改为 `A · ASSIGNED ITL SAMPLES`，两个视口都说明 `completion_tokens` 是累计计数，客户端没有每个 token 各自的到达时刻。三处 20 ms 是分配样本，不是三次独立实测。
+- **接缝与动画**：ML-233 的 B–D 原始事件、第 5～7 相推导和第 8 相汇总保持不变；ML-234 的 2,000 ms 计算入口保持不变。Step 4 仍从每个响应的 done、E2E 和 TTFT 计算 TPOT。普通动画逐事件展示分配过程，reduced-motion 终相保留完整链。
+- **来源核对**：读取 zero-to-sglang Part I Chapter 5 中英文 §§3.1、4.2、5.1，以及 pinned `serving.py`。`775-778` 对每个非空文本事件只记一个客户端时刻并读取累计文本和 `completion_tokens`；`787-792` 用事件间隔除以新增 token 数，再通过 `output.itl.extend([adjust_itl] * num_new_tokens)` 重复追加。构造记录继续从 `BENCH_NATIVE_FIXTURES` 与 `BENCH_RESPONSE_RECORDS` 派生，没有新增时间戳、服务器或性能测量。
+- **独立 reviewer**：general reviewer 对 Step 3 与 Step 2→3→4 接缝给 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。reviewer 独立核对 pinned 语义、四条 ITL 账和 TPOT 区别；真实儿童冷读未运行。
+- **定向审计**：Step 3 `.bot/out/ml40-audit/ml40-audit-all-s3.json` 为 **12 entries／92 stage states、8 deep states、`failures=[]`**；Step 4 接缝 `.bot/out/ml40-audit/ml40-audit-all-s4.json` 为 **12 entries／62 stage states、8 deep states、`failures=[]`**。覆盖英中桌面、中文 360／390／430 px、direct／previous／reduced、全部相位和双语三宽抽屉。Step 3 桌面最低可见字 **10.80625 CSS px**，手机最低 **10.999994 CSS px**，手机 controls 最大底边 **842.796875 < 844 px**。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `a8e091bdd1451ca302ea74a612c4484ead78790fb0838eb5ded0c619e175c6da`、5 steps、0 flags；Steps 3／4 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；`WAIT=14000` zh-check **all clear**；本章英文 mobile 和 Step 3 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/ml40-audit/s3-zh-390-direct-p8.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实服务器／tokenizer／性能测量、辅助技术和全站回归未运行。检查使用本树 **4536** dev server，轮末关闭；本轮浏览器和对应 `cdp-2mUhQy` 已清理。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-235 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。未处理 P2。下一单元先重读 direction／review，候选 **ML-236**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 3 | 一条消息一起带来 3 个 token，客户端只知道消息的到达时刻，所以把 60 ms 分成 3 个 20 ms 的分配样本。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.40 Step 3 的 ML-235 作者返工，讲清同一事件、累计计数和分配 ITL 样本。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+Step 3／4 分别为 92／62 stage states，各有 8 deep states 通过；build、transcript 双跑同 SHA、readability、deep-check、zh-check、mobile 全过。
+截图 `.bot/out/ml40-audit/s3-zh-390-direct-p8.png`；PNG 目检和真实儿童冷读未跑，真实服务器／tokenizer／性能测量也未运行。
+本地页 `http://localhost:4536/learning-sglang/ml-sys/ch/40-benchmark-report/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-194 可定位范围：Ch.18 Step 3 的完整 patch 准入
 
 - **起点与范围**：HEAD＝`cce359134d`，工作树干净。Omni-191／192 已完成作者材料。只读核对确认 Omni-193 的 profile discovery 在当前 Ch.24 没有落点，Omni-194 的原 Ch.24 坐标也错配；其余旧 P1 已关闭或已有待审材料。按真实机制位置，本轮只修 **Omni-194 在 Ch.18 Step 3 的剩余 PATCH 准入范围**及 Step 2→3→4 接缝，不改 Ch.24，不虚构 generation／policy update error，不处理 Omni-195～197。类型为「修旧」，未处理 P2。

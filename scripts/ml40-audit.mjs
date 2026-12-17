@@ -174,6 +174,15 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
             const sample = samples.find((m) => m.text.includes(`${[180, 260, 320][i]}`));
             if (state.phase === i + 1 && sample?.state !== 'visible') fail(scope, `ITL group ${i} did not appear with its text event`);
           }
+          if (!state.visibleText.includes('completion_tokens')) fail(scope, 'cumulative completion_tokens explanation missing');
+          if (!/no per-token arrival times|看不到各 token 的到达时刻|各 token 到达时刻未知/.test(state.visibleText)) fail(scope, 'per-token arrival observability boundary missing');
+          if (state.phase >= 1) {
+            const first = samples.find((m) => m.text.includes('180'));
+            if (!first || !/(?:1|one) event|同一事件/.test(first.text) || !first.text.includes('3')) fail(scope, '180 ms group does not keep three tokens on one event');
+            if (width >= 600 && !first?.text.includes('[20, 20, 20]')) fail(scope, '180 ms assigned sample list missing');
+            if (width < 600 && !first?.text.includes('60÷3=20×3')) fail(scope, 'phone 180 ms assigned derivation missing');
+          }
+          if (state.visibleText.includes('three 20 ms gaps') || state.visibleText.includes('A · ITL SAMPLES')) fail(scope, 'stale independent-arrival wording remains');
           for (const value of ['700(1)→1000(3)', '1180(1)→1260(3)', '1380(8)', '1580(1)→1660(2)', '1780(5)']) {
             if (!state.visibleText.includes(value)) fail(scope, `raw B–D event missing before its ITL result: ${value}`);
           }
@@ -267,6 +276,7 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
         if (!last.visibleText.includes(value)) fail(scope, `missing final ITL value ${value}`);
       }
       if (!last.visibleText.includes('stream: true') || !last.visibleText.includes('/generate')) fail(scope, 'streaming protocol or native path missing');
+      if (width >= 600 && !last.visibleText.includes('A · ASSIGNED ITL SAMPLES')) fail(scope, 'desktop assigned ITL sample-column label missing');
       if (!last.visibleText.includes('stream finished') && !last.visibleText.includes('流结束') && !last.visibleText.includes('=end') && !last.visibleText.includes('=结束')) fail(scope, '[DONE] plain-language meaning missing');
       const visibleSamples = last.mechanism.filter((m) => m.kind === 'data-itl-sample' && m.state === 'visible');
       if (visibleSamples.length !== 3) fail(scope, `expected 3 visible ITL event groups, got ${visibleSamples.length}`);
@@ -353,6 +363,18 @@ async function deepEntry(step, lang, width, height) {
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.captionOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow} caption=${record.captionOverflow}`);
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, `formula/table overflow count=${record.mathCount} display=${record.formulaOverflow} math=${record.mathOverflow} table=${record.tableOverflow}`);
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
+    if (step === 3) {
+      if (!record.text.includes('ASSIGNED ITL SAMPLES')) fail(scope, 'deep assigned-sample label missing');
+      if (lang === 'en') {
+        for (const value of ['one timestamp', 'independent per-token arrival times', 'not three observed token arrivals']) {
+          if (!record.text.includes(value)) fail(scope, `deep observability explanation missing ${value}`);
+        }
+      } else {
+        for (const value of ['一个到达时刻', '每个 token 各自的到达时刻', '不是三次分别测到的 token 到达']) {
+          if (!record.text.includes(value)) fail(scope, `中文 deep 观测边界缺失 ${value}`);
+        }
+      }
+    }
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
     writeFileSync(`${OUT_DIR}${scope}.png`, await page.screenshot());
     await page.press('Escape');

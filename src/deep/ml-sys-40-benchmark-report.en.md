@@ -95,20 +95,20 @@ All timestamps in this example are constructed. No server, progress bar or `/ser
 
 The 2.000-second window is fixed. The next step follows the native response events to build the gaps between output tokens.
 
-## Step 3 · Split native event gaps into ITL samples
+## Step 3 · Assign native event gaps as ITL samples
 
-> **In one line:** After the first text, native SGLang divides each gap with new tokens among those tokens, producing 20 ITL samples with a 45 ms mean.
+> **In one line:** After the first text, native SGLang divides each gap with new tokens among those tokens, producing 20 assigned ITL samples with a 45 ms mean.
 
 ### On the stage
 
-- Request A selects `stream: true` on SGLang's own `/generate` path, called native here. Text arrives in pieces rather than one whole response. `completion_tokens` is the server's cumulative output count, not the number carried by that one event.
+- Request A selects `stream: true` on SGLang's own `/generate` path, called native here. Each non-empty text event supplies cumulative text and cumulative `completion_tokens`, not a separate arrival record for every token. The client takes one timestamp for that event and cannot observe independent per-token arrival times inside it.
 - The empty event at 80 ms is skipped. The first text, `a1`, arrives at 120 ms and ends the TTFT wait: `120 − 20 = 100 ms`. It does not create an ITL sample.
-- On desktop, three blue event cards show later cumulative text at 180, 260 and 320 ms. On phone, compact rows show the same events. Both derive the new-token count and divide the gap since the previous text event.
-- Desktop's right card collects A's 7 ITL entries and prints their 200 ms sum: three 20 ms entries, two 40 ms entries and two 30 ms entries. Phone shows the same 7 entries in its compact rows; their 200 ms sum is **Derived · not drawn** there.
+- On desktop, three blue event cards show later cumulative text at 180, 260 and 320 ms. On phone, compact rows show the same events. At 180 ms, one event reveals tokens 2–4 together. Its `1→4` count and 60 ms gap produce three assigned 20 ms entries, not three observed token arrivals.
+- Desktop's right card is labelled `ASSIGNED ITL SAMPLES`; one event can add several samples. It collects A's 7 assigned entries and prints their 200 ms sum: three 20 ms entries, two 40 ms entries and two 30 ms entries. Phone shows the same 7 entries in its compact rows; their 200 ms sum is **Derived · not drawn** there.
 - `[DONE]` means the stream has finished. It arrives at 340 ms, 20 ms after the last text. It adds no ITL sample, but A's E2E latency is `340 − 20 = 320 ms`.
 - B–D's raw stream events stay visible before their results. Each timestamp has its cumulative `completion_tokens` in parentheses. B has `700(1)→1000(3)→1120[DONE]`; C has `1180(1)→1260(3)→1380(8)→1420[DONE]`; D has `1580(1)→1660(2)→1780(5)→1840[DONE]`.
 - Phases 5, 6 and 7 derive B, C and D in that order. B assigns two 150 ms samples; C assigns two 40 ms and five 24 ms samples; D assigns one 80 ms and three 40 ms samples.
-- Phase 8 runs `calculate_metrics` after 2,000 ms. The four lists contain 20 samples totaling 900 ms, so their mean is 45 ms.
+- Phase 8 runs `calculate_metrics` after 2,000 ms. The four lists contain 20 assigned samples totaling 900 ms, so their mean is 45 ms.
 
 ### Formula
 
@@ -131,7 +131,7 @@ $$\overline{I}=\frac{\sum_{r\in\{A,B,C,D\}}\sum_{x\in I_r}x}{\sum_{r\in\{A,B,C,D
 
 ### The numbers on the stage
 
-| Text event | Output count | New tokens | Gap | ITL entries added |
+| Text event | Output count | New tokens | Gap | Assigned ITL samples |
 |---|---:|---:|---:|---|
 | 180 ms, `a1…a4` | $1\to4$ | $3$ | $180-120=60$ ms | $[60/3,60/3,60/3]=[20,20,20]$ ms |
 | 260 ms, `a1…a6` | $4\to6$ | $2$ | $260-180=80$ ms | $[80/2,80/2]=[40,40]$ ms |
@@ -152,11 +152,11 @@ $$\overline{I}=\frac{\sum_{r\in\{A,B,C,D\}}\sum_{x\in I_r}x}{\sum_{r\in\{A,B,C,D
 
 ### Implementation boundary
 
-Pinned `serving.py:702-705` makes streaming a request option; this fixture selects `stream: true`. The event loop at `739-795` skips empty text, treats the first text as the TTFT endpoint and handles later text events. Lines `787-792` compute `num_new_tokens`, skip an event when that count is zero, divide `chunk_gap` by a positive count and append the adjusted value once per new token.
+Pinned `serving.py:702-705` makes streaming a request option; this fixture selects `stream: true`. The event loop at `739-795` skips empty text, treats the first text as the TTFT endpoint and handles later text events. Lines `775-778` take one client timestamp and read cumulative text and `completion_tokens` for that event. Lines `787-792` compute `num_new_tokens`, skip an event when that count is zero, divide `chunk_gap` by a positive count and append the adjusted value once per new token with `output.itl.extend([adjust_itl] * num_new_tokens)`. The client therefore assigns repeated samples from one event observation; it does not obtain independent token timestamps or prove that the server generated those tokens simultaneously.
 
 The `[DONE]` branch at `751-753` appends no sample. The final chunk still supplies `latency` at `751,799`, which is why the done event can change E2E without changing ITL. `calculate_metrics` concatenates successful responses' ITL lists at `1162-1189` and takes their mean at `1295`.
 
-All events and times are constructed. No server or tokenizer ran. The fixture has four successful responses and 20 ITL samples; it does not exercise an empty list or an all-failed run.
+All events and times are constructed. No server or tokenizer ran. The fixture has four successful responses and 20 assigned ITL samples; it does not exercise an empty list or an all-failed run.
 
 ### Next
 

@@ -67,24 +67,24 @@
       L(`A wrong ${BENCH_GATHER_ONLY_DURATION_S.toFixed(3)} s stop inflates all four rates.`, `错误地用 ${BENCH_GATHER_ONLY_DURATION_S.toFixed(3)} s 停表，四种速率都会变大。`),
     ],
   }, {
-    caption: 'Native SGLang splits each later event gap among new tokens. Follow A, then B, C and D.',
-    captionZh: '原生 SGLang 把后续事件间隔平分给新增 token。依次看 A、B、C、D。',
-    title: 'Split gaps that add tokens', titleZh: '平分新增 token 的事件间隔',
-    mobileTitle: 'Split gaps that add tokens', mobileTitleZh: '平分新增 token 的间隔',
-    subtitle: L('stream: true · completion_tokens = output so far', 'stream: true · completion_tokens = 已累计输出'),
+    caption: 'Native SGLang assigns each later event gap to its new tokens. Follow A, then B, C and D.',
+    captionZh: '原生 SGLang 把后续事件间隔分给新增 token。依次看 A、B、C、D。',
+    title: 'Assign gaps that add tokens', titleZh: '给新增 token 分配事件间隔',
+    mobileTitle: 'ASSIGNED ITL SAMPLES', mobileTitleZh: '分配出的 ITL 样本',
+    subtitle: L('stream: true · cumulative completion_tokens · no per-token arrival times', 'stream: true · completion_tokens = 已累计输出 · 看不到各 token 的到达时刻'),
     footnote: L('constructed native events · no server run', '构造的原生事件 · 未运行服务器'),
     note: L('', ''),
     desktopH: 600, phoneH: 310,
     actions: [
       L('Empty text is skipped; a1 ends the TTFT wait.', '空文本跳过；a1 结束 TTFT 等待。'),
-      L(`3 tokens share ${nativeA.itlGroups[0].gapMs} ms: three ${decimal(nativeA.itlGroups[0].samples[0])} ms gaps.`, `3 个 token 平分 ${nativeA.itlGroups[0].gapMs} ms，得到 3 段 ${decimal(nativeA.itlGroups[0].samples[0])} ms。`),
-      L(`2 tokens share ${nativeA.itlGroups[1].gapMs} ms: two ${decimal(nativeA.itlGroups[1].samples[0])} ms gaps.`, `2 个 token 平分 ${nativeA.itlGroups[1].gapMs} ms，得到 2 段 ${decimal(nativeA.itlGroups[1].samples[0])} ms。`),
-      L(`The last text adds two ${decimal(nativeA.itlGroups[2].samples[0])} ms gaps.`, `最后一段文本增加 2 段 ${decimal(nativeA.itlGroups[2].samples[0])} ms。`),
+      L(`${nativeA.itlGroups[0].atMs} ms: one event, 3 tokens · ${decimal(nativeA.itlGroups[0].samples[0])} ms assigned each.`, `${nativeA.itlGroups[0].atMs} ms：同一事件带来 3 个 token，各分得 ${decimal(nativeA.itlGroups[0].samples[0])} ms。`),
+      L(`${nativeA.itlGroups[1].atMs} ms: one event, 2 tokens · ${decimal(nativeA.itlGroups[1].samples[0])} ms assigned each.`, `${nativeA.itlGroups[1].atMs} ms：同一事件带来 2 个 token，各分得 ${decimal(nativeA.itlGroups[1].samples[0])} ms。`),
+      L(`${nativeA.itlGroups[2].atMs} ms: one event, 2 tokens · ${decimal(nativeA.itlGroups[2].samples[0])} ms assigned each.`, `${nativeA.itlGroups[2].atMs} ms：同一事件带来 2 个 token，各分得 ${decimal(nativeA.itlGroups[2].samples[0])} ms。`),
       L(`[DONE] adds no ITL; A's E2E is ${nativeA.latencyMs} ms.`, `[DONE] 不新增 ITL；A 的 E2E 是 ${nativeA.latencyMs} ms。`),
-      L(`B shares ${nativeB.itlGroups[0].gapMs} ms between two new tokens.`, `B 的两个新增 token 平分 ${nativeB.itlGroups[0].gapMs} ms。`),
-      L(`C splits ${nativeC.itlGroups[0].gapMs} ms two ways and ${nativeC.itlGroups[1].gapMs} ms five ways.`, `C：${nativeC.itlGroups[0].gapMs} ms 分 2 份，${nativeC.itlGroups[1].gapMs} ms 分 5 份。`),
-      L(`D keeps ${nativeD.itlGroups[0].gapMs} ms for one token and splits ${nativeD.itlGroups[1].gapMs} ms three ways.`, `D 的 1 个 token 占 ${nativeD.itlGroups[0].gapMs} ms，另外 3 个平分 ${nativeD.itlGroups[1].gapMs} ms。`),
-      L(`Pool all ${BENCH_ITL_SAMPLES.length} samples: ${BENCH_ITL_TOTAL_MS} ÷ ${BENCH_ITL_SAMPLES.length} = ${BENCH_MEAN_ITL_MS} ms.`, `汇总 ${BENCH_ITL_SAMPLES.length} 段：${BENCH_ITL_TOTAL_MS} ÷ ${BENCH_ITL_SAMPLES.length} = ${BENCH_MEAN_ITL_MS} ms。`),
+      L(`B assigns two ${decimal(nativeB.itlGroups[0].samples[0])} ms samples from one event.`, `B 从同一事件分得 2 段 ${decimal(nativeB.itlGroups[0].samples[0])} ms。`),
+      L(`C assigns two ${decimal(nativeC.itlGroups[0].samples[0])} ms and five ${decimal(nativeC.itlGroups[1].samples[0])} ms samples from two events.`, `C 从两个事件得到 2 个 ${decimal(nativeC.itlGroups[0].samples[0])} ms 和 5 个 ${decimal(nativeC.itlGroups[1].samples[0])} ms 样本。`),
+      L(`D assigns one ${decimal(nativeD.itlGroups[0].samples[0])} ms and three ${decimal(nativeD.itlGroups[1].samples[0])} ms samples from two events.`, `D 从两个事件得到 1 个 ${decimal(nativeD.itlGroups[0].samples[0])} ms 和 3 个 ${decimal(nativeD.itlGroups[1].samples[0])} ms 样本。`),
+      L(`Pool all ${BENCH_ITL_SAMPLES.length} assigned samples: ${BENCH_ITL_TOTAL_MS} ÷ ${BENCH_ITL_SAMPLES.length} = ${BENCH_MEAN_ITL_MS} ms.`, `汇总 ${BENCH_ITL_SAMPLES.length} 个分配样本：${BENCH_ITL_TOTAL_MS} ÷ ${BENCH_ITL_SAMPLES.length} = ${BENCH_MEAN_ITL_MS} ms。`),
     ],
   }, {
     caption: `Each response gets one TPOT from its done time. Their mean is ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms, not the ${BENCH_MEAN_ITL_MS} ms mean ITL.`,
@@ -176,7 +176,12 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={10} />{/if}
       <text x={phone ? 14 : 20} y="32" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
-      <text x={phone ? 14 : 20} y="56" class="label">{step === 1 && phone ? t('client wall clock · not server-only generation', cur.subtitle.zh) : t(cur.subtitle.en, cur.subtitle.zh)}</text>
+      {#if step === 2 && phone}
+        <text x="14" y="48" class="label">{t('stream: true · cumulative completion_tokens', 'stream: true · completion_tokens = 已累计输出')}</text>
+        <text x="14" y="66" class="label">{t('one event timestamp · no per-token arrival times', '同一事件 1 个时刻 · 各 token 到达时刻未知')}</text>
+      {:else}
+        <text x={phone ? 14 : 20} y="56" class="label">{step === 1 && phone ? t('client wall clock · not server-only generation', cur.subtitle.zh) : t(cur.subtitle.en, cur.subtitle.zh)}</text>
+      {/if}
       <text x={phone ? 14 : 20} y="82" class="action">{t(current.en, current.zh)}</text>
       {#if step === 0}
         {#if phone}
@@ -341,7 +346,7 @@
           <text x="24" y="106" class="small">A /generate · {nativeA.startMs}→{nativeA.events[0].atMs}:"" {t('skip', '跳过')}→{nativeA.firstTextMs}:{nativeA.events[1].text}(1) · TTFT {nativeA.ttftMs}</text>
           {#each nativeA.itlGroups as group, i}
             <g data-itl-sample={i} data-state={phase >= i + 1 ? 'visible' : 'waiting'}>
-              <text x="24" y={122 + i * 16} class={phase >= i + 1 ? 'total' : 'small'}>{group.atMs}:{group.text}({group.completionTokens}){#if phase >= i + 1} · {group.gapMs}÷{group.newTokens}={decimal(group.samples[0])}×{group.newTokens}{/if}</text>
+              <text x="24" y={122 + i * 16} class={phase >= i + 1 ? 'total' : 'small'}>{group.atMs}:{group.text}({group.completionTokens}) · {t('one event', '同一事件')}{#if phase >= i + 1} · {group.gapMs}÷{group.newTokens}={decimal(group.samples[0])}×{group.newTokens}{/if}</text>
             </g>
           {/each}
           <g data-response-record="native-done" data-state={phase >= 4 ? 'complete' : 'waiting'}>
@@ -375,7 +380,7 @@
               <rect x="40" y={242 + i * 62} width="390" height="54" rx="8" fill={phase >= i + 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke="var(--accent)" stroke-dasharray={phase >= i + 1 ? undefined : '4 3'} />
               {#if phase >= i + 1}
                 <text x="52" y={262 + i * 62} class="mono">{group.atMs} ms · {group.text} · {group.completionTokens - group.newTokens} → {group.completionTokens} tokens</text>
-                <text x="52" y={284 + i * 62} class="mono">{group.newTokens} new · {group.atMs}−{group.previousTextMs}={group.gapMs} ms · ÷{group.newTokens} = {decimal(group.samples[0])} each</text>
+                <text x="52" y={284 + i * 62} class="mono">{t(`1 event · ${group.newTokens} new · ${group.atMs}−${group.previousTextMs}=${group.gapMs} · ÷${group.newTokens}=${decimal(group.samples[0])} assigned`, `同一事件 · 新增 ${group.newTokens} · ${group.atMs}−${group.previousTextMs}=${group.gapMs} · ÷${group.newTokens}=${decimal(group.samples[0])}`)}</text>
               {:else}
                 <text x="52" y={274 + i * 62} class="small">{t('waiting for the next text event', '等待下一段文本事件')}</text>
               {/if}
@@ -388,12 +393,12 @@
           </g>
 
           <rect x="470" y="105" width="230" height="365" rx="12" fill="var(--panel)" stroke="var(--accent)" />
-          <text x="490" y="132" class="boxtitle">A · ITL SAMPLES</text>
-          <text x="490" y="154" class="small">{t('one entry per new token', '每个新增 token 一段')}</text>
+          <text x="490" y="132" class="boxtitle">A · ASSIGNED ITL SAMPLES</text>
+          <text x="490" y="154" class="small">{t('one event, several samples', '一个事件可带来多段样本')}</text>
           {#each nativeA.itlGroups as group, i}
             <g data-itl-sample={i} data-state={phase >= i + 1 ? 'visible' : 'waiting'}>
               {#if phase >= i + 1}
-                <text x="490" y={190 + i * 70} class="mono">{group.atMs} ms · {group.newTokens} {t('new', '新增')}</text>
+                <text x="490" y={190 + i * 70} class="mono">{group.atMs} ms · {t(`1 event · ${group.newTokens} new`, `同一事件 · 新增 ${group.newTokens}`)}</text>
                 <text x="490" y={216 + i * 70} class="total">[{sampleList(group.samples)}] ms</text>
               {/if}
             </g>
