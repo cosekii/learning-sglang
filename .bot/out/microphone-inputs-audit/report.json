@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4377/learning-sglang",
-  "checks": 3747,
+  "checks": 16971,
   "states": 180,
   "minFont": {
     "size": 10.194,
@@ -4250,7 +4250,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 190496
+      "bytes": 190494
     },
     {
       "name": "desktop-en-1440-direct-s2-p3.png",
@@ -4258,7 +4258,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 194706
+      "bytes": 194715
     },
     {
       "name": "desktop-en-1440-direct-s4-p0.png",
@@ -4266,7 +4266,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 186032
+      "bytes": 185970
     },
     {
       "name": "desktop-en-1440-direct-s4-p3.png",
@@ -4274,7 +4274,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 191770
+      "bytes": 191769
     },
     {
       "name": "desktop-en-1440-direct-s4-p4.png",
@@ -4282,7 +4282,7 @@
       "phase": 4,
       "phaseAfter": 4,
       "stepAfter": 3,
-      "bytes": 197395
+      "bytes": 197397
     },
     {
       "name": "desktop-en-1440-direct-s4-p7.png",
@@ -4298,7 +4298,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 192541
+      "bytes": 192511
     },
     {
       "name": "desktop-zh-1440-direct-s2-p3.png",
@@ -4306,7 +4306,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 197675
+      "bytes": 197663
     },
     {
       "name": "desktop-zh-1440-direct-s4-p0.png",
@@ -4314,7 +4314,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 196395
+      "bytes": 196447
     },
     {
       "name": "desktop-zh-1440-direct-s4-p3.png",
@@ -4322,7 +4322,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 205219
+      "bytes": 205222
     },
     {
       "name": "desktop-zh-1440-direct-s4-p4.png",
@@ -4330,7 +4330,7 @@
       "phase": 4,
       "phaseAfter": 4,
       "stepAfter": 3,
-      "bytes": 213355
+      "bytes": 213359
     },
     {
       "name": "desktop-zh-1440-direct-s4-p7.png",
@@ -4338,7 +4338,7 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 220734
+      "bytes": 220730
     },
     {
       "name": "phone-zh-390-direct-s2-p0.png",
@@ -4346,7 +4346,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 79229
+      "bytes": 79116
     },
     {
       "name": "phone-zh-390-direct-s2-p3.png",
@@ -4354,7 +4354,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 82527
+      "bytes": 82536
     },
     {
       "name": "phone-zh-390-direct-s4-p0.png",
@@ -4362,7 +4362,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 90122
+      "bytes": 90119
     },
     {
       "name": "phone-zh-390-direct-s4-p3.png",
@@ -4370,7 +4370,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 96167
+      "bytes": 96168
     },
     {
       "name": "phone-zh-390-direct-s4-p4.png",
@@ -4386,7 +4386,7 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 106181
+      "bytes": 106170
     },
     {
       "name": "phone-en-360-direct-s2-p0.png",
@@ -4394,7 +4394,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 77179
+      "bytes": 77172
     },
     {
       "name": "phone-en-360-direct-s2-p3.png",
@@ -4402,7 +4402,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 78936
+      "bytes": 78938
     },
     {
       "name": "phone-en-360-direct-s4-p0.png",
@@ -4418,7 +4418,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 87739
+      "bytes": 87725
     },
     {
       "name": "phone-en-360-direct-s4-p4.png",
@@ -4426,7 +4426,7 @@
       "phase": 4,
       "phaseAfter": 4,
       "stepAfter": 3,
-      "bytes": 89653
+      "bytes": 89646
     },
     {
       "name": "phone-en-360-direct-s4-p7.png",
@@ -4434,12 +4434,12 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 93941
+      "bytes": 93949
     }
   ],
   "summary": {
     "base": "http://127.0.0.1:4377/learning-sglang",
-    "checks": 3747,
+    "checks": 16971,
     "states": 180,
     "minFont": {
       "size": 10.194,

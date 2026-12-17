@@ -60,6 +60,7 @@ const EXTRACT = `(() => {
     attrs, fields, texts, rects,
     svg: r(svg),
     caption: cap ? r(cap) : null,
+    captionText: cap ? cap.textContent.replace(/\\s+/g, ' ').trim() : '',
     captionClipped: !!(cap && capSpan && capSpan.getBoundingClientRect().height > cap.getBoundingClientRect().height + 1),
     controls: document.querySelector('.controls') ? r(document.querySelector('.controls')) : null,
     pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -78,6 +79,16 @@ const A_OUTCOME = ['recording', 'rebuild1', 'rebuild2', 'end'];
 const B_DEVICE = ['usb-gone', 'next', 'default', 'end'];
 const B_TRY = ['next', 'next', 'default', 'none'];
 const B_RESULT = ['restart', 'no-start', 'no-start', 'deviceLost'];
+const CAPTIONS = {
+  2: {
+    en: 'While recording, the input is open and the microphone light is on. A stop closes the input but keeps its engine ready; the next recording reuses it.',
+    zh: '录音时输入开着，麦克风灯亮着。停下只关输入，引擎留着准备，下次录音直接复用它。',
+  },
+  4: {
+    en: 'If input goes silent, a watchdog rebuilds it; the third silence ends the recording. A lost device tries the next input, then the default, else ends.',
+    zh: '输入没声音时看门狗重建；第三次没声音就结束录音。设备消失就试下一个输入，再试默认，都不行就结束。',
+  },
+};
 
 const expectedState = (step, phase) => {
   if (step === 2) {
@@ -95,6 +106,7 @@ const expectedState = (step, phase) => {
 
 const verify = (rec, data) => {
   const issues = [];
+  const ok = (cond, msg) => { report.checks++; if (!cond) issues.push(msg); };
   const step = rec.step;
   const phase = data.phase;
   const lang = rec.lang;
@@ -104,52 +116,53 @@ const verify = (rec, data) => {
   const hasLine = (s) => data.texts.some((x) => x.t === s);
   const tol = 1.2;
 
-  if (data.step !== step - 1) issues.push(`wrong animation step ${data.step}, wanted ${step - 1}`);
-  if (data.phase !== phase) issues.push(`phase changed during read: ${data.phase} vs ${phase}`);
-  if (data.finalPhase !== PHASES[step] - 1) issues.push(`final phase ${data.finalPhase}, want ${PHASES[step] - 1}`);
-  if (data.counter && !data.counter.startsWith(String(step).padStart(2, '0'))) issues.push(`counter ${data.counter}`);
+  ok(data.step === step - 1, `wrong animation step ${data.step}, wanted ${step - 1}`);
+  ok(data.phase === phase, `phase changed during read: ${data.phase} vs ${phase}`);
+  ok(data.finalPhase === PHASES[step] - 1, `final phase ${data.finalPhase}, want ${PHASES[step] - 1}`);
+  ok(!data.counter || data.counter.startsWith(String(step).padStart(2, '0')), `counter ${data.counter}`);
+  ok(data.captionText === CAPTIONS[step][lang], `caption text ${JSON.stringify(data.captionText)} != ${JSON.stringify(CAPTIONS[step][lang])}`);
 
   for (const t of data.texts) {
-    if (t.x < -tol || t.y < -tol || t.x + t.w > W + tol || t.y + t.h > H + tol) {
-      issues.push(`svg text out of viewBox: ${JSON.stringify({ t: t.t.slice(0, 70), box: [t.x, t.y, t.w, t.h], vb: [W, H] })}`);
-    }
+    ok(!(t.x < -tol || t.y < -tol || t.x + t.w > W + tol || t.y + t.h > H + tol),
+      `svg text out of viewBox: ${JSON.stringify({ t: t.t.slice(0, 70), box: [t.x, t.y, t.w, t.h], vb: [W, H] })}`);
     if (!report.minFont || t.size < report.minFont.size) report.minFont = { size: t.size, text: t.t.slice(0, 50), step, lang, view: rec.view, width: rec.width, phase };
-    if (t.size + 0.05 < 10) issues.push(`svg font below 10 CSS px: ${JSON.stringify({ size: t.size, t: t.t.slice(0, 50) })}`);
+    ok(t.size + 0.05 >= 10, `svg font below 10 CSS px: ${JSON.stringify({ size: t.size, t: t.t.slice(0, 50) })}`);
   }
+  const overlaps = [];
   for (let i = 0; i < data.texts.length; i++) {
     for (let j = i + 1; j < data.texts.length; j++) {
       const a = data.texts[i], b = data.texts[j];
       const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
       const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-      if (ox > 1 && oy > 1) issues.push(`text overlap: ${JSON.stringify([a.t.slice(0, 40), b.t.slice(0, 40), +ox.toFixed(1), +oy.toFixed(1)])}`);
+      if (ox > 1 && oy > 1) overlaps.push(JSON.stringify([a.t.slice(0, 40), b.t.slice(0, 40), +ox.toFixed(1), +oy.toFixed(1)]));
     }
   }
+  ok(overlaps.length === 0, `text overlap: ${overlaps.join(' | ')}`);
   // own-container containment for cards and trail boxes
   for (const rect of data.rects) {
     if (!rect.card && !rect.box) continue;
     for (const t of data.texts) {
       const cx = t.x + t.w / 2, cy = t.y + t.h / 2;
       if (cx > rect.x && cx < rect.x + rect.w && cy > rect.y && cy < rect.y + rect.h) {
-        if (t.x < rect.x - tol || t.x + t.w > rect.x + rect.w + tol || t.y < rect.y - tol || t.y + t.h > rect.y + rect.h + tol) {
-          issues.push(`${rect.box ? 'box' : 'card'} text overflow: ${JSON.stringify({ rect: rect.box || rect.card, t: t.t.slice(0, 60), textBox: [t.x, t.y, t.w, t.h], rectBox: [rect.x, rect.y, rect.w, rect.h] })}`);
-        }
+        ok(!(t.x < rect.x - tol || t.x + t.w > rect.x + rect.w + tol || t.y < rect.y - tol || t.y + t.h > rect.y + rect.h + tol),
+          `${rect.box ? 'box' : 'card'} text overflow: ${JSON.stringify({ rect: rect.box || rect.card, t: t.t.slice(0, 60), textBox: [t.x, t.y, t.w, t.h], rectBox: [rect.x, rect.y, rect.w, rect.h] })}`);
       }
     }
   }
-  if (data.captionClipped) issues.push('caption clipped');
-  if (data.pageOverflow > 1) issues.push(`page overflows sideways by ${data.pageOverflow}`);
+  ok(!data.captionClipped, 'caption clipped');
+  ok(data.pageOverflow <= 1, `page overflows sideways by ${data.pageOverflow}`);
   if (rec.view !== 'desktop') {
     if (data.controls) {
       report.maxPhoneControlsBottom = Math.max(report.maxPhoneControlsBottom, data.controls.bottom);
-      if (data.controls.bottom > 844) issues.push(`phone controls bottom ${data.controls.bottom} > 844`);
+      ok(data.controls.bottom <= 844, `phone controls bottom ${data.controls.bottom} > 844`);
     }
-    if (data.caption && data.caption.top < data.svg.bottom - 2) issues.push(`caption top ${data.caption.top} above svg bottom ${data.svg.bottom}`);
+    if (data.caption) ok(data.caption.top >= data.svg.bottom - 2, `caption top ${data.caption.top} above svg bottom ${data.svg.bottom}`);
   }
 
   const want = expectedState(step, phase);
   if (step === 2) {
-    if (data.attrs['data-engine'] !== want.engine) issues.push(`engine ${data.attrs['data-engine']} != ${want.engine}`);
-    if (data.attrs['data-mic-light'] !== want.micLight) issues.push(`mic light ${data.attrs['data-mic-light']} != ${want.micLight}`);
+    ok(data.attrs['data-engine'] === want.engine, `engine ${data.attrs['data-engine']} != ${want.engine}`);
+    ok(data.attrs['data-mic-light'] === want.micLight, `mic light ${data.attrs['data-mic-light']} != ${want.micLight}`);
     if (phase === 0) {
       const on = lang === 'zh'
         ? ['录音中', '引擎在录音', '输入开着 · 麦克风灯亮']
@@ -157,8 +170,8 @@ const verify = (rec, data) => {
       const off = lang === 'zh'
         ? ['停下以后', '引擎停住并保持准备', '输入关闭 · 麦克风灯灭']
         : ['AFTER A STOP', 'engine stopped and prepared', 'input closed · mic light off'];
-      for (const s of on) if (!hasLine(s)) issues.push(`phase 0 missing recording text: ${s}`);
-      for (const s of off) if (hasLine(s)) issues.push(`phase 0 still shows stopped text: ${s}`);
+      for (const s of on) ok(hasLine(s), `phase 0 missing recording text: ${s}`);
+      for (const s of off) ok(!hasLine(s), `phase 0 still shows stopped text: ${s}`);
     } else {
       const off = lang === 'zh'
         ? ['停下以后', '引擎停住并保持准备', '输入关闭 · 麦克风灯灭']
@@ -166,59 +179,72 @@ const verify = (rec, data) => {
       const on = lang === 'zh'
         ? ['录音中', '引擎在录音', '输入开着 · 麦克风灯亮']
         : ['RECORDING', 'engine is recording', 'input open · mic light on'];
-      for (const s of off) if (!hasLine(s)) issues.push(`phase ${phase} missing stopped text: ${s}`);
-      for (const s of on) if (hasLine(s)) issues.push(`phase ${phase} still shows recording text: ${s}`);
+      for (const s of off) ok(hasLine(s), `phase ${phase} missing stopped text: ${s}`);
+      for (const s of on) ok(!hasLine(s), `phase ${phase} still shows recording text: ${s}`);
     }
-    if (phase >= 1 && !has('280 ms')) issues.push(`phase ${phase} missing 280 ms`);
-    if (phase >= 3 && !has('370–450 ms')) issues.push(`phase ${phase} missing 370–450 ms`);
-    if (!(has('configuration change') || has('config change') || has('配置一变就丢掉'))) issues.push('missing configuration change note');
+    if (phase >= 1) ok(has('280 ms'), `phase ${phase} missing 280 ms`);
+    if (phase >= 3) ok(has('370–450 ms'), `phase ${phase} missing 370–450 ms`);
+    ok(has('configuration change') || has('config change') || has('配置一变就丢掉'), 'missing configuration change note');
     if (lang === 'zh') {
-      if (!/录音/.test(data.aria) || !/输入开着/.test(data.aria) || !/输入关闭/.test(data.aria)) issues.push('step 2 aria missing recording/after-stop states');
-    } else if (!/input is open/.test(data.aria) || !/input is closed/.test(data.aria) || (/while a recording runs/i.test(data.aria) === false)) issues.push('step 2 aria missing recording/after-stop states');
+      ok(/录音/.test(data.aria), 'step 2 aria missing recording state');
+      ok(/输入开着/.test(data.aria), 'step 2 aria missing input open');
+      ok(/输入关闭/.test(data.aria), 'step 2 aria missing input closed');
+    } else {
+      ok(/input is open/.test(data.aria), 'step 2 aria missing input open');
+      ok(/input is closed/.test(data.aria), 'step 2 aria missing input closed');
+      ok(/while a recording runs/i.test(data.aria), 'step 2 aria missing recording state');
+    }
   } else {
-    if (data.attrs['data-silent'] !== want.silent) issues.push(`data-silent ${data.attrs['data-silent']} != ${want.silent}`);
-    if (data.attrs['data-lost-stage'] !== want.lostStage) issues.push(`data-lost-stage ${data.attrs['data-lost-stage']} != ${want.lostStage}`);
-    if (data.attrs['data-lost'] !== want.lost) issues.push(`data-lost ${data.attrs['data-lost']} != ${want.lost}`);
-    if (!data.fields['data-a-silent'] || data.fields['data-a-silent'].key !== want.silent) issues.push(`a-silent field ${JSON.stringify(data.fields['data-a-silent'])} != ${want.silent}`);
-    if (!data.fields['data-a-input'] || data.fields['data-a-input'].key !== want.aInput) issues.push(`a-input field ${JSON.stringify(data.fields['data-a-input'])} != ${want.aInput}`);
-    if (!data.fields['data-a-outcome'] || data.fields['data-a-outcome'].key !== want.aOutcome) issues.push(`a-outcome field ${JSON.stringify(data.fields['data-a-outcome'])} != ${want.aOutcome}`);
+    ok(data.attrs['data-silent'] === want.silent, `data-silent ${data.attrs['data-silent']} != ${want.silent}`);
+    ok(data.attrs['data-lost-stage'] === want.lostStage, `data-lost-stage ${data.attrs['data-lost-stage']} != ${want.lostStage}`);
+    ok(data.attrs['data-lost'] === want.lost, `data-lost ${data.attrs['data-lost']} != ${want.lost}`);
+    ok(data.fields['data-a-silent'] && data.fields['data-a-silent'].key === want.silent, `a-silent field ${JSON.stringify(data.fields['data-a-silent'])} != ${want.silent}`);
+    ok(data.fields['data-a-input'] && data.fields['data-a-input'].key === want.aInput, `a-input field ${JSON.stringify(data.fields['data-a-input'])} != ${want.aInput}`);
+    ok(data.fields['data-a-outcome'] && data.fields['data-a-outcome'].key === want.aOutcome, `a-outcome field ${JSON.stringify(data.fields['data-a-outcome'])} != ${want.aOutcome}`);
     const aBoxes = data.rects.filter((r) => r.box && r.box.startsWith('a-'));
     const aWant = Math.min(phase, 3) + 1;
-    if (aBoxes.length !== aWant) issues.push(`A boxes ${aBoxes.length} != ${aWant}`);
+    ok(aBoxes.length === aWant, `A boxes ${aBoxes.length} != ${aWant}`);
     const aActiveWant = phase <= 3 ? `a-${phase}` : null;
     if (aActiveWant) {
       const active = aBoxes.filter((r) => r.active === 'yes');
-      if (active.length !== 1 || active[0].box !== aActiveWant) issues.push(`A active ${JSON.stringify(active.map((r) => r.box))} != ${aActiveWant}`);
-    } else if (aBoxes.some((r) => r.active === 'yes')) issues.push('A still highlights a box during Run B');
+      ok(active.length === 1 && active[0].box === aActiveWant, `A active ${JSON.stringify(active.map((r) => r.box))} != ${aActiveWant}`);
+    } else {
+      ok(!aBoxes.some((r) => r.active === 'yes'), 'A still highlights a box during Run B');
+    }
     if (phase <= 3) {
-      if (data.fields['data-b-device'] || data.fields['data-b-try'] || data.fields['data-b-result']) issues.push('Run B fields visible before Run B starts');
-      if (data.rects.some((r) => r.box && r.box.startsWith('b-'))) issues.push('Run B box visible before Run B starts');
-      if (!(has('a separate recording starts next') || has('下一场演另一段录音'))) issues.push('Run B placeholder missing');
+      ok(!(data.fields['data-b-device'] || data.fields['data-b-try'] || data.fields['data-b-result']), 'Run B fields visible before Run B starts');
+      ok(!data.rects.some((r) => r.box && r.box.startsWith('b-')), 'Run B box visible before Run B starts');
+      ok(has('a separate recording starts next') || has('下一场演另一段录音'), 'Run B placeholder missing');
     } else {
       const bIndex = want.bIndex;
-      if (!data.fields['data-b-device'] || data.fields['data-b-device'].key !== B_DEVICE[bIndex]) issues.push(`b-device ${JSON.stringify(data.fields['data-b-device'])} != ${B_DEVICE[bIndex]}`);
-      if (!data.fields['data-b-try'] || data.fields['data-b-try'].key !== B_TRY[bIndex]) issues.push(`b-try ${JSON.stringify(data.fields['data-b-try'])} != ${B_TRY[bIndex]}`);
-      if (!data.fields['data-b-result'] || data.fields['data-b-result'].key !== B_RESULT[bIndex]) issues.push(`b-result ${JSON.stringify(data.fields['data-b-result'])} != ${B_RESULT[bIndex]}`);
+      ok(data.fields['data-b-device'] && data.fields['data-b-device'].key === B_DEVICE[bIndex], `b-device ${JSON.stringify(data.fields['data-b-device'])} != ${B_DEVICE[bIndex]}`);
+      ok(data.fields['data-b-try'] && data.fields['data-b-try'].key === B_TRY[bIndex], `b-try ${JSON.stringify(data.fields['data-b-try'])} != ${B_TRY[bIndex]}`);
+      ok(data.fields['data-b-result'] && data.fields['data-b-result'].key === B_RESULT[bIndex], `b-result ${JSON.stringify(data.fields['data-b-result'])} != ${B_RESULT[bIndex]}`);
       const bBoxes = data.rects.filter((r) => r.box && r.box.startsWith('b-'));
-      if (bBoxes.length !== bIndex + 1) issues.push(`B boxes ${bBoxes.length} != ${bIndex + 1}`);
+      ok(bBoxes.length === bIndex + 1, `B boxes ${bBoxes.length} != ${bIndex + 1}`);
       const bActive = bBoxes.filter((r) => r.active === 'yes');
-      if (bActive.length !== 1 || bActive[0].box !== `b-${bIndex}`) issues.push(`B active ${JSON.stringify(bActive.map((r) => r.box))} != b-${bIndex}`);
+      ok(bActive.length === 1 && bActive[0].box === `b-${bIndex}`, `B active ${JSON.stringify(bActive.map((r) => r.box))} != b-${bIndex}`);
     }
-    if (phase >= 3 && !(has('device_unavailable') && has('noCallback'))) issues.push('missing ending reasons after silent 3');
-    if (phase < 3 && !(has('silentEngines = 0') || has('silentEngines = 0'))) issues.push('missing reset rule before end');
+    if (phase >= 3) {
+      ok(has('device_unavailable'), 'missing device_unavailable after silent 3');
+      ok(has('noCallback'), 'missing noCallback after silent 3');
+    }
+    if (phase < 3) ok(has('silentEngines = 0'), 'missing reset rule before end');
     if (phase === 7) {
       const chainA = ['0 · USB', '1 · USB', '2 · default', '3 · —'];
       const chainB = ['USB', 'went away', 'next', 'AirPods ✗', 'default', '✗ no start', 'deviceLost'];
       const zh = lang === 'zh';
       const aNeed = zh ? ['0 · USB', '1 · USB', '2 · 默认', '3 · —'] : chainA;
       const bNeed = zh ? ['USB', '被拔掉', '下一个', 'AirPods 失败', '默认', '没起来', 'deviceLost'] : chainB;
-      for (const s of aNeed) if (!has(s)) issues.push(`final missing A chain text: ${s}`);
-      for (const s of bNeed) if (!has(s)) issues.push(`final missing B chain text: ${s}`);
-      if (!has('deviceLost')) issues.push('final missing deviceLost');
+      for (const s of aNeed) ok(has(s), `final missing A chain text: ${s}`);
+      for (const s of bNeed) ok(has(s), `final missing B chain text: ${s}`);
+      ok(has('deviceLost'), 'final missing deviceLost');
     }
-    if (!/silentEngines/.test(data.aria) || !/deviceLost/.test(data.aria) || !/Run A|A 段/.test(data.aria) || !/Run B|B 段/.test(data.aria)) issues.push('step 4 aria missing Run A/B or chain names');
+    ok(/silentEngines/.test(data.aria), 'step 4 aria missing silentEngines');
+    ok(/deviceLost/.test(data.aria), 'step 4 aria missing deviceLost');
+    ok(/Run A|A 段/.test(data.aria), 'step 4 aria missing Run A');
+    ok(/Run B|B 段/.test(data.aria), 'step 4 aria missing Run B');
   }
-  report.checks += 20;
   return issues;
 };
 
@@ -298,7 +324,7 @@ const capturePhases = async (page, rec, shots = []) => {
 
 // Negative controls: mutate a valid snapshot and require verify() to catch it.
 const validStep2p0 = {
-  step: 1, phase: 0, finalPhase: 3, counter: '02 / 04', aria: 'While a recording runs, the engine is recording and the input is open with the microphone light on. When it stops, the engine is left stopped and prepared and the input is closed so the microphone light is off.', vb: { w: 720, h: 330 },
+  step: 1, phase: 0, finalPhase: 3, counter: '02 / 04', aria: 'While a recording runs, the engine is recording and the input is open with the microphone light on. When it stops, the engine is left stopped and prepared and the input is closed so the microphone light is off.', captionText: CAPTIONS[2].en, vb: { w: 720, h: 330 },
   attrs: { 'data-engine': 'new', 'data-mic-light': 'on' }, fields: {}, texts: [
     { t: 'RECORDING', x: 48, y: 92, w: 70, h: 12, size: 12 }, { t: 'engine is recording', x: 48, y: 120, w: 110, h: 12, size: 11 },
     { t: 'input open · mic light on', x: 48, y: 142, w: 140, h: 12, size: 11 }, { t: 'configuration change drops it', x: 382, y: 142, w: 150, h: 12, size: 11 },
@@ -306,7 +332,7 @@ const validStep2p0 = {
   svg: { top: 0, bottom: 330, left: 0, right: 720 }, caption: { top: 340 }, controls: null, pageOverflow: 0,
 };
 const validStep4p7 = {
-  step: 3, phase: 7, finalPhase: 7, counter: '04 / 04', aria: 'Run A is one recording... silentEngines ... Run B is a separate recording ... deviceLost ...', vb: { w: 720, h: 540 },
+  step: 3, phase: 7, finalPhase: 7, counter: '04 / 04', aria: 'Run A is one recording... silentEngines ... Run B is a separate recording ... deviceLost ...', captionText: CAPTIONS[4].en, vb: { w: 720, h: 540 },
   attrs: { 'data-silent': '3', 'data-lost': 'yes', 'data-lost-stage': '3' },
   fields: {
     'data-a-silent': { key: '3', text: '3' }, 'data-a-input': { key: 'end', text: '—' }, 'data-a-outcome': { key: 'end', text: 'end' },

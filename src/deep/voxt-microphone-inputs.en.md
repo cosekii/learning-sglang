@@ -90,7 +90,7 @@ What if the input stops giving audio, or the device disappears?
 - Run A is one recording on the USB microphone. Its record shows `silentEngines`, `input`, and `outcome`: `0 · USB · recording` → `1 · USB · rebuild #1` → `2 · default · rebuild #2` → `3 · — · end`.
 - After 1.2 s with no audio the watchdog steps `silentEngines` up by one. At 1 it rebuilds on USB; at 2 it uses the default input; at 3 it ends the job. Audio arriving resets the count to 0.
 - The ending depends on whether audio ever came: `device_unavailable` if none did, otherwise the recording so far with reason `noCallback`.
-- Run B is a separate recording on the USB microphone (it had already delivered audio). When USB goes away its device record walks `USB gone → next in list (AirPods, did not start) → default (did not start) → end: deviceLost`.
+- Run B is a separate recording on the USB microphone. When USB goes away its device record walks `USB gone → next in list (AirPods, did not start) → default (did not start) → end: deviceLost`.
 - Two rules: a recording on the default follows a new default; a recording on a chosen input stays there while it is connected.
 
 ### The numbers on the stage
