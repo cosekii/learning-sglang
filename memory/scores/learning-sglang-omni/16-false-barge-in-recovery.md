@@ -1,5 +1,17 @@
 # 第 16 章评分卡 · Recover a false barge-in
 
+## 2026-12-17 作者 scoped 复审 · Omni-185 Step 1 与 Step 1→2 接缝
+
+**general reviewer 跟进终审 scoped GO，must-fix 0；Omni-185 留给协调固定复审。** Step 1 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 小学生复述：咳嗽让回答 A 停下。咳嗽没有识别出话，所以没有新回答，A 剩下的两段声音也没有播出。
+
+- 开场先写「回答 A 播放时咳嗽」和 A1/A2/A3 的位置。桌面先显示角色的白话工作，事件到达时才出现 VAD、ASR、Dialog、LLM/TTS 等缩写；手机也保留这些紧凑定义。ASR 明确是 `segment → final text`，Dialog 是 reply owner，fence 是交付前丢弃输出。
+- 初审指出具体咳嗽晚于抽象角色、ASR 文字模糊 partial/final、手机与 reduced-motion 终态漏定义；逐项修正后复审通过。手机保留 final=完成文字、Dialog 管 A、LLM 写文字、TTS 生成声音、未交付的 A3 被丢弃、无 prompt 或新工作。
+- build **139 页**；transcript **5 steps、0 flags**；Step 1 英中三宽 mobile、readability、deep-check、`WAIT=23000` zh-check 与 `git diff --check` 全过。截图在 `.bot/out/omni185-step1-final/`；当前模型和 reviewer 均不能读取 PNG，未声称视觉通过。真实儿童冷读、真实 session／ASR／模型／GPU、辅助技术和全站回归未运行。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 1 | 12 | 咳嗽让回答 A 停下；没有识别出话，所以两段声音没播，也没有新回答。 | 24 | 0 / 0 | GO · Omni-185 作者材料 |
+
 ## 2026-12-17 协调固定复审 `93121db174` · Omni-184 Step 5
 
 **Step 5 与 Step 4→5→Ch.17 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-184 的已审 ASR 失败清理范围关闭。** 不扩其他步、后续提交或全章，Omni-195～197 保持开放。
