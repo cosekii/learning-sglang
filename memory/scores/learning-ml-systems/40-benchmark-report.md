@@ -1,5 +1,21 @@
 # 第 40 章评分卡 · 作者材料
 
+## 2026-12-17 · ML-237 Step 5：可独立阅读的构造报告
+
+**scoped 范围为 Ch.40 Step 5 与 Step 4→5 接缝，不扩成其他步或全章 verdict。ML-237 的 Steps 1／5 作者范围均已覆盖，finding 保持开放，等待协调复审；本章继续 `ready:false`。**
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 5 | 12 | 四个回答在 2 秒内完成，所以每秒完成 2 个；token 数也除以同一个 2 秒，构造值不代表真实模型速度。 | 24 | 0 / 0 |
+
+- **finding 修复**：末相汇总 `2.000 s、4/4、64、24、88、45 ms ITL、85.18 ms TPOT` 和 `2／32／12／44` 四种速率。输出吞吐解释为生成速度，总吞吐是输入加输出的报告口径；末卡明确写构造值不代表模型性能，并保留 `calculate_metrics` 与 Ch. 14 Step 7 的记录格式接缝。
+- **手机与 reduced-motion**：桌面保留四个输入和计算卡，手机末相用一张报告保留全部分子、分母、速率、两种延迟均值与边界。普通动画依次算四种速率，reduced-motion 直接保留完整报告。
+- **检查器修复**：`scripts/ml40-audit.mjs` 的浏览器表达式原来把 `/s+/` 当空白匹配，删掉机制文字中的小写 `s`；改为 `/\s+/` 后，`requests/s`、`calculate_metrics` 和 `constructed values` 均完整保留。
+- **独立 reviewer**：初审确认组件、双语 deep、MDX 与接缝内容通过，但生成 transcript 仍是旧 Step 5，给出 artifact NO-GO。重生成并缩短英文 caption 后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0、artifact 洞 0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml40-audit/ml40-audit-all-s5.json` 为 **12 entries／62 stage states、8 deep states、`failures=[]`**，覆盖英中桌面、中文 360／390／430 px、direct／previous／reduced 和双语抽屉。桌面与手机终相都保留完整因果链。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `cb1258f584199ce1734f9a7fb17adc374de970949c8da4bcb8613250f535036d`、5 steps、0 flags；Step 5 readability **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；Step 5 英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。临时 ready 与 transcript 索引已恢复。
+- **来源与边界**：读取 zero-to-sglang Part I Chapter 5 中英文 §§3–5 和既有 pinned `serving.py` 路径。两种延迟均值来自 Steps 3／4，四种速率来自同一 2.000 s 窗口，未运行服务器、tokenizer 或性能测量。代表图 `.bot/out/ml40-audit/s5-zh-390-direct-p5.png`；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、辅助技术和全站回归未运行。
+
 ## 2026-12-17 · ML-237 Step 1：同一批响应与三个报告口径选择
 
 **scoped 范围为 Ch.40 Step 1 与 Step 1→2 接缝，不扩成其他步或全章 verdict。ML-237 的 Step 1 作者范围已覆盖，finding 保持开放，等待 Step 5 与协调复审；本章继续 `ready:false`。**

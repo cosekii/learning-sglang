@@ -121,13 +121,13 @@
       L(`One scale: ${BENCH_MEAN_ITL_MS} / ${BENCH_POOLED_GAP_TPOT_MS} / ${BENCH_MEAN_NO_DONE_TPOT_MS.toFixed(2)} / ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms.`, `同一尺：${BENCH_MEAN_ITL_MS}／${BENCH_POOLED_GAP_TPOT_MS}／${BENCH_MEAN_NO_DONE_TPOT_MS.toFixed(2)}／${BENCH_MEAN_TPOT_MS.toFixed(2)} ms。`),
     ],
   }, {
-    caption: `Divide ${BENCH_RESPONSE_RECORDS.length}, ${BENCH_Y_INPUT_TOTAL}, ${BENCH_REPORTED_OUTPUT_TOTAL} and ${BENCH_RETURNED_TOKEN_TOTAL} by the same ${BENCH_REPORT_DURATION_S.toFixed(3)} s. The rates are ${BENCH_REQUEST_THROUGHPUT} requests/s, ${BENCH_INPUT_THROUGHPUT} input, ${BENCH_OUTPUT_THROUGHPUT} output and ${BENCH_TOTAL_THROUGHPUT} total tokens/s.`,
-    captionZh: `把 ${BENCH_RESPONSE_RECORDS.length}、${BENCH_Y_INPUT_TOTAL}、${BENCH_REPORTED_OUTPUT_TOTAL}、${BENCH_RETURNED_TOKEN_TOTAL} 都除以同一个 ${BENCH_REPORT_DURATION_S.toFixed(3)} s。结果是 ${BENCH_REQUEST_THROUGHPUT} requests/s、${BENCH_INPUT_THROUGHPUT} 输入 token/s、${BENCH_OUTPUT_THROUGHPUT} 输出 token/s 和 ${BENCH_TOTAL_THROUGHPUT} 总 token/s。`,
-    title: 'Four rates, one time window', titleZh: '四种速率，共用一段时间',
-    mobileTitle: 'Four rates, one window', mobileTitleZh: '四种速率，同一窗口',
-    subtitle: L(`throughput = completed work ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} s`, `throughput = 完成的工作量 ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} s`),
+    caption: `Report shows ${BENCH_REPORT_DURATION_S.toFixed(3)} s, ${BENCH_MEAN_ITL_MS} ms ITL, ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms TPOT and four rates. Constructed values describe this fixture, not model performance.`,
+    captionZh: `报告保留 ${BENCH_REPORT_DURATION_S.toFixed(3)} s、${BENCH_MEAN_ITL_MS} ms ITL、${BENCH_MEAN_TPOT_MS.toFixed(2)} ms TPOT 和四种速率。构造值只描述本例，不代表模型性能。`,
+    title: 'One standalone benchmark report', titleZh: '一份可独立阅读的 benchmark 报告',
+    mobileTitle: 'One constructed report', mobileTitleZh: '一份构造报告',
+    subtitle: L('one window · two latency means · four rates', '同一窗口 · 两种延迟均值 · 四种速率'),
     footnote: L('constructed counts · no real run', '构造计数 · 未实际运行'),
-    note: L('Total throughput counts input + output tokens, not output alone.', '总吞吐计数输入加输出 token，不只数输出。'),
+    note: L('', ''),
     desktopH: 600, phoneH: 340,
     actions: [
       L(`4 requests · ${BENCH_Y_INPUT_TOTAL} input + ${BENCH_REPORTED_OUTPUT_TOTAL} output tokens`, `4 个请求 · ${BENCH_Y_INPUT_TOTAL} 输入 + ${BENCH_REPORTED_OUTPUT_TOTAL} 输出 token`),
@@ -135,7 +135,7 @@
       L(`Input: ${BENCH_Y_INPUT_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_INPUT_THROUGHPUT} tokens/s.`, `输入：${BENCH_Y_INPUT_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_INPUT_THROUGHPUT} token/s。`),
       L(`Output: ${BENCH_REPORTED_OUTPUT_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_OUTPUT_THROUGHPUT} tokens/s.`, `输出：${BENCH_REPORTED_OUTPUT_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_OUTPUT_THROUGHPUT} token/s。`),
       L(`Total: ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} = ${BENCH_RETURNED_TOKEN_TOTAL}; ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_TOTAL_THROUGHPUT} tokens/s.`, `总数：${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} = ${BENCH_RETURNED_TOKEN_TOTAL}；÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_TOTAL_THROUGHPUT} token/s。`),
-      L(`Keep these rates with Ch. 14 Step 7's record schema.`, `按第 14 章第 7 步的记录格式保存这四种速率。`),
+      L(`Summary: ${BENCH_MEAN_ITL_MS} ms ITL · ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms TPOT · four rates`, `汇总：${BENCH_MEAN_ITL_MS} ms ITL · ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms TPOT · 四种速率`),
     ],
   }];
 
@@ -528,26 +528,45 @@
         {/if}
       {:else if step === 4}
         {#if phone}
-          <rect x="12" y="90" width="276" height="44" rx="7" fill="var(--panel)" stroke="var(--line)" />
-          <text x="24" y="105" class="boxtitle">{BENCH_REPORT_DURATION_S.toFixed(3)} s · {t('divide by this window', '同除以这段窗口')}</text>
-          <text x="24" y="125" class="small">4 / 4 {t('successful', '成功')} · W {t('excluded', '排除')}</text>
-          <g data-throughput-account data-state="ready">
-            <rect x="12" y="140" width="276" height="44" rx="7" fill="var(--panel)" stroke="var(--line)" />
-            <text x="24" y="154" class="mono">{BENCH_Y_INPUT_TOTAL} input + {BENCH_REPORTED_OUTPUT_TOTAL} output = {BENCH_RETURNED_TOKEN_TOTAL} returned</text>
-            <text x="24" y="174" class="small">A–D · Ch. 39 Step 5</text>
-          </g>
-          {#each throughputRows as row, i}
-            <g data-throughput-rate={row.key} data-state={phase > i ? 'complete' : 'waiting'} data-numerator={row.numerator} data-value={phase > i ? row.numerator / BENCH_REPORT_DURATION_S : undefined}>
-              <rect x={4 + (i % 2) * 150} y={192 + Math.floor(i / 2) * 40} width="142" height="34" rx="6" fill={phase > i ? 'var(--accent-soft)' : 'var(--panel)'} stroke="var(--accent)" stroke-dasharray={phase > i ? undefined : '4 3'} />
-              <text x={14 + (i % 2) * 150} y={204 + Math.floor(i / 2) * 40} class="small">{t(row.label.en, row.label.zh)}</text>
-              <text x={14 + (i % 2) * 150} y={220 + Math.floor(i / 2) * 40} class="mono">{phase > i ? `${row.numerator}÷${BENCH_REPORT_DURATION_S}=${row.numerator / BENCH_REPORT_DURATION_S} ${row.phoneUnit}` : t('waiting', '等待')}</text>
+          {#if phase < 5}
+            <rect x="12" y="90" width="276" height="44" rx="7" fill="var(--panel)" stroke="var(--line)" />
+            <text x="24" y="105" class="boxtitle">{BENCH_REPORT_DURATION_S.toFixed(3)} s · {t('divide by this window', '同除以这段窗口')}</text>
+            <text x="24" y="125" class="small">4 / 4 {t('successful', '成功')} · W {t('excluded', '排除')}</text>
+            <g data-throughput-account data-state="ready">
+              <rect x="12" y="140" width="276" height="44" rx="7" fill="var(--panel)" stroke="var(--line)" />
+              <text x="24" y="154" class="mono">{BENCH_Y_INPUT_TOTAL} input + {BENCH_REPORTED_OUTPUT_TOTAL} output = {BENCH_RETURNED_TOKEN_TOTAL} returned</text>
+              <text x="24" y="174" class="small">A–D · Ch. 39 Step 5</text>
             </g>
-          {/each}
-          <g data-report-handoff data-state={phase >= 5 ? 'ready' : 'waiting'}>
-            <rect x="12" y="274" width="276" height="38" rx="7" fill="var(--panel)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="24" y="288" class="small">{phase >= 5 ? `calculate_metrics → Ch. 14 Step 7 ${t('record schema', '记录格式')}` : t('REPORT · waiting for four rates', '报告 · 等待四种速率')}</text>
-            <text x="24" y="305" class="mono">{phase >= 5 ? t('4 rates · 4 totals · 2.000 s', '4 种速率 · 4 个合计 · 2.000 s') : 'calculate_metrics'}</text>
-          </g>
+            {#each throughputRows as row, i}
+              <g data-throughput-rate={row.key} data-state={phase > i ? 'complete' : 'waiting'} data-numerator={row.numerator} data-value={phase > i ? row.numerator / BENCH_REPORT_DURATION_S : undefined}>
+                <rect x={4 + (i % 2) * 150} y={192 + Math.floor(i / 2) * 40} width="142" height="34" rx="6" fill={phase > i ? 'var(--accent-soft)' : 'var(--panel)'} stroke="var(--accent)" stroke-dasharray={phase > i ? undefined : '4 3'} />
+                <text x={14 + (i % 2) * 150} y={204 + Math.floor(i / 2) * 40} class="small">{t(row.label.en, row.label.zh)}</text>
+                <text x={14 + (i % 2) * 150} y={220 + Math.floor(i / 2) * 40} class="mono">{phase > i ? `${row.numerator}÷${BENCH_REPORT_DURATION_S}=${row.numerator / BENCH_REPORT_DURATION_S} ${row.phoneUnit}` : t('waiting', '等待')}</text>
+              </g>
+            {/each}
+            <g data-report-handoff data-state="waiting">
+              <rect x="12" y="274" width="276" height="38" rx="7" fill="var(--panel)" stroke="var(--line)" />
+              <text x="24" y="288" class="small">{t('REPORT · waiting for four rates', '报告 · 等待四种速率')}</text>
+              <text x="24" y="305" class="mono">calculate_metrics</text>
+            </g>
+          {:else}
+            <g data-report-handoff data-state="ready">
+              <rect x="12" y="90" width="276" height="226" rx="7" fill="var(--panel)" stroke="var(--accent)" />
+              <text x="24" y="106" class="boxtitle">{t('REPORT · constructed values', '报告 · 构造值')}</text>
+              <text x="24" y="124" class="small">{BENCH_REPORT_DURATION_S.toFixed(3)} s · 4 / 4 {t('success', '成功')} · W {t('excluded', '排除')}</text>
+              <text x="24" y="142" class="small">mean ITL {BENCH_MEAN_ITL_MS} ms · mean TPOT {BENCH_MEAN_TPOT_MS.toFixed(2)} ms</text>
+              <text x="24" y="160" class="mono">4 req · {BENCH_Y_INPUT_TOTAL} in + {BENCH_REPORTED_OUTPUT_TOTAL} out = {BENCH_RETURNED_TOKEN_TOTAL} returned</text>
+              {#each throughputRows as row, i}
+                <g data-throughput-rate={row.key} data-state="complete" data-numerator={row.numerator} data-value={row.numerator / BENCH_REPORT_DURATION_S}>
+                  <text x="24" y={180 + i * 20} class="mono">{t(row.label.en, row.label.zh)} {row.numerator}÷{BENCH_REPORT_DURATION_S}={row.numerator / BENCH_REPORT_DURATION_S} {row.phoneUnit}</text>
+                </g>
+              {/each}
+              <text x="24" y="260" class="small">{t('output throughput = generation speed', '输出吞吐 = 生成速度')}</text>
+              <text x="24" y="276" class="small">{t('total throughput = input + output tokens', '总吞吐 = 输入 + 输出 token')}</text>
+              <text x="24" y="292" class="small">calculate_metrics → Ch. 14 Step 7 {t('record schema', '记录格式')}</text>
+              <text x="24" y="308" class="small">{t('constructed values · not model performance', '构造值 · 不代表模型性能')}</text>
+            </g>
+          {/if}
         {:else}
           <rect x="20" y="96" width="680" height="68" rx="10" fill="var(--panel)" stroke="var(--line)" />
           <text x="40" y="120" class="boxtitle">{t('ONE MEASURED WINDOW', '同一个测量窗口')} · 0 → {ms(BENCH_REPORT_DURATION_MS)} ms</text>
@@ -576,12 +595,15 @@
             </g>
           {/each}
           <g data-report-handoff data-state={phase >= 5 ? 'ready' : 'waiting'}>
-            <rect x="20" y="440" width="680" height="90" rx="10" fill="var(--panel)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="40" y="464" class="boxtitle">{phase >= 5 ? `REPORT · calculate_metrics → Ch. 14 Step 7 ${t('record schema', '记录格式')}` : t('REPORT · waiting for four rates', '报告 · 等待四种速率')}</text>
+            <rect x="20" y={phase >= 5 ? 424 : 440} width="680" height={phase >= 5 ? 140 : 90} rx="10" fill="var(--panel)" stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
             {#if phase >= 5}
-              <text x="40" y="492" class="mono">{BENCH_REQUEST_THROUGHPUT} req/s · {BENCH_INPUT_THROUGHPUT} input tok/s · {BENCH_OUTPUT_THROUGHPUT} output tok/s · {BENCH_TOTAL_THROUGHPUT} total tok/s</text>
-              <text x="40" y="517" class="small">{t('Keep the 2.000 s window and all four totals beside these rates.', '把这些速率与 2.000 s 窗口及四个合计一起保留。')}</text>
+              <text x="40" y="448" class="boxtitle">REPORT · calculate_metrics · {t('constructed values, not model performance', '构造值，不代表模型性能')}</text>
+              <text x="40" y="474" class="small">{BENCH_REPORT_DURATION_S.toFixed(3)} s · 4 / 4 {t('successful', '成功')} · W {t('excluded', '排除')} · mean ITL {BENCH_MEAN_ITL_MS} ms · mean TPOT {BENCH_MEAN_TPOT_MS.toFixed(2)} ms</text>
+              <text x="40" y="500" class="mono">{t('Four totals', '四个合计')} · 4 {t('requests', '个请求')} · {BENCH_Y_INPUT_TOTAL} {t('input', '输入')} + {BENCH_REPORTED_OUTPUT_TOTAL} {t('output', '输出')} = {BENCH_RETURNED_TOKEN_TOTAL} {t('returned', '返回')}</text>
+              <text x="40" y="526" class="mono">{BENCH_REQUEST_THROUGHPUT} req/s · {BENCH_INPUT_THROUGHPUT} input tok/s · {BENCH_OUTPUT_THROUGHPUT} output tok/s · {BENCH_TOTAL_THROUGHPUT} total tok/s</text>
+              <text x="40" y="552" class="small">{t('output = generation speed · total = input + output', '输出 = 生成速度 · 总数 = 输入 + 输出')} · Ch. 14 Step 7 {t('record schema', '记录格式')}</text>
             {:else}
+              <text x="40" y="464" class="boxtitle">{t('REPORT · waiting for four rates', '报告 · 等待四种速率')}</text>
               <text x="40" y="497" class="small">calculate_metrics · {t(`after ${ms(BENCH_REPORT_DURATION_MS)} ms`, `${ms(BENCH_REPORT_DURATION_MS)} ms 后`)}</text>
             {/if}
           </g>

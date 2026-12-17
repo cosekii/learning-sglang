@@ -73,7 +73,7 @@ const stateExpression = `(() => { try {
     visible: el.getAttribute('data-visible'),
     event: el.getAttribute('data-event-row'),
     comparison: el.getAttribute('data-mean-comparison'),
-    text: el.textContent.replace(/\s+/g, ' ').trim(),
+    text: el.textContent.replace(/\\s+/g, ' ').trim(),
   }));
   const vars = new Set();
   for (const el of svg.querySelectorAll('*')) for (const name of ['fill', 'stroke']) {
@@ -329,15 +329,21 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
       if (!last.mechanism.some((m) => m.kind === 'data-rate' && m.state === 'after-clock' && m.text.includes('85.18') && m.text.includes('2,000'))) fail(scope, 'final 85.18 ms mean TPOT or its 2,000 ms anchor missing');
     }
     if (step === 5 && last) {
-      for (const value of ['64', '24', '88', '2.000', '32', '12', '44', 'Ch. 14 Step 7']) {
-        if (!last.visibleText.includes(value)) fail(scope, `missing final throughput value ${value}`);
+      for (const value of ['64', '24', '88', '2.000', '45', '85.18', '32', '12', '44', 'Ch. 14 Step 7']) {
+        if (!last.visibleText.includes(value)) fail(scope, `missing final report value ${value}`);
       }
       if (!last.visibleText.includes('4 / 4')) fail(scope, 'successful/total count missing from throughput report');
+      if (!/mean ITL 45 ms · mean TPOT 85.18 ms/.test(last.visibleText)) fail(scope, 'standalone report does not retain both latency means');
+      if (!/output (?:throughput )?= generation speed|输出吞吐 = 生成速度|输出 = 生成速度/.test(last.visibleText)) fail(scope, 'output-throughput meaning missing');
+      if (!/total (?:throughput )?= input \+ output|总吞吐 = 输入 \+ 输出|总数 = 输入 \+ 输出/.test(last.visibleText)) fail(scope, 'total-throughput input+output meaning missing');
+      if (!/not model performance|不代表模型性能/.test(last.visibleText)) fail(scope, 'constructed values are not distinguished from model performance');
       const rates = last.mechanism.filter((m) => m.kind === 'data-throughput-rate' && m.state === 'complete');
       if (rates.map((m) => m.value).join(',') !== '2,32,12,44') fail(scope, `wrong throughput values ${rates.map((m) => m.value).join(',')}`);
       if (!last.mechanism.some((m) => m.kind === 'data-report-handoff' && m.state === 'ready' && m.text.includes('Ch. 14 Step 7') && m.text.includes('calculate_metrics') && m.text.includes('2.000 s'))) fail(scope, 'final producer, window or experiment-record handoff missing');
       const handoff = last.mechanism.find((m) => m.kind === 'data-report-handoff');
-      if (!handoff?.text.includes('four totals') && !handoff?.text.includes('4 totals') && !handoff?.text.includes('四个合计') && !handoff?.text.includes('4 个合计')) fail(scope, 'final handoff does not retain all four totals');
+      for (const value of ['4', '64', '24', '88']) {
+        if (!handoff?.text.includes(value)) fail(scope, `final handoff does not retain numerator ${value}`);
+      }
       if (!/req(?:uests)?\/s/.test(last.visibleText) || !/(?:tokens|tok)\/s/.test(last.visibleText)) fail(scope, 'request or token throughput units missing');
     }
     stageEntries.push({ scope, step, lang, width, height, entry, reduced, changed, states });

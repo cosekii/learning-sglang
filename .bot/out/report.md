@@ -1,3 +1,28 @@
+## lane k2 · 2026-12-17 · ML-237：Ch.40 Steps 1／5 的报告口径动机与完整摘要
+
+- **起点与范围**：HEAD＝`068a1c7074`，工作树干净。ML-231、ML-233～236 已推送且留审，按 direction 接最老合格新项 **ML-237**。只改 Ch.40 Steps 1／5 及相邻接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 ML-233～236、ML-238、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **Step 1 口径动机**：同一批 A–D 响应开场，先点出 warmup、计时和平均方式会改变报告数字，再保留完整 fixture、W 排除和 88／112 的对照。两个视口都定义 warmup；手机 W 卡在每个相位保留短定义，reduced-motion 也不丢定义。Step 1 已单独提交并推送。
+- **Step 5 独立报告**：保留四种速率逐个计算，末相汇总 `2.000 s、4/4、64 输入、24 输出、88 返回、45 ms ITL、85.18 ms TPOT` 和 `2／32／12／44` 四种速率。输出吞吐解释为生成速度，总吞吐是输入加输出的报告口径；末卡明确写构造值不代表模型性能，并保留 `calculate_metrics` 与 Ch. 14 Step 7 的记录格式接缝。Step 5 为本提交。
+- **接缝与动画**：Step 4 继续提供 45 ms、85.18 ms 和 2,000 ms 计算入口；Step 5 把这些结果与四个合计放进同一份报告。桌面末相保留输入、四张计算卡和摘要，手机末相用一张报告保留全部字段，普通与 reduced-motion 终相都能复述因果链。
+- **检查器修复**：基线 Step 5 审计的 14 条失败来自探针自身：浏览器表达式里的 `/s+/` 删除小写 `s`。改为 `/\s+/` 后，`requests/s`、`calculate_metrics` 等文本恢复，最终审计无失败；没有把这类 stale harness 失败当成教程缺陷。
+- **独立 reviewer**：Step 1 初审发现手机 warmup 定义缺失，复审发现 reduced-motion 仍缺失；持久化 W 卡定义后终审 **scoped GO：12/12、24/24、0＋0 洞**。Step 5 初审确认内容通过但 transcript 未更新；重生成并缩短英文 caption 后终审 **scoped GO：12/12、24/24、0＋0 洞、0 artifact 洞**。两位 reviewer 的 must-fix 均为 0；真实儿童冷读未运行。
+- **定向审计**：Step 1 `.bot/out/ml40-audit/ml40-audit-all-s1.json` 为 **12 entries／42 stage states、8 deep states、`failures=[]`**；Step 5 `.bot/out/ml40-audit/ml40-audit-all-s5.json` 为 **12 entries／62 stage states、8 deep states、`failures=[]`**。覆盖英中桌面、中文 360／390／430 px、direct／previous／reduced 和双语抽屉。
+- **硬门**：最终 build **139 页**；最终 transcript 连跑同 SHA-256 `cb1258f584199ce1734f9a7fb17adc374de970949c8da4bcb8613250f535036d`、5 steps、0 flags；Steps 1／5 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；两步英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复，transcript 索引不含本章。
+- **来源核对**：读取 zero-to-sglang Part I Chapter 5 中英文 §§3–5，以及既有 pinned `serving.py` 路径。报告保留 warmup 边界、客户端窗口、ITL／TPOT 均值和四种速率，没有运行服务器、tokenizer 或性能测量，也没有新增真实性能声明。
+- **证据边界与剩余**：代表图 `.bot/out/ml40-audit/s1-zh-390-direct-p3.png` 和 `.bot/out/ml40-audit/s5-zh-390-direct-p5.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实服务器／tokenizer／性能测量、辅助技术和全站回归未运行。检查使用本树 **4324** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-237 的 Steps 1／5 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。未处理 P2。下一单元先重读 direction／review，候选 **ML-238**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | W 是正式测量前的 1 个练习请求，它的 24 个 token 不计入；A–D 合计 88 个，错算 W 才会得到 112 个。 | 12 | 24 | 0 | 0 |
+| 5 | 四个回答在 2 秒内完成，所以每秒完成 2 个；token 数也除以同一个 2 秒，构造值不代表真实模型速度。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.40 Steps 1／5 的 ML-237 作者返工，补上报告口径动机与可独立阅读的构造报告。
+两位 reviewer 终审均 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+两步分别为 42／62 stage states，各有 8 deep states 通过；build、transcript 双跑同 SHA、readability、deep-check、zh-check、mobile 全过。
+截图 `.bot/out/ml40-audit/s5-zh-390-direct-p5.png`；PNG 目检和真实儿童冷读未跑，真实服务器／tokenizer／性能测量也未运行。
+本地页 `http://localhost:4324/learning-sglang/ml-sys/ch/40-benchmark-report/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-163 与 Omni-162 跟进：会话设置和历史卡边界
 
 - **起点与范围**：HEAD＝`a4cb6f9348`，工作树干净。Omni-162 已推送，本轮接着处理第二个最老未修 P2 **Omni-163**，只改 Ch.18 Step 1 的显示布局、生成 transcript、评分卡和本报告；最终合并审计发现的 Ch.17 英文长行也做一次最小跟进。未改其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **2／2**。

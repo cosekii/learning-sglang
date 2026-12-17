@@ -234,16 +234,16 @@ All records and times are constructed. No server or tokenizer ran. This step doe
 
 The per-response latency metric is fixed. The next step uses the same 2.000-second window to calculate request, input-token, output-token and total-token throughput.
 
-## Step 5 · Divide four numerators by one window
+## Step 5 · One standalone benchmark report
 
-> **In one line:** The same 2.000 s window turns four measured totals into 2 requests/s, 32 input tokens/s, 12 output tokens/s and 44 total tokens/s.
+> **In one line:** The constructed report keeps 2.000 s, two latency means, four totals and four rates; it describes this fixture, not model performance.
 
 ### On the stage
 
 - The top card fixes the denominator at 2.000 s. Step 2 derived that window, including 160 ms of client cleanup after gather. All four responses succeeded, so the fixture has 4/4 successes and no failed rows. Warmup W remains excluded.
 - The account card carries Chapter 39 Step 5's measured numerators: 4 requests, 64 input tokens and 24 server-reported output tokens. Input plus output gives 88 returned tokens.
 - Four blue cards reveal one rate at a time. Every card divides by the same 2.000 s. Request throughput counts completed responses. Input throughput counts prompt tokens, output throughput counts generated tokens, and total throughput counts input plus output.
-- The final card keeps `calculate_metrics` as the producer and points to the record schema explained in Ch. 14 Step 7. The four rates, their four totals and the shared window fit that schema. This chapter does not claim that Ch. 14 already contains this constructed report. Blue marks calculated report results. The waiting cards and the schema reference do not introduce another measurement.
+- The final card is a standalone constructed report. It keeps the 2.000 s window, 4/4 success and W's exclusion beside Step 3's 45 ms mean ITL and Step 4's 85.18 ms mean TPOT. It lists all four totals and all four rates. Output throughput measures generated tokens per second; total throughput is the report's input-plus-output convention. `calculate_metrics` produces the report, and Ch. 14 Step 7 supplies the record schema. The card explicitly says these constructed values are not model performance. Blue marks calculated report results.
 
 ### Formula
 
@@ -267,6 +267,11 @@ $$Q_{\mathrm{req}}=\frac{N_{\mathrm{done}}}{D},\qquad Q_{\mathrm{in}}=\frac{P}{D
 - Output: $Q_{\mathrm{out}}=24/2.000=12\ \mathrm{tokens/s}$.
 - Total: $Q_{\mathrm{total}}=(64+24)/2.000=88/2.000=44\ \mathrm{tokens/s}$.
 - The shared denominator also gives $32+12=44\ \mathrm{tokens/s}$. Request throughput uses different units and cannot be added to the token rates.
+- The report also shows mean ITL as 45 ms and mean TPOT as 85.18 ms. Output throughput measures generated tokens per second; total throughput counts input plus output tokens per second.
+
+### Worked numbers behind the stage
+
+- Step 3 derived the displayed mean ITL as $900/20=45$ ms. Step 4 derived the displayed mean TPOT as $(220/7+420/2+240/7+260/4)/4=85.178571\ldots\approx85.18$ ms. Their inputs remain on those earlier slides; this closing report carries the two results without drawing their derivations again.
 
 ### Implementation boundary
 
@@ -278,4 +283,4 @@ The stage uses server-reported counts, not retokenized text. `output_throughput_
 
 ### Next
 
-The chapter closes with a report a reader can recompute: four rates, four numerators and one window. Ch. 14 Step 7 supplies the record schema, not a pre-existing copy of this report. A real record also needs the exact setup, request set, per-run results and correctness checks; this constructed example does not supply a real run to record.
+The chapter closes with a standalone constructed report: 2.000 s, 4 successful responses, 64 input tokens, 24 output tokens, 88 returned tokens, 45 ms mean ITL, 85.18 ms mean TPOT and rates of 2 requests/s, 32 input tokens/s, 12 output tokens/s and 44 total tokens/s. Output throughput describes generation speed; total throughput is the input-plus-output report convention. These constructed values describe the fixture, not model performance. Ch. 14 Step 7 supplies the record schema, not a pre-existing copy of this report. A real record also needs the exact setup, request set, per-run results and correctness checks; this constructed example does not supply a real run to record.
