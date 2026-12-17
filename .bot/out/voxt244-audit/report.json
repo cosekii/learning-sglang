@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:4377/learning-sglang",
-  "checks": 4532,
+  "checks": 5407,
   "states": 48,
   "entries": 8,
   "failures": [],
@@ -24,7 +24,7 @@
     ".bot/out/voxt244-audit/en-desktop-p2.png",
     ".bot/out/voxt244-audit/en-desktop-p3.png",
     ".bot/out/voxt244-audit/en-desktop-p4.png",
-    ".bot/out/voxt244-audit/en-desktop-p2.png",
+    ".bot/out/voxt244-audit/en-desktop-p3.png",
     ".bot/out/voxt244-audit/zh-390-p0.png",
     ".bot/out/voxt244-audit/zh-390-p1.png",
     ".bot/out/voxt244-audit/zh-390-p2.png",
@@ -56,12 +56,12 @@
     {
       "name": "en-390",
       "states": 5,
-      "minFont": 11.000000532226563,
-      "controlsBottom": 806.09375,
-      "captionTop": 607.921875,
-      "maxCaptionBottom": 729.71875,
-      "docHeight": 858,
-      "canvasHeight": 314.25
+      "minFont": 11.00000535368217,
+      "controlsBottom": 808.4375,
+      "captionTop": 610.265625,
+      "maxCaptionBottom": 732.0625,
+      "docHeight": 860,
+      "canvasHeight": 316.59375
     },
     {
       "name": "zh-390",
@@ -71,17 +71,17 @@
       "captionTop": 594.234375,
       "maxCaptionBottom": 716.03125,
       "docHeight": 844,
-      "canvasHeight": 330.4375
+      "canvasHeight": 331.609375
     },
     {
       "name": "en-360",
       "states": 5,
-      "minFont": 11.000048388671875,
-      "controlsBottom": 812.875,
-      "captionTop": 614.703125,
-      "maxCaptionBottom": 736.5,
-      "docHeight": 864,
-      "canvasHeight": 288.640625
+      "minFont": 11.000002483042637,
+      "controlsBottom": 815.03125,
+      "captionTop": 616.859375,
+      "maxCaptionBottom": 738.65625,
+      "docHeight": 867,
+      "canvasHeight": 290.796875
     },
     {
       "name": "zh-360",
@@ -91,17 +91,17 @@
       "captionTop": 594.234375,
       "maxCaptionBottom": 716.03125,
       "docHeight": 844,
-      "canvasHeight": 305.640625
+      "canvasHeight": 306.71875
     },
     {
       "name": "en-430",
       "states": 5,
-      "minFont": 11.000002687988282,
-      "controlsBottom": 840.21875,
-      "captionTop": 642.046875,
-      "maxCaptionBottom": 763.84375,
-      "docHeight": 892,
-      "canvasHeight": 348.375
+      "minFont": 10.999999890988372,
+      "controlsBottom": 842.84375,
+      "captionTop": 644.671875,
+      "maxCaptionBottom": 766.46875,
+      "docHeight": 894,
+      "canvasHeight": 351
     },
     {
       "name": "zh-430",
@@ -111,7 +111,7 @@
       "captionTop": 594.234375,
       "maxCaptionBottom": 716.03125,
       "docHeight": 844,
-      "canvasHeight": 358.546875
+      "canvasHeight": 359.859375
     }
   ],
   "deep": [
@@ -262,23 +262,23 @@
     {
       "name": "reduced-en-360",
       "phase": 4,
-      "minFont": 11.83587646484375,
-      "controlsBottom": 812.875,
-      "captionTop": 614.703125
+      "minFont": 11.836058624031008,
+      "controlsBottom": 815.03125,
+      "captionTop": 616.859375
     },
     {
       "name": "reduced-en-390",
       "phase": 4,
-      "minFont": 12.936279296875,
-      "controlsBottom": 806.09375,
-      "captionTop": 607.921875
+      "minFont": 12.9359253875969,
+      "controlsBottom": 808.4375,
+      "captionTop": 610.265625
     },
     {
       "name": "reduced-en-430",
       "phase": 4,
-      "minFont": 14.402587890625,
-      "controlsBottom": 840.21875,
-      "captionTop": 642.046875
+      "minFont": 14.402858527131784,
+      "controlsBottom": 842.84375,
+      "captionTop": 644.671875
     },
     {
       "name": "reduced-zh-360",

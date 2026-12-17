@@ -123,10 +123,12 @@ const EXPECT = {
     skipPhone: 'skip: root set · newer format · not following',
     gather: 'Gather: hard-link models',
     gatherPhone: 'Gather: link sister’s model, no copy',
-    allPhoneLine: 'Gather ✓ accepted same-disk → write root',
+    allPhoneLine: 'Gather ✓ Import + check → write root',
     gather2: 'sister claims Qwen3-ASR',
-    fail: 'fail: no write · retry next start',
-    all: 'accepted same-disk ✓ → write root',
+    blockDesk: 'fail: source has it, hub lacks · retry',
+    blockPhone: 'block: source has it, hub lacks',
+    absent: 'absent everywhere: write root anyway',
+    all: 'Import + notBrought ✓ → write root',
     allPhone: 'all here ✓ → write models.root',
     unset: 'models.root: unset',
     set: 'models.root =',
@@ -155,10 +157,12 @@ const EXPECT = {
     skipPhone: '跳过：已设路径 · 家族格式更新 · 不跟随',
     gather: 'Gather：硬链接模型',
     gatherPhone: 'Gather：链接同系列模型，不多一份',
-    allPhoneLine: 'Gather ✓ 同盘已收到 → 写 root',
+    allPhoneLine: 'Gather ✓ 导入和检查 → 写 models.root',
     gather2: '同系列认领了 Qwen3-ASR',
-    fail: '失败：不写 · 下次启动重试',
-    all: '同盘已收到 ✓ → 写 root',
+    blockDesk: '挡住：来源有、hub 没有 · 重试',
+    blockPhone: '挡住：来源有、hub 没有',
+    absent: '哪里都没有：照样写 models.root',
+    all: '导入和 notBrought ✓ → 写 root',
     allPhone: '全到了 ✓ → 写 models.root',
     unset: 'models.root：没设',
     set: 'models.root =',
@@ -176,7 +180,7 @@ const EXPECT = {
   },
 };
 
-const OLD_WORDING = ['writable', 'read-only', '可写', '只读', 'two copies of 4.94', 'not 4.94', '不是两份 4.94', '不是 4.94', 'both point at', '两个都指向', 'all here', '全到了'];
+const OLD_WORDING = ['writable', 'read-only', '可写', '只读', 'two copies of 4.94', 'not 4.94', '不是两份 4.94', '不是 4.94', 'both point at', '两个都指向', 'all here', '全到了', 'all accepted same-disk', 'Only after all accepted same-disk', '所有被接受的同盘模型都', '被接受的同盘模型全部到齐', 'accepted same-disk ✓'];
 
 function checkGeometry(rec, data) {
   ok(data.overlaps.length === 0, `${rec.name}@p${data.phase}: overlaps ${JSON.stringify(data.overlaps)}`);
@@ -231,8 +235,9 @@ function checkPhase(rec, data, phase, reducedMode = false) {
     ok(contains(T, L.gather) === (phase >= 2), `${rec.name}@p${phase}: gather presence`);
   }
   if (!phone) ok(contains(T, L.gather2) === (phase >= 2), `${rec.name}@p${phase}: gather detail presence`);
-  ok(contains(T, L.fail) === (phase >= 2), `${rec.name}@p${phase}: failure line presence`);
-  if (!phone) ok(contains(T, L.all) === (phase >= 3), `${rec.name}@p${phase}: all-here line presence`);
+  ok(contains(T, phone ? L.blockPhone : L.blockDesk) === (phase >= 2), `${rec.name}@p${phase}: blocking counterexample line presence`);
+  ok(contains(T, L.absent) === (phase >= 2), `${rec.name}@p${phase}: absent-source counterexample line presence`);
+  if (!phone) ok(contains(T, L.all) === (phase >= 3), `${rec.name}@p${phase}: import/notBrought write line presence`);
   ok(contains(T, L.both) === (phase >= 4), `${rec.name}@p${phase}: follower line presence`);
   ok(has(T, L.one) === (!phone && phase >= 4), `${rec.name}@p${phase}: one-copy line presence`);
   ok(contains(T, L.modelName) === (phase >= 2), `${rec.name}@p${phase}: model name presence`);
@@ -397,7 +402,7 @@ try {
     ok(d.bodyOverflow <= 1, `${view.name}: deep body overflow ${d.bodyOverflow}`);
     ok(d.tableOverflow <= 1, `${view.name}: deep table overflow ${d.tableOverflow}`);
     for (const [i, t] of d.tables.entries()) ok(t.sw <= t.cw + 1 && t.leftOver <= 1 && t.rightOver <= 1, `${view.name}: table[${i}] outside body`);
-    const deepBits = ['Step 1', 'Gather', 'models.root', 'ReadOnly', view.lang === 'zh' ? '更新' : 'newer', view.lang === 'zh' ? '手机上' : 'On the phone', view.lang === 'zh' ? '别的盘' : 'Other-volume', view.lang === 'zh' ? '跟随 models.root' : 'apps that follow', view.lang === 'zh' ? '两份各 2.47 GB，共 4.94 GB' : 'two 2.47 GB copies'];
+    const deepBits = ['Step 1', 'Gather', 'models.root', 'ReadOnly', 'Import', 'notBrought', 'ImportAbsent', view.lang === 'zh' ? '更新' : 'newer', view.lang === 'zh' ? '手机上' : 'On the phone', view.lang === 'zh' ? '别的盘' : 'Other-volume', view.lang === 'zh' ? '跟随 models.root' : 'apps that follow', view.lang === 'zh' ? '两份各 2.47 GB，共 4.94 GB' : 'two 2.47 GB copies', view.lang === 'zh' ? '所有来源库都没有' : 'absent from every source'];
     for (const s of deepBits) ok(d.text.includes(s), `${view.name}: deep missing ${JSON.stringify(s)}`);
     for (const w of OLD_WORDING) ok(!d.text.includes(w), `${view.name}: deep still has old wording ${JSON.stringify(w)}`);
     await page.press('Escape');

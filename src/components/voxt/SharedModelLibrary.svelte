@@ -46,8 +46,8 @@
   }];
 
   const ariaLabels = [{
-    en: 'At each start Voxt opens ~/Library/Application Support/ActNow, creates it if missing, and reads settings.json. When models.root is unset, Voxt follows the family, and the family format is supported (not a newer one), it runs Gather: other apps’ claimed models in libraries on the same disk are hard-linked into ~/Library/Application Support/SGLang Omni/models. Other-volume libraries are skipped and do not block the root write. Only after all accepted same-disk models arrive does it write models.root to that folder. A chosen root, a newer family format, or follow=false skips this; a failed Gather writes no root and the next start retries. Apps that follow models.root read that folder and use snapshot a8379a2: one 2.47 GB copy is stored; two 2.47 GB copies would total 4.94 GB.',
-    zh: '每次启动，Voxt 打开 ~/Library/Application Support/ActNow，没有就创建，并读取 settings.json。没设 models.root、跟随家族设置且家族格式受支持（不是更新版格式）时，它运行 Gather：把同一块盘上别的应用认领的模型硬链接进 ~/Library/Application Support/SGLang Omni/models。别的盘上的库跳过，不挡写入。等所有被接受的同盘模型到齐后，才把 models.root 写成这个文件夹。用户已选的路径、更新的家族格式或不跟随都会跳过；Gather 失败就不写，下次启动再试。跟随 models.root 的应用读这个文件夹并使用快照 a8379a2：存一份 2.47 GB；两份各 2.47 GB，共 4.94 GB。',
+    en: 'At each start Voxt opens ~/Library/Application Support/ActNow, creates it if missing, and reads settings.json. When models.root is unset, Voxt follows the family, and the family format is supported (not a newer one), it runs Gather: other apps’ claimed models in libraries on the same disk are hard-linked into ~/Library/Application Support/SGLang Omni/models; other-volume libraries are skipped and do not block the root write. Gather calls Import, then notBrought, then writes models.root: a model installed in an accepted source library but missing from the hub blocks the write (nothing is written and the next start retries); a claimed model absent from every source library returns ImportAbsent and does not block; models.root is written after those checks succeed. A chosen root, a newer family format, or follow=false skips this. Apps that follow models.root read that folder and use snapshot a8379a2: one 2.47 GB copy is stored; two 2.47 GB copies would total 4.94 GB.',
+    zh: '每次启动，Voxt 打开 ~/Library/Application Support/ActNow，没有就创建，并读取 settings.json。没设 models.root、跟随家族设置且家族格式受支持（不是更新版格式）时，它运行 Gather：把同一块盘上别的应用认领的模型硬链接进 ~/Library/Application Support/SGLang Omni/models；别的盘上的库跳过，不挡写入。Gather 先调 Import，再调 notBrought，然后才写 models.root：被接受的来源库装了、但 hub 里没有的模型会挡住写入（什么都不写，下次启动再试）；所有来源库都没有的认领返回 ImportAbsent，不挡写入；这些检查通过后才写 models.root。用户已选的路径、更新的家族格式或不跟随都会跳过。跟随 models.root 的应用读这个文件夹并使用快照 a8379a2：存一份 2.47 GB；两份各 2.47 GB，共 4.94 GB。',
   }, {
     en: `The model folder already holds snapshot ${VOXT_FAMILY_MODEL_COMMIT}, 2.47 GB. The claims folder has the sister app note. Voxt checks the same repository and commit, finds it on disk, and downloads 0 bytes; its card says the sister app installed it. After "use directly", Voxt writes its own claim with origin reused. Removing Voxt claim leaves the sister claim and the files.`,
     zh: `模型文件夹里已经有快照 ${VOXT_FAMILY_MODEL_COMMIT}，2.47 GB。认领文件夹里有一张同系列应用的纸条。Voxt 核对同一个仓库和版本，发现磁盘上已经有，下载 0 字节，卡片写「由同系列应用安装」。点「直接使用」后，Voxt 写下自己的认领，来源是复用。去掉 Voxt 的认领后，同系列应用的认领和文件都还在。`,
@@ -77,7 +77,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [256, 660, 660, 700, 640] : [530, 540, 560, 560, 520])[step]);
+  const H = $derived((phone ? [258, 660, 660, 700, 640] : [530, 540, 560, 560, 520])[step]);
 
   const PHASE_COUNTS = [5, 5, 5, 5, 5];
   const PHASE_MS = 1000;
@@ -143,22 +143,22 @@
           {#if phase === 2}
             <text x="12" y="131" class="detail cut">{t('Gather: link sister’s model, no copy', 'Gather：链接同系列模型，不多一份')}</text>
           {:else if phase >= 3}
-            <text x="12" y="131" class="detail cut">{t('Gather ✓ accepted same-disk → write root', 'Gather ✓ 同盘已收到 → 写 root')}</text>
+            <text x="12" y="131" class="detail cut">{t('Gather ✓ Import + check → write root', 'Gather ✓ 导入和检查 → 写 models.root')}</text>
           {/if}
           {#if phase >= 2}
-            <text x="12" y="145" class="detail muted">{t('fail: no write · retry next start', '失败：不写 · 下次启动重试')}</text>
+            <text x="12" y="145" class="detail muted">{t('block: source has it, hub lacks', '挡住：来源有、hub 没有')}</text>
+            <text x="12" y="159" class="detail muted">{t('absent everywhere: write root anyway', '哪里都没有：照样写 models.root')}</text>
           {/if}
           {#if phase >= 2}
-            <rect data-part="library" x="10" y="152" width="280" height="86" rx="8" fill="var(--bg)" stroke="var(--gen)" />
-            <text x="18" y="162" class="mono">~/Library/Application Support/</text>
-            <text x="18" y="176" class="mono">SGLang Omni/models/</text>
-            <text x="18" y="190" class="detail">models--&lt;owner&gt;--&lt;name&gt;/</text>
-            <text x="18" y="204" class="detail">{VOXT_FAMILY_MODEL_NAME}</text>
-            <text x="18" y="218" class="detail">snapshots/{VOXT_FAMILY_MODEL_COMMIT}/ · blobs/ · refs/main</text>
+            <rect data-part="library" x="10" y="166" width="280" height="74" rx="8" fill="var(--bg)" stroke="var(--gen)" />
+            <text x="18" y="178" class="mono">~/Library/Application Support/</text>
+            <text x="18" y="192" class="mono">SGLang Omni/models/</text>
+            <text x="14" y="206" class="detail">models--&lt;owner&gt;--&lt;name&gt;/ {VOXT_FAMILY_MODEL_NAME}</text>
+            <text x="18" y="220" class="detail">snapshots/{VOXT_FAMILY_MODEL_COMMIT}/ · blobs/ · refs/main</text>
             {#if phase >= 4}
-              <text x="18" y="232" class="cut">{t('apps that follow models.root → a8379a2', '跟随 models.root 的应用 → a8379a2')}</text>
+              <text x="18" y="234" class="cut">{t('apps that follow models.root → a8379a2', '跟随 models.root 的应用 → a8379a2')}</text>
             {:else}
-              <text x="18" y="232" class="detail muted">{t('other volumes skipped · no block · 0 B', '别的盘跳过，不挡写入 · 0 字节')}</text>
+              <text x="18" y="234" class="detail muted">{t('other volumes skipped · no block · 0 B', '别的盘跳过，不挡写入 · 0 字节')}</text>
             {/if}
           {/if}
           <text x={W / 2} y={H - 6} text-anchor="middle" class="footnote">{t('Source: behavior.md §3.19/3.27 · 2.47 GB: Ch.11 Step 3', '出处：behavior.md §3.19/3.27 · 2.47 GB：第 11 章第 3 步')}</text>
@@ -176,16 +176,17 @@
           <text x="36" y="302" class="detail">{t('open ActNow · read settings.json', '打开 ActNow · 读 settings.json')}</text>
           {#if phase >= 1}
             <text x="36" y="326" class="detail">{t('unset ✓ · follows ✓ · format ok ✓', '没设 ✓ · 跟随 ✓ · 格式支持 ✓')}</text>
-            <text x="36" y="346" class="detail muted">{t('skip: root set · newer family format', '跳过：已设路径 · 家族格式更新')}</text>
-            <text x="36" y="364" class="detail muted">{t('· not following family', '· 不跟随家族')}</text>
+            <text x="36" y="344" class="detail muted">{t('skip: root set · newer family format', '跳过：已设路径 · 家族格式更新')}</text>
+            <text x="36" y="362" class="detail muted">{t('· not following family', '· 不跟随家族')}</text>
           {/if}
           {#if phase >= 2}
-            <text x="36" y="388" class="detail cut">{t('Gather: hard-link models', 'Gather：硬链接模型')}</text>
-            <text x="36" y="408" class="detail">{t('sister claims Qwen3-ASR', '同系列认领了 Qwen3-ASR')}</text>
-            <text x="36" y="434" class="detail muted">{t('fail: no write · retry next start', '失败：不写 · 下次启动重试')}</text>
+            <text x="36" y="384" class="detail cut">{t('Gather: hard-link models', 'Gather：硬链接模型')}</text>
+            <text x="36" y="402" class="detail">{t('sister claims Qwen3-ASR', '同系列认领了 Qwen3-ASR')}</text>
+            <text x="36" y="420" class="detail muted">{t('fail: source has it, hub lacks · retry', '挡住：来源有、hub 没有 · 重试')}</text>
+            <text x="36" y="438" class="detail muted">{t('absent everywhere: write root anyway', '哪里都没有：照样写 models.root')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="36" y="458" class="cut">{t('accepted same-disk ✓ → write root', '同盘已收到 ✓ → 写 root')}</text>
+            <text x="36" y="456" class="cut">{t('Import + notBrought ✓ → write root', '导入和 notBrought ✓ → 写 root')}</text>
           {/if}
           <rect data-part="family" x="300" y="74" width="400" height="200" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="316" y="100" class="mono">~/Library/Application Support/ActNow/</text>
