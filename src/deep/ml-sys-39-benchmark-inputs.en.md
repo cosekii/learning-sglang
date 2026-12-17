@@ -75,10 +75,11 @@ The length fields do not say which token IDs fill the prompt. The next step repe
 
 ### On the stage
 
-- The constructed shuffled record has user text `add 2 and 3`, represented by symbolic IDs `[10,20,30]`. These are not real tokenizer IDs.
-- A needs 8 input tokens. The repeat count is `ceil(8 / 3) = 3`, producing nine IDs.
+- The constructed shuffled record belongs to X/A. It has user text `add 2 and 3`, represented by symbolic IDs `[10,20,30]`. These are not real tokenizer IDs.
+- X/A needs 8 input tokens. The repeat count is `ceil(8 / 3) = 3`, producing nine IDs.
 - The first eight IDs remain blue. The ninth becomes a dashed grey cell to show that truncation removes it.
-- A's requested output stays 4, the independent draw from Step 2. The original assistant record's 50 tokens do not replace it.
+- X/A's requested output stays 4, the independent draw from Step 2. The original assistant record's 50 tokens do not replace it.
+- The closing seam names X/A with prompt length 8 and requested output 4, then Step 5's different Y rows with prompt length 16 and requested output 8.
 
 ### Formula
 
@@ -99,7 +100,7 @@ $$r=\left\lceil\frac{p}{|u|}\right\rceil,\qquad q=(u\times r)[0:p]$$
 
 ### Implementation boundary
 
-Pinned `datasets/common.py:112-126` retains the first two turns. `datasets/random.py:95-131` shuffles records, takes `data[0]`, repeats or truncates the prompt IDs and creates `DatasetRow`. `serving.py:2089-2092,2743-2747` restricts `--tokenize-prompt` to the native `sglang` backend. `random-ids` follows a different branch and is not covered.
+Pinned `datasets/common.py:112-126` retains the first two turns. `datasets/random.py:95-131` shuffles records, takes `data[0]`, repeats or truncates the prompt IDs and creates `DatasetRow`. `serving.py:2089-2092,2743-2747` restricts `--tokenize-prompt` to the native `sglang` backend. `random-ids` follows a different branch and is not covered. Step 4's separate ShareGPT override changes requested `o` before filtering. It does not create Y's reported output or latency in Step 5.
 
 ### Next
 
@@ -111,7 +112,7 @@ Random constructs prompt IDs from a record. The next step switches to `sharegpt`
 
 ### On the stage
 
-- The constructed shuffled sequence is A(1,5), B(6,4), C(7,4), D(4,1), E(3,2), F(8,2). Each canonical row has prompt text, a prompt length and an original output length; the stage prints the two lengths.
+- A new, separate constructed ShareGPT set replaces X/A. Its shuffled sequence is A(1,5), B(6,4), C(7,4), D(4,1), E(3,2), F(8,2). Each canonical row has prompt text, a prompt length and an original output length; the stage prints the two lengths.
 - Every examined row uses the same rules: `prompt ≥ 2`, `examined output ≥ 2`, and `prompt + examined output ≤ 10`. The scan stops after two kept rows. The override sets only examined outputs to 4. On phones, `N` means natural and `O4` means output 4.
 - The natural branch examines A through E in order. A is short, B is kept, C is over, D is short and E completes the pair. F is then marked unchecked because the scan has already stopped.
 - The override branch then examines A through D in order. A is still short, B stays first, C is still over and D passes `4 + 4 ≤ 10`. E and F stay unchecked.

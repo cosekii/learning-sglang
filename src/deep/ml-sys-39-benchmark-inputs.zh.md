@@ -75,10 +75,11 @@ $$\mathrm{low}=\max(\operatorname{int}(\mathrm{full}\times r),1),\qquad \ell\sim
 
 ### 图上是什么
 
-- 构造的洗牌记录包含 user 文本 `add 2 and 3`，用符号 ID `[10,20,30]` 表示。这些不是实际 tokenizer ID。
-- A 需要 8 个输入 token。重复次数是 `ceil(8 / 3) = 3`，因此得到 9 个 ID。
+- 构造的洗牌记录属于 X/A，包含 user 文本 `add 2 and 3`，用符号 ID `[10,20,30]` 表示。这些不是实际 tokenizer ID。
+- X/A 需要 8 个输入 token。重复次数是 `ceil(8 / 3) = 3`，因此得到 9 个 ID。
 - 前 8 个 ID 保持蓝色。第 9 个变成灰色虚线格，表示截断把它去掉。
-- A 的申请输出仍是第 2 步独立抽取的 4。原 assistant 记录的 50 个 token 不会替换这个值。
+- X/A 的申请输出仍是第 2 步独立抽取的 4。原 assistant 记录的 50 个 token 不会替换这个值。
+- 接缝标明 X/A 的 prompt 长度是 8、申请输出是 4，再标明第 5 步改用另一组 Y 行：prompt 长度 16、申请输出 8。
 
 ### 公式
 
@@ -99,7 +100,7 @@ $$r=\left\lceil\frac{p}{|u|}\right\rceil,\qquad q=(u\times r)[0:p]$$
 
 ### 实现边界
 
-固定版 `datasets/common.py:112-126` 保留前两轮。`datasets/random.py:95-131` 洗牌记录、读取 `data[0]`、重复或截断 prompt ID，再创建 `DatasetRow`。`serving.py:2089-2092,2743-2747` 把 `--tokenize-prompt` 限定到原生 `sglang` 后端。`random-ids` 走另一条分支，不在本步范围内。
+固定版 `datasets/common.py:112-126` 保留前两轮。`datasets/random.py:95-131` 洗牌记录、读取 `data[0]`、重复或截断 prompt ID，再创建 `DatasetRow`。`serving.py:2089-2092,2743-2747` 把 `--tokenize-prompt` 限定到原生 `sglang` 后端。`random-ids` 走另一条分支，不在本步范围内。第 4 步的独立 ShareGPT 覆盖在过滤前改变申请 `o`，不会产生第 5 步 Y 的实际输出或延迟。
 
 ### 接下来
 
@@ -111,7 +112,7 @@ $$r=\left\lceil\frac{p}{|u|}\right\rceil,\qquad q=(u\times r)[0:p]$$
 
 ### 图上是什么
 
-- 构造的洗牌顺序是 A(1,5)、B(6,4)、C(7,4)、D(4,1)、E(3,2)、F(8,2)。每条统一格式记录都有 prompt 文本、prompt 长度和原输出长度，台上打印后两个长度。
+- 这里改用另一套独立的构造 ShareGPT 记录集，不再沿用 X/A。洗牌顺序是 A(1,5)、B(6,4)、C(7,4)、D(4,1)、E(3,2)、F(8,2)。每条统一格式记录都有 prompt 文本、prompt 长度和原输出长度，台上打印后两个长度。
 - 每条检查到的记录都用同三条规则：`prompt ≥ 2`、`检查到的 output ≥ 2`，且 `prompt + 检查到的 output ≤ 10`。保留两行即停。覆盖只把检查到的 output 设为 4。手机上的 `N` 表示原输出，`O4` 表示输出 4。
 - 原输出分支按 A 到 E 的顺序检查。A 太短，B 保留，C 超限，D 太短，E 补足第二行。随后 F 标为未检查，因为扫描已经停止。
 - 覆盖分支随后按 A 到 D 的顺序检查。A 仍太短，B 仍是第一行，C 仍超限，D 满足 `4 + 4 ≤ 10`。E、F 都未检查。

@@ -54,12 +54,12 @@
     subtitle: L('prompt text · 2 of 4 in the dataset map', 'prompt 文本 · 数据地图的第 2 项'),
     footnote: L('constructed IDs · tokenize-prompt sends IDs, not text', '构造 ID · tokenize-prompt 发送 ID，不发送文本'),
     note: L('Original assistant length does not set output_len.', '原 assistant 长度不会决定 output_len。'),
-    desktopH: 550, phoneH: 550,
+    desktopH: 550, phoneH: 300,
     actions: [
       L(`One record starts with three constructed user IDs.`, `一条记录以 3 个构造 user ID 开始。`),
       L(`Repeat ⌈${BENCH_PROMPT_TARGET_LEN} ÷ ${BENCH_USER_TOKEN_IDS.length}⌉ = ${BENCH_PROMPT_REPEAT_COUNT} times to reach nine IDs.`, `重复 ⌈${BENCH_PROMPT_TARGET_LEN} ÷ ${BENCH_USER_TOKEN_IDS.length}⌉ = ${BENCH_PROMPT_REPEAT_COUNT} 次，得到 9 个 ID。`),
       L(`Keep only the first ${BENCH_PROMPT_TARGET_LEN}; the ninth ID is removed.`, `只保留前 ${BENCH_PROMPT_TARGET_LEN} 个，第 9 个 ID 被截掉。`),
-      L(`The requested output remains ${BENCH_X_OUTPUT_LENS[0]}, independently sampled.`, `申请输出仍是独立抽取的 ${BENCH_X_OUTPUT_LENS[0]}。`),
+      L(`X/A: prompt 8, requested output 4; Step 5: Y = prompt 16, requested output 8.`, `X/A：prompt 8、申请输出 4；第 5 步：Y = prompt 16、申请输出 8。`),
     ],
   }, {
     caption: 'Overriding output length selects B,D instead of B,E. Their pre-send totals are 18 and 15.',
@@ -69,7 +69,7 @@
     subtitle: L('selected rows · 3 of 4 in the dataset map', '入选数据行 · 数据地图的第 3 项'),
     footnote: L('constructed shuffle · no chat template or prompt suffix', '构造洗牌顺序 · 不用 chat template 或 prompt suffix'),
     note: L('Unchecked rows create no DatasetRow or replay.', '未检查行不生成请求，也没有 replay。'),
-    desktopH: 590, phoneH: 346,
+    desktopH: 590, phoneH: 300,
     actions: [
       L('Use the same three rules on every examined row.', '每条检查到的记录都用同三条规则。'),
       L('Natural A: prompt 1 is too short.', '原输出 A：prompt 1 太短。'),
@@ -163,7 +163,7 @@
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={10} />{/if}
       <text x={phone ? 14 : 20} y="32" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 14 : 20} y="56" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
-      <text x={phone ? 14 : 20} y="82" class="action">{t(current.en, current.zh)}</text>
+      <text x={phone ? 14 : 20} y="82" class="action">{step === 2 && phase === 3 && phone ? t('X/A: 8 + 4; Step 5: Y = 16 + 8.', 'X/A：8 + 4；第 5 步：Y = 16 + 8。') : t(current.en, current.zh)}</text>
       {#if step === 0}
         <rect x="20" y="98" width={W - 40} height="52" rx="12" fill="var(--panel)" stroke="var(--line)" />
         <text x="34" y="119" class="small">Ch.38 Step 3 · {t('same four successful requests', '同样四个成功请求')}</text>
@@ -239,40 +239,49 @@
           {/if}
         {/if}
       {:else if step === 2}
-        <rect x="20" y="98" width={W - 40} height="94" rx="12" fill="var(--panel)" stroke="var(--line)" />
-        <text x="34" y="124" class="boxtitle">{t('SHUFFLED RECORD · FIRST USER PROMPT', '洗牌后的记录 · 第一段 user prompt')}</text>
-        <text x="34" y="151" class="mono">user: "add 2 and 3" → [{BENCH_USER_TOKEN_IDS.join(',')}]</text>
-        <text x="34" y="176" class="small">{t(`constructed IDs · original assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN}`, `构造 ID 代替符号 · 原 assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN} token`)}</text>
+        <rect x="20" y="98" width={W - 40} height={phone ? 58 : 94} rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="34" y={phone ? 114 : 124} class="boxtitle">{t(phone ? 'SHUFFLED RECORD · X/A' : 'SHUFFLED RECORD · X/A · FIRST USER PROMPT', phone ? '洗牌记录 · X/A' : '洗牌后的记录 · X/A · 第一段 user prompt')}</text>
+        <text x="34" y={phone ? 132 : 151} class="mono">user: "add 2 and 3" → [{BENCH_USER_TOKEN_IDS.join(',')}]</text>
+        <text x="34" y={phone ? 150 : 176} class="small">{t(`constructed IDs · original assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN}`, `构造 ID · 原 assistant = ${BENCH_ORIGINAL_ASSISTANT_LEN} token`)}</text>
         {#if phase >= 1}
-          <rect x="20" y="214" width={W - 40} height="142" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="34" y="241" class="boxtitle">{phase >= 2 ? t(`KEEP FIRST ${BENCH_PROMPT_TARGET_LEN}`, `保留前 ${BENCH_PROMPT_TARGET_LEN} 个`) : t(`REPEAT ${BENCH_PROMPT_REPEAT_COUNT}×`, `重复 ${BENCH_PROMPT_REPEAT_COUNT} 次`)}</text>
-          <text x="34" y="267" class="mono">⌈{BENCH_PROMPT_TARGET_LEN} ÷ {BENCH_USER_TOKEN_IDS.length}⌉ = {BENCH_PROMPT_REPEAT_COUNT} → {BENCH_REPEATED_TOKEN_IDS.length} IDs</text>
+          <rect x="20" y={phone ? 162 : 214} width={W - 40} height={phone ? 70 : 142} rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="34" y={phone ? 174 : 241} class="boxtitle">{phase >= 2 ? t(`KEEP FIRST ${BENCH_PROMPT_TARGET_LEN}`, `保留前 ${BENCH_PROMPT_TARGET_LEN} 个`) : t(`REPEAT ${BENCH_PROMPT_REPEAT_COUNT}×`, `重复 ${BENCH_PROMPT_REPEAT_COUNT} 次`)}</text>
+          <text x="34" y={phone ? 188 : 267} class="mono">⌈{BENCH_PROMPT_TARGET_LEN} ÷ {BENCH_USER_TOKEN_IDS.length}⌉ = {BENCH_PROMPT_REPEAT_COUNT} → {BENCH_REPEATED_TOKEN_IDS.length} IDs</text>
           {#each BENCH_REPEATED_TOKEN_IDS as id, i}
             {@const kept = i < BENCH_PROMPT_TARGET_LEN}
             {@const x = (phone ? 27 : 96) + i * (phone ? 27 : 52)}
             <g data-repeat-index={i} data-kept={phase >= 2 ? kept : true}>
-              <rect x={x} y="288" width={phone ? 24 : 44} height="32" rx="4" fill={phase >= 2 && !kept ? 'var(--bg)' : 'var(--accent)'} stroke={phase >= 2 && !kept ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={phase >= 2 && !kept ? '3 2' : undefined} />
-              <text x={x + (phone ? 12 : 22)} y="309" text-anchor="middle" class={phase >= 2 && !kept ? 'removed-id' : 'token-id'}>{id}</text>
+              <rect x={x} y={phone ? 198 : 288} width={phone ? 24 : 44} height={phone ? 20 : 32} rx="4" fill={phase >= 2 && !kept ? 'var(--bg)' : 'var(--accent)'} stroke={phase >= 2 && !kept ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={phase >= 2 && !kept ? '3 2' : undefined} />
+              <text x={x + (phone ? 12 : 22)} y={phone ? 213 : 309} text-anchor="middle" class={phase >= 2 && !kept ? 'removed-id' : 'token-id'}>{id}</text>
             </g>
           {/each}
-          {#if phase >= 2}<text x={W / 2} y="343" text-anchor="middle" class="small" data-truncated-length={BENCH_PROMPT_TARGET_LEN}>{BENCH_PROMPT_TARGET_LEN} kept · 1 removed</text>{/if}
+          {#if phase >= 2}<text x={W / 2} y={phone ? 228 : 343} text-anchor="middle" class="small" data-truncated-length={BENCH_PROMPT_TARGET_LEN}>{BENCH_PROMPT_TARGET_LEN} kept · 1 removed</text>{/if}
         {/if}
         {#if phase >= 3}
-          <rect x="20" y="378" width={W - 40} height="94" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="34" y="405" class="boxtitle">{t('THE OTHER LENGTH STAYS INDEPENDENT', '另一个长度仍独立抽取')}</text>
-          <text x="34" y="432" class="mono">output_len = {BENCH_X_OUTPUT_LENS[0]} · prompt_len = {BENCH_PROMPT_TARGET_LEN}</text>
-          <text x="34" y="457" class="small">{t(`original assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ requested ${BENCH_X_OUTPUT_LENS[0]}`, `原 assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ 申请 ${BENCH_X_OUTPUT_LENS[0]}`)}</text>
+          <g data-output-card>
+            <rect x="20" y={phone ? 240 : 378} width={W - 40} height={phone ? 36 : 94} rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+            {#if phone}
+              <text x="34" y="254" class="small">{t('X/A · prompt 8 · requested 4', 'X/A · prompt 8 · 申请 4')}</text>
+              <text x="34" y="270" class="small">{t('Step 5: Y · prompt 16 · requested 8', '第 5 步：Y · prompt 16 · 申请 8')}</text>
+            {:else}
+              <text x="34" y="405" class="boxtitle">{t('THE OTHER LENGTH STAYS INDEPENDENT', '另一个长度仍独立抽取')}</text>
+              <text x="34" y="432" class="mono">output_len = {BENCH_X_OUTPUT_LENS[0]} · prompt_len = {BENCH_PROMPT_TARGET_LEN}</text>
+              <text x="34" y="457" class="small">{t(`original assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ requested ${BENCH_X_OUTPUT_LENS[0]}`, `原 assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ 申请 ${BENCH_X_OUTPUT_LENS[0]}`)}</text>
+            {/if}
+          </g>
         {/if}
       {:else if step === 3}
         <g data-filter-card>
-          <rect x="20" y="98" width={W - 40} height={phone ? 60 : 136} rx="12" fill="var(--panel)" stroke="var(--line)" />
-          <text x="34" y={phone ? 112 : 124} class="boxtitle">{t(phone ? 'N = natural · O4 = output 4' : 'A–F · canonical rows (prompt + 2 lengths)', phone ? 'N = 原输出 · O4 = 输出 4' : 'A–F · 统一格式记录（prompt + 两个长度）')}</text>
-          {#if !phone}
+          <rect x="20" y="98" width={W - 40} height={phone ? 62 : 136} rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x="34" y={phone ? 110 : 124} class="boxtitle">{t(phone ? 'NEW SHAREGPT SET · A–F' : 'NEW SHAREGPT SET · A–F · canonical rows (prompt + 2 lengths)', phone ? '新的 SHAREGPT 记录集 · A–F' : '新的 SHAREGPT 记录集 · A–F · 统一格式记录（prompt + 两个长度）')}</text>
+          {#if phone}
+            <text x="34" y="126" class="small">{t('N = natural · O4 = output 4', 'N = 原输出 · O4 = 输出 4')}</text>
+          {:else}
             <text x="34" y="151" class="mono">A(1,5) · B(6,4) · C(7,4)</text>
             <text x="34" y="176" class="mono">D(4,1) · E(3,2) · F(8,2)</text>
           {/if}
-          <text x="34" y={phone ? 130 : 198} class="small">{t('keep: prompt ≥ 2 · examined output ≥ 2', '保留：prompt ≥ 2 · 检查到的 output ≥ 2')}</text>
-          <text x="34" y={phone ? 146 : 222} class="small">{t('prompt + examined output ≤ 10 · stop at 2', '合计 ≤ 10 · 保留两行即停')}</text>
+          <text x="34" y={phone ? 141 : 198} class="small">{t('keep: prompt ≥ 2 · examined output ≥ 2', '保留：prompt ≥ 2 · 检查到的 output ≥ 2')}</text>
+          <text x="34" y={phone ? 155 : 222} class="small">{t('prompt + examined output ≤ 10 · stop at 2', '合计 ≤ 10 · 保留两行即停')}</text>
         </g>
         {#if !phone}
           {#each sampleBranches as branch, i}
@@ -303,7 +312,7 @@
           {/each}
         {:else}
           {#each BENCH_SAMPLE_CANDIDATES as candidate, j}
-            {@const y = 166 + j * 18}
+            {@const y = 166 + j * 14}
             <g data-result-row={candidate.id}>
               <rect x="20" y={y} width="260" height="14" rx="3" fill="var(--bg)" stroke="var(--line)" />
               <text x="26" y={y + 11} class="mono">{candidate.id}({candidate.promptLen},{candidate.outputLen})</text>
@@ -320,8 +329,9 @@
           {/each}
           {#if phase >= 13}
             {#each sampleBranches as branch, i}
-              <text x="26" y={282 + i * 14} class="mono" data-branch={branch.id} data-selected={branch.selection.selected.map((row) => row.id).join(',')}>{i === 0 ? t('natural', '原输出') : t('override', '输出 4')}: {branch.selection.selected.map((row) => `${row.id}(${row.promptLen},${row.outputLen})`).join(' + ')} = {branch.totals.input + branch.totals.output}</text>
+              <text x={26 + i * 140} y="262" class="mono" data-branch={branch.id} data-selected={branch.selection.selected.map((row) => row.id).join(',')}>{i === 0 ? 'N' : 'O4'}: {branch.selection.selected.map((row) => row.id).join(',')} = {branch.totals.input + branch.totals.output}</text>
             {/each}
+            <text x="26" y="276" class="small">{t('unchecked → no DatasetRow or replay', '未检查 → 不生成 DatasetRow 或 replay')}</text>
           {/if}
         {/if}
       {:else if step === 4}
@@ -359,7 +369,7 @@
           <text x={W / 2} y={phone ? 686 : 578} text-anchor="middle" class="total" data-returned-total={BENCH_RETURNED_TOKEN_TOTAL}>{BENCH_Y_PRE_SEND_TOTAL} − {BENCH_Y_OUTPUT_TOTAL - BENCH_REPORTED_OUTPUT_TOTAL} = {BENCH_RETURNED_TOKEN_TOTAL} · {t('8 fewer generated tokens', '少生成 8 个 token')}</text>
         {/if}
       {/if}
-      <text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>
+      {#if !phone || (step !== 2 && step !== 3)}<text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {phone ? t('constructed · no server run', '构造例 · 未运行服务器') : t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
   </div>

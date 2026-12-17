@@ -1,5 +1,18 @@
 # 第 39 章评分卡
 
+## 2026-12-17 ML-229 Step 3：X/A 到 Y 的记录身份与 ShareGPT 接缝（待协调固定复审）
+
+- **范围**：只返工 Step 3 及 Step 2→3→4 接缝，不改 Step 5 的指标账、其他章或其他书。Step 4 只标明新的 ShareGPT 记录集并保留全部筛选规则与结果。章保持 `ready:false`，`transcript/README.md` 不含本章入口。
+- **记录与手机**：台上区分 X/A 的 prompt 8、申请输出 4 与 Step 5 Y 的 prompt 16、申请输出 8；Step 4 的 A–F 是另一套构造 ShareGPT 记录。手机保留九个 ID、截断、独立输出长度、六行筛选、两本合计和未检查行不生成 DatasetRow／replay。360／390／430 px 的 controls 最大底边为 **830.547 < 844**。
+- **独立 reviewer**：初审及两轮跟进指出手机页脚碰撞、p／o 含义、ShareGPT 身份、审计入口、三宽度纵向预算、未检查行后果与 repeat-cell  containment。逐项修正后，同一 reviewer 终审 **scoped GO**：Step 3 与相邻接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml229-step3-r4/report.json` 为 **24 entries／40 stage states、8 deep states、`failures=[]`**，覆盖英中桌面与 360／390／430 px、direct／previous／reduced、Step 4 next-seam 和双语抽屉。逐步检查记录身份、相位变化、repeat-cell  containment、页脚与卡片碰撞、字号和手机纵向预算。最低可见字 **10.760 CSS px**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `15f640b8a62bf4ca046381e09a9ff5b79d9df9b42ea984f45d3a80f8f18462ac`、5 steps、0 flags；Steps 3／4 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；本章英文 mobile 和 Steps 3／4 中文字号门均 **no layout breaks**；`git diff --check` 通过。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。代表图 `.bot/out/ml229-step3-r4/s3-zh-390-direct-p3.png`；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 SGLang／tokenizer／服务器／GPU、辅助技术和全站回归未运行。ML-229 保持开放，Step 5 的 88／410 账留到下一提交。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 3 | 12 | X/A 把三个 prompt ID 重复成九个，去掉第九个；它的申请输出仍是 4，第 5 步会换用 Y 的记录。 | 24 | 0 | 0 |
+
 ## 2026-12-17 ML-228 Steps 1／2／4：构造记录与筛选规则可复算（待协调固定复审）
 
 - **范围**：只返工 Steps 1、2、4 及相邻接缝，不改 Step 3、Step 5、其他章、其他书或已接受的 ML-226。类型为「修旧」。章保持 `ready:false`，`transcript/README.md` 不含本章入口。
