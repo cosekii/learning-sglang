@@ -148,3 +148,18 @@
 - 七步的正常机制动画和 `loops／循环` 徽标保留；reduced-motion 直接到末相时隐藏不再循环的徽标。教程文字和 transcript 未变。
 - general reviewer 给第 1–6 章 **scoped GO**。本组审计 **170 entries**，本章占 **14 entries**，`failures=[]`；build、transcript、readability、deep-check、zh-check 和英文 mobile 全过。
 - 原评分不变。PNG 目检、真实儿童冷读和全站回归未运行；Omni-74 全书范围保持开放。
+
+## 2026-12-17 · Omni-166 Steps 1／2 手机首屏返工（lane k1，待协调固定复审）
+
+**Steps 1／2 与 Step 1→2→3 接缝 scoped GO：两步易读均 12/12、原十二项均 24/24、内容洞 0、最终显示洞 0。** 只评这两步的手机布局及相邻接缝，不扩其他步、其他章或全书。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 1 | 12 | B 必须等 A 唯一的读者读完，才能占用 A 原来的格子。 | 24 | 0 / 0 |
+| 2 | 12 | 每个读者各拿一张找 A 的小卡片，A 的 tensor 字节留在发送方，两张卡片都还没有发出。 | 24 | 0 / 0 |
+
+- 基线 `.bot/out/omni166-before/report.json` 复现英文 390 px controls bottom **1262.015625 > 844**、中文 **1201.5625 > 844**。两步改为 **304-unit** 手机图：Step 1 保留错误覆盖与安全等待的同尺对照；Step 2 保留蓝色发送方数据块、两张 DataRef 的逐张构造、全部字段和「使用字段 · 尚未发布」。桌面 markup、caption、双语 deep、MDX 和机制相位未改。
+- Step 1 的 general reviewer 初审发现零基索引条件误裁 Step 2，给 scoped NO-GO；条件改为只匹配当前步后，同一 reviewer 复验两步接缝并给 **scoped GO：12/12、24/24、0＋0 洞**。Step 2 的 general reviewer 另给 **scoped GO：12/12、24/24、0＋0 洞**，并独立检查 **6 cases／30 phase states** 和 **44 个接缝 phase states／34 assertions**。pstack-reviewer 因配置模型不存在未运行。
+- 最终 `.bot/out/omni166-final/report.json` 为 **28 stage entries、16 deep states、failures=[]**，覆盖英中桌面、英中 360／390／430 px、direct／previous、normal／reduced-motion 和双语三宽抽屉。Step 1 每例保存 **4** 个相位，Step 2 保存 **5** 个；手机 controls bottom 最大 **812.859375 < 844**，最低可见字 **10.7604 CSS px**，负控可检出。
+- 最终 build **139 页**；transcript 连跑同 SHA-256 `0af0310952c8c0980d0e55ea613597d68d1b12c501c3471dc0e2968eda78a055`、**7 steps／0 flags**；全章 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；全章英文及 Steps 1／2 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- 当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 SGLang-Omni／SHM／GPU、辅助技术和全站回归未运行。Omni-166 作者范围完成，finding 保持开放，等协调固定复审。

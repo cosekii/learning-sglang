@@ -9,6 +9,27 @@
 中文 deep 与舞台统一为 `空`、`开始`、`收下 )`；审计 16 entries／100 states／8 deep states 零失败。
 transcript 重生成且 SHA 不变，readability、build 通过；PNG 目检和真实儿童冷读未跑。
 
+## lane k1 · 2026-12-17 · Omni-166：Ch.5 Steps 1／2 的手机首屏
+
+- **起点与范围**：HEAD＝`bc9c5d6fee`，工作树干净。Omni-185／191／192／194 已有待审材料，Omni-186～190／193 仍是目标错配，Omni-195～197 等坐标迁移；本书没有下一章或新步可接。按上一轮候选处理最老未修 P2 **Omni-166**，只改 Ch.5 Steps 1／2 的手机布局、评分卡和本报告；不改桌面、caption、双语 deep、其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **基线与最小修复**：`.bot/out/omni166-before/report.json` 复现英文 390 px controls bottom **1262.015625 > 844**、中文 **1201.5625 > 844**。两步手机图统一为 **304 units**。Step 1 用两张紧凑面板保留错误覆盖与读完再复用；Step 2 用发送方蓝色数据块和两张紧凑卡片保留逐 target 构造、全部 DataRef 字段及「使用字段 · 尚未发布」。桌面 markup、数字、caption、相位和双语出处未改。
+- **逐步提交与复审**：Step 1 首次推送后 rebase，最终为 `6f36a65131`；Step 2 为 `8cc10899c9`。Step 1 reviewer 初审发现零基索引条件误裁 Step 2，修正后终审 **scoped GO：12/12、24/24、0＋0 洞**。Step 2 reviewer 独立复跑并检查 **6 cases／30 phase states** 与 **44 个接缝 phase states／34 assertions**，终审同分 **scoped GO**。pstack-reviewer 因配置模型不存在未运行；真实儿童冷读未运行。
+- **最终定向审计**：`.bot/out/omni166-final/report.json` 为 **28 stage entries、16 deep states、failures=[]**，覆盖英中桌面、英中三宽手机、direct／previous、normal／reduced-motion 和双语三宽抽屉。Step 1 每例保存 **4** 个相位，Step 2 保存 **5** 个；手机 controls bottom 最大 **812.859375 < 844**，桌面为 **848.40625 < 900**；最低可见字 **10.7604 CSS px**，负控可检出。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `0af0310952c8c0980d0e55ea613597d68d1b12c501c3471dc0e2968eda78a055`、**7 steps／0 flags**；全章 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；全章英文及 Steps 1／2 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni166-final/s2-zh-390-direct.png`，另有 Step 1、英文、桌面、previous 和 reduced-motion 状态。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 SGLang-Omni／SHM／GPU、辅助技术和全站回归未运行。检查使用本树 **4325** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。Omni-166 作者范围完成，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一 P2 候选为 Omni-167。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | B 必须等 A 唯一的读者读完，才能占用 A 原来的格子。 | 12 | 24 | 0 | 0 |
+| 2 | 每个读者各拿一张找 A 的小卡片，A 的 tensor 字节留在发送方，两张卡片都还没有发出。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-166 作者返工，Ch.5 Steps 1／2 的手机图、caption 和 controls 均进入首屏。
+两位 reviewer 终审均 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+最终 build 139 页、transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 全过；合并审计 28 entries＋16 deep states 零失败。
+截图 `.bot/out/omni166-final/s2-zh-390-direct.png`；PNG 目检和真实儿童冷读未跑，真实模型／GPU 也未运行。
+本地页 `http://localhost:4325/learning-sglang/omni/ch/05-data-lifetime/?step=2`（server 轮末关闭）。
+
+
 ## lane k1 · 2026-12-17 · Omni-165：Ch.2 Step 4 的英文手机权重句
 
 - **起点与范围**：HEAD＝`30a7b9111d`，工作树干净。Omni-185／191／192／194 已有待审材料，Omni-186～190／193 仍是目标错配，Omni-195～197 等坐标迁移；本书没有下一章或新步可接。按上一轮候选处理最老未修 P2 **Omni-165**，只改 Ch.2 Step 4 phase 2 的英文手机短句和本报告；不改桌面、中文、其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
