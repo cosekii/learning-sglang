@@ -225,6 +225,8 @@ $$\widehat{\log p_{prox}}=\log p_{behave}+\alpha(\log p_\theta-\log p_{behave})$
 
 **图外推导 · 未画出。** 两份对数分别为 $\ln0.25=-1.3863$ 和 $\ln0.75=-0.2877$，所以台上的插值也可写成 $-1.3863+0.50(-0.2877+1.3863)=-0.8370$。
 
+**早先的构造例 · 未画出。** 早先的插值例得到 $r=w=0.7788$。取 $a=+2$、`cap=None`，下界给出 $\operatorname{clip}(r)=0.80$。policy loss 为 $\max(-2\times0.7788,-2\times0.80)=\max(-1.5576,-1.6000)=-1.5576$，再乘 $w=0.7788$，最终 loss 为 $-1.2131$。这个下界检查与 x 分开，不共用数值。
+
 **源码边界 · 未画出。** 若 behavior 与 current 版本相同，实现的零分母保护令 $\alpha=0$，复用 behavior 分数。负版本表示 prompt token，也令 $\alpha=0$，不对这些位置做生成 token 插值。
 
 ### 接下来

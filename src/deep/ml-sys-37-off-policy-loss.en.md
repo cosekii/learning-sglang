@@ -225,6 +225,8 @@ The stage computes $\ln0.25+0.50(\ln0.75-\ln0.25)=-0.8370$, so $\hat p_{prox}=\e
 
 **Derived · not drawn.** The logarithms are $\ln0.25=-1.3863$ and $\ln0.75=-0.2877$. The stage's interpolation is therefore $-1.3863+0.50(-0.2877+1.3863)=-0.8370$.
 
+**Earlier constructed example · not drawn.** The earlier interpolation example produced $r=w=0.7788$. With $a=+2$ and `cap=None`, the lower bound gives $\operatorname{clip}(r)=0.80$. The policy loss is $\max(-2\times0.7788,-2\times0.80)=\max(-1.5576,-1.6000)=-1.5576$, and multiplying by $w=0.7788$ gives the final loss $-1.2131$. This lower-bound check stays separate from x.
+
 **Source boundary · not drawn.** For equal behavior and current versions, the implementation's zero-denominator guard sets $\alpha=0$ and reuses the behavior score. Negative versions mark prompt tokens and also force $\alpha=0$; generated-token interpolation does not apply to them.
 
 ### Next

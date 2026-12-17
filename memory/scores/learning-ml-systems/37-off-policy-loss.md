@@ -1,5 +1,20 @@
 # 第 37 章评分卡
 
+## 2026-12-16 ML-225 Step 6：r=0.7788 的下界与最终 loss（待协调固定复审）
+
+- **范围**：只补 Step 6 的 ML-225 收尾，不改 ML-224 已接受的同一个 x、通用 α 插值、精确／近似 loss 或手机布局；不处理 ML-226。章保持 `ready:false`，`transcript/README.md` 不含本章入口。
+- **两条记录分开**：台上继续保留原 x 的精确 −4.80、近似 −4.1569 与差值 +0.6431，满足 finding 允许的原 x 对照。早先的 `r=w=0.7788` 则在双语 deep 和 MDX 出处中明确标为独立的图外构造例，不与 x 共用数值。
+- **下界到最终 loss**：取 `a=+2`、`cap=None`，`clip(r)=0.80`。`max(−2×0.7788,−2×0.80)=max(−1.5576,−1.6000)=−1.5576`，再乘 `w=0.7788`，最终 loss 为 −1.2131。
+- **独立 reviewer**：general reviewer 终审 **scoped GO**：Step 6 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞（含 own-card）**0**，must-fix 0；确认图外延续标记清楚，ML-225 留给协调关闭。真实儿童冷读未运行。
+- **定向审计**：基线 `.bot/out/ml225-before/report.json` 有 **50** 个 deep／出处缺口。最终 `.bot/out/reviewer-ml225/report.json` 为 **24 stage entries／56 states、8 deep states、`failures=[]`**，覆盖英中、1440／360／390／430、direct／previous／reduced 和双语抽屉，own-card 包含检查全过。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `f34f6c25fb8b763a0e6a66c08c69c7a0e8f2f3e1bf1c9940c5383d72fb84093b`、6 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=10000` zh-check **all clear**；本章英文 mobile 和 Step 6 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。
+- **证据边界**：代表图 `.bot/out/reviewer-ml225/s6-en-1440-p2.png` 与 `.bot/out/reviewer-ml225/s6-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。ML-225 保持开放，下一合格 P1 为 **ML-226**。新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 6 | 12 | 0.7788 的裁剪副本抬到 0.80，但原始候选 loss 更大，所以选 −1.5576，再乘权重得到 −1.2131。 | 24 | 0 | 0 |
+
 ## 2026-12-17 协调固定复审 · ML-222／223
 
 - 固定 `a49621d802a3f760a88a25f0aa6e5c7c976a5d2c`，只审 Steps 4／5 与相邻接缝，不扩其他步、后续 ML-224 材料或全章。

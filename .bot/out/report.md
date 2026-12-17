@@ -1,3 +1,23 @@
+## lane k2 · 2026-12-16 · ML-225：Ch.37 Step 6 的 r=0.7788 下界与最终 loss
+
+- **起点与范围**：HEAD＝`1a1e2a8504`，工作树干净。按上一轮指定取下一合格 P1 **ML-225**。只改 Ch.37 Step 6 的双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 ML-224 已接受的组件、原 x、通用 α 插值或手机布局，不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。
+- **两条记录分开**：台上继续保留原 x 的精确 −4.80、近似 −4.1569 与差值 +0.6431，满足 finding 允许的原 x 对照。早先的 `r=w=0.7788` 在双语 deep 和 MDX 出处中明确标为独立的图外构造例，不与 x 共用数值。
+- **下界到最终 loss**：取 `a=+2`、`cap=None`，`clip(r)=0.80`。`max(−2×0.7788,−2×0.80)=max(−1.5576,−1.6000)=−1.5576`，再乘 `w=0.7788`，最终 loss 为 −1.2131。
+- **独立 reviewer**：general reviewer 终审 **scoped GO**：Step 6 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞（含 own-card）**0**，must-fix 0；确认图外延续标记清楚，ML-225 留给协调关闭。真实儿童冷读未运行。
+- **定向审计**：基线 `.bot/out/ml225-before/report.json` 有 **50** 个 deep／出处缺口。最终 `.bot/out/reviewer-ml225/report.json` 为 **24 stage entries／56 states、8 deep states、`failures=[]`**，覆盖英中、1440／360／390／430、direct／previous／reduced 和双语抽屉，own-card 包含检查全过。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `f34f6c25fb8b763a0e6a66c08c69c7a0e8f2f3e1bf1c9940c5383d72fb84093b`、6 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=10000` zh-check **all clear**；本章英文 mobile 和 Step 6 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/reviewer-ml225/s6-en-1440-p2.png` 与 `.bot/out/reviewer-ml225/s6-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4400 dev server，轮末关闭。ML-225 保持开放，下一合格 P1 为 **ML-226**。新增／关闭协调 finding **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 6 | 0.7788 的裁剪副本抬到 0.80，但原始候选 loss 更大，所以选 −1.5576，再乘权重得到 −1.2131。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.37 Step 6 的 ML-225 收尾，把早先的 r=w=0.7788 独立构造例从 clip=0.80 算到最终 loss −1.2131。
+general reviewer 终审 scoped GO，Step 6 为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-226。
+基线 50 个 deep／出处缺口降为 0；最终 24 entries／56 states＋8 deep 全过，全部目标硬门通过。
+截图 `.bot/out/reviewer-ml225/s6-zh-390-p2.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
+本地页 `http://localhost:4400/learning-sglang/ml-sys/ch/37-off-policy-loss/?step=6`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-16 · ML-224：Ch.37 Step 6 的同一个 x 与非零近似代价
 
 - **起点与范围**：HEAD＝`a49621d8`，工作树干净。按上一轮报告取下一合格 P1 **ML-224**；手机 own-card 跟进从 `4740a951` 开始。只改 Ch.37 Step 6、Step 5→6 接缝、对应双语 deep／MDX、共享数字、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

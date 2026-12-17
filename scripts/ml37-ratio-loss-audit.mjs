@@ -322,6 +322,7 @@ async function deepEntry(step, lang, width, height) {
       lang === 'zh' ? '算术平均' : 'arithmetic',
     ] : [
       '−0.6931', '−0.8370', '0.4330', '1.7321', '−4.80', '−4.1569', '+0.6431',
+      '0.7788', '0.80', '−1.5576', '−1.6000', '−1.2131',
       lang === 'zh' ? '同一个 x' : 'same token x',
       lang === 'zh' ? '未测耗时' : 'no timing',
       lang === 'zh' ? '图外推导' : 'Derived · not drawn',
@@ -397,8 +398,8 @@ const step6Prose = [
 for (const [index, prose] of step6Prose.entries()) {
   if (!prose) { fail(`prose6-${index}`, 'missing scoped Step 6 source note'); continue; }
   for (const text of index === 0
-    ? ['same token x', 'clamp', '−0.6931', '−0.8370', '0.4330', '1.7321', '−4.80', '−4.1569', '+0.6431', 'No timing']
-    : ['同一个 x', 'clamp', '−0.6931', '−0.8370', '0.4330', '1.7321', '−4.80', '−4.1569', '+0.6431', '未测耗时']) {
+    ? ['same token x', 'clamp', '−0.6931', '−0.8370', '0.4330', '1.7321', '−4.80', '−4.1569', '+0.6431', '0.7788', '0.80', '−1.5576', '−1.6000', '−1.2131', 'No timing']
+    : ['同一个 x', 'clamp', '−0.6931', '−0.8370', '0.4330', '1.7321', '−4.80', '−4.1569', '+0.6431', '0.7788', '0.80', '−1.5576', '−1.6000', '−1.2131', '未测耗时']) {
     if (!prose.includes(text)) fail(`prose6-${index}`, `missing approximation source note ${text}`);
   }
 }
