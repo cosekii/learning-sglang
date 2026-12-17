@@ -19,6 +19,9 @@
   }, {
     caption: `B acquires row ${MRT3_REUSE_ROW_INDEX}. Codec and model inputs reset; A's K/V stays stored.`,
     captionZh: `B 获取第 ${MRT3_REUSE_ROW_INDEX} 行。codec 和模型输入重置，A 的 K/V 仍保留。`,
+  }, {
+    caption: 'B\'s first call primes the encoder. Received becomes 1; model frame stays 0.',
+    captionZh: 'B 的第一次调用只准备 encoder。received 变成 1，模型帧号仍为 0。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -44,7 +47,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5, 6], PHASE_MS = 900, REST_MS = 2200;
+  const PHASE_COUNTS = [5, 6, 5], PHASE_MS = 900, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -78,7 +81,10 @@
       data-retained-caches={step === 0 ? (phase >= 3 ? MRT3_REUSE_A_MODEL_FRAMES : 'unmarked') : undefined} data-output-independent={step === 0 ? (phase >= 4 ? 'shown' : 'waiting') : undefined}
       data-acquire-state={step === 1 ? (phase >= 1 ? 'acquired' : 'free') : undefined} data-codec-state={step === 1 ? (phase >= 2 ? 'reset' : 'old') : undefined}
       data-model-reset={step === 1 ? (phase >= 3 ? 'done' : 'old') : undefined} data-control-state={step === 1 ? (phase >= 4 ? 'configured' : 'old') : undefined}
-      data-retained-state={step === 1 ? (phase >= 5 ? 'confirmed' : 'stored') : undefined} data-b-output={step === 1 ? 'allocated' : undefined}>
+      data-retained-state={step === 1 ? (phase >= 5 ? 'confirmed' : 'stored') : undefined} data-b-output={step === 1 ? 'allocated' : undefined}
+      data-primer-encode={step === 2 ? (phase >= 1 ? 'ran' : 'waiting') : undefined} data-primer-gates={step === 2 ? (phase >= 2 ? 'skipped' : 'waiting') : undefined}
+      data-primer-output={step === 2 ? (phase >= 3 ? 'zero' : 'waiting') : undefined} data-primer-counters={step === 2 ? (phase >= 4 ? 'received1-frame0' : 'waiting') : undefined}
+      data-encode-first={step === 2 ? (phase >= 1 ? 0 : 1) : undefined} data-decode-first={step === 2 ? 1 : undefined}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
       {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'FREE ROW, KEEP CELLS' : 'CLOSE FREES THE ROW, NOT ITS CELLS', phone ? '释放行，旧格还在' : '关闭释放数据行，不清掉里面的格子')}</text>
@@ -199,6 +205,68 @@
         {/if}
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed acquire trace · not run' : 'Constructed acquire trace from open_row · no model or GPU run', phone ? '构造获取过程 · 未运行' : '按 open_row 构造获取过程 · 未运行模型或 GPU')}</text>
+      {:else if step === 2}
+      {#if !phone}
+        <text x="30" y="28" class="title">PRIME, DO NOT GENERATE</text>
+        <text x="30" y="56" class="pt">·</text>
+        <text x="42" y="56" class="small">primer = first warm-up call · B0 = first music input</text>
+        <text x="30" y="78" class="pt">·</text>
+        <text x="42" y="78" class="small">encode first flag ≠ decode first flag</text>
+        <g data-reuse-object="primer-input" data-state={phase >= 1 ? 'encoded' : 'waiting'}>
+          <rect x="30" y="104" width="660" height="56" rx="6" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="44" y="128" class="small strong">B0 enters with 3 reserved rows · 1 + 3 = 4 encode rows</text>
+          <text x="44" y="150" class="tag">{phase >= 1 ? 'first encode output codes: 0 · encode first flag 1→0' : 'encoder waiting · encode first flag 1'}</text>
+        </g>
+        <g data-reuse-object="primer-gates" data-state={phase >= 2 ? 'skipped' : 'waiting'}>
+          <rect x="30" y="184" width="660" height="62" rx="6" fill="var(--bg)" stroke={phase === 2 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="44" y="208" class="small strong">host received = 0 → generating filter is false</text>
+          <text x="44" y="230" class="tag">{phase >= 2 ? 'MODEL SKIPPED · DECODE SKIPPED · decode first flag stays 1' : 'model + decode wait · decode first flag 1'}</text>
+        </g>
+        <g data-reuse-object="primer-output" data-state={phase >= 3 ? 'zero' : 'waiting'}>
+          <rect x="30" y="270" width="660" height="56" rx="6" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="44" y="294" class="small strong">{phase >= 3 ? 'B.raw[0] = 0 · engine zero, not decoded audio' : 'B.raw[0] waits'}</text>
+          <text x="44" y="316" class="tag">A4 codes stay stored · nothing decodes them</text>
+        </g>
+        {#if phase >= 4}
+          <g data-reuse-object="primer-counters" data-state="received1-frame0">
+            <rect x="30" y="350" width="660" height="70" rx="6" fill="var(--bg)" stroke="var(--line)" />
+            <text x="44" y="376" class="small strong">AFTER CALL · host received 0→1 · model frame_index 0→0</text>
+            <text x="44" y="400" class="tag">next call: which K/V slot can B0 use?</text>
+          </g>
+        {/if}
+      {:else}
+        <text x="14" y="16" class="title">PRIME ONLY</text>
+        <text x="14" y="36" class="pt">·</text>
+        <text x="26" y="36" class="small">primer = first warm-up call</text>
+        <text x="14" y="56" class="pt">·</text>
+        <text x="26" y="56" class="small">encode first ≠ decode first</text>
+        <text x="14" y="76" class="pt">·</text>
+        <text x="26" y="76" class="small">{t('B0 = first music input', 'B0 = 第一帧音乐输入')}</text>
+        <g data-reuse-object="primer-input" data-state={phase >= 1 ? 'encoded' : 'waiting'}>
+          <rect x="14" y="92" width="292" height="42" rx="6" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="109" class="tag strong">B0 enters · 1 + 3 = 4 encode rows</text>
+          <text x="24" y="126" class="tag">{phase >= 1 ? 'encode output codes 0 · first 1→0' : 'encoder waits · first 1'}</text>
+        </g>
+        <g data-reuse-object="primer-gates" data-state={phase >= 2 ? 'skipped' : 'waiting'}>
+          <rect x="14" y="140" width="292" height="42" rx="6" fill="var(--bg)" stroke={phase === 2 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="24" y="157" class="tag strong">received 0 → no generation</text>
+          <text x="24" y="174" class="tag">{phase >= 2 ? 'MODEL + DECODE skipped · decode first 1' : 'model + decode wait'}</text>
+        </g>
+        <g data-reuse-object="primer-output" data-state={phase >= 3 ? 'zero' : 'waiting'}>
+          <rect x="14" y="188" width="292" height="40" rx="6" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="205" class="tag strong">{phase >= 3 ? 'B.raw[0] = 0 · engine zero' : 'B.raw[0] waits'}</text>
+          <text x="24" y="221" class="tag">no decode · A4 codes stay</text>
+        </g>
+        {#if phase >= 4}
+          <g data-reuse-object="primer-counters" data-state="received1-frame0">
+            <rect x="14" y="234" width="292" height="56" rx="6" fill="var(--bg)" stroke="var(--line)" />
+            <text x="24" y="253" class="tag strong">received 0→1 · frame_index 0→0</text>
+            <text x="24" y="271" class="tag">decode first 1 · model still has A K/V</text>
+            <text x="24" y="286" class="tag">next: which slot can B0 use?</text>
+          </g>
+        {/if}
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed primer trace · not run' : 'Constructed primer trace from engine.step · no model or GPU run', phone ? '构造 primer 过程 · 未运行' : '按 engine.step 构造 primer 过程 · 未运行模型或 GPU')}</text>
       {/if}
     </svg>
   </div>

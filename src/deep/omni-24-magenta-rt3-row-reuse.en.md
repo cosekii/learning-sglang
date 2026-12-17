@@ -122,3 +122,57 @@ The retained card maps **output codes** to `output_codes` and the **scores used 
 Step 3 runs B's first call. It shows why that call primes the encoder but skips model generation and codec decode, leaving `B.raw[0]=0` while the model frame stays 0.
 
 Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/engine.py:96-149`; `sglang_omni/models/magenta_rt3/components/spectrostream_graph.py:130-139`; `sglang_omni/models/magenta_rt3/components/spectrostream.py:258-266`; `sglang_omni/models/magenta_rt3/components/depthformer.py:377-441,540-586`; `sglang_omni/models/magenta_rt3/architecture.py:72-81`; `sglang_omni/models/magenta_rt3/offline.py:181-194`.
+
+## Step 3 · The first call primes without generating
+
+> **In one line:** B's first call runs the encoder, skips model generation and codec decode, writes an engine zero, then changes host received to 1 while model `frame_index` stays 0.
+
+### On the stage
+
+- A **primer** is the first warm-up call. B0 is B's first music input. One B row and three reserved rows form `1 + 3 = 4` encode rows.
+- The encoder runs and its first encode output codes are `0`. The encode first flag changes `1→0`. This flag is separate from the decode first flag.
+- The host's received count is still 0, so the generating filter `received > 0` is false. The stage closes both gates: **MODEL SKIPPED** and **DECODE SKIPPED**. The decode first flag stays 1.
+- `B.raw[0] = 0` comes from the engine's initialized output, not from codec decode. A4's old codes stay stored, and nothing decodes them into B's response.
+- After the call, host `received` changes `0→1`, while model `frame_index` stays `0→0`. The phone and desktop cards preserve both counters and the decode first flag. The closing question asks which K/V slot B0 can use on the next call.
+
+### Formula · the visible primer gates
+
+$$R_0=0\quad\Rightarrow\quad R_0>0\ \mathrm{is\ false}$$
+
+$$O_0=0\ \mathrm{(engine\ zero)}$$
+
+$$R_1=1,\qquad F_1=0,\qquad I_{encode}:1\rightarrow0,\qquad I_{decode}=1$$
+
+| Symbol | Meaning | Value on stage | Source |
+|---|---|---:|---|
+| $R_0$ | Host received before this call | 0 | `StreamRow.frames_received` |
+| $O_0$ | `B.raw[0]` | 0 | Initialized engine output |
+| $R_1$ | Host received after this call | 1 | End of `engine.step()` |
+| $F_1$ | Model `frame_index` after this call | 0 | Model step skipped |
+| $I_{encode}$ | Encode first flag | $1→0$ | `encode_step()` |
+| $I_{decode}$ | Decode first flag | 1 | Decode skipped |
+
+### The numbers on the stage
+
+| Event | Visible substitution | Result |
+|---|---|---|
+| Encode group | $1\ B+3\ reserved$ | 4 rows |
+| Encoder first call | first flag $1→0$ | output codes 0 |
+| Generation filter | received $0>0$ is false | model and decode skipped |
+| Engine output | no decode | `B.raw[0]=0` |
+| Host counter | received $0→1$ | 1 |
+| Model counter | `frame_index` $0→0$ | 0 |
+
+### Public evidence and scope
+
+`engine.step()` encodes every supplied row, selects generating rows only when `frames_received > 0`, leaves this group's output at zero when no row generates, and increments the host received count at the end (`engine.py:159-185,201-232`). The model's `frame_index` does not advance because `model.step()` did not run.
+
+`encode_step()` saves `is_first_step`, `encode_embedding_step()` clears the state flag, and the returned codes are masked to zero with the saved flag (`components/spectrostream.py:365,368-388`). Decode has a separate first flag. Its later multiplier is `1 - is_first_step`; this call never reaches it (`components/spectrostream.py:390-425`).
+
+**Not expanded in this deep dive:** the next call's window and depth attention masks. Step 4 derives the window mask; Step 5 follows the depth levels and the first actual decode. No Python test, server, model or GPU was run.
+
+### Next · deferred in this draft
+
+The next step will run B's first model frame at `frame_index=0`. It will write B0 into K/V window slot 0 before attention, then derive why A1–A4 remain stored but unreadable. That step is not yet included in this draft.
+
+Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/engine.py:159-232`; `sglang_omni/models/magenta_rt3/components/spectrostream.py:368-425`; `sglang_omni/models/magenta_rt3/components/frame_graph.py:79-100`.

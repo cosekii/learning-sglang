@@ -122,3 +122,57 @@ B 有两帧音乐和一个 flush。`generate_batch` 在调用 `open_row` 前，�
 第 3 步运行 B 的第一次调用，说明它为什么只准备 encoder、跳过模型生成和 codec decode，得到 `B.raw[0]=0`，模型帧号仍为 0。
 
 `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/engine.py:96-149`；`sglang_omni/models/magenta_rt3/components/spectrostream_graph.py:130-139`；`sglang_omni/models/magenta_rt3/components/spectrostream.py:258-266`；`sglang_omni/models/magenta_rt3/components/depthformer.py:377-441,540-586`；`sglang_omni/models/magenta_rt3/architecture.py:72-81`；`sglang_omni/models/magenta_rt3/offline.py:181-194`。
+
+## 第 3 步 · 第一次调用只准备，不生成
+
+> **一句话：** B 的第一次调用运行 encoder，跳过模型生成和 codec decode，写入 engine 零帧，再把主机 received 改成 1，模型 `frame_index` 仍为 0。
+
+### 图上是什么
+
+- **primer** 是第一次准备调用。B0 是 B 的第一帧音乐输入。一个 B 行和三个保留行组成 `1 + 3 = 4` 个 encode 行。
+- encoder 运行，第一次 encode 的输出 codes 是 `0`。encode first 标记从 `1→0`。它和 decode first 标记是两个独立标记。
+- 主机 received 仍为 0，所以生成过滤条件 `received > 0` 为假。图上关上两道门：**MODEL SKIPPED** 和 **DECODE SKIPPED**。decode first 标记保持 1。
+- `B.raw[0] = 0` 来自 engine 初始化好的输出，不来自 codec decode。A4 的旧 codes 仍然保留，没有任何东西把它们 decode 成 B 的回答。
+- 调用结束后，主机 `received` 从 `0→1`，模型 `frame_index` 保持 `0→0`。手机和桌面卡片都保留这两个计数和 decode first 标记。收尾追问下一次调用时 B0 能使用哪个 K/V 格。
+
+### 公式 · 图上可见的 primer 条件
+
+$$R_0=0\quad\Rightarrow\quad R_0>0\ \mathrm{is\ false}$$
+
+$$O_0=0\ \mathrm{(engine\ zero)}$$
+
+$$R_1=1,\qquad F_1=0,\qquad I_{encode}:1\rightarrow0,\qquad I_{decode}=1$$
+
+| 符号 | 含义 | 图上数值 | 来源 |
+|---|---|---:|---|
+| $R_0$ | 调用前的主机 received | 0 | `StreamRow.frames_received` |
+| $O_0$ | `B.raw[0]` | 0 | engine 初始化输出 |
+| $R_1$ | 调用后的主机 received | 1 | `engine.step()` 末尾 |
+| $F_1$ | 调用后的模型 `frame_index` | 0 | 模型步被跳过 |
+| $I_{encode}$ | encode first 标记 | $1→0$ | `encode_step()` |
+| $I_{decode}$ | decode first 标记 | 1 | decode 被跳过 |
+
+### 代入图上的数
+
+| 事件 | 图上代入 | 结果 |
+|---|---|---|
+| encode 组 | $1\ B+3\ reserved$ | 4 行 |
+| encoder 第一次调用 | first 标记 $1→0$ | 输出 codes 为 0 |
+| 生成过滤 | received $0>0$ 为假 | 模型和 decode 都跳过 |
+| engine 输出 | 没有 decode | `B.raw[0]=0` |
+| 主机计数 | received $0→1$ | 1 |
+| 模型计数 | `frame_index` $0→0$ | 0 |
+
+### 公开证据与边界
+
+`engine.step()` 编码每个提供的行，只在 `frames_received > 0` 时选择生成行；没有行生成时，这组输出保持为零。最后它增加主机 received（`engine.py:159-185,201-232`）。`model.step()` 没有运行，所以模型 `frame_index` 不前进。
+
+`encode_step()` 先保存 `is_first_step`，`encode_embedding_step()` 清掉状态标记，再用保存的标记把返回 codes 遮成零（`components/spectrostream.py:365,368-388`）。decode 有独立的 first 标记，后面的乘数是 `1 - is_first_step`；本次调用没有走到 decode（`components/spectrostream.py:390-425`）。
+
+**本段不展开：** 下一次调用的窗口和深度 attention mask。第 4 步推导窗口 mask，第 5 步跟随深度级别和第一次实际 decode。本章没有运行 Python 测试、服务器、模型或 GPU。
+
+### 接下来 · 本草稿尚未完成
+
+下一步会在 `frame_index=0` 运行 B 的第一个模型帧，先把 B0 写入 K/V 窗口第 0 格，再推导为什么 A1–A4 仍然实存却不可读。本草稿尚未包含这一步。
+
+`sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/engine.py:159-232`；`sglang_omni/models/magenta_rt3/components/spectrostream.py:368-425`；`sglang_omni/models/magenta_rt3/components/frame_graph.py:79-100`。
