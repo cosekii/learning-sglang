@@ -367,13 +367,13 @@ Public reuse lineage and measurements: #3780 → #4182 (realtime refresh reuse) 
 
 ### On the stage
 
-- This step stays on local Qwen3-ASR and expands Step 6's sentence that the Final checks the preview text as a guess token by token. It also applies when a refresh carries retained text as guesses: the realtime setup assigns `guessed_token_ids` before a refresh decode (`realtime.cpp:194-216`), and a DFlash prompt pass checks guesses the same way (`dflash_draft.cpp:246-284`).
+- This step stays on local Qwen3-ASR and expands Step 6's sentence that the Final checks the preview text as a guess token by token. The stage's constructed example is the transcriber's **non-draft branch** (`qwen3_asr_transcriber.cpp:360-404`). The same prompt-pass check also runs when a refresh carries retained text as guesses: the realtime setup assigns `guessed_token_ids` before a refresh decode (`realtime.cpp:194-216`), and the DFlash path checks guesses the same way (`dflash_draft.cpp:246-284`), but after that check DFlash proposes and verifies blocks instead of continuing through plain decoding (`dflash_draft.cpp:297-351`).
 - The example is constructed: one prompt, then three guessed tokens `Good`, `morning`, `.`. Every word is one token in this example. Blue marks the prompt and guesses; orange marks the target's own picks and the kept prefix; red marks the first miss and the dropped guess.
 - The target model is the one that writes the Final text. A guess is a token it is asked to check before selecting the guess itself. In one `prompt pass` the prompt and all three guesses go through the model together.
 - The target picks its own next token at each of those positions: after the prompt it picks `Good`, after guess 1 it picks `morning`, and after guess 2 it picks `!`. These three picks are the three checks shown under the guesses; the code also computes one more pick after the last guess, used only when every guess matches.
 - The compare loop runs left to right. Pick 1 matches guess 1 (`Good`), so `accepted_count` becomes 1; pick 2 matches guess 2 (`morning`), so `accepted_count` becomes 2; pick 3 (`!`) does not match guess 3 (`.`), so the loop stops at the first miss. Guesses after a miss are never accepted.
 - The model commits the two matched guesses, then trims the saved model positions: 3 guessed slots minus 2 accepted = 1 slot removed. The saved positions now hold only the prompt and the two kept guesses; the unmatched `.` is dropped.
-- The target's own pick at that index, `predicted[accepted_count]` = `!`, becomes the next token. If it is a stop token, the decode finishes; otherwise plain decoding continues from `!`.
+- In the non-draft branch shown on the stage, the target's own pick at that index, `predicted[accepted_count]` = `!`, becomes the next token. If it is a stop token, the decode finishes; otherwise plain decoding continues from `!`. The DFlash path uses the same check but then enters block proposal and verification, which the stage does not draw.
 
 ### Formula
 
@@ -394,7 +394,7 @@ $$
 | $\text{trim}$ | Saved positions removed | `cache.Trim(guessed_count - accepted_count)` |
 | $\text{next}$ | Next token after the accepted prefix | `predicted[accepted_count]` |
 
-The prompt pass concatenates the prompt embeddings and the guess embeddings (`qwen3_asr_transcriber.cpp:372-377`), runs one forward pass, and takes `argmax` over the logits from the last prompt position through the last guess (`:379-384`). The compare loop and trim are `:386-395`; `next_token` is `:396-397`, followed by plain decoding at `:400-403`.
+The prompt pass concatenates the prompt embeddings and the guess embeddings (`qwen3_asr_transcriber.cpp:372-377`), runs one forward pass, and takes `argmax` over the logits from the last prompt position through the last guess (`:379-384`). The compare loop and trim are `:386-395`; `next_token` is `:396-397`, followed by plain decoding at `:400-403` in this non-draft branch.
 
 ### The numbers on the stage
 
@@ -408,11 +408,11 @@ The prompt pass concatenates the prompt embeddings and the guess embeddings (`qw
 | Remaining saved positions | 1 prompt + 2 kept guesses | prompt + 2 |
 | Next token | $P_2$ | `!` |
 
-The prompt, tokens, picks and counts are constructed. The single prompt pass, left-to-right comparison, prefix commit, trim and continuation are the pinned code's. No measured DFlash latency is drawn on the stage.
+The prompt, tokens, picks and counts are constructed. The single prompt pass, left-to-right comparison, prefix commit and trim are the pinned code's; the plain-decoding continuation drawn on the stage is the non-draft branch's (`qwen3_asr_transcriber.cpp:400-403`), while the DFlash continuation is the block loop below. No measured DFlash latency is drawn on the stage.
 
 ### DFlash and the public numbers
 
-The DFlash draft path uses the same prompt-pass check when guesses ride in the prompt (`dflash_draft.cpp:246-284`), and after that verifies each proposed block the same way: compare the target's predictions with the proposed tokens in order, commit the matching prefix plus the target's next prediction, and trim the cache to the accepted positions (`dflash_draft.cpp:303-351`). In the pinned transcriber, the non-draft branch above runs these guessed-token checks when a refresh supplies guesses (`qwen3_asr_transcriber.cpp:360-404`).
+The DFlash draft path uses the same prompt-pass check when guesses ride in the prompt (`dflash_draft.cpp:246-284`). In this path the target's next pick becomes the anchor, and the loop then proposes a block and verifies it the same way: compare the target's predictions with the proposed tokens in order, commit the matching prefix plus the target's next prediction, and trim the cache to the accepted positions (`dflash_draft.cpp:297-351`). The stage labels its example as the non-draft branch so its plain-decoding line is not read onto DFlash; in the pinned transcriber, the non-draft branch runs these guessed-token checks when a refresh supplies guesses (`qwen3_asr_transcriber.cpp:360-404`).
 
 The public #3285 DFlash measurements are in this chapter's notes (the "What this chapter leaves out, and why" panel). They are two separate samples: a 392-clip decode-throughput table, and a kept negative on a different 18-minute single chunk where the draft was slower. The benchmark tables are not bound to an exact measurement SHA, and the two samples do not merge into a universal speedup; the stage does not draw either number.
 

@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4377/learning-sglang",
-  "checks": 16844,
+  "checks": 17888,
   "states": 120,
   "failures": [],
   "minFont": {
@@ -2809,9 +2809,19 @@
       "mutation": "trim-text-empty",
       "issues": 1,
       "sample": "trim text \"no trim\" != 3 − 2 = 1 slot cut"
+    },
+    {
+      "mutation": "prefix-text-wrong",
+      "issues": 1,
+      "sample": "phase 6 accepted card missing prefix Good, morning: ACCEPTED_COUNT | matched from the start | accepted_count = 2 | 2 kept: Good"
+    },
+    {
+      "mutation": "non-draft-label-removed",
+      "issues": 4,
+      "sample": "phase 6 missing label \"6 · NEXT TOKEN = target pick at accepted_count (2) → ! · non-draft: plain decode continues\""
     }
   ],
-  "seconds": 132,
+  "seconds": 143,
   "unexpected": [],
   "pass": true
 }
