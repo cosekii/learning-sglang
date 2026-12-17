@@ -76,8 +76,8 @@
     example: 'RUN S · session enabled · reply A = turn 1 · S1/S2 = speech-start IDs', exampleZh: '运行 S · session enabled · 回答 A = turn 1 · S1/S2 = 语音开始 ID',
     phoneExample: 'RUN S=enabled · reply A = turn 1', phoneExampleZh: '运行 S=enabled · 回答 A = turn 1',
     definition: "input group = later starts join unfinished S1 · final = ASR's finished result", definitionZh: 'input group = 后来的开始加入未完成 S1 · final = ASR 完成的结果',
-    definition2: 'reply context = active_reply_turn=1 · active_reply_origin_group_id=None', definition2Zh: 'reply context = active_reply_turn=1 · active_reply_origin_group_id=None',
-    phoneDefinition: ['input group = later starts join S1', 'reply context = turn 1 + origin None'], phoneDefinitionZh: ['input group = 后来开始加入 S1', 'reply context = turn 1 + origin None'],
+    definition2: 'reply context = A active + no earlier speech group · active_reply_turn=1 · active_reply_origin_group_id=None', definition2Zh: 'reply context = A 是当前回答 + 无更早语音组 · active_reply_turn=1 · active_reply_origin_group_id=None',
+    phoneDefinition: ['input group = later starts join S1', 'reply context = A active · no earlier group (None)'], phoneDefinitionZh: ['input group = 后来开始加入 S1', 'reply context = A 是当前回答 · 无更早语音组（None）'],
     legend: 'blue = playing or heard · orange = held output', legendZh: '蓝 = 播放中或已听 · 橙 = 暂存的声音',
     phoneLegend: 'blue = playing or heard · orange = held', phoneLegendZh: '蓝 = 播放或已听 · 橙 = 暂存',
     events: [

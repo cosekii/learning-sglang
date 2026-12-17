@@ -114,7 +114,7 @@ $$E=O\land A\land G\qquad N=C-P$$
 
 ### 图上是什么
 
-- 第 2 步支持的运行 S 留在 session `enabled`，使用自己的请求 R。回答 A 是 `active_reply_turn = 1`，`active_reply_origin_group_id = None`。**reply context** 是图上对这两个运行时字段的白话称呼，不是源码类名，也不是第 2 步的 `TentativeBargeInContext`。手机把字段缩写成 turn 1 和 origin `None`。S1 是第 2 步已经暂存的咳嗽，S2 是后来的语音开始，`final` 是 ASR 完成的结果。A1 起初已听完，A2、A3 起初暂存，桌面的 `waiting for final` 集合从 `{S1}` 开始。
+- 第 2 步支持的运行 S 留在 session `enabled`，使用自己的请求 R。回答 A 是 `active_reply_turn = 1`，`active_reply_origin_group_id = None`。**reply context** 是图上对这两个运行时字段的白话称呼，不是源码类名，也不是第 2 步的 `TentativeBargeInContext`。本例中，它表示回答 A 是当前回答，没有更早的来源语音组。手机写 `无更早语音组（None）`，并在例句行保留 turn 1；桌面保留两个字段名。S1 是第 2 步已经暂存的咳嗽，S2 是后来的语音开始，`final` 是 ASR 完成的结果。A1 起初已听完，A2、A3 起初暂存，桌面的 `waiting for final` 集合从 `{S1}` 开始。
 - S1 还在等 final 时 S2 开始。集合变成 `{S1, S2}`，演出 coordinator 把后来的开始并入未完成的 S1。手机事件卡也演出这次加入。
 - S1 的 final 文本为空。集合变成 `{S2}`，整组还没完成，所以 A2、A3 继续暂存。
 - S2 的 final 也为空。集合变空，`resume_output[turn 1]` 释放回答 A。A2 先播，A3 后播；末相显示 A2 已听完、A3 播放中。LLM/TTS 工作记录保持运行。

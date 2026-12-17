@@ -1,3 +1,27 @@
+## lane k1 · 2026-12-17 · Omni-185：Ch.16 Steps 1–3 的咳嗽角色与策略术语
+
+- **起点与范围**：HEAD＝`5e8768e569`，工作树干净。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。按 direction 取最老合格开放 P1 **Omni-185**，只改 Ch.16 Steps 1–3 的术语与对应双语 deep／MDX、生成 transcript、评分卡和本报告；不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。Step 1 首次推送遇 k2 新提交，按规则 rebase 后推送；最终作者提交为 Step 1 `945dee9e14`、Step 2 `1338e9c3e0` 和本步提交。
+- **Step 1 先具体事件，再出抽象名**：开场写「回答 A 播放时咳嗽」及 A1/A2/A3 的位置。桌面先显示各角色的白话工作，事件到达时才显示 VAD、ASR、Dialog、LLM/TTS 等缩写。ASR 是 `segment → final text`，Dialog 是 reply owner，fence 是交付前丢弃输出。手机保留同样的紧凑定义、未交付的 A3 被丢弃、无 prompt 或新工作。
+- **Step 2 用咳嗽解释 policy**：policy 根据咳嗽的开始和 final 事件，让回答 A 等待、恢复或停止；它仍给语音开始分组并跟踪回答 turn。Run S 的契约、sources、policy 和两段暂存不变，Run U 仍走普通 `INTERRUPT`。
+- **Step 3 展开 reply context**：直接写「A 是当前回答，没有更早语音组」，桌面保留 `active_reply_turn=1` 和 `active_reply_origin_group_id=None`；手机写 `no earlier group (None)`。恢复仍要求等待集合为空、没有非空 final、同一 active turn 且没有更新的已确认输入，origin 不做相等比较。
+- **已审机制未返工**：三步只改解释与首现顺序，没有改 Omni-183 的恢复身份、契约、accepted-prefix 或重播边界，也没有改 Omni-184 的 ASR 失败关闭顺序。Steps 4–5 未改。
+- **独立 reviewer**：Step 1 初审指出抽象角色先于咳嗽、ASR 文字模糊 partial/final、手机终态漏定义；Step 3 初审指出 `origin` 和 `None` 仍无白话。逐项修正后，三位 scoped reviewer 分别给 Steps 1、2、3 及相邻接缝 **GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 均为 0。真实儿童冷读未运行。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `0c5a6e9fd38c8b3a4dcbe0ab96caf77212058f64edcb9a4e624962615d3e3d7f`、**5 steps、0 flags**；全章英文 mobile 和 Steps 1–3 中文三宽 mobile 均 **no layout breaks**；各步 readability **0 mechanical problems**；deep-check **ok（5 steps）**；`WAIT=23000` zh-check **all clear**；`git diff --check` 通过。
+- **证据边界**：代表图在 `.bot/out/omni185-step1-final/zh-phone-final.png`、`.bot/out/omni185-step2/zh-phone-final.png`、`.bot/out/omni185-step3-final/zh-phone-final.png`，另有桌面、动画相位和双语 deep 图。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 session／ASR／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4969** dev server，轮末关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：Omni-185 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。下一单元先重读 direction／review，再核对 Omni-186 是否仍是目标错配；不自行改写 Ch.17 冒充修复。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | 咳嗽让回答 A 停下；没有识别出话，所以两段声音没播，也没有新回答。 | 12 | 24 | 0 | 0 |
+| 2 | 一种方式让回答等待并留下两段声音，另一种让回答停止并丢掉那两段。 | 12 | 24 | 0 | 0 |
+| 3 | 两次语音开始都没有识别出话，所以暂存的两段回答声音重新播放。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-185 作者返工，Ch.16 Steps 1–3 用同一咳嗽例解释角色、policy、reply context 和 fence，先具体事件再出抽象名。
+三位 reviewer 跟进终审均 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 139 页、transcript 双跑同 SHA、全章英文 mobile、三步中文 mobile、readability、deep-check、zh-check 全过。
+截图 `.bot/out/omni185-step3-final/zh-phone-final.png`；PNG 目检和真实儿童冷读未跑，真实 session／ASR／GPU 也未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/16-false-barge-in-recovery/?step=3`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-17 · ML-231：Ch.39 Step 3 的 tokenizer 入口与信任边界
 
 - **起点与范围**：HEAD＝`99312472f3`，工作树干净。ML-230 经主人复审无需返工，按 direction 接 **ML-231**。只改 Ch.39 Step 3 及 Steps 2→3→4 接缝、双语 deep／MDX、规划来源、生成 transcript、定向审计、评分卡和本报告；不改 ML-230、ML-229、ML-232、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

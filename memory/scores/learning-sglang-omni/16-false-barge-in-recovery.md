@@ -1,5 +1,17 @@
 # 第 16 章评分卡 · Recover a false barge-in
 
+## 2026-12-17 作者 scoped 复审 · Omni-185 Step 3 与相邻接缝
+
+**general reviewer 跟进终审 scoped GO，must-fix 0；Omni-185 留给协调固定复审。** Step 3 与 Step 2→3→4 接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 小学生复述：两次语音开始都没有识别出话，所以暂存的两段回答声音重新播放。
+
+- `reply context` 现在直接说明「A 是当前回答，没有更早语音组」，桌面保留 `active_reply_turn=1` 和 `active_reply_origin_group_id=None`。手机写 `no earlier group (None)`，例句行保留 turn 1。恢复仍要求等待集合为空、没有非空 final、同一 active turn 且没有更新的已确认输入；origin 不做相等比较。
+- 初审指出 `origin` 和 `None` 在手机上仍无白话；修正后复审通过。Step 2 的 Run S、request R、两段暂存和 Step 4 的非空 final 接缝不变，没有改回已关闭的 Omni-183 机制。
+- build **139 页**；transcript 连跑同 SHA-256 `0c5a6e9fd38c8b3a4dcbe0ab96caf77212058f64edcb9a4e624962615d3e3d7f`、**5 steps、0 flags**；全章英文 mobile、Step 3 中文三宽 mobile、readability、deep-check、`WAIT=23000` zh-check 与 `git diff --check` 全过。截图在 `.bot/out/omni185-step3-final/`；当前模型和 reviewer 均不能读取 PNG，未声称视觉通过。真实儿童冷读、真实 session／ASR／模型／GPU、辅助技术和全站回归未运行。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 3 | 12 | 两次语音开始都没有识别出话，所以暂存的两段回答声音重新播放。 | 24 | 0 / 0 | GO · Omni-185 作者材料 |
+
 ## 2026-12-17 作者 scoped 复审 · Omni-185 Step 2 与相邻接缝
 
 **general reviewer scoped GO，must-fix 0；Omni-185 留给协调固定复审。** Step 2 与 Step 1→2→3 接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 小学生复述：一种方式让回答等待并留下两段声音，另一种让回答停止并丢掉那两段声音。
