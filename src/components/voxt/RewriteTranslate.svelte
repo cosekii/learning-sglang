@@ -59,8 +59,12 @@
     en: 'The picture builds in order: a pill for the Rewrite shortcut, a box saying the microphone starts, and a card panel. The selection lands in the card as a block, a typed line grows from add to add the time and a row of up to four picture slots appears, a send strip says the shortcut again or Enter sends and Esc closes without sending, and a failure strip says a failed send comes back with everything kept and Enter sends again.',
     zh: '画面按顺序形成：一个改写快捷键的牌子、一个写着麦克风启动的框和一个卡片面板。选中的文字落成卡片里的一个块，补打的那行字从 add 长成 add the time，出现一排最多四张图的格子，发送条说再按快捷键或回车发送、Esc 不发送就关闭，失败条说发送失败会带着错误回来、所有内容保留、回车再发。',
   }, {
-    en: 'The picture builds in order: three tagged blocks, selected text, typed text and the spoken instruction, merge into one request box whose second line changes from to the language model to selection + typed to selection + typed + instruction and finally to sent in that order. A formula line fixes the order, two strips give the typed-text cases (when nothing is selected, typed text with speech is the source; typed text alone becomes the instruction) and the speech-alone request; with no speech and no typed text, nothing is sent, because the request would have no instruction. Two lines say the card\'s latest text and pictures are read at send and win over the clipboard picture.',
-    zh: '画面按顺序形成：三个带标签的块——选中的文字、补打的字和口述的指令——汇入一个请求框，框里的第二行从发给语言模型变成选中 + 补打、再变成选中 + 补打 + 指令，最后变成按这个顺序发出。一行算式固定顺序，两条带子分别给出补打的字的情况（没选中时，补打和说话一起才是来源；只补打时变成指令）和只有语音的情况；连话也没说、也没补打时，什么也不发，因为请求会没有指令。最后两行说发送时才读卡片上最新的文字和图片，并且它们盖过剪贴板里的图。',
+    en: 'The picture builds in order: one box labelled USER MESSAGE SENT TO THE MODEL shows the complete text the model receives. Its three tagged parts appear one at a time: <selected_text> around the selected sentence, then <typed_text> around add the time, then <instruction> around make it sound sure. A formula keeps the tag order selected_text, typed_text, instruction and says an empty part is left out. Two no-selection examples follow: with typed text and speech, the typed text fills selected_text and there is no typed_text block; with typed text and no speech, the typed text becomes the instruction alone. Two lines add that nothing selected or typed sends the spoken instruction alone, and no typed or spoken instruction sends nothing, even with a selection or earlier turn. The last lines say the card\'s latest text and pictures are read at send and win over the clipboard picture; a window that will not be sent is never shot.',
+    zh: '画面按顺序形成：一个标着「发给模型的用户消息」的框显示模型收到的完整文字。三个带标签的部分按顺序一个一个出现：<selected_text> 包着选中的句子，然后 <typed_text> 包着 add the time，最后 <instruction> 包着 make it sound sure。一行公式固定标签顺序 selected_text、typed_text、instruction，并说空的部分不写。接着是两个没选中的例子：补打又说话时，补打的字填进 selected_text，没有 typed_text 块；只补打没说话时，补打的字单独变成指令。两行小字补充：没选中也没补打，就只发口述指令；没补打也没口述指令，就什么都不发，就算有选区或上一轮也一样。最后几行说发送时才读卡片上最新的文字和图片，它们盖过剪贴板里的图；不会发送的窗口不会被截图。',
+    phone: {
+      en: 'The picture builds in order: one box labelled USER MESSAGE SENT TO THE MODEL shows the complete text the model receives. Its three tagged parts appear one at a time: <selected_text> around the selected sentence, then <typed_text> around add the time, then <instruction> around make it sound sure. A formula keeps the tag order selected_text, typed_text, instruction. Two no-selection examples follow: with typed text and speech, the typed text fills selected_text and there is no typed_text block; with typed text and no speech, the typed text becomes the instruction alone. Three lines add that nothing selected or typed sends the spoken instruction alone, nothing typed or spoken sends nothing, and that text and pictures are read off the card at send and an unsent window is never shot.',
+      zh: '画面按顺序形成：一个标着「发给模型的用户消息」的框显示模型收到的完整文字。三个带标签的部分按顺序一个一个出现：<selected_text> 包着选中的句子，然后 <typed_text> 包着 add the time，最后 <instruction> 包着 make it sound sure。一行公式固定标签顺序 selected_text、typed_text、instruction。接着是两个没选中的例子：补打又说话时，补打的字填进 selected_text，没有 typed_text 块；只补打没说话时，补打的字单独变成指令。三行小字补充：没选中也没补打就只发口述指令；没补打也没说话就什么都不发；发送时才读卡片的文字和图片，不发送的窗口不截图。',
+    },
   }, {
     en: 'The picture builds in order: the card shows the answer growing word by word from I to the whole sentence. The same app window on the right still shows the selected text. Once the answer is complete, the insert strip says to activate the original app first and run the Ch. 7 checks; then the same app shows the answer pasted, with a check that the Ch. 7 checks passed. Two lines add that a refused insert keeps the answer in the card and a failed request stays there to try again.',
     zh: '画面按顺序形成：卡片里的答案一段一段长出来，从 I 长到整句。右边同一个 app 的窗口还显示选中的文字。答案完整后，插入条说先激活原来的 app 并跑第 7 章的检查；接着同一个 app 显示已经贴进去的答案，并打勾说第 7 章检查通过。最后两行补充被拒绝的插入会把答案留在卡片里，失败的请求也留在那里可以重试。',
@@ -106,7 +110,7 @@
   const H = $derived((phone ? [314, 300, 306, 352, 314, 356, 356] : [560, 430, 560, 560, 440, 560, 560])[step]);
   const LP_PHONE = [6, 6, 6, 6, 6, 6, 6];
 
-  const PHASE_COUNTS = [6, 4, 5, 5, 6, 8, 6];
+  const PHASE_COUNTS = [6, 4, 5, 7, 6, 8, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -131,7 +135,7 @@
     [{ x: 14, y: 60, w: 272, h: 46 }, { x: 14, y: 166, w: 272, h: 34 }, { x: 14, y: 196, w: 272, h: 18 }, { x: 14, y: 208, w: 272, h: 34 }, { x: 14, y: 60, w: 272, h: 42 }, { x: 14, y: 250, w: 272, h: 44 }],
     [{ x: 14, y: 70, w: 272, h: 54 }, { x: 14, y: 128, w: 272, h: 20 }, { x: 14, y: 146, w: 272, h: 36 }, { x: 14, y: 192, w: 272, h: 20 }],
     [{ x: 8, y: 38, w: 324, h: 40 }, { x: 16, y: 102, w: 308, h: 44 }, { x: 16, y: 144, w: 308, h: 44 }, { x: 16, y: 186, w: 308, h: 42 }, { x: 16, y: 224, w: 308, h: 48 }],
-    [{ x: 8, y: 36, w: 324, h: 84 }, { x: 8, y: 122, w: 324, h: 44 }, { x: 8, y: 180, w: 324, h: 42 }, { x: 8, y: 222, w: 324, h: 42 }, { x: 8, y: 266, w: 324, h: 48 }],
+    [{ x: 12, y: 42, w: 316, h: 80 }, { x: 12, y: 42, w: 316, h: 80 }, { x: 12, y: 42, w: 316, h: 80 }, { x: 8, y: 130, w: 324, h: 68 }, { x: 8, y: 202, w: 324, h: 54 }, { x: 24, y: 260, w: 292, h: 24 }, { x: 8, y: 278, w: 324, h: 46 }],
     [{ x: 14, y: 60, w: 272, h: 48 }, { x: 14, y: 60, w: 272, h: 48 }, { x: 14, y: 60, w: 272, h: 48 }, { x: 14, y: 60, w: 272, h: 48 }, { x: 10, y: 238, w: 280, h: 44 }, { x: 14, y: 156, w: 272, h: 42 }],
     [{ x: 14, y: 58, w: 312, h: 26 }, { x: 14, y: 90, w: 312, h: 56 }, { x: 10, y: 156, w: 320, h: 34 }, { x: 14, y: 212, w: 312, h: 22 }, { x: 14, y: 230, w: 312, h: 22 }, { x: 14, y: 248, w: 312, h: 22 }, { x: 14, y: 266, w: 312, h: 22 }, { x: 10, y: 310, w: 320, h: 28 }],
     [{ x: 8, y: 34, w: 324, h: 66 }, { x: 8, y: 99, w: 324, h: 26 }, { x: 8, y: 123, w: 324, h: 78 }, { x: 8, y: 208, w: 324, h: 58 }, { x: 8, y: 214, w: 324, h: 50 }, { x: 8, y: 260, w: 324, h: 74 }],
@@ -139,7 +143,7 @@
     [{ x: 16, y: 98, w: 318, h: 72 }, { x: 386, y: 98, w: 318, h: 62 }, { x: 386, y: 164, w: 318, h: 42 }, { x: 386, y: 210, w: 318, h: 52 }, { x: 16, y: 96, w: 318, h: 68 }, { x: 20, y: 292, w: 680, h: 108 }],
     [{ x: 16, y: 104, w: 688, h: 56 }, { x: 16, y: 168, w: 688, h: 44 }, { x: 16, y: 196, w: 688, h: 44 }, { x: 16, y: 246, w: 688, h: 28 }],
     [{ x: 20, y: 110, w: 170, h: 164 }, { x: 250, y: 106, w: 430, h: 56 }, { x: 250, y: 172, w: 430, h: 120 }, { x: 250, y: 316, w: 430, h: 56 }, { x: 20, y: 462, w: 680, h: 56 }],
-    [{ x: 20, y: 86, w: 300, h: 224 }, { x: 380, y: 150, w: 320, h: 120 }, { x: 20, y: 380, w: 680, h: 44 }, { x: 20, y: 436, w: 680, h: 44 }, { x: 20, y: 430, w: 680, h: 80 }],
+    [{ x: 32, y: 102, w: 656, h: 48 }, { x: 32, y: 164, w: 656, h: 48 }, { x: 32, y: 226, w: 656, h: 48 }, { x: 20, y: 290, w: 680, h: 56 }, { x: 20, y: 352, w: 680, h: 56 }, { x: 24, y: 420, w: 672, h: 24 }, { x: 24, y: 444, w: 672, h: 88 }],
     [{ x: 16, y: 104, w: 318, h: 66 }, { x: 16, y: 104, w: 318, h: 66 }, { x: 16, y: 104, w: 318, h: 66 }, { x: 16, y: 104, w: 318, h: 66 }, { x: 16, y: 276, w: 688, h: 58 }, { x: 386, y: 104, w: 318, h: 68 }],
     [{ x: 16, y: 98, w: 688, h: 40 }, { x: 16, y: 112, w: 688, h: 64 }, { x: 16, y: 230, w: 688, h: 44 }, { x: 32, y: 310, w: 160, h: 62 }, { x: 198, y: 310, w: 160, h: 62 }, { x: 364, y: 310, w: 160, h: 62 }, { x: 530, y: 310, w: 160, h: 62 }, { x: 16, y: 450, w: 688, h: 40 }],
     [{ x: 370, y: 64, w: 330, h: 100 }, { x: 370, y: 64, w: 330, h: 100 }, { x: 370, y: 64, w: 330, h: 100 }, { x: 370, y: 64, w: 330, h: 100 }, { x: 16, y: 320, w: 688, h: 72 }, { x: 16, y: 396, w: 688, h: 130 }],
@@ -158,12 +162,6 @@
   const selL1 = t('i might be able to', 'i might be able to');
   const selL2 = t('come friday, not sure yet', 'come friday, not sure yet');
   const typedShown = $derived(phase >= 3 ? typedText : t('add', 'add'));
-  const requestLine = $derived([
-    t('to the language model', '发给语言模型'),
-    t('selection + typed', '选中 + 补打'),
-    t('selection + typed + instruction', '选中 + 补打 + 指令'),
-    t('→ sent in that order', '→ 按这个顺序发出'),
-  ][Math.min(Math.max(phase - 1, 0), 3)]);
   const answerShown = $derived([
     'I',
     'I can come',
@@ -425,78 +423,86 @@
 
       {#if step === 3}
         {#if !phone}
-          <text x={W / 2} y="27" text-anchor="middle" class="title">{t('ONE REQUEST · A FIXED ORDER', '一个请求 · 固定顺序')}</text>
-          <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('the parts always travel in the same order', '几个部分永远按同一个顺序走')}</text>
-          <rect x="20" y="86" width="300" height="64" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="36" y="110" class="label blue">{t('<selected_text>', '<selected_text>')}</text>
-          <text x="36" y="134" class="mono">{selShort}</text>
-          <rect x="20" y="166" width="300" height="64" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="36" y="190" class="label">{t('<typed_text>', '<typed_text>')}</text>
-          <text x="36" y="214" class="mono">{typedText}</text>
-          <rect x="20" y="246" width="300" height="64" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="36" y="270" class="label">{t('<instruction>', '<instruction>')}</text>
-          <text x="36" y="294" class="mono">{t('spoken: "make it sound sure"', '口述："make it sound sure"')}</text>
+          <text x={W / 2} y="27" text-anchor="middle" class="title">{t('ONE REQUEST · ONE TEXT MESSAGE', '一个请求 · 一条文字消息')}</text>
+          <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('three tagged parts in one text message, in order', '一条文字消息，三个带标签的部分按顺序排')}</text>
+          <rect x="20" y="62" width="680" height="222" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="36" y="84" class="label">{t('USER MESSAGE SENT TO THE MODEL', '发给模型的用户消息')}</text>
+          <rect x="36" y="94" width="648" height="182" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="50" y="112" class="code blue">{t('<selected_text>', '<selected_text>')}</text>
+          <text x="50" y="128" class="code">{selText}</text>
+          <text x="50" y="144" class="code blue">{t('</selected_text>', '</selected_text>')}</text>
           {#if phase >= 1}
-            <line x1="320" y1="118" x2="390" y2="190" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
-            <line x1="320" y1="198" x2="390" y2="210" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
-            <line x1="320" y1="278" x2="390" y2="230" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
-            <rect x="396" y="150" width="304" height="120" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="548" y="196" text-anchor="middle" class="label">{t('ONE REQUEST', '一个请求')}</text>
-            <text x="548" y="224" text-anchor="middle" class="detail">{requestLine}</text>
-            <text x={W / 2} y="346" text-anchor="middle" class="formula">{t('selection → typed → instruction · always this order', '选中文字 → 补打的字 → 指令 · 永远这个顺序')}</text>
+            <text x="50" y="174" class="code ok">{t('<typed_text>', '<typed_text>')}</text>
+            <text x="50" y="190" class="code">{typedText}</text>
+            <text x="50" y="206" class="code ok">{t('</typed_text>', '</typed_text>')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="20" y="380" width="680" height="44" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="407" class="detail">{t('nothing selected? typed and spoke → the typed text is the source; typed and did not speak → it becomes the instruction', '没选中？补打又说了话 → 补打的字是来源；补打但没说话 → 它变成指令')}</text>
+            <text x="50" y="236" class="code">{t('<instruction>', '<instruction>')}</text>
+            <text x="50" y="252" class="code">{instruction}</text>
+            <text x="50" y="268" class="code">{t('</instruction>', '</instruction>')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="20" y="436" width="680" height="44" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="463" class="detail">{t('nothing selected or typed? speech alone; no typed or spoken instruction → nothing sent', '没选中也没补打？只有口述；没补打也没说话 → 不发')}</text>
+            <rect x="20" y="290" width="680" height="56" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="36" y="310" class="label">{t('NO SELECTION · TYPED + SPOKE → TYPED FILLS <selected_text>', '没选中 · 补打 + 说话 → 补打的字填进 <selected_text>')}</text>
+            <text x="36" y="334" class="code"><tspan fill="var(--accent)">{'<selected_text>'}</tspan>{typedText}<tspan fill="var(--accent)">{'</selected_text>'}</tspan>{'  '}{'<instruction>'}{instruction}{'</instruction>'}</text>
           {/if}
           {#if phase >= 4}
-            <text x="28" y="506" class="pt">·</text>
-            <text x="38" y="506" class="detail">{t("text and pictures are read off the card when the answer is asked for", '要发送时才读卡片上最新的文字和图片')}</text>
-            <text x="28" y="528" class="pt">·</text>
-            <text x="38" y="528" class="detail">{t("they win over the clipboard's picture; a window that will not be sent is never shot", '它们盖过剪贴板里的图；不会发送的窗口不会被截图')}</text>
+            <rect x="20" y="352" width="680" height="56" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="36" y="372" class="label">{t('NO SELECTION · TYPED, NO SPEECH → TYPED MOVES INTO <instruction>', '没选中 · 只补打，没说话 → 补打的字移进 <instruction>')}</text>
+            <text x="36" y="396" class="code">{'<instruction>'}{typedText}{'</instruction>'}</text>
+          {/if}
+          {#if phase >= 5}
+            <text x={W / 2} y="432" text-anchor="middle" class="formula">{t('selected_text → typed_text → instruction · an empty part is left out', 'selected_text → typed_text → instruction · 空的部分不写')}</text>
+          {/if}
+          {#if phase >= 6}
+            <text x="28" y="456" class="pt">·</text>
+            <text x="38" y="456" class="detail">{t('nothing selected or typed → the spoken instruction alone (same <instruction> shape)', '没选中也没补打 → 只有口述指令（同样是 <instruction> 形状）')}</text>
+            <text x="28" y="478" class="pt">·</text>
+            <text x="38" y="478" class="detail">{t('no typed or spoken instruction → nothing sent, even with a selection or earlier turn', '没补打也没口述指令 → 什么都不发，就算有选区或上一轮')}</text>
+            <text x="28" y="502" class="pt">·</text>
+            <text x="38" y="502" class="detail">{t('text and pictures are read off the card when the answer is asked for', '要发送时才读卡片上最新的文字和图片')}</text>
+            <text x="28" y="524" class="pt">·</text>
+            <text x="38" y="524" class="detail">{t("they win over the clipboard's picture; a window that will not be sent is never shot", '它们盖过剪贴板里的图；不会发送的窗口不会被截图')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/session/write.go; internal/compose/compose.go (RewriteMessage).', '出处：internal/session/write.go；internal/compose/compose.go（RewriteMessage）。')}</text>
         {:else}
-          <text x="14" y="18" text-anchor="start" class="title">{t('ONE REQUEST · ORDER', '一个请求 · 固定顺序')}</text>
-          <text x={W / 2} y="33" text-anchor="middle" class="subtitle">{t('the parts always travel in the same order', '几个部分永远按同一个顺序走')}</text>
-          <rect x="10" y="40" width="320" height="24" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="20" y="56" class="label blue">{t('<selected_text>', '<selected_text>')}</text>
-          <text x="320" y="56" text-anchor="end" class="mono">{selShort}</text>
-          <rect x="10" y="68" width="320" height="24" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="20" y="84" class="label">{t('<typed_text>', '<typed_text>')}</text>
-          <text x="320" y="84" text-anchor="end" class="mono">{typedText}</text>
-          <rect x="10" y="96" width="320" height="24" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="20" y="112" class="label">{t('<instruction>', '<instruction>')}</text>
-          <text x="320" y="112" text-anchor="end" class="mono">{t('spoken: "make it sound sure"', '口述：make it sound sure')}</text>
+          <text x="14" y="18" text-anchor="start" class="title">{t('ONE REQUEST · MESSAGE', '一个请求 · 一条消息')}</text>
+          <text x={W / 2} y="33" text-anchor="middle" class="subtitle">{t('three tagged parts in one text message, in order', '一条文字消息，三个带标签的部分按顺序排')}</text>
+          <rect x="8" y="38" width="324" height="88" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="20" y="51" class="label">{t('USER MESSAGE SENT TO THE MODEL', '发给模型的用户消息')}</text>
+          <text x="18" y="66" class="code"><tspan fill="var(--accent)">{'<selected_text>'}</tspan>{'i might be able to come friday,'}</text>
+          <text x="18" y="80.5" class="code">{'not sure yet'}<tspan fill="var(--accent)">{'</selected_text>'}</tspan></text>
           {#if phase >= 1}
-            <rect x="10" y="124" width="320" height="40" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="20" y="139" text-anchor="start" class="label">{t('ONE REQUEST', '一个请求')}</text>
-            <text x="20" y="156" text-anchor="start" class="detail">{requestLine}</text>
-            <text x={W / 2} y="178" text-anchor="middle" class="formula">{t('selected → typed → instruction', '选中 → 补打 → 指令')}</text>
+            <text x="18" y="99" class="code"><tspan fill="var(--gen)">{'<typed_text>'}</tspan>{typedText}<tspan fill="var(--gen)">{'</typed_text>'}</tspan></text>
           {/if}
           {#if phase >= 2}
-            <rect x="10" y="184" width="320" height="36" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="20" y="198" class="detail">{t('nothing selected? typed and spoke → source', '没选中？补打又说了话 → 是来源')}</text>
-            <text x="20" y="213" class="detail">{t('typed and did not speak → instruction', '补打但没说话 → 变成指令')}</text>
+            <text x="18" y="117.5" class="code">{'<instruction>'}{instruction}{'</instruction>'}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="10" y="225" width="320" height="36" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="20" y="239" class="detail">{t('nothing selected or typed? speech alone', '没选中也没补打？只有口述')}</text>
-            <text x="20" y="254" class="detail">{t('no typed or spoken instruction → nothing sent', '没补打也没说话 → 不发')}</text>
+            <rect x="8" y="130" width="324" height="68" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="20" y="144" class="label">{t('NO SELECTION · TYPED + SPOKE', '没选中 · 补打 + 说话')}</text>
+            <text x="20" y="158.5" class="label">{t('→ TYPED FILLS <selected_text>', '→ 补打的字填进 <selected_text>')}</text>
+            <text x="16" y="176" class="code"><tspan fill="var(--accent)">{'<selected_text>'}</tspan>{typedText}<tspan fill="var(--accent)">{'</selected_text>'}</tspan></text>
+            <text x="16" y="190.5" class="code">{'<instruction>'}{instruction}{'</instruction>'}</text>
           {/if}
           {#if phase >= 4}
-            <text x="14" y="276" class="pt">·</text>
-            <text x="24" y="276" class="detail">{t('card text & pictures read at send', '发送时才读卡片的字和图')}</text>
-            <text x="14" y="292" class="pt">·</text>
-            <text x="24" y="292" class="detail">{t("they win over the clipboard picture", '它们盖过剪贴板的图')}</text>
-            <text x="14" y="308" class="pt">·</text>
-            <text x="24" y="308" class="detail">{t('an unsent window is never shot', '不发送的窗口不截图')}</text>
+            <rect x="8" y="202" width="324" height="54" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="20" y="216" class="label">{t('NO SELECTION · TYPED, NO SPEECH', '没选中 · 只补打，没说话')}</text>
+            <text x="20" y="230.5" class="label">{t('→ TYPED MOVES INTO <instruction>', '→ 补打的字移进 <instruction>')}</text>
+            <text x="16" y="248" class="code">{'<instruction>'}{typedText}{'</instruction>'}</text>
           {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: write.go; compose.go.', '出处：write.go；compose.go。')}</text>
+          {#if phase >= 5}
+            <text x={W / 2} y="272" text-anchor="middle" class="formula">{t('selected_text → typed_text → instruction', 'selected_text → typed_text → instruction')}</text>
+          {/if}
+          {#if phase >= 6}
+            <text x="12" y="290" class="pt">·</text>
+            <text x="20" y="290" class="detail">{t('no selection or typed → speech alone', '没选中也没补打 → 只有口述')}</text>
+            <text x="12" y="305" class="pt">·</text>
+            <text x="20" y="305" class="detail">{t('nothing typed or spoken → nothing sent', '没补打也没说话 → 什么都不发')}</text>
+            <text x="12" y="320" class="pt">·</text>
+            <text x="20" y="320" class="detail">{t('send reads card text + pictures · no unsent shot', '发送时读卡片文字和图 · 不发送不截图')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('write.go; compose.go (RewriteMessage).', '出处：write.go；compose.go（RewriteMessage）。')}</text>
         {/if}
       {/if}
 
@@ -762,6 +768,7 @@
   .cut { font-size: 12px; font-weight: 650; fill: var(--accent); }
   .formula { font-family: var(--mono); font-size: 12px; font-weight: 650; fill: var(--fg); }
   .mono { font-family: var(--mono); font-size: 11.5px; fill: var(--fg); }
+  .code { font-family: var(--mono); font-size: 11.5px; fill: var(--fg); }
   .blue { fill: var(--accent); }
   .ok { fill: var(--gen); }
   .eos { fill: var(--eos); }
@@ -772,5 +779,6 @@
     .title { font-size: 13px; }
     .subtitle, .label, .detail, .cut, .formula, .footnote { font-size: 11px; }
     .mono { font-size: 10.5px; }
+    .code { font-size: 11px; }
   }
 </style>

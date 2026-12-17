@@ -1,5 +1,17 @@
 # 第 17 章评分卡 · Rewrite and Translate
 
+## 2026-12-16 作者修旧（待协调固定复审）· Voxt-221
+
+**Voxt-221 修复范围：** Step 4（请求）把三个陈列块换成模型实际收到的完整用户消息框。框内按 `RewriteMessage` 的 `wrap` 输出完整的 `<selected_text>`…`</selected_text>`、`<typed_text>`…`</typed_text>`、`<instruction>`…`</instruction>` 三段，按顺序逐段出现；后面给出两个无选区例子的实际消息：补打 + 说话时补打的字填进 `<selected_text>`、没有 `<typed_text>` 块，只补打没说话时只剩 `<instruction>` 包着补打的字。公式写标签顺序与「空的部分不写」，底部保留只有口述、什么都不发与发送时读卡片／剪贴板图的说明；手机布局把每个带标签的部分压成一行（选区折成两行），合并发送时读取一行并在 deep 标明省略的剪贴板图片对比与单独空部分规则。双语 deep、MDX、transcript 同步。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 4 | 自检 12 | 模型收到一条文字消息：选中的文字、补打的字、口述指令包在三个标签里按顺序排；没选中时，补打的字填进 selected_text 或单独变成指令。 | 自检 24 | 0 / 0 |
+
+- 定向审计 `.bot/out/voxt221-audit.mjs` → `.bot/out/voxt221-audit/report.json` **352 checks、0 failures**：Step 4 × 英中 × 桌面 1440×900／360／390／430 × direct／前步入口；phase 0 与末相（phase 6）均无文字重叠／出界／越框／页面横溢／caption 裁切，手机 controls 底边最大 **837.36 ≤844**，可见 SVG 字最低桌面 **10.131**／手机 360 **10.444** CSS px；16 例均记录 phase 0 只有选区段、末相有完整消息与两个无选区例子（机制变化）。8 组 Step 4 deep drawer（英中 × 桌面／三宽手机）打开、焦点进入、document 与 `.deep-body` 横溢 0。
+- 硬门（dev 4324，`BOOK=voxt ONLY=17`）：`npm run build` **139 页**；transcript 7 steps 0 flag；readability 7 步 0；`BOOK=voxt deep-check 17` ok；`zh-check` all clear；英中本章与 Step 4 中文／英文 mobile 三宽 no layout breaks；`git diff --check` 干净。PNG 未由人眼或本模型查看，真实儿童冷读与真实 Voxt 未运行；Voxt-221 保持开放待协调固定复审。
+- 事实来源：运营会话 pin `sglang-omni origin/main@96e99a8c`；`Voxt/internal/session/write.go:156-161`（只补打时移进指令）、`:48-55`（无选区时补打顶替来源）、`Voxt/internal/compose/compose.go:421-441`（`RewriteMessage` 与 `wrap`，空部分省略、部分间空行）、`:412-418`（有 glossary 时前置）、`:271`（空指令拒绝）、`Voxt/rewrite_box.go:12-15`（只有口述）。
+
 ## 2026-12-16 作者修旧（待协调固定复审）· Voxt-220
 
 **Voxt-220 修复范围：** 按「成功主例 → Case A → card → request → answer/insert → Case B 与计时 → Translate」重排为 7 步。Step 1 用同一句选中的话跑通 selection→card→request→answer→checked insert，说明另一个 app 同时拥有选区与插入点并定义答案卡；Step 2 只留成功读取（Accessibility 读回，不用 ⌘C）；Step 3 输入卡、Step 4 固定顺序请求保持原样（页内步号不变）；Step 5 答案流进卡片后在检查通过时贴回同一个 app；Step 6 放空读取的 ⌘C 复制回退与全部计时；Step 7 翻译，末相回收可判断规则再交棒 snippets。旧 6 步中的抽象路线和先演的异常路径已移除／后移。

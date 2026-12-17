@@ -20786,3 +20786,19 @@ build 138、transcript 7 steps 0 flag、readability／deep-check／zh-check／�
 - **实测（`.bot/out/voxt220-audit/report.json`）：** **287 checks、0 failures**。direct 56（7 步×英中×桌面 1440×900＋手机 360／390／430）；前步入口 21（English desktop、中文 desktop、中文 390 px × 7 步，Step 1 从第 16 章末步 Next 进入，其余 `?step=N-1` 后 ArrowRight）；双语文 desktop deep drawer 14；英中×360／390／430×7 步手机 deep drawer 42。手机 controls 底边最大 **841.98 ≤844**（此前 Steps 3／4／7 为 1355.52／1331.98／1477.83 等 18 条失败已清零），所有 direct／prev 组合 phase 0→final 可见文字有机制变化，无文字重叠／出界／页面横溢／caption 裁切，全视口可见 SVG 字 ≥10 CSS px；14 桌面 drawer 打开并复测舞台小字，42 手机 drawer 全部 `aria-expanded=true`、焦点进入、`.deep-body` 与 document 横溢 ≤1、无表格／公式越界。
 - **纠正：** 上一轮把 18 条失败写成「既有 Voxt-195 范围」不准确——Step 3 不在 Voxt-195 文档点名范围内；现已全部修复并复测为零。标准 `mobile` 只检出横向布局断裂，不代替 EVAL 167 的 controls ≤844 纵向预算；`npm run build` 现为 **139 页**（上一轮报告 138 页已过时）。
 - **硬门（dev 4327，`BOOK=voxt ONLY=17`）：** build **139 页**；transcript 7 steps 0 flag；readability 7 步 0 mechanical problem；`BOOK=voxt deep-check 17` ok；`zh-check` all clear；英中 mobile 360／390／430 无布局断裂；中文 Steps 3／4／7 逐步字号门全过；`git diff --check` 干净。PNG 未由人眼或本模型查看，真实儿童冷读未跑；dev server 轮末关闭。
+
+---
+
+## 2026-12-16 lane d · Voxt-221（Step 4 完整用户消息与两个无选区例子）
+
+- **起点与单元：** 按上一轮遗留「下一单元 Voxt-221」取 **Voxt-221（P1 · rewrite Step 4 未展示模型实际收到的完整文本）**；只改 Inside Voxt 第 17 章 `rewrite-and-translate` 的 `RewriteTranslate.svelte`、双语 deep、MDX、transcript、评分卡与 progress；不改其他章／书或 `.bot/memory/`。类型「修旧」。
+- **舞台：** Step 4 改为一个 **`USER MESSAGE SENT TO THE MODEL`** 框，逐段出现完整消息：`<selected_text>`（选区全句）、`<typed_text>`（`add the time`）、`<instruction>`（`make it sound sure`）。两个无选区例子给出真实结果：`NO SELECTION · TYPED + SPOKE → TYPED FILLS <selected_text>` 时消息里没有 `<typed_text>`；`NO SELECTION · TYPED, NO SPEECH → TYPED MOVES INTO <instruction>` 时消息只剩 `<instruction>`。公式写标签顺序与空部分不写；底部保留只有口述、什么都不发、发送时读卡片、盖过剪贴板图和不发送不截图。手机把每个带标签部分写成一行（选区折成两行）、例子标题分两行，并在 deep 标明手机省掉剪贴板图片对比和单独空部分规则。caption 与页内步号不变。
+- **事实与出处：** `write.go:156-161`（只补打→指令）、`write.go:48-55`（无选区补打顶替来源）、`compose.go:421-441`（`RewriteMessage`／`wrap`，空部分省略、部分间空行）、`compose.go:412-418`（glossary 前置）、`compose.go:271`（空指令拒绝）、`rewrite_box.go:12-15`（只有口述）；pin `96e99a8c`。deep 与 MDX 的旧 `write.go:162-167`／`48-53` 引用同步为 `156-161`／`48-55`。
+- **动画／证据：** 7 相位（选区→补打→指令→例子 A→例子 B→公式→底部行）；`.bot/out/voxt221-audit.mjs` → `report.json` **352 checks、0 failures**：16 例（英中 × 桌面 1440×900／360／390／430 × direct／前步入口），phase 0 只有选区段、末相有全部机制文本；无文字重叠／出界／越框／页面横溢／caption 裁切；手机 controls 底边最大 **837.36 ≤844**；可见 SVG 字最低桌面 **10.131**／手机 360 **10.444** CSS px；8 组 deep drawer 打开、焦点进入、document 与 `.deep-body` 横溢 0。PNG 未人眼查看。
+- **硬门（dev 4324，`BOOK=voxt ONLY=17`）：** `npm run build` **139 页**；transcript 7 steps 0 flag；readability 7 步 0；`BOOK=voxt deep-check 17` ok；`zh-check` all clear；英中本章与 Step 4 中英 mobile 360／390／430 no layout breaks；`git diff --check` 干净。真实儿童冷读、真实 Voxt／模型／GPU 未运行；dev server 轮末关闭。
+- **下一单元：** Voxt-222（helper-supervisor Step 4 等待与 kill 分支不可达）或按协调表序下一 P1。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-221：Inside Voxt 第 17 章 Step 4 改为完整用户消息框（`<selected_text>`、`<typed_text>`、`<instruction>`），并演两个无选区形状：补打 + 说话填进 selected_text，只补打变成 instruction。
+公式、只有口述、不发与发送时读取说明保留；双语 deep／MDX／transcript 同步，手机一行一个标签并标明省掉的 clipboard 图片对比。
+审计 352 checks、0 failures（16 例 phase 0→6，无重叠／出界／越框，手机 controls ≤837.36，最低字 10.131／10.444 CSS px，8 deep drawer 全过）。
+build 139、transcript 7 steps 0 flag、readability／deep-check／zh-check／mobile 全过；PNG 未目检、真实冷读未跑，Voxt-221 待协调固定复审。
