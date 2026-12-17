@@ -56,6 +56,7 @@ const stateExpression = `(() => {
     decision: el.getAttribute('data-next-decision'),
     last: el.getAttribute('data-last-char'),
     history: el.getAttribute('data-history'),
+    text: el.textContent.replace(/\\s+/g, ' ').trim(),
     bottom: el.getBoundingClientRect().bottom,
   }));
   const vars = new Set();
@@ -127,6 +128,35 @@ function checkState(scope, state, width, height) {
   }
   if (width < 600 && state.records.some((record) => record.bottom > height + 1)) fail(scope, 'parser record below first screen');
   if (state.legacyCards) fail(scope, `${state.legacyCards} prewritten parent-state cards remain`);
+  if (scope.includes('-zh-')) {
+    if (/empty|last:|start|\+ [()]/.test(state.visibleText)) fail(scope, `unlocalized parser text: ${state.visibleText}`);
+    if (!state.visibleText.includes('空')) fail(scope, 'localized empty label missing');
+    for (const id of ['A', 'B']) {
+      const expected = expectedRecord(id, state.phase);
+      const actual = state.records.find((record) => record.id === id);
+      if (!actual) continue;
+      const last = expected.last === 'start' ? '开始' : `收下 ${expected.last.slice(2)}`;
+      const expectedLabel = width < 600 ? last : `最近字符: ${last}`;
+      if (!actual.text.includes(expectedLabel)) fail(scope, `phase ${state.phase} record ${id} missing ${expectedLabel}`);
+      if (state.phase === 6) {
+        const pathParts = id === 'A' ? ['空 → ( → ((', '→ (() → (())'] : ['空 → (', '→ ()'];
+        for (const part of pathParts) if (!actual.text.includes(part)) fail(scope, `record ${id} localized path missing ${part}`);
+      }
+    }
+  } else {
+    if (/空|开始|收下|最近字符/.test(state.visibleText)) fail(scope, `Chinese parser text leaked into English: ${state.visibleText}`);
+    for (const id of ['A', 'B']) {
+      const expected = expectedRecord(id, state.phase);
+      const actual = state.records.find((record) => record.id === id);
+      if (!actual) continue;
+      const expectedLabel = width < 600 ? expected.last : `last: ${expected.last}`;
+      if (!actual.text.includes(expectedLabel)) fail(scope, `phase ${state.phase} record ${id} English label changed; missing ${expectedLabel}`);
+      if (state.phase === 6) {
+        const pathParts = id === 'A' ? ['empty → ( → ((', '→ (() → (())'] : ['empty → (', '→ ()'];
+        for (const part of pathParts) if (!actual.text.includes(part)) fail(scope, `record ${id} English path changed; missing ${part}`);
+      }
+    }
+  }
   for (const id of ['A', 'B']) {
     const expected = expectedRecord(id, state.phase);
     const actual = state.records.find((record) => record.id === id);
@@ -230,9 +260,19 @@ async function deepEntry(lang, width) {
     })()`);
     if (!state.expanded || !state.panelOpen || !state.focusInside) fail(scope, `drawer state ${JSON.stringify(state)}`);
     if (state.bodyOverflow > 1 || state.documentOverflow > 1 || state.outside.length) fail(scope, `drawer overflow ${JSON.stringify(state)}`);
-    for (const text of lang === 'zh' ? ['每次只收一个字符', '(())', '独立记录'] : ['one character', '(())', 'independent record']) {
+    for (const text of lang === 'zh' ? ['每次只收一个字符', '(())', '独立记录', '最近字符'] : ['one character', '(())', 'independent record']) {
       if (!state.text.includes(text)) fail(scope, `deep parser fact missing ${text}`);
     }
+    if (lang === 'zh') for (const row of [
+      'A，第 0 相 开始 空 0 拒绝',
+      'A，第 1 相 收下 ( ( 1 接受',
+      'A，第 2 相 收下 ( (( 2 接受',
+      'A，第 3 相 收下 ) (() 1 接受',
+      'A，第 4 相 收下 ) (()) 0 拒绝',
+      'B，第 0–4 相 开始 空 0 拒绝',
+      'B，第 5 相 收下 ( ( 1 接受',
+      'B，第 6 相 收下 ) () 0 拒绝',
+    ]) if (!state.text.includes(row)) fail(scope, `deep localized row mismatch: ${row}`);
     deepEntries.push({ scope, lang, width, ...state });
   } catch (error) {
     fail(scope, error.stack || String(error));

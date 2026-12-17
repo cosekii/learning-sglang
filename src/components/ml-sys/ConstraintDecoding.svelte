@@ -29,6 +29,8 @@
     }
     return { prefix: prefix || 'empty', u, last, history };
   }
+  const parserLastText = (last: string) => last === 'start' ? t('start', '开始') : t(last, `收下 ${last.slice(2)}`);
+  const parserPathText = (history: string[]) => history.map((item) => item === 'empty' ? t('empty', '空') : item).join(' → ');
   const parserCheckA = parserState('A', 4), parserCheckB = parserState('B', 6);
   if (parserCheckA.prefix !== '(())' || parserCheckA.u !== 0 || parserCheckB.prefix !== '()' || parserCheckB.u !== 0) {
     throw new Error('Parent-state teaching records drifted');
@@ -324,15 +326,15 @@
             <rect x={record.x} {y} width={phone ? 135 : 310} height={phone ? 116 : 290} rx="9"
               fill={record.state.u > 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={record.state.u > 0 ? 'var(--accent)' : 'var(--eos)'} />
             <text x={record.x + 14} y={y + (phone ? 16 : 30)} class="small strong">{phone ? record.short : record.name}</text>
-            {#if !phone}<text x={record.x + 14} y={y + 60} class="tiny">{t('last', '刚收下')}: {record.state.last}</text>{/if}
+            {#if !phone}<text x={record.x + 14} y={y + 60} class="tiny">{t('last', '最近字符')}: {parserLastText(record.state.last)}</text>{/if}
             <text x={record.x + 14} y={y + (phone ? 40 : 105)} class="code">{record.state.prefix === 'empty' ? t('empty', '空') : record.state.prefix}</text>
-            {#if phone}<text x={record.x + 121} y={y + 40} text-anchor="end" class="tiny">{record.state.last}</text>{/if}
+            {#if phone}<text x={record.x + 121} y={y + 40} text-anchor="end" class="tiny">{parserLastText(record.state.last)}</text>{/if}
             <text x={record.x + 14} y={y + (phone ? 60 : 150)} class="result">u = {record.state.u}</text>
             <text x={record.x + 14} y={y + (phone ? 78 : 195)} class="small strong">next ) → {record.state.u > 0 ? t('accept', '接受') : t('reject', '拒绝')}</text>
             {#if !phone}<text x={record.x + 18} y={y + 225} class="tiny strong">{t('accepted path', '接受路径')}</text>{/if}
-            <text x={record.x + 14} y={y + (phone ? 92 : 253)} class="tiny">{phone ? record.state.history.slice(0, 3).join(' → ') : record.state.history.join(' → ')}</text>
+            <text x={record.x + 14} y={y + (phone ? 92 : 253)} class="tiny">{parserPathText(phone ? record.state.history.slice(0, 3) : record.state.history)}</text>
             {#if phone && record.state.history.length > 3}
-              <text x={record.x + 14} y={y + 106} class="tiny">→ {record.state.history.slice(3).join(' → ')}</text>
+              <text x={record.x + 14} y={y + 106} class="tiny">→ {parserPathText(record.state.history.slice(3))}</text>
             {/if}
           </g>
         {/each}

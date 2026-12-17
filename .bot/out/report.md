@@ -1,3 +1,14 @@
+## lane k2 · 2026-12-17 · ML-239 中文跟进：路径起点与最近字符
+
+- **缺陷与范围**：HEAD＝`5f5c64fe41`，工作树干净。只修 Ch.26 Step 6 中文显示层、中文 deep、定向审计、评分卡和本报告；不改英文输出、解析事件、其他步、其他书或 `.bot/memory/`。ML-239 保持开放，新增／关闭协调 finding **0／0**。
+- **本地化**：规范记录仍用英文数据字段供机制审计；`parserPathText` 只把路径起点显示为 `空`，`parserLastText` 把初态显示为 `开始`、后续字符显示为 `收下 (`／`收下 )`。桌面标签改为 `最近字符`，中文 deep 同名列逐行使用相同写法。英文 `empty`、`start`、`+ )` 和完整路径保持不变。
+- **验证**：审计新增中英语言泄漏负控，最终 `.bot/out/ml239-audit/report.json` 为 **16 entries、100 stage states、8 deep states、`failures=[]`**。reviewer 初审指出 `+ (` 与中间相英文标签漏检；补全逐记录逐相标签和 8 行中文 deep 断言后，同一 reviewer 终审 **scoped GO**，must-fix 0。`BOOK=ml-sys ONLY=26 npm run transcript` 重生成，英文 transcript SHA-256 仍为 `86a15b7d24d1f947ac2ed1c6db3ff3125a74314adfa39ee0bd90c656ae965513`；Step 6 readability 为 **0 mechanical problems**，build **139 页**，`git diff --check` 通过。
+- **边界与下一步**：中文末相截图 `.bot/out/ml239-audit/s6-zh-390-p6.png`；当前模型不能读取 PNG，未目检。真实儿童冷读与真实 XGrammar／GPU 未运行。下一单元按 direction／review 接 **ML-240**，不重做 ML-233～239。
+
+**本轮总结（≤5 行）**：lane k2 修好 ML-239 中文路径与最近字符显示，英文输出不变。
+中文 deep 与舞台统一为 `空`、`开始`、`收下 )`；审计 16 entries／100 states／8 deep states 零失败。
+transcript 重生成且 SHA 不变，readability、build 通过；PNG 目检和真实儿童冷读未跑。
+
 ## lane k1 · 2026-12-17 · Omni-165：Ch.2 Step 4 的英文手机权重句
 
 - **起点与范围**：HEAD＝`30a7b9111d`，工作树干净。Omni-185／191／192／194 已有待审材料，Omni-186～190／193 仍是目标错配，Omni-195～197 等坐标迁移；本书没有下一章或新步可接。按上一轮候选处理最老未修 P2 **Omni-165**，只改 Ch.2 Step 4 phase 2 的英文手机短句和本报告；不改桌面、中文、其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
