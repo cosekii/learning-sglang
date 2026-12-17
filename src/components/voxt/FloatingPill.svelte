@@ -260,7 +260,7 @@
           {#if phase === 3}
             <circle cx="336" cy="116" r="9" fill="none" stroke="var(--eos)" stroke-width="2" />
             <text x="336" y="121" text-anchor="middle" class="mono" fill="var(--eos)">!</text>
-            <text x="372" y="121" text-anchor="middle" class="detail">{t('check the shortcut', '检查快捷键')}</text>
+            <text x="354" y="121" class="detail">{t('check the shortcut', '检查快捷键')}</text>
           {/if}
           {#if phase === 4}
             <rect x="234" y="90" width="252" height="52" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />

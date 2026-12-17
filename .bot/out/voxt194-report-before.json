@@ -1,0 +1,559 @@
+{
+  "base": "http://localhost:4381/learning-sglang",
+  "checks": 1793,
+  "states": 88,
+  "entries": 16,
+  "failures": [
+    "en-desktop-direct direct p3: ! and label overlap {\"w\":8.28125,\"h\":16}",
+    "en-desktop-direct direct p3: label not right of ! (gap -19.31)",
+    "en-desktop-direct direct p3: label touches notice ring (gap -25.98)",
+    "en-desktop-direct direct p3: text overlaps [{\"a\":\"!\",\"b\":\"check the shortcut\",\"w\":8.28,\"h\":16}]",
+    "en-desktop-previous previous p3: ! and label overlap {\"w\":8.28125,\"h\":16}",
+    "en-desktop-previous previous p3: label not right of ! (gap -19.31)",
+    "en-desktop-previous previous p3: label touches notice ring (gap -25.98)",
+    "en-desktop-previous previous p3: text overlaps [{\"a\":\"!\",\"b\":\"check the shortcut\",\"w\":8.28,\"h\":16}]",
+    "zh-desktop-direct direct p3: label touches notice ring (gap -0.63)",
+    "zh-desktop-previous previous p3: label touches notice ring (gap -0.63)"
+  ],
+  "neg": [
+    {
+      "name": "restore-centered-label",
+      "w": 8.28,
+      "h": 16,
+      "caught": true
+    }
+  ],
+  "rows": [
+    {
+      "name": "en-desktop-direct",
+      "states": 5,
+      "minFont": 11.000001790697675,
+      "captionTop": null,
+      "controlsBottom": null,
+      "docHeight": null,
+      "svgH": null
+    },
+    {
+      "name": "en-desktop-previous",
+      "states": 5,
+      "minFont": 11.000001790697675,
+      "captionTop": null,
+      "controlsBottom": null,
+      "docHeight": null,
+      "svgH": null
+    },
+    {
+      "name": "zh-desktop-direct",
+      "states": 5,
+      "minFont": 10.999996010174419,
+      "captionTop": null,
+      "controlsBottom": null,
+      "docHeight": null,
+      "svgH": null
+    },
+    {
+      "name": "zh-desktop-previous",
+      "states": 5,
+      "minFont": 10.999996010174419,
+      "captionTop": null,
+      "controlsBottom": null,
+      "docHeight": null,
+      "svgH": null
+    },
+    {
+      "name": "en-360-direct",
+      "states": 5,
+      "minFont": 10.760323660714286,
+      "captionTop": 863.375,
+      "controlsBottom": 1061.546875,
+      "docHeight": 1113,
+      "svgH": 602.578125
+    },
+    {
+      "name": "en-360-previous",
+      "states": 5,
+      "minFont": 10.760323660714286,
+      "captionTop": 863.375,
+      "controlsBottom": 1061.546875,
+      "docHeight": 1113,
+      "svgH": 602.578125
+    },
+    {
+      "name": "zh-360-direct",
+      "states": 5,
+      "minFont": 10.760323660714286,
+      "captionTop": 863.375,
+      "controlsBottom": 1061.546875,
+      "docHeight": 1113,
+      "svgH": 602.578125
+    },
+    {
+      "name": "zh-360-previous",
+      "states": 5,
+      "minFont": 10.760323660714286,
+      "captionTop": 863.375,
+      "controlsBottom": 1061.546875,
+      "docHeight": 1113,
+      "svgH": 602.578125
+    },
+    {
+      "name": "en-390-direct",
+      "states": 5,
+      "minFont": 10.999995215401784,
+      "captionTop": 919.375,
+      "controlsBottom": 1117.546875,
+      "docHeight": 1169,
+      "svgH": 658.578125
+    },
+    {
+      "name": "en-390-previous",
+      "states": 5,
+      "minFont": 10.999995215401784,
+      "captionTop": 919.375,
+      "controlsBottom": 1117.546875,
+      "docHeight": 1169,
+      "svgH": 658.578125
+    },
+    {
+      "name": "zh-390-direct",
+      "states": 5,
+      "minFont": 10.999995215401784,
+      "captionTop": 919.375,
+      "controlsBottom": 1117.546875,
+      "docHeight": 1169,
+      "svgH": 658.578125
+    },
+    {
+      "name": "zh-390-previous",
+      "states": 5,
+      "minFont": 10.999995215401784,
+      "captionTop": 919.375,
+      "controlsBottom": 1117.546875,
+      "docHeight": 1169,
+      "svgH": 658.578125
+    },
+    {
+      "name": "en-430-direct",
+      "states": 5,
+      "minFont": 10.99999390625,
+      "captionTop": 994.046875,
+      "controlsBottom": 1192.21875,
+      "docHeight": 1244,
+      "svgH": 733.25
+    },
+    {
+      "name": "en-430-previous",
+      "states": 5,
+      "minFont": 10.99999390625,
+      "captionTop": 994.046875,
+      "controlsBottom": 1192.21875,
+      "docHeight": 1244,
+      "svgH": 733.25
+    },
+    {
+      "name": "zh-430-direct",
+      "states": 5,
+      "minFont": 10.99999390625,
+      "captionTop": 971.96875,
+      "controlsBottom": 1170.140625,
+      "docHeight": 1222,
+      "svgH": 733.25
+    },
+    {
+      "name": "zh-430-previous",
+      "states": 5,
+      "minFont": 10.99999390625,
+      "captionTop": 971.96875,
+      "controlsBottom": 1170.140625,
+      "docHeight": 1222,
+      "svgH": 733.25
+    }
+  ],
+  "deep": [
+    {
+      "name": "deep-en-desktop",
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "tableOverflow": 0,
+      "stageMinFont": 11.000001790697675,
+      "panelRect": {
+        "w": 489.59375,
+        "h": 900,
+        "top": 0,
+        "bottom": 900
+      }
+    },
+    {
+      "name": "deep-zh-desktop",
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "tableOverflow": 0,
+      "stageMinFont": 10.999996010174419,
+      "panelRect": {
+        "w": 489.59375,
+        "h": 900,
+        "top": 0,
+        "bottom": 900
+      }
+    },
+    {
+      "name": "deep-en-390",
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "tableOverflow": 0,
+      "stageMinFont": 10.999995215401784,
+      "panelRect": {
+        "w": 390,
+        "h": 506.390625,
+        "top": 337.609375,
+        "bottom": 844
+      }
+    },
+    {
+      "name": "deep-zh-390",
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "tableOverflow": 0,
+      "stageMinFont": 10.999995215401784,
+      "panelRect": {
+        "w": 390,
+        "h": 506.390625,
+        "top": 337.609375,
+        "bottom": 844
+      }
+    }
+  ],
+  "reduced": [
+    {
+      "name": "reduced-en-desktop",
+      "phase": 4,
+      "minFont": 12.607630813953488,
+      "controlsBottom": null,
+      "captionTop": null
+    },
+    {
+      "name": "reduced-zh-desktop",
+      "phase": 4,
+      "minFont": 13.193677325581396,
+      "controlsBottom": null,
+      "captionTop": null
+    },
+    {
+      "name": "reduced-en-360",
+      "phase": 4,
+      "minFont": 10.760323660714286,
+      "controlsBottom": 1061.546875,
+      "captionTop": 863.375
+    },
+    {
+      "name": "reduced-zh-360",
+      "phase": 4,
+      "minFont": 10.760323660714286,
+      "controlsBottom": 1061.546875,
+      "captionTop": 863.375
+    },
+    {
+      "name": "reduced-en-390",
+      "phase": 4,
+      "minFont": 11.760323660714285,
+      "controlsBottom": 1117.546875,
+      "captionTop": 919.375
+    },
+    {
+      "name": "reduced-zh-390",
+      "phase": 4,
+      "minFont": 11.760323660714285,
+      "controlsBottom": 1117.546875,
+      "captionTop": 919.375
+    },
+    {
+      "name": "reduced-en-430",
+      "phase": 4,
+      "minFont": 13.09375,
+      "controlsBottom": 1192.21875,
+      "captionTop": 994.046875
+    },
+    {
+      "name": "reduced-zh-430",
+      "phase": 4,
+      "minFont": 13.09375,
+      "controlsBottom": 1170.140625,
+      "captionTop": 971.96875
+    }
+  ],
+  "notice": [
+    {
+      "name": "en-desktop-direct direct p3",
+      "bang": {
+        "left": 821.04,
+        "right": 829.32
+      },
+      "label": {
+        "left": 810.01,
+        "right": 926.81,
+        "w": 116.8
+      },
+      "gap": -19.31,
+      "overlap": {
+        "w": 8.28125,
+        "h": 16
+      }
+    },
+    {
+      "name": "en-desktop-previous previous p3",
+      "bang": {
+        "left": 821.04,
+        "right": 829.32
+      },
+      "label": {
+        "left": 810.01,
+        "right": 926.81,
+        "w": 116.8
+      },
+      "gap": -19.31,
+      "overlap": {
+        "w": 8.28125,
+        "h": 16
+      }
+    },
+    {
+      "name": "zh-desktop-direct direct p3",
+      "bang": {
+        "left": 819.51,
+        "right": 828.18
+      },
+      "label": {
+        "left": 834.52,
+        "right": 903.63,
+        "w": 69.11
+      },
+      "gap": 6.34,
+      "overlap": {
+        "w": 0,
+        "h": 16.000030517578125
+      }
+    },
+    {
+      "name": "zh-desktop-previous previous p3",
+      "bang": {
+        "left": 819.51,
+        "right": 828.18
+      },
+      "label": {
+        "left": 834.52,
+        "right": 903.63,
+        "w": 69.11
+      },
+      "gap": 6.34,
+      "overlap": {
+        "w": 0,
+        "h": 16.000030517578125
+      }
+    },
+    {
+      "name": "en-360-direct direct p3",
+      "bang": {
+        "left": 155.09,
+        "right": 161.87
+      },
+      "label": {
+        "left": 190.76,
+        "right": 274.35,
+        "w": 83.59
+      },
+      "gap": 28.89,
+      "overlap": {
+        "w": 0,
+        "h": 14.000030517578125
+      }
+    },
+    {
+      "name": "en-360-previous previous p3",
+      "bang": {
+        "left": 155.09,
+        "right": 161.87
+      },
+      "label": {
+        "left": 190.76,
+        "right": 274.35,
+        "w": 83.59
+      },
+      "gap": 28.89,
+      "overlap": {
+        "w": 0,
+        "h": 14.000030517578125
+      }
+    },
+    {
+      "name": "zh-360-direct direct p3",
+      "bang": {
+        "left": 155.09,
+        "right": 161.87
+      },
+      "label": {
+        "left": 190.76,
+        "right": 249.92,
+        "w": 59.16
+      },
+      "gap": 28.89,
+      "overlap": {
+        "w": 0,
+        "h": 14.000030517578125
+      }
+    },
+    {
+      "name": "zh-360-previous previous p3",
+      "bang": {
+        "left": 155.09,
+        "right": 161.87
+      },
+      "label": {
+        "left": 190.76,
+        "right": 249.92,
+        "w": 59.16
+      },
+      "gap": 28.89,
+      "overlap": {
+        "w": 0,
+        "h": 14.000030517578125
+      }
+    },
+    {
+      "name": "en-390-direct direct p3",
+      "bang": {
+        "left": 167.78,
+        "right": 175.18
+      },
+      "label": {
+        "left": 206.76,
+        "right": 298.12,
+        "w": 91.36
+      },
+      "gap": 31.58,
+      "overlap": {
+        "w": 0,
+        "h": 16
+      }
+    },
+    {
+      "name": "en-390-previous previous p3",
+      "bang": {
+        "left": 167.78,
+        "right": 175.18
+      },
+      "label": {
+        "left": 206.76,
+        "right": 298.12,
+        "w": 91.36
+      },
+      "gap": 31.58,
+      "overlap": {
+        "w": 0,
+        "h": 16
+      }
+    },
+    {
+      "name": "zh-390-direct direct p3",
+      "bang": {
+        "left": 167.78,
+        "right": 175.18
+      },
+      "label": {
+        "left": 206.76,
+        "right": 271.42,
+        "w": 64.66
+      },
+      "gap": 31.58,
+      "overlap": {
+        "w": 0,
+        "h": 16
+      }
+    },
+    {
+      "name": "zh-390-previous previous p3",
+      "bang": {
+        "left": 167.78,
+        "right": 175.18
+      },
+      "label": {
+        "left": 206.76,
+        "right": 271.42,
+        "w": 64.66
+      },
+      "gap": 31.58,
+      "overlap": {
+        "w": 0,
+        "h": 16
+      }
+    },
+    {
+      "name": "en-430-direct direct p3",
+      "bang": {
+        "left": 184.69,
+        "right": 192.94
+      },
+      "label": {
+        "left": 228.09,
+        "right": 329.84,
+        "w": 101.75
+      },
+      "gap": 35.16,
+      "overlap": {
+        "w": 0,
+        "h": 17
+      }
+    },
+    {
+      "name": "en-430-previous previous p3",
+      "bang": {
+        "left": 184.69,
+        "right": 192.94
+      },
+      "label": {
+        "left": 228.09,
+        "right": 329.84,
+        "w": 101.75
+      },
+      "gap": 35.16,
+      "overlap": {
+        "w": 0,
+        "h": 17
+      }
+    },
+    {
+      "name": "zh-430-direct direct p3",
+      "bang": {
+        "left": 184.69,
+        "right": 192.94
+      },
+      "label": {
+        "left": 228.09,
+        "right": 300.09,
+        "w": 72
+      },
+      "gap": 35.16,
+      "overlap": {
+        "w": 0,
+        "h": 17
+      }
+    },
+    {
+      "name": "zh-430-previous previous p3",
+      "bang": {
+        "left": 184.69,
+        "right": 192.94
+      },
+      "label": {
+        "left": 228.09,
+        "right": 300.09,
+        "w": 72
+      },
+      "gap": 35.16,
+      "overlap": {
+        "w": 0,
+        "h": 17
+      }
+    }
+  ],
+  "failureCount": 10
+}
