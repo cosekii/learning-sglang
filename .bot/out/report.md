@@ -1,3 +1,25 @@
+## lane k1 · 2026-12-17 · Omni-183：Ch.16 Steps 2–3 的恢复身份与重播边界
+
+- **起点与范围**：HEAD＝`65617bdf6c`，工作树干净。Omni-74 已完成，按最老无待审材料开放 P1 取 **Omni-183**。只改 Ch.16 Steps 2／3、对应双语 deep／MDX、生成 transcript 和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **Step 2**：Run S 对应 `enabled`，Run U 对应 `replacement-recognizer`，两个独立 session 各有请求 R 和回答 turn 1。Run U 替换整份 `nodes.asr` 选项，含 `kind`、`base_url`、`model`；kind 使生效组件契约失败。检查卡明确标为动画第 1／2／3／7 相，第 4–6 相演 policy 建立、暂存命令和两段声音暂存。Run U 没有恢复元数据，Dialog 关闭恢复并走普通 `interrupt_reply`；流式识别也有 final，不再误写成没有 final。
+- **Step 3**：延续 session `enabled` 和 turn 1，台上写出 `active_reply_turn=1`、`active_reply_origin_group_id=None` 与 `resume_output[turn 1]`。恢复只检查同一 active turn 和更新的已确认输入；origin ID 用于 `bind_reply` 判断先后，没有虚构相等检查。双语 deep 和 MDX 用明确标为图外的固定测试保留 accepted-prefix、忽略重播、未接受后缀及混合／非前缀报错边界。
+- **独立 reviewer**：Step 2 初审指出替换映射漏掉 `base_url`／`model`，Step 3 初审指出 origin ID 被误写成恢复时的相等条件；修正后，两位 reviewer 均给 **scoped GO**。两步均易读 **12/12**、原十二项 **24/24**、内容洞 **0**、scoped DOM／几何洞 **0**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni183-audit/report.json` 为 **24 entries、56 stage states、16 deep states、`failures=[]`**，覆盖两步英中桌面与 390 px、direct／previous／reduced 和双语三宽抽屉。最低可见字 **10.80625 CSS px**，手机 controls 最大底边 **841.90625 < 844**。只排除既有 Omni-149 的 LoopProgress 碰撞和本 finding 外的 reply-chunk 包含检查，未把它们记为通过。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `63489eb945e35da634592cc00c0350120e9d89dae031584747f9b271ee4aee09`、5 steps、0 flags；Steps 2／3 readability、全章英文 mobile、两步中文字号门、deep-check、zh-check 和 `git diff --check` 全过。
+- **证据边界**：代表图 `.bot/out/omni183-audit/s3-zh-390-direct-p9.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 realtime session／SSE／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4969** dev server，轮末关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **提交与剩余**：Step 2 由 `ce44379f50` 推送，Step 3 由 `df34387b7a` 推送。Omni-183 作者范围完成，finding 等协调固定复审；新增／关闭协调 finding **0／0**。下一单元先重读 direction／review，再取最老合格开放 P1。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | scoped 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 2 | Run S 把两段声音留到以后播；Run U 换了识别器，旧回答停掉，两段声音也听不到了。 | 12 | 24 | 0 | 0 |
+| 3 | 回答 A 等到 S1、S2 都没有识别出话，才把暂存的两段声音接着播。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-183 作者返工，Ch.16 Steps 2–3 拆清 session／ASR／reply 身份、恢复契约和重播边界。
+两位 reviewer 跟进终审均 scoped GO；两步均 12/12、24/24、0＋0 洞，finding 保持开放。
+最终审计 24 entries／56 states＋16 deep 全过，build 139 页、transcript 双跑同 SHA、全部目标硬门通过。
+截图 `.bot/out/omni183-audit/s3-zh-390-direct-p9.png`；PNG 目检和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/16-false-barge-in-recovery/?step=3`（server 收尾关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-74（4/4）：Ch.19–24 的循环徽标归属
 
 - **起点与范围**：HEAD＝`4cb7528ba9`，工作树干净。续 **Omni-74** 最后一批，只改 Ch.19／20 的 reduced-motion 徽标条件、Ch.23 Step 4 的徽标条件、生成 transcript、六份评分卡和本报告；不改其他书、其他 finding 或 `.bot/memory/`。类型为「修旧」，本轮一个 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
