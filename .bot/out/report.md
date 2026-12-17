@@ -1,3 +1,25 @@
+## lane k1 · 2026-12-17 · Omni-164：Ch.1 Steps 1／9／28／34 的中文手机首屏
+
+- **起点与范围**：HEAD＝`08ad8e767c`，工作树干净。Omni-185／191／192／194 已有待审材料，其他 P0／P1 已关闭、目标错配或等待坐标迁移；Ch.24 已收束全书。按上一轮候选处理最老未修 P2 **Omni-164**，只改 Ch.1 四个目标步的手机布局、评分卡和本报告；不改其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **四步布局**：手机高度统一为 304 units。Step 1 把五份配置与 100 格预算并列；Step 9 用两列进程卡保留 `talker_ar` 先入住、`code2wav` 随后加入；Step 28 用五行路线图保留 8＋3＝11、10 次跨进程和 1 次进程内交接；Step 34 把三关放进一行，保留 next 拒绝、0 补丁和可写对照。桌面机制、caption、数字与双语 deep 未改。
+- **独立冷审与跟进**：general reviewer 初审三步 GO、Step 34 NO-GO，指出 `factory` 到 Step 35 才解释，评 **11/12、23/24、1 内容洞**。在第三关补 `builds a stage／搭 stage 的函数` 后，同一 reviewer 终审四步均 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：基线 `.bot/out/omni164-before/report.json` 为 **42 entries、82 个首屏失败**；最终 `.bot/out/omni164-after-all/report.json` 为同矩阵 **42 entries、failures=[]**，覆盖 direct／previous 与 normal／reduced-motion。caption top 最大 **645.28125 px**，controls bottom 最大 **843.453125 < 844 px**；无 SVG 出界、文字重叠、页面横溢或 caption 裁切，最低可见字 **10.760 CSS px**。Step 34 的 phase 1／4／5 另各通过 6／6／12 个入口。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `1d0d81ce43f50dce70f3d9ebc523fe8f97cb7fce0c7a094f1022b627f7280642`、40 steps、0 flags；四步 readability 均 0 mechanical problems；`BOOK=omni node scripts/deep-check.mjs 01` 为 ok（40 steps）；zh-check all clear；本章英文及四个中文目标步的三宽 mobile 均 no layout breaks；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni164-after-s34-gloss/s34-zh-390-direct-normal.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4325** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。Omni-164 等协调固定复审，新增／关闭协调 finding **0／0**；下一轮先重读 direction／review，P2 候选为 Omni-165。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | 一块显卡的 100 格预算里，五个 stage 共分 94 格，还剩 6 格。 | 12 | 24 | 0 | 0 |
+| 9 | 七个 stage 住在六个进程里，因为 talker_ar 和 code2wav 合住一个。 | 12 | 24 | 0 | 0 |
+| 28 | 请求传 11 次数据，主图 8 次、下方 3 次，只有 talker_ar 到 code2wav 没换进程。 | 12 | 24 | 0 | 0 |
+| 34 | next 由模型持有，照抄也被第一关拒绝，所以 0 个补丁；另一个可写字段能生成 1 个。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-164 作者返工，Ch.1 Steps 1／9／28／34 的中文手机图、caption 和 controls 均进入首屏。
+general reviewer 终审四步均 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+最终 build 139 页、transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 全过；合并审计 42 entries 零失败。
+截图 `.bot/out/omni164-after-s34-gloss/s34-zh-390-direct-normal.png`；PNG 目检和真实儿童冷读未跑，真实模型／GPU 也未运行。
+本地页 `http://localhost:4325/learning-sglang/omni/ch/01-config-to-runtime/?step=34`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-17 · ML-237：Ch.40 Steps 1／5 的报告口径动机与完整摘要
 
 - **起点与范围**：HEAD＝`068a1c7074`，工作树干净。ML-231、ML-233～236 已推送且留审，按 direction 接最老合格新项 **ML-237**。只改 Ch.40 Steps 1／5 及相邻接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 ML-233～236、ML-238、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

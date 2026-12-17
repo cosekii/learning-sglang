@@ -125,3 +125,18 @@
 - Steps 6／7／8／33 只渐亮静态比较或结果，不再显示 `loops／循环`；其余正常动画步保留徽标，全部 40 步在 reduced-motion 下隐藏徽标。底层演示、caption 和 deep 未改。
 - general reviewer 给本组 **scoped GO**，无 must-fix。本组审计 **170 entries**，覆盖第 1–6 章每步 normal＋reduced，`failures=[]`；本章占 **80 entries**。build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
 - 这是徽标归属修复，不把上述静态步重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放，待后续章和协调复审。
+
+## 2026-12-17 · Omni-164 中文手机首屏（lane k1）
+
+- **范围**：只改 Steps 1／9／28／34 的中文手机布局，保留桌面机制、caption、数字和双语 deep。四步共用 304-unit 手机高度；预算改成配置与百格并列，进程改成两列卡片，请求路线压缩为五行，字段三关改成一行。Step 34 另按独立冷审在第三关补 `factory = builds a stage／搭 stage 的函数`。
+- **基线与终态**：`.bot/out/omni164-before/report.json` 为 **42 entries、82 个首屏失败**；`.bot/out/omni164-after-all/report.json` 为同矩阵 **42 entries、failures=[]**，覆盖 direct／previous 与 normal／reduced-motion。三宽度 caption top 最大 **645.28125 px**，controls bottom 最大 **843.453125 < 844 px**；`outside=[]`、`overlaps=[]`、页面横溢与 caption 裁切均为 0，最低可见 SVG 字 **10.760 CSS px**。Step 34 的 phase 1／4／5 另各通过 6／6／12 个定向入口。
+- **独立冷审**：general reviewer 初审给 Step 34 **11/12、23/24、1 内容洞**，因为 `factory` 到 Step 35 才解释。补上本步白话后，同一 reviewer 终审四步均 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。真实儿童冷读未运行。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `1d0d81ce43f50dce70f3d9ebc523fe8f97cb7fce0c7a094f1022b627f7280642`、40 steps、0 flags；四步 readability 均 0 mechanical problems；`BOOK=omni node scripts/deep-check.mjs 01` 为 ok（40 steps）；zh-check all clear；本章英文及四个中文目标步的三宽 mobile 均 no layout breaks；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/omni164-after-s34-gloss/s34-zh-390-direct-normal.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。Omni-164 保持开放，等协调固定复审；下一轮先重读 direction／review。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | 一块显卡的 100 格预算里，五个 stage 共分 94 格，还剩 6 格。 | 12 | 24 | 0 | 0 |
+| 9 | 七个 stage 住在六个进程里，因为 talker_ar 和 code2wav 合住一个。 | 12 | 24 | 0 | 0 |
+| 28 | 请求传 11 次数据，主图 8 次、下方 3 次，只有 talker_ar 到 code2wav 没换进程。 | 12 | 24 | 0 | 0 |
+| 34 | next 由模型持有，照抄也被第一关拒绝，所以 0 个补丁；另一个可写字段能生成 1 个。 | 12 | 24 | 0 | 0 |
