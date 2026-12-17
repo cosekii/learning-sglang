@@ -96,7 +96,7 @@ $$
 
 ### 源码里的检查与省略
 
-`Route` 先处理特殊键。Return 结束绑在一个 finish id 上，只有 `Recording` 且计划里 Return 结束开着时才停止。取消键在状态不是 `Idle` 时都取消。粘贴上一条在 `Idle` 粘贴；录音中只有它自己的组合键是 Return、而且 Return 结束开着时才停止，否则等。会话槽位的键在 `Idle` 或 `Composing` 时开始或切换那个槽位。Note 键开一条笔记。
+`Route` 先处理特殊键。Return 结束绑在一个 finish id 上，只有 `Recording` 且 Return 结束开着时才停止；粘贴上一条在 `Idle` 粘贴，录音中只有它自己的组合键是 Return、而且 Return 结束开着时才停止，否则等。这四条特殊键路线在第 4 步画出。取消键在状态不是 `Idle` 时都取消。会话槽位的键在 `Idle` 或 `Composing` 时开始或切换那个槽位。Note 键开一条笔记。
 
 表里也省略了共同停止的一部分：`Idle` 和 `Composing` 下，按一下、双击、长按都能开始；长按在 `down` 开始，在它自己的 `up` 停止。`Recording` 时打开 Strict 快捷键，只有发起 session 的那个功能的键能停；第 3 步比较这个开关关和开。这些规则改变哪个绑定会触发，不改变四行的读法，所以舞台只留两个常见键。
 
@@ -171,13 +171,13 @@ $$
 
 设置关着时，两个听写键按一下都返回 `stop`。helper 仍然认出这个组合键并发来 `hotkey.event`；路由器的空决定让 session 继续录音，功能也不变。默认的 Transcribe 和 Rewrite 快捷键都只由修饰键组成，而只由修饰键组成的组合键从不被吞掉（`Voxt/docs/helper-protocol.md:115`；`HotkeyRecognizer.swift:11-18`）；所以舞台说这个键什么都不做，不说按键被挡住。
 
-这里没有画保留的特殊键。Return 结束（`FinishID`）和开着 Return 结束时的粘贴上一条，都在 Strict 规则之前返回 `stop`；取消键在两种设置下、任何非空闲相位都返回 `cancel`。双击和长按遵循同一功能规则；开着 Strict 时只有发起长按自己的 `up` 能停。这些绑定在第 2 步的深入讲解里列出。停止之后，session 接着识别、整理和交付（第 4 章起）；这一步停在交付结果，不画这些阶段。本例假设交付检查通过、结果落到光标；第 7 步画这些检查和退回答案卡的路径。录音和答案都是构造的：公开端到端测试 `TestStrictShortcuts` 用的是 Rewrite session 和假模型，不是这一步的 Transcribe 文字。
+保留的特殊键在第 4 步画出，不在这一步：Return 结束（`FinishID`）和开着 Return 结束时的粘贴上一条，都在 Strict 规则之前返回 `stop`；取消键在两种设置下、任何非空闲相位都返回 `cancel`。双击和长按遵循同一功能规则；开着 Strict 时只有发起长按自己的 `up` 能停。这些绑定在第 2 步的深入讲解里列出。停止之后，session 接着识别、整理和交付（第 4 章起）；这一步停在交付结果，不画这些阶段。本例假设交付检查通过、结果落到光标；第 7 章画这些检查和退回答案卡的路径。录音和答案都是构造的：公开端到端测试 `TestStrictShortcuts` 用的是 Rewrite session 和假模型，不是这一步的 Transcribe 文字。
 
 已对照当前 `origin/main@46d06d76`：Strict 路由行为不变。Strict 过滤器在 `Voxt/internal/hotkey/route.go:133-136`；session 辅助代码和端到端 `TestStrictShortcuts` 现在位于 `Voxt/app/session_hotkeys.go:47-61` 和 `Voxt/app/session_e2e_rewrite_test.go:67-107`。上面 `hotkey_test.go`、`features.go`、`settings_test.go`、`helper-protocol.md` 和 `HotkeyRecognizer.swift` 的行号仍按固定基线；行为与当前 main 一致。
 
 ### 接下来
 
-路由器对 helper 收到的按键给出了答案。任何一个键到这里之前，Mac 要先允许 helper 看见你在别的 app 里按的键。下一步就是这道门。
+这张表在录音时把每个听写绑定都看成一样，Strict 把停止缩小到发起录音的那个功能。另外两个键 Return 结束和粘贴上一条，在这张表之前就有自己的路线。下一步比较这四种情况。
 
 ### 源码出处
 
@@ -190,7 +190,82 @@ $$
 - Rewrite 录音在 Transcribe 键下关／开 Strict 的端到端对照：固定 <code>Voxt/session_e2e_rewrite_test.go:65-105</code>；当前 <code>Voxt/app/session_e2e_rewrite_test.go:67-107</code>。
 - 只由修饰键组成的组合键不会被吞掉：<code>Voxt/docs/<wbr>helper-protocol.md:115</code>；<code>Voxt/helper/Sources/<wbr>VoxtNewHelperKit/<wbr>HotkeyRecognizer.swift:11-18</code>。
 
-## 第 4 步 · Accessibility 决定按键路线能否开始
+## 第 4 步 · 先查两个特殊键，再查普通表
+
+> **一句话：** `Route` 在普通的听写键和取消键规则之前，先检查 Return 结束绑定和粘贴上一条：Return 只在这次录音开着 Return 结束时停止；粘贴上一条在空闲时粘贴已保存的结果，只有它自己的组合键是 Return 且开着 Return 结束时才停止录音。
+
+### 图上是什么
+
+- 四行沿用第 3 步构造的同一段 Transcribe 录音（`录音中 · 麦克风开着`）和同一张结果卡 `光标处：“中午见。”`。表格按相位一行一行出现，最新一行有蓝边框。蓝色表示停止或粘贴并得到结果卡；红色表示无动作。
+- 第 1 行：`finish · trigger` 是录音中收到 Return 结束绑定、且 `finish=true`（这段录音不是笔记，并且开着 Return 结束）。路由回答 `路由：停止`，录音结束，结果卡出现在光标处。
+- 第 2 行：同一个 `finish · trigger` 事件，但 `finish=false`，路由回答 `路由：无动作`。什么都不发生，录音继续，也没有结果卡。
+- 第 3 行：`paste-last · trigger` 在 `空闲` 状态到达，路由回答 `路由：粘贴`，把上一张结果卡放到光标处。空闲时不看 `finish`，所以图上写 `finish —`。
+- 第 4 行：`paste-last · trigger` 在 `录音中` 且 `finish=true` 时到达，路由回答 `路由：停止`，录音结束，结果卡出现在光标处。这里的 `finish=true` 是 app 传入的 true：Return 结束开着，并且粘贴上一条自己的组合键就是 Return（见下文）。
+- 手机上一行是一张卡：第 1 行是键和状态，第 2 行是 `finish` 和路由回答，第 3 行写结果，例如 `录音结束 → 光标处：“中午见。”` 或 `什么都不做 · 仍在录音，没有结果卡`。下面的紧凑图例用蓝字 `停止/粘贴 → 结果` 和红字 `无动作 → 继续录音`；再下面是同样的两条脚注。
+- `光标处：“中午见。”` 和第 3 步是同一段构造文字：第 1、4 行是录音结束后的结果卡，第 3 行是把上一张保存的结果卡再粘贴一次。
+
+### 对应关系
+
+$$
+\begin{gathered}
+\mathrm{Route}(\texttt{finish},\mathrm{Recording},F{=}\mathrm{true})=\mathrm{stop}\\
+\mathrm{Route}(\texttt{finish},\mathrm{Recording},F{=}\mathrm{false})=\mathrm{none}\\
+\mathrm{Route}(\texttt{paste-last},\mathrm{Idle},F)=\mathrm{paste}\\
+\mathrm{Route}(\texttt{paste-last},\mathrm{Recording},F{=}\mathrm{true})=\mathrm{stop}
+\end{gathered}
+$$
+
+画出的四个事件都是 `trigger` 相位；这两个绑定在其它相位都返回 `none`。
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $F$ | `finish`：这次录音的 Return 结束是否有效；对粘贴上一条，app 还要求它自己的组合键是 Return | `session_hotkeys.go` 里的 `returnFinishes()` 和 PasteLast 组合键检查 |
+| `finish` | `FinishID`，固定 Return 结束键的绑定 id | `hotkey.go` |
+| `paste-last` | `PasteLast`，粘贴上一条快捷键的绑定 id | `hotkey.go` |
+| $\mathrm{Recording}/\mathrm{Idle}$ | session 相位 | 与第 2 步相同的四种相位 |
+| $\mathrm{stop}/\mathrm{none}/\mathrm{paste}$ | Route 的回答 | `Decision.Action` |
+
+### 代入图上的数
+
+四行、每行一个事件，全部是 `trigger` 相位：
+
+| 行 | 绑定 | session 相位 | $F$（`finish`） | 路由回答 | 结果 |
+|---|---|---|---|---|---|
+| 1 | `finish` | `Recording` | true | `stop` | 录音结束，结果卡出现 |
+| 2 | `finish` | `Recording` | false | `none` | 无动作，录音继续 |
+| 3 | `paste-last` | `Idle` | 不看 | `paste` | 粘贴上一张结果卡 |
+| 4 | `paste-last` | `Recording` | true | `stop` | 录音结束，结果卡出现 |
+
+这些行不测量时间或出现频率。第 3 行的 $F$ 写成 `—`，是因为 `Idle` 分支在检查它之前就返回 `paste`。推导、未画出：`finish` 在 `Idle` 或 `Busy` 无论 $F$ 真假都返回 `none`；`paste-last` 非 `trigger` 事件返回 `none`；`paste-last` 在 `Recording` 且 $F{=}\mathrm{false}$ 也返回 `none`（先等）。Strict 快捷键不改变这四行，因为两个绑定都在 Strict 过滤之前返回。
+
+### 源码里的检查与省略
+
+`Route` 先检查 `FinishID` 绑定：相位是 `Recording`、事件相位是 `trigger`、`finish` 为真时返回 `Stop`，否则返回空决定（`Voxt/internal/hotkey/route.go:84-89`）。`PasteLast` 在解析出绑定 id 之后、普通功能表之前检查：非 `trigger` 事件返回空；`Idle` 返回 `Paste`；`Recording` 且 `finish` 为真返回 `Stop`；其余都落到空决定（`route.go:100-112`）。源码注释说明了原因：粘贴上一条自己的 Return 可能就是录音计划丢掉的那个结束键。
+
+传给 `Route` 的 `finish` 不是只看设置本身。`returnFinishes()` 只在录音正在进行、不是笔记、并且打开了 Return 结束开关时为真（`Voxt/session_hotkeys.go:230-236`，当前 `Voxt/app/session_hotkeys.go:276-282`）。对于 `PasteLast` 事件，如果 `finish` 为真，调用方还会解析粘贴上一条配置的键，只有它等于 Return 才保留 `finish`（`Voxt/session_hotkeys.go:149-154`，当前 `Voxt/app/session_hotkeys.go:158-163`）；这就是第 4 行要求粘贴上一条自己的组合键是 Return 的原因。`hotkey.Build` 只在启用 `FinishID` 且前面没有绑定已经覆盖时才把 Return 绑给它（`Voxt/internal/hotkey/hotkey.go:437-457`）；去重规则用的是同一个路由答案（粘贴上一条设在 Return 上就覆盖了 Finish）。舞台没有画 Note、Translate 或 Rewrite 的 session；开着该设置时，同样的规则适用于任何非笔记录音。
+
+测试钉住了四行：`TestRouteFinish` 要求只有 `Recording` 且 `finish` 为真时返回 `stop`，`Idle` 和 `Busy` 都返回空（`Voxt/internal/hotkey/hotkey_test.go:450-475`）；`TestRoute` 要求 `Idle` 返回 `paste`，`paste-last` 在 `Recording` 且 `finish` 为假、以及在 `Composing` 都返回空（433、438-439 行）；`TestRoutePasteLastRoute` 检查 `PasteLast` 的全部四种情况，包括 `Busy`（583-601 行）；`TestRouteStrict` 检查开着 Strict 时 `finish` 为真的粘贴上一条仍然停止（521 行）。
+
+这一步和第 3 步一样停在结果卡：停止之后，session 接着识别、整理和交付（第 4 章起），并假设结果落到光标（第 7 章画检查和退回答案卡的路径）。第 2 行继续录音，还没有结果卡。上一张结果不存在时会怎样、粘贴去哪里，这里没有画；舞台沿用第 3 步的同一段构造文字和光标位置。第 1、4 行是当前录音结束后的结果，第 3 行是保存下来的上一张结果。
+
+已对照当前 `origin/main@46d06d76`：四行行为不变。`route.go` 现在对应分支在 86-90 行和 111-124 行；`TestRoutePasteLastRoute` 在 `hotkey_test.go:641-655`。
+
+### 接下来
+
+路由器对 helper 收到的按键给出了答案。任何一个键到这里之前，Mac 要先允许 helper 看见你在别的 app 里按的键。下一步（第 5 步）就是这道门。
+
+### 源码出处
+
+公开基线：<code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>，路径均相对该仓库（标为当前的除外）。
+
+- `Route` 先查 `FinishID`，再查取消键，再查 `PasteLast`：<code>Voxt/internal/hotkey/<wbr>route.go:84-112</code>；当前 <code>route.go:86-124</code>。
+- 绑定 id `finish` 和 `paste-last`：<code>Voxt/internal/hotkey/<wbr>hotkey.go:285-292,<wbr>306-330</code>。
+- `returnFinishes` 与粘贴上一条的 Return 组合键检查：固定 <code>Voxt/session_hotkeys.go:149-154,<wbr>230-236</code>；当前 <code>Voxt/app/session_hotkeys.go:158-163,<wbr>276-282</code>。
+- 用 Return 构建 Finish 绑定，只在启用且未被覆盖时：<code>Voxt/internal/hotkey/<wbr>hotkey.go:437-457</code>。
+- Return 结束设置及默认开启：<code>Voxt/internal/settings/<wbr>features.go:25-34</code>；<code>Voxt/internal/settings/<wbr>settings.go:383</code>。
+- 测试：<code>Voxt/internal/hotkey/<wbr>hotkey_test.go:433,<wbr>438-439,<wbr>450-475,<wbr>516-523,<wbr>583-601</code>；当前 <code>hotkey_test.go:641-655</code>。
+
+## 第 5 步 · Accessibility 决定按键路线能否开始
 
 > **一句话：** Accessibility 是 Mac 的一项设置；未开启时 helper 收不到全局按键，开启并成功接收后，同一个右 Option 才能沿第 1 步的路线变成一条消息。
 
@@ -248,7 +323,7 @@ helper 用 `AXIsProcessTrusted()` 读取 Accessibility 状态。macOS 把它归�
 - 识别后发送 `hotkey.event`：<code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:240-250,<wbr>269-274</code>。
 - 空闲状态收到 `trigger` 后返回 `Start`：<code>Voxt/internal/hotkey/<wbr>route.go:114-121</code>。
 
-## 第 5 步 · 建好监听，不等于装好
+## 第 6 步 · 建好监听，不等于装好
 
 > **一句话：** macOS 可以把监听对象交给 helper，却仍然把普通按键滤掉；所以 helper 要读回系统实际放行的事件，只有申请的事件全在，才算装好。
 
@@ -288,11 +363,11 @@ helper 在创建自己的监听前，先用 `CGGetEventTapList` 读系统的监�
 
 检查失败就作废这个端口，记一条写明输入监控的错误，每 2 秒重试。检查通过才把监听启用。状态里的 `installed` 就是「有没有一个通过检查的监听」。
 
-这项检查不直接读输入监控权限，它只信读回来的事件集合。输入监控是缺了就会让按键被滤掉的那项授权。创建监听仍然需要辅助功能，那是第 4 步的门。
+这项检查不直接读输入监控权限，它只信读回来的事件集合。输入监控是缺了就会让按键被滤掉的那项授权。创建监听仍然需要辅助功能，那是第 5 步的门。
 
 ### 接下来
 
-helper 现在能看见按键了。声音是另一道门：第 6 步发出 `capture.start`，比较麦克风权限关和开。
+helper 现在能看见按键了。声音是另一道门：第 7 步发出 `capture.start`，比较麦克风权限关和开。
 
 ### 源码出处
 
@@ -304,7 +379,7 @@ helper 现在能看见按键了。声音是另一道门：第 6 步发出 `captu
 - 检查通过才启用监听：<code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:86-94</code>；每 2 秒重试：同文件 155-169。
 - 协议说明里的同一条规则：<code>Voxt/docs/<wbr>helper-protocol.md:115</code>。
 
-## 第 6 步 · 麦克风权限决定声音能否进入
+## 第 7 步 · 麦克风权限决定声音能否进入
 
 > **一句话：** 两边在按键后发出同一个 `capture.start`；麦克风权限拒绝时 helper 返回错误，允许且输入设备正常时声音才送回 Go app。
 
@@ -361,7 +436,7 @@ helper 用 `AVCaptureDevice.authorizationStatus(for: .audio)` 读取麦克风权
 - 启动失败不会发送 `capture.started`：<code>Voxt/internal/helper/<wbr>proto/capture.go:20-25</code>；首个音频与后续 `capture.pcm`：同文件 `56-72,82-90`。
 - Go session 把麦克风权限错误归类为 `ProblemMicrophone`：<code>Voxt/internal/session/<wbr>session.go:464-483</code>。
 
-## 第 7 步 · 另外三扇权限门
+## 第 8 步 · 另外三扇权限门
 
 > **一句话：** 除了看见按键和听见麦克风，helper 还有三扇权限门：在本机读你的语音、拍一张 app 窗口图、录 Mac 自己播放的声音。
 

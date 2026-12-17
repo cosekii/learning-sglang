@@ -96,7 +96,7 @@ The counts describe this constructed table, not how often each state occurs. The
 
 ### The source checks and omissions
 
-`Route` checks the special keys before the table. Return finishing is bound to a finish id and only stops a `Recording` when the plan has Return finishing live. The cancel key cancels whenever the phase is not `Idle`. `Paste last` pastes in `Idle`, and while recording it only stops when its own chord is Return and Return finishing is live; otherwise it waits. A session slot's key starts or switches that slot in `Idle` or `Composing`. A note key starts a note.
+`Route` checks the special keys before the table. Return finishing is bound to a finish id and only stops a `Recording` when Return finishing is live; `Paste last` pastes in `Idle`, and while recording it only stops when its own chord is Return and Return finishing is live, otherwise it waits. Step 4 draws those four special-key routes. The cancel key cancels whenever the phase is not `Idle`. A session slot's key starts or switches that slot in `Idle` or `Composing`. A note key starts a note.
 
 The table also hides parts of the common stop. A tap, a double tap and a long press can all start under `Idle` and `Composing`; a long press starts on `down` and stops on its own `up`. While `Recording`, Strict shortcuts narrow the stop to the feature that started the session; Step 3 compares that setting off and on. Those rules change which binding fires, not how the four rows read, so the stage keeps the two common keys.
 
@@ -171,13 +171,13 @@ The derived last formula is not a drawn row: `transcribe/1` is a second binding 
 
 With the setting off, a tap of either dictation key returns `stop`. The helper still recognizes the chord and sends its `hotkey.event`; the router's empty decision leaves the session recording and its feature unchanged. The default Transcribe and Rewrite shortcuts are modifier-only chords, and modifier-only chords are never swallowed (`Voxt/docs/helper-protocol.md:115`; `HotkeyRecognizer.swift:11-18`); the stage says the key does nothing instead of claiming the keystroke is blocked.
 
-Retained special keys are not drawn here. Return finishing (`FinishID`) and `Paste last` with Return finishing live return `stop` before the Strict rule; cancel returns `cancel` in every non-idle phase under either setting. Double tap and long press follow the same feature rule; under Strict only the starting hold's `up` stops. Step 2's deep dive lists those bindings. After a stop the session goes on to recognition, clean-up and delivery (Chapter 4 onwards); this step ends at the delivered result without drawing those stages. The example assumes the delivery checks pass and the result reaches the cursor; Chapter 7 draws the checks and the result-card fallback. The recording and answer are constructed: the public end-to-end test `TestStrictShortcuts` uses a Rewrite session and a fake model, not this stage's Transcribe text.
+Retained special keys are drawn in Step 4, not here: Return finishing (`FinishID`) and `Paste last` with Return finishing live return `stop` before the Strict rule; cancel returns `cancel` in every non-idle phase under either setting. Double tap and long press follow the same feature rule; under Strict only the starting hold's `up` stops. Step 2's deep dive lists those bindings. After a stop the session goes on to recognition, clean-up and delivery (Chapter 4 onwards); this step ends at the delivered result without drawing those stages. The example assumes the delivery checks pass and the result reaches the cursor; Chapter 7 draws the checks and the result-card fallback. The recording and answer are constructed: the public end-to-end test `TestStrictShortcuts` uses a Rewrite session and a fake model, not this stage's Transcribe text.
 
 Checked against current `origin/main@46d06d76`: Strict routing is unchanged. The Strict filter is at `Voxt/internal/hotkey/route.go:133-136`; the session helpers and the end-to-end `TestStrictShortcuts` now live at `Voxt/app/session_hotkeys.go:47-61` and `Voxt/app/session_e2e_rewrite_test.go:67-107`. The line numbers above for `hotkey_test.go`, `features.go`, `settings_test.go`, `helper-protocol.md` and `HotkeyRecognizer.swift` remain the pinned baseline's; their behavior matches current main.
 
 ### Next
 
-The router has answered for keys the helper receives. Before any key arrives here, the Mac must let the helper see keys typed in other apps. The next step is that gate.
+The table treats every dictation binding alike, and Strict narrows the stop to the starting feature. Two other keys, Return finishing and Paste last, have their own routes checked before that table. The next step compares those four cases.
 
 ### Source
 
@@ -190,7 +190,82 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - The end-to-end comparison of a Rewrite recording stopped by the Transcribe key off and on: pinned <code>Voxt/session_e2e_rewrite_test.go:65-105</code>; current <code>Voxt/app/session_e2e_rewrite_test.go:67-107</code>.
 - Modifier-only chords are not swallowed: <code>Voxt/docs/<wbr>helper-protocol.md:115</code>; <code>Voxt/helper/Sources/<wbr>VoxtNewHelperKit/<wbr>HotkeyRecognizer.swift:11-18</code>.
 
-## Step 4 · Accessibility decides whether the key route can start
+## Step 4 · Two special keys are checked before the common table
+
+> **In one line:** Before the common dictation and cancel rules, `Route` checks the Return finish binding and Paste last: Return stops a recording only when Return finishing is on for it, while Paste last pastes the saved result in `Idle` and stops the recording only when its own chord is Return and Return finishing is on.
+
+### On the stage
+
+- The four rows reuse Step 3's constructed Transcribe recording, `RECORDING · mic on`, and its result card `AT CURSOR: “See you at noon.”`. The table fills one row per phase; the newest row gets the blue border. Blue marks a stop or paste that gives a result card; red marks no action.
+- Row 1: `finish · trigger` is the Return finish binding's event while recording with `finish=true` (the recording is not a note and Return finishing is live). Route answers `route: stop`; the recording ends and the result card appears at the cursor.
+- Row 2: the same `finish · trigger` event while recording with `finish=false` answers `route: none`. Nothing happens; the recording continues and no result card appears.
+- Row 3: `paste-last · trigger` while `IDLE` answers `route: paste` and puts the previous result card at the cursor. Idle does not check `finish`, so the stage shows `finish —`.
+- Row 4: `paste-last · trigger` while `RECORDING` with `finish=true` answers `route: stop`; the recording ends and the result card appears at the cursor. Here `finish=true` is what the app passes: Return finishing is live and Paste last's own chord is Return (see below).
+- On the phone each row is a card: the first line is the key and session state; the second is `finish` and the route answer; the third carries the outcome, such as `recording ends → AT CURSOR: “See you at noon.”` or `does nothing · still recording, no result card`. The compact legend reads `stop/paste → result` in blue and `none → still recording` in red; the same two footnotes appear below.
+- `AT CURSOR: “See you at noon.”` is the same constructed text as Step 3. In rows 1 and 4 it is the finished recording's result card; in row 3 it is the previous saved result card pasted again.
+
+### The mapping
+
+$$
+\begin{gathered}
+\mathrm{Route}(\texttt{finish},\mathrm{Recording},F{=}\mathrm{true})=\mathrm{stop}\\
+\mathrm{Route}(\texttt{finish},\mathrm{Recording},F{=}\mathrm{false})=\mathrm{none}\\
+\mathrm{Route}(\texttt{paste-last},\mathrm{Idle},F)=\mathrm{paste}\\
+\mathrm{Route}(\texttt{paste-last},\mathrm{Recording},F{=}\mathrm{true})=\mathrm{stop}
+\end{gathered}
+$$
+
+Every drawn event has phase `trigger`; other phases return `none` for these two bindings.
+
+| Symbol | What it is | Where it comes from |
+|---|---|---|
+| $F$ | `finish`: whether Return finishing is live for this recording; for Paste last the app also requires its own chord to be Return | `returnFinishes()` and the PasteLast chord check in `session_hotkeys.go` |
+| `finish` | `FinishID`, the binding id of the fixed Return finish key | `hotkey.go` |
+| `paste-last` | `PasteLast`, the binding id of the Paste last shortcut | `hotkey.go` |
+| $\mathrm{Recording}/\mathrm{Idle}$ | Session phase | The same four phases as Step 2 |
+| $\mathrm{stop}/\mathrm{none}/\mathrm{paste}$ | Route's answer | `Decision.Action` |
+
+### The numbers on the stage
+
+Four rows, one event per row, all phase `trigger`:
+
+| Row | Binding | Session phase | $F$ (`finish`) | Route answer | Outcome |
+|---|---|---|---|---|---|
+| 1 | `finish` | `Recording` | true | `stop` | recording ends; result card |
+| 2 | `finish` | `Recording` | false | `none` | no action; recording continues |
+| 3 | `paste-last` | `Idle` | not checked | `paste` | previous result card pasted |
+| 4 | `paste-last` | `Recording` | true | `stop` | recording ends; result card |
+
+No row measures time or frequency. $F$ for row 3 is shown as `—` because the `Idle` branch returns `paste` before looking at it. Derived, not drawn: `finish` in `Idle` or `Busy` returns `none` for either value of $F$; a `paste-last` non-`trigger` event returns `none`; and `paste-last` in `Recording` with $F{=}\mathrm{false}$ also returns `none` (it waits). Strict shortcuts does not change these rows because both bindings return before the Strict filter.
+
+### The source checks and omissions
+
+`Route` checks the `FinishID` binding first: with phase `Recording`, event phase `trigger` and `finish` true it returns `Stop`; otherwise it returns an empty decision (`Voxt/internal/hotkey/route.go:84-89`). `PasteLast` is parsed from the binding id and checked before the feature table: a non-`trigger` event returns nothing; in `Idle` it returns `Paste`; in `Recording` with `finish` true it returns `Stop`; every other case falls through to an empty decision (`route.go:100-112`). The comment explains why: Paste last's own Return may be the finish the plan dropped for it.
+
+The `finish` passed to `Route` is not the raw setting alone. `returnFinishes()` is true only while a recording is live, it is not a note, and Return finishing is switched on (`Voxt/session_hotkeys.go:230-236`, current `Voxt/app/session_hotkeys.go:276-282`). For a `PasteLast` event with `finish` true, the caller also parses Paste last's configured keys and keeps `finish` only when they equal Return (`Voxt/session_hotkeys.go:149-154`, current `Voxt/app/session_hotkeys.go:158-163`); that is why row 4 needs Paste last's own chord to be Return. `hotkey.Build` binds `FinishID` to Return only when it is enabled and no earlier binding already covers it (`Voxt/internal/hotkey/hotkey.go:437-457`); the dedup rule uses the same routing answer, so a Paste last assigned Return covers Finish. The stage does not draw Note, Translate or Rewrite sessions; the same rule applies to any non-note recording when the setting is on.
+
+Tests pin the four rows: `TestRouteFinish` expects `stop` only for `Recording` with `finish` true and nothing in `Idle` or `Busy` (`Voxt/internal/hotkey/hotkey_test.go:450-475`); `TestRoute` expects `paste` in `Idle` and nothing for `paste-last` in `Recording` with `finish` false and in `Composing` (lines 433, 438-439); `TestRoutePasteLastRoute` checks all four `PasteLast` cases including `Busy` (lines 583-601); `TestRouteStrict` checks that Paste last stops under Strict when `finish` is true (line 521).
+
+This step stops at the result card, like Step 3: after a stop the session continues to recognition, clean-up and delivery (Chapter 4 onwards), and assumes the finished result reaches the cursor (Chapter 7 draws the checks and fallback). Row 2's continued recording has no result card yet. What happens when the last result no longer exists, or where paste goes, is not drawn here; the stage uses the same constructed text and cursor as Step 3. Rows 1 and 4 show the finished recording's result; row 3 shows the saved previous result.
+
+Checked against current `origin/main@46d06d76`: the four rows' behavior is unchanged. `route.go` has the same branches at lines 86-90 and 111-124; `TestRoutePasteLastRoute` is at `hotkey_test.go:641-655`.
+
+### Next
+
+The router has answered for the keys the helper receives. Before any key arrives here, the Mac must let the helper see keys typed in other apps. Step 5 is that gate.
+
+### Source
+
+Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>. Paths are relative to that repository unless marked current.
+
+- `Route` checks `FinishID` first, then cancel, then `PasteLast`: <code>Voxt/internal/hotkey/<wbr>route.go:84-112</code>; current <code>route.go:86-124</code>.
+- Binding ids `finish` and `paste-last`: <code>Voxt/internal/hotkey/<wbr>hotkey.go:285-292,<wbr>306-330</code>.
+- `returnFinishes` and the Paste last Return-chord check: pinned <code>Voxt/session_hotkeys.go:149-154,<wbr>230-236</code>; current <code>Voxt/app/session_hotkeys.go:158-163,<wbr>276-282</code>.
+- Finish binding built from Return, only when enabled and not covered: <code>Voxt/internal/hotkey/<wbr>hotkey.go:437-457</code>.
+- Return finishing setting, default on: <code>Voxt/internal/settings/<wbr>features.go:25-34</code>; <code>Voxt/internal/settings/<wbr>settings.go:383</code>.
+- Tests: <code>Voxt/internal/hotkey/<wbr>hotkey_test.go:433,<wbr>438-439,<wbr>450-475,<wbr>516-523,<wbr>583-601</code>; current <code>hotkey_test.go:641-655</code>.
+
+## Step 5 · Accessibility decides whether the key route can start
 
 > **In one line:** Accessibility is a Mac setting. Without it, the helper cannot receive global keys. With permission and successful key reception, the same Right Option tap follows Step 1's route as one message.
 
@@ -248,7 +323,7 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - Recognition and `hotkey.event` delivery: <code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:240-250,<wbr>269-274</code>.
 - `trigger` while idle returns `Start`: <code>Voxt/internal/hotkey/<wbr>route.go:114-121</code>.
 
-## Step 5 · A created tap is not a working tap
+## Step 6 · A created tap is not a working tap
 
 > **In one line:** macOS can hand the helper a tap object and still drop the ordinary keys, so the helper reads back the events it actually got and counts the tap as installed only when every asked event is there.
 
@@ -288,11 +363,11 @@ Before creating its tap, the helper reads the system's tap list with `CGGetEvent
 
 A failed check invalidates the port, records an error that names Input Monitoring, and retries every 2 s. A verified tap is enabled after the check. The status field `installed` is simply whether a verified tap exists.
 
-The check does not read an Input Monitoring permission; it trusts the granted event mask. Input Monitoring is the authorization whose absence produces the stripped tap. Accessibility is still needed to create the tap at all, which is Step 4's gate.
+The check does not read an Input Monitoring permission; it trusts the granted event mask. Input Monitoring is the authorization whose absence produces the stripped tap. Accessibility is still needed to create the tap at all, which is Step 5's gate.
 
 ### Next
 
-The helper can now see keys. Sound is a separate gate: Step 6 sends `capture.start` and compares Microphone permission off and on.
+The helper can now see keys. Sound is a separate gate: Step 7 sends `capture.start` and compares Microphone permission off and on.
 
 ### Source
 
@@ -304,7 +379,7 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - The tap is enabled only after the check: <code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:86-94</code>; the 2 s retry: lines 155-169.
 - The same rule in the protocol notes: <code>Voxt/docs/<wbr>helper-protocol.md:115</code>.
 
-## Step 6 · Microphone permission decides whether sound can enter
+## Step 7 · Microphone permission decides whether sound can enter
 
 > **In one line:** Both panels send the same `capture.start` after the hotkey. If Microphone permission is denied, the helper returns an error. With permission and a working input, sound returns to the Go app.
 
@@ -361,7 +436,7 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - A failed start sends no `capture.started`: <code>Voxt/internal/helper/<wbr>proto/capture.go:20-25</code>; first audio and subsequent `capture.pcm`: lines 56-72 and 82-90.
 - The Go session classifies this permission error as `ProblemMicrophone`: <code>Voxt/internal/session/<wbr>session.go:464-483</code>.
 
-## Step 7 · Three more permission doors
+## Step 8 · Three more permission doors
 
 > **In one line:** Besides seeing keys and hearing the microphone, the helper has three more permission gates: reading your speech on this Mac, taking one picture of the app window, and recording the sound the Mac plays.
 

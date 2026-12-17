@@ -1,18 +1,36 @@
 # 第 2 章评分卡 · Hotkeys and permissions
 
-> 2026-12-16 复审修正后更新：本章在 2026-11-30（Voxt-18）从 3 步扩到 6 步；Voxt-202 在第 2 步后新增第 3 步，现为 7 步。旧表与下方历史章节的步号对应：旧第 2 步 = 当前第 4 步（Accessibility），旧第 3 步 = 当前第 6 步（Microphone）。当前 Steps 1／4／6 沿用 2026-11-24 独立冷读分数；Steps 2／3／5／7 之前由作者自评的 12/12 与 24/24 已撤回，待协调固定复审，不在复审前记为分数。
+> 2026-12-17 更新：本章在 2026-11-30（Voxt-18）从 3 步扩到 6 步；Voxt-202 在第 2 步后新增第 3 步；Voxt-225 在第 3 步后新增第 4 步，现为 8 步。旧表与下方历史章节的步号对应：旧第 2 步 = 当前第 5 步（Accessibility），旧第 3 步 = 当前第 7 步（Microphone）；旧第 4 步（Input Monitoring）现为第 6 步，旧第 5 步（另外三扇权限门）现为第 8 步。当前 Steps 1／5／7 沿用 2026-11-24 独立冷读分数；Steps 2／3／4／6／8 待协调固定复审，不在复审前记为分数。
+
 
 | 步 | 题材 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 冷读者洞数 | 最差的两条 | 日期 |
 |---|---|---:|---|---:|---:|---|---|
 | 1 | 按键变成消息并开始听写 | 12 | 我按一下右边的 Option，辅助程序认出后告诉主程序「按键了」，主程序开始听写，然后请辅助程序采集麦克风的声音。 | 24 | 0 | — | 2026-11-24 |
-| 2 | 一个键，四种 session 状态 | —（待复审） | 同一个听写键看 session 在哪个状态：空闲就开一个，录音中停下，忙时先等，答案还在到就再开一个；取消键在非空闲时放弃整个 session。 | —（待复审） | — | 作者自评已撤回；2026-11-30 新增时只跑机械门与 DOM 审计 | 2026-12-16 |
+| 2 | 一个键，四种 session 状态 | —（待复审） | 同一个听写键看 session 在哪个状态：空闲就开一个，录音中停下，忙时先等，答案还在到就再开一个；取消键在非空闲时放弃整个 session。 | —（待复审） | — | 作者自评已撤回；手机表改为紧凑卡片修旧溢出与重叠，待复审 | 2026-12-17 |
 | 3 | Strict 快捷键关／开：同一段录音的 hotkey 路径和落字结果 | —（待复审） | 同一段录音，Strict 快捷键关着时另一个听写键也能让它停下；开着时这个键什么都不做，只有发起录音那个功能的绑定能停；两种情况最后都把同一个 Transcribe 结果放到光标。 | —（待复审） | — | 作者自评已撤回；复审指出的三处阻塞已在 14:30 修正，待协调复审；真实儿童冷读未跑 | 2026-12-16 |
-| 4 | 辅助功能决定按键路线能否开始（旧第 2 步） | 12 | 同样按右 Option，没开 Accessibility 时 helper 看不见按键，Go app 不动；开了以后 helper 看见按键、发出一条消息，Go app 开始听写。 | 24 | 0 | — | 2026-11-24 |
-| 5 | 建好监听，不等于装好（旧第 4 步） | —（待复审） | macOS 可能建好监听却滤掉普通按键；helper 要读回系统实际放行的事件，申请的都在才算装好。 | —（待复审） | — | 作者自评已撤回；2026-11-30 新增时只跑机械门与 DOM 审计 | 2026-12-16 |
-| 6 | 麦克风权限决定声音能否进入（旧第 3 步） | 12 | 麦克风权限只管声音，不管按键；没权限就录不了，有权限也还要麦克风能收音才行。 | 24 | 0 | — | 2026-11-24 |
-| 7 | 另外三扇权限门（旧第 6 步） | —（待复审） | Mac 另有三项权限：语音识别、屏幕录制和系统声音，只在对应功能用到时才向系统申请。 | —（待复审） | — | 作者自评已撤回；2026-11-30 新增时只跑机械门与 DOM 审计 | 2026-12-16 |
+| 4 | 普通表之前先查的两个特殊键（Return 结束与粘贴上一条） | —（待复审） | 同一段录音里，Return 只在开着 Return 结束时停止；粘贴上一条在空闲时粘贴上一张结果卡，或者在录音且开着 Return 结束时停止。 | —（待复审） | — | 作者自检 12/12、24/24、0 洞（按 transcript／DOM／审计复核，非独立冷读）；新增步骤，待协调固定复审 | 2026-12-17 |
+| 5 | 辅助功能决定按键路线能否开始（旧第 2 步） | 12 | 同样按右 Option，没开 Accessibility 时 helper 看不见按键，Go app 不动；开了以后 helper 看见按键、发出一条消息，Go app 开始听写。 | 24 | 0 | — | 2026-11-24 |
+| 6 | 建好监听，不等于装好（旧第 4 步） | —（待复审） | macOS 可能建好监听却滤掉普通按键；helper 要读回系统实际放行的事件，申请的都在才算装好。 | —（待复审） | — | 作者自评已撤回；2026-11-30 新增时只跑机械门与 DOM 审计 | 2026-12-16 |
+| 7 | 麦克风权限决定声音能否进入（旧第 3 步） | 12 | 麦克风权限只管声音，不管按键；没权限就录不了，有权限也还要麦克风能收音才行。 | 24 | 0 | — | 2026-11-24 |
+| 8 | 另外三扇权限门（旧第 5 步） | —（待复审） | Mac 另有三项权限：语音识别、屏幕录制和系统声音，只在对应功能用到时才向系统申请。 | —（待复审） | — | 作者自评已撤回；2026-11-30 新增时只跑机械门与 DOM 审计 | 2026-12-16 |
 
-**当前平均：Steps 1／4／6 有独立冷读 24.00；Steps 2／3／5／7 评分已撤回，待协调固定复审。7/7 个步骤文本易读机械检查 0 问题。**
+**当前平均：Steps 1／5／7 有独立冷读 24.00；Steps 2／3／4／6／8 评分待协调固定复审。8/8 个步骤文本易读机械检查 0 问题。**
+
+## 2026-12-17 · Voxt-225（Step 4 特殊键路由对照；Step 2 手机卡片布局）
+
+**范围：** 修 Voxt-225（P1 · helper-permissions-hotkeys 特殊 hotkey 路由未上演）。只在 Inside Voxt 第 2 章 `helper-permissions-hotkeys` 的 Step 3 后新增 **Step 4「先查两个特殊键，再查普通表」**，原 Steps 4–7 顺延为 Steps 5–8；同步组件、双语 deep、MDX、transcript（8 步）、`transcript/README.md` 与本评分卡。未改其他步机制、其他章、其他书或 `.bot/memory/`。Voxt-225 待协调固定复审，不自行销项。
+
+**新增 Step 4 机制：** 沿用第 3 步同一段构造的 Transcribe 录音（`RECORDING · mic on`）和同一张结果卡 `AT CURSOR: “See you at noon.”`，四相逐行出四行对照：① `finish · trigger`，`Recording` + `finish=true` → `route: stop`，录音结束、结果卡到光标；② 同一键 + `finish=false` → `route: none`，什么都不做、仍在录音、没有结果卡；③ `paste-last · trigger`，`Idle`（`finish —` / `not checked here`）→ `route: paste`，粘贴上一张结果卡；④ `paste-last · trigger`，`Recording` + `finish=true` → `route: stop`。蓝＝停止或粘贴并得到结果卡，红＝无动作，图例随同色对象出现（红图例 phase≥1）。caption：`Return and Paste last stop a recording only when Return finishing is on. Paste last pastes the saved result when idle.`／「Return 和粘贴上一条只在开启 Return 结束时停止录音。粘贴上一条在空闲时粘贴已保存的结果。」；ARIA 逐步跟随四行、颜色与 finish 条件。desktop 表头 KEY／SESSION／FINISH／ROUTE／RESULT，手机四行压缩卡片（W=340、H=348；三行：键+状态／finish+路由／结果；`SPECIAL KEYS` 标题与右上 LoopProgress；紧凑图例 `stop/paste → result`／`none → still recording`），`controlsBottom` 最大 **840.84**（en 430）≤844。
+
+**源码依据（pinned `sglang-omni@42b5b8cc`，当前对照 `origin/main@46d06d76`）：** `Voxt/internal/hotkey/route.go:84-89` 先查 `FinishID`（Recording + trigger + finish → Stop），`:100-112` 再查 `PasteLast`（非 trigger 空；Idle → Paste；Recording + finish → Stop）；`Voxt/session_hotkeys.go:149-154,230-236`（当前 `Voxt/app/session_hotkeys.go:158-163,276-282`）说明 `finish` 来自 `returnFinishes()`（录音中、非笔记、设置开启），且 PasteLast 还要求自己的组合键是 Return；`Voxt/internal/hotkey/hotkey.go:437-457` 只在启用且未被覆盖时把 Return 绑给 `FinishID`；`features.go:25-34`、`settings.go:383` 默认开启。测试：`hotkey_test.go:433,438-439,450-475,516-523,583-601`（当前 `641-655`）。deep 的公式与符号表、图上数代入、推导未画（finish 在 Idle/Busy 返回 none、paste-last 非 trigger 与 Recording+finish=false 返回 none、Strict 不改这四行）、Next 指向 Step 5（Accessibility）全部同步；表单公式用 `F{=}` 压低宽度使 390 px 中文 deep 的 KaTeX 横溢为 0。
+
+**Step 2 手机布局附带修旧：** 手机 Step 2 原三列表格在英文下有文字出右边界（`keys pass through` 等）且文字压过多列框；改为四张紧凑卡片（W=300、H=544 不变，每卡状态+详情、听写键／取消键两格动作+原因），中文标题与文本不变；`ONLY=2 mobile` 英中三宽 0 failures。手机纵向 controls 底边与本章其余旧步骤（Steps 1／5／6／7）的既存行为相同，未在本项扩大整改。
+
+**定向审计（`.bot/out/voxt225-audit.mjs` → `.bot/out/voxt225-audit/report.json`）：** **14 entries、50 states、2821 checks、0 failures**：Step 4 全相位 0–3 逐相断言（en／zh × 桌面 1440／390／360／430 × direct／previous，另 2 组 reduced-motion 终相），检查标题、两副标题、表头、每相出现／未出现的行、finish/route/结果计数、蓝红语义（`--accent`／`--eos` 实际 `fill`）、图例、脚注、ARIA、caption、无文字重叠／出 SVG／页面横溢、文字在卡片矩形内、最小可见字 **11.000 CSS px**、手机 controls 底边 ≤**840.84**；3 个 deep drawer（en／zh 桌面 + zh 390）开合、焦点进入与回按钮、document／`.deep-body`／`.katex-display`／table 横溢均 0；Step 2 手机六视图几何／文本／字号检查；4 个真实 DOM 负控（`route: none` 改 `route: stop`、`finish=false` 改 `true`、复制标题重叠、删红图例）全部检出。12 张代表 PNG（4 相位 + 桌面/手机终相 + 3 deep + 2 Step 2）存 `.bot/out/voxt225-audit/`，PNG 未由人眼或本模型检视。
+
+**硬门：** `npm run build` **139 页**；`BOOK=voxt ONLY=2 transcript` 双跑同 SHA-256 `cadb37620f8972109d3d074ab5f4feb0da50a66ef6b90feb93327b5d6e9dcf61`（**8 steps、0 flags**）；`readability` 8 步 **0 mechanical problems**；`deep-check 2` ok（8 steps）；`zh-check` all clear；英中本章 `ONLY=2 mobile`（WAIT=4500 与默认 WAIT）与 `ONLY=2 STEP=4 LANG=zh mobile` 360／390／430 均 **no layout breaks**；`voxt-coverage` 通过（6 shown／92 named only／48 omitted）；`git diff --check` 通过；dev 4377 轮末关闭。
+
+**边界与下一步：** 自检分数与审计按 transcript＋DOM 复核，非独立冷读；PNG 未目检、真实儿童／真人冷读、真实 Voxt／模型／GPU／辅助技术未运行。Voxt-225 保持开放待协调固定复审；按 direction 下一单元为 **Voxt-226**（language-model-connection Step 7 多字段 relax 对照），P2 不抢占 P1。
 
 ## 2026-12-16 14:30 复审修正 · Voxt-202（Strict 按功能过滤、标签归位、手机纵向预算）
 
