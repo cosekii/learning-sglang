@@ -1,3 +1,22 @@
+## lane k1 · 2026-12-16 · Omni-160／161：Ch.11 Step 5 与 Ch.20 Step 3 手机几何
+
+- **起点与范围**：HEAD＝`1abbdefb`，工作树干净。开放 P0 已关闭或 STALE，开放 P1 均已有待审材料；Ch.24 Steps 1–7 已完成，roster 没有 Ch.25。本轮按 owner rule 处理两个最老且无待审材料的 P2：**Omni-160／161**。只改 Ch.11 Step 5、Ch.20 Step 3、Ch.20 定向审计、两章评分卡和本报告，不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **Omni-160**：中文 390×844 基线 controls bottom **1343.875**、caption bottom **1267.5**。手机舞台由 790 缩到 309 个 viewBox 单位，四类复用、Slow 采样后 Fast 重置、构造 A/B 和缓存顺序均保留，桌面不变。`.bot/out/omni160-after/report.json` 为 **8 entries、22 states、failures=[]**；controls 最大底边 **843.390625 < 844**，最低字 **10.7604166667 CSS px**。general reviewer scoped GO：12/12、24/24、0＋0 洞。提交 **`4cc9d901`** 已推 origin。
+- **Omni-161**：原中文 390 px 越框 **6.208469 CSS px**。保留完整 `response.done · cancelled/client_closed`，只改用现有较窄 `tag` 样式；桌面和协议顺序不变。新增 own-card containment 门后，基线 `.bot/out/omni161-before/report-s3.json` 复现 **57** 个失败，最终 `.bot/out/omni161-after/report-s3.json` 为 **13 entries、90 states＋8 deep、failures=[]**，controls 最大底边 **842.796875 < 844**。general reviewer scoped GO：12/12、24/24、0＋0 洞。提交 **`3a7252ed`** 已推 origin。
+- **硬门**：两次 build 均 **139 页**。Ch.11 transcript 双跑同 SHA-256 `c1d2109d848e9fc51e612cff48004ecccfce350090e9225945e6e52be4175708`；Ch.20 为 `ade7b1a67f2e70ccca6c8f145be3f71bbf73235cef73610ac176541d401b312f`，均 0 flags。两步 readability、两章 deep-check／英文 mobile／中文目标步 mobile／zh-check 和 `git diff --check` 全过。Ch.20 临时 ready 只用于生成与检查，已恢复 `ready:false`，transcript 索引不含临时行。
+- **证据边界**：代表图 `.bot/out/omni160-after/s5-zh-390-direct-final.png` 和 `.bot/out/omni161-after/s3-zh-390-direct-final.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、实时 pacing、真实 Python 测试／socket／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4969** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。两个 finding 保持开放，新增／关闭协调 finding **0／0**，本轮未处理第三个 P2；下一单元先重读 direction／review。
+
+| finding | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| Omni-160 | Slow 把上一帧的 raw 和十行 codes 送进下一帧再选择；Fast 随后清空本帧的小记录，再补九个细节 codes。 | 12 | 24 | 0 | 0 |
+| Omni-161 | 清理完成后，程序先结束回答文字，再标 cancelled，再发 session 关闭回执，最后用 1000 关闭连接。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-160／161 两个 P2 作者返工；Ch.11 Step 5 的图、caption 与 controls 回到首屏，Ch.20 Step 3 的长状态文本留在所属卡片内。
+general reviewer 均给 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+Omni-160 基线 controls 1343.875 降至 843.390625；Omni-161 own-card 门从 57 个失败降为 0，全部目标硬门通过。
+截图 `.bot/out/omni160-after/s5-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU／socket 未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/11-fish-s2-pro/?step=5`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-16 · ML-222：Ch.37 Step 4 的 cap 硬筛选、valid mask 与原分母
 
 - **起点与范围**：HEAD＝`88ed33b9`，工作树干净。按上一轮报告取下一合格 P1 **ML-222**。只改 Ch.37 Step 4、Step 3→4→5 接缝、对应双语 deep／MDX、共享数字、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
