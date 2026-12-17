@@ -51,15 +51,15 @@
     footnote: 'Constructed mechanism example · Ch. 12 Step 3 explains the ordinary fence', footnoteZh: '构造机制例 · 原删除边界见第 12 章第 3 步',
     phoneFootnote: 'Constructed · Ch. 12 Step 3 fence', phoneFootnoteZh: '构造例 · 第 12 章第 3 步删除边界', desktopH: 560,
   }, {
-    caption: 'The recognizer’s result timing decides whether reply A can wait. Otherwise, the old interrupt path runs.',
-    captionZh: '识别结果的到来方式决定回答 A 能否等待。不能等待时，仍走旧打断路径。',
+    caption: 'The effective ASR component decides whether reply A waits or follows the old interrupt path.',
+    captionZh: '生效的 ASR 组件决定回答 A 等待或走旧打断路径。',
     title: 'One entry check: can reply A wait?', titleZh: '一次准入检查：回答 A 能等待吗？',
     phoneTitle: 'Can reply A wait?', phoneTitleZh: '回答 A 能等待吗？',
-    example: 'same input at session open · two independent constructed runs', exampleZh: 'session 打开时的同一输入 · 两个独立构造运行',
-    phoneExample: 'same input at session open · two runs', phoneExampleZh: 'session 打开时的同一输入 · 两个运行',
-    definition: 'graph = route map linking VAD, ASR, Dialog and audio · policy = hold/resume rules', definitionZh: 'graph = 连接 VAD、ASR、Dialog 和声音的路线图 · policy = 暂存和恢复规则',
-    definition2: 'Dialog = turns final words into user messages · yield_output = pause delivery, not work', definitionZh: 'Dialog = 把 final 文字变成用户消息 · yield_output = 暂停交付，不取消工作',
-    phoneDefinition: ['graph = route map · policy = hold/resume rules', 'Dialog makes messages · yield = pause delivery'], phoneDefinitionZh: ['graph = 路线图 · policy = 暂存和恢复规则', 'Dialog 生成用户消息 · yield = 暂停交付'],
+    example: 'two independent sessions · Run U replaces nodes.asr and its options in request R', exampleZh: '两个独立 session · 运行 U 替换请求 R 的 nodes.asr 及其选项',
+    phoneExample: 'S=enabled · U=replacement-recognizer', phoneExampleZh: 'S=enabled · U=replacement-recognizer',
+    definition: 'effective components = nodes after session edits · contract = required kinds and routes', definitionZh: '生效组件 = session 参数修改后的节点 · 契约 = 需要的类型和路由',
+    definition2: 'policy = speech group + reply-turn state · yield_output = pause sound, not work', definition2Zh: 'policy = 语音组 + 回答状态 · yield_output = 暂停声音，不取消工作',
+    phoneDefinition: ['contract = required node kinds + routes', 'policy = reply state · yield = pause sound'], phoneDefinitionZh: ['契约 = 需要的节点类型和路由', 'policy = 回答状态 · yield = 暂停声音'],
     legend: 'blue = playing or heard · orange = held · red = stopped', legendZh: '蓝 = 播放或已听 · 橙 = 暂存 · 红 = 停止',
     phoneLegend: 'blue = play/heard · orange = held · red = stop', phoneLegendZh: '蓝 = 播放/已听 · 橙 = 暂存 · 红 = 停止',
     events: [],
@@ -222,20 +222,20 @@
   );
 
   const RECOVERY_CHECKS = [
-    { id: 'opt-in', at: 1, outcome: 'present', title: '1 · both runs: internal opt-in', titleZh: '1 · 两个运行：内部选项', detail: 'tentative_barge_in = true', detailZh: 'tentative_barge_in = true', detail2: 'session-open option, off by default', detail2Zh: 'session-open 选项，默认关闭' },
-    { id: 'automatic', at: 2, outcome: 'present', title: '2 · both runs: automatic speech starts', titleZh: '2 · 两个运行：自动检测语音开始', detail: 'turn_detection ≠ None', detailZh: 'turn_detection ≠ None', detail2: 'automatic input, not manual', detail2Zh: '自动输入，不是手动' },
-    { id: 'supported-graph', at: 3, outcome: 'present', title: '3 · Run S: reply_owner = Dialog', titleZh: '3 · 运行 S：reply_owner = Dialog', detail: 'openai_transcription · final per whole segment', detailZh: 'openai_transcription · 每个整段一个 final', detail2: 'Dialog makes messages · audio at play speed', detail2Zh: 'Dialog 生成消息 · 按播放速度交付声音' },
-    { id: 'unsupported-graph', at: 7, outcome: 'failed', title: '7 · Run U: streaming ASR', titleZh: '7 · 运行 U：流式 ASR', detail: 'streaming_transcription · partial results', detailZh: 'streaming_transcription · 逐步返回部分结果', detail2: 'reply_owner = Dialog · ASR check fails', detail2Zh: 'reply_owner = Dialog · ASR 检查失败' },
+    { id: 'opt-in', at: 1, outcome: 'present', title: 'PHASE 1 · both runs: internal opt-in', titleZh: '第 1 相 · 两个运行：内部选项', detail: 'tentative_barge_in = true', detailZh: 'tentative_barge_in = true', detail2: 'session-open option, off by default', detail2Zh: 'session-open 选项，默认关闭' },
+    { id: 'automatic', at: 2, outcome: 'present', title: 'PHASE 2 · both runs: automatic starts', titleZh: '第 2 相 · 两个运行：自动检测开始', detail: 'turn_detection ≠ None', detailZh: 'turn_detection ≠ None', detail2: 'automatic input, not manual', detail2Zh: '自动输入，不是手动' },
+    { id: 'supported-graph', at: 3, outcome: 'present', title: 'PHASE 3 · Run S: contract passes', titleZh: '第 3 相 · 运行 S：通过契约', detail: 'openai_transcription · one whole-segment final', detailZh: 'openai_transcription · 每个整段一个 final', detail2: 'Dialog + this ASR + one transcript route', detail2Zh: 'Dialog + 这个 ASR + 一条转写路由' },
+    { id: 'unsupported-graph', at: 7, outcome: 'failed', title: 'PHASE 7 · Run U: contract fails', titleZh: '第 7 相 · 运行 U：契约失败', detail: 'streaming_transcription · partials + a final', detailZh: 'streaming_transcription · 部分结果 + final', detail2: 'replacement kind has no recovery metadata', detail2Zh: '替换后的类型没有恢复元数据' },
   ];
   const RECOVERY_PHONE_CHECK_LINES = [
-    { en: '1 · both: tentative_barge_in = true', zh: '1 · 两个运行：tentative_barge_in = true' },
-    { en: '2 · both: turn_detection≠None (automatic)', zh: '2 · 两个运行：turn_detection≠None（自动）' },
-    { en: '3 · S: whole-segment ASR + playback-speed audio', zh: '3 · S：整段 ASR + 按播放速度交付声音' },
-    { en: '7 · U: streaming_transcription → no sources', zh: '7 · U：streaming_transcription → 没有来源' },
+    { en: 'PHASE 1 · both: tentative_barge_in = true', zh: '第 1 相 · 两个运行：tentative_barge_in = true' },
+    { en: 'PHASE 2 · both: turn_detection≠None', zh: '第 2 相 · 两个运行：turn_detection≠None' },
+    { en: 'PHASE 3 · S=enabled: openai_transcription', zh: '第 3 相 · S=enabled：openai_transcription' },
+    { en: 'PHASE 7 · U=replacement: streaming_transcription', zh: '第 7 相 · U=replacement：streaming_transcription' },
   ];
   const RECOVERY_RUNS = [
-    { id: 'S', supported: true, revealAt: 4, commandAt: 5, outputAt: 6, graph: 'supported graph', graphZh: '支持的图', policy: 'sources = {VAD, ASR} · policy created', policyZh: 'sources = {VAD, ASR} · 已建 policy', command: 'speech.started[S1] → yield_output', commandZh: 'speech.started[S1] → yield_output' },
-    { id: 'U', supported: false, revealAt: 7, commandAt: 8, outputAt: 8, graph: 'unsupported graph', graphZh: '不支持的图', policy: 'sources = None · policy = None', policyZh: 'sources = None · policy = None', command: 'speech.started[S1] → INTERRUPT', commandZh: 'speech.started[S1] → INTERRUPT' },
+    { id: 'S', session: 'enabled', supported: true, revealAt: 4, commandAt: 5, outputAt: 6, graph: 'reply A = turn 1 · recovery on', graphZh: '回答 A = turn 1 · 恢复开启', policy: 'sources = {VAD, ASR} · policy created', policyZh: 'sources = {VAD, ASR} · 已建 policy', command: 'speech.started[S1] → yield_output', commandZh: 'speech.started[S1] → yield_output' },
+    { id: 'U', session: 'replacement-recognizer', supported: false, revealAt: 7, commandAt: 8, outputAt: 8, graph: 'reply A = turn 1 · recovery off', graphZh: '回答 A = turn 1 · 恢复关闭', policy: 'sources = None · policy = None', policyZh: 'sources = None · policy = None', command: 'speech.started[S1] → INTERRUPT', commandZh: 'speech.started[S1] → INTERRUPT' },
   ];
   const recoveryPolicyState = (run: typeof RECOVERY_RUNS[number]) => phase < run.revealAt ? 'waiting' : run.supported ? 'created' : 'none';
   const recoveryPolicyLabel = (run: typeof RECOVERY_RUNS[number]) => phase < run.revealAt ? t('waiting for graph checks', '等待图检查') : t(run.policy, run.policyZh);
@@ -289,7 +289,7 @@
             {@const x = 30 + runIndex * 340}
             <g data-recovery-run={run.id} data-supported={run.supported} opacity={phase >= run.revealAt ? 1 : 0.42} style="transition: opacity 350ms">
               <rect {x} y="258" width="320" height="300" rx="10" fill="var(--bg)" stroke={phase === run.revealAt || phase === run.commandAt || phase === run.outputAt ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === run.revealAt || phase === run.commandAt || phase === run.outputAt ? 3 : 1} />
-              <text x={x + 16} y="278" class="small strong">RUN {run.id} · request R</text>
+              <text x={x + 16} y="278" class="small strong">RUN {run.id} · {run.session}</text>
               <text x={x + 16} y="298" class="small">{t(run.graph, run.graphZh)}</text>
               <text data-recovery-policy={recoveryPolicyState(run)} x={x + 16} y="320" class="small">{recoveryPolicyLabel(run)}</text>
               <text data-recovery-command={phase >= run.commandAt ? run.supported ? 'yield' : 'interrupt' : 'waiting'} x={x + 16} y="344" class="small strong">{recoveryCommandLabel(run)}</text>
@@ -369,12 +369,12 @@
               <text x="28" y={100 + i * 14} class="small" style={phase === check.at ? 'font-weight:650' : ''}>{t(RECOVERY_PHONE_CHECK_LINES[i].en, RECOVERY_PHONE_CHECK_LINES[i].zh)}</text>
             </g>
           {/each}
-          <text x="18" y="156" class="small strong">reply_owner=Dialog · speech.started[S1]</text>
+          <text x="18" y="156" class="small strong">{t('two sessions · U replaces nodes.asr', '两个 session · U 替换 nodes.asr')}</text>
           {#each RECOVERY_RUNS as run, runIndex}
             {@const x = 18 + runIndex * 138}
             <g data-recovery-run={run.id} data-supported={run.supported} opacity={phase >= run.revealAt ? 1 : 0.42} style="transition: opacity 350ms">
               <rect {x} y="164" width="126" height="100" rx="8" fill="var(--bg)" stroke={phase === run.revealAt || phase === run.commandAt || phase === run.outputAt ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === run.revealAt || phase === run.commandAt || phase === run.outputAt ? 2 : 1} />
-              <text x={x + 8} y="175" class="small strong">RUN {run.id} · request R</text>
+              <text x={x + 8} y="175" class="small strong">RUN {run.id} · turn 1</text>
               <text data-recovery-policy={recoveryPolicyState(run)} x={x + 8} y="189" class="small">{recoveryPhonePolicyLabel(run, 'sources')}</text>
               <text x={x + 8} y="203" class="small">{recoveryPhonePolicyLabel(run, 'policy')}</text>
               <text data-recovery-command={phase >= run.commandAt ? run.supported ? 'yield' : 'interrupt' : 'waiting'} x={x + 8} y="217" class="small strong">{phase >= run.commandAt ? run.supported ? '→ yield_output' : '→ INTERRUPT' : t('command: waiting', '命令：等待')}</text>

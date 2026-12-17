@@ -37,12 +37,12 @@ Sources: `sglang_omni/models/streaming_cascade/dialog.py:485-507,545-560,1114-11
 
 ### On the stage
 
-- Request R is one constructed input at session open. Runs S and U are independent examples, not two fates of one live session. Neither run executes a real session. Phones keep this identity beside each run.
-- The stage defines `graph` as the route map and `policy` as the hold-and-resume rules. Dialog turns final words into user messages, `turn_detection` detects speech starts automatically, and `yield_output` pauses delivery, not model work.
-- Both runs enable `tentative_barge_in`, use automatic turn detection, and keep `reply_owner = Dialog`. Run S uses `openai_transcription`, which returns one final after a whole speech segment. Run U replaces it with `streaming_transcription`, which returns partial results while speaking.
-- Run S passes the graph checks. The coordinator creates sources `{VAD, ASR}` and a recovery policy. `speech.started[S1]` emits `yield_output`. A1 finishes as heard, A2 and A3 become held, and model work stays running.
-- Run U fails the ASR predicate. Its sources and policy are both `None`. The same speech start uses ordinary `INTERRUPT`. A1 finishes as heard, A2 and A3 become not heard, and old model work receives a cancellation request.
-- Blue marks playing or heard audio, orange marks held audio, and red marks stopped audio. The final frame keeps both runs visible. Phones place A2 and A3 on one shared line because their states match.
+- Runs S and U are two independent constructed sessions, not two fates of one live session. Run S is the pinned admission case `enabled`; Run U is `replacement-recognizer`. Each has its own request R and its own reply A, called turn 1 in this comparison. Run U replaces the whole `nodes.asr` option mapping with `kind = streaming_transcription` and that kind's required `base_url` and `model`. The replacement **kind** is the field that breaks the recovery contract. Phones keep the session mapping and turn identity beside the runs.
+- **Effective components** are the named nodes after applying the session-open parameters. The recovery contract requires a Dialog reply owner, an `openai_transcription` source, and exactly one conversation-transcript producer equal to that source. **Policy** is the per-graph record that groups speech starts, tracks one reply turn, and chooses yield, resume or interrupt. `yield_output` pauses sound, not model work.
+- Both runs enable `tentative_barge_in` and use automatic turn detection. Run S keeps `nodes.asr.kind = openai_transcription`, which returns one final after a whole speech segment. Run U's replacement component emits partial results and a completed final. The contract rejects the replacement kind; the reason is not an absence of finals.
+- The check cards use animation-phase numbers, explaining the visible `3 → 7` jump. Phases 4–6 show Run S's admitted sources and policy, its `yield_output`, and its held chunks. The policy binds S1 to active reply turn 1, and the graph holds that exact turn's paced presentation. A1 finishes as heard, A2 and A3 become held, and model work stays running.
+- Run U has no recovery metadata, sources or policy. Its Dialog therefore has `tentative_barge_in = false`, so the ordinary `SPEECH_STARTED` branch calls `interrupt_reply`. The old path fences A2 and A3 and requests cancellation of the old model work. A1 finishes as heard.
+- Blue marks playing or heard audio, orange marks held audio, and red marks stopped audio. The final frame keeps both independent runs visible. Phones place A2 and A3 on one shared line because their states match.
 
 ### Formula
 
@@ -53,35 +53,35 @@ $$E=O\land A\land G\qquad N=C-P$$
 | $E$ | Whether admission creates a recovery policy | `SessionGraphRunner.open_graph` |
 | $O$ | Whether the internal `tentative_barge_in` option is on | This step; true in both runs |
 | $A$ | Whether automatic turn detection is present, meaning `turn_detection ≠ None` | This step; true in both runs |
-| $G$ | Whether the graph and effective components support recovery | This step; true for Run S and false for Run U |
+| $G$ | Whether the graph and effective components meet the recovery contract | This step; true for Run S and false for Run U |
 | $N$ | Reply chunks still undelivered when the speech start arrives | This step |
 | $C$ | Total chunks in constructed reply A | `BARGE_IN_REPLY_CHUNK_COUNT` |
 | $P$ | Chunks already playing or heard at the speech start | `BARGE_IN_HEARD_CHUNK_COUNT` |
 
 ### The numbers on the stage
 
-Both runs use the same reply A and speech ID S1. Run S's ASR input is `openai_transcription`; Run U's is `streaming_transcription`. That changed input makes $G$ false for Run U.
+Both runs repeat the constructed labels reply A, turn 1 and speech ID S1 in separate sessions. Run S's `nodes.asr.kind` is `openai_transcription`; Run U's is `streaming_transcription`. That replacement makes $G$ false for Run U.
 
-| Run | $O$ | $A$ | $G$ | $E$ and stored state | $N=3-1$ | Command and work |
+| Run and session | $O$ | $A$ | $G$ | $E$ and stored state | $N=3-1$ | Command and work |
 |---|---|---|---|---|---|---|
-| S · supported | true | true | true | true; sources `{VAD, ASR}`, policy created | 2 held | `yield_output`; work runs |
-| U · unsupported | true | true | false | false; sources `None`, policy `None` | 2 not heard | `INTERRUPT`; cancel requested |
+| S · `enabled` | true | true | true | true; sources `{VAD, ASR}`, policy created | 2 held | `yield_output`; work runs |
+| U · `replacement-recognizer` | true | true | false | false; sources `None`, policy `None` | 2 not heard | `INTERRUPT`; cancel requested |
 
 `yield_output` pauses delivery, not model work. Ordinary `INTERRUPT` fences the remaining presentation and requests cancellation through the old path. Missing recovery support is not an error.
 
 ### Source background
 
-The stage shows the predicates that distinguish these two inputs, not every resolver predicate. `supports_tentative_barge_in_contract` rejects Run U because its recognizer kind is not `openai_transcription`. The same pinned test case appears as `replacement-recognizer`.
+The stage shows the predicates that distinguish these two inputs, not every resolver predicate. `supports_tentative_barge_in_contract` rejects Run U because its effective recognizer kind is not `openai_transcription`. Admission stores a `TentativeBargeInContext` with `reply_owner = "dialog"` and `transcript_source = "asr"`. That admission record is not the runtime reply state followed in Step 3. The pinned test compares `enabled` with `replacement-recognizer`; it does not run the stage's audio-chunk sequence.
 
 The remaining checks are **not expanded on the stage**. Every required boundary and transcript route must use `overflow = "block"`. The resolver also rejects diverted recovery events, unsupported published formats and plugin streams. A fused turn-detection node additionally needs a `SESSION_CONTROL_INTERNAL` route and no `SEGMENTATION_MODE` control target (`config.py:262-272,908-971`).
 
-`open_graph` also disables recovery when the option is off or `turn_detection` is `None`. It creates `TentativeBargeInPolicy` only when sources survive those checks. The pinned unit test covers default-off, manual input, an unsupported graph, an enabled graph, and Run U's replacement streaming recognizer.
+`open_graph` also disables recovery when the option is off or `turn_detection` is `None`. It creates `TentativeBargeInPolicy` only when sources survive those checks. Without that metadata, `ComponentSession` sets Dialog's `tentative_barge_in` flag to false and Dialog uses its ordinary `interrupt_reply` branch. The pinned unit test covers default-off, manual input, an unsupported graph, an enabled graph, and Run U's replacement streaming recognizer.
 
 ### Next
 
 Step 3 follows supported Run S. Two successful empty finals complete its input group and release the same two held chunks.
 
-Sources: `sglang_omni/client/client.py:126-147`; `sglang_omni/pipeline/session_graph.py:176-204,610-680`; `sglang_omni/models/streaming_cascade/config.py:262-272,557-570,883-994`; `tests/unit_test/pipeline/test_session_graph.py:1526-1626`; `docs/developer_reference/full_duplex_guide.md` §Recovering false barge-ins.
+Sources: `sglang_omni/client/client.py:126-147`; `sglang_omni/proto/session.py:79-110`; `sglang_omni/pipeline/session_graph.py:138-167,176-204,256-305,610-680`; `sglang_omni/pipeline/tentative_barge_in.py:43-72,188-206`; `sglang_omni/models/streaming_cascade/config.py:262-272,557-570,883-994`; `sglang_omni/models/streaming_cascade/session.py:45-60,248-257`; `sglang_omni/models/streaming_cascade/dialog.py:545-560`; `tests/unit_test/pipeline/test_session_graph.py:1526-1626`; `docs/developer_reference/full_duplex_guide.md` §Recovering false barge-ins.
 
 ## Step 3 · An empty completed group resumes the reply
 

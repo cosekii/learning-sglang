@@ -37,12 +37,12 @@ $$M=3-1=2\text{ 段}$$
 
 ### 图上是什么
 
-- 请求 R 是 session 打开时的同一份构造输入。运行 S 和 U 是两个独立例子，不是同一个线上 session 的两种结局。两个例子都没有运行真实 session。手机也在每个运行旁保留请求身份。
-- 图上把 `graph` 解释为路线图，把 `policy` 解释为暂存和恢复规则。Dialog 把 final 文字变成用户消息，`turn_detection` 自动检测语音开始，`yield_output` 暂停交付，不取消模型工作。
-- 两个运行都打开 `tentative_barge_in`，使用自动 turn detection，并保持 `reply_owner = Dialog`。运行 S 使用 `openai_transcription`，一整段语音结束后返回一个 final。运行 U 换成 `streaming_transcription`，说话时逐步返回部分结果。
-- 运行 S 通过图检查。coordinator 创建 sources `{VAD, ASR}` 和恢复 policy。`speech.started[S1]` 发出 `yield_output`。A1 记为已听完，A2、A3 变为暂存，模型工作继续运行。
-- 运行 U 没通过 ASR 检查。sources 和 policy 都是 `None`。同一个语音开始走普通 `INTERRUPT`。A1 记为已听完，A2、A3 变为没听到，旧模型工作收到取消请求。
-- 蓝色表示播放中或已听完，橙色表示暂存，红色表示停止。末相保留两个运行的结果。手机把状态相同的 A2、A3 合到一行。
+- 运行 S 和 U 是两个独立的构造 session，不是同一个线上 session 的两种结局。运行 S 对应固定测试里的 `enabled`，运行 U 对应 `replacement-recognizer`。它们各有请求 R 和回答 A；本对照把各自回答都叫作 turn 1。运行 U 把整份 `nodes.asr` 选项替换为 `kind = streaming_transcription`，并提供这个类型需要的 `base_url` 和 `model`。让恢复契约失败的字段是替换后的 **kind**。手机也保留 session 映射和 turn 身份。
+- **生效组件**是应用 session-open 参数后实际使用的命名节点。恢复契约要求 reply owner 是 Dialog、转写来源是 `openai_transcription`，而且 Dialog 唯一的对话转写生产者就是这个来源。**policy** 是每个 graph 的一份记录：它给语音开始分组，跟踪一个回答 turn，再选择暂存、恢复或打断。`yield_output` 暂停声音，不取消模型工作。
+- 两个运行都打开 `tentative_barge_in`，使用自动 turn detection。运行 S 保留 `nodes.asr.kind = openai_transcription`，一整段语音结束后返回一个 final。运行 U 的替换组件既返回部分结果，也返回完成后的 final。契约拒绝的是替换后的组件类型，不是因为它没有 final。
+- 检查卡写的是动画相位编号，所以能看到 `3 → 7`。第 4–6 相依次展示运行 S 通过准入的 sources 和 policy、发出 `yield_output`、暂存两段声音。policy 把 S1 绑到活动的回答 turn 1，graph 只暂停这个 turn 按播放速度交付的声音。A1 记为已听完，A2、A3 变为暂存，模型工作继续运行。
+- 运行 U 没有恢复元数据、sources 或 policy，因此 Dialog 的 `tentative_barge_in = false`。普通 `SPEECH_STARTED` 分支调用 `interrupt_reply`，旧路径删除 A2、A3，并请求取消旧模型工作。A1 记为已听完。
+- 蓝色表示播放中或已听完，橙色表示暂存，红色表示停止。末相保留两个独立运行的结果。手机把状态相同的 A2、A3 合到一行。
 
 ### 公式
 
@@ -53,35 +53,35 @@ $$E=O\land A\land G\qquad N=C-P$$
 | $E$ | 准入后是否创建恢复 policy | `SessionGraphRunner.open_graph` |
 | $O$ | 内部 `tentative_barge_in` 选项是否打开 | 本步；两个运行都为 true |
 | $A$ | 是否有自动 turn detection，即 `turn_detection ≠ None` | 本步；两个运行都为 true |
-| $G$ | 图和生效组件是否支持恢复 | 本步；运行 S 为 true，运行 U 为 false |
+| $G$ | 图和生效组件是否满足恢复契约 | 本步；运行 S 为 true，运行 U 为 false |
 | $N$ | 语音开始到来时仍未交付的回答段数 | 本步 |
 | $C$ | 构造回答 A 的总段数 | `BARGE_IN_REPLY_CHUNK_COUNT` |
 | $P$ | 语音开始时正在播放或已听完的段数 | `BARGE_IN_HEARD_CHUNK_COUNT` |
 
 ### 代入图上的数
 
-两个运行使用同一个回答 A 和语音 ID S1。运行 S 的 ASR 输入是 `openai_transcription`，运行 U 是 `streaming_transcription`。这个变化让运行 U 的 $G$ 为 false。
+两个运行在不同 session 里重复使用构造标签回答 A、turn 1 和语音 ID S1。运行 S 的 `nodes.asr.kind` 是 `openai_transcription`，运行 U 是 `streaming_transcription`。这次替换让运行 U 的 $G$ 为 false。
 
-| 运行 | $O$ | $A$ | $G$ | $E$ 和保存的状态 | $N=3-1$ | 命令和工作 |
+| 运行和 session | $O$ | $A$ | $G$ | $E$ 和保存的状态 | $N=3-1$ | 命令和工作 |
 |---|---|---|---|---|---|---|
-| S · 支持 | true | true | true | true；sources `{VAD, ASR}`，创建 policy | 2 段暂存 | `yield_output`；工作继续 |
-| U · 不支持 | true | true | false | false；sources `None`，policy `None` | 2 段没听到 | `INTERRUPT`；请求取消 |
+| S · `enabled` | true | true | true | true；sources `{VAD, ASR}`，创建 policy | 2 段暂存 | `yield_output`；工作继续 |
+| U · `replacement-recognizer` | true | true | false | false；sources `None`，policy `None` | 2 段没听到 | `INTERRUPT`；请求取消 |
 
 `yield_output` 只暂停交付，不取消模型工作。普通 `INTERRUPT` 删除剩余播放输出，并通过旧路径请求取消。没有恢复支持不是报错。
 
 ### 源码背景
 
-图上只展示区分这两个输入的 predicate，没有列出全部 resolver predicate。`supports_tentative_barge_in_contract` 会拒绝运行 U，因为它的识别器不是 `openai_transcription`。固定测试里的 `replacement-recognizer` 就是这个例子。
+图上只展示区分这两个输入的 predicate，没有列出全部 resolver predicate。`supports_tentative_barge_in_contract` 拒绝运行 U，因为替换后的生效识别器不是 `openai_transcription`。准入保存的 `TentativeBargeInContext` 记录 `reply_owner = "dialog"` 和 `transcript_source = "asr"`。这份准入记录不同于第 3 步跟踪的运行时回答状态。固定测试比较 `enabled` 和 `replacement-recognizer`，没有运行舞台上的声音段序列。
 
 其余检查**不在舞台展开**。每条必要的边界和 transcript 路由都必须使用 `overflow = "block"`。resolver 还会拒绝改道的恢复事件、不支持的发布格式和 plugin stream。使用融合的 turn-detection 节点时，还需要 `SESSION_CONTROL_INTERNAL` 路由，并且不能有 `SEGMENTATION_MODE` 控制目标（`config.py:262-272,908-971`）。
 
-`open_graph` 在选项关闭或 `turn_detection` 为 `None` 时也不启用恢复。只有来源通过全部检查后，它才创建 `TentativeBargeInPolicy`。固定单元测试覆盖默认关闭、手动输入、不支持的图、支持的图和运行 U 的流式识别器。
+`open_graph` 在选项关闭或 `turn_detection` 为 `None` 时也不启用恢复。只有来源通过全部检查后，它才创建 `TentativeBargeInPolicy`。没有这份元数据时，`ComponentSession` 把 Dialog 的 `tentative_barge_in` 设为 false，Dialog 走普通的 `interrupt_reply` 分支。固定单元测试覆盖默认关闭、手动输入、不支持的图、支持的图和运行 U 的流式识别器。
 
 ### 接下来
 
 第 3 步接着运行 S。两份成功的空 final 完成输入组，释放同两段暂存声音。
 
-来源：`sglang_omni/client/client.py:126-147`；`sglang_omni/pipeline/session_graph.py:176-204,610-680`；`sglang_omni/models/streaming_cascade/config.py:262-272,557-570,883-994`；`tests/unit_test/pipeline/test_session_graph.py:1526-1626`；`docs/developer_reference/full_duplex_guide.md` §Recovering false barge-ins。
+来源：`sglang_omni/client/client.py:126-147`；`sglang_omni/proto/session.py:79-110`；`sglang_omni/pipeline/session_graph.py:138-167,176-204,256-305,610-680`；`sglang_omni/pipeline/tentative_barge_in.py:43-72,188-206`；`sglang_omni/models/streaming_cascade/config.py:262-272,557-570,883-994`；`sglang_omni/models/streaming_cascade/session.py:45-60,248-257`；`sglang_omni/models/streaming_cascade/dialog.py:545-560`；`tests/unit_test/pipeline/test_session_graph.py:1526-1626`；`docs/developer_reference/full_duplex_guide.md` §Recovering false barge-ins。
 
 ## 第 3 步 · 整组为空后恢复回答
 
