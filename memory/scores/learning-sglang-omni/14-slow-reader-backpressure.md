@@ -208,3 +208,9 @@
 - Steps 4／5 只渐亮固定的淘汰结果，不再显示 `loops／循环`；其余正常机制步保留，八步在 reduced-motion 下都隐藏徽标。Step 4 的手机每相只显示 BEFORE、TRIGGER、SELECT、AFTER 中的一张主卡，桌面保留 BEFORE 和 TRIGGER，SELECT 到 AFTER 不再叠字。
 - general reviewer 对两项均给 **scoped GO**。徽标审计 **82 entries**，本章占 **16 entries**，`failures=[]`；过渡审计从 **62 collisions** 降为 **32 entries、0 collisions**，覆盖英中、桌面／390 px、direct／previous 和全部相位。build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
 - 这是徽标归属和显示顺序修复，原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 与 Omni-182 保持开放，等协调固定复审。
+
+## 2026-12-17 协调固定复审 · Omni-58（09:00 轮）
+
+- **Step 7 与 Step 6→7→8 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞，Omni-58 关闭。** 固定 clean detached `e78e9ddd6c`，不扩其他步、后续提交或全章。
+- 四类交付失败各归各协议，SSE 专属字段不再跨协议混用；五类队列共享文案不冒充来源。手机直达／前步入场／reduced 均保留错误分类、首次声音与响应边界。Hydrated 审计 **46 stage entries、166 stage states、24 deep entries、failures=[]**，最低可见字 **10.629963235294117／10.760237068965516 CSS px**；代表图 `state/coord-1217-0900-review/omni58/coord0900-hydrated-s7-zh-390-direct-p5.png`。
+- build **139 页**；Step 7 readability **0 mechanical problems**；deep-check **6 steps**；transcript 双跑同 SHA-256 `bb8ad1a0b3b273d4b8b438b072a5396086a0a32b7db530ac8685bdff35f0d7c1`。协调证据 `state/coord-1217-0900-review/fixed-review.md`。

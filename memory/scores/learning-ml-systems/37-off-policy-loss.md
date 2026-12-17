@@ -159,3 +159,9 @@
 | 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
 |---|---:|---|---:|---:|---:|
 | 1 | 12 | v0 生成一个 token 并记分；同一个 token 等着 v1 和 v2 再记分，训练随后广播 v3 进入下一轮。 | 24 | 0 | 0 |
+
+## 2026-12-17 协调固定复审 · ML-224／225（09:00 轮）
+
+- **Step 6 与 Step 5→6 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞，ML-224／225 关闭。** 固定 clean detached `020300a461`，含明确 queued ancestors `1a1e2a8504`、`943c9ae23d`、`4740a951d0`；不扩其他步、后续提交或全章。
+- 同一个 x 的通用 α 插值、精确／近似 loss 与 `+0.6431` 非零代价完整；独立构造的 `r=w=0.7788` 继续算 `clip=0.80 → −1.5576 → −1.2131`。审计 **24 stage entries／56 states、8 chain entries／24 states、8 deep entries、failures=[]**；代表图 `state/coord-1217-0900-review/ml224/s6-zh-390-p2.png`。
+- build **139 页**；Step 6 readability **0 mechanical problems**；deep-check **6 steps**；transcript 双跑同 SHA-256 `f34f6c25fb8b763a0e6a66c08c69c7a0e8f2f3e1bf1c9940c5383d72fb84093b`。章仍 `ready:false`，ready-only mobile 的 `no ready chapters matched` 是选择器限制，采用 direct-URL scoped 审计，不冒充标准 runner 通过。协调证据 `state/coord-1217-0900-review/fixed-review.md`。
