@@ -317,7 +317,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} style:--small-desktop={step === 9 ? '14px' : H > 600 ? '13px' : '12px'} style:--small-desktop-footnote={step === 9 ? '13.2px' : H > 600 ? '13px' : '12px'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} style:--small-desktop={step === 9 || step === 2 ? '14px' : H > 600 ? '13px' : '12px'} style:--small-desktop-footnote={step === 9 ? '13.2px' : step === 2 ? '14px' : H > 600 ? '13px' : '12px'}>
       {#if step === 0}
         <text x={phone ? 15 : 20} y={phone ? 16 : 24} class="rowlabel">{t(phone ? 'ONE REQUEST · STAGES' : 'ONE REQUEST · STAGES BEFORE PROCESS COUNTS', phone ? '一条请求 · 先看 STAGE' : '一条请求 · 先看 STAGE，再数进程')}</text>
         <text x={phone ? 15 : 20} y={phone ? 32 : 49} class="tag">{phone ? t('stage = one job · process = program running stages', 'stage = 一件工作 · process = 运行 stage 的程序') : t('stage = one request job · process = the program that runs stages', 'stage = 请求中的一件工作 · process = 运行这些工作的程序')}</text>
@@ -475,7 +475,7 @@
         {#if phone}
           <text x="15" y="56" class="tag">{t(`${measuredTp} = rank 0 leader + rank 1 follower, one thinker`, `${measuredTp} = rank 0 leader 与 rank 1 follower 共同运行一个 thinker`)}</text>
         {:else}
-          <text x="20" y="72" class="tag">{t(`H200 · ${measuredTp} = 2 processes: rank 0 leader + rank 1 follower, one thinker · leader external I/O + follower work queue`, `H200 · ${measuredTp} = 两个进程：rank 0 leader 与 rank 1 follower 共同运行一个 thinker · leader 对外 + follower 读工作队列`)}</text>
+          <text x="20" y="72" class="tag">{t(`H200 · ${measuredTp}: leader + follower = one thinker · leader: external I/O · follower: work queue`, `H200 · ${measuredTp}：leader + follower = 一个 thinker · leader 对外 · follower 工作队列`)}</text>
         {/if}
         <line x1={phone ? 15 : 20} y1={phone ? 73 : 87} x2={phone ? 27 : 32} y2={phone ? 73 : 87} stroke="var(--accent)" stroke-width="3" />
         <text x={phone ? 32 : 38} y={phone ? 76 : 90} class="tag">{t('first audio', '首音')}</text>
@@ -492,7 +492,7 @@
             <rect x={panel.x} y="104" width="320" height="142" rx="11" fill="var(--bg)" stroke="var(--line)" />
             <text x={panel.x + 14} y="128" class="tag strong">{panel.isolated ? t(phase >= 3 ? 'TALKER ISOLATED' : 'COMPARE: START SHARED', phase >= 3 ? 'TALKER 独占' : '对照：先共用') : t(`TALKER SHARES GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID}`, `TALKER 共用 GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID}`)}</text>
             <text x={panel.x + 14} y="153" class="tag">GPU {thinkerRank0Gpu} · TP rank 0 leader · external in/out</text>
-            <text x={panel.x + 14} y="177" class="tag">GPU {thinkerRank1Gpu} · TP rank 1 follower · work queue + code2wav</text>
+            <text x={panel.x + 14} y="177" class="tag">GPU {thinkerRank1Gpu} · rank 1 follower · queue + code2wav</text>
             <text x={panel.x + 14} y="201" class="tag strong">{panel.isolated && phase >= 3 ? `GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID} · talker_ar` : `GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID} · talker_ar`}</text>
             <text x={panel.x + 14} y="226" class="tag" fill={!panel.isolated && phase === 1 ? 'var(--eos)' : 'var(--muted)'}>{panel.isolated ? t(`code2wav stays on GPU ${QWEN_MEASURED_CODE2WAV_GPU_ID}`, `code2wav 留在 GPU ${QWEN_MEASURED_CODE2WAV_GPU_ID}`) : t(`talker: ${phase === 0 ? 'ready' : phase === 1 ? 'waits for thinker turn' : phase === 2 ? 'runs after thinker' : `moves to GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}`}`, `talker：${phase === 0 ? '就绪' : phase === 1 ? '等 thinker 轮次' : phase === 2 ? 'thinker 后运行' : '移到 GPU 2'}`)}</text>
           {/each}
@@ -512,8 +512,8 @@
             <circle cx={x0 + timelineX(row.first, width)} cy={base + 5} r="5" fill="var(--accent)" />
             <circle data-c8-end={row.id} cx={x0 + timelineX(row.end, width)} cy={base + 5} r="5" fill="var(--fg)" />
             <text x={x0} y={base + 23} text-anchor="middle" class="tag">0</text>
-            <text x={x0 + timelineX(row.first, width)} y={base - 2} text-anchor="middle" class="tag strong">{row.first.toFixed(3)} s</text>
-            <text x={x0 + timelineX(row.end, width)} y={base - 2} text-anchor="middle" class="tag strong">{row.end.toFixed(4)} s</text>
+            <text x={x0 + timelineX(row.first, width)} y={base - 2} text-anchor="start" class="tag strong">{row.first.toFixed(3)} s</text>
+            <text x={x0 + timelineX(row.end, width)} y={base - 2} text-anchor="end" class="tag strong">{row.end.toFixed(4)} s</text>
             <text x={x0} y={base + 41} class="tag">p90: {row.firstRuns[0].toFixed(3)}, {row.firstRuns[1].toFixed(3)}</text>
             <text x={phone ? x0 : 420} y={base + (phone ? 56 : 38)} class="tag">p50: {row.endRuns[0].toFixed(3)}, {row.endRuns[1].toFixed(3)}</text>
           {/each}
@@ -557,8 +557,8 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('c=8:16/arm · c=1:count? · success/null/∞: unreported', 'c=8：16/组 · c=1：数量未知 · 成功/null/∞ 处理未报') : t('c=8: 16 requests/arm · c=1: sample count not reported · success and null/∞ handling not reported', 'c=8：每组 16 请求 · c=1：样本数未报 · 成功与 null/∞ 处理未报')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('p50: 10–30% noise · no finer split · Step 10 TP1: re-measure', 'p50：10–30% 噪声 · 无更细分解 · 第 10 步 TP1 重测') : t('PR #1235: p50 end deltas lie inside the 10–30% noise band · no finer split · Step 10 TP1 needs a new A/B', 'PR #1235：p50 结束差值在 10–30% 噪声带内 · 无更细分解 · 第 10 步 TP1 需重新 A/B')}</text>
       {:else if step === 3}
-        <text x={phone ? 15 : 20} y={phone ? 16 : 24} class="rowlabel">{t(phone ? '2/5 · H100 TP1 · 100%' : '2 of 5 · PLACEMENT · NEW EXAMPLE · H100 TP1 · WHOLE CARD = 100%', phone ? '2/5 · H100 TP1 同卡 · 100%' : '2/5 · 摆卡 · 新例 · H100 TP1 同卡 · 整卡 = 100%')}</text>
-        <text x={phone ? 15 : 20} y={phone ? 32 : 49} class="tag">{t(phone ? 'AR = auto-regressive · token/code uses earlier ones' : 'AR = auto-regressive · each new token/code uses earlier ones', 'AR = auto-regressive · 每个新 token/code 都读前面的')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 16 : 24} class="rowlabel">{t(phone ? 'NEW H100 TP1 · 100%' : '2 of 5 · PLACEMENT · NEW EXAMPLE · H100 TP1 · WHOLE CARD = 100%', phone ? '新例 · H100 TP1 · 100%' : '2/5 · 摆卡 · 新例 · H100 TP1 同卡 · 整卡 = 100%')}</text>
+        <text x={phone ? 15 : 20} y={phone ? 32 : 49} class="tag">{t(phone ? 'whole card = 100% · AR = auto-regressive · earlier → next' : 'AR = auto-regressive · each new token/code uses earlier ones', phone ? '整卡 = 100% · AR = auto-regressive · 读前面的' : 'AR = auto-regressive · 每个新 token/code 都读前面的')}</text>
         <text x={phone ? 15 : 20} y={phone ? 48 : 72} class="tag">{t(`thinker 78% = AR-stage ${QWEN_THINKER_EFFECTIVE_AR_PERCENT}% + encoder reserve 5 points`, `thinker 78% = AR-stage ${QWEN_THINKER_EFFECTIVE_AR_PERCENT}% + encoder 预留 5 个百分点`)}</text>
         <text x={phone ? 15 : 20} y={phone ? 64 : 95} class="tag">{t(phone ? 'THIS CONFIG · mem_fraction_static unset → AR 73%' : 'THIS CONFIG · thinker.engine.mem_fraction_static = unset → factory derives AR 73%', phone ? '本例 · mem_fraction_static 未设置 → AR 73%' : '本例配置 · thinker.engine.mem_fraction_static 未设置 → 工厂推导 AR 73%')}</text>
         <text x={phone ? 15 : 20} y={phone ? 80 : 118} class="tag">{t(phone ? 'SET 0.78→78%, skip reserve · 0.73→rejected' : 'EXPLICIT ALTERNATIVES · 0.78 → 78%, skip reserve · 0.73 → rejected', phone ? '显式 0.78→78%，跳过预留 · 0.73→被拒绝' : '显式设置（非本例） · 0.78 → 78%，跳过预留 · 0.73 → 被拒绝')}</text>
@@ -647,7 +647,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Learning SGLang Ch. 19 Step 4: previous ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · PR #2735: current default ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')}`, `Learning SGLang 第 19 章第 4 步：旧例 ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · PR #2735：当前默认 ${QWEN_VIDEO_TEST_CURRENT_MAX_TOKENS.toLocaleString('en-US')}`)}</text>
         {/if}
       {:else if step === 5}
-        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? '3/5 · PRECISION SCOPE' : '3 of 5 · PRECISION SCOPE, NOT A MEMORY TOTAL', phone ? '3/5 · 量化范围' : '3/5 · 量化范围 · 无总账或赢家')}</text>
+        <text x={phone ? 15 : 20} y="24" class="rowlabel">{t(phone ? 'NO GB TOTAL · NO WINNER' : '3 of 5 · PRECISION SCOPE, NOT A MEMORY TOTAL', phone ? '无 GB 总账或赢家' : '3/5 · 量化范围 · 无总账或赢家')}</text>
         <text x={phone ? 15 : 20} y="49" class="tag">{t('weight = saved model number · bit = one 0 or 1', '权重 = 模型保存的数 · bit = 一个 0 或 1')}</text>
         <text x={phone ? 15 : 20} y="72" class="tag">{t('P = rounded weight count · Learning SGLang Ch. 19 Step 1', 'P = 权重个数（四舍五入） · Learning SGLang 第 19 章第 1 步')}</text>
         {#if !phone}<text x="20" y="95" class="tag">{t('quantization scope = which weights use fewer bits · rows are not memory totals', '量化范围 = 哪些权重使用更少 bit · 各行不是显存总账')}</text>{/if}

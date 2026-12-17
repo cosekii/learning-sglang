@@ -1,5 +1,20 @@
 # 第 13 章评分卡 · Qwen3-Omni deployment choices
 
+## 2026-12-16 作者 scoped 复审 · Omni-149／150 循环徽标与均值标签
+
+**作者材料，Omni-149／150 保持开放，不转成协调 verdict，也不扩为全章新结论。** general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 范围 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Omni-149 · 全章循环徽标 | 循环标记留在图里，不碰标题，也不跑出画面。 | 12 | 24 | 0 | 0 |
+| Omni-150 · Step 3 均值标签 | 同一把 0–11 秒尺上，talker 独占 GPU 后，首音等待从 2.680 秒变成 1.439 秒。 | 12 | 24 | 0 | 0 |
+
+- `LoopProgress` 只在本章改为桌面 `y=20`、手机 `y=6`，共享组件和其他书未改。手机标题缩短后仍保留 Step 4 的新 H100 TP1 例与整卡 100% 分母，以及 Step 6 的 `NO GB TOTAL · NO WINNER／无 GB 总账或赢家` 边界。首轮 reviewer 指出这两条边界和桌面小字被误删或漏检，已在终审前补回。
+- Step 3 首音标签改为从首音标记向右写，结束标签改为到结束标记向左写。当前基线未复现重叠，但 360 px 间距只有约 **1.60 CSS px**；修后三宽间距为 **45.38／49.60／55.22 CSS px**。0–11 秒尺、0–120 指数尺、shared／isolated 身份、p50／p90 样本和显示均值均未改。
+- 最终定向矩阵：direct **80 entries**、previous **80 entries**，均 `failures=[]`；360 px 的 phase 0／1 各 **20 entries**，Step 3 正常 phase 4 **8 entries**，均零失败。桌面最低可见 SVG 字 **10.022537 CSS px**，Step 3 英文均值标签 **10.32625 CSS px**，循环徽标最低 **10.999964 CSS px**。探针另检查桌面全部可见文字字号、出界、徽标与均值标签碰撞。
+- build **138 页**；Ch.13 transcript 连跑同 SHA-256 `b2f506bdb1b5cfebea7465101f20b35c921c2d241accf141a18e190a7d647faf`、**10 steps、0 flags**；英中全章 mobile、readability **10 steps、0 mechanical problems**、deep-check、zh-check、`git diff --check` 全过。
+- 代表图 `.bot/out/omni149-150-final-v5/s3-en-1440-direct-final.png` 与 `s3-zh-390-direct-final.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、实时 pacing、真实模型／GPU／部署、辅助技术和全站回归未运行。新增／关闭协调 finding **0／0**。
+
 ## 2026-12-16 协调固定复审 `ddad4c15738d` · Omni-155 Step 10
 
 **Omni-155 关闭；Step 10 与 Step 9→10 接缝 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩其他步、后续提交或全章；Omni-149 等独立 finding 不受影响。

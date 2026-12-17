@@ -18,6 +18,23 @@ general reviewer 终审 GO，Step 3 与 Step 1→2→3 接缝为 12/12、24/24�
 截图 `.bot/out/ml37-step3-audit/zh-390-p6.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
 本地页 `http://localhost:4325/learning-sglang/ml-sys/ch/37-off-policy-loss/?step=3`（server 轮末关闭）。
 
+## lane k1 · 2026-12-16 · Omni-149／150：Ch.13 循环徽标与 Step 3 均值标签
+
+- **起点与范围**：HEAD＝`409199bf`，工作树干净。按上一轮逐项选单记录，开放 P0 已关闭或 STALE，开放 P1 均已有待审材料；Ch.23 四步草稿已齐。本轮按 owner rule 最多处理两个 P2：**Omni-149** 与 **Omni-150**。只改 Ch.13 的显示、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书、共享 `LoopProgress` 或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **Omni-149**：本章徽标改为桌面 `y=20`、手机 `y=6`，手机标题按需缩短。首轮 reviewer 判 **NO-GO**，指出 Step 4 丢新例边界、Step 6 丢无总账／赢家边界、Step 3 桌面字小于 10 CSS px。终审前已补回 `NEW H100 TP1 · 100%／新例` 和 `NO GB TOTAL · NO WINNER／无 GB 总账或赢家`，并把 Step 3 桌面文字提高到门槛以上；两条长 H200 说明和 GPU 5 标签按 transcript／zh-check 的结果缩短，机制数值未改。
+- **Omni-150**：首音均值从首音标记向右写，请求结束均值到结束标记向左写。当前基线没有复现重叠，但 360 px 的间距只有约 **1.60 CSS px**；修后三宽间距分别为 **45.38／49.60／55.22 CSS px**。0–11 秒尺、0–120 指数尺、shared／isolated 身份、p50／p90 样本和均值均未改。
+- **矩阵与探针**：新增 `scripts/omni13-display-audit.mjs`，检查 direct／previous、英中、1440／360／390／430、指定相位、全部桌面可见文字字号和出界，以及徽标／均值标签碰撞。最终 direct `.bot/out/omni149-150-final-v5/report.json` 与 previous `.bot/out/omni149-150-previous-final/report.json` 各 **80 entries、`failures=[]`**；360 px phase 0／1 各 **20 entries**，Step 3 正常 phase 4 **8 entries**，均零失败。桌面最低可见 SVG 字 **10.022537 CSS px**，Step 3 英文均值标签 **10.32625 CSS px**，徽标最低 **10.999964 CSS px**。
+- **独立冷审**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮 **NO-GO**，终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1：「同一把 0–11 秒尺上，talker 独占 GPU 后，首音等待从 2.680 秒变成 1.439 秒。」不扩为全章 verdict，Omni-149／150 等协调复审。
+- **硬门**：build **138 页**；Ch.13 transcript 连跑同 SHA-256 `b2f506bdb1b5cfebea7465101f20b35c921c2d241accf141a18e190a7d647faf`、**10 steps、0 flags**；英中全章 mobile 均 no layout breaks；readability **10 steps、0 mechanical problems**；deep-check 10 steps；zh-check all clear；`git diff --check` 通过。
+- **提交**：Omni-149 已由 `819af967` 推到 origin。首次推送被拒后按指定流程 `git pull --rebase origin tutorials` 再推成功。Omni-150 与终审整改随本报告同批提交。新增／关闭协调 finding **0／0**，本轮未处理第三个 P2，下一单元先重读 direction／review。
+- **证据边界**：代表图 `.bot/out/omni149-150-final-v5/s3-en-1440-direct-final.png` 与 `s3-zh-390-direct-final.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、实时 pacing、真实模型／GPU／部署、辅助技术和全站回归未运行。检查使用本树 **4969** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni Ch.13 的 Omni-149／150 显示问题，循环徽标不再出界或撞标题，Step 3 均值标签在三宽下有 45.38／49.60／55.22 CSS px 间距。
+general reviewer 终审 scoped GO，易读 12/12、原十二项 24/24、0＋0 洞；两个 finding 保持开放，新增／关闭协调 finding 0／0。
+direct／previous 各 80 entries 全过；build 138、transcript 双跑同 SHA、英中 mobile、readability、deep-check、zh-check 全过。
+截图 `.bot/out/omni149-150-final-v5/s3-en-1440-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-16 · Omni-181：Ch.18 Step 2 的 hot 声明到能力链
 
 - **起点与范围**：HEAD＝`841e6ec6`，工作树干净。按上一轮记录取下一合格 P1 **Omni-181**，Omni-180 保持待审，不返工。只改 Ch.18 Step 2、对应双语 deep／出处、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

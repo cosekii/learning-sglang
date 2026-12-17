@@ -38,6 +38,7 @@ try {
       await page.goto(`${BASE}?step=${ENTRY === 'previous' && step > 1 ? step - 1 : step}`);
       if (ENTRY === 'previous' && step > 1) {
         await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${step - 2}'`);
+        await sleep(800);
         await page.press('ArrowRight');
       }
       const wantedPhase = PHASE === null ? 'f.dataset.animationFinalPhase' : `'${PHASE}'`;
@@ -61,11 +62,12 @@ try {
         };
         const texts = [...svg.querySelectorAll('text')].filter(shown).map(box);
         const sr = svg.getBoundingClientRect();
+        const ctm = svg.getScreenCTM();
         return {
           counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
           phase: +fig.dataset.animationPhase,
           finalPhase: +fig.dataset.animationFinalPhase,
-          svg: { left: sr.left, right: sr.right, top: sr.top, bottom: sr.bottom },
+          svg: { left: sr.left, right: sr.right, top: sr.top, bottom: sr.bottom, ctmA: ctm.a },
           loops: texts.filter((r) => r.text === 'loops' || r.text === '循环'),
           labels: texts.filter((r) => r.text === '10.0475 s' || r.text === '1.439 s'),
           texts,
@@ -74,6 +76,13 @@ try {
       if (state.counter !== `${String(step).padStart(2, '0')} / 10`) fail(scope, `counter ${state.counter}`);
       if (PHASE === null && state.phase !== state.finalPhase) fail(scope, `phase ${state.phase}/${state.finalPhase}`);
       if (PHASE !== null && state.phase !== PHASE) fail(scope, `phase ${state.phase}/${PHASE}`);
+      for (const text of state.texts) {
+        const rightLimit = width === 1440 ? state.svg.right - 2 * state.svg.ctmA : state.svg.right + 1;
+        if (text.left < state.svg.left - 1 || text.right > rightLimit || text.top < state.svg.top - 1 || text.bottom > state.svg.bottom + 1) {
+          fail(scope, `text outside ${JSON.stringify({ text: text.text, left: text.left - state.svg.left, right: text.right - state.svg.right, top: text.top - state.svg.top, bottom: text.bottom - state.svg.bottom })}`);
+        }
+        if (width === 1440 && text.size < 10) fail(scope, `desktop font ${JSON.stringify({ text: text.text, size: text.size })}`);
+      }
       for (const loop of state.loops) {
         if (loop.left < state.svg.left - 1 || loop.right > state.svg.right + 1 || loop.top < state.svg.top - 1 || loop.bottom > state.svg.bottom + 1) {
           fail(scope, `loops outside ${JSON.stringify({ text: loop.text, left: loop.left - state.svg.left, right: loop.right - state.svg.right, top: loop.top - state.svg.top, bottom: loop.bottom - state.svg.bottom })}`);
