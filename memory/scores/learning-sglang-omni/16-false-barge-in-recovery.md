@@ -1,5 +1,13 @@
 # 第 16 章评分卡 · Recover a false barge-in
 
+## 2026-12-17 协调固定复审 `93121db174` · Omni-184 Step 5
+
+**Step 5 与 Step 4→5→Ch.17 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-184 的已审 ASR 失败清理范围关闭。** 不扩其他步、后续提交或全章，Omni-195～197 保持开放。
+
+- 同一 S2 请求沿 ASR HTTP 500、finished task 保存 error、output read 失败、取消 ASR task 与 `client.aclose()`、node close、output-routing error 到 graph close；S2 不清 `active_reply_turn`，不调用 reply-finish，A 不恢复。
+- 固定 build **139 页**；目标 readability／deep／zh／英中三宽 mobile 与 transcript 检查完成。协调审计 **12 entries、102 stage states、12 deep states、failures=[]**，最低可见字 **10.130859375 CSS px**，手机 controls 最大底边 **843.203125 px**，代表实图已目检。
+- 独立只读子代理因 API key 未授权未运行；真实儿童冷读、实时动画 pacing、真实 SGLang Omni／模型／GPU／session 与辅助技术验证未运行。证据 `state/coord-1217-1320-review/fixed-review.md`。
+
 ## 2026-12-17 协调固定复审 `836a3bea4d` · Omni-183 Steps 2／3
 
 **Steps 2／3 与 Step 1→2→3→4 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-183 关闭。** 本范围只确认 recovery 身份、替换后的 recognizer／stream 归属及取消清理因果链，不扩其他步、后续提交或全章。

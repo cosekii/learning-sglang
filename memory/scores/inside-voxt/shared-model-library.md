@@ -1,5 +1,14 @@
 # 第 32 章评分卡 · The model library other apps share（几个应用共用的模型库）
 
+## 2026-12-17 协调固定复审 `aeba8b1dca` · Voxt-244 Step 1
+
+**Step 1 与 Step 1→2 接缝 scoped NO-GO：易读 12/12、原十二项 24/24、0 内容洞、1 最终显示洞。Voxt-244 的已审启动 Gather 机制范围关闭；新增 Voxt-259（P2）跟踪手机纵向阅读断裂。** 不扩其他步、后续提交或全章，章保持 `ready:false`。
+
+- 公开 `sglang-omni origin/main@4c9e486a1d` 的 `Voxt/family.go:60-72` 与 `Voxt/internal/models/claims.go:162-191` 支持启动前提链：root 已设置且非空才进入 `models.Gather`，缺少 root 不能静默继续；Step 1→2 不把收集模型误写成已经下载全部模型。
+- 固定 build **139 页**；目标 readability／deep／zh／英中三宽 mobile 与 transcript 检查完成。机制审计 **6 entries、30 states、1,448 checks、failures=[]**，负控 `remove-models-root-set` 捕获 **2** 个失败。
+- 390×844 两语终相 controls bottom 为 **1098.73–1149.19 px**，超出首屏预算 **254.73–305.19 px**。有效实图只来自 `localhost:5043`；中文实图仍显示英文，中文视觉目检不完整，中文 DOM／几何已审计。该显示洞归 **Voxt-259**，不改写已通过的机制结论。
+- 独立只读子代理因 API key 未授权未运行；真实儿童冷读、实时动画 pacing、真实 Voxt／模型／GPU／session 与辅助技术验证未运行。证据 `state/coord-1217-1320-review/fixed-review.md`。
+
 日期：2026-12-07（2026-12-17 更新 Step 1 的 Voxt-244 作者返工）。评分办法：`.bot/EVAL.md` 第 0 节 R1–R6 与第 2 节原 12 项，每项 0 / 1 / 2。
 
 > **状态：`ready: false`（草稿，等视觉复审）。** 本模型不能读图，#4／#5 与视觉 R6 仍 **unrun**，独立冷读也仍 unrun；Voxt-244 作者返工后单元仍**未完成验收**，不声称看图通过，也不认领视觉分，DOM 审计与临时 ready 树门不替代视觉／冷读。build／transcript／deep／zh／readability／mobile 的数字在临时 `ready: true` 树上跑，最终树只把 roster 标志改回 `false`。

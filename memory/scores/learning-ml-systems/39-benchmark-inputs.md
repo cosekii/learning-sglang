@@ -1,5 +1,22 @@
 # 第 39 章评分卡
 
+## 2026-12-17 协调固定复审 · ML-230 Step 1／ML-232 Step 6
+
+两项分别裁决，不合并共享 queue 行，不扩其他步、后续提交或全章；章保持 `ready:false`。
+
+### ML-230 `99312472f3` — Step 1 scoped GO
+
+**Step 1 与 Step 1→2 接缝易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；ML-230 的已审记录映射范围关闭。** 公开 ShareGPT 行 `QWJhYvA_0` 的 12 条消息只取第一对 human／GPT，原始 ID 不进入 canonical row；构造例总数仍为 **74／96**，自然选择 **B,E = 15**，覆盖选择 **B,D = 18**。先前 `wrong identity` 失败为过期断言。
+
+- 权威显示证据取固定提交的 production preview：**8 entries、28 stage states、8 deep states、failures=[]**，最低可见字 **10.130859375 CSS px**，手机 controls 最大底边 **836.734375 px**。dev server 的 phase-0 等待异常原因未解释，不隐去也不转成教程失败；`74909128cd` 上的 ML-230 运行只作对照。
+
+### ML-232 `74909128cd` — Step 6 scoped GO
+
+**Step 6 与 Step 5→6→Ch.40 接缝易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；ML-232 的已审 cache 边界范围关闭。** generated-shared-prefix 的 pickle 数据行磁盘缓存与 `get_available_tokens` 的一项内存缓存已分开；K5 不含 model 名、数据行内容、GSP ratio 或多轮内容，K6 改输出后才重建并命中内存。终相不把两次运行混成同一状态，章末接 Ch.40 的 warmup 不计入规则。
+
+- 固定审计 **16 entries、52 stage states、8 deep states、failures=[]**，最低可见字 **10.76008064516129 CSS px**，手机 controls 最大底边 **842.796875 px**。两组固定 build 均为 **139 页**，目标 readability／deep／zh／英中三宽 mobile 与 transcript 检查完成，代表实图已目检。
+- 独立只读子代理因 API key 未授权未运行；真实儿童冷读、实时动画 pacing、真实 SGLang／tokenizer／模型／服务器／GPU 与辅助技术验证未运行。证据 `state/coord-1217-1320-review/fixed-review.md`。
+
 ## 2026-12-17 协调固定复审 `a9af35009a` · ML-229 Steps 3／5
 
 **Steps 3／5 与 Step 2→3→4→5→6 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；ML-229 关闭。** `88` 的指标 numerator、被计入的 output、覆盖后 `410` 的身份及分母／wall time 不变的原因已经连成同一笔账；不扩其他步、后续提交或全章。
