@@ -29,6 +29,9 @@
   }, {
     caption: 'Each level writes depth K/V, reads its prefix, then replaces its code and scores.',
     captionZh: '每级先写深度 K/V 并读前缀，再替换自己的 code 和分数。',
+  }, {
+    caption: 'B\'s first decode multiplies the new frames by zero. The flag then clears for the next decode.',
+    captionZh: '第一次 decode 把新帧乘成零。随后 first 标记清零，供下次 decode 使用。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -54,7 +57,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5, 6, 5, 5, 26], PHASE_MS = 900, REST_MS = 2200;
+  const PHASE_COUNTS = [5, 6, 5, 5, 26, 5], PHASE_MS = 900, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -111,7 +114,12 @@
       data-depth-valid={step === 4 ? (phase >= 1 ? depthLevels.map((i) => Number(depthIsValid(i, phase))).join(',') : 'waiting') : undefined}
       data-depth-codes={step === 4 ? (phase >= 1 && depthCodeBoundary(phase) >= 0 ? `B-through-${depthCodeBoundary(phase)}` : 'A-through-11') : undefined}
       data-depth-order={step === 4 ? (phase >= 25 ? 'full-chain' : phase >= 1 ? (phase % 2 === 1 ? 'write-attend' : 'logits-sample-code') : 'waiting') : undefined}
-      data-depth-next={step === 4 ? (phase >= 25 ? 'draft-stop' : 'waiting') : undefined}>
+      data-depth-next={step === 4 ? (phase >= 25 ? 'first-decode' : 'waiting') : undefined}
+      data-first-decode-frames={step === 5 ? (phase >= 1 ? 'w1' : 'waiting') : undefined}
+      data-first-decode-output={step === 5 ? (phase >= 2 ? 'zero' : 'waiting') : undefined}
+      data-first-decode-flag={step === 5 ? (phase >= 3 ? 'cleared' : 'first') : undefined}
+      data-first-decode-counters={step === 5 ? (phase >= 3 ? 'received2-generated1-frame1' : 'waiting') : undefined}
+      data-first-decode-next={step === 5 ? (phase >= 4 ? 'draft-stop' : 'waiting') : undefined}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
       {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'FREE ROW, KEEP CELLS' : 'CLOSE FREES THE ROW, NOT ITS CELLS', phone ? '释放行，旧格还在' : '关闭释放数据行，不清掉里面的格子')}</text>
@@ -406,11 +414,44 @@
           <text x={phone ? 24 : 44} y={phone ? 259 : 386} class="tag">{phone
             ? t('depth 9→4 · L [0.2,0.1]→[2.0,1.0] · code 7→0', '深度 9→4 · L [0.2,0.1]→[2.0,1.0] · code 7→0')
             : t('constructed: depth 9→4 · scores [0.2,0.1]→[2.0,1.0] · code 7→0', '构造值：深度 9→4 · 分数 [0.2,0.1]→[2.0,1.0] · code 7→0')}</text>
-          <text x={phone ? 24 : 44} y={phone ? 275 : 409} class="tag">{t('draft pauses after level 11 · first decode not drawn', '草稿停在第 11 级后 · 第一次 decode 未画出')}</text>
+          <text x={phone ? 24 : 44} y={phone ? 275 : 409} class="tag">{t('next: what does B\'s first decode return?', '下一步：B 的第一次 decode 返回什么？')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'one cache per depth layer · same rule' : 'one representative depth cache · each depth layer applies this rule in its own cache', phone ? '每个深度层自己的缓存 · 同一规则' : '一个代表性深度缓存 · 每个深度层都在自己的缓存里用这套规则')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed 12-level trace · not run' : 'Constructed 12-level trace · write before attention · no model or GPU run', phone ? '构造 12 级过程 · 未运行' : '构造 12 级过程 · 先写后读 · 未运行模型或 GPU')}</text>
+      {:else if step === 5}
+      <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'FIRST DECODE = 0' : 'THE FIRST DECODE IS FORCED TO ZERO', phone ? '第一次 decode = 0' : '第一次 decode 被乘成零')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 36 : 56} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 36 : 56} class="small">{t('w1 = decoded frames from B\'s 12 new codes', 'w1 = 用 B 的 12 个新 code decode 出的帧')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 56 : 78} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 56 : 78} class="small">{t('first = a flag that zeroes the first decode only', 'first = 只让第一次 decode 为零的标记')}</text>
+
+      <g data-reuse-object="first-input" data-state="ready">
+        <rect x={phone ? 14 : 30} y={phone ? 72 : 108} width={phone ? 292 : 660} height={phone ? 42 : 58} rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 24 : 44} y={phone ? 91 : 133} class="small strong">{t('INPUT · c0…c11 from Step 5', '输入 · 第 5 步的 c0…c11')}</text>
+        <text x={phone ? 24 : 44} y={phone ? 107 : 153} class="tag">{t('decode first flag = 1', 'decode first 标记 = 1')}</text>
+      </g>
+      <g data-reuse-object="first-frames" data-state={phase >= 1 ? 'decoded' : 'waiting'}>
+        <rect x={phone ? 14 : 30} y={phone ? 122 : 186} width={phone ? 292 : 660} height={phone ? 42 : 58} rx="6" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 24 : 44} y={phone ? 141 : 211} class="small strong">{phase >= 1 ? t('DECODE c0…c11 → w1', 'decode c0…c11 → w1') : t('decode waits', '等待 decode')}</text>
+        <text x={phone ? 24 : 44} y={phone ? 157 : 231} class="tag">{t('w1 is not A\'s old output', 'w1 不是 A 的旧输出')}</text>
+      </g>
+      <g data-reuse-object="first-zero" data-state={phase >= 2 ? 'zero' : 'waiting'}>
+        <rect x={phone ? 14 : 30} y={phone ? 172 : 264} width={phone ? 292 : 660} height={phone ? 48 : 66} rx="6" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 24 : 44} y={phone ? 192 : 290} class="small strong">{phase >= 2 ? t('w1 × (1 − first) = w1 × 0 = 0', 'w1 × (1 − first) = w1 × 0 = 0') : t('w1 × (1 − first) waits', 'w1 × (1 − first) 等待')}</text>
+        <text x={phone ? 24 : 44} y={phone ? 210 : 314} class="tag">{phase >= 2 ? t('B.raw[1] = 0 · first decode is silent', 'B.raw[1] = 0 · 第一次 decode 静音') : t('B.raw[1] waits', 'B.raw[1] 等待')}</text>
+      </g>
+      {#if phase >= 3}
+        <g data-reuse-object="first-after" data-state="cleared">
+          <rect x={phone ? 14 : 30} y={phone ? 228 : 350} width={phone ? 292 : 660} height={phone ? 50 : 74} rx="6" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 24 : 44} y={phone ? 248 : 375} class="small strong">{t('AFTER · decode first flag 1→0', '之后 · decode first 标记 1→0')}</text>
+          <text x={phone ? 24 : 44} y={phone ? 265 : 399} class="tag">{t('received 1→2 · generated 0→1 · frame_index 0→1', 'received 1→2 · generated 0→1 · frame_index 0→1')}</text>
+        </g>
+      {/if}
+      {#if phase >= 4}
+        <text x={W / 2} y={phone ? 296 : 452} text-anchor="middle" class="tag">{t('draft pauses · frame-1 window not drawn', '草稿暂停 · 第 1 帧窗口未画出')}</text>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed first decode · w1 not measured' : 'Constructed first decode · new codes, zero multiplier · no model or GPU run', phone ? '构造第一次 decode · w1 未测量' : '构造第一次 decode · 新 code、零乘数 · 未运行模型或 GPU')}</text>
       {/if}
     </svg>
   </div>

@@ -248,7 +248,7 @@ $$v_s=\mathbf{1}[d_s\le f]=\mathbf{1}[d_s\le0]$$
 - 橙色格属于 A，蓝色格属于 B。在深度 K/V 行，第 $\ell$ 级先写第 $\ell$ 格，再做 attention。这一级的有效行到 $\ell$ 为止是 1，后面是 0，所以 attention 只读 $0\ldots\ell$ 级。
 - 下一相写入 $L_\ell$，也就是用来选择 code 的新 `last_logits` 分数行。随后选出 $c_\ell$，写入 `output_codes[ℓ]=cℓ`。第 2 步已经设置 `forced_codes=-1`，所以这里没有提供的 code 替换采样结果。
 - 第 1 级给出一组构造数值：深度 K/V 从 `9→4`，分数行从 `[0.2,0.1]→[2.0,1.0]`，输出 code 从 `7→0`。这些赋值演示替换过程，不是模型输出。
-- 末相保留第 1 级的有效行 `[1,1,0,0,0,0,0,0,0,0,0,0]`、完整顺序「写 K/V → 读有效前缀 → 写分数 → 选 code」和全部 12 个 B code。草稿停在第 11 级后，没有画出 decode。
+- 末相保留第 1 级的有效行 `[1,1,0,0,0,0,0,0,0,0,0,0]`、完整顺序「写 K/V → 读有效前缀 → 写分数 → 选 code」和全部 12 个 B code。本步停在第 11 级后，没有画出 decode。
 
 ### 公式 · 一个深度级
 
@@ -278,10 +278,47 @@ $$\mathrm{last\_logits}[\ell]=L_\ell\quad\longrightarrow\quad \mathrm{output\_co
 
 `depth_slot_valid` 由 `.tril()` 构造（`components/depthformer.py:239-246`）。深度循环设置 `depth_write_slots=level` 并使用这个 mask（`components/depthformer.py:540-554`）。`TransformerLayer` 先写当前 K/V，再调用 `attend`，后者遮住无效 logits（`components/transformer.py:198-220`）。随后循环给 `last_logits[:, level]` 赋值，采样或接受强制 code，再给 `output_codes[:, level]` 赋值（`components/depthformer.py:574-586`）。`architecture.py:70,72` 定义六个深度层和 12 个输出 codebook。
 
-**本段不展开：** 第一次 codec decode、第 1 帧的窗口 mask 和第二次 decode。本草稿尚未包含这些步骤。本章没有运行 Python 测试、服务器、模型或 GPU。
+**本段不展开：** 第一次 codec decode、第 1 帧的窗口 mask 和第二次 decode。第 6 步解释第一次 decode。后续的暂缓步骤会跟随第二帧并关闭数据行。本章没有运行 Python 测试、服务器、模型或 GPU。
+
+### 接下来
+
+第 6 步 decode 这 12 个新 code，展示首步乘数怎样让 `B.raw[1]=0`，然后清掉 decode first 标记，供下一次 decode 使用。
+
+`sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/components/depthformer.py:239-246,540-586`；`sglang_omni/models/magenta_rt3/components/transformer.py:198-220`；`sglang_omni/models/magenta_rt3/architecture.py:70,72`。
+
+## 第 6 步 · 第一次 decode 返回零
+
+> **一句话：** B 把 12 个新 code decode 成帧 $w_1$，乘以 `1 - first = 0`，写入 `B.raw[1]=0`，然后清掉 first 标记。
+
+### 图上是什么
+
+- 输入是第 5 步的 12 个新 code `c0…c11`。decode first 标记仍为 1。decode 这些 code 得到帧 $w_1$，不是 A 的旧输出。
+- 下一张卡计算 $w_1(1-\mathrm{first})=w_1\times0=0$，所以输出 `B.raw[1]=0`。虽然输入 code 是新的，第一次 decode 仍然静音。
+- decode 后，first 标记从 `1→0`。主机 `received` 从 `1→2`，`generated` 从 `0→1`；模型在级别循环后把 `frame_index` 从 `0→1`。
+- 草稿在这里暂停，并说明第 1 帧的窗口尚未画出。后续的暂缓步骤会检查这个窗口。
+
+### 公式 · 图上可见的零乘数
+
+$$O_1=w_1(1-I_0)=w_1(1-1)=0$$
+
+| 符号 | 含义 | 图上数值 | 来源 |
+|---|---|---:|---|
+| $w_1$ | 用 B 的 12 个新 code decode 出的帧 | 画成 w1，采样未测量 | `decode_step(c0…c11)` |
+| $I_0$ | 本次 decode 时的 first 标记 | 1 | 第 3 步保持为 1 |
+| $O_1$ | `B.raw[1]` | 0 | $w_1(1-I_0)$ |
+
+### 代入图上的数
+
+乘数是 $1-I_0=1-1=0$，所以 $w_1$ 的每个采样都乘成零。此后，下一次 decode 使用 $I=0$。图上计数最后是 `received=2`、`generated=1`、`frame_index=1`。
+
+### 公开证据与边界
+
+`decode_step()` 把 decode 后的帧乘以 `1 - state.is_first_step`，保存 overlap，然后清掉这个标记（`components/spectrostream.py:390-425`）。`engine.step()` decode 模型输出的 codes，增加 `frames_generated`，并在调用末尾增加 `frames_received`（`engine.py:201-232`）。`frame_index` 在模型的深度循环后前进（`components/depthformer.py:594`）。图上没有给 $w_1$ 指定采样数值。
+
+**本段不展开：** 第 1 帧的窗口 mask 和第二次 decode。第 7 步跟随这些机制和最后的数据行关闭。本章没有运行 Python 测试、服务器、模型或 GPU。
 
 ### 接下来 · 本草稿尚未完成
 
-下一步会 decode 这 12 个新 code，并解释第一次 decode 的乘数。本草稿尚未包含这一步。
+下一步会运行模型第 1 帧，覆盖窗口第 1 格，读取 B0 和 B1，用已清零的 first 标记 decode，并在关闭后保留 B 自己的请求输出。本草稿尚未包含这一步。
 
-`sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/components/depthformer.py:239-246,540-586`；`sglang_omni/models/magenta_rt3/components/transformer.py:198-220`；`sglang_omni/models/magenta_rt3/architecture.py:70,72`。
+`sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/components/spectrostream.py:390-425`；`sglang_omni/models/magenta_rt3/components/depthformer.py:594`；`sglang_omni/models/magenta_rt3/engine.py:201-232`。

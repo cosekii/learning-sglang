@@ -248,7 +248,7 @@ Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/
 - Orange cells belong to A and blue cells belong to B. On the depth K/V row, level $\ell$ writes slot $\ell$ before attention. The valid row for that level is 1 through $\ell$ and 0 afterward, so attention reads only levels $0\ldots\ell$.
 - The next phase writes $L_\ell$, the new `last_logits` score row used to choose the code. It then chooses $c_\ell$ and writes `output_codes[ℓ]=cℓ`. Step 2 set `forced_codes=-1`, so no supplied code replaces the sampler's choice here.
 - Level 1 supplies a constructed numeric account: depth K/V changes `9→4`, the score row changes `[0.2,0.1]→[2.0,1.0]`, and the output code changes `7→0`. These assignments illustrate replacement; they are not model output.
-- The final state keeps level 1's valid row `[1,1,0,0,0,0,0,0,0,0,0,0]`, the full order `write K/V → attend prefix → write scores → choose code`, and all 12 B codes. The draft stops after level 11; no decode is drawn.
+- The final state keeps level 1's valid row `[1,1,0,0,0,0,0,0,0,0,0,0]`, the full order `write K/V → attend prefix → write scores → choose code`, and all 12 B codes. The step stops after level 11; no decode is drawn.
 
 ### Formula · one depth level
 
@@ -278,10 +278,47 @@ The constructed level-1 assignments show the input, operation and output on the 
 
 `depth_slot_valid` is constructed with `.tril()` (`components/depthformer.py:239-246`). The depth loop sets `depth_write_slots=level` and uses that mask (`components/depthformer.py:540-554`). `TransformerLayer` writes current K/V before calling `attend`, which masks invalid logits (`components/transformer.py:198-220`). The loop then assigns `last_logits[:, level]`, samples or accepts a forced code, and assigns `output_codes[:, level]` (`components/depthformer.py:574-586`). `architecture.py:70,72` defines six depth layers and 12 output codebooks.
 
-**Not expanded in this deep dive:** the first codec decode, frame 1's window mask, and the second decode. This draft does not include those steps. No Python test, server, model or GPU was run.
+**Not expanded in this deep dive:** the first codec decode, frame 1's window mask, and the second decode. Step 6 explains the first decode. A later deferred step will follow the second frame and close the row. No Python test, server, model or GPU was run.
+
+### Next
+
+Step 6 decodes the 12 new codes. It shows the first-step multiplier forcing `B.raw[1]=0`, then clears the decode first flag for the next decode.
+
+Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/components/depthformer.py:239-246,540-586`; `sglang_omni/models/magenta_rt3/components/transformer.py:198-220`; `sglang_omni/models/magenta_rt3/architecture.py:70,72`.
+
+## Step 6 · The first decode returns zero
+
+> **In one line:** B decodes its 12 new codes into frames $w_1$, multiplies them by `1 - first = 0`, writes `B.raw[1]=0`, then clears the first flag.
+
+### On the stage
+
+- The input is `c0…c11`, the 12 new codes from Step 5. The decode first flag is still 1. Decoding those codes produces frames $w_1$, not A's old output.
+- The next card evaluates $w_1(1-\mathrm{first})=w_1\times0=0$. The output is therefore `B.raw[1]=0`: the first decode is silent even though its input codes are new.
+- After the decode, the first flag changes `1→0`. Host `received` changes `1→2` and `generated` changes `0→1`; the model's `frame_index` changes `0→1` after its level loop.
+- The draft pauses here and says frame 1's window is not drawn. The deferred continuation will examine that window.
+
+### Formula · the visible zero multiplier
+
+$$O_1=w_1(1-I_0)=w_1(1-1)=0$$
+
+| Symbol | Meaning | Value on stage | Source |
+|---|---|---:|---|
+| $w_1$ | Frames decoded from B's 12 new codes | Drawn as w1; samples not measured | `decode_step(c0…c11)` |
+| $I_0$ | Decode first flag during this decode | 1 | Step 3 kept it at 1 |
+| $O_1$ | `B.raw[1]` | 0 | $w_1(1-I_0)$ |
+
+### The numbers on the stage
+
+The multiplier is $1-I_0=1-1=0$, so every sample in $w_1$ is multiplied by zero. Afterward, $I=0$ for the next decode. The visible counters end at `received=2`, `generated=1`, and `frame_index=1`.
+
+### Public evidence and scope
+
+`decode_step()` multiplies the decoded frames by `1 - state.is_first_step`, stores the overlap, and then clears the flag (`components/spectrostream.py:390-425`). `engine.step()` decodes the model's output codes, increments `frames_generated`, and increments `frames_received` at the end of the call (`engine.py:201-232`). `frame_index` advances after the model's depth loop (`components/depthformer.py:594`). The stage does not assign numeric samples to $w_1$.
+
+**Not expanded in this deep dive:** frame 1's window mask and the second decode. Step 7 follows those mechanisms and the final row close. No Python test, server, model or GPU was run.
 
 ### Next · deferred in this draft
 
-The next step will decode the 12 new codes and explain the first-decode multiplier. That step is not included in this draft.
+The next step will run model frame 1, overwrite window slot 1, read B0 and B1, decode with the cleared first flag, and preserve B's request-owned output after close. That step is not included in this draft.
 
-Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/components/depthformer.py:239-246,540-586`; `sglang_omni/models/magenta_rt3/components/transformer.py:198-220`; `sglang_omni/models/magenta_rt3/architecture.py:70,72`.
+Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/components/spectrostream.py:390-425`; `sglang_omni/models/magenta_rt3/components/depthformer.py:594`; `sglang_omni/models/magenta_rt3/engine.py:201-232`.
