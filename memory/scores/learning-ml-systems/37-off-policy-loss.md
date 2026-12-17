@@ -1,5 +1,18 @@
 # 第 37 章评分卡
 
+## 2026-12-17 协调固定复审 `981bc0d49027` · ML-217 Step 1
+
+**ML-217 关闭；Step 1 与 Step 1→2 接缝 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** Ch.37 保持 `ready:false`；不扩 ML-218、Steps 2–6、后续提交或全章 verdict。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 1 | 12 | v0 生成一个 token 并记分；同一个 token 等着 v1 和 v2 再记分，训练随后广播 v3 进入下一轮。 | 24 | 0 | 0 |
+
+- 五格顺序为 `v0 生成并记录 → 旧结果等待与复用 → v1 参照重算 → v2 当前前向与 loss → 更新、广播与版本发布`。同一个 x 贯穿，`p_behave=0.25`、`p_prox=0.50`、`p_theta=0.75` 是构造值；`update_weights`、`actor.set_version(3)`、`rollout.set_version(3)` 分开呈现，v3 不给本步 x 打分。
+- 协调审计 **24 stage entries、88 stage states（含 reduced-motion）、8 deep states、1 个机制动画步、failures=[]**；英中桌面与 390 px 的五个相位已目检，手机终相保留完整因果链。
+- 固定 build **138 页**；transcript 连跑同 SHA-256 `4834992f829603e8701a84c489cbdd5cce48f9d45382de2812cb6b231056af0d`、**6 steps、0 flags**；readability、deep-check、zh-check、本章英文 mobile、Step 1 中文字号门和 `git diff --check` 全过。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing、真实 AReaL／训练／模型／GPU／辅助技术验证未运行。证据 `state/coord-1217-0310-review/fixed-review.md`、`k2/`。
+
 ## 2026-12-16 ML-221 Steps 3→4：advantage 与 token 分名、t2 输入上台（待协调固定复审）
 
 - **范围**：只返工 Steps 3／4 与 Step 3→4 接缝，不处理 ML-222～226。Step 5 的独立 `A` 记号和 cap/mask 机制保持不变，章保持 `ready:false`。

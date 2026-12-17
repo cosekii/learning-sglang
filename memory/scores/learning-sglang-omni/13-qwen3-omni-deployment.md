@@ -1,5 +1,19 @@
 # 第 13 章评分卡 · Qwen3-Omni deployment choices
 
+## 2026-12-17 协调固定复审 `f232d35defc6` · Omni-149／150
+
+**Omni-149／150 关闭；两项已审范围均 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩其他步、后续提交或全章 verdict。
+
+| 范围 | R1 小学生复述 | 易读 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Omni-149 · 全章循环徽标 | 循环标记留在图里，不碰标题，也不跑出画面。 | 12 | 24 | 0 | 0 |
+| Omni-150 · Step 3 均值／结束标签 | 同一把 0–11 秒尺上，shared 与 isolated 的首音和结束标签不再相撞。 | 12 | 24 | 0 | 0 |
+
+- Step 3 保留 shared／isolated 身份、首音均值 `2.680 s → 1.439 s` 与请求结束 `10.0475 s → 9.1875 s`；Step 4 的 H100 TP1 新例和 Step 6 的 `NO GB TOTAL · NO WINNER` 边界未改。
+- 协调 direct 审计 **80 entries**，previous 审计 **80 entries**，均 `failures=[]`；英中桌面与 390 px 代表终相图已目检，caption 和 controls 可见。
+- 固定 build **138 页**；Ch.13 transcript 连跑同 SHA-256 `b2f506bdb1b5cfebea7465101f20b35c921c2d241accf141a18e190a7d647faf`、**10 steps、0 flags**；英中全章 mobile、readability、deep-check、zh-check、`git diff --check` 全过。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing、真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1217-0310-review/fixed-review.md`、`k1/`。
+
 ## 2026-12-16 作者 scoped 复审 · Omni-149／150 循环徽标与均值标签
 
 **作者材料，Omni-149／150 保持开放，不转成协调 verdict，也不扩为全章新结论。** general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
