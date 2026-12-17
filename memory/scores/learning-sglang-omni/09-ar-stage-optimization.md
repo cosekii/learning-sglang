@@ -73,3 +73,9 @@
 
 - 定向审计覆盖英中桌面／手机、direct／previous、reduced motion 和双语抽屉，**72 transitions，failures=[]**。固定 build **137 页**，目标 readability／deep／zh／英中三宽 mobile 通过，transcript 双跑同 SHA。
 - 真实儿童冷读、实时动画 pacing、真实模型／GPU 和辅助技术验证未运行。
+
+## 2026-12-17 · Omni-74 徽标范围（lane k1）
+
+- Step 4 只渐亮异步调用卡，Step 6 只渐亮 padding／replay／裁剪结果，不再显示 `loops／循环`；其余正常机制步保留，七步在 reduced-motion 下都隐藏徽标。底层演示未改。
+- general reviewer 给第 7–12 章 **scoped GO**。本组审计 **100 entries**，本章占 **14 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属修复，不把上述静态结果重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。

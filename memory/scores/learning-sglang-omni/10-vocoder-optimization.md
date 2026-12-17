@@ -43,3 +43,9 @@
 - 独立 reviewer scoped **GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**。R1：「A、B、C 一起经过一次模型调用，每个请求仍拿到自己的声音。」Step 1→2→3 接缝通过；MDX 的同类句保留在折叠出处中，不冒充图上数字。finding 保持开放，不转成协调 verdict。
 - 定向浏览器复核为 **6 个舞台入口、12 个舞台状态，M=1／S=0／F=0／X=0，failures=[]**；覆盖英中桌面、中文 390 px、direct／previous，逐入口核对 `02 / 09`、终相、`[B=3]`、输出归属和当前 ARIA。双语桌面及 360／390／430 px 抽屉共 **8 个状态**，全部 `aria-expanded=true`、焦点在面板内，`.deep-body`、document、KaTeX／table 横溢均为 **0**。机械最终显示洞 **0**；PNG 未目检。
 - build **137 页**；transcript 重生成均 **9 steps、0 flags**，SHA-256 同为 `478ffddb8374b5e3f0822e613affb171540221bd192def7b9e28d767c0602070`；Step 2 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Step 2 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过，第 1 本受保护路径零 diff。一次 transcript harness 出现 unsettled top-level await，随后连续两次重跑成功且哈希一致，未将该次记为教程失败。
+
+## 2026-12-17 · Omni-74 徽标范围（lane k1）
+
+- Steps 5／7 只渐亮固定 benchmark 结果，不再显示 `loops／循环`；其余正常机制步保留，九步在 reduced-motion 下都隐藏徽标。底层测量与演示未改。
+- general reviewer 给第 7–12 章 **scoped GO**。本组审计 **100 entries**，本章占 **18 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属修复，不把静态 benchmark 展示重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。

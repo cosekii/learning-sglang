@@ -152,6 +152,7 @@
 
   // Each phase changes the mechanism on screen, then holds the finished scene before looping.
   const PHASE_COUNTS = [5, 4, 3, 12, 8, 6, 3, 4, 5, 5];
+  const NO_LOOP_BADGE_STEPS = new Set([1, 2, 3, 6, 7, 8, 9, 10]);
   const PHASE_MS = [1000, 1100, 1100, 650, 1100, 1200, 1800, 1100, 1200, 1200];
   const REST_MS = 1800;
   type Frame = { x: number; y: number; w: number; h: number };
@@ -234,6 +235,7 @@
     return [];
   };
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
@@ -241,7 +243,9 @@
     phase = 0;
     const count = PHASE_COUNTS[s];
     if (!count) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -1131,7 +1135,7 @@
         {/if}
       {/if}
       {#if PHASE_COUNTS[step] > 0}
-        <LoopProgress ms={lapMs} {lap} x={phone ? (step === 4 ? 236 : 214) : 640} y={phone ? 8 : 68} label={step === 6 ? t('loops', '循环') : step === 9 ? t('loops · frame = current', '循环 · 描边 = 当前') : t('loops · red = current', '循环 · 红框 = 当前')} />
+        <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? (step === 4 ? 236 : 214) : 640} y={phone ? 8 : 68} label={step === 6 ? t('loops', '循环') : step === 9 ? t('loops · frame = current', '循环 · 描边 = 当前') : t('loops · red = current', '循环 · 红框 = 当前')} />
       {/if}
       {#if focus}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="12" fill="none" stroke={step === 9 ? 'var(--fg)' : 'var(--eos)'} stroke-width="3" />

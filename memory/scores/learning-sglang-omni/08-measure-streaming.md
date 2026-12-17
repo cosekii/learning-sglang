@@ -34,3 +34,9 @@
 - Step 3 桌面 viewBox 高度 **660→560**，算式与真实 benchmark 面板同步压缩空白。手机分支、机制与全部舞台文字不变，before／final 的 60 组 `stageText` 完全一致。Step 3 最低升为 **10.334 CSS px**，全章最低为 Step 4 的 **10.153**。
 - build（73 页）、八步 readability、deep-check、zh-check、英中三宽度 mobile、中文 Step 3 字号门与 transcript 零 diff 全过；transcript **2,069 词**，SHA-256 `ce49abcedb8fde0769310aa5baca27084bb2f99050af3cce9b39812c1f2e5c4a`。最终全相位 **60 个采样状态、0 failures**，Step 3 direct／前步入口另有 **6 组合、12 个首末采样状态、0 failures**；独立 `explore` 终审 PASS。
 - 当前模型不支持图像输入，原视觉项不重新打分，内容分与洞数不变。第 8 章部分只记作者修复完成，待协调固定复审；Omni-03／12 与 Omni-02 其他章部分继续开放。
+
+## 2026-12-17 · Omni-74 徽标范围与 Step 3 几何（lane k1）
+
+- Steps 1／6／7 只渐亮测量结果，Step 8 只渐亮协议与回顾卡，不再显示 `loops／循环`；其余正常机制步保留，八步在 reduced-motion 下都隐藏徽标。底层测量与演示未改。
+- Step 3 的英文 430 px 初检发现 `PLAYER` 与 chunk 1 引导线相交。右移后，reviewer 又在末相发现它与播放 cursor 相交，判 **NO-GO**。现把两条引导线和 cursor 分成标签上方、下方两段；增强探针逐相覆盖 360／390／430 px，**12 entries、0 碰撞**。同一 reviewer 复跑末相后为 **scoped GO**。
+- 本组徽标审计 **100 entries**，本章占 **16 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。这是徽标归属和几何修复，不把静态测量展示重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。

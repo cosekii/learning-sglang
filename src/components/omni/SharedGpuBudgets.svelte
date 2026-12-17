@@ -74,14 +74,18 @@
   });
   const cur = $derived(steps[step]);
   const PHASE_COUNTS = [9, 5, 5, 6, 8, 14, 5];
+  const NO_LOOP_BADGE_STEPS = new Set([2, 3, 7]);
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
     phase = 0;
     if (count === 1) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -371,7 +375,7 @@
         <text x="20" y="22" class="tag strong">{phone ? t('placement · check before spawn', 'placement · 启动前检查') : t('placement · reject oversized declarations before spawn', 'placement · 启动前拒绝超额申报')}</text>
         <text x="20" y="46" class="tag">{phone ? t('spawn = start workers · reserve = set-aside bytes', 'spawn = 启动 worker · reserve = 预留字节') : t('spawn = start worker processes · reserve = stage bytes set aside', 'spawn = 启动 worker 进程 · reserve = 为 stage 预留的字节')}</text>
         <text x="20" y="68" class="tag">gpu_memory_fraction = {phone ? t('purpose bytes ÷ card bytes', '一种用途字节 ÷ 整卡字节') : t('bytes for one purpose ÷ total card bytes', '一种用途的字节 ÷ 整卡字节')}</text>
-        <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+        <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
 
         {#if !phone || phase < 2}
         <rect data-intro="panel" x={phone ? 15 : 20} y={phone ? 80 : 90} width={phone ? 270 : 680} height={phone ? 144 : 140} rx="12" fill="var(--bg)" stroke="var(--line)" />
@@ -470,7 +474,7 @@
         {#if !phone}<text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Unit-test rejection above; separate constructed split below · no runtime allocation measured', '上方是单元测试拒绝，下方是另一个构造例 · 未测运行时分配')}</text>{/if}
       {:else if step === 1}
         <text x="20" y={phone ? 16 : 22} class="tag strong">{phone ? t('validate capacity · sum first', '容量校验 · 先汇总') : `validate_gpu_capacity · ${t('sum stage declarations before checking the card', '先汇总 stage 申报，再检查整卡')}`}</text>
-        <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+        <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
         <text x="20" y={phone ? 36 : 46} class="tag">{phone ? t('f: stage → F: total · C: card bytes', 'f：stage 比例 → F：总比例 · C：卡字节') : t('f = one stage’s purpose fraction · F = same-GPU fraction total · C = card bytes', 'f = 一个 stage 的用途比例 · F = 同卡比例总和 · C = 整卡字节')}</text>
         <text x="20" y={phone ? 56 : 68} class="tag">{phone ? t('R: reserve · K: KV · D: declaration · blue fC · orange R', 'R：reserve · K：KV · D：合并申报 · 蓝 fC · 橙 R') : t('R = reserve total · K = KV total · D = combined declaration · blue = fC · orange = R · dashed = card limit', 'R = reserve 总和 · K = KV 总和 · D = 合并申报量 · 蓝 = fC · 橙 = R · 虚线 = 卡上限')}</text>
 
@@ -546,7 +550,7 @@
         {/if}
       {:else if step === 2}
         <text x="20" y={phone ? 16 : 22} class="tag strong">{phone ? t('one stage · one KV consumer', '一个 stage · 一个 KV 领取者') : `stage_kv_cache_budget · ${t('one factory scope, one consumer', '一次工厂作用域，一个领取者')}`}</text>
-        <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+        <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
         <text x="20" y={phone ? 34 : 46} class="tag">{t('stage = runtime unit · factory = code that builds it', 'stage = 运行单元 · factory = 构建它的代码')}</text>
         <text x="20" y={phone ? 52 : 68} class="tag">{t('SGLang engine = runs the model and allocates one KV pool', 'SGLang engine = 运行模型并分配一个 KV 池')}</text>
         <text x="20" y={phone ? 70 : 90} class="tag">{phone ? t('2 GiB · KV = saved token keys + values', '2 GiB · KV = 已算 token 的 key + value') : t(`engine.kv_cache_bytes = ${KV_SCOPE_TEACHING_GIB} GiB · KV = saved token keys and values`, `engine.kv_cache_bytes = ${KV_SCOPE_TEACHING_GIB} GiB · KV = 已算 token 的 key 和 value`)}</text>
@@ -613,7 +617,7 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Teaching declaration · next: share weights, not KV', '教学申报 · 下一步：共享权重，不共享 KV') : t('Two GiB is a teaching declaration · next: replicas share weights, not this KV pool', '2 GiB 是教学申报 · 下一步：副本共享权重，但不共享这个 KV 池')}</text>
       {:else if step === 3}
         <text x="20" y="22" class="tag strong">{phone ? `MOSS TTS · GPU 0 · ${WEIGHT_SHARE_REPLICA_COUNT} ${t('replicas', '个副本')}` : `MOSS TTS · GPU 0 · replica 0 = ${t('leader', 'leader')} · replica 1 = ${t('follower', 'follower')}`}</text>
-        <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+        <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
         <text x="20" y="46" class="tag">{t('W = shared saved weights · P = parameter · B = buffer', 'W = 共享的已存权重 · P = 参数 · B = 缓冲区')}</text>
         <g opacity={phase >= (phone ? 1 : 0) ? 1 : 0} style="transition: opacity 300ms">
           <rect x="20" y="58" width="10" height="10" rx="2" fill="var(--accent)" />
@@ -689,7 +693,7 @@
         {/if}
       {:else if step === 4}
         <text x="20" y="22" class="tag strong">MPS · {phone ? t('one mechanism', '一个机制') : t('ONE MECHANISM · WHO RUNS TOGETHER', '一个机制 · 谁能同时运行')}</text>
-        <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+        <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
         <text x="20" y="46" class="tag">MPS = {phone ? t('shared GPU execution', '多进程共享 GPU 执行') : t('a service that lets processes’ GPU kernels overlap', '让不同进程的 GPU kernel 可以重叠的服务')}</text>
         <rect x="20" y="58" width="10" height="10" rx="2" fill="var(--accent)" />
         <text x="36" y="68" class="tag">MPS</text>
@@ -763,7 +767,7 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: keep one AuK component resident', '下一步：只让一件 AuK 组件常驻') : t('Next: instead of more replicas, keep only one AuK component resident', '下一步：不增加副本，改为只让一件 AuK 组件常驻')}</text>
       {:else if step === 5}
         <text x="20" y="22" class="tag strong">AuK serial offload · {phone ? t('weights out, then back', '权重移出再恢复') : t('weights leave GPU, then return', '权重移出 GPU，之后再恢复')}</text>
-        <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+        <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
         <text x="20" y="46" class="tag">text → conditioning → DiT → VAE → audio</text>
         <rect x="20" y="58" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="36" y="68" class="tag">{t(phone ? 'resident' : 'resident on GPU', '常驻')}</text>
@@ -826,7 +830,7 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: the map of these four layers', '下一步：这四层的地图') : t('Next: one map of the four layers these steps used', '下一步：把这几步用到的四层画成一张地图')}</text>
       {:else if step === 6}
         <text x="20" y="22" class="tag strong">{phone ? t('four layers · recap + timing', '四层 · 回顾 + 计时') : t('four layers · recap, then verify a GPU move', '四层 · 先回顾，再检查一次换卡')}</text>
-        <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+        <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
         <text x="20" y="46" class="tag">{phone ? t('recap above · timing below', '上面回顾 · 下面计时') : t('not four alternatives: every object answers all four questions', '不是四选一：每个对象四个问题都要答')}</text>
         {#each mapLayers as layer, i}
           {@const cellX = phone ? 15 + (i % 2) * 140 : 20 + i * 170}

@@ -17,6 +17,20 @@ general reviewer 跟进终审 scoped GO，Step 2 与相邻接缝为 12/12、24/2
 截图 `.bot/out/ml226-after/s2-en-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实 GAE／GPU 未跑。
 本地页 `http://localhost:4528/learning-sglang/ml-sys/ch/19-chunk-scan-gae/?step=2`（server 轮末关闭）。
 
+## lane k1 · 2026-12-17 · Omni-74（2/4）：Ch.7–12 的循环徽标归属
+
+- **起点与范围**：HEAD＝`2c97ea7cbc`，工作树干净。续 **Omni-74**，只改 Omni 第 7–12 章徽标条件、Ch.8 Step 3 的一处手机几何、生成 transcript、六份评分卡和本报告；不改其他书、其他 finding 或 `.bot/memory/`。类型为「修旧」。
+- **作者修复**：Ch.7 Steps 2／3／7、Ch.8 Steps 1／6／7／8、Ch.9 Steps 4／6、Ch.10 Steps 5／7、Ch.11 Steps 1／2／3／6／7／8／9／10、Ch.12 Steps 1／9 只有静态结果、渐亮或焦点回顾，摘掉 `loops／循环`。六章全部 50 步在 reduced-motion 下隐藏不再循环的徽标；其余正常机制步保留。transcript 只删除这 21 行徽标。
+- **几何整改**：英文 430 px mobile 发现 Ch.8 Step 3 的 `PLAYER` 与 chunk 引导线相交。右移后 reviewer 在末相又发现它与播放 cursor 相交，首轮 **NO-GO**。现把两条引导线和 cursor 分成标签上方、下方两段；增强探针逐相检查所有可见 `line, rect`，360／390／430 px 共 **12 entries、0 碰撞**，同一 reviewer 跟进 **scoped GO**。
+- **审计与硬门**：`.bot/out/omni74-badges-group2/report.json` 为 **100 entries、21 个正常模式排除步、`failures=[]`**，覆盖六章每步 normal＋reduced。build **139 页**；六章 transcript 无 flags；50 步 readability、六章 deep-check／英文 mobile／zh-check 及 21 个中文改动步三宽 mobile 全过；Ch.8 Step 3 另过中文字号门和全相几何探针；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/omni74-player-final-430.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、动态 reduced-motion 切换、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4969** dev server。
+- **剩余**：Omni-74 全书 finding 保持开放；下一批为 Ch.13–18、Ch.19–24。新增／关闭协调 finding **0／0**。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-74 第 2 批，摘掉 Ch.7–12 共 21 个无机制对象的循环徽标，并修复 Ch.8 Step 3 的 PLAYER 全相碰撞。
+general reviewer 跟进 scoped GO；100 个徽标状态和 12 个 PLAYER 几何状态全过，六章目标硬门全过。
+截图 `.bot/out/omni74-player-final-430.png`；PNG 目检和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/08-measure-streaming/?step=3`（server 收尾关闭）。
+
 ## lane k2 · 2026-12-16 · ML-225：Ch.37 Step 6 的 r=0.7788 下界与最终 loss
 
 - **起点与范围**：HEAD＝`1a1e2a8504`，工作树干净。按上一轮指定取下一合格 P1 **ML-225**。只改 Ch.37 Step 6 的双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 ML-224 已接受的组件、原 x、通用 α 插值或手机布局，不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。

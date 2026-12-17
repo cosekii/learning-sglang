@@ -64,3 +64,9 @@
 - 首轮 transcript 检出第 1 步桌面提示框文字重叠，扩大提示框并下移第二行后通过。首轮英文 `mobile` 检出多步手机标签出界，随后只缩短手机文案；中英全章三种宽度及中文逐步字号检查最终均通过。
 - 主线程逐张打开最终 24 张桌面／手机图，最终为 **6/6 步中英易读 12/12、原分 24/24、0 内容洞、0 显示洞**。独立冷读 subagent 因 `Invalid or unauthorized API key` 不可用，未声称独立复核。
 - 最终检查：`build`、本章 `transcript`、全章 `readability`、`deep-check 07`、`zh-check`、中英全章 `mobile`、中文逐步 `mobile` 及 `git diff --check` 均通过。只运行目标章检查，没有运行或等待全站回归。
+
+## 2026-12-17 · Omni-74 徽标范围（lane k1）
+
+- Steps 2／3 只渐亮容量或生命周期结果，Step 7 只展示固定测量布局，不再显示 `loops／循环`；其余正常机制步保留，七步在 reduced-motion 下都隐藏徽标。底层演示未改。
+- general reviewer 给第 7–12 章 **scoped GO**。本组审计 **100 entries**，本章占 **14 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属修复，不把上述静态结果重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。

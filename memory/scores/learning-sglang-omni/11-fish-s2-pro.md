@@ -198,3 +198,9 @@
 ## 剩余
 
 Omni-48／66／67 等协调固定复审，不自行销项。原 #4/#5、图像能力复审、整章 verdict 和主人最终视觉验收仍待。按 direction 停下，不提前处理 Omni-49～65，不开第 16／17 章。
+
+## 2026-12-17 · Omni-74 徽标范围（lane k1）
+
+- Steps 1／2／3／6／8／9／10 只有渐亮或焦点回顾，Step 7 只渐亮固定窗口卡，不再显示 `loops／循环`；Steps 4／5 的机制对象保留徽标，十步在 reduced-motion 下都隐藏徽标。底层演示未改。
+- general reviewer 给第 7–12 章 **scoped GO**。本组审计 **100 entries**，本章占 **20 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属修复，不把上述静态结果或焦点回顾重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。

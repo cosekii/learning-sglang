@@ -78,13 +78,17 @@
   });
   const cur = $derived(steps[step]);
   const PHASE_COUNTS = [7, 8, 7, 6, 7, 7, 7, 8, 7];
+  const NO_LOOP_BADGE_STEPS = new Set([1, 9]);
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
     phase = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -159,7 +163,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} class:small-text-13={[1, 2, 3, 4, 5, 6, 7, 8].includes(step)} class:compact-history={phone && [0, 2, 3, 4, 5].includes(step)} class:compact-axis={phone && step === 0}>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       {#if step === 0}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Delivered is not heard' : 'Old reply: delivered is not heard', '旧回答：交付不等于听过')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'new reply ≠ R · model → connection → player' : 'New constructed old reply · model → server connection → player · one time scale', phone ? '独立新回答 ≠ R · model → connection → player' : '新构造旧回答 · model → server connection → player · 同一把时间尺')}</text>

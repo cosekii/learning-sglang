@@ -64,3 +64,9 @@
 - 第 5、8 步的 4 个双语深入讲解 DOM 视图均打开成功，必需文本齐全，无残留 `$`、KaTeX 错误或横向溢出。
 - 桌面与手机的第 5、8 步必需文本都在真实 SVG 中，文字未超出所属 SVG；桌面时间线坐标经浏览器读取确认。
 - 只运行目标章检查，没有运行全站回归、真实模型、FDB、GPU benchmark 或音频质量评测。代码出处固定到 `sglang-omni origin/main@9725235249df851281d4dc62a04b2d34b02ac0fe`。
+
+## 2026-12-17 · Omni-74 徽标范围（lane k1）
+
+- Step 1 只渐亮构造的 G／D／H 结果，Step 9 只渐亮回顾卡，不再显示 `loops／循环`；其余正常机制步保留，九步在 reduced-motion 下都隐藏徽标。底层演示未改。
+- general reviewer 给第 7–12 章 **scoped GO**。本组审计 **100 entries**，本章占 **18 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
+- 这是徽标归属修复，不把上述静态结果重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。

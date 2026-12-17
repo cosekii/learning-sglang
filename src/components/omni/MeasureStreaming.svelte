@@ -60,13 +60,17 @@
   });
   const cur = $derived(steps[step]);
   const PHASE_COUNTS = [3, 4, 4, 4, 4, 4, 4, 3];
+  const NO_LOOP_BADGE_STEPS = new Set([1, 6, 7, 8]);
   let phase = $state(0);
+  let reducedMotion = $state(false);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
     phase = 0;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    reducedMotion = reduce;
+    if (reduce) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
@@ -126,7 +130,7 @@
           <path d="M0,0 L8,4 L0,8 z" fill="var(--fg)" />
         </marker>
       </defs>
-      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       {#if step === 0}
         <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'Measure the first-sound wait' : 'One GPU move changed the first-sound wait', phone ? '测量首音等待' : '挪动 talker，首音等待就变了')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'first sound = first returned audio' : 'first sound = the first audio returned to the client', phone ? '首音 = 返回的第一段声音' : '首音 = 返回给客户端的第一段声音')}</text>
@@ -236,19 +240,22 @@
           <circle cx={playX(STREAM_CHUNK1_ARRIVAL_S)} cy="145" r="8" fill="var(--accent)" />
           <text x={playX(STREAM_CHUNK1_ARRIVAL_S)} y="128" text-anchor="middle" class="result">{STREAM_CHUNK1_ARRIVAL_S.toFixed(1)} s</text>
           <text x={playX(STREAM_CHUNK1_ARRIVAL_S)} y="190" text-anchor="middle" class="small">chunk 1</text>
-          <line x1={playX(STREAM_CHUNK1_ARRIVAL_S)} y1="204" x2={playX(STREAM_CHUNK1_ARRIVAL_S)} y2="235" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" />
+          <line x1={playX(STREAM_CHUNK1_ARRIVAL_S)} y1="204" x2={playX(STREAM_CHUNK1_ARRIVAL_S)} y2="210" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" />
+          <line x1={playX(STREAM_CHUNK1_ARRIVAL_S)} y1="239" x2={playX(STREAM_CHUNK1_ARRIVAL_S)} y2="244" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" />
         </g>
         <g opacity={phase >= 2 ? 1 : 0} style={fade}>
           <circle cx={playX(STREAM_CHUNK2_ARRIVAL_S)} cy="145" r="8" fill="var(--accent)" />
           <text x={playX(STREAM_CHUNK2_ARRIVAL_S)} y="128" text-anchor="middle" class="result">{STREAM_CHUNK2_ARRIVAL_S.toFixed(1)} s</text>
           <text x={playX(STREAM_CHUNK2_ARRIVAL_S)} y="190" text-anchor="middle" class="small">chunk 2</text>
-          <line x1={playX(STREAM_CHUNK2_ARRIVAL_S)} y1="204" x2={playX(STREAM_CHUNK2_ARRIVAL_S)} y2="235" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" />
+          <line x1={playX(STREAM_CHUNK2_ARRIVAL_S)} y1="204" x2={playX(STREAM_CHUNK2_ARRIVAL_S)} y2="210" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" />
+          <line x1={playX(STREAM_CHUNK2_ARRIVAL_S)} y1="239" x2={playX(STREAM_CHUNK2_ARRIVAL_S)} y2="244" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" />
         </g>
-        <text x={phone ? 20 : 40} y="226" class="small strong">{t('PLAYER', '播放器')}</text>
+        <text x={phone ? 280 : 40} y="226" text-anchor={phone ? 'end' : 'start'} class="small strong">{t('PLAYER', '播放器')}</text>
         <rect x={playX(STREAM_CHUNK1_ARRIVAL_S)} y="244" width={clamp(playCursor - STREAM_CHUNK1_ARRIVAL_S, 0, STREAM_CHUNK_DURATION_S) * (phone ? 100 : 240)} height="60" fill="var(--accent-soft)" stroke="var(--accent)" style={grow} />
         <rect x={playX(STREAM_CHUNK1_END_S)} y="244" width={clamp(playCursor - STREAM_CHUNK1_END_S, 0, STREAM_STALL_S) * (phone ? 100 : 240)} height="60" fill="var(--gen-soft)" stroke="var(--gen)" style={grow} />
         <rect x={playX(STREAM_CHUNK2_ARRIVAL_S)} y="244" width={clamp(playCursor - STREAM_CHUNK2_ARRIVAL_S, 0, STREAM_CHUNK_DURATION_S) * (phone ? 100 : 240)} height="60" fill="var(--accent-soft)" stroke="var(--accent)" style={grow} />
-        <rect x={playX(playCursor) - 1} y="110" width="2" height="205" fill="var(--fg)" style={grow} />
+        <rect x={playX(playCursor) - 1} y="110" width="2" height="96" fill="var(--fg)" style={grow} />
+        <rect x={playX(playCursor) - 1} y="239" width="2" height="76" fill="var(--fg)" style={grow} />
         {#if phase >= 1}
           <text x={(playX(STREAM_CHUNK1_ARRIVAL_S) + playX(STREAM_CHUNK1_END_S)) / 2} y="280" text-anchor="middle" class="small strong" style={fade}>chunk 1</text>
         {/if}
