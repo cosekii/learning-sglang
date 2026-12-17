@@ -1,12 +1,16 @@
 {
   "base": "http://localhost:4377/learning-sglang",
-  "checks": 1320,
-  "states": 30,
-  "entries": 6,
+  "checks": 3005,
+  "states": 48,
+  "entries": 8,
   "failures": [],
   "neg": [
     {
       "name": "remove-models-root-set",
+      "caught": 2
+    },
+    {
+      "name": "push-controls-below-844",
       "caught": 2
     }
   ],
@@ -21,7 +25,7 @@
     ".bot/out/voxt244-audit/zh-390-p2.png",
     ".bot/out/voxt244-audit/zh-390-p3.png",
     ".bot/out/voxt244-audit/zh-390-p4.png",
-    ".bot/out/voxt244-audit/zh-390-p1.png"
+    ".bot/out/voxt244-audit/zh-390-p0.png"
   ],
   "rows": [
     {
@@ -29,8 +33,9 @@
       "states": 5,
       "minFont": 10.217806603773585,
       "controlsBottom": null,
+      "captionTop": null,
+      "maxCaptionBottom": null,
       "docHeight": 900,
-      "captionTop": 708.34375,
       "canvasHeight": 518.3125
     },
     {
@@ -38,45 +43,258 @@
       "states": 5,
       "minFont": 10.715919811320754,
       "controlsBottom": null,
+      "captionTop": null,
+      "maxCaptionBottom": null,
       "docHeight": 900,
-      "captionTop": 708.34375,
       "canvasHeight": 542.3125
     },
     {
       "name": "en-390",
       "states": 5,
-      "minFont": 11.000005496036305,
-      "controlsBottom": 1144.796875,
-      "docHeight": 1196,
-      "captionTop": 946.625,
-      "canvasHeight": 652.953125
+      "minFont": 11.00000535368217,
+      "controlsBottom": 808.4375,
+      "captionTop": 610.265625,
+      "maxCaptionBottom": 732.0625,
+      "docHeight": 860,
+      "canvasHeight": 316.59375
     },
     {
       "name": "zh-390",
       "states": 5,
-      "minFont": 11.000005496036305,
-      "controlsBottom": 1098.734375,
-      "docHeight": 1150,
-      "captionTop": 900.5625,
-      "canvasHeight": 652.953125
+      "minFont": 10.999999885416667,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375,
+      "maxCaptionBottom": 716.03125,
+      "docHeight": 844,
+      "canvasHeight": 331.609375
     },
     {
       "name": "en-360",
       "states": 5,
-      "minFont": 11.00002172564338,
-      "controlsBottom": 1122.78125,
-      "docHeight": 1174,
-      "captionTop": 924.609375,
-      "canvasHeight": 598.546875
+      "minFont": 11.000002483042637,
+      "controlsBottom": 815.03125,
+      "captionTop": 616.859375,
+      "maxCaptionBottom": 738.65625,
+      "docHeight": 867,
+      "canvasHeight": 290.796875
+    },
+    {
+      "name": "zh-360",
+      "states": 5,
+      "minFont": 11.000051145833332,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375,
+      "maxCaptionBottom": 716.03125,
+      "docHeight": 844,
+      "canvasHeight": 306.71875
+    },
+    {
+      "name": "en-430",
+      "states": 5,
+      "minFont": 10.999999890988372,
+      "controlsBottom": 842.84375,
+      "captionTop": 644.671875,
+      "maxCaptionBottom": 766.46875,
+      "docHeight": 894,
+      "canvasHeight": 351
     },
     {
       "name": "zh-430",
       "states": 5,
-      "minFont": 10.999998021886489,
-      "controlsBottom": 1149.1875,
-      "docHeight": 1201,
-      "captionTop": 951.015625,
-      "canvasHeight": 725.484375
+      "minFont": 10.99999390625,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375,
+      "maxCaptionBottom": 716.03125,
+      "docHeight": 844,
+      "canvasHeight": 359.859375
+    }
+  ],
+  "deep": [
+    {
+      "name": "deep-en-desktop",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "tables": [
+        {
+          "sw": 441,
+          "cw": 441,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ]
+    },
+    {
+      "name": "deep-zh-desktop",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "tables": [
+        {
+          "sw": 441,
+          "cw": 441,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ]
+    },
+    {
+      "name": "deep-en-360",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "tables": [
+        {
+          "sw": 312,
+          "cw": 312,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ]
+    },
+    {
+      "name": "deep-en-390",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "tables": [
+        {
+          "sw": 342,
+          "cw": 342,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ]
+    },
+    {
+      "name": "deep-en-430",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "tables": [
+        {
+          "sw": 382,
+          "cw": 382,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ]
+    },
+    {
+      "name": "deep-zh-360",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "tables": [
+        {
+          "sw": 312,
+          "cw": 312,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ]
+    },
+    {
+      "name": "deep-zh-390",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "tables": [
+        {
+          "sw": 342,
+          "cw": 342,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ]
+    },
+    {
+      "name": "deep-zh-430",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "tables": [
+        {
+          "sw": 382,
+          "cw": 382,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ]
+    }
+  ],
+  "reduced": [
+    {
+      "name": "reduced-en-desktop",
+      "phase": 4,
+      "minFont": 10.217806603773585,
+      "controlsBottom": null,
+      "captionTop": null
+    },
+    {
+      "name": "reduced-zh-desktop",
+      "phase": 4,
+      "minFont": 10.715919811320754,
+      "controlsBottom": null,
+      "captionTop": null
+    },
+    {
+      "name": "reduced-en-360",
+      "phase": 4,
+      "minFont": 11.836058624031008,
+      "controlsBottom": 815.03125,
+      "captionTop": 616.859375
+    },
+    {
+      "name": "reduced-en-390",
+      "phase": 4,
+      "minFont": 12.9359253875969,
+      "controlsBottom": 808.4375,
+      "captionTop": 610.265625
+    },
+    {
+      "name": "reduced-en-430",
+      "phase": 4,
+      "minFont": 14.402858527131784,
+      "controlsBottom": 842.84375,
+      "captionTop": 644.671875
+    },
+    {
+      "name": "reduced-zh-360",
+      "phase": 4,
+      "minFont": 11.836458333333333,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375
+    },
+    {
+      "name": "reduced-zh-390",
+      "phase": 4,
+      "minFont": 12.936458333333333,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375
+    },
+    {
+      "name": "reduced-zh-430",
+      "phase": 4,
+      "minFont": 14.403125,
+      "controlsBottom": 792.40625,
+      "captionTop": 594.234375
     }
   ],
   "failureCount": 0
