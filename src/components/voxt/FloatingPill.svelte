@@ -114,7 +114,7 @@
   });
   const cur = $derived(stepCaptions[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 500, 610, 410, 560, 540, 620, 560] : [430, 440, 480, 430, 480, 470, 430, 430])[step]);
+  const H = $derived((phone ? [288, 500, 610, 410, 560, 540, 620, 560] : [430, 440, 480, 430, 480, 470, 430, 430])[step]);
   const PHASE_COUNTS = [5, 4, 4, 5, 4, 3, 6, 4];
   const PHASE_MS = 1100;
   const REST_MS = 2400;
@@ -288,44 +288,44 @@
           {/each}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay.go (modes, dispatch); session_overlay_window.go (mode choice).', '出处：overlay.go（模式与分发）；session_overlay_window.go（模式选择）。')}</text>
         {:else}
-          <rect x="20" y="70" width={phase === 4 ? 150 : 260} height="76" rx="14" fill="var(--bg)" stroke="var(--fg)" stroke-dasharray={phase === 0 ? '5 4' : '0'} />
-          {#if phase === 0}<text x="150" y="112" text-anchor="middle" class="detail muted">{t('nothing on screen', '屏幕上什么都没有')}</text>{/if}
+          <rect x="20" y="46" width={phase === 4 ? 150 : 260} height="62" rx="14" fill="var(--bg)" stroke="var(--fg)" stroke-dasharray={phase === 0 ? '5 4' : '0'} />
+          {#if phase === 0}<text x="150" y="81" text-anchor="middle" class="detail muted">{t('nothing on screen', '屏幕上什么都没有')}</text>{/if}
           {#if phase === 1}
-            <rect x="44" y="94" width="14" height="26" rx="3" fill="var(--accent)" />
+            <rect x="44" y="64" width="14" height="26" rx="3" fill="var(--accent)" />
             {#each Array.from({ length: 12 }, (_, i) => i) as i}
               {@const h = 6 + (i * 7) % 16}
-              <line x1={74 + i * 13} y1={107 - h / 2} x2={74 + i * 13} y2={107 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
+              <line x1={74 + i * 13} y1={77 - h / 2} x2={74 + i * 13} y2={77 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
             {/each}
           {/if}
           {#if phase === 2}
-            <rect x="90" y="94" width="14" height="26" rx="3" fill="var(--accent)" />
+            <rect x="90" y="64" width="14" height="26" rx="3" fill="var(--accent)" />
             {#each Array.from({ length: 5 }, (_, i) => i) as i}
-              <circle cx={130 + i * 16} cy="107" r="4" fill="var(--muted)" />
+              <circle cx={130 + i * 16} cy="77" r="4" fill="var(--muted)" />
             {/each}
           {/if}
           {#if phase === 3}
-            <circle cx="130" cy="107" r="8" fill="none" stroke="var(--eos)" stroke-width="2" />
-            <text x="130" y="111" text-anchor="middle" class="mono" fill="var(--eos)">!</text>
-            <text x="160" y="111" class="detail">{t('check shortcut', '检查快捷键')}</text>
+            <circle cx="130" cy="77" r="8" fill="none" stroke="var(--eos)" stroke-width="2" />
+            <text x="130" y="81" text-anchor="middle" class="mono" fill="var(--eos)">!</text>
+            <text x="160" y="81" class="detail">{t('check shortcut', '检查快捷键')}</text>
           {/if}
           {#if phase === 4}
-            <rect x="30" y="84" width="126" height="48" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="93" y="105" text-anchor="middle" class="tag">{t('answer card', '答案卡')}</text>
-            <text x="93" y="124" text-anchor="middle" class="detail">“Good morning.”</text>
-            <rect x="182" y="78" width="106" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
-            <text x="235" y="96" text-anchor="middle" class="tag">{t('2nd window', '第二小窗')}</text>
-            <rect x="196" y="104" width="12" height="22" rx="2" fill="var(--accent)" />
+            <rect x="26" y="54" width="130" height="44" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="91" y="70" text-anchor="middle" class="tag">{t('answer card', '答案卡')}</text>
+            <text x="91" y="87" text-anchor="middle" class="detail">“Good morning.”</text>
+            <rect x="176" y="51" width="112" height="55" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="232" y="65" text-anchor="middle" class="tag">{t('2nd window', '第二小窗')}</text>
+            <rect x="188" y="70" width="12" height="18" rx="2" fill="var(--accent)" />
             {#each Array.from({ length: 6 }, (_, i) => i) as i}
               {@const h = 5 + (i * 5) % 12}
-              <line x1={214 + i * 10} y1={115 - h / 2} x2={214 + i * 10} y2={115 + h / 2} stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" />
+              <line x1={204 + i * 10} y1={79 - h / 2} x2={204 + i * 10} y2={79 + h / 2} stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" />
             {/each}
-            <text x="235" y="136" text-anchor="middle" class="detail">{t('new pill', '新浮窗')}</text>
+            <text x="232" y="101" text-anchor="middle" class="detail">{t('new pill', '新浮窗')}</text>
           {/if}
-          <text x={W / 2} y="160" text-anchor="middle" class="tag">{t('MODE · ', '模式 · ')}{modeNames[phase]}</text>
+          <text x={W / 2} y="120" text-anchor="middle" class="tag">{t('MODE · ', '模式 · ')}{modeNames[phase]}</text>
           {#each [['0 HIDDEN', 'nothing'], ['1 RECORDING', 'icon + wave + line'], ['2 WORKING', 'icon + dots'], ['3 NOTICE', 'one-line view'], ['4 ANSWER', 'card; may open 2nd']] as [name, what], i}
-            <rect x="12" y={160 + i * 74} width={phase === i ? 276 : 0} height="62" rx="6" fill="var(--accent-soft)" />
-            <text x="24" y={184 + i * 74} class={phase === i ? 'label blue' : 'label'}>{name}</text>
-            <text x="24" y={206 + i * 74} class="detail">{t(what, what)}</text>
+            <rect x="12" y={126 + i * 26} width={phase === i ? 276 : 0} height="22" rx="6" fill="var(--accent-soft)" />
+            <text x="24" y={141 + i * 26} class={phase === i ? 'label blue' : 'label'}>{name}</text>
+            <text x="100" y={141 + i * 26} class="detail">{t(what, what)}</text>
           {/each}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay.go.', '出处：overlay.go。')}</text>
         {/if}
@@ -682,7 +682,7 @@
         {/if}
       {/if}
       {#if !reduced}
-        <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 2 ? H - 70 : H - 44) : 20} />
+        <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 0 ? H - 32 : step === 2 ? H - 70 : H - 44) : 20} />
       {/if}
     </svg>
   </div>

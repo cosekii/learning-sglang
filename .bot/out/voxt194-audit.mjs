@@ -10,10 +10,11 @@ const out = process.env.OUT || '.bot/out/voxt194-audit';
 if (!process.env.KEEP_OUT) rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const chapter = `${base}/voxt/ch/floating-pill/`;
-const report = { base, checks: 0, states: 0, entries: 0, failures: [], neg: [], rows: [], deep: [], reduced: [], notice: [] };
+const report = { base, checks: 0, states: 0, entries: 0, failures: [], neg: [], rows: [], deep: [], reduced: [], notice: [], snapshots: [] };
 const ok = (cond, msg) => { report.checks++; if (!cond) report.failures.push(msg); return !!cond; };
 const PHASES = [0, 1, 2, 3, 4];
 const MODES = ['HIDDEN', 'RECORDING', 'WORKING', 'NOTICE', 'ANSWER'];
+const LANG_MODE = (L) => (L === 'zh' ? '模式 · ' : 'MODE · ');
 
 const EXTRACT = `(() => {
   const root = document.querySelector('.viz');
@@ -153,6 +154,8 @@ function checkState(rec, d, entry, phase) {
     rec.captionTop = rec.captionTop === undefined ? d.captionTop : Math.min(rec.captionTop, d.captionTop);
     rec.docHeight = rec.docHeight === undefined ? d.docHeight : Math.max(rec.docHeight, d.docHeight);
     rec.svgH = rec.svgH === undefined ? d.svgH : Math.max(rec.svgH, d.svgH);
+    ok(d.captionTop < 844, `${name}: caption top ${d.captionTop} not in first 844 px`);
+    ok(d.controlsBottom <= 844, `${name}: controls bottom ${d.controlsBottom} > 844`);
   }
   if (!rec.reducedSeen && (rec.name === 'en-desktop' || rec.name === 'zh-desktop')) {
     // screenshot desktop NOTICE and ANSWER once per view for evidence
@@ -205,6 +208,9 @@ try {
         const d = await page.evaluate(EXTRACT);
         report.states++;
         checkState(rec, d, entry, phase);
+        if (entry === 'direct' && (view.name === 'en-desktop' || view.name === 'zh-desktop' || view.name === 'en-390' || view.name === 'zh-390' || view.name === 'en-430' || view.name === 'zh-430' || view.name === 'en-360' || view.name === 'zh-360')) {
+          report.snapshots.push({ view: view.name, lang: view.lang, phone: view.phone, phase, texts: d.texts.map((t) => t.t), mode: d.texts.find((t) => t.t.startsWith(LANG_MODE(view.lang)))?.t ?? null, caption: d.caption, aria: d.aria, noticePair: d.noticePair, notice: d.noticeBang && d.noticeLabel ? { bang: [d.noticeBang.left, d.noticeBang.right], label: [d.noticeLabel.left, d.noticeLabel.right] } : null, minFont: d.texts.length ? Math.min(...d.texts.map((t) => t.font).filter((n) => n > 0)) : null, svgH: d.svgH, captionTop: d.captionTop, controlsBottom: d.controlsBottom });
+        }
         if ((view.name === 'en-desktop' || view.name === 'zh-desktop' || view.name === 'en-430' || view.name === 'zh-390') && entry === 'direct') {
           try { writeFileSync(`${out}/${view.name}-${entry}-p${phase}.png`, await page.screenshot()); } catch {}
         }
@@ -249,12 +255,12 @@ try {
     await page.close();
   }
 
-  // Deep drawer: en/zh x desktop + 390 phone.
+  // Deep drawer: every view (en/zh x desktop + 360/390/430 phones).
   const deepBits = {
     en: ['One overlay window, five modes', 'overlayMode', 'second small window', 'session_overlay_window.go', 'overlay.go:15-22'],
     zh: ['一块浮窗，五种模式', 'overlayMode', '第二块小窗', 'session_overlay_window.go', 'overlay.go:15-22'],
   };
-  for (const view of views.filter((v) => (v.w === 1440 || v.w === 390) && (v.name === 'en-desktop' || v.name === 'zh-desktop' || v.name === 'en-390' || v.name === 'zh-390'))) {
+  for (const view of views) {
     const rec = { ...view, name: `deep-${view.name}` };
     const page = await browser.tab({ width: view.w, height: view.h, mobile: view.phone });
     await page.preload(`try{localStorage.setItem('lang','${view.lang}')}catch{}`);
@@ -279,9 +285,14 @@ try {
         last.focus(); panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
         afterTab = document.activeElement === first && panel.contains(document.activeElement);
       }
+      const bodyRect = body?.getBoundingClientRect();
+      const katexEls = [...document.querySelectorAll('.deep-body .katex, .deep-body .katex-display, .deep-body .katex-html, .deep-body .katex-html > *')];
+      const katexOverflow = katexEls.length && bodyRect ? Math.max(0, ...katexEls.map((el) => { const r = el.getBoundingClientRect(); return Math.max(0, bodyRect.left - r.left, r.right - bodyRect.right); })) : 0;
+      const tables = [...document.querySelectorAll('.deep-body table')];
+      const tableOverflow = Math.max(0, ...tables.map((t) => { const r = t.getBoundingClientRect(); return Math.max(t.scrollWidth - t.clientWidth, bodyRect ? bodyRect.left - r.left : 0, bodyRect ? r.right - bodyRect.right : 0); }));
       return { expanded: btn?.getAttribute('aria-expanded'), open: panel?.open, focusInside: panel?.contains(document.activeElement), matchesModal: !!panel?.matches(':modal'), focusAfterOutside, tab: { count: items.length, afterShift, afterTab },
         docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, bodyOverflow: body ? body.scrollWidth - body.clientWidth : -1,
-        tableOverflow: Math.max(0, ...[...document.querySelectorAll('.deep-body table')].map((t) => t.scrollWidth - t.clientWidth)),
+        katexCount: katexEls.length, katexOverflow, tableCount: tables.length, tableOverflow,
         text: body?.innerText ?? '', panelRect: pr ? { w: pr.width, h: pr.height, top: pr.top, bottom: pr.bottom } : null, viewport: { w: innerWidth, h: innerHeight }, stageMinFont: font, captionClipped: !!(cap && capSpan && capSpan.getBoundingClientRect().height > cap.getBoundingClientRect().height + 1) };
     })()`);
     ok(d.expanded === 'true', `${rec.name}: aria-expanded ${d.expanded}`);
@@ -292,6 +303,7 @@ try {
     ok(d.tab.count >= 2 && d.tab.afterShift && d.tab.afterTab, `${rec.name}: Tab containment ${JSON.stringify(d.tab)}`);
     ok(d.docOverflow <= 1, `${rec.name}: document overflow ${d.docOverflow}`);
     ok(d.bodyOverflow <= 1, `${rec.name}: deep body overflow ${d.bodyOverflow}`);
+    ok(d.katexOverflow <= 1, `${rec.name}: deep KaTeX overflow ${d.katexOverflow}`);
     ok(d.tableOverflow <= 1, `${rec.name}: deep table overflow ${d.tableOverflow}`);
     ok(d.stageMinFont >= 10, `${rec.name}: stage min font with drawer open ${d.stageMinFont}`);
     ok(!d.captionClipped, `${rec.name}: caption clipped with drawer open`);
@@ -300,7 +312,7 @@ try {
     await page.press('Escape'); await sleep(200);
     const after = await page.evaluate(`({ expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'), open: document.getElementById('deep-panel')?.open, focusBack: document.activeElement?.classList.contains('deep') })`);
     ok(after.expanded === 'false' && after.open === false && after.focusBack === true, `${rec.name}: close state ${JSON.stringify(after)}`);
-    report.deep.push({ name: rec.name, docOverflow: d.docOverflow, bodyOverflow: d.bodyOverflow, tableOverflow: d.tableOverflow, stageMinFont: d.stageMinFont, panelRect: d.panelRect });
+    report.deep.push({ name: rec.name, docOverflow: d.docOverflow, bodyOverflow: d.bodyOverflow, katexCount: d.katexCount, katexOverflow: d.katexOverflow, tableCount: d.tableCount, tableOverflow: d.tableOverflow, stageMinFont: d.stageMinFont, panelRect: d.panelRect });
     await page.close();
   }
 } finally { await browser.close(); }
