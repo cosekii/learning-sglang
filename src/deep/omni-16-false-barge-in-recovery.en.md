@@ -89,10 +89,10 @@ Sources: `sglang_omni/client/client.py:126-147`; `sglang_omni/proto/session.py:7
 
 ### On the stage
 
-- Step 2's supported Run S and request R stay visible. S1 is the cough already held in Step 2, and S2 is a later speech start. `final` means ASR's finished result. A1 starts heard, A2 and A3 start held, and the desktop `waiting for final` set starts as `{S1}`.
+- Step 2's supported Run S stays in session `enabled` with its own request R. Reply A is `active_reply_turn = 1` with `active_reply_origin_group_id = None`. **Reply context** is the stage's plain label for those two runtime fields, not a source class and not Step 2's `TentativeBargeInContext`. Phones shorten the fields to turn 1 and origin `None`. S1 is the cough already held in Step 2, S2 is a later speech start, and `final` means ASR's finished result. A1 starts heard, A2 and A3 start held, and the desktop `waiting for final` set starts as `{S1}`.
 - S2 starts while S1 still waits for a final. The set becomes `{S1, S2}`, showing the coordinator grouping the later start with unresolved S1. The phone event card shows the same join.
 - S1 finishes with empty text. The set becomes `{S2}`, so the group is incomplete and A2/A3 stay held.
-- S2 also finishes empty. The set becomes empty and reply A plays again. A2 plays first and A3 follows. The final frame shows A2 heard and A3 playing. The LLM/TTS work record stays running.
+- S2 also finishes empty. The set becomes empty and `resume_output[turn 1]` releases reply A. A2 plays first and A3 follows. The final frame shows A2 heard and A3 playing. The LLM/TTS work record stays running.
 - No words become a new user message. This constructed path has no newer confirmed input.
 
 ### Formula
@@ -105,7 +105,7 @@ $$R=(P=\varnothing)\land(E=0)$$
 | $P$ | Speech IDs still waiting for a successful final | The pending set on the stage |
 | $E$ | Number of nonempty finals in this input group | This step; both final texts are empty |
 
-The policy also requires the same active held reply and no newer confirmed input. A newer confirmed input is a later group that contains a nonempty final. S2 is only a newer start, and both finals here are empty, so this constructed example has no newer confirmed input.
+The policy also requires the same `active_reply_turn`, plus no newer confirmed input. `active_reply_origin_group_id` helps `bind_reply` decide whether the reply predates the speech group; resume does not compare it for equality. A newer confirmed input is a later group that contains a nonempty final. S2 is only a newer start, and both finals here are empty, so this constructed example has no newer confirmed input.
 
 ### The numbers on the stage
 
@@ -118,7 +118,9 @@ The policy also requires the same active held reply and no newer confirmed input
 
 ### Source background
 
-The coordinator emits `resume_output` for the same reply turn after the group's pending set becomes empty. This is the code name for the stage's "reply A plays again" event.
+**Separate pinned test · not drawn.** A final whose IDs were all consumed already produces no new accepted output. Any final with unresolved IDs must match the exact next prefix of the sorted pending set. With pending `{1,2,3}`, final `[1,2]` leaves `{3}`. Replaying `[1,2]` is ignored and still leaves `{3}`; final `[3]` then completes the group and resumes turn 1. Against a later `{4,5}` group, mixed stale `[3,4]` and non-prefix `[5]` raise errors instead of consuming an unaccepted suffix (`tests/unit_test/pipeline/test_session_graph.py:1723-1769`).
+
+The coordinator emits `resume_output` for the same reply turn after the group's pending set becomes empty. This is the code name for the stage's "reply A plays again" event. The graph supplies `active_reply_turn` and `active_reply_origin_group_id` to the policy, keeping this runtime reply state distinct from Step 2's admission context.
 
 Dialog is the component that turns final transcripts into model conversation. It joins only nonempty final text. Here the combined text is empty, so `handle_automatic_final` does not call `queue_input` and creates no new user turn.
 
@@ -126,7 +128,7 @@ Dialog is the component that turns final transcripts into model conversation. It
 
 The next step gives S1 the nonempty final “stop”. It fences the held reply before S2 finishes, then lets Dialog cancel the old work. Step 5 covers ASR failure.
 
-Sources: `sglang_omni/pipeline/tentative_barge_in.py:39-149`; `sglang_omni/pipeline/session_graph.py:205-230,299-319`; `sglang_omni/models/streaming_cascade/dialog.py:583-644`; `docs/developer_reference/full_duplex_guide.md:303-305`.
+Sources: `sglang_omni/pipeline/tentative_barge_in.py:39-149`; `sglang_omni/pipeline/session_graph.py:138-167,205-230,299-319`; `sglang_omni/models/streaming_cascade/dialog.py:583-644`; `tests/unit_test/pipeline/test_session_graph.py:1697-1777`; `docs/developer_reference/full_duplex_guide.md:303-305`.
 
 ## Step 4 · Nonempty words fence the reply before the group completes
 

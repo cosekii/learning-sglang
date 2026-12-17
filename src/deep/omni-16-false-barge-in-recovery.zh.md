@@ -89,10 +89,10 @@ $$E=O\land A\land G\qquad N=C-P$$
 
 ### 图上是什么
 
-- 第 2 步支持的运行 S 和请求 R 保留在图上。S1 是第 2 步已经暂存的咳嗽，S2 是后来的语音开始。`final` 是 ASR 完成的结果。A1 起初已听完，A2、A3 起初暂存，桌面的 `waiting for final` 集合从 `{S1}` 开始。
+- 第 2 步支持的运行 S 留在 session `enabled`，使用自己的请求 R。回答 A 是 `active_reply_turn = 1`，`active_reply_origin_group_id = None`。**reply context** 是图上对这两个运行时字段的白话称呼，不是源码类名，也不是第 2 步的 `TentativeBargeInContext`。手机把字段缩写成 turn 1 和 origin `None`。S1 是第 2 步已经暂存的咳嗽，S2 是后来的语音开始，`final` 是 ASR 完成的结果。A1 起初已听完，A2、A3 起初暂存，桌面的 `waiting for final` 集合从 `{S1}` 开始。
 - S1 还在等 final 时 S2 开始。集合变成 `{S1, S2}`，演出 coordinator 把后来的开始并入未完成的 S1。手机事件卡也演出这次加入。
 - S1 的 final 文本为空。集合变成 `{S2}`，整组还没完成，所以 A2、A3 继续暂存。
-- S2 的 final 也为空。集合变空，回答 A 重新播放。A2 先播，A3 后播；末相显示 A2 已听完、A3 播放中。LLM/TTS 工作记录保持运行。
+- S2 的 final 也为空。集合变空，`resume_output[turn 1]` 释放回答 A。A2 先播，A3 后播；末相显示 A2 已听完、A3 播放中。LLM/TTS 工作记录保持运行。
 - 没有文字变成新的用户消息。这条构造路径没有更新的已确认输入。
 
 ### 公式
@@ -105,7 +105,7 @@ $$R=(P=\varnothing)\land(E=0)$$
 | $P$ | 仍在等待成功 final 的 speech ID | 图上的等待集合 |
 | $E$ | 这个 input group 里非空 final 的数量 | 本步；两份 final 文本都为空 |
 
-policy 还要求仍是同一个暂存回答，并且没有更新的已确认输入。「更新的已确认输入」指后来含有非空 final 的一组。S2 只是更新的开始，而且本例两份 final 都为空，所以没有更新的已确认输入。
+policy 还要求 `active_reply_turn` 没有换，并且没有更新的已确认输入。`active_reply_origin_group_id` 帮助 `bind_reply` 判断回答是否早于这个语音组；恢复时不会再对它做相等检查。「更新的已确认输入」指后来含有非空 final 的一组。S2 只是更新的开始，而且本例两份 final 都为空，所以没有更新的已确认输入。
 
 ### 代入图上的数
 
@@ -118,7 +118,9 @@ policy 还要求仍是同一个暂存回答，并且没有更新的已确认输�
 
 ### 源码背景
 
-整组等待集合变空后，coordinator 对同一个回答发出 `resume_output`。这就是图上「回答 A 重新播放」对应的代码命令。
+**独立的固定测试，不在图上。** 一份 final 的 ID 如果都已经接受过，就不会产生新的接受结果。只要还有未接受的 ID，final 就必须按排序后的等待顺序，精确匹配下一个前缀。等待集合是 `{1,2,3}` 时，final `[1,2]` 留下 `{3}`；重播 `[1,2]` 会被忽略，仍留下 `{3}`；随后的 `[3]` 完成整组并恢复 turn 1。到了后来的 `{4,5}` 组，混入旧 ID 的 `[3,4]` 和不是前缀的 `[5]` 都会报错，不会接受未匹配的后缀（`tests/unit_test/pipeline/test_session_graph.py:1723-1769`）。
+
+整组等待集合变空后，coordinator 对同一个回答发出 `resume_output`。这就是图上「回答 A 重新播放」对应的代码命令。graph 把 `active_reply_turn` 和 `active_reply_origin_group_id` 交给 policy，让这份运行时回答状态与第 2 步的准入上下文分开。
 
 Dialog 是把 final transcript 变成模型对话记录的组件，只拼接非空 final 文本。本例合并文本为空，所以 `handle_automatic_final` 不调用 `queue_input`，也不创建新的用户 turn。
 
@@ -126,7 +128,7 @@ Dialog 是把 final transcript 变成模型对话记录的组件，只拼接非�
 
 下一步给 S1 非空 final「停止」。它在 S2 完成前删除暂存的回答，再由 Dialog 取消旧工作。第 5 步讲 ASR 失败。
 
-来源：`sglang_omni/pipeline/tentative_barge_in.py:39-149`；`sglang_omni/pipeline/session_graph.py:205-230,299-319`；`sglang_omni/models/streaming_cascade/dialog.py:583-644`；`docs/developer_reference/full_duplex_guide.md:303-305`。
+来源：`sglang_omni/pipeline/tentative_barge_in.py:39-149`；`sglang_omni/pipeline/session_graph.py:138-167,205-230,299-319`；`sglang_omni/models/streaming_cascade/dialog.py:583-644`；`tests/unit_test/pipeline/test_session_graph.py:1697-1777`；`docs/developer_reference/full_duplex_guide.md:303-305`。
 
 ## 第 4 步 · 非空文本在整组完成前删除回答
 
