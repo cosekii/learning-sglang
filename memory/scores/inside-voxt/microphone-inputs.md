@@ -1,5 +1,12 @@
 # 第 34 章评分卡 · Which microphone, and what if it goes away（用哪个麦克风，设备没了怎么办）
 
+## 2026-12-17 协调固定复审 `ddeaf2c70b` · Voxt-223 Steps 2／4
+
+**Steps 2／4 与 Step 1→2→3、Step 3→4→5 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Voxt-223 的 Steps 2／4 范围关闭。** Step 2 的录音／停止状态与 Step 4 两条独立 watchdog／deviceLost 记录均闭合；不扩 Steps 1／3、后续提交或全章。
+
+- 协调复跑 **30 entries、180 states、20,236 checks、24 shots、12/12 negative controls caught、failureCount:0**；最低可见字 **10.194 CSS px**，手机 controls 最大底边 **817.19 px**。固定 build **139 页**，scoped `git diff --check` 通过。
+- 上方作者段的「Voxt-223 保持开放，待协调固定复审」由本节按已审范围更新；Steps 1／3 不在关闭范围。真实儿童冷读、真实 Voxt／麦克风／蓝牙设备／拔插与辅助技术验证未运行。证据 `state/coord-1217-1010-review/fixed-review.md`。
+
 ## 2026-12-17 作者修旧（待协调固定复审）· Voxt-223
 
 **Voxt-223 修复范围：** Step 2 区分录音中与停下后的输入状态：录音时卡片写 `RECORDING`／`engine is recording`、`input open · mic light on`，停下后才写 `AFTER A STOP`／`engine stopped and prepared`、`input closed · mic light off`。Step 4 改为两段独立的构造录音：Run A 的同一段录音走 `silentEngines` 0→1→2→3（`USB · recording` → `USB · rebuild #1` → `default · rebuild #2` → `— · end`），每 1.2 秒没声音看门狗加一，收到声音归零，第三次结束任务并按有没有收到过声音给 `device_unavailable` 或 `noCallback`；Run B 是另一段已在 USB 上收到声音的录音，USB 消失后依次走 `USB gone → next in list（AirPods，没起来）→ default（没起来）→ end: deviceLost`，不混入 Run A 的没声音计数。舞台去掉原来只高亮的三张结果卡，改成有持续字段和累积链的同一记录；双语 deep／MDX／ARIA／caption／transcript 同步，手机改为 W=380、H=262（Step 2）与 H=292（Step 4）的紧凑布局。

@@ -1,5 +1,12 @@
 # 第 39 章评分卡
 
+## 2026-12-17 协调固定复审 `f9091b5780` · ML-228 Steps 1／2／4
+
+**Steps 1／2／4 与相邻接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；ML-228 的 Steps 1／2／4 范围关闭。** 构造 A–F、自然选择 B,E、覆盖选择 B,D，以及未检查行不生成 DatasetRow／replay 的机制均闭合；不扩 Steps 3／5、后续提交或全章。
+
+- 协调审计 **32 entries、108 stage states、24 deep states、failures=[]**；最低可见字 **10.80625 CSS px**，手机 controls 最大底边 **843.796875 px**。固定 build **139 页**，scoped `git diff --check` 通过。
+- 上方 ML-229 Step 3／Step 5 及 ML-228 作者 section 原样保留；作者段的「ML-228 保持开放」由本节按已审范围更新。真实儿童冷读、真实 SGLang／tokenizer／服务器／GPU 与辅助技术验证未运行。证据 `state/coord-1217-1010-review/fixed-review.md`。
+
 ## 2026-12-17 ML-229 Step 3：X/A 到 Y 的记录身份与 ShareGPT 接缝（待协调固定复审）
 
 - **范围**：只返工 Step 3 及 Step 2→3→4 接缝，不改 Step 5 的指标账、其他章或其他书。Step 4 只标明新的 ShareGPT 记录集并保留全部筛选规则与结果。章保持 `ready:false`，`transcript/README.md` 不含本章入口。

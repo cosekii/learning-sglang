@@ -1,5 +1,12 @@
 # Omni 23 · Magenta RT3: align the offline file
 
+## 2026-12-17 协调固定复审 `65617bdf6c` · Omni-74
+
+**Omni Ch.19–24 共 25 步的 reduced-motion 徽标范围 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-74 关闭。** 24 步保留 `loops／循环`，唯一摘除 Ch.23 Step 4；Step 4 只挂载七张预写结果卡，根完成标记不算领域对象变化。只评徽标机制与指定接缝，不重评原各步内容分，不扩后续提交或任何整章。
+
+- 修正后的协调审计 **104 entries、118 states、24 expected normal-badge steps、failures=[]**；固定 build **139 页**，scoped `git diff --check` 通过。本节取代上方作者段的 **128 states** 与「Omni-74 保持开放」结论，其余作者材料保留。
+- 真实儿童冷读、实时动画 pacing 与真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1217-1010-review/fixed-review.md`。
+
 ## 2026-12-17 作者 scoped 复审 · Omni-74（4/4）
 
 **general reviewer scoped GO，must-fix 0；只审徽标归属，原内容分不变，Omni-74 保持开放。** Steps 1–3 的槽位、回答和 batch 状态随相位变化，保留徽标。Step 4 只依次挂载七张预写结果卡，卡的状态恒为 `shown`，根节点完成标记不算领域对象变化，因此摘掉徽标。全批审计 **104 entries、128 states、failures=[]**，build **139 页**，六章目标硬门通过。
