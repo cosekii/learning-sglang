@@ -232,8 +232,56 @@ $$v_s=\mathbf{1}[d_s\le f]=\mathbf{1}[d_s\le0]$$
 
 **本段不展开：** 单独的下三角深度 codebook mask。第 5 步用 12 个输出 codebook 级别介绍它；这些是 code 级别，不是 12 个 transformer 层。本章没有运行 Python 测试、服务器、模型或 GPU。
 
-### 接下来 · 本草稿尚未完成
+### 接下来
 
-下一步会跟随 12 个输出 codebook 级别。每级先覆盖自己的深度 K/V 格，再读取有效前缀，随后替换输出 codes 和分数，才进入第一次实际 codec decode。本草稿尚未包含这一步。
+第 5 步跟随 12 个输出 codebook 级别。每级先覆盖自己的深度 K/V 格，再读取有效前缀，然后替换分数行和输出 code。
 
 `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/components/depthformer.py:443-455,475-535`；`sglang_omni/models/magenta_rt3/components/transformer.py:81-112,198-220`；`sglang_omni/models/magenta_rt3/architecture.py:63-64`。
+
+## 第 5 步 · 按顺序替换每个深度级
+
+> **一句话：** 12 个 code 级别各自先写深度 K/V 格，再做 attention；每级只读本帧的有效前缀，然后替换自己的分数行和输出 code。
+
+### 图上是什么
+
+- **深度级别**是 12 个 code 位置，不是 transformer 层。台上这一行代表一个深度层的缓存。每个深度层都在自己的缓存里用这套规则，并不是所有层共用这一行。
+- 橙色格属于 A，蓝色格属于 B。在深度 K/V 行，第 $\ell$ 级先写第 $\ell$ 格，再做 attention。这一级的有效行到 $\ell$ 为止是 1，后面是 0，所以 attention 只读 $0\ldots\ell$ 级。
+- 下一相写入 $L_\ell$，也就是用来选择 code 的新 `last_logits` 分数行。随后选出 $c_\ell$，写入 `output_codes[ℓ]=cℓ`。第 2 步已经设置 `forced_codes=-1`，所以这里没有提供的 code 替换采样结果。
+- 第 1 级给出一组构造数值：深度 K/V 从 `9→4`，分数行从 `[0.2,0.1]→[2.0,1.0]`，输出 code 从 `7→0`。这些赋值演示替换过程，不是模型输出。
+- 末相保留第 1 级的有效行 `[1,1,0,0,0,0,0,0,0,0,0,0]`、完整顺序「写 K/V → 读有效前缀 → 写分数 → 选 code」和全部 12 个 B code。草稿停在第 11 级后，没有画出 decode。
+
+### 公式 · 一个深度级
+
+$$\mathrm{write\_slot}_\ell=\ell,\qquad v_{\ell,s}=\mathbf{1}[s\le\ell]$$
+
+$$\mathrm{last\_logits}[\ell]=L_\ell\quad\longrightarrow\quad \mathrm{output\_codes}[\ell]=c_\ell$$
+
+| 符号 | 含义 | 图上数值 | 来源 |
+|---|---|---:|---|
+| $\ell$ | 当前输出 code 级别 | 0 到 11 | `output_codebooks=12` |
+| $s$ | 被检查的深度 K/V 格 | 0 到 11 | 同样 12 格 |
+| $v_{\ell,s}$ | 第 $\ell$ 级能否读第 $s$ 格 | $s\le\ell$ 时为 1，否则为 0 | `depth_slot_valid[level]` |
+| $c_\ell$ | B 在第 $\ell$ 级的输出 code | c0 到 c11；构造值 c1=0 | 因 `forced_codes=-1` 而采样 |
+| $L_\ell$ | 用来选择 $c_\ell$ 的 B 分数行 | L0 到 L11；构造值 L1=[2.0,1.0] | `last_logits[:, level]` |
+
+### 代入图上的数
+
+| 级别 $\ell$ | 有效格 | 写入后的实存深度 K/V | 分数行和输出 code |
+|---|---|---|---|
+| 0 | 只有 0 | 第 0 格是 B，第 1–11 格仍是 A | L0 和 c0 替换 A |
+| 1 | 0 和 1 | 构造值 9→4，第 2–11 格仍是 A | [0.2,0.1]→[2.0,1.0]，随后 code 7→0 |
+| 11 | 0 到 11 | 每格都是 B | L11 和 c11 完成替换 |
+
+第 1 级的构造赋值在同一行给出输入、操作和输出，不表示模型产生了这些数。
+
+### 公开证据与边界
+
+`depth_slot_valid` 由 `.tril()` 构造（`components/depthformer.py:239-246`）。深度循环设置 `depth_write_slots=level` 并使用这个 mask（`components/depthformer.py:540-554`）。`TransformerLayer` 先写当前 K/V，再调用 `attend`，后者遮住无效 logits（`components/transformer.py:198-220`）。随后循环给 `last_logits[:, level]` 赋值，采样或接受强制 code，再给 `output_codes[:, level]` 赋值（`components/depthformer.py:574-586`）。`architecture.py:70,72` 定义六个深度层和 12 个输出 codebook。
+
+**本段不展开：** 第一次 codec decode、第 1 帧的窗口 mask 和第二次 decode。本草稿尚未包含这些步骤。本章没有运行 Python 测试、服务器、模型或 GPU。
+
+### 接下来 · 本草稿尚未完成
+
+下一步会 decode 这 12 个新 code，并解释第一次 decode 的乘数。本草稿尚未包含这一步。
+
+`sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/components/depthformer.py:239-246,540-586`；`sglang_omni/models/magenta_rt3/components/transformer.py:198-220`；`sglang_omni/models/magenta_rt3/architecture.py:70,72`。

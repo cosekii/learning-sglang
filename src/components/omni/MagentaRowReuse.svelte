@@ -9,7 +9,7 @@
     MRT3_REUSE_RESERVED_ROWS, MRT3_REUSE_STATE_ROWS, MRT3_REUSE_ROW_INDEX,
     MRT3_REUSE_A_CALLS, MRT3_REUSE_A_MODEL_FRAMES, MRT3_REUSE_WINDOW_SLOTS,
     MRT3_REUSE_REAL_WINDOW_SLOTS, MRT3_REUSE_B_CALLS, MRT3_REUSE_MASKED_TOKEN,
-    MRT3_REUSE_FIRST_DISTANCES, MRT3_REUSE_FIRST_VALID,
+    MRT3_REUSE_FIRST_DISTANCES, MRT3_REUSE_FIRST_VALID, MRT3_REUSE_OUTPUT_CODEBOOKS,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -26,6 +26,9 @@
   }, {
     caption: 'B0 overwrites slot 0 before attention. The mask hides A1–A4 without deleting them.',
     captionZh: 'B0 先覆盖第 0 格，再做 attention。mask 遮住 A1–A4，但不删除它们。',
+  }, {
+    caption: 'Each level writes depth K/V, reads its prefix, then replaces its code and scores.',
+    captionZh: '每级先写深度 K/V 并读前缀，再替换自己的 code 和分数。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -51,7 +54,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5, 6, 5, 5], PHASE_MS = 900, REST_MS = 2200;
+  const PHASE_COUNTS = [5, 6, 5, 5, 26], PHASE_MS = 900, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -79,6 +82,14 @@
   const maskX = (i: number) => (phone ? 86 + i * 45 : 130 + i * 108);
   const maskW = $derived(phone ? 40 : 90);
   const windowValue = (i: number, p: number) => (p >= 2 && i === 0 ? 'B0' : `A${i}`);
+  const depthLevels = Array.from({ length: MRT3_REUSE_OUTPUT_CODEBOOKS }, (_, i) => i);
+  const depthX = (i: number) => (phone ? 14 + i * 24.5 : 62 + i * 50);
+  const depthW = $derived(phone ? 22 : 46);
+  const currentDepthLevel = (p: number) => Math.min(Math.max(Math.floor((p - 1) / 2), 0), MRT3_REUSE_OUTPUT_CODEBOOKS - 1);
+  const depthIsB = (i: number, p: number) => p >= 25 || (p >= 1 && i <= currentDepthLevel(p));
+  const depthCodeIsB = (i: number, p: number) => p >= 25 || (p >= 2 && (i < currentDepthLevel(p) || (i === currentDepthLevel(p) && p % 2 === 0)));
+  const depthIsValid = (i: number, p: number) => p >= 1 && i <= (p >= 25 ? 1 : currentDepthLevel(p));
+  const depthCodeBoundary = (p: number) => p >= 25 ? 11 : p >= 2 && p % 2 === 0 ? currentDepthLevel(p) : currentDepthLevel(p) - 1;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -95,7 +106,12 @@
       data-window-distances={step === 3 ? (phase >= 1 ? MRT3_REUSE_FIRST_DISTANCES.join(',') : 'waiting') : undefined}
       data-window-write={step === 3 ? (phase >= 2 ? 'B0-slot0' : 'waiting') : undefined}
       data-window-valid={step === 3 ? (phase >= 3 ? MRT3_REUSE_FIRST_VALID.join(',') : 'waiting') : undefined}
-      data-window-readable={step === 3 ? (phase >= 4 ? 'B0-only' : 'waiting') : undefined}>
+      data-window-readable={step === 3 ? (phase >= 4 ? 'B0-only' : 'waiting') : undefined}
+      data-depth-level={step === 4 ? (phase >= 25 ? 'complete' : phase >= 1 ? currentDepthLevel(phase) : 'waiting') : undefined}
+      data-depth-valid={step === 4 ? (phase >= 1 ? depthLevels.map((i) => Number(depthIsValid(i, phase))).join(',') : 'waiting') : undefined}
+      data-depth-codes={step === 4 ? (phase >= 1 && depthCodeBoundary(phase) >= 0 ? `B-through-${depthCodeBoundary(phase)}` : 'A-through-11') : undefined}
+      data-depth-order={step === 4 ? (phase >= 25 ? 'full-chain' : phase >= 1 ? (phase % 2 === 1 ? 'write-attend' : 'logits-sample-code') : 'waiting') : undefined}
+      data-depth-next={step === 4 ? (phase >= 25 ? 'draft-stop' : 'waiting') : undefined}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
       {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'FREE ROW, KEEP CELLS' : 'CLOSE FREES THE ROW, NOT ITS CELLS', phone ? '释放行，旧格还在' : '关闭释放数据行，不清掉里面的格子')}</text>
@@ -321,6 +337,80 @@
         <text x={W / 2} y={phone ? 306 : 430} text-anchor="middle" class="tag">{t(phone ? "next: 12 levels replace A's old codes + scores?" : "next: how do the 12 code levels replace A's old output codes and scores?", phone ? '下一步：12 级怎样替换 A 的旧 codes 和分数？' : '下一步：12 个 code 级别怎样替换 A 的旧输出 codes 和分数？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed 5-slot window · not run' : 'Constructed 5-slot window · write before attend · no model or GPU run', phone ? '构造 5 格窗口 · 未运行' : '构造 5 格窗口 · 先写后读 · 未运行模型或 GPU')}</text>
+      {:else if step === 4}
+      <defs>
+        <pattern id="depth-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--muted)" stroke-width="2" />
+        </pattern>
+      </defs>
+      <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? '12 LEVELS' : 'WRITE EACH DEPTH LEVEL', phone ? '12 级' : '逐级替换深度状态')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 36 : 56} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 36 : 56} class="small">{t('12 levels = 12 code positions, not transformer layers', '12 级 = 12 个 code 位置，不是 transformer 层')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 56 : 78} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 56 : 78} class="small">{t('cℓ = chosen B code · Lℓ = scores used to choose it', 'cℓ = 选出的 B code · Lℓ = 用来选它的分数')}</text>
+
+      <text x={phone ? 14 : 30} y={phone ? 70 : 104} class="tag strong">{t('depth K/V · orange=A · blue=B', '深度 K/V · 橙色=A · 蓝色=B')}</text>
+      {#each depthLevels as i (i)}
+        <g data-reuse-object={`depth-kv-${i}`} data-state={depthIsB(i, phase) ? (i === currentDepthLevel(phase) ? 'B-current' : 'B-written') : 'A-stored'}>
+          <rect x={depthX(i)} y={phone ? 76 : 112} width={depthW} height={phone ? 20 : 30} rx="3"
+            fill={depthIsB(i, phase) ? 'var(--accent-soft)' : 'var(--gen-soft)'}
+            stroke={phase >= 1 && i === currentDepthLevel(phase) ? 'var(--accent)' : depthIsB(i, phase) ? 'var(--accent)' : 'var(--gen)'}
+            stroke-width={phase >= 1 && i === currentDepthLevel(phase) ? 2.5 : 1} />
+          <text x={depthX(i) + depthW / 2} y={phone ? 91 : 133} text-anchor="middle" class="tag strong">{i}</text>
+        </g>
+      {/each}
+
+      <text x={phone ? 14 : 30} y={phone ? 106 : 156} class="tag strong">{phase >= 25
+        ? t('valid example: level 1 · hatch = 0', '有效位示例：第 1 级 · 斜线 = 0')
+        : t('valid for current level · hatch = 0', '当前级的有效位 · 斜线 = 0')}</text>
+      {#each depthLevels as i (i)}
+        <g data-reuse-object={`depth-valid-${i}`} data-state={phase >= 1 ? (depthIsValid(i, phase) ? 'valid' : 'masked') : 'waiting'}>
+          <rect x={depthX(i)} y={phone ? 112 : 164} width={depthW} height={phone ? 20 : 26} rx="3"
+            fill={phase >= 1 && !depthIsValid(i, phase) ? 'url(#depth-hatch)' : 'var(--bg)'}
+            stroke={phase >= 1 && !depthIsValid(i, phase) ? 'var(--muted)' : 'var(--line)'} />
+          <text x={depthX(i) + depthW / 2} y={phone ? 127 : 183} text-anchor="middle" class="tag strong">{phase >= 1 ? Number(depthIsValid(i, phase)) : '·'}</text>
+        </g>
+      {/each}
+
+      <text x={phone ? 14 : 30} y={phone ? 140 : 208} class="tag strong">{t('output code at each level', '每级的输出 code')}</text>
+      {#each depthLevels as i (i)}
+        <g data-reuse-object={`depth-code-${i}`} data-state={depthCodeIsB(i, phase) ? 'B-code' : 'A-code'}>
+          <rect x={depthX(i)} y={phone ? 146 : 216} width={depthW} height={phone ? 20 : 30} rx="3"
+            fill={depthCodeIsB(i, phase) ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={depthCodeIsB(i, phase) ? 'var(--accent)' : 'var(--gen)'} />
+          <text x={depthX(i) + depthW / 2} y={phone ? 161 : 237} text-anchor="middle" class="tag strong">{depthCodeIsB(i, phase) ? `c${i}` : `A${i}`}</text>
+        </g>
+      {/each}
+
+      <g data-reuse-object="depth-operation" data-state={phase >= 25 ? 'complete' : phase >= 1 ? `${currentDepthLevel(phase)}-${phase % 2 === 1 ? 'write' : 'code'}` : 'waiting'}>
+        <rect x={phone ? 14 : 30} y={phone ? 174 : 258} width={phone ? 292 : 660} height={phone ? 46 : 64} rx="6" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 24 : 44} y={phone ? 191 : 281} class="tag strong">{phase >= 25
+          ? t('all 12 codes and score rows belong to B', '12 个 code 和分数行都换成 B 的')
+          : phase >= 1 && phase % 2 === 1
+          ? t(`level ${currentDepthLevel(phase)}: write depth K/V[${currentDepthLevel(phase)}] before attention`, `第 ${currentDepthLevel(phase)} 级：先写深度 K/V[${currentDepthLevel(phase)}]，再做 attention`)
+          : phase >= 1
+          ? t(`level ${currentDepthLevel(phase)}: write last_logits[${currentDepthLevel(phase)}]=L${currentDepthLevel(phase)}`, `第 ${currentDepthLevel(phase)} 级：写入 last_logits[${currentDepthLevel(phase)}]=L${currentDepthLevel(phase)}`)
+          : t('start: A depth K/V, codes and score rows remain', '开始：A 的深度 K/V、codes 和分数行还在')}</text>
+        <text x={phone ? 24 : 44} y={phone ? 209 : 305} class="tag">{phase >= 25
+          ? t('write K/V → attend prefix → write scores → choose code', '写 K/V → 读有效前缀 → 写分数 → 选 code')
+          : phase >= 1 && phase % 2 === 1
+          ? t(`attend reads 0…${currentDepthLevel(phase)} · later levels masked`, `attention 读取 0…${currentDepthLevel(phase)} · 后面的级被遮住`)
+          : phase >= 1
+          ? t(`choose from those scores → output_codes[${currentDepthLevel(phase)}]=c${currentDepthLevel(phase)}`, `用这些分数选择 → output_codes[${currentDepthLevel(phase)}]=c${currentDepthLevel(phase)}`)
+          : t('level ℓ writes slot ℓ, then reads only levels 0…ℓ', '第 ℓ 级写第 ℓ 格，然后只读 0…ℓ 级')}</text>
+      </g>
+
+      {#if phase >= 25}
+        <g data-reuse-object="depth-account" data-state="complete">
+          <rect x={phone ? 14 : 30} y={phone ? 226 : 340} width={phone ? 292 : 660} height={phone ? 58 : 90} rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 24 : 44} y={phone ? 243 : 363} class="tag strong">{t('level 1 mask above: read 0…1 · mask 2…11', '上方第 1 级 mask：读 0…1 · 遮住 2…11')}</text>
+          <text x={phone ? 24 : 44} y={phone ? 259 : 386} class="tag">{phone
+            ? t('depth 9→4 · L [0.2,0.1]→[2.0,1.0] · code 7→0', '深度 9→4 · L [0.2,0.1]→[2.0,1.0] · code 7→0')
+            : t('constructed: depth 9→4 · scores [0.2,0.1]→[2.0,1.0] · code 7→0', '构造值：深度 9→4 · 分数 [0.2,0.1]→[2.0,1.0] · code 7→0')}</text>
+          <text x={phone ? 24 : 44} y={phone ? 275 : 409} class="tag">{t('draft pauses after level 11 · first decode not drawn', '草稿停在第 11 级后 · 第一次 decode 未画出')}</text>
+        </g>
+      {/if}
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'one cache per depth layer · same rule' : 'one representative depth cache · each depth layer applies this rule in its own cache', phone ? '每个深度层自己的缓存 · 同一规则' : '一个代表性深度缓存 · 每个深度层都在自己的缓存里用这套规则')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed 12-level trace · not run' : 'Constructed 12-level trace · write before attention · no model or GPU run', phone ? '构造 12 级过程 · 未运行' : '构造 12 级过程 · 先写后读 · 未运行模型或 GPU')}</text>
       {/if}
     </svg>
   </div>

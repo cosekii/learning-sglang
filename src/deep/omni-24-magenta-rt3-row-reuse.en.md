@@ -232,8 +232,56 @@ $$v_s=\mathbf{1}[d_s\le f]=\mathbf{1}[d_s\le0]$$
 
 **Not expanded in this deep dive:** the separate lower-triangular depth-codebook mask. Step 5 introduces it with the 12 output-codebook levels; these are code levels, not 12 transformer layers. No Python test, server, model or GPU was run.
 
-### Next · deferred in this draft
+### Next
 
-The next step will follow the 12 output-codebook levels. Each level will overwrite its depth K/V slot before reading the valid prefix, then replace its output codes and scores before the first actual codec decode. That step is not yet included in this draft.
+Step 5 follows the 12 output-codebook levels. Each level overwrites its depth K/V slot before reading the valid prefix, then replaces its score row and output code.
 
 Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/components/depthformer.py:443-455,475-535`; `sglang_omni/models/magenta_rt3/components/transformer.py:81-112,198-220`; `sglang_omni/models/magenta_rt3/architecture.py:63-64`.
+
+## Step 5 · Replace each depth level in order
+
+> **In one line:** Each of the 12 code levels writes its depth K/V slot before attention, reads only that frame's valid prefix, then replaces its score row and output code.
+
+### On the stage
+
+- The **depth levels** are 12 code positions, not transformer layers. The drawn row represents one depth layer's cache. Every depth layer applies the same rule in its own cache; the layers do not share this one row.
+- Orange cells belong to A and blue cells belong to B. On the depth K/V row, level $\ell$ writes slot $\ell$ before attention. The valid row for that level is 1 through $\ell$ and 0 afterward, so attention reads only levels $0\ldots\ell$.
+- The next phase writes $L_\ell$, the new `last_logits` score row used to choose the code. It then chooses $c_\ell$ and writes `output_codes[ℓ]=cℓ`. Step 2 set `forced_codes=-1`, so no supplied code replaces the sampler's choice here.
+- Level 1 supplies a constructed numeric account: depth K/V changes `9→4`, the score row changes `[0.2,0.1]→[2.0,1.0]`, and the output code changes `7→0`. These assignments illustrate replacement; they are not model output.
+- The final state keeps level 1's valid row `[1,1,0,0,0,0,0,0,0,0,0,0]`, the full order `write K/V → attend prefix → write scores → choose code`, and all 12 B codes. The draft stops after level 11; no decode is drawn.
+
+### Formula · one depth level
+
+$$\mathrm{write\_slot}_\ell=\ell,\qquad v_{\ell,s}=\mathbf{1}[s\le\ell]$$
+
+$$\mathrm{last\_logits}[\ell]=L_\ell\quad\longrightarrow\quad \mathrm{output\_codes}[\ell]=c_\ell$$
+
+| Symbol | Meaning | Value on stage | Source |
+|---|---|---:|---|
+| $\ell$ | Current output-code level | 0 through 11 | `output_codebooks=12` |
+| $s$ | Depth K/V slot being tested | 0 through 11 | Same 12 slots |
+| $v_{\ell,s}$ | Whether level $\ell$ may read slot $s$ | 1 for $s\le\ell$, otherwise 0 | `depth_slot_valid[level]` |
+| $c_\ell$ | B's output code at level $\ell$ | c0 through c11; constructed c1=0 | Sampler, because `forced_codes=-1` |
+| $L_\ell$ | B's score row used to choose $c_\ell$ | L0 through L11; constructed L1=[2.0,1.0] | `last_logits[:, level]` |
+
+### The numbers on the stage
+
+| Level $\ell$ | Valid slots | Physical depth K/V after its write | Score row and output code |
+|---|---|---|---|
+| 0 | 0 only | B at 0; A remains at 1–11 | L0 and c0 replace A |
+| 1 | 0 and 1 | Constructed value 9→4; A remains at 2–11 | [0.2,0.1]→[2.0,1.0], then code 7→0 |
+| 11 | 0 through 11 | B at every level | L11 and c11 complete the replacement |
+
+The constructed level-1 assignments show the input, operation and output on the same row. They do not claim that a model produced these numbers.
+
+### Public evidence and scope
+
+`depth_slot_valid` is constructed with `.tril()` (`components/depthformer.py:239-246`). The depth loop sets `depth_write_slots=level` and uses that mask (`components/depthformer.py:540-554`). `TransformerLayer` writes current K/V before calling `attend`, which masks invalid logits (`components/transformer.py:198-220`). The loop then assigns `last_logits[:, level]`, samples or accepts a forced code, and assigns `output_codes[:, level]` (`components/depthformer.py:574-586`). `architecture.py:70,72` defines six depth layers and 12 output codebooks.
+
+**Not expanded in this deep dive:** the first codec decode, frame 1's window mask, and the second decode. This draft does not include those steps. No Python test, server, model or GPU was run.
+
+### Next · deferred in this draft
+
+The next step will decode the 12 new codes and explain the first-decode multiplier. That step is not included in this draft.
+
+Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/components/depthformer.py:239-246,540-586`; `sglang_omni/models/magenta_rt3/components/transformer.py:198-220`; `sglang_omni/models/magenta_rt3/architecture.py:70,72`.
