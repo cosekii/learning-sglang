@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4377/learning-sglang",
-  "checks": 19531,
+  "checks": 20236,
   "states": 180,
   "minFont": {
     "size": 10.194,
@@ -17,6 +17,45 @@
   "negativeAllCaught": true,
   "negativeControls": [
     {
+      "label": "DOM visible Run A count text changed to 2 while data-a-silent stays 3",
+      "caught": true,
+      "issues": [
+        "a-silent visible text \"2\" != 3"
+      ]
+    },
+    {
+      "label": "DOM visible Run A input text changed to USB while data-a-input stays end",
+      "caught": true,
+      "issues": [
+        "a-input visible text \"USB\" != —"
+      ]
+    },
+    {
+      "label": "DOM visible Run B default box top changed to WRONG",
+      "caught": true,
+      "issues": [
+        "box b-2 labels [\"WRONG\",\"✗ no start\"] != [\"default\",\"✗ no start\"]"
+      ]
+    },
+    {
+      "label": "DOM hidden field [data-a-silent] display:none is omitted by EXTRACT",
+      "caught": true,
+      "issues": [
+        "a-silent field key null != 3",
+        "a-silent visible text undefined != 3"
+      ],
+      "note": "requires EXTRACT to return fields[data-a-silent] === null for the hidden node"
+    },
+    {
+      "label": "DOM hidden phone tspan field [data-a-silent] display:none is omitted by EXTRACT",
+      "caught": true,
+      "issues": [
+        "a-silent field key null != 3",
+        "a-silent visible text undefined != 3"
+      ],
+      "note": "phone field is a <tspan>; requires EXTRACT to return null"
+    },
+    {
       "label": "step2 phase0 visible contradiction: adds input closed · mic light off",
       "caught": true,
       "issues": [
@@ -31,40 +70,17 @@
       ]
     },
     {
-      "label": "step4 phase7 visible Run A count changed to 2 while data-a-silent stays 3",
-      "caught": true,
-      "issues": [
-        "a-silent visible text \"2\" != 3"
-      ]
-    },
-    {
-      "label": "step4 phase7 visible Run A input changed to USB while data-a-input stays end",
-      "caught": true,
-      "issues": [
-        "a-input visible text \"USB\" != —"
-      ]
-    },
-    {
-      "label": "step4 phase7 visible Run B default box top changed to WRONG",
-      "caught": true,
-      "issues": [
-        "box b-2 labels [\"WRONG\",\"✗ no start\"] != [\"default\",\"✗ no start\"]"
-      ]
-    },
-    {
       "label": "step4 phase7 metadata Run A count key changed to 2",
       "caught": true,
       "issues": [
-        "a-silent field key {\"key\":\"2\",\"text\":\"2\"} != 3",
-        "a-silent visible text \"2\" != 3"
+        "a-silent field key {\"key\":\"2\",\"text\":\"3\"} != 3"
       ]
     },
     {
       "label": "step4 phase7 metadata Run B device key changed to default",
       "caught": true,
       "issues": [
-        "b-device field key {\"key\":\"default\",\"text\":\"default\"} != end",
-        "b-device visible text \"default\" != —"
+        "b-device field key {\"key\":\"default\",\"text\":\"—\"} != end"
       ]
     },
     {
@@ -4276,7 +4292,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 190495
+      "bytes": 190525
     },
     {
       "name": "desktop-en-1440-direct-s2-p3.png",
@@ -4284,7 +4300,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 194709
+      "bytes": 194711
     },
     {
       "name": "desktop-en-1440-direct-s4-p0.png",
@@ -4292,7 +4308,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 185959
+      "bytes": 186034
     },
     {
       "name": "desktop-en-1440-direct-s4-p3.png",
@@ -4300,7 +4316,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 191770
+      "bytes": 191774
     },
     {
       "name": "desktop-en-1440-direct-s4-p4.png",
@@ -4308,7 +4324,7 @@
       "phase": 4,
       "phaseAfter": 4,
       "stepAfter": 3,
-      "bytes": 197399
+      "bytes": 197398
     },
     {
       "name": "desktop-en-1440-direct-s4-p7.png",
@@ -4316,7 +4332,7 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 202391
+      "bytes": 202387
     },
     {
       "name": "desktop-zh-1440-direct-s2-p0.png",
@@ -4324,7 +4340,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 192540
+      "bytes": 192525
     },
     {
       "name": "desktop-zh-1440-direct-s2-p3.png",
@@ -4332,7 +4348,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 197667
+      "bytes": 197674
     },
     {
       "name": "desktop-zh-1440-direct-s4-p0.png",
@@ -4340,7 +4356,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 196469
+      "bytes": 196476
     },
     {
       "name": "desktop-zh-1440-direct-s4-p3.png",
@@ -4356,7 +4372,7 @@
       "phase": 4,
       "phaseAfter": 4,
       "stepAfter": 3,
-      "bytes": 213359
+      "bytes": 213365
     },
     {
       "name": "desktop-zh-1440-direct-s4-p7.png",
@@ -4364,7 +4380,7 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 220732
+      "bytes": 220734
     },
     {
       "name": "phone-zh-390-direct-s2-p0.png",
@@ -4372,7 +4388,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 79219
+      "bytes": 79216
     },
     {
       "name": "phone-zh-390-direct-s2-p3.png",
@@ -4388,7 +4404,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 90127
+      "bytes": 90124
     },
     {
       "name": "phone-zh-390-direct-s4-p3.png",
@@ -4396,7 +4412,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 96167
+      "bytes": 96163
     },
     {
       "name": "phone-zh-390-direct-s4-p4.png",
@@ -4412,7 +4428,7 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 106175
+      "bytes": 106177
     },
     {
       "name": "phone-en-360-direct-s2-p0.png",
@@ -4420,7 +4436,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 77165
+      "bytes": 77169
     },
     {
       "name": "phone-en-360-direct-s2-p3.png",
@@ -4428,7 +4444,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 78938
+      "bytes": 78941
     },
     {
       "name": "phone-en-360-direct-s4-p0.png",
@@ -4436,7 +4452,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 84410
+      "bytes": 84416
     },
     {
       "name": "phone-en-360-direct-s4-p3.png",
@@ -4444,7 +4460,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 87734
+      "bytes": 87728
     },
     {
       "name": "phone-en-360-direct-s4-p4.png",
@@ -4452,7 +4468,7 @@
       "phase": 4,
       "phaseAfter": 4,
       "stepAfter": 3,
-      "bytes": 89649
+      "bytes": 89643
     },
     {
       "name": "phone-en-360-direct-s4-p7.png",
@@ -4465,7 +4481,7 @@
   ],
   "summary": {
     "base": "http://127.0.0.1:4377/learning-sglang",
-    "checks": 19531,
+    "checks": 20236,
     "states": 180,
     "minFont": {
       "size": 10.194,
@@ -4482,6 +4498,45 @@
     "negativeAllCaught": true,
     "negativeControls": [
       {
+        "label": "DOM visible Run A count text changed to 2 while data-a-silent stays 3",
+        "caught": true,
+        "issues": [
+          "a-silent visible text \"2\" != 3"
+        ]
+      },
+      {
+        "label": "DOM visible Run A input text changed to USB while data-a-input stays end",
+        "caught": true,
+        "issues": [
+          "a-input visible text \"USB\" != —"
+        ]
+      },
+      {
+        "label": "DOM visible Run B default box top changed to WRONG",
+        "caught": true,
+        "issues": [
+          "box b-2 labels [\"WRONG\",\"✗ no start\"] != [\"default\",\"✗ no start\"]"
+        ]
+      },
+      {
+        "label": "DOM hidden field [data-a-silent] display:none is omitted by EXTRACT",
+        "caught": true,
+        "issues": [
+          "a-silent field key null != 3",
+          "a-silent visible text undefined != 3"
+        ],
+        "note": "requires EXTRACT to return fields[data-a-silent] === null for the hidden node"
+      },
+      {
+        "label": "DOM hidden phone tspan field [data-a-silent] display:none is omitted by EXTRACT",
+        "caught": true,
+        "issues": [
+          "a-silent field key null != 3",
+          "a-silent visible text undefined != 3"
+        ],
+        "note": "phone field is a <tspan>; requires EXTRACT to return null"
+      },
+      {
         "label": "step2 phase0 visible contradiction: adds input closed · mic light off",
         "caught": true,
         "issues": [
@@ -4496,40 +4551,17 @@
         ]
       },
       {
-        "label": "step4 phase7 visible Run A count changed to 2 while data-a-silent stays 3",
-        "caught": true,
-        "issues": [
-          "a-silent visible text \"2\" != 3"
-        ]
-      },
-      {
-        "label": "step4 phase7 visible Run A input changed to USB while data-a-input stays end",
-        "caught": true,
-        "issues": [
-          "a-input visible text \"USB\" != —"
-        ]
-      },
-      {
-        "label": "step4 phase7 visible Run B default box top changed to WRONG",
-        "caught": true,
-        "issues": [
-          "box b-2 labels [\"WRONG\",\"✗ no start\"] != [\"default\",\"✗ no start\"]"
-        ]
-      },
-      {
         "label": "step4 phase7 metadata Run A count key changed to 2",
         "caught": true,
         "issues": [
-          "a-silent field key {\"key\":\"2\",\"text\":\"2\"} != 3",
-          "a-silent visible text \"2\" != 3"
+          "a-silent field key {\"key\":\"2\",\"text\":\"3\"} != 3"
         ]
       },
       {
         "label": "step4 phase7 metadata Run B device key changed to default",
         "caught": true,
         "issues": [
-          "b-device field key {\"key\":\"default\",\"text\":\"default\"} != end",
-          "b-device visible text \"default\" != —"
+          "b-device field key {\"key\":\"default\",\"text\":\"—\"} != end"
         ]
       },
       {

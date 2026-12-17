@@ -45,7 +45,7 @@ const EXTRACT = `(() => {
   const fields = {};
   for (const key of ['data-a-silent', 'data-a-input', 'data-a-outcome', 'data-b-device', 'data-b-try', 'data-b-result']) {
     const el = svg.querySelector('[' + key + ']');
-    fields[key] = el ? { key: el.getAttribute(key), text: el.textContent.trim().replace(/\\s+/g, ' ') } : null;
+    fields[key] = el && shown(el) ? { key: el.getAttribute(key), text: el.textContent.trim().replace(/\\s+/g, ' ') } : null;
   }
   const r = (el) => { const b = el.getBoundingClientRect(); return { top: +b.top.toFixed(2), bottom: +b.bottom.toFixed(2), left: +b.left.toFixed(2), right: +b.right.toFixed(2), width: +b.width.toFixed(2), height: +b.height.toFixed(2) }; };
   const cap = document.querySelector('.caption');
@@ -422,6 +422,72 @@ try {
     }
     await page.close();
   }
+  // DOM-driven visible-text and hidden-field negative controls (run through real DOM and EXTRACT).
+  const prepareFrozenPage = async ({ step, lang, width, height, mobile, targetPhase }) => {
+    const page = await browser.tab({ width, height, mobile });
+    await page.preload(`(() => { const orig = window.setTimeout; window.setTimeout = function(fn, ms, ...args) { return orig.call(window, () => { if (window.__freezeTimers) return; fn(...args); }, ms); }; })();`);
+    const u = `${base}/voxt/ch/microphone-inputs/?step=${step}`;
+    await page.goto(u);
+    await page.evaluate(`localStorage.setItem('lang','${lang}')`);
+    await page.goto(u);
+    const stepIndex = step - 1;
+    const start = Date.now();
+    let meta = null;
+    while (Date.now() - start < 25000) {
+      meta = await page.evaluate(`(() => { const f = document.querySelector('figure.viz'); return f ? { step: +f.dataset.animationStep, phase: +f.dataset.animationPhase } : null; })()`);
+      if (meta && meta.step === stepIndex && meta.phase === targetPhase) break;
+      await sleep(30);
+    }
+    if (!meta || meta.step !== stepIndex || meta.phase !== targetPhase) throw new Error(`control page did not reach step ${step} phase ${targetPhase}: ${JSON.stringify(meta)}`);
+    await page.evaluate(`window.__freezeTimers = true`);
+    return page;
+  };
+  const runDomControl = async (page, rec, label, mutate, undo, opts = {}) => {
+    await page.evaluate(mutate);
+    const data = await page.evaluate(EXTRACT);
+    const issues = verify(rec, data);
+    await page.evaluate(undo);
+    const caught = issues.length > 0 && (!opts.require || opts.require(data));
+    report.negativeControls.push({ label, caught, issues: issues.slice(0, 3), ...(opts.note ? { note: opts.note } : {}) });
+    if (!caught) report.failures.push({ ...rec, phase: data.phase, issue: `negative control not caught: ${label}` });
+    return { data, issues };
+  };
+
+  const ctrlDesktop = await prepareFrozenPage({ step: 4, lang: 'en', width: 1440, height: 900, mobile: false, targetPhase: 7 });
+  const rec4en = { step: 4, lang: 'en', view: 'desktop', width: 1440 };
+  const baseIssues = verify(rec4en, await ctrlDesktop.evaluate(EXTRACT));
+  if (baseIssues.length) report.failures.push({ ...rec4en, phase: 7, issue: `DOM control baseline invalid: ${baseIssues[0]}` });
+
+  await runDomControl(ctrlDesktop, rec4en,
+    'DOM visible Run A count text changed to 2 while data-a-silent stays 3',
+    `(() => { const el = document.querySelector('[data-a-silent]'); window.__negOld = el.textContent; el.textContent = '2'; })()`,
+    `(() => { const el = document.querySelector('[data-a-silent]'); if (el.getAttribute('data-a-silent') !== '3') throw new Error('metadata changed'); el.textContent = window.__negOld; })()`);
+  await runDomControl(ctrlDesktop, rec4en,
+    'DOM visible Run A input text changed to USB while data-a-input stays end',
+    `(() => { const el = document.querySelector('[data-a-input]'); window.__negOld = el.textContent; el.textContent = 'USB'; })()`,
+    `(() => { const el = document.querySelector('[data-a-input]'); if (el.getAttribute('data-a-input') !== 'end') throw new Error('metadata changed'); el.textContent = window.__negOld; })()`);
+  await runDomControl(ctrlDesktop, rec4en,
+    'DOM visible Run B default box top changed to WRONG',
+    `(() => { const svg = document.querySelector('.viz svg'); const box = svg.querySelector('[data-box="b-2"]').getBBox(); const el = [...svg.querySelectorAll('text')].find((t) => { const b = t.getBBox(); const cx = b.x + b.width / 2, cy = b.y + b.height / 2; return t.textContent.trim() === 'default' && cx > box.x && cx < box.x + box.width && cy > box.y && cy < box.y + box.height; }); if (!el) throw new Error('default box text not found'); window.__negOld = el.textContent; el.textContent = 'WRONG'; })()`,
+    `(() => { const svg = document.querySelector('.viz svg'); const box = svg.querySelector('[data-box="b-2"]').getBBox(); const el = [...svg.querySelectorAll('text')].find((t) => { const b = t.getBBox(); const cx = b.x + b.width / 2, cy = b.y + b.height / 2; return t.textContent.trim() === 'WRONG' && cx > box.x && cx < box.x + box.width && cy > box.y && cy < box.y + box.height; }); if (!el) throw new Error('WRONG box text not found for undo'); el.textContent = window.__negOld; })()`);
+  await runDomControl(ctrlDesktop, rec4en,
+    'DOM hidden field [data-a-silent] display:none is omitted by EXTRACT',
+    `(() => { const el = document.querySelector('[data-a-silent]'); window.__negOldDisplay = el.style.display; el.style.display = 'none'; })()`,
+    `(() => { const el = document.querySelector('[data-a-silent]'); el.style.display = window.__negOldDisplay; })()`,
+    { require: (d) => d.fields['data-a-silent'] === null, note: 'requires EXTRACT to return fields[data-a-silent] === null for the hidden node' });
+  await ctrlDesktop.close();
+
+  const ctrlPhone = await prepareFrozenPage({ step: 4, lang: 'zh', width: 390, height: 844, mobile: true, targetPhase: 7 });
+  const rec4zhPhone = { step: 4, lang: 'zh', view: 'phone', width: 390 };
+  const phoneBaseIssues = verify(rec4zhPhone, await ctrlPhone.evaluate(EXTRACT));
+  if (phoneBaseIssues.length) report.failures.push({ ...rec4zhPhone, phase: 7, issue: `DOM phone control baseline invalid: ${phoneBaseIssues[0]}` });
+  await runDomControl(ctrlPhone, rec4zhPhone,
+    'DOM hidden phone tspan field [data-a-silent] display:none is omitted by EXTRACT',
+    `(() => { const el = document.querySelector('[data-a-silent]'); window.__negOldDisplay = el.style.display; el.style.display = 'none'; })()`,
+    `(() => { const el = document.querySelector('[data-a-silent]'); el.style.display = window.__negOldDisplay; })()`,
+    { require: (d) => d.fields['data-a-silent'] === null, note: 'phone field is a <tspan>; requires EXTRACT to return null' });
+  await ctrlPhone.close();
+
 } finally {
   await browser.close();
 }
@@ -444,34 +510,14 @@ if (!snapshots.s2p0 || !snapshots.s4p7) {
       patch: (d) => { d.attrs['data-mic-light'] = 'off'; },
     },
     {
-      label: 'step4 phase7 visible Run A count changed to 2 while data-a-silent stays 3',
-      rec: rec4, base: snapshots.s4p7,
-      patch: (d) => { d.fields['data-a-silent'].text = '2'; },
-    },
-    {
-      label: 'step4 phase7 visible Run A input changed to USB while data-a-input stays end',
-      rec: rec4, base: snapshots.s4p7,
-      patch: (d) => { d.fields['data-a-input'].text = 'USB'; },
-    },
-    {
-      label: 'step4 phase7 visible Run B default box top changed to WRONG',
-      rec: rec4, base: snapshots.s4p7,
-      patch: (d) => {
-        const box = d.rects.find((r) => r.box === 'b-2');
-        const el = d.texts.find((t) => t.t === 'default' && t.x + t.w / 2 > box.x && t.x + t.w / 2 < box.x + box.w && t.y + t.h / 2 > box.y && t.y + t.h / 2 < box.y + box.h);
-        if (!el) throw new Error('could not find b-2 default text');
-        el.t = 'WRONG';
-      },
-    },
-    {
       label: 'step4 phase7 metadata Run A count key changed to 2',
       rec: rec4, base: snapshots.s4p7,
-      patch: (d) => { d.fields['data-a-silent'] = { key: '2', text: '2' }; },
+      patch: (d) => { d.fields['data-a-silent'].key = '2'; },
     },
     {
       label: 'step4 phase7 metadata Run B device key changed to default',
       rec: rec4, base: snapshots.s4p7,
-      patch: (d) => { d.fields['data-b-device'] = { key: 'default', text: 'default' }; },
+      patch: (d) => { d.fields['data-b-device'].key = 'default'; },
     },
     {
       label: 'step4 phase7 missing B box b-3',
