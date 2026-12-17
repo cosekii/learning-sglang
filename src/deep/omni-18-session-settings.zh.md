@@ -107,7 +107,7 @@ runtime 等 adapter 接受后才保存候选配置。session bridge 只发送图
 - 已存 session 起初是 `cascade-demo`、temperature 0.8 和 `Answer in Chinese.`，也就是第 2 步接受后的状态。model 是这个 session 使用的语言模型。
 - patch 是一组请求修改。u1、u2、u3 是对同一个 OPEN session 的三次独立更新，不是同一次请求的三种结果。
 - u1 同时请求 `other-model` 和 temperature 0.9。冻结指 session 进入 OPEN 后固定，所以 `cascade-demo ≠ other-model` 产生 `invalid_state · session field is frozen`。
-- u2 请求 temperature 0.9 和 `max_new_tokens=128`。schema 认识这个字段，但这个构造 profile 的 sampling 清单只有 `temperature` 和 `max_new_tokens_per_unit`，没有 `max_new_tokens`。不支持就是指字段不在这份清单里。
+- u2 请求 temperature 0.9 和 `max_new_tokens=128`。协议里有这个字段，但这个构造 profile 的 sampling 清单只有 `temperature` 和 `max_new_tokens_per_unit`，没有 `max_new_tokens`。不支持就是指字段不在这份清单里。
 - u2 报 `not_applicable`，参数是 `session.sglang.sampling`，台上同时指出不支持的字段。名字相近的 `max_new_tokens` 和 `max_new_tokens_per_unit` 是两个不同字段。
 - u1、u2 都没有 `session.updated`。其中看似合法的 temperature 也不会保存，两次拒绝后的已存 temperature 都仍是 0.8。
 - u3 先作为未确认的请求出现。下一相才保存 0.9 并发出 `session.updated`。末相保留两次拒绝后的 0.8 和 u3 接受后的 0.9。
@@ -146,7 +146,7 @@ $$C_3=\operatorname{merge}(C_0,\{T=0.9\})\Rightarrow\operatorname{accept}(C_3)$$
 
 ### 源码背景 · 未画出
 
-`max_new_tokens` 是 schema 认识的字段，所以 u2 先通过 schema 校验，再由 negotiation 按不支持字段拒绝。negotiation 抛出 `ProtocolError(code="not_applicable", message="unsupported sampling parameters: max_new_tokens", param="session.sglang.sampling")`。两次被拒绝的更新都不会调用 adapter，也不会执行 runtime 保存。到传输边界时，u2 成为非 fatal 的 `invalid_request_error`，不是 `server_error`；这条路径没有调用下游服务器。
+协议里有 `max_new_tokens` 这个合法字段，所以 u2 先通过字段校验，再由 negotiation 按不支持字段拒绝。negotiation 抛出 `ProtocolError(code="not_applicable", message="unsupported sampling parameters: max_new_tokens", param="session.sglang.sampling")`。两次被拒绝的更新都不会调用 adapter，也不会执行 runtime 保存。到传输边界时，u2 成为非 fatal 的 `invalid_request_error`，不是 `server_error`；这条路径没有调用下游服务器。
 
 对 u1，negotiation 先合并 patch，再比较固定字段。runtime 只有在 adapter 接受后才保存任何候选。热更新支持和 sampling 参数清单取决于发布的 profile，本例不表示所有部署都接受相同字段。
 

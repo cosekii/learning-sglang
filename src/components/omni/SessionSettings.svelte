@@ -291,7 +291,7 @@
         <text x="48" y="250" class="code">{SETTINGS_UPDATED_INSTRUCTIONS}</text>
         <g opacity={phase >= 3 ? 1 : 0}>
           <text data-rejection-history={`before=${SETTINGS_UPDATED_TEMPERATURE},frozen=${SETTINGS_UPDATED_TEMPERATURE},unsupported=${SETTINGS_UPDATED_TEMPERATURE},retry=${SETTINGS_RETRY_TEMPERATURE}`} x="48" y="283" class="tag">before {SETTINGS_UPDATED_TEMPERATURE} → u1 rejected {SETTINGS_UPDATED_TEMPERATURE}</text>
-          <text data-no-update={phase < 6} x="48" y="307" class="tag">{phase >= 6 ? `u2 rejected ${SETTINGS_UPDATED_TEMPERATURE} → u3 accepted ${SETTINGS_RETRY_TEMPERATURE}` : phase >= 5 ? `→ u2 rejected ${SETTINGS_UPDATED_TEMPERATURE} → retry ?` : '→ retry ?'}</text>
+          <text data-no-update={phase < 6} x="48" y="307" class="tag">{phase >= 6 ? `u2 rejected ${SETTINGS_UPDATED_TEMPERATURE} → u3 accepted ${SETTINGS_RETRY_TEMPERATURE}` : phase >= 4 ? `→ u2 rejected ${SETTINGS_UPDATED_TEMPERATURE} → retry ?` : '→ retry ?'}</text>
         </g>
 
         <rect x="390" y="108" width="300" height="126" rx="10" fill={phase >= 2 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 2 ? 3 : 1} />
@@ -308,11 +308,11 @@
           <rect x="390" y="246" width="300" height="126" rx="10" fill={phase >= 4 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 3 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} />
           <rect x="396" y="262" width="6" height="6" rx="1" fill="var(--gen)" />
           <text x="408" y="270" class="small strong">PATCH 2 · EVENT u2</text>
-          <text x="408" y="294" class="code">T: {SETTINGS_RETRY_TEMPERATURE} · max_new_tokens: 128</text>
+          <text x="408" y="294" class="code">T: {SETTINGS_RETRY_TEMPERATURE} · max_new_tokens: {SETTINGS_UPDATED_MAX_TOKENS}</text>
           <g opacity={phase >= 4 ? 1 : 0}>
             <text data-unsupported-error={phase >= 4 ? 'not_applicable' : 'pending'} x="408" y="318" class="small strong">ERROR · not_applicable</text>
             <text x="408" y="340" class="tag">param: session.sglang.sampling</text>
-            <text x="408" y="362" class="tag">schema-known · not in profile list</text>
+            <text x="408" y="362" class="tag">{t('protocol knows field · not in profile list', '协议含此字段 · 不在 profile 清单')}</text>
           </g>
         </g>
 
@@ -331,7 +331,7 @@
         <rect x="18" y="90" width="264" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text data-saved-temperature={phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE} x="28" y="104" class="code">{t('saved', '已存')} · {SETTINGS_MODEL} · T={phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE}</text>
         <text x="28" y="120" class="tag">{SETTINGS_UPDATED_INSTRUCTIONS}</text>
-        <text data-rejection-history={`before=${SETTINGS_UPDATED_TEMPERATURE},frozen=${SETTINGS_UPDATED_TEMPERATURE},unsupported=${SETTINGS_UPDATED_TEMPERATURE},retry=${SETTINGS_RETRY_TEMPERATURE}`} data-no-update={phase < 6} data-frozen-recap={phase >= 7} x="28" y="136" class="tag" opacity={phase >= 3 ? 1 : 0}>{phase >= 6 ? t(`u1,u2 kept ${SETTINGS_UPDATED_TEMPERATURE} · u3 saved ${SETTINGS_RETRY_TEMPERATURE}`, `u1、u2 保持 ${SETTINGS_UPDATED_TEMPERATURE} · u3 保存 ${SETTINGS_RETRY_TEMPERATURE}`) : phase >= 5 ? t(`u1,u2 kept ${SETTINGS_UPDATED_TEMPERATURE} · retry ?`, `u1、u2 保持 ${SETTINGS_UPDATED_TEMPERATURE} · 重试 ?`) : t(`u1 kept ${SETTINGS_UPDATED_TEMPERATURE} · retry ?`, `u1 保持 ${SETTINGS_UPDATED_TEMPERATURE} · 重试 ?`)}</text>
+        <text data-rejection-history={`before=${SETTINGS_UPDATED_TEMPERATURE},frozen=${SETTINGS_UPDATED_TEMPERATURE},unsupported=${SETTINGS_UPDATED_TEMPERATURE},retry=${SETTINGS_RETRY_TEMPERATURE}`} data-no-update={phase < 6} data-frozen-recap={phase >= 7} x="28" y="136" class="tag" opacity={phase >= 3 ? 1 : 0}>{phase >= 6 ? t(`u1,u2 kept ${SETTINGS_UPDATED_TEMPERATURE} · u3 saved ${SETTINGS_RETRY_TEMPERATURE}`, `u1、u2 保持 ${SETTINGS_UPDATED_TEMPERATURE} · u3 保存 ${SETTINGS_RETRY_TEMPERATURE}`) : phase >= 4 ? t(`u1,u2 kept ${SETTINGS_UPDATED_TEMPERATURE} · retry ?`, `u1、u2 保持 ${SETTINGS_UPDATED_TEMPERATURE} · 重试 ?`) : t(`u1 kept ${SETTINGS_UPDATED_TEMPERATURE} · retry ?`, `u1 保持 ${SETTINGS_UPDATED_TEMPERATURE} · 重试 ?`)}</text>
         <rect x="18" y="146" width="264" height="36" rx="7" fill={phase >= 2 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 2 ? 3 : 1} />
         <rect x="21" y="153" width="5" height="5" rx="1" fill="var(--gen)" />
         <text x="28" y="160" class="small strong">u1 · {SETTINGS_OTHER_MODEL} + T={SETTINGS_RETRY_TEMPERATURE}</text>
@@ -339,10 +339,10 @@
         <g opacity={phase >= 3 ? 1 : 0} style="transition:opacity 300ms">
           <rect x="18" y="186" width="264" height="48" rx="7" fill={phase >= 4 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 3 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} />
           <rect x="21" y="191" width="5" height="5" rx="1" fill="var(--gen)" />
-          <text x="28" y="198" class="code">u2 · max_new_tokens=128 + T={SETTINGS_RETRY_TEMPERATURE}</text>
+          <text x="28" y="198" class="code">u2 · max_new_tokens={SETTINGS_UPDATED_MAX_TOKENS} + T={SETTINGS_RETRY_TEMPERATURE}</text>
           <g opacity={phase >= 4 ? 1 : 0}>
             <text data-unsupported-error={phase >= 4 ? 'not_applicable' : 'pending'} x="28" y="214" class="tag">not_applicable · session.sglang.sampling</text>
-            <text x="28" y="230" class="tag">schema-known · not in profile list</text>
+            <text x="28" y="230" class="tag">{t('protocol knows field · not in profile list', '协议含此字段 · 不在 profile 清单')}</text>
           </g>
         </g>
         <g opacity={phase >= 5 ? 1 : 0} style="transition:opacity 300ms">

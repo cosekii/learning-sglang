@@ -1,9 +1,25 @@
+## lane k1 · 2026-12-17 · Omni-194 Step 3 跟进：白话、同相记录与共享常量
+
+- **起点与范围**：HEAD＝`5835c2b82e`，工作树干净。独立复审确认上一轮真实有效，并留下三处小问题。本轮只改 Ch.18 Step 3 的字段白话、phase 4 的 u2 历史记录和共享数字来源，同步双语 deep／MDX、生成 transcript、评分卡和本报告。队列复核没有发现其他有真实落点且未覆盖的 P0／P1，也没有下一章步骤；Ch.24 已收束全书，因此不另开新章、不处理 P2，Omni-194 未定位部分继续等坐标迁移。
+- **白话替代术语**：两个视口的 `schema-known` 都改为 `protocol knows field · not in profile list`，中文为「协议含此字段 · 不在 profile 清单」。双语 deep 和 MDX 同步说明协议里有 `max_new_tokens`，但构造 profile 的 sampling 清单不支持它。
+- **同相记录**：桌面 phase 4 现在同时出现 `ERROR · not_applicable` 和 `→ u2 rejected 0.8 → retry ?`，不再等 phase 5。中文手机同相显示 `not_applicable · session.sglang.sampling` 和 `u1、u2 保持 0.8 · 重试 ?`。DOM 探针保存两种语言的 phase 4 实际文本。
+- **共享数字**：桌面 `max_new_tokens: {SETTINGS_UPDATED_MAX_TOKENS}` 与手机 `max_new_tokens={SETTINGS_UPDATED_MAX_TOKENS}` 均从常量派生；探针确认两个视口仍显示 128，且没有 `schema-known`。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `c660a32ca00f1f48a507a08d96f75f6b9a55199952300f0cee33ed8297093035`、4 steps、0 flags；readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；全章英文及 Step 3 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前恢复 `ready:false`，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/omni194-followup/s3-en-phase4.png` 和 `.bot/out/omni194-followup/s3-zh-390.png`。当前模型不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 session／GPU、辅助技术和全站回归未运行。检查使用本树既有 **4971** dev server，轮末关闭。
+- **修复与剩余**：三处独立复审跟进项均已覆盖，分数保持 **12/12、24/24、0＋0 洞**。Omni-194 保持开放，新增／关闭协调 finding **0／0**；unknown field／generation／policy update error／Ch.24 坐标仍待迁移。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-194 Step 3 三处跟进，字段说明改成白话，u2 拒绝与历史记录同相，128 改从共享常量派生。
+评分保持 12/12、24/24、0＋0 洞；finding 保持开放，未另开新章或处理 P2。
+build 139 页、transcript 双跑同 SHA、readability、deep-check、zh-check、英中目标 mobile 全过。
+截图 `.bot/out/omni194-followup/s3-en-phase4.png`；PNG 目检和真实儿童冷读未跑，真实 session／GPU 也未运行。
+本地页 `http://localhost:4971/learning-sglang/omni/ch/18-session-settings/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-194 可定位范围：Ch.18 Step 3 的完整 patch 准入
 
 - **起点与范围**：HEAD＝`cce359134d`，工作树干净。Omni-191／192 已完成作者材料。只读核对确认 Omni-193 的 profile discovery 在当前 Ch.24 没有落点，Omni-194 的原 Ch.24 坐标也错配；其余旧 P1 已关闭或已有待审材料。按真实机制位置，本轮只修 **Omni-194 在 Ch.18 Step 3 的剩余 PATCH 准入范围**及 Step 2→3→4 接缝，不改 Ch.24，不虚构 generation／policy update error，不处理 Omni-195～197。类型为「修旧」，未处理 P2。
-- **三次独立更新**：u1 同时请求 `other-model` 和 temperature 0.9，因冻结 model 报 `invalid_state`；u2 请求 temperature 0.9 和 `max_new_tokens=128`，该字段 schema 认识但不在构造 profile 的 sampling 清单，报 `not_applicable`、`session.sglang.sampling`。清单只有 `temperature` 与 `max_new_tokens_per_unit`。两次拒绝都保留已存 0.8，其中的 temperature 0.9 也不保存；u3 只改 temperature，才发出 `session.updated` 并保存 0.9。
+- **三次独立更新**：u1 同时请求 `other-model` 和 temperature 0.9，因冻结 model 报 `invalid_state`；u2 请求 temperature 0.9 和 `max_new_tokens=128`，协议里有该字段，但它不在构造 profile 的 sampling 清单，报 `not_applicable`、`session.sglang.sampling`。清单只有 `temperature` 与 `max_new_tokens_per_unit`。两次拒绝都保留已存 0.8，其中的 temperature 0.9 也不保存；u3 只改 temperature，才发出 `session.updated` 并保存 0.9。
 - **执行边界**：pinned `negotiation.py:180-216` 给出 u2 的 `unsupported sampling parameters` 拒绝；`runtime.py:250-317` 与 `session_bridge.py:369-381` 证明拒绝时不调用 adapter、不保存候选。u2 在传输边界是非 fatal 的 `invalid_request_error`，不是下游 `server_error`。双语 deep 和 MDX 已同步这些出处。
-- **相位与呈现**：u1、u2、u3 依次出现，拒绝不会提前显示，末相和 reduced-motion 都保留两次拒绝与一次接受。每张请求卡保留橙色请求标记，拒绝色块只在有拒绝对象时出现。手机改成 280-unit 紧凑构图，仍保留三个事件、已存值、schema-known、错误码和参数。
+- **相位与呈现**：u1、u2、u3 依次出现，拒绝不会提前显示，末相和 reduced-motion 都保留两次拒绝与一次接受。每张请求卡保留橙色请求标记，拒绝色块只在有拒绝对象时出现。手机改成 280-unit 紧凑构图，仍保留三个事件、已存值、协议字段说明、错误码和参数。
 - **独立 reviewer**：初审 **NO-GO（12/12、21/24，1 内容洞、3 最终显示洞）**，指出 schema-known 未上台、桌面文字出卡、手机 controls 越出首屏和颜色图例无对象。修正后，同一 reviewer 终审 **scoped GO**：Step 3 与相邻接缝 **12/12、24/24、0＋0 洞**，must-fix 0。真实儿童冷读未运行。
 - **定向复核**：reviewer 运行 **32 entries、144 Step 3 states、16 deep states**，覆盖英中 × 1440／360／390／430 × direct／previous × normal／reduced-motion。正常入口覆盖 phases 0–7；无文字重叠、SVG 出界、卡片越界、缺色对象或 controls 越出首屏。最大手机 controls 底边 **827.5 < 844 px**。双语 drawer 的 body／document overflow、公式和表格边界均通过。
 - **硬门**：build **139 页**；transcript 连跑同 SHA-256 `8349f1987caa7a45362510cf1f8b2be564e982ecb5ce3d4aabcfa741add631be`、4 steps、0 flags；全章 readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；全章英文及 Step 3 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`，transcript 索引不含本章。

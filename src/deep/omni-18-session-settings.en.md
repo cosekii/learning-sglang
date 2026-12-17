@@ -107,7 +107,7 @@ Sources: `docs/developer_reference/full_duplex_guide.md:1519,1744-1753`; `sglang
 - The saved session starts at model `cascade-demo`, temperature 0.8 and `Answer in Chinese.` This is the accepted state after Step 2. A model is the language model this session uses.
 - A patch is one requested set of setting changes. Events u1, u2 and u3 are three separate updates to the same OPEN session, not three outcomes of one request.
 - u1 requests `other-model` and temperature 0.9 together. `frozen` means fixed after OPEN, so `cascade-demo ≠ other-model` produces `invalid_state · session field is frozen`.
-- u2 requests temperature 0.9 and `max_new_tokens=128`. The field is schema-known, but this constructed profile's sampling list contains `temperature` and `max_new_tokens_per_unit`, not `max_new_tokens`. `unsupported` means that the field is absent from that list.
+- u2 requests temperature 0.9 and `max_new_tokens=128`. The protocol includes this field, but this constructed profile's sampling list contains `temperature` and `max_new_tokens_per_unit`, not `max_new_tokens`. `unsupported` means that the field is absent from that list.
 - u2 fails with `not_applicable`, parameter `session.sglang.sampling`, and the visible unsupported-field explanation. The similarly named `max_new_tokens` and `max_new_tokens_per_unit` are different fields.
 - Neither u1 nor u2 emits `session.updated`. Their valid-looking temperature parts stay unsaved, and the saved temperature remains 0.8 after each rejection.
 - u3 first appears as a request without an acknowledgment. The next phase saves 0.9 and emits `session.updated`. The final history keeps both rejections at 0.8 and u3's acceptance at 0.9.
@@ -146,7 +146,7 @@ The 0.8→0.9 change happens only in u3. No intermediate saved state contains `o
 
 ### Source background · not drawn
 
-`max_new_tokens` is schema-known, so u2 passes schema validation before negotiation rejects it as unsupported. Negotiation raises `ProtocolError(code="not_applicable", message="unsupported sampling parameters: max_new_tokens", param="session.sglang.sampling")`. The adapter and runtime save do not run for either rejected update. At the wire boundary, u2 becomes a nonfatal `invalid_request_error`, not a `server_error`; no downstream server is called.
+The protocol includes `max_new_tokens` as a valid field, so u2 passes field validation before negotiation rejects it as unsupported. Negotiation raises `ProtocolError(code="not_applicable", message="unsupported sampling parameters: max_new_tokens", param="session.sglang.sampling")`. The adapter and runtime save do not run for either rejected update. At the wire boundary, u2 becomes a nonfatal `invalid_request_error`, not a `server_error`; no downstream server is called.
 
 For u1, negotiation merges the patch before comparing fixed fields. The runtime stores any candidate only after the adapter accepts it. Hot support and the sampling-parameter list depend on the published profile; this example does not claim that every deployment accepts the same fields.
 
