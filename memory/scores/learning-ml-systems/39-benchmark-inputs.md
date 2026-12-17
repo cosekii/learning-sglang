@@ -1,5 +1,12 @@
 # 第 39 章评分卡
 
+## 2026-12-17 协调固定复审 `a9af35009a` · ML-229 Steps 3／5
+
+**Steps 3／5 与 Step 2→3→4→5→6 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；ML-229 关闭。** `88` 的指标 numerator、被计入的 output、覆盖后 `410` 的身份及分母／wall time 不变的原因已经连成同一笔账；不扩其他步、后续提交或全章。
+
+- 协调审计 **40 entries、76 stage states、16 deep states、failures=[]**；最低可见字 **10.76008064516129 CSS px**，手机 controls 最大底边 **842.796875 px**。固定 build **139 页**，目标 readability／deep／zh／英中三宽 mobile 与 scoped `git diff --check` 通过，代表实图已目检。
+- 上方 ML-230 及后续作者 section 原样保留，只算未审材料。独立只读子代理因 API key 未授权未运行；真实儿童冷读、真实 SGLang／tokenizer／服务器／GPU 与辅助技术验证未运行。证据 `state/coord-1217-1240-review/fixed-review.md`。
+
 ## 2026-12-17 协调固定复审 `f9091b5780` · ML-228 Steps 1／2／4
 
 **Steps 1／2／4 与相邻接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；ML-228 的 Steps 1／2／4 范围关闭。** 构造 A–F、自然选择 B,E、覆盖选择 B,D，以及未检查行不生成 DatasetRow／replay 的机制均闭合；不扩 Steps 3／5、后续提交或全章。

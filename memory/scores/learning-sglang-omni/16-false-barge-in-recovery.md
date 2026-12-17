@@ -1,5 +1,13 @@
 # 第 16 章评分卡 · Recover a false barge-in
 
+## 2026-12-17 协调固定复审 `836a3bea4d` · Omni-183 Steps 2／3
+
+**Steps 2／3 与 Step 1→2→3→4 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-183 关闭。** 本范围只确认 recovery 身份、替换后的 recognizer／stream 归属及取消清理因果链，不扩其他步、后续提交或全章。
+
+- Step 2 把 recovery 后的新回答与原有 pending turn 绑定讲清：替换 recognizer 不等于另起一个无主的回答；Step 3 接着展示新 stream 的归属、旧工作的取消及完成条件，读者能沿同一请求身份走完恢复路径。
+- 固定 build **139 页**；transcript 双跑同 SHA-256 `63489eb945e35da634592cc00c0350120e9d89dae031584747f9b271ee4aee09`，目标 readability／deep／zh／英中三宽 mobile 通过。协调审计覆盖英中桌面、中文手机 direct／previous、reduced-motion 与双语抽屉；代表实图已目检。k1 当前审计的 10 个失败逐条核对为旧文案或旧探针断言，未形成内容洞。
+- 独立只读子代理因 API key 未授权未运行；真实儿童冷读、实时动画 pacing、真实 SGLang Omni／模型／GPU／session 与辅助技术验证未运行。证据 `state/coord-1217-1240-review/fixed-review.md`。
+
 ## 2026-12-17 作者 scoped 复审 · Omni-184 Step 5 与 Step 4→5 接缝
 
 **general reviewer 终审 scoped GO，must-fix 0；finding 留给协调固定复审。** Step 5 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、显示洞 **0**。R1 小学生复述：第二段语音识别失败后，程序先关掉识别器，再关掉整个对话；两段暂存声音没有播出，旧回答也没有被标成完成。
