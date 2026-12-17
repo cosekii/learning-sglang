@@ -97,7 +97,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [400, 650, 500, 560, 700, 560, 690, 360, 720, 284][step] : [340, 500, 390, 500, 500, 450, 480, 480, 450, 450][step]);
+  const H = $derived(phone ? [256, 650, 500, 560, 700, 560, 690, 360, 720, 284][step] : [340, 500, 390, 500, 500, 450, 480, 480, 450, 450][step]);
   const terminalPanels = $derived([
     { key: 'done', title: t('NORMAL END', '正常结束'), method: 'put_done(A)', signal: 'StreamSignal(is_done=true)', result: 'get(A) → None', at: 1, color: 'var(--accent)', soft: 'var(--accent-soft)' },
     { key: 'error', title: t('FAILURE', '失败'), method: 'put_error(A, E)', signal: 'StreamSignal(error=E)', result: 'get(A) raises E', at: 2, color: 'var(--gen)', soft: 'var(--gen-soft)' },
@@ -202,8 +202,8 @@
       {/if}
 
       {#if phone}
-        <text data-map="rules" x="150" y="205" text-anchor="middle" class="tag strong">{t('WAITING MAP · 1 one-shot', '等待地图 · 1 one-shot')}</text>
-        <text x="150" y="229" text-anchor="middle" class="tag strong">{t('2 buffered stream (Steps 2–3) · 3 decode feedback', '2 buffered stream（第 2–3 步）· 3 decode feedback')}</text>
+        <text data-map="rules" x="150" y="184" text-anchor="middle" class="tag strong">{t('WAITING MAP · 1 one-shot', '等待地图 · 1 one-shot')}</text>
+        <text x="150" y="206" text-anchor="middle" class="tag strong">{t('2 buffered stream (Steps 2–3) · 3 decode feedback', '2 buffered stream（第 2–3 步）· 3 decode feedback')}</text>
       {:else}
         <text data-map="rules" x="360" y="292" text-anchor="middle" class="tag strong">{t('WAITING MAP · 1 one-shot · 2 buffered stream (Steps 2–3) · 3 decode feedback', '等待地图 · 1 one-shot · 2 buffered stream（第 2–3 步）· 3 decode feedback')}</text>
       {/if}

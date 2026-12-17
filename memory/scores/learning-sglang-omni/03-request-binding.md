@@ -56,3 +56,13 @@
 - Steps 1／3／4 只渐亮预先写好的绑定或清理快照，不再显示 `loops／循环`；其余正常动画步保留，九步在 reduced-motion 下都隐藏徽标。底层演示未改。
 - general reviewer 给本组 **scoped GO**。本组审计 **170 entries**，本章占 **18 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
 - 这是徽标归属修复，不把上述静态步重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。
+
+## 2026-12-17 · Omni-167 Step 9 手机首屏（lane k1）
+
+**Step 9 与 Step 8→9→Ch.4 Step 1 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 这是作者范围记录，finding 保持开放，等协调固定复审，不扩其他步或全章。
+
+- R1：session 先清掉排队工作，按 owner 3、2、1 倒序关闭，再打开 S#8；旧 S#7 票号不能继续追加。
+- 手机图高由 1000 缩到 304 units，三个 owner 改为两行紧凑卡，关闭记录、当前路线、容量和票号合进一张中性状态卡。桌面机制与七相不变。图例只在对应对象存在时出现；当前 S#8 路线用蓝色，旧 S#7 和拒绝结果只在末相用橙色。
+- general reviewer 初审指出图例无对应对象和整卡橙色混淆，修复后终审 **scoped GO：12/12、24/24、0＋0 洞**。真实儿童冷读未运行。
+- 本章审计 **26 entries、74 stage states、2 reduced states、8 deep states、`failures=[]`**；合并 Ch.4 后共 **52 entries、116 stage states、4 reduced states、16 deep states**，两个负控均检出。最低手机字 **10.7604 CSS px**，手机 controls 最大底边 **812.859375 < 844**。证据 `.bot/out/omni167-final/report.json`。
+- build **139 页**；本章 transcript 连跑同 SHA-256 `1329316ddabcee888614f37c16a0a40d7a6b1c32ef14d9c7f0b373e2300ae103`；Step 9 readability、deep-check、zh-check、英中目标 mobile 全过。当前模型与 reviewer 不能读取 PNG，未目检；真实 SGLang-Omni、模型、GPU、辅助技术和全站回归未运行。

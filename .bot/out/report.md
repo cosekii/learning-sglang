@@ -1,3 +1,24 @@
+## lane k1 · 2026-12-17 · Omni-167：Ch.3 Step 9 与 Ch.4 Step 1 的手机首屏
+
+- **起点与范围**：HEAD＝`7faf44903b`，工作树干净。Omni-185／191／192／194 已有待审材料，Omni-186～190／193 仍是目标错配，Omni-195～197 等坐标迁移；本书没有下一章或新步可接。按上一轮候选处理最老未修 P2 **Omni-167**，只改 Ch.3 Step 9 和 Ch.4 Step 1 的手机布局、图例颜色、评分卡和本报告；不改 caption、双语 deep、其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **基线与 Step 9**：`.bot/out/omni167-before/report.json` 复现两章手机 controls 越过首屏。Step 9 图高由 1000 缩到 **304 units**，三个 owner 改为两行紧凑卡，关闭计数、输出／输入、当前路线、容量和票号合进一张中性状态卡。七相仍按 owner 3→2→1 关闭，S#8 接替后旧 S#7 才被拒。Step 9 首次推送遇新提交，rebase 后为 `fb45739351`。
+- **Step 9 颜色跟进**：general reviewer 初审给 **NO-GO**，指出无对象图例和整卡橙色混淆。图例改为只在对应对象存在时出现，当前 S#8 路线用蓝色，旧 S#7 及拒绝只在末相用橙色，共享状态卡保持中性。同一 reviewer 终审 **scoped GO：12/12、24/24、0＋0 洞**。pstack-reviewer 因配置模型不存在未运行。
+- **Step 1 与接缝**：手机图高由 400 缩到 **256 units**，等待地图上移，保留 0/2→1/2→2/2、image 先到和 `thinker → scheduler`，不把交接说成 prefill。Ch.3 的 `S#8 · A → thinker:0` 原样进入 Ch.4；Step 1→2 仍回答分段结果怎样等待。general reviewer 终审 **scoped GO：12/12、24/24、0＋0 洞**。真实儿童冷读未运行。
+- **最终定向审计**：`.bot/out/omni167-final/report.json` 为 **52 entries、116 stage states、4 reduced states、16 deep states、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct／previous、normal／reduced-motion 和双语三宽抽屉。Step 9 每例保存 7 相，Step 1 保存 3 相；两个负控均检出。最低手机字 **10.7604 CSS px**，合并手机 controls 最大底边 **812.859375 < 844**。
+- **硬门**：最终 build **139 页**。Ch.3 transcript 连跑同 SHA-256 `1329316ddabcee888614f37c16a0a40d7a6b1c32ef14d9c7f0b373e2300ae103`，Ch.4 为 `0eb49d074ea257bfadb6178fa11e8ac9c7a7b54aae98a8ab9e5cf8097acdf836`；目标 readability、deep-check、zh-check、英文章级与目标中文三宽 mobile 均通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni167-final/omni3-s9-zh-390-direct-p6.png` 和 `.bot/out/omni167-final/omni4-s1-zh-390-direct-p2.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 SGLang-Omni／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4325** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。Omni-167 作者范围完成，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一 P2 候选为 Omni-170。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.3 Step 9 | session 先清掉排队工作，按 owner 3、2、1 倒序关闭，再打开 S#8；旧 S#7 票号不能继续追加。 | 12 | 24 | 0 | 0 |
+| Ch.4 Step 1 | thinker 等两份完整输入到齐，才把 S#8 的请求 A 交给 scheduler；这不等于开始 prefill。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-167 作者返工，Ch.3 Step 9 与 Ch.4 Step 1 的手机图、caption 和 controls 均进入首屏。
+两位 reviewer 终审均 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+最终 build 139 页、两章 transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 全过；合并审计 52 entries／116 states 零失败。
+截图 `.bot/out/omni167-final/omni3-s9-zh-390-direct-p6.png`；PNG 目检和真实儿童冷读未跑，真实模型／GPU 也未运行。
+本地页 `http://localhost:4325/learning-sglang/omni/ch/04-readiness-contracts/?step=1`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-17 · ML-240（Ch.20）：9 个优势分进入 actor loss、梯度和权重更新
 
 - **起点与范围**：Ch.19 提交因 origin 新增提交而 rebase，最终以 `245b1a79c6` 推到 origin。当前工作树只含 Ch.20 修改。本提交只改 Step 8 及 Ch.19→20 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。

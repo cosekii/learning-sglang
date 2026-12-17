@@ -70,3 +70,13 @@
 - 十步的正常机制动画和 `loops／循环` 徽标保留；reduced-motion 直接到末相时隐藏不再循环的徽标。教程文字和 transcript 未变。
 - general reviewer 给第 1–6 章 **scoped GO**。本组审计 **170 entries**，本章占 **20 entries**，`failures=[]`；build、transcript、readability、deep-check、zh-check 和英文 mobile 全过。
 - 原评分不变。PNG 目检、真实儿童冷读和全站回归未运行；Omni-74 全书范围保持开放。
+
+## 2026-12-17 · Omni-167 Step 1 手机首屏（lane k1）
+
+**Step 1 与 Ch.3 Step 9→Step 1→Step 2 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 这是作者范围记录，finding 保持开放，等协调固定复审，不扩其他步或全章。
+
+- R1：thinker 等 image_encoder 和 preprocessing 各交来一份完整结果，才把 S#8 的请求 A 交给 scheduler；交给 scheduler 不等于开始 prefill。
+- 手机图高由 400 缩到 256 units，等待地图上移，保留 0/2、1/2、2/2 三相、image 先到、完整输入、scheduler 去向和下一步分段输入问题。桌面与其他步未改。
+- general reviewer 独立核对跨章入口、Step 1→2 接缝、reduced-motion 和手机几何，终审 **scoped GO：12/12、24/24、0＋0 洞**。真实儿童冷读未运行。
+- 本章审计 **26 entries、42 stage states、2 reduced states、8 deep states、`failures=[]`**；合并 Ch.3 后共 **52 entries、116 stage states、4 reduced states、16 deep states**，两个负控均检出。最低手机字 **10.7604 CSS px**，本章手机 controls 最大底边 **792.40625 < 844**。证据 `.bot/out/omni167-final/report.json`。
+- build **139 页**；本章 transcript 连跑同 SHA-256 `0eb49d074ea257bfadb6178fa11e8ac9c7a7b54aae98a8ab9e5cf8097acdf836`；Step 1 readability、deep-check、zh-check、英中目标 mobile 全过。当前模型与 reviewer 不能读取 PNG，未目检；真实 SGLang-Omni、模型、GPU、辅助技术和全站回归未运行。
