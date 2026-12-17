@@ -133,7 +133,7 @@ B 有两帧音乐和一个 flush。`generate_batch` 在调用 `open_row` 前，�
 - encoder 运行，第一次 encode 的输出 codes 是 `0`。encode first 标记从 `1→0`。它和 decode first 标记是两个独立标记。
 - 主机 received 仍为 0，所以生成过滤条件 `received > 0` 为假。图上关上两道门：**MODEL SKIPPED** 和 **DECODE SKIPPED**。decode first 标记保持 1。
 - `B.raw[0] = 0` 来自 engine 初始化好的输出，不来自 codec decode。A4 的旧 codes 仍然保留，没有任何东西把它们 decode 成 B 的回答。
-- 调用结束后，主机 `received` 从 `0→1`，模型 `frame_index` 保持 `0→0`。手机和桌面卡片都保留这两个计数和 decode first 标记。收尾追问下一次调用时 B0 能使用哪个 K/V 格。
+- 调用结束后，主机 `received` 从 `0→1`，模型 `frame_index` 保持 `0→0`。手机和桌面卡片都保留这两个计数和 decode first 标记。codec 的 encode 输出比音频输入晚一帧，所以下一次调用把 B0 的 codes 交给模型。收尾追问这些 codes 能写入哪个 K/V 格。
 
 ### 公式 · 图上可见的 primer 条件
 
@@ -171,8 +171,69 @@ $$R_1=1,\qquad F_1=0,\qquad I_{encode}:1\rightarrow0,\qquad I_{decode}=1$$
 
 **本段不展开：** 下一次调用的窗口和深度 attention mask。第 4 步推导窗口 mask，第 5 步跟随深度级别和第一次实际 decode。本章没有运行 Python 测试、服务器、模型或 GPU。
 
-### 接下来 · 本草稿尚未完成
+### 接下来
 
-下一步会在 `frame_index=0` 运行 B 的第一个模型帧，先把 B0 写入 K/V 窗口第 0 格，再推导为什么 A1–A4 仍然实存却不可读。本草稿尚未包含这一步。
+第 4 步在 `frame_index=0` 运行 B 的第一个模型帧。encode 延迟一帧后提供 B0 的 codes，先把 B0 写入 K/V 窗口第 0 格，再推导为什么 A1–A4 仍然实存却不可读。
 
 `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/engine.py:159-232`；`sglang_omni/models/magenta_rt3/components/spectrostream.py:368-425`；`sglang_omni/models/magenta_rt3/components/frame_graph.py:79-100`。
+
+## 第 4 步 · 先写第 0 格，再遮住旧格
+
+> **一句话：** 模型第 0 帧先把 B0 写入 K/V 窗口第 0 格，再做 attention；距离规则只让第 0 格有效，所以 A1–A4 仍实存却不可读。
+
+### 图上是什么
+
+- **B0 格**装着从 B 的第一帧音乐算出的 K/V。模型从 `frame_index=0` 开始，所以写入格是 `0 mod 5 = 0`。
+- **mask** 在 `valid=0` 时禁止读取；实存和可读是两行。橙色格来自 A，蓝色格来自 B，斜线表示 `valid=0`。
+- 距离行计算 `distance=(0−slot) mod 5`，得到 `[0,4,3,2,1]`。第 1 格演示回绕：`0−1` 回绕成 4。
+- 随后 B0 在 attention **之前**覆盖实存第 0 格的 A0。实存变成 `[B0,A1,A2,A3,A4]`。A0 被覆盖，A1–A4 没有清零。
+- 有效行变成 `[1,0,0,0,0]`，因为只有 `distance ≤ frame_index` 时 `valid=1`，而 `frame_index=0`。可读行因此是 `[B0,—,—,—,—]`。A1–A4 仍物理保留并带斜线，本次 attention 不能读取。
+- 末相保留距离 `[0,4,3,2,1]`、实存 `[B0,A1,A2,A3,A4]`、有效位 `[1,0,0,0,0]` 和可读行 `[B0,—,—,—,—]`。B0 在 attention 前写入；距离和有效行由 `frame_index` 决定，不是由这次写入产生。收尾追问 12 个 code 级别怎样替换 A 的旧输出 codes 和分数。
+
+### 公式 · 五格窗口的第 0 帧
+
+$$w=f\bmod W=0\bmod5=0$$
+
+$$d_s=(f-s)\bmod W=(0-s)\bmod5$$
+
+$$v_s=\mathbf{1}[d_s\le f]=\mathbf{1}[d_s\le0]$$
+
+| 格 $s$ | $d_s$ | $v_s$ | 写入后的实存 | 可读 |
+|---|---:|---:|---|---|
+| 0 | 0 | 1 | B0 | B0 |
+| 1 | 4 | 0 | A1 | — |
+| 2 | 3 | 0 | A2 | — |
+| 3 | 2 | 0 | A3 | — |
+| 4 | 1 | 0 | A4 | — |
+
+| 符号 | 含义 | 图上数值 | 来源 |
+|---|---|---:|---|
+| $f$ | 当前模型帧号 | 0 | `reset_streams()` |
+| $W$ | 构造窗口大小 | 5 | $4\ past+1\ current$ |
+| $w$ | 当前 K/V 写入格 | 0 | $f\bmod W$ |
+| $d_s$ | 第 $s$ 格的模距离 | 0、4、3、2、1 | $(f-s)\bmod W$ |
+| $v_s$ | attention 是否能读第 $s$ 格 | 1、0、0、0、0 | $d_s\le f$ |
+
+### 代入图上的数
+
+| 操作 | 代入 | 结果 |
+|---|---|---|
+| 写入格 | $0\bmod5$ | 0 |
+| 距离 | $(0-[0,1,2,3,4])\bmod5$ | [0,4,3,2,1] |
+| 有效位 | $d_s\le0$ | [1,0,0,0,0] |
+| 实存 | B0 替换 A0 | [B0,A1,A2,A3,A4] |
+| 可读 | 只保留 $v_s=1$ | [B0,—,—,—,—] |
+
+### 公开证据与边界
+
+`depthformer.py` 从 `frame_index` 推导 `write_slots`、`slot_distances` 和 `key_valid`；有效规则是 `slot_distances <= frame_index`（`components/depthformer.py:443-455`）。`TransformerLayer` 先把当前 K/V 写入环，再调用 `attend`；后者把无效格的 logits 改成 `-inf`（`components/transformer.py:81-112,198-220`）。
+
+**源码背景 · 没有画成一个共享缓存：** 这套格子规则用于 encoder self-attention、temporal self-attention 和 temporal cross-attention 的 K/V 窗口。台上画一个代表环来解释共同算术，不是说所有层或 attention 类型共用一个张量（`components/depthformer.py:475-535`；`architecture.py:63-64`）。
+
+**本段不展开：** 单独的下三角深度 codebook mask。第 5 步用 12 个输出 codebook 级别介绍它；这些是 code 级别，不是 12 个 transformer 层。本章没有运行 Python 测试、服务器、模型或 GPU。
+
+### 接下来 · 本草稿尚未完成
+
+下一步会跟随 12 个输出 codebook 级别。每级先覆盖自己的深度 K/V 格，再读取有效前缀，随后替换输出 codes 和分数，才进入第一次实际 codec decode。本草稿尚未包含这一步。
+
+`sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/components/depthformer.py:443-455,475-535`；`sglang_omni/models/magenta_rt3/components/transformer.py:81-112,198-220`；`sglang_omni/models/magenta_rt3/architecture.py:63-64`。

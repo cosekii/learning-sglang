@@ -7,9 +7,12 @@ Scoped author reviews on 2026-12-16. Each score covers the named step and its ad
 | 1 | The computer marks row 4 free for B, but five boxes of A’s old numbers are still stored. | 12 | 24 | 0 | 0 | none after review | 2026-12-16 |
 | 2 | B takes A’s old row; the engine replaces A’s inputs with B’s, but A’s old K/V and codes stay in memory. | 12 | 24 | 0 | 0 | none after review | 2026-12-16 |
 | 3 | B’s first input warms up the sound reader. The engine counts it, but no music is decoded and the model stays at frame 0. | 12 | 24 | 0 | 0 | draft-only GO; Step 4 deferred | 2026-12-16 |
+| 4 | B puts its new music numbers in slot 0; the old A numbers stay in their cells, but attention can read only B0. | 12 | 24 | 0 | 0 | draft-only GO; Step 5 deferred | 2026-12-16 |
 
 Step 1 evidence: `.bot/out/omni24-s1-audit-v3/report-s1.json` — 10 stage entries, 42 states, 8 deep entries, M=1/S=F=X=0, failures=[]; independent general reviewer scoped GO.
 
 Step 2 evidence: `.bot/out/omni24-s2-audit-v3/report-s2.json` — 13 stage entries, 68 states, 8 deep entries, M=1/S=F=X=0, failures=[]; independent general reviewer scoped GO.
 
 Step 3 evidence: `.bot/out/omni24-s3-audit-v2/report-s3.json` — 13 stage entries, 57 states, 8 deep entries, M=1/S=F=X=0, failures=[]; independent general reviewer draft-scoped GO with `ready:false` restored before commit.
+
+Step 4 evidence: `.bot/out/omni24-s4-audit-v2/report-s4.json` — 13 stage entries, 57 states, 8 deep entries, M=1/S=F=X=0, failures=[]; Step 3 regression also failures=[]; independent general reviewer scoped GO.

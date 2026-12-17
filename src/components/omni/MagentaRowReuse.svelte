@@ -9,6 +9,7 @@
     MRT3_REUSE_RESERVED_ROWS, MRT3_REUSE_STATE_ROWS, MRT3_REUSE_ROW_INDEX,
     MRT3_REUSE_A_CALLS, MRT3_REUSE_A_MODEL_FRAMES, MRT3_REUSE_WINDOW_SLOTS,
     MRT3_REUSE_REAL_WINDOW_SLOTS, MRT3_REUSE_B_CALLS, MRT3_REUSE_MASKED_TOKEN,
+    MRT3_REUSE_FIRST_DISTANCES, MRT3_REUSE_FIRST_VALID,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -22,6 +23,9 @@
   }, {
     caption: 'B\'s first call primes the encoder. Received becomes 1; model frame stays 0.',
     captionZh: 'B 的第一次调用只准备 encoder。received 变成 1，模型帧号仍为 0。',
+  }, {
+    caption: 'B0 overwrites slot 0 before attention. The mask hides A1–A4 without deleting them.',
+    captionZh: 'B0 先覆盖第 0 格，再做 attention。mask 遮住 A1–A4，但不删除它们。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -47,7 +51,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5, 6, 5], PHASE_MS = 900, REST_MS = 2200;
+  const PHASE_COUNTS = [5, 6, 5, 5], PHASE_MS = 900, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -72,6 +76,9 @@
   const slotX = (i: number) => (phone ? 18 + i * 58 : 80 + i * 112);
   const slotW = $derived(phone ? 50 : 96);
   const hostState = $derived(phase === 0 ? 'held' : phase === 1 ? 'closing' : 'removed');
+  const maskX = (i: number) => (phone ? 86 + i * 45 : 130 + i * 108);
+  const maskW = $derived(phone ? 40 : 90);
+  const windowValue = (i: number, p: number) => (p >= 2 && i === 0 ? 'B0' : `A${i}`);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -84,7 +91,11 @@
       data-retained-state={step === 1 ? (phase >= 5 ? 'confirmed' : 'stored') : undefined} data-b-output={step === 1 ? 'allocated' : undefined}
       data-primer-encode={step === 2 ? (phase >= 1 ? 'ran' : 'waiting') : undefined} data-primer-gates={step === 2 ? (phase >= 2 ? 'skipped' : 'waiting') : undefined}
       data-primer-output={step === 2 ? (phase >= 3 ? 'zero' : 'waiting') : undefined} data-primer-counters={step === 2 ? (phase >= 4 ? 'received1-frame0' : 'waiting') : undefined}
-      data-encode-first={step === 2 ? (phase >= 1 ? 0 : 1) : undefined} data-decode-first={step === 2 ? 1 : undefined}>
+      data-encode-first={step === 2 ? (phase >= 1 ? 0 : 1) : undefined} data-decode-first={step === 2 ? 1 : undefined}
+      data-window-distances={step === 3 ? (phase >= 1 ? MRT3_REUSE_FIRST_DISTANCES.join(',') : 'waiting') : undefined}
+      data-window-write={step === 3 ? (phase >= 2 ? 'B0-slot0' : 'waiting') : undefined}
+      data-window-valid={step === 3 ? (phase >= 3 ? MRT3_REUSE_FIRST_VALID.join(',') : 'waiting') : undefined}
+      data-window-readable={step === 3 ? (phase >= 4 ? 'B0-only' : 'waiting') : undefined}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
       {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'FREE ROW, KEEP CELLS' : 'CLOSE FREES THE ROW, NOT ITS CELLS', phone ? '释放行，旧格还在' : '关闭释放数据行，不清掉里面的格子')}</text>
@@ -231,7 +242,7 @@
           <g data-reuse-object="primer-counters" data-state="received1-frame0">
             <rect x="30" y="350" width="660" height="70" rx="6" fill="var(--bg)" stroke="var(--line)" />
             <text x="44" y="376" class="small strong">AFTER CALL · host received 0→1 · model frame_index 0→0</text>
-            <text x="44" y="400" class="tag">next call: which K/V slot can B0 use?</text>
+            <text x="44" y="400" class="tag">{t("next: encode's one-frame lag returns B0 codes · which K/V slot?", '下一步：encode 延迟一帧后返回 B0 的 codes · 写入哪个 K/V 格？')}</text>
           </g>
         {/if}
       {:else}
@@ -262,11 +273,54 @@
             <rect x="14" y="234" width="292" height="56" rx="6" fill="var(--bg)" stroke="var(--line)" />
             <text x="24" y="253" class="tag strong">received 0→1 · frame_index 0→0</text>
             <text x="24" y="271" class="tag">decode first 1 · model still has A K/V</text>
-            <text x="24" y="286" class="tag">next: which slot can B0 use?</text>
+            <text x="24" y="286" class="tag">{t('next: B0 codes after encode lag · which slot?', '下一步：encode 延迟一帧返回 B0 codes · 写哪格？')}</text>
           </g>
         {/if}
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed primer trace · not run' : 'Constructed primer trace from engine.step · no model or GPU run', phone ? '构造 primer 过程 · 未运行' : '按 engine.step 构造 primer 过程 · 未运行模型或 GPU')}</text>
+      {:else if step === 3}
+      <defs>
+        <pattern id="mask-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--muted)" stroke-width="2" />
+        </pattern>
+      </defs>
+      <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'WRITE, THEN MASK' : 'WRITE FIRST, THEN MASK', phone ? '先写入，再遮住' : '先覆盖当前格，再用 mask 挡住旧格')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 36 : 56} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 36 : 56} class="small">{t(phone ? 'B0 cell = K/V from B0 music' : 'B0 cell = K/V computed from B\'s first music input', phone ? 'B0 格 = B0 音乐的 K/V' : 'B0 格 = 从 B 的第一帧音乐算出的 K/V')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 56 : 78} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 56 : 78} class="small">{t(phone ? 'mask: valid=0 blocks reading' : 'mask = valid=0 blocks a read · stored ≠ readable', phone ? 'mask：valid=0 不可读' : 'mask = valid=0 禁止读取 · 实存不等于可读')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 78 : 102} class="tag strong">{t(phone ? 'frame_index=0 · write=0 mod 5=0' : 'frame_index=0 · write slot = 0 mod 5 = 0 · distance=(0−slot) mod 5 · 0−1 wraps to 4', phone ? 'frame_index=0 · 写入=0 mod 5=0' : 'frame_index=0 · 写入格 = 0 mod 5 = 0 · distance=(0−slot) mod 5 · 0−1 回绕为 4')}</text>
+      {#if phone}<text x="14" y="96" class="tag strong">{t('distance=(0−slot) mod 5 · 0−1 wraps to 4', 'distance=(0−slot) mod 5 · 0−1 回绕为 4')}</text>{/if}
+      <rect x={phone ? 14 : 30} y={phone ? 102 : 114} width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 30 : 46} y={phone ? 112 : 126} class="tag">{t('orange=A · blue=B · hatch=valid 0', '橙色=A · 蓝色=B · 斜线=valid 0')}</text>
+      {#each slots as i (i)}
+        <text x={maskX(i) + maskW / 2} y={phone ? 124 : 148} text-anchor="middle" class="tag strong">{i}</text>
+        <g data-reuse-object={`distance-${i}`} data-state={phase >= 1 ? 'shown' : 'waiting'}>
+          <rect x={maskX(i)} y={phone ? 132 : 158} width={maskW} height={phone ? 28 : 32} rx="4" fill="var(--bg)" stroke="var(--line)" />
+          <text x={maskX(i) + maskW / 2} y={phone ? 151 : 180} text-anchor="middle" class="tag">{phase >= 1 ? MRT3_REUSE_FIRST_DISTANCES[i] : '·'}</text>
+        </g>
+        <g data-reuse-object={`physical-${i}`} data-state={phase >= 2 && i === 0 ? 'overwritten' : 'stored'}>
+          <rect x={maskX(i)} y={phone ? 170 : 206} width={maskW} height={phone ? 34 : 44} rx="4" fill={phase >= 2 && i === 0 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase >= 2 && i === 0 ? 'var(--accent)' : 'var(--gen)'} stroke-width={phase === 2 && i === 0 ? 2.5 : 1} />
+          <text x={maskX(i) + maskW / 2} y={phone ? 192 : 234} text-anchor="middle" class="tag strong">{windowValue(i, phase)}</text>
+        </g>
+        <g data-reuse-object={`valid-${i}`} data-state={phase >= 3 ? (MRT3_REUSE_FIRST_VALID[i] ? 'valid' : 'masked') : 'waiting'}>
+          <rect x={maskX(i)} y={phone ? 214 : 266} width={maskW} height={phone ? 28 : 34} rx="4" fill={phase >= 4 && !MRT3_REUSE_FIRST_VALID[i] ? 'url(#mask-hatch)' : 'var(--bg)'} stroke={phase >= 3 && !MRT3_REUSE_FIRST_VALID[i] ? 'var(--muted)' : 'var(--line)'} stroke-dasharray={phase >= 3 && !MRT3_REUSE_FIRST_VALID[i] ? '3 2' : undefined} />
+          <text x={maskX(i) + maskW / 2} y={phone ? 233 : 289} text-anchor="middle" class="tag strong">{phase >= 3 ? MRT3_REUSE_FIRST_VALID[i] : '·'}</text>
+        </g>
+        <g data-reuse-object={`readable-${i}`} data-state={phase >= 4 ? (i === 0 ? 'read' : 'hidden') : 'waiting'}>
+          <rect x={maskX(i)} y={phone ? 252 : 326} width={maskW} height={phone ? 24 : 40} rx="4" fill={phase >= 4 && i === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 && i === 0 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={maskX(i) + maskW / 2} y={phone ? 272 : 352} text-anchor="middle" class="tag strong">{phase >= 4 ? (i === 0 ? 'B0' : '—') : '?'}</text>
+        </g>
+      {/each}
+      <text x={phone ? 8 : 30} y={phone ? 151 : 180} class="tag strong">{t('distance', '距离')}</text>
+      <text x={phone ? 8 : 30} y={phone ? 192 : 234} class="tag strong">{t('physical', '实存')}</text>
+      <text x={phone ? 8 : 30} y={phone ? 233 : 289} class="tag strong">{t('valid', '有效')}</text>
+      <text x={phone ? 8 : 30} y={phone ? 272 : 352} class="tag strong">{t('readable', '可读')}</text>
+      {#if phase >= 4}
+        <text x={W / 2} y={phone ? 288 : 404} text-anchor="middle" class="small strong">{t(phone ? 'read B0 only · A1–A4 stay stored' : 'attention reads B0 only · A1–A4 remain stored but masked', phone ? '只读 B0 · A1–A4 仍实存' : 'attention 只读 B0 · A1–A4 仍实存但被遮住')}</text>
+        <text x={W / 2} y={phone ? 306 : 430} text-anchor="middle" class="tag">{t(phone ? "next: 12 levels replace A's old codes + scores?" : "next: how do the 12 code levels replace A's old output codes and scores?", phone ? '下一步：12 级怎样替换 A 的旧 codes 和分数？' : '下一步：12 个 code 级别怎样替换 A 的旧输出 codes 和分数？')}</text>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed 5-slot window · not run' : 'Constructed 5-slot window · write before attend · no model or GPU run', phone ? '构造 5 格窗口 · 未运行' : '构造 5 格窗口 · 先写后读 · 未运行模型或 GPU')}</text>
       {/if}
     </svg>
   </div>

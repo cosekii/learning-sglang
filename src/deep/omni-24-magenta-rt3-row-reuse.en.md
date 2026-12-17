@@ -133,7 +133,7 @@ Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/
 - The encoder runs and its first encode output codes are `0`. The encode first flag changes `1→0`. This flag is separate from the decode first flag.
 - The host's received count is still 0, so the generating filter `received > 0` is false. The stage closes both gates: **MODEL SKIPPED** and **DECODE SKIPPED**. The decode first flag stays 1.
 - `B.raw[0] = 0` comes from the engine's initialized output, not from codec decode. A4's old codes stay stored, and nothing decodes them into B's response.
-- After the call, host `received` changes `0→1`, while model `frame_index` stays `0→0`. The phone and desktop cards preserve both counters and the decode first flag. The closing question asks which K/V slot B0 can use on the next call.
+- After the call, host `received` changes `0→1`, while model `frame_index` stays `0→0`. The phone and desktop cards preserve both counters and the decode first flag. The codec's encode output lags its audio input by one frame, so the next call supplies B0's codes to the model. The closing question asks which K/V slot those codes can write.
 
 ### Formula · the visible primer gates
 
@@ -171,8 +171,69 @@ $$R_1=1,\qquad F_1=0,\qquad I_{encode}:1\rightarrow0,\qquad I_{decode}=1$$
 
 **Not expanded in this deep dive:** the next call's window and depth attention masks. Step 4 derives the window mask; Step 5 follows the depth levels and the first actual decode. No Python test, server, model or GPU was run.
 
-### Next · deferred in this draft
+### Next
 
-The next step will run B's first model frame at `frame_index=0`. It will write B0 into K/V window slot 0 before attention, then derive why A1–A4 remain stored but unreadable. That step is not yet included in this draft.
+Step 4 runs B's first model frame at `frame_index=0`. The one-frame encode lag supplies B0's codes, which write K/V window slot 0 before attention. The step derives why A1–A4 remain stored but unreadable.
 
 Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/engine.py:159-232`; `sglang_omni/models/magenta_rt3/components/spectrostream.py:368-425`; `sglang_omni/models/magenta_rt3/components/frame_graph.py:79-100`.
+
+## Step 4 · Write slot 0, then mask the stale slots
+
+> **In one line:** At model frame 0, B0 overwrites K/V window slot 0 before attention; the distance rule makes only slot 0 valid, so A1–A4 remain stored but unreadable.
+
+### On the stage
+
+- A **B0 cell** contains the K/V computed from B's first music input. The model starts at `frame_index=0`, so its write slot is `0 mod 5 = 0`.
+- A **mask** blocks a read when `valid=0`; stored and readable are different rows. Orange cells come from A, blue cells come from B, and hatching marks `valid=0`.
+- The distance row evaluates `distance=(0−slot) mod 5` and becomes `[0,4,3,2,1]`. Slot 1 demonstrates wraparound: `0−1` wraps to 4.
+- B0 then overwrites A0 in physical slot 0 **before attention**. Physical storage becomes `[B0,A1,A2,A3,A4]`. A0 was overwritten; A1–A4 were not cleared.
+- The valid row becomes `[1,0,0,0,0]` because `valid=1` only when `distance ≤ frame_index`, and `frame_index=0`. The readable row is therefore `[B0,—,—,—,—]`. A1–A4 remain physically present and hatched, not readable by this attention step.
+- The final state keeps distances `[0,4,3,2,1]`, physical storage `[B0,A1,A2,A3,A4]`, valid bits `[1,0,0,0,0]`, and readable storage `[B0,—,—,—,—]`. B0 is written before attention; `frame_index` determines the distance and valid rows independently of that write. The closing question asks how the 12 code levels replace A's old output codes and scores.
+
+### Formula · frame 0 in the five-slot window
+
+$$w=f\bmod W=0\bmod5=0$$
+
+$$d_s=(f-s)\bmod W=(0-s)\bmod5$$
+
+$$v_s=\mathbf{1}[d_s\le f]=\mathbf{1}[d_s\le0]$$
+
+| Slot $s$ | $d_s$ | $v_s$ | Physical after write | Readable |
+|---|---:|---:|---|---|
+| 0 | 0 | 1 | B0 | B0 |
+| 1 | 4 | 0 | A1 | — |
+| 2 | 3 | 0 | A2 | — |
+| 3 | 2 | 0 | A3 | — |
+| 4 | 1 | 0 | A4 | — |
+
+| Symbol | Meaning | Value on stage | Source |
+|---|---|---:|---|
+| $f$ | Current model frame index | 0 | `reset_streams()` |
+| $W$ | Constructed window size | 5 | $4\ past+1\ current$ |
+| $w$ | Current K/V write slot | 0 | $f\bmod W$ |
+| $d_s$ | Modular distance for slot $s$ | 0,4,3,2,1 | $(f-s)\bmod W$ |
+| $v_s$ | Whether attention may read slot $s$ | 1,0,0,0,0 | $d_s\le f$ |
+
+### The numbers on the stage
+
+| Operation | Substitution | Result |
+|---|---|---|
+| Write slot | $0\bmod5$ | 0 |
+| Distances | $(0-[0,1,2,3,4])\bmod5$ | [0,4,3,2,1] |
+| Valid bits | $d_s\le0$ | [1,0,0,0,0] |
+| Physical storage | B0 replaces A0 | [B0,A1,A2,A3,A4] |
+| Readable storage | keep only $v_s=1$ | [B0,—,—,—,—] |
+
+### Public evidence and scope
+
+`depthformer.py` derives `write_slots`, `slot_distances`, and `key_valid` from `frame_index`; the valid rule is `slot_distances <= frame_index` (`components/depthformer.py:443-455`). `TransformerLayer` writes the current K/V into the ring before calling `attend`, which replaces invalid-slot logits with `-inf` (`components/transformer.py:81-112,198-220`).
+
+**Source background · not drawn as one shared cache:** this slot rule applies to encoder self-attention, temporal self-attention, and temporal cross-attention K/V windows. The stage draws one representative ring to explain the shared arithmetic, not one tensor shared by every layer or attention type (`components/depthformer.py:475-535`; `architecture.py:63-64`).
+
+**Not expanded in this deep dive:** the separate lower-triangular depth-codebook mask. Step 5 introduces it with the 12 output-codebook levels; these are code levels, not 12 transformer layers. No Python test, server, model or GPU was run.
+
+### Next · deferred in this draft
+
+The next step will follow the 12 output-codebook levels. Each level will overwrite its depth K/V slot before reading the valid prefix, then replace its output codes and scores before the first actual codec decode. That step is not yet included in this draft.
+
+Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/components/depthformer.py:443-455,475-535`; `sglang_omni/models/magenta_rt3/components/transformer.py:81-112,198-220`; `sglang_omni/models/magenta_rt3/architecture.py:63-64`.
