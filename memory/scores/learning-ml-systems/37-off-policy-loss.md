@@ -1,5 +1,20 @@
 # 第 37 章评分卡
 
+## 2026-12-16 ML-220 Step 3：clip/raw 边界与 max 方向（待协调固定复审）
+
+- **范围**：只返工 Step 3 与 Step 2→3→4 接缝，不处理 ML-221～226。章保持 `ready:false`。
+- **候选边界**：raw `r=1.50` 始终保留，只有 `clip(r)` 被限制在 `[0.80,1.20]`。原目标最大化 `min(A r, A clip(r))`，训练最小化它的负数，所以 `max(−A r, −A clip(r)) = −min(A r, A clip(r))`。正 advantage 选裁剪值，负 advantage 选原始值；原始值胜出不违反裁剪区间。
+- **选中支路的方向**：独立 reviewer 初审发现正 advantage 的裁剪支路在界外保持不变，不能继续写成「推高 `p_theta`」。桌面、手机、双语 deep 和 MDX 现已改成「选中裁剪支路后不再推高 `p_theta`」；负 advantage 的原始支路仍压低 `p_theta`。reward→advantage 链和 `r=1` 平局保持不变。
+- **独立 reviewer**：初审 **NO-GO（12/12、23/24、1 内容洞）**，指出正 advantage 选中裁剪支路后的概率方向错误。修正后，同一 reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。真实儿童冷读未运行。
+- **定向审计**：基线负控 `report-before-ml220.json` 检出 **120** 个预期缺口，reviewer 跟进负控 `report-reviewer-no-go-ml220.json` 检出 **24** 个方向缺口。最终 `report.json` 为 **24 stage entries、120 stage states（含 reduced-motion）、8 deep states、`failures=[]`**，覆盖英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。最低可见字 **10.760 CSS px**；360／390／430 手机 controls 最大底边 **772.438／792.406／880.406**，均小于各自视口高度。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `42ea052beabf03075460d0a3092757d7556dab94409590fb6235145c09ea27d8`、6 steps、0 flags；Step 3 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=16000` zh-check **all clear**；本章英文 mobile 和 Step 3 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。
+- **证据边界**：代表图 `.bot/out/ml37-step3-audit/en-1440-p6.png` 与 `.bot/out/ml37-step3-audit/zh-390-p6.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。ML-220 保持开放，下一合格 P1 为 **ML-221**。新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 3 | 12 | 原始 1.50 不动，只有裁剪副本压到 1.20；正优势选裁剪后不再推高概率，负优势选原始值继续压低概率。 | 24 | 0 | 0 |
+
 ## 2026-12-16 ML-219 Steps 2／4：w×r 恒等式与完整默认 loss（待协调固定复审）
 
 - **范围**：只返工 Steps 2／4 与 Step 1→2→3→4 接缝，不处理 ML-220～226。章保持 `ready:false`。

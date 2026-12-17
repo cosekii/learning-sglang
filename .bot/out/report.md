@@ -1,3 +1,23 @@
+## lane k2 · 2026-12-16 · ML-220：Ch.37 Step 3 的 clip/raw 边界与 max 方向
+
+- **起点与范围**：HEAD＝`9b7106a5`，工作树干净。按上一轮报告取下一合格 P1 **ML-220**。只改 Ch.37 Step 3、Step 2→3→4 接缝、对应双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **候选与目标方向**：raw `r=1.50` 始终保留，只有 `clip(r)` 被限制在 `[0.80,1.20]`。台上和双语 deep 写出 `max(−A r, −A clip(r)) = −min(A r, A clip(r))`，并用正负 advantage 各算一次，解释 raw 胜出不违反区间。
+- **选中支路修正**：reviewer 初审发现正 advantage 选中裁剪支路后仍写「推高 `p_theta`」，与界外恒定值矛盾。桌面、手机、双语 deep 和 MDX 已改为不再推高；负 advantage 的原始支路仍压低概率。reward→advantage 链和 `r=1` 平局未改。
+- **独立 reviewer**：初审 **NO-GO（12/12、23/24、1 内容洞）**。修正后，同一 reviewer 终审 **scoped GO**：Step 3 与 Step 2→3→4 接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：基线负控 **120** 个预期缺口，reviewer 跟进负控 **24** 个方向缺口。最终 `.bot/out/ml37-step3-audit/report.json` 为 **24 stage entries、120 stage states（含 reduced-motion）、8 deep states、`failures=[]`**。最低可见字 **10.760 CSS px**；360／390／430 手机 controls 最大底边 **772.438／792.406／880.406**，均小于各自视口高度。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `42ea052beabf03075460d0a3092757d7556dab94409590fb6235145c09ea27d8`、6 steps、0 flags；Step 3 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=16000` zh-check **all clear**；本章英文 mobile 和 Step 3 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`。
+- **证据边界**：代表图 `.bot/out/ml37-step3-audit/en-1440-p6.png` 与 `.bot/out/ml37-step3-audit/zh-390-p6.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4325 dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。ML-220 保持开放，下一合格 P1 为 **ML-221**。新增／关闭协调 finding **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 3 | 原始 1.50 不动，只有裁剪副本压到 1.20；正优势选裁剪后不再推高概率，负优势选原始值继续压低概率。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.37 Step 3 的 ML-220 作者返工，补齐 raw/clip 边界、max＝负的原 min 目标及两种 advantage 方向。
+general reviewer 终审 scoped GO，Step 3 与相邻接缝为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-221。
+最终 24 entries／120 states＋8 deep 全过；build 138、transcript 双跑同 SHA、readability／deep／zh-check／英中 mobile 全过。
+截图 `.bot/out/ml37-step3-audit/zh-390-p6.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
+本地页 `http://localhost:4325/learning-sglang/ml-sys/ch/37-off-policy-loss/?step=3`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-16 · ML-219：Ch.37 Steps 2／4 的 w×r 恒等式与完整默认 loss
 
 - **起点与范围**：HEAD＝`366a6527`，工作树干净。按用户指定与上一轮报告取下一合格 P1 **ML-219**。只改 Ch.37 Steps 2／4、Step 1→2→3→4 接缝、对应双语 deep／MDX、共享数字、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

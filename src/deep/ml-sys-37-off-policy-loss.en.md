@@ -81,15 +81,16 @@ Sources: `areal/utils/functional/functional.py:175-220`; `areal/api/cli_args.py:
 - The constructed prompt has two responses with rewards $[1,0]$. Token `x` belongs to the reward-1 response; the other response is its constructed companion.
 - The expectation is $(1+0)/2=0.50$. Subtracting it gives response advantages $[+0.50,-0.50]$. Ch. 6 Step 5 demonstrated this same-prompt centering.
 - Every generated token in a response inherits that response's advantage. Ch. 19 Step 1 defines advantage as what happened minus what the model expected.
-- The loss cards are a separate hand-arithmetic example: they replace the derived values with $A=+2$ and $A=-2$, preserving only the signs. Minimizing $-Ar$ favors a larger $p_\theta$ when $A>0$ and a smaller $p_\theta$ when $A<0$.
-- The ratio ruler marks $[1-0.20,1+0.20]=[0.80,1.20]$. The marker moves from $r=1.50$ to $r_{clip}=1.20$.
-- For $A=+2$, `max` selects the clipped candidate $-2.40$ over $-3.00$. For $A=-2$, it selects the raw candidate $+3.00$ over $+2.40$. These policy losses precede behavior weighting.
+- The loss cards are a separate hand-arithmetic example: they replace the derived values with $A=+2$ and $A=-2$, preserving only the signs. Minimizing the raw candidate $-Ar$ favors a larger $p_\theta$ when $A>0$ and a smaller $p_\theta$ when $A<0$. Those directions describe the raw branch before `max` selects a winner.
+- The ratio ruler marks $[1-0.20,1+0.20]=[0.80,1.20]$. Only the clipped candidate must stay inside it. The raw candidate keeps $r=1.50$, even though that value is outside the interval.
+- For $A=+2$, `max` selects the clipped candidate $-2.40$ over $-3.00$. That clipped branch stays at 1.20 beyond the bound, so the selected loss gives no further $p_\theta$ push. For $A=-2$, `max` selects the raw candidate $+3.00$ over $+2.40$, which still favors a lower $p_\theta$. A raw winner does not violate the interval because that branch is not clipped.
+- The original objective in PPO maximizes $\min(Ar,A r_{clip})$. Training minimizes its negative, so the implementation uses $\max(-Ar,-A r_{clip})=-\min(Ar,A r_{clip})$. These policy losses precede behavior weighting.
 
 ### Formula and symbols
 
 $$\bar R=\frac{1}{2}\sum_{j=1}^{2}R_j,\qquad A_j=R_j-\bar R,\qquad A_{j,t}=A_j$$
 $$r_{clip}=\operatorname{clamp}(r,1-\epsilon,1+\epsilon)$$
-$$\ell_1=-Ar,\qquad \ell_2=-Ar_{clip},\qquad \ell=\max(\ell_1,\ell_2)$$
+$$\ell_1=-Ar,\qquad \ell_2=-Ar_{clip},\qquad \ell=\max(\ell_1,\ell_2)=-\min(Ar,A r_{clip})$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -106,7 +107,7 @@ $$\ell_1=-Ar,\qquad \ell_2=-Ar_{clip},\qquad \ell=\max(\ell_1,\ell_2)$$
 
 The reward chain is $[1,0]\rightarrow\bar R=0.50\rightarrow[A_1,A_2]=[1-0.50,0-0.50]=[+0.50,-0.50]$. All tokens in response 1 inherit +0.50; all tokens in response 2 inherit −0.50.
 
-For the separate hand example with $A=+2$, $\ell_1=-2\times1.50=-3.00$ and $\ell_2=-2\times1.20=-2.40$, so $\ell=-2.40$. For $A=-2$, $\ell_1=+3.00$ and $\ell_2=+2.40$, so $\ell=+3.00$. At $r=1$, both candidates are identical for either sign.
+For the separate hand example with $A=+2$, $\ell_1=-2\times1.50=-3.00$ and $\ell_2=-2\times1.20=-2.40$, so $\ell=-2.40$. The original objective's candidates are $3.00$ and $2.40$; their minimum is $2.40$, whose negative is the same loss. For $A=-2$, $\ell_1=+3.00$ and $\ell_2=+2.40$, so $\ell=+3.00$. Now the original candidates are $-3.00$ and $-2.40$; their minimum is $-3.00$, whose negative selects the raw loss. At $r=1$, both candidates are identical for either sign.
 
 ### Next
 

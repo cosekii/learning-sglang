@@ -16,10 +16,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | With A = −2, the raw loss stays larger. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | ratio ruler · allowed [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | HAND EXAMPLE · A = +2 | raw: −A × r = −2 × 1.50 = −3.00 | clipped: −A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | the clipped candidate wins | minimize loss → raise p_theta | HAND EXAMPLE · A = −2 | raw: −A × r = +2 × 1.50 = +3.00 | clipped: −A × 1.20 = +2.40 | max(+3.00, +2.40) = +3.00 | the raw candidate wins | minimize loss → lower p_theta | At r = 1, both candidates are equal and clipping changes nothing. | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
+          "visibleText": "From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | A = −2 selects raw: the raw r was never clipped. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | only clip(r) is bounded · [0.80,1.20] | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | 0.0 | 0.8 | 1.2 | 2.0 | HAND EXAMPLE · A = +2 | raw: −A × r = −2 × 1.50 = −3.00 | clipped: −A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | the clipped candidate wins | selected clipped branch → no further p_theta push | HAND EXAMPLE · A = −2 | raw: −A × r = +2 × 1.50 = +3.00 | clipped: −A × 1.20 = +2.40 | max(+3.00, +2.40) = +3.00 | the raw candidate wins | minimize loss → lower p_theta | At r = 1, both candidates are equal and clipping changes nothing. | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -72,8 +72,8 @@
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | One prompt has responses with rewards 1 and 0. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
@@ -107,8 +107,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | Mean 0.50 → advantages +0.50 and −0.50. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
@@ -142,8 +142,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | Tokens inherit advantages; cards use ±2 by hand. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
@@ -177,10 +177,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | The raw ratio sits outside the allowed interval. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | ratio ruler · allowed [0.80, 1.20] | r = 1.50 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
+          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | Only clip(r) must enter [0.80,1.20]; raw r stays 1.50. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | only clip(r) is bounded · [0.80,1.20] | raw r = 1.50 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -212,10 +212,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | Clamp 1.50 to the upper bound 1.20. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | ratio ruler · allowed [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
+          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | Clip that copy to 1.20; leave raw r at 1.50. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | only clip(r) is bounded · [0.80,1.20] | raw r = 1.50 · clip(r) = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -247,10 +247,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | With A = +2, clipping gives the larger loss. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | ratio ruler · allowed [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | HAND EXAMPLE · A = +2 | raw: −A × r = −2 × 1.50 = −3.00 | clipped: −A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | the clipped candidate wins | minimize loss → raise p_theta | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
+          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | A = +2 selects clipped: max(loss) = −min(A r, A clip(r)). | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | only clip(r) is bounded · [0.80,1.20] | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | 0.0 | 0.8 | 1.2 | 2.0 | HAND EXAMPLE · A = +2 | raw: −A × r = −2 × 1.50 = −3.00 | clipped: −A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | the clipped candidate wins | selected clipped branch → no further p_theta push | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -289,10 +289,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | With A = −2, the raw loss stays larger. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | ratio ruler · allowed [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | HAND EXAMPLE · A = +2 | raw: −A × r = −2 × 1.50 = −3.00 | clipped: −A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | the clipped candidate wins | minimize loss → raise p_theta | HAND EXAMPLE · A = −2 | raw: −A × r = +2 × 1.50 = +3.00 | clipped: −A × 1.20 = +2.40 | max(+3.00, +2.40) = +3.00 | the raw candidate wins | minimize loss → lower p_theta | At r = 1, both candidates are equal and clipping changes nothing. | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
+          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | A = −2 selects raw: the raw r was never clipped. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | only clip(r) is bounded · [0.80,1.20] | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | 0.0 | 0.8 | 1.2 | 2.0 | HAND EXAMPLE · A = +2 | raw: −A × r = −2 × 1.50 = −3.00 | clipped: −A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | the clipped candidate wins | selected clipped branch → no further p_theta push | HAND EXAMPLE · A = −2 | raw: −A × r = +2 × 1.50 = +3.00 | clipped: −A × 1.20 = +2.40 | max(+3.00, +2.40) = +3.00 | the raw candidate wins | minimize loss → lower p_theta | At r = 1, both candidates are equal and clipping changes nothing. | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -339,14 +339,14 @@
       "lang": "en",
       "width": 1440,
       "entry": "previous",
-      "previousText": "loops | Two ratios answer two questions | importance ratio = one policy’s probability ÷ another’s | Name the outputs w and r; keep them separate. | behavior correction · v1 ÷ v0 | where did this sample come from? | w = p_prox(x) ÷ p_behave(x) | w = 0.50 ÷ 0.25 = 2.00 | larger w gives this token more weight | w = 2.00 | x | current-policy ratio · v2 ÷ v1 | how much did the score change? | r = p_theta(x) ÷ p_prox(x) | r = 0.75 ÷ 0.50 = 1.50 | r = 1 would mean no change | r = 1.50 | x | Default importance_sampling_level=token: every token gets its own r. | AReaL 62d4175 · default token mode · both probabilities come from Step 1",
+      "previousText": "loops | Two ratios answer two questions | importance ratio = one policy’s probability ÷ another’s | Name the outputs w and r; keep them separate. | w × r = (0.50 ÷ 0.25) × (0.75 ÷ 0.50) = 3.00 | w corrects the v0 sample onto the v1 reference · r measures v2’s move from v1 | clip only r · cap w separately · clipping w × r would be another algorithm | behavior correction · v1 ÷ v0 | where did this sample come from? | w = p_prox(x) ÷ p_behave(x) | w = 0.50 ÷ 0.25 = 2.00 | larger w gives this token more weight | w = 2.00 | x | current-policy ratio · v2 ÷ v1 | how much did the score change? | r = p_theta(x) ÷ p_prox(x) | r = 0.75 ÷ 0.50 = 1.50 | r = 1 would mean no change | r = 1.50 | x | AReaL 62d4175 · default token mode · both probabilities come from Step 1",
       "states": [
         {
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | One prompt has responses with rewards 1 and 0. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
@@ -380,8 +380,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | Mean 0.50 → advantages +0.50 and −0.50. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
@@ -415,8 +415,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | Tokens inherit advantages; cards use ±2 by hand. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
@@ -450,10 +450,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | The raw ratio sits outside the allowed interval. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | ratio ruler · allowed [0.80, 1.20] | r = 1.50 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
+          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | Only clip(r) must enter [0.80,1.20]; raw r stays 1.50. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | only clip(r) is bounded · [0.80,1.20] | raw r = 1.50 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -485,10 +485,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | Clamp 1.50 to the upper bound 1.20. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | ratio ruler · allowed [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
+          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | Clip that copy to 1.20; leave raw r at 1.50. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | only clip(r) is bounded · [0.80,1.20] | raw r = 1.50 · clip(r) = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -520,10 +520,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | With A = +2, clipping gives the larger loss. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | ratio ruler · allowed [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | HAND EXAMPLE · A = +2 | raw: −A × r = −2 × 1.50 = −3.00 | clipped: −A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | the clipped candidate wins | minimize loss → raise p_theta | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
+          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | A = +2 selects clipped: max(loss) = −min(A r, A clip(r)). | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | only clip(r) is bounded · [0.80,1.20] | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | 0.0 | 0.8 | 1.2 | 2.0 | HAND EXAMPLE · A = +2 | raw: −A × r = −2 × 1.50 = −3.00 | clipped: −A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | the clipped candidate wins | selected clipped branch → no further p_theta push | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -562,10 +562,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | With A = −2, the raw loss stays larger. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | ratio ruler · allowed [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | HAND EXAMPLE · A = +2 | raw: −A × r = −2 × 1.50 = −3.00 | clipped: −A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | the clipped candidate wins | minimize loss → raise p_theta | HAND EXAMPLE · A = −2 | raw: −A × r = +2 × 1.50 = +3.00 | clipped: −A × 1.20 = +2.40 | max(+3.00, +2.40) = +3.00 | the raw candidate wins | minimize loss → lower p_theta | At r = 1, both candidates are equal and clipping changes nothing. | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
+          "visibleText": "loops | From rewards to a clipped loss | advantage = result − expectation · Ch. 19 Step 1 | A = −2 selects raw: the raw r was never clipped. | same prompt as x · response rewards = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | each response token inherits its response advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | cards below use A = ±2 for hand arithmetic, not the derived ±0.50 | only clip(r) is bounded · [0.80,1.20] | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | 0.0 | 0.8 | 1.2 | 2.0 | HAND EXAMPLE · A = +2 | raw: −A × r = −2 × 1.50 = −3.00 | clipped: −A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | the clipped candidate wins | selected clipped branch → no further p_theta push | HAND EXAMPLE · A = −2 | raw: −A × r = +2 × 1.50 = +3.00 | clipped: −A × 1.20 = +2.40 | max(+3.00, +2.40) = +3.00 | the raw candidate wins | minimize loss → lower p_theta | At r = 1, both candidates are equal and clipping changes nothing. | AReaL 62d4175 · constructed rewards; ±2 is only for hand arithmetic · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -618,10 +618,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | A = −2 时，未裁剪的 loss 更大。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 比率尺 · 允许范围 [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | 手算例 · A = +2 | 原始：−A × r = −2 × 1.50 = −3.00 | 裁剪：−A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | 选择裁剪后的候选值 | 最小化 loss → 提高 p_theta | 手算例 · A = −2 | 原始：−A × r = +2 × 1.50 = +3.00 | 裁剪：−A × 1.20 = +2.40 | max(+3.00, +2.40) = +3.00 | 选择未裁剪的候选值 | 最小化 loss → 降低 p_theta | r = 1 时两个候选值相等，裁剪不改变结果。 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
+          "visibleText": "从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | A = −2 选原始值：raw r 没有被裁剪。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 只有 clip(r) 受限 · [0.80,1.20] | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | 0.0 | 0.8 | 1.2 | 2.0 | 手算例 · A = +2 | 原始：−A × r = −2 × 1.50 = −3.00 | 裁剪：−A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | 选择裁剪后的候选值 | 选中裁剪支路 → 不再推高 p_theta | 手算例 · A = −2 | 原始：−A × r = +2 × 1.50 = +3.00 | 裁剪：−A × 1.20 = +2.40 | max(+3.00, +2.40) = +3.00 | 选择未裁剪的候选值 | 最小化 loss → 降低 p_theta | r = 1 时两个候选值相等，裁剪不改变结果。 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -674,8 +674,8 @@
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 同一个 prompt 的两个回答，reward 分别是 1 和 0。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
@@ -709,8 +709,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 平均 reward 0.50 → 优势分 +0.50 和 −0.50。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
@@ -744,8 +744,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | token 继承回答的优势分；卡片用 ±2 手算。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
@@ -779,10 +779,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 原始比率落在允许区间之外。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 比率尺 · 允许范围 [0.80, 1.20] | r = 1.50 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
+          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 只有 clip(r) 必须落进 [0.80,1.20]，raw r 保持 1.50。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 只有 clip(r) 受限 · [0.80,1.20] | raw r = 1.50 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -814,10 +814,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 把 1.50 裁到上界 1.20。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 比率尺 · 允许范围 [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
+          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 把裁剪副本压到 1.20，raw r 仍为 1.50。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 只有 clip(r) 受限 · [0.80,1.20] | raw r = 1.50 · clip(r) = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -849,10 +849,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | A = +2 时，裁剪后的 loss 更大。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 比率尺 · 允许范围 [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | 手算例 · A = +2 | 原始：−A × r = −2 × 1.50 = −3.00 | 裁剪：−A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | 选择裁剪后的候选值 | 最小化 loss → 提高 p_theta | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
+          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | A = +2 选裁剪值：max(loss) = −min(A r, A clip(r))。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 只有 clip(r) 受限 · [0.80,1.20] | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | 0.0 | 0.8 | 1.2 | 2.0 | 手算例 · A = +2 | 原始：−A × r = −2 × 1.50 = −3.00 | 裁剪：−A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | 选择裁剪后的候选值 | 选中裁剪支路 → 不再推高 p_theta | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -891,10 +891,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | A = −2 时，未裁剪的 loss 更大。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 比率尺 · 允许范围 [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | 手算例 · A = +2 | 原始：−A × r = −2 × 1.50 = −3.00 | 裁剪：−A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | 选择裁剪后的候选值 | 最小化 loss → 提高 p_theta | 手算例 · A = −2 | 原始：−A × r = +2 × 1.50 = +3.00 | 裁剪：−A × 1.20 = +2.40 | max(+3.00, +2.40) = +3.00 | 选择未裁剪的候选值 | 最小化 loss → 降低 p_theta | r = 1 时两个候选值相等，裁剪不改变结果。 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
+          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | A = −2 选原始值：raw r 没有被裁剪。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 只有 clip(r) 受限 · [0.80,1.20] | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | 0.0 | 0.8 | 1.2 | 2.0 | 手算例 · A = +2 | 原始：−A × r = −2 × 1.50 = −3.00 | 裁剪：−A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | 选择裁剪后的候选值 | 选中裁剪支路 → 不再推高 p_theta | 手算例 · A = −2 | 原始：−A × r = +2 × 1.50 = +3.00 | 裁剪：−A × 1.20 = +2.40 | max(+3.00, +2.40) = +3.00 | 选择未裁剪的候选值 | 最小化 loss → 降低 p_theta | r = 1 时两个候选值相等，裁剪不改变结果。 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -941,14 +941,14 @@
       "lang": "zh",
       "width": 1440,
       "entry": "previous",
-      "previousText": "循环 | 两组比率回答两个问题 | importance ratio = 一版权重的概率 ÷ 另一版的概率 | 把两个结果记为 w 和 r，不要混用。 | behavior 修正 · v1 ÷ v0 | 样本来自哪版权重？ | w = p_prox(x) ÷ p_behave(x) | w = 0.50 ÷ 0.25 = 2.00 | w 越大，这个 token 的权重越大 | w = 2.00 | x | current-policy 比率 · v2 ÷ v1 | 分数相对参照变了多少？ | r = p_theta(x) ÷ p_prox(x) | r = 0.75 ÷ 0.50 = 1.50 | r = 1 表示分数没有变化 | r = 1.50 | x | 默认 importance_sampling_level=token：每个 token 各自计算 r。 | AReaL 62d4175 · 默认 token 模式 · 两个概率都来自第 1 步",
+      "previousText": "循环 | 两组比率回答两个问题 | importance ratio = 一版权重的概率 ÷ 另一版的概率 | 把两个结果记为 w 和 r，不要混用。 | w × r = (0.50 ÷ 0.25) × (0.75 ÷ 0.50) = 3.00 | w 把 v0 样本校正到 v1 参照 · r 衡量 v2 相对 v1 的变化 | 实现只裁 r，w 由独立 cap 处理 · 直接裁 w × r 是另一种算法 | behavior 修正 · v1 ÷ v0 | 样本来自哪版权重？ | w = p_prox(x) ÷ p_behave(x) | w = 0.50 ÷ 0.25 = 2.00 | w 越大，这个 token 的权重越大 | w = 2.00 | x | current-policy 比率 · v2 ÷ v1 | 分数相对参照变了多少？ | r = p_theta(x) ÷ p_prox(x) | r = 0.75 ÷ 0.50 = 1.50 | r = 1 表示分数没有变化 | r = 1.50 | x | AReaL 62d4175 · 默认 token 模式 · 两个概率都来自第 1 步",
       "states": [
         {
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 同一个 prompt 的两个回答，reward 分别是 1 和 0。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
@@ -982,8 +982,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 平均 reward 0.50 → 优势分 +0.50 和 −0.50。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
@@ -1017,8 +1017,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | token 继承回答的优势分；卡片用 ±2 手算。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
@@ -1052,10 +1052,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 原始比率落在允许区间之外。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 比率尺 · 允许范围 [0.80, 1.20] | r = 1.50 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
+          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 只有 clip(r) 必须落进 [0.80,1.20]，raw r 保持 1.50。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 只有 clip(r) 受限 · [0.80,1.20] | raw r = 1.50 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1087,10 +1087,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 把 1.50 裁到上界 1.20。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 比率尺 · 允许范围 [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
+          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 把裁剪副本压到 1.20，raw r 仍为 1.50。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 只有 clip(r) 受限 · [0.80,1.20] | raw r = 1.50 · clip(r) = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1122,10 +1122,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | A = +2 时，裁剪后的 loss 更大。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 比率尺 · 允许范围 [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | 手算例 · A = +2 | 原始：−A × r = −2 × 1.50 = −3.00 | 裁剪：−A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | 选择裁剪后的候选值 | 最小化 loss → 提高 p_theta | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
+          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | A = +2 选裁剪值：max(loss) = −min(A r, A clip(r))。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 只有 clip(r) 受限 · [0.80,1.20] | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | 0.0 | 0.8 | 1.2 | 2.0 | 手算例 · A = +2 | 原始：−A × r = −2 × 1.50 = −3.00 | 裁剪：−A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | 选择裁剪后的候选值 | 选中裁剪支路 → 不再推高 p_theta | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1164,10 +1164,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | A = −2 时，未裁剪的 loss 更大。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 比率尺 · 允许范围 [0.80, 1.20] | clipped r = 1.20 | 0.0 | 0.8 | 1.2 | 2.0 | 手算例 · A = +2 | 原始：−A × r = −2 × 1.50 = −3.00 | 裁剪：−A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | 选择裁剪后的候选值 | 最小化 loss → 提高 p_theta | 手算例 · A = −2 | 原始：−A × r = +2 × 1.50 = +3.00 | 裁剪：−A × 1.20 = +2.40 | max(+3.00, +2.40) = +3.00 | 选择未裁剪的候选值 | 最小化 loss → 降低 p_theta | r = 1 时两个候选值相等，裁剪不改变结果。 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
+          "visibleText": "循环 | 从奖励到裁剪后的 loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | A = −2 选原始值：raw r 没有被裁剪。 | 与 x 同 prompt · 回答奖励 = [1, 0] | expectation = (1 + 0) ÷ 2 = 0.50 · A = reward − expectation = [+0.50, −0.50] | 每个 token 继承所在回答的 advantage · Ch. 6 Step 5 · Ch. 19 Step 1 | 下方卡片用 A = ±2 手算，不用上面算出的 ±0.50 | 只有 clip(r) 受限 · [0.80,1.20] | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | 0.0 | 0.8 | 1.2 | 2.0 | 手算例 · A = +2 | 原始：−A × r = −2 × 1.50 = −3.00 | 裁剪：−A × 1.20 = −2.40 | max(−3.00, −2.40) = −2.40 | 选择裁剪后的候选值 | 选中裁剪支路 → 不再推高 p_theta | 手算例 · A = −2 | 原始：−A × r = +2 × 1.50 = +3.00 | 裁剪：−A × 1.20 = +2.40 | max(+3.00, +2.40) = +3.00 | 选择未裁剪的候选值 | 最小化 loss → 降低 p_theta | r = 1 时两个候选值相等，裁剪不改变结果。 | AReaL 62d4175 · 构造奖励；±2 只供手算 · eps_clip=0.20",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1220,10 +1220,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1272,8 +1272,8 @@
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -1307,8 +1307,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -1342,8 +1342,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -1377,10 +1377,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 · outside [0.80, 1.20] | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · only clip(r) → [0.80,1.20] | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1412,10 +1412,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · only clip(r) = 1.20 | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1447,10 +1447,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1489,10 +1489,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1535,14 +1535,14 @@
       "lang": "en",
       "width": 360,
       "entry": "previous",
-      "previousText": "loops | w = 2.00 · r = 1.50 | importance ratio = one policy’s probability ÷ another’s | Name the outputs w and r; keep them separate. | behavior correction · v1 ÷ v0 | where did this sample come from? | w = p_prox(x) ÷ p_behave(x) | w = 0.50 ÷ 0.25 = 2.00 | larger w gives this token more weight | w = 2.00 | x | current-policy ratio · v2 ÷ v1 | how much did the score change? | r = p_theta(x) ÷ p_prox(x) | r = 0.75 ÷ 0.50 = 1.50 | r = 1 would mean no change | r = 1.50 | x | AReaL 62d4175 · constructed · no training run",
+      "previousText": "loops | w = 2.00 · r = 1.50 | importance ratio = one policy’s probability ÷ another’s | w = 0.50 ÷ 0.25 = 2.00 · v1 ÷ v0 | w corrects the v0 sample to v1 | r = 0.75 ÷ 0.50 = 1.50 · v2 ÷ v1 | r measures v2’s move from v1 | w×r=(0.50/0.25)×(0.75/0.50)=3.00 | w: v0→v1 correction · r: v2 change vs v1 | clip only r · cap w separately | clipping w×r = another algorithm | AReaL 62d4175 · constructed · no training run",
       "states": [
         {
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -1576,8 +1576,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -1611,8 +1611,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -1646,10 +1646,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 · outside [0.80, 1.20] | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · only clip(r) → [0.80,1.20] | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1681,10 +1681,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · only clip(r) = 1.20 | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1716,10 +1716,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1758,10 +1758,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1810,10 +1810,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -1862,8 +1862,8 @@
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -1897,8 +1897,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -1932,8 +1932,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -1967,10 +1967,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 · 超出 [0.80, 1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · 只有 clip(r) → [0.80,1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2002,10 +2002,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · 只有 clip(r) = 1.20 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2037,10 +2037,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2079,10 +2079,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2125,14 +2125,14 @@
       "lang": "zh",
       "width": 360,
       "entry": "previous",
-      "previousText": "循环 | w = 2.00 · r = 1.50 | importance ratio = 一版权重的概率 ÷ 另一版的概率 | 把两个结果记为 w 和 r，不要混用。 | behavior 修正 · v1 ÷ v0 | 样本来自哪版权重？ | w = p_prox(x) ÷ p_behave(x) | w = 0.50 ÷ 0.25 = 2.00 | w 越大，这个 token 的权重越大 | w = 2.00 | x | current-policy 比率 · v2 ÷ v1 | 分数相对参照变了多少？ | r = p_theta(x) ÷ p_prox(x) | r = 0.75 ÷ 0.50 = 1.50 | r = 1 表示分数没有变化 | r = 1.50 | x | AReaL 62d4175 · 构造例 · 未运行训练",
+      "previousText": "循环 | w = 2.00 · r = 1.50 | importance ratio = 一版权重的概率 ÷ 另一版的概率 | w = 0.50 ÷ 0.25 = 2.00 · v1 ÷ v0 | w 把 v0 样本校正到 v1 | r = 0.75 ÷ 0.50 = 1.50 · v2 ÷ v1 | r 衡量 v2 相对 v1 的变化 | w×r=(0.50/0.25)×(0.75/0.50)=3.00 | w：v0→v1 校正 · r：v2 相对 v1 变化 | 只裁 r · w 由独立 cap 处理 | 直接裁 w×r = 另一种算法 | AReaL 62d4175 · 构造例 · 未运行训练",
       "states": [
         {
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -2166,8 +2166,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -2201,8 +2201,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -2236,10 +2236,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 · 超出 [0.80, 1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · 只有 clip(r) → [0.80,1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2271,10 +2271,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · 只有 clip(r) = 1.20 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2306,10 +2306,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2348,10 +2348,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2400,10 +2400,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2452,8 +2452,8 @@
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -2487,8 +2487,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -2522,8 +2522,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -2557,10 +2557,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 · outside [0.80, 1.20] | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · only clip(r) → [0.80,1.20] | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2592,10 +2592,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · only clip(r) = 1.20 | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2627,10 +2627,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2669,10 +2669,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2715,14 +2715,14 @@
       "lang": "en",
       "width": 390,
       "entry": "previous",
-      "previousText": "loops | w = 2.00 · r = 1.50 | importance ratio = one policy’s probability ÷ another’s | Name the outputs w and r; keep them separate. | behavior correction · v1 ÷ v0 | where did this sample come from? | w = p_prox(x) ÷ p_behave(x) | w = 0.50 ÷ 0.25 = 2.00 | larger w gives this token more weight | w = 2.00 | x | current-policy ratio · v2 ÷ v1 | how much did the score change? | r = p_theta(x) ÷ p_prox(x) | r = 0.75 ÷ 0.50 = 1.50 | r = 1 would mean no change | r = 1.50 | x | AReaL 62d4175 · constructed · no training run",
+      "previousText": "loops | w = 2.00 · r = 1.50 | importance ratio = one policy’s probability ÷ another’s | w = 0.50 ÷ 0.25 = 2.00 · v1 ÷ v0 | w corrects the v0 sample to v1 | r = 0.75 ÷ 0.50 = 1.50 · v2 ÷ v1 | r measures v2’s move from v1 | w×r=(0.50/0.25)×(0.75/0.50)=3.00 | w: v0→v1 correction · r: v2 change vs v1 | clip only r · cap w separately | clipping w×r = another algorithm | AReaL 62d4175 · constructed · no training run",
       "states": [
         {
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -2756,8 +2756,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -2791,8 +2791,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -2826,10 +2826,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 · outside [0.80, 1.20] | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · only clip(r) → [0.80,1.20] | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2861,10 +2861,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · only clip(r) = 1.20 | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2896,10 +2896,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2938,10 +2938,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -2990,10 +2990,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3042,8 +3042,8 @@
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -3077,8 +3077,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -3112,8 +3112,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -3147,10 +3147,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 · 超出 [0.80, 1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · 只有 clip(r) → [0.80,1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3182,10 +3182,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · 只有 clip(r) = 1.20 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3217,10 +3217,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3259,10 +3259,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3305,14 +3305,14 @@
       "lang": "zh",
       "width": 390,
       "entry": "previous",
-      "previousText": "循环 | w = 2.00 · r = 1.50 | importance ratio = 一版权重的概率 ÷ 另一版的概率 | 把两个结果记为 w 和 r，不要混用。 | behavior 修正 · v1 ÷ v0 | 样本来自哪版权重？ | w = p_prox(x) ÷ p_behave(x) | w = 0.50 ÷ 0.25 = 2.00 | w 越大，这个 token 的权重越大 | w = 2.00 | x | current-policy 比率 · v2 ÷ v1 | 分数相对参照变了多少？ | r = p_theta(x) ÷ p_prox(x) | r = 0.75 ÷ 0.50 = 1.50 | r = 1 表示分数没有变化 | r = 1.50 | x | AReaL 62d4175 · 构造例 · 未运行训练",
+      "previousText": "循环 | w = 2.00 · r = 1.50 | importance ratio = 一版权重的概率 ÷ 另一版的概率 | w = 0.50 ÷ 0.25 = 2.00 · v1 ÷ v0 | w 把 v0 样本校正到 v1 | r = 0.75 ÷ 0.50 = 1.50 · v2 ÷ v1 | r 衡量 v2 相对 v1 的变化 | w×r=(0.50/0.25)×(0.75/0.50)=3.00 | w：v0→v1 校正 · r：v2 相对 v1 变化 | 只裁 r · w 由独立 cap 处理 | 直接裁 w×r = 另一种算法 | AReaL 62d4175 · 构造例 · 未运行训练",
       "states": [
         {
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -3346,8 +3346,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -3381,8 +3381,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -3416,10 +3416,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 · 超出 [0.80, 1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · 只有 clip(r) → [0.80,1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3451,10 +3451,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · 只有 clip(r) = 1.20 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3486,10 +3486,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3528,10 +3528,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3580,10 +3580,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3632,8 +3632,8 @@
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -3667,8 +3667,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -3702,8 +3702,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -3737,10 +3737,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 · outside [0.80, 1.20] | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · only clip(r) → [0.80,1.20] | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3772,10 +3772,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · only clip(r) = 1.20 | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3807,10 +3807,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3849,10 +3849,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -3895,14 +3895,14 @@
       "lang": "en",
       "width": 430,
       "entry": "previous",
-      "previousText": "loops | w = 2.00 · r = 1.50 | importance ratio = one policy’s probability ÷ another’s | Name the outputs w and r; keep them separate. | behavior correction · v1 ÷ v0 | where did this sample come from? | w = p_prox(x) ÷ p_behave(x) | w = 0.50 ÷ 0.25 = 2.00 | larger w gives this token more weight | w = 2.00 | x | current-policy ratio · v2 ÷ v1 | how much did the score change? | r = p_theta(x) ÷ p_prox(x) | r = 0.75 ÷ 0.50 = 1.50 | r = 1 would mean no change | r = 1.50 | x | AReaL 62d4175 · constructed · no training run",
+      "previousText": "loops | w = 2.00 · r = 1.50 | importance ratio = one policy’s probability ÷ another’s | w = 0.50 ÷ 0.25 = 2.00 · v1 ÷ v0 | w corrects the v0 sample to v1 | r = 0.75 ÷ 0.50 = 1.50 · v2 ÷ v1 | r measures v2’s move from v1 | w×r=(0.50/0.25)×(0.75/0.50)=3.00 | w: v0→v1 correction · r: v2 change vs v1 | clip only r · cap w separately | clipping w×r = another algorithm | AReaL 62d4175 · constructed · no training run",
       "states": [
         {
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -3936,8 +3936,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -3971,8 +3971,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
           "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
@@ -4006,10 +4006,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 · outside [0.80, 1.20] | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · only clip(r) → [0.80,1.20] | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -4041,10 +4041,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · only clip(r) = 1.20 | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -4076,10 +4076,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -4118,10 +4118,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
-          "captionText": "Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.",
+          "aria": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
+          "captionText": "Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.",
           "captionOverflow": 0,
-          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | r = 1.50 → 1.20 · allowed [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · clipped | minimize loss → raise p_theta | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
+          "visibleText": "loops | rewards → loss | advantage = result − expectation · Ch. 19 Step 1 | same prompt as x · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | response tokens inherit A · Ch. 6 Step 5 | Ch. 19 Step 1 · cards: A = ±2 by hand | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · clipped | selected clipped: no further p_theta push | A=−2: max(+3.00, +2.40) = +3.00 · raw | minimize loss → lower p_theta | AReaL 62d4175 · constructed · no training run",
           "advantageParts": [
             {
               "id": "rewards",
@@ -4170,10 +4170,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -4222,8 +4222,8 @@
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -4257,8 +4257,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -4292,8 +4292,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -4327,10 +4327,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 · 超出 [0.80, 1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · 只有 clip(r) → [0.80,1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -4362,10 +4362,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · 只有 clip(r) = 1.20 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -4397,10 +4397,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -4439,10 +4439,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -4485,14 +4485,14 @@
       "lang": "zh",
       "width": 430,
       "entry": "previous",
-      "previousText": "循环 | w = 2.00 · r = 1.50 | importance ratio = 一版权重的概率 ÷ 另一版的概率 | 把两个结果记为 w 和 r，不要混用。 | behavior 修正 · v1 ÷ v0 | 样本来自哪版权重？ | w = p_prox(x) ÷ p_behave(x) | w = 0.50 ÷ 0.25 = 2.00 | w 越大，这个 token 的权重越大 | w = 2.00 | x | current-policy 比率 · v2 ÷ v1 | 分数相对参照变了多少？ | r = p_theta(x) ÷ p_prox(x) | r = 0.75 ÷ 0.50 = 1.50 | r = 1 表示分数没有变化 | r = 1.50 | x | AReaL 62d4175 · 构造例 · 未运行训练",
+      "previousText": "循环 | w = 2.00 · r = 1.50 | importance ratio = 一版权重的概率 ÷ 另一版的概率 | w = 0.50 ÷ 0.25 = 2.00 · v1 ÷ v0 | w 把 v0 样本校正到 v1 | r = 0.75 ÷ 0.50 = 1.50 · v2 ÷ v1 | r 衡量 v2 相对 v1 的变化 | w×r=(0.50/0.25)×(0.75/0.50)=3.00 | w：v0→v1 校正 · r：v2 相对 v1 变化 | 只裁 r · w 由独立 cap 处理 | 直接裁 w×r = 另一种算法 | AReaL 62d4175 · 构造例 · 未运行训练",
       "states": [
         {
           "phase": 0,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -4526,8 +4526,8 @@
           "phase": 1,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -4561,8 +4561,8 @@
           "phase": 2,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
           "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
@@ -4596,10 +4596,10 @@
           "phase": 3,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 · 超出 [0.80, 1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · 只有 clip(r) → [0.80,1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -4631,10 +4631,10 @@
           "phase": 4,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · 只有 clip(r) = 1.20 | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -4666,10 +4666,10 @@
           "phase": 5,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",
@@ -4708,10 +4708,10 @@
           "phase": 6,
           "finalPhase": 6,
           "counter": "03 / 06",
-          "aria": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
-          "captionText": "奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。",
+          "aria": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
+          "captionText": "奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。",
           "captionOverflow": 0,
-          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | r = 1.50 → 1.20 · 允许 [0.80, 1.20] | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 最小化 loss → 提高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
+          "visibleText": "循环 | 奖励 → loss | advantage = 实际结果 − 模型预期 · 第 19 章第 1 步 | 与 x 同 prompt · rewards = [1, 0] | expectation = (1+0)÷2 = 0.50 | A = reward − 0.50 = [+0.50, −0.50] | 回答中的 token 继承 A · Ch. 6 Step 5 | Ch. 19 Step 1 · 卡片：A = ±2 手算 | raw r = 1.50 · max(loss) = −min(A r, A clip(r)) | A=+2: max(−3.00, −2.40) = −2.40 · 裁剪值 | 选中裁剪支路：不再推高 p_theta | A=−2: max(+3.00, +2.40) = +3.00 · 原始值 | 最小化 loss → 降低 p_theta | AReaL 62d4175 · 构造例 · 未运行训练",
           "advantageParts": [
             {
               "id": "rewards",

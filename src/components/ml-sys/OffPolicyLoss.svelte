@@ -73,7 +73,7 @@
     L('clipped: −A × 1.20 = −2.40', '裁剪：−A × 1.20 = −2.40'),
     L('max(−3.00, −2.40) = −2.40', 'max(−3.00, −2.40) = −2.40'),
     L('the clipped candidate wins', '选择裁剪后的候选值'),
-    L('minimize loss → raise p_theta', '最小化 loss → 提高 p_theta'),
+    L('selected clipped branch → no further p_theta push', '选中裁剪支路 → 不再推高 p_theta'),
   ]);
   const negativeLoss = card('negative-loss', L('HAND EXAMPLE · A = −2', '手算例 · A = −2'), 'orange', [
     L(`raw: −A × r = +2 × 1.50 = +${OFF_POLICY_NEGATIVE.unclippedLoss.toFixed(2)}`, `原始：−A × r = +2 × 1.50 = +${OFF_POLICY_NEGATIVE.unclippedLoss.toFixed(2)}`),
@@ -166,8 +166,8 @@
       { action: L('Name the outputs w and r; keep them separate.', '把两个结果记为 w 和 r，不要混用。'), cards: [behaviorRatioDone, policyRatioDone] },
     ],
   }, {
-    caption: 'Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.',
-    captionZh: '奖励先变成优势分。比率裁剪后，优势分的正负决定取哪个 loss。',
+    caption: 'Rewards become advantages. Only clip(r) is bounded; the advantage sign picks the larger loss.',
+    captionZh: '奖励先变成优势分。只有 clip(r) 受限，优势分的正负决定取哪个 loss。',
     title: 'From rewards to a clipped loss', titleZh: '从奖励到裁剪后的 loss',
     mobileTitle: 'rewards → loss', mobileTitleZh: '奖励 → loss',
     subtitle: L('advantage = result − expectation · Ch. 19 Step 1', 'advantage = 实际结果 − 模型预期 · 第 19 章第 1 步'),
@@ -177,10 +177,10 @@
       { action: L('One prompt has responses with rewards 1 and 0.', '同一个 prompt 的两个回答，reward 分别是 1 和 0。'), cards: [] },
       { action: L('Mean 0.50 → advantages +0.50 and −0.50.', '平均 reward 0.50 → 优势分 +0.50 和 −0.50。'), cards: [] },
       { action: L('Tokens inherit advantages; cards use ±2 by hand.', 'token 继承回答的优势分；卡片用 ±2 手算。'), cards: [] },
-      { action: L('The raw ratio sits outside the allowed interval.', '原始比率落在允许区间之外。'), cards: [] },
-      { action: L('Clamp 1.50 to the upper bound 1.20.', '把 1.50 裁到上界 1.20。'), cards: [] },
-      { action: L('With A = +2, clipping gives the larger loss.', 'A = +2 时，裁剪后的 loss 更大。'), cards: [positiveLoss] },
-      { action: L('With A = −2, the raw loss stays larger.', 'A = −2 时，未裁剪的 loss 更大。'), cards: [positiveLoss, negativeLoss], note: L('At r = 1, both candidates are equal and clipping changes nothing.', 'r = 1 时两个候选值相等，裁剪不改变结果。') },
+      { action: L('Only clip(r) must enter [0.80,1.20]; raw r stays 1.50.', '只有 clip(r) 必须落进 [0.80,1.20]，raw r 保持 1.50。'), cards: [] },
+      { action: L('Clip that copy to 1.20; leave raw r at 1.50.', '把裁剪副本压到 1.20，raw r 仍为 1.50。'), cards: [] },
+      { action: L('A = +2 selects clipped: max(loss) = −min(A r, A clip(r)).', 'A = +2 选裁剪值：max(loss) = −min(A r, A clip(r))。'), cards: [positiveLoss] },
+      { action: L('A = −2 selects raw: the raw r was never clipped.', 'A = −2 选原始值：raw r 没有被裁剪。'), cards: [positiveLoss, negativeLoss], note: L('At r = 1, both candidates are equal and clipping changes nothing.', 'r = 1 时两个候选值相等，裁剪不改变结果。') },
     ],
   }, {
     caption: "Default keeps both. A 1.5 cap zeroes A's weight, but the denominator stays two.",
@@ -355,12 +355,12 @@
         {#if phase >= 3}
           {@const markerRatio = phase === 3 ? first.ratio : first.clippedRatio}
           {#if phone}
-            <text data-ratio-marker={markerRatio} x="15" y="158" class="small">{phase === 3 ? t('r = 1.50 · outside [0.80, 1.20]', 'r = 1.50 · 超出 [0.80, 1.20]') : t('r = 1.50 → 1.20 · allowed [0.80, 1.20]', 'r = 1.50 → 1.20 · 允许 [0.80, 1.20]')}</text>
+            <text data-ratio-marker={markerRatio} x="15" y="158" class="small">{phase === 3 ? t('raw r = 1.50 · only clip(r) → [0.80,1.20]', 'raw r = 1.50 · 只有 clip(r) → [0.80,1.20]') : phase === 4 ? t('raw r = 1.50 · only clip(r) = 1.20', 'raw r = 1.50 · 只有 clip(r) = 1.20') : 'raw r = 1.50 · max(loss) = −min(A r, A clip(r))'}</text>
           {:else}
             {@const railX = 80}
             {@const railW = W - 2 * railX}
-            <text x="20" y="232" class="small">{t('ratio ruler · allowed [0.80, 1.20]', '比率尺 · 允许范围 [0.80, 1.20]')}</text>
-            <text x={W - 20} y="232" text-anchor="end" class="mono">{phase === 3 ? 'r = 1.50' : 'clipped r = 1.20'}</text>
+            <text x="20" y="232" class="small">{t('only clip(r) is bounded · [0.80,1.20]', '只有 clip(r) 受限 · [0.80,1.20]')}</text>
+            <text x={W - 20} y="232" text-anchor="end" class="mono">{phase === 3 ? 'raw r = 1.50' : phase === 4 ? 'raw r = 1.50 · clip(r) = 1.20' : 'raw r = 1.50 · max(loss) = −min(A r, A clip(r))'}</text>
             <rect x={railX} y="250" width={railW} height="8" rx="4" fill="var(--panel)" stroke="var(--line)" />
             <rect x={railX + railW * 0.4} y="250" width={railW * 0.2} height="8" fill="var(--accent-soft)" />
             {#each [0, 0.8, 1.2, 2] as tick}
@@ -384,7 +384,7 @@
           <g data-card="positive-loss">
             <rect x="15" y="166" width="270" height={phase >= 6 ? 60 : 32} rx="8" fill="var(--panel)" stroke="var(--line)" />
             <text x="23" y="180" class="small">A=+2: max({signed(first.unclippedLoss)}, {signed(first.clippedLoss)}) = {signed(first.policyLoss)} · {t('clipped', '裁剪值')}</text>
-            <text x="23" y="194" class="small">{t('minimize loss → raise p_theta', '最小化 loss → 提高 p_theta')}</text>
+            <text x="23" y="194" class="small">{t('selected clipped: no further p_theta push', '选中裁剪支路：不再推高 p_theta')}</text>
           </g>
         {/if}
         {#if phase >= 6}

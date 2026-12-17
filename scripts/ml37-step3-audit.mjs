@@ -108,6 +108,11 @@ async function stageEntry(lang, width, height, entry) {
         if (state.ratioMarker !== expectedMarker) fail(scope, `phase ${state.phase} ratio ${state.ratioMarker} != ${expectedMarker}`);
         const expectedCards = state.phase >= 6 ? ['positive-loss', 'negative-loss'] : state.phase >= 5 ? ['positive-loss'] : [];
         if (state.cards.join(',') !== expectedCards.join(',')) fail(scope, `phase ${state.phase} cards ${state.cards.join(',')}`);
+        if (state.phase === 3 || state.phase === 4) {
+          for (const text of ['raw r = 1.50', lang === 'zh' ? '只有 clip(r)' : 'only clip(r)']) {
+            if (!state.visibleText.includes(text)) fail(scope, `phase ${state.phase} missing raw/clip boundary ${text}`);
+          }
+        }
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
@@ -131,6 +136,9 @@ async function stageEntry(lang, width, height, entry) {
             for (const text of ['response tokens inherit', 'cards: A = ±2']) {
               if (!state.visibleText.includes(text)) fail(scope, `missing final inheritance ${text}`);
             }
+          }
+          for (const text of ['raw r = 1.50', '−min(A r, A clip(r))', lang === 'zh' ? '不再推高 p_theta' : 'no further p_theta push']) {
+            if (!state.visibleText.includes(text)) fail(scope, `missing final selected-branch consequence ${text}`);
           }
         }
         if (entry === 'direct' && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) {
@@ -186,7 +194,7 @@ async function deepEntry(lang, width, height) {
     if (record.bodyOverflow > 1 || record.documentOverflow > 1) fail(scope, `overflow body=${record.bodyOverflow} document=${record.documentOverflow}`);
     if (record.formulaOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (!record.heading?.includes('3')) fail(scope, `wrong heading ${record.heading}`);
-    for (const text of ['[1,0]', '0.50', '+0.50', '−0.50', lang === 'zh' ? '第 6 章第 5 步' : 'Ch. 6 Step 5', lang === 'zh' ? '第 19 章第 1 步' : 'Ch. 19 Step 1', '+2', '−2']) {
+    for (const text of ['[1,0]', '0.50', '+0.50', '−0.50', lang === 'zh' ? '第 6 章第 5 步' : 'Ch. 6 Step 5', lang === 'zh' ? '第 19 章第 1 步' : 'Ch. 19 Step 1', '+2', '−2', lang === 'zh' ? '原目标' : 'original objective']) {
       if (!record.text.includes(text)) fail(scope, `missing deep content ${text}`);
     }
     await page.press('Escape');
