@@ -1,35 +1,60 @@
-## Step 1 · A false barge-in can discard a reply
+## Step 1 · Ordinary interruption before the final
 
-> **In one line:** A cough interrupts reply A, and empty ASR text does not bring its remaining audio back.
+> **In one line:** With recovery off, a speech start interrupts open reply A; a successful empty final queues an input, then produces `turn.empty` and no prompt.
 
 ### On the stage
 
-- This is a new constructed example. Reply A has three audio chunks: A1, A2 and A3. It does not reuse Chapter 12's reply or timestamps.
-- VAD detects speech starts, and ASR turns sound into text. The blue A1 chunk is playing; A2 and A3 wait in queue.
-- `speech.started` carries the cough. Reply A receives `INTERRUPT`. The cancellation request reaches the matching LLM/TTS work first; then A2 and A3 turn orange as output that will not be heard, and A1 finishes as heard. Each change gets its own animation phase.
-- ASR finishes with empty text. This finished ASR answer is the final transcript. Nothing in the visible path restarts reply A. Ch. 12 Step 3 explains why the fence cannot recall audio already delivered to the client.
+- This is a new constructed example on the **ordinary path with recovery off**. Reply A is still open in Dialog. Its three audio chunks have explicit starting positions: A1 has already played on the device, A2 has reached the browser but waits unplayed, and A3 is still reply work on the server. These are logical teaching chunks, not protocol-sized chunks or measured timings.
+- PCM means sound samples. The input map separates three routes: listener PCM reaches both VAD and ASR, VAD's start and stop events go directly to Dialog, and ASR's final goes to Dialog. VAD marks speech boundaries, ASR turns the closed segment into a final transcript, and Dialog owns the open reply and the next conversation input.
+- The output map follows Dialog through LLM/TTS, the pacer and server, then the device. LLM writes reply text, TTS makes sound, the pacer and server deliver it, and the device plays samples. Delivery to a connection is not acoustic playback.
+- **Phase 1:** VAD emits `speech.started(t_ms)` for the constructed cough. The same PCM also goes to ASR. The event carries a timestamp, not the cough's audio.
+- **Phase 2:** Dialog closes reply A and emits `interrupt[A]`. **Phase 3:** the graph and pacer fence A3 before delivering that control to LLM/TTS. **Phase 4:** the matching local LLM/TTS reply tasks cancel. This order follows the graph's fence-before-control rule; it is not a wall-clock measurement.
+- **Phase 5:** the reference browser discards delivered A2 without playing it. A1 stays played. The constructed result therefore distinguishes A2, delivered but not played, from A3, fenced before delivery.
+- **Phase 6:** `speech.stopped` closes the utterance, and ASR returns a successful empty final. **Phase 7:** Dialog first emits `turn.queued`, meaning the input waits. It then emits `turn.empty`, meaning no prompt and no model-history user message. No new LLM/TTS work starts, and this ordinary path does not resume A.
+- **Phase 8:** a separate nonempty comparison gives final `“stop”` to the same role map. Dialog creates a user message and reply B, whose work goes through LLM/TTS and delivery to the device. Reply B has a different identity from old reply A; the two final texts are separate inputs, not two fates played in one session.
+- Swatches label blue as played, orange as waiting, and red as discarded or cancelled. A1 is blue, waiting A2/A3 and LLM/TTS work start orange, then discarded A2/A3 and cancelled LLM/TTS work turn red. The final phase keeps both final-transcript branches, `interrupt[A]`, A3's fence, task cancellation, A2's drop and the arithmetic visible. Phones keep the same chain in two compact `now` lines plus the chunk and branch cards. For space, the phone empty card writes only `A STOPPED`, `turn.queued`, `turn.empty` and `no prompt`; the omitted model-history user message and new reply work are absent there for the same reason as on desktop.
 
 ### Formula
 
-$$M=C-H$$
+$$M=C-P$$
 
 | Symbol | What it is | Source |
 |---|---|---|
-| $M$ | Chunks the listener never hears | This step |
-| $C$ | Total chunks in constructed reply A | `BARGE_IN_REPLY_CHUNK_COUNT` |
-| $H$ | Chunks heard before the interrupt | `BARGE_IN_HEARD_CHUNK_COUNT` |
+| $M$ | Constructed audio chunks not played | This step |
+| $C$ | Audio chunks in constructed reply A | `BARGE_IN_REPLY_CHUNK_COUNT` |
+| $P$ | Segments already played on the device | `BARGE_IN_HEARD_CHUNK_COUNT` |
 
 ### The numbers on the stage
 
-$$M=3-1=2\text{ chunks}$$
+$$M=3-1=2\text{ audio chunks not played}$$
 
-The number three is a teaching choice, not a protocol chunk size. The source supports the state transition; it does not report how often this loss occurs.
+| Animation phase | Object that changes | Result before the next phase |
+|---|---|---|
+| 1 | VAD and the utterance | `speech.started(t_ms)`; PCM continues to ASR |
+| 2 | Dialog and reply A | `interrupt[A]`; A closes |
+| 3 | Pacer and server output | A3 is fenced before control delivery |
+| 4 | LLM/TTS reply tasks | Matching local tasks cancel |
+| 5 | Browser playback queue | A2 is dropped unplayed; A1 remains played |
+| 6 | ASR result | `speech.stopped` closes the segment; successful final `""` |
+| 7 | Dialog's next-turn state | `turn.queued → turn.empty`; no prompt, model-history user message or new reply work |
+| 8 | Separate nonempty example | `“stop”` creates a user message and reply B |
+| 9 | Reply A's segment count | $3-1=2$ not played; A does not resume |
+
+### Source background
+
+The concrete profile routes turn-detection PCM and session events to ASR and Dialog, Dialog output to LLM and TTS, and component output to the client. The VAD-node hook emits `speech.started`; raw Silero only reports detector boundaries. `OpenAITranscriptionRecognizer` waits for `speech.stopped`, `commit` or input EOS to close the utterance before it returns one whole-segment final (`examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-base-clone/launch.yaml:23-79`; `models/vad/session.py:54-59,89-114,233-243`; `audio/segmentation.py:81-109`; `models/streaming_cascade/recognizers.py:280-315`).
+
+Dialog's ordinary `SPEECH_STARTED` branch calls `interrupt_reply` only when a reply is open. The graph fences old-turn output before control delivery, and `Replier.control` cancels the matching local task. This is not proof of a remote GPU abort or an acoustic stop time (`models/streaming_cascade/dialog.py:545-560,943-978`; `pipeline/session_graph.py:479-581,1075-1085`; `models/streaming_cascade/base.py:296-327,340-351`).
+
+Every ordinary final first calls `queue_input`, which emits `turn.queued`. For a nonempty final, Dialog then appends a model-history user message and starts the next reply. For a successful empty final, `respond` returns `turn.empty`; it adds no model-history user message and emits no prompt. The server may still publish a completed empty-turn response (`models/streaming_cascade/dialog.py:503-507,646-662,982-1002,1104-1115,1173-1197`; `serve/realtime/session_bridge.py:600-613`; `tests/unit_test/pipeline/test_session_graph.py:1401-1405`).
+
+Ch. 12 Step 1 already distinguished delivery from playback. `DeliveryPacer.sent()` counts connection handoff, not samples played by the device. The reference browser separately queues samples, reports its played position and can discard unplayed samples after cancellation. The stage's A1 and A2 positions are explicit constructed inputs, not facts inferred from `delivered_ms` (`pipeline/session_delivery.py:161-177`; `playground/cascade/frontend/orb/worklet.js:45-150`; `playground/cascade/frontend/orb/reply_media_gate.js:31-49`; `playground/cascade/frontend/orb/session.js:203-214`).
 
 ### Next
 
-The next step enables tentative recovery for the same kind of start. It holds the undelivered chunks instead of discarding them immediately.
+Step 2 asks which effective component contracts can hold A2 and A3 until that final arrives instead of following this ordinary interrupt path.
 
-Sources: `sglang_omni/models/streaming_cascade/dialog.py:485-507,545-560,1114-1115`; `tests/unit_test/models/test_streaming_cascade.py:161-178`; `docs/developer_reference/full_duplex_guide.md:297-305`.
+Sources: `examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-base-clone/launch.yaml:23-79`; `sglang_omni/models/vad/session.py:54-59,89-114,233-243`; `sglang_omni/audio/segmentation.py:81-109`; `sglang_omni/models/streaming_cascade/recognizers.py:63-97,280-315`; `sglang_omni/models/streaming_cascade/dialog.py:485-507,545-560,583-662,943-1002,1104-1115,1173-1197`; `sglang_omni/models/streaming_cascade/base.py:216-225,296-327,340-351`; `sglang_omni/pipeline/session_graph.py:479-581,1060-1104,1122-1130,1201-1279,1429-1452`; `sglang_omni/pipeline/session_delivery.py:57-84,161-177`; `sglang_omni/serve/realtime/session_bridge.py:383-391,510-520,600-613`; `sglang_omni/serve/realtime/projection.py:204-221`; `playground/cascade/frontend/orb/worklet.js:45-150`; `playground/cascade/frontend/orb/reply_media_gate.js:31-49`; `tests/unit_test/models/test_streaming_cascade.py:161-178`.
 
 ## Step 2 · Admission chooses recovery or ordinary interruption
 

@@ -1,35 +1,60 @@
-## 第 1 步 · 误打断会丢掉回答
+## 第 1 步 · final 到来前的普通打断
 
-> **一句话：** 咳嗽会打断回答 A；空 ASR 文本不会让剩余声音重新播放。
+> **一句话：** 恢复关闭时，语音开始打断打开的回答 A；成功的空 final 先让输入等待，再产生 `turn.empty`，没有新 prompt。
 
 ### 图上是什么
 
-- 这是一个新构造例。回答 A 有 A1、A2、A3 三段声音，不沿用第 12 章的回答或时间戳。
-- VAD 检测语音开始，ASR 把声音转成文字。蓝色 A1 正在播放，A2、A3 在队列里等待。
-- `speech.started` 带来咳嗽。回答 A 收到 `INTERRUPT`。对应 LLM/TTS 工作先收到取消请求；随后 A2、A3 变成橙色，表示不会再听到，A1 最后记为已听完。每个变化都有独立动画相位。
-- ASR 完成时文本为空。这份完成结果就是 final transcript。图中的路径不会让回答 A 重新播放。第 12 章第 3 步已经说明，删除边界无法收回交给 client 的声音。
+- 这是**恢复关闭的普通路径**上的新构造例，回答 A 在 Dialog 中仍然打开。三段声音有明确的初始位置：A1 已在设备播放，A2 已交给浏览器但等待播放，A3 仍是服务器上的回答工作。它们是逻辑教学段，不是协议规定的 chunk，也不是测得的时间。
+- PCM 是声音采样点。输入地图分开三条路：听者的 PCM 同时交给 VAD 和 ASR，VAD 的开始、停止事件直接交给 Dialog，ASR 的 final 也交给 Dialog。VAD 标出语音边界，ASR 把结束的整段声音变成 final transcript，Dialog 管理打开的回答和下一条对话输入。
+- 输出地图从 Dialog 经过 LLM/TTS、pacer 和服务器，最后到设备。LLM 写回答文字，TTS 生成声音，pacer 和服务器负责交付，设备播放采样点。交给连接不等于设备已经播放。
+- **第 1 相：** VAD 为构造的咳嗽发出 `speech.started(t_ms)`，同一份 PCM 也交给 ASR。这个事件携带时间戳，不携带咳嗽声音。
+- **第 2 相：** Dialog 关闭回答 A 并发出 `interrupt[A]`。**第 3 相：** graph 和 pacer 先删除 A3，再把控制交给 LLM/TTS。**第 4 相：**对应的本地 LLM/TTS 回答 task 取消。这个顺序遵循 graph 先删输出、再传控制的规则，不是实际计时。
+- **第 5 相：**参考浏览器丢弃已交付但未播放的 A2，A1 保持已播放。这样，A2 是「已交付、未播放」，A3 是「交付前删除」，两种位置没有混在一起。
+- **第 6 相：**`speech.stopped` 结束这段语音，ASR 返回成功的空 final。**第 7 相：**Dialog 先发出 `turn.queued`，表示输入在等待；再发出 `turn.empty`，表示没有 prompt，也没有模型历史用户消息。新的 LLM/TTS 工作不启动，普通路径也不恢复 A。
+- **第 8 相：**另用非空 final「停止」走过同一角色地图。Dialog 创建用户消息和回答 B，B 的工作经过 LLM/TTS 和交付路径到达设备。B 与旧回答 A 是不同身份；两种 final 文本是独立输入，不是同一 session 连续播放的两种结局。
+- 色块标明蓝色是已播放，橙色是等待，红色是丢弃或取消。A1 为蓝色，等待的 A2、A3 和 LLM/TTS 工作起初为橙色，随后被丢弃的 A2、A3 和被取消的 LLM/TTS 工作变为红色。末相保留两种 final 分支、`interrupt[A]`、A3 删除、task 取消、A2 丢弃和算式。手机用两行紧凑 `now` 加声音卡和分支卡保留同一条链。受宽度限制，手机的空分支卡只写 `A STOPPED`、`turn.queued`、`turn.empty` 和 `no prompt`；模型历史用户消息和新回答工作同样没有产生，这里统一说明，不在卡上重复。
 
 ### 公式
 
-$$M=C-H$$
+$$M=C-P$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $M$ | 听者没有听到的段数 | 本步 |
-| $C$ | 构造回答 A 的总段数 | `BARGE_IN_REPLY_CHUNK_COUNT` |
-| $H$ | 打断前已经听完的段数 | `BARGE_IN_HEARD_CHUNK_COUNT` |
+| $M$ | 构造例里没有播放的声音段数 | 本步 |
+| $C$ | 构造回答 A 的声音段数 | `BARGE_IN_REPLY_CHUNK_COUNT` |
+| $P$ | 已经在设备播放的段数 | `BARGE_IN_HEARD_CHUNK_COUNT` |
 
 ### 代入图上的数
 
-$$M=3-1=2\text{ 段}$$
+$$M=3-1=2\text{ 段声音未播放}$$
 
-三段是教学选择，不是协议规定的 chunk 数。源码支持这种状态变化，没有报告这种丢失发生的频率。
+| 动画相位 | 改变的对象 | 进入下一相前的结果 |
+|---|---|---|
+| 1 | VAD 和这段语音 | `speech.started(t_ms)`；PCM 继续交给 ASR |
+| 2 | Dialog 和回答 A | `interrupt[A]`；A 关闭 |
+| 3 | pacer 和服务器输出 | 先删除 A3，再传递控制 |
+| 4 | LLM/TTS 回答 task | 对应的本地 task 取消 |
+| 5 | 浏览器播放队列 | A2 未播放就丢弃；A1 保持已播放 |
+| 6 | ASR 结果 | `speech.stopped` 结束整段；成功的 final 为 `""` |
+| 7 | Dialog 的下一 turn 状态 | `turn.queued → turn.empty`；没有 prompt、模型历史用户消息或新回答工作 |
+| 8 | 独立的非空对照 | 「停止」创建用户消息和回答 B |
+| 9 | 回答 A 的段数 | $3-1=2$ 段未播放；A 不恢复 |
+
+### 源码背景
+
+具体 profile 把 turn-detection 的 PCM 和 session 事件路由给 ASR 和 Dialog，把 Dialog 输出路由给 LLM 和 TTS，再把组件输出交给 client。VAD 节点的 hook 发出 `speech.started`；原始 Silero 只报告检测边界。`OpenAITranscriptionRecognizer` 等 `speech.stopped`、`commit` 或输入 EOS 结束整段后，才返回一个 final（`examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-base-clone/launch.yaml:23-79`；`models/vad/session.py:54-59,89-114,233-243`；`audio/segmentation.py:81-109`；`models/streaming_cascade/recognizers.py:280-315`）。
+
+Dialog 的普通 `SPEECH_STARTED` 分支只在回答打开时调用 `interrupt_reply`。graph 先删除旧 turn 输出，再传递控制；`Replier.control` 取消对应的本地 task。这不能证明远程 GPU 已中止，也不能证明设备在哪个时刻停止播放（`models/streaming_cascade/dialog.py:545-560,943-978`；`pipeline/session_graph.py:479-581,1075-1085`；`models/streaming_cascade/base.py:296-327,340-351`）。
+
+每份普通 final 都先调用 `queue_input`，发出 `turn.queued`。非空 final 随后增加模型历史用户消息并启动下一回答。成功的空 final 则让 `respond` 返回 `turn.empty`，不增加模型历史用户消息，也不发出 prompt。服务器仍可发布一个完成的 empty-turn response（`models/streaming_cascade/dialog.py:503-507,646-662,982-1002,1104-1115,1173-1197`；`serve/realtime/session_bridge.py:600-613`；`tests/unit_test/pipeline/test_session_graph.py:1401-1405`）。
+
+第 12 章第 1 步已经区分交付和播放。`DeliveryPacer.sent()` 统计交给连接的声音，不统计设备播放的采样点。参考浏览器另外维护采样队列，报告实际播放位置，也能在取消后丢弃未播放采样。台上的 A1、A2 位置是明确构造的输入，不是从 `delivered_ms` 推出来的事实（`pipeline/session_delivery.py:161-177`；`playground/cascade/frontend/orb/worklet.js:45-150`；`playground/cascade/frontend/orb/reply_media_gate.js:31-49`；`playground/cascade/frontend/orb/session.js:203-214`）。
 
 ### 接下来
 
-下一步对同一种语音开始启用 tentative recovery。它先保留未交付的声音，不再立刻丢弃。
+第 2 步回答哪些生效组件契约能让 A2、A3 等到 final 到来，而不走这条普通打断路径。
 
-来源：`sglang_omni/models/streaming_cascade/dialog.py:485-507,545-560,1114-1115`；`tests/unit_test/models/test_streaming_cascade.py:161-178`；`docs/developer_reference/full_duplex_guide.md:297-305`。
+来源：`examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-base-clone/launch.yaml:23-79`；`sglang_omni/models/vad/session.py:54-59,89-114,233-243`；`sglang_omni/audio/segmentation.py:81-109`；`sglang_omni/models/streaming_cascade/recognizers.py:63-97,280-315`；`sglang_omni/models/streaming_cascade/dialog.py:485-507,545-560,583-662,943-1002,1104-1115,1173-1197`；`sglang_omni/models/streaming_cascade/base.py:216-225,296-327,340-351`；`sglang_omni/pipeline/session_graph.py:479-581,1060-1104,1122-1130,1201-1279,1429-1452`；`sglang_omni/pipeline/session_delivery.py:57-84,161-177`；`sglang_omni/serve/realtime/session_bridge.py:383-391,510-520,600-613`；`sglang_omni/serve/realtime/projection.py:204-221`；`playground/cascade/frontend/orb/worklet.js:45-150`；`playground/cascade/frontend/orb/reply_media_gate.js:31-49`；`tests/unit_test/models/test_streaming_cascade.py:161-178`。
 
 ## 第 2 步 · 准入选择恢复或普通打断
 

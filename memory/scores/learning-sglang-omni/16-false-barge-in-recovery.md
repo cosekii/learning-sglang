@@ -8,6 +8,20 @@
 - 固定 build **139 页**；transcript 双跑同 SHA-256 `63489eb945e35da634592cc00c0350120e9d89dae031584747f9b271ee4aee09`，目标 readability／deep／zh／英中三宽 mobile 通过。协调审计覆盖英中桌面、中文手机 direct／previous、reduced-motion 与双语抽屉；代表实图已目检。k1 当前审计的 10 个失败逐条核对为旧文案或旧探针断言，未形成内容洞。
 - 独立只读子代理因 API key 未授权未运行；真实儿童冷读、实时动画 pacing、真实 SGLang Omni／模型／GPU／session 与辅助技术验证未运行。证据 `state/coord-1217-1240-review/fixed-review.md`。
 
+## 2026-12-17 作者 scoped 复审 · Omni-191 Step 1 与相邻接缝
+
+**general reviewer 终审 scoped GO，must-fix 0；finding 留给协调固定复审。** Step 1 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、显示洞 **0**。Ch.15 Step 9→Step 1 和 Step 1→2 的对象、计数与路线连续。R1 小学生复述：恢复关闭时，咳嗽让回答 A 停下。空识别先让输入等待，但没有新 prompt，A 不恢复；「停止」则让回答 B 开始。
+
+- 普通路径先演 VAD 的 `speech.started` 直达 Dialog，PCM 同时进入 VAD 和 ASR，ASR final 再进入 Dialog。Dialog 打断 A 后，graph 先删除 A3，再取消对应的本地 LLM/TTS task；浏览器丢弃已交付但未播放的 A2，A1 保持已播放。
+- 成功的空 final 依次产生 `turn.queued` 和 `turn.empty`，没有模型历史用户消息或新 prompt。独立的非空 final「停止」创建回答 B。末相和 reduced-motion 保留打断、A3 删除、task 取消、A2 丢弃、final 和 queued/empty 的完整链。
+- 十相依次改变角色、A2/A3、颜色、定义与分支。橙色的等待对象只在前五相存在，红色的丢弃／取消对象从第 3 相出现；色块同步显示。PCM、三个逻辑声音段和 `3−1=2` 都有白话或算式。双语 deep 与 MDX 对齐 pinned 源码和独立对照。
+- `.bot/out/omni191-audit/report.json`：**22 entries、94 stage states、8 deep states、`failures=[]`**。覆盖英中桌面 direct／previous、英中 390 px direct／previous、英中 360／390／430 px reduced-motion 和双语抽屉。探针逐相检查对象状态、色块、ARIA、now／branch 卡片包含、CTM 实际字号和手机 controls；负控能检出错误的 A2 状态。最低可见字 **10.578407 CSS px**，手机 controls 最大底边 **843.203125 < 844**。
+- build **139 页**；transcript 连跑同 SHA-256 `33c40ffa9be9d3d3b571bbcb491612b32ef73130c1810089df5847181e643d3e`、5 steps、0 flags；Step 1 readability、deep-check、英文全章 mobile、中文 Step 1 三宽 mobile、`WAIT=23000` zh-check 和 `git diff --check` 全过。真实儿童冷读、真实 session／ASR／模型／GPU、辅助技术和全站回归未运行；当前模型不能读取 PNG，未声称视觉通过。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 1 | 12 | 恢复关闭时，咳嗽让回答 A 停下。空识别先让输入等待，但没有新 prompt，A 不恢复；「停止」则让回答 B 开始。 | 24 | 0 / 0 | GO · Omni-191 作者材料 |
+
 ## 2026-12-17 作者 scoped 复审 · Omni-184 Step 5 与 Step 4→5 接缝
 
 **general reviewer 终审 scoped GO，must-fix 0；finding 留给协调固定复审。** Step 5 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、显示洞 **0**。R1 小学生复述：第二段语音识别失败后，程序先关掉识别器，再关掉整个对话；两段暂存声音没有播出，旧回答也没有被标成完成。

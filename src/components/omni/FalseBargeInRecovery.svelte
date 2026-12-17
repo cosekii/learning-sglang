@@ -28,10 +28,10 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps: FlowScene[] = [{
-    caption: 'One cough interrupts reply A. Two of its three audio chunks never reach the listener.',
-    captionZh: '一声咳嗽打断回答 A。三段声音里，后两段再也播不到听者。',
-    title: 'A cough can throw away two sound chunks', titleZh: '一声咳嗽会丢掉两段声音',
-    phoneTitle: 'Cough: 2 chunks lost', phoneTitleZh: '咳嗽：丢掉两段声音',
+    caption: 'Ordinary path, recovery off: one start interrupts A. Empty text starts no prompt; A stays stopped.',
+    captionZh: '普通路径 · 恢复关闭：语音开始打断 A。空文本没有新 prompt，A 不恢复。',
+    title: 'One speech start, two final outcomes', titleZh: '同一次开始，两种 final 结果',
+    phoneTitle: 'Start → two finals', phoneTitleZh: '开始 → 两种 final',
     definition: 'false barge-in = VAD starts, but ASR finishes with no words', definitionZh: '误打断 = VAD 检测到开始，ASR 完成时没有话语',
     phoneDefinition: ['false barge-in = VAD starts,', 'but ASR finishes with no words'], phoneDefinitionZh: ['误打断 = VAD 检测到开始，', '但 ASR 完成时没有话语'],
     legend: 'blue = playing or heard · orange = stopped output or work', legendZh: '蓝 = 播放中或已听 · 橙 = 停止的声音或工作',
@@ -49,7 +49,7 @@
     heardAt: 5, outputAt: 4, outputState: 'not-heard', cancelAt: 3,
     costLabel: 'chunks not heard', costLabelZh: '段声音没听到', costDetail: 'Empty ASR text does not restart reply A.', costDetailZh: '空转写不会让回答 A 重新播放。',
     footnote: 'Constructed mechanism example · Ch. 12 Step 3 explains the ordinary fence', footnoteZh: '构造机制例 · 原删除边界见第 12 章第 3 步',
-    phoneFootnote: 'Constructed · Ch. 12 Step 3 fence', phoneFootnoteZh: '构造例 · 第 12 章第 3 步删除边界', desktopH: 560,
+    phoneFootnote: 'delivery ≠ playback', phoneFootnoteZh: '交付 ≠ 播放', desktopH: 664,
   }, {
     caption: 'The effective ASR component decides whether reply A waits or follows the old interrupt path.',
     captionZh: '生效的 ASR 组件决定回答 A 等待或走旧打断路径。',
@@ -172,7 +172,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [8, 9, 10, 8, 16];
+  const PHASE_COUNTS = [10, 9, 10, 8, 16];
   const NO_LOOP_BADGE_STEPS = new Set<number>();
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
@@ -203,7 +203,7 @@
   const phoneWorkY = $derived(cur.sessionClosedAt !== undefined ? 186 : cur.groupStart ? 207 : 190);
   const phoneChunkY = $derived(cur.sessionClosedAt !== undefined ? 192 : cur.groupStart ? 215 : 198);
   const phoneCostY = $derived(cur.sessionClosedAt !== undefined ? 222 : cur.groupStart ? 258 : 238);
-  const H = $derived(phone ? (step === 1 ? 291 : cur.sessionClosedAt !== undefined ? 292 : cur.costDetail2 ? 327 : cur.groupStart ? 324 : 304) : cur.desktopH);
+  const H = $derived(phone ? (step === 0 ? 292 : step === 1 ? 291 : cur.sessionClosedAt !== undefined ? 292 : cur.costDetail2 ? 327 : cur.groupStart ? 324 : 304) : cur.desktopH);
   const dy = $derived(cur.definition2 ? 20 : 0);
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const pendingSpeechIds = $derived(cur.groupStart === undefined ? [] : cur.groupStart === 'single' && phase < cur.events[0].at ? BARGE_IN_GROUP_SPEECH_IDS.slice(0, 1) : cur.groupStart === 'single' && phase < cur.events[1].at ? [...BARGE_IN_GROUP_SPEECH_IDS] : cur.groupStart === 'pair' && phase < cur.events[0].at ? [...BARGE_IN_GROUP_SPEECH_IDS] : phase < cur.events[2].at || cur.sessionClosedAt !== undefined ? BARGE_IN_GROUP_SPEECH_IDS.slice(1) : []);
@@ -278,6 +278,39 @@
   const recoveryPhoneOutcome = (run: typeof RECOVERY_RUNS[number]) => run.supported
     ? t(`running · ${BARGE_IN_MISSED_CHUNK_COUNT} held`, `运行中 · ${BARGE_IN_MISSED_CHUNK_COUNT} 段暂存`)
     : t(`cancel · ${BARGE_IN_MISSED_CHUNK_COUNT} not heard`, `已请求取消 · ${BARGE_IN_MISSED_CHUNK_COUNT} 段没听到`);
+
+  const STEP1_INPUT_ROLES = [
+    { id: 'listener', label: 'LISTENER', labelZh: '听者声音', detail: 'PCM = sound samples', detailZh: 'PCM = 声音采样点' },
+    { id: 'vad', label: 'VAD', labelZh: 'VAD', detail: 'marks start / stop', detailZh: '标出开始 / 停止' },
+    { id: 'asr', label: 'ASR', labelZh: 'ASR', detail: 'segment → final', detailZh: '整段声音 → final' },
+    { id: 'dialog-in', label: 'DIALOG', labelZh: 'DIALOG', detail: 'owns the open reply', detailZh: '管理打开的回答' },
+  ];
+  const STEP1_OUTPUT_ROLES = [
+    { id: 'dialog-out', label: 'DIALOG', labelZh: 'DIALOG', detail: 'starts reply work', detailZh: '启动回答工作' },
+    { id: 'llm-tts', label: 'LLM + TTS', labelZh: 'LLM + TTS', detail: 'write text / make sound', detailZh: '写文字 / 生成声音' },
+    { id: 'delivery', label: 'PACER + SERVER', labelZh: 'PACER + 服务器', detail: 'queue → WebSocket', detailZh: '排队 → WebSocket' },
+    { id: 'device', label: 'DEVICE', labelZh: '设备', detail: 'plays samples', detailZh: '播放采样点' },
+  ];
+  const STEP1_ACTIVE_ROLES = ['listener', 'vad', 'dialog-in', 'delivery', 'llm-tts', 'device', 'asr', 'dialog-in', 'llm-tts', ''];
+  const STEP1_NOW = [
+    { en: 'A is open · A1 played · A2 waits on the device · A3 waits on the server', zh: 'A 仍打开 · A1 已播 · A2 在设备等待 · A3 在服务器等待', phoneEn: 'A open · A1 played · A2/A3 waiting', phoneZh: 'A 打开 · A1 已播 · A2/A3 等待' },
+    { en: 'VAD: speech.started(t_ms) · the same PCM also goes to ASR', zh: 'VAD：speech.started(t_ms) · 同一份 PCM 也交给 ASR', phoneEn: 'VAD → speech.started · PCM → ASR', phoneZh: 'VAD → speech.started · PCM → ASR' },
+    { en: 'Dialog: interrupt[A] · reply A closes', zh: 'Dialog：interrupt[A] · 回答 A 关闭', phoneEn: 'Dialog → interrupt[A]', phoneZh: 'Dialog → interrupt[A]' },
+    { en: 'Pacer + server: A3 is fenced before control delivery', zh: 'Pacer + 服务器：先删除 A3，再传递控制', phoneEn: 'server: A3 fenced first', phoneZh: '服务器：先删除 A3' },
+    { en: 'LLM/TTS: matching local reply tasks cancel', zh: 'LLM/TTS：对应的本地回答 task 取消', phoneEn: 'LLM/TTS tasks cancel', phoneZh: 'LLM/TTS task 取消' },
+    { en: 'Device: A2 is discarded unplayed · A1 stays played', zh: '设备：A2 未播放就被丢弃 · A1 保持已播放', phoneEn: 'device: A2 dropped unplayed', phoneZh: '设备：A2 未播放就丢弃' },
+    { en: 'ASR: speech.stopped closes the segment · successful final = “”', zh: 'ASR：speech.stopped 结束整段 · 成功的 final =「空」', phoneEn: 'ASR final = “” · success', phoneZh: 'ASR final =「空」· 成功' },
+    { en: 'Dialog: turn.queued → turn.empty · no prompt or new LLM/TTS work', zh: 'Dialog：turn.queued → turn.empty · 没有 prompt 或新 LLM/TTS 工作', phoneEn: 'turn.queued → turn.empty · no prompt', phoneZh: 'turn.queued → turn.empty · 无 prompt' },
+    { en: 'Separate comparison: final “stop” creates reply B', zh: '独立对照：final「停止」创建回答 B', phoneEn: 'comparison: “stop” starts B', phoneZh: '对照：「停止」启动 B' },
+    { en: 'speech.started → interrupt[A] → A3 fenced → tasks cancelled → A2 dropped → final “” → turn.queued → turn.empty', zh: 'speech.started → interrupt[A] → 删除 A3 → task 取消 → 丢弃 A2 → final「空」→ turn.queued → turn.empty', phoneEn: '', phoneZh: '' },
+  ];
+  const step1ActiveRole = $derived(STEP1_ACTIVE_ROLES[phase] ?? '');
+  const step1Now = $derived.by(() => {
+    const row = STEP1_NOW[phase] ?? STEP1_NOW[0];
+    return t(phone ? row.phoneEn : row.en, phone ? row.phoneZh : row.zh);
+  });
+  const step1RoleStroke = (id: string) => step1ActiveRole === id ? 'var(--fg)' : 'var(--line)';
+  const step1RoleWidth = (id: string) => step1ActiveRole === id ? 3 : 1;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -285,7 +318,84 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 6 : 20} label={t('loops', '循环')} />
       {#if !phone}
-        {#if step === 1}
+        {#if step === 0}
+          <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
+          <text x="30" y="52" class="small">{t('ORDINARY PATH · RECOVERY OFF · reply A open · three audio chunks', '普通路径 · 恢复关闭 · 回答 A 打开 · 三段声音')}</text>
+          <text x="30" y="76" class="small">{t('speech.started arrives before ASR’s final · final = finished transcript', 'speech.started 先于 ASR 的 final · final = 完成的转写')}</text>
+          <text data-step1-false-definition visibility={phase >= 6 ? 'visible' : 'hidden'} opacity={phase >= 6 ? 1 : 0} x="30" y="98" class="small">{t('false barge-in = that successful final has no words', '误打断 = 这份成功的 final 没有话语')}</text>
+
+          <text x="30" y="126" class="small strong">{t('INPUT AND DECISION', '输入与决策')}</text>
+          <rect data-step1-swatch="played" x="330" y="116" width="10" height="10" rx="2" fill="var(--accent)" /><text x="346" y="126" class="tag">{t('played', '已播放')}</text>
+          <g visibility={phase <= 4 ? 'visible' : 'hidden'}>
+            <rect data-step1-swatch="wait" x="420" y="116" width="10" height="10" rx="2" fill="var(--gen)" /><text x="436" y="126" class="tag">{t('waiting', '等待')}</text>
+          </g>
+          <g visibility={phase >= 3 ? 'visible' : 'hidden'}>
+            <rect data-step1-swatch="drop" x="510" y="116" width="10" height="10" rx="2" fill="var(--eos)" /><text x="526" y="126" class="tag">{t('discarded / cancelled', '丢弃 / 取消')}</text>
+          </g>
+          {#each STEP1_INPUT_ROLES as role, i}
+            {@const x = 30 + i * 170}
+            <g data-step1-role={role.id} data-active={step1ActiveRole === role.id} data-final-transcript={role.id === 'asr' ? (phase >= 6 ? 'empty-success' : 'pending') : undefined}>
+              <rect {x} y="140" width="150" height="58" rx="8" fill="var(--bg)" stroke={step1RoleStroke(role.id)} stroke-width={step1RoleWidth(role.id)} style="transition:stroke 250ms,stroke-width 250ms" />
+              <text x={x + 12} y="161" class="small strong">{t(role.label, role.labelZh)}</text>
+              <text x={x + 12} y="183" class="small">{t(role.detail, role.detailZh)}</text>
+            </g>
+            {#if i < 3}<text x={190 + i * 170} y="176" text-anchor="middle" class={i < 2 ? 'result' : 'small'}>{i < 2 ? '→' : 'final'}</text>{/if}
+          {/each}
+          <path data-step1-vad-dialog-route d="M275 198 V206 H615 V198" fill="none" stroke="var(--fg)" />
+          <path d="M610 193 L615 198 L610 203" fill="none" stroke="var(--fg)" />
+          <text x="445" y="220" text-anchor="middle" class="tag">speech.started/stopped →</text>
+
+          <text x="30" y="242" class="small strong">{t('REPLY GENERATION AND DELIVERY', '回答生成与交付')}</text>
+          {#each STEP1_OUTPUT_ROLES as role, i}
+            {@const x = 30 + i * 170}
+            <g data-step1-role={role.id} data-active={step1ActiveRole === role.id} data-model-work={role.id === 'llm-tts' ? (phase >= 4 ? 'cancel-requested' : 'running') : undefined}>
+              <rect {x} y="250" width="150" height="58" rx="8" fill={role.id === 'llm-tts' ? (phase >= 4 ? 'var(--eos-soft)' : 'var(--gen-soft)') : 'var(--bg)'} stroke={role.id === 'llm-tts' && phase >= 4 ? 'var(--eos)' : step1RoleStroke(role.id)} stroke-width={step1RoleWidth(role.id)} style="transition:fill 300ms,stroke 250ms,stroke-width 250ms" />
+              <text x={x + 12} y="271" class="small strong">{t(role.label, role.labelZh)}</text>
+              <text x={x + 12} y="293" class="small">{t(role.detail, role.detailZh)}</text>
+            </g>
+            {#if i < 3}<text x={190 + i * 170} y="286" text-anchor="middle" class="result">→</text>{/if}
+          {/each}
+
+          <text data-step1-reply-heading x="30" y="336" class="small strong">{phase >= 5 ? t('REPLY A · 2 CHUNKS NOT PLAYED', '回答 A · 两段未播放') : phase >= 3 ? t('REPLY A · 1 NOT PLAYED · 1 AT RISK', '回答 A · 一段未播放 · 一段可能丢失') : t('REPLY A · 2 CHUNKS AT RISK', '回答 A · 两段可能丢失')}</text>
+          {#each BARGE_IN_REPLY_CHUNKS as chunk, i}
+            {@const x = 30 + i * 225}
+            {@const stopped = i === 1 ? phase >= 5 : i === 2 ? phase >= 3 : false}
+            <g data-reply-chunk={chunk} data-state={i === 0 ? 'played' : stopped ? 'not-played' : i === 1 ? 'delivered-unplayed' : 'server-work'}>
+              <rect {x} y="348" width="210" height="64" rx="8" fill={i === 0 ? 'var(--accent-soft)' : stopped ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={i === 0 ? 'var(--accent)' : stopped ? 'var(--eos)' : 'var(--gen)'} style="transition:fill 300ms,stroke 300ms" />
+              <text x={x + 14} y="372" class="small strong">{chunk} · {i === 0 ? t('DEVICE', '设备') : i === 1 ? t('DEVICE', '设备') : t('SERVER', '服务器')}</text>
+              <text x={x + 14} y="396" class="small">{i === 0 ? t('played', '已播放') : i === 1 ? (phase >= 5 ? t('dropped · not played', '被丢弃 · 未播放') : t('delivered · unplayed', '已交付 · 未播放')) : (phase >= 3 ? t('fenced · not delivered', '被删除 · 未交付') : t('reply work waiting', '回答工作等待中'))}</text>
+            </g>
+          {/each}
+
+          <g data-step1-branch="nonempty" data-visible={phase >= 8} visibility={phase >= 8 ? 'visible' : 'hidden'} opacity={phase >= 8 ? 1 : 0} style="transition:opacity 300ms">
+            <rect x="30" y="424" width="320" height="156" rx="9" fill="var(--bg)" stroke={phase === 8 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 8 ? 3 : 1} stroke-dasharray={phase >= 8 ? undefined : '5 4'} />
+            <text x="48" y="448" class="small strong">{t('SEPARATE NONEMPTY EXAMPLE · B', '独立非空对照 · B')}</text>
+            <text x="48" y="474" class="code">{t('final = “stop”', 'final =「停止」')}</text>
+            <text x="48" y="500" class="small">{t('user message → reply B', '用户消息 → 回答 B')}</text>
+            <text x="48" y="526" class="small">LLM/TTS → pacer/server → device</text>
+            <text x="48" y="554" class="small strong">{t('B plays; A stays stopped', 'B 播放；A 保持停止')}</text>
+          </g>
+          <g data-step1-branch="empty" data-visible={phase >= 7} data-turn-empty={phase >= 7} visibility={phase >= 7 ? 'visible' : 'hidden'} opacity={phase >= 7 ? 1 : 0} style="transition:opacity 300ms">
+            <rect x="370" y="424" width="320" height="156" rx="9" fill="var(--bg)" stroke={phase === 7 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 7 ? 3 : 1} />
+            <text x="388" y="448" class="small strong">{t('THIS COUGH · EMPTY FINAL · A', '这次咳嗽 · 空 final · A')}</text>
+            <text x="388" y="474" class="code">final = “”</text>
+            <text x="388" y="500" class="small">turn.queued = {t('input waits', '输入先等待')}</text>
+            <text x="388" y="526" class="small">turn.empty = {t('no prompt or history message', '没有 prompt 或历史用户消息')}</text>
+            <text x="388" y="554" class="small strong">{t('no new LLM/TTS work · A does not resume', '没有新 LLM/TTS 工作 · A 不恢复')}</text>
+          </g>
+          <g data-step1-cost data-visible={phase >= 9} visibility={phase >= 9 ? 'visible' : 'hidden'} opacity={phase >= 9 ? 1 : 0} style="transition:opacity 300ms">
+            <text x="360" y="596" text-anchor="middle" class="result">3 {t('audio chunks', '段声音')} − 1 {t('played', '已播放')} = 2 {t('not played', '未播放')}</text>
+          </g>
+          <g data-step1-now={phase}>
+            {#if phase === 9}
+              <text x="360" y="616" text-anchor="middle" class="small strong">{t('speech.started → interrupt[A] → A3 fenced → tasks cancelled → A2 dropped', 'speech.started → interrupt[A] → 删除 A3 → task 取消 → 丢弃 A2')}</text>
+              <text x="360" y="632" text-anchor="middle" class="small strong">{t('final “” → turn.queued → turn.empty · A stays stopped', 'final「空」→ turn.queued → turn.empty · A 保持停止')}</text>
+            {:else}
+              <text x="360" y="620" text-anchor="middle" class="small strong">now: {step1Now}</text>
+            {/if}
+          </g>
+          <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t('Constructed logical chunks, not protocol-sized · delivery ≠ playback · no latency or ASR error rate', '构造的逻辑声音段，不是协议 chunk · 交付 ≠ 播放 · 未测延迟或 ASR 错误率')}</text>
+        {:else if step === 1}
           <text x="30" y="28" class="title">{t(cur.title, cur.titleZh)}</text>
           <text x="30" y="53" class="small">{t(cur.example ?? '', cur.exampleZh ?? '')}</text>
           <text x="30" y="77" class="small">{t(cur.definition, cur.definitionZh)}</text>
@@ -383,7 +493,54 @@
         <text x="360" y={H - 10} text-anchor="middle" class="footnote">{t(cur.footnote, cur.footnoteZh)}</text>
         {/if}
       {:else}
-        {#if step === 1}
+        {#if step === 0}
+          <text x="18" y="18" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
+          <text x="18" y="38" class="small">{t('CONSTRUCTED · A open · 3 logical chunks', '构造例 · A 打开 · 三段逻辑声音')}</text>
+          <text x="18" y="56" class="small">speech.started → {t('before ASR final', '先于 ASR final')}</text>
+          <text data-step1-false-definition visibility={phase >= 6 ? 'visible' : 'hidden'} opacity={phase >= 6 ? 1 : 0} x="18" y="74" class="small">{t('false barge-in = successful final has no words', '误打断 = 成功的 final 没有话语')}</text>
+          <text data-final-transcript={phase >= 6 ? 'empty-success' : 'pending'} x="18" y="88" class="small">{t('PCM = sound samples → VAD + ASR', 'PCM = 声音采样点 → VAD + ASR')}</text>
+          <text x="18" y="106" class="small">{t('VAD start/stop → Dialog · ASR final → Dialog', 'VAD 开始/停止 → Dialog · ASR final → Dialog')}</text>
+          <text data-model-work={phase >= 4 ? 'cancel-requested' : 'running'} x="18" y="124" class="small">{t('Dialog → LLM/TTS → pacer/server → device plays', 'Dialog → LLM/TTS → pacer/服务器 → 设备播放')}</text>
+          <rect data-step1-now-panel x="18" y="130" width="264" height="32" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <g data-step1-now={phase} data-step1-role={step1ActiveRole} data-active={step1ActiveRole !== ''}>
+            {#if phase === 9}
+              <text x="150" y="142" text-anchor="middle" class="small strong">{t('start → interrupt[A] → A3 fenced', 'speech.started → interrupt[A] → 删除 A3')}</text>
+              <text x="150" y="157" text-anchor="middle" class="small strong"><tspan fill="var(--eos)">{t('tasks cancel → A2 dropped', 'task 取消 → 丢弃 A2')}</tspan><tspan>{t(' → final “”', ' → final「空」')}</tspan></text>
+            {:else}
+              <text x="150" y="150" text-anchor="middle" class="small strong">now: {step1Now}</text>
+            {/if}
+          </g>
+          {#each BARGE_IN_REPLY_CHUNKS as chunk, i}
+            {@const x = 18 + i * 88}
+            {@const stopped = i === 1 ? phase >= 5 : i === 2 ? phase >= 3 : false}
+            <g data-reply-chunk={chunk} data-state={i === 0 ? 'played' : stopped ? 'not-played' : i === 1 ? 'delivered-unplayed' : 'server-work'}>
+              <rect {x} y="166" width="80" height="44" rx="6" fill={i === 0 ? 'var(--accent-soft)' : stopped ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={i === 0 ? 'var(--accent)' : stopped ? 'var(--eos)' : 'var(--gen)'} style="transition:fill 300ms,stroke 300ms" />
+              <text x={x + 8} y="183" class="small strong">{chunk} {i === 0 ? t('device', '设备') : i === 1 ? 'delivered' : 'server'}</text>
+              <text x={x + 8} y="202" class="small">{i === 0 ? t('played', '已播') : i === 1 ? (phase >= 5 ? t('not played', '未播放') : t('unplayed', '待播放')) : (phase >= 3 ? t('fenced', '被删除') : t('work', '工作中'))}</text>
+            </g>
+          {/each}
+          <g data-step1-branch="nonempty" data-visible={phase >= 8} visibility={phase >= 8 ? 'visible' : 'hidden'} opacity={phase >= 8 ? 1 : 0} style="transition:opacity 300ms">
+            <rect x="18" y="206" width="126" height="48" rx="7" fill="var(--bg)" stroke={phase === 8 ? 'var(--fg)' : 'var(--line)'} stroke-dasharray={phase >= 8 ? undefined : '4 3'} />
+            <text x="26" y="221" class="small strong">{t('SEPARATE · B', '独立对照 · B')}</text>
+            <text x="26" y="237" class="small">{t('“stop” → user → B', '「停止」→ 用户 → B')}</text>
+            <text x="26" y="250" class="tag">{t('B plays · A stopped', 'B 播放 · A 停止')}</text>
+          </g>
+          <g data-step1-branch="empty" data-visible={phase >= 7} data-turn-empty={phase >= 7} visibility={phase >= 7 ? 'visible' : 'hidden'} opacity={phase >= 7 ? 1 : 0} style="transition:opacity 300ms">
+            <rect x="156" y="206" width="126" height="48" rx="7" fill="var(--bg)" stroke={phase === 7 ? 'var(--fg)' : 'var(--line)'} />
+            <text x="164" y="221" class="small strong">{t('A STOPPED', 'A 停止')}</text>
+            <text x="164" y="237" class="small">“”→turn.queued</text>
+            <text x="164" y="250" class="tag">{t('turn.empty·no prompt', 'turn.empty·无 prompt')}</text>
+          </g>
+          <text data-step1-cost data-visible={phase >= 9} x="150" y="268" text-anchor="middle" class="result" visibility={phase >= 9 ? 'visible' : 'hidden'}>3 {t('chunks', '段')} − 1 {t('played', '已播')} = 2 {t('not played', '未播')}</text>
+          <rect data-step1-swatch="played" x="18" y="274" width="8" height="8" rx="2" fill="var(--accent)" /><text x="30" y="282" class="tag">{t('played', '已播')}</text>
+          <g visibility={phase <= 4 ? 'visible' : 'hidden'}>
+            <rect data-step1-swatch="wait" x="72" y="274" width="8" height="8" rx="2" fill="var(--gen)" /><text x="84" y="282" class="tag">{t('wait', '等待')}</text>
+          </g>
+          <g visibility={phase >= 3 ? 'visible' : 'hidden'}>
+            <rect data-step1-swatch="drop" x="126" y="274" width="8" height="8" rx="2" fill="var(--eos)" /><text x="138" y="282" class="tag">{t('drop', '丢弃')}</text>
+          </g>
+          <text x="190" y="282" class="tag">delivery≠play</text>
+        {:else if step === 1}
           <text x="18" y="18" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
           <text x="18" y="35" class="small">{t(cur.phoneExample ?? '', cur.phoneExampleZh ?? '')}</text>
           <text x="18" y="51" class="small">{t(cur.phoneDefinition[0], cur.phoneDefinitionZh[0])}</text>
@@ -484,12 +641,14 @@
   .result { font-family: var(--mono); font-size: 15px; font-weight: 650; fill: var(--fg); }
   .code { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
   .strong { font-weight: 650; }
-  .footnote { font-size: 12px; }
+  .tag { font-size: 13px; }
+  .footnote { font-size: 13px; }
   @media (max-width: 900px) {
     .title { font-size: 16px; }
     .small { font-size: 11px; }
     .result { font-size: 11px; }
     .code { font-size: 11px; }
+    .tag { font-size: 11px; }
     .footnote { font-size: 11px; }
     :global(.controls .buttons .chapter) { max-width: 50%; }
   }

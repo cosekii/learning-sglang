@@ -22,6 +22,27 @@ general reviewer 对两步及接缝均给 scoped GO：12/12、24/24、0＋0 洞�
 截图 `.bot/out/ml230-audit-final/s1-zh-390-direct-p2.png`；PNG 目检和真实儿童冷读未跑，真实 tokenizer／SGLang／GPU 也未运行。
 本地页 `http://localhost:4532/learning-sglang/ml-sys/ch/39-benchmark-inputs/?step=1`（server 轮末关闭）。
 
+## lane k1 · 2026-12-17 · Omni-191：Ch.16 Step 1 的普通打断角色地图
+
+- **起点与队列**：HEAD＝`85dfe75f28`，工作树干净。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。Omni-186～190 经只读源码与当前章核对均为目标错配：Step 4 没有 listener supersession／close，Ch.17 没有 policy ID，Step 3 没有空 ASR final，Step 4 也没有 cancel 完成状态。未改这些章或既有待审 Step 2／3／5。按最老合格开放 P1 改做 **Omni-191**，只改 Ch.16 Step 1、相邻接缝、对应双语 deep／MDX、生成 transcript、评分卡和本报告。类型为「修旧」，未处理 P2。
+- **普通路径与角色地图**：台上先标 `ordinary path · recovery off`。PCM 是声音采样点，同时进入 VAD 和 ASR；VAD 的 start/stop 直接到 Dialog，ASR final 也到 Dialog。回答生成从 Dialog 经过 LLM/TTS、pacer 和服务器到设备。A1 明确构造为已播放，A2 已交付但未播放，A3 在服务器等待；交付不等于设备播放。
+- **事件顺序与两种 final**：Dialog 发出 `interrupt[A]` 后，graph 先删除 A3，再取消对应的本地 LLM/TTS task；浏览器随后丢弃 A2。`speech.stopped` 结束整段，成功的空 final 依次产生 `turn.queued` 和 `turn.empty`，没有模型历史用户消息或新 prompt，A 不恢复。独立的非空 final「停止」创建回答 B，不与空 final 混成同一 session 的连续结局。
+- **末相与易读性**：十相分别改变角色、A2/A3、颜色、定义和分支。桌面末相用两行保留 `speech.started → interrupt[A] → A3 fenced → tasks cancelled → A2 dropped → final → turn.queued → turn.empty`；手机用两行紧凑链、声音卡和分支卡保留同一机制。橙色只在有等待对象时出现，红色只在有丢弃／取消对象时出现。PCM、三个逻辑声音段和 `3−1=2` 都有白话或算式。
+- **独立 reviewer**：初审 NO-GO 后修掉普通路径顺序、VAD 直达路由、`turn.queued` 漏项、终态断链、手机对照身份和 Ch.15 接缝名称；后续又修掉 PCM 白话、中文手机链、now 面板越界、中间相计数、空色块和桌面 CTM 小字。general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni191-audit/report.json` 为 **22 entries、94 stage states、8 deep states、`failures=[]`**。覆盖英中桌面 direct／previous、英中 390 px direct／previous、英中 360／390／430 px reduced-motion 和双语抽屉。逐相检查对象状态、色块、ARIA、now／branch 卡片包含、CTM 实际字号和手机 controls；负控能检出错误的 A2 状态。最低可见字 **10.578407 CSS px**，手机 controls 最大底边 **843.203125 < 844**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `33c40ffa9be9d3d3b571bbcb491612b32ef73130c1810089df5847181e643d3e`、5 steps、0 flags；Step 1 readability、deep-check、英文全章 mobile、中文 Step 1 三宽 mobile、`WAIT=23000` zh-check 和 `git diff --check` 全过。代表图 `.bot/out/omni191-audit/zh390-direct-p9.png`。当前模型不能读取 PNG，未目检或声称视觉通过。真实 session／ASR／模型／GPU、辅助技术和全站回归未运行。
+- **环境与剩余**：检查使用本树 **4969** dev server，轮末关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。Omni-191 作者范围完成，finding 等协调固定复审；新增／关闭协调 finding **0／0**。Omni-186～190 保持开放并等待协调重新定位。下一单元先重读 direction／review，再核对目标与待审材料。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | 恢复关闭时，咳嗽让回答 A 停下。空识别先让输入等待，但没有新 prompt，A 不恢复；「停止」则让回答 B 开始。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-191 作者返工，Ch.16 Step 1 先演普通打断和完整角色地图，再比较空 final 与独立非空 final。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，Omni-186～190 因目标错配待协调重新定位。
+最终审计 22 entries／94 states＋8 deep 全过，build 139 页、transcript 双跑同 SHA、全部目标硬门通过。
+截图 `.bot/out/omni191-audit/zh390-direct-p9.png`；PNG 目检和真实儿童冷读未跑。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/16-false-barge-in-recovery/?step=1`（server 收尾关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-184：Ch.16 Step 5 的 ASR 失败关闭顺序
 
 - **起点与队列**：HEAD＝`836a3bea4d`，工作树干净。direction 指定 Omni-195→196→197，但三个 finding 都与当前教程不对应：当前 Ch.24 是 Magenta 数据行复用，没有 profile／PATCH／epoch／micros；当前 Ch.16 Step 3 只恢复旧回答，没有接管、取消或旧资源释放。两个只读 general reviewer 分别核对后建议不要改写其他章冒充修复。按最老合格开放 P1 改做 **Omni-184**，只改 Ch.16 Step 5、Step 4→5 接缝、对应双语 deep／MDX、生成 transcript、评分卡和本报告。Omni-195～197 保持开放，等待协调重新定位；Omni-183 的 Steps 2–3 未回改。
