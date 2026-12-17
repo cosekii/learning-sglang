@@ -42,7 +42,7 @@ The next step derives X's length pairs from `random_input_len`, `random_output_l
 
 - The configuration starts with full input 16, full output 8 and ratio 0.5. The token-ID path avoids special-token text adjustments.
 - The input lower bound is 8 and the output lower bound is 4. The upper bounds remain 16 and 8 because `randint` excludes its `high` argument.
-- X uses one constructed set of draws from those ranges: inputs `[8, 11, 14, 16]` and outputs `[4, 6, 7, 8]`.
+- X uses one constructed set of draws from those ranges: A(8,4), B(11,6), C(14,7) and D(16,8). The panel sums their 49 input tokens and 25 requested output tokens into 74.
 - Setting ratio 1 collapses the choices to input 16 and output 8. Four such rows form Y.
 
 ### Formula
@@ -111,10 +111,11 @@ Random constructs prompt IDs from a record. The next step switches to `sharegpt`
 
 ### On the stage
 
-- The constructed shuffled sequence is A(1,5), B(6,4), C(7,4), D(4,1), E(3,2), F(8,2). The context limit is 10 and the scan needs two rows.
-- With natural outputs, A and D fail the minimum length of 2, C has `7 + 4 > 10`, and B,E are kept. F is not checked.
-- With output 4, A and C still fail, B is kept and D now passes `4 + 4 ≤ 10`. The scan stops before E and F.
-- The final panels keep every examined result and both totals: B,E gives 15; B,D gives 18.
+- The constructed shuffled sequence is A(1,5), B(6,4), C(7,4), D(4,1), E(3,2), F(8,2). Each canonical row has prompt text, a prompt length and an original output length; the stage prints the two lengths.
+- Every examined row uses the same rules: `prompt ≥ 2`, `examined output ≥ 2`, and `prompt + examined output ≤ 10`. The scan stops after two kept rows. The override sets only examined outputs to 4. On phones, `N` means natural and `O4` means output 4.
+- The natural branch examines A through E in order. A is short, B is kept, C is over, D is short and E completes the pair. F is then marked unchecked because the scan has already stopped.
+- The override branch then examines A through D in order. A is still short, B stays first, C is still over and D passes `4 + 4 ≤ 10`. E and F stay unchecked.
+- The final panels keep every examined result and both totals: B,E gives 15; B,D gives 18. An unchecked row creates no `DatasetRow` and no request replay.
 
 ### Formula
 
@@ -123,8 +124,8 @@ $$\operatorname{keep}(r)\iff p_r\geq2\ \land\ o_r\geq2\ \land\ p_r+o_r\leq C$$
 | Symbol | What it means | From where |
 |---|---|---|
 | $p_r$ | Prompt length of candidate $r$ | The pair printed on that candidate's row |
-| $o_r$ | Natural or overridden output length | The second value in the pair on the current panel |
-| $C$ | Context limit | `context_len = 10` on the shared card |
+| $o_r$ | Natural or overridden output length | Natural: the pair's second value. Override: 4 when the row is examined; the phone's `O4` label states the same rule |
+| $C$ | Context limit | The 10 in the visible sum rule |
 
 ### The numbers on the stage
 

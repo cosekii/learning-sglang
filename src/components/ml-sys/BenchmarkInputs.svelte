@@ -21,14 +21,14 @@
     captionZh: `同一 trace 发送四个请求。X 的发送前 token 账是 ${BENCH_X_PRE_SEND_TOTAL}，Y 是 ${BENCH_Y_PRE_SEND_TOTAL}。`,
     title: 'One arrival plan, two token bills', titleZh: '同一到达计划，两本 token 账',
     mobileTitle: 'Same trace, 74 or 96 tokens', mobileTitleZh: '同一 trace，74 或 96 个 token',
-    subtitle: L('a dataset row holds prompt text and two lengths', '每行数据保存 prompt 文本和两个长度'),
+    subtitle: L('DatasetRow = prompt text + prompt_len + output_len', 'DatasetRow = prompt 文本 + prompt_len + output_len'),
     footnote: L('constructed rows · no tokenizer or server run', '构造数据行 · 未运行 tokenizer 或服务器'),
     note: L('Pre-send = input + requested output, not time or memory.', '发送前 token = 输入 + 申请输出，不是时间或显存。'),
-    desktopH: 600, phoneH: 650,
+    desktopH: 600, phoneH: 346,
     actions: [
       L('Ch.38 fixes when the four requests start.', '第 38 章已经固定四个请求何时发送。'),
-      L('Dataset X gives each request a different length pair.', '数据集 X 给每个请求一组不同长度。'),
-      L('Dataset Y fixes every pair to input 16 and requested output 8.', '数据集 Y 把每组长度固定为输入 16、申请输出 8。'),
+      L('X gives each request a different length pair.', 'X 给每个请求一组不同长度。'),
+      L('Y fixes every pair to 16 + 8.', 'Y 把每组长度固定为 16 + 8。'),
       L(`The pre-send totals are ${BENCH_X_PRE_SEND_TOTAL} and ${BENCH_Y_PRE_SEND_TOTAL}.`, `发送前 token 合计分别是 ${BENCH_X_PRE_SEND_TOTAL} 和 ${BENCH_Y_PRE_SEND_TOTAL}。`),
     ],
   }, {
@@ -39,7 +39,7 @@
     subtitle: L('lengths · 1 of 4 in the dataset map', '长度 · 数据地图的第 1 项'),
     footnote: L('constructed draws · default range_ratio = 0.0', '构造抽取 · 默认 range_ratio = 0.0'),
     note: L('randint includes low and excludes high.', 'randint 包含下界，不包含 high。'),
-    desktopH: 600, phoneH: 730,
+    desktopH: 600, phoneH: 346,
     actions: [
       L('Start with full input 16, full output 8 and ratio 0.5.', '先看输入上限 16、输出上限 8 和 ratio 0.5。'),
       L(`The sampled ranges are ${BENCH_RANDOM_INPUT_LOW}–${BENCH_RANDOM_INPUT_LEN} and ${BENCH_RANDOM_OUTPUT_LOW}–${BENCH_RANDOM_OUTPUT_LEN}.`, `抽样范围分别是 ${BENCH_RANDOM_INPUT_LOW}–${BENCH_RANDOM_INPUT_LEN} 和 ${BENCH_RANDOM_OUTPUT_LOW}–${BENCH_RANDOM_OUTPUT_LEN}。`),
@@ -68,13 +68,23 @@
     mobileTitle: 'B,E becomes B,D', mobileTitleZh: 'B、E 变成 B、D',
     subtitle: L('selected rows · 3 of 4 in the dataset map', '入选数据行 · 数据地图的第 3 项'),
     footnote: L('constructed shuffle · no chat template or prompt suffix', '构造洗牌顺序 · 不用 chat template 或 prompt suffix'),
-    note: L('Stop at two kept rows; later rows stay unchecked.', '保留两行后停止，后面的候选不再检查。'),
-    desktopH: 590, phoneH: 850,
+    note: L('Unchecked rows create no DatasetRow or replay.', '未检查行不生成请求，也没有 replay。'),
+    desktopH: 590, phoneH: 346,
     actions: [
-      L('Shuffle order fixes which record is checked first.', '洗牌顺序决定先检查哪条记录。'),
-      L('Natural output lengths keep B and E: 15 tokens.', '保留原输出长度时，B、E 入选：共 15 个 token。'),
-      L('Overriding every examined output to 4 keeps B and D.', '把检查到的输出都覆盖为 4 后，B、D 入选。'),
-      L('The selected rows and token bill both changed.', '入选数据行和 token 账都改变了。'),
+      L('Use the same three rules on every examined row.', '每条检查到的记录都用同三条规则。'),
+      L('Natural A: prompt 1 is too short.', '原输出 A：prompt 1 太短。'),
+      L('Natural B: 6 + 4 ≤ 10, so keep it.', '原输出 B：6 + 4 ≤ 10，保留。'),
+      L('Natural C: 7 + 4 > 10.', '原输出 C：7 + 4 > 10。'),
+      L('Natural D: original output 1 is too short.', '原输出 D：output 1 太短。'),
+      L('Natural E is the second kept row; F waits.', '原输出 E 是第二行，F 还未检查。'),
+      L('Two rows are kept, so F is not checked.', '已保留两行，F 不再检查。'),
+      L('Override A: prompt 1 is still too short.', '覆盖 A：prompt 1 仍太短。'),
+      L('Override B stays the first kept row.', '覆盖 B 仍是第一行。'),
+      L('Override C: 7 + 4 > 10.', '覆盖 C：7 + 4 > 10。'),
+      L('Override D: 4 + 4 ≤ 10, the second row.', '覆盖 D：4 + 4 ≤ 10，成为第二行。'),
+      L('Two rows are kept, so E is not checked.', '已保留两行，E 不再检查。'),
+      L('F is not checked either.', 'F 也不再检查。'),
+      L('Compare B,E = 15 with B,D = 18.', '对照 B、E = 15 和 B、D = 18。'),
     ],
   }, {
     caption: `Requested output totals ${BENCH_Y_OUTPUT_TOTAL}; reported output totals ${BENCH_REPORTED_OUTPUT_TOTAL}. The metric numerator becomes ${BENCH_RETURNED_TOKEN_TOTAL}, not ${BENCH_Y_PRE_SEND_TOTAL}.`,
@@ -139,7 +149,7 @@
     { id: 'Y', inputs: BENCH_Y_INPUT_LENS, outputs: BENCH_Y_OUTPUT_LENS, inputTotal: BENCH_Y_INPUT_TOTAL, outputTotal: BENCH_Y_OUTPUT_TOTAL, total: BENCH_Y_PRE_SEND_TOTAL, ratio: '1', color: 'var(--gen)' },
   ]);
   const panel = (index: number) => phone
-    ? { x: 12, y: 164 + index * 164, w: 276, h: 152 }
+    ? { x: 12 + index * 144, y: 156, w: 132, h: 126 }
     : { x: 20 + index * 350, y: 170, w: 330, h: 280 };
   const sampleBranches = $derived([
     { id: 'natural', name: t('NATURAL OUTPUT LENGTHS', '保留原输出长度'), selection: BENCH_NATURAL_SAMPLES, totals: BENCH_NATURAL_TOKEN_TOTALS, color: 'var(--accent)' },
@@ -155,7 +165,7 @@
       <text x={phone ? 14 : 20} y="56" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
       <text x={phone ? 14 : 20} y="82" class="action">{t(current.en, current.zh)}</text>
       {#if step === 0}
-        <rect x="20" y="98" width={W - 40} height="52" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <rect x="20" y="98" width={W - 40} height="52" rx="12" fill="var(--panel)" stroke="var(--line)" />
         <text x="34" y="119" class="small">Ch.38 Step 3 · {t('same four successful requests', '同样四个成功请求')}</text>
         <text x="34" y="139" class="mono">trace = [{BENCH_INPUT_PLAN_MS.join(', ')}] ms</text>
         {#each datasets as dataset, i}
@@ -164,52 +174,69 @@
           <g data-dataset={dataset.id} data-populated={populated}>
             <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="12" fill="var(--panel)" stroke={populated ? dataset.color : 'var(--line)'} />
             <rect x={box.x + 14} y={box.y + 14} width="12" height="12" rx="2" fill={dataset.color} />
-            <text x={box.x + 34} y={box.y + 25} class="boxtitle">DATASET {dataset.id} · range_ratio = {dataset.ratio}</text>
+            <text x={box.x + 34} y={box.y + (phone ? 15 : 25)} class="boxtitle">{phone ? dataset.id : `DATASET ${dataset.id}`}</text>
             {#if populated}
+              {#if phone}<text x={box.x + 10} y={box.y + 29} class="small">{t('input + requested', '输入 + 申请')}</text>{/if}
               {#each BENCH_REQUEST_IDS as id, j}
-                <text x={box.x + 16} y={box.y + (phone ? 53 : 66) + j * (phone ? 18 : 34)} class="mono" data-length-row={id} in:fly={{ y: 6, duration: 300 }}>
-                  {id} · {t('input', '输入')} {dataset.inputs[j]} + {t('requested', '申请')} {dataset.outputs[j]}
+                <text x={box.x + (phone ? 10 : 16)} y={box.y + (phone ? 44 : 66) + j * (phone ? 14 : 34)} class="mono" data-length-row={id} in:fly={{ y: 6, duration: 300 }}>
+                  {phone ? `${id} · ${dataset.inputs[j]} + ${dataset.outputs[j]}` : `${id} · ${t('input', '输入')} ${dataset.inputs[j]} + ${t('requested', '申请')} ${dataset.outputs[j]}`}
                 </text>
               {/each}
-              <text x={box.x + 16} y={box.y + (phone ? 126 : 222)} class="small">Σ input = {dataset.inputTotal} · Σ requested = {dataset.outputTotal}</text>
+              <text x={box.x + (phone ? 10 : 16)} y={box.y + (phone ? 102 : 222)} class={phone ? 'mono' : 'small'}>{phone ? `Σ = ${dataset.inputTotal} + ${dataset.outputTotal}` : `Σ input = ${dataset.inputTotal} · Σ requested = ${dataset.outputTotal}`}</text>
               {#if phase >= 3}
-                <text x={box.x + 16} y={box.y + (phone ? 144 : 254)} class="total" data-pre-send-total={dataset.total}>Σ pre-send = {dataset.total} tokens</text>
+                <text x={box.x + (phone ? 10 : 16)} y={box.y + (phone ? 118 : 254)} class="total" data-pre-send-total={dataset.total}>Σ pre-send = {dataset.total}{phone ? '' : ' tokens'}</text>
               {/if}
             {/if}
           </g>
         {/each}
         {#if phase >= 3}
-          <rect x="20" y={phone ? 500 : 478} width={W - 40} height={phone ? 82 : 62} rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 528 : 505} text-anchor="middle" class="total">{t('MAP · 1 lengths → 2 prompt text', '地图 · 1 长度 → 2 prompt 文本')}</text>
-          <text x={W / 2} y={phone ? 555 : 530} text-anchor="middle" class="small">{t('3 selected rows → 4 reported output tokens', '3 入选数据行 → 4 返回的输出 token')}</text>
+          {#if !phone}
+            <rect x="20" y="478" width={W - 40} height="62" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x={W / 2} y="505" text-anchor="middle" class="total">{t('MAP · 1 lengths → 2 prompt text', '地图 · 1 长度 → 2 prompt 文本')}</text>
+            <text x={W / 2} y="530" text-anchor="middle" class="small">{t('3 selected rows → 4 reported output tokens', '3 入选数据行 → 4 返回的输出 token')}</text>
+          {:else}
+            <text x={W / 2} y="296" text-anchor="middle" class="small">{t('1 lengths → 2 prompt → 3 rows → 4 output', '1 长度 → 2 prompt → 3 数据行 → 4 输出')}</text>
+          {/if}
         {/if}
       {:else if step === 1}
-        <rect x="20" y="98" width={W - 40} height="94" rx="12" fill="var(--panel)" stroke="var(--line)" />
-        <text x="34" y="124" class="boxtitle">RANDOM · {t('constructed token-ID draws', '构造 token ID 抽取')}</text>
-        <text x="34" y="151" class="mono">input_full = {BENCH_RANDOM_INPUT_LEN} · output_full = {BENCH_RANDOM_OUTPUT_LEN}</text>
-        <text x="34" y="176" class="mono">random_range_ratio = {BENCH_RANDOM_RANGE_RATIO}</text>
+        <rect x="20" y="98" width={W - 40} height={phone ? 60 : 94} rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x="34" y={phone ? 114 : 124} class="boxtitle">RANDOM · {t('constructed token-ID draws', '构造 token ID 抽取')}</text>
+        <text x="34" y={phone ? 132 : 151} class="mono">input_full = {BENCH_RANDOM_INPUT_LEN} · output_full = {BENCH_RANDOM_OUTPUT_LEN}</text>
+        <text x="34" y={phone ? 148 : 176} class="mono">random_range_ratio = {BENCH_RANDOM_RANGE_RATIO}</text>
         {#if phase >= 1}
           {#each [
             { name: t('INPUT LENGTH', '输入长度'), full: BENCH_RANDOM_INPUT_LEN, low: BENCH_RANDOM_INPUT_LOW, color: 'var(--accent)' },
             { name: t('OUTPUT LENGTH', '输出长度'), full: BENCH_RANDOM_OUTPUT_LEN, low: BENCH_RANDOM_OUTPUT_LOW, color: 'var(--gen)' },
           ] as range, i}
-            {@const y = phone ? 214 + i * 148 : 214}
-            <rect x={phone ? 12 : 20 + i * 350} y={y} width={phone ? 276 : 330} height="132" rx="12" fill="var(--bg)" stroke={range.color} />
-            <text x={phone ? 26 : 34 + i * 350} y={y + 27} class="boxtitle">{range.name}</text>
-            <text x={phone ? 26 : 34 + i * 350} y={y + 57} class="mono">low = max(int({range.full} × {BENCH_RANDOM_RANGE_RATIO}), 1) = {range.low}</text>
-            <text x={phone ? 26 : 34 + i * 350} y={y + 84} class="mono">randint({range.low}, {range.full + 1})</text>
-            <text x={phone ? 26 : 34 + i * 350} y={y + 110} class="total">{t('possible', '可抽')} = {range.low}…{range.full}</text>
+            {@const box = phone ? { x: 12 + i * 144, y: 166, w: 132, h: 74 } : { x: 20 + i * 350, y: 214, w: 330, h: 132 }}
+            <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="12" fill="var(--bg)" stroke={range.color} />
+            <text x={box.x + (phone ? 10 : 14)} y={box.y + (phone ? 14 : 27)} class="boxtitle">{range.name}</text>
+            <text x={box.x + (phone ? 10 : 14)} y={box.y + (phone ? 30 : 57)} class="mono">{phone ? `low = ${range.full}×${BENCH_RANDOM_RANGE_RATIO} = ${range.low}` : `low = max(int(${range.full} × ${BENCH_RANDOM_RANGE_RATIO}), 1) = ${range.low}`}</text>
+            <text x={box.x + (phone ? 10 : 14)} y={box.y + (phone ? 46 : 84)} class="mono">randint({range.low}, {range.full + 1})</text>
+            <text x={box.x + (phone ? 10 : 14)} y={box.y + (phone ? 62 : 110)} class="total">{t('possible', '可抽')} = {range.low}…{range.full}</text>
           {/each}
         {/if}
         {#if phase >= 2}
-          <rect x="20" y={phone ? 516 : 374} width={W - 40} height="78" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" data-drawn-lengths="X" />
-          <text x="34" y={phone ? 542 : 400} class="mono">X input = [{BENCH_X_INPUT_LENS.join(', ')}] → Σ {BENCH_X_INPUT_TOTAL}</text>
-          <text x="34" y={phone ? 568 : 426} class="mono">X output = [{BENCH_X_OUTPUT_LENS.join(', ')}] → Σ {BENCH_X_OUTPUT_TOTAL}</text>
+          <rect x={phone ? 12 : 20} y={phone ? 248 : 374} width={phone ? 132 : W - 40} height={phone ? 50 : 78} rx="12" fill="var(--panel)" stroke="var(--line)" data-drawn-lengths="X" />
+          {#if phone}
+            <text x="22" y="260" class="mono">A({BENCH_X_INPUT_LENS[0]},{BENCH_X_OUTPUT_LENS[0]}) · B({BENCH_X_INPUT_LENS[1]},{BENCH_X_OUTPUT_LENS[1]})</text>
+            <text x="22" y="274" class="mono">C({BENCH_X_INPUT_LENS[2]},{BENCH_X_OUTPUT_LENS[2]}) · D({BENCH_X_INPUT_LENS[3]},{BENCH_X_OUTPUT_LENS[3]})</text>
+            <text x="22" y="288" class="mono">X = {BENCH_X_INPUT_TOTAL} + {BENCH_X_OUTPUT_TOTAL} = {BENCH_X_PRE_SEND_TOTAL}</text>
+          {:else}
+            <text x="34" y="400" class="mono">A({BENCH_X_INPUT_LENS[0]},{BENCH_X_OUTPUT_LENS[0]}) · B({BENCH_X_INPUT_LENS[1]},{BENCH_X_OUTPUT_LENS[1]}) · C({BENCH_X_INPUT_LENS[2]},{BENCH_X_OUTPUT_LENS[2]}) · D({BENCH_X_INPUT_LENS[3]},{BENCH_X_OUTPUT_LENS[3]})</text>
+            <text x="34" y="426" class="mono">X = {BENCH_X_INPUT_TOTAL} input + {BENCH_X_OUTPUT_TOTAL} requested = {BENCH_X_PRE_SEND_TOTAL}</text>
+          {/if}
         {/if}
         {#if phase >= 3}
-          <rect x="20" y={phone ? 610 : 474} width={W - 40} height="78" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" data-drawn-lengths="Y" />
-          <text x="34" y={phone ? 636 : 500} class="mono">ratio = 1 → input {'{16}'} · output {'{8}'}</text>
-          <text x="34" y={phone ? 662 : 526} class="total">Y = {BENCH_Y_INPUT_TOTAL} + {BENCH_Y_OUTPUT_TOTAL} = {BENCH_Y_PRE_SEND_TOTAL} tokens</text>
+          <rect x={phone ? 156 : 20} y={phone ? 248 : 474} width={phone ? 132 : W - 40} height={phone ? 50 : 78} rx="12" fill="var(--panel)" stroke="var(--line)" data-drawn-lengths="Y" />
+          {#if phone}
+            <text x="166" y="260" class="mono">ratio = 1</text>
+            <text x="166" y="274" class="mono">in {'{16}'} · out {'{8}'}</text>
+            <text x="166" y="288" class="total">Y = {BENCH_Y_INPUT_TOTAL} + {BENCH_Y_OUTPUT_TOTAL} = {BENCH_Y_PRE_SEND_TOTAL}</text>
+          {:else}
+            <text x="34" y="500" class="mono">ratio = 1 → input {'{16}'} · output {'{8}'}</text>
+            <text x="34" y="526" class="total">Y = {BENCH_Y_INPUT_TOTAL} + {BENCH_Y_OUTPUT_TOTAL} = {BENCH_Y_PRE_SEND_TOTAL} tokens</text>
+          {/if}
         {/if}
       {:else if step === 2}
         <rect x="20" y="98" width={W - 40} height="94" rx="12" fill="var(--panel)" stroke="var(--line)" />
@@ -237,34 +264,66 @@
           <text x="34" y="457" class="small">{t(`original assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ requested ${BENCH_X_OUTPUT_LENS[0]}`, `原 assistant ${BENCH_ORIGINAL_ASSISTANT_LEN} ≠ 申请 ${BENCH_X_OUTPUT_LENS[0]}`)}</text>
         {/if}
       {:else if step === 3}
-        <rect x="20" y="98" width={W - 40} height="110" rx="12" fill="var(--panel)" stroke="var(--line)" />
-        <text x="34" y="124" class="boxtitle">{t('SHUFFLED · (prompt, original output)', '洗牌顺序 ·（prompt，原输出）')}</text>
-        <text x="34" y="151" class="mono">A(1,5) · B(6,4) · C(7,4)</text>
-        <text x="34" y="176" class="mono">D(4,1) · E(3,2) · F(8,2)</text>
-        <text x="34" y="198" class="small">context_len = {BENCH_CONTEXT_LEN} · num_prompts = {BENCH_NUM_PROMPTS}</text>
-        {#each sampleBranches as branch, i}
-          {@const box = phone ? { x: 12, y: 228 + i * 294, w: 276, h: 282 } : { x: 20 + i * 350, y: 228, w: 330, h: 300 }}
-          {#if phase >= i + 1}
-            <g data-sample-branch={branch.id}>
-              <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="12" fill="var(--panel)" stroke={branch.color} />
-              <text x={box.x + 14} y={box.y + 26} class="boxtitle">{branch.name}</text>
-              {#each BENCH_SAMPLE_CANDIDATES as candidate, j}
+        <g data-filter-card>
+          <rect x="20" y="98" width={W - 40} height={phone ? 60 : 136} rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x="34" y={phone ? 112 : 124} class="boxtitle">{t(phone ? 'N = natural · O4 = output 4' : 'A–F · canonical rows (prompt + 2 lengths)', phone ? 'N = 原输出 · O4 = 输出 4' : 'A–F · 统一格式记录（prompt + 两个长度）')}</text>
+          {#if !phone}
+            <text x="34" y="151" class="mono">A(1,5) · B(6,4) · C(7,4)</text>
+            <text x="34" y="176" class="mono">D(4,1) · E(3,2) · F(8,2)</text>
+          {/if}
+          <text x="34" y={phone ? 130 : 198} class="small">{t('keep: prompt ≥ 2 · examined output ≥ 2', '保留：prompt ≥ 2 · 检查到的 output ≥ 2')}</text>
+          <text x="34" y={phone ? 146 : 222} class="small">{t('prompt + examined output ≤ 10 · stop at 2', '合计 ≤ 10 · 保留两行即停')}</text>
+        </g>
+        {#if !phone}
+          {#each sampleBranches as branch, i}
+            {@const box = { x: 20 + i * 350, y: 244, w: 330, h: 284 }}
+            {@const start = i === 0 ? 1 : 7}
+            {#if phase >= start}
+              <g data-sample-branch={branch.id}>
+                <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="12" fill="var(--panel)" stroke={branch.color} />
+                <text x={box.x + 14} y={box.y + 26} class="boxtitle">{branch.name}</text>
+                {#each BENCH_SAMPLE_CANDIDATES as candidate, j}
+                  {@const examined = branch.selection.examined.find((row) => row.id === candidate.id)}
+                  {@const result = examined?.result ?? 'unchecked'}
+                  {@const y = box.y + 40 + j * 27}
+                  {#if phase >= start + j}
+                    <rect x={box.x + 12} y={y} width={box.w - 24} height="25" rx="4" fill={result === 'keep' ? (branch.id === 'natural' ? 'var(--accent-soft)' : 'var(--gen-soft)') : result === 'unchecked' ? 'var(--bg)' : 'var(--eos-soft)'} stroke={result === 'keep' ? branch.color : result === 'unchecked' ? 'var(--line)' : 'var(--eos)'} stroke-dasharray={result === 'unchecked' ? '3 2' : undefined} />
+                    <text x={box.x + 20} y={y + 17} class="mono" data-branch={branch.id} data-sample-id={candidate.id} data-result={result}>
+                      {candidate.id}({candidate.promptLen},{examined?.outputLen ?? candidate.outputLen}) · {result === 'keep' ? t('KEEP', '保留') : result === 'short' ? t('short', '太短') : result === 'over' ? t('over', '超限') : t('unchecked', '未检查')}
+                    </text>
+                  {/if}
+                {/each}
+                {#if phase >= 13}
+                  <text x={box.x + 14} y={box.y + 218} class="total" data-selected={branch.selection.selected.map((row) => row.id).join(',')}>selected = {branch.selection.selected.map((row) => row.id).join(',')}</text>
+                  <text x={box.x + 14} y={box.y + 242} class="mono">Σ input = {branch.totals.input} · Σ output = {branch.totals.output}</text>
+                  <text x={box.x + 14} y={box.y + 266} class="total">Σ pre-send = {branch.totals.input + branch.totals.output}</text>
+                {/if}
+              </g>
+            {/if}
+          {/each}
+        {:else}
+          {#each BENCH_SAMPLE_CANDIDATES as candidate, j}
+            {@const y = 166 + j * 18}
+            <g data-result-row={candidate.id}>
+              <rect x="20" y={y} width="260" height="14" rx="3" fill="var(--bg)" stroke="var(--line)" />
+              <text x="26" y={y + 11} class="mono">{candidate.id}({candidate.promptLen},{candidate.outputLen})</text>
+              {#each sampleBranches as branch, i}
                 {@const examined = branch.selection.examined.find((row) => row.id === candidate.id)}
                 {@const result = examined?.result ?? 'unchecked'}
-                {@const y = box.y + 40 + j * 29}
-                <rect x={box.x + 12} y={y} width={box.w - 24} height="25" rx="4" fill={result === 'keep' ? 'var(--accent-soft)' : result === 'unchecked' ? 'var(--bg)' : 'var(--eos-soft)'} stroke={result === 'keep' ? 'var(--accent)' : result === 'unchecked' ? 'var(--line)' : 'var(--eos)'} stroke-dasharray={result === 'unchecked' ? '3 2' : undefined} />
-                <text x={box.x + 20} y={y + 17} class="mono" data-sample-id={candidate.id} data-result={result}>
-                  {candidate.id}({candidate.promptLen},{examined?.outputLen ?? candidate.outputLen}) · {result === 'keep' ? t('KEEP', '保留') : result === 'short' ? t('short', '太短') : result === 'over' ? t('over', '超限') : t('not checked', '未检查')}
-                </text>
+                {#if phase >= (i === 0 ? 1 : 7) + j}
+                  <text x={i === 0 ? 118 : 200} y={y + 11} class="mono" data-branch={branch.id} data-sample-id={candidate.id} data-result={result}>
+                    {i === 0 ? 'N' : 'O4'}: {result === 'keep' ? t('KEEP', '保留') : result === 'short' ? t('short', '太短') : result === 'over' ? t('over', '超限') : t('unchecked', '未检查')}
+                  </text>
+                {/if}
               {/each}
-              {#if phase >= 3}
-                <text x={box.x + 14} y={box.y + (phone ? 224 : 230)} class="total" data-selected={branch.selection.selected.map((row) => row.id).join(',')}>selected = {branch.selection.selected.map((row) => row.id).join(',')}</text>
-                <text x={box.x + 14} y={box.y + (phone ? 248 : 254)} class="mono">Σ input = {branch.totals.input} · Σ output = {branch.totals.output}</text>
-                <text x={box.x + 14} y={box.y + (phone ? 272 : 278)} class="total">Σ pre-send = {branch.totals.input + branch.totals.output}</text>
-              {/if}
             </g>
+          {/each}
+          {#if phase >= 13}
+            {#each sampleBranches as branch, i}
+              <text x="26" y={282 + i * 14} class="mono" data-branch={branch.id} data-selected={branch.selection.selected.map((row) => row.id).join(',')}>{i === 0 ? t('natural', '原输出') : t('override', '输出 4')}: {branch.selection.selected.map((row) => `${row.id}(${row.promptLen},${row.outputLen})`).join(' + ')} = {branch.totals.input + branch.totals.output}</text>
+            {/each}
           {/if}
-        {/each}
+        {/if}
       {:else if step === 4}
         <rect x="20" y="98" width={W - 40} height="80" rx="12" fill="var(--panel)" stroke="var(--line)" />
         <text x="34" y="124" class="boxtitle">Y · 4 / 4 {t('responses succeeded', '个响应成功')}</text>
