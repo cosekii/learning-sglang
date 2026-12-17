@@ -11,14 +11,14 @@
 ## 2026-12-16 ML-224 Step 6：同一个 x 与非零近似代价（待协调固定复审）
 
 - **范围**：只返工 Step 6 与 Step 5→6 接缝，不处理 ML-225～226。章保持 `ready:false`，`transcript/README.md` 不含本章入口。
-- **同一个 x**：沿用第 1–4 步的 `p_behave=0.25`、`p_prox=0.50`、`p_theta=0.75` 和 `a=+2`，副标题标出 `v0=0,v1=1,v2=2`。台上写出 `α=clamp((1−0)/(2−0),0,1)=0.50`、`prox̂=(ln0.25+ln0.75)÷2=−0.8370`、精确 `prox_logp=−0.6931` 和 `p̂_prox=0.4330`。双语 deep 把 `ln0.25=-1.3863` 与 `ln0.75=-0.2877` 明确标为图外推导。
+- **同一个 x**：沿用第 1–4 步的 `p_behave=0.25`、`p_prox=0.50`、`p_theta=0.75` 和 `a=+2`，副标题标出 `v0=0,v1=1,v2=2`。台上写出 `α=clamp((v_prox−v_behave)/(v_theta−v_behave),0,1)=0.50`、`prox̂=ln0.25+0.50(ln0.75−ln0.25)=−0.8370`、精确 `prox_logp=−0.6931` 和 `p̂_prox=0.4330`。双语 deep 把 `ln0.25=-1.3863` 与 `ln0.75=-0.2877` 明确标为图外推导。
 - **完整 loss 与代价**：精确路径 `w=2.0000`、`r=1.5000`，近似路径 `ŵ=r̂=1.7321`，两边都只裁 r 到 1.20。精确加权 loss 为 −4.80，近似为 −4.1569，近似减精确为 +0.6431。v1 前向从 1 降为 0，未测耗时。
 - **手机跟进**：初轮审计只测整个 SVG，漏掉橙色卡片内溢出。新增 own-card 基线 `.bot/out/ml224-own-card-before/report.json` 复现 **30** 个缺口，含 en 360 的 **15.130 CSS px** 和 zh 390 的 **16.533 CSS px**。手机现把 `p̂_prox` 与 `ŵ=r̂` 拆成两行，标题按 `t()` 本地化为「默认 · ln0.50=−0.6931 · v1 前向 = 1」和「可选 · log-linear · v1 前向 = 0」。
 - **独立 reviewer**：general reviewer 跟进终审 **scoped GO**：Step 6 与 Step 5→6 接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞（含 own-card）**0**，must-fix 0。真实儿童冷读未运行。
-- **定向审计**：最终 `.bot/out/reviewer-ml224-own-card/report.json` 为 **24 stage entries／56 states、8 deep states、`failures=[]`**，每个 `[data-card]` 的文字 bbox 均在自己的外层 `rect` 内；覆盖英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。最低可见字 **10.760 CSS px**；三宽手机 controls 最大底边 **778.891／792.406／880.406**，均小于各自视口高度。
-- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `91672b9354c58d2bd6109d378bb92fcb3b5dca4fd85c6d7965c8f1465b1ef185`、6 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=10000` zh-check **all clear**；本章英文 mobile 和 Step 6 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复。
+- **定向审计**：最终 `.bot/out/reviewer-ml224-interpolation/report.json` 为 **24 stage entries／56 states、8 deep states、`failures=[]`**，每个 `[data-card]` 的文字 bbox 均在自己的外层 `rect` 内；覆盖英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。最低可见字 **10.760 CSS px**；三宽手机 controls 最大底边 **778.891／792.406／880.406**，均小于各自视口高度。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `61b24f20c89ce0a48844b09e59037edb56cc7f0ae8037b7a3ff704dbdf837db3`、6 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=10000` zh-check **all clear**；本章英文 mobile 和 Step 6 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复。
 - **冷读范围**：`sequential: all previous ready chapters + current transcript`。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。
-- **证据边界**：代表图 `.bot/out/reviewer-ml224-own-card/s6-en-1440-p2.png` 与 `.bot/out/reviewer-ml224-own-card/s6-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。ML-224 保持开放，下一合格 P1 为 **ML-225**。新增／关闭协调 finding **0／0**。
+- **证据边界**：代表图 `.bot/out/reviewer-ml224-interpolation/s6-en-1440-p2.png` 与 `.bot/out/reviewer-ml224-interpolation/s6-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。ML-224 保持开放，下一合格 P1 为 **ML-225**。新增／关闭协调 finding **0／0**。
 
 | 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
 |---|---:|---|---:|---:|---:|

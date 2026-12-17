@@ -1,22 +1,22 @@
 ## lane k2 · 2026-12-16 · ML-224：Ch.37 Step 6 的同一个 x 与非零近似代价
 
 - **起点与范围**：HEAD＝`a49621d8`，工作树干净。按上一轮报告取下一合格 P1 **ML-224**；手机 own-card 跟进从 `4740a951` 开始。只改 Ch.37 Step 6、Step 5→6 接缝、对应双语 deep／MDX、共享数字、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
-- **原 token 与插值**：沿用第 1–4 步的同一个 x：`p_behave=0.25`、`p_prox=0.50`、`p_theta=0.75`、`a=+2`。台上写出 `α=clamp((1−0)/(2−0),0,1)=0.50`，副标题标出 `v0=0,v1=1,v2=2`，再用 `prox̂=(ln0.25+ln0.75)÷2=−0.8370` 对照精确 `prox_logp=−0.6931` 与 `p̂_prox=0.4330`。双语 deep 把 `ln0.25=-1.3863` 和 `ln0.75=-0.2877` 标为图外推导。
+- **原 token 与插值**：沿用第 1–4 步的同一个 x：`p_behave=0.25`、`p_prox=0.50`、`p_theta=0.75`、`a=+2`。台上写出 `α=clamp((v_prox−v_behave)/(v_theta−v_behave),0,1)=0.50`，副标题标出 `v0=0,v1=1,v2=2`，再用 `prox̂=ln0.25+0.50(ln0.75−ln0.25)=−0.8370` 对照精确 `prox_logp=−0.6931` 与 `p̂_prox=0.4330`。双语 deep 把 `ln0.25=-1.3863` 和 `ln0.75=-0.2877` 标为图外推导。
 - **完整对照**：精确 `w=2.0000`、`r=1.5000`，近似 `ŵ=r̂=1.7321`，两边都只裁 r 到 1.20。精确加权 loss `2.0000×max(−3.00,−2.40)=−4.80`，近似 `1.7321×max(−3.4641,−2.40)=−4.1569`，差值 `+0.6431`。v1 前向从 1 降为 0，未测耗时。
 - **手机跟进**：初轮审计只测整个 SVG，漏掉橙色卡片内溢出。新增 own-card 基线 `.bot/out/ml224-own-card-before/report.json` 复现 **30** 个缺口，含 en 360 的 **15.130 CSS px** 和 zh 390 的 **16.533 CSS px**。手机现把 `p̂_prox` 与 `ŵ=r̂` 拆成两行，标题按 `t()` 本地化为「默认 · ln0.50=−0.6931 · v1 前向 = 1」和「可选 · log-linear · v1 前向 = 0」。
 - **独立 reviewer**：general reviewer 跟进终审 **scoped GO**：Step 6 与 Step 5→6 接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞（含 own-card）**0**，must-fix 0。真实儿童冷读未运行。
-- **定向审计**：最终 `.bot/out/reviewer-ml224-own-card/report.json` 为 **24 stage entries／56 states、8 deep states、`failures=[]`**，每个 `[data-card]` 的文字 bbox 均在自己的外层 `rect` 内；覆盖英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。最低可见字 **10.760 CSS px**；360／390／430 手机 controls 最大底边 **778.891／792.406／880.406**，均小于各自视口高度。
-- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `91672b9354c58d2bd6109d378bb92fcb3b5dca4fd85c6d7965c8f1465b1ef185`、6 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=10000` zh-check **all clear**；本章英文 mobile 和 Step 6 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`，transcript 索引不含本章。
-- **证据边界**：代表图 `.bot/out/reviewer-ml224-own-card/s6-en-1440-p2.png` 与 `.bot/out/reviewer-ml224-own-card/s6-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4400 dev server，轮末关闭。`node_modules` 已在首轮改为本目录本地安装，package 文件未变。ML-224 保持开放，下一合格 P1 为 **ML-225**。新增／关闭协调 finding **0／0**。
+- **定向审计**：最终 `.bot/out/reviewer-ml224-interpolation/report.json` 为 **24 stage entries／56 states、8 deep states、`failures=[]`**，每个 `[data-card]` 的文字 bbox 均在自己的外层 `rect` 内；覆盖英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。最低可见字 **10.760 CSS px**；360／390／430 手机 controls 最大底边 **778.891／792.406／880.406**，均小于各自视口高度。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `61b24f20c89ce0a48844b09e59037edb56cc7f0ae8037b7a3ff704dbdf837db3`、6 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=10000` zh-check **all clear**；本章英文 mobile 和 Step 6 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/reviewer-ml224-interpolation/s6-en-1440-p2.png` 与 `.bot/out/reviewer-ml224-interpolation/s6-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。检查使用本树 4400 dev server，轮末关闭。`node_modules` 已在首轮改为本目录本地安装，package 文件未变。ML-224 保持开放，下一合格 P1 为 **ML-225**。新增／关闭协调 finding **0／0**。
 
 | 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
 |---|---|---:|---:|---:|---:|
 | 6 | 不重算 v1，只用 v0、v2 猜分数，x 的加权 loss 就从 −4.80 变成 −4.1569。 | 12 | 24 | 0 | 0 |
 
-**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.37 Step 6 的 ML-224 跟进，拆开手机溢出长行并本地化两张卡片标题，保留同一个 x 和完整 loss 对照。
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.37 Step 6 的 ML-224 跟进，台上恢复通用 α 公式和 α 加权 log 差，手机仍通过 own-card 包含检查。
 general reviewer 跟进终审 scoped GO，Step 6 与 Step 5→6 接缝为 12/12、24/24、0＋0 洞；finding 保持开放，下一合格 P1 为 ML-225。
 own-card 基线 30 个缺口降为 0；最终 24 entries／56 states＋8 deep 全过，全部目标硬门通过。
-截图 `.bot/out/reviewer-ml224-own-card/s6-zh-390-p2.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
+截图 `.bot/out/reviewer-ml224-interpolation/s6-zh-390-p2.png`；PNG 目检、真实 AReaL／GPU 和真实儿童冷读未跑。
 本地页 `http://localhost:4400/learning-sglang/ml-sys/ch/37-off-policy-loss/?step=6`（server 轮末关闭）。
 
 ## lane k1 · 2026-12-16 · Omni-58：Ch.14 Step 7 的协议字段与响应时点

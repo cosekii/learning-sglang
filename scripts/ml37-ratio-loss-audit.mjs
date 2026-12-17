@@ -199,10 +199,12 @@ async function stageEntry(step, lang, width, height, entry) {
           }
           if (state.phase === 0 && !state.visibleText.includes('−0.6931')) fail(scope, 'missing exact proximal logp');
           if (state.phase >= 1) {
-            for (const text of ['clamp', 'ln 0.25 + ln 0.75', '−0.8370', '0.4330', lang === 'zh' && width < 600 ? 'v1 前向 = 0' : 'v1 forward = 0', lang === 'zh' ? '可选 · log-linear' : 'OPTIONAL · log-linear']) {
+            for (const text of ['clamp', 'v_prox−v_behave', 'v_theta−v_behave', 'ln 0.25 + 0.50(ln 0.75−ln 0.25)', '−0.8370', '0.4330', width < 600 ? (lang === 'zh' ? 'v1 前向 = 0' : 'v1 forward = 0') : (lang === 'zh' ? '不算 v1 前向' : 'v1 forward=0'), lang === 'zh' ? '可选 · log-linear' : 'OPTIONAL · log-linear']) {
               if (!state.visibleText.includes(text)) fail(scope, `missing approximation input ${text}`);
             }
-            if (state.visibleText.includes('1.0986')) fail(scope, 'unlabelled log difference 1.0986');
+            for (const text of ['1.0986', 'ln 0.25 + ln 0.75']) {
+              if (state.visibleText.includes(text)) fail(scope, `stale or unexplained interpolation ${text}`);
+            }
           }
           if (state.phase === 2) {
             for (const text of ['2.0000', '1.5000', '1.7321', '−3.4641', '−4.80', '−4.1569', '+0.6431', lang === 'zh' && width < 600 ? 'v1 前向 = 1' : 'v1 forward = 1']) {
