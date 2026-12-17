@@ -30,8 +30,8 @@
     caption: 'A crash fails the calls already waiting. The app restarts after 1, 2, then 4 s, three times at most.',
     captionZh: 'helper 崩了，正在等的请求马上失败。应用隔 1、2、4 秒重启，最多三次。',
   }, {
-    caption: `Stop marks the exit as on purpose. Shutdown, close input, wait ${VOXT_HELPER_EXIT_WAIT_S} s; kill only a helper still there.`,
-    captionZh: `停止时把这次退出标成「故意的」。发 shutdown、关输入、等 ${VOXT_HELPER_EXIT_WAIT_S} 秒；还在才杀掉。`,
+    caption: `Stop marks the exit as on purpose. Shutdown, close input, wait up to ${VOXT_HELPER_EXIT_WAIT_S} s; kill only a helper still there.`,
+    captionZh: `停止时把这次退出标成「故意的」。发 shutdown、关输入、最多等 ${VOXT_HELPER_EXIT_WAIT_S} 秒；还在才杀掉。`,
   }, {
     caption: 'An update replaces the whole app; it starts no helper until you restart. How does one build reach many Macs?',
     captionZh: '更新会换掉整个 app；不重启就不起 helper。一个构建怎样到达很多台 Mac？',
@@ -371,7 +371,7 @@
           {/if}
           <text x="282" y="227" class="detail muted">{VOXT_HELPER_EXIT_WAIT_S} s</text>
           <text x="188" y="243" class="detail muted">{t(`clock: ${stopClockB.toFixed(1)} s`, `时钟：${stopClockB.toFixed(1)} 秒`)}</text>
-          <text x="188" y="259" class="detail" fill={stopExitedB ? 'var(--gen)' : phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 7 ? t('wait for exit', '等它退出') : phase === 6 ? t(`still there at ${VOXT_HELPER_EXIT_WAIT_S} s`, `${VOXT_HELPER_EXIT_WAIT_S} 秒时还在`) : phase === 5 ? t('still running', '还在跑') : phase >= 4 ? t('waiting for exit', '等它退出') : t('process: running', '进程：运行中')}</text>
+          <text x="188" y="259" class="detail" fill={stopExitedB ? 'var(--gen)' : phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 7 ? t('kill() → wait for exit', 'kill() → 等它退出') : phase === 6 ? t(`still there at ${VOXT_HELPER_EXIT_WAIT_S} s`, `${VOXT_HELPER_EXIT_WAIT_S} 秒时还在`) : phase === 5 ? t('still running', '还在跑') : phase >= 4 ? t('waiting for exit', '等它退出') : t('process: running', '进程：运行中')}</text>
           {#if phase === 6}
             <text x="188" y="274" class="detail" fill="var(--eos)">{t('→ kill()', '→ kill()')}</text>
           {:else if phase >= 7}
@@ -428,7 +428,7 @@
             <text x={390 + sec * 80} y="314" text-anchor={sec === 0 ? 'start' : 'middle'} class="detail muted">{sec === 0 ? '0' : `${sec} s`}</text>
           {/each}
           <text x="390" y="342" class="detail muted">{t(`clock: ${stopClockB.toFixed(1)} s / ${VOXT_HELPER_EXIT_WAIT_S} s`, `时钟：${stopClockB.toFixed(1)} 秒 / ${VOXT_HELPER_EXIT_WAIT_S} 秒`)}</text>
-          <text x="390" y="368" class="detail" fill={stopExitedB ? 'var(--gen)' : phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 7 ? t('wait for exit', '等它退出') : phase === 6 ? t(`still there at ${VOXT_HELPER_EXIT_WAIT_S} s`, `${VOXT_HELPER_EXIT_WAIT_S} 秒时还在`) : phase === 5 ? t('still running', '还在跑') : phase >= 4 ? t('waiting for exit', '等它退出') : t('process: running', '进程：运行中')}</text>
+          <text x="390" y="368" class="detail" fill={stopExitedB ? 'var(--gen)' : phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 7 ? t('kill() → wait for exit', 'kill() → 等它退出') : phase === 6 ? t(`still there at ${VOXT_HELPER_EXIT_WAIT_S} s`, `${VOXT_HELPER_EXIT_WAIT_S} 秒时还在`) : phase === 5 ? t('still running', '还在跑') : phase >= 4 ? t('waiting for exit', '等它退出') : t('process: running', '进程：运行中')}</text>
           {#if phase === 6}
             <text x="390" y="392" class="detail" fill="var(--eos)">{t('→ kill()', '→ kill()')}</text>
           {:else if phase >= 7}
