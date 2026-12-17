@@ -25,6 +25,8 @@ Step 5 follows the 12 output-codebook levels. At level `ℓ`, the depth layer wr
 
 Step 6 decodes the 12 new codes into frames `w1`. The codec multiplies them by `1 - is_first_step = 0`, so `B.raw[1]=0` even though the codes are new. It then clears the decode first flag for the next call. The model's `frame_index` becomes 1, host generated becomes 1, and host received becomes 2. The stage draws the multiplication and does not assign numeric samples to `w1` (`components/spectrostream.py:390-425`; `components/depthformer.py:594`; `engine.py:201-232`).
 
+Step 7 runs model frame 1. Distances `(1−slot) mod 5` are `[1,0,4,3,2]`, and valid bits are `[1,1,0,0,0]`. B1 overwrites A1 before attention, so physical storage is `[B0,B1,A2,A3,A4]` but attention reads only B0 and B1. The 12 depth levels repeat Step 5. The second decode uses the cleared first flag, so `B.raw[2]=w2` without a forced zero multiplier. Counters end at received 3, generated 2 and `frame_index=2`. `finally` closes row 4 and removes B's host record, while `B.raw[1:]` preserves two request-owned frames for the caller's alignment. Numeric codes, logits and waveform samples are not measured (`components/depthformer.py:443-455,594`; `components/transformer.py:198-220`; `components/spectrostream.py:390-425`; `engine.py:109-111,201-232`; `offline.py:172-217`).
+
 Code references pin to `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`. The five-slot example and A labels are constructed from that source, not a public test trajectory. This chapter did not run the Python test, server, model, GPU or a timing measurement. Physical retention is not a claim of secure erasure or insecure access: later steps show the overwrite and mask rules that determine what B can read.
 
 </details>
@@ -43,6 +45,8 @@ Code references pin to `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`. T
 第 5 步跟随 12 个输出 codebook 级别。第 `ℓ` 级先把深度 K/V 写入第 `ℓ` 格，再做 attention，并且只读第 `0…ℓ` 格。随后先替换 `last_logits[ℓ]`，再选择并写入 `output_codes[ℓ]`。到第 11 级，B 已替换全部 12 个 code 和分数行。台上的一行代表每个深度层在自己缓存里使用的规则。第 1 级使用构造赋值，不是模型输出：深度 K/V `9→4`，分数行 `[0.2,0.1]→[2.0,1.0]`，输出 code `7→0`。末相保留第 1 级的 mask `[1,1,0,0,0,0,0,0,0,0,0,0]` 和完整的「写入→attention→分数→code」顺序。本步停在 decode 前（`architecture.py:70,72`；`components/depthformer.py:239-246,540-586`；`components/transformer.py:198-220`）。
 
 第 6 步把 12 个新 code decode 成帧 `w1`。codec 把它们乘以 `1 - is_first_step = 0`，所以即使 code 是新的，`B.raw[1]` 仍为 0。随后 decode first 标记清零，供下一次调用使用。模型 `frame_index` 变成 1，主机 generated 变成 1，received 变成 2。台上画出乘法，没有给 `w1` 指定采样数值（`components/spectrostream.py:390-425`；`components/depthformer.py:594`；`engine.py:201-232`）。
+
+第 7 步运行模型第 1 帧。距离 `(1−slot) mod 5` 是 `[1,0,4,3,2]`，有效位是 `[1,1,0,0,0]`。B1 在 attention 前覆盖 A1，所以实存为 `[B0,B1,A2,A3,A4]`，但 attention 只读 B0 和 B1。12 个深度级重复第 5 步。第二次 decode 使用已清零的 first 标记，所以 `B.raw[2]=w2`，没有强制零乘数。计数最后是 received 3、generated 2、`frame_index=2`。`finally` 关闭第 4 行并删除 B 的主机记录，`B.raw[1:]` 则为调用方的对齐保留两帧属于 B 的输出。code、logits 和波形采样数值未测量（`components/depthformer.py:443-455,594`；`components/transformer.py:198-220`；`components/spectrostream.py:390-425`；`engine.py:109-111,201-232`；`offline.py:172-217`）。
 
 代码出处固定到 `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`。五格算例和 A 标记按该源码构造，不是公开测试的运行轨迹。本章没有运行 Python 测试、服务器、模型、GPU 或计时测量。物理保留不代表安全擦除，也不代表 B 能读到旧值；后续步骤会展示决定 B 能读什么的覆盖和 mask 规则。
 

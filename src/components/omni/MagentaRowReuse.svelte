@@ -10,6 +10,7 @@
     MRT3_REUSE_A_CALLS, MRT3_REUSE_A_MODEL_FRAMES, MRT3_REUSE_WINDOW_SLOTS,
     MRT3_REUSE_REAL_WINDOW_SLOTS, MRT3_REUSE_B_CALLS, MRT3_REUSE_MASKED_TOKEN,
     MRT3_REUSE_FIRST_DISTANCES, MRT3_REUSE_FIRST_VALID, MRT3_REUSE_OUTPUT_CODEBOOKS,
+    MRT3_REUSE_SECOND_DISTANCES, MRT3_REUSE_SECOND_VALID, MRT3_REUSE_B_STREAM_FRAMES,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -32,6 +33,9 @@
   }, {
     caption: 'B\'s first decode multiplies the new frames by zero. The flag then clears for the next decode.',
     captionZh: '第一次 decode 把新帧乘成零。随后 first 标记清零，供下次 decode 使用。',
+  }, {
+    caption: 'Frame 1 reads only B0–B1. The next decode is not forced silent, and B keeps its own output.',
+    captionZh: '第 1 帧只读 B0–B1。下次 decode 不再强制静音，B 保留自己的输出。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -57,7 +61,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5, 6, 5, 5, 26, 5], PHASE_MS = 900, REST_MS = 2200;
+  const PHASE_COUNTS = [5, 6, 5, 5, 26, 5, 8], PHASE_MS = 900, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -93,6 +97,7 @@
   const depthCodeIsB = (i: number, p: number) => p >= 25 || (p >= 2 && (i < currentDepthLevel(p) || (i === currentDepthLevel(p) && p % 2 === 0)));
   const depthIsValid = (i: number, p: number) => p >= 1 && i <= (p >= 25 ? 1 : currentDepthLevel(p));
   const depthCodeBoundary = (p: number) => p >= 25 ? 11 : p >= 2 && p % 2 === 0 ? currentDepthLevel(p) : currentDepthLevel(p) - 1;
+  const secondWindowValue = (i: number, p: number) => i === 0 ? 'B0' : p >= 2 && i === 1 ? 'B1' : `A${i}`;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -119,7 +124,15 @@
       data-first-decode-output={step === 5 ? (phase >= 2 ? 'zero' : 'waiting') : undefined}
       data-first-decode-flag={step === 5 ? (phase >= 3 ? 'cleared' : 'first') : undefined}
       data-first-decode-counters={step === 5 ? (phase >= 3 ? 'received2-generated1-frame1' : 'waiting') : undefined}
-      data-first-decode-next={step === 5 ? (phase >= 4 ? 'draft-stop' : 'waiting') : undefined}>
+      data-first-decode-next={step === 5 ? (phase >= 4 ? 'frame1' : 'waiting') : undefined}
+      data-second-distances={step === 6 ? (phase >= 1 ? MRT3_REUSE_SECOND_DISTANCES.join(',') : 'waiting') : undefined}
+      data-second-write={step === 6 ? (phase >= 2 ? 'B1-slot1' : 'waiting') : undefined}
+      data-second-valid={step === 6 ? (phase >= 3 ? MRT3_REUSE_SECOND_VALID.join(',') : 'waiting') : undefined}
+      data-second-readable={step === 6 ? (phase >= 4 ? 'B0-B1' : 'waiting') : undefined}
+      data-second-codes={step === 6 ? (phase >= 5 ? 'replaced-frame1' : 'waiting') : undefined}
+      data-second-decode={step === 6 ? (phase >= 6 ? 'not-forced-zero' : 'waiting') : undefined}
+      data-second-counters={step === 6 ? (phase >= 6 ? 'received3-generated2-frame2' : 'waiting') : undefined}
+      data-second-close={step === 6 ? (phase >= 7 ? 'closed-output-kept' : 'waiting') : undefined}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
       {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'FREE ROW, KEEP CELLS' : 'CLOSE FREES THE ROW, NOT ITS CELLS', phone ? '释放行，旧格还在' : '关闭释放数据行，不清掉里面的格子')}</text>
@@ -449,9 +462,67 @@
         </g>
       {/if}
       {#if phase >= 4}
-        <text x={W / 2} y={phone ? 296 : 452} text-anchor="middle" class="tag">{t('draft pauses · frame-1 window not drawn', '草稿暂停 · 第 1 帧窗口未画出')}</text>
+        <text x={W / 2} y={phone ? 296 : 452} text-anchor="middle" class="tag">{t(phone ? 'next: frame 1 reads which old cells?' : 'next: frame 1 reads which old window cells?', phone ? '下一步：第 1 帧读哪些旧格？' : '下一步：第 1 帧读哪些旧窗口格？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed first decode · w1 not measured' : 'Constructed first decode · new codes, zero multiplier · no model or GPU run', phone ? '构造第一次 decode · w1 未测量' : '构造第一次 decode · 新 code、零乘数 · 未运行模型或 GPU')}</text>
+      {:else if step === 6}
+      <defs>
+        <pattern id="second-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="var(--muted)" stroke-width="2" />
+        </pattern>
+      </defs>
+      <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'FRAME 1 + CLOSE' : 'FRAME 1, SECOND DECODE, CLOSE', phone ? '第 1 帧 + 关闭' : '第 1 帧、第二次 decode、关闭')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 36 : 56} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 36 : 56} class="small">{t('B1 cell = K/V from B\'s second music input', 'B1 格 = 从 B 的第二帧音乐算出的 K/V')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 56 : 78} class="pt">·</text>
+      <text x={phone ? 26 : 42} y={phone ? 56 : 78} class="small">{t('w2 = second decoded frames · first flag is now 0', 'w2 = 第二次 decode 的帧 · first 标记已为 0')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 70 : 102} class="tag strong">{t('frame_index=1 · write=1 mod 5=1 · distance=(1−slot) mod 5', 'frame_index=1 · 写入=1 mod 5=1 · distance=(1−slot) mod 5')}</text>
+      {#if phone}<text x="14" y="86" class="tag strong">orange=A · blue=B · hatch=valid 0</text>{:else}<text x="30" y="126" class="tag">orange=A · blue=B · hatch=valid 0</text>{/if}
+      {#each slots as i (i)}
+        <text x={maskX(i) + maskW / 2} y={phone ? 116 : 148} text-anchor="middle" class="tag strong">{i}</text>
+        <g data-reuse-object={`second-distance-${i}`} data-state={phase >= 1 ? 'shown' : 'waiting'}>
+          <rect x={maskX(i)} y={phone ? 126 : 158} width={maskW} height={phone ? 20 : 32} rx="4" fill="var(--bg)" stroke="var(--line)" />
+          <text x={maskX(i) + maskW / 2} y={phone ? 141 : 180} text-anchor="middle" class="tag">{phase >= 1 ? MRT3_REUSE_SECOND_DISTANCES[i] : '·'}</text>
+        </g>
+        <g data-reuse-object={`second-physical-${i}`} data-state={phase >= 2 && i === 1 ? 'overwritten' : 'stored'}>
+          <rect x={maskX(i)} y={phone ? 154 : 206} width={maskW} height={phone ? 24 : 44} rx="4" fill={(i === 0 || (phase >= 2 && i === 1)) ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={(i === 0 || (phase >= 2 && i === 1)) ? 'var(--accent)' : 'var(--gen)'} />
+          <text x={maskX(i) + maskW / 2} y={phone ? 171 : 234} text-anchor="middle" class="tag strong">{secondWindowValue(i, phase)}</text>
+        </g>
+        <g data-reuse-object={`second-valid-${i}`} data-state={phase >= 3 ? (MRT3_REUSE_SECOND_VALID[i] ? 'valid' : 'masked') : 'waiting'}>
+          <rect x={maskX(i)} y={phone ? 186 : 266} width={maskW} height={phone ? 20 : 34} rx="4" fill={phase >= 3 && !MRT3_REUSE_SECOND_VALID[i] ? 'url(#second-hatch)' : 'var(--bg)'} stroke={phase >= 3 && !MRT3_REUSE_SECOND_VALID[i] ? 'var(--muted)' : 'var(--line)'} />
+          <text x={maskX(i) + maskW / 2} y={phone ? 201 : 289} text-anchor="middle" class="tag strong">{phase >= 3 ? MRT3_REUSE_SECOND_VALID[i] : '·'}</text>
+        </g>
+        <g data-reuse-object={`second-readable-${i}`} data-state={phase >= 4 ? (i <= 1 ? 'read' : 'hidden') : 'waiting'}>
+          <rect x={maskX(i)} y={phone ? 214 : 326} width={maskW} height={phone ? 20 : 40} rx="4" fill={phase >= 4 && i <= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 && i <= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={maskX(i) + maskW / 2} y={phone ? 229 : 352} text-anchor="middle" class="tag strong">{phase >= 4 ? (i <= 1 ? `B${i}` : '—') : '?'}</text>
+        </g>
+      {/each}
+      <text x={phone ? 8 : 30} y={phone ? 141 : 180} class="tag strong">{t('distance', '距离')}</text>
+      <text x={phone ? 8 : 30} y={phone ? 171 : 234} class="tag strong">{t('physical', '实存')}</text>
+      <text x={phone ? 8 : 30} y={phone ? 201 : 289} class="tag strong">{t('valid', '有效')}</text>
+      <text x={phone ? 8 : 30} y={phone ? 229 : 352} class="tag strong">{t('readable', '可读')}</text>
+      {#if phase >= 5}
+        <g data-reuse-object="second-finish" data-state={phase >= 7 ? 'closed' : phase >= 6 ? 'decoded' : 'codes'}>
+          <rect x={phone ? 14 : 30} y={phone ? 242 : 380} width={phone ? 292 : 660} height={phone ? 58 : 90} rx="6" fill={phase >= 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 24 : 44} y={phone ? 253 : 398} class="tag strong">{phase >= 7
+            ? t('finally → close_row(4) · host removed · row free', 'finally → close_row(4) · 主机记录删除 · 行释放')
+            : phase >= 6
+            ? t('second decode · w2 × (1 − 0) = w2', '第二次 decode · w2 × (1 − 0) = w2')
+            : t('12 levels repeat Step 5 → new codes + scores', '12 级重复第 5 步 → 新 codes + 分数')}</text>
+          <text x={phone ? 24 : 44} y={phone ? 267 : 416} class="tag">{phase >= 7
+            ? t(`B.raw[1:] → ${MRT3_REUSE_B_STREAM_FRAMES} frames for B's alignment · request-owned`, `B.raw[1:] → 给 B 对齐的 ${MRT3_REUSE_B_STREAM_FRAMES} 帧 · 属于请求`)
+            : phase >= 6
+            ? t('B.raw[2] = w2 · not forced silent', 'B.raw[2] = w2 · 不再强制静音')
+            : t('frame_index 1→2', 'frame_index 1→2')}</text>
+          {#if phase >= 6}
+            <text x={phone ? 24 : 44} y={phone ? 281 : 434} class="tag">{t('received 2→3 · generated 1→2 · frame_index 1→2', 'received 2→3 · generated 1→2 · frame_index 1→2')}</text>
+          {/if}
+          {#if phase >= 7}
+            <text x={phone ? 24 : 44} y={phone ? 295 : 452} class="tag">{t('reset inputs · write current · mask stale · B keeps output', '重置输入 · 写当前格 · 遮住旧格 · B 保留输出')}</text>
+          {/if}
+        </g>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed frame 1 · w2 not measured' : 'Constructed frame 1 · second decode is not forced zero · no model or GPU run', phone ? '构造第 1 帧 · w2 未测量' : '构造第 1 帧 · 第二次 decode 不强制为零 · 未运行模型或 GPU')}</text>
       {/if}
     </svg>
   </div>

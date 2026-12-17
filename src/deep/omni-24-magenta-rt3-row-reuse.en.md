@@ -278,7 +278,7 @@ The constructed level-1 assignments show the input, operation and output on the 
 
 `depth_slot_valid` is constructed with `.tril()` (`components/depthformer.py:239-246`). The depth loop sets `depth_write_slots=level` and uses that mask (`components/depthformer.py:540-554`). `TransformerLayer` writes current K/V before calling `attend`, which masks invalid logits (`components/transformer.py:198-220`). The loop then assigns `last_logits[:, level]`, samples or accepts a forced code, and assigns `output_codes[:, level]` (`components/depthformer.py:574-586`). `architecture.py:70,72` defines six depth layers and 12 output codebooks.
 
-**Not expanded in this deep dive:** the first codec decode, frame 1's window mask, and the second decode. Step 6 explains the first decode. A later deferred step will follow the second frame and close the row. No Python test, server, model or GPU was run.
+**Not expanded in this deep dive:** the first codec decode, frame 1's window mask, and the second decode. Step 6 explains the first decode; Step 7 follows the second frame and closes the row. No Python test, server, model or GPU was run.
 
 ### Next
 
@@ -295,7 +295,7 @@ Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/
 - The input is `c0…c11`, the 12 new codes from Step 5. The decode first flag is still 1. Decoding those codes produces frames $w_1$, not A's old output.
 - The next card evaluates $w_1(1-\mathrm{first})=w_1\times0=0$. The output is therefore `B.raw[1]=0`: the first decode is silent even though its input codes are new.
 - After the decode, the first flag changes `1→0`. Host `received` changes `1→2` and `generated` changes `0→1`; the model's `frame_index` changes `0→1` after its level loop.
-- The draft pauses here and says frame 1's window is not drawn. The deferred continuation will examine that window.
+- The final question asks which old window cells frame 1 can read.
 
 ### Formula · the visible zero multiplier
 
@@ -317,8 +317,63 @@ The multiplier is $1-I_0=1-1=0$, so every sample in $w_1$ is multiplied by zero.
 
 **Not expanded in this deep dive:** frame 1's window mask and the second decode. Step 7 follows those mechanisms and the final row close. No Python test, server, model or GPU was run.
 
-### Next · deferred in this draft
+### Next
 
-The next step will run model frame 1, overwrite window slot 1, read B0 and B1, decode with the cleared first flag, and preserve B's request-owned output after close. That step is not included in this draft.
+Step 7 runs model frame 1, overwrites window slot 1, reads B0 and B1, decodes with the cleared first flag, and preserves B's request-owned output after close.
 
 Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/components/spectrostream.py:390-425`; `sglang_omni/models/magenta_rt3/components/depthformer.py:594`; `sglang_omni/models/magenta_rt3/engine.py:201-232`.
+
+## Step 7 · Finish frame 1 and keep B's output
+
+> **In one line:** Frame 1 overwrites window slot 1 and reads only B0 and B1; the second decode is not forced to zero, and B's request-owned output survives the row close.
+
+### On the stage
+
+- Frame 1 computes `write slot = 1 mod 5 = 1` and distances `[1,0,4,3,2]`. B1 overwrites A1 before attention. Physical storage becomes `[B0,B1,A2,A3,A4]`.
+- The valid rule `distance ≤ frame_index` gives `[1,1,0,0,0]`. Attention reads B0 and B1, while A2–A4 remain stored but masked. The 12 depth levels repeat Step 5 and produce frame 1's new codes and score rows; `frame_index` becomes 2.
+- The decode first flag is now 0, so the second decode evaluates $w_2(1-0)=w_2$. It writes `B.raw[2]=w2`, with no first-step zero multiplier. The counters end at `received=3`, `generated=2`, and `frame_index=2`.
+- `finally` closes row 4 and removes B's host record. B's output tensor remains request-owned. `B.raw[1:]` drops the primer and supplies two frames to B's alignment before the caller receives a response.
+
+### Formula · frame 1, second decode and output
+
+$$d_s=(1-s)\bmod5,\qquad v_s=\mathbf{1}[d_s\le1]$$
+
+$$O_2=w_2(1-I_1)=w_2(1-0)=w_2$$
+
+$$N_{\mathrm{stream}}=C_B-P_B=3-1=2$$
+
+| Symbol | Meaning | Value on stage | Source |
+|---|---|---:|---|
+| $s$ | Window slot | 0 through 4 | Constructed five-slot window |
+| $d_s$ | Distance at frame 1 | [1,0,4,3,2] | $(1-s)\bmod5$ |
+| $v_s$ | Whether attention may read slot $s$ | [1,1,0,0,0] | $d_s\le1$ |
+| $w_2$ | Frames from B's second decode | Drawn as w2; samples not measured | `decode_step()` |
+| $I_1$ | Decode first flag during the second decode | 0 | Cleared in Step 6 |
+| $O_2$ | `B.raw[2]` | $w_2$ | $w_2(1-I_1)$ |
+| $C_B$ | B's allocated raw frames | 3 | Two music inputs plus one flush |
+| $P_B$ | Primer frames removed by slicing | 1 | `output[1:]` |
+| $N_{\mathrm{stream}}$ | Frames passed to B's alignment | 2 | $C_B-P_B$ |
+
+### The numbers on the stage
+
+| Slot $s$ | $d_s$ | $v_s$ | Physical after write | Readable |
+|---|---:|---:|---|---|
+| 0 | 1 | 1 | B0 | B0 |
+| 1 | 0 | 1 | B1 | B1 |
+| 2 | 4 | 0 | A2 | — |
+| 3 | 3 | 0 | A3 | — |
+| 4 | 2 | 0 | A4 | — |
+
+The second decode multiplies $w_2$ by 1. After close, `B.raw[1:]` gives the caller two request-owned frames, not A's old row state.
+
+### Public evidence and scope
+
+The same `write_slots`, `slot_distances`, and `key_valid` formulas from Step 4 now use `frame_index=1` (`components/depthformer.py:443-455`; `components/transformer.py:198-220`). The model increments `frame_index` after the depth loop (`components/depthformer.py:594`). The second decode uses the cleared flag from Step 6 (`components/spectrostream.py:390-425`). `generate_batch` closes opened rows in `finally`, then applies `output[1:]` and the request's alignment (`offline.py:172-217`). B's three allocated frames become two frames after the primer is dropped.
+
+**Not expanded in this deep dive:** numeric codes, logits and waveform samples, which were not measured. The chapter does not claim secure erasure of A's physical values; it shows the resets, overwrites and masks that keep them out of B's output. No Python test, server, model or GPU was run.
+
+### Next
+
+The chapter is complete. B's two frames next pass through the alignment shown in Ch. 23 Step 2. Ch. 23 Step 4 packages the aligned frames into a music file. Close frees the row, acquire resets inputs, current writes replace old cells, masks block stale cells, and each request keeps its own output.
+
+Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/components/depthformer.py:443-455,594`; `sglang_omni/models/magenta_rt3/components/transformer.py:198-220`; `sglang_omni/models/magenta_rt3/components/spectrostream.py:390-425`; `sglang_omni/models/magenta_rt3/engine.py:109-111,201-232`; `sglang_omni/models/magenta_rt3/offline.py:172-217`.

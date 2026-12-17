@@ -278,7 +278,7 @@ $$\mathrm{last\_logits}[\ell]=L_\ell\quad\longrightarrow\quad \mathrm{output\_co
 
 `depth_slot_valid` 由 `.tril()` 构造（`components/depthformer.py:239-246`）。深度循环设置 `depth_write_slots=level` 并使用这个 mask（`components/depthformer.py:540-554`）。`TransformerLayer` 先写当前 K/V，再调用 `attend`，后者遮住无效 logits（`components/transformer.py:198-220`）。随后循环给 `last_logits[:, level]` 赋值，采样或接受强制 code，再给 `output_codes[:, level]` 赋值（`components/depthformer.py:574-586`）。`architecture.py:70,72` 定义六个深度层和 12 个输出 codebook。
 
-**本段不展开：** 第一次 codec decode、第 1 帧的窗口 mask 和第二次 decode。第 6 步解释第一次 decode。后续的暂缓步骤会跟随第二帧并关闭数据行。本章没有运行 Python 测试、服务器、模型或 GPU。
+**本段不展开：** 第一次 codec decode、第 1 帧的窗口 mask 和第二次 decode。第 6 步解释第一次 decode，第 7 步跟随第二帧并关闭数据行。本章没有运行 Python 测试、服务器、模型或 GPU。
 
 ### 接下来
 
@@ -295,7 +295,7 @@ $$\mathrm{last\_logits}[\ell]=L_\ell\quad\longrightarrow\quad \mathrm{output\_co
 - 输入是第 5 步的 12 个新 code `c0…c11`。decode first 标记仍为 1。decode 这些 code 得到帧 $w_1$，不是 A 的旧输出。
 - 下一张卡计算 $w_1(1-\mathrm{first})=w_1\times0=0$，所以输出 `B.raw[1]=0`。虽然输入 code 是新的，第一次 decode 仍然静音。
 - decode 后，first 标记从 `1→0`。主机 `received` 从 `1→2`，`generated` 从 `0→1`；模型在级别循环后把 `frame_index` 从 `0→1`。
-- 草稿在这里暂停，并说明第 1 帧的窗口尚未画出。后续的暂缓步骤会检查这个窗口。
+- 最后一行追问第 1 帧能读哪些旧窗口格。
 
 ### 公式 · 图上可见的零乘数
 
@@ -317,8 +317,63 @@ $$O_1=w_1(1-I_0)=w_1(1-1)=0$$
 
 **本段不展开：** 第 1 帧的窗口 mask 和第二次 decode。第 7 步跟随这些机制和最后的数据行关闭。本章没有运行 Python 测试、服务器、模型或 GPU。
 
-### 接下来 · 本草稿尚未完成
+### 接下来
 
-下一步会运行模型第 1 帧，覆盖窗口第 1 格，读取 B0 和 B1，用已清零的 first 标记 decode，并在关闭后保留 B 自己的请求输出。本草稿尚未包含这一步。
+第 7 步运行模型第 1 帧，覆盖窗口第 1 格，读取 B0 和 B1，用已清零的 first 标记 decode，并在关闭后保留 B 自己的请求输出。
 
 `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/components/spectrostream.py:390-425`；`sglang_omni/models/magenta_rt3/components/depthformer.py:594`；`sglang_omni/models/magenta_rt3/engine.py:201-232`。
+
+## 第 7 步 · 完成第 1 帧并保留 B 的输出
+
+> **一句话：** 第 1 帧覆盖窗口第 1 格，只读 B0 和 B1；第二次 decode 不再强制为零，关闭数据行后 B 的请求输出仍然保留。
+
+### 图上是什么
+
+- 第 1 帧计算 `写入格 = 1 mod 5 = 1`，距离为 `[1,0,4,3,2]`。B1 在 attention 前覆盖 A1。实存变成 `[B0,B1,A2,A3,A4]`。
+- 有效规则 `distance ≤ frame_index` 得到 `[1,1,0,0,0]`。attention 读取 B0 和 B1，A2–A4 仍实存但被遮住。12 个深度级重复第 5 步，产生第 1 帧的新 codes 和分数行；`frame_index` 变成 2。
+- decode first 标记已为 0，所以第二次 decode 计算 $w_2(1-0)=w_2$，写入 `B.raw[2]=w2`，没有首步零乘数。计数最后是 `received=3`、`generated=2`、`frame_index=2`。
+- `finally` 关闭第 4 行并删除 B 的主机记录。B 的输出张量仍属于请求。`B.raw[1:]` 丢掉 primer，把两帧交给 B 的对齐过程，然后才向调用方返回响应。
+
+### 公式 · 第 1 帧、第二次 decode 和输出
+
+$$d_s=(1-s)\bmod5,\qquad v_s=\mathbf{1}[d_s\le1]$$
+
+$$O_2=w_2(1-I_1)=w_2(1-0)=w_2$$
+
+$$N_{\mathrm{stream}}=C_B-P_B=3-1=2$$
+
+| 符号 | 含义 | 图上数值 | 来源 |
+|---|---|---:|---|
+| $s$ | 窗口格 | 0 到 4 | 构造的 5 格窗口 |
+| $d_s$ | 第 1 帧的距离 | [1,0,4,3,2] | $(1-s)\bmod5$ |
+| $v_s$ | attention 能否读第 $s$ 格 | [1,1,0,0,0] | $d_s\le1$ |
+| $w_2$ | B 第二次 decode 的帧 | 画成 w2，采样未测量 | `decode_step()` |
+| $I_1$ | 第二次 decode 时的 first 标记 | 0 | 第 6 步已清零 |
+| $O_2$ | `B.raw[2]` | $w_2$ | $w_2(1-I_1)$ |
+| $C_B$ | B 分配的原始输出帧 | 3 | 两帧音乐输入加一次 flush |
+| $P_B$ | 切片丢掉的 primer 帧 | 1 | `output[1:]` |
+| $N_{\mathrm{stream}}$ | 交给 B 对齐的帧数 | 2 | $C_B-P_B$ |
+
+### 代入图上的数
+
+| 格 $s$ | $d_s$ | $v_s$ | 写入后的实存 | 可读 |
+|---|---:|---:|---|---|
+| 0 | 1 | 1 | B0 | B0 |
+| 1 | 0 | 1 | B1 | B1 |
+| 2 | 4 | 0 | A2 | — |
+| 3 | 3 | 0 | A3 | — |
+| 4 | 2 | 0 | A4 | — |
+
+第二次 decode 把 $w_2$ 乘以 1。关闭后，`B.raw[1:]` 给调用方留下两帧属于 B 的输出，不是 A 的旧行状态。
+
+### 公开证据与边界
+
+第 4 步的 `write_slots`、`slot_distances` 和 `key_valid` 公式现在代入 `frame_index=1`（`components/depthformer.py:443-455`；`components/transformer.py:198-220`）。模型在深度循环后增加 `frame_index`（`components/depthformer.py:594`）。第二次 decode 使用第 6 步已清零的标记（`components/spectrostream.py:390-425`）。`generate_batch` 在 `finally` 关闭已打开的数据行，然后执行 `output[1:]` 和请求的对齐（`offline.py:172-217`）。B 的三个分配帧在丢掉 primer 后变成两帧。
+
+**本段不展开：** 未测量的 code、logits 和波形采样数值。本章没有声称安全擦除 A 的实存数值，只展示让这些旧值不进入 B 输出的重置、覆盖和 mask。本章没有运行 Python 测试、服务器、模型或 GPU。
+
+### 接下来
+
+本章结束。B 的两帧随后进入第 23 章第 2 步展示的对齐方式，第 23 章第 4 步再把对齐后的帧打包成音乐文件。关闭释放数据行，获取重置输入，当前写入替换旧格，mask 挡住旧格，每个请求保留自己的输出。
+
+`sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/components/depthformer.py:443-455,594`；`sglang_omni/models/magenta_rt3/components/transformer.py:198-220`；`sglang_omni/models/magenta_rt3/components/spectrostream.py:390-425`；`sglang_omni/models/magenta_rt3/engine.py:109-111,201-232`；`sglang_omni/models/magenta_rt3/offline.py:172-217`。

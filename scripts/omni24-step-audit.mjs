@@ -7,7 +7,7 @@ const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = [4, 5, 4, 4, 25, 4][STEP - 1];
+const FINAL_PHASE = [4, 5, 4, 4, 25, 4, 7][STEP - 1];
 const COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -76,6 +76,9 @@ const stateExpression = `(() => {
     depthOrder: svg.dataset.depthOrder, depthNext: svg.dataset.depthNext,
     firstFrames: svg.dataset.firstDecodeFrames, firstOutput: svg.dataset.firstDecodeOutput,
     firstFlag: svg.dataset.firstDecodeFlag, firstCounters: svg.dataset.firstDecodeCounters, firstNext: svg.dataset.firstDecodeNext,
+    secondDistances: svg.dataset.secondDistances, secondWrite: svg.dataset.secondWrite, secondValid: svg.dataset.secondValid,
+    secondReadable: svg.dataset.secondReadable, secondCodes: svg.dataset.secondCodes, secondDecode: svg.dataset.secondDecode,
+    secondCounters: svg.dataset.secondCounters, secondClose: svg.dataset.secondClose,
     objects: [...svg.querySelectorAll('[data-reuse-object]')].map((el) => [el.dataset.reuseObject, el.dataset.state || el.getAttribute('data-state') || '']),
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
@@ -114,7 +117,14 @@ function expectedMechanism(state, reduced) {
     firstOutput: phase >= 2 ? (NEGATIVE ? 'nonzero' : 'zero') : 'waiting',
     firstFlag: phase >= 3 ? 'cleared' : 'first',
     firstCounters: phase >= 3 ? 'received2-generated1-frame1' : 'waiting',
-    firstNext: phase >= 4 ? 'draft-stop' : 'waiting',
+    firstNext: phase >= 4 ? 'frame1' : 'waiting',
+  };
+  if (STEP === 7) return {
+    secondDistances: phase >= 1 ? '1,0,4,3,2' : 'waiting', secondWrite: phase >= 2 ? 'B1-slot1' : 'waiting',
+    secondValid: phase >= 3 ? '1,1,0,0,0' : 'waiting', secondReadable: phase >= 4 ? 'B0-B1' : 'waiting',
+    secondCodes: phase >= 5 ? 'replaced-frame1' : 'waiting', secondDecode: phase >= 6 ? 'not-forced-zero' : 'waiting',
+    secondCounters: phase >= 6 ? 'received3-generated2-frame2' : 'waiting',
+    secondClose: phase >= 7 ? (NEGATIVE ? 'output-lost' : 'closed-output-kept') : 'waiting',
   };
   return {
     row: 4,
@@ -160,6 +170,8 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           ? { depthLevel: state.depthLevel, depthValid: state.depthValid, depthCodes: state.depthCodes, depthOrder: state.depthOrder, depthNext: state.depthNext }
           : STEP === 6
           ? { firstFrames: state.firstFrames, firstOutput: state.firstOutput, firstFlag: state.firstFlag, firstCounters: state.firstCounters, firstNext: state.firstNext }
+          : STEP === 7
+          ? { secondDistances: state.secondDistances, secondWrite: state.secondWrite, secondValid: state.secondValid, secondReadable: state.secondReadable, secondCodes: state.secondCodes, secondDecode: state.secondDecode, secondCounters: state.secondCounters, secondClose: state.secondClose }
           : { row: state.row, host: state.host, free: state.free, retained: state.retained, output: state.output, row4 };
         signatures.add(JSON.stringify(actual));
         if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ actual, expected })}`);
@@ -171,7 +183,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
         if (state.phase === FINAL_PHASE) {
-          const required = STEP === 6 ? ['w1', 'B.raw[1]', '1→0', 'frame_index'] : STEP === 5 ? (lang === 'zh' ? ['c11', '第 1 级', '9→4', 'code 7→0'] : ['c11', 'level 1', '9→4', 'code 7→0']) : STEP === 4 ? ['B0', 'A1', 'valid'] : STEP === 3 ? ['B.raw[0]', 'frame_index', 'decode first', 'B0 ='] : STEP === 2 ? ['A0–A4', 'B.raw', 'first'] : [lang === 'zh' ? '五个窗口格' : 'five window slots', 'A.raw', '50', '51'];
+          const required = STEP === 7 ? ['B1', 'A2', 'B.raw[1:]', 'close_row(4)', 'received 2→3'] : STEP === 6 ? ['w1', 'B.raw[1]', '1→0', 'frame_index'] : STEP === 5 ? (lang === 'zh' ? ['c11', '第 1 级', '9→4', 'code 7→0'] : ['c11', 'level 1', '9→4', 'code 7→0']) : STEP === 4 ? ['B0', 'A1', 'valid'] : STEP === 3 ? ['B.raw[0]', 'frame_index', 'decode first', 'B0 ='] : STEP === 2 ? ['A0–A4', 'B.raw', 'first'] : [lang === 'zh' ? '五个窗口格' : 'five window slots', 'A.raw', '50', '51'];
           for (const text of required) {
             if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
           }
@@ -226,7 +238,9 @@ async function deepEntry(lang, width, height) {
     if (record.bodyOverflow > 1 || record.documentOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow}`);
     if ([...record.formulaOverflow, ...record.mathOverflow, ...record.tableOverflow].some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.katexErrors) fail(scope, 'KaTeX error');
-    const requiredDeep = STEP === 6
+    const requiredDeep = STEP === 7
+      ? ['7dd20aa233176d1baf64c6abc44c662968c22efa', 'depthformer.py:443-455,594', 'offline.py:172-217', 'output[1:]', lang === 'zh' ? '不展开' : 'Not expanded']
+      : STEP === 6
       ? ['7dd20aa233176d1baf64c6abc44c662968c22efa', 'spectrostream.py:390-425', 'depthformer.py:594', '1 - state.is_first_step', lang === 'zh' ? '不展开' : 'Not expanded']
       : STEP === 5
       ? ['7dd20aa233176d1baf64c6abc44c662968c22efa', 'depthformer.py:239-246,540-586', 'architecture.py:70,72', 'depth_slot_valid[level]', lang === 'zh' ? '不展开' : 'Not expanded']
