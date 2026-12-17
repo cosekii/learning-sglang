@@ -80,21 +80,67 @@ A meeting app or a browser is a candidate, but not every candidate asks at once.
 
 ### Next
 
-Once a meeting is recording, Voxt also has to tell when it is over. Step 4 shows the quiet measure.
+Once a meeting is recording, Voxt also has to tell when it is over. Step 4 shows which speech detector decides the quiet clock.
 
-## Step 4 · Five quiet minutes
+## Step 4 · Which detector decides speech
 
-> **In one line:** Five minutes with no speech detected asks whether the meeting ended; speech means a level 8 dB over the room's 30 s floor for 0.25 s.
+> **In one line:** When the live transcriber opens a Silero stream, Silero's speech probabilities decide; each speech sets `heard` to the current time, so `Quiet` resets to 0. Without a Silero stream, Step 5's room-floor rule decides.
 
 ### On the stage
 
+- The top panel `WITH SILERO STREAM · tr.silero = true` holds a live recognizer and the quiet clock.
+- The live track pushes 10 ms frames; Silero gives one probability per 512-sample chunk (32 ms) and compares it with 0.5.
+- The constructed bars are 0.07, 0.64, 0.88, 0.09 and 0.06; a bar at or over 0.5 is speech (blue), a lower bar is not (grey).
+- The quiet clock reads `quiet 32 ms`, then `quiet 0 ms` after the first speech bar, `quiet 0 ms` after the second speech bar, then `quiet 32 ms` and `quiet 64 ms`.
+- The formula is `Quiet = Elapsed − heard`; on speech `live.spoke()` changes, `noteSpeech()` sets `heard = Elapsed`, and `Quiet` becomes 0; the phone panel shortens this reset line to `noteSpeech() sets heard = Elapsed → Quiet 0`.
+- The lower panel shows the no-Silero path: desktop reads `NO SILERO STREAM · tr.silero = false`, `Speech → energy VAD fallback (Ch. 3 Step 8)`, `Quiet → room-floor rule → Step 5`, and `track.go skips floor.heard when tr.silero is true`; the phone panel keeps the same path in shorter lines (`NO SILERO · tr.silero = false`, `Speech → energy VAD`, `Quiet → room floor (Step 5)`) without the chapter reference.
+- At the explicit time jump the quiet clock reads `quiet 5 min = 300 s` and the card asks `The meeting ended?` on desktop (`Meeting ended?` on the phone) with `Stop recording`.
+- Footnote: the probabilities are constructed; the 32 ms chunk is 512 samples ÷ 16,000/s.
+
+### Formula
+
+$$ \text{speech}(c) \iff p(c) \ge 0.5 $$
+$$ \text{Quiet}(t) = \max(\text{Elapsed}(t) - \text{heard},\ 0) $$
+$$ \text{heard} = \text{Elapsed} \quad \text{when speech is heard} $$
+$$ 512 \div 16{,}000 = 0.032\text{ s} = 32\text{ ms} $$
+$$ \text{ask ended} \iff \text{Quiet} \ge 300\text{ s} $$
+
+### The numbers on the stage
+
+| Symbol | Value | Where it comes from |
+|---|---|---|
+| $p(c)$ | speech probability for chunk $c$ | 0.07, 0.64, 0.88, 0.09, 0.06 (constructed) from the Silero stream; `speech.go:78-94` |
+| $c$ | one 512-sample chunk | 512 samples = 32 ms; `VADTuning{Chunk: 512}` (`internal/omni/models.go:288`), 512 ÷ 16,000 = 32 ms |
+| $\text{speech}(c)$ | whether chunk $c$ counts as speech | $p(c) \ge 0.5$; threshold from `VADTuning{Threshold: 0.5}` (`models.go:288`) |
+| speech frame | 10 ms | `speechFrame` (`internal/meeting/speech.go:9`) |
+| $\text{Quiet}(t)$ | quiet clock | $\max(\text{Elapsed}(t) - \text{heard}, 0)$; `track.go:109-112` |
+| $\text{Elapsed}(t)$ | meeting timeline time | constructed chunk ends: 32, 64, 96, 128, 160 ms; `manager.go:523-528` |
+| $\text{heard}$ | time of the last speech | set to $\text{Elapsed}$ by `noteSpeech()` (`track_transcribe.go:134-136`) |
+| quiet after each bar | 32, 0, 0, 32, 64 ms | `(i + 1) × 32 ms − last speech end` on this trace |
+| quiet to ask | 5 min = 300 s | `meetingQuietAsk` (`Voxt/meeting_detect_end.go:16-18`) |
+
+### In code
+
+`newTrackTranscriber` opens a Silero stream when it has a VAD model (`ta.VADModel`, else `m.cfg.VAD`) and sets `tr.silero = vadStream != nil`; it builds `Live.Speech = NewSpeech(asr.SampleRate, vadStream)` (`Voxt/internal/meeting/track_transcribe.go:65-78,92`). `Speech.Push` walks 10 ms frames (`speech.go:9,48-74`); in `frameSpeaking`, a Silero stream returns probabilities per 512-sample chunk, and any `p >= s.model.Threshold()` (0.5 in `VADTuning`, `Voxt/internal/omni/models.go:288`) marks the frame as speech (`speech.go:76-102`). In `onPCM`, `tr.live.spoke()` is checked before and after `Push`; when `tr.silero` is true and speech changed, `noteSpeech()` sets `heard = m.timeline.Elapsed()` (`track_transcribe.go:127-136`; `manager.go:523-528`). `track.go:109-112` runs `floor.heard` only when `!tr.silero` and recomputes `Quiet = max(Elapsed - heard, 0)`. `followRecordedMeeting` asks at 5 minutes (`meeting_detect_end.go:16-18,46-62`). The stage's bars and chunk-to-chunk quiet readings are constructed; if a `Feed` call fails, `frameSpeaking` marks `modelBroken` and uses the energy detector (not drawn here).
+
+### Next
+
+A track that did not open a Silero stream takes the fallback. Step 5 shows the room-floor rule for `Quiet`.
+
+## Step 5 · Five quiet minutes (no-Silero fallback)
+
+> **In one line:** Without a Silero stream, speech means a level 8 dB over the room's 30 s floor for 0.25 s; five quiet minutes then ask whether the meeting ended.
+
+### On the stage
+
+- The title names the fallback, `NO SILERO · FIVE QUIET MINUTES`, so this rule is the no-Silero path; Step 4 is the path when a Silero stream is open.
 - A constructed volume trace is revealed as a cursor crosses it, under two lines: the room floor and `floor + 8 dB`.
 - The floor is recomputed at every sample as the 20th percentile of the last 30 s (the low 20% mark). This constructed window assumes the 30 s before it were a quiet room at 0 dB, so the floor is 0 dB and the line is 8 dB. Each bar is one 100 ms level.
 - The first over-line sample only arms the rule; the next three add 100 ms each, so the fourth bar passes the 250 ms hold with 300 ms of binned time at index 7 (the 8th bar) and is the only speech sample. A low sample returns false and never is speech.
 - The trace is 24 bars of 100 ms, so it covers 2.4 s. The last speech sample is index 7 (the 8th bar), so when the cursor reaches the end the visible quiet is 16 bars × 100 ms = 1.6 s, shown as `quiet so far: 1.6 s`. The stage then makes an explicit time jump, not to scale, to the five-minute state.
 - The isolated spike before the run, and the one during the quiet, are loud but not speech.
 - At 5 minutes the card asks whether the meeting ended and offers `Stop recording`.
-- Three footnotes: the microphone alone sits at −32 to −42 dBFS; false detections per 1000 minutes are 352 at 6 dB and 7 at 8 dB; 1200 simulated 5-minute runs had no false positive and 15 dB speech was heard within 5 s.
+- The stage also writes: the microphone alone sits at −32 to −42 dBFS; false detections per 1000 minutes are 352 at 6 dB and 7 at 8 dB; 1200 simulated 5-minute runs had no false positive and 15 dB speech was heard within 5 s.
 
 ### Formula
 
@@ -122,7 +168,7 @@ $$ \text{ask ended} \iff \text{no speech detected for } 300\text{ s} $$
 
 ### In code
 
-`followRecordedMeeting` asks when `meetSnap.Quiet` reaches `meetingQuietAsk` = 5 min (`Voxt/meeting_detect_end.go:16-18,46-62`). Without Silero, `roomFloor.heard` keeps the last 30 s of levels and recomputes their 20th percentile as the floor at every sample; the first level over `floor + 8 dB` only arms it, later levels add their time until the total reaches 250 ms, and gaps up to 300 ms do not reset it (`internal/meeting/quiet.go:26-79`). The stage ports that whole call, including the floor recompute, and seeds 30 s of 0 dB before the window as a declared teaching assumption; the helper replays this at 50 ms levels (`quiet.go:21-25`). The stage's 2.4 s trace is not a five-minute replay: the five-minute state is a separate, explicit time jump, and the stage never turns bar position into minutes. The 8 dB choice comes from replays on the helper's 50 ms levels: at 10 dB soft speech about 7 dB over −35 dBFS noise went unheard up to 8.5 s, and false detections were 352 per 1000 minutes at 6 dB and 7 at 8 dB (`quiet.go:21-25`). The 1200-run simulation and the 15 dB case are in `behavior.md` §9.27. When Silero runs, its live recognition decides instead of the room floor.
+On a track without a Silero stream (`tr.silero = false`), `followRecordedMeeting` asks when `meetSnap.Quiet` reaches `meetingQuietAsk` = 5 min (`Voxt/meeting_detect_end.go:16-18,46-62`). `Speech` is built with `model == nil`, so live speech falls back to the energy detector `vad.NewDetector` (`internal/meeting/speech.go:27-37,76-102`), and `track.go:109-112` runs `roomFloor.heard`, which keeps the last 30 s of levels and recomputes their 20th percentile as the floor at every sample; the first level over `floor + 8 dB` only arms it, later levels add their time until the total reaches 250 ms, and gaps up to 300 ms do not reset it (`internal/meeting/quiet.go:26-79`). The stage ports that whole call, including the floor recompute, and seeds 30 s of 0 dB before the window as a declared teaching assumption; the helper replays this at 50 ms levels (`quiet.go:21-25`). The stage's 2.4 s trace is not a five-minute replay: the five-minute state is a separate, explicit time jump, and the stage never turns bar position into minutes. The 8 dB choice comes from replays on the helper's 50 ms levels: at 10 dB soft speech about 7 dB over −35 dBFS noise went unheard up to 8.5 s, and false detections were 352 per 1000 minutes at 6 dB and 7 at 8 dB (`quiet.go:21-25`). The 1200-run simulation and the 15 dB case are in `behavior.md` §9.27. With a Silero stream, `noteSpeech` sets `heard` from live speech instead (Step 4), so `track.go:109-112` skips `roomFloor.heard`.
 
 ### Next
 

@@ -101,7 +101,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 21 | [Bring the previous Voxt over](voxt/bring-the-previous-voxt.md) | 6 |
 | voxt | 22 | [What Home counted](voxt/what-home-counted.md) | 6 |
 | voxt | 23 | [The pill while you speak](voxt/floating-pill.md) | 8 |
-| voxt | 24 | [Noticing a meeting](voxt/meeting-detection.md) | 4 |
+| voxt | 24 | [Noticing a meeting](voxt/meeting-detection.md) | 5 |
 | voxt | 26 | [The page behind every switch](voxt/settings-page.md) | 7 |
 | voxt | 30 | [The helper process behind the app](voxt/helper-supervisor.md) | 5 |
 | voxt | 37 | [From a tag to another Mac](voxt/release-pipeline.md) | 7 |

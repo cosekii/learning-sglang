@@ -1008,6 +1008,10 @@ export const VOXT_QUIET_FALSE_7DB = 47;
 export const VOXT_QUIET_FALSE_8DB = 7;
 export const VOXT_QUIET_SIM_RUNS = 1200; // 5-minute runs, no false positive
 export const VOXT_QUIET_HEARD_DB = 15; // soft speech over noise heard in 5 s
+export const VOXT_MEETING_SILERO_THRESHOLD = 0.5; // VADTuning default, internal/omni/models.go:288
+export const VOXT_MEETING_SILERO_CHUNK_SAMPLES = 512; // VADTuning Chunk
+export const VOXT_MEETING_SILERO_CHUNK_MS = (VOXT_MEETING_SILERO_CHUNK_SAMPLES / VOXT_CAPTURE_SAMPLE_RATE) * 1000; // 32 ms
+export const VOXT_MEETING_SPEECH_FRAME_MS = 10; // internal/meeting/speech.go:9
 
 // Ch. 25, exporting dictations for the ASR benchmark. Sources: Voxt/docs/
 // dictation-collection.md and Voxt/scripts/collect-dictations.py. The
