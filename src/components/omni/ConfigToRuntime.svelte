@@ -2445,7 +2445,7 @@
         {#each [
           { x: 12, title: t('1 · writable?', '1 · 可写吗'), sub: t('on file load', '读文件时') },
           { x: 106, title: t('2 · value fits?', '2 · 值合法吗'), sub: t('on file load', '读文件时') },
-          { x: 200, title: t('3 · factory?', '3 · 工厂接受吗'), sub: t('before start', '启动前') },
+          { x: 200, title: t('3 · factory?', '3 · 工厂接受吗'), sub: t('builds a stage', '搭 stage 的函数') },
         ] as gate}
           <rect x={gate.x} y="130" width="88" height="66" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x={gate.x + 44} y="146" text-anchor="middle" class="tag strong">{gate.title}</text>
