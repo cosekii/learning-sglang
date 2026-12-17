@@ -245,13 +245,14 @@ for (const lang of langs) for (const vp of viewports) {
   ok(opened.bodyOverflow !== null && opened.bodyOverflow <= 1, `${label}: deep-body overflow ${opened.bodyOverflow} <=1`);
   ok(opened.katexOver.length === 0 && opened.tableOver.length === 0, `${label}: no KaTeX/table overflow ${JSON.stringify([opened.katexOver, opened.tableOver])}`);
   ok(opened.minFontPx !== null && opened.minFontPx >= 10, `${label}: stage font with drawer open ${opened.minFontPx} >=10`);
-  if (lang === 'en') ok(opened.text.includes('dictionary_settings.go:20-25') && opened.text.includes('3a31bd72') && opened.text.includes('Add term') && opened.text.includes('Voxt sends at most 500 terms to Aliyun'), `${label}: deep text evidence en`);
-  else ok(opened.text.includes('dictionary_settings.go:20-25') && opened.text.includes('3a31bd72') && opened.text.includes('添加词条') && opened.text.includes('最多向阿里云发 500 个词条'), `${label}: deep text evidence zh`);
+  if (lang === 'en') ok(opened.text.includes('dictionary_settings.go:20-25') && opened.text.includes('3a31bd72') && opened.text.includes('Add term') && opened.text.includes('Voxt sends at most 500 terms to Aliyun') && opened.text.includes('sending it would favour the wrong spelling'), `${label}: deep text evidence en incl. phone alias warning`);
+  else ok(opened.text.includes('dictionary_settings.go:20-25') && opened.text.includes('3a31bd72') && opened.text.includes('添加词条') && opened.text.includes('最多向阿里云发 500 个词条') && opened.text.includes('发过去等于让它偏向错误的拼法'), `${label}: deep text evidence zh incl. phone alias warning`);
   await page.press('Escape');
   await sleep(500);
   const closed = await page.evaluate(DEEP);
   ok(closed.expanded === 'false' && closed.open === false, `${label}: Escape closes drawer (${closed.expanded}/${closed.open})`);
   ok(closed.focusIsDeep, `${label}: focus returns to Deep dive button`);
+  ok(closed.text.includes(lang === 'en' ? 'sending it would favour the wrong spelling' : '发过去等于让它偏向错误的拼法'), `${label}: closed deep still carries phone alias warning`);
   report.deep.push({ label, opened, closed });
   await page.close();
   await sleep(120);

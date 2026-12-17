@@ -1,0 +1,60 @@
+[
+  {
+    "name": "en-desktop-p0-p1",
+    "model": "qwen2.5vl:7b",
+    "nonHumanVlm": true,
+    "frames": [
+      ".bot/out/voxt197-interface-audit/en-desktop-direct-p0.png",
+      ".bot/out/voxt197-interface-audit/en-desktop-direct-p1.png"
+    ],
+    "vlm": "1. CHANGE: The text \"MOSS-Transcribe\" is added to the list of hints.\n2. MECHANISM: The change shows a mechanism; the text \"MOSS-Transcribe\" is added to the list of hints, indicating a change in the state of the hints.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the text alone does not provide enough context.\n4. #5 COLOR: Yes, the red box highlights the area of interest, and the orange box provides additional information about aliases, which is a separate meaning.\n5. R6: 1, because the addition of \"MOSS-Transcribe\" is highlighted and visible without pressing next. The text is not clipped or overlapping."
+  },
+  {
+    "name": "en-desktop-p1-p2",
+    "model": "qwen2.5vl:7b",
+    "nonHumanVlm": true,
+    "frames": [
+      ".bot/out/voxt197-interface-audit/en-desktop-direct-p1.png",
+      ".bot/out/voxt197-interface-audit/en-desktop-direct-p2.png"
+    ],
+    "vlm": "1. CHANGE: The text in the red box has been updated to reflect the new slot information for \"Priya.\"\n2. MECHANISM: The change shows a mechanism, as the text in the red box has been updated to reflect a new state of the dictionary entry.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the text in the red box is not clearly labeled or explained in the frame.\n4. #5 COLOR: Yes, the blue highlight color in the red box carries the meaning of highlighting the new slot information for \"Priya.\"\n5. R6: 1, because the text in the red box is clearly highlighted and the change is visible without pressing next. There is no text clipping or overlap in the frame."
+  },
+  {
+    "name": "zh-390-previous-p1-p2",
+    "model": "qwen2.5vl:7b",
+    "nonHumanVlm": true,
+    "frames": [
+      ".bot/out/voxt197-interface-audit/zh-390-previous-p1.png",
+      ".bot/out/voxt197-interface-audit/zh-390-previous-p2.png"
+    ],
+    "vlm": "1. CHANGE: The text \"只有 1 个槽位的服务 = 只放 1 条提示（构造例）\" is added in Frame 2.\n2. MECHANISM: The change shows a mechanism, as it introduces a new explanation about the slot limitation.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the new text provides context that is not immediately clear.\n4. #5 COLOR: Yes, the blue highlight color carries more than one meaning in Frame 2, as it highlights both the new text and the previous text, indicating a focus on the slot limitation.\n5. R6: 2, because the new text is highlighted and the change is visible without pressing next. The text is not clipped or overlapping."
+  },
+  {
+    "name": "en-430-p0-p2",
+    "model": "qwen2.5vl:7b",
+    "nonHumanVlm": true,
+    "frames": [
+      ".bot/out/voxt197-interface-audit/en-430-direct-p0.png",
+      ".bot/out/voxt197-interface-audit/en-430-direct-p2.png"
+    ],
+    "vlm": "1. CHANGE: The text \"MOSS-Transcribe\" is removed from the list of enabled terms.\n2. MECHANISM: The change shows a mechanism, as the text \"MOSS-Transcribe\" is removed from the list, indicating a change in the state of the enabled terms.\n3. #4 FIGURE: No, a reader cannot tell the step's point without a caption because the text alone does not provide enough context to understand the significance of the change.\n4. #5 COLOR: Yes, the blue highlight around the text \"speech model · hints = words to favour service with 1 slot = 1 hint spot (constructed)\" carries more than one meaning. It highlights the explanation of the speech model's hints and the concept of slots.\n5. R6: 1, because the change is clearly visible in Frame 2 without pressing next. The text \"MOSS-Transcribe\" is removed, and the explanation of the speech model's hints is highlighted, making the change clear. There is no text clipping or overlap in the image."
+  },
+  {
+    "name": "en-desktop-deep",
+    "model": "qwen2.5vl:7b",
+    "nonHumanVlm": true,
+    "frames": [
+      ".bot/out/voxt197-interface-audit/en-desktop-deep.png"
+    ],
+    "vlm": "1. DRAWER: Yes, the text in the drawer is readable, but there is some slight overlap where the drawer partially covers the main content.\n2. STAGE: The visible stage shows a detailed explanation of how speech hints work, including the concept of enabled terms and how they influence the speech model's recognition.\n3. #4 FIGURE: Yes, the figure clearly shows the step's point, which is about terms becoming speech hints and how the most recently changed term is favored.\n4. #5 COLOR: Yes, the color blue carries more than one meaning; it is used to highlight enabled terms and also to indicate the current step in the deep-dive process.\n5. R6: 1, because the visible step's mechanism is described in detail, focusing on the transition from enabled terms to speech hints."
+  },
+  {
+    "name": "zh-390-deep",
+    "model": "qwen2.5vl:7b",
+    "nonHumanVlm": true,
+    "frames": [
+      ".bot/out/voxt197-interface-audit/zh-390-deep.png"
+    ],
+    "vlm": "1. DRAWER: Yes, there is some text clipping and overlapping, particularly in the blue box.\n2. STAGE: The visible stage shows a tutorial explaining how to use a feature in a tool called \"Voxt,\" focusing on adding words to a dictionary and setting up voice prompts.\n3. #4 FIGURE: Yes, the figure clearly shows the step's point, which is about setting up words in the dictionary and using them as voice prompts.\n4. #5 COLOR: Yes, the blue color in the drawer carries multiple meanings; it highlights the active section of the tutorial and also indicates the step number.\n5. R6: 2, because the visible step's mechanism is described in two parts: setting up the dictionary and identifying hot words."
+  }
+]

@@ -1,5 +1,16 @@
 # 第 8 章评分卡 · Your small dictionary（你的小词典）
 
+## 2026-12-17 复审跟进二 · Voxt-197 审计刷新与 VLM 非人工证据（仍阻塞）
+
+**范围：** 本次只刷新 Voxt-197 审计报告／脚本并记录非人工 VLM 证据；Voxt-197 的教程内容自 `a4fd6536fe` 后未改，**仍阻塞、未关闭**。复审报告已随本轮 Voxt-236 的真实教程改动一起提交，不作 audit-only 提交。
+
+- **审计过期修复：** 在 `.bot/out/voxt197-interface-audit.mjs` 的 8 组 deep 断言中加入手机别名警告句：英文 deep 打开与关闭文本都须含 `sending it would favour the wrong spelling`，中文须含 `发过去等于让它偏向错误的拼法`；按最终树重跑并重生成 `.bot/out/voxt197-interface-audit/report.json` 与 56 张 PNG：**16 舞台入口、48 当前相位状态、8 deep、1496 checks、0 failures**，8 组 deep 的 `opened.text` 与 `closed.text` 均含该句，无陈旧条目。
+- **真实 Voxt 界面证据仍缺（复审 1）：** 没有到可用的许可隔离 Voxt 环境（机器上无 `voxt`／`voxtnew` 可执行），未运行真实开关点击或 Add term 流程；`.bot/memory/review.md:76` 的条件仍未满足，Voxt-197 保持开放并按 EVAL §61 转入 Voxt-236，不再重复 source-only Voxt-197 轮。
+- **qwen2.5vl:7b 非人工 VLM 证据：** `.bot/out/voxt197-vlm.mjs` 经本机 ollama `qwen2.5vl:7b` 审阅 6 组代表截图，原始输出在 `.bot/out/voxt197-vlm.json`（明确标记 `nonHumanVlm: true`，不是人工视觉批准）。画面：en-desktop p0→p1、p1→p2，zh-390 previous p1→p2，en-430 p0→p2，en-desktop deep，zh-390 deep。VLM 一致看见语音模型卡从等提示变为两条提示、再变为 1 槽位并删末尾；R6 给 1–2 分（en-desktop 两对 1，zh-390 2，en-430 1，drawer 1–2），#4 对动画对帧说没有 caption 看不出要点、对抽屉说能看出，#5 称焦点框红色/蓝色并说蓝色有多种含义。
+- **VLM 声明对 DOM／裁图核对：** 与 `report.json` 对照——VLM 说“MOSS-Transcribe 加入／移出提示”方向对，但 en-430 说从 enabled terms 删除不准确（源卡两项三相恒定，是语音模型卡里从槽位删掉）；“drawer 覆盖主内容”是模态抽屉的正常覆盖，不是文字重叠；zh-390 deep 声称蓝框文字裁切／重叠，但 DOM 审计的 document／`.deep-body`／KaTeX／table 横溢均为 0、panel 在视口内且焦点入面板，该声明无几何支持，记为 VLM 误报。VLM 颜色描述多处与台上 `accent` 高亮不一致，不能作为 #5 结论。
+- **冷读记录：** 前轮 general sequential 文本冷读（Step 3）R1–R5 各 2、内容洞 0，仍适用。**R6／#4／#5 仍无人工或合格图像复审，未记满分；Voxt-197 保持阻塞。**
+
+
 ## 2026-12-17 复审跟进 · Voxt-197 Step 3 手机同步、中文术语、上限归属与审计矩阵（仍阻塞）
 
 **范围：** 继续只改 Step 3（舞台、ARIA、双语 deep、MDX、transcript、审计与本记录）；未改其他步、其他章、其他书或 `.bot/memory/`。**Voxt-197 明确保持阻塞、未关闭，不前进 Voxt-236。**

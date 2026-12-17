@@ -86,35 +86,35 @@ const EXPECT = {
   en: {
     title: 'PUT BACK IN RANGE', subtitle: 'clamped, snapped or a default at start',
     caption: 'At start Voxt puts some values back in range: clamped, snapped or a default. Most others are unchecked; a bad shortcut or service id just breaks that feature.',
-    card1: ['TRANSPARENCY · 5–15', '20 → 15', 'clamped to the nearest bound'],
+    card1: ['TRANSPARENCY · how see-through the window is · 5–15%', 'TRANSPARENCY · window see-through · 5–15%', '20 → 15', 'clamped to the nearest bound'],
     card2: ['0.97 → 1'], card2Detail: { desktop: 'snapped to the nearest offered size', phone: 'snapped to the nearest size' },
-    card2Label: ['INTERFACE SIZE · 0.9 / 1 / 1.1 / 1.25', 'SIZE · 0.9 / 1 / 1.1 / 1.25'],
+    card2Label: ['INTERFACE SIZE · how big text and controls are · 0.9 / 1 / 1.1 / 1.25', 'SIZE · text/controls scale · 0.9/1/1.1/1.25'],
     card3: ['1400 → 2000', 'nearer 1000, still default 2000'],
-    card3Label: ['OPENING · 3000 / 2000 / 1000 ms', 'OPENING · 3000 / 2000 / 1000'],
+    card3Label: ['OPENING · the start-up mark animation · 3000 / 2000 / 1000 ms', 'OPENING · start-up animation · 3000/2000/1000'],
     others: ['MOST OTHERS ARE NOT CHECKED', 'MOST OTHERS UNCHECKED'],
-    shortcut: ['⌘⌥? → no working shortcut', '⌘⌥? → no shortcut'],
-    phoneOther: ['a bad shortcut or service id', 'leaves that feature broken'],
-    desktopOther: ['a shortcut Voxt cannot parse', 'or a service id it does not know', 'leaves that feature broken until you fix it on its page'],
+    shortcut: ['⌘⌥? → no shortcut · unknown service id → no model', '⌘⌥? → no shortcut'],
+    phoneOther: ['shortcut = keys pressed; Option+Banana fails', 'service id = set-up service, e.g. openai', 'unknown id → no model · fix on its page'],
+    desktopOther: ['a shortcut = keys you press, e.g. RightOption; Option+Banana does not parse', 'a service id = a set-up service, e.g. openai; if not set up, no model', 'leaves that feature broken until you fix it on its page'],
     bottom: ['these happen when Voxt starts, not when you type', 'at start, not when you type'],
     footnote: ['Source: settings/service.go (normalize).', 'Source: normalize().'],
-    aria: ['Opening length 1400 is not one of 3000, 2000 or 1000', 'nearer 1000', 'default 2000', 'not the nearest size'],
+    aria: ['Opening length, the length of the start-up mark animation, 1400 is not one of 3000, 2000 or 1000', 'nearer 1000', 'default 2000', 'not the nearest size'],
     deep: ['1400 is nearer 1000 than 2000', 'not snapped', 'default 2000', '20, 0.97 and 1400 are constructed'],
   },
   zh: {
     title: '放回范围里', subtitle: '启动时夹边界、取档位或换默认',
     caption: '启动时 Voxt 把某些值放回范围：夹到边界、取最近档或默认值。别的多数不检查；快捷键或服务名写错，功能就用不了。',
-    card1: ['透明度 · 5–15', '20 → 15', '夹到最近的边界'],
+    card1: ['透明度 · 透明主题窗口有多透 · 5–15%', '透明度 · 窗口多透 · 5–15%', '20 → 15', '夹到最近的边界'],
     card2: ['0.97 → 1'], card2Detail: { desktop: '取最近的档位', phone: '取最近的档位' },
-    card2Label: ['界面大小 · 0.9 / 1 / 1.1 / 1.25', '大小 · 0.9 / 1 / 1.1 / 1.25'],
+    card2Label: ['界面大小 · 文字和控件多大 · 0.9 / 1 / 1.1 / 1.25', '大小 · 文字控件多大 · 0.9/1/1.1/1.25'],
     card3: ['1400 → 2000', '离 1000 更近，仍用默认 2000'],
-    card3Label: ['开场 · 3000 / 2000 / 1000 毫秒', '开场 · 3000 / 2000 / 1000'],
+    card3Label: ['开场 · 启动时播放的标志动画 · 3000 / 2000 / 1000 毫秒', '开场 · 启动动画 · 3000/2000/1000'],
     others: ['别的多数不检查'],
-    shortcut: ['⌘⌥? → 没有可用的快捷键', '⌘⌥? → 没有快捷键'],
-    phoneOther: ['快捷键或服务名写错', '那个功能就用不了'],
-    desktopOther: ['Voxt 读不懂的快捷键', '或它不认识的服务 id', '那个功能就坏了，直到你在它的页面上改好'],
+    shortcut: ['⌘⌥? → 没有快捷键 · 服务 id 不认识 → 没有模型', '⌘⌥? → 没有快捷键'],
+    phoneOther: ['快捷键 = 按的键；Option+Banana 读不懂', '服务 id = 设好的服务，例如 openai', '不认识 → 没模型 · 到它的页面改'],
+    desktopOther: ['快捷键 = 你按的键，例如 RightOption；Option+Banana 读不懂', '服务 id = 设好的模型服务，例如 openai；没设好就没有模型', '那个功能就坏了，直到你在它的页面上改好'],
     bottom: ['这些发生在 Voxt 启动时，不是你输入时', '在启动时，不是你输入时'],
     footnote: ['出处：settings/service.go（normalize）。', '出处：normalize()。'],
-    aria: ['开场长度 1400 不在 3000、2000、1000 里', '离 1000 更近', '默认 2000', '不是最近的档位'],
+    aria: ['开场长度（启动时播放的标志动画有多长）1400 不在 3000、2000、1000 里', '离 1000 更近', '默认 2000', '不是最近的档位'],
     deep: ['1400 离 1000 比离 2000 更近', '不取最近的档位', '默认的 2000', '20、0.97、1400 是构造的'],
   },
 };
@@ -144,8 +144,8 @@ function problems(rec, data, phase, reducedMode = false) {
   }
   for (const s of L.aria) want(data.aria.includes(s), `aria missing ${JSON.stringify(s)}`);
   // cards appear in order
-  want(has(L.card1[0]) === true, `transparency label missing`);
-  want(has(L.card1[1]) && has(L.card1[2]), `transparency card text missing`);
+  want((has(L.card1[0]) || has(L.card1[1])) === true, `transparency label missing`);
+  want(has(L.card1[2]) && has(L.card1[3]), `transparency card text missing`);
   want(has(L.card2[0]) === (phase >= 1), `size value presence wrong at phase ${phase}`);
   want(has(phone ? L.card2Detail.phone : L.card2Detail.desktop) === (phase >= 1), `size detail presence wrong at phase ${phase}`);
   want((has(L.card2Label[0]) || has(L.card2Label[1])) === (phase >= 1), `size label presence wrong at phase ${phase}`);

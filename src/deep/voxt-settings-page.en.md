@@ -82,15 +82,23 @@ Names and types can be right while a value is out of range. Step 5 shows what Vo
 
 ### On the stage
 
-- **Transparency** 20 is clamped to 15, because the range is 5–15.
-- **Interface size** 0.97 snaps to the nearest offered size, 1.
-- **Opening length** 1400 is nearer 1000 than 2000, yet it becomes the default 2000. The opening slider offers only 3000, 2000 or 1000, so 1400 can only come from an edited document; when Voxt starts it reads the document and replaces 1400 with the default. Unlike interface size, opening length is not snapped: a value that is not 3000, 2000 or 1000 is replaced by the default 2000.
-- **A dashed box** says most other values are not checked; a shortcut Voxt cannot parse, or a service id it does not know, leaves that feature broken until the user fixes it on its page.
-- The inputs 20, 0.97 and 1400 are constructed.
+- **Window transparency** is how see-through the window is in the transparent theme, in percent from 5 to 15. The constructed input 20 is clamped to 15, the nearest bound.
+- **Interface size** is how big text and controls are, with offered sizes 0.9, 1, 1.1 and 1.25. The constructed input 0.97 snaps to the nearest offered size, 1.
+- **Opening** is the start-up mark animation Voxt plays when the app starts; its length is offered as 3000, 2000 or 1000 ms (the slider runs from the turtle, 3 s, to the rabbit, 1 s). The constructed input 1400 is nearer 1000 than 2000, yet it becomes the default 2000. The opening slider offers only 3000, 2000 or 1000, so 1400 can only come from an edited document; when Voxt starts it reads the document and replaces 1400 with the default. Unlike interface size, opening length is not snapped: a value that is not 3000, 2000 or 1000 is replaced by the default 2000.
+- **A dashed box** says most other values are not checked.
+  - A **shortcut** is the keys you press, for example `RightOption`. Keys like `Option+Banana` cannot be parsed, so that feature has no working shortcut.
+  - A **service id** is the id of a model service you set up, for example the language model id `openai`. If no service with that id is set up, that feature has no working model.
+  - The red line shows both results (`⌘⌥? → no shortcut · unknown service id → no model`); the feature stays broken until you fix it on its page.
+- The inputs 20, 0.97 and 1400 are constructed; the bad chord `Option+Banana` and the missing `openai` setup are constructed examples.
+- On phones the same three cards keep their purpose and numbers in shorter labels (`TRANSPARENCY · window see-through · 5–15%`, `SIZE · text/controls scale · 0.9/1/1.1/1.25`, `OPENING · start-up animation · 3000/2000/1000`); the dashed box shows the same shortcut and service-id definitions and examples in three compact lines (`shortcut = keys pressed; Option+Banana fails`, `service id = set-up service, e.g. openai`, `unknown id → no model · fix on its page`). The final line is `at start, not when you type` on both.
 
 ### In code
 
-`normalize` clamps `WindowTransparency` to `MinWindowTransparency`–`MaxWindowTransparency` (5–15), snaps `Scale` to the nearest of `Scales` (0.9, 1, 1.1, 1.25), replaces an `OpeningMillis` that is not in `OpeningLengths` (3000, 2000, 1000) with `DefaultOpeningMillis` (2000), and bounds the sidebar and history-detail widths (`Voxt/internal/settings/service.go:167-195`, constants at `:25-59`). The docs add that most other values are not checked, and a bad shortcut or unknown service id leaves that feature without a working shortcut or model (`Voxt/docs/settings.md:50-51`).
+`normalize` clamps `WindowTransparency` to `MinWindowTransparency`–`MaxWindowTransparency` (5–15), snaps `Scale` to the nearest of `Scales` (0.9, 1, 1.1, 1.25), replaces an `OpeningMillis` that is not in `OpeningLengths` (3000, 2000, 1000) with `DefaultOpeningMillis` (2000), and bounds the sidebar and history-detail widths (`Voxt/internal/settings/service.go:167-195`, constants at `:25-59`). `WindowTransparency` is used by the transparent theme (`Voxt/internal/settings/settings.go:81`; `Voxt/docs/settings.md:102`). `Opening` plays Voxt's mark at each start and `OpeningMillis` is one of `OpeningLengths` (`settings.go:84-87`; `service.go:28-34`); the docs describe the slider as turtle 3 s to rabbit 1 s and say the row shows only while `appearance.opening` is on and Reduce motion is off (`Voxt/docs/settings.md:105-106`).
+
+`hotkey.Parse` reads a shortcut's `keys`: modifiers from `Fn`, `Control`, `Option`, `Shift`, `Command` and a key from the key table, joined with `+` (`Voxt/internal/hotkey/hotkey.go:58-96,137-166`). `Option+Banana` fails because `Banana` is not in the table. The docs give valid shortcuts (`RightOption`, `RightOption+Shift`, …) and the object shape `{"keys": "...", "trigger": "..."}`, and say a shortcut Voxt cannot parse leaves that feature without a working shortcut (`Voxt/docs/settings.md:51,77`).
+
+A feature names a service in `features.<feature>.llm` or `.asr` (`Voxt/internal/settings/features.go:108-118`). A provider's `id` is its preset id such as `openai`, `deepseek` or `doubao`, and “a service nobody set up has no entry” (`Voxt/internal/settings/providers.go:8-24`; `Voxt/docs/settings.md:79-80,284-292`). The constructed example sets `features.translate.llm` to `"openai"` while `providers.llm` has no `openai` entry: Translate then has no working model until the user fixes it on its page (`Voxt/docs/settings.md:51`).
 
 ### Next
 

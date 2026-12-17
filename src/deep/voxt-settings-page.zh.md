@@ -82,15 +82,23 @@
 
 ### 图上是什么
 
-- **透明度** 20 夹到 15，因为范围是 5–15。
-- **界面大小** 0.97 取最近的档位 1。
-- **开场长度** 1400 离 1000 比离 2000 更近，却仍换成默认的 2000。设置里的开场滑杆只有 3000、2000、1000 三档，所以 1400 只能来自直接改过的文档；Voxt 启动时读这份文档，把 1400 换成默认值。和界面大小不同，开场长度不取最近的档位：不在 3000、2000、1000 里的值，一律换成默认的 2000。
-- **一个虚线框**说别的多数值不检查；Voxt 读不懂的快捷键，或它不认识的服务 id，会让那个功能坏掉，直到用户在它的页面上改好。
-- 输入 20、0.97、1400 是构造的。
+- **窗口透明度** 是透明主题窗口有多透，按百分比算，范围 5 到 15。构造输入 20 夹到最近的边界 15。
+- **界面大小** 是文字和控件有多大，可选 0.9、1、1.1、1.25。构造输入 0.97 取最近的档位 1。
+- **开场** 是 Voxt 启动时播放的标志动画；长度可选 3000、2000 或 1000 毫秒（滑杆从乌龟 3 秒到兔子 1 秒）。构造输入 1400 离 1000 比离 2000 更近，却仍换成默认的 2000。设置里的开场滑杆只有 3000、2000、1000 三档，所以 1400 只能来自直接改过的文档；Voxt 启动时读这份文档，把 1400 换成默认值。和界面大小不同，开场长度不取最近的档位：不在 3000、2000、1000 里的值，一律换成默认的 2000。
+- **一个虚线框**说别的多数值不检查。
+  - **快捷键** 是你按的键，例如 `RightOption`。像 `Option+Banana` 这样的键读不懂，那个功能就没有可用的快捷键。
+  - **服务 id** 是你设好的模型服务的编号，例如语言模型 id `openai`。如果没设好这个编号对应的服务，那个功能就没有可用的模型。
+  - 红行写出两个结果（`⌘⌥? → 没有快捷键 · 服务 id 不认识 → 没有模型`）；那个功能会一直坏着，直到你在它的页面上改好。
+- 输入 20、0.97、1400 是构造的；读不懂的 `Option+Banana` 和缺少的 `openai` 设置也是构造例。
+- 手机上三张卡片用更短的标签保留同样的用途和数字（`透明度 · 窗口多透 · 5–15%`、`大小 · 文字控件多大 · 0.9/1/1.1/1.25`、`开场 · 启动动画 · 3000/2000/1000`）；虚线框用三行紧凑文字写同样的快捷键和服务 id 定义与例子（`快捷键 = 按的键；Option+Banana 读不懂`、`服务 id = 设好的服务，例如 openai`、`不认识 → 没模型 · 到它的页面改`）。两边最后一行都是「在启动时，不是你输入时」。
 
 ### 代码里
 
-`normalize` 把 `WindowTransparency` 夹到 `MinWindowTransparency`–`MaxWindowTransparency`（5–15），把 `Scale` 取到 `Scales`（0.9、1、1.1、1.25）中最近的一个，把不在 `OpeningLengths`（3000、2000、1000）里的 `OpeningMillis` 换成 `DefaultOpeningMillis`（2000），也给侧边栏和历史详情宽度定界（`Voxt/internal/settings/service.go:167-195`，常量在 `:25-59`）。文档补充：别的多数值不检查，坏的快捷键或不认识的服务 id，会让那个功能没有可用的快捷键或模型（`Voxt/docs/settings.md:50-51`）。
+`normalize` 把 `WindowTransparency` 夹到 `MinWindowTransparency`–`MaxWindowTransparency`（5–15），把 `Scale` 取到 `Scales`（0.9、1、1.1、1.25）中最近的一个，把不在 `OpeningLengths`（3000、2000、1000）里的 `OpeningMillis` 换成 `DefaultOpeningMillis`（2000），也给侧边栏和历史详情宽度定界（`Voxt/internal/settings/service.go:167-195`，常量在 `:25-59`）。`WindowTransparency` 供透明主题使用（`Voxt/internal/settings/settings.go:81`；`Voxt/docs/settings.md:102`）。`Opening` 在每次启动时播放 Voxt 的标志，`OpeningMillis` 取 `OpeningLengths` 之一（`settings.go:84-87`；`service.go:28-34`）；文档把滑杆说成从乌龟 3 秒到兔子 1 秒，并说这一行只在 `appearance.opening` 开着且 Reduce motion 关着时出现（`Voxt/docs/settings.md:105-106`）。
+
+`hotkey.Parse` 读取快捷键的 `keys`：修饰键来自 `Fn`、`Control`、`Option`、`Shift`、`Command`，按键取自按键表，用 `+` 连起来（`Voxt/internal/hotkey/hotkey.go:58-96,137-166`）。`Option+Banana` 读不懂，因为表里没有 `Banana`。文档给出合法快捷键（`RightOption`、`RightOption+Shift` 等）和对象形状 `{"keys": "...", "trigger": "..."}`，并说 Voxt 读不懂的快捷键会让那个功能没有可用的快捷键（`Voxt/docs/settings.md:51,77`）。
+
+功能在 `features.<feature>.llm` 或 `.asr` 里写服务名（`Voxt/internal/settings/features.go:108-118`）。服务的 `id` 是它的预设编号，例如 `openai`、`deepseek`、`doubao`；「没人设置过的服务没有条目」（`Voxt/internal/settings/providers.go:8-24`；`Voxt/docs/settings.md:79-80,284-292`）。构造例把 `features.translate.llm` 设成 `"openai"`，而 `providers.llm` 里没有 `openai` 条目：Translate 就没有可用的模型，直到用户在它的页面上改好（`Voxt/docs/settings.md:51`）。
 
 ### 下一步
 

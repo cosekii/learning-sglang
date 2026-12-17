@@ -2,7 +2,7 @@
   "base": "http://localhost:4377/learning-sglang",
   "entries": 15,
   "states": 63,
-  "checks": 3029,
+  "checks": 3070,
   "failures": [],
   "neg": [
     {
@@ -33,7 +33,7 @@
       "caught": true,
       "problems": [
         "forbidden wording \"1500\" in aria",
-        "aria missing \"开场长度 1400 不在 3000、2000、1000 里\""
+        "aria missing \"开场长度（启动时播放的标志动画有多长）1400 不在 3000、2000、1000 里\""
       ]
     },
     {
