@@ -369,7 +369,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene === 13 ? 304 : scene >= 14 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 || scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene === 13 ? 304 : scene >= 14 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 ? 304 : scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 83 : 100) + i * (phone ? 24 : 36);
@@ -2382,13 +2382,13 @@
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Step 31’s route is separate · no model run.' : 'Step 31’s pruned route is separate; no model run here.', phone ? '第 31 步路线是另一回事 · 没有运行模型' : '第 31 步裁剪后的路线是另一回事；这里没有运行模型。')}</text>
       {:else if scene === 19}
       <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
-      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Gate 1 · owner check' : 'Gate 1 also checks who owns the field', phone ? '第一关 · 归谁管' : '第一关还检查字段归谁管')}</text>
-      <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'next = request destination · model-owned' : 'next = where a request goes next · the model owns this route', phone ? 'next = 请求去向 · 模型持有' : 'next = 请求接下来去哪里 · 路线由模型持有')}</text>
-      <rect data-internal-next="route" x={phone ? 12 : 16} y={phone ? 56 : 62} width={phone ? 276 : 196} height={phone ? 112 : 148} rx="10" fill="var(--bg)" stroke="var(--line)" />
-      <text x={phone ? 24 : 28} y={phone ? 76 : 82} class="tag">{t('patch = accepted path = value change', 'patch = 一项被接受的改动')}</text>
-      <text x={phone ? 24 : 28} y={phone ? 100 : 106} class="mono strong">thinker → {INTERNAL_NEXT_VALUE}</text>
-      <text x={phone ? 24 : 28} y={phone ? 122 : 130} class="mono">thinker:</text>
-      <text data-internal-next="yaml" x={phone ? 40 : 44} y={phone ? 144 : 154} class="mono">next: {INTERNAL_NEXT_VALUE}</text>
+      <text x={phone ? 16 : 20} y={phone ? 18 : 26} class="rowlabel">{t(phone ? 'Gate 1 · owner check' : 'Gate 1 also checks who owns the field', phone ? '第一关 · 归谁管' : '第一关还检查字段归谁管')}</text>
+      <text x={phone ? 16 : 20} y={phone ? 36 : 46} class="tag">{t(phone ? 'next = request destination · model-owned' : 'next = where a request goes next · the model owns this route', phone ? 'next = 请求去向 · 模型持有' : 'next = 请求接下来去哪里 · 路线由模型持有')}</text>
+      <rect data-internal-next="route" x={phone ? 12 : 16} y={phone ? 46 : 62} width={phone ? 276 : 196} height={phone ? 76 : 148} rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 24 : 28} y={phone ? 62 : 82} class="tag">{t('patch = accepted path = value change', 'patch = 一项被接受的改动')}</text>
+      <text x={phone ? 24 : 28} y={phone ? 82 : 106} class="mono strong">thinker → {INTERNAL_NEXT_VALUE}</text>
+      <text x={phone ? 24 : 28} y={phone ? 98 : 130} class="mono">thinker:</text>
+      <text data-internal-next="yaml" x={phone ? 40 : 44} y={phone ? 116 : 154} class="mono">next: {INTERNAL_NEXT_VALUE}</text>
       {#if !phone}
         {#each [
           { x: 232, title: t('1 · field writable?', '1 · 字段可写吗'), sub: t('when the file loads', '读文件时') },
@@ -2443,47 +2443,45 @@
         {/if}
       {:else}
         {#each [
-          { y: 178, title: t('1 · field writable?', '1 · 字段可写吗'), sub: t('when the file loads', '读文件时') },
-          { y: 268, title: t('2 · value fits?', '2 · 值装得下吗'), sub: t('when the file loads', '读文件时') },
-          { y: 358, title: t('3 · factory takes it?', '3 · 工厂接受吗'), sub: t('before the stage starts', 'stage 启动前') },
+          { x: 12, title: t('1 · writable?', '1 · 可写吗'), sub: t('on file load', '读文件时') },
+          { x: 106, title: t('2 · value fits?', '2 · 值合法吗'), sub: t('on file load', '读文件时') },
+          { x: 200, title: t('3 · factory?', '3 · 工厂接受吗'), sub: t('before start', '启动前') },
         ] as gate}
-          <rect x="12" y={gate.y} width="276" height="52" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="150" y={gate.y + 20} text-anchor="middle" class="tag strong">{gate.title}</text>
-          <text x="150" y={gate.y + 38} text-anchor="middle" class="tag">{gate.sub}</text>
+          <rect x={gate.x} y="130" width="88" height="66" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x={gate.x + 44} y="146" text-anchor="middle" class="tag strong">{gate.title}</text>
+          <text x={gate.x + 44} y="162" text-anchor="middle" class="tag">{gate.sub}</text>
         {/each}
         {#if phase >= 1 && phase < 2}
-          <text data-internal-next="gate1" x="150" y="248" text-anchor="middle" class="tag" style="fill: var(--accent)">✓ next {t('exists', '存在')}</text>
-          <text x="150" y="262" text-anchor="middle" class="tag">{t('one name, a list, or none', '一个名字、名单或空')}</text>
+          <text data-internal-next="gate1" x="56" y="176" text-anchor="middle" class="tag" style="fill: var(--accent)">✓ next {t('exists', '存在')}</text>
+          <text x="56" y="190" text-anchor="middle" class="tag">{t('name / list / none', '名字／名单／空')}</text>
         {/if}
-        {#if phase >= 2}<text data-internal-next="gate1-refused" x="150" y="248" text-anchor="middle" class="tag strong" style="fill: var(--eos)">✗ internal · {t('model-owned', '模型持有')}</text>{/if}
+        {#if phase >= 2}<text data-internal-next="gate1-refused" x="56" y="176" text-anchor="middle" class="tag strong" style="fill: var(--eos)">✗ {t('model-owned', '模型持有')}</text>{/if}
         {#if phase >= 3}
-          <text data-internal-next="gate2" x="150" y="338" text-anchor="middle" class="tag">{t('not reached', '尚未走到')}</text>
-          <text data-internal-next="gate3" x="150" y="428" text-anchor="middle" class="tag">{t('not reached', '尚未走到')}</text>
+          <text data-internal-next="gate2" x="150" y="176" text-anchor="middle" class="tag">{t('not reached', '尚未走到')}</text>
+          <text data-internal-next="gate3" x="244" y="176" text-anchor="middle" class="tag">{t('not reached', '尚未走到')}</text>
         {/if}
-        {#if phase >= 2}
+        {#if phase >= 2 && phase < 4}
           <g data-internal-next="refusal" data-error={INTERNAL_NEXT_ERROR}>
-            <rect x="12" y="440" width="276" height="104" rx="10" fill="var(--bg)" stroke="var(--eos)" />
-            <text x="24" y="460" class="tag strong" style="fill: var(--eos)">next · ConfigPathError</text>
-            <text x="24" y="482" class="mono">{INTERNAL_NEXT_PATH}</text>
-            <text x="24" y="504" class="tag">{t('internal · model-owned · existing value refused', '内部字段 · 模型持有 · 照抄也拒绝')}</text>
-            <text data-internal-next="patch-count" x="24" y="526" class="tag strong">{INTERNAL_NEXT_PATCH_COUNT} {t('patches · gates 2 + 3 skipped', '个补丁 · 跳过第二、三关')}</text>
+            <rect x="12" y="204" width="276" height="64" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+            <text x="24" y="220" class="tag strong" style="fill: var(--eos)">next · ConfigPathError</text>
+            <text x="24" y="238" class="mono">{INTERNAL_NEXT_PATH}</text>
+            <text data-internal-next="patch-count" x="24" y="256" class="tag strong">{INTERNAL_NEXT_PATCH_COUNT} {t('patches · gates 2 + 3 skipped', '个补丁 · 跳过第二、三关')}</text>
           </g>
         {/if}
         {#if phase === 4}
           <g data-internal-next="unknown" data-error={UNKNOWN_NEXT_ERROR}>
-            <rect x="12" y="560" width="276" height="96" rx="10" fill="var(--bg)" stroke="var(--eos)" />
-            <text x="24" y="580" class="tag strong" style="fill: var(--eos)">{UNKNOWN_NEXT_FIELD} · ConfigPathError</text>
-            <text x="24" y="604" class="mono">no field '{UNKNOWN_NEXT_FIELD}'</text>
-            <text x="24" y="628" class="mono">did you mean: {INTERNAL_NEXT_PATH}</text>
+            <rect x="12" y="204" width="276" height="64" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+            <text x="24" y="220" class="tag strong" style="fill: var(--eos)">{UNKNOWN_NEXT_FIELD} · ConfigPathError</text>
+            <text data-internal-next="patch-count" x="24" y="238" class="mono">next: {INTERNAL_NEXT_PATCH_COUNT} patches · no field '{UNKNOWN_NEXT_FIELD}'</text>
+            <text x="24" y="256" class="mono">did you mean: {INTERNAL_NEXT_PATH}</text>
           </g>
         {/if}
         {#if phase >= 5}
           <g data-internal-next="control">
-            <rect x="12" y="560" width="276" height="96" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="24" y="580" class="tag strong" style="fill: var(--accent)">gpu_memory_fraction: {THINKER_FRACTION}</text>
-            <text x="24" y="604" class="tag">{t('writable · gates 1 + 2 pass', '可写 · 第一、二关通过')}</text>
-            <text data-internal-next="control-count" x="24" y="628" class="tag strong">{WRITABLE_CONTROL_PATCH_COUNT} {t('patch formed', '个补丁生成')}</text>
-            <text data-internal-next="unknown-summary" x="24" y="650" class="tag">{t('nexxt = no field · suggested next', 'nexxt = 无此字段 · 建议 next')}</text>
+            <rect x="12" y="204" width="276" height="64" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+            <text data-internal-next="patch-count" x="24" y="220" class="tag strong" style="fill: var(--accent)">next ConfigPathError · {INTERNAL_NEXT_PATCH_COUNT} {t('patches', '个补丁')}</text>
+            <text data-internal-next="control-count" x="24" y="238" class="tag">gpu_memory_fraction: {THINKER_FRACTION} · {WRITABLE_CONTROL_PATCH_COUNT} {t('patch', '个补丁')}</text>
+            <text data-internal-next="unknown-summary" x="24" y="256" class="tag">{t('gates 1 + 2 ✓ · nexxt = no field → next', '第一、二关通过 · nexxt = 无此字段 → next')}</text>
           </g>
         {/if}
       {/if}
