@@ -1,5 +1,19 @@
 # 第 18 章评分卡 · Change a live session
 
+## 2026-12-17 · Omni-163 作者返工：Step 1 手机与桌面卡片边界
+
+**作者材料，finding 保持开放，不转成协调 verdict。** 本轮只修 Omni-163 的 Step 1 显示问题，不改 Omni-145 已关闭的设置交棒机制。general reviewer 初审 **NO-GO**，另发现手机消费者卡标题、`max_sessions` 和桌面英文说明也越出所属卡片。逐项修正并扩大全卡审计后，同一 reviewer 跟进终审 **scoped GO**：易读 **12/12**、原十二项 **23/24**、内容洞 **0**、中间相显示洞 **0**、最终显示洞 **0**。#1 保持 1/2，因为本章仍由 Ch.17 的问题开场，没有新的数字代价；#4 恢复 2/2。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 1（含 Ch.17→18 与 Step 1→2 接缝） | 12 | 新说明给下一次 prompt，新随机程度和 token 上限给下一次回答，服务器上限在重启后改变。 | 23 | 0 / 0 | GO · 作者材料 |
+
+- A 卡扩到 50 units，定义缩为 `token = text piece · temperature = randomness` 并缩进；更新行和消费者卡重新排入同一个 **292-unit** SVG，不增加高度。
+- 手机标题与 `max_sessions` 均留在各自卡内。桌面 `higher = more random choices` 缩为 `higher = more random`，不再越过回答卡。字段、数值、caption、相位和双语 deep 未改。
+- `.bot/out/omni162-163-layout/after-163-v3/report.json` 为 **20 entries、0 failures**；reviewer 独立复跑 **56 states**，无负的 text-to-card 余量。最终 `.bot/out/omni162-163-layout/after-all-v2/report.json` 合并两章为 **32 entries、0 failures**。最低可见字约 **11 CSS px**，手机 controls 最大底边 **843.203125 < 844**。
+- build **139 页**；transcript 连跑同 SHA-256 `9ef98cabcff12d3f22496164d0869deef3bcb11fdc09b12f6db3474d98e2604f`、4 steps、0 flags；Step 1 readability 0 mechanical problems；deep-check ok（4 steps）；zh-check all clear；英文全章和中文 Step 1 三宽 mobile 均 no layout breaks；`git diff --check` 通过。本章最终恢复 `ready:false`，transcript 索引不加入本章。
+- reviewer 使用 DOM 与几何证据，未目检 PNG。真实儿童冷读、真实 session／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4971** dev server，轮末关闭。
+
 ## 2026-12-17 · Omni-194 Step 3 跟进：白话、同相记录与共享常量
 
 **作者跟进，finding 保持开放。** 上一轮独立复审指出三处小问题：`schema-known` 没有白话、桌面 phase 4 的 u2 错误先于 u2 历史记录一相、两个 u2 卡片硬编码 128。本轮只修这三处，分数保持易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。

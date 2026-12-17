@@ -9,9 +9,9 @@
 | 5（含 Ch.17→18 接缝） | 12 | 模型拿到修复后的旧回答和新问题，下一章再讲三项设置何时开始用。 | 24 | 0 / 0 | GO · 作者材料 |
 
 - 桌面 phase 2 改为 `position known · audio ready`，不再碰焦点框右边。手机裁切说明按 38 字符换行，system 卡容纳三行，后续消息行下移但不增加 SVG 高度。
-- 桌面末相三个 `.pt` 改为组件局部 13 px，英文 normal／reduced-motion 实测最小字均为 **10.80625 CSS px**；共享 `stage.css` 未改。
-- `.bot/out/omni162-163-layout/baseline/report.json` 复现两处目标问题；`.bot/out/omni162-163-layout/after-162-final/report.json` 为 **12 entries、0 failures**，覆盖英中桌面 phase 2／6、normal／reduced-motion，以及英中 360／390／430 px phase 3。手机 controls 最大底边 **842.796875 < 844**。
-- build **139 页**；transcript 连跑同 SHA-256 `84ece748d16240c96fd238b270ec5846be522a713234dce247cae64666daf5d4`、5 steps、0 flags；Step 5 readability 0 mechanical problems；deep-check ok（5 steps）；zh-check all clear；英文全章和中文 Step 5 三宽 mobile 均 no layout breaks；`git diff --check` 通过。本章最终恢复 `ready:false`，transcript 索引不加入本章。
+- 桌面末相三个 `.pt` 改为组件局部 13 px，英文 normal／reduced-motion 实测最小字均为 **10.80625 CSS px**；共享 `stage.css` 未改。合并全卡审计另将 `closing the event slot does not delete it` 缩为 `closing the slot keeps history`，reviewer 复验右侧余量 **48.225 CSS px**，scoped GO 保持。
+- `.bot/out/omni162-163-layout/baseline/report.json` 复现两处目标问题；`.bot/out/omni162-163-layout/after-all-v2/report.json` 为 **32 entries、0 failures**，覆盖本章英中桌面 phase 2／6、normal／reduced-motion、英中 360／390／430 px phase 3，以及 Ch.18 的独立检查矩阵。手机 controls 最大底边 **842.796875 < 844**。
+- build **139 页**；transcript 连跑同 SHA-256 `efaec156638e7af76f866b6f8af798ff8452eeec5f0e303d889f48b10f8c5f06`、5 steps、0 flags；Step 5 readability 0 mechanical problems；deep-check ok（5 steps）；zh-check all clear；英文全章和中文 Step 5 三宽 mobile 均 no layout breaks；`git diff --check` 通过。本章最终恢复 `ready:false`，transcript 索引不加入本章。
 - reviewer 使用 DOM 与几何证据，未目检 PNG。真实儿童冷读、真实 session／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4971** dev server，轮末关闭。
 
 ## 2026-12-15 协调固定复审 `e73bd35d` · Omni-145 Step 5 与 Ch.17→18 接缝

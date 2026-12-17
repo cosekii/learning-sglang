@@ -1,3 +1,19 @@
+## lane k1 · 2026-12-17 · Omni-163 与 Omni-162 跟进：会话设置和历史卡边界
+
+- **起点与范围**：HEAD＝`a4cb6f9348`，工作树干净。Omni-162 已推送，本轮接着处理第二个最老未修 P2 **Omni-163**，只改 Ch.18 Step 1 的显示布局、生成 transcript、评分卡和本报告；最终合并审计发现的 Ch.17 英文长行也做一次最小跟进。未改其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **2／2**。
+- **Omni-163 修复**：A 卡扩到 50 units，白话定义缩进并缩短，更新行和消费者卡重新排入同一个 **292-unit** SVG。手机标题、`max_sessions` 和桌面 `higher = more random` 均留在所属卡内。字段、数值、caption、相位和双语 deep 未改。
+- **Omni-162 跟进**：全卡审计另发现 `closing the event slot does not delete it` 右越 repaired-record 卡 **2.713 CSS px**，缩为 `closing the slot keeps history`。reviewer 复验右侧余量 **48.225 CSS px**，原 scoped GO 保持。
+- **独立 reviewer**：Omni-163 初审 **NO-GO**，指出手机消费者标题、`max_sessions` 和桌面英文说明的既有越界。修正后，同一 reviewer 复跑 **56 states**，终审 **scoped GO**：易读 **12/12**、原十二项 **23/24**、内容洞 **0**、中间相显示洞 **0**、最终显示洞 **0**。#1 保持 1/2，因为本章仍由 Ch.17 的问题开场，没有新的数字代价；#4 恢复 2/2。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni162-163-layout/after-163-v3/report.json` 为 **20 entries、0 failures**；最终 `.bot/out/omni162-163-layout/after-all-v2/report.json` 合并两章为 **32 entries、0 failures**，覆盖全部目标中间相、桌面末相、英中三宽手机与 reduced-motion。最低可见字约 **10.806 CSS px**，手机 controls 最大底边 **843.203125 < 844**。
+- **硬门**：最终 build **139 页**。Ch.18 transcript 连跑同 SHA-256 `9ef98cabcff12d3f22496164d0869deef3bcb11fdc09b12f6db3474d98e2604f`、4 steps、0 flags；Ch.17 跟进后为 `efaec156638e7af76f866b6f8af798ff8452eeec5f0e303d889f48b10f8c5f06`、5 steps、0 flags。两步 readability 均 0 mechanical problems；deep-check、zh-check、英中目标 mobile 均通过；`git diff --check` 通过。两章最终均恢复 `ready:false`，transcript 索引不加入它们。
+- **证据边界与剩余**：代表图 `.bot/out/omni162-163-layout/after-all-v2/Omni-163-en-390-p0.png` 和 `Omni-162-en-1440-p6.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 session／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4971** dev server，轮末关闭。Omni-162／163 等协调固定复审，新增／关闭协调 finding **0／0**。下一轮先重读 direction／review，P2 候选为 Omni-164。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-163 及 Omni-162 跟进，两章的目标文字都留在所属卡片内，未改设置或历史修复机制。
+两位 reviewer 终审 scoped GO：Omni-162 为 12/12、24/24，Omni-163 为 12/12、23/24；内容洞和显示洞均为 0，finding 保持开放。
+最终 build 139 页，两章 transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 全过；合并审计 32 entries 零失败。
+截图 `.bot/out/omni162-163-layout/after-all-v2/Omni-163-en-390-p0.png`；PNG 目检和真实儿童冷读未跑，真实 session／GPU 也未运行。
+本地页 `http://localhost:4971/learning-sglang/omni/ch/18-session-settings/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-162：Ch.17 Step 5 的中间相卡片与末相字号
 
 - **起点与范围**：HEAD＝`c4a80b28a1`，工作树干净。上一轮已核对本书 P0／P1 都有已推待审材料或目标错配，Ch.24 已收束全书。本轮按规则处理最老未修 P2 **Omni-162**，只改 Ch.17 Step 5 的桌面短句、手机裁切说明布局、末相 `.pt` 字号、生成 transcript、评分卡和本报告；不改其他步、其他书或 `.bot/memory/`。类型为「修旧」，本单元 P2 计数 1／2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

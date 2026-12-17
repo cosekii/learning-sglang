@@ -355,7 +355,7 @@
         </g>
         <text data-old-publication-open={oldPublicationOpen} x="48" y="448" class="small">{t('old public heard updates:', '旧回答公开 heard 更新：')} {oldPublicationOpen ? t('open', '开放') : t('closed', '关闭')}</text>
         <text x="48" y="480" class="small">{t('history stays stored', '历史继续保存')}</text>
-        <text x="48" y="504" class="tag">{t('closing the event slot does not delete it', '关闭事件位置不会删除历史')}</text>
+        <text x="48" y="504" class="tag">{t('closing the slot keeps history', '关闭事件位置不会删除历史')}</text>
 
         <rect x="310" y="126" width="380" height="394" rx="11" fill={phase >= 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 6 ? 3 : 1} style="transition:fill 250ms,stroke 250ms" />
         <text x="328" y="153" class="small strong">LLM PROMPT · {t('ORDERED MESSAGES', '有序消息')}</text>
