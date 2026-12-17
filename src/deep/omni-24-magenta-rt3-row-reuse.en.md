@@ -62,3 +62,63 @@ The public tiny test configuration uses four past frames, giving five window slo
 Step 2 lets B acquire row 4. It separates the fields that acquisition resets or overwrites from the A values that remain physically stored.
 
 Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/config.py:28-35`; `sglang_omni/models/magenta_rt3/offline.py:85-155,172-217`; `sglang_omni/models/magenta_rt3/engine.py:39-40,46-53,66-111,159-231`; `sglang_omni/models/magenta_rt3/components/spectrostream_graph.py:72-85,129-142`; `sglang_omni/models/magenta_rt3/components/depthformer.py:46-77,295-350,377-384,574-594`; `sglang_omni/models/magenta_rt3/architecture.py:63-64`; `tests/unit_test/magenta_rt3/conftest.py:12-25`.
+
+## Step 2 · Acquire resets selected fields
+
+> **In one line:** B acquires row 4 and receives fresh codec, model-input, host and control values, while A's K/V window slots and old output values remain physically stored.
+
+### On the stage
+
+- **Acquire** means take a free row. **Reset** means replace A's inputs with the values B needs. `B.raw` already has three zeroed output frames: `generate_batch` allocates them before `open_row`. B then takes row 4, and `B.raw` stays unchanged. These are output spaces, not generated answers.
+- **Codec** turns sound into codes and back; **codes** are sound numbers. During acquisition, its saved sound-work buffers change from A to `0`. Both first flags become `1`, so the codec starts fresh. The `0` values are numeric zero, not placeholders.
+- The model-input card changes `frame_index` from 5 to 0 and `previous_tokens` to 0. `audio_codes` and `forced_codes` become `-1`. Here `-1 = MASKED_TOKEN`, meaning no code has been supplied. It is not the attention `valid=0` mask introduced later.
+- A new B host record starts with `received 0` and `generated 0`. `configure` writes B's controls. These are a new record and overwritten settings, not A's old record being reused unchanged.
+- The orange retained card keeps A0–A4's K/V window slots, A4's output codes, and the scores used to choose codes. Those scores are the model's `last_logits`. The stage contrasts selective reset with physical retention; it does not claim that every saved value was erased.
+- The final question asks whether A4's old codes can leak into B's first call.
+
+### Formula · visible reset values
+
+$$F_B=0,\qquad T_B=0,\qquad A_B=-1,\qquad C_B=-1$$
+
+$$Z_{\mathrm{codec}}=0,\qquad I_{\mathrm{encode}}=I_{\mathrm{decode}}=1$$
+
+| Symbol | Meaning | Value on stage | Source |
+|---|---|---:|---|
+| $F_B$ | B's model `frame_index` | 0 | `reset_streams()` |
+| $T_B$ | B's `previous_tokens` start token | 0 | `reset_streams()` |
+| $A_B$ | B's initial `audio_codes` | -1 | `MASKED_TOKEN` |
+| $C_B$ | B's initial `forced_codes` | -1 | `MASKED_TOKEN` |
+| $Z_{\mathrm{codec}}$ | Reused codec buffers | 0 | `SpectroStreamSlots.acquire()` |
+| $I$ | Codec first-step flags | 1 | `StreamingState.reset_row()` |
+
+### The numbers on the stage
+
+| Field | Before acquire | After acquire |
+|---|---|---|
+| Codec buffers | A's saved sound work | 0 |
+| Codec first flags | old values | 1 |
+| `frame_index` | 5 | 0 |
+| `previous_tokens` | A's old tokens | 0 |
+| `audio_codes`, `forced_codes` | A's old values | -1 |
+| B host counters | no B record | received 0, generated 0 |
+| Controls | A's values | B's values |
+| B.raw allocation | 3 zeroed output frames before acquire | unchanged after acquire |
+| A0–A4 K/V and A4 output values | stored | still stored |
+
+### Worked numbers behind the stage
+
+B has two music frames and one flush. `generate_batch` allocates the resulting three zeroed `B.raw` frames before calling `open_row`. Those input kinds are not drawn on this slide. `configure_streams` also writes `style_embedding`, `conditioning_embedding_sum`, `temperature`, `top_k`, `distance_alpha`, and `sampling_seed`; the stage summarizes them as B's controls rather than drawing each field.
+
+### Public evidence and scope
+
+`open_row` acquires the slot, calls `model.reset_streams()`, creates a fresh `StreamRow`, then calls `configure()` (`engine.py:96-107,114-149`). `SpectroStreamSlots.acquire()` zeroes the slot's encode and decode buffers and sets both first flags to 1 (`components/spectrostream_graph.py:130-139`; `components/spectrostream.py:258-266`). `reset_streams()` writes the four model-input values shown on stage (`components/depthformer.py:377-383`; `architecture.py:72-81`).
+
+The retained card maps **output codes** to `output_codes` and the **scores used to choose codes** to `last_logits`. They and the window/depth K/V allocations can physically remain; the open sequence does not clear all of them (`components/depthformer.py:377-383,540-586`). If configuration fails, `open_row` closes the partially opened row before re-raising (`engine.py:102-106`).
+
+**Not expanded in this deep dive:** the primer and both attention masks. Step 3 explains why the first call does not decode old output values; Steps 4 and 5 explain the masks. No Python test, server, model or GPU was run.
+
+### Next
+
+Step 3 runs B's first call. It shows why that call primes the encoder but skips model generation and codec decode, leaving `B.raw[0]=0` while the model frame stays 0.
+
+Sources on `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa`: `sglang_omni/models/magenta_rt3/engine.py:96-149`; `sglang_omni/models/magenta_rt3/components/spectrostream_graph.py:130-139`; `sglang_omni/models/magenta_rt3/components/spectrostream.py:258-266`; `sglang_omni/models/magenta_rt3/components/depthformer.py:377-441,540-586`; `sglang_omni/models/magenta_rt3/architecture.py:72-81`; `sglang_omni/models/magenta_rt3/offline.py:181-194`.

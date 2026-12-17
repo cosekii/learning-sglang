@@ -8,7 +8,7 @@
   import {
     MRT3_REUSE_RESERVED_ROWS, MRT3_REUSE_STATE_ROWS, MRT3_REUSE_ROW_INDEX,
     MRT3_REUSE_A_CALLS, MRT3_REUSE_A_MODEL_FRAMES, MRT3_REUSE_WINDOW_SLOTS,
-    MRT3_REUSE_REAL_WINDOW_SLOTS,
+    MRT3_REUSE_REAL_WINDOW_SLOTS, MRT3_REUSE_B_CALLS, MRT3_REUSE_MASKED_TOKEN,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -16,6 +16,9 @@
   const steps = [{
     caption: `A finishes six calls; <code>finally</code> frees row ${MRT3_REUSE_ROW_INDEX}. Five A K/V window slots remain stored.`,
     captionZh: `A 完成六次调用，<code>finally</code> 释放第 ${MRT3_REUSE_ROW_INDEX} 行。五个 A 的 K/V 窗口格还留着。`,
+  }, {
+    caption: `B acquires row ${MRT3_REUSE_ROW_INDEX}. Codec and model inputs reset; A's K/V stays stored.`,
+    captionZh: `B 获取第 ${MRT3_REUSE_ROW_INDEX} 行。codec 和模型输入重置，A 的 K/V 仍保留。`,
   }];
   let step = $state(0);
   $effect(() => {
@@ -41,7 +44,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5], PHASE_MS = 900, REST_MS = 2200;
+  const PHASE_COUNTS = [5, 6], PHASE_MS = 900, REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -71,9 +74,13 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={plain($lang === 'zh' ? cur.captionZh : cur.caption)}
-      data-reuse-row={MRT3_REUSE_ROW_INDEX} data-host-state={hostState} data-free-row={phase >= 2 ? MRT3_REUSE_ROW_INDEX : 'none'}
-      data-retained-caches={phase >= 3 ? MRT3_REUSE_A_MODEL_FRAMES : 'unmarked'} data-output-independent={phase >= 4 ? 'shown' : 'waiting'}>
+      data-reuse-row={MRT3_REUSE_ROW_INDEX} data-host-state={step === 0 ? hostState : undefined} data-free-row={step === 0 ? (phase >= 2 ? MRT3_REUSE_ROW_INDEX : 'none') : undefined}
+      data-retained-caches={step === 0 ? (phase >= 3 ? MRT3_REUSE_A_MODEL_FRAMES : 'unmarked') : undefined} data-output-independent={step === 0 ? (phase >= 4 ? 'shown' : 'waiting') : undefined}
+      data-acquire-state={step === 1 ? (phase >= 1 ? 'acquired' : 'free') : undefined} data-codec-state={step === 1 ? (phase >= 2 ? 'reset' : 'old') : undefined}
+      data-model-reset={step === 1 ? (phase >= 3 ? 'done' : 'old') : undefined} data-control-state={step === 1 ? (phase >= 4 ? 'configured' : 'old') : undefined}
+      data-retained-state={step === 1 ? (phase >= 5 ? 'confirmed' : 'stored') : undefined} data-b-output={step === 1 ? 'allocated' : undefined}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
+      {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'FREE ROW, KEEP CELLS' : 'CLOSE FREES THE ROW, NOT ITS CELLS', phone ? '释放行，旧格还在' : '关闭释放数据行，不清掉里面的格子')}</text>
       <text x={phone ? 14 : 30} y={phone ? 36 : 56} class="pt">·</text>
       <text x={phone ? 26 : 42} y={phone ? 36 : 56} class="small">{t(phone ? 'row = reusable workspace for one request' : 'row = one request\'s reusable workspace', phone ? '行 = 一个请求反复使用的工作区' : 'row = 一个请求可复用的工作区')}</text>
@@ -118,6 +125,81 @@
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? `tiny 4+1=5 · real 50+1=${MRT3_REUSE_REAL_WINDOW_SLOTS} · not run` : `Constructed: 4 past + 1 current = 5 · real: 50 past + 1 current = ${MRT3_REUSE_REAL_WINDOW_SLOTS} · no model or GPU run`, phone ? `小例 4+1=5 · 真实 50+1=${MRT3_REUSE_REAL_WINDOW_SLOTS} · 未运行` : `构造小例：4 个历史帧 + 1 个当前帧 = 5 · 真实：50 + 1 = ${MRT3_REUSE_REAL_WINDOW_SLOTS} · 未运行模型或 GPU`)}</text>
+      {:else if step === 1}
+      {#if !phone}
+        <text x="30" y="28" class="title">ACQUIRE RESETS SELECTED FIELDS</text>
+        <text x="30" y="56" class="pt">·</text>
+        <text x="42" y="56" class="small">acquire = take a free row · reset = replace A's inputs for B</text>
+        <text x="30" y="78" class="pt">·</text>
+        <text x="42" y="78" class="small">codec = sound ↔ codes · -1 = no code supplied</text>
+        <rect x="30" y="98" width="660" height="46" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x="44" y="127" class="small strong">{phase >= 1 ? `B acquires row 4 · B.raw stays ${MRT3_REUSE_B_CALLS} zeroed frames` : `B.raw: ${MRT3_REUSE_B_CALLS} zeroed output frames · allocated before open_row`}</text>
+
+        <g data-reuse-object="codec" data-state={phase >= 2 ? 'reset' : 'old'}>
+          <rect x="30" y="160" width="320" height="90" rx="6" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+          <text x="44" y="184" class="small strong">CODEC · saved sound work</text>
+          <text x="44" y="208" class="tag">{phase >= 2 ? 'buffers: A → 0' : 'buffers: A'}</text>
+          <text x="44" y="230" class="tag">{phase >= 2 ? 'first flags: 1 · start fresh' : 'first flags: old values'}</text>
+        </g>
+        <g data-reuse-object="model-reset" data-state={phase >= 3 ? 'done' : 'old'}>
+          <rect x="370" y="160" width="320" height="90" rx="6" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2 : 1} />
+          <text x="384" y="184" class="small strong">MODEL INPUTS</text>
+          <text x="384" y="208" class="tag">{phase >= 3 ? 'frame_index 5→0 · previous_tokens 0' : 'frame_index 5 · old tokens'}</text>
+          <text x="384" y="230" class="tag">{phase >= 3 ? `audio_codes ${MRT3_REUSE_MASKED_TOKEN} · forced_codes ${MRT3_REUSE_MASKED_TOKEN}` : 'old audio + forced codes'}</text>
+        </g>
+        <g data-reuse-object="host-controls" data-state={phase >= 4 ? 'configured' : 'old'}>
+          <rect x="30" y="266" width="320" height="90" rx="6" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 ? 2 : 1} />
+          <text x="44" y="290" class="small strong">NEW B RECORD + CONTROLS</text>
+          <text x="44" y="314" class="tag">{phase >= 4 ? 'received 0 · generated 0' : 'A host record was removed'}</text>
+          <text x="44" y="336" class="tag">{phase >= 4 ? 'configure writes B controls' : 'A controls remain for now'}</text>
+        </g>
+        <g data-reuse-object="retained" data-state={phase >= 5 ? 'confirmed' : 'stored'}>
+          <rect x="370" y="266" width="320" height="90" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width={phase === 5 ? 2.5 : 1} />
+          <text x="384" y="290" class="small strong">STILL PHYSICALLY A</text>
+          <text x="384" y="314" class="tag">A0–A4 K/V window slots</text>
+          <text x="384" y="336" class="tag">A4 codes + scores used to choose codes</text>
+        </g>
+        {#if phase >= 5}
+          <rect x="30" y="382" width="660" height="52" rx="6" fill="var(--bg)" stroke="var(--line)" />
+          <text x="44" y="404" class="small strong">reset inputs ≠ erase saved values</text>
+          <text x="44" y="424" class="tag">B's first call: can A4's old codes leak?</text>
+        {/if}
+      {:else}
+        <text x="14" y="16" class="title">RESET + KEEP</text>
+        <text x="14" y="36" class="pt">·</text>
+        <text x="26" y="36" class="small">acquire = take a free row</text>
+        <text x="14" y="56" class="pt">·</text>
+        <text x="26" y="56" class="small">codec = sound ↔ codes · -1 = no code</text>
+        <rect x="14" y="70" width="292" height="40" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x="24" y="95" class="small strong">{phase >= 1 ? 'B row 4 · B.raw unchanged' : `B.raw: ${MRT3_REUSE_B_CALLS} zeros · before open_row`}</text>
+        <g data-reuse-object="codec" data-state={phase >= 2 ? 'done' : 'old'}>
+          <rect x="14" y="114" width="292" height="34" rx="5" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="127" class="tag strong">{phase >= 2 ? 'codec buffers: 0' : 'codec: A sound work'}</text>
+          <text x="24" y="141" class="tag">{phase >= 2 ? 'first flags 1 · fresh' : 'first flags: old'}</text>
+        </g>
+        <g data-reuse-object="model-reset" data-state={phase >= 3 ? 'done' : 'old'}>
+          <rect x="14" y="152" width="292" height="34" rx="5" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="165" class="tag strong">{phase >= 3 ? 'frame_index 5→0 · previous_tokens 0' : 'frame_index 5 · previous_tokens A'}</text>
+          <text x="24" y="179" class="tag">{phase >= 3 ? 'audio_codes=-1 · forced_codes=-1' : 'audio_codes + forced_codes: old'}</text>
+        </g>
+        <g data-reuse-object="host-controls" data-state={phase >= 4 ? 'done' : 'old'}>
+          <rect x="14" y="190" width="292" height="34" rx="5" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="24" y="203" class="tag strong">{phase >= 4 ? 'B · received 0 · generated 0' : 'A host removed'}</text>
+          <text x="24" y="217" class="tag">{phase >= 4 ? 'configure writes B controls' : 'A model controls stay'}</text>
+        </g>
+        <g data-reuse-object="retained" data-state={phase >= 5 ? 'confirmed' : 'stored'}>
+          <rect x="14" y="228" width="292" height="34" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width={phase === 5 ? 2.5 : 1} />
+          <text x="24" y="241" class="tag strong">A0–A4 K/V + A4 output codes</text>
+          <text x="24" y="255" class="tag">scores used to choose codes stay</text>
+        </g>
+        {#if phase >= 5}
+          <rect x="14" y="266" width="292" height="36" rx="6" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="282" class="small strong">reset inputs ≠ erase saved values</text>
+          <text x="24" y="298" class="tag">first call: can A4 codes leak?</text>
+        {/if}
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed acquire trace · not run' : 'Constructed acquire trace from open_row · no model or GPU run', phone ? '构造获取过程 · 未运行' : '按 open_row 构造获取过程 · 未运行模型或 GPU')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

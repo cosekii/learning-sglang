@@ -7,7 +7,7 @@ const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = [4][STEP - 1];
+const FINAL_PHASE = [4, 5][STEP - 1];
 const COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -66,6 +66,8 @@ const stateExpression = `(() => {
     free: svg.dataset.freeRow,
     retained: svg.dataset.retainedCaches,
     output: svg.dataset.outputIndependent,
+    acquire: svg.dataset.acquireState, codec: svg.dataset.codecState, modelReset: svg.dataset.modelReset,
+    controls: svg.dataset.controlState, retainedState: svg.dataset.retainedState, bOutput: svg.dataset.bOutput,
     objects: [...svg.querySelectorAll('[data-reuse-object]')].map((el) => [el.dataset.reuseObject, el.dataset.state || el.getAttribute('data-state') || '']),
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
@@ -74,6 +76,11 @@ const stateExpression = `(() => {
 
 function expectedMechanism(state, reduced) {
   const phase = reduced ? FINAL_PHASE : state.phase;
+  if (STEP === 2) return {
+    acquire: phase >= 1 ? 'acquired' : 'free', codec: phase >= 2 ? 'reset' : 'old',
+    modelReset: phase >= 3 ? 'done' : 'old', controls: phase >= 4 ? 'configured' : 'old',
+    retainedState: phase >= 5 ? 'confirmed' : 'stored', bOutput: 'allocated',
+  };
   return {
     row: 4,
     host: phase === 0 ? 'held' : phase === 1 ? 'closing' : 'removed',
@@ -108,7 +115,9 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         states.push(state);
         const expected = expectedMechanism(state, reduced);
         const row4 = state.objects.find(([name]) => name === 'row-4')?.[1];
-        const actual = { row: state.row, host: state.host, free: state.free, retained: state.retained, output: state.output, row4 };
+        const actual = STEP === 2
+          ? { acquire: state.acquire, codec: state.codec, modelReset: state.modelReset, controls: state.controls, retainedState: state.retainedState, bOutput: state.bOutput }
+          : { row: state.row, host: state.host, free: state.free, retained: state.retained, output: state.output, row4 };
         signatures.add(JSON.stringify(actual));
         if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ actual, expected })}`);
         if (state.counter !== COUNTER) fail(scope, `counter ${state.counter}`);
@@ -119,7 +128,8 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
         if (state.phase === FINAL_PHASE) {
-          for (const text of [lang === 'zh' ? '五个窗口格' : 'five window slots', 'A.raw', '50', '51']) {
+          const required = STEP === 2 ? ['A0–A4', 'B.raw', 'first'] : [lang === 'zh' ? '五个窗口格' : 'five window slots', 'A.raw', '50', '51'];
+          for (const text of required) {
             if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
           }
           if (reduced && (state.visibleText.includes('loops') || state.visibleText.includes('循环'))) fail(scope, 'loop badge visible in reduced-motion final state');
@@ -173,7 +183,10 @@ async function deepEntry(lang, width, height) {
     if (record.bodyOverflow > 1 || record.documentOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow}`);
     if ([...record.formulaOverflow, ...record.mathOverflow, ...record.tableOverflow].some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.katexErrors) fail(scope, 'KaTeX error');
-    for (const text of ['7dd20aa233176d1baf64c6abc44c662968c22efa', 'close_row', 'spectrostream_graph.py:72-85,129-142', lang === 'zh' ? '不展开' : 'Not expanded']) {
+    const requiredDeep = STEP === 2
+      ? ['7dd20aa233176d1baf64c6abc44c662968c22efa', 'engine.py:96-149', 'spectrostream.py:258-266', 'MASKED_TOKEN', lang === 'zh' ? '不展开' : 'Not expanded']
+      : ['7dd20aa233176d1baf64c6abc44c662968c22efa', 'close_row', 'spectrostream_graph.py:72-85,129-142', lang === 'zh' ? '不展开' : 'Not expanded'];
+    for (const text of requiredDeep) {
       if (!record.text.includes(text)) fail(scope, `deep missing ${text}`);
     }
     await page.press('Tab');

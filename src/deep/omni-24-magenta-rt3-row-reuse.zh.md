@@ -62,3 +62,63 @@ A 在源码输入层有 $N_A=5$ 帧音乐和 $F=1$ 次 flush，所以 $C_A=N_A+F
 第 2 步让 B 获取第 4 行，分开获取时重置或覆盖的字段，以及仍然实存的 A 旧值。
 
 `sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/config.py:28-35`；`sglang_omni/models/magenta_rt3/offline.py:85-155,172-217`；`sglang_omni/models/magenta_rt3/engine.py:39-40,46-53,66-111,159-231`；`sglang_omni/models/magenta_rt3/components/spectrostream_graph.py:72-85,129-142`；`sglang_omni/models/magenta_rt3/components/depthformer.py:46-77,295-350,377-384,574-594`；`sglang_omni/models/magenta_rt3/architecture.py:63-64`；`tests/unit_test/magenta_rt3/conftest.py:12-25`。
+
+## 第 2 步 · 获取时只重置指定字段
+
+> **一句话：** B 获取第 4 行，得到新的 codec、模型输入、主机记录和控制值；A 的 K/V 窗口格和旧输出值仍然实存。
+
+### 图上是什么
+
+- **获取**是拿走一个空闲数据行。**重置**是把 A 的输入换成 B 需要的值。`B.raw` 已经有三个清零的输出帧：`generate_batch` 在 `open_row` 前分配好。B 随后拿到第 4 行，`B.raw` 不变。这些是输出空间，不是已生成的回答。
+- **codec** 把声音变成 codes，再变回声音；**codes** 是表示声音的数。获取时，codec 暂存的声音工作缓冲从 A 变成 `0`。两个 first 标记都变成 `1`，让 codec 从头开始。这里的 `0` 是数值零，不是占位符。
+- 模型输入卡把 `frame_index` 从 5 改成 0，把 `previous_tokens` 改成 0。`audio_codes` 和 `forced_codes` 变成 `-1`。这里的 `-1 = MASKED_TOKEN`，表示还没有提供 code，不是后面要讲的 attention `valid=0`。
+- 新的 B 主机记录从 `received 0`、`generated 0` 开始。`configure` 写入 B 的控制值。这是新记录和被覆盖的设置，不是原样沿用 A 的旧记录。
+- 橙色保留卡仍有 A0–A4 的 K/V 窗口格、A4 的输出 codes，以及用来选择 codes 的分数。这些分数是模型的 `last_logits`。图上对比选择性重置和物理保留，没有说所有旧值都已擦除。
+- 收尾追问 A4 的旧 codes 会不会漏进 B 的第一次调用。
+
+### 公式 · 图上可见的重置值
+
+$$F_B=0,\qquad T_B=0,\qquad A_B=-1,\qquad C_B=-1$$
+
+$$Z_{\mathrm{codec}}=0,\qquad I_{\mathrm{encode}}=I_{\mathrm{decode}}=1$$
+
+| 符号 | 含义 | 图上数值 | 来源 |
+|---|---|---:|---|
+| $F_B$ | B 的模型 `frame_index` | 0 | `reset_streams()` |
+| $T_B$ | B 的 `previous_tokens` 起始 token | 0 | `reset_streams()` |
+| $A_B$ | B 的初始 `audio_codes` | -1 | `MASKED_TOKEN` |
+| $C_B$ | B 的初始 `forced_codes` | -1 | `MASKED_TOKEN` |
+| $Z_{\mathrm{codec}}$ | 复用的 codec 缓冲区 | 0 | `SpectroStreamSlots.acquire()` |
+| $I$ | codec 的 first-step 标记 | 1 | `StreamingState.reset_row()` |
+
+### 代入图上的数
+
+| 字段 | 获取前 | 获取后 |
+|---|---|---|
+| codec 缓冲区 | A 暂存的声音工作 | 0 |
+| codec first 标记 | 旧值 | 1 |
+| `frame_index` | 5 | 0 |
+| `previous_tokens` | A 的旧 token | 0 |
+| `audio_codes`、`forced_codes` | A 的旧值 | -1 |
+| B 主机计数 | 没有 B 记录 | received 0、generated 0 |
+| 控制值 | A 的值 | B 的值 |
+| B.raw 分配 | 获取前已有 3 个清零输出帧 | 获取后不变 |
+| A0–A4 K/V 和 A4 输出值 | 实存 | 仍然实存 |
+
+### 图外验算
+
+B 有两帧音乐和一个 flush。`generate_batch` 在调用 `open_row` 前，先分配对应的三个清零 `B.raw` 输出帧。这两种输入没有画在本页。`configure_streams` 还写入 `style_embedding`、`conditioning_embedding_sum`、`temperature`、`top_k`、`distance_alpha` 和 `sampling_seed`；图上把它们概括为 B 的控制值，没有逐字段画出。
+
+### 公开证据与边界
+
+`open_row` 获取槽位，调用 `model.reset_streams()`，创建新的 `StreamRow`，再调用 `configure()`（`engine.py:96-107,114-149`）。`SpectroStreamSlots.acquire()` 把这个槽位的 encode 和 decode 缓冲区清零，并把两个 first 标记设为 1（`components/spectrostream_graph.py:130-139`；`components/spectrostream.py:258-266`）。`reset_streams()` 写入图上这四个模型输入值（`components/depthformer.py:377-383`；`architecture.py:72-81`）。
+
+保留卡里的**输出 codes** 对应 `output_codes`，**用来选择 codes 的分数**对应 `last_logits`。它们和窗口／深度 K/V 的分配都可以物理保留；获取过程不会清空全部旧值（`components/depthformer.py:377-383,540-586`）。如果配置失败，`open_row` 会先关闭部分打开的数据行，再抛出错误（`engine.py:102-106`）。
+
+**本段不展开：** primer 和两种 attention mask。第 3 步解释第一次调用为什么不 decode 旧输出；第 4、5 步解释 mask。本章没有运行 Python 测试、服务器、模型或 GPU。
+
+### 接下来
+
+第 3 步运行 B 的第一次调用，说明它为什么只准备 encoder、跳过模型生成和 codec decode，得到 `B.raw[0]=0`，模型帧号仍为 0。
+
+`sglang-omni@7dd20aa233176d1baf64c6abc44c662968c22efa` 上的出处：`sglang_omni/models/magenta_rt3/engine.py:96-149`；`sglang_omni/models/magenta_rt3/components/spectrostream_graph.py:130-139`；`sglang_omni/models/magenta_rt3/components/spectrostream.py:258-266`；`sglang_omni/models/magenta_rt3/components/depthformer.py:377-441,540-586`；`sglang_omni/models/magenta_rt3/architecture.py:72-81`；`sglang_omni/models/magenta_rt3/offline.py:181-194`。

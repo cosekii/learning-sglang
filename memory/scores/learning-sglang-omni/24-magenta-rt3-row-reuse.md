@@ -5,5 +5,8 @@ Scoped author reviews on 2026-12-16. Each score covers the named step and its ad
 | Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Display holes | Weakest criteria | Date |
 |---|---|---:|---:|---:|---:|---|---|
 | 1 | The computer marks row 4 free for B, but five boxes of A’s old numbers are still stored. | 12 | 24 | 0 | 0 | none after review | 2026-12-16 |
+| 2 | B takes A’s old row; the engine replaces A’s inputs with B’s, but A’s old K/V and codes stay in memory. | 12 | 24 | 0 | 0 | none after review | 2026-12-16 |
 
 Step 1 evidence: `.bot/out/omni24-s1-audit-v3/report-s1.json` — 10 stage entries, 42 states, 8 deep entries, M=1/S=F=X=0, failures=[]; independent general reviewer scoped GO.
+
+Step 2 evidence: `.bot/out/omni24-s2-audit-v3/report-s2.json` — 13 stage entries, 68 states, 8 deep entries, M=1/S=F=X=0, failures=[]; independent general reviewer scoped GO.
