@@ -140,7 +140,7 @@
   const positionReady = $derived(delivered !== null || heard !== null);
   const cutPosition = $derived(cur.scene === 'prompt' ? HISTORY_LATE_CUT.cMs : cur.scene === 'recut' ? (phase >= 2 ? HISTORY_LATE_CUT.cMs : HISTORY_INITIAL_CUT.cMs) : cur.scene === 'cut' && phase >= 1 ? HISTORY_INITIAL_CUT.cMs : null);
   const activeCut = $derived(cur.scene === 'prompt' || (cur.scene === 'recut' && phase >= 4) ? HISTORY_LATE_CUT : HISTORY_INITIAL_CUT);
-  const noteLines = $derived(wrapWords(HISTORY_CUT_REPLY_NOTE, phone ? 65 : 46));
+  const noteLines = $derived(wrapWords(HISTORY_CUT_REPLY_NOTE, phone ? 38 : 46));
   const nextUserArrived = $derived(cur.scene === 'prompt' && phase >= 1);
   const oldPublicationOpen = $derived(cur.scene !== 'prompt' || phase < 2);
   const boundaryState = (index: number) => {
@@ -350,7 +350,7 @@
         <text x="48" y="331" class="small">{nextUserArrived ? `user: ${HISTORY_NEXT_USER_TEXT}` : t('next user: not arrived', '下一用户：尚未到来')}</text>
         <g data-position-ready={phase >= 2}>
           <rect x="48" y="353" width="219" height="62" rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
-          <text x="60" y="377" class="small strong">{phase >= 2 ? t('position known: next audio ready', '位置已知：下一语音回答就绪') : t('check known(D) OR known(H)', '检查 known(D) 或 known(H)')}</text>
+          <text x="60" y="377" class="small strong">{phase >= 2 ? t('position known · audio ready', '位置已知：下一语音回答就绪') : t('check known(D) OR known(H)', '检查 known(D) 或 known(H)')}</text>
           <text x="60" y="400" class="small">{phase >= 2 ? t('position check passes; turn starts', '位置检查通过；turn 开始') : t('waiting for the check', '等待检查')}</text>
         </g>
         <text data-old-publication-open={oldPublicationOpen} x="48" y="448" class="small">{t('old public heard updates:', '旧回答公开 heard 更新：')} {oldPublicationOpen ? t('open', '开放') : t('closed', '关闭')}</text>
@@ -515,7 +515,7 @@
 
         {#if phase < 6}
           <g data-prompt-role="system">
-            <rect x="18" y="96" width="264" height="76" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 ? 3 : 1} />
+            <rect x="18" y="96" width="264" height="96" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 ? 3 : 1} />
             <text x="28" y="116" class="small">system: {HISTORY_SYSTEM_PROMPT}</text>
             {#if phase >= 3}
               {#each noteLines as line, i}<text x="28" y={136 + i * 20} class="tag">{line}</text>{/each}
@@ -524,18 +524,18 @@
             {/if}
           </g>
           <g data-prompt-role="user-earlier">
-            <rect x="18" y="180" width="264" height="24" rx="6" fill="var(--bg)" stroke="var(--line)" />
-            <text x="28" y="197" class="small">user: {HISTORY_EARLIER_USER_TEXT}</text>
+            <rect x="18" y="196" width="264" height="24" rx="6" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="213" class="small">user: {HISTORY_EARLIER_USER_TEXT}</text>
           </g>
           <g data-prompt-role="assistant" data-ellipsis={phase >= 4}>
-            <rect x="18" y="210" width="264" height="24" rx="6" fill="var(--bg)" stroke={phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} />
-            <text x="28" y="227" class="small">assistant: {HISTORY_LATE_CUT.keptText}{phase >= 4 ? '…' : ''}</text>
+            <rect x="18" y="222" width="264" height="24" rx="6" fill="var(--bg)" stroke={phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} />
+            <text x="28" y="239" class="small">assistant: {HISTORY_LATE_CUT.keptText}{phase >= 4 ? '…' : ''}</text>
           </g>
           <g data-prompt-role="user-latest" data-arrived={phase >= 5}>
-            <rect x="18" y="240" width="264" height="24" rx="6" fill="var(--bg)" stroke={phase === 5 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 ? 3 : 1} />
-            <text x="28" y="257" class="small">user: {phase >= 5 ? HISTORY_NEXT_USER_TEXT : t('pending', '等待')}</text>
+            <rect x="18" y="248" width="264" height="24" rx="6" fill="var(--bg)" stroke={phase === 5 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 ? 3 : 1} />
+            <text x="28" y="265" class="small">user: {phase >= 5 ? HISTORY_NEXT_USER_TEXT : t('pending', '等待')}</text>
           </g>
-          <text data-position-ready={phase >= 2} data-old-publication-open={oldPublicationOpen} x="150" y="282" text-anchor="middle" class="small">{phase >= 2 ? t('check passes · turn starts · updates closed', '检查通过 · turn 开始 · heard 更新关闭') : t('known(D) OR known(H) · updates open', '检查 D/H · heard 更新开放')}</text>
+          <text data-position-ready={phase >= 2} data-old-publication-open={oldPublicationOpen} x="150" y="284" text-anchor="middle" class="small">{phase >= 2 ? t('check passes · turn starts · updates closed', '检查通过 · turn 开始 · heard 更新关闭') : t('known(D) OR known(H) · updates open', '检查 D/H · heard 更新开放')}</text>
         {:else}
           <g data-final-recap="true" data-settings-question="true" data-position-ready="true" data-old-publication-open="false">
             <rect x="18" y="96" width="264" height="192" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -564,6 +564,7 @@
   .result { font-family: var(--mono); font-size: 15px; font-weight: 650; fill: var(--fg); }
   .code { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
   .strong { font-weight: 650; }
+  .pt { font-size: 13px; }
   .tag { font-size: 13px; }
   .footnote { font-size: 13px; }
   @media (max-width: 900px) {

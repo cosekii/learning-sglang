@@ -1,3 +1,18 @@
+## lane k1 · 2026-12-17 · Omni-162：Ch.17 Step 5 的中间相卡片与末相字号
+
+- **起点与范围**：HEAD＝`c4a80b28a1`，工作树干净。上一轮已核对本书 P0／P1 都有已推待审材料或目标错配，Ch.24 已收束全书。本轮按规则处理最老未修 P2 **Omni-162**，只改 Ch.17 Step 5 的桌面短句、手机裁切说明布局、末相 `.pt` 字号、生成 transcript、评分卡和本报告；不改其他步、其他书或 `.bot/memory/`。类型为「修旧」，本单元 P2 计数 1／2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **基线与修复**：基线探针复现英文桌面 phase 2 短句右越卡片 **1.806 CSS px**，英文手机 phase 3 裁切说明右越卡片 **59.647–72.700 CSS px** 并出 SVG。桌面改写 `position known · audio ready`；手机按 38 字符换成三行，扩大 system 卡并压缩后续间距，SVG 高度不变。
+- **独立 reviewer**：初审给 **NO-GO**，另发现桌面末相 `.pt` 实测 **9.559375 CSS px**。组件局部改为 13 px 后，同一 reviewer 跟进终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、中间相显示洞 **0**、最终显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni162-163-layout/after-162-final/report.json` 为 **12 entries、0 failures**，覆盖英中桌面 phase 2／6、normal／reduced-motion，以及英中 360／390／430 px phase 3。桌面末相最小字 **10.80625 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `84ece748d16240c96fd238b270ec5846be522a713234dce247cae64666daf5d4`、5 steps、0 flags；Step 5 readability 0 mechanical problems；deep-check ok（5 steps）；zh-check all clear；英文全章及中文 Step 5 三宽 mobile 均 no layout breaks；`git diff --check` 通过。本章最终恢复 `ready:false`，transcript 索引不加入本章。
+- **证据边界与剩余**：代表图 `.bot/out/omni162-163-layout/after-162-final/Omni-162-en-390-p3.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 session／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4971** dev server，轮末关闭。Omni-162 等协调固定复审，新增／关闭协调 finding **0／0**；下一单元为 Omni-163。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-162 作者返工，Ch.17 Step 5 的桌面短句、手机裁切说明和末相字号均通过定向检查。
+reviewer 跟进终审 scoped GO：12/12、24/24、0 内容洞、0 中间相及最终显示洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 139 页、transcript 双跑同 SHA、readability、deep-check、zh-check、英中目标 mobile 全过；12 entries 定向审计零失败。
+截图 `.bot/out/omni162-163-layout/after-162-final/Omni-162-en-390-p3.png`；PNG 目检和真实儿童冷读未跑，真实 session／GPU 也未运行。
+本地页 `http://localhost:4971/learning-sglang/omni/ch/17-interrupted-reply-history/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-194 Step 3 跟进：白话、同相记录与共享常量
 
 - **起点与范围**：HEAD＝`5835c2b82e`，工作树干净。独立复审确认上一轮真实有效，并留下三处小问题。本轮只改 Ch.18 Step 3 的字段白话、phase 4 的 u2 历史记录和共享数字来源，同步双语 deep／MDX、生成 transcript、评分卡和本报告。队列复核没有发现其他有真实落点且未覆盖的 P0／P1，也没有下一章步骤；Ch.24 已收束全书，因此不另开新章、不处理 P2，Omni-194 未定位部分继续等坐标迁移。
