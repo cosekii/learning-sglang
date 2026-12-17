@@ -20713,3 +20713,25 @@ PNG 未人眼目检，真实冷读与真实 Voxt 未跑；Voxt-204 待协调固�
 Step 5 交棒改为 ready 的 `settings-page`，舞台加可见 `Detect meetings` 开关（`features.meeting.noDetect = false`），caption／ARIA／双语 deep Next／plan／live Next href 一致，caption 保持两句。
 EVAL 动画矩阵 32 案＋16 deep drawer 全过（32/32 机制变化，plans 360/390/430 controls ≤844），phase trace 含 hold 案例；独立冷读仅 transcript 记 Steps 4–5 为 6/12、15/24 与 6/12、17/24 并列洞，之后只补三处文字。
 build 138、transcript 5 steps、readability／deep-check／zh-check／mobile／audit 全过；PNG 未目检，真实冷读与真实 Voxt 未跑；Voxt-204 待协调固定复审。
+
+
+---
+
+## 2026-12-16 lane d · Voxt-220（rewrite-and-translate 成功主例重排）
+
+- **起点与单元**：只改 Inside Voxt 第 17 章 `rewrite-and-translate` 的组件、双语 deep、MDX、`docs/plan-voxt.md`、transcript、评分卡与 progress；未改其他章、其他书或 `.bot/memory/`。按 direction 14:50「无 queued 时取本书最老合格开放 P1」取 **Voxt-220（P1 · rewrite-and-translate 全章缺一次正常请求主线）**。类型为「修旧」。Voxt-220 保持开放待协调固定复审。
+- **重排后的 7 步**：
+  1. **Mainline**：另一个 app 的窗口装着选中句子并标明「owns the selection」「owns the insertion point」；读取箭头指向答案卡（Voxt 的小窗口，定义 card），选中的文字落进来；卡片加补打／口述指令发一个请求，答案回卡片；返回箭头回到同一个 app，第 7 章检查通过后贴进插入点。桌面另写共用的 Ch. 5 语言模型连接；地图列出七步，收尾问 Voxt 怎样读选区。
+  2. **Case A**：只演成功读取——辅助功能读回选中的文字，✓ 直接用它，不按 ⌘C、不改剪贴板；空读取指向 Step 6 的复制回退。
+  3. **Card**、4. **Request**：原 Steps 3／4 保持不变，页内步号不变。
+  5. **Answer + checked insert**：答案在卡片里逐段 `I → I can come → I can come Friday, → I can come Friday, at 3 pm.`；同一个 app 仍显示原选区；答案完整后插入条出现，先激活原 app 跑第 7 章检查，终相 app 里换成答案并打勾「✓ Ch. 7 checks passed」「pasted at the insertion point」，插入条变绿；桌面末相两条备注（拒绝的插入留卡片、失败请求留卡片）。原「nothing typed or spoken」答案形状表移到 deep 的显式「Other input shapes (not drawn on this step)」并在 MDX 保留。
+  6. **Empty read + ⌘C fallback**：Case B 的空／不能用读取（`""`、空格、U+FFFC、无文字），app 允许 ⌘C 才复制，四拍（800／300 ms）逐拍亮、剪贴板行逐拍变化，600／60 ms 稳定期，键还按着每 100 ms 重读、录音结束时最后读、长选区 1,500 ms；手机布局 W=340。
+  7. **Translate**：沿用原翻译机制与分支，桌面压缩到 H=560 恢复 ≥10 CSS px；末相先回收可判断规则（先读选区 · 仅空的且允许才 ⌘C · 没补打／说话不发 · 答案回卡片 · 插入前跑第 7 章检查 · 一次 Strict 重试），再交棒 snippets。
+- **动画／证据**：每步保留 phase 计时与 LoopProgress；定向审计 `.bot/out/voxt220-audit.mjs` → `.bot/out/voxt220-audit/report.json` 182 checks，7 步×英中×桌面 1440×900／手机 360／390／430，phase 0→final 可见文本均有变化，无页面横溢、caption 裁切、SVG 文字出界或文字交叠，桌面可见字 ≥10 CSS px，14 组英中 deep drawer 打开、焦点进入、横溢 ≤1；新／重排 Steps 1／2／5／6 手机 controls 底边均 ≤844。剩余 18 条失败全是既有手机纵向超屏：旧 card（H=766）、旧 request（H=746）与 Translate（原 Voxt-195 P2 范围）。
+- **硬门（dev 4324，`BOOK=voxt ONLY=17`）**：`npm run build` **138 页**；transcript 7 steps 0 flag；readability 7 步 0 mechanical problem；`BOOK=voxt deep-check 17` ok；`zh-check` all clear；英中本章 360／390／430 mobile 均 no layout breaks；中文 Steps 1／2／5／6／7 逐步字号门三宽 no layout breaks；`git diff --check` 待跑。PNG 本模型未目检，真实儿童冷读、真人目检、真实 Voxt 与模型未运行。
+- **下一单元**：Voxt-221（Step 4 完整 USER MESSAGE 文本）或按协调表序下一 P1。dev server 轮末停止。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-220：把 Inside Voxt 第 17 章按成功主例重排为 7 步——Mainline（定义另一 app 的选区＋插入点与答案卡）→ Case A 读取 → 卡片 → 请求 → 答案与检查后插入 → 空读取 ⌘C 回退与计时 → Translate。
+Step 5 新增检查后贴回同一 app 的可见终态，旧异常形状表移入 deep 显式图外小节；Translate 末相回收规则再交棒 snippets；双语 deep／MDX／plan／transcript 同步。
+审计 182 checks：7 步英中×桌面／三宽手机 phase 0→final 均有机制变化、无重叠／出界／页面横溢，桌面字 ≥10 CSS px，14 deep drawer 全过；新 Steps 1／2／5／6 controls ≤844，剩余 18 失败为既有手机纵向超屏（旧 card／request 与 Translate Voxt-195）。
+build 138、transcript 7 steps 0 flag、readability／deep-check／zh-check／英中与中文 mobile 全过；PNG 未目检、真实冷读未跑；Voxt-220 待协调复审。
