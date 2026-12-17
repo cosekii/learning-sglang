@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_SGLANG_COMMIT, BENCH_Y_INPUT_TOTAL, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_WARMUP_OUTPUT_CAP, BENCH_WARMUP_OUTPUT_LEN, BENCH_WARMUP_INPUT_LEN, BENCH_WARMUP_TOTAL_TOKENS, BENCH_WARMUP_INCLUDED_REQUESTS, BENCH_WARMUP_INCLUDED_INPUT, BENCH_WARMUP_INCLUDED_OUTPUT, BENCH_WARMUP_INCLUDED_TOTAL, BENCH_GATHER_MS, BENCH_PROGRESS_CLOSE_MS, BENCH_SERVER_INFO_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_POST_GATHER_MS, BENCH_RESPONSE_RECORDS, BENCH_ITL_SAMPLES, BENCH_ITL_TOTAL_MS, BENCH_MEAN_ITL_MS, BENCH_MEAN_TPOT_MS, BENCH_POST_FIRST_MS, BENCH_REQUEST_THROUGHPUT, BENCH_INPUT_THROUGHPUT, BENCH_OUTPUT_THROUGHPUT, BENCH_TOTAL_THROUGHPUT, BENCH_GATHER_ONLY_DURATION_S, BENCH_GATHER_ONLY_REQUEST_THROUGHPUT, BENCH_GATHER_ONLY_INPUT_THROUGHPUT, BENCH_GATHER_ONLY_OUTPUT_THROUGHPUT, BENCH_GATHER_ONLY_TOTAL_THROUGHPUT } from '../../ml-sys/numbers';
+  import { BENCH_SGLANG_COMMIT, BENCH_Y_INPUT_TOTAL, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_WARMUP_OUTPUT_CAP, BENCH_WARMUP_OUTPUT_LEN, BENCH_WARMUP_INPUT_LEN, BENCH_WARMUP_TOTAL_TOKENS, BENCH_WARMUP_INCLUDED_REQUESTS, BENCH_WARMUP_INCLUDED_INPUT, BENCH_WARMUP_INCLUDED_OUTPUT, BENCH_WARMUP_INCLUDED_TOTAL, BENCH_GATHER_MS, BENCH_PROGRESS_CLOSE_MS, BENCH_SERVER_INFO_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_POST_GATHER_MS, BENCH_RESPONSE_RECORDS, BENCH_ITL_SAMPLES, BENCH_ITL_TOTAL_MS, BENCH_MEAN_ITL_MS, BENCH_MEAN_TPOT_MS, BENCH_POST_FIRST_MS, BENCH_POST_FIRST_TOTAL_MS, BENCH_LAST_TEXT_POST_FIRST_MS, BENCH_MEAN_NO_DONE_TPOT_MS, BENCH_POOLED_GAP_TPOT_MS, BENCH_REQUEST_THROUGHPUT, BENCH_INPUT_THROUGHPUT, BENCH_OUTPUT_THROUGHPUT, BENCH_TOTAL_THROUGHPUT, BENCH_GATHER_ONLY_DURATION_S, BENCH_GATHER_ONLY_REQUEST_THROUGHPUT, BENCH_GATHER_ONLY_INPUT_THROUGHPUT, BENCH_GATHER_ONLY_OUTPUT_THROUGHPUT, BENCH_GATHER_ONLY_TOTAL_THROUGHPUT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -29,6 +29,22 @@
   const sampleList = (samples: readonly number[]) => samples.map(decimal).join(', ');
   const tpotText = (record: (typeof BENCH_RESPONSE_RECORDS)[number]) => record.tpotMs === null ? '—' : decimal(record.tpotMs);
   const meanTpotTerms = BENCH_RESPONSE_RECORDS.map(tpotText).join(' + ');
+  const noDoneExactTerms = BENCH_RESPONSE_RECORDS.map((record, i) => `${BENCH_LAST_TEXT_POST_FIRST_MS[i]}/${record.outputLen - 1}`).join(' + ');
+  const withDoneExactTerms = BENCH_RESPONSE_RECORDS.map((record, i) => `${BENCH_POST_FIRST_MS[i]}/${record.outputLen - 1}`).join(' + ');
+  const comparisonScaleMs = Math.ceil(Math.max(BENCH_MEAN_ITL_MS, BENCH_POOLED_GAP_TPOT_MS, BENCH_MEAN_NO_DONE_TPOT_MS, BENCH_MEAN_TPOT_MS) / 10) * 10;
+  const comparisonRows = [{
+    key: 'pooled', label: L('ALL 20', '20 段合并'),
+    cells: [
+      { key: 'pooled-open', value: BENCH_MEAN_ITL_MS, shipped: true, formula: `${BENCH_ITL_TOTAL_MS}÷${BENCH_ITL_SAMPLES.length}` },
+      { key: 'pooled-done', value: BENCH_POOLED_GAP_TPOT_MS, shipped: false, formula: `${ms(BENCH_POST_FIRST_TOTAL_MS)}÷${BENCH_ITL_SAMPLES.length}` },
+    ],
+  }, {
+    key: 'response', label: L('RESPONSE', '按响应'),
+    cells: [
+      { key: 'response-open', value: BENCH_MEAN_NO_DONE_TPOT_MS, shipped: false, formula: '' },
+      { key: 'response-done', value: BENCH_MEAN_TPOT_MS, shipped: true, formula: '' },
+    ],
+  }];
   const throughputRows = [
     { key: 'request', label: L('REQUESTS', '请求数'), numerator: BENCH_RESPONSE_RECORDS.length, unit: 'requests/s', phoneUnit: 'req/s' },
     { key: 'input', label: L('INPUT TOKENS', '输入 token'), numerator: BENCH_Y_INPUT_TOTAL, unit: 'tokens/s', phoneUnit: 'tok/s' },
@@ -84,16 +100,16 @@
       L(`B assigns two ${decimal(nativeB.itlGroups[0].samples[0])} ms samples from one event.`, `B 从同一事件分得 2 段 ${decimal(nativeB.itlGroups[0].samples[0])} ms。`),
       L(`C assigns two ${decimal(nativeC.itlGroups[0].samples[0])} ms and five ${decimal(nativeC.itlGroups[1].samples[0])} ms samples from two events.`, `C 从两个事件得到 2 个 ${decimal(nativeC.itlGroups[0].samples[0])} ms 和 5 个 ${decimal(nativeC.itlGroups[1].samples[0])} ms 样本。`),
       L(`D assigns one ${decimal(nativeD.itlGroups[0].samples[0])} ms and three ${decimal(nativeD.itlGroups[1].samples[0])} ms samples from two events.`, `D 从两个事件得到 1 个 ${decimal(nativeD.itlGroups[0].samples[0])} ms 和 3 个 ${decimal(nativeD.itlGroups[1].samples[0])} ms 样本。`),
-      L(`Pool all ${BENCH_ITL_SAMPLES.length} assigned samples: ${BENCH_ITL_TOTAL_MS} ÷ ${BENCH_ITL_SAMPLES.length} = ${BENCH_MEAN_ITL_MS} ms.`, `汇总 ${BENCH_ITL_SAMPLES.length} 个分配样本：${BENCH_ITL_TOTAL_MS} ÷ ${BENCH_ITL_SAMPLES.length} = ${BENCH_MEAN_ITL_MS} ms。`),
+      L(`SHIPPED · all ${BENCH_ITL_SAMPLES.length} together, no [DONE]: ${BENCH_ITL_TOTAL_MS} ÷ ${BENCH_ITL_SAMPLES.length} = ${BENCH_MEAN_ITL_MS} ms.`, `正式 · ${BENCH_ITL_SAMPLES.length} 段合并，不含 [DONE]：${BENCH_ITL_TOTAL_MS}÷${BENCH_ITL_SAMPLES.length}=${BENCH_MEAN_ITL_MS} ms。`),
     ],
   }, {
-    caption: `Each response gets one TPOT from its done time. Their mean is ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms, not the ${BENCH_MEAN_ITL_MS} ms mean ITL.`,
-    captionZh: `每个响应各算一个 TPOT。平均值是 ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms，不是 ${BENCH_MEAN_ITL_MS} ms。`,
-    title: 'One TPOT per response', titleZh: '每个响应各算一个 TPOT',
-    mobileTitle: 'One TPOT per response', mobileTitleZh: '每个响应一个 TPOT',
-    subtitle: L('TPOT = post-first time ÷ gaps after token 1', 'TPOT = 首个 token 后的时间 ÷ 后续间隔数'),
+    caption: `Averaging and the [DONE] tail are separate choices. SGLang reports ${BENCH_MEAN_ITL_MS} ms and ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms.`,
+    captionZh: `平均方式和 [DONE] 尾段是两种选择。SGLang 正式报告 ${BENCH_MEAN_ITL_MS} ms 和 ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms。`,
+    title: 'Two choices, four averages', titleZh: '两种选择，四个平均值',
+    mobileTitle: 'Two choices, four averages', mobileTitleZh: '两种选择，四个平均值',
+    subtitle: L('rows = how to average · columns = [DONE] tail', '行 = 平均方式 · 列 = 是否含 [DONE] 尾段'),
     footnote: L('constructed responses · no server run', '构造响应 · 未运行服务器'),
-    note: L(`TPOT includes each [DONE] tail; the ${BENCH_MEAN_ITL_MS} ms mean ITL leaves it out.`, `TPOT 包含各响应的 [DONE] 尾段；${BENCH_MEAN_ITL_MS} ms 的平均 ITL 不包含。`),
+    note: L('Solid blue = SGLang metric · dashed orange = counterfactual arithmetic.', '蓝色实线 = SGLang 指标 · 橙色虚线 = 反事实演算。'),
     desktopH: 600, phoneH: 310,
     actions: [
       L('Done stays; E2E and TTFT join A–D.', '保留 done，补上 E2E 和 TTFT。'),
@@ -102,6 +118,7 @@
       L(`C: ${BENCH_POST_FIRST_MS[2]} ÷ 7 = ${tpotText(BENCH_RESPONSE_RECORDS[2])} ms.`, `C：${BENCH_POST_FIRST_MS[2]} ÷ 7 = ${tpotText(BENCH_RESPONSE_RECORDS[2])} ms。`),
       L(`D: ${BENCH_POST_FIRST_MS[3]} ÷ 4 = ${tpotText(BENCH_RESPONSE_RECORDS[3])} ms.`, `D：${BENCH_POST_FIRST_MS[3]} ÷ 4 = ${tpotText(BENCH_RESPONSE_RECORDS[3])} ms。`),
       L(`Mean the four response values: ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms.`, `四个响应值取平均：${BENCH_MEAN_TPOT_MS.toFixed(2)} ms。`),
+      L(`One scale: ${BENCH_MEAN_ITL_MS} / ${BENCH_POOLED_GAP_TPOT_MS} / ${BENCH_MEAN_NO_DONE_TPOT_MS.toFixed(2)} / ${BENCH_MEAN_TPOT_MS.toFixed(2)} ms.`, `同一尺：${BENCH_MEAN_ITL_MS}／${BENCH_POOLED_GAP_TPOT_MS}／${BENCH_MEAN_NO_DONE_TPOT_MS.toFixed(2)}／${BENCH_MEAN_TPOT_MS.toFixed(2)} ms。`),
     ],
   }, {
     caption: `Divide ${BENCH_RESPONSE_RECORDS.length}, ${BENCH_Y_INPUT_TOTAL}, ${BENCH_REPORTED_OUTPUT_TOTAL} and ${BENCH_RETURNED_TOKEN_TOTAL} by the same ${BENCH_REPORT_DURATION_S.toFixed(3)} s. The rates are ${BENCH_REQUEST_THROUGHPUT} requests/s, ${BENCH_INPUT_THROUGHPUT} input, ${BENCH_OUTPUT_THROUGHPUT} output and ${BENCH_TOTAL_THROUGHPUT} total tokens/s.`,
@@ -365,7 +382,7 @@
             <text x="24" y="266" class={phase >= 7 ? 'total' : 'small'}>{phase >= 7 ? `${nativeD.itlGroups[0].gapMs}÷${nativeD.itlGroups[0].newTokens}=${decimal(nativeD.itlGroups[0].samples[0])} · ${nativeD.itlGroups[1].gapMs}÷${nativeD.itlGroups[1].newTokens}=${decimal(nativeD.itlGroups[1].samples[0])}×${nativeD.itlGroups[1].newTokens}` : t('ITL waiting', '等待 ITL')}</text>
           </g>
           <g data-rate="mean-itl" data-state={phase >= 8 ? 'after-clock' : 'waiting'}>
-            <text x="24" y="284" class={phase >= 8 ? 'total' : 'small'}>{phase >= 8 ? `after ${ms(BENCH_REPORT_DURATION_MS)} ms · ${nativeTotals.map((row) => row.count).join('+')}=${BENCH_ITL_SAMPLES.length} · ${BENCH_ITL_TOTAL_MS}÷${BENCH_ITL_SAMPLES.length}=${BENCH_MEAN_ITL_MS}ms` : t('report waiting', '等待报告')}</text>
+            <text x="24" y="284" class={phase >= 8 ? 'total' : 'small'}>{phase >= 8 ? `${ms(BENCH_REPORT_DURATION_MS)} ms → ${BENCH_ITL_SAMPLES.length} gaps · no DONE · ${BENCH_ITL_TOTAL_MS}/${BENCH_ITL_SAMPLES.length}=${BENCH_MEAN_ITL_MS} ms` : t('report waiting', '等待报告')}</text>
           </g>
         {:else}
           <rect x="20" y="105" width="430" height="365" rx="12" fill="var(--panel)" stroke="var(--line)" />
@@ -409,7 +426,7 @@
           {/if}
 
           <g data-rate="mean-itl" data-state={phase >= 8 ? 'after-clock' : 'waiting'}>
-            <text x="40" y="490" class={phase >= 8 ? 'total' : 'small'}>{phase >= 8 ? `calculate_metrics after ${ms(BENCH_REPORT_DURATION_MS)} ms · ${nativeTotals.map((row) => row.count).join('+')}=${BENCH_ITL_SAMPLES.length} samples · ${BENCH_ITL_TOTAL_MS}÷${BENCH_ITL_SAMPLES.length}=${BENCH_MEAN_ITL_MS} ms` : `calculate_metrics after ${ms(BENCH_REPORT_DURATION_MS)} ms · ${t('waiting for all four ITL lists', '等待四个 ITL 列表')}`}</text>
+            <text x="40" y="490" class={phase >= 8 ? 'total' : 'small'}>{phase >= 8 ? `calculate_metrics after ${ms(BENCH_REPORT_DURATION_MS)} ms · ALL ${nativeTotals.map((row) => row.count).join('+')}=${BENCH_ITL_SAMPLES.length} TOGETHER · no [DONE] tail · ${BENCH_ITL_TOTAL_MS}÷${BENCH_ITL_SAMPLES.length}=${BENCH_MEAN_ITL_MS} ms` : `calculate_metrics after ${ms(BENCH_REPORT_DURATION_MS)} ms · ${t('waiting for all four ITL lists', '等待四个 ITL 列表')}`}</text>
           </g>
           <g data-event-row="raw-B" data-state={phase >= 5 ? 'complete' : 'waiting'}>
             <text x="40" y="515" class="small">B {nativeB.events[0].atMs}(1)→{nativeB.events[1].atMs}(3)</text>
@@ -428,6 +445,7 @@
           </g>
         {/if}
       {:else if step === 3}
+        {#if phase < 6}
         {#if phone}
           <text x="24" y="96" class="small">TPOT = (E2E − TTFT) ÷ (output tokens − 1)</text>
           <text x="24" y="112" class="small">{t('[DONE] tail included', '含 [DONE] 尾段')} · 4 / 4 {t('successful', '成功')}</text>
@@ -476,6 +494,35 @@
               <text x="40" y="510" class="small">{t(`Mean of four response values · not the ${BENCH_MEAN_ITL_MS} ms mean ITL`, `四个响应值的平均 · 不是 ${BENCH_MEAN_ITL_MS} ms 的平均 ITL`)}</text>
             {:else}
               <text x="40" y="488" class="small">{t('waiting for four TPOT values', '等待四个 TPOT 值')}</text>
+            {/if}
+          </g>
+        {/if}
+        {:else}
+          <g data-rate="mean-tpot" data-state="after-clock">
+            <rect x={phone ? 12 : 20} y="96" width={phone ? 276 : 680} height={phone ? 198 : 444} rx="10" fill="var(--panel)" stroke="var(--line)" />
+            <text x={phone ? 24 : 40} y={phone ? 106 : 120} class="boxtitle">{phone ? `calculate_metrics ${t('after', '之后')} ${ms(BENCH_REPORT_DURATION_MS)} ms` : `calculate_metrics ${t('after', '之后')} ${ms(BENCH_REPORT_DURATION_MS)} ms · 0–${comparisonScaleMs} ms ${t('shared scale', '共用尺')}`}</text>
+            <text x={phone ? 24 : 40} y={phone ? 122 : 144} class="small">{phone ? `0–${comparisonScaleMs} ms · ${t('solid=SGLang · dashed=counterfactual', '实线=SGLang · 虚线=反事实')}` : t('solid = SGLang · dashed = counterfactual', '实线 = SGLang · 虚线 = 反事实')}</text>
+            <text x={phone ? 86 : 176} y={phone ? 138 : 180} class="boxtitle">{t('NO [DONE]', '不含 [DONE]')}</text>
+            <text x={phone ? 190 : 440} y={phone ? 138 : 180} class="boxtitle">{t('WITH [DONE]', '含 [DONE]')}</text>
+            {#each comparisonRows as row, rowIndex}
+              <text x={phone ? 24 : 36} y={phone ? 153 + rowIndex * 37 : 216 + rowIndex * 76} class="small">{t(row.label.en, row.label.zh)}</text>
+              {#each row.cells as cell, cellIndex}
+                <g data-mean-comparison={cell.key} data-state={cell.shipped ? 'shipped' : 'counterfactual'} data-value={cell.value} data-scale={comparisonScaleMs} data-track-width={phone ? 90 : 240} data-bar-width={(phone ? 90 : 240) * cell.value / comparisonScaleMs}>
+                  <text x={phone ? 86 + cellIndex * 104 : 176 + cellIndex * 264} y={phone ? 153 + rowIndex * 37 : 216 + rowIndex * 76} class="total">{decimal(cell.value)} ms</text>
+                  <rect x={phone ? 86 + cellIndex * 104 : 176 + cellIndex * 264} y={phone ? 161 + rowIndex * 37 : 226 + rowIndex * 76} width={phone ? 90 : 240} height={phone ? 6 : 10} rx="3" fill="var(--bg)" stroke="var(--line)" />
+                  <rect x={phone ? 86 + cellIndex * 104 : 176 + cellIndex * 264} y={phone ? 161 + rowIndex * 37 : 226 + rowIndex * 76} width={(phone ? 90 : 240) * cell.value / comparisonScaleMs} height={phone ? 6 : 10} rx="3" fill={cell.shipped ? 'var(--accent-soft)' : 'var(--eos-soft)'} stroke={cell.shipped ? 'var(--accent)' : 'var(--eos)'} stroke-dasharray={cell.shipped ? undefined : '4 3'} />
+                  <text x={phone ? 86 + cellIndex * 104 : 176 + cellIndex * 264} y={phone ? 174 + rowIndex * 37 : 248 + rowIndex * 76} class="small">{cell.formula || t('4 values', '4 个值')}{cell.key === 'pooled-done' || cell.key === 'response-open' ? t('·what-if', '·反事实') : ''}</text>
+                </g>
+              {/each}
+            {/each}
+            <text x={phone ? 24 : 40} y={phone ? 225 : 360} class="small">({noDoneExactTerms}) ÷ 4</text>
+            <text x={phone ? 24 : 40} y={phone ? 238 : 384} class="total">{t('no [DONE]', '不含 [DONE]')} = {BENCH_MEAN_NO_DONE_TPOT_MS.toFixed(2)} ms · {t('counterfactual', '反事实')}</text>
+            <text x={phone ? 24 : 40} y={phone ? 251 : 412} class="small">({withDoneExactTerms}) ÷ 4</text>
+            <text x={phone ? 24 : 40} y={phone ? 264 : 436} class="total">{t('with [DONE]', '含 [DONE]')} = {BENCH_MEAN_TPOT_MS.toFixed(2)} ms · SGLang mean TPOT</text>
+            <text x={phone ? 24 : 40} y={phone ? 277 : 474} class="mono">A {tpotText(nativeA)} · B {tpotText(nativeB)} · C {tpotText(nativeC)} · D {tpotText(nativeD)} ms</text>
+            {#if !phone}
+              <text x="40" y="504" class="small">{t('57, 64.29 = counterfactual · not SGLang metrics', '57、64.29 = 反事实，不是 SGLang 指标')}</text>
+              <text x="40" y="526" class="small">{t(`Every bar track spans 0–${comparisonScaleMs} ms; lengths use value ÷ ${comparisonScaleMs}.`, `每条轨道都是 0–${comparisonScaleMs} ms；长度 = 数值 ÷ ${comparisonScaleMs}。`)}</text>
             {/if}
           </g>
         {/if}

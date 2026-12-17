@@ -108,7 +108,7 @@ The 2.000-second window is fixed. The next step follows the native response even
 - `[DONE]` means the stream has finished. It arrives at 340 ms, 20 ms after the last text. It adds no ITL sample, but A's E2E latency is `340 − 20 = 320 ms`.
 - B–D's raw stream events stay visible before their results. Each timestamp has its cumulative `completion_tokens` in parentheses. B has `700(1)→1000(3)→1120[DONE]`; C has `1180(1)→1260(3)→1380(8)→1420[DONE]`; D has `1580(1)→1660(2)→1780(5)→1840[DONE]`.
 - Phases 5, 6 and 7 derive B, C and D in that order. B assigns two 150 ms samples; C assigns two 40 ms and five 24 ms samples; D assigns one 80 ms and three 40 ms samples.
-- Phase 8 runs `calculate_metrics` after 2,000 ms. The four lists contain 20 assigned samples totaling 900 ms, so their mean is 45 ms.
+- Phase 8 runs `calculate_metrics` after 2,000 ms. It pools all 20 assigned samples into one list and leaves out the four `[DONE]` tails. Their 900 ms total divided by 20 gives the shipped 45 ms mean ITL.
 
 ### Formula
 
@@ -160,11 +160,11 @@ All events and times are constructed. No server or tokenizer ran. The fixture ha
 
 ### Next
 
-The four ITL lists are fixed. The next step uses each response's completion time and output count to calculate TPOT.
+The four ITL lists are fixed. The next step separates two choices: pooling gaps or giving each response equal weight, and excluding or including the `[DONE]` tail.
 
-## Step 4 · Average one TPOT per response
+## Step 4 · Separate averaging from the [DONE] tail
 
-> **In one line:** SGLang computes one TPOT for each response, then averages those four values to report 85.18 ms.
+> **In one line:** Two averaging methods and two tail choices give four averages; SGLang ships 45 ms mean ITL and 85.18 ms mean TPOT.
 
 ### On the stage
 
@@ -172,13 +172,19 @@ The four ITL lists are fixed. The next step uses each response's completion time
 - Four blue cards reveal A, B, C and D in order. Step 3 showed all four event streams and derived their ITL lists. The same constructed native fixture keeps those done times and adds E2E latencies and TTFT values.
 - A has `320 − 100 = 220 ms` after the first token and 7 later gaps, so its TPOT is `220 ÷ 7 = 31.43 ms`.
 - B, C and D evaluate `420 ÷ 2 = 210 ms`, `240 ÷ 7 = 34.29 ms` and `260 ÷ 4 = 65 ms`.
-- The report card runs after the 2,000 ms clock. It averages the four response values to 85.18 ms and contrasts that result with Step 3's 45 ms mean ITL.
+- After the four cards, the report first averages their values to 85.18 ms. The final phase then replaces the cards with a 2×2 comparison after the 2,000 ms clock. Its rows choose **all 20 gaps together** or **one value per response**. Its columns exclude or include each `[DONE]` tail.
+- Every bar track spans 0–90 ms. Solid blue bars mark the two shipped SGLang metrics: pooled ITL without tails, 45 ms, and response-equal TPOT with tails, 85.18 ms. Dashed orange bars mark the two explanatory counterfactuals: pooled post-first time with tails, 57 ms, and response-equal post-first time without tails, 64.29 ms. They are not additional SGLang metrics.
+- The response row keeps both exact formulas. Excluding tails uses `200/7 + 300/2 + 200/7 + 200/4`; including them uses `220/7 + 420/2 + 240/7 + 260/4`. The final line retains A–D's shipped TPOT values, `31.43, 210, 34.29, 65` ms.
 
 ### Formula
 
 For successful response $r$ with more than one output token:
 
 $$T_r=\frac{L_r-F_r}{c_r-1},\qquad \overline{T}=\frac{T_A+T_B+T_C+T_D}{4}$$
+
+For the other three cells, let $V_r=L_r-F_r$, let $D_r$ be the `[DONE]` tail, and let $U_r=V_r-D_r$ be the last-text-to-first-text time:
+
+$$\overline{I}=\frac{\sum I}{20},\qquad P_D=\frac{\sum I+\sum_rD_r}{20},\qquad R_U=\frac{1}{4}\sum_r\frac{U_r}{c_r-1}$$
 
 | Symbol | What it means | From where |
 |---|---|---|
@@ -187,6 +193,12 @@ $$T_r=\frac{L_r-F_r}{c_r-1},\qquad \overline{T}=\frac{T_A+T_B+T_C+T_D}{4}$$
 | $c_r$ | Reported output tokens in response $r$ | Native `completion_tokens` |
 | $T_r$ | TPOT for response $r$ | $(L_r-F_r)/(c_r-1)$ |
 | $\overline{T}$ | Arithmetic mean over eligible responses | `calculate_metrics`; each response contributes once |
+| $I$ | One assigned ITL sample | Step 3; 20 samples totaling 900 ms |
+| $V_r$ | Post-first time including the tail | $L_r-F_r$, giving `[220,420,240,260]` ms |
+| $D_r$ | `[DONE]` arrival minus last-text arrival for response $r$ | Constructed stream, `[20,120,40,60]` ms |
+| $U_r$ | Post-first time without the tail | $V_r-D_r$, giving `[200,300,200,200]` ms |
+| $P_D$ | Pooled post-first time including tails | Explanatory counterfactual, not an SGLang metric |
+| $R_U$ | Response-equal post-first time excluding tails | Explanatory counterfactual, not an SGLang metric |
 
 ### The numbers on the stage
 
@@ -199,13 +211,19 @@ $$T_r=\frac{L_r-F_r}{c_r-1},\qquad \overline{T}=\frac{T_A+T_B+T_C+T_D}{4}$$
 
 $$\overline{T}=\frac{220/7+420/2+240/7+260/4}{4}=85.178571\ldots\approx85.18\ \text{ms}$$
 
-- **Derived · not drawn.** In the constructed fixture, the four post-first numerators total $220+420+240+260=1{,}140$ ms. Step 3's ITL samples total 900 ms because they exclude the four `[DONE]` tails: $20+120+40+60=240$ ms. This is one reason the TPOT calculation does not reuse the 45 ms mean ITL.
-- **Derived · not drawn.** Pooling every post-first gap would give $(220+420+240+260)/(7+2+7+4)=1{,}140/20=57$ ms. That token-weighted alternative is not SGLang's mean TPOT, which gives each response equal weight.
+| Averaging choice | Without `[DONE]` tails | With `[DONE]` tails |
+|---|---|---|
+| All 20 gaps together | $900/20=45$ ms · shipped mean ITL | $1{,}140/20=57$ ms · counterfactual |
+| One value per response | $(200/7+300/2+200/7+200/4)/4=64.285714\ldots\approx64.29$ ms · counterfactual | $(220/7+420/2+240/7+260/4)/4=85.178571\ldots\approx85.18$ ms · shipped mean TPOT |
+
+- The four tails total $20+120+40+60=240$ ms. Step 3's 900 ms of ITL samples plus those tails gives the pooled counterfactual numerator, $900+240=1{,}140$ ms.
+- The no-tail response numerators are $220-20=200$, $420-120=300$, $240-40=200$ and $260-60=200$ ms. Dividing each by its own gap count gives $200/7$, $300/2$, $200/7$ and $200/4$; their equal-weight mean is $64.285714\ldots\approx64.29$ ms.
+- On the shared 90 ms track, the bar fractions are $45/90=0.5000$, $57/90=0.6333$, $64.285714\ldots/90\approx0.7143$ and $85.178571\ldots/90\approx0.9464$. The two counterfactual bars use dashed orange so they cannot be read as new SGLang metrics.
 - **Empty input · not drawn.** If no successful response has `output_len > 1`, `tpots` is empty and the pinned `np.mean(tpots or 0)` reports 0 ms for mean TPOT.
 
 ### Implementation boundary
 
-Pinned `serving.py:1162-1175` includes only successful responses with `output_len > 1` and appends `(latency − ttft) / (output_len − 1)` to `tpots`. Lines `1289-1294` apply `np.mean(tpots or 0) * 1000`, so the report uses milliseconds and gives each eligible response one equal-weight sample.
+Pinned `serving.py:1162-1175` includes only successful responses with `output_len > 1` and appends `(latency − ttft) / (output_len − 1)` to `tpots`. Lines `1289-1294` apply `np.mean(tpots or 0) * 1000`, so the report uses milliseconds and gives each eligible response one equal-weight sample. Step 3's pooled 45 ms mean ITL comes from the same calculator at `1162-1189,1295`. The 57 ms and 64.29 ms cells are explicit counterfactual arithmetic on this fixture, not fields in the pinned report.
 
 The native handler updates `latency` before testing for `[DONE]` at `739-753`, then stores it at `799`. The `[DONE]` branch adds no ITL and does not update the last-text timestamp, but its arrival still determines E2E and therefore the TPOT numerator.
 

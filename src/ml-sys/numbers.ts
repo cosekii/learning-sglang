@@ -2356,7 +2356,12 @@ export const BENCH_TPOT_SAMPLES = benchTpotSamples(BENCH_RESPONSE_RECORDS);
 const meanBenchTpot = (values: readonly number[]) => values.length ? sumBenchTokens(values) / values.length : 0;
 export const BENCH_MEAN_TPOT_MS = meanBenchTpot(BENCH_TPOT_SAMPLES);
 export const BENCH_POST_FIRST_MS = BENCH_RESPONSE_RECORDS.map((record) => record.latencyMs - record.ttftMs);
-export const BENCH_POOLED_GAP_TPOT_MS = sumBenchTokens(BENCH_POST_FIRST_MS) / BENCH_ITL_SAMPLES.length;
+export const BENCH_POST_FIRST_TOTAL_MS = sumBenchTokens(BENCH_POST_FIRST_MS);
+export const BENCH_POOLED_GAP_TPOT_MS = BENCH_POST_FIRST_TOTAL_MS / BENCH_ITL_SAMPLES.length;
+export const BENCH_LAST_TEXT_POST_FIRST_MS = BENCH_RESPONSE_RECORDS.map((record) => record.lastTextMs - record.firstTextMs);
+export const BENCH_NO_DONE_TPOT_SAMPLES = BENCH_RESPONSE_RECORDS.map((record, i) => BENCH_LAST_TEXT_POST_FIRST_MS[i] / (record.outputLen - 1));
+export const BENCH_MEAN_NO_DONE_TPOT_MS = meanBenchTpot(BENCH_NO_DONE_TPOT_SAMPLES);
+export const BENCH_DONE_TAILS_MS = BENCH_POST_FIRST_MS.map((value, i) => value - BENCH_LAST_TEXT_POST_FIRST_MS[i]);
 export const BENCH_GATHER_MS = Math.max(...BENCH_RESPONSE_RECORDS.map((record) => record.doneMs));
 export const BENCH_PROGRESS_CLOSE_MS = 1900;
 export const BENCH_SERVER_INFO_MS = 2000;
@@ -2380,7 +2385,12 @@ if (BENCH_RESPONSE_RECORDS.map((record) => record.ttftMs).join(',') !== '100,200
 if (BENCH_RESPONSE_RECORDS.map((record) => record.itlMs.length).join(',') !== '7,2,7,4' || BENCH_ITL_SAMPLES.length !== 20 || BENCH_ITL_TOTAL_MS !== 900 || BENCH_MEAN_ITL_MS !== 45) {
   throw new Error('Benchmark native ITL arithmetic drifted');
 }
-if (!benchClose(BENCH_MEAN_TPOT_MS, 85.17857142857143) || BENCH_POOLED_GAP_TPOT_MS !== 57) {
+if (!benchClose(BENCH_MEAN_TPOT_MS, 85.17857142857143)
+  || !benchClose(BENCH_MEAN_NO_DONE_TPOT_MS, 64.28571428571429)
+  || BENCH_POST_FIRST_TOTAL_MS !== 1140
+  || BENCH_POOLED_GAP_TPOT_MS !== 57
+  || BENCH_LAST_TEXT_POST_FIRST_MS.join(',') !== '200,300,200,200'
+  || BENCH_DONE_TAILS_MS.join(',') !== '20,120,40,60') {
   throw new Error('Benchmark request-weighted TPOT arithmetic drifted');
 }
 const benchSingleTokenRecord = reduceBenchNativeFixture({

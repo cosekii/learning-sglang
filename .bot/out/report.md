@@ -13,6 +13,30 @@ build 139 页、transcript 双跑同 SHA、readability、deep-check、zh-check�
 截图 `.bot/out/omni162-163-layout/after-162-final/Omni-162-en-390-p3.png`；PNG 目检和真实儿童冷读未跑，真实 session／GPU 也未运行。
 本地页 `http://localhost:4971/learning-sglang/omni/ch/17-interrupted-reply-history/?step=5`（server 轮末关闭）。
 
+## lane k2 · 2026-12-17 · ML-236：Ch.40 Steps 3–4 的平均方式与尾段对照
+
+- **起点与范围**：HEAD＝`e823e10ee0`，工作树干净。ML-231、ML-233～235 已推送且留审，按 direction 接最老合格新项 **ML-236**。只改 Ch.40 Steps 3–4 及 Step 2→3→4 接缝、共享数字、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 ML-233～235、ML-237、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **2×2 同尺对照**：合并 20 段且不含／含 `[DONE]` 尾段为 `900÷20=45`、`1,140÷20=57` ms；按响应等权且不含尾段为 `(200/7+300/2+200/7+200/4)÷4=64.29` ms，含尾段为 85.18 ms。四条轨道共用 0–90 ms，探针逐格验算 `柱长÷轨道长=数值÷90`。45 和 85.18 是正式 SGLang 指标；57 和 64.29 用橙色虚线与 `what-if／反事实` 标明，不是新增指标。
+- **接缝与动画**：Step 2 保持在 2,000 ms 停表。Step 3 保留原生事件、逐响应分配 ITL 与合并求均值；Step 4 先依次计算 A–D 的 TPOT，再出现 85.18 ms 正式均值和四格对照。末相与 reduced-motion 保留两条精确响应平均算式及 `A 31.43 · B 210 · C 34.29 · D 65 ms`。
+- **共享数字**：`BENCH_POST_FIRST_TOTAL_MS`、`BENCH_LAST_TEXT_POST_FIRST_MS`、`BENCH_NO_DONE_TPOT_SAMPLES`、`BENCH_MEAN_NO_DONE_TPOT_MS` 和 `BENCH_DONE_TAILS_MS` 均从 `BENCH_RESPONSE_RECORDS` 派生；断言固定 `1,140`、`[200,300,200,200]`、尾段 `[20,120,40,60]`、57、64.285714… 和 85.178571…，没有手填新结果。
+- **来源核对**：读取 zero-to-sglang Part I Chapter 5 中英文 §§3.1、4.2、5.1 以及 pinned `serving.py`。`1162-1189` 合并成功响应的 ITL 列表，`1162-1175` 按响应计算 TPOT，`1289-1295` 分别求均值。双语 deep、MDX、transcript 与舞台使用同一账；57 和 64.29 只是解释用反事实，没有运行服务器、tokenizer 或性能测量。
+- **独立 reviewer**：general reviewer 对 Steps 3–4 与 Step 2→3→4 接缝给 **scoped GO：两步易读均 12/12、原十二项均 24/24、内容洞 0、最终显示洞 0**，must-fix 0。reviewer 独立核对 pinned 行为、四个均值、柱长、双语 deep 和 reduced-motion 终相；真实儿童冷读未运行。reviewer 指出旧 Step 3 审计文件含七条已修复溢出，最终 `TAG=all` 重跑已归零。
+- **定向审计**：最终 Step 3 `.bot/out/ml40-audit/ml40-audit-all-s3.json` 为 **12 entries／92 stage states、8 deep states、`failures=[]`**；Step 4 `.bot/out/ml40-audit/ml40-audit-all-s4.json` 为 **12 entries／72 stage states、8 deep states、`failures=[]`**，补符号表后的 `.bot/out/ml40-audit/ml40-audit-deep-s4.json` 也为 **8 deep states、`failures=[]`**。覆盖英中桌面、中文 360／390／430 px、direct／previous／reduced、全部相位和双语三宽抽屉。桌面最低字均 **10.80625 CSS px**，手机最低 **10.999994／10.760417 CSS px**，controls 最大底边 **842.796875 < 844 px**。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `4044d9ca8e330de7d4ccc81c14cd8bdf9e3b2d49fc2f71b864fc4bb79bc8219b`、5 steps、0 flags；Steps 3／4 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；`WAIT=14000` zh-check **all clear**；本章英文 mobile 和 Steps 3／4 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 与 transcript 索引已恢复。
+- **证据边界**：代表图 `.bot/out/ml40-audit/s4-zh-390-direct-p6.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实服务器／tokenizer／性能测量、辅助技术和全站回归未运行。检查使用本树 **4324** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-236 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。未处理 P2。下一单元先重读 direction／review，候选 **ML-237**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 3 | 20 段间隔放在一起，不算 `[DONE]` 尾段，900÷20=45 ms。 | 12 | 24 | 0 | 0 |
+| 4 | 可以把 20 段一起平均，也能先算每个响应再平均；含不含 `[DONE]` 尾段是另一个选择，正式结果是 45 和 85.18 ms。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.40 Steps 3–4 的 ML-236 作者返工，用同尺 2×2 分开平均方式与 `[DONE]` 尾段。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+Step 3／4 分别为 92／72 stage states，各有 8 deep states 通过；build、transcript 双跑同 SHA、readability、deep-check、zh-check、mobile 全过。
+截图 `.bot/out/ml40-audit/s4-zh-390-direct-p6.png`；PNG 目检和真实儿童冷读未跑，真实服务器／tokenizer／性能测量也未运行。
+本地页 `http://localhost:4324/learning-sglang/ml-sys/ch/40-benchmark-report/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-194 Step 3 跟进：白话、同相记录与共享常量
 
 - **起点与范围**：HEAD＝`5835c2b82e`，工作树干净。独立复审确认上一轮真实有效，并留下三处小问题。本轮只改 Ch.18 Step 3 的字段白话、phase 4 的 u2 历史记录和共享数字来源，同步双语 deep／MDX、生成 transcript、评分卡和本报告。队列复核没有发现其他有真实落点且未覆盖的 P0／P1，也没有下一章步骤；Ch.24 已收束全书，因此不另开新章、不处理 P2，Omni-194 未定位部分继续等坐标迁移。

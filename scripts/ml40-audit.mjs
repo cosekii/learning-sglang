@@ -61,15 +61,19 @@ const stateExpression = `(() => { try {
       if (x > 1 && y > 1) noteCollisions.push({ text: el.textContent.trim(), x, y });
     }
   }
-  const mechanism = [...fig.querySelectorAll('[data-warmup], [data-fixture-row], [data-report-account], [data-counterfactual], [data-clock], [data-response-record], [data-event-row], [data-report-duration], [data-calculation], [data-itl-sample], [data-tpot-sample], [data-rate], [data-throughput-account], [data-throughput-rate], [data-report-handoff]')].map((el) => ({
+  const mechanism = [...fig.querySelectorAll('[data-warmup], [data-fixture-row], [data-report-account], [data-counterfactual], [data-clock], [data-response-record], [data-event-row], [data-report-duration], [data-calculation], [data-itl-sample], [data-tpot-sample], [data-mean-comparison], [data-rate], [data-throughput-account], [data-throughput-rate], [data-report-handoff]')].map((el) => ({
     kind: [...el.attributes].find((a) => a.name.startsWith('data-') && a.name !== 'data-state')?.name,
     state: el.getAttribute('data-state'),
     populated: el.getAttribute('data-populated'),
     value: el.getAttribute('data-value'),
     numerator: el.getAttribute('data-numerator'),
+    scale: el.getAttribute('data-scale'),
+    trackWidth: el.getAttribute('data-track-width'),
+    barWidth: el.getAttribute('data-bar-width'),
     visible: el.getAttribute('data-visible'),
     event: el.getAttribute('data-event-row'),
-    text: el.textContent.replace(/\\s+/g, ' ').trim(),
+    comparison: el.getAttribute('data-mean-comparison'),
+    text: el.textContent.replace(/\s+/g, ' ').trim(),
   }));
   const vars = new Set();
   for (const el of svg.querySelectorAll('*')) for (const name of ['fill', 'stroke']) {
@@ -198,9 +202,10 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
         }
         if (step === 4) {
           const samples = state.mechanism.filter((m) => m.kind === 'data-tpot-sample');
+          const comparison = state.mechanism.filter((m) => m.kind === 'data-mean-comparison');
           const mean = state.mechanism.find((m) => m.kind === 'data-rate');
           const complete = samples.filter((m) => m.state === 'complete');
-          if (samples.length !== 4) fail(scope, `expected four TPOT cards, got ${samples.length}`);
+          if (samples.length !== (state.phase < 6 ? 4 : 0)) fail(scope, `unexpected TPOT card count ${samples.length} in phase ${state.phase}`);
           if (state.phase === 0 && complete.length) fail(scope, 'negative control: TPOT result appeared before its response');
           if (state.phase >= 1 && state.phase <= 4) {
             if (complete.length !== state.phase) fail(scope, `expected ${state.phase} completed TPOT cards, got ${complete.length}`);
@@ -208,6 +213,19 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
           }
           if (state.phase < 5 && mean?.state !== 'waiting') fail(scope, 'negative control: mean TPOT appeared before all four responses');
           if (state.phase === 5 && (complete.length !== 4 || mean?.state !== 'after-clock')) fail(scope, 'mean TPOT did not follow all four response values');
+          if (state.phase < 6 && comparison.length) fail(scope, 'negative control: four-way comparison appeared before the shipped mean');
+          if (state.phase === 6) {
+            if (comparison.length !== 4 || mean?.state !== 'after-clock') fail(scope, 'four-way comparison did not follow the shipped mean');
+            const expected = { 'pooled-open': 45, 'pooled-done': 57, 'response-open': 64.28571428571429, 'response-done': 85.17857142857143 };
+            for (const cell of comparison) {
+              const value = expected[cell.comparison];
+              if (value === undefined || Math.abs(Number(cell.value) - value) > 1e-9) fail(scope, `wrong comparison value ${cell.comparison}=${cell.value}`);
+              if (Math.abs(Number(cell.barWidth) / Number(cell.trackWidth) - value / Number(cell.scale)) > 1e-9) fail(scope, `bar scale mismatch ${cell.comparison}`);
+              const expectedState = cell.comparison === 'pooled-open' || cell.comparison === 'response-done' ? 'shipped' : 'counterfactual';
+              if (cell.state !== expectedState) fail(scope, `${cell.comparison} has state ${cell.state}, expected ${expectedState}`);
+              if (expectedState === 'counterfactual' && !cell.text.includes('what-if') && !cell.text.includes('反事实')) fail(scope, `${cell.comparison} is not labelled as a counterfactual`);
+            }
+          }
         }
         if (step === 5) {
           const rates = state.mechanism.filter((m) => m.kind === 'data-throughput-rate');
@@ -284,13 +302,16 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
         if (!last.mechanism.some((m) => m.event === event && m.state === 'complete')) fail(scope, `${event} did not retain its final derivation`);
       }
       if (!last.mechanism.some((m) => m.kind === 'data-rate' && m.state === 'after-clock' && m.text.includes('45') && m.text.includes('2,000'))) fail(scope, 'final 45 ms report mean or its 2,000 ms anchor missing');
+      if (width >= 600 && !last.visibleText.includes('ALL 7+2+7+4=20 TOGETHER · no [DONE] tail')) fail(scope, 'desktop pooled-without-done label missing');
+      if (width < 600 && !last.visibleText.includes('20 gaps · no DONE')) fail(scope, 'phone pooled-without-done label missing');
     }
     if (step === 4 && last) {
-      for (const value of ['220', '420', '240', '260', '31.43', '210', '34.29', '65', '85.18', '45', '[DONE]', '2,000']) {
-        if (!last.visibleText.includes(value)) fail(scope, `missing final TPOT value ${value}`);
+      for (const value of ['220', '420', '240', '260', '31.43', '210', '34.29', '65', '85.18', '45', '57', '64.29', '900', '1,140', '200/7 + 300/2 + 200/7 + 200/4', '220/7 + 420/2 + 240/7 + 260/4', '[DONE]', '2,000']) {
+        if (!last.visibleText.includes(value)) fail(scope, `missing final TPOT comparison value ${value}`);
       }
-      const samples = last.mechanism.filter((m) => m.kind === 'data-tpot-sample' && m.state === 'complete');
-      if (samples.map((m) => m.value).join(',') !== '31.43,210,34.29,65') fail(scope, `wrong TPOT values ${samples.map((m) => m.value).join(',')}`);
+      if (!last.visibleText.includes('A 31.43 · B 210 · C 34.29 · D 65 ms')) fail(scope, 'final per-response TPOT chain missing');
+      const comparison = last.mechanism.filter((m) => m.kind === 'data-mean-comparison');
+      if (comparison.length !== 4 || comparison.map((m) => m.state).join(',') !== 'shipped,counterfactual,counterfactual,shipped') fail(scope, 'final 2×2 shipped/counterfactual identities missing');
       if (!last.mechanism.some((m) => m.kind === 'data-rate' && m.state === 'after-clock' && m.text.includes('85.18') && m.text.includes('2,000'))) fail(scope, 'final 85.18 ms mean TPOT or its 2,000 ms anchor missing');
     }
     if (step === 5 && last) {
@@ -374,6 +395,13 @@ async function deepEntry(step, lang, width, height) {
           if (!record.text.includes(value)) fail(scope, `中文 deep 观测边界缺失 ${value}`);
         }
       }
+    }
+    if (step === 4) {
+      for (const value of ['2×2', '57', '64.29', '85.18', '45', '0–90']) {
+        if (!record.text.includes(value)) fail(scope, `deep comparison value missing ${value}`);
+      }
+      if (!record.text.includes(lang === 'zh' ? '反事实' : 'counterfactual')) fail(scope, 'deep counterfactual boundary missing');
+      if (!record.text.includes(lang === 'zh' ? '不是新增的 SGLang 指标' : 'not additional SGLang metrics')) fail(scope, 'deep non-metric warning missing');
     }
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
     writeFileSync(`${OUT_DIR}${scope}.png`, await page.screenshot());

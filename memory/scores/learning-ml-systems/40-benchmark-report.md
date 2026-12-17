@@ -1,5 +1,21 @@
 # 第 40 章评分卡 · 作者材料
 
+## 2026-12-17 · ML-236 Steps 3–4：平均方式与 [DONE] 尾段的 2×2 对照
+
+**scoped 范围为 Ch.40 Steps 3–4 及 Step 2→3→4 接缝，不扩成其他步、ML-237 或全章 verdict。ML-236 作者范围已覆盖，finding 保持开放，等待协调复审；本章继续 `ready:false`。**
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 3 | 12 | 20 段间隔放在一起，不算 `[DONE]` 尾段，900÷20=45 ms。 | 24 | 0 / 0 |
+| 4 | 12 | 可以把 20 段一起平均，也能先算每个响应再平均；含不含 `[DONE]` 尾段是另一个选择，正式结果是 45 和 85.18 ms。 | 24 | 0 / 0 |
+
+- **finding 修复**：末相以同一组 A–D 记录画出 2×2。合并 20 段且不含／含尾段为 `900÷20=45`、`1,140÷20=57` ms；按响应等权且不含尾段为 `(200/7+300/2+200/7+200/4)÷4=64.29` ms，含尾段为 85.18 ms。四条轨道共用 0–90 ms，DOM 验算每条柱长都满足 `数值÷90`。蓝色实线是两个正式指标，57 和 64.29 用橙色虚线、`what-if／反事实` 标明，不是新增 SGLang 指标。
+- **接缝与动画**：Step 2 仍在 2,000 ms 停表。Step 3 走完原生事件到 20 个 ITL 样本，再合并得到 45 ms；Step 4 先算 A–D 四个 TPOT，再出现正式均值和四格对照。末相与 reduced-motion 都保留两条精确响应平均算式及 `A 31.43 · B 210 · C 34.29 · D 65 ms`。
+- **独立 reviewer**：general reviewer 对 Steps 3–4 与 Step 2→3→4 接缝给 **scoped GO：两步易读均 12/12、原十二项均 24/24、内容洞 0、最终显示洞 0**，must-fix 0。reviewer 独立验算四个均值、柱长比例、pinned `serving.py` 行为和 reduced-motion 终相；真实儿童冷读未运行。reviewer 指出旧 Step 3 审计文件残留七条已修复溢出，随后完整重跑已归零。
+- **定向审计**：最终 Step 3 `.bot/out/ml40-audit/ml40-audit-all-s3.json` 为 **12 entries／92 stage states、8 deep states、`failures=[]`**；Step 4 `.bot/out/ml40-audit/ml40-audit-all-s4.json` 为 **12 entries／72 stage states、8 deep states、`failures=[]`**，补充符号表后的 `.bot/out/ml40-audit/ml40-audit-deep-s4.json` 也为 **8 deep states、`failures=[]`**。覆盖英中桌面、中文 360／390／430 px、direct／previous／reduced、全部相位和双语三宽抽屉。Step 3／4 桌面最低可见字均 **10.80625 CSS px**，手机最低 **10.999994／10.760417 CSS px**，手机 controls 最大底边 **842.796875 < 844 px**。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `4044d9ca8e330de7d4ccc81c14cd8bdf9e3b2d49fc2f71b864fc4bb79bc8219b`、5 steps、0 flags；Steps 3／4 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；`WAIT=14000` zh-check **all clear**；本章英文 mobile 和 Steps 3／4 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 与 transcript 索引已恢复。
+- **来源与边界**：读取 zero-to-sglang Part I Chapter 5 中英文 §§3.1、4.2、5.1 和 pinned `serving.py`。正式实现合并 ITL 列表，却按响应各算一个 TPOT 再等权平均；57 和 64.29 只是同一构造记录的反事实。没有运行服务器、tokenizer 或性能测量。代表图 `.bot/out/ml40-audit/s4-zh-390-direct-p6.png`；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、辅助技术和全站回归未运行。
+
 ## 2026-12-17 · ML-235 Step 3：同一事件的分配 ITL 样本
 
 **scoped 范围为 Ch.40 Step 3 及 Step 2→3→4 接缝，不扩成其他步、ML-236～237 或全章 verdict。ML-235 作者范围已覆盖，finding 保持开放，等待协调复审；本章继续 `ready:false`。**
