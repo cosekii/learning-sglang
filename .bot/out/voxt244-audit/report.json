@@ -1,0 +1,83 @@
+{
+  "base": "http://localhost:4377/learning-sglang",
+  "checks": 1320,
+  "states": 30,
+  "entries": 6,
+  "failures": [],
+  "neg": [
+    {
+      "name": "remove-models-root-set",
+      "caught": 2
+    }
+  ],
+  "shots": [
+    ".bot/out/voxt244-audit/en-desktop-p0.png",
+    ".bot/out/voxt244-audit/en-desktop-p1.png",
+    ".bot/out/voxt244-audit/en-desktop-p2.png",
+    ".bot/out/voxt244-audit/en-desktop-p3.png",
+    ".bot/out/voxt244-audit/en-desktop-p4.png",
+    ".bot/out/voxt244-audit/zh-390-p0.png",
+    ".bot/out/voxt244-audit/zh-390-p1.png",
+    ".bot/out/voxt244-audit/zh-390-p2.png",
+    ".bot/out/voxt244-audit/zh-390-p3.png",
+    ".bot/out/voxt244-audit/zh-390-p4.png",
+    ".bot/out/voxt244-audit/zh-390-p1.png"
+  ],
+  "rows": [
+    {
+      "name": "en-desktop",
+      "states": 5,
+      "minFont": 10.217806603773585,
+      "controlsBottom": null,
+      "docHeight": 900,
+      "captionTop": 708.34375,
+      "canvasHeight": 518.3125
+    },
+    {
+      "name": "zh-desktop",
+      "states": 5,
+      "minFont": 10.715919811320754,
+      "controlsBottom": null,
+      "docHeight": 900,
+      "captionTop": 708.34375,
+      "canvasHeight": 542.3125
+    },
+    {
+      "name": "en-390",
+      "states": 5,
+      "minFont": 11.000005496036305,
+      "controlsBottom": 1144.796875,
+      "docHeight": 1196,
+      "captionTop": 946.625,
+      "canvasHeight": 652.953125
+    },
+    {
+      "name": "zh-390",
+      "states": 5,
+      "minFont": 11.000005496036305,
+      "controlsBottom": 1098.734375,
+      "docHeight": 1150,
+      "captionTop": 900.5625,
+      "canvasHeight": 652.953125
+    },
+    {
+      "name": "en-360",
+      "states": 5,
+      "minFont": 11.00002172564338,
+      "controlsBottom": 1122.78125,
+      "docHeight": 1174,
+      "captionTop": 924.609375,
+      "canvasHeight": 598.546875
+    },
+    {
+      "name": "zh-430",
+      "states": 5,
+      "minFont": 10.999998021886489,
+      "controlsBottom": 1149.1875,
+      "docHeight": 1201,
+      "captionTop": 951.015625,
+      "canvasHeight": 725.484375
+    }
+  ],
+  "failureCount": 0
+}

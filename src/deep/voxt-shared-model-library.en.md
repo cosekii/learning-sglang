@@ -1,14 +1,14 @@
 ## Step 1 · One library, many apps
 
-> **In one line:** Several small apps on one Mac keep their shared records in one family folder, and the family's `models.root` can point them all at one model folder, so a 2.47 GB speech model sits on disk once instead of once per app.
+> **In one line:** Several small apps on one Mac keep their shared records in one family folder; at startup, with `models.root` unset, Voxt gathers the other apps' models into `~/Library/Application Support/SGLang Omni/models` and writes `models.root`, so a 2.47 GB speech model sits on disk once instead of once per app.
 
 ### On the stage
 
 - Two apps, `VOXT` and a `SISTER APP`, both want the same speech model.
-- The family folder is `Application Support/ActNow/`. It holds `family.json`, the shared `settings.json`, each app's manifest under `apps/`, each app's claim under `models/claims/`, and `models/removed.json`.
-- `settings.json` carries `models.root`, which points at one model folder. When it is set, the apps use that folder together; when it is not, Voxt keeps its own.
-- The model folder uses the Hugging Face layout: `models--<owner>--<name>/` with `blobs/`, `snapshots/<commit>/` and `refs/main`. Both apps point at snapshot `a8379a2`.
-- One copy is 2.47 GB; two separate copies would be 4.94 GB.
+- At each startup Voxt opens `~/Library/Application Support/ActNow/` (creating it if missing) and reads `settings.json`. That folder holds `family.json`, the shared `settings.json`, `apps/`, `models/claims/` and `models/removed.json`.
+- When the check passes (`models.root` unset, Voxt follows the family, the folder is not read-only), Voxt runs Gather. It hard-links the other apps' claimed models from the same disk into `~/Library/Application Support/SGLang Omni/models/`; nothing is downloaded (`0 B`).
+- A hard link is another name for the same file on the same disk, so nothing is copied or downloaded. Only after every required model arrives does Gather write `models.root` into `settings.json` with that folder. If a model cannot come over, nothing is written and the next start retries. A chosen root, a read-only folder or `follow=false` (Voxt uses its own setting instead of the family's) skips Gather.
+- The model folder uses the Hugging Face layout: `models--<owner>--<name>/` with `blobs/`, `snapshots/<commit>/` and `refs/main`. Once `models.root` names it, both apps point at snapshot `a8379a2`: one 2.47 GB copy, not two copies of 4.94 GB.
 
 ### The numbers on the stage
 
@@ -17,10 +17,15 @@
 | 2.47 GB | the catalogue job from Ch. 11 Step 3: the model's nine files plus the VAD's two |
 | 4.94 GB | two separate copies, 2 × 2.47 (constructed from the same size) |
 | a8379a2 | the short commit of the pinned Qwen3-ASR 1.7B 8bit snapshot, the 2.47 GB model |
+| 0 B | downloaded by Gather: other apps' models come over by hard links on the same disk |
 
 ### In code
 
-The family directory defaults to `~/Library/Application Support/ActNow` (`Voxt/internal/actnow/actnow.go:89-92`); v1.x's old layout is not used. The files under it are listed in `Voxt/docs/architecture.md:346`: `family.json`, `apps/<bundle id>.json`, `models/claims/<bundle id>.json`, `models/removed.json`, `runtime/<bundle id>.json` and the shared `settings.json`. An app writes its manifest at every start and when its version, shortcuts, capabilities or model folder change (`Voxt/internal/actnow/manifest.go:1-5,108-117`). The shared keys Voxt participates in are `general.language`, `network.proxy`, `network.hfEndpoints` and `models.root` (`Voxt/internal/actnow/shared.go:15-21`). The model folder is `$HUB`, `~/Library/Application Support/SGLang Omni/models` by default, in the standard Hugging Face layout (`Voxt/internal/actnow/library.go:1-5`; `Voxt/docs/behavior.md:43,74`). Sharing is not automatic: Voxt 2.0.1 defaults to its own folder and shares only when the family's `models.root` names one folder for all apps (`Voxt/docs/behavior.md:74`). The stage's two-app example is constructed; the file names, the layout and the pointer are real.
+The family directory defaults to `~/Library/Application Support/ActNow` (`Voxt/internal/actnow/actnow.go:83-92`); v1.x's old layout is not used. The files under it are listed in `Voxt/docs/architecture.md:346`: `family.json`, `apps/<bundle id>.json`, `models/claims/<bundle id>.json`, `models/removed.json`, `runtime/<bundle id>.json` and the shared `settings.json`. An app writes its manifest at every start and when its version, shortcuts, capabilities or model folder change (`Voxt/internal/actnow/manifest.go:1-5,108-117`). The shared keys Voxt participates in are `general.language`, `network.proxy`, `network.hfEndpoints` and `models.root` (`Voxt/internal/actnow/shared.go:19-25`).
+
+At start `openFamily` calls `actnow.Open`, which ensures the family folder and `family.json`, reads `settings.json`, and resolves `$HUB`: the family's `models.root` when Voxt follows it and it is set, else Voxt's own `~/Library/Application Support/SGLang Omni/models` (`Voxt/internal/actnow/actnow.go:83-92,142-152`; `Voxt/internal/models/hub.go:106-114`). Then `startFamily` runs in the background; after the first-start migration it calls `gatherModels` (`Voxt/family.go:77-108`). `gatherModels` returns without doing anything when `models.root` is already set, the family folder is read-only (a newer ActNow app owns its format, so Voxt writes nothing there), or Voxt does not follow `models.root` (`Voxt/family.go:60-72`); the follow flag for `models.root` is `false` when the user chose a different setting for Voxt, and a missing flag counts as following (`Voxt/internal/settings/family.go:46-50`; `Voxt/internal/actnow/actnow.go:142-152`).
+
+Otherwise `models.Manager.Gather` ensures the hub, hard-links the other apps' claimed models from the library each keeps them in (an empty claim root means the family's old default, `ActNow/models/hub`) into `SGLang Omni/models`, and accepts only libraries on the same disk (`sameDisk` calls `models.SameVolume`; `Voxt/family.go:70`; `Voxt/internal/models/claims.go:162-191,193-204`). Only after all wanted models arrived does it call `commit`, which writes `settings.json: models.root = <Voxt hub>` (`Voxt/family.go:71`; `Voxt/internal/models/claims.go:175-190`). A model that cannot be brought or an import error returns before `commit`: `models.root` stays unset and the next start tries again; a library on another disk is skipped and its app brings its models over itself (`claims.go:169-174`). Once `models.root` names that folder, every app that follows it uses that one library; claims still decide which app uses which model (Step 2). So sharing is automatic only under those conditions: a user-chosen root stays, and a read-only folder or `follow=false` skips the write. The stage's two-app example is constructed; the paths, defaults, order and 2.47 GB job size are real.
 
 ### Next
 

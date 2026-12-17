@@ -1,14 +1,14 @@
 ## Step 1 · 一个模型库，几个应用
 
-> **一句话：** 同一台 Mac 上几个小应用把共用记录放在同一个小队文件夹里，小队的 `models.root` 可以让它们都指向同一个模型文件夹，所以一个 2.47 GB 的语音模型在磁盘上只放一份，不是每个应用一份。
+> **一句话：** 同一台 Mac 上几个小应用把共用记录放在同一个小队文件夹里；启动时如果 `models.root` 没设，Voxt 把别的应用的模型用硬链接收进 `~/Library/Application Support/SGLang Omni/models`，再把 `models.root` 写成这个路径，所以一个 2.47 GB 的语音模型在磁盘上只放一份，不是每个应用一份。
 
 ### 图上是什么
 
 - 两个应用，`VOXT` 和一个同系列应用，都要同一个语音模型。
-- 小队文件夹是 `Application Support/ActNow/`。里面有 `family.json`、共享的 `settings.json`、`apps/` 下每个应用的名片、`models/claims/` 下每个应用的认领条，以及 `models/removed.json`。
-- `settings.json` 里有 `models.root`，指向一个模型文件夹。设了它，几个应用就共用这个文件夹；没设，Voxt 用自己的。
-- 模型文件夹用 Hugging Face 的样子：`models--<owner>--<name>/`，里面是 `blobs/`、`snapshots/<commit>/` 和 `refs/main`。两个应用都指向快照 `a8379a2`，就是 1.7B 8bit 模型。
-- 最后一行是重点：2.47 GB 只有一份，不是两份 4.94 GB。
+- 每次启动，Voxt 打开 `~/Library/Application Support/ActNow/`（没有就创建）并读 `settings.json`。里面有 `family.json`、共享的 `settings.json`、`apps/`、`models/claims/` 和 `models/removed.json`。
+- 检查通过时（`models.root` 没设、Voxt 跟随家族、目录不是只读），Voxt 运行 Gather：把同一块盘上别的应用认领的模型硬链接进 `~/Library/Application Support/SGLang Omni/models/`，不下载（`0 B`）。
+- 硬链接是同一块盘上同一个文件的另一个名字，不复制也不下载。只有所有需要的模型都到了，Gather 才把 `models.root` 写进 `settings.json`，值就是那个文件夹。有模型带不过来就不写，下次启动再试。用户已选的路径、只读目录或 `follow=false`（Voxt 不用家族的设置，用自己的）会跳过 Gather。
+- 模型文件夹用 Hugging Face 的样子：`models--<owner>--<name>/`，里面是 `blobs/`、`snapshots/<commit>/` 和 `refs/main`。`models.root` 指向它以后，两个应用都指向快照 `a8379a2`：一份 2.47 GB，不是两份 4.94 GB。
 
 ### 代入图上的数
 
@@ -17,10 +17,15 @@
 | 2.47 GB | 第 11 章第 3 步那个目录任务：模型的九个文件加 VAD 的两个 |
 | 4.94 GB | 两份各 2.47，2 × 2.47（用同一个大小构造） |
 | a8379a2 | 钉住的 Qwen3-ASR 1.7B 8bit 快照的短 commit，就是 2.47 GB 这个模型 |
+| 0 B | Gather 下载的字节：别的应用在同一块盘上的模型用硬链接带过来 |
 
 ### 代码里
 
-小队文件夹默认是 `~/Library/Application Support/ActNow`（`Voxt/internal/actnow/actnow.go:89-92`），不用 1.x 的旧布局。里面的文件见 `Voxt/docs/architecture.md:346`：`family.json`、`apps/<bundle id>.json`、`models/claims/<bundle id>.json`、`models/removed.json`、`runtime/<bundle id>.json` 和共享的 `settings.json`。应用每次启动都会写名片，版本、快捷键、能力或模型文件夹变了也重写（`Voxt/internal/actnow/manifest.go:1-5,108-117`）。Voxt 参与的共享键是 `general.language`、`network.proxy`、`network.hfEndpoints` 和 `models.root`（`Voxt/internal/actnow/shared.go:15-21`）。模型文件夹是 `$HUB`，默认 `~/Library/Application Support/SGLang Omni/models`，用标准 Hugging Face 布局（`Voxt/internal/actnow/library.go:1-5`；`Voxt/docs/behavior.md:43,74`）。共用不是自动的：Voxt 2.0.1 默认用自己的文件夹，只有小队 `models.root` 指定了同一个文件夹时才共用（`Voxt/docs/behavior.md:74`）。台上两个应用是构造的；文件名、布局和指针是真的。
+小队文件夹默认是 `~/Library/Application Support/ActNow`（`Voxt/internal/actnow/actnow.go:83-92`），不用 1.x 的旧布局。里面的文件见 `Voxt/docs/architecture.md:346`：`family.json`、`apps/<bundle id>.json`、`models/claims/<bundle id>.json`、`models/removed.json`、`runtime/<bundle id>.json` 和共享的 `settings.json`。应用每次启动都会写名片，版本、快捷键、能力或模型文件夹变了也重写（`Voxt/internal/actnow/manifest.go:1-5,108-117`）。Voxt 参与的共享键是 `general.language`、`network.proxy`、`network.hfEndpoints` 和 `models.root`（`Voxt/internal/actnow/shared.go:19-25`）。
+
+启动时 `openFamily` 调用 `actnow.Open`：确保小队文件夹和 `family.json` 存在，读 `settings.json`，并决定 `$HUB`——跟随家族且 `models.root` 已设时用它，否则用 Voxt 自己的 `~/Library/Application Support/SGLang Omni/models`（`Voxt/internal/actnow/actnow.go:83-92,142-152`；`Voxt/internal/models/hub.go:106-114`）。之后 `startFamily` 在后台跑；第一次用家族协议启动的迁移做完后，调用 `gatherModels`（`Voxt/family.go:77-108`）。`gatherModels` 在三种情况下什么都不做：`models.root` 已经设了、小队文件夹是只读（更新版 ActNow 应用掌管它的格式，Voxt 不往里写）、或 Voxt 不跟随 `models.root`（`Voxt/family.go:60-72`）；`models.root` 的跟随标志在用户给 Voxt 单独设了值时为 `false`，没有写标志算跟随（`Voxt/internal/settings/family.go:46-50`；`Voxt/internal/actnow/actnow.go:142-152`）。
+
+否则 `models.Manager.Gather` 先确保 hub 存在，把别的应用认领的模型从它们各自的库里（认领的目录为空时算家族的旧默认库 `ActNow/models/hub`）硬链接进 `SGLang Omni/models`，且只接受同一块盘上的库（`sameDisk` 调 `models.SameVolume`；`Voxt/family.go:70`；`Voxt/internal/models/claims.go:162-191,193-204`）。等所有要的模型都到齐，才调用 `commit`，写入 `settings.json: models.root = <Voxt hub>`（`Voxt/family.go:71`；`Voxt/internal/models/claims.go:175-190`）。有模型带不过来或导入失败，会在 `commit` 之前返回：`models.root` 保持没设，下次启动再试；另一块盘上的库会被跳过，由它的应用自己带过来（`claims.go:169-174`）。`models.root` 指向这个文件夹后，跟随它的应用就共用这一个库；哪个应用用哪个模型仍由认领条决定（第 2 步）。所以共用只在这些条件下自动发生：用户选过的路径不动，只读目录或 `follow=false` 不写。台上两个应用是构造的；路径、默认值、顺序和 2.47 GB 的目录大小是真的。
 
 ### 接下来
 
