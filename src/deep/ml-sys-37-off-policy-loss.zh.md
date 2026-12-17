@@ -37,35 +37,38 @@ current 给的概率是 behavior 的 3 倍：$0.75\div0.25=3$。这只是开场�
 
 ## 第 2 步 · 两组比率回答两个问题
 
-**一句话。** behavior 修正把 v1 与生成样本的权重相比，current-policy 比率把 v2 与 v1 相比。
+**一句话。** behavior 修正把 v0 样本校正到 v1 参照，current-policy 比率衡量 v2 相对 v1 的变化，两者乘积为 3.00。
 
 ### 图上是什么
 
-- 橙色面板计算 behavior 权重 $w$，比较上一版训练权重与 rollout 权重对同一个 `x` 给出的概率。
-- 蓝色面板计算 current-policy 比率 $r$，比较训练前向与上一版训练权重给出的概率。
-- 两个面板都直接除概率。实现中先减 log probability，再取 `exp`，得到相同比率。
-- 末相胶囊把 $w=2.00$ 和 $r=1.50$ 分开。脚注标出默认 `importance_sampling_level="token"`，所以每个 token 各自计算 $r$。
+- 橙色面板计算 $w=p_{prox}/p_{behave}$，校正生成样本的 v0 分布与 v1 参照分布之间的差异。
+- 蓝色面板计算 $r=p_\theta/p_{prox}$，衡量当前 v2 相对 v1 参照对同一个 `x` 改变了多少。
+- 末相恒等式把两组比率连起来：$w\times r=(0.50/0.25)\times(0.75/0.50)=3.00$。proximal 概率约掉后，只剩 $p_\theta/p_{behave}$。
+- 下一步只裁剪 $r$。第 4 步用独立的可选 cap 处理 $w$。直接裁剪 $w\times r$ 是另一种算法，不是这里的 pinned 实现。
+
+**源码背景 · 未画出。** 默认 `importance_sampling_level="token"`，每个 token 各自计算 $r$。实现中先减 log probability，再取 `exp`，得到这两组比率。
 
 ### 公式与符号
 
 $$w=\exp(\log p_{prox}-\log p_{behave})=\frac{p_{prox}}{p_{behave}}$$
 $$r=\exp(\log p_\theta-\log p_{prox})=\frac{p_\theta}{p_{prox}}$$
+$$w\,r=\frac{p_{prox}}{p_{behave}}\frac{p_\theta}{p_{prox}}=\frac{p_\theta}{p_{behave}}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $w$ | 之后乘到 policy loss 上的 behavior importance weight | `behav_imp_weight` |
-| $r$ | current-policy importance ratio，默认逐 token 计算 | `importance_weight` |
+| $w$ | 从 v0 样本分布到 v1 参照的校正 | `behav_imp_weight` |
+| $r$ | current policy 相对 v1 的距离，默认逐 token 计算 | `importance_weight` |
 | $p_{behave}$ | rollout 概率 0.25 | 第 1 步 v0 卡 |
 | $p_{prox}$ | 上一版训练概率 0.50 | 第 1 步 v1 卡 |
 | $p_\theta$ | 当前训练概率 0.75 | 第 1 步 v2 卡 |
 
 ### 代入图上的数
 
-behavior 修正为 $w=0.50\div0.25=2.00$，current-policy 比率为 $r=0.75\div0.50=1.50$。若 current 与 proximal 概率相同，$r=1$ 表示没有变化。这两个结果还没有包含 advantage 或 loss。
+behavior 修正为 $w=0.50\div0.25=2.00$，current-policy 比率为 $r=0.75\div0.50=1.50$。乘积为 $2.00\times1.50=3.00$，也等于 $0.75\div0.25$。若 current 与 proximal 概率相同，$r=1$ 表示没有变化。单独一个比率还不是 loss。
 
 ### 接下来
 
-下一步先用同一 prompt 的两个 reward 算出 advantage，再把 $r=1.50$ 裁到 $[0.80,1.20]$。同 prompt 居中来自第 6 章第 5 步，advantage 定义来自第 19 章第 1 步。
+下一步先用同一 prompt 的两个 reward 算出 advantage，再只把 $r=1.50$ 裁到 $[0.80,1.20]$。同 prompt 居中来自第 6 章第 5 步，advantage 定义来自第 19 章第 1 步。
 
 来源：`areal/utils/functional/functional.py:175-220`；`areal/api/cli_args.py:642-647`。均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`。
 
@@ -118,9 +121,11 @@ $$\ell_1=-Ar,\qquad \ell_2=-Ar_{clip},\qquad \ell=\max(\ell_1,\ell_2)$$
 ### 图上是什么
 
 - token A 沿用第 3 步选出的 policy loss $-2.40$ 和第 2 步的 behavior weight $w_A=2.00$。token B 的 policy loss 为 $-1.00$，behavior weight 为 $w_B=1.00$。
-- 默认面板为 `behav_imp_weight_cap=None`。A 贡献 $-2.40\times2.00=-4.80$，B 贡献 $-1.00$，mean 为 $-2.90$。
+- 默认面板为 `behav_imp_weight_cap=None`。A 的完整 loss 是 $\ell_A=2.00\times\max(-3.00,-2.40)=-4.80$，B 贡献 $-1.00$，mean 为 $-2.90$。
 - 可选面板把上限设为 1.50。A 超过上限，所以 behavior weight 变为 0；B 仍为 1。
 - 两张末相卡都写着 `valid = 2`。上限改变的是 `behav_mask`，不是分母使用的原始 `loss_mask`。
+
+**图外推导 · 未画出。** 第 2 步恒等式也核对 A 的输入：$w_Ar_A=2.00\times1.50=3.00$。
 
 ### 公式与符号
 
@@ -137,7 +142,7 @@ $$L=\frac{\sum_i m_i\,\ell_i\,w_i\,k_i}{\max(\sum_i m_i,1)}$$
 
 ### 代入图上的数
 
-不设上限时，$L=(-4.80-1.00)/2=-2.90$。上限为 1.50 时，A 的贡献变为 $-2.40\times0=0$，所以 $L=(0-1.00)/2=-0.50$。分母仍是 2，不会因 A 被过滤而变成 1。
+不设上限时，$\ell_A=2.00\times\max(-3.00,-2.40)=2.00\times-2.40=-4.80$，所以 $L=(-4.80-1.00)/2=-2.90$。上限为 1.50 时，A 的贡献变为 $-2.40\times0=0$，所以 $L=(0-1.00)/2=-0.50$。分母仍是 2，不会因 A 被过滤而变成 1。实现第 3 步只裁 $r$；这里的可选 cap 作用于 $w$，不是乘积 $w\times r$。
 
 若原始 mask 全为空，分子为 0，实现中的分母回退为 1，结果为 0。这个边界例没有画出。
 

@@ -2001,6 +2001,8 @@ function makeOffPolicyToken(behaviorProb: number, proximalProb: number, currentP
 export const OFF_POLICY_FIRST = makeOffPolicyToken(0.25, 0.50, 0.75, 2);
 export const OFF_POLICY_SECOND = makeOffPolicyToken(0.40, 0.40, 0.40, 1);
 export const OFF_POLICY_NEGATIVE = makeOffPolicyToken(0.25, 0.50, 0.75, -2);
+export const OFF_POLICY_COMBINED_RATIO = OFF_POLICY_FIRST.currentProb / OFF_POLICY_FIRST.behaviorProb;
+export const OFF_POLICY_FIRST_WEIGHTED_LOSS = OFF_POLICY_FIRST.policyLoss * OFF_POLICY_FIRST.behaviorWeight;
 
 // Two constructed answers to x's prompt motivate the advantage sign before the ±2 hand example.
 export const OFF_POLICY_REWARDS = [1, 0];
@@ -2056,6 +2058,9 @@ if (Math.abs(OFF_POLICY_SEQUENCE_RATIO * OFF_POLICY_SEQUENCE_RATIO - 1.5) > 1e-9
 }
 if (OFF_POLICY_REWARD_EXPECTATION !== 0.5 || OFF_POLICY_ADVANTAGES[0] !== 0.5 || OFF_POLICY_ADVANTAGES[1] !== -0.5) {
   throw new Error('Off-policy reward-to-advantage arithmetic drifted');
+}
+if (OFF_POLICY_COMBINED_RATIO !== 3 || OFF_POLICY_FIRST_WEIGHTED_LOSS !== -4.8) {
+  throw new Error('Off-policy combined-ratio or weighted-loss arithmetic drifted');
 }
 
 // Chapter 38: constructed clients around fixed per-request durations, not a server benchmark.

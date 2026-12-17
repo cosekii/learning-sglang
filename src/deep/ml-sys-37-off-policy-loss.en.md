@@ -37,35 +37,38 @@ Sources: `areal/engine/ppo/actor.py:75-100`; `areal/utils/functional/functional.
 
 ## Step 2 · Two ratios answer two questions
 
-**One sentence.** The behavior correction compares v1 with the weights that produced the sample; the current-policy ratio compares v2 with v1.
+**One sentence.** The behavior correction moves a v0 sample onto the v1 reference, the current-policy ratio measures v2 from v1, and their product is 3.00.
 
 ### On the stage
 
-- The orange panel computes the behavior weight $w$. It compares the previous trainer's probability with the rollout probability for the same `x`.
-- The blue panel computes the current-policy ratio $r$. It compares the training forward probability with the previous trainer's probability.
-- Both panels use division of probabilities. In the implementation, subtraction of log probabilities followed by `exp` gives the same ratios.
-- The final chips keep $w=2.00$ and $r=1.50$ separate. The note names the default `importance_sampling_level="token"`, so each token has its own $r$.
+- The orange panel computes $w=p_{prox}/p_{behave}$. It corrects the distribution difference between the v0 weights that produced the sample and the v1 reference weights.
+- The blue panel computes $r=p_\theta/p_{prox}$. It measures how far the current v2 policy has moved from that v1 reference for the same `x`.
+- The final identity panel joins the ratios: $w\times r=(0.50/0.25)\times(0.75/0.50)=3.00$. The proximal probabilities cancel, leaving $p_\theta/p_{behave}$.
+- The next step clips only $r$. Step 4 handles $w$ with a separate optional cap. Clipping the product $w\times r$ directly would be a different algorithm, not the pinned implementation.
+
+**Source background · not drawn.** Default `importance_sampling_level="token"` keeps one $r$ per token. In the implementation, subtraction of log probabilities followed by `exp` gives both ratios.
 
 ### Formula and symbols
 
 $$w=\exp(\log p_{prox}-\log p_{behave})=\frac{p_{prox}}{p_{behave}}$$
 $$r=\exp(\log p_\theta-\log p_{prox})=\frac{p_\theta}{p_{prox}}$$
+$$w\,r=\frac{p_{prox}}{p_{behave}}\frac{p_\theta}{p_{prox}}=\frac{p_\theta}{p_{behave}}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $w$ | Behavior importance weight applied later to policy loss | `behav_imp_weight` |
-| $r$ | Current-policy importance ratio, computed per token by default | `importance_weight` |
+| $w$ | Correction from the v0 sample distribution to the v1 reference | `behav_imp_weight` |
+| $r$ | Current-policy distance from v1, computed per token by default | `importance_weight` |
 | $p_{behave}$ | Rollout probability, 0.25 | Step 1's v0 card |
 | $p_{prox}$ | Previous-trainer probability, 0.50 | Step 1's v1 card |
 | $p_\theta$ | Current-training probability, 0.75 | Step 1's v2 card |
 
 ### The numbers on the stage
 
-The behavior correction is $w=0.50\div0.25=2.00$. The current-policy ratio is $r=0.75\div0.50=1.50$. If current and proximal probabilities were equal, $r=1$ would mean no change. Neither result includes an advantage or a loss yet.
+The behavior correction is $w=0.50\div0.25=2.00$. The current-policy ratio is $r=0.75\div0.50=1.50$. Their product is $2.00\times1.50=3.00$, which also equals $0.75\div0.25$. If current and proximal probabilities were equal, $r=1$ would mean no change. Neither ratio alone is a loss.
 
 ### Next
 
-The next step derives advantages from two rewards for the same prompt, then clamps $r=1.50$ to $[0.80,1.20]$. Ch. 6 Step 5 supplies same-prompt centering; Ch. 19 Step 1 supplies the advantage definition.
+The next step derives advantages from two rewards for the same prompt, then clamps only $r=1.50$ to $[0.80,1.20]$. Ch. 6 Step 5 supplies same-prompt centering; Ch. 19 Step 1 supplies the advantage definition.
 
 Sources: `areal/utils/functional/functional.py:175-220`; `areal/api/cli_args.py:642-647`. Both are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`.
 
@@ -118,9 +121,11 @@ Sources: `areal/utils/functional/functional.py:192-208`; `areal/api/cli_args.py:
 ### On the stage
 
 - Token A reuses Step 3's selected policy loss $-2.40$ and Step 2's behavior weight $w_A=2.00$. Token B has policy loss $-1.00$ and behavior weight $w_B=1.00$.
-- The default panel has `behav_imp_weight_cap=None`. A contributes $-2.40\times2.00=-4.80$ and B contributes $-1.00$, giving mean $-2.90$.
+- The default panel has `behav_imp_weight_cap=None`. The complete A loss is $\ell_A=2.00\times\max(-3.00,-2.40)=-4.80$. B contributes $-1.00$, giving mean $-2.90$.
 - The optional panel sets the cap to 1.50. A exceeds it, so A's behavior weight becomes zero. B remains at one.
 - Both final cards show `valid = 2`. The cap changes `behav_mask`, not the original `loss_mask` used for the denominator.
+
+**Derived · not drawn.** Step 2's identity also checks A's inputs: $w_Ar_A=2.00\times1.50=3.00$.
 
 ### Formula and symbols
 
@@ -137,7 +142,7 @@ $$L=\frac{\sum_i m_i\,\ell_i\,w_i\,k_i}{\max(\sum_i m_i,1)}$$
 
 ### The numbers on the stage
 
-With no cap, $L=(-4.80-1.00)/2=-2.90$. With cap 1.50, A's contribution becomes $-2.40\times0=0$, so $L=(0-1.00)/2=-0.50$. The denominator remains 2; it does not become 1 after A is filtered.
+With no cap, $\ell_A=2.00\times\max(-3.00,-2.40)=2.00\times-2.40=-4.80$, so $L=(-4.80-1.00)/2=-2.90$. With cap 1.50, A's contribution becomes $-2.40\times0=0$, so $L=(0-1.00)/2=-0.50$. The denominator remains 2; it does not become 1 after A is filtered. The implementation clipped only $r$ in Step 3; this optional cap acts on $w$, not on the product $w\times r$.
 
 An empty original mask makes the numerator zero and the implementation's denominator fallback 1, so the result is 0. This edge case is not drawn.
 

@@ -1,5 +1,22 @@
 # 第 37 章评分卡
 
+## 2026-12-16 ML-219 Steps 2／4：w×r 恒等式与完整默认 loss（待协调固定复审）
+
+- **范围**：只返工 Steps 2／4 与 Step 1→2→3→4 接缝，不处理 ML-220～226。章保持 `ready:false`。
+- **恒等式与分工**：`w×r=(0.50/0.25)×(0.75/0.50)=3.00`。`w` 校正 v0 样本到 v1 参照，`r` 衡量 v2 相对 v1 的变化。实现只裁 `r`，`w` 由独立可选 cap 处理；直接裁 `w×r` 是另一种算法。
+- **完整默认 loss**：Step 4 台上写出 `ℓ=2.00×max(−3.00,−2.40)=−4.80`，并保留 B、默认 mean −2.90、可选 cap 的 −0.50 和原 valid 分母 2。`OFF_POLICY_COMBINED_RATIO=3` 与 `OFF_POLICY_FIRST_WEIGHTED_LOSS=−4.80` 都有漂移断言。
+- **手机与接缝**：Steps 2／4 使用紧凑手机图，保留恒等式、两组比率含义、完整 loss、cap 对照和分母。审计从 Step 1 的三份概率走到 Step 2 的 w／r 和恒等式，再到 Step 3 的裁剪与 reward 链；Step 3→4 由 previous 入口覆盖，reviewer 另做连续 1→4 探针。
+- **独立 reviewer**：初审 **NO-GO**，指出 Step 2 把未画出的配置名和 log/exp 实现细节写进 `On the stage`，Step 4 把图外恒等式写进 `On the stage`。分别移到 `Source background · not drawn` 和 `Derived · not drawn` 后，同一 reviewer 终审 **GO**：两步均易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+- **定向审计**：`.bot/out/ml37-ratio-loss-audit/report.json` 为 **48 stage entries／112 stage states、8 chain entries／24 states、16 deep states、`failures=[]`**，覆盖英中、1440／360／390／430、direct／previous／reduced 和双语抽屉。最低可见字 **10.760 CSS px**；360／390／430 手机 controls 最大底边 **776.734／792.406／880.406**，均小于各自视口高度。
+- **硬门**：build **138 页**；transcript 连跑同 SHA-256 `dd068bc10178936ed513b86ee335afdb3e188c35b2e8335edd75517e1109bdca`、6 steps、0 flags；Steps 2／4 readability 均 **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=16000` zh-check **all clear**；本章英文 mobile 和 Steps 2／4 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行。
+- **证据边界**：代表图 `.bot/out/ml37-ratio-loss-audit/s2-en-1440-p2.png` 与 `.bot/out/ml37-ratio-loss-audit/s4-zh-390-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。ML-219 保持开放，下一合格 P1 为 **ML-220**。新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 2 | 12 | 2.00 把旧样本校正到 v1，1.50 表示 v2 相对 v1 的变化；乘积是 3.00。只裁 1.50，2.00 由自己的上限处理。 | 24 | 0 | 0 |
+| 4 | 12 | 不设上限时 A、B 平均是 −2.90；上限 1.50 把 A 算成 0，但仍除以 2，所以是 −0.50。 | 24 | 0 | 0 |
+
 ## 2026-12-16 ML-218 Step 3：reward 到 advantage 的数值链（待协调固定复审）
 
 - **范围**：只返工 Step 3 与 Step 1→2→3 接缝，不处理 ML-219～226。章保持 `ready:false`。

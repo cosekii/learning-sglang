@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_CURRENT, OFF_POLICY_LOG_RATIO, OFF_POLICY_NEGATIVE, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
+  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_COMBINED_RATIO, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_FIRST_WEIGHTED_LOSS, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_BEHAVIOR, OFF_POLICY_LOG_BEHAVIOR_WEIGHT, OFF_POLICY_LOG_CURRENT, OFF_POLICY_LOG_RATIO, OFF_POLICY_NEGATIVE, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -84,18 +84,18 @@
   ]);
 
   const defaultCap = card('default-cap', L('DEFAULT · cap = None', '默认 · cap = None'), 'blue', [
-    L(`A: loss ${first.policyLoss.toFixed(2)} × w ${first.behaviorWeight.toFixed(2)}`, `A：loss ${first.policyLoss.toFixed(2)} × w ${first.behaviorWeight.toFixed(2)}`),
-    L(`A final = ${(first.policyLoss * first.behaviorWeight).toFixed(2)}`, `A 最终 = ${(first.policyLoss * first.behaviorWeight).toFixed(2)}`),
+    L(`A: ℓ = ${first.behaviorWeight.toFixed(2)} × max(${signed(first.unclippedLoss)}, ${signed(first.clippedLoss)})`, `A：ℓ = ${first.behaviorWeight.toFixed(2)} × max(${signed(first.unclippedLoss)}, ${signed(first.clippedLoss)})`),
+    L(`A final = ${first.behaviorWeight.toFixed(2)} × ${signed(first.policyLoss)} = ${signed(OFF_POLICY_FIRST_WEIGHTED_LOSS)}`, `A 最终 = ${first.behaviorWeight.toFixed(2)} × ${signed(first.policyLoss)} = ${signed(OFF_POLICY_FIRST_WEIGHTED_LOSS)}`),
     L(`B: loss ${OFF_POLICY_SECOND.policyLoss.toFixed(2)} × w ${OFF_POLICY_SECOND.behaviorWeight.toFixed(2)}`, `B：loss ${OFF_POLICY_SECOND.policyLoss.toFixed(2)} × w ${OFF_POLICY_SECOND.behaviorWeight.toFixed(2)}`),
     L(`B final = ${OFF_POLICY_SECOND.policyLoss.toFixed(2)}`, `B 最终 = ${OFF_POLICY_SECOND.policyLoss.toFixed(2)}`),
-    L(`mean = (−4.80 − 1.00) ÷ 2 = ${OFF_POLICY_DEFAULT_MEAN.toFixed(2)}`, `mean = (−4.80 − 1.00) ÷ 2 = ${OFF_POLICY_DEFAULT_MEAN.toFixed(2)}`),
+    L(`mean = (−4.80 − 1.00) ÷ 2 = ${signed(OFF_POLICY_DEFAULT_MEAN)}`, `mean = (−4.80 − 1.00) ÷ 2 = ${signed(OFF_POLICY_DEFAULT_MEAN)}`),
   ]);
   const optionalCap = card('optional-cap', L(`OPTIONAL · cap = ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)}`, `可选 · cap = ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)}`), 'red', [
     L(`A: w ${first.behaviorWeight.toFixed(2)} > ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)} → masked`, `A：w ${first.behaviorWeight.toFixed(2)} > ${OFF_POLICY_BEHAVIOR_CAP.toFixed(2)} → 被屏蔽`),
     L('A final = −2.40 × 0 = 0.00', 'A 最终 = −2.40 × 0 = 0.00'),
     L('B: w 1.00 ≤ 1.50 → kept', 'B：w 1.00 ≤ 1.50 → 保留'),
     L('B final = −1.00 × 1 = −1.00', 'B 最终 = −1.00 × 1 = −1.00'),
-    L(`mean = (0.00 − 1.00) ÷ 2 = ${OFF_POLICY_CAPPED_MEAN.toFixed(2)}`, `mean = (0.00 − 1.00) ÷ 2 = ${OFF_POLICY_CAPPED_MEAN.toFixed(2)}`),
+    L(`mean = (0.00 − 1.00) ÷ 2 = ${signed(OFF_POLICY_CAPPED_MEAN)}`, `mean = (0.00 − 1.00) ÷ 2 = ${signed(OFF_POLICY_CAPPED_MEAN)}`),
     L('denominator = original valid tokens = 2', '分母 = 原来的 valid token 数 = 2'),
   ]);
   const defaultCapDone = { ...defaultCap, chips: ['valid = 2'] };
@@ -153,17 +153,17 @@
       { action: L(`Broadcast v${nextVersion}; set actor and rollout clocks.`, `广播 v${nextVersion}，再设置 actor 和 rollout 时钟。`), cards: [], note: L(`v${nextVersion} starts the next cycle; it does not score x.`, `v${nextVersion} 不给 x 打分，它进入下一轮。`) },
     ],
   }, {
-    caption: 'Two ratios compare the same token under different weights. Neither ratio is a loss yet.',
-    captionZh: '两组比率比较同一 token 在不同权重下的分数。它们还不是 loss。',
+    caption: 'Two ratios compare the same token. Their product is 3.00, but only r is clipped.',
+    captionZh: '两组比率比较同一 token。乘积是 3.00，但实现只裁剪 r。',
     title: 'Two ratios answer two questions', titleZh: '两组比率回答两个问题',
     mobileTitle: 'w = 2.00 · r = 1.50', mobileTitleZh: 'w = 2.00 · r = 1.50',
     subtitle: L('importance ratio = one policy’s probability ÷ another’s', 'importance ratio = 一版权重的概率 ÷ 另一版的概率'),
     footnote: L('default token mode · both probabilities come from Step 1', '默认 token 模式 · 两个概率都来自第 1 步'),
-    kind: 'compare', desktopH: 480, phoneH: 590, cardH: 290, phoneCardH: 200,
+    kind: 'compare', desktopH: 500, phoneH: 224, cardH: 290, phoneCardH: 200,
     frames: [
       { action: L('First compare v1 with the v0 weights that produced x.', '先把 v1 与生成 x 的 v0 权重相比。'), cards: [behaviorRatio] },
       { action: L('Then compare v2 with the v1 reference.', '再把 v2 与 v1 参照权重相比。'), cards: [behaviorRatio, policyRatio] },
-      { action: L('Name the outputs w and r; keep them separate.', '把两个结果记为 w 和 r，不要混用。'), cards: [behaviorRatioDone, policyRatioDone], note: L('Default importance_sampling_level=token: every token gets its own r.', '默认 importance_sampling_level=token：每个 token 各自计算 r。') },
+      { action: L('Name the outputs w and r; keep them separate.', '把两个结果记为 w 和 r，不要混用。'), cards: [behaviorRatioDone, policyRatioDone] },
     ],
   }, {
     caption: 'Rewards become advantages. Clipping bounds the ratio; the advantage sign picks the larger loss.',
@@ -186,10 +186,10 @@
     caption: "Default keeps both. A 1.5 cap zeroes A's weight, but the denominator stays two.",
     captionZh: '默认保留两者。1.5 上限把 A 的权重清零，分母仍为 2。',
     title: 'A behavior cap filters the numerator', titleZh: 'behavior 上限只过滤分子',
-    mobileTitle: 'Cap A · denominator stays 2', mobileTitleZh: '屏蔽 A · 分母仍为 2',
+    mobileTitle: 'cap A · valid = 2', mobileTitleZh: '屏蔽 A · valid = 2',
     subtitle: L('same tokens A and B · original valid mask [1, 1]', '同一对 token A、B · 原 valid mask [1, 1]'),
     footnote: L('default cap=None against optional cap=1.50 · no dual clip', '默认 cap=None 对照可选 cap=1.50 · 不用 dual clip'),
-    kind: 'compare', desktopH: 500, phoneH: 680, cardH: 310, phoneCardH: 250,
+    kind: 'compare', desktopH: 500, phoneH: 240, cardH: 310, phoneCardH: 250,
     frames: [
       { action: L('Default cap=None applies both behavior weights.', '默认 cap=None，两份 behavior weight 都生效。'), cards: [defaultCap] },
       { action: L('Cap 1.5 masks A but keeps B.', '上限 1.5 屏蔽 A，但保留 B。'), cards: [defaultCap, optionalCap] },
@@ -280,7 +280,7 @@
       {#if !reduceMotion && cur.frames.length > 1}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={12} />{/if}
       <text x={phone ? 15 : 20} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 15 : 20} y="54" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
-      {#key phase}{#if !phone || (cur.kind !== 'timeline' && cur.kind !== 'clip')}<text x={phone ? 15 : 20} y="80" class="action" transition:fade={{ duration: 250 }}>{t(current.action.en, current.action.zh)}</text>{/if}{/key}
+      {#key phase}{#if !phone || (cur.kind !== 'timeline' && cur.kind !== 'clip' && step !== 1 && step !== 3)}<text x={phone ? 15 : 20} y="80" class="action" transition:fade={{ duration: 250 }}>{t(current.action.en, current.action.zh)}</text>{/if}{/key}
       {#if cur.kind === 'timeline'}
         <text x={phone ? 15 : 20} y={phone ? 72 : 100} class="tiny"><tspan data-legend-state="current" fill="var(--accent)">■</tspan> {t('current', '当前')}{#if phase > 0}<tspan data-legend-state="done" fill="var(--gen)"> ■</tspan> {t('done', '已完成')}{/if}{#if phase < 4}<tspan data-legend-state="waiting" fill="var(--muted)"> ■</tspan> {t('waiting', '等待')}{/if}</text>
         {#each timeline as item, i}
@@ -371,6 +371,14 @@
           {/if}
         {/if}
       {/if}
+      {#if !phone && step === 1 && phase >= 2}
+        <g data-wr-identity data-state="shown">
+          <rect x="20" y="402" width="680" height="68" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="32" y="420" class="mono">w × r = (0.50 ÷ 0.25) × (0.75 ÷ 0.50) = {OFF_POLICY_COMBINED_RATIO.toFixed(2)}</text>
+          <text x="32" y="438" class="small">{t('w corrects the v0 sample onto the v1 reference · r measures v2’s move from v1', 'w 把 v0 样本校正到 v1 参照 · r 衡量 v2 相对 v1 的变化')}</text>
+          <text x="32" y="456" class="small">{t('clip only r · cap w separately · clipping w × r would be another algorithm', '实现只裁 r，w 由独立 cap 处理 · 直接裁 w × r 是另一种算法')}</text>
+        </g>
+      {/if}
       {#if phone && cur.kind === 'clip'}
         {#if phase >= 5}
           <g data-card="positive-loss">
@@ -383,6 +391,44 @@
           <g data-card="negative-loss">
             <text x="23" y="208" class="small">A=−2: max({signed(OFF_POLICY_NEGATIVE.unclippedLoss)}, {signed(OFF_POLICY_NEGATIVE.clippedLoss)}) = {signed(OFF_POLICY_NEGATIVE.policyLoss)} · {t('raw', '原始值')}</text>
             <text x="23" y="222" class="small">{t('minimize loss → lower p_theta', '最小化 loss → 降低 p_theta')}</text>
+          </g>
+        {/if}
+      {:else if phone && step === 1}
+        <g data-card="behavior-ratio" data-state="shown">
+          <rect x="15" y="64" width="270" height="68" rx="8" fill="var(--panel)" stroke="var(--line)" />
+          <text x="23" y="78" class="mono">w = 0.50 ÷ 0.25 = 2.00 · v1 ÷ v0</text>
+          <text x="23" y="92" class="small">{t('w corrects the v0 sample to v1', 'w 把 v0 样本校正到 v1')}</text>
+        </g>
+        {#if phase >= 1}
+          <g data-card="policy-ratio" data-state="shown">
+            <text x="23" y="106" class="mono">r = 0.75 ÷ 0.50 = 1.50 · v2 ÷ v1</text>
+            <text x="23" y="120" class="small">{t('r measures v2’s move from v1', 'r 衡量 v2 相对 v1 的变化')}</text>
+          </g>
+        {/if}
+        {#if phase >= 2}
+          <g data-wr-identity data-state="shown">
+            <rect x="15" y="138" width="270" height="60" rx="8" fill="var(--panel)" stroke="var(--line)" />
+            <text x="23" y="152" class="mono">w×r=(0.50/0.25)×(0.75/0.50)={OFF_POLICY_COMBINED_RATIO.toFixed(2)}</text>
+            <text x="23" y="166" class="small">{t('w: v0→v1 correction · r: v2 change vs v1', 'w：v0→v1 校正 · r：v2 相对 v1 变化')}</text>
+            <text x="23" y="180" class="small">{t('clip only r · cap w separately', '只裁 r · w 由独立 cap 处理')}</text>
+            <text x="23" y="194" class="small">{t('clipping w×r = another algorithm', '直接裁 w×r = 另一种算法')}</text>
+          </g>
+        {/if}
+      {:else if phone && step === 3}
+        <g data-card="default-cap" data-state="shown">
+          <rect x="15" y="64" width="270" height="64" rx="8" fill="var(--panel)" stroke="var(--line)" />
+          <text x="23" y="78" class="small">DEFAULT · cap = None</text>
+          <text x="23" y="92" class="mono">A: ℓ=2.00×max(−3.00,−2.40)={signed(OFF_POLICY_FIRST_WEIGHTED_LOSS)}</text>
+          <text x="23" y="106" class="mono">B: −1.00 × 1.00 = −1.00</text>
+          <text x="23" y="120" class="small">mean = (−4.80−1.00)÷2 = −2.90 · valid = 2</text>
+        </g>
+        {#if phase >= 1}
+          <g data-card="optional-cap" data-state={phase >= 2 ? 'done' : 'shown'}>
+            <rect x="15" y="136" width="270" height="64" rx="8" fill="var(--panel)" stroke="var(--line)" />
+            <text x="23" y="150" class="small">OPTIONAL · cap = 1.50</text>
+            <text x="23" y="164" class="small">A: w 2.00 &gt; 1.50 → masked → 0.00</text>
+            <text x="23" y="178" class="small">B: w 1.00 ≤ 1.50 → kept → −1.00</text>
+            <text x="23" y="192" class="small">mean = (0−1)÷2 = −0.50 · valid = 2</text>
           </g>
         {/if}
       {:else}
