@@ -183,6 +183,12 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
         if (state.phase === FINAL_PHASE) {
+          if (STEP === 5) {
+            const depthStates = state.objects.filter(([name]) => name.startsWith('depth-kv-')).map(([, value]) => value);
+            const current = depthStates.filter((value) => value === 'B-current');
+            const written = depthStates.filter((value) => value === 'B-written');
+            if (current.length || written.length !== 12) fail(scope, `final depth highlight states ${JSON.stringify({ current, written: written.length })}`);
+          }
           const required = STEP === 7 ? ['B1', 'A2', 'B.raw[1:]', 'close_row(4)', 'received 2→3'] : STEP === 6 ? ['w1', 'B.raw[1]', '1→0', 'frame_index'] : STEP === 5 ? (lang === 'zh' ? ['c11', '第 1 级', '9→4', 'code 7→0'] : ['c11', 'level 1', '9→4', 'code 7→0']) : STEP === 4 ? ['B0', 'A1', 'valid'] : STEP === 3 ? ['B.raw[0]', 'frame_index', 'decode first', 'B0 ='] : STEP === 2 ? ['A0–A4', 'B.raw', 'first'] : [lang === 'zh' ? '五个窗口格' : 'five window slots', 'A.raw', '50', '51'];
           for (const text of required) {
             if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);

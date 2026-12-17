@@ -372,11 +372,11 @@
 
       <text x={phone ? 14 : 30} y={phone ? 70 : 104} class="tag strong">{t('depth K/V · orange=A · blue=B', '深度 K/V · 橙色=A · 蓝色=B')}</text>
       {#each depthLevels as i (i)}
-        <g data-reuse-object={`depth-kv-${i}`} data-state={depthIsB(i, phase) ? (i === currentDepthLevel(phase) ? 'B-current' : 'B-written') : 'A-stored'}>
+        <g data-reuse-object={`depth-kv-${i}`} data-state={depthIsB(i, phase) ? (phase < 25 && i === currentDepthLevel(phase) ? 'B-current' : 'B-written') : 'A-stored'}>
           <rect x={depthX(i)} y={phone ? 76 : 112} width={depthW} height={phone ? 20 : 30} rx="3"
             fill={depthIsB(i, phase) ? 'var(--accent-soft)' : 'var(--gen-soft)'}
             stroke={phase >= 1 && i === currentDepthLevel(phase) ? 'var(--accent)' : depthIsB(i, phase) ? 'var(--accent)' : 'var(--gen)'}
-            stroke-width={phase >= 1 && i === currentDepthLevel(phase) ? 2.5 : 1} />
+            stroke-width={phase >= 1 && phase < 25 && i === currentDepthLevel(phase) ? 2.5 : 1} />
           <text x={depthX(i) + depthW / 2} y={phone ? 91 : 133} text-anchor="middle" class="tag strong">{i}</text>
         </g>
       {/each}
