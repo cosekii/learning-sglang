@@ -1,63 +1,4512 @@
 {
-  "entries": 96,
-  "states": 96,
-  "failures": [],
+  "base": "http://127.0.0.1:4377/learning-sglang",
+  "checks": 3747,
+  "states": 180,
+  "minFont": {
+    "size": 10.194,
+    "text": "stop closes the input, not the engine",
+    "step": 2,
+    "lang": "en",
+    "view": "phone",
+    "width": 360,
+    "phase": 0
+  },
+  "maxPhoneControlsBottom": 817.19,
+  "entryCount": 30,
+  "shotCount": 24,
+  "negativeAllCaught": true,
   "negativeControls": [
     {
-      "step": 0,
-      "label": "chosen",
-      "caught": true
+      "label": "step2 phase0 input closed contradiction",
+      "caught": true,
+      "issues": [
+        "phase 0 still shows stopped text: input closed · mic light off"
+      ]
     },
     {
-      "step": 0,
-      "label": "firstAudio",
-      "caught": true
+      "label": "step2 phase0 mic light off attr",
+      "caught": true,
+      "issues": [
+        "mic light off != on"
+      ]
     },
     {
-      "step": 1,
-      "label": "engine",
-      "caught": true
+      "label": "step4 phase7 wrong silent count",
+      "caught": true,
+      "issues": [
+        "a-silent field {\"key\":\"2\",\"text\":\"2\"} != 3"
+      ]
     },
     {
-      "step": 1,
-      "label": "370–450",
-      "caught": true
+      "label": "step4 phase7 wrong B device",
+      "caught": true,
+      "issues": [
+        "b-device {\"key\":\"default\",\"text\":\"default\"} != end"
+      ]
     },
     {
-      "step": 2,
-      "label": "hold",
-      "caught": true
+      "label": "step4 phase7 missing B box",
+      "caught": true,
+      "issues": [
+        "B boxes 3 != 4",
+        "B active [] != b-3"
+      ]
     },
     {
-      "step": 2,
-      "label": "zeros",
-      "caught": true
+      "label": "step4 phase7 loses A chain text",
+      "caught": true,
+      "issues": [
+        "final missing A chain text: 2 · default"
+      ]
     },
     {
-      "step": 2,
-      "label": "0.5 s",
-      "caught": true
-    },
-    {
-      "step": 3,
-      "label": "silent",
-      "caught": true
-    },
-    {
-      "step": 3,
-      "label": "tries",
-      "caught": true
-    },
-    {
-      "step": 3,
-      "label": "lost",
-      "caught": true
-    },
-    {
-      "step": 3,
-      "label": "noCallback",
-      "caught": true
+      "label": "step4 phase7 text overflow box",
+      "caught": true,
+      "issues": [
+        "box text overflow: {\"rect\":\"a-0\",\"t\":\"overflowing label\",\"textBox\":[50,170,200,12],\"rectBox\":[50,166,146,42]}"
+      ]
     }
   ],
-  "negativeAllCaught": true
+  "failureCount": 0,
+  "failures": [],
+  "phaseObservations": [
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "direct",
+      "phases": 4
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 4,
+      "entry": "direct",
+      "phases": 8
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "direct",
+      "phases": 4
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 4,
+      "entry": "direct",
+      "phases": 8
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "direct",
+      "phases": 8
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "direct",
+      "phases": 8
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "direct",
+      "phases": 8
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "direct",
+      "phases": 8
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "direct",
+      "phases": 8
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "direct",
+      "phases": 8
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "previous",
+      "phases": 4
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 4,
+      "entry": "previous",
+      "phases": 8
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "previous",
+      "phases": 4
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 4,
+      "entry": "previous",
+      "phases": 8
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "previous",
+      "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "previous",
+      "phases": 8
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "previous",
+      "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "previous",
+      "phases": 8
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "reduced",
+      "phases": 4
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 4,
+      "entry": "reduced",
+      "phases": 8
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "reduced",
+      "phases": 4
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 4,
+      "entry": "reduced",
+      "phases": 8
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "reduced",
+      "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "reduced",
+      "phases": 8
+    }
+  ],
+  "entries": [
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 4,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 4,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "previous",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 4,
+      "entry": "previous",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "previous",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 4,
+      "entry": "previous",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "previous",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "previous",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "previous",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "previous",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "reduced",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 4,
+      "entry": "reduced",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "reduced",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 4,
+      "entry": "reduced",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "reduced",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 4,
+      "entry": "reduced",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "engine": "new",
+            "micLight": "on",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "recording",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "1",
+            "lostStage": "-1",
+            "aInput": "usb",
+            "aOutcome": "rebuild1",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "2",
+            "lostStage": "-1",
+            "aInput": "default",
+            "aOutcome": "rebuild2",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "-1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "0",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "usb-gone",
+            "bTry": "next",
+            "bResult": "restart",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 5,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "1",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "next",
+            "bTry": "next",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 6,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "2",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "default",
+            "bTry": "default",
+            "bResult": "no-start",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:yes"
+            ]
+          },
+          "issues": []
+        },
+        {
+          "phase": 7,
+          "values": {
+            "engine": "ready",
+            "micLight": "off",
+            "silent": "3",
+            "lostStage": "3",
+            "aInput": "end",
+            "aOutcome": "end",
+            "bDevice": "end",
+            "bTry": "none",
+            "bResult": "deviceLost",
+            "boxes": [
+              "a-0:no",
+              "a-1:no",
+              "a-2:no",
+              "a-3:no",
+              "b-0:no",
+              "b-1:no",
+              "b-2:no",
+              "b-3:yes"
+            ]
+          },
+          "issues": []
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "name": "desktop-en-1440-direct-s2-p0.png",
+      "step": 2,
+      "phase": 0,
+      "phaseAfter": 0,
+      "stepAfter": 1,
+      "bytes": 190496
+    },
+    {
+      "name": "desktop-en-1440-direct-s2-p3.png",
+      "step": 2,
+      "phase": 3,
+      "phaseAfter": 3,
+      "stepAfter": 1,
+      "bytes": 194706
+    },
+    {
+      "name": "desktop-en-1440-direct-s4-p0.png",
+      "step": 4,
+      "phase": 0,
+      "phaseAfter": 0,
+      "stepAfter": 3,
+      "bytes": 186032
+    },
+    {
+      "name": "desktop-en-1440-direct-s4-p3.png",
+      "step": 4,
+      "phase": 3,
+      "phaseAfter": 3,
+      "stepAfter": 3,
+      "bytes": 191770
+    },
+    {
+      "name": "desktop-en-1440-direct-s4-p4.png",
+      "step": 4,
+      "phase": 4,
+      "phaseAfter": 4,
+      "stepAfter": 3,
+      "bytes": 197395
+    },
+    {
+      "name": "desktop-en-1440-direct-s4-p7.png",
+      "step": 4,
+      "phase": 7,
+      "phaseAfter": 7,
+      "stepAfter": 3,
+      "bytes": 202386
+    },
+    {
+      "name": "desktop-zh-1440-direct-s2-p0.png",
+      "step": 2,
+      "phase": 0,
+      "phaseAfter": 0,
+      "stepAfter": 1,
+      "bytes": 192541
+    },
+    {
+      "name": "desktop-zh-1440-direct-s2-p3.png",
+      "step": 2,
+      "phase": 3,
+      "phaseAfter": 3,
+      "stepAfter": 1,
+      "bytes": 197675
+    },
+    {
+      "name": "desktop-zh-1440-direct-s4-p0.png",
+      "step": 4,
+      "phase": 0,
+      "phaseAfter": 0,
+      "stepAfter": 3,
+      "bytes": 196395
+    },
+    {
+      "name": "desktop-zh-1440-direct-s4-p3.png",
+      "step": 4,
+      "phase": 3,
+      "phaseAfter": 3,
+      "stepAfter": 3,
+      "bytes": 205219
+    },
+    {
+      "name": "desktop-zh-1440-direct-s4-p4.png",
+      "step": 4,
+      "phase": 4,
+      "phaseAfter": 4,
+      "stepAfter": 3,
+      "bytes": 213355
+    },
+    {
+      "name": "desktop-zh-1440-direct-s4-p7.png",
+      "step": 4,
+      "phase": 7,
+      "phaseAfter": 7,
+      "stepAfter": 3,
+      "bytes": 220734
+    },
+    {
+      "name": "phone-zh-390-direct-s2-p0.png",
+      "step": 2,
+      "phase": 0,
+      "phaseAfter": 0,
+      "stepAfter": 1,
+      "bytes": 79229
+    },
+    {
+      "name": "phone-zh-390-direct-s2-p3.png",
+      "step": 2,
+      "phase": 3,
+      "phaseAfter": 3,
+      "stepAfter": 1,
+      "bytes": 82527
+    },
+    {
+      "name": "phone-zh-390-direct-s4-p0.png",
+      "step": 4,
+      "phase": 0,
+      "phaseAfter": 0,
+      "stepAfter": 3,
+      "bytes": 90122
+    },
+    {
+      "name": "phone-zh-390-direct-s4-p3.png",
+      "step": 4,
+      "phase": 3,
+      "phaseAfter": 3,
+      "stepAfter": 3,
+      "bytes": 96167
+    },
+    {
+      "name": "phone-zh-390-direct-s4-p4.png",
+      "step": 4,
+      "phase": 4,
+      "phaseAfter": 4,
+      "stepAfter": 3,
+      "bytes": 100600
+    },
+    {
+      "name": "phone-zh-390-direct-s4-p7.png",
+      "step": 4,
+      "phase": 7,
+      "phaseAfter": 7,
+      "stepAfter": 3,
+      "bytes": 106181
+    },
+    {
+      "name": "phone-en-360-direct-s2-p0.png",
+      "step": 2,
+      "phase": 0,
+      "phaseAfter": 0,
+      "stepAfter": 1,
+      "bytes": 77179
+    },
+    {
+      "name": "phone-en-360-direct-s2-p3.png",
+      "step": 2,
+      "phase": 3,
+      "phaseAfter": 3,
+      "stepAfter": 1,
+      "bytes": 78936
+    },
+    {
+      "name": "phone-en-360-direct-s4-p0.png",
+      "step": 4,
+      "phase": 0,
+      "phaseAfter": 0,
+      "stepAfter": 3,
+      "bytes": 84418
+    },
+    {
+      "name": "phone-en-360-direct-s4-p3.png",
+      "step": 4,
+      "phase": 3,
+      "phaseAfter": 3,
+      "stepAfter": 3,
+      "bytes": 87739
+    },
+    {
+      "name": "phone-en-360-direct-s4-p4.png",
+      "step": 4,
+      "phase": 4,
+      "phaseAfter": 4,
+      "stepAfter": 3,
+      "bytes": 89653
+    },
+    {
+      "name": "phone-en-360-direct-s4-p7.png",
+      "step": 4,
+      "phase": 7,
+      "phaseAfter": 7,
+      "stepAfter": 3,
+      "bytes": 93941
+    }
+  ],
+  "summary": {
+    "base": "http://127.0.0.1:4377/learning-sglang",
+    "checks": 3747,
+    "states": 180,
+    "minFont": {
+      "size": 10.194,
+      "text": "stop closes the input, not the engine",
+      "step": 2,
+      "lang": "en",
+      "view": "phone",
+      "width": 360,
+      "phase": 0
+    },
+    "maxPhoneControlsBottom": 817.19,
+    "entryCount": 30,
+    "shotCount": 24,
+    "negativeAllCaught": true,
+    "negativeControls": [
+      {
+        "label": "step2 phase0 input closed contradiction",
+        "caught": true,
+        "issues": [
+          "phase 0 still shows stopped text: input closed · mic light off"
+        ]
+      },
+      {
+        "label": "step2 phase0 mic light off attr",
+        "caught": true,
+        "issues": [
+          "mic light off != on"
+        ]
+      },
+      {
+        "label": "step4 phase7 wrong silent count",
+        "caught": true,
+        "issues": [
+          "a-silent field {\"key\":\"2\",\"text\":\"2\"} != 3"
+        ]
+      },
+      {
+        "label": "step4 phase7 wrong B device",
+        "caught": true,
+        "issues": [
+          "b-device {\"key\":\"default\",\"text\":\"default\"} != end"
+        ]
+      },
+      {
+        "label": "step4 phase7 missing B box",
+        "caught": true,
+        "issues": [
+          "B boxes 3 != 4",
+          "B active [] != b-3"
+        ]
+      },
+      {
+        "label": "step4 phase7 loses A chain text",
+        "caught": true,
+        "issues": [
+          "final missing A chain text: 2 · default"
+        ]
+      },
+      {
+        "label": "step4 phase7 text overflow box",
+        "caught": true,
+        "issues": [
+          "box text overflow: {\"rect\":\"a-0\",\"t\":\"overflowing label\",\"textBox\":[50,170,200,12],\"rectBox\":[50,166,146,42]}"
+        ]
+      }
+    ],
+    "failureCount": 0,
+    "failures": []
+  }
 }

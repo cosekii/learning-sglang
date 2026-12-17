@@ -31,7 +31,8 @@ Once the input is chosen, what happens to the engine when a recording stops?
 
 ### On the stage
 
-- After a stop, the engine card says "engine stopped and prepared", the input is closed, and the microphone light is off.
+- While a recording runs, the engine card says "engine is recording", the input is open, and the microphone light is on.
+- After a stop, the card says "engine stopped and prepared", the input is closed, and the microphone light is off.
 - The next recording on the same input, bound the same way, starts the same engine: the stopped-engine bar is about 280 ms.
 - A new engine takes 370–450 ms; the bar appears beside it for comparison.
 - A configuration change drops the prepared engine, so the reuse is not a promise.
@@ -46,7 +47,7 @@ Once the input is chosen, what happens to the engine when a recording stops?
 
 ### In code
 
-A recording that stops or is cancelled leaves its engine stopped and prepared, not running (`helper-protocol.md` §capture.start). That closes the input and turns the microphone indicator off. The next `capture.start` on the same input, bound the same way, starts that engine: about 280 ms to the first buffer instead of 370–450 ms for a new one. A configuration change drops the engine, and one that fails to start is replaced by a new engine (`helper-protocol.md` §capture.start).
+While a recording runs, the input is open and the microphone indicator is on. A recording that stops or is cancelled leaves its engine stopped and prepared, not running (`helper-protocol.md` §capture.start). That closes the input and turns the microphone indicator off. The next `capture.start` on the same input, bound the same way, starts that engine: about 280 ms to the first buffer instead of 370–450 ms for a new one. A configuration change drops the engine, and one that fails to start is replaced by a new engine (`helper-protocol.md` §capture.start).
 
 ### Next
 
@@ -82,13 +83,14 @@ What if the input stops giving audio, or the device disappears?
 
 ## Step 4 · Silence and a lost device
 
-> **In one line:** A watchdog rebuilds a silent input after 1.2 s, the second silent engine moves to the default input, a third ends the job, and a lost device moves to the next one.
+> **In one line:** One recording's `silentEngines` count walks 0→1→2→3: rebuild, then the default input, then end. A separate recording whose USB device goes away tries the next listed device, then the default, and ends with `deviceLost` when none starts.
 
 ### On the stage
 
-- Three try cards: rebuild #1, rebuild #2 moves to the default input, the third silence ends the recording.
+- Run A is one recording on the USB microphone. Its record shows `silentEngines`, `input`, and `outcome`: `0 · USB · recording` → `1 · USB · rebuild #1` → `2 · default · rebuild #2` → `3 · — · end`.
+- After 1.2 s with no audio the watchdog steps `silentEngines` up by one. At 1 it rebuilds on USB; at 2 it uses the default input; at 3 it ends the job. Audio arriving resets the count to 0.
 - The ending depends on whether audio ever came: `device_unavailable` if none did, otherwise the recording so far with reason `noCallback`.
-- The lost-device row: the next connected device in the list, else the default input, else the recording ends with reason `deviceLost`.
+- Run B is a separate recording on the USB microphone (it had already delivered audio). When USB goes away its device record walks `USB gone → next in list (AirPods, did not start) → default (did not start) → end: deviceLost`.
 - Two rules: a recording on the default follows a new default; a recording on a chosen input stays there while it is connected.
 
 ### The numbers on the stage
@@ -96,12 +98,16 @@ What if the input stops giving audio, or the device disappears?
 | Value | Meaning |
 |---|---|
 | 1.2 s | no audio after which the watchdog rebuilds the engine |
-| 2 | the second silent engine is replaced with one on the default input |
-| 3 | the third silence ends the job |
+| 0→1→2→3 | `silentEngines` across three silent engines in Run A |
+| 1 | first silent engine: rebuilt on the inputs of the user's order, here USB |
+| 2 | second silent engine: replaced with one on the default input |
+| 3 | third silence: the job ends |
 
 ### In code
 
-A watchdog rebuilds an engine that gives no audio within 1.2 s (`helper-protocol.md` §capture.start). Each rebuild before the first buffer counts as a silent engine, and receiving audio resets the count. The second consecutive silent engine is replaced with one on the default input. A third silence ends the job: `device_unavailable` when no audio came at all, else the recording so far with reason `noCallback`. A device that goes away moves the recording to the next connected device in `devices`, else the default input, and none starting ends it with reason `deviceLost` (`capture.restarted` with reason `deviceLost`, then the pill says so). Recording from the default input follows a new default; a recording on an explicitly selected device stays there while it is available (`helper-protocol.md` §capture.start).
+A watchdog rebuilds an engine that gives no audio within 1.2 s (`helper-protocol.md` §capture.start). `NoAudioEscalation.silentEngine()` increments `silentEngines` and returns `.order` at 1, `.default` at 2, and `.end` above 2; `engineHeard()` resets it to 0 (`Voxt/helper/Sources/VoxtNewHelperKit/CaptureSource.swift:151-178`; `Voxt/helper/Tests/VoxtNewHelperKitTests/NoAudioEscalationTests.swift:10-28`). Each rebuild before the first buffer counts as a silent engine, and receiving audio resets the count. At `.end`, `restart` ends the job: `device_unavailable` when no audio came at all, else the recording so far with reason `noCallback` (`Voxt/helper/Sources/VoxtNewHelper/Capture.swift:586-591`; `helper-protocol.md` §capture.start).
+
+Run B is a separate recording whose engine had already delivered audio, so its lost-device restart is not counted as a silent engine. When the device in use goes away, `restartOrder(devices, current, gone: true)` drops the gone current device and lists the rest of `devices` in the user's order, then the default input (`CaptureSource.swift:94-99`). The restart loop tries each in turn; if none starts and the device was gone, the recording ends with reason `deviceLost` (`Capture.swift:597-622`), and `capture.restarted` names the `deviceLost` reason when a replacement does start (`helper-protocol.md` §capture.start). In the constructed example the next listed device is AirPods and both it and the default fail to start, so the chain ends `deviceLost`. An explicitly selected device that disappears counts the same way; a recording on the default input follows a new default, while one on a chosen input stays there while it is available.
 
 ### Next
 
