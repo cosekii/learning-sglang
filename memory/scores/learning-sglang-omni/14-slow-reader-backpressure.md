@@ -1,5 +1,13 @@
 # 第 14 章评分卡 · When the client reads too slowly
 
+## 2026-12-17 协调固定复审 `4cb7528ba9` · Omni-182 Step 4
+
+**Step 4 与 Step 3→4→5 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞，Omni-182 关闭。** 固定 clean detached `4cb7528ba98ce72a6d99b0ef0f5d065319d031fc`，不扩其他步、后续提交或全章。
+
+- 英中 `previous` 入口的 phase 0→1 真实过渡已分别采样，旧／新读出卡不再叠字；中文静态标签交叠也已消除。稳定帧、过渡帧与代表截图共同支持本次显示结论，不再以稳定帧代替过渡验证。
+- 固定 build **139 页**；目标 readability、英中 360／390／430 px mobile 与 `git diff --check` 通过。协调审计 **10 个 previous-entry 过渡样本、8 个稳定状态，`overlaps=[]`**；Steps 4／5 不显示 `loops／循环`，其余正常机制步及 reduced-motion 的徽标规则保持。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing 和真实连接／模型／GPU／辅助技术验证未运行。证据 `state/coord-1217-1520-review/fixed-review.md`、`k1-audit/`。
+
 ## Omni-58 作者返工（2026-12-16）
 
 本单元只改 Step 7 的协议归属、响应时点和手机布局，以及相邻接缝。`partial_audio=true` 和 `action=discard` 现在只出现在 HTTP SSE 卡；Speech WebSocket 单独演 `error → audio.done(error=true)`，不共享 SSE 字段。首段 HTTP 503、SSE error、raw 提前结束和 WebSocket 完成消息按 `request accepted → first audio ready → HTTP response starts` 排清。舞台、双语 deep 和 MDX 也说明 admission 拒绝与交付上限淘汰共用 `The request queue is full.`，不能只凭这句话分辨哪个队列。

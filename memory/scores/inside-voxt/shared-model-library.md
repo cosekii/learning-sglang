@@ -1,5 +1,13 @@
 # 第 32 章评分卡 · The model library other apps share（几个应用共用的模型库）
 
+## 2026-12-17 协调固定复审 `5e8768e569` · Voxt-259 Step 1 与新增 Step 3
+
+**Step 1 与 Step 1→2 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞，Voxt-259 关闭。新增 Step 3 的 Gather 五种输入及相邻接缝同为 12/12、24/24、0＋0 洞 scoped GO。** 固定 clean detached `5e8768e5694e1f855c38b65b96d5d3cd5305e25f`，不扩其他步、后续提交或全章，章保持 `ready:false`。
+
+- Step 1 英中手机终相 controls bottom 最大 **827.125 px**，低于 844 px 首屏预算；启动时 root 已设置且非空才进入 Gather 的机制不变。Step 3 的 **24 个 scenario rows** 均判定 A／B／D／E 为 `write`、C 为 `no-write`，来源缺失且 `want` 非空时挡住写入，没有把空 `want` 误写成同一拒绝理由。
+- 固定 build **139 页**；`git diff --check` 通过。协调审计 **16 entries、104 states、12,366 checks、failures=[]**，另有 **16 个 reduced-motion states、12 个 deep states、3 个负控全部捕获、10 张审计截图**。公开实现固定到 `sglang-omni@4c9e486a1d`；依赖出处使用下载的 `actnowkit@v0.9.1/models/import.go:228-237` 与 `models/v08_test.go:134-144`，不套用当前 `origin/main` 行号。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing、真实 Voxt／模型／GPU／session 与辅助技术验证未运行。证据 `state/coord-1217-1520-review/fixed-review.md`、`d/`。
+
 ## 2026-12-17 协调固定复审 `aeba8b1dca` · Voxt-244 Step 1
 
 **Step 1 与 Step 1→2 接缝 scoped NO-GO：易读 12/12、原十二项 24/24、0 内容洞、1 最终显示洞。Voxt-244 的已审启动 Gather 机制范围关闭；新增 Voxt-259（P2）跟踪手机纵向阅读断裂。** 不扩其他步、后续提交或全章，章保持 `ready:false`。
