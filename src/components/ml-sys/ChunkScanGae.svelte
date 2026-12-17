@@ -31,12 +31,12 @@
     foot: 'One shared weight matrix in this cost model; no dtype or byte count assigned.', footZh: '成本模型只算一个共享权重矩阵；不指定数据类型或字节数。',
     mobileFoot: 'One shared matrix; no dtype or byte count.', mobileFootZh: '一个共享矩阵；不指定类型或字节数。',
   }, {
-    caption: 'Two chunks compute their local advantages independently. Neither waits for the other chunk.',
-    captionZh: '两个小块各自算局部优势分。计算时谁都不等另一块。',
-    title: 'Two chunks scan in parallel', titleZh: '两个小块并行算局部结果',
-    mobileTitle: 'Two independent local scans', mobileTitleZh: '两个小块各算局部结果',
-    foot: 'Constructed C = 4. Local scans use no value from outside their own chunk.', footZh: '构造 C = 4。局部扫描不使用本块之外的值。',
-    mobileFoot: 'C = 4; local scans use only their own chunk.', mobileFootZh: 'C = 4；局部扫描只用本块的值。',
+    caption: 'Two chunks multiply their delta rows by one shared 4 × 4 matrix. Neither local scan waits for the other.',
+    captionZh: '两个小块共用一张 4×4 矩阵，各自算局部优势分。计算时谁都不等另一块。',
+    title: 'Two chunks share one small matrix', titleZh: '两个小块共用一张小矩阵',
+    mobileTitle: 'Two chunks, one shared matrix', mobileTitleZh: '两个小块，一张共享矩阵',
+    foot: 'Constructed C = 4. One shared W; no 8 × 8 matrix and no per-chunk copy.', footZh: '构造 C = 4。只有一个共享 W；不用 8×8 矩阵，也不逐块复制。',
+    mobileFoot: 'One shared W; no 8 × 8 or per-chunk copy.', mobileFootZh: '一个共享 W；无 8×8 或逐块副本。',
   }, {
     caption: 'The later chunk sends one advantage left. Weighted copies complete every earlier result.',
     captionZh: '后面的小块往左传一个优势分。按距离加权后，前面的结果就完整了。',
@@ -69,7 +69,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [4, 6, 6, 4, 7, 5];
+  const PHASE_COUNTS = [4, 6, 6, 5, 7, 5];
   const PHASE_MS = 1100, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -92,7 +92,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [540, 680, 700, 740, 780, 840][step] : [480, 480, 540, 550, 560, 620][step]);
+  const H = $derived(phone ? [540, 680, 700, 300, 780, 840][step] : [480, 480, 540, 550, 560, 620][step]);
   const barX = $derived(phone ? 35 : 100);
   const barW = $derived(phone ? 230 : 520);
   const serialW = $derived(phase >= 1 ? barW * N.GAE_BENCH_SERIAL_S / N.GAE_BENCH_SCALE_S : 0);
@@ -222,29 +222,70 @@
         {/if}
         <text x={W / 2} y={phone ? 640 : 510} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: can small chunks avoid the giant matrix?', '下一步：小块能避开巨型矩阵吗？')}</text>
       {:else if step === 3}
-        <text x={phone ? 18 : 36} y="57" class="label">C = 4 · L = {t('local advantage from only this chunk', '只用本块输入算出的局部优势分')}</text>
-        <text x={W / 2} y="88" text-anchor="middle" class="result">Lₜ = δₜ + 0.5 Lₜ₊₁ · {t(phone ? 'no outside carry' : 'right edge has no carry', phone ? '不用块外的值' : '块内右边界没有传入值')}</text>
-        {#each N.GAE_EXAMPLE_CHUNKS as chunk, c}
-          {@const px = phone ? 25 : 30 + c * 350}
-          {@const py = phone ? 105 + c * 260 : 120}
-          {@const pw = phone ? 250 : 320}
-          <rect x={px} y={py} width={pw} height={phone ? 240 : 280} rx="13" fill="var(--bg)" stroke="var(--line)" />
-          <text x={px + 18} y={py + 30} class="small strong">chunk {c} · t{c * 4}–t{c * 4 + 3}</text>
-          {#each chunk as delta, r}
-            {@const index = c * 4 + r}
-            {@const y = py + 60 + r * (phone ? 42 : 50)}
-            <text x={px + 18} y={y} class="small">t{index} · δ = {delta}</text>
-            <g opacity={phase >= c + 1 ? 1 : 0} class="reveal">
-              <rect data-local-index={index} x={px + pw - 130} y={y - 23} width="112" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x={px + pw - 74} y={y} text-anchor="middle" class="small strong">L = {N.GAE_EXAMPLE_LOCAL[c][r]}</text>
-            </g>
+        <text x={phone ? 18 : 36} y={phone ? 52 : 57} class="label">C = {N.GAE_EXAMPLE_CHUNK_SIZE} · {t('one shared W for two local scans', '两个局部扫描共用同一个 W')}</text>
+        <text x={phone ? 18 : 36} y={phone ? 74 : 80} class="small">{t('W is 4 × 4, not 8 × 8 · no second copy', 'W 是 4×4，不是 8×8，也没有第二份')}</text>
+        {#if !phone}
+          <rect data-colour-swatch="w" x="253" y="84" width="11" height="11" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="374" y="95" text-anchor="middle" class="small strong">{t('blue = one shared W [4,4]', '蓝 = 一个共享 W [4,4]')}</text>
+          <text x="374" y="116" text-anchor="middle" class="tiny">{t('rows: local output t · columns: local input k', '行：局部输出 t · 列：局部输入 k')}</text>
+          <text x="139" y="155" text-anchor="middle" class="small strong">{t('two chunk rows · δ [2,4]', '两个小块行 · δ [2,4]')}</text>
+          <rect data-colour-swatch="local" x="492" y="144" width="11" height="11" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="604" y="155" text-anchor="middle" class="small strong">{t('orange = local L [2,4]', '橙 = 局部 L [2,4]')}</text>
+          {#each N.GAE_EXAMPLE_MATRIX as row, r}
+            {#each row as weight, c}
+              <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+                <rect data-shared-w={`${r},${c}`} x={290 + c * 42} y={130 + r * 42} width="39" height="39" rx="4" fill={weight ? 'var(--accent-soft)' : 'var(--bg)'} stroke={weight ? 'var(--accent)' : 'var(--line)'} />
+                <text x={309.5 + c * 42} y={155 + r * 42} text-anchor="middle" class="tiny">{weight}</text>
+              </g>
+            {/each}
           {/each}
-        {/each}
-        <g opacity={phase >= 3 ? 1 : 0} class="reveal" data-local-scans="2">
-          <text x={W / 2} y={phone ? 640 : 435} text-anchor="middle" class="result">8 {t('tokens = 2 independent local scans', '个 token = 2 次独立局部扫描')}</text>
-          <text x={W / 2} y={phone ? 668 : 463} text-anchor="middle" class="small">{t('no dependency arrow between the chunks', '两块之间没有依赖箭头')}</text>
-        </g>
-        <text x={W / 2} y={phone ? 710 : 515} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Next: what must cross the chunk boundary?', '下一步：块边界必须传什么？')}</text>
+          {#each N.GAE_EXAMPLE_CHUNKS as chunk, c}
+            <text x="45" y={211 + c * 42} text-anchor="end" class="tiny">c{c}</text>
+            {#each chunk as delta, k}
+              <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+                <rect data-chunk-input={`${c},${k}`} x={55 + k * 42} y={185 + c * 42} width="39" height="39" rx="4" fill="var(--bg)" stroke="var(--line)" />
+                <text x={74.5 + k * 42} y={210 + c * 42} text-anchor="middle" class="tiny">{delta}</text>
+              </g>
+            {/each}
+            {#each N.GAE_EXAMPLE_MATRIX_LOCAL[c] as value, k}
+              <g opacity={phase >= 3 + c ? 1 : 0} class="reveal">
+                <rect data-chunk-output={`${c},${k}`} x={515 + k * 42} y={185 + c * 42} width="39" height="39" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+                <text x={534.5 + k * 42} y={210 + c * 42} text-anchor="middle" class="tiny">{value}</text>
+              </g>
+            {/each}
+          {/each}
+          <text x="247" y="235" text-anchor="middle" class="result">@</text>
+          <text x="486" y="235" text-anchor="middle" class="result">=</text>
+          <text x="374" y="325" text-anchor="middle" class="small" opacity={phase >= 1 ? 1 : 0}>Wᵀ</text>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <text x={W / 2} y="360" text-anchor="middle" class="equation">[1,2,3,4] @ Wᵀ → [3.25,4.5,5,4]</text>
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-local-scans="2">
+            <text x={W / 2} y="392" text-anchor="middle" class="equation">[5,6,7,8] @ Wᵀ → [10.75,11.5,11,8]</text>
+            <text x={W / 2} y="440" text-anchor="middle" class="result">1 W · 2 {t('independent local scans', '次独立局部扫描')}</text>
+            <text x={W / 2} y="468" text-anchor="middle" class="small">{t('both rows read the same weights; neither waits', '两行读同一组权重，谁都不等另一块')}</text>
+          </g>
+        {:else}
+          <rect data-colour-swatch="w" x="18" y="86" width="11" height="11" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="150" y="94" text-anchor="middle" class="small strong w-number">{t('blue = one shared W [4,4]', '蓝 = 一个共享 W [4,4]')}</text>
+          {#each N.GAE_EXAMPLE_MATRIX as row, r}
+            {#each row as weight, c}
+              <text data-shared-w={`${r},${c}`} x={85 + c * 43} y={112 + r * 18} text-anchor="middle" class="tiny w-number" opacity={phase >= 1 ? 1 : 0}>{weight}</text>
+            {/each}
+          {/each}
+          {#each N.GAE_EXAMPLE_CHUNKS as chunk, c}
+            {@const input = `[${chunk.join(',')}]`}
+            {@const output = `[${N.GAE_EXAMPLE_MATRIX_LOCAL[c].join(',')}]`}
+            <text x="150" y={196 + c * 24} text-anchor="middle" class="equation" opacity={phase >= 2 ? 1 : 0}>
+              {input} @ Wᵀ → {#if phase >= 3 + c}<tspan class="l-number">{output}</tspan>{:else}?{/if}
+            </text>
+          {/each}
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-local-scans="2">
+            <rect data-colour-swatch="local" x="18" y="230" width="11" height="11" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="240" text-anchor="middle" class="small strong">{t('orange = local L · 2 independent scans', '橙 = 局部 L · 2 次独立扫描')}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={phone ? 264 : 515} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('Next: what must cross the chunk boundary?', '下一步：块边界必须传什么？')}</text>
       {:else if step === 4}
         <text x={phone ? 18 : 36} y="52" class="label">A = L + weight × carry · weight = 0.5ᵈ</text>
         <text x={phone ? 18 : 36} y="76" class="small">d = {t('token distance to the next chunk', '到下一块的 token 距离')}</text>
@@ -313,7 +354,7 @@
           <text data-next-chapter-question="variable-length-gae" x={W / 2} y={phone ? 765 : 575} text-anchor="middle" class="small strong">{t(phone ? 'Next: how can uneven answers share GAE?' : 'Next: how can uneven answers share one GAE batch?', phone ? '下一章：不等长回答怎样合批 GAE？' : '下一章：不等长回答怎样共用一次 GAE 合批？')}</text>
         </g>
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" class:footnote-large={step === 3}>{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
@@ -323,9 +364,13 @@
 <style>
   .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
   .label, .small { font-size: 13px; fill: var(--fg); }
-  .tiny { font-size: 11px; fill: var(--fg); }
+  .tiny { font-size: 12px; fill: var(--fg); }
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 14px; font-weight: 650; fill: var(--fg); }
+  .equation { font-family: var(--mono); font-size: 12px; fill: var(--fg); }
+  .w-number { fill: var(--accent); }
+  .l-number { fill: var(--gen); }
+  .footnote-large { font-size: 12px; }
   .bar { transition: width 800ms; }
   .reveal { transition: opacity 400ms; }
   @media (max-width: 600px) {
@@ -333,6 +378,7 @@
     .label, .small { font-size: 12px; }
     .tiny { font-size: 11px; }
     .result { font-size: 12px; }
+    .equation { font-size: 10.5px; }
   }
   @media (prefers-reduced-motion: reduce) { .bar, .reveal { transition: none; } }
 </style>

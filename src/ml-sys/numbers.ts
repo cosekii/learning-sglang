@@ -760,6 +760,11 @@ export const GAE_EXAMPLE_CHUNKS = Array.from(
   { length: GAE_EXAMPLE_DELTAS.length / GAE_EXAMPLE_CHUNK_SIZE },
   (_, c) => GAE_EXAMPLE_DELTAS.slice(c * GAE_EXAMPLE_CHUNK_SIZE, (c + 1) * GAE_EXAMPLE_CHUNK_SIZE));
 export const GAE_EXAMPLE_LOCAL = GAE_EXAMPLE_CHUNKS.map((chunk) => serialGae(chunk, GAE_EXAMPLE_DECAY));
+export const GAE_EXAMPLE_MATRIX_LOCAL = GAE_EXAMPLE_CHUNKS.map((chunk) =>
+  GAE_EXAMPLE_MATRIX.map((row) => row.reduce((sum, weight, k) => sum + chunk[k] * weight, 0)));
+export const GAE_EXAMPLE_MATRIX_MATCH = GAE_EXAMPLE_MATRIX_LOCAL.every((row, c) =>
+  row.every((value, i) => Math.abs(value - GAE_EXAMPLE_LOCAL[c][i]) < 1e-12));
+if (!GAE_EXAMPLE_MATRIX_MATCH) throw new Error('Shared chunk matrix must match every local GAE scan');
 const joinGaeChunks = (deltas: number[], local: number[][], w: number, chunkSize: number) => {
   const full = Array(deltas.length).fill(0);
   for (let c = local.length - 1; c >= 0; c--) {

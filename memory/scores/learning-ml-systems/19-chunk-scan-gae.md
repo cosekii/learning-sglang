@@ -1,5 +1,20 @@
 # 第 19 章评分卡
 
+## 2026-12-17 ML-238 Step 4：两个小块共享一张 4×4 矩阵（待协调固定复审）
+
+- **范围**：只修 Step 4 与 Step 3→4→5 接缝，不改其他步、其他章或其他书。类型为「修旧」。
+- **共享矩阵**：桌面用两行 delta、一个 16 格上三角 `W` 和两行局部结果展示 `[1,2,3,4] @ Wᵀ → [3.25,4.5,5,4]` 与 `[5,6,7,8] @ Wᵀ → [10.75,11.5,11,8]`。手机保留同一个 `W` 和两条完整算式。两种视口都写明它不是 8×8 全序列矩阵，也不是逐块副本。`GAE_EXAMPLE_MATRIX_LOCAL` 独立验算两输出。
+- **动画与接缝**：相位依次出现 `W`、两行输入、chunk 0 输出和 chunk 1 输出；reduced-motion 末相保留全部输入、共享矩阵和结果。Step 5 继续以 `L=[3.25,4.5,5,4]` 和 `carry=A4=10.75` 补全前一块，没有改传递机制。
+- **独立 reviewer**：初审 **NO-GO**，发现英文 430 px controls 越出首屏及手机缺少颜色图例。压缩手机构图、补齐英中手机审计和两种色块后，同一 reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**，must-fix 0。英文 430 px 的 controls 底边为 **829.703125 < 844**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml238-audit/step4.json` 为 **16 entries／72 stage states、8 deep states、`failures=[]`**，覆盖英中桌面、英中 360／390／430 px、direct／previous／reduced 和双语抽屉。逐相核对 16 个共享权重格、输入和输出的出现顺序及数值，并检查颜色变量、文字重叠、SVG 出界、字号、controls 和抽屉溢出。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `8e6a4253c0c882ad90fe9809a75b9f62828430735653099ec2c5ed14497b6385`、6 steps、0 flags；Step 4 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；Step 4 英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。真实儿童冷读、GAE 正确性测试、benchmark、真实训练／GPU、辅助技术和全站回归未运行。
+- **证据边界**：代表图 `.bot/out/ml238-audit/step4-zh-390-direct-final.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。ML-238 保持开放，新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4 | 12 | 两组四个数共用一张叫 W 的 4×4 小表，各自算出结果，不用等另一组，也不用造 8×8 大表或第二张 W。 | 24 | 0 | 0 |
+
 ## 2026-12-17 ML-226 Step 2：右到左递推的文字与动画同序（待协调固定复审）
 
 - **范围**：只修 Step 2 与 Step 1→2→3 接缝，不改其他步、其他章或其他书。类型为「修旧」。

@@ -118,35 +118,40 @@ The next step splits the sequence into two four-token chunks and computes both l
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:47-57,101-121`.
 
-## Step 4 · Two chunks scan in parallel
+## Step 4 · Two chunks share one small matrix
 
-**One sentence.** Each four-token chunk can finish its local scan from its own deltas, without waiting for a result from the other chunk.
+**One sentence.** Both four-token chunks multiply their own delta row by the same small weight matrix, so neither local scan waits for the other.
 
 ### On the stage
 
-- The eight deltas split into chunk 0, positions $t_0$–$t_3$, and chunk 1, positions $t_4$–$t_7$. The chunk size is $C=4$.
-- $L$ is a local advantage. Within either chunk it follows $L_t=\delta_t+0.5L_{t+1}$, and the chunk's right edge starts with no carried value.
-- Chunk 0 produces $[3.25,4.5,5,4]$. Chunk 1 produces $[10.75,11.5,11,8]$. Blue boxes mark these local results.
-- There is no dependency arrow between the panels. Their local calculations are independent, so an implementation can run them in parallel. The reveal order only presents one panel at a time; it is not an execution timeline.
+- The two input rows are chunk 0, $[1,2,3,4]$, and chunk 1, $[5,6,7,8]$. The chunk size is $C=4$.
+- One blue $4\times4$ matrix $W$ supplies the weights for both rows. Its rows are local outputs $t$ and its columns are local inputs $k$. This is one shared $C\times C$ matrix, not an $8\times8$ sequence matrix and not one copy per chunk.
+- Chunk 0 produces the orange local row $[3.25,4.5,5,4]$. Chunk 1 produces $[10.75,11.5,11,8]$. Each output row appears from its own input row and the same $W$.
+- The final line keeps one $W$ beside two independent local scans. The reveal order presents chunk 0 before chunk 1, but no value crosses between their local calculations.
 
 ### Formula and symbols
 
-$$L_t=\begin{cases}\delta_t+wL_{t+1},&t+1\text{ is in the same chunk}\\\delta_t,&t\text{ is the chunk's right edge}\end{cases}$$
+$$W_{t,k}=\begin{cases}w^{k-t},&k\ge t\\0,&k<t\end{cases}$$
+$$L=\delta_{\mathrm{chunks}}W^\top$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $C$ | Tokens per chunk | Constructed: 4 |
-| $L_t$ | Local advantage at global position $t$ | Scan within one chunk |
-| $\delta_t$ | One-step difference at position $t$ | Constructed sequence 1 through 8 |
+| $\delta_{\mathrm{chunks}}$ | Two delta rows, one per chunk | Constructed sequence 1 through 8 |
+| $W$ | One shared $C\times C$ upper-triangular weight matrix | Expanded local recurrence |
+| $t,k$ | Local output and input indices within a chunk | Matrix axes on the stage |
+| $L$ | Two local advantage rows | $\delta_{\mathrm{chunks}}W^\top$ |
 | $w$ | Decay per token | Step 2: 0.5 |
 
 ### The numbers on the stage
 
-For chunk 0, the right edge gives $L_3=4$, then $L_2=3+0.5\times4=5$, $L_1=2+0.5\times5=4.5$ and $L_0=1+0.5\times4.5=3.25$.
+$$\delta_{\mathrm{chunks}}=\begin{bmatrix}1&2&3&4\\5&6&7&8\end{bmatrix},\qquad W=\begin{bmatrix}1&0.5&0.25&0.125\\0&1&0.5&0.25\\0&0&1&0.5\\0&0&0&1\end{bmatrix}$$
 
-For chunk 1, the right edge gives $L_7=8$, then $L_6=7+0.5\times8=11$, $L_5=6+0.5\times11=11.5$ and $L_4=5+0.5\times11.5=10.75$.
+$$\delta_{\mathrm{chunks}}W^\top=\begin{bmatrix}3.25&4.5&5&4\\10.75&11.5&11&8\end{bmatrix}=L$$
 
-The pinned implementation reverses time, computes all local scans with a matrix multiplication, and later flips back. The stage keeps normal time and scans each chunk from right to left. These are two views of the same recurrence.
+The first output in chunk 0 is $1\times1+2\times0.5+3\times0.25+4\times0.125=3.25$. `GAE_EXAMPLE_MATRIX_LOCAL` in `src/ml-sys/numbers.ts` computes both rows by matrix multiplication and throws unless they match the independent local recurrences.
+
+Derived · not drawn: the pinned implementation reverses normal time before using `deltas_flat @ M`. The stage keeps normal-time rows, so it writes $W^\top$ where chapter 20's reversed-time view writes $M$. Both show the same local weights; the transpose comes from the chosen row and time orientation.
 
 ### Next
 
