@@ -21251,22 +21251,22 @@ build 139、transcript 8 steps 双跑同 SHA `cadb3762…`、readability／deep-
 本地页 `http://localhost:4377/learning-sglang/voxt/ch/helper-permissions-hotkeys/?step=4`（4377 dev server 轮末关闭）。
 
 
-## lane d · 2026-12-17 · Voxt-244（shared-model-library Step 1）：复审修正
+## lane d · 2026-12-17 · Voxt-244（shared-model-library Step 1）：复审修正二
 
-- **起点与范围**：复审前 HEAD `aeba8b1dca`，工作树干净；按复审五项修 Inside Voxt 第 32 章 `shared-model-library` Step 1、双语 deep、MDX、transcript、评分卡与本报告；另改定向审计 `.bot/out/voxt244-audit.mjs` 与 `report.json`。未改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」；Voxt-244 保持开放待协调固定复审。
-- **① ReadOnly 条件改写**：按 pinned `Voxt/internal/actnow/actnow.go:103-110`，`fam.ReadOnly()` 是 `family.json` 规范版本比这个 Voxt 新时的只读标志，不是 Unix 写权限。舞台／ARIA／双语 deep／MDX 全部改为 `unset ✓ · follows ✓ · format ok ✓` 与 `skip: root set · newer family format`（手机 `newer format`），删除 `writable`／`read-only`／`可写`／`只读` 旧措辞；deep 补一句这是格式检查，格式受支持的文件夹写入被拒时 Gather 会尝试并失败、同样不写 `models.root` 且下次启动再试。审计期望与新措辞一致并断言旧措辞不得出现在舞台、ARIA 或 deep drawer。
-- **② 手机纵向预算改为硬断言并压进首屏**：Step 1 手机重排为 W=300、H=258 的紧凑五相，`caption top 594–645 px`、`controls bottom 792–843 px`（英中 360／390／430 全 ≤844）。`.bot/out/voxt244-audit.mjs` 的 `checkGeometry` 现在对手机逐相断言 `captionTop < 844` 与 `controlsBottom <= 844`，并新增负控把 controls 推到 844 之外、被检出。
-- **③ 手机恢复深讲所列记录**：手机重新显示 `models--<owner>--<name>/`、`Qwen3-ASR-1.7B-8bit`、`snapshots/a8379a2/ · blobs/ · refs/main`、两条模型库路径与 `2.47`／`4.94` 对比，并保留 `family.json · settings.json · claims/` 与启动检查／Gather／失败／两条路径记录；审计逐相断言这些内容只在相 2 起出现。
-- **④ 评分卡与报告对齐**：`memory/scores/inside-voxt/shared-model-library.md` 原位更新 Step 1 的 R1、日期与证据小节，撤掉不存在的 `.bot/out/shared-model-library-audit.mjs` 与旧阶段映射，删除上一轮追加的冲突记录；视觉 #4／#5 与视觉 R6 保持 unrun，不报 24/24。本报告表格改为 `R1–R5 10/10 + R6 DOM 2/2（视觉 unrun）`、原十二项 `20/20（非视觉十项；#4／#5 unrun）`。
-- **⑤ 验证矩阵补齐**：定向审计扩到 **8 entries、48 states（40 个普通相位＋8 个 reduced-motion 终相）、3005 checks、0 failures**：英中 × 1440 桌面、360／390／430 手机全部五相；8 个 reduced-motion direct-URL 终相（phase 4、无 `loops` 徽标）；8 组 deep drawer（英中桌面＋360／390／430，`aria-expanded=true`、面板打开、焦点进入、`.deep-body`／表格横溢 0、含 `ReadOnly` 与 `newer`、Escape 还焦）；2 个负控（删 `data-root="set"`、推 controls 过 844）均检出。组件新增 reduced-motion 分支，正常模式仍循环并显示徽标。最低可见字桌面 **10.218／10.716 CSS px**、手机 **11.000 CSS px**。
-- **硬门与草稿状态**：在临时 `ready:true` 树上 `npm run build` **139 页**；`BOOK=voxt ONLY=32 npm run transcript` 5 步 0 flags、双跑同 SHA-256 `c11edd75a0cc7f9d2a67c7160e88f59e07fc736711a3a69dd73e6d6f49a350f5`；`readability` 5 步 0；`deep-check 32` ok；`zh-check ONLY=32` all clear；`ONLY=32 STEP=1 LANG=zh mobile` 三宽 no layout breaks；全章 `mobile` 仅剩 Step 4 既有 `cap 9.6` svg-shape 1 条（未改）；`git diff --check` 干净。**交付树仍是 `ready:false` 草稿**：`BOOK=voxt ONLY=32 npm run transcript` 与 `mobile` 在交付树会按设计返回 `no ready chapters matched`，因此这些不是交付树的 ready-only gate 通过；交付树上可复跑的是 direct-URL 的 `.bot/out/voxt244-audit.mjs`。交付前已恢复 `ready:false` 并撤掉 `transcript/README.md` 的临时索引行。
-- **证据边界与下一步**：本模型不能读 PNG，审计生成的相位 PNG 未目检；真实儿童／真人冷读、真实 ActNow／Voxt／文件系统／GPU 与全站回归未运行。dev 4377 已停；`node_modules` 为本目录本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。Voxt-244 作者返工待协调固定复审；按 direction 下一单元为 **Voxt-223 Steps 1／3**，之后 239→211→197→236→243→194→247→209→225 已完成后再处理 249～258。
+- **起点与范围**：复审前 HEAD `96bc3539bc`，工作树干净；按复审五项再修 Inside Voxt 第 32 章 `shared-model-library` Step 1、双语 deep、MDX、transcript、评分卡、本报告与 `.bot/out/voxt244-audit.mjs`／`report.json`；未改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」；Voxt-244 保持开放待协调固定复审。
+- **① 手机标题裁切与垂直断言**：手机标题 `y=14`（原 `y=10` 的 bbox 顶部为负），整段手机布局下移并重排为 W=300、H=256，保留全部内容；审计新增 SVG 垂直出界（`getBBox().y < 0` 或超过底边）与屏幕上下出界断言，并加负控把标题移到 viewBox 上方（检出）。手机英中 360／390／430 的 caption top **594–642 px**、controls bottom **792–840 px**（全部 ≤844）。
+- **② 跨盘反例限定**：按 pinned `claims.go:180,196-209`，`keep(root)` 在构造 `want` 前就丢掉别的盘上的库，它们不被 `notBrought` 检查，也不挡 `commit`。舞台改为 `accepted same-disk ✓ → write root`（手机 `Gather ✓ accepted same-disk → write root`），阶段 2／3 的库区写 `same-disk models come over; other volumes skipped`／`other volumes skipped · no block`；双语 deep 写明只有被接受的同盘模型到齐才写、别的盘由各自应用带且从不挡写入；MDX 同步并补 `claims.go:196-209`。
+- **③ `both point` 改为跟随者限定**：舞台与双语 deep 改为「apps that follow models.root → a8379a2」并说明两个构造应用都是跟随者、各自在启动时读设置；不跟随的应用留用自己的文件夹。审计断言新的跟随者文字并拒绝 `both point at`／`两个都指向` 旧措辞。
+- **④ 手机省略记录写进 deep**：手机压缩的文件夹行保留 `family.json · settings.json · claims/`；双语 deep 的「图上是什么」明确写手机不画 `apps/` 和 `models/removed.json`，不再当作手机可见；deep drawer 检查加入 `On the phone`／`手机上` 与模型名、`blobs/`、`refs/main` 的断言。
+- **⑤ 4.94 GB 措辞**：舞台副标题、ARIA、双语 deep 与 MDX 统一为 `two 2.47 GB copies total 4.94 GB`／`两份各 2.47 GB，共 4.94 GB`，删除 `not 4.94`／`不是两份 4.94` 旧说法；审计算入旧措辞拒收表。
+- **定向审计与硬门**：`.bot/out/voxt244-audit/report.json` 为 **8 entries、48 states、4532 checks、0 failures**（40 个普通相位＋8 个 reduced-motion direct-URL 终相；8 组 deep drawer；3 个负控：删 `data-root="set"`、推 controls 过 844、标题移到 viewBox 上方；最低可见字桌面 10.218／10.716、手机 11.000 CSS px）。临时 `ready:true` 树：build **139 页**；`BOOK=voxt ONLY=32 npm run transcript` 5 步 0 flags、双跑同 SHA-256 `62aaa893dcf89edfb1f04c9091a2875f5612a013b54cedd4c55df5978400ffc1`；`readability` 5 步 0；`deep-check 32` ok；`zh-check ONLY=32` all clear；`STEP=1 LANG=zh mobile` 三宽 no layout breaks；全章 `mobile` 仅剩 Step 4 既有 `cap 9.6` svg-shape 1 条（未改）；`git diff --check` 干净。
+- **草稿与证据边界**：交付树仍 `ready:false`，`BOOK=voxt ONLY=32 npm run transcript`／`mobile` 按设计返回 `no ready chapters matched`，上面的 ready-only 数字只在临时 `ready:true` 树成立，不是交付树门通过；交付树可复跑的是 direct-URL 审计。PNG 未目检、真实冷读与真实 ActNow／Voxt／GPU 未运行。Voxt-244 作者返工待协调固定复审；按 direction 下一单元为 **Voxt-223 Steps 1／3**。
 
 | 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
 |---|---|---:|---:|---:|---:|
-| 1 | 启动时先读设置；没设模型目录时先把别的应用的模型链接进自己的文件夹，全到齐再把路径写进设置。 | R1–R5 10/10＋R6 DOM 2/2；视觉 R6 unrun | 20/20（非视觉十项；#4／#5 unrun） | 0 | 0（DOM 几何断言；PNG 未目检） |
+| 1 | 启动时先读设置；没设模型目录且格式受支持时，把别的应用在同一块盘上的模型链接进自己的文件夹，被接受的同盘模型全到齐后再把路径写进设置。 | R1–R5 10/10＋R6 DOM 2/2；视觉 R6 unrun | 20/20（非视觉十项；#4／#5 unrun） | 0 | 0（DOM 水平／垂直几何断言；PNG 未目检） |
 
-**本轮总结（≤5 行）**：lane d 修 Voxt-244 复审五项：ReadOnly 改为「更新家族格式」而非写权限，手机重排进首屏并硬断言纵向预算，恢复模型名／`blobs/`／`refs/main`。
-审计扩到 8 entries／48 states／3005 checks／0 failures（含 8 reduced 终相、8 deep drawer、2 负控），最低字桌面 10.218／10.716、手机 11.000 CSS px，手机 controls 底边最大 842.84 ≤844。
-评分卡原位更新并删除冲突记录；临时 ready 树 build 139、transcript 双跑同 SHA `c11edd75…`、readability／deep-check／zh-check／Step 1 中文 mobile 过；交付树 `ready:false` 的 ONLY=32 命令按设计 `no ready chapters matched`，不当作通过。
+**本轮总结（≤5 行）**：lane d 完成 Voxt-244 复审修正二：手机标题不再裁切并加垂直出界断言与负控；跨盘库限定为被接受的同盘模型、别的盘跳过不挡写入；改为跟随 `models.root` 的应用，手机省略记录写进 deep，4.94 GB 改为两份各 2.47 GB 共 4.94 GB。
+审计 8 entries／48 states／4532 checks／0 failures（8 reduced、8 deep drawer、3 负控），手机 caption top 594–642、controls bottom 792–840 ≤844，最低字桌面 10.218／10.716、手机 11.000 CSS px。
+临时 ready 树 build 139、transcript 双跑同 SHA `62aaa893…`、readability／deep-check／zh-check／Step 1 中文 mobile 过；交付树 ready:false 的 ONLY=32 按设计 `no ready chapters matched`，不当作通过。
 PNG 未目检、真实冷读与真实 Voxt 未跑；Voxt-244 待协调固定复审；本地页 `http://localhost:4377/learning-sglang/voxt/ch/shared-model-library/?step=1`（dev server 已停）。

@@ -45,6 +45,8 @@ const EXTRACT = `(() => {
   }
   const overflow = texts.filter((t) => t.x < -0.5 || t.x + t.w > svg.viewBox.baseVal.width + 0.5).map((t) => t.t);
   const screenOverflow = texts.filter((t) => t.left < svgRect.left - 1 || t.right > svgRect.right + 1).map((t) => t.t);
+  const verticalOverflow = texts.filter((t) => t.y < -0.5 || t.y + t.h > svg.viewBox.baseVal.height + 0.5).map((t) => t.t);
+  const screenVerticalOverflow = texts.filter((t) => t.top < svgRect.top - 1 || t.bottom > svgRect.bottom + 1).map((t) => t.t);
   const cardContain = [];
   for (const r of rects.filter((r) => r.h >= 38 && r.w >= 100)) for (const t of texts) {
     const cx = t.x + t.w / 2, cy = t.y + t.h / 2;
@@ -63,7 +65,7 @@ const EXTRACT = `(() => {
     counter: norm(document.querySelector('.counter')?.textContent ?? ''),
     lang: document.documentElement.dataset.lang || 'en',
     W: svg.viewBox.baseVal.width, H: svg.viewBox.baseVal.height,
-    texts, overlaps: overlaps.slice(0, 6), overflow, screenOverflow, cardContain: cardContain.slice(0, 6),
+    texts, overlaps: overlaps.slice(0, 6), overflow, screenOverflow, verticalOverflow, screenVerticalOverflow, cardContain: cardContain.slice(0, 6),
     aria: svg.getAttribute('aria-label') || '',
     caption: norm(cap?.textContent ?? ''),
     captionClipped: !!(cap && capSpan && capSpan.getBoundingClientRect().height > cap.getBoundingClientRect().height + 1),
@@ -110,6 +112,9 @@ const allText = (texts) => texts.map((t) => t.t).join('\n');
 const EXPECT = {
   en: {
     title: 'ONE LIBRARY, MANY APPS',
+    titlePhone: 'VOXT + SISTER · ONE LIBRARY',
+    subtitle: '2.47 GB once; two 2.47 GB copies total 4.94 GB',
+    famPhone: 'family.json · settings.json · claims/',
     open: 'open ActNow · read settings.json',
     openPhone: 'AT STARTUP · open ActNow, read settings.json',
     checks: 'unset ✓ · follows ✓ · format ok ✓',
@@ -118,28 +123,30 @@ const EXPECT = {
     skipPhone: 'skip: root set · newer format · not following',
     gather: 'Gather: hard-link models',
     gatherPhone: 'Gather: link sister’s model, no copy',
-    allPhoneLine: 'Gather ✓ all here → write models.root',
+    allPhoneLine: 'Gather ✓ accepted same-disk → write root',
     gather2: 'sister claims Qwen3-ASR',
     fail: 'fail: no write · retry next start',
-    all: 'all here ✓ → write root',
+    all: 'accepted same-disk ✓ → write root',
     allPhone: 'all here ✓ → write models.root',
     unset: 'models.root: unset',
     set: 'models.root =',
     setPhone: 'models.root = SGLang Omni/models',
-    both: 'both point at a8379a2',
-    bothPhone: 'both point at a8379a2 · 2.47 GB once',
-    one: 'one 2.47 GB copy, not 4.94 GB',
+    both: 'apps that follow models.root → a8379a2',
+    one: 'one 2.47 GB copy; two 2.47 GB copies total 4.94 GB',
     libPath: '~/Library/Application Support/SGLang Omni/models/',
     libPath1: '~/Library/Application Support/',
     libPath2: 'SGLang Omni/models/',
     modelName: 'Qwen3-ASR-1.7B-8bit',
     snap: 'snapshots/a8379a2/ · blobs/ · refs/main',
-    gatherNote: 'Gather: sister’s model arrives by hard link',
+    gatherNote: 'Gather: same-disk models come over; other volumes skipped',
     gatherNote2: 'hard link = another name, not a copy · 0 B',
-    hardPhone: 'hard link = no second copy · 0 B',
+    hardPhone: 'other volumes skipped · no block · 0 B',
   },
   zh: {
     title: '一个模型库，几个应用',
+    titlePhone: 'VOXT 和同系列 · 一个模型库',
+    subtitle: '存一份 2.47 GB；两份各 2.47 GB，共 4.94 GB',
+    famPhone: 'family.json · settings.json · claims/',
     open: '打开 ActNow · 读 settings.json',
     openPhone: '每次启动 · 打开 ActNow，读 settings.json',
     checks: '没设 ✓ · 跟随 ✓ · 格式支持 ✓',
@@ -148,34 +155,35 @@ const EXPECT = {
     skipPhone: '跳过：已设路径 · 家族格式更新 · 不跟随',
     gather: 'Gather：硬链接模型',
     gatherPhone: 'Gather：链接同系列模型，不多一份',
-    allPhoneLine: 'Gather ✓ 全到了 → 写 models.root',
+    allPhoneLine: 'Gather ✓ 同盘已收到 → 写 root',
     gather2: '同系列认领了 Qwen3-ASR',
     fail: '失败：不写 · 下次启动重试',
-    all: '全到了 ✓ → 写 root',
+    all: '同盘已收到 ✓ → 写 root',
     allPhone: '全到了 ✓ → 写 models.root',
     unset: 'models.root：没设',
     set: 'models.root =',
     setPhone: 'models.root = SGLang Omni/models',
-    both: '两个都指向 a8379a2',
-    bothPhone: '两个都指向 a8379a2 · 一份 2.47 GB',
-    one: '一份 2.47 GB，不是 4.94 GB',
+    both: '跟随 models.root 的应用 → a8379a2',
+    one: '一份 2.47 GB；两份各 2.47 GB，共 4.94 GB',
     libPath: '~/Library/Application Support/SGLang Omni/models/',
     libPath1: '~/Library/Application Support/',
     libPath2: 'SGLang Omni/models/',
     modelName: 'Qwen3-ASR-1.7B-8bit',
     snap: 'snapshots/a8379a2/ · blobs/ · refs/main',
-    gatherNote: 'Gather：同系列的模型用硬链接过来',
+    gatherNote: 'Gather：同盘模型带过来；别的盘跳过，不挡写入',
     gatherNote2: '硬链接 = 另一个名字，不是第二份 · 0 字节',
-    hardPhone: '硬链接 = 不多一份 · 0 字节',
+    hardPhone: '别的盘跳过，不挡写入 · 0 字节',
   },
 };
 
-const OLD_WORDING = ['writable', 'read-only', '可写', '只读'];
+const OLD_WORDING = ['writable', 'read-only', '可写', '只读', 'two copies of 4.94', 'not 4.94', '不是两份 4.94', '不是 4.94', 'both point at', '两个都指向', 'all here', '全到了'];
 
 function checkGeometry(rec, data) {
   ok(data.overlaps.length === 0, `${rec.name}@p${data.phase}: overlaps ${JSON.stringify(data.overlaps)}`);
   ok(data.overflow.length === 0, `${rec.name}@p${data.phase}: svg text overflow ${JSON.stringify(data.overflow)}`);
   ok(data.screenOverflow.length === 0, `${rec.name}@p${data.phase}: screen text overflow ${JSON.stringify(data.screenOverflow)}`);
+  ok(data.verticalOverflow.length === 0, `${rec.name}@p${data.phase}: svg vertical text overflow ${JSON.stringify(data.verticalOverflow)}`);
+  ok(data.screenVerticalOverflow.length === 0, `${rec.name}@p${data.phase}: screen vertical text overflow ${JSON.stringify(data.screenVerticalOverflow)}`);
   ok(data.cardContain.length === 0, `${rec.name}@p${data.phase}: text outside card ${JSON.stringify(data.cardContain)}`);
   ok(data.docOverflow <= 1, `${rec.name}@p${data.phase}: page overflow ${data.docOverflow}`);
   ok(!data.captionClipped, `${rec.name}@p${data.phase}: caption clipped`);
@@ -204,6 +212,9 @@ function checkPhase(rec, data, phase, reducedMode = false) {
     ok(!text.includes(w), `${rec.name}@p${phase}: old wording ${JSON.stringify(w)} present`);
     ok(!data.aria.includes(w), `${rec.name}@p${phase}: old wording ${JSON.stringify(w)} in aria`);
   }
+  ok(has(T, phone ? L.titlePhone : L.title), `${rec.name}@p${phase}: title presence`);
+  ok(has(T, L.subtitle), `${rec.name}@p${phase}: subtitle presence`);
+  ok(!phone || has(T, L.famPhone), `${rec.name}@p${phase}: phone family line presence`);
   ok(data.parts.includes('family'), `${rec.name}@p${phase}: family missing`);
   ok(data.parts.includes('library') === (phase >= 2), `${rec.name}@p${phase}: library presence`);
   ok(has(T, L.openPhone) === phone && has(T, L.open) === !phone, `${rec.name}@p${phase}: open line missing`);
@@ -222,8 +233,8 @@ function checkPhase(rec, data, phase, reducedMode = false) {
   if (!phone) ok(contains(T, L.gather2) === (phase >= 2), `${rec.name}@p${phase}: gather detail presence`);
   ok(contains(T, L.fail) === (phase >= 2), `${rec.name}@p${phase}: failure line presence`);
   if (!phone) ok(contains(T, L.all) === (phase >= 3), `${rec.name}@p${phase}: all-here line presence`);
-  ok(contains(T, phone ? L.bothPhone : L.both) === (phase >= 4), `${rec.name}@p${phase}: both-point line presence`);
-  ok(contains(T, L.one) === (!phone && phase >= 4), `${rec.name}@p${phase}: one-copy line presence`);
+  ok(contains(T, L.both) === (phase >= 4), `${rec.name}@p${phase}: follower line presence`);
+  ok(has(T, L.one) === (!phone && phase >= 4), `${rec.name}@p${phase}: one-copy line presence`);
   ok(contains(T, L.modelName) === (phase >= 2), `${rec.name}@p${phase}: model name presence`);
   ok(contains(T, L.snap) === (phase >= 2), `${rec.name}@p${phase}: snapshot/blobs/refs presence`);
   ok(contains(T, 'models--<owner>--<name>/') === (phase >= 2), `${rec.name}@p${phase}: model dir presence`);
@@ -312,6 +323,18 @@ try {
       if (caught === 0) fail(`${rec.name}: negative control pushing controls below 844 not caught`);
       else report.neg.push({ name: 'push-controls-below-844', caught });
     }
+    if (view.name === 'zh-390') {
+      const moved = await page.evaluate(`(() => { const t = document.querySelector('.viz svg text'); if (!t) return false; t.setAttribute('y', '-20'); return true; })()`);
+      const stNeg = await page.evaluate(EXTRACT);
+      const saved = report.failures; report.failures = [];
+      const savedChecks = report.checks;
+      checkGeometry(rec, stNeg);
+      const got = [...report.failures];
+      report.checks = savedChecks; report.failures = saved;
+      const caught = got.filter((m) => m.includes('vertical text overflow')).length;
+      if (!moved || caught === 0) fail(`${rec.name}: negative control moving title above viewBox not caught`);
+      else report.neg.push({ name: 'push-title-above-viewbox', caught });
+    }
     await page.close();
   }
 
@@ -374,7 +397,8 @@ try {
     ok(d.bodyOverflow <= 1, `${view.name}: deep body overflow ${d.bodyOverflow}`);
     ok(d.tableOverflow <= 1, `${view.name}: deep table overflow ${d.tableOverflow}`);
     for (const [i, t] of d.tables.entries()) ok(t.sw <= t.cw + 1 && t.leftOver <= 1 && t.rightOver <= 1, `${view.name}: table[${i}] outside body`);
-    for (const s of ['Step 1', 'Gather', 'models.root', 'ReadOnly', view.lang === 'zh' ? '更新' : 'newer']) ok(d.text.includes(s), `${view.name}: deep missing ${JSON.stringify(s)}`);
+    const deepBits = ['Step 1', 'Gather', 'models.root', 'ReadOnly', view.lang === 'zh' ? '更新' : 'newer', view.lang === 'zh' ? '手机上' : 'On the phone', view.lang === 'zh' ? '别的盘' : 'Other-volume', view.lang === 'zh' ? '跟随 models.root' : 'apps that follow', view.lang === 'zh' ? '两份各 2.47 GB，共 4.94 GB' : 'two 2.47 GB copies'];
+    for (const s of deepBits) ok(d.text.includes(s), `${view.name}: deep missing ${JSON.stringify(s)}`);
     for (const w of OLD_WORDING) ok(!d.text.includes(w), `${view.name}: deep still has old wording ${JSON.stringify(w)}`);
     await page.press('Escape');
     await sleep(250);

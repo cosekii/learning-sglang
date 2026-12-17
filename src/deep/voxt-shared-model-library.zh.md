@@ -4,18 +4,18 @@
 
 ### 图上是什么
 
-- 两个应用，`VOXT` 和一个同系列应用，都要同一个语音模型。
-- 每次启动，Voxt 打开 `~/Library/Application Support/ActNow/`（没有就创建）并读 `settings.json`。里面有 `family.json`、共享的 `settings.json`、`apps/`、`models/claims/` 和 `models/removed.json`。
-- 检查通过时（`models.root` 没设、Voxt 跟随家族、家族文件夹格式受支持），Voxt 运行 Gather：把同一块盘上别的应用认领的模型硬链接进 `~/Library/Application Support/SGLang Omni/models/`，不下载（`0 B`）。
-- 硬链接是同一块盘上同一个文件的另一个名字，不复制也不下载。只有所有需要的模型都到了，Gather 才把 `models.root` 写进 `settings.json`，值就是那个文件夹。有模型带不过来就不写，下次启动再试。用户已选的路径、更新的家族格式或 `follow=false`（Voxt 不用家族的设置，用自己的）会跳过 Gather。
-- 模型文件夹用 Hugging Face 的样子：`models--<owner>--<name>/`，里面是 `blobs/`、`snapshots/<commit>/` 和 `refs/main`。`models.root` 指向它以后，两个应用都指向快照 `a8379a2`：一份 2.47 GB，不是两份 4.94 GB。
+- 两个应用，`VOXT` 和一个同系列应用，都要同一个语音模型。这里把两个应用都构造为跟随 `models.root` 的应用；每个应用在自己的启动时读它，所以现在写下的设置会在另一个应用下次启动时用上。
+- 每次启动，Voxt 打开 `~/Library/Application Support/ActNow/`（没有就创建）并读 `settings.json`。里面有 `family.json`、共享的 `settings.json`、`apps/`、`models/claims/` 和 `models/removed.json`。手机上文件夹这一行压缩成 `family.json · settings.json · claims/`；`apps/` 和 `models/removed.json` 不画在那儿。
+- 检查通过时（`models.root` 没设、Voxt 跟随家族、家族文件夹格式受支持），Voxt 运行 Gather：把同一块盘上别的应用认领的模型硬链接进 `~/Library/Application Support/SGLang Omni/models/`，不下载（`0 B`）。别的盘上的库跳过，不挡写入 `models.root`。
+- 硬链接是同一块盘上同一个文件的另一个名字，不复制也不下载。只有所有被接受的同盘模型都到了，Gather 才把 `models.root` 写进 `settings.json`，值就是那个文件夹。被接受的同盘模型带不过来（忙或出错）就不写，下次启动再试。用户已选的路径、更新的家族格式或 `follow=false`（Voxt 不用家族的设置，用自己的）会跳过 Gather。别的盘上的库留给它自己的应用，从不挡 `models.root`。
+- 模型文件夹用 Hugging Face 的样子：`models--<owner>--<name>/`，里面是 `blobs/`、`snapshots/<commit>/` 和 `refs/main`。`models.root` 指向它以后，跟随 `models.root` 的应用在启动时读这个库并指向快照 `a8379a2`：存一份 2.47 GB；两份各 2.47 GB，共 4.94 GB。不跟随 `models.root` 的应用用自己的文件夹。
 
 ### 代入图上的数
 
 | 数 | 意思 |
 |---|---|
 | 2.47 GB | 第 11 章第 3 步那个目录任务：模型的九个文件加 VAD 的两个 |
-| 4.94 GB | 两份各 2.47，2 × 2.47（用同一个大小构造） |
+| 4.94 GB | 两份各 2.47 GB，共 4.94 GB（用同一个大小构造） |
 | a8379a2 | 钉住的 Qwen3-ASR 1.7B 8bit 快照的短 commit，就是 2.47 GB 这个模型 |
 | 0 B | Gather 下载的字节：别的应用在同一块盘上的模型用硬链接带过来 |
 
@@ -25,7 +25,7 @@
 
 启动时 `openFamily` 调用 `actnow.Open`：确保小队文件夹和 `family.json` 存在，读 `settings.json`，并决定 `$HUB`——跟随家族且 `models.root` 已设时用它，否则用 Voxt 自己的 `~/Library/Application Support/SGLang Omni/models`（`Voxt/internal/actnow/actnow.go:83-92,142-152`；`Voxt/internal/models/hub.go:106-114`）。之后 `startFamily` 在后台跑；第一次用家族协议启动的迁移做完后，调用 `gatherModels`（`Voxt/family.go:77-108`）。`gatherModels` 在三种情况下什么都不做：`models.root` 已经设了、小队文件夹的格式比这个 Voxt 认识的更新（`family.json` 的规范版本更新时 `ReadOnly` 标志为真，Voxt 不往里写；`Voxt/internal/actnow/actnow.go:103-110`）、或 Voxt 不跟随 `models.root`（`Voxt/family.go:60-72`）；`models.root` 的跟随标志在用户给 Voxt 单独设了值时为 `false`，没有写标志算跟随（`Voxt/internal/settings/family.go:46-50`；`Voxt/internal/actnow/actnow.go:142-152`）。
 
-否则 `models.Manager.Gather` 先确保 hub 存在，把别的应用认领的模型从它们各自的库里（认领的目录为空时算家族的旧默认库 `ActNow/models/hub`）硬链接进 `SGLang Omni/models`，且只接受同一块盘上的库（`sameDisk` 调 `models.SameVolume`；`Voxt/family.go:70`；`Voxt/internal/models/claims.go:162-191,193-204`）。等所有要的模型都到齐，才调用 `commit`，写入 `settings.json: models.root = <Voxt hub>`（`Voxt/family.go:71`；`Voxt/internal/models/claims.go:175-190`）。有模型带不过来或导入失败，会在 `commit` 之前返回：`models.root` 保持没设，下次启动再试；另一块盘上的库会被跳过，由它的应用自己带过来（`claims.go:169-174`）。`models.root` 指向这个文件夹后，跟随它的应用就共用这一个库；哪个应用用哪个模型仍由认领条决定（第 2 步）。这是格式检查，不是 Unix 写权限检查：格式受支持的文件夹若写入被拒，`ReadOnly` 仍为假，Gather 会尝试并失败，同样不写 `models.root`、下次启动再试。所以共用只在这些条件下自动发生：用户选过的路径不动，更新的家族格式或 `follow=false` 不写。台上两个应用是构造的；路径、默认值、顺序和 2.47 GB 的目录大小是真的。
+否则 `models.Manager.Gather` 先确保 hub 存在，把别的应用认领的模型从它们各自的库里（认领的目录为空时算家族的旧默认库 `ActNow/models/hub`）硬链接进 `SGLang Omni/models`，且只接受同一块盘上的库（`sameDisk` 调 `models.SameVolume`；`Voxt/family.go:70`；`Voxt/internal/models/claims.go:162-191,193-204`）。`want` 只包含被接受的同盘库的认领：`others` 在 `keep(root)` 为假时丢掉那个库（`claims.go:180,196-209`），所以别的盘上的模型既不会被带过来，也不会让 `notBrought` 失败，还不挡 `commit`。等所有被接受的同盘模型都到齐，才调用 `commit`，写入 `settings.json: models.root = <Voxt hub>`（`Voxt/family.go:71`；`Voxt/internal/models/claims.go:175-190`）。被接受的同盘模型带不过来或导入失败，会在 `commit` 之前返回：`models.root` 保持没设，下次启动再试；另一块盘上的库会被跳过，由它的应用自己带过来（`claims.go:169-174`）。`models.root` 指向这个文件夹后，跟随 `models.root` 的应用在下次启动时读这个文件夹并使用它；哪个应用用哪个模型仍由认领条决定（第 2 步）。这是格式检查，不是 Unix 写权限检查：格式受支持的文件夹若写入被拒，`ReadOnly` 仍为假，Gather 会尝试并失败，同样不写 `models.root`、下次启动再试。所以共用只在这些条件下自动发生：用户选过的路径不动，更新的家族格式或 `follow=false` 不写。台上两个应用是构造的；路径、默认值、顺序和 2.47 GB 的目录大小是真的。
 
 ### 接下来
 
