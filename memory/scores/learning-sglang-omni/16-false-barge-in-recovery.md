@@ -1,5 +1,17 @@
 # 第 16 章评分卡 · Recover a false barge-in
 
+## 2026-12-17 作者 scoped 复审 · Omni-192 Step 1 与 Step 1→2 接缝
+
+**general reviewer 跟进终审 scoped GO，must-fix 0；Omni-192 留给协调固定复审。** Step 1 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 小学生复述：咳嗽让回答 A 的声音停止，两段没听的声音被丢弃，已听的一段保留，空识别不启动新回答。
+
+- 事件链现在分开：Dialog 发出 `interrupt[A]`，graph/pacer 在交付控制前 fence A3，Dialog 请求取消对应的本地 LLM/TTS task，设备停止 A 的播放并丢弃未播放的 A2，已听 A1 保留。取消只写 `cancel requested`，不展示完成、资源释放或新的模型历史提交。
+- 初审发现手机红色 `drop / stop / cancel request` 与 `delivery≠play` 碰撞。删除重复的底部交付标签，保留完整红色含义；A2 的 `delivered` 和 A3 的 `unsent` 卡继续区分交付与播放，双语 deep 同步说明。
+- build **139 页**；transcript **5 steps、0 flags**；Step 1 英中三宽 mobile、readability、deep-check、`WAIT=23000` zh-check 与 `git diff --check` 全过。截图在 `.bot/out/omni192-step1-final/`；当前模型和 reviewer 均不能读取 PNG，未声称视觉通过。真实儿童冷读、真实 session／ASR／模型／GPU、辅助技术和全站回归未运行。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 1 | 12 | 咳嗽让回答 A 的声音停止，两段没听的声音被丢弃，已听的一段保留，空识别不启动新回答。 | 24 | 0 / 0 | GO · Omni-192 作者材料 |
+
 ## 2026-12-17 作者 scoped 复审 · Omni-185 Step 3 与相邻接缝
 
 **general reviewer 跟进终审 scoped GO，must-fix 0；Omni-185 留给协调固定复审。** Step 3 与 Step 2→3→4 接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。R1 小学生复述：两次语音开始都没有识别出话，所以暂存的两段回答声音重新播放。

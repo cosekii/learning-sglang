@@ -8,11 +8,11 @@
 - PCM 是声音采样点。输入地图分开三条路：听者的 PCM 同时交给 VAD 和 ASR，VAD 的开始、停止事件直接交给 Dialog，ASR 的 final 也交给 Dialog。VAD 检测语音何时开始、何时停止。ASR 把整段声音变成 final 文字。Dialog 是 reply owner，负责管理打开的回答 A 和下一条对话输入。桌面先显示每个角色的白话工作，事件到达该角色时才出现缩写名。
 - 输出地图从 Dialog 经过 LLM/TTS、pacer 和服务器，最后到设备。LLM 写回答文字，TTS 生成声音，pacer 和服务器负责交付，设备播放采样点。交给连接不等于设备已经播放。
 - **第 1 相：** VAD 为构造的咳嗽发出 `speech.started(t_ms)`，同一份 PCM 也交给 ASR。这个事件携带时间戳，不携带咳嗽声音。
-- **第 2 相：** Dialog 关闭回答 A 并发出 `interrupt[A]`。**第 3 相：** fence 是在交付前丢弃输出，所以 graph 和 pacer 先丢弃 A3，再把控制交给 LLM/TTS。**第 4 相：**对应的本地 LLM/TTS 回答 task 取消。这个顺序遵循 graph 先删输出、再传控制的规则，不是实际计时。
-- **第 5 相：**参考浏览器丢弃已交付但未播放的 A2，A1 保持已播放。这样，A2 是「已交付、未播放」，A3 是「交付前删除」，两种位置没有混在一起。
+- **第 2 相：** Dialog 关闭回答 A 并发出 `interrupt[A]`。**第 3 相：** fence 是在交付前丢弃输出，所以 graph 和 pacer 先丢弃 A3，再把控制交给 LLM/TTS。**第 4 相：**Dialog 请求取消对应的本地 LLM/TTS 回答 task。这只是取消请求，不证明工作已停止或资源已释放。这个顺序遵循 graph 先删输出、再传控制的规则，不是实际计时。
+- **第 5 相：**在这个构造例中，参考浏览器停止 A 的播放，并丢弃已交付但未播放的 A2。已听的 A1 保留。这样，播放停止、A2 未播放就丢弃、A3 交付前删除是三个不同结果。本步不展示新的模型历史提交。
 - **第 6 相：**`speech.stopped` 结束这段语音，ASR 返回成功的空 final。**第 7 相：**Dialog 先发出 `turn.queued`，表示输入在等待；再发出 `turn.empty`，表示没有 prompt，也没有模型历史用户消息。新的 LLM/TTS 工作不启动，普通路径也不恢复 A。
 - **第 8 相：**另用非空 final「停止」走过同一角色地图。Dialog 创建用户消息和回答 B，B 的工作经过 LLM/TTS 和交付路径到达设备。B 与旧回答 A 是不同身份；两种 final 文本是独立输入，不是同一 session 连续播放的两种结局。
-- 色块标明蓝色是已播放，橙色是等待，红色是丢弃或取消。A1 为蓝色，等待的 A2、A3 和 LLM/TTS 工作起初为橙色，随后被丢弃的 A2、A3 和被取消的 LLM/TTS 工作变为红色。末相保留两种 final 分支、`interrupt[A]`、A3 删除、task 取消、A2 丢弃和算式。手机也写出咳嗽，并保留紧凑定义：VAD 检测开始和停止，ASR 返回 final，Dialog 管理 A，LLM 写文字，TTS 生成声音，未交付的 A3 被丢弃，空分支没有 prompt 或新工作。手机用直接箭头概括桌面 pacer 和服务器的交付路径，用 `先等待 → 空` 概括两个事件名。模型历史用户消息同样没有产生，手机不再重复。
+- 色块标明蓝色是已播放，橙色是等待，红色是丢弃、停止或请求取消。A1 为蓝色，等待的 A2、A3 和 LLM/TTS 工作起初为橙色，随后被丢弃的 A2、A3 和被请求取消的 LLM/TTS 工作变为红色。末相保留两种 final 分支、`interrupt[A]`、A3 删除、取消请求、A 播放停止、A2 丢弃、已听 A1 和算式。手机也写出咳嗽，并保留紧凑定义：VAD 检测开始和停止，ASR 返回 final，Dialog 管理 A，LLM 写文字，TTS 生成声音，未交付的 A3 被丢弃，空分支没有 prompt 或新工作。手机还保留 `请求取消`、表示播放停止的 `A 停止`、A2 丢弃和已听 A1。手机用直接箭头概括桌面 pacer 和服务器的交付路径，用 `先等待 → 空` 概括两个事件名。A2 的 `delivered` 卡和 A3 的 `unsent` 卡已经区分交付与播放，所以底部不再重复这条标签。模型历史用户消息同样没有产生，手机不再重复。
 
 ### 公式
 
@@ -33,8 +33,8 @@ $$M=3-1=2\text{ 段声音未播放}$$
 | 1 | VAD 和这段语音 | `speech.started(t_ms)`；PCM 继续交给 ASR |
 | 2 | Dialog 和回答 A | `interrupt[A]`；A 关闭 |
 | 3 | pacer 和服务器输出 | 先删除 A3，再传递控制 |
-| 4 | LLM/TTS 回答 task | 对应的本地 task 取消 |
-| 5 | 浏览器播放队列 | A2 未播放就丢弃；A1 保持已播放 |
+| 4 | LLM/TTS 回答 task | 请求取消对应的本地 task，不展示完成状态 |
+| 5 | 浏览器播放和队列 | A 播放停止；A2 未播放就丢弃；保留已听的 A1 |
 | 6 | ASR 结果 | `speech.stopped` 结束整段；成功的 final 为 `""` |
 | 7 | Dialog 的下一 turn 状态 | `turn.queued → turn.empty`；没有 prompt、模型历史用户消息或新回答工作 |
 | 8 | 独立的非空对照 | 「停止」创建用户消息和回答 B |
@@ -44,7 +44,7 @@ $$M=3-1=2\text{ 段声音未播放}$$
 
 具体 profile 把 turn-detection 的 PCM 和 session 事件路由给 ASR 和 Dialog，把 Dialog 输出路由给 LLM 和 TTS，再把组件输出交给 client。VAD 节点的 hook 发出 `speech.started`；原始 Silero 只报告检测边界。`OpenAITranscriptionRecognizer` 等 `speech.stopped`、`commit` 或输入 EOS 结束整段后，才返回一个 final（`examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-base-clone/launch.yaml:23-79`；`models/vad/session.py:54-59,89-114,233-243`；`audio/segmentation.py:81-109`；`models/streaming_cascade/recognizers.py:280-315`）。
 
-Dialog 的普通 `SPEECH_STARTED` 分支只在回答打开时调用 `interrupt_reply`。graph 先删除旧 turn 输出，再传递控制；`Replier.control` 取消对应的本地 task。这不能证明远程 GPU 已中止，也不能证明设备在哪个时刻停止播放（`models/streaming_cascade/dialog.py:545-560,943-978`；`pipeline/session_graph.py:479-581,1075-1085`；`models/streaming_cascade/base.py:296-327,340-351`）。
+Dialog 的普通 `SPEECH_STARTED` 分支只在回答打开时调用 `interrupt_reply`。graph 先删除旧 turn 输出，再传递控制；`Replier.control` 请求取消对应的本地 task。本步不展示取消完成、资源释放、远程 GPU 中止或设备停止播放的实测时刻（`models/streaming_cascade/dialog.py:545-560,943-978`；`pipeline/session_graph.py:479-581,1075-1085`；`models/streaming_cascade/base.py:296-327,340-351`）。
 
 每份普通 final 都先调用 `queue_input`，发出 `turn.queued`。非空 final 随后增加模型历史用户消息并启动下一回答。成功的空 final 则让 `respond` 返回 `turn.empty`，不增加模型历史用户消息，也不发出 prompt。服务器仍可发布一个完成的 empty-turn response（`models/streaming_cascade/dialog.py:503-507,646-662,982-1002,1104-1115,1173-1197`；`serve/realtime/session_bridge.py:600-613`；`tests/unit_test/pipeline/test_session_graph.py:1401-1405`）。
 

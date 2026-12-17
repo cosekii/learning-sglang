@@ -298,12 +298,12 @@
     { en: 'VAD: speech.started(t_ms) · the same PCM also goes to ASR', zh: 'VAD：speech.started(t_ms) · 同一份 PCM 也交给 ASR', phoneEn: 'VAD → speech.started · PCM → ASR', phoneZh: 'VAD → speech.started · PCM → ASR' },
     { en: 'Dialog: interrupt[A] · reply A closes', zh: 'Dialog：interrupt[A] · 回答 A 关闭', phoneEn: 'Dialog → interrupt[A]', phoneZh: 'Dialog → interrupt[A]' },
     { en: 'Pacer + server: fence = drop A3 before control delivery', zh: 'Pacer + 服务器：fence = 传递控制前丢弃 A3', phoneEn: 'server: fence = drop A3 before delivery', phoneZh: '服务器：fence = 交付前丢弃 A3' },
-    { en: 'LLM/TTS: matching local reply tasks cancel', zh: 'LLM/TTS：对应的本地回答 task 取消', phoneEn: 'LLM/TTS tasks cancel', phoneZh: 'LLM/TTS task 取消' },
-    { en: 'Device: A2 is discarded unplayed · A1 stays played', zh: '设备：A2 未播放就被丢弃 · A1 保持已播放', phoneEn: 'device: A2 dropped unplayed', phoneZh: '设备：A2 未播放就丢弃' },
+    { en: 'LLM/TTS: cancellation requested for matching local reply tasks', zh: 'LLM/TTS：请求取消对应的本地回答 task', phoneEn: 'LLM/TTS: cancel requested', phoneZh: 'LLM/TTS：已请求取消' },
+    { en: 'Device: A playback stops · A2 is dropped unplayed · A1 heard is kept', zh: '设备：A 播放停止 · A2 未播放就丢弃 · 保留已听的 A1', phoneEn: 'device: stop A playback + drop A2 · keep A1', phoneZh: '设备：停止 A 播放 + 丢弃 A2 · 保留 A1' },
     { en: 'ASR: speech.stopped closes the segment · successful final = “”', zh: 'ASR：speech.stopped 结束整段 · 成功的 final =「空」', phoneEn: 'ASR final = “” · success', phoneZh: 'ASR final =「空」· 成功' },
     { en: 'Dialog: turn.queued → turn.empty · no prompt or new LLM/TTS work', zh: 'Dialog：turn.queued → turn.empty · 没有 prompt 或新 LLM/TTS 工作', phoneEn: 'turn.queued → turn.empty · no prompt', phoneZh: 'turn.queued → turn.empty · 无 prompt' },
     { en: 'Separate comparison: final “stop” creates reply B', zh: '独立对照：final「停止」创建回答 B', phoneEn: 'comparison: “stop” starts B', phoneZh: '对照：「停止」启动 B' },
-    { en: 'speech.started → interrupt[A] → A3 fenced → tasks cancelled → A2 dropped → final “” → turn.queued → turn.empty', zh: 'speech.started → interrupt[A] → 删除 A3 → task 取消 → 丢弃 A2 → final「空」→ turn.queued → turn.empty', phoneEn: '', phoneZh: '' },
+    { en: 'speech.started → interrupt[A] → A3 fenced → cancel requested → A stops + A2 dropped → final “” → turn.queued → turn.empty', zh: 'speech.started → interrupt[A] → 删除 A3 → 请求取消 → A 停止 + 丢弃 A2 → final「空」→ turn.queued → turn.empty', phoneEn: '', phoneZh: '' },
   ];
   const step1ActiveRole = $derived(STEP1_ACTIVE_ROLES[phase] ?? '');
   const step1NameVisible = (id: string) => phase >= (STEP1_ROLE_AT[id] ?? 0);
@@ -332,7 +332,7 @@
             <rect data-step1-swatch="wait" x="420" y="116" width="10" height="10" rx="2" fill="var(--gen)" /><text x="436" y="126" class="tag">{t('waiting', '等待')}</text>
           </g>
           <g visibility={phase >= 3 ? 'visible' : 'hidden'}>
-            <rect data-step1-swatch="drop" x="510" y="116" width="10" height="10" rx="2" fill="var(--eos)" /><text x="526" y="126" class="tag">{t('discarded / cancelled', '丢弃 / 取消')}</text>
+            <rect data-step1-swatch="drop" x="510" y="116" width="10" height="10" rx="2" fill="var(--eos)" /><text x="526" y="126" class="tag">{t('drop / stop / cancel request', '丢弃 / 停止 / 请求取消')}</text>
           </g>
           {#each STEP1_INPUT_ROLES as role, i}
             {@const x = 30 + i * 170}
@@ -365,7 +365,7 @@
             <g data-reply-chunk={chunk} data-state={i === 0 ? 'played' : stopped ? 'not-played' : i === 1 ? 'delivered-unplayed' : 'server-work'}>
               <rect {x} y="348" width="210" height="64" rx="8" fill={i === 0 ? 'var(--accent-soft)' : stopped ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={i === 0 ? 'var(--accent)' : stopped ? 'var(--eos)' : 'var(--gen)'} style="transition:fill 300ms,stroke 300ms" />
               <text x={x + 14} y="372" class="small strong">{chunk} · {i === 0 ? t('DEVICE', '设备') : i === 1 ? t('DEVICE', '设备') : t('SERVER', '服务器')}</text>
-              <text x={x + 14} y="396" class="small">{i === 0 ? t('played', '已播放') : i === 1 ? (phase >= 5 ? t('dropped · not played', '被丢弃 · 未播放') : t('delivered · unplayed', '已交付 · 未播放')) : (phase >= 3 ? t('fenced = dropped before delivery', 'fence = 交付前丢弃') : t('reply work waiting', '回答工作等待中'))}</text>
+              <text x={x + 14} y="396" class="small">{i === 0 ? t('played · heard kept', '已播放 · 保留已听') : i === 1 ? (phase >= 5 ? t('dropped · not played', '被丢弃 · 未播放') : t('delivered · unplayed', '已交付 · 未播放')) : (phase >= 3 ? t('fenced = dropped before delivery', 'fence = 交付前丢弃') : t('reply work waiting', '回答工作等待中'))}</text>
             </g>
           {/each}
 
@@ -390,7 +390,7 @@
           </g>
           <g data-step1-now={phase}>
             {#if phase === 9}
-              <text x="360" y="616" text-anchor="middle" class="small strong">{t('speech.started → interrupt[A] → A3 fenced → tasks cancelled → A2 dropped', 'speech.started → interrupt[A] → 删除 A3 → task 取消 → 丢弃 A2')}</text>
+              <text x="360" y="616" text-anchor="middle" class="small strong">{t('speech.started → interrupt[A] → A3 fenced → cancel requested → A stops + A2 dropped', 'speech.started → interrupt[A] → 删除 A3 → 请求取消 → A 停止 + 丢弃 A2')}</text>
               <text x="360" y="632" text-anchor="middle" class="small strong">{t('final “” → turn.queued → turn.empty · A stays stopped', 'final「空」→ turn.queued → turn.empty · A 保持停止')}</text>
             {:else}
               <text x="360" y="620" text-anchor="middle" class="small strong">now: {step1Now}</text>
@@ -507,7 +507,7 @@
           <g data-step1-now={phase} data-step1-role={step1ActiveRole} data-active={step1ActiveRole !== ''}>
             {#if phase === 9}
               <text x="150" y="142" text-anchor="middle" class="small strong">{t('start → interrupt[A] → A3 dropped', 'speech.started → interrupt[A] → 删除 A3')}</text>
-              <text x="150" y="157" text-anchor="middle" class="small strong"><tspan fill="var(--eos)">{t('tasks cancel → A2 dropped', 'task 取消 → 丢弃 A2')}</tspan><tspan>{t(' → final “”', ' → final「空」')}</tspan></text>
+              <text x="150" y="157" text-anchor="middle" class="small strong"><tspan fill="var(--eos)">{t('cancel requested · A stops + A2 drops', '请求取消 · A 停止 + 丢弃 A2')}</tspan><tspan>{t(' → “”', ' →「空」')}</tspan></text>
             {:else}
               <text x="150" y="150" text-anchor="middle" class="small strong">now: {step1Now}</text>
             {/if}
@@ -518,7 +518,7 @@
             <g data-reply-chunk={chunk} data-state={i === 0 ? 'played' : stopped ? 'not-played' : i === 1 ? 'delivered-unplayed' : 'server-work'}>
               <rect {x} y="166" width="80" height="44" rx="6" fill={i === 0 ? 'var(--accent-soft)' : stopped ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={i === 0 ? 'var(--accent)' : stopped ? 'var(--eos)' : 'var(--gen)'} style="transition:fill 300ms,stroke 300ms" />
               <text x={x + 8} y="183" class="small strong">{chunk} {i === 0 ? t('device', '设备') : i === 1 ? 'delivered' : t('unsent', '未交付')}</text>
-              <text x={x + 8} y="202" class="small">{i === 0 ? t('played', '已播') : i === 1 ? (phase >= 5 ? t('not played', '未播放') : t('unplayed', '待播放')) : (phase >= 3 ? t('dropped', '被丢弃') : t('work', '工作中'))}</text>
+              <text x={x + 8} y="202" class="small">{i === 0 ? t('heard kept', '已听保留') : i === 1 ? (phase >= 5 ? t('not played', '未播放') : t('unplayed', '待播放')) : (phase >= 3 ? t('dropped', '被丢弃') : t('work', '工作中'))}</text>
             </g>
           {/each}
           <g data-step1-branch="nonempty" data-visible={phase >= 8} visibility={phase >= 8 ? 'visible' : 'hidden'} opacity={phase >= 8 ? 1 : 0} style="transition:opacity 300ms">
@@ -539,9 +539,9 @@
             <rect data-step1-swatch="wait" x="72" y="274" width="8" height="8" rx="2" fill="var(--gen)" /><text x="84" y="282" class="tag">{t('wait', '等待')}</text>
           </g>
           <g visibility={phase >= 3 ? 'visible' : 'hidden'}>
-            <rect data-step1-swatch="drop" x="126" y="274" width="8" height="8" rx="2" fill="var(--eos)" /><text x="138" y="282" class="tag">{t('drop', '丢弃')}</text>
+            <rect data-step1-swatch="drop" x="126" y="274" width="8" height="8" rx="2" fill="var(--eos)" /><text x="138" y="282" class="tag">{t('drop / stop / cancel request', '丢弃 / 停止 / 请求取消')}</text>
           </g>
-          <text x="190" y="282" class="tag">delivery≠play</text>
+
         {:else if step === 1}
           <text x="18" y="18" class="title">{t(cur.phoneTitle, cur.phoneTitleZh)}</text>
           <text x="18" y="35" class="small">{t(cur.phoneExample ?? '', cur.phoneExampleZh ?? '')}</text>
