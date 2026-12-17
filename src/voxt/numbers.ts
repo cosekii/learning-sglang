@@ -1157,8 +1157,9 @@ export const VOXT_HISTORY_DEMO_OLDEST = '2026-11-01T09:14:00+08:00';
 // engine about 280 ms against 370–450 ms for a new one, the 1.2 s watchdog,
 // the second silent engine moving to the default input, the third ending
 // the job, the Bluetooth hold for a 44.1 kHz-or-more input with its IOProc
-// streams off, AirPods Pro's first 100 ms then half a second of zeros, a
-// 20 s dictation hold, and deviceLost moving to the next device) and
+// streams off, AirPods Pro's first 100 ms then about 500 ms (about half a
+// second, #4909) of zeros in a recording 5 or 15 s later, a 20 s dictation
+// hold, and deviceLost moving to the next device) and
 // Voxt/docs/settings.md:140 (`audio.devices`, the user's preferred order).
 export const VOXT_INPUT_FIRST_AUDIO_MIN_MS = 200;
 export const VOXT_INPUT_FIRST_AUDIO_MAX_MS = 400;
@@ -1172,6 +1173,9 @@ export const VOXT_INPUT_SILENT_LIMIT = 3;
 export const VOXT_INPUT_HOLD_MIN_HZ = 44100;
 export const VOXT_INPUT_HOLD_DICTATION_S = 20;
 export const VOXT_INPUT_AIRPODS_ZERO_MS = 500;
+export const VOXT_INPUT_AIRPODS_VOICE_MS = 100;
+export const VOXT_INPUT_AIRPODS_RETRY_MIN_S = 5;
+export const VOXT_INPUT_AIRPODS_RETRY_MAX_S = 15;
 // Constructed: a 15 s demo hold and the example device names.
 export const VOXT_INPUT_DEMO_HOLD_S = 15;
 

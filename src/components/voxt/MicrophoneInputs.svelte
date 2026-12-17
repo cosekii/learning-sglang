@@ -18,6 +18,9 @@
     VOXT_INPUT_HOLD_MIN_HZ,
     VOXT_INPUT_HOLD_DICTATION_S,
     VOXT_INPUT_AIRPODS_ZERO_MS,
+    VOXT_INPUT_AIRPODS_VOICE_MS,
+    VOXT_INPUT_AIRPODS_RETRY_MIN_S,
+    VOXT_INPUT_AIRPODS_RETRY_MAX_S,
     VOXT_INPUT_DEMO_HOLD_S,
   } from '../../voxt/numbers';
 
@@ -25,8 +28,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
 
   const steps = [{
-    caption: 'The helper tries the microphones in your order, then the system default. Words are not heard until the first audio arrives.',
-    captionZh: 'helper 按你排的顺序试麦克风，都不行就用系统默认。第一段声音到达前，你说的话不会被听见。',
+    caption: 'The helper tries your order and stops at the first that starts. If none starts, it tries the default; words wait for the first audio.',
+    captionZh: 'helper 按你排的顺序试麦克风，第一个起得来的就停下。都起不来才试默认；第一段声音到达前，你说的话不会被听见。',
   }, {
     caption: 'While recording, the input is open and the microphone light is on. A stop closes the input but keeps its engine ready; the next recording reuses it.',
     captionZh: '录音时输入开着，麦克风灯亮着。停下只关输入，引擎留着准备，下次录音直接复用它。',
@@ -39,14 +42,14 @@
   }];
 
   const ariaLabels = [{
-    en: `The helper tries the microphones in your order (USB microphone, AirPods), then the system default input last. The first input that starts becomes the chosen input; here that is the USB microphone, and fellBack is no. The chosen card shows starting until the first audio arrives ${VOXT_INPUT_FIRST_AUDIO_MIN_MS} to ${VOXT_INPUT_FIRST_AUDIO_MAX_MS} milliseconds after the request; from then audio is heard as speech. If a start takes longer than ${VOXT_INPUT_START_NOTICE_MS / 1000} seconds, the overlay shows Starting the microphone…; the worst seen was ${VOXT_INPUT_WORST_FIRST_AUDIO_MS / 1000} seconds (${VOXT_INPUT_WORST_FIRST_AUDIO_MS} ms) while three models loaded. If no input starts at all, the answer is device_unavailable.`,
-    zh: `helper 按你排的顺序试麦克风（USB 麦克风、AirPods），最后试系统默认输入。第一个起得来的成为选中的输入；这里是 USB 麦克风，回退为没有。选中的卡片先写正在启动，直到请求后 ${VOXT_INPUT_FIRST_AUDIO_MIN_MS} 到 ${VOXT_INPUT_FIRST_AUDIO_MAX_MS} 毫秒第一段声音到达；从这时起才听得见说话。启动超过 ${VOXT_INPUT_START_NOTICE_MS / 1000} 秒时，浮窗显示「正在启动麦克风…」；见过最慢是 ${VOXT_INPUT_WORST_FIRST_AUDIO_MS} 毫秒，当时三个模型在加载。一个输入都起不来时，回答是 device_unavailable。`,
+    en: `The helper tries the microphones in your order (USB microphone, AirPods) and stops at the first one that starts; only if none starts does it try the system default input last. The first input that starts becomes the chosen input; here that is the USB microphone, and fellBack is no. The chosen card shows starting until the first audio arrives ${VOXT_INPUT_FIRST_AUDIO_MIN_MS} to ${VOXT_INPUT_FIRST_AUDIO_MAX_MS} milliseconds after the request; from then audio is heard as speech. If a start takes longer than ${VOXT_INPUT_START_NOTICE_MS / 1000} seconds, the overlay shows Starting the microphone…; the worst seen was ${VOXT_INPUT_WORST_FIRST_AUDIO_MS / 1000} seconds (${VOXT_INPUT_WORST_FIRST_AUDIO_MS} ms) while three models loaded. If no input starts at all, the answer is device_unavailable.`,
+    zh: `helper 按你排的顺序试麦克风（USB 麦克风、AirPods），第一个起得来的就停下并选中；都起不来时才试系统默认输入。第一个起得来的成为选中的输入；这里是 USB 麦克风，回退为没有。选中的卡片先写正在启动，直到请求后 ${VOXT_INPUT_FIRST_AUDIO_MIN_MS} 到 ${VOXT_INPUT_FIRST_AUDIO_MAX_MS} 毫秒第一段声音到达；从这时起才听得见说话。启动超过 ${VOXT_INPUT_START_NOTICE_MS / 1000} 秒时，浮窗显示「正在启动麦克风…」；见过最慢是 ${VOXT_INPUT_WORST_FIRST_AUDIO_MS} 毫秒，当时三个模型在加载。一个输入都起不来时，回答是 device_unavailable。`,
   }, {
     en: 'While a recording runs, the engine is recording and the input is open with the microphone light on. When it stops, the engine is left stopped and prepared and the input is closed so the microphone light is off. The next recording on the same input starts that engine in about 280 milliseconds. A new engine takes 370 to 450 milliseconds, and a configuration change drops the prepared one.',
     zh: '录音时，引擎在录音，输入开着，麦克风灯亮着。停下以后，引擎停住并保持准备状态，输入关闭，麦克风指示灯灭了。下一次在同一输入录音，启动这个引擎约 280 毫秒。新造一个引擎要 370 到 450 毫秒；配置一变，准备好的引擎就被丢掉。',
   }, {
-    en: `A stop can hold a Bluetooth input that runs at ${VOXT_INPUT_HOLD_MIN_HZ / 1000} kHz or more: the input stays on with sound off, so the device keeps running, no audio is read and the microphone is not in use. Without a hold, a recording 5 or 15 seconds later starts with 100 milliseconds of voice, then about ${VOXT_INPUT_AIRPODS_ZERO_MS} milliseconds of zeros (silence, zero samples). With a hold, a recording within the hold starts with voice and speech, with no zeros. A dictation asks for a ${VOXT_INPUT_HOLD_DICTATION_S} second hold; the demo draws ${VOXT_INPUT_DEMO_HOLD_S} seconds. The hold ends when time runs out, on an input error, sleep or helper exit.`,
-    zh: `停下时可以保持一个 ${VOXT_INPUT_HOLD_MIN_HZ / 1000} kHz 或更高的蓝牙输入：输入开着但关掉声音，所以设备继续跑着，不读声音，麦克风也不在使用中。没有保持时，隔 5 或 15 秒再录，开头是 100 毫秒说话声，然后约 ${VOXT_INPUT_AIRPODS_ZERO_MS} 毫秒的零（没有声音，零样本）。有保持时，保持期内的录音从说话声开始，没有这段零。听写要 ${VOXT_INPUT_HOLD_DICTATION_S} 秒保持；图上画 ${VOXT_INPUT_DEMO_HOLD_S} 秒。保持会在时间到、输入出错、睡眠或 helper 退出时结束。`,
+    en: `A stop can hold a Bluetooth input that runs at ${VOXT_INPUT_HOLD_MIN_HZ / 1000} kHz or more: the input stays on with sound off, so the device keeps running, no audio is read and the microphone is not in use. Without a hold, a recording ${VOXT_INPUT_AIRPODS_RETRY_MIN_S} or ${VOXT_INPUT_AIRPODS_RETRY_MAX_S} seconds later starts with ${VOXT_INPUT_AIRPODS_VOICE_MS} milliseconds of voice, then about ${VOXT_INPUT_AIRPODS_ZERO_MS} milliseconds of zeros (silence, zero samples). With a hold, a recording within the hold claims the hold, turns the sound on and reads the input directly with the microphone in use and no engine starting; it starts with voice and speech, with no zeros. A dictation asks for a ${VOXT_INPUT_HOLD_DICTATION_S} second hold; the demo draws ${VOXT_INPUT_DEMO_HOLD_S} seconds. The hold ends when time runs out, on an input error, sleep or helper exit.`,
+    zh: `停下时可以保持一个 ${VOXT_INPUT_HOLD_MIN_HZ / 1000} kHz 或更高的蓝牙输入：输入开着但关掉声音，所以设备继续跑着，不读声音，麦克风也不在使用中。没有保持时，隔 ${VOXT_INPUT_AIRPODS_RETRY_MIN_S} 或 ${VOXT_INPUT_AIRPODS_RETRY_MAX_S} 秒再录，开头是 ${VOXT_INPUT_AIRPODS_VOICE_MS} 毫秒说话声，然后约 ${VOXT_INPUT_AIRPODS_ZERO_MS} 毫秒的零（没有声音，零样本）。有保持时，保持期内的录音接过保持，打开声音，直接读输入，麦克风在用，不用起引擎；它从说话声开始，没有这段零。听写要 ${VOXT_INPUT_HOLD_DICTATION_S} 秒保持；图上画 ${VOXT_INPUT_DEMO_HOLD_S} 秒。保持会在时间到、输入出错、睡眠或 helper 退出时结束。`,
   }, {
     en: 'Run A is one recording whose input is the USB microphone. Its silentEngines count goes 0 to 1 to 2 to 3: after 1.2 seconds with no audio the watchdog rebuilds, silentEngines 1 rebuilds on USB, 2 uses the default input, and 3 ends the job: device_unavailable if no audio ever came, else the recording so far with reason noCallback. Run B is a separate recording whose USB microphone went away: it tries the next device in the list, then the default input, and when none starts it ends with reason deviceLost. A recording that follows the default input follows a new default.',
     zh: 'A 段是一段录音，输入是 USB 麦克风。它的 silentEngines 从 0 走到 1、2、3：1.2 秒没声音看门狗就重建，1 在 USB 上重建，2 换到默认输入，3 结束任务：始终没声音是 device_unavailable，否则交回已有录音，原因是 noCallback。B 段是另一段录音，USB 麦克风被拔掉：先试列表里下一个设备，再试默认输入，都起不来就以原因 deviceLost 结束。跟着默认输入录音的，会跟着新的默认走。',
@@ -69,7 +72,7 @@
   const W = $derived(phone ? 380 : 720);
   const H = $derived((phone ? [290, 262, 310, 292] : [380, 330, 330, 540])[step]);
 
-  const PHASE_COUNTS = [3, 4, 5, 8];
+  const PHASE_COUNTS = [3, 4, 4, 8];
   const PHASE_MS = 1100;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -94,8 +97,8 @@
   const chosen = $derived(phase >= 1 ? 'usb' : '');
   const firstAudio = $derived(phase >= 2 ? 'in' : 'wait');
   const engine = $derived(phase >= 1 ? 'ready' : 'new');
-  const hold = $derived(step === 2 ? phase >= 2 && phase <= 3 : false);
-  const holdEnded = $derived(step === 2 && phase >= 4);
+  const hold = $derived(step === 2 ? phase >= 2 : false);
+  const claimed = $derived(step === 2 && phase >= 3);
   const silent = $derived(step === 3 ? Math.min(phase, 3) : 0);
   const lostStage = $derived(step === 3 && phase >= 4 ? phase - 4 : -1);
 
@@ -153,10 +156,10 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg class="viz-svg" class:dense={phone} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)} data-chosen={chosen} data-first-audio={firstAudio} data-engine={engine} data-mic-light={engine === 'ready' ? 'off' : 'on'} data-hold={hold ? 'on' : 'off'} data-hold-ended={holdEnded ? 'yes' : 'no'} data-silent={silent} data-lost={lostStage >= 0 ? 'yes' : 'no'} data-lost-stage={lostStage}>
+    <svg class="viz-svg" class:dense={phone} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)} data-chosen={chosen} data-first-audio={firstAudio} data-engine={engine} data-mic-light={engine === 'ready' ? 'off' : 'on'} data-hold={hold ? 'on' : 'off'} data-claim={claimed ? 'yes' : 'no'} data-silent={silent} data-lost={lostStage >= 0 ? 'yes' : 'no'} data-lost-stage={lostStage}>
       {#if step === 0}
         <text x={phone ? W / 2 - 14 : W / 2} y={phone ? 16 : 30} text-anchor="middle" class="title">{t('WHICH MICROPHONE?', '用哪个麦克风？')}</text>
-        <text x={W / 2} y={phone ? 34 : 52} text-anchor="middle" class="subtitle">{t('your order first, then the default', '先按你的顺序，再试默认')}</text>
+        <text x={W / 2} y={phone ? 34 : 52} text-anchor="middle" class="subtitle">{t('first input that starts = chosen · order, default last', '第一个起得来的就是选中的 · 按顺序试，默认最后')}</text>
         {#if phone}
           <rect data-card="try" x="12" y="44" width="356" height="62" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="22" y="60" class="label">{t('TRY IN THIS ORDER', '按这个顺序试')}</text>
@@ -253,24 +256,24 @@
         {/if}
       {:else if step === 2}
         <text x={phone ? W / 2 - 14 : W / 2} y={phone ? 16 : 28} text-anchor="middle" class="title">{phone ? t('KEEP AIRPODS AWAKE', '让 AIRPODS 保持醒着') : t('KEEP THE BLUETOOTH INPUT AWAKE', '让蓝牙输入保持醒着')}</text>
-        <text x={W / 2} y={phone ? 34 : 48} text-anchor="middle" class="subtitle">{t(`hold ${VOXT_INPUT_HOLD_DICTATION_S} s for a dictation · sound off`, `听写保持 ${VOXT_INPUT_HOLD_DICTATION_S} 秒 · 声音关掉`)}</text>
+        <text x={W / 2} y={phone ? 34 : 48} text-anchor="middle" class="subtitle">{phase >= 3 ? t('recording started · reads input directly', '录音开始了 · 直接读输入') : t(`hold ${VOXT_INPUT_HOLD_DICTATION_S} s for a dictation · sound off`, `听写保持 ${VOXT_INPUT_HOLD_DICTATION_S} 秒 · 声音关掉`)}</text>
         {#if phone}
           <rect data-card="without" x="12" y="44" width="356" height="68" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="22" y="59" class="label">{t('WITHOUT HOLD · AIRPODS PRO', '没有保持 · AIRPODS PRO')}</text>
-          <text x="22" y="74" class="detail">{t('next recording 5 or 15 s later · zeros = silence (zero samples)', '隔 5 或 15 秒再录 · 零 = 没有声音（零样本）')}</text>
+          <text x="22" y="74" class="detail">{t(`next recording ${VOXT_INPUT_AIRPODS_RETRY_MIN_S} or ${VOXT_INPUT_AIRPODS_RETRY_MAX_S} s later · zeros = silence (zero samples)`, `隔 ${VOXT_INPUT_AIRPODS_RETRY_MIN_S} 或 ${VOXT_INPUT_AIRPODS_RETRY_MAX_S} 秒再录 · 零 = 没有声音（零样本）`)}</text>
           <rect data-zeros={phase >= 1 ? 'yes' : 'no'} x="50" y="80" width={phase >= 1 ? 140 : 0} height="12" fill="var(--eos)" opacity={phase >= 1 ? 0.35 : 0} />
           {#if phase >= 1}
             <rect data-without-voice x="22" y="80" width="28" height="12" fill="var(--accent)" />
             <rect data-without-speech x="190" y="80" width="168" height="12" fill="var(--accent)" opacity="0.55" />
-            <text x="22" y="105" class="detail">{t(`100 ms voice → about ${VOXT_INPUT_AIRPODS_ZERO_MS} ms zeros → speech`, `100 毫秒说话 → 约 ${VOXT_INPUT_AIRPODS_ZERO_MS} 毫秒零 → 说话`)}</text>
+            <text x="22" y="105" class="detail">{t(`${VOXT_INPUT_AIRPODS_VOICE_MS} ms voice → about ${VOXT_INPUT_AIRPODS_ZERO_MS} ms zeros → speech`, `${VOXT_INPUT_AIRPODS_VOICE_MS} 毫秒说话 → 约 ${VOXT_INPUT_AIRPODS_ZERO_MS} 毫秒零 → 说话`)}</text>
           {/if}
           <rect data-card="withhold" x="12" y="116" width="356" height="116" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="22" y="132" class="label">{t(`WITH HOLD · BLUETOOTH ≥ ${VOXT_INPUT_HOLD_MIN_HZ / 1000} kHz`, `有保持 · 蓝牙 ≥ ${VOXT_INPUT_HOLD_MIN_HZ / 1000} kHz`)}</text>
-          <text x="22" y="148" class="detail">{t('hold = input stays on, sound off', '保持 = 输入开着，声音关掉')}</text>
-          <rect data-hold-bar={holdEnded ? 'ended' : hold ? 'on' : 'off'} x="22" y="152" width={phase >= 2 ? 336 : 0} height="10" fill={holdEnded ? 'var(--line)' : 'var(--accent)'} opacity={phase >= 2 ? (holdEnded ? 0.45 : 0.35) : 0} stroke={holdEnded ? 'var(--muted)' : 'none'} stroke-dasharray={holdEnded ? '4 3' : undefined} />
+          <text x="22" y="148" class="detail">{phase >= 3 ? t('recording claims hold → sound on, mic in use', '录音接过保持 → 声音打开，麦克风在用') : t('hold = input stays on, sound off', '保持 = 输入开着，声音关掉')}</text>
+          <rect data-hold-bar={phase >= 3 ? 'claimed' : phase >= 2 ? 'on' : 'off'} x="22" y="152" width={phase >= 2 ? 336 : 0} height="10" fill="var(--accent)" opacity={phase >= 3 ? 0.55 : phase >= 2 ? 0.35 : 0} />
           {#if phase >= 2}
             <text x="22" y="178" class="detail">{t(`dictation asks ${VOXT_INPUT_HOLD_DICTATION_S} s · demo draws ${VOXT_INPUT_DEMO_HOLD_S} s`, `听写要 ${VOXT_INPUT_HOLD_DICTATION_S} 秒 · 图上画 ${VOXT_INPUT_DEMO_HOLD_S} 秒`)}</text>
-            <text x="22" y="195" class="detail">{phase >= 4 ? t('hold ended', '保持结束') : t('device running · no audio read · mic not in use', '设备继续跑 · 不读声音 · 麦克风没在用')}</text>
+            <text x="22" y="195" class="detail">{phase >= 3 ? t('reads input directly · no engine starts', '直接读输入 · 不用起引擎') : t('device running · no audio read · mic not in use', '设备继续跑 · 不读声音 · 麦克风没在用')}</text>
           {/if}
           {#if phase >= 3}
             <rect data-next-rec="yes" x="22" y="202" width="336" height="10" fill="var(--accent)" opacity="0.55" />
@@ -278,28 +281,26 @@
           {/if}
           <rect data-card="rule" x="12" y="236" width="356" height="40" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="22" y="252" class="detail">{t(`input rate ≥ ${VOXT_INPUT_HOLD_MIN_HZ / 1000} kHz (${VOXT_INPUT_HOLD_MIN_HZ.toLocaleString('en-US')} samples/s)`, `输入采样率 ≥ ${VOXT_INPUT_HOLD_MIN_HZ / 1000} kHz（每秒 ${VOXT_INPUT_HOLD_MIN_HZ.toLocaleString('en-US')} 个）`)}</text>
-          {#if phase >= 4}
-            <text x="22" y="268" class="detail">{t('hold ends: time runs out · input error · sleep · exit', '保持结束：时间到 · 输入出错 · 睡眠 · 退出')}</text>
-          {/if}
+          <text x="22" y="268" class="detail">{t('hold ends: time runs out · input error · sleep · exit', '保持结束：时间到 · 输入出错 · 睡眠 · 退出')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: helper-protocol.md §capture.start · #4909', '出处：helper-protocol.md §capture.start · #4909')}</text>
         {:else}
           <rect data-card="without" x="20" y="66" width="330" height="152" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="36" y="88" class="label">{t('WITHOUT HOLD · AIRPODS PRO', '没有保持 · AIRPODS PRO')}</text>
-          <text x="36" y="106" class="detail">{t('next recording 5 or 15 s later', '隔 5 或 15 秒再录')}</text>
+          <text x="36" y="106" class="detail">{t(`next recording ${VOXT_INPUT_AIRPODS_RETRY_MIN_S} or ${VOXT_INPUT_AIRPODS_RETRY_MAX_S} s later`, `隔 ${VOXT_INPUT_AIRPODS_RETRY_MIN_S} 或 ${VOXT_INPUT_AIRPODS_RETRY_MAX_S} 秒再录`)}</text>
           <text x="36" y="174" class="detail">{t('zeros = silence (zero samples)', '零 = 没有声音（零样本）')}</text>
           <rect data-zeros={phase >= 1 ? 'yes' : 'no'} x="72" y="114" width={phase >= 1 ? 180 : 0} height="18" fill="var(--eos)" opacity={phase >= 1 ? 0.35 : 0} />
           {#if phase >= 1}
             <rect data-without-voice x="36" y="114" width="36" height="18" fill="var(--accent)" />
             <rect data-without-speech x="252" y="114" width="82" height="18" fill="var(--accent)" opacity="0.55" />
-            <text x="36" y="150" class="detail">{t(`100 ms voice → about ${VOXT_INPUT_AIRPODS_ZERO_MS} ms zeros → speech`, `100 毫秒说话 → 约 ${VOXT_INPUT_AIRPODS_ZERO_MS} 毫秒零 → 说话`)}</text>
+            <text x="36" y="150" class="detail">{t(`${VOXT_INPUT_AIRPODS_VOICE_MS} ms voice → about ${VOXT_INPUT_AIRPODS_ZERO_MS} ms zeros → speech`, `${VOXT_INPUT_AIRPODS_VOICE_MS} 毫秒说话 → 约 ${VOXT_INPUT_AIRPODS_ZERO_MS} 毫秒零 → 说话`)}</text>
           {/if}
           <rect data-card="withhold" x="370" y="66" width="330" height="152" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="386" y="88" class="label">{t(`WITH HOLD · BLUETOOTH ≥ ${VOXT_INPUT_HOLD_MIN_HZ / 1000} kHz`, `有保持 · 蓝牙 ≥ ${VOXT_INPUT_HOLD_MIN_HZ / 1000} kHz`)}</text>
-          <text x="386" y="106" class="detail">{t('hold = input stays on, sound off', '保持 = 输入开着，声音关掉')}</text>
-          <rect data-hold-bar={holdEnded ? 'ended' : hold ? 'on' : 'off'} x="386" y="114" width={phase >= 2 ? 298 : 0} height="16" fill={holdEnded ? 'var(--line)' : 'var(--accent)'} opacity={phase >= 2 ? (holdEnded ? 0.45 : 0.35) : 0} stroke={holdEnded ? 'var(--muted)' : 'none'} stroke-dasharray={holdEnded ? '4 3' : undefined} />
+          <text x="386" y="106" class="detail">{phase >= 3 ? t('recording claims hold → sound on, mic in use', '录音接过保持 → 声音打开，麦克风在用') : t('hold = input stays on, sound off', '保持 = 输入开着，声音关掉')}</text>
+          <rect data-hold-bar={phase >= 3 ? 'claimed' : phase >= 2 ? 'on' : 'off'} x="386" y="114" width={phase >= 2 ? 298 : 0} height="16" fill="var(--accent)" opacity={phase >= 3 ? 0.55 : phase >= 2 ? 0.35 : 0} />
           {#if phase >= 2}
             <text x="386" y="146" class="detail">{t(`dictation asks ${VOXT_INPUT_HOLD_DICTATION_S} s · demo draws ${VOXT_INPUT_DEMO_HOLD_S} s`, `听写要 ${VOXT_INPUT_HOLD_DICTATION_S} 秒 · 图上画 ${VOXT_INPUT_DEMO_HOLD_S} 秒`)}</text>
-            <text x="386" y="164" class="detail">{phase >= 4 ? t('hold ended', '保持结束') : t('device running · no audio read · mic not in use', '设备继续跑 · 不读声音 · 麦克风没在用')}</text>
+            <text x="386" y="164" class="detail">{phase >= 3 ? t('reads input directly · no engine starts', '直接读输入 · 不用起引擎') : t('device running · no audio read · mic not in use', '设备继续跑 · 不读声音 · 麦克风没在用')}</text>
           {/if}
           {#if phase >= 3}
             <rect data-next-rec="yes" x="386" y="172" width="298" height="14" fill="var(--accent)" opacity="0.55" />
@@ -307,9 +308,7 @@
           {/if}
           <rect data-card="rule" x="20" y="226" width="680" height="64" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="36" y="248" class="detail">{t(`input rate ≥ ${VOXT_INPUT_HOLD_MIN_HZ / 1000} kHz (${VOXT_INPUT_HOLD_MIN_HZ.toLocaleString('en-US')} samples/s)`, `输入采样率 ≥ ${VOXT_INPUT_HOLD_MIN_HZ / 1000} kHz（每秒 ${VOXT_INPUT_HOLD_MIN_HZ.toLocaleString('en-US')} 个）`)}</text>
-          {#if phase >= 4}
-            <text x="36" y="272" class="detail">{t('hold ends: time runs out · input error · sleep · helper exit', '保持结束：时间到 · 输入出错 · 睡眠 · helper 退出')}</text>
-          {/if}
+          <text x="36" y="272" class="detail">{t('hold ends: time runs out · input error · sleep · helper exit', '保持结束：时间到 · 输入出错 · 睡眠 · helper 退出')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: helper-protocol.md §capture.start · #4909', '出处：helper-protocol.md §capture.start · #4909')}</text>
         {/if}
       {:else}

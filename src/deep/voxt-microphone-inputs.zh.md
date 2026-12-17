@@ -1,11 +1,12 @@
 ## 第 1 步 · helper 挑一个输入
 
-> **一句话：** helper 先按你排的顺序试麦克风，再试系统默认；第一段声音到达前，你说的话不会被听见。
+> **一句话：** helper 按你排的顺序试麦克风，第一个起得来的就停下并选中，都起不来才试系统默认；第一段声音到达前，你说的话不会被听见。
 
 ### 图上是什么
 
-- `按这个顺序试` 按顺序列出 `1 USB microphone`、`2 AirPods`，最后是 `3 默认输入（最后）`。前两个就是 `audio.devices`，你排好的偏好列表（`Voxt/docs/settings.md:140`）；默认输入排在它们后面。
-- helper 一个一个试，第一个起得来的成为 `选中的输入`。这里 USB 麦克风先起来，所以卡片出现，写 `回退：没有 · 你排的第一个`，状态是 `正在启动…`。
+- 副标题写明规则：`第一个起得来的就是选中的 · 按顺序试，默认最后`。
+- `按这个顺序试` 按顺序列出 `1 USB microphone`、`2 AirPods`，最后是 `3 默认输入（最后）`。前两个就是 `audio.devices`，你排好的偏好列表（`Voxt/docs/settings.md:140`）；只有前两个都起不来时才试默认输入。
+- helper 一个一个试，第一个起得来的就停下并成为 `选中的输入`。这里 USB 麦克风先起来，所以卡片出现，写 `回退：没有 · 你排的第一个`，状态是 `正在启动…`。
 - 时间线从请求开始（`t = 0`）。200–400 毫秒后第一段声音到达：卡片变成 `开始：第一段声音`，时间线上写 `第一段声音` 和 `200–400 ms · 听见说话`。
 - 脚注写慢启动：超过 400 毫秒，浮窗显示「正在启动麦克风…」；见过最慢是 5900 毫秒，当时三个模型在加载。
 
@@ -19,7 +20,7 @@
 
 ### 代码里
 
-`capture.start` 收 `devices`，就是按你顺序排的 Core Audio UID；它一个一个试，最后才用默认输入（`Voxt/docs/helper-protocol.md` §capture.start）。回退时，`capture.started` 用 `fellBack` 和 `fallbackReason` 说出来（`helper-protocol.md` §4）。一个输入都起不来是 `device_unavailable`；麦克风没被允许是 `permission_denied`，macOS 还没问过时，任务会等你的回答（`helper-protocol.md` §capture.start、§2）。`capture.started` 跟着第一段声音发出，在请求后 200–400 毫秒，所以在它之前你说的话不会被听见。应用把 `firstFrameMs` 写进日志，超过 1 秒报警告，超过 0.4 秒显示浮窗提示（`helper-protocol.md` §capture.start）。有一次花了 5.9 秒：应用刚起的第一个会话，三个模型在加载（`helper-protocol.md` §capture.start）。偏好列表是 `audio.devices`，默认 `[]`，也就是系统输入（`settings.md:140`）。
+`capture.start` 收 `devices`，就是按你顺序排的 Core Audio UID；它一个一个试，第一个起得来的就停下并选中，都起不来才试默认输入（`Voxt/docs/helper-protocol.md` §capture.start）。回退时，`capture.started` 用 `fellBack` 和 `fallbackReason` 说出来（`helper-protocol.md` §4）。一个输入都起不来是 `device_unavailable`；麦克风没被允许是 `permission_denied`，macOS 还没问过时，任务会等你的回答（`helper-protocol.md` §capture.start、§2）。`capture.started` 跟着第一段声音发出，在请求后 200–400 毫秒，所以在它之前你说的话不会被听见。应用把 `firstFrameMs` 写进日志，超过 1 秒报警告，超过 0.4 秒显示浮窗提示（`helper-protocol.md` §capture.start）。有一次花了 5.9 秒：应用刚起的第一个会话，三个模型在加载（`helper-protocol.md` §capture.start）。偏好列表是 `audio.devices`，默认 `[]`，也就是系统输入（`settings.md:140`）。
 
 ### 接下来
 
@@ -60,10 +61,10 @@
 ### 图上是什么
 
 - `没有保持 · AIRPODS PRO`：隔 5 或 15 秒再录，画的是 `100 毫秒说话 → 约 500 毫秒零 → 说话`。图上写明 `零 = 没有声音（零样本）`，这段零就是耳机的安静开头。
-- `有保持 · 蓝牙 ≥ 44.1 kHz`：`保持 = 输入开着，声音关掉`。保持条画输入一直开着：`设备继续跑 · 不读声音 · 麦克风没在用`。
+- `有保持 · 蓝牙 ≥ 44.1 kHz`：`保持 = 输入开着，声音关掉`。保持还在跑时，保持条画输入一直开着：`设备继续跑 · 不读声音 · 麦克风没在用`，副标题写 `听写保持 20 秒 · 声音关掉`。
 - 听写要 20 秒；图上画 15 秒。
-- 保持期内的录音写 `开头就是说话 → 接着说话，没有零`。
-- 保持规则是 `输入采样率 ≥ 44.1 kHz（每秒 44,100 个）`，只限蓝牙输入。保持结束：时间到 · 输入出错 · 睡眠 · helper 退出。
+- 保持期内的录音接过保持并直接读输入，麦克风在用：副标题变成 `录音开始了 · 直接读输入`，定义行变成 `录音接过保持 → 声音打开，麦克风在用`，状态变成 `直接读输入 · 不用起引擎`，录音条写 `开头就是说话 → 接着说话，没有零`。
+- 保持规则是 `输入采样率 ≥ 44.1 kHz（每秒 44,100 个）`，只限蓝牙输入。规则卡常驻 `保持结束：时间到 · 输入出错 · 睡眠 · helper 退出`；图上录音在末相保持在进行中。
 
 ### 图上的数字
 
@@ -76,7 +77,7 @@
 
 ### 代码里
 
-给了正的 `holdSeconds`，停下时还会保持一个 44.1 kHz 或更高的蓝牙输入（`helper-protocol.md` §capture.start）。`InputHold` 让一个 IOProc 留在输入上，通过 `kAudioDevicePropertyIOProcStreamUsage` 把所有流关掉，并在引擎停下之前启动。设备就这样继续跑着，但没人读声音，麦克风也不在使用中。它就是为了让一段时间内的下一次录音不从耳机的安静开头开始：AirPods Pro 上，隔 5 秒或 15 秒再录，开头是 100 毫秒，然后约 500 毫秒的零（#4909；协议文档说的是约半秒）。如果有个 IOProc 没法把流全关掉，就不会启动它，因为那会让麦克风一直开着；这次停下就和没有 `holdSeconds` 一样。新的录音落在被保持的输入上，只要这个输入还符合条件，就接过保持并直接读输入，不用再起引擎。听写时 Go 发 20 秒，会议不发这个字段；保持也会在到期、输入出错、睡眠或 helper 退出时结束（`helper-protocol.md` §capture.start）。图上 15 秒是构造的演示，不是默认值。
+给了正的 `holdSeconds`，停下时还会保持一个 44.1 kHz 或更高的蓝牙输入（`helper-protocol.md` §capture.start）。`InputHold` 让一个 IOProc 留在输入上，通过 `kAudioDevicePropertyIOProcStreamUsage` 把所有流关掉，并在引擎停下之前启动。设备就这样继续跑着，但没人读声音，麦克风也不在使用中。它就是为了让一段时间内的下一次录音不从耳机的安静开头开始：AirPods Pro 上，隔 5 秒或 15 秒再录，开头是 100 毫秒，然后约 500 毫秒的零（#4909；协议文档说的是约半秒）。如果有个 IOProc 没法把流全关掉，就不会启动它，因为那会让麦克风一直开着；这次停下就和没有 `holdSeconds` 一样。新的录音落在被保持的输入上，只要这个输入还符合条件，就接过保持：`InputHold.claim` 清掉截止时间（`Voxt/helper/Sources/VoxtNewHelperKit/InputHold.swift:70-84`），录音通过自己的 IOProc 直接读输入（`DirectInputTap.swift:6-10`），所以麦克风在用，也不用再起引擎。听写时 Go 发 20 秒，会议不发这个字段；保持也会在到期、输入出错、睡眠或 helper 退出时结束（`helper-protocol.md` §capture.start）。图上 15 秒是构造的演示，不是默认值。
 
 ### 接下来
 
