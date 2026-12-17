@@ -55,11 +55,11 @@ A Bluetooth headset can go to sleep between recordings. How does Voxt keep it aw
 
 ## Step 3 · Keeping a Bluetooth input awake
 
-> **In one line:** With a hold, a stop keeps a Bluetooth input that runs at 44.1 kHz or more on with its sound off, so the next recording within that hold starts with voice and speech, not 500 ms of zeros.
+> **In one line:** With a hold, a stop keeps a Bluetooth input that runs at 44.1 kHz or more on with its sound off, so the next recording within that hold starts with voice and speech, not about 500 ms of zeros.
 
 ### On the stage
 
-- `WITHOUT HOLD · AIRPODS PRO`: a recording 5 or 15 s later shows `100 ms voice → 500 ms zeros → speech`; the zeros are the headset's silence.
+- `WITHOUT HOLD · AIRPODS PRO`: a recording 5 or 15 s later shows `100 ms voice → about 500 ms zeros → speech`. The stage glosses zeros as `zeros = silence (zero samples)`: the zeros are the headset's silence.
 - `WITH HOLD · BLUETOOTH ≥ 44.1 kHz`: `hold = input stays on, sound off`. The hold bar shows the input kept on: `device running · no audio read · mic not in use`.
 - A dictation asks 20 s; the demo draws 15 s.
 - A recording within the hold shows `voice from start → speech, no zeros`.
@@ -71,12 +71,12 @@ A Bluetooth headset can go to sleep between recordings. How does Voxt keep it aw
 |---|---|
 | 44.1 kHz | the smallest input sample rate the hold covers: 44,100 samples a second |
 | 100 ms | voice at the start of the bad AirPods recording, before the zeros |
-| 500 ms | the zeros that follow without a hold |
+| about 500 ms | the zeros that follow without a hold (about half a second, #4909) |
 | 20 s | the hold a dictation asks for; the demo draws 15 s |
 
 ### In code
 
-With a positive `holdSeconds`, a stop also holds a Bluetooth input that runs at 44.1 kHz or more (`helper-protocol.md` §capture.start). `InputHold` keeps one IOProc on the input with every stream switched off through `kAudioDevicePropertyIOProcStreamUsage`, started before the engine stops. The device keeps running while no audio is read and the microphone is not in use. It is there so that a recording within that time does not begin with the headset's silence: on AirPods Pro, a recording 5 s or 15 s after another began with the first 100 ms, then about half a second of zeros (#4909). An IOProc whose streams cannot all be switched off is not started, because it would keep the microphone on, and the stop is as without `holdSeconds`. A new recording on the held input claims the hold if the input still qualifies and reads the input directly, so no engine has to start. Go sends 20 for a dictation and omits the field for a meeting; the hold also ends on expiry, an input failure, sleep or helper exit (`helper-protocol.md` §capture.start). The 15 s drawn here is a constructed demo, not a default.
+With a positive `holdSeconds`, a stop also holds a Bluetooth input that runs at 44.1 kHz or more (`helper-protocol.md` §capture.start). `InputHold` keeps one IOProc on the input with every stream switched off through `kAudioDevicePropertyIOProcStreamUsage`, started before the engine stops. The device keeps running while no audio is read and the microphone is not in use. It is there so that a recording within that time does not begin with the headset's silence: on AirPods Pro, a recording 5 s or 15 s after another began with the first 100 ms, then about 500 ms of zeros (#4909; the protocol calls it about half a second). An IOProc whose streams cannot all be switched off is not started, because it would keep the microphone on, and the stop is as without `holdSeconds`. A new recording on the held input claims the hold if the input still qualifies and reads the input directly, so no engine has to start. Go sends 20 for a dictation and omits the field for a meeting; the hold also ends on expiry, an input failure, sleep or helper exit (`helper-protocol.md` §capture.start). The 15 s drawn here is a constructed demo, not a default.
 
 ### Next
 

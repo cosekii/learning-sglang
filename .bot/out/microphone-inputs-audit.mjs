@@ -101,8 +101,8 @@ const CAPTIONS = {
     zh: '录音时输入开着，麦克风灯亮着。停下只关输入，引擎留着准备，下次录音直接复用它。',
   },
   3: {
-    en: 'A stop can hold a Bluetooth input at 44.1 kHz or more. A recording within that hold avoids the 500 ms of zeros.',
-    zh: '停下以后，44.1 kHz 以上的蓝牙输入可以开着，但关掉声音。保持期内的下一次录音，开头不会有 500 毫秒的零。',
+    en: 'A stop can hold a Bluetooth input at 44.1 kHz or more. A recording within that hold avoids about 500 ms of zeros.',
+    zh: '停下以后，44.1 kHz 以上的蓝牙输入可以开着，但关掉声音。保持期内的下一次录音，开头不会有约 500 毫秒的零。',
   },
   4: {
     en: 'If input goes silent, a watchdog rebuilds it; the third silence ends the recording. A lost device tries the next input, then the default, else ends.',
@@ -305,8 +305,12 @@ const verify = (rec, data) => {
     ok(titleOk, 'step3 missing title');
     ok(hasLine(lang === 'zh' ? '听写保持 20 秒 · 声音关掉' : 'hold 20 s for a dictation · sound off'), 'step3 missing subtitle');
     ok(hasLine(lang === 'zh' ? '没有保持 · AIRPODS PRO' : 'WITHOUT HOLD · AIRPODS PRO'), 'step3 missing without-hold label');
-    ok(hasLine(lang === 'zh' ? '隔 5 或 15 秒再录' : 'next recording 5 or 15 s later'), 'step3 missing without-hold timing');
-    ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '100 毫秒说话' : '100 ms voice')) === (phase >= 1), `step3 without-hold annotation at phase ${phase}`);
+    ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '隔 5 或 15 秒再录' : 'next recording 5 or 15 s later')), 'step3 missing without-hold timing');
+    ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '零 = 没有声音（零样本）' : 'zeros = silence (zero samples)')), 'step3 missing visible zeros gloss at phase ' + phase);
+    ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '约 500 毫秒零' : 'about 500 ms')) === (phase >= 1), `step3 without-hold annotation at phase ${phase}`);
+    ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '100 毫秒说话' : '100 ms voice')) === (phase >= 1), `step3 without-hold voice label at phase ${phase}`);
+    ok(!data.texts.some((x) => x.t.includes('500 ms zeros') && !x.t.includes('about 500 ms')), `step3 exact 500 ms wording at phase ${phase}`);
+    ok(!data.texts.some((x) => (x.t.includes('500 毫秒的零') && !x.t.includes('约 500 毫秒的零')) || (x.t.includes('500 毫秒零') && !x.t.includes('约 500 毫秒零'))), `step3 exact 500 ms wording at phase ${phase}`);
     ok(hasLine(lang === 'zh' ? '有保持 · 蓝牙 ≥ 44.1 kHz' : 'WITH HOLD · BLUETOOTH ≥ 44.1 kHz'), 'step3 missing with-hold label');
     ok(hasLine(lang === 'zh' ? '保持 = 输入开着，声音关掉' : 'hold = input stays on, sound off'), 'step3 missing hold definition');
     ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '听写要 20 秒' : 'dictation asks 20 s')) === (phase >= 2), `step3 hold duration line at phase ${phase}`);
@@ -318,6 +322,8 @@ const verify = (rec, data) => {
     ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '时间到' : 'time runs out')) === (phase >= 4), `step3 hold-ends rule at phase ${phase}`);
     ok(/44\.1 kHz/.test(data.aria), 'step3 aria missing 44.1 kHz');
     ok(/20 second|20 秒/.test(data.aria) && /15 second|15 秒/.test(data.aria), 'step3 aria missing 20 s / 15 s');
+    ok(/about 500 milliseconds|约 500 毫秒/.test(data.aria), 'step3 aria missing about 500 ms');
+    ok(/silence, zero samples|没有声音，零样本/.test(data.aria), 'step3 aria missing zero-samples gloss');
     ok(!/IOProc|fast Bluetooth|快的蓝牙|streams off/i.test(allText), 'step3 has unexplained jargon on stage');
     ok(!/IOProc/.test(data.aria), 'step3 aria has IOProc');
   } else {

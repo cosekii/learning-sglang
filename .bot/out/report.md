@@ -21447,3 +21447,19 @@ PNG 未目检、真实冷读与真实 Voxt 未跑；Voxt-244 待复审，不前�
 手机 Steps 1／3 改 W=380 dense 12 H=290/310，桌面 Step 3 H=330，最小字 10.194 CSS px、controls 最大 835.78；双语 deep／MDX／ARIA／caption／transcript 同步，Step 2／4 未改。
 审计 56 entries／288 states／27,852 checks／48 shots／17 负控全检出／0 failures；build 139、transcript 双跑同 SHA `d8e2b800…a43299`、readability／deep-check 34／zh-check／本章与中文 Steps 1／3 mobile／diff --check 全过。
 PNG 未目检、真实冷读与真实 Voxt 未跑；Voxt-223 Steps 1／3 待协调固定复审，下一单元 Voxt-239；本地页 `http://localhost:4377/learning-sglang/voxt/ch/microphone-inputs/?step=1`（dev server 轮末关闭）。
+
+## lane d · 2026-12-17 · Voxt-223 Steps 1／3 follow-up（about 500 ms、零的白话与常量派生）
+
+- **起点与范围**：起始 HEAD `349fb5ea1c`（已推 origin），工作树干净；只修复审指出的 Step 3 时间精度／未知术语与组件常量旁路，不前进 Voxt-239，不改其他步骤、章或书；类型「修旧」。
+- **① 时间精度统一为 about 500 ms**：`MicrophoneInputs.svelte` Step 3 的 caption、ARIA、舞台标注由精确 `500 ms of zeros`／`500 毫秒零` 改为 `about 500 ms of zeros`／`约 500 毫秒零`；双语 deep Step 3 的「一句话」、On the stage、Numbers 表（`about 500 ms | … (about half a second, #4909)`／`约 500 毫秒 | …（约半秒，#4909）`）和 In code 同步为 about 500 ms / about half a second，不再同时写精确 500 与约半秒；MDX 双语出处段改为 about 500 ms（注明源头说约半秒）；caption 更新为 `A stop can hold a Bluetooth input at 44.1 kHz or more. A recording within that hold avoids about 500 ms of zeros.`／`停下以后，44.1 kHz 以上的蓝牙输入可以开着，但关掉声音。保持期内的下一次录音，开头不会有约 500 毫秒的零。`，并重生成 transcript。
+- **② 可见的 zeros 定义**：Step 3 `WITHOUT HOLD` 卡新增舞台可见 gloss `zeros = silence (zero samples)`／`零 = 没有声音（零样本）`，phase 0 起一直可见；手机把它合并进时间行 `next recording 5 or 15 s later · zeros = silence (zero samples)`／`隔 5 或 15 秒再录 · 零 = 没有声音（零样本）`，桌面单列一行（y=174），推进深抽屉才能看到的定义不再成立。ARIA 同步补 `(silence, zero samples)`／`（没有声音，零样本）`。
+- **③ 常量派生**：Step 3 的 44.1 kHz、约 500 ms、20 s、15 s、44,100 samples/s 改由 `VOXT_INPUT_HOLD_MIN_HZ`、`VOXT_INPUT_AIRPODS_ZERO_MS`、`VOXT_INPUT_HOLD_DICTATION_S`、`VOXT_INPUT_DEMO_HOLD_S` 派生；Step 1 脚注 400 ms／5900 ms 改由 `VOXT_INPUT_START_NOTICE_MS`、`VOXT_INPUT_WORST_FIRST_AUDIO_MS` 派生；Step 1 aria 的 200–400 ms、0.4 s、5.9 s／5900 ms 与 Step 3 aria 的所有数值同步由常量派生，组件内不再有这些数字的字面量。
+- **审计**：`.bot/out/microphone-inputs-audit.mjs` Step 3 期望改为 about 500，从而逐相断言舞台 annotation 含 about 500、任意 phase 都可见 zeros gloss、并拒绝去掉 about 的精确 `500 ms zeros`／`500 毫秒零` 措辞；aria 断言增加 about 500 与 zero-samples gloss。最终 **56 entries、288 states、28,419 real assertions、48 shots、17 个负控全部检出、0 failures**；最低可见字 **10.194 CSS px**，手机 controls 最大底边 **835.78 ≤844**。
+- **硬门（dev 4377，`BOOK=voxt ONLY=34`，临时 `ready: true` 取证后恢复 `false`）**：`npm run build` **139 页**；transcript 4 steps 0 flag，双跑同 SHA-256 `d1d1ec60385119a68a41eca040c6432a7858a4745472323b22df2ff30abf8c40`；`readability` 4 步 0 mechanical；`deep-check 34` ok（4 steps）；`zh-check` all clear；英中本章 360／390／430 px mobile 与中文 Steps 1／3 逐步三宽 mobile 均 no layout breaks；`git diff --check` 干净；`transcript/README.md` 已还原。
+- **记录**：`memory/scores/inside-voxt/microphone-inputs.md` 更新 Steps 1／3 作者段、行 3 与 follow-up 条；`memory/progress.md` 追加本轮 follow-up；本文件追加本节。未编辑 `.bot/memory/`，未改其他章或书。
+- **证据边界与下一步**：自检分数按 transcript＋DOM＋audit 复核，不是独立冷读；本模型无图像输入，48 张 PNG 未目检，视觉 #4／#5 与视觉 R6 未跑；真实儿童冷读、真实 Voxt／麦克风／蓝牙设备／拔插与全站回归未运行。Voxt-223 Steps 1／3 待协调固定复审；dev 4377 已停。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-223 Steps 1／3 follow-up：Step 3 零时长统一 `about 500 ms`／`约 500 毫秒`（caption、ARIA、舞台、双语 deep、MDX、transcript、审计、评分卡同步，deep 数字表注明约半秒/#4909）。
+舞台新增可见 gloss `zeros = silence (zero samples)`／`零 = 没有声音（零样本）`（手机并入时间行、桌面单列）；Step 1 脚注 400／5900 与 Step 3 44.1 kHz／约 500 ms／20 s／15 s／44,100 全部由 numbers.ts 常量派生。
+审计 56 entries／288 states／28,419 checks／48 shots／17 负控全检出／0 failures，最低字 10.194 CSS px、controls 最大 835.78；build 139、transcript 双跑同 SHA `d1d1ec60…bf8c40`、readability／deep-check 34／zh-check／英中本章与中文 Steps 1／3 mobile／diff --check 全过。
+PNG 未目检、真实冷读与真实 Voxt 未跑；Voxt-223 Steps 1／3 待协调固定复审，不前进 Voxt-239；本地页 `http://localhost:4377/learning-sglang/voxt/ch/microphone-inputs/?step=3`（dev server 轮末关闭）。
