@@ -37,7 +37,8 @@ const EXTRACT = `(() => {
       font: m ? parseFloat(getComputedStyle(el).fontSize) * Math.hypot(m.b, m.d) : 0,
     };
   }).filter((t) => t.t);
-  const rects = [...svg.querySelectorAll('rect')].filter(visible).map((el) => { const b = el.getBBox(); return { x: b.x, y: b.y, w: b.width, h: b.height, fill: el.getAttribute('fill'), stroke: el.getAttribute('stroke') }; });
+  const rects = [...svg.querySelectorAll('rect')].filter(visible).map((el) => { const b = el.getBBox(); const cs = getComputedStyle(el); return { x: b.x, y: b.y, w: b.width, h: b.height, fill: el.getAttribute('fill'), stroke: el.getAttribute('stroke'), strokeStyle: cs.stroke, strokeWidth: cs.strokeWidth }; });
+  const cssVar = (name) => { const d = document.createElement('span'); d.style.color = 'var(' + name + ')'; d.style.position = 'absolute'; d.style.visibility = 'hidden'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
   const overlaps = [];
   for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
     const a = texts[i], b = texts[j];
@@ -62,14 +63,14 @@ const EXTRACT = `(() => {
     counter: norm(document.querySelector('.counter')?.textContent ?? ''),
     lang: document.documentElement.dataset.lang || 'en',
     W: svg.viewBox.baseVal.width, H: svg.viewBox.baseVal.height,
-    texts, overlaps: overlaps.slice(0, 6), overflow, screenOverflow, cardContain: cardContain.slice(0, 6),
+    texts, rects, overlaps: overlaps.slice(0, 6), overflow, screenOverflow, cardContain: cardContain.slice(0, 6),
     aria: svg.getAttribute('aria-label') || '',
     caption: norm(cap?.textContent ?? ''),
     captionClipped: !!(cap && capSpan && capSpan.getBoundingClientRect().height > cap.getBoundingClientRect().height + 1),
     docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls ? controls.getBoundingClientRect().bottom : 0,
     loops: texts.some((t) => t.t === 'loops' || t.t === '循环'),
-    fills: { accent: 'rgb(47, 91, 234)', eos: 'rgb(220, 38, 38)' },
+    vars: { accent: cssVar('--accent'), eos: cssVar('--eos'), fg: cssVar('--fg'), line: cssVar('--line') },
   };
 })()`;
 
@@ -179,8 +180,18 @@ function verifyStep4(rec, data, phase) {
   // colors: route stop/paste blue, none red
   const stopEls = T.filter((t) => t.t === stopRoute || t.t === pasteRoute);
   const noneEls = T.filter((t) => t.t === noneRoute);
-  for (const e of stopEls) ok(e.fill === data.fills.accent, `${rec.name}@${phase}: ${e.t} fill ${e.fill}`);
-  for (const e of noneEls) ok(e.fill === data.fills.eos, `${rec.name}@${phase}: ${e.t} fill ${e.fill}`);
+  for (const e of stopEls) ok(e.fill === data.vars.accent, `${rec.name}@${phase}: ${e.t} fill ${e.fill}`);
+  for (const e of noneEls) ok(e.fill === data.vars.eos, `${rec.name}@${phase}: ${e.t} fill ${e.fill}`);
+  // row rectangles: newest border is neutral --fg (never the route blue/red), older borders are --line
+  const rowRects = data.rects.filter((r) => Math.abs(r.w - (phone ? 324 : 680)) < 0.5 && Math.abs(r.h - (phone ? 54 : 42)) < 0.5).sort((a, b) => a.y - b.y);
+  ok(rowRects.length === rowsShown, `${rec.name}@${phase}: row rect count ${rowRects.length} != ${rowsShown}`);
+  for (let i = 0; i < rowsShown; i++) {
+    const r = rowRects[i];
+    if (!r) continue;
+    const want = i === phase ? data.vars.fg : data.vars.line;
+    ok(r.strokeStyle === want, `${rec.name}@${phase}: row ${i + 1} border ${r.strokeStyle} != ${want} (width ${r.strokeWidth})`);
+    ok(r.strokeStyle !== data.vars.accent && r.strokeStyle !== data.vars.eos, `${rec.name}@${phase}: row ${i + 1} border reuses route colour ${r.strokeStyle}`);
+  }
   // ARIA follows the step
   const ariaBits = lang === 'zh' ? ['同一段 Transcribe 录音', 'finish=true', 'finish=false', 'paste-last', '关闭', '粘贴', '蓝色', '红色'] : ['same Transcribe recording', 'finish=true', 'finish=false', 'paste-last', 'stop', 'paste', 'Blue', 'red'];
   for (const s of ariaBits) ok(data.aria.includes(s), `${rec.name}@${phase}: aria missing ${JSON.stringify(s)}`);
@@ -283,12 +294,13 @@ try {
     await page.close();
   }
 
-  // Deep drawer at Step 4: en/zh desktop + zh 390.
-  for (const view of [
+  // Deep drawer at Step 4: all eight states (en/zh desktop + en/zh at 360/390/430).
+  const deepViews = [
     { name: 'deep-en-desktop', lang: 'en', w: 1440, h: 900, mobile: false, phone: false },
     { name: 'deep-zh-desktop', lang: 'zh', w: 1440, h: 900, mobile: false, phone: false },
-    { name: 'deep-zh-390', lang: 'zh', w: 390, h: 844, mobile: true, phone: true },
-  ]) {
+    ...['en', 'zh'].flatMap((lang) => [360, 390, 430].map((w) => ({ name: `deep-${lang}-${w}`, lang, w, h: 844, mobile: true, phone: true }))),
+  ];
+  for (const view of deepViews) {
     const page = await browser.tab({ width: view.w, height: view.h, mobile: view.mobile });
     await page.goto(chapter);
     await page.evaluate(`localStorage.setItem('lang', '${view.lang}')`);
@@ -300,17 +312,29 @@ try {
     const d = await page.evaluate(`(() => {
       const btn = document.querySelector('button.deep'); const panel = document.getElementById('deep-panel'); const body = document.querySelector('.deep-body');
       const r = (el) => el ? { w: el.getBoundingClientRect().width, h: el.getBoundingClientRect().height } : null;
+      const bodyRect = body?.getBoundingClientRect();
       const maxOverflow = (sel) => Math.max(0, ...[...document.querySelectorAll(sel)].map((el) => el.scrollWidth - el.clientWidth));
+      const katex = [...document.querySelectorAll('.katex-display')].map((disp) => {
+        const dr = disp.getBoundingClientRect();
+        const kids = [...disp.querySelectorAll('.katex-html *')].filter((el) => {
+          const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+          return r.width > 0.5 && r.height > 0.5 && cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.05;
+        }).map((el) => el.getBoundingClientRect());
+        const minLeft = Math.min(dr.left, ...kids.map((r) => r.left));
+        const maxRight = Math.max(dr.right, ...kids.map((r) => r.right));
+        return { clientWidth: disp.clientWidth, scrollWidth: disp.scrollWidth, left: minLeft, right: maxRight, displayLeft: dr.left, displayRight: dr.right, childLeftOver: Math.max(0, dr.left - minLeft), childRightOver: Math.max(0, maxRight - dr.right), bodyLeftOver: bodyRect ? Math.max(0, bodyRect.left - minLeft) : 0, bodyRightOver: bodyRect ? Math.max(0, maxRight - bodyRect.right) : 0 };
+      });
+      const tables = [...document.querySelectorAll('.deep-body table')].map((t) => { const tr = t.getBoundingClientRect(); return { sw: t.scrollWidth, cw: t.clientWidth, leftOver: bodyRect ? Math.max(0, bodyRect.left - tr.left) : 0, rightOver: bodyRect ? Math.max(0, tr.right - bodyRect.right) : 0 }; });
       return {
         expanded: btn?.getAttribute('aria-expanded'), open: panel?.open, focusInside: panel?.contains(document.activeElement),
         docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         bodyOverflow: body ? body.scrollWidth - body.clientWidth : -1,
         katexOverflow: maxOverflow('.katex-display'), tableOverflow: maxOverflow('table'),
-        text: body?.innerText ?? '', panel: r(panel), body: r(body),
+        katex, tables, text: body?.innerText ?? '', panel: r(panel), body: r(body), bodyScroll: body ? { sw: body.scrollWidth, cw: body.clientWidth } : null,
       };
     })()`);
     const expectTitle = view.lang === 'zh' ? '先查两个特殊键，再查普通表' : 'Two special keys are checked before the common table';
-    const bits = view.lang === 'zh' ? ['finish=true', 'finish=false', 'paste-last', 'route.go:84-112', 'hotkey_test.go:433', '583-601', '46d06d76'] : ['finish=true', 'finish=false', 'paste-last', 'route.go:84-112', 'hotkey_test.go:433', '583-601', '46d06d76'];
+    const bits = ['finish=true', 'finish=false', 'paste-last', 'route.go:84-112', 'hotkey_test.go:433', '583-601', '46d06d76'];
     ok(d.expanded === 'true', `${view.name}: aria-expanded ${d.expanded}`);
     ok(d.open === true, `${view.name}: dialog not open`);
     ok(d.focusInside === true, `${view.name}: focus not inside panel`);
@@ -318,6 +342,19 @@ try {
     ok(d.bodyOverflow <= 1, `${view.name}: deep body overflow ${d.bodyOverflow}`);
     ok(d.katexOverflow <= 1, `${view.name}: katex overflow ${d.katexOverflow}`);
     ok(d.tableOverflow <= 1, `${view.name}: table overflow ${d.tableOverflow}`);
+    ok(d.katex.length === 1, `${view.name}: expected 1 katex display, got ${d.katex.length}`);
+    for (const [i, k] of d.katex.entries()) {
+      ok(k.scrollWidth <= k.clientWidth + 1, `${view.name}: katex[${i}] scrollWidth ${k.scrollWidth} > clientWidth ${k.clientWidth}`);
+      ok(k.childLeftOver <= 1, `${view.name}: katex[${i}] visible child left over ${k.childLeftOver}`);
+      ok(k.childRightOver <= 1, `${view.name}: katex[${i}] visible child right over ${k.childRightOver}`);
+      ok(k.bodyLeftOver <= 1, `${view.name}: katex[${i}] exceeds deep body on left by ${k.bodyLeftOver}`);
+      ok(k.bodyRightOver <= 1, `${view.name}: katex[${i}] exceeds deep body on right by ${k.bodyRightOver}`);
+    }
+    ok(d.tables.length > 0, `${view.name}: no deep tables found`);
+    for (const [i, t] of d.tables.entries()) {
+      ok(t.sw <= t.cw + 1, `${view.name}: table[${i}] scrollWidth ${t.sw} > clientWidth ${t.cw}`);
+      ok(t.leftOver <= 1 && t.rightOver <= 1, `${view.name}: table[${i}] outside deep body ${JSON.stringify(t)}`);
+    }
     ok(d.text.includes(expectTitle), `${view.name}: deep missing title ${expectTitle}`);
     for (const s of bits) ok(d.text.includes(s), `${view.name}: deep missing ${s}`);
     ok(d.text.includes(view.lang === 'zh' ? '第 5 步' : 'Step 5'), `${view.name}: deep Next does not point to Step 5`);
@@ -327,7 +364,7 @@ try {
     await sleep(300);
     const after = await page.evaluate(`({ expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'), open: document.getElementById('deep-panel')?.open, focusBack: document.activeElement?.classList.contains('deep') })`);
     ok(after.expanded === 'false' && after.open === false && after.focusBack === true, `${view.name}: close state ${JSON.stringify(after)}`);
-    report.deep.push({ name: view.name, ...d, panel: d.panel, body: d.body });
+    report.deep.push({ name: view.name, expanded: d.expanded, open: d.open, focusInside: d.focusInside, docOverflow: d.docOverflow, bodyOverflow: d.bodyOverflow, bodyScroll: d.bodyScroll, katex: d.katex, tables: d.tables, panel: d.panel, body: d.body });
     await page.close();
   }
 
@@ -387,6 +424,8 @@ try {
     ok(caught3, 'negative control overlap-dup-title not caught');
     const caught4 = await runNeg('remove-red-legend', `(() => { const t = [...document.querySelectorAll('svg text')].find((e) => e.textContent.trim() === 'no action → recording continues'); if (t) t.remove(); })()`);
     ok(caught4, 'negative control remove-red-legend not caught');
+    const caught5 = await runNeg('newest-border-accent', `(() => { const r = [...document.querySelectorAll('.viz svg rect')].find((el) => { const b = el.getBBox(); return Math.abs(b.width - 680) < 0.5 && Math.abs(b.height - 42) < 0.5 && Math.abs(b.y - 240) < 0.5; }); if (r) r.setAttribute('stroke', 'var(--accent)'); })()`);
+    ok(caught5, 'negative control newest-border-accent not caught');
     void baseFailures; void before; await page.close();
   }
 } finally {

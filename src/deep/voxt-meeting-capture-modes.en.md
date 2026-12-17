@@ -106,7 +106,7 @@ The system track has one more gate inside Start; Step 4 draws both outcomes.
 - The red dashed strip at the top is macOS asking "record the Mac's sound?", only the first time a system tap starts.
 - Left panel **ALLOW**: the system tap runs, chips mic ✓ and system ✓, and the result reads "the meeting records".
 - Right panel **CANNOT START**: the tap fails to start, Start fails with no folder and no files, and the result reads "no meeting".
-- Two lines: the microphone has its own permission (Ch. 2 Step 6) and this gate is only for the Mac's sound; either track failing to start stops the whole meeting.
+- Two lines: the microphone has its own permission (Ch. 2 Step 7) and this gate is only for the Mac's sound; either track failing to start stops the whole meeting.
 - A footnote: how a refusal reaches the app has not been observed on a real Mac.
 
 ### Why both panels are real

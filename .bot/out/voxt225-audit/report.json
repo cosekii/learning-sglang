@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:4377/learning-sglang",
-  "checks": 2821,
+  "checks": 3397,
   "states": 50,
   "entries": 14,
   "failures": [],
@@ -14,7 +14,12 @@
     ".bot/out/voxt225-audit/en-desktop-s4-p3.png",
     ".bot/out/voxt225-audit/deep-en-desktop.png",
     ".bot/out/voxt225-audit/deep-zh-desktop.png",
+    ".bot/out/voxt225-audit/deep-en-360.png",
+    ".bot/out/voxt225-audit/deep-en-390.png",
+    ".bot/out/voxt225-audit/deep-en-430.png",
+    ".bot/out/voxt225-audit/deep-zh-360.png",
     ".bot/out/voxt225-audit/deep-zh-390.png",
+    ".bot/out/voxt225-audit/deep-zh-430.png",
     ".bot/out/voxt225-audit/step2-en-390-direct-final.png",
     ".bot/out/voxt225-audit/step2-zh-360-direct-final.png"
   ],
@@ -26,9 +31,38 @@
       "focusInside": true,
       "docOverflow": 0,
       "bodyOverflow": 0,
-      "katexOverflow": 0,
-      "tableOverflow": 0,
-      "text": "Step 4 · Two special keys are checked before the common table\n\nIn one line: Before the common dictation and cancel rules, Route checks the Return finish binding and Paste last: Return stops a recording only when Return finishing is on for it, while Paste last pastes the saved result in Idle and stops the recording only when its own chord is Return and Return finishing is on.\n\nOn the stage\nThe four rows reuse Step 3’s constructed Transcribe recording, RECORDING · mic on, and its result card AT CURSOR: “See you at noon.”. The table fills one row per phase; the newest row gets the blue border. Blue marks a stop or paste that gives a result card; red marks no action.\nRow 1: finish · trigger is the Return finish binding’s event while recording with finish=true (the recording is not a note and Return finishing is live). Route answers route: stop; the recording ends and the result card appears at the cursor.\nRow 2: the same finish · trigger event while recording with finish=false answers route: none. Nothing happens; the recording continues and no result card appears.\nRow 3: paste-last · trigger while IDLE answers route: paste and puts the previous result card at the cursor. Idle does not check finish, so the stage shows finish —.\nRow 4: paste-last · trigger while RECORDING with finish=true answers route: stop; the recording ends and the result card appears at the cursor. Here finish=true is what the app passes: Return finishing is live and Paste last’s own chord is Return (see below).\nOn the phone each row is a card: the first line is the key and session state; the second is finish and the route answer; the third carries the outcome, such as recording ends → AT CURSOR: “See you at noon.” or does nothing · still recording, no result card. The compact legend reads stop/paste → result in blue and none → still recording in red; the same two footnotes appear below.\nAT CURSOR: “See you at noon.” is the same constructed text as Step 3. In rows 1 and 4 it is the finished recording’s result card; in row 3 it is the previous saved result card pasted again.\nThe mapping\nR\no\nu\nt\ne\n(\nfinish\n,\nR\ne\nc\no\nr\nd\ni\nn\ng\n,\n𝐹\n=\nt\nr\nu\ne\n)\n=\ns\nt\no\np\n\n\nR\no\nu\nt\ne\n(\nfinish\n,\nR\ne\nc\no\nr\nd\ni\nn\ng\n,\n𝐹\n=\nf\na\nl\ns\ne\n)\n=\nn\no\nn\ne\n\n\nR\no\nu\nt\ne\n(\npaste-last\n,\nI\nd\nl\ne\n,\n𝐹\n)\n=\np\na\ns\nt\ne\n\n\nR\no\nu\nt\ne\n(\npaste-last\n,\nR\ne\nc\no\nr\nd\ni\nn\ng\n,\n𝐹\n=\nt\nr\nu\ne\n)\n=\ns\nt\no\np\nRoute(finish,Recording,F=true)=stop\nRoute(finish,Recording,F=false)=none\nRoute(paste-last,Idle,F)=paste\nRoute(paste-last,Recording,F=true)=stop\n\t​\n\n\nEvery drawn event has phase trigger; other phases return none for these two bindings.\n\nSymbol\tWhat it is\tWhere it comes from\n\n𝐹\nF\tfinish: whether Return finishing is live for this recording; for Paste last the app also requires its own chord to be Return\treturnFinishes() and the PasteLast chord check in session_hotkeys.go\nfinish\tFinishID, the binding id of the fixed Return finish key\thotkey.go\npaste-last\tPasteLast, the binding id of the Paste last shortcut\thotkey.go\n\nR\ne\nc\no\nr\nd\ni\nn\ng\n/\nI\nd\nl\ne\nRecording/Idle\tSession phase\tThe same four phases as Step 2\n\ns\nt\no\np\n/\nn\no\nn\ne\n/\np\na\ns\nt\ne\nstop/none/paste\tRoute’s answer\tDecision.Action\nThe numbers on the stage\n\nFour rows, one event per row, all phase trigger:\n\nRow\tBinding\tSession phase\t\n𝐹\nF (finish)\tRoute answer\tOutcome\n1\tfinish\tRecording\ttrue\tstop\trecording ends; result card\n2\tfinish\tRecording\tfalse\tnone\tno action; recording continues\n3\tpaste-last\tIdle\tnot checked\tpaste\tprevious result card pasted\n4\tpaste-last\tRecording\ttrue\tstop\trecording ends; result card\n\nNo row measures time or frequency. \n𝐹\nF for row 3 is shown as — because the Idle branch returns paste before looking at it. Derived, not drawn: finish in Idle or Busy returns none for either value of \n𝐹\nF; a paste-last non-trigger event returns none; and paste-last in Recording with \n𝐹\n=\nf\na\nl\ns\ne\nF=false also returns none (it waits). Strict shortcuts does not change these rows because both bindings return before the Strict filter.\n\nThe source checks and omissions\n\nRoute checks the FinishID binding first: with phase Recording, event phase trigger and finish true it returns Stop; otherwise it returns an empty decision (Voxt/internal/hotkey/route.go:84-89). PasteLast is parsed from the binding id and checked before the feature table: a non-trigger event returns nothing; in Idle it returns Paste; in Recording with finish true it returns Stop; every other case falls through to an empty decision (route.go:100-112). The comment explains why: Paste last’s own Return may be the finish the plan dropped for it.\n\nThe finish passed to Route is not the raw setting alone. returnFinishes() is true only while a recording is live, it is not a note, and Return finishing is switched on (Voxt/session_hotkeys.go:230-236, current Voxt/app/session_hotkeys.go:276-282). For a PasteLast event with finish true, the caller also parses Paste last’s configured keys and keeps finish only when they equal Return (Voxt/session_hotkeys.go:149-154, current Voxt/app/session_hotkeys.go:158-163); that is why row 4 needs Paste last’s own chord to be Return. hotkey.Build binds FinishID to Return only when it is enabled and no earlier binding already covers it (Voxt/internal/hotkey/hotkey.go:437-457); the dedup rule uses the same routing answer, so a Paste last assigned Return covers Finish. The stage does not draw Note, Translate or Rewrite sessions; the same rule applies to any non-note recording when the setting is on.\n\nTests pin the four rows: TestRouteFinish expects stop only for Recording with finish true and nothing in Idle or Busy (Voxt/internal/hotkey/hotkey_test.go:450-475); TestRoute expects paste in Idle and nothing for paste-last in Recording with finish false and in Composing (lines 433, 438-439); TestRoutePasteLastRoute checks all four PasteLast cases including Busy (lines 583-601); TestRouteStrict checks that Paste last stops under Strict when finish is true (line 521).\n\nThis step stops at the result card, like Step 3: after a stop the session continues to recognition, clean-up and delivery (Chapter 4 onwards), and assumes the finished result reaches the cursor (Chapter 7 draws the checks and fallback). Row 2’s continued recording has no result card yet. What happens when the last result no longer exists, or where paste goes, is not drawn here; the stage uses the same constructed text and cursor as Step 3. Rows 1 and 4 show the finished recording’s result; row 3 shows the saved previous result.\n\nChecked against current origin/main@46d06d76: the four rows’ behavior is unchanged. route.go has the same branches at lines 86-90 and 111-124; TestRoutePasteLastRoute is at hotkey_test.go:641-655.\n\nNext\n\nThe router has answered for the keys the helper receives. Before any key arrives here, the Mac must let the helper see keys typed in other apps. Step 5 is that gate.\n\nSource\n\nPublic baseline: sglang-omni@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84. Paths are relative to that repository unless marked current.\n\nRoute checks FinishID first, then cancel, then PasteLast: Voxt/internal/hotkey/route.go:84-112; current route.go:86-124.\nBinding ids finish and paste-last: Voxt/internal/hotkey/hotkey.go:285-292,306-330.\nreturnFinishes and the Paste last Return-chord check: pinned Voxt/session_hotkeys.go:149-154,230-236; current Voxt/app/session_hotkeys.go:158-163,276-282.\nFinish binding built from Return, only when enabled and not covered: Voxt/internal/hotkey/hotkey.go:437-457.\nReturn finishing setting, default on: Voxt/internal/settings/features.go:25-34; Voxt/internal/settings/settings.go:383.\nTests: Voxt/internal/hotkey/hotkey_test.go:433,438-439,450-475,516-523,583-601; current hotkey_test.go:641-655.",
+      "bodyScroll": {
+        "sw": 489,
+        "cw": 489
+      },
+      "katex": [
+        {
+          "clientWidth": 441,
+          "scrollWidth": 441,
+          "left": 975.40625,
+          "right": 1416,
+          "displayLeft": 975.40625,
+          "displayRight": 1416,
+          "childLeftOver": 0,
+          "childRightOver": 0,
+          "bodyLeftOver": 0,
+          "bodyRightOver": 0
+        }
+      ],
+      "tables": [
+        {
+          "sw": 441,
+          "cw": 441,
+          "leftOver": 0,
+          "rightOver": 0
+        },
+        {
+          "sw": 441,
+          "cw": 441,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ],
       "panel": {
         "w": 489.59375,
         "h": 900
@@ -45,9 +79,38 @@
       "focusInside": true,
       "docOverflow": 0,
       "bodyOverflow": 0,
-      "katexOverflow": 0,
-      "tableOverflow": 0,
-      "text": "第 4 步 · 先查两个特殊键，再查普通表\n\n一句话： Route 在普通的听写键和取消键规则之前，先检查 Return 结束绑定和粘贴上一条：Return 只在这次录音开着 Return 结束时停止；粘贴上一条在空闲时粘贴已保存的结果，只有它自己的组合键是 Return 且开着 Return 结束时才停止录音。\n\n图上是什么\n四行沿用第 3 步构造的同一段 Transcribe 录音（录音中 · 麦克风开着）和同一张结果卡 光标处：“中午见。”。表格按相位一行一行出现，最新一行有蓝边框。蓝色表示停止或粘贴并得到结果卡；红色表示无动作。\n第 1 行：finish · trigger 是录音中收到 Return 结束绑定、且 finish=true（这段录音不是笔记，并且开着 Return 结束）。路由回答 路由：停止，录音结束，结果卡出现在光标处。\n第 2 行：同一个 finish · trigger 事件，但 finish=false，路由回答 路由：无动作。什么都不发生，录音继续，也没有结果卡。\n第 3 行：paste-last · trigger 在 空闲 状态到达，路由回答 路由：粘贴，把上一张结果卡放到光标处。空闲时不看 finish，所以图上写 finish —。\n第 4 行：paste-last · trigger 在 录音中 且 finish=true 时到达，路由回答 路由：停止，录音结束，结果卡出现在光标处。这里的 finish=true 是 app 传入的 true：Return 结束开着，并且粘贴上一条自己的组合键就是 Return（见下文）。\n手机上一行是一张卡：第 1 行是键和状态，第 2 行是 finish 和路由回答，第 3 行写结果，例如 录音结束 → 光标处：“中午见。” 或 什么都不做 · 仍在录音，没有结果卡。下面的紧凑图例用蓝字 停止/粘贴 → 结果 和红字 无动作 → 继续录音；再下面是同样的两条脚注。\n光标处：“中午见。” 和第 3 步是同一段构造文字：第 1、4 行是录音结束后的结果卡，第 3 行是把上一张保存的结果卡再粘贴一次。\n对应关系\nR\no\nu\nt\ne\n(\nfinish\n,\nR\ne\nc\no\nr\nd\ni\nn\ng\n,\n𝐹\n=\nt\nr\nu\ne\n)\n=\ns\nt\no\np\n\n\nR\no\nu\nt\ne\n(\nfinish\n,\nR\ne\nc\no\nr\nd\ni\nn\ng\n,\n𝐹\n=\nf\na\nl\ns\ne\n)\n=\nn\no\nn\ne\n\n\nR\no\nu\nt\ne\n(\npaste-last\n,\nI\nd\nl\ne\n,\n𝐹\n)\n=\np\na\ns\nt\ne\n\n\nR\no\nu\nt\ne\n(\npaste-last\n,\nR\ne\nc\no\nr\nd\ni\nn\ng\n,\n𝐹\n=\nt\nr\nu\ne\n)\n=\ns\nt\no\np\nRoute(finish,Recording,F=true)=stop\nRoute(finish,Recording,F=false)=none\nRoute(paste-last,Idle,F)=paste\nRoute(paste-last,Recording,F=true)=stop\n\t​\n\n\n画出的四个事件都是 trigger 相位；这两个绑定在其它相位都返回 none。\n\n符号\t是什么\t从哪来\n\n𝐹\nF\tfinish：这次录音的 Return 结束是否有效；对粘贴上一条，app 还要求它自己的组合键是 Return\tsession_hotkeys.go 里的 returnFinishes() 和 PasteLast 组合键检查\nfinish\tFinishID，固定 Return 结束键的绑定 id\thotkey.go\npaste-last\tPasteLast，粘贴上一条快捷键的绑定 id\thotkey.go\n\nR\ne\nc\no\nr\nd\ni\nn\ng\n/\nI\nd\nl\ne\nRecording/Idle\tsession 相位\t与第 2 步相同的四种相位\n\ns\nt\no\np\n/\nn\no\nn\ne\n/\np\na\ns\nt\ne\nstop/none/paste\tRoute 的回答\tDecision.Action\n代入图上的数\n\n四行、每行一个事件，全部是 trigger 相位：\n\n行\t绑定\tsession 相位\t\n𝐹\nF（finish）\t路由回答\t结果\n1\tfinish\tRecording\ttrue\tstop\t录音结束，结果卡出现\n2\tfinish\tRecording\tfalse\tnone\t无动作，录音继续\n3\tpaste-last\tIdle\t不看\tpaste\t粘贴上一张结果卡\n4\tpaste-last\tRecording\ttrue\tstop\t录音结束，结果卡出现\n\n这些行不测量时间或出现频率。第 3 行的 \n𝐹\nF 写成 —，是因为 Idle 分支在检查它之前就返回 paste。推导、未画出：finish 在 Idle 或 Busy 无论 \n𝐹\nF 真假都返回 none；paste-last 非 trigger 事件返回 none；paste-last 在 Recording 且 \n𝐹\n=\nf\na\nl\ns\ne\nF=false 也返回 none（先等）。Strict 快捷键不改变这四行，因为两个绑定都在 Strict 过滤之前返回。\n\n源码里的检查与省略\n\nRoute 先检查 FinishID 绑定：相位是 Recording、事件相位是 trigger、finish 为真时返回 Stop，否则返回空决定（Voxt/internal/hotkey/route.go:84-89）。PasteLast 在解析出绑定 id 之后、普通功能表之前检查：非 trigger 事件返回空；Idle 返回 Paste；Recording 且 finish 为真返回 Stop；其余都落到空决定（route.go:100-112）。源码注释说明了原因：粘贴上一条自己的 Return 可能就是录音计划丢掉的那个结束键。\n\n传给 Route 的 finish 不是只看设置本身。returnFinishes() 只在录音正在进行、不是笔记、并且打开了 Return 结束开关时为真（Voxt/session_hotkeys.go:230-236，当前 Voxt/app/session_hotkeys.go:276-282）。对于 PasteLast 事件，如果 finish 为真，调用方还会解析粘贴上一条配置的键，只有它等于 Return 才保留 finish（Voxt/session_hotkeys.go:149-154，当前 Voxt/app/session_hotkeys.go:158-163）；这就是第 4 行要求粘贴上一条自己的组合键是 Return 的原因。hotkey.Build 只在启用 FinishID 且前面没有绑定已经覆盖时才把 Return 绑给它（Voxt/internal/hotkey/hotkey.go:437-457）；去重规则用的是同一个路由答案（粘贴上一条设在 Return 上就覆盖了 Finish）。舞台没有画 Note、Translate 或 Rewrite 的 session；开着该设置时，同样的规则适用于任何非笔记录音。\n\n测试钉住了四行：TestRouteFinish 要求只有 Recording 且 finish 为真时返回 stop，Idle 和 Busy 都返回空（Voxt/internal/hotkey/hotkey_test.go:450-475）；TestRoute 要求 Idle 返回 paste，paste-last 在 Recording 且 finish 为假、以及在 Composing 都返回空（433、438-439 行）；TestRoutePasteLastRoute 检查 PasteLast 的全部四种情况，包括 Busy（583-601 行）；TestRouteStrict 检查开着 Strict 时 finish 为真的粘贴上一条仍然停止（521 行）。\n\n这一步和第 3 步一样停在结果卡：停止之后，session 接着识别、整理和交付（第 4 章起），并假设结果落到光标（第 7 章画检查和退回答案卡的路径）。第 2 行继续录音，还没有结果卡。上一张结果不存在时会怎样、粘贴去哪里，这里没有画；舞台沿用第 3 步的同一段构造文字和光标位置。第 1、4 行是当前录音结束后的结果，第 3 行是保存下来的上一张结果。\n\n已对照当前 origin/main@46d06d76：四行行为不变。route.go 现在对应分支在 86-90 行和 111-124 行；TestRoutePasteLastRoute 在 hotkey_test.go:641-655。\n\n接下来\n\n路由器对 helper 收到的按键给出了答案。任何一个键到这里之前，Mac 要先允许 helper 看见你在别的 app 里按的键。下一步（第 5 步）就是这道门。\n\n源码出处\n\n公开基线：sglang-omni@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84，路径均相对该仓库（标为当前的除外）。\n\nRoute 先查 FinishID，再查取消键，再查 PasteLast：Voxt/internal/hotkey/route.go:84-112；当前 route.go:86-124。\n绑定 id finish 和 paste-last：Voxt/internal/hotkey/hotkey.go:285-292,306-330。\nreturnFinishes 与粘贴上一条的 Return 组合键检查：固定 Voxt/session_hotkeys.go:149-154,230-236；当前 Voxt/app/session_hotkeys.go:158-163,276-282。\n用 Return 构建 Finish 绑定，只在启用且未被覆盖时：Voxt/internal/hotkey/hotkey.go:437-457。\nReturn 结束设置及默认开启：Voxt/internal/settings/features.go:25-34；Voxt/internal/settings/settings.go:383。\n测试：Voxt/internal/hotkey/hotkey_test.go:433,438-439,450-475,516-523,583-601；当前 hotkey_test.go:641-655。",
+      "bodyScroll": {
+        "sw": 489,
+        "cw": 489
+      },
+      "katex": [
+        {
+          "clientWidth": 441,
+          "scrollWidth": 441,
+          "left": 975.40625,
+          "right": 1416,
+          "displayLeft": 975.40625,
+          "displayRight": 1416,
+          "childLeftOver": 0,
+          "childRightOver": 0,
+          "bodyLeftOver": 0,
+          "bodyRightOver": 0
+        }
+      ],
+      "tables": [
+        {
+          "sw": 441,
+          "cw": 441,
+          "leftOver": 0,
+          "rightOver": 0
+        },
+        {
+          "sw": 441,
+          "cw": 441,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ],
       "panel": {
         "w": 489.59375,
         "h": 900
@@ -58,21 +121,290 @@
       }
     },
     {
-      "name": "deep-zh-390",
+      "name": "deep-en-360",
       "expanded": "true",
       "open": true,
       "focusInside": true,
       "docOverflow": 0,
       "bodyOverflow": 0,
-      "katexOverflow": 0,
-      "tableOverflow": 0,
-      "text": "第 4 步 · 先查两个特殊键，再查普通表\n\n一句话： Route 在普通的听写键和取消键规则之前，先检查 Return 结束绑定和粘贴上一条：Return 只在这次录音开着 Return 结束时停止；粘贴上一条在空闲时粘贴已保存的结果，只有它自己的组合键是 Return 且开着 Return 结束时才停止录音。\n\n图上是什么\n四行沿用第 3 步构造的同一段 Transcribe 录音（录音中 · 麦克风开着）和同一张结果卡 光标处：“中午见。”。表格按相位一行一行出现，最新一行有蓝边框。蓝色表示停止或粘贴并得到结果卡；红色表示无动作。\n第 1 行：finish · trigger 是录音中收到 Return 结束绑定、且 finish=true（这段录音不是笔记，并且开着 Return 结束）。路由回答 路由：停止，录音结束，结果卡出现在光标处。\n第 2 行：同一个 finish · trigger 事件，但 finish=false，路由回答 路由：无动作。什么都不发生，录音继续，也没有结果卡。\n第 3 行：paste-last · trigger 在 空闲 状态到达，路由回答 路由：粘贴，把上一张结果卡放到光标处。空闲时不看 finish，所以图上写 finish —。\n第 4 行：paste-last · trigger 在 录音中 且 finish=true 时到达，路由回答 路由：停止，录音结束，结果卡出现在光标处。这里的 finish=true 是 app 传入的 true：Return 结束开着，并且粘贴上一条自己的组合键就是 Return（见下文）。\n手机上一行是一张卡：第 1 行是键和状态，第 2 行是 finish 和路由回答，第 3 行写结果，例如 录音结束 → 光标处：“中午见。” 或 什么都不做 · 仍在录音，没有结果卡。下面的紧凑图例用蓝字 停止/粘贴 → 结果 和红字 无动作 → 继续录音；再下面是同样的两条脚注。\n光标处：“中午见。” 和第 3 步是同一段构造文字：第 1、4 行是录音结束后的结果卡，第 3 行是把上一张保存的结果卡再粘贴一次。\n对应关系\nR\no\nu\nt\ne\n(\nfinish\n,\nR\ne\nc\no\nr\nd\ni\nn\ng\n,\n𝐹\n=\nt\nr\nu\ne\n)\n=\ns\nt\no\np\n\n\nR\no\nu\nt\ne\n(\nfinish\n,\nR\ne\nc\no\nr\nd\ni\nn\ng\n,\n𝐹\n=\nf\na\nl\ns\ne\n)\n=\nn\no\nn\ne\n\n\nR\no\nu\nt\ne\n(\npaste-last\n,\nI\nd\nl\ne\n,\n𝐹\n)\n=\np\na\ns\nt\ne\n\n\nR\no\nu\nt\ne\n(\npaste-last\n,\nR\ne\nc\no\nr\nd\ni\nn\ng\n,\n𝐹\n=\nt\nr\nu\ne\n)\n=\ns\nt\no\np\nRoute(finish,Recording,F=true)=stop\nRoute(finish,Recording,F=false)=none\nRoute(paste-last,Idle,F)=paste\nRoute(paste-last,Recording,F=true)=stop\n\t​\n\n\n画出的四个事件都是 trigger 相位；这两个绑定在其它相位都返回 none。\n\n符号\t是什么\t从哪来\n\n𝐹\nF\tfinish：这次录音的 Return 结束是否有效；对粘贴上一条，app 还要求它自己的组合键是 Return\tsession_hotkeys.go 里的 returnFinishes() 和 PasteLast 组合键检查\nfinish\tFinishID，固定 Return 结束键的绑定 id\thotkey.go\npaste-last\tPasteLast，粘贴上一条快捷键的绑定 id\thotkey.go\n\nR\ne\nc\no\nr\nd\ni\nn\ng\n/\nI\nd\nl\ne\nRecording/Idle\tsession 相位\t与第 2 步相同的四种相位\n\ns\nt\no\np\n/\nn\no\nn\ne\n/\np\na\ns\nt\ne\nstop/none/paste\tRoute 的回答\tDecision.Action\n代入图上的数\n\n四行、每行一个事件，全部是 trigger 相位：\n\n行\t绑定\tsession 相位\t\n𝐹\nF（finish）\t路由回答\t结果\n1\tfinish\tRecording\ttrue\tstop\t录音结束，结果卡出现\n2\tfinish\tRecording\tfalse\tnone\t无动作，录音继续\n3\tpaste-last\tIdle\t不看\tpaste\t粘贴上一张结果卡\n4\tpaste-last\tRecording\ttrue\tstop\t录音结束，结果卡出现\n\n这些行不测量时间或出现频率。第 3 行的 \n𝐹\nF 写成 —，是因为 Idle 分支在检查它之前就返回 paste。推导、未画出：finish 在 Idle 或 Busy 无论 \n𝐹\nF 真假都返回 none；paste-last 非 trigger 事件返回 none；paste-last 在 Recording 且 \n𝐹\n=\nf\na\nl\ns\ne\nF=false 也返回 none（先等）。Strict 快捷键不改变这四行，因为两个绑定都在 Strict 过滤之前返回。\n\n源码里的检查与省略\n\nRoute 先检查 FinishID 绑定：相位是 Recording、事件相位是 trigger、finish 为真时返回 Stop，否则返回空决定（Voxt/internal/hotkey/route.go:84-89）。PasteLast 在解析出绑定 id 之后、普通功能表之前检查：非 trigger 事件返回空；Idle 返回 Paste；Recording 且 finish 为真返回 Stop；其余都落到空决定（route.go:100-112）。源码注释说明了原因：粘贴上一条自己的 Return 可能就是录音计划丢掉的那个结束键。\n\n传给 Route 的 finish 不是只看设置本身。returnFinishes() 只在录音正在进行、不是笔记、并且打开了 Return 结束开关时为真（Voxt/session_hotkeys.go:230-236，当前 Voxt/app/session_hotkeys.go:276-282）。对于 PasteLast 事件，如果 finish 为真，调用方还会解析粘贴上一条配置的键，只有它等于 Return 才保留 finish（Voxt/session_hotkeys.go:149-154，当前 Voxt/app/session_hotkeys.go:158-163）；这就是第 4 行要求粘贴上一条自己的组合键是 Return 的原因。hotkey.Build 只在启用 FinishID 且前面没有绑定已经覆盖时才把 Return 绑给它（Voxt/internal/hotkey/hotkey.go:437-457）；去重规则用的是同一个路由答案（粘贴上一条设在 Return 上就覆盖了 Finish）。舞台没有画 Note、Translate 或 Rewrite 的 session；开着该设置时，同样的规则适用于任何非笔记录音。\n\n测试钉住了四行：TestRouteFinish 要求只有 Recording 且 finish 为真时返回 stop，Idle 和 Busy 都返回空（Voxt/internal/hotkey/hotkey_test.go:450-475）；TestRoute 要求 Idle 返回 paste，paste-last 在 Recording 且 finish 为假、以及在 Composing 都返回空（433、438-439 行）；TestRoutePasteLastRoute 检查 PasteLast 的全部四种情况，包括 Busy（583-601 行）；TestRouteStrict 检查开着 Strict 时 finish 为真的粘贴上一条仍然停止（521 行）。\n\n这一步和第 3 步一样停在结果卡：停止之后，session 接着识别、整理和交付（第 4 章起），并假设结果落到光标（第 7 章画检查和退回答案卡的路径）。第 2 行继续录音，还没有结果卡。上一张结果不存在时会怎样、粘贴去哪里，这里没有画；舞台沿用第 3 步的同一段构造文字和光标位置。第 1、4 行是当前录音结束后的结果，第 3 行是保存下来的上一张结果。\n\n已对照当前 origin/main@46d06d76：四行行为不变。route.go 现在对应分支在 86-90 行和 111-124 行；TestRoutePasteLastRoute 在 hotkey_test.go:641-655。\n\n接下来\n\n路由器对 helper 收到的按键给出了答案。任何一个键到这里之前，Mac 要先允许 helper 看见你在别的 app 里按的键。下一步（第 5 步）就是这道门。\n\n源码出处\n\n公开基线：sglang-omni@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84，路径均相对该仓库（标为当前的除外）。\n\nRoute 先查 FinishID，再查取消键，再查 PasteLast：Voxt/internal/hotkey/route.go:84-112；当前 route.go:86-124。\n绑定 id finish 和 paste-last：Voxt/internal/hotkey/hotkey.go:285-292,306-330。\nreturnFinishes 与粘贴上一条的 Return 组合键检查：固定 Voxt/session_hotkeys.go:149-154,230-236；当前 Voxt/app/session_hotkeys.go:158-163,276-282。\n用 Return 构建 Finish 绑定，只在启用且未被覆盖时：Voxt/internal/hotkey/hotkey.go:437-457。\nReturn 结束设置及默认开启：Voxt/internal/settings/features.go:25-34；Voxt/internal/settings/settings.go:383。\n测试：Voxt/internal/hotkey/hotkey_test.go:433,438-439,450-475,516-523,583-601；当前 hotkey_test.go:641-655。",
+      "bodyScroll": {
+        "sw": 360,
+        "cw": 360
+      },
+      "katex": [
+        {
+          "clientWidth": 312,
+          "scrollWidth": 312,
+          "left": 24,
+          "right": 336,
+          "displayLeft": 24,
+          "displayRight": 336,
+          "childLeftOver": 0,
+          "childRightOver": 0,
+          "bodyLeftOver": 0,
+          "bodyRightOver": 0
+        }
+      ],
+      "tables": [
+        {
+          "sw": 312,
+          "cw": 312,
+          "leftOver": 0,
+          "rightOver": 0
+        },
+        {
+          "sw": 312,
+          "cw": 312,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ],
+      "panel": {
+        "w": 360,
+        "h": 506.390625
+      },
+      "body": {
+        "w": 360,
+        "h": 394.640625
+      }
+    },
+    {
+      "name": "deep-en-390",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "bodyScroll": {
+        "sw": 390,
+        "cw": 390
+      },
+      "katex": [
+        {
+          "clientWidth": 342,
+          "scrollWidth": 342,
+          "left": 24,
+          "right": 366,
+          "displayLeft": 24,
+          "displayRight": 366,
+          "childLeftOver": 0,
+          "childRightOver": 0,
+          "bodyLeftOver": 0,
+          "bodyRightOver": 0
+        }
+      ],
+      "tables": [
+        {
+          "sw": 342,
+          "cw": 342,
+          "leftOver": 0,
+          "rightOver": 0
+        },
+        {
+          "sw": 342,
+          "cw": 342,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ],
       "panel": {
         "w": 390,
         "h": 506.390625
       },
       "body": {
         "w": 390,
+        "h": 394.640625
+      }
+    },
+    {
+      "name": "deep-en-430",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "bodyScroll": {
+        "sw": 430,
+        "cw": 430
+      },
+      "katex": [
+        {
+          "clientWidth": 382,
+          "scrollWidth": 382,
+          "left": 24,
+          "right": 406,
+          "displayLeft": 24,
+          "displayRight": 406,
+          "childLeftOver": 0,
+          "childRightOver": 0,
+          "bodyLeftOver": 0,
+          "bodyRightOver": 0
+        }
+      ],
+      "tables": [
+        {
+          "sw": 382,
+          "cw": 382,
+          "leftOver": 0,
+          "rightOver": 0
+        },
+        {
+          "sw": 382,
+          "cw": 382,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ],
+      "panel": {
+        "w": 430,
+        "h": 506.390625
+      },
+      "body": {
+        "w": 430,
+        "h": 394.640625
+      }
+    },
+    {
+      "name": "deep-zh-360",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "bodyScroll": {
+        "sw": 360,
+        "cw": 360
+      },
+      "katex": [
+        {
+          "clientWidth": 312,
+          "scrollWidth": 312,
+          "left": 24,
+          "right": 336,
+          "displayLeft": 24,
+          "displayRight": 336,
+          "childLeftOver": 0,
+          "childRightOver": 0,
+          "bodyLeftOver": 0,
+          "bodyRightOver": 0
+        }
+      ],
+      "tables": [
+        {
+          "sw": 312,
+          "cw": 312,
+          "leftOver": 0,
+          "rightOver": 0
+        },
+        {
+          "sw": 312,
+          "cw": 312,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ],
+      "panel": {
+        "w": 360,
+        "h": 506.390625
+      },
+      "body": {
+        "w": 360,
+        "h": 394.640625
+      }
+    },
+    {
+      "name": "deep-zh-390",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "bodyScroll": {
+        "sw": 390,
+        "cw": 390
+      },
+      "katex": [
+        {
+          "clientWidth": 342,
+          "scrollWidth": 342,
+          "left": 24,
+          "right": 366,
+          "displayLeft": 24,
+          "displayRight": 366,
+          "childLeftOver": 0,
+          "childRightOver": 0,
+          "bodyLeftOver": 0,
+          "bodyRightOver": 0
+        }
+      ],
+      "tables": [
+        {
+          "sw": 342,
+          "cw": 342,
+          "leftOver": 0,
+          "rightOver": 0
+        },
+        {
+          "sw": 342,
+          "cw": 342,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ],
+      "panel": {
+        "w": 390,
+        "h": 506.390625
+      },
+      "body": {
+        "w": 390,
+        "h": 394.640625
+      }
+    },
+    {
+      "name": "deep-zh-430",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "bodyScroll": {
+        "sw": 430,
+        "cw": 430
+      },
+      "katex": [
+        {
+          "clientWidth": 382,
+          "scrollWidth": 382,
+          "left": 24,
+          "right": 406,
+          "displayLeft": 24,
+          "displayRight": 406,
+          "childLeftOver": 0,
+          "childRightOver": 0,
+          "bodyLeftOver": 0,
+          "bodyRightOver": 0
+        }
+      ],
+      "tables": [
+        {
+          "sw": 382,
+          "cw": 382,
+          "leftOver": 0,
+          "rightOver": 0
+        },
+        {
+          "sw": 382,
+          "cw": 382,
+          "leftOver": 0,
+          "rightOver": 0
+        }
+      ],
+      "panel": {
+        "w": 430,
+        "h": 506.390625
+      },
+      "body": {
+        "w": 430,
         "h": 394.640625
       }
     }
@@ -106,6 +438,14 @@
       "caught": true,
       "sample": [
         "neg-remove-red-legend@3: red legend presence"
+      ]
+    },
+    {
+      "name": "newest-border-accent",
+      "caught": true,
+      "sample": [
+        "neg-newest-border-accent@3: row 4 border rgb(47, 91, 234) != rgb(28, 27, 25) (width 2px)",
+        "neg-newest-border-accent@3: row 4 border reuses route colour rgb(47, 91, 234)"
       ]
     }
   ],

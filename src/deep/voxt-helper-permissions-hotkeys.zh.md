@@ -192,11 +192,11 @@ $$
 
 ## 第 4 步 · 先查两个特殊键，再查普通表
 
-> **一句话：** `Route` 在普通的听写键和取消键规则之前，先检查 Return 结束绑定和粘贴上一条：Return 只在这次录音开着 Return 结束时停止；粘贴上一条在空闲时粘贴已保存的结果，只有它自己的组合键是 Return 且开着 Return 结束时才停止录音。
+> **一句话：** 在普通听写表之前，`Route` 依次检查 Return 结束、取消键和粘贴上一条：Return 只在这次录音开着 Return 结束时停止；粘贴上一条在空闲时粘贴已保存的结果，只有它自己的组合键是 Return 且开着 Return 结束时才停止录音。
 
 ### 图上是什么
 
-- 四行沿用第 3 步构造的同一段 Transcribe 录音（`录音中 · 麦克风开着`）和同一张结果卡 `光标处：“中午见。”`。表格按相位一行一行出现，最新一行有蓝边框。蓝色表示停止或粘贴并得到结果卡；红色表示无动作。
+- 四行沿用第 3 步构造的同一段 Transcribe 录音（`录音中 · 麦克风开着`）和同一张结果卡 `光标处：“中午见。”`。表格按相位一行一行出现，最新一行有深色边框。蓝色表示停止或粘贴并得到结果卡；红色表示无动作。
 - 第 1 行：`finish · trigger` 是录音中收到 Return 结束绑定、且 `finish=true`（这段录音不是笔记，并且开着 Return 结束）。路由回答 `路由：停止`，录音结束，结果卡出现在光标处。
 - 第 2 行：同一个 `finish · trigger` 事件，但 `finish=false`，路由回答 `路由：无动作`。什么都不发生，录音继续，也没有结果卡。
 - 第 3 行：`paste-last · trigger` 在 `空闲` 状态到达，路由回答 `路由：粘贴`，把上一张结果卡放到光标处。空闲时不看 `finish`，所以图上写 `finish —`。
@@ -208,10 +208,14 @@ $$
 
 $$
 \begin{gathered}
-\mathrm{Route}(\texttt{finish},\mathrm{Recording},F{=}\mathrm{true})=\mathrm{stop}\\
-\mathrm{Route}(\texttt{finish},\mathrm{Recording},F{=}\mathrm{false})=\mathrm{none}\\
-\mathrm{Route}(\texttt{paste-last},\mathrm{Idle},F)=\mathrm{paste}\\
-\mathrm{Route}(\texttt{paste-last},\mathrm{Recording},F{=}\mathrm{true})=\mathrm{stop}
+\mathrm{Route}(\texttt{finish},\mathrm{Recording},F{=}\mathrm{true})\\
+=\mathrm{stop}\\
+\mathrm{Route}(\texttt{finish},\mathrm{Recording},F{=}\mathrm{false})\\
+=\mathrm{none}\\
+\mathrm{Route}(\texttt{paste-last},\mathrm{Idle},F)\\
+=\mathrm{paste}\\
+\mathrm{Route}(\texttt{paste-last},\mathrm{Recording},F{=}\mathrm{true})\\
+=\mathrm{stop}
 \end{gathered}
 $$
 
@@ -262,7 +266,7 @@ $$
 - 绑定 id `finish` 和 `paste-last`：<code>Voxt/internal/hotkey/<wbr>hotkey.go:285-292,<wbr>306-330</code>。
 - `returnFinishes` 与粘贴上一条的 Return 组合键检查：固定 <code>Voxt/session_hotkeys.go:149-154,<wbr>230-236</code>；当前 <code>Voxt/app/session_hotkeys.go:158-163,<wbr>276-282</code>。
 - 用 Return 构建 Finish 绑定，只在启用且未被覆盖时：<code>Voxt/internal/hotkey/<wbr>hotkey.go:437-457</code>。
-- Return 结束设置及默认开启：<code>Voxt/internal/settings/<wbr>features.go:25-34</code>；<code>Voxt/internal/settings/<wbr>settings.go:383</code>。
+- Return 结束设置及默认开启：<code>Voxt/internal/settings/<wbr>features.go:25-34</code>；<code>Voxt/internal/settings/<wbr>settings.go:385</code>。
 - 测试：<code>Voxt/internal/hotkey/<wbr>hotkey_test.go:433,<wbr>438-439,<wbr>450-475,<wbr>516-523,<wbr>583-601</code>；当前 <code>hotkey_test.go:641-655</code>。
 
 ## 第 5 步 · Accessibility 决定按键路线能否开始

@@ -152,7 +152,7 @@
       outcome: t('AT CURSOR: “See you at noon.”', '光标处：“中午见。”'), outcomeSub: t('result card at cursor', '结果卡落到光标'), phoneLine: t('recording ends → AT CURSOR: “See you at noon.”', '录音结束 → 光标处：“中午见。”'), good: true,
     },
   ]);
-  // Step 5: the same created tap, only Input Monitoring differs.
+  // Step 6: the same created tap, only Input Monitoring differs.
   const tapPanels = $derived([
     {
       allowed: false,
@@ -506,7 +506,7 @@
             {@const ry = 55 + ri * 57}
             {#if phase >= ri}
               <g in:fade={{ duration: 250 }}>
-                <rect x="8" y={ry} width="324" height="54" rx="10" fill="var(--bg)" stroke={phase === ri ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === ri ? 2 : 1} />
+                <rect x="8" y={ry} width="324" height="54" rx="10" fill="var(--bg)" stroke={phase === ri ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === ri ? 2 : 1} />
                 <text x="20" y={ry + 15} class="mono">{row.key}</text>
                 <text x="320" y={ry + 15} text-anchor="end" class="label">{row.state}</text>
                 <text x="20" y={ry + 32} class="mono">{row.finish}</text>
@@ -538,7 +538,7 @@
             {@const ry = 96 + ri * 48}
             {#if phase >= ri}
               <g in:fade={{ duration: 250 }}>
-                <rect x="20" y={ry} width="680" height="42" rx="9" fill="var(--bg)" stroke={phase === ri ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === ri ? 2 : 1} />
+                <rect x="20" y={ry} width="680" height="42" rx="9" fill="var(--bg)" stroke={phase === ri ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === ri ? 2 : 1} />
                 <text x={colKey} y={ry + 17} class="mono">{row.key}</text>
                 <text x={colKey} y={ry + 33} class="phasedetail">{row.keySub}</text>
                 <text x={colState} y={ry + 17} class="label">{row.state}</text>

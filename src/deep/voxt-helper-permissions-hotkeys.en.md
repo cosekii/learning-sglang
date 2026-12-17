@@ -192,11 +192,11 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 
 ## Step 4 · Two special keys are checked before the common table
 
-> **In one line:** Before the common dictation and cancel rules, `Route` checks the Return finish binding and Paste last: Return stops a recording only when Return finishing is on for it, while Paste last pastes the saved result in `Idle` and stops the recording only when its own chord is Return and Return finishing is on.
+> **In one line:** Before the common dictation table, `Route` checks Return finish, cancel, then Paste last: Return stops a recording only when Return finishing is on for it, while Paste last pastes the saved result in `Idle` and stops the recording only when its own chord is Return and Return finishing is on.
 
 ### On the stage
 
-- The four rows reuse Step 3's constructed Transcribe recording, `RECORDING · mic on`, and its result card `AT CURSOR: “See you at noon.”`. The table fills one row per phase; the newest row gets the blue border. Blue marks a stop or paste that gives a result card; red marks no action.
+- The four rows reuse Step 3's constructed Transcribe recording, `RECORDING · mic on`, and its result card `AT CURSOR: “See you at noon.”`. The table fills one row per phase; the newest row gets a dark border. Blue marks a stop or paste that gives a result card; red marks no action.
 - Row 1: `finish · trigger` is the Return finish binding's event while recording with `finish=true` (the recording is not a note and Return finishing is live). Route answers `route: stop`; the recording ends and the result card appears at the cursor.
 - Row 2: the same `finish · trigger` event while recording with `finish=false` answers `route: none`. Nothing happens; the recording continues and no result card appears.
 - Row 3: `paste-last · trigger` while `IDLE` answers `route: paste` and puts the previous result card at the cursor. Idle does not check `finish`, so the stage shows `finish —`.
@@ -208,10 +208,14 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 
 $$
 \begin{gathered}
-\mathrm{Route}(\texttt{finish},\mathrm{Recording},F{=}\mathrm{true})=\mathrm{stop}\\
-\mathrm{Route}(\texttt{finish},\mathrm{Recording},F{=}\mathrm{false})=\mathrm{none}\\
-\mathrm{Route}(\texttt{paste-last},\mathrm{Idle},F)=\mathrm{paste}\\
-\mathrm{Route}(\texttt{paste-last},\mathrm{Recording},F{=}\mathrm{true})=\mathrm{stop}
+\mathrm{Route}(\texttt{finish},\mathrm{Recording},F{=}\mathrm{true})\\
+=\mathrm{stop}\\
+\mathrm{Route}(\texttt{finish},\mathrm{Recording},F{=}\mathrm{false})\\
+=\mathrm{none}\\
+\mathrm{Route}(\texttt{paste-last},\mathrm{Idle},F)\\
+=\mathrm{paste}\\
+\mathrm{Route}(\texttt{paste-last},\mathrm{Recording},F{=}\mathrm{true})\\
+=\mathrm{stop}
 \end{gathered}
 $$
 
@@ -262,7 +266,7 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - Binding ids `finish` and `paste-last`: <code>Voxt/internal/hotkey/<wbr>hotkey.go:285-292,<wbr>306-330</code>.
 - `returnFinishes` and the Paste last Return-chord check: pinned <code>Voxt/session_hotkeys.go:149-154,<wbr>230-236</code>; current <code>Voxt/app/session_hotkeys.go:158-163,<wbr>276-282</code>.
 - Finish binding built from Return, only when enabled and not covered: <code>Voxt/internal/hotkey/<wbr>hotkey.go:437-457</code>.
-- Return finishing setting, default on: <code>Voxt/internal/settings/<wbr>features.go:25-34</code>; <code>Voxt/internal/settings/<wbr>settings.go:383</code>.
+- Return finishing setting, default on: <code>Voxt/internal/settings/<wbr>features.go:25-34</code>; <code>Voxt/internal/settings/<wbr>settings.go:385</code>.
 - Tests: <code>Voxt/internal/hotkey/<wbr>hotkey_test.go:433,<wbr>438-439,<wbr>450-475,<wbr>516-523,<wbr>583-601</code>; current <code>hotkey_test.go:641-655</code>.
 
 ## Step 5 · Accessibility decides whether the key route can start
