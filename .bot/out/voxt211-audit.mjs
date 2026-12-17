@@ -110,28 +110,32 @@ const LABELS = {
 const EXPECT = {
   en: {
     title: 'SEVEN STEPS', subtitle: '7 steps · a blue ring marks the current one',
-    caption: 'Seven steps: welcome, permissions, models, three tries and more. Each can be skipped, from Welcome to More.',
+    caption: 'Seven steps: welcome, permissions, models, three tries and more. Each can be skipped; a try is a real session that saves nothing.',
     buttons: ['◀ Back', 'Continue ▶', 'Skip step'],
-    tries: '4–6 are real tries; 7 adds rules',
-    triesDesktop: '4–6 are real tries: Transcribe, Translate, Rewrite. 7 adds per-app rules, the dictionary and shortcuts.',
+    tries: '4–6 are tries: pass with a result ✓',
+    tries2: '7: rules for each app, dictionary, shortcuts',
+    triesDesktop1: '4–6 are real tries: each passes only when its session ends with a result (✓).',
+    triesDesktop2: '7 More: rules for each app (what Voxt does in a named app), the dictionary and shortcuts.',
     skipped: 'skipped', skipWord: '(skipped)',
     footnote: 'the guide starts at Welcome and ends at More',
     loop: 'replays',
-    aria: ['The seven steps are listed in order from Welcome to More', 'Continue moves the ring forward one step', 'Skip step moves on without passing it', 'no step has a check'],
-    status: (n, lab) => `now on: ${n}. ${lab} · not passed yet`,
+    aria: ['The seven steps are listed in order from Welcome to More', 'Continue moves the ring forward one step', 'Skip step moves on without passing it', 'a try is a real session that saves nothing', 'passes only when its session ends with a result', 'giving that step a check', 'rules for each app, which say what Voxt does in a named app', 'no step has a check'],
+    status: (n, lab) => `now on: ${n}. ${lab} · no check yet`,
     chip: (n, lab) => `${n}. ${lab}`,
   },
   zh: {
     title: '七个步骤', subtitle: '7 步 · 蓝框标出当前这一步',
-    caption: '七个步骤：欢迎、权限、模型、三次试用和更多。从欢迎到更多，每步都能跳过。',
+    caption: '七个步骤：欢迎、权限、模型、三次试用和更多。每步都能跳过；试用是一次真会话，什么都不保存。',
     buttons: ['◀ 上一步', '继续 ▶', '跳过这步'],
-    tries: '4–6 是试用；7 加规则',
-    triesDesktop: '4–6 是真跑一次：转写、翻译、改写。7 加按应用的规则、词典和快捷键。',
+    tries: '4–6 是试用：带结果才通过 ✓',
+    tries2: '7：按应用的规则、词典、快捷键',
+    triesDesktop1: '4–6 是真跑一次的试用：会话带着结果结束才算通过（✓）。',
+    triesDesktop2: '7 更多：按应用定的规则（说清 Voxt 在那个应用里做什么）、词典和快捷键。',
     skipped: '跳过', skipWord: '（跳过）',
     footnote: '引导从「欢迎」走到「更多」',
     loop: '会重播',
-    aria: ['七个步骤按顺序列出，从欢迎到更多', '点「继续」蓝框往前挪一步', '「跳过这步」不通过也能往前走', '还没有勾'],
-    status: (n, lab) => `现在在第 ${n}. ${lab} · 还没通过`,
+    aria: ['七个步骤按顺序列出，从欢迎到更多', '点「继续」蓝框往前挪一步', '「跳过这步」不通过也能往前走', '试用是一次真会话，什么都不保存', '只有这次会话带着结果结束才算通过', '那一步才打勾', '按应用定的规则（说清 Voxt 在那个应用里做什么）', '还没有勾'],
+    status: (n, lab) => `现在在第 ${n}. ${lab} · 还没有勾`,
     chip: (n, lab) => `${n}. ${lab}`,
   },
 };
@@ -150,7 +154,7 @@ function problems(rec, d, phase, reducedMode = false) {
   want(d.counter.startsWith('02 /'), `counter ${d.counter}`);
   want(d.lang === rec.lang, `lang ${d.lang} != ${rec.lang}`);
   want(d.W === (phone ? 300 : 720), `W ${d.W}`);
-  want(d.H === (phone ? 254 : 470), `H ${d.H}`);
+  want(d.H === (phone ? 268 : 470), `H ${d.H}`);
   want(has(L.title), `title missing ${JSON.stringify(L.title)}`);
   want(has(L.subtitle) === !phone, `subtitle presence wrong on ${phone ? 'phone' : 'desktop'}`);
   want(d.caption === L.caption, `caption mismatch: ${JSON.stringify(d.caption)}`);
@@ -207,10 +211,12 @@ function problems(rec, d, phase, reducedMode = false) {
   want(has(L.status(cur + 1, LABELS[rec.lang][cur])), `status missing: ${JSON.stringify(L.status(cur + 1, LABELS[rec.lang][cur]))}`);
   if (phone) {
     want(has(L.tries), `phone tries line missing`);
+    want(has(L.tries2), `phone tries line 2 missing`);
     want(!has(L.footnote), `phone should omit footnote`);
     want(has(L.loop), `phone loop label missing`);
   } else {
-    want(contains(L.triesDesktop), `desktop tries line missing`);
+    want(has(L.triesDesktop1), `desktop tries line 1 missing`);
+    want(has(L.triesDesktop2), `desktop tries line 2 missing`);
     want(!has(L.tries), `phone tries line should not be on desktop`);
     want(has(L.footnote), `desktop footnote missing`);
     want(has(L.loop), `desktop loop label missing`);
@@ -307,7 +313,8 @@ try {
       rec.controlsBottom = Math.max(rec.controlsBottom, d.controlsBottom);
       rec.captionTop = Math.max(rec.captionTop, d.captionTop);
       rec.captionBottom = Math.max(rec.captionBottom, d.captionBottom);
-      if (p === 4 && (view.name === 'en-desktop' || view.name === 'zh-desktop' || view.name === 'zh-390' || view.name === 'en-430')) await shot(page, `${view.name}-direct-p4`);
+      if (view.name === 'en-430' || view.name === 'zh-430') await shot(page, `${view.name}-direct-p${p}`);
+      if (p === 4 && view.name !== 'en-430' && view.name !== 'zh-430') await shot(page, `${view.name}-direct-p4`);
     }
     report.rows.push({ ...rec, minFont: +rec.minFont.toFixed(3), controlsBottom: +rec.controlsBottom.toFixed(2), captionTop: +rec.captionTop.toFixed(2), captionBottom: +rec.captionBottom.toFixed(2) });
     await page.close();
@@ -371,8 +378,8 @@ try {
     report.reduced.push({ name: rec.name, phase: d.phase, minFont: +minFont.toFixed(3), controlsBottom: view.phone ? +d.controlsBottom.toFixed(2) : null });
     await page.close();
   }
-  // deep drawer en/zh desktop + zh 390 + en 430
-  for (const view of [views[0], views[1], views[5], views[6]]) {
+  // deep drawer matrix: en/zh desktop + en/zh x 360/390/430
+  for (const view of views) {
     const page = await browser.tab({ width: view.w, height: view.h, mobile: view.phone });
     await openLang(page, view.lang, `${chapter}?step=${STEP}`);
     if (!await waitHydrated(page, view.phone ? 300 : 720)) { ok(false, `${view.name} deep: not hydrated`); await page.close(); continue; }
@@ -384,9 +391,28 @@ try {
       const focused = document.activeElement;
       const pr = panel?.getBoundingClientRect();
       const katex = [...(panel?.querySelectorAll('.katex-display') ?? [])].map((k) => ({ cw: k.clientWidth, sw: k.scrollWidth }));
+      const svg = document.querySelector('.viz svg');
+      const stageMinFont = svg ? Math.min(...[...svg.querySelectorAll('text')].filter((el) => {
+        const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+        return r.width > 0.5 && r.height > 0.5 && cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.05;
+      }).map((el) => { const m = el.getScreenCTM(); return parseFloat(getComputedStyle(el).fontSize) * Math.hypot(m.b, m.d); })) : -1;
+      const cap = document.querySelector('.caption'); const capSpan = cap?.querySelector('span');
+      const outside = document.querySelector('.controls .seg');
+      outside?.focus();
+      const focusAfterOutside = !!panel && panel.contains(document.activeElement);
+      const items = panel ? [...panel.querySelectorAll('button:not(:disabled), a[href], [tabindex="0"]')] : [];
+      const first = items[0], last = items[items.length - 1];
+      let afterShift = false, afterTab = false;
+      if (first && last && first !== last) {
+        first.focus(); panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }));
+        afterShift = document.activeElement === last && panel.contains(document.activeElement);
+        last.focus(); panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
+        afterTab = document.activeElement === first && panel.contains(document.activeElement);
+      }
       return {
         expanded: btn?.getAttribute('aria-expanded'), open: !!panel?.open,
         focusInside: !!panel && !!focused && panel.contains(focused),
+        matchesModal: !!panel?.matches(':modal'), focusAfterOutside, tab: { count: items.length, afterShift, afterTab },
         bodyText: (body?.textContent ?? '').replace(/\\s+/g, ' ').trim(),
         docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         bodyOverflow: body ? body.scrollWidth - body.clientWidth : 0,
@@ -394,16 +420,22 @@ try {
         panelRect: pr ? { l: pr.left, r: pr.right, t: pr.top, b: pr.bottom, w: pr.width, h: pr.height } : null,
         viewport: { w: innerWidth, h: innerHeight },
         headingCount: [...(panel?.querySelectorAll('h2,h3') ?? [])].length,
+        stageMinFont, captionClipped: !!(cap && capSpan && capSpan.getBoundingClientRect().height > cap.getBoundingClientRect().height + 1),
       };
     })()`);
-    const rec = { name: `${view.name}-deep`, lang: view.lang, phone: view.phone };
+    const rec = { name: `${view.name}-deep`, lang: view.lang, phone: view.phone, width: view.w };
     ok(d.expanded === 'true', `${rec.name}: aria-expanded ${d.expanded}`);
     ok(d.open, `${rec.name}: panel not open`);
     ok(d.focusInside, `${rec.name}: focus not inside panel`);
+    ok(d.matchesModal === true, `${rec.name}: dialog is not modal`);
+    ok(d.focusAfterOutside === true, `${rec.name}: background focus escaped the modal`);
+    ok(d.tab.count >= 2 && d.tab.afterShift && d.tab.afterTab, `${rec.name}: Tab containment ${JSON.stringify(d.tab)}`);
     ok(d.docOverflow <= 1, `${rec.name}: document overflow ${d.docOverflow}`);
     ok(d.bodyOverflow <= 1, `${rec.name}: deep body overflow ${d.bodyOverflow}`);
     ok(d.katexOverflow === 0, `${rec.name}: ${d.katexOverflow} KaTeX display overflow(s)`);
-    ok(d.panelRect && d.panelRect.l >= -1 && d.panelRect.r <= d.viewport.w + 1, `${rec.name}: panel horizontal box ${JSON.stringify(d.panelRect)} viewport ${JSON.stringify(d.viewport)}`);
+    ok(d.stageMinFont >= 10, `${rec.name}: stage min font with drawer open ${d.stageMinFont}`);
+    ok(!d.captionClipped, `${rec.name}: caption clipped with drawer open`);
+    ok(d.panelRect && d.panelRect.l >= -1 && d.panelRect.r <= d.viewport.w + 1 && d.panelRect.w > 0 && d.panelRect.w <= d.viewport.w + 1 && d.panelRect.h > 0 && d.panelRect.h <= d.viewport.h + 1, `${rec.name}: panel box ${JSON.stringify(d.panelRect)} viewport ${JSON.stringify(d.viewport)}`);
     const bodyWant = view.lang === 'zh' ? ['七个步骤按顺序列出', '桌面排成一行，手机排成一列', 'obGo'] : ['The seven steps are listed in order', 'on phones they stack in a column', 'obGo'];
     for (const s of bodyWant) ok(d.bodyText.includes(s), `${rec.name}: deep missing ${JSON.stringify(s)}`);
     ok(d.headingCount >= 4, `${rec.name}: deep headings ${d.headingCount}`);
@@ -412,7 +444,7 @@ try {
     await sleep(300);
     const after = await page.evaluate(`({ expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'), open: !!document.getElementById('deep-panel')?.open, focusBack: !!document.activeElement?.classList.contains('deep') })`);
     ok(after.expanded === 'false' && !after.open && after.focusBack, `${rec.name}: close state ${JSON.stringify(after)}`);
-    report.deep.push({ ...rec, expanded: d.expanded, open: d.open, focusInside: d.focusInside, docOverflow: d.docOverflow, bodyOverflow: d.bodyOverflow, katexOverflow: d.katexOverflow, panelRect: d.panelRect, viewport: d.viewport });
+    report.deep.push({ ...rec, expanded: d.expanded, open: d.open, focusInside: d.focusInside, matchesModal: d.matchesModal, focusAfterOutside: d.focusAfterOutside, tab: d.tab, docOverflow: d.docOverflow, bodyOverflow: d.bodyOverflow, katexOverflow: d.katexOverflow, stageMinFont: d.stageMinFont, panelRect: d.panelRect, viewport: d.viewport });
     await page.close();
   }
   // negative controls: baseline and each mutation through the same predicates
