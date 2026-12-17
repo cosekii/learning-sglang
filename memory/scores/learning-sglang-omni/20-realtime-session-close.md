@@ -1,5 +1,19 @@
 # 第 20 章评分卡 · Close a realtime session
 
+## 2026-12-16 作者修复 · Omni-161 Step 3 手机文本归属
+
+**general reviewer 终审 scoped GO：Step 3 与 Step 2→3→4 接缝易读 12/12、原十二项 24/24、0 内容洞、0 个已观察最终显示洞（DOM 几何）。** 这是作者材料，不是协调 verdict；Omni-161 保持开放，本章保持 `ready:false`。
+
+| 步／接缝 | 易读 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | R1 小学生复述 |
+|---|---:|---:|---:|---|
+| 3（含 Step 2→3→4 接缝） | 12 | 24 | 0 / 0 | 清理完成后，程序先结束回答文字，再标 cancelled，再发 session 关闭回执，最后用 1000 关闭连接。 |
+
+- 手机 `response.done · cancelled/client_closed` 保留完整字段，只从较宽的 `result` 样式改为现有 `tag` 样式。桌面、协议字段和相位顺序不变。
+- `scripts/omni20-step-audit.mjs` 新增 SVG text→own-card containment 门，并允许用 `OUT` 保存定向证据。基线 `.bot/out/omni161-before/report-s3.json` 复现 **57** 个越框失败；最终 `.bot/out/omni161-after/report-s3.json` 为 **13 stage entries、90 states（含 2 reduced）＋8 deep states、M=1／S=F=X=0、failures=[]**。
+- 最终最低桌面／手机字 **10.999962／10.999994 CSS px**，手机 controls 最大底边 **842.796875 < 844**。中文 390 px 原 **6.208469 CSS px** 右侧越框已归零。
+- 硬门：build **139 页**；Ch.20 transcript 连跑同 SHA-256 `ade7b1a67f2e70ccca6c8f145be3f71bbf73235cef73610ac176541d401b312f`、4 steps、0 flags；Step 3 readability **0 mechanical problems**；deep-check 4 steps；英文全章 mobile、中文 Step 3 mobile、zh-check 和 `git diff --check` 全过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`，`transcript/README.md` 不含临时行。
+- 代表图 `.bot/out/omni161-after/s3-zh-390-direct-final.png`。当前模型和 reviewer 均未读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实 Python 测试／socket／服务器／模型／GPU、辅助技术和全站回归未运行。
+
 ## 2026-12-15 协调固定复审 `8510a24c` · Omni-147 Step 4 与相邻接缝
 
 **Step 4 与 Step 2→3→4 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞，Omni-147 关闭。本章保持 `ready:false`，不扩全章；后续 Omni-148 提交不继承本 verdict。**

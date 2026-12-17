@@ -6,7 +6,7 @@ const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
 const FINAL_PHASE = [3, 5, 7, 8][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No phase count for Step ${STEP}`);
-const OUT = new URL('../.bot/out/omni20-audit/', import.meta.url).pathname;
+const OUT = process.env.OUT || new URL('../.bot/out/omni20-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [], stageEntries = [], deepEntries = [];
@@ -67,6 +67,13 @@ const stateExpression = `(() => {
   }
   const undefinedVars = [...vars].filter((name) => !getComputedStyle(svg).getPropertyValue(name).trim());
   const firstFill = fig.querySelector('rect') ? getComputedStyle(fig.querySelector('rect')).fill : null;
+  const cardOverflow = [...fig.querySelectorAll('[data-text-done], [data-response-done], [data-session-closed], [data-socket-close]')].flatMap((card) => {
+    const text = card.nextElementSibling;
+    if (!text || text.tagName.toLowerCase() !== 'text' || !shown(card) || !shown(text)) return [];
+    const c = card.getBoundingClientRect(), r = text.getBoundingClientRect();
+    const overflow = Math.max(c.left - r.left, r.right - c.right, c.top - r.top, r.bottom - c.bottom, 0);
+    return overflow > 1 ? [{ text: text.textContent.trim(), overflow, left: c.left - r.left, right: r.right - c.right, top: c.top - r.top, bottom: r.bottom - c.bottom }] : [];
+  });
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
   const captionEl = document.querySelector('.caption');
@@ -88,7 +95,7 @@ const stateExpression = `(() => {
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, footnoteCollisions, undefinedVars, firstFill,
+    overflow, overlaps, footnoteCollisions, undefinedVars, firstFill, cardOverflow,
     request: value('[data-close-request]', 'data-close-request'),
     arrow: value('[data-close-arrow]', 'data-close-arrow'),
     recap: value('[data-close-recap]', 'data-close-recap'),
@@ -239,6 +246,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         if (state.counter !== counterText) fail(scope, `counter ${state.counter}, expected ${counterText}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
+        for (const item of state.cardOverflow) fail(scope, `phase ${state.phase} own-card overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         for (const item of state.footnoteCollisions) fail(scope, `phase ${state.phase} footnote collision ${JSON.stringify(item)}`);
         for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);

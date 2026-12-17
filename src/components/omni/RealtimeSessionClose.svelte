@@ -266,7 +266,7 @@
           <rect data-text-done={phase >= 4 ? 'sent' : phase >= 1 ? 'queued' : 'hidden'} x="18" y="142" width="264" height="24" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 ? 2 : 1} opacity={phase >= 1 ? 1 : 0.35} />
           <text x="30" y="159" class="result">response.output_text.done · "{CLOSE_VISIBLE_TEXT}"</text>
           <rect data-response-done={phase >= 5 ? 'sent' : phase >= 2 ? 'queued' : 'hidden'} x="18" y="174" width="264" height="24" rx="6" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} opacity={phase >= 2 ? 1 : 0.35} />
-          <text x="30" y="191" class="result">response.done · cancelled/{CLOSE_CLIENT_REASON}</text>
+          <text x="30" y="191" class="tag">response.done · cancelled/{CLOSE_CLIENT_REASON}</text>
           <rect data-session-closed={phase >= 6 ? 'sent' : phase >= 3 ? 'queued' : 'hidden'} x="18" y="206" width="264" height="24" rx="6" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 6 ? 2 : 1} opacity={phase >= 3 ? 1 : 0.35} />
           <text x="30" y="223" class="result">session.closed · {CLOSE_CLIENT_EVENT_ID}</text>
           <rect data-socket-close={phase >= 7 ? 'closed' : 'hidden'} x="18" y="238" width="264" height="24" rx="6" fill={phase >= 7 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 7 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 7 ? 2 : 1} opacity={phase >= 7 ? 1 : 0.35} />
