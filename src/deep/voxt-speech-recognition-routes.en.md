@@ -344,7 +344,7 @@ These are public measurements, not the pinned baseline. #4589's 290 ms row is gu
 
 ### Next
 
-That Final can fail after the stop. The next step shows how the session keeps the preview it already had.
+Step 6 said the Final checks the preview text as a guess; the next step opens that check: one prompt pass compares the target's own picks with the guesses, keeps the matching prefix, trims the first miss and continues from its own pick.
 
 ### Sources
 
@@ -361,7 +361,73 @@ The public segmented-recognition, prefill and reuse records, with their negative
 
 Public reuse lineage and measurements: #3780 → #4182 (realtime refresh reuse) → #4589 (Final reuse measurement) → #4650 (verified guesses) → #4707 (encoder and KV reuse in realtime segment finalization), with their kept open items in this page's “What this chapter leaves out, and why”.
 
-## Step 7 · A failed Final keeps the preview text
+## Step 7 · One prompt pass checks guessed tokens
+
+> **In one line:** A short list of guessed tokens rides with the prompt in one forward pass; the target model compares its own next-token picks with the guesses from left to right, commits the matching prefix, trims the unmatched guesses, and continues from its own pick at the first mismatch.
+
+### On the stage
+
+- This step stays on local Qwen3-ASR and expands Step 6's sentence that the Final checks the preview text as a guess token by token. It also applies when a refresh carries retained text as guesses: the realtime setup assigns `guessed_token_ids` before a refresh decode (`realtime.cpp:194-216`), and a DFlash prompt pass checks guesses the same way (`dflash_draft.cpp:246-284`).
+- The example is constructed: one prompt, then three guessed tokens `Good`, `morning`, `.`. Every word is one token in this example. Blue marks the prompt and guesses; orange marks the target's own picks and the kept prefix; red marks the first miss and the dropped guess.
+- The target model is the one that writes the Final text. A guess is a token it is asked to check before selecting the guess itself. In one `prompt pass` the prompt and all three guesses go through the model together.
+- The target picks its own next token at each of those positions: after the prompt it picks `Good`, after guess 1 it picks `morning`, and after guess 2 it picks `!`. These three picks are the three checks shown under the guesses; the code also computes one more pick after the last guess, used only when every guess matches.
+- The compare loop runs left to right. Pick 1 matches guess 1 (`Good`), so `accepted_count` becomes 1; pick 2 matches guess 2 (`morning`), so `accepted_count` becomes 2; pick 3 (`!`) does not match guess 3 (`.`), so the loop stops at the first miss. Guesses after a miss are never accepted.
+- The model commits the two matched guesses, then trims the saved model positions: 3 guessed slots minus 2 accepted = 1 slot removed. The saved positions now hold only the prompt and the two kept guesses; the unmatched `.` is dropped.
+- The target's own pick at that index, `predicted[accepted_count]` = `!`, becomes the next token. If it is a stop token, the decode finishes; otherwise plain decoding continues from `!`.
+
+### Formula
+
+$$
+a=\max\{k\in[0,n]:P_i=g_i\ (i<k)\}
+$$
+
+$$
+\text{trim}=n-a,\qquad \text{next}=P_a
+$$
+
+| Symbol | Meaning | Where it comes from |
+|---|---|---|
+| $n$ | Number of guessed tokens | This example's 3 guesses; `guessed_count` |
+| $g_i$ | Guess $i$, counting from 0 | This example's `Good`, `morning`, `.` |
+| $P_i$ | Target's own next-token pick at the position that checks guess $i$: after the prompt for $i=0$, after guess $i-1$ for $i\ge1$ | `predicted` from the prompt pass; code slices logits from `length - guessed_count - 1` |
+| $a$ | `accepted_count`: how many guesses matched from the start | The loop's `accepted_count` |
+| $\text{trim}$ | Saved positions removed | `cache.Trim(guessed_count - accepted_count)` |
+| $\text{next}$ | Next token after the accepted prefix | `predicted[accepted_count]` |
+
+The prompt pass concatenates the prompt embeddings and the guess embeddings (`qwen3_asr_transcriber.cpp:372-377`), runs one forward pass, and takes `argmax` over the logits from the last prompt position through the last guess (`:379-384`). The compare loop and trim are `:386-395`; `next_token` is `:396-397`, followed by plain decoding at `:400-403`.
+
+### The numbers on the stage
+
+| Quantity | Calculation | Result |
+|---|---|---:|
+| Guesses | Constructed: `Good`, `morning`, `.` | 3 |
+| Target picks after prompt, guess 1, guess 2 | Constructed: `Good`, `morning`, `!` | 3 picks |
+| Matches | `Good = Good`; `morning = morning`; `! ≠ .` | 2 matches, then first miss |
+| `accepted_count` | $a$ | 2 |
+| Trimmed slots | $3-2$ | 1 slot |
+| Remaining saved positions | 1 prompt + 2 kept guesses | prompt + 2 |
+| Next token | $P_2$ | `!` |
+
+The prompt, tokens, picks and counts are constructed. The single prompt pass, left-to-right comparison, prefix commit, trim and continuation are the pinned code's. No measured DFlash latency is drawn on the stage.
+
+### DFlash and the public numbers
+
+The DFlash draft path uses the same prompt-pass check when guesses ride in the prompt (`dflash_draft.cpp:246-284`), and after that verifies each proposed block the same way: compare the target's predictions with the proposed tokens in order, commit the matching prefix plus the target's next prediction, and trim the cache to the accepted positions (`dflash_draft.cpp:303-351`). In the pinned transcriber, the non-draft branch above runs these guessed-token checks when a refresh supplies guesses (`qwen3_asr_transcriber.cpp:360-404`).
+
+The public #3285 DFlash measurements are in this chapter's notes (the "What this chapter leaves out, and why" panel). They are two separate samples: a 392-clip decode-throughput table, and a kept negative on a different 18-minute single chunk where the draft was slower. The benchmark tables are not bound to an exact measurement SHA, and the two samples do not merge into a universal speedup; the stage does not draw either number.
+
+### Next
+
+The guessed-token check can still fail later. The next step shows a Final that fails after the stop and how the session keeps the preview it already had.
+
+### Sources
+
+- Guessed-token prompt pass, compare, trim and next token: `sglang_omni_mlx/native/src/qwen3_asr/qwen3_asr_transcriber.cpp:360-404` at public `sglang-omni@42b5b8cc1a`.
+- Retained text as guessed tokens on a refresh: `sglang_omni_mlx/native/src/qwen3_asr/realtime.cpp:194-216`.
+- DFlash prompt pass checking the same guesses and block verification: `sglang_omni_mlx/native/src/common/dflash_draft.cpp:246-284,303-351`.
+- Public DFlash measurement record and its separate kept negative: PR #3285 in this chapter's notes.
+
+## Step 8 · A failed Final keeps the preview text
 
 > **In one line:** The same 3-second recording, but its Final fails after the stop. The session keeps the last preview, shows a warning, and sends that text on to cleanup instead of dropping it.
 
@@ -408,13 +474,13 @@ Pinned baseline `sglang-omni@0e641996a0c269601d03f1cb29d3f46d7cb345a6`; re-verif
 - `Salvager` interface: `Voxt/internal/asr/asr.go`.
 - Pinned baseline lines: `run_listen.go:235-240,342-385,426-436`.
 
-## Step 8 · Recognition hands over raw text
+## Step 9 · Recognition hands over raw text
 
 > **In one line:** The selected ASR route returns one recognized result, which the session stores in `Snapshot.Raw`; language-model connection and credentials are questions for the next chapter.
 
 ### On the stage
 
-- This step starts a new constructed successful run, separate from Step 7's failed Final. Orange contains the recognition result cleanup receives: this run's Final text, “Good morning.” (Step 7's kept preview had no closing period). It is not three drafts added together or two file pieces left separate.
+- This step starts a new constructed successful run, separate from Step 8's failed Final. Orange contains the recognition result cleanup receives: this run's Final text, “Good morning.” (Step 8's kept preview had no closing period). It is not three drafts added together or two file pieces left separate.
 - “Raw text” means recognized wording before language-model cleanup. It does not mean raw PCM audio.
 - `Snapshot.Raw` is the session field that stores this text. The code also trims surrounding whitespace and removes a configured end word; this sentence has neither, so it remains unchanged.
 - The dashed blue box asks the next chapter's questions: what else the language model receives and where its API key lives. A language model organises the wording; this chapter has not performed that cleanup.
@@ -448,7 +514,7 @@ If processing leaves `raw` empty, the session does not pass blank text onward as
 
 ### Chapter boundary
 
-The chapter has now answered: choose one of three routes; file recognition waits for the whole recording while streaming supplies replaceable drafts; oversized files split at quiet places and join in order; default local Omni follows previews with a Final; a Final that fails after the stop keeps the preview text as degraded when salvaged text is non-empty and the stream reader stops, while a break during recording still fails.
+The chapter has now answered: choose one of three routes; file recognition waits for the whole recording while streaming supplies replaceable drafts; oversized files split at quiet places and join in order; default local Omni follows previews with a Final; one prompt pass checks guessed tokens, keeps the matching prefix, trims the first miss and continues from its own pick; a Final that fails after the stop keeps the preview text as degraded when salvaged text is non-empty and the stream reader stops, while a break during recording still fails.
 
 It has not covered language-model requests, wording cleanup, API-key storage or insertion into another app. The last stage deliberately stops at visible raw text rather than claiming that cleanup has already happened.
 

@@ -1,0 +1,2817 @@
+{
+  "base": "http://127.0.0.1:4377/learning-sglang",
+  "checks": 16844,
+  "states": 120,
+  "failures": [],
+  "minFont": {
+    "size": 11,
+    "text": "loops",
+    "step": 7,
+    "lang": "en",
+    "view": "desktop",
+    "width": 1440,
+    "phase": 0
+  },
+  "maxPhoneControlsBottom": 834.22,
+  "phaseObservations": [
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 0,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 1,
+      "accepted": "0",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "pending",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 2,
+      "accepted": "1",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "pending",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 3,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "pending"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 4,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "pending",
+        "pending",
+        "miss"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 5,
+      "accepted": "2",
+      "next": "",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": true,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": true,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": true,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": true,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": true,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": true,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": true,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": true,
+      "phase": 6,
+      "accepted": "2",
+      "next": "!",
+      "guesses": [
+        "kept",
+        "kept",
+        "dropped"
+      ],
+      "checks": [
+        "match",
+        "match",
+        "miss"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "width": 1440,
+      "states": 7
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "width": 1440,
+      "states": 7
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "width": 390,
+      "states": 7
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "width": 390,
+      "states": 7
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "width": 430,
+      "states": 7
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "width": 430,
+      "states": 7
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "width": 360,
+      "states": 7
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "width": 360,
+      "states": 7
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": false,
+      "width": 1440,
+      "states": 7
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "previous",
+      "reduced": false,
+      "width": 1440,
+      "states": 7
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": false,
+      "width": 390,
+      "states": 7
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "previous",
+      "reduced": false,
+      "width": 390,
+      "states": 7
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": false,
+      "width": 430,
+      "states": 7
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "previous",
+      "reduced": false,
+      "width": 430,
+      "states": 7
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": false,
+      "width": 360,
+      "states": 7
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "previous",
+      "reduced": false,
+      "width": 360,
+      "states": 7
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": true,
+      "width": 1440,
+      "states": 1
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": true,
+      "width": 390,
+      "states": 1
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": true,
+      "width": 430,
+      "states": 1
+    },
+    {
+      "lang": "en",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": true,
+      "width": 360,
+      "states": 1
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct",
+      "reduced": true,
+      "width": 1440,
+      "states": 1
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct",
+      "reduced": true,
+      "width": 390,
+      "states": 1
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "entry": "direct",
+      "reduced": true,
+      "width": 430,
+      "states": 1
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "entry": "direct",
+      "reduced": true,
+      "width": 360,
+      "states": 1
+    }
+  ],
+  "shots": [
+    {
+      "file": "en-desktop-direct-p0.png",
+      "before": 0,
+      "after": 0,
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct"
+    },
+    {
+      "file": "en-desktop-direct-p1.png",
+      "before": 1,
+      "after": 1,
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct"
+    },
+    {
+      "file": "en-desktop-direct-p2.png",
+      "before": 2,
+      "after": 2,
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct"
+    },
+    {
+      "file": "en-desktop-direct-p3.png",
+      "before": 3,
+      "after": 3,
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct"
+    },
+    {
+      "file": "en-desktop-direct-p4.png",
+      "before": 4,
+      "after": 4,
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct"
+    },
+    {
+      "file": "en-desktop-direct-p5.png",
+      "before": 5,
+      "after": 5,
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct"
+    },
+    {
+      "file": "en-desktop-direct-p6.png",
+      "before": 6,
+      "after": 6,
+      "lang": "en",
+      "view": "desktop",
+      "entry": "direct"
+    },
+    {
+      "file": "zh-desktop-direct-p4.png",
+      "before": 4,
+      "after": 4,
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct"
+    },
+    {
+      "file": "zh-desktop-direct-p5.png",
+      "before": 5,
+      "after": 5,
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct"
+    },
+    {
+      "file": "zh-desktop-direct-p6.png",
+      "before": 6,
+      "after": 6,
+      "lang": "zh",
+      "view": "desktop",
+      "entry": "direct"
+    },
+    {
+      "file": "zh-390-direct-p0.png",
+      "before": 0,
+      "after": 0,
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct"
+    },
+    {
+      "file": "zh-390-direct-p1.png",
+      "before": 1,
+      "after": 1,
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct"
+    },
+    {
+      "file": "zh-390-direct-p2.png",
+      "before": 2,
+      "after": 2,
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct"
+    },
+    {
+      "file": "zh-390-direct-p3.png",
+      "before": 3,
+      "after": 3,
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct"
+    },
+    {
+      "file": "zh-390-direct-p4.png",
+      "before": 4,
+      "after": 4,
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct"
+    },
+    {
+      "file": "zh-390-direct-p5.png",
+      "before": 5,
+      "after": 5,
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct"
+    },
+    {
+      "file": "zh-390-direct-p6.png",
+      "before": 6,
+      "after": 6,
+      "lang": "zh",
+      "view": "w390",
+      "entry": "direct"
+    }
+  ],
+  "deepDrawers": [
+    {
+      "lang": "en",
+      "view": "w360",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "panelW": 360,
+      "katexOverflow": [
+        0,
+        0
+      ],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "hasFormula": true
+    },
+    {
+      "lang": "en",
+      "view": "w390",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "panelW": 390,
+      "katexOverflow": [
+        0,
+        0
+      ],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "hasFormula": true
+    },
+    {
+      "lang": "en",
+      "view": "w430",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "panelW": 430,
+      "katexOverflow": [
+        0,
+        0
+      ],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "hasFormula": true
+    },
+    {
+      "lang": "en",
+      "view": "desktop",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "panelW": 489.6,
+      "katexOverflow": [
+        0,
+        0
+      ],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "hasFormula": true
+    },
+    {
+      "lang": "zh",
+      "view": "w360",
+      "width": 360,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "panelW": 360,
+      "katexOverflow": [
+        0,
+        0
+      ],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "hasFormula": true
+    },
+    {
+      "lang": "zh",
+      "view": "w390",
+      "width": 390,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "panelW": 390,
+      "katexOverflow": [
+        0,
+        0
+      ],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "hasFormula": true
+    },
+    {
+      "lang": "zh",
+      "view": "w430",
+      "width": 430,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "panelW": 430,
+      "katexOverflow": [
+        0,
+        0
+      ],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "hasFormula": true
+    },
+    {
+      "lang": "zh",
+      "view": "desktop",
+      "width": 1440,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "panelW": 489.6,
+      "katexOverflow": [
+        0,
+        0
+      ],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "hasFormula": true
+    }
+  ],
+  "negativeControls": [
+    {
+      "mutation": "accepted-text-1",
+      "issues": 1,
+      "sample": "accepted text \"accepted_count = 1\" != accepted_count = 2"
+    },
+    {
+      "mutation": "pick-text-wrong",
+      "issues": 1,
+      "sample": "pick 1 \".\" != \"Good\""
+    },
+    {
+      "mutation": "guess-state-wrong",
+      "issues": 1,
+      "sample": "guess 1 state dropped != kept (phase 6)"
+    },
+    {
+      "mutation": "trim-text-empty",
+      "issues": 1,
+      "sample": "trim text \"no trim\" != 3 − 2 = 1 slot cut"
+    }
+  ],
+  "seconds": 132,
+  "unexpected": [],
+  "pass": true
+}

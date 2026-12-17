@@ -344,7 +344,7 @@ $$
 
 ### 接下来
 
-停止后这次 Final 可能失败。下一步看 session 怎样留住已有的预览。
+第 6 步说 Final 把预览文字当作猜测核对；下一步打开这次核对：一次 prompt pass 把 target 自己的选择和猜测按顺序比较，留下对上的前缀，截掉第一个错，再从自选的字继续。
 
 ### 源码出处
 
@@ -361,7 +361,73 @@ $$
 
 公开复用谱系与测量：#3780 → #4182（realtime 刷新复用）→ #4589（Final 复用测量）→ #4650（verified guesses）→ #4707（realtime 分段定稿时的 encoder 与 KV 复用），未闭环项收在本页末尾的「本章少讲了什么，为什么」。
 
-## 第 7 步 · Final 失败时留住预览文字
+## 第 7 步 · 一次 prompt pass 核对猜测的 token
+
+> **一句话：** 一串猜测的 token 跟着 prompt 在同一次前向里交给 target 模型；target 从左到右比较自己选的下一个 token 和这些猜测，留下对上的开头，截掉对不上的猜测，再从第一个错处的自选字继续解码。
+
+### 图上是什么
+
+- 本步仍是第 1 步的本机 Qwen3-ASR，把第 6 步那句「Final 把预览文字当作猜测逐 token 核对」展开。刷新时保留的文字作为猜测也会走这条核对：realtime 配置在一次刷新解码前设置 `guessed_token_ids`（`realtime.cpp:194-216`），DFlash 的 prompt pass 也按同样方式核对猜测（`dflash_draft.cpp:246-284`）。
+- 例子是构造的：一个 prompt，后面三个猜测 token `Good`、`morning`、`.`。本例里一个词就是一个 token。蓝色表示 prompt 和猜测，橙色表示 target 自己的选择和留下的前缀，红色表示第一个对不上的地方和被丢掉的猜测。
+- target 模型就是写最终文字的模型。猜测是在它自己选之前先交给它核对的一个 token。一次 `prompt pass` 把 prompt 和三个猜测一起送进模型。
+- target 在这些位置各自选下一个 token：prompt 之后选 `Good`，猜 1 之后选 `morning`，猜 2 之后选 `!`。这三个选择就是猜测下面画出的三次核对；代码在最后一个猜测之后还会多算一个选择，只在所有猜测都对上时才用到。
+- 比较循环从左往右走。第 1 个选择和猜 1 一样（`Good`），`accepted_count` 变成 1；第 2 个选择和猜 2 一样（`morning`），`accepted_count` 变成 2；第 3 个选择 `!` 不等于猜 3 `.`，循环停在第一个错处。错处后面的猜测一律不接受。
+- 模型提交这两个对上的猜测，再截掉保存的模型位置：3 个猜测格减 2 个接受格，截掉 1 格。保存的位置只剩 prompt 和留下的两个猜测，对不上的 `.` 被丢掉。
+- target 在这个下标处自己选的字，也就是 `predicted[accepted_count]` = `!`，成为下一个 token。如果它是停止 token，解码就结束；否则从 `!` 开始继续普通解码。
+
+### 公式
+
+$$
+a=\max\{k\in[0,n]:P_i=g_i\ (i<k)\}
+$$
+
+$$
+\text{trim}=n-a,\qquad \text{next}=P_a
+$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $n$ | 猜测的 token 数 | 本例 3 个猜测；`guessed_count` |
+| $g_i$ | 从 0 数第 $i$ 个猜测 | 本例的 `Good`、`morning`、`.` |
+| $P_i$ | target 自己在核对第 $i$ 个猜测的位置选的下一个 token：$i=0$ 是 prompt 之后，$i\ge1$ 是猜 $i-1$ 之后 | prompt pass 的 `predicted`；代码从 `length - guessed_count - 1` 开始切 logits |
+| $a$ | `accepted_count`：从开头连续对上了几个猜测 | 循环里的 `accepted_count` |
+| $\text{trim}$ | 截掉的已保存位置数 | `cache.Trim(guessed_count - accepted_count)` |
+| $\text{next}$ | 接在接受前缀之后的 token | `predicted[accepted_count]` |
+
+prompt pass 把 prompt 的 embedding 和猜测的 embedding 拼在一起（`qwen3_asr_transcriber.cpp:372-377`），跑一次前向，再从最后那个 prompt 位置到最后一个猜测取 logits 的 `argmax`（`:379-384`）。比较循环和截尾在 `:386-395`，`next_token` 在 `:396-397`，接着普通解码在 `:400-403`。
+
+### 代入图上的数
+
+| 要算的量 | 算式 | 结果 |
+|---|---|---:|
+| 猜测 | 构造：`Good`、`morning`、`.` | 3 |
+| prompt、猜 1、猜 2 之后 target 的选择 | 构造：`Good`、`morning`、`!` | 3 个选择 |
+| 比较 | `Good = Good`；`morning = morning`；`! ≠ .` | 对上 2 个，然后第一个错 |
+| `accepted_count` | $a$ | 2 |
+| 截掉的格数 | $3-2$ | 1 格 |
+| 留下的已保存位置 | 1 个 prompt + 2 个留下的猜测 | prompt + 2 |
+| 下一个 token | $P_2$ | `!` |
+
+prompt、token、选择和计数都是构造的。一次 prompt pass、从左到右比较、提交前缀、截尾和继续解码来自固定源码。舞台上没有画任何实测 DFlash 延迟数字。
+
+### DFlash 与公开数字
+
+DFlash draft 路径在猜测跟着 prompt 一起进来时用同样的 prompt pass 核对（`dflash_draft.cpp:246-284`）；之后每轮提出的块也按同样方式核对：把 target 的预测和提出的 token 按顺序比较，提交对上的前缀再加 target 自己的下一个预测，把 cache 截到接受的几个位置（`dflash_draft.cpp:303-351`）。在固定源码里，刷新给出猜测时，上面那条非 draft 分支也会跑这套猜测核对（`qwen3_asr_transcriber.cpp:360-404`）。
+
+公开的 #3285 DFlash 测量写在章级说明里（本页末尾的「本章少讲了什么，为什么」）。它们是两个不同样本：一张 392 段录音的 decode 吞吐表，以及另一条保留的负结果——18 分钟的单 chunk，draft 更慢。benchmark 表没有绑定精确的测量 SHA，两个样本不合并成普遍提速；舞台两个数字都不画。
+
+### 接下来
+
+这次猜测核对之后，Final 仍可能失败。下一步看停止后 Final 失败时，session 怎样留住已有的预览。
+
+### 源码出处
+
+- 猜测的 prompt pass、比较、截尾与下一个 token：公开 `sglang-omni@42b5b8cc1a` 的 `sglang_omni_mlx/native/src/qwen3_asr/qwen3_asr_transcriber.cpp:360-404`。
+- 刷新时保留文字作为猜测的 token：`sglang_omni_mlx/native/src/qwen3_asr/realtime.cpp:194-216`。
+- DFlash prompt pass 核对同一批猜测及块核对：`sglang_omni_mlx/native/src/common/dflash_draft.cpp:246-284,303-351`。
+- 公开 DFlash 测量记录和分开保留的负结果：本章说明里的 PR #3285。
+
+## 第 8 步 · Final 失败时留住预览文字
 
 > **一句话：** 还是那 3 秒录音，只是这次 Final 在停止后失败。session 留住最后一份预览，显示一个警告，把这段文字继续交给整理，而不是丢掉。
 
@@ -408,13 +474,13 @@ $$
 - `Salvager` 接口：`Voxt/internal/asr/asr.go`。
 - 固定基线行号：`run_listen.go:235-240,342-385,426-436`。
 
-## 第 8 步 · 识别交出原话，下一章再问语言模型
+## 第 9 步 · 识别交出原话，下一章再问语言模型
 
 > **一句话：** 选中的 ASR 路线返回一份识别原话，session 把它放入 `Snapshot.Raw`；语言模型怎样连接和取钥匙是下一章的问题。
 
 ### 图上是什么
 
-- 这一步另起一个构造的成功运行，和第 7 步失败的 Final 不是同一次。橙色框是整理收到的那份识别结果：这次 Final 成功的文字 “Good morning.”（第 7 步留下的预览没有句号）。它不是三份草稿相加，也不是分块后的两份文字。
+- 这一步另起一个构造的成功运行，和第 8 步失败的 Final 不是同一次。橙色框是整理收到的那份识别结果：这次 Final 成功的文字 “Good morning.”（第 8 步留下的预览没有句号）。它不是三份草稿相加，也不是分块后的两份文字。
 - `raw text` 在这里指识别出来、尚未由语言模型整理的原话。它不是原始 PCM 音频。
 - `Snapshot.Raw` 是 session 保存这份原话的字段。代码还会去掉首尾空白，并按设置移除结束词；图中句子没有额外空白或结束词，所以文字不变。
 - 蓝色虚线框是下一章的问题：语言模型除了原话还收到什么，它的 API key 放在哪里。语言模型是负责整理文字的模型，本章没有执行这次整理。
@@ -448,7 +514,7 @@ $$
 
 ### 本章边界
 
-到这里已经回答：三条路线选一条；文件型等整段，流式给可替换草稿；超长文件在安静处分块并按序合并；默认本机 Omni 在草稿后做 Final；停止后 Final 失败时，只有补救文字非空且流读取器停下，才留住预览文字并标成降级；录音途中出错仍然直接失败。
+到这里已经回答：三条路线选一条；文件型等整段，流式给可替换草稿；超长文件在安静处分块并按序合并；默认本机 Omni 在草稿后做 Final；一次 prompt pass 核对猜测 token，留下对上的前缀、截掉第一个错并从自选的字继续；停止后 Final 失败时，只有补救文字非空且流读取器停下，才留住预览文字并标成降级；录音途中出错仍然直接失败。
 
 本章没有讲语言模型请求、文字润色、API key 存放或把文字插入其他 app。最后一步故意停在看得见的原话上，让下一章从这份原话继续，而不是提前宣称整理已经完成。
 

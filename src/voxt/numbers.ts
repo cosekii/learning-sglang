@@ -146,6 +146,13 @@ export const VOXT_OMNI_PREVIEW_TIMES_MS = Array.from(
   (_, i) => VOXT_OMNI_FIRST_DECODE_MS + i * VOXT_OMNI_DECODE_INTERVAL_MS,
 );
 
+// Constructed prompt-pass guess check (Ch. 4 Step 7): three guessed tokens ride
+// with the prompt; the target matches the first two and misses the third, then
+// trims that one unmatched slot before plain decoding continues.
+export const VOXT_ASR_GUESS_COUNT = 3;
+export const VOXT_ASR_GUESS_ACCEPTED_COUNT = 2;
+export const VOXT_ASR_GUESS_TRIM_COUNT = VOXT_ASR_GUESS_COUNT - VOXT_ASR_GUESS_ACCEPTED_COUNT;
+
 // One selected recognition route hands off one raw text result.
 export const VOXT_ASR_RAW_RESULT_COUNT = 1;
 

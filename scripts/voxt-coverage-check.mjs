@@ -144,7 +144,7 @@ const lists = ['shown', 'named only', 'omitted'].map((c) => Object.values(page.e
 const sums = lists.map((list) => list.length);
 const distinct = new Set(lists.flat()).size;
 const memberships = lists.flat().length;
-const want = [5, 93, 48];
+const want = [6, 92, 48];
 const themeOf = new Map();
 for (const [theme, row] of Object.entries(page.en)) {
   for (const p of ['shown', 'named only', 'omitted'].flatMap((c) => row.classes[c] || [])) {
@@ -166,10 +166,10 @@ for (const [lang, got] of [['English', s.enMembers], ['Chinese', s.zhMembers]]) 
   else if (got.join() !== [memberships, distinct].join()) fail(`${lang} membership sentence says ${got.join('/')}, lists hold ${memberships}/${distinct}`);
 }
 
-// The classifications Voxt-185 turned on: the five shown PRs, and the two
+// The classifications Voxt-185 turned on, plus #3285 drawn by Ch. 4 Step 7: the six shown PRs, and the two
 // meeting-chain alternatives that stay omitted. Swapping any of these keeps the
 // totals and both languages in step, so only a pinned set can catch it.
-const SHOWN = { 3: ['4589', '4650'], 4: ['4295', '4592'], 5: ['4497'] };
+const SHOWN = { 2: ['3285'], 3: ['4589', '4650'], 4: ['4295', '4592'], 5: ['4497'] };
 for (const [theme, list] of Object.entries(SHOWN)) {
   const got = (page.en[theme]?.classes.shown ?? []).slice().sort();
   if (got.join() !== list.slice().sort().join()) fail(`theme ${theme} shown must be exactly ${list.join(' ')}, the lists hold ${got.join(' ') || 'none'}`);

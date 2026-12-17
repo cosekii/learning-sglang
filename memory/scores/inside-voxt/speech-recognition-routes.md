@@ -97,3 +97,17 @@
 - 硬门（本轮实跑，指定书）：`npm run build` **137 页**（lane 本地 `npm ci` 后的 `node_modules`，不再走协调 checkout 的符号链接）；`BOOK=voxt ONLY=4 transcript` **8 steps、0 flags**（transcript 无差分）；`BOOK=voxt ONLY=4 mobile` 360／390／430 **no layout breaks**；`BOOK=voxt ONLY=4 zh-check` all clear；`BOOK=voxt deep-check 4` ok；`BOOK=voxt ONLY=4 STEP=3|4|5 readability` 均 **0 mechanical problem**。
 - 图像冷读：`.bot/out/voxt04-phone-coldread/coldread.json`（本机 Ollama `qwen2.5vl:7b`，temperature 0，读中文手机 Step 3／4／5 的扫描相与终相各 3 问）。Step 4 只复述出「在最后四分之一的安静处切开、两块每块不超过 9 秒」，数字是 `8.7／8.8／8.75／10／300 ms／50 ms`，**没有读出 8.5**；它的前后相比较把扫描相误说成已有两块、边界移动，与 p2 实际扫描相不符，记**失败／不充分**，不当 R6 证据。Step 5 复述出 `Good` 与 `morning.` 合成 `Good morning.`。局限：不是儿童或独立真人，把 `03 / 08` 误读成「第 3 章第 8 节」。
 - 边界：R6 的动画节奏仍 **unrun**；#4／#5 有 VLM 旁证但非真人验收，且 Step 4 的早／终相比较已判失败。Voxt-04 与 Voxt-206 等协调复审再定关闭。
+
+## 2026-12-17 作者返工（待协调固定复审）· Voxt-224：新增 Step 7「一次 prompt pass 核对猜测的 token」
+
+**范围与编号：** Step 6 后新增验证步为 Step 7，原 Step 7「Final 失败时留住预览」改为 Step 8，原 Step 8「识别交出原话」改为 Step 9；本章由 8 步变 9 步。Ch.5／Ch.6 的「Ch. 4 Step 8」回指同步改为 Step 9；Step 1–6 内容未改。Step 5 只修手机 `PIECE 2` 标签左对齐，避开切点竖线（桌面不变）。
+
+**机制与构造例：** Step 7 用构造的 prompt 加三个猜测 token `Good`、`morning`、`.` 演一次 prompt pass。target 在 prompt 之后、猜 1 之后、猜 2 之后分别选出 `Good`、`morning`、`!`；按顺序比较前两个对上（`accepted_count` 0→1→2），第三个选择 `!` 不等于猜测 `.` 是第一个 mismatch（首次对不上）。模型提交对上的前缀 `Good, morning`，按 `3 − 2 = 1` 截掉 1 个猜测位置（丢掉 `.`），再把 `accepted_count = 2` 处的 target 选择 `!` 作为下一 token 继续普通解码。R1 复述：「模型把 prompt 和三个猜测一起读一遍，留下开头对上的两个，丢掉第三个错字，再从模型自己选的感叹号继续。」来源：`qwen3_asr_transcriber.cpp:360-404`（公开 `sglang-omni@42b5b8cc1a`）、`realtime.cpp:194-216`、`dflash_draft.cpp:246-284,303-351`；同一核对也用于 DFlash prompt pass，之后每轮块核对同法。
+
+**#3285 与覆盖矩阵：** #3285 的公开 DFlash 数字留在章级说明，按两个不同样本分开写：392 clips（5,225 s）、Apple M5/16 GiB 的 1.7B 8bit `57→189 tok/s`、0.6B 4bit `244→402 tok/s`，与另一样本 18 分钟单 chunk `30.4→34.6 s（0.88×）` 不合并；benchmark 表未绑定精确测量 SHA，不写成普遍提速，舞台不印实测吞吐。覆盖矩阵把 #3285 从 named only 移到 shown（theme 2），合计 **6 shown／92 named only／48 omitted**（146 主题成员／145 不同 PR，base 6/87/46）；`docs/plan-voxt.md` 与 `scripts/voxt-coverage-check.mjs` 同步，`node scripts/voxt-coverage-check.mjs` 通过。
+
+**定向审计：** `.bot/out/speech-recognition-step7-audit.mjs` 与 `.bot/out/speech-recognition-step7-audit/report.json`：24 entries（en／zh × 桌面 1440／360／390／430 × direct／previous 全 7 相，另 en／zh × 四宽度 reduced-motion 终相）共 **120 states、16844 checks、0 failures**；8 个 deep drawer（en／zh × 四宽度）开合、焦点进入与回到按钮、`.deep-body`／页面 scrollWidth、KaTeX 与表格横溢均为 0；4 个真实 DOM 负控（accepted 文本、pick 文本、guess state、trim 文本）全部检出；17 张相位 PNG（en-desktop p0–p6、zh-390 p0–p6、zh-desktop p4–p6）截前截后相位一致。最低可见 SVG 字 **11.00 CSS px**，手机 controls 最大底边 **834.22 ≤ 844**。
+
+**硬门：** `npm run build` **139 页**；`BOOK=voxt ONLY=4 transcript` **9 steps、0 flags**，连跑同 SHA-256 `cbe0cc8192698e9bc07bed128de6ab0d6a174c0556a00b7fa374b5a3ba566835`；readability 9 步 **0 mechanical problems**；`BOOK=voxt node scripts/deep-check.mjs 4` **ok (9 steps)**；`BOOK=voxt ONLY=4 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=4 node scripts/mobile.mjs …` 与 `ONLY=4 STEP=7 LANG=zh` 均 **no layout breaks at 360, 390, 430 px**；Ch.5／Ch.6／Ch.16 transcript 同步重生成；`git diff --check` 通过。
+
+**评分与边界（作者自检，待协调固定复审）：** Step 7 作者自检易读 12/12、原十二项 24/24（#4/#5 以 DOM／几何审计为据，非人眼）、内容洞 0；本模型无图像输入，PNG 未目检、未声称视觉通过；真实儿童／真人冷读、真实 Voxt／模型／GPU／音频未运行。Voxt-224 保持开放待协调固定复审；按表序下一合格 P1 为 **Voxt-225**。

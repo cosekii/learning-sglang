@@ -81,7 +81,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 01 | [The journey of one sentence](voxt/one-dictation.md) | 7 |
 | voxt | 02 | [Hotkeys and permissions](voxt/helper-permissions-hotkeys.md) | 7 |
 | voxt | 03 | [From microphone to audio frames](voxt/microphone-to-voice-frames.md) | 10 |
-| voxt | 04 | [Routes from sound to text](voxt/speech-recognition-routes.md) | 8 |
+| voxt | 04 | [Routes from sound to text](voxt/speech-recognition-routes.md) | 9 |
 | voxt | 05 | [The language-model connection](voxt/language-model-connection.md) | 10 |
 | voxt | 06 | [The text workshop](voxt/compose-and-cleanup.md) | 10 |
 | voxt | 07 | [Checks before text lands](voxt/deliver-text-safely.md) | 5 |
