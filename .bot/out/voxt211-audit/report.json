@@ -1,0 +1,394 @@
+{
+  "base": "http://localhost:4377/learning-sglang",
+  "entries": 16,
+  "states": 64,
+  "checks": 4879,
+  "failures": [],
+  "neg": [
+    {
+      "name": "current-ring-stuck",
+      "caught": true,
+      "problems": [
+        "data current 5 != 2 at phase 2"
+      ]
+    },
+    {
+      "name": "skip-before-phase4",
+      "caught": true,
+      "problems": [
+        "skipped 1 wrong at phase 2"
+      ]
+    },
+    {
+      "name": "missing-chip-label",
+      "caught": true,
+      "problems": [
+        "chip label missing \"5. Translate\"",
+        "chip 4 should not be struck through at phase 2"
+      ]
+    },
+    {
+      "name": "overlap-text",
+      "caught": true,
+      "problems": [
+        "overlaps [[\"now on: 3. Models · not passed yet\",\"4–6 are real tries: Transcribe, Translat\"]]"
+      ]
+    },
+    {
+      "name": "phone-controls-below-fold",
+      "caught": true,
+      "problems": [
+        "H 300",
+        "controls bottom 875.765625 > 844"
+      ]
+    },
+    {
+      "name": "phone-text-overflow",
+      "caught": true,
+      "problems": [
+        "svg horizontal overflow [\"4–6 are real tries; 7 adds rules\"]",
+        "screen horizontal overflow [\"4–6 are real tries; 7 adds rules\"]"
+      ]
+    }
+  ],
+  "deep": [
+    {
+      "name": "en-desktop-deep",
+      "lang": "en",
+      "phone": false,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "katexOverflow": 0,
+      "panelRect": {
+        "l": 950.40625,
+        "r": 1440,
+        "t": 0,
+        "b": 900,
+        "w": 489.59375,
+        "h": 900
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    {
+      "name": "zh-desktop-deep",
+      "lang": "zh",
+      "phone": false,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "katexOverflow": 0,
+      "panelRect": {
+        "l": 950.40625,
+        "r": 1440,
+        "t": 0,
+        "b": 900,
+        "w": 489.59375,
+        "h": 900
+      },
+      "viewport": {
+        "w": 1440,
+        "h": 900
+      }
+    },
+    {
+      "name": "zh-390-deep",
+      "lang": "zh",
+      "phone": true,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "katexOverflow": 0,
+      "panelRect": {
+        "l": 0,
+        "r": 390,
+        "t": 337.609375,
+        "b": 844,
+        "w": 390,
+        "h": 506.390625
+      },
+      "viewport": {
+        "w": 390,
+        "h": 844
+      }
+    },
+    {
+      "name": "en-430-deep",
+      "lang": "en",
+      "phone": true,
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "docOverflow": 0,
+      "bodyOverflow": 0,
+      "katexOverflow": 0,
+      "panelRect": {
+        "l": 0,
+        "r": 430,
+        "t": 337.609375,
+        "b": 844,
+        "w": 430,
+        "h": 506.390625
+      },
+      "viewport": {
+        "w": 430,
+        "h": 844
+      }
+    }
+  ],
+  "reduced": [
+    {
+      "name": "en-desktop-reduced",
+      "phase": 4,
+      "minFont": 10.985,
+      "controlsBottom": null
+    },
+    {
+      "name": "zh-desktop-reduced",
+      "phase": 4,
+      "minFont": 11.496,
+      "controlsBottom": null
+    },
+    {
+      "name": "en-430-reduced",
+      "phase": 4,
+      "minFont": 13.094,
+      "controlsBottom": 815.53
+    },
+    {
+      "name": "zh-430-reduced",
+      "phase": 4,
+      "minFont": 13.094,
+      "controlsBottom": 792.41
+    }
+  ],
+  "shots": [
+    {
+      "file": ".bot/out/voxt211-audit/en-desktop-direct-p4.png",
+      "phase": 4,
+      "phaseAfter": 4,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/zh-desktop-direct-p4.png",
+      "phase": 4,
+      "phaseAfter": 4,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/zh-390-direct-p4.png",
+      "phase": 4,
+      "phaseAfter": 4,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/en-430-direct-p4.png",
+      "phase": 4,
+      "phaseAfter": 4,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/en-desktop-direct-p0.png",
+      "phase": 0,
+      "phaseAfter": 0,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/en-desktop-direct-p1.png",
+      "phase": 1,
+      "phaseAfter": 1,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/en-desktop-direct-p2.png",
+      "phase": 2,
+      "phaseAfter": 2,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/en-desktop-direct-p3.png",
+      "phase": 3,
+      "phaseAfter": 3,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/en-desktop-prev-p4.png",
+      "phase": 4,
+      "phaseAfter": 4,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/zh-desktop-prev-p4.png",
+      "phase": 4,
+      "phaseAfter": 4,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/zh-390-prev-p4.png",
+      "phase": 4,
+      "phaseAfter": 4,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/en-430-prev-p4.png",
+      "phase": 4,
+      "phaseAfter": 4,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/en-desktop-deep.png",
+      "phase": 0,
+      "phaseAfter": 0,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/zh-desktop-deep.png",
+      "phase": 0,
+      "phaseAfter": 0,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/zh-390-deep.png",
+      "phase": 0,
+      "phaseAfter": 0,
+      "same": true
+    },
+    {
+      "file": ".bot/out/voxt211-audit/en-430-deep.png",
+      "phase": 0,
+      "phaseAfter": 0,
+      "same": true
+    }
+  ],
+  "rows": [
+    {
+      "name": "en-desktop",
+      "lang": "en",
+      "phone": false,
+      "entry": "direct",
+      "minFont": 10.985,
+      "controlsBottom": 848.41,
+      "captionTop": 708.34,
+      "captionBottom": 798.81
+    },
+    {
+      "name": "zh-desktop",
+      "lang": "zh",
+      "phone": false,
+      "entry": "direct",
+      "minFont": 11.496,
+      "controlsBottom": 848.41,
+      "captionTop": 708.34,
+      "captionBottom": 798.81
+    },
+    {
+      "name": "en-360",
+      "lang": "en",
+      "phone": true,
+      "entry": "direct",
+      "minFont": 10.76,
+      "controlsBottom": 792.41,
+      "captionTop": 594.23,
+      "captionBottom": 716.03
+    },
+    {
+      "name": "zh-360",
+      "lang": "zh",
+      "phone": true,
+      "entry": "direct",
+      "minFont": 10.76,
+      "controlsBottom": 792.41,
+      "captionTop": 594.23,
+      "captionBottom": 716.03
+    },
+    {
+      "name": "en-390",
+      "lang": "en",
+      "phone": true,
+      "entry": "direct",
+      "minFont": 11.76,
+      "controlsBottom": 792.41,
+      "captionTop": 594.23,
+      "captionBottom": 716.03
+    },
+    {
+      "name": "zh-390",
+      "lang": "zh",
+      "phone": true,
+      "entry": "direct",
+      "minFont": 11.76,
+      "controlsBottom": 792.41,
+      "captionTop": 594.23,
+      "captionBottom": 716.03
+    },
+    {
+      "name": "en-430",
+      "lang": "en",
+      "phone": true,
+      "entry": "direct",
+      "minFont": 13.094,
+      "controlsBottom": 815.53,
+      "captionTop": 617.36,
+      "captionBottom": 739.16
+    },
+    {
+      "name": "zh-430",
+      "lang": "zh",
+      "phone": true,
+      "entry": "direct",
+      "minFont": 13.094,
+      "controlsBottom": 792.41,
+      "captionTop": 594.23,
+      "captionBottom": 716.03
+    },
+    {
+      "name": "en-desktop-prev",
+      "lang": "en",
+      "phone": false,
+      "entry": "previous",
+      "minFont": 10.985,
+      "controlsBottom": 848.41,
+      "captionTop": 708.34,
+      "captionBottom": 798.81
+    },
+    {
+      "name": "zh-desktop-prev",
+      "lang": "zh",
+      "phone": false,
+      "entry": "previous",
+      "minFont": 11.496,
+      "controlsBottom": 848.41,
+      "captionTop": 708.34,
+      "captionBottom": 798.81
+    },
+    {
+      "name": "zh-390-prev",
+      "lang": "zh",
+      "phone": true,
+      "entry": "previous",
+      "minFont": 11.76,
+      "controlsBottom": 792.41,
+      "captionTop": 594.23,
+      "captionBottom": 716.03
+    },
+    {
+      "name": "en-430-prev",
+      "lang": "en",
+      "phone": true,
+      "entry": "previous",
+      "minFont": 13.094,
+      "controlsBottom": 815.53,
+      "captionTop": 617.36,
+      "captionBottom": 739.16
+    }
+  ]
+}

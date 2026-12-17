@@ -84,7 +84,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [236, 300, 275, 275, 236] : [490, 470, 470, 470, 460])[step]);
+  const H = $derived((phone ? [236, 254, 275, 275, 236] : [490, 470, 470, 470, 460])[step]);
 
   const PHASE_COUNTS = [2, 5, 4, 4, 4];
   const PHASE_MS = 1100;
@@ -209,24 +209,24 @@
 
         {#if phone}
           {#each labels as lab, i}
-            <rect data-chip={i} x="12" y={34 + i * 22} width="276" height="18" rx="6"
+            <rect data-chip={i} x="12" y={28 + i * 20} width="276" height="17" rx="6"
               fill={i === curStep ? 'var(--accent-soft)' : 'var(--bg)'}
               stroke={i === curStep ? 'var(--accent)' : 'var(--line)'} stroke-width={i === curStep ? 2 : 1} />
-            <text data-chiptext={i} x="24" y={47 + i * 22} class="detail"
+            <text data-chiptext={i} x="24" y={40.5 + i * 20} class="detail"
               fill={i === skippedStep ? 'var(--muted)' : i === curStep ? 'var(--accent)' : 'var(--fg)'}
               text-decoration={i === skippedStep ? 'line-through' : 'none'}>{i + 1}. {t(lab.en, lab.zh)}</text>
             {#if i === skippedStep}
-              <text data-skip-label={i} x="280" y={47 + i * 22} text-anchor="end" class="detail" fill="var(--muted)">{t('skipped', '跳过')}</text>
+              <text data-skip-label={i} x="280" y={40.5 + i * 20} text-anchor="end" class="detail" fill="var(--muted)">{t('skipped', '跳过')}</text>
             {/if}
           {/each}
-          <line x1="12" y1="190" x2="288" y2="190" stroke="var(--line)" stroke-width="2" />
-          <line x1="12" y1="190" x2={12 + (276 * (curStep + 1)) / VOXT_SETUP_STEPS} y2="190" stroke="var(--accent)" stroke-width="2" />
+          <line x1="12" y1="171" x2="288" y2="171" stroke="var(--line)" stroke-width="2" />
+          <line x1="12" y1="171" x2={12 + (276 * (curStep + 1)) / VOXT_SETUP_STEPS} y2="171" stroke="var(--accent)" stroke-width="2" />
           {#each [{ k: 'Back', en: '◀ Back', zh: '◀ 上一步', x: 12, w: 84 }, { k: 'Continue', en: 'Continue ▶', zh: '继续 ▶', x: 104, w: 88 }, { k: 'Skip step', en: 'Skip step', zh: '跳过这步', x: 200, w: 88 }] as b}
-            <rect data-btn={b.k} x={b.x} y="196" width={b.w} height="24" rx="12" fill={act1 === b.k ? 'var(--accent)' : 'var(--bg)'} stroke={act1 === b.k ? 'var(--accent)' : 'var(--line)'} />
-            <text x={b.x + b.w / 2} y="212" text-anchor="middle" class={act1 === b.k ? 'tag onbox' : 'tag'}>{$lang === 'zh' ? b.zh : b.en}</text>
+            <rect data-btn={b.k} x={b.x} y="177" width={b.w} height="24" rx="12" fill={act1 === b.k ? 'var(--accent)' : 'var(--bg)'} stroke={act1 === b.k ? 'var(--accent)' : 'var(--line)'} />
+            <text x={b.x + b.w / 2} y="193" text-anchor="middle" class={act1 === b.k ? 'tag onbox' : 'tag'}>{$lang === 'zh' ? b.zh : b.en}</text>
           {/each}
-          <text data-status="1" x="12" y="240" class="detail">{t('now on: ', '现在在第 ')}{curStep + 1}. {t(labels[curStep].en, labels[curStep].zh)}{t(' · not passed yet', ' · 还没通过')}</text>
-          <text data-tries="1" x="12" y="262" class="detail">{t('4–6 are real tries; 7 adds rules', '4–6 是试用；7 加规则')}</text>
+          <text data-status="1" x="12" y="217" class="detail">{t('now on: ', '现在在第 ')}{curStep + 1}. {t(labels[curStep].en, labels[curStep].zh)}{t(' · not passed yet', ' · 还没通过')}</text>
+          <text data-tries="1" x="12" y="235" class="detail">{t('4–6 are real tries; 7 adds rules', '4–6 是试用；7 加规则')}</text>
         {:else}
           {#each labels as lab, i}
             <rect data-chip={i} x={28 + i * 96} y="82" width="88" height="46" rx="8"
@@ -454,7 +454,7 @@
         {/if}
       {/if}
 
-      <LoopProgress ms={lapMs} {lap} x={phone ? W - 76 : 640} y={phone ? [32, 284, 54, 54, 54][step] : 20} label={$lang === 'zh' ? '会重播' : 'replays'} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? W - 76 : 640} y={phone ? [32, 240, 54, 54, 54][step] : 20} label={$lang === 'zh' ? '会重播' : 'replays'} />
     </svg>
   </div>
 

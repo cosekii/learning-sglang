@@ -43,3 +43,16 @@
 - 英文 430×844 Step 2 controls 底边仍为 **875.765625 > 844**，越出首屏 **31.765625 CSS px**，显示洞继续归 **Voxt-211**。
 - setup 审计 **152 entries、`failures=[]`**，最低 **10.760416666666666 CSS px**；该探针未将 controls-bottom>844 列为失败，不抵消实测几何。固定 build **137 页**，transcript 双跑同 SHA，目标硬门全过。
 - 后续 `c071696b`、`e895a6f2`、`fc972789` 不继承本 verdict。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／realtime session／模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1215-2100-review/fixed-review.md`。
+
+## 2026-12-17 作者修旧（待协调固定复审）· Voxt-211 Step 2 手机首屏预算
+
+**Voxt-211 修复范围：** 只压缩 Step 2（七步地图）的手机纵向布局，让英文 430×844 的舞台、caption 和 controls 按阅读顺序进入 844 首屏；Current／Back／Skip 机制、桌面版与其他步未改。手机 viewBox H 由 300 改为 254，七张步骤条仍一列 7 行（rect 高 18→17、行距 22→20、起点 y=34→28），进度线 y=190→171，三按钮 y=196→177（高 24），状态行 y=240→217，`4–6 are real tries; 7 adds rules` 行 y=262→235，LoopProgress y=284→240（仍在右下、H=254 内）。文字与按钮字号不变。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 日期 |
+|---|---:|---|---:|---:|---|
+| 2 | 作者自检 R1–R5 按 transcript＋DOM 复核；R6 视觉未评 | 蓝色当前框会跟着 Continue／Back 移动；Skip 跳过这一步，不算通过；手机上一屏就能看到舞台、说明和按钮。 | 未评（#4／#5 视觉未跑） | 文本／DOM 0；视觉未判 | 2026-12-17 |
+
+- **Step 2 证据：** 手机英文 430×844 的 controls 底边由 **875.765625 → 815.53**（caption bottom 739.16 ≤844，caption top 617.36 <844）；zh 430 为 792.41；360／390 英中均为 792.41。舞台 `data-animation-step=1`、H=254（手机）／470（桌面），五相 `current` 依次 0→1→2→1→2，`action` open→Continue→Continue→Back→Skip step，末相 `skipped=1`、`passed=none`，chip 1 删除线只在 phase 4；进度蓝线长度逐相为轨道 (cur+1)/7；当前 chip 描边 accent、宽 2，激活按钮填 accent。手机省略副标题与桌面脚注，桌面保留。
+- **定向审计（`.bot/out/voxt211-audit.mjs` → `.bot/out/voxt211-audit/report.json`）：** **16 entries、64 states、4879 checks、0 failures、6/6 负控全部检出、4 deep drawer、16 张 PNG**。矩阵：en／zh × 桌面 1440×900 与手机 360／390／430 的 direct 全 5 相（8 入口），en／zh 桌面与 zh 390、en 430 的 previous（Step 1 → ArrowRight）全 5 相（4 入口），en／zh 桌面与 zh 430、en 430 的 reduced-motion 终相（4 入口）。几何：无文字重叠、无文字出 SVG／屏幕左右边界、无文字出卡片、页面无横溢、caption 未裁；桌面最小可见字 **10.985 CSS px**（en）／11.496（zh），手机最小 **10.76 CSS px**（360），手机 controls 底边最大 **815.53 ≤ 844**。负控 6 个全部检出：当前框序号错、phase 4 之前出现 skipped、改坏一个 chip 标签、把 tries 行移到状态行上造成重叠、手机把 viewBox 改回 H=300 让 controls 超出 844、手机上把文字推到 SVG 右外。deep drawer（en／zh 桌面、zh 390、en 430）打开后 aria-expanded=true、焦点入面板、panel 在视口内、document／`.deep-body` 横溢 0、KaTeX 0 横溢、Escape 关闭且焦点回按钮。
+- **硬门（dev 4377，`BOOK=voxt ONLY=39`）：** `npm run build` **139 页**；transcript 5 steps 0 flag，重跑两次 SHA-256 同为 `c7c4a179c17a74be96d26cb55bbf9dfcc4cf0cf7ba2cc2950b99b93245315ece`（几何改动不改可见终态文字，文件无 diff）；`readability` 5 步 0 mechanical；`deep-check 39` ok（5 steps）；`zh-check` all clear；`ONLY=39 STEP=2` 英中三宽与整章 `ONLY=39` 英中三宽 mobile 均 no layout breaks；`voxt-coverage` 通过（6 shown／92 named only／48 omitted）；`git diff --check` 干净；dev 4377 已停。
+- **边界与待办：** 自检分数按 transcript＋DOM＋audit 复核，不是独立冷读；本模型无图像输入，16 张 PNG 未目检，视觉 R6／#4／#5 未跑；真实儿童冷读与真实 Voxt 未运行。Voxt-211 待协调固定复审；同章 Voxt-175（Step 1 replay 标签文案）仍独立开放；下一单元按 direction 为 Voxt-197（Voxt-223 Steps 1／3 与 Voxt-239 批次留在 review 未审队列，不重做）。
