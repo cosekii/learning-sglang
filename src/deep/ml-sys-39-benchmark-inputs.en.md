@@ -142,37 +142,48 @@ Pinned `datasets/sharegpt.py:55-86` shuffles and calls the filter. `datasets/com
 
 The dataset supplies requested output lengths. The final step compares those requests with the server's reported `completion_tokens` and rebuilds the metric's token numerator.
 
-## Step 5 · Requested is not reported
+## Step 5 · One response set, two metric accounts
 
-> **In one line:** Native SGLang reports the tokens actually generated, so Y's metric numerator is 88 rather than the requested 96.
+> **In one line:** The same four responses give 88 returned tokens and 410 ms mean E2E; only the token rate divides by the 2.000 s report window.
 
 ### On the stage
 
-- Every Y row asks for `max_new_tokens = 8`. This example sets `ignore_eos = false` through `--disable-ignore-eos`, so generation may stop before that cap.
-- The four successful native responses report `completion_tokens = [8, 3, 8, 5]`.
-- The pre-send card keeps `64 input + 32 requested = 96`. The after-return card uses `64 input + 24 reported = 88`.
-- The final line subtracts the eight tokens that were requested but not generated. No token/s claim is made.
+- Y comes from random ratio 1, not from Step 4's separate ShareGPT set. A–D each have prompt 16 and requested output 8. This example sets `ignore_eos = false` through `--disable-ignore-eos`, so generation may stop before that cap. All four responses succeed, and warmup W is excluded.
+- Each row reports `c = completion_tokens` and `L = E2E = done − start`. A–D contribute `(c, L) = (8, 320), (3, 620), (8, 360), (5, 340)`.
+- The token account changes from `64 input + 32 requested = 96` to `64 input + 24 reported = 88`. The output-only numerator is 24.
+- Mean E2E is `(320 + 620 + 360 + 340) ÷ 4 = 1,640 ÷ 4 = 410 ms`. The report window is `D = 1,840 + 160 = 2,000 ms`, so `D ≠ 410 ms`.
+- Total throughput is `88 ÷ 2.000 s = 44 tokens/s`. The four cards preserve the requested-to-reported change, the mean, the report window and the rate on phones.
 
 ### Formula
 
-$$T_{\mathrm{return}}=\sum_i p_i+\sum_i c_i$$
+$$T=\sum_{i=1}^{4}(p_i+c_i),\qquad L_i=\mathrm{done}_i-\mathrm{start}_i,\qquad \bar L=\frac{1}{4}\sum_{i=1}^{4}L_i,\qquad R=\frac{T}{D}$$
 
 | Symbol | What it means | From where |
 |---|---|---|
-| $p_i$ | Measured input tokens for successful request $i$ | Y's fixed input length, 16 per row |
+| $p_i$ | Measured input tokens for successful request $i$ | Y's fixed prompt length, 16 per row |
 | $c_i$ | Reported `completion_tokens` for that response | 8, 3, 8 and 5 in the table |
-| $T_{\mathrm{return}}$ | Token numerator after the responses | Input plus reported output, 88 here |
+| $L_i$ | One response's E2E latency | Its done timestamp minus its actual start timestamp |
+| $D$ | Full report window in seconds | 1,840 ms through gather plus 160 ms of client cleanup, giving 2.000 s |
+| $T$ | Total-token throughput numerator | Input plus reported output across A–D, 88 here |
+| $R$ | Total-token throughput | $T/D = 44$ tokens/s |
 
 ### The numbers on the stage
 
-- Requested output: $4\times8=32$; pre-send account: $64+32=96$.
-- Reported output: $8+3+8+5=24$.
-- Returned account: $64+24=88$, which is $96-8$.
+- Per-response token totals: A is $16+8=24$, B is $16+3=19$, C is $16+8=24$ and D is $16+5=21$. Their sum is $24+19+24+21=88$.
+- Requested output is $4\times8=32$ and the pre-send account is $64+32=96$. Reported output is $8+3+8+5=24$, so the returned account is $64+24=88$.
+- Latencies sum to $320+620+360+340=1,640$ ms. Mean E2E is $1,640÷4=410$ ms.
+- Gather ends at 1,840 ms and client cleanup adds 160 ms, so $D=2,000$ ms $=2.000$ s.
+- Total throughput is $88÷2.000=44$ tokens/s. Mean E2E is not its denominator.
+
+### Derived · not drawn
+
+- Chapter 40 Step 2 adds the timestamps behind the cleanup total: the progress bar closes at 1,900 ms and server information returns at 2,000 ms, so the 160 ms is $60+100$.
+- Chapter 40 Step 5 also reports output-only throughput, $24÷2.000=12$ tokens/s. This chapter's stage draws only total throughput.
 
 ### Implementation boundary
 
-Pinned `serving.py:687-705` sends `output_len` as `max_new_tokens` and controls `ignore_eos`. The default ignores EOS (`serving.py:2577-2582`); this example explicitly changes that setting. `serving.py:725-728,755-800` updates output length from native `meta_info.completion_tokens`, and `serving.py:1162-1175,1268-1281` uses the resulting input and output counts. A response without a usable count or another backend may follow a different recording path.
+Pinned `serving.py:687-705` sends `output_len` as `max_new_tokens` and controls `ignore_eos`. The default ignores EOS (`serving.py:2577-2582`); this example explicitly changes that setting. `serving.py:725-728,755-800` updates output length from native `meta_info.completion_tokens`, and `serving.py:751,799` records each response's latency. `serving.py:1162-1201,1268-1302` filters successful responses, sums their token counts, divides those counts by `dur_s` and computes `mean_e2e_latency_ms` from the per-response latencies. `serving.py:1663-1698` closes progress, fetches server information and only then sets `benchmark_duration` before calling `calculate_metrics` (`1689-1698`). In this constructed record, replacing requested output with reported output changes the numerator, not the already fixed window. A different run could change both. Step 4's separate ShareGPT override changes requested output before filtering, not `c`, `L` or `D`. No server or tokenizer ran.
 
 ### Next
 
-The chapter closes here. Chapter 38 fixes when requests arrive; this chapter fixes what each row contains and which returned tokens enter the metric. Agentic traces, other datasets, tokenizer comparisons and cache benefits are not expanded.
+Chapter 40 Step 1 excludes warmup W from the measured responses. Step 2 derives the same 2.000 s report window, and Step 5 divides all four numerators by it. Agentic traces, other datasets, tokenizer comparisons and cache benefits are not expanded.

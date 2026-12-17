@@ -2292,6 +2292,10 @@ export const BENCH_RESPONSE_RECORDS = BENCH_NATIVE_FIXTURES.map((fixture, i) => 
 export const BENCH_REPORTED_OUTPUT_LENS = BENCH_RESPONSE_RECORDS.map((record) => record.outputLen);
 export const BENCH_REPORTED_OUTPUT_TOTAL = sumBenchTokens(BENCH_REPORTED_OUTPUT_LENS);
 export const BENCH_RETURNED_TOKEN_TOTAL = BENCH_Y_INPUT_TOTAL + BENCH_REPORTED_OUTPUT_TOTAL;
+export const BENCH_RESPONSE_TOKEN_TOTALS = BENCH_RESPONSE_RECORDS.map((record, i) => BENCH_Y_INPUT_LENS[i] + record.outputLen);
+export const BENCH_E2E_LATENCIES_MS = BENCH_RESPONSE_RECORDS.map((record) => record.latencyMs);
+export const BENCH_E2E_TOTAL_MS = sumBenchTokens(BENCH_E2E_LATENCIES_MS);
+export const BENCH_MEAN_E2E_MS = BENCH_E2E_TOTAL_MS / BENCH_RESPONSE_RECORDS.length;
 
 export const BENCH_WARMUP_REQUEST_COUNT = 1;
 export const BENCH_WARMUP_OUTPUT_CAP = 32;
@@ -2349,6 +2353,12 @@ if (BENCH_WARMUP_TOTAL_TOKENS !== 24 || BENCH_WARMUP_INCLUDED_TOTAL !== 112 || B
 }
 if (BENCH_REQUEST_THROUGHPUT !== 2 || BENCH_INPUT_THROUGHPUT !== 32 || BENCH_OUTPUT_THROUGHPUT !== 12 || BENCH_TOTAL_THROUGHPUT !== 44) {
   throw new Error('Benchmark throughput arithmetic drifted');
+}
+if (BENCH_RESPONSE_TOKEN_TOTALS.join(',') !== '24,19,24,21' || sumBenchTokens(BENCH_RESPONSE_TOKEN_TOTALS) !== BENCH_RETURNED_TOKEN_TOTAL) {
+  throw new Error('Benchmark per-response token arithmetic drifted');
+}
+if (BENCH_E2E_LATENCIES_MS.join(',') !== '320,620,360,340' || BENCH_E2E_TOTAL_MS !== 1640 || BENCH_MEAN_E2E_MS !== 410) {
+  throw new Error('Benchmark mean E2E arithmetic drifted');
 }
 
 if (BENCH_X_PRE_SEND_TOTAL !== 74 || BENCH_Y_PRE_SEND_TOTAL !== 96 || BENCH_RANDOM_INPUT_LOW !== 8 || BENCH_RANDOM_OUTPUT_LOW !== 4) {

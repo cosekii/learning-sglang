@@ -13,6 +13,28 @@ general reviewer 终审 scoped GO；104 entries／128 states 全过，六章目�
 截图 `.bot/out/omni74-badges-group4/23-s4-zh-390-direct-p6.png`；PNG 目检和真实儿童冷读未跑。
 本地页 `http://localhost:4969/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=4`（server 收尾关闭）。
 
+## lane k2 · 2026-12-17 · ML-229：Ch.39 Steps 3／5 的记录身份、88／410 与报告窗口
+
+- **起点与范围**：HEAD＝`4cb7528ba9`，工作树干净。按 direction／review 取下一合格 P1 **ML-229**，不返工已接受的 ML-228。只改 Ch.39 Step 3、Step 3→4→5 接缝、Step 5、共享数字、对应双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 Ch.40、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **Step 3 记录身份**：X/A 的 prompt 8、申请输出 4 与 Step 5 Y 的 prompt 16、申请输出 8 分开；Step 4 的 A–F 标为另一套构造 ShareGPT 记录。手机保留重复九个 ID、截断、独立输出长度、全部筛选行与合计、未检查行不生成 DatasetRow／replay。Step 3 已提交 **`d972ec30d3`** 并推送。
+- **Step 5 两本指标账**：同一组 A–D 的 `(c,L)` 为 `(8,320)、(3,620)、(8,360)、(5,340)`。`prompt + completion` 分别为 24、19、24、21，所以 `T = 64 input + 24 reported = 88`，不是申请时的 96。平均 E2E 是 `1,640 ÷ 4 = 410 ms`；`D = 1,840 + 160 = 2,000 ms = 2.000 s`，不是 410 ms。总吞吐为 `88 ÷ 2.000 = 44 token/s`。输出吞吐 12 token/s 与 `1,900／60+100` 明确归入图外推导，warmup W 不计入。
+- **独立 reviewer**：Step 3 经多轮 NO-GO 后终审 **scoped GO**，修掉手机页脚碰撞、术语与记录身份、审计入口、三宽度纵向预算、未检查行后果和 repeat-cell containment。Step 5 初审 NO-GO 后终审 **scoped GO**，修掉 response-row 越框、caption 分子错误和 deep 图外内容误标。两步均为易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：Step 3 `.bot/out/ml229-step3-r4/report.json` 为 **24 entries／40 stage states、8 deep states、`failures=[]`**；Step 5 `.bot/out/ml229-step5-r3/report.json` 为 **16 entries／36 stage states、8 deep states、`failures=[]`**。覆盖英中桌面与 360／390／430 px、direct／previous／reduced、接缝和双语抽屉。两步最低可见字均为 **10.760 CSS px**；controls 最大底边分别为 **830.547／842.797 < 844**。
+- **硬门**：build **139 页**；Step 3 transcript 连跑同 SHA-256 `15f640b8a62bf4ca046381e09a9ff5b79d9df9b42ea984f45d3a80f8f18462ac`，Step 5 更新后为 `5a5afe53e19abe8c5dee5cbed1b03225dd96685ff7f1d9d542ad0bafd0f98174`，均 5 steps、0 flags；Steps 3／4／5 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；本章英文 mobile 和 Steps 3／4／5 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复 `ready:false`，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/ml229-step3-r4/s3-zh-390-direct-p3.png` 与 `.bot/out/ml229-step5-r3/s5-zh-390-direct-p4.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 SGLang／tokenizer／服务器／GPU、辅助技术和全站回归未运行。检查使用本树 **4530** dev server，轮末关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-229 的作者范围已覆盖 Step 3 和 Step 5，finding 保持开放，新增／关闭协调 finding **0／0**。未处理 P2。下一单元先重读 direction／review，下一合格 P1 为 **ML-230**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 3 | X/A 把三个 prompt ID 重复成九个，去掉第九个；它的申请输出仍是 4，第 5 步会换用 Y 的记录。 | 12 | 24 | 0 | 0 |
+| 5 | 四个响应实际生成 8、3、8、5 个 token；输入加实际输出是 88，除以 2 秒得 44。平均每个响应耗时 410 ms，它不是那 2 秒。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.39 Steps 3／5 的 ML-229 作者返工，分清 X/A、ShareGPT 与 Y，并把 88、410 和 2.000 s 报告窗口连成可复算的账。
+general reviewer 对两步均给 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+最终 Step 3 为 24 entries／40 states＋8 deep，Step 5 为 16 entries／36 states＋8 deep；build、transcript、readability、deep-check、zh-check、mobile 全过。
+截图 `.bot/out/ml229-step5-r3/s5-zh-390-direct-p4.png`；PNG 目检和真实儿童冷读未跑，真实 SGLang／GPU 也未运行。
+本地页 `http://localhost:4530/learning-sglang/ml-sys/ch/39-benchmark-inputs/?step=5`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-17 · ML-228：Ch.39 Steps 1／2／4 的构造记录与筛选规则
 
 - **起点与范围**：HEAD＝`b194cfa467`，工作树干净。重读 direction／review 后取下一合格 P1 **ML-228**，不返工已接受的 ML-226。只改 Ch.39 Steps 1、2、4 及相邻接缝、对应双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 Step 3、Step 5、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

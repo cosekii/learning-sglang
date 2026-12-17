@@ -6,7 +6,7 @@ import { launch, sleep } from './lib/browser.mjs';
 const base = (process.env.BASE || 'http://localhost:4530/learning-sglang').replace(/\/$/, '');
 const out = process.env.OUT || '.bot/out/ml229-audit';
 const steps = (process.env.STEPS || '3,5').split(',').map(Number);
-const finals = { 3: 3, 4: 13, 5: 4 };
+const finals = { 3: 3, 4: 13, 5: process.env.BASELINE === '1' ? 3 : 4 };
 const failures = [];
 const states = [];
 const deepStates = [];
@@ -38,7 +38,7 @@ const inspect = `(() => {
     const ctm = el.getScreenCTM();
     return { text: el.textContent.trim().replace(/\\s+/g, ' '), size: ctm ? parseFloat(getComputedStyle(el).fontSize) * Math.hypot(ctm.b, ctm.d) : 0 };
   });
-  const uncontained = [...svg.querySelectorAll('[data-repeat-index],[data-output-card],[data-response-config],[data-response-table],[data-token-account],[data-metric-account]')].flatMap((card) => {
+  const uncontained = [...svg.querySelectorAll('[data-repeat-index],[data-output-card],[data-response-config],[data-response-table],[data-response-row],[data-token-account],[data-metric-account]')].flatMap((card) => {
     const bound = card.querySelector('rect')?.getBoundingClientRect();
     if (!bound) return [];
     return [...card.querySelectorAll('text')].filter((el) => opacity(el) >= 0.9).map((el) => {
@@ -129,22 +129,28 @@ function contentProblems(step, phase, lang, state) {
         need(row?.completion === completion && row?.latency === latency, `${id} completion/E2E ${JSON.stringify(row)}`);
       }
       need(text.includes('c = completion_tokens') && text.includes('L = E2E'), 'response field definitions');
-      need(text.includes('L = done − start'), 'E2E endpoint definition');
+      need(text.includes('L = done − start') || text.includes('L = E2E = done − start'), 'E2E endpoint definition');
     }
     if (phase >= 2) {
-      need(text.includes('64 input + 32 requested') || text.includes('64 + 32 = 96'), 'requested token account');
-      need(text.includes('64 input + 24 reported') || text.includes('64 + 24 = 88'), 'reported token account');
+      need(text.includes('64 input + 32 requested') || text.includes('96 requested') || text.includes('申请 96') || text.includes('32 申请 = 96'), 'requested token account');
+      need(text.includes('64 input + 24 reported') || text.includes('64 + 24 reported = 88') || text.includes('64 + 24 实际 = 88') || text.includes('24 实际 = 88'), 'reported token account');
     }
     if (phase >= 3) {
-      need(text.includes('320 + 620 + 360 + 340'), 'mean E2E inputs');
+      need(text.includes('320 + 620 + 360 + 340') || text.includes('ΣL = 1,640') || text.includes('平均 L = 1,640'), 'mean E2E inputs');
       need(text.includes('1,640 ÷ 4 = 410 ms'), 'mean E2E result');
       need(text.includes('1,840') && text.includes('160') && text.includes('2,000 ms'), 'report window arithmetic');
-      need(text.includes('≠ 410 ms'), 'mean E2E is not report wall time');
+      need(text.includes('≠ 410 ms') || text.includes('≠ mean E2E 410 ms') || text.includes('≠ 平均 E2E 410 ms'), 'mean E2E is not report wall time');
     }
     if (phase >= 4) {
-      need(text.includes('88 ÷ 2.000 s = 44 tokens/s'), 'total throughput from returned tokens and report window');
+      need(text.includes('88 ÷ 2.000 s = 44 tokens/s') || text.includes('88 ÷ 2.000 s = 44 token/s'), 'total throughput from returned tokens and report window');
+      if (lang === 'en') {
+        need(state.caption.includes('64 input + 24 reported = 88'), 'caption names input plus reported output');
+        need(!state.caption.startsWith('Reported outputs make 88'), 'caption does not call 88 output-only');
+      } else {
+        need(state.caption.includes('实际输出合计 24') && state.caption.includes('88 ÷ 2.000 = 44 token/s'), 'Chinese caption names output total and total-token rate');
+      }
+      need(text.includes('W excluded') || text.includes('warmup W out') || text.includes('warmup W 不计入') || text.includes('预热 W 不计入'), 'warmup W is visibly excluded');
     }
-    need(text.includes(lang === 'en' ? 'Step 4 changes requested o only' : '第 4 步只改申请 o'), 'override does not change response fields');
   }
   return problems;
 }

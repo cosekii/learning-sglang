@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW, BENCH_USER_TOKEN_IDS, BENCH_PROMPT_TARGET_LEN, BENCH_PROMPT_REPEAT_COUNT, BENCH_REPEATED_TOKEN_IDS, BENCH_ORIGINAL_ASSISTANT_LEN, BENCH_CONTEXT_LEN, BENCH_NUM_PROMPTS, BENCH_OVERRIDE_OUTPUT_LEN, BENCH_SAMPLE_CANDIDATES, BENCH_NATURAL_SAMPLES, BENCH_OVERRIDE_SAMPLES, BENCH_NATURAL_TOKEN_TOTALS, BENCH_OVERRIDE_TOKEN_TOTALS, BENCH_REPORTED_OUTPUT_LENS, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL } from '../../ml-sys/numbers';
+  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW, BENCH_USER_TOKEN_IDS, BENCH_PROMPT_TARGET_LEN, BENCH_PROMPT_REPEAT_COUNT, BENCH_REPEATED_TOKEN_IDS, BENCH_ORIGINAL_ASSISTANT_LEN, BENCH_CONTEXT_LEN, BENCH_NUM_PROMPTS, BENCH_OVERRIDE_OUTPUT_LEN, BENCH_SAMPLE_CANDIDATES, BENCH_NATURAL_SAMPLES, BENCH_OVERRIDE_SAMPLES, BENCH_NATURAL_TOKEN_TOTALS, BENCH_OVERRIDE_TOKEN_TOTALS, BENCH_REPORTED_OUTPUT_LENS, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_RESPONSE_RECORDS, BENCH_E2E_LATENCIES_MS, BENCH_E2E_TOTAL_MS, BENCH_MEAN_E2E_MS, BENCH_GATHER_MS, BENCH_POST_GATHER_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_TOTAL_THROUGHPUT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -87,19 +87,20 @@
       L('Compare B,E = 15 with B,D = 18.', '对照 B、E = 15 和 B、D = 18。'),
     ],
   }, {
-    caption: `Requested output totals ${BENCH_Y_OUTPUT_TOTAL}; reported output totals ${BENCH_REPORTED_OUTPUT_TOTAL}. The metric numerator becomes ${BENCH_RETURNED_TOKEN_TOTAL}, not ${BENCH_Y_PRE_SEND_TOTAL}.`,
-    captionZh: `申请输出合计 ${BENCH_Y_OUTPUT_TOTAL}，实际返回合计 ${BENCH_REPORTED_OUTPUT_TOTAL}。指标 token 分子变为 ${BENCH_RETURNED_TOKEN_TOTAL}，不是 ${BENCH_Y_PRE_SEND_TOTAL}。`,
-    title: 'Requested is not reported', titleZh: '申请不等于实际返回',
-    mobileTitle: '96 becomes 88 tokens', mobileTitleZh: '96 变成 88 个 token',
+    caption: `${BENCH_Y_INPUT_TOTAL} input + ${BENCH_REPORTED_OUTPUT_TOTAL} reported = ${BENCH_RETURNED_TOKEN_TOTAL}; ${BENCH_RETURNED_TOKEN_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_TOTAL_THROUGHPUT} tokens/s. Mean E2E is ${BENCH_MEAN_E2E_MS} ms, not that window.`,
+    captionZh: `实际输出合计 ${BENCH_REPORTED_OUTPUT_TOTAL}，总吞吐是 ${BENCH_RETURNED_TOKEN_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} = ${BENCH_TOTAL_THROUGHPUT} token/s。平均 E2E 是 ${BENCH_MEAN_E2E_MS} ms，不是报告窗口。`,
+    title: 'One response set, two metric accounts', titleZh: '同一组响应，两本指标账',
+    mobileTitle: '88 tokens · 410 ms mean E2E', mobileTitleZh: '88 token · 平均 E2E 410 ms',
     subtitle: L('reported output · 4 of 4 in the dataset map', '返回输出 · 数据地图的第 4 项'),
     footnote: L('constructed native sglang responses · --disable-ignore-eos', '构造原生 sglang 响应 · --disable-ignore-eos'),
-    note: L('Native completion_tokens replaces requested output.', '本例用原生 completion_tokens 替换申请值。'),
-    desktopH: 630, phoneH: 740,
+    note: L('Mean E2E uses L; throughput uses D, the full report window.', '平均 E2E 用 L；吞吐用完整报告窗口 D。'),
+    desktopH: 500, phoneH: 310,
     actions: [
-      L(`Every Y row asks for at most ${BENCH_RANDOM_OUTPUT_LEN} new tokens.`, `Y 的每行都申请最多 ${BENCH_RANDOM_OUTPUT_LEN} 个新 token。`),
-      L(`The server reports [${BENCH_REPORTED_OUTPUT_LENS.join(', ')}] completion tokens.`, `服务器报告的 completion tokens 是 [${BENCH_REPORTED_OUTPUT_LENS.join(', ')}]。`),
-      L(`Reported output totals ${BENCH_REPORTED_OUTPUT_TOTAL}, eight fewer than requested.`, `实际输出合计 ${BENCH_REPORTED_OUTPUT_TOTAL}，比申请少 8 个。`),
-      L(`The returned token account is ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} = ${BENCH_RETURNED_TOKEN_TOTAL}.`, `返回后的 token 账是 ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} = ${BENCH_RETURNED_TOKEN_TOTAL}。`),
+      L(`Y fixes prompt 16 and requested output ${BENCH_RANDOM_OUTPUT_LEN} for A–D.`, `Y 把 A–D 的 prompt 固定为 16，申请输出固定为 ${BENCH_RANDOM_OUTPUT_LEN}。`),
+      L(`Each response fills reported c and L = done − start.`, `每个响应填入实际 c 和 L = done − start。`),
+      L(`Reported output is ${BENCH_REPORTED_OUTPUT_TOTAL}, so the returned total is ${BENCH_RETURNED_TOKEN_TOTAL}.`, `实际输出合计 ${BENCH_REPORTED_OUTPUT_TOTAL}，返回 token 合计 ${BENCH_RETURNED_TOKEN_TOTAL}。`),
+      L(`Mean L is ${BENCH_MEAN_E2E_MS} ms; D is ${BENCH_GATHER_MS + BENCH_POST_GATHER_MS} ms, a different quantity.`, `平均 L 是 ${BENCH_MEAN_E2E_MS} ms；D 是 ${BENCH_GATHER_MS + BENCH_POST_GATHER_MS} ms，两者不同。`),
+      L(`Total throughput = ${BENCH_RETURNED_TOKEN_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} s = ${BENCH_TOTAL_THROUGHPUT} tokens/s.`, `总吞吐 = ${BENCH_RETURNED_TOKEN_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} s = ${BENCH_TOTAL_THROUGHPUT} token/s。`),
     ],
   }];
 
@@ -154,6 +155,19 @@
   const sampleBranches = $derived([
     { id: 'natural', name: t('NATURAL OUTPUT LENGTHS', '保留原输出长度'), selection: BENCH_NATURAL_SAMPLES, totals: BENCH_NATURAL_TOKEN_TOTALS, color: 'var(--accent)' },
     { id: 'override', name: t(`OVERRIDE OUTPUT = ${BENCH_OVERRIDE_OUTPUT_LEN}`, `输出统一覆盖为 ${BENCH_OVERRIDE_OUTPUT_LEN}`), selection: BENCH_OVERRIDE_SAMPLES, totals: BENCH_OVERRIDE_TOKEN_TOTALS, color: 'var(--gen)' },
+  ]);
+  const responseRows = BENCH_REQUEST_IDS.map((id, i) => ({
+    id,
+    requested: BENCH_Y_OUTPUT_LENS[i],
+    completion: BENCH_RESPONSE_RECORDS[i].outputLen,
+    latency: BENCH_E2E_LATENCIES_MS[i],
+  }));
+  const reportWindowMs = BENCH_REPORT_DURATION_MS.toLocaleString('en-US');
+  const metricCards = $derived([
+    { phase: 2, id: 'tokens', color: 'var(--accent)', text: t(phone ? `${BENCH_Y_PRE_SEND_TOTAL} requested → ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} reported = ${BENCH_RETURNED_TOKEN_TOTAL}` : `${BENCH_Y_INPUT_TOTAL} input + ${BENCH_Y_OUTPUT_TOTAL} requested = ${BENCH_Y_PRE_SEND_TOTAL} → ${BENCH_Y_INPUT_TOTAL} input + ${BENCH_REPORTED_OUTPUT_TOTAL} reported = ${BENCH_RETURNED_TOKEN_TOTAL}`, phone ? `申请 ${BENCH_Y_PRE_SEND_TOTAL} → ${BENCH_Y_INPUT_TOTAL} + ${BENCH_REPORTED_OUTPUT_TOTAL} 实际 = ${BENCH_RETURNED_TOKEN_TOTAL}` : `${BENCH_Y_INPUT_TOTAL} 输入 + ${BENCH_Y_OUTPUT_TOTAL} 申请 = ${BENCH_Y_PRE_SEND_TOTAL} → ${BENCH_Y_INPUT_TOTAL} 输入 + ${BENCH_REPORTED_OUTPUT_TOTAL} 实际 = ${BENCH_RETURNED_TOKEN_TOTAL}`) },
+    { phase: 3, id: 'mean', color: 'var(--line)', text: t(phone ? `ΣL = ${BENCH_E2E_TOTAL_MS.toLocaleString('en-US')} ÷ 4 = ${BENCH_MEAN_E2E_MS} ms` : `mean E2E = (${BENCH_E2E_LATENCIES_MS.join(' + ')}) ÷ 4 = ${BENCH_E2E_TOTAL_MS.toLocaleString('en-US')} ÷ 4 = ${BENCH_MEAN_E2E_MS} ms`, `平均 L = ${BENCH_E2E_TOTAL_MS.toLocaleString('en-US')} ÷ 4 = ${BENCH_MEAN_E2E_MS} ms`) },
+    { phase: 3, id: 'window', color: 'var(--line)', text: t(phone ? `D = ${BENCH_GATHER_MS.toLocaleString('en-US')} + ${BENCH_POST_GATHER_MS} = ${reportWindowMs} ms ≠ ${BENCH_MEAN_E2E_MS} ms` : `D = ${BENCH_GATHER_MS.toLocaleString('en-US')} gather + ${BENCH_POST_GATHER_MS} client cleanup = ${reportWindowMs} ms ≠ mean E2E ${BENCH_MEAN_E2E_MS} ms`, phone ? `D = ${BENCH_GATHER_MS.toLocaleString('en-US')} + ${BENCH_POST_GATHER_MS} = ${reportWindowMs} ms ≠ ${BENCH_MEAN_E2E_MS} ms` : `D = ${BENCH_GATHER_MS.toLocaleString('en-US')} 收齐 + ${BENCH_POST_GATHER_MS} 客户端收尾 = ${reportWindowMs} ms ≠ 平均 E2E ${BENCH_MEAN_E2E_MS} ms`) },
+    { phase: 4, id: 'throughput', color: 'var(--gen)', text: t(`total throughput = ${BENCH_RETURNED_TOKEN_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} s = ${BENCH_TOTAL_THROUGHPUT} tokens/s`, `总吞吐 = ${BENCH_RETURNED_TOKEN_TOTAL} ÷ ${BENCH_REPORT_DURATION_S.toFixed(3)} s = ${BENCH_TOTAL_THROUGHPUT} token/s`) },
   ]);
 </script>
 
@@ -335,41 +349,43 @@
           {/if}
         {/if}
       {:else if step === 4}
-        <rect x="20" y="98" width={W - 40} height="80" rx="12" fill="var(--panel)" stroke="var(--line)" />
-        <text x="34" y="124" class="boxtitle">Y · 4 / 4 {t('responses succeeded', '个响应成功')}</text>
-        <text x="34" y="151" class="mono">max_new_tokens = {BENCH_RANDOM_OUTPUT_LEN} · ignore_eos = false</text>
-        <rect x="20" y="198" width={W - 40} height="210" rx="12" fill="var(--panel)" stroke="var(--line)" />
-        <text x="42" y="225" class="boxtitle">{t('REQUEST', '请求')}</text>
-        <text x={phone ? 160 : 360} y="225" text-anchor="middle" class="boxtitle">max_new</text>
-        <text x={phone ? 230 : 590} y="225" text-anchor="middle" class="boxtitle">completion_tokens</text>
-        {#each BENCH_REQUEST_IDS as id, i}
-          {@const y = 240 + i * 39}
-          <rect x="30" y={y} width={W - 60} height="33" rx="5" fill="var(--bg)" stroke="var(--line)" />
-          <text x="42" y={y + 22} class="mono">{id}</text>
-          <text x={phone ? 160 : 360} y={y + 22} text-anchor="middle" class="mono">{BENCH_Y_OUTPUT_LENS[i]}</text>
-          {#if phase >= 1}
-            <text x={phone ? 230 : 590} y={y + 22} text-anchor="middle" class="total" data-reported={BENCH_REPORTED_OUTPUT_LENS[i]} in:fly={{ y: 5, duration: 300 }}>{BENCH_REPORTED_OUTPUT_LENS[i]}</text>
-          {:else}
-            <text x={phone ? 230 : 590} y={y + 22} text-anchor="middle" class="mono">?</text>
+        <g data-response-config>
+          <rect x="20" y="94" width={W - 40} height={phone ? 44 : 72} rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x="34" y={phone ? 106 : 112} class="boxtitle">{t(phone ? 'ratio 1 · 4/4 pass · warmup W out' : 'Y · ratio 1 · 4 / 4 success · warmup W excluded', phone ? 'ratio 1 · 4/4 成功 · 预热 W 不计入' : 'Y · ratio 1 · 4 / 4 成功 · warmup W 不计入')}</text>
+          <text x="34" y={phone ? 120 : 134} class="mono">{phone ? 'Y: ' : ''}p = 16 · o = {phone ? '' : 'max_new_tokens = '}{BENCH_RANDOM_OUTPUT_LEN} · ignore_eos = false</text>
+          <text x="34" y={phone ? 134 : 156} class="small">c = completion_tokens · L = E2E = done − start</text>
+        </g>
+        <g data-response-table>
+          <rect x="20" y={phone ? 140 : 176} width={W - 40} height={phone ? 84 : 144} rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x="42" y={phone ? 156 : 196} class="boxtitle">{t('REQUEST', '请求')}</text>
+          <text x={phone ? 125 : 280} y={phone ? 156 : 196} text-anchor="middle" class="boxtitle">max_new</text>
+          <text x={phone ? 185 : 460} y={phone ? 156 : 196} text-anchor="middle" class="boxtitle">c</text>
+          <text x={phone ? 250 : 620} y={phone ? 156 : 196} text-anchor="middle" class="boxtitle">{phone ? 'L (ms)' : 'L = E2E (ms)'}</text>
+          {#each responseRows as row, i}
+            <g data-response-row={row.id}>
+              <rect x="30" y={phone ? 160 + i * 16 : 208 + i * 28} width={W - 60} height={phone ? 16 : 24} rx="4" fill="var(--bg)" stroke="var(--line)" />
+              <text x="42" y={phone ? 172 + i * 16 : 222 + i * 28} class="mono">{row.id}</text>
+              <text x={phone ? 125 : 280} y={phone ? 172 + i * 16 : 222 + i * 28} text-anchor="middle" class="mono">{row.requested}</text>
+              {#if phase >= 1}
+                <text x={phone ? 185 : 460} y={phone ? 172 + i * 16 : 222 + i * 28} text-anchor="middle" class="total" data-completion={row.completion} in:fly={{ y: 4, duration: 300 }}>{row.completion}</text>
+                <text x={phone ? 250 : 620} y={phone ? 172 + i * 16 : 222 + i * 28} text-anchor="middle" class="total" data-latency={row.latency} in:fly={{ y: 4, duration: 300 }}>{row.latency}</text>
+              {:else}
+                <text x={phone ? 185 : 460} y={phone ? 172 + i * 16 : 222 + i * 28} text-anchor="middle" class="mono">?</text>
+                <text x={phone ? 250 : 620} y={phone ? 172 + i * 16 : 222 + i * 28} text-anchor="middle" class="mono">?</text>
+              {/if}
+            </g>
+          {/each}
+        </g>
+        {#each metricCards as card, i}
+          {#if phase >= card.phase}
+            <g data-metric-account={card.id} data-returned-total={card.id === 'tokens' ? BENCH_RETURNED_TOKEN_TOTAL : undefined}>
+              <rect x="20" y={phone ? 226 + i * 16 : 334 + i * 28} width={W - 40} height={phone ? 14 : 24} rx="4" fill={card.id === 'tokens' ? 'var(--accent-soft)' : card.id === 'throughput' ? 'var(--gen-soft)' : 'var(--panel)'} stroke={card.color} />
+              <text x={phone ? 26 : 34} y={phone ? 237 + i * 16 : 351 + i * 28} class={phone ? 'small' : 'mono'}>{card.text}</text>
+            </g>
           {/if}
         {/each}
-        {#if phase >= 2}
-          {#each [
-            { name: t('BEFORE RETURN', '返回前'), output: BENCH_Y_OUTPUT_TOTAL, total: BENCH_Y_PRE_SEND_TOTAL, label: t('requested', '申请'), color: 'var(--gen)' },
-            { name: t('AFTER RETURN', '返回后'), output: BENCH_REPORTED_OUTPUT_TOTAL, total: BENCH_RETURNED_TOKEN_TOTAL, label: t('reported', '实际'), color: 'var(--accent)' },
-          ] as account, i}
-            {@const y = phone ? 430 + i * 122 : 430}
-            <rect x={phone ? 12 : 20 + i * 350} y={y} width={phone ? 276 : 330} height="108" rx="12" fill={i === 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={account.color} data-token-account={account.total} />
-            <text x={phone ? 26 : 34 + i * 350} y={y + 27} class="boxtitle">{account.name}</text>
-            <text x={phone ? 26 : 34 + i * 350} y={y + 56} class="mono">{BENCH_Y_INPUT_TOTAL} input + {account.output} {account.label}</text>
-            <text x={phone ? 26 : 34 + i * 350} y={y + 85} class="total">= {account.total} tokens</text>
-          {/each}
-        {/if}
-        {#if phase >= 3}
-          <text x={W / 2} y={phone ? 686 : 578} text-anchor="middle" class="total" data-returned-total={BENCH_RETURNED_TOKEN_TOTAL}>{BENCH_Y_PRE_SEND_TOTAL} − {BENCH_Y_OUTPUT_TOTAL - BENCH_REPORTED_OUTPUT_TOTAL} = {BENCH_RETURNED_TOKEN_TOTAL} · {t('8 fewer generated tokens', '少生成 8 个 token')}</text>
-        {/if}
       {/if}
-      {#if !phone || (step !== 2 && step !== 3)}<text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>{/if}
+      {#if !phone || (step !== 2 && step !== 3 && step !== 4)}<text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {phone ? t('constructed · no server run', '构造例 · 未运行服务器') : t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
   </div>

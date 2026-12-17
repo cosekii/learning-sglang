@@ -13,6 +13,20 @@
 |---|---:|---|---:|---:|---:|
 | 3 | 12 | X/A 把三个 prompt ID 重复成九个，去掉第九个；它的申请输出仍是 4，第 5 步会换用 Y 的记录。 | 24 | 0 | 0 |
 
+## 2026-12-17 ML-229 Step 5：88 个返回 token、410 ms 平均 E2E 与 2.000 s 报告窗口（待协调固定复审）
+
+- **范围**：只返工 Step 5 及 Step 4→5→Ch.40 接缝、共享数字、双语 deep／MDX、生成 transcript 和定向审计；不改 Ch.40、其他章或其他书。Step 3 已在 `d972ec30d3` 提交并推送。
+- **同一组响应账**：A–D 的 `(c,L)` 为 `(8,320)、(3,620)、(8,360)、(5,340)`。每行 `prompt + completion` 是 24、19、24、21，所以返回 token 分子是 88，不是申请时的 96。平均 E2E 是 `1,640 ÷ 4 = 410 ms`；报告窗口是 `1,840 + 160 = 2,000 ms = 2.000 s`，不是 410 ms。总吞吐为 `88 ÷ 2.000 = 44 token/s`，输出吞吐 12 token/s 和 `1,900／60+100` 归入图外推导。warmup W 不计入，Step 4 只改申请输出，不改响应字段。
+- **手机与接缝**：手机保留四行 c／L、96→88、平均 L、D 和总吞吐，以及 ratio 1 与 warmup W 排除。360／390／430 px 的 controls 最大底边为 **842.797 < 844**。Ch.40 继续使用同一个 W、88、2.000 s 和 44 token/s。
+- **独立 reviewer**：初审指出 response-row 文字越框、英文 caption 把 88 错写成输出分子、deep 把图外对象列为图上内容。逐项修正后，同一 reviewer 终审 **scoped GO**：Step 5 与相邻接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：基线 `.bot/out/ml229-before-step5/report.json` 复现缺失的 c／L／410／D／44 和手机断裂。最终 `.bot/out/ml229-step5-r3/report.json` 为 **16 entries／36 stage states、8 deep states、`failures=[]`**，覆盖英中桌面与 360／390／430 px、direct／previous／reduced 和双语抽屉；逐相检查 c／L、96→88、平均 L、D、总吞吐、caption 分子、warmup 排除、response-row containment、字号和手机纵向预算。最低可见字 **10.760 CSS px**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `5a5afe53e19abe8c5dee5cbed1b03225dd96685ff7f1d9d542ad0bafd0f98174`、5 steps、0 flags；Step 5 readability **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；本章英文 mobile 和 Step 5 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。代表图 `.bot/out/ml229-step5-r3/s5-zh-390-direct-p4.png`；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 SGLang／tokenizer／服务器／GPU、辅助技术和全站回归未运行。ML-229 保持开放，下一合格 P1 为 ML-230。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 5 | 12 | 四个响应实际生成 8、3、8、5 个 token；输入加实际输出是 88，除以 2 秒得 44。平均每个响应耗时 410 ms，它不是那 2 秒。 | 24 | 0 | 0 |
+
 ## 2026-12-17 ML-228 Steps 1／2／4：构造记录与筛选规则可复算（待协调固定复审）
 
 - **范围**：只返工 Steps 1、2、4 及相邻接缝，不改 Step 3、Step 5、其他章、其他书或已接受的 ML-226。类型为「修旧」。章保持 `ready:false`，`transcript/README.md` 不含本章入口。
