@@ -246,7 +246,7 @@ $$v_s=\mathbf{1}[d_s\le f]=\mathbf{1}[d_s\le0]$$
 
 - **深度级别**是 12 个 code 位置，不是 transformer 层。台上这一行代表一个深度层的缓存。每个深度层都在自己的缓存里用这套规则，并不是所有层共用这一行。
 - 橙色格属于 A，蓝色格属于 B。在深度 K/V 行，第 $\ell$ 级先写第 $\ell$ 格，再做 attention。这一级的有效行到 $\ell$ 为止是 1，后面是 0，所以 attention 只读 $0\ldots\ell$ 级。
-- 下一相写入 $L_\ell$，也就是用来选择 code 的新 `last_logits` 分数行。随后选出 $c_\ell$，写入 `output_codes[ℓ]=cℓ`。第 2 步已经设置 `forced_codes=-1`，所以这里没有提供的 code 替换采样结果。
+- 下一相写入 $L_\ell$，也就是用来选择 code 的新 `last_logits` 分数行。随后选出 $c_\ell$，写入 `output_codes[ℓ]=cℓ`。
 - 第 1 级给出一组构造数值：深度 K/V 从 `9→4`，分数行从 `[0.2,0.1]→[2.0,1.0]`，输出 code 从 `7→0`。这些赋值演示替换过程，不是模型输出。
 - 末相保留第 1 级的有效行 `[1,1,0,0,0,0,0,0,0,0,0,0]`、完整顺序「写 K/V → 读有效前缀 → 写分数 → 选 code」和全部 12 个 B code。本步停在第 11 级后，没有画出 decode。
 
@@ -261,7 +261,7 @@ $$\mathrm{last\_logits}[\ell]=L_\ell\quad\longrightarrow\quad \mathrm{output\_co
 | $\ell$ | 当前输出 code 级别 | 0 到 11 | `output_codebooks=12` |
 | $s$ | 被检查的深度 K/V 格 | 0 到 11 | 同样 12 格 |
 | $v_{\ell,s}$ | 第 $\ell$ 级能否读第 $s$ 格 | $s\le\ell$ 时为 1，否则为 0 | `depth_slot_valid[level]` |
-| $c_\ell$ | B 在第 $\ell$ 级的输出 code | c0 到 c11；构造值 c1=0 | 因 `forced_codes=-1` 而采样 |
+| $c_\ell$ | B 在第 $\ell$ 级的输出 code | c0 到 c11；构造值 c1=0 | 深度循环 |
 | $L_\ell$ | 用来选择 $c_\ell$ 的 B 分数行 | L0 到 L11；构造值 L1=[2.0,1.0] | `last_logits[:, level]` |
 
 ### 代入图上的数
@@ -277,6 +277,8 @@ $$\mathrm{last\_logits}[\ell]=L_\ell\quad\longrightarrow\quad \mathrm{output\_co
 ### 公开证据与边界
 
 `depth_slot_valid` 由 `.tril()` 构造（`components/depthformer.py:239-246`）。深度循环设置 `depth_write_slots=level` 并使用这个 mask（`components/depthformer.py:540-554`）。`TransformerLayer` 先写当前 K/V，再调用 `attend`，后者遮住无效 logits（`components/transformer.py:198-220`）。随后循环给 `last_logits[:, level]` 赋值，采样或接受强制 code，再给 `output_codes[:, level]` 赋值（`components/depthformer.py:574-586`）。`architecture.py:70,72` 定义六个深度层和 12 个输出 codebook。
+
+**源码背景 · 未画出：** 第 2 步设置了 `forced_codes=-1`，所以这个构造的 B 行采样 code，而不是接受提供的 code。
 
 **本段不展开：** 第一次 codec decode、第 1 帧的窗口 mask 和第二次 decode。第 6 步解释第一次 decode，第 7 步跟随第二帧并关闭数据行。本章没有运行 Python 测试、服务器、模型或 GPU。
 

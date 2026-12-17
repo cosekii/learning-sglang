@@ -28,8 +28,8 @@
     caption: 'B0 overwrites slot 0 before attention. The mask hides A1–A4 without deleting them.',
     captionZh: 'B0 先覆盖第 0 格，再做 attention。mask 遮住 A1–A4，但不删除它们。',
   }, {
-    caption: 'Each level writes depth K/V, reads its prefix, then replaces its code and scores.',
-    captionZh: '每级先写深度 K/V 并读前缀，再替换自己的 code 和分数。',
+    caption: 'Each level writes depth K/V, reads its prefix, then replaces its scores and code.',
+    captionZh: '每级先写深度 K/V 并读前缀，再替换自己的分数和 code。',
   }, {
     caption: 'B\'s first decode multiplies the new frames by zero. The flag then clears for the next decode.',
     captionZh: '第一次 decode 把新帧乘成零。随后 first 标记清零，供下次 decode 使用。',
