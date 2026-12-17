@@ -1,38 +1,46 @@
 ## 第 1 步 · 同一到达计划，两本 token 账
 
-> **一句话：** 同一组四请求 trace 可以带 74 或 96 个发送前 token，因为数据行携带的长度不同。
+> **一句话：** 一条公开 ShareGPT 记录展示哪些字段会留下；另一组构造行在同一 trace 下带有 74 或 96 个发送前 token。
 
 ### 图上是什么
 
-- 橙色卡片保留第 38 章第 3 步的 trace `[0, 500, 1000, 1500] ms`。本章不改变请求何时发送，并设四个请求全部成功。
-- 每行数据保存 prompt 文本、输入长度和申请输出长度。X 用四组不同长度，Y 把 `(16, 8)` 重复四次。
-- X 有 `8 + 11 + 14 + 16 = 49` 个输入 token，以及 `4 + 6 + 7 + 8 = 25` 个申请输出 token，发送前合计 74。
-- Y 有 `4 × 16 = 64` 个输入 token，以及 `4 × 8 = 32` 个申请输出 token，发送前合计 96。
-- 底部地图列出后四项机制：选择长度、构造 prompt 文本、筛选数据行、统计返回的输出 token。
+- 顶卡保留第 38 章第 3 步的 trace `[0, 500, 1000, 1500] ms`。本章不改变请求何时发送，并设四个请求全部成功。
+- 公开原始行是 `QWJhYvA_0`，不属于 X 或 Y。它有 12 条消息，即 6 轮 human/GPT 对话。第一段 human 文本以 `Summarize…` 开头，第一段 GPT 回答以 `Here are…` 开头。
+- 动画把第 0、1 条消息留作一对，其余 10 条不带出。这里的 `first two turns` 指数组里的两条消息，不是两轮完整对话。
+- 原始行没有 `tools` 字段。数据集元数据标了 `language: en`，但原始行没有 `language` 字段。这个 loader 不映射这两个字段，返回的二元组也不保留原始 ID。
+- `DatasetRow` 保存 human prompt、`prompt_len` 和 `output_len`。GPT 回答经过 tokenizer 得到自然输出长度，回答原文不保存。本轮没有运行 tokenizer，所以图上只写公式，不写这条公开记录的长度。
+- X 和 Y 是另一组 constructed random 示例。X 使用四组不同长度，发送前合计 74。Y 把 `(16, 8)` 重复四次，合计 96。底部地图列出后四项机制。
 
 ### 公式
 
-$$T_{\mathrm{pre}}=\sum_i p_i+\sum_i o_i$$
+$$\mathrm{prompt}=c_0.\mathrm{value},\qquad \mathrm{reference}=c_1.\mathrm{value}$$
+
+$$p=\left|\operatorname{tok}(\mathrm{prompt})\right|,\qquad o_{\mathrm{natural}}=\left|\operatorname{tok}(\mathrm{reference})\right|,\qquad T_{\mathrm{pre}}=\sum_i p_i+\sum_i o_i$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $p_i$ | 第 $i$ 行的输入 token 数 | 该行的 `input` 值 |
-| $o_i$ | 第 $i$ 行申请生成的 token 数 | 该行的 `requested` 值 |
-| $T_{\mathrm{pre}}$ | 发送前 token 账 | 四行的输入与申请输出之和 |
+| $c_0,c_1$ | 保留的 human 和 GPT 消息 | 原始行 `QWJhYvA_0` 的第 0、1 条 |
+| $\operatorname{tok}$ | 所选 tokenizer | 本章没有运行 |
+| $p$ | 公开记录 prompt 的 token 数 | 对 `conversations[0].value` 分词 |
+| $o_{\mathrm{natural}}$ | 参考答案的 token 数 | 覆盖前对 `conversations[1].value` 分词 |
+| $p_i,o_i$ | 构造行 $i$ 的输入与申请输出 token 数 | X 或 Y 行上打印的两个值 |
+| $T_{\mathrm{pre}}$ | 发送前 token 账 | 四条构造行的输入与申请输出之和 |
 
 ### 代入图上的数
 
-- X：$49+25=74$ 个 token。
-- Y：$64+32=96$ 个 token。
-- 到达计划相同，Y 的发送前 token 比 X 多 $96-74=22$ 个。
+- 原始记录有 $12\div2=6$ 轮对话。loader 保留 $2$ 条消息，去掉 $12-2=10$ 条。
+- 本轮没有运行 tokenizer，因此这条公开记录没有实测的 $p$ 或 $o_{\mathrm{natural}}$。
+- X：$49+25=74$ 个 token。Y：$64+32=96$ 个 token。到达计划相同，Y 比 X 多 $96-74=22$ 个发送前 token。
 
 ### 实现边界
 
-固定版 `datasets/common.py:23-41` 的 `DatasetRow` 包含 `prompt`、`prompt_len` 和 `output_len`。`serving.py:1625-1636` 把这些值复制进 `RequestFuncInput`。本步的 `requested` 是生成前对 `output_len` 的白话叫法，还不是服务器报告的输出数；这本账也不表示时间、显存或 FLOP。
+[固定版本的公开 JSON 记录](https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/resolve/192ab2185289094fc556ec8ce5ce1e8e587154ca/ShareGPT_V3_unfiltered_cleaned_split.json)提供 `id`、`conversations`，以及每条消息的 `from` 和 `value`。[同一版本的数据集元数据](https://huggingface.co/api/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/revision/192ab2185289094fc556ec8ce5ce1e8e587154ca)标为英文。这些是来源事实，不是 tokenizer 的输出。
+
+固定版 `datasets/common.py:112-126` 只返回前两条消息组成的 `(prompt, reference)`。`129-189` 对两段文本分词，再构造 `DatasetRow(prompt, prompt_len, output_len)`。`23-48` 还定义了本图不展开的可选字段，但没有原始 ID、参考原文、多轮、tools 或 language 字段。`serving.py:1625-1636` 把这三个请求值复制进 `RequestFuncInput`。`requested` 指生成前的 `output_len`，不是服务器稍后报告的输出数。发送前 token 不表示时间、显存或 FLOP。
 
 ### 接下来
 
-下一步用 `random_input_len`、`random_output_len` 和 `random_range_ratio` 推出 X 的长度组合，再把 ratio 设为 1，推出 Y。
+下一步用 `random_input_len`、`random_output_len` 和 `random_range_ratio` 推出另一组构造 X 的长度组合，再把 ratio 设为 1，推出 Y。公开 ShareGPT 记录不会变成 X 或 Y。
 
 ## 第 2 步 · ratio 决定长度抽样范围
 
@@ -112,8 +120,8 @@ $$r=\left\lceil\frac{p}{|u|}\right\rceil,\qquad q=(u\times r)[0:p]$$
 
 ### 图上是什么
 
-- 这里改用另一套独立的构造 ShareGPT 记录集，不再沿用 X/A。洗牌顺序是 A(1,5)、B(6,4)、C(7,4)、D(4,1)、E(3,2)、F(8,2)。每条统一格式记录都有 prompt 文本、prompt 长度和原输出长度，台上打印后两个长度。
-- 每条检查到的记录都用同三条规则：`prompt ≥ 2`、`检查到的 output ≥ 2`，且 `prompt + 检查到的 output ≤ 10`。保留两行即停。覆盖只把检查到的 output 设为 4。手机上的 `N` 表示原输出，`O4` 表示输出 4。
+- 这里改用另一套独立的构造 ShareGPT 记录集，不再沿用 X/A。构造的原始 ID `raw-A` 到 `raw-F` 分别映射到统一格式 ID A 到 F。两个分支都打印同一映射，所以覆盖看起来不会像换了一条原始样本。洗牌顺序是 A(1,5)、B(6,4)、C(7,4)、D(4,1)、E(3,2)、F(8,2)。
+- 每条检查到的记录都用同三条规则：`prompt ≥ 2`、`检查到的 output ≥ 2`，且 `prompt + 检查到的 output ≤ 10`。保留两行即停。覆盖只把 `output_len` 改为 4，prompt 文本、prompt 长度和原始身份都不变。手机上的 `N` 表示原输出，`O4` 表示输出 4。
 - 原输出分支按 A 到 E 的顺序检查。A 太短，B 保留，C 超限，D 太短，E 补足第二行。随后 F 标为未检查，因为扫描已经停止。
 - 覆盖分支随后按 A 到 D 的顺序检查。A 仍太短，B 仍是第一行，C 仍超限，D 满足 `4 + 4 ≤ 10`。E、F 都未检查。
 - 最终两个面板保留所有检查结果和两本账：B、E 合计 15，B、D 合计 18。未检查行不会生成 `DatasetRow`，也没有 request replay。
@@ -137,6 +145,8 @@ $$\operatorname{keep}(r)\iff p_r\geq2\ \land\ o_r\geq2\ \land\ p_r+o_r\leq C$$
 ### 实现边界
 
 固定版 `datasets/sharegpt.py:55-86` 洗牌并调用过滤函数。`datasets/common.py:129-189` 在长度检查前应用可选的输出覆盖，并在达到 `num_prompts` 后停止。ShareGPT 的输出覆盖值若提供，至少为 4。`sharegpt.py:29-39` 拒绝 `--tokenize-prompt`；本例排除 chat template 和 suffix，因为它们会改变 prompt 长度。
+
+`first_two_sharegpt_turns` 在洗牌前已经丢掉原始 ID。`raw-A` 到 `raw-F` 是构造的教学溯源标签，不是 SGLang 保存的字段。它们让教程里的原始行身份保持可见，实现则只改变 `output_len`。原始参考答案与服务器稍后返回的响应仍是两个不同对象。
 
 ### 接下来
 

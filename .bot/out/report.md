@@ -1,3 +1,27 @@
+## lane k2 · 2026-12-17 · ML-230：Ch.39 Steps 1／4 的原始行映射与覆盖身份
+
+- **起点与范围**：HEAD＝`74909128cd`，工作树干净。ML-229 与 ML-232 已完成并留审，按 direction 接 **ML-230**。只改 Ch.39 Step 1、Step 4 及 Step 1→2、Step 3→4→5 接缝、共享数字、双语 deep／MDX、规划来源、生成 transcript、定向审计、评分卡和本报告；不改 ML-228 已关闭结果、ML-229、ML-232、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **Step 1 公开原始行**：公开 ShareGPT 行 `QWJhYvA_0` 有 12 条消息＝6 轮 human/GPT 对话。loader 只留第 0、1 条，去掉其余 10 条和原始 ID。human `Summarize…` 成为 prompt；GPT `Here are…` 经 tokenizer 决定自然 `output_len`，参考原文不保存。原始行没有 tools 或行级 language；数据集元数据标 en，但 loader 不映射它。未运行 tokenizer，所以没有编造该行的长度。
+- **构造例边界**：公开行只解释 schema，不变成 X／Y。X／Y 仍是 constructed random 示例，在同一 trace 下分别为 `49 + 25 = 74` 和 `64 + 32 = 96`。Step 1 用六相依次展示 trace、首对、canonical fields、X、Y 和两本合计，桌面最低字 10.130859 CSS px，手机 controls 最大底边 836.734375 px。
+- **Step 4 覆盖身份**：构造溯源标签 `raw-A` 到 `raw-F` 在两个分支中都对应同一 canonical A–F。真实 SGLang 在洗牌前丢弃原始 ID，所以这些标签只保留教学身份，不冒充运行时字段。覆盖只改 `output_len`，自然选择 B,E＝15，覆盖选择 B,D＝18；未检查行不生成 DatasetRow／replay。Step 3 的 X/A 与 Step 5 的 Y 仍是不同记录集。
+- **来源核对**：读取 pinned `datasets/common.py` 与 `sharegpt.py`，并直接读取固定版本公开 JSON 的首行及数据集元数据。公开行 ID、12 条交替消息、prompt／reference 开头、缺失 tools／language 均与教程一致。zero-to-sglang Part I Chapter 5 §§4.1、5.2 的请求集与实测 token 口径保持不变。
+- **独立 reviewer**：general reviewer 对 Step 1／Step 4 及上述接缝均给 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、源／DOM 最终显示洞 **0**，must-fix 0。reviewer 独立获取公开行与元数据并复算两个分支。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml230-audit-final/report.json` 为 **20 entries／92 stage states、16 deep states、`failures=[]`**，覆盖英中桌面与 390 px、direct／previous／reduced、全部相位和双语三宽抽屉。逐相检查公开行、字段损失、X／Y 身份、raw ID、筛选结果、接缝、卡片包含、字号和手机纵向预算。最低可见字 **10.130859 CSS px**，controls 最大底边 **836.734375 < 844**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `50679631e18c35310b73b11bf13ef4126c4f230148e393b512096e38c3bff76c`、6 steps、0 flags；全章 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=23000` zh-check **all clear**；本章英文 mobile 和 Steps 1／4 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/ml230-audit-final/s1-zh-390-direct-p2.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 tokenizer／SGLang／服务器／GPU、辅助技术和全站回归未运行。检查使用本树 **4532** dev server，轮末关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-230 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。未处理 P2。下一单元按 direction 接 **ML-231**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 源／DOM 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | 公开对话留下第一个问题，数第一个回答的 token；另一组构造行分别合计 74 和 96。 | 12 | 24 | 0 | 0 |
+| 4 | 输出都改成 4 后，raw-D 和 raw-B 入选，合计从 15 变 18，原始行没变。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.39 Steps 1／4 的 ML-230 作者返工，讲清公开原始行到 canonical fields 的映射和覆盖前后的原始身份。
+general reviewer 对两步及接缝均给 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+最终 20 entries／92 states＋16 deep 全过，build、transcript 双跑同 SHA、readability、deep-check、zh-check、mobile 全过。
+截图 `.bot/out/ml230-audit-final/s1-zh-390-direct-p2.png`；PNG 目检和真实儿童冷读未跑，真实 tokenizer／SGLang／GPU 也未运行。
+本地页 `http://localhost:4532/learning-sglang/ml-sys/ch/39-benchmark-inputs/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-184：Ch.16 Step 5 的 ASR 失败关闭顺序
 
 - **起点与队列**：HEAD＝`836a3bea4d`，工作树干净。direction 指定 Omni-195→196→197，但三个 finding 都与当前教程不对应：当前 Ch.24 是 Magenta 数据行复用，没有 profile／PATCH／epoch／micros；当前 Ch.16 Step 3 只恢复旧回答，没有接管、取消或旧资源释放。两个只读 general reviewer 分别核对后建议不要改写其他章冒充修复。按最老合格开放 P1 改做 **Omni-184**，只改 Ch.16 Step 5、Step 4→5 接缝、对应双语 deep／MDX、生成 transcript、评分卡和本报告。Omni-195～197 保持开放，等待协调重新定位；Omni-183 的 Steps 2–3 未回改。

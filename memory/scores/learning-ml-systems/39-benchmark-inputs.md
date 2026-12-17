@@ -6,6 +6,22 @@
 
 - 协调审计 **32 entries、108 stage states、24 deep states、failures=[]**；最低可见字 **10.80625 CSS px**，手机 controls 最大底边 **843.796875 px**。固定 build **139 页**，scoped `git diff --check` 通过。
 - 上方 ML-229 Step 3／Step 5 及 ML-228 作者 section 原样保留；作者段的「ML-228 保持开放」由本节按已审范围更新。真实儿童冷读、真实 SGLang／tokenizer／服务器／GPU 与辅助技术验证未运行。证据 `state/coord-1217-1010-review/fixed-review.md`。
+
+## 2026-12-17 ML-230 Steps 1／4：公开原始行到 canonical fields 与覆盖身份（待协调固定复审）
+
+- **范围**：只返工 Ch.39 Step 1、Step 4 及 Step 1→2、Step 3→4→5 接缝、共享数字、双语 deep／MDX、生成 transcript 和定向审计；不改 ML-228 已关闭的筛选结果、ML-229、ML-232、其他章或其他书。章保持 `ready:false`，`transcript/README.md` 不含本章入口。
+- **公开记录与字段**：Step 1 用公开 ShareGPT 行 `QWJhYvA_0` 展示 12 条消息＝6 轮对话，保留第 0、1 条，去掉其余 10 条和原始 ID。human `Summarize…` 成为 prompt；GPT `Here are…` 经 tokenizer 决定自然 `output_len`，参考原文不保存。原始行没有 tools 或行级 language，数据集元数据标 en；这些字段都不进入本 loader 的 `DatasetRow`。未运行 tokenizer，所以没有编造公开行长度。X／Y 是另一组 constructed random 示例，仍是 74／96。
+- **覆盖身份**：Step 4 的构造溯源标签 `raw-A` 到 `raw-F` 在两个分支中都对应同一 canonical A–F。SGLang 在洗牌前丢弃真实原始 ID，因此这些标签只保留教学身份，不冒充运行时字段。覆盖只改 `output_len`；自然选择 B,E＝15，覆盖选择 B,D＝18，未检查行仍不生成 DatasetRow／replay。
+- **独立 reviewer**：general reviewer 对 Step 1／Step 4 及上述接缝均给 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、源／DOM 最终显示洞 **0**，must-fix 0。独立获取公开行与元数据，并复算两个分支。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml230-audit-final/report.json` 为 **20 entries／92 stage states、16 deep states、`failures=[]`**，覆盖英中桌面与 390 px、direct／previous／reduced、全部相位和双语三宽抽屉。逐相检查公开行、字段损失、X／Y 身份、raw ID、筛选结果、接缝、卡片包含、字号和手机纵向预算。最低可见字 **10.130859 CSS px**，controls 最大底边 **836.734375 < 844**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `50679631e18c35310b73b11bf13ef4126c4f230148e393b512096e38c3bff76c`、6 steps、0 flags；全章 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=23000` zh-check **all clear**；本章英文 mobile 和 Steps 1／4 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复。
+- **冷读范围**：`sequential: all previous ready chapters + current transcript`。代表图 `.bot/out/ml230-audit-final/s1-zh-390-direct-p2.png`；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 tokenizer／SGLang／服务器／GPU、辅助技术和全站回归未运行。ML-230 保持开放，新增／关闭协调 finding **0／0**。下一单元按 direction 接 **ML-231**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 源／DOM 显示洞 |
+|---|---:|---|---:|---:|---:|
+| 1 | 12 | 公开对话留下第一个问题，数第一个回答的 token；另一组构造行分别合计 74 和 96。 | 24 | 0 | 0 |
+| 4 | 12 | 输出都改成 4 后，raw-D 和 raw-B 入选，合计从 15 变 18，原始行没变。 | 24 | 0 | 0 |
+
 ## 2026-12-17 ML-232 Step 6：cache key、内存／磁盘复用与失效边界（待协调固定复审）
 
 - **范围**：按 direction 先复核 ML-228 后续，独立 reviewer 对 `f9091b5780` 及当前接缝给 scoped GO，无新增工作。随后只新增 Ch.39 Step 6 并改 Step 5→6→Ch.40 接缝、共享数字、双语 deep／MDX、生成 transcript 和定向审计；不改 ML-229／230／231、其他章或其他书。章保持 `ready:false`，`transcript/README.md` 不含本章。

@@ -6,7 +6,7 @@ import { launch, sleep } from './lib/browser.mjs';
 const base = (process.env.BASE || 'http://localhost:4321/learning-sglang').replace(/\/$/, '');
 const out = process.env.OUT || '.bot/out/ml228-audit';
 const steps = (process.env.STEPS || '1,2,4').split(',').map(Number);
-const finals = { 1: 3, 2: 3, 4: 13 };
+const finals = { 1: 5, 2: 3, 4: 13 };
 const candidates = ['A', 'B', 'C', 'D', 'E', 'F'];
 const natural = ['short', 'keep', 'over', 'short', 'keep', 'unchecked'];
 const override = ['short', 'keep', 'over', 'keep', 'unchecked', 'unchecked'];
@@ -41,7 +41,7 @@ const inspect = `(() => {
     const ctm = el.getScreenCTM();
     return { text: el.textContent.trim().replace(/\\s+/g, ' '), size: ctm ? parseFloat(getComputedStyle(el).fontSize) * Math.hypot(ctm.b, ctm.d) : 0 };
   });
-  const uncontained = [...svg.querySelectorAll('[data-filter-card],[data-sample-branch],[data-result-row]')].flatMap((card) => {
+  const uncontained = [...svg.querySelectorAll('[data-filter-card],[data-sample-branch],[data-result-row],[data-raw-record],[data-dataset]')].flatMap((card) => {
     const bound = card.querySelector('rect')?.getBoundingClientRect();
     if (!bound) return [];
     return [...card.querySelectorAll('text')].filter((el) => opacity(el) >= 0.9).map((el) => {
@@ -59,7 +59,7 @@ const inspect = `(() => {
     return width > 1 && height > 1 ? [{ text: title.textContent.trim(), width, height }] : [];
   });
   const results = [...svg.querySelectorAll('[data-branch][data-sample-id][data-result]')].filter((el) => opacity(el) >= 0.9).map((el) => ({
-    branch: el.getAttribute('data-branch'), id: el.getAttribute('data-sample-id'), result: el.getAttribute('data-result'),
+    branch: el.getAttribute('data-branch'), id: el.getAttribute('data-sample-id'), rawId: el.getAttribute('data-raw-id'), result: el.getAttribute('data-result'),
   }));
   const selection = [...svg.querySelectorAll('[data-selected]')].filter((el) => opacity(el) >= 0.9).map((el) => ({
     branch: el.getAttribute('data-branch') || el.closest('[data-sample-branch]')?.getAttribute('data-sample-branch'), selected: el.getAttribute('data-selected'),
@@ -126,9 +126,23 @@ function contentProblems(step, phase, lang, state) {
   const text = state.visibleTexts.join(' | ');
   const problems = [];
   const need = (condition, label) => { if (!condition) problems.push(label); };
+  if (step === 1) {
+    need(text.includes('QWJhYvA_0'), 'public raw row identity');
+    if (phase >= 1) {
+      need(text.includes('12') && text.includes('6'), '12 entries and six exchanges');
+      need(text.includes('Summarize…') && text.includes('Here are…'), 'raw prompt and reference excerpts');
+      need(text.includes('prompt') && (text.includes('reference') || text.includes('output_len')), 'first-pair field mapping');
+    }
+    if (phase >= 2) {
+      need(text.includes('prompt_len') || text.includes('2 lengths') || text.includes('两个长度'), 'canonical length fields');
+      need(text.includes('10') && (text.includes('id out') || text.includes('id dropped') || text.includes('id 不带出')), 'dropped entries and raw ID boundary');
+      need(text.includes('tools') && text.includes('language'), 'tools and language boundaries');
+    }
+  }
   if (phase === finals[step]) {
     if (step === 1) {
-      need(text.includes(lang === 'en' ? 'DatasetRow = prompt text + prompt_len + output_len' : 'DatasetRow = prompt 文本 + prompt_len + output_len'), 'DatasetRow fields');
+      need(text.includes(lang === 'en' ? 'ShareGPT first pair → prompt + two lengths' : 'ShareGPT 首轮 → prompt + 两个长度'), 'raw-to-canonical subtitle');
+      need(text.includes('74') && text.includes('96'), 'both pre-send totals');
       need(!text.includes('range_ratio') && !text.includes('ratio ='), 'ratio introduced before Step 2');
     }
     if (step === 2) {
@@ -136,13 +150,14 @@ function contentProblems(step, phase, lang, state) {
       need(text.includes('X = 49 input + 25 requested = 74') || text.includes('X = 49 + 25 = 74'), 'X total from the four pairs');
     }
     if (step === 4) {
-      need(text.includes('canonical rows') || text.includes('canonical:') || text.includes('统一格式记录') || text.includes('N = natural') || text.includes('N = 原输出'), 'canonical row identity');
+      need(text.includes('raw-A') && text.includes('raw-F'), 'raw row identities in both branches');
+      need(text.includes('raw-A→A') || text.includes('raw-A → A'), 'raw-to-canonical identity mapping');
       need(text.includes('prompt ≥ 2'), 'prompt minimum');
       need(text.includes(lang === 'en' ? 'examined output ≥ 2' : '检查到的 output ≥ 2'), 'examined output minimum');
       need(text.includes('≤ 10'), 'context sum');
       need(text.includes(lang === 'en' ? 'stop at 2' : '保留两行即停'), 'stop rule');
       need(text.includes('override = 4') || text.includes('OVERRIDE OUTPUT = 4') || text.includes('输出统一覆盖为 4') || text.includes('O4:'), 'examined override value');
-      need(text.includes(lang === 'en' ? 'no DatasetRow or replay' : '没有 replay'), 'unchecked replay consequence');
+      need(text.includes('no DatasetRow or replay') || text.includes('不生成 DatasetRow 或 replay') || text.includes('没有 replay'), 'unchecked replay consequence');
       if (state.innerWidth < 600) {
         need(text.includes(lang === 'en' ? 'N = natural' : 'N = 原输出'), 'natural phone label');
         need(text.includes(lang === 'en' ? 'O4 = output 4' : 'O4 = 输出 4'), 'override phone label');
@@ -159,6 +174,7 @@ function contentProblems(step, phase, lang, state) {
     const expected = ordered(expectedResults(phase));
     const actual = ordered(state.results.map(({ branch, id, result }) => ({ branch, id, result })));
     need(actual === expected, `scan results ${actual}, expected ${expected}`);
+    for (const row of state.results) need(row.rawId === `raw-${row.id}`, `${row.branch} ${row.id} lost raw identity ${row.rawId}`);
   }
   return problems;
 }
@@ -170,14 +186,14 @@ async function capture(page, combo, phase) {
   const name = `s${combo.step}-${combo.lang}-${combo.width}-${combo.entry}-p${phase}`;
   check(!state.missing, `${name}: missing viz`);
   if (state.missing) return null;
-  check(state.step === combo.step && state.phase === phase && state.finalPhase === finals[combo.step] && state.counter === `0${combo.step} / 05`, `${name}: wrong identity`);
+  check(state.step === combo.step && state.phase === phase && state.finalPhase === finals[combo.step] && state.counter === `0${combo.step} / 06`, `${name}: wrong identity`);
   check(state.aria === state.caption, `${name}: ARIA/caption mismatch`);
   check(state.minFont >= 10, `${name}: small text ${state.minFont} on ${state.minFontText}`);
   check(!state.overlaps.length && !state.overflow.length && !state.uncontained.length && !state.shapeOverlaps.length && !state.pageOverflow && !state.captionClipped, `${name}: geometry ${JSON.stringify({ overlaps: state.overlaps, overflow: state.overflow, uncontained: state.uncontained, shapeOverlaps: state.shapeOverlaps, pageOverflow: state.pageOverflow, captionClipped: state.captionClipped })}`);
   if (combo.width < 600) check(state.controlsBottom <= combo.height + 0.01 && state.captionBottom <= combo.height + 0.01, `${name}: vertical budget ${JSON.stringify({ controlsBottom: state.controlsBottom, captionBottom: state.captionBottom, height: combo.height })}`);
   for (const problem of contentProblems(combo.step, phase, combo.lang, state)) check(false, `${name}: ${problem}`);
   const record = { name, ...combo, phase, signature: signature(state.mechanism), ...state, mechanism: undefined };
-  if (phase === 0 || phase === finals[combo.step]) {
+  if (phase === 0 || phase === finals[combo.step] || (combo.step === 1 && (phase === 1 || phase === 2))) {
     const png = await page.screenshot();
     writeFileSync(join(out, `${name}.png`), png);
   }
@@ -210,7 +226,13 @@ async function captureDeep(browser, step, lang, width) {
     check(result.expanded === 'true' && result.focusInside, `${name}: expansion/focus`);
     check(result.heading.includes(lang === 'en' ? `Step ${step}` : `第 ${step} 步`), `${name}: wrong heading ${result.heading}`);
     check(result.katexErrors === 0 && result.bodyOverflow <= 1 && result.pageOverflow <= 1 && result.uncontained === 0, `${name}: deep rendering/overflow`);
+    if (step === 1) {
+      check(result.text.includes('QWJhYvA_0') && result.text.includes('12') && result.text.includes('10'), `${name}: missing raw row and turn arithmetic`);
+      check(result.text.includes('tools') && result.text.includes('language'), `${name}: missing metadata boundaries`);
+      check(result.text.includes('no tokenizer ran') || result.text.includes('没有运行 tokenizer'), `${name}: missing unmeasured-length boundary`);
+    }
     if (step === 4) {
+      check(result.text.includes('raw-A') && result.text.includes('raw-F'), `${name}: missing raw identity mapping`);
       check(result.text.includes('no request replay') || result.text.includes('没有 request replay'), `${name}: missing unchecked replay consequence`);
       check(result.text.includes('A through E') || result.text.includes('A 到 E'), `${name}: natural scan includes an unchecked row`);
       check(result.text.includes('O4'), `${name}: missing phone label definition`);

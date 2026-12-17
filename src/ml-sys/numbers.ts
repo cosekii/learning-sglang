@@ -2125,7 +2125,18 @@ if (BENCH_TRACE_E2E_MS.join(',') !== '300,600,300,300' || BENCH_TRACE_LATENCY_SA
   throw new Error('Benchmark failure accounting drifted');
 }
 
-// Chapter 39: constructed dataset rows and server reports, not tokenizer or server runs.
+// Chapter 39: one public raw row, then constructed requests and reports. No tokenizer or server runs.
+export const BENCH_SHAREGPT_RAW = {
+  id: 'QWJhYvA_0',
+  entryCount: 12,
+  keptEntryCount: 2,
+  promptExcerpt: 'Summarize…',
+  outputExcerpt: 'Here are…',
+  datasetLanguage: 'en',
+  revision: '192ab2185289094fc556ec8ce5ce1e8e587154ca',
+};
+export const BENCH_SHAREGPT_RAW_EXCHANGES = BENCH_SHAREGPT_RAW.entryCount / 2;
+export const BENCH_SHAREGPT_DROPPED_ENTRIES = BENCH_SHAREGPT_RAW.entryCount - BENCH_SHAREGPT_RAW.keptEntryCount;
 export const BENCH_INPUT_PLAN_MS = BENCH_TRACE_PLANNED_MS;
 export const BENCH_RANDOM_INPUT_LEN = 16;
 export const BENCH_RANDOM_OUTPUT_LEN = 8;
@@ -2155,12 +2166,12 @@ export const BENCH_CONTEXT_LEN = 10;
 export const BENCH_NUM_PROMPTS = 2;
 export const BENCH_OVERRIDE_OUTPUT_LEN = 4;
 export const BENCH_SAMPLE_CANDIDATES = [
-  { id: 'A', promptLen: 1, outputLen: 5 },
-  { id: 'B', promptLen: 6, outputLen: 4 },
-  { id: 'C', promptLen: 7, outputLen: 4 },
-  { id: 'D', promptLen: 4, outputLen: 1 },
-  { id: 'E', promptLen: 3, outputLen: 2 },
-  { id: 'F', promptLen: 8, outputLen: 2 },
+  { rawId: 'raw-A', id: 'A', promptLen: 1, outputLen: 5 },
+  { rawId: 'raw-B', id: 'B', promptLen: 6, outputLen: 4 },
+  { rawId: 'raw-C', id: 'C', promptLen: 7, outputLen: 4 },
+  { rawId: 'raw-D', id: 'D', promptLen: 4, outputLen: 1 },
+  { rawId: 'raw-E', id: 'E', promptLen: 3, outputLen: 2 },
+  { rawId: 'raw-F', id: 'F', promptLen: 8, outputLen: 2 },
 ];
 const selectBenchSamples = (outputOverride?: number) => {
   const selected: { id: string; promptLen: number; outputLen: number }[] = [];
@@ -2182,6 +2193,10 @@ const benchSampleTokens = (samples: typeof BENCH_NATURAL_SAMPLES) => ({
 });
 export const BENCH_NATURAL_TOKEN_TOTALS = benchSampleTokens(BENCH_NATURAL_SAMPLES);
 export const BENCH_OVERRIDE_TOKEN_TOTALS = benchSampleTokens(BENCH_OVERRIDE_SAMPLES);
+
+if (BENCH_SHAREGPT_RAW_EXCHANGES !== 6 || BENCH_SHAREGPT_DROPPED_ENTRIES !== 10 || new Set(BENCH_SAMPLE_CANDIDATES.map((row) => row.rawId)).size !== BENCH_SAMPLE_CANDIDATES.length) {
+  throw new Error('Benchmark raw-record mapping drifted');
+}
 
 // Chapter 39 Step 6: a separate generated-shared-prefix cache example. No cache runs.
 export const BENCH_GSP_SEED = 7;

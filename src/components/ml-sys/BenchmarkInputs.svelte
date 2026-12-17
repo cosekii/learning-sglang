@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW, BENCH_USER_TOKEN_IDS, BENCH_PROMPT_TARGET_LEN, BENCH_PROMPT_REPEAT_COUNT, BENCH_REPEATED_TOKEN_IDS, BENCH_ORIGINAL_ASSISTANT_LEN, BENCH_CONTEXT_LEN, BENCH_NUM_PROMPTS, BENCH_OVERRIDE_OUTPUT_LEN, BENCH_SAMPLE_CANDIDATES, BENCH_NATURAL_SAMPLES, BENCH_OVERRIDE_SAMPLES, BENCH_NATURAL_TOKEN_TOTALS, BENCH_OVERRIDE_TOKEN_TOTALS, BENCH_REPORTED_OUTPUT_LENS, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_RESPONSE_RECORDS, BENCH_E2E_LATENCIES_MS, BENCH_E2E_TOTAL_MS, BENCH_MEAN_E2E_MS, BENCH_GATHER_MS, BENCH_POST_GATHER_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_TOTAL_THROUGHPUT, BENCH_GSP_NUM_GROUPS, BENCH_GSP_PROMPTS_PER_GROUP, BENCH_GSP_OUTPUT_LEN, BENCH_GSP_CHANGED_OUTPUT_LEN, BENCH_GSP_MODEL_ID, BENCH_GSP_OTHER_MODEL_ID, BENCH_GSP_RANGE_RATIO, BENCH_GSP_BYPASS_RANGE_RATIO, BENCH_GSP_NUM_TURNS, BENCH_GSP_ROW_COUNT, BENCH_GSP_VOCABULARY } from '../../ml-sys/numbers';
+  import { BENCH_SHAREGPT_RAW, BENCH_SHAREGPT_RAW_EXCHANGES, BENCH_SHAREGPT_DROPPED_ENTRIES, BENCH_INPUT_PLAN_MS, BENCH_REQUEST_IDS, BENCH_SGLANG_COMMIT, BENCH_X_INPUT_LENS, BENCH_X_INPUT_TOTAL, BENCH_X_OUTPUT_LENS, BENCH_X_OUTPUT_TOTAL, BENCH_X_PRE_SEND_TOTAL, BENCH_Y_INPUT_LENS, BENCH_Y_INPUT_TOTAL, BENCH_Y_OUTPUT_LENS, BENCH_Y_OUTPUT_TOTAL, BENCH_Y_PRE_SEND_TOTAL, BENCH_RANDOM_INPUT_LEN, BENCH_RANDOM_OUTPUT_LEN, BENCH_RANDOM_RANGE_RATIO, BENCH_RANDOM_INPUT_LOW, BENCH_RANDOM_OUTPUT_LOW, BENCH_USER_TOKEN_IDS, BENCH_PROMPT_TARGET_LEN, BENCH_PROMPT_REPEAT_COUNT, BENCH_REPEATED_TOKEN_IDS, BENCH_ORIGINAL_ASSISTANT_LEN, BENCH_CONTEXT_LEN, BENCH_NUM_PROMPTS, BENCH_OVERRIDE_OUTPUT_LEN, BENCH_SAMPLE_CANDIDATES, BENCH_NATURAL_SAMPLES, BENCH_OVERRIDE_SAMPLES, BENCH_NATURAL_TOKEN_TOTALS, BENCH_OVERRIDE_TOKEN_TOTALS, BENCH_REPORTED_OUTPUT_LENS, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_RESPONSE_RECORDS, BENCH_E2E_LATENCIES_MS, BENCH_E2E_TOTAL_MS, BENCH_MEAN_E2E_MS, BENCH_GATHER_MS, BENCH_POST_GATHER_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_TOTAL_THROUGHPUT, BENCH_GSP_NUM_GROUPS, BENCH_GSP_PROMPTS_PER_GROUP, BENCH_GSP_OUTPUT_LEN, BENCH_GSP_CHANGED_OUTPUT_LEN, BENCH_GSP_MODEL_ID, BENCH_GSP_OTHER_MODEL_ID, BENCH_GSP_RANGE_RATIO, BENCH_GSP_BYPASS_RANGE_RATIO, BENCH_GSP_NUM_TURNS, BENCH_GSP_ROW_COUNT, BENCH_GSP_VOCABULARY } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -21,15 +21,17 @@
     captionZh: `同一 trace 发送四个请求。X 的发送前 token 账是 ${BENCH_X_PRE_SEND_TOTAL}，Y 是 ${BENCH_Y_PRE_SEND_TOTAL}。`,
     title: 'One arrival plan, two token bills', titleZh: '同一到达计划，两本 token 账',
     mobileTitle: 'Same trace, 74 or 96 tokens', mobileTitleZh: '同一 trace，74 或 96 个 token',
-    subtitle: L('DatasetRow = prompt text + prompt_len + output_len', 'DatasetRow = prompt 文本 + prompt_len + output_len'),
-    footnote: L('constructed rows · no tokenizer or server run', '构造数据行 · 未运行 tokenizer 或服务器'),
+    subtitle: L('ShareGPT first pair → prompt + two lengths', 'ShareGPT 首轮 → prompt + 两个长度'),
+    footnote: L('public raw row + constructed X/Y · no tokenizer or server run', '公开原始行 + 构造 X/Y · 未运行 tokenizer 或服务器'),
     note: L('Pre-send = input + requested output, not time or memory.', '发送前 token = 输入 + 申请输出，不是时间或显存。'),
-    desktopH: 600, phoneH: 346,
+    desktopH: 640, phoneH: 340,
     actions: [
       L('Ch.38 fixes when the four requests start.', '第 38 章已经固定四个请求何时发送。'),
-      L('X gives each request a different length pair.', 'X 给每个请求一组不同长度。'),
-      L('Y fixes every pair to 16 + 8.', 'Y 把每组长度固定为 16 + 8。'),
-      L(`The pre-send totals are ${BENCH_X_PRE_SEND_TOTAL} and ${BENCH_Y_PRE_SEND_TOTAL}.`, `发送前 token 合计分别是 ${BENCH_X_PRE_SEND_TOTAL} 和 ${BENCH_Y_PRE_SEND_TOTAL}。`),
+      L(`Row ${BENCH_SHAREGPT_RAW.id}: keep messages 0,1 of ${BENCH_SHAREGPT_RAW.entryCount}.`, `记录 ${BENCH_SHAREGPT_RAW.id}：${BENCH_SHAREGPT_RAW.entryCount} 条中只留第 0、1 条。`),
+      L('Keep prompt + two lengths; drop answer text.', '保存 prompt 和两个长度，不存原文。'),
+      L('X uses four constructed length pairs.', 'X 给每个构造请求一组不同长度。'),
+      L('Y fixes every constructed pair to 16 + 8.', 'Y 把每组构造长度固定为 16 + 8。'),
+      L(`Pre-send = input + requested: X = ${BENCH_X_PRE_SEND_TOTAL}, Y = ${BENCH_Y_PRE_SEND_TOTAL}.`, `发送前 = 输入 + 申请：X 为 ${BENCH_X_PRE_SEND_TOTAL}，Y 为 ${BENCH_Y_PRE_SEND_TOTAL}。`),
     ],
   }, {
     caption: `Range ratio ${BENCH_RANDOM_RANGE_RATIO} samples lengths ${BENCH_RANDOM_INPUT_LOW}–${BENCH_RANDOM_INPUT_LEN} and ${BENCH_RANDOM_OUTPUT_LOW}–${BENCH_RANDOM_OUTPUT_LEN}. Ratio 1 fixes ${BENCH_RANDOM_INPUT_LEN} and ${BENCH_RANDOM_OUTPUT_LEN}.`,
@@ -71,7 +73,7 @@
     note: L('Unchecked rows create no DatasetRow or replay.', '未检查行不生成请求，也没有 replay。'),
     desktopH: 590, phoneH: 300,
     actions: [
-      L('Use the same three rules on every examined row.', '每条检查到的记录都用同三条规则。'),
+      L('Same raw rows; only output_len changes.', '同一原始行，只改 output_len。'),
       L('Natural A: prompt 1 is too short.', '原输出 A：prompt 1 太短。'),
       L('Natural B: 6 + 4 ≤ 10, so keep it.', '原输出 B：6 + 4 ≤ 10，保留。'),
       L('Natural C: 7 + 4 > 10.', '原输出 C：7 + 4 > 10。'),
@@ -170,8 +172,8 @@
     { id: 'Y', inputs: BENCH_Y_INPUT_LENS, outputs: BENCH_Y_OUTPUT_LENS, inputTotal: BENCH_Y_INPUT_TOTAL, outputTotal: BENCH_Y_OUTPUT_TOTAL, total: BENCH_Y_PRE_SEND_TOTAL, ratio: '1', color: 'var(--gen)' },
   ]);
   const panel = (index: number) => phone
-    ? { x: 12 + index * 144, y: 156, w: 132, h: 126 }
-    : { x: 20 + index * 350, y: 170, w: 330, h: 280 };
+    ? { x: 12 + index * 144, y: 212, w: 132, h: 88 }
+    : { x: 20 + index * 350, y: 334, w: 330, h: 190 };
   const sampleBranches = $derived([
     { id: 'natural', name: t('NATURAL OUTPUT LENGTHS', '保留原输出长度'), selection: BENCH_NATURAL_SAMPLES, totals: BENCH_NATURAL_TOKEN_TOTALS, color: 'var(--accent)' },
     { id: 'override', name: t(`OVERRIDE OUTPUT = ${BENCH_OVERRIDE_OUTPUT_LEN}`, `输出统一覆盖为 ${BENCH_OVERRIDE_OUTPUT_LEN}`), selection: BENCH_OVERRIDE_SAMPLES, totals: BENCH_OVERRIDE_TOKEN_TOTALS, color: 'var(--gen)' },
@@ -234,37 +236,55 @@
       <text x={phone ? 14 : 20} y="56" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
       <text x={phone ? 14 : 20} y="82" class="action">{step === 2 && phase === 3 && phone ? t('X/A: 8 + 4; Step 5: Y = 16 + 8.', 'X/A：8 + 4；第 5 步：Y = 16 + 8。') : t(current.en, current.zh)}</text>
       {#if step === 0}
-        <rect x="20" y="98" width={W - 40} height="52" rx="12" fill="var(--panel)" stroke="var(--line)" />
-        <text x="34" y="119" class="small">Ch.38 Step 3 · {t('same four successful requests', '同样四个成功请求')}</text>
-        <text x="34" y="139" class="mono">trace = [{BENCH_INPUT_PLAN_MS.join(', ')}] ms</text>
+        <rect x="20" y={phone ? 94 : 98} width={W - 40} height={phone ? 26 : 44} rx="12" fill="var(--panel)" stroke="var(--line)" data-trace-card />
+        {#if phone}
+          <text x="34" y="112" class="tag">{t(`Ch.38 · 4 success · [${BENCH_INPUT_PLAN_MS.join(',')}] ms`, `第38章 · 4 个成功 · [${BENCH_INPUT_PLAN_MS.join(',')}] ms`)}</text>
+        {:else}
+          <text x="34" y="120" class="small">Ch.38 Step 3 · {t('same four successful requests', '同样四个成功请求')}</text>
+          <text x="34" y="138" class="mono">trace = [{BENCH_INPUT_PLAN_MS.join(', ')}] ms</text>
+        {/if}
+        <g data-raw-record={BENCH_SHAREGPT_RAW.id} data-raw-stage={Math.min(phase, 2)}>
+          <rect x="20" y={phone ? 126 : 154} width={W - 40} height={phone ? 80 : 172} rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x="34" y={phone ? 140 : 176} class="boxtitle">{t(phone ? `PUBLIC ROW · ${BENCH_SHAREGPT_RAW.id}` : `PUBLIC SHAREGPT ROW · ${BENCH_SHAREGPT_RAW.id} · NOT X/Y`, phone ? `公开原始行 · ${BENCH_SHAREGPT_RAW.id}` : `公开 SHAREGPT 原始行 · ${BENCH_SHAREGPT_RAW.id} · 不属于 X/Y`)}</text>
+          {#if phase >= 1}
+            <text x="34" y={phone ? 152 : 202} class={phone ? 'tag' : 'mono'} data-raw-pair>{t(phone ? `${BENCH_SHAREGPT_RAW.entryCount} entries = ${BENCH_SHAREGPT_RAW_EXCHANGES} exchanges → keep 0,1` : `${BENCH_SHAREGPT_RAW.entryCount} entries = ${BENCH_SHAREGPT_RAW_EXCHANGES} human/GPT exchanges → keep entries 0,1`, `${BENCH_SHAREGPT_RAW.entryCount} 条消息 = ${BENCH_SHAREGPT_RAW_EXCHANGES} 轮 → 只留第 0、1 条`)}</text>
+            <text x="34" y={phone ? 164 : 226} class={phone ? 'tag' : 'mono'} data-raw-prompt>{t(phone ? `human “${BENCH_SHAREGPT_RAW.promptExcerpt}” → prompt` : `human “${BENCH_SHAREGPT_RAW.promptExcerpt}” → prompt = conversations[0].value`, `human「${BENCH_SHAREGPT_RAW.promptExcerpt}」→ prompt`)}</text>
+            <text x="34" y={phone ? 176 : 250} class={phone ? 'tag' : 'mono'} data-raw-output>{t(phone ? `gpt “${BENCH_SHAREGPT_RAW.outputExcerpt}” → output_len (text out)` : `gpt “${BENCH_SHAREGPT_RAW.outputExcerpt}” → reference = conversations[1].value`, `gpt「${BENCH_SHAREGPT_RAW.outputExcerpt}」→ output_len（不存原文）`)}</text>
+          {/if}
+          {#if phase >= 2}
+            <text x="34" y={phone ? 188 : 276} class={phone ? 'tag' : 'small'} data-canonical-fields>{t(phone ? `keep prompt + 2 lengths · ${BENCH_SHAREGPT_DROPPED_ENTRIES} entries + id out` : `DatasetRow = prompt + prompt_len + output_len · reference answer → length only`, `保存 prompt + 两个长度 · ${BENCH_SHAREGPT_DROPPED_ENTRIES} 条和 id 不带出`)}</text>
+            <text x="34" y={phone ? 200 : 302} class={phone ? 'tag' : 'small'} data-raw-metadata>{t(phone ? `tools: no key · language: dataset ${BENCH_SHAREGPT_RAW.datasetLanguage}` : `${BENCH_SHAREGPT_DROPPED_ENTRIES} entries + id dropped · tools: no key · language: dataset ${BENCH_SHAREGPT_RAW.datasetLanguage}`, `tools：无字段 · language：数据集标 ${BENCH_SHAREGPT_RAW.datasetLanguage}`)}</text>
+          {/if}
+        </g>
         {#each datasets as dataset, i}
           {@const box = panel(i)}
-          {@const populated = phase >= i + 1}
+          {@const populated = phase >= i + 3}
           <g data-dataset={dataset.id} data-populated={populated}>
             <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="12" fill="var(--panel)" stroke={populated ? dataset.color : 'var(--line)'} />
             <rect x={box.x + 14} y={box.y + 14} width="12" height="12" rx="2" fill={dataset.color} />
-            <text x={box.x + 34} y={box.y + (phone ? 15 : 25)} class="boxtitle">{phone ? dataset.id : `DATASET ${dataset.id}`}</text>
+            <text x={box.x + 34} y={box.y + (phone ? 12 : 25)} class="boxtitle">{phone ? dataset.id : `DATASET ${dataset.id} · CONSTRUCTED`}</text>
             {#if populated}
-              {#if phone}<text x={box.x + 10} y={box.y + 29} class="small">{t('input + requested', '输入 + 申请')}</text>{/if}
               {#each BENCH_REQUEST_IDS as id, j}
-                <text x={box.x + (phone ? 10 : 16)} y={box.y + (phone ? 44 : 66) + j * (phone ? 14 : 34)} class="mono" data-length-row={id} in:fly={{ y: 6, duration: 300 }}>
+                <text x={box.x + (phone ? 10 : 16)} y={box.y + (phone ? 26 : 42) + j * (phone ? 14 : 26)} class="mono" data-length-row={id} in:fly={{ y: 6, duration: 300 }}>
                   {phone ? `${id} · ${dataset.inputs[j]} + ${dataset.outputs[j]}` : `${id} · ${t('input', '输入')} ${dataset.inputs[j]} + ${t('requested', '申请')} ${dataset.outputs[j]}`}
                 </text>
               {/each}
-              <text x={box.x + (phone ? 10 : 16)} y={box.y + (phone ? 102 : 222)} class={phone ? 'mono' : 'small'}>{phone ? `Σ = ${dataset.inputTotal} + ${dataset.outputTotal}` : `Σ input = ${dataset.inputTotal} · Σ requested = ${dataset.outputTotal}`}</text>
-              {#if phase >= 3}
-                <text x={box.x + (phone ? 10 : 16)} y={box.y + (phone ? 118 : 254)} class="total" data-pre-send-total={dataset.total}>Σ pre-send = {dataset.total}{phone ? '' : ' tokens'}</text>
+              {#if phone}
+                <text x={box.x + 10} y={box.y + 82} class="mono" data-pre-send-total={phase >= 5 ? dataset.total : undefined}>Σ = {dataset.inputTotal} + {dataset.outputTotal}{phase >= 5 ? ` = ${dataset.total}` : ''}</text>
+              {:else}
+                <text x={box.x + 16} y={box.y + 148} class="small">Σ input = {dataset.inputTotal} · Σ requested = {dataset.outputTotal}</text>
+                {#if phase >= 5}<text x={box.x + 16} y={box.y + 174} class="total" data-pre-send-total={dataset.total}>Σ pre-send = {dataset.total} tokens</text>{/if}
               {/if}
             {/if}
           </g>
         {/each}
-        {#if phase >= 3}
+        {#if phase >= 5}
           {#if !phone}
-            <rect x="20" y="478" width={W - 40} height="62" rx="12" fill="var(--bg)" stroke="var(--line)" />
-            <text x={W / 2} y="505" text-anchor="middle" class="total">{t('MAP · 1 lengths → 2 prompt text', '地图 · 1 长度 → 2 prompt 文本')}</text>
-            <text x={W / 2} y="530" text-anchor="middle" class="small">{t('3 selected rows → 4 reported output tokens', '3 入选数据行 → 4 返回的输出 token')}</text>
+            <rect x="20" y="536" width={W - 40} height="50" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x={W / 2} y="558" text-anchor="middle" class="total">{t('MAP · 1 lengths → 2 prompt text', '地图 · 1 长度 → 2 prompt 文本')}</text>
+            <text x={W / 2} y="582" text-anchor="middle" class="small">{t('3 selected rows → 4 reported output tokens', '3 入选数据行 → 4 返回的输出 token')}</text>
           {:else}
-            <text x={W / 2} y="296" text-anchor="middle" class="small">{t('1 lengths → 2 prompt → 3 rows → 4 output', '1 长度 → 2 prompt → 3 数据行 → 4 输出')}</text>
+            <text x={W / 2} y="312" text-anchor="middle" class="small">{t('1 lengths → 2 prompt → 3 rows → 4 output', '1 长度 → 2 prompt → 3 数据行 → 4 输出')}</text>
           {/if}
         {/if}
       {:else if step === 1}
@@ -342,9 +362,9 @@
       {:else if step === 3}
         <g data-filter-card>
           <rect x="20" y="98" width={W - 40} height={phone ? 62 : 136} rx="12" fill="var(--panel)" stroke="var(--line)" />
-          <text x="34" y={phone ? 110 : 124} class="boxtitle">{t(phone ? 'NEW SHAREGPT SET · A–F' : 'NEW SHAREGPT SET · A–F · canonical rows (prompt + 2 lengths)', phone ? '新的 SHAREGPT 记录集 · A–F' : '新的 SHAREGPT 记录集 · A–F · 统一格式记录（prompt + 两个长度）')}</text>
+          <text x="34" y={phone ? 110 : 124} class="boxtitle">{t(phone ? 'CONSTRUCTED RAW ROWS · A–F' : 'CONSTRUCTED SHAREGPT SET · raw IDs stay attached', phone ? '构造原始行 · A–F' : '构造 SHAREGPT 记录集 · 保留原始行 ID')}</text>
           {#if phone}
-            <text x="34" y="126" class="small">{t('N = natural · O4 = output 4', 'N = 原输出 · O4 = 输出 4')}</text>
+            <text x="34" y="126" class="small">{t('raw-A→A · N = natural · O4 = output 4', 'raw-A→A · N = 原输出 · O4 = 输出 4')}</text>
           {:else}
             <text x="34" y="151" class="mono">A(1,5) · B(6,4) · C(7,4)</text>
             <text x="34" y="176" class="mono">D(4,1) · E(3,2) · F(8,2)</text>
@@ -366,8 +386,8 @@
                   {@const y = box.y + 40 + j * 27}
                   {#if phase >= start + j}
                     <rect x={box.x + 12} y={y} width={box.w - 24} height="25" rx="4" fill={result === 'keep' ? (branch.id === 'natural' ? 'var(--accent-soft)' : 'var(--gen-soft)') : result === 'unchecked' ? 'var(--bg)' : 'var(--eos-soft)'} stroke={result === 'keep' ? branch.color : result === 'unchecked' ? 'var(--line)' : 'var(--eos)'} stroke-dasharray={result === 'unchecked' ? '3 2' : undefined} />
-                    <text x={box.x + 20} y={y + 17} class="mono" data-branch={branch.id} data-sample-id={candidate.id} data-result={result}>
-                      {candidate.id}({candidate.promptLen},{examined?.outputLen ?? candidate.outputLen}) · {result === 'keep' ? t('KEEP', '保留') : result === 'short' ? t('short', '太短') : result === 'over' ? t('over', '超限') : t('unchecked', '未检查')}
+                    <text x={box.x + 20} y={y + 17} class="mono" data-branch={branch.id} data-sample-id={candidate.id} data-raw-id={candidate.rawId} data-result={result}>
+                      {candidate.rawId} → {candidate.id}({candidate.promptLen},{examined?.outputLen ?? candidate.outputLen}) · {result === 'keep' ? t('KEEP', '保留') : result === 'short' ? t('short', '太短') : result === 'over' ? t('over', '超限') : t('unchecked', '未检查')}
                     </text>
                   {/if}
                 {/each}
@@ -384,12 +404,12 @@
             {@const y = 166 + j * 14}
             <g data-result-row={candidate.id}>
               <rect x="20" y={y} width="260" height="14" rx="3" fill="var(--bg)" stroke="var(--line)" />
-              <text x="26" y={y + 11} class="mono">{candidate.id}({candidate.promptLen},{candidate.outputLen})</text>
+              <text x="26" y={y + 11} class="tag" data-mobile-raw-id={candidate.rawId}>{candidate.rawId}→{candidate.id}({candidate.promptLen},{candidate.outputLen})</text>
               {#each sampleBranches as branch, i}
                 {@const examined = branch.selection.examined.find((row) => row.id === candidate.id)}
                 {@const result = examined?.result ?? 'unchecked'}
                 {#if phase >= (i === 0 ? 1 : 7) + j}
-                  <text x={i === 0 ? 118 : 200} y={y + 11} class="mono" data-branch={branch.id} data-sample-id={candidate.id} data-result={result}>
+                  <text x={i === 0 ? 118 : 200} y={y + 11} class="mono" data-branch={branch.id} data-sample-id={candidate.id} data-raw-id={candidate.rawId} data-result={result}>
                     {i === 0 ? 'N' : 'O4'}: {result === 'keep' ? t('KEEP', '保留') : result === 'short' ? t('short', '太短') : result === 'over' ? t('over', '超限') : t('unchecked', '未检查')}
                   </text>
                 {/if}
@@ -490,8 +510,8 @@
           {/if}
         </g>
       {/if}
-      {#if !phone || (step !== 2 && step !== 3 && step !== 4 && step !== 5)}<text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>{/if}
-      {#if !phone || step !== 5}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {phone ? t('constructed · no server run', '构造例 · 未运行服务器') : t(cur.footnote.en, cur.footnote.zh)}</text>{/if}
+      {#if !phone || (step !== 0 && step !== 2 && step !== 3 && step !== 4 && step !== 5)}<text x={W / 2} y={H - 34} text-anchor="middle" class="note">{t(cur.note.en, cur.note.zh)}</text>{/if}
+      {#if !phone || step !== 5}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">SGLang {BENCH_SGLANG_COMMIT.slice(0, 7)} · {phone ? (step === 0 ? t('public row + constructed X/Y', '公开行 + 构造 X/Y') : t('constructed · no server run', '构造例 · 未运行服务器')) : t(cur.footnote.en, cur.footnote.zh)}</text>{/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

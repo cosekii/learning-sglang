@@ -1,38 +1,46 @@
 ## Step 1 · One arrival plan, two token bills
 
-> **In one line:** The same four-request trace can carry 74 or 96 pre-send tokens because the dataset rows carry different lengths.
+> **In one line:** A public ShareGPT row shows which fields survive; separate constructed rows then carry 74 or 96 pre-send tokens under one trace.
 
 ### On the stage
 
-- The orange card keeps Chapter 38 Step 3's trace, `[0, 500, 1000, 1500] ms`. This chapter does not change when requests start, and all four succeed.
-- A dataset row holds prompt text, an input length and a requested output length. X uses four different pairs; Y repeats `(16, 8)` four times.
-- X has `8 + 11 + 14 + 16 = 49` input tokens and `4 + 6 + 7 + 8 = 25` requested output tokens. Its pre-send total is 74.
-- Y has `4 × 16 = 64` input tokens and `4 × 8 = 32` requested output tokens. Its pre-send total is 96.
-- The bottom map names the next four mechanisms: choose lengths, build prompt text, select rows and count reported output tokens.
+- The top card keeps Chapter 38 Step 3's trace, `[0, 500, 1000, 1500] ms`. This chapter does not change when requests start, and all four succeed.
+- The public raw row is `QWJhYvA_0`, not a member of X or Y. It has 12 messages, or six human/GPT exchanges. Its first human text begins `Summarize…`; the first GPT answer begins `Here are…`.
+- The animation keeps messages 0 and 1 as one pair. The other ten messages are not returned. Here, `first two turns` means two array entries, not two complete exchanges.
+- The raw row has no `tools` key. The dataset metadata declares `language: en`, but the row has no `language` key. This loader maps neither field, and its pair tuple does not retain the raw ID.
+- `DatasetRow` keeps the human prompt, `prompt_len` and `output_len`. The GPT answer determines the natural output length through tokenization; its text is not stored. The stage gives formulas rather than measured lengths because no tokenizer ran.
+- X and Y are separate constructed random examples. X uses four different length pairs and totals 74 pre-send tokens. Y repeats `(16, 8)` four times and totals 96. The bottom map names the next four mechanisms.
 
 ### Formula
 
-$$T_{\mathrm{pre}}=\sum_i p_i+\sum_i o_i$$
+$$\mathrm{prompt}=c_0.\mathrm{value},\qquad \mathrm{reference}=c_1.\mathrm{value}$$
+
+$$p=\left|\operatorname{tok}(\mathrm{prompt})\right|,\qquad o_{\mathrm{natural}}=\left|\operatorname{tok}(\mathrm{reference})\right|,\qquad T_{\mathrm{pre}}=\sum_i p_i+\sum_i o_i$$
 
 | Symbol | What it means | From where |
 |---|---|---|
-| $p_i$ | Input tokens in row $i$ | The `input` value on that row |
-| $o_i$ | Requested output tokens in row $i$ | The `requested` value on that row |
-| $T_{\mathrm{pre}}$ | The pre-send token account | Input plus requested output across the four rows |
+| $c_0,c_1$ | The retained human and GPT messages | Entries 0 and 1 of raw row `QWJhYvA_0` |
+| $\operatorname{tok}$ | The selected tokenizer | Not run in this chapter |
+| $p$ | Tokens in the public row's prompt | Tokenizing `conversations[0].value` |
+| $o_{\mathrm{natural}}$ | Tokens in its reference answer | Tokenizing `conversations[1].value` before any override |
+| $p_i,o_i$ | Input and requested output tokens in constructed row $i$ | The two values printed on that X or Y row |
+| $T_{\mathrm{pre}}$ | The pre-send token account | Input plus requested output across four constructed rows |
 
 ### The numbers on the stage
 
-- X: $49+25=74$ tokens.
-- Y: $64+32=96$ tokens.
-- Y has $96-74=22$ more pre-send tokens under the same arrival plan.
+- The raw record has $12\div2=6$ exchanges. The loader keeps $2$ entries and drops $12-2=10$ entries.
+- The public row has no measured $p$ or $o_{\mathrm{natural}}$ here because no tokenizer ran.
+- X: $49+25=74$ tokens. Y: $64+32=96$ tokens. Y has $96-74=22$ more pre-send tokens under the same arrival plan.
 
 ### Implementation boundary
 
-Pinned `datasets/common.py:23-41` defines `DatasetRow` with `prompt`, `prompt_len` and `output_len`. `serving.py:1625-1636` copies those values into `RequestFuncInput`. This step's `requested` label is the plain-language name for `output_len` before generation. It is not yet the server's reported output count, and the sum is not a time, memory or FLOP estimate.
+The [pinned public JSON row](https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/resolve/192ab2185289094fc556ec8ce5ce1e8e587154ca/ShareGPT_V3_unfiltered_cleaned_split.json) supplies `id`, `conversations`, and each message's `from` and `value`. The [dataset metadata at the same revision](https://huggingface.co/api/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/revision/192ab2185289094fc556ec8ce5ce1e8e587154ca) declares English. These are source facts, not tokenizer output.
+
+Pinned `datasets/common.py:112-126` returns only `(prompt, reference)` tuples for the first two entries. `129-189` tokenizes both strings and constructs `DatasetRow(prompt, prompt_len, output_len)`. `23-48` defines additional optional fields not expanded on this slide. It has no raw-ID, reference-text, multi-turn, tools or language field. `serving.py:1625-1636` copies the three request values into `RequestFuncInput`. The `requested` label means `output_len` before generation, not the server's later output count. Pre-send tokens are not time, memory or FLOPs.
 
 ### Next
 
-The next step derives X's length pairs from `random_input_len`, `random_output_len` and `random_range_ratio`, then derives Y by setting the ratio to 1.
+The next step derives the separate constructed X length pairs from `random_input_len`, `random_output_len` and `random_range_ratio`, then derives Y by setting the ratio to 1. The public ShareGPT row does not become X or Y.
 
 ## Step 2 · A ratio sets the sampling range
 
@@ -112,8 +120,8 @@ Random constructs prompt IDs from a record. The next step switches to `sharegpt`
 
 ### On the stage
 
-- A new, separate constructed ShareGPT set replaces X/A. Its shuffled sequence is A(1,5), B(6,4), C(7,4), D(4,1), E(3,2), F(8,2). Each canonical row has prompt text, a prompt length and an original output length; the stage prints the two lengths.
-- Every examined row uses the same rules: `prompt ≥ 2`, `examined output ≥ 2`, and `prompt + examined output ≤ 10`. The scan stops after two kept rows. The override sets only examined outputs to 4. On phones, `N` means natural and `O4` means output 4.
+- A new, separate constructed ShareGPT set replaces X/A. Constructed raw IDs `raw-A` through `raw-F` map to canonical IDs A through F. Both branches print that same mapping, so the override cannot look like a new raw sample. The shuffled sequence is A(1,5), B(6,4), C(7,4), D(4,1), E(3,2), F(8,2).
+- Every examined row uses the same rules: `prompt ≥ 2`, `examined output ≥ 2`, and `prompt + examined output ≤ 10`. The scan stops after two kept rows. The override changes only `output_len` to 4; prompt text, prompt length and raw identity stay fixed. On phones, `N` means natural and `O4` means output 4.
 - The natural branch examines A through E in order. A is short, B is kept, C is over, D is short and E completes the pair. F is then marked unchecked because the scan has already stopped.
 - The override branch then examines A through D in order. A is still short, B stays first, C is still over and D passes `4 + 4 ≤ 10`. E and F stay unchecked.
 - The final panels keep every examined result and both totals: B,E gives 15; B,D gives 18. An unchecked row creates no `DatasetRow` and no request replay.
@@ -137,6 +145,8 @@ $$\operatorname{keep}(r)\iff p_r\geq2\ \land\ o_r\geq2\ \land\ p_r+o_r\leq C$$
 ### Implementation boundary
 
 Pinned `datasets/sharegpt.py:55-86` shuffles and calls the filter. `datasets/common.py:129-189` applies an optional output override before the length checks and stops at `num_prompts`. A supplied ShareGPT output override is at least 4. `sharegpt.py:29-39` rejects `--tokenize-prompt`; chat templates and suffixes are excluded here because they change prompt lengths.
+
+`first_two_sharegpt_turns` discards raw IDs before this shuffle. The `raw-A` through `raw-F` labels are constructed teaching provenance, not fields that SGLang stores. They keep the tutorial's raw-row identity visible while the implementation changes only `output_len`. The raw reference answer and the server's later response remain different objects.
 
 ### Next
 
