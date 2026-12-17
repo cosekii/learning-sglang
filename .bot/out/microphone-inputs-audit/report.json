@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:4377/learning-sglang",
-  "checks": 16971,
+  "checks": 19531,
   "states": 180,
   "minFont": {
     "size": 10.194,
@@ -17,53 +17,79 @@
   "negativeAllCaught": true,
   "negativeControls": [
     {
-      "label": "step2 phase0 input closed contradiction",
+      "label": "step2 phase0 visible contradiction: adds input closed · mic light off",
       "caught": true,
       "issues": [
         "phase 0 still shows stopped text: input closed · mic light off"
       ]
     },
     {
-      "label": "step2 phase0 mic light off attr",
+      "label": "step2 phase0 mic light attr off",
       "caught": true,
       "issues": [
         "mic light off != on"
       ]
     },
     {
-      "label": "step4 phase7 wrong silent count",
+      "label": "step4 phase7 visible Run A count changed to 2 while data-a-silent stays 3",
       "caught": true,
       "issues": [
-        "a-silent field {\"key\":\"2\",\"text\":\"2\"} != 3"
+        "a-silent visible text \"2\" != 3"
       ]
     },
     {
-      "label": "step4 phase7 wrong B device",
+      "label": "step4 phase7 visible Run A input changed to USB while data-a-input stays end",
       "caught": true,
       "issues": [
-        "b-device {\"key\":\"default\",\"text\":\"default\"} != end"
+        "a-input visible text \"USB\" != —"
       ]
     },
     {
-      "label": "step4 phase7 missing B box",
+      "label": "step4 phase7 visible Run B default box top changed to WRONG",
+      "caught": true,
+      "issues": [
+        "box b-2 labels [\"WRONG\",\"✗ no start\"] != [\"default\",\"✗ no start\"]"
+      ]
+    },
+    {
+      "label": "step4 phase7 metadata Run A count key changed to 2",
+      "caught": true,
+      "issues": [
+        "a-silent field key {\"key\":\"2\",\"text\":\"2\"} != 3",
+        "a-silent visible text \"2\" != 3"
+      ]
+    },
+    {
+      "label": "step4 phase7 metadata Run B device key changed to default",
+      "caught": true,
+      "issues": [
+        "b-device field key {\"key\":\"default\",\"text\":\"default\"} != end",
+        "b-device visible text \"default\" != —"
+      ]
+    },
+    {
+      "label": "step4 phase7 missing B box b-3",
       "caught": true,
       "issues": [
         "B boxes 3 != 4",
+        "missing box b-3",
         "B active [] != b-3"
       ]
     },
     {
-      "label": "step4 phase7 loses A chain text",
+      "label": "step4 phase7 loses A box label 2 · default",
       "caught": true,
       "issues": [
-        "final missing A chain text: 2 · default"
+        "box a-2 labels [\"rebuild #2\"] != [\"2 · default\",\"rebuild #2\"]"
       ]
     },
     {
-      "label": "step4 phase7 text overflow box",
+      "label": "step4 phase7 text overflows box a-0",
       "caught": true,
       "issues": [
-        "box text overflow: {\"rect\":\"a-0\",\"t\":\"overflowing label\",\"textBox\":[50,170,200,12],\"rectBox\":[50,166,146,42]}"
+        "text overlap: [\"0 · USB\",\"overflowing label\",42.3,11.5] | [\"→\",\"overflowing label\",10,1.5]",
+        "box text overflow: {\"rect\":\"a-0\",\"t\":\"overflowing label\",\"textBox\":[50,170,200,12],\"rectBox\":[50,166,146,42]}",
+        "box a-0 labels [\"overflowing label\",\"0 · USB\",\"recording\"] != [\"0 · USB\",\"recording\"]"
       ]
     }
   ],
@@ -4250,7 +4276,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 190494
+      "bytes": 190495
     },
     {
       "name": "desktop-en-1440-direct-s2-p3.png",
@@ -4258,7 +4284,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 194715
+      "bytes": 194709
     },
     {
       "name": "desktop-en-1440-direct-s4-p0.png",
@@ -4266,7 +4292,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 185970
+      "bytes": 185959
     },
     {
       "name": "desktop-en-1440-direct-s4-p3.png",
@@ -4274,7 +4300,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 191769
+      "bytes": 191770
     },
     {
       "name": "desktop-en-1440-direct-s4-p4.png",
@@ -4282,7 +4308,7 @@
       "phase": 4,
       "phaseAfter": 4,
       "stepAfter": 3,
-      "bytes": 197397
+      "bytes": 197399
     },
     {
       "name": "desktop-en-1440-direct-s4-p7.png",
@@ -4290,7 +4316,7 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 202386
+      "bytes": 202391
     },
     {
       "name": "desktop-zh-1440-direct-s2-p0.png",
@@ -4298,7 +4324,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 192511
+      "bytes": 192540
     },
     {
       "name": "desktop-zh-1440-direct-s2-p3.png",
@@ -4306,7 +4332,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 197663
+      "bytes": 197667
     },
     {
       "name": "desktop-zh-1440-direct-s4-p0.png",
@@ -4314,7 +4340,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 196447
+      "bytes": 196469
     },
     {
       "name": "desktop-zh-1440-direct-s4-p3.png",
@@ -4322,7 +4348,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 205222
+      "bytes": 205229
     },
     {
       "name": "desktop-zh-1440-direct-s4-p4.png",
@@ -4338,7 +4364,7 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 220730
+      "bytes": 220732
     },
     {
       "name": "phone-zh-390-direct-s2-p0.png",
@@ -4346,7 +4372,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 79116
+      "bytes": 79219
     },
     {
       "name": "phone-zh-390-direct-s2-p3.png",
@@ -4354,7 +4380,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 82536
+      "bytes": 82528
     },
     {
       "name": "phone-zh-390-direct-s4-p0.png",
@@ -4362,7 +4388,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 90119
+      "bytes": 90127
     },
     {
       "name": "phone-zh-390-direct-s4-p3.png",
@@ -4370,7 +4396,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 96168
+      "bytes": 96167
     },
     {
       "name": "phone-zh-390-direct-s4-p4.png",
@@ -4386,7 +4412,7 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 106170
+      "bytes": 106175
     },
     {
       "name": "phone-en-360-direct-s2-p0.png",
@@ -4394,7 +4420,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 77172
+      "bytes": 77165
     },
     {
       "name": "phone-en-360-direct-s2-p3.png",
@@ -4410,7 +4436,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 84418
+      "bytes": 84410
     },
     {
       "name": "phone-en-360-direct-s4-p3.png",
@@ -4418,7 +4444,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 87725
+      "bytes": 87734
     },
     {
       "name": "phone-en-360-direct-s4-p4.png",
@@ -4426,7 +4452,7 @@
       "phase": 4,
       "phaseAfter": 4,
       "stepAfter": 3,
-      "bytes": 89646
+      "bytes": 89649
     },
     {
       "name": "phone-en-360-direct-s4-p7.png",
@@ -4434,12 +4460,12 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 93949
+      "bytes": 93944
     }
   ],
   "summary": {
     "base": "http://127.0.0.1:4377/learning-sglang",
-    "checks": 16971,
+    "checks": 19531,
     "states": 180,
     "minFont": {
       "size": 10.194,
@@ -4456,53 +4482,79 @@
     "negativeAllCaught": true,
     "negativeControls": [
       {
-        "label": "step2 phase0 input closed contradiction",
+        "label": "step2 phase0 visible contradiction: adds input closed · mic light off",
         "caught": true,
         "issues": [
           "phase 0 still shows stopped text: input closed · mic light off"
         ]
       },
       {
-        "label": "step2 phase0 mic light off attr",
+        "label": "step2 phase0 mic light attr off",
         "caught": true,
         "issues": [
           "mic light off != on"
         ]
       },
       {
-        "label": "step4 phase7 wrong silent count",
+        "label": "step4 phase7 visible Run A count changed to 2 while data-a-silent stays 3",
         "caught": true,
         "issues": [
-          "a-silent field {\"key\":\"2\",\"text\":\"2\"} != 3"
+          "a-silent visible text \"2\" != 3"
         ]
       },
       {
-        "label": "step4 phase7 wrong B device",
+        "label": "step4 phase7 visible Run A input changed to USB while data-a-input stays end",
         "caught": true,
         "issues": [
-          "b-device {\"key\":\"default\",\"text\":\"default\"} != end"
+          "a-input visible text \"USB\" != —"
         ]
       },
       {
-        "label": "step4 phase7 missing B box",
+        "label": "step4 phase7 visible Run B default box top changed to WRONG",
+        "caught": true,
+        "issues": [
+          "box b-2 labels [\"WRONG\",\"✗ no start\"] != [\"default\",\"✗ no start\"]"
+        ]
+      },
+      {
+        "label": "step4 phase7 metadata Run A count key changed to 2",
+        "caught": true,
+        "issues": [
+          "a-silent field key {\"key\":\"2\",\"text\":\"2\"} != 3",
+          "a-silent visible text \"2\" != 3"
+        ]
+      },
+      {
+        "label": "step4 phase7 metadata Run B device key changed to default",
+        "caught": true,
+        "issues": [
+          "b-device field key {\"key\":\"default\",\"text\":\"default\"} != end",
+          "b-device visible text \"default\" != —"
+        ]
+      },
+      {
+        "label": "step4 phase7 missing B box b-3",
         "caught": true,
         "issues": [
           "B boxes 3 != 4",
+          "missing box b-3",
           "B active [] != b-3"
         ]
       },
       {
-        "label": "step4 phase7 loses A chain text",
+        "label": "step4 phase7 loses A box label 2 · default",
         "caught": true,
         "issues": [
-          "final missing A chain text: 2 · default"
+          "box a-2 labels [\"rebuild #2\"] != [\"2 · default\",\"rebuild #2\"]"
         ]
       },
       {
-        "label": "step4 phase7 text overflow box",
+        "label": "step4 phase7 text overflows box a-0",
         "caught": true,
         "issues": [
-          "box text overflow: {\"rect\":\"a-0\",\"t\":\"overflowing label\",\"textBox\":[50,170,200,12],\"rectBox\":[50,166,146,42]}"
+          "text overlap: [\"0 · USB\",\"overflowing label\",42.3,11.5] | [\"→\",\"overflowing label\",10,1.5]",
+          "box text overflow: {\"rect\":\"a-0\",\"t\":\"overflowing label\",\"textBox\":[50,170,200,12],\"rectBox\":[50,166,146,42]}",
+          "box a-0 labels [\"overflowing label\",\"0 · USB\",\"recording\"] != [\"0 · USB\",\"recording\"]"
         ]
       }
     ],

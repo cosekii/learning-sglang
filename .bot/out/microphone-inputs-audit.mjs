@@ -73,6 +73,7 @@ const report = {
   base, checks: 0, states: 0, failures: [], minFont: null, maxPhoneControlsBottom: 0,
   phaseObservations: [], entries: [], shots: [], negativeControls: [],
 };
+const snapshots = {};
 
 const A_INPUT = ['usb', 'usb', 'default', 'end'];
 const A_OUTCOME = ['recording', 'rebuild1', 'rebuild2', 'end'];
@@ -87,6 +88,46 @@ const CAPTIONS = {
   4: {
     en: 'If input goes silent, a watchdog rebuilds it; the third silence ends the recording. A lost device tries the next input, then the default, else ends.',
     zh: '输入没声音时看门狗重建；第三次没声音就结束录音。设备消失就试下一个输入，再试默认，都不行就结束。',
+  },
+};
+const FIELD_TEXT = {
+  en: {
+    aSilent: ['0', '1', '2', '3'],
+    aInput: { usb: 'USB', default: 'default', end: '—' },
+    aOutcome: { recording: 'recording', rebuild1: 'rebuild #1', rebuild2: 'rebuild #2', end: 'end' },
+    bDevice: { 'usb-gone': 'USB gone', next: 'AirPods', default: 'default', end: '—' },
+    bTry: { next: 'next in list', default: 'default input', none: 'none left' },
+    bResult: { restart: 'restart', 'no-start': 'did not start', deviceLost: 'end: deviceLost' },
+  },
+  zh: {
+    aSilent: ['0', '1', '2', '3'],
+    aInput: { usb: 'USB', default: '默认', end: '—' },
+    aOutcome: { recording: '录音', rebuild1: '重建 1', rebuild2: '重建 2', end: '结束' },
+    bDevice: { 'usb-gone': 'USB 没了', next: 'AirPods', default: '默认', end: '—' },
+    bTry: { next: '列表里下一个', default: '默认输入', none: '没有输入了' },
+    bResult: { restart: '重新开始', 'no-start': '没起来', deviceLost: '结束：deviceLost' },
+  },
+};
+const BOX_LABELS = {
+  en: {
+    'a-0': ['0 · USB', 'recording'],
+    'a-1': ['1 · USB', 'rebuild #1'],
+    'a-2': ['2 · default', 'rebuild #2'],
+    'a-3': ['3 · —', 'end'],
+    'b-0': ['USB', 'went away'],
+    'b-1': ['next', 'AirPods ✗'],
+    'b-2': ['default', '✗ no start'],
+    'b-3': ['deviceLost', 'end'],
+  },
+  zh: {
+    'a-0': ['0 · USB', '录音'],
+    'a-1': ['1 · USB', '重建 1'],
+    'a-2': ['2 · 默认', '重建 2'],
+    'a-3': ['3 · —', '结束'],
+    'b-0': ['USB', '被拔掉'],
+    'b-1': ['下一个', 'AirPods 失败'],
+    'b-2': ['默认', '没起来'],
+    'b-3': ['deviceLost', '结束'],
   },
 };
 
@@ -195,15 +236,35 @@ const verify = (rec, data) => {
       ok(/while a recording runs/i.test(data.aria), 'step 2 aria missing recording state');
     }
   } else {
+    const ft = FIELD_TEXT[lang];
     ok(data.attrs['data-silent'] === want.silent, `data-silent ${data.attrs['data-silent']} != ${want.silent}`);
     ok(data.attrs['data-lost-stage'] === want.lostStage, `data-lost-stage ${data.attrs['data-lost-stage']} != ${want.lostStage}`);
     ok(data.attrs['data-lost'] === want.lost, `data-lost ${data.attrs['data-lost']} != ${want.lost}`);
-    ok(data.fields['data-a-silent'] && data.fields['data-a-silent'].key === want.silent, `a-silent field ${JSON.stringify(data.fields['data-a-silent'])} != ${want.silent}`);
-    ok(data.fields['data-a-input'] && data.fields['data-a-input'].key === want.aInput, `a-input field ${JSON.stringify(data.fields['data-a-input'])} != ${want.aInput}`);
-    ok(data.fields['data-a-outcome'] && data.fields['data-a-outcome'].key === want.aOutcome, `a-outcome field ${JSON.stringify(data.fields['data-a-outcome'])} != ${want.aOutcome}`);
-    const aBoxes = data.rects.filter((r) => r.box && r.box.startsWith('a-'));
+    ok(data.fields['data-a-silent'] && data.fields['data-a-silent'].key === want.silent, `a-silent field key ${JSON.stringify(data.fields['data-a-silent'])} != ${want.silent}`);
+    ok(data.fields['data-a-silent'] && data.fields['data-a-silent'].text === ft.aSilent[Number(want.silent)], `a-silent visible text ${JSON.stringify(data.fields['data-a-silent']?.text)} != ${ft.aSilent[Number(want.silent)]}`);
+    ok(data.fields['data-a-input'] && data.fields['data-a-input'].key === want.aInput, `a-input field key ${JSON.stringify(data.fields['data-a-input'])} != ${want.aInput}`);
+    ok(data.fields['data-a-input'] && data.fields['data-a-input'].text === ft.aInput[want.aInput], `a-input visible text ${JSON.stringify(data.fields['data-a-input']?.text)} != ${ft.aInput[want.aInput]}`);
+    ok(data.fields['data-a-outcome'] && data.fields['data-a-outcome'].key === want.aOutcome, `a-outcome field key ${JSON.stringify(data.fields['data-a-outcome'])} != ${want.aOutcome}`);
+    ok(data.fields['data-a-outcome'] && data.fields['data-a-outcome'].text === ft.aOutcome[want.aOutcome], `a-outcome visible text ${JSON.stringify(data.fields['data-a-outcome']?.text)} != ${ft.aOutcome[want.aOutcome]}`);
+
+    const boxes = data.rects.filter((r) => r.box);
+    const boxTexts = (box) => data.texts
+      .filter((t) => { const cx = t.x + t.w / 2, cy = t.y + t.h / 2; return cx > box.x && cx < box.x + box.w && cy > box.y && cy < box.y + box.h; })
+      .sort((a, b) => a.y - b.y || a.x - b.x)
+      .map((t) => t.t);
+    const checkBox = (id) => {
+      const rect = boxes.find((r) => r.box === id);
+      ok(!!rect, `missing box ${id}`);
+      if (!rect) return;
+      const labels = boxTexts(rect);
+      const exp = BOX_LABELS[lang][id];
+      ok(labels.length === 2 && labels[0] === exp[0] && labels[1] === exp[1], `box ${id} labels ${JSON.stringify(labels)} != ${JSON.stringify(exp)}`);
+    };
+
+    const aBoxes = boxes.filter((r) => r.box.startsWith('a-'));
     const aWant = Math.min(phase, 3) + 1;
     ok(aBoxes.length === aWant, `A boxes ${aBoxes.length} != ${aWant}`);
+    for (let i = 0; i < aWant; i++) checkBox(`a-${i}`);
     const aActiveWant = phase <= 3 ? `a-${phase}` : null;
     if (aActiveWant) {
       const active = aBoxes.filter((r) => r.active === 'yes');
@@ -213,32 +274,29 @@ const verify = (rec, data) => {
     }
     if (phase <= 3) {
       ok(!(data.fields['data-b-device'] || data.fields['data-b-try'] || data.fields['data-b-result']), 'Run B fields visible before Run B starts');
-      ok(!data.rects.some((r) => r.box && r.box.startsWith('b-')), 'Run B box visible before Run B starts');
+      ok(!boxes.some((r) => r.box.startsWith('b-')), 'Run B box visible before Run B starts');
       ok(has('a separate recording starts next') || has('下一场演另一段录音'), 'Run B placeholder missing');
     } else {
       const bIndex = want.bIndex;
-      ok(data.fields['data-b-device'] && data.fields['data-b-device'].key === B_DEVICE[bIndex], `b-device ${JSON.stringify(data.fields['data-b-device'])} != ${B_DEVICE[bIndex]}`);
-      ok(data.fields['data-b-try'] && data.fields['data-b-try'].key === B_TRY[bIndex], `b-try ${JSON.stringify(data.fields['data-b-try'])} != ${B_TRY[bIndex]}`);
-      ok(data.fields['data-b-result'] && data.fields['data-b-result'].key === B_RESULT[bIndex], `b-result ${JSON.stringify(data.fields['data-b-result'])} != ${B_RESULT[bIndex]}`);
-      const bBoxes = data.rects.filter((r) => r.box && r.box.startsWith('b-'));
+      ok(data.fields['data-b-device'] && data.fields['data-b-device'].key === B_DEVICE[bIndex], `b-device field key ${JSON.stringify(data.fields['data-b-device'])} != ${B_DEVICE[bIndex]}`);
+      ok(data.fields['data-b-device'] && data.fields['data-b-device'].text === ft.bDevice[B_DEVICE[bIndex]], `b-device visible text ${JSON.stringify(data.fields['data-b-device']?.text)} != ${ft.bDevice[B_DEVICE[bIndex]]}`);
+      ok(data.fields['data-b-try'] && data.fields['data-b-try'].key === B_TRY[bIndex], `b-try field key ${JSON.stringify(data.fields['data-b-try'])} != ${B_TRY[bIndex]}`);
+      ok(data.fields['data-b-try'] && data.fields['data-b-try'].text === ft.bTry[B_TRY[bIndex]], `b-try visible text ${JSON.stringify(data.fields['data-b-try']?.text)} != ${ft.bTry[B_TRY[bIndex]]}`);
+      ok(data.fields['data-b-result'] && data.fields['data-b-result'].key === B_RESULT[bIndex], `b-result field key ${JSON.stringify(data.fields['data-b-result'])} != ${B_RESULT[bIndex]}`);
+      ok(data.fields['data-b-result'] && data.fields['data-b-result'].text === ft.bResult[B_RESULT[bIndex]], `b-result visible text ${JSON.stringify(data.fields['data-b-result']?.text)} != ${ft.bResult[B_RESULT[bIndex]]}`);
+      const bBoxes = boxes.filter((r) => r.box.startsWith('b-'));
       ok(bBoxes.length === bIndex + 1, `B boxes ${bBoxes.length} != ${bIndex + 1}`);
+      for (let i = 0; i <= bIndex; i++) checkBox(`b-${i}`);
       const bActive = bBoxes.filter((r) => r.active === 'yes');
       ok(bActive.length === 1 && bActive[0].box === `b-${bIndex}`, `B active ${JSON.stringify(bActive.map((r) => r.box))} != b-${bIndex}`);
     }
     if (phase >= 3) {
-      ok(has('device_unavailable'), 'missing device_unavailable after silent 3');
-      ok(has('noCallback'), 'missing noCallback after silent 3');
-    }
-    if (phase < 3) ok(has('silentEngines = 0'), 'missing reset rule before end');
-    if (phase === 7) {
-      const chainA = ['0 · USB', '1 · USB', '2 · default', '3 · —'];
-      const chainB = ['USB', 'went away', 'next', 'AirPods ✗', 'default', '✗ no start', 'deviceLost'];
-      const zh = lang === 'zh';
-      const aNeed = zh ? ['0 · USB', '1 · USB', '2 · 默认', '3 · —'] : chainA;
-      const bNeed = zh ? ['USB', '被拔掉', '下一个', 'AirPods 失败', '默认', '没起来', 'deviceLost'] : chainB;
-      for (const s of aNeed) ok(has(s), `final missing A chain text: ${s}`);
-      for (const s of bNeed) ok(has(s), `final missing B chain text: ${s}`);
-      ok(has('deviceLost'), 'final missing deviceLost');
+      const reason = rec.view === 'desktop'
+        ? (lang === 'zh' ? '结束：始终没声音是 device_unavailable，否则 noCallback' : 'end: device_unavailable if no audio ever came, else noCallback')
+        : (lang === 'zh' ? '始终没声音：device_unavailable · 否则：noCallback' : 'no audio ever: device_unavailable · else: noCallback');
+      ok(hasLine(reason), `missing exact end reason line: ${reason}`);
+    } else {
+      ok(hasLine(lang === 'zh' ? '收到声音 → silentEngines = 0' : 'audio arrives → silentEngines = 0'), 'missing exact reset rule line');
     }
     ok(/silentEngines/.test(data.aria), 'step 4 aria missing silentEngines');
     ok(/deviceLost/.test(data.aria), 'step 4 aria missing deviceLost');
@@ -285,6 +343,9 @@ const capturePhases = async (page, rec, shots = []) => {
       if (d2 && d2.step === stepIndex && d2.phase === data.phase) {
         const issues = verify(rec, d2);
         seen.set(data.phase, { state: d2, issues });
+        if (rec.view === 'desktop' && rec.lang === 'en' && rec.entry === 'direct' && ((n === 2 && data.phase === 0) || (n === 4 && data.phase === 7))) {
+          snapshots[`s${n}p${data.phase}`] = JSON.parse(JSON.stringify(d2));
+        }
         report.states++;
         if (issues.length) for (const issue of issues) report.failures.push({ ...rec, phase: data.phase, issue });
         if (shots.includes(data.phase) && seen.size) {
@@ -321,50 +382,6 @@ const capturePhases = async (page, rec, shots = []) => {
   });
   report.phaseObservations.push({ ...rec, phases: seen.size });
 };
-
-// Negative controls: mutate a valid snapshot and require verify() to catch it.
-const validStep2p0 = {
-  step: 1, phase: 0, finalPhase: 3, counter: '02 / 04', aria: 'While a recording runs, the engine is recording and the input is open with the microphone light on. When it stops, the engine is left stopped and prepared and the input is closed so the microphone light is off.', captionText: CAPTIONS[2].en, vb: { w: 720, h: 330 },
-  attrs: { 'data-engine': 'new', 'data-mic-light': 'on' }, fields: {}, texts: [
-    { t: 'RECORDING', x: 48, y: 92, w: 70, h: 12, size: 12 }, { t: 'engine is recording', x: 48, y: 120, w: 110, h: 12, size: 11 },
-    { t: 'input open · mic light on', x: 48, y: 142, w: 140, h: 12, size: 11 }, { t: 'configuration change drops it', x: 382, y: 142, w: 150, h: 12, size: 11 },
-  ], rects: [{ card: null, box: null, active: null, x: 34, y: 78, w: 300, h: 82 }, { card: null, box: null, active: null, x: 366, y: 78, w: 320, h: 82 }],
-  svg: { top: 0, bottom: 330, left: 0, right: 720 }, caption: { top: 340 }, controls: null, pageOverflow: 0,
-};
-const validStep4p7 = {
-  step: 3, phase: 7, finalPhase: 7, counter: '04 / 04', aria: 'Run A is one recording... silentEngines ... Run B is a separate recording ... deviceLost ...', captionText: CAPTIONS[4].en, vb: { w: 720, h: 540 },
-  attrs: { 'data-silent': '3', 'data-lost': 'yes', 'data-lost-stage': '3' },
-  fields: {
-    'data-a-silent': { key: '3', text: '3' }, 'data-a-input': { key: 'end', text: '—' }, 'data-a-outcome': { key: 'end', text: 'end' },
-    'data-b-device': { key: 'end', text: '—' }, 'data-b-try': { key: 'none', text: 'none left' }, 'data-b-result': { key: 'deviceLost', text: 'end: deviceLost' },
-  },
-  texts: [
-    { t: 'end: device_unavailable if no audio ever came, else noCallback', x: 50, y: 230, w: 320, h: 11, size: 11 },
-    ...['0 · USB', '1 · USB', '2 · default', '3 · —'].map((t, i) => ({ t, x: 50 + i * 60, y: 216, w: 45, h: 11, size: 11 })),
-    ...['USB', 'went away', 'next', 'AirPods ✗', 'default', '✗ no start', 'deviceLost', 'end'].map((t, i) => ({ t, x: 50 + i * 30, y: 424, w: 28, h: 8, size: 11 })),
-  ],
-  rects: [{ card: 'a', box: null, active: null, x: 34, y: 64, w: 652, h: 188 }, { card: 'b', box: null, active: null, x: 34, y: 264, w: 652, h: 168 }, ...Array.from({ length: 4 }, (_, i) => ({ card: null, box: `a-${i}`, active: 'no', x: 50 + i * 158, y: 166, w: 146, h: 42 })), ...Array.from({ length: 4 }, (_, i) => ({ card: null, box: `b-${i}`, active: i === 3 ? 'yes' : 'no', x: 50 + i * 158, y: 368, w: 146, h: 42 }))],
-  svg: { top: 0, bottom: 540, left: 0, right: 720 }, caption: null, controls: null, pageOverflow: 0,
-};
-const negatives = [
-  { label: 'step2 phase0 input closed contradiction', rec: { step: 2, lang: 'en', view: 'desktop', width: 1440 }, base: validStep2p0, patch: (d) => { d.texts.push({ t: 'input closed · mic light off', x: 48, y: 160, w: 130, h: 12, size: 11 }); } },
-  { label: 'step2 phase0 mic light off attr', rec: { step: 2, lang: 'en', view: 'desktop', width: 1440 }, base: validStep2p0, patch: (d) => { d.attrs['data-mic-light'] = 'off'; } },
-  { label: 'step4 phase7 wrong silent count', rec: { step: 4, lang: 'en', view: 'desktop', width: 1440 }, base: validStep4p7, patch: (d) => { d.fields['data-a-silent'] = { key: '2', text: '2' }; } },
-  { label: 'step4 phase7 wrong B device', rec: { step: 4, lang: 'en', view: 'desktop', width: 1440 }, base: validStep4p7, patch: (d) => { d.fields['data-b-device'] = { key: 'default', text: 'default' }; } },
-  { label: 'step4 phase7 missing B box', rec: { step: 4, lang: 'en', view: 'desktop', width: 1440 }, base: validStep4p7, patch: (d) => { d.rects = d.rects.filter((r) => r.box !== 'b-3'); } },
-  { label: 'step4 phase7 loses A chain text', rec: { step: 4, lang: 'en', view: 'desktop', width: 1440 }, base: validStep4p7, patch: (d) => { d.texts = d.texts.filter((t) => t.t !== '2 · default'); } },
-  { label: 'step4 phase7 text overflow box', rec: { step: 4, lang: 'en', view: 'desktop', width: 1440 }, base: validStep4p7, patch: (d) => { d.texts.push({ t: 'overflowing label', x: 50, y: 170, w: 200, h: 12, size: 11 }); } },
-];
-for (const neg of negatives) {
-  const rec = { ...neg.rec };
-  const copy = JSON.parse(JSON.stringify(neg.base));
-  neg.patch(copy);
-  const before = report.failures.length;
-  const issues = verify(rec, copy);
-  report.negativeControls.push({ label: neg.label, caught: issues.length > 0, issues: issues.slice(0, 2) });
-  if (!issues.length) report.failures.push({ ...rec, phase: copy.phase, issue: `negative control not caught: ${neg.label}` });
-  report.checks++;
-}
 
 const browser = await launch({ port: 9344 });
 try {
@@ -407,6 +424,78 @@ try {
   }
 } finally {
   await browser.close();
+}
+
+// Negative controls built from real captured en-desktop snapshots; visible-only mutations do not touch metadata.
+if (!snapshots.s2p0 || !snapshots.s4p7) {
+  report.failures.push({ step: null, phase: null, issue: 'missing real snapshots for negative controls' });
+} else {
+  const rec2 = { step: 2, lang: 'en', view: 'desktop', width: 1440 };
+  const rec4 = { step: 4, lang: 'en', view: 'desktop', width: 1440 };
+  const negatives = [
+    {
+      label: 'step2 phase0 visible contradiction: adds input closed · mic light off',
+      rec: rec2, base: snapshots.s2p0,
+      patch: (d) => { d.texts.push({ t: 'input closed · mic light off', x: 48, y: 170, w: 130, h: 12, size: 11 }); },
+    },
+    {
+      label: 'step2 phase0 mic light attr off',
+      rec: rec2, base: snapshots.s2p0,
+      patch: (d) => { d.attrs['data-mic-light'] = 'off'; },
+    },
+    {
+      label: 'step4 phase7 visible Run A count changed to 2 while data-a-silent stays 3',
+      rec: rec4, base: snapshots.s4p7,
+      patch: (d) => { d.fields['data-a-silent'].text = '2'; },
+    },
+    {
+      label: 'step4 phase7 visible Run A input changed to USB while data-a-input stays end',
+      rec: rec4, base: snapshots.s4p7,
+      patch: (d) => { d.fields['data-a-input'].text = 'USB'; },
+    },
+    {
+      label: 'step4 phase7 visible Run B default box top changed to WRONG',
+      rec: rec4, base: snapshots.s4p7,
+      patch: (d) => {
+        const box = d.rects.find((r) => r.box === 'b-2');
+        const el = d.texts.find((t) => t.t === 'default' && t.x + t.w / 2 > box.x && t.x + t.w / 2 < box.x + box.w && t.y + t.h / 2 > box.y && t.y + t.h / 2 < box.y + box.h);
+        if (!el) throw new Error('could not find b-2 default text');
+        el.t = 'WRONG';
+      },
+    },
+    {
+      label: 'step4 phase7 metadata Run A count key changed to 2',
+      rec: rec4, base: snapshots.s4p7,
+      patch: (d) => { d.fields['data-a-silent'] = { key: '2', text: '2' }; },
+    },
+    {
+      label: 'step4 phase7 metadata Run B device key changed to default',
+      rec: rec4, base: snapshots.s4p7,
+      patch: (d) => { d.fields['data-b-device'] = { key: 'default', text: 'default' }; },
+    },
+    {
+      label: 'step4 phase7 missing B box b-3',
+      rec: rec4, base: snapshots.s4p7,
+      patch: (d) => { d.rects = d.rects.filter((r) => r.box !== 'b-3'); },
+    },
+    {
+      label: 'step4 phase7 loses A box label 2 · default',
+      rec: rec4, base: snapshots.s4p7,
+      patch: (d) => { d.texts = d.texts.filter((t) => t.t !== '2 · default'); },
+    },
+    {
+      label: 'step4 phase7 text overflows box a-0',
+      rec: rec4, base: snapshots.s4p7,
+      patch: (d) => { d.texts.push({ t: 'overflowing label', x: 50, y: 170, w: 200, h: 12, size: 11 }); },
+    },
+  ];
+  for (const neg of negatives) {
+    const copy = JSON.parse(JSON.stringify(neg.base));
+    neg.patch(copy);
+    const issues = verify(neg.rec, copy);
+    report.negativeControls.push({ label: neg.label, caught: issues.length > 0, issues: issues.slice(0, 3) });
+    if (!issues.length) report.failures.push({ ...neg.rec, phase: copy.phase, issue: `negative control not caught: ${neg.label}` });
+  }
 }
 
 // Cross-check phase sequences for the direct runs
