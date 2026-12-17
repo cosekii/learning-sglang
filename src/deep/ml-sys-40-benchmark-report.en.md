@@ -53,15 +53,16 @@ The measured set is fixed. The next step establishes which client work belongs i
 
 ### On the stage
 
-- The measured clock starts at 0 ms after warmup. Blue marks the measured responses and their gather.
+- The measured clock starts at 0 ms after warmup. The subtitle calls it the **client benchmark wall clock**, not server-only generation time. English phone shortens the same statement to `client wall clock · not server-only generation`. Blue marks the measured responses and their gather.
 - Gather returns when D, the last of A–D, finishes at 1,840 ms. The clock keeps running.
-- Green marks client-only work. The progress bar closes at 1,900 ms, and the server-information request answers at 2,000 ms.
-- The duration card evaluates `1,840 + 60 + 100 = 2,000 ms`, which is 2.000 s.
-- `calculate_metrics` is the report calculator. It starts after the clock stops, so its own work stays outside the 2.000 s.
+- Orange marks post-gather benchmark work. The progress bar closes at 1,900 ms, and the server-information request answers at 2,000 ms.
+- The official duration card evaluates `1,840 + 60 + 100 = 2,000 ms`, which is 2.000 s. `calculate_metrics` starts afterward, so its own work stays outside the 2.000 s.
+- The final dashed card is a comparison, not another report. It reuses the same numerators: 4 completed requests, 64 input tokens, 24 output tokens and `64 + 24 = 88` total tokens. The official 2.000 s window gives `2 / 32 / 12 / 44` for request/input/output/total throughput.
+- The comparison wrongly stops the same clock at gather, using 1.840 s instead. The four rates become `2.17 / 34.78 / 13.04 / 47.83`. The pinned implementation does not stop there; this is arithmetic for a mistaken early stop.
 
 ### Formula
 
-$$D=(t_g-t_0)+(t_c-t_g)+(t_s-t_c)=t_s-t_0$$
+$$D=(t_g-t_0)+(t_c-t_g)+(t_s-t_c)=t_s-t_0,\qquad Q_x=\frac{N_x}{D}$$
 
 | Symbol | What it means | From where |
 |---|---|---|
@@ -70,20 +71,25 @@ $$D=(t_g-t_0)+(t_c-t_g)+(t_s-t_c)=t_s-t_0$$
 | $t_c$ | Progress-bar close | Constructed client event, 1,900 ms |
 | $t_s$ | Server-information completion and clock stop | Constructed client event, 2,000 ms |
 | $D$ | Report duration passed to `calculate_metrics` | $t_s-t_0$ |
+| $N_x$ | Numerator for rate $x$ | 4 requests, 64 input tokens, 24 output tokens, or 88 total tokens |
+| $Q_x$ | Request, input, output or total throughput | $N_x/D$ |
 
 ### The numbers on the stage
 
 - Through gather: $t_g-t_0=1{,}840-0=1{,}840$ ms.
 - Client cleanup: $(t_c-t_g)+(t_s-t_c)=60+100=160$ ms.
 - Full duration: $D=1{,}840+60+100=2{,}000\ \text{ms}=2.000\ \text{s}$.
+- Official rates: $4/2.000=2$ requests/s, $64/2.000=32$ input tokens/s, $24/2.000=12$ output tokens/s and $88/2.000=44$ total tokens/s.
+- Wrong-stop comparison: $4/1.840=2.173913\ldots\approx2.17$ requests/s, $64/1.840=34.782608\ldots\approx34.78$ input tokens/s, $24/1.840=13.043478\ldots\approx13.04$ output tokens/s and $88/1.840=47.826086\ldots\approx47.83$ total tokens/s.
+- Calculate the total rate from the unrounded `64 + 24 = 88` numerator. Adding the displayed rounded input and output rates gives 47.82, which is not the correctly rounded direct result, 47.83.
 
 ### Implementation boundary
 
 Pinned `serving.py:1569-1570` starts the measured clock after warmup. Tasks are created and gathered at `1638-1643`. The single-turn path skips output flattening at `1644-1645`, but it still runs later client work. The progress bar closes at `1663-1664`, and the native SGLang path fetches `/server_info` at `1666-1686`.
 
-The stopwatch is read only at `1689`. `calculate_metrics` receives that elapsed value as `dur_s` at `1690-1698`, so the calculator itself is outside the measured duration. The printed benchmark duration comes from the same value at `1718-1720`.
+The stopwatch is read only at `1689`. `calculate_metrics` receives that elapsed value as `dur_s` at `1690-1698`, so the calculator itself is outside the measured duration. The printed benchmark duration comes from the same value at `1718-1720`. The request, input, output and total rates divide their numerators by that same `dur_s` at `1275-1279`.
 
-All timestamps in this example are constructed. No server, progress bar or `/server_info` request ran. The source proves the order of operations, not these elapsed times.
+All timestamps in this example are constructed. No server, progress bar or `/server_info` request ran. The source proves the order of operations, not these elapsed times. It never substitutes 1.840 s; that denominator belongs only to the wrong-stop comparison.
 
 ### Next
 

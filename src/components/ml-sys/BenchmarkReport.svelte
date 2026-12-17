@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BENCH_SGLANG_COMMIT, BENCH_Y_INPUT_TOTAL, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_WARMUP_OUTPUT_CAP, BENCH_WARMUP_OUTPUT_LEN, BENCH_WARMUP_INPUT_LEN, BENCH_WARMUP_TOTAL_TOKENS, BENCH_WARMUP_INCLUDED_REQUESTS, BENCH_WARMUP_INCLUDED_INPUT, BENCH_WARMUP_INCLUDED_OUTPUT, BENCH_WARMUP_INCLUDED_TOTAL, BENCH_GATHER_MS, BENCH_PROGRESS_CLOSE_MS, BENCH_SERVER_INFO_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_POST_GATHER_MS, BENCH_RESPONSE_RECORDS, BENCH_ITL_SAMPLES, BENCH_ITL_TOTAL_MS, BENCH_MEAN_ITL_MS, BENCH_MEAN_TPOT_MS, BENCH_POST_FIRST_MS, BENCH_REQUEST_THROUGHPUT, BENCH_INPUT_THROUGHPUT, BENCH_OUTPUT_THROUGHPUT, BENCH_TOTAL_THROUGHPUT } from '../../ml-sys/numbers';
+  import { BENCH_SGLANG_COMMIT, BENCH_Y_INPUT_TOTAL, BENCH_REPORTED_OUTPUT_TOTAL, BENCH_RETURNED_TOKEN_TOTAL, BENCH_WARMUP_OUTPUT_CAP, BENCH_WARMUP_OUTPUT_LEN, BENCH_WARMUP_INPUT_LEN, BENCH_WARMUP_TOTAL_TOKENS, BENCH_WARMUP_INCLUDED_REQUESTS, BENCH_WARMUP_INCLUDED_INPUT, BENCH_WARMUP_INCLUDED_OUTPUT, BENCH_WARMUP_INCLUDED_TOTAL, BENCH_GATHER_MS, BENCH_PROGRESS_CLOSE_MS, BENCH_SERVER_INFO_MS, BENCH_REPORT_DURATION_MS, BENCH_REPORT_DURATION_S, BENCH_POST_GATHER_MS, BENCH_RESPONSE_RECORDS, BENCH_ITL_SAMPLES, BENCH_ITL_TOTAL_MS, BENCH_MEAN_ITL_MS, BENCH_MEAN_TPOT_MS, BENCH_POST_FIRST_MS, BENCH_REQUEST_THROUGHPUT, BENCH_INPUT_THROUGHPUT, BENCH_OUTPUT_THROUGHPUT, BENCH_TOTAL_THROUGHPUT, BENCH_GATHER_ONLY_DURATION_S, BENCH_GATHER_ONLY_REQUEST_THROUGHPUT, BENCH_GATHER_ONLY_INPUT_THROUGHPUT, BENCH_GATHER_ONLY_OUTPUT_THROUGHPUT, BENCH_GATHER_ONLY_TOTAL_THROUGHPUT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -55,15 +55,16 @@
     captionZh: `gather 在 ${ms(BENCH_GATHER_MS)} ms 收齐。客户端再花 ${BENCH_POST_GATHER_MS} ms 收尾，报告时长是 ${ms(BENCH_REPORT_DURATION_MS)} ms。`,
     title: 'The clock includes client cleanup', titleZh: '报告时钟包含客户端收尾',
     mobileTitle: 'Cleanup stays on the clock', mobileTitleZh: '收尾也计入时长',
-    subtitle: L('gather = wait for all four measured responses', 'gather = 等四个正式响应全部回来'),
+    subtitle: L('client benchmark wall clock · not server-only generation time', '客户端 benchmark 墙钟时间 · 不是纯服务器生成时间'),
     footnote: L('constructed times · no server run', '构造的客户端时刻 · 未运行服务器'),
-    note: L('The 160 ms belongs to the client, not to another request.', '这 160 ms 是客户端收尾，不是另一个请求。'),
-    desktopH: 600, phoneH: 340,
+    note: L('', ''),
+    desktopH: 600, phoneH: 310,
     actions: [
       L('The measured clock starts after warmup.', 'warmup 后，正式计时时钟开始。'),
       L(`Gather returns when D finishes at ${ms(BENCH_GATHER_MS)} ms.`, `D 在 ${ms(BENCH_GATHER_MS)} ms 完成，gather 收齐。`),
       L('The client closes progress and asks for server information.', '客户端关闭进度条，再询问服务器信息。'),
       L(`The clock stops at ${ms(BENCH_REPORT_DURATION_MS)} ms; calculation starts afterward.`, `时钟停在 ${ms(BENCH_REPORT_DURATION_MS)} ms，随后才计算报告。`),
+      L(`A wrong ${BENCH_GATHER_ONLY_DURATION_S.toFixed(3)} s stop inflates all four rates.`, `错误地用 ${BENCH_GATHER_ONLY_DURATION_S.toFixed(3)} s 停表，四种速率都会变大。`),
     ],
   }, {
     caption: 'Native SGLang splits each later event gap among new tokens. Follow A, then B, C and D.',
@@ -175,7 +176,7 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={10} />{/if}
       <text x={phone ? 14 : 20} y="32" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
-      <text x={phone ? 14 : 20} y="56" class="label">{t(cur.subtitle.en, cur.subtitle.zh)}</text>
+      <text x={phone ? 14 : 20} y="56" class="label">{step === 1 && phone ? t('client wall clock · not server-only generation', cur.subtitle.zh) : t(cur.subtitle.en, cur.subtitle.zh)}</text>
       <text x={phone ? 14 : 20} y="82" class="action">{t(current.en, current.zh)}</text>
       {#if step === 0}
         {#if phone}
@@ -257,28 +258,33 @@
       {:else if step === 1}
         {#if phone}
           <g data-clock data-state={phase === 0 ? 'running' : phase === 1 ? 'gathered' : phase === 2 ? 'cleanup' : 'stopped'}>
-            <rect x="12" y="96" width="276" height="32" rx="8" fill="var(--panel)" stroke="var(--line)" />
-            <text x="26" y="116" class="boxtitle">0 ms · {t('after warmup', 'warmup 后')}</text>
+            <text x="24" y="98" class="small">0 ms · {t('after warmup', 'warmup 后')}</text>
           </g>
           <g data-response-record="gather" data-state={phase >= 1 ? 'complete' : 'waiting'}>
-            <rect x="12" y="134" width="276" height="48" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke="var(--accent)" stroke-dasharray={phase >= 1 ? undefined : '4 3'} />
-            <text x="26" y="152" class="boxtitle">{t('GATHER', 'GATHER 收齐')}</text>
-            <text x="26" y="172" class="mono">{phase >= 1 ? `${ms(BENCH_GATHER_MS)} ms · ${t('all 4 returned', '四个响应全部回来')}` : t('waiting for A–D', '等待 A–D')}</text>
+            <rect x="12" y="104" width="276" height="26" rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke="var(--accent)" stroke-dasharray={phase >= 1 ? undefined : '4 3'} />
+            <text x="24" y="121" class="mono">{phase >= 1 ? `${ms(BENCH_GATHER_MS)} ms · gather · ${t('all 4 returned', '四个响应全部回来')}` : `gather · ${t('waiting for A–D', '等待 A–D')}`}</text>
           </g>
           <g data-event-row="client-cleanup" data-state={phase >= 3 ? 'complete' : phase >= 2 ? 'working' : 'waiting'}>
-            <rect x="12" y="188" width="276" height="68" rx="8" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--panel)'} stroke="var(--gen)" stroke-dasharray={phase >= 2 ? undefined : '4 3'} />
-            <text x="26" y="206" class="boxtitle">{t('CLIENT CLEANUP', '客户端收尾')}{phase >= 2 ? ` · +${BENCH_POST_GATHER_MS} ms` : ''}</text>
-            <text x="26" y="225" class="mono">{phase >= 2 ? `${ms(BENCH_PROGRESS_CLOSE_MS)} ms · ${t('progress closed', '进度条关闭')}` : t('progress · waiting', '进度条 · 等待')}</text>
+            <rect x="12" y="134" width="276" height="42" rx="7" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--panel)'} stroke="var(--gen)" stroke-dasharray={phase >= 2 ? undefined : '4 3'} />
+            <text x="24" y="150" class="mono">{phase >= 2 ? `${ms(BENCH_PROGRESS_CLOSE_MS)} ms · ${t('progress closed', '进度条关闭')} · +${BENCH_PROGRESS_CLOSE_MS - BENCH_GATHER_MS}` : t('progress · waiting', '进度条 · 等待')}</text>
             <g data-event-row="server-info" data-state={phase >= 3 ? 'complete' : 'waiting'}>
-              <text x="26" y="245" class="mono">{phase >= 3 ? `${ms(BENCH_SERVER_INFO_MS)} ms · ${t('server info answered', '服务器信息返回')}` : t('server info · waiting', '服务器信息 · 等待')}</text>
+              <text x="24" y="169" class="mono">{phase >= 3 ? `${ms(BENCH_SERVER_INFO_MS)} ms · ${t('server info answered', '服务器信息返回')} · +${BENCH_SERVER_INFO_MS - BENCH_PROGRESS_CLOSE_MS}` : t('server info · waiting', '服务器信息 · 等待')}</text>
             </g>
           </g>
           <g data-report-duration data-state={phase >= 3 ? 'stopped' : 'running'}>
-            <rect x="12" y="262" width="276" height="60" rx="8" fill="var(--panel)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="26" y="280" class="boxtitle">{phase >= 3 ? `${ms(BENCH_REPORT_DURATION_MS)} ms = ${BENCH_REPORT_DURATION_S.toFixed(3)} s` : t('REPORT DURATION · RUNNING', '报告时长 · 计时中')}</text>
-            <text x="26" y="298" class="mono">{phase >= 3 ? `${ms(BENCH_GATHER_MS)} + ${BENCH_PROGRESS_CLOSE_MS - BENCH_GATHER_MS} + ${BENCH_SERVER_INFO_MS - BENCH_PROGRESS_CLOSE_MS} = ${ms(BENCH_REPORT_DURATION_MS)} ms` : 'gather + cleanup = ?'}</text>
-            {#if phase >= 3}<text x="26" y="315" class="small" data-calculation="after-clock">calculate_metrics · {t('outside this clock', '不进入这段计时')}</text>{/if}
+            <rect x="12" y="180" width="276" height="40" rx="7" fill="var(--panel)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="24" y="196" class="boxtitle">{phase >= 3 ? `${BENCH_REPORT_DURATION_S.toFixed(3)} s · ${ms(BENCH_GATHER_MS)}+${BENCH_PROGRESS_CLOSE_MS - BENCH_GATHER_MS}+${BENCH_SERVER_INFO_MS - BENCH_PROGRESS_CLOSE_MS}=${ms(BENCH_REPORT_DURATION_MS)} ms` : t('REPORT DURATION · RUNNING', '报告时长 · 计时中')}</text>
+            <text x="24" y="215" class="small" data-calculation="after-clock" data-state={phase >= 3 ? 'after-clock' : 'waiting'}>{phase >= 3 ? `+${BENCH_POST_GATHER_MS} ms · calculate_metrics · ${t('outside', '不计入')}` : 'gather + cleanup = ?'}</text>
           </g>
+          {#if phase >= 4}
+            <g data-counterfactual="gather-stop" data-state="comparison">
+              <rect x="12" y="224" width="276" height="66" rx="7" fill="var(--eos-soft)" stroke="var(--eos)" stroke-dasharray="4 3" />
+              <text x="24" y="239" class="boxtitle">{t('WRONG STOP AT GATHER · not another report', '错误地在 gather 停表 · 不是另一份报告')}</text>
+              <text x="24" y="253" class="small">{t('same 4/64/24/88 · req/in/out/total per s', '同一组 4/64/24/88 · 请求/输入/输出/总 token 每秒')}</text>
+              <text x="24" y="271" class="mono">{t('official', '正式')} {BENCH_REPORT_DURATION_S.toFixed(3)} s → {decimal(BENCH_REQUEST_THROUGHPUT)}/{decimal(BENCH_INPUT_THROUGHPUT)}/{decimal(BENCH_OUTPUT_THROUGHPUT)}/{decimal(BENCH_TOTAL_THROUGHPUT)}</text>
+              <text x="24" y="286" class="mono">{BENCH_GATHER_ONLY_DURATION_S.toFixed(3)} s → {decimal(BENCH_GATHER_ONLY_REQUEST_THROUGHPUT)}/{decimal(BENCH_GATHER_ONLY_INPUT_THROUGHPUT)}/{decimal(BENCH_GATHER_ONLY_OUTPUT_THROUGHPUT)}/{decimal(BENCH_GATHER_ONLY_TOTAL_THROUGHPUT)}</text>
+            </g>
+          {/if}
         {:else}
           <rect x="20" y="105" width="680" height="290" rx="12" fill="var(--panel)" stroke="var(--line)" />
           <text x="40" y="132" class="boxtitle">{t('ONE MEASURED CLOCK', '同一个正式计时时钟')}</text>
@@ -311,18 +317,24 @@
             <text x="494" y="314" class="boxtitle">{t('SERVER INFO', '服务器信息')}</text>
             <text x="494" y="340" class="mono">{phase >= 3 ? `${ms(BENCH_SERVER_INFO_MS)} ms · ${t('answered', '返回')}` : t('waiting', '等待')}</text>
           </g>
-          <rect x="20" y="420" width="680" height="112" rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <rect x="20" y="410" width="680" height="64" rx="12" fill="var(--panel)" stroke="var(--line)" />
           <g data-report-duration data-state={phase >= 3 ? 'stopped' : 'running'}>
-            <text x="40" y="450" class="boxtitle">{t('REPORT DURATION', '报告时长')}</text>
-            <text x="40" y="482" class="total">{phase >= 3 ? `${ms(BENCH_GATHER_MS)} + ${BENCH_PROGRESS_CLOSE_MS - BENCH_GATHER_MS} + ${BENCH_SERVER_INFO_MS - BENCH_PROGRESS_CLOSE_MS} = ${ms(BENCH_REPORT_DURATION_MS)} ms` : 'gather + cleanup = ?'}</text>
-            <text x="40" y="510" class="mono">{phase >= 3 ? t(`${ms(BENCH_GATHER_MS)} ms through gather + ${BENCH_POST_GATHER_MS} ms cleanup = ${BENCH_REPORT_DURATION_S.toFixed(3)} s`, `${ms(BENCH_GATHER_MS)} ms 收齐 + ${BENCH_POST_GATHER_MS} ms 收尾 = ${BENCH_REPORT_DURATION_S.toFixed(3)} s`) : t('clock is still running', '时钟仍在走')}</text>
+            <text x="40" y="433" class="boxtitle">{t(`OFFICIAL REPORT · +${BENCH_POST_GATHER_MS} ms CLEANUP`, `正式报告 · 收尾 +${BENCH_POST_GATHER_MS} ms`)}</text>
+            <text x="40" y="459" class="total">{phase >= 3 ? `${ms(BENCH_GATHER_MS)} + ${BENCH_PROGRESS_CLOSE_MS - BENCH_GATHER_MS} + ${BENCH_SERVER_INFO_MS - BENCH_PROGRESS_CLOSE_MS} = ${ms(BENCH_REPORT_DURATION_MS)} ms = ${BENCH_REPORT_DURATION_S.toFixed(3)} s` : 'gather + cleanup = ?'}</text>
           </g>
           <g data-calculation="report-calculator" data-state={phase >= 3 ? 'after-clock' : 'waiting'}>
-            <rect x="470" y="440" width="210" height="72" rx="9" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="4 3" />
-            <text x="484" y="462" class="boxtitle">{t('REPORT CALCULATOR', '报告计算器')}</text>
-            <text x="484" y="486" class="mono">calculate_metrics</text>
-            <text x="484" y="507" class="small">{phase >= 3 ? t(`outside ${BENCH_REPORT_DURATION_S.toFixed(3)} s`, `不进入 ${BENCH_REPORT_DURATION_S.toFixed(3)} s`) : t('waits for the clock', '等待时钟停止')}</text>
+            <text x="480" y="433" class="boxtitle">calculate_metrics</text>
+            <text x="480" y="459" class="small">{phase >= 3 ? t(`outside ${BENCH_REPORT_DURATION_S.toFixed(3)} s`, `不进入 ${BENCH_REPORT_DURATION_S.toFixed(3)} s`) : t('waits for the clock', '等待时钟停止')}</text>
           </g>
+          {#if phase >= 4}
+            <g data-counterfactual="gather-stop" data-state="comparison">
+              <rect x="20" y="486" width="680" height="82" rx="12" fill="var(--eos-soft)" stroke="var(--eos)" stroke-dasharray="5 3" />
+              <text x="40" y="508" class="boxtitle">{t('WRONG STOP AT GATHER · comparison, not another report', '错误地在 gather 停表 · 只是对照，不是另一份报告')}</text>
+              <text x="40" y="530" class="small">{t('same totals · 4 / 64 / 24 / 88 (=64+24) · req/input/output/total per s', '同一组合计 · 4 / 64 / 24 / 88（=64+24）· 请求/输入/输出/总 token 每秒')}</text>
+              <text x="40" y="554" class="mono">{t('official', '正式')} {BENCH_REPORT_DURATION_S.toFixed(3)} s → {decimal(BENCH_REQUEST_THROUGHPUT)} / {decimal(BENCH_INPUT_THROUGHPUT)} / {decimal(BENCH_OUTPUT_THROUGHPUT)} / {decimal(BENCH_TOTAL_THROUGHPUT)}</text>
+              <text x="360" y="554" class="mono">{BENCH_GATHER_ONLY_DURATION_S.toFixed(3)} s → {decimal(BENCH_GATHER_ONLY_REQUEST_THROUGHPUT)} / {decimal(BENCH_GATHER_ONLY_INPUT_THROUGHPUT)} / {decimal(BENCH_GATHER_ONLY_OUTPUT_THROUGHPUT)} / {decimal(BENCH_GATHER_ONLY_TOTAL_THROUGHPUT)}</text>
+            </g>
+          {/if}
         {/if}
       {:else if step === 2}
         {#if phone}

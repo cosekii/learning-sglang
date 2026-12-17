@@ -1,5 +1,20 @@
 # 第 40 章评分卡 · 作者材料
 
+## 2026-12-17 · ML-234 Step 2：正式墙钟窗口与误停表对照
+
+**scoped 范围为 Ch.40 Step 2 及 Step 2→3 接缝，不扩成其他步、ML-235～237 或全章 verdict。ML-234 作者范围已覆盖，finding 保持开放，等待协调复审；本章继续 `ready:false`。**
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 |
+|---|---:|---|---:|---:|
+| 2 | 12 | 四个回答在 1,840 ms 都回来了，客户端再用 160 ms 收尾，所以报告用 2,000 ms；提前停表会让四种速率都显得更大。 | 24 | 0 / 0 |
+
+- **finding 修复**：舞台明确 `1,840 + 60 + 100 = 2,000 ms` 是客户端 benchmark 墙钟时间，不是纯服务器生成时间。末相用同一组 `4/64/24/88` 对照正式 2.000 s 的 `2/32/12/44` 与误在 gather 停表的 1.840 s 的 `2.17/34.78/13.04/47.83`，并标明只是对照，不是另一份报告。总速率直接由 88 计算后取整，不加已取整的分项。
+- **动画与手机**：新增第 4 相，在正式时长和计算器边界之后揭示对照；reduced-motion 终相保留同一因果链。手机改成紧凑记录，保留所有事件、两种分母和四种速率，430 px controls 从基线 882.078125 降至全矩阵最大 842.796875 px。
+- **独立 reviewer**：初审确认机制与接缝通过，但指出双语 deep 把 `var(--gen)` 的橙色误写为绿色，给 12/12、22/24、1＋0 洞。改为 Orange／橙色后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：Step 2 `.bot/out/ml40-audit/ml40-audit-all-s2.json` 为 **12 entries／52 stage states、8 deep states、`failures=[]`**；Step 3 接缝为 **12 entries／92 stage states、8 deep states、`failures=[]`**。覆盖英中桌面、中文 360／390／430 px、direct／previous／reduced、全部相位和双语抽屉。Step 2 桌面最低可见字 **10.80625 CSS px**，手机最低 **10.760417 CSS px**。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `1d8cfeda95063c422af21eccaea5e6ac8ee941ee3b5fce3013c0a539c527ee6c`、5 steps、0 flags；五步 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；本章英文 mobile 和 Step 2 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 与 transcript 索引已恢复。
+- **来源与边界**：固定 `serving.py:1569-1570,1638-1643,1663-1698` 证明时钟顺序，`1275-1279` 证明四种速率共用 `dur_s`。所有时刻和速率都是构造例，1.840 s 只用于误停表反事实。代表图 `.bot/out/ml40-audit/s2-zh-390-direct-p4.png`；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实服务器／性能测量、辅助技术和全站回归未运行。
+
 ## 2026-12-17 · ML-233 Step 1：完整记录与两种 24
 
 **scoped 范围为 Ch.40 Step 1，不扩成 Step 3、其他步或全章 verdict。ML-233 保持开放，等待 Step 3 的 B–D 原始事件与协调复审；本章继续 `ready:false`。**

@@ -19,6 +19,28 @@ general reviewer 从初审 21/24 转为终审 scoped GO：12/12、24/24、0＋0 
 build 139 页、transcript 双跑同 SHA、readability、deep-check、zh-check、英中目标 mobile 全过；32 entries／144 states＋16 deep states 通过。
 截图 `.bot/out/omni194-final/s3-zh-390.png`；PNG 目检和真实儿童冷读未跑，真实 session／服务器／GPU 也未运行。
 本地页 `http://localhost:4969/learning-sglang/omni/ch/18-session-settings/?step=3`（server 轮末关闭）。
+## lane k2 · 2026-12-17 · ML-234：Ch.40 Step 2 的正式墙钟窗口与误停表对照
+
+- **起点与范围**：HEAD＝`9b86e0f900`，工作树干净。ML-231 与 ML-233 已推送且留审，按 direction 接最老合格新项 **ML-234**。只改 Ch.40 Step 2 及 Step 2→3 接缝、共享数字、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 ML-233、ML-235～237、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **正式窗口**：Step 2 明确 `1,840 + 60 + 100 = 2,000 ms` 是客户端 benchmark 墙钟时间，包含 gather 后关闭进度条和请求 `/server_info`，不是纯服务器生成时间。`calculate_metrics` 在时钟停止后运行，Step 3 继续以 2,000 ms 后为计算入口。
+- **误停表对照**：新增第 4 相，用同一组 `4/64/24/88` 对照正式 2.000 s 的请求／输入／输出／总速率 `2/32/12/44` 与误在 gather 停表的 1.840 s 的 `2.17/34.78/13.04/47.83`。卡片标明只是对照，不是另一份报告。总速率由未取整的 88 直接计算后取整为 47.83，不把显示成分项相加得到 47.82。
+- **手机与动画**：手机压缩为连续事件记录，在两个视口都保留正式窗口、两种分母、四种速率和反事实身份。普通动画依次呈现 gather、客户端收尾、正式停表和对照；reduced-motion 终相保留完整链。430 px controls 从基线 882.078125 降至全矩阵最大 842.796875 px，英文手机副标题缩短但语义不变。
+- **来源核对**：读取 zero-to-sglang Part I Chapter 5 中英文 §§5.2、6，以及 pinned `serving.py`。`1569-1570` 启动正式时钟，`1638-1643` 收齐任务，`1663-1686` 关闭进度条并请求服务器信息，`1689-1698` 读取并传递 `dur_s`，`1275-1279` 用同一分母计算四种速率。所有时刻和速率都是构造例，1.840 s 只属于反事实，没有运行服务器或性能测量。
+- **独立 reviewer**：初审确认机制、数值与接缝通过，但发现双语 deep 把 `var(--gen)` 的橙色写成绿色，给 12/12、22/24、1＋0 洞。改为 Orange／橙色后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：Step 2 `.bot/out/ml40-audit/ml40-audit-all-s2.json` 为 **12 entries／52 stage states、8 deep states、`failures=[]`**；Step 3 接缝 `.bot/out/ml40-audit/ml40-audit-all-s3.json` 为 **12 entries／92 stage states、8 deep states、`failures=[]`**。覆盖英中桌面、中文 360／390／430 px、direct／previous／reduced、全部相位和双语三宽抽屉。Step 2 桌面最低可见字 **10.80625 CSS px**，手机最低 **10.760417 CSS px**。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `1d8cfeda95063c422af21eccaea5e6ac8ee941ee3b5fce3013c0a539c527ee6c`、5 steps、0 flags；五步 readability 均 **0 mechanical problems**；deep-check **ok（5 steps）**；`WAIT=14000` zh-check **all clear**；本章英文 mobile 和 Step 2 中文字号门均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前已恢复，transcript 索引不含本章。
+- **证据边界**：代表图 `.bot/out/ml40-audit/s2-zh-390-direct-p4.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实服务器／性能测量、辅助技术和全站回归未运行。检查使用本树 **4535** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-234 作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。未处理 P2。下一单元先重读 direction／review，候选 **ML-235**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 2 | 四个回答在 1,840 ms 都回来了，客户端再用 160 ms 收尾，所以报告用 2,000 ms；提前停表会让四种速率都显得更大。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.40 Step 2 的 ML-234 作者返工，讲清客户端墙钟窗口和误在 gather 停表的四种速率对照。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+Step 2／3 分别为 52／92 stage states，各有 8 deep states 通过；build、transcript 双跑同 SHA、readability、deep-check、zh-check、mobile 全过。
+截图 `.bot/out/ml40-audit/s2-zh-390-direct-p4.png`；PNG 目检和真实儿童冷读未跑，真实服务器／性能测量也未运行。
+本地页 `http://localhost:4535/learning-sglang/ml-sys/ch/40-benchmark-report/?step=2`（server 轮末关闭）。
 
 ## lane k1 · 2026-12-17 · Omni-192：Ch.16 Step 1 的停止边界与 Step 3 的恢复 ID
 

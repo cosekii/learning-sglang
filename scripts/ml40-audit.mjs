@@ -158,7 +158,10 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
           if (state.phase === 0 && (clock?.state !== 'running' || gather?.state !== 'waiting')) fail(scope, 'negative control: clock or gather advanced too early');
           if (state.phase === 1 && gather?.state !== 'complete') fail(scope, 'gather did not complete at 1,840 ms');
           if (state.phase === 2 && serverInfo?.state !== 'waiting') fail(scope, 'server info completed before the final phase');
-          if (state.phase === 3 && (clock?.state !== 'stopped' || serverInfo?.state !== 'complete' || !mechanism('data-report-duration', 'stopped'))) fail(scope, 'report clock did not stop after server info');
+          if (state.phase >= 3 && (clock?.state !== 'stopped' || serverInfo?.state !== 'complete' || !mechanism('data-report-duration', 'stopped'))) fail(scope, 'report clock did not stop after server info');
+          const comparison = state.mechanism.find((m) => m.kind === 'data-counterfactual' && m.text.includes('1.840'));
+          if (state.phase < 4 && comparison) fail(scope, 'negative control: gather-stop comparison appeared before the official duration');
+          if (state.phase === 4 && !comparison) fail(scope, 'gather-stop comparison missing from the final phase');
         }
         if (step === 3) {
           if (lang === 'en' && !state.captionText.includes('then B, C and D')) fail(scope, 'caption does not lead from A into B–D');
@@ -244,11 +247,20 @@ async function stageEntry(step, lang, width, height, entry, reduced = false) {
       if (width >= 600 && !last.visibleText.includes(lang === 'zh' ? '同是 24' : 'Same 24')) fail(scope, 'same-number different-account label missing');
     }
     if (step === 2 && last) {
-      for (const value of ['1,840', '1,900', '2,000', '60', '100', '160', 'calculate_metrics']) {
+      for (const value of ['1,840', '1,900', '2,000', '60', '100', '160', 'calculate_metrics', '2.17', '34.78', '13.04', '47.83']) {
         if (!last.visibleText.includes(value)) fail(scope, `missing final clock value ${value}`);
       }
+      if (!last.visibleText.includes(lang === 'zh' ? '不是纯服务器生成时间' : 'not server-only generation')) fail(scope, 'client wall-clock scope missing');
       if (!last.mechanism.some((m) => m.kind === 'data-report-duration' && m.state === 'stopped')) fail(scope, 'final 2.000 s duration missing');
       if (!last.mechanism.some((m) => m.kind === 'data-calculation' && (m.state === 'after-clock' || m.text.includes('outside this clock') || m.text.includes('不进入这段计时')))) fail(scope, 'calculator is not outside the stopped clock');
+      const comparison = last.mechanism.find((m) => m.kind === 'data-counterfactual' && m.text.includes('1.840'));
+      if (!comparison || comparison.state !== 'comparison') fail(scope, 'final gather-stop comparison missing');
+      else {
+        for (const value of ['2.000', '1.840', '2.17', '34.78', '13.04', '47.83', '4/64/24/88']) {
+          if (!comparison.text.replace(/\s+/g, '').includes(value)) fail(scope, `gather-stop comparison missing ${value}`);
+        }
+        if (!comparison.text.includes(lang === 'zh' ? '不是另一份报告' : 'not another report')) fail(scope, 'counterfactual is not distinguished from another report');
+      }
     }
     if (step === 3 && last) {
       for (const value of ['180', '260', '320', '60', '80', '20', '40', '30', '700(1)→1000(3)', '1120', '150×2', '1180(1)→1260(3)', '1380(8)', '1420', '40×2', '24×5', '1580(1)→1660(2)', '1780(5)', '1840', '40×3', '900', '45', '[DONE]', '320 ms']) {
