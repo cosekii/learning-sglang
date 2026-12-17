@@ -119,21 +119,22 @@ const OLD_WORDING = [
   '所有被接受的同盘模型都', '被接受的同盘模型全部到齐', 'accepted same-disk ✓',
 ];
 const STEP1_FORBIDDEN = [
-  'claim', '认领', 'snapshots', 'blobs/', 'refs/main', 'a8379a2', '快照',
   'Import', 'notBrought', 'ImportAbsent', 'NO write', '不写', 'absent everywhere', 'block:', 'fail:',
 ];
 
 const EXPECT = {
   en: {
-    title: 'ONE MODEL FOLDER, TWO APPS',
-    titlePhone: 'ONE MODEL FOLDER, TWO APPS',
+    title: 'TWO APPS, TWO FOLDERS',
+    titlePhone: 'TWO APPS, TWO FOLDERS',
     subtitle: '2.47 GB once; two 2.47 GB copies total 4.94 GB',
+    subtitlePhone: 'voxt + sister · 2.47 GB once (two = 4.94 GB)',
     step3Title: 'WHEN GATHER WRITES models.root',
     step3Subtitle: 'five inputs · different ends',
     step3Caption: 'Gather writes models.root after its checks pass. Five inputs end differently: one blocks the write, four still write it.',
-    openBits: ['open shared folder', 'settings.json'],
+    openBits: ['ActNow/', 'settings.json'],
+    readOp: 'read settings.json',
     unsetText: 'models.root: not set',
-    checkBits: ['uses shared setting', 'folder format OK'],
+    checkBits: ['uses shared setting', 'format OK'],
     skipText: 'skip:',
     gatherText: 'Gather =',
     hardText: 'hard link =',
@@ -141,16 +142,18 @@ const EXPECT = {
     appsUse: 'using this setting',
     legendBits: ['blue = WRITE models.root', 'red = NO write'],
     deepHard: 'hard link',
-    deepNotDrawn: 'Not drawn on this stage',
+    deepNotDrawn: 'are not drawn',
   },
   zh: {
-    title: '一个模型文件夹，两个应用',
-    titlePhone: '一个模型文件夹，两个应用',
+    title: '两个应用，两个文件夹',
+    titlePhone: '两个应用，两个文件夹',
     subtitle: '存一份 2.47 GB；两份各 2.47 GB，共 4.94 GB',
+    subtitlePhone: 'voxt + sister · 一份 2.47 GB；两份 4.94 GB',
     step3Title: 'Gather 什么时候写 models.root',
     step3Subtitle: '五种输入 · 不同结局',
     step3Caption: '检查通过后 Gather 才写 models.root。五种输入结局不同：一种不写，四种照写。',
-    openBits: ['打开共享文件夹', 'settings.json'],
+    openBits: ['ActNow/', 'settings.json'],
+    readOp: '读 settings.json',
     unsetText: 'models.root：没设',
     checkBits: ['用共享设置', '格式支持'],
     skipText: '跳过：',
@@ -160,7 +163,7 @@ const EXPECT = {
     appsUse: '这个共享设置',
     legendBits: ['蓝 = 写 models.root', '红 = 不写'],
     deepHard: '硬链接',
-    deepNotDrawn: '图上没有画',
+    deepNotDrawn: '没有画',
   },
 };
 const SCENARIO_WANT = { A: 'write', B: 'write', C: 'no-write', D: 'write', E: 'write' };
@@ -198,14 +201,15 @@ function checkStep1(rec, data, phase, reducedMode = false) {
   }
   for (const w of STEP1_FORBIDDEN) ok(!text.includes(w), `${rec.name}@p${phase}: forbidden Step-1 term ${JSON.stringify(w)} present`);
   ok(has(T, phone ? L.titlePhone : L.title), `${rec.name}@p${phase}: title presence`);
-  ok(has(T, L.subtitle), `${rec.name}@p${phase}: subtitle presence`);
+  ok(has(T, phone ? L.subtitlePhone : L.subtitle), `${rec.name}@p${phase}: subtitle presence`);
   ok(data.parts.includes('family'), `${rec.name}@p${phase}: family missing`);
-  ok(data.parts.includes('library') === (phase >= 2), `${rec.name}@p${phase}: library presence`);
+  ok(data.parts.includes('library'), `${rec.name}@p${phase}: library missing`);
   for (const s of L.openBits) ok(contains(T, s), `${rec.name}@p${phase}: open/shared folder line missing ${JSON.stringify(s)}`);
+  ok(contains(T, L.readOp), `${rec.name}@p${phase}: read line missing ${JSON.stringify(L.readOp)}`);
   ok(data.rootVisible.unset === (phase < 3), `${rec.name}@p${phase}: unset state wrong`);
   ok(data.rootVisible.set === (phase >= 3), `${rec.name}@p${phase}: set state wrong`);
   ok(contains(T, L.unsetText) === (phase < 3), `${rec.name}@p${phase}: unset text presence`);
-  ok(has(T, phone ? 'models.root = SGLang Omni/models' : 'models.root =') === (phase >= 3), `${rec.name}@p${phase}: set text presence`);
+  if (phase >= 3) ok(phone ? has(T, 'models.root = SGLang Omni/models') : contains(T, 'models.root = ~/Library/Application Support/SGLang Omni/models'), `${rec.name}@p${phase}: set text presence`);
   for (const s of L.checkBits) ok(contains(T, s) === (phase >= 1), `${rec.name}@p${phase}: check presence ${JSON.stringify(s)}`);
   ok(contains(T, L.skipText) === (phase >= 1), `${rec.name}@p${phase}: skip line presence`);
   ok(contains(T, L.gatherText) === (phase >= 2), `${rec.name}@p${phase}: Gather definition presence`);
@@ -213,9 +217,9 @@ function checkStep1(rec, data, phase, reducedMode = false) {
   ok(contains(T, L.writeRoot) === (phase >= 3), `${rec.name}@p${phase}: write root line presence`);
   ok(contains(T, L.appsUse) === (phase >= 4), `${rec.name}@p${phase}: using-setting line presence`);
   ok(contains(T, '2.47 GB') && contains(T, '4.94 GB'), `${rec.name}@p${phase}: 2.47/4.94 comparison missing`);
-  ok(contains(T, 'SGLang Omni/models') === (phase >= 2), `${rec.name}@p${phase}: model folder path presence`);
+  ok(contains(T, 'SGLang Omni/models'), `${rec.name}@p${phase}: model folder path presence`);
   if (phase === 4) ok(contains(T, L.hardText), `${rec.name}@p${phase}: hard-link explanation did not survive to final state`);
-  ok(data.lines === (!phone && phase >= 4 ? 2 : 0), `${rec.name}@p${phase}: arrows ${data.lines}`);
+  ok(data.lines === 0, `${rec.name}@p${phase}: arrows ${data.lines}`);
   ok(data.loops === !reducedMode, `${rec.name}@p${phase}: loops badge ${data.loops} != ${!reducedMode}`);
   checkGeometry(rec, data);
 }

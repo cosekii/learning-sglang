@@ -1,5 +1,18 @@
 # 第 32 章评分卡 · The model library other apps share（几个应用共用的模型库）
 
+## 2026-12-17 作者返工 · Voxt-243（两个角色、两个文件夹、一致 ID 与读写删操作）
+
+**范围：Steps 1／2／4／5／6（旧编号 1／3–5）的 actor、目录、资源和操作者身份；Step 3 保持不动；章仍 `ready:false`。Voxt-243 待协调固定复审。**
+
+- Step 1：舞台固定 `voxt` / `sister` 两个 actor；`ActNow/`（coordination records）与 `SGLang Omni/models/`（model bytes）分开；模型身份 `Qwen3-ASR-1.7B-8bit @ a8379a2`，画 `refs/main → a8379a2 → snapshots/a8379a2/ → blobs/`，标出 disk / RAM / clipboard 三条线；桌面和手机都写清 read/write 操作，保留 Voxt-244 的 Gather 前提和 Voxt-259 的手机预算。
+- Step 2：终相停在两张认领（`sister.json`、`voxt.json` origin reused）指向同一快照，移除认领归 Step 4 This App；补 `ActNow/models/claims/` 与 `refs/main`。
+- Step 4：补 `In Voxt` 两个操作、先请求 unload（idle now / busy after last use）、`voxt.json` / `sister.json` / `removed.json` 路径、All Apps 删快照并写墓碑、sister 下次刷新掉认领；Busy 分支独立成 BUSY panel，写清 per-repo shared/exclusive lock、`BusyError` 恢复 `voxt.json`、快照不变、不写 `removed.json`。
+- Step 5：软目标 60%（非硬上限）；`ActNow/runtime/voxt.json` / `sister.json` 的 reads/writes；`Reserve` 输入 2.47 GB 与 Ch. 11 的 2.47 GB job total（含 VAD）分开并给出 `2,467,856,503 B + 1,238,323 B = 2,469,094,826 B`；unused 1.2 画进 voxt 条内虚线段，标出最大先卸。
+- Step 6：正常和 500 ms 超时拆成 A / B 两次运行；写 runtime 文件路径、pasting 读写、写剪贴板 → ⌘V → 恢复旧内容；超时终态写 final clipboard / pasted text not determined；去掉指向 draft Ch.33 的旧章末问题。
+- 审计：`.bot/out/voxt243-audit.mjs` → `.bot/out/voxt243-audit/report.json`：**58 entries、338 states、6,830 checks、0 failures、48 reduced、24 deep、2 negative controls**（en/zh × 桌面/360/390/430、全部相位、previous-step、reduced-motion、deep drawer；最低可见字 10.029 CSS px，手机 controls 最大底边 840.22 ≤844）。旧 `.bot/out/voxt244-audit.mjs` 更新后 **16 entries、104 states、11,925 checks、0 failures**。
+- 硬门（临时 `ready:true` 取证后恢复 `false`）：build **139 页**；transcript 6 steps，双跑同 SHA-256 `c74ff5d9ed467beac697ab841bdfb3676b2a4f396b4af8a2e48462717f18977c`；readability 6 步 0；deep-check 32 ok；zh-check all clear；mobile 360／390／430 no layout breaks；voxt-coverage 通过；`git diff --check` 干净。
+- 边界：PNG 未人工目检（本模型无图像输入），R6／#4／#5 待视觉复审；未跑真实儿童冷读、真实 Voxt／麦克风／GPU／session；Step 3 旧文案未动。下一单元按 direction 为 **Voxt-194**。
+
 ## 2026-12-17 协调固定复审 `5e8768e569` · Voxt-259 Step 1 与新增 Step 3
 
 **Step 1 与 Step 1→2 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞，Voxt-259 关闭。新增 Step 3 的 Gather 五种输入及相邻接缝同为 12/12、24/24、0＋0 洞 scoped GO。** 固定 clean detached `5e8768e5694e1f855c38b65b96d5d3cd5305e25f`，不扩其他步、后续提交或全章，章保持 `ready:false`。
@@ -32,22 +45,22 @@
 | 步 | R1 小学生复述 | R1–R5（文本） | R6（DOM） | #4／#5 | 文本洞 | 日期 |
 |---|---|---|---|---|---|---|
 | 1 | 启动时先读共享设置；没设模型目录且格式受支持时，把同系列的模型用硬链接带进自己的文件夹，再写下这个模型文件夹。 | 待独立冷读 | 待复审 | unrun | 未判 | 2026-12-17 |
-| 2 | 认领条写着「我要用」；别人下过的同一个版本，第二个应用写张纸条就行，不用再下。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
+| 2 | 认领条写着「我要用」；别人下过的同一个版本，第二个应用写张纸条就行，不用再下。 | 待独立冷读 | 待复审 | unrun | 未判 | 2026-12-17 |
 | 3 | Gather 五种输入：来源有但 hub 没有会挡住写入；没有来源装过、没有认领、或文件在另一块盘，仍会写 `models.root`。 | 待独立冷读 | 待复审 | unrun | 未判 | 2026-12-17 |
-| 4 | 只删本应用：去掉认领，文件别人还要就留着；所有应用一起删：先去认领，别人还用也删文件，再写删除条让别人下次也知道。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
-| 5 | 一个应用最多用内存的 60%，还要减掉别人占的；不够先卸自己闲着的模型。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
-| 6 | 两个应用共用一个剪贴板，每个粘贴时打标记，另一个最多等 500 毫秒；等不到就照样粘，超时后两次可能重叠。 | 10/10 | 2/2 | unrun | 0 | 2026-12-07 |
+| 4 | 只删本应用：去掉认领，文件别人还要就留着；所有应用一起删：先去认领，别人还用也删文件，再写删除条让别人下次也知道。 | 待独立冷读 | 待复审 | unrun | 未判 | 2026-12-17 |
+| 5 | 一个应用最多用内存的 60%，还要减掉别人占的；不够先卸自己闲着的模型。 | 待独立冷读 | 待复审 | unrun | 未判 | 2026-12-17 |
+| 6 | 两个应用共用一个剪贴板，每个粘贴时打标记，另一个最多等 500 毫秒；等不到就照样粘，超时后两次可能重叠。 | 待独立冷读 | 待复审 | unrun | 未判 | 2026-12-17 |
 
 ## 原 12 项（0 / 1 / 2）
 
 | 步 | #1 | #2 | #3 | #4 | #5 | #6 | #7 | #8 | #9 | #10 | #11 | #12 | 已判十项 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | 待冷读 | 待冷读 | 待冷读 | unrun | unrun | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 未评 |
-| 2 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 20/20 |
+| 2 | 待冷读 | 待冷读 | 待冷读 | unrun | unrun | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 未评 |
 | 3 | 待冷读 | 待冷读 | 待冷读 | unrun | unrun | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 未评 |
-| 4 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 20/20 |
-| 5 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 20/20 |
-| 6 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 20/20 |
+| 4 | 待冷读 | 待冷读 | 待冷读 | unrun | unrun | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 未评 |
+| 5 | 待冷读 | 待冷读 | 待冷读 | unrun | unrun | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 未评 |
+| 6 | 待冷读 | 待冷读 | 待冷读 | unrun | unrun | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 待冷读 | 未评 |
 
 - **#1 = 2**：第 1 步先给代价：2.47 GB 一份；两份各 2.47 GB，共 4.94 GB。
 - **#2 = 2**：`family folder`、`manifest`（名片）、`claim`（认领条）、`tombstone`（墓碑）、`idle` 都在第一次出现的步里用大白话讲清；Step 1 舞台已简化为共享文件夹、`settings.json`、`models.root`、Gather 与 hard link，其余术语在 deep 的代码段或后续步定义。待独立冷读确认。
@@ -69,7 +82,7 @@
   - reduced-motion：英中桌面＋360／390／430 × Step 1／3 共 16 个 direct-URL 终相（phase 4／5），无 `loops` 徽标，逐相同样检查几何、预算与场景结局。
   - deep drawer：12 组 —— Step 1 direct（英中桌面＋360／390／430）与 Step 3 从 Step 2 按 ArrowRight 进入的 previous-step 入口（英中桌面＋390）；逐组断言 `aria-expanded=true`、面板打开、焦点进入、`:modal`、背景 focus 不逃出、Shift+Tab／Tab 双向往返包含、`.deep-body`／表格横溢 0、抽屉打开时舞台最少可见字 ≥10 CSS px 与 caption 不裁、Escape 关闭还焦、抽屉面板尺寸在视口内。Step 1 drawer 断言 `ReadOnly`、`hard link`、`Not drawn on this stage`；Step 3 drawer 断言 A–E 行、`Import`／`notBrought`／`ImportAbsent`／`len(want) > 0`、C 行 `NO write`，并拒绝全部旧措辞。
   - 负控 3 项：删去 `[data-root="set"]`、把 controls 推到 844 外、把标题移到 viewBox 上方（检出垂直出界），均被检出。最低可见字桌面 **10.218／10.716 CSS px**、手机 **11.000 CSS px**。
-- Step 2、4、5、6 本轮未改内容但随新增 Step 3 顺延编号；2026-12-07 的旧审计脚本不在本 checkout，旧阶段表与旧抽屉数字不再引用。
+- Step 2／4／5／6 已于 2026-12-17 按 Voxt-243 改写，最新相位、手机预算和抽屉证据见上节 `voxt243-audit`；2026-12-07 的旧审计脚本不在本 checkout，旧阶段表与旧抽屉数字不再引用。
 
 ## 硬门（临时 `ready: true` 树）
 

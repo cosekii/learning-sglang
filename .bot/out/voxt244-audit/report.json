@@ -1,6 +1,6 @@
 {
-  "base": "http://localhost:4377/learning-sglang",
-  "checks": 12366,
+  "base": "http://localhost:4378/learning-sglang",
+  "checks": 11925,
   "states": 104,
   "entries": 16,
   "failures": [],
@@ -29,7 +29,8 @@
     ".bot/out/voxt244-audit/zh-390-s1-p2.png",
     ".bot/out/voxt244-audit/zh-390-s1-p3.png",
     ".bot/out/voxt244-audit/zh-390-s1-p4.png",
-    ".bot/out/voxt244-audit/zh-390-s1-p0.png"
+    ".bot/out/voxt244-audit/zh-390-s1-p0.png",
+    ".bot/out/voxt244-audit/zh-390-s1-p3.png"
   ],
   "rows": [
     {
@@ -72,10 +73,10 @@
       "name": "en-390",
       "step": 1,
       "states": 5,
-      "minFont": 10.999996230309959,
-      "controlsBottom": 794.328125,
-      "captionTop": 596.15625,
-      "canvasHeight": 302.484375
+      "minFont": 11.000001297367126,
+      "controlsBottom": 803.734375,
+      "captionTop": 605.5625,
+      "canvasHeight": 311.890625
     },
     {
       "name": "en-390",
@@ -93,7 +94,7 @@
       "minFont": 10.999999885416667,
       "controlsBottom": 792.40625,
       "captionTop": 594.234375,
-      "canvasHeight": 324.5625
+      "canvasHeight": 329.265625
     },
     {
       "name": "zh-390",
@@ -108,10 +109,10 @@
       "name": "en-360",
       "step": 1,
       "states": 5,
-      "minFont": 11.000028887195121,
-      "controlsBottom": 802.125,
-      "captionTop": 603.953125,
-      "canvasHeight": 277.890625
+      "minFont": 10.760334645669293,
+      "controlsBottom": 810.734375,
+      "captionTop": 612.5625,
+      "canvasHeight": 286.5
     },
     {
       "name": "en-360",
@@ -126,10 +127,10 @@
       "name": "zh-360",
       "step": 1,
       "states": 5,
-      "minFont": 11.000051145833332,
+      "minFont": 10.760416666666666,
       "controlsBottom": 792.40625,
       "captionTop": 594.234375,
-      "canvasHeight": 300.265625
+      "canvasHeight": 304.578125
     },
     {
       "name": "zh-360",
@@ -144,10 +145,10 @@
       "name": "en-430",
       "step": 1,
       "states": 5,
-      "minFont": 10.999999105691057,
-      "controlsBottom": 827.125,
-      "captionTop": 628.953125,
-      "canvasHeight": 335.28125
+      "minFont": 10.999995297121064,
+      "controlsBottom": 837.609375,
+      "captionTop": 639.4375,
+      "canvasHeight": 345.765625
     },
     {
       "name": "en-430",
@@ -165,7 +166,7 @@
       "minFont": 10.99999390625,
       "controlsBottom": 792.40625,
       "captionTop": 594.234375,
-      "canvasHeight": 352
+      "canvasHeight": 357.234375
     },
     {
       "name": "zh-430",
@@ -1369,7 +1370,7 @@
         "w": 390,
         "h": 844
       },
-      "stageMinFont": 10.999996230309959
+      "stageMinFont": 11.000001297367126
     },
     {
       "name": "deep-s1-zh-390",
@@ -1423,7 +1424,7 @@
         "w": 360,
         "h": 844
       },
-      "stageMinFont": 11.000028887195121
+      "stageMinFont": 10.760334645669293
     },
     {
       "name": "deep-s1-zh-360",
@@ -1450,7 +1451,7 @@
         "w": 360,
         "h": 844
       },
-      "stageMinFont": 11.000051145833332
+      "stageMinFont": 10.760416666666666
     },
     {
       "name": "deep-s1-en-430",
@@ -1477,7 +1478,7 @@
         "w": 430,
         "h": 844
       },
-      "stageMinFont": 10.999999105691057
+      "stageMinFont": 10.999995297121064
     },
     {
       "name": "deep-s1-zh-430",
@@ -1647,9 +1648,9 @@
     {
       "name": "reduced-en-390-s1",
       "phase": 4,
-      "minFont": 12.93603912601626,
-      "controlsBottom": 794.328125,
-      "captionTop": 596.15625
+      "minFont": 11.759965551181102,
+      "controlsBottom": 803.734375,
+      "captionTop": 605.5625
     },
     {
       "name": "reduced-en-390-s3",
@@ -1661,7 +1662,7 @@
     {
       "name": "reduced-zh-390-s1",
       "phase": 4,
-      "minFont": 12.936458333333333,
+      "minFont": 11.760416666666666,
       "controlsBottom": 792.40625,
       "captionTop": 594.234375
     },
@@ -1675,9 +1676,9 @@
     {
       "name": "reduced-en-360-s1",
       "phase": 4,
-      "minFont": 11.836318597560975,
-      "controlsBottom": 802.125,
-      "captionTop": 603.953125
+      "minFont": 10.760334645669293,
+      "controlsBottom": 810.734375,
+      "captionTop": 612.5625
     },
     {
       "name": "reduced-en-360-s3",
@@ -1689,7 +1690,7 @@
     {
       "name": "reduced-zh-360-s1",
       "phase": 4,
-      "minFont": 11.836458333333333,
+      "minFont": 10.760416666666666,
       "controlsBottom": 792.40625,
       "captionTop": 594.234375
     },
@@ -1703,9 +1704,9 @@
     {
       "name": "reduced-en-430-s1",
       "phase": 4,
-      "minFont": 14.402566056910569,
-      "controlsBottom": 827.125,
-      "captionTop": 628.953125
+      "minFont": 13.093626968503937,
+      "controlsBottom": 837.609375,
+      "captionTop": 639.4375
     },
     {
       "name": "reduced-en-430-s3",
@@ -1717,7 +1718,7 @@
     {
       "name": "reduced-zh-430-s1",
       "phase": 4,
-      "minFont": 14.403125,
+      "minFont": 13.09375,
       "controlsBottom": 792.40625,
       "captionTop": 594.234375
     },
