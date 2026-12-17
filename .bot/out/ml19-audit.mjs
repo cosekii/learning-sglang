@@ -72,6 +72,10 @@ const inspect = `(() => {
     counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
     deepExpanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
     visibleTexts: texts.map((el) => el.textContent.trim().replace(/\\s+/g, ' ')),
+    serialAdvantages: texts.map((el) => el.textContent.trim()).flatMap((text) => {
+      const match = text.match(/^A([0-3])\\s*[:=]/);
+      return match ? [Number(match[1])] : [];
+    }),
     mechanism: { texts: texts.map((el) => el.textContent.trim()), shapes: shapes.map((el) => el.outerHTML) },
     minFont: sizes.length ? Math.min(...sizes.map((item) => item.size)) : 0,
     minFontText: sizes.sort((a, b) => a.size - b.size)[0]?.text || '',
@@ -81,7 +85,7 @@ const inspect = `(() => {
 })()`;
 
 async function openStep(page, step, lang, entry) {
-  const url = `${base}/ml-sys/ch/19-chunk-scan-gae/?step=${entry === 'direct' ? step : step - 1}`;
+  const url = `${base}/ml-sys/ch/19-chunk-scan-gae/?step=${entry === 'previous' ? step - 1 : step}`;
   await page.goto(url);
   await page.evaluate(`localStorage.setItem('lang', '${lang}'); localStorage.setItem('deep', '0')`);
   await page.goto(url);
@@ -109,6 +113,19 @@ async function capture(page, combo, phase) {
   check(state.deepExpanded === 'false', `${name}: deep drawer covered the stage`);
   check(state.minFont >= 10, `${name}: minimum font ${state.minFont} on ${state.minFontText}`);
   check(!state.overlaps.length && !state.overflow.length && !state.costOverflow.length && !state.pageOverflow, `${name}: geometry failed ${JSON.stringify({ overlaps: state.overlaps, overflow: state.overflow, costOverflow: state.costOverflow, pageOverflow: state.pageOverflow })}`);
+  if (step === 2) {
+    const expected = [0, 1, 2, 3].filter((index) => phase >= 4 - index);
+    check(JSON.stringify(state.serialAdvantages) === JSON.stringify(expected), `${name}: serial order ${JSON.stringify(state.serialAdvantages)}, expected ${JSON.stringify(expected)} from A3 → A2 → A1 → A0`);
+    if (phase === finals[step - 1]) {
+      const text = state.visibleTexts.join(' ').replace(/\s+/g, ' ');
+      check(!text.includes('no later token can start earlier'), `${name}: stale direction wording`);
+      if (combo.lang === 'en') {
+        check(text.includes('the right-hand advantage finishes first; an earlier position cannot finalize until the advantage on its right exists'), `${name}: incomplete right-to-left wording ${text}`);
+      } else {
+        check(text.replace(/\s/g, '').includes('先算完右边的优势分，才能算左边'), `${name}: incomplete right-to-left wording ${text}`);
+      }
+    }
+  }
   if (phase === finals[step - 1]) {
     if (step === 5) check(state.visibleTexts.some((text) => text.includes('8 / 8')), `${name}: serial match is missing`);
     if (step === 6) {
@@ -189,13 +206,14 @@ try {
   browser = await launch({ width: 1440, height: 900 });
   if (checkStage) for (const step of steps) for (const combo of [
     { lang: 'en', width: 1440 },
+    { lang: 'en', width: 390 },
     { lang: 'zh', width: 1440 },
     { lang: 'zh', width: 390 },
   ]) {
     for (const entry of step === 1 ? ['direct'] : ['direct', 'previous']) {
       const current = { ...combo, step, entry };
       console.error(`stage s${step} ${combo.lang} ${combo.width} ${entry}`);
-      const page = await browser.tab({ width: combo.width, height: combo.width === 390 ? 1000 : 900, mobile: combo.width === 390 });
+      const page = await browser.tab({ width: combo.width, height: combo.width === 390 ? 844 : 900, mobile: combo.width === 390 });
       await openStep(page, step, combo.lang, entry);
       let previous = null;
       for (let phase = 0; phase <= finals[step - 1]; phase++) {
@@ -205,6 +223,14 @@ try {
       }
       await page.close();
     }
+  }
+  if (checkStage) for (const step of steps) for (const lang of ['en', 'zh']) {
+    const combo = { step, lang, width: 390, entry: 'reduced' };
+    console.error(`reduced s${step} ${lang} 390`);
+    const page = await browser.tab({ width: 390, height: 844, mobile: true, reducedMotion: true });
+    await openStep(page, step, lang, 'reduced');
+    await capture(page, combo, finals[step - 1]);
+    await page.close();
   }
   if (checkDeep) for (const step of steps) for (const lang of ['en', 'zh']) for (const width of deepWidths) {
     console.error(`deep s${step} ${lang} ${width}`);

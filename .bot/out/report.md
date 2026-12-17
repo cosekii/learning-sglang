@@ -1,3 +1,22 @@
+## lane k2 · 2026-12-17 · ML-226：Ch.19 Step 2 的右到左递推文案与相位断言
+
+- **起点与范围**：HEAD＝`2c97ea7cbc`，工作树干净。按上一轮报告取下一合格 P1 **ML-226**。只改 Ch.19 Step 2、Step 1→2→3 接缝、对应双语 deep、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **文案与机制同序**：动画继续按 A3→A2→A1→A0 给出结果。英文桌面和手机都完整写出 `the right-hand advantage finishes first; an earlier position cannot finalize until the advantage on its right exists`，中文写「先算完右边的优势分，才能算左边」。手机把英文从句拆成两行，保留完整含义；双语 deep 同步。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 **NO-GO**，指出英文手机缩写漏掉必要从句、审计未覆盖该入口。补齐后，同一 reviewer 终审 **scoped GO**：Step 2 与相邻接缝易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：基线 `.bot/out/ml226-before/report.json` 有 **12** 个末相文案缺口。最终 `.bot/out/ml226-after/report.json` 为 **10 entries／50 states、`failures=[]`**，覆盖英中桌面与 390 px、direct／previous／reduced；最低可见字 **11.294 CSS px**，重叠和出界均为 0。逐相断言可见优势分集合，reviewer 的内存反转负控在 phases 1–3 检出顺序错误。`.bot/out/ml226-deep/report.json` 为 **8 deep states、`failures=[]`**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `a15a1505dab7b0e2c42a822d974f890c2ffbdde702645a84de5175bea1d1823f`、6 steps、0 flags；Step 2 readability **0 mechanical problems**；deep-check **ok（6 steps）**；`WAIT=6500` zh-check **all clear**；本章英文 mobile 和 Step 2 中文字号门均 **no layout breaks**；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml226-after/s2-en-390-direct-p5.png` 与 `.bot/out/ml226-after/s2-zh-390-direct-p5.png`。当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、GAE 正确性测试、benchmark、真实训练／GPU、辅助技术和全站回归未运行。检查使用本树 **4528** dev server，轮末关闭。ML-226 保持开放，下一单元先重读 direction／review；新增／关闭协调 finding **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 显示洞 |
+|---|---|---:|---:|---:|---:|
+| 2 | 这四个优势分要从最右边开始，按 A3、A2、A1、A0 往左算，因为左边一格必须等右边一格先算出来。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.19 Step 2 的 ML-226 作者返工，让右到左递推文案与 A3→A2→A1→A0 动画同序。
+general reviewer 跟进终审 scoped GO，Step 2 与相邻接缝为 12/12、24/24、0＋0 洞；finding 保持开放。
+最终 10 entries／50 states＋8 deep 全过，build 139 页、transcript 双跑同 SHA、readability／deep-check／zh-check／mobile 全过。
+截图 `.bot/out/ml226-after/s2-en-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实 GAE／GPU 未跑。
+本地页 `http://localhost:4528/learning-sglang/ml-sys/ch/19-chunk-scan-gae/?step=2`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-16 · ML-225：Ch.37 Step 6 的 r=0.7788 下界与最终 loss
 
 - **起点与范围**：HEAD＝`1a1e2a8504`，工作树干净。按上一轮指定取下一合格 P1 **ML-225**。只改 Ch.37 Step 6 的双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 ML-224 已接受的组件、原 x、通用 α 插值或手机布局，不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」。

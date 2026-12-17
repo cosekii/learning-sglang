@@ -45,7 +45,7 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:240-254`,
 - The four constructed inputs are $\delta_0=1$, $\delta_1=2$, $\delta_2=3$ and $\delta_3=4$. A $\delta$ is the one-step difference used by GAE, not the final advantage.
 - The decay is $w=\gamma\lambda=0.5$. The recurrence at the top is $A_t=\delta_t+0.5A_{t+1}$, with $A_4=0$ after the last token.
 - The blue result card moves from $t_3$ to $t_0$. Each new card keeps its own input and shows the advantage carried from the card on its right.
-- The final count is four tokens and four dependent calculations. The cards cannot all obtain their final values at once in this serial version.
+- The final count is four tokens and four dependent calculations. The summary states the order: the right-hand advantage finishes first; an earlier position cannot finalize until the advantage on its right exists.
 
 ### Formula and symbols
 

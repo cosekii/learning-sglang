@@ -166,9 +166,11 @@
           {/if}
         {/each}
         <g opacity={phase >= 5 ? 1 : 0} class="reveal" data-dependent-steps="4">
-          <rect x={phone ? 25 : 110} y={phone ? 540 : 330} width={phone ? 250 : 500} height="74" rx="12" fill="var(--panel)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 570 : 359} text-anchor="middle" class="result">4 {t('tokens → 4 dependent steps', '个 token → 4 次串行计算')}</text>
-          <text x={W / 2} y={phone ? 598 : 384} text-anchor="middle" class="small">{t('no later token can start earlier', '后一个结果不能提前算')}</text>
+          <rect x={phone ? 25 : 110} y={phone ? 530 : 330} width={phone ? 250 : 500} height={phone ? 96 : 74} rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x={W / 2} y={phone ? ($lang === 'zh' ? 548 : 550) : 351} text-anchor="middle" class="result">4 {t('tokens → 4 dependent steps', '个 token → 4 次串行计算')}</text>
+          <text x={W / 2} y={phone ? ($lang === 'zh' ? 574 : 572) : 376} text-anchor="middle" class="small">{t('the right-hand advantage finishes first;', '先算完右边的优势分，')}</text>
+          <text x={W / 2} y={phone ? ($lang === 'zh' ? 600 : 594) : 399} text-anchor="middle" class="small">{t(phone ? 'an earlier position cannot finalize' : 'an earlier position cannot finalize until the advantage on its right exists', '才能算左边')}</text>
+          {#if phone && $lang !== 'zh'}<text x={W / 2} y="616" text-anchor="middle" class="small">until the advantage on its right exists</text>{/if}
         </g>
         <text x={W / 2} y={phone ? 650 : 440} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: can a matrix remove these waits?', '下一步：矩阵能去掉这些等待吗？')}</text>
       {:else if step === 2}
