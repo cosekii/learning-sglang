@@ -4,22 +4,22 @@
 
 ### On the stage
 
-- `INPUTS · YOUR ORDER` lists the USB microphone, AirPods, then the default input. That order is `audio.devices`, the preferred list (`Voxt/docs/settings.md:140`).
-- The helper tries each in turn; the first one that starts becomes `CHOSEN INPUT`. Here it is the USB microphone, and `fellBack` is no.
-- The timeline starts at the request (`t = 0`). `capture.started` and the first audio arrive at 200–400 ms; that is when words are heard.
-- Past 400 ms the overlay says "Starting the microphone…". A footnote shows the worst start seen on record, 5.9 s, while three models loaded.
+- `TRY IN THIS ORDER` lists `1 USB microphone`, `2 AirPods`, then `3 default input (last)`. The first two are `audio.devices`, the preferred list (`Voxt/docs/settings.md:140`); the default input is tried after them.
+- The helper tries each in turn; the first one that starts becomes `CHOSEN INPUT`. Here the USB microphone starts first, so its card appears with `fellBack: no · your first choice` and says `starting…`.
+- The timeline starts at the request (`t = 0`). At 200–400 ms the first audio arrives: the card changes to `started: first audio`, and the timeline shows `first audio` and `200–400 ms · words heard`.
+- The footnote notes a slow start: past 400 ms the overlay says "Starting the microphone…"; the worst seen was 5900 ms while three models loaded.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
 | 200–400 ms | request to first audio in the normal case (`startMs`) |
-| 400 ms | when the overlay's "Starting the microphone…" appears (`session.WaitMic`) |
-| 5.9 s | the worst start seen: the first session after the app started, three models loading, the swap 90% full |
+| 400 ms | when the overlay's "Starting the microphone…" appears on a slow start (`session.WaitMic`) |
+| 5.9 s (5900 ms) | the worst start seen: the first session after the app started, three models loading, the swap 90% full |
 
 ### In code
 
-`capture.start` takes `devices`, Core Audio UIDs in the user's order, and tries them in turn before the default input (`Voxt/docs/helper-protocol.md` §capture.start). When it falls back, `capture.started` says so with `fellBack` and `fallbackReason` (`helper-protocol.md` §4). No input starting is `device_unavailable`; the microphone not allowed is `permission_denied`, and if macOS has not asked yet the job waits for the answer (`helper-protocol.md` §capture.start, §2). `capture.started` is sent with the first audio, 200–400 ms after the request, and the app logs `firstFrameMs`, warns past 1 s and shows the overlay notice past 0.4 s (`helper-protocol.md` §capture.start). The preferred list is `audio.devices` defaulting to `[]`, the system input (`settings.md:140`).
+`capture.start` takes `devices`, Core Audio UIDs in the user's order, and tries them in turn before the default input (`Voxt/docs/helper-protocol.md` §capture.start). When it falls back, `capture.started` says so with `fellBack` and `fallbackReason` (`helper-protocol.md` §4). No input starting is `device_unavailable`; the microphone not allowed is `permission_denied`, and if macOS has not asked yet the job waits for the answer (`helper-protocol.md` §capture.start, §2). `capture.started` is sent with the first audio, 200–400 ms after the request, so before it the user's words are not heard. The app logs `firstFrameMs`, warns past 1 s and shows the overlay notice past 0.4 s (`helper-protocol.md` §capture.start). Once it took 5.9 s: the first session after the app started, while three models loaded (`helper-protocol.md` §capture.start). The preferred list is `audio.devices` defaulting to `[]`, the system input (`settings.md:140`).
 
 ### Next
 
@@ -55,27 +55,28 @@ A Bluetooth headset can go to sleep between recordings. How does Voxt keep it aw
 
 ## Step 3 · Keeping a Bluetooth input awake
 
-> **In one line:** With a hold, one IOProc keeps a fast Bluetooth input running with every stream switched off, so the next recording does not begin with the headset's silence.
+> **In one line:** With a hold, a stop keeps a Bluetooth input that runs at 44.1 kHz or more on with its sound off, so the next recording within that hold starts with voice and speech, not 500 ms of zeros.
 
 ### On the stage
 
-- Without a hold, the AirPods Pro example shows the first 100 ms of voice, then 500 ms of zeros.
-- With a hold, the same input stays running, every stream is off, no audio is read, and the microphone is not in use.
-- The hold rule: the input runs at 44.1 kHz or more; a dictation asks for 20 s; the demo draws 15 s.
-- The hold ends on expiry, an input failure, sleep or helper exit.
+- `WITHOUT HOLD · AIRPODS PRO`: a recording 5 or 15 s later shows `100 ms voice → 500 ms zeros → speech`; the zeros are the headset's silence.
+- `WITH HOLD · BLUETOOTH ≥ 44.1 kHz`: `hold = input stays on, sound off`. The hold bar shows the input kept on: `device running · no audio read · mic not in use`.
+- A dictation asks 20 s; the demo draws 15 s.
+- A recording within the hold shows `voice from start → speech, no zeros`.
+- The hold rule is `input rate ≥ 44.1 kHz (44,100 samples/s)`, Bluetooth inputs only. The hold ends when time runs out, on an input error, sleep or helper exit.
 
 ### The numbers on the stage
 
 | Value | Meaning |
 |---|---|
-| 44.1 kHz | the smallest sample rate the hold covers |
+| 44.1 kHz | the smallest input sample rate the hold covers: 44,100 samples a second |
 | 100 ms | voice at the start of the bad AirPods recording, before the zeros |
 | 500 ms | the zeros that follow without a hold |
-| 20 s | the hold a dictation asks for; the demo is 15 s |
+| 20 s | the hold a dictation asks for; the demo draws 15 s |
 
 ### In code
 
-With a positive `holdSeconds`, a stop also holds a Bluetooth input that runs at 44.1 kHz or more (`helper-protocol.md` §capture.start). `InputHold` keeps one IOProc on the input with every stream switched off through `kAudioDevicePropertyIOProcStreamUsage`, started before the engine stops. The device keeps running while no audio is read and the microphone is not in use. On AirPods Pro, a recording 5 s or 15 s after another began with the first 100 ms, then about half a second of zeros (#4909). An IOProc whose streams cannot all be switched off is not started, because it would keep the microphone on. Go sends 20 for a dictation and omits the field for a meeting; the hold also ends on expiry, an input failure, sleep or helper exit (`helper-protocol.md` §capture.start). The 15 s drawn here is a constructed demo, not a default.
+With a positive `holdSeconds`, a stop also holds a Bluetooth input that runs at 44.1 kHz or more (`helper-protocol.md` §capture.start). `InputHold` keeps one IOProc on the input with every stream switched off through `kAudioDevicePropertyIOProcStreamUsage`, started before the engine stops. The device keeps running while no audio is read and the microphone is not in use. It is there so that a recording within that time does not begin with the headset's silence: on AirPods Pro, a recording 5 s or 15 s after another began with the first 100 ms, then about half a second of zeros (#4909). An IOProc whose streams cannot all be switched off is not started, because it would keep the microphone on, and the stop is as without `holdSeconds`. A new recording on the held input claims the hold if the input still qualifies and reads the input directly, so no engine has to start. Go sends 20 for a dictation and omits the field for a meeting; the hold also ends on expiry, an input failure, sleep or helper exit (`helper-protocol.md` §capture.start). The 15 s drawn here is a constructed demo, not a default.
 
 ### Next
 

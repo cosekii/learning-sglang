@@ -1,19 +1,19 @@
 {
-  "base": "http://127.0.0.1:4377/learning-sglang",
-  "checks": 20236,
-  "states": 180,
+  "base": "http://localhost:4377/learning-sglang",
+  "checks": 27852,
+  "states": 288,
   "minFont": {
     "size": 10.194,
-    "text": "stop closes the input, not the engine",
-    "step": 2,
+    "text": "your order first, then the default",
+    "step": 1,
     "lang": "en",
     "view": "phone",
     "width": 360,
     "phase": 0
   },
-  "maxPhoneControlsBottom": 817.19,
-  "entryCount": 30,
-  "shotCount": 24,
+  "maxPhoneControlsBottom": 835.78,
+  "entryCount": 56,
+  "shotCount": 48,
   "negativeAllCaught": true,
   "negativeControls": [
     {
@@ -107,6 +107,43 @@
         "box text overflow: {\"rect\":\"a-0\",\"t\":\"overflowing label\",\"textBox\":[50,170,200,12],\"rectBox\":[50,166,146,42]}",
         "box a-0 labels [\"overflowing label\",\"0 · USB\",\"recording\"] != [\"0 · USB\",\"recording\"]"
       ]
+    },
+    {
+      "label": "step1 phase1 early started text before first audio",
+      "caught": true,
+      "issues": [
+        "text overlap: [\"starting…\",\"started: first audio\",48.9,2.9]",
+        "card text overflow: {\"rect\":\"chosen\",\"t\":\"started: first audio\",\"textBox\":[382,174,100,12],\"rectBox\":[366,78,320,104]}",
+        "step1 started line at phase 1"
+      ]
+    },
+    {
+      "label": "step1 phase1 chosen metadata dropped",
+      "caught": true,
+      "issues": [
+        "data-chosen  != \"usb\""
+      ]
+    },
+    {
+      "label": "step3 phase2 hold metadata off",
+      "caught": true,
+      "issues": [
+        "data-hold off != on"
+      ]
+    },
+    {
+      "label": "step3 phase2 hold status text removed",
+      "caught": true,
+      "issues": [
+        "step3 hold status line at phase 2"
+      ]
+    },
+    {
+      "label": "step3 phase2 zeros mark off",
+      "caught": true,
+      "issues": [
+        "zeros mark at phase 2: no"
+      ]
     }
   ],
   "failureCount": 0,
@@ -118,9 +155,29 @@
       "width": 1440,
       "height": 900,
       "mobile": false,
+      "step": 1,
+      "entry": "direct",
+      "phases": 3
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
       "step": 2,
       "entry": "direct",
       "phases": 4
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "direct",
+      "phases": 5
     },
     {
       "view": "desktop",
@@ -138,9 +195,29 @@
       "width": 1440,
       "height": 900,
       "mobile": false,
+      "step": 1,
+      "entry": "direct",
+      "phases": 3
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
       "step": 2,
       "entry": "direct",
       "phases": 4
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "direct",
+      "phases": 5
     },
     {
       "view": "desktop",
@@ -158,9 +235,29 @@
       "width": 390,
       "height": 844,
       "mobile": true,
+      "step": 1,
+      "entry": "direct",
+      "phases": 3
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
       "step": 2,
       "entry": "direct",
       "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "phases": 5
     },
     {
       "view": "phone",
@@ -178,9 +275,29 @@
       "width": 360,
       "height": 844,
       "mobile": true,
+      "step": 1,
+      "entry": "direct",
+      "phases": 3
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
       "step": 2,
       "entry": "direct",
       "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "phases": 5
     },
     {
       "view": "phone",
@@ -198,9 +315,29 @@
       "width": 390,
       "height": 844,
       "mobile": true,
+      "step": 1,
+      "entry": "direct",
+      "phases": 3
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
       "step": 2,
       "entry": "direct",
       "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "phases": 5
     },
     {
       "view": "phone",
@@ -218,9 +355,29 @@
       "width": 430,
       "height": 844,
       "mobile": true,
+      "step": 1,
+      "entry": "direct",
+      "phases": 3
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
       "step": 2,
       "entry": "direct",
       "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "phases": 5
     },
     {
       "view": "phone",
@@ -238,9 +395,29 @@
       "width": 360,
       "height": 844,
       "mobile": true,
+      "step": 1,
+      "entry": "direct",
+      "phases": 3
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
       "step": 2,
       "entry": "direct",
       "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "phases": 5
     },
     {
       "view": "phone",
@@ -258,9 +435,29 @@
       "width": 430,
       "height": 844,
       "mobile": true,
+      "step": 1,
+      "entry": "direct",
+      "phases": 3
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
       "step": 2,
       "entry": "direct",
       "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "phases": 5
     },
     {
       "view": "phone",
@@ -288,6 +485,16 @@
       "width": 1440,
       "height": 900,
       "mobile": false,
+      "step": 3,
+      "entry": "previous",
+      "phases": 5
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
       "step": 4,
       "entry": "previous",
       "phases": 8
@@ -301,6 +508,16 @@
       "step": 2,
       "entry": "previous",
       "phases": 4
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "previous",
+      "phases": 5
     },
     {
       "view": "desktop",
@@ -328,6 +545,16 @@
       "width": 390,
       "height": 844,
       "mobile": true,
+      "step": 3,
+      "entry": "previous",
+      "phases": 5
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
       "step": 4,
       "entry": "previous",
       "phases": 8
@@ -341,6 +568,16 @@
       "step": 2,
       "entry": "previous",
       "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "previous",
+      "phases": 5
     },
     {
       "view": "phone",
@@ -358,9 +595,29 @@
       "width": 1440,
       "height": 900,
       "mobile": false,
+      "step": 1,
+      "entry": "reduced",
+      "phases": 3
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
       "step": 2,
       "entry": "reduced",
       "phases": 4
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "reduced",
+      "phases": 5
     },
     {
       "view": "desktop",
@@ -378,9 +635,29 @@
       "width": 1440,
       "height": 900,
       "mobile": false,
+      "step": 1,
+      "entry": "reduced",
+      "phases": 3
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
       "step": 2,
       "entry": "reduced",
       "phases": 4
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "reduced",
+      "phases": 5
     },
     {
       "view": "desktop",
@@ -398,9 +675,29 @@
       "width": 390,
       "height": 844,
       "mobile": true,
+      "step": 1,
+      "entry": "reduced",
+      "phases": 3
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
       "step": 2,
       "entry": "reduced",
       "phases": 4
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "reduced",
+      "phases": 5
     },
     {
       "view": "phone",
@@ -420,14 +717,21 @@
       "width": 1440,
       "height": 900,
       "mobile": false,
-      "step": 2,
+      "step": 1,
       "entry": "direct",
       "phases": [
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -442,8 +746,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -458,8 +769,95 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -474,8 +872,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -501,8 +1032,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -519,8 +1057,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -538,8 +1083,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -558,8 +1110,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -579,8 +1138,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -601,8 +1167,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -624,8 +1197,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -648,8 +1228,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -678,14 +1265,21 @@
       "width": 1440,
       "height": 900,
       "mobile": false,
-      "step": 2,
+      "step": 1,
       "entry": "direct",
       "phases": [
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -700,8 +1294,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -716,8 +1317,95 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -732,8 +1420,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -759,8 +1580,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -777,8 +1605,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -796,8 +1631,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -816,8 +1658,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -837,8 +1686,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -859,8 +1715,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -882,8 +1745,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -906,8 +1776,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -936,14 +1813,21 @@
       "width": 390,
       "height": 844,
       "mobile": true,
-      "step": 2,
+      "step": 1,
       "entry": "direct",
       "phases": [
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -958,8 +1842,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -974,8 +1865,95 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -990,8 +1968,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1017,8 +2128,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -1035,8 +2153,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -1054,8 +2179,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -1074,8 +2206,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -1095,8 +2234,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -1117,8 +2263,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -1140,8 +2293,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -1164,8 +2324,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -1194,14 +2361,21 @@
       "width": 360,
       "height": 844,
       "mobile": true,
-      "step": 2,
+      "step": 1,
       "entry": "direct",
       "phases": [
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1216,8 +2390,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1232,8 +2413,95 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1248,8 +2516,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1275,8 +2676,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -1293,8 +2701,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -1312,8 +2727,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -1332,8 +2754,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -1353,8 +2782,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -1375,8 +2811,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -1398,8 +2841,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -1422,8 +2872,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -1452,14 +2909,21 @@
       "width": 390,
       "height": 844,
       "mobile": true,
-      "step": 2,
+      "step": 1,
       "entry": "direct",
       "phases": [
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1474,8 +2938,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1490,8 +2961,95 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1506,8 +3064,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1533,8 +3224,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -1551,8 +3249,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -1570,8 +3275,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -1590,8 +3302,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -1611,8 +3330,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -1633,8 +3359,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -1656,8 +3389,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -1680,8 +3420,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -1710,14 +3457,21 @@
       "width": 430,
       "height": 844,
       "mobile": true,
-      "step": 2,
+      "step": 1,
       "entry": "direct",
       "phases": [
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1732,8 +3486,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1748,8 +3509,95 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1764,8 +3612,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1791,8 +3772,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -1809,8 +3797,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -1828,8 +3823,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -1848,8 +3850,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -1869,8 +3878,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -1891,8 +3907,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -1914,8 +3937,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -1938,8 +3968,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -1968,14 +4005,21 @@
       "width": 360,
       "height": 844,
       "mobile": true,
-      "step": 2,
+      "step": 1,
       "entry": "direct",
       "phases": [
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -1990,8 +4034,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2006,8 +4057,95 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2022,8 +4160,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2049,8 +4320,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -2067,8 +4345,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -2086,8 +4371,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -2106,8 +4398,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -2127,8 +4426,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -2149,8 +4455,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -2172,8 +4485,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -2196,8 +4516,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -2226,14 +4553,21 @@
       "width": 430,
       "height": 844,
       "mobile": true,
-      "step": 2,
+      "step": 1,
       "entry": "direct",
       "phases": [
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2248,8 +4582,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2264,8 +4605,95 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2280,8 +4708,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 430,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "direct",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2307,8 +4868,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -2325,8 +4893,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -2344,8 +4919,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -2364,8 +4946,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -2385,8 +4974,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -2407,8 +5003,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -2430,8 +5033,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -2454,8 +5064,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -2490,8 +5107,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2506,8 +5130,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2522,8 +5153,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2538,8 +5176,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "previous",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2565,8 +5336,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -2583,8 +5361,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -2602,8 +5387,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -2622,8 +5414,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -2643,8 +5442,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -2665,8 +5471,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -2688,8 +5501,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -2712,8 +5532,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -2748,8 +5575,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2764,8 +5598,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2780,8 +5621,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2796,8 +5644,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "previous",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -2823,8 +5804,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -2841,8 +5829,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -2860,8 +5855,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -2880,8 +5882,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -2901,8 +5910,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -2923,8 +5939,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -2946,8 +5969,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -2970,8 +6000,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -3006,8 +6043,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3022,8 +6066,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3038,8 +6089,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3054,8 +6112,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "previous",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3081,8 +6272,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -3099,8 +6297,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -3118,8 +6323,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -3138,8 +6350,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -3159,8 +6378,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -3181,8 +6407,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -3204,8 +6437,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -3228,8 +6468,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -3264,8 +6511,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3280,8 +6534,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3296,8 +6557,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3312,8 +6580,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "en",
+      "width": 360,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "previous",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3339,8 +6740,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -3357,8 +6765,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -3376,8 +6791,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -3396,8 +6818,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -3417,8 +6846,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -3439,8 +6875,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -3462,8 +6905,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -3486,8 +6936,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -3516,14 +6973,21 @@
       "width": 1440,
       "height": 900,
       "mobile": false,
-      "step": 2,
+      "step": 1,
       "entry": "reduced",
       "phases": [
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3538,8 +7002,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3554,8 +7025,95 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "reduced",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3570,8 +7128,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "en",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "reduced",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3597,8 +7288,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -3615,8 +7313,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -3634,8 +7339,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -3654,8 +7366,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -3675,8 +7394,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -3697,8 +7423,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -3720,8 +7453,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -3744,8 +7484,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -3774,14 +7521,21 @@
       "width": 1440,
       "height": 900,
       "mobile": false,
-      "step": 2,
+      "step": 1,
       "entry": "reduced",
       "phases": [
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3796,8 +7550,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3812,8 +7573,95 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 2,
+      "entry": "reduced",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3828,8 +7676,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "width": 1440,
+      "height": 900,
+      "mobile": false,
+      "step": 3,
+      "entry": "reduced",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -3855,8 +7836,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -3873,8 +7861,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -3892,8 +7887,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -3912,8 +7914,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -3933,8 +7942,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -3955,8 +7971,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -3978,8 +8001,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -4002,8 +8032,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -4032,14 +8069,21 @@
       "width": 390,
       "height": 844,
       "mobile": true,
-      "step": 2,
+      "step": 1,
       "entry": "reduced",
       "phases": [
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -4054,8 +8098,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -4070,8 +8121,95 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 2,
+      "entry": "reduced",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -4086,8 +8224,141 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        }
+      ]
+    },
+    {
+      "view": "phone",
+      "lang": "zh",
+      "width": 390,
+      "height": 844,
+      "mobile": true,
+      "step": 3,
+      "entry": "reduced",
+      "phases": [
+        {
+          "phase": 0,
+          "values": {
+            "chosen": "",
+            "firstAudio": "wait",
+            "engine": "new",
+            "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "no",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 1,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "off",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 2,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": null,
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 3,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "on",
+            "holdEnded": "no",
+            "zeros": "yes",
+            "holdBar": "on",
+            "nextRec": "yes",
+            "silent": "0",
+            "lostStage": "-1",
+            "aInput": null,
+            "aOutcome": null,
+            "bDevice": null,
+            "bTry": null,
+            "bResult": null,
+            "boxes": []
+          },
+          "issues": []
+        },
+        {
+          "phase": 4,
+          "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
+            "engine": "ready",
+            "micLight": "off",
+            "hold": "off",
+            "holdEnded": "yes",
+            "zeros": "yes",
+            "holdBar": "ended",
+            "nextRec": "yes",
             "silent": "0",
             "lostStage": "-1",
             "aInput": null,
@@ -4113,8 +8384,15 @@
         {
           "phase": 0,
           "values": {
+            "chosen": "",
+            "firstAudio": "wait",
             "engine": "new",
             "micLight": "on",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "0",
             "lostStage": "-1",
             "aInput": "usb",
@@ -4131,8 +8409,15 @@
         {
           "phase": 1,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "wait",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "1",
             "lostStage": "-1",
             "aInput": "usb",
@@ -4150,8 +8435,15 @@
         {
           "phase": 2,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "2",
             "lostStage": "-1",
             "aInput": "default",
@@ -4170,8 +8462,15 @@
         {
           "phase": 3,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "-1",
             "aInput": "end",
@@ -4191,8 +8490,15 @@
         {
           "phase": 4,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "0",
             "aInput": "end",
@@ -4213,8 +8519,15 @@
         {
           "phase": 5,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "1",
             "aInput": "end",
@@ -4236,8 +8549,15 @@
         {
           "phase": 6,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "2",
             "aInput": "end",
@@ -4260,8 +8580,15 @@
         {
           "phase": 7,
           "values": {
+            "chosen": "usb",
+            "firstAudio": "in",
             "engine": "ready",
             "micLight": "off",
+            "hold": "off",
+            "holdEnded": "no",
+            "zeros": null,
+            "holdBar": null,
+            "nextRec": null,
             "silent": "3",
             "lostStage": "3",
             "aInput": "end",
@@ -4287,12 +8614,28 @@
   ],
   "shots": [
     {
+      "name": "desktop-en-1440-direct-s1-p1.png",
+      "step": 1,
+      "phase": 1,
+      "phaseAfter": 1,
+      "stepAfter": 0,
+      "bytes": 185464
+    },
+    {
+      "name": "desktop-en-1440-direct-s1-p2.png",
+      "step": 1,
+      "phase": 2,
+      "phaseAfter": 2,
+      "stepAfter": 0,
+      "bytes": 190621
+    },
+    {
       "name": "desktop-en-1440-direct-s2-p0.png",
       "step": 2,
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 190525
+      "bytes": 189415
     },
     {
       "name": "desktop-en-1440-direct-s2-p3.png",
@@ -4300,7 +8643,39 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 194711
+      "bytes": 193623
+    },
+    {
+      "name": "desktop-en-1440-direct-s3-p1.png",
+      "step": 3,
+      "phase": 1,
+      "phaseAfter": 1,
+      "stepAfter": 2,
+      "bytes": 181846
+    },
+    {
+      "name": "desktop-en-1440-direct-s3-p2.png",
+      "step": 3,
+      "phase": 2,
+      "phaseAfter": 2,
+      "stepAfter": 2,
+      "bytes": 189992
+    },
+    {
+      "name": "desktop-en-1440-direct-s3-p3.png",
+      "step": 3,
+      "phase": 3,
+      "phaseAfter": 3,
+      "stepAfter": 2,
+      "bytes": 194176
+    },
+    {
+      "name": "desktop-en-1440-direct-s3-p4.png",
+      "step": 3,
+      "phase": 4,
+      "phaseAfter": 4,
+      "stepAfter": 2,
+      "bytes": 197833
     },
     {
       "name": "desktop-en-1440-direct-s4-p0.png",
@@ -4308,7 +8683,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 186034
+      "bytes": 184989
     },
     {
       "name": "desktop-en-1440-direct-s4-p3.png",
@@ -4316,7 +8691,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 191774
+      "bytes": 190751
     },
     {
       "name": "desktop-en-1440-direct-s4-p4.png",
@@ -4324,7 +8699,7 @@
       "phase": 4,
       "phaseAfter": 4,
       "stepAfter": 3,
-      "bytes": 197398
+      "bytes": 196364
     },
     {
       "name": "desktop-en-1440-direct-s4-p7.png",
@@ -4332,7 +8707,23 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 202387
+      "bytes": 201392
+    },
+    {
+      "name": "desktop-zh-1440-direct-s1-p1.png",
+      "step": 1,
+      "phase": 1,
+      "phaseAfter": 1,
+      "stepAfter": 0,
+      "bytes": 202876
+    },
+    {
+      "name": "desktop-zh-1440-direct-s1-p2.png",
+      "step": 1,
+      "phase": 2,
+      "phaseAfter": 2,
+      "stepAfter": 0,
+      "bytes": 208697
     },
     {
       "name": "desktop-zh-1440-direct-s2-p0.png",
@@ -4340,7 +8731,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 192525
+      "bytes": 191502
     },
     {
       "name": "desktop-zh-1440-direct-s2-p3.png",
@@ -4348,7 +8739,39 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 197674
+      "bytes": 196660
+    },
+    {
+      "name": "desktop-zh-1440-direct-s3-p1.png",
+      "step": 3,
+      "phase": 1,
+      "phaseAfter": 1,
+      "stepAfter": 2,
+      "bytes": 193978
+    },
+    {
+      "name": "desktop-zh-1440-direct-s3-p2.png",
+      "step": 3,
+      "phase": 2,
+      "phaseAfter": 2,
+      "stepAfter": 2,
+      "bytes": 204084
+    },
+    {
+      "name": "desktop-zh-1440-direct-s3-p3.png",
+      "step": 3,
+      "phase": 3,
+      "phaseAfter": 3,
+      "stepAfter": 2,
+      "bytes": 209710
+    },
+    {
+      "name": "desktop-zh-1440-direct-s3-p4.png",
+      "step": 3,
+      "phase": 4,
+      "phaseAfter": 4,
+      "stepAfter": 2,
+      "bytes": 213818
     },
     {
       "name": "desktop-zh-1440-direct-s4-p0.png",
@@ -4356,7 +8779,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 196476
+      "bytes": 195426
     },
     {
       "name": "desktop-zh-1440-direct-s4-p3.png",
@@ -4364,7 +8787,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 205229
+      "bytes": 204197
     },
     {
       "name": "desktop-zh-1440-direct-s4-p4.png",
@@ -4372,7 +8795,7 @@
       "phase": 4,
       "phaseAfter": 4,
       "stepAfter": 3,
-      "bytes": 213365
+      "bytes": 212333
     },
     {
       "name": "desktop-zh-1440-direct-s4-p7.png",
@@ -4380,7 +8803,23 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 220734
+      "bytes": 219733
+    },
+    {
+      "name": "phone-zh-390-direct-s1-p1.png",
+      "step": 1,
+      "phase": 1,
+      "phaseAfter": 1,
+      "stepAfter": 0,
+      "bytes": 90773
+    },
+    {
+      "name": "phone-zh-390-direct-s1-p2.png",
+      "step": 1,
+      "phase": 2,
+      "phaseAfter": 2,
+      "stepAfter": 0,
+      "bytes": 94603
     },
     {
       "name": "phone-zh-390-direct-s2-p0.png",
@@ -4388,7 +8827,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 79216
+      "bytes": 79205
     },
     {
       "name": "phone-zh-390-direct-s2-p3.png",
@@ -4396,7 +8835,39 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 82528
+      "bytes": 82527
+    },
+    {
+      "name": "phone-zh-390-direct-s3-p1.png",
+      "step": 3,
+      "phase": 1,
+      "phaseAfter": 1,
+      "stepAfter": 2,
+      "bytes": 86244
+    },
+    {
+      "name": "phone-zh-390-direct-s3-p2.png",
+      "step": 3,
+      "phase": 2,
+      "phaseAfter": 2,
+      "stepAfter": 2,
+      "bytes": 92588
+    },
+    {
+      "name": "phone-zh-390-direct-s3-p3.png",
+      "step": 3,
+      "phase": 3,
+      "phaseAfter": 3,
+      "stepAfter": 2,
+      "bytes": 95620
+    },
+    {
+      "name": "phone-zh-390-direct-s3-p4.png",
+      "step": 3,
+      "phase": 4,
+      "phaseAfter": 4,
+      "stepAfter": 2,
+      "bytes": 97093
     },
     {
       "name": "phone-zh-390-direct-s4-p0.png",
@@ -4404,7 +8875,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 90124
+      "bytes": 90132
     },
     {
       "name": "phone-zh-390-direct-s4-p3.png",
@@ -4412,7 +8883,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 96163
+      "bytes": 96158
     },
     {
       "name": "phone-zh-390-direct-s4-p4.png",
@@ -4420,7 +8891,7 @@
       "phase": 4,
       "phaseAfter": 4,
       "stepAfter": 3,
-      "bytes": 100600
+      "bytes": 100599
     },
     {
       "name": "phone-zh-390-direct-s4-p7.png",
@@ -4428,7 +8899,23 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 106177
+      "bytes": 106180
+    },
+    {
+      "name": "phone-en-360-direct-s1-p1.png",
+      "step": 1,
+      "phase": 1,
+      "phaseAfter": 1,
+      "stepAfter": 0,
+      "bytes": 78461
+    },
+    {
+      "name": "phone-en-360-direct-s1-p2.png",
+      "step": 1,
+      "phase": 2,
+      "phaseAfter": 2,
+      "stepAfter": 0,
+      "bytes": 81378
     },
     {
       "name": "phone-en-360-direct-s2-p0.png",
@@ -4436,7 +8923,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 1,
-      "bytes": 77169
+      "bytes": 77174
     },
     {
       "name": "phone-en-360-direct-s2-p3.png",
@@ -4444,7 +8931,39 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 1,
-      "bytes": 78941
+      "bytes": 78945
+    },
+    {
+      "name": "phone-en-360-direct-s3-p1.png",
+      "step": 3,
+      "phase": 1,
+      "phaseAfter": 1,
+      "stepAfter": 2,
+      "bytes": 78052
+    },
+    {
+      "name": "phone-en-360-direct-s3-p2.png",
+      "step": 3,
+      "phase": 2,
+      "phaseAfter": 2,
+      "stepAfter": 2,
+      "bytes": 81533
+    },
+    {
+      "name": "phone-en-360-direct-s3-p3.png",
+      "step": 3,
+      "phase": 3,
+      "phaseAfter": 3,
+      "stepAfter": 2,
+      "bytes": 83139
+    },
+    {
+      "name": "phone-en-360-direct-s3-p4.png",
+      "step": 3,
+      "phase": 4,
+      "phaseAfter": 4,
+      "stepAfter": 2,
+      "bytes": 85988
     },
     {
       "name": "phone-en-360-direct-s4-p0.png",
@@ -4452,7 +8971,7 @@
       "phase": 0,
       "phaseAfter": 0,
       "stepAfter": 3,
-      "bytes": 84416
+      "bytes": 84428
     },
     {
       "name": "phone-en-360-direct-s4-p3.png",
@@ -4460,7 +8979,7 @@
       "phase": 3,
       "phaseAfter": 3,
       "stepAfter": 3,
-      "bytes": 87728
+      "bytes": 87735
     },
     {
       "name": "phone-en-360-direct-s4-p4.png",
@@ -4468,7 +8987,7 @@
       "phase": 4,
       "phaseAfter": 4,
       "stepAfter": 3,
-      "bytes": 89643
+      "bytes": 89646
     },
     {
       "name": "phone-en-360-direct-s4-p7.png",
@@ -4476,25 +8995,25 @@
       "phase": 7,
       "phaseAfter": 7,
       "stepAfter": 3,
-      "bytes": 93944
+      "bytes": 93945
     }
   ],
   "summary": {
-    "base": "http://127.0.0.1:4377/learning-sglang",
-    "checks": 20236,
-    "states": 180,
+    "base": "http://localhost:4377/learning-sglang",
+    "checks": 27852,
+    "states": 288,
     "minFont": {
       "size": 10.194,
-      "text": "stop closes the input, not the engine",
-      "step": 2,
+      "text": "your order first, then the default",
+      "step": 1,
       "lang": "en",
       "view": "phone",
       "width": 360,
       "phase": 0
     },
-    "maxPhoneControlsBottom": 817.19,
-    "entryCount": 30,
-    "shotCount": 24,
+    "maxPhoneControlsBottom": 835.78,
+    "entryCount": 56,
+    "shotCount": 48,
     "negativeAllCaught": true,
     "negativeControls": [
       {
@@ -4587,6 +9106,43 @@
           "text overlap: [\"0 · USB\",\"overflowing label\",42.3,11.5] | [\"→\",\"overflowing label\",10,1.5]",
           "box text overflow: {\"rect\":\"a-0\",\"t\":\"overflowing label\",\"textBox\":[50,170,200,12],\"rectBox\":[50,166,146,42]}",
           "box a-0 labels [\"overflowing label\",\"0 · USB\",\"recording\"] != [\"0 · USB\",\"recording\"]"
+        ]
+      },
+      {
+        "label": "step1 phase1 early started text before first audio",
+        "caught": true,
+        "issues": [
+          "text overlap: [\"starting…\",\"started: first audio\",48.9,2.9]",
+          "card text overflow: {\"rect\":\"chosen\",\"t\":\"started: first audio\",\"textBox\":[382,174,100,12],\"rectBox\":[366,78,320,104]}",
+          "step1 started line at phase 1"
+        ]
+      },
+      {
+        "label": "step1 phase1 chosen metadata dropped",
+        "caught": true,
+        "issues": [
+          "data-chosen  != \"usb\""
+        ]
+      },
+      {
+        "label": "step3 phase2 hold metadata off",
+        "caught": true,
+        "issues": [
+          "data-hold off != on"
+        ]
+      },
+      {
+        "label": "step3 phase2 hold status text removed",
+        "caught": true,
+        "issues": [
+          "step3 hold status line at phase 2"
+        ]
+      },
+      {
+        "label": "step3 phase2 zeros mark off",
+        "caught": true,
+        "issues": [
+          "zeros mark at phase 2: no"
         ]
       }
     ],

@@ -1,7 +1,8 @@
 // Voxt Ch.34 microphone-inputs audit (Voxt-223):
-// Step 2 recording vs after-stop input state, and Step 4 Run A silentEngines
-// 0->1->2->3 plus Run B USB->next->default->deviceLost across phases, languages,
-// desktop and phone widths, direct and previous entries, and reduced motion.
+// Step 1 order/fallback and first-audio timing, Step 2 recording vs after-stop input state,
+// Step 3 Bluetooth hold before/after, and Step 4 Run A silentEngines 0->1->2->3 plus
+// Run B USB->next->default->deviceLost across phases, languages, desktop and phone widths,
+// direct and previous entries, and reduced motion.
 // usage: node .bot/out/microphone-inputs-audit.mjs [baseUrl]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
@@ -10,7 +11,7 @@ const base = (process.argv[2] ?? 'http://127.0.0.1:4377/learning-sglang').replac
 const url = (step) => `${base}/voxt/ch/microphone-inputs/?step=${step}`;
 const OUT = new URL('./microphone-inputs-audit/', import.meta.url);
 mkdirSync(OUT, { recursive: true });
-const PHASES = { 2: 4, 4: 8 };
+const PHASES = { 1: 3, 2: 4, 3: 5, 4: 8 };
 
 const EXTRACT = `(() => {
   const fig = document.querySelector('figure.viz');
@@ -41,7 +42,17 @@ const EXTRACT = `(() => {
     rects.push({ card: el.getAttribute('data-card'), box: el.getAttribute('data-box'), active: el.getAttribute('data-active'), x: +b.x.toFixed(2), y: +b.y.toFixed(2), w: +b.width.toFixed(2), h: +b.height.toFixed(2) });
   }
   const attrs = {};
-  for (const a of ['data-chosen', 'data-first-audio', 'data-engine', 'data-mic-light', 'data-hold', 'data-silent', 'data-lost', 'data-lost-stage']) attrs[a] = svg.getAttribute(a) ?? '';
+  for (const a of ['data-chosen', 'data-first-audio', 'data-engine', 'data-mic-light', 'data-hold', 'data-hold-ended', 'data-silent', 'data-lost', 'data-lost-stage']) attrs[a] = svg.getAttribute(a) ?? '';
+  const marks = {
+    chosenCard: !!svg.querySelector('[data-chosen-card]'),
+    chosenMark: !!svg.querySelector('[data-chosen-mark]'),
+    firstAudioDot: !!svg.querySelector('[data-first-audio-dot]'),
+    withoutVoice: !!svg.querySelector('[data-without-voice]'),
+    withoutSpeech: !!svg.querySelector('[data-without-speech]'),
+    zeros: svg.querySelector('[data-zeros]')?.getAttribute('data-zeros') ?? null,
+    holdBar: svg.querySelector('[data-hold-bar]')?.getAttribute('data-hold-bar') ?? null,
+    nextRec: svg.querySelector('[data-next-rec]') ? 'yes' : null,
+  };
   const fields = {};
   for (const key of ['data-a-silent', 'data-a-input', 'data-a-outcome', 'data-b-device', 'data-b-try', 'data-b-result']) {
     const el = svg.querySelector('[' + key + ']');
@@ -57,7 +68,7 @@ const EXTRACT = `(() => {
     counter: document.querySelector('.counter')?.textContent?.trim() ?? '',
     aria: svg.getAttribute('aria-label') ?? '',
     vb: { w: vb.width, h: vb.height },
-    attrs, fields, texts, rects,
+    attrs, fields, marks, texts, rects,
     svg: r(svg),
     caption: cap ? r(cap) : null,
     captionText: cap ? cap.textContent.replace(/\\s+/g, ' ').trim() : '',
@@ -81,9 +92,17 @@ const B_DEVICE = ['usb-gone', 'next', 'default', 'end'];
 const B_TRY = ['next', 'next', 'default', 'none'];
 const B_RESULT = ['restart', 'no-start', 'no-start', 'deviceLost'];
 const CAPTIONS = {
+  1: {
+    en: 'The helper tries the microphones in your order, then the system default. Words are not heard until the first audio arrives.',
+    zh: 'helper 按你排的顺序试麦克风，都不行就用系统默认。第一段声音到达前，你说的话不会被听见。',
+  },
   2: {
     en: 'While recording, the input is open and the microphone light is on. A stop closes the input but keeps its engine ready; the next recording reuses it.',
     zh: '录音时输入开着，麦克风灯亮着。停下只关输入，引擎留着准备，下次录音直接复用它。',
+  },
+  3: {
+    en: 'A stop can hold a Bluetooth input at 44.1 kHz or more. A recording within that hold avoids the 500 ms of zeros.',
+    zh: '停下以后，44.1 kHz 以上的蓝牙输入可以开着，但关掉声音。保持期内的下一次录音，开头不会有 500 毫秒的零。',
   },
   4: {
     en: 'If input goes silent, a watchdog rebuilds it; the third silence ends the recording. A lost device tries the next input, then the default, else ends.',
@@ -132,8 +151,14 @@ const BOX_LABELS = {
 };
 
 const expectedState = (step, phase) => {
+  if (step === 1) {
+    return { chosen: phase >= 1 ? 'usb' : '', firstAudio: phase >= 2 ? 'in' : 'wait' };
+  }
   if (step === 2) {
     return { engine: phase === 0 ? 'new' : 'ready', micLight: phase === 0 ? 'on' : 'off' };
+  }
+  if (step === 3) {
+    return { hold: phase >= 2 && phase <= 3 ? 'on' : 'off', holdEnded: phase >= 4 ? 'yes' : 'no' };
   }
   return {
     silent: String(phase >= 4 ? 3 : phase),
@@ -201,7 +226,37 @@ const verify = (rec, data) => {
   }
 
   const want = expectedState(step, phase);
-  if (step === 2) {
+  if (step === 1) {
+    ok(data.attrs['data-chosen'] === want.chosen, `data-chosen ${data.attrs['data-chosen']} != ${JSON.stringify(want.chosen)}`);
+    ok(data.attrs['data-first-audio'] === want.firstAudio, `data-first-audio ${data.attrs['data-first-audio']} != ${want.firstAudio}`);
+    ok(data.marks.chosenCard === (phase >= 1), `chosen card at phase ${phase}: ${data.marks.chosenCard}`);
+    ok(data.marks.chosenMark === (phase >= 1), `chosen mark at phase ${phase}: ${data.marks.chosenMark}`);
+    ok(data.marks.firstAudioDot === (phase >= 2), `first-audio dot at phase ${phase}: ${data.marks.firstAudioDot}`);
+    const L1 = lang === 'zh'
+      ? { title: '用哪个麦克风？', sub: '先按你的顺序，再试默认', tryLabel: '按这个顺序试', last: '3 默认输入（最后）', chosen: '选中的输入', fallback: '回退：没有 · 你排的第一个', starting: '正在启动…', started: '开始：第一段声音', timeline: '请求 → 第一段声音', tag: '第一段声音' }
+      : { title: 'WHICH MICROPHONE?', sub: 'your order first, then the default', tryLabel: 'TRY IN THIS ORDER', last: '3 default input (last)', chosen: 'CHOSEN INPUT', fallback: 'fellBack: no · your first choice', starting: 'starting…', started: 'started: first audio', timeline: 'REQUEST → FIRST AUDIO', tag: 'first audio' };
+    ok(hasLine(L1.title), `step1 missing title ${L1.title}`);
+    ok(hasLine(L1.sub), `step1 missing subtitle ${L1.sub}`);
+    ok(hasLine(L1.tryLabel), `step1 missing order label ${L1.tryLabel}`);
+    ok(hasLine('1 USB microphone'), 'step1 missing 1 USB microphone');
+    ok(hasLine('2 AirPods'), 'step1 missing 2 AirPods');
+    ok(hasLine(L1.last), `step1 missing ${L1.last}`);
+    ok(hasLine(L1.chosen) === (phase >= 1), `step1 chosen label at phase ${phase}`);
+    ok(hasLine(L1.fallback) === (phase >= 1), `step1 fallback line at phase ${phase}`);
+    ok(hasLine(L1.starting) === (phase === 1), `step1 starting line at phase ${phase}`);
+    ok(hasLine(L1.started) === (phase >= 2), `step1 started line at phase ${phase}`);
+    ok(hasLine(L1.timeline), `step1 missing timeline label ${L1.timeline}`);
+    ok(hasLine('t = 0'), 'step1 missing t = 0');
+    ok(hasLine(L1.tag) === (phase >= 2), `step1 first-audio tag at phase ${phase}`);
+    ok(data.texts.some((x) => x.t.includes('200–400 ms')) === (phase >= 2), `step1 200-400 ms line at phase ${phase}`);
+    ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '听见说话' : 'words heard')) === (phase >= 2), `step1 words-heard line at phase ${phase}`);
+    ok(has('slow start past 400 ms') || has('超过 400 毫秒'), 'step1 slow-start footnote missing');
+    ok(has('Starting the microphone…') || has('正在启动麦克风…'), 'step1 slow-start overlay text missing');
+    ok(has('5900 ms') || has('5900 毫秒'), 'step1 worst-start footnote missing');
+    ok(/tries the microphones|按你排的顺序试麦克风/.test(data.aria), 'step1 aria missing try order');
+    ok(/system default|系统默认/.test(data.aria), 'step1 aria missing default input');
+    ok(!/IOProc|fast Bluetooth|快的蓝牙/.test(allText), 'step1 has unexplained jargon');
+  } else if (step === 2) {
     ok(data.attrs['data-engine'] === want.engine, `engine ${data.attrs['data-engine']} != ${want.engine}`);
     ok(data.attrs['data-mic-light'] === want.micLight, `mic light ${data.attrs['data-mic-light']} != ${want.micLight}`);
     if (phase === 0) {
@@ -235,6 +290,36 @@ const verify = (rec, data) => {
       ok(/input is closed/.test(data.aria), 'step 2 aria missing input closed');
       ok(/while a recording runs/i.test(data.aria), 'step 2 aria missing recording state');
     }
+  } else if (step === 3) {
+    ok(data.attrs['data-hold'] === want.hold, `data-hold ${data.attrs['data-hold']} != ${want.hold}`);
+    ok(data.attrs['data-hold-ended'] === want.holdEnded, `data-hold-ended ${data.attrs['data-hold-ended']} != ${want.holdEnded}`);
+    const holdBarWant = phase >= 4 ? 'ended' : (phase >= 2 && phase <= 3 ? 'on' : 'off');
+    ok(data.marks.holdBar === holdBarWant, `hold bar at phase ${phase}: ${data.marks.holdBar} != ${holdBarWant}`);
+    ok(data.marks.zeros === (phase >= 1 ? 'yes' : 'no'), `zeros mark at phase ${phase}: ${data.marks.zeros}`);
+    ok(data.marks.withoutVoice === (phase >= 1), `without-hold voice bar at phase ${phase}`);
+    ok(data.marks.withoutSpeech === (phase >= 1), `without-hold speech bar at phase ${phase}`);
+    ok(data.marks.nextRec === (phase >= 3 ? 'yes' : null), `with-hold next recording bar at phase ${phase}: ${data.marks.nextRec}`);
+    const titleOk = lang === 'zh'
+      ? (hasLine('让 AIRPODS 保持醒着') || hasLine('让蓝牙输入保持醒着'))
+      : (hasLine('KEEP AIRPODS AWAKE') || hasLine('KEEP THE BLUETOOTH INPUT AWAKE'));
+    ok(titleOk, 'step3 missing title');
+    ok(hasLine(lang === 'zh' ? '听写保持 20 秒 · 声音关掉' : 'hold 20 s for a dictation · sound off'), 'step3 missing subtitle');
+    ok(hasLine(lang === 'zh' ? '没有保持 · AIRPODS PRO' : 'WITHOUT HOLD · AIRPODS PRO'), 'step3 missing without-hold label');
+    ok(hasLine(lang === 'zh' ? '隔 5 或 15 秒再录' : 'next recording 5 or 15 s later'), 'step3 missing without-hold timing');
+    ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '100 毫秒说话' : '100 ms voice')) === (phase >= 1), `step3 without-hold annotation at phase ${phase}`);
+    ok(hasLine(lang === 'zh' ? '有保持 · 蓝牙 ≥ 44.1 kHz' : 'WITH HOLD · BLUETOOTH ≥ 44.1 kHz'), 'step3 missing with-hold label');
+    ok(hasLine(lang === 'zh' ? '保持 = 输入开着，声音关掉' : 'hold = input stays on, sound off'), 'step3 missing hold definition');
+    ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '听写要 20 秒' : 'dictation asks 20 s')) === (phase >= 2), `step3 hold duration line at phase ${phase}`);
+    ok(hasLine(lang === 'zh' ? '设备继续跑 · 不读声音 · 麦克风没在用' : 'device running · no audio read · mic not in use') === (phase >= 2 && phase < 4), `step3 hold status line at phase ${phase}`);
+    ok(hasLine(lang === 'zh' ? '保持结束' : 'hold ended') === (phase >= 4), `step3 hold ended line at phase ${phase}`);
+    ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '开头就是说话' : 'voice from start')) === (phase >= 3), `step3 with-hold annotation at phase ${phase}`);
+    ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '没有零' : 'no zeros')) === (phase >= 3), `step3 no-zeros annotation at phase ${phase}`);
+    ok(has('44.1 kHz') && has('44,100'), 'step3 missing 44.1 kHz or 44,100 sample-rate gloss');
+    ok(data.texts.some((x) => x.t.includes(lang === 'zh' ? '时间到' : 'time runs out')) === (phase >= 4), `step3 hold-ends rule at phase ${phase}`);
+    ok(/44\.1 kHz/.test(data.aria), 'step3 aria missing 44.1 kHz');
+    ok(/20 second|20 秒/.test(data.aria) && /15 second|15 秒/.test(data.aria), 'step3 aria missing 20 s / 15 s');
+    ok(!/IOProc|fast Bluetooth|快的蓝牙|streams off/i.test(allText), 'step3 has unexplained jargon on stage');
+    ok(!/IOProc/.test(data.aria), 'step3 aria has IOProc');
   } else {
     const ft = FIELD_TEXT[lang];
     ok(data.attrs['data-silent'] === want.silent, `data-silent ${data.attrs['data-silent']} != ${want.silent}`);
@@ -343,7 +428,7 @@ const capturePhases = async (page, rec, shots = []) => {
       if (d2 && d2.step === stepIndex && d2.phase === data.phase) {
         const issues = verify(rec, d2);
         seen.set(data.phase, { state: d2, issues });
-        if (rec.view === 'desktop' && rec.lang === 'en' && rec.entry === 'direct' && ((n === 2 && data.phase === 0) || (n === 4 && data.phase === 7))) {
+        if (rec.view === 'desktop' && rec.lang === 'en' && rec.entry === 'direct' && ((n === 2 && data.phase === 0) || (n === 4 && data.phase === 7) || (n === 1 && (data.phase === 1 || data.phase === 2)) || (n === 3 && (data.phase === 2 || data.phase === 4)))) {
           snapshots[`s${n}p${data.phase}`] = JSON.parse(JSON.stringify(d2));
         }
         report.states++;
@@ -371,7 +456,10 @@ const capturePhases = async (page, rec, shots = []) => {
     phases: [...seen.entries()].sort((a, b) => a[0] - b[0]).map(([phase, v]) => ({
       phase,
       values: {
+        chosen: v.state.attrs['data-chosen'], firstAudio: v.state.attrs['data-first-audio'],
         engine: v.state.attrs['data-engine'], micLight: v.state.attrs['data-mic-light'],
+        hold: v.state.attrs['data-hold'], holdEnded: v.state.attrs['data-hold-ended'],
+        zeros: v.state.marks.zeros, holdBar: v.state.marks.holdBar, nextRec: v.state.marks.nextRec,
         silent: v.state.attrs['data-silent'], lostStage: v.state.attrs['data-lost-stage'],
         aInput: v.state.fields['data-a-input']?.key ?? null, aOutcome: v.state.fields['data-a-outcome']?.key ?? null,
         bDevice: v.state.fields['data-b-device']?.key ?? null, bTry: v.state.fields['data-b-try']?.key ?? null, bResult: v.state.fields['data-b-result']?.key ?? null,
@@ -397,9 +485,9 @@ try {
   ];
   for (const cfg of configs) {
     const page = await browser.tab({ width: cfg.width, height: cfg.height, mobile: cfg.mobile });
-    for (const step of [2, 4]) {
+    for (const step of [1, 2, 3, 4]) {
       const rec = { view: cfg.view, lang: cfg.lang, width: cfg.width, height: cfg.height, mobile: cfg.mobile, step, entry: 'direct' };
-      const shots = cfg.shot ? (step === 2 ? [0, 3] : [0, 3, 4, 7]) : [];
+      const shots = cfg.shot ? (step === 1 ? [1, 2] : step === 2 ? [0, 3] : step === 3 ? [1, 2, 3, 4] : [0, 3, 4, 7]) : [];
       await capturePhases(page, rec, shots);
     }
     await page.close();
@@ -407,7 +495,7 @@ try {
   // previous entry full phase traces for desktop en/zh and zh phone390
   for (const cfg of configs.filter((c) => c.shot)) {
     const page = await browser.tab({ width: cfg.width, height: cfg.height, mobile: cfg.mobile });
-    for (const step of [2, 4]) {
+    for (const step of [2, 3, 4]) {
       const rec = { view: cfg.view, lang: cfg.lang, width: cfg.width, height: cfg.height, mobile: cfg.mobile, step, entry: 'previous' };
       await capturePhases(page, rec, []);
     }
@@ -416,7 +504,7 @@ try {
   // reduced motion direct final+phase0 for en desktop and zh phone390
   for (const cfg of configs.filter((c) => c.shot).slice(0, 3)) {
     const page = await browser.tab({ width: cfg.width, height: cfg.height, mobile: cfg.mobile, reducedMotion: true });
-    for (const step of [2, 4]) {
+    for (const step of [1, 2, 3, 4]) {
       const rec = { view: cfg.view, lang: cfg.lang, width: cfg.width, height: cfg.height, mobile: cfg.mobile, step, entry: 'reduced' };
       await capturePhases(page, rec, []);
     }
@@ -493,7 +581,7 @@ try {
 }
 
 // Negative controls built from real captured en-desktop snapshots; visible-only mutations do not touch metadata.
-if (!snapshots.s2p0 || !snapshots.s4p7) {
+if (!snapshots.s2p0 || !snapshots.s4p7 || !snapshots.s1p1 || !snapshots.s1p2 || !snapshots.s3p2 || !snapshots.s3p4) {
   report.failures.push({ step: null, phase: null, issue: 'missing real snapshots for negative controls' });
 } else {
   const rec2 = { step: 2, lang: 'en', view: 'desktop', width: 1440 };
@@ -534,6 +622,31 @@ if (!snapshots.s2p0 || !snapshots.s4p7) {
       rec: rec4, base: snapshots.s4p7,
       patch: (d) => { d.texts.push({ t: 'overflowing label', x: 50, y: 170, w: 200, h: 12, size: 11 }); },
     },
+    {
+      label: 'step1 phase1 early started text before first audio',
+      rec: { step: 1, lang: 'en', view: 'desktop', width: 1440 }, base: snapshots.s1p1,
+      patch: (d) => { d.texts.push({ t: 'started: first audio', x: 382, y: 174, w: 100, h: 12, size: 11 }); },
+    },
+    {
+      label: 'step1 phase1 chosen metadata dropped',
+      rec: { step: 1, lang: 'en', view: 'desktop', width: 1440 }, base: snapshots.s1p1,
+      patch: (d) => { d.attrs['data-chosen'] = ''; },
+    },
+    {
+      label: 'step3 phase2 hold metadata off',
+      rec: { step: 3, lang: 'en', view: 'desktop', width: 1440 }, base: snapshots.s3p2,
+      patch: (d) => { d.attrs['data-hold'] = 'off'; },
+    },
+    {
+      label: 'step3 phase2 hold status text removed',
+      rec: { step: 3, lang: 'en', view: 'desktop', width: 1440 }, base: snapshots.s3p2,
+      patch: (d) => { d.texts = d.texts.filter((t) => t.t !== 'device running · no audio read · mic not in use'); },
+    },
+    {
+      label: 'step3 phase2 zeros mark off',
+      rec: { step: 3, lang: 'en', view: 'desktop', width: 1440 }, base: snapshots.s3p2,
+      patch: (d) => { d.marks.zeros = 'no'; },
+    },
   ];
   for (const neg of negatives) {
     const copy = JSON.parse(JSON.stringify(neg.base));
@@ -546,11 +659,29 @@ if (!snapshots.s2p0 || !snapshots.s4p7) {
 
 // Cross-check phase sequences for the direct runs
 for (const e of report.entries.filter((x) => x.entry === 'direct')) {
-  if (e.step === 2) {
+  if (e.step === 1) {
+    const wantChosen = ['', 'usb', 'usb'];
+    const wantFirst = ['wait', 'wait', 'in'];
+    for (let p = 0; p < 3; p++) {
+      const v = e.phases.find((x) => x.phase === p)?.values;
+      if (!v || v.chosen !== wantChosen[p] || v.firstAudio !== wantFirst[p]) report.failures.push({ ...e, phase: p, issue: `sequence step1 ${JSON.stringify(v)}` });
+    }
+  } else if (e.step === 2) {
     const want = [['new', 'on'], ['ready', 'off'], ['ready', 'off'], ['ready', 'off']];
     for (let p = 0; p < 4; p++) {
       const v = e.phases.find((x) => x.phase === p)?.values;
       if (!v || v.engine !== want[p][0] || v.micLight !== want[p][1]) report.failures.push({ ...e, phase: p, issue: `sequence step2 ${JSON.stringify(v)}` });
+    }
+  } else if (e.step === 3) {
+    const wantHold = ['off', 'off', 'on', 'on', 'off'];
+    const wantEnded = ['no', 'no', 'no', 'no', 'yes'];
+    const wantZeros = ['no', 'yes', 'yes', 'yes', 'yes'];
+    const wantNext = [null, null, null, 'yes', 'yes'];
+    for (let p = 0; p < 5; p++) {
+      const v = e.phases.find((x) => x.phase === p)?.values;
+      if (!v || v.hold !== wantHold[p] || v.holdEnded !== wantEnded[p] || v.zeros !== wantZeros[p] || v.nextRec !== wantNext[p]) {
+        report.failures.push({ ...e, phase: p, issue: `sequence step3 ${JSON.stringify(v)}` });
+      }
     }
   } else {
     const wantSil = ['0', '1', '2', '3', '3', '3', '3', '3'];

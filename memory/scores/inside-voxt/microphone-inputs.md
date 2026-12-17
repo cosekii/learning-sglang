@@ -1,5 +1,22 @@
 # 第 34 章评分卡 · Which microphone, and what if it goes away（用哪个麦克风，设备没了怎么办）
 
+## 2026-12-17 作者修旧（待协调固定复审）· Voxt-223 Steps 1／3
+
+**Voxt-223 Steps 1／3 修复范围：** Step 1 把顺序卡从 `INPUTS · YOUR ORDER`（含默认输入）改为 `TRY IN THIS ORDER`（`1 USB microphone`、`2 AirPods`、`3 default input (last)`）；chosen 卡在 phase 1 先写 `starting…`，phase 2 第一段声音到达后才写 `started: first audio`，并显示 `200–400 ms · words heard`。删去原先在 phase 2 尚未有第一段声音就写 `started: first audio` 的矛盾；慢启动提示移到脚注（超过 400 ms 浮窗显示提示），去掉同一相位把 200–400 ms 第一段声音和 400 ms 浮窗并排的误读。Step 3 去掉「快的蓝牙输入」和未解释的 `IOProc`、`streams off`；舞台改为两张卡：没有保持时画 `100 ms voice → 500 ms zeros → speech`（隔 5 或 15 秒再录），有保持时定义 `hold = input stays on, sound off`，逐相出现保持条、`dictation asks 20 s · demo draws 15 s`、`device running · no audio read · mic not in use`、保持期内录音 `voice from start → speech, no zeros`，以及 `44.1 kHz (44,100 samples/s)` 的白话解释和保持结束条件（时间到、输入出错、睡眠、helper 退出）；保持结束时保持条变灰并写 `hold ended`。caption 改为两句且去掉「快的」与「安静」措辞。双语 deep／MDX／ARIA／transcript 同步。Steps 1／3 手机也改 W=380、dense 12 字号、H=290／310 的紧凑布局，LoopProgress 移到右上，桌面 Step 3 改 H=330。Step 2／4 未改。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 日期 |
+|---|---:|---|---:|---:|---|
+| 1 | 自检 12（待独立冷读） | helper 按你排的顺序试麦克风，再试系统默认；第一段声音到达后，才开始听见说话。 | 自检 24（#4／#5 unrun） | 自检 0 / 0 | 2026-12-17 |
+| 2 | 自检 12 | 录音时输入开着、麦克风灯亮；停下只关输入，引擎留着准备，下次录音直接复用它。 | 自检 24 | 0 / 0 | 2026-12-17 |
+| 3 | 自检 12（待独立冷读） | 停下时可以保持一个 44.1 kHz 以上的蓝牙输入，开着但关掉声音；保持期内再录，开头不会有 500 毫秒的零。 | 自检 24（#4／#5 unrun） | 自检 0 / 0 | 2026-12-17 |
+| 4 | 自检 12 | 同一段录音的 silentEngines 从 0 到 1、2、3：1 在 USB 重建，2 换默认输入，3 结束；另一段录音的 USB 消失后先试下一个，再试默认，都起不来就以 deviceLost 结束。 | 自检 24 | 0 / 0 | 2026-12-17 |
+
+- **Step 1 证据：** audit 逐相断言 `data-chosen` 与 `data-first-audio`（`''`／`wait` → `usb`／`wait` → `usb`／`in`）、chosen 卡与 ✓ 只在 phase 1 起出现、第一段声音圆点与 `200–400 ms · words heard` 只在 phase 2 起出现、`starting…` 只在 phase 1、`started: first audio` 只在 phase 2 起、顺序卡三项与两句脚注；负控 `step1 phase1 early started text before first audio`、`step1 phase1 chosen metadata dropped` 均检出。
+- **Step 3 证据：** audit 逐相断言 `data-zeros` 0→phase 1 起为 yes、`data-hold` off/off/on/on/off、`data-hold-ended` no/no/no/no/yes、保持条 off/off/on/on/ended、without-hold 条 phase 1 起出现、next recording 条 phase 3 起出现、各文字只在对应相；负控 `step3 phase2 hold metadata off`、`step3 phase2 hold status text removed`、`step3 phase2 zeros mark off` 均检出；同时拒绝舞台与 ARIA 中的 `IOProc`、`fast Bluetooth`、`快的蓝牙`、`streams off`。
+- **定向审计（`.bot/out/microphone-inputs-audit.mjs` → `.bot/out/microphone-inputs-audit/report.json`）：** **56 entries、288 states、27,852 real assertions、48 shots、17 个负控全部检出、0 failures**。覆盖 Steps 1–4 × direct（8 个视口配置）、previous（4 个配置 × Steps 2–4）、reduced motion（3 个配置 × 4 步）；逐相检查 SVG 文字边界、重叠、卡片包含、页面横向滚动、caption 文本与裁切、手机 controls ≤844、最小可见字 ≥10 CSS px。最低可见字 **10.194 CSS px**（360 px 英文 Step 1 副标题），手机 controls 最大底边 **835.78 ≤844**；PNG 48 张已保存但未由本模型或人眼查看。
+- **硬门（dev 4377，`BOOK=voxt ONLY=34`，临时 `ready: true` 取证后恢复 `false`）：** `npm run build` **139 页**；`BOOK=voxt ONLY=34 npm run transcript` 4 steps 0 flag，双跑同 SHA-256 `d8e2b8000e6c4ea50c42603c0822bafc8c646b6d5bc489e4716c19bdc3a43299`；`readability` 4 步 0 mechanical；`deep-check 34` ok（4 steps）；`zh-check` all clear；英中本章 360／390／430 px mobile 与中文 Steps 1／3 逐步三宽 mobile 均 no layout breaks；`git diff --check` 干净。
+- **边界与待办：** 自检分数按 transcript＋DOM＋audit 复核，不是独立冷读；本模型不能读 PNG，视觉 #4／#5 与视觉 R6 未跑；真实儿童冷读、真实 Voxt、真实麦克风／蓝牙设备／拔插未运行。Voxt-223 Steps 1／3 待协调固定复审，不宣称整章通过；Voxt-223 的 Steps 2／4 已由协调关闭，不回改。下一单元按 direction 为 **Voxt-239**。
+
 ## 2026-12-17 协调固定复审 `ddeaf2c70b` · Voxt-223 Steps 2／4
 
 **Steps 2／4 与 Step 1→2→3、Step 3→4→5 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Voxt-223 的 Steps 2／4 范围关闭。** Step 2 的录音／停止状态与 Step 4 两条独立 watchdog／deviceLost 记录均闭合；不扩 Steps 1／3、后续提交或全章。
@@ -13,9 +30,9 @@
 
 | 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 日期 |
 |---|---:|---|---:|---:|---|
-| 1 | —（本轮未改；旧自评文本 10/10、DOM R6 2/2、#4／#5 未评） | helper 按你排的顺序试麦克风，都不行用系统默认；第一段声音到之前，说的话不算。 | — | — | 2026-12-07 |
+| 1 | 自检 12（见上方 2026-12-17 Steps 1／3 段） | helper 按你排的顺序试麦克风，再试系统默认；第一段声音到达后，才开始听见说话。 | 自检 24（#4／#5 unrun） | 自检 0 / 0 | 2026-12-17 |
 | 2 | 自检 12 | 录音时输入开着、麦克风灯亮；停下只关输入，引擎留着准备，下次录音直接复用它。 | 自检 24 | 0 / 0 | 2026-12-17 |
-| 3 | —（本轮未改；旧自评文本 10/10、DOM R6 2/2、#4／#5 未评） | 蓝牙耳机停后会睡着；留着它但关掉声音，下一次就不会从一段安静开始。 | — | — | 2026-12-07 |
+| 3 | 自检 12（见上方 2026-12-17 Steps 1／3 段） | 停下时可以保持一个 44.1 kHz 以上的蓝牙输入，开着但关掉声音；保持期内再录，开头不会有 500 毫秒的零。 | 自检 24（#4／#5 unrun） | 自检 0 / 0 | 2026-12-17 |
 | 4 | 自检 12 | 同一段录音的 silentEngines 从 0 到 1、2、3：1 在 USB 重建，2 换默认输入，3 结束；另一段录音的 USB 消失后先试下一个，再试默认，都起不来就以 deviceLost 结束。 | 自检 24 | 0 / 0 | 2026-12-17 |
 
 - **事实来源（pin `sglang-omni origin/main@4c9e486a1d`）：** `Voxt/docs/helper-protocol.md` §capture.start；`Voxt/helper/Sources/VoxtNewHelperKit/CaptureSource.swift:94-99`（`restartOrder`）、`:151-178`（`NoAudioEscalation.silentEngine`／`engineHeard`）；`Voxt/helper/Tests/VoxtNewHelperKitTests/NoAudioEscalationTests.swift:10-28`；`Voxt/helper/Sources/VoxtNewHelper/Capture.swift:586-591`（`.end` 结束任务）、`:597-622`（重启循环、none starting 且 `gone` 时 `deviceLost`）。设备名 USB／AirPods 和 Run B 的“已经收到声音”是构造例，MDX 与双语 deep 已标明；1.2 秒、三次计数、默认输入切换和 `deviceLost` 是真实行为。

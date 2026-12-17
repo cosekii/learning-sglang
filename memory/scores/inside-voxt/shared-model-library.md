@@ -9,6 +9,10 @@
 - 390×844 两语终相 controls bottom 为 **1098.73–1149.19 px**，超出首屏预算 **254.73–305.19 px**。有效实图只来自 `localhost:5043`；中文实图仍显示英文，中文视觉目检不完整，中文 DOM／几何已审计。该显示洞归 **Voxt-259**，不改写已通过的机制结论。
 - 独立只读子代理因 API key 未授权未运行；真实儿童冷读、实时动画 pacing、真实 Voxt／模型／GPU／session 与辅助技术验证未运行。证据 `state/coord-1217-1320-review/fixed-review.md`。
 
+## 2026-12-17 作者核对 · Voxt-259（待协调固定复审）
+
+**Voxt-259 在当前 HEAD（含迟到后续 `5e8768e569`）已不在舞台上复现。** 作者在交付树重跑 `.bot/out/voxt244-audit.mjs`（base `http://localhost:4377/learning-sglang`）：**16 entries、104 states、12,366 checks、0 failures、16 reduced、12 deep、24 scenario rows**；Step 1 手机（英中 × 360／390／430）caption top 594–629 px、controls bottom 792–827 px，全部 ≤844。`5e8768e569` 只算未审后续，不改固定 `aeba8b1dca` 的 verdict；Voxt-259 是否关闭待协调固定复审，本轮未修改本章教程文件。
+
 日期：2026-12-07（2026-12-17 更新 Step 1 与新增 Step 3 的 Voxt-244 作者返工）。评分办法：`.bot/EVAL.md` 第 0 节 R1–R6 与第 2 节原 12 项，每项 0 / 1 / 2。
 
 > **状态：`ready: false`（草稿，等视觉复审）。** 本模型不能读图，**#4／#5 视觉截图目检与视觉 R6 未跑**；协调评审的独立文本／DOM 冷读对上一版判 **FAIL**（互相矛盾的成功／失败相位与未解释术语），修复后的**新独立冷读尚未运行**；Voxt-244 作者返工后单元仍**未完成验收**，不声称看图通过，也不认领视觉分或满易读分。DOM 审计与临时 `ready:true` 树门不替代视觉／冷读，机械 readability 脚本只查句长与术语表，不是小学生冷读。build／transcript／deep／zh／readability／mobile 的数字在临时 `ready: true` 树上跑，最终树只把 roster 标志改回 `false`。
