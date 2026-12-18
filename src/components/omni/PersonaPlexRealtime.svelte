@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { PP_SAMPLE_RATE, PP_FRAME_S, PP_FRAME_MS, PP_SAMPLES_PER_FRAME, PP_FIRST_UNIT_FORWARDS, PP_LATER_UNIT_FORWARDS, PP_TOTAL_FORWARDS, PP_FIRST_OUTPUT_FRAMES, PP_SECOND_OUTPUT_FRAMES } from '../../omni/numbers';
+  import { PP_SAMPLE_RATE, PP_FRAME_S, PP_FRAME_MS, PP_SAMPLES_PER_FRAME, PP_FIRST_UNIT_FORWARDS, PP_LATER_UNIT_FORWARDS, PP_TOTAL_FORWARDS, PP_FIRST_OUTPUT_FRAMES, PP_SECOND_OUTPUT_FRAMES, PP_INPUT_ENTRIES, PP_CODEBOOKS, PP_MERGE_PREVIOUS, PP_MERGE_CURRENT, PP_MERGE_OUTPUT } from '../../omni/numbers';
 
-  type Scene = 'route' | 'forwards';
+  type Scene = 'route' | 'forwards' | 'merge';
   type Step = { scene: Scene; caption: string; captionZh: string; title: string; titleZh: string; phoneTitle: string; phoneTitleZh: string };
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -28,6 +28,14 @@
     titleZh: '首个单元：F + 1 次前向',
     phoneTitle: 'FIRST: F + 1',
     phoneTitleZh: '首个：F + 1',
+  }, {
+    scene: 'merge',
+    caption: 'Each LM decode input holds one text, eight previous reply and eight caller entries. The merge takes previous-row codebook zero and current-row codebooks one through seven.',
+    captionZh: 'decode 输入是 1 文本、8 旧回答、8 caller。码本 0 取旧行，其余取当前行。',
+    title: 'MERGE TWO REPLY ROWS',
+    titleZh: '拼接两行回答码',
+    phoneTitle: 'MERGE TWO ROWS',
+    phoneTitleZh: '拼接两行',
   }];
 
   let step = $state(0);
@@ -46,7 +54,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [7, 8], PHASE_MS = 1500, REST_MS = 2400;
+  const PHASE_COUNTS = [7, 8, 6], PHASE_MS = 1500, REST_MS = 2400;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -210,6 +218,60 @@
         <text x="150" y="342" text-anchor="middle" class="small strong">first 1+1={PP_FIRST_UNIT_FORWARDS} · later 1={PP_LATER_UNIT_FORWARDS} · total {PP_TOTAL_FORWARDS}</text>
         <text data-next-question="codebook-merge" x="150" y="366" text-anchor="middle" class="result" opacity={phase >= 7 ? 1 : 0}>{t('A0: which two rows?', 'A0 来自哪两行？')}</text>
         <text x="150" y="390" text-anchor="middle" class="footnote">{t('public rule · constructed · no timing', '公开规则 · 构造例 · 未测时间')}</text>
+      {/if}
+      {:else if cur.scene === 'merge'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 44 : 56} class="small">{t(phone ? 'codebook = code table · cb0 = table 0' : 'codebook = one of eight code tables · cb0 = table 0', phone ? '码本 = 声音码表 · cb0 = 第 0 张表' : '码本 = 八张声音码表之一 · cb0 = 第 0 张表')}</text>
+      {#if !phone}
+        <text x="30" y="82" class="tag">DECODE INPUT · {PP_INPUT_ENTRIES} entries = 1 text + 8 previous reply + 8 caller</text>
+        {#each Array(PP_INPUT_ENTRIES) as _, i}
+          <rect x={30 + i * 36} y="94" width="34" height="38" rx="4" fill={i === 0 ? 'var(--bg)' : i <= 8 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i > 0 && i <= 8 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={47 + i * 36} y="118" text-anchor="middle" class="code">{i === 0 ? 'T' : i <= 8 ? PP_MERGE_PREVIOUS[i - 1] : 'C'}</text>
+        {/each}
+        <text x="47" y="151" text-anchor="middle" class="tag">1 text</text>
+        <text x="285" y="151" text-anchor="middle" class="tag">8 previous reply</text>
+        <text x="573" y="151" text-anchor="middle" class="tag">8 caller</text>
+        <rect data-merge="previous" x="30" y="168" width="320" height="80" rx="9" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
+        <text x="48" y="192" class="small strong">PREVIOUS = old reply row</text>
+        <text x="48" y="224" class="code">[{PP_MERGE_PREVIOUS.join(', ')}]</text>
+        <rect data-merge="current" x="370" y="168" width="320" height="80" rx="9" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
+        <text x="388" y="192" class="small strong">CURRENT = new reply row</text>
+        <text x="388" y="224" class="code">[{PP_MERGE_CURRENT.join(', ')}]</text>
+        <rect x="30" y="260" width="10" height="10" rx="2" fill="var(--accent)" />
+        <text x="48" y="270" class="tag">{t('blue = previous row', '蓝 = 旧回答行')}</text>
+        <rect x="370" y="260" width="10" height="10" rx="2" fill="var(--gen)" />
+        <text x="388" y="270" class="tag">{t('green = current row', '绿 = 当前行')}</text>
+        <rect data-merge="output" x="30" y="292" width="660" height="76" rx="9" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} opacity={phase >= 3 ? 1 : 0.25} />
+        <text x="48" y="319" class="small strong" opacity={phase >= 3 ? 1 : 0.25}>A0 = merged reply frame</text>
+        <text x="48" y="348" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 4 ? `[${PP_MERGE_OUTPUT.join(', ')}]` : '[0, ?, ?, ?, ?, ?, ?, ?]'}</text>
+        <text x="360" y="402" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>A0 = previous cb0 + current cb1…cb7 · 1 + 7 = {PP_CODEBOOKS}</text>
+        <text data-next-question="pcm16" x="360" y="450" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('How do A0, A1 and A2 become PCM16?', 'A0、A1、A2 怎样变成 PCM16？')}</text>
+        <text x="360" y="490" text-anchor="middle" class="footnote">{t('Public merge values · constructed labels, not natural speech', '公开拼接数值 · 构造标签，不是自然语音')}</text>
+      {:else}
+        <text x="18" y="66" class="tag">INPUT · {PP_INPUT_ENTRIES} = 1 + 8 + 8</text>
+        {#each Array(PP_INPUT_ENTRIES) as _, i}
+          <rect x={18 + i * 15} y="76" width="14" height="32" rx="3" fill={i > 0 && i <= 8 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i > 0 && i <= 8 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={25 + i * 15} y="97" text-anchor="middle" class="code">{i === 0 ? 'T' : i <= 8 ? PP_MERGE_PREVIOUS[i - 1] : 'C'}</text>
+        {/each}
+        <text x="25" y="124" text-anchor="middle" class="tag">1 text</text>
+        <text x="111" y="124" text-anchor="middle" class="tag">8 previous</text>
+        <text x="231" y="124" text-anchor="middle" class="tag">8 caller</text>
+        <rect x="18" y="136" width="9" height="9" rx="2" fill="var(--accent)" />
+        <text x="33" y="145" class="tag">{t('blue = previous', '蓝 = 旧行')}</text>
+        <rect x="156" y="136" width="9" height="9" rx="2" fill="var(--gen)" />
+        <text x="171" y="145" class="tag">{t('green = current', '绿 = 当前')}</text>
+        <rect data-merge="previous" x="18" y="156" width="264" height="44" rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
+        <text x="28" y="173" class="small strong">previous = [{PP_MERGE_PREVIOUS.join(', ')}]</text>
+        <text x="28" y="191" class="tag">old reply row</text>
+        <rect data-merge="current" x="18" y="210" width="264" height="44" rx="7" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+        <text x="28" y="227" class="small strong">current = [{PP_MERGE_CURRENT.join(', ')}]</text>
+        <text x="28" y="245" class="tag">new reply row</text>
+        <rect data-merge="output" x="18" y="268" width="264" height="58" rx="7" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 2 : 1} opacity={phase >= 3 ? 1 : 0.25} />
+        <text x="28" y="288" class="small strong" opacity={phase >= 3 ? 1 : 0.25}>A0 = merged frame</text>
+        <text x="28" y="312" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 4 ? `[${PP_MERGE_OUTPUT.join(', ')}]` : '[0, ?, ?, ?, ?, ?, ?, ?]'}</text>
+        <text x="150" y="346" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>previous cb0 + current cb1–7 · 1+7={PP_CODEBOOKS}</text>
+        <text data-next-question="pcm16" x="150" y="370" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('A0–A2 → PCM16: how?', 'A0–A2 → PCM16：怎样？')}</text>
+        <text x="150" y="390" text-anchor="middle" class="footnote">{t('public merge values · constructed labels', '公开拼接值 · 构造标签')}</text>
       {/if}
       {/if}
     </svg>

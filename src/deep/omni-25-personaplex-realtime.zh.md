@@ -81,3 +81,43 @@ $$N_0=F_0+1=1+1=2\qquad N_1=F_1=1\qquad N=N_0+N_1=3$$
 第 3 步放大 A0，用公开拼接例说明为什么一个码来自旧回答行，另外七个来自当前行。
 
 来源：`sglang_omni/models/personaplex/lm_session.py:115-180`；`sglang_omni/models/personaplex/session_hooks.py:34-38,84-105,195-267`；`sglang_omni/models/personaplex/timeline.py:16-18,323-333`；`tests/unit_test/personaplex/test_lm_session.py:157-225`；`tests/unit_test/personaplex/test_session_hooks.py:53-68,196-224`。
+
+## 第 3 步 · 拼接两行回答码
+
+> **一句话：** A0 的码本 0 取旧回答行，码本 1–7 取当前回答行。
+
+### 图上是什么
+
+- 码本是八张声音码表之一，每张表为一帧提供一个码。`cb0` 指第 0 张表。decode 输入有 `1 文本 + 8 旧回答 + 8 caller = 17` 项，图上的格子保留这三组。
+- 旧回答行是 `[0,1,2,3,4,5,6,7]`，当前回答行是 `[10,11,12,13,14,15,16,17]`。这些准确数值来自公开 `output_frame` 测试；A0 和行名是教学标签，不是自然语音输出。
+- 第 1 相认出旧行，第 2 相认出当前行。第 3 相只取旧行的 `cb0`，所以 A0 先是 `[0, ?, ?, ?, ?, ?, ?, ?]`。第 4 相取当前行的 `cb1…cb7`，补成 `[0,11,12,13,14,15,16,17]`。
+- 蓝色表示旧行，绿色表示当前行，都有对应色块。输出帧由一个旧码和七个当前码组成，即 `1 + 7 = 8`。末尾把 A0、A1、A2 交给 code2wav。
+
+### 公式
+
+$$O_0=P_0\qquad O_i=C_i\quad(1\le i\le7)$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---|---|
+| $P_i$ | 旧回答行的码本 $i$ | $P_0=0$ | 公开旧行 fixture |
+| $C_i$ | 当前回答行的码本 $i$ | $C_1=11,\ldots,C_7=17$ | 公开当前行 fixture |
+| $O_i$ | A0 的码本 $i$ | $O_0=0,O_1=11,\ldots,O_7=17$ | `output_frame` |
+
+### 代入图上的数
+
+| 部分 | 输入或操作 | 结果 |
+|---|---|---|
+| decode 输入 | $1+8+8$ | 17 项 |
+| A0 码本 0 | 旧行 $P_0$ | 0 |
+| A0 码本 1–7 | 当前行 $C_1\ldots C_7$ | 11、12、13、14、15、16、17 |
+| A0 合计 | 1 个旧码 + 7 个当前码 | 8 个码 |
+
+### 源码背景 · 未画出
+
+码本 0 的延迟是 0，另外七个码本晚一帧。因此完整输出帧取旧行的第一个码和当前行的其余码。这也解释第 2 步的首个输出为什么包含 prompt 的最后一帧。测试证明码的选择，不证明发音、输出质量或实时延迟。离线的 chunk ramp 不在本步实时拼接范围内。
+
+### 接下来
+
+第 4 步把三个拼好的帧送入同一个 Mimi session slot，推导先 160 ms、后 80 ms 的 PCM16，并让空输入结束不再做前向。
+
+来源：`sglang_omni/models/personaplex/architecture.py:14-24,36-39,112-115`；`sglang_omni/models/personaplex/timeline.py:16-18,323-333`；`tests/unit_test/personaplex/test_timeline.py:123-126`。
