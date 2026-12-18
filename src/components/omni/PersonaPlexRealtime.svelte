@@ -107,7 +107,7 @@
   const desktopPoint = $derived(phase === 0 ? { x: 30, y: 190 } : { x: 105 + travellerStage * 170, y: 190 });
   const phonePoint = $derived(phase === 0 ? { x: 20, y: 176 } : { x: 85 + (travellerStage % 2) * 150, y: 176 + Math.floor(travellerStage / 2) * 62 });
   const forwardsDone = $derived([0, 1, 2, 2, 2, 3, 3, 3][phase]);
-  const replyFramesDone = $derived([0, 0, 0, 2, 2, 2, 2, 3, 3][phase]);
+  const replyFramesDone = $derived([0, 0, 0, 2, 2, 2, 3, 3, 3][phase]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
@@ -169,20 +169,20 @@
       {/if}
       {:else if cur.scene === 'forwards'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-      <text x={phone ? 18 : 30} y={phone ? 40 : 50} class="small">{t('forward = one LM pass · A0/A1/A2 = reply frames', '前向 = LM 计算一遍 · A0/A1/A2 = 回答帧')}</text>
-      <text x={phone ? 18 : 30} y={phone ? 58 : 72} class="small">{t('forward reads: before C0 → C0 · later: C1', '前向读取：先 C0 之前 → C0 · 后续：C1')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 40 : 50} class="small">{t(phone ? 'forward = one LM pass · F = caller frames' : 'forward = one LM pass · F = caller frames per unit · A0/A1/A2 = reply frames', phone ? '前向 = LM 计算一遍 · F = caller 帧数' : '前向 = LM 计算一遍 · F = 单元内 caller 帧数 · A0/A1/A2 = 回答帧')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 58 : 72} class="small">{t(phone ? '[frames, codes] · P = prompt row · R = new LM row' : '[frames, codes per frame] · P = the last prompt row · R0/R1/R2 = new LM rows', phone ? '[帧数, 码数] · P = prompt 行 · R = 新 LM 行' : '[帧数, 每帧码数] · P = prompt 最后一行 · R0/R1/R2 = 新 LM 行')}</text>
       {#if !phone}
         <g data-unit="first">
           <rect x="30" y="82" width="320" height="286" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="48" y="108" class="small strong">FIRST UNIT · F + 1</text>
           <text x="48" y="136" class="code">input C0 · 1 caller frame</text>
           <rect data-forward="A0" x="48" y="154" width="130" height="48" rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} opacity={phase >= 1 ? 1 : 0.25} />
-          <text x="113" y="184" text-anchor="middle" class="code" opacity={phase >= 1 ? 1 : 0.25}>before C0 → A0</text>
+          <text x="113" y="184" text-anchor="middle" class="code" opacity={phase >= 1 ? 1 : 0.25}>before C0 → R0</text>
           <rect data-forward="A1" x="200" y="154" width="130" height="48" rx="7" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} opacity={phase >= 2 ? 1 : 0.25} />
-          <text x="265" y="184" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0.25}>reads C0 → A1</text>
+          <text x="265" y="184" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0.25}>reads C0 → R1</text>
           <rect data-unit-output="first" x="48" y="230" width="282" height="58" rx="8" fill={phase >= 3 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 3 ? 3 : 1} opacity={phase >= 3 ? 1 : 0.25} />
-          <text x="189" y="255" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.25}>output: A0 + A1</text>
-          <text x="189" y="278" text-anchor="middle" class="tag" opacity={phase >= 3 ? 1 : 0.25}>{PP_FIRST_OUTPUT_FRAMES} frames · codes [{PP_FIRST_OUTPUT_FRAMES}, 8]</text>
+          <text x="189" y="255" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.25}>P + R0 → A0 · R0 + R1 → A1</text>
+          <text x="189" y="278" text-anchor="middle" class="tag" opacity={phase >= 3 ? 1 : 0.25}>[{PP_FIRST_OUTPUT_FRAMES}, 8] = {PP_FIRST_OUTPUT_FRAMES} frames × 8 codes</text>
           <text x="48" y="330" class="tag">{t('first = before C0, then C0', '首个 = 先 C0 之前，再 C0')}</text>
           <rect x="48" y="344" width="10" height="10" rx="2" fill="var(--accent)" />
           <text x="66" y="354" class="tag">{t('blue = LM forwards', '蓝 = LM 前向')}</text>
@@ -192,13 +192,13 @@
           <text x="388" y="108" class="small strong">LATER UNIT · F</text>
           <text x="388" y="136" class="code" opacity={phase >= 4 ? 1 : 0.25}>{phase >= 4 ? 'input C1 · 1 caller frame' : 'input: waiting'}</text>
           <rect data-forward="A2" x="460" y="154" width="130" height="48" rx="7" fill={phase >= 5 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 3 : 1} opacity={phase >= 5 ? 1 : 0.25} />
-          <text x="525" y="184" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.25}>reads C1 → A2</text>
+          <text x="525" y="184" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.25}>reads C1 → R2</text>
           <rect data-unit-output="later" x="388" y="230" width="282" height="58" rx="8" fill={phase >= 6 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 6 ? 3 : 1} opacity={phase >= 6 ? 1 : 0.25} />
-          <text x="529" y="255" text-anchor="middle" class="code" opacity={phase >= 6 ? 1 : 0.25}>output: A2</text>
-          <text x="529" y="278" text-anchor="middle" class="tag" opacity={phase >= 6 ? 1 : 0.25}>{PP_SECOND_OUTPUT_FRAMES} frame · codes [{PP_SECOND_OUTPUT_FRAMES}, 8]</text>
+          <text x="529" y="255" text-anchor="middle" class="code" opacity={phase >= 6 ? 1 : 0.25}>R1 + R2 → A2</text>
+          <text x="529" y="278" text-anchor="middle" class="tag" opacity={phase >= 6 ? 1 : 0.25}>[{PP_SECOND_OUTPUT_FRAMES}, 8] = {PP_SECOND_OUTPUT_FRAMES} frame × 8 codes</text>
           <text x="388" y="330" class="tag">{t('later = one forward for C1', '后续 = 为 C1 做一次前向')}</text>
           <rect x="388" y="344" width="10" height="10" rx="2" fill="var(--gen)" />
-          <text x="406" y="354" class="tag">{t('green = packaged reply frames', '绿 = 装好的回答帧')}</text>
+          <text x="406" y="354" class="tag">{t('orange = packaged reply frames', '橙 = 装好的回答帧')}</text>
         </g>
         <text x="360" y="400" text-anchor="middle" class="code">forwards done = {forwardsDone} · reply frames = {replyFramesDone}</text>
         <text x="360" y="428" text-anchor="middle" class="small strong">first: F + 1 = 1 + 1 = {PP_FIRST_UNIT_FORWARDS} · later: F = {PP_LATER_UNIT_FORWARDS} · total = {PP_TOTAL_FORWARDS}</text>
@@ -210,12 +210,13 @@
           <text x="28" y="85" class="small strong">FIRST · F + 1</text>
           <text x="28" y="108" class="code">C0 · 1 frame</text>
           <rect data-forward="A0" x="28" y="122" width="106" height="32" rx="5" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 1 ? 1 : 0.25} />
-          <text x="81" y="143" text-anchor="middle" class="code" opacity={phase >= 1 ? 1 : 0.25}>→ A0</text>
+          <text x="81" y="143" text-anchor="middle" class="code" opacity={phase >= 1 ? 1 : 0.25}>before C0 → R0</text>
           <rect data-forward="A1" x="28" y="164" width="106" height="32" rx="5" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 2 ? 1 : 0.25} />
-          <text x="81" y="185" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0.25}>→ A1</text>
+          <text x="81" y="185" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0.25}>reads C0 → R1</text>
           <rect data-unit-output="first" x="28" y="216" width="106" height="50" rx="6" fill={phase >= 3 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--gen)' : 'var(--line)'} opacity={phase >= 3 ? 1 : 0.25} />
-          <text x="81" y="237" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.25}>A0 + A1</text>
-          <text x="81" y="256" text-anchor="middle" class="tag" opacity={phase >= 3 ? 1 : 0.25}>[{PP_FIRST_OUTPUT_FRAMES}, 8] · {PP_FIRST_OUTPUT_FRAMES} frames</text>
+          <text x="81" y="231" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.25}>P+R0 → A0</text>
+          <text x="81" y="246" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.25}>R0+R1 → A1</text>
+          <text x="81" y="261" text-anchor="middle" class="tag" opacity={phase >= 3 ? 1 : 0.25}>[{PP_FIRST_OUTPUT_FRAMES}, 8] · {PP_FIRST_OUTPUT_FRAMES} frames</text>
           <rect x="28" y="278" width="9" height="9" rx="2" fill="var(--accent)" />
           <text x="43" y="287" class="tag">{t('blue = forwards', '蓝 = 前向')}</text>
         </g>
@@ -224,12 +225,12 @@
           <text x="166" y="85" class="small strong">LATER · F</text>
           <text x="166" y="108" class="code" opacity={phase >= 4 ? 1 : 0.25}>{phase >= 4 ? 'C1 · 1 frame' : 'waiting'}</text>
           <rect data-forward="A2" x="166" y="164" width="106" height="32" rx="5" fill={phase >= 5 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 5 ? 1 : 0.25} />
-          <text x="219" y="185" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.25}>→ A2</text>
+          <text x="219" y="185" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.25}>reads C1 → R2</text>
           <rect data-unit-output="later" x="166" y="216" width="106" height="50" rx="6" fill={phase >= 6 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--gen)' : 'var(--line)'} opacity={phase >= 6 ? 1 : 0.25} />
-          <text x="219" y="237" text-anchor="middle" class="code" opacity={phase >= 6 ? 1 : 0.25}>A2</text>
+          <text x="219" y="237" text-anchor="middle" class="code" opacity={phase >= 6 ? 1 : 0.25}>R1+R2 → A2</text>
           <text x="219" y="256" text-anchor="middle" class="tag" opacity={phase >= 6 ? 1 : 0.25}>[{PP_SECOND_OUTPUT_FRAMES}, 8] · {PP_SECOND_OUTPUT_FRAMES} frame</text>
           <rect x="166" y="278" width="9" height="9" rx="2" fill="var(--gen)" />
-          <text x="181" y="287" class="tag">{t('green = outputs', '绿 = 输出')}</text>
+          <text x="181" y="287" class="tag">{t('orange = outputs', '橙 = 输出')}</text>
         </g>
         <text x="150" y="320" text-anchor="middle" class="code">forwards {forwardsDone} · frames {replyFramesDone}</text>
         <text x="150" y="342" text-anchor="middle" class="small strong">first 1+1={PP_FIRST_UNIT_FORWARDS} · later 1={PP_LATER_UNIT_FORWARDS} · total {PP_TOTAL_FORWARDS}</text>
@@ -249,10 +250,10 @@
         <text x="285" y="151" text-anchor="middle" class="tag">8 previous reply</text>
         <text x="573" y="151" text-anchor="middle" class="tag">8 caller</text>
         <rect data-merge="previous" x="30" y="168" width="320" height="80" rx="9" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
-        <text x="48" y="192" class="small strong">PREVIOUS = old reply row</text>
+        <text x="48" y="192" class="small strong">P = prompt's last reply row</text>
         <text x="48" y="224" class="code">[{PP_MERGE_PREVIOUS.join(', ')}]</text>
         <rect data-merge="current" x="370" y="168" width="320" height="80" rx="9" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
-        <text x="388" y="192" class="small strong">CURRENT = new reply row</text>
+        <text x="388" y="192" class="small strong">R0 = predicted before C0</text>
         <text x="388" y="224" class="code">[{PP_MERGE_CURRENT.join(', ')}]</text>
         <rect x="30" y="260" width="10" height="10" rx="2" fill="var(--accent)" />
         <text x="48" y="270" class="tag">{t('blue = previous row', '蓝 = 旧回答行')}</text>
@@ -261,7 +262,7 @@
         <rect data-merge="output" x="30" y="292" width="660" height="76" rx="9" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} opacity={phase >= 3 ? 1 : 0.25} />
         <text x="48" y="319" class="small strong" opacity={phase >= 3 ? 1 : 0.25}>A0 = merged reply frame</text>
         <text x="48" y="348" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 4 ? `[${PP_MERGE_OUTPUT.join(', ')}]` : '[0, ?, ?, ?, ?, ?, ?, ?]'}</text>
-        <text x="360" y="402" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>A0 = previous cb0 + current cb1…cb7 · 1 + 7 = {PP_CODEBOOKS}</text>
+        <text x="360" y="402" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>A0 = P cb0 + R0 cb1…cb7 · 1 + 7 = {PP_CODEBOOKS}</text>
         <text data-next-question="pcm16" x="360" y="450" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('How do A0, A1 and A2 become PCM16?', 'A0、A1、A2 怎样变成 PCM16？')}</text>
         <text x="360" y="490" text-anchor="middle" class="footnote">{t('Public merge values · constructed labels, not natural speech', '公开拼接数值 · 构造标签，不是自然语音')}</text>
       {:else}
@@ -278,15 +279,15 @@
         <rect x="156" y="136" width="9" height="9" rx="2" fill="var(--gen)" />
         <text x="171" y="145" class="tag">{t('green = current', '绿 = 当前')}</text>
         <rect data-merge="previous" x="18" y="156" width="264" height="44" rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
-        <text x="28" y="173" class="small strong">previous = [{PP_MERGE_PREVIOUS.join(', ')}]</text>
-        <text x="28" y="191" class="tag">old reply row</text>
+        <text x="28" y="173" class="small strong">P = [{PP_MERGE_PREVIOUS.join(', ')}]</text>
+        <text x="28" y="191" class="tag">prompt's last row</text>
         <rect data-merge="current" x="18" y="210" width="264" height="44" rx="7" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
-        <text x="28" y="227" class="small strong">current = [{PP_MERGE_CURRENT.join(', ')}]</text>
-        <text x="28" y="245" class="tag">new reply row</text>
+        <text x="28" y="227" class="small strong">R0 = [{PP_MERGE_CURRENT.join(', ')}]</text>
+        <text x="28" y="245" class="tag">predicted before C0</text>
         <rect data-merge="output" x="18" y="268" width="264" height="58" rx="7" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 2 : 1} opacity={phase >= 3 ? 1 : 0.25} />
         <text x="28" y="288" class="small strong" opacity={phase >= 3 ? 1 : 0.25}>A0 = merged frame</text>
         <text x="28" y="312" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 4 ? `[${PP_MERGE_OUTPUT.join(', ')}]` : '[0, ?, ?, ?, ?, ?, ?, ?]'}</text>
-        <text x="150" y="346" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>previous cb0 + current cb1–7 · 1+7={PP_CODEBOOKS}</text>
+        <text x="150" y="346" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>P cb0 + R0 cb1–7 · 1+7={PP_CODEBOOKS}</text>
         <text data-next-question="pcm16" x="150" y="370" text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('A0–A2 → PCM16: how?', 'A0–A2 → PCM16：怎样？')}</text>
         <text x="150" y="390" text-anchor="middle" class="footnote">{t('public merge values · constructed labels', '公开拼接值 · 构造标签')}</text>
       {/if}

@@ -47,38 +47,39 @@ Sources: `docs/cookbook/personaplex.md:34-39,69-75,95-106`; `sglang_omni/models/
 
 ### On the stage
 
-- A forward is one LM pass. A0, A1 and A2 name reply frames, not caller frames. C0 remains the first unit's caller input and C1 is the later unit's caller input.
-- Forward `j` reads caller frame `j−1`. The first panel applies `F + 1` with `F = 1`: phase 1 runs before C0 and creates A0, then phase 2 reads C0 and creates A1. Phase 3 packages both as `[2, 8]`: two reply frames with eight codes each.
-- The later panel applies `F = 1`. C1 arrives in phase 4 without changing either counter. Phase 5 reads C1 in one forward and creates A2. Phase 6 packages it as `[1, 8]`.
-- The counter separates completed forwards from packaged reply frames. After C1 arrives it reads two forwards and two frames; after A2 it reads three forwards and two frames; after the later output it reads three and three.
-- The first panel's bottom line says `before C0, then C0`; the later panel says `one forward for C1`. Blue swatches label LM forwards and green swatches label packaged reply frames in both layouts. The final arithmetic is `first 1 + 1 = 2`, `later 1 = 1`, and `total = 3` forwards and reply frames. The closing question asks which two rows supply A0's codes.
+- A forward is one LM pass. `F` counts caller frames in one unit. A0, A1 and A2 name completed reply frames, not caller frames. P is the prompt's last reply row; R0, R1 and R2 are new rows predicted by the LM. The shape `[frames, codes]` gives reply frames and codes per frame.
+- Forward `j` reads caller frame `j−1`. The first panel applies `F + 1` with `F = 1`: phase 1 runs before C0 and predicts R0, then phase 2 reads C0 and predicts R1. Phase 3 packages P + R0 as A0 and R0 + R1 as A1, returning `[2, 8]`: two reply frames with eight codes each.
+- The later panel applies `F = 1`. C1 arrives in phase 4 without changing either counter. Phase 5 reads C1 and predicts R2. Phase 6 packages R1 + R2 as A2 and returns `[1, 8]`. The packaged-frame counter changes to three in the same phase, not one phase later.
+- The counter separates completed forwards from packaged reply frames. After C1 arrives it reads two forwards and two frames; after R2 it reads three forwards and two frames; after the later output it reads three and three.
+- On desktop, the first panel's bottom line says `before C0, then C0`; the later panel says `one forward for C1`. On phone, the forward cards carry the same rule. Blue swatches label LM forwards and orange swatches label packaged reply frames in both layouts. The final arithmetic is `first 1 + 1 = 2`, `later 1 = 1`, and `total = 3` forwards and reply frames. The closing question asks which two rows supply A0's codes.
 
 ### Formula
 
-$$N_0=F_0+1=1+1=2\qquad N_1=F_1=1\qquad N=N_0+N_1=3$$
+$$J_0=F_0+1=2\qquad J_1=F_1=1\qquad J=J_0+J_1=3$$
+$$Q_0=J_0=2\qquad Q_1=J_1=1\qquad Q=Q_0+Q_1=3$$
 
 | Symbol | What it is | Value on this slide | Source |
 |---|---|---:|---|
 | $F_0$ | Caller frames in the first unit | 1 | Constructed C0 |
 | $F_1$ | Caller frames in the later unit | 1 | Constructed C1 |
-| $N_0$ | First-unit forwards and returned reply frames | 2 | `PersonaPlexSessionAdapter.build` and `Code2WavHooks` |
-| $N_1$ | Later-unit forwards and returned reply frames | 1 | `PersonaPlexSessionAdapter.build` and `Code2WavHooks` |
+| $J_0,J_1,J$ | First-unit, later-unit and total LM forwards | 2, 1, 3 | `PersonaPlexSessionAdapter.build` |
+| $Q_0,Q_1,Q$ | First-unit, later-unit and total packaged reply frames | 2, 1, 3 | `Code2WavHooks` |
 
 ### The numbers on the stage
 
 | Unit | Inputs | Forwards | Output codes | Meaning |
 |---|---|---:|---|---|
-| First | C0, one caller frame | 2, producing A0 and A1 | `[2, 8]` | The first unit includes one extra forward |
-| Later | C1, one caller frame | 1, producing A2 | `[1, 8]` | The retained timeline advances once |
+| First | C0, one caller frame | 2, predicting R0 and R1 | P + R0 → A0; R0 + R1 → A1; `[2, 8]` | The first unit includes one extra forward |
+| Later | C1, one caller frame | 1, predicting R2 | R1 + R2 → A2; `[1, 8]` | The retained timeline advances once |
 | Total | C0 + C1 | $2+1=3$ | 3 reply frames | No end-of-input has arrived |
 
 ### Source background · not drawn
 
-The public adapter test also splits four caller frames as `[2,1,1]`. It shows the general rule: the first unit with `F` caller frames runs `F+1` forwards, while each later unit runs one per caller frame. This chapter uses one-frame units to match the realtime media cadence. The first output includes the prompt's last frame and one newly completed frame. The fake model and synthetic codes in the tests establish state movement and shapes, not natural speech, response time, or output quality.
+The public adapter test also splits four caller frames as `[2,1,1]`. It shows the general rule: the first unit with `F` caller frames runs `F+1` forwards, while each later unit runs one per caller frame. This chapter uses one-frame units to match the realtime media cadence. The first output includes A0, completed from the prompt's last row P and R0, plus A1, completed from R0 and R1. The fake model and synthetic codes in the tests establish state movement and shapes, not natural speech, response time, or output quality.
 
 ### Next
 
-Step 3 zooms into A0. It uses the public merge example to show why one code comes from the previous reply row and seven come from the current row.
+Step 3 zooms into A0. It uses the public merge example to show why one code comes from P and seven come from R0.
 
 Sources: `sglang_omni/models/personaplex/lm_session.py:115-180`; `sglang_omni/models/personaplex/session_hooks.py:34-38,84-105,195-267`; `sglang_omni/models/personaplex/timeline.py:16-18,323-333`; `tests/unit_test/personaplex/test_lm_session.py:157-225`; `tests/unit_test/personaplex/test_session_hooks.py:53-68,196-224`.
 
@@ -89,18 +90,18 @@ Sources: `sglang_omni/models/personaplex/lm_session.py:115-180`; `sglang_omni/mo
 ### On the stage
 
 - A codebook is one of eight tables of sound codes, and each table supplies one code for a frame. `cb0` means table 0. The decode input has `1 text + 8 previous reply + 8 caller = 17` entries; the visible cells preserve that grouping.
-- The previous reply row is `[0,1,2,3,4,5,6,7]`. The current reply row is `[10,11,12,13,14,15,16,17]`. These exact values come from the public `output_frame` test; A0 and the row labels are teaching labels, not natural speech output.
+- P, the prompt's last reply row from Step 2, is `[0,1,2,3,4,5,6,7]`. R0, predicted before C0, is `[10,11,12,13,14,15,16,17]`. These exact values come from the public `output_frame` test; A0 and the row labels are teaching labels, not natural speech output.
 - Phase 1 identifies the previous row. Phase 2 identifies the current row. Phase 3 takes only previous `cb0`, so A0 starts as `[0, ?, ?, ?, ?, ?, ?, ?]`. Phase 4 takes current `cb1…cb7` and completes `[0,11,12,13,14,15,16,17]`.
 - Blue marks the previous row and green marks the current row, with matching swatches. The output frame combines one previous code with seven current codes, `1 + 7 = 8`. The final question sends A0, A1 and A2 to code2wav.
 
 ### Formula
 
-$$O_0=P_0\qquad O_i=C_i\quad(1\le i\le7)$$
+$$O_0=P_0\qquad O_i=R_{0,i}\quad(1\le i\le7)$$
 
 | Symbol | What it is | Value on this slide | Source |
 |---|---|---|---|
 | $P_i$ | Previous reply row's codebook $i$ | $P_0=0$ | Public previous-row fixture |
-| $C_i$ | Current reply row's codebook $i$ | $C_1=11,\ldots,C_7=17$ | Public current-row fixture |
+| $R_{0,i}$ | R0's codebook $i$ | $R_{0,1}=11,\ldots,R_{0,7}=17$ | Public current-row fixture |
 | $O_i$ | A0's codebook $i$ | $O_0=0,O_1=11,\ldots,O_7=17$ | `output_frame` |
 
 ### The numbers on the stage
@@ -109,7 +110,7 @@ $$O_0=P_0\qquad O_i=C_i\quad(1\le i\le7)$$
 |---|---|---|
 | Decode input | $1+8+8$ | 17 entries |
 | A0 codebook 0 | previous $P_0$ | 0 |
-| A0 codebooks 1–7 | current $C_1\ldots C_7$ | 11, 12, 13, 14, 15, 16, 17 |
+| A0 codebooks 1–7 | R0's $R_{0,1}\ldots R_{0,7}$ | 11, 12, 13, 14, 15, 16, 17 |
 | A0 total | $1$ previous code $+7$ current codes | 8 codes |
 
 ### Source background · not drawn

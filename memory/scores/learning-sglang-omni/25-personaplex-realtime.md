@@ -7,6 +7,7 @@ Draft chapter remains `ready:false`. Each row covers the named step and its adja
 | Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Final-display holes | Weakest criteria | Date |
 |---|---|---:|---:|---:|---:|---|---|
 | 1 | A new piece of sound arrives every 80 ms, so the next piece of the reply must be ready in time. | 12 | 24 | 0 | 0 | none after review | 2026-12-18 |
+| 2 | The first unit does two LM passes and packages two reply frames; the next does one and packages one. | 12 | 24 | 0 | 0 | none after review | 2026-12-18 |
 
 Step 1 evidence: `.bot/out/omni25-independent-review/step1-rereview/step1-matrix.json` — English and Chinese desktop plus 360/390/430 px phones, phases 0 and 6, zero content or display holes. The separate deadline ruler is not the response built in this chapter; preprocessing hands C0 to Mimi, the caller-input record remains on phones, and the orange swatch matches its label.
 
@@ -17,3 +18,4 @@ Step 1 evidence: `.bot/out/omni25-independent-review/step1-rereview/step1-matrix
 - 临时将本章标 ready 后 build **140 页**成功，随后恢复临时改动；两次 transcript 完全相同，SHA-256 `5e1dea0feed99672b73bd51524249613603f2c9e47695caefeac386c964c8939`。英中三宽 mobile、逐步中文 mobile、readability、deep-check 与 zh-check 全过。
 - 最终舞台矩阵 **27 entries**、deep drawer **40 combinations** 均无执行错误或 scoped 布局失败；串行语言复核 `mismatches=[]`，代表早相与末相实图已目检。公开实现 pin `2778b7e9af` 的媒体常量、forward、延迟合并、PCM16、时间戳、输出转换、empty EOS 与 cancel/truncate 边界均已核对。
 - 独立 reviewer 子代理因 API key 未授权未运行；真实儿童冷读、真实 PersonaPlex／模型／GPU／realtime session／部署／辅助技术验证未运行。证据 `state/coord-1218-0751-review/fixed-review.md`、`probe/`。
+Step 2 evidence: `.bot/out/omni25-independent-review/step2-review/matrix.json` — 32 combinations, 128 normal-animation phase states and 16 reduced-motion final states, failures=[]. Phase 6 packages A2 and changes the reply-frame count to three in the same phase. Phone cards preserve every caller input, P/R identities reach Step 3, and the deep formulas use J for forwards and Q for packaged frames.
