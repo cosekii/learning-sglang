@@ -2,13 +2,13 @@
 
 ## 2026-12-18 协调固定复审 · ML-202 Step 5
 
-固定 `6b4b59b00a53e5e361ccab72d6ae0a38dcc21922`。Step 5 与 Step 4→5 接缝各 **12/12、24/24、0 内容洞、0 最终显示洞 scoped GO**，**ML-202 的已审范围关闭，只余 Step 6**；本章保持 `ready:false`，不扩其他步、后续提交或全章。
+固定 `6b4b59b00a53e5e361ccab72d6ae0a38dcc21922`。Step 5 与 Step 4→5 接缝各 **12/12、24/24、0 内容洞、0 最终显示洞 scoped GO**，**ML-202 的 Steps 1–5 已审范围通过，finding 保持开放，只余 Step 6**；本章保持 `ready:false`，不扩其他步、后续提交或全章。
 
 - 协调逐项核对两条 async 路径：`tcgen05.mma` 完成才让 `D0=2×3+4=10` 在 TMEM 可读并允许 `tcgen05.ld` 开始；`tcgen05.wait::ld` 完成后，输出才读取目的地 register。台上写出 `2 waits = 1 for MMA + 1 for the register load`，没有新增时间或性能声明。Step 4 的问题由 Step 5 的两道等待门回答。
 - Step 5 独立审计 **13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**；Step 4 接缝回归同计数零失败。覆盖英中桌面、英中三宽手机、direct／previous、五相、reduced motion、双语抽屉、ARIA 和当前对象 accent。最低桌面／手机字 **11.0000097／10 CSS px**，controls 最大底边 **831.1875 < 844**。
 - 固定 build **141 页**；transcript 两次同 SHA-256 `6578b005cf8bc2fa19132c7c7d04a51808dbc1e70fa4ba1ecd874d4a03c598bb`、5 steps、0 flags；Step 5 readability **0 mechanical problems**，deep-check **ok（5 steps）**，zh-check **all clear**，全章英文及 Step 5 中文三宽 mobile 均 **no layout breaks**。
 - 协调已目检英中桌面／手机、中间相、终相和双语抽屉代表图；代表图 `state/coord-1218-2200-review/ml47-step5-audit/s5-zh-390-direct-final.png`。R1：「先等矩阵算完，再等结果装进小存储，输出才能读 10。」
-- 独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。新增／关闭 finding **0／1**。
+- 独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。新增／关闭 finding **0／0**；ML-202 仅余 Step 6。
 
 | 范围 | 易读 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 | verdict |
 |---|---:|---:|---:|---:|---|
