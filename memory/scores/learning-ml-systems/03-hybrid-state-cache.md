@@ -1,5 +1,16 @@
 # 第 3 章评分卡 · Prefix state in hybrid models
 
+## 2026-12-18 ML-164 跨书回指与手机首屏
+
+- **ML-164 作者修复完成，待协调固定复审，不自行销项。** Step 2 的舞台、双语 deep 和出处说明都明确写 `Learning SGLang Ch. 8 Steps 2–3`；双语 deep 与 MDX 链接到 `/learning-sglang/ch/08-prefix-caching/?step=2`。目标章 Step 2 讲共享 page，Step 3 讲从头匹配，回指不再落到本书的 FSDP2 章。
+- 首轮定点审计发现手机图、caption 和 controls 不能同屏。只压缩 Step 2 手机构图，图高由 460 改为 292 units；桌面、四个相位、5,500 格复用、40 个新 token 和 Step 1→2→3 接缝不变。最终 104 条记录、80 个舞台状态、8 个 deep 状态，`failures=[]`；最低可见字 **10.999998 CSS px**，手机 controls 最大底边 **843.203125 < 844**，目标链接 HTTP 200。证据 `.bot/out/ml164-audit/report.json`。
+- pstack-reviewer 因配置模型不存在未运行。general reviewer 独立复跑并终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「两条请求开头相同，新请求复用已经算好的 5,500 格，只算自己的 40 个新 token。」真实儿童冷读未运行。
+- 最终 build **140 页**；transcript 连跑同 SHA-256 `c46bb5abdd0cad990a0d35f838c7b7c9f0a8984b1087d275bca9f3641b497a0d`；Step 2 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；本章英文及 Step 2 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。代表图 `.bot/out/ml164-after/s2-zh-390-final.png`；当前模型与 reviewer 均未读取 PNG，不声称视觉通过。真实模型、GPU 和全站回归未运行。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.3 Step 2（含 Step 1→2→3 接缝） | 两条请求开头相同，新请求复用已经算好的 5,500 格，只算自己的 40 个新 token。 | 12 | 24 | 0 | 0 |
+
 ## 2026-11-27 ML-45 中间相地标验算
 
 - **ML-45 作者修复完成，待协调固定复审，不自行销项。** Step 4 改为六相，新增独立的 M 相位：先显示 `5,514 − 4,536 = 978`，再显示 `978 + 44 = 1,022`。箭头按 P、M、E 地标分段移动，不再把 511 画到 M。

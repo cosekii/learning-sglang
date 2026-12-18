@@ -71,7 +71,7 @@
     return () => timers.forEach(clearTimeout);
   });
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? 460 : 410);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 ? 292 : 460) : 410);
   const waitWidth = (seconds: number, width: number) => seconds / HYBRID_SHORT_WAIT_DEFAULT_S * width;
   const replayed = $derived(phase >= 4 ? HYBRID_LOG_REPLAY_POSITIONS : phase === 3 ? HYBRID_LOG_PREFIX_REPLAY_POSITIONS : 0);
   const replayPositionX = (count: number, start: number, match: number, end: number) => count <= HYBRID_LOG_PREFIX_REPLAY_POSITIONS
@@ -150,7 +150,7 @@
         </defs>
         {#if !phone}
           <text x="38" y="30" class="title">{t('Full attention · one K/V slot per token', '全注意力 · 每个 token 一格 K/V')}</text>
-          <text x="38" y="55" class="label">{t('Ch. 8 Steps 2–3 · matching starts at token 1', 'Ch. 8 Steps 2–3 · 从第 1 个 token 开始匹配')}</text>
+          <text x="38" y="55" class="label">{t('Learning SGLang Ch. 8 Steps 2–3 · matching starts at token 1', 'Learning SGLang 第 8 章第 2–3 步 · 从第 1 个 token 开始匹配')}</text>
 
           <text x="40" y="96" class="small strong">{t('old request', '旧请求')}</text>
           <rect x="170" y="72" width="350" height="32" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -183,40 +183,39 @@
             <text x="360" y="364" text-anchor="middle" class="small">{t('blue = reuse · orange = compute · hatch = release', '蓝 = 复用 · 橙 = 计算 · 斜线 = 释放')}</text>
           </g>
         {:else}
-          <text x="18" y="27" class="title">{t('Full attention', '全注意力')}</text>
-          <text x="18" y="51" class="small">{t('one K/V slot per token', '每个 token 一格 K/V')}</text>
+          <text x="18" y="24" class="title">{t('Full attention', '全注意力')}</text>
+          <text x="18" y="45" class="small">{t('one K/V slot per token', '每个 token 一格 K/V')}</text>
 
-          <text x="20" y="82" class="small strong">{t('old request', '旧请求')}</text>
-          <rect x="40" y="94" width="180" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <rect x="220" y="94" width="60" height="30" rx="5" fill="url(#released-tail)" stroke="var(--muted)" />
-          <text x="130" y="113" text-anchor="middle" class="small">system {HYBRID_SYSTEM_TOKENS.toLocaleString()}</text>
-          <text x="250" y="113" text-anchor="middle" class="small">{t('old', '旧')}{HYBRID_USER_TOKENS}</text>
+          <text x="20" y="64" class="small strong">{t('old request', '旧请求')}</text>
+          <rect x="40" y="72" width="180" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect x="220" y="72" width="60" height="22" rx="5" fill="url(#released-tail)" stroke="var(--muted)" />
+          <text x="130" y="87" text-anchor="middle" class="small">system {HYBRID_SYSTEM_TOKENS.toLocaleString()}</text>
+          <text x="250" y="87" text-anchor="middle" class="small">{t('old', '旧')}{HYBRID_USER_TOKENS}</text>
 
           <g opacity={phase >= 1 ? 1 : 0} >
-            <text x="20" y="154" class="small strong">{t('new request', '新请求')}</text>
-            <rect x="40" y="166" width="180" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <rect x="220" y="166" width="60" height="30" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="130" y="185" text-anchor="middle" class="small">{t('same', '相同')} {HYBRID_SYSTEM_TOKENS.toLocaleString()}</text>
-            <text x="250" y="185" text-anchor="middle" class="small">{t('new', '新')}{HYBRID_USER_TOKENS}</text>
+            <text x="20" y="110" class="small strong">{t('new request', '新请求')}</text>
+            <rect x="40" y="118" width="180" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="220" y="118" width="60" height="22" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="130" y="133" text-anchor="middle" class="small">{t('same', '相同')} {HYBRID_SYSTEM_TOKENS.toLocaleString()}</text>
+            <text x="250" y="133" text-anchor="middle" class="small">{t('new', '新')}{HYBRID_USER_TOKENS}</text>
           </g>
 
           <g opacity={phase >= 2 ? 1 : 0} >
-            <text x="20" y="229" class="small strong">{t('new request’s KV slots', '新请求的 KV 槽位')}</text>
-            <rect x="40" y="242" width="180" height="33" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <rect x="220" y="242" width="60" height="33" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="130" y="263" text-anchor="middle" class="small">{t('reuse', '复用')} {HYBRID_SYSTEM_TOKENS.toLocaleString()}</text>
-            <text x="250" y="263" text-anchor="middle" class="small">{HYBRID_USER_TOKENS} {t('new', '新增')}</text>
-            <rect x="220" y="287" width="60" height="19" rx="4" fill="url(#released-tail)" stroke="var(--muted)" stroke-dasharray="4 3" />
-            <text x="150" y="325" text-anchor="middle" class="small">{t('hatched old tail is released', '斜线旧尾部释放')}</text>
+            <text x="20" y="156" class="small strong">{t('new request’s KV slots', '新请求的 KV 槽位')}</text>
+            <rect x="40" y="164" width="180" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="220" y="164" width="60" height="22" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="130" y="179" text-anchor="middle" class="small">{t('reuse', '复用')} {HYBRID_SYSTEM_TOKENS.toLocaleString()}</text>
+            <text x="250" y="179" text-anchor="middle" class="small">{HYBRID_USER_TOKENS} {t('new', '新增')}</text>
+            <rect x="220" y="191" width="60" height="10" rx="3" fill="url(#released-tail)" stroke="var(--muted)" stroke-dasharray="4 3" />
+            <text x="150" y="214" text-anchor="middle" class="small">{t('hatched old tail is released', '斜线旧尾部释放')}</text>
           </g>
 
           <g opacity={phase >= 3 ? 1 : 0} >
-            <text x="150" y="355" text-anchor="middle" class="result">{HYBRID_PROMPT_TOKENS.toLocaleString()} − {HYBRID_SYSTEM_TOKENS.toLocaleString()} = {HYBRID_FULL_ATTENTION_NEW_TOKENS}</text>
-            <text x="150" y="382" text-anchor="middle" class="small">{t('40 tokens to prefill', '40 个 token 要 prefill')}</text>
-            <text x="150" y="409" text-anchor="middle" class="small">{t('blue = reuse · orange = compute', '蓝 = 复用 · 橙 = 计算')}</text>
+            <text x="150" y="232" text-anchor="middle" class="result">{HYBRID_PROMPT_TOKENS.toLocaleString()} − {HYBRID_SYSTEM_TOKENS.toLocaleString()} = {HYBRID_FULL_ATTENTION_NEW_TOKENS}</text>
+            <text x="150" y="250" text-anchor="middle" class="small">{t('40 tokens to prefill', '40 个 token 要 prefill')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Block widths are schematic.', '色块宽度是示意。')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Block widths are schematic; simplified article example.', '色块宽度是示意；原文简化例。')}</text>
       {:else if step === 2}
         {#if !phone}
           <text x="38" y="30" class="title">{t('Recurrent state · one running summary', 'recurrent state · 一份不断更新的摘要')}</text>
@@ -521,7 +520,7 @@
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('A branch boundary does not guarantee a saved state.', '分叉边界不保证已经保存 state。')}</text>
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{step === 0 ? t('Selected article measurements; not this computer.', '选自原文实测，不是本机实测。') : step === 1 ? t('Simplified article example; Ch. 8 Steps 2–3 covers matching.', '原文简化例；匹配见 Ch. 8 Steps 2–3。') : step === 2 ? t('llama.cpp: previous per-token states are not preserved here.', 'llama.cpp：这里没有保存此前的逐 token state。') : step === 3 ? t('Logged article example; recomputation stays approximate.', '原文日志例；重算 token 保留约数。') : step === 4 ? (phone ? t('SGLang match · positions from Step 4', 'SGLang 匹配 · 位置沿用第 4 步') : t('Pinned SGLang match; earlier positions reused as a schematic.', '固定版 SGLang 匹配逻辑；沿用前面位置作示意。')) : t('Pinned SGLang eviction; positions are schematic.', '固定版 SGLang 淘汰逻辑；位置是示意。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{step === 0 ? t('Selected article measurements; not this computer.', '选自原文实测，不是本机实测。') : step === 1 ? t('Learning SGLang Ch. 8 Steps 2–3 · matching', 'Learning SGLang 第 8 章第 2–3 步 · 前缀匹配') : step === 2 ? t('llama.cpp: previous per-token states are not preserved here.', 'llama.cpp：这里没有保存此前的逐 token state。') : step === 3 ? t('Logged article example; recomputation stays approximate.', '原文日志例；重算 token 保留约数。') : step === 4 ? (phone ? t('SGLang match · positions from Step 4', 'SGLang 匹配 · 位置沿用第 4 步') : t('Pinned SGLang match; earlier positions reused as a schematic.', '固定版 SGLang 匹配逻辑；沿用前面位置作示意。')) : t('Pinned SGLang eviction; positions are schematic.', '固定版 SGLang 淘汰逻辑；位置是示意。')}</text>
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

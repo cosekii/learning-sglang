@@ -42,7 +42,7 @@ Source: `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:245-253,
 
 - Both requests contain a 5,500-token system and a 40-token user. Blue marks the reusable prefix, orange marks the new user to compute and hatching marks old slots to release.
 - The third row isolates the new request's KV cache: read 5,500 existing slots, then write 40 new ones. Each block represents a range of slots; its width is not proportional to token count.
-- Ch. 8 Steps 2–3 established that reuse must start at token 1. The first different token and everything after it form the new tail.
+- [Learning SGLang Ch. 8 Steps 2–3](/learning-sglang/ch/08-prefix-caching/?step=2) established that reuse must start at token 1. The first different token and everything after it form the new tail.
 
 ### Formula and symbols
 
@@ -64,7 +64,7 @@ The K/V at position $i$ depends on tokens $1$ through $i$. Later tokens append n
 
 This result relies on a separate saved value for every position. The next step replaces that history with one recurrent summary.
 
-Sources: `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:71-89`; Ch. 3 Steps 1–3 and Ch. 8 Steps 2–3.
+Sources: `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:71-89`; Learning SGLang Ch. 3 Steps 1–3 and Learning SGLang Ch. 8 Steps 2–3.
 
 ## Step 3 · Recurrent state keeps the current summary
 

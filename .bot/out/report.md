@@ -1,3 +1,23 @@
+## lane k2 · 2026-12-18 · ML-164：Ch.3 Step 2 的跨书前缀缓存回指
+
+- **起点与范围**：HEAD＝`c609b6400a`，工作树干净。ML-231、ML-233～242 与 ML-162 已有本线未审材料，两个有效 P0 已有修复；按 direction 接最老未覆盖合格项 **ML-164**。只改 Ch.3 Step 2 及 Step 1→2→3 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 127)`，没有可定位布局行。
+- **回指修复**：舞台、transcript、双语 deep 和出处说明都明确写 `Learning SGLang Ch. 8 Steps 2–3`，不再用会落到本书 FSDP2 章的裸 `Ch. 8`。双语 deep 与 MDX 都链接 `/learning-sglang/ch/08-prefix-caching/?step=2`；目标 Step 2 展示共享 page，Step 3 展示从头匹配及首个不同 token 后的新尾部。zero-to-sglang Part II Chapter 8 正文和代码篇已核对该机制。
+- **手机跟进**：首轮 104 状态审计发现 Step 2 的手机 controls 最高到 1,063.1875 px，图、caption 和 controls 不能同屏。只压缩该步手机构图，图高由 460 改为 292 units，保留四个相位、5,500 格复用、40 个新 token、释放旧尾部和同一接缝。桌面与其他步未改。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 独立复跑审计、硬门和实际链接导航，终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「两条请求开头相同，新请求复用已经算好的 5,500 格，只算自己的 40 个新 token。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml164-audit/report.json` 为 **104 条记录、80 个舞台状态、8 个 deep 状态，`failures=[]`**，覆盖英中桌面、英中三宽手机、direct／previous、normal／reduced-motion、四个相位、双语抽屉和 Step 2→3 接缝。裸回指扫描为零，deep／prose 链接实际导航到目标章 Step 2，HTTP 200；最低可见字 **10.999998 CSS px**，手机 controls 最大底边 **843.203125 < 844**。
+- **硬门**：最终 build **140 页**；transcript 连跑同 SHA-256 `c46bb5abdd0cad990a0d35f838c7b7c9f0a8984b1087d275bca9f3641b497a0d`、6 steps、0 flags；Step 2 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；本章英文及 Step 2 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **环境与剩余**：代表图 `.bot/out/ml164-after/s2-zh-390-final.png`；当前模型与 reviewer 均未读取 PNG，不声称视觉通过。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭；无 PPID=1 的 headless Chrome，其他非孤儿进程未动。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。ML-164 作者范围已覆盖，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一单元先重读 direction／review，接最老未覆盖合格 ML 项。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.3 Step 2（含 Step 1→2→3 接缝） | 两条请求开头相同，新请求复用已经算好的 5,500 格，只算自己的 40 个新 token。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.3 Step 2 的 ML-164 作者返工，跨书回指改为 Learning SGLang Ch.8 Steps 2–3 并补齐双语链接。
+独立 reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 140 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与 104 条审计全过。
+截图 `.bot/out/ml164-after/s2-zh-390-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/03-hybrid-state-cache/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-75：Ch.12 Step 2 的 VAD 与 full-duplex 首现定义
 
 - **起点与范围**：HEAD＝`c6c7f05891`，工作树干净。只读队列审计排除已关闭、已有待审材料、目标错配和等待坐标迁移的 P0／P1；本书没有下一章或新步可接。按最老未修 P2 取 **Omni-75 的剩余范围**，只改 Ch.12 Step 2、双语 deep／MDX、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `(exit 13)`，没有可定位布局行。

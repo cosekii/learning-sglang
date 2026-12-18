@@ -42,7 +42,7 @@ $$r=\frac{3.95}{0.91}\approx4.3,\qquad \Delta W_{\mathrm{cold}}=28.4-16.9=11.5\ 
 
 - 旧、新请求都有 5,500 token system 和 40 token user。蓝色表示相同且可以复用的前缀，橙色表示要计算的新 user，斜线表示旧 user 的槽位可以释放。
 - 第三行把新请求要用的 KV cache 单独画出：前 5,500 格直接读旧结果，后 40 格写入新结果。每个色块代表一段槽位，宽度不按 token 数成比例。
-- 第 1 本 Ch. 8 Steps 2–3 已经说明：只有从头开始相同的 token 才能复用；第一次不同之后都属于新尾部。
+- [Learning SGLang 第 8 章第 2–3 步](/learning-sglang/ch/08-prefix-caching/?step=2) 已经说明：只有从头开始相同的 token 才能复用；第一次不同之后都属于新尾部。
 
 ### 公式与符号
 
@@ -64,7 +64,7 @@ $$E=5{,}500+40=5{,}540,\qquad C_{\mathrm{KV}}=5{,}540-5{,}500=40$$
 
 这个结果依赖「每个位置都另存一份」。下一步换成只保存一份汇总的 recurrent state。
 
-来源：`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:71-89`；第 1 本 Ch. 3 Steps 1–3、Ch. 8 Steps 2–3。
+来源：`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:71-89`；Learning SGLang Ch. 3 Steps 1–3、Learning SGLang Ch. 8 Steps 2–3。
 
 ## 第 3 步 · recurrent state 只留当前摘要
 
