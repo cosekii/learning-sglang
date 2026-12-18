@@ -24,6 +24,8 @@
     TENSOR_PATH_HOPPER_START_TEXT, TENSOR_PATH_HOPPER_LDO, TENSOR_PATH_HOPPER_SDO,
     TENSOR_PATH_HOPPER_BASE_OFFSET, TENSOR_PATH_HOPPER_SWIZZLE_BYTES,
     TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT,
+    TENSOR_PATH_BLACKWELL_MMA_WAITS, TENSOR_PATH_BLACKWELL_LOAD_WAITS,
+    TENSOR_PATH_BLACKWELL_WAIT_COUNT,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -175,6 +177,38 @@
       phoneZh: `D0=${TENSOR_PATH_D0} → register → 输出处理`,
     },
   ];
+  const blackwellActions: Localized[] = [
+    {
+      en: `${TENSOR_PATH_BLACKWELL_WAIT_COUNT} waits separate starting work from using D0.`,
+      phoneEn: `${TENSOR_PATH_BLACKWELL_WAIT_COUNT} waits before D0 can be used`,
+      zh: `${TENSOR_PATH_BLACKWELL_WAIT_COUNT} 次等待之后，才能使用 D0。`,
+      phoneZh: `${TENSOR_PATH_BLACKWELL_WAIT_COUNT} 次等待后才能用 D0`,
+    },
+    {
+      en: 'The MMA starts now and finishes later. Wait before loading D0.',
+      phoneEn: 'MMA running · wait before the load',
+      zh: 'MMA 现在开始，稍后完成。先等它，再装 D0。',
+      phoneZh: 'MMA 运行中 · 先等它再装入',
+    },
+    {
+      en: `The MMA is complete. D0=${TENSOR_PATH_D0} is ready in TMEM; the load may start.`,
+      phoneEn: `MMA done · D0=${TENSOR_PATH_D0} ready in TMEM`,
+      zh: `MMA 完成。D0=${TENSOR_PATH_D0} 已在 TMEM，可以开始装入。`,
+      phoneZh: `MMA 完成 · D0=${TENSOR_PATH_D0} 已在 TMEM`,
+    },
+    {
+      en: 'The load starts. Its destination registers are not usable yet.',
+      phoneEn: 'load running · registers not usable yet',
+      zh: '开始装入。目的地 register 还不能用。',
+      phoneZh: '装入中 · register 还不能用',
+    },
+    {
+      en: `The load wait is complete. Output may read D0=${TENSOR_PATH_D0} from registers.`,
+      phoneEn: `load wait done · output reads D0=${TENSOR_PATH_D0}`,
+      zh: `装入等待完成。输出可以读取 register 中的 D0=${TENSOR_PATH_D0}。`,
+      phoneZh: `装入等待完成 · 输出读取 D0=${TENSOR_PATH_D0}`,
+    },
+  ];
   const steps = [{
     caption: `The same A0=${TENSOR_PATH_A0}, B0=${TENSOR_PATH_B0} and C0=${TENSOR_PATH_C0} make D0=${TENSOR_PATH_D0}. ${TENSOR_PATH_GENERATION_COUNT} GPU generations use different storage paths.`,
     captionZh: `同样 A0=${TENSOR_PATH_A0}、B0=${TENSOR_PATH_B0}、C0=${TENSOR_PATH_C0} 算出 D0=${TENSOR_PATH_D0}。${TENSOR_PATH_GENERATION_COUNT} 代 GPU 使用不同的存储路径。`,
@@ -191,6 +225,10 @@
     caption: `A ${TENSOR_PATH_HOPPER_DESCRIPTOR_BITS}-bit descriptor tells WGMMA where B lives. The result still lands in registers.`,
     captionZh: `${TENSOR_PATH_HOPPER_DESCRIPTOR_BITS} 位 descriptor 帮 WGMMA 找到 B。结果仍写入 register。`,
     actions: hopperActions, desktopH: 650, phoneH: 400,
+  }, {
+    caption: 'Blackwell writes D0 to TMEM. Two waits keep output from reading it too early.',
+    captionZh: 'Blackwell 把 D0 写入 TMEM。两次等待防止输出过早读取。',
+    actions: blackwellActions, desktopH: 560, phoneH: 400,
   }];
   const generations = [
     {
@@ -591,7 +629,7 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('next: Hopper descriptor · no instruction or GPU ran', '下一步：Hopper descriptor · 未运行指令或 GPU') : t('pinned mappings and ldmatrix rule · no instruction or GPU ran', '固定映射与 ldmatrix 规则 · 未运行指令或 GPU')}</text>
-      {:else}
+      {:else if step === 3}
         <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('Hopper descriptor → B tile', 'Hopper descriptor → B tile') : t('Hopper · one descriptor finds the B tile', 'Hopper · 一份 descriptor 找到 B tile')}</text>
         <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('64-bit recipe · D stays in registers', '64 位寻址说明 · D 留在 register') : t('B stays in SMEM; C and D stay in registers.', 'B 留在 SMEM；C、D 留在 register。')}</text>
         <text x={phone ? 8 : 20} y={phone ? 52 : 76} class="action">{actionText}</text>
@@ -717,8 +755,129 @@
             {/if}
           </g>
         {/if}
-        {#if !phone}<text x={W / 2} y={H - 26} class="footnote" text-anchor="middle">{t('128 B swizzle matches Ch. 46 Step 5 · constructed addresses', '128 B swizzle 与第 46 章第 5 步一致 · 构造地址')}</text>{/if}
-        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed addresses · no GPU ran', '构造地址 · 未运行 GPU') : t('Draft stops here · Blackwell completion is not drawn yet · no GPU ran', '草稿到此为止 · 尚未画出 Blackwell 完成等待 · 未运行 GPU')}</text>
+        {#if phase >= 4}
+          <text x={W / 2} y={phone ? H - 10 : H - 26} class="small" text-anchor="middle">{phone ? t('next: when can Blackwell read D0?', '下一步：Blackwell 何时能读 D0？') : t('Next · when can Blackwell read D0 from TMEM?', '下一步 · Blackwell 何时能读取 TMEM 中的 D0？')}</text>
+        {/if}
+        {#if !phone}<text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{t('constructed addresses · no descriptor encoded or GPU ran', '构造地址 · 未编码 descriptor，未运行 GPU')}</text>{/if}
+      {:else}
+        <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('Blackwell · two waits', 'Blackwell · 两次等待') : t('Blackwell · two waits before output reads D0', 'Blackwell · 输出读取 D0 前要等两次')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('async = start now, finish later', 'async = 现在开始，稍后完成') : t('MMA = matrix multiply-add · async = start now, finish later', 'MMA = 矩阵乘加 · async = 现在开始，稍后完成')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 52 : 76} class="action">{actionText}</text>
+
+        {#if !phone}
+          <g data-mech="blackwell-async" data-state={phase === 0 ? 'current' : 'complete'} data-values={`waits=${TENSOR_PATH_BLACKWELL_WAIT_COUNT};mma=${TENSOR_PATH_BLACKWELL_MMA_WAITS};load=${TENSOR_PATH_BLACKWELL_LOAD_WAITS};async=start now,finish later`} class:current-field={phase === 0}>
+            <rect x="20" y="96" width="680" height="56" rx="9" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="36" y="119" class="small">{TENSOR_PATH_BLACKWELL_WAIT_COUNT} waits = {TENSOR_PATH_BLACKWELL_MMA_WAITS} for MMA + {TENSOR_PATH_BLACKWELL_LOAD_WAITS} for the register load</text>
+            <text x="36" y="140" class="small">{t('wait = do not read the result yet · async follows Ch. 46 Step 4', 'wait = 还不能读结果 · async 已在第 46 章第 4 步解释')}</text>
+          </g>
+
+          <g data-mech="blackwell-mma" data-state={ruleState(1)} data-values={`A0=${TENSOR_PATH_A0}@SMEM;B0=${TENSOR_PATH_B0}@SMEM;C0=${TENSOR_PATH_C0}@TMEM;instruction=tcgen05.mma`} class:current-field={phase === 1}>
+            <rect x="20" y="176" width="160" height="250" rx="10" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="32" y="202" class="boxtitle">1 · MMA</text>
+            <text x="32" y="230" class="mono">A0={TENSOR_PATH_A0} · B0={TENSOR_PATH_B0}</text>
+            <text x="32" y="252" class="small">in SMEM</text>
+            <text x="32" y="280" class="mono">C0={TENSOR_PATH_C0} in TMEM</text>
+            {#if phase >= 1}
+              <text x="32" y="318" class="small">tcgen05.mma</text>
+              <text x="32" y="346" class="small">{phase === 1 ? t('running · wait', '运行中 · 等待') : t('complete', '已完成')}</text>
+            {:else}
+              <text x="32" y="330" class="small">{t('not started', '尚未开始')}</text>
+            {/if}
+            <text x="32" y="398" class="tag">TMEM = lane + column</text>
+          </g>
+
+          <g data-mech="blackwell-tmem-result" data-state={ruleState(2)} data-values={`D0=${TENSOR_PATH_D0};at=TMEM;consumer=tcgen05.ld`} class:current-field={phase === 2}>
+            <rect x="190" y="176" width="160" height="250" rx="10" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="202" y="202" class="boxtitle">2 · TMEM RESULT</text>
+            {#if phase >= 2}
+              <text x="202" y="242" class="total">D0={TENSOR_PATH_D0}</text>
+              <text x="202" y="270" class="small">{t('MMA complete', 'MMA 完成')}</text>
+              <text x="202" y="306" class="mono">{TENSOR_PATH_A0}×{TENSOR_PATH_B0}+{TENSOR_PATH_C0}={TENSOR_PATH_D0}</text>
+              <text x="202" y="352" class="small">{t('load may start', '可以开始装入')}</text>
+            {:else}
+              <text x="202" y="254" class="small">D0 · {t('not ready', '未准备好')}</text>
+              <text x="202" y="294" class="small">{t('wait for MMA', '等待 MMA')}</text>
+            {/if}
+            <text x="202" y="398" class="tag">{t('result, not a register', '结果不在 register')}</text>
+          </g>
+
+          <g data-mech="blackwell-load" data-state={ruleState(3)} data-values={`D0=${TENSOR_PATH_D0};from=TMEM;to=registers;wait=tcgen05.wait::ld`} class:current-field={phase === 3}>
+            <rect x="360" y="176" width="160" height="250" rx="10" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="372" y="202" class="boxtitle">3 · REGISTER LOAD</text>
+            <text x="372" y="230" class="small">tcgen05.ld</text>
+            {#if phase >= 3}
+              <text x="372" y="266" class="mono">D0={TENSOR_PATH_D0}</text>
+              <text x="372" y="290" class="small">TMEM → registers</text>
+              <text x="372" y="326" class="small">{phase === 3 ? t('load running', '装入中') : t('load complete', '装入完成')}</text>
+            {:else}
+              <text x="372" y="278" class="small">{t('load blocked', '装入未开始')}</text>
+            {/if}
+            <text x="372" y="366" class="small">{phase >= 4 ? t('usable after wait::ld', '等待后可以使用') : t('not usable yet', '尚不能使用')}</text>
+            <text x="372" y="398" class="tag">{t('load is async too', '装入也是 async')}</text>
+          </g>
+
+          <g data-mech="blackwell-output" data-state={phase >= 4 ? 'current' : 'waiting'} data-values={`D0=${TENSOR_PATH_D0};at=registers;consumer=output processing`} class:current-field={phase === 4}>
+            <rect x="530" y="176" width="160" height="250" rx="10" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="542" y="202" class="boxtitle">4 · OUTPUT</text>
+            <text x="542" y="230" class="small">tcgen05.wait::ld</text>
+            <text x="542" y="254" class="tag">{t('wait for the load', '等待装入完成')}</text>
+            {#if phase >= 4}
+              <text x="542" y="292" class="small">{t('wait complete', '等待完成')}</text>
+              <text x="542" y="326" class="total">D0={TENSOR_PATH_D0}</text>
+              <text x="542" y="350" class="small">in registers</text>
+              <text x="542" y="382" class="small">{t('output may read', '输出可以读取')}</text>
+            {:else}
+              <text x="542" y="322" class="small">{t('output blocked', '输出未开始')}</text>
+            {/if}
+          </g>
+
+          <g data-mech="blue-key">
+            <rect x="20" y="454" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="40" y="465" class="tag">{t('blue = current state', '蓝色 = 当前状态')}</text>
+          </g>
+          {#if phase >= 4}<text x="360" y="510" class="small" text-anchor="middle">{t('Next planned · A and B also have block multipliers. Where do those multipliers live?', '后续计划 · A、B 还有按块使用的乘数。这些乘数放在哪里？')}</text>{/if}
+        {:else}
+          <g data-mech="blackwell-async" data-state={phase === 0 ? 'current' : 'complete'} data-values={`waits=${TENSOR_PATH_BLACKWELL_WAIT_COUNT};mma=${TENSOR_PATH_BLACKWELL_MMA_WAITS};load=${TENSOR_PATH_BLACKWELL_LOAD_WAITS};async=start now,finish later`} class:current-field={phase === 0}>
+            <text x="292" y="339" class="tag" text-anchor="end" fill={phase === 0 ? 'var(--accent)' : 'var(--fg)'}>{TENSOR_PATH_BLACKWELL_WAIT_COUNT} waits = {TENSOR_PATH_BLACKWELL_MMA_WAITS} MMA + {TENSOR_PATH_BLACKWELL_LOAD_WAITS} load</text>
+          </g>
+          <g data-mech="blackwell-mma" data-state={ruleState(1)} data-values={`A0=${TENSOR_PATH_A0}@SMEM;B0=${TENSOR_PATH_B0}@SMEM;C0=${TENSOR_PATH_C0}@TMEM;instruction=tcgen05.mma`} class:current-field={phase === 1}>
+            <rect x="6" y="70" width="288" height="56" rx="7" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="82" class="boxtitle">1 MMA = {t('matrix multiply-add', '矩阵乘加')}</text>
+            <text x="14" y="97" class="small">A0={TENSOR_PATH_A0},B0={TENSOR_PATH_B0}: SMEM · C0={TENSOR_PATH_C0}: TMEM</text>
+            {#if phase >= 1}<text x="14" y="121" class="tiny">tcgen05.mma · {phase === 1 ? t('running', '运行中') : t('complete', '完成')}</text>{:else}<text x="14" y="121" class="tiny">{t('not started', '尚未开始')}</text>{/if}
+          </g>
+          <g data-mech="blackwell-tmem-result" data-state={ruleState(2)} data-values={`D0=${TENSOR_PATH_D0};at=TMEM;consumer=tcgen05.ld`} class:current-field={phase === 2}>
+            <rect x="6" y="132" width="288" height="56" rx="7" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="145" class="boxtitle">2 TMEM = lane + column</text>
+            {#if phase >= 2}
+              <text x="14" y="160" class="mono">D0={TENSOR_PATH_D0} = {TENSOR_PATH_A0}×{TENSOR_PATH_B0}+{TENSOR_PATH_C0}</text>
+              <text x="14" y="176" class="small">{t('MMA complete · load may start', 'MMA 完成 · 可以开始装入')}</text>
+            {:else}<text x="14" y="169" class="small">D0 · {t('not ready; wait for MMA', '未准备好；等待 MMA')}</text>{/if}
+          </g>
+          <g data-mech="blackwell-load" data-state={ruleState(3)} data-values={`D0=${TENSOR_PATH_D0};from=TMEM;to=registers;wait=tcgen05.wait::ld`} class:current-field={phase === 3}>
+            <rect x="6" y="194" width="288" height="56" rx="7" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="207" class="boxtitle">3 LOAD · tcgen05.ld</text>
+            {#if phase >= 3}
+              <text x="14" y="222" class="mono">D0={TENSOR_PATH_D0}: TMEM → registers</text>
+              <text x="14" y="238" class="small">{phase === 3 ? t('load running · not usable yet', '装入中 · 尚不能使用') : t('load complete', '装入完成')}</text>
+            {:else}<text x="14" y="231" class="small">{t('load blocked · registers not usable', '装入未开始 · register 不能用')}</text>{/if}
+          </g>
+          <g data-mech="blackwell-output" data-state={phase >= 4 ? 'current' : 'waiting'} data-values={`D0=${TENSOR_PATH_D0};at=registers;consumer=output processing`} class:current-field={phase === 4}>
+            <rect x="6" y="256" width="288" height="64" rx="7" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="269" class="boxtitle">4 OUTPUT · tcgen05.wait::ld</text>
+            {#if phase >= 4}
+              <text x="14" y="284" class="small">{t('load wait complete', '装入等待完成')}</text>
+              <text x="14" y="299" class="mono">D0={TENSOR_PATH_D0} → registers</text>
+              <text x="14" y="313" class="small">{t('output may read', '输出可以读取')}</text>
+            {:else}<text x="14" y="292" class="small">{t('output blocked · load must finish', '输出未开始 · 必须等装入完成')}</text>{/if}
+          </g>
+          <g data-mech="blue-key">
+            <rect x="8" y="330" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="24" y="339" class="tag">{t('blue = current state', '蓝色 = 当前状态')}</text>
+          </g>
+          {#if phase >= 4}<text x="150" y="366" class="small" text-anchor="middle">{t('next planned: where do A/B block multipliers live?', '后续计划：A、B 的按块乘数放在哪里？')}</text>{/if}
+        {/if}
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{t('constructed record · no instruction or GPU ran', '构造记录 · 未运行指令或 GPU')}</text>
       {/if}
     </svg>
   </div>

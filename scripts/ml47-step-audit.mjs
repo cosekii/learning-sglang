@@ -6,7 +6,7 @@ const OUT = process.env.OUT || new URL('../.bot/out/ml47-audit/', import.meta.ur
 const NEGATIVE = process.env.NEGATIVE === '1';
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const STEP = Number(process.env.STEP || 1);
-const TOTAL = Number(process.env.TOTAL || 4);
+const TOTAL = Number(process.env.TOTAL || 5);
 const FINAL_PHASE = STEP === 1 ? 8 : STEP === 3 ? 3 : 4;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -308,7 +308,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
-        } else {
+        } else if (STEP === 4) {
           const expectedRuleState = (at) => state.phase < at ? 'waiting' : state.phase === at ? 'current' : 'complete';
           const expectedCurrent = ['hopper-b-tile', 'hopper-descriptor', 'hopper-next-group', 'hopper-wgmma', 'hopper-result'][state.phase];
           const expectedStates = {
@@ -346,6 +346,50 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             for (const text of required) {
               if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
             }
+          }
+        } else {
+          const expectedRuleState = (at) => state.phase < at ? 'waiting' : state.phase === at ? 'current' : 'complete';
+          const expectedCurrent = ['blackwell-async', 'blackwell-mma', 'blackwell-tmem-result', 'blackwell-load', 'blackwell-output'][state.phase];
+          const expectedStates = {
+            'blackwell-async': state.phase === 0 ? 'current' : 'complete',
+            'blackwell-mma': expectedRuleState(1),
+            'blackwell-tmem-result': expectedRuleState(2),
+            'blackwell-load': expectedRuleState(3),
+            'blackwell-output': state.phase >= 4 ? 'current' : 'waiting',
+          };
+          for (const [kind, expected] of Object.entries(expectedStates)) {
+            if (mechState(kind) !== expected) fail(scope, `phase ${state.phase} ${kind}=${mechState(kind)}, expected ${expected}`);
+          }
+          const currentKinds = state.mechanism.filter((m) => m.state === 'current').map((m) => m.id);
+          if (currentKinds.length !== 1 || currentKinds[0] !== expectedCurrent) fail(scope, `phase ${state.phase} current=${currentKinds}, expected ${expectedCurrent}`);
+          const currentRecord = state.mechanism.find((m) => m.id === expectedCurrent);
+          if (currentRecord?.accent !== 'var(--accent)') fail(scope, `phase ${state.phase} ${expectedCurrent} lacks a visible accent: ${currentRecord?.accent}`);
+          const expectedWaits = NEGATIVE ? 3 : 2;
+          const expectedValues = {
+            'blackwell-async': `waits=${expectedWaits};mma=1;load=1;async=start now,finish later`,
+            'blackwell-mma': 'A0=2@SMEM;B0=3@SMEM;C0=4@TMEM;instruction=tcgen05.mma',
+            'blackwell-tmem-result': 'D0=10;at=TMEM;consumer=tcgen05.ld',
+            'blackwell-load': 'D0=10;from=TMEM;to=registers;wait=tcgen05.wait::ld',
+            'blackwell-output': 'D0=10;at=registers;consumer=output processing',
+          };
+          for (const [kind, value] of Object.entries(expectedValues)) {
+            const actual = state.mechanism.find((m) => m.kind === kind)?.value;
+            if (actual !== value) fail(scope, `${kind} values=${actual}, expected ${value}`);
+          }
+          if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${state.phase} blue key missing`);
+          if (state.phase < 2 && state.visibleText.includes('D0=10')) fail(scope, `phase ${state.phase} D0 revealed before MMA completion`);
+          if (state.phase < 3 && state.visibleText.includes('TMEM → registers')) fail(scope, `phase ${state.phase} register load revealed early`);
+          const outputRead = lang === 'zh' ? '输出可以读取' : 'output may read';
+          if (state.phase < 4 && state.visibleText.includes(outputRead)) fail(scope, `phase ${state.phase} output read revealed early`);
+          if (state.phase === FINAL_PHASE) {
+            const required = ['2 waits', 'tcgen05.mma', 'tcgen05.ld', 'tcgen05.wait::ld', 'D0=10', 'TMEM', 'registers', outputRead,
+              lang === 'zh' ? 'MMA = 矩阵乘加' : 'MMA = matrix multiply-add',
+              lang === 'zh' ? 'async = 现在开始，稍后完成' : 'async = start now, finish later',
+              lang === 'zh' ? '按块' : 'block multipliers'];
+            for (const text of required) {
+              if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
+            }
+            if (!state.visibleText.includes(lang === 'zh' ? '装入完成' : 'load complete')) fail(scope, 'final load completion missing');
           }
         }
         if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) {
@@ -422,9 +466,9 @@ async function deepEntry(lang, width, height) {
         ? ['lane 5', '(1,2)', '(1,3)', '(9,2)', '(9,3)', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
         : STEP === 3
           ? ['lane 5', '(1,10)', '(9,11)', '(10,1)', 'ldmatrix.x1', lang === 'zh' ? '第 4 步' : 'Step 4', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
-          : lang === 'zh'
-            ? ['64 位', 'sdo', '0x0400', 'RS', 'register', 'ready: false', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
-            : ['64-bit', 'sdo', '0x0400', 'RS', 'registers', 'ready: false', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
+          : STEP === 4
+            ? ['64', 'sdo', '0x0400', 'RS', lang === 'zh' ? '第 5 步' : 'Step 5', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+            : ['2 waits', 'tcgen05.wait::ld', 'D0', lang === 'zh' ? 'MMA 完成' : 'MMA complete', 'ready: false', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }

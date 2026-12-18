@@ -3126,6 +3126,15 @@ if (TENSOR_PATH_HOPPER_DESCRIPTOR_BITS !== 64 || TENSOR_PATH_HOPPER_GROUP_BYTES 
   throw new Error('Hopper matrix-descriptor account drifted');
 }
 
+// Chapter 47 Step 5: Blackwell output has one wait for the MMA and one for the register load.
+export const TENSOR_PATH_BLACKWELL_MMA_WAITS = 1;
+export const TENSOR_PATH_BLACKWELL_LOAD_WAITS = 1;
+export const TENSOR_PATH_BLACKWELL_WAIT_COUNT = TENSOR_PATH_BLACKWELL_MMA_WAITS + TENSOR_PATH_BLACKWELL_LOAD_WAITS;
+
+if (TENSOR_PATH_BLACKWELL_WAIT_COUNT !== 2) {
+  throw new Error('Blackwell completion-wait account drifted');
+}
+
 // Chapter 48 Step 1: two constructed K=16 slices update one TMEM output cell.
 // Source mechanism: pinned chapter_tensor_cores/index.md, opening K-iteration example.
 export const TCGEN05_M = 128;

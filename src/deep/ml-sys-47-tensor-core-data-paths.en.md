@@ -207,8 +207,64 @@ The same scalar account from Step 1 supplies the arithmetic: $A_0=2$, $B_0=3$, $
 
 The descriptor rules come from [Modern GPU Programming for ML Systems, “How a Matrix Descriptor Locates a Tile” and “Accumulators Remain in Registers”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#how-a-matrix-descriptor-locates-a-tile), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. The source supplies the 64-bit descriptor, field meanings, 16-byte address units, fixed K-major `ldo=1`, eight-row `sdo` traversal and register accumulator. It also requires the WGMMA descriptor's swizzle mode to match the physical tile written by TMA. Ch. 46 Step 5 already derived this chapter's 128-byte swizzle example. The addresses and the scalar values here are constructed, not measured.
 
-**Not expanded in this deep dive:** descriptor bit packing, the SS alternative's A-descriptor path, other major or swizzle modes, asynchronous completion, scale factors and performance. No descriptor was encoded and no instruction, kernel, model or GPU ran.
+**Not expanded in this deep dive:** descriptor bit packing, the SS alternative's A-descriptor path, other major or swizzle modes, the exact asynchronous completion mechanism covered next, scale factors and performance. No descriptor was encoded and no instruction, kernel, model or GPU ran.
 
 ### Next
 
-This is the last slide in the current draft. The planned Blackwell completion slide is not ready and has no forward link. The chapter remains `ready: false`.
+Step 5 keeps the same D0 record and follows Blackwell's two waits: MMA completion before `tcgen05.ld`, then `tcgen05.wait::ld` before output reads the destination registers.
+
+## Step 5 · Blackwell’s two waits before output
+
+> **In one line:** Blackwell finishes the MMA before loading D0 from TMEM, then finishes the register-load wait before output reads D0.
+
+### On the stage
+
+- The opening defines **MMA** as matrix multiply-add and **async** as starting now and finishing later. Ch. 46 Step 4 introduced the same asynchronous ordering. The count on the stage is `2 waits = 1 for MMA + 1 for the register load`. A wait means the consumer cannot read the result yet.
+- The **MMA** card keeps `A0=2` and `B0=3` in SMEM and `C0=4` in TMEM. TMEM is storage addressed by lane and column, as introduced in Ch. 44 Step 1. In the running phase, `tcgen05.mma` has started but has not finished. No D0 value is available to load.
+- The **TMEM RESULT** card changes only after MMA completion. It now holds `D0=10`, with the same `2 × 3 + 4 = 10` account used since Step 1. This completion permits `tcgen05.ld` to start; it does not say that the destination registers are ready.
+- The **REGISTER LOAD** card starts `tcgen05.ld`, which copies the same D0 from TMEM toward registers. This load is asynchronous too. While it is running, the destination registers are not usable.
+- The **OUTPUT** card names `tcgen05.wait::ld` and glosses it as waiting for the load. Only its completion phase reveals `D0=10` in registers and lets output processing read that value. The earlier cards remain visible, so the final frame retains `MMA → TMEM → load → output` rather than only a done label.
+- The phone keeps the same four cards, values, states and ordering in shorter rows. Its bottom count remains `2 waits = 1 MMA + 1 load`. Reduced motion shows the complete chain immediately. Blue marks the current state in both layouts.
+- The closing question is marked as a plan, not a ready slide: A and B also have block multipliers, and the next planned step asks where those multipliers live.
+
+### Formula and symbols
+
+$$W=W_{\mathrm{MMA}}+W_{\mathrm{load}}=1+1=2$$
+
+$$D_0=A_0B_0+C_0=2\times3+4=10$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $W$ | Number of completion waits before output may use D0 | The `2 waits` account on the stage |
+| $W_{\mathrm{MMA}}$ | The wait for `tcgen05.mma` to complete before `tcgen05.ld` | The MMA and TMEM cards |
+| $W_{\mathrm{load}}$ | The `tcgen05.wait::ld` wait before output reads registers | The register-load and output cards |
+| $A_0,B_0$ | The constructed input values 2 and 3 in SMEM | The same record as Step 1 |
+| $C_0$ | The constructed incoming result 4 in TMEM | The same record as Step 1 |
+| $D_0$ | The updated result 10, first ready in TMEM and later loaded into registers | The arithmetic on the TMEM card |
+
+### The numbers on the stage
+
+The two waits are counts of ordering gates, not durations:
+
+$$W=1+1=2.$$
+
+The scalar arithmetic does not change while the value moves:
+
+| Stage after its wait | D0 value | Where D0 is | Who may consume it next |
+|---|---:|---|---|
+| MMA running | not ready | no completed D0 yet | the load must wait |
+| MMA complete | 10 | TMEM | `tcgen05.ld` may start |
+| Load running | 10 | TMEM, with a register load in flight | output must wait |
+| Load wait complete | 10 | destination registers | output processing may read |
+
+No elapsed time, latency or throughput is reported. The figure does not assign a number of cycles to either wait.
+
+### Source and scope
+
+The ordering comes from [Modern GPU Programming for ML Systems, “Accumulators in TMEM”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#accumulators-in-tmem), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. The source says `tcgen05.mma` executes asynchronously, the kernel waits for MMA completion before `tcgen05.ld`, the load is asynchronous as well, and `tcgen05.wait::ld` precedes use of the destination registers. The 2, 3, 4 and 10 record is constructed for this chapter.
+
+**Not expanded in this deep dive:** the exact instruction that signals MMA completion, TMEM lane and column mappings, descriptor construction, scale-factor packing and performance. The planned block-multiplier question is not presented as a ready slide. No instruction, kernel, model or GPU ran.
+
+### Next
+
+This is the last slide in the current draft. The planned slide about scale factors, the block multipliers named in the closing question, and the three-generation comparison has no forward link yet. The chapter remains `ready: false`.

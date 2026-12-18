@@ -207,8 +207,64 @@ $$\mathrm{next}=0x0000+64\times16\ \mathrm{B}=0x0000+1{,}024\ \mathrm{B}=0x0400$
 
 descriptor 规则来自 [Modern GPU Programming for ML Systems 的「How a Matrix Descriptor Locates a Tile」和「Accumulators Remain in Registers」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#how-a-matrix-descriptor-locates-a-tile)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`。来源给出 64 位 descriptor、字段含义、16 字节地址单位、K-major 的固定 `ldo=1`、按八行前进的 `sdo`，以及留在 register 的累计结果。来源还要求 WGMMA descriptor 的 swizzle 模式与 TMA 写入的物理 tile 一致。第 46 章第 5 步已经推导过本章使用的 128 字节 swizzle 例子。这里的地址和标量都是构造值，不是实测结果。
 
-**不在本步深入展开：** descriptor 的位打包、SS 替代路径中的 A descriptor、其他 major 或 swizzle 模式、异步完成、scale factor 和性能。本例没有编码 descriptor，也没有运行指令、kernel、模型或 GPU。
+**不在本步深入展开：** descriptor 的位打包、SS 替代路径中的 A descriptor、其他 major 或 swizzle 模式、下一步要讲的 async 完成机制、scale factor 和性能。本例没有编码 descriptor，也没有运行指令、kernel、模型或 GPU。
 
 ### 接下来
 
-这是当前草稿的最后一张 slide。规划中的 Blackwell 完成等待 slide 尚未就绪，没有前向链接。本章保持 `ready: false`。
+第 5 步沿用同一个 D0 记录，跟随 Blackwell 的两次等待：先等 MMA 完成再执行 `tcgen05.ld`，再等 `tcgen05.wait::ld` 完成，输出才能读取目的地 register。
+
+## 第 5 步 · Blackwell 输出前的两次等待
+
+> **一句话：** Blackwell 先等 MMA 完成，再从 TMEM 装入 D0；随后等 register 装入完成，输出才能读取 D0。
+
+### 图上是什么
+
+- 开头把 **MMA** 解释为矩阵乘加，把 **async** 解释为现在开始、稍后完成。第 46 章第 4 步已经讲过同样的 async 顺序。图上的计数是 `2 waits = 1 for MMA + 1 for the register load`。等待意味着消费者还不能读结果。
+- **MMA** 卡把 `A0=2`、`B0=3` 放在 SMEM，把 `C0=4` 放在 TMEM。TMEM 是按 lane 和 column 定位的存储，第 44 章第 1 步已经介绍。运行相中，`tcgen05.mma` 已开始但尚未完成，还没有可供装入的 D0。
+- **TMEM RESULT** 卡只在 MMA 完成后改变。此时它持有 `D0=10`，算式仍是第 1 步沿用至今的 `2 × 3 + 4 = 10`。这个完成事件允许 `tcgen05.ld` 开始，但不表示目的地 register 已准备好。
+- **REGISTER LOAD** 卡启动 `tcgen05.ld`，把同一个 D0 从 TMEM 装向 register。装入也是 async。装入过程中，目的地 register 还不能使用。
+- **OUTPUT** 卡写出 `tcgen05.wait::ld`，并解释为等待装入。只有等待完成相才显示 register 中的 `D0=10`，让输出处理读取它。前面的卡片仍然保留，所以末相能完整复述 `MMA → TMEM → 装入 → 输出`，而不是只剩完成标签。
+- 手机用较短的四张卡保留同样的值、状态和顺序。底部仍写 `2 waits = 1 MMA + 1 load`。减少动态效果时直接显示完整链。两种布局都用蓝色标出当前状态。
+- 收尾问题明确标为后续计划，而不是已就绪 slide：A、B 还有按块使用的乘数，下一张规划中的 slide 会问这些乘数放在哪里。
+
+### 公式和符号
+
+$$W=W_{\mathrm{MMA}}+W_{\mathrm{load}}=1+1=2$$
+
+$$D_0=A_0B_0+C_0=2\times3+4=10$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $W$ | 输出可以使用 D0 前的完成等待次数 | 图上的 `2 waits` 计数 |
+| $W_{\mathrm{MMA}}$ | 等 `tcgen05.mma` 完成后才能执行 `tcgen05.ld` | MMA 和 TMEM 卡片 |
+| $W_{\mathrm{load}}$ | 等 `tcgen05.wait::ld` 完成后输出才能读 register | register 装入和输出卡片 |
+| $A_0,B_0$ | SMEM 中构造的输入值 2 和 3 | 与第 1 步相同的记录 |
+| $C_0$ | TMEM 中构造的原累计值 4 | 与第 1 步相同的记录 |
+| $D_0$ | 更新后的结果 10，先在 TMEM 准备好，再装入 register | TMEM 卡上的算式 |
+
+### 代入图上的数
+
+两次等待是顺序门槛的计数，不是时长：
+
+$$W=1+1=2.$$
+
+数值移动时，标量算式不变：
+
+| 等待后的阶段 | D0 的值 | D0 在哪里 | 下一个消费者 |
+|---|---:|---|---|
+| MMA 运行中 | 未准备好 | 还没有完成的 D0 | 装入必须等待 |
+| MMA 完成 | 10 | TMEM | `tcgen05.ld` 可以开始 |
+| 装入中 | 10 | TMEM，同时正在装向 register | 输出必须等待 |
+| 装入等待完成 | 10 | 目的地 register | 输出处理可以读取 |
+
+图中没有报告耗时、延迟或吞吐量，也没有给任一次等待指定周期数。
+
+### 来源和边界
+
+顺序来自 [Modern GPU Programming for ML Systems 的「Accumulators in TMEM」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#accumulators-in-tmem)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`。来源说明 `tcgen05.mma` 是 async，kernel 等 MMA 完成后才执行 `tcgen05.ld`；装入也是 async，使用目的地 register 前必须执行 `tcgen05.wait::ld`。2、3、4、10 是本章构造的记录。
+
+**不在本步深入展开：** 发出 MMA 完成信号的具体指令、TMEM 的 lane 和 column 映射、descriptor 构造、scale-factor 打包和性能。按块乘数的收尾问题只是后续规划，不冒充已就绪 slide。本例没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+这是当前草稿的最后一张 slide。规划中的 slide 会讲 scale factor，也就是收尾问题里的按块乘数，并做三代对照；它还没有前向链接。本章保持 `ready: false`。

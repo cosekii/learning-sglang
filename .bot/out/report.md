@@ -1,3 +1,23 @@
+## lane k2 · 2026-12-18 · ML-202：Ch.47 Step 5 的 Blackwell TMEM 结果与两次等待
+
+- **起点与范围**：HEAD＝`712761ce86`，工作树干净。重读 direction／review 后，接续上一轮 ML-202 的 Blackwell completion，只新增 Ch.47 Step 5 及 Step 4→5 接缝，不重写 Steps 1–4 的既有机制，不改其他章、其他书或 `.bot/memory/`。改动为组件、共享数字、双语 deep／MDX、z2s 对照、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」，未处理 P2。本章保持 `ready:false`，不连接未实现的 Step 6。最新回归只有通用 `(exit 127)`，没有可定位布局行。
+- **机制与顺序**：固定 `chapter_layout_generations/index.md` 的「Accumulators in TMEM」支持两条 async 路径和两次等待。`tcgen05.mma` 完成后，`D0=2×3+4=10` 才在 TMEM 准备好并允许 `tcgen05.ld` 开始；装入也是 async，`tcgen05.wait::ld` 完成后，输出才能读取目的地 register。舞台写出 `2 waits = 1 for MMA + 1 for the register load`，五相保留同一 D0 的完整因果链。没有时间或性能声明，未运行指令、kernel、模型或 GPU。
+- **舞台与接缝**：Step 4 收尾改问 Blackwell 何时能读 TMEM 中的 D0，Step 5 用两道等待门回答。MMA、async、TMEM、load 和 wait 都有台内白话；手机保留同一记录、计数和顺序，末相与 reduced-motion 都保留 `MMA → TMEM → 装入 → 输出`。scale factor 只用「按块乘数」留作后续规划问题，没有前向链接。
+- **独立 reviewer**：general reviewer 终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「计算机要先算完，再把答案装完，输出才能读它。」reviewer 首轮漏相未采用，未改代码的重跑通过；真实儿童冷读未运行。
+- **定向审计**：作者 `.bot/out/ml202-step5-audit/report-s5.json` 与 reviewer `.bot/out/ml202-step5-reviewer/retry/report-s5.json` 均为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、`failures=[]`**，M=1／S=0／F=0／X=0。Step 4 同计数通过。覆盖英中桌面、英中三宽手机、direct／previous、双语抽屉、逐相顺序、ARIA、当前对象 accent、手机首屏和终态因果链。Step 5 最低桌面字 **11.0000097 CSS px**、手机字 **10 CSS px**，controls 最大底边 **831.1875 < 844**。负控把等待次数期望改为 3，得到 **57** 个断言失败并退出 1。
+- **硬门**：最终 build **141 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `6578b005cf8bc2fa19132c7c7d04a51808dbc1e70fa4ba1ecd874d4a03c598bb`、5 steps、0 flags；Step 5 readability **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；全章英文及 Step 5 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **环境与剩余**：代表图 `.bot/out/ml202-step5-audit/s5-zh-390-direct-final.png`；当前模型与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭；`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。ML-202 的 Step 5 作者范围已覆盖，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一步是 scale-factor 路径与三代对照，不重做 Steps 1–5。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.47 Step 5（含 Step 4→5 接缝） | 计算机要先算完，再把答案装完，输出才能读它。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.47 Step 5，讲清 Blackwell 为什么要等 MMA 和 register 装入都完成，输出才能读取 D0。
+独立 reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；ML-202 保持开放，新增／关闭协调 finding 0／0。
+build 141 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与两组同计数审计全过。
+截图 `.bot/out/ml202-step5-audit/s5-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/47-tensor-core-data-paths/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-18 · Omni-59：Ch.13 Step 10 的 TP1 摆卡归属
 
 - **起点与范围**：HEAD＝`95ec314b88`，工作树干净。只读队列复核确认开放 P0／P1 已关闭、已有待审材料、目标错配或等待坐标迁移，Ch.25 已收束当前 roster；Omni-53～55 已有作者材料，不重复返工。按最老未修项取 **Omni-59（P2）**，只改 Ch.13 Step 10、双语 deep／MDX、定向审计、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `(exit 127)`，没有可定位布局行。

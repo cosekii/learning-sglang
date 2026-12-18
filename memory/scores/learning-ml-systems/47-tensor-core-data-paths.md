@@ -1,5 +1,21 @@
 # 第 47 章评分卡
 
+## 2026-12-18 ML-202 Step 5：Blackwell TMEM 结果与两次完成等待（待协调固定复审）
+
+- **范围**：只新增 Step 5 及 Step 4→5 接缝，不重写 Steps 1–3 的既有机制。本章保持 `ready: false`，scale-factor 路径与三代对照仍留到后续 Step 6，不把 ML-202 记为完成。
+- **机制与来源**：固定 `chapter_layout_generations/index.md` 的「Accumulators in TMEM」支持两条 async 路径和两次等待。`tcgen05.mma` 完成后，D0 才在 TMEM 准备好并允许 `tcgen05.ld` 开始；装入也是 async，`tcgen05.wait::ld` 完成后，输出才能读取目的地 register。舞台用同一构造记录算出 `D0=2×3+4=10`，并写出 `2 waits = 1 for MMA + 1 for the register load`，没有时间或性能声明。
+- **五相与接缝**：依次展示两次等待的地图、MMA 运行、D0 在 TMEM 准备好、register 装入中、输出等待完成后读取 D0。末相保留 `MMA → TMEM → 装入 → 输出` 完整链。Step 4 收尾改问 Blackwell 何时能读 TMEM 中的 D0，Step 5 用两道门回答。scale factor 只用「按块乘数」留作后续规划问题，没有前向链接。
+- **独立 reviewer**：general reviewer 终审 **scoped GO**：Step 5 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**，must-fix 0。R1：「计算机要先算完，再把答案装完，输出才能读它。」reviewer 首轮漏相未采用，未改代码的重跑通过。真实儿童冷读未运行。
+- **回归与动画证据**：Step 5 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**，M=1／S=0／F=0／X=0；Step 4 同计数通过。reviewer 独立重跑 `.bot/out/ml202-step5-reviewer/retry/report-s5.json` 同计数零失败。最低桌面字分别为 **11.0000097／10.68375 CSS px**，手机字均 **10 CSS px**，controls 最大底边 **831.1875 < 844**。探针覆盖英中桌面、英中三宽手机、direct／previous、双语抽屉、逐相顺序、ARIA 和当前对象 accent。负控把等待次数期望改为 3，得到 **57** 个断言失败并退出 1。
+- **硬门**：build **141 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `6578b005cf8bc2fa19132c7c7d04a51808dbc1e70fa4ba1ecd874d4a03c598bb`、5 steps、0 flags；Step 5 readability **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；全章英文及 Step 5 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **边界**：代表图 `.bot/out/ml202-step5-audit/s5-zh-390-direct-final.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。ML-202 保持开放，剩余 scale-factor 路径与三代对照留到后续步。新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 5 | 12 | 计算机要先算完，再把答案装完，输出才能读它。 | 24 | 0 | 0 |
+
+Step 4 只重跑接缝回归，不在本单元重新评分；Steps 1–3 既有内容不变。
+
 ## 2026-12-18 ML-202 Step 4：Hopper descriptor 与 register 结果（待协调固定复审）
 
 - **范围**：只新增 Step 4 及 Step 3→4 接缝，不重写 Steps 1–3 的既有机制。本章保持 `ready: false`，不连接未实现的 Blackwell completion slide，也不把 ML-202 的剩余 Steps 5–6 记为完成。
