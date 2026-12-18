@@ -3103,6 +3103,29 @@ if (TENSOR_PATH_AMPERE_A_EXAMPLE_COORDINATES.length !== 8
   throw new Error('Ampere A/B fragment or ldmatrix account drifted');
 }
 
+// Chapter 47 Step 4: a constructed K-major Hopper descriptor traverses eight-row groups.
+// The source fixes 16-byte address units, ldo=1 and 128-byte swizzling for this layout.
+export const TENSOR_PATH_HOPPER_DESCRIPTOR_BITS = 64;
+export const TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES = 16;
+export const TENSOR_PATH_HOPPER_GROUP_ROWS = 8;
+export const TENSOR_PATH_HOPPER_ROW_BYTES = 128;
+export const TENSOR_PATH_HOPPER_GROUP_BYTES = TENSOR_PATH_HOPPER_GROUP_ROWS * TENSOR_PATH_HOPPER_ROW_BYTES;
+export const TENSOR_PATH_HOPPER_START_ADDRESS = 0;
+export const TENSOR_PATH_HOPPER_LDO = 1;
+export const TENSOR_PATH_HOPPER_SDO = TENSOR_PATH_HOPPER_GROUP_BYTES / TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES;
+export const TENSOR_PATH_HOPPER_BASE_OFFSET = 0;
+export const TENSOR_PATH_HOPPER_SWIZZLE_BYTES = TENSOR_PATH_HOPPER_ROW_BYTES;
+export const TENSOR_PATH_HOPPER_NEXT_GROUP_ADDRESS = TENSOR_PATH_HOPPER_START_ADDRESS + TENSOR_PATH_HOPPER_SDO * TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES;
+export const TENSOR_PATH_HOPPER_START_TEXT = `0x${TENSOR_PATH_HOPPER_START_ADDRESS.toString(16).padStart(4, '0')}`;
+export const TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT = `0x${TENSOR_PATH_HOPPER_NEXT_GROUP_ADDRESS.toString(16).padStart(4, '0')}`;
+
+if (TENSOR_PATH_HOPPER_DESCRIPTOR_BITS !== 64 || TENSOR_PATH_HOPPER_GROUP_BYTES !== 1024
+  || TENSOR_PATH_HOPPER_SDO !== 64 || TENSOR_PATH_HOPPER_NEXT_GROUP_ADDRESS !== 1024
+  || TENSOR_PATH_HOPPER_START_TEXT !== '0x0000' || TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT !== '0x0400'
+  || TENSOR_PATH_HOPPER_SWIZZLE_BYTES !== 128) {
+  throw new Error('Hopper matrix-descriptor account drifted');
+}
+
 // Chapter 48 Step 1: two constructed K=16 slices update one TMEM output cell.
 // Source mechanism: pinned chapter_tensor_cores/index.md, opening K-iteration example.
 export const TCGEN05_M = 128;

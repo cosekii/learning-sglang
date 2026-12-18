@@ -6,7 +6,7 @@ const OUT = process.env.OUT || new URL('../.bot/out/ml47-audit/', import.meta.ur
 const NEGATIVE = process.env.NEGATIVE === '1';
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const STEP = Number(process.env.STEP || 1);
-const TOTAL = Number(process.env.TOTAL || 3);
+const TOTAL = Number(process.env.TOTAL || 4);
 const FINAL_PHASE = STEP === 1 ? 8 : STEP === 3 ? 3 : 4;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -79,6 +79,13 @@ const stateExpression = `(() => {
   const undefinedVars = [...vars].filter((name) => !getComputedStyle(svg).getPropertyValue(name).trim());
   const firstRect = fig.querySelector('rect');
   const firstFill = firstRect ? getComputedStyle(firstRect).fill : null;
+  const descriptor = fig.querySelector('[data-mech="hopper-descriptor"]');
+  const descriptorCard = descriptor?.querySelector('rect')?.getBoundingClientRect();
+  const descriptorCardOverflow = descriptorCard ? [...descriptor.querySelectorAll('text')].filter(shown).map((el) => {
+    const r = el.getBoundingClientRect();
+    return { text: el.textContent.trim(), left: r.left - descriptorCard.left, right: r.right - descriptorCard.right,
+      top: r.top - descriptorCard.top, bottom: r.bottom - descriptorCard.bottom };
+  }).filter((r) => r.left < -1 || r.right > 1 || r.top < -1 || r.bottom > 1) : [];
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
   const captionEl = document.querySelector('.caption');
@@ -89,7 +96,7 @@ const stateExpression = `(() => {
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, footnoteCollisions, undefinedVars, firstFill, mechanism, owners,
+    overflow, overlaps, footnoteCollisions, descriptorCardOverflow, undefinedVars, firstFill, mechanism, owners,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
     svgHeight: sr.height, documentHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight,
@@ -136,6 +143,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         for (const item of state.footnoteCollisions) fail(scope, `phase ${state.phase} footnote collision ${JSON.stringify(item)}`);
+        for (const item of state.descriptorCardOverflow) fail(scope, `phase ${state.phase} descriptor card overflow ${JSON.stringify(item)}`);
         for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
         if (state.firstFill === 'rgb(0, 0, 0)') fail(scope, 'shape fell back to black');
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
@@ -270,7 +278,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
-        } else {
+        } else if (STEP === 3) {
           const expectedRuleState = (at) => state.phase < at ? 'waiting' : state.phase === at ? 'current' : 'complete';
           for (const [kind, at] of [['a-fragment', 0], ['b-fragment', 1], ['ldmatrix-address', 2], ['ldmatrix-receive', 3]]) {
             if (mechState(kind) !== expectedRuleState(at)) fail(scope, `phase ${state.phase} ${kind}=${mechState(kind)}, expected ${expectedRuleState(at)}`);
@@ -298,6 +306,45 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             const roles = lang === 'zh' ? ['地址', '接收', '第 5 行', '第 1 行', '第 2, 3 列'] : ['ADDRESS', 'RECEIVE', 'row 5', 'row 1', 'columns 2, 3'];
             for (const required of [...shared, ...roles]) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+          }
+        } else {
+          const expectedRuleState = (at) => state.phase < at ? 'waiting' : state.phase === at ? 'current' : 'complete';
+          const expectedCurrent = ['hopper-b-tile', 'hopper-descriptor', 'hopper-next-group', 'hopper-wgmma', 'hopper-result'][state.phase];
+          const expectedStates = {
+            'hopper-b-tile': state.phase === 0 ? 'current' : 'complete',
+            'hopper-descriptor': expectedRuleState(1),
+            'hopper-next-group': expectedRuleState(2),
+            'hopper-wgmma': expectedRuleState(3),
+            'hopper-result': state.phase >= 4 ? 'current' : 'waiting',
+          };
+          for (const [kind, expected] of Object.entries(expectedStates)) {
+            if (mechState(kind) !== expected) fail(scope, `phase ${state.phase} ${kind}=${mechState(kind)}, expected ${expected}`);
+          }
+          const currentKinds = state.mechanism.filter((m) => m.state === 'current').map((m) => m.id);
+          if (currentKinds.length !== 1 || currentKinds[0] !== expectedCurrent) fail(scope, `phase ${state.phase} current=${currentKinds}, expected ${expectedCurrent}`);
+          const currentRecord = state.mechanism.find((m) => m.id === expectedCurrent);
+          if (currentRecord?.accent !== 'var(--accent)') fail(scope, `phase ${state.phase} ${expectedCurrent} lacks a visible accent: ${currentRecord?.accent}`);
+          if (state.phase === 3 && state.mechanism.find((m) => m.kind === 'hopper-b-tile')?.accent === 'var(--accent)') fail(scope, 'phase 3 highlights both the B tile and WGMMA');
+          const expectedSdo = NEGATIVE ? 65 : 64;
+          const expectedValues = {
+            'hopper-b-tile': 'B0=3;at=0x0000;layout=K-major;swizzle=128B',
+            'hopper-descriptor': `bits=64;start=0x0000;ldo=1;sdo=${expectedSdo};base=0;swizzle=128B;unit=16B`,
+            'hopper-next-group': `8x128=1024;sdo=${expectedSdo};${expectedSdo}x16=1024;next=0x0400`,
+            'hopper-wgmma': 'A0=2@registers;B0=3@SMEM;C0=4@registers',
+            'hopper-result': 'D0=10;at=registers;consumer=output processing',
+          };
+          for (const [kind, value] of Object.entries(expectedValues)) {
+            const actual = state.mechanism.find((m) => m.kind === kind)?.value;
+            if (actual !== value) fail(scope, `${kind} values=${actual}, expected ${value}`);
+          }
+          if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${state.phase} blue key missing`);
+          if (state.phase < 2 && state.visibleText.includes('0x0400')) fail(scope, `phase ${state.phase} next-group result revealed early`);
+          if (state.phase < 4 && /D0=10/.test(state.visibleText)) fail(scope, `phase ${state.phase} result revealed early`);
+          if (state.phase === FINAL_PHASE) {
+            const required = ['64-bit descriptor', '0x0000', '0x0400', '128 B', 'wgmma', 'A0=2', 'B0=3', 'C0=4', 'D0=10', 'registers', 'first byte', 'fixed jump', 'pattern edge', lang === 'zh' ? 'K 沿每行' : 'K across'];
+            for (const text of required) {
+              if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
             }
           }
         }
@@ -373,7 +420,11 @@ async function deepEntry(lang, width, height) {
       ? ['Ampere', 'Hopper', 'Blackwell', 'A0', 'B0', 'C0', 'D0', 'tcgen05.ld', '128', '32', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
       : STEP === 2
         ? ['lane 5', '(1,2)', '(1,3)', '(9,2)', '(9,3)', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
-        : ['lane 5', '(1,10)', '(9,11)', '(10,1)', 'ldmatrix.x1', 'ready: false', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
+        : STEP === 3
+          ? ['lane 5', '(1,10)', '(9,11)', '(10,1)', 'ldmatrix.x1', lang === 'zh' ? '第 4 步' : 'Step 4', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+          : lang === 'zh'
+            ? ['64 位', 'sdo', '0x0400', 'RS', 'register', 'ready: false', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+            : ['64-bit', 'sdo', '0x0400', 'RS', 'registers', 'ready: false', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
@@ -419,7 +470,7 @@ const report = {
     ? 'Chapter opening: direct ?step=1 entries; the new part has no required prior-chapter question.'
     : STEP === 2
       ? 'Step 2 covers direct ?step=2 and previous-step arrow entry for English desktop, Chinese desktop and Chinese 390px.'
-      : 'Step 3 covers direct ?step=3 and previous-step arrow entry for English desktop, Chinese desktop and Chinese 390px.',
+      : `Step ${STEP} covers direct ?step=${STEP} and previous-step arrow entry for English desktop, Chinese desktop and Chinese 390px.`,
   stageEntryCount: stageEntries.length, stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
   deepEntryCount: deepEntries.length,

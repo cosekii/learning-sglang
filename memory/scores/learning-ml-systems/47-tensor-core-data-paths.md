@@ -1,5 +1,21 @@
 # 第 47 章评分卡
 
+## 2026-12-18 ML-202 Step 4：Hopper descriptor 与 register 结果（待协调固定复审）
+
+- **范围**：只新增 Step 4 及 Step 3→4 接缝，不重写 Steps 1–3 的既有机制。本章保持 `ready: false`，不连接未实现的 Blackwell completion slide，也不把 ML-202 的剩余 Steps 5–6 记为完成。
+- **机制与来源**：固定 `chapter_layout_generations/index.md` 支持 64 位 matrix descriptor、16 字节地址单位、K-major 的 `ldo=1`、按八行前进的 `sdo` 和 register 累计结果。构造例算出 `8×128 B=1,024 B`、`sdo=64`、`next=0x0400`。RS 路径保留 A/C 在 register、B 在 SMEM，`D0=2×3+4=10` 仍交给 register 的输出处理。
+- **五相与接缝**：依次展示 B 的地址问题、descriptor 字段、下一组地址推导、WGMMA 输入和 register 结果。K-major、start、ldo、sdo、base offset 和 swizzle 都在舞台上有白话说明，手机保留 `descriptor@register`。Step 3 改问 WGMMA 怎样找到 B，Step 4 回答同一问题。
+- **独立冷审整改**：general reviewer 首轮给 NO-GO，指出新词未解释、手机漏 descriptor 的位置和高亮不一致；次轮给 NO-GO，指出 stale transcript 和两条桌面文字出卡。逐项修复后，同一 reviewer 终审 **scoped GO**：Step 4 易读 **12/12**、原十二项 **24/24**、内容洞 **0**、DOM／几何显示洞 **0**。finding 保持开放，真实儿童冷读未运行。
+- **回归与动画证据**：Step 4 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**，M=1／S=0／F=0／X=0；Step 3 为 **13 entries、46 stage states＋8 deep states、failures=[]**。最低桌面字分别 **10.68375／10.521875 CSS px**，手机字均 **10 CSS px**，controls 最大底边 **831.1875 < 844**。探针覆盖英中桌面、英中三宽手机、direct／previous、双语抽屉、descriptor 卡片 containment 和当前对象 accent。负控把 `sdo=64` 的期望改为 65，得到 **114** 个断言失败，证明检查可检出。
+- **硬门**：build **140 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `86db38d38d392ce927725eb89eb65ecdea97dcc427f18c0ecb015315a3aff6ef`、4 steps、0 flags；readability **0 mechanical problems**；draft-aware deep-check **ok（4 steps）**；zh-check **all clear**；全章英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **边界**：代表图 `.bot/out/ml202-step4-audit/s4-zh-390-direct-final.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实指令／descriptor 编码／kernel／模型／GPU、辅助技术和全站回归未运行。ML-202 的剩余 Blackwell completion 与 scale-factor 路径留到后续步。新增／关闭协调 finding **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | DOM／几何显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4 | 12 | 矩阵指令照着一张寻址说明，到共享存储里找到 B，算出的 10 仍留在原来的小存储里。 | 24 | 0 | 0 |
+
+Steps 1–3 只重跑接缝回归，不在本单元重新评分；既有内容不变。
+
 ## 2026-12-16 ML-206 Step 1：同一组数值沿三条数据路径移动（待协调固定复审）
 
 - **范围**：只返工 Step 1。固定构造记录 `A0=2`、`B0=3`、`C0=4`，每一代都算 `D0=2×3+4=10`。Ampere 从 register 读取输入并写回 D0；Hopper 的 B0 来自 SMEM、A0 可来自 register 或 SMEM、C0/D0 留在 register；Blackwell 的 A0/B0 来自 SMEM、C0/D0 放在 TMEM，再由 `tcgen05.ld` 把 D0 装入 register。ML-207／208 不在本单元处理，本章保持 `ready:false`。

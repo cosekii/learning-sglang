@@ -19,6 +19,11 @@
     TENSOR_PATH_LDMATRIX_X1_ADDRESS_ROW, TENSOR_PATH_LDMATRIX_X1_VALUE_ROW,
     TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS, TENSOR_PATH_A0, TENSOR_PATH_B0,
     TENSOR_PATH_C0, TENSOR_PATH_D0,
+    TENSOR_PATH_HOPPER_DESCRIPTOR_BITS, TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES,
+    TENSOR_PATH_HOPPER_GROUP_ROWS, TENSOR_PATH_HOPPER_ROW_BYTES, TENSOR_PATH_HOPPER_GROUP_BYTES,
+    TENSOR_PATH_HOPPER_START_TEXT, TENSOR_PATH_HOPPER_LDO, TENSOR_PATH_HOPPER_SDO,
+    TENSOR_PATH_HOPPER_BASE_OFFSET, TENSOR_PATH_HOPPER_SWIZZLE_BYTES,
+    TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -138,6 +143,38 @@
       phoneZh: `接收：lane 5 → 第 ${TENSOR_PATH_LDMATRIX_X1_VALUE_ROW} 行，第 ${TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join('、')} 列`,
     },
   ];
+  const hopperActions: Localized[] = [
+    {
+      en: `B0=${TENSOR_PATH_B0} is in SMEM. WGMMA needs its address and layout.`,
+      phoneEn: `B0=${TENSOR_PATH_B0} in SMEM · find its tile`,
+      zh: `B0=${TENSOR_PATH_B0} 在 SMEM。WGMMA 需要地址和布局。`,
+      phoneZh: `B0=${TENSOR_PATH_B0} 在 SMEM · 找到它的 tile`,
+    },
+    {
+      en: `A ${TENSOR_PATH_HOPPER_DESCRIPTOR_BITS}-bit descriptor carries the start, strides, base offset and swizzle.`,
+      phoneEn: `${TENSOR_PATH_HOPPER_DESCRIPTOR_BITS}-bit descriptor = addressing recipe`,
+      zh: `${TENSOR_PATH_HOPPER_DESCRIPTOR_BITS} 位 descriptor 记录起点、步距、基准偏移和 swizzle。`,
+      phoneZh: `${TENSOR_PATH_HOPPER_DESCRIPTOR_BITS} 位 descriptor = 寻址说明`,
+    },
+    {
+      en: `sdo=${TENSOR_PATH_HOPPER_SDO} means ${TENSOR_PATH_HOPPER_SDO} × ${TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES} B = ${TENSOR_PATH_HOPPER_GROUP_BYTES.toLocaleString('en-US')} B: the next eight-row group.`,
+      phoneEn: `${TENSOR_PATH_HOPPER_SDO}×${TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES} B = ${TENSOR_PATH_HOPPER_GROUP_BYTES.toLocaleString('en-US')} B = ${TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT}`,
+      zh: `sdo=${TENSOR_PATH_HOPPER_SDO} 表示 ${TENSOR_PATH_HOPPER_SDO}×${TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES} B=${TENSOR_PATH_HOPPER_GROUP_BYTES.toLocaleString('en-US')} B，即下一组八行。`,
+      phoneZh: `${TENSOR_PATH_HOPPER_SDO}×${TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES} B = ${TENSOR_PATH_HOPPER_GROUP_BYTES.toLocaleString('en-US')} B = ${TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT}`,
+    },
+    {
+      en: 'WGMMA uses that recipe for B; A and C can stay in registers.',
+      phoneEn: 'B: SMEM + descriptor · A,C: registers',
+      zh: 'WGMMA 按这份说明读 B；A、C 可留在 register。',
+      phoneZh: 'B：SMEM + descriptor · A、C：register',
+    },
+    {
+      en: `D0=${TENSOR_PATH_A0} × ${TENSOR_PATH_B0} + ${TENSOR_PATH_C0} = ${TENSOR_PATH_D0} stays in registers for output processing.`,
+      phoneEn: `D0=${TENSOR_PATH_D0} → registers → output`,
+      zh: `D0=${TENSOR_PATH_A0}×${TENSOR_PATH_B0}+${TENSOR_PATH_C0}=${TENSOR_PATH_D0} 留在 register，交给输出处理。`,
+      phoneZh: `D0=${TENSOR_PATH_D0} → register → 输出处理`,
+    },
+  ];
   const steps = [{
     caption: `The same A0=${TENSOR_PATH_A0}, B0=${TENSOR_PATH_B0} and C0=${TENSOR_PATH_C0} make D0=${TENSOR_PATH_D0}. ${TENSOR_PATH_GENERATION_COUNT} GPU generations use different storage paths.`,
     captionZh: `同样 A0=${TENSOR_PATH_A0}、B0=${TENSOR_PATH_B0}、C0=${TENSOR_PATH_C0} 算出 D0=${TENSOR_PATH_D0}。${TENSOR_PATH_GENERATION_COUNT} 代 GPU 使用不同的存储路径。`,
@@ -150,6 +187,10 @@
     caption: `Lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} holds eight A values and four B values. ldmatrix separates supplying an address from receiving values.`,
     captionZh: `lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} 持有 8 个 A 值、4 个 B 值。ldmatrix 把提供地址和接收值分开。`,
     actions: inputActions, desktopH: 660, phoneH: 400,
+  }, {
+    caption: `A ${TENSOR_PATH_HOPPER_DESCRIPTOR_BITS}-bit descriptor tells WGMMA where B lives. The result still lands in registers.`,
+    captionZh: `${TENSOR_PATH_HOPPER_DESCRIPTOR_BITS} 位 descriptor 帮 WGMMA 找到 B。结果仍写入 register。`,
+    actions: hopperActions, desktopH: 650, phoneH: 400,
   }];
   const generations = [
     {
@@ -464,7 +505,7 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('pinned m16n8k16 map · no GPU ran', '固定 m16n8k16 映射 · 未运行 GPU') : t('constructed from the pinned m16n8k16 C/D map · no instruction or GPU ran', '按固定的 m16n8k16 C/D 映射构造 · 未运行指令或 GPU')}</text>
-      {:else}
+      {:else if step === 2}
         <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('A/B fragments + ldmatrix', 'A/B fragment + ldmatrix') : t('Lane 5 · A/B fragments and ldmatrix', 'lane 5 · A/B fragment 与 ldmatrix')}</text>
         <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('m16n8k16 · fp16/bf16', 'm16n8k16 · fp16/bf16') : t('mma.sync.m16n8k16 · A row-major · B column-major · fp16/bf16 inputs', 'mma.sync.m16n8k16 · A 按行排列 · B 按列排列 · fp16/bf16 输入')}</text>
         <text x={phone ? 8 : 20} y={phone ? 52 : 76} class="action">{actionText}</text>
@@ -515,7 +556,7 @@
             {#if phase >= 3}<text x="396" y="514" class="total">lane 5 → {t('row', '第')} {TENSOR_PATH_LDMATRIX_X1_VALUE_ROW}{t(', columns', ' 行，第')} {TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join(', ')}{t('', ' 列')}</text>{/if}
           </g>
           {#if phase >= 3}<text x="360" y="570" class="small" text-anchor="middle">{t("lane 5 supplies row 5's address, but receives row 1's columns 2 and 3.", 'lane 5 提供第 5 行地址，却收到第 1 行的第 2、3 列。')}</text>{/if}
-          <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('Draft stops here · Hopper descriptors are not drawn yet.', '草稿到此为止 · 尚未画出 Hopper descriptor。')}</text>
+          <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('Next · how does WGMMA find B in SMEM?', '下一步 · WGMMA 怎样在 SMEM 中找到 B？')}</text>
         {:else}
           <g data-mech="a-fragment" data-state={ruleState(0)} data-values={aCoordinateText} class:current-field={phase === 0}>
             <rect x="6" y="64" width="288" height="110" rx="8" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
@@ -549,7 +590,135 @@
             {#if phase >= 3}<text x="14" y="368" class="mono" fill="var(--accent)">lane 5 → {t('row', '第')} {TENSOR_PATH_LDMATRIX_X1_VALUE_ROW}{t(', columns', ' 行，第')} {TENSOR_PATH_LDMATRIX_X1_VALUE_COLUMNS.join(', ')}{t('', ' 列')}</text>{/if}
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('draft ends here · no instruction or GPU ran', '草稿到此为止 · 未运行指令或 GPU') : t('pinned mappings and ldmatrix rule · no instruction or GPU ran', '固定映射与 ldmatrix 规则 · 未运行指令或 GPU')}</text>
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('next: Hopper descriptor · no instruction or GPU ran', '下一步：Hopper descriptor · 未运行指令或 GPU') : t('pinned mappings and ldmatrix rule · no instruction or GPU ran', '固定映射与 ldmatrix 规则 · 未运行指令或 GPU')}</text>
+      {:else}
+        <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('Hopper descriptor → B tile', 'Hopper descriptor → B tile') : t('Hopper · one descriptor finds the B tile', 'Hopper · 一份 descriptor 找到 B tile')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('64-bit recipe · D stays in registers', '64 位寻址说明 · D 留在 register') : t('B stays in SMEM; C and D stay in registers.', 'B 留在 SMEM；C、D 留在 register。')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 52 : 76} class="action">{actionText}</text>
+
+        {#if !phone}
+          <rect x="20" y="100" width="420" height="390" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="36" y="126" class="boxtitle">SMEM · K-major · {TENSOR_PATH_HOPPER_SWIZZLE_BYTES} B swizzle</text>
+          <text x="36" y="148" class="small">{t('K-major = K across each row · one group = 8 rows', 'K-major = K 沿每行向右 · 一组有 8 行')}</text>
+          <g data-mech="hopper-b-tile" data-state={phase === 0 ? 'current' : 'complete'} data-values={`B0=${TENSOR_PATH_B0};at=${TENSOR_PATH_HOPPER_START_TEXT};layout=K-major;swizzle=${TENSOR_PATH_HOPPER_SWIZZLE_BYTES}B`} class:current-field={phase === 0}>
+            <rect x="40" y="170" width="380" height="112" rx="8" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="54" y="194" class="small strong">group 0 · start {TENSOR_PATH_HOPPER_START_TEXT}</text>
+            {#each Array(TENSOR_PATH_HOPPER_GROUP_ROWS) as _, row}
+              <rect data-hopper-row={`0-${row}`} x="54" y={206 + row * 8} width="150" height="5" rx="1" fill="var(--bg)" stroke="var(--line)" />
+            {/each}
+            <text x="230" y="222" class="total">B0={TENSOR_PATH_B0}</text>
+            <text x="230" y="248" class="small">{TENSOR_PATH_HOPPER_GROUP_ROWS} rows × {TENSOR_PATH_HOPPER_ROW_BYTES} B</text>
+          </g>
+          <g data-mech="hopper-next-group" data-state={ruleState(2)} data-values={`${TENSOR_PATH_HOPPER_GROUP_ROWS}x${TENSOR_PATH_HOPPER_ROW_BYTES}=${TENSOR_PATH_HOPPER_GROUP_BYTES};sdo=${TENSOR_PATH_HOPPER_SDO};${TENSOR_PATH_HOPPER_SDO}x${TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES}=${TENSOR_PATH_HOPPER_GROUP_BYTES};next=${TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT}`} class:current-field={phase === 2}>
+            <rect x="40" y="300" width="380" height="112" rx="8" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="54" y="324" class="small strong">{phase >= 2 ? `next group · ${TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT}` : 'next group · address ?'}</text>
+            {#each Array(TENSOR_PATH_HOPPER_GROUP_ROWS) as _, row}
+              <rect data-hopper-row={`1-${row}`} x="54" y={336 + row * 8} width="150" height="5" rx="1" fill="var(--bg)" stroke="var(--line)" />
+            {/each}
+            <text x="230" y="352" class="small">{TENSOR_PATH_HOPPER_GROUP_ROWS} rows × {TENSOR_PATH_HOPPER_ROW_BYTES} B</text>
+            {#if phase >= 2}<text x="230" y="378" class="mono">+{TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT}</text>{/if}
+          </g>
+          {#if phase >= 2}
+            <text x="54" y="442" class="small">{TENSOR_PATH_HOPPER_GROUP_ROWS}×{TENSOR_PATH_HOPPER_ROW_BYTES}={TENSOR_PATH_HOPPER_GROUP_BYTES.toLocaleString('en-US')} B · sdo {TENSOR_PATH_HOPPER_SDO}×{TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES}={TENSOR_PATH_HOPPER_GROUP_BYTES.toLocaleString('en-US')} B</text>
+            <text x="54" y="468" class="total">next = {TENSOR_PATH_HOPPER_START_TEXT} + {TENSOR_PATH_HOPPER_GROUP_BYTES.toLocaleString('en-US')} B = {TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT}</text>
+          {/if}
+
+          <g data-mech="hopper-descriptor" data-state={ruleState(1)} data-values={`bits=${TENSOR_PATH_HOPPER_DESCRIPTOR_BITS};start=${TENSOR_PATH_HOPPER_START_TEXT};ldo=${TENSOR_PATH_HOPPER_LDO};sdo=${TENSOR_PATH_HOPPER_SDO};base=${TENSOR_PATH_HOPPER_BASE_OFFSET};swizzle=${TENSOR_PATH_HOPPER_SWIZZLE_BYTES}B;unit=${TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES}B`} class:current-field={phase === 1}>
+            <rect x="460" y="100" width="240" height="390" rx="10" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="476" y="126" class="boxtitle">{TENSOR_PATH_HOPPER_DESCRIPTOR_BITS}-bit descriptor</text>
+            <text x="476" y="148" class="small">{t('recipe held in a register', 'register 里的寻址说明')}</text>
+            {#if phase >= 1}
+              <text x="476" y="184" class="mono">start = {TENSOR_PATH_HOPPER_START_TEXT} · first byte</text>
+              <text x="476" y="216" class="mono">ldo = {TENSOR_PATH_HOPPER_LDO} · fixed jump in group</text>
+              <text x="476" y="248" class="mono">sdo = {TENSOR_PATH_HOPPER_SDO} · next 8-row group</text>
+              <text x="476" y="280" class="mono">base offset = {TENSOR_PATH_HOPPER_BASE_OFFSET} · pattern edge</text>
+              <text x="476" y="312" class="mono">swizzle = {TENSOR_PATH_HOPPER_SWIZZLE_BYTES} B · moved slots</text>
+              <text x="476" y="352" class="small">start / ldo / sdo:</text>
+              <text x="476" y="376" class="small">{TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES} B units</text>
+              <text x="476" y="416" class="small">{t('descriptor ≠ matrix data', 'descriptor 不是矩阵数据')}</text>
+            {/if}
+          </g>
+
+          <g data-mech="blue-key">
+            <rect x="580" y="448" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="598" y="458" class="tag">{t('blue = current', '蓝 = 当前')}</text>
+          </g>
+
+          <g data-mech="hopper-wgmma" data-state={ruleState(3)} data-values={`A0=${TENSOR_PATH_A0}@registers;B0=${TENSOR_PATH_B0}@SMEM;C0=${TENSOR_PATH_C0}@registers`} class:current-field={phase === 3}>
+            <rect x="20" y="510" width="680" height="90" rx="10" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            {#if phase >= 3}
+              <text x="36" y="538" class="small">A0={TENSOR_PATH_A0} · register</text>
+              <text x="220" y="538" class="small">B0={TENSOR_PATH_B0} · SMEM + descriptor</text>
+              <text x="474" y="538" class="small">C0={TENSOR_PATH_C0} · register</text>
+              <text x="36" y="570" class="small">wgmma.mma_async</text>
+            {:else}
+              <text x="36" y="560" class="small">wgmma.mma_async · {t('waiting for the addressing recipe', '等待寻址说明')}</text>
+            {/if}
+          </g>
+          <g data-mech="hopper-result" data-state={phase >= 4 ? 'current' : 'waiting'} data-values={`D0=${TENSOR_PATH_D0};at=registers;consumer=output processing`} class:current-field={phase === 4}>
+            {#if phase >= 4}
+              <rect x="230" y="546" width="460" height="42" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="250" y="570" class="total">D0={TENSOR_PATH_D0} = {TENSOR_PATH_A0} × {TENSOR_PATH_B0} + {TENSOR_PATH_C0} → registers → output</text>
+            {/if}
+          </g>
+        {:else}
+          <rect x="6" y="64" width="288" height="146" rx="8" fill="var(--panel)" stroke="var(--line)" />
+          <text x="14" y="80" class="boxtitle">{t('K-major = K across rows', 'K-major = K 沿每行向右')} · swizzle={TENSOR_PATH_HOPPER_SWIZZLE_BYTES} B</text>
+          <g data-mech="hopper-b-tile" data-state={phase === 0 ? 'current' : 'complete'} data-values={`B0=${TENSOR_PATH_B0};at=${TENSOR_PATH_HOPPER_START_TEXT};layout=K-major;swizzle=${TENSOR_PATH_HOPPER_SWIZZLE_BYTES}B`} class:current-field={phase === 0}>
+            <rect x="14" y="94" width="130" height="68" rx="6" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="20" y="104" class="tiny strong">group 0 · {TENSOR_PATH_HOPPER_START_TEXT}</text>
+            <text x="20" y="126" class="tiny">{TENSOR_PATH_HOPPER_GROUP_ROWS}×{TENSOR_PATH_HOPPER_ROW_BYTES} B</text>
+            {#each Array(TENSOR_PATH_HOPPER_GROUP_ROWS) as _, row}
+              <rect data-hopper-row={`0-${row}`} x="20" y={134 + row * 3.5} width="62" height="2.5" fill="var(--bg)" stroke="var(--line)" />
+            {/each}
+            <text x="92" y="148" class="small">B0={TENSOR_PATH_B0}</text>
+          </g>
+          <g data-mech="hopper-next-group" data-state={ruleState(2)} data-values={`${TENSOR_PATH_HOPPER_GROUP_ROWS}x${TENSOR_PATH_HOPPER_ROW_BYTES}=${TENSOR_PATH_HOPPER_GROUP_BYTES};sdo=${TENSOR_PATH_HOPPER_SDO};${TENSOR_PATH_HOPPER_SDO}x${TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES}=${TENSOR_PATH_HOPPER_GROUP_BYTES};next=${TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT}`} class:current-field={phase === 2}>
+            <rect x="156" y="94" width="130" height="68" rx="6" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="162" y="104" class="tiny strong">{phase >= 2 ? `next · ${TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT}` : 'next group · ?'}</text>
+            <text x="162" y="126" class="tiny">{TENSOR_PATH_HOPPER_GROUP_ROWS}×{TENSOR_PATH_HOPPER_ROW_BYTES} B</text>
+            {#each Array(TENSOR_PATH_HOPPER_GROUP_ROWS) as _, row}
+              <rect data-hopper-row={`1-${row}`} x="162" y={134 + row * 3.5} width="62" height="2.5" fill="var(--bg)" stroke="var(--line)" />
+            {/each}
+            {#if phase >= 2}<text x="234" y="148" class="small">+{TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT}</text>{/if}
+          </g>
+          {#if phase >= 2}
+            <text x="14" y="182" class="small">{TENSOR_PATH_HOPPER_GROUP_ROWS}×{TENSOR_PATH_HOPPER_ROW_BYTES}={TENSOR_PATH_HOPPER_GROUP_BYTES.toLocaleString('en-US')} B</text>
+            <text x="14" y="198" class="small">sdo {TENSOR_PATH_HOPPER_SDO}×{TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES}={TENSOR_PATH_HOPPER_GROUP_BYTES.toLocaleString('en-US')} B={TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT}</text>
+          {/if}
+
+          <g data-mech="hopper-descriptor" data-state={ruleState(1)} data-values={`bits=${TENSOR_PATH_HOPPER_DESCRIPTOR_BITS};start=${TENSOR_PATH_HOPPER_START_TEXT};ldo=${TENSOR_PATH_HOPPER_LDO};sdo=${TENSOR_PATH_HOPPER_SDO};base=${TENSOR_PATH_HOPPER_BASE_OFFSET};swizzle=${TENSOR_PATH_HOPPER_SWIZZLE_BYTES}B;unit=${TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES}B`} class:current-field={phase === 1}>
+            <rect x="6" y="216" width="288" height="86" rx="8" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="232" class="boxtitle">{TENSOR_PATH_HOPPER_DESCRIPTOR_BITS}-bit descriptor@register = {TENSOR_PATH_HOPPER_ADDRESS_UNIT_BYTES} B {t('recipe', '寻址说明')}</text>
+            {#if phase >= 1}
+              <text x="14" y="254" class="tiny">start={TENSOR_PATH_HOPPER_START_TEXT} · first byte</text>
+              <text x="14" y="276" class="tiny">ldo={TENSOR_PATH_HOPPER_LDO} · fixed jump · sdo={TENSOR_PATH_HOPPER_SDO} · +8 rows</text>
+              <text x="14" y="298" class="tiny">base={TENSOR_PATH_HOPPER_BASE_OFFSET} · pattern edge</text>
+            {/if}
+          </g>
+          <g data-mech="blue-key">
+            <rect x="230" y="10" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="246" y="19" class="tag">{t('blue', '蓝')}</text>
+          </g>
+
+          <g data-mech="hopper-wgmma" data-state={ruleState(3)} data-values={`A0=${TENSOR_PATH_A0}@registers;B0=${TENSOR_PATH_B0}@SMEM;C0=${TENSOR_PATH_C0}@registers`} class:current-field={phase === 3}>
+            <rect x="6" y="308" width="288" height="60" rx="8" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            {#if phase >= 3}
+              <text x="14" y="320" class="tiny">A0={TENSOR_PATH_A0}@register · B0={TENSOR_PATH_B0}@SMEM</text>
+              <text x="14" y="342" class="tiny">C0={TENSOR_PATH_C0}@register · wgmma.mma_async</text>
+            {:else}
+              <text x="14" y="336" class="small">wgmma.mma_async · {t('waiting', '等待')}</text>
+            {/if}
+          </g>
+          <g data-mech="hopper-result" data-state={phase >= 4 ? 'current' : 'waiting'} data-values={`D0=${TENSOR_PATH_D0};at=registers;consumer=output processing`} class:current-field={phase === 4}>
+            {#if phase >= 4}
+              <rect x="6" y="346" width="288" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="14" y="360" class="small">D0={TENSOR_PATH_D0} → registers → output</text>
+            {/if}
+          </g>
+        {/if}
+        {#if !phone}<text x={W / 2} y={H - 26} class="footnote" text-anchor="middle">{t('128 B swizzle matches Ch. 46 Step 5 · constructed addresses', '128 B swizzle 与第 46 章第 5 步一致 · 构造地址')}</text>{/if}
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed addresses · no GPU ran', '构造地址 · 未运行 GPU') : t('Draft stops here · Blackwell completion is not drawn yet · no GPU ran', '草稿到此为止 · 尚未画出 Blackwell 完成等待 · 未运行 GPU')}</text>
       {/if}
     </svg>
   </div>

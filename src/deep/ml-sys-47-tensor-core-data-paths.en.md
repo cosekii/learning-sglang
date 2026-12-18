@@ -160,4 +160,55 @@ The A/B mappings and the address-versus-receive rule come from [Modern GPU Progr
 
 ### Next
 
-This is the last slide in the current draft. The planned Hopper descriptor slide is not ready and has no forward link. The chapter remains `ready: false`.
+Step 4 moves to Hopper. A 64-bit matrix descriptor tells `wgmma.mma_async` how to find B in shared memory, while the accumulator remains in registers.
+
+## Step 4 · Hopper’s descriptor finds B; the result stays in registers
+
+> **In one line:** A 64-bit descriptor tells WGMMA where B lives and how its shared-memory tile is arranged, while the result stays in registers.
+
+### On the stage
+
+- The opening problem is concrete: `B0=3` is in shared memory, so `wgmma.mma_async` needs both its address and its layout. B does not move into a register fragment for this instruction.
+- The **matrix descriptor** is a 64-bit addressing recipe held in a register. The card lists `start = 0x0000`, `ldo = 1`, `sdo = 64`, `base offset = 0` and `swizzle = 128 B`. The start, leading-dimension and stride-dimension address fields use 16-byte units. The descriptor is not the matrix data.
+- The constructed tile is K-major: K indices run across each row and M indices run down the rows. One group is one eight-row swizzle block. Each row has 128 bytes, so one group occupies `8 × 128 B = 1,024 B`. The fixed K-major `ldo` encoding is 1; it describes movement within a group. The next eight-row group starts at `0x0400`: the stage highlights that group and evaluates `sdo × 16 B = 64 × 16 B = 1,024 B`.
+- The instruction phase keeps `A0=2` and `C0=4` in registers. B0 stays in shared memory and WGMMA uses the descriptor to find it. This is the source's **RS** form: A comes from registers and B comes from shared memory. The source also permits **SS**, where A comes from shared memory too; that alternative is not drawn.
+- The final record is `D0 = 2 × 3 + 4 = 10 → registers → output`. C and D remain distributed across register fragments for output processing. The descriptor never becomes the accumulator.
+
+### Formula and symbols
+
+$$G=R\times b=8\times128\ \mathrm{B}=1{,}024\ \mathrm{B}$$
+
+$$a_1=a_0+\mathrm{sdo}\times u=\mathrm{0x0000}+64\times16\ \mathrm{B}=\mathrm{0x0400}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $R$ | Rows in one group | Eight, from the pinned K-major example |
+| $b$ | Bytes in each row | 128, from the eight-row swizzle group |
+| $G$ | Bytes in one eight-row group | $R\times b=1{,}024\ \mathrm{B}$ |
+| $a_0$ | Constructed matrix start address | `0x0000` |
+| $a_1$ | Start of the next eight-row group | $a_0+G=\mathrm{0x0400}$ |
+| $\mathrm{sdo}$ | Encoded stride to the next group | $G/u=1{,}024/16=64$ |
+| $u$ | Address-encoding unit | 16 bytes |
+| `ldo` | Movement within a group, encoded as the leading-dimension offset | Fixed to 1 for this swizzled K-major layout |
+| `base offset` | Start within the repeating swizzle pattern | Zero because this constructed start is pattern-aligned |
+| `swizzle` | Physical permutation of storage slots within each eight-row group | 128 bytes, matching Ch. 46 Step 5 |
+
+### The numbers on the stage
+
+The descriptor uses 64 bits, but that is its own storage size, not the tile size. Its three address fields use 16-byte units. The example chooses a zero start and zero base offset.
+
+$$G=8\times128\ \mathrm{B}=1{,}024\ \mathrm{B},\qquad \mathrm{sdo}=G/16=64$$
+
+$$\mathrm{next}=0x0000+64\times16\ \mathrm{B}=0x0000+1{,}024\ \mathrm{B}=0x0400$$
+
+The same scalar account from Step 1 supplies the arithmetic: $A_0=2$, $B_0=3$, $C_0=4$, so $D_0=10$. A and C use registers, WGMMA finds B in shared memory through the descriptor, and D stays in registers.
+
+### Source and scope
+
+The descriptor rules come from [Modern GPU Programming for ML Systems, “How a Matrix Descriptor Locates a Tile” and “Accumulators Remain in Registers”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#how-a-matrix-descriptor-locates-a-tile), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. The source supplies the 64-bit descriptor, field meanings, 16-byte address units, fixed K-major `ldo=1`, eight-row `sdo` traversal and register accumulator. It also requires the WGMMA descriptor's swizzle mode to match the physical tile written by TMA. Ch. 46 Step 5 already derived this chapter's 128-byte swizzle example. The addresses and the scalar values here are constructed, not measured.
+
+**Not expanded in this deep dive:** descriptor bit packing, the SS alternative's A-descriptor path, other major or swizzle modes, asynchronous completion, scale factors and performance. No descriptor was encoded and no instruction, kernel, model or GPU ran.
+
+### Next
+
+This is the last slide in the current draft. The planned Blackwell completion slide is not ready and has no forward link. The chapter remains `ready: false`.

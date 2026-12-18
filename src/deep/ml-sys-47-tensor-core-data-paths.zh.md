@@ -160,4 +160,55 @@ A/B 映射以及地址与接收的区别来自 [Modern GPU Programming for ML Sy
 
 ### 接下来
 
-这是当前草稿的最后一张 slide。规划中的 Hopper descriptor slide 尚未就绪，没有前向链接。本章保持 `ready: false`。
+第 4 步转到 Hopper。64 位矩阵 descriptor 告诉 `wgmma.mma_async` 怎样在 shared memory 中找到 B，累计结果仍留在 register。
+
+## 第 4 步 · Hopper 用 descriptor 找到 B，结果留在 register
+
+> **一句话：** 64 位 descriptor 告诉 WGMMA 矩阵 B 在哪里、按什么布局存放，结果仍写入 register。
+
+### 图上是什么
+
+- 开场问题很具体：`B0=3` 在 shared memory 中，`wgmma.mma_async` 需要它的地址和布局。B 不再装进 register fragment。
+- **矩阵 descriptor** 是放在 register 里的 64 位寻址说明。卡片列出 `start = 0x0000`、`ldo = 1`、`sdo = 64`、`base offset = 0` 和 `swizzle = 128 B`。start、leading-dimension 和 stride-dimension 三个地址字段都按 16 字节编码。descriptor 本身不是矩阵数据。
+- 构造 tile 使用 K-major 布局：K 沿每行向右，M 沿列向下。一组就是一个八行 swizzle 块，每行 128 字节，所以一组占 `8 × 128 B = 1,024 B`。这种 K-major 布局的 `ldo` 固定编码为 1，描述组内怎样移动。下一组八行从 `0x0400` 开始；图上高亮这一组，并代入 `sdo × 16 B = 64 × 16 B = 1,024 B`。
+- 指令相把 `A0=2` 和 `C0=4` 留在 register。B0 留在 shared memory，WGMMA 按 descriptor 找到它。这是来源中的 **RS** 形式：A 来自 register，B 来自 shared memory。来源还允许 **SS**，即 A 也来自 shared memory；图中没有展开这条替代路径。
+- 最后的记录是 `D0 = 2 × 3 + 4 = 10 → register → 输出处理`。C 和 D 仍分布在各个 register fragment 中，供输出处理读取。descriptor 不会变成累计结果。
+
+### 公式和符号
+
+$$G=R\times b=8\times128\ \mathrm{B}=1{,}024\ \mathrm{B}$$
+
+$$a_1=a_0+\mathrm{sdo}\times u=\mathrm{0x0000}+64\times16\ \mathrm{B}=\mathrm{0x0400}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R$ | 一组的行数 | 固定 K-major 例子中的八行 |
+| $b$ | 每行字节数 | 八行 swizzle 组中的 128 字节 |
+| $G$ | 一组八行占的字节数 | $R\times b=1{,}024\ \mathrm{B}$ |
+| $a_0$ | 构造的矩阵起始地址 | `0x0000` |
+| $a_1$ | 下一组八行的起始地址 | $a_0+G=\mathrm{0x0400}$ |
+| $\mathrm{sdo}$ | 到下一组的编码步距 | $G/u=1{,}024/16=64$ |
+| $u$ | 地址编码单位 | 16 字节 |
+| `ldo` | 组内移动方式，编码为 leading-dimension 偏移 | 这种 swizzled K-major 布局固定为 1 |
+| `base offset` | 矩阵在重复 swizzle 图案内的起点 | 构造起点按图案边界对齐，所以为 0 |
+| `swizzle` | 每个八行组内存储槽位的物理换位方式 | 128 字节，与第 46 章第 5 步一致 |
+
+### 代入图上的数
+
+descriptor 自身占 64 bit，这不是 tile 的大小。三个地址字段按 16 字节编码。本例选择起始地址 0 和 base offset 0。
+
+$$G=8\times128\ \mathrm{B}=1{,}024\ \mathrm{B},\qquad \mathrm{sdo}=G/16=64$$
+
+$$\mathrm{next}=0x0000+64\times16\ \mathrm{B}=0x0000+1{,}024\ \mathrm{B}=0x0400$$
+
+算术沿用第 1 步的标量记录：$A_0=2$、$B_0=3$、$C_0=4$，所以 $D_0=10$。A、C 使用 register，WGMMA 按 descriptor 在 shared memory 中找到 B，D 留在 register。
+
+### 来源和边界
+
+descriptor 规则来自 [Modern GPU Programming for ML Systems 的「How a Matrix Descriptor Locates a Tile」和「Accumulators Remain in Registers」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#how-a-matrix-descriptor-locates-a-tile)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`。来源给出 64 位 descriptor、字段含义、16 字节地址单位、K-major 的固定 `ldo=1`、按八行前进的 `sdo`，以及留在 register 的累计结果。来源还要求 WGMMA descriptor 的 swizzle 模式与 TMA 写入的物理 tile 一致。第 46 章第 5 步已经推导过本章使用的 128 字节 swizzle 例子。这里的地址和标量都是构造值，不是实测结果。
+
+**不在本步深入展开：** descriptor 的位打包、SS 替代路径中的 A descriptor、其他 major 或 swizzle 模式、异步完成、scale factor 和性能。本例没有编码 descriptor，也没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+这是当前草稿的最后一张 slide。规划中的 Blackwell 完成等待 slide 尚未就绪，没有前向链接。本章保持 `ready: false`。

@@ -17,6 +17,26 @@ build 140 页，transcript 双跑同 SHA，readability、deep-check、zh-check�
 截图 `.bot/out/omni59-step10/zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实模型／GPU／部署未运行。
 本地页 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=10`（server 轮末关闭）。
 
+## lane k2 · 2026-12-18 · ML-202：Ch.47 Step 4 的 Hopper descriptor 与 register 结果
+
+- **起点与范围**：HEAD＝`330e7f2ebe`，工作树干净。重读 direction／review 并核对作者材料后，ML-167～201 均已有已推覆盖，**ML-202 是最老仍有未完机制的 P1**。只新增 Ch.47 Step 4 及 Step 3→4 接缝，不重写 Steps 1–3，不改其他章、其他书或 `.bot/memory/`。改动为组件、共享数字、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」，未处理 P2。本章保持 `ready:false`，不连接未实现的 Step 5。最新回归只有通用 `(exit 127)`，没有可定位布局行。
+- **机制与算术**：固定 `chapter_layout_generations/index.md` 支持 64 位 matrix descriptor、16 字节地址单位、K-major 的 `ldo=1`、按八行前进的 `sdo` 和 register 累计结果。构造例在台上算出 `8×128 B=1,024 B`、`sdo=64`、`next=0x0400`。RS 路径保留 A/C 在 register、B 在 SMEM，`D0=2×3+4=10` 仍交给 register 的输出处理。所有数字从 `numbers.ts` 推导并有漂移断言，未编码 descriptor，未运行指令、kernel、模型或 GPU。
+- **舞台与接缝**：五相依次展示 B 的地址问题、descriptor 字段、下一组地址推导、WGMMA 输入和 register 结果。K-major、start、ldo、sdo、base offset 和 swizzle 都有台内白话；手机保留 `descriptor@register`。Step 3 收尾改问 WGMMA 怎样找到 B，Step 4 回答同一问题。蓝色只标当前对象，末相保留完整数据路和结果。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮给 NO-GO，指出新词未解释、手机漏 descriptor 的位置和高亮不一致；次轮给 NO-GO，指出 stale transcript 和两条桌面文字出卡。逐项修复并扩大卡片 containment 与 computed-accent 断言后，同一 reviewer 终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「矩阵指令照着一张寻址说明，到共享存储里找到 B，算出的 10 仍留在原来的小存储里。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml202-step4-audit/report-s4.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、`failures=[]`**，M=1／S=0／F=0／X=0；`.bot/out/ml202-step3-audit/report-s3.json` 为 **13 entries、46 stage states＋8 deep states、`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、双语抽屉、descriptor 卡片 containment 和当前对象 accent。最低桌面字分别 **10.68375／10.521875 CSS px**，手机字均 **10 CSS px**，controls 最大底边 **831.1875 < 844**。负控把 `sdo=64` 的期望改为 65，得到 **114** 个断言失败并退出 1。
+- **硬门**：最终 build **140 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `86db38d38d392ce927725eb89eb65ecdea97dcc427f18c0ecb015315a3aff6ef`、4 steps、0 flags；readability **0 mechanical problems**；draft-aware deep-check **ok（4 steps）**；zh-check **all clear**；全章英中三宽 mobile 均 **no layout breaks**；`git diff --check` 与审计脚本语法检查通过。
+- **环境与剩余**：代表图 `.bot/out/ml202-step4-audit/s4-zh-390-direct-final.png`；当前模型与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实指令／descriptor 编码／kernel／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭；`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。ML-202 的 Step 4 作者范围已覆盖，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一步是 ML-202 的 Blackwell completion，不重做 Steps 1–4。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.47 Step 4（含 Step 3→4 接缝） | 矩阵指令照着一张寻址说明，到共享存储里找到 B，算出的 10 仍留在原来的小存储里。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.47 Step 4，讲清 64 位 descriptor 怎样找到 B，以及结果为何仍留在 register。
+独立 reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；ML-202 保持开放，新增／关闭协调 finding 0／0。
+build 140 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与 103 个舞台状态审计全过。
+截图 `.bot/out/ml202-step4-audit/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/47-tensor-core-data-paths/?step=4`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-18 · ML-166：Ch.22 Step 1 的并行省时标签
 
 - **起点与范围**：HEAD＝`983dbaf8ba`，工作树干净。重读 direction／review 后，接 ML-165 之后最老未覆盖合格项 **ML-166**；`git log` 未发现既有修复。只改 Ch.22 Step 1 的舞台标签、双语 deep、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 127)`，没有可定位布局行。
