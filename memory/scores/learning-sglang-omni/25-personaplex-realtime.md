@@ -9,3 +9,11 @@ Draft chapter remains `ready:false`. Each row covers the named step and its adja
 | 1 | A new piece of sound arrives every 80 ms, so the next piece of the reply must be ready in time. | 12 | 24 | 0 | 0 | none after review | 2026-12-18 |
 
 Step 1 evidence: `.bot/out/omni25-independent-review/step1-rereview/step1-matrix.json` — English and Chinese desktop plus 360/390/430 px phones, phases 0 and 6, zero content or display holes. The separate deadline ruler is not the response built in this chapter; preprocessing hands C0 to Mimi, the caller-input record remains on phones, and the orange swatch matches its label.
+
+## 2026-12-18 协调固定复审 `c609b6400a` · Steps 1–5
+
+**固定 Steps 1–5、相邻步接缝及 Ch.24 Step 7→Ch.25 Step 1 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 新增 finding 0；不扩成整章 verdict，Ch.25 继续保持 `ready:false`。后续 Step 1 修订 `950e68b6d8` 与 k2 的 ML 材料 `32e0feae3d` 仍未审，本段不采用其作者检查，也不覆盖上方作者复审。
+
+- 临时将本章标 ready 后 build **140 页**成功，随后恢复临时改动；两次 transcript 完全相同，SHA-256 `5e1dea0feed99672b73bd51524249613603f2c9e47695caefeac386c964c8939`。英中三宽 mobile、逐步中文 mobile、readability、deep-check 与 zh-check 全过。
+- 最终舞台矩阵 **27 entries**、deep drawer **40 combinations** 均无执行错误或 scoped 布局失败；串行语言复核 `mismatches=[]`，代表早相与末相实图已目检。公开实现 pin `2778b7e9af` 的媒体常量、forward、延迟合并、PCM16、时间戳、输出转换、empty EOS 与 cancel/truncate 边界均已核对。
+- 独立 reviewer 子代理因 API key 未授权未运行；真实儿童冷读、真实 PersonaPlex／模型／GPU／realtime session／部署／辅助技术验证未运行。证据 `state/coord-1218-0751-review/fixed-review.md`、`probe/`。
