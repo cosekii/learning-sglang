@@ -70,7 +70,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [7, 8, 6, 7, 4], PHASE_MS = 1500, REST_MS = 2400;
+  const PHASE_COUNTS = [7, 8, 6, 7, 6], PHASE_MS = 1500, REST_MS = 2400;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -105,7 +105,8 @@
   const activeStage = $derived(phase === 0 ? -1 : travellerStage);
   const travellerStage = $derived(Math.min(Math.max(phase - 1, 0), 3));
   const desktopPoint = $derived(phase === 0 ? { x: 30, y: 190 } : { x: 105 + travellerStage * 170, y: 190 });
-  const phonePoint = $derived(phase === 0 ? { x: 20, y: 176 } : { x: 85 + (travellerStage % 2) * 150, y: 176 + Math.floor(travellerStage / 2) * 62 });
+  const phonePoints = [{ x: 12, y: 176 }, { x: 294, y: 176 }, { x: 294, y: 238 }, { x: 12, y: 238 }];
+  const phonePoint = $derived(phase === 0 ? { x: 20, y: 172 } : phonePoints[travellerStage]);
   const forwardsDone = $derived([0, 1, 2, 2, 2, 3, 3, 3][phase]);
   const replyFramesDone = $derived([0, 0, 0, 2, 2, 2, 3, 3, 3][phase]);
 </script>
@@ -147,15 +148,15 @@
         <text x="360" y="490" text-anchor="middle" class="footnote">{t('Separate deadline ruler · not the reply built here · no measured latency', '单独的期限尺 · 不算这次回答的声音 · 未测延迟')}</text>
       {:else}
         <text x="18" y="150" class="tag">{t('C0 at 0 ms · next caller frame at 80 ms', 'C0 在 0 ms · 下一帧在 80 ms')}</text>
-        <text x="18" y="166" class="tag">{t('unit 0 = work started by C0', '单元 0 = C0 启动的工作')}</text>
+        <text x="140" y="166" class="tag">{t('unit 0 = work started by C0', '单元 0 = C0 启动的工作')}</text>
         {#each route as stage, i}
-          {@const x = 18 + (i % 2) * 150}
+          {@const x = i === 2 ? 168 : i === 3 ? 18 : 18 + (i % 2) * 150}
           {@const y = 180 + Math.floor(i / 2) * 62}
           <rect data-route-stage={stage.name} data-active={activeStage === i} x={x} y={y} width="114" height="48" rx="7" fill={activeStage === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={activeStage === i ? 'var(--accent)' : 'var(--line)'} stroke-width={activeStage === i ? 2 : 1} />
           <text x={x + 57} y={y + 19} text-anchor="middle" class="small strong">{t(stage.name, stage.nameZh)}</text>
           <text x={x + 57} y={y + 37} text-anchor="middle" class="tag">{t(stage.detail, stage.detailZh)}</text>
         {/each}
-        <circle data-traveller="unit-0" cx={phonePoint.x} cy={phonePoint.y} r="6" fill="var(--accent)" style="transition: cx 700ms, cy 700ms" />
+        <circle data-traveller="unit-0" cx={phonePoint.x} cy={phonePoint.y} r="6" fill="var(--accent)" />
         <rect x="18" y="300" width="9" height="9" rx="2" fill="var(--accent)" />
         <text x="33" y="309" class="tag">{t('blue = work', '蓝 = 工作')}</text>
         <rect x="100" y="300" width="9" height="9" rx="2" fill="var(--gen)" />
@@ -358,47 +359,52 @@
       {/if}
       {:else if cur.scene === 'end'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-      <text x={phone ? 18 : 30} y={phone ? 44 : 56} class="small">{t(phone ? 'response.done = reply finishes · flush = extra audio' : 'response.done = the open response finishes · flush = extra audio after input ends', phone ? 'response.done = 回答结束 · flush = 补发声音' : 'response.done = 已打开的回答结束 · flush = 输入结束后再补声音')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 44 : 56} class="small">{t(phone ? 'flush = extra sound · EOS = end marker, not sound' : 'flush = extra audio after input ends · EOS = an end marker, not sound', phone ? 'flush = 补发声音 · EOS = 结束标记，不是声音' : 'flush = 输入结束后补声音 · EOS = 结束标记，不是声音')}</text>
       {#if !phone}
         <rect x="30" y="88" width="320" height="210" rx="10" fill="var(--bg)" stroke="var(--line)" />
         <text x="48" y="114" class="small strong">BEFORE END · OPEN RESPONSE</text>
-        <text x="48" y="146" class="code">3 forwards · 3 reply frames</text>
-        <text x="48" y="178" class="code">A0+A1: 0–160 ms · A2: 160–240 ms</text>
+        <text x="48" y="146" class="code">{PP_TOTAL_FORWARDS} forwards · {PP_TOTAL_OUTPUT_FRAMES} reply frames</text>
+        <text x="48" y="178" class="code">A0+A1: 0–{PP_FIRST_OUTPUT_MS} ms · A2: {PP_SECOND_OUTPUT_START_MS}–{PP_TOTAL_OUTPUT_MS} ms</text>
         <text x="48" y="210" class="tag">{t('client already received text + PCM16', '客户端已收到文字 + PCM16')}</text>
-        <text x="48" y="250" class="code">audio so far = 240 ms</text>
-        <rect data-end-state={phase} x="390" y="88" width="300" height="210" rx="10" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--gen)' : phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 ? 3 : 1} />
+        <text x="48" y="250" class="code">audio so far = {PP_TOTAL_OUTPUT_MS} ms</text>
+        <rect data-end-state={phase} x="390" y="88" width="300" height="210" rx="10" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--gen)' : phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 ? 3 : 1} />
         <text x="408" y="114" class="small strong">EMPTY END-OF-INPUT</text>
         <text x="408" y="146" class="code" opacity={phase >= 1 ? 1 : 0.25}>{phase >= 1 ? 'input = 0 B' : 'input: waiting'}</text>
-        <text x="408" y="178" class="code" opacity={phase >= 2 ? 1 : 0.25}>{phase >= 2 ? 'no LM build or result' : 'LM: waiting'}</text>
-        <text x="408" y="210" class="code" opacity={phase >= 2 ? 1 : 0.25}>{phase >= 2 ? '{text: "", pcm: b""} · eos = true' : 'payload: waiting'}</text>
-        <text x="408" y="250" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 3 ? 'response.done · input_audio_ended' : 'response: open'}</text>
+        <text x="408" y="178" class="code" opacity={phase >= 2 ? 1 : 0.25}>{phase >= 2 ? 'no LM pass' : 'LM: waiting'}</text>
+        <text x="408" y="210" class="code" opacity={phase >= 2 ? 1 : 0.25}>{phase >= 3 ? '{text: "", pcm: b""} · eos = true' : 'payload: waiting'}</text>
+        <text x="408" y="250" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 4 ? 'response.done = reply finishes' : 'response: open'}</text>
+        <text x="408" y="274" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 4 ? 'reason: input_audio_ended' : 'reason: waiting'}</text>
         <rect x="30" y="316" width="10" height="10" rx="2" fill="var(--accent)" />
         <text x="48" y="326" class="tag">{t('blue = end request and empty EOS', '蓝 = 结束请求和空 EOS')}</text>
         <rect x="390" y="316" width="10" height="10" rx="2" fill="var(--gen)" />
-        <text x="408" y="326" class="tag">{t('green = response.done', '绿 = 回答结束')}</text>
-        <text x="360" y="368" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.25}>empty end → no LM step → empty EOS → response.done</text>
-        <text x="360" y="410" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.25}>{PP_END_NEW_FORWARDS} forwards · {PP_END_NEW_FRAMES} new frames · 0 flush samples · 0 new AudioDelta</text>
-        <text x="360" y="450" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0.25}>{t('The response closes; the audio stays at 240 ms.', '回答结束；声音总长仍是 240 ms。')}</text>
+          <text x="408" y="326" class="tag">{t('orange = response.done', '橙 = 回答结束')}</text>
+        <text x="360" y="368" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>empty end → no LM pass → empty EOS → response.done</text>
+        <text x="360" y="410" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>{PP_END_NEW_FORWARDS} forwards · {PP_END_NEW_FRAMES} new frames · 0 flush samples · 0 new audio events</text>
+        <text x="360" y="440" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0.25}>RECAP · first = 2 frames · later = 1 frame · A0 = P cb0 + R0 cb1…cb7</text>
+        <text x="360" y="466" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0.25}>{t('Empty end: no LM pass · no new audio · response done · 240 ms total', '空输入结束：不做 LM · 没有新声音 · 回答结束 · 共 240 ms')}</text>
         <text x="360" y="490" text-anchor="middle" class="footnote">{t('Empty EOS is a control chunk · it carries no audio samples', '空 EOS 是控制片段 · 不含声音采样')}</text>
       {:else}
         <rect x="18" y="66" width="264" height="94" rx="8" fill="var(--bg)" stroke="var(--line)" />
         <text x="28" y="86" class="small strong">BEFORE END · OPEN RESPONSE</text>
-        <text x="28" y="110" class="code">3 forwards · 3 frames · 240 ms</text>
-        <text x="28" y="133" class="code">A0+A1: 0–160 · A2: 160–240</text>
+        <text x="28" y="110" class="code">{PP_TOTAL_FORWARDS} forwards · {PP_TOTAL_OUTPUT_FRAMES} frames · {PP_TOTAL_OUTPUT_MS} ms</text>
+        <text x="28" y="133" class="code">A0+A1: 0–{PP_FIRST_OUTPUT_MS} · A2: {PP_SECOND_OUTPUT_START_MS}–{PP_TOTAL_OUTPUT_MS}</text>
         <text x="28" y="151" class="tag">text + PCM16 {t('received', '已收到')}</text>
-        <rect data-end-state={phase} x="18" y="172" width="264" height="118" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--gen)' : phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 ? 2 : 1} />
+        <rect data-end-state={phase} x="18" y="172" width="264" height="124" rx="8" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--gen)' : phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 ? 2 : 1} />
         <text x="28" y="192" class="small strong">EMPTY END</text>
         <text x="28" y="214" class="code" opacity={phase >= 1 ? 1 : 0.25}>{phase >= 1 ? 'input = 0 B' : 'input: waiting'}</text>
-        <text x="28" y="236" class="code" opacity={phase >= 2 ? 1 : 0.25}>{phase >= 2 ? 'no build/result · empty EOS' : 'LM: waiting'}</text>
-        <text x="28" y="258" class="code" opacity={phase >= 2 ? 1 : 0.25}>{phase >= 2 ? '{text:"", pcm:b""} · eos=true' : 'payload: waiting'}</text>
-        <text x="28" y="280" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 3 ? 'response.done · input_audio_ended' : 'response: open'}</text>
+        <text x="28" y="236" class="code" opacity={phase >= 2 ? 1 : 0.25}>{phase >= 2 ? 'no LM pass · empty EOS' : 'LM: waiting'}</text>
+        <text x="28" y="258" class="code" opacity={phase >= 2 ? 1 : 0.25}>{phase >= 3 ? '{text:"", pcm:b""} · eos=true' : 'payload: waiting'}</text>
+        <text x="28" y="272" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 4 ? 'response.done = reply finishes' : 'response: open'}</text>
+        <text x="28" y="288" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 4 ? 'reason: input_audio_ended' : 'reason: waiting'}</text>
         <rect x="18" y="302" width="9" height="9" rx="2" fill="var(--accent)" />
         <text x="33" y="311" class="tag">{t('blue = empty EOS', '蓝 = 空 EOS')}</text>
         <rect x="156" y="302" width="9" height="9" rx="2" fill="var(--gen)" />
-        <text x="171" y="311" class="tag">{t('green = done', '绿 = 结束')}</text>
-        <text x="150" y="338" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.25}>empty EOS → response.done · 0 new AudioDelta</text>
-        <text x="150" y="364" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0.25}>{PP_END_NEW_FORWARDS} forwards · {PP_END_NEW_FRAMES} frames · 0 flush samples</text>
-        <text x="150" y="390" text-anchor="middle" class="footnote">{t('empty EOS = control · no audio samples', '空 EOS = 控制 · 不含采样')}</text>
+          <text x="171" y="311" class="tag">{t('orange = done', '橙 = 结束')}</text>
+        <text x="150" y="326" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>empty end → no LM pass → EOS → done</text>
+        <text x="150" y="342" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0.25}>{PP_END_NEW_FORWARDS} forwards · {PP_END_NEW_FRAMES} frames · 0 samples · 0 events</text>
+        <text x="150" y="358" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0.25}>RECAP · first 2 frames · later 1 frame</text>
+        <text x="150" y="374" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0.25}>A0 = P cb0 + R0 cb1–7</text>
+        <text x="150" y="390" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0.25}>{t('empty end: +0 audio · done · 240 ms', '空输入结束：+0 声音 · 结束 · 240 ms')}</text>
       {/if}
       {/if}
     </svg>

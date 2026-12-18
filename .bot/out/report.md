@@ -38,6 +38,30 @@ build 140 页，transcript 双跑同 SHA，readability、deep-check、zh-check�
 截图 `.bot/out/ml164-after/s2-zh-390-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
 本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/03-hybrid-state-cache/?step=2`（server 轮末关闭）。
 
+## lane k1 · 2026-12-18 · Omni Ch.25：PersonaPlex realtime 全章验收与返修
+
+- **起点与范围**：HEAD＝`c609b6400a`，工作树干净。五个教学步已提交但尚未做作者整章验收；direction 的队列早于这些提交，因此先收尾当前新章，不另取 finding。只改 Ch.25、其规划、双语 deep／MDX、生成 transcript、评分卡和本报告；不改其他章、其他书或 `.bot/memory/`。类型为「新书」。最新回归只有通用 `(exit 127)`，没有可定位布局行。
+- **独立初审与逐步返修**：general reviewer 初审 **NO-GO**，指出首步音频身份、A2 计数晚一相、P/R 生产者、符号冲突、Step 3 接棒、末步回顾、首现术语、PCM16 算式、手机缺字段及橙色误标绿色。逐步修复后，同一 reviewer 对 Steps 1–5 均给 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0**。每步通过后分别 commit＋push；Step 2 推送时按规则 rebase，评分卡冲突保留协调段与作者段。
+- **机制与接缝**：Step 1 的独立期限尺不计入本回答；预处理把 C0 交给 Mimi。Step 2 用 `P+R0→A0`、`R0+R1→A1`、`R1+R2→A2` 连接前向与输出，phase 6 同时装出 A2 并把回答帧数改成 3。Step 3 只讲 `P cb0 + R0 cb1…cb7`，17 项输入结构移到背景。Step 4 在桌面和手机都展开 `帧×1,920`、`采样×2 B` 和 `2+1=3 帧` 总账。Step 5 用六相依次展示空输入、不做 LM、空 EOS、response/counters、独立回顾，收束首个两帧、后续一帧、拼接规则和 240 ms 不补发。
+- **最终全章复审**：`.bot/out/omni25-independent-review/unit-review/` 为 **144 combinations、488 normal-animation phase states、72 reduced-motion final states**，`content/final-display/transition holes=0`。覆盖英中桌面、英中三宽手机、direct／previous、normal／reduced 和全部接缝；**144 个 deep drawer** 均打开、焦点进入且 body/document 无横溢。`.bot/out/omni25-independent-review/unit-review/step1-transition-matrix.json` 另含 **480 个 50 ms 样本**，文字、卡片边界和 SVG 碰撞均为 0。动画 census **M=5、S=0、F=0、X=0**。
+- **硬门**：最终 build **140 页**；transcript 连跑同 SHA-256 `ab789c5ce7d3ef34da0b23933369026cd6017deabf56251b9ad5f10496d092d4`、5 steps、0 flags；全章 readability **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；全章英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。章节只在 scoped 检查时临时 `ready:true`，交付前恢复 `ready:false`，transcript 索引未加入本章；规划顺序修正为 01→25。
+- **来源与边界**：用公开 `sglang-omni@2778b7e9af5f3cf213db8730963a0305381292f5` 的 timeline、LM session、session hooks 和公开测试复核前行／拼接规则。示例仍为源码规则与公开测试的构造例，不声称自然语音质量、实时延迟或本地部署已运行。真实儿童冷读、真实 PersonaPlex／模型／GPU／realtime session、辅助技术和全站回归未运行。
+- **证据与剩余**：代表图 `.bot/out/omni25-step5-final/s5-zh-phone.png`，另有逐步 early/final 与 Step 5 response 图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。检查使用本树 **4330** dev server，轮末关闭。Ch.25 作者范围完成，继续保持 `ready:false` 等后续协调复审；新增／关闭协调 finding **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | 每 80 ms 来一段声音，下一段回答要及时准备好。 | 12 | 24 | 0 | 0 |
+| 2 | 首个单元做两次 LM 前向并返回两帧，后续做一次并返回一帧。 | 12 | 24 | 0 | 0 |
+| 3 | A0 的第一码取 prompt 最后一行，其余七码取 C0 前预测的 R0。 | 12 | 24 | 0 | 0 |
+| 4 | 两帧变成 160 ms 声音，一帧变成 80 ms。 | 12 | 24 | 0 | 0 |
+| 5 | 空输入不增加声音，回答在 240 ms 结束。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.25 PersonaPlex realtime 全章验收与返修，五步和全部接缝均通过。
+general reviewer 终审 scoped GO：每步 12/12、24/24，内容／最终显示／过渡洞均 0；新增／关闭协调 finding 0／0。
+build 140 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中 mobile、144 组全章矩阵与 480 个过渡样本全过。
+截图 `.bot/out/omni25-step5-final/s5-zh-phone.png`；PNG 目检、真实儿童冷读和真实 PersonaPlex／模型／GPU／realtime session 未运行。
+本地页 `http://localhost:4330/learning-sglang/omni/ch/25-personaplex-realtime/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-75：Ch.12 Step 2 的 VAD 与 full-duplex 首现定义
 
 - **起点与范围**：HEAD＝`c6c7f05891`，工作树干净。只读队列审计排除已关闭、已有待审材料、目标错配和等待坐标迁移的 P0／P1；本书没有下一章或新步可接。按最老未修 P2 取 **Omni-75 的剩余范围**，只改 Ch.12 Step 2、双语 deep／MDX、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `(exit 13)`，没有可定位布局行。

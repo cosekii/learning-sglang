@@ -171,18 +171,18 @@ $$S_f=1{,}920f\qquad B_f=2S_f\qquad T_f=80f\ \mathrm{ms}$$
 
 ### 图上是什么
 
-- `response.done` 表示已经打开的回答结束。flush 指 caller 输入结束后再补声音。结束前的卡片保留三次前向、三帧回答和已交付的 240 ms PCM16。
-- 第 1 相到来 0 B 的空输入。第 2 相跳过 LM build 和 result，再发出 `{text: "", pcm: b""}` 和 `eos = true`。这是空 EOS 控制片段，不是新的声音片段。
-- 第 3 相发出 `response.done`，原因是 `input_audio_ended`。计数仍是 0 次前向、0 个新帧、0 个补发采样和 0 个新 AudioDelta。回答声音总长仍是 240 ms。
-- 蓝色表示结束请求和空 EOS，绿色表示 response.done。最终链是 `空输入结束 → 不做 LM → 空 EOS → response.done`。
+- flush 指 caller 输入结束后再补声音，EOS 是结束标记，不是声音。`response.done` 表示已经打开的回答结束；卡片在第 4 相写出这个事件和原因。结束前的卡片保留三次前向、三帧回答和已交付的 240 ms PCM16。
+- 第 1 相到来 0 B 的空输入。第 2 相不做 LM 前向。第 3 相发出 `{text: "", pcm: b""}` 和 `eos = true`。这是空 EOS 控制片段，不是新的声音片段。
+- 第 4 相发出 `response.done`，原因是 `input_audio_ended`，再展示事件链和计数。桌面计数仍是 0 次前向、0 个新帧、0 个补发采样和 0 个新声音事件；手机把同一记录缩成 0 前向、0 帧、0 采样和 0 事件。回答声音总长仍是 240 ms。
+- 蓝色表示结束请求和空 EOS，橙色表示 response.done。第 5 相单独出现回顾。桌面最终链是 `空输入结束 → 不做 LM → 空 EOS → response.done`，手机缩成 `empty end → no LM pass → EOS → done`。两种布局都回顾首个两帧、后续一帧、`A0 = P cb0 + R0 cb1…cb7`，以及空输入结束不增加声音。
 
 ### 公式
 
-$$F_{\mathrm{end}}=0\qquad S_{\mathrm{end}}=0\qquad B_{\mathrm{end}}=0$$
+$$J_{\mathrm{end}}=0\qquad S_{\mathrm{end}}=0\qquad B_{\mathrm{end}}=0$$
 
 | 符号 | 是什么 | 本步的值 | 从哪来 |
 |---|---|---:|---|
-| $F_{\mathrm{end}}$ | 空输入后的新增前向数 | 0 | `finish_input` 跳过 build 和 result |
+| $J_{\mathrm{end}}$ | 空输入后的新增前向数 | 0 | `finish_input` 跳过 build 和 result |
 | $S_{\mathrm{end}}$ | 空输入后的新增声音采样数 | 0 | 空 PCM payload |
 | $B_{\mathrm{end}}$ | 新增 PCM16 或补发字节数 | 0 | `pcm: b""` |
 
@@ -194,7 +194,7 @@ $$F_{\mathrm{end}}=0\qquad S_{\mathrm{end}}=0\qquad B_{\mathrm{end}}=0$$
 | 回答帧 | 已交付 3 帧 | 新增 0 帧 |
 | 回答声音 | 已交付 240 ms | 仍是 240 ms，没有补发采样 |
 | EOS payload | 尚未发出 | `{text: "", pcm: b""}`，`eos = true` |
-| 客户端事件 | 已交付文字和声音 delta | `response.done`，新增 0 个 AudioDelta |
+| 客户端事件 | 已交付文字和声音 delta | `response.done`，新增 0 个声音事件 |
 
 ### 源码背景 · 未画出
 
@@ -204,6 +204,6 @@ $$F_{\mathrm{end}}=0\qquad S_{\mathrm{end}}=0\qquad B_{\mathrm{end}}=0$$
 
 ### 接下来
 
-本部分到此收束。读者可以从 caller 输入跟到前向、延迟码选择、Mimi 解码和 PCM16 交付，并区分空 EOS 控制片段与新声音。
+本部分到此收束。首个单帧单元返回两帧回答，后续单元返回一帧。A0 的码本 0 取 P，码本 1–7 取 R0。空输入结束不做 LM 前向，也不增加声音；回答在 240 ms 结束。
 
 来源：`sglang_omni/models/personaplex/lm_session.py:79-83`；`sglang_omni/models/personaplex/session_hooks.py:195-267`；`sglang_omni/models/personaplex/realtime.py:55-145`；`sglang_omni/serve/realtime/types.py:109-132`；`tests/unit_test/personaplex/test_session_hooks.py:210-224`；`tests/unit_test/personaplex/test_realtime.py:118-119`。

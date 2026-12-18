@@ -10,8 +10,9 @@ Draft chapter remains `ready:false`. Each row covers the named step and its adja
 | 2 | The first unit does two LM passes and packages two reply frames; the next does one and packages one. | 12 | 24 | 0 | 0 | none after review | 2026-12-18 |
 | 3 | A0 takes its first code from the prompt’s last row and the other seven from the row predicted before C0. | 12 | 24 | 0 | 0 | none after review | 2026-12-18 |
 | 4 | Two reply frames become 160 ms of sound, and one frame becomes 80 ms. | 12 | 24 | 0 | 0 | none after review | 2026-12-18 |
+| 5 | Empty input adds no audio and closes the response at 240 ms. | 12 | 24 | 0 | 0 | none after review | 2026-12-18 |
 
-Step 1 evidence: `.bot/out/omni25-independent-review/step1-rereview/step1-matrix.json` — English and Chinese desktop plus 360/390/430 px phones, phases 0 and 6, zero content or display holes. The separate deadline ruler is not the response built in this chapter; preprocessing hands C0 to Mimi, the caller-input record remains on phones, and the orange swatch matches its label.
+Step 1 evidence: `.bot/out/omni25-independent-review/step1-rereview/step1-matrix.json` — English and Chinese desktop plus 360/390/430 px phones, phases 0 and 6, zero content or display holes. The separate deadline ruler is not the response built in this chapter; preprocessing hands C0 to Mimi, the caller-input record remains on phones, and the orange swatch matches its label. `.bot/out/omni25-independent-review/unit-review/step1-transition-matrix.json` adds 480 samples at 50 ms intervals with zero text, card-border or SVG collisions.
 
 ## 2026-12-18 协调固定复审 `c609b6400a` · Steps 1–5
 
@@ -25,3 +26,5 @@ Step 2 evidence: `.bot/out/omni25-independent-review/step2-review/matrix.json` �
 Step 3 evidence: `.bot/out/omni25-independent-review/step3-review/matrix.json` — 32 combinations, 96 normal-animation phase states and 16 reduced-motion final states, failures=[]. The stage teaches only P + R0 → A0; the 17-entry anatomy remains in background, P/R identities and public merge values stay visible, and Step 3's Next stops at PCM16.
 
 Step 4 evidence: `.bot/out/omni25-independent-review/step4-review/matrix.json` — 32 combinations, 112 normal-animation phase states and 16 reduced-motion final states, failures=[]. Desktop and phone show frames × 1,920, samples × 2 B and the complete `2 + 1 = 3 frames` total. TimedChunk keeps its 2:1 media intervals; retained decoder state stays in source background.
+
+Step 5 evidence: `.bot/out/omni25-independent-review/unit-review/matrix.json` and `analysis.json` — 144 combinations, 488 normal-animation phase states and 72 reduced-motion final states, content/display/transition holes=0. Six phases separate input, no LM pass, empty EOS, response/counters and recap. The final recap covers first 2 frames, later 1 frame, `A0 = P cb0 + R0 cb1…cb7`, and no new audio at 240 ms.

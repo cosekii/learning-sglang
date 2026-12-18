@@ -171,18 +171,18 @@ Sources: `sglang_omni/models/personaplex/lm_session.py:166-181`; `sglang_omni/mo
 
 ### On the stage
 
-- `response.done` means the already-open response finishes. A flush would be extra audio after caller input ends. The before-end card preserves three forwards, three reply frames and 240 ms of delivered PCM16.
-- Phase 1 brings an empty input with 0 B. Phase 2 skips both LM build and result, then emits `{text: "", pcm: b""}` with `eos = true`. This is an empty EOS control chunk, not a new audio chunk.
-- Phase 3 emits `response.done` with reason `input_audio_ended`. The counters remain zero forwards, zero new frames, zero flush samples and zero new AudioDelta. The reply audio stays at 240 ms.
-- Blue marks the end request and empty EOS; green marks response.done. The final chain is `empty end → no LM step → empty EOS → response.done`.
+- A flush would be extra audio after caller input ends. EOS is an end marker, not sound. `response.done` means the already-open response finishes; the card names that event and its reason when phase 4 arrives. The before-end card preserves three forwards, three reply frames and 240 ms of delivered PCM16.
+- Phase 1 brings an empty input with 0 B. Phase 2 runs no LM pass. Phase 3 emits `{text: "", pcm: b""}` with `eos = true`. This is an empty EOS control chunk, not a new audio chunk.
+- Phase 4 emits `response.done` with reason `input_audio_ended`, then shows the chain and counters. Desktop counters remain zero forwards, zero new frames, zero flush samples and zero new audio events. Phone abbreviates the same record as zero forwards, frames, samples and events. The reply audio stays at 240 ms.
+- Blue marks the end request and empty EOS; orange marks response.done. Phase 5 reveals the recap separately. Desktop ends with `empty end → no LM pass → empty EOS → response.done`; phone uses the shortened chain `empty end → no LM pass → EOS → done`. Both layouts recap first two frames, later one frame, `A0 = P cb0 + R0 cb1…cb7`, and empty end adding no audio.
 
 ### Formula
 
-$$F_{\mathrm{end}}=0\qquad S_{\mathrm{end}}=0\qquad B_{\mathrm{end}}=0$$
+$$J_{\mathrm{end}}=0\qquad S_{\mathrm{end}}=0\qquad B_{\mathrm{end}}=0$$
 
 | Symbol | What it is | Value on this slide | Source |
 |---|---|---:|---|
-| $F_{\mathrm{end}}$ | New forwards after empty input | 0 | `finish_input` skips build and result |
+| $J_{\mathrm{end}}$ | New forwards after empty input | 0 | `finish_input` skips build and result |
 | $S_{\mathrm{end}}$ | New audio samples after empty input | 0 | Empty PCM payload |
 | $B_{\mathrm{end}}$ | New PCM16 bytes or flush bytes | 0 | `pcm: b""` |
 
@@ -194,7 +194,7 @@ $$F_{\mathrm{end}}=0\qquad S_{\mathrm{end}}=0\qquad B_{\mathrm{end}}=0$$
 | Reply frames | 3 frames delivered | 0 additional frames |
 | Reply audio | 240 ms delivered | 240 ms; no flush samples |
 | EOS payload | Not sent yet | `{text: "", pcm: b""}`, `eos = true` |
-| Client events | Text and audio deltas delivered | `response.done`; 0 new AudioDelta |
+| Client events | Text and audio deltas delivered | `response.done`; 0 new audio events |
 
 ### Source background · not drawn
 
@@ -204,6 +204,6 @@ $$F_{\mathrm{end}}=0\qquad S_{\mathrm{end}}=0\qquad B_{\mathrm{end}}=0$$
 
 ### Next
 
-This closes the PersonaPlex part. The reader can trace caller input through forwards, delayed code selection, Mimi decode and PCM16 delivery, and can distinguish an empty EOS control chunk from new audio.
+This closes the PersonaPlex part. The first one-frame unit returns two reply frames and a later one returns one. A0 takes codebook 0 from P and codebooks 1–7 from R0. Empty end-of-input runs no LM pass and adds no audio; the response finishes at 240 ms.
 
 Sources: `sglang_omni/models/personaplex/lm_session.py:79-83`; `sglang_omni/models/personaplex/session_hooks.py:195-267`; `sglang_omni/models/personaplex/realtime.py:55-145`; `sglang_omni/serve/realtime/types.py:109-132`; `tests/unit_test/personaplex/test_session_hooks.py:210-224`; `tests/unit_test/personaplex/test_realtime.py:118-119`.
