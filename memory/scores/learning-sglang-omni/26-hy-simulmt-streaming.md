@@ -8,7 +8,7 @@
 |---|---|---:|---:|---:|
 | Steps 1–6 与相邻接缝 | 各 scoped NO-GO | 各 0 | 各 1 组 | 960.640625 / 1052.296875 / 1026.109375 / 1033.953125 / 1091.578125 / 1117.765625 |
 
-- **Omni-198（P1）**：英中 360／390／430 px 六步的 direct／previous 入口都出现 controls 越出首屏，舞台→caption→controls 的纵向阅读断裂；新审计 Steps 1–6 分别 **42／48／48／48／48／48** 条 scoped failure。
+- **Omni-198（P2）**：英中 360／390／430 px 六步的 direct／previous 入口都出现 controls 越出首屏，舞台→caption→controls 的纵向阅读断裂；新审计 Steps 1–6 分别 **42／48／48／48／48／48** 条 scoped failure。
 - **Omni-199（P2）**：英文手机各步 `loops` 与标题／步骤徽标碰撞，Steps 1–6 分别 **12／21／15／21／10／21** 条 overlap；Step 1 另有 2 条图例与标题碰撞。代表图 `state/coord-1218-2050-review/omni-audit-v2/s1-en-360-direct-p4.png`。
 - Step 4 的 `mechanism changes` 和 `expected phases 0–6, got 0,1,2,3,4,6` 是 audit 探针 artifact，不记产品缺陷。首轮机制、英中三宽 mobile、readability、deep-check 与双语层门全过，transcript 两次同 SHA；固定 build **141 页**。
 - 独立子评审因 API key 未授权未运行；真实儿童冷读和真实 Hy-SimulMT／模型／GPU／部署／辅助技术验证未运行。
