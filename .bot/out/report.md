@@ -1,3 +1,24 @@
+## lane k2 · 2026-12-17 · ML-242：Ch.44 Step 2 的 m8n8 操作数消费链
+
+- **起点与范围**：HEAD＝`19960ad456`，工作树干净。ML-231、ML-233～241 已推送且留审，按 direction 接最老合格新项 **ML-242**。只改 Ch.44 Step 2 及 Step 1→2→3 接缝、双语 deep／MDX、z2s 对照、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 13)`，没有可定位布局行。
+- **消费链**：第 5 相在 `43 → 21@laneid + 1@reg` 后补 `cell 43 → owner lane 21 → local slot 1 → operand value`，说明 m8n8 操作数消费者怎样按拥有者和局部位置取值。第 6 相保留完整链，再交棒 Step 3 的四个物理副本问题。舞台、双语 deep 和 MDX 均明确只查询布局，不执行指令。
+- **接缝与动画**：Step 1 仍问格子 43 为什么需要两个坐标，Step 2 先推导坐标再交给消费者，Step 3 开头仍用 R4 回答四个副本。普通动画有 0–6 相，reduced-motion 终相保留消费者和下一步问题；手机压缩算式卡的高度，不删字段。
+- **独立 reviewer**：初审只发现 transcript 未按本树地址重生成，给 NO-GO；重新生成后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml242-audit/step2.json` 为 **16 entries／100 stage states、8 deep states、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct／previous／reduced 和双语抽屉；逐相核对映射、消费者、未执行边界、终相因果链、文字几何、颜色变量、ARIA 和手机首屏。最低可见字 **10.08 CSS px**，手机 controls 最大底边 **843.734375 < 844**。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `1437b840f19c4ad766e602cf9fe3d0b78909be52d2cf228d251caa3a83232237`、3 steps、0 flags；Step 2 readability **0 mechanical problems**；deep-check **ok（3 steps）**；zh-check **all clear**；本章英文及 Step 2 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。临时 ready 只用于生成与检查，交付前恢复 `ready:false`，transcript 索引不含本章。
+- **来源与剩余**：读取 pinned `kernels/data_layout.md:194-224` 和 zero-to-sglang Part I Chapter 3 §§2.2.5、3，保留 m8n8 fragment 的坐标含义，不展开硬件 packing、指令执行或性能。代表图 `.bot/out/ml242-audit/step2-zh-390-direct-p6.png`；当前模型和 reviewer 均不能读取 PNG，未目检。真实儿童冷读、真实 Tensor Core／GPU、辅助技术和全站回归未运行。检查使用本树 **4324** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-242 的作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。下一单元先重读 direction／review，接最老合格 ML 项，不重做 ML-231、ML-233～242。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.44 Step 2 | m8n8 先找 lane 21，再找它的 slot 1，就能拿到格子 43 的操作数；这里只查位置，不执行指令。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.44 Step 2 的 ML-242 作者返工，补上 `cell 43 → owner lane 21 → local slot 1 → operand value` 消费链。
+reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 139 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与 16 entries／100 states 审计全过。
+截图 `.bot/out/ml242-audit/step2-zh-390-direct-p6.png`；PNG 目检、真实儿童冷读和真实 Tensor Core／GPU 未运行。
+本地页 `http://localhost:4324/learning-sglang/ml-sys/ch/44-named-axes-layout/?step=2`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-17 · ML-241：Ch.32 Step 5 的 E10 副本定位与 dispatch 消费链
 
 - **起点与范围**：HEAD＝`dad024359e`，工作树干净。ML-231、ML-233～240 已推送且留审，按 direction 接最老合格新项 **ML-241**。只改 Ch.32 Step 5 及 Step 4→5 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 13)`，没有可定位布局行。

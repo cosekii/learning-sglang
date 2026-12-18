@@ -62,16 +62,16 @@
 {/if}
 
 {#if phase >= 2}
-  <rect x={phone ? 12 : 20} y={phone ? 256 : 370} width={phone ? 276 : 680} height={phone ? 100 : 146} rx="11" fill="var(--panel)" stroke={phase >= 3 ? 'var(--gen)' : 'var(--accent)'} />
+  <rect data-formula-panel x={phone ? 12 : 20} y={phone ? 256 : 370} width={phone ? 276 : 680} height={phone ? 80 : 146} rx="11" fill="var(--panel)" stroke={phase >= 3 ? 'var(--gen)' : 'var(--accent)'} />
   <g data-mech="row-map" data-state="derived">
-    <text x={phone ? 20 : 38} y={phone ? 272 : 394} class="mono">{phone ? t(`${example.logical} = ${example.row}×${NAMED_AXES_FRAGMENT.columns}+${example.column} → row ${example.row}, col ${example.column}`, `${example.logical}=${example.row}×${NAMED_AXES_FRAGMENT.columns}+${example.column} → 第 ${example.row} 行第 ${example.column} 列`) : t(`cell ${example.logical} = ${example.row}×${NAMED_AXES_FRAGMENT.columns}+${example.column} → row ${example.row}, column ${example.column}`, `格子 ${example.logical}=${example.row}×${NAMED_AXES_FRAGMENT.columns}+${example.column} → 第 ${example.row} 行第 ${example.column} 列`)}</text>
+    <text x={phone ? 20 : 38} y={phone ? 268 : 394} class="mono">{phone ? t(`${example.logical} = ${example.row}×${NAMED_AXES_FRAGMENT.columns}+${example.column} → row ${example.row}, col ${example.column}`, `${example.logical}=${example.row}×${NAMED_AXES_FRAGMENT.columns}+${example.column} → 第 ${example.row} 行第 ${example.column} 列`) : t(`cell ${example.logical} = ${example.row}×${NAMED_AXES_FRAGMENT.columns}+${example.column} → row ${example.row}, column ${example.column}`, `格子 ${example.logical}=${example.row}×${NAMED_AXES_FRAGMENT.columns}+${example.column} → 第 ${example.row} 行第 ${example.column} 列`)}</text>
   </g>
 {/if}
 {#if phase >= 3}
   <g data-mech="lane-map" data-state="owner-found">
     {#if phone}
-      <text x="20" y="290" class="mono">{t(`${NAMED_AXES_FRAGMENT.columns}÷${NAMED_AXES_FRAGMENT.slotsPerLane}=${NAMED_AXES_FRAGMENT.lanesPerRow} pairs/row · 0,1→0`, `每行 ${NAMED_AXES_FRAGMENT.columns}÷${NAMED_AXES_FRAGMENT.slotsPerLane}=${NAMED_AXES_FRAGMENT.lanesPerRow} 对 · 0,1→0`)}</text>
-      <text x="20" y="308" class="mono">{example.columnPair * 2},{example.columnPair * 2 + 1}→{example.columnPair} · lane = {example.row}×{NAMED_AXES_FRAGMENT.lanesPerRow}+{example.columnPair} = {example.laneId}</text>
+      <text x="20" y="284" class="mono">{t(`${NAMED_AXES_FRAGMENT.columns}÷${NAMED_AXES_FRAGMENT.slotsPerLane}=${NAMED_AXES_FRAGMENT.lanesPerRow} pairs/row · 0,1→0`, `每行 ${NAMED_AXES_FRAGMENT.columns}÷${NAMED_AXES_FRAGMENT.slotsPerLane}=${NAMED_AXES_FRAGMENT.lanesPerRow} 对 · 0,1→0`)}</text>
+      <text x="20" y="300" class="mono">{example.columnPair * 2},{example.columnPair * 2 + 1}→{example.columnPair} · lane = {example.row}×{NAMED_AXES_FRAGMENT.lanesPerRow}+{example.columnPair} = {example.laneId}</text>
     {:else}
       <text x="38" y="422" class="mono">{t(`${NAMED_AXES_FRAGMENT.columns}÷${NAMED_AXES_FRAGMENT.slotsPerLane}=${NAMED_AXES_FRAGMENT.lanesPerRow} pairs per row · pairs from 0: 0,1→0 · ${example.columnPair * 2},${example.columnPair * 2 + 1}→${example.columnPair}`, `每行 ${NAMED_AXES_FRAGMENT.columns}÷${NAMED_AXES_FRAGMENT.slotsPerLane}=${NAMED_AXES_FRAGMENT.lanesPerRow} 对 · 列对从 0 数：0,1→0 · ${example.columnPair * 2},${example.columnPair * 2 + 1}→${example.columnPair}`)}</text>
       <text x="38" y="446" class="mono">lane = {example.row}×{NAMED_AXES_FRAGMENT.lanesPerRow}+{example.columnPair} = {example.laneId}</text>
@@ -80,21 +80,26 @@
 {/if}
 {#if phase >= 4}
   <g data-mech="slot-map" data-state="slot-found">
-    <text x={phone ? 20 : 38} y={phone ? 326 : 472} class="mono">{t(`slot = ${example.column}−${NAMED_AXES_FRAGMENT.slotsPerLane}×${example.columnPair} = ${example.fragmentSlot} · count from 0`, `slot = ${example.column}−${NAMED_AXES_FRAGMENT.slotsPerLane}×${example.columnPair} = ${example.fragmentSlot} · 从 0 数`)}</text>
+    <text x={phone ? 20 : 38} y={phone ? 316 : 472} class="mono">{t(`slot = ${example.column}−${NAMED_AXES_FRAGMENT.slotsPerLane}×${example.columnPair} = ${example.fragmentSlot} · count from 0`, `slot = ${example.column}−${NAMED_AXES_FRAGMENT.slotsPerLane}×${example.columnPair} = ${example.fragmentSlot} · 从 0 数`)}</text>
   </g>
   <g data-mech="result" data-state="located">
-    <text x={phone ? 20 : 38} y={phone ? 344 : 498} class="total">{example.logical} → {example.laneId}@laneid + {example.fragmentSlot}@reg</text>
+    <text x={phone ? 20 : 38} y={phone ? 332 : 498} class="total">{example.logical} → {example.laneId}@laneid + {example.fragmentSlot}@reg</text>
   </g>
 {/if}
 
-{#if phase === 5}
+{#if phase >= 5}
+  <g data-mech="operand-consumer" data-state="layout-read" data-logical={example.logical} data-lane={example.laneId} data-slot={example.fragmentSlot}>
+    <text x={phone ? 20 : 38} y={phone ? 352 : 538} class="total">{phone ? t(`m8n8 operand: cell ${example.logical} at lane ${example.laneId} / slot ${example.fragmentSlot}`, `m8n8 操作数：格子 ${example.logical} 在 lane ${example.laneId} / slot ${example.fragmentSlot}`) : t(`m8n8 operand consumer · cell ${example.logical} → owner lane ${example.laneId} → local slot ${example.fragmentSlot} → operand value`, `m8n8 操作数消费者 · 格子 ${example.logical} → 拥有者 lane ${example.laneId} → 局部 slot ${example.fragmentSlot} → 操作数`)}</text>
+  </g>
+{/if}
+{#if phase === 6}
   <g data-mech="next" data-state="replication-question">
-    <text x={phone ? 150 : 360} y={phone ? 374 : 538} text-anchor="middle" class="total">{t('NEXT · how can one value have four physical copies?', '下一步 · 一个值怎样有四个物理副本？')}</text>
+    <text x={phone ? 150 : 360} y={phone ? 370 : 562} text-anchor="middle" class="total">{t('NEXT · how can one value have four physical copies?', '下一步 · 一个值怎样有四个物理副本？')}</text>
   </g>
 {/if}
 
-{#if !phone}<text x="360" y="554" text-anchor="middle" class="footnote">Awesome d1f309 + MLC 3a24144 · {t('m8n8-style teaching layout · rows, columns, pairs and slots start at 0', 'm8n8 风格教学布局 · 行、列、列对和 slot 都从 0 开始')}</text>{/if}
-<text x={phone ? 150 : 360} y={phone ? 390 : 570} text-anchor="middle" class="footnote">{phone ? t('source mapping · no GPU run', '来源映射 · 未运行 GPU') : t(`${NAMED_AXES_FRAGMENT.lanes} lanes and ${NAMED_AXES_FRAGMENT.slotsPerLane} slots per lane from the pinned source · no model or GPU run`, `${NAMED_AXES_FRAGMENT.lanes} 个 lane、每个 ${NAMED_AXES_FRAGMENT.slotsPerLane} 个 slot 来自固定来源 · 未运行模型或 GPU`)}</text>
+{#if !phone}<text x="360" y="584" text-anchor="middle" class="footnote">Awesome d1f309 + MLC 3a24144 · {t('m8n8-style teaching layout · rows, columns, pairs and slots start at 0', 'm8n8 风格教学布局 · 行、列、列对和 slot 都从 0 开始')}</text>{/if}
+<text x={phone ? 150 : 360} y={phone ? 390 : 600} text-anchor="middle" class="footnote">{phone ? t('layout lookup only · no instruction or GPU run', '只查布局 · 未执行指令，未运行 GPU') : t(`${NAMED_AXES_FRAGMENT.lanes} lanes and ${NAMED_AXES_FRAGMENT.slotsPerLane} slots per lane from the pinned source · layout lookup only · no instruction, model or GPU run`, `${NAMED_AXES_FRAGMENT.lanes} 个 lane、每个 ${NAMED_AXES_FRAGMENT.slotsPerLane} 个 slot 来自固定来源 · 只查布局 · 未执行指令，未运行模型或 GPU`)}</text>
 
 <style>
   .title { font-size: 19px; font-weight: 650; fill: var(--fg); }

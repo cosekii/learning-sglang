@@ -54,7 +54,8 @@ Step 2 returns to global cell 43 and derives its lane ID 21 and fragment slot 1 
 - The first calculation recovers the logical coordinate: `43 = 5×8+3`, hence row 5, column 3. Cell 43 receives the blue selected outline.
 - Each row has `8÷2=4` column pairs. Pairs also count from zero: columns 0 and 1 are pair 0, so columns 2 and 3 are pair 1. The lane calculation is `5×4+1=21`, so lane 21 receives the orange owner outline. On phones the pair and lane calculations use separate lines, and the warp header names lane 21.
 - Within pair 1, column 3 has local position `3−2×1=1`. Positions count from zero. Slot 1 in lane 21 receives the stronger orange outline, and the result reads `43 → 21@laneid + 1@reg`.
-- The closing question asks how one value can have four physical copies. It previews replication without changing this step’s one-to-one mapping.
+- Phase 5 gives those coordinates a consumer. An m8n8 operand consumer looks up logical cell 43 by selecting owner lane 21 and then its local slot 1, yielding that cell's operand value. This is a layout lookup only; no instruction executes.
+- The phase-6 closing question asks how one value can have four physical copies. It previews replication without changing this step’s one-to-one mapping.
 
 ### Formula and symbols
 
@@ -85,10 +86,11 @@ The source writes integer division as `col//2` and remainder as `col%2`. The sta
 - Owner: `lane ID = 5×4+1 = 21`.
 - Local position: `slot = 3−2×1 = 1`, counting from zero.
 - Final position: `43 → 21@laneid + 1@reg`.
+- Consumer lookup: logical cell 43 → owner lane 21 → local slot 1 → that cell's operand value. The stage does not execute an instruction.
 
 ### Source and scope
 
-`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:194-224` and `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:207-245` define the m8n8-style fragment, 32 lanes, two slots per lane, the layout function and this cell-43 example at the pinned commits. `@reg` is lane-local. A particular instruction may pack several low-precision values into one 32-bit hardware register; that packing, Tensor Core instruction execution and performance are not expanded in this deep dive. No model or GPU ran.
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:194-224` and `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:207-245` define the m8n8-style fragment, 32 lanes, two slots per lane, the layout function and this cell-43 example at the pinned commits. `@reg` is lane-local. The m8n8 operand consumer demonstrates who uses these coordinates: owner lane first, local slot second, then the operand value. The stage performs only that layout lookup; it does not execute a Tensor Core instruction. A particular instruction may pack several low-precision values into one 32-bit hardware register; that packing and performance are not expanded in this deep dive. No model or GPU ran.
 
 ### Next
 

@@ -54,7 +54,8 @@ $$S[(128,256):(1@TLane,1@TCol)],\qquad f_T(2,3)=2@TLane+3@TCol$$
 - 第一笔计算还原逻辑坐标：`43 = 5×8+3`，所以是第 5 行、第 3 列。格子 43 出现蓝色选择框。
 - 每行有 `8÷2=4` 个列对。列对也从 0 开始数：第 0、1 列是第 0 对，所以第 2、3 列是第 1 对。lane 计算是 `5×4+1=21`，所以 lane 21 出现橙色拥有者外框。手机把列对和 lane 计算分成两行，warp 标题写出 lane 21。
 - 在第 1 对里，第 3 列的局部位置是 `3−2×1=1`。位置从 0 开始数。lane 21 的 slot 1 出现更粗的橙色外框，结果写作 `43 → 21@laneid + 1@reg`。
-- 收尾问一个值怎样能有四个物理副本，预告 replication，不改变本步的一对一映射。
+- 第 5 相给这两个坐标补上消费者。m8n8 的操作数消费者先选拥有者 lane 21，再选它局部的 slot 1，查到逻辑格子 43 的操作数。这里只查询布局，不执行指令。
+- 第 6 相收尾问一个值怎样能有四个物理副本，预告 replication，不改变本步的一对一映射。
 
 ### 公式与符号
 
@@ -85,10 +86,11 @@ $$f_D(43)=(c_0\cdot4+c_1)@laneid+c_2@reg=21@laneid+1@reg$$
 - 拥有者：`lane ID = 5×4+1 = 21`。
 - 局部位置：`slot = 3−2×1 = 1`，从 0 开始数。
 - 最终位置：`43 → 21@laneid + 1@reg`。
+- 消费查询：逻辑格子 43 → 拥有者 lane 21 → 局部 slot 1 → 这个格子的操作数。舞台不执行指令。
 
 ### 来源与范围
 
-`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:194-224` 和 `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:207-245` 在固定提交中定义 m8n8 风格 fragment、32 个 lane、每 lane 两个 slot、布局函数和格子 43 的例子。`@reg` 是 lane 局部坐标。具体指令可能把多个低精度值装进一个 32-bit 硬件 register；这种 packing、Tensor Core 指令执行和性能不在本步展开。本例没有运行模型或 GPU。
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:194-224` 和 `mlc-ai/modern-gpu-programming-for-mlsys/chapter_data_layout/index.md:207-245` 在固定提交中定义 m8n8 风格 fragment、32 个 lane、每 lane 两个 slot、布局函数和格子 43 的例子。`@reg` 是 lane 局部坐标。m8n8 的操作数消费者说明谁使用这些坐标：先找拥有者 lane，再找局部 slot，最后取操作数。舞台只查询布局，不执行 Tensor Core 指令。具体指令可能把多个低精度值装进一个 32-bit 硬件 register；这种 packing 和性能不在本步展开。本例没有运行模型或 GPU。
 
 ### 接下来
 
