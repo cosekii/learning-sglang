@@ -13,6 +13,14 @@
 - 最终 build **139 页**；transcript 连跑同 SHA-256 `8ccbb0b61598f3bf71e8c712a2172da2b7fc9db4ce062c9605e8c4f81952462f`、4 steps、0 flags；Step 4 readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；本章英文及 Step 4 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。本章只在 scoped 检查时临时 `ready:true`，最终恢复 `ready:false`。
 - 代表图 `.bot/out/omni171-reviewer/en-430-direct-p5.png` 和 `en-430-previous-p5.png`。主模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 realtime session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4327** dev server，轮末关闭。
 
+## 2026-12-18 协调质量复核 · Omni-214～217
+
+- **Omni-214（P1，候选 19）**：Step 1 的流关闭须由关闭事件中的目标 session ID 定位，而不是另给关闭器传 ID；公开来源 `session_manager.py:192-202,369-372`、`magenta_protocol.py:110-113`。
+- **Omni-215（P1，候选 20）**：Step 2 补请求先进入 session 队列、处理循环取事件、normalizer 产生命令、按 ID 替换节点、命令 join 后结果返回等待调用方的完整链；公开来源 `session_manager.py:108-148,342-372`。
+- **Omni-216（P1，候选 21）**：Step 3 的占位失败场景须明确标为构造，不把尚未接入路由的 `SessionPlaceholderFailedError` 说成当前 live path；公开来源 `session_manager.py:398-422`、`session_routes.py:24-170`。
+- **Omni-217（P1，候选 25）**：Step 4 须使用公开实现中的 `session.replaced`，不能写成 `node.replaced`；同时更新深层解释、transcript 和事件断言；公开来源 `session_manager.py:342-372`、`magenta_protocol.py:110-113`。
+- 这些是独立源码复核后的可执行 finding，不继承质量报告的作者分数、P0、截图、动画 census 或 EVAL 提议。证据 `state/coord-1217-1541-review/quality-intake.md`。
+
 ## 2026-12-17 · Omni-170 作者返工：Step 1 与 Ch.18→19 手机首屏
 
 **作者材料，finding 保持开放，不转成协调 verdict。** Step 1 手机图由 310 缩到 **298 units**，open patch 卡由 58 缩到 54 units，recap 与脚注上移，字段和动画不变。general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。

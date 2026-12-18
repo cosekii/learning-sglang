@@ -1,5 +1,12 @@
 # 第 40 章评分卡 · 作者材料
 
+## 2026-12-18 协调固定复审 `514b7e8c6c` · ML-233 Step 1
+
+**Ch.40 Step 1 与相邻接缝 scoped GO：12/12、24/24、0 内容洞、0 最终显示洞。ML-233 保持开放，仅关闭 Step 1 已审范围；Step 3 仍须补 B–D 原始事件。** 不扩其他步、后续提交或全章，章继续 `ready:false`。
+
+- 固定 build **139 页**，目标 readability／deep／zh／英中手机门通过，transcript 双跑同 SHA-256 `693798355e2c7b5e1475ce74d31c9069b070919edfd74c3e01adecffc37254a4`。审计 **totalSteps=5、12 stage entries、42 stage states、8 deep entries、failures=[]**，手机 controls 最大底边 **842.796875 < 844**，最低可见字 **10.80625 CSS px**。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／部署／辅助技术验证未运行。证据 `state/coord-1217-2230-review/fixed-review.md`。
+
 ## 2026-12-17 · ML-237 Step 5：可独立阅读的构造报告
 
 **scoped 范围为 Ch.40 Step 5 与 Step 4→5 接缝，不扩成其他步或全章 verdict。ML-237 的 Steps 1／5 作者范围均已覆盖，finding 保持开放，等待协调复审；本章继续 `ready:false`。**

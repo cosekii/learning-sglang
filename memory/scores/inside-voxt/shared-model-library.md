@@ -1,5 +1,22 @@
 # 第 32 章评分卡 · The model library other apps share（几个应用共用的模型库）
 
+## 2026-12-18 协调固定复审 `7faf44903b` · Voxt-243、Voxt-260～269
+
+**Steps 1／2／4／6 与相邻接缝 scoped GO：各 12/12、24/24、0＋0 洞；Step 5 与 Step 4→5→6 接缝 scoped NO-GO：12/12、23/24、0 内容洞、1 最终显示洞。Voxt-243 已审机制范围关闭，新增 Voxt-260（P2）只跟踪 Step 5 手机显示失败。** 不扩 Step 3、后续提交或全章，章保持 `ready:false`。
+
+- 固定 build **139 页**，目标 readability／deep／zh／voxt-coverage、transcript 双跑同 SHA 通过；Step 5 的英中三宽手机门保留 **6 个 `svg-shape` 失败**，其余指定步通过。协调审计 **58 entries、338 states、6,830 checks、0 failures**，但独立手机门仍检出碰撞。
+- Step 5 的 `soft target 9.6`／`软目标 9.6` 与横线相交：英 360／390／430 为 **3.6×1.4、3.8×1.6、4×2.5 CSS px**，中文同量级。保留该 NO-GO，不把审计零失败解释为视觉通过。
+- **Voxt-261（P1）**：Step 1 加导入前固定选择库根的独立相位，再进入 models.root 设置和 Gather；来源 `models.go:84-123`。
+- **Voxt-262（P1）**：Step 1 加 Gather 为每个 repo 派生 claims 并先写 `<root>/models/claims/<repo>.json` 的相位；来源 `gather.go:10-33`、`claims.go:162-191`。
+- **Voxt-263（P1）**：Step 2 动画从共享查找进展到 sibling blob 检查、source／target 计算、硬链接或复制、写入目标、认领记录和刷新。
+- **Voxt-264（P1）**：Step 2 补目标 repo 命中时跳过下载、复用目标自身 blobs，以及同一内容 ID 跨 repo 只存一份完整字节；不能讲成无条件复制 source。
+- **Voxt-265（P1）**：Step 3 补当前仓库身份从 main ref 解析、加载全部 claims、选择 import／reuse／link、保留 skip 原因；来源 `gather.go:66-176`。
+- **Voxt-266（P1）**：Step 4 按 app 分别显示 Voxt、另一模型和 family service，并在 repo ID 一致且坐标已核实时复用同一 `models.Shared` 键。
+- **Voxt-267（P1）**：Step 4 补 unload 请求在 active session 时先排队、最后消费者完成后执行的顺序。
+- **Voxt-268（P1）**：Step 5 把 `models.Shared` 注册表、app 请求、权重 resident state、预检与 Reserve 调用连成一条机制线，不把 eviction 讲成释放全部内存。
+- **Voxt-269（P1）**：Step 6 用 concrete A 的 `session.warm` → B 的 `session.warm` → A 的 `model.unloaded` 顺序图解释请求串行化和等待超时的实际含义。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实 Voxt／模型／GPU／session／部署／辅助技术验证未运行。证据 `state/coord-1217-2230-review/fixed-review.md`、`state/coord-1217-1541-review/quality-intake.md`。
+
 ## 2026-12-17 作者返工 · Voxt-243（两个角色、两个文件夹、一致 ID 与读写删操作）
 
 **范围：Steps 1／2／4／5／6（旧编号 1／3–5）的 actor、目录、资源和操作者身份；Step 3 保持不动；章仍 `ready:false`。Voxt-243 待协调固定复审。**

@@ -1,5 +1,10 @@
 # 第 4 章评分卡 · Routes from sound to text
 
+## 2026-12-18 协调质量复核 · Voxt-04 补充
+
+- 质量报告候选 10 补入仍开放的 **Voxt-04**，不新增 finding、不重开已关闭 Voxt-206：中英 Step 9 的 `endpoint · model · key` 未解释 `endpoint`；在该行就地补 `endpoint = the service URL that receives the model request`，需要时再将 URL、model name 和 API key 分行。另保留后段帧 `end` 与 source cue 纳秒／毫秒／SRT 时间戳对应到导出记录的既有补充；两项互不替代。
+- 已固定复审通过的 Steps 3／4／5 范围不变；本次只登记术语与时间戳机制补充，真实儿童冷读和真实 Voxt／模型／GPU／session 验证未运行。证据 `state/coord-1217-1541-review/quality-intake.md`。
+
 ## 2026-12-15 协调固定复审 `fb1aa0db` · Voxt-206 Steps 3／4／5
 
 **Steps 3／4／5 与 Step 2→3→4→5→6 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。Voxt-206 关闭；Voxt-04 的更大 draft／split／merge／Final 范围保持开放，不扩全章。**

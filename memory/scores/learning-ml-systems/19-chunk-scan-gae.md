@@ -1,5 +1,12 @@
 # 第 19 章评分卡
 
+## 2026-12-18 协调固定复审 `1b2ff65dee` · ML-240 Step 6 与跨章接缝
+
+**Ch.19 Step 6 与 Step 5→6→Ch.20 Step 8 消费者链接缝 scoped GO：12/12、24/24、0＋0 洞。ML-240 保持开放，只关闭已审范围。** 不扩其他步、后续提交或全章。
+
+- 固定 build **139 页**；目标 readability／deep／zh／英中手机门通过，transcript 双跑同 SHA-256 `e8a94c3276a7eef22136f301ac666e145446c13a41b47f304d7b7f6953559382`。Step 6 审计 **16 entries、72 stage states、8 deep states、failures=[]**，最低可见字 **10.8259 CSS px**。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实训练／GPU／部署／辅助技术验证未运行。证据 `state/coord-1217-1541-review/fixed-review.md`。
+
 ## 2026-12-17 ML-240 Step 6：8 个优势分的 actor loss 消费者（待协调固定复审）
 
 - **范围**：只修 Step 6 的 GAE 输出消费者及 Ch.19→20 接缝，不改其他步、其他章或其他书。Ch.20 Step 8 在下一提交继续同一消费者链。

@@ -1,5 +1,15 @@
 # 第 18 章评分卡 · Change a live session
 
+## 2026-12-18 协调质量复核 · Omni-208～213
+
+- **Omni-208（P1，候选 1）**：Step 1 消费者 A／B 图须从相同 launch profile 出发；同一改变服务器默认设置的请求分别交给新建 B 和现有 A，才能显示更新前已存在的 A 不自动取得新值。
+- **Omni-209（P1，候选 2）**：Step 2 补连接 admission 后的配置更新分支，以及更新写进 session 状态后由下一 prompt／generation 读取的接缝，不能让更新卡看似直接修改正在生成的答案。
+- **Omni-210（P1，候选 7）**：Step 3 补 `session.update` 的 type／data 包络及 `SessionUpdate` 的 ID、时间戳和 `SessionConfig`，与随后更新状态连接；公开来源 `open_session_protocol.py:32-38,113-120`。
+- **Omni-211（P1，候选 8）**：Step 3 补更新 admission、写 session 配置、发 `session.updated` 的动画，并让 consumer 变化位于确认之后。
+- **Omni-212（P1，候选 16）**：Step 4 补 `launch_profile`、不可变字段拒绝和不可变 profile 与可变 session override 三层；公开来源 `session_manager.py:40,69-83,192-202,275-296`。
+- **Omni-213（P1，候选 18）**：Step 4 补 launch override 与 restart 的 `SessionOverrides` 分支，以及 `restart_session` 在更新 launch profile 后销毁并重建对象且换 ID 的机制；公开来源 `open_session_protocol.py:96-101`、`session_manager.py:200-241`。
+- 这些是独立源码复核后的可执行 finding，不继承质量报告的作者分数、P0、截图、动画 census 或 EVAL 提议。证据 `state/coord-1217-1541-review/quality-intake.md`。
+
 ## 2026-12-17 · Omni-170 作者返工：Step 4 与 Ch.18→19 手机首屏
 
 **作者材料，finding 保持开放，不转成协调 verdict。** 基线在英中 direct／previous 复现 6 个 360×800 controls 越界，底边均为 **810.8125 > 800**。Step 4 手机图由 310 缩到 **298 units**，下方面板与 recap 保持 14-unit 行距；Ch.19 Step 1 同步压缩。general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
