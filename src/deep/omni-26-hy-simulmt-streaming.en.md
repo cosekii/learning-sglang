@@ -223,8 +223,8 @@ Sources: `sglang_omni/models/hy_simulmt/streaming.py:63-90`; `sglang_omni/models
 
 - Three recap cards preserve the chapter's identities: partial 1 returns empty and adds one history record, partial 2 uses 22 positions and returns `你好`, and the final uses 21 positions and returns `你好，世界。`.
 - Partial 1 changes history before the session compares text. Its returned empty string equals `segment.last_text`, so the partial event is suppressed and the client display stays empty.
-- Partial 2 emits `transcription.segment` with `segment_id=0`, `audio_end_ms=3200`, `is_final=false`, and `你好`. One persistent client text record changes to `你好`.
-- `input_audio_buffer.committed` acknowledges that the audio segment closed; it arrives before the final translation. The final `transcription.segment` then carries `is_final=true` and `你好，世界。`, changes that same display, and appends one record to `committed_segments`.
+- Partial 2 emits `transcription.segment` with `segment_id=0`, `audio_end_ms=3200`, `is_final=false`, and `你好`. The stage defines this event as a text update. One persistent client text record changes to `你好`.
+- `input_audio_buffer.committed` acknowledges that the audio segment closed; it arrives before the final translation. The final `transcription.segment` then carries `is_final=true` and `你好，世界。`, changes that same display, and appends one record to `committed_segments`, kept for completion.
 - After the client sends `transcription.done`, the session waits for pending finals and emits `transcription.completed` with the committed final text. The recap retains cumulative audio plus turn history for partials and whole audio without history for the final.
 
 ### Formula

@@ -223,8 +223,8 @@ $$P_2-F=22-21=1\qquad |H_{\mathrm{final}}|=|H_2|=2$$
 
 - 三张回顾卡保留本章身份：partial 1 返回空并增加一条 history，partial 2 使用 22 格并返回「你好」，final 使用 21 格并返回「你好，世界。」。
 - partial 1 先改变 history，再由 session 比较文字。返回的空字符串等于 `segment.last_text`，所以 partial 事件被抑制，客户端显示仍为空。
-- partial 2 发出 `transcription.segment`，字段为 `segment_id=0`、`audio_end_ms=3200`、`is_final=false` 和「你好」。同一个客户端文字记录变为「你好」。
-- `input_audio_buffer.committed` 确认声音 segment 已关闭，它先于最终翻译到达。随后 final 的 `transcription.segment` 携带 `is_final=true` 和「你好，世界。」，改变同一个显示，并向 `committed_segments` 追加一条记录。
+- partial 2 发出 `transcription.segment`，字段为 `segment_id=0`、`audio_end_ms=3200`、`is_final=false` 和「你好」。舞台把这个事件解释为一次文字更新。同一个客户端文字记录变为「你好」。
+- `input_audio_buffer.committed` 确认声音 segment 已关闭，它先于最终翻译到达。随后 final 的 `transcription.segment` 携带 `is_final=true` 和「你好，世界。」，改变同一个显示，并向 `committed_segments` 追加一条留给完成事件的记录。
 - 客户端发送 `transcription.done` 后，session 等待 pending finals，再用已提交的最终文字发送 `transcription.completed`。回顾保留两条规则：partial 用累计声音和逐轮历史，final 用不带历史的整段声音。
 
 ### 公式
