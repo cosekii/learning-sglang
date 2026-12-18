@@ -1,5 +1,18 @@
 # 第 13 章评分卡 · Qwen3-Omni deployment choices
 
+## 2026-12-18 作者 scoped 复审 · Omni-59 Step 10 的 TP1 摆卡归属
+
+**作者材料，Omni-59 保持开放，不转成协调 verdict，也不扩为全章新结论。** 独立 general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**，must-fix 0。Step 9→10→Ch.14 接缝通过。
+
+| 范围 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Omni-59 · Step 10 | 两种 checkpoint 的检查表都写明 thinker 在 GPU 0、talker 在 GPU 1；还没真跑，不能选赢家。 | 12 | 24 | 0 | 0 |
+
+- 手机配置卡、手机末相和桌面 A/B 卡都写明 GPU 0 上有一个 TP1 thinker 进程，GPU 1 上是 talker；GPU 编号从 `QWEN_SPEECH_DEFAULT_STAGE_PROCESSES` 派生。双语 deep 与出处说明同步，A/B 输入、空记录、NOT-RUN 门槛和没有赢家的结论未改。
+- 作者与 reviewer 独立审计的 SHA-256 同为 `86fc724d07ee8496e93eb888a59e621462e46beb4affc6af037d183b4b676230`：各 **18 entries、130 stage states（含 2 reduced）＋8 deep states，`failures=[]`**。最低桌面字 **10.0225 CSS px**、最低手机字 **10.7604 CSS px**，手机 controls 最大底边 **793.453 < 844**。
+- build **140 页**；transcript 连跑同 SHA-256 `c7030430ad88c120cc4bf7bdf7003927f3fe761d366ddcf875787da39aacafa5`、**10 steps、0 flags**；Step 10 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；本章英文及 Step 10 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- 代表图 `.bot/out/omni59-step10/zh-390-direct-p7.png`。主模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过；真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。新增／关闭协调 finding **0／0**。
+
 ## 2026-12-17 协调固定复审 `f232d35defc6` · Omni-149／150
 
 **Omni-149／150 关闭；两项已审范围均 scoped GO：易读 12/12，原十二项 24/24，0 内容洞，0 最终显示洞。** 不扩其他步、后续提交或全章 verdict。

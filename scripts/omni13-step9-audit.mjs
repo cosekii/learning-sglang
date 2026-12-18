@@ -3,7 +3,7 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4321/learning-sglang/omni/ch/13-qwen3-omni-deployment/';
 const STEP = Number(process.env.STEP || 9);
-const OUT = new URL(STEP === 10 ? (process.env.NEGATIVE === '1' ? '../.bot/out/omni155-step10-negative/' : '../.bot/out/omni155-step10/') : '../.bot/out/omni134-step9/', import.meta.url).pathname;
+const OUT = process.env.OUT || new URL(STEP === 10 ? (process.env.NEGATIVE === '1' ? '../.bot/out/omni155-step10-negative/' : '../.bot/out/omni155-step10/') : '../.bot/out/omni134-step9/', import.meta.url).pathname;
 const FINAL_PHASE = STEP === 10 ? 7 : 7;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -98,7 +98,7 @@ function requiredFinal(lang, width) {
   if (STEP === 10) {
     if (lang === 'zh') return [
       '记录模板', '实际运行 = 0', 'R0…R7',
-      phone ? '默认语音 · 两张 GPU · TP1 · 上限=32,768' : '默认语音 · 文字+声音 · 两张 GPU · TP1',
+      phone ? '默认语音 · GPU 0 thinker TP1 · GPU 1 talker' : 'GPU 0 thinker TP1 = 一个进程 · GPU 1 talker',
       phone ? 'A BF16 · 纸面 77.745728 · 显存 NOT RUN' : 'A · BF16',
       phone ? 'B native FP8 · 总账 UNKNOWN · 显存 NOT RUN' : 'B · native FP8',
       phone ? 'A/B readiness：NOT RUN · HTTP 结果：—' : '实际显存检查：NOT RUN',
@@ -111,7 +111,7 @@ function requiredFinal(lang, width) {
     ];
     return [
       'RECORD TEMPLATES', 'real runs = 0', 'R0…R7',
-      phone ? 'default speech · 2 GPUs · TP1 · cap=32,768' : 'default speech · text+audio · 2 GPUs · TP1',
+      phone ? 'default speech · GPU 0 thinker TP1 · GPU 1 talker' : 'GPU 0 thinker TP1 = one process · GPU 1 talker',
       phone ? 'A BF16 · paper 77.745728 · fit NOT RUN' : 'A · BF16',
       phone ? 'B native FP8 · total UNKNOWN · fit NOT RUN' : 'B · native FP8',
       phone ? 'A/B readiness: NOT RUN · HTTP result: —' : 'runtime fit: NOT RUN',
@@ -142,7 +142,7 @@ function requiredPracticePhase(lang, phase) {
   const fitNotRun = zh ? '实际显存检查：NOT RUN' : 'runtime fit: NOT RUN';
   const readyNotRun = zh ? 'readiness：NOT RUN' : 'readiness: NOT RUN';
   return [
-    [zh ? '新算例' : 'NEW EXAMPLE', 'R0…R7', 'BF16', 'native FP8', 'TP1'],
+    [zh ? '新算例' : 'NEW EXAMPLE', 'R0…R7', 'BF16', 'native FP8', 'TP1', zh ? 'GPU 0 thinker TP1 = 一个进程' : 'GPU 0 thinker TP1 = one process', 'GPU 1 talker'],
     ['BF16', '80.891456 − 3.145728', '77.745728', fitNotRun],
     ['native FP8', zh ? '总账：UNKNOWN' : 'total: UNKNOWN', fitNotRun],
     ['BF16', readyNotRun, zh ? 'HTTP 响应：—' : 'HTTP response: —'],
@@ -294,7 +294,7 @@ async function deepEntry(lang, width, height) {
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
     const deepRequired = STEP === 10
-      ? (lang === 'zh' ? ['80.891456 − 3.145728 = 77.745728', '所有显存、readiness 和运行模板状态都是 NOT RUN', 'not_exercised', '集合为空时报告 EMPTY'] : ['80.891456 − 3.145728 = 77.745728', 'Every fit, readiness and run-template state is NOT RUN', 'not_exercised', 'report EMPTY when that set is empty'])
+      ? (lang === 'zh' ? ['GPU 0 上的一个 TP1 进程', 'GPU 1 上的 talker', '80.891456 − 3.145728 = 77.745728', '所有显存、readiness 和运行模板状态都是 NOT RUN', 'not_exercised', '集合为空时报告 EMPTY'] : ['one TP1 process on GPU 0', 'the talker runs on GPU 1', '80.891456 − 3.145728 = 77.745728', 'Every fit, readiness and run-template state is NOT RUN', 'not_exercised', 'report EMPTY when that set is empty'])
       : (lang === 'zh' ? ['sgl-omni serve --config examples/configs/qwen3_omni_speech_replica2.yaml --port 8091', 'launcher 为每个预热请求设置 modalities=["text","audio"]', '本章没有启动本地服务器'] : ['sgl-omni serve --config examples/configs/qwen3_omni_speech_replica2.yaml --port 8091', 'The launcher sends each warmup with modalities=["text","audio"]', 'this chapter did not launch a local server']);
     for (const required of deepRequired) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
@@ -348,7 +348,7 @@ if (process.env.NEGATIVE !== '1') for (const lang of ['en', 'zh']) for (const wi
 
 const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.length, 0);
 const report = {
-  finding: STEP === 10 ? 'Omni-155' : 'Omni-134', step: STEP,
+  finding: process.env.FINDING || (STEP === 10 ? 'Omni-155' : 'Omni-134'), step: STEP,
   loopBadgeNote: 'Shared loops badge is excluded from scoped geometry and font checks; Omni-149 remains a separate open P2.',
   stageEntryCount: stageEntries.length,
   stageStateCount,

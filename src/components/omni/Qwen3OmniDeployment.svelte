@@ -176,6 +176,8 @@
   const isCpuStage = (name: string) => name === 'preprocessing' || name === 'decode';
   const speechGpu0 = QWEN_SPEECH_DEFAULT_STAGE_PROCESSES.filter((stage) => stage.gpu === 0);
   const speechGpu1 = QWEN_SPEECH_DEFAULT_STAGE_PROCESSES.filter((stage) => stage.gpu === 1);
+  const speechThinkerGpu = QWEN_SPEECH_DEFAULT_STAGE_PROCESSES.find(({ stage }) => stage === 'thinker')!.gpu;
+  const speechTalkerGpu = QWEN_SPEECH_DEFAULT_STAGE_PROCESSES.find(({ stage }) => stage === 'talker_ar')!.gpu;
   const sessionGpuStageCount = QWEN_SESSION_STAGE_PROCESSES.filter(({ gpu }) => gpu !== null).length;
   const sessionCpuStageCount = QWEN_SESSION_STAGE_COUNT - sessionGpuStageCount;
   const textGpuStageCount = QWEN_TEXT_STAGES.filter((stage) => !isCpuStage(stage)).length;
@@ -974,9 +976,9 @@
           {@const card = [
             { title: 'SHARED CONFIG', titleZh: '同一配置', lines: [
               ['A BF16 ↔ B native FP8', 'A BF16 ↔ B native FP8'],
-              [`same ${precisionRequestRange} · two GPUs · TP1`, `同样 ${precisionRequestRange} · 两张 GPU · TP1`],
-              ['default speech · text + audio', '默认语音 · 文字 + 声音'],
-              [`context cap = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`, `context 上限 = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`],
+              [`same ${precisionRequestRange} · context cap = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`, `同样 ${precisionRequestRange} · context 上限 = ${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`],
+              [`2 GPUs · GPU ${speechThinkerGpu} thinker TP1 = one process`, `两张 GPU · GPU ${speechThinkerGpu} thinker TP1 = 一个进程`],
+              [`GPU ${speechTalkerGpu} talker · default speech · text + audio`, `GPU ${speechTalkerGpu} talker · 默认语音 · 文字 + 声音`],
               ['only the checkpoint changes', '只有 checkpoint 不同'],
             ] },
             { title: '1 · A FIT STATE', titleZh: '1 · A 显存状态', lines: [
@@ -1032,13 +1034,13 @@
         {:else if phone}
           <g data-phone-final-map>
             <rect x="8" y="82" width="284" height="158" rx="9" fill="var(--accent-soft)" fill-opacity="0.25" stroke="var(--accent)" />
-            <text x="15" y="88" class="tag strong">{t(`default speech · 2 GPUs · TP1 · cap=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`, `默认语音 · 两张 GPU · TP1 · 上限=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')}`)}</text>
+            <text x="15" y="88" class="tag strong">{t(`default speech · GPU ${speechThinkerGpu} thinker TP1 · GPU ${speechTalkerGpu} talker`, `默认语音 · GPU ${speechThinkerGpu} thinker TP1 · GPU ${speechTalkerGpu} talker`)}</text>
             <text data-fit-check="A" data-state="not-run" x="15" y="100" class="tag">{t(`A BF16 · paper ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} · fit NOT RUN`, `A BF16 · 纸面 ${QWEN_VIDEO_TEST_WITHOUT_TALKER_GB.toFixed(6)} · 显存 NOT RUN`)}</text>
             <text data-fit-check="B" data-state="not-run" x="15" y="112" class="tag">{t('B native FP8 · total UNKNOWN · fit NOT RUN', 'B native FP8 · 总账 UNKNOWN · 显存 NOT RUN')}</text>
             <text x="15" y="124" class="tag">{t('A/B readiness: NOT RUN · HTTP result: —', 'A/B readiness：NOT RUN · HTTP 结果：—')}</text>
             <text data-run-record="A" data-state="not-run" x="15" y="136" class="tag">{t(`A: ${QWEN_BENCH_REPEATS} templates · NOT RUN`, `A：${QWEN_BENCH_REPEATS} 份模板 · NOT RUN`)}</text>
             <text data-run-record="B" data-state="not-run" x="15" y="148" class="tag">{t(`B: ${QWEN_BENCH_REPEATS} templates · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} · NOT RUN`, `B：${QWEN_BENCH_REPEATS} 份模板 · 32−8=${QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS} · NOT RUN`)}</text>
-            <text x="15" y="160" class="tag strong">{t(`same ${precisionRequestRange} · only precision changes`, `同样 ${precisionRequestRange} · 只有精度不同`)}</text>
+            <text x="15" y="160" class="tag strong">{t(`same ${precisionRequestRange} · cap=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · only precision changes`, `同样 ${precisionRequestRange} · 上限=${QWEN_VIDEO_TEST_MAX_TOKENS.toLocaleString('en-US')} · 只有精度不同`)}</text>
             <text x="15" y="172" class="tag">{t('skip not_exercised · successful/total=—', '排除 not_exercised · 成功数/总数=—')}</text>
             <text x="15" y="184" class="tag">{t('valid samples=0 · failed=∞ · p90=EMPTY', '有效样本=0 · 失败=∞ · p90=EMPTY')}</text>
             <text x="15" y="196" class="tag">{t('total/stalls/memory/raw=— · quality separate', '总耗时/卡顿/显存/原始结果=— · 质量另测')}</text>
@@ -1056,8 +1058,8 @@
             {@const recordOpened = phase >= arm.recordPhase}
             <g data-practice-arm={arm.name}>
               <rect x={20 + i * 360} y="112" width="320" height="396" rx="11" fill="var(--bg)" stroke="var(--line)" />
-              <text x={36 + i * 360} y="138" class="rowlabel">{arm.name} · {arm.checkpoint}</text>
-              <text x={36 + i * 360} y="160" class="tag">{t('default speech · text+audio · 2 GPUs · TP1', '默认语音 · 文字+声音 · 两张 GPU · TP1')}</text>
+              <text x={36 + i * 360} y="138" class="tag strong">{arm.name} · {arm.checkpoint} · {t('default speech · text+audio', '默认语音 · 文字+声音')}</text>
+              <text x={36 + i * 360} y="160" class="tag">{t(`GPU ${speechThinkerGpu} thinker TP1 = one process · GPU ${speechTalkerGpu} talker`, `GPU ${speechThinkerGpu} thinker TP1 = 一个进程 · GPU ${speechTalkerGpu} talker`)}</text>
               <g data-fit-check={arm.name} data-state={fitDone ? 'not-run' : 'waiting'}>
                 <rect x={32 + i * 360} y="176" width="296" height="76" rx="8" fill={phase === arm.fitPhase ? 'var(--accent-soft)' : 'var(--bg)'} fill-opacity={phase === arm.fitPhase ? '0.25' : '1'} stroke={phase === arm.fitPhase ? 'var(--accent)' : 'var(--line)'} />
                 <text x={46 + i * 360} y="199" class="tag strong">{fitDone ? t('runtime fit: NOT RUN', '实际显存检查：NOT RUN') : t('fit state: waiting', '显存状态：等待')}</text>

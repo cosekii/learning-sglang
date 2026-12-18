@@ -1,3 +1,22 @@
+## lane k1 · 2026-12-18 · Omni-59：Ch.13 Step 10 的 TP1 摆卡归属
+
+- **起点与范围**：HEAD＝`95ec314b88`，工作树干净。只读队列复核确认开放 P0／P1 已关闭、已有待审材料、目标错配或等待坐标迁移，Ch.25 已收束当前 roster；Omni-53～55 已有作者材料，不重复返工。按最老未修项取 **Omni-59（P2）**，只改 Ch.13 Step 10、双语 deep／MDX、定向审计、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `(exit 127)`，没有可定位布局行。
+- **归属修复**：手机配置卡、手机末相和桌面 A/B 卡都写明 **GPU 0 上有一个 TP1 thinker 进程，GPU 1 上是 talker**。编号从 `QWEN_SPEECH_DEFAULT_STAGE_PROCESSES` 派生；双语 deep 与出处说明同步。A/B 输入、context 上限、空记录、NOT-RUN 门槛和没有赢家的结论未改，Omni-43／155 不重开。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 独立复跑审计并核对双语、接缝和 DOM 几何，终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「两种 checkpoint 的检查表都写明 thinker 在 GPU 0、talker 在 GPU 1；还没真跑，不能选赢家。」真实儿童冷读未运行。
+- **定向审计**：作者 `.bot/out/omni59-step10/report.json` 与 reviewer `.bot/out/omni59-reviewer/report.json` 的 SHA-256 同为 `86fc724d07ee8496e93eb888a59e621462e46beb4affc6af037d183b4b676230`，各 **18 entries、130 stage states（含 2 reduced）＋8 deep states，`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、全部八相、reduced motion、双语抽屉和 Step 9→10→Ch.14 接缝；逐相核对摆卡、ARIA、终态因果链和文字几何。最低桌面字 **10.0225 CSS px**、最低手机字 **10.7604 CSS px**，手机 controls 最大底边 **793.453 < 844**。
+- **硬门**：最终 build **140 页**；transcript 连跑同 SHA-256 `c7030430ad88c120cc4bf7bdf7003927f3fe761d366ddcf875787da39aacafa5`、10 steps、0 flags；Step 10 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；本章英文及 Step 10 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 与审计脚本语法检查通过。首轮 transcript 检出桌面 B 卡标题出界，标题改用较窄的 `tag strong` 后复跑零 flags。
+- **环境与剩余**：代表图 `.bot/out/omni59-step10/zh-390-direct-p7.png`，另有八相英中图和双语 drawer 图。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU／部署、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。检查使用本树 **4332** dev server，轮末关闭。Omni-59 作者范围完成，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一单元先重读 direction／review 和已有作者材料。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.13 Step 10（含 Step 9→10→Ch.14 接缝） | 两种 checkpoint 的检查表都写明 thinker 在 GPU 0、talker 在 GPU 1；还没真跑，不能选赢家。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-59 作者返工，Ch.13 Step 10 写明 GPU 0 的 TP1 thinker 和 GPU 1 的 talker。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 140 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与两组同 SHA 审计全过。
+截图 `.bot/out/omni59-step10/zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实模型／GPU／部署未运行。
+本地页 `http://localhost:4332/learning-sglang/omni/ch/13-qwen3-omni-deployment/?step=10`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-18 · ML-166：Ch.22 Step 1 的并行省时标签
 
 - **起点与范围**：HEAD＝`983dbaf8ba`，工作树干净。重读 direction／review 后，接 ML-165 之后最老未覆盖合格项 **ML-166**；`git log` 未发现既有修复。只改 Ch.22 Step 1 的舞台标签、双语 deep、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 127)`，没有可定位布局行。

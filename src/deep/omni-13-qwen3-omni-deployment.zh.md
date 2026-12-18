@@ -451,13 +451,13 @@ launcher 计算 <code>num_replicas = max(<wbr>process.num_replicas)</code>，复
 
 ### 图上是什么
 
-- 这是一个**新的默认语音构造算例**，使用两张 GPU 和 TP1。第 9 步用的是三张 GPU 的 replica2；这里只承接比较方法。新算例固定请求 `R0…R7`、32,768 token context 上限和 `c = 8`。A 使用 BF16，B 使用原生 FP8 checkpoint，只有 checkpoint 不同。`TP1 = 一个 thinker 进程`，表示 thinker 不拆到多张 GPU 上。
+- 这是一个**新的默认语音构造算例**，使用两张 GPU。thinker 是 GPU 0 上的一个 TP1 进程，talker 在 GPU 1 上。TP1 表示 thinker 不拆到多张 GPU 上。第 9 步用的是三张 GPU 的 replica2；这里只承接比较方法。新算例固定请求 `R0…R7`、32,768 token context 上限和 `c = 8`。A 使用 BF16，B 使用原生 FP8 checkpoint，只有 checkpoint 不同。
 - 蓝框标出当前相位正在变化的记录。顶行始终保留 `实际运行 = 0`，没有用对号声称未运行的检查已经成功。
 - A 的显存记录保留第 5 步完整纸面算式：`80.891456 − 3.145728 = 77.745728`，再算 `80 − 77.745728 = 2.254272 GB`。实际显存状态是 `NOT RUN`。B 的总账是 `UNKNOWN`，实际显存状态同样是 `NOT RUN`；A 不能证明 B 装得下。
 - readiness 记录再按同样顺序变化。A 和 B 在计时前都需要第 9 步小请求的真实 HTTP 200。两边都显示 `readiness：NOT RUN` 和 `HTTP 响应：—`，所以真实 A/B 仍不能开始。
 - 随后，A 和 B 各得到一张 `第 1/5 次` 的具体记录模板，5 来自第 9 步的重复数。输入是 `R0…R7`，操作只有 checkpoint 不同，状态是 `NOT RUN`。输出字段以空值保留：`audio_ttfp_s=[]`、`total_s=—`、`stalls=—`、`memory=—`、`raw=—`、`successful/total=—`。第 2–5 次使用同一张模板。
 - 模板明确分类缺失证据。`not_exercised` 排除。真实请求失败时仍计入总数，并在原始首音字段记 `∞`。百分位只使用成功、非空、有限的首音值。有限集合为空时写 `中位数/p90=EMPTY`，不是 0，也不能选赢家。输出质量检查另做，见第 8 章第 8 步。
-- 记录还显示 `32 − 8 = 24` 个 talker 请求余量。这是配置余量，不是实测剩余吞吐。末相保留默认语音路线、两张 GPU、TP1、A 的 `77.745728` 纸面值、两边 NOT-RUN 检查、两边模板和没有赢家的决定。收尾先解释 `queued audio` 是 API 进程里等客户端读取的声音，再问客户端读得太慢会发生什么。
+- 记录还显示 `32 − 8 = 24` 个 talker 请求余量。这是配置余量，不是实测剩余吞吐。末相保留默认语音路线、GPU 0 上的 TP1 thinker、GPU 1 上的 talker、A 的 `77.745728` 纸面值、两边 NOT-RUN 检查、两边模板和没有赢家的决定。收尾先解释 `queued audio` 是 API 进程里等客户端读取的声音，再问客户端读得太慢会发生什么。
 
 ### 公式
 
