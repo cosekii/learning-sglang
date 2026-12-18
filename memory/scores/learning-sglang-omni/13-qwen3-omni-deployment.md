@@ -1,5 +1,14 @@
 # 第 13 章评分卡 · Qwen3-Omni deployment choices
 
+## 2026-12-18 协调固定复审 · Omni-59 Step 10
+
+固定 `e0a4150532cd51326b58b75dd8f5fa6f365c1c4e`。Ch.13 Step 10 与 Step 9→10→Ch.14 接缝 **12/12、24/24、0 内容洞、0 最终显示洞 scoped GO，Omni-59 关闭**，不扩其他步、后续提交或全章，不重开 Omni-43。
+
+- 协调审计 **18 stage entries、130 stage states（含 2 reduced）＋8 deep entries、failures=[]**；手机 controls 最大底边 **793.453125 < 844**。
+- pinned 公开实现 `9725235249df851281d4dc62a04b2d34b02ac0fe` 的 `config.py:446-448` 为 thinker `gpu=0`、talker `gpu=1`；GPU 来源行与 NOT-RUN 边界一致。
+- 固定 build **141 页**；目标 readability、deep-check、英中三宽 mobile 和中文层门全过，transcript 两次同 SHA。
+- 协调 verdict 晚于作者 scoped GO；它只覆盖 Omni-59，不覆盖同线后续 Ch.26。真实儿童冷读和真实模型／GPU／session／部署／辅助技术验证未运行。
+
 ## 2026-12-18 作者 scoped 复审 · Omni-59 Step 10 的 TP1 摆卡归属
 
 **作者材料，Omni-59 保持开放，不转成协调 verdict，也不扩为全章新结论。** 独立 general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**，must-fix 0。Step 9→10→Ch.14 接缝通过。

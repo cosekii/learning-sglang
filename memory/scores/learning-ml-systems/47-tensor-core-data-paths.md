@@ -1,5 +1,14 @@
 # 第 47 章评分卡
 
+## 2026-12-18 协调固定复审 · ML-202 Step 4
+
+固定 `712761ce86ad9249128a2ffebbd2591ee01316fe`。Step 4 与 Step 3→4 接缝 **12/12、24/24、0 内容洞、0 最终显示洞 scoped GO**，ML-202 仅余 Steps 5–6，本章保持 `ready:false`，不扩其他步、后续提交或全章。
+
+- 协调复核 descriptor 64 位字段、16 字节地址单位、K-major `ldo=1`、每八行的 `sdo=64`、`8×128 B=1,024 B`、`next=0x0400`，以及 A/C register、B shared memory、`D0=10` 的输出归属。Step 3 的问题与 Step 4 的回答相接。
+- 作者与协调审计均为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**；最低桌面字 **10.68 CSS px**，手机 controls 最大底边 **820.96875 < 844**。代表图 `state/coord-1218-2050-review/ml47-step4-audits4-zh-390-direct-final.png`。
+- 固定 build **141 页**；目标 readability、deep-check、英中三宽 mobile 和中文层门全过，transcript 两次同 SHA。
+- 后续 k2 `6b4b59b00a53e5e361ccab72d6ae0a38dcc21922` 只算 ML-202 Step 5 未审材料，不继承本 verdict；Step 6 仍待写。独立子评审因 API key 未授权未运行；真实儿童冷读和真实 CUDA／GPU／benchmark 验证未运行。
+
 ## 2026-12-18 ML-202 Step 5：Blackwell TMEM 结果与两次完成等待（待协调固定复审）
 
 - **范围**：只新增 Step 5 及 Step 4→5 接缝，不重写 Steps 1–3 的既有机制。本章保持 `ready: false`，scale-factor 路径与三代对照仍留到后续 Step 6，不把 ML-202 记为完成。
