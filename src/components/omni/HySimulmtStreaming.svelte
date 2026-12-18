@@ -214,38 +214,38 @@
             <text x="48" y="130" class="small strong">SOUND</text>
             <text x="48" y="164" class="code">{fmt(HY_TURN_SAMPLES)}</text>
             <text x="48" y="188" class="code">samples</text>
-            <text x="48" y="222" class="code">1.6 seconds</text>
+            <text x="48" y="222" class="code">{t('1.6 seconds', '1.6 秒')}</text>
           </g>
           <path d="M 182 179 H 196" stroke="var(--line)" stroke-width="2" />
           <g data-shape="mel" opacity={phase >= 1 ? 1 : 0.2}>
             <rect x="200" y="104" width="150" height="150" rx="9" fill="var(--accent-soft)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
             <text x="218" y="130" class="small strong">MEL</text>
             <text x="218" y="164" class="code">100 + 60</text>
-            <text x="218" y="188" class="code">= {HY_TURN_MEL_FRAMES} frames</text>
-            <text x="218" y="222" class="code">10 ms each</text>
+            <text x="218" y="188" class="code">= {phase >= 1 ? HY_TURN_MEL_FRAMES : '…'} frames</text>
+            <text x="218" y="222" class="code">{t('10 ms each', '每帧 10 ms')}</text>
           </g>
           <path d="M 352 179 H 366" stroke="var(--line)" stroke-width="2" />
           <g data-shape="convolution" opacity={phase >= 2 ? 1 : 0.2}>
             <rect x="370" y="104" width="150" height="150" rx="9" fill="var(--accent-soft)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
             <text x="388" y="130" class="small strong">CONVOLVE</text>
-            <text x="388" y="164" class="code">100 → 13</text>
-            <text x="388" y="188" class="code">60 → 8</text>
-            <text x="388" y="222" class="code">separate blocks</text>
+            <text x="388" y="164" class="code">100 → {phase >= 2 ? 13 : '…'}</text>
+            <text x="388" y="188" class="code">60 → {phase >= 2 ? 8 : '…'}</text>
+            <text x="388" y="222" class="code">{t('separate blocks', '分别处理两块')}</text>
           </g>
           <path d="M 522 179 H 536" stroke="var(--line)" stroke-width="2" />
           <g data-shape="positions" opacity={phase >= 3 ? 1 : 0.2}>
             <rect x="540" y="104" width="150" height="150" rx="9" fill="var(--accent-soft)" stroke={phase >= 3 && phase <= 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 && phase <= 5 ? 3 : 1} />
             <text x="558" y="130" class="small strong">PAIR + PAD</text>
-            <text x="558" y="164" class="code">13 + 8 = {HY_TURN_ENCODER_FRAMES}</text>
-            <text x="558" y="188" class="code" opacity={phase >= 4 ? 1 : 0.2}>{HY_TURN_FULL_PAIRS} full pairs</text>
-            <text x="558" y="212" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>+ {HY_TURN_PADDED_PAIRS} padded pair</text>
-            <text x="558" y="238" class="code" opacity={phase >= 5 ? 1 : 0.2}>= {HY_TURN_AUDIO_POSITIONS} positions</text>
+            <text x="558" y="164" class="code">13 + 8 = {phase >= 3 ? HY_TURN_ENCODER_FRAMES : '…'}</text>
+            <text x="558" y="188" class="code" opacity={phase >= 4 ? 1 : 0.2}>{phase >= 4 ? HY_TURN_FULL_PAIRS : '…'} full pairs</text>
+            <text x="558" y="212" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>+ {phase >= 5 ? HY_TURN_PADDED_PAIRS : '…'} padded pair</text>
+            <text x="558" y="238" class="code" opacity={phase >= 5 ? 1 : 0.2}>= {phase >= 5 ? HY_TURN_AUDIO_POSITIONS : '…'} positions</text>
           </g>
           <rect x="30" y="280" width="660" height="104" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="48" y="306" class="code">{HY_HOP_LENGTH} hop samples ÷ {fmt(HY_SAMPLE_RATE)} samples/s = {HY_MEL_FRAME_MS} ms per mel frame</text>
           <text x="48" y="332" class="code">E(160) = 1 × 13 + ⌊(60 + 7) ÷ 8⌋ = {HY_TURN_ENCODER_FRAMES}</text>
           <text x="48" y="358" class="code">A(160) = ⌊({HY_TURN_ENCODER_FRAMES} + 1) ÷ 2⌋ = {HY_TURN_AUDIO_POSITIONS}</text>
-          <text x="48" y="378" class="tag">21 frames = 20 in full pairs + 1 real + 1 pad</text>
+          <text x="48" y="378" class="tag">{t('21 frames = 20 in full pairs + 1 real + 1 pad', '21 帧 = 20 帧组成完整 pair + 1 真实帧 + 1 补帧')}</text>
           <rect x="30" y="398" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="48" y="408" class="tag">{t('blue = sound representations', '蓝 = 声音的不同表示')}</text>
           <rect x="260" y="398" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
@@ -260,19 +260,21 @@
           </g>
           <g data-shape="mel" opacity={phase >= 1 ? 1 : 0.2}>
             <rect x="18" y="136" width="264" height="58" rx="7" fill="var(--accent-soft)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="158" class="code">100 + 60 = {HY_TURN_MEL_FRAMES} mel frames</text>
-            <text x="28" y="180" class="code">100 → 13 · 60 → 8</text>
+            <text x="28" y="158" class="code">100 + 60 = {phase >= 1 ? HY_TURN_MEL_FRAMES : '…'} mel frames</text>
+            <text x="28" y="180" class="code">{t('10 ms each', '每帧 10 ms')}</text>
           </g>
-          <g data-shape="convolution" opacity={phase >= 3 ? 1 : 0.2}>
-            <rect x="18" y="202" width="264" height="50" rx="7" fill="var(--accent-soft)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="224" class="code">13 + 8 = {HY_TURN_ENCODER_FRAMES} encoder frames</text>
-            <text x="28" y="243" class="tag">condensed sound features</text>
+          <g data-shape="convolution" opacity={phase >= 2 ? 1 : 0.2}>
+            <rect x="18" y="202" width="264" height="50" rx="7" fill="var(--accent-soft)" stroke={phase >= 2 && phase <= 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="224" class="code">{phase >= 3 ? `13 + 8 = ${HY_TURN_ENCODER_FRAMES} encoder frames` : `100 → ${phase >= 2 ? 13 : '…'} · 60 → ${phase >= 2 ? 8 : '…'}`}</text>
+            <text x="28" y="243" class="tag">{phase >= 3 ? t('condensed sound features', '压缩后的声音特征') : t('separate blocks', '分别处理两块')}</text>
           </g>
           <g data-shape="positions" opacity={phase >= 4 ? 1 : 0.2}>
             <rect x="18" y="260" width="264" height="70" rx="7" fill="var(--accent-soft)" stroke={phase >= 4 && phase <= 5 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="282" class="code">{HY_TURN_FULL_PAIRS} full pairs + {HY_TURN_PADDED_PAIRS} padded pair</text>
-            <text x="28" y="303" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>1 real + 1 pad = last pair</text>
-            <text x="28" y="323" class="code" opacity={phase >= 5 ? 1 : 0.2}>= {HY_TURN_AUDIO_POSITIONS} audio positions</text>
+            <text x="28" y="282" class="code">{phase >= 4 ? HY_TURN_FULL_PAIRS : '…'} full pairs + {phase >= 5 ? HY_TURN_PADDED_PAIRS : '…'} padded pair</text>
+            <text x="28" y="303" class="code" opacity={phase >= 5 ? 1 : 0.2}>1 real +</text>
+            <text x="92" y="303" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>1 pad</text>
+            <text x="140" y="303" class="code" opacity={phase >= 5 ? 1 : 0.2}>= last pair</text>
+            <text x="28" y="323" class="code" opacity={phase >= 5 ? 1 : 0.2}>= {phase >= 5 ? HY_TURN_AUDIO_POSITIONS : '…'} audio positions</text>
           </g>
           <rect x="18" y="338" width="264" height="54" rx="7" fill="var(--bg)" stroke="var(--line)" />
           <text x="28" y="359" class="code">E(160) = 13 + 8 = {HY_TURN_ENCODER_FRAMES}</text>

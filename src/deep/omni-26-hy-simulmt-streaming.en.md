@@ -47,6 +47,7 @@ Sources: `sglang_omni/models/hy_simulmt/config.py:17-25`; `sglang_omni/serve/rea
 - A **mel frame** is one 10 ms slice of sound features. An **encoder frame** is a condensed feature after the audio encoder reads a mel block. An **audio position** is one prompt slot reserved for sound.
 - Phase 1 derives 160 mel frames from the samples. Phase 2 splits them into 100 and 60 and applies the two convolution results, 13 and 8. Phase 3 keeps the resulting 21 encoder frames.
 - Phases 4 and 5 pair adjacent encoder frames. Ten pairs use 20 real frames. The last pair contains one real frame and one orange padded frame, producing 11 positions. Blue marks sound representations; orange marks only added padding.
+- Phone cards follow the same phase order. Their smaller formula panel keeps `E(160)=13+8=21` and `A(160)=⌊(21+1)÷2⌋=11`; the hop-duration and `+7` substitutions remain on desktop and in the table below.
 - The closing question asks what remains if this attempt returns no text. The next step answers with a history record rather than inventing visible output.
 
 ### Formula
