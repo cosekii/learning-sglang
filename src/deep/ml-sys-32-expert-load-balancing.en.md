@@ -186,7 +186,7 @@ Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md
 
 ## Step 5 · Read the same placement in both directions
 
-**One sentence.** `phy2log`, `log2phy` and `logcnt` describe physical slots, their logical experts and the replica counts.
+**One sentence.** `phy2log`, `log2phy` and `logcnt` describe the placement, then one constructed E10 route consumes all three maps.
 
 ### On the stage
 
@@ -194,11 +194,14 @@ Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md
 - `logcnt[e]` counts how many physical replicas logical expert $e$ has. Only E1,E4,E5,E10 have two; the other eight have one.
 - `log2phy[e]` lists the physical slots for one logical expert. E10 → `[8,10]`, E5 → `[0,2]`, E1 → `[15,13]` and E4 → `[7,5]`.
 - The last two lists are not ascending. Their columns follow replica rank: the original replica first, then the redundant replica. Physical order is a different question.
+- Phase 4 follows a constructed router choice. E10 replica rank 1 is valid because `logcnt[10] = 2`. `log2phy[10,1] = 10` selects p10; Step 4's two slots per GPU put p10 on GPU5; `phy2log[10] = 10` confirms the logical expert.
+- Phase 5 dispatches a new activation `x` to E10 replica 1 on GPU5/p10. Ch. 29 Step 3 supplies the same dispatch interface for comparison, not the same request.
 - The closing line names the other branch: `groups % nodes ≠ 0` selects global replication, which chooses which experts get copies from all groups. The chapter does not draw that placement.
 
 ### Formula and symbols
 
 $$\mathrm{phy2log}[p]=e,\qquad \mathrm{log2phy}[e,r]=p_r,\qquad c_e=|\{p:\mathrm{phy2log}[p]=e\}|$$
+$$0 \le r < c_e,\qquad g=\left\lfloor\frac{p}{s}\right\rfloor$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -206,16 +209,23 @@ $$\mathrm{phy2log}[p]=e,\qquad \mathrm{log2phy}[e,r]=p_r,\qquad c_e=|\{p:\mathrm
 | $e$ | Logical-expert ID | E0–E11 from Step 1 |
 | $r$ | Replica rank | 0 for the initial replica, 1 for its extra copy |
 | $p_r$ | Physical slot holding rank $r$ | The reverse placement map |
+| $c_e$ | Number of physical replicas for expert $e$ | `logcnt[e]` |
+| $g$ | GPU holding the selected slot | Step 4's GPU layout |
+| $s$ | Physical slots per GPU | $16 \div 8 = 2$ from Step 4 |
 
 ### The numbers on the stage
 
 $$\mathrm{log2phy}[10]=[8,10],\quad \mathrm{log2phy}[5]=[0,2]$$
 $$\mathrm{log2phy}[1]=[15,13],\quad \mathrm{log2phy}[4]=[7,5]$$
 $$c=[1,2,1,1,2,2,1,1,1,1,2,1]$$
+$$r=1<c_{10}=2,\qquad \mathrm{log2phy}[10,1]=10$$
+$$g=\left\lfloor\frac{10}{2}\right\rfloor=5,\qquad \mathrm{phy2log}[10]=10$$
 
 ### Not expanded in this deep dive
 
 The full `log2phy` tensor has `max(logcnt) = 2` columns. Experts with one replica use `-1` as padding in the unused second column. The stage omits those padding entries and shows only the four duplicated experts.
+
+The E10 router and activation `x` form a new constructed consumer example. EPLB produces the placement maps; this step does not claim that EPLB itself performs dispatch. Ch. 29 Step 3 demonstrates All-to-All dispatch for its separate t0–t3 example. No runtime route, timing or throughput is measured here.
 
 When `num_groups % num_nodes != 0`, `rebalance_experts` takes the global branch. It chooses which experts to replicate from one pool containing all experts, then packs the replicas across all GPUs instead of keeping groups inside separate nodes. It adds only enough replicas to reach the configured total; it does not duplicate every expert. The closing line names this branch and its condition. The chapter does not draw a global placement.
 
@@ -223,4 +233,4 @@ When `num_groups % num_nodes != 0`, `rebalance_experts` takes the global branch.
 
 This is the final EPLB step. Chapter 33 starts block diffusion, a new topic.
 
-Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:30-34`, `eplb.py:51-76,127-129,148-162`.
+Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:30-34`, `eplb.py:51-76,127-129,148-162`; Step 4's two-slot layout; Ch. 29 Step 3 for the dispatch interface.

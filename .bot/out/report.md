@@ -1,3 +1,25 @@
+## lane k2 · 2026-12-17 · ML-241：Ch.32 Step 5 的 E10 副本定位与 dispatch 消费链
+
+- **起点与范围**：HEAD＝`dad024359e`，工作树干净。ML-231、ML-233～240 已推送且留审，按 direction 接最老合格新项 **ML-241**。只改 Ch.32 Step 5 及 Step 4→5 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 13)`，没有可定位布局行。
+- **消费链**：六相依次揭示三张映射、`r0=原有／r1=新增`、E10 副本定位和 dispatch。`logcnt[E10]=2` 证明 `r=1` 合法，`log2phy[E10,1]=p10`，`⌊10÷2⌋=5` 定位 GPU5，`phy2log[p10]=E10` 复核后，构造的 dispatch 把激活 `x` 送到该副本。caption 明确移动的是 `x`，不是副本。
+- **边界与接缝**：Step 4 的 GPU5/p10/E10 原样进入 Step 5。E10 router 和 `x` 标为新构造消费例，不声称 EPLB 自己执行 dispatch；Ch.29 Step 3 只作同类型接口对照，不是同一请求。完整 `phy2log`、四组 `log2phy`、global 分支条件和不展开摆放的边界均保留。
+- **手机与动画**：手机逐步展示完整映射，终相改用一条紧凑记录保留全部消费链，不删字段。普通动画依次出现六相，reduced-motion 保留完整链；手机 controls 最大底边 **838.390625 < 844**，最低可见字 **10.32625 CSS px**。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮指出 caption 对象、`r=1` 定义、GPU5 算式、中文标签和手机面板边界五个问题；修复并补全面板断言后，终审 **scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml241-audit/step5.json` 为 **16 entries／86 stage states、8 deep states、`failures=[]`**，覆盖英中桌面、英中三宽手机、direct／previous／reduced 和双语抽屉；逐相核对映射、副本序号、GPU 算式、dispatch、请求边界、文字几何和手机首屏。
+- **硬门**：build **139 页**；transcript 连跑同 SHA-256 `c0985ba35cc13993699e2975f8470e7e49d9466aad13b03ade2cc9507d125be9`、5 steps、0 flags；Step 5 readability **0 mechanical problems**；deep-check **ok（5 steps）**；zh-check **all clear**；本章英文及 Step 5 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **来源与剩余**：沿用 pinned `deepseek-ai/EPLB@d52c72d5` 的三张输出映射与第 4 步每卡两槽布局，dispatch 只回指 Ch.29 Step 3 的同类型接口。代表图 `.bot/out/ml241-final-phone/s5-zh.png`；当前模型和 reviewer 均不能读取 PNG，未目检。真实儿童冷读、真实 EPLB／dispatch／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4324** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-241 的作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。下一单元先重读 direction／review，候选 **ML-242**，不重做 ML-231、ML-233～241。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.32 Step 5 | router 选 E10 的第二份副本，三张表一起找到 GPU5 的 p10，dispatch 再把 x 送过去。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.32 Step 5 的 ML-241 作者返工，补上 E10 r1→GPU5/p10→dispatch x 的消费链。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 139 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与 16 entries／86 states 审计全过。
+截图 `.bot/out/ml241-final-phone/s5-zh.png`；PNG 目检、真实儿童冷读和真实 EPLB／dispatch／GPU 未运行。
+本地页 `http://localhost:4324/learning-sglang/ml-sys/ch/32-expert-load-balancing/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-167：Ch.3 Step 9 与 Ch.4 Step 1 的手机首屏
 
 - **起点与范围**：HEAD＝`7faf44903b`，工作树干净。Omni-185／191／192／194 已有待审材料，Omni-186～190／193 仍是目标错配，Omni-195～197 等坐标迁移；本书没有下一章或新步可接。按上一轮候选处理最老未修 P2 **Omni-167**，只改 Ch.3 Step 9 和 Ch.4 Step 1 的手机布局、图例颜色、评分卡和本报告；不改 caption、双语 deep、其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。

@@ -46,14 +46,14 @@
     mobileFoot: 'Greedy packing · counts, not timings.', mobileFootZh: '贪心装箱 · 数量，不是耗时。',
     phaseCount: 18, desktopH: 720, phoneH: 290,
   }, {
-    caption: 'The output maps answer both where each copy sits and which expert it serves.',
-    captionZh: '映射记录副本位置。也记录它属于哪个 expert。',
-    title: 'Read the same placement in both directions', titleZh: '从两个方向读同一张布局',
-    mobileTitle: 'Three placement maps', mobileTitleZh: '三张位置映射',
-    foot: 'log2phy follows replica rank · E1=[15,13] and E4=[7,5] are not sorted.',
-    footZh: 'log2phy 按副本序号排列 · E1=[15,13]、E4=[7,5] 不是按槽位排序。',
-    mobileFoot: 'log2phy: replica rank, not sorted slots.', mobileFootZh: 'log2phy 按副本序号，不按槽位排序。',
-    phaseCount: 4, desktopH: 700, phoneH: 930,
+    caption: 'A constructed dispatch sends x to E10 replica 1 on GPU5 slot 10.',
+    captionZh: '构造的 dispatch 把 x 送到 GPU5/p10 的 E10 副本 1。',
+    title: 'Follow E10 replica 1 into dispatch', titleZh: '跟着 E10 副本 1 到 dispatch',
+    mobileTitle: 'E10 r1 → GPU5/p10 → dispatch', mobileTitleZh: 'E10 r1 → GPU5/p10 → dispatch',
+    foot: 'Constructed E10 consumer · Ch. 29 Step 3 is the same dispatch interface, not the same request.',
+    footZh: '构造 E10 消费例 · Ch.29 Step 3 是同类型 dispatch 接口，不是同一请求。',
+    mobileFoot: 'Constructed E10 route · Ch. 29 interface, new request.', mobileFootZh: '构造 E10 路由 · Ch.29 同接口，非同一请求。',
+    phaseCount: 6, desktopH: 700, phoneH: 285,
   }];
   let step = $state(0);
   $effect(() => {
@@ -102,6 +102,14 @@
   const minGpuLoad = Math.min(...GPU_REPLICAS.map((gpu) => gpu.total));
   const maxGpuLoad = Math.max(...GPU_REPLICAS.map((gpu) => gpu.total));
   const log2phyRows = Object.entries(LOG2PHY);
+  const consumerExpert = HOT_ID;
+  const consumerReplica = 1;
+  const consumerSlot = LOG2PHY[`E${consumerExpert}`][consumerReplica];
+  const slotsPerGpu = C.replicas / C.gpus;
+  const consumerGpu = Math.floor(consumerSlot / slotsPerGpu);
+  if (LOGCNT[consumerExpert] !== 2 || consumerSlot !== 10 || consumerGpu !== 5 || PHY2LOG[consumerSlot] !== consumerExpert) {
+    throw new Error('E10 consumer chain no longer matches the EPLB placement maps');
+  }
   const packed = $derived(phase >= 17 ? PLACEMENTS : PLACEMENTS.slice(0, phase));
   const placing = $derived(phase >= 1 && phase <= 16 ? PLACEMENTS[phase - 1] : undefined);
   const activeGpus = $derived(phone ? [GPU_REPLICAS[placing?.gpu ?? 0]] : GPU_REPLICAS);
@@ -280,36 +288,103 @@
       {/if}
 
       {#if step === 4}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('physical = copy slot · logical = expert ID', '物理槽位 = 副本位置 · logical = expert 编号') : t('physical slot = where a copy sits · logical expert = which expert that copy serves', '物理槽位 = 副本的位置 · logical expert = 副本属于哪个 expert')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{t('Three outputs describe the same placement', '三个输出描述同一张布局')}</text>
-        <rect x={phone ? 18 : 30} y="120" width={phone ? 264 : 660} height={phone ? 200 : 180} rx="10" fill="var(--bg)" stroke="var(--accent)" />
-        <text x={phone ? 34 : 46} y="150" class="small strong">phy2log · physical slot → logical expert</text>
-        <text x={phone ? 34 : 46} y="190" class="tiny">N0 · p0–p7</text>
-        <text data-phy2log-node="0" x={phone ? 34 : 46} y="222" class="result">[{PHY2LOG.slice(0, 8).join(',')}]</text>
-        <text x={phone ? 34 : 46} y={phone ? 260 : 255} class="tiny">N1 · p8–p15</text>
-        <text data-phy2log-node="1" x={phone ? 34 : 46} y={phone ? 292 : 282} class="result">[{PHY2LOG.slice(8).join(',')}]</text>
+        {#if !phone}
+          <text x="30" y="58" class="label">{t('physical slot = where a copy sits · logical expert = which expert that copy serves', '物理槽位 = 副本的位置 · logical expert = 副本属于哪个 expert')}</text>
+          <text x="30" y="78" class="small">{t('Three outputs describe the same placement', '三个输出描述同一张布局')}</text>
+          <text x="30" y="100" class="tiny" opacity={phase >= 3 ? 1 : 0}>{t('groups % nodes ≠ 0 → global · choose copies from all groups · placement not expanded', '组数 % 节点数 ≠ 0 → global · 跨组选择要复制的 expert · 摆放不展开')}</text>
+          <rect x="30" y="120" width="660" height="180" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="46" y="150" class="small strong">{t('phy2log · physical slot → logical expert', 'phy2log · 物理槽位 → logical expert')}</text>
+          <text x="46" y="190" class="tiny">N0 · p0–p7</text>
+          <text data-phy2log-node="0" x="46" y="222" class="result">[{PHY2LOG.slice(0, 8).join(',')}]</text>
+          <text x="46" y="255" class="tiny">N1 · p8–p15</text>
+          <text data-phy2log-node="1" x="46" y="282" class="result">[{PHY2LOG.slice(8).join(',')}]</text>
 
-        <rect x={phone ? 18 : 30} y={phone ? 340 : 325} width={phone ? 264 : 320} height={phone ? 190 : 235} rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-        <text x={phone ? 34 : 46} y={phone ? 370 : 355} class="small strong">logcnt · copies per expert</text>
-        <g data-logcnt opacity={phase >= 1 ? 1 : 0} class="reveal">
-          <text x={phone ? 34 : 46} y={phone ? 410 : 400} class="tiny">E0 E1 E2 E3 E4 E5</text>
-          <text x={phone ? 34 : 46} y={phone ? 440 : 430} class="result">{LOGCNT.slice(0, 6).join(' ')}</text>
-          <text x={phone ? 34 : 46} y={phone ? 475 : 470} class="tiny">E6 E7 E8 E9 E10 E11</text>
-          <text x={phone ? 34 : 46} y={phone ? 505 : 505} class="result">{LOGCNT.slice(6).join(' ')}</text>
-        </g>
+          <rect x="30" y="325" width="320" height="235" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="46" y="355" class="small strong">{t('logcnt · copies per expert', 'logcnt · 每个 expert 的副本数')}</text>
+          <g data-logcnt opacity={phase >= 1 ? 1 : 0} class="reveal">
+            <text x="46" y="400" class="tiny">E0 E1 E2 E3 E4 E5</text>
+            <text x="46" y="430" class="result">{LOGCNT.slice(0, 6).join(' ')}</text>
+            <text x="46" y="470" class="tiny">E6 E7 E8 E9 E10 E11</text>
+            <text x="46" y="505" class="result">{LOGCNT.slice(6).join(' ')}</text>
+          </g>
 
-        <rect x={phone ? 18 : 370} y={phone ? 550 : 325} width={phone ? 264 : 320} height={phone ? 250 : 235} rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
-        <text x={phone ? 34 : 386} y={phone ? 580 : 355} class="small strong">log2phy · expert → slots</text>
-        {#each log2phyRows as [expert, slots], i}
-          {@const visible = phase >= 3 || (phase >= 2 && i < 2)}
-          <text data-log2phy={expert} x={phone ? 34 : 386} y={(phone ? 620 : 400) + i * 42} class="result" opacity={visible ? 1 : 0}>{expert} → [{slots.join(',')}]</text>
-        {/each}
-        <text x={phone ? 34 : 386} y={phone ? 780 : 552} class="tiny" opacity={phase >= 3 ? 1 : 0}>{t('order = replica rank, not slot order', '顺序 = 副本序号，不是槽位顺序')}</text>
-        {#if phone}
-          <text x={W / 2} y="845" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('groups % nodes ≠ 0 → global', '组数 % 节点数 ≠ 0 → global')}</text>
-          <text x={W / 2} y="875" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('choose copies from all groups · placement not expanded', '跨组选择要复制的 expert · 摆放不展开')}</text>
+          <rect x="370" y="325" width="320" height="235" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="386" y="355" class="small strong">{t('log2phy · expert → slots', 'log2phy · expert → 物理槽位')}</text>
+          {#each log2phyRows as [expert, slots], i}
+            {@const visible = phase >= 3 || (phase >= 2 && i < 2)}
+            <text data-log2phy={expert} x="386" y={400 + i * 42} class="result" opacity={visible ? 1 : 0}>{expert} → [{slots.join(',')}]</text>
+          {/each}
+          <text x="386" y="552" class="tiny" opacity={phase >= 3 ? 1 : 0}>{t('r0 = original · r1 = extra · not slot order', 'r0 = 原有副本 · r1 = 新增副本 · 不按槽位排序')}</text>
+
+          <g data-consumer-chain={`E${consumerExpert}-r${consumerReplica}-p${consumerSlot}-GPU${consumerGpu}`} opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <rect data-consumer-panel x="30" y="575" width="660" height="92" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="42" y="593" class="tiny strong">{t('CONSTRUCTED · r0 = original · r1 = extra copy', '构造消费例 · r0 = 原有副本 · r1 = 新增副本')}</text>
+            {#each [0, 1, 2, 3, 4, 5] as i}
+              {@const x = 30 + i * 112}
+              <g data-consumer-node={['router', 'logcnt', 'log2phy', 'gpu', 'phy2log', 'dispatch'][i]} opacity={i < 5 || phase >= 5 ? 1 : 0}>
+                <rect {x} y="605" width="96" height="50" rx="5" fill={i === 5 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={i === 5 ? 'var(--gen)' : 'var(--accent)'} />
+                {#if i === 0}
+                  <text x={x + 7} y="624" class="tiny">router</text><text x={x + 7} y="644" class="tiny strong">E{consumerExpert} · r={consumerReplica}</text>
+                {:else if i === 1}
+                  <text x={x + 7} y="624" class="tiny">r={consumerReplica} &lt; logcnt</text><text x={x + 7} y="644" class="tiny strong">{LOGCNT[consumerExpert]} ✓</text>
+                {:else if i === 2}
+                  <text x={x + 7} y="624" class="tiny">log2phy</text><text x={x + 7} y="644" class="tiny strong">[E{consumerExpert},{consumerReplica}]=p{consumerSlot}</text>
+                {:else if i === 3}
+                  <text x={x + 7} y="624" class="tiny">⌊10÷2⌋={consumerGpu}</text><text x={x + 7} y="644" class="tiny strong">GPU{consumerGpu}·{slotsPerGpu} {t('slots', '槽')}</text>
+                {:else if i === 4}
+                  <text x={x + 7} y="624" class="tiny">phy2log[p{consumerSlot}]</text><text x={x + 7} y="644" class="tiny strong">= E{consumerExpert} ✓</text>
+                {:else}
+                  <text data-dispatch-consumer={`E${consumerExpert}-r${consumerReplica}-GPU${consumerGpu}-p${consumerSlot}`} x={x + 7} y="624" class="tiny">dispatch</text><text x={x + 7} y="644" class="tiny strong">x→GPU{consumerGpu}/p{consumerSlot}</text>
+                {/if}
+              </g>
+              {#if i < 5}<text x={x + 97} y="635" class="tiny" opacity={i < 4 || phase >= 5 ? 1 : 0}>→</text>{/if}
+            {/each}
+          </g>
         {:else}
-          <text x={W / 2} y="625" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('groups % nodes ≠ 0 → global · choose copies from all groups · placement not expanded', '组数 % 节点数 ≠ 0 → global · 跨组选择要复制的 expert · 摆放不展开')}</text>
+          <text x="18" y="48" class="label">{t('physical = copy slot · logical = expert ID', '物理槽位 = 副本位置 · logical = expert 编号')}</text>
+          {#if phase < 4}
+            <text x="18" y="64" class="small">{t('Three outputs describe the same placement', '三个输出描述同一张布局')}</text>
+          {/if}
+          {#if phase < 2}
+            <rect x="18" y="74" width="264" height="100" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="30" y="92" class="small strong">{t('phy2log · slot → expert', 'phy2log · 槽位 → expert')}</text>
+            <text x="30" y="110" class="tiny">N0 · p0–p7</text>
+            <text data-phy2log-node="0" x="30" y="127" class="result">[{PHY2LOG.slice(0, 8).join(',')}]</text>
+            <text x="30" y="149" class="tiny">N1 · p8–p15</text>
+            <text data-phy2log-node="1" x="30" y="166" class="result">[{PHY2LOG.slice(8).join(',')}]</text>
+            <rect x="18" y="184" width="264" height="76" rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="30" y="202" class="small strong">logcnt · E0–E5 / E6–E11</text>
+            <g data-logcnt opacity={phase >= 1 ? 1 : 0} class="reveal">
+              <text x="30" y="226" class="result">{LOGCNT.slice(0, 6).join(' ')}</text>
+              <text x="30" y="250" class="result">{LOGCNT.slice(6).join(' ')}</text>
+            </g>
+          {:else if phase < 4}
+            <rect x="18" y="74" width="264" height="146" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="30" y="92" class="small strong">{t('log2phy · expert → slots', 'log2phy · expert → 槽位')}</text>
+            {#each log2phyRows as [expert, slots], i}
+              {@const visible = phase >= 3 || i < 2}
+              <text data-log2phy={expert} x="30" y={114 + i * 22} class="result" opacity={visible ? 1 : 0}>{expert} → [{slots.join(',')}]</text>
+            {/each}
+            <text x="30" y="206" class="tiny" opacity={phase >= 3 ? 1 : 0}>{t('r0 = original · r1 = extra · not slot order', 'r0 = 原有 · r1 = 新增 · 不按槽位排序')}</text>
+            <text x="30" y="236" class="tiny">logcnt[E10] = 2 · r=0,1 {t('valid', '合法')}</text>
+            <text x="30" y="258" class="tiny" opacity={phase >= 3 ? 1 : 0}>{t('groups % nodes ≠ 0 → global · not drawn', '组数 % 节点数 ≠ 0 → global · 不展开')}</text>
+          {:else}
+            <text x="18" y="64" class="small">{t('r0 = original · r1 = extra · constructed route', 'r0 = 原有 · r1 = 新增 · 构造路由')}</text>
+            <g data-consumer-chain={`E${consumerExpert}-r${consumerReplica}-p${consumerSlot}-GPU${consumerGpu}`} class="reveal">
+              <rect data-consumer-panel x="18" y="74" width="264" height="160" rx="9" fill="var(--bg)" stroke="var(--accent)" />
+              <text data-consumer-node="router" x="30" y="92" class="tiny strong">router: E{consumerExpert} · r={consumerReplica}</text>
+              <text data-consumer-node="logcnt" x="30" y="112" class="tiny">logcnt[E{consumerExpert}]={LOGCNT[consumerExpert]} → r={consumerReplica} {t('valid', '合法')} ✓</text>
+              <text data-consumer-node="log2phy" x="30" y="132" class="tiny">log2phy[E{consumerExpert},{consumerReplica}] = p{consumerSlot}</text>
+              <text data-consumer-node="gpu" x="30" y="152" class="tiny">⌊10÷2⌋={consumerGpu} → GPU{consumerGpu} · {slotsPerGpu} {t('slots/GPU', '槽/GPU')}</text>
+              <text data-consumer-node="phy2log" x="30" y="172" class="tiny">phy2log[p{consumerSlot}] = E{consumerExpert} ✓</text>
+              <g data-consumer-node="dispatch" opacity={phase >= 5 ? 1 : 0}>
+                <text data-dispatch-consumer={`E${consumerExpert}-r${consumerReplica}-GPU${consumerGpu}-p${consumerSlot}`} x="30" y="194" class="tiny strong">dispatch: x → E{consumerExpert} r{consumerReplica} · GPU{consumerGpu}/p{consumerSlot}</text>
+                <text x="30" y="212" class="tiny">{t('constructed · Ch. 29 Step 3 interface', '构造例 · Ch.29 Step 3 同接口')}</text>
+                <text x="30" y="228" class="tiny">{t('new request, not Ch. 29 t0–t3', '新请求，不是 Ch.29 的 t0–t3')}</text>
+              </g>
+            </g>
+            <text x="30" y="254" class="tiny">{t('groups % nodes ≠ 0 → global · not drawn', '组数 % 节点数 ≠ 0 → global · 不展开')}</text>
+          {/if}
         {/if}
       {/if}
 
