@@ -83,3 +83,46 @@ Setting $m=0$ gives $E(0)=0$ and $A(0)=0$. That checks the empty formula boundar
 Step 3 gives this first attempt an empty result and shows which record still enters Hy-SimulMT's history.
 
 Sources: `sglang_omni/models/hy_simulmt/request_builders.py:29-54,125-177`; `sglang_omni/models/hy_simulmt/sglang_model.py:22-44,62-69,89-91`; `sglang_omni/models/hy_simulmt/streaming.py:14-25`; `tests/unit_test/hy_simulmt/test_translation.py:85-126`.
+
+## Step 3 · Empty text still makes history
+
+> **In one line:** A successful empty result still appends `{end_sample: 25600, text: ""}` to the segment's history.
+
+### On the stage
+
+- **History** is a list of per-turn records. Each record stores where its audio ends and what text that attempt returned. It belongs to this active segment.
+- Partial 1 has `is_final=false` and includes `hy_simulmt_history=[]`. An empty list is still a present field, so the request uses the simultaneous-translation instruction. Phase 1 sets `pending_end_sample` to the WAV's 25,600 frames.
+- Phase 2 returns `generated_text=""` and an empty hypothesis. Phase 3 appends `{end_sample: 25600, text: ""}` to the same history array. The record is blue because it retains an audio boundary and its result for the next request.
+- The stage does not add a client event. Step 6 explains why unchanged empty text produces no partial event.
+
+### Formula
+
+$$H_1=H_0\mathbin{++}[(e_1,t_1)]=[\,]\mathbin{++}[(25{,}600,"")]$$
+
+$$|H_0|=0\qquad |H_1|=1$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $H_0,H_1$ | History before and after partial 1 | Empty, then one record | `HySimulMTStreamingState.history` |
+| $e_1$ | First turn's audio end, counted from the segment start | 25,600 samples | WAV frame count |
+| $t_1$ | First turn's generated text | Empty string | Constructed empty result |
+| $\mathbin{++}$ | Append after a successful partial | One new record | `update_hypothesis` |
+
+### The numbers on the stage
+
+| Field | Before | After partial 1 |
+|---|---|---|
+| `pending_end_sample` | 0 | 25,600 |
+| `history.length` | 0 | 1 |
+| `generated_text` | Waiting | `""` |
+| Returned visible text | `""` | `""` |
+
+### Source background · not drawn
+
+The public empty-turn regression supplies the same record to the next request and verifies two audio items and one end marker. The empty first result in this chapter is a constructed branch chosen to expose that rule. The public state test uses `你好` for a different partial; Step 4 uses that string only after this first record has been established.
+
+### Next
+
+Step 4 resubmits the complete 3.2-second segment. It uses this empty record to split the audio into two prompt turns and adds the previous turn's end marker.
+
+Sources: `sglang_omni/models/hy_simulmt/streaming.py:14-25,34-90`; `sglang_omni/models/hy_simulmt/request_builders.py:110-128`; `tests/unit_test/hy_simulmt/test_translation.py:129-148,214-255`.

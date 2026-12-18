@@ -83,3 +83,46 @@ $$A(m)=\left\lfloor\frac{E(m)+1}{2}\right\rfloor$$
 第 3 步让第一次尝试返回空结果，看哪条记录仍会进入 Hy-SimulMT 的 history。
 
 来源：`sglang_omni/models/hy_simulmt/request_builders.py:29-54,125-177`；`sglang_omni/models/hy_simulmt/sglang_model.py:22-44,62-69,89-91`；`sglang_omni/models/hy_simulmt/streaming.py:14-25`；`tests/unit_test/hy_simulmt/test_translation.py:85-126`。
+
+## 第 3 步 · 空译文也写入历史
+
+> **一句话：** 成功返回空结果后，仍会把 `{end_sample: 25600, text: ""}` 追加到这段声音的 history。
+
+### 图上是什么
+
+- **history** 是逐轮记录组成的列表。每条记录保存本轮声音在哪里结束，以及这次尝试返回了什么文字。它属于当前活动 segment。
+- partial 1 有 `is_final=false`，并带上 `hy_simulmt_history=[]`。空列表仍然是字段存在，所以请求使用同声传译指令。第 1 相把 WAV 的 25,600 帧写入 `pending_end_sample`。
+- 第 2 相返回 `generated_text=""` 和空 hypothesis。第 3 相把 `{end_sample: 25600, text: ""}` 追加到同一个 history 数组。记录用蓝色表示，因为它为下一次请求保留声音边界和本轮结果。
+- 本步不新增客户端事件。第 6 步会解释为什么不变的空文字不产生 partial 事件。
+
+### 公式
+
+$$H_1=H_0\mathbin{++}[(e_1,t_1)]=[\,]\mathbin{++}[(25{,}600,"")]$$
+
+$$|H_0|=0\qquad |H_1|=1$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---|---|
+| $H_0,H_1$ | partial 1 前后的 history | 空列表，然后一条记录 | `HySimulMTStreamingState.history` |
+| $e_1$ | 第一轮声音相对 segment 起点的结束位置 | 25,600 个采样 | WAV 帧数 |
+| $t_1$ | 第一轮生成的文字 | 空字符串 | 构造的空结果 |
+| $\mathbin{++}$ | 成功的 partial 后追加 | 新增一条记录 | `update_hypothesis` |
+
+### 代入图上的数
+
+| 字段 | 之前 | partial 1 之后 |
+|---|---|---|
+| `pending_end_sample` | 0 | 25,600 |
+| `history.length` | 0 | 1 |
+| `generated_text` | 等待 | `""` |
+| 返回的可见文字 | `""` | `""` |
+
+### 源码背景 · 未画出
+
+公开空轮回归测试把同样的记录交给下一次请求，验证两个音频项和一个轮末标记。本章的第一个空结果是为了展示这条规则而构造的分支。公开状态测试在另一个 partial 中使用「你好」；第 4 步会在这条空记录建立后使用这个字符串。
+
+### 接下来
+
+第 4 步重发完整的 3.2 秒 segment，用这条空记录把声音拆成两个 prompt 轮次，并给前一轮加上轮末标记。
+
+来源：`sglang_omni/models/hy_simulmt/streaming.py:14-25,34-90`；`sglang_omni/models/hy_simulmt/request_builders.py:110-128`；`tests/unit_test/hy_simulmt/test_translation.py:129-148,214-255`。

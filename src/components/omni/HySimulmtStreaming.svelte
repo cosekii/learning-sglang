@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { HY_SAMPLE_RATE, HY_TURN_SAMPLES, HY_SEGMENT_SAMPLES, HY_DECODE_INTERVAL_MS, HY_HOP_LENGTH, HY_MEL_FRAME_MS, HY_TURN_MEL_FRAMES, HY_TURN_ENCODER_FRAMES, HY_TURN_AUDIO_POSITIONS, HY_TURN_FULL_PAIRS, HY_TURN_PADDED_PAIRS } from '../../omni/numbers';
+  import { HY_SAMPLE_RATE, HY_TURN_SAMPLES, HY_SEGMENT_SAMPLES, HY_DECODE_INTERVAL_MS, HY_HOP_LENGTH, HY_MEL_FRAME_MS, HY_TURN_MEL_FRAMES, HY_TURN_ENCODER_FRAMES, HY_TURN_AUDIO_POSITIONS, HY_TURN_FULL_PAIRS, HY_TURN_PADDED_PAIRS, HY_PARTIAL1_TEXT } from '../../omni/numbers';
 
-  type Scene = 'timeline' | 'packing';
+  type Scene = 'timeline' | 'packing' | 'emptyTurn';
   type Step = {
     scene: Scene;
     caption: string;
@@ -39,6 +39,15 @@
     phoneTitle: '1.6 SECONDS → 11 POSITIONS',
     phoneTitleZh: '1.6 秒 → 11 格',
     phases: ['samples', 'mel', 'convolution', 'encoder', 'pairs', 'padding', 'question'],
+  }, {
+    scene: 'emptyTurn',
+    caption: 'An empty answer still appends its sample boundary and empty text. The next request carries that record.',
+    captionZh: '空结果也会记下声音边界和空文字。下一次请求会带上这条记录。',
+    title: 'EMPTY TEXT STILL MAKES HISTORY',
+    titleZh: '空译文也写入历史',
+    phoneTitle: 'EMPTY TEXT → HISTORY',
+    phoneTitleZh: '空译文 → 历史',
+    phases: ['initial', 'build', 'result', 'append', 'question'],
   }];
 
   let step = $state(0);
@@ -81,7 +90,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'packing' ? 470 : 400) : (cur.scene === 'packing' ? 500 : 460));
+  const H = $derived(phone ? (cur.scene === 'packing' ? 470 : cur.scene === 'emptyTurn' ? 450 : 400) : (cur.scene === 'packing' ? 500 : cur.scene === 'emptyTurn' ? 470 : 460));
   const fmt = (n: number) => n.toLocaleString('en-US');
   const finalSamples = $derived(phase >= 1 ? HY_SEGMENT_SAMPLES : 0);
   const partialSamples = $derived(phase >= 3 ? HY_SEGMENT_SAMPLES : phase >= 2 ? HY_TURN_SAMPLES : 0);
@@ -89,11 +98,13 @@
   const melFrames = $derived(cur.scene === 'packing' && phase >= 1 ? HY_TURN_MEL_FRAMES : 0);
   const encoderFrames = $derived(cur.scene === 'packing' && phase >= 3 ? HY_TURN_ENCODER_FRAMES : 0);
   const audioPositions = $derived(cur.scene === 'packing' && phase >= 5 ? HY_TURN_AUDIO_POSITIONS : 0);
+  const pendingEndSample = $derived(cur.scene === 'emptyTurn' && phase >= 1 ? HY_TURN_SAMPLES : 0);
+  const historyCount = $derived(cur.scene === 'emptyTurn' && phase >= 3 ? 1 : 0);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-final-samples={finalSamples} data-partial-samples={partialSamples} data-partial-request-count={partialRequestCount} data-mel-frames={melFrames} data-encoder-frames={encoderFrames} data-audio-positions={audioPositions}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-final-samples={finalSamples} data-partial-samples={partialSamples} data-partial-request-count={partialRequestCount} data-mel-frames={melFrames} data-encoder-frames={encoderFrames} data-audio-positions={audioPositions} data-history-count={historyCount} data-pending-end-sample={pendingEndSample}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'timeline'}
         <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -232,6 +243,72 @@
           <text x="135" y="409" class="tag">{t('orange = padding', '橙 = 补帧')}</text>
           <text data-next-question="empty-history" x="150" y="438" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Empty result: what remains?', '空结果留下什么？')}</text>
           <text x="150" y="460" text-anchor="middle" class="footnote">{t('shape only · no timing', '只画形状 · 未测时间')}</text>
+        {/if}
+      {:else if cur.scene === 'emptyTurn'}
+        <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+        <text x={phone ? 18 : 30} y={phone ? 44 : 58} class="small">{t(phone ? 'history = audio end + text per turn' : 'history = per-turn notes: audio end boundary + returned text', phone ? 'history = 每轮的声音边界 + 文字' : 'history = 每轮记录：声音结束边界 + 返回文字')}</text>
+        {#if !phone}
+          <g data-request="partial-1">
+            <rect x="30" y="94" width="200" height="230" rx="9" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
+            <text x="48" y="120" class="small strong">REQUEST · partial 1</text>
+            <text x="48" y="150" class="code">is_final = false</text>
+            <text x="48" y="178" class="code">history = []</text>
+            <text x="48" y="202" class="tag">key present</text>
+            <text x="48" y="238" class="code" opacity={phase >= 1 ? 1 : 0.2}>pending_end:</text>
+            <text x="48" y="264" class="code" opacity={phase >= 1 ? 1 : 0.2}>{fmt(pendingEndSample)} samples</text>
+            <text x="48" y="300" class="tag">cumulative audio 0–25,600</text>
+          </g>
+          <path d="M 234 209 H 254" stroke="var(--line)" stroke-width="2" />
+          <g data-result="empty" opacity={phase >= 2 ? 1 : 0.2}>
+            <rect x="260" y="94" width="200" height="230" rx="9" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
+            <text x="278" y="120" class="small strong">EMPTY RESULT</text>
+            <text x="278" y="154" class="code">generated_text</text>
+            <text x="278" y="184" class="code">= {JSON.stringify(HY_PARTIAL1_TEXT)}</text>
+            <text x="278" y="222" class="code">returned text</text>
+            <text x="278" y="252" class="code">= {JSON.stringify(HY_PARTIAL1_TEXT)}</text>
+            <text x="278" y="292" class="tag">no visible characters</text>
+          </g>
+          <path d="M 464 209 H 484" stroke="var(--line)" stroke-width="2" />
+          <g data-history="partial-1" opacity={phase >= 3 ? 1 : 0.2}>
+            <rect x="490" y="94" width="200" height="230" rx="9" fill="var(--accent-soft)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 3 : 1} />
+            <text x="508" y="120" class="small strong">HISTORY</text>
+            <text x="508" y="152" class="code">records = {historyCount}</text>
+            <text x="508" y="188" class="code">{historyCount ? '{' : '[]'}</text>
+            {#if historyCount}
+              <text x="508" y="216" class="code">end_sample:</text>
+              <text x="508" y="240" class="code">25,600,</text>
+              <text x="508" y="268" class="code">text: ""</text>
+              <text x="508" y="296" class="code">{'}'}</text>
+            {/if}
+          </g>
+          <text x="360" y="356" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.2}>H1 = H0 ++ [(25,600, "")] · 0 → 1 record</text>
+          <rect x="30" y="378" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="48" y="388" class="tag">{t('blue = retained turn record', '蓝 = 保留的逐轮记录')}</text>
+          <text data-next-question="resubmit" x="360" y="426" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('How does request 2 use this record?', '第二个请求怎样使用这条记录？')}</text>
+          <text x="360" y="460" text-anchor="middle" class="footnote">{t('Constructed empty result · public state rule · not a model run', '构造空结果 · 公开状态规则 · 未运行模型')}</text>
+        {:else}
+          <g data-request="partial-1">
+            <rect x="18" y="62" width="264" height="82" rx="7" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="84" class="small strong">PARTIAL 1 · history = []</text>
+            <text x="28" y="107" class="code">is_final = false · key present</text>
+            <text x="28" y="130" class="code" opacity={phase >= 1 ? 1 : 0.2}>pending_end = {fmt(pendingEndSample)}</text>
+          </g>
+          <g data-result="empty" opacity={phase >= 2 ? 1 : 0.2}>
+            <rect x="18" y="154" width="264" height="62" rx="7" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="177" class="code">generated_text = ""</text>
+            <text x="28" y="200" class="code">returned text = ""</text>
+          </g>
+          <g data-history="partial-1" opacity={phase >= 3 ? 1 : 0.2}>
+            <rect x="18" y="226" width="264" height="92" rx="7" fill="var(--accent-soft)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="249" class="small strong">HISTORY · records = {historyCount}</text>
+            <text x="28" y="274" class="code">{historyCount ? '{ end_sample: 25,600,' : '[]'}</text>
+            {#if historyCount}<text x="28" y="299" class="code">text: "" }</text>{/if}
+          </g>
+          <text x="150" y="340" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.2}>H1 = H0 ++ [(25,600, "")]</text>
+          <rect x="18" y="354" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="33" y="363" class="tag">{t('blue = retained record', '蓝 = 保留记录')}</text>
+          <text data-next-question="resubmit" x="150" y="398" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('Request 2: what is sent?', '请求 2 发送什么？')}</text>
+          <text x="150" y="440" text-anchor="middle" class="footnote">{t('constructed empty · public rule', '构造空结果 · 公开规则')}</text>
         {/if}
       {/if}
     </svg>
