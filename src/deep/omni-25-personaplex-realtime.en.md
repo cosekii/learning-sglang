@@ -89,10 +89,10 @@ Sources: `sglang_omni/models/personaplex/lm_session.py:115-180`; `sglang_omni/mo
 
 ### On the stage
 
-- A codebook is one of eight tables of sound codes, and each table supplies one code for a frame. `cb0` means table 0. The decode input has `1 text + 8 previous reply + 8 caller = 17` entries; the visible cells preserve that grouping.
+- A codebook is one of eight tables of sound codes, and each table supplies one code for a frame. `cb0` means table 0. The stage keeps Step 2's identities: P is the prompt's last reply row and R0 is the row predicted before C0.
 - P, the prompt's last reply row from Step 2, is `[0,1,2,3,4,5,6,7]`. R0, predicted before C0, is `[10,11,12,13,14,15,16,17]`. These exact values come from the public `output_frame` test; A0 and the row labels are teaching labels, not natural speech output.
 - Phase 1 identifies the previous row. Phase 2 identifies the current row. Phase 3 takes only previous `cb0`, so A0 starts as `[0, ?, ?, ?, ?, ?, ?, ?]`. Phase 4 takes current `cb1…cb7` and completes `[0,11,12,13,14,15,16,17]`.
-- Blue marks the previous row and green marks the current row, with matching swatches. The output frame combines one previous code with seven current codes, `1 + 7 = 8`. The final question sends A0, A1 and A2 to code2wav.
+- Blue marks P and orange marks R0, with matching swatches. The output frame combines one previous code with seven current codes, `1 + 7 = 8`. The final question sends A0, A1 and A2 to code2wav.
 
 ### Formula
 
@@ -108,18 +108,17 @@ $$O_0=P_0\qquad O_i=R_{0,i}\quad(1\le i\le7)$$
 
 | Part | Input or operation | Result |
 |---|---|---|
-| Decode input | $1+8+8$ | 17 entries |
 | A0 codebook 0 | previous $P_0$ | 0 |
 | A0 codebooks 1–7 | R0's $R_{0,1}\ldots R_{0,7}$ | 11, 12, 13, 14, 15, 16, 17 |
 | A0 total | $1$ previous code $+7$ current codes | 8 codes |
 
 ### Source background · not drawn
 
-Codebook 0 has delay 0. The other seven codebooks lag one frame, so the completed output frame uses the previous row's first code and the current row's remaining codes. This explains why Step 2's first output includes the prompt's last frame. The test proves code selection, not pronunciation, output quality, or realtime latency. Offline chunk ramps are not part of this realtime merge.
+The LM decode input has `1 text + 8 previous reply + 8 caller = 17` entries. That input anatomy is background here; the stage only follows the two reply rows into A0. Codebook 0 has delay 0. The other seven codebooks lag one frame, so the completed output frame uses the previous row's first code and the current row's remaining codes. This explains why Step 2's first output includes the prompt's last frame. The test proves code selection, not pronunciation, output quality, or realtime latency. Offline chunk ramps are not part of this realtime merge.
 
 ### Next
 
-Step 4 sends the three merged frames through the same Mimi session slot. It derives 160 ms and then 80 ms of PCM16, and finishes empty input without another forward.
+Step 4 sends the three merged frames through the same Mimi session slot. It derives 160 ms and then 80 ms of PCM16.
 
 Sources: `sglang_omni/models/personaplex/architecture.py:14-24,36-39,112-115`; `sglang_omni/models/personaplex/timeline.py:16-18,323-333`; `tests/unit_test/personaplex/test_timeline.py:123-126`.
 
