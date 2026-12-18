@@ -1,5 +1,13 @@
 # 第 10 章评分卡 · Optimize the streaming vocoder
 
+## 2026-12-18 协调固定复审 `95ec314b88` · Omni-40 Step 7
+
+**Omni-40 关闭。Ch.10 Step 7 与 Step 6→7→8 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不扩其他步、后续提交或全章。
+
+- 图上只展示由 `0.575→0.635` 推导的 **10.4%**；paired **+10.55%** 已在独立「测量边界 · 图外内容」小节说明，**57.5%** 排除例另段保留。TTFA 的 H200 `−6.27%`／H100 `+0.02%`、音频工作差 `≤0.076%` 与 PR #1101 对上，未报告 chunk stalls 的边界保留。
+- 固定 build **140 页**；transcript 双跑同 SHA-256 `7e2d3045fe6c4b1ff37f1ad1fa49687236a7d5578e73c9daace1363bf6b533de`，目标 readability／deep／zh／英中三宽 mobile 全过。协调审计 **32 entries、96 stage＋32 deep＋4 seam states、failures=[]**，最低可见字 **10.80625 CSS px**，手机 controls 最大底边 **842.796875**。
+- 主线程已目检英文桌面、中文手机终相、deep 与相邻步代表图。首轮失败为探针断言问题，原输出留证，不记教程 finding。独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／benchmark／session 验证未运行。证据 `state/coord-1218-1940-review/fixed-review.md`、`omni40-audit/report.json`。
+
 日期：2026-11-26。评分办法：`.bot/EVAL.md` 易读性 R1–R6 与原 12 项，每项 0 / 1 / 2。独立冷读者逐步核对 R1–R5 和文本可判项；主模型与独立冷读者均不能读取图片，所以 R6、原 #4「图自己说话」、原 #5「颜色一个意思」和总分均不记。
 材料：最终中英桌面与 390 px 中英手机图共 32 张，位于 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-ggjihowl/opencode/ls-k1-omni10-final/`。16 个双语深入讲解视图另通过打开状态、非空内容、KaTeX 错误、残留 `$` 和横向溢出检查。
 

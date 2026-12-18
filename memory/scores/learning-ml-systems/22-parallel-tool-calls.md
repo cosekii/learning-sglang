@@ -1,5 +1,13 @@
 # 第 22 章评分卡 · ML-185 章间接缝（待协调固定复审）
 
+## 2026-12-18 协调固定复审 `330e7f2ebe` · ML-166 Step 1
+
+**ML-166 关闭。Ch.22 Step 1 与 Step 1→2 接缝各 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不扩其他步、后续提交或全章。
+
+- `200−120=80 ms saved by overlap`／「并行少等」已正确表示总等待之差；Step 3 的 `120−80=40 ms` 仍表示完成时刻间隔。两条同刻度时间尺、`savedMs`、构造例和未测 server 的边界保留。
+- 固定 build **140 页**；transcript 双跑同 SHA-256 `e109612745f750ca34ad09c8598691c3480ee0b0aac4c2fbabcd97bc108fcf7c`，目标 readability／deep／zh／英中三宽 mobile 全过。协调审计 **32 entries、80 stage＋32 deep＋2 seam states、failures=[]**，最低可见字 **11.2984375 CSS px**，手机 controls 最大底边 **793.453125**。
+- 主线程已目检英中代表图。范围外 Step 2 手机纵向预算 warning 留证，不用于扩大本 verdict。真实儿童冷读和真实工具／server／模型／GPU／辅助技术验证未运行。证据 `state/coord-1218-1940-review/fixed-review.md`、`ml166-audit/report.json`。
+
 ## 2026-12-18 ML-166：Step 1 的并行省时标签（待协调固定复审）
 
 - **范围**：只改 Ch.22 Step 1 桌面与手机终相的 `200−120=80 ms` 标签，以及双语 deep 的同句说明；保留 `savedMs`、两条时间尺、构造例边界和 Step 3 的 `120−80=40 ms` 完成间隔。英文改为 `saved by overlap`，中文改为「并行少等」。ML-166 的作者范围已覆盖，finding 保持开放。
