@@ -21,6 +21,9 @@ Step 2 gives the first and later units one caller frame each. `PersonaPlexSessio
 
 Step 3 zooms into the delayed codebook merge. A decode input has 17 entries: one text token, eight previous reply codes and eight caller codes (`sglang_omni/models/personaplex/architecture.py:14-22`). Codebook 0 has delay 0 and the other seven codebooks lag one frame, so `output_frame` takes codebook 0 from the previous reply row and codebooks 1–7 from the current row (`architecture.py:36-39`; `timeline.py:323-333`). The stage uses the public test's exact values `[0,1,2,3,4,5,6,7]` and `[10,11,12,13,14,15,16,17]`, producing `[0,11,12,13,14,15,16,17]` (`tests/unit_test/personaplex/test_timeline.py:123-126`). These values demonstrate code selection, not natural speech.
 
+Step 4 decodes the three reply frames through the same session's Mimi slot. Each eight-code frame produces 1,920 samples, so A0 and A1 produce 3,840 samples and A2 produces 1,920 (`sglang_omni/models/personaplex/mimi_decode_graph.py:146-175`). PCM16 uses two bytes per sample, giving 7,680 and 3,840 bytes. `Code2WavHooks` advances the emitted-sample counter and computes media intervals on an internal TimedChunk: 0–160 ms and 160–240 ms (`session_hooks.py:232-267`). Desktop draws those intervals as 400:200 and phone as 168:84, preserving the 2:1 duration ratio. `PersonaPlexOutputConverter` creates text and audio deltas for nonempty values, but AudioDelta carries PCM bytes rather than those timestamps (`realtime.py:55-111`; `sglang_omni/serve/realtime/projection.py:220-223`).
+
+
 Code references in this chapter pin to `sglang-omni origin/main@2778b7e9af5f3cf213db8730963a0305381292f5`. Examples are constructed from source rules and public tests. The chapter does not open a session, run a model or measure latency.
 
 </details>
@@ -35,6 +38,9 @@ Code references in this chapter pin to `sglang-omni origin/main@2778b7e9af5f3cf2
 第 2 步让首个和后续单元各输入一帧 caller。`PersonaPlexSessionAdapter.build` 在首个有 `F` 帧的单元运行 `F+1` 次前向，后续单元按 caller 帧数各运行一次（`sglang_omni/models/personaplex/lm_session.py:115-180`）。第 `j` 次前向读取第 `j−1` 个 caller 帧，所以首个单元先在 C0 之前计算，再读取 C0；后续单元读取 C1。代入 `F=1`，首个单元产生 A0、A1 并返回 `[2,8]`，后续单元产生 A2 并返回 `[1,8]`。首个输出包含 prompt 的最后一帧和一个新完成的帧（`session_hooks.py:34-38`）。公开 adapter 测试使用 fake model，并检查 `[2,1,1]` 分组，证明一般状态规则，不证明语音质量或耗时（`tests/unit_test/personaplex/test_lm_session.py:157-225`）。
 
 第 3 步放大延迟码本的拼接。decode 输入有 17 项：一个文本 token、八个旧回答码和八个 caller 码（`sglang_omni/models/personaplex/architecture.py:14-22`）。码本 0 的延迟是 0，另外七个码本晚一帧，所以 `output_frame` 从旧回答行取码本 0，从当前行取码本 1–7（`architecture.py:36-39`；`timeline.py:323-333`）。舞台使用公开测试的准确数值 `[0,1,2,3,4,5,6,7]` 和 `[10,11,12,13,14,15,16,17]`，拼成 `[0,11,12,13,14,15,16,17]`（`tests/unit_test/personaplex/test_timeline.py:123-126`）。这些数值演示码的选择，不是自然语音。
+
+第 4 步通过同一个 session 的 Mimi slot 解码三帧回答。每个八码帧产生 1,920 个采样，所以 A0、A1 产生 3,840 个，A2 产生 1,920 个（`sglang_omni/models/personaplex/mimi_decode_graph.py:146-175`）。PCM16 每采样占 2 字节，所以两段分别是 7,680 和 3,840 字节。`Code2WavHooks` 推进已输出采样计数，并在内部 TimedChunk 上计算媒体区间：0–160 ms 和 160–240 ms（`session_hooks.py:232-267`）。桌面按 400:200 画出两段，手机按 168:84，保持 2:1 的时长比例。`PersonaPlexOutputConverter` 为非空值产生 text 和 audio delta，但 AudioDelta 携带 PCM 字节，不携带这些时间戳（`realtime.py:55-111`；`sglang_omni/serve/realtime/projection.py:220-223`）。
+
 
 本章代码出处固定到 `sglang-omni origin/main@2778b7e9af5f3cf213db8730963a0305381292f5`。示例按源码规则和公开测试构造。本章没有打开 session、运行模型或测量延迟。
 

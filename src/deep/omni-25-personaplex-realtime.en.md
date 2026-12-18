@@ -121,3 +121,46 @@ Codebook 0 has delay 0. The other seven codebooks lag one frame, so the complete
 Step 4 sends the three merged frames through the same Mimi session slot. It derives 160 ms and then 80 ms of PCM16, and finishes empty input without another forward.
 
 Sources: `sglang_omni/models/personaplex/architecture.py:14-24,36-39,112-115`; `sglang_omni/models/personaplex/timeline.py:16-18,323-333`; `tests/unit_test/personaplex/test_timeline.py:123-126`.
+
+## Step 4 · PCM16 on one time scale
+
+> **In one line:** The first two reply frames become 160 ms of PCM16 and the next becomes 80 ms, drawn as 2:1 media intervals.
+
+### On the stage
+
+- PCM16 stores each sound sample in two bytes. Code2wav keeps earlier decoder work in the same session, so A2 does not restart the decoder.
+- The first unit packages A0 and A1 as `[2, 8]`. Phase 1 decodes them into `2 × 1,920 = 3,840` samples. Phase 2 writes `3,840 × 2 = 7,680` bytes of PCM16 and schedules that audio from 0 to 160 ms.
+- The later unit packages A2 as `[1, 8]`. Phase 4 decodes 1,920 samples. Phase 5 writes 3,840 bytes and schedules it from 160 to 240 ms. Both units also carry reply text to the client.
+- Blue marks decode work and green marks PCM16 output. The two TimedChunk boxes form one continuous media timeline. Desktop uses 400 and 200 units, and phone uses 168 and 84, so the 160 ms interval is twice the 80 ms interval. The endpoints 0, 160 and 240 align with the segment boundaries.
+- The total is `3 frames = 5,760 samples = 11,520 bytes = 240 ms`. TimedChunk carries these media intervals internally; the later `AudioDelta` event carries PCM bytes, not the timestamps. The closing question asks whether empty input will run another forward and add a flush chunk.
+
+### Formula
+
+$$S_f=1{,}920f\qquad B_f=2S_f\qquad T_f=80f\ \mathrm{ms}$$
+
+| Symbol | What it is | Values on this slide | Source |
+|---|---|---|---|
+| $f$ | Reply frames in one output unit | 2, then 1 | Step 2's `[2,8]` and `[1,8]` |
+| $S_f$ | PCM samples in that unit | 3,840, then 1,920 | 1,920 samples per frame |
+| $B_f$ | PCM16 bytes in that unit | 7,680, then 3,840 | Two bytes per sample |
+| $T_f$ | Audio duration in that unit | 160 ms, then 80 ms | 80 ms per frame |
+
+### The numbers on the stage
+
+| Output | Samples | PCM16 bytes | TimedChunk interval |
+|---|---:|---:|---|
+| A0 + A1 | $2\times1{,}920=3{,}840$ | $3{,}840\times2=7{,}680$ B | 0–160 ms |
+| A2 | $1\times1{,}920=1{,}920$ | $1{,}920\times2=3{,}840$ B | 160–240 ms |
+| Total | $3{,}840+1{,}920=5{,}760$ | $7{,}680+3{,}840=11{,}520$ B | 240 ms |
+
+### Source background · not drawn
+
+`Code2WavHooks.append_batch` groups ready units by frame count, decodes with each session's assigned Mimi slot, and stores the advanced decoder state back into that slot. It computes `t_start_ms` and `duration_ms` on an internal TimedChunk and emits `text` with `pcm`. `PersonaPlexOutputConverter` creates text deltas for nonempty text and audio deltas for nonempty PCM; AudioDelta itself does not carry those media timestamps.
+
+The public Mimi test establishes shape and streaming equivalence, not speech quality. The public session test's `(0 ms,160 ms)` and `(160 ms,80 ms)` chunks establish the same timestamp pattern. No realtime response-time or playback benchmark is claimed.
+
+### Next
+
+Step 5 sends empty end-of-input through the same open response. It separates the empty EOS control chunk from PCM16 delivery and shows why no new audio or AudioDelta appears.
+
+Sources: `sglang_omni/models/personaplex/lm_session.py:166-181`; `sglang_omni/models/personaplex/session_hooks.py:34-38,67-69,195-267`; `sglang_omni/models/personaplex/mimi_decode_graph.py:131-175`; `sglang_omni/models/personaplex/realtime.py:55-111`; `sglang_omni/serve/realtime/projection.py:220-223`; `tests/unit_test/personaplex/test_mimi_streaming.py:60-83`; `tests/unit_test/personaplex/test_session_hooks.py:196-207`.

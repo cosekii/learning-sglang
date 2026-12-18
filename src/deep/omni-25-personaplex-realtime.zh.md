@@ -121,3 +121,46 @@ $$O_0=P_0\qquad O_i=C_i\quad(1\le i\le7)$$
 第 4 步把三个拼好的帧送入同一个 Mimi session slot，推导先 160 ms、后 80 ms 的 PCM16，并让空输入结束不再做前向。
 
 来源：`sglang_omni/models/personaplex/architecture.py:14-24,36-39,112-115`；`sglang_omni/models/personaplex/timeline.py:16-18,323-333`；`tests/unit_test/personaplex/test_timeline.py:123-126`。
+
+## 第 4 步 · PCM16 用同一把时间尺
+
+> **一句话：** 前两帧回答变成 160 ms PCM16，后一帧变成 80 ms，图上长度按 2:1 画出。
+
+### 图上是什么
+
+- PCM16 用 2 字节存一个声音采样。code2wav 在同一个 session 里保留之前的解码工作，所以 A2 不会重新开始解码。
+- 首个单元把 A0、A1 装成 `[2, 8]`。第 1 相解出 `2 × 1,920 = 3,840` 个采样，第 2 相写出 `3,840 × 2 = 7,680` 字节 PCM16，排在 0–160 ms。
+- 后续单元把 A2 装成 `[1, 8]`。第 4 相解出 1,920 个采样，第 5 相写出 3,840 字节，排在 160–240 ms。两个单元也把回答文字交给客户端。
+- 蓝色表示解码工作，绿色表示 PCM16 输出。两个 TimedChunk 框组成一条连续的媒体时间线。桌面用 400 和 200 单位，手机用 168 和 84，所以 160 ms 区间是 80 ms 的两倍。端点 0、160、240 与分段边界对齐。
+- 合计是 `3 帧 = 5,760 个采样 = 11,520 字节 = 240 ms`。TimedChunk 在内部携带这些媒体区间，后续的 `AudioDelta` 只携带 PCM 字节，不携带时间戳。末尾问空输入会不会再做前向并补发一段。
+
+### 公式
+
+$$S_f=1{,}920f\qquad B_f=2S_f\qquad T_f=80f\ \mathrm{ms}$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---|---|
+| $f$ | 一个输出单元的回答帧数 | 2，然后 1 | 第 2 步的 `[2,8]` 和 `[1,8]` |
+| $S_f$ | 这个单元的 PCM 采样数 | 3,840，然后 1,920 | 每帧 1,920 个采样 |
+| $B_f$ | 这个单元的 PCM16 字节数 | 7,680，然后 3,840 | 每采样 2 字节 |
+| $T_f$ | 这个单元的声音时长 | 160 ms，然后 80 ms | 每帧 80 ms |
+
+### 代入图上的数
+
+| 输出 | 采样 | PCM16 字节 | TimedChunk 区间 |
+|---|---:|---:|---|
+| A0 + A1 | $2\times1{,}920=3{,}840$ | $3{,}840\times2=7{,}680$ B | 0–160 ms |
+| A2 | $1\times1{,}920=1{,}920$ | $1{,}920\times2=3{,}840$ B | 160–240 ms |
+| 合计 | $3{,}840+1{,}920=5{,}760$ | $7{,}680+3{,}840=11{,}520$ B | 240 ms |
+
+### 源码背景 · 未画出
+
+`Code2WavHooks.append_batch` 按帧数分组处理已就绪单元，用每个 session 分配的 Mimi slot 解码，再把推进后的解码状态写回同一个 slot。它在内部 TimedChunk 上计算 `t_start_ms` 和 `duration_ms`，并同时发出 `text` 和 `pcm`。`PersonaPlexOutputConverter` 为非空文字产生 text delta，为非空 PCM 产生 audio delta；AudioDelta 本身不携带这些媒体时间戳。
+
+公开 Mimi 测试证明形状和流式等价，不证明语音质量。公开 session 测试的 `(0 ms,160 ms)` 和 `(160 ms,80 ms)` 片段给出相同时间戳模式。本章不声称实时响应耗时或播放 benchmark。
+
+### 接下来
+
+第 5 步让空输入结束经过同一个已打开的回答，分开空 EOS 控制片段与 PCM16 交付，说明为什么没有新声音或 AudioDelta。
+
+来源：`sglang_omni/models/personaplex/lm_session.py:166-181`；`sglang_omni/models/personaplex/session_hooks.py:34-38,67-69,195-267`；`sglang_omni/models/personaplex/mimi_decode_graph.py:131-175`；`sglang_omni/models/personaplex/realtime.py:55-111`；`sglang_omni/serve/realtime/projection.py:220-223`；`tests/unit_test/personaplex/test_mimi_streaming.py:60-83`；`tests/unit_test/personaplex/test_session_hooks.py:196-207`。
