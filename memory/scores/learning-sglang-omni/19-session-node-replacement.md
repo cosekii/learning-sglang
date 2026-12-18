@@ -13,13 +13,13 @@
 - 最终 build **139 页**；transcript 连跑同 SHA-256 `8ccbb0b61598f3bf71e8c712a2172da2b7fc9db4ce062c9605e8c4f81952462f`、4 steps、0 flags；Step 4 readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；本章英文及 Step 4 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。本章只在 scoped 检查时临时 `ready:true`，最终恢复 `ready:false`。
 - 代表图 `.bot/out/omni171-reviewer/en-430-direct-p5.png` 和 `en-430-previous-p5.png`。主模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 realtime session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4327** dev server，轮末关闭。
 
-## 2026-12-18 协调质量复核 · Omni-214～217
+## 2026-12-18 02:00 固定协调复审 `c6c7f05891` · Omni-171 scoped GO
 
-- **Omni-214（P1，候选 19）**：Step 1 的流关闭须由关闭事件中的目标 session ID 定位，而不是另给关闭器传 ID；公开来源 `session_manager.py:192-202,369-372`、`magenta_protocol.py:110-113`。
-- **Omni-215（P1，候选 20）**：Step 2 补请求先进入 session 队列、处理循环取事件、normalizer 产生命令、按 ID 替换节点、命令 join 后结果返回等待调用方的完整链；公开来源 `session_manager.py:108-148,342-372`。
-- **Omni-216（P1，候选 21）**：Step 3 的占位失败场景须明确标为构造，不把尚未接入路由的 `SessionPlaceholderFailedError` 说成当前 live path；公开来源 `session_manager.py:398-422`、`session_routes.py:24-170`。
-- **Omni-217（P1，候选 25）**：Step 4 须使用公开实现中的 `session.replaced`，不能写成 `node.replaced`；同时更新深层解释、transcript 和事件断言；公开来源 `session_manager.py:342-372`、`magenta_protocol.py:110-113`。
-- 这些是独立源码复核后的可执行 finding，不继承质量报告的作者分数、P0、截图、动画 census 或 EVAL 提议。证据 `state/coord-1217-1541-review/quality-intake.md`。
+**Ch.19 Step 4、Step 3→4→Ch.20 Step 1 接缝各 12/12、24/24、0 内容洞、0 最终显示洞，Omni-171 已审范围关闭。** 不扩其他步、后续 `02cb20691d` 或全章。
+
+- 固定 build **139 页**；目标英中 mobile、readability、deep-check、zh-check 与 transcript A/B 均通过。transcript SHA-256 `8ccbb0b61598f3bf71e8c712a2172da2b7fc9db4ce062c9605e8c4f81952462f`。
+- 审计 **13 stageEntries、68 stage states、2 reduced states、8 deepEntries，failures=[]**。Step 4 保留 `adopt(previous)` 只复制 `session_language`，Ch.20 Step 1 继续回答 realtime close 的三组结果。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing 和真实 realtime session／模型／GPU／辅助技术验证未运行。证据 `state/coord-1218-0200-review/fixed-review.md`。
 
 ## 2026-12-17 · Omni-170 作者返工：Step 1 与 Ch.18→19 手机首屏
 

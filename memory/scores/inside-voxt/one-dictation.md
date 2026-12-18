@@ -1,5 +1,10 @@
 # 第 1 章评分卡 · The journey of one sentence
 
+## 2026-12-18 协调质量复核 · Voxt-13 补充
+
+- `voxt-1217-1603 C11` 补充 Step 3 的实际 transcription／paste 输出与同一结果记录；只补入仍开放的 **Voxt-13**，不新增 finding、不重开已关闭子范围。
+- 不继承报告严重度、读者分数、动画 census、呈现结论或 EVAL 提议；真实儿童冷读和真实 Voxt／模型／GPU／session 验证未运行。证据 `state/coord-1218-0050-review/quality-intake.md`。
+
 日期：2026-11-24。评分办法：`EVAL.md` 易读性 R1–R6 与原 12 项，每项 0 / 1 / 2。
 材料：第 1 步截图位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch01-s01/`；第 2 步材料位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch01-s02/final/`；第 3 步最终截图位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch01-s03/final/`；第 4 步最终截图位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-voxt-ch01-s04/final/`。第 3、4 步检查日志分别位于对应材料目录的 `../final-checks/`。各步均有中英桌面图、360 px 中文手机图和中英深入讲解图，并附 transcript。冷读者没有编程前置知识。
 

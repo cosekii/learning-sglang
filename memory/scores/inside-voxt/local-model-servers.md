@@ -1,5 +1,10 @@
 # 第 31 章评分卡 · The local model servers（本机模型服务器）
 
+## 2026-12-18 协调质量复核 · Voxt-265
+
+- **Voxt-265（P1，开放）**：Step 2 同图上演 draft 启动失败及同次无 draft retry，而不是只在出处点名。
+- 只登记 `voxt-1217-1603 C09` 经协调复核后的机制缺口，不继承报告严重度、读者分数、动画 census、呈现结论或 EVAL 提议；真实儿童冷读和真实 Voxt／模型／GPU／session 验证未运行。证据 `state/coord-1218-0050-review/quality-intake.md`。
+
 日期：2026-12-07（第二轮机制修正后）。评分办法：`.bot/EVAL.md` 第 0 节 R1–R6 与第 2 节原 12 项，每项 0 / 1 / 2。
 
 > **状态：`ready: false`（草稿，等视觉复审）。** 本模型 `Read` PNG 返回「不支持图像输入」，#4／#5 与视觉 R6 仍 **unrun**；本轮不声称看图通过，也不改视觉分。下面 build／transcript／mobile 的数字是在临时 `ready: true` 树上跑的，最终树只把 roster 标志改回 `false`。桌面可见 SVG 文字最低 **10.517 CSS px** 来自复审实测，不是本模型目检。

@@ -1,5 +1,10 @@
 # Chapter 16 Scorecard · Logs, Tests, and Evaluation
 
+## 2026-12-18 协调质量复核 · Voxt-268
+
+- **Voxt-268（P1，开放）**：transcript 生成器只取第一个 `<details>`，漏掉 leaves-out 与六主题覆盖矩阵；修正生成器和审计一致性，不用 coverage 数字通过冒充内容存在。
+- 只登记 `voxt-1217-1326 C14` 经协调复核后的机制缺口，不继承报告严重度、读者分数、动画 census、呈现结论或 EVAL 提议；真实儿童冷读和真实 Voxt／模型／GPU／session 验证未运行。证据 `state/coord-1218-0050-review/quality-intake.md`。
+
 日期：2026-12-15（协调固定 `1ad393dc28d8` 的 Steps 3／6 scoped 复审）。评分办法：`.bot/EVAL.md` 第 0 节 R1–R6 与第 2 节原 12 项，每项 0 / 1 / 2。
 
 ## 2026-12-15 协调固定复审 `1ad393dc28d8` · Steps 3／6

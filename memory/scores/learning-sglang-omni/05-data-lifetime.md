@@ -1,12 +1,11 @@
 # 第 5 章评分卡 · Data references and reclamation
 
-## 2026-12-18 协调固定复审 `2b94742906` · Omni-166 与 Omni-198～207
+## 2026-12-18 协调固定复审 `2b94742906` · Omni-166
 
 **Steps 1／2 与 Step 1→2→3 接缝 scoped GO：各 12/12、24/24、0 内容洞、0 最终显示洞；Omni-166 已审范围关闭。** 不扩其他步、后续提交或全章。
 
 - 固定 build **139 页**，目标 readability／deep／zh／英中手机门通过，transcript 双跑同 SHA-256 `0af0310952c8c0980d0e55ea613597d68d1b12c501c3471dc0e2968eda78a055`。正确 Ch.5 审计 **28 entries、112 states、84 transitions、minFont=10.76、failures=[]**，另有 **8 个双语抽屉状态**。误生成的 Omni 01 证据全部弃用。
-- **Omni-198～207（均 P1，候选 1、2、3、5、7、9、10、11、13、23）**：Step 1 初相拆出 B 到来的独立时刻；Step 2 补 token A、对象 ID 引用及按 ID 取回而不复制本体的接缝；Step 3 补对象登记／分配 A 和 `send_payload` 返回后的 DataReady 机制；Step 4 动画从第一张 DataRef 进展到取出 A；Step 5 补末尾多次 stop 自动清理、终局对象身份与等待记录删除／Semaphore 名额归还。
-- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／session／部署／辅助技术验证未运行。证据 `state/coord-1217-2230-review/fixed-review.md`、`state/coord-1217-1541-review/quality-intake.md`。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／session／部署／辅助技术验证未运行。证据 `state/coord-1217-1541-review/fixed-review.md`。
 
 日期：2026-11-25。评分办法：`EVAL.md` 易读性 R1–R6 与原 12 项，每项 0 / 1 / 2。
 材料：最终中英桌面截图、360／390／430 px 中文手机截图、390 px 英文手机截图、双语深入讲解截图及逐步 transcript；冷读者先读 Omni 前四章。截图：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-omni-ch05-20261125-1130/final/`。

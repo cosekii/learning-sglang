@@ -1,14 +1,13 @@
 # 第 18 章评分卡 · Change a live session
 
-## 2026-12-18 协调质量复核 · Omni-208～213
+## 2026-12-18 协调固定复审 `f755fea11c` · Omni-170
 
-- **Omni-208（P1，候选 1）**：Step 1 消费者 A／B 图须从相同 launch profile 出发；同一改变服务器默认设置的请求分别交给新建 B 和现有 A，才能显示更新前已存在的 A 不自动取得新值。
-- **Omni-209（P1，候选 2）**：Step 2 补连接 admission 后的配置更新分支，以及更新写进 session 状态后由下一 prompt／generation 读取的接缝，不能让更新卡看似直接修改正在生成的答案。
-- **Omni-210（P1，候选 7）**：Step 3 补 `session.update` 的 type／data 包络及 `SessionUpdate` 的 ID、时间戳和 `SessionConfig`，与随后更新状态连接；公开来源 `open_session_protocol.py:32-38,113-120`。
-- **Omni-211（P1，候选 8）**：Step 3 补更新 admission、写 session 配置、发 `session.updated` 的动画，并让 consumer 变化位于确认之后。
-- **Omni-212（P1，候选 16）**：Step 4 补 `launch_profile`、不可变字段拒绝和不可变 profile 与可变 session override 三层；公开来源 `session_manager.py:40,69-83,192-202,275-296`。
-- **Omni-213（P1，候选 18）**：Step 4 补 launch override 与 restart 的 `SessionOverrides` 分支，以及 `restart_session` 在更新 launch profile 后销毁并重建对象且换 ID 的机制；公开来源 `open_session_protocol.py:96-101`、`session_manager.py:200-241`。
-- 这些是独立源码复核后的可执行 finding，不继承质量报告的作者分数、P0、截图、动画 census 或 EVAL 提议。证据 `state/coord-1217-1541-review/quality-intake.md`。
+**Ch.18 Step 4、Ch.19 Step 1 与 Ch.18→19 接缝 scoped GO：各 12/12、24/24、0 内容洞、0 最终显示洞。Omni-170 已审范围关闭；不扩 Ch.18 其他步、Ch.19 其他步、后续提交或全章。**
+
+- profile 默认停顿仍为 200 ms；本 session 可设 400 ms 而不重启；修改服务器 profile 上限才重启。Ch.18 的 open-patch／session 链与 Ch.19 的 pending replacement、最终 `nodeRecap=true` 保留，接缝承接同一 session／override 对象。
+- 固定 build **139 页**；目标检查 **16/16 rc=0**：Ch.18／19 transcript 各双跑、readability、deep、zh-check、英中指定步 mobile。transcript SHA-256：Ch.18 `9ef98cabcff12d3f22496164d0869deef3bcb11fdc09b12f6db3474d98e2604f`，Ch.19 `8ccbb0b61598f3bf71e8c712a2172da2b7fc9db4ce062c9605e8c4f81952462f`。
+- 固定 preview 的 Ch.19 Step 1：**10 entries、42 stage states、8 deep states、2 reduced states，failures=[]**；接缝审计 **8 entries、failures=[]**。
+- 独立 source-review 子代理因 API key 未授权未运行；真实儿童冷读和真实 Voxt／SGLang-Omni／模型／GPU／session／部署／辅助技术验证未运行。证据 `state/coord-1218-0050-review/fixed-review.md`。
 
 ## 2026-12-17 · Omni-170 作者返工：Step 4 与 Ch.18→19 手机首屏
 

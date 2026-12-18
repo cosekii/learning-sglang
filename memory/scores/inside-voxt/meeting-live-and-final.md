@@ -1,5 +1,10 @@
 # 第 13 章评分卡 · Live first, final later
 
+## 2026-12-18 协调质量复核 · Voxt-266
+
+- **Voxt-266（P1，开放）**：Step 1 让同一份 WAV／会议记录经历读取和产出，不能用两张预写结果卡替代机制。
+- 只登记 `voxt-1217-1603 C10` 经协调复核后的机制缺口，不继承报告严重度、读者分数、动画 census、呈现结论或 EVAL 提议；真实儿童冷读和真实 Voxt／模型／GPU／session 验证未运行。证据 `state/coord-1218-0050-review/quality-intake.md`。
+
 ## 2026-12-15 协调固定复审 `364ec45f`（含 `721310df`）· Voxt-139／208 Step 2 与相邻接缝
 
 **Step 2 与 Step 1→2→3 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。Voxt-139 的 Steps 2–4 范围至此闭合，Voxt-139 与 Voxt-208 均关闭；不扩 Steps 5–7 或全章。**
