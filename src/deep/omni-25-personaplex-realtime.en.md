@@ -40,3 +40,44 @@ The offline model has a different five-stage graph and generation budget. The pu
 Step 2 sends one caller frame in the first unit and one in a later unit. It counts the forwards and reply frames returned by each.
 
 Sources: `docs/cookbook/personaplex.md:34-39,69-75,95-106`; `sglang_omni/models/personaplex/architecture.py:14-22`; `sglang_omni/models/personaplex/config.py:123-155`; `sglang_omni/models/personaplex/session_hooks.py:195-267`; `sglang_omni/models/personaplex/realtime.py:55-111`.
+
+## Step 2 · The first unit adds one forward
+
+> **In one line:** A first unit with one caller frame runs two forwards and returns two reply frames; a later one-frame unit runs one forward and returns one frame.
+
+### On the stage
+
+- A forward is one LM pass. A0, A1 and A2 name reply frames, not caller frames. C0 remains the first unit's caller input and C1 is the later unit's caller input.
+- Forward `j` reads caller frame `j−1`. The first panel applies `F + 1` with `F = 1`: phase 1 runs before C0 and creates A0, then phase 2 reads C0 and creates A1. Phase 3 packages both as `[2, 8]`: two reply frames with eight codes each.
+- The later panel applies `F = 1`. C1 arrives in phase 4 without changing either counter. Phase 5 reads C1 in one forward and creates A2. Phase 6 packages it as `[1, 8]`.
+- The counter separates completed forwards from packaged reply frames. After C1 arrives it reads two forwards and two frames; after A2 it reads three forwards and two frames; after the later output it reads three and three.
+- The first panel's bottom line says `before C0, then C0`; the later panel says `one forward for C1`. Blue swatches label LM forwards and green swatches label packaged reply frames in both layouts. The final arithmetic is `first 1 + 1 = 2`, `later 1 = 1`, and `total = 3` forwards and reply frames. The closing question asks which two rows supply A0's codes.
+
+### Formula
+
+$$N_0=F_0+1=1+1=2\qquad N_1=F_1=1\qquad N=N_0+N_1=3$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $F_0$ | Caller frames in the first unit | 1 | Constructed C0 |
+| $F_1$ | Caller frames in the later unit | 1 | Constructed C1 |
+| $N_0$ | First-unit forwards and returned reply frames | 2 | `PersonaPlexSessionAdapter.build` and `Code2WavHooks` |
+| $N_1$ | Later-unit forwards and returned reply frames | 1 | `PersonaPlexSessionAdapter.build` and `Code2WavHooks` |
+
+### The numbers on the stage
+
+| Unit | Inputs | Forwards | Output codes | Meaning |
+|---|---|---:|---|---|
+| First | C0, one caller frame | 2, producing A0 and A1 | `[2, 8]` | The first unit includes one extra forward |
+| Later | C1, one caller frame | 1, producing A2 | `[1, 8]` | The retained timeline advances once |
+| Total | C0 + C1 | $2+1=3$ | 3 reply frames | No end-of-input has arrived |
+
+### Source background · not drawn
+
+The public adapter test also splits four caller frames as `[2,1,1]`. It shows the general rule: the first unit with `F` caller frames runs `F+1` forwards, while each later unit runs one per caller frame. This chapter uses one-frame units to match the realtime media cadence. The first output includes the prompt's last frame and one newly completed frame. The fake model and synthetic codes in the tests establish state movement and shapes, not natural speech, response time, or output quality.
+
+### Next
+
+Step 3 zooms into A0. It uses the public merge example to show why one code comes from the previous reply row and seven come from the current row.
+
+Sources: `sglang_omni/models/personaplex/lm_session.py:115-180`; `sglang_omni/models/personaplex/session_hooks.py:34-38,84-105,195-267`; `sglang_omni/models/personaplex/timeline.py:16-18,323-333`; `tests/unit_test/personaplex/test_lm_session.py:157-225`; `tests/unit_test/personaplex/test_session_hooks.py:53-68,196-224`.

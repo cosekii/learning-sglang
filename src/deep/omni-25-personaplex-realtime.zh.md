@@ -40,3 +40,44 @@ $$T=\frac{N}{24{,}000}=0.080\ \mathrm{s}\qquad12.5T=1\ \mathrm{s}$$
 第 2 步让首个单元和后续单元各输入一帧，分别数 LM 前向次数和返回的 回答帧数。
 
 来源：`docs/cookbook/personaplex.md:34-39,69-75,95-106`；`sglang_omni/models/personaplex/architecture.py:14-22`；`sglang_omni/models/personaplex/config.py:123-155`；`sglang_omni/models/personaplex/session_hooks.py:195-267`；`sglang_omni/models/personaplex/realtime.py:55-111`。
+
+## 第 2 步 · 首个单元多一次前向
+
+> **一句话：** 首个单帧单元做两次前向并返回两帧回答；后续单帧单元做一次前向并返回一帧。
+
+### 图上是什么
+
+- 前向是 LM 计算一遍。A0、A1、A2 是回答帧，不是 caller 帧。C0 仍是首个单元的 caller 输入，C1 是后续单元的 caller 输入。
+- 第 `j` 次前向读取第 `j−1` 个 caller 帧。首个面板代入 `F + 1`，其中 `F = 1`：第 1 相在 C0 之前计算并产生 A0，第 2 相读取 C0 并产生 A1。第 3 相把它们装成 `[2, 8]`：两帧回答，每帧八个码。
+- 后续面板代入 `F = 1`。C1 在第 4 相到来，两个计数器都不变。第 5 相读取 C1，做一次前向并产生 A2，第 6 相把它装成 `[1, 8]`。
+- 计数器分开已完成前向和已装好的回答帧。C1 到来时是两次前向、两帧回答；A2 产生后是三次前向、两帧回答；后续输出装好是三次前向、三帧回答。
+- 首个面板底部写「先 C0 之前，再 C0」，后续面板写「为 C1 做一次前向」。两种布局都有色块：蓝色表示 LM 前向，绿色表示装好的回答帧。末尾算式是首个 `1 + 1 = 2`、后续 `1 = 1`、合计三次前向和三帧回答。尾问是 A0 的码来自哪两行。
+
+### 公式
+
+$$N_0=F_0+1=1+1=2\qquad N_1=F_1=1\qquad N=N_0+N_1=3$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $F_0$ | 首个单元的 caller 帧数 | 1 | 构造的 C0 |
+| $F_1$ | 后续单元的 caller 帧数 | 1 | 构造的 C1 |
+| $N_0$ | 首个单元的前向数和返回回答帧数 | 2 | `PersonaPlexSessionAdapter.build` 和 `Code2WavHooks` |
+| $N_1$ | 后续单元的前向数和返回回答帧数 | 1 | `PersonaPlexSessionAdapter.build` 和 `Code2WavHooks` |
+
+### 代入图上的数
+
+| 单元 | 输入 | 前向 | 输出码 | 含义 |
+|---|---|---:|---|---|
+| 首个 | C0，一帧 caller | 2，产生 A0、A1 | `[2, 8]` | 首个单元多一次前向 |
+| 后续 | C1，一帧 caller | 1，产生 A2 | `[1, 8]` | 保留的时间线前进一次 |
+| 合计 | C0 + C1 | $2+1=3$ | 3 帧回答 | 尚未收到输入结束 |
+
+### 源码背景 · 未画出
+
+公开 adapter 测试还把四帧 caller 分成 `[2,1,1]`。它证明一般规则：首个有 `F` 帧的单元运行 `F+1` 次前向，后续每个单元按 caller 帧数各运行一次。本章用单帧单元配合实时媒体节奏。首个输出包含 prompt 的最后一帧和一个新完成的帧。测试里的 fake model 和构造码只证明状态变化与形状，不证明自然语音、响应时间或输出质量。
+
+### 接下来
+
+第 3 步放大 A0，用公开拼接例说明为什么一个码来自旧回答行，另外七个来自当前行。
+
+来源：`sglang_omni/models/personaplex/lm_session.py:115-180`；`sglang_omni/models/personaplex/session_hooks.py:34-38,84-105,195-267`；`sglang_omni/models/personaplex/timeline.py:16-18,323-333`；`tests/unit_test/personaplex/test_lm_session.py:157-225`；`tests/unit_test/personaplex/test_session_hooks.py:53-68,196-224`。

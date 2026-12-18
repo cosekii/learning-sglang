@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { PP_SAMPLE_RATE, PP_FRAME_S, PP_FRAME_MS, PP_SAMPLES_PER_FRAME } from '../../omni/numbers';
+  import { PP_SAMPLE_RATE, PP_FRAME_S, PP_FRAME_MS, PP_SAMPLES_PER_FRAME, PP_FIRST_UNIT_FORWARDS, PP_LATER_UNIT_FORWARDS, PP_TOTAL_FORWARDS, PP_FIRST_OUTPUT_FRAMES, PP_SECOND_OUTPUT_FRAMES } from '../../omni/numbers';
 
-  type Scene = 'route';
+  type Scene = 'route' | 'forwards';
   type Step = { scene: Scene; caption: string; captionZh: string; title: string; titleZh: string; phoneTitle: string; phoneTitleZh: string };
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -20,6 +20,14 @@
     titleZh: '每 80 ms 来一个声音帧',
     phoneTitle: 'ONE FRAME · 80 ms',
     phoneTitleZh: '一帧 · 80 ms',
+  }, {
+    scene: 'forwards',
+    caption: 'The first one-frame unit runs two LM forwards, and the next runs one. They return two reply frames, then one.',
+    captionZh: '本例首个单帧单元做两次 LM 前向，后续做一次。分别返回两帧和一帧。',
+    title: 'FIRST UNIT: F + 1 FORWARDS',
+    titleZh: '首个单元：F + 1 次前向',
+    phoneTitle: 'FIRST: F + 1',
+    phoneTitleZh: '首个：F + 1',
   }];
 
   let step = $state(0);
@@ -38,7 +46,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [7], PHASE_MS = 1500, REST_MS = 2400;
+  const PHASE_COUNTS = [7, 8], PHASE_MS = 1500, REST_MS = 2400;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -74,12 +82,15 @@
   const travellerStage = $derived(Math.min(Math.max(phase - 1, 0), 3));
   const desktopPoint = $derived(phase === 0 ? { x: 30, y: 190 } : { x: 105 + travellerStage * 170, y: 190 });
   const phonePoint = $derived(phase === 0 ? { x: 20, y: 158 } : { x: 85 + (travellerStage % 2) * 150, y: 158 + Math.floor(travellerStage / 2) * 62 });
+  const forwardsDone = $derived([0, 1, 2, 2, 2, 3, 3, 3][phase]);
+  const replyFramesDone = $derived([0, 0, 0, 2, 2, 2, 2, 3, 3][phase]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-frame-ms={PP_FRAME_MS} data-frame-samples={PP_SAMPLES_PER_FRAME}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
+      {#if cur.scene === 'route'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       <text x={phone ? 18 : 30} y={phone ? 42 : 55} class="small">{t('C0 = caller frame 0 · 12.5 frames = 1 second', 'C0 = 听者第 0 帧 · 12.5 帧 = 1 秒')}</text>
       <text x={phone ? 18 : 30} y={phone ? 60 : 77} class="small">{t('Mimi codes = numbers describing sound', 'Mimi 码 = 描述声音的数字')}</text>
@@ -130,6 +141,76 @@
         <text x="219" y="326" text-anchor="middle" class="small">80–160 · {t(phase >= 5 ? 'reply needed' : 'next', phase >= 5 ? '须就绪' : '下一窗')}</text>
         <text data-next-question="first-unit-forwards" x="150" y="356" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('1 caller frame → how many forwards?', '1 个声音帧 → 几次前向？')}</text>
         <text x="150" y="390" text-anchor="middle" class="footnote">{t('constructed player · no latency measured', '构造播放要求 · 未测延迟')}</text>
+      {/if}
+      {:else if cur.scene === 'forwards'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 40 : 50} class="small">{t('forward = one LM pass · A0/A1/A2 = reply frames', '前向 = LM 计算一遍 · A0/A1/A2 = 回答帧')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 58 : 72} class="small">{t('forward reads: before C0 → C0 · later: C1', '前向读取：先 C0 之前 → C0 · 后续：C1')}</text>
+      {#if !phone}
+        <g data-unit="first">
+          <rect x="30" y="82" width="320" height="286" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="48" y="108" class="small strong">FIRST UNIT · F + 1</text>
+          <text x="48" y="136" class="code">input C0 · 1 caller frame</text>
+          <rect data-forward="A0" x="48" y="154" width="130" height="48" rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} opacity={phase >= 1 ? 1 : 0.25} />
+          <text x="113" y="184" text-anchor="middle" class="code" opacity={phase >= 1 ? 1 : 0.25}>before C0 → A0</text>
+          <rect data-forward="A1" x="200" y="154" width="130" height="48" rx="7" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} opacity={phase >= 2 ? 1 : 0.25} />
+          <text x="265" y="184" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0.25}>reads C0 → A1</text>
+          <rect data-unit-output="first" x="48" y="230" width="282" height="58" rx="8" fill={phase >= 3 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 3 ? 3 : 1} opacity={phase >= 3 ? 1 : 0.25} />
+          <text x="189" y="255" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.25}>output: A0 + A1</text>
+          <text x="189" y="278" text-anchor="middle" class="tag" opacity={phase >= 3 ? 1 : 0.25}>{PP_FIRST_OUTPUT_FRAMES} frames · codes [{PP_FIRST_OUTPUT_FRAMES}, 8]</text>
+          <text x="48" y="330" class="tag">{t('first = before C0, then C0', '首个 = 先 C0 之前，再 C0')}</text>
+          <rect x="48" y="344" width="10" height="10" rx="2" fill="var(--accent)" />
+          <text x="66" y="354" class="tag">{t('blue = LM forwards', '蓝 = LM 前向')}</text>
+        </g>
+        <g data-unit="later">
+          <rect x="370" y="82" width="320" height="286" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="388" y="108" class="small strong">LATER UNIT · F</text>
+          <text x="388" y="136" class="code" opacity={phase >= 4 ? 1 : 0.25}>{phase >= 4 ? 'input C1 · 1 caller frame' : 'input: waiting'}</text>
+          <rect data-forward="A2" x="460" y="154" width="130" height="48" rx="7" fill={phase >= 5 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 3 : 1} opacity={phase >= 5 ? 1 : 0.25} />
+          <text x="525" y="184" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.25}>reads C1 → A2</text>
+          <rect data-unit-output="later" x="388" y="230" width="282" height="58" rx="8" fill={phase >= 6 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 6 ? 3 : 1} opacity={phase >= 6 ? 1 : 0.25} />
+          <text x="529" y="255" text-anchor="middle" class="code" opacity={phase >= 6 ? 1 : 0.25}>output: A2</text>
+          <text x="529" y="278" text-anchor="middle" class="tag" opacity={phase >= 6 ? 1 : 0.25}>{PP_SECOND_OUTPUT_FRAMES} frame · codes [{PP_SECOND_OUTPUT_FRAMES}, 8]</text>
+          <text x="388" y="330" class="tag">{t('later = one forward for C1', '后续 = 为 C1 做一次前向')}</text>
+          <rect x="388" y="344" width="10" height="10" rx="2" fill="var(--gen)" />
+          <text x="406" y="354" class="tag">{t('green = packaged reply frames', '绿 = 装好的回答帧')}</text>
+        </g>
+        <text x="360" y="400" text-anchor="middle" class="code">forwards done = {forwardsDone} · reply frames = {replyFramesDone}</text>
+        <text x="360" y="428" text-anchor="middle" class="small strong">first: F + 1 = 1 + 1 = {PP_FIRST_UNIT_FORWARDS} · later: F = {PP_LATER_UNIT_FORWARDS} · total = {PP_TOTAL_FORWARDS}</text>
+        <text data-next-question="codebook-merge" x="360" y="458" text-anchor="middle" class="result" opacity={phase >= 7 ? 1 : 0}>{t('Which two rows supply A0’s eight codes?', 'A0 的八个码来自哪两行？')}</text>
+        <text x="360" y="490" text-anchor="middle" class="footnote">{t('Public session rule · constructed C0/C1 · no latency measured', '公开 session 规则 · 构造 C0/C1 · 未测延迟')}</text>
+      {:else}
+        <g data-unit="first">
+          <rect x="18" y="64" width="126" height="238" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="85" class="small strong">FIRST · F + 1</text>
+          <text x="28" y="108" class="code">C0 · 1 frame</text>
+          <rect data-forward="A0" x="28" y="122" width="106" height="32" rx="5" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 1 ? 1 : 0.25} />
+          <text x="81" y="143" text-anchor="middle" class="code" opacity={phase >= 1 ? 1 : 0.25}>→ A0</text>
+          <rect data-forward="A1" x="28" y="164" width="106" height="32" rx="5" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 2 ? 1 : 0.25} />
+          <text x="81" y="185" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0.25}>→ A1</text>
+          <rect data-unit-output="first" x="28" y="216" width="106" height="50" rx="6" fill={phase >= 3 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--gen)' : 'var(--line)'} opacity={phase >= 3 ? 1 : 0.25} />
+          <text x="81" y="237" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.25}>A0 + A1</text>
+          <text x="81" y="256" text-anchor="middle" class="tag" opacity={phase >= 3 ? 1 : 0.25}>[{PP_FIRST_OUTPUT_FRAMES}, 8] · {PP_FIRST_OUTPUT_FRAMES} frames</text>
+          <rect x="28" y="278" width="9" height="9" rx="2" fill="var(--accent)" />
+          <text x="43" y="287" class="tag">{t('blue = forwards', '蓝 = 前向')}</text>
+        </g>
+        <g data-unit="later">
+          <rect x="156" y="64" width="126" height="238" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="166" y="85" class="small strong">LATER · F</text>
+          <text x="166" y="108" class="code" opacity={phase >= 4 ? 1 : 0.25}>{phase >= 4 ? 'C1 · 1 frame' : 'waiting'}</text>
+          <rect data-forward="A2" x="166" y="164" width="106" height="32" rx="5" fill={phase >= 5 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 5 ? 1 : 0.25} />
+          <text x="219" y="185" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.25}>→ A2</text>
+          <rect data-unit-output="later" x="166" y="216" width="106" height="50" rx="6" fill={phase >= 6 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--gen)' : 'var(--line)'} opacity={phase >= 6 ? 1 : 0.25} />
+          <text x="219" y="237" text-anchor="middle" class="code" opacity={phase >= 6 ? 1 : 0.25}>A2</text>
+          <text x="219" y="256" text-anchor="middle" class="tag" opacity={phase >= 6 ? 1 : 0.25}>[{PP_SECOND_OUTPUT_FRAMES}, 8] · {PP_SECOND_OUTPUT_FRAMES} frame</text>
+          <rect x="166" y="278" width="9" height="9" rx="2" fill="var(--gen)" />
+          <text x="181" y="287" class="tag">{t('green = outputs', '绿 = 输出')}</text>
+        </g>
+        <text x="150" y="320" text-anchor="middle" class="code">forwards {forwardsDone} · frames {replyFramesDone}</text>
+        <text x="150" y="342" text-anchor="middle" class="small strong">first 1+1={PP_FIRST_UNIT_FORWARDS} · later 1={PP_LATER_UNIT_FORWARDS} · total {PP_TOTAL_FORWARDS}</text>
+        <text data-next-question="codebook-merge" x="150" y="366" text-anchor="middle" class="result" opacity={phase >= 7 ? 1 : 0}>{t('A0: which two rows?', 'A0 来自哪两行？')}</text>
+        <text x="150" y="390" text-anchor="middle" class="footnote">{t('public rule · constructed · no timing', '公开规则 · 构造例 · 未测时间')}</text>
+      {/if}
       {/if}
     </svg>
   </div>
