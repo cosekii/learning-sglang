@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { PP_SAMPLE_RATE, PP_FRAME_S, PP_FRAME_MS, PP_SAMPLES_PER_FRAME, PP_FIRST_UNIT_FORWARDS, PP_LATER_UNIT_FORWARDS, PP_TOTAL_FORWARDS, PP_FIRST_OUTPUT_FRAMES, PP_SECOND_OUTPUT_FRAMES, PP_TOTAL_OUTPUT_FRAMES, PP_INPUT_ENTRIES, PP_CODEBOOKS, PP_MERGE_PREVIOUS, PP_MERGE_CURRENT, PP_MERGE_OUTPUT, PP_FIRST_OUTPUT_SAMPLES, PP_SECOND_OUTPUT_SAMPLES, PP_TOTAL_OUTPUT_SAMPLES, PP_FIRST_OUTPUT_BYTES, PP_SECOND_OUTPUT_BYTES, PP_TOTAL_OUTPUT_BYTES, PP_FIRST_OUTPUT_MS, PP_SECOND_OUTPUT_START_MS, PP_TOTAL_OUTPUT_MS, PP_END_NEW_FORWARDS, PP_END_NEW_FRAMES } from '../../omni/numbers';
+  import { PP_SAMPLE_RATE, PP_FRAMES_PER_SECOND, PP_FRAME_S, PP_FRAME_MS, PP_SAMPLES_PER_FRAME, PP_FIRST_UNIT_FORWARDS, PP_LATER_UNIT_FORWARDS, PP_TOTAL_FORWARDS, PP_FIRST_OUTPUT_FRAMES, PP_SECOND_OUTPUT_FRAMES, PP_TOTAL_OUTPUT_FRAMES, PP_INPUT_ENTRIES, PP_CODEBOOKS, PP_MERGE_PREVIOUS, PP_MERGE_CURRENT, PP_MERGE_OUTPUT, PP_FIRST_OUTPUT_SAMPLES, PP_SECOND_OUTPUT_SAMPLES, PP_TOTAL_OUTPUT_SAMPLES, PP_FIRST_OUTPUT_BYTES, PP_SECOND_OUTPUT_BYTES, PP_TOTAL_OUTPUT_BYTES, PP_FIRST_OUTPUT_MS, PP_SECOND_OUTPUT_START_MS, PP_TOTAL_OUTPUT_MS, PP_END_NEW_FORWARDS, PP_END_NEW_FRAMES } from '../../omni/numbers';
 
   type Scene = 'route' | 'forwards' | 'merge' | 'output' | 'end';
   type Step = { scene: Scene; caption: string; captionZh: string; title: string; titleZh: string; phoneTitle: string; phoneTitleZh: string };
@@ -97,15 +97,15 @@
   const H = $derived(phone ? 400 : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const route = [
-    { name: 'preprocessing', nameZh: '预处理', detail: 'C0 sound in', detailZh: '输入 C0 声音' },
-    { name: 'Mimi encode', nameZh: 'Mimi 编码', detail: 'C0 → 8 codes', detailZh: 'C0 → 8 个码' },
-    { name: 'LM', nameZh: 'LM', detail: 'text + reply codes', detailZh: '文字 + 回答码' },
-    { name: 'code2wav', nameZh: 'code2wav', detail: 'text + sound out', detailZh: '文字 + 声音输出' },
+    { name: 'preprocessing', nameZh: '预处理', detail: 'C0 → Mimi', detailZh: 'C0 → Mimi' },
+    { name: 'Mimi encode', nameZh: 'Mimi 编码', detail: 'C0 sound → 8 codes', detailZh: 'C0 声音 → 8 个码' },
+    { name: 'LM', nameZh: 'LM', detail: 'reply text + codes', detailZh: '文字 + 回答码' },
+    { name: 'code2wav', nameZh: 'code2wav', detail: 'reply codes → sound', detailZh: '回答码 → 声音' },
   ];
   const activeStage = $derived(phase === 0 ? -1 : travellerStage);
   const travellerStage = $derived(Math.min(Math.max(phase - 1, 0), 3));
   const desktopPoint = $derived(phase === 0 ? { x: 30, y: 190 } : { x: 105 + travellerStage * 170, y: 190 });
-  const phonePoint = $derived(phase === 0 ? { x: 20, y: 158 } : { x: 85 + (travellerStage % 2) * 150, y: 158 + Math.floor(travellerStage / 2) * 62 });
+  const phonePoint = $derived(phase === 0 ? { x: 20, y: 176 } : { x: 85 + (travellerStage % 2) * 150, y: 176 + Math.floor(travellerStage / 2) * 62 });
   const forwardsDone = $derived([0, 1, 2, 2, 2, 3, 3, 3][phase]);
   const replyFramesDone = $derived([0, 0, 0, 2, 2, 2, 2, 3, 3][phase]);
 </script>
@@ -116,15 +116,15 @@
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'route'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-      <text x={phone ? 18 : 30} y={phone ? 42 : 55} class="small">{t('C0 = caller frame 0 · 12.5 frames = 1 second', 'C0 = 听者第 0 帧 · 12.5 帧 = 1 秒')}</text>
-      <text x={phone ? 18 : 30} y={phone ? 60 : 77} class="small">{t('Mimi codes = numbers describing sound', 'Mimi 码 = 描述声音的数字')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 42 : 55} class="small">{t(`C0 = caller frame 0 · ${PP_FRAMES_PER_SECOND} frames = 1 second`, `C0 = 听者第 0 帧 · ${PP_FRAMES_PER_SECOND} 帧 = 1 秒`)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 60 : 77} class="small">{t(phone ? 'Mimi codes = sound numbers · LM = reply model' : 'Mimi codes = numbers for sound · LM = model writing the reply', phone ? 'Mimi 码 = 声音数字 · LM = 回答模型' : 'Mimi 码 = 描述声音的数字 · LM = 写回答的模型')}</text>
 
       <rect x={phone ? 18 : 30} y={phone ? 72 : 94} width={phone ? 264 : 660} height={phone ? 66 : 68} rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 30 : 48} y={phone ? 94 : 119} class="code">{fmt(PP_SAMPLE_RATE)} samples/s ÷ 12.5 = {fmt(PP_SAMPLES_PER_FRAME)} samples</text>
+      <text x={phone ? 30 : 48} y={phone ? 94 : 119} class="code">{fmt(PP_SAMPLE_RATE)} samples/s ÷ {PP_FRAMES_PER_SECOND} = {fmt(PP_SAMPLES_PER_FRAME)} samples</text>
       <text x={phone ? 30 : 48} y={phone ? 120 : 145} class="code">1 frame = {PP_FRAME_S} s = {PP_FRAME_MS} ms</text>
 
       {#if !phone}
-        <text x="30" y="184" class="tag">{t('unit 0 = the work started by C0', '单元 0 = 由 C0 启动的工作')}</text>
+        <text x="30" y="178" class="tag">{t('unit 0 = the work started by C0', '单元 0 = 由 C0 启动的工作')}</text>
         {#each route as stage, i}
           {@const x = 30 + i * 170}
           {#if i > 0}<path d={`M ${x - 18} 240 H ${x - 4}`} stroke="var(--line)" stroke-width="2" />{/if}
@@ -136,35 +136,36 @@
         <rect x="30" y="296" width="10" height="10" rx="2" fill="var(--accent)" />
         <text x="48" y="306" class="tag">{t('blue = current work', '蓝 = 当前工作')}</text>
         <rect x="320" y="296" width="10" height="10" rx="2" fill="var(--gen)" />
-        <text x="338" y="306" class="tag">{t('green = reply playback window', '绿 = 回答播放窗')}</text>
+        <text x="338" y="306" class="tag">{t('orange = next 80 ms reply window', '橙 = 下一段 80 ms 回答窗')}</text>
         <text x="30" y="330" class="tag">{t('caller input: C0 at 0 ms · next frame at 80 ms', '听者输入：C0 在 0 ms · 下一帧在 80 ms')}</text>
         <rect x="30" y="344" width="300" height="42" rx="7" fill="var(--bg)" stroke="var(--line)" />
-        <text x="180" y="370" text-anchor="middle" class="small">0–80 ms · {t('reply already playing', '回答已在播放')}</text>
+        <text x="180" y="370" text-anchor="middle" class="small">0–80 ms · {t('separate reply playing', '另一条回答在播放')}</text>
         <rect x="350" y="344" width="300" height="42" rx="7" fill={phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 5 ? 3 : 1} />
         <text x="500" y="370" text-anchor="middle" class="small">80–160 ms · {t(phase >= 5 ? 'next reply needed' : 'next window', phase >= 5 ? '需要下一段回答' : '下一个播放窗')}</text>
         <text data-next-question="first-unit-forwards" x="360" y="420" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('First unit: one caller frame → how many LM forwards?', '首个单元：一个声音帧 → 几次 LM 前向？')}</text>
         <text x="360" y="456" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0}>{t('Next: count the first and later units.', '下一步：数首个和后续单元。')}</text>
-        <text x="360" y="490" text-anchor="middle" class="footnote">{t('Constructed player requirement · no measured latency', '构造的播放要求 · 未测延迟')}</text>
+        <text x="360" y="490" text-anchor="middle" class="footnote">{t('Separate deadline ruler · not the reply built here · no measured latency', '单独的期限尺 · 不算这次回答的声音 · 未测延迟')}</text>
       {:else}
-        <text x="18" y="154" class="tag">{t('unit 0 = work started by C0', '单元 0 = C0 启动的工作')}</text>
+        <text x="18" y="150" class="tag">{t('C0 at 0 ms · next caller frame at 80 ms', 'C0 在 0 ms · 下一帧在 80 ms')}</text>
+        <text x="18" y="166" class="tag">{t('unit 0 = work started by C0', '单元 0 = C0 启动的工作')}</text>
         {#each route as stage, i}
           {@const x = 18 + (i % 2) * 150}
-          {@const y = 168 + Math.floor(i / 2) * 62}
+          {@const y = 180 + Math.floor(i / 2) * 62}
           <rect data-route-stage={stage.name} data-active={activeStage === i} x={x} y={y} width="114" height="48" rx="7" fill={activeStage === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={activeStage === i ? 'var(--accent)' : 'var(--line)'} stroke-width={activeStage === i ? 2 : 1} />
           <text x={x + 57} y={y + 19} text-anchor="middle" class="small strong">{t(stage.name, stage.nameZh)}</text>
           <text x={x + 57} y={y + 37} text-anchor="middle" class="tag">{t(stage.detail, stage.detailZh)}</text>
         {/each}
         <circle data-traveller="unit-0" cx={phonePoint.x} cy={phonePoint.y} r="6" fill="var(--accent)" style="transition: cx 700ms, cy 700ms" />
-        <rect x="18" y="288" width="9" height="9" rx="2" fill="var(--accent)" />
-        <text x="33" y="297" class="tag">{t('blue = work', '蓝 = 工作')}</text>
-        <rect x="100" y="288" width="9" height="9" rx="2" fill="var(--gen)" />
-        <text x="115" y="297" class="tag">{t('green = reply window', '绿 = 回答播放窗')}</text>
-        <rect x="18" y="306" width="126" height="30" rx="6" fill="var(--bg)" stroke="var(--line)" />
-        <text x="81" y="326" text-anchor="middle" class="small">0–80 · {t('playing', '播放中')}</text>
-        <rect x="156" y="306" width="126" height="30" rx="6" fill={phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 5 ? 2 : 1} />
-        <text x="219" y="326" text-anchor="middle" class="small">80–160 · {t(phase >= 5 ? 'reply needed' : 'next', phase >= 5 ? '须就绪' : '下一窗')}</text>
-        <text data-next-question="first-unit-forwards" x="150" y="356" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('1 caller frame → how many forwards?', '1 个声音帧 → 几次前向？')}</text>
-        <text x="150" y="390" text-anchor="middle" class="footnote">{t('constructed player · no latency measured', '构造播放要求 · 未测延迟')}</text>
+        <rect x="18" y="300" width="9" height="9" rx="2" fill="var(--accent)" />
+        <text x="33" y="309" class="tag">{t('blue = work', '蓝 = 工作')}</text>
+        <rect x="100" y="300" width="9" height="9" rx="2" fill="var(--gen)" />
+        <text x="115" y="309" class="tag">{t('orange = next 80 ms reply', '橙 = 下一段 80 ms 回答')}</text>
+        <rect x="18" y="318" width="126" height="30" rx="6" fill="var(--bg)" stroke="var(--line)" />
+        <text x="81" y="338" text-anchor="middle" class="small">0–80 · {t('separate reply', '另一条回答')}</text>
+        <rect x="156" y="318" width="126" height="30" rx="6" fill={phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 5 ? 2 : 1} />
+        <text x="219" y="338" text-anchor="middle" class="small">80–160 · {t(phase >= 5 ? 'reply needed' : 'next', phase >= 5 ? '须就绪' : '下一窗')}</text>
+        <text data-next-question="first-unit-forwards" x="150" y="366" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('1 caller frame → how many forwards?', '1 个声音帧 → 几次前向？')}</text>
+        <text x="150" y="390" text-anchor="middle" class="footnote">{t('separate ruler · not this reply · no timing', '单独期限尺 · 不算这次回答 · 未测时间')}</text>
       {/if}
       {:else if cur.scene === 'forwards'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>

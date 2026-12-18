@@ -7,9 +7,9 @@
 - This is a new PersonaPlex realtime example. C0 means caller frame 0, an 80 ms slice of input sound. The yardstick is 12.5 frames in one second.
 - Mimi codes are numbers that describe sound. The arithmetic card derives 1,920 samples and 80 ms for one frame. PCM16 bytes and the two output chunks wait for Step 4.
 - Unit 0 is the work started by C0. The blue dot carries that work through four stages; it does not turn caller C0 itself into reply audio.
-- The visible payload chain is `C0 sound in → C0 as eight caller codes → reply text and reply codes → reply text and sound out`. Preprocessing accepts the caller sound, Mimi encode writes caller codes, the LM writes reply text and reply codes, and code2wav returns text and sound through the same output route. There is no separate text-decode box.
-- The input line says C0 arrives at 0 ms and the next caller frame arrives at 80 ms. The separate reply player has one window already playing during 0–80 ms and needs the next reply during 80–160 ms. This constructed player requirement does not play caller C0 and does not claim that generation finishes at 80 ms.
-- Blue marks current work and green marks the constructed reply playback window, with a swatch for each on desktop and phone. The reply window changes in phase 5; the closing question appears separately in phase 6. The dot stays at code2wav until the next lap.
+- The visible payload chain is `C0 sound in → C0 as eight caller codes → reply text and reply codes → reply sound out`. Preprocessing prepares C0 for Mimi encode, Mimi encode writes caller codes, the LM is the reply model that writes text and reply codes, and code2wav turns reply codes into sound. There is no separate text-decode box.
+- On desktop and phone, the input line says C0 arrives at 0 ms and the next caller frame arrives at 80 ms. A separate reply deadline ruler has one window playing during 0–80 ms and needs the next reply during 80–160 ms. This constructed ruler is not the response built in this chapter and contributes none of the 240 ms total in Steps 4 and 5. It does not play caller C0 or claim that generation finishes at 80 ms.
+- Blue marks current work and orange marks the next 80 ms reply playback window, with a swatch for each on desktop and phone. The reply window changes in phase 5; the closing question appears separately in phase 6. The dot stays at code2wav until the next lap.
 
 ### Formula
 

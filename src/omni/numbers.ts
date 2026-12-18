@@ -1533,7 +1533,8 @@ if (MRT3_REUSE_FIRST_DISTANCES.join(',') !== '0,4,3,2,1' || MRT3_REUSE_FIRST_VAL
 // PersonaPlex realtime media layout and public test examples on sglang-omni@2778b7e9af5f3cf213db8730963a0305381292f5.
 export const PP_SOURCE_SHA = '2778b7e9af5f3cf213db8730963a0305381292f5';
 export const PP_SAMPLE_RATE = 24000;
-export const PP_FRAME_MS = 80;
+export const PP_FRAMES_PER_SECOND = 12.5;
+export const PP_FRAME_MS = 1000 / PP_FRAMES_PER_SECOND;
 export const PP_FRAME_S = PP_FRAME_MS / 1000;
 export const PP_SAMPLES_PER_FRAME = PP_SAMPLE_RATE * PP_FRAME_S;
 export const PP_PCM_BYTES_PER_SAMPLE = 2;
