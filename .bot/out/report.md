@@ -1,3 +1,19 @@
+## lane k1 · 2026-12-17 · Omni-61：Ch.10 Step 1 的默认 slot 配置与无状态回退
+
+- **起点与范围**：HEAD＝`5f62a0f28d`，工作树干净。只读队列审计确认开放 P0／P1 均已有待审材料、关闭、目标错配或等待坐标迁移；本书没有下一章或新步可接。按最老未修 P2 取 **Omni-61**，只改 Ch.10 Step 1 双语 MDX 出处、生成 transcript、评分卡和本报告；不改舞台、caption、deep、Step 3、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `(exit 13)`，没有可定位布局行。
+- **修正默认与回退的关系**：默认语音配置按 talker 并发上限和副本数申请正数个 `codec_state_slots`；Step 1 展示的是无状态回退，用于没有 slot 的流、首个阈值窗口前结束的短流和不支持 incremental codec 的模型。双语新增 `config.py:468-476` 与对应 scheduler 分支出处，旧的「default streaming Code2Wav windows／默认的流式 Code2Wav 窗口」已删除。
+- **来源核对**：读取 pinned `sglang-omni@3a31bd72e034db37ce5115a03dd4827b449683be` 的公开 `sglang_omni/models/qwen3_omni/config.py` 与 `components/code2wav_scheduler.py`。最终引用 `code2wav_scheduler.py:296-327,561-599,654-694,1283-1305`，分别覆盖 slot 获取、短流结束、无 slot 解码和 incremental-codec 支持门槛；不再误引 D2H 的 867–928 行。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审给 **NO-GO（12/12、23/24、1 内容洞）**，指出回退条件引用行段错误；修正并重跑全部门后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 机械最终显示洞**，must-fix 0。R1：「默认语音配置有保存解码工作的 slot；没有 slot、流太短或模型不支持时，才走重读旧帧的回退路径。」真实儿童冷读未运行。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `7e2d3045fe6c4b1ff37f1ad1fa49687236a7d5578e73c9daace1363bf6b533de`、9 steps、0 flags；Step 1 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Step 1 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **定向呈现检查**：`.bot/out/omni61-source-notes/report.json` 为 **4 entries、`failures=[]`**，覆盖英中桌面和 390 px 手机 direct Step 1。四处 counter 均为 01／09，source notes 均打开，包含默认正数 slot、三类回退条件和修正后的出处，panel/document 横溢均为 0。代表图 `.bot/out/omni61-source-notes/zh-390.png`；主模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实模型／GPU、辅助技术和全站回归未运行。
+- **环境与剩余**：检查使用本树 **4326** dev server，轮末已关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。Omni-61 作者范围完成，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一 P2 候选为 **Omni-171**。
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-61 作者返工，Ch.10 Step 1 不再把无状态回退称为默认路径。
+general reviewer 从初审 23/24 转为终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 139 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与四个 source-notes 状态全过。
+截图 `.bot/out/omni61-source-notes/zh-390.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4326/learning-sglang/omni/ch/10-vocoder-optimization/?step=1`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-17 · ML-242：Ch.44 Step 2 的 m8n8 操作数消费链
 
 - **起点与范围**：HEAD＝`19960ad456`，工作树干净。ML-231、ML-233～241 已推送且留审，按 direction 接最老合格新项 **ML-242**。只改 Ch.44 Step 2 及 Step 1→2→3 接缝、双语 deep／MDX、z2s 对照、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 13)`，没有可定位布局行。

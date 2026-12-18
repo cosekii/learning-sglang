@@ -49,3 +49,14 @@
 - Steps 5／7 只渐亮固定 benchmark 结果，不再显示 `loops／循环`；其余正常机制步保留，九步在 reduced-motion 下都隐藏徽标。底层测量与演示未改。
 - general reviewer 给第 7–12 章 **scoped GO**。本组审计 **100 entries**，本章占 **18 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
 - 这是徽标归属修复，不把静态 benchmark 展示重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。
+
+## 2026-12-17 · Omni-61 Step 1 默认路径与无状态回退（lane k1）
+
+- 只改双语 MDX 出处和生成 transcript。默认语音配置申请正数个 `codec_state_slots`；Step 1 讲的是无状态回退，用于没有 slot 的流、首个阈值窗口前结束的短流和不支持 incremental codec 的模型。舞台、caption、deep 与 Step 3 未改。
+- general reviewer 初审因回退条件误引 D2H 行段给 **NO-GO（12/12、23/24、1 内容洞）**。改为实际 slotless／short-stream／support gate 行段后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 机械最终显示洞**。pstack-reviewer 因配置模型不存在未运行。
+- 最终 build **139 页**；transcript 连跑同 SHA-256 `7e2d3045fe6c4b1ff37f1ad1fa49687236a7d5578e73c9daace1363bf6b533de`、9 steps、0 flags；Step 1 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Step 1 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- `.bot/out/omni61-source-notes/report.json` 覆盖英中桌面和 390 px 手机四个 direct Step 1 状态，source notes 均打开、counter 均为 01／09、panel/document 横溢均为 0、`failures=[]`。代表图 `.bot/out/omni61-source-notes/zh-390.png`；主模型与 reviewer 均不能读取 PNG，未目检。真实儿童冷读、真实模型／GPU 和全站回归未运行。Omni-61 作者范围完成，finding 保持开放等协调固定复审。
+
+| 步 | R1 小学生复述（本项出处范围） | 易读分 /12 | 原十二项 /24 | 内容洞 | 机械最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | 默认语音配置有保存解码工作的 slot；没有 slot、流太短或模型不支持时，才走重读旧帧的回退路径。 | 12 | 24 | 0 | 0 |
