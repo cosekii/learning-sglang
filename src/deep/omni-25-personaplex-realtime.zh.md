@@ -164,3 +164,46 @@ $$S_f=1{,}920f\qquad B_f=2S_f\qquad T_f=80f\ \mathrm{ms}$$
 第 5 步让空输入结束经过同一个已打开的回答，分开空 EOS 控制片段与 PCM16 交付，说明为什么没有新声音或 AudioDelta。
 
 来源：`sglang_omni/models/personaplex/lm_session.py:166-181`；`sglang_omni/models/personaplex/session_hooks.py:34-38,67-69,195-267`；`sglang_omni/models/personaplex/mimi_decode_graph.py:131-175`；`sglang_omni/models/personaplex/realtime.py:55-111`；`sglang_omni/serve/realtime/projection.py:220-223`；`tests/unit_test/personaplex/test_mimi_streaming.py:60-83`；`tests/unit_test/personaplex/test_session_hooks.py:196-207`。
+
+## 第 5 步 · 空输入结束不补发
+
+> **一句话：** 空输入结束不做 LM 计算，也不增加声音采样；它发出空 EOS 控制片段，结束已打开的回答。
+
+### 图上是什么
+
+- `response.done` 表示已经打开的回答结束。flush 指 caller 输入结束后再补声音。结束前的卡片保留三次前向、三帧回答和已交付的 240 ms PCM16。
+- 第 1 相到来 0 B 的空输入。第 2 相跳过 LM build 和 result，再发出 `{text: "", pcm: b""}` 和 `eos = true`。这是空 EOS 控制片段，不是新的声音片段。
+- 第 3 相发出 `response.done`，原因是 `input_audio_ended`。计数仍是 0 次前向、0 个新帧、0 个补发采样和 0 个新 AudioDelta。回答声音总长仍是 240 ms。
+- 蓝色表示结束请求和空 EOS，绿色表示 response.done。最终链是 `空输入结束 → 不做 LM → 空 EOS → response.done`。
+
+### 公式
+
+$$F_{\mathrm{end}}=0\qquad S_{\mathrm{end}}=0\qquad B_{\mathrm{end}}=0$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $F_{\mathrm{end}}$ | 空输入后的新增前向数 | 0 | `finish_input` 跳过 build 和 result |
+| $S_{\mathrm{end}}$ | 空输入后的新增声音采样数 | 0 | 空 PCM payload |
+| $B_{\mathrm{end}}$ | 新增 PCM16 或补发字节数 | 0 | `pcm: b""` |
+
+### 代入图上的数
+
+| 记录 | 空输入前 | 空输入后 |
+|---|---|---|
+| LM 工作 | 已完成 3 次前向 | 新增 0 次前向 |
+| 回答帧 | 已交付 3 帧 | 新增 0 帧 |
+| 回答声音 | 已交付 240 ms | 仍是 240 ms，没有补发采样 |
+| EOS payload | 尚未发出 | `{text: "", pcm: b""}`，`eos = true` |
+| 客户端事件 | 已交付文字和声音 delta | `response.done`，新增 0 个 AudioDelta |
+
+### 源码背景 · 未画出
+
+`finish_input` 直接返回，不调用 build 或 result。空 codes 不进入 code2wav 的宽度分组，所以不会运行 Mimi 解码。hook 仍发出空 EOS TimedChunk。因为 PCM 为空，converter 不会产生新的 AudioDelta。本例已经用文字和声音打开回答，所以 converter 以 `input_audio_ended` 结束它。
+
+这个部署的 capability 构造不支持 `response.cancel`。`conversation.item.truncate` 也不支持，因为 `Capabilities.supports_truncate` 默认是 false，这个 factory 没有覆盖它。本地停止按钮只能在本地静音，不能证明服务器取消或历史修复。
+
+### 接下来
+
+本部分到此收束。读者可以从 caller 输入跟到前向、延迟码选择、Mimi 解码和 PCM16 交付，并区分空 EOS 控制片段与新声音。
+
+来源：`sglang_omni/models/personaplex/lm_session.py:79-83`；`sglang_omni/models/personaplex/session_hooks.py:195-267`；`sglang_omni/models/personaplex/realtime.py:55-145`；`sglang_omni/serve/realtime/types.py:109-132`；`tests/unit_test/personaplex/test_session_hooks.py:210-224`；`tests/unit_test/personaplex/test_realtime.py:118-119`。

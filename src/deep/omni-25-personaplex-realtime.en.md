@@ -164,3 +164,46 @@ The public Mimi test establishes shape and streaming equivalence, not speech qua
 Step 5 sends empty end-of-input through the same open response. It separates the empty EOS control chunk from PCM16 delivery and shows why no new audio or AudioDelta appears.
 
 Sources: `sglang_omni/models/personaplex/lm_session.py:166-181`; `sglang_omni/models/personaplex/session_hooks.py:34-38,67-69,195-267`; `sglang_omni/models/personaplex/mimi_decode_graph.py:131-175`; `sglang_omni/models/personaplex/realtime.py:55-111`; `sglang_omni/serve/realtime/projection.py:220-223`; `tests/unit_test/personaplex/test_mimi_streaming.py:60-83`; `tests/unit_test/personaplex/test_session_hooks.py:196-207`.
+
+## Step 5 · Empty end means no flush
+
+> **In one line:** Empty end-of-input runs no LM step and adds no audio samples; it emits an empty EOS control chunk and finishes the open response.
+
+### On the stage
+
+- `response.done` means the already-open response finishes. A flush would be extra audio after caller input ends. The before-end card preserves three forwards, three reply frames and 240 ms of delivered PCM16.
+- Phase 1 brings an empty input with 0 B. Phase 2 skips both LM build and result, then emits `{text: "", pcm: b""}` with `eos = true`. This is an empty EOS control chunk, not a new audio chunk.
+- Phase 3 emits `response.done` with reason `input_audio_ended`. The counters remain zero forwards, zero new frames, zero flush samples and zero new AudioDelta. The reply audio stays at 240 ms.
+- Blue marks the end request and empty EOS; green marks response.done. The final chain is `empty end → no LM step → empty EOS → response.done`.
+
+### Formula
+
+$$F_{\mathrm{end}}=0\qquad S_{\mathrm{end}}=0\qquad B_{\mathrm{end}}=0$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $F_{\mathrm{end}}$ | New forwards after empty input | 0 | `finish_input` skips build and result |
+| $S_{\mathrm{end}}$ | New audio samples after empty input | 0 | Empty PCM payload |
+| $B_{\mathrm{end}}$ | New PCM16 bytes or flush bytes | 0 | `pcm: b""` |
+
+### The numbers on the stage
+
+| Record | Before empty input | After empty input |
+|---|---|---|
+| LM work | 3 forwards completed | 0 additional forwards |
+| Reply frames | 3 frames delivered | 0 additional frames |
+| Reply audio | 240 ms delivered | 240 ms; no flush samples |
+| EOS payload | Not sent yet | `{text: "", pcm: b""}`, `eos = true` |
+| Client events | Text and audio deltas delivered | `response.done`; 0 new AudioDelta |
+
+### Source background · not drawn
+
+`finish_input` returns without calling build or result. Empty codes do not enter the code2wav width groups, so no Mimi decode runs. The hook still emits an empty EOS TimedChunk. Because its PCM is empty, the converter emits no new AudioDelta. This example already opened a response with text and audio, so the converter finishes it with reason `input_audio_ended`.
+
+`response.cancel` is unsupported by the PersonaPlex capability construction. `conversation.item.truncate` is also unsupported because `Capabilities.supports_truncate` defaults to false and this factory does not override it. A local stop button can mute locally; it does not prove server-side cancellation or history repair.
+
+### Next
+
+This closes the PersonaPlex part. The reader can trace caller input through forwards, delayed code selection, Mimi decode and PCM16 delivery, and can distinguish an empty EOS control chunk from new audio.
+
+Sources: `sglang_omni/models/personaplex/lm_session.py:79-83`; `sglang_omni/models/personaplex/session_hooks.py:195-267`; `sglang_omni/models/personaplex/realtime.py:55-145`; `sglang_omni/serve/realtime/types.py:109-132`; `tests/unit_test/personaplex/test_session_hooks.py:210-224`; `tests/unit_test/personaplex/test_realtime.py:118-119`.

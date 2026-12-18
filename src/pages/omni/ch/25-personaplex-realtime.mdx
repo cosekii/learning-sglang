@@ -24,6 +24,8 @@ Step 3 zooms into the delayed codebook merge. A decode input has 17 entries: one
 Step 4 decodes the three reply frames through the same session's Mimi slot. Each eight-code frame produces 1,920 samples, so A0 and A1 produce 3,840 samples and A2 produces 1,920 (`sglang_omni/models/personaplex/mimi_decode_graph.py:146-175`). PCM16 uses two bytes per sample, giving 7,680 and 3,840 bytes. `Code2WavHooks` advances the emitted-sample counter and computes media intervals on an internal TimedChunk: 0–160 ms and 160–240 ms (`session_hooks.py:232-267`). Desktop draws those intervals as 400:200 and phone as 168:84, preserving the 2:1 duration ratio. `PersonaPlexOutputConverter` creates text and audio deltas for nonempty values, but AudioDelta carries PCM bytes rather than those timestamps (`realtime.py:55-111`; `sglang_omni/serve/realtime/projection.py:220-223`).
 
 
+Step 5 sends empty end-of-input through the same open response. `finish_input` skips LM build and result, and code2wav returns `{text: "", pcm: b""}` with EOS. This empty control chunk produces no Mimi decode, no new audio samples and no new AudioDelta; the open response finishes with `input_audio_ended` (`lm_session.py:79-83`; `session_hooks.py:195-267`; `realtime.py:66-108`; `test_session_hooks.py:210-224`). `response.cancel` is unsupported (`test_realtime.py:118-119`). `conversation.item.truncate` is also unsupported because `Capabilities.supports_truncate` defaults to false and the PersonaPlex factory does not override it (`sglang_omni/serve/realtime/types.py:109-132`; `sglang_omni/models/personaplex/realtime.py:114-126`). A local stop button can only mute locally.
+
 Code references in this chapter pin to `sglang-omni origin/main@2778b7e9af5f3cf213db8730963a0305381292f5`. Examples are constructed from source rules and public tests. The chapter does not open a session, run a model or measure latency.
 
 </details>
@@ -41,6 +43,8 @@ Code references in this chapter pin to `sglang-omni origin/main@2778b7e9af5f3cf2
 
 第 4 步通过同一个 session 的 Mimi slot 解码三帧回答。每个八码帧产生 1,920 个采样，所以 A0、A1 产生 3,840 个，A2 产生 1,920 个（`sglang_omni/models/personaplex/mimi_decode_graph.py:146-175`）。PCM16 每采样占 2 字节，所以两段分别是 7,680 和 3,840 字节。`Code2WavHooks` 推进已输出采样计数，并在内部 TimedChunk 上计算媒体区间：0–160 ms 和 160–240 ms（`session_hooks.py:232-267`）。桌面按 400:200 画出两段，手机按 168:84，保持 2:1 的时长比例。`PersonaPlexOutputConverter` 为非空值产生 text 和 audio delta，但 AudioDelta 携带 PCM 字节，不携带这些时间戳（`realtime.py:55-111`；`sglang_omni/serve/realtime/projection.py:220-223`）。
 
+
+第 5 步让空输入结束经过同一个已打开的回答。`finish_input` 跳过 LM build 和 result，code2wav 返回 `{text: "", pcm: b""}` 和 EOS。这个空控制片段不运行 Mimi 解码，不增加声音采样，也不产生新的 AudioDelta；已打开的回答以 `input_audio_ended` 结束（`lm_session.py:79-83`；`session_hooks.py:195-267`；`realtime.py:66-108`；`test_session_hooks.py:210-224`）。`response.cancel` 不受支持（`test_realtime.py:118-119`）。`conversation.item.truncate` 也不受支持，因为 `Capabilities.supports_truncate` 默认是 false，PersonaPlex factory 没有覆盖它（`sglang_omni/serve/realtime/types.py:109-132`；`sglang_omni/models/personaplex/realtime.py:114-126`）。本地停止按钮只能在本地静音。
 
 本章代码出处固定到 `sglang-omni origin/main@2778b7e9af5f3cf213db8730963a0305381292f5`。示例按源码规则和公开测试构造。本章没有打开 session、运行模型或测量延迟。
 
