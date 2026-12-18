@@ -110,7 +110,7 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? (cur.scene === 'hot' ? 336 : 300) : 720);
-  const H = $derived(phone ? (cur.scene === 'scopes' ? 292 : cur.scene === 'hot' ? 325 : cur.scene === 'restart' ? 310 : 280) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
+  const H = $derived(phone ? (cur.scene === 'scopes' ? 292 : cur.scene === 'hot' ? 325 : cur.scene === 'restart' ? 298 : 280) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
   const stroke = (at: number) => phase === at ? 'var(--fg)' : 'var(--line)';
   const width = (at: number) => phase === at ? 3 : 1;
 </script>
@@ -210,10 +210,10 @@
         </g>
 
         <g data-card="hot-update">
-          <rect x="30" y="170" width="660" height="64" rx="9" fill="var(--gen-soft)" stroke={phase === 1 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 4 ? 3 : 1} />
+          <rect x="30" y="170" width="660" height="68" rx="9" fill="var(--gen-soft)" stroke={phase === 1 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 4 ? 3 : 1} />
           <text x="48" y="193" class="small strong">{phase >= 4 ? 'session.updated' : phase >= 1 ? 'session.update' : t('waiting for an update', '等待更新')}</text>
           <text x="48" y="214" class="code">T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
-          <text x="48" y="230" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
+          <text x="48" y="232" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
         </g>
 
         <g data-card="accepted-record">
@@ -399,16 +399,16 @@
         <text x="28" y="130" class="tag">unit_ms={SETTINGS_UNIT_MS} · {t('input audio unit', '输入声音单元')}</text>
         <text x="28" y="146" class="tag">lead={SETTINGS_MAX_OUTPUT_LEAD_MS} ms · {t('early audio limit', '声音提前量上限')}</text>
         <g opacity={phase >= 2 ? 1 : 0.14}><text x="150" y="160" text-anchor="middle" class="small strong">↓ {t('restart server', '重启服务器')}</text></g>
-        <rect x="18" y="168" width="264" height="46" rx="7" fill="var(--bg)" stroke={stroke(3)} stroke-width={width(3)} />
+        <rect x="18" y="168" width="264" height="44" rx="7" fill="var(--bg)" stroke={stroke(3)} stroke-width={width(3)} />
         <text x="28" y="182" class="small strong">{t('next server run', '下次服务器运行')}</text>
         <text data-next-run-cap={phase >= 3 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="28" y="196" class="code">max_sessions = {phase >= 3 ? SETTINGS_UPDATED_MAX_SESSIONS : t('pending', '等待')}</text>
-        <text x="28" y="212" class="tag">{SETTINGS_UNIT_MS} ms input · {SETTINGS_MAX_OUTPUT_LEAD_MS} ms lead</text>
-        <text x="28" y="228" class="tag">{t('other launch settings · unchanged', '其他启动设置 · 不变')}</text>
-        <text x="28" y="242" class="small">prompt: instructions</text>
-        <text x="28" y="256" class="small">reply: sampling · server run: profile limits</text>
-        <text data-restart-recap={phase >= 5} x="150" y="270" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t(`${SETTINGS_INITIAL_MAX_SESSIONS} → restart → ${SETTINGS_UPDATED_MAX_SESSIONS} at once`, `${SETTINGS_INITIAL_MAX_SESSIONS} → 重启 → 同时 ${SETTINGS_UPDATED_MAX_SESSIONS} 个 session`)}</text>
-        <text data-next-chapter-question={phase >= 5 ? 'shown' : 'hidden'} x="150" y="284" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('What can S override when it is created?', 'S 创建时能不用重启覆盖什么？')}</text>
-        <text x="150" y="300" text-anchor="middle" class="footnote">{t('defaults 16 · 200 ms · 1,000 ms · 32 = guide override', '默认值 16 · 200 ms · 1,000 ms · 32 = 文档覆盖例')}</text>
+        <text x="28" y="210" class="tag">{SETTINGS_UNIT_MS} ms input · {SETTINGS_MAX_OUTPUT_LEAD_MS} ms lead</text>
+        <text x="28" y="224" class="tag">{t('other launch settings · unchanged', '其他启动设置 · 不变')}</text>
+        <text x="28" y="238" class="small">prompt: instructions</text>
+        <text x="28" y="252" class="small">reply: sampling · server run: profile limits</text>
+        <text data-restart-recap={phase >= 5} x="150" y="266" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t(`${SETTINGS_INITIAL_MAX_SESSIONS} → restart → ${SETTINGS_UPDATED_MAX_SESSIONS} at once`, `${SETTINGS_INITIAL_MAX_SESSIONS} → 重启 → 同时 ${SETTINGS_UPDATED_MAX_SESSIONS} 个 session`)}</text>
+        <text data-next-chapter-question={phase >= 5 ? 'shown' : 'hidden'} x="150" y="280" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('What can S override when it is created?', 'S 创建时能不用重启覆盖什么？')}</text>
+        <text x="150" y="294" text-anchor="middle" class="footnote">{t('defaults 16 · 200 ms · 1,000 ms · 32 = guide override', '默认值 16 · 200 ms · 1,000 ms · 32 = 文档覆盖例')}</text>
       {/if}
     </svg>
   </div>

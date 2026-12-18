@@ -1,5 +1,18 @@
 # 第 18 章评分卡 · Change a live session
 
+## 2026-12-17 · Omni-170 作者返工：Step 4 与 Ch.18→19 手机首屏
+
+**作者材料，finding 保持开放，不转成协调 verdict。** 基线在英中 direct／previous 复现 6 个 360×800 controls 越界，底边均为 **810.8125 > 800**。Step 4 手机图由 310 缩到 **298 units**，下方面板与 recap 保持 14-unit 行距；Ch.19 Step 1 同步压缩。general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 4（含 Ch.18→19 接缝） | 12 | 改服务器 profile 上限要重启；S 创建时能把本 session 的 TTS 停顿设为 400 ms，不重启，profile 仍是 200 ms。 | 24 | 0 / 0 | GO · 作者材料 |
+
+- `.bot/out/omni170-final/report.json` 为 **16 entries、64 stage states、failures=[]**，覆盖英中、1440／360／390／430、direct／previous 和首末机制状态。360×800 最大 controls 底边 **797.90625 < 800**，其余手机最大 **827.078125 < 844**，最低可见字约 **11 CSS px**。`.bot/out/omni170-after-seam.json` 另有 **8 entries、failures=[]**，双语抽屉与章间链接通过；reviewer 复验 normal／reduced-motion 终相完整。
+- 硬门联调另发现 Step 2 中文桌面的两行代码重叠 1.53 px。第二行下移 2 units 后，reviewer 又发现它越出所属卡；把该卡由 64 扩到 **68 units** 后，英中底边余量分别为 **2.065／1.425 px**，下一张卡仍有约 3.4 px 间隔。`.bot/out/omni170-step2-final/final-report.json` 为 **18 entries、130 stage states、16 deep states、failures=[]**。字段、数值、相位和双语 deep 均未改。
+- 最终 build **139 页**。Ch.18 transcript 连跑同 SHA-256 `9ef98cabcff12d3f22496164d0869deef3bcb11fdc09b12f6db3474d98e2604f`，Ch.19 为 `8ccbb0b61598f3bf71e8c712a2172da2b7fc9db4ce062c9605e8c4f81952462f`；目标 readability、deep-check、两章 zh-check、英文章级与目标中文三宽 mobile 均通过；`git diff --check` 通过。两章仅在 scoped 检查时临时 `ready:true`，最终恢复 `ready:false`。
+- 代表图 `.bot/out/omni170-final/zh-360x800-direct-ch18.png` 与 `zh-390x844-direct-ch19.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 realtime session／服务器重启／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4325** dev server，轮末关闭。
+
 ## 2026-12-17 · Omni-163 作者返工：Step 1 手机与桌面卡片边界
 
 **作者材料，finding 保持开放，不转成协调 verdict。** 本轮只修 Omni-163 的 Step 1 显示问题，不改 Omni-145 已关闭的设置交棒机制。general reviewer 初审 **NO-GO**，另发现手机消费者卡标题、`max_sessions` 和桌面英文说明也越出所属卡片。逐项修正并扩大全卡审计后，同一 reviewer 跟进终审 **scoped GO**：易读 **12/12**、原十二项 **23/24**、内容洞 **0**、中间相显示洞 **0**、最终显示洞 **0**。#1 保持 1/2，因为本章仍由 Ch.17 的问题开场，没有新的数字代价；#4 恢复 2/2。
