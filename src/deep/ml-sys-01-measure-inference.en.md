@@ -188,29 +188,34 @@ Zero-to-sglang Part I Chapter 5 §3.2 defines Throughput as output per unit time
 
 ## Step 8 · Count only requests that meet the latency target
 
-**One sentence.** Goodput divides only the completed requests that meet a chosen latency target by the whole-test duration.
+**One sentence.** At the same E2E target, A's Goodput is 2.55 requests/s and B's is 2 requests/s.
 
-**What the picture shows.** Batch A keeps Step 5's sorted E2E bars and Step 7's 20 s window. All 100 bars first use the neutral completed-request colour. An orange dashed line then marks the constructed target, E2E ≤ 250 ms. The 51 bars at 200 ms turn blue and stay in the count; the 48 bars at 300 ms and one bar at 2000 ms turn grey and leave it. The next line checks $51+49=100$. The two result cards use the same 20 s denominator: Throughput counts all 100 completions and reaches 5 requests/s, while Goodput counts only the 51 on-target completions and reaches 2.55 requests/s. Blue marks on-target requests, grey marks over-target requests and orange marks the target. The closing GPU chip asks how much space the model and saved token history (the KV cache) occupy before requests start.
+**What the picture shows.** Both batches keep Step 5's sorted E2E values and Step 7's whole-test windows. Each rank has A's bar on the left and B's bar on the right, all on one 0–2000 ms scale. An orange dashed line marks the constructed target, E2E ≤ 250 ms. A's 51 bars at 200 ms turn blue first; its 48 bars at 300 ms and one at 2000 ms turn grey. A's result is $51\div20=2.55$ requests/s. B then separates into 50 on-target bars at 250 ms and 50 over-target bars, giving $50\div25=2$ requests/s. The result table also retains Throughput: $100\div20=5$ for A and $100\div25=4$ for B. Blue marks on-target requests, grey marks over-target requests and orange marks the target. The closing GPU chip asks how much space the model and saved token history (the KV cache) occupy before requests start.
 
-**Formula and symbols.** For this batch:
+**Formula and symbols.** For either batch $b\in\{A,B\}$:
 
-$$G=\frac{N_{\mathrm{on\ target}}}{T},\qquad N_{\mathrm{on\ target}}=\sum_{i=1}^{N}\mathbf{1}[L_i\le L_{\mathrm{target}}]$$
+$$G_b=\frac{N_{\mathrm{on\ target},b}}{T_b},\qquad N_{\mathrm{on\ target},b}=\sum_{i=1}^{N}\mathbf{1}[L^b_i\le L_{\mathrm{target}}]$$
 
-- $G$: Goodput, completed on-target requests per second.
-- $N_{\mathrm{on\ target}}$: completed requests whose E2E latency meets the target, 51 here.
-- $N$: all completed requests, 100 here.
-- $L_i$: request $i$'s E2E latency from Step 4.
-- $L_{\mathrm{target}}$: the constructed E2E upper limit, 250 ms here.
-- $\mathbf{1}[L_i\le L_{\mathrm{target}}]$: 1 when request $i$ meets the target and 0 otherwise.
-- $T$: the whole-test window from Step 7, 20 s here.
+- $b$: the batch label, A or B.
+- $G_b$: Goodput for batch $b$, completed on-target requests per second.
+- $N_{\mathrm{on\ target},b}$: completed requests in batch $b$ whose E2E latency meets the target, 51 for A and 50 for B.
+- $N$: all completed requests in each batch, 100.
+- $L^b_i$: request $i$'s E2E latency in batch $b$, measured as in Step 4.
+- $L_{\mathrm{target}}$: the constructed E2E upper limit, 250 ms for both batches.
+- $\mathbf{1}[L^b_i\le L_{\mathrm{target}}]$: 1 when request $i$ meets the target and 0 otherwise.
+- $T_b$: the whole-test window from Step 7, 20 s for A and 25 s for B.
 
 **Substitute the picture's numbers.**
 
-$$N_{\mathrm{on\ target}}=51\times1+48\times0+1\times0=51$$
+$$N_{\mathrm{on\ target},A}=51\times1+48\times0+1\times0=51$$
 
-$$G=\frac{51\ \mathrm{requests}}{20\ \mathrm{s}}=2.55\ \mathrm{requests/s},\qquad Q=\frac{100\ \mathrm{requests}}{20\ \mathrm{s}}=5\ \mathrm{requests/s}$$
+$$G_A=\frac{51\ \mathrm{requests}}{20\ \mathrm{s}}=2.55\ \mathrm{requests/s},\qquad Q_A=\frac{100\ \mathrm{requests}}{20\ \mathrm{s}}=5\ \mathrm{requests/s}$$
 
-Zero-to-sglang Part I Chapter 5 §3.2 defines Goodput as throughput subject to latency constraints; §§5.1–5.2 tell readers to set the latency target first and exclude requests beyond it. The course's example uses a TTFT limit. This slide instead uses one constructed E2E limit of 250 ms so it can reuse Steps 5–7's batch. That value is not a course default or an SGLang default. A service-level agreement (SLA) is a broader latency goal and can include separate TTFT and TPOT limits; those alternatives are not drawn. If no completed request met the chosen target, Goodput would be 0 even when Throughput was nonzero.
+$$N_{\mathrm{on\ target},B}=50\times1+49\times0+1\times0=50$$
+
+$$G_B=\frac{50\ \mathrm{requests}}{25\ \mathrm{s}}=2\ \mathrm{requests/s},\qquad Q_B=\frac{100\ \mathrm{requests}}{25\ \mathrm{s}}=4\ \mathrm{requests/s}$$
+
+Zero-to-sglang Part I Chapter 5 §3.2 defines Goodput as throughput subject to latency constraints; §§5.1–5.2 tell readers to set the latency target first and exclude requests beyond it. The course's example uses a TTFT limit. This slide instead uses one constructed E2E limit of 250 ms so it can reuse both batches from Steps 5–7. That value is not a course default or an SGLang default. A service-level agreement (SLA) is a broader latency goal and can include separate TTFT and TPOT limits; those alternatives are not drawn. If no completed request met the chosen target, Goodput would be 0 even when Throughput was nonzero.
 
 **Next.** The next chapter answers the GPU chip's question by measuring the memory used by the model and saved token history before requests start.
 

@@ -3,6 +3,22 @@
 日期：2026-11-24。评分办法：`EVAL.md` 易读性 R1–R6 与原 12 项，每项 0 / 1 / 2。
 材料：每步的最终中英桌面截图、中文手机截图、深入讲解截图和逐步 transcript；第 1 步位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-mlsys-ch01-s01/`，第 2 步位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-mlsys-ch01-s02/`，第 3 步位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-mlsys-ch01-s03/`，第 4 步最新复核位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-repair-20261124-1622/mlsys/`，第 5 步位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-mlsys-ch01-s05-20261124-1711/`；第 5 步本轮修旧材料位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-mlsys-ch01-s05-repair-20261124-1851/final/`，检查日志在相邻的 `checks/`；第 6 步材料位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-mlsys-ch01-s06-20261124-1901/final/`，检查日志在相邻的 `checks/`；第 7 步材料位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-ml-sys-ch01-s07-20261124-2130/final/`，检查日志在相邻的 `checks/`。冷读者只带 request、token、prefill 和毫秒的前置知识；后续步骤另带前面步骤的 TTFT、ITL、TPOT、E2E、P50、P99。
 
+## 2026-12-17 k2 ML-162 返工 · 独立 reviewer scoped GO
+
+范围：Ch.1 Steps 5–8 与 Step 5→6→7→8 接缝。ML-162 的 A/B Goodput 对比为主修复；手机布局按独立 reviewer 的同范围 NO-GO 一并返工。旧评分和协调 verdict 不倒改，finding 留待协调固定复审。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 5 | 两批各有 100 个请求，A 第 50 个是 200 ms，B 是 250 ms；它们用同一把尺。 | 12 | 24 | 0 | 0 |
+| 6 | A 第 99 个是 300 ms，B 是 400 ms；两批最慢的都是 2000 ms。 | 12 | 24 | 0 | 0 |
+| 7 | A 用 20 秒完成 100 个，B 用 25 秒，所以每秒分别完成 5 个和 4 个。 | 12 | 24 | 0 | 0 |
+| 8 | 只数不超过 250 ms 的请求：A 是 51÷20=2.55，B 是 50÷25=2 requests/s。 | 12 | 24 | 0 | 0 |
+
+- Step 8 在同一根 0–2000 ms 刻度上并排放 A/B 柱子，同一目标下分别保留 51/50 个达标请求；Throughput 仍为 5/4 requests/s，Goodput 为 2.55/2 requests/s。
+- 独立 reviewer 终审判定 Steps 5–8 全部 **scoped GO：12/12、24/24、0 内容洞、0 最终显示洞**。另验 48 个手机终态、蓝色 E2E 图例、29 相中文手机链、焦点与 drawer 几何；真实儿童冷读和 PNG 目检未运行。
+- `.bot/out/ml162-audit/report.json`：**16 entries／86 stage states、8 deep states、12 text chain states、36 final seam states、29 normal-seam states，`failures=[]`**。最低桌面可见字 **10.005787 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- build **139 页**；transcript 连跑同 SHA-256 `c801afd5fc7a875e1566cde4bfe17f44d697c3502448ab5178ac8ec34b7fadb1`；全章 readability 为 **0 mechanical problems**；deep-check、zh-check、英中三宽 mobile 与 `git diff --check` 均通过。
+
 ## 2026-11-29 k2 新增第 8 步 · 作者自评，待协调固定复审
 
 | 步 | R1–R5 /10 | 机制 R6 /2 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 新内容洞 |

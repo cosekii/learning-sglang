@@ -188,29 +188,34 @@ zero-to-sglang 第 1 部分第 5 章 §3.2 把 Throughput 定义为单位时间�
 
 ## 第 8 步 · 只数达到延迟目标的请求
 
-**一句话。** Goodput 只把达到延迟目标的完成请求数，除以整批测试时长。
+**一句话。** 在同一个 E2E 目标下，A 的有效吞吐是 2.55 requests/s，B 是 2 requests/s。
 
-**图上是什么。** A 保留第 5 步排好的 E2E 柱子和第 7 步的 20 s 测试窗口。100 根柱子先用中性色表示全部完成。随后橙色虚线标出构造目标 E2E ≤ 250 ms：51 根 200 ms 的柱子变蓝并计入，48 根 300 ms 和 1 根 2000 ms 的柱子变灰并排除。下一行核对 $51+49=100$。两张结果卡使用同一个 20 s 分母：Throughput 数全部 100 个，得到 5 requests/s；Goodput 只数 51 个达标请求，得到 2.55 requests/s。蓝色表示达标，灰色表示超标，橙色表示目标。收尾的 GPU 小卡问：请求开始前，模型和已存 token 历史（KV cache）各占多少空间？
+**图上是什么。** 两批都保留第 5 步排好的 E2E 数值和第 7 步的整批测试窗口。每个名次都有左右两根柱子，左边是 A，右边是 B，共用 0–2000 ms 刻度。橙色虚线标出构造目标 E2E ≤ 250 ms。先处理 A：51 根 200 ms 的柱子变蓝并计入，48 根 300 ms 和 1 根 2000 ms 的柱子变灰并排除，得到 $51\div20=2.55$ requests/s。随后处理 B：50 根 250 ms 的柱子达标，另外 50 根超标，得到 $50\div25=2$ requests/s。结果表还保留 Throughput：A 是 $100\div20=5$，B 是 $100\div25=4$。蓝色表示达标，灰色表示超标，橙色表示目标。收尾的 GPU 小卡问：请求开始前，模型和已存 token 历史（KV cache）各占多少空间？
 
-**公式与符号。** 对这一批请求：
+**公式与符号。** 对任意一批 $b\in\{A,B\}$：
 
-$$G=\frac{N_{\mathrm{on\ target}}}{T},\qquad N_{\mathrm{on\ target}}=\sum_{i=1}^{N}\mathbf{1}[L_i\le L_{\mathrm{target}}]$$
+$$G_b=\frac{N_{\mathrm{on\ target},b}}{T_b},\qquad N_{\mathrm{on\ target},b}=\sum_{i=1}^{N}\mathbf{1}[L^b_i\le L_{\mathrm{target}}]$$
 
-- $G$：Goodput，每秒完成多少个达标请求。
-- $N_{\mathrm{on\ target}}$：E2E 总延迟达到目标的完成请求数，这里是 51。
-- $N$：全部完成请求数，这里是 100。
-- $L_i$：第 $i$ 个请求的 E2E 总延迟，量法来自第 4 步。
-- $L_{\mathrm{target}}$：本例构造的 E2E 上限，250 ms。
-- $\mathbf{1}[L_i\le L_{\mathrm{target}}]$：第 $i$ 个请求达标时取 1，否则取 0。
-- $T$：第 7 步的整批测试窗口，20 s。
+- $b$：批次标签，A 或 B。
+- $G_b$：批次 $b$ 的 Goodput，每秒完成多少个达标请求。
+- $N_{\mathrm{on\ target},b}$：批次 $b$ 中 E2E 总延迟达到目标的完成请求数，A 为 51，B 为 50。
+- $N$：每批全部完成请求数，都是 100。
+- $L^b_i$：批次 $b$ 中第 $i$ 个请求的 E2E 总延迟，量法来自第 4 步。
+- $L_{\mathrm{target}}$：本例构造的 E2E 上限，两批都是 250 ms。
+- $\mathbf{1}[L^b_i\le L_{\mathrm{target}}]$：第 $i$ 个请求达标时取 1，否则取 0。
+- $T_b$：第 7 步的整批测试窗口，A 为 20 s，B 为 25 s。
 
 **代入图上的数。**
 
-$$N_{\mathrm{on\ target}}=51\times1+48\times0+1\times0=51$$
+$$N_{\mathrm{on\ target},A}=51\times1+48\times0+1\times0=51$$
 
-$$G=\frac{51\ \mathrm{requests}}{20\ \mathrm{s}}=2.55\ \mathrm{requests/s},\qquad Q=\frac{100\ \mathrm{requests}}{20\ \mathrm{s}}=5\ \mathrm{requests/s}$$
+$$G_A=\frac{51\ \mathrm{requests}}{20\ \mathrm{s}}=2.55\ \mathrm{requests/s},\qquad Q_A=\frac{100\ \mathrm{requests}}{20\ \mathrm{s}}=5\ \mathrm{requests/s}$$
 
-zero-to-sglang 第 1 部分第 5 章 §3.2 把 Goodput 定义为满足延迟约束的吞吐；§§5.1–5.2 要求先定延迟目标，再排除超限请求。课程例子使用 TTFT 上限。本步改用构造的 E2E ≤ 250 ms，以便复用第 5–7 步的同一批请求；这个值不是课程默认值，也不是 SGLang 默认值。服务等级协议（SLA）是更完整的延迟目标，可以同时给 TTFT 和 TPOT 设上限，这些其他条件没有画在图上。如果没有完成请求达到目标，Goodput 就是 0，即使 Throughput 不是 0。
+$$N_{\mathrm{on\ target},B}=50\times1+49\times0+1\times0=50$$
+
+$$G_B=\frac{50\ \mathrm{requests}}{25\ \mathrm{s}}=2\ \mathrm{requests/s},\qquad Q_B=\frac{100\ \mathrm{requests}}{25\ \mathrm{s}}=4\ \mathrm{requests/s}$$
+
+zero-to-sglang 第 1 部分第 5 章 §3.2 把 Goodput 定义为满足延迟约束的吞吐；§§5.1–5.2 要求先定延迟目标，再排除超限请求。课程例子使用 TTFT 上限。本步改用构造的 E2E ≤ 250 ms，以便复用第 5–7 步的同一两批请求；这个值不是课程默认值，也不是 SGLang 默认值。服务等级协议（SLA）是更完整的延迟目标，可以同时给 TTFT 和 TPOT 设上限，这些其他条件没有画在图上。如果没有完成请求达到目标，Goodput 就是 0，即使 Throughput 不是 0。
 
 **接下来。** 下一章回答 GPU 小卡的问题：请求开始前，模型和已存 token 历史各占多少显存？
 

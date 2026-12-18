@@ -33,6 +33,27 @@ build 139 页，transcript 双跑同 SHA，readability、deep-check、zh-check�
 截图 `.bot/out/omni61-source-notes/zh-390.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
 本地页 `http://localhost:4326/learning-sglang/omni/ch/10-vocoder-optimization/?step=1`（server 轮末关闭）。
 
+## lane k2 · 2026-12-17 · ML-162：Ch.1 Steps 5–8 的 A/B Goodput 与手机接缝
+
+- **起点与范围**：HEAD＝`5f62a0f28d`，工作树干净。ML-231、ML-233～242 已有本线未审材料，两个有效 P0 已有修复；按 direction 接最老未覆盖合格项 **ML-162**。只改 Ch.1 Steps 5–8 及 Step 5→6→7→8 接缝、共享数字、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 13)`，没有可定位布局行。
+- **Goodput 修复**：Step 8 用同一 `E2E ≤ 250 ms` 目标和同一 0–2000 ms 刻度并排放 A/B。A 为 `51 on target + 49 over target`、`51÷20=2.55 requests/s`；B 为 `50 on target + 50 over target`、`50÷25=2 requests/s`。Throughput 保留 `100÷20=5` 与 `100÷25=4`；所有结果从 `numbers.ts` 的分布和窗口推导。
+- **接缝与手机**：Steps 5–7 保留原分布、P50/P99、20/25 s 窗口与逐相机制，改为共享手机构图，不再纵向堆两张大面板。Step 8 保留构造值／非默认声明、GPU 小卡和 `saved token history`，没有引入未解释的 `KV cache`。Steps 5–6 手机有相邻蓝色 E2E 色块与标签；Step 7 的时钟端点仍由表头和共享 0–25 s 说明保留。
+- **独立 reviewer**：首轮拒绝手机声明、GPU 交接与 Steps 5–7 首屏几何；第二轮确认前三项关闭后指出 Steps 5–6 缺蓝色 E2E 图例。补齐后终审 **Steps 5–8 scoped GO：各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。另验 48 个手机终态、29 相中文手机链、蓝色图例间距、reduced-motion 与 drawer 焦点。真实儿童冷读未运行。
+- **定向审计**：production preview 上 `.bot/out/ml162-audit/report.json` 为 **16 entries／86 stage states、8 deep states、12 text chain states、36 final seam states、29 normal-seam states，`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous／reduced、双语抽屉和 Steps 5–7 终态及接缝；逐相核对两组颜色、计数、公式、图例、ARIA、文字几何和手机首屏。最低桌面可见字 **10.005787 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `c801afd5fc7a875e1566cde4bfe17f44d697c3502448ab5178ac8ec34b7fadb1`、8 steps、0 flags；全章 readability **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文和中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **来源与剩余**：读取 zero-to-sglang Part I Chapter 5 §§3.2、5.1–5.2，Goodput 只数满足延迟目标的完成请求；250 ms 与两批数据仍是构造例，不是本机实测或课程默认值。代表图 `.bot/out/ml162-audit/step8-zh-390-direct-p5.png`；当前模型和 reviewer 均不能读取 PNG，未目检。真实儿童冷读、真实模型／GPU benchmark、辅助技术和全站回归未运行。检查使用本树 **4325 production preview**，轮末关闭；另有 **4324 dev server** 同样轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **修复与剩余**：ML-162 的作者范围已覆盖，finding 保持开放，新增／关闭协调 finding **0／0**。下一单元先重读 direction／review，接最老未覆盖合格 ML 项，不重做 ML-231、ML-233～242 或本单元。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.1 Steps 5–8 | 两批用同一把延迟尺；只数 250 ms 内的请求，A 得 2.55、B 得 2 requests/s。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.1 Steps 5–8 的 ML-162 作者返工，补齐 A/B Goodput 并修好手机接缝。
+独立 reviewer 终审 scoped GO：各 12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 139 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中 mobile 与完整定向审计全过。
+截图 `.bot/out/ml162-audit/step8-zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实模型／GPU benchmark 未运行。
+本地页 `http://localhost:4325/learning-sglang/ml-sys/ch/01-measure-inference/?step=8`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-17 · ML-242：Ch.44 Step 2 的 m8n8 操作数消费链
 
 - **起点与范围**：HEAD＝`19960ad456`，工作树干净。ML-231、ML-233～241 已推送且留审，按 direction 接最老合格新项 **ML-242**。只改 Ch.44 Step 2 及 Step 1→2→3 接缝、双语 deep／MDX、z2s 对照、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 13)`，没有可定位布局行。

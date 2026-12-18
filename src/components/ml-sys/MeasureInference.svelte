@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { DEMO_REQUEST_SENT_MS, DEMO_FIRST_TOKEN_MS, DEMO_TTFT_MS, DEMO_TTFT_SECONDS, DEMO_TTFT_FRACTION, DEMO_OUTPUT_TOKEN_TIMES_MS, DEMO_ITL_GAPS_MS, DEMO_POST_FIRST_GAP_COUNT, DEMO_ITL_TOTAL_MS, DEMO_TPOT_MS, DEMO_LAST_TOKEN_MS, DEMO_E2E_MS, DEMO_E2E_GROUPS, DEMO_COMPARISON_E2E_GROUPS, DEMO_SORTED_E2E_MS, DEMO_COMPARISON_SORTED_E2E_MS, DEMO_UNSORTED_ORDER, DEMO_PERCENTILE_REQUEST_COUNT, DEMO_P50_RANK, DEMO_P50_MS, DEMO_COMPARISON_P50_MS, DEMO_AT_MOST_P50_COUNT, DEMO_AT_MOST_COMPARISON_P50_COUNT, DEMO_P99_RANK, DEMO_P99_MS, DEMO_COMPARISON_P99_MS, DEMO_AT_MOST_P99_COUNT, DEMO_AT_MOST_COMPARISON_P99_COUNT, DEMO_SLOWEST_E2E_MS, DEMO_SLOWEST_OVER_P50, DEMO_COMPARISON_SLOWEST_OVER_P50, DEMO_SLOWEST_OVER_P99_MS, DEMO_COMPARISON_SLOWEST_OVER_P99_MS, DEMO_MEASUREMENT_WINDOW_SECONDS, DEMO_COMPARISON_WINDOW_SECONDS, DEMO_REQUEST_THROUGHPUT_PER_SECOND, DEMO_COMPARISON_THROUGHPUT_PER_SECOND, DEMO_THROUGHPUT_CLOCK_TICK_SECONDS, DEMO_GOODPUT_E2E_TARGET_MS, DEMO_GOODPUT_REQUEST_COUNT, DEMO_GOODPUT_OVER_TARGET_COUNT, DEMO_GOODPUT_PER_SECOND } from '../../ml-sys/numbers';
+  import { DEMO_REQUEST_SENT_MS, DEMO_FIRST_TOKEN_MS, DEMO_TTFT_MS, DEMO_TTFT_SECONDS, DEMO_TTFT_FRACTION, DEMO_OUTPUT_TOKEN_TIMES_MS, DEMO_ITL_GAPS_MS, DEMO_POST_FIRST_GAP_COUNT, DEMO_ITL_TOTAL_MS, DEMO_TPOT_MS, DEMO_LAST_TOKEN_MS, DEMO_E2E_MS, DEMO_E2E_GROUPS, DEMO_COMPARISON_E2E_GROUPS, DEMO_SORTED_E2E_MS, DEMO_COMPARISON_SORTED_E2E_MS, DEMO_UNSORTED_ORDER, DEMO_PERCENTILE_REQUEST_COUNT, DEMO_P50_RANK, DEMO_P50_MS, DEMO_COMPARISON_P50_MS, DEMO_AT_MOST_P50_COUNT, DEMO_AT_MOST_COMPARISON_P50_COUNT, DEMO_P99_RANK, DEMO_P99_MS, DEMO_COMPARISON_P99_MS, DEMO_AT_MOST_P99_COUNT, DEMO_AT_MOST_COMPARISON_P99_COUNT, DEMO_SLOWEST_E2E_MS, DEMO_SLOWEST_OVER_P50, DEMO_COMPARISON_SLOWEST_OVER_P50, DEMO_SLOWEST_OVER_P99_MS, DEMO_COMPARISON_SLOWEST_OVER_P99_MS, DEMO_MEASUREMENT_WINDOW_SECONDS, DEMO_COMPARISON_WINDOW_SECONDS, DEMO_REQUEST_THROUGHPUT_PER_SECOND, DEMO_COMPARISON_THROUGHPUT_PER_SECOND, DEMO_THROUGHPUT_CLOCK_TICK_SECONDS, DEMO_GOODPUT_E2E_TARGET_MS, DEMO_GOODPUT_REQUEST_COUNT, DEMO_GOODPUT_OVER_TARGET_COUNT, DEMO_GOODPUT_PER_SECOND, DEMO_COMPARISON_GOODPUT_REQUEST_COUNT, DEMO_COMPARISON_GOODPUT_OVER_TARGET_COUNT, DEMO_COMPARISON_GOODPUT_PER_SECOND } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -32,8 +32,8 @@
     caption: `A finishes ${DEMO_PERCENTILE_REQUEST_COUNT} requests in ${DEMO_MEASUREMENT_WINDOW_SECONDS} s; B needs ${DEMO_COMPARISON_WINDOW_SECONDS} s. Their throughput is ${DEMO_REQUEST_THROUGHPUT_PER_SECOND} versus ${DEMO_COMPARISON_THROUGHPUT_PER_SECOND} requests/s.`,
     captionZh: `A 用 ${DEMO_MEASUREMENT_WINDOW_SECONDS} 秒完成 ${DEMO_PERCENTILE_REQUEST_COUNT} 个请求，B 用 ${DEMO_COMPARISON_WINDOW_SECONDS} 秒。吞吐量分别为每秒 ${DEMO_REQUEST_THROUGHPUT_PER_SECOND} 和 ${DEMO_COMPARISON_THROUGHPUT_PER_SECOND} 个。`,
   }, {
-    caption: `Keep only requests with E2E at most ${DEMO_GOODPUT_E2E_TARGET_MS} ms. A's Goodput is ${DEMO_GOODPUT_REQUEST_COUNT} ÷ ${DEMO_MEASUREMENT_WINDOW_SECONDS} = ${DEMO_GOODPUT_PER_SECOND} requests/s.`,
-    captionZh: `只数不超过 ${DEMO_GOODPUT_E2E_TARGET_MS} ms 的请求。有效吞吐为 ${DEMO_GOODPUT_REQUEST_COUNT} ÷ ${DEMO_MEASUREMENT_WINDOW_SECONDS} = ${DEMO_GOODPUT_PER_SECOND} requests/s。`,
+    caption: `A's Goodput: ${DEMO_GOODPUT_PER_SECOND} requests/s. B's: ${DEMO_COMPARISON_GOODPUT_PER_SECOND} requests/s.`,
+    captionZh: `A 的有效吞吐为 ${DEMO_GOODPUT_PER_SECOND}，B 为 ${DEMO_COMPARISON_GOODPUT_PER_SECOND} requests/s。`,
   }];
   let step = $state(0);
   $effect(() => {
@@ -60,13 +60,14 @@
   type Batch = {
     id: string; groups: string; sorted: number[]; p50: number; atMostP50: number; p99: number; atMostP99: number;
     slowestOverP50: number; slowestOverP99: number; windowSeconds: number; throughput: number;
+    goodputRequests: number; goodputOverTarget: number; goodput: number;
   };
   const groupText = (groups: { requests: number; latencyMs: number }[]) => groups.map(({ requests, latencyMs }) => `${requests}×${latencyMs}`).join(' + ');
   const batches: Batch[] = [
-    { id: 'A', groups: groupText(DEMO_E2E_GROUPS), sorted: DEMO_SORTED_E2E_MS, p50: DEMO_P50_MS, atMostP50: DEMO_AT_MOST_P50_COUNT, p99: DEMO_P99_MS, atMostP99: DEMO_AT_MOST_P99_COUNT, slowestOverP50: DEMO_SLOWEST_OVER_P50, slowestOverP99: DEMO_SLOWEST_OVER_P99_MS, windowSeconds: DEMO_MEASUREMENT_WINDOW_SECONDS, throughput: DEMO_REQUEST_THROUGHPUT_PER_SECOND },
-    { id: 'B', groups: groupText(DEMO_COMPARISON_E2E_GROUPS), sorted: DEMO_COMPARISON_SORTED_E2E_MS, p50: DEMO_COMPARISON_P50_MS, atMostP50: DEMO_AT_MOST_COMPARISON_P50_COUNT, p99: DEMO_COMPARISON_P99_MS, atMostP99: DEMO_AT_MOST_COMPARISON_P99_COUNT, slowestOverP50: DEMO_COMPARISON_SLOWEST_OVER_P50, slowestOverP99: DEMO_COMPARISON_SLOWEST_OVER_P99_MS, windowSeconds: DEMO_COMPARISON_WINDOW_SECONDS, throughput: DEMO_COMPARISON_THROUGHPUT_PER_SECOND },
+    { id: 'A', groups: groupText(DEMO_E2E_GROUPS), sorted: DEMO_SORTED_E2E_MS, p50: DEMO_P50_MS, atMostP50: DEMO_AT_MOST_P50_COUNT, p99: DEMO_P99_MS, atMostP99: DEMO_AT_MOST_P99_COUNT, slowestOverP50: DEMO_SLOWEST_OVER_P50, slowestOverP99: DEMO_SLOWEST_OVER_P99_MS, windowSeconds: DEMO_MEASUREMENT_WINDOW_SECONDS, throughput: DEMO_REQUEST_THROUGHPUT_PER_SECOND, goodputRequests: DEMO_GOODPUT_REQUEST_COUNT, goodputOverTarget: DEMO_GOODPUT_OVER_TARGET_COUNT, goodput: DEMO_GOODPUT_PER_SECOND },
+    { id: 'B', groups: groupText(DEMO_COMPARISON_E2E_GROUPS), sorted: DEMO_COMPARISON_SORTED_E2E_MS, p50: DEMO_COMPARISON_P50_MS, atMostP50: DEMO_AT_MOST_COMPARISON_P50_COUNT, p99: DEMO_COMPARISON_P99_MS, atMostP99: DEMO_AT_MOST_COMPARISON_P99_COUNT, slowestOverP50: DEMO_COMPARISON_SLOWEST_OVER_P50, slowestOverP99: DEMO_COMPARISON_SLOWEST_OVER_P99_MS, windowSeconds: DEMO_COMPARISON_WINDOW_SECONDS, throughput: DEMO_COMPARISON_THROUGHPUT_PER_SECOND, goodputRequests: DEMO_COMPARISON_GOODPUT_REQUEST_COUNT, goodputOverTarget: DEMO_COMPARISON_GOODPUT_OVER_TARGET_COUNT, goodput: DEMO_COMPARISON_GOODPUT_PER_SECOND },
   ];
-  const PHASE_COUNTS = [3, 5, 5, 6, 6, 5, 12, 5];
+  const PHASE_COUNTS = [3, 5, 5, 6, 6, 5, 12, 6];
   const PHASE_MS = 900, REST_MS = 2500;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -104,15 +105,15 @@
   const DESKTOP_TIME_SCALE = (720 - 35 - 35 - 110) / (DEMO_LAST_TOKEN_MS - DEMO_FIRST_TOKEN_MS);
   const PHONE_TIME_SCALE = (385 - 42 - 48) / (DEMO_LAST_TOKEN_MS - DEMO_FIRST_TOKEN_MS);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [390, 500, 550, 500, 740, 740, 820, 650][step] : [400, 400, 400, 400, 500, 500, 520, 560][step]);
+  const H = $derived(phone ? [390, 500, 550, 500, 304, 304, 310, 310][step] : [400, 400, 400, 400, 500, 500, 520, 540][step]);
 </script>
 
 {#snippet distribution(batch: Batch, bi: number, percentile: 'P50' | 'P99')}
   {@const x = phone ? 20 : 30 + bi * 345}
-  {@const y = phone ? 68 + bi * 310 : 82}
+  {@const y = phone ? 52 + bi * 118 : 82}
   {@const w = phone ? 260 : 310}
-  {@const chartH = phone ? 145 : 180}
-  {@const base = y + 45 + chartH}
+  {@const chartH = phone ? 36 : 180}
+  {@const base = y + (phone ? 28 : 45) + chartH}
   {@const innerW = w - 58}
   {@const barW = innerW / DEMO_PERCENTILE_REQUEST_COUNT - 0.6}
   {@const rank = percentile === 'P50' ? DEMO_P50_RANK : DEMO_P99_RANK}
@@ -124,7 +125,7 @@
   {@const rankX = x + 40 + (rank - 1) * (innerW / DEMO_PERCENTILE_REQUEST_COUNT) + barW / 2}
   <text x={x} y={y} class="legend strong">{batch.id} · {DEMO_PERCENTILE_REQUEST_COUNT} {t('requests', '个请求')} · {sorted ? t('sorted', '已排序') : t('unsorted', '未排序')}</text>
   <text x={x + w} y={y} text-anchor="end" class="tag">{t('blue = E2E', '蓝 = 总延迟')}</text>
-  <text x={x} y={y + 20} class="tag">{batch.groups} ms</text>
+  <text x={x} y={y + (phone ? 14 : 20)} class="tag">{batch.groups} ms</text>
   {#each [DEMO_SLOWEST_E2E_MS, DEMO_SLOWEST_E2E_MS / 2, 0] as tick}
     {@const ty = base - (tick / DEMO_SLOWEST_E2E_MS) * chartH}
     <line x1={x + 40} y1={ty} x2={x + w} y2={ty} stroke="var(--line)" stroke-width="1" />
@@ -140,11 +141,11 @@
   {/each}
   {#if showRank}
     <line x1={rankX} y1={base + 4} x2={rankX} y2={base + 12} stroke="var(--fg)" stroke-width="1.5" />
-    <text x={rankX} y={base + 25} text-anchor="middle" class="tag strong">#{rank}</text>
-    <text x={x} y={base + 49} class="legend strong">{percentile} = {rankMs} ms</text>
-    <text x={x} y={base + 71} class="legend">{t(`${atMost} of ${DEMO_PERCENTILE_REQUEST_COUNT} take at most ${rankMs} ms`, `${DEMO_PERCENTILE_REQUEST_COUNT} 个中有 ${atMost} 个不超过 ${rankMs} ms`)}</text>
+    <text x={rankX} y={base + (phone ? 20 : 25)} text-anchor="middle" class="tag strong">#{rank}</text>
+    <text x={x} y={base + (phone ? 34 : 49)} class="legend strong">{percentile} = {rankMs} ms</text>
+    <text x={x} y={base + (phone ? 48 : 71)} class="legend">{t(`${atMost} of ${DEMO_PERCENTILE_REQUEST_COUNT} take at most ${rankMs} ms`, `${DEMO_PERCENTILE_REQUEST_COUNT} 个中有 ${atMost} 个不超过 ${rankMs} ms`)}</text>
   {/if}
-  <text x={x} y={base + 96} class="legend">{t('slowest', '最慢')} = {DEMO_SLOWEST_E2E_MS} ms{percentile === 'P50' && showRank ? ` = ${batch.slowestOverP50} × P50` : percentile === 'P99' && showDiff ? ` = P99 + ${batch.slowestOverP99} ms` : ''}</text>
+  <text x={x} y={base + (phone ? 62 : 96)} class="legend">{t('slowest', '最慢')} = {DEMO_SLOWEST_E2E_MS} ms{percentile === 'P50' && showRank ? ` = ${batch.slowestOverP50} × P50` : percentile === 'P99' && showDiff ? ` = P99 + ${batch.slowestOverP99} ms` : ''}</text>
 {/snippet}
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -329,140 +330,182 @@
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('SSE example · 1 token/delta · schematic cards', '构造 SSE · 每个 delta 一个 token · 卡片仅示意')}</text>
       {:else if step < 6}
-        <text x={phone ? 20 : 35} y="26" class="rowlabel">{phone ? t('A/B · sorted E2E (ms)', 'A/B · 排序后的总延迟（ms）') : t('A/B · E2E shortest to longest (ms)', 'A/B · 总延迟从短到长（ms）')}</text>
-        <text x={phone ? 20 : 35} y="50" class="legend strong">{step === 4 ? t('P50 = latency at request #50 after sorting', 'P50 = 排序后第 50 个请求的总延迟') : t('P99 = latency at request #99 after sorting', 'P99 = 排序后第 99 个请求的总延迟')}</text>
-        {#each batches as batch, bi}
-          {@render distribution(batch, bi, step === 4 ? 'P50' : 'P99')}
-        {/each}
-        {#if step === 4 && phase >= 5}
-          <text x={W / 2} y={H - 55} text-anchor="middle" class="legend strong">B − A = {batches[1].p50 - batches[0].p50} ms {t('at P50', '（P50）')}</text>
-        {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Two constructed batches; no local benchmark.', '两批构造例，不是本机实测。')}</text>
-      {:else if step === 6}
-        <text x={phone ? 20 : 35} y="28" class="rowlabel">{phone ? t('A/B · whole-test clocks', 'A/B · 整批时钟') : t('A/B · completions and whole-test time', 'A/B · 完成数与整批时间')}</text>
-        <text x={phone ? 20 : 35} y="52" class="legend strong">{phone ? t('Throughput = completions ÷ seconds', '吞吐量 = 完成数 ÷ 秒数') : t('Throughput = completed requests ÷ whole-test seconds', '吞吐量 = 完成的请求数 ÷ 整批秒数')}</text>
-        {#each batches as batch, bi}
-          {@const x = phone ? 20 : 30 + bi * 345}
-          {@const y = phone ? 68 + bi * 340 : 82}
-          {@const w = phone ? 260 : 310}
-          {@const clock = batchClock(bi)}
-          {@const complete = batchComplete(bi)}
-          <text x={x} y={y} class="legend strong">{batch.id} · {DEMO_PERCENTILE_REQUEST_COUNT} {t('requests', '个请求')}</text>
-          <text x={x + w} y={y} text-anchor="end" class="tag strong">clock = {clock} / {batch.windowSeconds} s</text>
-          {#each Array.from({ length: DEMO_PERCENTILE_REQUEST_COUNT }, (_, i) => i) as i}
-            <rect x={x + 20 + (i % 10) * 18} y={y + 30 + Math.floor(i / 10) * 16} width="12" height="12" rx="2"
-              fill={i < complete ? 'var(--accent)' : 'var(--bg)'} stroke={i < complete ? 'var(--accent)' : 'var(--line)'} />
-          {/each}
-          <line x1={x + 20} y1={y + 207} x2={x + w} y2={y + 207} stroke="var(--line)" stroke-width="3" />
-          <line x1={x + 20} y1={y + 207} x2={x + 20 + (w - 20) * clock / THROUGHPUT_AXIS_SECONDS} y2={y + 207} stroke="var(--fg)" stroke-width="3" />
-          <line x1={x + 20 + (w - 20) * batch.windowSeconds / THROUGHPUT_AXIS_SECONDS} y1={y + 201} x2={x + 20 + (w - 20) * batch.windowSeconds / THROUGHPUT_AXIS_SECONDS} y2={y + 213} stroke="var(--fg)" stroke-width="2" />
-          <text x={x + 20} y={y + 226} class="tag">{t('0 = test start', '0 = 测试开始')}</text>
-          <text x={x + w} y={y + 226} text-anchor="end" class="tag">{THROUGHPUT_AXIS_SECONDS} s</text>
-          <text x={x} y={y + 251} class="legend">{complete} / {DEMO_PERCENTILE_REQUEST_COUNT} {t('complete', '已完成')}</text>
-          {#if throughputShown(bi)}
-            <text x={x} y={y + 282} class="legend strong">{t('Throughput', '吞吐量')} = {DEMO_PERCENTILE_REQUEST_COUNT} ÷ {batch.windowSeconds} = {batch.throughput} requests/s</text>
-          {/if}
-        {/each}
-        <text x={W / 2} y={H - 95} text-anchor="middle" class="legend">{t(`blue = completed · shared 0–${THROUGHPUT_AXIS_SECONDS} s clock`, `蓝 = 完成 · 共用 0–${THROUGHPUT_AXIS_SECONDS} s 时钟`)}</text>
-        <text x={W / 2} y={H - 70} text-anchor="middle" class="legend">{t('Even fills = average · completion gaps vary', '均匀填格 = 平均速率 · 完成间隔可变')}</text>
-        <text x={W / 2} y={H - 45} text-anchor="middle" class="legend">{t('Requests overlap; E2E does not sum to the window.', '请求重叠执行；E2E 不能相加成整批窗口。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Two constructed batches; no local benchmark.', '两批构造例，不是本机实测。')}</text>
-      {:else}
-        <text x={phone ? 20 : 35} y="28" class="rowlabel">{phone ? t('A · on-target requests only', 'A · 只留达标请求') : t('A · keep requests that meet the E2E target', 'A · 只留达到 E2E 目标的请求')}</text>
-        <text x={phone ? 20 : 35} y="52" class="legend strong">{phone ? t('Goodput = on-target ÷ seconds', 'Goodput = 达标数 ÷ 秒数') : t('Goodput = on-target completions ÷ whole-test seconds', 'Goodput = 达标完成数 ÷ 整批秒数')}</text>
-        {#if !phone}
-          {@const base = 320}
-          {@const chartH = 200}
-          {@const innerW = 590}
-          {@const barW = innerW / DEMO_PERCENTILE_REQUEST_COUNT - 0.6}
-          <text x="35" y="82" class="legend strong">A · {DEMO_PERCENTILE_REQUEST_COUNT} {t('requests · sorted', '个请求 · 已排序')}</text>
-          <text x="660" y="82" text-anchor="end" class="tag">{groupText(DEMO_E2E_GROUPS)} ms</text>
-          {#each [DEMO_SLOWEST_E2E_MS, DEMO_SLOWEST_E2E_MS / 2, 0] as tick}
-            {@const ty = base - (tick / DEMO_SLOWEST_E2E_MS) * chartH}
-            <line x1="70" y1={ty} x2="660" y2={ty} stroke="var(--line)" stroke-width="1" />
-            <text x="62" y={ty + 4} text-anchor="end" class="tag">{tick}</text>
-          {/each}
-          {#each DEMO_SORTED_E2E_MS as latency, i}
-            {@const height = (latency / DEMO_SLOWEST_E2E_MS) * chartH}
-            <rect x={70 + i * (innerW / DEMO_PERCENTILE_REQUEST_COUNT)} y={base - height} width={barW} height={height} rx="0.5"
-              fill={phase < 2 ? 'var(--fg)' : latency <= DEMO_GOODPUT_E2E_TARGET_MS ? 'var(--accent)' : 'var(--line)'} />
-          {/each}
-          {#if phase >= 1}
-            {@const targetY = base - (DEMO_GOODPUT_E2E_TARGET_MS / DEMO_SLOWEST_E2E_MS) * chartH}
-            <line x1="70" y1={targetY} x2="660" y2={targetY} stroke="var(--gen)" stroke-width="3" stroke-dasharray="7 4" />
-            <text x="660" y={targetY - 8} text-anchor="end" class="tag strong" style="fill: var(--gen)">{t('target', '目标')} · E2E ≤ {DEMO_GOODPUT_E2E_TARGET_MS} ms</text>
-          {/if}
-          <rect x="35" y="390" width="315" height="86" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="55" y="416" class="legend strong">THROUGHPUT · {t('all 100 complete', '全部 100 个完成')}</text>
-          <text x="55" y="451" class="formula small">{DEMO_PERCENTILE_REQUEST_COUNT} ÷ {DEMO_MEASUREMENT_WINDOW_SECONDS} = {DEMO_REQUEST_THROUGHPUT_PER_SECOND} requests/s</text>
-          {#if phase >= 3}
-            <text x="360" y="360" text-anchor="middle" class="legend strong">{DEMO_GOODPUT_REQUEST_COUNT} {t('on target', '个达标')} + {DEMO_GOODPUT_OVER_TARGET_COUNT} {t('over target', '个超标')} = {DEMO_PERCENTILE_REQUEST_COUNT}</text>
-          {/if}
-          {#if phase >= 4}
-            <rect x="370" y="390" width="315" height="86" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="390" y="416" class="legend strong">GOODPUT · {t('only 51 on target', '只有 51 个达标')}</text>
-            <text x="390" y="451" class="formula small">{DEMO_GOODPUT_REQUEST_COUNT} ÷ {DEMO_MEASUREMENT_WINDOW_SECONDS} = {DEMO_GOODPUT_PER_SECOND} requests/s</text>
-          {/if}
-          {#if phase >= 2}
-            <rect x="70" y="494" width="24" height="6" fill="var(--accent)" />
-            <text x="102" y="502" class="legend">{t('blue = 51 on target', '蓝 = 51 个达标')}</text>
-            <rect x="250" y="494" width="24" height="6" fill="var(--line)" />
-            <text x="282" y="502" class="legend">{t('grey = 49 over target', '灰 = 49 个超标')}</text>
-          {/if}
-          {#if phase >= 1}
-            <line x1="455" y1="497" x2="479" y2="497" stroke="var(--gen)" stroke-width="3" stroke-dasharray="7 4" />
-            <text x="487" y="502" class="legend">{t('orange = target', '橙 = 目标')}</text>
-          {/if}
-        {:else}
-          {@const base = 290}
-          {@const chartH = 180}
+        <text x={phone ? 20 : 35} y={phone ? 16 : 26} class="rowlabel">{phone ? t('A/B · sorted E2E (ms)', 'A/B · 排序后的总延迟（ms）') : t('A/B · E2E shortest to longest (ms)', 'A/B · 总延迟从短到长（ms）')}</text>
+        <text x={phone ? 20 : 35} y={phone ? 34 : 50} class="legend strong">{step === 4 ? t('P50 = latency at request #50 after sorting', 'P50 = 排序后第 50 个请求的总延迟') : t('P99 = latency at request #99 after sorting', 'P99 = 排序后第 99 个请求的总延迟')}</text>
+        {#if phone}
+          {@const percentile = step === 4 ? 'P50' : 'P99'}
+          {@const base = 160}
+          {@const chartH = 50}
           {@const innerW = 235}
-          {@const barW = innerW / DEMO_PERCENTILE_REQUEST_COUNT - 0.45}
-          <text x="20" y="78" class="legend strong">A · {DEMO_PERCENTILE_REQUEST_COUNT} {t('requests · sorted', '个请求 · 已排序')}</text>
-          <text x="20" y="96" class="tag">{groupText(DEMO_E2E_GROUPS)} ms</text>
+          {@const slot = innerW / DEMO_PERCENTILE_REQUEST_COUNT}
+          {@const barW = slot / 2 - 0.15}
+          {@const rank = percentile === 'P50' ? DEMO_P50_RANK : DEMO_P99_RANK}
+          {#each batches as batch, bi}
+            {@const sorted = percentile === 'P99' || phase >= bi + 1}
+            <text x="20" y={52 + bi * 32} class="legend strong">{batch.id} · {t(bi === 0 ? 'left bar' : 'right bar', bi === 0 ? '左柱' : '右柱')} · {DEMO_PERCENTILE_REQUEST_COUNT} {t('requests', '个请求')} · {sorted ? t('sorted', '已排序') : t('unsorted', '未排序')}</text>
+            <text x="20" y={68 + bi * 32} class="tag">{batch.groups} ms</text>
+          {/each}
+          <rect x="196" y="63" width="12" height="5" fill="var(--accent)" />
+          <text x="214" y="68" class="tag">{t('blue = E2E', '蓝 = 总延迟')}</text>
           {#each [DEMO_SLOWEST_E2E_MS, DEMO_SLOWEST_E2E_MS / 2, 0] as tick}
             {@const ty = base - (tick / DEMO_SLOWEST_E2E_MS) * chartH}
             <line x1="45" y1={ty} x2="280" y2={ty} stroke="var(--line)" stroke-width="1" />
             <text x="40" y={ty + 4} text-anchor="end" class="tag">{tick}</text>
           {/each}
-          {#each DEMO_SORTED_E2E_MS as latency, i}
-            {@const height = (latency / DEMO_SLOWEST_E2E_MS) * chartH}
-            <rect x={45 + i * (innerW / DEMO_PERCENTILE_REQUEST_COUNT)} y={base - height} width={barW} height={height} rx="0.3"
-              fill={phase < 2 ? 'var(--fg)' : latency <= DEMO_GOODPUT_E2E_TARGET_MS ? 'var(--accent)' : 'var(--line)'} />
+          {#each Array.from({ length: DEMO_PERCENTILE_REQUEST_COUNT }, (_, id) => id) as id (id)}
+            {#each batches as batch, bi (batch.id)}
+              {@const sorted = percentile === 'P99' || phase >= bi + 1}
+              {@const showRank = percentile === 'P50' ? phase >= 3 + bi : phase >= 1 + bi * 2}
+              {@const position = sorted ? id : DEMO_UNSORTED_ORDER.indexOf(id)}
+              {@const latency = batch.sorted[id]}
+              {@const height = (latency / DEMO_SLOWEST_E2E_MS) * chartH}
+              <rect x={45 + position * slot + bi * slot / 2} y={base - height} width={barW} height={height} rx="0.3"
+                fill="var(--accent)" opacity={showRank && id !== rank - 1 && id !== DEMO_PERCENTILE_REQUEST_COUNT - 1 ? 0.3 : 1}
+                animate:flip={{ duration: 450 }} />
+            {/each}
           {/each}
-          {#if phase >= 1}
-            {@const targetY = base - (DEMO_GOODPUT_E2E_TARGET_MS / DEMO_SLOWEST_E2E_MS) * chartH}
-            <line x1="45" y1={targetY} x2="280" y2={targetY} stroke="var(--gen)" stroke-width="3" stroke-dasharray="7 4" />
-            <text x="280" y={targetY - 8} text-anchor="end" class="tag strong" style="fill: var(--gen)">E2E ≤ {DEMO_GOODPUT_E2E_TARGET_MS} ms</text>
+          {#each batches as batch, bi}
+            {@const rankMs = percentile === 'P50' ? batch.p50 : batch.p99}
+            {@const atMost = percentile === 'P50' ? batch.atMostP50 : batch.atMostP99}
+            {@const showRank = percentile === 'P50' ? phase >= 3 + bi : phase >= 1 + bi * 2}
+            {@const showDiff = percentile === 'P99' && phase >= 2 + bi * 2}
+            {@const rankX = 45 + (rank - 1) * slot + bi * slot / 2 + barW / 2}
+            {#if showRank}
+              <line x1={rankX} y1={base + 4} x2={rankX} y2={base + 12} stroke="var(--fg)" stroke-width="1.5" />
+              <text x="20" y={180 + bi * 32} class="legend strong">{batch.id} · {percentile} = {rankMs} ms · #{rank}</text>
+              <text x="20" y={196 + bi * 32} class="legend">{t(`${atMost} of ${DEMO_PERCENTILE_REQUEST_COUNT} take at most ${rankMs} ms`, `${DEMO_PERCENTILE_REQUEST_COUNT} 个中有 ${atMost} 个不超过 ${rankMs} ms`)}</text>
+            {/if}
+            <text x="20" y={244 + bi * 16} class="legend">{batch.id} · {t('slowest', '最慢')} = {DEMO_SLOWEST_E2E_MS} ms{percentile === 'P50' && showRank ? ` = ${batch.slowestOverP50} × P50` : percentile === 'P99' && showDiff ? ` = P99 + ${batch.slowestOverP99} ms` : ''}</text>
+          {/each}
+        {:else}
+          {#each batches as batch, bi}
+            {@render distribution(batch, bi, step === 4 ? 'P50' : 'P99')}
+          {/each}
+        {/if}
+        {#if step === 4 && phase >= 5}
+          <text x={W / 2} y={phone ? H - 26 : H - 55} text-anchor="middle" class="legend strong">B − A = {batches[1].p50 - batches[0].p50} ms {t('at P50', '（P50）')}</text>
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Two constructed batches; no local benchmark.', '两批构造例，不是本机实测。')}</text>
+      {:else if step === 6}
+        <text x={phone ? 20 : 35} y={phone ? 16 : 28} class="rowlabel">{phone ? t('A/B · whole-test clocks', 'A/B · 整批时钟') : t('A/B · completions and whole-test time', 'A/B · 完成数与整批时间')}</text>
+        <text x={phone ? 20 : 35} y={phone ? 34 : 52} class="legend strong">{phone ? t('Throughput = completions ÷ seconds', '吞吐量 = 完成数 ÷ 秒数') : t('Throughput = completed requests ÷ whole-test seconds', '吞吐量 = 完成的请求数 ÷ 整批秒数')}</text>
+        {#each batches as batch, bi}
+          {@const x = phone ? 20 : 30 + bi * 345}
+          {@const y = phone ? 46 + bi * 94 : 82}
+          {@const w = phone ? 260 : 310}
+          {@const clock = batchClock(bi)}
+          {@const complete = batchComplete(bi)}
+          <text x={x} y={phone ? y + 4 : y} class="legend strong">{batch.id} · {DEMO_PERCENTILE_REQUEST_COUNT} {t('requests', '个请求')}</text>
+          <text x={x + w} y={phone ? y + 4 : y} text-anchor="end" class="tag strong">clock = {clock} / {batch.windowSeconds} s</text>
+          {#each Array.from({ length: DEMO_PERCENTILE_REQUEST_COUNT }, (_, i) => i) as i}
+            <rect x={x + 20 + (i % (phone ? 20 : 10)) * (phone ? 10 : 18)} y={y + (phone ? 8 : 30) + Math.floor(i / (phone ? 20 : 10)) * (phone ? 6 : 16)} width={phone ? 8 : 12} height={phone ? 4 : 12} rx="2"
+              fill={i < complete ? 'var(--accent)' : 'var(--bg)'} stroke={i < complete ? 'var(--accent)' : 'var(--line)'} />
+          {/each}
+          <line x1={x + 20} y1={y + (phone ? 44 : 207)} x2={x + w} y2={y + (phone ? 44 : 207)} stroke="var(--line)" stroke-width="3" />
+          <line x1={x + 20} y1={y + (phone ? 44 : 207)} x2={x + 20 + (w - 20) * clock / THROUGHPUT_AXIS_SECONDS} y2={y + (phone ? 44 : 207)} stroke="var(--fg)" stroke-width="3" />
+          <line x1={x + 20 + (w - 20) * batch.windowSeconds / THROUGHPUT_AXIS_SECONDS} y1={y + (phone ? 38 : 201)} x2={x + 20 + (w - 20) * batch.windowSeconds / THROUGHPUT_AXIS_SECONDS} y2={y + (phone ? 50 : 213)} stroke="var(--fg)" stroke-width="2" />
+          {#if !phone}
+            <text x={x + 20} y={y + 226} class="tag">{t('0 = test start', '0 = 测试开始')}</text>
+            <text x={x + w} y={y + 226} text-anchor="end" class="tag">{THROUGHPUT_AXIS_SECONDS} s</text>
           {/if}
+          <text x={x} y={y + (phone ? 66 : 251)} class="legend">{complete} / {DEMO_PERCENTILE_REQUEST_COUNT} {t('complete', '已完成')}</text>
+          {#if throughputShown(bi)}
+            <text x={x} y={y + (phone ? 82 : 282)} class="legend strong">{t('Throughput', '吞吐量')} = {DEMO_PERCENTILE_REQUEST_COUNT} ÷ {batch.windowSeconds} = {batch.throughput} requests/s</text>
+          {/if}
+        {/each}
+        <text x={W / 2} y={phone ? H - 72 : H - 95} text-anchor="middle" class="legend">{t(`blue = completed · shared 0–${THROUGHPUT_AXIS_SECONDS} s clock`, `蓝 = 完成 · 共用 0–${THROUGHPUT_AXIS_SECONDS} s 时钟`)}</text>
+        <text x={W / 2} y={phone ? H - 56 : H - 70} text-anchor="middle" class="legend">{t('Even fills = average · completion gaps vary', '均匀填格 = 平均速率 · 完成间隔可变')}</text>
+        <text x={W / 2} y={phone ? H - 40 : H - 45} text-anchor="middle" class="legend">{t('Requests overlap; E2E does not sum to the window.', '请求重叠执行；E2E 不能相加成整批窗口。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Two constructed batches; no local benchmark.', '两批构造例，不是本机实测。')}</text>
+      {:else}
+        <text x={phone ? 20 : 35} y={phone ? 16 : 28} class="rowlabel">{phone ? t('A/B · on-target requests only', 'A/B · 只留达标请求') : t('A/B · keep requests that meet the E2E target', 'A/B · 只留达到 E2E 目标的请求')}</text>
+        <text x={phone ? 20 : 35} y={phone ? 34 : 52} class="legend strong">{phone ? t('Goodput = on-target ÷ seconds', 'Goodput = 达标数 ÷ 秒数') : t('Goodput = on-target completions ÷ whole-test seconds', 'Goodput = 达标完成数 ÷ 整批秒数')}</text>
+        {@const base = phone ? 155 : 260}
+        {@const chartH = phone ? 45 : 150}
+        {@const innerW = phone ? 235 : 590}
+        {@const slot = innerW / DEMO_PERCENTILE_REQUEST_COUNT}
+        {@const barW = slot / 2 - (phone ? 0.15 : 0.3)}
+        {#each batches as batch, bi}
+          <text x={phone ? 20 : 35 + bi * 340} y={phone ? 52 + bi * 32 : 82} class="legend strong">{batch.id} · {t(bi === 0 ? 'left bar' : 'right bar', bi === 0 ? '左柱' : '右柱')} · {DEMO_PERCENTILE_REQUEST_COUNT} {t('requests', '个请求')}</text>
+          <text x={phone ? 20 : 35 + bi * 340} y={phone ? 68 + bi * 32 : 102} class="tag">{batch.groups} ms</text>
+        {/each}
+        {#each [DEMO_SLOWEST_E2E_MS, DEMO_SLOWEST_E2E_MS / 2, 0] as tick}
+          {@const ty = base - (tick / DEMO_SLOWEST_E2E_MS) * chartH}
+          <line x1={phone ? 45 : 70} y1={ty} x2={phone ? 280 : 660} y2={ty} stroke="var(--line)" stroke-width="1" />
+          {#if !phone || tick !== 0}<text x={phone ? 40 : 62} y={ty + 4} text-anchor="end" class="tag">{tick}</text>{/if}
+        {/each}
+        {#each Array.from({ length: DEMO_PERCENTILE_REQUEST_COUNT }, (_, i) => i) as i}
+          {#each batches as batch, bi}
+            {@const latency = batch.sorted[i]}
+            {@const height = (latency / DEMO_SLOWEST_E2E_MS) * chartH}
+            <rect x={(phone ? 45 : 70) + i * slot + bi * slot / 2} y={base - height} width={barW} height={height} rx="0.3"
+              data-request-bar={batch.id} data-rank={i + 1} data-latency={latency}
+              fill={phase < (bi === 0 ? 2 : 4) ? 'var(--fg)' : latency <= DEMO_GOODPUT_E2E_TARGET_MS ? 'var(--accent)' : 'var(--line)'} />
+          {/each}
+        {/each}
+        {#if phase >= 1}
+          {@const targetY = base - (DEMO_GOODPUT_E2E_TARGET_MS / DEMO_SLOWEST_E2E_MS) * chartH}
+          <line x1={phone ? 45 : 70} y1={targetY} x2={phone ? 280 : 660} y2={targetY} stroke="var(--gen)" stroke-width="3" stroke-dasharray="7 4" />
+          <text x={phone ? 280 : 660} y={targetY - 8} text-anchor="end" class="tag strong" style="fill: var(--gen)">{t('target', '目标')} · E2E ≤ {DEMO_GOODPUT_E2E_TARGET_MS} ms</text>
+        {/if}
+        {#if phase >= 3}
+          <text x={phone ? 20 : 35} y={phone ? 168 : 290} class="legend strong">A · {DEMO_GOODPUT_REQUEST_COUNT} {t('on target', '个达标')} + {DEMO_GOODPUT_OVER_TARGET_COUNT} {t('over target', '个超标')}{phone ? '' : ` = ${DEMO_PERCENTILE_REQUEST_COUNT}`}</text>
+        {/if}
+        {#if phase >= 5}
+          <text x={phone ? 20 : 375} y={phone ? 184 : 290} class="legend strong">B · {DEMO_COMPARISON_GOODPUT_REQUEST_COUNT} {t('on target', '个达标')} + {DEMO_COMPARISON_GOODPUT_OVER_TARGET_COUNT} {t('over target', '个超标')}{phone ? '' : ` = ${DEMO_PERCENTILE_REQUEST_COUNT}`}</text>
+        {/if}
+        {#if !phone}
+          <rect x="35" y="305" width="650" height="130" rx="12" fill="var(--bg)" stroke="var(--line)" />
+          <text x="380" y="330" text-anchor="middle" class="legend strong">A</text>
+          <text x="560" y="330" text-anchor="middle" class="legend strong">B</text>
+          <text x="55" y="363" class="legend strong">THROUGHPUT · requests/s</text>
+          <text x="380" y="363" text-anchor="middle" class="formula small">{DEMO_PERCENTILE_REQUEST_COUNT} ÷ {DEMO_MEASUREMENT_WINDOW_SECONDS} = {DEMO_REQUEST_THROUGHPUT_PER_SECOND}</text>
+          <text x="560" y="363" text-anchor="middle" class="formula small">{DEMO_PERCENTILE_REQUEST_COUNT} ÷ {DEMO_COMPARISON_WINDOW_SECONDS} = {DEMO_COMPARISON_THROUGHPUT_PER_SECOND}</text>
+          <text x="55" y="410" class="legend strong">GOODPUT · requests/s</text>
           {#if phase >= 3}
-            <text x="150" y="318" text-anchor="middle" class="legend strong">{DEMO_GOODPUT_REQUEST_COUNT} {t('on target', '个达标')} · {DEMO_GOODPUT_OVER_TARGET_COUNT} {t('over target', '个超标')}</text>
+            <text x="380" y="410" text-anchor="middle" class="formula small">{DEMO_GOODPUT_REQUEST_COUNT} ÷ {DEMO_MEASUREMENT_WINDOW_SECONDS} = {DEMO_GOODPUT_PER_SECOND}</text>
           {/if}
-          <rect x="20" y="345" width="260" height="76" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="35" y="370" class="legend strong">THROUGHPUT · {t('all 100', '全部 100 个')}</text>
-          <text x="35" y="401" class="time">{DEMO_PERCENTILE_REQUEST_COUNT} ÷ {DEMO_MEASUREMENT_WINDOW_SECONDS} = {DEMO_REQUEST_THROUGHPUT_PER_SECOND} requests/s</text>
-          {#if phase >= 4}
-            <rect x="20" y="435" width="260" height="76" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="35" y="460" class="legend strong">GOODPUT · {t('51 on target', '51 个达标')}</text>
-            <text x="35" y="491" class="time">{DEMO_GOODPUT_REQUEST_COUNT} ÷ {DEMO_MEASUREMENT_WINDOW_SECONDS} = {DEMO_GOODPUT_PER_SECOND} requests/s</text>
+          {#if phase >= 5}
+            <text x="560" y="410" text-anchor="middle" class="formula small">{DEMO_COMPARISON_GOODPUT_REQUEST_COUNT} ÷ {DEMO_COMPARISON_WINDOW_SECONDS} = {DEMO_COMPARISON_GOODPUT_PER_SECOND}</text>
           {/if}
-          {#if phase >= 2}
-            <rect x="20" y="532" width="24" height="6" fill="var(--accent)" />
-            <text x="52" y="540" class="legend">{t('blue = 51 on target', '蓝 = 51 个达标')}</text>
-            <rect x="20" y="554" width="24" height="6" fill="var(--line)" />
-            <text x="52" y="562" class="legend">{t('grey = 49 over target', '灰 = 49 个超标')}</text>
+        {:else}
+          <rect x="20" y="190" width="260" height="52" rx="12" fill="var(--bg)" stroke="var(--line)" />
+          <text x="50" y="204" class="tag strong">THROUGHPUT</text>
+          <text x="150" y="204" class="tag strong">GOODPUT</text>
+          <text x="280" y="204" text-anchor="end" class="tag">requests/s</text>
+          <text x="28" y="222" class="tag strong">A</text>
+          <text x="50" y="222" class="tag">{DEMO_PERCENTILE_REQUEST_COUNT} ÷ {DEMO_MEASUREMENT_WINDOW_SECONDS} = {DEMO_REQUEST_THROUGHPUT_PER_SECOND}</text>
+          <text x="28" y="239" class="tag strong">B</text>
+          <text x="50" y="239" class="tag">{DEMO_PERCENTILE_REQUEST_COUNT} ÷ {DEMO_COMPARISON_WINDOW_SECONDS} = {DEMO_COMPARISON_THROUGHPUT_PER_SECOND}</text>
+          {#if phase >= 3}
+            <text x="150" y="222" class="tag strong">{DEMO_GOODPUT_REQUEST_COUNT} ÷ {DEMO_MEASUREMENT_WINDOW_SECONDS} = {DEMO_GOODPUT_PER_SECOND}</text>
           {/if}
-          {#if phase >= 1}
-            <line x1="174" y1="535" x2="194" y2="535" stroke="var(--gen)" stroke-width="3" stroke-dasharray="6 3" />
-            <text x="202" y="540" class="legend">{t('orange = target', '橙 = 目标')}</text>
+          {#if phase >= 5}
+            <text x="150" y="239" class="tag strong">{DEMO_COMPARISON_GOODPUT_REQUEST_COUNT} ÷ {DEMO_COMPARISON_WINDOW_SECONDS} = {DEMO_COMPARISON_GOODPUT_PER_SECOND}</text>
           {/if}
         {/if}
-        {#if phase >= 4}
-          <rect x={phone ? 15 : 160} y={H - 50} width={phone ? 270 : 400} height="26" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x={phone ? 27 : 178} y={H - 30} class="tag strong">GPU</text>
-          <text x={phone ? 76 : 225} y={H - 30} class="legend">{phone ? t('Next: model + token history = ?', '下一章：模型 + 已存 token 历史 = ?') : t('Next: model + saved token history = ? before requests', '下一章：请求前模型 + 已存 token 历史 = ?')}</text>
+        {#if phase >= 2}
+          <rect x={phone ? 20 : 70} y={phone ? 250 : 459} width="24" height="6" fill="var(--accent)" />
+          <text x={phone ? 52 : 102} y={phone ? 258 : 467} class="legend">{t(phone ? 'blue = on' : 'blue = on target', '蓝 = 达标')}</text>
+          <rect x={phone ? 105 : 250} y={phone ? 250 : 459} width="24" height="6" fill="var(--line)" />
+          <text x={phone ? 137 : 282} y={phone ? 258 : 467} class="legend">{t(phone ? 'grey = over' : 'grey = over target', '灰 = 超标')}</text>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Constructed batch and target.', '构造批次与目标。') : t('Constructed batch and 250 ms target; not a course default.', '构造批次与 250 ms 目标，不是课程默认值。')}</text>
+        {#if phase >= 1}
+          <line x1={phone ? 190 : 455} y1={phone ? 253 : 462} x2={phone ? 204 : 479} y2={phone ? 253 : 462} stroke="var(--gen)" stroke-width="3" stroke-dasharray="7 4" />
+          <text x={phone ? 212 : 487} y={phone ? 258 : 467} class="legend">{t('orange = target', '橙 = 目标')}</text>
+        {/if}
+        {#if phase >= 5}
+          {#if phone}
+            <rect x="15" y="262" width="270" height="24" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="25" y="278" class="tag strong">GPU</text>
+            <text x="62" y="278" class="legend">{t('Next: model + saved token history = ?', '下一章：模型 + 已存 token 历史 = ?')}</text>
+          {:else}
+            <rect x="160" y="480" width="400" height="26" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="178" y="500" class="tag strong">GPU</text>
+            <text x="225" y="500" class="legend">{t('Next: model + saved token history = ? before requests', '下一章：请求前模型 + 已存 token 历史 = ?')}</text>
+          {/if}
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Constructed batches · target is not a default', '构造批次与目标，不是课程默认值') : t('Constructed batches and 250 ms target; not a course default.', '构造批次与 250 ms 目标，不是课程默认值。')}</text>
       {/if}
     </svg>
   </div>
