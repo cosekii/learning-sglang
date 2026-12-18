@@ -213,3 +213,49 @@ final 分支不把生成文字追加到 history，也不清空已有的两条记
 第 6 步跟随空 partial、非 final 的「你好」和 final 的「你好，世界。」到客户端，看最终 segment 怎样替换此前显示，并提供 `transcription.completed`。
 
 来源：`sglang_omni/models/hy_simulmt/streaming.py:63-90`；`sglang_omni/models/hy_simulmt/request_builders.py:110-128`；`sglang_omni/models/hy_simulmt/sglang_model.py:22-44,89-91`；`sglang_omni/serve/realtime/transcription_session.py:608-636,734-807`；`tests/unit_test/hy_simulmt/test_translation.py:243-255`。
+
+## 第 6 步 · 同一段译文交给客户端
+
+> **一句话：** 客户端把非 final 的「你好」替换成 final 的「你好，世界。」，`transcription.completed` 使用最终文字。
+
+### 图上是什么
+
+- 三张回顾卡保留本章身份：partial 1 返回空并增加一条 history，partial 2 使用 22 格并返回「你好」，final 使用 21 格并返回「你好，世界。」。
+- partial 1 先改变 history，再由 session 比较文字。返回的空字符串等于 `segment.last_text`，所以 partial 事件被抑制，客户端显示仍为空。
+- partial 2 发出 `transcription.segment`，字段为 `segment_id=0`、`audio_end_ms=3200`、`is_final=false` 和「你好」。同一个客户端文字记录变为「你好」。
+- `input_audio_buffer.committed` 确认声音 segment 已关闭，它先于最终翻译到达。随后 final 的 `transcription.segment` 携带 `is_final=true` 和「你好，世界。」，改变同一个显示，并向 `committed_segments` 追加一条记录。
+- 客户端发送 `transcription.done` 后，session 等待 pending finals，再用已提交的最终文字发送 `transcription.completed`。回顾保留两条规则：partial 用累计声音和逐轮历史，final 用不带历史的整段声音。
+
+### 公式
+
+$$T_0=""\qquad T_1=\text{你好}\qquad T_2=\text{你好，世界。}$$
+
+$$\mathrm{completed.text}=T_2\qquad |\mathrm{committed\_segments}|=1$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---|---|
+| $T_0$ | 空 partial 不变后的客户端文字 | 空字符串 | `text == segment.last_text` |
+| $T_1$ | partial 2 后的客户端文字 | `你好` | 非 final `TranscriptionSegment` |
+| $T_2$ | final 后的客户端文字 | `你好，世界。` | final `TranscriptionSegment` |
+| $\mathrm{completed.text}$ | 交给完成事件消费者的文字 | $T_2$ | 一条已提交的 final segment |
+
+### 代入图上的数
+
+| 顺序 | 记录或事件 | 客户端效果 |
+|---|---|---|
+| 1 | 空 partial：history +1，文字不变 | 没有新的 `transcription.segment`，$T_0=""$ |
+| 2 | `transcription.segment(is_final=false, audio_end_ms=3200)` | $T_1=$「你好」 |
+| 3 | `input_audio_buffer.committed` | 声音关闭，final 仍待完成 |
+| 4 | `transcription.segment(is_final=true)` | $T_2=$「你好，世界。」 |
+| 5 | `committed_segments` +1 | 一条最终记录 |
+| 6 | `transcription.done` → `transcription.completed` | 完成事件使用 $T_2$ |
+
+### 源码背景 · 未画出
+
+`queue_final` 在 final segment 前发送 commit 回执。`handle_transcription_done` 提交剩余输入，等待 final waiters，按 ID 排序 committed segments，再拼接文字。本例只有一个 segment，所以 completed 文字就是 final segment 的文字。图中展示事件顺序，不表示实时延迟或模型质量。
+
+### 接下来
+
+本章结束。partial 读取累计声音和逐轮历史，final 读取不带历史的整段结果，完成输出读取最终 committed segment。
+
+来源：`sglang_omni/models/hy_simulmt/streaming.py:72-90`；`sglang_omni/serve/realtime/transcription_session.py:608-636,734-807,843-879`；`sglang_omni/serve/realtime/events.py:97-110`。

@@ -7,7 +7,7 @@
   import type { Deep } from '../../deep';
   import { HY_SAMPLE_RATE, HY_TURN_SAMPLES, HY_SEGMENT_SAMPLES, HY_DECODE_INTERVAL_MS, HY_HOP_LENGTH, HY_MEL_FRAME_MS, HY_TURN_MEL_FRAMES, HY_TURN_ENCODER_FRAMES, HY_TURN_AUDIO_POSITIONS, HY_TURN_FULL_PAIRS, HY_TURN_PADDED_PAIRS, HY_PARTIAL1_TEXT, HY_PARTIAL2_TEXT, HY_PARTIAL_AUDIO_POSITIONS, HY_SEGMENT_ENCODER_FRAMES, HY_TURN_END, HY_FINAL_TEXT, HY_FINAL_AUDIO_POSITIONS, HY_SEGMENT_MEL_FRAMES, HY_FINAL_FULL_PAIRS } from '../../omni/numbers';
 
-  type Scene = 'timeline' | 'packing' | 'emptyTurn' | 'resubmit' | 'freshFinal';
+  type Scene = 'timeline' | 'packing' | 'emptyTurn' | 'resubmit' | 'freshFinal' | 'delivery';
   type Step = {
     scene: Scene;
     caption: string;
@@ -66,6 +66,15 @@
     phoneTitle: 'FINAL · NO HISTORY · 21',
     phoneTitleZh: 'final · 不带历史 · 21 格',
     phases: ['partial', 'commit', 'ordinary', 'whole', 'positions', 'result', 'question'],
+  }, {
+    scene: 'delivery',
+    caption: 'The client shows the partial text, then replaces it with the final. transcription.completed uses the final text.',
+    captionZh: '客户端先显示「你好」，再替换成最终译文。transcription.completed 使用最终译文。',
+    title: 'ONE SEGMENT REACHES THE CLIENT',
+    titleZh: '同一段译文交给客户端',
+    phoneTitle: 'ONE SEGMENT TO CLIENT',
+    phoneTitleZh: '同一段交给客户端',
+    phases: ['initial', 'empty-suppressed', 'partial-event', 'commit-receipt', 'final-event', 'committed', 'completed', 'recap'],
   }];
 
   let step = $state(0);
@@ -108,7 +117,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'packing' ? 470 : cur.scene === 'emptyTurn' ? 450 : cur.scene === 'resubmit' ? 456 : cur.scene === 'freshFinal' ? 500 : 400) : (cur.scene === 'packing' ? 500 : cur.scene === 'emptyTurn' ? 470 : cur.scene === 'resubmit' ? 500 : cur.scene === 'freshFinal' ? 520 : 460));
+  const H = $derived(phone ? (cur.scene === 'packing' ? 470 : cur.scene === 'emptyTurn' ? 450 : cur.scene === 'resubmit' ? 456 : cur.scene === 'freshFinal' ? 500 : cur.scene === 'delivery' ? 520 : 400) : (cur.scene === 'packing' ? 500 : cur.scene === 'emptyTurn' ? 470 : cur.scene === 'resubmit' ? 500 : cur.scene === 'freshFinal' ? 520 : cur.scene === 'delivery' ? 540 : 460));
   const fmt = (n: number) => n.toLocaleString('en-US');
   const finalSamples = $derived(phase >= 1 ? HY_SEGMENT_SAMPLES : 0);
   const partialSamples = $derived(phase >= 3 ? HY_SEGMENT_SAMPLES : phase >= 2 ? HY_TURN_SAMPLES : 0);
@@ -123,11 +132,14 @@
   const finalPositions = $derived(cur.scene === 'freshFinal' && phase >= 4 ? HY_FINAL_AUDIO_POSITIONS : 0);
   const partialCells = Array.from({ length: HY_PARTIAL_AUDIO_POSITIONS }, (_, index) => index);
   const finalCells = Array.from({ length: HY_FINAL_AUDIO_POSITIONS }, (_, index) => index);
+  const clientText = $derived(cur.scene === 'delivery' ? (phase >= 4 ? HY_FINAL_TEXT : phase >= 2 ? HY_PARTIAL2_TEXT : HY_PARTIAL1_TEXT) : '');
+  const committedCount = $derived(cur.scene === 'delivery' && phase >= 5 ? 1 : 0);
+  const completed = $derived(cur.scene === 'delivery' && phase >= 6);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-final-samples={finalSamples} data-partial-samples={partialSamples} data-partial-request-count={partialRequestCount} data-mel-frames={melFrames} data-encoder-frames={encoderFrames} data-audio-positions={audioPositions} data-history-count={historyCount} data-pending-end-sample={pendingEndSample} data-partial2-positions={partial2Positions} data-final-positions={finalPositions}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-final-samples={finalSamples} data-partial-samples={partialSamples} data-partial-request-count={partialRequestCount} data-mel-frames={melFrames} data-encoder-frames={encoderFrames} data-audio-positions={audioPositions} data-history-count={historyCount} data-pending-end-sample={pendingEndSample} data-partial2-positions={partial2Positions} data-final-positions={finalPositions} data-client-text={clientText} data-committed-count={committedCount} data-completed={completed}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'timeline'}
         <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -474,6 +486,86 @@
           <text x="33" y="433" class="tag">{t('orange = final translation', '橙 = 最终译文')}</text>
           <text data-next-question="client-delivery" x="150" y="464" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Which text does the client keep?', '客户端保留哪份文字？')}</text>
           <text x="150" y="490" text-anchor="middle" class="footnote">{t('shape only · no speed or quality claim', '只画形状 · 不比较速度或质量')}</text>
+        {/if}
+      {:else if cur.scene === 'delivery'}
+        <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+        <text x={phone ? 18 : 30} y={phone ? 42 : 56} class="small">{t('one persistent client text record · segment 0', '同一个客户端文字记录 · segment 0')}</text>
+        {#if !phone}
+          <g data-result-recap="partial-1">
+            <rect x="30" y="78" width="200" height="88" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="48" y="103" class="small strong">PARTIAL 1</text>
+            <text x="48" y="128" class="code">text = "" · history +1</text>
+            <text x="48" y="151" class="tag">unchanged empty text</text>
+          </g>
+          <g data-result-recap="partial-2">
+            <rect x="260" y="78" width="200" height="88" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="278" y="103" class="small strong">PARTIAL 2 · 22</text>
+            <text x="278" y="128" class="code orange">text = {HY_PARTIAL2_TEXT}</text>
+            <text x="278" y="151" class="tag">is_final=false · 3200 ms</text>
+          </g>
+          <g data-result-recap="final">
+            <rect x="490" y="78" width="200" height="88" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="508" y="103" class="small strong">FINAL · 21</text>
+            <text x="508" y="128" class="code orange">text = {HY_FINAL_TEXT}</text>
+            <text x="508" y="151" class="tag">fresh whole segment</text>
+          </g>
+          <g data-client-record>
+            <rect x="30" y="190" width="200" height="220" rx="9" fill="var(--bg)" stroke={phase >= 2 && phase <= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 2 && phase <= 4 ? 3 : 1} />
+            <text x="48" y="216" class="small strong">CLIENT · segment 0</text>
+            <text x="48" y="252" class="code">last_text:</text>
+            <text data-client-text-value x="48" y="282" class="code orange">{clientText === '' ? '""' : clientText}</text>
+            <text x="48" y="322" class="code" opacity={phase >= 5 ? 1 : 0.2}>committed_segments:</text>
+            <text x="48" y="348" class="code" opacity={phase >= 5 ? 1 : 0.2}>{committedCount} record</text>
+            <text x="48" y="384" class="tag" opacity={phase >= 5 ? 1 : 0.2}>{committedCount ? HY_FINAL_TEXT : 'waiting'}</text>
+          </g>
+          <g data-event-stream>
+            <rect x="260" y="190" width="430" height="220" rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <text x="278" y="216" class="small strong">PROTOCOL EVENTS · constructed order</text>
+            <text x="278" y="244" class="code" opacity={phase >= 1 ? 1 : 0.2}>partial 1 → no new transcription.segment</text>
+            <text x="278" y="272" class="code" opacity={phase >= 2 ? 1 : 0.2}>transcription.segment · is_final=false · {HY_PARTIAL2_TEXT}</text>
+            <text x="278" y="300" class="code" opacity={phase >= 3 ? 1 : 0.2}>input_audio_buffer.committed · segment 0</text>
+            <text x="278" y="328" class="code orange" opacity={phase >= 4 ? 1 : 0.2}>transcription.segment · is_final=true · {HY_FINAL_TEXT}</text>
+            <text x="278" y="356" class="code" opacity={phase >= 5 ? 1 : 0.2}>committed_segments +1</text>
+            <text x="278" y="384" class="code orange" opacity={phase >= 6 ? 1 : 0.2}>transcription.done → transcription.completed</text>
+          </g>
+          <rect x="30" y="424" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="48" y="434" class="tag">{t('blue = audio + retained history', '蓝 = 声音 + 保留历史')}</text>
+          <rect x="330" y="424" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="348" y="434" class="tag">{t('orange = client-visible translation', '橙 = 客户端可见译文')}</text>
+          <text x="360" y="466" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0.2}>RECAP · cumulative audio + turn history → partials</text>
+          <text x="360" y="492" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0.2}>whole audio + no history → final · 22 positions ≠ 21 positions</text>
+          <text x="360" y="530" text-anchor="middle" class="footnote">{t('Event order, not measured timing · consume the final committed segment', '事件顺序，不是实测时间 · 读取最终 committed segment')}</text>
+        {:else}
+          <g data-result-recap="all">
+            <rect x="18" y="54" width="264" height="74" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="76" class="code">partial 1: "" · history +1</text>
+            <text x="28" y="98" class="code orange">partial 2: 22 · {HY_PARTIAL2_TEXT} · 3200 ms</text>
+            <text x="28" y="120" class="code orange">final: 21 · {HY_FINAL_TEXT}</text>
+          </g>
+          <g data-client-record>
+            <rect x="18" y="136" width="264" height="56" rx="7" fill="var(--bg)" stroke={phase >= 2 && phase <= 4 ? 'var(--gen)' : 'var(--line)'} />
+            <text x="28" y="157" class="small strong">CLIENT · segment 0</text>
+            <text data-client-text-value x="28" y="180" class="code orange">last_text = {clientText === '' ? '""' : clientText}</text>
+          </g>
+          <g data-event-stream>
+            <rect x="18" y="200" width="264" height="208" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="222" class="code" opacity={phase >= 1 ? 1 : 0.2}>partial 1: no transcription.segment</text>
+            <text x="28" y="246" class="code" opacity={phase >= 2 ? 1 : 0.2}>transcription.segment · is_final=false</text>
+            <text x="28" y="266" class="code" opacity={phase >= 2 ? 1 : 0.2}>{HY_PARTIAL2_TEXT} · audio_end_ms=3200</text>
+            <text x="28" y="290" class="code" opacity={phase >= 3 ? 1 : 0.2}>input_audio_buffer.committed</text>
+            <text x="28" y="314" class="code orange" opacity={phase >= 4 ? 1 : 0.2}>transcription.segment · is_final=true</text>
+            <text x="28" y="334" class="code orange" opacity={phase >= 4 ? 1 : 0.2}>{HY_FINAL_TEXT}</text>
+            <text x="28" y="358" class="code" opacity={phase >= 5 ? 1 : 0.2}>committed_segments +{committedCount}</text>
+            <text x="28" y="382" class="code orange" opacity={phase >= 6 ? 1 : 0.2}>transcription.done →</text>
+            <text x="28" y="402" class="code orange" opacity={phase >= 6 ? 1 : 0.2}>transcription.completed · {HY_FINAL_TEXT}</text>
+          </g>
+          <text x="150" y="432" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0.2}>RECAP · cumulative audio + history → partials</text>
+          <text x="150" y="454" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0.2}>whole audio + no history → final · 22 ≠ 21</text>
+          <rect x="18" y="470" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="33" y="479" class="tag">{t('blue = audio + history', '蓝 = 声音 + 历史')}</text>
+          <rect x="180" y="470" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="195" y="479" class="tag">{t('orange = visible text', '橙 = 可见译文')}</text>
+          <text x="150" y="510" text-anchor="middle" class="footnote">{t('event order · consume final segment', '事件顺序 · 读取最终 segment')}</text>
         {/if}
       {/if}
     </svg>

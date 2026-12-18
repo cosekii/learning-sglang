@@ -213,3 +213,49 @@ The final branch does not append its generated text to history. It also does not
 Step 6 follows the empty partial, the nonfinal `你好`, and the final `你好，世界。` to the client. It shows the final segment replacing the earlier display and supplying `transcription.completed`.
 
 Sources: `sglang_omni/models/hy_simulmt/streaming.py:63-90`; `sglang_omni/models/hy_simulmt/request_builders.py:110-128`; `sglang_omni/models/hy_simulmt/sglang_model.py:22-44,89-91`; `sglang_omni/serve/realtime/transcription_session.py:608-636,734-807`; `tests/unit_test/hy_simulmt/test_translation.py:243-255`.
+
+## Step 6 · One segment reaches the client
+
+> **In one line:** The client replaces the nonfinal `你好` with the final `你好，世界。`, and `transcription.completed` uses that final text.
+
+### On the stage
+
+- Three recap cards preserve the chapter's identities: partial 1 returns empty and adds one history record, partial 2 uses 22 positions and returns `你好`, and the final uses 21 positions and returns `你好，世界。`.
+- Partial 1 changes history before the session compares text. Its returned empty string equals `segment.last_text`, so the partial event is suppressed and the client display stays empty.
+- Partial 2 emits `transcription.segment` with `segment_id=0`, `audio_end_ms=3200`, `is_final=false`, and `你好`. One persistent client text record changes to `你好`.
+- `input_audio_buffer.committed` acknowledges that the audio segment closed; it arrives before the final translation. The final `transcription.segment` then carries `is_final=true` and `你好，世界。`, changes that same display, and appends one record to `committed_segments`.
+- After the client sends `transcription.done`, the session waits for pending finals and emits `transcription.completed` with the committed final text. The recap retains cumulative audio plus turn history for partials and whole audio without history for the final.
+
+### Formula
+
+$$T_0=""\qquad T_1=\text{你好}\qquad T_2=\text{你好，世界。}$$
+
+$$\mathrm{completed.text}=T_2\qquad |\mathrm{committed\_segments}|=1$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $T_0$ | Client text after the unchanged empty partial | Empty string | `text == segment.last_text` |
+| $T_1$ | Client text after partial 2 | `你好` | Nonfinal `TranscriptionSegment` |
+| $T_2$ | Client text after the final | `你好，世界。` | Final `TranscriptionSegment` |
+| $\mathrm{completed.text}$ | Text supplied to the completion consumer | $T_2$ | One committed final segment |
+
+### The numbers on the stage
+
+| Order | Record or event | Client effect |
+|---|---|---|
+| 1 | Empty partial: history +1, text unchanged | No new `transcription.segment`; $T_0=""$ |
+| 2 | `transcription.segment(is_final=false, audio_end_ms=3200)` | $T_1=$ `你好` |
+| 3 | `input_audio_buffer.committed` | Audio closed; final still pending |
+| 4 | `transcription.segment(is_final=true)` | $T_2=$ `你好，世界。` |
+| 5 | `committed_segments` +1 | One final record |
+| 6 | `transcription.done` → `transcription.completed` | Completion uses $T_2$ |
+
+### Source background · not drawn
+
+`queue_final` emits the commit receipt before the final segment. `handle_transcription_done` commits any remaining input, waits for final waiters, sorts committed segments by ID, and joins their text. This example has one segment, so the completed text is exactly the final segment's text. The stage shows event order, not realtime latency or model quality.
+
+### Next
+
+This closes the chapter. For partials, read cumulative audio with turn history. For the final, read the fresh whole-segment result. For completed output, consume the final committed segment.
+
+Sources: `sglang_omni/models/hy_simulmt/streaming.py:72-90`; `sglang_omni/serve/realtime/transcription_session.py:608-636,734-807,843-879`; `sglang_omni/serve/realtime/events.py:97-110`.
