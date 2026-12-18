@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { HY_SAMPLE_RATE, HY_TURN_SAMPLES, HY_SEGMENT_SAMPLES, HY_DECODE_INTERVAL_MS } from '../../omni/numbers';
+  import { HY_SAMPLE_RATE, HY_TURN_SAMPLES, HY_SEGMENT_SAMPLES, HY_DECODE_INTERVAL_MS, HY_HOP_LENGTH, HY_MEL_FRAME_MS, HY_TURN_MEL_FRAMES, HY_TURN_ENCODER_FRAMES, HY_TURN_AUDIO_POSITIONS, HY_TURN_FULL_PAIRS, HY_TURN_PADDED_PAIRS } from '../../omni/numbers';
 
-  type Scene = 'timeline';
+  type Scene = 'timeline' | 'packing';
   type Step = {
     scene: Scene;
     caption: string;
@@ -30,6 +30,15 @@
     phoneTitle: 'TRY BEFORE THE END',
     phoneTitleZh: '结束前先试译',
     phases: ['empty', 'final-only', 'first-partial', 'second-partial', 'question'],
+  }, {
+    scene: 'packing',
+    caption: 'One 1.6 s turn becomes 160 mel frames, then 21 encoder frames. Pairing those frames makes 11 audio positions.',
+    captionZh: '1.6 秒声音先变成 160 个 mel 帧，再变成 21 个 encoder 帧。两两合并后得到 11 个音频位置。',
+    title: 'PACK 1.6 SECONDS INTO 11 POSITIONS',
+    titleZh: '把 1.6 秒装进 11 个音频位置',
+    phoneTitle: '1.6 SECONDS → 11 POSITIONS',
+    phoneTitleZh: '1.6 秒 → 11 格',
+    phases: ['samples', 'mel', 'convolution', 'encoder', 'pairs', 'padding', 'question'],
   }];
 
   let step = $state(0);
@@ -72,16 +81,19 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 400 : 460);
+  const H = $derived(phone ? (cur.scene === 'packing' ? 470 : 400) : (cur.scene === 'packing' ? 500 : 460));
   const fmt = (n: number) => n.toLocaleString('en-US');
   const finalSamples = $derived(phase >= 1 ? HY_SEGMENT_SAMPLES : 0);
   const partialSamples = $derived(phase >= 3 ? HY_SEGMENT_SAMPLES : phase >= 2 ? HY_TURN_SAMPLES : 0);
   const partialRequestCount = $derived(phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
+  const melFrames = $derived(cur.scene === 'packing' && phase >= 1 ? HY_TURN_MEL_FRAMES : 0);
+  const encoderFrames = $derived(cur.scene === 'packing' && phase >= 3 ? HY_TURN_ENCODER_FRAMES : 0);
+  const audioPositions = $derived(cur.scene === 'packing' && phase >= 5 ? HY_TURN_AUDIO_POSITIONS : 0);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-final-samples={finalSamples} data-partial-samples={partialSamples} data-partial-request-count={partialRequestCount}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-final-samples={finalSamples} data-partial-samples={partialSamples} data-partial-request-count={partialRequestCount} data-mel-frames={melFrames} data-encoder-frames={encoderFrames} data-audio-positions={audioPositions}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'timeline'}
         <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -140,6 +152,86 @@
           <text x="33" y="357" class="tag">{t('blue = received audio', '蓝 = 已收到声音')}</text>
           <text data-next-question="audio-positions" x="150" y="370" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('What fills an early request?', '提前请求装什么？')}</text>
           <text x="150" y="394" text-anchor="middle" class="footnote">{t('audio arrival · no decode timing', '声音到达 · 未测 decode')}</text>
+        {/if}
+      {:else if cur.scene === 'packing'}
+        <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+        <text x={phone ? 18 : 30} y={phone ? 42 : 55} class="small">{t(phone ? 'mel = 10 ms of sound features' : 'mel frame = 10 ms of sound features · encoder frame = condensed features', phone ? 'mel 帧 = 10 ms 声音特征' : 'mel 帧 = 10 ms 声音特征 · encoder 帧 = 压缩后的特征')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 62 : 78} class="small">{t(phone ? 'audio position = prompt sound slot' : 'audio position = one sound slot in the model prompt', phone ? '音频位置 = prompt 声音格' : '音频位置 = 模型 prompt 里留给声音的一格')}</text>
+        {#if !phone}
+          <g data-shape="samples">
+            <rect x="30" y="104" width="150" height="150" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="48" y="130" class="small strong">SOUND</text>
+            <text x="48" y="164" class="code">{fmt(HY_TURN_SAMPLES)}</text>
+            <text x="48" y="188" class="code">samples</text>
+            <text x="48" y="222" class="code">1.6 seconds</text>
+          </g>
+          <path d="M 182 179 H 196" stroke="var(--line)" stroke-width="2" />
+          <g data-shape="mel" opacity={phase >= 1 ? 1 : 0.2}>
+            <rect x="200" y="104" width="150" height="150" rx="9" fill="var(--accent-soft)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
+            <text x="218" y="130" class="small strong">MEL</text>
+            <text x="218" y="164" class="code">100 + 60</text>
+            <text x="218" y="188" class="code">= {HY_TURN_MEL_FRAMES} frames</text>
+            <text x="218" y="222" class="code">10 ms each</text>
+          </g>
+          <path d="M 352 179 H 366" stroke="var(--line)" stroke-width="2" />
+          <g data-shape="convolution" opacity={phase >= 2 ? 1 : 0.2}>
+            <rect x="370" y="104" width="150" height="150" rx="9" fill="var(--accent-soft)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
+            <text x="388" y="130" class="small strong">CONVOLVE</text>
+            <text x="388" y="164" class="code">100 → 13</text>
+            <text x="388" y="188" class="code">60 → 8</text>
+            <text x="388" y="222" class="code">separate blocks</text>
+          </g>
+          <path d="M 522 179 H 536" stroke="var(--line)" stroke-width="2" />
+          <g data-shape="positions" opacity={phase >= 3 ? 1 : 0.2}>
+            <rect x="540" y="104" width="150" height="150" rx="9" fill="var(--accent-soft)" stroke={phase >= 3 && phase <= 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 && phase <= 5 ? 3 : 1} />
+            <text x="558" y="130" class="small strong">PAIR + PAD</text>
+            <text x="558" y="164" class="code">13 + 8 = {HY_TURN_ENCODER_FRAMES}</text>
+            <text x="558" y="188" class="code" opacity={phase >= 4 ? 1 : 0.2}>{HY_TURN_FULL_PAIRS} full pairs</text>
+            <text x="558" y="212" class="code" opacity={phase >= 5 ? 1 : 0.2}>+ {HY_TURN_PADDED_PAIRS} padded pair</text>
+            <text x="558" y="238" class="code" opacity={phase >= 5 ? 1 : 0.2}>= {HY_TURN_AUDIO_POSITIONS} positions</text>
+          </g>
+          <rect x="30" y="280" width="660" height="104" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="48" y="306" class="code">{HY_HOP_LENGTH} hop samples ÷ {fmt(HY_SAMPLE_RATE)} samples/s = {HY_MEL_FRAME_MS} ms per mel frame</text>
+          <text x="48" y="332" class="code">E(160) = 1 × 13 + ⌊(60 + 7) ÷ 8⌋ = {HY_TURN_ENCODER_FRAMES}</text>
+          <text x="48" y="358" class="code">A(160) = ⌊({HY_TURN_ENCODER_FRAMES} + 1) ÷ 2⌋ = {HY_TURN_AUDIO_POSITIONS}</text>
+          <text x="48" y="378" class="tag">21 frames = 20 in full pairs + 1 real + 1 pad</text>
+          <rect x="30" y="398" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="48" y="408" class="tag">{t('blue = sound representations', '蓝 = 声音的不同表示')}</text>
+          <rect x="260" y="398" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="278" y="408" class="tag">{t('orange = added padding', '橙 = 额外补帧')}</text>
+          <text data-next-question="empty-history" x="360" y="450" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('If this attempt returns no text, what remains?', '若这次没有文字，还会留下什么？')}</text>
+          <text x="360" y="490" text-anchor="middle" class="footnote">{t('Prompt shape only · no timing or quality measured', '只画 prompt 形状 · 未测时间或质量')}</text>
+        {:else}
+          <g data-shape="samples">
+            <rect x="18" y="76" width="264" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="28" y="98" class="code">{fmt(HY_TURN_SAMPLES)} samples · 1.6 s</text>
+            <text x="28" y="118" class="tag">input sound</text>
+          </g>
+          <g data-shape="mel" opacity={phase >= 1 ? 1 : 0.2}>
+            <rect x="18" y="136" width="264" height="58" rx="7" fill="var(--accent-soft)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="158" class="code">100 + 60 = {HY_TURN_MEL_FRAMES} mel frames</text>
+            <text x="28" y="180" class="code">100 → 13 · 60 → 8</text>
+          </g>
+          <g data-shape="convolution" opacity={phase >= 3 ? 1 : 0.2}>
+            <rect x="18" y="202" width="264" height="50" rx="7" fill="var(--accent-soft)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="224" class="code">13 + 8 = {HY_TURN_ENCODER_FRAMES} encoder frames</text>
+            <text x="28" y="243" class="tag">condensed sound features</text>
+          </g>
+          <g data-shape="positions" opacity={phase >= 4 ? 1 : 0.2}>
+            <rect x="18" y="260" width="264" height="70" rx="7" fill="var(--accent-soft)" stroke={phase >= 4 && phase <= 5 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="282" class="code">{HY_TURN_FULL_PAIRS} full pairs + {HY_TURN_PADDED_PAIRS} padded pair</text>
+            <text x="28" y="303" class="code" opacity={phase >= 5 ? 1 : 0.2}>1 real + 1 pad = last pair</text>
+            <text x="28" y="323" class="code" opacity={phase >= 5 ? 1 : 0.2}>= {HY_TURN_AUDIO_POSITIONS} audio positions</text>
+          </g>
+          <rect x="18" y="338" width="264" height="54" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="359" class="code">E(160) = 13 + 8 = {HY_TURN_ENCODER_FRAMES}</text>
+          <text x="28" y="380" class="code">A(160) = ⌊22 ÷ 2⌋ = {HY_TURN_AUDIO_POSITIONS}</text>
+          <rect x="18" y="400" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="33" y="409" class="tag">{t('blue = sound', '蓝 = 声音')}</text>
+          <rect x="120" y="400" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="135" y="409" class="tag">{t('orange = padding', '橙 = 补帧')}</text>
+          <text data-next-question="empty-history" x="150" y="438" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Empty result: what remains?', '空结果留下什么？')}</text>
+          <text x="150" y="460" text-anchor="middle" class="footnote">{t('shape only · no timing', '只画形状 · 未测时间')}</text>
         {/if}
       {/if}
     </svg>

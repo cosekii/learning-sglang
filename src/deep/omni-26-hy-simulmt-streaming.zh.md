@@ -37,3 +37,49 @@ $$S_2=2S_1=51{,}200\ \mathrm{samples}$$
 第 2 步把前 25,600 个采样装进一次模型请求使用的音频位置。
 
 来源：`sglang_omni/models/hy_simulmt/config.py:17-25`；`sglang_omni/serve/realtime/transcription_session.py:202-204,534-547,638-720`；`sglang_omni/models/hy_simulmt/streaming.py:34-70`。
+
+## 第 2 步 · 把 1.6 秒装进 11 个位置
+
+> **一句话：** 一轮声音先变成 160 个 mel 帧、21 个 encoder 帧，最后变成 11 个音频位置。
+
+### 图上是什么
+
+- **mel 帧**是 10 ms 声音特征的一片。**encoder 帧**是音频 encoder 读取 mel 块后压缩出的特征。**音频位置**是 prompt 里留给声音的一格。
+- 第 1 相从采样推出 160 个 mel 帧。第 2 相把它们分成 100 和 60，分别应用卷积结果 13 和 8。第 3 相保留得到的 21 个 encoder 帧。
+- 第 4、5 相把相邻 encoder 帧两两合并。十个 pair 使用 20 个真实帧，最后一个 pair 包含一个真实帧和一个橙色补帧，得到 11 个位置。蓝色表示声音的不同表示，橙色只表示额外补帧。
+- 末尾问这次尝试若没有文字会留下什么。下一步用一条 history 记录回答，不编造可见输出。
+
+### 公式
+
+$$M=\frac{S_1}{160}=\frac{25{,}600}{160}=160$$
+
+$$E(m)=\left\lfloor\frac{m}{100}\right\rfloor\times13+\left\lfloor\frac{m\bmod100+7}{8}\right\rfloor$$
+
+$$A(m)=\left\lfloor\frac{E(m)+1}{2}\right\rfloor$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $M$ | 第一轮的 mel 帧数 | 160 | 160 采样 hop |
+| $m$ | 形状公式的输入 mel 帧数 | 160 | 本轮 |
+| $E(m)$ | 独立卷积块后的 encoder 帧数 | 21 | `audio_token_count` |
+| $A(m)$ | 两两合并后的音频位置数 | 11 | `FrameStackAdapter` |
+
+### 代入图上的数
+
+| 操作 | 代入 | 结果 |
+|---|---|---:|
+| hop 时长 | $160\div16{,}000$ 秒 | 10 ms |
+| mel 帧 | $25{,}600\div160$ | 160 |
+| encoder 帧 | $1\times13+\lfloor(60+7)\div8\rfloor$ | $13+8=21$ |
+| 音频位置 | $\lfloor(21+1)\div2\rfloor$ | 11 |
+| pair 组成 | $10$ 个完整 pair $+1$ 个补帧 pair | 11 个 pair |
+
+### 公式边界 · 不是音频轮次
+
+代入 $m=0$ 得到 $E(0)=0$ 和 $A(0)=0$。这只是检查空输入的公式边界，不表示空音频合法。`TranslationTurn.end_sample` 必须大于零，request builder 也要求声音边界递增。
+
+### 接下来
+
+第 3 步让第一次尝试返回空结果，看哪条记录仍会进入 Hy-SimulMT 的 history。
+
+来源：`sglang_omni/models/hy_simulmt/request_builders.py:29-54,125-177`；`sglang_omni/models/hy_simulmt/sglang_model.py:22-44,62-69,89-91`；`sglang_omni/models/hy_simulmt/streaming.py:14-25`；`tests/unit_test/hy_simulmt/test_translation.py:85-126`。

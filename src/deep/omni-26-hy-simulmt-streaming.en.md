@@ -37,3 +37,49 @@ The shared worker skips silent refreshes. It schedules the next refresh from the
 Step 2 packs the first 25,600 samples into the audio positions used by one model request.
 
 Sources: `sglang_omni/models/hy_simulmt/config.py:17-25`; `sglang_omni/serve/realtime/transcription_session.py:202-204,534-547,638-720`; `sglang_omni/models/hy_simulmt/streaming.py:34-70`.
+
+## Step 2 · Pack 1.6 seconds into 11 positions
+
+> **In one line:** One turn becomes 160 mel frames, 21 encoder frames, and finally 11 audio positions.
+
+### On the stage
+
+- A **mel frame** is one 10 ms slice of sound features. An **encoder frame** is a condensed feature after the audio encoder reads a mel block. An **audio position** is one prompt slot reserved for sound.
+- Phase 1 derives 160 mel frames from the samples. Phase 2 splits them into 100 and 60 and applies the two convolution results, 13 and 8. Phase 3 keeps the resulting 21 encoder frames.
+- Phases 4 and 5 pair adjacent encoder frames. Ten pairs use 20 real frames. The last pair contains one real frame and one orange padded frame, producing 11 positions. Blue marks sound representations; orange marks only added padding.
+- The closing question asks what remains if this attempt returns no text. The next step answers with a history record rather than inventing visible output.
+
+### Formula
+
+$$M=\frac{S_1}{160}=\frac{25{,}600}{160}=160$$
+
+$$E(m)=\left\lfloor\frac{m}{100}\right\rfloor\times13+\left\lfloor\frac{m\bmod100+7}{8}\right\rfloor$$
+
+$$A(m)=\left\lfloor\frac{E(m)+1}{2}\right\rfloor$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $M$ | Mel frames in the first turn | 160 | 160-sample hop |
+| $m$ | Input mel frames to the shape formula | 160 | This turn |
+| $E(m)$ | Encoder frames after independent convolution blocks | 21 | `audio_token_count` |
+| $A(m)$ | Audio positions after pairing | 11 | `FrameStackAdapter` |
+
+### The numbers on the stage
+
+| Operation | Substitution | Result |
+|---|---|---:|
+| Hop duration | $160\div16{,}000$ seconds | 10 ms |
+| Mel frames | $25{,}600\div160$ | 160 |
+| Encoder frames | $1\times13+\lfloor(60+7)\div8\rfloor$ | $13+8=21$ |
+| Audio positions | $\lfloor(21+1)\div2\rfloor$ | 11 |
+| Pair anatomy | $10$ full pairs $+1$ padded pair | 11 pairs |
+
+### Formula boundary · not an audio turn
+
+Setting $m=0$ gives $E(0)=0$ and $A(0)=0$. That checks the empty formula boundary; it does not make an empty audio item valid. `TranslationTurn.end_sample` must be positive, and the request builder requires increasing audio boundaries.
+
+### Next
+
+Step 3 gives this first attempt an empty result and shows which record still enters Hy-SimulMT's history.
+
+Sources: `sglang_omni/models/hy_simulmt/request_builders.py:29-54,125-177`; `sglang_omni/models/hy_simulmt/sglang_model.py:22-44,62-69,89-91`; `sglang_omni/models/hy_simulmt/streaming.py:14-25`; `tests/unit_test/hy_simulmt/test_translation.py:85-126`.

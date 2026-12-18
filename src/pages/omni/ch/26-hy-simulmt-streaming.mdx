@@ -17,6 +17,8 @@ This chapter opens a new Hy-SimulMT example: English speech becomes Chinese text
 
 Step 1 compares a teaching counterfactual with the realtime strategy. Waiting for one final-only request would collect all 51,200 samples. Hy-SimulMT sets `decode_interval_ms=1600`, so a non-silent active segment can attempt a partial after 25,600 samples at 16,000 samples per second. The second partial in this constructed example starts at 51,200 samples. These are audio-arrival boundaries, not measured decode timestamps or a latency guarantee (`sglang_omni/models/hy_simulmt/config.py:17-25`; `sglang_omni/serve/realtime/transcription_session.py:202-204,534-547,699-720`). The worker slices from the segment start through the current buffer end, so each partial covers cumulative audio. Silent refreshes are skipped, and slow decoding can coalesce later refreshes.
 
+Step 2 derives the first turn's prompt shape. The 160-sample hop at 16 kHz covers 10 ms, so 25,600 samples produce 160 mel frames. `audio_token_count` splits those frames into 100 and 60, producing `13 + 8 = 21` encoder frames after independent convolution blocks. `FrameStackAdapter` then pairs adjacent frames and pads only an odd tail. Ten full pairs use 20 frames; one real frame plus one padded frame forms the last pair, giving 11 audio positions (`sglang_omni/models/hy_simulmt/request_builders.py:29-54,125-177`; `sglang_omni/models/hy_simulmt/sglang_model.py:22-44,62-69`). These positions are placeholders for audio embeddings, not total prompt tokens or a time measurement. The public shape tests cover 25,600 samples and odd-tail stacking (`tests/unit_test/hy_simulmt/test_translation.py:85-126`).
+
 The chapter's three-result trajectory is a constructed composition of public rules and tests. The first result is empty, the second partial uses the public fixture string `你好`, and the final uses `你好，世界。`. The strings demonstrate state changes, not what a real checkpoint produces for a particular waveform. No model, realtime session, GPU, translation quality, or latency is measured.
 
 Code references in this chapter pin to `sglang-omni origin/main@1501ae488bb694b5ae4631bb7d631648bc649f3e`.
@@ -29,6 +31,8 @@ Code references in this chapter pin to `sglang-omni origin/main@1501ae488bb694b5
 本章另起一个 Hy-SimulMT 例子：英文语音变成中文文字。它不接着使用 PersonaPlex、Magenta RT3 或此前的 Qwen session。Omni 第 4 章第 2–3 步已经解释可缓冲流。本章只讲 Hy-SimulMT 的累计 partial 请求、逐轮历史、prompt 形状和最终交付。
 
 第 1 步比较一个教学反事实与实时策略。若只做一次 final-only 请求，就要收满 51,200 个采样。Hy-SimulMT 设置 `decode_interval_ms=1600`，所以非静音的活动 segment 在每秒 16,000 个采样时，收到 25,600 个就能尝试一次 partial。本构造例的第二次 partial 从 51,200 个采样开始。它们是声音到达边界，不是实测 decode 时刻或延迟保证（`sglang_omni/models/hy_simulmt/config.py:17-25`；`sglang_omni/serve/realtime/transcription_session.py:202-204,534-547,699-720`）。worker 从 segment 起点切到当前 buffer 末尾，所以每次 partial 都覆盖累计声音。静音刷新会跳过，decode 较慢时后续刷新可能合并。
+
+第 2 步推导第一轮的 prompt 形状。16 kHz 下，160 个采样的 hop 覆盖 10 ms，所以 25,600 个采样产生 160 个 mel 帧。`audio_token_count` 把它们分成 100 和 60，经过独立卷积块后得到 `13 + 8 = 21` 个 encoder 帧。`FrameStackAdapter` 再把相邻帧两两合并，只给奇数尾补帧。十个完整 pair 使用 20 帧，最后一个真实帧和一个补帧组成另一个 pair，得到 11 个音频位置（`sglang_omni/models/hy_simulmt/request_builders.py:29-54,125-177`；`sglang_omni/models/hy_simulmt/sglang_model.py:22-44,62-69`）。这些位置是音频 embedding 的占位符，不是全部 prompt token，也不是时间测量。公开形状测试覆盖 25,600 个采样和奇数尾合并（`tests/unit_test/hy_simulmt/test_translation.py:85-126`）。
 
 本章的三次结果是按公开规则和测试构造的组合。第一次为空，第二次 partial 使用公开 fixture「你好」，final 使用「你好，世界。」。这些字符串演示状态变化，不表示真实 checkpoint 对某段波形的输出。本章没有运行模型、realtime session 或 GPU，也没有测量翻译质量或延迟。
 
