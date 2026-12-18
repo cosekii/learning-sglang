@@ -1,5 +1,18 @@
 # 第 19 章评分卡 · Change one session’s node
 
+## 2026-12-17 · Omni-171 作者返工：Step 4 英文手机收尾问题
+
+**作者材料，finding 保持开放，不转成协调 verdict。** 英文手机末相把 `realtime close returns what?` 缩为 `realtime close result?`。桌面英文、中文、`pending 600 → active 600`、`adopt` 的 `None → "Chinese"` 动画和节点替换机制均未改。general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**，must-fix 0。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 4（含 Step 3→4→Ch.20 Step 1 接缝） | 12 | 新 TTS 记住中文，仍用 600 ms 停顿；下一步要问关闭 realtime session 会返回什么结果。 | 24 | 0 / 0 | GO · 作者材料 |
+
+- 基线 `.bot/out/omni171-before-geometry-v2/report.json` 为 **6 entries、36 states、6 个末相溢出**。英文 430 px direct／previous 的左右溢出均为 **1.03125 CSS px**。修复后 `.bot/out/omni171-reviewer/report.json` 为同矩阵 **failures=[]**；430 px 两侧余量均为 **23.3828125 CSS px**，最低可见字 **10.99999390625 CSS px**，controls 底边 **842.796875 < 844**。
+- Step 3 仍问 `adopt(previous)` 复制什么，Step 4 回答只复制 `session_language`。Ch.20 Step 1 用三组未决结果回答关闭问题：回答文本和状态、`session.closed` 或清理错误、WebSocket 关闭消息。双语 deep 的 `Next` 仍指向同一个 `/v1/realtime` 新例。
+- 最终 build **139 页**；transcript 连跑同 SHA-256 `8ccbb0b61598f3bf71e8c712a2172da2b7fc9db4ce062c9605e8c4f81952462f`、4 steps、0 flags；Step 4 readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；本章英文及 Step 4 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。本章只在 scoped 检查时临时 `ready:true`，最终恢复 `ready:false`。
+- 代表图 `.bot/out/omni171-reviewer/en-430-direct-p5.png` 和 `en-430-previous-p5.png`。主模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 realtime session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4327** dev server，轮末关闭。
+
 ## 2026-12-17 · Omni-170 作者返工：Step 1 与 Ch.18→19 手机首屏
 
 **作者材料，finding 保持开放，不转成协调 verdict。** Step 1 手机图由 310 缩到 **298 units**，open patch 卡由 58 缩到 54 units，recap 与脚注上移，字段和动画不变。general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。

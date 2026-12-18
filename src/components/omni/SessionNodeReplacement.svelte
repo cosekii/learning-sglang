@@ -416,7 +416,7 @@
         <text data-node-session-language={phase >= 2 ? 'Chinese' : 'None'} data-node-language-state={phase >= 5 ? 'recap' : phase >= 4 ? 'used' : phase >= 3 ? 'started' : phase >= 2 ? 'copied' : phase >= 1 ? 'copying' : 'before'} x="30" y="238" class="result">session_language={phase >= 2 ? '"Chinese"' : 'None'}</text>
         <text x="30" y="252" class="tag">pause={NODE_CONFIGURE_PAUSE_MS} ms</text>
         <text x="150" y="274" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>profile 200 → open 400 · {t('Chinese', '中文')}</text>
-        <text x="150" y="290" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>pending 600 → active 600 · {t('realtime close returns what?', 'realtime 关闭返回什么？')}</text>
+        <text x="150" y="290" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>pending 600 → active 600 · {t('realtime close result?', 'realtime 关闭返回什么？')}</text>
         <text x="150" y="306" text-anchor="middle" class="footnote">{t('adopt copied language only · no run', 'adopt 只复制语言 · 未运行')}</text>
       {/if}
       {/if}

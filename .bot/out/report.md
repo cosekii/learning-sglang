@@ -1,3 +1,22 @@
+## lane k1 · 2026-12-17 · Omni-171：Ch.19 Step 4 的英文手机收尾问题
+
+- **起点与范围**：HEAD＝`b1930824cd`，工作树干净。上一轮队列审计确认开放 P0／P1 均已有待审材料、关闭、目标错配或等待坐标迁移，本书没有下一章或新步可接。按上一轮候选处理最老未修 P2 **Omni-171**，只改 Ch.19 Step 4 的一个英文手机字符串、评分卡和本报告；不改桌面英文、中文、节点替换机制、其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `(exit 13)`，没有可定位布局行。
+- **基线与最小修复**：`.bot/out/omni171-before-geometry-v2/report.json` 覆盖英文 360／390／430 px 的 direct／previous 入口，共 **6 entries、36 states**。六个末相各有一条收尾句溢出；430 px 两侧均为 **1.03125 CSS px**，与固定 finding 一致。英文手机把 `realtime close returns what?` 缩为 `realtime close result?`，保留 `pending 600 → active 600` 和下一步问题。桌面英文、中文、`adopt` 的 `None → "Chinese"` 动画和 600 ms 停顿均未改。
+- **接缝与独立复审**：Step 3 仍问 `adopt(previous)` 复制什么，Step 4 回答只复制 `session_language`。Ch.20 Step 1 用三组未决结果回答关闭问题：回答文本和状态、`session.closed` 或清理错误、WebSocket 关闭消息。双语 deep 的 `Next` 仍指向同一个 `/v1/realtime` 新例。pstack-reviewer 因配置模型不存在未运行；general reviewer 独立重跑探针并核对源码、transcript 和接缝，终审 **scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 机械最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：reviewer 的 `.bot/out/omni171-reviewer/report.json` 为同矩阵 **6 entries、36 states、failures=[]**。430 px direct／previous 的收尾句两侧余量均为 **23.3828125 CSS px**，最低可见字 **10.99999390625 CSS px**，controls 底边 **842.796875 < 844**，document 横溢为 0。代表图 `.bot/out/omni171-reviewer/en-430-direct-p5.png` 和 `en-430-previous-p5.png`。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `8ccbb0b61598f3bf71e8c712a2172da2b7fc9db4ce062c9605e8c4f81952462f`、4 steps、0 flags；Step 4 readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；本章英文及 Step 4 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。本章只在 scoped 检查时临时 `ready:true`，最终恢复 `ready:false`，transcript 索引未加入本章。
+- **环境与剩余**：检查使用本树 **4327** dev server，轮末已关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。主模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 realtime session／服务器／模型／GPU、辅助技术和全站回归未运行。本轮没有 PPID=1 的 headless Chrome。Omni-171 作者范围完成，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一单元先重读 direction／review，再取最老合格项。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.19 Step 4（含 Step 3→4→Ch.20 Step 1 接缝） | 新 TTS 记住中文，仍用 600 ms 停顿；下一步要问关闭 realtime session 会返回什么结果。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-171 作者返工，Ch.19 Step 4 的英文手机收尾问题不再越出 SVG。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 139 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与六入口 36 状态审计全过。
+截图 `.bot/out/omni171-reviewer/en-430-direct-p5.png`；PNG 目检、真实儿童冷读和真实 realtime session／模型／GPU 未运行。
+本地页 `http://localhost:4327/learning-sglang/omni/ch/19-session-node-replacement/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-61：Ch.10 Step 1 的默认 slot 配置与无状态回退
 
 - **起点与范围**：HEAD＝`5f62a0f28d`，工作树干净。只读队列审计确认开放 P0／P1 均已有待审材料、关闭、目标错配或等待坐标迁移；本书没有下一章或新步可接。按最老未修 P2 取 **Omni-61**，只改 Ch.10 Step 1 双语 MDX 出处、生成 transcript、评分卡和本报告；不改舞台、caption、deep、Step 3、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `(exit 13)`，没有可定位布局行。
