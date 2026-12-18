@@ -128,10 +128,10 @@ Sources: `sglang_omni/models/personaplex/architecture.py:14-24,36-39,112-115`; `
 
 ### On the stage
 
-- PCM16 stores each sound sample in two bytes. Code2wav keeps earlier decoder work in the same session, so A2 does not restart the decoder.
+- PCM16 stores each sound sample in two bytes. A TimedChunk is a sound chunk with a media interval.
 - The first unit packages A0 and A1 as `[2, 8]`. Phase 1 decodes them into `2 × 1,920 = 3,840` samples. Phase 2 writes `3,840 × 2 = 7,680` bytes of PCM16 and schedules that audio from 0 to 160 ms.
 - The later unit packages A2 as `[1, 8]`. Phase 4 decodes 1,920 samples. Phase 5 writes 3,840 bytes and schedules it from 160 to 240 ms. Both units also carry reply text to the client.
-- Blue marks decode work and green marks PCM16 output. The two TimedChunk boxes form one continuous media timeline. Desktop uses 400 and 200 units, and phone uses 168 and 84, so the 160 ms interval is twice the 80 ms interval. The endpoints 0, 160 and 240 align with the segment boundaries.
+- Blue marks decode work and orange marks PCM16 output. The two TimedChunk boxes form one continuous media timeline. Desktop uses 400 and 200 units, and phone uses 168 and 84, so the 160 ms interval is twice the 80 ms interval. The endpoints 0, 160 and 240 align with the segment boundaries.
 - The total is `3 frames = 5,760 samples = 11,520 bytes = 240 ms`. TimedChunk carries these media intervals internally; the later `AudioDelta` event carries PCM bytes, not the timestamps. The closing question asks whether empty input will run another forward and add a flush chunk.
 
 ### Formula

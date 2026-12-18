@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { PP_SAMPLE_RATE, PP_FRAMES_PER_SECOND, PP_FRAME_S, PP_FRAME_MS, PP_SAMPLES_PER_FRAME, PP_FIRST_UNIT_FORWARDS, PP_LATER_UNIT_FORWARDS, PP_TOTAL_FORWARDS, PP_FIRST_OUTPUT_FRAMES, PP_SECOND_OUTPUT_FRAMES, PP_TOTAL_OUTPUT_FRAMES, PP_CODEBOOKS, PP_MERGE_PREVIOUS, PP_MERGE_CURRENT, PP_MERGE_OUTPUT, PP_FIRST_OUTPUT_SAMPLES, PP_SECOND_OUTPUT_SAMPLES, PP_TOTAL_OUTPUT_SAMPLES, PP_FIRST_OUTPUT_BYTES, PP_SECOND_OUTPUT_BYTES, PP_TOTAL_OUTPUT_BYTES, PP_FIRST_OUTPUT_MS, PP_SECOND_OUTPUT_START_MS, PP_TOTAL_OUTPUT_MS, PP_END_NEW_FORWARDS, PP_END_NEW_FRAMES } from '../../omni/numbers';
+  import { PP_SAMPLE_RATE, PP_FRAMES_PER_SECOND, PP_FRAME_S, PP_FRAME_MS, PP_SAMPLES_PER_FRAME, PP_PCM_BYTES_PER_SAMPLE, PP_FIRST_UNIT_FORWARDS, PP_LATER_UNIT_FORWARDS, PP_TOTAL_FORWARDS, PP_FIRST_OUTPUT_FRAMES, PP_SECOND_OUTPUT_FRAMES, PP_TOTAL_OUTPUT_FRAMES, PP_CODEBOOKS, PP_MERGE_PREVIOUS, PP_MERGE_CURRENT, PP_MERGE_OUTPUT, PP_FIRST_OUTPUT_SAMPLES, PP_SECOND_OUTPUT_SAMPLES, PP_TOTAL_OUTPUT_SAMPLES, PP_FIRST_OUTPUT_BYTES, PP_SECOND_OUTPUT_BYTES, PP_TOTAL_OUTPUT_BYTES, PP_FIRST_OUTPUT_MS, PP_SECOND_OUTPUT_START_MS, PP_TOTAL_OUTPUT_MS, PP_END_NEW_FORWARDS, PP_END_NEW_FRAMES } from '../../omni/numbers';
 
   type Scene = 'route' | 'forwards' | 'merge' | 'output' | 'end';
   type Step = { scene: Scene; caption: string; captionZh: string; title: string; titleZh: string; phoneTitle: string; phoneTitleZh: string };
@@ -278,32 +278,32 @@
       {/if}
       {:else if cur.scene === 'output'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-      <text x={phone ? 18 : 30} y={phone ? 44 : 56} class="small">{t(phone ? 'PCM16 = 2 B/sample · decoder keeps old work' : 'PCM16 = 2 bytes per sample · code2wav keeps earlier decoder work', phone ? 'PCM16 = 2 B/采样 · 解码保留旧工作' : 'PCM16 = 每采样 2 字节 · code2wav 保留之前的解码工作')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 44 : 56} class="small">{t(phone ? 'PCM16 = 2 B/sample · TimedChunk = timed sound' : 'PCM16 = 2 bytes per sample · TimedChunk = a sound chunk with a media interval', phone ? 'PCM16 = 2 B/采样 · TimedChunk = 定时声音' : 'PCM16 = 每采样 2 字节 · TimedChunk = 带媒体时间的音频片段')}</text>
       {#if !phone}
         <g data-output-unit="first">
           <rect x="30" y="82" width="320" height="210" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="48" y="108" class="small strong">FIRST UNIT · A0 + A1</text>
-          <text x="48" y="136" class="code">codes [2, 8]</text>
+          <text x="48" y="136" class="code">codes [{PP_FIRST_OUTPUT_FRAMES}, {PP_CODEBOOKS}]</text>
           <rect data-decode="first" x="48" y="150" width="282" height="48" rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} opacity={phase >= 1 ? 1 : 0.25} />
-          <text x="189" y="180" text-anchor="middle" class="code" opacity={phase >= 1 ? 1 : 0.25}>Mimi decode → {fmt(PP_FIRST_OUTPUT_SAMPLES)} samples</text>
+          <text x="189" y="180" text-anchor="middle" class="code" opacity={phase >= 1 ? 1 : 0.25}>{PP_FIRST_OUTPUT_FRAMES} × {fmt(PP_SAMPLES_PER_FRAME)} = {fmt(PP_FIRST_OUTPUT_SAMPLES)} samples</text>
           <rect data-pcm="first" x="48" y="212" width="282" height="58" rx="7" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} opacity={phase >= 2 ? 1 : 0.25} />
-          <text x="189" y="237" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0.25}>PCM16 = {fmt(PP_FIRST_OUTPUT_BYTES)} B</text>
+          <text x="189" y="237" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0.25}>{fmt(PP_FIRST_OUTPUT_SAMPLES)} × {PP_PCM_BYTES_PER_SAMPLE} B = {fmt(PP_FIRST_OUTPUT_BYTES)} B</text>
           <text x="189" y="259" text-anchor="middle" class="tag" opacity={phase >= 2 ? 1 : 0.25}>{t('client: text + PCM16', '客户端：文字 + PCM16')}</text>
         </g>
         <g data-output-unit="later">
           <rect x="370" y="82" width="320" height="210" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="388" y="108" class="small strong">LATER UNIT · A2</text>
-          <text x="388" y="136" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 3 ? 'codes [1, 8]' : 'codes: waiting'}</text>
+          <text x="388" y="136" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 3 ? `codes [${PP_SECOND_OUTPUT_FRAMES}, ${PP_CODEBOOKS}]` : 'codes: waiting'}</text>
           <rect data-decode="later" x="388" y="150" width="282" height="48" rx="7" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} opacity={phase >= 4 ? 1 : 0.25} />
-          <text x="529" y="180" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>Mimi decode → {fmt(PP_SECOND_OUTPUT_SAMPLES)} samples</text>
+          <text x="529" y="180" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>{PP_SECOND_OUTPUT_FRAMES} × {fmt(PP_SAMPLES_PER_FRAME)} = {fmt(PP_SECOND_OUTPUT_SAMPLES)} samples</text>
           <rect data-pcm="later" x="388" y="212" width="282" height="58" rx="7" fill={phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 5 ? 3 : 1} opacity={phase >= 5 ? 1 : 0.25} />
-          <text x="529" y="237" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.25}>PCM16 = {fmt(PP_SECOND_OUTPUT_BYTES)} B</text>
+          <text x="529" y="237" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.25}>{fmt(PP_SECOND_OUTPUT_SAMPLES)} × {PP_PCM_BYTES_PER_SAMPLE} B = {fmt(PP_SECOND_OUTPUT_BYTES)} B</text>
           <text x="529" y="259" text-anchor="middle" class="tag" opacity={phase >= 5 ? 1 : 0.25}>{t('client: text + PCM16', '客户端：文字 + PCM16')}</text>
         </g>
         <rect x="30" y="302" width="10" height="10" rx="2" fill="var(--accent)" />
         <text x="48" y="312" class="tag">{t('blue = decode work', '蓝 = 解码工作')}</text>
         <rect x="370" y="302" width="10" height="10" rx="2" fill="var(--gen)" />
-        <text x="388" y="312" class="tag">{t('green = PCM16 output', '绿 = PCM16 输出')}</text>
+          <text x="388" y="312" class="tag">{t('orange = PCM16 output', '橙 = PCM16 输出')}</text>
         <path d="M 60 324 V 330 M 460 324 V 330 M 660 324 V 330" stroke="var(--fg)" stroke-width="2" />
         <rect data-timed-chunk="first" x="60" y="330" width="400" height="42" rx="7" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} />
         <text x="260" y="356" text-anchor="middle" class="small">TimedChunk · 0–{PP_FIRST_OUTPUT_MS} ms</text>
@@ -312,43 +312,49 @@
         <rect data-next-question="empty-end" x="30" y="390" width="660" height="66" rx="9" fill={phase >= 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 6 ? 3 : 1} opacity={phase >= 6 ? 1 : 0.25} />
         <text x="48" y="417" class="small strong" opacity={phase >= 6 ? 1 : 0.25}>NEXT · EMPTY END-OF-INPUT</text>
         <text x="48" y="442" class="result" opacity={phase >= 6 ? 1 : 0.25}>{t('Another forward and a flush chunk, or not?', '会再做前向并补发一段吗？')}</text>
-        <text x="360" y="478" text-anchor="middle" class="small strong">{PP_TOTAL_OUTPUT_FRAMES} frames = {fmt(PP_TOTAL_OUTPUT_SAMPLES)} samples = {fmt(PP_TOTAL_OUTPUT_BYTES)} B = {PP_TOTAL_OUTPUT_MS} ms</text>
+        <text x="360" y="478" text-anchor="middle" class="small strong">{PP_TOTAL_OUTPUT_FRAMES} frames = {fmt(PP_FIRST_OUTPUT_SAMPLES)} + {fmt(PP_SECOND_OUTPUT_SAMPLES)} = {fmt(PP_TOTAL_OUTPUT_SAMPLES)} samples = {fmt(PP_FIRST_OUTPUT_BYTES)} + {fmt(PP_SECOND_OUTPUT_BYTES)} = {fmt(PP_TOTAL_OUTPUT_BYTES)} B = {PP_TOTAL_OUTPUT_MS} ms</text>
         <text x="360" y="496" text-anchor="middle" class="footnote">{t('TimedChunk media intervals · not measured latency', 'TimedChunk 媒体区间 · 不是实测延迟')}</text>
       {:else}
         <g data-output-unit="first">
           <rect x="18" y="64" width="126" height="168" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="28" y="85" class="small strong">FIRST · A0+A1</text>
-          <text x="28" y="108" class="code">codes [2, 8]</text>
-          <rect data-decode="first" x="28" y="120" width="106" height="34" rx="5" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 1 ? 1 : 0.25} />
-          <text x="81" y="142" text-anchor="middle" class="code" opacity={phase >= 1 ? 1 : 0.25}>→ {fmt(PP_FIRST_OUTPUT_SAMPLES)} samples</text>
-          <rect data-pcm="first" x="28" y="164" width="106" height="48" rx="5" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} opacity={phase >= 2 ? 1 : 0.25} />
-          <text x="81" y="185" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0.25}>PCM16 = {fmt(PP_FIRST_OUTPUT_BYTES)} B</text>
-          <text x="81" y="203" text-anchor="middle" class="tag" opacity={phase >= 2 ? 1 : 0.25}>text + PCM16</text>
+          <text x="28" y="108" class="code">codes [{PP_FIRST_OUTPUT_FRAMES}, {PP_CODEBOOKS}]</text>
+          <rect data-decode="first" x="28" y="120" width="106" height="40" rx="5" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 1 ? 1 : 0.25} />
+          <text x="81" y="136" text-anchor="middle" class="code" opacity={phase >= 1 ? 1 : 0.25}>{PP_FIRST_OUTPUT_FRAMES} × {fmt(PP_SAMPLES_PER_FRAME)}</text>
+          <text x="81" y="151" text-anchor="middle" class="code" opacity={phase >= 1 ? 1 : 0.25}>= {fmt(PP_FIRST_OUTPUT_SAMPLES)} samples</text>
+          <rect data-pcm="first" x="28" y="164" width="106" height="52" rx="5" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} opacity={phase >= 2 ? 1 : 0.25} />
+          <text x="81" y="181" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0.25}>{fmt(PP_FIRST_OUTPUT_SAMPLES)} × {PP_PCM_BYTES_PER_SAMPLE} B</text>
+          <text x="81" y="196" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0.25}>= {fmt(PP_FIRST_OUTPUT_BYTES)} B</text>
+          <text x="81" y="210" text-anchor="middle" class="tag" opacity={phase >= 2 ? 1 : 0.25}>text + PCM16</text>
         </g>
         <g data-output-unit="later">
           <rect x="156" y="64" width="126" height="168" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="166" y="85" class="small strong">LATER · A2</text>
-          <text x="166" y="108" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 3 ? 'codes [1, 8]' : 'waiting'}</text>
-          <rect data-decode="later" x="166" y="120" width="106" height="34" rx="5" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 4 ? 1 : 0.25} />
-          <text x="219" y="142" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>→ {fmt(PP_SECOND_OUTPUT_SAMPLES)} samples</text>
-          <rect data-pcm="later" x="166" y="164" width="106" height="48" rx="5" fill={phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} opacity={phase >= 5 ? 1 : 0.25} />
-          <text x="219" y="185" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.25}>PCM16 = {fmt(PP_SECOND_OUTPUT_BYTES)} B</text>
-          <text x="219" y="203" text-anchor="middle" class="tag" opacity={phase >= 5 ? 1 : 0.25}>text + PCM16</text>
+          <text x="166" y="108" class="code" opacity={phase >= 3 ? 1 : 0.25}>{phase >= 3 ? `codes [${PP_SECOND_OUTPUT_FRAMES}, ${PP_CODEBOOKS}]` : 'waiting'}</text>
+          <rect data-decode="later" x="166" y="120" width="106" height="40" rx="5" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 4 ? 1 : 0.25} />
+          <text x="219" y="136" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>{PP_SECOND_OUTPUT_FRAMES} × {fmt(PP_SAMPLES_PER_FRAME)}</text>
+          <text x="219" y="151" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.25}>= {fmt(PP_SECOND_OUTPUT_SAMPLES)} samples</text>
+          <rect data-pcm="later" x="166" y="164" width="106" height="52" rx="5" fill={phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} opacity={phase >= 5 ? 1 : 0.25} />
+          <text x="219" y="181" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.25}>{fmt(PP_SECOND_OUTPUT_SAMPLES)} × {PP_PCM_BYTES_PER_SAMPLE} B</text>
+          <text x="219" y="196" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.25}>= {fmt(PP_SECOND_OUTPUT_BYTES)} B</text>
+          <text x="219" y="210" text-anchor="middle" class="tag" opacity={phase >= 5 ? 1 : 0.25}>text + PCM16</text>
         </g>
         <rect x="18" y="240" width="9" height="9" rx="2" fill="var(--accent)" />
         <text x="33" y="249" class="tag">{t('blue = decode', '蓝 = 解码')}</text>
         <rect x="156" y="240" width="9" height="9" rx="2" fill="var(--gen)" />
-        <text x="171" y="249" class="tag">{t('green = PCM16', '绿 = PCM16')}</text>
+          <text x="171" y="249" class="tag">{t('orange = PCM16', '橙 = PCM16')}</text>
         <path d="M 18 258 V 264 M 186 258 V 264 M 270 258 V 264" stroke="var(--fg)" stroke-width="2" />
         <rect data-timed-chunk="first" x="18" y="264" width="168" height="30" rx="6" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} />
         <text x="102" y="284" text-anchor="middle" class="small">TimedChunk · 0–{PP_FIRST_OUTPUT_MS}</text>
         <rect data-timed-chunk="later" x="186" y="264" width="84" height="30" rx="6" fill={phase >= 5 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} />
         <text x="228" y="284" text-anchor="middle" class="small">{PP_SECOND_OUTPUT_START_MS}–{PP_TOTAL_OUTPUT_MS}</text>
-        <rect data-next-question="empty-end" x="18" y="306" width="264" height="54" rx="7" fill={phase >= 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 6 ? 1 : 0.25} />
-        <text x="28" y="326" class="small strong" opacity={phase >= 6 ? 1 : 0.25}>NEXT · EMPTY END</text>
-        <text x="28" y="347" class="result" opacity={phase >= 6 ? 1 : 0.25}>{t('Another forward + flush?', '再做前向并补发？')}</text>
-        <text x="150" y="378" text-anchor="middle" class="small strong">{PP_TOTAL_OUTPUT_FRAMES} frames = {fmt(PP_TOTAL_OUTPUT_BYTES)} B = {PP_TOTAL_OUTPUT_MS} ms</text>
-        <text x="150" y="396" text-anchor="middle" class="footnote">{t('TimedChunk intervals · no latency measured', 'TimedChunk 区间 · 未测延迟')}</text>
+        <rect data-next-question="empty-end" x="18" y="296" width="264" height="42" rx="7" fill={phase >= 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--accent)' : 'var(--line)'} opacity={phase >= 6 ? 1 : 0.25} />
+        <text x="28" y="313" class="small strong" opacity={phase >= 6 ? 1 : 0.25}>NEXT · EMPTY END</text>
+        <text x="28" y="330" class="result" opacity={phase >= 6 ? 1 : 0.25}>{t('Another forward + flush?', '再做前向并补发？')}</text>
+        <text x="150" y="350" text-anchor="middle" class="small strong">{PP_FIRST_OUTPUT_FRAMES} + {PP_SECOND_OUTPUT_FRAMES} = {PP_TOTAL_OUTPUT_FRAMES} frames</text>
+        <text x="150" y="367" text-anchor="middle" class="small strong">{fmt(PP_FIRST_OUTPUT_SAMPLES)} + {fmt(PP_SECOND_OUTPUT_SAMPLES)} = {fmt(PP_TOTAL_OUTPUT_SAMPLES)} samples</text>
+        <text x="150" y="384" text-anchor="middle" class="small strong">{fmt(PP_FIRST_OUTPUT_BYTES)} + {fmt(PP_SECOND_OUTPUT_BYTES)} = {fmt(PP_TOTAL_OUTPUT_BYTES)} B · {PP_TOTAL_OUTPUT_MS} ms</text>
+        <text x="150" y="397" text-anchor="middle" class="footnote">{t('TimedChunk intervals · no latency measured', 'TimedChunk 区间 · 未测延迟')}</text>
       {/if}
       {:else if cur.scene === 'end'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
