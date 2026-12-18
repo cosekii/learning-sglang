@@ -4,10 +4,10 @@
 
 ### On the stage
 
-- The example contains 3.2 seconds of English speech and produces Chinese text. A **partial request** is an attempt made before the input segment closes.
-- `WITHOUT PARTIALS` is a teaching counterfactual, not a second shipped mode. Its request becomes eligible only after the full 51,200 samples arrive.
-- `WITH PARTIALS` uses the same audio-time scale. The first request becomes eligible after 25,600 samples and the second after 51,200. The blue fill is received audio; request cards are not decode-time measurements.
-- Phase 1 fills the final-only input. Phase 2 fills the first half of the partial input and reveals its first request. Phase 3 fills the second half and reveals the second request. The final question asks what one early request contains.
+- This **new constructed example** contains 3.2 seconds of English speech and produces Chinese text. The request route is `audio → Hy-SimulMT model → client text`; this chapter follows the model's partial and final requests.
+- A **partial request** is an attempt made before the input segment closes. `WITH PARTIALS` is the shipped path and uses the same audio-time scale as the comparison. The first request becomes eligible after 25,600 samples and the second after 51,200.
+- `FINAL-ONLY` is a teaching counterfactual, not a second shipped mode. Its request becomes eligible only after the full 51,200 samples arrive. The blue fill is received audio; request cards are not decode-time measurements.
+- Phase 1 fills the first half of the shipped partial input and reveals its first request. Phase 2 fills the second half and reveals the second request. Phase 3 fills the final-only comparison. The final question asks what one early request contains.
 
 ### Formula
 
