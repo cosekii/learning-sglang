@@ -1,3 +1,23 @@
+## lane k1 · 2026-12-17 · Omni-75：Ch.12 Step 2 的 VAD 与 full-duplex 首现定义
+
+- **起点与范围**：HEAD＝`c6c7f05891`，工作树干净。只读队列审计排除已关闭、已有待审材料、目标错配和等待坐标迁移的 P0／P1；本书没有下一章或新步可接。按最老未修 P2 取 **Omni-75 的剩余范围**，只改 Ch.12 Step 2、双语 deep／MDX、生成 transcript、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `(exit 13)`，没有可定位布局行。
+- **定义与出处**：舞台现写清 VAD 检测语音、800 ms 静音结束一轮；full duplex 在生成回答时仍接收一秒声音单元，模型每秒选择听或说。双语 deep 和 MDX 同步，明确 800 ms 的完整时间轴没有重画，规则来自 Learning SGLang Ch. 21 Step 1。三种替代方案、共享「伦敦」纠正和 Ch. 21 回指均保留。
+- **显示整改与接缝**：reviewer 初审发现英文手机 VAD 长行、标题与 loops 碰撞，以及英中三宽手机首屏断裂。手机改为 **279-unit** 紧凑地图，三张卡逐相出现并各自收到 London，末相保留共享纠正、下一步问题和 no-speed-test 边界。Step 1 的三种设计问题仍由本步回答，Step 3 接着删除旧输出。普通和 reduced-motion 终态都保留完整因果链。
+- **独立复审**：pstack-reviewer 因配置模型不存在未运行。general reviewer 初审 **NO-GO**，修复显示和概念地图说明后，又因 tracked transcript 未更新暂留一项；重新生成后，同一 reviewer 终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0、生成 artifact 洞 0**，must-fix 0。R1：「三种设计收到同一句纠正：一种等 800 ms 安静，一种让三个服务接力，一种回答时仍每秒听声音并自己选听或说。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni75-review/matrix-summary.json` 为 **48 reports、192 DOM states**，覆盖英中桌面、英中三宽手机、direct／previous、normal／reduced-motion、双语抽屉和 Step 1→2→3 接缝；`rowsWithFailures=[]`、`finalContentFailures=[]`、`drawerContractFailures=[]`。英文 430 px controls 底边 **836.5 < 844**，中文 390 px 为 **792.40625 < 844**，最低可见字约 **11 CSS px**。
+- **硬门**：最终 build **139 页**；transcript 连跑同 SHA-256 `269372738d43e3b3804290c9ba547c73629763e2ab0e987336662582a0846154`、9 steps、0 flags；Step 2 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Step 2 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **环境与剩余**：检查使用本树 **4328** dev server，轮末关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。代表图 `.bot/out/omni75-after/s2-en-430.png`；当前模型和 reviewer 均无图像输入，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU／realtime session、辅助技术和全站回归未运行。Omni-75 作者范围完成，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一单元先重读 direction／review。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.12 Step 2（含 Step 1→2→3 接缝） | 三种设计收到同一句纠正：一种等 800 ms 安静，一种让三个服务接力，一种回答时仍每秒听声音并自己选听或说。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-75 作者返工，Ch.12 Step 2 在舞台上解释 VAD、800 ms 静音、full duplex 和每秒听／说决策。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 139 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与 48 reports／192 states 审计全过。
+截图 `.bot/out/omni75-after/s2-en-430.png`；PNG 目检、真实儿童冷读和真实模型／GPU／realtime session 未运行。
+本地页 `http://localhost:4328/learning-sglang/omni/ch/12-full-duplex-strategies/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-17 · Omni-171：Ch.19 Step 4 的英文手机收尾问题
 
 - **起点与范围**：HEAD＝`b1930824cd`，工作树干净。上一轮队列审计确认开放 P0／P1 均已有待审材料、关闭、目标错配或等待坐标迁移，本书没有下一章或新步可接。按上一轮候选处理最老未修 P2 **Omni-171**，只改 Ch.19 Step 4 的一个英文手机字符串、评分卡和本报告；不改桌面英文、中文、节点替换机制、其他步、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `(exit 13)`，没有可定位布局行。

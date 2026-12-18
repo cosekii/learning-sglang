@@ -49,11 +49,11 @@ Sources: `sglang_omni/pipeline/session_delivery.py:48-75,106-148`; `sglang_omni/
 
 ### On the stage
 
-- Turn-based Qwen3-Omni uses VAD to find turn boundaries. Speech onset can interrupt its answer.
+- Turn-based Qwen3-Omni uses a voice-activity detector (VAD) to detect speech in the same listener input. After 800 ms of silence, VAD ends that turn; new speech during a reply can interrupt the answer.
 - The streaming cascade joins three services: ASR turns sound into text, an LLM writes reply text, and TTS turns that text into sound.
-- Native MiniCPM-o 4.5 consumes one-second audio units. One model chooses whether to listen or speak.
+- Native MiniCPM-o 4.5 is full duplex: it keeps receiving one-second audio units while producing a reply. The model chooses whether to listen or speak each second.
 - The orange card supplies the same correction to every design: “No, I meant London.”
-- Each card's small input pill changes from empty to London when that alternative receives the correction. The one-at-a-time updates order the explanation; they do not join the alternatives into one pipeline.
+- The cards appear one at a time so the map can introduce each alternative in turn. Each card's small input pill then changes from empty to London when that alternative receives the correction. These reveals order the explanation; they do not join the alternatives into one pipeline.
 
 ### State each design owns
 
@@ -63,7 +63,7 @@ Sources: `sglang_omni/pipeline/session_delivery.py:48-75,106-148`; `sglang_omni/
 | Streaming cascade | ASR state, dialog messages, current LLM reply and TTS progress |
 | MiniCPM-o | One native session's listen/speak units, model history and delivered units |
 
-Background from Learning SGLang Ch. 21 Step 1, not redrawn on this slide: its 800 ms silence rule ends the preceding user turn; it does not delay interruption by another 800 ms.
+The 800 ms rule comes from Learning SGLang Ch. 21 Step 1; this slide names the rule but does not redraw its timeline. It ends the preceding user turn. It does not delay interruption by another 800 ms.
 
 This is a mechanism map, not a speed ranking. The systems differ in both model and implementation.
 

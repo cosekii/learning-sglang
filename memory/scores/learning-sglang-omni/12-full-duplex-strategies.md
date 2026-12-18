@@ -70,3 +70,12 @@
 - Step 1 只渐亮构造的 G／D／H 结果，Step 9 只渐亮回顾卡，不再显示 `loops／循环`；其余正常机制步保留，九步在 reduced-motion 下都隐藏徽标。底层演示未改。
 - general reviewer 给第 7–12 章 **scoped GO**。本组审计 **100 entries**，本章占 **18 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
 - 这是徽标归属修复，不把上述静态结果重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。
+
+## 2026-12-17 · Omni-75 Step 2 首现定义（lane k1）
+
+- 只评 Step 2 与 Step 1→2→3 接缝。VAD 检测语音、800 ms 静音结束一轮、full duplex 在回答时仍接收一秒单元、模型每秒选择听或说，均在舞台上出现；双语 deep 标明 800 ms 时间轴没有重画，来源为 Learning SGLang Ch. 21 Step 1。
+- general reviewer 终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0、生成 artifact 洞 0**。R2 按仓库的并列机制地图规则评分：本步只回答哪三种替代方案处理同一次打断，卡片逐相出现。
+- R1 小学生复述：「三种设计收到同一句纠正：一种等 800 ms 安静，一种让三个服务接力，一种回答时仍每秒听声音并自己选听或说。」
+- 定向矩阵 **48 reports、192 DOM states**，覆盖英中桌面、英中三宽手机、direct／previous、normal／reduced-motion、双语抽屉和章间接缝；`rowsWithFailures=[]`、`finalContentFailures=[]`、`drawerContractFailures=[]`。英文 430 px controls 底边 **836.5 px**，中文 390 px 为 **792.40625 px**，最低可见字约 **11 CSS px**。
+- build **139 页**；transcript 连跑同 SHA-256 `269372738d43e3b3804290c9ba547c73629763e2ab0e987336662582a0846154`；Step 2 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；英中目标 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- 证据 `.bot/out/omni75-review/matrix-summary.json`；代表图 `.bot/out/omni75-after/s2-en-430.png`。当前模型和 reviewer 均无图像输入，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU／realtime session、辅助技术和全站回归未运行。Omni-75 作者范围完成，finding 保持开放等协调固定复审。

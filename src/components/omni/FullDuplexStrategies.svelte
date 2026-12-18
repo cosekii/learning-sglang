@@ -47,7 +47,7 @@
     caption: 'G, D and H are 2.5, 2.0 and 1.2 seconds. The server queue holds 500 ms, and the client has 800 ms unplayed.',
     captionZh: 'G、D、H 分别是 2.5、2.0、1.2 秒。服务器队列留着 500 ms，客户端有 800 ms 未播放。',
   }, {
-    caption: 'Three designs handle the same interruption. A streaming cascade separates recognition, language and speech services.',
+    caption: 'Three designs share one interruption. A streaming cascade links recognition, language and speech.',
     captionZh: '三种设计处理同一次打断。streaming cascade 让识别、语言模型和语音生成接力。',
   }, {
     caption: "The old chunk's position decides DROP, ABORT, or FENCE. Delivered audio cannot be recalled.",
@@ -110,7 +110,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [300, 790, 329, 330, 330, 330, 760, 1170, 314][step] : [540, 590, 688, 610, 640, 640, 590, 720, 600][step]);
+  const H = $derived(phone ? [300, 279, 329, 330, 330, 330, 760, 1170, 314][step] : [540, 590, 688, 610, 640, 640, 590, 720, 600][step]);
   const sessionRoute = [
     { key: 'input', en: ['client', 'input'], zh: ['客户端', '输入'] },
     { key: 'inbox', en: ['target', 'inbox'], zh: ['目标', 'inbox'] },
@@ -226,14 +226,18 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed times · delivery is not playback', '构造时刻 · 交付记录不是播放证明')}</text>
         {/if}
       {:else if step === 1}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? '3 designs, one interruption' : 'Three strategies, one interruption', '三种策略，同一次打断')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t('alternatives, not three stages in one pipeline', '三种替代方案，不是一条流水线里的三段')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue = strategies · orange = interrupt' : 'blue = strategy map · orange = shared interruption', phone ? '蓝 = 策略 · 橙 = 打断' : '蓝 = 策略地图 · 橙 = 共用的打断')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 24 : 30} class="title">{t(phone ? '3 designs' : 'Three strategies, one interruption', phone ? '三种策略' : '三种策略，同一次打断')}</text>
+        {#if phone}
+          <text x="110" y="24" class="label">{t('blue=designs', '蓝=策略')}</text>
+        {:else}
+          <text x="30" y="55" class="label">{t('alternatives, not three stages in one pipeline', '三种替代方案，不是一条流水线里的三段')}</text>
+          <text x="30" y="79" class="label">{t('blue = strategy map · orange = shared interruption', '蓝 = 策略地图 · 橙 = 共用的打断')}</text>
+        {/if}
         {#if !phone}
           {#each [
-            { x: 30, n: '1 of 3', name: 'turn-based', model: 'Qwen3-Omni', lines: ['VAD finds the turn end', 'speech onset stops a reply'], linesZh: ['VAD 找到说话结束', '回答时一开口就打断'], ref: 'Ch. 21 Step 1', refZh: '第 21 章第 1 步', at: 1 },
+            { x: 30, n: '1 of 3', name: 'turn-based', model: 'Qwen3-Omni', lines: ['VAD detects speech', '800 ms silence ends a turn', 'new speech stops a reply'], linesZh: ['VAD 检测语音', '800 ms 静音结束一轮', '回答时新语音触发打断'], ref: 'Ch. 21 Step 1', refZh: '第 21 章第 1 步', at: 1 },
             { x: 265, n: '2 of 3', name: 'streaming cascade', model: 'ASR → LLM → TTS', lines: ['ASR: sound → text', 'LLM: text → reply', 'TTS: reply → sound'], linesZh: ['ASR：声音 → 文字', 'LLM：文字 → 回答', 'TTS：回答 → 声音'], ref: 'separate services', refZh: '不同服务接力', at: 2 },
-            { x: 500, n: '3 of 3', name: 'native full-duplex', model: 'MiniCPM-o 4.5', lines: [`${DUPLEX_NATIVE_UNIT_MS / 1000} s audio units`, 'one model listens or speaks'], linesZh: [`每份声音 ${DUPLEX_NATIVE_UNIT_MS / 1000} 秒`, '同一模型选择听或说'], ref: 'Ch. 21 Steps 1–2', refZh: '第 21 章第 1–2 步', at: 3 },
+            { x: 500, n: '3 of 3', name: 'native full-duplex', model: 'MiniCPM-o 4.5', lines: [`${DUPLEX_NATIVE_UNIT_MS / 1000} s units arrive in replies`, 'model picks listen/speak', 'each second'], linesZh: [`回答时也接收 ${DUPLEX_NATIVE_UNIT_MS / 1000} 秒声音单元`, '模型选择听或说', '每秒决定一次'], ref: 'Ch. 21 Steps 1–2', refZh: '第 21 章第 1–2 步', at: 3 },
           ] as card}
             {@const received = phase >= card.at + 3}
             <g opacity={show(card.at)} style="transition: opacity 300ms">
@@ -258,32 +262,30 @@
           </g>
         {:else}
           {#each [
-            { y: 108, n: '1 of 3', name: 'turn-based · Qwen3-Omni', lines: ['VAD finds turn end', 'speech onset stops a reply'], linesZh: ['VAD 找到说话结束', '回答时一开口就打断'], at: 1 },
-            { y: 282, n: '2 of 3', name: 'streaming cascade', lines: ['ASR: sound → text', 'LLM: text → reply', 'TTS: reply → sound'], linesZh: ['ASR：声音 → 文字', 'LLM：文字 → 回答', 'TTS：回答 → 声音'], at: 2 },
-            { y: 456, n: '3 of 3', name: 'native full-duplex · MiniCPM-o', lines: [`${DUPLEX_NATIVE_UNIT_MS / 1000} s units · listen or speak`, 'Ch. 21 Steps 1–2'], linesZh: [`每份 ${DUPLEX_NATIVE_UNIT_MS / 1000} 秒 · 选择听或说`, '第 21 章第 1–2 步'], at: 3 },
+            { y: 34, title: '1 of 3 · Qwen3-Omni', lines: ['turn-based · VAD detects speech', '800 ms quiet ends turn', 'new speech stops a reply'], linesZh: ['轮替 · VAD 检测语音', '800 ms 静音结束一轮', '回答时新语音触发打断'], at: 1 },
+            { y: 101, title: '2 of 3 · streaming cascade', lines: ['ASR: sound → text', 'LLM: text → reply', 'TTS: reply → sound'], linesZh: ['ASR：声音 → 文字', 'LLM：文字 → 回答', 'TTS：回答 → 声音'], at: 2 },
+            { y: 168, title: '3 of 3 · MiniCPM-o 4.5', lines: [`full duplex · ${DUPLEX_NATIVE_UNIT_MS / 1000} s units arrive in replies`, 'model picks listen/speak each second', 'Ch. 21 Steps 1–2'], linesZh: [`full duplex · 回答时也接收 ${DUPLEX_NATIVE_UNIT_MS / 1000} 秒声音单元`, '模型每秒选择听或说', '第 21 章第 1–2 步'], at: 3 },
           ] as card}
             {@const received = phase >= card.at + 3}
             <g opacity={show(card.at)} style="transition: opacity 300ms">
-              <rect x="18" y={card.y} width="264" height="150" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <rect x="190" y={card.y + 12} width="78" height="24" rx="6" fill={received ? 'var(--gen-soft)' : 'var(--bg)'} stroke={received ? 'var(--gen)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
-              <text x="229" y={card.y + 29} text-anchor="middle" class="code">{received ? t('“London”', '「伦敦」') : t('input: —', '输入：—')}</text>
-              <text x="32" y={card.y + 27} class="small strong">{card.n}</text>
-              <text x="32" y={card.y + 55} class="small strong">{card.name}</text>
+              <rect x="18" y={card.y} width="264" height="65" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <rect x="202" y={card.y + 2} width="66" height="18" rx="5" fill={received ? 'var(--gen-soft)' : 'var(--bg)'} stroke={received ? 'var(--gen)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
+              <text x="235" y={card.y + 15} text-anchor="middle" class="code">{received ? t('“London”', '「伦敦」') : t('input: —', '输入：—')}</text>
+              <text x="32" y={card.y + 16} class="small strong">{card.title}</text>
               {#each card.lines as line, i}
-                <text x="32" y={card.y + 88 + i * 27} class="small">{t(line, card.linesZh[i])}</text>
+                <text x="32" y={card.y + 31 + i * 15} class="small">{t(line, card.linesZh[i])}</text>
               {/each}
             </g>
           {/each}
           <g opacity={show(4)} style="transition: opacity 300ms">
-            <rect x="18" y="630" width="264" height="62" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="656" text-anchor="middle" class="small strong">{t('same interruption', '同一次打断')}</text>
-            <text x="150" y="680" text-anchor="middle" class="small">“No, I meant London.”</text>
-          </g>
-          <g opacity={show(7)} style="transition: opacity 300ms">
-            <text x="150" y="733" text-anchor="middle" class="small strong">{t('Which old outputs can be deleted?', '哪些旧输出能先删掉？')}</text>
+            <rect x="18" y="237" width="264" height="36" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="251" text-anchor="middle" class="small strong">{t('orange=input: “No, I meant London.”', '橙色=输入：“No, I meant London.”')}</text>
+            <text x="150" y="267" text-anchor="middle" class="case-detail" opacity={show(7)} style="transition: opacity 300ms">{t('Which old outputs can be deleted? · no speed test', '哪些旧输出能先删掉？· 不比较速度')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Different systems · not a benchmark' : 'Different models and services; this map does not compare their speed.', phone ? '不同系统 · 不比较速度' : '不同模型和服务；这张地图不比较速度。')}</text>
+        {#if !phone}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Different models and services; this map does not compare their speed.', '不同模型和服务；这张地图不比较速度。')}</text>
+        {/if}
       {:else if step === 2}
         <text x={phone ? 18 : 30} y={phone ? 22 : 30} class="title">{t(phone ? 'Position → action' : 'Old reply: position decides the action', phone ? '位置决定怎么处理' : '旧回答：位置决定怎么处理')}</text>
         {#if !phone}
