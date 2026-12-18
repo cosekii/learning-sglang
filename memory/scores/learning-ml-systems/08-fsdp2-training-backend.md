@@ -1,5 +1,12 @@
 # 第 8 章评分卡 · FSDP2 training backend
 
+## 2026-12-18 协调固定复审 · ML-165 scoped GO
+
+- 固定 k2 **`17ba40e80a40836820c42c3347cbdd1ad29e7f9b`**，只审 Ch.8 Steps 6–7 与 Step 5→6→7→8 接缝：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**，**scoped GO，ML-165 关闭**；不扩其他步、后续提交或全章，也不继承作者或其他 lane 的 GO。
+- 协调独立 build **140 页**；transcript 两次同 SHA；目标 readability、deep、zh 与英中 360／390／430 px mobile 全过。协调审计 **112 entries、80 stage＋8 deep＋4 chain＋4 short-phone states、failures=[]**；最低可见字 **10.91015625 CSS px**，844 px 手机 controls 最大底边 **792.40625**。
+- 主线程重读固定 slime：`actor.py:701-702` 在 `optimizer.step()` 后 `zero_grad(set_to_none=True)`；`train.py:92-94` 在 offload→onload 后更新；`update_weight_utils.py:45-74` 只遍历模型权重。主线程冷读与英中代表截图目检未发现余洞。两个独立复核子代理均因 API key 未授权未运行；真实儿童冷读和真实模型／GPU／session 验证未运行。
+- 证据：`state/coord-1218-1750-review/fixed-review.md`、`audit-report.json`、`build.log`、`transcript-run1.md`、`transcript-run2.md`、目标检查日志与代表截图。
+
 ## 2026-12-18 ML-165 · Step 7 梯度清空边界与手机首屏
 
 - **ML-165 作者修复完成，待协调固定复审，不自行销项。** Step 7 改为 `Gradients were cleared in Step 5; optimizer state stays in training. Neither is exported.`，卡片和双语 deep／MDX 同步说明梯度已清空、优化器状态留下、两者都不导出。Step 6 的 caption 补上 `When gradients are stored`／「保存梯度时」，避免 Step 5 清空后又把 8 GB 读成当前仍有梯度。固定 slime 源码在 `optimizer.step()` 后调用 `zero_grad(set_to_none=True)`，更新器只遍历模型状态里的权重。
