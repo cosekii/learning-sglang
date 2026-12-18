@@ -126,3 +126,47 @@ The public empty-turn regression supplies the same record to the next request an
 Step 4 resubmits the complete 3.2-second segment. It uses this empty record to split the audio into two prompt turns and adds the previous turn's end marker.
 
 Sources: `sglang_omni/models/hy_simulmt/streaming.py:14-25,34-90`; `sglang_omni/models/hy_simulmt/request_builders.py:110-128`; `tests/unit_test/hy_simulmt/test_translation.py:129-148,214-255`.
+
+## Step 4 · Resubmit two turns
+
+> **In one line:** Partial 2 resends all 51,200 samples, splits them at the empty turn's boundary, and uses 22 audio positions.
+
+### On the stage
+
+- **Cumulative resubmission** means every partial contains the active segment from sample zero through the current end. Request 2 therefore carries samples 0–51,200, not only the newest half.
+- The history record from Step 3 supplies the split at 25,600. The previous turn covers 0–25,600; the current turn covers 25,600–51,200. Each independently applies Step 2's `160 mel → 21 encoder → 11 positions` conversion.
+- The previous turn writes `text=""` followed by `<｜hy_EOT｜>`. **EOT** is the end marker for that completed model turn, not the end of the audio segment. The current turn has no EOT yet.
+- Blue cells are the 11 audio positions in each turn. The total is `21 + 21 = 42` encoder frames and `11 + 11 = 22` positions. The second result `你好` is orange. The last phase appends its history record, bringing the ledger to two.
+
+### Formula
+
+$$E_{\mathrm{partial\ 2}}=E(160)+E(160)=21+21=42$$
+
+$$P_2=A(160)+A(160)=11+11=22$$
+
+$$H_2=H_1\mathbin{++}[(51{,}200,\text{你好})]$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $E_{\mathrm{partial\ 2}}$ | Encoder frames across two independent audio items | 42 | Step 2 applied twice |
+| $P_2$ | Audio positions in partial 2 | 22 | Per-item pairing and odd-tail padding |
+| $H_2$ | History after partial 2 succeeds | Two records | `update_hypothesis` |
+| $\text{你好}$ | Constructed second result | Public fixture string | `test_translation.py:228-241` |
+
+### The numbers on the stage
+
+| Object | Audio range | Conversion | End marker |
+|---|---|---|---|
+| Previous turn | 0–25,600 samples | $160\to21\to11$ | Empty text + `<｜hy_EOT｜>` |
+| Current turn | 25,600–51,200 samples | $160\to21\to11$ | Not yet written |
+| Partial 2 total | 0–51,200 samples | $42$ encoder frames, $22$ positions | One EOT in the prompt |
+
+### Source background · not drawn
+
+The builder checks that historical boundaries increase and do not exceed the complete waveform. It creates one multimodal item per turn and writes the simultaneous instruction because `hy_simulmt_history` is present. Repeated audio establishes the request's contents, not whether an engine cache avoids repeated computation.
+
+### Next
+
+Step 5 commits this same segment. The final request omits the history field and reads the 3.2 seconds as one audio item.
+
+Sources: `sglang_omni/models/hy_simulmt/request_builders.py:110-177`; `sglang_omni/models/hy_simulmt/sglang_model.py:22-44,89-91`; `sglang_omni/models/hy_simulmt/streaming.py:63-90`; `tests/unit_test/hy_simulmt/test_translation.py:129-148,214-255`.

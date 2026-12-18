@@ -126,3 +126,47 @@ $$|H_0|=0\qquad |H_1|=1$$
 第 4 步重发完整的 3.2 秒 segment，用这条空记录把声音拆成两个 prompt 轮次，并给前一轮加上轮末标记。
 
 来源：`sglang_omni/models/hy_simulmt/streaming.py:14-25,34-90`；`sglang_omni/models/hy_simulmt/request_builders.py:110-128`；`tests/unit_test/hy_simulmt/test_translation.py:129-148,214-255`。
+
+## 第 4 步 · 重发两个轮次
+
+> **一句话：** partial 2 重发全部 51,200 个采样，沿空轮边界切开，并使用 22 个音频位置。
+
+### 图上是什么
+
+- **累计重发**指每次 partial 都包含活动 segment 从采样 0 到当前末尾的全部声音。因此请求 2 携带 0–51,200，而不只是新增的一半。
+- 第 3 步的 history 记录提供 25,600 的切点。前一轮覆盖 0–25,600，当前轮覆盖 25,600–51,200。两者分别应用第 2 步的 `160 mel → 21 encoder → 11 个位置`。
+- 前一轮写入 `text=""` 和 `<｜hy_EOT｜>`。**EOT** 是这次已完成模型轮次的结束标记，不是整段声音的结束。当前轮还没有 EOT。
+- 蓝色格子是每轮的 11 个音频位置。总数是 `21 + 21 = 42` 个 encoder 帧和 `11 + 11 = 22` 个位置。第二个结果「你好」用橙色表示。最后一相追加它的 history 记录，使记录数变成两条。
+
+### 公式
+
+$$E_{\mathrm{partial\ 2}}=E(160)+E(160)=21+21=42$$
+
+$$P_2=A(160)+A(160)=11+11=22$$
+
+$$H_2=H_1\mathbin{++}[(51{,}200,\text{你好})]$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $E_{\mathrm{partial\ 2}}$ | 两个独立音频项的 encoder 帧总数 | 42 | 第 2 步应用两次 |
+| $P_2$ | partial 2 的音频位置数 | 22 | 逐项合并和奇数尾补帧 |
+| $H_2$ | partial 2 成功后的 history | 两条记录 | `update_hypothesis` |
+| $\text{你好}$ | 构造的第二个结果 | 公开 fixture 字符串 | `test_translation.py:228-241` |
+
+### 代入图上的数
+
+| 对象 | 声音范围 | 转换 | 结束标记 |
+|---|---|---|---|
+| 前一轮 | 0–25,600 个采样 | $160\to21\to11$ | 空文字 + `<｜hy_EOT｜>` |
+| 当前轮 | 25,600–51,200 个采样 | $160\to21\to11$ | 尚未写入 |
+| partial 2 合计 | 0–51,200 个采样 | $42$ 个 encoder 帧，$22$ 个位置 | prompt 中一个 EOT |
+
+### 源码背景 · 未画出
+
+builder 检查历史边界是否递增且不超过完整波形。它为每轮创建一个 multimodal item，并因 `hy_simulmt_history` 存在而写入同声传译指令。重发声音说明请求内容，不说明引擎 cache 是否避免重复计算。
+
+### 接下来
+
+第 5 步提交同一段声音。final 请求省略 history 字段，把 3.2 秒作为一个音频项读取。
+
+来源：`sglang_omni/models/hy_simulmt/request_builders.py:110-177`；`sglang_omni/models/hy_simulmt/sglang_model.py:22-44,89-91`；`sglang_omni/models/hy_simulmt/streaming.py:63-90`；`tests/unit_test/hy_simulmt/test_translation.py:129-148,214-255`。
