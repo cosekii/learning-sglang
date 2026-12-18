@@ -1529,3 +1529,48 @@ if (MRT3_REUSE_WINDOW_SLOTS !== 5 || MRT3_REUSE_REAL_WINDOW_SLOTS !== 51 || MRT3
 if (MRT3_REUSE_FIRST_DISTANCES.join(',') !== '0,4,3,2,1' || MRT3_REUSE_FIRST_VALID.join(',') !== '1,0,0,0,0' || MRT3_REUSE_SECOND_DISTANCES.join(',') !== '1,0,4,3,2' || MRT3_REUSE_SECOND_VALID.join(',') !== '1,1,0,0,0') {
   throw new Error('The two frame masks must match the modular distance formula');
 }
+
+// PersonaPlex realtime media layout and public test examples on sglang-omni@2778b7e9af5f3cf213db8730963a0305381292f5.
+export const PP_SOURCE_SHA = '2778b7e9af5f3cf213db8730963a0305381292f5';
+export const PP_SAMPLE_RATE = 24000;
+export const PP_FRAME_MS = 80;
+export const PP_FRAME_S = PP_FRAME_MS / 1000;
+export const PP_SAMPLES_PER_FRAME = PP_SAMPLE_RATE * PP_FRAME_S;
+export const PP_PCM_BYTES_PER_SAMPLE = 2;
+export const PP_FRAME_BYTES = PP_SAMPLES_PER_FRAME * PP_PCM_BYTES_PER_SAMPLE;
+export const PP_CODEBOOKS = 8;
+export const PP_TEXT_ENTRIES = 1;
+export const PP_CALLER_CODEBOOKS = 8;
+export const PP_INPUT_ENTRIES = PP_TEXT_ENTRIES + PP_CODEBOOKS + PP_CALLER_CODEBOOKS;
+export const PP_FIRST_UNIT_INPUT_FRAMES = 1;
+export const PP_LATER_UNIT_INPUT_FRAMES = 1;
+export const PP_FIRST_UNIT_FORWARDS = PP_FIRST_UNIT_INPUT_FRAMES + 1;
+export const PP_LATER_UNIT_FORWARDS = PP_LATER_UNIT_INPUT_FRAMES;
+export const PP_TOTAL_FORWARDS = PP_FIRST_UNIT_FORWARDS + PP_LATER_UNIT_FORWARDS;
+export const PP_FIRST_OUTPUT_FRAMES = PP_FIRST_UNIT_FORWARDS;
+export const PP_SECOND_OUTPUT_FRAMES = PP_LATER_UNIT_FORWARDS;
+export const PP_TOTAL_OUTPUT_FRAMES = PP_FIRST_OUTPUT_FRAMES + PP_SECOND_OUTPUT_FRAMES;
+export const PP_FIRST_OUTPUT_SAMPLES = PP_FIRST_OUTPUT_FRAMES * PP_SAMPLES_PER_FRAME;
+export const PP_SECOND_OUTPUT_SAMPLES = PP_SECOND_OUTPUT_FRAMES * PP_SAMPLES_PER_FRAME;
+export const PP_TOTAL_OUTPUT_SAMPLES = PP_FIRST_OUTPUT_SAMPLES + PP_SECOND_OUTPUT_SAMPLES;
+export const PP_FIRST_OUTPUT_BYTES = PP_FIRST_OUTPUT_FRAMES * PP_FRAME_BYTES;
+export const PP_SECOND_OUTPUT_BYTES = PP_SECOND_OUTPUT_FRAMES * PP_FRAME_BYTES;
+export const PP_TOTAL_OUTPUT_BYTES = PP_FIRST_OUTPUT_BYTES + PP_SECOND_OUTPUT_BYTES;
+export const PP_FIRST_OUTPUT_MS = PP_FIRST_OUTPUT_FRAMES * PP_FRAME_MS;
+export const PP_SECOND_OUTPUT_START_MS = PP_FIRST_OUTPUT_MS;
+export const PP_SECOND_OUTPUT_MS = PP_SECOND_OUTPUT_FRAMES * PP_FRAME_MS;
+export const PP_TOTAL_OUTPUT_MS = PP_TOTAL_OUTPUT_FRAMES * PP_FRAME_MS;
+export const PP_END_NEW_FORWARDS = 0;
+export const PP_END_NEW_FRAMES = 0;
+export const PP_MERGE_PREVIOUS = [0, 1, 2, 3, 4, 5, 6, 7] as const;
+export const PP_MERGE_CURRENT = [10, 11, 12, 13, 14, 15, 16, 17] as const;
+export const PP_MERGE_OUTPUT = [PP_MERGE_PREVIOUS[0], ...PP_MERGE_CURRENT.slice(1)] as const;
+if (PP_SAMPLES_PER_FRAME !== 1920 || PP_FRAME_BYTES !== 3840 || PP_INPUT_ENTRIES !== 17) {
+  throw new Error('One PersonaPlex frame must contain 1,920 samples, 3,840 PCM16 bytes and seventeen decode-input entries');
+}
+if (PP_TOTAL_FORWARDS !== 3 || PP_TOTAL_OUTPUT_FRAMES !== 3 || PP_TOTAL_OUTPUT_SAMPLES !== 5760 || PP_TOTAL_OUTPUT_BYTES !== 11520 || PP_TOTAL_OUTPUT_MS !== 240) {
+  throw new Error('The two realtime units must run three forwards and emit three frames: 5,760 samples, 11,520 bytes and 240 ms');
+}
+if (PP_MERGE_OUTPUT.join(',') !== '0,11,12,13,14,15,16,17') {
+  throw new Error('The delayed merge must take codebook zero from the previous row and codebooks one through seven from the current row');
+}
