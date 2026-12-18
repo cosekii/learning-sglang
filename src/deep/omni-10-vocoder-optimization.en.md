@@ -268,9 +268,13 @@ $$G_{\mathrm{mean}}=\left(\frac{q_{\mathrm{graph}}}{q_{\mathrm{eager}}}-1\right)
 
 $$G_{\mathrm{mean}}=\left(\frac{0.635}{0.575}-1\right)100\approx10.4\%$$
 
-PR #1101 separately reports a paired delta of 10.55%. That metric averages the two per-pair percent changes; it is not the ratio of the two displayed means. The stage labels its 10.4% calculation to keep those quantities distinct. The 800-token cap and 0.076% audio-work bound are protocol inputs, not inputs to $G_{\mathrm{mean}}$.
+The 800-token cap and 0.076% audio-work bound are protocol inputs, not inputs to $G_{\mathrm{mean}}$.
 
-Measurement boundary · not drawn: PR #1101 excluded one uncapped c16 attempt before aggregation because its Talker output work differed by 57.5%. That attempt is not part of the displayed means.
+### Measurement boundary · not drawn
+
+PR #1101 separately reports a paired delta of 10.55%. That metric averages the two per-pair percent changes; it is not the ratio of the two displayed means.
+
+PR #1101 excluded one uncapped c16 attempt before aggregation because its Talker output work differed by 57.5%. That attempt is not part of the displayed means.
 
 The first-audio percentages are reported changes, not values derived from the displayed QPS means. Neither public table reports chunk stalls, so the stage does not infer that chunks meet the playback deadline.
 

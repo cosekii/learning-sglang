@@ -60,3 +60,15 @@
 | 步 | R1 小学生复述（本项出处范围） | 易读分 /12 | 原十二项 /24 | 内容洞 | 机械最终显示洞 |
 |---|---|---:|---:|---:|---:|
 | 1 | 默认语音配置有保存解码工作的 slot；没有 slot、流太短或模型不支持时，才走重读旧帧的回退路径。 | 12 | 24 | 0 | 0 |
+
+## 2026-12-18 · Omni-40 Step 7 图外 benchmark 数字归位（lane k1）
+
+- 只改双语 deep。10.55% paired delta 移入独立的 `Measurement boundary · not drawn`／「测量边界 · 图外内容」小节，与 57.5% 排除例分成两段。图上仍只展示由 0.575 和 0.635 算出的 10.4% 平均 QPS 增幅；舞台、caption、MDX 和其他章未改。
+- general reviewer 初审 **NO-GO**：inline 标签的 owning heading 仍是「代入图上的数」，且英文合并段最长 7 行。改为真实 `###` 小节并拆段后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。真实儿童冷读未运行。
+- 英中 × 1440／360／390／430 共 **8 个 drawer 组合**均为 counter `07 / 09`、final phase 4， owning heading 正确，drawer／document／公式／表格横溢为 0。英文两段行数各为 **3／4／4／4**，中文 paired delta 为 **2／3／2／2**，57.5% 排除段为 **2／3／3／3**。
+- 最终 build **140 页**；transcript 连跑同 SHA-256 `7e2d3045fe6c4b1ff37f1ad1fa49687236a7d5578e73c9daace1363bf6b533de`、9 steps、0 flags；Step 7 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Step 7 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- 代表图 `.bot/out/omni40-deep/390/10-vocoder-optimization-en-s7.png`。主模型与 reviewer 均未读取 PNG，未声称视觉通过。真实儿童冷读、真实模型／GPU／benchmark 和全站回归未运行。Omni-40 作者范围完成，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 7 | 16 个请求一起跑时，重放录好的操作让每秒完成的请求从 0.575 增加到 0.635，约多了 10.4%，但声音会不会卡住还没有数据。 | 12 | 24 | 0 | 0 |

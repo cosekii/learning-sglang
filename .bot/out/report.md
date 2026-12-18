@@ -17,6 +17,26 @@ build 140 页，transcript 双跑同 SHA，readability、deep-check、zh-check�
 截图 `.bot/out/ml166-audit/s1-zh-390-direct-p3.png`；PNG 目检、真实儿童冷读和真实工具／server／GPU 未运行。
 本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=1`（server 轮末关闭）。
 
+## lane k1 · 2026-12-18 · Omni-40：Ch.10 Step 7 的图外 benchmark 数字归位
+
+- **起点与范围**：HEAD＝`983dbaf8ba`，工作树干净。Ch.25 全章与后续已完成；队列复核确认开放 P0／P1 已关闭、已有待审材料、目标错配或等待坐标迁移，Omni-195～197 继续等待。按最老未修项取 **Omni-40（P2）**，只改 Ch.10 Step 7 双语 deep、评分卡和本报告；不改舞台、caption、MDX、其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `(exit 127)`，没有可定位布局行。
+- **根因与最小修复**：finding 的旧坐标是 10/6，当前九步章对应 Step 7。PR #1101 的 **10.55% paired delta** 不在舞台，却写在「代入图上的数」；舞台只有 `0.575 → 0.635` 推出的 **10.4%** 平均 QPS 增幅。双语现用真实的 `### Measurement boundary · not drawn`／`### 测量边界 · 图外内容` 小节承载 10.55%，并与 57.5% 排除例拆成两段。原数字口径、800 token 上限、0.076% 音频工作量边界、首音限制和 chunk 停顿未报告均保留。
+- **独立 reviewer**：general reviewer 初审 **NO-GO**，指出 inline 标签的 owning heading 仍是「代入图上的数」，英文合并段在桌面达到 7 行，超过 `docs/deep-dive.md` 的 4 行上限。改为真实 `###` 小节并拆段后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「16 个请求一起跑时，重放录好的操作让每秒完成的请求从 0.575 增加到 0.635，约多了 10.4%，但声音会不会卡住还没有数据。」真实儿童冷读未运行。
+- **定向审计**：英中 × 1440／360／390／430 共 **8 个 drawer 组合**均为 counter `07 / 09`、final phase 4、`aria-expanded=true`、焦点进入面板，drawer／document／公式／表格横溢为 0。10.55% 与 57.5% 两段的 owning heading 均正确；英文行数各为 **3／4／4／4**，中文 paired delta 为 **2／3／2／2**，57.5% 排除段为 **2／3／3／3**。桌面正常动画最低可见 SVG 字 **10.80625 CSS px**。另有 **9 个舞台状态**覆盖英中桌面、中文 390 px、direct／previous 和 reduced-motion，`failures=[]`；早相 eager bar 出现而 graph bar 为 0，末相两 bar 与 TTFA 卡齐全，Step 6→7→8 接缝通过。
+- **硬门**：最终 build **140 页**；transcript 连跑同 SHA-256 `7e2d3045fe6c4b1ff37f1ad1fa49687236a7d5578e73c9daace1363bf6b533de`、9 steps、0 flags；Step 7 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；本章英文及 Step 7 中文 360／390／430 px mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **环境与剩余**：代表图 `.bot/out/omni40-deep/390/10-vocoder-optimization-en-s7.png`，另有英中四宽度 drawer 图和舞台 early／final 图。当前模型与 reviewer 均未读取 PNG，未声称视觉通过。真实儿童冷读、真实模型／GPU／benchmark、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。检查使用本树 **4324** dev server，轮末关闭。Omni-40 作者范围完成，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一单元先重读 direction／review，候选 **Omni-53**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.10 Step 7（含 Step 6→7→8 接缝） | 16 个请求一起跑时，重放录好的操作让每秒完成的请求从 0.575 增加到 0.635，约多了 10.4%，但声音会不会卡住还没有数据。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-40 作者返工，Ch.10 Step 7 的 10.55% paired delta 移入双语图外测量边界，不再冒充台上数字。
+general reviewer 从初审 NO-GO 转为终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 140 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile、8 个 drawer 组合和 9 个舞台状态全过。
+截图 `.bot/out/omni40-deep/390/10-vocoder-optimization-en-s7.png`；PNG 目检、真实儿童冷读和真实模型／GPU／benchmark 未运行。
+本地页 `http://localhost:4324/learning-sglang/omni/ch/10-vocoder-optimization/?step=7`（server 轮末关闭）。
+
+
 ## lane k2 · 2026-12-18 · ML-165：Ch.8 Step 7 的梯度清空边界与手机首屏
 
 - **起点与范围**：HEAD＝`32e0feae3d`，工作树干净。重读 direction／review 后，按顺序接 ML-164 之后最老未覆盖合格项 **ML-165**；`git log`、现有报告和目标字符串检查均未发现既有提交或未审修复。只改 Ch.8 Steps 6–7 及 Step 5→6→7→8 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 127)`，没有可定位布局行。
