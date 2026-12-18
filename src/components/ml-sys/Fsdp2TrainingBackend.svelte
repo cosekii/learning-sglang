@@ -205,8 +205,8 @@
     ],
   }, {
     phases: 3, desktopH: 500, mobileH: 560,
-    caption: `The full training-state bill is ${FSDP_SHARD_STATE_PER_GPU_GB} GB. Temporary layers and intermediates raise the peak above it.`,
-    captionZh: `完整训练状态账是 ${FSDP_SHARD_STATE_PER_GPU_GB} GB。临时层和中间结果还会抬高峰值。`,
+    caption: `When gradients are stored, the full training-state bill is ${FSDP_SHARD_STATE_PER_GPU_GB} GB. Temporary layers and intermediates raise the peak above it.`,
+    captionZh: `保存梯度时，完整训练状态账是 ${FSDP_SHARD_STATE_PER_GPU_GB} GB。临时层和中间结果还会抬高峰值。`,
     title: `The ${FSDP_SHARD_STATE_PER_GPU_GB} GB training bill is below the peak`, titleZh: `${FSDP_SHARD_STATE_PER_GPU_GB} GB 训练账不是峰值`,
     subtitle: 'peak = training state plus temporary memory at the busiest moment',
     subtitleZh: '峰值 = 训练状态 + 最忙时的临时显存',
@@ -226,9 +226,9 @@
       { en: 'No exact total is claimed', zh: '不填精确总量' },
     ],
   }, {
-    phases: 4, desktopH: 520, mobileH: 600,
-    caption: 'After training, export gathers full weight tensors into buckets. Gradients and optimizer state stay in training.',
-    captionZh: '训练结束后，导出把完整权重张量装进桶。梯度和优化器状态留在训练端。',
+    phases: 4, desktopH: 520, mobileH: 266,
+    caption: 'Gradients were cleared in Step 5; optimizer state stays in training. Neither is exported.',
+    captionZh: '第 5 步已经清空梯度；优化器状态留在训练端。两者都不导出。',
     title: 'Rollout receives full weights bucket by bucket', titleZh: 'Rollout 按桶收到完整权重',
     subtitle: 'Replicate() = gather one weight tensor\'s shards into a full tensor',
     subtitleZh: 'Replicate() = 把一个张量在各 rank 的分片拼成完整张量',
@@ -237,12 +237,12 @@
     mobileTitle: 'Full weights, one bucket at a time', mobileTitleZh: '完整权重，一次一桶',
     mobileSubtitle: 'Replicate() = gather one tensor\'s shards', mobileSubtitleZh: 'Replicate() = 拼起一个张量的各 rank 分片',
     mobileFoot: 'Ch. 7 Step 6: whole-version wait; old KV rejected.', mobileFootZh: '第 7 章第 6 步：等待完整版本，旧 KV 失效。',
-    mobileLegend: 'Orange = training state · blue = full weights', mobileLegendZh: '橙 = 训练状态 · 蓝 = 完整权重',
+    mobileLegend: 'Orange = optimizer state · blue = full weights', mobileLegendZh: '橙 = 优化器状态 · 蓝 = 完整权重',
     mobile: [
-      { title: 'WEIGHT SHARDS ONLY', titleZh: '只取权重分片', body: 'gradients + optimizer stay in training', bodyZh: '梯度和优化器留在训练端', tone: 'orange' },
-      { title: 'REPLICATE()', titleZh: 'REPLICATE()', body: 'one full weight tensor', bodyZh: '拼出一个完整权重张量', tone: 'plain' },
+      { title: 'G CLEARED IN STEP 5', titleZh: '第 5 步已清空梯度', body: 'optimizer state stays in training', bodyZh: '优化器状态留在训练端', tone: 'orange' },
+      { title: 'REPLICATE()', titleZh: 'REPLICATE()', body: 'weight shards → full tensor', bodyZh: '权重分片 → 完整张量', tone: 'plain' },
       { title: 'BUCKET', titleZh: '一桶', body: 'full tensors wait together', bodyZh: '完整张量一起等待发送', tone: 'blue' },
-      { title: 'CH. 7 STEP 5 → ROLLOUT', titleZh: '第 7 章第 5 步 → ROLLOUT', body: 'one-bucket handoff', bodyZh: '每次交接一桶', tone: 'plain' },
+      { title: 'CH. 7 STEPS 5–6 → ROLLOUT', titleZh: '第 7 章第 5–6 步 → ROLLOUT', body: 'handoff · wait for v1 · reject old KV', bodyZh: '按桶交接 · 等完整 v1 · 拒绝旧 KV', tone: 'plain' },
     ],
     formulas: [
       { en: 'weights + gradients: 16 bits = 2 bytes', zh: '权重 + 梯度：16 位 = 2 字节' },
@@ -342,23 +342,40 @@
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobileSubtitle, cur.mobileSubtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
       {#if phone}
-        {#each cur.mobile as item, i}
-          {@const y = 80 + i * 91}
-          <g opacity={phase >= (item.phase ?? Math.min(i, PHASE_COUNTS[step] - 2)) ? 1 : 0}>
-            <rect x="25" y={y} width="250" height="70" rx="11" fill={fill(item.tone)} stroke={stroke(item.tone)} />
-            <text x="150" y={y + 25} text-anchor="middle" class="small strong">{t(item.title, item.titleZh)}</text>
-            <text x="150" y={y + 50} text-anchor="middle" class="small">{t(item.body, item.bodyZh)}</text>
-            {#if i < cur.mobile.length - 1 && step !== 5}
-              <line x1="150" y1={y + 70} x2="150" y2={y + 86} stroke={step >= 2 ? 'var(--line)' : stroke(item.tone)} stroke-width="2.5" marker-end={step >= 2 ? 'url(#fsdp-arrow-plain)' : item.tone === 'orange' ? 'url(#fsdp-arrow-orange)' : 'url(#fsdp-arrow-blue)'} />
-            {/if}
-          </g>
-        {/each}
-        <g opacity={phase >= PHASE_COUNTS[step] - 1 ? 1 : 0}>
-          {#each cur.formulas as line, i}
-            <text x="150" y={80 + cur.mobile.length * 91 + 12 + i * 27} text-anchor="middle" class={i === 0 ? 'result' : 'small'} style={step === 4 && i === 3 ? 'font-size: 11px' : undefined}>{t(line.en, line.zh)}</text>
+        {#if step === 6}
+          {#each cur.mobile as item, i}
+            {@const y = 64 + i * 32}
+            <g opacity={phase >= (item.phase ?? i) ? 1 : 0}>
+              <rect x="25" y={y} width="250" height="28" rx="8" fill={fill(item.tone)} stroke={stroke(item.tone)} />
+              <text x="150" y={y + 8} text-anchor="middle" class="small strong">{t(item.title, item.titleZh)}</text>
+              <text x="150" y={y + 24} text-anchor="middle" class="small">{t(item.body, item.bodyZh)}</text>
+            </g>
           {/each}
-          <text x="150" y={80 + cur.mobile.length * 91 + 12 + cur.formulas.length * 27} text-anchor="middle" class="small">{t(cur.mobileLegend, cur.mobileLegendZh)}</text>
-        </g>
+          <g opacity={phase >= PHASE_COUNTS[step] - 1 ? 1 : 0}>
+            {#each cur.formulas as line, i}
+              <text x="150" y={204 + i * 18} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>
+            {/each}
+            <text x="150" y="256" text-anchor="middle" class="small">{t(cur.mobileLegend, cur.mobileLegendZh)}</text>
+          </g>
+        {:else}
+          {#each cur.mobile as item, i}
+            {@const y = 80 + i * 91}
+            <g opacity={phase >= (item.phase ?? Math.min(i, PHASE_COUNTS[step] - 2)) ? 1 : 0}>
+              <rect x="25" y={y} width="250" height="70" rx="11" fill={fill(item.tone)} stroke={stroke(item.tone)} />
+              <text x="150" y={y + 25} text-anchor="middle" class="small strong">{t(item.title, item.titleZh)}</text>
+              <text x="150" y={y + 50} text-anchor="middle" class="small">{t(item.body, item.bodyZh)}</text>
+              {#if i < cur.mobile.length - 1 && step !== 5}
+                <line x1="150" y1={y + 70} x2="150" y2={y + 86} stroke={step >= 2 ? 'var(--line)' : stroke(item.tone)} stroke-width="2.5" marker-end={step >= 2 ? 'url(#fsdp-arrow-plain)' : item.tone === 'orange' ? 'url(#fsdp-arrow-orange)' : 'url(#fsdp-arrow-blue)'} />
+              {/if}
+            </g>
+          {/each}
+          <g opacity={phase >= PHASE_COUNTS[step] - 1 ? 1 : 0}>
+            {#each cur.formulas as line, i}
+              <text x="150" y={80 + cur.mobile.length * 91 + 12 + i * 27} text-anchor="middle" class={i === 0 ? 'result' : 'small'} style={step === 4 && i === 3 ? 'font-size: 11px' : undefined}>{t(line.en, line.zh)}</text>
+            {/each}
+            <text x="150" y={80 + cur.mobile.length * 91 + 12 + cur.formulas.length * 27} text-anchor="middle" class="small">{t(cur.mobileLegend, cur.mobileLegendZh)}</text>
+          </g>
+        {/if}
       {:else if step === 0}
         <rect x="35" y="88" width="310" height="252" rx="13" fill="var(--gen-soft)" stroke="var(--gen)" />
         <text x="190" y="120" text-anchor="middle" class="section">{t('ONE GPU · FULL COPY', '一张 GPU · 完整复制')}</text>
@@ -532,7 +549,7 @@
         </g>
       {:else if step === 6}
         {#each [
-          { x: 25, title: 'WEIGHT SHARDS', titleZh: '权重分片', result: 'weights only', resultZh: '仅权重', body: 'grad + opt stay', bodyZh: '梯度和优化器留下', tone: 'orange' },
+          { x: 25, title: 'WEIGHT SHARDS', titleZh: '权重分片', result: 'weights only', resultZh: '仅权重', body: 'G cleared in Step 5', bodyZh: '第 5 步已清空梯度', tone: 'plain' },
           { x: 205, title: 'REPLICATE()', titleZh: 'REPLICATE()', result: 'full tensor', resultZh: '完整张量', body: 'one parameter', bodyZh: '一个参数', tone: 'plain' },
           { x: 385, title: 'BUCKET', titleZh: '一桶', result: 'full tensors', resultZh: '完整张量', body: 'wait + send', bodyZh: '等待并发送', tone: 'blue' },
           { x: 565, title: 'ROLLOUT', titleZh: 'ROLLOUT', result: 'v1', resultZh: 'v1', body: 'Ch. 7 Step 5 · handoff', bodyZh: '第 7 章第 5 步交接', tone: 'plain' },
@@ -548,15 +565,15 @@
           </g>
         {/each}
         <rect x="35" y="294" width="305" height="100" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" stroke-dasharray="5 4" />
-        <text x="187" y="326" text-anchor="middle" class="section">{t('STAYS IN TRAINING', '留在训练端')}</text>
-        <text x="187" y="362" text-anchor="middle" class="small">{t('gradients + optimizer state', '梯度 + 优化器状态')}</text>
+        <text x="187" y="326" text-anchor="middle" class="section">{t('OPTIMIZER STATE STAYS', '优化器状态留下')}</text>
+        <text x="187" y="362" text-anchor="middle" class="small">{t('in training · not exported', '留在训练端 · 不导出')}</text>
         <g opacity={phase >= 3 ? 1 : 0}>
           <rect x="380" y="294" width="305" height="100" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x="532" y="316" text-anchor="middle" class="small strong">{t('NEXT · BUCKET FLUSH', '下一步 · 桶冲刷')}</text>
           <text x="532" y="340" text-anchor="middle" class="small">{t('weights + gradients: 16 bits = 2 bytes', '权重 + 梯度：16 位 = 2 字节')}</text>
           <text x="532" y="363" text-anchor="middle" class="small">{t('optimizer tables: 32 bits = 4 bytes · 2×', '优化器表：32 位 = 4 字节 · 2 倍')}</text>
           <text x="532" y="386" text-anchor="middle" class="small strong">{t('When does a bucket flush?', '桶何时冲刷？')}</text>
-          <text x="360" y="441" text-anchor="middle" class="small">{t('Orange = training state · blue = temporary full weights for export', '橙 = 训练状态 · 蓝 = 导出的临时完整权重')}</text>
+          <text x="360" y="441" text-anchor="middle" class="small">{t('Orange = optimizer state kept in training · blue = temporary full weights for export', '橙 = 留在训练端的优化器状态 · 蓝 = 导出的临时完整权重')}</text>
           <text x="360" y="478" text-anchor="middle" class="small">{t('Ch. 7 Step 5 shows one-bucket handoffs; Step 6 shows whole-version waits and old-KV rejection.', '第 7 章第 5 步讲按桶交接，第 6 步讲整版等待和旧 KV 失效。')}</text>
         </g>
       {:else if step === 7}
@@ -641,7 +658,7 @@
           <text x="510" y="520" text-anchor="middle" class="small">{t('optimizer tables: 32 bits = 4 bytes · 2×', '优化器表：32 位 = 4 字节 · 2 倍')}</text>
         {/if}
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+      {#if !(phone && step === 6)}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>{/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

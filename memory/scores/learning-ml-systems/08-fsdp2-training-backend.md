@@ -1,5 +1,17 @@
 # 第 8 章评分卡 · FSDP2 training backend
 
+## 2026-12-18 ML-165 · Step 7 梯度清空边界与手机首屏
+
+- **ML-165 作者修复完成，待协调固定复审，不自行销项。** Step 7 改为 `Gradients were cleared in Step 5; optimizer state stays in training. Neither is exported.`，卡片和双语 deep／MDX 同步说明梯度已清空、优化器状态留下、两者都不导出。Step 6 的 caption 补上 `When gradients are stored`／「保存梯度时」，避免 Step 5 清空后又把 8 GB 读成当前仍有梯度。固定 slime 源码在 `optimizer.step()` 后调用 `zero_grad(set_to_none=True)`，更新器只遍历模型状态里的权重。
+- 手机图由 600 改为 **266 units**，四相依次展示清空边界、`weight shards → full tensor`、桶和 rollout。末卡保留 Ch. 7 Steps 5–6 的按桶交接、等待完整 v1 和拒绝旧 KV，末行保留双语颜色图例。桌面权重输入改为中性色，橙色只表示优化器状态。
+- pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮指出手机输入、Step 6 作用域、桌面颜色和短手机四个问题，第二轮指出 stale transcript 与手机图例两项；全部修复后终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「第 5 步清空梯度，优化器状态留下，rollout 按桶收到完整权重。」真实儿童冷读未运行。
+- `.bot/out/ml165-audit/report.json` 为 **112 条记录、80 个舞台状态、8 个 deep 状态、4 个链式状态、4 个短手机状态，`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、normal／reduced-motion、四相、双语抽屉、Step 5→6→7→8 接缝和 360×740／780。最低可见字 **10.91015625 CSS px**；844 px 高手机的 controls 最大底边 **792.40625**，英文 360×740 的完整控制行底边 **739.484375 < 740**。
+- 最终 build **140 页**；transcript 连跑同 SHA-256 `edf0e9380d049cc183d454c24b7df8ec1ba3a25c59c52853a92f6b640bd88e6c`、8 steps、0 flags；Steps 6／7 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 6／7 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。代表图 `.bot/out/ml165-after/s7-zh-390-final.png`；当前模型与 reviewer 均未读取 PNG，不声称视觉通过。真实 FSDP2 训练、GPU 和全站回归未运行。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.8 Steps 6–7（含 Step 5→6→7→8 接缝） | 保存梯度时训练账是 8 GB；第 5 步清空梯度后，优化器状态留下，rollout 按桶收到完整权重。 | 12 | 24 | 0 | 0 |
+
 ## 2026-11-27 ML-48 · Step 4 actor loss、backward 与 offload
 
 - **ML-48 的第二段作者修复完成，待协调固定复审，不自行销项。** Step 4 以八相展示 forward／拆包、ratio、advantage＋clip、裁剪后的 loss、逐记录 masked mean、两包 backward、一次 `optimizer.step()` 和条件 `sleep/offload`。DP1 打包与 DP8 显存例明确分开，旧评分与当前训练两次计算分开；保留 Step 3 packing 和 DP8 的 7 GB 参数表账。TIS 不在本构造例展开，未开第 14 章。

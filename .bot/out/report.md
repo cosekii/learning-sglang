@@ -1,3 +1,23 @@
+## lane k2 · 2026-12-18 · ML-165：Ch.8 Step 7 的梯度清空边界与手机首屏
+
+- **起点与范围**：HEAD＝`32e0feae3d`，工作树干净。重读 direction／review 后，按顺序接 ML-164 之后最老未覆盖合格项 **ML-165**；`git log`、现有报告和目标字符串检查均未发现既有提交或未审修复。只改 Ch.8 Steps 6–7 及 Step 5→6→7→8 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 127)`，没有可定位布局行。
+- **机制修复**：固定 `THUDM/slime@55e41ffef7193fdd4c8bc14720233e446446b1d7` 的 `_train_step` 在 `optimizer.step()` 后调用 `zero_grad(set_to_none=True)`，更新器只遍历 `model.state_dict()` 的权重。Step 7 现改为 `Gradients were cleared in Step 5; optimizer state stays in training. Neither is exported.`，卡片和双语 deep／MDX 同步。Step 6 的 caption 补上 `When gradients are stored`／「保存梯度时」，避免接缝重新引入梯度。
+- **显示整改**：首轮审计发现手机 controls 最高 1,200.4375 px。手机图最终由 600 改为 **266 units**，保留四个相位、权重分片输入、完整权重桶、rollout、Ch. 7 Steps 5–6 交接与旧 KV 拒绝，以及双语颜色图例。桌面权重输入改为中性色，橙色只表示优化器状态。英文 360×740 的完整控制行底边为 **739.484375 < 740**。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮给出四项 NO-GO，第二轮给出 stale transcript 和手机图例两项 NO-GO；全部修复并复跑后，终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「第 5 步清空梯度，优化器状态留下，rollout 按桶收到完整权重。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml165-audit/report.json` 为 **112 条记录、80 个舞台状态、8 个 deep 状态、4 个链式状态、4 个短手机状态，`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、normal／reduced-motion、四相、双语抽屉、Step 5→6→7→8 和 360×740／780；逐相检查文本、computed color、阅读顺序和控制区几何。最低可见字 **10.91015625 CSS px**，844 px 高手机的 controls 最大底边 **792.40625**。
+- **硬门**：最终 build **140 页**；transcript 连跑同 SHA-256 `edf0e9380d049cc183d454c24b7df8ec1ba3a25c59c52853a92f6b640bd88e6c`、8 steps、0 flags；Steps 6／7 readability 均 **0 mechanical problems**；deep-check **ok（8 steps）**；zh-check **all clear**；本章英文及 Steps 6／7 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **环境与剩余**：代表图 `.bot/out/ml165-after/s7-zh-390-final.png`；当前模型与 reviewer 均未读取 PNG，不声称视觉通过。真实儿童冷读、真实 FSDP2 训练／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭；无 PPID=1 的 headless Chrome，其他进程未动。ML-165 作者范围已覆盖，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一单元先重读 direction／review，候选 **ML-166**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.8 Steps 6–7（含 Step 5→6→7→8 接缝） | 保存梯度时训练账是 8 GB；第 5 步清空梯度后，优化器状态留下，rollout 按桶收到完整权重。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.8 Steps 6–7 的 ML-165 作者返工，讲清梯度已清空、优化器状态留下、两者都不导出。
+独立 reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 140 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与 112 条审计全过。
+截图 `.bot/out/ml165-after/s7-zh-390-final.png`；PNG 目检、真实儿童冷读和真实 FSDP2／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/08-fsdp2-training-backend/?step=7`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-18 · ML-164：Ch.3 Step 2 的跨书前缀缓存回指
 
 - **起点与范围**：HEAD＝`c609b6400a`，工作树干净。ML-231、ML-233～242 与 ML-162 已有本线未审材料，两个有效 P0 已有修复；按 direction 接最老未覆盖合格项 **ML-164**。只改 Ch.3 Step 2 及 Step 1→2→3 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 127)`，没有可定位布局行。

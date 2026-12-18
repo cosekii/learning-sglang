@@ -274,14 +274,14 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/sys-design/readme-2-en.md:31,93-107`; `Aw
 
 ## Step 7 · Export full weight tensors in buckets
 
-**One sentence.** Slime redistributes each sharded weight tensor to a full tensor, groups full tensors into buckets and leaves gradients and optimizer state in training.
+**One sentence.** Slime exports full weight tensors in buckets after Step 5 clears the gradients; optimizer state stays in training and is not exported.
 
 ### On the stage
 
-- The export starts with weight shards only. Gradients and optimizer-state tables remain in the training box.
+- The export starts with weight shards only. Step 5 cleared the gradients. Optimizer state stays in training, and neither gradients nor optimizer state is exported.
 - `Replicate()` reconstructs one complete logical weight tensor from its DTensor shards. It does not reconstruct every parameter at once.
 - Full tensors join a bucket. After asynchronous results are ready, the bucket follows Ch. 7 Step 5's one-bucket-at-a-time handoff. Ch. 7 Step 6 then waits for one complete version and rejects old KV, so rollout receives `v1` as a complete version.
-- The closing card recaps the 16-bit and 32-bit saved tables, then asks when a bucket flushes. The next step follows that decision before returning to the bits-per-number question.
+- The closing card recalls the saved-table formats, including gradients before Step 5 cleared them, then asks when a bucket flushes. The next step follows that decision before returning to the bits-per-number question.
 
 ### Formula and symbols
 
@@ -297,7 +297,7 @@ $$W_j=\mathcal{R}(D_j),\qquad B_k=\{W_j\mid j\in J_k\}$$
 
 ### The numbers on the stage
 
-The saved weight and gradient values use $16/8=2$ bytes each. Each optimizer-table value uses $32/8=4$ bytes, which is $4/2=2$ times as many bytes.
+The saved weight and gradient values use $16/8=2$ bytes each. Each optimizer-table value uses $32/8=4$ bytes, which is $4/2=2$ times as many bytes. The gradient format describes the table used during training before Step 5 clears it; no gradient enters this export.
 
 ### Next
 
