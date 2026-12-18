@@ -1,5 +1,17 @@
 # 第 22 章评分卡 · ML-185 章间接缝（待协调固定复审）
 
+## 2026-12-18 ML-166：Step 1 的并行省时标签（待协调固定复审）
+
+- **范围**：只改 Ch.22 Step 1 桌面与手机终相的 `200−120=80 ms` 标签，以及双语 deep 的同句说明；保留 `savedMs`、两条时间尺、构造例边界和 Step 3 的 `120−80=40 ms` 完成间隔。英文改为 `saved by overlap`，中文改为「并行少等」。ML-166 的作者范围已覆盖，finding 保持开放。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 独立复跑定向审计和硬门，终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、Step 1 最终显示洞 0**，must-fix 0。R1：「两个工作一起做，等待从 200 ms 变成 120 ms，少等 80 ms。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml166-audit/report.json` 为 **32 条舞台记录、64 个普通动画状态＋16 个 reduced-motion 终态、32 个 deep 状态、2 个接缝状态，`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、四相机制、双语抽屉和 Step 1→2 接缝；最低可见字 **11.2984375 CSS px**，手机 controls 最大底边 **793.453125 < 844**，drawer body／document 横溢均为 0。reviewer 独立输出与本报告 SHA-256 同为 `a89cf95921cfca7475c7fcb004db791a6cd8bf18a62694fc26c5abf183326d55`。
+- **硬门**：build **140 页**；transcript 连跑同 SHA-256 `e109612745f750ca34ad09c8598691c3480ee0b0aac4c2fbabcd97bc108fcf7c`、6 steps、0 flags；Step 1 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；本章英文及 Step 1 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 与审计脚本语法检查通过。
+- **边界与剩余**：代表图 `.bot/out/ml166-audit/s1-zh-390-direct-p3.png`；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。探针另记录到未改动的 Step 2 在中文 390 px 的既有纵向预算警告（caption **1115.078125**、controls **1191.453125 > 844**）；它在 ML-166 范围外，本卡不声称 Step 2 或全章通过纵向预算。真实工具／server／模型／GPU、辅助技术和全站回归未运行。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | Step 1 最终显示洞（DOM） |
+|---|---:|---|---:|---:|---:|
+| 1 | 12 | 两个工作一起做，等待从 200 ms 变成 120 ms，少等 80 ms。 | 24 | 0 | 0 |
+
 ## 2026-12-16 协调固定复审 `5940e4d3` · ML-195 Step 1
 
 **ML-195 关闭。Ch.22 Step 1 与 Ch.21 Step 6→本步→Step 2 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 不扩其他步、后续提交或全章。

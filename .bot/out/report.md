@@ -1,3 +1,22 @@
+## lane k2 · 2026-12-18 · ML-166：Ch.22 Step 1 的并行省时标签
+
+- **起点与范围**：HEAD＝`983dbaf8ba`，工作树干净。重读 direction／review 后，接 ML-165 之后最老未覆盖合格项 **ML-166**；`git log` 未发现既有修复。只改 Ch.22 Step 1 的舞台标签、双语 deep、生成 transcript、定向审计、评分卡和本报告；不改其他步、其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 127)`，没有可定位布局行。
+- **算术修复**：桌面与手机终相都把 `200−120=80 ms` 标为 `saved by overlap`／「并行少等」，不再称为两个完成时刻之差。`savedMs=A+B−max(A,B)`、串行与并行同刻度、构造例与未测 server 边界均保留；Step 3 双语 deep 仍单独写 B 比 A 早 `120−80=40 ms` 完成。
+- **独立 reviewer**：pstack-reviewer 因配置模型不存在未运行。general reviewer 独立复跑审计、readability、deep-check、zh-check 和脚本检查，终审 **ML-166 scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、Step 1 最终显示洞 0**，must-fix 0。R1：「两个工作一起做，等待从 200 ms 变成 120 ms，少等 80 ms。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml166-audit/report.json` 为 **32 条舞台记录、64 个普通动画状态＋16 个 reduced-motion 终态、32 个 deep 状态、2 个接缝状态，`failures=[]`**。覆盖英中桌面、英中三宽手机、direct／previous、四相机制、双语抽屉和 Step 1→2 接缝；逐相检查标签、柱长比例、时间起点、ARIA、文字几何、控制区和抽屉焦点。最低可见字 **11.2984375 CSS px**，手机 controls 最大底边 **793.453125 < 844**。reviewer 独立输出与本报告 SHA-256 同为 `a89cf95921cfca7475c7fcb004db791a6cd8bf18a62694fc26c5abf183326d55`。
+- **硬门**：最终 build **140 页**；transcript 连跑同 SHA-256 `e109612745f750ca34ad09c8598691c3480ee0b0aac4c2fbabcd97bc108fcf7c`、6 steps、0 flags；Step 1 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；本章英文及 Step 1 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 与审计脚本语法检查通过。
+- **环境与剩余**：代表图 `.bot/out/ml166-audit/s1-zh-390-direct-p3.png`；当前模型与 reviewer 均不能读取 PNG，不声称视觉通过。探针另记录未改动的 Step 2 在中文 390 px 的既有纵向预算警告（caption **1115.078125**、controls **1191.453125 > 844**）；reviewer 判定它不阻挡 ML-166 的窄范围 verdict，本轮不修也不声称 Step 2 通过。真实儿童冷读、真实工具／server／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭；`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。ML-166 作者范围已覆盖，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一单元先重读 direction／review，候选 **ML-167**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | Step 1 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.22 Step 1（含 Ch.21 Step 6→本步→Step 2 机制接缝） | 两个工作一起做，等待从 200 ms 变成 120 ms，少等 80 ms。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Ch.22 Step 1 的 ML-166 作者返工，把 80 ms 明确写成并行省下的等待。
+独立 reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+build 140 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与 32 条审计全过。
+截图 `.bot/out/ml166-audit/s1-zh-390-direct-p3.png`；PNG 目检、真实儿童冷读和真实工具／server／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=1`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-18 · ML-165：Ch.8 Step 7 的梯度清空边界与手机首屏
 
 - **起点与范围**：HEAD＝`32e0feae3d`，工作树干净。重读 direction／review 后，按顺序接 ML-164 之后最老未覆盖合格项 **ML-165**；`git log`、现有报告和目标字符串检查均未发现既有提交或未审修复。只改 Ch.8 Steps 6–7 及 Step 5→6→7→8 接缝、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改其他章、其他书或 `.bot/memory/`。类型为「修旧」，未处理 P2。最新回归只有通用 `(exit 127)`，没有可定位布局行。

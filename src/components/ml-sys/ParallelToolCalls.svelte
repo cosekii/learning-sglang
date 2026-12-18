@@ -146,7 +146,7 @@
             <rect data-overlap-b x="167" y="148" width={N.PARALLEL_TOOLS.bMs * compactScale} height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="173" y="162" class="tiny">B</text>
             <text x="220" y="180" text-anchor="middle" class="tiny strong">max(120, 80) = {N.PARALLEL_TOOLS.overlappedMs} ms</text>
-            <text x={W / 2} y="228" text-anchor="middle" class="tiny strong">200 − 120 = {N.PARALLEL_TOOLS.savedMs} ms {t('between finishes', '完成时刻之差')}</text>
+            <text x={W / 2} y="228" text-anchor="middle" class="tiny strong">{t(`200 − 120 = ${N.PARALLEL_TOOLS.savedMs} ms saved by overlap`, `并行少等：200 − 120 = ${N.PARALLEL_TOOLS.savedMs} ms`)}</text>
           </g>
           <text x={W / 2} y="210" text-anchor="middle" class="tiny">{t('Next: which calls can run together?', '下一步：哪些调用可以一起运行？')}</text>
         {:else}
@@ -179,7 +179,7 @@
           <text x={phone ? 18 : 36} y={phone ? 372 : 362} class="tiny">B · 80 ms</text>
           <rect data-overlap-b x={barX} y={phone ? 352 : 344} width={N.PARALLEL_TOOLS.bMs * timeScale} height="26" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x={W / 2} y={phone ? 414 : 406} text-anchor="middle" class="result">max(120, 80) = {N.PARALLEL_TOOLS.overlappedMs} ms</text>
-          <text x={W / 2} y={phone ? 452 : 444} text-anchor="middle" class="small strong">200 − 120 = {N.PARALLEL_TOOLS.savedMs} ms {t('between finishes', '完成时刻之差')}</text>
+          <text x={W / 2} y={phone ? 452 : 444} text-anchor="middle" class="small strong">{t(`200 − 120 = ${N.PARALLEL_TOOLS.savedMs} ms saved by overlap`, `并行少等：200 − 120 = ${N.PARALLEL_TOOLS.savedMs} ms`)}</text>
         </g>
         </g>
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which calls can run together?', '下一步：哪些调用可以一起运行？')}</text>

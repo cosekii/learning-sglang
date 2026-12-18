@@ -9,7 +9,7 @@
 - Call A takes 120 ms and call B takes 80 ms. Both durations are constructed teaching values.
 - The SERIAL panel places B after A. Its total is $120+80=200$ ms.
 - The IDEAL OVERLAP panel starts both at time zero. B finishes at 80 ms and A at 120 ms, so the pair finishes at $max(120,80)=120$ ms.
-- Both panels use the same time origin and scale. The comparison leaves $200-120=80$ ms between the two constructed finishes.
+- Both panels use the same time origin and scale. In this constructed comparison, ideal overlap saves $200-120=80$ ms of waiting.
 
 ### Formula and symbols
 
