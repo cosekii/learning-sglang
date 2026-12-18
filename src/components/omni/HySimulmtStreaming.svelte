@@ -41,8 +41,8 @@
     phases: ['samples', 'mel', 'convolution', 'encoder', 'pairs', 'padding', 'question'],
   }, {
     scene: 'emptyTurn',
-    caption: 'An empty answer still appends its sample boundary and empty text. The next request carries that record.',
-    captionZh: '空结果也会记下声音边界和空文字。下一次请求会带上这条记录。',
+    caption: 'A successful empty partial still appends its sample boundary and empty text. The next request carries that record.',
+    captionZh: '成功的空 partial 也会记下声音边界和空文字。下一次请求会带上这条记录。',
     title: 'EMPTY TEXT STILL MAKES HISTORY',
     titleZh: '空译文也写入历史',
     phoneTitle: 'EMPTY TEXT → HISTORY',
@@ -292,23 +292,23 @@
         {#if !phone}
           <g data-request="partial-1">
             <rect x="30" y="94" width="200" height="230" rx="9" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
-            <text x="48" y="120" class="small strong">REQUEST · partial 1</text>
+            <text x="48" y="120" class="small strong">{t('REQUEST', '请求')} · partial 1</text>
             <text x="48" y="150" class="code">is_final = false</text>
             <text x="48" y="178" class="code">history = []</text>
-            <text x="48" y="202" class="tag">key present</text>
+            <text x="48" y="202" class="tag">{t('history key present', 'history 字段存在')}</text>
             <text x="48" y="238" class="code" opacity={phase >= 1 ? 1 : 0.2}>pending_end:</text>
             <text x="48" y="264" class="code" opacity={phase >= 1 ? 1 : 0.2}>{fmt(pendingEndSample)} samples</text>
-            <text x="48" y="300" class="tag">cumulative audio 0–25,600</text>
+            <text x="48" y="300" class="tag">{t('audio 0–25,600', '声音 0–25,600')}</text>
           </g>
           <path d="M 234 209 H 254" stroke="var(--line)" stroke-width="2" />
           <g data-result="empty" opacity={phase >= 2 ? 1 : 0.2}>
             <rect x="260" y="94" width="200" height="230" rx="9" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
-            <text x="278" y="120" class="small strong">EMPTY RESULT</text>
+            <text x="278" y="120" class="small strong">{t('EMPTY RESULT', '空结果')}</text>
             <text x="278" y="154" class="code">generated_text</text>
-            <text x="278" y="184" class="code">= {JSON.stringify(HY_PARTIAL1_TEXT)}</text>
-            <text x="278" y="222" class="code">returned text</text>
+            <text x="278" y="184" class="code">= {phase >= 2 ? JSON.stringify(HY_PARTIAL1_TEXT) : 'waiting'}</text>
+            <text x="278" y="222" class="code">{t('returned text', '返回文字')}</text>
             <text x="278" y="252" class="code">= {JSON.stringify(HY_PARTIAL1_TEXT)}</text>
-            <text x="278" y="292" class="tag">no visible characters</text>
+            <text x="278" y="292" class="tag">{t('no visible characters', '没有可见文字')}</text>
           </g>
           <path d="M 464 209 H 484" stroke="var(--line)" stroke-width="2" />
           <g data-history="partial-1" opacity={phase >= 3 ? 1 : 0.2}>
@@ -332,13 +332,13 @@
           <g data-request="partial-1">
             <rect x="18" y="62" width="264" height="82" rx="7" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
             <text x="28" y="84" class="small strong">PARTIAL 1 · history = []</text>
-            <text x="28" y="107" class="code">is_final = false · key present</text>
+            <text x="28" y="107" class="code">is_final = false · {t('key present', '字段存在')}</text>
             <text x="28" y="130" class="code" opacity={phase >= 1 ? 1 : 0.2}>pending_end = {fmt(pendingEndSample)}</text>
           </g>
           <g data-result="empty" opacity={phase >= 2 ? 1 : 0.2}>
             <rect x="18" y="154" width="264" height="62" rx="7" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="177" class="code">generated_text = ""</text>
-            <text x="28" y="200" class="code">returned text = ""</text>
+            <text x="28" y="177" class="code">generated_text = {phase >= 2 ? '""' : 'waiting'}</text>
+            <text x="28" y="200" class="code">{t('returned text', '返回文字')} = ""</text>
           </g>
           <g data-history="partial-1" opacity={phase >= 3 ? 1 : 0.2}>
             <rect x="18" y="226" width="264" height="92" rx="7" fill="var(--accent-soft)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />

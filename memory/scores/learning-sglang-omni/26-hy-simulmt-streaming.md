@@ -21,7 +21,7 @@ Draft chapter remains `ready:false`. Rows cover each named step and its adjacent
 |---|---|---:|---:|---:|---|---|---|---|
 | 1 | The first translation attempt can start after half the audio instead of waiting for the whole segment. | 12 | 24 | 0 | 0 | PNG visual inspection unavailable | 2026-12-18 |
 | 2 | One 1.6-second turn becomes 21 encoder frames, then 11 sound slots after pairing. | 12 | 24 | 0 | 0 | PNG visual inspection unavailable | 2026-12-18 |
-| 3 | Even an empty answer leaves a note with its audio boundary, so the next request can remember the turn. | 12 | 24 | 0 | 0 | PNG visual inspection unavailable | 2026-12-18 |
+| 3 | A successful empty partial still saves its audio boundary, so the next request can remember the turn. | 12 | 24 | 0 | 0 | PNG visual inspection unavailable | 2026-12-18 |
 | 4 | The second request sends both halves again, including the empty turn, so two 11-slot turns make 22. | 12 | 24 | 0 | 0 | PNG visual inspection unavailable | 2026-12-18 |
 | 5 | The final drops history and reads one even chain, so the same sound needs 21 slots instead of 22. | 12 | 24 | 0 | 0 | PNG visual inspection unavailable | 2026-12-18 |
 | 6 | The client replaces the partial text with the final segment and completes with that final text. | 12 | 24 | 0 | 0 | PNG visual inspection unavailable | 2026-12-18 |
@@ -30,7 +30,7 @@ Step 1 evidence: the whole-chapter review moved the shipped partial route before
 
 Step 2 evidence: the phone now shows convolution in phase 2 and the encoder total in phase 3, matches the desktop order, colors only the padded frame orange, and documents its smaller formula panel. `npm run build` built 141 pages. The six-step transcript has no flags; Step 2 readability has zero mechanical problems; deep-check and zh-check pass; English and Chinese Step 2 mobile checks pass at 360/390/430 px. Phase-2 and final screenshots are under `.bot/out/ch26-review-step2/`. The same PNG inspection limitation applies.
 
-Step 3 evidence: `npm run build` built 141 pages. Scoped transcript has three steps and no flags; Step 3 readability has zero mechanical problems; deep-check and zh-check pass; English chapter and Chinese Step 3 mobile checks pass at 360/390/430 px. Two mechanism states and the final state are saved under `.bot/out/ch26-step3/`. The same PNG inspection limitation applies.
+Step 3 evidence: the caption now scopes history append to a successful empty partial, the request no longer uses Step 4's cumulative-resubmission term early, and `generated_text` changes from `waiting` to `""`. `npm run build` built 141 pages. The six-step transcript has no flags; Step 3 readability has zero mechanical problems; deep-check and zh-check pass; English and Chinese Step 3 mobile checks pass at 360/390/430 px. Initial and final screenshots are under `.bot/out/ch26-review-step3/`. The same PNG inspection limitation applies.
 
 Step 4 evidence: `npm run build` built 141 pages. Scoped transcript has four steps and no flags; Step 4 readability has zero mechanical problems; deep-check and zh-check pass; English chapter and Chinese Step 4 mobile checks pass at 360/390/430 px. Two mechanism states and the final state are saved under `.bot/out/ch26-step4/`. The same PNG inspection limitation applies.
 
