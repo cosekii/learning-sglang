@@ -181,7 +181,7 @@ Sources: `sglang_omni/models/hy_simulmt/request_builders.py:110-177`; `sglang_om
 - A **fresh final** is one ordinary whole-segment translation without partial history. `input_audio_buffer.commit` queues it over the same 0–51,200 samples.
 - `PARTIAL 2` retains its two-turn prompt, simultaneous instruction, and 22 blue position cells. `FINAL` changes the history field to **omitted**, selects ordinary translation, and reads one whole audio item. An omitted field is not the same as the first partial's present empty list.
 - Both panels contain 42 encoder frames and use the same cell width and origin. Partial 2 has `11 + 11 = 22` cells because two odd chains each need a padded tail. The final has `320 mel → 42 encoder → 21` because the even chain forms 21 full pairs without padding.
-- The final result `你好，世界。` is orange. The two old history records remain intact but are not sent in the final and gain no third record. The closing question asks which text the client keeps.
+- Hy-SimulMT produces the final result `你好，世界。`, shown in orange. The two old history records remain intact but are not sent in the final and gain no third record. The closing question asks which text the client keeps.
 
 ### Formula
 
@@ -202,12 +202,12 @@ $$P_2-F=22-21=1\qquad |H_{\mathrm{final}}|=|H_2|=2$$
 | Panel | Audio items | Encoder frames | Pairing | Positions |
 |---|---|---:|---|---:|
 | Partial 2 | Two 1.6-second turns | $21+21=42$ | $10$ full + $1$ padded pair per turn | $11+11=22$ |
-| Final | One 3.2-second clip | $39+3=42$ | $21$ full pairs, no odd tail | $21$ |
+| Final | One 3.2-second clip | $320$ mel $\to42$ | $21$ full pairs, no odd tail | $21$ |
 | Difference | Same sound | $42-42=0$ | Two odd tails versus none | $22-21=1$ |
 
 ### Source background · not drawn
 
-The final branch does not append its generated text to history. It also does not clear the two existing records; the stage keeps them visible as old partial state that was not sent. One fewer position describes this fixture's prompt shape. It does not establish less compute, lower latency, cache reuse, or better translation.
+The formula's `39 + 3 = 42` split is derived here, not drawn. The stage shows only its `320 mel → 42 encoder` result. The final branch does not append its generated text to history. It also does not clear the two existing records; the stage keeps them visible as old partial state that was not sent. One fewer position describes this fixture's prompt shape. It does not establish less compute, lower latency, cache reuse, or better translation.
 
 ### Next
 

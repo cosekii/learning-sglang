@@ -431,7 +431,7 @@
           <g data-panel="partial-final-comparison">
             <rect x="30" y="104" width="320" height="240" rx="9" fill="var(--bg)" stroke="var(--line)" />
             <text x="48" y="130" class="small strong">PARTIAL 2 · TWO TURNS</text>
-            <text x="48" y="156" class="code">history present · simultaneous</text>
+            <text x="48" y="156" class="code">{t('history present · simultaneous', 'history 存在 · 同声传译')}</text>
             <text x="48" y="180" class="code">audio 0–51,200</text>
             <text x="48" y="204" class="code">2 × (160 → 21 → 11)</text>
             {#each partialCells as cell}
@@ -439,23 +439,23 @@
             {/each}
             <text x="48" y="254" class="code">11 + 11 = {HY_PARTIAL_AUDIO_POSITIONS} positions</text>
             <text x="48" y="280" class="code">21 + 21 = {HY_SEGMENT_ENCODER_FRAMES} encoder frames</text>
-            <text x="48" y="306" class="tag">two odd tails · two pads</text>
+            <text x="48" y="306" class="tag">{t('two odd tails · two pads', '两个奇数尾 · 两个补帧')}</text>
           </g>
           <g data-panel="fresh-final">
             <rect x="370" y="104" width="320" height="240" rx="9" fill="var(--bg)" stroke={phase >= 1 && phase <= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 && phase <= 4 ? 3 : 1} />
             <text x="388" y="130" class="small strong">FINAL · ONE WHOLE CLIP</text>
             <text x="388" y="156" class="code" opacity={phase >= 1 ? 1 : 0.2}>commit · is_final = true</text>
-            <text x="388" y="180" class="code" opacity={phase >= 2 ? 1 : 0.2}>history omitted · ordinary</text>
+            <text x="388" y="180" class="code" opacity={phase >= 2 ? 1 : 0.2}>{t('history omitted · ordinary', phone ? '省略 history · 普通翻译' : '省略 history · 普通整段翻译')}</text>
             <text x="388" y="204" class="code" opacity={phase >= 3 ? 1 : 0.2}>{HY_SEGMENT_MEL_FRAMES} mel → {HY_SEGMENT_ENCODER_FRAMES} encoder</text>
             {#each finalCells as cell}
               <rect data-final-cell x={388 + cell * 12} y="220" width="10" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 4 ? 1 : 0.2} />
             {/each}
-            <text x="388" y="254" class="code" opacity={phase >= 4 ? 1 : 0.2}>{HY_FINAL_FULL_PAIRS} full pairs = {HY_FINAL_AUDIO_POSITIONS} positions</text>
+            <text x="388" y="254" class="code" opacity={phase >= 4 ? 1 : 0.2}>{phase >= 4 ? HY_FINAL_FULL_PAIRS : '…'} full pairs = {phase >= 4 ? HY_FINAL_AUDIO_POSITIONS : '…'} positions</text>
             <text x="388" y="280" class="code" opacity={phase >= 3 ? 1 : 0.2}>same {HY_SEGMENT_ENCODER_FRAMES} encoder frames</text>
-            <text x="388" y="306" class="tag" opacity={phase >= 4 ? 1 : 0.2}>even chain · no odd tail</text>
+            <text x="388" y="306" class="tag" opacity={phase >= 4 ? 1 : 0.2}>{t('even chain · no odd tail', '偶数链 · 没有奇数尾')}</text>
           </g>
-          <text x="360" y="376" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>final generated_text = {HY_FINAL_TEXT}</text>
-          <text x="360" y="402" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.2}>old history = {historyCount} records · not sent · no append</text>
+          <text x="360" y="376" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>Hy-SimulMT → final generated_text = {HY_FINAL_TEXT}</text>
+          <text x="360" y="402" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.2}>{t('old history', '旧 history')} = {historyCount} records · {t('not sent · no append', '未发送 · 未追加')}</text>
           <rect x="30" y="418" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="48" y="428" class="tag">{t('blue = audio positions', '蓝 = 音频位置')}</text>
           <rect x="300" y="418" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
@@ -466,7 +466,7 @@
           <g data-panel="partial-final-comparison">
             <rect x="18" y="58" width="264" height="130" rx="7" fill="var(--bg)" stroke="var(--line)" />
             <text x="28" y="78" class="small strong">PARTIAL 2 · TWO TURNS</text>
-            <text x="28" y="98" class="code">history present · 2 turns</text>
+            <text x="28" y="98" class="code">{t('history present · simultaneous', 'history 存在 · 同声传译')}</text>
             <text x="28" y="118" class="code">2 × (160 → 21 → 11)</text>
             {#each partialCells as cell}
               <rect data-partial-cell x={28 + cell * 10} y="128" width="8" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -479,17 +479,17 @@
             <rect x="18" y="198" width="264" height="164" rx="7" fill="var(--bg)" stroke={phase >= 1 && phase <= 4 ? 'var(--accent)' : 'var(--line)'} />
             <text x="28" y="218" class="small strong">FINAL · ONE WHOLE CLIP</text>
             <text x="28" y="238" class="code" opacity={phase >= 1 ? 1 : 0.2}>commit · is_final = true</text>
-            <text x="28" y="258" class="code" opacity={phase >= 2 ? 1 : 0.2}>history omitted · ordinary</text>
+            <text x="28" y="258" class="code" opacity={phase >= 2 ? 1 : 0.2}>{t('history omitted · ordinary', phone ? '省略 history · 普通翻译' : '省略 history · 普通整段翻译')}</text>
             <text x="28" y="278" class="code" opacity={phase >= 3 ? 1 : 0.2}>0–51,200 · {HY_SEGMENT_MEL_FRAMES} mel</text>
             <text x="28" y="298" class="code" opacity={phase >= 3 ? 1 : 0.2}>{HY_SEGMENT_MEL_FRAMES} mel → {HY_SEGMENT_ENCODER_FRAMES} encoder</text>
             {#each finalCells as cell}
               <rect data-final-cell x={28 + cell * 10} y="316" width="8" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 4 ? 1 : 0.2} />
             {/each}
-            <text x="28" y="342" class="code" opacity={phase >= 4 ? 1 : 0.2}>{HY_FINAL_FULL_PAIRS} pairs = {HY_FINAL_AUDIO_POSITIONS} positions</text>
-            <text x="28" y="360" class="tag" opacity={phase >= 4 ? 1 : 0.2}>even chain · no odd tail</text>
+            <text x="28" y="342" class="code" opacity={phase >= 4 ? 1 : 0.2}>{phase >= 4 ? HY_FINAL_FULL_PAIRS : '…'} pairs = {phase >= 4 ? HY_FINAL_AUDIO_POSITIONS : '…'} positions</text>
+            <text x="28" y="360" class="tag" opacity={phase >= 4 ? 1 : 0.2}>{t('even chain · no odd tail', '偶数链 · 没有奇数尾')}</text>
           </g>
-          <text x="150" y="390" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>final = {HY_FINAL_TEXT}</text>
-          <text x="150" y="414" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.2}>old history: {historyCount} · not sent · no append</text>
+          <text x="150" y="390" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>Hy-SimulMT → final = {HY_FINAL_TEXT}</text>
+          <text x="150" y="414" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.2}>{t('old history', '旧 history')}: {historyCount} · {t('not sent · no append', '未发送 · 未追加')}</text>
           <rect x="18" y="424" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x="33" y="433" class="tag">{t('orange = final translation', '橙 = 最终译文')}</text>
           <text data-next-question="client-delivery" x="150" y="464" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Which text does the client keep?', '客户端保留哪份文字？')}</text>
