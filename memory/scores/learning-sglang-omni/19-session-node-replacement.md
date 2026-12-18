@@ -1,5 +1,18 @@
 # 第 19 章评分卡 · Change one session’s node
 
+## 2026-12-17 · Omni-170 作者返工：Step 1 与 Ch.18→19 手机首屏
+
+**作者材料，finding 保持开放，不转成协调 verdict。** Step 1 手机图由 310 缩到 **298 units**，open patch 卡由 58 缩到 54 units，recap 与脚注上移，字段和动画不变。general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 1（含 Ch.18→19 接缝） | 12 | 回到 S 创建时，open 把它的发声停顿设为 400 ms；服务器 profile 仍是 200 ms，不用重启。 | 24 | 0 / 0 | GO · 作者材料 |
+
+- 基线在英文 direct／previous 和中文 direct／previous 的 360×800 都复现 controls 底边 **810.8125 > 800**。最终 `.bot/out/omni170-final/report.json` 为 **16 entries、64 stage states、failures=[]**；360×800 最大底边 **797.90625 < 800**，其余手机最大 **827.078125 < 844**，最低可见字约 **11 CSS px**。
+- reviewer 独立复跑同一矩阵，并检查 normal／reduced-motion、章间链接与首末机制状态。S 的 open、profile 200 ms、session 400 ms 和不重启边界均保留。`.bot/out/omni170-after-seam.json` 另有 **8 entries、failures=[]**，双语抽屉通过。
+- 最终 build **139 页**；Ch.19 transcript 连跑同 SHA-256 `8ccbb0b61598f3bf71e8c712a2172da2b7fc9db4ce062c9605e8c4f81952462f`，Ch.18 为 `9ef98cabcff12d3f22496164d0869deef3bcb11fdc09b12f6db3474d98e2604f`；目标 readability、deep-check、两章 zh-check、英文章级与目标中文三宽 mobile 均通过。两章最终恢复 `ready:false`。
+- 代表图 `.bot/out/omni170-final/zh-390x844-direct-ch19.png`。当前模型与 reviewer 均不能读取 PNG，未目检。真实儿童冷读、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4325** dev server，轮末关闭。
+
 ## 2026-12-17 作者 scoped 复审 · Omni-74（4/4）
 
 **general reviewer scoped GO，must-fix 0；只审徽标与 reduced-motion，原内容分不变，Omni-74 保持开放。** Steps 1–4 的 session、pending、TTS 与语言字段都随相位变化，四个徽标保留；reduced-motion 下全部隐藏。全批审计 **104 entries、128 states、failures=[]**，build **139 页**，六章目标硬门通过。

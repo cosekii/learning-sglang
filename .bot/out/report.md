@@ -19,6 +19,25 @@ general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持�
 build 139 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与 16 entries／86 states 审计全过。
 截图 `.bot/out/ml241-final-phone/s5-zh.png`；PNG 目检、真实儿童冷读和真实 EPLB／dispatch／GPU 未运行。
 本地页 `http://localhost:4324/learning-sglang/ml-sys/ch/32-expert-load-balancing/?step=5`（server 轮末关闭）。
+## lane k1 · 2026-12-17 · Omni-170：Ch.18 Step 4 与 Ch.18→19 的手机首屏
+
+- **起点与范围**：HEAD＝`dad024359e`，工作树干净。上一轮已完成 Omni-167，本书没有下一章或新步可接；按候选处理最老未修 P2 **Omni-170**，只改 Ch.18 Step 4、Ch.19 Step 1 的手机布局、硬门发现的 Step 2 中文桌面行距、两章评分卡和本报告；不改 caption、双语 deep、其他书或 `.bot/memory/`。类型为「修旧」，本轮 P2 计数 **1／2**。最新回归只有通用 `Error: Uncaught／exit 1`，没有可定位布局行。
+- **基线与最小修复**：`.bot/out/omni170-before/report.json` 在英中 direct／previous 复现 **6** 个 360×800 controls 越界，底边均为 **810.8125 > 800**。两章手机图由 310 缩到 **298 units**；Ch.18 下方面板与 recap 保持 14-unit 行距，Ch.19 open patch 卡由 58 缩到 54 units。session S、`16→32` 重启、profile 200 ms、open/session 400 ms 和不重启交棒均未改。
+- **硬门跟进与独立复审**：两章 zh-check 首先发现 Step 2 中文桌面两行代码重叠 1.53 px；第二行下移 2 units 后，general reviewer 初审 **NO-GO**，另测到它越出所属卡。把该卡由 64 扩到 **68 units** 后，同一 reviewer 终审 **scoped GO：12/12、24/24、0＋0 洞**。英中卡片底边余量分别为 **2.065／1.425 px**，下一张卡仍有约 3.4 px 间隔。pstack-reviewer 因配置模型不存在未运行。
+- **最终定向审计**：`.bot/out/omni170-final/report.json` 为 **16 entries、64 stage states、failures=[]**，覆盖英中、1440／360／390／430、direct／previous 和首末机制状态。360×800 最大 controls 底边 **797.90625 < 800**，其余手机最大 **827.078125 < 844**，最低可见字约 **11 CSS px**。`.bot/out/omni170-after-seam.json` 为 **8 entries、failures=[]**；`.bot/out/omni170-step2-final/final-report.json` 为 **18 entries、130 stage states、16 deep states、failures=[]**。reviewer 另验 normal／reduced-motion 和章间链接。
+- **硬门**：最终 build **139 页**。Ch.18 transcript 连跑同 SHA-256 `9ef98cabcff12d3f22496164d0869deef3bcb11fdc09b12f6db3474d98e2604f`，Ch.19 为 `8ccbb0b61598f3bf71e8c712a2172da2b7fc9db4ce062c9605e8c4f81952462f`；目标 readability、deep-check、两章 zh-check、英文章级与目标中文三宽 mobile 均通过；`git diff --check` 通过。两章仅在 scoped 检查时临时 `ready:true`，最终恢复 `ready:false`，transcript 索引不加入它们。
+- **证据边界与剩余**：代表图 `.bot/out/omni170-final/zh-360x800-direct-ch18.png` 和 `.bot/out/omni170-final/zh-390x844-direct-ch19.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 realtime session／服务器重启／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4325** dev server，轮末关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。Omni-170 作者范围完成，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一 P2 候选为 Omni-171。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.18 Step 4（含 Ch.18→19 接缝） | 改服务器 profile 上限要重启；S 创建时能把本 session 的 TTS 停顿设为 400 ms，不重启，profile 仍是 200 ms。 | 12 | 24 | 0 | 0 |
+| Ch.19 Step 1 | 回到 S 创建时，open 把它的发声停顿设为 400 ms；服务器 profile 仍是 200 ms，不用重启。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni-170 作者返工，Ch.18 Step 4 与 Ch.19 Step 1 的手机图、caption 和 controls 均进入首屏。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；finding 保持开放，新增／关闭协调 finding 0／0。
+最终 build 139 页、两章 transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 全过；合并审计 16 entries／64 states 零失败。
+截图 `.bot/out/omni170-final/zh-390x844-direct-ch19.png`；PNG 目检和真实儿童冷读未跑，真实模型／GPU 也未运行。
+本地页 `http://localhost:4325/learning-sglang/omni/ch/19-session-node-replacement/?step=1`（server 轮末关闭）。
 
 ## lane k1 · 2026-12-17 · Omni-167：Ch.3 Step 9 与 Ch.4 Step 1 的手机首屏
 

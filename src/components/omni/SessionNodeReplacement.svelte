@@ -100,7 +100,7 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'configure' ? 300 : 310) : 570);
+  const H = $derived(phone ? (cur.scene === 'overlay' ? 298 : cur.scene === 'configure' ? 300 : 310) : 570);
   const replaceOperation = $derived(['waiting', 'apply', 'adopt', 'close', 'start', 'done'][phase]);
   const activePause = $derived(phase >= 3 ? NODE_OPEN_PAUSE_MS : 'not-created');
   const configureDelta = NODE_CONFIGURE_PAUSE_MS - NODE_OPEN_PAUSE_MS;
@@ -187,13 +187,13 @@
 
         <text data-node-overlay={phase >= 2 ? 'applied' : 'waiting'} x="150" y="204" text-anchor="middle" class="tag" opacity={phase >= 1 ? 1 : 0}>↑ {t('open creates S', 'open 创建 S')}</text>
         <g data-node-open-patch={phase >= 1 ? 'shown' : 'hidden'} opacity={phase >= 1 ? 1 : 0.12}>
-          <rect x="18" y="210" width="264" height="58" rx="8" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
+          <rect x="18" y="210" width="264" height="54" rx="8" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
           <text x="30" y="227" class="code">params.nodes.tts</text>
           <text x="30" y="243" class="code">sentence_pause_ms={NODE_OPEN_PAUSE_MS}</text>
           <text x="30" y="259" class="tag">{t('only this session · no restart', '只改这个 session · 没有重启')}</text>
         </g>
-        <text data-node-recap={phase >= 4} x="150" y="280" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{NODE_PROFILE_PAUSE_MS}→{NODE_OPEN_PAUSE_MS} · {t('no restart', '不重启')} · {NODE_OPEN_PAUSE_MS} ÷ {NODE_PROFILE_PAUSE_MS} = {NODE_OPEN_PAUSE_OVER_PROFILE}</text>
-        <text x="150" y="300" text-anchor="middle" class="footnote">{t('200=profile · 400=constructed · no run', '200=profile · 400=构造 · 未运行')}</text>
+        <text data-node-recap={phase >= 4} x="150" y="278" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{NODE_PROFILE_PAUSE_MS}→{NODE_OPEN_PAUSE_MS} · {t('no restart', '不重启')} · {NODE_OPEN_PAUSE_MS} ÷ {NODE_PROFILE_PAUSE_MS} = {NODE_OPEN_PAUSE_OVER_PROFILE}</text>
+        <text x="150" y="292" text-anchor="middle" class="footnote">{t('200=profile · 400=constructed · no run', '200=profile · 400=构造 · 未运行')}</text>
       {/if}
       {:else if cur.scene === 'configure'}
       {#if !phone}
