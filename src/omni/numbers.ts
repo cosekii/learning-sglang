@@ -1575,3 +1575,38 @@ if (PP_TOTAL_FORWARDS !== 3 || PP_TOTAL_OUTPUT_FRAMES !== 3 || PP_TOTAL_OUTPUT_S
 if (PP_MERGE_OUTPUT.join(',') !== '0,11,12,13,14,15,16,17') {
   throw new Error('The delayed merge must take codebook zero from the previous row and codebooks one through seven from the current row');
 }
+
+// Hy-SimulMT cumulative partials and fresh final on sglang-omni@1501ae488bb694b5ae4631bb7d631648bc649f3e.
+export const HY_SOURCE_SHA = '1501ae488bb694b5ae4631bb7d631648bc649f3e';
+export const HY_SAMPLE_RATE = 16000;
+export const HY_DECODE_INTERVAL_MS = 1600;
+export const HY_TURN_SAMPLES = HY_SAMPLE_RATE * HY_DECODE_INTERVAL_MS / 1000;
+export const HY_EXAMPLE_TURN_COUNT = 2;
+export const HY_SEGMENT_SAMPLES = HY_TURN_SAMPLES * HY_EXAMPLE_TURN_COUNT;
+export const HY_HOP_LENGTH = 160;
+export const HY_MEL_FRAME_MS = HY_HOP_LENGTH / HY_SAMPLE_RATE * 1000;
+export const HY_TURN_MEL_FRAMES = HY_TURN_SAMPLES / HY_HOP_LENGTH;
+export const HY_SEGMENT_MEL_FRAMES = HY_SEGMENT_SAMPLES / HY_HOP_LENGTH;
+export const hyEncoderFrames = (melFrames: number) => Math.floor(melFrames / 100) * 13 + Math.floor((melFrames % 100 + 7) / 8);
+export const hyAudioPositions = (melFrames: number) => Math.floor((hyEncoderFrames(melFrames) + 1) / 2);
+export const HY_TURN_ENCODER_FRAMES = hyEncoderFrames(HY_TURN_MEL_FRAMES);
+export const HY_SEGMENT_ENCODER_FRAMES = hyEncoderFrames(HY_SEGMENT_MEL_FRAMES);
+export const HY_TURN_AUDIO_POSITIONS = hyAudioPositions(HY_TURN_MEL_FRAMES);
+export const HY_PARTIAL_AUDIO_POSITIONS = HY_EXAMPLE_TURN_COUNT * HY_TURN_AUDIO_POSITIONS;
+export const HY_FINAL_AUDIO_POSITIONS = hyAudioPositions(HY_SEGMENT_MEL_FRAMES);
+export const HY_TURN_FULL_PAIRS = Math.floor(HY_TURN_ENCODER_FRAMES / 2);
+export const HY_TURN_PADDED_PAIRS = HY_TURN_ENCODER_FRAMES % 2;
+export const HY_FINAL_FULL_PAIRS = HY_SEGMENT_ENCODER_FRAMES / 2;
+export const HY_PARTIAL1_TEXT = '';
+export const HY_PARTIAL2_TEXT = '你好';
+export const HY_FINAL_TEXT = '你好，世界。';
+export const HY_TURN_END = '<｜hy_EOT｜>';
+if (HY_TURN_SAMPLES !== 25600 || HY_SEGMENT_SAMPLES !== 51200 || HY_TURN_MEL_FRAMES !== 160 || HY_SEGMENT_MEL_FRAMES !== 320 || HY_MEL_FRAME_MS !== 10) {
+  throw new Error('Hy-SimulMT example must map 1.6 seconds to 25,600 samples and 160 ten-ms mel frames, then double both');
+}
+if (HY_TURN_ENCODER_FRAMES !== 21 || HY_SEGMENT_ENCODER_FRAMES !== 42 || HY_TURN_AUDIO_POSITIONS !== 11 || HY_PARTIAL_AUDIO_POSITIONS !== 22 || HY_FINAL_AUDIO_POSITIONS !== 21) {
+  throw new Error('Two separate Hy-SimulMT turns must use 22 audio positions; the same 42 final encoder frames must use 21');
+}
+if (hyEncoderFrames(0) !== 0 || hyAudioPositions(0) !== 0 || HY_TURN_FULL_PAIRS !== 10 || HY_TURN_PADDED_PAIRS !== 1 || HY_FINAL_FULL_PAIRS !== 21) {
+  throw new Error('Hy-SimulMT formula boundary must be zero, with ten full pairs plus one padded pair per turn and 21 final pairs');
+}

@@ -1,0 +1,37 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: omni
+slug: 26-hy-simulmt-streaming
+---
+import HySimulmtStreaming from '../../../components/omni/HySimulmtStreaming.svelte';
+import { omniNeighbors } from '../../../omni/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('omni-26-hy-simulmt-streaming');
+
+<HySimulmtStreaming client:load {...omniNeighbors('26-hy-simulmt-streaming')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This chapter opens a new Hy-SimulMT example: English speech becomes Chinese text. It does not continue PersonaPlex, Magenta RT3, or the earlier Qwen sessions. Omni Ch. 4 Steps 2–3 already explains buffered streams. This chapter covers only Hy-SimulMT's cumulative partial requests, turn history, prompt shapes, and final delivery.
+
+Step 1 compares a teaching counterfactual with the realtime strategy. Waiting for one final-only request would collect all 51,200 samples. Hy-SimulMT sets `decode_interval_ms=1600`, so a non-silent active segment can attempt a partial after 25,600 samples at 16,000 samples per second. The second partial in this constructed example starts at 51,200 samples. These are audio-arrival boundaries, not measured decode timestamps or a latency guarantee (`sglang_omni/models/hy_simulmt/config.py:17-25`; `sglang_omni/serve/realtime/transcription_session.py:202-204,534-547,699-720`). The worker slices from the segment start through the current buffer end, so each partial covers cumulative audio. Silent refreshes are skipped, and slow decoding can coalesce later refreshes.
+
+The chapter's three-result trajectory is a constructed composition of public rules and tests. The first result is empty, the second partial uses the public fixture string `你好`, and the final uses `你好，世界。`. The strings demonstrate state changes, not what a real checkpoint produces for a particular waveform. No model, realtime session, GPU, translation quality, or latency is measured.
+
+Code references in this chapter pin to `sglang-omni origin/main@1501ae488bb694b5ae4631bb7d631648bc649f3e`.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章另起一个 Hy-SimulMT 例子：英文语音变成中文文字。它不接着使用 PersonaPlex、Magenta RT3 或此前的 Qwen session。Omni 第 4 章第 2–3 步已经解释可缓冲流。本章只讲 Hy-SimulMT 的累计 partial 请求、逐轮历史、prompt 形状和最终交付。
+
+第 1 步比较一个教学反事实与实时策略。若只做一次 final-only 请求，就要收满 51,200 个采样。Hy-SimulMT 设置 `decode_interval_ms=1600`，所以非静音的活动 segment 在每秒 16,000 个采样时，收到 25,600 个就能尝试一次 partial。本构造例的第二次 partial 从 51,200 个采样开始。它们是声音到达边界，不是实测 decode 时刻或延迟保证（`sglang_omni/models/hy_simulmt/config.py:17-25`；`sglang_omni/serve/realtime/transcription_session.py:202-204,534-547,699-720`）。worker 从 segment 起点切到当前 buffer 末尾，所以每次 partial 都覆盖累计声音。静音刷新会跳过，decode 较慢时后续刷新可能合并。
+
+本章的三次结果是按公开规则和测试构造的组合。第一次为空，第二次 partial 使用公开 fixture「你好」，final 使用「你好，世界。」。这些字符串演示状态变化，不表示真实 checkpoint 对某段波形的输出。本章没有运行模型、realtime session 或 GPU，也没有测量翻译质量或延迟。
+
+本章代码出处固定到 `sglang-omni origin/main@1501ae488bb694b5ae4631bb7d631648bc649f3e`。
+
+</details>

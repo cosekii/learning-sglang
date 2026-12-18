@@ -1,0 +1,11 @@
+# Omni Ch.26 · Hy-SimulMT: translate while listening
+
+## 2026-12-18 作者逐步复审
+
+Draft chapter remains `ready:false`. Rows cover each named step and its adjacent handoff after the scoped author checks.
+
+| Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Final-display holes | Weakest criteria | Date |
+|---|---|---:|---:|---:|---|---|---|---|
+| 1 | The first translation attempt can start after half the audio instead of waiting for the whole segment. | 12 | 24 | 0 | 0 | PNG visual inspection unavailable | 2026-12-18 |
+
+Step 1 evidence: `npm run build` built 141 pages. Scoped transcript has one step and no flags after the footnote spacing fix; readability has zero mechanical problems; deep-check and zh-check pass; English and Chinese Step 1 mobile checks pass at 360/390/430 px against the local 4324 server. Screenshots: `.bot/out/ch26-step1/s1-en.png` and `s1-zh.png`. The current model cannot read PNG input, so no visual-pass claim is made.

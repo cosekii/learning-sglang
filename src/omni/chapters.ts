@@ -12,6 +12,7 @@ export const omniParts: Part[] = [
   { id: 'liveMusic', title: 'Live music, frame by frame', blurb: 'Follow fixed-row generation, then change a future frame’s style.', titleZh: '逐帧做现场音乐', blurbZh: '先看固定行数生成，再改变未来帧的风格。' },
   { id: 'offlineMusic', title: 'Offline music, frame by frame', blurb: 'Align a whole recording, package the response, then reuse its row safely.', titleZh: '逐帧生成离线音乐', blurbZh: '对齐整段录音，打包响应，再安全复用数据行。' },
   { id: 'personaplex', title: 'PersonaPlex in realtime', blurb: 'Follow 80 ms caller units through one delayed speech timeline.', titleZh: '实时运行 PersonaPlex', blurbZh: '跟随 80 ms 声音单元走过一条延迟语音时间线。' },
+  { id: 'simulmt', title: 'Translate while listening', blurb: 'Carry cumulative audio and turn history into partials, then start fresh for the final.', titleZh: '边听边译', blurbZh: '中途重发累计声音并保留逐轮历史，最后不带历史重译整段。' },
 ];
 
 export const omniChapters: Chapter[] = [
@@ -40,6 +41,7 @@ export const omniChapters: Chapter[] = [
   { part: 'offlineMusic', slug: '23-magenta-rt3-output-alignment', title: 'Magenta RT3: align the offline file', hook: 'Nine input frames return nine output frames; content alignment moves three answers right and omits six.', titleZh: 'Magenta RT3：对齐离线文件', hookZh: '九帧输入仍返回九帧；content 对齐把三个回答右移，其余六个没有位置。', ready: false },
   { part: 'offlineMusic', slug: '24-magenta-rt3-row-reuse', title: 'Magenta RT3: reuse a released row', hook: 'Request B gets request A’s old row; reset inputs, overwrite current slots and mask the stale ones.', titleZh: 'Magenta RT3：复用释放的数据行', hookZh: '请求 B 拿到 A 的旧数据行；重置输入，覆盖当前格，遮住旧格。', ready: false },
   { part: 'personaplex', slug: '25-personaplex-realtime', title: 'PersonaPlex: one 80 ms frame at a time', hook: 'Two caller units run three forwards, merge delayed codes, emit PCM16, then end without a flush.', titleZh: 'PersonaPlex：每帧 80 ms', hookZh: '两个声音单元做三次前向，拼好延迟码，输出 PCM16，最后不再补发。', ready: false },
+  { part: 'simulmt', slug: '26-hy-simulmt-streaming', title: 'Hy-SimulMT: translate while listening', hook: 'Two partial turns use 22 audio positions; the fresh final uses 21 for the same sound.', titleZh: 'Hy-SimulMT：边听边译', hookZh: '两轮 partial 用 22 个音频位置，fresh final 为同样的声音用 21 个。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;
