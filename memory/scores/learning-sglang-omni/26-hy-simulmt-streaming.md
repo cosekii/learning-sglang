@@ -10,6 +10,7 @@ Draft chapter remains `ready:false`. Rows cover each named step and its adjacent
 | 2 | One 1.6-second turn becomes 21 encoder frames, then 11 sound slots after pairing. | 12 | 24 | 0 | 0 | PNG visual inspection unavailable | 2026-12-18 |
 | 3 | Even an empty answer leaves a note with its audio boundary, so the next request can remember the turn. | 12 | 24 | 0 | 0 | PNG visual inspection unavailable | 2026-12-18 |
 | 4 | The second request sends both halves again, including the empty turn, so two 11-slot turns make 22. | 12 | 24 | 0 | 0 | PNG visual inspection unavailable | 2026-12-18 |
+| 5 | The final drops history and reads one even chain, so the same sound needs 21 slots instead of 22. | 12 | 24 | 0 | 0 | PNG visual inspection unavailable | 2026-12-18 |
 
 Step 1 evidence: `npm run build` built 141 pages. Scoped transcript has one step and no flags after the footnote spacing fix; readability has zero mechanical problems; deep-check and zh-check pass; English and Chinese Step 1 mobile checks pass at 360/390/430 px against the local 4324 server. Screenshots: `.bot/out/ch26-step1/s1-en.png` and `s1-zh.png`. The current model cannot read PNG input, so no visual-pass claim is made.
 
@@ -18,3 +19,5 @@ Step 2 evidence: `npm run build` built 141 pages. Scoped transcript has two step
 Step 3 evidence: `npm run build` built 141 pages. Scoped transcript has three steps and no flags; Step 3 readability has zero mechanical problems; deep-check and zh-check pass; English chapter and Chinese Step 3 mobile checks pass at 360/390/430 px. Two mechanism states and the final state are saved under `.bot/out/ch26-step3/`. The same PNG inspection limitation applies.
 
 Step 4 evidence: `npm run build` built 141 pages. Scoped transcript has four steps and no flags; Step 4 readability has zero mechanical problems; deep-check and zh-check pass; English chapter and Chinese Step 4 mobile checks pass at 360/390/430 px. Two mechanism states and the final state are saved under `.bot/out/ch26-step4/`. The same PNG inspection limitation applies.
+
+Step 5 evidence: `npm run build` built 141 pages. Scoped transcript has five steps and no flags; Step 5 readability has zero mechanical problems; deep-check and zh-check pass; English chapter and Chinese Step 5 mobile checks pass at 360/390/430 px. Two mechanism states and the final state are saved under `.bot/out/ch26-step5/`. The same PNG inspection limitation applies.

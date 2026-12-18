@@ -170,3 +170,46 @@ The builder checks that historical boundaries increase and do not exceed the com
 Step 5 commits this same segment. The final request omits the history field and reads the 3.2 seconds as one audio item.
 
 Sources: `sglang_omni/models/hy_simulmt/request_builders.py:110-177`; `sglang_omni/models/hy_simulmt/sglang_model.py:22-44,89-91`; `sglang_omni/models/hy_simulmt/streaming.py:63-90`; `tests/unit_test/hy_simulmt/test_translation.py:129-148,214-255`.
+
+## Step 5 · Final starts without history
+
+> **In one line:** The final request omits partial history and packs the whole clip into 21 positions instead of 22.
+
+### On the stage
+
+- A **fresh final** is one ordinary whole-segment translation without partial history. `input_audio_buffer.commit` queues it over the same 0–51,200 samples.
+- `PARTIAL 2` retains its two-turn prompt, simultaneous instruction, and 22 blue position cells. `FINAL` changes the history field to **omitted**, selects ordinary translation, and reads one whole audio item. An omitted field is not the same as the first partial's present empty list.
+- Both panels contain 42 encoder frames and use the same cell width and origin. Partial 2 has `11 + 11 = 22` cells because two odd chains each need a padded tail. The final has `320 mel → 42 encoder → 21` because the even chain forms 21 full pairs without padding.
+- The final result `你好，世界。` is orange. The two old history records remain intact but are not sent in the final and gain no third record. The closing question asks which text the client keeps.
+
+### Formula
+
+$$E(320)=3\times13+\left\lfloor\frac{20+7}{8}\right\rfloor=39+3=42$$
+
+$$F=A(320)=\left\lfloor\frac{42+1}{2}\right\rfloor=21$$
+
+$$P_2-F=22-21=1\qquad |H_{\mathrm{final}}|=|H_2|=2$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $F$ | Audio positions in the final whole item | 21 | `audio_token_count(320)` |
+| $P_2$ | Audio positions in partial 2 | 22 | Step 4 |
+| $H_{\mathrm{final}}$ | Old history retained after the final return | Two records | `pending_final` returns directly |
+
+### The numbers on the stage
+
+| Panel | Audio items | Encoder frames | Pairing | Positions |
+|---|---|---:|---|---:|
+| Partial 2 | Two 1.6-second turns | $21+21=42$ | $10$ full + $1$ padded pair per turn | $11+11=22$ |
+| Final | One 3.2-second clip | $39+3=42$ | $21$ full pairs, no odd tail | $21$ |
+| Difference | Same sound | $42-42=0$ | Two odd tails versus none | $22-21=1$ |
+
+### Source background · not drawn
+
+The final branch does not append its generated text to history. It also does not clear the two existing records; the stage keeps them visible as old partial state that was not sent. One fewer position describes this fixture's prompt shape. It does not establish less compute, lower latency, cache reuse, or better translation.
+
+### Next
+
+Step 6 follows the empty partial, the nonfinal `你好`, and the final `你好，世界。` to the client. It shows the final segment replacing the earlier display and supplying `transcription.completed`.
+
+Sources: `sglang_omni/models/hy_simulmt/streaming.py:63-90`; `sglang_omni/models/hy_simulmt/request_builders.py:110-128`; `sglang_omni/models/hy_simulmt/sglang_model.py:22-44,89-91`; `sglang_omni/serve/realtime/transcription_session.py:608-636,734-807`; `tests/unit_test/hy_simulmt/test_translation.py:243-255`.

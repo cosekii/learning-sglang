@@ -170,3 +170,46 @@ builder 检查历史边界是否递增且不超过完整波形。它为每轮创
 第 5 步提交同一段声音。final 请求省略 history 字段，把 3.2 秒作为一个音频项读取。
 
 来源：`sglang_omni/models/hy_simulmt/request_builders.py:110-177`；`sglang_omni/models/hy_simulmt/sglang_model.py:22-44,89-91`；`sglang_omni/models/hy_simulmt/streaming.py:63-90`；`tests/unit_test/hy_simulmt/test_translation.py:129-148,214-255`。
+
+## 第 5 步 · final 不带历史重新翻译
+
+> **一句话：** final 请求省略 partial 历史，把整段声音装进 21 个位置，而不是 22 个。
+
+### 图上是什么
+
+- **fresh final** 是不带 partial 历史的普通整段翻译。`input_audio_buffer.commit` 将同样的 0–51,200 个采样排入这个请求。
+- `PARTIAL 2` 保留两轮 prompt、同声传译指令和 22 个蓝色位置格。`FINAL` 把 history 字段改为**省略**，选择普通翻译，并读取一个完整音频项。字段省略不同于第一次 partial 中字段存在但列表为空。
+- 两个面板都有 42 个 encoder 帧，并使用相同的格子宽度和起点。partial 2 有 `11 + 11 = 22` 格，因为两条奇数链各需一个补尾。final 是 `320 mel → 42 encoder → 21`，因为偶数链组成 21 个完整 pair，不需要补帧。
+- final 结果「你好，世界。」用橙色表示。两条旧 history 记录保持不动，不随 final 发送，也不新增第三条。末尾问客户端保留哪份文字。
+
+### 公式
+
+$$E(320)=3\times13+\left\lfloor\frac{20+7}{8}\right\rfloor=39+3=42$$
+
+$$F=A(320)=\left\lfloor\frac{42+1}{2}\right\rfloor=21$$
+
+$$P_2-F=22-21=1\qquad |H_{\mathrm{final}}|=|H_2|=2$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $F$ | final 完整音频项的位置数 | 21 | `audio_token_count(320)` |
+| $P_2$ | partial 2 的位置数 | 22 | 第 4 步 |
+| $H_{\mathrm{final}}$ | final 返回后保留的旧 history | 两条记录 | `pending_final` 直接返回 |
+
+### 代入图上的数
+
+| 面板 | 音频项 | encoder 帧 | pair | 位置 |
+|---|---|---:|---|---:|
+| partial 2 | 两个 1.6 秒轮次 | $21+21=42$ | 每轮 $10$ 个完整 pair + $1$ 个补帧 pair | $11+11=22$ |
+| final | 一个 3.2 秒片段 | $39+3=42$ | $21$ 个完整 pair，没有奇数尾 | $21$ |
+| 差值 | 同样的声音 | $42-42=0$ | 两个奇数尾对零个 | $22-21=1$ |
+
+### 源码背景 · 未画出
+
+final 分支不把生成文字追加到 history，也不清空已有的两条记录。图中保留它们，标成没有随 final 发送的旧 partial 状态。少一个位置只描述本例的 prompt 形状，不证明计算更少、延迟更低、cache 复用或翻译更好。
+
+### 接下来
+
+第 6 步跟随空 partial、非 final 的「你好」和 final 的「你好，世界。」到客户端，看最终 segment 怎样替换此前显示，并提供 `transcription.completed`。
+
+来源：`sglang_omni/models/hy_simulmt/streaming.py:63-90`；`sglang_omni/models/hy_simulmt/request_builders.py:110-128`；`sglang_omni/models/hy_simulmt/sglang_model.py:22-44,89-91`；`sglang_omni/serve/realtime/transcription_session.py:608-636,734-807`；`tests/unit_test/hy_simulmt/test_translation.py:243-255`。

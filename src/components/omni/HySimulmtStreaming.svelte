@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { HY_SAMPLE_RATE, HY_TURN_SAMPLES, HY_SEGMENT_SAMPLES, HY_DECODE_INTERVAL_MS, HY_HOP_LENGTH, HY_MEL_FRAME_MS, HY_TURN_MEL_FRAMES, HY_TURN_ENCODER_FRAMES, HY_TURN_AUDIO_POSITIONS, HY_TURN_FULL_PAIRS, HY_TURN_PADDED_PAIRS, HY_PARTIAL1_TEXT, HY_PARTIAL2_TEXT, HY_PARTIAL_AUDIO_POSITIONS, HY_SEGMENT_ENCODER_FRAMES, HY_TURN_END } from '../../omni/numbers';
+  import { HY_SAMPLE_RATE, HY_TURN_SAMPLES, HY_SEGMENT_SAMPLES, HY_DECODE_INTERVAL_MS, HY_HOP_LENGTH, HY_MEL_FRAME_MS, HY_TURN_MEL_FRAMES, HY_TURN_ENCODER_FRAMES, HY_TURN_AUDIO_POSITIONS, HY_TURN_FULL_PAIRS, HY_TURN_PADDED_PAIRS, HY_PARTIAL1_TEXT, HY_PARTIAL2_TEXT, HY_PARTIAL_AUDIO_POSITIONS, HY_SEGMENT_ENCODER_FRAMES, HY_TURN_END, HY_FINAL_TEXT, HY_FINAL_AUDIO_POSITIONS, HY_SEGMENT_MEL_FRAMES, HY_FINAL_FULL_PAIRS } from '../../omni/numbers';
 
-  type Scene = 'timeline' | 'packing' | 'emptyTurn' | 'resubmit';
+  type Scene = 'timeline' | 'packing' | 'emptyTurn' | 'resubmit' | 'freshFinal';
   type Step = {
     scene: Scene;
     caption: string;
@@ -57,6 +57,15 @@
     phoneTitle: 'TWO TURNS · 22 POSITIONS',
     phoneTitleZh: '两轮 · 22 格',
     phases: ['initial', 'cumulative', 'split', 'previous-turn', 'current-turn', 'result', 'append'],
+  }, {
+    scene: 'freshFinal',
+    caption: 'The final omits history and uses one whole clip. The same 42 encoder frames fill 21 positions, not 22.',
+    captionZh: 'final 不带历史，只读整段声音。同样的 42 个 encoder 帧占 21 格，不是 22 格。',
+    title: 'FINAL STARTS WITHOUT HISTORY',
+    titleZh: 'final 不带历史重新翻译',
+    phoneTitle: 'FINAL · NO HISTORY · 21',
+    phoneTitleZh: 'final · 不带历史 · 21 格',
+    phases: ['partial', 'commit', 'ordinary', 'whole', 'positions', 'result', 'question'],
   }];
 
   let step = $state(0);
@@ -99,7 +108,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'packing' ? 470 : cur.scene === 'emptyTurn' ? 450 : cur.scene === 'resubmit' ? 456 : 400) : (cur.scene === 'packing' ? 500 : cur.scene === 'emptyTurn' ? 470 : cur.scene === 'resubmit' ? 500 : 460));
+  const H = $derived(phone ? (cur.scene === 'packing' ? 470 : cur.scene === 'emptyTurn' ? 450 : cur.scene === 'resubmit' ? 456 : cur.scene === 'freshFinal' ? 500 : 400) : (cur.scene === 'packing' ? 500 : cur.scene === 'emptyTurn' ? 470 : cur.scene === 'resubmit' ? 500 : cur.scene === 'freshFinal' ? 520 : 460));
   const fmt = (n: number) => n.toLocaleString('en-US');
   const finalSamples = $derived(phase >= 1 ? HY_SEGMENT_SAMPLES : 0);
   const partialSamples = $derived(phase >= 3 ? HY_SEGMENT_SAMPLES : phase >= 2 ? HY_TURN_SAMPLES : 0);
@@ -108,14 +117,17 @@
   const encoderFrames = $derived(cur.scene === 'packing' && phase >= 3 ? HY_TURN_ENCODER_FRAMES : 0);
   const audioPositions = $derived(cur.scene === 'packing' && phase >= 5 ? HY_TURN_AUDIO_POSITIONS : 0);
   const pendingEndSample = $derived(cur.scene === 'emptyTurn' && phase >= 1 ? HY_TURN_SAMPLES : 0);
-  const historyCount = $derived(cur.scene === 'emptyTurn' ? (phase >= 3 ? 1 : 0) : cur.scene === 'resubmit' ? (phase >= 6 ? 2 : 1) : 0);
+  const historyCount = $derived(cur.scene === 'emptyTurn' ? (phase >= 3 ? 1 : 0) : cur.scene === 'resubmit' ? (phase >= 6 ? 2 : 1) : cur.scene === 'freshFinal' ? 2 : 0);
   const partial2Positions = $derived(cur.scene === 'resubmit' && phase >= 4 ? HY_PARTIAL_AUDIO_POSITIONS : 0);
   const turnPositions = Array.from({ length: HY_TURN_AUDIO_POSITIONS }, (_, index) => index);
+  const finalPositions = $derived(cur.scene === 'freshFinal' && phase >= 4 ? HY_FINAL_AUDIO_POSITIONS : 0);
+  const partialCells = Array.from({ length: HY_PARTIAL_AUDIO_POSITIONS }, (_, index) => index);
+  const finalCells = Array.from({ length: HY_FINAL_AUDIO_POSITIONS }, (_, index) => index);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-final-samples={finalSamples} data-partial-samples={partialSamples} data-partial-request-count={partialRequestCount} data-mel-frames={melFrames} data-encoder-frames={encoderFrames} data-audio-positions={audioPositions} data-history-count={historyCount} data-pending-end-sample={pendingEndSample} data-partial2-positions={partial2Positions}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-final-samples={finalSamples} data-partial-samples={partialSamples} data-partial-request-count={partialRequestCount} data-mel-frames={melFrames} data-encoder-frames={encoderFrames} data-audio-positions={audioPositions} data-history-count={historyCount} data-pending-end-sample={pendingEndSample} data-partial2-positions={partial2Positions} data-final-positions={finalPositions}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'timeline'}
         <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -391,6 +403,77 @@
           <text x="195" y="393" class="tag">{t('orange = translation', '橙 = 译文')}</text>
           <text data-next-question="fresh-final" x="150" y="424" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Final: still 22 positions?', 'final 还是 22 格吗？')}</text>
           <text x="150" y="446" text-anchor="middle" class="footnote">{t('contents only · no timing', '只画内容 · 未测时间')}</text>
+        {/if}
+      {:else if cur.scene === 'freshFinal'}
+        <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+        <text x={phone ? 18 : 30} y={phone ? 42 : 56} class="small">{t(phone ? 'fresh final = whole clip, no history' : 'fresh final = ordinary whole-segment translation · empty list ≠ omitted field', phone ? 'fresh final = 整段翻译，不带历史' : 'fresh final = 普通整段翻译 · 空列表 ≠ 省略字段')}</text>
+        {#if !phone}
+          <g data-panel="partial-final-comparison">
+            <rect x="30" y="104" width="320" height="240" rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <text x="48" y="130" class="small strong">PARTIAL 2 · TWO TURNS</text>
+            <text x="48" y="156" class="code">history present · simultaneous</text>
+            <text x="48" y="180" class="code">audio 0–51,200</text>
+            <text x="48" y="204" class="code">2 × (160 → 21 → 11)</text>
+            {#each partialCells as cell}
+              <rect data-partial-cell x={48 + cell * 12} y="220" width="10" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            {/each}
+            <text x="48" y="254" class="code">11 + 11 = {HY_PARTIAL_AUDIO_POSITIONS} positions</text>
+            <text x="48" y="280" class="code">21 + 21 = {HY_SEGMENT_ENCODER_FRAMES} encoder frames</text>
+            <text x="48" y="306" class="tag">two odd tails · two pads</text>
+          </g>
+          <g data-panel="fresh-final">
+            <rect x="370" y="104" width="320" height="240" rx="9" fill="var(--bg)" stroke={phase >= 1 && phase <= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 && phase <= 4 ? 3 : 1} />
+            <text x="388" y="130" class="small strong">FINAL · ONE WHOLE CLIP</text>
+            <text x="388" y="156" class="code" opacity={phase >= 1 ? 1 : 0.2}>commit · is_final = true</text>
+            <text x="388" y="180" class="code" opacity={phase >= 2 ? 1 : 0.2}>history omitted · ordinary</text>
+            <text x="388" y="204" class="code" opacity={phase >= 3 ? 1 : 0.2}>{HY_SEGMENT_MEL_FRAMES} mel → {HY_SEGMENT_ENCODER_FRAMES} encoder</text>
+            {#each finalCells as cell}
+              <rect data-final-cell x={388 + cell * 12} y="220" width="10" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 4 ? 1 : 0.2} />
+            {/each}
+            <text x="388" y="254" class="code" opacity={phase >= 4 ? 1 : 0.2}>{HY_FINAL_FULL_PAIRS} full pairs = {HY_FINAL_AUDIO_POSITIONS} positions</text>
+            <text x="388" y="280" class="code" opacity={phase >= 3 ? 1 : 0.2}>same {HY_SEGMENT_ENCODER_FRAMES} encoder frames</text>
+            <text x="388" y="306" class="tag" opacity={phase >= 4 ? 1 : 0.2}>even chain · no odd tail</text>
+          </g>
+          <text x="360" y="376" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>final generated_text = {HY_FINAL_TEXT}</text>
+          <text x="360" y="402" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.2}>old history = {historyCount} records · not sent · no append</text>
+          <rect x="30" y="418" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="48" y="428" class="tag">{t('blue = audio positions', '蓝 = 音频位置')}</text>
+          <rect x="300" y="418" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="318" y="428" class="tag">{t('orange = final translation', '橙 = 最终译文')}</text>
+          <text data-next-question="client-delivery" x="360" y="468" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Which text does the client keep?', '客户端保留哪份文字？')}</text>
+          <text x="360" y="510" text-anchor="middle" class="footnote">{t('Prompt shape only · no speed or quality comparison', '只比较 prompt 形状 · 不比较速度或质量')}</text>
+        {:else}
+          <g data-panel="partial-final-comparison">
+            <rect x="18" y="58" width="264" height="130" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="78" class="small strong">PARTIAL 2 · TWO TURNS</text>
+            <text x="28" y="98" class="code">history present · 2 turns</text>
+            <text x="28" y="118" class="code">2 × (160 → 21 → 11)</text>
+            {#each partialCells as cell}
+              <rect data-partial-cell x={28 + cell * 10} y="128" width="8" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            {/each}
+            <text x="28" y="154" class="code">11 + 11 = {HY_PARTIAL_AUDIO_POSITIONS} · 42 encoder</text>
+            <rect x="28" y="163" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="43" y="172" class="tag">{t('blue = audio positions', '蓝 = 音频位置')}</text>
+          </g>
+          <g data-panel="fresh-final">
+            <rect x="18" y="198" width="264" height="164" rx="7" fill="var(--bg)" stroke={phase >= 1 && phase <= 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="218" class="small strong">FINAL · ONE WHOLE CLIP</text>
+            <text x="28" y="238" class="code" opacity={phase >= 1 ? 1 : 0.2}>commit · is_final = true</text>
+            <text x="28" y="258" class="code" opacity={phase >= 2 ? 1 : 0.2}>history omitted · ordinary</text>
+            <text x="28" y="278" class="code" opacity={phase >= 3 ? 1 : 0.2}>0–51,200 · {HY_SEGMENT_MEL_FRAMES} mel</text>
+            <text x="28" y="298" class="code" opacity={phase >= 3 ? 1 : 0.2}>{HY_SEGMENT_MEL_FRAMES} mel → {HY_SEGMENT_ENCODER_FRAMES} encoder</text>
+            {#each finalCells as cell}
+              <rect data-final-cell x={28 + cell * 10} y="316" width="8" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 4 ? 1 : 0.2} />
+            {/each}
+            <text x="28" y="342" class="code" opacity={phase >= 4 ? 1 : 0.2}>{HY_FINAL_FULL_PAIRS} pairs = {HY_FINAL_AUDIO_POSITIONS} positions</text>
+            <text x="28" y="360" class="tag" opacity={phase >= 4 ? 1 : 0.2}>even chain · no odd tail</text>
+          </g>
+          <text x="150" y="390" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>final = {HY_FINAL_TEXT}</text>
+          <text x="150" y="414" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.2}>old history: {historyCount} · not sent · no append</text>
+          <rect x="18" y="424" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="33" y="433" class="tag">{t('orange = final translation', '橙 = 最终译文')}</text>
+          <text data-next-question="client-delivery" x="150" y="464" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Which text does the client keep?', '客户端保留哪份文字？')}</text>
+          <text x="150" y="490" text-anchor="middle" class="footnote">{t('shape only · no speed or quality claim', '只画形状 · 不比较速度或质量')}</text>
         {/if}
       {/if}
     </svg>
