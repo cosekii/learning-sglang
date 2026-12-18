@@ -117,7 +117,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'packing' ? 470 : cur.scene === 'emptyTurn' ? 450 : cur.scene === 'resubmit' ? 456 : cur.scene === 'freshFinal' ? 500 : cur.scene === 'delivery' ? 520 : 470) : (cur.scene === 'packing' ? 500 : cur.scene === 'emptyTurn' ? 470 : cur.scene === 'resubmit' ? 500 : cur.scene === 'freshFinal' ? 520 : cur.scene === 'delivery' ? 540 : 520));
+  const H = $derived(phone ? (cur.scene === 'packing' ? 470 : cur.scene === 'emptyTurn' ? 450 : cur.scene === 'resubmit' ? 488 : cur.scene === 'freshFinal' ? 500 : cur.scene === 'delivery' ? 520 : 470) : (cur.scene === 'packing' ? 500 : cur.scene === 'emptyTurn' ? 470 : cur.scene === 'resubmit' ? 500 : cur.scene === 'freshFinal' ? 520 : cur.scene === 'delivery' ? 540 : 520));
   const fmt = (n: number) => n.toLocaleString('en-US');
   const finalSamples = $derived(phase >= 3 ? HY_SEGMENT_SAMPLES : 0);
   const partialSamples = $derived(phase >= 2 ? HY_SEGMENT_SAMPLES : phase >= 1 ? HY_TURN_SAMPLES : 0);
@@ -363,29 +363,29 @@
         {#if !phone}
           <g data-turn="previous" opacity={phase >= 2 ? 1 : 0.2}>
             <rect x="30" y="158" width="320" height="182" rx="9" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 3 : 1} />
-            <text x="48" y="182" class="small strong">TURN 1 · previous</text>
+            <text x="48" y="182" class="small strong">{t('TURN 1 · previous', '第 1 轮 · 前一轮')}</text>
             <text x="48" y="208" class="code">0–25,600 samples</text>
             <text x="48" y="234" class="code" opacity={phase >= 3 ? 1 : 0.2}>160 mel → 21 encoder → 11 positions</text>
             {#each turnPositions as cell}
               <rect data-position-cell="previous" x={48 + cell * 24} y="248" width="18" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 3 ? 1 : 0.2} />
             {/each}
             <text x="48" y="292" class="code" opacity={phase >= 3 ? 1 : 0.2}>text: "" + {HY_TURN_END}</text>
-            <text x="48" y="318" class="tag">EOT = end of this previous turn</text>
+            <text x="48" y="318" class="tag">{t('EOT = end of this previous turn', 'EOT = 前一轮的结束标记')}</text>
           </g>
           <g data-turn="current" opacity={phase >= 2 ? 1 : 0.2}>
             <rect x="370" y="158" width="320" height="182" rx="9" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 ? 3 : 1} />
-            <text x="388" y="182" class="small strong">TURN 2 · current</text>
+            <text x="388" y="182" class="small strong">{t('TURN 2 · current', '第 2 轮 · 当前轮')}</text>
             <text x="388" y="208" class="code">25,600–51,200 samples</text>
             <text x="388" y="234" class="code" opacity={phase >= 4 ? 1 : 0.2}>160 mel → 21 encoder → 11 positions</text>
             {#each turnPositions as cell}
               <rect data-position-cell="current" x={388 + cell * 24} y="248" width="18" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 4 ? 1 : 0.2} />
             {/each}
-            <text x="388" y="292" class="code" opacity={phase >= 4 ? 1 : 0.2}>current answer · no EOT yet</text>
-            <text x="388" y="318" class="tag">new audio after the history boundary</text>
+            <text x="388" y="292" class="code" opacity={phase >= 4 ? 1 : 0.2}>{t('current answer · no EOT yet', '当前回答 · 还没有 EOT')}</text>
+            <text x="388" y="318" class="tag">{t('new audio after the history boundary', '历史边界之后的新声音')}</text>
           </g>
           <text x="360" y="366" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.2}>21 + 21 = {HY_SEGMENT_ENCODER_FRAMES} encoder frames · 11 + 11 = {HY_PARTIAL_AUDIO_POSITIONS} positions</text>
-          <text x="360" y="394" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>generated_text = {HY_PARTIAL2_TEXT} · joined partial = {HY_PARTIAL2_TEXT}</text>
-          <text x="360" y="420" text-anchor="middle" class="code" opacity={phase >= 6 ? 1 : 0.2}>history records = {historyCount} · append (51,200, {HY_PARTIAL2_TEXT})</text>
+          <text x="360" y="394" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>Hy-SimulMT → generated_text = {HY_PARTIAL2_TEXT} · {t('joined partial', '拼接 partial')} = {HY_PARTIAL2_TEXT}</text>
+          <text x="360" y="420" text-anchor="middle" class="code" opacity={phase >= 6 ? 1 : 0.2}>{t('history records', 'history 记录数')} = {historyCount} · append (51,200, {HY_PARTIAL2_TEXT})</text>
           <rect x="30" y="428" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="48" y="438" class="tag">{t('blue = audio + retained history', '蓝 = 声音 + 保留历史')}</text>
           <rect x="330" y="428" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
@@ -395,33 +395,34 @@
         {:else}
           <g data-turn="previous" opacity={phase >= 2 ? 1 : 0.2}>
             <rect x="18" y="118" width="264" height="94" rx="7" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="137" class="small strong">TURN 1 · previous</text>
+            <text x="28" y="137" class="small strong">{t('TURN 1 · previous', '第 1 轮 · 前一轮')}</text>
             <text x="28" y="157" class="code">0–25,600 · 160 mel</text>
             <text x="28" y="176" class="code" opacity={phase >= 3 ? 1 : 0.2}>21 encoder → 11 positions</text>
             {#each turnPositions as cell}
               <rect data-position-cell="previous" x={28 + cell * 13} y="183" width="10" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 3 ? 1 : 0.2} />
             {/each}
-            <text x="28" y="206" class="code" opacity={phase >= 3 ? 1 : 0.2}>"" + {HY_TURN_END} · turn end</text>
+            <text x="28" y="206" class="code" opacity={phase >= 3 ? 1 : 0.2}>"" + {HY_TURN_END} · {t('turn end', '本轮结束')}</text>
           </g>
           <g data-turn="current" opacity={phase >= 2 ? 1 : 0.2}>
             <rect x="18" y="220" width="264" height="94" rx="7" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="239" class="small strong">TURN 2 · current</text>
+            <text x="28" y="239" class="small strong">{t('TURN 2 · current', '第 2 轮 · 当前轮')}</text>
             <text x="28" y="259" class="code">25,600–51,200 · 160 mel</text>
             <text x="28" y="278" class="code" opacity={phase >= 4 ? 1 : 0.2}>21 encoder → 11 positions</text>
             {#each turnPositions as cell}
               <rect data-position-cell="current" x={28 + cell * 13} y="285" width="10" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 4 ? 1 : 0.2} />
             {/each}
-            <text x="28" y="308" class="code" opacity={phase >= 4 ? 1 : 0.2}>current answer · no EOT yet</text>
+            <text x="28" y="308" class="code" opacity={phase >= 4 ? 1 : 0.2}>{t('current answer · no EOT yet', '当前回答 · 还没有 EOT')}</text>
           </g>
           <text x="150" y="330" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.2}>42 encoder · 11 + 11 = {HY_PARTIAL_AUDIO_POSITIONS}</text>
-          <text x="150" y="352" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>generated = {HY_PARTIAL2_TEXT} · partial = {HY_PARTIAL2_TEXT}</text>
-          <text x="150" y="374" text-anchor="middle" class="code" opacity={phase >= 6 ? 1 : 0.2}>history records = {historyCount}</text>
-          <rect x="18" y="384" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="33" y="393" class="tag">{t('blue = audio + history', '蓝 = 声音 + 历史')}</text>
-          <rect x="180" y="384" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="195" y="393" class="tag">{t('orange = translation', '橙 = 译文')}</text>
-          <text data-next-question="fresh-final" x="150" y="424" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Final: still 22 positions?', 'final 还是 22 格吗？')}</text>
-          <text x="150" y="446" text-anchor="middle" class="footnote">{t('contents only · no timing', '只画内容 · 未测时间')}</text>
+          <text x="150" y="352" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>Hy-SimulMT → generated_text</text>
+          <text x="150" y="374" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>{HY_PARTIAL2_TEXT} · {t('joined partial', '拼接 partial')} = {HY_PARTIAL2_TEXT}</text>
+          <text x="150" y="396" text-anchor="middle" class="code" opacity={phase >= 6 ? 1 : 0.2}>{t('history records', 'history 记录数')} = {historyCount}</text>
+          <rect x="18" y="416" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="33" y="425" class="tag">{t('blue = audio + history', '蓝 = 声音 + 历史')}</text>
+          <rect x="180" y="416" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="195" y="425" class="tag">{t('orange = translation', '橙 = 译文')}</text>
+          <text data-next-question="fresh-final" x="150" y="456" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Final: still 22 positions?', 'final 还是 22 格吗？')}</text>
+          <text x="150" y="478" text-anchor="middle" class="footnote">{t('contents only · no timing', '只画内容 · 未测时间')}</text>
         {/if}
       {:else if cur.scene === 'freshFinal'}
         <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>

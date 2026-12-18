@@ -137,7 +137,7 @@ Sources: `sglang_omni/models/hy_simulmt/streaming.py:14-25,34-90`; `sglang_omni/
 - **Cumulative resubmission** means every partial contains the active segment from sample zero through the current end. Request 2 therefore carries samples 0–51,200, not only the newest half.
 - The history record from Step 3 supplies the split at 25,600. The previous turn covers 0–25,600; the current turn covers 25,600–51,200. Each independently applies Step 2's `160 mel → 21 encoder → 11 positions` conversion.
 - The previous turn writes `text=""` followed by `<｜hy_EOT｜>`. **EOT** is the end marker for that completed model turn, not the end of the audio segment. The current turn has no EOT yet.
-- Blue cells are the 11 audio positions in each turn. The total is `21 + 21 = 42` encoder frames and `11 + 11 = 22` positions. The second result `你好` is orange. The last phase appends its history record, bringing the ledger to two.
+- Blue cells are the 11 audio positions in each turn. The total is `21 + 21 = 42` encoder frames and `11 + 11 = 22` positions. Hy-SimulMT produces the constructed second result `你好`, shown in orange. Phones split the producer and result across two lines. The last phase appends its history record, bringing the ledger to two.
 
 ### Formula
 
