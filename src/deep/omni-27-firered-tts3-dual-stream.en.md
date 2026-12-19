@@ -46,3 +46,51 @@ FireRedTTS3 uses continuous latents rather than an RVQ audio codebook. Its RedAE
 Step 2 places text tokens, padding and control tokens on the exact `(2,1)` feed schedule that produces these patches.
 
 Sources: `docs/cookbook/firered_tts3.md:1-14`; `sglang_omni/models/firered_tts3/hf_config.py:53-87`; `sglang_omni/models/firered_tts3/flow_batch.py:35-82`; `sglang_omni/models/firered_tts3/flow_execution.py:99-153`.
+
+## Step 2 · Two text feeds, then one patch feed
+
+> **In one line:** The tested `(2,1)` schedule feeds two text items and one patch-producing C per group, making two patches in seven feeds.
+
+### On the stage
+
+- `(2,1)` means two text feeds followed by one patch feed in each group. **C** is control token 0: it keeps an in-vocabulary token on the SGLang engine rail and is not a sampled audio token. **P** is text padding 151671.
+- The cards reveal the exact public sequence from `post_prefill` through decode 6. Blue cards are text feeds; orange C cards are patch-producing feeds. `p` is the number of generated patches after each feed, not a position or a timestamp.
+- The completed groups are `G1 = [101,102,C] → patch 1` and `G2 = [103,P,C] → patch 2`. The last P belongs to the next group. The same seven cards and counts remain on phones in two rows.
+- The budget card appears after the schedule: three engine feeds per patch, at most 600 patches, plus 20 slack tokens gives 1,820. This is an engine-step budget, not 1,820 audio tokens or output tokens.
+- The closing question moves inside one C feed. The next step shows the ten updates introduced in Step 1.
+
+### Formula
+
+$$B=\left\lceil\frac{T+A}{A}\times M\right\rceil+20$$
+
+$$B=\left\lceil\frac{2+1}{1}\times600\right\rceil+20=1{,}820$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $T$ | Text feeds in one group | 2 | Speaker `(2,1)` example |
+| $A$ | Patch feeds in one group | 1 | Speaker `(2,1)` example |
+| $M$ | Maximum patches | 600 | Speaker request default |
+| $B$ | Engine decode-step budget | 1,820 | `engine_token_budget` |
+
+### The numbers on the stage
+
+| Engine transition | Feed | Patches afterward |
+|---|---:|---:|
+| `post_prefill` | 101 | 0 |
+| decode 1 | 102 | 0 |
+| decode 2 | C, token 0 | 1 |
+| decode 3 | 103 | 1 |
+| decode 4 | P, token 151671 | 1 |
+| decode 5 | C, token 0 | 2 |
+| decode 6 | P, token 151671 | 2 |
+| Budget | $(2+1)\div1\times600+20$ | 1,820 |
+
+### Source background · not drawn
+
+The implementation reads `text_latent_interleave_ratio` from the checkpoint. Other tests exercise `(2,3)` and `(3,3)`. The stage fixes the documented Speaker `(2,1)` case and does not claim every checkpoint uses it.
+
+### Next
+
+Step 3 opens one C feed and follows its noise, conditioning and two guidance rows through ten Euler updates.
+
+Sources: `sglang_omni/models/firered_tts3/preprocessing.py:117-125`; `sglang_omni/models/firered_tts3/model_runner.py:421-473`; `sglang_omni/models/firered_tts3/request_builders.py:35-41`; `sglang_omni/models/firered_tts3/payload_types.py:24-28,225-249`; `tests/unit_test/firered_tts3/test_text_ar_state_machine.py:352-380`; `tests/unit_test/firered_tts3/test_request_builders.py:303-317`.

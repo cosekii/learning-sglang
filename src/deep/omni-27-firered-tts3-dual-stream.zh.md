@@ -46,3 +46,51 @@ FireRedTTS3 使用连续 latent，不用 RVQ 音频码本。RedAE decoder 把 la
 第 2 步把文本 token、padding 和 control token 放进产生这些 patch 的 `(2,1)` feed 日程。
 
 来源：`docs/cookbook/firered_tts3.md:1-14`；`sglang_omni/models/firered_tts3/hf_config.py:53-87`；`sglang_omni/models/firered_tts3/flow_batch.py:35-82`；`sglang_omni/models/firered_tts3/flow_execution.py:99-153`。
+
+## 第 2 步 · 两次文本 feed，再一次 patch feed
+
+> **一句话：** 测试的 `(2,1)` 日程让每组两次文本 feed 后接一次产生 patch 的 C，七次 feed 做出两个 patch。
+
+### 图上是什么
+
+- `(2,1)` 表示每组两次文本 feed 后接一次 patch feed。**C** 是 control token 0：它在 SGLang 引擎轨道上保留一个词表内 token，不是采样得到的声音 token。**P** 是文本 padding 151671。
+- 卡片依次展示从 `post_prefill` 到 decode 6 的公开顺序。蓝卡是文本 feed，橙色 C 卡是产生 patch 的 feed。`p` 是该 feed 后已经生成的 patch 数，不是位置或时间。
+- 完整组是 `G1 = [101,102,C] → patch 1` 和 `G2 = [103,P,C] → patch 2`。最后的 P 属于下一组。手机用两排保留同样的七张卡和计数。
+- 日程后显示预算卡：每个 patch 三次引擎 feed，最多 600 个 patch，再加 20 个 slack token，得到 1,820。这是引擎步数预算，不是 1,820 个声音 token 或输出 token。
+- 末尾进入一次 C feed 内部。下一步展示第 1 步介绍的十次更新。
+
+### 公式
+
+$$B=\left\lceil\frac{T+A}{A}\times M\right\rceil+20$$
+
+$$B=\left\lceil\frac{2+1}{1}\times600\right\rceil+20=1{,}820$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $T$ | 一组的文本 feed 数 | 2 | Speaker `(2,1)` 算例 |
+| $A$ | 一组的 patch feed 数 | 1 | Speaker `(2,1)` 算例 |
+| $M$ | 最大 patch 数 | 600 | Speaker 请求默认值 |
+| $B$ | 引擎 decode 步数预算 | 1,820 | `engine_token_budget` |
+
+### 代入图上的数
+
+| 引擎切换 | feed | 之后的 patch 数 |
+|---|---:|---:|
+| `post_prefill` | 101 | 0 |
+| decode 1 | 102 | 0 |
+| decode 2 | C，token 0 | 1 |
+| decode 3 | 103 | 1 |
+| decode 4 | P，token 151671 | 1 |
+| decode 5 | C，token 0 | 2 |
+| decode 6 | P，token 151671 | 2 |
+| 预算 | $(2+1)\div1\times600+20$ | 1,820 |
+
+### 源码背景 · 未画出
+
+实现从 checkpoint 读取 `text_latent_interleave_ratio`。其他测试也覆盖 `(2,3)` 和 `(3,3)`。舞台固定文档中的 Speaker `(2,1)` 例子，不声称所有 checkpoint 都使用它。
+
+### 接下来
+
+第 3 步打开一次 C feed，跟随噪声、条件和两行引导输入走过十次 Euler 更新。
+
+来源：`sglang_omni/models/firered_tts3/preprocessing.py:117-125`；`sglang_omni/models/firered_tts3/model_runner.py:421-473`；`sglang_omni/models/firered_tts3/request_builders.py:35-41`；`sglang_omni/models/firered_tts3/payload_types.py:24-28,225-249`；`tests/unit_test/firered_tts3/test_text_ar_state_machine.py:352-380`；`tests/unit_test/firered_tts3/test_request_builders.py:303-317`。

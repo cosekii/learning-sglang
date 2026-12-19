@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { FR_SAMPLE_RATE, FR_LATENT_FRAMES_PER_SECOND, FR_LATENT_FRAME_MS, FR_PATCH_FRAMES, FR_PATCH_MS, FR_PATCH_SAMPLES, FR_EXAMPLE_PATCHES, FR_EXAMPLE_MS, FR_EXAMPLE_SAMPLES, FR_EULER_STEPS } from '../../omni/numbers';
+  import { FR_SAMPLE_RATE, FR_LATENT_FRAMES_PER_SECOND, FR_LATENT_FRAME_MS, FR_PATCH_FRAMES, FR_PATCH_MS, FR_PATCH_SAMPLES, FR_EXAMPLE_PATCHES, FR_EXAMPLE_MS, FR_EXAMPLE_SAMPLES, FR_EULER_STEPS, FR_TEXT_STEPS, FR_PATCH_STEPS, FR_CONTROL_TOKEN, FR_TEXT_PAD_TOKEN, FR_MAX_PATCHES, FR_ENGINE_TOKEN_SLACK, FR_ENGINE_TOKEN_BUDGET, FR_FEED_TOKENS, FR_FEED_PATCH_COUNTS } from '../../omni/numbers';
 
-  type Scene = 'patch';
+  type Scene = 'patch' | 'schedule';
   type Step = {
     scene: Scene;
     caption: string;
@@ -30,6 +30,15 @@
     phoneTitle: '160 ms · 10 UPDATES',
     phoneTitleZh: '160 ms · 10 次更新',
     phases: ['frames', 'noise', 'u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9', 'u10', 'audio', 'question'],
+  }, {
+    scene: 'schedule',
+    caption: 'The Speaker example alternates two text feeds and one patch feed. The seven feeds produce two patches.',
+    captionZh: 'Speaker 算例按两次文本 feed、一次 patch feed 交替。七次 feed 产生两个 patch。',
+    title: 'TWO TEXT FEEDS, THEN ONE PATCH FEED',
+    titleZh: '两次文本 feed，再一次 patch feed',
+    phoneTitle: '2 TEXT + 1 PATCH',
+    phoneTitleZh: '2 次文本 + 1 次 patch',
+    phases: ['prefill', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'budget', 'question'],
   }];
 
   let step = $state(0);
@@ -72,19 +81,29 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 320 : 500);
+  const H = $derived(phone ? (cur.scene === 'schedule' ? 390 : 320) : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const updateCount = $derived(phase >= 12 ? FR_EULER_STEPS : Math.max(0, phase - 1));
   const activeUpdate = $derived(updateCount);
   const patchCount = $derived(phase >= 12 ? FR_EXAMPLE_PATCHES : 0);
   const sampleCount = $derived(patchCount * FR_PATCH_SAMPLES);
   const updates = Array.from({ length: FR_EULER_STEPS }, (_, i) => i + 1);
+  const feedRows = FR_FEED_TOKENS.map((token, index) => ({
+    token,
+    event: index === 0 ? 'post_prefill' : `decode ${index}`,
+    phoneEvent: index === 0 ? 'prefill' : `decode ${index}`,
+    patches: FR_FEED_PATCH_COUNTS[index],
+  }));
+  const visibleFeedCount = $derived(cur.scene === 'schedule' ? Math.min(phase + 1, feedRows.length) : 0);
+  const schedulePatchCount = $derived(visibleFeedCount ? feedRows[visibleFeedCount - 1].patches : 0);
+  const currentFeedIndex = $derived(cur.scene === 'schedule' && phase < feedRows.length ? phase : -1);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-update-count={updateCount} data-patch-count={patchCount} data-sample-count={sampleCount}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-update-count={updateCount} data-patch-count={patchCount} data-sample-count={sampleCount} data-feed-count={visibleFeedCount} data-schedule-patch-count={schedulePatchCount} data-current-feed-index={currentFeedIndex} data-engine-token-budget={cur.scene === 'schedule' && phase >= 7 ? FR_ENGINE_TOKEN_BUDGET : 0}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
+      {#if cur.scene === 'patch'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">{t(phone ? 'NEW · text → Speaker → patches → sound' : 'NEW CONSTRUCTED · text → Speaker → patches → sound', '新构造例 · 文本 → Speaker → patch → 声音')}</text>
       <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">{t(phone ? 'latent frame = 40 ms of sound features' : 'latent frame = 40 ms of sound features · 4 frames = 1 patch', phone ? 'latent 帧 = 40 ms 声音特征' : 'latent 帧 = 40 ms 声音特征 · 4 帧 = 1 个 patch')}</text>
@@ -132,6 +151,48 @@
       <text x={phone ? 33 : 48} y={phone ? 272 : 426} class="tag">{t('blue = sound features and patches', '蓝 = 声音特征和 patch')}</text>
       <text data-next-question="schedule" x={W / 2} y={phone ? 290 : 458} text-anchor="middle" class="result" opacity={phase >= 13 ? 1 : 0}>{t(phone ? '2 text + 1 patch: what order?' : 'Two text feeds, one patch feed: what order?', phone ? '文本 + patch：顺序是什么？' : '两次文本 feed、一次 patch feed：顺序是什么？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'shape + updates · no timing or quality' : 'Shape and update count only · no latency or audio quality measured', phone ? '形状和更新 · 未测时间或音质' : '只画形状和更新次数 · 未测延迟或音质')}</text>
+      {:else if cur.scene === 'schedule'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">(2,1) = {t('2 text feeds + 1 patch feed per group', '每组 2 次文本 feed + 1 次 patch feed')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">C = control token {FR_CONTROL_TOKEN} · P = {t('text padding', '文本 padding')} {FR_TEXT_PAD_TOKEN}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">{t('C keeps the engine rail; it is not an audio token', 'C 只保持引擎轨道，不是声音 token')}</text>
+      <rect x={phone ? 18 : 30} y={phone ? 80 : 112} width={phone ? 264 : 660} height={phone ? 36 : 34} rx="7" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 28 : 48} y={phone ? 103 : 135} class="code">{t(phone ? 'public test · 7 feeds · same request' : 'public test · post_prefill + decode 1–6 · same request', phone ? '公开测试 · 7 次 feed · 同一请求' : '公开测试 · post_prefill + decode 1–6 · 同一请求')}</text>
+
+      {#each feedRows as row, i}
+        {@const desktopX = 48 + i * 90}
+        {@const desktopY = 174}
+        {@const phoneX = 18 + (i % 4) * 66}
+        {@const phoneY = 138 + Math.floor(i / 4) * 70}
+        {@const shown = i < visibleFeedCount}
+        <g data-feed={i} opacity={shown ? 1 : 0.15}>
+          <rect x={phone ? phoneX : desktopX} y={phone ? phoneY : desktopY} width={phone ? 60 : 82} height={phone ? 56 : 88} rx="7" fill={row.token === FR_CONTROL_TOKEN ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={i === currentFeedIndex ? 'var(--fg)' : 'var(--line)'} stroke-width={i === currentFeedIndex ? 3 : 1} />
+          <text x={phone ? phoneX + 30 : desktopX + 41} y={phone ? phoneY - 10 : desktopY - 10} text-anchor="middle" class="tag">{t(phone ? row.phoneEvent : row.event, phone ? row.phoneEvent : row.event)}</text>
+          <text x={phone ? phoneX + 30 : desktopX + 41} y={phone ? phoneY + 20 : desktopY + 27} text-anchor="middle" class="code strong">{row.token === FR_CONTROL_TOKEN ? 'C' : row.token === FR_TEXT_PAD_TOKEN ? 'P' : row.token}</text>
+          <text x={phone ? phoneX + 30 : desktopX + 41} y={phone ? phoneY + 35 : desktopY + 48} text-anchor="middle" class="tag">{row.token === FR_CONTROL_TOKEN ? `id=${FR_CONTROL_TOKEN}` : row.token === FR_TEXT_PAD_TOKEN ? FR_TEXT_PAD_TOKEN : t('text', '文本')}</text>
+          <text x={phone ? phoneX + 30 : desktopX + 41} y={phone ? phoneY + 50 : desktopY + 73} text-anchor="middle" class="code">p={row.patches}</text>
+        </g>
+      {/each}
+
+      <rect x={phone ? 18 : 30} y={phone ? 270 : 274} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 33 : 48} y={phone ? 278 : 284} class="tag">{t('blue = text feed', '蓝 = 文本 feed')}</text>
+      <rect x={phone ? 142 : 330} y={phone ? 270 : 274} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 157 : 348} y={phone ? 278 : 284} class="tag">{t('orange = patch feed', '橙 = patch feed')}</text>
+
+      <g data-group-map>
+        <rect x={phone ? 18 : 30} y={phone ? 284 : 294} width={phone ? 264 : 660} height={phone ? 44 : 76} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 48} y={phone ? 300 : 320} class="code" opacity={phase >= 2 ? 1 : 0.2}>G1 · [101, 102, C] → patch 1</text>
+        <text x={phone ? 28 : 48} y={phone ? 318 : 344} class="code" opacity={phase >= 5 ? 1 : 0.2}>G2 · [103, P, C] → patch 2 · P {t('starts G3', '开启 G3')}</text>
+        {#if !phone}<text x="48" y="362" class="tag">7 feeds · 2 patches · {t('the last P belongs to the next group', '最后的 P 属于下一组')}</text>{/if}
+      </g>
+      <g data-engine-budget opacity={phase >= 7 ? 1 : 0.15}>
+        <rect x={phone ? 18 : 30} y={phone ? 334 : 386} width={phone ? 264 : 660} height={phone ? 30 : 56} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 28 : 48} y={phone ? 353 : 410} class="code">({FR_TEXT_STEPS} + {FR_PATCH_STEPS}) ÷ {FR_PATCH_STEPS} × {FR_MAX_PATCHES} + {FR_ENGINE_TOKEN_SLACK} = {fmt(FR_ENGINE_TOKEN_BUDGET)}</text>
+        {#if !phone}<text x="48" y="430" class="tag">feeds per patch × maximum patches + engine slack</text>{/if}
+      </g>
+      <text data-next-question="flow" x={W / 2} y={phone ? 374 : 464} text-anchor="middle" class="result" opacity={phase >= 8 ? 1 : 0}>{t(phone ? 'Inside C: what makes the patch?' : 'Inside C: what makes the patch?', phone ? 'C 里面怎样做出 patch？' : 'C 里面怎样做出 patch？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'public schedule · C is not sound' : 'Exact public schedule · C is a rail token, not sampled audio', phone ? '公开日程 · C 不是声音 token' : '公开测试日程 · C 不是采样声音 token')}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
