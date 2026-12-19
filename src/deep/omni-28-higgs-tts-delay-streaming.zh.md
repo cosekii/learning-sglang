@@ -37,7 +37,7 @@ $$S_f=\frac{24{,}000}{25}=960\ \mathrm{samples}$$
 
 ### 图外背景
 
-真实码本词表有 1,026 项：1,024 个数据码，加 BOC 和 EOC 两个标记。本稿不展开 BOC 和 EOC 标记。随附 codec 使用加法残差向量量化，本章不展开它的神经网络结构或量化训练。
+真实码本词表有 1,026 项：1,024 个数据码，加 BOC 和 EOC 两个标记。本步不展开 BOC 和 EOC 标记。随附 codec 使用加法残差向量量化，本章不展开它的神经网络结构或量化训练。
 
 ### 接下来
 
@@ -94,6 +94,64 @@ $$\mathrm{delayed}[r,c]=\begin{cases}B,&r<c\\ \mathrm{raw}[r-c,c],&c\le r<c+T\\ 
 
 ### 接下来
 
-18 个真实码现在占满八个错开行，六个标记格填好其余位置。
+第 3 步用共享码表读取一个延迟行，把三个向量相加，再生成下一行的分数列表。
 
 来源：`sglang_omni/models/higgs_tts/utils.py:29-54`；`tests/unit_test/higgs_tts/test_action_mask.py:20-35`；`tests/unit_test/higgs_tts/test_pipeline.py:1832-1847`。
+
+## 第 3 步 · 一张共享码表
+
+> **一句话：** 三次带偏移的查表相加得到一条 backbone 输入，同一张 modality 表也给下一行的候选码打分。
+
+### 图上是什么
+
+- **码表**为每个码本条目保存一个向量。**融合输入（fused input）**把一个延迟行选中的三个向量相加。**偏移（offset）**是这个码本在共享表里的起始行。
+- 第一个延迟行是 `[1,B,B] = [1,1024,1024]`。`N=3`、`V=1026`，所以偏移是 `[0,1026,2052]`，查表 ID 是 `[1,2050,3076]`。
+- 三个向量是 `D=2` 的构造教学值：`E[1]=[1,2]`、`E[2050]=[10,20]`、`E[3076]=[100,200]`。它们相加得到 `[111,222]`。这些数值只演示源码算式，不是模型激活。
+- 动画依次显示 cb0、cb1、cb2，再显示求和结果。橙色标记查到的向量和最终输入。
+- **backbone** 是主模型。它把 `[111,222]` 变成 hidden vector，也就是交给 head 的上下文。本图使用构造的 hidden vector `[7,8]`，不是实测激活。
+- **head** 是给下一行的候选码打分的最后一层。它读取 hidden vector，使用同一张 modality 表，返回 `[L,N,V]=[1,3,1026]`：一条 hidden 行、三个码本，每个码本 1,026 个分数。这里的 `L=1` 是 head 的输入行数，不是第 2 步的八个延迟行。
+- 手机保留三个 ID 和计算、三个向量、求和结果、backbone 的 hidden vector 和分数形状。桌面保留从查表到 backbone 再到 head 的完整链条。
+
+### 公式
+
+$$o_c=cV$$
+
+$$i_c=\mathrm{codes}_c+o_c$$
+
+$$\mathbf{x}=\sum_{c=0}^{N-1}E[i_c]=[1,2]+[10,20]+[100,200]=[111,222]$$
+
+$$\mathbf{h}=\operatorname{backbone}(\mathbf{x})=[7,8]\quad\text{（构造）}$$
+
+$$\operatorname{head}(\mathbf{h})\rightarrow[L,N,V]=[1,3,1026]$$
+
+| 符号 | 含义 | 本图数值 | 来源 |
+|---|---|---:|---|
+| $c$ | 从 0 开始的码本索引 | 0、1、2 | 教学网格 |
+| $V$ | 每个码本的条目数 | 1,026 | 公开配置 |
+| $o_c$ | 码本 $c$ 在共享表里的偏移 | 0、1026、2052 | $c\times1026$ |
+| $i_c$ | 融合查表 ID | 1、2050、3076 | 声音码 + 偏移 |
+| $E[i_c]$ | 构造的二维向量 | [1,2]、[10,20]、[100,200] | 教学值 |
+| $\mathbf{x}$ | 融合 backbone 输入 | [111,222] | 向量求和 |
+| $\mathbf{h}$ | head 读取的 hidden vector | [7,8] | 构造的 hidden vector |
+| $L$ | 进入 head 的 hidden 行数 | 1 | 本步的局部形状 |
+| $D$ | 每个教学向量的维数 | 2 | 构造教学宽度 |
+
+### 代入图上的数
+
+| 码本 | 声音码 + 偏移 | 查表 ID | 构造向量 |
+|---|---|---:|---|
+| cb0 | $1+0$ | 1 | [1,2] |
+| cb1 | $1024+1026$ | 2050 | [10,20] |
+| cb2 | $1024+2052$ | 3076 | [100,200] |
+
+两个分量分别是 `1+10+100=111` 和 `2+20+200=222`。backbone 把 `[111,222]` 变成构造的 hidden vector `[7,8]`。head 读取这个 hidden vector，返回 `[1,3,1026]`，不是三个标量分数。
+
+### 图外背景
+
+`HiggsFusedMultiTextEmbedding` 保存一张 `[N×V,D]` 表，加上各码本的偏移，再把查到的向量相加。`HiggsFusedMultiTextHead` 用一个线性层把 `[L,D]` 映射成 `[L,N,V]`。开启 `tie_modality` 时，`modality_head.weight` 指向 `multimodal_embedding.modality_embedding_0.weight`。这里说的是 modality 表，不是 backbone 的普通文本 embedding。decode 时，上一行采样结果提供融合输入，替代普通文本 embedding。
+
+### 接下来
+
+第一个延迟行现在得到融合输入 `[111,222]`。backbone 产生构造的 hidden vector `[7,8]`，共享 modality head 用它给候选码打分。
+
+来源：`sglang_omni/models/higgs_tts/modeling.py:15-55`；`sglang_omni/models/higgs_tts/model.py:123-147,306-376,520-538`；`sglang_omni/models/higgs_tts/utils.py:29-54`。

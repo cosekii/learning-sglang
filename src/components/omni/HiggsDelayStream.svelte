@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { HIGGS_SAMPLE_RATE, HIGGS_FRAME_RATE, HIGGS_REAL_CODEBOOKS, HIGGS_FRAME_MS, HIGGS_SAMPLES_PER_FRAME, HIGGS_CODES_PER_SECOND, HIGGS_MINI_CODEBOOKS, HIGGS_MINI_FRAMES, HIGGS_RAW_CODES, HIGGS_BOC, HIGGS_EOC, HIGGS_DELAYED_ROWS, HIGGS_DELAYED_CODES, HIGGS_DELAYED_REAL_CELLS, HIGGS_DELAYED_BOC_CELLS, HIGGS_DELAYED_EOC_CELLS } from '../../omni/numbers';
+  import { HIGGS_SAMPLE_RATE, HIGGS_FRAME_RATE, HIGGS_REAL_CODEBOOKS, HIGGS_FRAME_MS, HIGGS_SAMPLES_PER_FRAME, HIGGS_CODES_PER_SECOND, HIGGS_MINI_CODEBOOKS, HIGGS_MINI_FRAMES, HIGGS_RAW_CODES, HIGGS_BOC, HIGGS_EOC, HIGGS_DELAYED_ROWS, HIGGS_DELAYED_CODES, HIGGS_DELAYED_REAL_CELLS, HIGGS_DELAYED_BOC_CELLS, HIGGS_DELAYED_EOC_CELLS, HIGGS_CODEBOOK_VOCAB, HIGGS_FUSED_OFFSETS, HIGGS_FIRST_FUSED_IDS, HIGGS_TEACHING_VECTORS, HIGGS_TEACHING_EMBEDDING, HIGGS_HEAD_SCORE_SHAPE } from '../../omni/numbers';
 
-  type Scene = 'media' | 'delay';
+  type Scene = 'media' | 'delay' | 'embedding';
   type Step = {
     scene: Scene;
     caption: string;
@@ -39,6 +39,15 @@
     phoneTitle: '6 → 8 ROWS',
     phoneTitleZh: '6 帧 → 8 行',
     phases: ['rule', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8', 'recap'],
+  }, {
+    scene: 'embedding',
+    caption: 'One shared code table turns three codes into one input. It also supplies scores for the next row.',
+    captionZh: '把三个码查出的向量相加，得到一条输入。head 给下一行的候选码打分。',
+    title: 'THREE CODES → ONE INPUT · ONE SHARED TABLE',
+    titleZh: '三个码的向量相加 · 一张共享码表',
+    phoneTitle: '3 CODES → 1 INPUT',
+    phoneTitleZh: '3 个码 → 1 条输入',
+    phases: ['row', 'cb0', 'cb1', 'cb2', 'sum', 'head', 'recap'],
   }];
 
   let step = $state(0);
@@ -81,18 +90,21 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? 320 : 500);
+  const H = $derived(phone ? (cur.scene === 'embedding' ? 300 : 320) : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const visibleFrameCount = $derived(Math.min(phase, HIGGS_MINI_FRAMES));
   const visibleCodeCount = $derived(visibleFrameCount * HIGGS_MINI_CODEBOOKS);
   const delayedRowCount = $derived(cur.scene === 'delay' ? Math.min(phase, HIGGS_DELAYED_ROWS) : 0);
   const delayedRealCount = $derived(HIGGS_DELAYED_CODES.slice(0, delayedRowCount).flat().filter((code) => code !== HIGGS_BOC && code !== HIGGS_EOC).length);
   const codeText = (code: number) => code === HIGGS_BOC ? 'B' : code === HIGGS_EOC ? 'E' : String(code);
+  const fusedLookupCount = $derived(cur.scene === 'embedding' ? Math.min(phase, HIGGS_MINI_CODEBOOKS) : 0);
+  const fusedInputReady = $derived(cur.scene === 'embedding' && phase >= 4);
+  const headReady = $derived(cur.scene === 'embedding' && phase >= 5);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-visible-frame-count={visibleFrameCount} data-visible-code-count={visibleCodeCount} data-delayed-row-count={delayedRowCount} data-delayed-real-count={delayedRealCount}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-visible-frame-count={visibleFrameCount} data-visible-code-count={visibleCodeCount} data-delayed-row-count={delayedRowCount} data-delayed-real-count={delayedRealCount} data-fused-lookup-count={fusedLookupCount} data-fused-input-ready={fusedInputReady} data-head-ready={headReady} data-hidden-vector={headReady ? '7,8' : 'waiting'}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'media'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -157,8 +169,52 @@
       <text x={phone ? 33 : 58} y={phone ? 282 : 420} class="tag">{t('blue = real codes', '蓝 = 真实码')}</text>
       <rect x={phone ? 156 : 330} y={phone ? 274 : 410} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
       <text x={phone ? 171 : 348} y={phone ? 282 : 420} class="tag">{t('orange = B / E markers', '橙 = B / E 标记')}</text>
-      <text x={W / 2} y={phone ? 296 : 462} text-anchor="middle" class="result" opacity={phase >= 9 ? 1 : 0}>{t(phone ? 'Every real code stays on its diagonal' : '18 real codes + 3 B + 3 E = 24 cells · every real code stays on its diagonal', phone ? '每个真实码都留在自己的斜线上' : '18 个真实码 + 3 个 B + 3 个 E = 24 格 · 每个真实码都在自己的斜线上')}</text>
+      <text data-next-question="embedding" x={W / 2} y={phone ? 296 : 462} text-anchor="middle" class="result" opacity={phase >= 9 ? 1 : 0}>{t(phone ? '3 codes → 1 input: how?' : 'One delayed row holds three codes. How do they become one input?', phone ? '3 个码的向量：怎样相加？' : '一个延迟行有三个码，查出的向量怎样相加？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'delay changes position, not values' : 'apply_delay_pattern shifts each codebook by its index', phone ? 'delay 只改位置，不改数值' : 'apply_delay_pattern 按码本序号移动每一列')}</text>
+      {:else if cur.scene === 'embedding'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">code table = {t('stored vectors for every codebook entry', '为每个码本条目保存的向量')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">fused input = {t('add the three looked-up vectors', '把查到的三个向量相加')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">head = {t('last scoring layer · L = 1 row', '最后的打分层 · L = 1 行')}</text>
+      <g data-delayed-input-row>
+        <rect x={phone ? 18 : 30} y={phone ? 78 : 116} width={phone ? 264 : 660} height={phone ? 36 : 50} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 28 : 48} y={phone ? 92 : 138} class="code">[1,B,B] = [1,{HIGGS_BOC},{HIGGS_BOC}] · D=2</text>
+        <text x={phone ? 28 : 48} y={phone ? 108 : 160} class="code">offsets = {t('table starts', '表内起始行')} · [{HIGGS_FUSED_OFFSETS.join(', ')}]</text>
+      </g>
+      {#each HIGGS_FIRST_FUSED_IDS as id, c}
+        {@const shown = c < fusedLookupCount}
+        <g data-fused-lookup={c} opacity={shown ? 1 : 0.15}>
+          <rect x={phone ? 18 + c * 90 : 30 + c * 230} y={phone ? 120 : 182} width={phone ? 84 : 200} height={phone ? 62 : 118} rx="7" fill="var(--bg)" stroke={c === fusedLookupCount - 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={c === fusedLookupCount - 1 ? 2 : 1} />
+          <text x={phone ? 24 + c * 90 : 48 + c * 230} y={phone ? 134 : 206} class="small strong">{phone ? `cb${c}` : `cb${c} · ${c === 0 ? 1 : HIGGS_BOC} + ${HIGGS_FUSED_OFFSETS[c]}`}</text>
+          {#if phone}
+            <text x={24 + c * 90} y="148" class="code">{c === 0 ? 1 : HIGGS_BOC}+{HIGGS_FUSED_OFFSETS[c]}</text>
+            <text x={24 + c * 90} y="162" class="code">= {id}</text>
+            <text x={24 + c * 90} y="176" class="code orange">[{HIGGS_TEACHING_VECTORS[c].join(',')}]</text>
+          {:else}
+            <text x={48 + c * 230} y="236" class="code">id = {id}</text>
+            <text x={48 + c * 230} y="268" class="code orange">E[{id}] = [{HIGGS_TEACHING_VECTORS[c].join(',')}]</text>
+            <text x={48 + c * 230} y="290" class="tag">{t('constructed vector', '构造向量')}</text>
+          {/if}
+        </g>
+      {/each}
+      <g data-fused-sum opacity={fusedInputReady ? 1 : 0.15}>
+        <rect x={phone ? 18 : 30} y={phone ? 188 : 320} width={phone ? 264 : 660} height={phone ? 38 : 64} rx="8" fill="var(--gen-soft)" stroke={fusedInputReady ? 'var(--gen)' : 'var(--line)'} />
+        <text x={phone ? 28 : 48} y={phone ? 202 : 344} class="small strong">{t('SUM · one backbone input', '相加 · 一条 backbone 输入')}</text>
+        <text x={phone ? 28 : 48} y={phone ? 220 : 370} class="code">[1,2]+[10,20]+[100,200] = [{HIGGS_TEACHING_EMBEDDING.join(',')}]</text>
+      </g>
+      <g data-fused-head opacity={headReady ? 1 : 0.15}>
+        <rect x={phone ? 18 : 30} y={phone ? 232 : 400} width={phone ? 264 : 660} height={phone ? 46 : 56} rx="8" fill="var(--bg)" stroke={headReady ? 'var(--gen)' : 'var(--line)'} />
+        {#if phone}
+          <text x="28" y="244" class="small strong">backbone = {t('main model', '主模型')}</text>
+          <text x="28" y="260" class="code">[111,222] → hidden [7,8]</text>
+          <text x="28" y="276" class="code">head: hidden → scores [1,3,1026]</text>
+        {:else}
+          <text x="48" y="422" class="code">backbone = {t('main model', '主模型')} · [111,222] → hidden [7,8] ({t('constructed', '构造')})</text>
+          <text x="48" y="444" class="code">head = {t('last scoring layer', '最后的打分层')} · hidden → scores [L,N,V]=[1,3,1026]</text>
+        {/if}
+      </g>
+      {#if !phone}<text x="360" y="474" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('lookups → [111,222] → backbone → hidden [7,8] → head', '查表 → [111,222] → backbone → hidden [7,8] → head')}</text>{/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed vectors · shared input and head' : 'Constructed vectors · the modality embedding and head share this table', phone ? '构造向量 · 输入和 head 共享此表' : '构造向量 · modality embedding 和 head 共享这张表')}</text>
       {/if}
     </svg>
   </div>

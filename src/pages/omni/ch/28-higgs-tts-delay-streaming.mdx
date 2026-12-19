@@ -13,11 +13,13 @@ export const deep = await deepFor('omni-28-higgs-tts-delay-streaming');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-This chapter opens a new constructed Higgs TTS code-stream example. It begins after text processing and reference-audio encoding, with discrete codes already available. The real configuration has eight codebooks at 25 frames per second and 24 kHz audio. The miniature uses three codebooks and six frames so every transformation remains visible. It covers delay, fused code-table input and output, sampling, reverse-delay and streaming. It does not cover text prompting, voice cloning, inline controls, deployment, performance or measured audio quality.
+This chapter opens a new constructed Higgs TTS code-stream example. It begins after text processing and reference-audio encoding, with discrete codes already available. The real configuration has eight codebooks at 25 frames per second and 24 kHz audio. The miniature uses three codebooks and six frames so every transformation remains visible. This draft covers delay and fused code-table input and output. It does not cover sampling, reverse-delay, streaming, text prompting, voice cloning, inline controls, deployment, performance or measured audio quality.
 
 Step 1 fixes the media unit and the cost of ordering it. The public cookbook specifies eight codebooks, 25 frames per second and 24 kHz audio, so the model writes `8 × 25 = 200` codes per second. Each frame spans `1 ÷ 25 = 40 ms`; the bundled codec's 960-sample hop also gives `24,000 ÷ 25 = 960` samples per frame (`docs/cookbook/higgs_tts.md:3-17`; `tests/unit_test/higgs_tts/test_audio_codec.py:16-43`). The `6 × 3` matrix comes from the public streaming test (`tests/unit_test/higgs_tts/test_pipeline.py:1832-1861`). It is a teaching example with three codebooks, not the real model's eight.
 
 Step 2 applies the source delay transform. Codebook `c` starts `c` rows later, so `T+N−1 = 6+3−1 = 8` delayed rows hold all 18 real codes on diagonals. BOC 1024 and EOC 1025 fill the remaining three start cells and three end cells. The public action-mask test checks the same output shape and real-cell count (`sglang_omni/models/higgs_tts/utils.py:29-54`; `tests/unit_test/higgs_tts/test_action_mask.py:20-35`).
+
+Step 3 uses the fused multi-codebook modules. For the first delayed row `[1,1024,1024]`, offsets `[0,1026,2052]` produce fused IDs `[1,2050,3076]`. The constructed vectors `[1,2]`, `[10,20]` and `[100,200]` add to `[111,222]`, demonstrating the source's offset lookup and sum. The stage constructs `[7,8]` as the backbone's hidden vector consumed by the head, not a measured activation. The tied modality head uses the same table and returns `[L,N,V]=[1,3,1026]`; this is not the backbone's ordinary text embedding (`sglang_omni/models/higgs_tts/modeling.py:15-55`; `sglang_omni/models/higgs_tts/model.py:123-147,306-376,520-538`).
 
 Code references in this chapter pin to `sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc`. Examples are constructed from source rules and public tests. No model, vocoder, GPU, realtime session, latency or audio quality is measured.
 
@@ -26,11 +28,13 @@ Code references in this chapter pin to `sglang-omni origin/main@ac1482826a850bc3
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-本章另起一个 Higgs TTS 离散码流构造例，从文本处理和参考声音编码之后开始，此时离散码已经就绪。真实配置有 8 个码本，每秒 25 帧，声音采样率是 24 kHz。教学小例改成 3 个码本、6 帧，让每次变换都能完整画出。本章讲 delay、共享码表的输入与输出、采样、reverse-delay 和流式播放，不展开文本提示、声音克隆、行内控制、部署、性能或实测音质。
+本章另起一个 Higgs TTS 离散码流构造例，从文本处理和参考声音编码之后开始，此时离散码已经就绪。真实配置有 8 个码本，每秒 25 帧，声音采样率是 24 kHz。教学小例改成 3 个码本、6 帧，让每次变换都能完整画出。本稿讲 delay 和共享码表的输入与输出，不展开采样、reverse-delay、流式播放、文本提示、声音克隆、行内控制、部署、性能或实测音质。
 
 第 1 步先固定媒体单位和排序代价。公开 cookbook 给出 8 个码本、每秒 25 帧和 24 kHz 声音，因此模型每秒写 `8 × 25 = 200` 个码。每帧是 `1 ÷ 25 = 40 ms`；随附 codec 的 960 采样 hop 也对应 `24,000 ÷ 25 = 960` 个采样（`docs/cookbook/higgs_tts.md:3-17`；`tests/unit_test/higgs_tts/test_audio_codec.py:16-43`）。`6 × 3` 矩阵来自公开流式测试（`tests/unit_test/higgs_tts/test_pipeline.py:1832-1861`）。这个教学小例用 3 个码本，不是真实模型的 8 个码本。
 
 第 2 步应用源码的 delay 变换。码本 `c` 晚 `c` 行开始，因此 `T+N−1 = 6+3−1 = 8` 个延迟行把 18 个真实码放在斜线上。BOC 1024 和 EOC 1025 填上其余三个开始格和三个结束格。公开 action-mask 测试检查相同的输出形状和真实格数（`sglang_omni/models/higgs_tts/utils.py:29-54`；`tests/unit_test/higgs_tts/test_action_mask.py:20-35`）。
+
+第 3 步使用多码本融合模块。第一个延迟行 `[1,1024,1024]` 加偏移 `[0,1026,2052]`，得到查表 ID `[1,2050,3076]`。构造向量 `[1,2]`、`[10,20]` 和 `[100,200]` 相加得到 `[111,222]`，用来演示源码的偏移查表与求和。舞台构造 `[7,8]` 作为 backbone 交给 head 的 hidden vector，不是实测激活。共享的 modality head 使用同一张表并返回 `[L,N,V]=[1,3,1026]`，它不是 backbone 的普通文本 embedding（`sglang_omni/models/higgs_tts/modeling.py:15-55`；`sglang_omni/models/higgs_tts/model.py:123-147,306-376,520-538`）。
 
 本章代码出处固定到 `sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc`。算例按源码规则和公开测试构造。本章没有运行模型、vocoder、GPU 或 realtime session，也没有测量延迟或音质。
 

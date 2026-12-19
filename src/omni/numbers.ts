@@ -1701,3 +1701,11 @@ if (HIGGS_DELAYED_ROWS !== 8 || HIGGS_DELAYED_CODES.flat().length !== 24 || HIGG
 if (HIGGS_DELAYED_CODES[0].join(',') !== `1,${HIGGS_BOC},${HIGGS_BOC}` || HIGGS_DELAYED_CODES[7].join(',') !== `${HIGGS_EOC},${HIGGS_EOC},18` || HIGGS_DELAYED_CODES.flat().filter((code) => code !== HIGGS_BOC && code !== HIGGS_EOC).length !== HIGGS_DELAYED_REAL_CELLS) {
   throw new Error('Higgs delay must preserve every real code on its diagonal');
 }
+export const HIGGS_FUSED_OFFSETS = Array.from({ length: HIGGS_MINI_CODEBOOKS }, (_, codebook) => codebook * HIGGS_CODEBOOK_VOCAB);
+export const HIGGS_FIRST_FUSED_IDS = HIGGS_DELAYED_CODES[0].map((code, codebook) => code + HIGGS_FUSED_OFFSETS[codebook]);
+export const HIGGS_TEACHING_VECTORS = [[1, 2], [10, 20], [100, 200]] as const;
+export const HIGGS_TEACHING_EMBEDDING = HIGGS_TEACHING_VECTORS.reduce((sum, vector) => [sum[0] + vector[0], sum[1] + vector[1]], [0, 0]);
+export const HIGGS_HEAD_SCORE_SHAPE = [1, HIGGS_MINI_CODEBOOKS, HIGGS_CODEBOOK_VOCAB] as const;
+if (HIGGS_FUSED_OFFSETS.join(',') !== '0,1026,2052' || HIGGS_FIRST_FUSED_IDS.join(',') !== '1,2050,3076' || HIGGS_TEACHING_EMBEDDING.join(',') !== '111,222' || HIGGS_HEAD_SCORE_SHAPE.join(',') !== '1,3,1026') {
+  throw new Error('Higgs fused lookup, teaching embedding and head shape must stay consistent');
+}

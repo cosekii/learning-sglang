@@ -37,7 +37,7 @@ $$S_f=\frac{24{,}000}{25}=960\ \mathrm{samples}$$
 
 ### Source background · not drawn
 
-The real codebook vocabulary has 1,026 entries: 1,024 data codes plus BOC and EOC markers. This draft does not expand the BOC or EOC markers. The bundled codec uses additive residual vector quantization; this chapter does not expand its neural architecture or quantization training.
+The real codebook vocabulary has 1,026 entries: 1,024 data codes plus BOC and EOC markers. This step does not expand the BOC or EOC markers. The bundled codec uses additive residual vector quantization; this chapter does not expand its neural architecture or quantization training.
 
 ### Next
 
@@ -94,6 +94,64 @@ The implementation starts with an EOC-filled tensor, writes BOC into the leading
 
 ### Next
 
-All 18 real codes now occupy eight staggered rows, with six marker cells filling the empty positions.
+Step 3 reads one delayed row through the shared code table, adds its three vectors and produces the next-row score lists.
 
 Sources: `sglang_omni/models/higgs_tts/utils.py:29-54`; `tests/unit_test/higgs_tts/test_action_mask.py:20-35`; `tests/unit_test/higgs_tts/test_pipeline.py:1832-1847`.
+
+## Step 3 · One shared code table
+
+> **In one line:** Three offset lookups add into one backbone input, and the same modality table supplies the next-code score lists.
+
+### On the stage
+
+- The **code table** stores a vector for every codebook entry. A **fused input** adds the three vectors selected by one delayed row. An **offset** is the codebook's first row in that shared table.
+- The first delayed row is `[1,B,B] = [1,1024,1024]`. With `N=3` and `V=1026`, the offsets are `[0,1026,2052]`, so the fused lookup IDs are `[1,2050,3076]`.
+- The three vectors are constructed teaching values with `D=2`: `E[1]=[1,2]`, `E[2050]=[10,20]` and `E[3076]=[100,200]`. Their sum is `[111,222]`. These values demonstrate the source arithmetic; they are not model activations.
+- The animation reveals cb0, cb1 and cb2 in order, then displays their sum. Orange marks the looked-up vectors and resulting input.
+- The **backbone** is the main model. It turns `[111,222]` into a hidden vector, the context it passes to the head. The slide uses the constructed hidden vector `[7,8]`, not a measured activation.
+- The **head** is the last layer that scores candidate codes for the next row. It consumes the hidden vector and uses the same modality table to return `[L,N,V]=[1,3,1026]`: one hidden row, three codebooks and 1,026 scores per codebook. Here `L=1` is the head's input-row count, not Step 2's eight delayed rows.
+- Phones retain all three IDs and calculations, all three vectors, the sum, the backbone's hidden vector and the score shape. Desktop keeps the full equation and chain from lookup to backbone to head.
+
+### Formula
+
+$$o_c=cV$$
+
+$$i_c=\mathrm{codes}_c+o_c$$
+
+$$\mathbf{x}=\sum_{c=0}^{N-1}E[i_c]=[1,2]+[10,20]+[100,200]=[111,222]$$
+
+$$\mathbf{h}=\operatorname{backbone}(\mathbf{x})=[7,8]\quad\text{(constructed)}$$
+
+$$\operatorname{head}(\mathbf{h})\rightarrow[L,N,V]=[1,3,1026]$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $c$ | Zero-based codebook index | 0, 1, 2 | Teaching grid |
+| $V$ | Entries per codebook | 1,026 | Public configuration |
+| $o_c$ | Shared-table offset for codebook $c$ | 0, 1026, 2052 | $c\times1026$ |
+| $i_c$ | Fused lookup ID | 1, 2050, 3076 | Code + offset |
+| $E[i_c]$ | Constructed two-value vector | [1,2], [10,20], [100,200] | Teaching values |
+| $\mathbf{x}$ | Fused backbone input | [111,222] | Vector sum |
+| $\mathbf{h}$ | Hidden vector consumed by the head | [7,8] | Constructed hidden vector |
+| $L$ | Hidden rows entering the head | 1 | This step's local shape |
+| $D$ | Values per teaching vector | 2 | Constructed teaching width |
+
+### The numbers on the stage
+
+| Codebook | Code + offset | Fused ID | Constructed vector |
+|---|---|---:|---|
+| cb0 | $1+0$ | 1 | [1,2] |
+| cb1 | $1024+1026$ | 2050 | [10,20] |
+| cb2 | $1024+2052$ | 3076 | [100,200] |
+
+The component sums are `1+10+100=111` and `2+20+200=222`. The backbone maps `[111,222]` to the constructed hidden vector `[7,8]`. The head consumes that hidden vector and returns `[1,3,1026]`, not three scalar scores.
+
+### Source background · not drawn
+
+`HiggsFusedMultiTextEmbedding` stores one `[N×V,D]` table, adds codebook offsets and sums the looked-up vectors. `HiggsFusedMultiTextHead` maps `[L,D]` to `[L,N,V]` through one linear layer. With `tie_modality`, `modality_head.weight` points to `multimodal_embedding.modality_embedding_0.weight`. This is the modality table, not a claim about the backbone's ordinary text embedding. On decode, the previous sampled row supplies the fused input instead of the ordinary text embedding.
+
+### Next
+
+The first delayed row now has one fused input `[111,222]`. The backbone produces the constructed hidden vector `[7,8]`, and the shared modality head uses it to score candidate codes.
+
+Sources: `sglang_omni/models/higgs_tts/modeling.py:15-55`; `sglang_omni/models/higgs_tts/model.py:123-147,306-376,520-538`; `sglang_omni/models/higgs_tts/utils.py:29-54`.

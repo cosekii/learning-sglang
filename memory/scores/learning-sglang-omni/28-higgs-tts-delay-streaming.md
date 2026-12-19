@@ -1,5 +1,19 @@
 # Omni Ch.28 · Higgs TTS: delay, restore and stream
 
+## 2026-12-19 Author review · Step 3 draft
+
+Scope: Step 3 and the Step 2→3 seam. The draft chapter title and prose cover delay and the shared code table only. The chapter remains `ready:false`.
+
+| Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Final-display holes | Date |
+|---|---|---:|---:|---:|---:|---|
+| 3 | Three codes pick three vectors that add into one model input; the backbone makes a hidden vector for the next-code head. | 12 | 24 | 0 | 0 | 2026-12-19 |
+
+- Independent reviewer verdict: **scoped GO**, all three steps at 12/12 readability and 24/24 original criteria, zero content holes. Earlier findings narrowed draft claims and added the backbone's producer between the sum and head.
+- Fused IDs `[1,2050,3076]` come from `[1,B,B]` plus `[0,1026,2052]`. Constructed vectors add to `[111,222]`; the backbone produces constructed hidden vector `[7,8]`; the tied modality head returns `[1,3,1026]`.
+- DOM audit `.bot/out/ch28-audit-s3/report.json`: 20 entries, direct and previous entries, early and final states, reduced motion, deep drawers, geometry and ARIA checks, `failures=[]`. The phone layout was compressed after the added producer exceeded the English 430 px vertical budget.
+- Gates: build 143 pages; English and Chinese mobile at 360/390/430 px; transcript twice at SHA-256 `6e6b99619ccaa64bc902f29fa933c456a00a56771a55c9e24c40a98540ea917a`, three steps and no flags; deep-check three steps; zh-check clear; Step 3 readability zero mechanical problems; `git diff --check` passes.
+- Screenshots are under `.bot/out/ch28-audit-s3/`. Neither this model nor the reviewer can read PNG input. A real child cold read, real model, vocoder, GPU, assistive-technology checks and full-site regression were not run.
+
 ## 2026-12-19 Author review · Step 2 draft
 
 Scope: Step 2 and the Step 1→2 seam. The chapter remains `ready:false`; later steps are not included in this commit.

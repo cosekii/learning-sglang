@@ -1,3 +1,21 @@
+## lane k1 · 2026-12-19 · Omni Ch.28 Step 3：共享码表、backbone 与 head
+
+- **起点与范围**：HEAD＝`c41453a629`，Step 2 已推，工作树干净。只新增 Step 3 及 Step 2→3 接缝；本稿标题和 prose 收窄为 delay 与共享码表，明确不展开 sampling、reverse-delay 和 streaming，后续步落地时再恢复。章保持 `ready:false`。
+- **舞台与来源**：第一行 `[1,B,B]=[1,1024,1024]` 加偏移 `[0,1026,2052]` 得到 ID `[1,2050,3076]`。构造向量 `[1,2]+[10,20]+[100,200]=[111,222]`，再经 backbone 得到构造 hidden `[7,8]`，共享 modality head 输出 `[1,3,1026]`。台上直接写 backbone=主模型、head=最后打分层、`D=2`、`L=1`，不把 modality 表误称普通文本 embedding。来源 `modeling.py:15-55`、`model.py:123-147,306-376,520-538`。
+- **独立 reviewer**：初审要求补 backbone 生产者、完整台上字段、自然中文和 draft scope；全部修复并压缩英文 430 px 新增卡导致的 controls 越界后，同一 reviewer 终审 **scoped GO：三步均 12/12、24/24、0 内容洞**。R1：「三个码选出三个向量，相加得到主模型输入；主模型产生 hidden，给下一码 head 使用。」
+- **定向审计**：`.bot/out/ch28-audit-s3/report.json` 为 **20 entries、`failures=[]`**，覆盖 direct／previous、英中桌面与三宽手机、早／终两态、reduced-motion、双语 deep、ARIA、几何和实际字号。hidden 从 `waiting` 变为 `7,8`，查表数 `0→3`。
+- **硬门**：build **143 页**；英中三宽 mobile 通过；transcript 连跑同 SHA-256 `6e6b99619ccaa64bc902f29fa933c456a00a56771a55c9e24c40a98540ea917a`、3 steps、0 flags；Step 3 readability 0；deep-check 3 steps；zh-check all clear；`git diff --check` 通过。临时 ready 已恢复 `ready:false`，transcript roster 已还原。
+- **边界与下一步**：截图 `.bot/out/ch28-audit-s3/s3-zh-390-direct-final.png`；当前模型和 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实模型／GPU／vocoder、辅助技术和全站回归未运行。下一提交接 Step 4 的采样与 EOC wind-down。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 3 | 三个码选出三个向量，相加得到主模型输入；主模型产生 hidden，给下一码 head 使用。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.28 Step 3，演清三个查表 ID、向量求和、backbone hidden 和共享 head。
+general reviewer 终审 scoped GO：三步均 12/12、24/24、0＋0 洞；build 143 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ch28-audit-s3/s3-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-19 · Omni Ch.28 Step 2：六帧错开成八行
 
 - **起点与范围**：HEAD＝`5dac79f44a`，Step 1 已推，工作树干净。只新增 Step 2 及 Step 1→2 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，本步是自包含草稿。
