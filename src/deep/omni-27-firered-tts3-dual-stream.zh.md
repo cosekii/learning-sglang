@@ -185,3 +185,50 @@ $$N_p=0.160\times24{,}000=3{,}840\ \mathrm{samples}$$
 第 5 步先让停止用的 patch 产出，再由下一次 patch feed 决定循环是否结束。
 
 来源：`sglang_omni/models/firered_tts3/modules.py:229-278`；`sglang_omni/models/firered_tts3/flow_batch.py:140-155`；`sglang_omni/models/firered_tts3/embeddings.py:220-269`；`sglang_omni/models/firered_tts3/request_builders.py:227-275`；`tests/unit_test/firered_tts3/test_request_builders.py:348-369`。
+
+## 第 5 步 · 下一次 patch feed 决定停止
+
+> **一句话：** 先保留停止 patch，下一次 patch feed 再检查分数和最小数量。
+
+### 图上是什么
+
+- **stop head** 给出可以结束循环的分数。**min_patches** 是允许停止前必须已有的 patch 数。本测试的 threshold 是 0.0、最小数量是 2；构造分数 0.0 用来写清第一个比较。
+- 日程保留第 2 步的七次 feed。decode 5 产生第二个 patch。decode 6 是下一次 patch feed：它在 patch 已存在后检查分数和数量。橙色先标停止 patch，再标停止判断；蓝色仍是文本 feed。
+- 两个检查是 `0.0 ≥ 0.0` 和 `2 ≥ 2`。都通过，所以 decode 6 以 `FINISH_MATCHED_TOKEN` 结束，保留两个 patch，不生成第三个。手机用两行保留同样的检查和完成数量。
+- 独立的默认值卡不是本测试配置。它给出 threshold 0.5 和至少六个 patch，所以 `6 × 160 = 960 ms`；Speaker 上限是 `600 × 160 ms = 96 s`。
+- 末尾在这次判断 feed 前暂停，问 re-prefill 怎样恢复而不重复停止 patch。
+
+### 公式
+
+$$\mathrm{stop}\iff s\ge\theta\ \land\ p\ge m$$
+
+$$0.0\ge0.0\ \land\ 2\ge2\implies\mathrm{stop}$$
+
+$$T_{\min}=6\times160=960\ \mathrm{ms}\qquad T_{\max}=600\times160\ \mathrm{ms}=96\ \mathrm{s}$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $s$ | stop head 分数 | 0.0 | 构造分数 |
+| $\theta$ | 本测试的 threshold | 0.0 | 公开停止顺序测试 |
+| $p$ | 已生成的 patch 数 | 2 | 测试中的 decode 5 |
+| $m$ | 本测试的最小 patch 数 | 2 | 公开停止顺序测试 |
+| $T_{\min},T_{\max}$ | 默认最短和 Speaker 最长媒体时长 | 960 ms、96 s | 公开默认值 |
+
+### 代入图上的数
+
+| 事件 | patch 数 | 停止状态 |
+|---|---:|---|
+| decode 1–4 | 0、1、1、1 | 未结束 |
+| decode 5 | 2 | 停止 patch 已存在，尚未结束 |
+| decode 6 | 2 | `0.0 ≥ 0.0` 且 `2 ≥ 2`，所以结束 |
+| 判断后新增 patch | 0 | 没有第三个 patch |
+
+### 源码背景 · 未画出
+
+stop head 使用 sigmoid 概率。threshold 为 0.0 时，公开测试的分数检查对任何有限概率都通过；舞台上的 0.0 只是一个具体代入。另一条同步、非 dual-stream 的优化可以在数量不足时跳过 stop head，但它不改变最小数量或 threshold，也不在本科 dual-stream 画面内。
+
+### 接下来
+
+第 6 步在这次 feed 附近 retract 请求，重放保留的输入，并检查恢复和 pending stop 都不会新增 patch。
+
+来源：`docs/cookbook/firered_tts3.md:214-223`；`sglang_omni/models/firered_tts3/model_runner.py:432-473,495-532`；`tests/unit_test/firered_tts3/test_text_ar_state_machine.py:245-289,383-400`。

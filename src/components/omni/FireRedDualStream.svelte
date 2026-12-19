@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { FR_SAMPLE_RATE, FR_LATENT_FRAMES_PER_SECOND, FR_LATENT_FRAME_MS, FR_PATCH_FRAMES, FR_PATCH_MS, FR_PATCH_SAMPLES, FR_EXAMPLE_PATCHES, FR_EXAMPLE_MS, FR_EXAMPLE_SAMPLES, FR_EULER_STEPS, FR_TEXT_STEPS, FR_PATCH_STEPS, FR_CONTROL_TOKEN, FR_TEXT_PAD_TOKEN, FR_MAX_PATCHES, FR_ENGINE_TOKEN_SLACK, FR_ENGINE_TOKEN_BUDGET, FR_FEED_TOKENS, FR_FEED_PATCH_COUNTS, FR_PATCH_VALUES, FR_CFG, FR_CFG_CONDITIONAL_WEIGHT, FR_EXAMPLE_CONDITIONAL_VELOCITY, FR_EXAMPLE_UNCONDITIONAL_VELOCITY, FR_EXAMPLE_BLENDED_VELOCITY, FR_PATCH_ENCODER_DEPTH, FR_BACKBONE_HIDDEN } from '../../omni/numbers';
+  import { FR_SAMPLE_RATE, FR_LATENT_FRAMES_PER_SECOND, FR_LATENT_FRAME_MS, FR_PATCH_FRAMES, FR_PATCH_MS, FR_PATCH_SAMPLES, FR_EXAMPLE_PATCHES, FR_EXAMPLE_MS, FR_EXAMPLE_SAMPLES, FR_EULER_STEPS, FR_TEXT_STEPS, FR_PATCH_STEPS, FR_CONTROL_TOKEN, FR_TEXT_PAD_TOKEN, FR_MAX_PATCHES, FR_ENGINE_TOKEN_SLACK, FR_ENGINE_TOKEN_BUDGET, FR_FEED_TOKENS, FR_FEED_PATCH_COUNTS, FR_PATCH_VALUES, FR_CFG, FR_CFG_CONDITIONAL_WEIGHT, FR_EXAMPLE_CONDITIONAL_VELOCITY, FR_EXAMPLE_UNCONDITIONAL_VELOCITY, FR_EXAMPLE_BLENDED_VELOCITY, FR_PATCH_ENCODER_DEPTH, FR_BACKBONE_HIDDEN, FR_DEFAULT_STOP_THRESHOLD, FR_DEFAULT_MIN_PATCHES, FR_DEFAULT_MIN_MS, FR_MAX_MS, FR_TEST_STOP_THRESHOLD, FR_TEST_MIN_PATCHES, FR_TEST_STOP_DECODE, FR_TEST_STOP_PATCHES, FR_TEST_STOP_NEW_PATCHES } from '../../omni/numbers';
 
-  type Scene = 'patch' | 'schedule' | 'flow' | 'feedback';
+  type Scene = 'patch' | 'schedule' | 'flow' | 'feedback' | 'stop';
   type Step = {
     scene: Scene;
     caption: string;
@@ -57,6 +57,15 @@
     phoneTitle: '1 PATCH · 2 CONSUMERS',
     phoneTitleZh: '1 个 patch · 2 个消费者',
     phases: ['patch', 'fork', 'vocoder', 'samples', 'encoder', 'queue', 'next', 'question'],
+  }, {
+    scene: 'stop',
+    caption: 'The stopping patch arrives before the next patch feed checks stop. This test finishes at decode 6 with two patches.',
+    captionZh: '先产出停止 patch，下一次 patch feed 才判停。本测试在 decode 6 判停，保留两个 patch。',
+    title: 'THE NEXT PATCH FEED OWNS STOP',
+    titleZh: '下一次 patch feed 决定停止',
+    phoneTitle: 'STOP AFTER THE PATCH',
+    phoneTitleZh: '先出 patch，再判停',
+    phases: ['schedule', 'patch1', 'patch2', 'score', 'minimum', 'finish', 'defaults', 'question'],
   }];
 
   let step = $state(0);
@@ -99,7 +108,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'schedule' || cur.scene === 'feedback' ? 390 : cur.scene === 'flow' ? 400 : 320) : 500);
+  const H = $derived(phone ? (cur.scene === 'schedule' || cur.scene === 'feedback' ? 390 : cur.scene === 'flow' || cur.scene === 'stop' ? 400 : 320) : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const updateCount = $derived(phase >= 12 ? FR_EULER_STEPS : Math.max(0, phase - 1));
   const activeUpdate = $derived(updateCount);
@@ -119,11 +128,13 @@
   const streamedPatchCount = $derived(cur.scene === 'feedback' && phase >= 2 ? 1 : 0);
   const feedbackQueueCount = $derived(cur.scene === 'feedback' && phase >= 5 ? 1 : 0);
   const nextPatchFeed = $derived(cur.scene === 'feedback' && phase >= 6 ? 'ready' : 'waiting');
+  const stopPatchCount = $derived(cur.scene === 'stop' ? (phase >= 2 ? FR_TEST_STOP_PATCHES : phase >= 1 ? 1 : 0) : 0);
+  const stopFinished = $derived(cur.scene === 'stop' && phase >= 5);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-update-count={updateCount} data-patch-count={patchCount} data-sample-count={sampleCount} data-feed-count={visibleFeedCount} data-schedule-patch-count={schedulePatchCount} data-current-feed-index={currentFeedIndex} data-engine-token-budget={cur.scene === 'schedule' && phase >= 7 ? FR_ENGINE_TOKEN_BUDGET : 0} data-flow-update-count={flowUpdateCount} data-blended-velocity={cur.scene === 'flow' && phase >= 2 ? FR_EXAMPLE_BLENDED_VELOCITY.toFixed(1) : 'waiting'} data-streamed-patch-count={streamedPatchCount} data-feedback-queue-count={feedbackQueueCount} data-next-patch-feed={nextPatchFeed}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-update-count={updateCount} data-patch-count={patchCount} data-sample-count={sampleCount} data-feed-count={visibleFeedCount} data-schedule-patch-count={schedulePatchCount} data-current-feed-index={currentFeedIndex} data-engine-token-budget={cur.scene === 'schedule' && phase >= 7 ? FR_ENGINE_TOKEN_BUDGET : 0} data-flow-update-count={flowUpdateCount} data-blended-velocity={cur.scene === 'flow' && phase >= 2 ? FR_EXAMPLE_BLENDED_VELOCITY.toFixed(1) : 'waiting'} data-streamed-patch-count={streamedPatchCount} data-feedback-queue-count={feedbackQueueCount} data-next-patch-feed={nextPatchFeed} data-stop-patch-count={stopPatchCount} data-stop-finished={stopFinished} data-stop-new-patches={stopFinished ? FR_TEST_STOP_NEW_PATCHES : 0}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'patch'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -327,6 +338,39 @@
       <text x={phone ? 171 : 348} y={phone ? 320 : 448} class="tag">{t(phone ? 'orange = outputs' : 'orange = consumer outputs', '橙 = 消费者输出')}</text>
       <text data-next-question="stop" x={W / 2} y={phone ? 354 : 468} text-anchor="middle" class="result" opacity={phase >= 7 ? 1 : 0}>{t('When should this loop stop?', '这个循环何时停止？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'one patch → sound + next input' : 'Dual stream emits one patch per message · no audio-token logits', phone ? '一个 patch → 声音 + 下次输入' : 'dual stream 每条消息一个 patch · 没有声音 token logits')}</text>
+      {:else if cur.scene === 'stop'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">stop head = {t('a score that can end the loop', '可以结束循环的分数')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">min_patches = {t(phone ? 'patches required to stop' : 'required patches before stop is allowed', '允许停止前必须已有的 patch 数')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">{t(`test · threshold=${FR_TEST_STOP_THRESHOLD.toFixed(1)} · min=${FR_TEST_MIN_PATCHES} · constructed score=0.0`, `测试 · threshold=${FR_TEST_STOP_THRESHOLD.toFixed(1)} · min=${FR_TEST_MIN_PATCHES} · 构造分数=0.0`)}</text>
+      {#each feedRows as row, i}
+        {@const x = (phone ? 18 + (i % 4) * 66 : 48 + i * 90)}
+        {@const y = (phone ? 100 + Math.floor(i / 4) * 60 : 128)}
+        <g data-stop-feed={i}>
+          <rect x={x} y={y} width={phone ? 60 : 82} height={phone ? 50 : 78} rx="7" fill={row.token === FR_CONTROL_TOKEN ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={(i === 5 && phase >= 2) || (i === 6 && stopFinished) ? 'var(--gen)' : 'var(--line)'} stroke-width={(i === 5 && phase >= 2) || (i === 6 && stopFinished) ? 3 : 1} />
+          <text x={x + (phone ? 30 : 41)} y={y - 8} text-anchor="middle" class="tag">{phone ? (i === 0 ? 'prefill' : `d${i}`) : row.event}</text>
+          <text x={x + (phone ? 30 : 41)} y={y + 20} text-anchor="middle" class="code strong">{row.token === FR_CONTROL_TOKEN ? 'C' : row.token === FR_TEXT_PAD_TOKEN ? 'P' : row.token}</text>
+          <text x={x + (phone ? 30 : 41)} y={y + (phone ? 40 : 54)} text-anchor="middle" class="code">p={row.patches}</text>
+        </g>
+      {/each}
+      <rect x={phone ? 18 : 30} y={phone ? 216 : 220} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 33 : 48} y={phone ? 224 : 230} class="tag">blue = text</text>
+      <rect x={phone ? 142 : 240} y={phone ? 216 : 220} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 157 : 258} y={phone ? 224 : 230} class="tag">orange = patch + stop</text>
+      <g data-stop-decision>
+        <rect x={phone ? 18 : 30} y={phone ? 232 : 250} width={phone ? 264 : 660} height={phone ? 70 : 128} rx="8" fill="var(--bg)" stroke={phase >= 3 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 3 ? 3 : 1} />
+        <text x={phone ? 28 : 48} y={phone ? 250 : 276} class="small strong">decode {FR_TEST_STOP_DECODE} · {t('NEXT PATCH FEED CHECKS STOP', '下一次 PATCH FEED 检查停止')}</text>
+        <text x={phone ? 28 : 48} y={phone ? 270 : 306} class="code" opacity={phase >= 3 ? 1 : 0.2}>0.0 ≥ threshold {FR_TEST_STOP_THRESHOLD.toFixed(1)} ✓</text>
+        <text x={phone ? 28 : 48} y={phone ? 288 : 332} class="code" opacity={phase >= 4 ? 1 : 0.2}>patches {FR_TEST_STOP_PATCHES} ≥ min {FR_TEST_MIN_PATCHES} ✓</text>
+        {#if !phone}<text x="48" y="360" class="code orange" opacity={stopFinished ? 1 : 0.2}>FINISH_MATCHED_TOKEN · patches={stopPatchCount} · no third patch</text>{/if}
+      </g>
+      {#if phone}<text x="150" y="312" text-anchor="middle" class="code orange" opacity={stopFinished ? 1 : 0.2}>FINISH · patches={stopPatchCount} · no third</text>{/if}
+      <g data-stop-defaults opacity={phase >= 6 ? 1 : 0.2}>
+        <rect x={phone ? 18 : 30} y={phone ? 322 : 394} width={phone ? 264 : 660} height={phone ? 30 : 44} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 28 : 48} y={phone ? 341 : 422} class="code">{t(phone ? `defaults · ${FR_DEFAULT_MIN_PATCHES} patches=${FR_DEFAULT_MIN_MS} ms · max=${FR_MAX_MS / 1000} s` : `defaults · score ≥ ${FR_DEFAULT_STOP_THRESHOLD} + patches ≥ ${FR_DEFAULT_MIN_PATCHES} → ${FR_DEFAULT_MIN_MS} ms · max ${FR_MAX_PATCHES} → ${FR_MAX_MS / 1000} s`, phone ? `默认 · ${FR_DEFAULT_MIN_PATCHES} 个=${FR_DEFAULT_MIN_MS} ms · 上限=${FR_MAX_MS / 1000} s` : `默认 · 分数 ≥ ${FR_DEFAULT_STOP_THRESHOLD} + patch ≥ ${FR_DEFAULT_MIN_PATCHES} → ${FR_DEFAULT_MIN_MS} ms · 上限 ${FR_MAX_PATCHES} → ${FR_MAX_MS / 1000} s`)}</text>
+      </g>
+      <text data-next-question="replay" x={W / 2} y={phone ? 374 : 466} text-anchor="middle" class="result" opacity={phase >= 7 ? 1 : 0}>{t(phone ? 'Paused here: replay without a duplicate?' : 'Paused before this feed: replay without a duplicate?', phone ? '在此暂停：重放会重复 patch 吗？' : '在这次 feed 前暂停：重放会重复 patch 吗？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'patch first · stop second' : 'Public stop order · stopping patch is emitted before the stop check', phone ? '先出 patch · 再判停' : '公开停止顺序 · 先产出停止 patch，再检查停止')}</text>
       {/if}
     </svg>
   </div>

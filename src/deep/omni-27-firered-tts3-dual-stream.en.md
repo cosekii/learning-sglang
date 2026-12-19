@@ -185,3 +185,50 @@ The public streaming test creates three patches and observes chunk sizes `[1,1,1
 Step 5 lets the stopping patch finish first, then uses the following patch feed to decide whether the loop ends.
 
 Sources: `sglang_omni/models/firered_tts3/modules.py:229-278`; `sglang_omni/models/firered_tts3/flow_batch.py:140-155`; `sglang_omni/models/firered_tts3/embeddings.py:220-269`; `sglang_omni/models/firered_tts3/request_builders.py:227-275`; `tests/unit_test/firered_tts3/test_request_builders.py:348-369`.
+
+## Step 5 · The next patch feed owns stop
+
+> **In one line:** The stopping patch is retained before the following patch feed evaluates the score and minimum count.
+
+### On the stage
+
+- The **stop head** produces a score that can end the loop. **min_patches** is the number of patches required before stopping is allowed. This test uses threshold 0.0 and minimum two; the score 0.0 is a constructed input that makes the first comparison explicit.
+- The schedule retains Step 2's seven feeds. Decode 5 produces the second patch. Decode 6 is the following patch feed: it evaluates the score and count after that patch exists. Orange highlights the stopping patch and then the stop decision; blue remains the text feeds.
+- The two checks are `0.0 ≥ 0.0` and `2 ≥ 2`. Both pass, so decode 6 finishes with `FINISH_MATCHED_TOKEN` and two patches. No third patch is generated. Phones keep the same checks and finish count in two lines.
+- The separate defaults card is not the test configuration. It shows threshold 0.5 and minimum six, so `6 × 160 = 960 ms`; the Speaker maximum is `600 × 160 ms = 96 s`.
+- The closing question pauses before this decision feed and asks how re-prefill can resume without duplicating the stopping patch.
+
+### Formula
+
+$$\mathrm{stop}\iff s\ge\theta\ \land\ p\ge m$$
+
+$$0.0\ge0.0\ \land\ 2\ge2\implies\mathrm{stop}$$
+
+$$T_{\min}=6\times160=960\ \mathrm{ms}\qquad T_{\max}=600\times160\ \mathrm{ms}=96\ \mathrm{s}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $s$ | Stop-head score | 0.0 | Constructed score |
+| $\theta$ | Threshold for this test | 0.0 | Public stop-order test |
+| $p$ | Patches already generated | 2 | Decode 5 in the test |
+| $m$ | Minimum patches for this test | 2 | Public stop-order test |
+| $T_{\min},T_{\max}$ | Default minimum and Speaker maximum media spans | 960 ms, 96 s | Public defaults |
+
+### The numbers on the stage
+
+| Event | Patch count | Stop state |
+|---|---:|---|
+| Decode 1–4 | 0, 1, 1, 1 | Not finished |
+| Decode 5 | 2 | Stopping patch exists; not finished yet |
+| Decode 6 | 2 | `0.0 ≥ 0.0` and `2 ≥ 2`, so finish |
+| Additional patch after the decision | 0 | No third patch |
+
+### Source background · not drawn
+
+The stop head uses a sigmoid probability. Threshold 0.0 makes the public test's score check pass for any finite probability; the stage's 0.0 is only a concrete substitution. A separate synchronous non-dual-stream optimization can skip the stop head below the minimum; it does not change the minimum or threshold and is outside this dual-stream slide.
+
+### Next
+
+Step 6 retracts the request around this feed, replays the retained inputs, and checks that resume and a pending stop generate no extra patch.
+
+Sources: `docs/cookbook/firered_tts3.md:214-223`; `sglang_omni/models/firered_tts3/model_runner.py:432-473,495-532`; `tests/unit_test/firered_tts3/test_text_ar_state_machine.py:245-289,383-400`.
