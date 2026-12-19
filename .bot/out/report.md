@@ -1,3 +1,28 @@
+## lane k1 · 2026-12-19 · Omni Ch.27：FireRedTTS3 dual-stream 全六步
+
+- **起点与单元**：HEAD＝`7b57044766` 已包含 Omni-198 的作者修复与 scoped GO，因此不重复返工。只读复核确认没有合格 P0／P1 或未覆盖 P2，Omni 规划在 Ch.26 结束；按 SOUL 续写新章，不改其他章、其他书或 `.bot/memory/`。类型为「新书」，未处理 P2。Ch.27 保持 `ready:false`。
+- **章节内容**：新增 FireRedTTS3 Speaker 构造请求（`dual_stream=true`、`stream=true`）。六步依次讲 160 ms patch 与十次变化、`(2,1)` feed 日程、两种变化量的混合、vocoder 与 PatchEncoder 两个消费者、两项停止检查、re-prefill 的两种停止配置。Case A 无停止预测恢复 P，Case B 停止预测返回 C，两个 patch 均不重复生成。
+- **逐步提交**：`c5a6bfff37` Step 1、`3776385b11` Step 2、`62fe4b8a36` Step 3（rebase 后）、`526c82f577` Step 4、`b43b18b1b0` Step 5；最后提交包含 Step 6、两轮 reviewer  finding 修复、评分卡和本报告。
+- **独立 reviewer**：两轮 NO-GO 后逐项修复 stop token、resume/stop 分支身份、`stream=true` 条件、源码行号、颜色含义和首现术语。终审 **scoped GO：六步均 12/12、24/24、0 内容洞、0 最终显示洞，must-fix 0**。真实儿童冷读未运行。
+- **硬门**：最终 build **142 页**；英中三宽 mobile 均 **no layout breaks**；transcript 连跑同 SHA-256 `098715495ad31f633df12c756cbe4a832e1011d4ad5a5fd39924e71df567e135`、6 steps、0 flags；deep-check **ok（6 steps）**；zh-check **all clear**；六步 readability 均 **0 mechanical problems**；`git diff --check` 通过。动画 census **M=6／S=0／F=0／X=0**，12 张 reduced-motion 桌面／手机终相的 counter 和 final phase 均正确。
+- **来源与边界**：代码出处固定 `sglang-omni origin/main@be1c84958d0435a590f742febc883c4c51fb2d3e`，未随复审期间移动的 origin/main 改事实。模型、vocoder、GPU、realtime session、辅助技术和全站回归未运行。当前模型和 reviewer 均不能读取 PNG，不声称视觉通过。代表图 `.bot/out/ch27-final/s6-phone.png`。
+- **环境**：使用本树 4332 dev server，轮末关闭。`node_modules` 原指向协调 checkout；只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元先重读 direction／review 和未审材料。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | 改十次把噪声变成一个 160 ms patch，两个共 320 ms。 | 12 | 24 | 0 | 0 |
+| 2 | 两次文本 feed 加一次 patch feed 重复，七次做出两个 patch。 | 12 | 24 | 0 | 0 |
+| 3 | 两种变化量混合十次，做出一个 patch。 | 12 | 24 | 0 | 0 |
+| 4 | 一个 patch 变成声音，也帮助做下一个 patch。 | 12 | 24 | 0 | 0 |
+| 5 | 第二个 patch 先出现，停止规则再检查分数和数量。 | 12 | 24 | 0 | 0 |
+| 6 | 重放旧 feed 恢复 P 或以 C 停止，不重复两个 patch。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.27 FireRedTTS3 dual-stream 全六步，讲清 patch 生成、两个消费者、停止和不重复重放。
+general reviewer 终审 scoped GO：六步均 12/12、24/24、0＋0 洞；章保持 `ready:false`。
+build 142 页，transcript 双跑同 SHA，英中 mobile、readability、deep-check、zh-check 全过。
+截图 `.bot/out/ch27-final/s6-phone.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4332/learning-sglang/omni/ch/27-firered-tts3-dual-stream/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-19 · Omni-198：Ch.26 生产版手机纵向预算
 
 - **起点与范围**：HEAD＝`74134cefb1`，工作树干净。按 direction 只修 Omni Ch.26 Steps 1–6 剩余的 18 条 direct reduced-entry 手机纵向预算失败，不改 Omni-199、其他章、其他书或 `.bot/memory/`。改动为一个 CSS selector、评分卡和本报告。类型为「修旧」，本轮 P2 计数 **1／2**，章保持 `ready:false`，协调 finding 保持开放，新增／关闭协调 finding **0／0**。最新回归只有 `(exit 127)`，没有可定位布局行。

@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { FR_SAMPLE_RATE, FR_LATENT_FRAMES_PER_SECOND, FR_LATENT_FRAME_MS, FR_PATCH_FRAMES, FR_PATCH_MS, FR_PATCH_SAMPLES, FR_EXAMPLE_PATCHES, FR_EXAMPLE_MS, FR_EXAMPLE_SAMPLES, FR_EULER_STEPS, FR_TEXT_STEPS, FR_PATCH_STEPS, FR_CONTROL_TOKEN, FR_TEXT_PAD_TOKEN, FR_MAX_PATCHES, FR_ENGINE_TOKEN_SLACK, FR_ENGINE_TOKEN_BUDGET, FR_FEED_TOKENS, FR_FEED_PATCH_COUNTS, FR_PATCH_VALUES, FR_CFG, FR_CFG_CONDITIONAL_WEIGHT, FR_EXAMPLE_CONDITIONAL_VELOCITY, FR_EXAMPLE_UNCONDITIONAL_VELOCITY, FR_EXAMPLE_BLENDED_VELOCITY, FR_PATCH_ENCODER_DEPTH, FR_BACKBONE_HIDDEN, FR_DEFAULT_STOP_THRESHOLD, FR_DEFAULT_MIN_PATCHES, FR_DEFAULT_MIN_MS, FR_MAX_MS, FR_TEST_STOP_THRESHOLD, FR_TEST_MIN_PATCHES, FR_TEST_STOP_DECODE, FR_TEST_STOP_PATCHES, FR_TEST_STOP_NEW_PATCHES } from '../../omni/numbers';
+  import { FR_SAMPLE_RATE, FR_LATENT_FRAMES_PER_SECOND, FR_LATENT_FRAME_MS, FR_PATCH_FRAMES, FR_PATCH_MS, FR_PATCH_SAMPLES, FR_EXAMPLE_PATCHES, FR_EXAMPLE_MS, FR_EXAMPLE_SAMPLES, FR_EULER_STEPS, FR_CONTROL_TOKEN, FR_TEXT_PAD_TOKEN, FR_MAX_PATCHES, FR_FEED_TOKENS, FR_FEED_PATCH_COUNTS, FR_PATCH_VALUES, FR_CFG, FR_CFG_CONDITIONAL_WEIGHT, FR_EXAMPLE_CONDITIONAL_VELOCITY, FR_EXAMPLE_UNCONDITIONAL_VELOCITY, FR_EXAMPLE_BLENDED_VELOCITY, FR_PATCH_ENCODER_DEPTH, FR_BACKBONE_HIDDEN, FR_DEFAULT_STOP_THRESHOLD, FR_DEFAULT_MIN_PATCHES, FR_DEFAULT_MIN_MS, FR_MAX_MS, FR_TEST_STOP_THRESHOLD, FR_TEST_MIN_PATCHES, FR_TEST_STOP_DECODE, FR_TEST_STOP_PATCHES, FR_TEST_STOP_NEW_PATCHES, FR_REPLAY_NEW_PATCHES } from '../../omni/numbers';
 
-  type Scene = 'patch' | 'schedule' | 'flow' | 'feedback' | 'stop';
+  type Scene = 'patch' | 'schedule' | 'flow' | 'feedback' | 'stop' | 'replay';
   type Step = {
     scene: Scene;
     caption: string;
@@ -23,8 +23,8 @@
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps: Step[] = [{
     scene: 'patch',
-    caption: 'One patch holds 160 ms and needs ten Euler updates. Replaying it repeats that work and duplicates its audio.',
-    captionZh: '一个 patch 有 160 ms，要做 10 次 Euler 更新。重放会重复计算，还会多发声音。',
+    caption: 'One patch holds 160 ms and needs ten changes. Two patches make 320 ms or 7,680 samples.',
+    captionZh: '一个 patch 有 160 ms，要改 10 次。两个 patch 共 320 ms、7,680 个采样。',
     title: 'ONE PATCH · 160 ms · 10 UPDATES',
     titleZh: '一个 patch · 160 ms · 10 次更新',
     phoneTitle: '160 ms · 10 UPDATES',
@@ -38,20 +38,20 @@
     titleZh: '两次文本 feed，再一次 patch feed',
     phoneTitle: '2 TEXT + 1 PATCH',
     phoneTitleZh: '2 次文本 + 1 次 patch',
-    phases: ['prefill', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'budget', 'question'],
+    phases: ['prefill', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'question'],
   }, {
     scene: 'flow',
     caption: 'One C feed runs ten Euler updates. Each blends two velocities, then changes only the last four frames.',
     captionZh: '一次 C feed 做 10 次 Euler 更新。每次混合两种变化量，只改最后四帧。',
-    title: 'TEN GUIDED UPDATES MAKE ONE PATCH',
-    titleZh: '十次引导更新做出一个 patch',
+    title: 'TEN CHANGES MAKE ONE PATCH',
+    titleZh: '十次改动做出一个 patch',
     phoneTitle: '10 UPDATES · 1 PATCH',
     phoneTitleZh: '10 次更新 · 1 个 patch',
     phases: ['inputs', 'rows', 'blend', 'u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9', 'u10', 'result', 'question'],
   }, {
     scene: 'feedback',
-    caption: 'Each patch goes to the vocoder now and back into the backbone. The next patch feed uses that folded embedding.',
-    captionZh: '每个 patch 立即交给 vocoder，也折回 backbone。下一次 patch feed 使用折叠后的 embedding。',
+    caption: 'Each patch goes to the vocoder now and back into the text model. The next patch feed uses that folded input vector.',
+    captionZh: '每个 patch 立即交给 vocoder，也折回文本模型。下一次 patch feed 使用折叠后的输入向量。',
     title: 'ONE PATCH, TWO CONSUMERS',
     titleZh: '一个 patch，两个消费者',
     phoneTitle: '1 PATCH · 2 CONSUMERS',
@@ -66,6 +66,15 @@
     phoneTitle: 'STOP AFTER THE PATCH',
     phoneTitleZh: '先出 patch，再判停',
     phases: ['schedule', 'patch1', 'patch2', 'score', 'minimum', 'finish', 'defaults', 'question'],
+  }, {
+    scene: 'replay',
+    caption: 'Re-prefill replays retained feeds and resumes the next feed once. A pending stop generates no new patch.',
+    captionZh: 're-prefill 重放保留 feed，只恢复一次下一 feed。pending stop 不生成新 patch。',
+    title: 'REPLAY THE FEEDS, NOT THE PATCHES',
+    titleZh: '重放 feed，不重复 patch',
+    phoneTitle: 'REPLAY · NO DUPLICATE',
+    phoneTitleZh: '重放 · 不重复',
+    phases: ['normal', 'retract', 'text', 'patch', 'restore', 'resume', 'stop', 'recap'],
   }];
 
   let step = $state(0);
@@ -108,7 +117,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'schedule' || cur.scene === 'feedback' ? 390 : cur.scene === 'flow' || cur.scene === 'stop' ? 400 : 320) : 500);
+  const H = $derived(phone ? (cur.scene === 'schedule' || cur.scene === 'feedback' ? 390 : cur.scene === 'flow' || cur.scene === 'stop' || cur.scene === 'replay' ? 400 : 320) : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const updateCount = $derived(phase >= 12 ? FR_EULER_STEPS : Math.max(0, phase - 1));
   const activeUpdate = $derived(updateCount);
@@ -117,8 +126,8 @@
   const updates = Array.from({ length: FR_EULER_STEPS }, (_, i) => i + 1);
   const feedRows = FR_FEED_TOKENS.map((token, index) => ({
     token,
-    event: index === 0 ? 'post_prefill' : `decode ${index}`,
-    phoneEvent: index === 0 ? 'prefill' : `decode ${index}`,
+    event: index === 0 ? 'first feed' : `decode ${index}`,
+    phoneEvent: index === 0 ? 'first' : `decode ${index}`,
     patches: FR_FEED_PATCH_COUNTS[index],
   }));
   const visibleFeedCount = $derived(cur.scene === 'schedule' ? Math.min(phase + 1, feedRows.length) : 0);
@@ -130,17 +139,48 @@
   const nextPatchFeed = $derived(cur.scene === 'feedback' && phase >= 6 ? 'ready' : 'waiting');
   const stopPatchCount = $derived(cur.scene === 'stop' ? (phase >= 2 ? FR_TEST_STOP_PATCHES : phase >= 1 ? 1 : 0) : 0);
   const stopFinished = $derived(cur.scene === 'stop' && phase >= 5);
+  const stopPatches = (index: number) => {
+    if (index < 2) return 0;
+    if (index === 2) return phase >= 1 ? 1 : '…';
+    if (index < 5) return phase >= 1 ? 1 : '…';
+    if (index === 5) return phase >= 2 ? 2 : '…';
+    return stopFinished ? FR_TEST_STOP_PATCHES : '…';
+  };
+  const resumedFeed = $derived(cur.scene === 'replay' ? (phase >= 6 ? 'C' : phase >= 5 ? 'P' : 'waiting') : 'waiting');
+  const stopPending = $derived(cur.scene === 'replay' && phase >= 6);
+  const replayNow = $derived([
+    'ordinary decode · next feed P',
+    'pause · keep 2 patches + noise position; clear temporary workspace',
+    'replay text 101, 102, 103, P in retained order',
+    'replay two C feeds with retained patch embeddings · generate 0 patches',
+    'restore saved hints + noise position · no interrupted feedback to requeue',
+    'CASE A · no stop predicted · resume next feed P',
+    'CASE B · stop predicted · return C · run 0 patch updates',
+    'recap · case A resumes P; case B stops on C · patches 2 → 2',
+  ][phase]);
+  const replayNowPhone = $derived(['next feed P', 'keep 2 patches + noise position', 'replay text 101,102,103,P', 'replay 2 C · +0 patch', 'restore hints · no requeue', 'CASE A · no stop · P', 'CASE B · stop · C · updates 0', 'A: P · B: C · patches 2'][phase]);
+  const replayNowPhoneZh = $derived(['下一 feed P', '保留 2 个 patch 和噪声位置', '重放 101、102、103、P', '重放两个 C · 新增 0', '恢复提示 · 无需重排队', '情况 A · 无停止 · P', '情况 B · 停止 · C · 更新 0 次', 'A：P · B：C · 两个 patch'][phase]);
+  const replayNowZh = $derived([
+    '普通 decode · 下一 feed P',
+    '暂停 · 保留 2 个 patch 和噪声位置，清理临时工作区',
+    '按保留顺序重放文本 101、102、103、P',
+    '用保留 patch 的 embedding 重放两个 C · 生成 0 个 patch',
+    '恢复保存的提示和噪声位置 · 没有中断反馈要重新排队',
+    '情况 A · 没有停止预测 · 恢复下一 feed P',
+    '情况 B · 预测停止 · 返回 C · patch 更新 0 次',
+    '回顾 · 情况 A 恢复 P，情况 B 以 C 停止 · patch 2 → 2',
+  ][phase]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-update-count={updateCount} data-patch-count={patchCount} data-sample-count={sampleCount} data-feed-count={visibleFeedCount} data-schedule-patch-count={schedulePatchCount} data-current-feed-index={currentFeedIndex} data-engine-token-budget={cur.scene === 'schedule' && phase >= 7 ? FR_ENGINE_TOKEN_BUDGET : 0} data-flow-update-count={flowUpdateCount} data-blended-velocity={cur.scene === 'flow' && phase >= 2 ? FR_EXAMPLE_BLENDED_VELOCITY.toFixed(1) : 'waiting'} data-streamed-patch-count={streamedPatchCount} data-feedback-queue-count={feedbackQueueCount} data-next-patch-feed={nextPatchFeed} data-stop-patch-count={stopPatchCount} data-stop-finished={stopFinished} data-stop-new-patches={stopFinished ? FR_TEST_STOP_NEW_PATCHES : 0}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-update-count={updateCount} data-patch-count={patchCount} data-sample-count={sampleCount} data-feed-count={visibleFeedCount} data-schedule-patch-count={schedulePatchCount} data-current-feed-index={currentFeedIndex} data-flow-update-count={flowUpdateCount} data-blended-velocity={cur.scene === 'flow' && phase >= 2 ? FR_EXAMPLE_BLENDED_VELOCITY.toFixed(1) : 'waiting'} data-streamed-patch-count={streamedPatchCount} data-feedback-queue-count={feedbackQueueCount} data-next-patch-feed={nextPatchFeed} data-stop-patch-count={stopPatchCount} data-stop-finished={stopFinished} data-stop-new-patches={stopFinished ? FR_TEST_STOP_NEW_PATCHES : 0} data-resumed-feed={resumedFeed} data-stop-pending={stopPending} data-replay-new-patches={cur.scene === 'replay' && phase >= 3 ? FR_REPLAY_NEW_PATCHES : 0} data-replay-now={cur.scene === 'replay' ? replayNow : ''}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'patch'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">{t(phone ? 'NEW · text → Speaker → patches → sound' : 'NEW CONSTRUCTED · text → Speaker → patches → sound', '新构造例 · 文本 → Speaker → patch → 声音')}</text>
-      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">{t(phone ? 'latent frame = 40 ms of sound features' : 'latent frame = 40 ms of sound features · 4 frames = 1 patch', phone ? 'latent 帧 = 40 ms 声音特征' : 'latent 帧 = 40 ms 声音特征 · 4 帧 = 1 个 patch')}</text>
-      <text x={phone ? 18 : 30} y={phone ? 72 : 97} class="small">{t(phone ? 'Euler update = one small change' : 'Euler update = one small change from noise toward a patch', phone ? 'Euler 更新 = 向 patch 改一小步' : 'Euler 更新 = 从噪声向 patch 改一小步')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">{t(phone ? 'sound-feature frame = 40 ms' : 'sound-feature frame = 40 ms · 4 frames = 1 patch', phone ? '声音特征帧 = 40 ms' : '声音特征帧 = 40 ms · 4 帧 = 1 个 patch')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 97} class="small">{t(phone ? 'each box = one change toward the patch' : 'each box = one change from noise toward the patch', phone ? '每格 = 向 patch 改一次' : '每格 = 从噪声向 patch 改一次')}</text>
 
       <rect x={phone ? 18 : 30} y={phone ? 80 : 116} width={phone ? 264 : 660} height={phone ? 46 : 72} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 28 : 48} y={phone ? 98 : 142} class="code">1 ÷ {FR_LATENT_FRAMES_PER_SECOND} s = {FR_LATENT_FRAME_MS} ms · {FR_PATCH_FRAMES} × {FR_LATENT_FRAME_MS} = {FR_PATCH_MS} ms</text>
@@ -148,7 +188,7 @@
 
       <g data-noise-patch>
         <rect x={phone ? 18 : 30} y={phone ? 136 : 210} width={phone ? 80 : 180} height={phone ? 66 : 94} rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 3 : 1} />
-        <text x={phone ? 58 : 120} y={phone ? 152 : 232} text-anchor="middle" class="small strong">{t(phone ? 'NOISE' : 'NOISE + HISTORY', phone ? '噪声' : '噪声 + 历史')}</text>
+        <text x={phone ? 58 : 120} y={phone ? 152 : 232} text-anchor="middle" class="small strong">{t(phone ? 'NOISE' : 'NOISE + OLD PATCHES', phone ? '噪声' : '噪声 + 早期 patch')}</text>
         {#each Array(FR_PATCH_FRAMES) as _, i}
           <rect x={phone ? 25 + i * 17 : 48 + i * 38} y={phone ? 160 : 246} width={phone ? 13 : 30} height={phone ? 22 : 34} rx="3" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 1 ? 1 : 0.45} />
         {/each}
@@ -178,7 +218,7 @@
       <g data-example-total opacity={phase >= 12 ? 1 : 0.2}>
         <rect x={phone ? 18 : 30} y={phone ? 212 : 330} width={phone ? 264 : 660} height={phone ? 46 : 68} rx="8" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 28 : 48} y={phone ? 230 : 356} class="code">{t('chapter example', '本章算例')} · {FR_EXAMPLE_PATCHES} × {FR_PATCH_MS} ms = {FR_EXAMPLE_MS} ms</text>
-        <text x={phone ? 28 : 48} y={phone ? 248 : 382} class="code">{FR_EXAMPLE_PATCHES} × {fmt(FR_PATCH_SAMPLES)} = {fmt(FR_EXAMPLE_SAMPLES)} samples · {t('no duplicate', '不重复')}</text>
+        <text x={phone ? 28 : 48} y={phone ? 248 : 382} class="code">{FR_EXAMPLE_PATCHES} × {fmt(FR_PATCH_SAMPLES)} = {fmt(FR_EXAMPLE_SAMPLES)} samples</text>
       </g>
       <rect x={phone ? 18 : 30} y={phone ? 264 : 416} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 33 : 48} y={phone ? 272 : 426} class="tag">{t('blue = sound features and patches', '蓝 = 声音特征和 patch')}</text>
@@ -188,9 +228,9 @@
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">(2,1) = {t('2 text feeds + 1 patch feed per group', '每组 2 次文本 feed + 1 次 patch feed')}</text>
       <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">C = control token {FR_CONTROL_TOKEN} · P = {t('text padding', '文本 padding')} {FR_TEXT_PAD_TOKEN}</text>
-      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">{t('C keeps the engine rail; it is not an audio token', 'C 只保持引擎轨道，不是声音 token')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">{t('C marks patch work; P fills unused text slots', 'C 标记 patch 工作；P 填满空文本位')}</text>
       <rect x={phone ? 18 : 30} y={phone ? 80 : 112} width={phone ? 264 : 660} height={phone ? 36 : 34} rx="7" fill="var(--bg)" stroke="var(--line)" />
-      <text x={phone ? 28 : 48} y={phone ? 103 : 135} class="code">{t(phone ? 'public test · 7 feeds · same request' : 'public test · post_prefill + decode 1–6 · same request', phone ? '公开测试 · 7 次 feed · 同一请求' : '公开测试 · post_prefill + decode 1–6 · 同一请求')}</text>
+      <text x={phone ? 28 : 48} y={phone ? 103 : 135} class="code">{t(phone ? 'public test · 7 feeds · same request' : 'public test · first feed + decode 1–6 · same request', phone ? '公开测试 · 7 次 feed · 同一请求' : '公开测试 · 首次 feed + decode 1–6 · 同一请求')}</text>
 
       {#each feedRows as row, i}
         {@const desktopX = 48 + i * 90}
@@ -203,7 +243,7 @@
           <text x={phone ? phoneX + 30 : desktopX + 41} y={phone ? phoneY - 10 : desktopY - 10} text-anchor="middle" class="tag">{t(phone ? row.phoneEvent : row.event, phone ? row.phoneEvent : row.event)}</text>
           <text x={phone ? phoneX + 30 : desktopX + 41} y={phone ? phoneY + 20 : desktopY + 27} text-anchor="middle" class="code strong">{row.token === FR_CONTROL_TOKEN ? 'C' : row.token === FR_TEXT_PAD_TOKEN ? 'P' : row.token}</text>
           <text x={phone ? phoneX + 30 : desktopX + 41} y={phone ? phoneY + 35 : desktopY + 48} text-anchor="middle" class="tag">{row.token === FR_CONTROL_TOKEN ? `id=${FR_CONTROL_TOKEN}` : row.token === FR_TEXT_PAD_TOKEN ? FR_TEXT_PAD_TOKEN : t('text', '文本')}</text>
-          <text x={phone ? phoneX + 30 : desktopX + 41} y={phone ? phoneY + 50 : desktopY + 73} text-anchor="middle" class="code">p={row.patches}</text>
+          <text x={phone ? phoneX + 30 : desktopX + 41} y={phone ? phoneY + 50 : desktopY + 73} text-anchor="middle" class="code">total {row.patches}</text>
         </g>
       {/each}
 
@@ -218,71 +258,66 @@
         <text x={phone ? 28 : 48} y={phone ? 318 : 344} class="code" opacity={phase >= 5 ? 1 : 0.2}>G2 · [103, P, C] → patch 2 · P {t('starts G3', '开启 G3')}</text>
         {#if !phone}<text x="48" y="362" class="tag">7 feeds · 2 patches · {t('the last P belongs to the next group', '最后的 P 属于下一组')}</text>{/if}
       </g>
-      <g data-engine-budget opacity={phase >= 7 ? 1 : 0.15}>
-        <rect x={phone ? 18 : 30} y={phone ? 334 : 386} width={phone ? 264 : 660} height={phone ? 30 : 56} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x={phone ? 28 : 48} y={phone ? 353 : 410} class="code">({FR_TEXT_STEPS} + {FR_PATCH_STEPS}) ÷ {FR_PATCH_STEPS} × {FR_MAX_PATCHES} + {FR_ENGINE_TOKEN_SLACK} = {fmt(FR_ENGINE_TOKEN_BUDGET)}</text>
-        {#if !phone}<text x="48" y="430" class="tag">feeds per patch × maximum patches + engine slack</text>{/if}
-      </g>
-      <text data-next-question="flow" x={W / 2} y={phone ? 374 : 464} text-anchor="middle" class="result" opacity={phase >= 8 ? 1 : 0}>{t(phone ? 'Inside C: what makes the patch?' : 'Inside C: what makes the patch?', phone ? 'C 里面怎样做出 patch？' : 'C 里面怎样做出 patch？')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'public schedule · C is not sound' : 'Exact public schedule · C is a rail token, not sampled audio', phone ? '公开日程 · C 不是声音 token' : '公开测试日程 · C 不是采样声音 token')}</text>
+      <text data-next-question="flow" x={W / 2} y={phone ? 374 : 464} text-anchor="middle" class="result" opacity={phase >= 7 ? 1 : 0}>{t(phone ? 'Inside C: what makes the patch?' : 'Inside C: what makes the patch?', phone ? 'C 里面怎样做出 patch？' : 'C 里面怎样做出 patch？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'public schedule · C is not sound' : 'Exact public schedule · C marks patch work, not sampled audio', phone ? '公开日程 · C 不是声音 token' : '公开测试日程 · C 标记 patch 工作，不是声音 token')}</text>
       {:else if cur.scene === 'flow'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-      <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">DiT = {t('the patch calculator', 'patch 计算器')}</text>
-      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">velocity = {t('how much an update moves the values', '一次更新让数值改变多少')}</text>
-      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">guidance = {t(phone ? 'blend two velocities' : 'blend conditioned and zero-conditioned velocities', '混合有条件与零条件的变化量')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">patch calculator = {t('the model part that changes noise', '把噪声改成 patch 的模型部分')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">change amount = {t(phone ? 'update distance' : 'how far one update moves the values', '一次更新让数值改变多少')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">blend = {t(phone ? 'mix two change amounts' : 'mix conditioned and zero-conditioned change amounts', '混合有条件与零条件的变化量')}</text>
       {#if !phone}
         <g data-flow-inputs>
           <rect x="30" y="116" width="200" height="126" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="48" y="140" class="small strong">INPUTS · C FEED</text>
-          <text x="48" y="168" class="code">noise = 4 × 64 = {FR_PATCH_VALUES}</text>
-          <text x="48" y="194" class="code">history = unchanged</text>
-          <text x="48" y="220" class="code">conditioning = text hints</text>
+          <text x="48" y="140" class="small strong">{t('INPUTS · C FEED', '输入 · C FEED')}</text>
+          <text x="48" y="168" class="code">{t(`noise = 4 × 64 = ${FR_PATCH_VALUES}`, `噪声 = 4 × 64 = ${FR_PATCH_VALUES}`)}</text>
+          <text x="48" y="194" class="code">{t('history = old patches', '历史 = 早期 patch')}</text>
+          <text x="48" y="220" class="code">{t('conditioning = text hints', '条件 = 文本提示')}</text>
         </g>
         <g data-guidance-rows opacity={phase >= 1 ? 1 : 0.2}>
           <rect x="260" y="116" width="200" height="126" rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
-          <text x="278" y="140" class="small strong">TWO DIT ROWS</text>
-          <text x="278" y="170" class="code">1 · with conditioning</text>
-          <text x="278" y="202" class="code">2 · conditioning × 0</text>
-          <text x="278" y="226" class="tag">same noise + history</text>
+          <text x="278" y="140" class="small strong">{t('TWO CALCULATOR ROWS', '两行计算')}</text>
+          <text x="278" y="170" class="code">{t('1 · with conditioning', '1 · 有条件')}</text>
+          <text x="278" y="202" class="code">{t('2 · conditioning × 0', '2 · 条件 × 0')}</text>
+          <text x="278" y="226" class="tag">{t('same noise + history', '同样的噪声和历史')}</text>
         </g>
         <g data-guidance-blend opacity={phase >= 2 ? 1 : 0.2}>
           <rect x="490" y="116" width="200" height="126" rx="8" fill="var(--gen-soft)" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
-          <text x="508" y="140" class="small strong">BLEND · cfg={FR_CFG}</text>
+          <text x="508" y="140" class="small strong">{t('BLEND', '混合')} · cfg={FR_CFG}</text>
           <text x="508" y="168" class="code">v = {FR_CFG_CONDITIONAL_WEIGHT.toFixed(1)}vᶜ − {FR_CFG.toFixed(1)}vᵘ</text>
-          <text x="508" y="196" class="code">constructed: vᶜ=3, vᵘ=1</text>
+          <text x="508" y="196" class="code">{t('constructed: vᶜ=3, vᵘ=1', '构造：vᶜ=3、vᵘ=1')}</text>
           <text x="508" y="224" class="code orange">v = 2.2×3 − 1.2×1 = {FR_EXAMPLE_BLENDED_VELOCITY.toFixed(1)}</text>
         </g>
         <g data-flow-update-track>
           <rect x="30" y="268" width="660" height="82" rx="8" fill="var(--bg)" stroke={phase >= 3 && phase <= 12 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 3 && phase <= 12 ? 3 : 1} />
-          <text x="48" y="292" class="small strong">{flowUpdateCount} / {FR_EULER_STEPS} EULER UPDATES · {t('only the last 4 frames change', '只改最后 4 帧')}</text>
+          <text x="48" y="292" class="small strong">{flowUpdateCount} / {FR_EULER_STEPS} {t('EULER UPDATES', '次 EULER 更新')} · {t('only the last 4 frames change', '只改最后 4 帧')}</text>
           {#each updates as update}
             <rect data-flow-update={update} x={48 + (update - 1) * 62} y="308" width="48" height="24" rx="4" fill={update <= flowUpdateCount ? 'var(--gen-soft)' : 'var(--bg)'} stroke={update === flowUpdateCount ? 'var(--gen)' : 'var(--line)'} stroke-width={update === flowUpdateCount ? 2 : 1} />
             <text x={72 + (update - 1) * 62} y="325" text-anchor="middle" class="code">{update}</text>
           {/each}
         </g>
-        <text x="360" y="374" text-anchor="middle" class="code" opacity={phase >= 13 ? 1 : 0.2}>noise + history + conditioning → 10 updates → NEW PATCH · 4 × 64</text>
+        <text x="360" y="374" text-anchor="middle" class="code" opacity={phase >= 13 ? 1 : 0.2}>{t('noise + history + conditioning → 10 updates → NEW PATCH · 4 × 64', '噪声 + 历史 + 条件 → 10 次更新 → 新 PATCH · 4 × 64')}</text>
         <rect x="30" y="390" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="48" y="400" class="tag">blue = conditioned inputs</text>
+        <text x="48" y="400" class="tag">{t('blue = conditioned inputs', '蓝 = 有条件输入')}</text>
         <rect x="330" y="390" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x="348" y="400" class="tag">orange = blended update + new patch</text>
-        <text data-next-question="feedback" x="360" y="448" text-anchor="middle" class="result" opacity={phase >= 14 ? 1 : 0}>Patch made: who uses it next?</text>
+        <text x="348" y="400" class="tag">{t('orange = blended update + new patch', '橙 = 混合更新和新 patch')}</text>
+        <text data-next-question="feedback" x="360" y="448" text-anchor="middle" class="result" opacity={phase >= 14 ? 1 : 0}>{t('Patch made: who uses it next?', 'patch 完成：谁接着用它？')}</text>
       {:else}
         <g data-flow-inputs>
           <rect x="18" y="82" width="264" height="40" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="28" y="98" class="code">C input · noise 4×64={FR_PATCH_VALUES} · history kept</text>
+          <text x="28" y="98" class="code">{t(`C input · noise 4×64=${FR_PATCH_VALUES} · history kept`, `C 输入 · 噪声 4×64=${FR_PATCH_VALUES} · 保留历史`)}</text>
           <text x="28" y="115" class="tag">text-model hints · {t('same request', '同一请求')}</text>
         </g>
         <g data-guidance-rows opacity={phase >= 1 ? 1 : 0.2}>
           <rect x="18" y="130" width="126" height="52" rx="7" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="28" y="150" class="code">row 1 · conditioned</text>
-          <text x="28" y="171" class="tag">noise + history + cond.</text>
+          <text x="28" y="150" class="code">{t('row 1 · conditioned', '第 1 行 · 有条件')}</text>
+          <text x="28" y="171" class="tag">{t('noise + history + cond.', '噪声 + 历史 + 条件')}</text>
           <rect x="156" y="130" width="126" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" />
-          <text x="166" y="150" class="code">row 2 · cond. × 0</text>
-          <text x="166" y="171" class="tag">same noise + history</text>
+          <text x="166" y="150" class="code">{t('row 2 · cond. × 0', '第 2 行 · 条件 × 0')}</text>
+          <text x="166" y="171" class="tag">{t('same noise + history', '同样的噪声和历史')}</text>
         </g>
         <g data-guidance-blend opacity={phase >= 2 ? 1 : 0.2}>
           <rect x="18" y="190" width="264" height="46" rx="7" fill="var(--gen-soft)" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} />
-          <text x="28" y="207" class="code">v = 2.2vᶜ − 1.2vᵘ · constructed 3, 1</text>
+          <text x="28" y="207" class="code">v = 2.2vᶜ − 1.2vᵘ · {t('constructed 3, 1', '构造 3、1')}</text>
           <text x="28" y="226" class="code orange">v = 2.2×3 − 1.2×1 = {FR_EXAMPLE_BLENDED_VELOCITY.toFixed(1)}</text>
         </g>
         <g data-flow-update-track>
@@ -293,19 +328,19 @@
             <text x={49 + ((update - 1) % 5) * 50} y={281 + Math.floor((update - 1) / 5) * 19} text-anchor="middle" class="tick">{update}</text>
           {/each}
         </g>
-        <text x="150" y="332" text-anchor="middle" class="code orange" opacity={phase >= 13 ? 1 : 0.2}>10 updates → NEW PATCH · 4×64</text>
+        <text x="150" y="332" text-anchor="middle" class="code orange" opacity={phase >= 13 ? 1 : 0.2}>{t('10 updates → NEW PATCH · 4×64', '10 次更新 → 新 PATCH · 4×64')}</text>
         <rect x="18" y="344" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="33" y="352" class="tag">blue = inputs</text>
+        <text x="33" y="352" class="tag">{t('blue = inputs', '蓝 = 输入')}</text>
         <rect x="142" y="344" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x="157" y="352" class="tag">orange = update</text>
-        <text data-next-question="feedback" x="150" y="376" text-anchor="middle" class="result" opacity={phase >= 14 ? 1 : 0}>Patch made: who uses it?</text>
+        <text x="157" y="352" class="tag">{t('orange = update', '橙 = 更新')}</text>
+        <text data-next-question="feedback" x="150" y="376" text-anchor="middle" class="result" opacity={phase >= 14 ? 1 : 0}>{t('Patch made: who uses it?', 'patch 完成：谁用它？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed blend · no model run' : 'Constructed velocity example · ten source updates · no model run', phone ? '构造变化量 · 未运行模型' : '构造变化量算例 · 源码十次更新 · 未运行模型')}</text>
       {:else if cur.scene === 'feedback'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">vocoder = {t('turns latent patches into sound', '把 latent patch 变成声音')}</text>
-      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">PatchEncoder = {t(phone ? 'folds one patch into one input' : 'folds one patch into one backbone input', '把一个 patch 折成一份 backbone 输入')}</text>
-      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">backbone = {t('the text model giving hints', '给出提示的文本模型')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">PatchEncoder = {t('folds one patch into one input vector', '把一个 patch 折成一条输入向量')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">stream=true · {t('one patch → sound + one input vector', '一个 patch → 声音 + 一条输入向量')}</text>
       <g data-feedback-patch>
         <rect x={phone ? 90 : 280} y={phone ? 82 : 110} width={phone ? 120 : 160} height={phone ? 42 : 70} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x={phone ? 150 : 360} y={phone ? 100 : 138} text-anchor="middle" class="small strong">NEW PATCH · 4 × 64</text>
@@ -324,13 +359,13 @@
       <g data-patch-encoder opacity={phase >= 4 ? 1 : 0.2}>
         <rect x={phone ? 156 : 440} y={phone ? 138 : 250} width={phone ? 126 : 250} height={phone ? 108 : 120} rx="8" fill="var(--bg)" stroke={phase >= 4 && phase <= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 && phase <= 5 ? 3 : 1} />
         <text x={phone ? 166 : 458} y={phone ? 158 : 276} class="small strong">2 · PATCHENCODER</text>
-        <text x={phone ? 166 : 458} y={phone ? 184 : 308} class="code">{FR_PATCH_ENCODER_DEPTH} layers · 4×64={FR_PATCH_VALUES}</text>
+        <text x={phone ? 166 : 458} y={phone ? 184 : 308} class="code">{FR_PATCH_ENCODER_DEPTH} {t('layers', '层')} · 4×64={FR_PATCH_VALUES}</text>
         <text x={phone ? 166 : 458} y={phone ? 207 : 338} class="code orange">→ 1 × {fmt(FR_BACKBONE_HIDDEN)}</text>
-        <text x={phone ? 166 : 458} y={phone ? 229 : 360} class="code">feedback queue = {feedbackQueueCount}</text>
+        <text x={phone ? 166 : 458} y={phone ? 229 : 360} class="code">{t('queued feedback', '排队反馈')} = {feedbackQueueCount}</text>
       </g>
       <g data-next-patch-feed opacity={phase >= 6 ? 1 : 0.2}>
         <rect x={phone ? 18 : 30} y={phone ? 258 : 390} width={phone ? 264 : 660} height={phone ? 44 : 40} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x={phone ? 28 : 48} y={phone ? 284 : 416} class="code">{t(phone ? 'next C uses the folded embedding' : 'next C · queued embedding replaces the ordinary token embedding', phone ? '下一次 C 使用折叠后的 embedding' : '下一次 C · 排队 embedding 替代普通 token embedding')}</text>
+        <text x={phone ? 28 : 48} y={phone ? 284 : 416} class="code">{t(phone ? 'next C uses the folded input vector' : 'next C · queued input vector replaces the ordinary token input', phone ? '下一次 C 使用折叠后的输入向量' : '下一次 C · 排队输入向量替代普通 token 输入')}</text>
       </g>
       <rect x={phone ? 18 : 30} y={phone ? 312 : 438} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 33 : 48} y={phone ? 320 : 448} class="tag">{t('blue = generated patch', '蓝 = 生成的 patch')}</text>
@@ -347,30 +382,63 @@
         {@const x = (phone ? 18 + (i % 4) * 66 : 48 + i * 90)}
         {@const y = (phone ? 100 + Math.floor(i / 4) * 60 : 128)}
         <g data-stop-feed={i}>
-          <rect x={x} y={y} width={phone ? 60 : 82} height={phone ? 50 : 78} rx="7" fill={row.token === FR_CONTROL_TOKEN ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={(i === 5 && phase >= 2) || (i === 6 && stopFinished) ? 'var(--gen)' : 'var(--line)'} stroke-width={(i === 5 && phase >= 2) || (i === 6 && stopFinished) ? 3 : 1} />
+          <rect x={x} y={y} width={phone ? 60 : 82} height={phone ? 50 : 78} rx="7" fill={i === 6 ? (stopFinished ? 'var(--gen-soft)' : 'var(--bg)') : row.token === FR_CONTROL_TOKEN ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={(i === 5 && phase >= 2) || (i === 6 && stopFinished) ? 'var(--gen)' : 'var(--line)'} stroke-width={(i === 5 && phase >= 2) || (i === 6 && stopFinished) ? 3 : 1} />
           <text x={x + (phone ? 30 : 41)} y={y - 8} text-anchor="middle" class="tag">{phone ? (i === 0 ? 'prefill' : `d${i}`) : row.event}</text>
-          <text x={x + (phone ? 30 : 41)} y={y + 20} text-anchor="middle" class="code strong">{row.token === FR_CONTROL_TOKEN ? 'C' : row.token === FR_TEXT_PAD_TOKEN ? 'P' : row.token}</text>
-          <text x={x + (phone ? 30 : 41)} y={y + (phone ? 40 : 54)} text-anchor="middle" class="code">p={row.patches}</text>
+          <text x={x + (phone ? 30 : 41)} y={y + 20} text-anchor="middle" class="code strong">{i === 6 ? (stopFinished ? 'C' : '…') : row.token === FR_CONTROL_TOKEN ? 'C' : row.token === FR_TEXT_PAD_TOKEN ? 'P' : row.token}</text>
+          <text x={x + (phone ? 30 : 41)} y={y + (phone ? 40 : 54)} text-anchor="middle" class="code">p={stopPatches(i)}</text>
         </g>
       {/each}
       <rect x={phone ? 18 : 30} y={phone ? 216 : 220} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 33 : 48} y={phone ? 224 : 230} class="tag">blue = text</text>
+      <text x={phone ? 33 : 48} y={phone ? 224 : 230} class="tag">{t('blue = text', '蓝 = 文本')}</text>
       <rect x={phone ? 142 : 240} y={phone ? 216 : 220} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-      <text x={phone ? 157 : 258} y={phone ? 224 : 230} class="tag">orange = patch + stop</text>
+      <text x={phone ? 157 : 258} y={phone ? 224 : 230} class="tag">{t('orange = patch + stop', '橙 = patch 和停止')}</text>
       <g data-stop-decision>
         <rect x={phone ? 18 : 30} y={phone ? 232 : 250} width={phone ? 264 : 660} height={phone ? 70 : 128} rx="8" fill="var(--bg)" stroke={phase >= 3 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 3 ? 3 : 1} />
         <text x={phone ? 28 : 48} y={phone ? 250 : 276} class="small strong">decode {FR_TEST_STOP_DECODE} · {t('NEXT PATCH FEED CHECKS STOP', '下一次 PATCH FEED 检查停止')}</text>
         <text x={phone ? 28 : 48} y={phone ? 270 : 306} class="code" opacity={phase >= 3 ? 1 : 0.2}>0.0 ≥ threshold {FR_TEST_STOP_THRESHOLD.toFixed(1)} ✓</text>
         <text x={phone ? 28 : 48} y={phone ? 288 : 332} class="code" opacity={phase >= 4 ? 1 : 0.2}>patches {FR_TEST_STOP_PATCHES} ≥ min {FR_TEST_MIN_PATCHES} ✓</text>
-        {#if !phone}<text x="48" y="360" class="code orange" opacity={stopFinished ? 1 : 0.2}>FINISH_MATCHED_TOKEN · patches={stopPatchCount} · no third patch</text>{/if}
+        {#if !phone}<text x="48" y="360" class="code orange" opacity={stopFinished ? 1 : 0.2}>{t('FINISH · stop matched C', '结束 · 匹配 C 停止')} · patches={stopPatchCount} · {t('no third patch', '没有第三个 patch')}</text>{/if}
       </g>
-      {#if phone}<text x="150" y="312" text-anchor="middle" class="code orange" opacity={stopFinished ? 1 : 0.2}>FINISH · patches={stopPatchCount} · no third</text>{/if}
+      {#if phone}<text x="150" y="312" text-anchor="middle" class="code orange" opacity={stopFinished ? 1 : 0.2}>{t('FINISH', '结束')} · patches={stopPatchCount} · {t('no third', '没有第三个')}</text>{/if}
       <g data-stop-defaults opacity={phase >= 6 ? 1 : 0.2}>
-        <rect x={phone ? 18 : 30} y={phone ? 322 : 394} width={phone ? 264 : 660} height={phone ? 30 : 44} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x={phone ? 28 : 48} y={phone ? 341 : 422} class="code">{t(phone ? `defaults · ${FR_DEFAULT_MIN_PATCHES} patches=${FR_DEFAULT_MIN_MS} ms · max=${FR_MAX_MS / 1000} s` : `defaults · score ≥ ${FR_DEFAULT_STOP_THRESHOLD} + patches ≥ ${FR_DEFAULT_MIN_PATCHES} → ${FR_DEFAULT_MIN_MS} ms · max ${FR_MAX_PATCHES} → ${FR_MAX_MS / 1000} s`, phone ? `默认 · ${FR_DEFAULT_MIN_PATCHES} 个=${FR_DEFAULT_MIN_MS} ms · 上限=${FR_MAX_MS / 1000} s` : `默认 · 分数 ≥ ${FR_DEFAULT_STOP_THRESHOLD} + patch ≥ ${FR_DEFAULT_MIN_PATCHES} → ${FR_DEFAULT_MIN_MS} ms · 上限 ${FR_MAX_PATCHES} → ${FR_MAX_MS / 1000} s`)}</text>
+        <rect x={phone ? 18 : 30} y={phone ? 322 : 394} width={phone ? 264 : 660} height={phone ? 30 : 44} rx="7" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 48} y={phone ? 341 : 422} class="code">{t(phone ? `default 0.5 + min ${FR_DEFAULT_MIN_PATCHES} → ${FR_DEFAULT_MIN_MS} ms · max ${FR_MAX_MS / 1000} s` : `defaults · score ≥ ${FR_DEFAULT_STOP_THRESHOLD} + patches ≥ ${FR_DEFAULT_MIN_PATCHES} → ${FR_DEFAULT_MIN_MS} ms · max ${FR_MAX_PATCHES} → ${FR_MAX_MS / 1000} s`, phone ? `默认 0.5 + 至少 ${FR_DEFAULT_MIN_PATCHES} 个 → ${FR_DEFAULT_MIN_MS} ms · 上限 ${FR_MAX_MS / 1000} s` : `默认 · 分数 ≥ ${FR_DEFAULT_STOP_THRESHOLD} + patch ≥ ${FR_DEFAULT_MIN_PATCHES} → ${FR_DEFAULT_MIN_MS} ms · 上限 ${FR_MAX_PATCHES} → ${FR_MAX_MS / 1000} s`)}</text>
       </g>
       <text data-next-question="replay" x={W / 2} y={phone ? 374 : 466} text-anchor="middle" class="result" opacity={phase >= 7 ? 1 : 0}>{t(phone ? 'Paused here: replay without a duplicate?' : 'Paused before this feed: replay without a duplicate?', phone ? '在此暂停：重放会重复 patch 吗？' : '在这次 feed 前暂停：重放会重复 patch 吗？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'patch first · stop second' : 'Public stop order · stopping patch is emitted before the stop check', phone ? '先出 patch · 再判停' : '公开停止顺序 · 先产出停止 patch，再检查停止')}</text>
+      {:else if cur.scene === 'replay'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">re-prefill = {t('replay retained feeds to rebuild state', '重放保留 feed 来重建状态')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">pause = {t('stop the request; clear temporary workspace', '暂停请求并清理临时工作区')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">stop found in replay = {t('a later decode finishes it', '之后由 decode 完成停止')}</text>
+      <g data-replay-baseline>
+        <rect x={phone ? 18 : 30} y={phone ? 100 : 120} width={phone ? 126 : 320} height={phone ? 140 : 180} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 48} y={phone ? 120 : 146} class="small strong">{t('UNINTERRUPTED', '不中断')}</text>
+        <text x={phone ? 28 : 48} y={phone ? 150 : 180} class="code">{t(phone ? '6 feeds kept' : '101→102→C→103→P→C', phone ? '保留 6 次 feed' : '101→102→C→103→P→C')}</text>
+        <text x={phone ? 28 : 48} y={phone ? 180 : 214} class="code">{t('patches = 2', 'patch 数 = 2')}</text>
+        <text x={phone ? 28 : 48} y={phone ? 210 : 248} class="code orange">{t('next feed = P', '下一 feed = P')}</text>
+        <text x={phone ? 28 : 48} y={phone ? 232 : 280} class="tag">{t(phone ? '2 patches → sound' : '2 patches → vocoder once each', phone ? '两个 patch → 声音' : '两个 patch → 各交给 vocoder 一次')}</text>
+      </g>
+      <g data-replay-resumed>
+        <rect x={phone ? 156 : 370} y={phone ? 100 : 120} width={phone ? 126 : 320} height={phone ? 140 : 180} rx="8" fill="var(--accent-soft)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 1 ? 3 : 1} />
+        <text x={phone ? 166 : 388} y={phone ? 120 : 146} class="small strong">{t('PAUSE → REPLAY', '暂停 → 重放')}</text>
+        <text x={phone ? 166 : 388} y={phone ? 150 : 180} class="code">{t(phone ? '6 feeds kept' : '101→102→C→103→P→C', phone ? '保留 6 次 feed' : '101→102→C→103→P→C')}</text>
+        <text x={phone ? 166 : 388} y={phone ? 180 : 214} class="code">{t('patches = 2', 'patch 数 = 2')}</text>
+        <text x={phone ? 166 : 388} y={phone ? 210 : 248} class="code orange">{t('next feed', '下一 feed')} = {resumedFeed}</text>
+        <text x={phone ? 166 : 388} y={phone ? 232 : 280} class="tag">{t('new patches', '新增 patch')} = {phase >= 3 ? 0 : '…'}</text>
+      </g>
+      <g data-replay-now>
+        <rect x={phone ? 18 : 30} y={phone ? 252 : 320} width={phone ? 264 : 660} height={phone ? 62 : 62} rx="8" fill="var(--bg)" stroke={phase >= 6 ? 'var(--gen)' : 'var(--accent)'} stroke-width={phase >= 1 ? 2 : 1} />
+        <text x={phone ? 28 : 48} y={phone ? 272 : 344} class="small strong">now: {stopPending ? t('CASE B · stop predicted', '情况 B · 预测停止') : phase >= 5 ? t('CASE A · no stop predicted', '情况 A · 无停止预测') : 're-prefill'}</text>
+        <text x={phone ? 28 : 48} y={phone ? 296 : 368} class="code">{t(phone ? replayNowPhone : replayNow, phone ? replayNowPhoneZh : replayNowZh)}</text>
+      </g>
+      <rect x={phone ? 18 : 30} y={phone ? 322 : 400} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 33 : 48} y={phone ? 330 : 410} class="tag">{t(phone ? 'blue = retained' : 'blue = retained records', '蓝 = 保留记录')}</text>
+      <rect x={phone ? 156 : 300} y={phone ? 322 : 400} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 171 : 318} y={phone ? 330 : 410} class="tag">{t(phone ? 'orange = next result' : 'orange = next results', '橙 = 下一结果')}</text>
+      <text x={W / 2} y={phone ? 354 : 438} text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0.2}>{t(phone ? 'A: next P · B: stop C · patches 2 → 2' : 'CASE A next P · CASE B stop C · patches 2 → 2', phone ? 'A：P · B：C · patch 2 → 2' : '情况 A 恢复 P · 情况 B 以 C 停止 · patch 2 → 2')}</text>
+      <text x={W / 2} y={phone ? 376 : 462} text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0.2}>{t(phone ? 'each patch once · pending stop adds 0' : 'each patch goes to the vocoder once · pending stop adds 0', phone ? '每个 patch 一次 · pending stop 新增 0' : '每个 patch 只交给 vocoder 一次 · pending stop 新增 0')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'public replay tests · no model run' : 'Public re-prefill tests · resume equality and repeated-stop cases · no model run', phone ? '公开重放测试 · 未运行模型' : '公开 re-prefill 测试 · 恢复一致与重复停止 · 未运行模型')}</text>
       {/if}
     </svg>
   </div>

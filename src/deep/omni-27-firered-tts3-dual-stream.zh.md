@@ -4,10 +4,10 @@
 
 ### 图上是什么
 
-- 这个**新构造例**的路线是 `文本 → FireRedTTS3 Speaker → patch → 声音`。**latent 帧**是 40 ms 声音特征。四帧组成一个 **patch**，即一个 `4 × 64` 的连续数值网格。
+- 这个**新构造例**的路线是 `文本 → FireRedTTS3 Speaker → patch → 声音`。一个**声音特征帧**有 40 ms 声音特征。四帧组成一个 **patch**，即一个 `4 × 64` 的连续数值网格。
 - 算式卡推出 `1 ÷ 25 s = 40 ms`、`4 × 40 = 160 ms` 和 `0.160 × 24,000 = 3,840 个采样`。每帧的 64 个值来自 checkpoint 配置。
-- **Euler 更新**是从噪声向 patch 改一小步。第一相展示噪声和历史网格。第 1–10 相每次填满一个更新格，只改最后四帧；更早的 latent 保持为历史。最后一相显示新 patch。
-- 底部卡片固定本章的两个 patch 算例：`2 × 160 = 320 ms`、`2 × 3,840 = 7,680 个采样`。`不重复` 是第 5、6 步要检查的要求。桌面和手机都用蓝色表示声音特征和 patch。
+- 每个格子都是从噪声向 patch 改一次。第一相展示噪声和早期 patch 网格。随后十相每次填满一个格子，只改最后四帧；更早的 latent 不动。最后一相显示新 patch。
+- 底部卡片固定本章的两个 patch 算例：`2 × 160 = 320 ms`、`2 × 3,840 = 7,680 个采样`。这两个 patch 的总量也用于第 2、5、6 步的日程和停止算例。桌面和手机都用蓝色表示声音特征和 patch。
 - 末尾问两次文本 feed 和一次 patch feed 的顺序。图中不把十次更新当成 160 ms：前者是操作次数，后者是声音时长。
 
 ### 公式
@@ -39,7 +39,7 @@ $$N_2=2N_p=7{,}680\ \mathrm{samples}$$
 
 ### 源码背景 · 未画出
 
-FireRedTTS3 使用连续 latent，不用 RVQ 音频码本。RedAE decoder 把 latent 帧变成 24 kHz 声音。本章从 patch 日程开始，不展开 RedAE 架构、flow 编译或求解器性能。
+源码把每次小更新称为 **Euler 更新**。FireRedTTS3 使用连续 latent，不用 RVQ 音频码本。RedAE decoder 把 latent 帧变成 24 kHz 声音。本章从 patch 日程开始，不展开 RedAE 架构、flow 编译或求解器性能。
 
 ### 接下来
 
@@ -53,56 +53,41 @@ FireRedTTS3 使用连续 latent，不用 RVQ 音频码本。RedAE decoder 把 la
 
 ### 图上是什么
 
-- `(2,1)` 表示每组两次文本 feed 后接一次 patch feed。**C** 是 control token 0：它在 SGLang 引擎轨道上保留一个词表内 token，不是采样得到的声音 token。**P** 是文本 padding 151671。
-- 卡片依次展示从 `post_prefill` 到 decode 6 的公开顺序。蓝卡是文本 feed，橙色 C 卡是产生 patch 的 feed。`p` 是该 feed 后已经生成的 patch 数，不是位置或时间。
+- `(2,1)` 表示每组两次文本 feed 后接一次 patch feed。**C** 是 control token 0：它标记 patch 工作，同时在引擎输入轨道上保留有效 token，不是采样得到的声音 token。**P** 是文本 padding 151671，用来填满空文本位。
+- 第一张卡是首次 feed，之后是 decode 1–6。蓝卡是文本 feed，橙色 C 卡是产生 patch 的 feed。`total` 是该 feed 后的累计 patch 数，不是位置或时间。
 - 完整组是 `G1 = [101,102,C] → patch 1` 和 `G2 = [103,P,C] → patch 2`。最后的 P 属于下一组。手机用两排保留同样的七张卡和计数。
-- 日程后显示预算卡：每个 patch 三次引擎 feed，最多 600 个 patch，再加 20 个 slack token，得到 1,820。这是引擎步数预算，不是 1,820 个声音 token 或输出 token。
-- 末尾进入一次 C feed 内部。下一步展示第 1 步介绍的十次更新。
-
-### 公式
-
-$$B=\left\lceil\frac{T+A}{A}\times M\right\rceil+20$$
-
-$$B=\left\lceil\frac{2+1}{1}\times600\right\rceil+20=1{,}820$$
-
-| 符号 | 是什么 | 本步的值 | 从哪来 |
-|---|---|---:|---|
-| $T$ | 一组的文本 feed 数 | 2 | Speaker `(2,1)` 算例 |
-| $A$ | 一组的 patch feed 数 | 1 | Speaker `(2,1)` 算例 |
-| $M$ | 最大 patch 数 | 600 | Speaker 请求默认值 |
-| $B$ | 引擎 decode 步数预算 | 1,820 | `engine_token_budget` |
+- 末尾进入一次 C feed 内部。下一步展示十次改动怎样做出 patch。
 
 ### 代入图上的数
 
 | 引擎切换 | feed | 之后的 patch 数 |
 |---|---:|---:|
-| `post_prefill` | 101 | 0 |
+| 首次 feed，测试中称为 `post_prefill` | 101 | 0 |
 | decode 1 | 102 | 0 |
 | decode 2 | C，token 0 | 1 |
 | decode 3 | 103 | 1 |
 | decode 4 | P，token 151671 | 1 |
 | decode 5 | C，token 0 | 2 |
 | decode 6 | P，token 151671 | 2 |
-| 预算 | $(2+1)\div1\times600+20$ | 1,820 |
 
 ### 源码背景 · 未画出
 
-实现从 checkpoint 读取 `text_latent_interleave_ratio`。其他测试也覆盖 `(2,3)` 和 `(3,3)`。舞台固定文档中的 Speaker `(2,1)` 例子，不声称所有 checkpoint 都使用它。
+实现从 checkpoint 读取 `text_latent_interleave_ratio`。其他测试也覆盖 `(2,3)` 和 `(3,3)`。舞台固定文档中的 Speaker `(2,1)` 例子，不声称所有 checkpoint 都使用它。另一条引擎预算公式是 `ceil((2 + 1) ÷ 1 × 600) + 20 = 1,820`：每个 patch 三次 feed，最多 600 个 patch，再加 20 个 slack token。它预算 feed 步数，不是声音 token 或输出 token，特意不画到舞台上。
 
 ### 接下来
 
-第 3 步打开一次 C feed，跟随噪声、条件和两行引导输入走过十次 Euler 更新。
+第 3 步打开一次 C feed，跟随噪声、文本提示和两行变化量走过十次更新。
 
 来源：`sglang_omni/models/firered_tts3/preprocessing.py:117-125`；`sglang_omni/models/firered_tts3/model_runner.py:421-473`；`sglang_omni/models/firered_tts3/request_builders.py:35-41`；`sglang_omni/models/firered_tts3/payload_types.py:24-28,225-249`；`tests/unit_test/firered_tts3/test_text_ar_state_machine.py:352-380`；`tests/unit_test/firered_tts3/test_request_builders.py:303-317`。
 
-## 第 3 步 · 十次引导更新做出一个 patch
+## 第 3 步 · 十次改动做出一个 patch
 
-> **一句话：** 每次 C feed 在十次 Euler 更新中混合两行 DiT 变化量，只改新的四帧尾部。
+> **一句话：** 每次 C feed 在十次更新中混合两行变化量，只改新的四帧尾部。
 
 ### 图上是什么
 
-- **DiT** 是 patch 计算器。**velocity（变化量）**表示一次更新让数值改变多少。输入是这次 C feed 的 `4 × 64 = 256` 个噪声值、保留的 latent 历史和 backbone 条件，图上称为文本提示。
-- **guidance（引导）**混合两行。第 1 行使用条件；第 2 行使用同样的噪声和历史，但把条件乘零。蓝色表示这些有条件的输入。
+- **patch 计算器**是把噪声改成 patch 的模型部分。**变化量**表示一次更新让数值改变多少。输入是这次 C feed 的 `4 × 64 = 256` 个噪声值、早期 patch 和文本提示。
+- 混合使用两行。第 1 行使用文本提示；第 2 行使用同样的噪声和早期 patch，但把提示乘零。蓝色表示这些有提示的输入。
 - 混合使用 Speaker 的 `inference_cfg=1.2`，所以 `v = 2.2v_c − 1.2v_u`。明确标为构造的算例设 `v_c=3`、`v_u=1`，得到 `v=5.4`。它们只是算术输入，不是实测模型激活。
 - 第 3–12 相填满第 1 步的十次更新轨。橙色表示混合后的更新和结果 patch。每次只改最后四帧，更早的 latent 历史不动。末相保留输入、两行、混合、更新和新 `4 × 64` patch 的完整链。
 - 手机用小卡保留同样的两行、构造混合和更新计数。末尾问完成的 patch 交给哪些消费者。
@@ -132,13 +117,13 @@ $$v=2.2v_c-1.2v_u=2.2\times3-1.2\times1=5.4$$
 
 ### 源码背景 · 未画出
 
-源码用十一个 cosine 时间点完成十次更新，并用 `dt` 应用混合变化量。本步只拆混合算式，不指定教学 `dt`，也不复现模型轨迹。公开测试比较 eager 和 graph 的输出形状和值；本章没有运行模型。
+源码把 patch 计算器称为 DiT，把变化量称为 velocity，把这次混合称为 classifier-free guidance。它用十一个 cosine 时间点完成十次更新，并用 `dt` 应用混合变化量。本步只拆混合算式，不指定教学 `dt`，也不复现模型轨迹。公开测试比较 eager 和 graph 的输出形状和值；本章没有运行模型。
 
 ### 接下来
 
 第 4 步把完成的 patch 交给 vocoder，并把同一个 patch 折回下一次 backbone 输入。
 
-来源：`docs/cookbook/firered_tts3.md:1-14,214-223`；`sglang_omni/models/firered_tts3/flow_batch.py:35-82`；`sglang_omni/models/firered_tts3/flow_execution.py:99-153`；`tests/unit_test/firered_tts3/test_flow_graph.py:24-54,106-128`。
+来源：`docs/cookbook/firered_tts3.md:1-14,25,259-267`；`sglang_omni/models/firered_tts3/flow_batch.py:35-82`；`sglang_omni/models/firered_tts3/flow_execution.py:99-153`；`tests/unit_test/firered_tts3/test_flow_graph.py:24-54,106-128`。
 
 ## 第 4 步 · 一个 patch，两个消费者
 
@@ -146,7 +131,7 @@ $$v=2.2v_c-1.2v_u=2.2\times3-1.2\times1=5.4$$
 
 ### 图上是什么
 
-- **vocoder** 把 latent patch 变成声音。**PatchEncoder** 把一个 patch 折成 backbone 的一份输入，backbone 就是在第 3 步给出提示的文本模型。
+- **vocoder** 把 latent patch 变成声音。**PatchEncoder** 把一个 patch 折成文本模型的一份输入，这个模型就是在第 3 步给出提示的模型。反馈 **embedding** 是这个文本模型的一条输入向量。本步设置 `stream=true`，所以 vocoder 立即收到每个 patch。
 - 蓝色 `4 × 64` patch 在第 1 相分叉。第 2 相给 vocoder 发送一个 patch；第 3 相显示第 1 步推出的 3,840 个媒体采样。这是 dual-stream 的一条消息，不是分档 chunk。
 - 第 4、5 相运行八层 PatchEncoder，并排队一个 2,048 维反馈 embedding。算式是 `4 × 64 = 256` 个输入值变成一个输出向量，不是把 256 个值变成一个数。
 - 第 6 相让下一次 C feed 使用排队的 embedding，替代 control token 的普通 token embedding。橙色表示 vocoder 和反馈输出。同一个 patch 现在有声音消费者和下次输入消费者。
@@ -193,8 +178,8 @@ $$N_p=0.160\times24{,}000=3{,}840\ \mathrm{samples}$$
 ### 图上是什么
 
 - **stop head** 给出可以结束循环的分数。**min_patches** 是允许停止前必须已有的 patch 数。本测试的 threshold 是 0.0、最小数量是 2；构造分数 0.0 用来写清第一个比较。
-- 日程保留第 2 步的七次 feed。decode 5 产生第二个 patch。decode 6 是下一次 patch feed：它在 patch 已存在后检查分数和数量。橙色先标停止 patch，再标停止判断；蓝色仍是文本 feed。
-- 两个检查是 `0.0 ≥ 0.0` 和 `2 ≥ 2`。都通过，所以 decode 6 以 `FINISH_MATCHED_TOKEN` 结束，保留两个 patch，不生成第三个。手机用两行保留同样的检查和完成数量。
+- 日程保留第 2 步的七次 feed。decode 5 产生第二个 patch。decode 6 是下一次 patch feed：它在 patch 已存在后检查分数和数量，然后返回 C 而不是 P。橙色先标停止 patch，再标停止判断；蓝色仍是文本 feed。
+- 两个检查是 `0.0 ≥ 0.0` 和 `2 ≥ 2`。都通过，所以 decode 6 返回 C，以 `FINISH · stop matched C` 结束，保留两个 patch，不生成第三个。手机用两行保留同样的检查和完成数量。
 - 独立的默认值卡不是本测试配置。它给出 threshold 0.5 和至少六个 patch，所以 `6 × 160 = 960 ms`；Speaker 上限是 `600 × 160 ms = 96 s`。
 - 末尾在这次判断 feed 前暂停，问 re-prefill 怎样恢复而不重复停止 patch。
 
@@ -225,10 +210,55 @@ $$T_{\min}=6\times160=960\ \mathrm{ms}\qquad T_{\max}=600\times160\ \mathrm{ms}=
 
 ### 源码背景 · 未画出
 
-stop head 使用 sigmoid 概率。threshold 为 0.0 时，公开测试的分数检查对任何有限概率都通过；舞台上的 0.0 只是一个具体代入。另一条同步、非 dual-stream 的优化可以在数量不足时跳过 stop head，但它不改变最小数量或 threshold，也不在本科 dual-stream 画面内。
+实现把停止记为 `FINISH_MATCHED_TOKEN(CONTROL_TOKEN_ID)`。stop head 使用 sigmoid 概率。threshold 为 0.0 时，公开测试的分数检查对任何有限概率都通过；舞台上的 0.0 只是一个具体代入。另一条同步、非 dual-stream 的优化可以在数量不足时跳过 stop head，但它不改变最小数量或 threshold，也不在本科 dual-stream 画面内。
 
 ### 接下来
 
 第 6 步在这次 feed 附近 retract 请求，重放保留的输入，并检查恢复和 pending stop 都不会新增 patch。
 
-来源：`docs/cookbook/firered_tts3.md:214-223`；`sglang_omni/models/firered_tts3/model_runner.py:432-473,495-532`；`tests/unit_test/firered_tts3/test_text_ar_state_machine.py:245-289,383-400`。
+来源：`docs/cookbook/firered_tts3.md:259-267`；`sglang_omni/models/firered_tts3/model_runner.py:432-473,495-532`；`tests/unit_test/firered_tts3/test_text_ar_state_machine.py:245-289,383-400`。
+
+## 第 6 步 · 重放 feed，不重复 patch
+
+> **一句话：** re-prefill 重建保留 feed 和状态，再按情况恢复 P 或返回 C 停止，不新增 patch。
+
+### 图上是什么
+
+- **re-prefill** 重放保留 feed 来重建请求状态。**暂停**会停止请求并清理临时工作区，同时保留两个已生成 patch 和噪声生成器停下的位置。
+- 两种情况都在第二个 patch 之后、decode 6 之前暂停，但停止配置不同。**情况 A** 使用第 2 步的无停止预测日程。**情况 B** 使用第 5 步的停止预测测试。左 panel 是不中断 decode：六个保留 feed 为 `101 → 102 → C → 103 → P → C`，两个 patch，next feed 为 P，每个 patch 只交给 vocoder 一次。右 panel 在相同位置使用相同数值。
+- `now:` 卡重放文本 101、102、103、P，再用保留 patch 的 embedding 重放两个 C。它生成 0 个 patch，恢复保存的提示和噪声状态。这个暂停点没有需要重新排队的中断反馈。
+- **情况 A** 没有停止预测，恢复普通的下一 feed P，与不中断 decode 相同。**情况 B** 有停止预测：重放返回 C，patch 更新 0 次；之后的 decode 完成停止，不再生成 patch。此分支的右卡显示 C，不显示 P。
+- 蓝色表示保留记录，橙色表示下一结果。回顾保留两种结果：情况 A 恢复 P，情况 B 以 C 停止，patch 数保持 `2 → 2`。每个 patch 只交给 vocoder 一次，pending stop 新增 0 个。本章收束 FireRed 部分，不虚构下一章。
+
+### 公式
+
+$$p_{\mathrm{after}}=p_{\mathrm{before}}+\Delta p=2+0=2$$
+
+$$f_A=P\qquad f_B=C\qquad N_{\mathrm{flow\ runs\ after\ stop}}=0$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $p_{\mathrm{before}},p_{\mathrm{after}}$ | 重放前后保留的 patch 数 | 2、2 | `latent_patches` 和重放测试 |
+| $\Delta p$ | 重放或 pending stop 新增的 patch 数 | 0 | 保留 patch 不再运行 flow |
+| $f_A$ | 情况 A 的普通下一 feed | P | 第 2 步的日程 |
+| $f_B$ | pending-stop 分支返回的 token | C | `stop_pending` 和 `CONTROL_TOKEN_ID` |
+| $N_{\mathrm{flow\ runs\ after\ stop}}$ | `stop_pending` 后的 flow 调用数 | 0 | 延迟停止的归属 |
+
+### 代入图上的数
+
+| 状态 | patch 数 | 下一结果 | 新增 patch |
+|---|---:|---|---:|
+| retract 前 | 2 | 普通路径为 P | — |
+| 重放文本和两个保留 C | 2 | 按保留顺序重建 | 0 |
+| 情况 A：恢复 | 2 | P | 0 |
+| 情况 B：`stop_pending` 后由 decode 完成 | 2 | C，再由 decode 完成 | 0 |
+
+### 源码背景 · 未画出
+
+源码把暂停称为 retract，并用 `stop_pending` 记录重放中发现的停止。重放还恢复早先提供 patch 条件的 hidden 行（保存的文本模型提示），一般情况下最多允许一个被中断的反馈 patch。本例的两 patch 暂停点没有需要重新排队的中断反馈。测试逐个暂停点对比不中断 decode，并在延迟停止后反复 retract。其中一些 runner 层测试强制使用 Instruct variant；它们证明重放机制，不证明公开 Instruct HTTP 支持 dual stream。本章公开请求仍只使用 Speaker，并设置 `stream=true`。
+
+### 本部分收束
+
+第 1 步推出 160 ms patch。第 2–4 步跟随它的日程、构造和两个消费者。第 5–6 步证明停止 patch 先于停止判断存在，重放不会再次创建它。
+
+来源：`sglang_omni/models/firered_tts3/model_runner.py:180-270,591-650`；`sglang_omni/models/firered_tts3/embeddings.py:136-201`；`sglang_omni/models/firered_tts3/prefill.py:129-182,185-255`；`tests/unit_test/firered_tts3/test_retraction_reprefill.py:174-280,343-391`。
