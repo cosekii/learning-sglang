@@ -210,9 +210,10 @@ Sources: `sglang_omni/models/higgs_tts/sampler.py:176-214,217-284`; `tests/unit_
 
 ### On the stage
 
-- **Wind-down** means the rows still needed after cb0 writes E. The initial delay is over, so `delay_count=3`. The stage derives `N−2=1`. Its **rows left** label is the sampler's `eoc_countdown`: exactly one more sampler row remains.
-- The grid keeps Step 2's eight positions. Before r6, six rows are present and the last input is `[16,14,12]`. The r6 card reads `[E,17,15]`, `rows left=1` and `done=false`: cb1 finishes 17 and cb2 writes 15.
-- The r7 card reads `[E,E,18]`, `rows left=0` and `done=true`: cb1 writes E and cb2 finishes 18. **Done** means no more sampling.
+- **Wind-down** means the rows still needed after cb0 writes E. The initial delay is over, so `delay_count=3`. The stage derives `N−2=1`. Desktop labels the remaining count **rows left**; phones shorten it to **left**. Both labels represent the sampler's `eoc_countdown`: exactly one more sampler row remains.
+- The grid keeps Step 2's eight positions. Before r6, six rows are present and the last input is `[16,14,12]`. The r6 record reads `[E,17,15]`, `rows left=1` on desktop or `left=1` on phones, and `done=false`: cb1 finishes 17 and cb2 writes 15.
+- The r7 record reads `[E,E,18]`, `rows left=0` on desktop or `left=0` on phones, and `done=true`: cb1 writes E and cb2 finishes 18. **Done** means no more sampling.
+- Desktop places the records beside the grid under `RETURNED ROWS AND STATE`. Phones keep the same records below the grid without cards or that heading.
 - The animation separates the sampler's returned r7 row from the runner's append. The output count changes from seven to eight rows, while the stage's **last input** stays `[E,17,15]`. The underlying sampler field is `last_codes`. R7 therefore reaches the output but never becomes another normal fused input. The last phase reads `finish reason=EOC`; the implementation's finish is `matched_token(EOC)`.
 - Blue cells are real codes and orange cells are B or E markers, as in Step 2. The footnote states that 17, 15 and 18 are constructed sampled values; the sampler forces the countdown, not those codes.
 

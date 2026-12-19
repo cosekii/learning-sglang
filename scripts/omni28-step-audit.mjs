@@ -58,8 +58,14 @@ const stateExpression = `(() => {
   }
   const undefinedVars = [...vars].filter((name) => !getComputedStyle(svg).getPropertyValue(name).trim());
   const caption = document.querySelector('.caption');
+  const captionRect = caption?.getBoundingClientRect();
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
+  const mechanismObjects = [...svg.querySelectorAll('[data-eoc-cell], [data-reverse-cell]')].filter(shown).map((el) => {
+    const r = el.getBoundingClientRect();
+    return { id: el.getAttribute('data-eoc-cell') || el.getAttribute('data-reverse-cell'), top: r.top, bottom: r.bottom };
+  });
+  const firstScreenMechanism = mechanismObjects.find((r) => r.top >= 0 && r.bottom <= innerHeight) || null;
   return {
     phase: +fig.dataset.animationPhase,
     counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
@@ -73,6 +79,8 @@ const stateExpression = `(() => {
     lastCodes: svg.dataset.eocLastCodes, finish: svg.dataset.eocFinish,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
+    captionTop: captionRect?.top, svgBottom: sr.bottom,
+    visibleMechanismCount: mechanismObjects.length, firstScreenMechanism,
     svgHeight: sr.height, documentHeight: document.documentElement.scrollHeight,
   };
 })()`;
@@ -141,6 +149,8 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
+        if (state.captionTop < state.svgBottom - 1) fail(scope, `caption starts above SVG bottom ${state.captionTop}<${state.svgBottom}`);
+        if (width < 600 && (!state.firstScreenMechanism || state.visibleMechanismCount < 1)) fail(scope, 'no visible first-screen mechanism object');
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
         checkStep(scope, state, width);
         if (state.phase === FINAL_PHASE && reduced && (state.visibleText.includes('loops') || state.visibleText.includes('循环'))) fail(scope, 'loop badge visible in reduced motion');
@@ -233,6 +243,18 @@ try {
 }
 
 const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.length, 0);
+const phoneVertical = [360, 390, 430].map((width) => {
+  const states = stageEntries.filter((entry) => entry.width === width).flatMap((entry) => entry.states);
+  return {
+    width,
+    maxCaptionTop: Math.max(...states.map((state) => state.captionTop)),
+    maxSvgBottom: Math.max(...states.map((state) => state.svgBottom)),
+    maxControlsBottom: Math.max(...states.map((state) => state.controlsBottom)),
+    maxDocumentHeight: Math.max(...states.map((state) => state.documentHeight)),
+    minFirstScreenMechanismCount: Math.min(...states.map((state) => state.firstScreenMechanism ? 1 : 0)),
+    firstScreenMechanismObjects: [...new Set(states.map((state) => state.firstScreenMechanism?.id).filter(Boolean))],
+  };
+});
 const report = {
   step: STEP, totalSteps: TOTAL, stageEntryCount: stageEntries.length, stageStateCount,
   reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
@@ -241,8 +263,9 @@ const report = {
   minDesktopFont: Math.min(...stageEntries.filter((entry) => entry.width === 1440).flatMap((entry) => entry.states.map((state) => state.minFont))),
   minPhoneFont: Math.min(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.minFont))),
   maxPhoneControlsBottom: Math.max(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.controlsBottom))),
+  phoneVertical,
   stageEntries, deepEntries, failures,
 };
 writeFileSync(`${OUT}report-s${STEP}.json`, JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ stageEntries: stageEntries.length, stageStateCount, reducedStates: report.reducedStates, deepEntries: deepEntries.length, census: report.census, minDesktopFont: report.minDesktopFont, minPhoneFont: report.minPhoneFont, maxPhoneControlsBottom: report.maxPhoneControlsBottom, failures }, null, 2));
+console.log(JSON.stringify({ stageEntries: stageEntries.length, stageStateCount, reducedStates: report.reducedStates, deepEntries: deepEntries.length, census: report.census, minDesktopFont: report.minDesktopFont, minPhoneFont: report.minPhoneFont, maxPhoneControlsBottom: report.maxPhoneControlsBottom, phoneVertical, failures }, null, 2));
 if (failures.length) process.exitCode = 1;
