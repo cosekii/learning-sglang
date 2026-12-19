@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { HIGGS_SAMPLE_RATE, HIGGS_FRAME_RATE, HIGGS_REAL_CODEBOOKS, HIGGS_FRAME_MS, HIGGS_SAMPLES_PER_FRAME, HIGGS_CODES_PER_SECOND, HIGGS_MINI_CODEBOOKS, HIGGS_MINI_FRAMES, HIGGS_RAW_CODES, HIGGS_BOC, HIGGS_EOC, HIGGS_DELAYED_ROWS, HIGGS_DELAYED_CODES, HIGGS_DELAYED_REAL_CELLS, HIGGS_DELAYED_BOC_CELLS, HIGGS_DELAYED_EOC_CELLS, HIGGS_CODEBOOK_VOCAB, HIGGS_FUSED_OFFSETS, HIGGS_FIRST_FUSED_IDS, HIGGS_TEACHING_VECTORS, HIGGS_TEACHING_EMBEDDING, HIGGS_HEAD_SCORE_SHAPE, HIGGS_GREEDY_TEMPERATURE, HIGGS_UNSHOWN_CANDIDATES, HIGGS_GREEDY_SCORE_ROWS, HIGGS_GREEDY_RAW_ROW, HIGGS_GREEDY_SCAN_BESTS, HIGGS_NEXT_DELAY_COUNT, HIGGS_GREEDY_DELAYED_ROW, HIGGS_FINAL_DELAY_COUNT, HIGGS_WINDDOWN_ROW_COUNT, HIGGS_EOC_ROW_INDEX, HIGGS_WINDDOWN_ROW_INDEX, HIGGS_EOC_TRACE } from '../../omni/numbers';
+  import { HIGGS_SAMPLE_RATE, HIGGS_FRAME_RATE, HIGGS_REAL_CODEBOOKS, HIGGS_FRAME_MS, HIGGS_SAMPLES_PER_FRAME, HIGGS_CODES_PER_SECOND, HIGGS_MINI_CODEBOOKS, HIGGS_MINI_FRAMES, HIGGS_RAW_CODES, HIGGS_BOC, HIGGS_EOC, HIGGS_DELAYED_ROWS, HIGGS_DELAYED_CODES, HIGGS_DELAYED_REAL_CELLS, HIGGS_DELAYED_BOC_CELLS, HIGGS_DELAYED_EOC_CELLS, HIGGS_CODEBOOK_VOCAB, HIGGS_FUSED_OFFSETS, HIGGS_FIRST_FUSED_IDS, HIGGS_TEACHING_VECTORS, HIGGS_TEACHING_EMBEDDING, HIGGS_HEAD_SCORE_SHAPE, HIGGS_GREEDY_TEMPERATURE, HIGGS_UNSHOWN_CANDIDATES, HIGGS_GREEDY_SCORE_ROWS, HIGGS_GREEDY_RAW_ROW, HIGGS_GREEDY_SCAN_BESTS, HIGGS_NEXT_DELAY_COUNT, HIGGS_GREEDY_DELAYED_ROW, HIGGS_FINAL_DELAY_COUNT, HIGGS_WINDDOWN_ROW_COUNT, HIGGS_EOC_ROW_INDEX, HIGGS_WINDDOWN_ROW_INDEX, HIGGS_EOC_TRACE, HIGGS_REVERSED_ROWS, HIGGS_REVERSE_SLICES, HIGGS_REVERSED_CODES } from '../../omni/numbers';
 
-  type Scene = 'media' | 'delay' | 'embedding' | 'sampling' | 'winddown';
+  type Scene = 'media' | 'delay' | 'embedding' | 'sampling' | 'winddown' | 'reverse';
   type Step = {
     scene: Scene;
     caption: string;
@@ -66,6 +66,15 @@
     phoneTitle: 'CB0 E → +1 ROW',
     phoneTitleZh: 'cb0 结束 → 再写一行',
     phases: ['before', 'eoc', 'winddown', 'append', 'finish'],
+  }, {
+    scene: 'reverse',
+    caption: 'Reverse-delay reads six codes per codebook. Their positions restore the original six time rows.',
+    captionZh: 'reverse-delay 从每个码本各读六个码。按错开的位置拼回六个时间行。',
+    title: 'REVERSE-DELAY · COLUMNS BECOME TIME ROWS',
+    titleZh: 'REVERSE-DELAY · 竖列还原成时间行',
+    phoneTitle: '8 → 6 ROWS',
+    phoneTitleZh: '8 行 → 6 行',
+    phases: ['rule', 'cb0', 'cb1', 'cb2', 't0', 't1', 't2', 't3', 't4', 't5', 'recap'],
   }];
 
   let step = $state(0);
@@ -108,7 +117,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'sampling' || cur.scene === 'winddown' ? 328 : cur.scene === 'embedding' ? 300 : 320) : 500);
+  const H = $derived(phone ? (cur.scene === 'sampling' || cur.scene === 'winddown' || cur.scene === 'reverse' ? 328 : cur.scene === 'embedding' ? 300 : 320) : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const visibleFrameCount = $derived(Math.min(phase, HIGGS_MINI_FRAMES));
   const visibleCodeCount = $derived(visibleFrameCount * HIGGS_MINI_CODEBOOKS);
@@ -126,6 +135,13 @@
   const greedyRowReady = $derived(cur.scene === 'sampling' && phase >= 12);
   const eocState = $derived(HIGGS_EOC_TRACE[Math.min(phase, HIGGS_EOC_TRACE.length - 1)]);
   const winddownDelayedRowCount = $derived(cur.scene === 'winddown' ? eocState.delayedRows : 0);
+  const reverseSliceCount = $derived(cur.scene === 'reverse' ? Math.min(phase, HIGGS_MINI_CODEBOOKS) : 0);
+  const reverseActiveCodebook = $derived(cur.scene === 'reverse' && phase >= 1 && phase <= HIGGS_MINI_CODEBOOKS ? phase - 1 : -1);
+  const reverseActiveTimeRow = $derived(cur.scene === 'reverse' && phase >= 4 && phase < 4 + HIGGS_REVERSED_ROWS ? phase - 4 : -1);
+  const reverseMatchedRowCount = $derived(cur.scene === 'reverse' ? Math.min(Math.max(phase - 3, 0), HIGGS_REVERSED_ROWS) : 0);
+  const reverseRestoredCellCount = $derived(reverseSliceCount * HIGGS_REVERSED_ROWS);
+  const reverseComplete = $derived(cur.scene === 'reverse' && phase === finalPhase);
+  const reverseSourceRefs = (time: number) => `[${Array.from({ length: HIGGS_MINI_CODEBOOKS }, (_, codebook) => `r${time + codebook}c${codebook}`).join(',')}]`;
   const greedyBest = (codebook: number) => {
     if (codebook < greedyPickCount) return codeText(HIGGS_GREEDY_RAW_ROW[codebook]);
     if (codebook === greedyScanCodebook) return codeText(HIGGS_GREEDY_SCAN_BESTS[codebook][greedyScanIndex]);
@@ -136,7 +152,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-visible-frame-count={visibleFrameCount} data-visible-code-count={visibleCodeCount} data-delayed-row-count={delayedRowCount} data-delayed-real-count={delayedRealCount} data-fused-lookup-count={fusedLookupCount} data-fused-input-ready={fusedInputReady} data-head-ready={headReady} data-hidden-vector={headReady ? '7,8' : 'waiting'} data-greedy-pick-count={greedyPickCount} data-greedy-scan-codebook={greedyScanCodebook} data-greedy-scan-index={greedyScanIndex} data-greedy-raw-ready={greedyRawReady} data-greedy-mask-ready={greedyMaskReady} data-greedy-next-row={greedyRowReady ? formatRow(HIGGS_GREEDY_DELAYED_ROW) : 'waiting'} data-eoc-delayed-rows={winddownDelayedRowCount} data-eoc-output-rows={cur.scene === 'winddown' ? eocState.outputRows : 0} data-eoc-countdown={cur.scene === 'winddown' ? (eocState.countdown ?? 'none') : 'not-applicable'} data-generation-done={cur.scene === 'winddown' ? eocState.done : false} data-eoc-last-codes={cur.scene === 'winddown' ? formatRow(eocState.lastCodes) : 'not-applicable'} data-eoc-finish={cur.scene === 'winddown' ? (eocState.finish ?? 'pending') : 'not-applicable'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-visible-frame-count={visibleFrameCount} data-visible-code-count={visibleCodeCount} data-delayed-row-count={delayedRowCount} data-delayed-real-count={delayedRealCount} data-fused-lookup-count={fusedLookupCount} data-fused-input-ready={fusedInputReady} data-head-ready={headReady} data-hidden-vector={headReady ? '7,8' : 'waiting'} data-greedy-pick-count={greedyPickCount} data-greedy-scan-codebook={greedyScanCodebook} data-greedy-scan-index={greedyScanIndex} data-greedy-raw-ready={greedyRawReady} data-greedy-mask-ready={greedyMaskReady} data-greedy-next-row={greedyRowReady ? formatRow(HIGGS_GREEDY_DELAYED_ROW) : 'waiting'} data-eoc-delayed-rows={winddownDelayedRowCount} data-eoc-output-rows={cur.scene === 'winddown' ? eocState.outputRows : 0} data-eoc-countdown={cur.scene === 'winddown' ? (eocState.countdown ?? 'none') : 'not-applicable'} data-generation-done={cur.scene === 'winddown' ? eocState.done : false} data-eoc-last-codes={cur.scene === 'winddown' ? formatRow(eocState.lastCodes) : 'not-applicable'} data-eoc-finish={cur.scene === 'winddown' ? (eocState.finish ?? 'pending') : 'not-applicable'} data-reverse-slice-count={reverseSliceCount} data-reverse-restored-cells={reverseRestoredCellCount} data-reverse-matched-rows={reverseMatchedRowCount} data-reverse-active-codebook={reverseActiveCodebook} data-reverse-active-time-row={reverseActiveTimeRow} data-reverse-complete={reverseComplete}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'media'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -312,6 +328,64 @@
         <text data-next-question="reverse-delay" x="150" y="300" text-anchor="middle" class="result" opacity={phase === finalPhase ? 1 : 0}>{t('8 rows → 6 time rows: how?', '8 行 → 6 个时间行：怎么还原？')}</text>
         <text x="150" y="318" text-anchor="middle" class="footnote">{t('constructed tail · codes are sampled, not forced', '构造收尾 · 这些码来自采样，不是强制填入')}</text>
       {/if}
+      {:else if cur.scene === 'reverse'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">reverse-delay = {t('read each codebook’s column', '读每个码本的一竖列')}</text>
+      {#if phone}
+        <text x="18" y="54" class="small">{t('sound decoder = codes → sound', '声音解码器 = 声音码 → 声音')}</text>
+        <text x="18" y="70" class="small">rows=8−(3−1)=6 · restored[t,c]=delayed[t+c,c]</text>
+      {:else}
+        <text x="30" y="77" class="small">rows = L−(N−1) = 8−(3−1) = {HIGGS_REVERSED_ROWS}</text>
+        <text x="30" y="95" class="small">{t('sound decoder = codes → sound', '声音解码器 = 声音码 → 声音')} · restored[t,c] = delayed[t+c,c]</text>
+      {/if}
+      <text x={phone ? 18 : 30} y={phone ? 88 : 118} class="small strong">DELAYED · 8 ROWS</text>
+      <text x={phone ? 174 : 440} y={phone ? 88 : 118} class="small strong">{#if phone}{t(`RESTORED ${reverseRestoredCellCount}/18`, `已还原 · ${reverseRestoredCellCount}/18 格`)}{:else}{t('RESTORED', '已还原')} · {reverseRestoredCellCount}/18 {t('CELLS', '格')}{/if}</text>
+      {#each Array(HIGGS_MINI_CODEBOOKS) as _, c}
+        <text x={phone ? 49 + c * 34 : 82 + c * 88} y={phone ? 104 : 140} text-anchor="middle" class="tag">cb{c}</text>
+        <text x={phone ? 203 + c * 30 : 476 + c * 82} y={phone ? 104 : 140} text-anchor="middle" class="tag">cb{c}</text>
+      {/each}
+      {#each HIGGS_DELAYED_CODES as row, r}
+        <text x={phone ? 28 : 36} y={phone ? 122 + r * 15 : 168 + r * 28} text-anchor="end" class="tag">r{r}</text>
+        {#each row as code, c}
+          {@const special = code === HIGGS_BOC || code === HIGGS_EOC}
+          {@const selected = (reverseActiveCodebook === c && r >= c && r < c + HIGGS_REVERSED_ROWS) || (reverseActiveTimeRow >= 0 && r === reverseActiveTimeRow + c)}
+          <g data-reverse-cell={`${r}-${c}`} data-reverse-selected={selected}>
+            <rect x={phone ? 34 + c * 34 : 44 + c * 88} y={phone ? 112 + r * 15 : 150 + r * 28} width={phone ? 30 : 76} height={phone ? 12 : 26} rx="4" fill={special ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={selected ? 'var(--fg)' : 'var(--line)'} stroke-width={selected ? 2 : 1} />
+            <text x={phone ? 49 + c * 34 : 82 + c * 88} y={phone ? 122 + r * 15 : 168 + r * 28} text-anchor="middle" class="code">{codeText(code)}</text>
+          </g>
+        {/each}
+      {/each}
+      <path d={phone ? 'M 140 170 H 164' : 'M 330 250 H 400'} stroke="var(--fg)" stroke-width="2" />
+      <path d={phone ? 'M 158 164 L 166 170 L 158 176' : 'M 390 242 L 402 250 L 390 258'} stroke="var(--fg)" stroke-width="2" fill="none" />
+      {#each HIGGS_REVERSED_CODES as row, time}
+        <text x={phone ? 184 : 432} y={phone ? 122 + time * 15 : 168 + time * 32} text-anchor="end" class="tag">t{time}</text>
+        {#each row as code, c}
+          {@const shown = c < reverseSliceCount}
+          {@const current = reverseActiveCodebook === c || reverseActiveTimeRow === time}
+          <g data-restored-cell={`${time}-${c}`} opacity={shown ? 1 : 0.12}>
+            <rect x={phone ? 190 + c * 30 : 440 + c * 82} y={phone ? 112 + time * 15 : 150 + time * 32} width={phone ? 26 : 72} height={phone ? 12 : 26} rx="4" fill="var(--accent-soft)" stroke={current && shown ? 'var(--fg)' : 'var(--line)'} stroke-width={current && shown ? 2 : 1} />
+            <text x={phone ? 203 + c * 30 : 476 + c * 82} y={phone ? 122 + time * 15 : 168 + time * 32} text-anchor="middle" class="code">{code}</text>
+          </g>
+        {/each}
+      {/each}
+      <text data-reverse-formula x={phone ? 18 : 30} y={phone ? 244 : 400} class="code strong">
+        {#if phase === 0}{t('Start with cb0: read delayed r0…r5', '先读 cb0：取延迟行 r0…r5')}
+        {:else if reverseActiveCodebook >= 0}cb{reverseActiveCodebook} ← r{reverseActiveCodebook}…r{reverseActiveCodebook + HIGGS_REVERSED_ROWS - 1} = {formatRow(HIGGS_REVERSE_SLICES[reverseActiveCodebook])}
+        {:else if reverseActiveTimeRow >= 0}t{reverseActiveTimeRow} = {reverseSourceRefs(reverseActiveTimeRow)} = {formatRow(HIGGS_REVERSED_CODES[reverseActiveTimeRow])}
+        {:else}{t('restored = Step 1’s original time grid', '还原结果 = 第 1 步原来的时间网格')}{/if}
+      </text>
+      <text data-reverse-status x={phone ? 18 : 30} y={phone ? 260 : 422} class="code">
+        {#if phase === 0}{t('0/18 cells restored · 0/6 rows checked', '已还原 0/18 格 · 已核对 0/6 行')}
+        {:else if reverseActiveCodebook >= 0}{t(`${reverseRestoredCellCount}/18 cells restored · real codes only`, `已还原 ${reverseRestoredCellCount}/18 格 · 全是真实码`)}
+        {:else if reverseActiveTimeRow >= 0}{t(`matches Step 1 · ${reverseMatchedRowCount}/6 rows checked`, `与第 1 步相同 · 已核对 ${reverseMatchedRowCount}/6 行`)}
+        {:else}{t('6/6 rows match · 18 codes → sound decoder', '6/6 行相同 · 18 个真实码 → 声音解码器')}{/if}
+      </text>
+      <rect x={phone ? 18 : 30} y={phone ? 270 : 436} width={phone ? 8 : 10} height={phone ? 8 : 10} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 32 : 48} y={phone ? 278 : 446} class="tag">{t('real codes', '真实码')}</text>
+      <rect x={phone ? 104 : 170} y={phone ? 270 : 436} width={phone ? 8 : 10} height={phone ? 8 : 10} rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 118 : 188} y={phone ? 278 : 446} class="tag">B / E</text>
+      <text data-next-question="streaming" x={W / 2} y={phone ? 300 : 470} text-anchor="middle" class="result" opacity={reverseComplete ? 1 : 0}>{t(phone ? 'Sound decoder: wait for all 8 rows?' : 'Must the sound decoder wait for all eight delayed rows?', phone ? '声音解码器要等齐八行吗？' : '声音解码器必须等齐八个延迟行吗？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'reverse_delay_pattern · no audio decoded' : 'reverse_delay_pattern · B and E stay outside the three slices', phone ? 'reverse_delay_pattern · 这里还不解码' : 'reverse_delay_pattern · B 和 E 不在这三段切片里')}</text>
       {:else}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">greedy = {t('pick the highest score in each codebook', '每个码本都选最高分')}</text>

@@ -45,7 +45,7 @@ export const omniChapters: Chapter[] = [
   { part: 'personaplex', slug: '25-personaplex-realtime', title: 'PersonaPlex: one 80 ms frame at a time', hook: 'Two caller units run three forwards, merge delayed codes, emit PCM16, then end without a flush.', titleZh: 'PersonaPlex：每帧 80 ms', hookZh: '两个声音单元做三次前向，拼好延迟码，输出 PCM16，最后不再补发。', ready: false },
   { part: 'simulmt', slug: '26-hy-simulmt-streaming', title: 'Hy-SimulMT: translate while listening', hook: 'Two partial turns use 22 audio positions; the fresh final uses 21 for the same sound.', titleZh: 'Hy-SimulMT：边听边译', hookZh: '两轮 partial 用 22 个音频位置，fresh final 为同样的声音用 21 个。', ready: false },
   { part: 'firered', slug: '27-firered-tts3-dual-stream', title: 'FireRedTTS3: interleave text and latent patches', hook: 'Two text feeds and one patch feed make 160 ms of speech; replay must not generate a patch twice.', titleZh: 'FireRedTTS3：交错文本与 latent patch', hookZh: '两次文本 feed 加一次 patch feed 产生 160 ms 声音；重放不能重复生成 patch。', ready: false },
-  { part: 'higgs', slug: '28-higgs-tts-delay-streaming', title: 'Higgs TTS: delay and EOC wind-down', hook: 'Cb0’s E leaves one wind-down row; the runner keeps [E,E,18] before reporting EOC.', titleZh: 'Higgs TTS：错开与 EOC 收尾', hookZh: 'cb0 的 E 之后还要再写一行；runner 保留 [E,E,18]，再报告 EOC。', ready: false },
+  { part: 'higgs', slug: '28-higgs-tts-delay-streaming', title: 'Higgs TTS: delay and restore', hook: 'Reverse-delay reads three staggered column slices and restores the original six time rows.', titleZh: 'Higgs TTS：错开与还原', hookZh: 'reverse-delay 读取三段错开的竖列，还原原来的六个时间行。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;

@@ -1,3 +1,22 @@
+## lane k1 · 2026-12-19 · Omni Ch.28 Step 6：reverse-delay 还原六个时间行
+
+- **起点与范围**：HEAD＝`33513306c1`，Step 5 已推，工作树干净。最新 direction／review 没有新指派 P0／P1，按上一作者段续写 Step 6。只新增 Step 6 与 Step 5→6 接缝、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，streaming 留给后续步。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：`rows=L−(N−1)=8−(3−1)=6`。cb0 读取延迟行 r0…r5，cb1 读取 r1…r6，cb2 读取 r2…r7，得到三段错开的竖列。每个时间行再按 `restored[t,c]=delayed[t+c,c]` 从三列各取一个码，还原第 1 步的 18 个真实码，不带入 B／E。来源固定 `codec_delay.py:12-38`、`vocoder_scheduler.py:411-430,475-495` 和公开测试，未运行模型或音频解码。
+- **舞台与接缝**：11 相先逐列填回 6、12、18 格，再逐行核对 t0…t5，达到 6/6 行相同。末相及 reduced-motion 保留两张网格、完整算式、18 个码、6/6 核对和声音解码器交棒。Step 5 的「八行怎样还原六行」由同一批记录直接回答，下一问题指向流式播放是否必须等齐八行。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在。general reviewer 首轮 NO-GO：逐码本读取的是竖列，不是斜线。已改清 caption、舞台、roster、numbers、双语 deep 和接缝；斜线只描述一个时间行的三个来源格。审计也新增逐相选中格 ID 与坐标断言。同一 reviewer 终审 **scoped GO：Step 6 为 12/12、24/24、0 内容洞、0 最终显示洞**。R1：「三列各读六个码，按错开的位置把 18 个码拼回原来的六行。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ch28-audit-s6-r6/report-s6.json` 为 **13 stage entries、123 states（含 2 reduced）＋8 deep states，M1／S0／F0／X0，`failures=[]`**。覆盖 direct／previous、英中桌面与三宽手机、11 相、双语 deep、ARIA、几何和实际字号。33 个竖列状态各只有一个 x 坐标，66 个时间行状态各有三个 x 坐标。最低桌面／手机字 **11.0000006／11.0000036 CSS px**，最大 controls 底边 **842 < 844 px**。负控把可见 cb0 结果 16 改成 99，得到 1 个预期失败并以 1 退出。
+- **硬门**：最终 build **144 页**，临时 ready 已恢复 `ready:false`，transcript roster 已还原；英中目标 mobile 通过；transcript 连跑同 SHA-256 `ce5e7957e270a0e96b0746677ddf24f44cf8020084355a67d04556195a620133`、6 steps、0 flags；Step 6 readability 0；deep-check 6 steps；zh-check all clear；`git diff --check` 通过。检查 URL 显式使用本树 4332，避免误用 4321 的既有服务。
+- **证据边界与剩余**：截图 `.bot/out/ch28-audit-s6-r6/s6-zh-390-direct-p10.png`；当前模型和 reviewer 不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU／vocoder、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一提交接 Step 7 的 streaming；33 个构造声音采样与默认 20／71／75 帧 flush 尚未写。协调 finding 新增／关闭 **0／0**，review.md 的开放项未改。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 6 | 三列各读六个码，按错开的位置把 18 个码拼回原来的六行。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.28 Step 6，用三段竖列和六次逐行核对还原第 1 步的 18 个真实码。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 144 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ch28-audit-s6-r6/s6-zh-390-direct-p10.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-19 · Omni Ch.28 Step 5：EOC 收尾与最后一行保留
 
 - **起点与范围**：HEAD＝`1780a7599b`，Step 4 已推，工作树干净。只新增 Step 5 与 Step 4→5 接缝、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，reverse-delay 与 streaming 留给后续步。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。

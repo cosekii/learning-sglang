@@ -8,6 +8,20 @@
 - 权威审计 **13 stage entries、57 stage states（含 2 reduced）、8 deep entries，failures=[]**；census **M1／S0／F0／X0**；最低桌面／手机字 **11.000006／11.000004 CSS px**，手机 controls 最大底边 **842 < 844 CSS px**。direct／previous 入口覆盖接缝，中文 390 px 代表图已目检。
 - 主线程核对 r7 在 EOC 前 append `[E,E,18]`；构造记录不冒充真实 Higgs／vocoder／GPU 运行。独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读、辅助技术和全站回归未运行。证据 `state/coord-1219-2200-review/fixed-review.md`、`k1-audit/report-s5.json`。
 
+## 2026-12-19 Author review · Step 6 draft
+
+Scope: Step 6 and the Step 5→6 seam. The draft applies reverse-delay to the eight delayed rows and restores Step 1's six time rows. Streaming remains for later steps. The chapter remains `ready:false`.
+
+| Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Final-display holes | Date |
+|---|---|---:|---:|---:|---:|---|
+| 6 | Read six codes down each of three columns; their staggered positions put all 18 codes back into the original six rows. | 12 | 24 | 0 | 0 | 2026-12-19 |
+
+- The independent general reviewer first returned NO-GO: the per-codebook slices were vertical columns, not diagonals. The caption, stage, roster, numbers comment, both deep dives and the Step 5→6 seam now call them staggered columns. Diagonal describes only the three source cells gathered into one restored time row. The same reviewer then returned **scoped GO** at 12/12 readability and 24/24 original criteria with zero content or final-display holes. The pstack reviewer was unavailable because its configured model does not exist.
+- R6 fills one restored column from each vertical slice: cb0 uses delayed r0…r5, cb1 uses r1…r6 and cb2 uses r2…r7. The restored-cell count changes from 0 to 6, 12 and 18. Six later phases gather `delayed[t+c,c]` into each time row and check it against Step 1, reaching 6/6 rows. Reduced motion retains both grids, all 18 codes, the transform and the decoder handoff.
+- DOM audit `.bot/out/ch28-audit-s6-r6/report-s6.json`: 13 stage entries, 123 states including two reduced-motion states, eight deep entries, M1/S0/F0/X0 and `failures=[]`. It checks the selected cell IDs and coordinates: 33 column states have one x position, and 66 time-row states have three x positions. Minimum desktop and phone fonts are 11.0000006 and 11.0000036 CSS px. Maximum phone controls bottom is 842 px; every phone state has a first-screen mechanism object. The negative control changes the visible cb0 result from 16 to 99 and is caught.
+- Gates: final build 144 pages with `ready:false` restored; English chapter and Chinese Step 6 mobile at 360/390/430 px; transcript twice at SHA-256 `ce5e7957e270a0e96b0746677ddf24f44cf8020084355a67d04556195a620133`, six steps and no flags; deep-check six steps; zh-check clear; Step 6 readability zero mechanical problems; `git diff --check` passes.
+- Screenshots are under `.bot/out/ch28-audit-s6-r6/`. This model and the reviewer cannot read PNG input, so no visual inspection is claimed. A real child cold read, real model, vocoder, GPU, assistive-technology checks and full-site regression were not run. Step 7 covers streaming; the 33 constructed samples and default 20/71/75-frame flushes remain for later steps.
+
 ## 2026-12-19 Author review · Step 5 draft
 
 Scope: Step 5 and the Step 4→5 seam. The draft adds post-delay EOC wind-down. Reverse-delay and streaming remain for later steps. The chapter remains `ready:false`.

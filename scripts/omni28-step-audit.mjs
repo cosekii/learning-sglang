@@ -3,10 +3,10 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/';
 const OUT = `${(process.env.OUT || new URL('../.bot/out/ch28-audit/', import.meta.url).pathname).replace(/\/$/, '')}/`;
-const STEP = Number(process.env.STEP || 5);
-const TOTAL = Number(process.env.TOTAL || 5);
+const STEP = Number(process.env.STEP || 6);
+const TOTAL = Number(process.env.TOTAL || 6);
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = [7, 9, 6, 13, 4][STEP - 1];
+const FINAL_PHASE = [7, 9, 6, 13, 4, 10][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 const COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
 mkdirSync(OUT, { recursive: true });
@@ -66,6 +66,10 @@ const stateExpression = `(() => {
     return { id: el.getAttribute('data-eoc-cell') || el.getAttribute('data-reverse-cell'), top: r.top, bottom: r.bottom };
   });
   const firstScreenMechanism = mechanismObjects.find((r) => r.top >= 0 && r.bottom <= innerHeight) || null;
+  const reverseSelected = [...svg.querySelectorAll('[data-reverse-selected="true"]')].map((el) => {
+    const r = el.getBoundingClientRect();
+    return { id: el.getAttribute('data-reverse-cell'), left: r.left, top: r.top };
+  });
   return {
     phase: +fig.dataset.animationPhase,
     counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
@@ -77,6 +81,10 @@ const stateExpression = `(() => {
     delayedRows: +svg.dataset.eocDelayedRows, outputRows: +svg.dataset.eocOutputRows,
     countdown: svg.dataset.eocCountdown, done: svg.dataset.generationDone,
     lastCodes: svg.dataset.eocLastCodes, finish: svg.dataset.eocFinish,
+    reverseSlices: +svg.dataset.reverseSliceCount, restoredCells: +svg.dataset.reverseRestoredCells,
+    matchedRows: +svg.dataset.reverseMatchedRows, reverseCodebook: +svg.dataset.reverseActiveCodebook,
+    reverseTimeRow: +svg.dataset.reverseActiveTimeRow, reverseComplete: svg.dataset.reverseComplete,
+    reverseSelected,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
     captionTop: captionRect?.top, svgBottom: sr.bottom,
@@ -86,35 +94,91 @@ const stateExpression = `(() => {
 })()`;
 new Function(stateExpression);
 
-const trace = [
+const eocTrace = [
   { delayedRows: 6, outputRows: 6, countdown: 'none', done: 'false', lastCodes: '[16,14,12]', finish: 'pending' },
   { delayedRows: 7, outputRows: 7, countdown: '1', done: 'false', lastCodes: '[E,17,15]', finish: 'pending' },
   { delayedRows: 8, outputRows: 7, countdown: '0', done: 'true', lastCodes: '[E,17,15]', finish: 'pending' },
   { delayedRows: 8, outputRows: 8, countdown: '0', done: 'true', lastCodes: '[E,17,15]', finish: 'pending' },
   { delayedRows: 8, outputRows: 8, countdown: '0', done: 'true', lastCodes: '[E,17,15]', finish: 'matched_token(EOC)' },
 ];
+const reverseSlices = [[1,4,7,10,13,16], [2,5,8,11,14,17], [3,6,9,12,15,18]];
+const reverseRows = [[1,2,3], [4,5,6], [7,8,9], [10,11,12], [13,14,15], [16,17,18]];
+const rowText = (row) => `[${row.join(',')}]`;
+const mechanismSignature = (state) => STEP === 6
+  ? [state.reverseSlices, state.restoredCells, state.matchedRows, state.reverseCodebook, state.reverseTimeRow, state.reverseComplete].join('|')
+  : [state.delayedRows, state.outputRows, state.countdown, state.done, state.lastCodes, state.finish].join('|');
 
 function checkStep(scope, state, width) {
-  if (STEP !== 5) return;
-  const expected = { ...trace[state.phase] };
-  if (NEGATIVE && state.phase === 1) expected.countdown = '2';
-  const actual = {
-    delayedRows: state.delayedRows, outputRows: state.outputRows, countdown: state.countdown,
-    done: state.done, lastCodes: state.lastCodes, finish: state.finish,
-  };
-  if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ actual, expected })}`);
-  if (state.phase === FINAL_PHASE) {
-    const zh = scope.startsWith('zh');
-    const required = width >= 600
-      ? zh
-        ? ['r6 · 返回 [E,17,15]', '剩余行=1 · done=false', 'r7 · 返回 [E,E,18]', '输出=8 行 · r7 已追加', '最后输入=[E,17,15]', '结束原因=EOC · 没有下一次输入']
-        : ['r6 · returned [E,17,15]', 'rows left=1 · done=false', 'r7 · returned [E,E,18]', 'output=8 rows · r7 appended', 'last input=[E,17,15]', 'finish reason=EOC · no next input']
-      : zh
-        ? ['r6 [E,17,15] · 剩余=1 · done=false', 'r7 [E,E,18] · 剩余=0 · done=true', '输出=8 行 · 已追加', '最后输入=[E,17,15] · 没有下一次输入', '结束原因=EOC']
-        : ['r6 [E,17,15] · left=1 · done=false', 'r7 [E,E,18] · left=0 · done=true', 'output=8 rows · appended', 'last input=[E,17,15] · no next input', 'finish reason=EOC'];
-    for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
-    if (!state.visibleText.includes('18') || !state.visibleText.includes('done=true')) fail(scope, 'final causal chain missing');
+  const zh = scope.startsWith('zh');
+  if (STEP === 5) {
+    const expected = { ...eocTrace[state.phase] };
+    if (NEGATIVE && state.phase === 1) expected.countdown = '2';
+    const actual = {
+      delayedRows: state.delayedRows, outputRows: state.outputRows, countdown: state.countdown,
+      done: state.done, lastCodes: state.lastCodes, finish: state.finish,
+    };
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ actual, expected })}`);
+    if (state.phase === FINAL_PHASE) {
+      const required = width >= 600
+        ? zh
+          ? ['r6 · 返回 [E,17,15]', '剩余行=1 · done=false', 'r7 · 返回 [E,E,18]', '输出=8 行 · r7 已追加', '最后输入=[E,17,15]', '结束原因=EOC · 没有下一次输入']
+          : ['r6 · returned [E,17,15]', 'rows left=1 · done=false', 'r7 · returned [E,E,18]', 'output=8 rows · r7 appended', 'last input=[E,17,15]', 'finish reason=EOC · no next input']
+        : zh
+          ? ['r6 [E,17,15] · 剩余=1 · done=false', 'r7 [E,E,18] · 剩余=0 · done=true', '输出=8 行 · 已追加', '最后输入=[E,17,15] · 没有下一次输入', '结束原因=EOC']
+          : ['r6 [E,17,15] · left=1 · done=false', 'r7 [E,E,18] · left=0 · done=true', 'output=8 rows · appended', 'last input=[E,17,15] · no next input', 'finish reason=EOC'];
+      for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
+      if (!state.visibleText.includes('18') || !state.visibleText.includes('done=true')) fail(scope, 'final causal chain missing');
+    }
+    return;
   }
+  if (STEP !== 6) return;
+  const phase = state.phase;
+  const expected = {
+    reverseSlices: Math.min(phase, 3), restoredCells: Math.min(phase, 3) * 6,
+    matchedRows: Math.min(Math.max(phase - 3, 0), 6),
+    reverseCodebook: phase >= 1 && phase <= 3 ? phase - 1 : -1,
+    reverseTimeRow: phase >= 4 && phase <= 9 ? phase - 4 : -1,
+    reverseComplete: phase === 10 ? 'true' : 'false',
+  };
+  const actual = {
+    reverseSlices: state.reverseSlices, restoredCells: state.restoredCells, matchedRows: state.matchedRows,
+    reverseCodebook: state.reverseCodebook, reverseTimeRow: state.reverseTimeRow, reverseComplete: state.reverseComplete,
+  };
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${phase} mechanism ${JSON.stringify({ actual, expected })}`);
+  const expectedSelection = expected.reverseCodebook >= 0
+    ? Array.from({ length: 6 }, (_, time) => `${expected.reverseCodebook + time}-${expected.reverseCodebook}`)
+    : expected.reverseTimeRow >= 0
+      ? Array.from({ length: 3 }, (_, c) => `${expected.reverseTimeRow + c}-${c}`)
+      : [];
+  const selectedIds = state.reverseSelected.map((cell) => cell.id);
+  if (JSON.stringify(selectedIds) !== JSON.stringify(expectedSelection)) fail(scope, `phase ${phase} selected geometry ${JSON.stringify({ selectedIds, expectedSelection })}`);
+  if (expected.reverseCodebook >= 0 && new Set(state.reverseSelected.map((cell) => cell.left)).size !== 1) fail(scope, `phase ${phase} codebook slice is not one vertical column`);
+  if (expected.reverseTimeRow >= 0 && new Set(state.reverseSelected.map((cell) => cell.left)).size !== 3) fail(scope, `phase ${phase} time-row sources are not three diagonal columns`);
+  const wording = zh ? 'reverse-delay = 读每个码本的一竖列' : 'reverse-delay = read each codebook’s column';
+  if (!state.visibleText.includes(wording)) fail(scope, `phase ${phase} column wording missing`);
+  let visibleFormula;
+  if (phase === 0) visibleFormula = zh ? '先读 cb0：取延迟行 r0…r5' : 'Start with cb0: read delayed r0…r5';
+  else if (phase <= 3) {
+    const c = phase - 1;
+    visibleFormula = `cb${c} ← r${c}…r${c + 5} = ${rowText(reverseSlices[c])}`;
+    if (NEGATIVE && phase === 1) visibleFormula = visibleFormula.replace('13,16', '13,99');
+  } else if (phase <= 9) {
+    const time = phase - 4;
+    const refs = `[${Array.from({ length: 3 }, (_, c) => `r${time + c}c${c}`).join(',')}]`;
+    visibleFormula = `t${time} = ${refs} = ${rowText(reverseRows[time])}`;
+  } else visibleFormula = zh ? '还原结果 = 第 1 步原来的时间网格' : 'restored = Step 1’s original time grid';
+  if (!state.visibleText.includes(visibleFormula)) fail(scope, `phase ${phase} visible formula missing ${visibleFormula}`);
+  if (phase === FINAL_PHASE) {
+    const required = zh
+      ? ['6/6 行相同 · 18 个真实码 → 声音解码器', phoneQuestion(width, true)]
+      : ['6/6 rows match · 18 codes → sound decoder', phoneQuestion(width, false)];
+    for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
+  }
+}
+
+function phoneQuestion(width, zh) {
+  if (zh) return width < 600 ? '声音解码器要等齐八行吗？' : '声音解码器必须等齐八个延迟行吗？';
+  return width < 600 ? 'Sound decoder: wait for all 8 rows?' : 'Must the sound decoder wait for all eight delayed rows?';
 }
 
 async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
@@ -132,32 +196,32 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       await page.press('ArrowRight');
       await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}'`);
     }
-    const seen = new Set(), started = Date.now();
-    while (Date.now() - started < 15000) {
-      let state = await page.evaluate(stateExpression);
-      if (!state) throw new Error('missing figure');
-      if (!seen.has(state.phase)) {
-        await sleep(350);
+    const seen = new Set();
+    const phasesToCapture = reduced ? [FINAL_PHASE] : Array.from({ length: FINAL_PHASE + 1 }, (_, index) => index);
+    for (const targetPhase of phasesToCapture) {
+      let state = null;
+      while (!state || state.phase !== targetPhase) {
+        await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '${targetPhase}'`, 20000);
+        await sleep(60);
         state = await page.evaluate(stateExpression);
-        seen.add(state.phase);
-        states.push(state);
-        signatures.add([state.delayedRows, state.outputRows, state.countdown, state.done, state.lastCodes, state.finish].join('|'));
-        if (state.counter !== COUNTER) fail(scope, `counter ${state.counter}, expected ${COUNTER}`);
-        if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
-        for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
-        for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
-        for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
-        if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
-        if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
-        if (state.captionTop < state.svgBottom - 1) fail(scope, `caption starts above SVG bottom ${state.captionTop}<${state.svgBottom}`);
-        if (width < 600 && (!state.firstScreenMechanism || state.visibleMechanismCount < 1)) fail(scope, 'no visible first-screen mechanism object');
-        if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
-        checkStep(scope, state, width);
-        if (state.phase === FINAL_PHASE && reduced && (state.visibleText.includes('loops') || state.visibleText.includes('循环'))) fail(scope, 'loop badge visible in reduced motion');
-        if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
+        if (!state) throw new Error('missing figure');
       }
-      if (seen.has(FINAL_PHASE)) break;
-      await sleep(100);
+      seen.add(state.phase);
+      states.push(state);
+      signatures.add(mechanismSignature(state));
+      if (state.counter !== COUNTER) fail(scope, `counter ${state.counter}, expected ${COUNTER}`);
+      if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
+      for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
+      for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
+      for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
+      if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
+      if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
+      if (state.captionTop < state.svgBottom - 1) fail(scope, `caption starts above SVG bottom ${state.captionTop}<${state.svgBottom}`);
+      if (width < 600 && (!state.firstScreenMechanism || state.visibleMechanismCount < 1)) fail(scope, 'no visible first-screen mechanism object');
+      if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
+      checkStep(scope, state, width);
+      if (state.phase === FINAL_PHASE && reduced && (state.visibleText.includes('loops') || state.visibleText.includes('循环'))) fail(scope, 'loop badge visible in reduced motion');
+      if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
     }
     if (!seen.has(FINAL_PHASE)) fail(scope, `saw phases ${[...seen]}, missing ${FINAL_PHASE}`);
     if (reduced && states.length !== 1) fail(scope, `reduced motion states=${states.length}`);
@@ -211,7 +275,10 @@ async function deepEntry(lang, width, height) {
     if ([...record.formulaOverflow, ...record.mathOverflow, ...record.tableOverflow].some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
-    for (const text of ['ac1482826a850bc39a533b0cb5192420559729fc', 'STOP_CODE=-1', 'last_codes', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive']) {
+    const deepRequired = STEP === 6
+      ? ['ac1482826a850bc39a533b0cb5192420559729fc', 'reverse_delay_pattern', 'allow_short=true', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive']
+      : ['ac1482826a850bc39a533b0cb5192420559729fc', 'STOP_CODE=-1', 'last_codes', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive'];
+    for (const text of deepRequired) {
       if (!record.text.includes(text)) fail(scope, `deep missing ${text}`);
     }
     await page.press('Tab');

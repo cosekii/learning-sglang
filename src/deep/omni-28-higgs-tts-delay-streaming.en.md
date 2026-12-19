@@ -254,8 +254,72 @@ Not expanded in this deep dive: batched mixed-phase scheduling, model execution 
 
 ### Next
 
-Step 6 reads the three diagonal slices in these eight rows and restores the original six time rows.
+Step 6 reads three staggered column slices in these eight rows and restores the original six time rows.
 
 Pinned source: `sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc`.
 
 Sources: `sglang_omni/models/higgs_tts/sampler.py:58-80,215-284,487-523`; `sglang_omni/models/higgs_tts/model.py:357-376`; `sglang_omni/models/higgs_tts/model_runner.py:491-505,602-617,746-767`; `tests/unit_test/higgs_tts/test_batched_step.py:195-244,252-282,290-320`; `tests/unit_test/higgs_tts/test_pipeline.py:1033-1066`.
+
+## Step 6 · Columns restore the time rows
+
+> **In one line:** Reverse-delay reads one staggered column slice per codebook and restores Step 1's six time rows with all 18 real codes.
+
+### On the stage
+
+- **Reverse-delay** reads six codes down each codebook's column. The three columns start at r0, r1 and r2. A restored time row then gathers one code from each column; those three source cells form a diagonal. The **sound decoder** turns codes into sound. The input keeps Step 5's eight delayed rows, including their B and E markers.
+- The row count is `L−(N−1)=8−(3−1)=6`. The rule `restored[t,c]=delayed[t+c,c]` uses zero-based time row `t` and codebook `c`, matching Step 2's index convention.
+- The animation takes cb0 from delayed r0 through r5, cb1 from r1 through r6 and cb2 from r2 through r7. These slices contain real codes only, so no B or E marker enters the restored grid.
+- Each slice fills one restored column. The restored-cell count changes from 0 to 6, 12 and 18. The next six phases read one completed time row, name its three source cells and check it against Step 1. The checked-row count reaches 6/6.
+- Blue cells hold real codes and orange cells hold B or E markers, as in Step 2. The final state keeps both grids, `6/6 rows match` and `18 codes → sound decoder`.
+- Phones keep the same delayed and restored records, slice order, source-cell equations, row checks, counters and closing question. The closing question asks whether the sound decoder must wait for all eight delayed rows.
+
+### Formula
+
+$$R=L-(N-1)=8-(3-1)=6$$
+
+$$\mathrm{restored}[t,c]=\mathrm{delayed}[t+c,c],\qquad 0\le t<R$$
+
+$$\mathrm{restored}[:,c]=\mathrm{delayed}[c:c+R,c]$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $L$ | Delayed rows | 8 | Step 5 output |
+| $N$ | Teaching codebooks | 3 | Step 1 |
+| $R$ | Restored time rows | 6 | $L-(N-1)$ |
+| $t$ | Zero-based restored time-row index | 0 through 5 | Output grid |
+| $c$ | Zero-based codebook index | 0, 1, 2 | Step 1 |
+
+### The numbers on the stage
+
+| Codebook | Delayed rows read | Restored column |
+|---|---|---|
+| cb0 | r0 through r5 | [1,4,7,10,13,16] |
+| cb1 | r1 through r6 | [2,5,8,11,14,17] |
+| cb2 | r2 through r7 | [3,6,9,12,15,18] |
+
+| Time row | Source cells | Restored row |
+|---|---|---|
+| t0 | r0c0, r1c1, r2c2 | [1,2,3] |
+| t1 | r1c0, r2c1, r3c2 | [4,5,6] |
+| t2 | r2c0, r3c1, r4c2 | [7,8,9] |
+| t3 | r3c0, r4c1, r5c2 | [10,11,12] |
+| t4 | r4c0, r5c1, r6c2 | [13,14,15] |
+| t5 | r5c0, r6c1, r7c2 | [16,17,18] |
+
+The six restored rows equal Step 1's raw grid. Their `6×3=18` values are real codes, with no BOC or EOC marker.
+
+### Source background · not drawn
+
+`reverse_delay_pattern` allocates a `[R,N]` output and runs `out[:,c]=delayed[c:c+R,c]` for each codebook. It rejects non-2D input. With `L<N`, the default `allow_short=false` raises `ValueError`; `allow_short=true` returns an empty `[0,N]` tensor. `L=N` recovers one time row.
+
+The vocoder's full-decode path returns no audio for no rows or fewer than `N` delayed rows. Otherwise it applies reverse-delay, replaces any remaining code at or above the 1,024 data-code vocabulary with zero and calls `codec.decode`. The three valid slices on this slide contain no marker that needs that replacement. This step performs only the index transformation, not audio decoding.
+
+Not expanded in this deep dive: streaming windows, overlap, sample trimming and the neural vocoder.
+
+### Next
+
+Step 7 lets the sound decoder consume delayed rows before all eight rows have arrived.
+
+Pinned source: `sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc`.
+
+Sources: `sglang_omni/utils/codec_delay.py:12-38`; `sglang_omni/models/higgs_tts/vocoder_scheduler.py:411-430,475-495`; `tests/unit_test/higgs_tts/test_pipeline.py:1832-1861`.

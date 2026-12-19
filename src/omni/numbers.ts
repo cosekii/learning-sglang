@@ -1758,3 +1758,16 @@ if (HIGGS_WINDDOWN_ROW_COUNT !== 1 || HIGGS_WINDDOWN_ROW_INDEX !== HIGGS_DELAYED
 if (HIGGS_EOC_TRACE[1].countdown !== 1 || HIGGS_EOC_TRACE[2].lastCodes.join(',') !== HIGGS_EOC_TRACE[3].lastCodes.join(',') || HIGGS_EOC_TRACE[3].outputRows !== HIGGS_DELAYED_ROWS) {
   throw new Error('The done-producing Higgs row must be appended without replacing last_codes');
 }
+
+// Reverse-delay takes one staggered column slice per codebook and restores the original time rows.
+export const HIGGS_REVERSED_ROWS = HIGGS_DELAYED_ROWS - (HIGGS_MINI_CODEBOOKS - 1);
+export const HIGGS_REVERSE_SLICES = Array.from({ length: HIGGS_MINI_CODEBOOKS }, (_, codebook) =>
+  HIGGS_DELAYED_CODES.slice(codebook, codebook + HIGGS_REVERSED_ROWS).map((row) => row[codebook]));
+export const HIGGS_REVERSED_CODES = Array.from({ length: HIGGS_REVERSED_ROWS }, (_, time) =>
+  Array.from({ length: HIGGS_MINI_CODEBOOKS }, (_, codebook) => HIGGS_REVERSE_SLICES[codebook][time]));
+if (HIGGS_REVERSED_ROWS !== HIGGS_MINI_FRAMES || HIGGS_REVERSED_CODES.flat().length !== HIGGS_DELAYED_REAL_CELLS) {
+  throw new Error('Higgs reverse-delay must restore six time rows and 18 real codes');
+}
+if (HIGGS_REVERSED_CODES.some((row, time) => row.some((code, codebook) => code !== HIGGS_RAW_CODES[time][codebook])) || HIGGS_REVERSED_CODES.flat().some((code) => code === HIGGS_BOC || code === HIGGS_EOC)) {
+  throw new Error('Higgs reverse-delay slices must reproduce Step 1 without BOC or EOC markers');
+}
