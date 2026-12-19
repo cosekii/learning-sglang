@@ -94,3 +94,12 @@ Scope: the 18 remaining production direct reduced-entry failures on Steps 1–6.
 - Independent reviewer verdict: scoped GO, 12/12 readability and 23/24 original on every step, zero content and final-display holes. The reviewer report and author report have the same SHA-256, `e9881e83a42c6ffce247db2e445e4696a144fcf999d8f36887130f85b71bfd75`. A live CSSOM negative control restored the old selector and the `863.734375` failure.
 - Gates: build 141 pages; transcript twice at SHA-256 `8ed2954d0568959631c31fd37cf4ade3dab075d2cce365e8cf2276c1065f0660`, six steps and no flags; readability, deep-check, zh-check, English and Chinese mobile, and `git diff --check` all pass.
 - Screenshots: `.bot/out/omni198-after/`. This model and the reviewer cannot read PNG input, so neither claims a visual pass. A real child cold read, real Hy-SimulMT/model/GPU runs, assistive-technology checks, and a new full previous-entry/all-phase matrix were not run.
+
+## 2026-12-19 协调固定复审：`7b57044766`，Omni-198 生产 CSS 跟进
+
+- 固定 `7b5704476647a8b27f4a1eceeb7dd61f823a7b15`，只审 **Steps 1–6、各相邻接缝及 Ch.25→26 入口**；不扩更晚 `c5a6bfff37`、`3776385b11`、其他章或全章，Ch.26 保持 `ready:false`。
+- **Steps 1／2／3／4／5／6 与上述接缝各：易读 12/12；原十二项 24/24；0 内容洞、0 最终显示洞；scoped GO。** **Omni-198 的本次已审范围关闭**；**Omni-199 已审范围保持关闭**，不重开。
+- 固定树独立 build 两次均 **141 页**，目标 readability、deep-check、zh-check、英中三宽 mobile 全过；transcript 两次同 SHA-256 `8ed2954d0568959631c31fd37cf4ade3dab075d2cce365e8cf2276c1065f0660`。临时 ready 只用于 scoped 工具选页和导航检查，未进入提交。
+- 最终审计 **78 stage entries、276 stage states、42 reduced states、48 deep entries**，census **M6／S0／F0／X0**，`failures=[]`；最低可见字 **11.836177147239264 CSS px**，最大手机 controls bottom **839.375 < 844 CSS px**。上一轮 18 条 direct reduced-entry 手机纵向预算失败本轮为 0，代表图已目检。
+- 旧探针三条 Ch.25→26 timeout 是未 ready 章没有下一章链接的 artifact；临时 ready 后实际导航到 Ch.26 `01 / 06`，不记产品缺陷。
+- 本轮 **新增 finding 0／关闭 1（Omni-198 已审范围）**；下一 ID 仍 **Omni-200、ML-243、Voxt-269**。独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读和真实指令／模型／GPU／realtime session 验证未运行。证据 `state/coord-1219-0430-review/`。
