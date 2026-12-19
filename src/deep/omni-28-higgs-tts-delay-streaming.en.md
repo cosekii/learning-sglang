@@ -203,3 +203,58 @@ The current-best sequences are `1 → 1 → 4`, `5 → 5 → 2` and `6 → 6 →
 Step 5 follows cb0's E marker after the initial delay window, through the one remaining sampler row for this three-codebook example.
 
 Sources: `sglang_omni/models/higgs_tts/sampler.py:176-214,217-284`; `tests/unit_test/higgs_tts/test_batched_step.py:167-188,396-408`.
+
+## Step 5 · Cb0 ends before the other codebooks
+
+> **In one line:** Cb0's E leaves one wind-down row; `[E,E,18]` joins the output before the EOC report.
+
+### On the stage
+
+- **Wind-down** means the rows still needed after cb0 writes E. The initial delay is over, so `delay_count=3`. The stage derives `N−2=1`. Its **rows left** label is the sampler's `eoc_countdown`: exactly one more sampler row remains.
+- The grid keeps Step 2's eight positions. Before r6, six rows are present and the last input is `[16,14,12]`. The r6 card reads `[E,17,15]`, `rows left=1` and `done=false`: cb1 finishes 17 and cb2 writes 15.
+- The r7 card reads `[E,E,18]`, `rows left=0` and `done=true`: cb1 writes E and cb2 finishes 18. **Done** means no more sampling.
+- The animation separates the sampler's returned r7 row from the runner's append. The output count changes from seven to eight rows, while the stage's **last input** stays `[E,17,15]`. The underlying sampler field is `last_codes`. R7 therefore reaches the output but never becomes another normal fused input. The last phase reads `finish reason=EOC`; the implementation's finish is `matched_token(EOC)`.
+- Blue cells are real codes and orange cells are B or E markers, as in Step 2. The footnote states that 17, 15 and 18 are constructed sampled values; the sampler forces the countdown, not those codes.
+
+### Formula
+
+$$d=N=3,\qquad k=N-2=1$$
+
+$$r_{\mathrm{last}}=T+N-2=6+3-2=7$$
+
+$$k:r6=1\rightarrow r7=0,\qquad \mathrm{done}:r6=\mathrm{false}\rightarrow r7=\mathrm{true}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $N$ | Teaching codebooks | 3 | Step 1 |
+| $T$ | Raw time frames | 6 | Step 1 |
+| $d$ | `delay_count` after the initial delay | 3 | $N$ |
+| $k$ | `eoc_countdown`, wind-down rows left | 1, then 0 | $N-2$ |
+| $r_{\mathrm{last}}$ | Zero-based final delayed-row index | 7 | $T+N-2$ |
+
+### The numbers on the stage
+
+| Call | Returned row | Output rows afterward | Countdown | Done | `last_codes` |
+|---|---|---:|---:|---|---|
+| Before r6 | — | 6 | — | false | [16,14,12] |
+| r6 | [E,17,15] | 7 | 1 | false | [E,17,15] |
+| r7 sampled | [E,E,18] | 7 | 0 | true | [E,17,15] |
+| r7 appended | [E,E,18] | 8 | 0 | true | [E,17,15] |
+
+The two tail rows are `N−1=2` rows total: the EOC-detection row and `N−2=1` wind-down row. The last delayed index is `T+N−2=7`, matching Step 2's eight rows.
+
+### Source background · not drawn
+
+Only sampled cb0 EOC starts this termination path, and only after the initial delay. EOC in cb1 or cb2 does not start or accelerate it. For `N≤2`, cb0 EOC finishes immediately; for `N>2`, a later call finishes when the countdown reaches zero. The call that finishes still returns its sampled row. Only a later call that enters already done returns `STOP_CODE=-1` in every codebook.
+
+`model.py` snapshots the old `was_done` before sampling and appends unless the row was already done. It also leaves `last_codes` unchanged on the done-producing call. The runner then reports `FINISH_MATCHED_TOKEN(EOC_ID)`. Public parity tests use eight codebooks; this slide constructs the equivalent three-codebook trace.
+
+Not expanded in this deep dive: batched mixed-phase scheduling, model execution and the vocoder's consumption of the output rows.
+
+### Next
+
+Step 6 reads the three diagonal slices in these eight rows and restores the original six time rows.
+
+Pinned source: `sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc`.
+
+Sources: `sglang_omni/models/higgs_tts/sampler.py:58-80,215-284,487-523`; `sglang_omni/models/higgs_tts/model.py:357-376`; `sglang_omni/models/higgs_tts/model_runner.py:491-505,602-617,746-767`; `tests/unit_test/higgs_tts/test_batched_step.py:195-244,252-282,290-320`; `tests/unit_test/higgs_tts/test_pipeline.py:1033-1066`.

@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { HIGGS_SAMPLE_RATE, HIGGS_FRAME_RATE, HIGGS_REAL_CODEBOOKS, HIGGS_FRAME_MS, HIGGS_SAMPLES_PER_FRAME, HIGGS_CODES_PER_SECOND, HIGGS_MINI_CODEBOOKS, HIGGS_MINI_FRAMES, HIGGS_RAW_CODES, HIGGS_BOC, HIGGS_EOC, HIGGS_DELAYED_ROWS, HIGGS_DELAYED_CODES, HIGGS_DELAYED_REAL_CELLS, HIGGS_DELAYED_BOC_CELLS, HIGGS_DELAYED_EOC_CELLS, HIGGS_CODEBOOK_VOCAB, HIGGS_FUSED_OFFSETS, HIGGS_FIRST_FUSED_IDS, HIGGS_TEACHING_VECTORS, HIGGS_TEACHING_EMBEDDING, HIGGS_HEAD_SCORE_SHAPE, HIGGS_GREEDY_TEMPERATURE, HIGGS_UNSHOWN_CANDIDATES, HIGGS_GREEDY_SCORE_ROWS, HIGGS_GREEDY_RAW_ROW, HIGGS_GREEDY_SCAN_BESTS, HIGGS_NEXT_DELAY_COUNT, HIGGS_GREEDY_DELAYED_ROW } from '../../omni/numbers';
+  import { HIGGS_SAMPLE_RATE, HIGGS_FRAME_RATE, HIGGS_REAL_CODEBOOKS, HIGGS_FRAME_MS, HIGGS_SAMPLES_PER_FRAME, HIGGS_CODES_PER_SECOND, HIGGS_MINI_CODEBOOKS, HIGGS_MINI_FRAMES, HIGGS_RAW_CODES, HIGGS_BOC, HIGGS_EOC, HIGGS_DELAYED_ROWS, HIGGS_DELAYED_CODES, HIGGS_DELAYED_REAL_CELLS, HIGGS_DELAYED_BOC_CELLS, HIGGS_DELAYED_EOC_CELLS, HIGGS_CODEBOOK_VOCAB, HIGGS_FUSED_OFFSETS, HIGGS_FIRST_FUSED_IDS, HIGGS_TEACHING_VECTORS, HIGGS_TEACHING_EMBEDDING, HIGGS_HEAD_SCORE_SHAPE, HIGGS_GREEDY_TEMPERATURE, HIGGS_UNSHOWN_CANDIDATES, HIGGS_GREEDY_SCORE_ROWS, HIGGS_GREEDY_RAW_ROW, HIGGS_GREEDY_SCAN_BESTS, HIGGS_NEXT_DELAY_COUNT, HIGGS_GREEDY_DELAYED_ROW, HIGGS_FINAL_DELAY_COUNT, HIGGS_WINDDOWN_ROW_COUNT, HIGGS_EOC_ROW_INDEX, HIGGS_WINDDOWN_ROW_INDEX, HIGGS_EOC_TRACE } from '../../omni/numbers';
 
-  type Scene = 'media' | 'delay' | 'embedding' | 'sampling';
+  type Scene = 'media' | 'delay' | 'embedding' | 'sampling' | 'winddown';
   type Step = {
     scene: Scene;
     caption: string;
@@ -57,6 +57,15 @@
     phoneTitle: 'SCORES → [4,2,B]',
     phoneTitleZh: '分数 → [4,2,B]',
     phases: ['scores', 'cb0-1', 'cb0-e', 'cb0-4', 'cb1-5', 'cb1-b', 'cb1-2', 'cb2-6', 'cb2-b', 'cb2-3', 'raw', 'mask', 'row', 'question'],
+  }, {
+    scene: 'winddown',
+    caption: 'Cb0’s E leaves one wind-down row. [E,E,18] joins the output before the EOC report.',
+    captionZh: 'cb0 的 E 之后还要再写一行。[E,E,18] 先进入输出，再报告 EOC。',
+    title: 'CB0 ENDS FIRST · ONE WIND-DOWN ROW',
+    titleZh: 'CB0 先结束 · 再写一行收尾',
+    phoneTitle: 'CB0 E → +1 ROW',
+    phoneTitleZh: 'cb0 结束 → 再写一行',
+    phases: ['before', 'eoc', 'winddown', 'append', 'finish'],
   }];
 
   let step = $state(0);
@@ -99,7 +108,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'sampling' ? 328 : cur.scene === 'embedding' ? 300 : 320) : 500);
+  const H = $derived(phone ? (cur.scene === 'sampling' || cur.scene === 'winddown' ? 328 : cur.scene === 'embedding' ? 300 : 320) : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const visibleFrameCount = $derived(Math.min(phase, HIGGS_MINI_FRAMES));
   const visibleCodeCount = $derived(visibleFrameCount * HIGGS_MINI_CODEBOOKS);
@@ -115,6 +124,8 @@
   const greedyRawReady = $derived(cur.scene === 'sampling' && phase >= 10);
   const greedyMaskReady = $derived(cur.scene === 'sampling' && phase >= 11);
   const greedyRowReady = $derived(cur.scene === 'sampling' && phase >= 12);
+  const eocState = $derived(HIGGS_EOC_TRACE[Math.min(phase, HIGGS_EOC_TRACE.length - 1)]);
+  const winddownDelayedRowCount = $derived(cur.scene === 'winddown' ? eocState.delayedRows : 0);
   const greedyBest = (codebook: number) => {
     if (codebook < greedyPickCount) return codeText(HIGGS_GREEDY_RAW_ROW[codebook]);
     if (codebook === greedyScanCodebook) return codeText(HIGGS_GREEDY_SCAN_BESTS[codebook][greedyScanIndex]);
@@ -125,7 +136,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-visible-frame-count={visibleFrameCount} data-visible-code-count={visibleCodeCount} data-delayed-row-count={delayedRowCount} data-delayed-real-count={delayedRealCount} data-fused-lookup-count={fusedLookupCount} data-fused-input-ready={fusedInputReady} data-head-ready={headReady} data-hidden-vector={headReady ? '7,8' : 'waiting'} data-greedy-pick-count={greedyPickCount} data-greedy-scan-codebook={greedyScanCodebook} data-greedy-scan-index={greedyScanIndex} data-greedy-raw-ready={greedyRawReady} data-greedy-mask-ready={greedyMaskReady} data-greedy-next-row={greedyRowReady ? formatRow(HIGGS_GREEDY_DELAYED_ROW) : 'waiting'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-visible-frame-count={visibleFrameCount} data-visible-code-count={visibleCodeCount} data-delayed-row-count={delayedRowCount} data-delayed-real-count={delayedRealCount} data-fused-lookup-count={fusedLookupCount} data-fused-input-ready={fusedInputReady} data-head-ready={headReady} data-hidden-vector={headReady ? '7,8' : 'waiting'} data-greedy-pick-count={greedyPickCount} data-greedy-scan-codebook={greedyScanCodebook} data-greedy-scan-index={greedyScanIndex} data-greedy-raw-ready={greedyRawReady} data-greedy-mask-ready={greedyMaskReady} data-greedy-next-row={greedyRowReady ? formatRow(HIGGS_GREEDY_DELAYED_ROW) : 'waiting'} data-eoc-delayed-rows={winddownDelayedRowCount} data-eoc-output-rows={cur.scene === 'winddown' ? eocState.outputRows : 0} data-eoc-countdown={cur.scene === 'winddown' ? (eocState.countdown ?? 'none') : 'not-applicable'} data-generation-done={cur.scene === 'winddown' ? eocState.done : false} data-eoc-last-codes={cur.scene === 'winddown' ? formatRow(eocState.lastCodes) : 'not-applicable'} data-eoc-finish={cur.scene === 'winddown' ? (eocState.finish ?? 'pending') : 'not-applicable'}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'media'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -236,6 +247,71 @@
       </g>
       {#if !phone}<text x="360" y="474" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('lookups → [111,222] → backbone → hidden [7,8] → head', '查表 → [111,222] → backbone → hidden [7,8] → head')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed vectors · shared input and head' : 'Constructed vectors · the modality embedding and head share this table', phone ? '构造向量 · 输入和 head 共享此表' : '构造向量 · modality embedding 和 head 共享这张表')}</text>
+      {:else if cur.scene === 'winddown'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">wind-down = {t('rows still needed after cb0’s E', 'cb0 写 E 后仍需补完的行')}</text>
+      {#if phone}
+        <text x="18" y="54" class="small">N=3 · N−2={HIGGS_WINDDOWN_ROW_COUNT} {t('row · done=true stops sampling', '行 · done=true 停止采样')}</text>
+      {:else}
+        <text x="30" y="77" class="small">N=3 · N−2={HIGGS_WINDDOWN_ROW_COUNT} {t('row', '行')} · delay_count={HIGGS_FINAL_DELAY_COUNT}</text>
+        <text x="30" y="95" class="small">done=true → {t('no more sampling', '停止采样')}</text>
+      {/if}
+      {#each Array(HIGGS_MINI_CODEBOOKS) as _, c}
+        <text x={phone ? 69 + c * 66 : 82 + c * 88} y={phone ? 68 : 130} text-anchor="middle" class="tag">cb{c}</text>
+      {/each}
+      {#each HIGGS_DELAYED_CODES as row, r}
+        {@const shown = r < eocState.delayedRows}
+        <text x={phone ? 18 : 30} y={phone ? 88 + r * 14 : 168 + r * 32} class="tag">r{r}</text>
+        {#each row as code, c}
+          {@const special = code === HIGGS_BOC || code === HIGGS_EOC}
+          <g data-eoc-cell={`${r}-${c}`} opacity={shown ? 1 : 0.12}>
+            <rect x={phone ? 40 + c * 66 : 44 + c * 88} y={phone ? 76 + r * 14 : 150 + r * 32} width={phone ? 58 : 76} height={phone ? 12 : 26} rx="4" fill={special ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={r === eocState.delayedRows - 1 ? 'var(--fg)' : 'var(--line)'} stroke-width={r === eocState.delayedRows - 1 ? 2 : 1} />
+            <text x={phone ? 69 + c * 66 : 82 + c * 88} y={phone ? 88 + r * 14 : 168 + r * 32} text-anchor="middle" class="code">{codeText(code)}</text>
+          </g>
+        {/each}
+      {/each}
+      {#if !phone}
+        <text x="400" y="132" class="small strong">{t('RETURNED ROWS AND STATE', '返回的行与状态')}</text>
+        <text x="400" y="154" class="code">{t('before r6 · 6 rows · last input=r5', 'r6 前 · 6 行 · 最后输入=r5')}</text>
+        <g data-eoc-detection opacity={phase >= 1 ? 1 : 0}>
+          <rect x="390" y="166" width="300" height="100" rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--fg)' : 'var(--line)'} />
+          <text x="408" y="190" class="code strong">r6 · {t('returned', '返回')} {formatRow(HIGGS_DELAYED_CODES[HIGGS_EOC_ROW_INDEX])}</text>
+          <text x="408" y="214" class="code">{t('rows left=1 · done=false', '剩余行=1 · done=false')}</text>
+          <text x="408" y="238" class="code">{t('output=7 rows · last input=r6', '输出=7 行 · 最后输入=r6')}</text>
+          <text x="408" y="256" class="tag">{t('cb1 finishes 17 · cb2 writes 15', 'cb1 写完 17 · cb2 写入 15')}</text>
+        </g>
+        <g data-eoc-winddown opacity={phase >= 2 ? 1 : 0}>
+          <rect x="390" y="280" width="300" height="126" rx="8" fill="var(--bg)" stroke={phase >= 2 ? 'var(--fg)' : 'var(--line)'} />
+          <text x="408" y="304" class="code strong">r7 · {t('returned', '返回')} {formatRow(HIGGS_DELAYED_CODES[HIGGS_WINDDOWN_ROW_INDEX])}</text>
+          <text x="408" y="328" class="code">{t('rows left=0 · done=true', '剩余行=0 · done=true')}</text>
+          <text x="408" y="352" class="code">{t(`output=${eocState.outputRows} rows`, `输出=${eocState.outputRows} 行`)} · {phase >= 3 ? t('r7 appended', 'r7 已追加') : t('not appended yet', '尚未追加')}</text>
+          <text x="408" y="376" class="code">{t('last input', '最后输入')}={formatRow(eocState.lastCodes)}</text>
+          <text x="408" y="396" class="tag">{t('cb1 writes E · cb2 finishes 18', 'cb1 写入 E · cb2 写完 18')}</text>
+        </g>
+        <text x="400" y="430" class="code" opacity={phase >= 3 ? 1 : 0}>{phase >= 4 ? t('finish reason=EOC · no next input', '结束原因=EOC · 没有下一次输入') : t('r7 appended · no next input', 'r7 已追加 · 没有下一次输入')}</text>
+        <rect x="30" y="424" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="48" y="433" class="tag">{t('blue = real codes', '蓝 = 真实码')}</text>
+        <rect x="180" y="424" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="198" y="433" class="tag">{t('orange = B / E markers', '橙 = B / E 标记')}</text>
+        <text data-next-question="reverse-delay" x="360" y="468" text-anchor="middle" class="result" opacity={phase === finalPhase ? 1 : 0}>{t('Eight delayed rows must become six time rows. How?', '八个延迟行怎样还原成六个时间行？')}</text>
+        <text x="360" y="490" text-anchor="middle" class="footnote">{t('Constructed tail rows · the sampler does not force 17, 15 or 18', '构造收尾行 · 采样器不强制 17、15 或 18')}</text>
+      {:else}
+        <g data-eoc-detection opacity={phase >= 1 ? 1 : 0}>
+          <text x="26" y="202" class="code">r6 {formatRow(HIGGS_DELAYED_CODES[HIGGS_EOC_ROW_INDEX])} · {t('left=1', '剩余=1')} · done=false</text>
+        </g>
+        <g data-eoc-winddown opacity={phase >= 2 ? 1 : 0}>
+          <text x="26" y="218" class="code">r7 {formatRow(HIGGS_DELAYED_CODES[HIGGS_WINDDOWN_ROW_INDEX])} · {t('left=0', '剩余=0')} · done=true</text>
+          <text x="26" y="234" class="code">{t(`output=${eocState.outputRows} rows`, `输出=${eocState.outputRows} 行`)} · {phase >= 3 ? t('appended', '已追加') : t('pending', '待追加')}</text>
+        </g>
+        <text x="26" y="250" class="code">{t('last input', '最后输入')}={formatRow(eocState.lastCodes)}{phase >= 3 ? t(' · no next input', ' · 没有下一次输入') : ''}</text>
+        <text x="26" y="266" class="code" opacity={phase >= 4 ? 1 : 0}>{t('finish reason=EOC', '结束原因=EOC')}</text>
+        <rect x="18" y="276" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="32" y="284" class="tag">{t('real', '真实码')}</text>
+        <rect x="104" y="276" width="8" height="8" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="118" y="284" class="tag">B / E</text>
+        <text data-next-question="reverse-delay" x="150" y="300" text-anchor="middle" class="result" opacity={phase === finalPhase ? 1 : 0}>{t('8 rows → 6 time rows: how?', '8 行 → 6 个时间行：怎么还原？')}</text>
+        <text x="150" y="318" text-anchor="middle" class="footnote">{t('constructed tail · codes are sampled, not forced', '构造收尾 · 这些码来自采样，不是强制填入')}</text>
+      {/if}
       {:else}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">greedy = {t('pick the highest score in each codebook', '每个码本都选最高分')}</text>

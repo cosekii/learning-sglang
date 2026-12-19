@@ -203,3 +203,58 @@ $$r_c=\begin{cases}g_c,&c\le d\\B,&c>d\end{cases}\qquad d=1$$
 第 5 步在初始延迟窗口结束后跟随 cb0 的 E 标记，看完这个三码本例子还剩的一行采样。
 
 来源：`sglang_omni/models/higgs_tts/sampler.py:176-214,217-284`；`tests/unit_test/higgs_tts/test_batched_step.py:167-188,396-408`。
+
+## 第 5 步 · cb0 比其他码本先结束
+
+> **一句话：** cb0 的 E 之后还要再写一行；`[E,E,18]` 先进入输出，再报告 EOC。
+
+### 图上是什么
+
+- **wind-down（收尾）**是 cb0 写 E 后仍需补完的行。初始 delay 已结束，所以 `delay_count=3`。图上写出 `N−2=1`。**剩余行**（手机写 **剩余**）对应采样器的 `eoc_countdown`，也就是还剩一行采样。
+- 网格保留第 2 步的八个位置。r6 之前已有六行，最后输入是 `[16,14,12]`。r6 卡片写着 `[E,17,15]`、`剩余行=1`（手机写 `剩余=1`）和 `done=false`：cb1 写完 17，cb2 写入 15。
+- r7 卡片写着 `[E,E,18]`、`剩余行=0`（手机写 `剩余=0`）和 `done=true`：cb1 写入 E，cb2 写完 18。**done** 表示不再采样。
+- 动画先让采样器返回 r7，再让 runner 追加这一行。输出从七行变成八行，图上的 **最后输入**仍是 `[E,17,15]`，对应采样器的 `last_codes` 字段。因此，r7 会进入输出，却不会成为下一次普通的融合输入。最后一相写着 `结束原因=EOC`，对应实现里的 `matched_token(EOC)`。
+- 蓝格是真实码，橙格是 B 或 E 标记，与第 2 步相同。脚注写明 17、15 和 18 是构造的采样值；采样器强制改变 countdown，并不强制填入这些码。
+
+### 公式
+
+$$d=N=3,\qquad k=N-2=1$$
+
+$$r_{\mathrm{last}}=T+N-2=6+3-2=7$$
+
+$$k:r6=1\rightarrow r7=0,\qquad \mathrm{done}:r6=\mathrm{false}\rightarrow r7=\mathrm{true}$$
+
+| 符号 | 含义 | 本图数值 | 来源 |
+|---|---|---:|---|
+| $N$ | 教学码本数 | 3 | 第 1 步 |
+| $T$ | 原始时间帧数 | 6 | 第 1 步 |
+| $d$ | 初始 delay 结束后的 `delay_count` | 3 | $N$ |
+| $k$ | `eoc_countdown`，剩余的收尾行数 | 1，然后 0 | $N-2$ |
+| $r_{\mathrm{last}}$ | 从 0 开始的最后延迟行索引 | 7 | $T+N-2$ |
+
+### 代入图上的数
+
+| 调用 | 返回行 | 之后的输出行数 | countdown | done | `last_codes` |
+|---|---|---:|---:|---|---|
+| r6 之前 | — | 6 | — | false | [16,14,12] |
+| r6 | [E,17,15] | 7 | 1 | false | [E,17,15] |
+| r7 已采样 | [E,E,18] | 7 | 0 | true | [E,17,15] |
+| r7 已追加 | [E,E,18] | 8 | 0 | true | [E,17,15] |
+
+尾部共有 `N−1=2` 行：发现 EOC 的一行，加 `N−2=1` 行收尾。最后延迟行索引是 `T+N−2=7`，与第 2 步的八行一致。
+
+### 源码背景 · 未画出
+
+只有 cb0 采样出 EOC 才会进入这条结束路径，而且必须在初始 delay 之后。cb1 或 cb2 的 EOC 不会启动或加速结束。`N≤2` 时，cb0 的 EOC 会立即结束；`N>2` 时，后续调用在 countdown 归零时结束。产生结束状态的这次调用仍返回采样行。只有下一次进入时已经结束，才在每个码本返回 `STOP_CODE=-1`。
+
+`model.py` 在采样前保存旧的 `was_done`，只要这行进入时还没结束，就把它追加到输出。产生结束状态的调用也不更新 `last_codes`。随后 runner 报告 `FINISH_MATCHED_TOKEN(EOC_ID)`。公开 parity 测试使用 8 个码本；本图构造的是等价的 3 码本轨迹。
+
+不在本步深入展开：batch 中混合相位的调度、模型执行和 vocoder 怎样消费这些输出行。
+
+### 接下来
+
+第 6 步读取这八行里的三条斜线，还原原来的六个时间行。
+
+固定出处：`sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc`。
+
+来源：`sglang_omni/models/higgs_tts/sampler.py:58-80,215-284,487-523`；`sglang_omni/models/higgs_tts/model.py:357-376`；`sglang_omni/models/higgs_tts/model_runner.py:491-505,602-617,746-767`；`tests/unit_test/higgs_tts/test_batched_step.py:195-244,252-282,290-320`；`tests/unit_test/higgs_tts/test_pipeline.py:1033-1066`。

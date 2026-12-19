@@ -1729,3 +1729,32 @@ if (HIGGS_UNSHOWN_CANDIDATES !== 1023 || HIGGS_GREEDY_SCORE_ROWS.some((row) => r
 if (HIGGS_GREEDY_RAW_ROW.join(',') !== '4,2,3' || HIGGS_GREEDY_DELAYED_ROW.join(',') !== `4,2,${HIGGS_BOC}` || HIGGS_GREEDY_SCAN_BESTS.map((row) => row.join(',')).join('|') !== '1,1,4|5,5,2|6,6,3') {
   throw new Error('Higgs greedy scans must update the current best and produce [4,2,3], then [4,2,B] after the delay mask');
 }
+
+// Post-delay EOC wind-down: the final sampled row is retained before the runner reports EOC.
+export const HIGGS_FINAL_DELAY_COUNT = HIGGS_MINI_CODEBOOKS;
+export const HIGGS_WINDDOWN_ROW_COUNT = HIGGS_MINI_CODEBOOKS - 2;
+export const HIGGS_EOC_ROW_INDEX = HIGGS_MINI_FRAMES;
+export const HIGGS_WINDDOWN_ROW_INDEX = HIGGS_MINI_FRAMES + HIGGS_WINDDOWN_ROW_COUNT;
+export const HIGGS_EOC_ROW = HIGGS_DELAYED_CODES[HIGGS_EOC_ROW_INDEX];
+export const HIGGS_WINDDOWN_ROW = HIGGS_DELAYED_CODES[HIGGS_WINDDOWN_ROW_INDEX];
+export const HIGGS_STOP_CODE = -1;
+export const HIGGS_EOC_TRACE: readonly {
+  delayedRows: number;
+  outputRows: number;
+  countdown: number | null;
+  done: boolean;
+  lastCodes: readonly number[];
+  finish: string | null;
+}[] = [
+  { delayedRows: 6, outputRows: 6, countdown: null, done: false, lastCodes: HIGGS_DELAYED_CODES[5], finish: null },
+  { delayedRows: 7, outputRows: 7, countdown: HIGGS_WINDDOWN_ROW_COUNT, done: false, lastCodes: HIGGS_EOC_ROW, finish: null },
+  { delayedRows: 8, outputRows: 7, countdown: 0, done: true, lastCodes: HIGGS_EOC_ROW, finish: null },
+  { delayedRows: 8, outputRows: 8, countdown: 0, done: true, lastCodes: HIGGS_EOC_ROW, finish: null },
+  { delayedRows: 8, outputRows: 8, countdown: 0, done: true, lastCodes: HIGGS_EOC_ROW, finish: 'matched_token(EOC)' },
+];
+if (HIGGS_WINDDOWN_ROW_COUNT !== 1 || HIGGS_WINDDOWN_ROW_INDEX !== HIGGS_DELAYED_ROWS - 1 || HIGGS_EOC_ROW.join(',') !== `${HIGGS_EOC},17,15` || HIGGS_WINDDOWN_ROW.join(',') !== `${HIGGS_EOC},${HIGGS_EOC},18`) {
+  throw new Error('Three codebooks need one wind-down row after cb0 EOC, ending at [E,E,18]');
+}
+if (HIGGS_EOC_TRACE[1].countdown !== 1 || HIGGS_EOC_TRACE[2].lastCodes.join(',') !== HIGGS_EOC_TRACE[3].lastCodes.join(',') || HIGGS_EOC_TRACE[3].outputRows !== HIGGS_DELAYED_ROWS) {
+  throw new Error('The done-producing Higgs row must be appended without replacing last_codes');
+}

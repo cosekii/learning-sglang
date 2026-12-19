@@ -1,5 +1,19 @@
 # Omni Ch.28 · Higgs TTS: delay, restore and stream
 
+## 2026-12-19 Author review · Step 5 draft
+
+Scope: Step 5 and the Step 4→5 seam. The draft adds post-delay EOC wind-down. Reverse-delay and streaming remain for later steps. The chapter remains `ready:false`.
+
+| Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Final-display holes | Date |
+|---|---|---:|---:|---:|---:|---|
+| 5 | Cb0 says stop first, but cb2 still has to write 18, so one more row enters the output before the EOC report. | 12 | 24 | 0 | 0 | 2026-12-19 |
+
+- The independent general reviewer returned NO-GO twice. The fixes replaced unexplained implementation terms with plain stage language, hid future cards, retained the phone append and done states, and translated the Chinese causal chain. The same reviewer then returned **scoped GO** at 12/12 readability and 24/24 original criteria with zero content or final-display holes. The pstack reviewer was unavailable because its configured model does not exist.
+- R6 sets `eoc_countdown=N−2=1` and returns `[E,17,15]` with done false. R7 returns `[E,E,18]`, reaches done true, and is appended. The last input stays `[E,17,15]`; the sampler forces the countdown, not the constructed tail codes. The stage uses plain rows-left, last-input and finish-reason labels while the deep dive maps them to the source fields.
+- DOM audit `.bot/out/ch28-audit-s5/report-s5.json`: 13 stage entries, 57 states including two reduced-motion states, eight deep entries, M1/S0/F0/X0 and `failures=[]`. Minimum desktop and phone fonts are 11.000006 and 11.000004 CSS px; maximum phone controls bottom is 842 px. The negative control changes the expected r6 countdown to two and is caught.
+- Gates: final build 144 pages with `ready:false` restored; English chapter and Chinese Step 5 mobile at 360/390/430 px; transcript twice at SHA-256 `b35fb3ce32db798b6223e31478b821a7ed222b26afaf67292b80ff95d65f5d56`, five steps and no flags; deep-check five steps; zh-check clear; Step 5 readability zero mechanical problems; `git diff --check` passes.
+- Screenshots are under `.bot/out/ch28-audit-s5/`. This model cannot read PNG input, so no visual inspection is claimed. A real child cold read, real model, vocoder, GPU, assistive-technology checks and full-site regression were not run.
+
 ## 2026-12-19 Author review · Step 4 draft
 
 Scope: Step 4 and the Step 3→4 seam. The draft covers delay, the shared code table and greedy sampling inside the initial delay window. EOC wind-down remains for Step 5. The chapter remains `ready:false`.
