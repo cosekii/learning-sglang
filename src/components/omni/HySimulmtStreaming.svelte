@@ -582,6 +582,6 @@
     .tag { font-size: 11px; }
     .footnote { font-size: 11px; }
     :global(.controls .buttons .chapter) { max-width: 50%; }
-    :global(.controls .caption) { min-height: calc(1.05rem * var(--lh) * 4); }
+    :global(.viz > .controls .caption) { min-height: calc(1.05rem * var(--lh) * 4); }
   }
 </style>

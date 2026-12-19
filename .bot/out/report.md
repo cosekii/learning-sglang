@@ -1,3 +1,27 @@
+## lane k1 · 2026-12-19 · Omni-198：Ch.26 生产版手机纵向预算
+
+- **起点与范围**：HEAD＝`74134cefb1`，工作树干净。按 direction 只修 Omni Ch.26 Steps 1–6 剩余的 18 条 direct reduced-entry 手机纵向预算失败，不改 Omni-199、其他章、其他书或 `.bot/memory/`。改动为一个 CSS selector、评分卡和本报告。类型为「修旧」，本轮 P2 计数 **1／2**，章保持 `ready:false`，协调 finding 保持开放，新增／关闭协调 finding **0／0**。最新回归只有 `(exit 127)`，没有可定位布局行。
+- **根因**：开发版采用本章四行 caption 下限；生产版后加载 StepControls 的同优先级五行规则，使 caption 高从 **97.4375** 增至 **121.796875 CSS px**，恰好多出 **24.359375 px** 并越出首屏。selector 改为 `.viz > .controls .caption` 后，本章四行规则稳定生效。caption 文字、span 高度、字号、SVG、相位和记录均未改，没有靠隐藏文字或缩小字体压高。
+- **Omni-198 修复结果**：修前生产版 **36 entries、18 failures**，每步 3 条，最大 controls 底边 **863.734375 > 844**；修后同矩阵 **36 entries、0 failures**，最大底边 **839.375**，最低可见 SVG 字 **11.836177147239264 CSS px**。此前失败的 18 项只有 caption／controls／document 高度变化，文字和 SVG 几何不变。报告 `.bot/out/omni198-preview-before/report.json` 与 `.bot/out/omni198-after/report.json`。
+- **独立 reviewer**：general reviewer 终审 **scoped GO：六步均 12/12、23/24、0 内容洞、0 最终显示洞**，must-fix 0。reviewer 复跑报告与作者修后报告逐字相同，SHA-256 均为 `e9881e83a42c6ffce247db2e445e4696a144fcf999d8f36887130f85b71bfd75`。CSSOM 负控恢复旧 selector 后重现 **863.734375**，恢复新 selector 后回到 **839.375**；英文和中文 430 px 的 Step 6 控件均通过可见性与点击检查。真实儿童冷读未运行。
+- **硬门**：最终 build **141 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `8ed2954d0568959631c31fd37cf4ade3dab075d2cce365e8cf2276c1065f0660`、6 steps、0 flags；readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **环境与剩余**：代表图 `.bot/out/omni198-after/s6-en-430-direct-reduced.png`。当前模型和 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实 Hy-SimulMT／模型／GPU、辅助技术和新的全量 previous-entry／all-phase 矩阵未运行；既有机制证据未因本次纯 CSS 改动重采。检查使用本树 **4332** dev server 与 **4334** preview，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一步由 direction 决定。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | 模型收到一半声音就能试一次，final-only 会等整段。 | 12 | 23 | 0 | 0 |
+| 2 | 1.6 秒声音先变成 160 个 mel 帧，再压成 21 帧，两两合并成 11 格。 | 12 | 23 | 0 | 0 |
+| 3 | 空回答也会记住声音到哪里结束，下次请求接着用。 | 12 | 23 | 0 | 0 |
+| 4 | 第二个请求重发两半声音和空轮，所以两个 11 格变成 22 格。 | 12 | 23 | 0 | 0 |
+| 5 | final 不带历史，把同样的声音按一条偶数链放进 21 格。 | 12 | 23 | 0 | 0 |
+| 6 | 客户端用最终译文替换 partial，并用最终译文完成。 | 12 | 23 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.26 Steps 1–6 的 Omni-198 作者返工，修掉生产版 caption 级联导致的 18 条手机纵向预算失败。
+general reviewer 终审 scoped GO：六步均 12/12、23/24、0＋0 洞；协调 finding 保持开放，新增／关闭 0／0。
+build 141 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与生产版 36 项审计全过。
+截图 `.bot/out/omni198-after/s6-en-430-direct-reduced.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4334/learning-sglang/omni/ch/26-hy-simulmt-streaming/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-18 · Omni-198/199：Ch.26 手机首屏与标题碰撞
 
 - **起点与范围**：HEAD＝`d53ca2d840`，工作树干净。按 direction 只修 Omni Ch.26 Steps 1–6 及相邻接缝的手机 controls／纵向阅读和标题／图例碰撞，不扩写 Hy-SimulMT，不改其他章、其他书或 `.bot/memory/`。两次提交为 `32ed963380` 和 rebase 后的 `9596618b9b`；改动为组件、评分卡和本报告。类型为「修旧」，本轮 P2 计数 **2／2**，章保持 `ready:false`，协调 finding 不由本线关闭。

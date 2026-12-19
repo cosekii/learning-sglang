@@ -75,3 +75,22 @@ Step 6 evidence: the blue legend without a matching domain object is gone; `tran
 - v6 审计 **78 stage entries、276 stage states、42 reduced states、48 deep entries**，census **M6／S0／F0／X0**，最低可见字 **11.836177147239264 CSS px**；生成 108 张 PNG，要求的中文手机终相与代表图已目检。
 - 仍有 **18 条 direct reduced-entry 手机纵向预算失败**，每步 3 条，落在英文 390／430 px 与中文 430 px；最大 controls bottom **863.734375 > 844 CSS px**。这就是各步唯一的一组最终显示洞。
 - 主线程按 pinned `sglang-omni@1501ae488bb694b5ae4631bb7d631648bc649f3e` 核对六条机制链，Step 2 的 encoder 白话解释仍在，故 **0 内容洞**。独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读和真实指令／模型／GPU／realtime session 验证未运行。证据 `state/coord-1219-0230-review/fixed-review.md`、`omni26-audit-v6/`。
+
+## 2026-12-19 Author follow-up · Omni-198 production CSS order
+
+Scope: the 18 remaining production direct reduced-entry failures on Steps 1–6. One selector changes from `.controls .caption` to `.viz > .controls .caption`; the four-line value, caption text, SVG, phases, and records stay unchanged. Ch.26 stays `ready:false`, Omni-199 stays closed, and the coordinator finding stays open.
+
+| Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Final-display holes |
+|---|---|---:|---:|---:|---:|
+| 1 | The model can try halfway and at the end; final-only waits for the end. | 12 | 23 | 0 | 0 |
+| 2 | One 1.6-second turn changes from 160 mel frames to 21 condensed frames, then pairing makes 11 sound slots. | 12 | 23 | 0 | 0 |
+| 3 | An empty answer still saves where its sound ended for the next request. | 12 | 23 | 0 | 0 |
+| 4 | Request 2 sends both halves and the empty turn, so two 11-slot turns make 22. | 12 | 23 | 0 | 0 |
+| 5 | The final drops history and reads one even chain, so the same sound needs 21 slots instead of 22. | 12 | 23 | 0 | 0 |
+| 6 | The client replaces the partial text with the final and completes with that final text. | 12 | 23 | 0 | 0 |
+
+- Production loaded StepControls' equally specific five-line rule after the chapter rule. The stronger chapter selector restores the intended four-line floor. It does not hide text or shrink fonts.
+- The production matrix went from 18 failures and a maximum controls bottom of `863.734375` to 36 entries with no failures and a maximum of `839.375`. The minimum font is `11.836177147239264` CSS px.
+- Independent reviewer verdict: scoped GO, 12/12 readability and 23/24 original on every step, zero content and final-display holes. The reviewer report and author report have the same SHA-256, `e9881e83a42c6ffce247db2e445e4696a144fcf999d8f36887130f85b71bfd75`. A live CSSOM negative control restored the old selector and the `863.734375` failure.
+- Gates: build 141 pages; transcript twice at SHA-256 `8ed2954d0568959631c31fd37cf4ade3dab075d2cce365e8cf2276c1065f0660`, six steps and no flags; readability, deep-check, zh-check, English and Chinese mobile, and `git diff --check` all pass.
+- Screenshots: `.bot/out/omni198-after/`. This model and the reviewer cannot read PNG input, so neither claims a visual pass. A real child cold read, real Hy-SimulMT/model/GPU runs, assistive-technology checks, and a new full previous-entry/all-phase matrix were not run.
