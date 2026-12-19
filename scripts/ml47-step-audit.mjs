@@ -6,8 +6,8 @@ const OUT = process.env.OUT || new URL('../.bot/out/ml47-audit/', import.meta.ur
 const NEGATIVE = process.env.NEGATIVE === '1';
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const STEP = Number(process.env.STEP || 1);
-const TOTAL = Number(process.env.TOTAL || 5);
-const FINAL_PHASE = STEP === 1 ? 8 : STEP === 3 ? 3 : 4;
+const TOTAL = Number(process.env.TOTAL || 6);
+const FINAL_PHASE = STEP === 1 ? 8 : STEP === 3 ? 3 : STEP === 6 ? 5 : 4;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -86,6 +86,14 @@ const stateExpression = `(() => {
     return { text: el.textContent.trim(), left: r.left - descriptorCard.left, right: r.right - descriptorCard.right,
       top: r.top - descriptorCard.top, bottom: r.bottom - descriptorCard.bottom };
   }).filter((r) => r.left < -1 || r.right > 1 || r.top < -1 || r.bottom > 1) : [];
+  const scaleCardOverflow = [...fig.querySelectorAll('[data-scale-card]')].flatMap((card) => {
+    const bounds = card.getBoundingClientRect();
+    return [...card.parentElement.querySelectorAll('text')].filter(shown).map((el) => {
+      const r = el.getBoundingClientRect();
+      return { text: el.textContent.trim(), left: r.left - bounds.left, right: r.right - bounds.right,
+        top: r.top - bounds.top, bottom: r.bottom - bounds.bottom };
+    }).filter((r) => r.left < -1 || r.right > 1 || r.top < -1 || r.bottom > 1);
+  });
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
   const captionEl = document.querySelector('.caption');
@@ -96,7 +104,7 @@ const stateExpression = `(() => {
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, footnoteCollisions, descriptorCardOverflow, undefinedVars, firstFill, mechanism, owners,
+    overflow, overlaps, footnoteCollisions, descriptorCardOverflow, scaleCardOverflow, undefinedVars, firstFill, mechanism, owners,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
     svgHeight: sr.height, documentHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight,
@@ -144,6 +152,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         for (const item of state.footnoteCollisions) fail(scope, `phase ${state.phase} footnote collision ${JSON.stringify(item)}`);
         for (const item of state.descriptorCardOverflow) fail(scope, `phase ${state.phase} descriptor card overflow ${JSON.stringify(item)}`);
+        for (const item of state.scaleCardOverflow) fail(scope, `phase ${state.phase} scale card overflow ${JSON.stringify(item)}`);
         for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
         if (state.firstFill === 'rgb(0, 0, 0)') fail(scope, 'shape fell back to black');
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
@@ -347,7 +356,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
               if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
             }
           }
-        } else {
+        } else if (STEP === 5) {
           const expectedRuleState = (at) => state.phase < at ? 'waiting' : state.phase === at ? 'current' : 'complete';
           const expectedCurrent = ['blackwell-async', 'blackwell-mma', 'blackwell-tmem-result', 'blackwell-load', 'blackwell-output'][state.phase];
           const expectedStates = {
@@ -390,6 +399,66 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
               if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
             }
             if (!state.visibleText.includes(lang === 'zh' ? '装入完成' : 'load complete')) fail(scope, 'final load completion missing');
+          }
+        } else {
+          const expectedRuleState = (at) => state.phase < at ? 'waiting' : state.phase === at ? 'current' : 'complete';
+          const expectedCurrent = ['scale-definition', 'scale-input', 'scale-tma', 'scale-cp', 'scale-mma', 'generation-summary'][state.phase];
+          const expectedStates = {
+            'scale-definition': state.phase === 0 ? 'current' : 'complete',
+            'scale-input': expectedRuleState(1),
+            'scale-tma': expectedRuleState(2),
+            'scale-cp': expectedRuleState(3),
+            'scale-mma': state.phase < 4 ? 'waiting' : state.phase === 4 ? 'current' : 'complete',
+            'generation-summary': state.phase === FINAL_PHASE ? 'current' : 'waiting',
+          };
+          for (const [kind, expected] of Object.entries(expectedStates)) {
+            if (mechState(kind) !== expected) fail(scope, `phase ${state.phase} ${kind}=${mechState(kind)}, expected ${expected}`);
+          }
+          const currentKinds = state.mechanism.filter((m) => m.state === 'current').map((m) => m.id);
+          if (currentKinds.length !== 1 || currentKinds[0] !== expectedCurrent) fail(scope, `phase ${state.phase} current=${currentKinds}, expected ${expectedCurrent}`);
+          const currentRecord = state.mechanism.find((m) => m.id === expectedCurrent);
+          if (currentRecord?.accent !== 'var(--accent)') fail(scope, `phase ${state.phase} ${expectedCurrent} lacks a visible accent: ${currentRecord?.accent}`);
+          const expectedSfa = NEGATIVE ? 0.6 : 0.5;
+          const expectedValues = {
+            'scale-definition': `SFA0=${expectedSfa};SFB0=2;scaledA=1;scaledB=6`,
+            'scale-input': 'A0=2;B0=3;SFA0=0.5;SFB0=2;at=GMEM',
+            'scale-tma': 'A0=2;B0=3;SFA0=0.5;SFB0=2;from=GMEM;to=SMEM',
+            'scale-cp': 'SFA0=0.5;SFB0=2;from=SMEM;to=TMEM;instruction=tcgen05.cp',
+            'scale-mma': 'scaledA=1;scaledB=6;C0=4;D0=10;result=TMEM',
+            'generation-summary': 'Ampere=D@registers;Hopper=D@registers;Blackwell=D+scales@TMEM',
+          };
+          for (const [kind, value] of Object.entries(expectedValues)) {
+            const actual = state.mechanism.find((m) => m.kind === kind)?.value;
+            if (actual !== value) fail(scope, `${kind} values=${actual}, expected ${value}`);
+          }
+          if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${state.phase} blue key missing`);
+          const ab = state.mechanism.find((m) => m.kind === 'ab-record');
+          const scales = state.mechanism.find((m) => m.kind === 'scale-record');
+          const expectedAbState = state.phase < 1 ? undefined : state.phase === 1 ? 'gmem' : 'smem';
+          const expectedScaleState = state.phase < 1 ? undefined : state.phase === 1 ? 'gmem' : state.phase === 2 ? 'smem' : 'tmem';
+          if (ab?.state !== expectedAbState) fail(scope, `phase ${state.phase} A/B state=${ab?.state}, expected ${expectedAbState}`);
+          if (scales?.state !== expectedScaleState) fail(scope, `phase ${state.phase} scale state=${scales?.state}, expected ${expectedScaleState}`);
+          if (ab && ab.value !== `A0=2;B0=3;at=${state.phase === 1 ? 'GMEM' : 'SMEM'}`) fail(scope, `phase ${state.phase} A/B values=${ab.value}`);
+          if (scales && scales.value !== `SFA0=0.5;SFB0=2;at=${state.phase === 1 ? 'GMEM' : state.phase === 2 ? 'SMEM' : 'TMEM'}`) fail(scope, `phase ${state.phase} scale values=${scales.value}`);
+          if (state.phase === 2 || state.phase === 3) {
+            const previous = states.find((item) => item.phase === state.phase - 1);
+            for (const [kind, record] of [['ab-record', ab], ['scale-record', scales]]) {
+              if (kind === 'ab-record' && state.phase === 3) continue;
+              const before = previous?.mechanism.find((m) => m.kind === kind);
+              if (!before || !record || Math.abs(before.x - record.x) <= 1) fail(scope, `phase ${state.phase} ${kind} did not change storage position`);
+            }
+          }
+          if (state.phase < 4 && state.visibleText.includes('D0=10')) fail(scope, `phase ${state.phase} scaled result revealed early`);
+          if (state.phase === 3 && !state.visibleText.includes('tcgen05.cp')) fail(scope, 'copy instruction name missing');
+          if (state.phase === 4 && !state.visibleText.includes('1×6+4=10')) fail(scope, 'scaled arithmetic missing');
+          if (state.phase === FINAL_PHASE) {
+            const required = ['scale factor', 'SFA0', 'SFB0', 'GMEM', 'SMEM', 'TMEM', 'D0=10', '1×6+4=10', 'tcgen05.cp', 'AMPERE', 'HOPPER', 'BLACKWELL', 'registers'];
+            if (width === 1440) required.push('tcgen05.mma');
+            for (const text of required) {
+              if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
+            }
+            const summary = state.mechanism.find((m) => m.kind === 'generation-summary');
+            if (summary?.value !== 'Ampere=D@registers;Hopper=D@registers;Blackwell=D+scales@TMEM') fail(scope, 'three-generation summary missing');
           }
         }
         if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) {
@@ -468,7 +537,9 @@ async function deepEntry(lang, width, height) {
           ? ['lane 5', '(1,10)', '(9,11)', '(10,1)', 'ldmatrix.x1', lang === 'zh' ? '第 4 步' : 'Step 4', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
           : STEP === 4
             ? ['64', 'sdo', '0x0400', 'RS', lang === 'zh' ? '第 5 步' : 'Step 5', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
-            : ['2 waits', 'tcgen05.wait::ld', 'D0', lang === 'zh' ? 'MMA 完成' : 'MMA complete', 'ready: false', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
+            : STEP === 5
+              ? ['2 waits', 'tcgen05.wait::ld', 'D0', lang === 'zh' ? 'MMA 完成' : 'MMA complete', lang === 'zh' ? '第 6 步' : 'Step 6', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+              : ['tcgen05.cp', 'SFA0', 'SFB0', 'scale_vec', lang === 'zh' ? '第 48 章' : 'Ch. 48', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }

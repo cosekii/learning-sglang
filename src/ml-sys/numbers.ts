@@ -3135,6 +3135,18 @@ if (TENSOR_PATH_BLACKWELL_WAIT_COUNT !== 2) {
   throw new Error('Blackwell completion-wait account drifted');
 }
 
+// Chapter 47 Step 6: constructed block multipliers keep the scalar output at 10.
+export const TENSOR_PATH_SFA0 = 0.5;
+export const TENSOR_PATH_SFB0 = 2;
+export const TENSOR_PATH_SCALED_A0 = TENSOR_PATH_A0 * TENSOR_PATH_SFA0;
+export const TENSOR_PATH_SCALED_B0 = TENSOR_PATH_B0 * TENSOR_PATH_SFB0;
+export const TENSOR_PATH_SCALED_D0 = TENSOR_PATH_SCALED_A0 * TENSOR_PATH_SCALED_B0 + TENSOR_PATH_C0;
+
+if (TENSOR_PATH_SCALED_A0 !== 1 || TENSOR_PATH_SCALED_B0 !== 6
+  || TENSOR_PATH_SCALED_D0 !== 10 || TENSOR_PATH_SCALED_D0 !== TENSOR_PATH_D0) {
+  throw new Error('Blackwell scale-factor account drifted');
+}
+
 // Chapter 48 Step 1: two constructed K=16 slices update one TMEM output cell.
 // Source mechanism: pinned chapter_tensor_cores/index.md, opening K-iteration example.
 export const TCGEN05_M = 128;

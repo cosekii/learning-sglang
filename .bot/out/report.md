@@ -1,3 +1,23 @@
+## lane k2 · 2026-12-18 · ML-202：Ch.47 Step 6 的 scale-factor 路径与三代对照
+
+- **起点与范围**：HEAD＝`d53ca2d840`，工作树干净。按 direction 接续 ML-202，只新增 Ch.47 Step 6 及 Step 5→6 接缝，不重写 Steps 1–5，不改其他章、其他书或 `.bot/memory/`。改动为组件、共享数字、双语 deep／MDX、z2s 对照、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」，未处理 P2。六步机制链已闭合，继续保持 `ready:false` 待协调固定复审，不冒充全章通过。最新回归只有通用 `(exit 127)`，没有可定位布局行。
+- **机制与顺序**：固定 `chapter_layout_generations/index.md` 的「Scale Factors for Block-Scaled MMA」支持两条路径。TMA 把 A、B、SFA、SFB 搬到 SMEM 后停下，A、B 直接进入 `tcgen05.mma`，SFA、SFB 再经 `tcgen05.cp` 到 TMEM。构造例从每个 K 块各取一个元素，`SFA0=0.5` 把 A0 乘成 1，`SFB0=2` 把 B0 乘成 6，得到 `D0=1×6+4=10`。完整矩阵点积、`scale_vec` 打包与性能不展开，未运行指令、kernel、模型或 GPU。
+- **舞台与接缝**：六相依次展示按块乘数、GMEM 输入、TMA、额外的 `tcgen05.cp`、MMA 结果和三代对照。Step 5 的问题由 Step 6 回答。末相与 reduced-motion 保留完整数据路径、数值与结果，手机保留同一记录。三代对照只把本路径中的 TMEM scale factor 归给 Blackwell，不断言其他代是否支持 scale factor。
+- **独立 reviewer**：general reviewer 终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「主要数值直接进入乘加指令，按块乘数多复制一次到 TMEM，再算出 10。」真实儿童冷读未运行。
+- **定向审计**：作者 `.bot/out/ml202-step6-audit-final/report-s6.json` 与 reviewer `.bot/out/ml202-step6-independent/report-s6.json` 的 SHA-256 同为 `ab5d2e959d2f5ed0b05e9aa83816688724e4938337613e2bc890270ccf5bdf8a`，各 **13 entries、68 stage states（含 2 reduced）＋8 deep states、`failures=[]`**，M=1／S=0／F=0／X=0。覆盖英中桌面、英中三宽手机、direct／previous、双语抽屉、逐相位置与状态、ARIA、当前对象 accent、手机首屏和终态因果链。最低桌面／手机字 **10.2124／10 CSS px**，controls 最大底边 **831.1875 < 844**。负控把 SFA 期望改为 0.6，得到 **68** 个断言失败并退出 1。
+- **硬门**：最终 build **141 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `d184bc546430559fc240a8ce3ec3b5219dc95f5e06ac8f9e7f6cd3c1a635e361`、6 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；全章英文及 Step 6 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **环境与剩余**：代表图 `.bot/out/ml202-step6-audit-final/s6-zh-390-direct-final.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭；`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。ML-202 的作者范围已覆盖，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；下一步由 direction 决定，不重做 Steps 1–5。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.47 Step 6（含 Step 5→6 接缝） | 主要数值直接进入乘加指令，按块乘数多复制一次到 TMEM，再算出 10。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.47 Step 6，讲清 scale factor 为何比 A、B 多走 `tcgen05.cp` 到 TMEM，并闭合三代对照。
+独立 reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；ML-202 保持开放，新增／关闭协调 finding 0／0。
+build 141 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与两组同 SHA 审计全过。
+截图 `.bot/out/ml202-step6-audit-final/s6-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/47-tensor-core-data-paths/?step=6`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-18 · ML-202：Ch.47 Step 5 的 Blackwell TMEM 结果与两次等待
 
 - **起点与范围**：HEAD＝`712761ce86`，工作树干净。重读 direction／review 后，接续上一轮 ML-202 的 Blackwell completion，只新增 Ch.47 Step 5 及 Step 4→5 接缝，不重写 Steps 1–4 的既有机制，不改其他章、其他书或 `.bot/memory/`。改动为组件、共享数字、双语 deep／MDX、z2s 对照、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」，未处理 P2。本章保持 `ready:false`，不连接未实现的 Step 6。最新回归只有通用 `(exit 127)`，没有可定位布局行。

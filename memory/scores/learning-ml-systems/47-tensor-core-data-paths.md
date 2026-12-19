@@ -1,5 +1,21 @@
 # 第 47 章评分卡
 
+## 2026-12-18 ML-202 Step 6：scale-factor 路径与三代对照（待协调固定复审）
+
+- **范围**：只新增 Step 6 及 Step 5→6 接缝，不重写 Steps 1–5。六步机制链已闭合，但本章继续保持 `ready:false`，待协调固定复审；本段不冒充全章通过。新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `chapter_layout_generations/index.md` 的「Scale Factors for Block-Scaled MMA」与「Comparing the Three Data Paths」。TMA 把 A、B、SFA、SFB 搬到 SMEM 后停下，A、B 直接进入 MMA，SFA、SFB 再经 `tcgen05.cp` 到 TMEM。构造例从每个 K 块各取一个元素，以 `SFA0=0.5`、`SFB0=2` 算出 `1×6+4=10`；完整矩阵点积、`scale_vec` 打包与性能不展开。
+- **六相与接缝**：依次展示按块乘数定义、GMEM 输入、TMA 到 SMEM、`tcgen05.cp` 到 TMEM、MMA 结果和三代对照。Step 5 的按块乘数问题由本步回答。末相与 reduced-motion 保留完整路径和 `D0=10`，手机保留同一记录和数值。
+- **独立 reviewer**：general reviewer 终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「主要数值直接进入乘加指令，按块乘数多复制一次到 TMEM，再算出 10。」真实儿童冷读未运行。
+- **定向审计**：作者 `.bot/out/ml202-step6-audit-final/report-s6.json` 与 reviewer `.bot/out/ml202-step6-independent/report-s6.json` 的 SHA-256 同为 `ab5d2e959d2f5ed0b05e9aa83816688724e4938337613e2bc890270ccf5bdf8a`，各 **13 entries、68 stage states（含 2 reduced）＋8 deep states、`failures=[]`**，M=1／S=0／F=0／X=0。最低桌面／手机字 **10.2124／10 CSS px**，controls 最大底边 **831.1875 < 844**。负控把 SFA 期望从 0.5 改为 0.6，得到 **68** 个断言失败并退出 1。
+- **硬门**：最终 build **141 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `d184bc546430559fc240a8ce3ec3b5219dc95f5e06ac8f9e7f6cd3c1a635e361`、6 steps、0 flags；Step 6 readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；全章英文及 Step 6 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **边界**：代表图 `.bot/out/ml202-step6-audit-final/s6-zh-390-direct-final.png`。作者与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。ML-202 的作者范围已覆盖，finding 保持开放等协调固定复审。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 6（含 Step 5→6 接缝） | 12 | 主要数值直接进入乘加指令，按块乘数多复制一次到 TMEM，再算出 10。 | 24 | 0 | 0 |
+
+Steps 1–5 不在本单元重新评分；既有协调 verdict 保留。
+
 ## 2026-12-18 协调固定复审 · ML-202 Step 5
 
 固定 `6b4b59b00a53e5e361ccab72d6ae0a38dcc21922`。Step 5 与 Step 4→5 接缝各 **12/12、24/24、0 内容洞、0 最终显示洞 scoped GO**，**ML-202 的 Steps 1–5 已审范围通过，finding 保持开放，只余 Step 6**；本章保持 `ready:false`，不扩其他步、后续提交或全章。

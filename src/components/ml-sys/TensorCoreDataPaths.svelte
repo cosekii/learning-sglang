@@ -26,6 +26,8 @@
     TENSOR_PATH_HOPPER_NEXT_GROUP_TEXT,
     TENSOR_PATH_BLACKWELL_MMA_WAITS, TENSOR_PATH_BLACKWELL_LOAD_WAITS,
     TENSOR_PATH_BLACKWELL_WAIT_COUNT,
+    TENSOR_PATH_SFA0, TENSOR_PATH_SFB0, TENSOR_PATH_SCALED_A0,
+    TENSOR_PATH_SCALED_B0, TENSOR_PATH_SCALED_D0,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -209,6 +211,44 @@
       phoneZh: `装入等待完成 · 输出读取 D0=${TENSOR_PATH_D0}`,
     },
   ];
+  const scaleActions: Localized[] = [
+    {
+      en: 'One scale factor multiplies every K element in its block.',
+      phoneEn: '1 multiplier per K block',
+      zh: '一个 scale factor 乘遍所属 K 块中的每个元素。',
+      phoneZh: '一个乘数用于一个 K 块',
+    },
+    {
+      en: 'A, B and both scale factors start in global memory.',
+      phoneEn: 'A,B,SFA,SFB @ GMEM',
+      zh: 'A、B 和两个 scale factor 起初都在 global memory。',
+      phoneZh: 'A、B、SFA、SFB 在 GMEM',
+    },
+    {
+      en: 'TMA copies all four records to SMEM, then stops there.',
+      phoneEn: 'TMA: GMEM → SMEM',
+      zh: 'TMA 把四份记录搬到 SMEM，然后停下。',
+      phoneZh: 'TMA：GMEM → SMEM',
+    },
+    {
+      en: 'A and B can enter the MMA. The scales need tcgen05.cp into TMEM.',
+      phoneEn: 'A,B direct · tcgen05.cp → TMEM',
+      zh: 'A、B 可进入 MMA，scale factor 还需 tcgen05.cp 到 TMEM。',
+      phoneZh: 'A、B 直接读 · tcgen05.cp → TMEM',
+    },
+    {
+      en: `The MMA reads scales from TMEM: ${TENSOR_PATH_SCALED_A0} × ${TENSOR_PATH_SCALED_B0} + ${TENSOR_PATH_C0} = ${TENSOR_PATH_SCALED_D0}.`,
+      phoneEn: `tcgen05.mma: ${TENSOR_PATH_SCALED_A0}×${TENSOR_PATH_SCALED_B0}+${TENSOR_PATH_C0}=${TENSOR_PATH_SCALED_D0} → TMEM`,
+      zh: `MMA 从 TMEM 读取乘数，算出 ${TENSOR_PATH_SCALED_A0}×${TENSOR_PATH_SCALED_B0}+${TENSOR_PATH_C0}=${TENSOR_PATH_SCALED_D0}。`,
+      phoneZh: `tcgen05.mma：${TENSOR_PATH_SCALED_A0}×${TENSOR_PATH_SCALED_B0}+${TENSOR_PATH_C0}=${TENSOR_PATH_SCALED_D0} → TMEM`,
+    },
+    {
+      en: 'The three paths differ; Blackwell keeps scales and D in TMEM.',
+      phoneEn: 'Blackwell: scales + D @ TMEM',
+      zh: '三代路径不同，Blackwell 把乘数和 D 放在 TMEM。',
+      phoneZh: 'Blackwell：乘数 + D 在 TMEM',
+    },
+  ];
   const steps = [{
     caption: `The same A0=${TENSOR_PATH_A0}, B0=${TENSOR_PATH_B0} and C0=${TENSOR_PATH_C0} make D0=${TENSOR_PATH_D0}. ${TENSOR_PATH_GENERATION_COUNT} GPU generations use different storage paths.`,
     captionZh: `同样 A0=${TENSOR_PATH_A0}、B0=${TENSOR_PATH_B0}、C0=${TENSOR_PATH_C0} 算出 D0=${TENSOR_PATH_D0}。${TENSOR_PATH_GENERATION_COUNT} 代 GPU 使用不同的存储路径。`,
@@ -229,6 +269,10 @@
     caption: 'Blackwell writes D0 to TMEM. Two waits keep output from reading it too early.',
     captionZh: 'Blackwell 把 D0 写入 TMEM。两次等待防止输出过早读取。',
     actions: blackwellActions, desktopH: 560, phoneH: 400,
+  }, {
+    caption: 'A and B enter the MMA directly. Their scale factors take one extra copy into TMEM.',
+    captionZh: 'A、B 直接进入指令。scale factor 多复制一次到 TMEM。',
+    actions: scaleActions, desktopH: 680, phoneH: 400,
   }];
   const generations = [
     {
@@ -759,7 +803,7 @@
           <text x={W / 2} y={phone ? H - 10 : H - 26} class="small" text-anchor="middle">{phone ? t('next: when can Blackwell read D0?', '下一步：Blackwell 何时能读 D0？') : t('Next · when can Blackwell read D0 from TMEM?', '下一步 · Blackwell 何时能读取 TMEM 中的 D0？')}</text>
         {/if}
         {#if !phone}<text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{t('constructed addresses · no descriptor encoded or GPU ran', '构造地址 · 未编码 descriptor，未运行 GPU')}</text>{/if}
-      {:else}
+      {:else if step === 4}
         <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('Blackwell · two waits', 'Blackwell · 两次等待') : t('Blackwell · two waits before output reads D0', 'Blackwell · 输出读取 D0 前要等两次')}</text>
         <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('async = start now, finish later', 'async = 现在开始，稍后完成') : t('MMA = matrix multiply-add · async = start now, finish later', 'MMA = 矩阵乘加 · async = 现在开始，稍后完成')}</text>
         <text x={phone ? 8 : 20} y={phone ? 52 : 76} class="action">{actionText}</text>
@@ -835,7 +879,7 @@
             <rect x="20" y="454" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="40" y="465" class="tag">{t('blue = current state', '蓝色 = 当前状态')}</text>
           </g>
-          {#if phase >= 4}<text x="360" y="510" class="small" text-anchor="middle">{t('Next planned · A and B also have block multipliers. Where do those multipliers live?', '后续计划 · A、B 还有按块使用的乘数。这些乘数放在哪里？')}</text>{/if}
+          {#if phase >= 4}<text x="360" y="510" class="small" text-anchor="middle">{t('Next · where do A and B’s block multipliers live?', '下一步 · A、B 的按块乘数放在哪里？')}</text>{/if}
         {:else}
           <g data-mech="blackwell-async" data-state={phase === 0 ? 'current' : 'complete'} data-values={`waits=${TENSOR_PATH_BLACKWELL_WAIT_COUNT};mma=${TENSOR_PATH_BLACKWELL_MMA_WAITS};load=${TENSOR_PATH_BLACKWELL_LOAD_WAITS};async=start now,finish later`} class:current-field={phase === 0}>
             <text x="292" y="339" class="tag" text-anchor="end" fill={phase === 0 ? 'var(--accent)' : 'var(--fg)'}>{TENSOR_PATH_BLACKWELL_WAIT_COUNT} waits = {TENSOR_PATH_BLACKWELL_MMA_WAITS} MMA + {TENSOR_PATH_BLACKWELL_LOAD_WAITS} load</text>
@@ -875,9 +919,156 @@
             <rect x="8" y="330" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="24" y="339" class="tag">{t('blue = current state', '蓝色 = 当前状态')}</text>
           </g>
-          {#if phase >= 4}<text x="150" y="366" class="small" text-anchor="middle">{t('next planned: where do A/B block multipliers live?', '后续计划：A、B 的按块乘数放在哪里？')}</text>{/if}
+          {#if phase >= 4}<text x="150" y="366" class="small" text-anchor="middle">{t('next: where do A/B block multipliers live?', '下一步：A、B 的按块乘数放在哪里？')}</text>{/if}
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{t('constructed record · no instruction or GPU ran', '构造记录 · 未运行指令或 GPU')}</text>
+      {:else}
+        <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('Scale factors → TMEM', 'scale factor → TMEM') : t('Blackwell · scale factors take one extra hop', 'Blackwell · scale factor 多走一步')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('A,B direct · scales copied to TMEM', 'A、B 直接读 · 乘数复制到 TMEM') : t('A and B enter from SMEM; their block multipliers must also reach TMEM.', 'A、B 从 SMEM 进入指令，按块乘数还必须到达 TMEM。')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 52 : 76} class="action">{actionText}</text>
+
+        <g data-mech="scale-definition" data-state={phase === 0 ? 'current' : 'complete'} data-values={`SFA0=${TENSOR_PATH_SFA0};SFB0=${TENSOR_PATH_SFB0};scaledA=${TENSOR_PATH_SCALED_A0};scaledB=${TENSOR_PATH_SCALED_B0}`} class:current-field={phase === 0}>
+          <rect data-scale-card x={phone ? 6 : 20} y={phone ? 64 : 96} width={phone ? 288 : 680} height={phone ? 70 : 92} rx="9" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+          {#if phone}
+            <text x="14" y="79" class="small">{t('scale factor = 1 multiplier per K block', 'scale factor = 一个 K 块共用的乘数')}</text>
+            <text x="14" y="96" class="small">{t('K block shares it · SFA→A · SFB→B', 'K 块共用乘数 · SFA→A · SFB→B')}</text>
+            <text x="14" y="119" class="mono">SFA0={TENSOR_PATH_SFA0}: 2→{TENSOR_PATH_SCALED_A0} · SFB0={TENSOR_PATH_SFB0}: 3→{TENSOR_PATH_SCALED_B0}</text>
+          {:else}
+            <text x="36" y="120" class="small">{t('scale factor = one multiplier shared by every K element in a block', 'scale factor = 一个 K 块中每个元素共用的乘数')}</text>
+            <text x="36" y="144" class="small">{t('SFA scales A rows · SFB scales B columns · one scalar from each block', 'SFA 乘 A 的行 · SFB 乘 B 的列 · 本例从每块各取一个元素')}</text>
+            <text x="36" y="172" class="mono">SFA0={TENSOR_PATH_SFA0}: A0 {TENSOR_PATH_A0}→{TENSOR_PATH_SCALED_A0} · SFB0={TENSOR_PATH_SFB0}: B0 {TENSOR_PATH_B0}→{TENSOR_PATH_SCALED_B0}</text>
+          {/if}
+        </g>
+
+        <rect x={phone ? 6 : 20} y={phone ? 140 : 208} width={phone ? 288 : 680} height={phone ? 148 : 296} rx="10" fill="var(--panel)" stroke="var(--line)" />
+        <text x={phone ? 14 : 36} y={phone ? 150 : 234} class="boxtitle">{t('DATA PATH', '数据路径')}</text>
+        <g data-mech="blue-key">
+          <rect x={phone ? 202 : 560} y={phone ? 140 : 222} width={phone ? 10 : 12} height={phone ? 10 : 12} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 218 : 578} y={phone ? 151 : 234} class="tag">{t('blue = current', '蓝色 = 当前')}</text>
+        </g>
+
+        {#if !phone}
+          <g data-mech="scale-input" data-state={ruleState(1)} data-values={`A0=${TENSOR_PATH_A0};B0=${TENSOR_PATH_B0};SFA0=${TENSOR_PATH_SFA0};SFB0=${TENSOR_PATH_SFB0};at=GMEM`} class:current-field={phase === 1}>
+            <rect x="36" y="272" width="128" height="116" rx="8" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="46" y="292" class="boxtitle">GMEM · global</text>
+          </g>
+          <g data-mech="scale-tma" data-state={ruleState(2)} data-values={`A0=${TENSOR_PATH_A0};B0=${TENSOR_PATH_B0};SFA0=${TENSOR_PATH_SFA0};SFB0=${TENSOR_PATH_SFB0};from=GMEM;to=SMEM`} class:current-field={phase === 2}>
+            <text x="184" y="258" class="tag" text-anchor="middle" fill={phase === 2 ? 'var(--accent)' : 'var(--fg)'}>TMA</text>
+            <text x="184" y="314" class="total" text-anchor="middle" fill={phase === 2 ? 'var(--accent)' : 'var(--fg)'}>→</text>
+            <rect x="204" y="272" width="140" height="116" rx="8" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="214" y="292" class="boxtitle">SMEM</text>
+          </g>
+          <g data-mech="scale-cp" data-state={ruleState(3)} data-values={`SFA0=${TENSOR_PATH_SFA0};SFB0=${TENSOR_PATH_SFB0};from=SMEM;to=TMEM;instruction=tcgen05.cp`} class:current-field={phase === 3}>
+            <text x="364" y="258" class="tag" text-anchor="middle" fill={phase === 3 ? 'var(--accent)' : 'var(--fg)'}>tcgen05.cp</text>
+            <text x="364" y="314" class="total" text-anchor="middle" fill={phase === 3 ? 'var(--accent)' : 'var(--fg)'}>→</text>
+            <rect x="384" y="272" width="140" height="116" rx="8" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="394" y="292" class="boxtitle">TMEM</text>
+          </g>
+          <text x="544" y="258" class="tag" text-anchor="middle">scales</text>
+          <text x="544" y="314" class="total" text-anchor="middle">→</text>
+
+          {#if phase >= 1}
+            <g data-mech="ab-record" data-state={phase === 1 ? 'gmem' : 'smem'} data-values={`A0=${TENSOR_PATH_A0};B0=${TENSOR_PATH_B0};at=${phase === 1 ? 'GMEM' : 'SMEM'}`}>
+              <text x={phase === 1 ? 46 : 214} y="322" class="small">A0={TENSOR_PATH_A0} B0={TENSOR_PATH_B0}</text>
+            </g>
+            <g data-mech="scale-record" data-state={phase === 1 ? 'gmem' : phase === 2 ? 'smem' : 'tmem'} data-values={`SFA0=${TENSOR_PATH_SFA0};SFB0=${TENSOR_PATH_SFB0};at=${phase === 1 ? 'GMEM' : phase === 2 ? 'SMEM' : 'TMEM'}`}>
+              <text x={phase === 1 ? 46 : phase === 2 ? 214 : 394} y={phase >= 3 ? 322 : 346} class="small" fill={phase <= 3 ? 'var(--accent)' : 'var(--fg)'}>SFA0={TENSOR_PATH_SFA0} SFB0={TENSOR_PATH_SFB0}</text>
+            </g>
+          {/if}
+          {#if phase >= 3}
+            <text x="214" y="346" class="small">SFA,SFB → TMEM</text>
+            <path d="M274 388 V438 H624 V392" fill="none" stroke="var(--line)" />
+            <text x="450" y="428" class="small" text-anchor="middle">{t('A,B direct · no TMEM hop', 'A、B 直接进入 · 不经过 TMEM')}</text>
+            <text x="624" y="414" class="total" text-anchor="middle">↑</text>
+          {/if}
+          <text x="394" y="346" class="small">C0={TENSOR_PATH_C0}</text>
+
+          <g data-mech="scale-mma" data-state={phase < 4 ? 'waiting' : phase === 4 ? 'current' : 'complete'} data-values={`scaledA=${TENSOR_PATH_SCALED_A0};scaledB=${TENSOR_PATH_SCALED_B0};C0=${TENSOR_PATH_C0};D0=${TENSOR_PATH_SCALED_D0};result=TMEM`} class:current-field={phase === 4}>
+            <rect x="564" y="272" width="120" height="116" rx="8" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="574" y="292" class="boxtitle">tcgen05.mma</text>
+            {#if phase >= 4}
+              <text x="394" y="372" class="total" fill={phase === 4 ? 'var(--accent)' : 'var(--fg)'}>D0={TENSOR_PATH_SCALED_D0}</text>
+              <text x="574" y="322" class="small">A,B: SMEM</text>
+              <text x="574" y="346" class="small">scales: TMEM</text>
+              <text x="574" y="372" class="mono">{TENSOR_PATH_SCALED_A0}×{TENSOR_PATH_SCALED_B0}+{TENSOR_PATH_C0}={TENSOR_PATH_SCALED_D0}</text>
+            {:else}
+              <text x="574" y="330" class="small">{t('waiting for scales', '等待乘数')}</text>
+            {/if}
+          </g>
+          <text x="36" y="474" class="small">{t('TMA = bulk copy into SMEM · tcgen05.cp = copy scale factors into TMEM', 'TMA = 批量搬入 SMEM · tcgen05.cp = 把 scale factor 复制到 TMEM')}</text>
+        {:else}
+          <g data-mech="scale-input" data-state={ruleState(1)} data-values={`A0=${TENSOR_PATH_A0};B0=${TENSOR_PATH_B0};SFA0=${TENSOR_PATH_SFA0};SFB0=${TENSOR_PATH_SFB0};at=GMEM`} class:current-field={phase === 1}>
+            <rect x="6" y="174" width="60" height="64" rx="6" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="12" y="188" class="boxtitle">GMEM</text>
+          </g>
+          <g data-mech="scale-tma" data-state={ruleState(2)} data-values={`A0=${TENSOR_PATH_A0};B0=${TENSOR_PATH_B0};SFA0=${TENSOR_PATH_SFA0};SFB0=${TENSOR_PATH_SFB0};from=GMEM;to=SMEM`} class:current-field={phase === 2}>
+            <text x="72" y="172" class="tiny" text-anchor="middle" fill={phase === 2 ? 'var(--accent)' : 'var(--fg)'}>TMA</text>
+            <text x="72" y="196" class="small" text-anchor="middle" fill={phase === 2 ? 'var(--accent)' : 'var(--fg)'}>→</text>
+            <rect x="78" y="174" width="68" height="64" rx="6" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="84" y="188" class="boxtitle">SMEM</text>
+          </g>
+          <g data-mech="scale-cp" data-state={ruleState(3)} data-values={`SFA0=${TENSOR_PATH_SFA0};SFB0=${TENSOR_PATH_SFB0};from=SMEM;to=TMEM;instruction=tcgen05.cp`} class:current-field={phase === 3}>
+            <text x="152" y="172" class="tiny" text-anchor="middle" fill={phase === 3 ? 'var(--accent)' : 'var(--fg)'}>cp</text>
+            <text x="152" y="196" class="small" text-anchor="middle" fill={phase === 3 ? 'var(--accent)' : 'var(--fg)'}>→</text>
+            <rect x="158" y="174" width="68" height="64" rx="6" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="164" y="188" class="boxtitle">TMEM</text>
+          </g>
+          <text x="232" y="172" class="tiny" text-anchor="middle">SF</text>
+          <text x="232" y="196" class="small" text-anchor="middle">→</text>
+
+          {#if phase >= 1}
+            <g data-mech="ab-record" data-state={phase === 1 ? 'gmem' : 'smem'} data-values={`A0=${TENSOR_PATH_A0};B0=${TENSOR_PATH_B0};at=${phase === 1 ? 'GMEM' : 'SMEM'}`}>
+              <text x={phase === 1 ? 12 : 84} y="204" class="small">A,B</text>
+            </g>
+            <g data-mech="scale-record" data-state={phase === 1 ? 'gmem' : phase === 2 ? 'smem' : 'tmem'} data-values={`SFA0=${TENSOR_PATH_SFA0};SFB0=${TENSOR_PATH_SFB0};at=${phase === 1 ? 'GMEM' : phase === 2 ? 'SMEM' : 'TMEM'}`}>
+              <text x={phase === 1 ? 12 : phase === 2 ? 84 : 164} y={phase >= 3 ? 204 : 220} class="small" fill={phase <= 3 ? 'var(--accent)' : 'var(--fg)'}>{phase >= 3 ? 'SF,C0' : 'SFA,SFB'}</text>
+            </g>
+          {/if}
+          {#if phase >= 3}
+            <path d="M112 238 V258 H266 V240" fill="none" stroke="var(--line)" />
+            <text x="150" y="270" class="small" text-anchor="middle">{phase === 3 ? t('A,B direct · tcgen05.cp: SF→TMEM', 'A、B 直接读 · tcgen05.cp：乘数→TMEM') : t(`tcgen05.cp→TMEM→tcgen05.mma: ${TENSOR_PATH_SCALED_A0}×${TENSOR_PATH_SCALED_B0}+${TENSOR_PATH_C0}=${TENSOR_PATH_SCALED_D0}`, `tcgen05.cp→TMEM→tcgen05.mma：${TENSOR_PATH_SCALED_A0}×${TENSOR_PATH_SCALED_B0}+${TENSOR_PATH_C0}=${TENSOR_PATH_SCALED_D0}`)}</text>
+          {/if}
+
+          <g data-mech="scale-mma" data-state={phase < 4 ? 'waiting' : phase === 4 ? 'current' : 'complete'} data-values={`scaledA=${TENSOR_PATH_SCALED_A0};scaledB=${TENSOR_PATH_SCALED_B0};C0=${TENSOR_PATH_C0};D0=${TENSOR_PATH_SCALED_D0};result=TMEM`} class:current-field={phase === 4}>
+            <rect x="238" y="174" width="56" height="64" rx="6" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="242" y="188" class="boxtitle">MMA</text>
+            {#if phase >= 4}
+              <text x="164" y="226" class="small" fill={phase === 4 ? 'var(--accent)' : 'var(--fg)'}>D0={TENSOR_PATH_SCALED_D0}</text>
+              <text x="242" y="210" class="tiny">A,B+SF</text>
+              <text x="242" y="230" class="tiny">D={TENSOR_PATH_SCALED_D0}</text>
+            {:else}
+              <text x="242" y="214" class="tiny">{t('wait SF', '等乘数')}</text>
+            {/if}
+          </g>
+        {/if}
+
+        <g data-mech="generation-summary" data-state={phase === FINAL_PHASE ? 'current' : 'waiting'} data-values="Ampere=D@registers;Hopper=D@registers;Blackwell=D+scales@TMEM" class:current-field={phase === FINAL_PHASE}>
+          <rect data-scale-card x={phone ? 6 : 20} y={phone ? 294 : 516} width={phone ? 288 : 680} height={phone ? 64 : 124} rx="9" fill={phase === FINAL_PHASE ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === FINAL_PHASE ? 'var(--accent)' : 'var(--line)'} />
+          {#if phone}
+            <text x="14" y="310" class="small">AMPERE · A,B,C,D: registers</text>
+            <text x="14" y="330" class="small">HOPPER · B: SMEM+descriptor · D: registers</text>
+            <text x="14" y="350" class="small">BLACKWELL · scales+D: TMEM</text>
+          {:else}
+            <text x="100" y="542" class="boxtitle" text-anchor="middle">AMPERE</text>
+            <text x="360" y="542" class="boxtitle" text-anchor="middle">HOPPER</text>
+            <text x="600" y="542" class="boxtitle" text-anchor="middle">BLACKWELL</text>
+            {#if phase >= 5}
+              <text x="100" y="570" class="small" text-anchor="middle">A,B,C: registers</text>
+              <text x="100" y="596" class="small" text-anchor="middle">D: registers</text>
+              <text x="100" y="620" class="tag" text-anchor="middle">ldmatrix builds inputs</text>
+              <text x="360" y="570" class="small" text-anchor="middle">B: SMEM + descriptor</text>
+              <text x="360" y="596" class="small" text-anchor="middle">D: registers</text>
+              <text x="360" y="620" class="tag" text-anchor="middle">A: registers or SMEM</text>
+              <text x="600" y="570" class="small" text-anchor="middle">A,B: SMEM + descriptors</text>
+              <text x="600" y="596" class="small" text-anchor="middle">D + scale factors: TMEM</text>
+              <text x="600" y="620" class="tag" text-anchor="middle">tcgen05.ld → output</text>
+            {/if}
+          {/if}
+        </g>
+        {#if phase >= 5}
+          <text x={W / 2} y={H - 26} class="footnote" text-anchor="middle">{phone ? t('next draft: K slices update one TMEM result?', '下一草稿：K 分片怎样更新同一 TMEM 结果？') : t('Next draft · how do K slices update one TMEM result?', '下一章草稿 · K 分片怎样更新同一个 TMEM 结果？')}</text>
+        {/if}
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('scalar per block · no scale_vec packing · no GPU ran', '每块取一个元素 · 不展开 scale_vec · 未运行 GPU') : t('constructed scalar from each K block · scale_vec packing and performance not expanded · no GPU ran', '构造每块一个元素的标量例 · 不展开 scale_vec 打包和性能 · 未运行 GPU')}</text>
       {/if}
     </svg>
   </div>

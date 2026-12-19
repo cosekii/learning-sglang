@@ -225,7 +225,7 @@ descriptor 规则来自 [Modern GPU Programming for ML Systems 的「How a Matri
 - **REGISTER LOAD** 卡启动 `tcgen05.ld`，把同一个 D0 从 TMEM 装向 register。装入也是 async。装入过程中，目的地 register 还不能使用。
 - **OUTPUT** 卡写出 `tcgen05.wait::ld`，并解释为等待装入。只有等待完成相才显示 register 中的 `D0=10`，让输出处理读取它。前面的卡片仍然保留，所以末相能完整复述 `MMA → TMEM → 装入 → 输出`，而不是只剩完成标签。
 - 手机用较短的四张卡保留同样的值、状态和顺序。底部仍写 `2 waits = 1 MMA + 1 load`。减少动态效果时直接显示完整链。两种布局都用蓝色标出当前状态。
-- 收尾问题明确标为后续计划，而不是已就绪 slide：A、B 还有按块使用的乘数，下一张规划中的 slide 会问这些乘数放在哪里。
+- 收尾问题问 A、B 的按块乘数放在哪里。第 6 步用乘数额外复制到 TMEM 的路径回答。
 
 ### 公式和符号
 
@@ -267,4 +267,59 @@ $$W=1+1=2.$$
 
 ### 接下来
 
-这是当前草稿的最后一张 slide。规划中的 slide 会讲 scale factor，也就是收尾问题里的按块乘数，并做三代对照；它还没有前向链接。本章保持 `ready: false`。
+第 6 步跟随 SFA、SFB 从 global memory 到 SMEM，再经 `tcgen05.cp` 到 TMEM，并对照三代数据路径，闭合本章的机制链。
+
+## 第 6 步 · scale factor 多走一步到 TMEM
+
+> **一句话：** A、B 可以从 SMEM 直接进入 Blackwell 的 MMA，但按块乘数还要经过 `tcgen05.cp` 才能到 TMEM。
+
+### 图上是什么
+
+- **scale factor** 是一个 K 块中每个元素共用的乘数。SFA 乘 A 的行，SFB 乘 B 的列。构造例从每块各取一个元素：`SFA0 = 0.5` 把 `A0 = 2` 乘成 1，`SFB0 = 2` 把 `B0 = 3` 乘成 6。
+- 四份输入记录起初都在 **GMEM**，也就是 global memory。**TMA** 是批量搬入 SMEM 的复制操作，它把 A、B、SFA、SFB 搬到 SMEM 后停下。A、B 可以从 SMEM 直接进入 `tcgen05.mma`。
+- SFA、SFB 还要多复制一次。`tcgen05.cp` 把这两个 scale factor 从 SMEM 复制到 TMEM。乘数记录的位置从 GMEM 移到 SMEM，再移到 TMEM；A、B 仍走直接进入 MMA 的 SMEM 路径。
+- MMA 从 SMEM 读取 A、B，从 TMEM 读取两个 scale factor。C0 从第 5 步起就在 TMEM。结果卡算出 `1 × 6 + 4 = 10`，把 D0 放在 TMEM。输出何时能经 register 读取这个结果，仍受第 5 步的两次等待约束。
+- 动画用六相依次展示乘数含义、GMEM 输入、TMA 复制、额外的 `tcgen05.cp` 复制、MMA 结果和三代对照。末相保留记录与完整路径。减少动态效果时直接显示这一相。
+- 收尾沿用第 1 步的三代对照。Ampere 把 A、B、C、D 都放在 register。Hopper 通过 SMEM descriptor 读取 B，把 D 留在 register。Blackwell 通过 SMEM descriptor 读取 A、B，把 D 和 scale factor 都放在 TMEM。手机用较短标签保留同样的路径和数值。
+
+### 公式和符号
+
+$$a_0=s_aA_0=0.5\times2=1$$
+
+$$b_0=s_bB_0=2\times3=6$$
+
+$$D_0=a_0b_0+C_0=1\times6+4=10$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $s_a$ | A 的 K 块使用的构造 SFA 乘数 | 图上的 `SFA0 = 0.5` |
+| $s_b$ | B 的 K 块使用的构造 SFB 乘数 | 图上的 `SFB0 = 2` |
+| $A_0,B_0$ | 未乘 scale factor 的输入标量 2 和 3 | 与第 1 步相同的记录 |
+| $a_0,b_0$ | 乘过 scale factor 的输入标量 1 和 6 | 图上的 $s_aA_0$ 和 $s_bB_0$ |
+| $C_0$ | TMEM 中的原结果标量 4 | 第 5 步的 TMEM 记录 |
+| $D_0$ | TMEM 中更新后的结果标量 10 | 图上的 $a_0b_0+C_0$ |
+| K block | 共用一个 scale factor 的一组 K 元素 | 图上的定义卡 |
+
+### 代入图上的数
+
+两个乘数先作用于输入，再做乘加：
+
+$$D_0=(0.5\times2)\times(2\times3)+4=1\times6+4=10.$$
+
+这是从每个 K 块各取一个元素得到的标量贡献，不是完整的矩阵点积。构造乘数让结果仍为 10，便于和第 1–5 步使用同一条记录。其他输入经过缩放后，结果不一定会保持不变。
+
+| GPU 代 | A、B 输入 | 计算时的 D | 本对照中的 scale factor |
+|---|---|---|---|
+| Ampere | register | register | 不属于这条 Blackwell 路径 |
+| Hopper | A 来自 register 或 SMEM；B 通过 descriptor 来自 SMEM | register | 不属于这条 Blackwell 路径 |
+| Blackwell | 通过 descriptor 来自 SMEM | TMEM | 经 `tcgen05.cp` 到 TMEM |
+
+### 来源和边界
+
+路径与三代对照来自 [Modern GPU Programming for ML Systems 的「Scale Factors for Block-Scaled MMA」和「Comparing the Three Data Paths」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#scale-factors-for-block-scaled-mma)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`。来源定义 SFA、SFB，把 A、B 放在 GMEM → TMA → SMEM → MMA 路径上，并为 scale factor 增加 GMEM → TMA → SMEM → `tcgen05.cp` → TMEM → MMA 路径。0.5 和 2 是本章构造的乘数。
+
+**不在本步深入展开：** `scale_vec` 的字节重复、`SFA_ID`、`SFB_ID`、`.warpx4` 复制、TMEM 字打包、完整矩阵算术和性能。图中没有说 TMA 能直接写入 TMEM。本例没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+规划中的第 48 章草稿会问连续的 K 分片怎样更新同一个 TMEM 结果。当前草稿还没有前向导航链接。

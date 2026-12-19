@@ -225,7 +225,7 @@ Step 5 keeps the same D0 record and follows Blackwell's two waits: MMA completio
 - The **REGISTER LOAD** card starts `tcgen05.ld`, which copies the same D0 from TMEM toward registers. This load is asynchronous too. While it is running, the destination registers are not usable.
 - The **OUTPUT** card names `tcgen05.wait::ld` and glosses it as waiting for the load. Only its completion phase reveals `D0=10` in registers and lets output processing read that value. The earlier cards remain visible, so the final frame retains `MMA → TMEM → load → output` rather than only a done label.
 - The phone keeps the same four cards, values, states and ordering in shorter rows. Its bottom count remains `2 waits = 1 MMA + 1 load`. Reduced motion shows the complete chain immediately. Blue marks the current state in both layouts.
-- The closing question is marked as a plan, not a ready slide: A and B also have block multipliers, and the next planned step asks where those multipliers live.
+- The closing question asks where A and B's block multipliers live. Step 6 answers it with their extra copy into TMEM.
 
 ### Formula and symbols
 
@@ -267,4 +267,59 @@ The ordering comes from [Modern GPU Programming for ML Systems, “Accumulators 
 
 ### Next
 
-This is the last slide in the current draft. The planned slide about scale factors, the block multipliers named in the closing question, and the three-generation comparison has no forward link yet. The chapter remains `ready: false`.
+Step 6 follows SFA and SFB from global memory to SMEM, then through `tcgen05.cp` into TMEM. It also compares the three data paths and closes this chapter's mechanism chain.
+
+## Step 6 · Scale factors take one extra hop into TMEM
+
+> **In one line:** A and B can enter Blackwell's MMA from SMEM, but their block multipliers need `tcgen05.cp` to reach TMEM.
+
+### On the stage
+
+- A **scale factor** is one multiplier shared by every K element in its block. SFA scales rows of A, and SFB scales columns of B. The constructed account takes one scalar from each block: `SFA0 = 0.5` changes `A0 = 2` into 1, and `SFB0 = 2` changes `B0 = 3` into 6.
+- All four input records begin in **GMEM**, global memory. **TMA**, a bulk copy into SMEM, moves A, B, SFA and SFB into SMEM and stops there. A and B can enter `tcgen05.mma` directly from SMEM.
+- SFA and SFB need one more copy. `tcgen05.cp` copies those scale factors from SMEM into TMEM. The scale record changes position from GMEM to SMEM and then TMEM while A and B remain on the direct SMEM path.
+- The MMA reads A and B from SMEM and both scale factors from TMEM. C0 was already in TMEM from Step 5. The result card computes `1 × 6 + 4 = 10` and places D0 in TMEM. Step 5's two waits still govern when output may read that result through registers.
+- The animation shows the scale-factor meaning, the GMEM inputs, the TMA copy, the extra `tcgen05.cp` copy, the MMA result and the three-generation comparison in six phases. The final frame keeps the records and the complete route. Reduced motion shows that frame immediately.
+- The closing comparison uses the same three generations as Step 1. Ampere keeps A, B, C and D in registers. Hopper reads B through an SMEM descriptor and keeps D in registers. Blackwell reads A and B through SMEM descriptors and keeps both D and the scale factors in TMEM. The phone preserves the same route and values with shorter labels.
+
+### Formula and symbols
+
+$$a_0=s_aA_0=0.5\times2=1$$
+
+$$b_0=s_bB_0=2\times3=6$$
+
+$$D_0=a_0b_0+C_0=1\times6+4=10$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $s_a$ | The constructed SFA multiplier for A's K block | `SFA0 = 0.5` on the stage |
+| $s_b$ | The constructed SFB multiplier for B's K block | `SFB0 = 2` on the stage |
+| $A_0,B_0$ | The unscaled input scalars 2 and 3 | The same record as Step 1 |
+| $a_0,b_0$ | The scaled input scalars 1 and 6 | $s_aA_0$ and $s_bB_0$ on the stage |
+| $C_0$ | The incoming scalar result 4 in TMEM | Step 5's TMEM record |
+| $D_0$ | The updated scalar result 10 in TMEM | $a_0b_0+C_0$ on the stage |
+| K block | A group of K elements that shares one scale factor | The definition card on the stage |
+
+### The numbers on the stage
+
+The two multipliers apply before the multiply-add:
+
+$$D_0=(0.5\times2)\times(2\times3)+4=1\times6+4=10.$$
+
+This is one scalar contribution taken from each K block, not a complete matrix dot product. The constructed multipliers keep the output at 10 so the reader can compare this record with Steps 1–5. They do not imply that scaling leaves other inputs unchanged.
+
+| Generation | A and B inputs | D during computation | Scale factors in this comparison |
+|---|---|---|---|
+| Ampere | registers | registers | not part of this Blackwell path |
+| Hopper | A from registers or SMEM; B from SMEM with a descriptor | registers | not part of this Blackwell path |
+| Blackwell | SMEM with descriptors | TMEM | TMEM after `tcgen05.cp` |
+
+### Source and scope
+
+The route and generation comparison come from [Modern GPU Programming for ML Systems, “Scale Factors for Block-Scaled MMA” and “Comparing the Three Data Paths”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#scale-factors-for-block-scaled-mma), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. The source defines SFA and SFB, puts A and B on the GMEM → TMA → SMEM → MMA route, and adds GMEM → TMA → SMEM → `tcgen05.cp` → TMEM → MMA for their scale factors. The 0.5 and 2 multipliers are constructed for this chapter.
+
+**Not expanded in this deep dive:** `scale_vec` byte repetition, `SFA_ID` and `SFB_ID`, `.warpx4` replication, TMEM word packing, complete matrix arithmetic and performance. The stage does not claim that TMA writes TMEM directly. No instruction, kernel, model or GPU ran.
+
+### Next
+
+The planned Ch. 48 draft asks how successive K slices update one TMEM result. This draft has no forward navigation link yet.
