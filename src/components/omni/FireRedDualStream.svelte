@@ -54,7 +54,7 @@
     captionZh: '每个 patch 立即交给 vocoder，也折回文本模型。下一次 patch feed 使用折叠后的输入向量。',
     title: 'ONE PATCH, TWO CONSUMERS',
     titleZh: '一个 patch，两个消费者',
-    phoneTitle: '1 PATCH · 2 CONSUMERS',
+    phoneTitle: 'PATCH → 2 USES',
     phoneTitleZh: '1 个 patch · 2 个消费者',
     phases: ['patch', 'fork', 'vocoder', 'samples', 'encoder', 'queue', 'next', 'question'],
   }, {
@@ -117,7 +117,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'schedule' || cur.scene === 'feedback' ? 390 : cur.scene === 'flow' || cur.scene === 'stop' || cur.scene === 'replay' ? 400 : 320) : 500);
+  const H = $derived(phone ? (cur.scene === 'schedule' ? 390 : cur.scene === 'feedback' ? 300 : cur.scene === 'flow' || cur.scene === 'stop' || cur.scene === 'replay' ? 400 : 320) : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const updateCount = $derived(phase >= 12 ? FR_EULER_STEPS : Math.max(0, phase - 1));
   const activeUpdate = $derived(updateCount);
@@ -347,31 +347,31 @@
         <text x={phone ? 150 : 360} y={phone ? 117 : 164} text-anchor="middle" class="tag">one patch · {FR_PATCH_MS} ms</text>
       </g>
       <g data-feedback-fork opacity={phase >= 1 ? 1 : 0.15}>
-        <path d={phone ? 'M 130 126 L 80 138 M 170 126 L 220 138' : 'M 330 182 L 155 250 M 390 182 L 565 250'} stroke="var(--accent)" stroke-width="2" fill="none" />
+        <path d={phone ? 'M 130 126 L 80 134 M 170 126 L 220 134' : 'M 330 182 L 155 250 M 390 182 L 565 250'} stroke="var(--accent)" stroke-width="2" fill="none" />
       </g>
       <g data-vocoder opacity={phase >= 2 ? 1 : 0.2}>
-        <rect x={phone ? 18 : 30} y={phone ? 138 : 250} width={phone ? 126 : 250} height={phone ? 108 : 120} rx="8" fill="var(--bg)" stroke={phase >= 2 && phase <= 3 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 2 && phase <= 3 ? 3 : 1} />
-        <text x={phone ? 28 : 48} y={phone ? 158 : 276} class="small strong">1 · VOCODER</text>
-        <text x={phone ? 28 : 48} y={phone ? 184 : 308} class="code">stream = {streamedPatchCount} patch</text>
-        <text x={phone ? 28 : 48} y={phone ? 207 : 338} class="code orange">{phase >= 3 ? `→ ${fmt(FR_PATCH_SAMPLES)} samples` : '→ waiting'}</text>
-        <text x={phone ? 28 : 48} y={phone ? 229 : 360} class="tag">{t('output audio now', '立即输出声音')}</text>
+        <rect x={phone ? 18 : 30} y={phone ? 132 : 250} width={phone ? 126 : 250} height={phone ? 82 : 120} rx="8" fill="var(--bg)" stroke={phase >= 2 && phase <= 3 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 2 && phase <= 3 ? 3 : 1} />
+        <text x={phone ? 28 : 48} y={phone ? 150 : 276} class="small strong">1 · VOCODER</text>
+        <text x={phone ? 28 : 48} y={phone ? 170 : 308} class="code">stream = {streamedPatchCount} patch</text>
+        <text x={phone ? 28 : 48} y={phone ? 190 : 338} class="code orange">{phase >= 3 ? `→ ${fmt(FR_PATCH_SAMPLES)} samples` : '→ waiting'}</text>
+        <text x={phone ? 28 : 48} y={phone ? 206 : 360} class="tag">{t('output audio now', '立即输出声音')}</text>
       </g>
       <g data-patch-encoder opacity={phase >= 4 ? 1 : 0.2}>
-        <rect x={phone ? 156 : 440} y={phone ? 138 : 250} width={phone ? 126 : 250} height={phone ? 108 : 120} rx="8" fill="var(--bg)" stroke={phase >= 4 && phase <= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 && phase <= 5 ? 3 : 1} />
-        <text x={phone ? 166 : 458} y={phone ? 158 : 276} class="small strong">2 · PATCHENCODER</text>
-        <text x={phone ? 166 : 458} y={phone ? 184 : 308} class="code">{FR_PATCH_ENCODER_DEPTH} {t('layers', '层')} · 4×64={FR_PATCH_VALUES}</text>
-        <text x={phone ? 166 : 458} y={phone ? 207 : 338} class="code orange">→ 1 × {fmt(FR_BACKBONE_HIDDEN)}</text>
-        <text x={phone ? 166 : 458} y={phone ? 229 : 360} class="code">{t('queued feedback', '排队反馈')} = {feedbackQueueCount}</text>
+        <rect x={phone ? 156 : 440} y={phone ? 132 : 250} width={phone ? 126 : 250} height={phone ? 82 : 120} rx="8" fill="var(--bg)" stroke={phase >= 4 && phase <= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 && phase <= 5 ? 3 : 1} />
+        <text x={phone ? 166 : 458} y={phone ? 150 : 276} class="small strong">2 · PATCHENCODER</text>
+        <text x={phone ? 166 : 458} y={phone ? 170 : 308} class="code">{FR_PATCH_ENCODER_DEPTH} {t('layers', '层')} · {phone ? FR_PATCH_VALUES : `4×64=${FR_PATCH_VALUES}`}</text>
+        <text x={phone ? 166 : 458} y={phone ? 190 : 338} class="code orange">→ 1 × {fmt(FR_BACKBONE_HIDDEN)}</text>
+        <text x={phone ? 166 : 458} y={phone ? 206 : 360} class="code">{t(phone ? 'queued' : 'queued feedback', '排队反馈')} = {feedbackQueueCount}</text>
       </g>
       <g data-next-patch-feed opacity={phase >= 6 ? 1 : 0.2}>
-        <rect x={phone ? 18 : 30} y={phone ? 258 : 390} width={phone ? 264 : 660} height={phone ? 44 : 40} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x={phone ? 28 : 48} y={phone ? 284 : 416} class="code">{t(phone ? 'next C uses the folded input vector' : 'next C · queued input vector replaces the ordinary token input', phone ? '下一次 C 使用折叠后的输入向量' : '下一次 C · 排队输入向量替代普通 token 输入')}</text>
+        <rect x={phone ? 18 : 30} y={phone ? 222 : 390} width={phone ? 264 : 660} height={phone ? 36 : 40} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text data-next-question={phone && phase >= 7 ? 'stop' : undefined} x={phone && phase >= 7 ? 150 : phone ? 28 : 48} y={phone ? 246 : 416} text-anchor={phone && phase >= 7 ? 'middle' : undefined} class={phone && phase >= 7 ? 'result' : 'code'}>{phone && phase >= 7 ? t('When should this loop stop?', '这个循环何时停止？') : t(phone ? 'next C uses the folded input vector' : 'next C · queued input vector replaces the ordinary token input', phone ? '下一次 C 使用折叠后的输入向量' : '下一次 C · 排队输入向量替代普通 token 输入')}</text>
       </g>
-      <rect x={phone ? 18 : 30} y={phone ? 312 : 438} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 33 : 48} y={phone ? 320 : 448} class="tag">{t('blue = generated patch', '蓝 = 生成的 patch')}</text>
-      <rect x={phone ? 156 : 330} y={phone ? 312 : 438} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-      <text x={phone ? 171 : 348} y={phone ? 320 : 448} class="tag">{t(phone ? 'orange = outputs' : 'orange = consumer outputs', '橙 = 消费者输出')}</text>
-      <text data-next-question="stop" x={W / 2} y={phone ? 354 : 468} text-anchor="middle" class="result" opacity={phase >= 7 ? 1 : 0}>{t('When should this loop stop?', '这个循环何时停止？')}</text>
+      <rect x={phone ? 18 : 30} y={phone ? 266 : 438} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 33 : 48} y={phone ? 274 : 448} class="tag">{t('blue = generated patch', '蓝 = 生成的 patch')}</text>
+      <rect x={phone ? 156 : 330} y={phone ? 266 : 438} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 171 : 348} y={phone ? 274 : 448} class="tag">{t(phone ? 'orange = outputs' : 'orange = consumer outputs', '橙 = 消费者输出')}</text>
+      {#if !phone}<text data-next-question="stop" x={W / 2} y="468" text-anchor="middle" class="result" opacity={phase >= 7 ? 1 : 0}>{t('When should this loop stop?', '这个循环何时停止？')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'one patch → sound + next input' : 'Dual stream emits one patch per message · no audio-token logits', phone ? '一个 patch → 声音 + 下次输入' : 'dual stream 每条消息一个 patch · 没有声音 token logits')}</text>
       {:else if cur.scene === 'stop'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>

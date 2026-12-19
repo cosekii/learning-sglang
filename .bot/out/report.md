@@ -1,3 +1,22 @@
+## lane k1 · 2026-12-19 · Omni Ch.27 Step 4：手机标题与纵向布局跟进
+
+- **起点与范围**：HEAD＝`d7a3978505`，工作树干净，FireRedTTS3 全六步已完成。按 direction 先分诊未审的 Step 4 phase 3–4 动画交叠报告；最新 review 没有新指派 P0／P1。实测问题在 Ch.27 英文手机标题与 `loops`，Ch.26 Step 4 未复现。只改 Ch.27 Step 4 手机布局、评分卡和本报告，类型为「修旧」，本轮两项 P2 显示跟进，协调 finding 新增／关闭 **0／0**，章保持 `ready:false`。
+- **复现与修复**：修前英文 390 px 的 direct／previous 入口在 phases 0–5 均有标题与 `loops` 交叠 **28.406235 × 12.767700 CSS px**。手机标题改为 `PATCH → 2 USES`，本步手机图高由 390 降为 300 units，两个消费者卡保留全部记录与相位。phase 7 的下一章问题在原 next-feed 框内替换该行的文字，Step 4→5 接缝不变。桌面文案、图、caption、双语 deep 和其他五步未改。
+- **独立 reviewer**：pstack-reviewer 的配置模型不存在；general reviewer 首轮指出两个 PatchEncoder 标签出卡和底边距不足，修短英文手机标签并恢复内边距后，同一 reviewer 终审 **scoped GO：12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「一个 patch 现在变成声音，也给下一个 patch 提供输入。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ch27-step4-title-audit.json` 覆盖英文 360／390／430 px、中文 390 px、direct／previous 和 phases 0–7，含卡片 containment，`failures=[]`。最低可见 SVG 字 **10.999994 CSS px**，最小卡内文字边距 **4.608398 CSS px**，最大 controls 底边 **837.734375 < 844 px**。修前 controls 最高 **955.578125 px**。
+- **硬门**：最终 build **142 页**；transcript 连跑同 SHA-256 `098715495ad31f633df12c756cbe4a832e1011d4ad5a5fd39924e71df567e135`、6 steps、0 flags；英文章级与中文 Step 4 mobile 均 **no layout breaks**；Step 4 readability **0 mechanical problems**；deep-check、zh-check、`git diff --check` 全过。临时 ready 生成后已恢复 `ready:false` 和 transcript roster。
+- **环境与剩余**：代表图 `.bot/out/ch27-step4-after/s4-en-phone-final.png`。当前模型和 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实 FireRedTTS3／vocoder／GPU、辅助技术和全站回归未运行；最新回归只有 `(exit 127)` 基础设施失败。检查使用本树 **4332** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元先重读 direction／review。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 4 | 一个 patch 现在变成声音，也给下一个 patch 提供输入。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni Ch.27 Step 4 英文手机标题与 `loops` 交叠，并让图、caption 和 controls 进入手机首屏。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；协调 finding 新增／关闭 0／0，章保持 `ready:false`。
+build 142 页，transcript 双跑同 SHA，目标 mobile、readability、deep-check、zh-check 与八入口全相位审计全过。
+截图 `.bot/out/ch27-step4-after/s4-en-phone-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4332/learning-sglang/omni/ch/27-firered-tts3-dual-stream/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-19 · Omni Ch.27：FireRedTTS3 dual-stream 全六步
 
 - **起点与单元**：HEAD＝`7b57044766` 已包含 Omni-198 的作者修复与 scoped GO，因此不重复返工。只读复核确认没有合格 P0／P1 或未覆盖 P2，Omni 规划在 Ch.26 结束；按 SOUL 续写新章，不改其他章、其他书或 `.bot/memory/`。类型为「新书」，未处理 P2。Ch.27 保持 `ready:false`。
