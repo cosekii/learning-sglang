@@ -7,7 +7,7 @@ const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 2);
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = [4, 5, 4][STEP - 1];
+const FINAL_PHASE = [4, 5, 4, 5][STEP - 1];
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -72,6 +72,9 @@ const stateExpression = `(() => {
     text: el.textContent.replace(/\\s+/g, ' ').trim(),
     x: el.getBoundingClientRect().x, y: el.getBoundingClientRect().y,
   }));
+  const records = [...fig.querySelectorAll('[data-record]')].filter(shown).map((el) => ({
+    id: el.getAttribute('data-record'), text: el.textContent.replace(/\\s+/g, ' ').trim(),
+  }));
   const vars = new Set();
   for (const el of svg.querySelectorAll('*')) for (const name of ['fill', 'stroke']) {
     const match = (el.getAttribute(name) || '').match(/var\((--[^,)]+)\)/);
@@ -90,7 +93,7 @@ const stateExpression = `(() => {
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, footnoteCollisions, undefinedVars, firstFill, mechanism,
+    overflow, overlaps, footnoteCollisions, undefinedVars, firstFill, mechanism, records,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
     svgHeight: sr.height, documentHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight,
@@ -202,7 +205,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             }
             if (!mech('blue-key')) fail(scope, 'current-update swatch missing');
           }
-        } else {
+        } else if (STEP === 3) {
           const kinds = ['cg1-m128', 'cg1-m64', 'cg2-m256', 'cg2-m128'];
           const expectedCurrent = [...kinds, 'closing'][state.phase];
           const current = state.mechanism.filter((m) => m.highlighted).map((m) => m.id);
@@ -243,6 +246,80 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             if (width < 600 && !mech('cg2-m256')?.text.includes(lang === 'zh' ? '在 128 分组' : 'split at 128')) fail(scope, 'phone M=256 split rule missing');
             if (!mech('cg2-m128')?.text.includes(width < 600 ? 'row 50' : lang === 'zh' ? 'CTA 内行号 = 50' : 'row in CTA = 50')) fail(scope, 'local-row gloss missing');
             if (!state.visibleText.includes('TLane=row · TCol=column') && width < 600) fail(scope, 'phone TMEM axis gloss missing');
+            if (!mech('blue-key')) fail(scope, 'current-update swatch missing');
+          }
+        } else {
+          const kinds = ['scale-need', 'scale-inputs', 'sfa-placement', 'sfb-placement', 'scale-mma', 'scale-closing'];
+          const expectedCurrent = kinds[state.phase];
+          const current = state.mechanism.filter((m) => m.highlighted).map((m) => m.id);
+          if (current.length !== 1 || current[0] !== expectedCurrent) fail(scope, `phase ${state.phase} current=${current}, expected ${expectedCurrent}`);
+          for (const [index, kind] of kinds.slice(0, 5).entries()) {
+            const expectedState = state.phase < index ? 'waiting' : state.phase === index ? 'current' : 'complete';
+            if (mech(kind)?.state !== expectedState) fail(scope, `phase ${state.phase} ${kind}=${mech(kind)?.state}, expected ${expectedState}`);
+          }
+          if (mech('scale-closing')?.state !== (state.phase === FINAL_PHASE ? 'current' : 'waiting')) fail(scope, `phase ${state.phase} closing state`);
+          const expectedValues = {
+            'scale-need': 'even:C=50,11;SFA=50,sfk;SFB=11,sfk|odd:C=130,11;SFA=130,sfk;SFB=11,sfk',
+            'scale-inputs': 'even:A=0–127;B=local 8 of 16;SFA=0–127,sfk;SFB=0–15,sfk;at=SMEM|odd:A=128–255;B=local 8 of 16;SFA=128–255,sfk;SFB=0–15,sfk;at=SMEM',
+            'sfa-placement': 'even:SFA=0–127,sfk;from=SMEM;to=TMEM;partitions=0-31|32-63|64-95|96-127;copies=4|odd:SFA=128–255,sfk;from=SMEM;to=TMEM;partitions=0-31|32-63|64-95|96-127;copies=4',
+            'sfb-placement': 'even:SFB=0–15,sfk;from=SMEM;to=TMEM;partitions=0-31|32-63|64-95|96-127;copies=4|odd:SFB=0–15,sfk;from=SMEM;to=TMEM;partitions=0-31|32-63|64-95|96-127;copies=4',
+            'scale-mma': `scope=cta_group::2;A,B=SMEM;B=complete 16;SFA,SFB=TMEM;copyComplete=${state.phase >= 4};ordered=${state.phase >= 4};C=50,11|130,11`,
+            'scale-closing': 'SFA=split M;SFB=full N both;warpx4=4;A,B=GMEM>TMA>SMEM>MMA;scales=GMEM>TMA>SMEM>tcgen05.cp>TMEM>MMA',
+          };
+          for (const [kind, value] of Object.entries(expectedValues)) {
+            if (mech(kind)?.value !== value) fail(scope, `${kind} values=${mech(kind)?.value}, expected ${value}`);
+          }
+          const record = (id) => state.records.find((item) => item.id === id)?.text;
+          for (const cta of [
+            { id: 'even', rows: '0–127', sfaRows: '0–127' },
+            { id: 'odd', rows: '128–255', sfaRows: NEGATIVE ? '0–127' : '128–255' },
+          ]) {
+            if (state.phase >= 1) {
+              const expectedAb = width === 1440
+                ? `A ${cta.rows} · B: 8 ${lang === 'zh' ? '列，共 16 列' : 'of 16 columns'}`
+                : `A${cta.rows}·B8/16`;
+              const expectedSfa = width === 1440
+                ? `SFA ${cta.sfaRows} · SFB 0–15${state.phase >= 3 ? ' · multicast' : ''}`
+                : `SFA${cta.sfaRows}`;
+              if (record(`${cta.id}-ab`) !== expectedAb) fail(scope, `visible ${cta.id} A/B=${record(`${cta.id}-ab`)}, expected ${expectedAb}`);
+              if (record(`${cta.id}-sfa-input`) !== expectedSfa) fail(scope, `visible ${cta.id} SFA input=${record(`${cta.id}-sfa-input`)}, expected ${expectedSfa}`);
+              if (width < 600) {
+                const expectedSfbInput = `SFB0–15${state.phase >= 3 ? '·multicast' : ''}`;
+                if (record(`${cta.id}-sfb-input`) !== expectedSfbInput) fail(scope, `visible ${cta.id} SFB input=${record(`${cta.id}-sfb-input`)}, expected ${expectedSfbInput}`);
+              }
+            }
+            if (state.phase >= 2) {
+              const expectedSfa = width === 1440 ? `SFA ${cta.sfaRows} ×4` : `SFA${cta.sfaRows} ×4`;
+              if (record(`${cta.id}-sfa-tmem`) !== expectedSfa) fail(scope, `visible ${cta.id} SFA TMEM=${record(`${cta.id}-sfa-tmem`)}, expected ${expectedSfa}`);
+            }
+            if (state.phase >= 3) {
+              const expectedSfb = width === 1440 ? 'SFB 0–15 ×4' : 'SFB0–15 ×4';
+              if (record(`${cta.id}-sfb-tmem`) !== expectedSfb) fail(scope, `visible ${cta.id} SFB TMEM=${record(`${cta.id}-sfb-tmem`)}, expected ${expectedSfb}`);
+            }
+          }
+          if (state.phase < 1 && /B8\/16|B: 8/.test(state.visibleText)) fail(scope, `phase ${state.phase} SMEM inputs revealed early`);
+          if (state.phase < 2 && /0–31|64–95/.test(state.visibleText)) fail(scope, `phase ${state.phase} TMEM partitions revealed early`);
+          if (state.phase < 3 && /SFB ?0–15 ×4/.test(state.visibleText)) fail(scope, `phase ${state.phase} SFB copies revealed early`);
+          if (state.phase < 3 && state.visibleText.includes('multicast')) fail(scope, `phase ${state.phase} multicast revealed early`);
+          if (state.phase < 4 && /copy complete|copy done/.test(state.visibleText)) fail(scope, `phase ${state.phase} copy completion revealed early`);
+          if (state.phase < FINAL_PHASE && /SFB full ×2|A,B: GMEM → TMA → SMEM → MMA/.test(state.visibleText)) fail(scope, `phase ${state.phase} closing revealed early`);
+          if (state.phase === FINAL_PHASE) {
+            for (const required of ['SFA', 'SFB', 'sfk', '0–127', '128–255', '0–15', 'tcgen05.cp.32x128b.warpx4', '0–31', '32–63', '64–95', '96–127', 'GMEM', 'TMA', 'SMEM', 'TMEM', 'MMA', 'multicast']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            if (width === 1440) {
+              for (const required of ['copy complete + ordered', 'complete B=16', 'SFA split by M', 'SFB full N in both', 'A,B: GMEM → TMA → SMEM → MMA', 'SFA,SFB: GMEM → TMA → SMEM → tcgen05.cp → TMEM → MMA']) {
+                if (!state.visibleText.includes(required)) fail(scope, `desktop final missing ${required}`);
+              }
+            } else {
+              const phoneRequired = lang === 'zh'
+                ? ['copy done + ordered', 'full B=16', 'SFA 分开', 'SFB 完整 ×2', '两者 ×4']
+                : ['copy done + ordered', 'full B=16', 'SFA split', 'SFB full ×2', 'both ×4'];
+              for (const required of phoneRequired) {
+                if (!state.visibleText.includes(required)) fail(scope, `phone final missing ${required}`);
+              }
+            }
+            if (!state.visibleText.includes(lang === 'zh' ? '第 2 步' : 'Step 2')) fail(scope, 'output wait hand-off missing');
             if (!mech('blue-key')) fail(scope, 'current-update swatch missing');
           }
         }
@@ -318,7 +395,9 @@ async function deepEntry(lang, width, height) {
       ? ['32', '192', '224', '999', 'enable-input-d', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
       : STEP === 2
         ? ['tcgen05.commit', 'mbarrier', 'after_thread_sync', 'tcgen05.wait::ld', 'cta_group', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
-        : ['cta_group', 'TLane', 'TCol', 'Layout B', '50', '98', '114', '130', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
+        : STEP === 3
+          ? ['cta_group', 'TLane', 'TCol', 'Layout B', '50', '98', '114', '130', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+          : ['SFA', 'SFB', 'warpx4', lang === 'zh' ? '组播' : 'multicast', '0–31', '96–127', 'SFK', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }

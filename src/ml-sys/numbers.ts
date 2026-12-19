@@ -3197,3 +3197,16 @@ if (TCGEN05_CG1_M64_GROUP !== 3 || TCGEN05_CG1_M64_ROW !== 2 || TCGEN05_CG1_M64_
   || TCGEN05_CG2_M128_LANE !== 114 || TCGEN05_CG2_M128_COL !== 3) {
   throw new Error('tcgen05 CTA-group layout account drifted');
 }
+
+// Chapter 48 Step 4: scale factors follow the pair's M split, N sharing and four TMEM partitions.
+export const TCGEN05_PAIR_M = 2 * TCGEN05_M;
+export const TCGEN05_LOCAL_B_N = TCGEN05_N / 2;
+export const TCGEN05_WARPX4_SIZE = 32;
+export const TCGEN05_WARPX4_STARTS = [0, 32, 64, 96] as const;
+export const TCGEN05_WARPX4_COUNT = TCGEN05_WARPX4_STARTS.length;
+
+if (TCGEN05_PAIR_M !== 256 || TCGEN05_LOCAL_B_N !== 8 || TCGEN05_WARPX4_COUNT !== 4
+  || TCGEN05_WARPX4_STARTS.some((start, index) => start !== index * TCGEN05_WARPX4_SIZE)
+  || TCGEN05_WARPX4_STARTS[TCGEN05_WARPX4_COUNT - 1] + TCGEN05_WARPX4_SIZE !== TCGEN05_M) {
+  throw new Error('tcgen05 block-scaled placement account drifted');
+}

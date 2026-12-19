@@ -1,5 +1,18 @@
 # 第 48 章评分卡
 
+## 2026-12-19 ML-208 Step 4：block-scaled 的两级复制（待协调固定复审）
+
+- **范围**：只新增 Step 4 与 Step 3→4 接缝，不改 Ch.47、其他章或已审 Steps 1–2。章保持 `ready:false`。本步覆盖 block-scaled 输入路径、SFA 按 M 分片、完整 SFB 组播，以及每个 CTA 内四类 lane 区的 `.warpx4` 复制；ML-208 的作者规划范围已覆盖，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `chapter_tensor_cores/index.md` 的「Block-Scaled MMA」和「Handing Data Between `tcgen05` Instructions」。在 `cta_group::2、M=256、N=16` 中，偶数 CTA 使用 SFA 0–127 行，奇数 CTA 使用 128–255 行；两边都保留完整 SFB 0–15 列。每个本地 SMEM 持有 8／16 个 B 列，pair MMA 使用完整 B=16。A、B 走 GMEM → TMA → SMEM → MMA；SFA、SFB 多走 `tcgen05.cp` 到 TMEM。每个 CTA 的本地 SFA 和完整 SFB 都复制到 0–31、32–63、64–95、96–127 四个 lane 区。复制按序完成后 MMA 才读取，未虚构具体完成指令。构造记录未运行指令、kernel、模型或 GPU。
+- **独立 reviewer**：初审内容 **12/12、24/24、0＋0 洞**，但审计包 **NO-GO**：只比较 metadata，漏掉可见奇数 SFA 行范围写错的情况。为实际 A/B、SFA／SFB 输入和 TMEM 记录加逐 CTA 标识与逐相文字断言，并修正模板字符串的空白转义后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终 DOM 显示洞 0**，must-fix 0。R1：「两组线程各自保存本组 A 行的乘数和全部 B 列的乘数，再把这两组乘数在自己的内存里复制四份。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml208-step4-audit-r7/report-s4.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M=1／S=0／F=0／X=0。Step 3 接缝 `.bot/out/ml208-step4-seam-r2/report-s3.json` 为 **13 entries、57 stage states＋8 deep states、failures=[]**。最低桌面／手机字 **10.80625／10.08857 CSS px**，controls 最大底边 **815.65625 < 844**。可见文字负控只改奇数 SFA 期望值，metadata 保持正确，得到 **103** 个预期失败并以 1 退出；失败全部落在可见奇数 SFA 输入或 TMEM 断言。
+- **硬门**：最终 build **143 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `f705fe0364f75b374f9e3c12600aaa17bcc26ff07d8fcab7e147c5732cf1bb59`、4 steps、0 flags；Step 4 readability **0 mechanical problems**；deep-check **ok（4 steps）**；zh-check **all clear**；全章英文及 Step 4 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml208-step4-audit-r7/s4-zh-390-direct-final.png`。作者与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4327** dev server，轮末关闭。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4（含 Step 3→4 接缝） | 12 | 两组线程各自保存本组 A 行的乘数和全部 B 列的乘数，再把这两组乘数在自己的内存里复制四份。 | 24 | 0 | 0 |
+
 ## 2026-12-18 ML-208 Step 3：四种 CTA-group 映射（待协调固定复审）
 
 - **范围**：只新增 Step 3 与 Step 2→3 接缝，不改 Ch.47、其他章或已审 Steps 1–2。章保持 `ready:false`。本步覆盖 `cta_group::1/2` 与 TLane／TCol 映射；block-scaled 输入路径留给下一规划步，ML-208 保持开放，新增／关闭协调 finding **0／0**。

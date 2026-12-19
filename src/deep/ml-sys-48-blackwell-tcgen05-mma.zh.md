@@ -177,4 +177,64 @@ $$\mathrm{TLane}=\begin{cases}m_{local},&n<8\\64+m_{local},&n\geq8\end{cases},\q
 
 ### 接下来
 
-下一张规划中的 slide 沿用 CTA pair，追问 block-scaled MMA 把 SFA 和 SFB 放在哪里；它们分别是 A 行和 B 列共用的乘数。它还不是已就绪 slide，也没有前向导航链接。
+第 4 步沿用 CTA pair，跟随 block-scaled 的 SFA 和 SFB 进入 TMEM。SFA 跟着 A 行分到两个 CTA，两个 CTA 都保留完整的 SFB。
+
+## 第 4 步 · 行乘数分开，列乘数保持完整
+
+> **一句话：** SFA 跟着 A 行分到 CTA pair，两个 CTA 都保留全部 SFB 列，并把两类乘数复制到四个 TMEM lane 区。
+
+### 图上是什么
+
+- 开头把 SFA 解释为 A 行乘数，SFB 解释为 B 列乘数，`sfk` 是 K 块序号。第 47 章第 6 步已经讲过，一个 scale factor 由同一块中的 K 元素共用。本步追问这些记录在 `cta_group::2、M=256、N=16` 算例中放在哪里。
+- 两张输出需求卡沿用第 3 步的格子。C[50,11] 属于偶数 CTA，需要 `SFA[50,sfk] + SFB[11,sfk]`。C[130,11] 属于奇数 CTA，需要 `SFA[130,sfk] + SFB[11,sfk]`。手机上，每张需求卡保留 C 和本行 SFA，第 0 相的动作行写出它们共用的 `SFB[11,sfk]`。计算这些格子的 MMA 需要这些输入，完成后的输出处理不读取这些乘数。
+- TMA 是从 GMEM 批量搬入本地 SMEM 的复制操作。SMEM 卡出现后，偶数一边持有 A 的 0–127 行，奇数一边持有 128–255 行。这个常见实现中，每个本地 SMEM 只持有 B 的 16 列中的 8 列，但协作的 pair MMA 使用完整 B tile。A、B 可以从 SMEM 直接进入 MMA。
+- SFA 跟随 M 的划分。偶数 CTA 把 SFA 的 0–127 行复制到本地 TMEM，奇数 CTA 把 128–255 行复制到本地 TMEM。两边是不同的行范围，不是两份完整 SFA。
+- SFB 的放置相反。组播表示把同一份完整 SFB（0–15 列）送到两个 SMEM。随后 `tcgen05.cp` 把完整记录复制到两个本地 TMEM，所以即使每个本地 SMEM 只存半个 B，两边也都能使用 B 第 11 列的乘数。
+- `tcgen05.cp.32x128b.warpx4` 是第二级复制。在每个 CTA 内，本地 SFA 和完整 SFB 都出现在四个具名 32-lane TMEM 区：0–31、32–63、64–95、96–127。把一个 CTA 的 SFA 半份复制到四个区，并不会把另一个 CTA 的行带进来。
+- pair-MMA 卡只在乘数复制完成并排序后变化。它从 SMEM 读取 A 和完整 B tile，从 TMEM 读取 SFA、SFB，再写入 C。本步不指定具体的复制完成指令。末卡保留两条完整存储路径和两条放置规则。输出何时能读取 C，仍由第 2 步的完成等待和 register 装入等待决定。减少动态效果和手机都保留同样的记录、范围、分区名和最终链路。
+
+### 公式和符号
+
+对每个 scale-block 序号 `sfk`，计算逻辑输出 `C[m,n]` 的 MMA 需要：
+
+$$\operatorname{needs}(C[m,n])=\{SFA[m,sfk],SFB[n,sfk]\},\qquad sfk=0,\ldots,SFK-1$$
+
+在这个 `M=256` pair 中，SFA 的放置为：
+
+$$SFA_{\mathrm{even}}=SFA[0:128,:],\qquad SFA_{\mathrm{odd}}=SFA[128:256,:]$$
+
+当 `N=16` 时，两个 CTA 都收到完整 SFB：
+
+$$SFB_{\mathrm{even}}=SFB_{\mathrm{odd}}=SFB[0:16,:]$$
+
+令 $P=\{0\text{–}31,32\text{–}63,64\text{–}95,96\text{–}127\}$。在每个 CTA 内，`.warpx4` 把这个 CTA 的本地 SFA 和完整 SFB 布局复制到每个 $p\in P$。
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $m,n$ | 输出格的逻辑行和逻辑列 | 第 3 步的 C[50,11] 和 C[130,11] 卡片 |
+| $sfk$ | 一个 K 块的 scale factor 序号 | 开头的 `sfk = K 块序号` |
+| $SFK$ | 沿 K 的 scale-block 数量，本例不指定数值 | 上方公式，不是第 1 步的两段 K |
+| SFA | 按 A 行和 $sfk$ 查找的乘数 | 两个 CTA 面板上的 SFA 记录 |
+| SFB | 按 B 列和 $sfk$ 查找的乘数 | 两个 CTA 面板上的 SFB 记录 |
+| $P$ | `.warpx4` 使用的四个 32-lane TMEM 区 | 每条乘数记录下的四个分区标签 |
+
+### 代入图上的数
+
+两个沿用输出格给出下面的具体查找：
+
+| 输出 | 所属 CTA | SFA 查找 | SFB 查找 |
+|---|---|---|---|
+| C[50,11] | 偶数，因为 $0\leq50<128$ | `SFA[50,sfk]`，在 0–127 行内 | `SFB[11,sfk]`，在完整 0–15 列内 |
+| C[130,11] | 奇数，因为 $128\leq130<256$ | `SFA[130,sfk]`，在 128–255 行内 | `SFB[11,sfk]`，在完整 0–15 列内 |
+
+每个本地 SMEM 持有 $16/2=8$ 个 B 列，但 pair MMA 使用全部 16 列。因此两个 CTA 都需要全部 16 个 SFB 列项，而不是各自本地的 8 项。每个 CTA 有 $128/32=4$ 个 lane 区，所以它的本地 SFA 范围和完整 SFB 范围都在自己的 TMEM 中出现四次。这些计数描述放置，不是算术结果或实测性能。
+
+### 来源和边界
+
+路径和放置规则来自 [Modern GPU Programming for ML Systems 的「Block-Scaled MMA」和「Handing Data Between `tcgen05` Instructions」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_tensor_cores/index.md#block-scaled-mma)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`。来源明确给出 SFA 按 M 分片、完整 N 的 SFB 组播到两个 SMEM、`tcgen05.cp.cta_group::2` 复制到本地 TMEM，以及 `.32x128b.warpx4` 复制到全部四个 32-lane 分区。第 47 章第 6 步已经介绍 scale factor 的含义和 SMEM → `tcgen05.cp` → TMEM 的额外路径，本步把这条路径落到 CTA pair。
+
+**不在本步深入展开：** `scale_vec` 字节选择、TMEM 字打包、MXFP8／NVFP4 格式、具体的复制完成指令、兼容的 `tcgen05.ld` 形状和性能。不能从第 1 步的两段 K 推出 SFK 的数值。这些是构造的放置记录，不是硬件实测。本例没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+本章规划中的机制链在这里闭合：K 分片累计、单线程发起与完成、CTA／TLane／TCol 映射，以及 block-scaled 输入放置。后续输出消费仍遵守第 2 步的等待。草稿闭合不表示本章已 ready，也不表示运行过硬件。

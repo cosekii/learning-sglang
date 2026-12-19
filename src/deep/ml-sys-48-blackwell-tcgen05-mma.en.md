@@ -177,4 +177,64 @@ The four mappings come from [Modern GPU Programming for ML Systems, “How `cta_
 
 ### Next
 
-The planned next slide keeps the CTA pair and asks where block-scaled MMA places SFA and SFB, the shared multipliers for A rows and B columns. It is not a ready slide or a forward navigation link yet.
+Step 4 keeps the CTA pair and follows block-scaled SFA and SFB into TMEM. SFA follows the A rows split across the pair; both CTAs keep the full SFB.
+
+## Step 4 · Row scales split; column scales stay whole
+
+> **In one line:** SFA follows the A rows split across the CTA pair, while both CTAs keep every SFB column and repeat both scale layouts in four TMEM lane regions.
+
+### On the stage
+
+- The header defines SFA as A-row multipliers, SFB as B-column multipliers and `sfk` as a K-block index. A scale factor is shared by the K elements in its block, as Ch. 47 Step 6 showed. This step asks where those records live in a `cta_group::2, M=256, N=16` example.
+- The two output-need cards reuse Step 3's cells. `C[50,11]` belongs to the even CTA and needs `SFA[50,sfk] + SFB[11,sfk]`. `C[130,11]` belongs to the odd CTA and needs `SFA[130,sfk] + SFB[11,sfk]`. On the phone, each need card keeps C and its own SFA while the phase-0 action names their shared `SFB[11,sfk]`. The MMA computing each cell needs these inputs; finished output processing does not consume them.
+- The SMEM cards appear after TMA, a bulk copy from GMEM into each local SMEM. The even side holds A rows 0–127, and the odd side holds A rows 128–255. Each local SMEM holds 8 of B's 16 columns in this common implementation, while the cooperative pair MMA consumes the complete B tile. A and B can go directly from SMEM to the MMA.
+- SFA follows the M split. The even CTA copies SFA rows 0–127 into its local TMEM; the odd CTA copies SFA rows 128–255 into its local TMEM. These are different row ranges, not two full SFA copies.
+- SFB takes the opposite placement. Multicast means sending the same full SFB, columns 0–15, to both SMEM allocations. `tcgen05.cp` then copies that full record into each local TMEM, so both sides can consume B column 11 even though each local SMEM holds only half of B.
+- `tcgen05.cp.32x128b.warpx4` supplies the second level of replication. In each CTA, both the local SFA and the full SFB appear in all four named 32-lane TMEM regions: 0–31, 32–63, 64–95 and 96–127. Repeating a CTA's local SFA half in four regions does not give the other CTA's rows to this CTA.
+- The pair-MMA card changes only after the scale copies are complete and ordered. It reads A and the complete B tile from SMEM, reads SFA and SFB from TMEM, and writes C. The exact copy-completion instruction is deliberately not named. The final card retains both full memory routes and both placement rules. Step 2's completion and register-load waits still govern when output may read C. Reduced motion and the phone retain the same records, ranges, partition names and final chain.
+
+### Formula and symbols
+
+For every scale-block index `sfk`, the MMA computing logical output `C[m,n]` needs
+
+$$\operatorname{needs}(C[m,n])=\{SFA[m,sfk],SFB[n,sfk]\},\qquad sfk=0,\ldots,SFK-1$$
+
+For this `M=256` pair, SFA placement is
+
+$$SFA_{\mathrm{even}}=SFA[0:128,:],\qquad SFA_{\mathrm{odd}}=SFA[128:256,:]$$
+
+For `N=16`, both CTAs receive the complete SFB:
+
+$$SFB_{\mathrm{even}}=SFB_{\mathrm{odd}}=SFB[0:16,:]$$
+
+Let $P=\{0\text{–}31,32\text{–}63,64\text{–}95,96\text{–}127\}$. Within each CTA, `.warpx4` copies that CTA's local SFA and full SFB layouts to every $p\in P$.
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $m,n$ | Logical row and column of the output cell | Step 3's `C[50,11]` and `C[130,11]` cards |
+| $sfk$ | Index of one K block's scale factor | The header's `sfk = K-block index` |
+| $SFK$ | Number of scale blocks along K; no value is assigned in this example | The formula above, not Step 1's two K slices |
+| SFA | Multipliers indexed by A row and $sfk$ | The SFA records on both CTA panels |
+| SFB | Multipliers indexed by B column and $sfk$ | The SFB records on both CTA panels |
+| $P$ | The four 32-lane TMEM regions used by `.warpx4` | The four partition labels under each scale record |
+
+### The numbers on the stage
+
+The two reused output cells give these concrete lookups:
+
+| Output | Owning CTA | SFA lookup | SFB lookup |
+|---|---|---|---|
+| `C[50,11]` | even, because $0\leq50<128$ | `SFA[50,sfk]`, inside rows 0–127 | `SFB[11,sfk]`, inside full columns 0–15 |
+| `C[130,11]` | odd, because $128\leq130<256$ | `SFA[130,sfk]`, inside rows 128–255 | `SFB[11,sfk]`, inside full columns 0–15 |
+
+Each local SMEM holds $16/2=8$ B columns, but the pair MMA consumes all 16. Both CTAs therefore need all 16 SFB column entries rather than only their local 8. Each CTA has $128/32=4$ lane regions, so its local SFA range and the full SFB range each appear four times in its own TMEM. These counts describe placement, not arithmetic values or measured performance.
+
+### Source and scope
+
+The routes and placement rules come from [Modern GPU Programming for ML Systems, “Block-Scaled MMA” and “Handing Data Between `tcgen05` Instructions”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_tensor_cores/index.md#block-scaled-mma), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. The source specifies SFA sharding by M, full-N SFB multicast into both SMEM allocations, `tcgen05.cp.cta_group::2` into local TMEM, and `.32x128b.warpx4` replication into all four 32-lane partitions. Ch. 47 Step 6 introduced the scale-factor meaning and the extra SMEM → `tcgen05.cp` → TMEM route; this step applies that route to the CTA pair.
+
+**Not expanded in this deep dive:** `scale_vec` byte selection, TMEM word packing, MXFP8/NVFP4 formats, a concrete copy-completion instruction, compatible `tcgen05.ld` shapes and performance. No numeric SFK is inferred from Step 1's two K slices. These are constructed placement records, not a hardware measurement. No instruction, kernel, model or GPU ran.
+
+### Next
+
+This closes the chapter's planned mechanism chain: K-slice accumulation, single-thread issue and completion, CTA/TLane/TCol mapping, and block-scaled input placement. Step 2's waits remain the rule for later output consumption. Closing this draft does not mark the chapter ready or claim a hardware run.

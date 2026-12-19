@@ -15,6 +15,7 @@
     TCGEN05_CG1_M64_GROUP, TCGEN05_CG1_M64_ROW, TCGEN05_CG1_M64_START, TCGEN05_CG1_M64_LANE,
     TCGEN05_CG2_M256_LOCAL, TCGEN05_CG2_M256_ODD_LOCAL,
     TCGEN05_CG2_M128_LOCAL, TCGEN05_CG2_M128_N_HALF, TCGEN05_CG2_M128_LANE, TCGEN05_CG2_M128_COL,
+    TCGEN05_LOCAL_B_N, TCGEN05_WARPX4_SIZE, TCGEN05_WARPX4_STARTS, TCGEN05_WARPX4_COUNT,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -122,6 +123,44 @@
       phoneZh: '同一格 · 四个地址 · 同一把 lane 尺',
     },
   ];
+  const scaleActions: Action[] = [
+    {
+      en: `C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}] and C[${TCGEN05_MAP_ODD_M},${TCGEN05_MAP_N}] need A-row and B-column multipliers.`,
+      zh: `两个输出格都要按 A 行和 B 列找到乘数。`,
+      phoneEn: 'both: SFB[11,sfk] + own-row SFA',
+      phoneZh: '两者：SFB[11,sfk] + 本行 SFA',
+    },
+    {
+      en: 'TMA fills each local SMEM. A and B can go straight to the pair MMA.',
+      zh: 'TMA 把输入搬入本地 SMEM，A、B 可直接进入 pair MMA。',
+      phoneEn: 'TMA → local SMEM · A,B direct',
+      phoneZh: 'TMA → 本地 SMEM · A、B 直接读',
+    },
+    {
+      en: `SFA follows M. warpx4 repeats each local half in ${TCGEN05_WARPX4_COUNT} 32-lane regions.`,
+      zh: `SFA 按 M 分开，warpx4 把每半份复制到 ${TCGEN05_WARPX4_COUNT} 个 32-lane 区。`,
+      phoneEn: `SFA split by M · ${TCGEN05_WARPX4_COUNT} lane regions each`,
+      phoneZh: `SFA 按 M 分开 · 各复制到 ${TCGEN05_WARPX4_COUNT} 区`,
+    },
+    {
+      en: `SFB multicast = full copies to both SMEMs. warpx4 then fills ${TCGEN05_WARPX4_COUNT} TMEM regions.`,
+      zh: `SFB 组播＝完整复制到两个 SMEM，warpx4 再填 ${TCGEN05_WARPX4_COUNT} 个 TMEM 区。`,
+      phoneEn: `SFB full to both SMEMs · ${TCGEN05_WARPX4_COUNT} TMEM regions`,
+      phoneZh: `SFB 完整到两个 SMEM · ${TCGEN05_WARPX4_COUNT} 个 TMEM 区`,
+    },
+    {
+      en: 'The copies complete in order. One pair MMA reads A, complete B, SFA and SFB.',
+      zh: '复制按序完成后，一个 pair MMA 读取 A、完整 B、SFA 和 SFB。',
+      phoneEn: 'copy done + ordered → pair MMA reads',
+      phoneZh: '复制完成并排序 → pair MMA 读取',
+    },
+    {
+      en: "SFA is split by rows; SFB is full in both. Step 2's waits still govern output.",
+      zh: 'SFA 按行分开，SFB 两边完整；输出仍遵守第 2 步等待。',
+      phoneEn: `SFA split · SFB full ×2 · both ×${TCGEN05_WARPX4_COUNT} · Step 2 waits`,
+      phoneZh: `SFA 分开 · SFB 完整 ×2 · 两者 ×${TCGEN05_WARPX4_COUNT} · 第 2 步等待`,
+    },
+  ];
   const steps = [{
     caption: `Two K slices update one TMEM tile. The first overwrites it; the second adds to it.`,
     captionZh: `两段 K 先后更新同一块 TMEM。第一段直接写入，第二段累加。`,
@@ -134,6 +173,10 @@
     caption: `cta_group chooses one CTA or a pair. These four maps place C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}] differently.`,
     captionZh: `cta_group 选择一个 CTA 或一对 CTA。这四种映射把 C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}] 放在不同位置。`,
     actions: mappingActions, desktopH: 600, phoneH: 330,
+  }, {
+    caption: 'SFA follows the A rows split across the CTA pair. Both CTAs keep the full SFB.',
+    captionZh: 'SFA 跟着 A 行分到两个 CTA。两个 CTA 都保留完整的 SFB。',
+    actions: scaleActions, desktopH: 600, phoneH: 350,
   }];
 
   let step = $state(0);
@@ -192,9 +235,20 @@
   const completionState = (index: number) => phase < index ? 'waiting' : phase === index ? 'current' : 'complete';
   const mappingState = (index: number) => phase < index ? 'waiting' : phase === index ? 'current' : 'complete';
   const laneX = (lane: number) => (phone ? 210 : 510) + (lane / 127) * (phone ? 72 : 150);
+  const scaleCtas = [
+    { id: 'even', rowStart: 0, cellM: TCGEN05_MAP_M },
+    { id: 'odd', rowStart: TCGEN05_M, cellM: TCGEN05_MAP_ODD_M },
+  ];
+  const scaleRows = (start: number) => `${start}–${start + TCGEN05_M - 1}`;
+  const scaleN = `0–${TCGEN05_N - 1}`;
+  const scalePartition = (start: number) => `${start}–${start + TCGEN05_WARPX4_SIZE - 1}`;
+  const scaleNeedValues = scaleCtas.map((cta) => `${cta.id}:C=${cta.cellM},${TCGEN05_MAP_N};SFA=${cta.cellM},sfk;SFB=${TCGEN05_MAP_N},sfk`).join('|');
+  const scaleInputValues = scaleCtas.map((cta) => `${cta.id}:A=${scaleRows(cta.rowStart)};B=local ${TCGEN05_LOCAL_B_N} of ${TCGEN05_N};SFA=${scaleRows(cta.rowStart)},sfk;SFB=${scaleN},sfk;at=SMEM`).join('|');
+  const scaleSfaValues = scaleCtas.map((cta) => `${cta.id}:SFA=${scaleRows(cta.rowStart)},sfk;from=SMEM;to=TMEM;partitions=0-31|32-63|64-95|96-127;copies=${TCGEN05_WARPX4_COUNT}`).join('|');
+  const scaleSfbValues = scaleCtas.map((cta) => `${cta.id}:SFB=${scaleN},sfk;from=SMEM;to=TMEM;partitions=0-31|32-63|64-95|96-127;copies=${TCGEN05_WARPX4_COUNT}`).join('|');
 </script>
 
-<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
+<figure class="viz" class:block-scaled={step === 3} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={8} />{/if}
@@ -423,7 +477,7 @@
         {/if}
         {#if phase >= 5}<text x={W / 2} y={H - 26} class="footnote" text-anchor="middle">{phone ? t('next: cta_group changes the TMEM map?', '下一步：cta_group 怎样改变 TMEM 映射？') : t('Next · how does cta_group change the TMEM map?', '下一步 · cta_group 怎样改变 TMEM 映射？')}</text>{/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('mbarrier wait not expanded · no GPU ran', '不展开 mbarrier 等待指令 · 未运行 GPU') : t('constructed completion order · exact mbarrier wait instruction and performance not expanded · no GPU ran', '构造完成顺序 · 不展开 mbarrier 等待指令和性能 · 未运行 GPU')}</text>
-      {:else}
+      {:else if step === 2}
         <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('C/D = same accumulator · four maps', 'C/D = 同一个累计结果 · 四种映射') : t(`C/D = same accumulator · one C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}], four maps`, `C/D = 同一个累计结果 · 一个 C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}]，四种映射`)}</text>
         <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t(`C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}] · CTA = thread group · pair = even + odd`, `C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}] · CTA = 线程组 · pair = 偶数 + 奇数`) : t('CTA = one thread group · pair = even + odd · dense A = every A value stored', 'CTA = 一个线程组 · pair = 偶数 + 奇数 · dense A = 每个 A 值都显式存储')}</text>
         <text x={phone ? 8 : 20} y={phone ? 50 : 76} class="action">{actionText}</text>
@@ -536,8 +590,142 @@
             <circle cx="224" cy="278" r="4" fill="var(--gen)" /><text x="233" y="282" class="tag">{t('C cells', 'C 格')}</text>
           </g>
         {/if}
-        {#if phase === FINAL_PHASE}<text x={W / 2} y={H - 26} class="footnote" text-anchor="middle">{phone ? t('Next planned · block-scaled shared multipliers?', '下一规划 · block-scaled 的共享乘数？') : t('Next planned · block-scaled MMA: where do the shared A/B multipliers go?', '下一规划 · block-scaled MMA 的共享 A/B 乘数放在哪里？')}</text>{/if}
+        {#if phase === FINAL_PHASE}<text x={W / 2} y={H - 26} class="footnote" text-anchor="middle">{phone ? t('Next · block-scaled shared multipliers?', '下一步 · block-scaled 的共享乘数？') : t('Next · block-scaled MMA: where do the shared A/B multipliers go?', '下一步 · block-scaled MMA 的共享 A/B 乘数放在哪里？')}</text>{/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed coordinates · no GPU ran', '构造坐标 · 未运行 GPU') : t('ordinary dense-A maps · constructed coordinates, not a hardware run · no GPU ran', '普通 dense-A 映射 · 构造坐标而非硬件实测 · 未运行 GPU')}</text>
+      {:else}
+        <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('Scale copies in a CTA pair', 'CTA pair 中的乘数复制') : t('Block-scaled MMA · scale copies follow the CTA pair', 'block-scaled MMA · 乘数复制跟随 CTA pair')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('SFA=A rows · SFB=B cols · sfk=K block', 'SFA=A 行 · SFB=B 列 · sfk=K 块序号') : t('SFA = A-row multipliers · SFB = B-column multipliers · sfk = K-block index', 'SFA = A 行乘数 · SFB = B 列乘数 · sfk = K 块序号')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 50 : 76} class="action">{actionText}</text>
+
+        {#if !phone}
+          {#each scaleCtas as cta, index}
+            {@const x = 20 + index * 350}
+            <rect x={x} y="96" width="330" height="350" rx="10" fill="var(--panel)" stroke="var(--line)" />
+            <text x={x + 14} y="118" class="boxtitle">{t(cta.id === 'even' ? 'EVEN CTA' : 'ODD CTA', cta.id === 'even' ? '偶数 CTA' : '奇数 CTA')} · C {t('rows', '行')} {scaleRows(cta.rowStart)}</text>
+          {/each}
+
+          <g data-mech="scale-need" data-state={mappingState(0)} data-values={scaleNeedValues} class:current-field={phase === 0}>
+            {#each scaleCtas as cta, index}
+              {@const x = 20 + index * 350}
+              <rect x={x + 12} y="132" width="306" height="54" rx="7" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+              <text x={x + 24} y="153" class="small">C[{cta.cellM},{TCGEN05_MAP_N}] {t('needs', '需要')}</text>
+              <text x={x + 24} y="175" class="mono">SFA[{cta.cellM},sfk] + SFB[{TCGEN05_MAP_N},sfk]</text>
+            {/each}
+          </g>
+
+          <g data-mech="scale-inputs" data-state={mappingState(1)} data-values={scaleInputValues} class:current-field={phase === 1}>
+            {#each scaleCtas as cta, index}
+              {@const x = 20 + index * 350}
+              <rect x={x + 12} y="198" width="306" height="70" rx="7" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+              {#if phase >= 1}
+                <text x={x + 24} y="216" class="tag">GMEM → TMA → SMEM · {t('local', '本地')}</text>
+                <text data-record={`${cta.id}-ab`} x={x + 24} y="237" class="small">A {scaleRows(cta.rowStart)} · B: {TCGEN05_LOCAL_B_N} {t('of', '列，共')} {TCGEN05_N} {t('columns', '列')}</text>
+                <text data-record={`${cta.id}-sfa-input`} x={x + 24} y="257" class="small">SFA {scaleRows(cta.rowStart)} · SFB {scaleN}{phase >= 3 ? ' · multicast' : ''}</text>
+              {:else}
+                <text x={x + 24} y="238" class="small">{t('waiting for TMA', '等待 TMA')}</text>
+              {/if}
+            {/each}
+          </g>
+
+          <g data-mech="sfa-placement" data-state={mappingState(2)} data-values={scaleSfaValues} class:current-field={phase === 2}>
+            {#each scaleCtas as cta, index}
+              {@const x = 20 + index * 350}
+              <rect x={x + 12} y="292" width="306" height="142" rx="7" fill="var(--bg)" stroke="var(--line)" />
+              <text x={x + 24} y="312" class="boxtitle">TMEM · {t('local', '本地')}</text>
+              <text data-record={`${cta.id}-sfa-tmem`} x={x + 24} y="334" class="small">{phase >= 2 ? `SFA ${scaleRows(cta.rowStart)} ×${TCGEN05_WARPX4_COUNT}` : 'SFA · waiting'}</text>
+              {#if phase >= 2}
+                {#each TCGEN05_WARPX4_STARTS as start, partition}
+                  <rect x={x + 14 + partition * 77} y="342" width="70" height="22" rx="4" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+                  <text x={x + 49 + partition * 77} y="357" class="tag" text-anchor="middle">{scalePartition(start)}</text>
+                {/each}
+              {/if}
+            {/each}
+          </g>
+
+          <g data-mech="sfb-placement" data-state={mappingState(3)} data-values={scaleSfbValues} class:current-field={phase === 3}>
+            {#each scaleCtas as cta, index}
+              {@const x = 20 + index * 350}
+              <text data-record={`${cta.id}-sfb-tmem`} x={x + 24} y="384" class="small">{phase >= 3 ? `SFB ${scaleN} ×${TCGEN05_WARPX4_COUNT}` : 'SFB · waiting'}</text>
+              {#if phase >= 3}
+                {#each TCGEN05_WARPX4_STARTS as start, partition}
+                  <rect x={x + 14 + partition * 77} y="392" width="70" height="22" rx="4" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+                  <text x={x + 49 + partition * 77} y="407" class="tag" text-anchor="middle">{scalePartition(start)}</text>
+                {/each}
+              {/if}
+            {/each}
+          </g>
+
+          <text x="360" y="282" class="tag" text-anchor="middle">{phase >= 2 ? 'tcgen05.cp.32x128b.warpx4 · scales only' : 'tcgen05.cp · waiting for SMEM'}</text>
+          <g data-mech="scale-mma" data-state={mappingState(4)} data-values={`scope=cta_group::2;A,B=SMEM;B=complete ${TCGEN05_N};SFA,SFB=TMEM;copyComplete=${phase >= 4};ordered=${phase >= 4};C=50,11|130,11`} class:current-field={phase === 4}>
+            <rect x="20" y="458" width="680" height="52" rx="8" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="36" y="480" class="boxtitle">{phase >= 4 ? 'PAIR MMA · copy complete + ordered' : 'PAIR MMA · waiting for scale copies'}</text>
+            <text x="36" y="500" class="small">A,B: SMEM · complete B={TCGEN05_N} · SFA,SFB: TMEM → C</text>
+          </g>
+          <g data-mech="scale-closing" data-state={phase === FINAL_PHASE ? 'current' : 'waiting'} data-values={`SFA=split M;SFB=full N both;warpx4=${TCGEN05_WARPX4_COUNT};A,B=GMEM>TMA>SMEM>MMA;scales=GMEM>TMA>SMEM>tcgen05.cp>TMEM>MMA`} class:current-field={phase === FINAL_PHASE}>
+            {#if phase === FINAL_PHASE}
+              <rect x="20" y="516" width="680" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="36" y="528" class="small">SFA split by M · SFB full N in both · both ×{TCGEN05_WARPX4_COUNT} lane regions</text>
+              <text x="36" y="548" class="small">A,B: GMEM → TMA → SMEM → MMA</text>
+              <text x="36" y="568" class="small">SFA,SFB: GMEM → TMA → SMEM → tcgen05.cp → TMEM → MMA</text>
+            {/if}
+          </g>
+        {:else}
+          {#each scaleCtas as cta, index}
+            {@const x = 6 + index * 148}
+            <rect x={x} y="58" width="140" height="226" rx="8" fill="var(--panel)" stroke="var(--line)" />
+            <text x={x + 8} y="72" class="boxtitle" textLength="124" lengthAdjust="spacingAndGlyphs">{t(cta.id === 'even' ? 'EVEN' : 'ODD', cta.id === 'even' ? '偶数' : '奇数')} · C{scaleRows(cta.rowStart)} · GMEM→TMA</text>
+          {/each}
+          <g data-mech="scale-need" data-state={mappingState(0)} data-values={scaleNeedValues} class:current-field={phase === 0}>
+            {#each scaleCtas as cta, index}
+              {@const x = 6 + index * 148}
+              <rect x={x + 6} y="80" width="128" height="36" rx="6" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+              <text x={x + 12} y="94" class="small">C[{cta.cellM},{TCGEN05_MAP_N}]</text>
+              <text x={x + 12} y="114" class="tiny">SFA[{cta.cellM},sfk]</text>
+            {/each}
+          </g>
+          <g data-mech="scale-inputs" data-state={mappingState(1)} data-values={scaleInputValues} class:current-field={phase === 1}>
+            {#each scaleCtas as cta, index}
+              {@const x = 6 + index * 148}
+              <rect x={x + 6} y="122" width="128" height="60" rx="6" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+              {#if phase >= 1}
+                <text data-record={`${cta.id}-ab`} x={x + 12} y="136" class="tiny">A{scaleRows(cta.rowStart)}·B{TCGEN05_LOCAL_B_N}/{TCGEN05_N}</text>
+                <text data-record={`${cta.id}-sfa-input`} x={x + 12} y="156" class="tiny">SFA{scaleRows(cta.rowStart)}</text>
+                <text data-record={`${cta.id}-sfb-input`} x={x + 12} y="176" class="tiny" textLength={phase >= 3 ? 112 : undefined} lengthAdjust="spacingAndGlyphs">SFB{scaleN}{phase >= 3 ? '·multicast' : ''}</text>
+              {:else}<text x={x + 12} y="154" class="small">{t('waiting', '等待')}</text>{/if}
+            {/each}
+          </g>
+          <text x="150" y="200" class="tag" text-anchor="middle">{phase >= 2 ? 'tcgen05.cp.32x128b.warpx4 → TMEM' : 'tcgen05.cp → TMEM'}</text>
+          <g data-mech="sfa-placement" data-state={mappingState(2)} data-values={scaleSfaValues} class:current-field={phase === 2}>
+            {#each scaleCtas as cta, index}
+              {@const x = 6 + index * 148}
+              <rect x={x + 6} y="206" width="128" height="78" rx="6" fill="var(--bg)" stroke="var(--line)" />
+              <text data-record={`${cta.id}-sfa-tmem`} x={x + 12} y="220" class="tiny">{phase >= 2 ? `SFA${scaleRows(cta.rowStart)} ×${TCGEN05_WARPX4_COUNT}` : 'SFA · waiting'}</text>
+              {#if phase >= 2}
+                <text x={x + 12} y="260" class="tiny">0–31 · 32–63</text>
+                <text x={x + 12} y="280" class="tiny">64–95 · 96–127</text>
+              {/if}
+            {/each}
+          </g>
+          <g data-mech="sfb-placement" data-state={mappingState(3)} data-values={scaleSfbValues} class:current-field={phase === 3}>
+            {#each scaleCtas as cta, index}
+              {@const x = 6 + index * 148}
+              <text data-record={`${cta.id}-sfb-tmem`} x={x + 12} y="240" class="tiny">{phase >= 3 ? `SFB${scaleN} ×${TCGEN05_WARPX4_COUNT}` : 'SFB · waiting'}</text>
+            {/each}
+          </g>
+          <g data-mech="scale-mma" data-state={mappingState(4)} data-values={`scope=cta_group::2;A,B=SMEM;B=complete ${TCGEN05_N};SFA,SFB=TMEM;copyComplete=${phase >= 4};ordered=${phase >= 4};C=50,11|130,11`} class:current-field={phase === 4}>
+            <rect x="6" y="290" width="288" height="36" rx="7" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="300" class="boxtitle">{phase >= 4 ? 'PAIR MMA · copy done + ordered' : 'PAIR MMA · waiting'}</text>
+            <text x="14" y="320" class="tiny" textLength="270" lengthAdjust="spacingAndGlyphs">A,B: SMEM · full B={TCGEN05_N} · SF: TMEM → C</text>
+          </g>
+          <g data-mech="scale-closing" data-state={phase === FINAL_PHASE ? 'current' : 'waiting'} data-values={`SFA=split M;SFB=full N both;warpx4=${TCGEN05_WARPX4_COUNT};A,B=GMEM>TMA>SMEM>MMA;scales=GMEM>TMA>SMEM>tcgen05.cp>TMEM>MMA`} class:current-field={phase === FINAL_PHASE}>
+            {#if phase === FINAL_PHASE}<rect x="6" y="58" width="288" height="268" rx="8" fill="none" stroke="var(--accent)" stroke-width="2" />{/if}
+          </g>
+        {/if}
+        <g data-mech="blue-key">
+          <rect x={phone ? 244 : 586} y={phone ? 294 : 82} width={phone ? 9 : 12} height={phone ? 9 : 12} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 258 : 604} y={phone ? 303 : 93} class="tag">{t('current', '当前')}</text>
+        </g>
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed placement · no GPU ran', '构造放置 · 未运行 GPU') : t('constructed M=256,N=16 placement · copy ordering without instruction detail · no GPU ran', '构造 M=256,N=16 放置 · 复制顺序不展开具体指令 · 未运行 GPU')}</text>
       {/if}
     </svg>
   </div>
@@ -555,6 +743,11 @@
     .title, .label { font-size: 10.5px; }
     .action { font-size: 11px; }
     .total { font-size: 12px; }
+    .block-scaled .canvas > svg { max-height: 330px; }
+    .block-scaled .boxtitle, .block-scaled .mono, .block-scaled .tag, .block-scaled .small, .block-scaled .tiny, .block-scaled .footnote { font-size: 10.7px; }
+    .block-scaled .title, .block-scaled .label { font-size: 11.2px; }
+    .block-scaled .action { font-size: 11.7px; }
+    .block-scaled .total { font-size: 12.8px; }
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }
 </style>
