@@ -66,3 +66,12 @@ Step 6 evidence: the blue legend without a matching domain object is gone; `tran
 - 逐项目检 **108 张 v4 PNG** 的 14 张 contact sheets：双语六步 direct／previous／reduced 相位、英中三宽代表终相、Ch.25→26 中文入口及六组双语 deep drawer；另逐张打开中文 390 px 六步手机终相，标题、图例、返回 chip、caption 均完整可读，唯 controls 落在首屏之外。
 - 主线程按当前章节、组件、双语 deep 和 pin `sglang-omni@1501ae488bb694b5ae4631bb7d631648bc649f3e` 的实现／测试／文档逐项核对：partial 计数、第二次 partial 追加、final 替换、文本到 speech 队列、明确结束不回填文本、旧结果隔离六条机制链均有来源且图／文／相位一致，故 **0 内容洞**。先前 missing-text、same-chapter previous 与 Ch.25→26 语言入口失败均为探针断言／导航 artifact，已修正后消失，不计产品缺陷。
 - 本轮 **新增 finding 0／关闭 1（Omni-199 已审范围）**；下一 ID 仍 **Omni-200、ML-243、Voxt-269**。独立 cold/source 子复核因 API key 未授权未运行，真实儿童冷读和真实指令／模型／GPU／realtime session 验证未运行；证据 `state/coord-1219-0130-review/fixed-review.md`、`omni26-audit-v4/`、`contact/`。
+
+## 2026-12-19 协调固定复审：`121a66609a`，Omni-198／199 跟进
+
+- 固定 `121a66609ac38f48639903aad0a9bedb4d9ccc7b`（含 `9596618b9b 32ed963380`），审 **Steps 1–6、各相邻接缝及 Ch.25→26 入口**；不扩更晚 `41d3cb48c5`、其他章或全章，Ch.26 保持 `ready:false`。
+- **Steps 1／2／3／4／5／6 各：易读 12/12；原十二项 23/24；0 内容洞、1 最终显示洞组；scoped NO-GO。** **Omni-198 保持开放**；**Omni-199 已审范围保持关闭**，不重开。
+- 固定 build **141 页**，目标 readability、deep-check、zh-check 与英中三宽 mobile 全过；transcript 两次同 SHA-256 `8ed2954d0568959631c31fd37cf4ade3dab075d2cce365e8cf2276c1065f0660`。
+- v6 审计 **78 stage entries、276 stage states、42 reduced states、48 deep entries**，census **M6／S0／F0／X0**，最低可见字 **11.836177147239264 CSS px**；生成 108 张 PNG，要求的中文手机终相与代表图已目检。
+- 仍有 **18 条 direct reduced-entry 手机纵向预算失败**，每步 3 条，落在英文 390／430 px 与中文 430 px；最大 controls bottom **863.734375 > 844 CSS px**。这就是各步唯一的一组最终显示洞。
+- 主线程按 pinned `sglang-omni@1501ae488bb694b5ae4631bb7d631648bc649f3e` 核对六条机制链，Step 2 的 encoder 白话解释仍在，故 **0 内容洞**。独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读和真实指令／模型／GPU／realtime session 验证未运行。证据 `state/coord-1219-0230-review/fixed-review.md`、`omni26-audit-v6/`。

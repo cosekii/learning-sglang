@@ -100,3 +100,12 @@ Steps 2／3 只重跑回归，不在本单元重新评分；既有内容不变�
 | 3 | 12 | 第 5 个计算单元有 8 个 A 值和 4 个 B 值；它指出第 5 行起点，却收到第 1 行第 2、3 列。 | 24 | 0 | 0 |
 
 Steps 1／2 只重跑回归，不在本单元重新评分；既有内容不变。
+
+## 2026-12-19 协调固定复审：`440cd1df69`，ML-202 Step 6
+
+- 固定 `440cd1df69838e9f29a425608fdb447631913b0a`，只审 **Step 6 与 Step 5→6 接缝**；Steps 1–5 沿用此前已审通过范围，不重打分。不扩更晚 `41d3cb48c5`、其他章或全章，Ch.47 保持 `ready:false`。
+- **Step 6 与 Step 5→6 接缝各：易读 12/12；原十二项 24/24；0 内容洞、0 最终显示洞；scoped GO。** Steps 1–6 的指定范围现已全部通过，故 **ML-202 关闭**。
+- 固定 build **141 页**，目标 readability、deep-check、zh-check 与英中三宽 mobile 全过；transcript 两次同 SHA-256 `d184bc546430559fc240a8ce3ec3b5219dc95f5e06ac8f9e7f6cd3c1a635e361`。
+- 最终审计 **13 entries、68 stage states（含 2 reduced）、8 deep states，failures=[]**；census **M1／S0／F0／X0**；最低桌面字 **10.212408088235295 CSS px**、手机字 **10 CSS px**，最大手机 controls bottom **831.1875 < 844 CSS px**。中文手机与英文桌面终相已目检。
+- 主线程按 pinned 来源核对：A/B 为 GMEM→TMA→SMEM→MMA，SFA/SFB 为 SMEM→`tcgen05.cp`→TMEM；三代对照一致。构造算术只表示一个标量贡献，不冒充完整矩阵点积、指令或硬件 benchmark。
+- 本轮 **新增 finding 0／关闭 1（ML-202）**；下一 ID 仍 **Omni-200、ML-243、Voxt-269**。独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读和真实指令／kernel／模型／GPU／session 验证未运行。证据 `state/coord-1219-0230-review/fixed-review.md`、`ml47-step6-final-audit/`、`ml47-pinned-layout-generations.md`。
