@@ -94,3 +94,48 @@ $$B=\left\lceil\frac{2+1}{1}\times600\right\rceil+20=1{,}820$$
 第 3 步打开一次 C feed，跟随噪声、条件和两行引导输入走过十次 Euler 更新。
 
 来源：`sglang_omni/models/firered_tts3/preprocessing.py:117-125`；`sglang_omni/models/firered_tts3/model_runner.py:421-473`；`sglang_omni/models/firered_tts3/request_builders.py:35-41`；`sglang_omni/models/firered_tts3/payload_types.py:24-28,225-249`；`tests/unit_test/firered_tts3/test_text_ar_state_machine.py:352-380`；`tests/unit_test/firered_tts3/test_request_builders.py:303-317`。
+
+## 第 3 步 · 十次引导更新做出一个 patch
+
+> **一句话：** 每次 C feed 在十次 Euler 更新中混合两行 DiT 变化量，只改新的四帧尾部。
+
+### 图上是什么
+
+- **DiT** 是 patch 计算器。**velocity（变化量）**表示一次更新让数值改变多少。输入是这次 C feed 的 `4 × 64 = 256` 个噪声值、保留的 latent 历史和 backbone 条件，图上称为文本提示。
+- **guidance（引导）**混合两行。第 1 行使用条件；第 2 行使用同样的噪声和历史，但把条件乘零。蓝色表示这些有条件的输入。
+- 混合使用 Speaker 的 `inference_cfg=1.2`，所以 `v = 2.2v_c − 1.2v_u`。明确标为构造的算例设 `v_c=3`、`v_u=1`，得到 `v=5.4`。它们只是算术输入，不是实测模型激活。
+- 第 3–12 相填满第 1 步的十次更新轨。橙色表示混合后的更新和结果 patch。每次只改最后四帧，更早的 latent 历史不动。末相保留输入、两行、混合、更新和新 `4 × 64` patch 的完整链。
+- 手机用小卡保留同样的两行、构造混合和更新计数。末尾问完成的 patch 交给哪些消费者。
+
+### 公式
+
+$$v=(1+g)v_c-gv_u$$
+
+$$v=2.2v_c-1.2v_u=2.2\times3-1.2\times1=5.4$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $g$ | classifier-free guidance 强度 | 1.2 | Speaker `inference_cfg` |
+| $v_c$ | 有条件的变化量 | 3 | 构造算术输入 |
+| $v_u$ | 零条件的变化量 | 1 | 构造算术输入 |
+| $v$ | Euler 更新使用的混合变化量 | 5.4 | `euler_flow_loop` 公式 |
+
+### 代入图上的数
+
+| 对象 | 算式 | 结果 |
+|---|---|---:|
+| 噪声网格 | $4\times64$ 个值 | 256 个值 |
+| 引导行 | 一行有条件 + 一行零条件 | 2 行 DiT |
+| 有条件权重 | $1+1.2$ | 2.2 |
+| 构造混合 | $2.2\times3-1.2\times1$ | 5.4 |
+| 每次 C patch feed 的更新 | 十个填色格 | 10 次更新 |
+
+### 源码背景 · 未画出
+
+源码用十一个 cosine 时间点完成十次更新，并用 `dt` 应用混合变化量。本步只拆混合算式，不指定教学 `dt`，也不复现模型轨迹。公开测试比较 eager 和 graph 的输出形状和值；本章没有运行模型。
+
+### 接下来
+
+第 4 步把完成的 patch 交给 vocoder，并把同一个 patch 折回下一次 backbone 输入。
+
+来源：`docs/cookbook/firered_tts3.md:1-14,214-223`；`sglang_omni/models/firered_tts3/flow_batch.py:35-82`；`sglang_omni/models/firered_tts3/flow_execution.py:99-153`；`tests/unit_test/firered_tts3/test_flow_graph.py:24-54,106-128`。

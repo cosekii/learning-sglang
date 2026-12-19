@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { FR_SAMPLE_RATE, FR_LATENT_FRAMES_PER_SECOND, FR_LATENT_FRAME_MS, FR_PATCH_FRAMES, FR_PATCH_MS, FR_PATCH_SAMPLES, FR_EXAMPLE_PATCHES, FR_EXAMPLE_MS, FR_EXAMPLE_SAMPLES, FR_EULER_STEPS, FR_TEXT_STEPS, FR_PATCH_STEPS, FR_CONTROL_TOKEN, FR_TEXT_PAD_TOKEN, FR_MAX_PATCHES, FR_ENGINE_TOKEN_SLACK, FR_ENGINE_TOKEN_BUDGET, FR_FEED_TOKENS, FR_FEED_PATCH_COUNTS } from '../../omni/numbers';
+  import { FR_SAMPLE_RATE, FR_LATENT_FRAMES_PER_SECOND, FR_LATENT_FRAME_MS, FR_PATCH_FRAMES, FR_PATCH_MS, FR_PATCH_SAMPLES, FR_EXAMPLE_PATCHES, FR_EXAMPLE_MS, FR_EXAMPLE_SAMPLES, FR_EULER_STEPS, FR_TEXT_STEPS, FR_PATCH_STEPS, FR_CONTROL_TOKEN, FR_TEXT_PAD_TOKEN, FR_MAX_PATCHES, FR_ENGINE_TOKEN_SLACK, FR_ENGINE_TOKEN_BUDGET, FR_FEED_TOKENS, FR_FEED_PATCH_COUNTS, FR_PATCH_VALUES, FR_CFG, FR_CFG_CONDITIONAL_WEIGHT, FR_EXAMPLE_CONDITIONAL_VELOCITY, FR_EXAMPLE_UNCONDITIONAL_VELOCITY, FR_EXAMPLE_BLENDED_VELOCITY } from '../../omni/numbers';
 
-  type Scene = 'patch' | 'schedule';
+  type Scene = 'patch' | 'schedule' | 'flow';
   type Step = {
     scene: Scene;
     caption: string;
@@ -39,6 +39,15 @@
     phoneTitle: '2 TEXT + 1 PATCH',
     phoneTitleZh: '2 次文本 + 1 次 patch',
     phases: ['prefill', 'd1', 'd2', 'd3', 'd4', 'd5', 'd6', 'budget', 'question'],
+  }, {
+    scene: 'flow',
+    caption: 'One C feed runs ten Euler updates. Each blends two velocities, then changes only the last four frames.',
+    captionZh: '一次 C feed 做 10 次 Euler 更新。每次混合两种变化量，只改最后四帧。',
+    title: 'TEN GUIDED UPDATES MAKE ONE PATCH',
+    titleZh: '十次引导更新做出一个 patch',
+    phoneTitle: '10 UPDATES · 1 PATCH',
+    phoneTitleZh: '10 次更新 · 1 个 patch',
+    phases: ['inputs', 'rows', 'blend', 'u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9', 'u10', 'result', 'question'],
   }];
 
   let step = $state(0);
@@ -81,7 +90,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'schedule' ? 390 : 320) : 500);
+  const H = $derived(phone ? (cur.scene === 'schedule' ? 390 : cur.scene === 'flow' ? 400 : 320) : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const updateCount = $derived(phase >= 12 ? FR_EULER_STEPS : Math.max(0, phase - 1));
   const activeUpdate = $derived(updateCount);
@@ -97,11 +106,12 @@
   const visibleFeedCount = $derived(cur.scene === 'schedule' ? Math.min(phase + 1, feedRows.length) : 0);
   const schedulePatchCount = $derived(visibleFeedCount ? feedRows[visibleFeedCount - 1].patches : 0);
   const currentFeedIndex = $derived(cur.scene === 'schedule' && phase < feedRows.length ? phase : -1);
+  const flowUpdateCount = $derived(cur.scene === 'flow' ? (phase >= 13 ? FR_EULER_STEPS : Math.max(0, phase - 2)) : 0);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-update-count={updateCount} data-patch-count={patchCount} data-sample-count={sampleCount} data-feed-count={visibleFeedCount} data-schedule-patch-count={schedulePatchCount} data-current-feed-index={currentFeedIndex} data-engine-token-budget={cur.scene === 'schedule' && phase >= 7 ? FR_ENGINE_TOKEN_BUDGET : 0}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-update-count={updateCount} data-patch-count={patchCount} data-sample-count={sampleCount} data-feed-count={visibleFeedCount} data-schedule-patch-count={schedulePatchCount} data-current-feed-index={currentFeedIndex} data-engine-token-budget={cur.scene === 'schedule' && phase >= 7 ? FR_ENGINE_TOKEN_BUDGET : 0} data-flow-update-count={flowUpdateCount} data-blended-velocity={cur.scene === 'flow' && phase >= 2 ? FR_EXAMPLE_BLENDED_VELOCITY.toFixed(1) : 'waiting'}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'patch'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -192,6 +202,82 @@
       </g>
       <text data-next-question="flow" x={W / 2} y={phone ? 374 : 464} text-anchor="middle" class="result" opacity={phase >= 8 ? 1 : 0}>{t(phone ? 'Inside C: what makes the patch?' : 'Inside C: what makes the patch?', phone ? 'C 里面怎样做出 patch？' : 'C 里面怎样做出 patch？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'public schedule · C is not sound' : 'Exact public schedule · C is a rail token, not sampled audio', phone ? '公开日程 · C 不是声音 token' : '公开测试日程 · C 不是采样声音 token')}</text>
+      {:else if cur.scene === 'flow'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">DiT = {t('the patch calculator', 'patch 计算器')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">velocity = {t('how much an update moves the values', '一次更新让数值改变多少')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">guidance = {t(phone ? 'blend two velocities' : 'blend conditioned and zero-conditioned velocities', '混合有条件与零条件的变化量')}</text>
+      {#if !phone}
+        <g data-flow-inputs>
+          <rect x="30" y="116" width="200" height="126" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="48" y="140" class="small strong">INPUTS · C FEED</text>
+          <text x="48" y="168" class="code">noise = 4 × 64 = {FR_PATCH_VALUES}</text>
+          <text x="48" y="194" class="code">history = unchanged</text>
+          <text x="48" y="220" class="code">conditioning = text hints</text>
+        </g>
+        <g data-guidance-rows opacity={phase >= 1 ? 1 : 0.2}>
+          <rect x="260" y="116" width="200" height="126" rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
+          <text x="278" y="140" class="small strong">TWO DIT ROWS</text>
+          <text x="278" y="170" class="code">1 · with conditioning</text>
+          <text x="278" y="202" class="code">2 · conditioning × 0</text>
+          <text x="278" y="226" class="tag">same noise + history</text>
+        </g>
+        <g data-guidance-blend opacity={phase >= 2 ? 1 : 0.2}>
+          <rect x="490" y="116" width="200" height="126" rx="8" fill="var(--gen-soft)" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase === 2 ? 3 : 1} />
+          <text x="508" y="140" class="small strong">BLEND · cfg={FR_CFG}</text>
+          <text x="508" y="168" class="code">v = {FR_CFG_CONDITIONAL_WEIGHT.toFixed(1)}vᶜ − {FR_CFG.toFixed(1)}vᵘ</text>
+          <text x="508" y="196" class="code">constructed: vᶜ=3, vᵘ=1</text>
+          <text x="508" y="224" class="code orange">v = 2.2×3 − 1.2×1 = {FR_EXAMPLE_BLENDED_VELOCITY.toFixed(1)}</text>
+        </g>
+        <g data-flow-update-track>
+          <rect x="30" y="268" width="660" height="82" rx="8" fill="var(--bg)" stroke={phase >= 3 && phase <= 12 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 3 && phase <= 12 ? 3 : 1} />
+          <text x="48" y="292" class="small strong">{flowUpdateCount} / {FR_EULER_STEPS} EULER UPDATES · {t('only the last 4 frames change', '只改最后 4 帧')}</text>
+          {#each updates as update}
+            <rect data-flow-update={update} x={48 + (update - 1) * 62} y="308" width="48" height="24" rx="4" fill={update <= flowUpdateCount ? 'var(--gen-soft)' : 'var(--bg)'} stroke={update === flowUpdateCount ? 'var(--gen)' : 'var(--line)'} stroke-width={update === flowUpdateCount ? 2 : 1} />
+            <text x={72 + (update - 1) * 62} y="325" text-anchor="middle" class="code">{update}</text>
+          {/each}
+        </g>
+        <text x="360" y="374" text-anchor="middle" class="code" opacity={phase >= 13 ? 1 : 0.2}>noise + history + conditioning → 10 updates → NEW PATCH · 4 × 64</text>
+        <rect x="30" y="390" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="48" y="400" class="tag">blue = conditioned inputs</text>
+        <rect x="330" y="390" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="348" y="400" class="tag">orange = blended update + new patch</text>
+        <text data-next-question="feedback" x="360" y="448" text-anchor="middle" class="result" opacity={phase >= 14 ? 1 : 0}>Patch made: who uses it next?</text>
+      {:else}
+        <g data-flow-inputs>
+          <rect x="18" y="82" width="264" height="40" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="28" y="98" class="code">C input · noise 4×64={FR_PATCH_VALUES} · history kept</text>
+          <text x="28" y="115" class="tag">text-model hints · {t('same request', '同一请求')}</text>
+        </g>
+        <g data-guidance-rows opacity={phase >= 1 ? 1 : 0.2}>
+          <rect x="18" y="130" width="126" height="52" rx="7" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="28" y="150" class="code">row 1 · conditioned</text>
+          <text x="28" y="171" class="tag">noise + history + cond.</text>
+          <rect x="156" y="130" width="126" height="52" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="166" y="150" class="code">row 2 · cond. × 0</text>
+          <text x="166" y="171" class="tag">same noise + history</text>
+        </g>
+        <g data-guidance-blend opacity={phase >= 2 ? 1 : 0.2}>
+          <rect x="18" y="190" width="264" height="46" rx="7" fill="var(--gen-soft)" stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="28" y="207" class="code">v = 2.2vᶜ − 1.2vᵘ · constructed 3, 1</text>
+          <text x="28" y="226" class="code orange">v = 2.2×3 − 1.2×1 = {FR_EXAMPLE_BLENDED_VELOCITY.toFixed(1)}</text>
+        </g>
+        <g data-flow-update-track>
+          <rect x="18" y="246" width="264" height="64" rx="7" fill="var(--bg)" stroke={phase >= 3 && phase <= 12 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="28" y="262" class="small strong">{flowUpdateCount}/{FR_EULER_STEPS} updates · {t('last 4 frames only', '只改最后 4 帧')}</text>
+          {#each updates as update}
+            <rect data-flow-update={update} x={28 + ((update - 1) % 5) * 50} y={270 + Math.floor((update - 1) / 5) * 19} width="42" height="15" rx="3" fill={update <= flowUpdateCount ? 'var(--gen-soft)' : 'var(--bg)'} stroke={update === flowUpdateCount ? 'var(--gen)' : 'var(--line)'} />
+            <text x={49 + ((update - 1) % 5) * 50} y={281 + Math.floor((update - 1) / 5) * 19} text-anchor="middle" class="tick">{update}</text>
+          {/each}
+        </g>
+        <text x="150" y="332" text-anchor="middle" class="code orange" opacity={phase >= 13 ? 1 : 0.2}>10 updates → NEW PATCH · 4×64</text>
+        <rect x="18" y="344" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="33" y="352" class="tag">blue = inputs</text>
+        <rect x="142" y="344" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="157" y="352" class="tag">orange = update</text>
+        <text data-next-question="feedback" x="150" y="376" text-anchor="middle" class="result" opacity={phase >= 14 ? 1 : 0}>Patch made: who uses it?</text>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed blend · no model run' : 'Constructed velocity example · ten source updates · no model run', phone ? '构造变化量 · 未运行模型' : '构造变化量算例 · 源码十次更新 · 未运行模型')}</text>
       {/if}
     </svg>
   </div>
@@ -205,6 +291,7 @@
   .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
   .code { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
   .strong { font-weight: 650; }
+  .orange { fill: var(--gen); }
   .tag { font-size: 13px; fill: var(--fg); }
   .tick { font-family: var(--mono); font-size: 10px; fill: var(--fg); pointer-events: none; }
   .footnote { font-size: 13px; }

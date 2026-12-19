@@ -94,3 +94,48 @@ The implementation reads `text_latent_interleave_ratio` from the checkpoint. Oth
 Step 3 opens one C feed and follows its noise, conditioning and two guidance rows through ten Euler updates.
 
 Sources: `sglang_omni/models/firered_tts3/preprocessing.py:117-125`; `sglang_omni/models/firered_tts3/model_runner.py:421-473`; `sglang_omni/models/firered_tts3/request_builders.py:35-41`; `sglang_omni/models/firered_tts3/payload_types.py:24-28,225-249`; `tests/unit_test/firered_tts3/test_text_ar_state_machine.py:352-380`; `tests/unit_test/firered_tts3/test_request_builders.py:303-317`.
+
+## Step 3 · Ten guided updates make one patch
+
+> **In one line:** Each C feed blends two DiT velocities over ten Euler updates, changing only the new four-frame tail.
+
+### On the stage
+
+- **DiT** is the patch calculator. **Velocity** says how much an update moves the values. The inputs are the `4 × 64 = 256` noise values, retained latent history and backbone conditioning, shown as text hints, from this C feed.
+- **Guidance** blends two rows. Row 1 uses the conditioning; row 2 uses the same noise and history with conditioning multiplied by zero. Blue marks those conditioned inputs.
+- The blend uses Speaker `inference_cfg=1.2`, so `v = 2.2v_c − 1.2v_u`. The explicitly constructed example sets `v_c=3` and `v_u=1`, producing `v=5.4`. These are arithmetic inputs, not measured model activations.
+- Phases 3–12 fill the same ten-update track introduced in Step 1. Orange marks the blended update and resulting patch. Only the last four frames change; the earlier latent history remains in place. The final chain retains inputs, two rows, blend, updates and the new `4 × 64` patch.
+- Phones keep the same two rows, constructed blend and update counts in smaller cards. The closing question asks which consumers use the completed patch.
+
+### Formula
+
+$$v=(1+g)v_c-gv_u$$
+
+$$v=2.2v_c-1.2v_u=2.2\times3-1.2\times1=5.4$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $g$ | Classifier-free guidance strength | 1.2 | Speaker `inference_cfg` |
+| $v_c$ | Conditional velocity | 3 | Constructed arithmetic input |
+| $v_u$ | Zero-conditioned velocity | 1 | Constructed arithmetic input |
+| $v$ | Blended velocity used by the Euler update | 5.4 | `euler_flow_loop` formula |
+
+### The numbers on the stage
+
+| Object | Arithmetic | Result |
+|---|---|---:|
+| Noise grid | $4\times64$ values | 256 values |
+| Guidance rows | One conditioned + one zero-conditioned | 2 DiT rows |
+| Conditional weight | $1+1.2$ | 2.2 |
+| Constructed blend | $2.2\times3-1.2\times1$ | 5.4 |
+| Updates per C patch feed | Ten filled boxes | 10 updates |
+
+### Source background · not drawn
+
+The source builds eleven cosine time knots for ten updates and uses `dt` to apply the blended velocity. This slide isolates the blend and does not assign a teaching `dt` or reproduce a model trajectory. Public tests compare eager and graphed flow output shapes and values; no model was run for this chapter.
+
+### Next
+
+Step 4 sends the finished patch to the vocoder and folds the same patch back into the next backbone input.
+
+Sources: `docs/cookbook/firered_tts3.md:1-14,214-223`; `sglang_omni/models/firered_tts3/flow_batch.py:35-82`; `sglang_omni/models/firered_tts3/flow_execution.py:99-153`; `tests/unit_test/firered_tts3/test_flow_graph.py:24-54,106-128`.
