@@ -1660,3 +1660,31 @@ if (FR_ENGINE_TOKEN_BUDGET !== 1820 || FR_FEED_TOKENS.join(',') !== '101,102,0,1
 if (Math.abs(FR_EXAMPLE_BLENDED_VELOCITY - 5.4) > 1e-9 || FR_PATCH_VALUES !== 256 || FR_DEFAULT_MIN_MS !== 960 || FR_MAX_MS !== 96000) {
   throw new Error('FireRedTTS3 guidance, patch shape and stop-budget arithmetic must stay consistent');
 }
+
+// Higgs TTS discrete-code delay and streaming on sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc.
+export const HIGGS_SOURCE_SHA = 'ac1482826a850bc39a533b0cb5192420559729fc';
+export const HIGGS_SAMPLE_RATE = 24000;
+export const HIGGS_FRAME_RATE = 25;
+export const HIGGS_REAL_CODEBOOKS = 8;
+export const HIGGS_CODEBOOK_VOCAB = 1026;
+export const HIGGS_BOC = 1024;
+export const HIGGS_EOC = 1025;
+export const HIGGS_FRAME_MS = 1000 / HIGGS_FRAME_RATE;
+export const HIGGS_SAMPLES_PER_FRAME = HIGGS_SAMPLE_RATE / HIGGS_FRAME_RATE;
+export const HIGGS_CODES_PER_SECOND = HIGGS_REAL_CODEBOOKS * HIGGS_FRAME_RATE;
+export const HIGGS_MINI_CODEBOOKS = 3;
+export const HIGGS_MINI_FRAMES = 6;
+export const HIGGS_RAW_CODES = [
+  [1, 2, 3],
+  [4, 5, 6],
+  [7, 8, 9],
+  [10, 11, 12],
+  [13, 14, 15],
+  [16, 17, 18],
+] as const;
+if (HIGGS_FRAME_MS !== 40 || HIGGS_SAMPLES_PER_FRAME !== 960 || HIGGS_CODES_PER_SECOND !== 200 || HIGGS_CODEBOOK_VOCAB !== HIGGS_EOC + 1) {
+  throw new Error('Higgs media units and special-code vocabulary must match the public configuration');
+}
+if (HIGGS_RAW_CODES.length !== HIGGS_MINI_FRAMES || HIGGS_RAW_CODES.some((row) => row.length !== HIGGS_MINI_CODEBOOKS) || HIGGS_RAW_CODES.flat().length !== 18) {
+  throw new Error('The Higgs teaching grid must contain six time rows and 18 real codes');
+}

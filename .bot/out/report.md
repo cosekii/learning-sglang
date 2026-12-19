@@ -1,3 +1,22 @@
+## lane k1 · 2026-12-19 · Omni Ch.28 Step 1：Higgs 媒体单位与 18 个真实码
+
+- **起点与范围**：HEAD＝`c5be5f228f`，工作树干净。Ch.27 与 Step 4 手机跟进已完成；最新 review 没有新指派 P0／P1，其余开放 P1 已有作者材料、目标错配或等待坐标迁移。按 owner order 续写下一章，新增 Higgs 部分和 Ch.28，只改本书规划、roster、共享数字、本章组件／双语 deep／MDX、生成 transcript、评分卡和本报告。类型「新书」，章保持 `ready:false`。本提交是 Step 1 的自包含草稿，不包含未来步承诺。
+- **舞台与来源**：真实模型为 8 码本、25 fps、24 kHz，台上推导 `8 × 25 = 200` 码/秒、`1 ÷ 25 = 40 ms`、`24,000 ÷ 25 = 960` 采样/帧。公开测试的 `6 × 3 = 18` 码矩阵逐行显现，明确是 3 码本教学例而非真实 8 码本形状。来源固定 `sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc` 的 `docs/cookbook/higgs_tts.md:3-17`、`test_audio_codec.py:16-43`、`test_pipeline.py:1832-1861`。
+- **独立 reviewer**：首轮指出 codebook 与 Ch.11 定义冲突、`vocab 1026`／checkpoint 未解释、中文不自然、未来步承诺与中文入口采集问题；修复后另一次指出 BOC／EOC 仍前向引用。全部改为本稿范围内表述后，终审 **scoped GO：12/12、24/24、0 内容洞**。R1：「Higgs 每秒在八张表里写 200 个声音码，小网格的六个时间行有 18 个码。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ch28-audit-s1/report.json` 为 **16 entries、`failures=[]`**，覆盖英中桌面、英中 360／390／430 px、direct、reduced-motion、双语 deep drawer、ARIA、早／终两态、几何与实际字号。终态从 0 到 6 帧、0 到 18 码；负控把期望终值改错后 9 个终态全部检出。中文入口改为 preload `localStorage` 并断言 caption／ARIA 为中文。
+- **硬门**：build **143 页**；英中三宽 mobile 均 **no layout breaks**；transcript 连跑同 SHA-256 `5ba4edf34cd1a15188625d1bf2fe214a3bca38a56866f3fcbadc1f4c92797bd4`、1 step、0 flags；readability 0；deep-check 1 step；zh-check all clear；`git diff --check` 通过。临时 ready 生成后已恢复 `ready:false` 和 transcript roster。
+- **证据边界**：截图在 `.bot/out/ch28-audit-s1/`；当前模型与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实 Higgs／vocoder／GPU、辅助技术和全站回归未运行。检查使用本树 4332 dev server，轮末关闭；`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一提交接 Step 2 的 delay。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 1 | Higgs 每秒在八张表里写 200 个声音码，小网格的六个时间行有 18 个码。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.28 Step 1，固定 Higgs 的每秒 200 码、40 ms 帧和 960 采样换算，并逐行显示公开测试的 18 个码。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；章保持 `ready:false`。
+build 143 页，transcript 双跑同 SHA，目标 mobile、readability、deep-check、zh-check 与 16 项审计全过。
+截图 `.bot/out/ch28-audit-s1/s1-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-19 · Omni Ch.27 Step 4：手机标题与纵向布局跟进
 
 - **起点与范围**：HEAD＝`d7a3978505`，工作树干净，FireRedTTS3 全六步已完成。按 direction 先分诊未审的 Step 4 phase 3–4 动画交叠报告；最新 review 没有新指派 P0／P1。实测问题在 Ch.27 英文手机标题与 `loops`，Ch.26 Step 4 未复现。只改 Ch.27 Step 4 手机布局、评分卡和本报告，类型为「修旧」，本轮两项 P2 显示跟进，协调 finding 新增／关闭 **0／0**，章保持 `ready:false`。

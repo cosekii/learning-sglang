@@ -14,6 +14,7 @@ export const omniParts: Part[] = [
   { id: 'personaplex', title: 'PersonaPlex in realtime', blurb: 'Follow 80 ms caller units through one delayed speech timeline.', titleZh: '实时运行 PersonaPlex', blurbZh: '跟随 80 ms 声音单元走过一条延迟语音时间线。' },
   { id: 'simulmt', title: 'Translate while listening', blurb: 'Carry cumulative audio and turn history into partials, then start fresh for the final.', titleZh: '边听边译', blurbZh: '中途重发累计声音并保留逐轮历史，最后不带历史重译整段。' },
   { id: 'firered', title: 'Interleave text and sound', blurb: 'Follow text feeds and continuous-latent patches through generation, stopping and replay.', titleZh: '交错文本与声音', blurbZh: '跟随文本 feed 和连续 latent patch 走过生成、停止与重放。' },
+  { id: 'higgs', title: 'Delay, restore and stream', blurb: 'Stagger discrete codes, restore their time rows and emit only new sound.', titleZh: '错开、还原与流式播放', blurbZh: '错开离散声音码，恢复时间行，只播放新增声音。' },
 ];
 
 export const omniChapters: Chapter[] = [
@@ -44,6 +45,7 @@ export const omniChapters: Chapter[] = [
   { part: 'personaplex', slug: '25-personaplex-realtime', title: 'PersonaPlex: one 80 ms frame at a time', hook: 'Two caller units run three forwards, merge delayed codes, emit PCM16, then end without a flush.', titleZh: 'PersonaPlex：每帧 80 ms', hookZh: '两个声音单元做三次前向，拼好延迟码，输出 PCM16，最后不再补发。', ready: false },
   { part: 'simulmt', slug: '26-hy-simulmt-streaming', title: 'Hy-SimulMT: translate while listening', hook: 'Two partial turns use 22 audio positions; the fresh final uses 21 for the same sound.', titleZh: 'Hy-SimulMT：边听边译', hookZh: '两轮 partial 用 22 个音频位置，fresh final 为同样的声音用 21 个。', ready: false },
   { part: 'firered', slug: '27-firered-tts3-dual-stream', title: 'FireRedTTS3: interleave text and latent patches', hook: 'Two text feeds and one patch feed make 160 ms of speech; replay must not generate a patch twice.', titleZh: 'FireRedTTS3：交错文本与 latent patch', hookZh: '两次文本 feed 加一次 patch feed 产生 160 ms 声音；重放不能重复生成 patch。', ready: false },
+  { part: 'higgs', slug: '28-higgs-tts-delay-streaming', title: 'Higgs TTS: delay, restore and stream', hook: 'Six time frames become eight staggered rows; streaming rereads context but emits each sound value once.', titleZh: 'Higgs TTS：错开、还原与流式播放', hookZh: '六个时间帧变成八个错开行；流式输出重读上下文，但每个声音值只发一次。', ready: false },
 ];
 
 export const omniHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/omni/ch/${slug}/`;
