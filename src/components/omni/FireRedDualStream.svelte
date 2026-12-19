@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { FR_SAMPLE_RATE, FR_LATENT_FRAMES_PER_SECOND, FR_LATENT_FRAME_MS, FR_PATCH_FRAMES, FR_PATCH_MS, FR_PATCH_SAMPLES, FR_EXAMPLE_PATCHES, FR_EXAMPLE_MS, FR_EXAMPLE_SAMPLES, FR_EULER_STEPS, FR_TEXT_STEPS, FR_PATCH_STEPS, FR_CONTROL_TOKEN, FR_TEXT_PAD_TOKEN, FR_MAX_PATCHES, FR_ENGINE_TOKEN_SLACK, FR_ENGINE_TOKEN_BUDGET, FR_FEED_TOKENS, FR_FEED_PATCH_COUNTS, FR_PATCH_VALUES, FR_CFG, FR_CFG_CONDITIONAL_WEIGHT, FR_EXAMPLE_CONDITIONAL_VELOCITY, FR_EXAMPLE_UNCONDITIONAL_VELOCITY, FR_EXAMPLE_BLENDED_VELOCITY } from '../../omni/numbers';
+  import { FR_SAMPLE_RATE, FR_LATENT_FRAMES_PER_SECOND, FR_LATENT_FRAME_MS, FR_PATCH_FRAMES, FR_PATCH_MS, FR_PATCH_SAMPLES, FR_EXAMPLE_PATCHES, FR_EXAMPLE_MS, FR_EXAMPLE_SAMPLES, FR_EULER_STEPS, FR_TEXT_STEPS, FR_PATCH_STEPS, FR_CONTROL_TOKEN, FR_TEXT_PAD_TOKEN, FR_MAX_PATCHES, FR_ENGINE_TOKEN_SLACK, FR_ENGINE_TOKEN_BUDGET, FR_FEED_TOKENS, FR_FEED_PATCH_COUNTS, FR_PATCH_VALUES, FR_CFG, FR_CFG_CONDITIONAL_WEIGHT, FR_EXAMPLE_CONDITIONAL_VELOCITY, FR_EXAMPLE_UNCONDITIONAL_VELOCITY, FR_EXAMPLE_BLENDED_VELOCITY, FR_PATCH_ENCODER_DEPTH, FR_BACKBONE_HIDDEN } from '../../omni/numbers';
 
-  type Scene = 'patch' | 'schedule' | 'flow';
+  type Scene = 'patch' | 'schedule' | 'flow' | 'feedback';
   type Step = {
     scene: Scene;
     caption: string;
@@ -48,6 +48,15 @@
     phoneTitle: '10 UPDATES · 1 PATCH',
     phoneTitleZh: '10 次更新 · 1 个 patch',
     phases: ['inputs', 'rows', 'blend', 'u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'u9', 'u10', 'result', 'question'],
+  }, {
+    scene: 'feedback',
+    caption: 'Each patch goes to the vocoder now and back into the backbone. The next patch feed uses that folded embedding.',
+    captionZh: '每个 patch 立即交给 vocoder，也折回 backbone。下一次 patch feed 使用折叠后的 embedding。',
+    title: 'ONE PATCH, TWO CONSUMERS',
+    titleZh: '一个 patch，两个消费者',
+    phoneTitle: '1 PATCH · 2 CONSUMERS',
+    phoneTitleZh: '1 个 patch · 2 个消费者',
+    phases: ['patch', 'fork', 'vocoder', 'samples', 'encoder', 'queue', 'next', 'question'],
   }];
 
   let step = $state(0);
@@ -90,7 +99,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'schedule' ? 390 : cur.scene === 'flow' ? 400 : 320) : 500);
+  const H = $derived(phone ? (cur.scene === 'schedule' || cur.scene === 'feedback' ? 390 : cur.scene === 'flow' ? 400 : 320) : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const updateCount = $derived(phase >= 12 ? FR_EULER_STEPS : Math.max(0, phase - 1));
   const activeUpdate = $derived(updateCount);
@@ -107,11 +116,14 @@
   const schedulePatchCount = $derived(visibleFeedCount ? feedRows[visibleFeedCount - 1].patches : 0);
   const currentFeedIndex = $derived(cur.scene === 'schedule' && phase < feedRows.length ? phase : -1);
   const flowUpdateCount = $derived(cur.scene === 'flow' ? (phase >= 13 ? FR_EULER_STEPS : Math.max(0, phase - 2)) : 0);
+  const streamedPatchCount = $derived(cur.scene === 'feedback' && phase >= 2 ? 1 : 0);
+  const feedbackQueueCount = $derived(cur.scene === 'feedback' && phase >= 5 ? 1 : 0);
+  const nextPatchFeed = $derived(cur.scene === 'feedback' && phase >= 6 ? 'ready' : 'waiting');
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-update-count={updateCount} data-patch-count={patchCount} data-sample-count={sampleCount} data-feed-count={visibleFeedCount} data-schedule-patch-count={schedulePatchCount} data-current-feed-index={currentFeedIndex} data-engine-token-budget={cur.scene === 'schedule' && phase >= 7 ? FR_ENGINE_TOKEN_BUDGET : 0} data-flow-update-count={flowUpdateCount} data-blended-velocity={cur.scene === 'flow' && phase >= 2 ? FR_EXAMPLE_BLENDED_VELOCITY.toFixed(1) : 'waiting'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-update-count={updateCount} data-patch-count={patchCount} data-sample-count={sampleCount} data-feed-count={visibleFeedCount} data-schedule-patch-count={schedulePatchCount} data-current-feed-index={currentFeedIndex} data-engine-token-budget={cur.scene === 'schedule' && phase >= 7 ? FR_ENGINE_TOKEN_BUDGET : 0} data-flow-update-count={flowUpdateCount} data-blended-velocity={cur.scene === 'flow' && phase >= 2 ? FR_EXAMPLE_BLENDED_VELOCITY.toFixed(1) : 'waiting'} data-streamed-patch-count={streamedPatchCount} data-feedback-queue-count={feedbackQueueCount} data-next-patch-feed={nextPatchFeed}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'patch'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -278,6 +290,43 @@
         <text data-next-question="feedback" x="150" y="376" text-anchor="middle" class="result" opacity={phase >= 14 ? 1 : 0}>Patch made: who uses it?</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed blend · no model run' : 'Constructed velocity example · ten source updates · no model run', phone ? '构造变化量 · 未运行模型' : '构造变化量算例 · 源码十次更新 · 未运行模型')}</text>
+      {:else if cur.scene === 'feedback'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">vocoder = {t('turns latent patches into sound', '把 latent patch 变成声音')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">PatchEncoder = {t(phone ? 'folds one patch into one input' : 'folds one patch into one backbone input', '把一个 patch 折成一份 backbone 输入')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">backbone = {t('the text model giving hints', '给出提示的文本模型')}</text>
+      <g data-feedback-patch>
+        <rect x={phone ? 90 : 280} y={phone ? 82 : 110} width={phone ? 120 : 160} height={phone ? 42 : 70} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 150 : 360} y={phone ? 100 : 138} text-anchor="middle" class="small strong">NEW PATCH · 4 × 64</text>
+        <text x={phone ? 150 : 360} y={phone ? 117 : 164} text-anchor="middle" class="tag">one patch · {FR_PATCH_MS} ms</text>
+      </g>
+      <g data-feedback-fork opacity={phase >= 1 ? 1 : 0.15}>
+        <path d={phone ? 'M 130 126 L 80 138 M 170 126 L 220 138' : 'M 330 182 L 155 250 M 390 182 L 565 250'} stroke="var(--accent)" stroke-width="2" fill="none" />
+      </g>
+      <g data-vocoder opacity={phase >= 2 ? 1 : 0.2}>
+        <rect x={phone ? 18 : 30} y={phone ? 138 : 250} width={phone ? 126 : 250} height={phone ? 108 : 120} rx="8" fill="var(--bg)" stroke={phase >= 2 && phase <= 3 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 2 && phase <= 3 ? 3 : 1} />
+        <text x={phone ? 28 : 48} y={phone ? 158 : 276} class="small strong">1 · VOCODER</text>
+        <text x={phone ? 28 : 48} y={phone ? 184 : 308} class="code">stream = {streamedPatchCount} patch</text>
+        <text x={phone ? 28 : 48} y={phone ? 207 : 338} class="code orange">{phase >= 3 ? `→ ${fmt(FR_PATCH_SAMPLES)} samples` : '→ waiting'}</text>
+        <text x={phone ? 28 : 48} y={phone ? 229 : 360} class="tag">{t('output audio now', '立即输出声音')}</text>
+      </g>
+      <g data-patch-encoder opacity={phase >= 4 ? 1 : 0.2}>
+        <rect x={phone ? 156 : 440} y={phone ? 138 : 250} width={phone ? 126 : 250} height={phone ? 108 : 120} rx="8" fill="var(--bg)" stroke={phase >= 4 && phase <= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 && phase <= 5 ? 3 : 1} />
+        <text x={phone ? 166 : 458} y={phone ? 158 : 276} class="small strong">2 · PATCHENCODER</text>
+        <text x={phone ? 166 : 458} y={phone ? 184 : 308} class="code">{FR_PATCH_ENCODER_DEPTH} layers · 4×64={FR_PATCH_VALUES}</text>
+        <text x={phone ? 166 : 458} y={phone ? 207 : 338} class="code orange">→ 1 × {fmt(FR_BACKBONE_HIDDEN)}</text>
+        <text x={phone ? 166 : 458} y={phone ? 229 : 360} class="code">feedback queue = {feedbackQueueCount}</text>
+      </g>
+      <g data-next-patch-feed opacity={phase >= 6 ? 1 : 0.2}>
+        <rect x={phone ? 18 : 30} y={phone ? 258 : 390} width={phone ? 264 : 660} height={phone ? 44 : 40} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={phone ? 28 : 48} y={phone ? 284 : 416} class="code">{t(phone ? 'next C uses the folded embedding' : 'next C · queued embedding replaces the ordinary token embedding', phone ? '下一次 C 使用折叠后的 embedding' : '下一次 C · 排队 embedding 替代普通 token embedding')}</text>
+      </g>
+      <rect x={phone ? 18 : 30} y={phone ? 312 : 438} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 33 : 48} y={phone ? 320 : 448} class="tag">{t('blue = generated patch', '蓝 = 生成的 patch')}</text>
+      <rect x={phone ? 156 : 330} y={phone ? 312 : 438} width={phone ? 9 : 10} height={phone ? 9 : 10} rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 171 : 348} y={phone ? 320 : 448} class="tag">{t(phone ? 'orange = outputs' : 'orange = consumer outputs', '橙 = 消费者输出')}</text>
+      <text data-next-question="stop" x={W / 2} y={phone ? 354 : 468} text-anchor="middle" class="result" opacity={phase >= 7 ? 1 : 0}>{t('When should this loop stop?', '这个循环何时停止？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'one patch → sound + next input' : 'Dual stream emits one patch per message · no audio-token logits', phone ? '一个 patch → 声音 + 下次输入' : 'dual stream 每条消息一个 patch · 没有声音 token logits')}</text>
       {/if}
     </svg>
   </div>

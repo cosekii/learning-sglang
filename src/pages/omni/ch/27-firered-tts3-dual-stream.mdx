@@ -21,7 +21,9 @@ Step 2 uses the public state-machine test's exact `(2,1)` schedule. `post_prefil
 
 Step 3 opens the patch-producing feed. `build_flow_row` retains latent history and backbone conditioning and draws a `4 × 64` noise grid. Each of the ten Euler updates evaluates two DiT rows: one uses the conditioning and the other uses the same inputs with conditioning multiplied by zero. For Speaker `inference_cfg=1.2`, the blended velocity is `2.2 × conditional − 1.2 × unconditional`; the constructed arithmetic example uses 3 and 1 to obtain 5.4. Only the last four frames change at each update, so earlier latents remain history (`sglang_omni/models/firered_tts3/flow_batch.py:35-82`; `sglang_omni/models/firered_tts3/flow_execution.py:99-153`). The public flow tests establish the `4 × 64` output shape and eager/graph equivalence; they do not supply these two teaching velocities (`tests/unit_test/firered_tts3/test_flow_graph.py:24-54,106-128`).
 
-Source coverage: the chapter shows the `(2,1)` feed schedule in Step 2 and the guided Euler loop in Step 3. Streaming and patch feedback in Step 4, stop ownership in Step 5, and re-prefill in Step 6 remain unwritten in this commit.
+Step 4 gives the finished patch two consumers. Dual-stream output emits one patch to the vocoder in each stream message, advancing `streamed_patches` from zero to one (`sglang_omni/models/firered_tts3/request_builders.py:227-275`; `tests/unit_test/firered_tts3/test_request_builders.py:348-369`). The eight-layer PatchEncoder folds the `4 × 64 = 256` values into one 2,048-wide backbone embedding and queues it. On the next patch feed, `materialize_decode_embeddings` substitutes that queued embedding for the control token's ordinary token embedding (`modules.py:229-278`; `flow_batch.py:140-155`; `embeddings.py:220-269`). The same patch therefore produces 3,840 samples and conditions the next patch without introducing audio-token logits.
+
+Source coverage: the chapter shows the `(2,1)` feed schedule in Step 2, the guided Euler loop in Step 3, and streaming and patch feedback in Step 4. Stop ownership in Step 5 and re-prefill in Step 6 remain unwritten in this commit.
 
 Code references in this chapter pin to `sglang-omni origin/main@be1c84958d0435a590f742febc883c4c51fb2d3e`. Examples are constructed from source rules and public tests. No model, vocoder, GPU, realtime session, latency, or audio quality is measured.
 
@@ -38,7 +40,9 @@ Code references in this chapter pin to `sglang-omni origin/main@be1c84958d0435a5
 
 第 3 步打开产生 patch 的 feed。`build_flow_row` 保留 latent 历史和 backbone 条件，并抽出 `4 × 64` 的噪声网格。十次 Euler 更新各计算两行 DiT：一行使用条件，另一行使用相同输入但把条件乘零。Speaker 的 `inference_cfg=1.2`，混合变化量是 `2.2 × 有条件 − 1.2 × 零条件`；构造算式用 3 和 1 得到 5.4。每次更新只改最后四帧，更早的 latent 保持为历史（`sglang_omni/models/firered_tts3/flow_batch.py:35-82`；`sglang_omni/models/firered_tts3/flow_execution.py:99-153`）。公开 flow 测试验证 `4 × 64` 输出形状和 eager／graph 一致性，不提供这两个教学变化量（`tests/unit_test/firered_tts3/test_flow_graph.py:24-54,106-128`）。
 
-来源覆盖：本章在第 2 步展示 `(2,1)` feed 日程，第 3 步展示带引导的 Euler 循环。第 4 步的流式输出和 patch 回流、第 5 步的停止判断、第 6 步的 re-prefill 在本次提交尚未写。
+第 4 步把完成的 patch 交给两个消费者。dual-stream 输出在每条 stream 消息中向 vocoder 发送一个 patch，使 `streamed_patches` 从 0 变为 1（`sglang_omni/models/firered_tts3/request_builders.py:227-275`；`tests/unit_test/firered_tts3/test_request_builders.py:348-369`）。八层 PatchEncoder 把 `4 × 64 = 256` 个值折叠成一个 2,048 维 backbone embedding 并排队。下一次 patch feed 时，`materialize_decode_embeddings` 用排队的 embedding 替代 control token 的普通 token embedding（`modules.py:229-278`；`flow_batch.py:140-155`；`embeddings.py:220-269`）。同一个 patch 因而产生 3,840 个采样，并为下一个 patch 提供条件，不需要声音 token logits。
+
+来源覆盖：本章在第 2 步展示 `(2,1)` feed 日程，第 3 步展示带引导的 Euler 循环，第 4 步展示流式输出和 patch 回流。第 5 步的停止判断和第 6 步的 re-prefill 在本次提交尚未写。
 
 本章代码出处固定到 `sglang-omni origin/main@be1c84958d0435a590f742febc883c4c51fb2d3e`。算例按源码规则和公开测试构造。本章没有运行模型、vocoder、GPU 或 realtime session，也没有测量延迟或音质。
 

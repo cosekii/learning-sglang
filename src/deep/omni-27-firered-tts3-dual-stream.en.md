@@ -139,3 +139,49 @@ The source builds eleven cosine time knots for ten updates and uses `dt` to appl
 Step 4 sends the finished patch to the vocoder and folds the same patch back into the next backbone input.
 
 Sources: `docs/cookbook/firered_tts3.md:1-14,214-223`; `sglang_omni/models/firered_tts3/flow_batch.py:35-82`; `sglang_omni/models/firered_tts3/flow_execution.py:99-153`; `tests/unit_test/firered_tts3/test_flow_graph.py:24-54,106-128`.
+
+## Step 4 · One patch, two consumers
+
+> **In one line:** The vocoder receives each patch immediately, and PatchEncoder folds that same patch into the next backbone input.
+
+### On the stage
+
+- The **vocoder** turns latent patches into sound. **PatchEncoder** folds one patch into one input for the backbone, the text model whose hints conditioned Step 3.
+- The blue `4 × 64` patch forks in phase 1. Phase 2 emits one patch to the vocoder; phase 3 shows its 3,840-sample media equivalent from Step 1. This is one dual-stream message, not a chunk-size ramp.
+- Phases 4 and 5 run the eight-layer PatchEncoder and queue one 2,048-wide feedback embedding. The arithmetic is `4 × 64 = 256` input values into one output vector. It does not mean 256 values become one number.
+- Phase 6 shows the next C feed consuming the queued embedding instead of the control token's ordinary token embedding. Orange marks the vocoder and feedback outputs. The same patch now has both a sound consumer and a next-input consumer.
+- Phones preserve both consumers, the one-patch stream count, the queue count and the next-C substitution. The closing question asks when this loop should stop.
+
+### Formula
+
+$$V=4\times64=256\ \mathrm{input\ values}$$
+
+$$E=\operatorname{PatchEncoder}(V)\in\mathbb{R}^{2048}$$
+
+$$N_p=0.160\times24{,}000=3{,}840\ \mathrm{samples}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $V$ | Values in one generated patch | 256 | `4 × 64` from Step 1 |
+| $E$ | Folded feedback embedding for the next C feed | 2,048 values | Backbone hidden size |
+| $N_p$ | Media samples corresponding to the patch | 3,840 | Step 1's 24 kHz conversion |
+
+### The numbers on the stage
+
+| Object | Before | After |
+|---|---|---|
+| `streamed_patches` | 0 | 1 patch sent to the vocoder |
+| PatchEncoder input | $4\times64$ latent values | 256 values |
+| PatchEncoder output | No queued embedding | One 2,048-value embedding |
+| `pending_feedback_queue` | 0 | 1 embedding for the next C feed |
+| Media equivalent | One 160 ms patch | 3,840 samples |
+
+### Source background · not drawn
+
+The public streaming test creates three patches and observes chunk sizes `[1,1,1]`, then no fourth message. Non-dual-stream requests use a separate 1/2/4-patch ramp. This chapter stays with dual stream and does not mix that ramp into its schedule.
+
+### Next
+
+Step 5 lets the stopping patch finish first, then uses the following patch feed to decide whether the loop ends.
+
+Sources: `sglang_omni/models/firered_tts3/modules.py:229-278`; `sglang_omni/models/firered_tts3/flow_batch.py:140-155`; `sglang_omni/models/firered_tts3/embeddings.py:220-269`; `sglang_omni/models/firered_tts3/request_builders.py:227-275`; `tests/unit_test/firered_tts3/test_request_builders.py:348-369`.

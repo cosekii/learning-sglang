@@ -139,3 +139,49 @@ $$v=2.2v_c-1.2v_u=2.2\times3-1.2\times1=5.4$$
 第 4 步把完成的 patch 交给 vocoder，并把同一个 patch 折回下一次 backbone 输入。
 
 来源：`docs/cookbook/firered_tts3.md:1-14,214-223`；`sglang_omni/models/firered_tts3/flow_batch.py:35-82`；`sglang_omni/models/firered_tts3/flow_execution.py:99-153`；`tests/unit_test/firered_tts3/test_flow_graph.py:24-54,106-128`。
+
+## 第 4 步 · 一个 patch，两个消费者
+
+> **一句话：** vocoder 立即收到每个 patch，PatchEncoder 再把同一个 patch 折成下一次 backbone 输入。
+
+### 图上是什么
+
+- **vocoder** 把 latent patch 变成声音。**PatchEncoder** 把一个 patch 折成 backbone 的一份输入，backbone 就是在第 3 步给出提示的文本模型。
+- 蓝色 `4 × 64` patch 在第 1 相分叉。第 2 相给 vocoder 发送一个 patch；第 3 相显示第 1 步推出的 3,840 个媒体采样。这是 dual-stream 的一条消息，不是分档 chunk。
+- 第 4、5 相运行八层 PatchEncoder，并排队一个 2,048 维反馈 embedding。算式是 `4 × 64 = 256` 个输入值变成一个输出向量，不是把 256 个值变成一个数。
+- 第 6 相让下一次 C feed 使用排队的 embedding，替代 control token 的普通 token embedding。橙色表示 vocoder 和反馈输出。同一个 patch 现在有声音消费者和下次输入消费者。
+- 手机保留两个消费者、一个 patch 的 stream 计数、queue 计数和下一次 C 的替换。末尾问这个循环何时停止。
+
+### 公式
+
+$$V=4\times64=256\ \mathrm{input\ values}$$
+
+$$E=\operatorname{PatchEncoder}(V)\in\mathbb{R}^{2048}$$
+
+$$N_p=0.160\times24{,}000=3{,}840\ \mathrm{samples}$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $V$ | 生成的 patch 中的数值 | 256 | 第 1 步的 `4 × 64` |
+| $E$ | 给下一次 C feed 的折叠反馈 embedding | 2,048 个值 | backbone hidden size |
+| $N_p$ | patch 对应的媒体采样数 | 3,840 | 第 1 步的 24 kHz 换算 |
+
+### 代入图上的数
+
+| 对象 | 之前 | 之后 |
+|---|---|---|
+| `streamed_patches` | 0 | 向 vocoder 发送 1 个 patch |
+| PatchEncoder 输入 | $4\times64$ 个 latent 值 | 256 个值 |
+| PatchEncoder 输出 | 没有排队 embedding | 一个 2,048 维 embedding |
+| `pending_feedback_queue` | 0 | 给下一次 C feed 的 1 份 embedding |
+| 媒体对应量 | 一个 160 ms patch | 3,840 个采样 |
+
+### 源码背景 · 未画出
+
+公开流式测试创建三个 patch，观察到 chunk 大小 `[1,1,1]`，随后没有第四条消息。非 dual-stream 请求使用另一条 1／2／4 个 patch 的分档路线。本章只跟随 dual stream，不把那条分档路线混入本日程。
+
+### 接下来
+
+第 5 步先让停止用的 patch 产出，再由下一次 patch feed 决定循环是否结束。
+
+来源：`sglang_omni/models/firered_tts3/modules.py:229-278`；`sglang_omni/models/firered_tts3/flow_batch.py:140-155`；`sglang_omni/models/firered_tts3/embeddings.py:220-269`；`sglang_omni/models/firered_tts3/request_builders.py:227-275`；`tests/unit_test/firered_tts3/test_request_builders.py:348-369`。
