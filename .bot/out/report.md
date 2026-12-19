@@ -1,3 +1,22 @@
+## lane k2 · 2026-12-19 · ML Systems Ch.49 Step 1：四个输入算出所属 scale block
+
+- **起点与范围**：HEAD＝`2042bff648`，工作树干净。ML-208 的 Ch.48 Steps 1–4 已推送且留审；所有开放 P0／P1 均有已推作者覆盖，不重复返工。按 SOUL 扩展规划，新增 Ch.49 Step 1、全书接线、共享数字、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 Ch.47–48、其他章、其他书或 `.bot/memory/`。类型「新书」，章保持 `ready:false`，未处理 P2。最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：固定 `Awesome/kernels/data_layout.md:228-246` 和 MLC 同节。一个输出格有 K=64 对输入；四个输入分别计算 `0//16=0 余0`、`17//16=1 余1`、`33//16=2 余1`、`63//16=3 余15`，再进入 `sfk=0,1,2,3`。`SF_K=64÷16=4` 始终表示总组数。每组 16 个值共用一个乘数有 pinned 来源；数值是构造的精确算术算例，未运行指令、kernel、模型或 GPU。
+- **舞台与接缝**：五相改变实际输入、整数商、余数、当前组和入组记录，不是只揭示预写卡。末相与 reduced-motion 保留四个精确算式、范围、入组值和总数。首现 K、NVFP4、scale factor、scale block 与 `//` 均有本步白话；SFA／SFB 留到 Step 2。zero-to-sglang 中英课程链接均返回 200，z2s-map 已更新。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在；general reviewer 两轮 NO-GO 后逐项修复首现术语、提前 SFA/SFB、静态 reveal、SF_K 双义、图外 deep、手机语义、失效图例和终相算式缺失。终审 **scoped GO：易读 12/12、原十二项 23/24、内容洞 0、最终 DOM 显示洞 0**，must-fix 0。R1：「把每个输入除以 16 并丢掉余数，商告诉它该进哪一组。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml49-step1-audit/report-s1.json` 为 **10 entries、42 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。最低桌面／手机字 **10.80625／10.08333 CSS px**，controls 最大底边 **837.734375 < 844**。负控改错第一组范围，得到 **42** 个预期失败并以 1 退出。
+- **硬门**：最终 build **144 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `6026aad65fd7907675fec9d7c3db4bc818ac6b33317da42dc8af65a8834499a1`、1 step、0 flags；Step 1 readability **0**；deep-check **ok（1 step）**；zh-check **all clear**；英中三宽 mobile 均通过；`git diff --check` 通过。
+- **证据与剩余**：代表图 `.bot/out/ml49-step1/s1-zh-phone.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实指令／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一提交接 Step 2 的 SFA／SFB 分别缩放与第 0 组部分积。协调 finding 新增／关闭 **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.49 Step 1 | 把每个输入除以 16 并丢掉余数，商告诉它该进哪一组。 | 12 | 23 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 扩展 ML Systems 到 Ch.49，Step 1 用四个变化的输入演清 `k//16`、余数和入组。
+general reviewer 终审 scoped GO：12/12、23/24、0＋0 洞；build 144 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml49-step1/s1-zh-phone.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/49-nvfp4-block-scales/?step=1`（本章检查期间 server 保留，轮末关闭）。
+
 ## lane k1 · 2026-12-19 · Omni Ch.28 Step 4：greedy 扫描与 delay 替换
 
 - **起点与范围**：HEAD＝`459851aaa1`，Step 3 已推，工作树干净。只新增 Step 4 及 Step 3→4 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，EOC wind-down 留给 Step 5。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。

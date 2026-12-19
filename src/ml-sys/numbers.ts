@@ -3210,3 +3210,28 @@ if (TCGEN05_PAIR_M !== 256 || TCGEN05_LOCAL_B_N !== 8 || TCGEN05_WARPX4_COUNT !=
   || TCGEN05_WARPX4_STARTS[TCGEN05_WARPX4_COUNT - 1] + TCGEN05_WARPX4_SIZE !== TCGEN05_M) {
   throw new Error('tcgen05 block-scaled placement account drifted');
 }
+
+// Chapter 49 Step 1: NVFP4 shares one scale across each 16-value K block.
+// Source: Awesome kernels/data_layout.md:228-246 at DATA_LAYOUT_AWESOME_COMMIT.
+export const BLOCK_SCALE_K = 64;
+export const BLOCK_SCALE_NVFP4_K_BLK = 16;
+export const BLOCK_SCALE_SF_K = BLOCK_SCALE_K / BLOCK_SCALE_NVFP4_K_BLK;
+export const BLOCK_SCALE_BLOCKS = Array.from({ length: BLOCK_SCALE_SF_K }, (_, sfk) => ({
+  sfk,
+  start: sfk * BLOCK_SCALE_NVFP4_K_BLK,
+  end: (sfk + 1) * BLOCK_SCALE_NVFP4_K_BLK - 1,
+  size: BLOCK_SCALE_NVFP4_K_BLK,
+}));
+export const BLOCK_SCALE_PROBES = [0, 17, 33, 63].map((k) => ({
+  k,
+  sfk: Math.floor(k / BLOCK_SCALE_NVFP4_K_BLK),
+  remainder: k % BLOCK_SCALE_NVFP4_K_BLK,
+}));
+
+if (BLOCK_SCALE_SF_K !== 4 || BLOCK_SCALE_BLOCKS.length !== 4
+  || BLOCK_SCALE_BLOCKS.some((block) => block.size !== 16 || Math.floor(block.start / 16) !== block.sfk)
+  || BLOCK_SCALE_BLOCKS[0].start !== 0 || BLOCK_SCALE_BLOCKS[3].end !== BLOCK_SCALE_K - 1
+  || BLOCK_SCALE_PROBES.map((probe) => probe.sfk).join(',') !== '0,1,2,3'
+  || BLOCK_SCALE_PROBES.some((probe) => probe.k < BLOCK_SCALE_BLOCKS[probe.sfk].start || probe.k > BLOCK_SCALE_BLOCKS[probe.sfk].end)) {
+  throw new Error('NVFP4 K-block account drifted');
+}
