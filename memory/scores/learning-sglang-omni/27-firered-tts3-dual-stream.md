@@ -1,5 +1,14 @@
 # Omni Ch.27 · FireRedTTS3: interleave text and latent patches
 
+## 2026-12-19 协调固定复审：`c5be5f228f`，Step 4 与相邻接缝
+
+- 固定 `c5be5f228f9d9cfa43c9dee0381de836740e5c9e`，只审 **Step 4 与 Step 3→4→5 相邻接缝**；不扩更晚提交、其他步或全章，Ch.27 保持 `ready:false`。
+- **Step 4 与相邻接缝各：易读 12/12；原十二项 24/24；0 内容洞、0 最终显示洞；scoped GO。** 本轮新增／关闭 finding **0／0**；Omni-198、Omni-199 保持已关闭，不重复累计。草案 Omni-200／201 未采用、未分配。
+- 固定 build **142 页**，目标 readability、deep-check、zh-check 与英中三宽 mobile 全过；transcript 两次同 SHA-256 `098715495ad31f633df12c756cbe4a832e1011d4ad5a5fd39924e71df567e135`。
+- 干净 scoped 审计 **13 stage entries、55 stage states、7 reduced states、8 deep entries，failures=[]**；census **M1／S0／F0／X5**；最低字 **11.836458 CSS px**，手机 controls 最大底边 **837.734375 < 844 CSS px**。中文 390 px 终相与 deep 代表图已目检。
+- 主线程按 `sglang-omni origin/main@be1c84958d0435a590f742febc883c4c51fb2d3e` 核对 vocoder 即时输出、PatchEncoder 反馈与下一 feed 的机制；构造记录不冒充真实 FireRedTTS3／模型／vocoder／GPU 运行。
+- 独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读、真实模型／vocoder／GPU、辅助技术和全站回归未运行。证据 `state/coord-1219-1940-review/fixed-review.md`、`k1-audit/report.json`。
+
 ## 2026-12-19 Author chapter review · six-step draft
 
 Scope: all six steps, their adjacent seams, the Ch.26→27 new-part opening, and the FireRed part closure. The chapter remains `ready:false`. The example is a constructed FireRedTTS3 Speaker request with `dual_stream=true` and `stream=true`, pinned to `sglang-omni origin/main@be1c84958d0435a590f742febc883c4c51fb2d3e`.

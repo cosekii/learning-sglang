@@ -1,5 +1,14 @@
 # 第 48 章评分卡
 
+## 2026-12-19 协调固定复审：`2042bff648`，ML-208 Step 4
+
+- 固定 `2042bff648fa13e4761d5126a8474ca9f0eae857`，只审 **Step 4 与 Step 3→4 接缝**；不扩更晚 `13663b240e`、其他步或全章，Ch.48 保持 `ready:false`。
+- **Step 4 与 Step 3→4 接缝各：易读 12/12；原十二项 24/24；0 内容洞、0 最终显示洞；scoped GO。** **ML-208 的已审 Steps 2–4 范围通过，finding 保持开放**，只跟踪其余未闭合范围。本轮新增／关闭 finding **0／0**。
+- 固定 build **143 页**，目标 readability、deep-check、zh-check 与英中三宽 mobile 全过；transcript 两次同 SHA-256 `f705fe0364f75b374f9e3c12600aaa17bcc26ff07d8fcab7e147c5732cf1bb59`。
+- 干净 Step 4 审计 **13 entries、68 stage states（含 2 reduced）、8 deep entries，failures=[]**；census **M1／S0／F0／X0**；最低桌面／手机字 **10.80625／10.088571 CSS px**，手机 controls 最大底边 **815.65625 < 844 CSS px**。中文 390 px 终相与 deep 代表图已目检。
+- 已记录的 Step 3 接缝结果为 **13 entries、57 stage states、8 deep entries、failures=[]**；本轮未找到可重读的 `report-s3.json`，不声称重读该 artifact，也不使用含旧计数失败或显示失败的其他审计版本替代。
+- 主线程按 pinned PTX 来源核对 block-scaled 输入路径、SFA 按 M 分片、完整 SFB 与四类 lane 区复制；构造记录未运行真实指令／kernel／模型／GPU。独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读、辅助技术和全站回归未运行。证据 `state/coord-1219-1940-review/fixed-review.md`、`k2-audit-v2/report-s4.json`。
+
 ## 2026-12-19 ML-208 Step 4：block-scaled 的两级复制（待协调固定复审）
 
 - **范围**：只新增 Step 4 与 Step 3→4 接缝，不改 Ch.47、其他章或已审 Steps 1–2。章保持 `ready:false`。本步覆盖 block-scaled 输入路径、SFA 按 M 分片、完整 SFB 组播，以及每个 CTA 内四类 lane 区的 `.warpx4` 复制；ML-208 的作者规划范围已覆盖，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**。
