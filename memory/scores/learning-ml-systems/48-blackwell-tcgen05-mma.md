@@ -1,5 +1,18 @@
 # 第 48 章评分卡
 
+## 2026-12-18 ML-208 Step 3：四种 CTA-group 映射（待协调固定复审）
+
+- **范围**：只新增 Step 3 与 Step 2→3 接缝，不改 Ch.47、其他章或已审 Steps 1–2。章保持 `ready:false`。本步覆盖 `cta_group::1/2` 与 TLane／TCol 映射；block-scaled 输入路径留给下一规划步，ML-208 保持开放，新增／关闭协调 finding **0／0**。
+- **机制与来源**：固定 `chapter_tensor_cores/index.md` 的「How `cta_group` Sets the Operation Scope」及 dense-A Layout B 图。图上的 `C/D` 标明来源 C 与 Step 2 的 D 是同一累计结果。C[50,11] 依次映射到当前／50／11、当前／98／11、偶数／50／11、偶数／114／3；额外的 M=256 检查把 C[130,11] 映射到奇数／2／11。四把尺共用 0–127 lane 刻度，所有结果由 `src/ml-sys/numbers.ts` 推导。坐标是构造算例，未运行指令、kernel、模型或 GPU。
+- **独立 reviewer**：初审 **NO-GO**，指出 D→C 身份、`//`／`%`／`local` 未解释、手机 M=64 缺当前 CTA、reduced-motion 手机 M=256 缺 128 分组规则，以及 deep 的图上描述不符。逐项修复并加强探针后，复审只剩英文 deep 一条重复段落；删除后终审 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「一个指令可以用一组或两组线程，每种布局把同一个结果格放到不同的行和列。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml208-step3-audit-final3/report-s3.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**，M=1／S=0／F=0／X=0。覆盖 direct／previous、英中桌面与三宽手机、reduced motion、双语抽屉、逐相记录、共享尺坐标、C/D 身份、白话算式、手机归属和终态因果链。最低桌面／手机字 **10.80625／10.7604 CSS px**，controls 最大底边 **840.75 < 844**。负控把 M=64 期望 lane 改为 99，得到 **57** 个预期失败并以 1 退出。
+- **硬门**：最终 build **142 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `8847c1e67ccc67272cb7e8f85b4930fd904183a79152ee7b5dcd702544c71288`、3 steps、0 flags；Step 3 readability **0 mechanical problems**；deep-check **ok（3 steps）**；zh-check **all clear**；全章英文及 Step 3 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml208-step3-audit-final3/s3-zh-390-direct-final.png`。作者与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭。block-scaled 仍未实现，留作下一单元。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 3（含 Step 2→3 接缝） | 12 | 一个指令可以用一组或两组线程，每种布局把同一个结果格放到不同的行和列。 | 24 | 0 | 0 |
+
 ## 2026-12-19 协调固定复审：`41d3cb48c5`，ML-208 Step 2
 
 - 固定 `41d3cb48c5cb2bedbc365a793ea69bb12f785537`，只审 **Step 2 与 Step 1→2 接缝**；不扩 Ch.47、其他步、后续提交或全章，Ch.48 保持 `ready:false`。

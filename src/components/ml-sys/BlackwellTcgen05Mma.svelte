@@ -11,6 +11,10 @@
     TCGEN05_SECOND_A, TCGEN05_SECOND_B,
     TCGEN05_FIRST_PARTIAL, TCGEN05_SECOND_PARTIAL, TCGEN05_FINAL_D,
     TCGEN05_ISSUING_THREADS, TCGEN05_MBARRIER_COUNT, TCGEN05_LD_WAITS,
+    TCGEN05_MAP_M, TCGEN05_MAP_N, TCGEN05_MAP_ODD_M,
+    TCGEN05_CG1_M64_GROUP, TCGEN05_CG1_M64_ROW, TCGEN05_CG1_M64_START, TCGEN05_CG1_M64_LANE,
+    TCGEN05_CG2_M256_LOCAL, TCGEN05_CG2_M256_ODD_LOCAL,
+    TCGEN05_CG2_M128_LOCAL, TCGEN05_CG2_M128_N_HALF, TCGEN05_CG2_M128_LANE, TCGEN05_CG2_M128_COL,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -86,6 +90,38 @@
       phoneZh: `wait::ld 完成 · 输出读取 ${TCGEN05_FINAL_D}`,
     },
   ];
+  const mappingActions: Action[] = [
+    {
+      en: 'cta_group::1, M=128: logical row m becomes TLane m in the current CTA.',
+      zh: 'cta_group::1、M=128：逻辑行 m 直接成为当前 CTA 的 TLane m。',
+      phoneEn: '::1 M=128 · current CTA · lane = m',
+      phoneZh: '::1 M=128 · 当前 CTA · lane = m',
+    },
+    {
+      en: 'M=64 uses four 16-row groups. Their lane regions start 32 lanes apart.',
+      zh: 'M=64 分成四个 16 行组，每组所在的 lane 区域相隔 32 行。',
+      phoneEn: 'M=64 · 16-row groups · lane stride 32',
+      phoneZh: 'M=64 · 每组 16 行 · lane 间距 32',
+    },
+    {
+      en: 'cta_group::2, M=256: rows 0–127 go to the even CTA; 128–255 go to the odd CTA.',
+      zh: 'cta_group::2、M=256：行 0–127 归偶数 CTA，行 128–255 归奇数 CTA。',
+      phoneEn: '::2 M=256 · split rows at 128',
+      phoneZh: '::2 M=256 · 在行 128 处分组',
+    },
+    {
+      en: 'cta_group::2, M=128: split M at 64 and fold N=16 into two halves of 8.',
+      zh: 'cta_group::2、M=128：M 在 64 处分组，N=16 折成两个 8 列半区。',
+      phoneEn: '::2 M=128 · split M at 64 · fold N at 8',
+      phoneZh: '::2 M=128 · M 在 64 分组 · N 在 8 折叠',
+    },
+    {
+      en: `The same C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}] now has four checkable TMEM addresses.`,
+      zh: `同一个 C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}]，现在得到四个可验算的 TMEM 地址。`,
+      phoneEn: 'Same cell · four addresses · one lane ruler',
+      phoneZh: '同一格 · 四个地址 · 同一把 lane 尺',
+    },
+  ];
   const steps = [{
     caption: `Two K slices update one TMEM tile. The first overwrites it; the second adds to it.`,
     captionZh: `两段 K 先后更新同一块 TMEM。第一段直接写入，第二段累加。`,
@@ -94,6 +130,10 @@
     caption: `One thread issues the tile. Completion checks make ${TCGEN05_FINAL_D} safe to read.`,
     captionZh: `一个线程发起整个 tile。完成检查通过后，才能读取 ${TCGEN05_FINAL_D}。`,
     actions: completionActions, desktopH: 600, phoneH: 330,
+  }, {
+    caption: `cta_group chooses one CTA or a pair. These four maps place C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}] differently.`,
+    captionZh: `cta_group 选择一个 CTA 或一对 CTA。这四种映射把 C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}] 放在不同位置。`,
+    actions: mappingActions, desktopH: 600, phoneH: 330,
   }];
 
   let step = $state(0);
@@ -150,6 +190,8 @@
   };
   const accumulatorState = $derived(phase === 1 || phase === 3 ? 'current' : phase === 0 ? 'old' : 'held');
   const completionState = (index: number) => phase < index ? 'waiting' : phase === index ? 'current' : 'complete';
+  const mappingState = (index: number) => phase < index ? 'waiting' : phase === index ? 'current' : 'complete';
+  const laneX = (lane: number) => (phone ? 210 : 510) + (lane / 127) * (phone ? 72 : 150);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -253,7 +295,7 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed 2×16-wide K · no GPU ran', '构造两段 16 宽 K · 未运行 GPU') : t('two constructed 16-wide K slices · no instruction, kernel or GPU ran', '构造的两段 16 宽 K · 未运行指令、kernel 或 GPU')}</text>
-      {:else}
+      {:else if step === 1}
         <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('Issue → completion → output', '发起 → 完成 → 输出') : t('One issuer, then a safe path to output', '一个发起者，再到安全输出')}</text>
         <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('elected = chosen worker · async = finish later', '当选 = 选出的计算单元 · async = 稍后完成') : t('elected thread = one chosen worker · async = start now, finish later', '当选线程 = 选出的一个计算单元 · async = 现在开始，稍后完成')}</text>
         <text x={phone ? 8 : 20} y={phone ? 52 : 76} class="action">{actionText}</text>
@@ -379,8 +421,123 @@
             {:else}<text x="14" y="263" class="small">{t('output blocked · registers not usable', '输出未开始 · register 尚不能使用')}</text>{/if}
           </g>
         {/if}
-        {#if phase >= 5}<text x={W / 2} y={H - 26} class="footnote" text-anchor="middle">{phone ? t('next planned: cta_group changes the TMEM map?', '下一规划：cta_group 怎样改变 TMEM 映射？') : t('Next planned · how does cta_group change the TMEM map?', '下一步规划 · cta_group 怎样改变 TMEM 映射？')}</text>{/if}
+        {#if phase >= 5}<text x={W / 2} y={H - 26} class="footnote" text-anchor="middle">{phone ? t('next: cta_group changes the TMEM map?', '下一步：cta_group 怎样改变 TMEM 映射？') : t('Next · how does cta_group change the TMEM map?', '下一步 · cta_group 怎样改变 TMEM 映射？')}</text>{/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('mbarrier wait not expanded · no GPU ran', '不展开 mbarrier 等待指令 · 未运行 GPU') : t('constructed completion order · exact mbarrier wait instruction and performance not expanded · no GPU ran', '构造完成顺序 · 不展开 mbarrier 等待指令和性能 · 未运行 GPU')}</text>
+      {:else}
+        <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('C/D = same accumulator · four maps', 'C/D = 同一个累计结果 · 四种映射') : t(`C/D = same accumulator · one C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}], four maps`, `C/D = 同一个累计结果 · 一个 C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}]，四种映射`)}</text>
+        <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t(`C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}] · CTA = thread group · pair = even + odd`, `C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}] · CTA = 线程组 · pair = 偶数 + 奇数`) : t('CTA = one thread group · pair = even + odd · dense A = every A value stored', 'CTA = 一个线程组 · pair = 偶数 + 奇数 · dense A = 每个 A 值都显式存储')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 50 : 76} class="action">{actionText}</text>
+
+        {#if !phone}
+          <g data-mech="cg1-m128" data-state={mappingState(0)} data-values={`group=1;M=128;CTA=current;input=${TCGEN05_MAP_M},${TCGEN05_MAP_N};TLane=${TCGEN05_MAP_M};TCol=${TCGEN05_MAP_N}`} class:current-field={phase === 0}>
+            <rect x="20" y="96" width="680" height="88" rx="9" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+            <text x="36" y="118" class="boxtitle">cta_group::1 · M=128</text>
+            <text x="36" y="144" class="small">{t('current CTA · logical row m maps directly', '当前 CTA · 逻辑行 m 直接映射')}</text>
+            <text x="36" y="166" class="mono">C[{TCGEN05_MAP_M},{TCGEN05_MAP_N}] → TLane {TCGEN05_MAP_M} · TCol {TCGEN05_MAP_N}</text>
+            <text x="510" y="124" class="tag">0</text><text x="660" y="124" class="tag" text-anchor="end">127</text>
+            <line x1="510" y1="136" x2="660" y2="136" stroke="var(--line)" stroke-width="3" />
+            <circle data-marker data-lane={TCGEN05_MAP_M} cx={laneX(TCGEN05_MAP_M)} cy="136" r="6" fill="var(--gen)" />
+            <text x="510" y="160" class="small">TLane {TCGEN05_MAP_M}</text><text x="590" y="160" class="small">TCol {TCGEN05_MAP_N}</text>
+            <text x="510" y="178" class="tag">{t('current CTA', '当前 CTA')}</text>
+          </g>
+
+          <g data-mech="cg1-m64" data-state={mappingState(1)} data-values={`group=1;M=64;CTA=current;input=${TCGEN05_MAP_M},${TCGEN05_MAP_N};TLane=${TCGEN05_CG1_M64_LANE};TCol=${TCGEN05_MAP_N}`} class:current-field={phase === 1}>
+            <rect x="20" y="196" width="680" height="88" rx="9" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
+            <text x="36" y="218" class="boxtitle">cta_group::1 · M=64 · {t('lane start', 'lane 起点')}=0</text>
+            {#if phase >= 1}
+              <text x="36" y="244" class="mono">{TCGEN05_MAP_M} ÷ 16 = {TCGEN05_CG1_M64_GROUP} {t('remainder', '余')} {TCGEN05_CG1_M64_ROW} → group {TCGEN05_CG1_M64_GROUP}, row {TCGEN05_CG1_M64_ROW}</text>
+              <text x="36" y="266" class="mono">TLane = {TCGEN05_CG1_M64_GROUP} × 32 + {TCGEN05_CG1_M64_START} + {TCGEN05_CG1_M64_ROW} = {TCGEN05_CG1_M64_LANE} · TCol = {TCGEN05_MAP_N}</text>
+              <text x="510" y="224" class="tag">0</text><text x="660" y="224" class="tag" text-anchor="end">127</text>
+              <line x1="510" y1="236" x2="660" y2="236" stroke="var(--line)" stroke-width="3" />
+              <circle data-marker data-lane={TCGEN05_CG1_M64_LANE} cx={laneX(TCGEN05_CG1_M64_LANE)} cy="236" r="6" fill="var(--gen)" />
+              <text x="510" y="260" class="small">TLane {TCGEN05_CG1_M64_LANE}</text><text x="590" y="260" class="small">TCol {TCGEN05_MAP_N}</text>
+              <text x="510" y="278" class="tag">{t('current CTA', '当前 CTA')}</text>
+            {:else}<text x="36" y="250" class="small">{t('waiting for the direct map', '等待直接映射')}</text>{/if}
+          </g>
+
+          <g data-mech="cg2-m256" data-state={mappingState(2)} data-values={`group=2;M=256;CTA=even+odd;input=${TCGEN05_MAP_M},${TCGEN05_MAP_N};TLane=${TCGEN05_CG2_M256_LOCAL};TCol=${TCGEN05_MAP_N};oddInput=${TCGEN05_MAP_ODD_M},${TCGEN05_MAP_N};oddTLane=${TCGEN05_CG2_M256_ODD_LOCAL};oddTCol=${TCGEN05_MAP_N}`} class:current-field={phase === 2}>
+            <rect x="20" y="296" width="680" height="88" rx="9" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+            <text x="36" y="318" class="boxtitle">cta_group::2 · M=256</text>
+            {#if phase >= 2}
+              <text x="36" y="344" class="small">C[{TCGEN05_MAP_M},{TCGEN05_MAP_N}]: {TCGEN05_MAP_M} &lt; 128 → {t('even CTA', '偶数 CTA')} · TLane {TCGEN05_CG2_M256_LOCAL} · TCol {TCGEN05_MAP_N}</text>
+              <text x="36" y="366" class="small">C[{TCGEN05_MAP_ODD_M},{TCGEN05_MAP_N}]: {TCGEN05_MAP_ODD_M} ≥ 128 → {t('odd CTA', '奇数 CTA')} · TLane {TCGEN05_CG2_M256_ODD_LOCAL} · TCol {TCGEN05_MAP_N}</text>
+              <text x="510" y="324" class="tag">0</text><text x="660" y="324" class="tag" text-anchor="end">127</text>
+              <line x1="510" y1="336" x2="660" y2="336" stroke="var(--line)" stroke-width="3" />
+              <circle data-marker data-lane={TCGEN05_CG2_M256_LOCAL} cx={laneX(TCGEN05_CG2_M256_LOCAL)} cy="336" r="6" fill="var(--gen)" />
+              <circle cx={laneX(TCGEN05_CG2_M256_ODD_LOCAL)} cy="336" r="6" fill="var(--gen)" />
+              <text x="510" y="360" class="small">{t('even', '偶数')}: {TCGEN05_CG2_M256_LOCAL},{TCGEN05_MAP_N}</text>
+              <text x="510" y="378" class="small">{t('odd', '奇数')}: {TCGEN05_CG2_M256_ODD_LOCAL},{TCGEN05_MAP_N}</text>
+            {:else}<text x="36" y="350" class="small">{t('waiting for the CTA pair', '等待 CTA pair')}</text>{/if}
+          </g>
+
+          <g data-mech="cg2-m128" data-state={mappingState(3)} data-values={`group=2;M=128;CTA=even;input=${TCGEN05_MAP_M},${TCGEN05_MAP_N};TLane=${TCGEN05_CG2_M128_LANE};TCol=${TCGEN05_CG2_M128_COL}`} class:current-field={phase === 3}>
+            <rect x="20" y="396" width="680" height="88" rx="9" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2 : 1} />
+            <text x="36" y="418" class="boxtitle">cta_group::2 · M=128 · dense A</text>
+            {#if phase >= 3}
+              <text x="36" y="440" class="small">{TCGEN05_MAP_M} &lt; 64 → {t('even CTA', '偶数 CTA')} · {t('row in CTA', 'CTA 内行号')} = {TCGEN05_CG2_M128_LOCAL}</text>
+              <text x="36" y="460" class="mono">{TCGEN05_MAP_N} ≥ {TCGEN05_CG2_M128_N_HALF} → TLane = 64 + {TCGEN05_CG2_M128_LOCAL} = {TCGEN05_CG2_M128_LANE}</text>
+              <text x="36" y="480" class="mono">TCol = {TCGEN05_MAP_N} − {TCGEN05_CG2_M128_N_HALF} = {TCGEN05_CG2_M128_COL}</text>
+              <text x="510" y="424" class="tag">0</text><text x="660" y="424" class="tag" text-anchor="end">127</text>
+              <line x1="510" y1="436" x2="660" y2="436" stroke="var(--line)" stroke-width="3" />
+              <circle data-marker data-lane={TCGEN05_CG2_M128_LANE} cx={laneX(TCGEN05_CG2_M128_LANE)} cy="436" r="6" fill="var(--gen)" />
+              <text x="510" y="460" class="small">TLane {TCGEN05_CG2_M128_LANE}</text><text x="590" y="460" class="small">TCol {TCGEN05_CG2_M128_COL}</text>
+              <text x="510" y="478" class="tag">{t('even CTA', '偶数 CTA')}</text>
+            {:else}<text x="36" y="450" class="small">{t('waiting for the dense-A pair map', '等待 dense-A pair 映射')}</text>{/if}
+          </g>
+
+          <g data-mech="closing" data-state={phase === FINAL_PHASE ? 'current' : 'waiting'} data-values={`inputs=${TCGEN05_MAP_M},${TCGEN05_MAP_N}+${TCGEN05_MAP_ODD_M},${TCGEN05_MAP_N};layouts=4;laneScale=0...127;next=block-scaled`} class:current-field={phase === FINAL_PHASE}>
+            <rect x="20" y="510" width="680" height="42" rx="9" fill={phase === FINAL_PHASE ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === FINAL_PHASE ? 'var(--accent)' : 'var(--line)'} />
+            <text x="36" y="536" class="small">TLane=row · TCol=column · 0–127 {t('shared ruler', '共用尺')}</text>
+            <g data-mech="blue-key"><rect x="430" y="520" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" /><text x="448" y="531" class="tag">{t('current', '当前')}</text></g>
+            <circle cx="540" cy="526" r="5" fill="var(--gen)" /><text x="552" y="531" class="tag">{t('C cells', 'C 格')}</text>
+          </g>
+        {:else}
+          <g data-mech="cg1-m128" data-state={mappingState(0)} data-values={`group=1;M=128;CTA=current;input=${TCGEN05_MAP_M},${TCGEN05_MAP_N};TLane=${TCGEN05_MAP_M};TCol=${TCGEN05_MAP_N}`} class:current-field={phase === 0}>
+            <rect x="6" y="58" width="288" height="48" rx="7" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+            <text x="14" y="72" class="boxtitle">cta_group::1 M=128 · {t('current CTA', '当前 CTA')}</text>
+            <text x="14" y="90" class="small">C[{TCGEN05_MAP_M},{TCGEN05_MAP_N}] → lane {TCGEN05_MAP_M} · col {TCGEN05_MAP_N}</text>
+            <line x1="210" y1="82" x2="282" y2="82" stroke="var(--line)" stroke-width="2" /><circle data-marker data-lane={TCGEN05_MAP_M} cx={laneX(TCGEN05_MAP_M)} cy="82" r="4" fill="var(--gen)" />
+            <text x="210" y="99" class="tag">0</text><text x="282" y="99" class="tag" text-anchor="end">127</text>
+          </g>
+          <g data-mech="cg1-m64" data-state={mappingState(1)} data-values={`group=1;M=64;CTA=current;input=${TCGEN05_MAP_M},${TCGEN05_MAP_N};TLane=${TCGEN05_CG1_M64_LANE};TCol=${TCGEN05_MAP_N}`} class:current-field={phase === 1}>
+            <rect x="6" y="110" width="288" height="48" rx="7" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
+            <text x="14" y="124" class="boxtitle">cta_group::1 M=64 · {t('current CTA', '当前 CTA')}</text>
+            {#if phase >= 1}
+              <text x="14" y="138" class="small">{TCGEN05_MAP_M}÷16 = {TCGEN05_CG1_M64_GROUP} {t('remainder', '余')} {TCGEN05_CG1_M64_ROW}</text>
+              <text x="14" y="152" class="small">lane={TCGEN05_CG1_M64_GROUP}×32+{TCGEN05_CG1_M64_START}+{TCGEN05_CG1_M64_ROW}={TCGEN05_CG1_M64_LANE} · col {TCGEN05_MAP_N}</text>
+              <line x1="210" y1="134" x2="282" y2="134" stroke="var(--line)" stroke-width="2" /><circle data-marker data-lane={TCGEN05_CG1_M64_LANE} cx={laneX(TCGEN05_CG1_M64_LANE)} cy="134" r="4" fill="var(--gen)" />
+              <text x="210" y="151" class="tag">0</text><text x="282" y="151" class="tag" text-anchor="end">127</text>
+            {:else}<text x="14" y="144" class="small">{t('waiting', '等待')}</text>{/if}
+          </g>
+          <g data-mech="cg2-m256" data-state={mappingState(2)} data-values={`group=2;M=256;CTA=even+odd;input=${TCGEN05_MAP_M},${TCGEN05_MAP_N};TLane=${TCGEN05_CG2_M256_LOCAL};TCol=${TCGEN05_MAP_N};oddInput=${TCGEN05_MAP_ODD_M},${TCGEN05_MAP_N};oddTLane=${TCGEN05_CG2_M256_ODD_LOCAL};oddTCol=${TCGEN05_MAP_N}`} class:current-field={phase === 2}>
+            <rect x="6" y="162" width="288" height="48" rx="7" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+            <text x="14" y="176" class="boxtitle">cta_group::2 M=256 · {t('split at 128', '在 128 分组')}</text>
+            {#if phase >= 2}
+              <text x="14" y="190" class="small">C[{TCGEN05_MAP_M},{TCGEN05_MAP_N}] → {t('even', '偶数')} · lane {TCGEN05_CG2_M256_LOCAL} · col {TCGEN05_MAP_N}</text>
+              <text x="14" y="204" class="small">C[{TCGEN05_MAP_ODD_M},{TCGEN05_MAP_N}] → {t('odd', '奇数')} · lane {TCGEN05_CG2_M256_ODD_LOCAL} · col {TCGEN05_MAP_N}</text>
+              <line x1="210" y1="186" x2="282" y2="186" stroke="var(--line)" stroke-width="2" /><circle data-marker data-lane={TCGEN05_CG2_M256_LOCAL} cx={laneX(TCGEN05_CG2_M256_LOCAL)} cy="186" r="4" fill="var(--gen)" /><circle cx={laneX(TCGEN05_CG2_M256_ODD_LOCAL)} cy="186" r="4" fill="var(--gen)" />
+              <text x="210" y="203" class="tag">0</text><text x="282" y="203" class="tag" text-anchor="end">127</text>
+            {:else}<text x="14" y="196" class="small">{t('waiting', '等待')}</text>{/if}
+          </g>
+          <g data-mech="cg2-m128" data-state={mappingState(3)} data-values={`group=2;M=128;CTA=even;input=${TCGEN05_MAP_M},${TCGEN05_MAP_N};TLane=${TCGEN05_CG2_M128_LANE};TCol=${TCGEN05_CG2_M128_COL}`} class:current-field={phase === 3}>
+            <rect x="6" y="214" width="288" height="48" rx="7" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2 : 1} />
+            <text x="14" y="228" class="boxtitle">cta_group::2 M=128 · dense A = {t('all stored', '全部存储')}</text>
+            {#if phase >= 3}
+              <text x="14" y="242" class="small">{TCGEN05_MAP_M}&lt;64 {t('even', '偶数')} · row {TCGEN05_CG2_M128_LOCAL} · {TCGEN05_MAP_N}≥{TCGEN05_CG2_M128_N_HALF}</text>
+              <text x="14" y="256" class="small">lane=64+{TCGEN05_CG2_M128_LOCAL}={TCGEN05_CG2_M128_LANE} · col={TCGEN05_MAP_N}−{TCGEN05_CG2_M128_N_HALF}={TCGEN05_CG2_M128_COL}</text>
+              <line x1="210" y1="238" x2="282" y2="238" stroke="var(--line)" stroke-width="2" /><circle data-marker data-lane={TCGEN05_CG2_M128_LANE} cx={laneX(TCGEN05_CG2_M128_LANE)} cy="238" r="4" fill="var(--gen)" />
+              <text x="210" y="255" class="tag">0</text><text x="282" y="255" class="tag" text-anchor="end">127</text>
+            {:else}<text x="14" y="248" class="small">{t('waiting', '等待')}</text>{/if}
+          </g>
+          <g data-mech="closing" data-state={phase === FINAL_PHASE ? 'current' : 'waiting'} data-values={`inputs=${TCGEN05_MAP_M},${TCGEN05_MAP_N}+${TCGEN05_MAP_ODD_M},${TCGEN05_MAP_N};layouts=4;laneScale=0...127;next=block-scaled`} class:current-field={phase === FINAL_PHASE}>
+            <rect x="6" y="268" width="288" height="24" rx="7" fill={phase === FINAL_PHASE ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === FINAL_PHASE ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="285" class="small">TLane=row · TCol=column</text>
+            <g data-mech="blue-key"><rect x="150" y="274" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" /><text x="163" y="282" class="tag">{t('current', '当前')}</text></g>
+            <circle cx="224" cy="278" r="4" fill="var(--gen)" /><text x="233" y="282" class="tag">{t('C cells', 'C 格')}</text>
+          </g>
+        {/if}
+        {#if phase === FINAL_PHASE}<text x={W / 2} y={H - 26} class="footnote" text-anchor="middle">{phone ? t('Next planned · block-scaled shared multipliers?', '下一规划 · block-scaled 的共享乘数？') : t('Next planned · block-scaled MMA: where do the shared A/B multipliers go?', '下一规划 · block-scaled MMA 的共享 A/B 乘数放在哪里？')}</text>{/if}
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed coordinates · no GPU ran', '构造坐标 · 未运行 GPU') : t('ordinary dense-A maps · constructed coordinates, not a hardware run · no GPU ran', '普通 dense-A 映射 · 构造坐标而非硬件实测 · 未运行 GPU')}</text>
       {/if}
     </svg>
   </div>

@@ -7,7 +7,7 @@ const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 2);
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = STEP === 1 ? 4 : 5;
+const FINAL_PHASE = [4, 5, 4][STEP - 1];
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -67,6 +67,8 @@ const stateExpression = `(() => {
     state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
     highlighted: el.classList.contains('current-field'),
     accent: el.querySelector('rect')?.getAttribute('stroke') || el.querySelector('text')?.getAttribute('fill') || '',
+    markerX: el.querySelector('[data-marker]')?.getAttribute('cx') || null,
+    markerLane: el.querySelector('[data-marker]')?.getAttribute('data-lane') || null,
     text: el.textContent.replace(/\\s+/g, ' ').trim(),
     x: el.getBoundingClientRect().x, y: el.getBoundingClientRect().y,
   }));
@@ -122,7 +124,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        signatures.add(state.mechanism.map((m) => `${m.kind}:${m.id}:${m.state}:${m.value}:${m.highlighted}:${m.text}:${m.x}:${m.y}`).join('|'));
+        signatures.add(state.mechanism.map((m) => `${m.kind}:${m.id}:${m.state}:${m.value}:${m.highlighted}:${m.markerX}:${m.markerLane}:${m.text}:${m.x}:${m.y}`).join('|'));
         const expectedCounter = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
         if (state.counter !== expectedCounter) fail(scope, `counter ${state.counter}, expected ${expectedCounter}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
@@ -162,7 +164,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             if (lang === 'en' && !state.visibleText.includes(width === 1440 ? 'Arithmetic after slice 1: 32' : 'After slice 1: 32')) fail(scope, 'English arithmetic account missing');
             if (lang === 'zh' && !state.visibleText.includes('第 1 段后')) fail(scope, 'Chinese arithmetic account missing');
           }
-        } else {
+        } else if (STEP === 2) {
           const kinds = ['issue', 'commit', 'mma-complete', 'consumer-gate', 'register-load', 'output'];
           const expectedCurrent = kinds[state.phase];
           const current = state.mechanism.filter((m) => m.highlighted).map((m) => m.id);
@@ -198,6 +200,49 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
               if (!state.visibleText.includes(electedGloss)) fail(scope, `phone elected-thread gloss missing: ${electedGloss}`);
               if (!state.visibleText.includes(barrierGloss)) fail(scope, `phone mbarrier role missing: ${barrierGloss}`);
             }
+            if (!mech('blue-key')) fail(scope, 'current-update swatch missing');
+          }
+        } else {
+          const kinds = ['cg1-m128', 'cg1-m64', 'cg2-m256', 'cg2-m128'];
+          const expectedCurrent = [...kinds, 'closing'][state.phase];
+          const current = state.mechanism.filter((m) => m.highlighted).map((m) => m.id);
+          if (current.length !== 1 || current[0] !== expectedCurrent) fail(scope, `phase ${state.phase} current=${current}, expected ${expectedCurrent}`);
+          const expectedValues = {
+            'cg1-m128': 'group=1;M=128;CTA=current;input=50,11;TLane=50;TCol=11',
+            'cg1-m64': `group=1;M=64;CTA=current;input=50,11;TLane=${NEGATIVE ? 99 : 98};TCol=11`,
+            'cg2-m256': 'group=2;M=256;CTA=even+odd;input=50,11;TLane=50;TCol=11;oddInput=130,11;oddTLane=2;oddTCol=11',
+            'cg2-m128': 'group=2;M=128;CTA=even;input=50,11;TLane=114;TCol=3',
+          };
+          const expectedLanes = { 'cg1-m128': 50, 'cg1-m64': 98, 'cg2-m256': 50, 'cg2-m128': 114 };
+          for (const [index, kind] of kinds.entries()) {
+            const expectedState = state.phase < index ? 'waiting' : state.phase === index ? 'current' : 'complete';
+            if (mech(kind)?.state !== expectedState) fail(scope, `phase ${state.phase} ${kind}=${mech(kind)?.state}, expected ${expectedState}`);
+            if (mech(kind)?.value !== expectedValues[kind]) fail(scope, `${kind} values=${mech(kind)?.value}, expected ${expectedValues[kind]}`);
+            if (state.phase < index && mech(kind)?.markerLane) fail(scope, `phase ${state.phase} ${kind} marker revealed early`);
+            if (state.phase >= index) {
+              const lane = expectedLanes[kind];
+              const expectedX = (width === 1440 ? 510 : 210) + (lane / 127) * (width === 1440 ? 150 : 72);
+              if (mech(kind)?.markerLane !== String(lane) || Math.abs(Number(mech(kind)?.markerX) - expectedX) > 0.001) {
+                fail(scope, `${kind} marker lane=${mech(kind)?.markerLane} x=${mech(kind)?.markerX}, expected ${lane} at ${expectedX}`);
+              }
+            }
+          }
+          if (mech('closing')?.state !== (state.phase === FINAL_PHASE ? 'current' : 'waiting')) fail(scope, `phase ${state.phase} closing state`);
+          if (state.phase < FINAL_PHASE && state.visibleText.includes('block-scaled')) fail(scope, `phase ${state.phase} next question revealed early`);
+          if (state.phase === FINAL_PHASE) {
+            for (const required of ['C/D', 'cta_group::1', 'cta_group::2', 'M=128', 'M=64', 'M=256', 'C[50,11]', 'C[130,11]', 'TLane', 'TCol', '98', '114', 'dense A', 'block-scaled']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            if (!state.visibleText.includes(lang === 'zh' ? '偶数' : 'even') || !state.visibleText.includes(lang === 'zh' ? '奇数' : 'odd')) fail(scope, 'pair owners missing');
+            if (!state.visibleText.includes(lang === 'zh' ? '当前 CTA' : 'current CTA')) fail(scope, 'current CTA missing');
+            if (!state.visibleText.includes(lang === 'zh' ? '余' : 'remainder')) fail(scope, 'plain division remainder missing');
+            if (!state.visibleText.includes(width < 600 ? 'col=11−8=3' : '11 − 8 = 3')) fail(scope, 'plain TCol subtraction missing');
+            if (/\/\/|m_local|%/.test(state.visibleText)) fail(scope, 'unexplained arithmetic or local notation remains');
+            const owner = lang === 'zh' ? '当前 CTA' : 'current CTA';
+            if (!mech('cg1-m64')?.text.includes(owner)) fail(scope, 'M=64 owner missing from its card');
+            if (width < 600 && !mech('cg2-m256')?.text.includes(lang === 'zh' ? '在 128 分组' : 'split at 128')) fail(scope, 'phone M=256 split rule missing');
+            if (!mech('cg2-m128')?.text.includes(width < 600 ? 'row 50' : lang === 'zh' ? 'CTA 内行号 = 50' : 'row in CTA = 50')) fail(scope, 'local-row gloss missing');
+            if (!state.visibleText.includes('TLane=row · TCol=column') && width < 600) fail(scope, 'phone TMEM axis gloss missing');
             if (!mech('blue-key')) fail(scope, 'current-update swatch missing');
           }
         }
@@ -271,7 +316,9 @@ async function deepEntry(lang, width, height) {
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
     const requiredDeep = STEP === 1
       ? ['32', '192', '224', '999', 'enable-input-d', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
-      : ['tcgen05.commit', 'mbarrier', 'after_thread_sync', 'tcgen05.wait::ld', 'cta_group', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
+      : STEP === 2
+        ? ['tcgen05.commit', 'mbarrier', 'after_thread_sync', 'tcgen05.wait::ld', 'cta_group', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+        : ['cta_group', 'TLane', 'TCol', 'Layout B', '50', '98', '114', '130', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }

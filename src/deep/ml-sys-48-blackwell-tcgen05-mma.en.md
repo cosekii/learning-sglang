@@ -105,4 +105,76 @@ Single-thread issue and the completion protocol come from [Modern GPU Programmin
 
 ### Next
 
-The planned next slide asks how `cta_group` changes the TMEM accumulator map. It is not a ready slide or a forward navigation link yet.
+Step 3 keeps the same TMEM accumulator and asks how `cta_group` changes its map. Four dense-A layouts place the same logical cell at computed CTA, TLane and TCol coordinates.
+
+## Step 3 · One cell through four CTA-group maps
+
+> **In one line:** `cta_group` selects one CTA or an even/odd pair, and the selected layout maps `C[50,11]` to a computed CTA, TLane and TCol.
+
+### On the stage
+
+- The header says `C/D = same accumulator`: the source's layout figures call the result C, while Step 2 called the same object D. It follows one constructed logical cell, `C[50,11]`, and keeps Step 1's `N=16`. A CTA is one thread group. `cta_group::1` uses the current CTA. `cta_group::2` uses an even CTA and its odd peer. TLane is a TMEM row and TCol is a TMEM column, matching Ch. 44 Step 1.
+- **cta_group::1, M=128** is the direct map. The current CTA owns the cell, `TLane=m`, and `TCol=n`. The orange marker sits at lane 50 on the shared 0–127 ruler.
+- **cta_group::1, M=64** uses the ordinary, non-`.ws` Layout F. The action splits the 64 rows into four groups of 16 and places their lane regions 32 lanes apart. The card shows `50 ÷ 16 = 3 remainder 2`, then computes `3 × 32 + 0 + 2 = 98`; TCol stays 11. The formula below gives the general lane-alignment rule.
+- **cta_group::2, M=256** splits the rows contiguously across the pair. The even CTA stores rows 0–127 and the odd CTA stores rows 128–255. Each uses all 128 local lanes. The main cell stays at even TLane 50, TCol 11. A second, pair-only check maps `C[130,11]` to odd TLane 2, TCol 11. This second cell is not part of the four-way same-input comparison. The phone title retains `split at 128` in the final frame.
+- **cta_group::2, M=128, dense A** uses Layout B. Dense A means that every A value is stored explicitly. The card follows the even, upper-half branch: `50 < 64` selects the even CTA, the row inside that CTA is 50, and `11 ≥ 8` selects the upper half of N. It computes `TLane = 64 + 50 = 114` and `TCol = 11 − 8 = 3`. The formula below states the odd-row and lower-half branches.
+- The four horizontal rulers use the same linear 0–127 lane scale. Blue marks the row being explained; orange marks the followed C cells. Each phase reveals one mapping record. The final and reduced-motion frames retain all four records, both pair examples and the closing question about block-scaled multipliers. The phone keeps the same inputs, arithmetic, CTA owners and marker positions in shorter rows. Its M=64 title names the current CTA, and its M=128 card says `row 50` beside the even owner.
+
+### Formula and symbols
+
+For `cta_group::1, M=128`:
+
+$$\mathrm{CTA}=\mathrm{current},\qquad \mathrm{TLane}=m,\qquad \mathrm{TCol}=n$$
+
+For ordinary `cta_group::1, M=64`, with lane alignment $a$:
+
+$$g=\left\lfloor\frac{m}{16}\right\rfloor,\qquad r=m\bmod16$$
+
+$$\mathrm{TLane}=32g+a+r,\qquad \mathrm{TCol}=n$$
+
+For `cta_group::2, M=256`:
+
+$$\mathrm{CTA}=\begin{cases}\mathrm{even},&m<128\\\mathrm{odd},&m\geq128\end{cases},\qquad \mathrm{TLane}=m\bmod128,\qquad \mathrm{TCol}=n$$
+
+For dense-A `cta_group::2, M=128`, with $m_{local}=m\bmod64$ and this example's $N=16$:
+
+$$\mathrm{CTA}=\begin{cases}\mathrm{even},&m<64\\\mathrm{odd},&m\geq64\end{cases}$$
+
+$$\mathrm{TLane}=\begin{cases}m_{local},&n<8\\64+m_{local},&n\geq8\end{cases},\qquad \mathrm{TCol}=n\bmod8$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $m,n$ | Logical row and column of the followed C cell | The `C[50,11]` and `C[130,11]` records |
+| $N$ | Logical column count, 16 in this example | Step 1's `128 × 16` tile |
+| $g$ | Which 16-row group contains row $m$ | The M=64 card's `50 ÷ 16 = 3 remainder 2`, and the formula above |
+| $r$ | Row within that 16-row group | The same division's remainder 2 |
+| $a$ | Lane alignment: the offset inside each 32-lane region | The desktop M=64 card's lane start 0; both views add 0 in the lane formula |
+| $m_{local}$ | Row number inside the owning CTA | The formula above; the M=128 pair card says `row in CTA = 50`, shortened to `row 50` on the phone |
+| TLane, TCol | TMEM row and column inside the owning CTA | Ch. 44 Step 1 and the coordinate labels on every card |
+
+### The numbers on the stage
+
+All four main substitutions use $m=50$, $n=11$ and $N=16$.
+
+| Layout | Substitution | CTA, TLane, TCol |
+|---|---|---|
+| `::1, M=128` | $m=50$, $n=11$ | current, 50, 11 |
+| `::1, M=64`, $a=0$ | $g=50//16=3$, $r=50\bmod16=2$, $3\times32+0+2=98$ | current, 98, 11 |
+| `::2, M=256` | $50<128$, $50\bmod128=50$ | even, 50, 11 |
+| `::2, M=128`, dense A | $50<64$, $11\geq8$, $64+50=114$, $11\bmod8=3$ | even, 114, 3 |
+
+The extra M=256 check uses $m=130$: $130\geq128$ selects the odd CTA, and $130\bmod128=2$. Its result is odd, 2, 11.
+
+For the M=64 lane ruler, $98$ is inside the fourth 32-lane region, lanes 96–127, at local row $98-96=2$. For the M=128 pair map, logical column 11 belongs to the upper half $8…15$, so its local column is $11-8=3$ and its lane is $64+50=114$.
+
+**Derived · not drawn:** a second independent M=64 tile can use $a=16$. The same formula places its four groups at lanes 16–31, 48–63, 80–95 and 112–127, complementary to the $a=0$ tile. This optional second tile is not part of the C[50,11] comparison.
+
+### Source and scope
+
+The four mappings come from [Modern GPU Programming for ML Systems, “How `cta_group` Sets the Operation Scope”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_tensor_cores/index.md#how-cta_group-sets-the-operation-scope), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`: direct M=128, Layout F for ordinary M=64, contiguous M=256 across the pair, and Layout B for dense-A M=128. The source's worked example also checks `C[10,3] → even TLane 10` and `C[10,11] → even TLane 74`; this slide uses C[50,11] so all four layouts can share one valid input. [The pinned Layout B figure](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/img/mma_cg2_m128.svg) labels the low and high N bands as lanes 0–63 and 64–127 with the same horizontal TCol span. That is why each half reuses the local columns and `TCol=n mod (N/2)`.
+
+**Not expanded in this deep dive:** structured-sparse Layout C, weight-stationary `.ws`, descriptor fields, A/B distribution across SMEM, scale-factor placement, `scale-input-d`, compatible `tcgen05.ld` shapes, synchronization and performance. The coordinates are constructed from the pinned formulas. No instruction, kernel, model or GPU ran.
+
+### Next
+
+The planned next slide keeps the CTA pair and asks where block-scaled MMA places SFA and SFB, the shared multipliers for A rows and B columns. It is not a ready slide or a forward navigation link yet.

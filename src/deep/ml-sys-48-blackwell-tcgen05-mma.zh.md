@@ -105,4 +105,76 @@ $$\operatorname{issue}_{1}\rightarrow\operatorname{commit}\rightarrow\operatorna
 
 ### 接下来
 
-下一张规划中的 slide 会问 `cta_group` 怎样改变 TMEM 累计结果映射。它还不是已就绪 slide，也没有前向导航链接。
+第 3 步沿用同一块 TMEM 累计结果，追问 `cta_group` 怎样改变映射。四种 dense-A 布局把同一个逻辑格放到可计算的 CTA、TLane 和 TCol 坐标。
+
+## 第 3 步 · 一个格子穿过四种 CTA-group 映射
+
+> **一句话：** `cta_group` 选择一个 CTA 或一偶一奇的 CTA pair，选中的布局把 C[50,11] 映射到可计算的 CTA、TLane 和 TCol。
+
+### 图上是什么
+
+- 开头的 `C/D = 同一个累计结果` 说明：来源的布局图把结果称为 C，第 2 步把同一个对象称为 D。本步跟踪一个构造逻辑格 C[50,11]，沿用第 1 步的 N=16。CTA 是一个线程组。`cta_group::1` 使用当前 CTA，`cta_group::2` 使用一个偶数 CTA 和它的奇数同伴。TLane 是 TMEM 的行，TCol 是 TMEM 的列，与第 44 章第 1 步一致。
+- **cta_group::1、M=128** 是直接映射。当前 CTA 拥有这个格子，`TLane=m`、`TCol=n`。橙色标记位于共用 0–127 尺的 lane 50。
+- **cta_group::1、M=64** 使用普通、非 `.ws` 的 Layout F。动作行把 64 行分成四个 16 行组，各组所在的 lane 区域相隔 32 行。卡片写出 `50 ÷ 16 = 3 余 2`，再算 `3 × 32 + 0 + 2 = 98`，TCol 仍为 11。通用 lane-alignment 规则见下方公式。
+- **cta_group::2、M=256** 把连续行分给 pair。偶数 CTA 保存行 0–127，奇数 CTA 保存行 128–255，各自使用全部 128 个本地 lane。主例仍在偶数 CTA 的 TLane 50、TCol 11。另一个只用于本布局的检查把 C[130,11] 映射到奇数 CTA 的 TLane 2、TCol 11；它不属于四种布局的同输入对照。手机标题在末相保留「在 128 分组」。
+- **cta_group::2、M=128、dense A** 使用 Layout B。dense A 表示每个 A 值都显式存储。卡片跟随偶数 CTA 的上半区分支：`50 < 64` 选择偶数 CTA，CTA 内行号为 50，`11 ≥ 8` 选择 N 的上半区。随后算出 `TLane = 64 + 50 = 114`、`TCol = 11 − 8 = 3`。奇数行和下半区分支见下方公式。
+- 四把水平尺使用相同的 0–127 lane 线性刻度。蓝色标出正在解释的行，橙色标出所跟踪的 C 格。各相依次显示一条映射记录。末相和减少动态效果的画面保留四条记录、两个 pair 算例和关于 block-scaled 乘数的收尾问题。手机用较短行保留同样的输入、算式、CTA 归属和标记位置。M=64 标题写出当前 CTA，M=128 卡片在偶数归属旁写出 `row 50`。
+
+### 公式和符号
+
+`cta_group::1、M=128`：
+
+$$\mathrm{CTA}=\mathrm{current},\qquad \mathrm{TLane}=m,\qquad \mathrm{TCol}=n$$
+
+普通 `cta_group::1、M=64`，lane alignment 为 $a$：
+
+$$g=\left\lfloor\frac{m}{16}\right\rfloor,\qquad r=m\bmod16$$
+
+$$\mathrm{TLane}=32g+a+r,\qquad \mathrm{TCol}=n$$
+
+`cta_group::2、M=256`：
+
+$$\mathrm{CTA}=\begin{cases}\mathrm{even},&m<128\\\mathrm{odd},&m\geq128\end{cases},\qquad \mathrm{TLane}=m\bmod128,\qquad \mathrm{TCol}=n$$
+
+dense-A `cta_group::2、M=128`，令 $m_{local}=m\bmod64$，本例 $N=16$：
+
+$$\mathrm{CTA}=\begin{cases}\mathrm{even},&m<64\\\mathrm{odd},&m\geq64\end{cases}$$
+
+$$\mathrm{TLane}=\begin{cases}m_{local},&n<8\\64+m_{local},&n\geq8\end{cases},\qquad \mathrm{TCol}=n\bmod8$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $m,n$ | 所跟踪 C 格的逻辑行和逻辑列 | C[50,11] 与 C[130,11] 记录 |
+| $N$ | 逻辑列数，本例为 16 | 第 1 步的 `128 × 16` tile |
+| $g$ | 行 $m$ 所属的 16 行组 | M=64 卡的 `50 ÷ 16 = 3 余 2` 及上方公式 |
+| $r$ | 该 16 行组内的行号 | 同一除法的余数 2 |
+| $a$ | lane alignment，即每个 32-lane 区域内的起点偏移 | 桌面 M=64 卡的 lane 起点 0；两种视口的 lane 算式都加 0 |
+| $m_{local}$ | 所属 CTA 内的行号 | 上方公式；M=128 pair 卡写 `CTA 内行号 = 50`，手机简写为 `row 50` |
+| TLane、TCol | 所属 CTA 内的 TMEM 行和列 | 第 44 章第 1 步及每张卡的坐标标签 |
+
+### 代入图上的数
+
+四个主代入都使用 $m=50$、$n=11$、$N=16$。
+
+| 布局 | 代入 | CTA、TLane、TCol |
+|---|---|---|
+| `::1, M=128` | $m=50$、$n=11$ | 当前，50，11 |
+| `::1, M=64`，$a=0$ | $g=50//16=3$、$r=50\bmod16=2$、$3\times32+0+2=98$ | 当前，98，11 |
+| `::2, M=256` | $50<128$、$50\bmod128=50$ | 偶数，50，11 |
+| `::2, M=128`，dense A | $50<64$、$11\geq8$、$64+50=114$、$11\bmod8=3$ | 偶数，114，3 |
+
+额外的 M=256 检查使用 $m=130$：$130\geq128$ 选择奇数 CTA，$130\bmod128=2$，所以结果为奇数、2、11。
+
+在 M=64 的 lane 尺上，98 位于第四个 32-lane 区域（96–127），区域内行号为 $98-96=2$。在 M=128 pair 映射中，逻辑列 11 属于上半区 8…15，所以本地列为 $11-8=3$，lane 为 $64+50=114$。
+
+**图外推导：** 第二个独立的 M=64 tile 可以使用 $a=16$。同一公式把它的四组放在 lane 16–31、48–63、80–95、112–127，与 $a=0$ 的 tile 互补。这个可选的第二块 tile 不属于 C[50,11] 对照。
+
+### 来源和边界
+
+四种映射来自 [Modern GPU Programming for ML Systems 的「How `cta_group` Sets the Operation Scope」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_tensor_cores/index.md#how-cta_group-sets-the-operation-scope)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`：M=128 直接映射、普通 M=64 的 Layout F、M=256 在 pair 中连续分块，以及 dense-A M=128 的 Layout B。来源还用 C[10,3] → 偶数 TLane 10、C[10,11] → 偶数 TLane 74 验算；本步改用 C[50,11]，使四种布局能共用一个有效输入。[固定版本的 Layout B 图](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/img/mma_cg2_m128.svg) 把 N 的下半区和上半区分别标为 lane 0–63 和 64–127，两个半区的横向 TCol 跨度相同，所以各自复用本地列，`TCol=n mod (N/2)`。
+
+**不在本步深入展开：** structured-sparse Layout C、weight-stationary `.ws`、descriptor 字段、A/B 在 SMEM 中的分配、scale-factor 布局、`scale-input-d`、兼容的 `tcgen05.ld` 形状、同步和性能。坐标按固定公式构造。本例没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+下一张规划中的 slide 沿用 CTA pair，追问 block-scaled MMA 把 SFA 和 SFB 放在哪里；它们分别是 A 行和 B 列共用的乘数。它还不是已就绪 slide，也没有前向导航链接。

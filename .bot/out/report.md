@@ -128,6 +128,26 @@ build 141 页，transcript 双跑同 SHA，readability、deep-check、zh-check�
 截图 `.bot/out/omni199-after/s2-en360.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
 本地页 `http://localhost:4332/learning-sglang/omni/ch/26-hy-simulmt-streaming/?step=2`（server 轮末关闭）。
 
+## lane k2 · 2026-12-18 · ML-208：Ch.48 Step 3 的四种 CTA-group 映射
+
+- **起点与范围**：HEAD＝`c5be5f228f`，工作树干净。按 direction 续 ML-208，只新增 Ch.48 Step 3 与 Step 2→3 接缝，不改 Ch.47、其他章、其他书或 `.bot/memory/`。改动为组件、共享数字、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」，未处理 P2。章保持 `ready:false`，block-scaled 输入路径留给下一规划步。最新回归只有通用 `(exit 127)`，没有可定位布局行；本地 `npm install` 解决了同一 `astro: command not found` 基础设施问题，package 文件未变。
+- **机制与来源**：固定 `chapter_tensor_cores/index.md` 的「How `cta_group` Sets the Operation Scope」及 dense-A Layout B 图。`C/D` 标签把来源 C 与 Step 2 的 D 识别为同一累计结果。C[50,11] 在四种布局中依次映射到当前／50／11、当前／98／11、偶数／50／11、偶数／114／3；另一个 M=256 检查把 C[130,11] 映射到奇数／2／11。四把尺共用 0–127 lane 刻度，所有结果由 `src/ml-sys/numbers.ts` 推导。普通 dense-A 之外的结构化稀疏、`.ws`、descriptor、scale-factor 布局与性能不展开，未运行指令、kernel、模型或 GPU。
+- **舞台与接缝**：五相依次展示 `::1 M=128` 直接映射、`::1 M=64` 的 16 行分组、`::2 M=256` 的 128 行分块、`::2 M=128` 的 M／N 折叠，以及四结果对照。Step 2 的 `cta_group` 问题由本步回答；末相和 reduced-motion 保留全部输入、白话算式、CTA 归属、坐标和下一规划中的 block-scaled 问题。手机 M=64 保留当前 CTA，M=256 保留「在 128 分组」。
+- **独立 reviewer**：初审 **NO-GO**，指出 D→C 身份缺失、`//`／`%`／`local` 未解释、手机两条机制记录缺失和 deep 的图上描述不符。逐项修复并加强探针后，复审只剩英文 deep 一条重复段落；删除后终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「一个指令可以用一组或两组线程，每种布局把同一个结果格放到不同的行和列。」真实儿童冷读未运行。
+- **定向审计**：作者 `.bot/out/ml208-step3-audit-final3/report-s3.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**，M=1／S=0／F=0／X=0。独立 reviewer 在 `.bot/out/ml208-step3-independent-final/report-s3.json` 复现相同计数与零失败。最低桌面／手机字 **10.80625／10.7604 CSS px**，controls 最大底边 **840.75 < 844**。负控把 M=64 期望 lane 改为 99，得到 **57** 个预期失败并以 1 退出。
+- **硬门**：最终 build **142 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `8847c1e67ccc67272cb7e8f85b4930fd904183a79152ee7b5dcd702544c71288`、3 steps、0 flags；Step 3 readability **0 mechanical problems**；deep-check **ok（3 steps）**；zh-check **all clear**；全章英文及 Step 3 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **环境与剩余**：代表图 `.bot/out/ml208-step3-audit-final3/s3-zh-390-direct-final.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭。ML-208 的作者 Step 3 范围已覆盖，finding 保持开放等协调固定复审，新增／关闭协调 finding **0／0**；block-scaled 具体覆盖仍未实现。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.48 Step 3（含 Step 2→3 接缝） | 一个指令可以用一组或两组线程，每种布局把同一个结果格放到不同的行和列。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 ML Systems Ch.48 Step 3，用同一输出格讲清四种 `cta_group` 的 CTA、TLane、TCol 映射。
+独立 reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；ML-208 保持开放，新增／关闭协调 finding 0／0。
+build 142 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与作者／独立审计全过。
+截图 `.bot/out/ml208-step3-audit-final3/s3-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/48-blackwell-tcgen05-mma/?step=3`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-18 · ML-208：Ch.48 Step 2 的一个发起者与完成等待
 
 - **起点与范围**：HEAD＝`440cd1df69`，工作树干净。核对 review 与既有提交后，ML-172、ML-183～185、ML-197、ML-199～207 均已有作者覆盖，**ML-208 是最老仍有未实现机制的 P1**。只新增 Ch.48 Step 2 及 Step 1→2 接缝，不改 Ch.47、其他章或 `.bot/memory/`。改动为组件、共享数字、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」，未处理 P2。本章保持 `ready:false`，`cta_group` 留给后续步。最新回归只有通用 `(exit 127)`，没有可定位布局行。

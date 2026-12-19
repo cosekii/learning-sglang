@@ -3175,3 +3175,25 @@ export const TCGEN05_LD_WAITS = 1;
 if (TCGEN05_ISSUING_THREADS !== 1 || TCGEN05_MBARRIER_COUNT !== 1 || TCGEN05_LD_WAITS !== 1) {
   throw new Error('tcgen05 completion-protocol account drifted');
 }
+
+// Chapter 48 Step 3: one logical cell through the four dense-A accumulator maps.
+export const TCGEN05_MAP_M = 50;
+export const TCGEN05_MAP_N = 11;
+export const TCGEN05_MAP_ODD_M = 130;
+export const TCGEN05_CG1_M64_GROUP = Math.floor(TCGEN05_MAP_M / 16);
+export const TCGEN05_CG1_M64_ROW = TCGEN05_MAP_M % 16;
+export const TCGEN05_CG1_M64_START = 0;
+export const TCGEN05_CG1_M64_LANE = TCGEN05_CG1_M64_GROUP * 32 + TCGEN05_CG1_M64_START + TCGEN05_CG1_M64_ROW;
+export const TCGEN05_CG2_M256_LOCAL = TCGEN05_MAP_M % 128;
+export const TCGEN05_CG2_M256_ODD_LOCAL = TCGEN05_MAP_ODD_M % 128;
+export const TCGEN05_CG2_M128_LOCAL = TCGEN05_MAP_M % 64;
+export const TCGEN05_CG2_M128_N_HALF = TCGEN05_N / 2;
+export const TCGEN05_CG2_M128_LANE = TCGEN05_CG2_M128_LOCAL + (TCGEN05_MAP_N >= TCGEN05_CG2_M128_N_HALF ? 64 : 0);
+export const TCGEN05_CG2_M128_COL = TCGEN05_MAP_N % TCGEN05_CG2_M128_N_HALF;
+
+if (TCGEN05_CG1_M64_GROUP !== 3 || TCGEN05_CG1_M64_ROW !== 2 || TCGEN05_CG1_M64_LANE !== 98
+  || TCGEN05_CG2_M256_LOCAL !== 50 || TCGEN05_CG2_M256_ODD_LOCAL !== 2
+  || TCGEN05_CG2_M128_LOCAL !== 50 || TCGEN05_CG2_M128_N_HALF !== 8
+  || TCGEN05_CG2_M128_LANE !== 114 || TCGEN05_CG2_M128_COL !== 3) {
+  throw new Error('tcgen05 CTA-group layout account drifted');
+}
