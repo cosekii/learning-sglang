@@ -1,5 +1,18 @@
 # 第 49 章评分卡
 
+## 2026-12-19 Step 2：A 和 B 分别缩放（待协调固定复审）
+
+- **范围**：只新增 Step 2 与 Step 1→2 接缝，章保持 `ready:false`。第 0 组用 16 个 A=2 和 16 个 B=1，分别乘 SFA=1 和 SFB=0.5。
+- **机制与来源**：固定 `Awesome/kernels/data_layout.md:238-246` 及 MLC 同节。实际贡献 `16×(2×1)×(1×0.5)=16`；同输入反事实把两个乘数设为 1，得到 `16×2×1=32`。两栏只有 B 乘数不同，不是另一种格式或硬件实测。
+- **独立 reviewer**：general reviewer 初审发现 phases 1–3 的 `current-field` 只有 class 没有可见蓝色。补 `.current-field > text { fill: var(--accent) }` 和 computed-paint 断言后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 23/24、内容洞 0、中间显示洞 0、最终显示洞 0**，must-fix 0。R1：「A 用乘数 1，B 用乘数 0.5，所以 16 对输入合计 16，不是未缩放的 32。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml49-step2-audit/report-s2.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；Step 1 接缝 `.bot/out/ml49-step2-seam/report-s1.json` 为 **10 entries、42 states、failures=[]**。最低桌面／手机字 **10.80625／10.08333 CSS px**，controls 最大底边 **837.734375 < 844**。元数据负控有 **57** 个预期失败；禁用 current 蓝色的样式负控有 **46** 个预期失败。
+- **硬门**：最终 build **144 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `8c0ebeab0ddf44311a7af76de01878302d5793777b59e7780d89c08c25228b9a`、2 steps、0 flags；Step 2 readability **0**；deep-check **ok（2 steps）**；zh-check **all clear**；英中三宽 mobile 均通过；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml49-step2/s2-zh-phone.png`。作者与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实指令／GPU、辅助技术和全站回归未运行。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 2（含 Step 1→2 接缝） | 12 | A 用乘数 1，B 用乘数 0.5，所以 16 对输入合计 16，不是未缩放的 32。 | 23 | 0 | 0 |
+
 ## 2026-12-19 Step 1：四个输入算出所属 scale block（待协调固定复审）
 
 - **范围**：扩展 ML Systems 规划到 Ch.49，只交付 NVFP4 的 Step 1 与全书接线；章保持 `ready:false`。K=64 和四个输入是构造的精确算术算例，不是实测结果。

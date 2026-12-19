@@ -1,3 +1,22 @@
+## lane k2 · 2026-12-19 · ML Systems Ch.49 Step 2：A 和 B 分别缩放
+
+- **起点与范围**：Step 1 已在 `42739ff2c1` 推送，工作树干净。只新增 Step 2 与 Step 1→2 接缝，不改 Ch.47–48、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，未处理 P2。
+- **机制与来源**：固定 `Awesome/kernels/data_layout.md:238-246` 和 MLC 同节。第 0 组有 16 个 A=2、16 个 B=1；SFA=1 得 A_real=2，SFB=0.5 得 B_real=0.5，实际贡献 `16×2×0.5=16`。反事实保留同输入并把两个乘数设为 1，得到 `16×2×1=32`。两栏只有 B 乘数不同，未运行指令、kernel、模型或 GPU。
+- **舞台与接缝**：五相依次改变 A 缩放、B 缩放、实际乘积和同输入反事实。末相与 reduced-motion 同尺保留两栏及完整算式。手机保留同一记录，颜色图例与 computed paint 一致。Step 1 的四个分组原样供本步选择 sfk=0。
+- **独立 reviewer**：general reviewer 初审发现 `current-field` 没有可见蓝色；补真实 accent fill 和 computed-paint 探针后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 23/24、内容洞 0、中间显示洞 0、最终显示洞 0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：Step 2 `.bot/out/ml49-step2-audit/report-s2.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；Step 1 接缝为 **10 entries、42 states、failures=[]**。最低桌面／手机字 **10.80625／10.08333 CSS px**，controls 最大底边 **837.734375 < 844**。元数据负控 **57** 个预期失败，禁用 accent 的样式负控 **46** 个预期失败。
+- **硬门**：最终 build **144 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `8c0ebeab0ddf44311a7af76de01878302d5793777b59e7780d89c08c25228b9a`、2 steps、0 flags；Step 2 readability **0**；deep-check **ok（2 steps）**；zh-check **all clear**；英中三宽 mobile 均通过；`git diff --check` 通过。
+- **证据与剩余**：代表图 `.bot/out/ml49-step2/s2-zh-phone.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实指令／GPU、辅助技术和全站回归未运行。下一提交接 Step 3 的四组贡献累计与 D=100。协调 finding 新增／关闭 **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.49 Step 2（含 Step 1→2 接缝） | A 用乘数 1，B 用乘数 0.5，所以 16 对输入合计 16，不是未缩放的 32。 | 12 | 23 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 Ch.49 Step 2，用同输入两栏讲清 SFA／SFB 分别缩放，得到 16 而不是 32。
+general reviewer 终审 scoped GO：12/12、23/24、0＋0 洞；build 144 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml49-step2/s2-zh-phone.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/49-nvfp4-block-scales/?step=2`（本章检查期间 server 保留，轮末关闭）。
+
 ## lane k2 · 2026-12-19 · ML Systems Ch.49 Step 1：四个输入算出所属 scale block
 
 - **起点与范围**：HEAD＝`2042bff648`，工作树干净。ML-208 的 Ch.48 Steps 1–4 已推送且留审；所有开放 P0／P1 均有已推作者覆盖，不重复返工。按 SOUL 扩展规划，新增 Ch.49 Step 1、全书接线、共享数字、双语 deep／MDX、生成 transcript、定向审计、评分卡和本报告；不改 Ch.47–48、其他章、其他书或 `.bot/memory/`。类型「新书」，章保持 `ready:false`，未处理 P2。最新回归只有 `(exit 127)`，没有可定位布局行。

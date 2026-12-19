@@ -3235,3 +3235,34 @@ if (BLOCK_SCALE_SF_K !== 4 || BLOCK_SCALE_BLOCKS.length !== 4
   || BLOCK_SCALE_PROBES.some((probe) => probe.k < BLOCK_SCALE_BLOCKS[probe.sfk].start || probe.k > BLOCK_SCALE_BLOCKS[probe.sfk].end)) {
   throw new Error('NVFP4 K-block account drifted');
 }
+
+// Chapter 49 Steps 2–3: one constructed output cell through four scaled K blocks.
+// The equation is sourced; these exact real-arithmetic values are a teaching example.
+export const BLOCK_SCALE_EXAMPLE = [
+  { sfk: 0, aLow: 2, bLow: 1, sfa: 1, sfb: 0.5 },
+  { sfk: 1, aLow: 1, bLow: 2, sfa: 0.5, sfb: 2 },
+  { sfk: 2, aLow: 1, bLow: 1, sfa: 2, sfb: 1 },
+  { sfk: 3, aLow: 2, bLow: 2, sfa: 0.5, sfb: 0.5 },
+].map((block) => {
+  const aReal = block.aLow * block.sfa;
+  const bReal = block.bLow * block.sfb;
+  return {
+    ...block,
+    aReal,
+    bReal,
+    unscaledContribution: BLOCK_SCALE_NVFP4_K_BLK * block.aLow * block.bLow,
+    scaledContribution: BLOCK_SCALE_NVFP4_K_BLK * aReal * bReal,
+  };
+});
+export const BLOCK_SCALE_SCALED_SUM = BLOCK_SCALE_EXAMPLE.reduce((sum, block) => sum + block.scaledContribution, 0);
+export const BLOCK_SCALE_UNSCALED_SUM = BLOCK_SCALE_EXAMPLE.reduce((sum, block) => sum + block.unscaledContribution, 0);
+export const BLOCK_SCALE_C = 4;
+export const BLOCK_SCALE_D = BLOCK_SCALE_C + BLOCK_SCALE_SCALED_SUM;
+export const BLOCK_SCALE_UNSCALED_D = BLOCK_SCALE_C + BLOCK_SCALE_UNSCALED_SUM;
+
+if (BLOCK_SCALE_EXAMPLE.map((block) => block.scaledContribution).join(',') !== '16,32,32,16'
+  || BLOCK_SCALE_EXAMPLE.map((block) => block.unscaledContribution).join(',') !== '32,32,16,64'
+  || BLOCK_SCALE_SCALED_SUM !== 96 || BLOCK_SCALE_UNSCALED_SUM !== 144
+  || BLOCK_SCALE_D !== 100 || BLOCK_SCALE_UNSCALED_D !== 148) {
+  throw new Error('NVFP4 scaled-dot-product account drifted');
+}

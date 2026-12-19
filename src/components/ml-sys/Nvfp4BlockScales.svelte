@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BLOCK_SCALE_K, BLOCK_SCALE_NVFP4_K_BLK, BLOCK_SCALE_SF_K, BLOCK_SCALE_BLOCKS, BLOCK_SCALE_PROBES } from '../../ml-sys/numbers';
+  import { BLOCK_SCALE_K, BLOCK_SCALE_NVFP4_K_BLK, BLOCK_SCALE_SF_K, BLOCK_SCALE_BLOCKS, BLOCK_SCALE_PROBES, BLOCK_SCALE_EXAMPLE } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -24,10 +24,47 @@
       phoneZh: 'k // 16 决定分组 · K=64 → 4 组',
     },
   ];
+  const scaleExample = BLOCK_SCALE_EXAMPLE[0];
+  const scaleActions: Action[] = [
+    {
+      en: 'Block 0 contains sixteen A_low=2 and sixteen B_low=1.',
+      zh: '第 0 组有 16 个 A_low=2 和 16 个 B_low=1。',
+      phoneEn: 'block 0 · 16 A=2 · 16 B=1',
+      phoneZh: '第 0 组 · 16 个 A=2 · 16 个 B=1',
+    },
+    {
+      en: `SFA[m,0]=${scaleExample.sfa} scales A: A_real=${scaleExample.aLow}×${scaleExample.sfa}=${scaleExample.aReal}.`,
+      zh: `SFA[m,0]=${scaleExample.sfa} 乘 A：A_real=${scaleExample.aLow}×${scaleExample.sfa}=${scaleExample.aReal}。`,
+      phoneEn: `SFA=${scaleExample.sfa} · A_real=${scaleExample.aLow}×${scaleExample.sfa}=${scaleExample.aReal}`,
+      phoneZh: `SFA=${scaleExample.sfa} · A_real=${scaleExample.aLow}×${scaleExample.sfa}=${scaleExample.aReal}`,
+    },
+    {
+      en: `SFB[n,0]=${scaleExample.sfb} scales B: B_real=${scaleExample.bLow}×${scaleExample.sfb}=${scaleExample.bReal}.`,
+      zh: `SFB[n,0]=${scaleExample.sfb} 乘 B：B_real=${scaleExample.bLow}×${scaleExample.sfb}=${scaleExample.bReal}。`,
+      phoneEn: `SFB=${scaleExample.sfb} · B_real=${scaleExample.bLow}×${scaleExample.sfb}=${scaleExample.bReal}`,
+      phoneZh: `SFB=${scaleExample.sfb} · B_real=${scaleExample.bLow}×${scaleExample.sfb}=${scaleExample.bReal}`,
+    },
+    {
+      en: `The 16 scaled pairs contribute 16×${scaleExample.aReal}×${scaleExample.bReal}=${scaleExample.scaledContribution}.`,
+      zh: `16 对缩放后的输入贡献 16×${scaleExample.aReal}×${scaleExample.bReal}=${scaleExample.scaledContribution}。`,
+      phoneEn: `16×${scaleExample.aReal}×${scaleExample.bReal}=${scaleExample.scaledContribution}`,
+      phoneZh: `16×${scaleExample.aReal}×${scaleExample.bReal}=${scaleExample.scaledContribution}`,
+    },
+    {
+      en: `Setting both scales to 1 would give ${scaleExample.unscaledContribution}. The actual scaled contribution is ${scaleExample.scaledContribution}.`,
+      zh: `把两个乘数都设为 1 会得到 ${scaleExample.unscaledContribution}；实际缩放后是 ${scaleExample.scaledContribution}。`,
+      phoneEn: `scales=1 → ${scaleExample.unscaledContribution} · actual → ${scaleExample.scaledContribution}`,
+      phoneZh: `乘数=1 → ${scaleExample.unscaledContribution} · 实际 → ${scaleExample.scaledContribution}`,
+    },
+  ];
   const steps = [{
     caption: `NVFP4 shares one scale across 16 K values. K=${BLOCK_SCALE_K} therefore needs four scale blocks.`,
     captionZh: `NVFP4 每 16 个 K 值共用一个乘数。K=${BLOCK_SCALE_K} 因此分成 4 组。`,
     actions: blockActions, desktopH: 600, phoneH: 360,
+  }, {
+    caption: `A and B use separate scales. Block 0 contributes 16 × (2×1) × (1×0.5) = ${scaleExample.scaledContribution}.`,
+    captionZh: `A、B 各自先乘自己的乘数。第 0 组得到 16×(2×1)×(1×0.5)=${scaleExample.scaledContribution}。`,
+    actions: scaleActions, desktopH: 600, phoneH: 360,
   }];
 
   let step = $state(0);
@@ -127,6 +164,105 @@
           {/if}
         </g>
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed · no GPU ran', '构造算例 · 未运行 GPU') : t('constructed K=64 example · no instruction or GPU ran', '构造 K=64 算例 · 未运行指令或 GPU')}</text>
+      {:else if step === 1}
+        <text x={phone ? 8 : 20} y={phone ? 20 : 30} class="title">{t('Block 0: unscaled 32 → scaled 16', '第 0 组：未缩放 32 → 缩放后 16')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 40 : 52} class="label">{t('SFA scales the A input; SFB scales the B input.', 'SFA 乘 A 输入，SFB 乘 B 输入。')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 56 : 72} class="label">{t('A_real = A_low × SFA · B_real = B_low × SFB', 'A_real = A_low × SFA · B_real = B_low × SFB')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 76 : 94} class="action">{actionText}</text>
+        <g data-mech="blue-key">
+          <rect x={phone ? 230 : 590} y={phone ? 306 : 60} width={phone ? 9 : 12} height={phone ? 9 : 12} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 245 : 608} y={phone ? 315 : 71} class="tag">{t('current', '当前')}</text>
+        </g>
+
+        {#if !phone}
+          <rect x="20" y="120" width="330" height="340" rx="10" fill="var(--panel)" stroke={phase === FINAL_PHASE ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase < FINAL_PHASE ? '5 4' : undefined} />
+          <rect x="370" y="120" width="330" height="340" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="36" y="145" class="boxtitle">{t('COUNTERFACTUAL · every scale = 1', '反事实 · 两个乘数都为 1')}</text>
+          <text x="386" y="145" class="boxtitle">{t('ACTUAL · block-scaled', '实际 · 按块缩放')}</text>
+
+          <g data-mech="scale-a" data-record="scale-a" data-state={phase < 1 ? 'waiting' : phase === 1 ? 'current' : 'complete'} data-values={`SFA=${scaleExample.sfa};A_low=${scaleExample.aLow};A_real=${scaleExample.aReal}`} class:current-field={phase === 1}>
+            <text x="386" y="180" class="small">16 × A_low={scaleExample.aLow}</text>
+            {#if phase >= 1}
+              <text x="386" y="205" class="mono">SFA[m,0]={scaleExample.sfa}</text>
+              <text x="386" y="230" class="mono">A_real={scaleExample.aLow}×{scaleExample.sfa}={scaleExample.aReal}</text>
+            {:else}<text x="386" y="207" class="small">{t('SFA waiting', '等待 SFA')}</text>{/if}
+            {#if phase === FINAL_PHASE}
+              <text x="36" y="180" class="small">16 × A_low={scaleExample.aLow}</text>
+              <text x="36" y="205" class="mono">SFA[m,0]=1</text>
+              <text x="36" y="230" class="mono">A_real={scaleExample.aLow}×1={scaleExample.aLow}</text>
+            {/if}
+          </g>
+          <g data-mech="scale-b" data-record="scale-b" data-state={phase < 2 ? 'waiting' : phase === 2 ? 'current' : 'complete'} data-values={`SFB=${scaleExample.sfb};B_low=${scaleExample.bLow};B_real=${scaleExample.bReal}`} class:current-field={phase === 2}>
+            <text x="386" y="275" class="small">16 × B_low={scaleExample.bLow}</text>
+            {#if phase >= 2}
+              <text x="386" y="300" class="mono">SFB[n,0]={scaleExample.sfb}</text>
+              <text x="386" y="325" class="mono">B_real={scaleExample.bLow}×{scaleExample.sfb}={scaleExample.bReal}</text>
+            {:else}<text x="386" y="302" class="small">{t('SFB waiting', '等待 SFB')}</text>{/if}
+            {#if phase === FINAL_PHASE}
+              <text x="36" y="275" class="small">16 × B_low={scaleExample.bLow}</text>
+              <text x="36" y="300" class="mono">SFB[n,0]=1</text>
+              <text x="36" y="325" class="mono">B_real={scaleExample.bLow}×1={scaleExample.bLow}</text>
+            {/if}
+          </g>
+          <g data-mech="block-product" data-record="block-product" data-state={phase < 3 ? 'waiting' : phase === 3 ? 'current' : 'complete'} data-values={`pairs=16;scaled=${scaleExample.scaledContribution}`} class:current-field={phase === 3}>
+            {#if phase >= 3}
+              <text x="386" y="385" class="boxtitle">{t('contribution', '本组贡献')}</text>
+              <text x="386" y="415" class="total">16×{scaleExample.aReal}×{scaleExample.bReal}={scaleExample.scaledContribution}</text>
+            {:else}<text x="386" y="395" class="small">{t('product waiting', '等待乘积')}</text>{/if}
+          </g>
+          <g data-mech="unscaled-product" data-record="unscaled-product" data-state={phase === FINAL_PHASE ? 'current' : 'waiting'} data-values={`counterfactualScales=1;unscaled=${scaleExample.unscaledContribution}`} class:current-field={phase === FINAL_PHASE}>
+            {#if phase === FINAL_PHASE}
+              <text x="36" y="385" class="boxtitle">{t('unscaled contribution', '未缩放贡献')}</text>
+              <text x="36" y="415" class="total">16×{scaleExample.aLow}×{scaleExample.bLow}={scaleExample.unscaledContribution}</text>
+            {/if}
+          </g>
+        {:else}
+          <rect x="6" y="92" width="140" height="210" rx="8" fill="var(--panel)" stroke={phase === FINAL_PHASE ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase < FINAL_PHASE ? '4 3' : undefined} />
+          <rect x="154" y="92" width="140" height="210" rx="8" fill="var(--panel)" stroke="var(--line)" />
+          <text x="14" y="110" class="boxtitle">{t('scales = 1', '乘数 = 1')}</text>
+          <text x="162" y="110" class="boxtitle">{t('ACTUAL', '实际')}</text>
+
+          <g data-mech="scale-a" data-record="scale-a" data-state={phase < 1 ? 'waiting' : phase === 1 ? 'current' : 'complete'} data-values={`SFA=${scaleExample.sfa};A_low=${scaleExample.aLow};A_real=${scaleExample.aReal}`} class:current-field={phase === 1}>
+            <text x="162" y="132" class="small">16×A={scaleExample.aLow}</text>
+            {#if phase >= 1}
+              <text x="162" y="152" class="mono">SFA={scaleExample.sfa}</text>
+              <text x="162" y="172" class="mono">A_real={scaleExample.aReal}</text>
+            {:else}<text x="162" y="154" class="small">{t('SFA waiting', '等待 SFA')}</text>{/if}
+            {#if phase === FINAL_PHASE}
+              <text x="14" y="132" class="small">16×A={scaleExample.aLow}</text>
+              <text x="14" y="152" class="mono">SFA=1</text>
+              <text x="14" y="172" class="mono">A_real={scaleExample.aLow}</text>
+            {/if}
+          </g>
+          <g data-mech="scale-b" data-record="scale-b" data-state={phase < 2 ? 'waiting' : phase === 2 ? 'current' : 'complete'} data-values={`SFB=${scaleExample.sfb};B_low=${scaleExample.bLow};B_real=${scaleExample.bReal}`} class:current-field={phase === 2}>
+            <text x="162" y="194" class="small">16×B={scaleExample.bLow}</text>
+            {#if phase >= 2}
+              <text x="162" y="214" class="mono">SFB={scaleExample.sfb}</text>
+              <text x="162" y="234" class="mono">B_real={scaleExample.bReal}</text>
+            {:else}<text x="162" y="216" class="small">{t('SFB waiting', '等待 SFB')}</text>{/if}
+            {#if phase === FINAL_PHASE}
+              <text x="14" y="194" class="small">16×B={scaleExample.bLow}</text>
+              <text x="14" y="214" class="mono">SFB=1</text>
+              <text x="14" y="234" class="mono">B_real={scaleExample.bLow}</text>
+            {/if}
+          </g>
+          <g data-mech="block-product" data-record="block-product" data-state={phase < 3 ? 'waiting' : phase === 3 ? 'current' : 'complete'} data-values={`pairs=16;scaled=${scaleExample.scaledContribution}`} class:current-field={phase === 3}>
+            {#if phase >= 3}
+              <text x="162" y="262" class="boxtitle">{t('contribution', '本组贡献')}</text>
+              <text x="162" y="284" class="total">16×{scaleExample.aReal}×{scaleExample.bReal}={scaleExample.scaledContribution}</text>
+            {:else}<text x="162" y="272" class="small">{t('waiting', '等待乘积')}</text>{/if}
+          </g>
+          <g data-mech="unscaled-product" data-record="unscaled-product" data-state={phase === FINAL_PHASE ? 'current' : 'waiting'} data-values={`counterfactualScales=1;unscaled=${scaleExample.unscaledContribution}`} class:current-field={phase === FINAL_PHASE}>
+            {#if phase === FINAL_PHASE}
+              <text x="14" y="262" class="boxtitle">{t('unscaled', '未缩放')}</text>
+              <text x="14" y="284" class="total">16×{scaleExample.aLow}×{scaleExample.bLow}={scaleExample.unscaledContribution}</text>
+            {/if}
+          </g>
+        {/if}
+        {#if phase === FINAL_PHASE}
+          <text x={phone ? 8 : 20} y={phone ? 328 : 510} class="action">{t('Next: what do all four blocks add to D?', '下一步：四组合起来给 D 加多少？')}</text>
+        {/if}
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed arithmetic · no GPU ran', '构造算术 · 未运行 GPU') : t('exact teaching arithmetic · counterfactual sets both scales to 1 · no GPU ran', '精确教学算术 · 反事实把两个乘数设为 1 · 未运行 GPU')}</text>
       {/if}
     </svg>
   </div>
@@ -135,6 +271,7 @@
 </figure>
 
 <style>
+  .current-field > text { fill: var(--accent); }
   @media (min-width: 601px) {
     .mono, .boxtitle, .tag, .footnote { font-size: 12px; }
   }

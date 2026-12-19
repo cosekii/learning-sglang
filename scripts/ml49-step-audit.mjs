@@ -6,7 +6,8 @@ const OUT = process.env.OUT || new URL('../.bot/out/ml49-step1-audit/', import.m
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = [4][STEP - 1];
+const NEGATIVE_STYLE = process.env.NEGATIVE_STYLE === '1';
+const FINAL_PHASE = [4, 4][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -61,7 +62,10 @@ const stateExpression = `(() => {
   const records = [...fig.querySelectorAll('[data-record]')].map((el) => ({
     id: el.getAttribute('data-record'), state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
     highlighted: el.classList.contains('current-field'), text: el.textContent.replace(/\\s+/g, ' ').trim(),
+    paint: el.querySelector('text') ? getComputedStyle(el.querySelector('text')).fill : '',
   }));
+  const keyRect = fig.querySelector('[data-mech="blue-key"] rect');
+  const accentPaint = keyRect ? getComputedStyle(keyRect).stroke : '';
   const vars = new Set();
   for (const el of svg.querySelectorAll('*')) for (const name of ['fill', 'stroke']) {
     const match = (el.getAttribute(name) || '').match(/var\((--[^,)]+)\)/);
@@ -78,7 +82,7 @@ const stateExpression = `(() => {
     captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
     visibleText: texts.map((r) => r.text).join(' | '),
     minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
-    overflow, overlaps, undefinedVars, mechanism, records,
+    overflow, overlaps, undefinedVars, mechanism, records, accentPaint,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
     svgHeight: sr.height, documentHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight,
@@ -87,6 +91,30 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function checkStep(scope, state, width) {
+  if (STEP === 2) {
+    const expectations = [
+      ['scale-a', 1, `SFA=${NEGATIVE ? 2 : 1};A_low=2;A_real=2`],
+      ['scale-b', 2, 'SFB=0.5;B_low=1;B_real=0.5'],
+      ['block-product', 3, 'pairs=16;scaled=16'],
+    ];
+    for (const [id, index, value] of expectations) {
+      const record = state.records.find((item) => item.id === id);
+      const expectedState = state.phase < index ? 'waiting' : state.phase === index ? 'current' : 'complete';
+      if (record?.state !== expectedState) fail(scope, `${id} state=${record?.state}, expected ${expectedState}`);
+      if (record?.value !== value) fail(scope, `${id} values=${record?.value}, expected ${value}`);
+      if (record?.highlighted !== (state.phase === index)) fail(scope, `${id} highlight=${record?.highlighted}, expected ${state.phase === index}`);
+    }
+    const counterfactual = state.records.find((item) => item.id === 'unscaled-product');
+    if (counterfactual?.state !== (state.phase === FINAL_PHASE ? 'current' : 'waiting')) fail(scope, 'counterfactual state changed out of order');
+    if (counterfactual?.value !== 'counterfactualScales=1;unscaled=32') fail(scope, `counterfactual=${counterfactual?.value}`);
+    if (!state.mechanism.some((item) => item.kind === 'blue-key')) fail(scope, `phase ${state.phase} current swatch missing`);
+    if (state.phase === FINAL_PHASE) {
+      for (const required of ['SFA', 'SFB', 'A_real', 'B_real', '16×2×0.5=16', '16×2×1=32']) {
+        if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+      }
+    }
+    return;
+  }
   const blocks = [0, 1, 2, 3].map((sfk) => state.records.find((record) => record.id === `scale-block-${sfk}`));
   for (const [index, record] of blocks.entries()) {
     const expectedState = state.phase < index ? 'waiting' : state.phase === index ? 'current' : 'complete';
@@ -136,6 +164,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
     await page.goto(`${BASE}?step=${startStep}`);
     await sleep(800);
+    if (NEGATIVE_STYLE) await page.evaluate(`(() => { const style = document.createElement('style'); style.textContent = '.current-field > text { fill: rgb(28, 27, 25) !important; }'; document.head.appendChild(style); })()`);
     await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${startStep - 1}'`);
     if (entry === 'previous') {
       await page.press('ArrowRight');
@@ -163,6 +192,9 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           fail(scope, `controls below viewport controls=${state.controlsBottom} counter=${state.counterBottom} height=${height}`);
         }
         checkStep(scope, state, width);
+        for (const record of state.records.filter((item) => item.highlighted)) {
+          if (record.paint !== state.accentPaint) fail(scope, `${record.id} current-field paint=${record.paint}, expected ${state.accentPaint}`);
+        }
         if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) {
           writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
         }
@@ -231,7 +263,10 @@ async function deepEntry(lang, width, height) {
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
-    for (const required of ['sfk', '64', '16', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']) {
+    const requiredDeep = STEP === 1
+      ? ['sfk', '64', '16', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+      : ['SFA', 'SFB', '0.5', '32', '16', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
+    for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
     if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');

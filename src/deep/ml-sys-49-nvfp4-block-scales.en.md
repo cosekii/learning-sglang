@@ -51,3 +51,55 @@ The 16-value NVFP4 block size and `sfk = k // K_blk` come from [Modern GPU Progr
 ### Next
 
 Step 2 uses block 0. It introduces SFA and SFB, then applies those separate multipliers before multiplying the 16 A/B pairs.
+
+## Step 2 · Scale A and B before multiplying
+
+> **In one line:** Block 0 applies SFA=1 and SFB=0.5 to its 16 input pairs, producing 16 rather than the unscaled 32.
+
+### On the stage
+
+- The title compares the same 16 pairs: unscaled 32 against block-scaled 16. SFA multiplies the A input and SFB multiplies the B input. `A_real = A_low × SFA` and `B_real = B_low × SFB` appear above the two panels.
+- The actual panel starts with sixteen `A_low=2` and sixteen `B_low=1`. `SFA[m,0]=1` changes each A to `A_real=2×1=2`. `SFB[n,0]=0.5` then changes each B to `B_real=1×0.5=0.5`. Here m is this output cell's A row and n is its B column; 0 is `sfk` from Step 1.
+- The actual contribution appears after those two changes: `16 × 2 × 0.5 = 16`. The counterfactual panel uses the same raw inputs but sets both scales to 1, giving `16 × 2 × 1 = 32`. It is an arithmetic comparison, not a second format or a hardware result.
+- Blue marks the current record. The final and reduced-motion frames retain both panels, the separate scale operations and both products. The phone keeps the same A, B, scale and contribution records in two narrow panels. The closing question asks what all four blocks add to D.
+
+### Formula and symbols
+
+$$A_{real}[m,k]=A_{low}[m,k]\times SFA[m,k//16]$$
+
+$$B_{real}[k,n]=B_{low}[k,n]\times SFB[n,k//16]$$
+
+$$P_0=\sum_{j=0}^{15}A_{real}[m,j]B_{real}[j,n]$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $m,n$ | The followed output cell's A row and B column | The actual panel |
+| $j$ | Position inside block 0, from 0 to 15 | The 16 input pairs |
+| $A_{low},B_{low}$ | Stored low-precision inputs before scaling; 2 and 1 here | The raw-input rows |
+| $SFA[m,0],SFB[n,0]$ | A-side and B-side multipliers for block 0; 1 and 0.5 | The two scale rows |
+| $A_{real},B_{real}$ | Values after applying those multipliers; 2 and 0.5 | The actual panel |
+| $P_0$ | Block 0's contribution to the output cell; 16 | The actual contribution card |
+
+### The numbers on the stage
+
+| Input or operation | Counterfactual: every scale = 1 | Actual block-scaled record |
+|---|---|---|
+| A values | 16 copies of 2 | 16 copies of 2 |
+| A multiplier | `SFA=1` | `SFA=1` |
+| A after scaling | `2×1=2` | `2×1=2` |
+| B values | 16 copies of 1 | 16 copies of 1 |
+| B multiplier | `SFB=1` | `SFB=0.5` |
+| B after scaling | `1×1=1` | `1×0.5=0.5` |
+| Contribution | `16×2×1=32` | `16×2×0.5=16` |
+
+Only the B multiplier changes between the two accounts. This is why the actual result is half of the counterfactual result.
+
+### Source and scope
+
+The separate A-side and B-side scaling equations come from [Modern GPU Programming for ML Systems, “Broadcasting Scale Factors Across Warps in TMEM”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_data_layout/index.md#broadcasting-scale-factors-across-warps-in-tmem), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`, and `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `kernels/data_layout.md:238-246`. The values and the scale-1 counterfactual form a constructed exact-arithmetic example, not a reported hardware result.
+
+**Not expanded in this deep dive:** bit patterns, rounding after scaling, accumulation precision, the other three K blocks, `scale_vec`, instruction scheduling and performance. No instruction, kernel, model or GPU ran.
+
+### Next
+
+Step 3 applies the same rule to all four blocks. Their scaled contributions sum to 96, and C=4 makes the final D=100.
