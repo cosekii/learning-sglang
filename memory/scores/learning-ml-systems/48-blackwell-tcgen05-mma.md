@@ -1,5 +1,14 @@
 # 第 48 章评分卡
 
+## 2026-12-19 协调固定复审：`41d3cb48c5`，ML-208 Step 2
+
+- 固定 `41d3cb48c5cb2bedbc365a793ea69bb12f785537`，只审 **Step 2 与 Step 1→2 接缝**；不扩 Ch.47、其他步、后续提交或全章，Ch.48 保持 `ready:false`。
+- **Step 2 与 Step 1→2 接缝各：易读 12/12；原十二项 24/24；0 内容洞、0 最终显示洞；scoped GO。** 本轮新增／关闭 finding **0／0**；ML-208 保持开放，`cta_group`、TLane／TCol 映射与 block-scaled 具体覆盖仍未实现。
+- 固定 build **141 页**，目标 readability、deep-check、zh-check 与英中三宽 mobile 全过；transcript 两次同 SHA-256 `5c9ef4f6f7b314c2d2cfc4bae00d73023ebdc9225ab10751cc385ff6ec9a5555`。
+- audit v2 取代初版 phase-timeout harness 失败：**13 entries、68 stage states（含 2 reduced）、8 deep states，failures=[]**；census **M1／S0／F0／X0**；最低桌面字 **10.80625 CSS px**、手机字 **10.760416666666666 CSS px**，最大手机 controls bottom **840.75 < 844 CSS px**。direct、previous、双语抽屉及中文手机代表图已目检。
+- 主线程按 pinned 来源与 NVIDIA PTX ISA 8.7／CUDA 12.8.0 核对 `tcgen05.commit`、mbarrier 跟踪、消费者等待、`tcgen05.fence::after_thread_sync`、`tcgen05.ld` 和 `tcgen05.wait::ld` 的完成链；构造 `D=224` 不冒充硬件实测。
+- 独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读和真实指令／kernel／模型／GPU 验证未运行。证据 `state/coord-1219-0340-review/fixed-review.md`、`ml48-step2-audit-v2report-s2.json`。
+
 ## 2026-12-18 ML-208 Step 2：一个发起者与完成等待（待协调固定复审）
 
 - **范围**：只新增 Step 2 及 Step 1→2 接缝，不改 Ch.47 或其他章。ML-172、ML-183～185、ML-197、ML-199～207 已有作者覆盖，ML-208 是最老仍有未实现机制的 P1。章继续保持 `ready:false`，`cta_group` 留给后续步，不把本段扩成全章通过。
