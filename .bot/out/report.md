@@ -1,3 +1,21 @@
+## lane k1 · 2026-12-19 · Omni Ch.28 Step 4：greedy 扫描与 delay 替换
+
+- **起点与范围**：HEAD＝`459851aaa1`，Step 3 已推，工作树干净。只新增 Step 4 及 Step 3→4 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，EOC wind-down 留给 Step 5。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **舞台与来源**：`temperature=0 → greedy`，每个码本从左到右比较三个候选，其余 1,023 个候选规定更低。best 序列为 `1→1→4`、`5→5→2`、`6→6→3`，得到 `[4,2,3]`。`delay_count=1` 时 cb2 仍等待，所以 3 换成 B，最终 `[4,2,B]` 交给下一次融合输入。来源固定 `sampler.py:176-214,217-284`、`test_batched_step.py:167-188,387-408`。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在；general reviewer 初审 NO-GO，指出 delay 状态未上台、EOC 未限定在 delay 后、temperature／logits 与 column 措辞不清、缺少候选扫描和并列／空集规则。逐项修复后，同一 reviewer 终审 **scoped GO：Step 4 为 12/12、24/24、0 内容洞、0 最终显示洞，Steps 1–3 无回归**。R1：「逐个比较码本的分数并留下最大的 4、2、3；cb2 还在等，所以 3 变成 B，下一行是 4、2、B。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ch28-audit-s4/report.json` 为 **18 stage entries、226 states（含 2 reduced）＋8 deep states，M1／S0／F0／X0，`failures=[]`**。覆盖 direct／previous、英中桌面与三宽手机、14 个相位、reduced-motion、双语 deep、ARIA、几何和实际字号。最低桌面／手机字 **13.424125／11.836319 CSS px**，最大 controls 底边 **842 < 844 px**。
+- **硬门**：最终 build **143 页**，临时 ready 已恢复 `ready:false`，transcript roster 已还原；英中目标 mobile 通过；transcript 连跑同 SHA-256 `8ebaff9bccb2112e198676daebdd29097383bbd7ef3d49d0b4e83a63d72ac039`、4 steps、0 flags；Step 4 readability 0；deep-check 4 steps；zh-check all clear；`git diff --check` 通过。
+- **边界与下一步**：截图 `.bot/out/ch28-audit-s4/s4-zh-390-direct-p13.png`；当前模型和 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实模型／GPU／vocoder、辅助技术和全站回归未运行。下一提交接 Step 5 的 post-delay EOC wind-down。协调 finding 新增／关闭 **0／0**，review.md 的开放项未改。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 4 | 逐个比较码本的分数并留下最大的 4、2、3；cb2 还在等，所以 3 变成 B，下一行是 4、2、B。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.28 Step 4，用 14 个相位演清候选扫描、best 更新和 `[4,2,3]→[4,2,B]`。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 143 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ch28-audit-s4/s4-zh-390-direct-p13.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-19 · Omni Ch.28 Step 3：共享码表、backbone 与 head
 
 - **起点与范围**：HEAD＝`c41453a629`，Step 2 已推，工作树干净。只新增 Step 3 及 Step 2→3 接缝；本稿标题和 prose 收窄为 delay 与共享码表，明确不展开 sampling、reverse-delay 和 streaming，后续步落地时再恢复。章保持 `ready:false`。

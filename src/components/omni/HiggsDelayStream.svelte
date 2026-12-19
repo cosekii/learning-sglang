@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { HIGGS_SAMPLE_RATE, HIGGS_FRAME_RATE, HIGGS_REAL_CODEBOOKS, HIGGS_FRAME_MS, HIGGS_SAMPLES_PER_FRAME, HIGGS_CODES_PER_SECOND, HIGGS_MINI_CODEBOOKS, HIGGS_MINI_FRAMES, HIGGS_RAW_CODES, HIGGS_BOC, HIGGS_EOC, HIGGS_DELAYED_ROWS, HIGGS_DELAYED_CODES, HIGGS_DELAYED_REAL_CELLS, HIGGS_DELAYED_BOC_CELLS, HIGGS_DELAYED_EOC_CELLS, HIGGS_CODEBOOK_VOCAB, HIGGS_FUSED_OFFSETS, HIGGS_FIRST_FUSED_IDS, HIGGS_TEACHING_VECTORS, HIGGS_TEACHING_EMBEDDING, HIGGS_HEAD_SCORE_SHAPE } from '../../omni/numbers';
+  import { HIGGS_SAMPLE_RATE, HIGGS_FRAME_RATE, HIGGS_REAL_CODEBOOKS, HIGGS_FRAME_MS, HIGGS_SAMPLES_PER_FRAME, HIGGS_CODES_PER_SECOND, HIGGS_MINI_CODEBOOKS, HIGGS_MINI_FRAMES, HIGGS_RAW_CODES, HIGGS_BOC, HIGGS_EOC, HIGGS_DELAYED_ROWS, HIGGS_DELAYED_CODES, HIGGS_DELAYED_REAL_CELLS, HIGGS_DELAYED_BOC_CELLS, HIGGS_DELAYED_EOC_CELLS, HIGGS_CODEBOOK_VOCAB, HIGGS_FUSED_OFFSETS, HIGGS_FIRST_FUSED_IDS, HIGGS_TEACHING_VECTORS, HIGGS_TEACHING_EMBEDDING, HIGGS_HEAD_SCORE_SHAPE, HIGGS_GREEDY_TEMPERATURE, HIGGS_UNSHOWN_CANDIDATES, HIGGS_GREEDY_SCORE_ROWS, HIGGS_GREEDY_RAW_ROW, HIGGS_GREEDY_SCAN_BESTS, HIGGS_NEXT_DELAY_COUNT, HIGGS_GREEDY_DELAYED_ROW } from '../../omni/numbers';
 
-  type Scene = 'media' | 'delay' | 'embedding';
+  type Scene = 'media' | 'delay' | 'embedding' | 'sampling';
   type Step = {
     scene: Scene;
     caption: string;
@@ -48,6 +48,15 @@
     phoneTitle: '3 CODES → 1 INPUT',
     phoneTitleZh: '3 个码 → 1 条输入',
     phases: ['row', 'cb0', 'cb1', 'cb2', 'sum', 'head', 'recap'],
+  }, {
+    scene: 'sampling',
+    caption: 'Greedy means picking each codebook’s highest score. Delay replaces cb2 with B, giving [4,2,B].',
+    captionZh: 'greedy 选每个码本的最高分。delay 把 cb2 换成 B，得到 [4,2,B]。',
+    title: 'SCORES → THE NEXT DELAYED ROW',
+    titleZh: '分数 → 下一个延迟行',
+    phoneTitle: 'SCORES → [4,2,B]',
+    phoneTitleZh: '分数 → [4,2,B]',
+    phases: ['scores', 'cb0-1', 'cb0-e', 'cb0-4', 'cb1-5', 'cb1-b', 'cb1-2', 'cb2-6', 'cb2-b', 'cb2-3', 'raw', 'mask', 'row', 'question'],
   }];
 
   let step = $state(0);
@@ -90,7 +99,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'embedding' ? 300 : 320) : 500);
+  const H = $derived(phone ? (cur.scene === 'sampling' ? 328 : cur.scene === 'embedding' ? 300 : 320) : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const visibleFrameCount = $derived(Math.min(phase, HIGGS_MINI_FRAMES));
   const visibleCodeCount = $derived(visibleFrameCount * HIGGS_MINI_CODEBOOKS);
@@ -100,11 +109,23 @@
   const fusedLookupCount = $derived(cur.scene === 'embedding' ? Math.min(phase, HIGGS_MINI_CODEBOOKS) : 0);
   const fusedInputReady = $derived(cur.scene === 'embedding' && phase >= 4);
   const headReady = $derived(cur.scene === 'embedding' && phase >= 5);
+  const greedyPickCount = $derived(cur.scene === 'sampling' ? Math.min(Math.floor(phase / 3), HIGGS_MINI_CODEBOOKS) : 0);
+  const greedyScanCodebook = $derived(cur.scene === 'sampling' && phase >= 1 && phase <= 9 ? Math.floor((phase - 1) / 3) : -1);
+  const greedyScanIndex = $derived(greedyScanCodebook >= 0 ? (phase - 1) % 3 : -1);
+  const greedyRawReady = $derived(cur.scene === 'sampling' && phase >= 10);
+  const greedyMaskReady = $derived(cur.scene === 'sampling' && phase >= 11);
+  const greedyRowReady = $derived(cur.scene === 'sampling' && phase >= 12);
+  const greedyBest = (codebook: number) => {
+    if (codebook < greedyPickCount) return codeText(HIGGS_GREEDY_RAW_ROW[codebook]);
+    if (codebook === greedyScanCodebook) return codeText(HIGGS_GREEDY_SCAN_BESTS[codebook][greedyScanIndex]);
+    return '—';
+  };
+  const formatRow = (row: readonly number[]) => `[${row.map(codeText).join(',')}]`;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-visible-frame-count={visibleFrameCount} data-visible-code-count={visibleCodeCount} data-delayed-row-count={delayedRowCount} data-delayed-real-count={delayedRealCount} data-fused-lookup-count={fusedLookupCount} data-fused-input-ready={fusedInputReady} data-head-ready={headReady} data-hidden-vector={headReady ? '7,8' : 'waiting'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-visible-frame-count={visibleFrameCount} data-visible-code-count={visibleCodeCount} data-delayed-row-count={delayedRowCount} data-delayed-real-count={delayedRealCount} data-fused-lookup-count={fusedLookupCount} data-fused-input-ready={fusedInputReady} data-head-ready={headReady} data-hidden-vector={headReady ? '7,8' : 'waiting'} data-greedy-pick-count={greedyPickCount} data-greedy-scan-codebook={greedyScanCodebook} data-greedy-scan-index={greedyScanIndex} data-greedy-raw-ready={greedyRawReady} data-greedy-mask-ready={greedyMaskReady} data-greedy-next-row={greedyRowReady ? formatRow(HIGGS_GREEDY_DELAYED_ROW) : 'waiting'}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'media'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -215,6 +236,72 @@
       </g>
       {#if !phone}<text x="360" y="474" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('lookups → [111,222] → backbone → hidden [7,8] → head', '查表 → [111,222] → backbone → hidden [7,8] → head')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed vectors · shared input and head' : 'Constructed vectors · the modality embedding and head share this table', phone ? '构造向量 · 输入和 head 共享此表' : '构造向量 · modality embedding 和 head 共享这张表')}</text>
+      {:else}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">greedy = {t('pick the highest score in each codebook', '每个码本都选最高分')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 77} class="small">{phone ? 'temp' : 'temperature'}={HIGGS_GREEDY_TEMPERATURE} → greedy · {t(`3 shown · other ${fmt(HIGGS_UNSHOWN_CANDIDATES)} lower`, `展示 3 个 · 其余 ${fmt(HIGGS_UNSHOWN_CANDIDATES)} 个更低`)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 95} class="small">Step 3 head → 3 × {fmt(HIGGS_CODEBOOK_VOCAB)} scores</text>
+      {#if !phone}
+        <text x="48" y="132" class="small strong">{t('codebook', '码本')}</text>
+        <text x="150" y="132" class="small strong">{t('candidate code · score · same bar scale', '候选码 · 分数 · 同一柱长比例')}</text>
+        {#each HIGGS_GREEDY_SCORE_ROWS as row, c}
+          <rect x="30" y={142 + c * 60} width="660" height="52" rx="7" fill={c < greedyPickCount ? 'var(--accent-soft)' : 'var(--bg)'} stroke={c < greedyPickCount ? 'var(--accent)' : 'var(--line)'} />
+          <text x="48" y={174 + c * 60} class="small strong">cb{c}</text>
+          {#each row as candidate, j}
+            {@const picked = candidate.code === HIGGS_GREEDY_RAW_ROW[c]}
+            <g data-greedy-candidate={`${c}-${j}`} opacity={c < greedyPickCount && !picked ? 0.35 : 1}>
+              <rect data-greedy-scan-outline={c === greedyScanCodebook && j === greedyScanIndex} x={142 + j * 165} y={148 + c * 60} width="148" height="41" rx="4" fill="none" stroke={c === greedyScanCodebook && j === greedyScanIndex ? 'var(--fg)' : 'none'} />
+              <text x={150 + j * 165} y={164 + c * 60} class="code">{codeText(candidate.code)} · {candidate.score.toFixed(1)}</text>
+              <rect x={150 + j * 165} y={174 + c * 60} width={candidate.score * 42} height="9" rx="3" fill={c < greedyPickCount && picked ? 'var(--accent)' : 'var(--line)'} />
+            </g>
+          {/each}
+          <text data-greedy-best={c} x="640" y={174 + c * 60} text-anchor="middle" class="code strong">best {greedyBest(c)}</text>
+        {/each}
+        <rect x="30" y="326" width="10" height="10" rx="2" fill="var(--accent)" />
+        <text x="48" y="335" class="tag">{t('blue = greedy pick', '蓝 = greedy 选中的码')}</text>
+        <rect x="330" y="326" width="10" height="10" rx="2" fill="var(--gen)" />
+        <text x="348" y="335" class="tag">{t('orange = delay replacement', '橙 = delay 替换')}</text>
+        <g data-greedy-raw opacity={greedyRawReady ? 1 : 0}>
+          <rect x="30" y="350" width="300" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="48" y="380" class="code">greedy → {formatRow(HIGGS_GREEDY_RAW_ROW)}</text>
+        </g>
+        <g data-greedy-mask opacity={greedyMaskReady ? 1 : 0}>
+          <rect x="350" y="350" width="340" height="52" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="368" y="370" class="code">delay_count={HIGGS_NEXT_DELAY_COUNT} · cb2 still waits</text>
+          <text x="368" y="390" class="code">cb2: 3 → B</text>
+        </g>
+        <g data-greedy-next-row opacity={greedyRowReady ? 1 : 0}>
+          <rect x="30" y="410" width="660" height="42" rx="7" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="48" y="436" class="code strong">NEXT ROW · {formatRow(HIGGS_GREEDY_DELAYED_ROW)} → next fused input</text>
+        </g>
+        <text data-next-question="eoc-winddown" x="360" y="468" text-anchor="middle" class="result" opacity={phase === finalPhase ? 1 : 0}>{t('After delay, if cb0 picks E, why do cb1 and cb2 get one more row?', 'delay 结束后，cb0 选 E，为什么 cb1 和 cb2 还写一行？')}</text>
+        <text x="360" y="490" text-anchor="middle" class="footnote">{t('Constructed scores · greedy example · no model run', '构造分数 · greedy 示例 · 未运行模型')}</text>
+      {:else}
+        {#each HIGGS_GREEDY_SCORE_ROWS as row, c}
+          <rect x="18" y={84 + c * 42} width="264" height="36" rx="6" fill={c < greedyPickCount ? 'var(--accent-soft)' : 'var(--bg)'} stroke={c < greedyPickCount ? 'var(--accent)' : 'var(--line)'} />
+          <text x="26" y={99 + c * 42} class="code strong">cb{c}</text>
+          {#each row as candidate, j}
+            <rect data-greedy-scan-outline={c === greedyScanCodebook && j === greedyScanIndex} x={58 + j * 68} y={88 + c * 42} width="60" height="16" rx="3" fill="none" stroke={c === greedyScanCodebook && j === greedyScanIndex ? 'var(--fg)' : 'none'} />
+            <text data-greedy-candidate={`${c}-${j}`} x={62 + j * 68} y={99 + c * 42} class="code">{codeText(candidate.code)}:{candidate.score.toFixed(1)}</text>
+          {/each}
+          <text data-greedy-best={c} x="26" y={114 + c * 42} class="code">{c < greedyPickCount ? `pick → ${codeText(HIGGS_GREEDY_RAW_ROW[c])} · ` : ''}best {greedyBest(c)}</text>
+        {/each}
+        <g data-greedy-raw opacity={greedyRawReady ? 1 : 0}>
+          <rect x="18" y="214" width="9" height="9" rx="2" fill="var(--accent)" />
+          <text x="33" y="222" class="code">greedy → {formatRow(HIGGS_GREEDY_RAW_ROW)}</text>
+        </g>
+        <g data-greedy-mask opacity={greedyMaskReady ? 1 : 0}>
+          <rect x="18" y="232" width="9" height="9" rx="2" fill="var(--gen)" />
+          <text x="33" y="240" class="code">delay_count={HIGGS_NEXT_DELAY_COUNT} · cb2 waits</text>
+          <text x="33" y="257" class="code">cb2: 3 → B</text>
+        </g>
+        <g data-greedy-next-row opacity={greedyRowReady ? 1 : 0}>
+          <rect x="18" y="264" width="264" height="26" rx="6" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="28" y="282" class="code strong">{formatRow(HIGGS_GREEDY_DELAYED_ROW)} → next input</text>
+        </g>
+        <text data-next-question="eoc-winddown" x="150" y="302" text-anchor="middle" class="result" opacity={phase === finalPhase ? 1 : 0}>{t('After delay · cb0 = E: one more row?', 'delay 后 · cb0 选 E：为何再写一行？')}</text>
+        <text x="150" y="318" text-anchor="middle" class="footnote">{t('constructed scores · no model run', '构造分数 · 未运行模型')}</text>
+      {/if}
       {/if}
     </svg>
   </div>

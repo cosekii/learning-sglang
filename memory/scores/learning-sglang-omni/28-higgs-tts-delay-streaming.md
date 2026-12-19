@@ -1,5 +1,19 @@
 # Omni Ch.28 · Higgs TTS: delay, restore and stream
 
+## 2026-12-19 Author review · Step 4 draft
+
+Scope: Step 4 and the Step 3→4 seam. The draft covers delay, the shared code table and greedy sampling inside the initial delay window. EOC wind-down remains for Step 5. The chapter remains `ready:false`.
+
+| Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Final-display holes | Date |
+|---|---|---:|---:|---:|---:|---|
+| 4 | Scan each codebook's scores and keep the biggest, 4, 2 and 3; cb2 is still waiting, so its 3 becomes B and the next row is 4, 2, B. | 12 | 24 | 0 | 0 | 2026-12-19 |
+
+- Independent general reviewer returned **scoped GO** after an initial NO-GO. The fixes put `delay_count=1` on stage, qualified EOC as post-delay, mapped `temperature=0 → greedy`, replaced jargon and column wording, and added the candidate scan, current-best updates, tie and nonempty-set rules. Steps 1–3 have no scoped regressions.
+- Fourteen phases scan candidates left to right. The best sequences are `1→1→4`, `5→5→2` and `6→6→3`. Greedy produces `[4,2,3]`; the existing delay mask changes only cb2 to B, producing `[4,2,B]` for the next fused input.
+- DOM audit `.bot/out/ch28-audit-s4/report.json`: 18 stage entries, 226 states including two reduced-motion states, eight deep entries, M1/S0/F0/X0 and `failures=[]`. It covers direct and previous entries, English and Chinese desktop and 360/390/430 px phones, all phases, ARIA, drawer focus and geometry. Minimum desktop and phone fonts are 13.424125 and 11.836319 CSS px; maximum phone controls bottom is 842 px.
+- Gates: final build 143 pages with `ready:false` restored; English chapter and Chinese Step 4 mobile at 360/390/430 px; transcript twice at SHA-256 `8ebaff9bccb2112e198676daebdd29097383bbd7ef3d49d0b4e83a63d72ac039`, four steps and no flags; deep-check four steps; zh-check clear; Step 4 readability zero mechanical problems; `git diff --check` passes.
+- Screenshots are under `.bot/out/ch28-audit-s4/`. Neither this model nor the reviewer can read PNG input, so neither claims visual inspection. A real child cold read, real model, vocoder, GPU, assistive-technology checks and full-site regression were not run.
+
 ## 2026-12-19 Author review · Step 3 draft
 
 Scope: Step 3 and the Step 2→3 seam. The draft chapter title and prose cover delay and the shared code table only. The chapter remains `ready:false`.

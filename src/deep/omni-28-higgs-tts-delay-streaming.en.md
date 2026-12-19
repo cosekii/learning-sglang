@@ -155,3 +155,51 @@ The component sums are `1+10+100=111` and `2+20+200=222`. The backbone maps `[11
 The first delayed row now has one fused input `[111,222]`. The backbone produces the constructed hidden vector `[7,8]`, and the shared modality head uses it to score candidate codes.
 
 Sources: `sglang_omni/models/higgs_tts/modeling.py:15-55`; `sglang_omni/models/higgs_tts/model.py:123-147,306-376,520-538`; `sglang_omni/models/higgs_tts/utils.py:29-54`.
+
+## Step 4 · Greedy scores become the next delayed row
+
+> **In one line:** Greedy sampling picks each codebook's highest score, then the delay rule replaces cb2's 3 with B to produce `[4,2,B]`.
+
+### On the stage
+
+- Step 3's head produces three codebook records with 1,026 scores each. This constructed example shows three candidates per codebook and states that the other 1,023 candidates have lower scores. The score bars use one scale across all three records.
+- **Greedy** means picking the candidate with the highest score. **Temperature** is a sampling setting; the slide maps `temperature=0 → greedy`. This constructed branch is not the model's default sampling configuration, and no model runs to produce these scores.
+- The animation scans each candidate from left to right. A neutral outline marks the candidate being compared, and `best` shows the highest-scoring code seen so far. The best sequences are `1 → 1 → 4`, `5 → 5 → 2` and `6 → 6 → 3`. Blue then marks the completed picks 4, 2 and 3, with scores 2.4, 2.1 and 2.8.
+- The raw greedy row is `[4,2,3]`. The orange mask card reads `delay_count=1 · cb2 still waits`: this is the second delayed-row sampler step, so the existing delay rule forces only cb2 to BOC. The same card changes cb2's 3 to B.
+- The final delayed row is `[4,2,B]`. It becomes the next fused input to the shared code table from Step 3. The closing question asks about E only **after the initial delay window**. At `delay_count=1`, the sampler is still inside that window, so this step does not trigger or explain EOC wind-down.
+- Phones keep every candidate and score, the same candidate scan and current-best updates, the raw row, `delay_count=1`, the replacement and the final consumer. They replace the score bars with the same numeric scores in compact rows.
+
+### Formula
+
+$$g_c=\underset{j\in\{0,\ldots,1025\}}{\operatorname{argmax}}\ s_{c,j}$$
+
+$$r_c=\begin{cases}g_c,&c\le d\\B,&c>d\end{cases}\qquad d=1$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---:|
+| $c$ | Zero-based codebook index | 0, 1, 2 | Teaching grid |
+| $s_{c,j}$ | Score for candidate $j$ in codebook $c$ | Constructed values below | Step 3's head shape |
+| $g_c$ | Code with the highest score | 4, 2, 3 | Greedy argmax |
+| $d$ | Current `delay_count` | 1 | Second delayed-row sampler step |
+| $B$ | BOC start marker | 1024 | Step 2 |
+| $r_c$ | Code after the delay mask | 4, 2, B | Source delay rule |
+
+### The numbers on the stage
+
+| Codebook | Shown `code: score` candidates | Greedy pick | After `delay_count=1` |
+|---|---|---:|---:|
+| cb0 | 1: 0.8, E: 0.4, 4: 2.4 | 4 | 4 |
+| cb1 | 5: 1.4, B: 0.6, 2: 2.1 | 2 | 2 |
+| cb2 | 6: 1.1, B: 0.5, 3: 2.8 | 3 | B |
+
+The current-best sequences are `1 → 1 → 4`, `5 → 5 → 2` and `6 → 6 → 3`. The final comparisons are `2.4 > 0.8 > 0.4`, `2.1 > 1.4 > 0.6` and `2.8 > 1.1 > 0.5`. Every unshown candidate is stipulated to be lower. The raw row `[4,2,3]` therefore changes only at index 2, giving `[4,2,B]`.
+
+### Source background · not drawn
+
+`sample_independent` uses `argmax` when temperature is at most `1e-5`. The valid head output always has a fixed, nonempty set of 1,026 candidates per codebook, so this call has no empty-set default. If scores tie, `argmax` returns the first maximum; the public fixture ties indices 5 and 7 and checks the same `argmax` result. The constructed scores on this slide have no ties. In `step`, `next_cb = delay_count + 1`; entries from that index onward receive BOC during the initial delay window. The public tests check deterministic argmax at temperature zero and parity for this delay mask. This step does not expand top-k, top-p, seeded multinomial sampling, EOC wind-down or the later `STOP_CODE=-1` sentinel.
+
+### Next
+
+Step 5 follows cb0's E marker after the initial delay window, through the one remaining sampler row for this three-codebook example.
+
+Sources: `sglang_omni/models/higgs_tts/sampler.py:176-214,217-284`; `tests/unit_test/higgs_tts/test_batched_step.py:167-188,396-408`.

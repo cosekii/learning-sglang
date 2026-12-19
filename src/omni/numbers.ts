@@ -1709,3 +1709,23 @@ export const HIGGS_HEAD_SCORE_SHAPE = [1, HIGGS_MINI_CODEBOOKS, HIGGS_CODEBOOK_V
 if (HIGGS_FUSED_OFFSETS.join(',') !== '0,1026,2052' || HIGGS_FIRST_FUSED_IDS.join(',') !== '1,2050,3076' || HIGGS_TEACHING_EMBEDDING.join(',') !== '111,222' || HIGGS_HEAD_SCORE_SHAPE.join(',') !== '1,3,1026') {
   throw new Error('Higgs fused lookup, teaching embedding and head shape must stay consistent');
 }
+export const HIGGS_GREEDY_TEMPERATURE = 0;
+export const HIGGS_SHOWN_CANDIDATES = 3;
+export const HIGGS_UNSHOWN_CANDIDATES = HIGGS_CODEBOOK_VOCAB - HIGGS_SHOWN_CANDIDATES;
+export const HIGGS_GREEDY_SCORE_ROWS = [
+  [{ code: 1, score: 0.8 }, { code: HIGGS_EOC, score: 0.4 }, { code: 4, score: 2.4 }],
+  [{ code: 5, score: 1.4 }, { code: HIGGS_BOC, score: 0.6 }, { code: 2, score: 2.1 }],
+  [{ code: 6, score: 1.1 }, { code: HIGGS_BOC, score: 0.5 }, { code: 3, score: 2.8 }],
+] as const;
+export const HIGGS_GREEDY_RAW_ROW = HIGGS_GREEDY_SCORE_ROWS.map((row) =>
+  row.reduce((best, candidate) => candidate.score > best.score ? candidate : best).code);
+export const HIGGS_GREEDY_SCAN_BESTS = HIGGS_GREEDY_SCORE_ROWS.map((row) => row.map((_, index) =>
+  row.slice(0, index + 1).reduce((best, candidate) => candidate.score > best.score ? candidate : best).code));
+export const HIGGS_NEXT_DELAY_COUNT = 1;
+export const HIGGS_GREEDY_DELAYED_ROW = HIGGS_GREEDY_RAW_ROW.map((code, codebook) => codebook > HIGGS_NEXT_DELAY_COUNT ? HIGGS_BOC : code);
+if (HIGGS_UNSHOWN_CANDIDATES !== 1023 || HIGGS_GREEDY_SCORE_ROWS.some((row) => row.length !== HIGGS_SHOWN_CANDIDATES)) {
+  throw new Error('The Higgs greedy example must show three of 1,026 scores per codebook');
+}
+if (HIGGS_GREEDY_RAW_ROW.join(',') !== '4,2,3' || HIGGS_GREEDY_DELAYED_ROW.join(',') !== `4,2,${HIGGS_BOC}` || HIGGS_GREEDY_SCAN_BESTS.map((row) => row.join(',')).join('|') !== '1,1,4|5,5,2|6,6,3') {
+  throw new Error('Higgs greedy scans must update the current best and produce [4,2,3], then [4,2,B] after the delay mask');
+}
