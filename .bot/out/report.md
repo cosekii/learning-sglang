@@ -1,3 +1,28 @@
+## lane k1 · 2026-12-18 · Omni-198/199：Ch.26 手机首屏与标题碰撞
+
+- **起点与范围**：HEAD＝`d53ca2d840`，工作树干净。按 direction 只修 Omni Ch.26 Steps 1–6 及相邻接缝的手机 controls／纵向阅读和标题／图例碰撞，不扩写 Hy-SimulMT，不改其他章、其他书或 `.bot/memory/`。两次提交为 `32ed963380` 和 rebase 后的 `9596618b9b`；改动为组件、评分卡和本报告。类型为「修旧」，本轮 P2 计数 **2／2**，章保持 `ready:false`，协调 finding 不由本线关闭。
+- **Omni-198**：手机图由 450–520 units 改为 320 units，交付步为 326 units；caption 手机下限从五行改为四行。六步保留原相位、输入、请求、结果和交接顺序。最大 controls 底边由 **1117.765625** 降至 **839.375 CSS px**，低于 844 首屏上限。
+- **Omni-199**：缩短六个英文手机标题，重排 Step 1 时间刻度和图例，所有 `loops`、标题、图例及正文的交叠均消失。桌面图、caption、双语 deep 和来源说明未改。
+- **独立 reviewer**：pstack-reviewer 的配置模型不存在；general reviewer 首轮因 Step 2 丢失 encoder 白话解释给出 NO-GO。补回 `condensed features`／「压缩后的声音特征」后，同一 reviewer 终审 **scoped GO：六步均 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：全章 **66 entries、438 phase states**，覆盖英中 360／390／430 px、direct／previous 和全部相位，`failures=[]`，最低可见 SVG 字 **10.999992 CSS px**。Step 2 补测 **12 entries、84 states**，phase 3–6 的白话解释 **48/48** 在场，`failures=[]`。rebase 后又在英文 430 px 实查六步终相，counter／phase 正确，overflow／overlap 均为 0，Step 2 白话解释在场。
+- **硬门**：最终 build **141 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `8ed2954d0568959631c31fd37cf4ade3dab075d2cce365e8cf2276c1065f0660`、6 steps、0 flags；readability **0 mechanical problems**；deep-check **ok（6 steps）**；zh-check **all clear**；英中三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。第二次 push 被拒后按指令 `git pull --rebase origin tutorials`，再推成功；rebase 后 build 仍为 **141 页**。
+- **环境与剩余**：代表图 `.bot/out/omni199-after/s2-en360.png`，六步图也在同目录。当前模型和 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实 Hy-SimulMT／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4332** dev server，轮末关闭；无 PPID=1 的 headless Chrome，其他活跃进程未动。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一步由 direction 决定。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---|---:|---:|---:|
+| 1 | 模型收到一半声音就能试一次，final-only 会等整段。 | 12 | 24 | 0 | 0 |
+| 2 | 1.6 秒声音先变成 160 个 mel 帧，再压成 21 帧，两两合并成 11 格。 | 12 | 24 | 0 | 0 |
+| 3 | 空回答也会记住声音到哪里结束，下次请求接着用。 | 12 | 24 | 0 | 0 |
+| 4 | 第二个请求重发两半声音和空轮，所以两个 11 格变成 22 格。 | 12 | 24 | 0 | 0 |
+| 5 | final 不带历史，把同样的声音按一条偶数链放进 21 格。 | 12 | 24 | 0 | 0 |
+| 6 | 客户端用最终译文替换 partial，并用最终译文完成。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.26 Steps 1–6 的 Omni-198/199 作者返工，手机 controls 和标题／图例碰撞已修。
+general reviewer 终审 scoped GO：六步均 12/12、24/24、0＋0 洞；协调 finding 保持开放。
+build 141 页，transcript 双跑同 SHA，readability、deep-check、zh-check、英中目标 mobile 与定向审计全过。
+截图 `.bot/out/omni199-after/s2-en360.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4332/learning-sglang/omni/ch/26-hy-simulmt-streaming/?step=2`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-18 · ML-202：Ch.47 Step 6 的 scale-factor 路径与三代对照
 
 - **起点与范围**：HEAD＝`d53ca2d840`，工作树干净。按 direction 接续 ML-202，只新增 Ch.47 Step 6 及 Step 5→6 接缝，不重写 Steps 1–5，不改其他章、其他书或 `.bot/memory/`。改动为组件、共享数字、双语 deep／MDX、z2s 对照、生成 transcript、定向审计、评分卡和本报告。类型为「修旧」，未处理 P2。六步机制链已闭合，继续保持 `ready:false` 待协调固定复审，不冒充全章通过。最新回归只有通用 `(exit 127)`，没有可定位布局行。
