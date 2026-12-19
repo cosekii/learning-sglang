@@ -117,7 +117,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'packing' ? 470 : cur.scene === 'emptyTurn' ? 450 : cur.scene === 'resubmit' ? 488 : cur.scene === 'freshFinal' ? 500 : cur.scene === 'delivery' ? 520 : 470) : (cur.scene === 'packing' ? 500 : cur.scene === 'emptyTurn' ? 470 : cur.scene === 'resubmit' ? 500 : cur.scene === 'freshFinal' ? 520 : cur.scene === 'delivery' ? 540 : 520));
+  const H = $derived(phone ? (cur.scene === 'delivery' ? 326 : 320) : (cur.scene === 'packing' ? 500 : cur.scene === 'emptyTurn' ? 470 : cur.scene === 'resubmit' ? 500 : cur.scene === 'freshFinal' ? 520 : cur.scene === 'delivery' ? 540 : 520));
   const fmt = (n: number) => n.toLocaleString('en-US');
   const finalSamples = $derived(phase >= 3 ? HY_SEGMENT_SAMPLES : 0);
   const partialSamples = $derived(phase >= 2 ? HY_SEGMENT_SAMPLES : phase >= 1 ? HY_TURN_SAMPLES : 0);
@@ -143,14 +143,14 @@
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'timeline'}
         <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-        <text x={phone ? 18 : 30} y={phone ? 42 : 55} class="small">{t('NEW CONSTRUCTED EXAMPLE', '新构造例')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 62 : 75} class="small">{t('English speech → Chinese text', '英文语音 → 中文文字')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 82 : 95} class="small">{t(phone ? 'audio → Hy-SimulMT → client text' : 'ROUTE · audio → Hy-SimulMT model → client text', phone ? '声音 → Hy-SimulMT → 客户端文字' : '路线 · 声音 → Hy-SimulMT 模型 → 客户端文字')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 102 : 115} class="small">{t('partial = an attempt before input closes', 'partial = 输入结束前的一次尝试')}</text>
-        <g transform="translate(0 20)">
-        <rect x={phone ? 18 : 30} y={phone ? 98 : 114} width={phone ? 264 : 660} height={phone ? 68 : 60} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x={phone ? 30 : 48} y={phone ? 122 : 139} class="code">{fmt(HY_SAMPLE_RATE)} samples/s × {HY_DECODE_INTERVAL_MS / 1000} s = {fmt(HY_TURN_SAMPLES)} samples</text>
-        <text x={phone ? 30 : 48} y={phone ? 148 : 165} class="code">{fmt(HY_TURN_SAMPLES)} × 2 = {fmt(HY_SEGMENT_SAMPLES)} samples = 3.2 s</text>
+        <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">{t('NEW CONSTRUCTED EXAMPLE', '新构造例')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 54 : 75} class="small">{t('English speech → Chinese text', '英文语音 → 中文文字')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 70 : 95} class="small">{t(phone ? 'audio → Hy-SimulMT → client text' : 'ROUTE · audio → Hy-SimulMT model → client text', phone ? '声音 → Hy-SimulMT → 客户端文字' : '路线 · 声音 → Hy-SimulMT 模型 → 客户端文字')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 86 : 115} class="small">{t('partial = an attempt before input closes', 'partial = 输入结束前的一次尝试')}</text>
+        <g transform={phone ? 'translate(0 0)' : 'translate(0 20)'}>
+        <rect x={phone ? 18 : 30} y={phone ? 94 : 114} width={phone ? 264 : 660} height={phone ? 38 : 60} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 28 : 48} y={phone ? 109 : 139} class="code">{fmt(HY_SAMPLE_RATE)} samples/s × {HY_DECODE_INTERVAL_MS / 1000} s = {fmt(HY_TURN_SAMPLES)}{phone ? '' : ' samples'}</text>
+        <text x={phone ? 28 : 48} y={phone ? 125 : 165} class="code">{fmt(HY_TURN_SAMPLES)} × 2 = {fmt(HY_SEGMENT_SAMPLES)} samples = 3.2 s</text>
 
         {#if !phone}
           <g data-panel="partials">
@@ -179,35 +179,35 @@
           <text x="360" y="490" text-anchor="middle" class="footnote">{t('Audio arrival only · decode time not measured', '只画声音到达 · 未测 decode 时间')}</text>
         {:else}
           <g data-panel="partials">
-            <rect x="18" y="182" width="264" height="94" rx="8" fill="var(--bg)" stroke="var(--line)" />
-            <text x="28" y="202" class="small strong">{t('WITH PARTIALS · shipped · same scale', '使用 PARTIAL · 实际路线 · 同一尺')}</text>
-            <rect x="28" y="216" width="244" height="18" rx="4" fill="var(--bg)" stroke="var(--line)" />
-            <rect data-partial-audio x="28" y="216" width={244 * partialSamples / HY_SEGMENT_SAMPLES} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="28" y="249" class="tag">0</text>
-            <text x="150" y="249" text-anchor="middle" class="tag">1.6 s</text>
-            <text x="272" y="249" text-anchor="end" class="tag">3.2 s</text>
-            <text x="28" y="268" class="code" opacity={phase >= 1 ? 1 : 0.2}>{phase >= 2 ? `partial 1: ${fmt(HY_TURN_SAMPLES)} · 2: ${fmt(HY_SEGMENT_SAMPLES)}` : phase >= 1 ? `partial 1 · ${fmt(HY_TURN_SAMPLES)}` : t('partials: waiting', 'partials：等待')}</text>
+            <rect x="18" y="138" width="264" height="64" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="152" class="small strong">{t('WITH PARTIALS · shipped · same scale', '使用 PARTIAL · 实际路线 · 同一尺')}</text>
+            <rect x="28" y="160" width="244" height="9" rx="4" fill="var(--bg)" stroke="var(--line)" />
+            <rect data-partial-audio x="28" y="160" width={244 * partialSamples / HY_SEGMENT_SAMPLES} height="9" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="28" y="184" class="tag">0</text>
+            <text x="150" y="184" text-anchor="middle" class="tag">1.6 s</text>
+            <text x="272" y="184" text-anchor="end" class="tag">3.2 s</text>
+            <text x="28" y="198" class="code" opacity={phase >= 1 ? 1 : 0.2}>{phase >= 2 ? `partial 1: ${fmt(HY_TURN_SAMPLES)} · 2: ${fmt(HY_SEGMENT_SAMPLES)}` : phase >= 1 ? `partial 1 · ${fmt(HY_TURN_SAMPLES)}` : t('partials: waiting', 'partials：等待')}</text>
           </g>
           <g data-panel="final-only">
-            <rect x="18" y="286" width="264" height="94" rx="8" fill="var(--bg)" stroke="var(--line)" />
-            <text x="28" y="306" class="small strong">{t('FINAL-ONLY · teaching comparison', '只做 FINAL · 教学对照')}</text>
-            <rect x="28" y="320" width="244" height="18" rx="4" fill="var(--bg)" stroke="var(--line)" />
-            <rect data-final-audio x="28" y="320" width={244 * finalSamples / HY_SEGMENT_SAMPLES} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="28" y="353" class="tag">0</text>
-            <text x="150" y="353" text-anchor="middle" class="tag">1.6 s</text>
-            <text x="272" y="353" text-anchor="end" class="tag">3.2 s</text>
-            <text x="28" y="372" class="code" opacity={phase >= 3 ? 1 : 0.2}>{phase >= 3 ? `${t('request', '请求')} · ${fmt(HY_SEGMENT_SAMPLES)}` : t('request: waiting', '请求：等待')}</text>
+            <rect x="18" y="208" width="264" height="64" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="222" class="small strong">{t('FINAL-ONLY · teaching comparison', '只做 FINAL · 教学对照')}</text>
+            <rect x="28" y="230" width="244" height="9" rx="4" fill="var(--bg)" stroke="var(--line)" />
+            <rect data-final-audio x="28" y="230" width={244 * finalSamples / HY_SEGMENT_SAMPLES} height="9" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="28" y="254" class="tag">0</text>
+            <text x="150" y="254" text-anchor="middle" class="tag">1.6 s</text>
+            <text x="272" y="254" text-anchor="end" class="tag">3.2 s</text>
+            <text x="28" y="268" class="code" opacity={phase >= 3 ? 1 : 0.2}>{phase >= 3 ? `${t('request', '请求')} · ${fmt(HY_SEGMENT_SAMPLES)}` : t('request: waiting', '请求：等待')}</text>
           </g>
-          <rect x="18" y="390" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="33" y="399" class="tag">{t('blue = received audio', '蓝 = 已收到声音')}</text>
-          <text data-next-question="audio-positions" x="150" y="420" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('What fills an early request?', '提前请求装什么？')}</text>
-          <text x="150" y="440" text-anchor="middle" class="footnote">{t('audio arrival · no decode timing', '声音到达 · 未测 decode')}</text>
+          <rect x="18" y="274" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="33" y="282" class="tag">{t('blue = received audio', '蓝 = 已收到声音')}</text>
+          <text data-next-question="audio-positions" x="150" y="296" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('What fills an early request?', '提前请求装什么？')}</text>
+          <text x="150" y="310" text-anchor="middle" class="footnote">{t('audio arrival · no decode timing', '声音到达 · 未测 decode')}</text>
         {/if}
         </g>
       {:else if cur.scene === 'packing'}
         <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-        <text x={phone ? 18 : 30} y={phone ? 42 : 55} class="small">{t(phone ? 'mel = 10 ms of sound features' : 'mel frame = 10 ms of sound features · encoder frame = condensed features', phone ? 'mel 帧 = 10 ms 声音特征' : 'mel 帧 = 10 ms 声音特征 · encoder 帧 = 压缩后的特征')}</text>
-        <text x={phone ? 18 : 30} y={phone ? 62 : 78} class="small">{t(phone ? 'audio position = prompt sound slot' : 'audio position = one sound slot in the model prompt', phone ? '音频位置 = prompt 声音格' : '音频位置 = 模型 prompt 里留给声音的一格')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">{t(phone ? 'mel = 10 ms of sound features' : 'mel frame = 10 ms of sound features · encoder frame = condensed features', phone ? 'mel 帧 = 10 ms 声音特征' : 'mel 帧 = 10 ms 声音特征 · encoder 帧 = 压缩后的特征')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 56 : 78} class="small">{t(phone ? 'audio position = prompt sound slot' : 'audio position = one sound slot in the model prompt', phone ? '音频位置 = prompt 声音格' : '音频位置 = 模型 prompt 里留给声音的一格')}</text>
         {#if !phone}
           <g data-shape="samples">
             <rect x="30" y="104" width="150" height="150" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -254,41 +254,35 @@
           <text x="360" y="490" text-anchor="middle" class="footnote">{t('Prompt shape only · no timing or quality measured', '只画 prompt 形状 · 未测时间或质量')}</text>
         {:else}
           <g data-shape="samples">
-            <rect x="18" y="76" width="264" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="28" y="98" class="code">{fmt(HY_TURN_SAMPLES)} samples · 1.6 s</text>
-            <text x="28" y="118" class="tag">input sound</text>
+            <rect x="18" y="66" width="264" height="30" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="28" y="85" class="code">{fmt(HY_TURN_SAMPLES)} samples · 1.6 s · {t('input sound', '输入声音')}</text>
           </g>
           <g data-shape="mel" opacity={phase >= 1 ? 1 : 0.2}>
-            <rect x="18" y="136" width="264" height="58" rx="7" fill="var(--accent-soft)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="158" class="code">100 + 60 = {phase >= 1 ? HY_TURN_MEL_FRAMES : '…'} mel frames</text>
-            <text x="28" y="180" class="code">{t('10 ms each', '每帧 10 ms')}</text>
+            <rect x="18" y="102" width="264" height="32" rx="7" fill="var(--accent-soft)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="123" class="code">100 + 60 = {phase >= 1 ? HY_TURN_MEL_FRAMES : '…'} mel · {t('10 ms each', '每帧 10 ms')}</text>
           </g>
           <g data-shape="convolution" opacity={phase >= 2 ? 1 : 0.2}>
-            <rect x="18" y="202" width="264" height="50" rx="7" fill="var(--accent-soft)" stroke={phase >= 2 && phase <= 3 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="224" class="code">{phase >= 3 ? `13 + 8 = ${HY_TURN_ENCODER_FRAMES} encoder frames` : `100 → ${phase >= 2 ? 13 : '…'} · 60 → ${phase >= 2 ? 8 : '…'}`}</text>
-            <text x="28" y="243" class="tag">{phase >= 3 ? t('condensed sound features', '压缩后的声音特征') : t('separate blocks', '分别处理两块')}</text>
+            <rect x="18" y="140" width="264" height="32" rx="7" fill="var(--accent-soft)" stroke={phase >= 2 && phase <= 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="161" class="code">{phase >= 3 ? `13 + 8 = ${HY_TURN_ENCODER_FRAMES} encoder frames` : `100 → ${phase >= 2 ? 13 : '…'} · 60 → ${phase >= 2 ? 8 : '…'} · ${t('separate', '分别')}`}</text>
           </g>
           <g data-shape="positions" opacity={phase >= 4 ? 1 : 0.2}>
-            <rect x="18" y="260" width="264" height="70" rx="7" fill="var(--accent-soft)" stroke={phase >= 4 && phase <= 5 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="282" class="code">{phase >= 4 ? HY_TURN_FULL_PAIRS : '…'} full pairs + {phase >= 5 ? HY_TURN_PADDED_PAIRS : '…'} padded pair</text>
-            <text x="28" y="303" class="code" opacity={phase >= 5 ? 1 : 0.2}>1 real +</text>
-            <text x="92" y="303" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>1 pad</text>
-            <text x="140" y="303" class="code" opacity={phase >= 5 ? 1 : 0.2}>= last pair</text>
-            <text x="28" y="323" class="code" opacity={phase >= 5 ? 1 : 0.2}>= {phase >= 5 ? HY_TURN_AUDIO_POSITIONS : '…'} audio positions</text>
+            <rect x="18" y="178" width="264" height="44" rx="7" fill="var(--accent-soft)" stroke={phase >= 4 && phase <= 5 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="196" class="code">{phase >= 4 ? HY_TURN_FULL_PAIRS : '…'} full pairs + {phase >= 5 ? HY_TURN_PADDED_PAIRS : '…'} padded pair</text>
+            <text x="28" y="214" class="code" opacity={phase >= 5 ? 1 : 0.2}>1 real + <tspan class="orange">1 pad</tspan> → {phase >= 5 ? HY_TURN_AUDIO_POSITIONS : '…'} audio positions</text>
           </g>
-          <rect x="18" y="338" width="264" height="54" rx="7" fill="var(--bg)" stroke="var(--line)" />
-          <text x="28" y="359" class="code">E(160) = 13 + 8 = {HY_TURN_ENCODER_FRAMES}</text>
-          <text x="28" y="380" class="code">A(160) = ⌊22 ÷ 2⌋ = {HY_TURN_AUDIO_POSITIONS}</text>
-          <rect x="18" y="400" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="33" y="409" class="tag">{t('blue = sound', '蓝 = 声音')}</text>
-          <rect x="120" y="400" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="135" y="409" class="tag">{t('orange = padding', '橙 = 补帧')}</text>
-          <text data-next-question="empty-history" x="150" y="438" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Empty result: what remains?', '空结果留下什么？')}</text>
-          <text x="150" y="460" text-anchor="middle" class="footnote">{t('shape only · no timing', '只画形状 · 未测时间')}</text>
+          <rect x="18" y="224" width="264" height="34" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="239" class="code">E(160) = 13 + 8 = {HY_TURN_ENCODER_FRAMES}</text>
+          <text x="28" y="255" class="code">A(160) = ⌊22 ÷ 2⌋ = {HY_TURN_AUDIO_POSITIONS}</text>
+          <rect x="18" y="266" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="33" y="274" class="tag">{t('blue = sound', '蓝 = 声音')}</text>
+          <rect x="120" y="266" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="135" y="274" class="tag">{t('orange = padding', '橙 = 补帧')}</text>
+          <text data-next-question="empty-history" x="150" y="290" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Empty result: what remains?', '空结果留下什么？')}</text>
+          <text x="150" y="310" text-anchor="middle" class="footnote">{t('shape only · no timing', '只画形状 · 未测时间')}</text>
         {/if}
       {:else if cur.scene === 'emptyTurn'}
         <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-        <text x={phone ? 18 : 30} y={phone ? 44 : 58} class="small">{t(phone ? 'history = audio end + text per turn' : 'history = per-turn notes: audio end boundary + returned text', phone ? 'history = 每轮的声音边界 + 文字' : 'history = 每轮记录：声音结束边界 + 返回文字')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 40 : 58} class="small">{t(phone ? 'history = audio end + text per turn' : 'history = per-turn notes: audio end boundary + returned text', phone ? 'history = 每轮的声音边界 + 文字' : 'history = 每轮记录：声音结束边界 + 返回文字')}</text>
         {#if !phone}
           <g data-request="partial-1">
             <rect x="30" y="94" width="200" height="230" rx="9" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
@@ -330,35 +324,35 @@
           <text x="360" y="460" text-anchor="middle" class="footnote">{t('Constructed empty result · public state rule · not a model run', '构造空结果 · 公开状态规则 · 未运行模型')}</text>
         {:else}
           <g data-request="partial-1">
-            <rect x="18" y="62" width="264" height="82" rx="7" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="84" class="small strong">PARTIAL 1 · history = []</text>
-            <text x="28" y="107" class="code">is_final = false · {t('key present', '字段存在')}</text>
-            <text x="28" y="130" class="code" opacity={phase >= 1 ? 1 : 0.2}>pending_end = {fmt(pendingEndSample)}</text>
+            <rect x="18" y="52" width="264" height="56" rx="7" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="68" class="small strong">PARTIAL 1 · history = []</text>
+            <text x="28" y="86" class="code">is_final = false · {t('key present', '字段存在')}</text>
+            <text x="28" y="104" class="code" opacity={phase >= 1 ? 1 : 0.2}>pending_end = {fmt(pendingEndSample)}</text>
           </g>
           <g data-result="empty" opacity={phase >= 2 ? 1 : 0.2}>
-            <rect x="18" y="154" width="264" height="62" rx="7" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="177" class="code">generated_text = {phase >= 2 ? '""' : 'waiting'}</text>
-            <text x="28" y="200" class="code">{t('returned text', '返回文字')} = ""</text>
+            <rect x="18" y="116" width="264" height="48" rx="7" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="134" class="code">generated_text = {phase >= 2 ? '""' : 'waiting'}</text>
+            <text x="28" y="154" class="code">{t('returned text', '返回文字')} = ""</text>
           </g>
           <g data-history="partial-1" opacity={phase >= 3 ? 1 : 0.2}>
-            <rect x="18" y="226" width="264" height="92" rx="7" fill="var(--accent-soft)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="249" class="small strong">HISTORY · records = {historyCount}</text>
-            <text x="28" y="274" class="code">{historyCount ? '{ end_sample: 25,600,' : '[]'}</text>
-            {#if historyCount}<text x="28" y="299" class="code">text: "" }</text>{/if}
+            <rect x="18" y="172" width="264" height="60" rx="7" fill="var(--accent-soft)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="190" class="small strong">HISTORY · records = {historyCount}</text>
+            <text x="28" y="208" class="code">{historyCount ? '{ end_sample: 25,600,' : '[]'}</text>
+            {#if historyCount}<text x="28" y="226" class="code">text: "" }</text>{/if}
           </g>
-          <text x="150" y="340" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.2}>H1 = H0 ++ [(25,600, "")]</text>
-          <rect x="18" y="354" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="33" y="363" class="tag">{t('blue = retained record', '蓝 = 保留记录')}</text>
-          <text data-next-question="resubmit" x="150" y="398" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('Request 2: what is sent?', '请求 2 发送什么？')}</text>
-          <text x="150" y="440" text-anchor="middle" class="footnote">{t('constructed empty · public rule', '构造空结果 · 公开规则')}</text>
+          <text x="150" y="244" text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.2}>H1 = H0 ++ [(25,600, "")]</text>
+          <rect x="18" y="260" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="33" y="268" class="tag">{t('blue = retained record', '蓝 = 保留记录')}</text>
+          <text data-next-question="resubmit" x="150" y="290" text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{t('Request 2: what is sent?', '请求 2 发送什么？')}</text>
+          <text x="150" y="310" text-anchor="middle" class="footnote">{t('constructed empty · public rule', '构造空结果 · 公开规则')}</text>
         {/if}
       {:else if cur.scene === 'resubmit'}
         <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-        <text x={phone ? 18 : 30} y={phone ? 42 : 56} class="small">{t(phone ? 'cumulative = sample 0 through current end' : 'cumulative resubmission = sample 0 through the current end', phone ? '累计重发 = 从采样 0 到当前末尾' : '累计重发 = 从采样 0 到当前末尾的全部声音')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 38 : 56} class="small">{t(phone ? 'cumulative = sample 0 through current end' : 'cumulative resubmission = sample 0 through the current end', phone ? '累计重发 = 从采样 0 到当前末尾' : '累计重发 = 从采样 0 到当前末尾的全部声音')}</text>
         <g data-request="partial-2">
-          <rect x={phone ? 18 : 30} y={phone ? 54 : 78} width={phone ? 264 : 660} height={phone ? 56 : 64} rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
-          <text x={phone ? 28 : 48} y={phone ? 76 : 103} class="code">REQUEST 2 · audio 0–{fmt(HY_SEGMENT_SAMPLES)}</text>
-          <text x={phone ? 28 : 48} y={phone ? 98 : 128} class="code" opacity={phase >= 1 ? 1 : 0.2}>history = [{historyCount > 0 ? '{end_sample:25,600,text:""}' : 'waiting'}]</text>
+          <rect x={phone ? 18 : 30} y={phone ? 48 : 78} width={phone ? 264 : 660} height={phone ? 36 : 64} rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 3 : 1} />
+          <text x={phone ? 28 : 48} y={phone ? 62 : 103} class="code">REQUEST 2 · audio 0–{fmt(HY_SEGMENT_SAMPLES)}</text>
+          <text x={phone ? 28 : 48} y={phone ? 78 : 128} class="code" opacity={phase >= 1 ? 1 : 0.2}>history = [{historyCount > 0 ? '{end_sample:25,600,text:""}' : 'waiting'}]</text>
         </g>
         {#if !phone}
           <g data-turn="previous" opacity={phase >= 2 ? 1 : 0.2}>
@@ -394,39 +388,36 @@
           <text x="360" y="490" text-anchor="middle" class="footnote">{t('Request contents only · no cache-reuse or timing claim', '只画请求内容 · 不推断 cache 复用或耗时')}</text>
         {:else}
           <g data-turn="previous" opacity={phase >= 2 ? 1 : 0.2}>
-            <rect x="18" y="118" width="264" height="94" rx="7" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="137" class="small strong">{t('TURN 1 · previous', '第 1 轮 · 前一轮')}</text>
-            <text x="28" y="157" class="code">0–25,600 · 160 mel</text>
-            <text x="28" y="176" class="code" opacity={phase >= 3 ? 1 : 0.2}>21 encoder → 11 positions</text>
+            <rect x="18" y="90" width="264" height="56" rx="7" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="104" class="small strong">{t('TURN 1 · previous', '第 1 轮 · 前一轮')} · 0–25,600</text>
+            <text x="28" y="120" class="code" opacity={phase >= 3 ? 1 : 0.2}>160 mel → 21 encoder → 11 positions</text>
             {#each turnPositions as cell}
-              <rect data-position-cell="previous" x={28 + cell * 13} y="183" width="10" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 3 ? 1 : 0.2} />
+              <rect data-position-cell="previous" x={28 + cell * 13} y="128" width="10" height="7" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 3 ? 1 : 0.2} />
             {/each}
-            <text x="28" y="206" class="code" opacity={phase >= 3 ? 1 : 0.2}>"" + {HY_TURN_END} · {t('turn end', '本轮结束')}</text>
+            <text x="28" y="143" class="code" opacity={phase >= 3 ? 1 : 0.2}>"" + {HY_TURN_END} · {t('turn end', '本轮结束')}</text>
           </g>
           <g data-turn="current" opacity={phase >= 2 ? 1 : 0.2}>
-            <rect x="18" y="220" width="264" height="94" rx="7" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="239" class="small strong">{t('TURN 2 · current', '第 2 轮 · 当前轮')}</text>
-            <text x="28" y="259" class="code">25,600–51,200 · 160 mel</text>
-            <text x="28" y="278" class="code" opacity={phase >= 4 ? 1 : 0.2}>21 encoder → 11 positions</text>
+            <rect x="18" y="150" width="264" height="56" rx="7" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="164" class="small strong">{t('TURN 2 · current', '第 2 轮 · 当前轮')} · 25,600–51,200</text>
+            <text x="28" y="180" class="code" opacity={phase >= 4 ? 1 : 0.2}>160 mel → 21 encoder → 11 positions</text>
             {#each turnPositions as cell}
-              <rect data-position-cell="current" x={28 + cell * 13} y="285" width="10" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 4 ? 1 : 0.2} />
+              <rect data-position-cell="current" x={28 + cell * 13} y="188" width="10" height="7" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 4 ? 1 : 0.2} />
             {/each}
-            <text x="28" y="308" class="code" opacity={phase >= 4 ? 1 : 0.2}>{t('current answer · no EOT yet', '当前回答 · 还没有 EOT')}</text>
+            <text x="28" y="203" class="code" opacity={phase >= 4 ? 1 : 0.2}>{t('current answer · no EOT yet', '当前回答 · 还没有 EOT')}</text>
           </g>
-          <text x="150" y="330" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.2}>42 encoder · 11 + 11 = {HY_PARTIAL_AUDIO_POSITIONS}</text>
-          <text x="150" y="352" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>Hy-SimulMT → generated_text</text>
-          <text x="150" y="374" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>{HY_PARTIAL2_TEXT} · {t('joined partial', '拼接 partial')} = {HY_PARTIAL2_TEXT}</text>
-          <text x="150" y="396" text-anchor="middle" class="code" opacity={phase >= 6 ? 1 : 0.2}>{t('history records', 'history 记录数')} = {historyCount}</text>
-          <rect x="18" y="416" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="33" y="425" class="tag">{t('blue = audio + history', '蓝 = 声音 + 历史')}</text>
-          <rect x="180" y="416" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="195" y="425" class="tag">{t('orange = translation', '橙 = 译文')}</text>
-          <text data-next-question="fresh-final" x="150" y="456" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Final: still 22 positions?', 'final 还是 22 格吗？')}</text>
-          <text x="150" y="478" text-anchor="middle" class="footnote">{t('contents only · no timing', '只画内容 · 未测时间')}</text>
+          <text x="150" y="220" text-anchor="middle" class="code" opacity={phase >= 4 ? 1 : 0.2}>21 + 21 = 42 encoder · 11 + 11 = {HY_PARTIAL_AUDIO_POSITIONS}</text>
+          <text x="150" y="234" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>Hy-SimulMT → generated_text = {HY_PARTIAL2_TEXT}</text>
+          <text x="150" y="248" text-anchor="middle" class="code"><tspan opacity={phase >= 5 ? 1 : 0.2}>{t('joined partial', '拼接 partial')} = {HY_PARTIAL2_TEXT}</tspan><tspan opacity={phase >= 6 ? 1 : 0.2}> · {t('history records', 'history 记录数')} = {historyCount}</tspan></text>
+          <rect x="18" y="264" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="33" y="272" class="tag">{t('blue = audio + history', '蓝 = 声音 + 历史')}</text>
+          <rect x="180" y="264" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="195" y="272" class="tag">{t('orange = translation', '橙 = 译文')}</text>
+          <text data-next-question="fresh-final" x="150" y="292" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Final: still 22 positions?', 'final 还是 22 格吗？')}</text>
+          <text x="150" y="310" text-anchor="middle" class="footnote">{t('contents only · no timing', '只画内容 · 未测时间')}</text>
         {/if}
       {:else if cur.scene === 'freshFinal'}
         <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-        <text x={phone ? 18 : 30} y={phone ? 42 : 56} class="small">{t(phone ? 'fresh final = whole clip, no history' : 'fresh final = ordinary whole-segment translation · empty list ≠ omitted field', phone ? 'fresh final = 整段翻译，不带历史' : 'fresh final = 普通整段翻译 · 空列表 ≠ 省略字段')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 38 : 56} class="small">{t(phone ? 'fresh final = whole clip, no history' : 'fresh final = ordinary whole-segment translation · empty list ≠ omitted field', phone ? 'fresh final = 整段翻译，不带历史' : 'fresh final = 普通整段翻译 · 空列表 ≠ 省略字段')}</text>
         {#if !phone}
           <g data-panel="partial-final-comparison">
             <rect x="30" y="104" width="320" height="240" rx="9" fill="var(--bg)" stroke="var(--line)" />
@@ -464,40 +455,38 @@
           <text x="360" y="510" text-anchor="middle" class="footnote">{t('Prompt shape only · no speed or quality comparison', '只比较 prompt 形状 · 不比较速度或质量')}</text>
         {:else}
           <g data-panel="partial-final-comparison">
-            <rect x="18" y="58" width="264" height="130" rx="7" fill="var(--bg)" stroke="var(--line)" />
-            <text x="28" y="78" class="small strong">PARTIAL 2 · TWO TURNS</text>
-            <text x="28" y="98" class="code">{t('history present · simultaneous', 'history 存在 · 同声传译')}</text>
-            <text x="28" y="118" class="code">2 × (160 → 21 → 11)</text>
+            <rect x="18" y="48" width="264" height="64" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="62" class="small strong">PARTIAL 2 · TWO TURNS · {t('simultaneous', '同声传译')}</text>
+            <text x="28" y="78" class="code">{t('history present', 'history 存在')} · 2 × (160 → 21 → 11)</text>
             {#each partialCells as cell}
-              <rect data-partial-cell x={28 + cell * 10} y="128" width="8" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <rect data-partial-cell x={28 + cell * 10} y="86" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
             {/each}
-            <text x="28" y="154" class="code">11 + 11 = {HY_PARTIAL_AUDIO_POSITIONS} · 42 encoder</text>
-            <rect x="28" y="163" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="43" y="172" class="tag">{t('blue = audio positions', '蓝 = 音频位置')}</text>
+            <text x="28" y="104" class="code">11 + 11 = {HY_PARTIAL_AUDIO_POSITIONS} · 21 + 21 = {HY_SEGMENT_ENCODER_FRAMES}</text>
           </g>
           <g data-panel="fresh-final">
-            <rect x="18" y="198" width="264" height="164" rx="7" fill="var(--bg)" stroke={phase >= 1 && phase <= 4 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="218" class="small strong">FINAL · ONE WHOLE CLIP</text>
-            <text x="28" y="238" class="code" opacity={phase >= 1 ? 1 : 0.2}>commit · is_final = true</text>
-            <text x="28" y="258" class="code" opacity={phase >= 2 ? 1 : 0.2}>{t('history omitted · ordinary', phone ? '省略 history · 普通翻译' : '省略 history · 普通整段翻译')}</text>
-            <text x="28" y="278" class="code" opacity={phase >= 3 ? 1 : 0.2}>0–51,200 · {HY_SEGMENT_MEL_FRAMES} mel</text>
-            <text x="28" y="298" class="code" opacity={phase >= 3 ? 1 : 0.2}>{HY_SEGMENT_MEL_FRAMES} mel → {HY_SEGMENT_ENCODER_FRAMES} encoder</text>
+            <rect x="18" y="118" width="264" height="112" rx="7" fill="var(--bg)" stroke={phase >= 1 && phase <= 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="28" y="134" class="small strong">FINAL · {t('ORDINARY WHOLE CLIP', '普通整段翻译')}</text>
+            <text x="28" y="150" class="code" opacity={phase >= 1 ? 1 : 0.2}>commit · is_final = true</text>
+            <text x="28" y="166" class="code" opacity={phase >= 2 ? 1 : 0.2}>{t('history omitted · ordinary', phone ? '省略 history · 普通翻译' : '省略 history · 普通整段翻译')}</text>
+            <text x="28" y="182" class="code" opacity={phase >= 3 ? 1 : 0.2}>0–51,200 · {HY_SEGMENT_MEL_FRAMES} mel → {HY_SEGMENT_ENCODER_FRAMES} encoder</text>
             {#each finalCells as cell}
-              <rect data-final-cell x={28 + cell * 10} y="316" width="8" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 4 ? 1 : 0.2} />
+              <rect data-final-cell x={28 + cell * 10} y="190" width="8" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" opacity={phase >= 4 ? 1 : 0.2} />
             {/each}
-            <text x="28" y="342" class="code" opacity={phase >= 4 ? 1 : 0.2}>{phase >= 4 ? HY_FINAL_FULL_PAIRS : '…'} pairs = {phase >= 4 ? HY_FINAL_AUDIO_POSITIONS : '…'} positions</text>
-            <text x="28" y="360" class="tag" opacity={phase >= 4 ? 1 : 0.2}>{t('even chain · no odd tail', '偶数链 · 没有奇数尾')}</text>
+            <text x="28" y="208" class="code" opacity={phase >= 4 ? 1 : 0.2}>{phase >= 4 ? HY_FINAL_FULL_PAIRS : '…'} pairs = {phase >= 4 ? HY_FINAL_AUDIO_POSITIONS : '…'} positions</text>
+            <text x="28" y="224" class="tag" opacity={phase >= 4 ? 1 : 0.2}>{t('even chain · no odd tail', '偶数链 · 没有奇数尾')}</text>
           </g>
-          <text x="150" y="390" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>Hy-SimulMT → final = {HY_FINAL_TEXT}</text>
-          <text x="150" y="414" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.2}>{t('old history', '旧 history')}: {historyCount} · {t('not sent · no append', '未发送 · 未追加')}</text>
-          <rect x="18" y="424" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="33" y="433" class="tag">{t('orange = final translation', '橙 = 最终译文')}</text>
-          <text data-next-question="client-delivery" x="150" y="464" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Which text does the client keep?', '客户端保留哪份文字？')}</text>
-          <text x="150" y="490" text-anchor="middle" class="footnote">{t('shape only · no speed or quality claim', '只画形状 · 不比较速度或质量')}</text>
+          <text x="150" y="244" text-anchor="middle" class="code orange" opacity={phase >= 5 ? 1 : 0.2}>Hy-SimulMT → final = {HY_FINAL_TEXT}</text>
+          <text x="150" y="258" text-anchor="middle" class="code" opacity={phase >= 5 ? 1 : 0.2}>{t('old history', '旧 history')}: {historyCount} · {t('not sent · no append', '未发送 · 未追加')}</text>
+          <rect x="18" y="266" width="9" height="9" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="33" y="274" class="tag">{t('blue = positions', '蓝 = 音频位置')}</text>
+          <rect x="180" y="266" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="195" y="274" class="tag">{t('orange = final', '橙 = 最终译文')}</text>
+          <text data-next-question="client-delivery" x="150" y="292" text-anchor="middle" class="result" opacity={phase >= 6 ? 1 : 0}>{t('Which text does the client keep?', '客户端保留哪份文字？')}</text>
+          <text x="150" y="310" text-anchor="middle" class="footnote">{t('shape only · no speed or quality claim', '只画形状 · 不比较速度或质量')}</text>
         {/if}
       {:else if cur.scene === 'delivery'}
         <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
-        <text x={phone ? 18 : 30} y={phone ? 42 : 56} class="small">{t(phone ? 'transcription.segment = text update' : 'transcription.segment = one text update', 'transcription.segment = 一次文字更新')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 38 : 56} class="small">{t(phone ? 'transcription.segment = text update' : 'transcription.segment = one text update', 'transcription.segment = 一次文字更新')}</text>
         {#if !phone}
           <g data-result-recap="partial-1">
             <rect x="30" y="78" width="200" height="88" rx="8" fill="var(--bg)" stroke="var(--line)" />
@@ -543,33 +532,31 @@
           <text x="360" y="530" text-anchor="middle" class="footnote">{t('Event order, not measured timing · consume the final committed segment', '事件顺序，不是实测时间 · 读取最终 committed segment')}</text>
         {:else}
           <g data-result-recap="all">
-            <rect x="18" y="54" width="264" height="74" rx="7" fill="var(--bg)" stroke="var(--line)" />
-            <text x="28" y="76" class="code">partial 1: "" · history +1</text>
-            <text x="28" y="98" class="code orange">partial 2: 22 · {HY_PARTIAL2_TEXT} · 3200 ms</text>
-            <text x="28" y="120" class="code orange">final: 21 · {HY_FINAL_TEXT}</text>
+            <rect x="18" y="46" width="264" height="38" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="60" class="small">partial 1: "" · history +1</text>
+            <text x="28" y="76" class="small orange">partial 2: 22 · {HY_PARTIAL2_TEXT} · final: 21 · {HY_FINAL_TEXT}</text>
+            <rect x="200" y="51" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="215" y="60" class="tag">{t('orange = text', '橙 = 文字')}</text>
           </g>
           <g data-client-record>
-            <rect x="18" y="136" width="264" height="56" rx="7" fill="var(--bg)" stroke={phase >= 2 && phase <= 4 ? 'var(--gen)' : 'var(--line)'} />
-            <text x="28" y="157" class="small strong">CLIENT · segment 0</text>
-            <text data-client-text-value x="28" y="180" class="code orange">last_text = {clientText === '' ? '""' : clientText}</text>
+            <rect x="18" y="90" width="264" height="26" rx="7" fill="var(--bg)" stroke={phase >= 2 && phase <= 4 ? 'var(--gen)' : 'var(--line)'} />
+            <text data-client-text-value x="28" y="107" class="code orange">CLIENT 0 · last_text = {clientText === '' ? '""' : clientText}</text>
           </g>
           <g data-event-stream>
-            <rect x="18" y="200" width="264" height="208" rx="7" fill="var(--bg)" stroke="var(--line)" />
-            <text x="28" y="222" class="code" opacity={phase >= 1 ? 1 : 0.2}>partial 1: no transcription.segment</text>
-            <text x="28" y="246" class="code" opacity={phase >= 2 ? 1 : 0.2}>transcription.segment · is_final=false</text>
-            <text x="28" y="266" class="code" opacity={phase >= 2 ? 1 : 0.2}>{HY_PARTIAL2_TEXT} · audio_end_ms=3200</text>
-            <text x="28" y="290" class="code" opacity={phase >= 3 ? 1 : 0.2}>input_audio_buffer.committed · {t('closed', '声音关闭')}</text>
-            <text x="28" y="314" class="code orange" opacity={phase >= 4 ? 1 : 0.2}>transcription.segment · is_final=true</text>
-            <text x="28" y="334" class="code orange" opacity={phase >= 4 ? 1 : 0.2}>{HY_FINAL_TEXT}</text>
-            <text x="28" y="358" class="code" opacity={phase >= 5 ? 1 : 0.2}>committed_segments +{committedCount} · {t('kept', '留给完成事件')}</text>
-            <text x="28" y="382" class="code orange" opacity={phase >= 6 ? 1 : 0.2}>transcription.done →</text>
-            <text x="28" y="402" class="code orange" opacity={phase >= 6 ? 1 : 0.2}>transcription.completed · {HY_FINAL_TEXT}</text>
+            <rect x="18" y="122" width="264" height="150" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="136" class="code" opacity={phase >= 1 ? 1 : 0.2}>partial 1: no transcription.segment</text>
+            <text x="28" y="152" class="code" opacity={phase >= 2 ? 1 : 0.2}>transcription.segment · is_final=false</text>
+            <text x="28" y="168" class="code" opacity={phase >= 2 ? 1 : 0.2}>{HY_PARTIAL2_TEXT} · audio_end_ms=3200</text>
+            <text x="28" y="184" class="code" opacity={phase >= 3 ? 1 : 0.2}>input_audio_buffer.committed · {t('closed', '声音关闭')}</text>
+            <text x="28" y="200" class="code orange" opacity={phase >= 4 ? 1 : 0.2}>transcription.segment · is_final=true</text>
+            <text x="28" y="216" class="code orange" opacity={phase >= 4 ? 1 : 0.2}>{HY_FINAL_TEXT}</text>
+            <text x="28" y="232" class="code" opacity={phase >= 5 ? 1 : 0.2}>committed_segments +{committedCount} · {t('kept', '留给完成事件')}</text>
+            <text x="28" y="248" class="code orange" opacity={phase >= 6 ? 1 : 0.2}>transcription.done →</text>
+            <text x="28" y="264" class="code orange" opacity={phase >= 6 ? 1 : 0.2}>transcription.completed · {HY_FINAL_TEXT}</text>
           </g>
-          <text x="150" y="432" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0.2}>{t('RECAP · cumulative audio + history → partials', '回顾 · 累计声音 + 历史 → partial')}</text>
-          <text x="150" y="454" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0.2}>{t('whole audio + no history → final · 22 ≠ 21', '整段声音 + 不带历史 → final · 22 ≠ 21')}</text>
-          <rect x="18" y="470" width="9" height="9" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="33" y="479" class="tag">{t('orange = visible text', '橙 = 可见译文')}</text>
-          <text x="150" y="510" text-anchor="middle" class="footnote">{t('event order · consume final segment', '事件顺序 · 读取最终 segment')}</text>
+          <text x="150" y="284" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0.2}>{t('RECAP · cumulative audio + history → partials', '回顾 · 累计声音 + 历史 → partial')}</text>
+          <text x="150" y="300" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0.2}>{t('whole audio + no history → final · 22 ≠ 21', '整段声音 + 不带历史 → final · 22 ≠ 21')}</text>
+          <text x="150" y="316" text-anchor="middle" class="footnote">{t('event order · consume final segment', '事件顺序 · 读取最终 segment')}</text>
         {/if}
       {/if}
     </svg>
@@ -595,5 +582,6 @@
     .tag { font-size: 11px; }
     .footnote { font-size: 11px; }
     :global(.controls .buttons .chapter) { max-width: 50%; }
+    :global(.controls .caption) { min-height: calc(1.05rem * var(--lh) * 4); }
   }
 </style>
