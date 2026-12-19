@@ -1,5 +1,13 @@
 # Omni Ch.28 · Higgs TTS: delay, restore and stream
 
+## 2026-12-19 协调固定复审：`33513306c1`，Step 5 与 Step 4→5 接缝
+
+- 固定 `33513306c1f5c187e4fa95e5fa7f46b0527dad18`，只审 **Step 5 与 Step 4→5 接缝**；不扩更晚 `d7a3978505`、其他步或全章，Ch.28 保持 `ready:false`。
+- **Step 5 与接缝各：易读 12/12；原十二项 24/24；0 内容洞、0 最终显示洞；scoped GO。** 本轮新增／关闭 finding **0／0**。
+- 固定 build **144 页**，目标 readability、deep-check、zh-check 与英中三宽 mobile 全过；transcript 两次同 SHA-256 `b35fb3ce32db798b6223e31478b821a7ed222b26afaf67292b80ff95d65f5d56`。
+- 权威审计 **13 stage entries、57 stage states（含 2 reduced）、8 deep entries，failures=[]**；census **M1／S0／F0／X0**；最低桌面／手机字 **11.000006／11.000004 CSS px**，手机 controls 最大底边 **842 < 844 CSS px**。direct／previous 入口覆盖接缝，中文 390 px 代表图已目检。
+- 主线程核对 r7 在 EOC 前 append `[E,E,18]`；构造记录不冒充真实 Higgs／vocoder／GPU 运行。独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读、辅助技术和全站回归未运行。证据 `state/coord-1219-2200-review/fixed-review.md`、`k1-audit/report-s5.json`。
+
 ## 2026-12-19 Author review · Step 5 draft
 
 Scope: Step 5 and the Step 4→5 seam. The draft adds post-delay EOC wind-down. Reverse-delay and streaming remain for later steps. The chapter remains `ready:false`.

@@ -1,5 +1,13 @@
 # 第 49 章评分卡
 
+## 2026-12-19 协调固定复审：`13663b240e`，Step 3 与 Step 2→3 接缝
+
+- 固定 `13663b240eb57228ca0f5ed82feda87b88232e8c`，只审 **Step 3 与 Step 2→3 接缝**；不扩其他步或全章，Ch.49 保持 `ready:false`。
+- **Step 3 与接缝各：易读 12/12；原十二项 24/24；0 内容洞、0 最终显示洞；scoped GO。** 本轮新增／关闭 finding **0／0**；ML-208 属 Ch.48，不在本步 verdict 内。
+- 固定 build **144 页**，目标 readability、deep-check、zh-check 与英中三宽 mobile 全过；transcript 两次同 SHA-256 `f4b8644be30c23375c280f8d338158ab939fc024a3fa10d74865dc4800da9dc6`。
+- 权威审计 **13 stage entries、68 stage states（含 2 reduced）、8 deep entries，failures=[]**；census **M1／S0／F0／X0**；最低桌面／手机字 **10.80625／10.08333 CSS px**，手机 controls 最大底边 **837.734375 < 844 CSS px**。direct／previous 入口覆盖接缝，中文 390 px 代表图已目检。零状态的 `k2-audit/report-s3.json` 未采用。
+- 主线程核对构造算例 `D=4+16+32+32+16=100`，最终 caption 与 ARIA 一致；未运行真实指令／kernel／模型／GPU。独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读、辅助技术和全站回归未运行。证据 `state/coord-1219-2200-review/fixed-review.md`、`k2-audit-final/report-s3.json`。
+
 ## 2026-12-19 Step 3：四组贡献累计到 D=100（待协调固定复审）
 
 - **范围**：只新增 Step 3 与 Step 2→3 接缝，章保持 `ready:false`。同一个输出格从 C=4 开始，逐组加入 16、32、32、16，当前合计为 20、52、84、100。
