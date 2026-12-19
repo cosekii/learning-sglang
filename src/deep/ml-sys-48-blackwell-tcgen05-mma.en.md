@@ -57,3 +57,52 @@ The `128 × 16` tile, 16-wide K iterations, same-region update and `accum` behav
 ### Next
 
 Step 2 keeps the completed value 224 and asks who issues the tile operation. It separates issuing an asynchronous MMA from the completion checks that let the `tcgen05.ld` consumer read the result.
+
+## Step 2 · One issuer, then safe consumption
+
+> **In one line:** One elected thread issues the tile, then an mbarrier, a fence and a register-load wait make 224 safe for output to read.
+
+### On the stage
+
+- **ISSUE** defines an elected thread as one chosen worker. Only that thread issues `tcgen05.mma` for the whole tile. The other threads do not submit copies. The operation is asynchronous: it starts now and finishes later.
+- **COMMIT** keeps the same thread. `tcgen05.commit` makes one mbarrier track the asynchronous operations that thread already issued. The mbarrier is a completion tracker. A commit is not a completed MMA, so D is still not ready.
+- **MMA COMPLETE** changes only after the hardware finishes. The completed arithmetic from Step 1 is now `D=224` in TMEM, and the hardware signals completion through the mbarrier.
+- **CONSUMER GATE** completes the wait for that mbarrier, then executes `tcgen05.fence::after_thread_sync`. The wait blocks consumption until the signal. The fence orders the completion notification before the subsequent TMEM access. Only then may `tcgen05.ld` start.
+- **REGISTER LOAD** starts `tcgen05.ld`, which copies 224 from TMEM toward registers. This load is asynchronous too. `tcgen05.wait::ld` must complete before the destination registers are usable, matching Ch. 47 Step 5.
+- **OUTPUT** reveals `D=224` in registers only after the load wait. Output may then read it. The six cards remain visible in the final and reduced-motion frames, preserving `issue → commit → signal → wait + fence → load + wait → output`. The phone keeps the same order and states in shorter rows.
+
+### Formula and symbols
+
+$$\operatorname{issue}_{1}\rightarrow\operatorname{commit}\rightarrow\operatorname{signal}\rightarrow(\operatorname{wait},\operatorname{fence})\rightarrow\operatorname{ld}+\operatorname{wait::ld}\rightarrow\operatorname{output}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $\operatorname{issue}_{1}$ | One elected thread issuing the whole tile | The `1 elected thread` card |
+| $\operatorname{commit}$ | `tcgen05.commit`, which associates prior asynchronous work with an mbarrier | The same thread on the second card |
+| $\operatorname{signal}$ | Hardware completion reported through that mbarrier | The `D=224` completion card |
+| $\operatorname{wait}$ | The consumer's wait for the corresponding mbarrier | The consumer-gate card |
+| $\operatorname{fence}$ | `tcgen05.fence::after_thread_sync`, which orders completion before TMEM access | The consumer-gate card |
+| $\operatorname{ld}+\operatorname{wait::ld}$ | `tcgen05.ld` and the wait for its destination registers | The register-load card |
+
+### The numbers on the stage
+
+The slide uses one elected thread and one mbarrier. It keeps the completed arithmetic value 224 from Step 1 rather than calculating it again.
+
+| Point in the sequence | D's state | What the consumer may do |
+|---|---|---|
+| Issue and commit | not ready | wait for the MMA |
+| Hardware complete and mbarrier signal | 224 in TMEM | finish the mbarrier wait and fence |
+| `tcgen05.ld` running | 224 moving from TMEM to registers | wait for the load |
+| `tcgen05.wait::ld` complete | 224 in registers | output may read |
+
+These are ordering states, not elapsed times or instruction counts beyond the one issuer, one mbarrier and one register-load wait shown on the cards.
+
+### Source and scope
+
+Single-thread issue and the completion protocol come from [Modern GPU Programming for ML Systems, “How `tcgen05.mma` Executes” and “The Accumulator in TMEM”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_tensor_cores/index.md#how-tcgen05mma-executes), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. The source states that one elected thread issues the tile, the same thread can use `tcgen05.commit` to make an mbarrier track prior operations, hardware signals completion, the consumer waits and executes `tcgen05.fence::after_thread_sync`, and `tcgen05.wait::ld` precedes use of the destination registers. [NVIDIA PTX ISA 8.7, CUDA 12.8.0](https://docs.nvidia.com/cuda/archive/12.8.0/parallel-thread-execution/index.html#tensorcore-5th-generation-instructions-tcgen05-mma) supplies the instruction names.
+
+**Not expanded in this deep dive:** the exact mbarrier wait instruction, `cta_group` layouts, descriptor fields, scale factors, timing and performance. The constructed sequence does not prove that an unsynchronized read is safe. No instruction, kernel, model or GPU ran.
+
+### Next
+
+The planned next slide asks how `cta_group` changes the TMEM accumulator map. It is not a ready slide or a forward navigation link yet.

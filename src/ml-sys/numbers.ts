@@ -3166,3 +3166,12 @@ if (TCGEN05_FIRST_PARTIAL !== 32
   || TCGEN05_OLD_D + TCGEN05_FIRST_PARTIAL === TCGEN05_FINAL_D) {
   throw new Error('tcgen05 K-slice accumulation account drifted');
 }
+
+// Chapter 48 Step 2: one elected issuer and one register-load wait.
+export const TCGEN05_ISSUING_THREADS = 1;
+export const TCGEN05_MBARRIER_COUNT = 1;
+export const TCGEN05_LD_WAITS = 1;
+
+if (TCGEN05_ISSUING_THREADS !== 1 || TCGEN05_MBARRIER_COUNT !== 1 || TCGEN05_LD_WAITS !== 1) {
+  throw new Error('tcgen05 completion-protocol account drifted');
+}

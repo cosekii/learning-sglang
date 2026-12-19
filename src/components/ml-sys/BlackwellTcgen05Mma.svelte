@@ -10,6 +10,7 @@
     TCGEN05_OLD_D, TCGEN05_FIRST_A, TCGEN05_FIRST_B,
     TCGEN05_SECOND_A, TCGEN05_SECOND_B,
     TCGEN05_FIRST_PARTIAL, TCGEN05_SECOND_PARTIAL, TCGEN05_FINAL_D,
+    TCGEN05_ISSUING_THREADS, TCGEN05_MBARRIER_COUNT, TCGEN05_LD_WAITS,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -47,10 +48,52 @@
       phoneZh: `第 2 段后才是最终结果`,
     },
   ];
+  const completionActions: Action[] = [
+    {
+      en: 'One elected thread issues the whole tile. The others submit no copies.',
+      zh: '一个当选线程发起整个 tile，其他线程不重复提交。',
+      phoneEn: '1 elected thread issues · no copies',
+      phoneZh: '1 个当选线程发起 · 不重复提交',
+    },
+    {
+      en: 'The same thread commits. An mbarrier now tracks the asynchronous MMA.',
+      zh: '同一线程执行 commit，mbarrier 开始跟踪这次异步 MMA。',
+      phoneEn: 'commit → mbarrier tracks the MMA',
+      phoneZh: 'commit → mbarrier 跟踪 MMA',
+    },
+    {
+      en: `Hardware finishes D=${TCGEN05_FINAL_D} and signals completion through the mbarrier.`,
+      zh: `硬件完成 D=${TCGEN05_FINAL_D}，通过 mbarrier 发出完成信号。`,
+      phoneEn: `D=${TCGEN05_FINAL_D} done → mbarrier signal`,
+      phoneZh: `D=${TCGEN05_FINAL_D} 完成 → mbarrier 信号`,
+    },
+    {
+      en: 'The consumer waits, then fences that completion before any TMEM load.',
+      zh: '消费者先等待，再用 fence 把完成通知排在 TMEM 读取前。',
+      phoneEn: 'wait + fence → allow tcgen05.ld',
+      phoneZh: '等待 + fence → 允许 tcgen05.ld',
+    },
+    {
+      en: 'tcgen05.ld starts. Its destination registers still need wait::ld.',
+      zh: 'tcgen05.ld 开始，目的地 register 仍需 wait::ld。',
+      phoneEn: 'load running · registers not ready',
+      phoneZh: '装入中 · register 未就绪',
+    },
+    {
+      en: `The load wait completes. Output may read D=${TCGEN05_FINAL_D} from registers.`,
+      zh: `装入等待完成，输出可以读取 register 中的 D=${TCGEN05_FINAL_D}。`,
+      phoneEn: `wait::ld done · output reads ${TCGEN05_FINAL_D}`,
+      phoneZh: `wait::ld 完成 · 输出读取 ${TCGEN05_FINAL_D}`,
+    },
+  ];
   const steps = [{
     caption: `Two K slices update one TMEM tile. The first overwrites it; the second adds to it.`,
     captionZh: `两段 K 先后更新同一块 TMEM。第一段直接写入，第二段累加。`,
     actions: accumulationActions, desktopH: 600, phoneH: 330,
+  }, {
+    caption: `One thread issues the tile. Completion checks make ${TCGEN05_FINAL_D} safe to read.`,
+    captionZh: `一个线程发起整个 tile。完成检查通过后，才能读取 ${TCGEN05_FINAL_D}。`,
+    actions: completionActions, desktopH: 600, phoneH: 330,
   }];
 
   let step = $state(0);
@@ -106,6 +149,7 @@
     return phase < 2 ? 'waiting' : phase === 2 ? 'current' : 'complete';
   };
   const accumulatorState = $derived(phase === 1 || phase === 3 ? 'current' : phase === 0 ? 'old' : 'held');
+  const completionState = (index: number) => phase < index ? 'waiting' : phase === index ? 'current' : 'complete';
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -170,7 +214,7 @@
               <rect x="20" y="410" width="680" height="116" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x="360" y="444" class="total" text-anchor="middle">{t('Arithmetic after slice 1: 32 · slice 2 not yet added: 192', '第 1 段后的算术：32 · 第 2 段尚未加入：192')}</text>
               <text x="360" y="478" class="total" text-anchor="middle">{TCGEN05_FIRST_PARTIAL} + {TCGEN05_SECOND_PARTIAL} = {TCGEN05_FINAL_D}</text>
-              <text x="360" y="504" class="small" text-anchor="middle">{t('This is an arithmetic account; the next slide covers safe consumption.', '这里只记算术；下一步讲消费者何时能安全读取。')}</text>
+              <text x="360" y="504" class="small" text-anchor="middle">{t('Next · who issues the tile, and when is 224 safe to read?', '下一步 · 谁发起整个 tile，何时才能安全读取 224？')}</text>
             {/if}
           </g>
         {:else}
@@ -209,6 +253,134 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed 2×16-wide K · no GPU ran', '构造两段 16 宽 K · 未运行 GPU') : t('two constructed 16-wide K slices · no instruction, kernel or GPU ran', '构造的两段 16 宽 K · 未运行指令、kernel 或 GPU')}</text>
+      {:else}
+        <text x={phone ? 8 : 20} y={phone ? 18 : 30} class="title">{phone ? t('Issue → completion → output', '发起 → 完成 → 输出') : t('One issuer, then a safe path to output', '一个发起者，再到安全输出')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 34 : 52} class="label">{phone ? t('elected = chosen worker · async = finish later', '当选 = 选出的计算单元 · async = 稍后完成') : t('elected thread = one chosen worker · async = start now, finish later', '当选线程 = 选出的一个计算单元 · async = 现在开始，稍后完成')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 52 : 76} class="action">{actionText}</text>
+        <g data-mech="blue-key">
+          <rect x={phone ? 8 : 560} y={phone ? 274 : 548} width={phone ? 10 : 12} height={phone ? 10 : 12} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 24 : 578} y={phone ? 285 : 559} class="tag">{t('blue = current', '蓝色 = 当前')}</text>
+        </g>
+
+        {#if !phone}
+          <g data-mech="issue" data-state={completionState(0)} data-values={`threads=${TCGEN05_ISSUING_THREADS};tile=whole;async=start now,finish later`} class:current-field={phase === 0}>
+            <rect x="20" y="104" width="208" height="178" rx="10" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="36" y="130" class="boxtitle">1 · ISSUE</text>
+            <text x="36" y="158" class="small">{TCGEN05_ISSUING_THREADS} {t('elected thread', '个当选线程')}</text>
+            <text x="36" y="184" class="small">tcgen05.mma · whole tile</text>
+            <text x="36" y="210" class="small">{t('async = start now, finish later', 'async = 现在开始，稍后完成')}</text>
+            <text x="36" y="252" class="tag">{t('other threads: no copies', '其他线程：不重复提交')}</text>
+          </g>
+          <g data-mech="commit" data-state={completionState(1)} data-values={`sameThread=true;mbarrier=${TCGEN05_MBARRIER_COUNT};tracks=async MMA;complete=false`} class:current-field={phase === 1}>
+            <rect x="256" y="104" width="208" height="178" rx="10" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="272" y="130" class="boxtitle">2 · COMMIT</text>
+            {#if phase >= 1}
+              <text x="272" y="158" class="small">same thread · tcgen05.commit</text>
+              <text x="272" y="184" class="small">{t('mbarrier tracks the MMA', 'mbarrier 跟踪这次 MMA')}</text>
+              <text x="272" y="210" class="small">commit ≠ complete</text>
+            {:else}
+              <text x="272" y="170" class="small">{t('waiting for the issue', '等待发起')}</text>
+            {/if}
+            <text x="272" y="252" class="tag">{TCGEN05_MBARRIER_COUNT} {t('mbarrier = completion tracker', '个 mbarrier = 完成跟踪器')}</text>
+          </g>
+          <g data-mech="mma-complete" data-state={completionState(2)} data-values={`D=${TCGEN05_FINAL_D};at=TMEM;signal=mbarrier`} class:current-field={phase === 2}>
+            <rect x="492" y="104" width="208" height="178" rx="10" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="508" y="130" class="boxtitle">3 · MMA COMPLETE</text>
+            {#if phase >= 2}
+              <text x="508" y="162" class="total">D={TCGEN05_FINAL_D}</text>
+              <text x="508" y="190" class="small">{t('in TMEM', '在 TMEM 中')}</text>
+              <text x="508" y="218" class="small">{t('hardware signals mbarrier', '硬件通过 mbarrier 发出信号')}</text>
+            {:else}
+              <text x="508" y="170" class="small">{t('D · not ready', 'D · 未准备好')}</text>
+              <text x="508" y="198" class="small">{t('MMA still running', 'MMA 仍在运行')}</text>
+            {/if}
+            <text x="508" y="252" class="tag">{t('the arithmetic from Step 1', '第 1 步的算术结果')}</text>
+          </g>
+          <g data-mech="consumer-gate" data-state={completionState(3)} data-values="wait=done;fence=after_thread_sync;next=tcgen05.ld" class:current-field={phase === 3}>
+            <rect x="20" y="310" width="208" height="178" rx="10" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="36" y="336" class="boxtitle">4 · CONSUMER GATE</text>
+            {#if phase >= 3}
+              <text x="36" y="364" class="small">{t('mbarrier wait done', 'mbarrier 等待完成')}</text>
+              <text x="36" y="390" class="tiny">tcgen05.fence::</text>
+              <text x="36" y="410" class="tiny">after_thread_sync</text>
+              <text x="36" y="436" class="small">{t('completion → TMEM access', '完成通知 → TMEM 访问')}</text>
+            {:else}
+              <text x="36" y="376" class="small">{t('consumer waits', '消费者等待')}</text>
+              <text x="36" y="404" class="small">{t('no TMEM load yet', '尚不读取 TMEM')}</text>
+            {/if}
+            <text x="36" y="460" class="tag">{t('then tcgen05.ld may start', '随后 tcgen05.ld 才能开始')}</text>
+          </g>
+          <g data-mech="register-load" data-state={completionState(4)} data-values={`D=${TCGEN05_FINAL_D};from=TMEM;to=registers;wait=tcgen05.wait::ld`} class:current-field={phase === 4}>
+            <rect x="256" y="310" width="208" height="178" rx="10" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="272" y="336" class="boxtitle">5 · REGISTER LOAD</text>
+            {#if phase >= 4}
+              <text x="272" y="364" class="small">tcgen05.ld</text>
+              <text x="272" y="392" class="small">TMEM → registers</text>
+              <text x="272" y="420" class="small">{phase === 4 ? t('load running', '装入中') : t('load complete', '装入完成')}</text>
+            {:else}
+              <text x="272" y="376" class="small">{t('load blocked', '装入未开始')}</text>
+            {/if}
+            <text x="272" y="460" class="tag">tcgen05.wait::ld · {TCGEN05_LD_WAITS} wait</text>
+          </g>
+          <g data-mech="output" data-state={completionState(5)} data-values={`D=${TCGEN05_FINAL_D};at=registers;consumer=output`} class:current-field={phase === 5}>
+            <rect x="492" y="310" width="208" height="178" rx="10" fill={phase === 5 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="508" y="336" class="boxtitle">6 · OUTPUT</text>
+            {#if phase >= 5}
+              <text x="508" y="368" class="total">D={TCGEN05_FINAL_D}</text>
+              <text x="508" y="396" class="small">{t('in registers', '在 register 中')}</text>
+              <text x="508" y="424" class="small">{t('output may read', '输出可以读取')}</text>
+            {:else}
+              <text x="508" y="376" class="small">{t('output blocked', '输出未开始')}</text>
+              <text x="508" y="404" class="small">{t('registers not usable', 'register 尚不能使用')}</text>
+            {/if}
+            <text x="508" y="460" class="tag">{t('same value, safe consumer', '同一个值，安全的消费者')}</text>
+          </g>
+          <rect x="20" y="510" width="680" height="54" rx="9" fill="var(--panel)" stroke="var(--line)" />
+          <text x="360" y="542" class="small" text-anchor="middle">{t('issue → commit → signal → wait + fence → load + wait → output', '发起 → commit → 信号 → 等待 + fence → 装入 + 等待 → 输出')}</text>
+        {:else}
+          <g data-mech="issue" data-state={completionState(0)} data-values={`threads=${TCGEN05_ISSUING_THREADS};tile=whole;async=start now,finish later`} class:current-field={phase === 0}>
+            <rect x="6" y="58" width="288" height="30" rx="7" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="69" class="boxtitle">1 ISSUE · {TCGEN05_ISSUING_THREADS} {t('elected thread · no copies', '个当选线程 · 不重复提交')}</text>
+            <text x="14" y="83" class="small">{t('whole tile · async = start now, finish later', '整个 tile · async = 现在开始，稍后完成')}</text>
+          </g>
+          <g data-mech="commit" data-state={completionState(1)} data-values={`sameThread=true;mbarrier=${TCGEN05_MBARRIER_COUNT};tracks=async MMA;complete=false`} class:current-field={phase === 1}>
+            <rect x="6" y="94" width="288" height="30" rx="7" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="105" class="boxtitle">{t('2 COMMIT ≠ COMPLETE · same thread', '2 COMMIT ≠ COMPLETE · 同一线程')}</text>
+            {#if phase >= 1}
+              <text x="14" y="119" class="small">{t('tcgen05.commit → mbarrier tracks MMA', 'tcgen05.commit → mbarrier 跟踪 MMA')}</text>
+            {:else}<text x="14" y="119" class="small">{t('waiting for the issue', '等待发起')}</text>{/if}
+          </g>
+          <g data-mech="mma-complete" data-state={completionState(2)} data-values={`D=${TCGEN05_FINAL_D};at=TMEM;signal=mbarrier`} class:current-field={phase === 2}>
+            <rect x="6" y="130" width="288" height="30" rx="7" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="141" class="boxtitle">3 MMA COMPLETE</text>
+            {#if phase >= 2}
+              <text x="14" y="155" class="small">D={TCGEN05_FINAL_D} {t('in TMEM · hardware signals mbarrier', '在 TMEM · 硬件通过 mbarrier 发出信号')}</text>
+            {:else}<text x="14" y="155" class="small">{t('D not ready · MMA running', 'D 未准备好 · MMA 运行中')}</text>{/if}
+          </g>
+          <g data-mech="consumer-gate" data-state={completionState(3)} data-values="wait=done;fence=after_thread_sync;next=tcgen05.ld" class:current-field={phase === 3}>
+            <rect x="6" y="166" width="288" height="30" rx="7" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="177" class="boxtitle">4 CONSUMER GATE → TMEM LOAD</text>
+            {#if phase >= 3}
+              <text x="14" y="191" class="small">{t('wait done', '等待完成')} · tcgen05.fence::after_thread_sync</text>
+            {:else}<text x="14" y="191" class="small">{t('consumer waits · no TMEM load yet', '消费者等待 · 尚不读取 TMEM')}</text>{/if}
+          </g>
+          <g data-mech="register-load" data-state={completionState(4)} data-values={`D=${TCGEN05_FINAL_D};from=TMEM;to=registers;wait=tcgen05.wait::ld`} class:current-field={phase === 4}>
+            <rect x="6" y="202" width="288" height="30" rx="7" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="213" class="boxtitle">{phase < 4 ? '5 REGISTER LOAD' : phase === 4 ? t('5 LOAD · running', '5 装入 · 运行中') : t('5 LOAD · complete', '5 装入 · 完成')}</text>
+            {#if phase >= 4}
+              <text x="14" y="227" class="small">tcgen05.ld → registers · tcgen05.wait::ld</text>
+            {:else}<text x="14" y="227" class="small">{t('load blocked', '装入未开始')}</text>{/if}
+          </g>
+          <g data-mech="output" data-state={completionState(5)} data-values={`D=${TCGEN05_FINAL_D};at=registers;consumer=output`} class:current-field={phase === 5}>
+            <rect x="6" y="238" width="288" height="30" rx="7" fill={phase === 5 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="249" class="boxtitle">6 OUTPUT</text>
+            {#if phase >= 5}
+              <text x="14" y="263" class="small">D={TCGEN05_FINAL_D} {t('in registers · output may read', '在 register · 输出可以读取')}</text>
+            {:else}<text x="14" y="263" class="small">{t('output blocked · registers not usable', '输出未开始 · register 尚不能使用')}</text>{/if}
+          </g>
+        {/if}
+        {#if phase >= 5}<text x={W / 2} y={H - 26} class="footnote" text-anchor="middle">{phone ? t('next planned: cta_group changes the TMEM map?', '下一规划：cta_group 怎样改变 TMEM 映射？') : t('Next planned · how does cta_group change the TMEM map?', '下一步规划 · cta_group 怎样改变 TMEM 映射？')}</text>{/if}
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('mbarrier wait not expanded · no GPU ran', '不展开 mbarrier 等待指令 · 未运行 GPU') : t('constructed completion order · exact mbarrier wait instruction and performance not expanded · no GPU ran', '构造完成顺序 · 不展开 mbarrier 等待指令和性能 · 未运行 GPU')}</text>
       {/if}
     </svg>
   </div>

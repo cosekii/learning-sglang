@@ -57,3 +57,52 @@ $$D^{(2)}=D^{(1)}+P^{(2)}=32+192=224$$
 ### 接下来
 
 第 2 步沿用已完成的 224，追问谁发起整个 tile 运算。它把发起异步 MMA 与完成检查分开；完成检查通过后，`tcgen05.ld` 消费者才能读取结果。
+
+## 第 2 步 · 一个发起者，再到安全消费
+
+> **一句话：** 一个当选线程发起整个 tile，随后经过 mbarrier、fence 和 register 装入等待，输出才能安全读取 224。
+
+### 图上是什么
+
+- **ISSUE** 把当选线程解释为选出的一个计算单元。只有这个线程为整个 tile 发起 `tcgen05.mma`，其他线程不重复提交。这个操作是 async：现在开始，稍后完成。
+- **COMMIT** 保留同一个线程。`tcgen05.commit` 让一个 mbarrier 跟踪该线程已经发起的异步操作。mbarrier 是完成跟踪器。commit 不等于 MMA 已完成，所以 D 仍未准备好。
+- **MMA COMPLETE** 只在硬件完成后改变。第 1 步的算术结果现在是 TMEM 中的 `D=224`，硬件通过 mbarrier 发出完成信号。
+- **CONSUMER GATE** 先完成对 mbarrier 的等待，再执行 `tcgen05.fence::after_thread_sync`。等待让消费者在信号前不能读取，fence 把完成通知排在后续 TMEM 访问之前。之后 `tcgen05.ld` 才能开始。
+- **REGISTER LOAD** 启动 `tcgen05.ld`，把 224 从 TMEM 装向 register。装入也是 async，必须等 `tcgen05.wait::ld` 完成，目的地 register 才能使用。这与第 47 章第 5 步相同。
+- **OUTPUT** 只在装入等待完成后显示 register 中的 `D=224`，输出随后可以读取。末相和减少动态效果的画面都保留六张卡，完整复述 `发起 → commit → 信号 → 等待 + fence → 装入 + 等待 → 输出`。手机用较短行保留同样的顺序和状态。
+
+### 公式和符号
+
+$$\operatorname{issue}_{1}\rightarrow\operatorname{commit}\rightarrow\operatorname{signal}\rightarrow(\operatorname{wait},\operatorname{fence})\rightarrow\operatorname{ld}+\operatorname{wait::ld}\rightarrow\operatorname{output}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $\operatorname{issue}_{1}$ | 一个当选线程为整个 tile 发起指令 | 图上的 `1 elected thread` 卡 |
+| $\operatorname{commit}$ | `tcgen05.commit`，把先前的异步操作交给 mbarrier 跟踪 | 第二张卡上的同一线程 |
+| $\operatorname{signal}$ | 硬件通过 mbarrier 报告完成 | `D=224` 完成卡 |
+| $\operatorname{wait}$ | 消费者对相应 mbarrier 的等待 | 消费者门槛卡 |
+| $\operatorname{fence}$ | `tcgen05.fence::after_thread_sync`，把完成通知排在 TMEM 访问前 | 消费者门槛卡 |
+| $\operatorname{ld}+\operatorname{wait::ld}$ | `tcgen05.ld` 和目的地 register 的装入等待 | register 装入卡 |
+
+### 代入图上的数
+
+本步使用一个当选线程和一个 mbarrier，数值沿用第 1 步已经完成的 224，不重新计算。
+
+| 顺序位置 | D 的状态 | 消费者可以做什么 |
+|---|---|---|
+| 发起与 commit | 未准备好 | 等待 MMA |
+| 硬件完成与 mbarrier 信号 | TMEM 中的 224 | 完成 mbarrier 等待和 fence |
+| `tcgen05.ld` 运行中 | 224 正从 TMEM 装向 register | 等待装入 |
+| `tcgen05.wait::ld` 完成 | register 中的 224 | 输出可以读取 |
+
+这些状态只表示顺序，不表示耗时。除卡上写出的一个发起者、一个 mbarrier 和一次 register 装入等待外，本步不增加指令计数。
+
+### 来源和边界
+
+单线程发起与完成协议来自 [Modern GPU Programming for ML Systems 的「How `tcgen05.mma` Executes」和「The Accumulator in TMEM」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_tensor_cores/index.md#how-tcgen05mma-executes)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`。来源说明一个当选线程发起整个 tile，同一线程可用 `tcgen05.commit` 让 mbarrier 跟踪先前操作，硬件发出完成信号，消费者等待并执行 `tcgen05.fence::after_thread_sync`，使用目的地 register 前还要执行 `tcgen05.wait::ld`。指令名同时对照 [NVIDIA PTX ISA 8.7，CUDA 12.8.0](https://docs.nvidia.com/cuda/archive/12.8.0/parallel-thread-execution/index.html#tensorcore-5th-generation-instructions-tcgen05-mma)。
+
+**不在本步深入展开：** 具体的 mbarrier 等待指令、`cta_group` 布局、descriptor 字段、scale factor、耗时和性能。构造顺序不证明未经同步的读取是安全的。本例没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+下一张规划中的 slide 会问 `cta_group` 怎样改变 TMEM 累计结果映射。它还不是已就绪 slide，也没有前向导航链接。

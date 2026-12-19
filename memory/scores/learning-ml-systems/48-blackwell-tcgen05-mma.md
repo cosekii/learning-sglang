@@ -1,5 +1,21 @@
 # 第 48 章评分卡
 
+## 2026-12-18 ML-208 Step 2：一个发起者与完成等待（待协调固定复审）
+
+- **范围**：只新增 Step 2 及 Step 1→2 接缝，不改 Ch.47 或其他章。ML-172、ML-183～185、ML-197、ML-199～207 已有作者覆盖，ML-208 是最老仍有未实现机制的 P1。章继续保持 `ready:false`，`cta_group` 留给后续步，不把本段扩成全章通过。
+- **机制与来源**：固定 `chapter_tensor_cores/index.md` 的「How `tcgen05.mma` Executes」和「The Accumulator in TMEM」。一个当选线程发起整个 tile，同一线程用 `tcgen05.commit` 让 mbarrier 跟踪先前异步操作；硬件完成后 D=224 在 TMEM 并发出信号。消费者完成 mbarrier 等待并执行 `tcgen05.fence::after_thread_sync`，再经 `tcgen05.ld` 和 `tcgen05.wait::ld`，输出才能读取 register 中的 224。具体 mbarrier 等待指令、布局和性能不展开。
+- **六相与接缝**：依次展示发起、commit、完成信号、等待与 fence、register 装入、输出。Step 1 的问题由本步回答。末相和 reduced-motion 保留完整顺序；手机保留当选线程白话和 mbarrier 的完成跟踪作用。
+- **独立 reviewer**：general reviewer 初审 **NO-GO**，指出手机漏掉 elected-thread 白话和末相漏掉 mbarrier 作用。补齐两处手机文本与探针断言后，同一 reviewer 终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0**，must-fix 0。R1：「一个当选的计算单元让 GPU 算整块，GPU 算完、数值装好后，输出才读到 224。」真实儿童冷读未运行。
+- **定向审计**：作者 `.bot/out/ml208-step2-audit-final2/report-s2.json` 与 reviewer `.bot/out/ml208-step2-independent-final/report-s2.json` 的 SHA-256 同为 `e2473d9ac80baaa88ae91993d21f24fa8b2d56667a7289a8515ee151bf73a74e`，各 **13 entries、68 stage states（含 2 reduced）＋8 deep states、`failures=[]`**，M=1／S=0／F=0／X=0。Step 1 回归为 **10 entries、42 stage states、`failures=[]`**。最低桌面／手机字 **10.80625／10.7604 CSS px**，controls 最大底边 **840.75 < 844**。负控把发起线程数期望改为 2，得到 **68** 个断言失败并退出 1。
+- **硬门**：最终 build **141 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `5c9ef4f6f7b314c2d2cfc4bae00d73023ebdc9225ab10751cc385ff6ec9a5555`、2 steps、0 flags；Step 2 readability **0 mechanical problems**；deep-check **ok（2 steps）**；zh-check **all clear**；全章英文及 Step 2 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **边界**：代表图 `.bot/out/ml208-step2-audit-final2/s2-zh-390-direct-final.png`。作者与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。ML-208 保持开放，后续 `cta_group` 与 block-scaled 具体覆盖仍未实现。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 2（含 Step 1→2 接缝） | 12 | 一个当选的计算单元让 GPU 算整块，GPU 算完、数值装好后，输出才读到 224。 | 24 | 0 | 0 |
+
+Step 1 只重跑回归，不在本单元重新评分。
+
 ## 2026-12-16 ML-208 Step 1：两段 K 更新同一个 TMEM 输出格（待协调固定复审）
 
 - **范围**：新增 Ch.48 outlined roster 与草稿第 1 步，固定 `128 × 16` 输出 tile 和两段 K=16 构造算例。`accum=0` 把旧值 999 覆盖为 32，`accum=1` 再加 192，最终为 224。章保持 `ready:false`。

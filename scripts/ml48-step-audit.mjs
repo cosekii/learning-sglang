@@ -4,9 +4,10 @@ import { launch, sleep } from './lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4995/learning-sglang/ml-sys/ch/48-blackwell-tcgen05-mma/';
 const OUT = process.env.OUT || new URL('../.bot/out/ml48-audit/', import.meta.url).pathname;
 const STEP = Number(process.env.STEP || 1);
-const TOTAL = Number(process.env.TOTAL || 1);
+const TOTAL = Number(process.env.TOTAL || 2);
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
-const FINAL_PHASE = 4;
+const NEGATIVE = process.env.NEGATIVE === '1';
+const FINAL_PHASE = STEP === 1 ? 4 : 5;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -136,29 +137,69 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           fail(scope, `controls below viewport controls=${state.controlsBottom} counter=${state.counterBottom} height=${height}`);
         }
         const mech = (kind) => state.mechanism.find((m) => m.kind === kind);
-        const expectedCurrent = ['slice-1', 'accumulator', 'slice-2', 'accumulator', 'closing'][state.phase];
-        const current = state.mechanism.filter((m) => m.highlighted).map((m) => m.id);
-        if (current.length !== 1 || current[0] !== expectedCurrent) fail(scope, `phase ${state.phase} current=${current}, expected ${expectedCurrent}`);
-        if (mech('slice-1')?.state !== (state.phase === 0 ? 'current' : 'complete')) fail(scope, `phase ${state.phase} slice-1 state`);
-        const slice2 = state.phase < 2 ? 'waiting' : state.phase === 2 ? 'current' : 'complete';
-        if (mech('slice-2')?.state !== slice2) fail(scope, `phase ${state.phase} slice-2 state=${mech('slice-2')?.state}`);
-        const expectedD = [999, 32, 32, 224, 224][state.phase];
-        if (mech('accumulator')?.value !== `D=${expectedD};TMEM;same-cell`) fail(scope, `phase ${state.phase} accumulator=${mech('accumulator')?.value}`);
-        const expectedAccState = state.phase === 1 || state.phase === 3 ? 'current' : state.phase === 0 ? 'old' : 'held';
-        if (mech('accumulator')?.state !== expectedAccState) fail(scope, `phase ${state.phase} accumulator state=${mech('accumulator')?.state}`);
-        if (mech('closing')?.state !== (state.phase === FINAL_PHASE ? 'current' : 'waiting')) fail(scope, `phase ${state.phase} closing state`);
-        const accountText = mech('account')?.text || '';
-        if (state.phase === 0 && /P₁|P₂|accum=0|accum=1/.test(accountText)) fail(scope, 'phase 0 account reveals later records');
-        if (state.phase === 1 && /P₂|accum=1/.test(accountText)) fail(scope, 'phase 1 account reveals slice 2 records');
-        if (state.phase === 2 && /accum=1/.test(accountText)) fail(scope, 'phase 2 account reveals accumulation early');
-        if (state.phase < FINAL_PHASE && state.visibleText.includes('Arithmetic after slice 1: 32')) fail(scope, `phase ${state.phase} closing revealed early`);
-        if (state.phase === FINAL_PHASE) {
-          for (const required of ['32', '192', '224', '999', 'accum=0', 'accum=1', '16', 'TMEM', 'k=0…15', 'k=16…31']) {
-            if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+        if (STEP === 1) {
+          const expectedCurrent = ['slice-1', 'accumulator', 'slice-2', 'accumulator', 'closing'][state.phase];
+          const current = state.mechanism.filter((m) => m.highlighted).map((m) => m.id);
+          if (current.length !== 1 || current[0] !== expectedCurrent) fail(scope, `phase ${state.phase} current=${current}, expected ${expectedCurrent}`);
+          if (mech('slice-1')?.state !== (state.phase === 0 ? 'current' : 'complete')) fail(scope, `phase ${state.phase} slice-1 state`);
+          const slice2 = state.phase < 2 ? 'waiting' : state.phase === 2 ? 'current' : 'complete';
+          if (mech('slice-2')?.state !== slice2) fail(scope, `phase ${state.phase} slice-2 state=${mech('slice-2')?.state}`);
+          const expectedD = [999, 32, 32, 224, 224][state.phase];
+          if (mech('accumulator')?.value !== `D=${expectedD};TMEM;same-cell`) fail(scope, `phase ${state.phase} accumulator=${mech('accumulator')?.value}`);
+          const expectedAccState = state.phase === 1 || state.phase === 3 ? 'current' : state.phase === 0 ? 'old' : 'held';
+          if (mech('accumulator')?.state !== expectedAccState) fail(scope, `phase ${state.phase} accumulator state=${mech('accumulator')?.state}`);
+          if (mech('closing')?.state !== (state.phase === FINAL_PHASE ? 'current' : 'waiting')) fail(scope, `phase ${state.phase} closing state`);
+          const accountText = mech('account')?.text || '';
+          if (state.phase === 0 && /P₁|P₂|accum=0|accum=1/.test(accountText)) fail(scope, 'phase 0 account reveals later records');
+          if (state.phase === 1 && /P₂|accum=1/.test(accountText)) fail(scope, 'phase 1 account reveals slice 2 records');
+          if (state.phase === 2 && /accum=1/.test(accountText)) fail(scope, 'phase 2 account reveals accumulation early');
+          if (state.phase < FINAL_PHASE && state.visibleText.includes('Arithmetic after slice 1: 32')) fail(scope, `phase ${state.phase} closing revealed early`);
+          if (state.phase === FINAL_PHASE) {
+            for (const required of ['32', '192', '224', '999', 'accum=0', 'accum=1', '16', 'TMEM', 'k=0…15', 'k=16…31']) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            if (!mech('blue-key')) fail(scope, 'current-update swatch missing');
+            if (lang === 'en' && !state.visibleText.includes(width === 1440 ? 'Arithmetic after slice 1: 32' : 'After slice 1: 32')) fail(scope, 'English arithmetic account missing');
+            if (lang === 'zh' && !state.visibleText.includes('第 1 段后')) fail(scope, 'Chinese arithmetic account missing');
           }
-          if (!mech('blue-key')) fail(scope, 'current-update swatch missing');
-          if (lang === 'en' && !state.visibleText.includes(width === 1440 ? 'Arithmetic after slice 1: 32' : 'After slice 1: 32')) fail(scope, 'English arithmetic account missing');
-          if (lang === 'zh' && !state.visibleText.includes('第 1 段后')) fail(scope, 'Chinese arithmetic account missing');
+        } else {
+          const kinds = ['issue', 'commit', 'mma-complete', 'consumer-gate', 'register-load', 'output'];
+          const expectedCurrent = kinds[state.phase];
+          const current = state.mechanism.filter((m) => m.highlighted).map((m) => m.id);
+          if (current.length !== 1 || current[0] !== expectedCurrent) fail(scope, `phase ${state.phase} current=${current}, expected ${expectedCurrent}`);
+          const expectedStates = Object.fromEntries(kinds.map((kind, index) => [kind, state.phase < index ? 'waiting' : state.phase === index ? 'current' : 'complete']));
+          for (const [kind, expected] of Object.entries(expectedStates)) {
+            if (mech(kind)?.state !== expected) fail(scope, `phase ${state.phase} ${kind}=${mech(kind)?.state}, expected ${expected}`);
+          }
+          const expectedValues = {
+            issue: `threads=${NEGATIVE ? 2 : 1};tile=whole;async=start now,finish later`,
+            commit: 'sameThread=true;mbarrier=1;tracks=async MMA;complete=false',
+            'mma-complete': 'D=224;at=TMEM;signal=mbarrier',
+            'consumer-gate': 'wait=done;fence=after_thread_sync;next=tcgen05.ld',
+            'register-load': 'D=224;from=TMEM;to=registers;wait=tcgen05.wait::ld',
+            output: 'D=224;at=registers;consumer=output',
+          };
+          for (const [kind, value] of Object.entries(expectedValues)) {
+            if (mech(kind)?.value !== value) fail(scope, `${kind} values=${mech(kind)?.value}, expected ${value}`);
+          }
+          if (state.phase < 2 && state.visibleText.includes('D=224')) fail(scope, `phase ${state.phase} result revealed early`);
+          if (state.phase < 3 && state.visibleText.includes('after_thread_sync')) fail(scope, `phase ${state.phase} fence revealed early`);
+          if (state.phase < 4 && state.visibleText.includes(lang === 'zh' ? '装入中' : 'load running')) fail(scope, `phase ${state.phase} load revealed early`);
+          if (state.phase < 5 && state.visibleText.includes(lang === 'zh' ? '输出可以读取' : 'output may read')) fail(scope, `phase ${state.phase} output read revealed early`);
+          if (state.phase === FINAL_PHASE) {
+            const outputRead = lang === 'zh' ? '输出可以读取' : 'output may read';
+            for (const required of ['tcgen05.commit', 'mbarrier', 'D=224', 'after_thread_sync', 'tcgen05.ld', 'tcgen05.wait::ld', 'registers', outputRead]) {
+              if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            if (!state.visibleText.includes(lang === 'zh' ? '个当选线程' : 'elected thread')) fail(scope, 'single issuer missing');
+            if (width < 600) {
+              const electedGloss = lang === 'zh' ? '当选 = 选出的计算单元' : 'elected = chosen worker';
+              const barrierGloss = lang === 'zh' ? 'mbarrier 跟踪 MMA' : 'mbarrier tracks MMA';
+              if (!state.visibleText.includes(electedGloss)) fail(scope, `phone elected-thread gloss missing: ${electedGloss}`);
+              if (!state.visibleText.includes(barrierGloss)) fail(scope, `phone mbarrier role missing: ${barrierGloss}`);
+            }
+            if (!mech('blue-key')) fail(scope, 'current-update swatch missing');
+          }
         }
         if ((width === 1440) || (lang === 'zh' && width === 390)) {
           const label = state.phase === FINAL_PHASE ? 'final' : `p${state.phase}`;
@@ -228,7 +269,10 @@ async function deepEntry(lang, width, height) {
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
-    for (const required of ['32', '192', '224', '999', 'enable-input-d', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']) {
+    const requiredDeep = STEP === 1
+      ? ['32', '192', '224', '999', 'enable-input-d', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+      : ['tcgen05.commit', 'mbarrier', 'after_thread_sync', 'tcgen05.wait::ld', 'cta_group', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
+    for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
     if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
