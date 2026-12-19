@@ -1610,3 +1610,53 @@ if (HY_TURN_ENCODER_FRAMES !== 21 || HY_SEGMENT_ENCODER_FRAMES !== 42 || HY_TURN
 if (hyEncoderFrames(0) !== 0 || hyAudioPositions(0) !== 0 || HY_TURN_FULL_PAIRS !== 10 || HY_TURN_PADDED_PAIRS !== 1 || HY_FINAL_FULL_PAIRS !== 21) {
   throw new Error('Hy-SimulMT formula boundary must be zero, with ten full pairs plus one padded pair per turn and 21 final pairs');
 }
+
+// FireRedTTS3 Speaker dual-stream on sglang-omni origin/main@be1c84958d0435a590f742febc883c4c51fb2d3e.
+export const FR_SOURCE_SHA = 'be1c84958d0435a590f742febc883c4c51fb2d3e';
+export const FR_SAMPLE_RATE = 24000;
+export const FR_LATENT_FRAMES_PER_SECOND = 25;
+export const FR_LATENT_FRAME_MS = 1000 / FR_LATENT_FRAMES_PER_SECOND;
+export const FR_PATCH_FRAMES = 4;
+export const FR_PATCH_DIM = 64;
+export const FR_PATCH_VALUES = FR_PATCH_FRAMES * FR_PATCH_DIM;
+export const FR_PATCH_MS = FR_PATCH_FRAMES * FR_LATENT_FRAME_MS;
+export const FR_PATCH_SAMPLES = FR_SAMPLE_RATE * FR_PATCH_MS / 1000;
+export const FR_EXAMPLE_PATCHES = 2;
+export const FR_EXAMPLE_MS = FR_EXAMPLE_PATCHES * FR_PATCH_MS;
+export const FR_EXAMPLE_SAMPLES = FR_EXAMPLE_PATCHES * FR_PATCH_SAMPLES;
+export const FR_EULER_STEPS = 10;
+export const FR_TEXT_STEPS = 2;
+export const FR_PATCH_STEPS = 1;
+export const FR_CONTROL_TOKEN = 0;
+export const FR_TEXT_PAD_TOKEN = 151671;
+export const FR_MAX_PATCHES = 600;
+export const FR_ENGINE_TOKEN_SLACK = 20;
+export const FR_ENGINE_TOKEN_BUDGET = Math.ceil((FR_TEXT_STEPS + FR_PATCH_STEPS) / FR_PATCH_STEPS * FR_MAX_PATCHES) + FR_ENGINE_TOKEN_SLACK;
+export const FR_FEED_TOKENS = [101, 102, FR_CONTROL_TOKEN, 103, FR_TEXT_PAD_TOKEN, FR_CONTROL_TOKEN, FR_TEXT_PAD_TOKEN] as const;
+export const FR_FEED_PATCH_COUNTS = [0, 0, 1, 1, 1, 2, 2] as const;
+export const FR_CFG = 1.2;
+export const FR_CFG_CONDITIONAL_WEIGHT = 1 + FR_CFG;
+export const FR_EXAMPLE_CONDITIONAL_VELOCITY = 3;
+export const FR_EXAMPLE_UNCONDITIONAL_VELOCITY = 1;
+export const FR_EXAMPLE_BLENDED_VELOCITY = FR_CFG_CONDITIONAL_WEIGHT * FR_EXAMPLE_CONDITIONAL_VELOCITY - FR_CFG * FR_EXAMPLE_UNCONDITIONAL_VELOCITY;
+export const FR_PATCH_ENCODER_DEPTH = 8;
+export const FR_BACKBONE_HIDDEN = 2048;
+export const FR_DEFAULT_STOP_THRESHOLD = 0.5;
+export const FR_DEFAULT_MIN_PATCHES = 6;
+export const FR_DEFAULT_MIN_MS = FR_DEFAULT_MIN_PATCHES * FR_PATCH_MS;
+export const FR_MAX_MS = FR_MAX_PATCHES * FR_PATCH_MS;
+export const FR_TEST_STOP_THRESHOLD = 0;
+export const FR_TEST_MIN_PATCHES = 2;
+export const FR_TEST_STOP_DECODE = 6;
+export const FR_TEST_STOP_PATCHES = 2;
+export const FR_TEST_STOP_NEW_PATCHES = 0;
+export const FR_REPLAY_NEW_PATCHES = 0;
+if (FR_LATENT_FRAME_MS !== 40 || FR_PATCH_MS !== 160 || FR_PATCH_SAMPLES !== 3840 || FR_EXAMPLE_MS !== 320 || FR_EXAMPLE_SAMPLES !== 7680) {
+  throw new Error('Four 25 Hz latent frames must make one 160 ms, 3,840-sample FireRedTTS3 patch');
+}
+if (FR_ENGINE_TOKEN_BUDGET !== 1820 || FR_FEED_TOKENS.join(',') !== '101,102,0,103,151671,0,151671' || FR_FEED_PATCH_COUNTS.join(',') !== '0,0,1,1,1,2,2') {
+  throw new Error('The Speaker (2,1) schedule and 1,820-token engine budget must match the public tests');
+}
+if (Math.abs(FR_EXAMPLE_BLENDED_VELOCITY - 5.4) > 1e-9 || FR_PATCH_VALUES !== 256 || FR_DEFAULT_MIN_MS !== 960 || FR_MAX_MS !== 96000) {
+  throw new Error('FireRedTTS3 guidance, patch shape and stop-budget arithmetic must stay consistent');
+}

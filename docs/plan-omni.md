@@ -21,6 +21,7 @@
 - `offline-music`（第 23–24 章）：改用 `/v1/chat/completions` 的整段文件路线，先看两种 output alignment 怎样安排同样数量的输出帧，再跟不同长度的请求和 WAV 响应，最后检查新请求复用旧数据行时的 reset、overwrite 与 mask。
 - `personaplex`（第 25 章）：另起 PersonaPlex realtime session，跟随两个 80 ms 输入单元经过同一条四阶段路线，看首个单元为什么多做一次前向、延迟码本怎样拼成输出帧，以及空输入结束为什么不补发音频。
 - `simulmt`（第 26 章）：另起 Hy-SimulMT 语音翻译 segment，比较两次 cumulative partial 与一次 fresh final，看空结果怎样留下历史，以及同样的 42 个 encoder frames 为什么分别占 22 和 21 个音频位置。
+- `firered`（第 27 章）：另起 FireRedTTS3 Speaker dual-stream 请求，跟随 `(2,1)` 文本与 latent patch 交错日程、十次 Euler 更新、patch 回流、停止判断和 retract 后的 re-prefill，确认同一个 patch 不重复生成。
 
 ## 章节表
 
@@ -52,7 +53,8 @@
 | 24（制作中，`ready:false`） | `offline-music` | `magenta-rt3-row-reuse` | Magenta RT3：复用释放的数据行 | A 的五个 K/V 格仍在旧行里；B 重置输入、覆盖当前格，再用 mask 挡住其余旧格。 | 新请求复用刚释放的数据行时，哪些状态要 reset、overwrite、preserve 或 mask？ | 第 23 章第 2、4 步；第 21 章第 2 步只回指 primer | `Omni/sglang_omni/models/magenta_rt3/{offline,engine,architecture}.py`；`Omni/sglang_omni/models/magenta_rt3/components/{depthformer,transformer,frame_graph,spectrostream,spectrostream_graph}.py`；`Omni/tests/unit_test/magenta_rt3/test_engine_rows.py` | 收束本部分：close 只释放主机记录；acquire 重置输入；当前格先覆盖再读；其余旧格由 mask 挡住；请求自己的输出独立保留。 |
 | 25（制作中，`ready:false`） | `personaplex` | `personaplex-realtime` | PersonaPlex：每帧 80 ms | 两个实时输入单元经过同一条四阶段路线；首个单元两次前向，后续一次，空输入结束不再生成。 | 实时声音怎样按 80 ms 单元变成文字和 PCM16，首个单元为什么多返回一帧？ | 新部分独立开场；第 4 章只回指通用就绪；第 12 章只回指 full duplex | `Omni/docs/cookbook/personaplex.md`；`Omni/sglang_omni/models/personaplex/{architecture,config,lm_session,timeline,session_hooks,mimi_decode_graph,realtime}.py`；`Omni/tests/unit_test/personaplex/{test_lm_session,test_timeline,test_session_hooks,test_mimi_streaming}.py` | 收束本部分：首个单帧单元返回两帧，后续返回一帧；码本 0 取旧行，码本 1–7 取当前行；空输入结束不补发音频。 |
 | 26（制作中，`ready:false`） | `simulmt` | `hy-simulmt-streaming` | Hy-SimulMT：边听边译 | 两次 partial 重发累计声音并保留逐轮历史，final 不带历史重译整段；同样的 42 个 encoder frames 分别占 22 和 21 个音频位置。 | 中途翻译怎样记住前一轮，最终翻译怎样替换它？ | 新部分独立开场；第 4 章只回指通用 buffered stream | `Omni/docs/cookbook/hy_simulmt.md`；`Omni/sglang_omni/models/hy_simulmt/{config,streaming,request_builders,sglang_model}.py`；`Omni/sglang_omni/serve/realtime/transcription_session.py`；`Omni/tests/unit_test/hy_simulmt/test_translation.py` | 收束本部分：空结果也保留声音边界和 EOT；partial 两轮分别补奇数尾得到 22 格，final 整条偶数链得到 21 格，客户端采用最终译文。 |
+| 27（制作中，`ready:false`） | `firered` | `firered-tts3-dual-stream` | FireRedTTS3：交错文本与 latent patch | 一个 Speaker 请求按 `(2,1)` 交错文本与 patch；每个 patch 做十次 Euler 更新，同时交给 vocoder 和 PatchEncoder，re-prefill 重放旧 feed 而不重复生成。 | 文本和 patch 怎样轮流进入模型，暂停后怎样恢复而不重复声音？ | 新部分独立开场；Hy-SimulMT 的文字输出与 interleave checkpoint 边界只作章首对照 | `Omni/docs/cookbook/firered_tts3.md`；`Omni/sglang_omni/models/firered_tts3/{hf_config,model_runner,request_builders,payload_types,flow_batch,flow_execution,modules,embeddings,prefill}.py`；`Omni/tests/unit_test/firered_tts3/{test_text_ar_state_machine,test_request_builders,test_retraction_reprefill}.py` | 收束本部分：普通 decode 每个 patch 只生成一次并排队回流；re-prefill 按序重建旧 feed，pending stop 不再生成 patch。 |
 
 ## 制作顺序
 
-按 01 → 26 做，每轮一整章。第 1 章先画「配置字段 → 运行对象 → 请求路线」的总图，再拆每一步；后续章都回指这张图。具体模型章只使用已讲过的概念，新术语首次出现仍须按 `~/.orca/bots/learning-sglang/EVAL.md` 第 0 节解释。
+按 01 → 27 做，每轮一整章。第 1 章先画「配置字段 → 运行对象 → 请求路线」的总图，再拆每一步；后续章都回指这张图。具体模型章只使用已讲过的概念，新术语首次出现仍须按 `~/.orca/bots/learning-sglang/EVAL.md` 第 0 节解释。
