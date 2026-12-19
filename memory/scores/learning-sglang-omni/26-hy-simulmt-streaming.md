@@ -1,5 +1,24 @@
 # Omni Ch.26 · Hy-SimulMT: translate while listening
 
+## 2026-12-18 Author rework · Omni-198/199 phone display
+
+Scope: Steps 1–6 and their adjacent in-chapter seams. The chapter stays `ready:false`; captions, desktop scenes, phase order, deep dives, and source claims stay unchanged. These are author scores for the two display findings, not coordinator closure.
+
+| Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Final-display holes | Date |
+|---|---|---:|---:|---:|---:|---|
+| 1 | The model can try halfway and at the end; final-only waits for the end. | 12 | 24 | 0 | 0 | 2026-12-18 |
+| 2 | One 1.6-second turn changes from 160 mel frames to 21 condensed frames, then pairing makes 11 sound slots. | 12 | 24 | 0 | 0 | 2026-12-18 |
+| 3 | An empty answer still saves where its sound ended for the next request. | 12 | 24 | 0 | 0 | 2026-12-18 |
+| 4 | Request 2 sends both halves and the empty turn, so two 11-slot turns make 22. | 12 | 24 | 0 | 0 | 2026-12-18 |
+| 5 | The final drops history and reads one even chain, so the same sound needs 21 slots instead of 22. | 12 | 24 | 0 | 0 | 2026-12-18 |
+| 6 | The client replaces the partial text with the final and completes with that final text. | 12 | 24 | 0 | 0 | 2026-12-18 |
+
+- **Omni-198:** compact phone scenes and a four-line caption floor reduced the maximum controls bottom from `1117.765625` to `839.375` CSS px. The full matrix has 66 direct/previous entries and 438 phase states across English and Chinese at 360/390/430 px, with zero scoped failures.
+- **Omni-199:** shorter English phone titles and the Step 1 tick/legend reflow removed every text and `loops` collision in the same matrix. The minimum rendered SVG font is `10.999992` CSS px.
+- The independent reviewer first rejected Step 2 because compaction dropped the encoder gloss. The follow-up restored `condensed features` / `压缩后的声音特征` beside the total; a 12-entry, 84-state Step 2 rerun found it in all 48 phase 3–6 states. Final reviewer verdict: scoped GO, 12/12 and 24/24 on every step, zero content and final-display holes.
+- Gates: build 141 pages; transcript twice at SHA-256 `8ed2954d0568959631c31fd37cf4ade3dab075d2cce365e8cf2276c1065f0660`, six steps and no flags; English and Chinese mobile at all three widths; readability, deep-check, zh-check, and `git diff --check` all pass.
+- Screenshots: `.bot/out/omni199-after/`. This model and the reviewer cannot read PNG input, so neither claims a visual pass. A real child cold read, real Hy-SimulMT/model/GPU runs, and assistive-technology checks were not run.
+
 ## 2026-12-18 协调固定复审 · 六步手机布局
 
 固定 `67a0641b5c5eef6bf53298bf44516692251156c8`，只审 Steps 1–6、各自相邻接缝和 Ch.25→26 接缝，不扩后续提交或全章。六步易读均 **12/12**、原十二项均 **23/24**、内容洞 **0**；每步各有 **1 组最终显示洞**，均为 scoped **NO-GO**，章保持 `ready:false`。

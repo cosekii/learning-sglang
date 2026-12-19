@@ -27,7 +27,7 @@
     captionZh: '收到 25,600 个采样可先试译，收满 51,200 个后再试。final-only 要等全部采样。',
     title: 'TRY BEFORE THE SEGMENT CLOSES',
     titleZh: '在输入结束前先试译',
-    phoneTitle: 'TRY BEFORE THE END',
+    phoneTitle: 'TRY BEFORE END',
     phoneTitleZh: '结束前先试译',
     phases: ['empty', 'first-partial', 'second-partial', 'final-only', 'question'],
   }, {
@@ -36,7 +36,7 @@
     captionZh: '1.6 秒声音先变成 160 个 mel 帧，再变成 21 个 encoder 帧。两两合并后得到 11 个音频位置。',
     title: 'PACK 1.6 SECONDS INTO 11 POSITIONS',
     titleZh: '把 1.6 秒装进 11 个音频位置',
-    phoneTitle: '1.6 SECONDS → 11 POSITIONS',
+    phoneTitle: '1.6 s → 11 SLOTS',
     phoneTitleZh: '1.6 秒 → 11 格',
     phases: ['samples', 'mel', 'convolution', 'encoder', 'pairs', 'padding', 'question'],
   }, {
@@ -45,7 +45,7 @@
     captionZh: '成功的空 partial 也会记下声音边界和空文字。下一次请求会带上这条记录。',
     title: 'EMPTY TEXT STILL MAKES HISTORY',
     titleZh: '空译文也写入历史',
-    phoneTitle: 'EMPTY TEXT → HISTORY',
+    phoneTitle: 'EMPTY → HISTORY',
     phoneTitleZh: '空译文 → 历史',
     phases: ['initial', 'build', 'result', 'append', 'question'],
   }, {
@@ -54,7 +54,7 @@
     captionZh: '第二个请求重发 51,200 个采样和空轮。两个 11 格轮次共占 22 格。',
     title: 'RESUBMIT TWO TURNS',
     titleZh: '重发两个轮次',
-    phoneTitle: 'TWO TURNS · 22 POSITIONS',
+    phoneTitle: 'TWO TURNS · 22',
     phoneTitleZh: '两轮 · 22 格',
     phases: ['initial', 'cumulative', 'split', 'previous-turn', 'current-turn', 'result', 'append'],
   }, {
@@ -63,7 +63,7 @@
     captionZh: 'final 不带历史，只读整段声音。同样的 42 个 encoder 帧占 21 格，不是 22 格。',
     title: 'FINAL STARTS WITHOUT HISTORY',
     titleZh: 'final 不带历史重新翻译',
-    phoneTitle: 'FINAL · NO HISTORY · 21',
+    phoneTitle: 'NO HISTORY · 21',
     phoneTitleZh: 'final · 不带历史 · 21 格',
     phases: ['partial', 'commit', 'ordinary', 'whole', 'positions', 'result', 'question'],
   }, {
@@ -72,7 +72,7 @@
     captionZh: '客户端先显示「你好」，再替换成最终译文。transcription.completed 使用最终译文。',
     title: 'ONE SEGMENT REACHES THE CLIENT',
     titleZh: '同一段译文交给客户端',
-    phoneTitle: 'ONE SEGMENT TO CLIENT',
+    phoneTitle: 'SEGMENT → CLIENT',
     phoneTitleZh: '同一段交给客户端',
     phases: ['initial', 'empty-suppressed', 'partial-event', 'commit-receipt', 'final-event', 'committed', 'completed', 'recap'],
   }];
@@ -263,7 +263,7 @@
           </g>
           <g data-shape="convolution" opacity={phase >= 2 ? 1 : 0.2}>
             <rect x="18" y="140" width="264" height="32" rx="7" fill="var(--accent-soft)" stroke={phase >= 2 && phase <= 3 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="28" y="161" class="code">{phase >= 3 ? `13 + 8 = ${HY_TURN_ENCODER_FRAMES} encoder frames` : `100 → ${phase >= 2 ? 13 : '…'} · 60 → ${phase >= 2 ? 8 : '…'} · ${t('separate', '分别')}`}</text>
+            <text x="28" y="161" class="code">{phase >= 3 ? `${HY_TURN_ENCODER_FRAMES} encoder · ${t('condensed features', '压缩后的声音特征')}` : `100 → ${phase >= 2 ? 13 : '…'} · 60 → ${phase >= 2 ? 8 : '…'} · ${t('separate', '分别')}`}</text>
           </g>
           <g data-shape="positions" opacity={phase >= 4 ? 1 : 0.2}>
             <rect x="18" y="178" width="264" height="44" rx="7" fill="var(--accent-soft)" stroke={phase >= 4 && phase <= 5 ? 'var(--accent)' : 'var(--line)'} />
