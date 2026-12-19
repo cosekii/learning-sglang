@@ -1,3 +1,21 @@
+## lane k1 · 2026-12-19 · Omni Ch.28 Step 2：六帧错开成八行
+
+- **起点与范围**：HEAD＝`5dac79f44a`，Step 1 已推，工作树干净。只新增 Step 2 及 Step 1→2 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，本步是自包含草稿。
+- **舞台与来源**：delay 让码本 `c` 晚 `c` 行开始。`6+3−1=8` 行、`18 real+3B+3E=24` 格，18 个真实码全部沿对角线保留；B=BOC 1024、E=EOC 1025。原 `6×3` 网格与延迟网格同屏，逐行揭示，蓝=真实码、橙=标记。来源为 `utils.py:29-54`、`test_action_mask.py:20-35`、`test_pipeline.py:1832-1847`。
+- **独立 reviewer**：初审指出 `24,000` 缺样本率单位、deep 的 0 基索引与表内 1–8 行号未消歧。台上改为 `24,000 samples/s ÷ 25 frames/s = 960 samples/frame`（手机紧凑等价写法），双语 deep 明说 0 基索引与表格行号。终审 **scoped GO：12/12、24/24、0 内容洞**。R1：「码本 1 晚一行、码本 2 晚两行，六帧因此变成八行。」
+- **定向审计**：`.bot/out/ch28-audit-s2/report.json` 为 **20 entries、`failures=[]`**，覆盖英中桌面、三宽手机、direct／previous、早／终两态、reduced-motion、双语 deep、ARIA、几何与实际字号。修正一次 previous 入口 hydration 按键竞争和一处英文手机标题／loops 碰撞后，全部通过。
+- **硬门**：build **143 页**；英中三宽 mobile 通过；transcript 连跑同 SHA-256 `1946567c0a560b32fdc1845587c7c1dd7cb3987816718602ba6593e67e2706a9`、2 steps、0 flags；Step 2 readability 0；deep-check 2 steps；zh-check all clear；`git diff --check` 通过。临时 ready 已恢复 `ready:false`，transcript roster 已还原。
+- **边界与下一步**：截图 `.bot/out/ch28-audit-s2/s2-zh-390-direct-final.png`；当前模型和 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实模型／GPU／vocoder、辅助技术和全站回归未运行。下一提交接 Step 3 的共享码表。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 2 | 码本 1 晚一行、码本 2 晚两行，六帧因此变成八行。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.28 Step 2，用八行延迟网格保留全部 18 个真实码。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 143 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ch28-audit-s2/s2-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-19 · Omni Ch.28 Step 1：Higgs 媒体单位与 18 个真实码
 
 - **起点与范围**：HEAD＝`c5be5f228f`，工作树干净。Ch.27 与 Step 4 手机跟进已完成；最新 review 没有新指派 P0／P1，其余开放 P1 已有作者材料、目标错配或等待坐标迁移。按 owner order 续写下一章，新增 Higgs 部分和 Ch.28，只改本书规划、roster、共享数字、本章组件／双语 deep／MDX、生成 transcript、评分卡和本报告。类型「新书」，章保持 `ready:false`。本提交是 Step 1 的自包含草稿，不包含未来步承诺。

@@ -1688,3 +1688,16 @@ if (HIGGS_FRAME_MS !== 40 || HIGGS_SAMPLES_PER_FRAME !== 960 || HIGGS_CODES_PER_
 if (HIGGS_RAW_CODES.length !== HIGGS_MINI_FRAMES || HIGGS_RAW_CODES.some((row) => row.length !== HIGGS_MINI_CODEBOOKS) || HIGGS_RAW_CODES.flat().length !== 18) {
   throw new Error('The Higgs teaching grid must contain six time rows and 18 real codes');
 }
+export const HIGGS_DELAYED_ROWS = HIGGS_MINI_FRAMES + HIGGS_MINI_CODEBOOKS - 1;
+export const HIGGS_DELAYED_CODES = Array.from({ length: HIGGS_DELAYED_ROWS }, (_, row) =>
+  Array.from({ length: HIGGS_MINI_CODEBOOKS }, (_, codebook) =>
+    row < codebook ? HIGGS_BOC : row - codebook < HIGGS_MINI_FRAMES ? HIGGS_RAW_CODES[row - codebook][codebook] : HIGGS_EOC));
+export const HIGGS_DELAYED_REAL_CELLS = HIGGS_MINI_FRAMES * HIGGS_MINI_CODEBOOKS;
+export const HIGGS_DELAYED_BOC_CELLS = HIGGS_MINI_CODEBOOKS * (HIGGS_MINI_CODEBOOKS - 1) / 2;
+export const HIGGS_DELAYED_EOC_CELLS = HIGGS_DELAYED_BOC_CELLS;
+if (HIGGS_DELAYED_ROWS !== 8 || HIGGS_DELAYED_CODES.flat().length !== 24 || HIGGS_DELAYED_REAL_CELLS + HIGGS_DELAYED_BOC_CELLS + HIGGS_DELAYED_EOC_CELLS !== 24) {
+  throw new Error('The Higgs delay grid must have eight rows and 24 cells');
+}
+if (HIGGS_DELAYED_CODES[0].join(',') !== `1,${HIGGS_BOC},${HIGGS_BOC}` || HIGGS_DELAYED_CODES[7].join(',') !== `${HIGGS_EOC},${HIGGS_EOC},18` || HIGGS_DELAYED_CODES.flat().filter((code) => code !== HIGGS_BOC && code !== HIGGS_EOC).length !== HIGGS_DELAYED_REAL_CELLS) {
+  throw new Error('Higgs delay must preserve every real code on its diagonal');
+}
