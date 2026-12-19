@@ -103,3 +103,54 @@ The separate A-side and B-side scaling equations come from [Modern GPU Programmi
 ### Next
 
 Step 3 applies the same rule to all four blocks. Their scaled contributions sum to 96, and C=4 makes the final D=100.
+
+## Step 3 · Accumulate four block contributions
+
+> **In one line:** Four blocks contribute 16, 32, 32 and 16, so C=4 grows to D=100.
+
+### On the stage
+
+- The output cell starts with `C=4`, the value already present before these four K blocks. `P_sfk` names one block's contribution. The first phase adds no block, so the running total is 4.
+- Each block card keeps its `sfk`, K range and 16 pairs. A waiting card lists its raw `A_low`, `B_low`, `SFA` and `SFB`. When its turn arrives, the card computes `A_real = A_low × SFA` and `B_real = B_low × SFB`, then shows its exact contribution `P_sfk = 16 × A_real × B_real`.
+- The running total changes after each block: `4 → 20 → 52 → 84 → 100`. It is a teaching intermediate for this arithmetic, not a claim about a separate hardware register or a required execution order.
+- Blue marks only the current start or block card. The final and reduced-motion frames retain all four completed cards, the running-total chain `4→20→52→84→100`, `D = C + P0 + P1 + P2 + P3`, the sum `16+32+32+16=96`, and `D=4+96=100`. The phone keeps the same records and arithmetic in shorter rows.
+
+### Formula and symbols
+
+$$P_s=\sum_{j=16s}^{16s+15}A_{real}[m,j]B_{real}[j,n]$$
+
+$$D=C+\sum_{s=0}^{3}P_s$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $s$ | Scale-block index, the same `sfk` from Step 1; 0, 1, 2 or 3 | Each block card |
+| $j$ | Global K position inside block $s$, from $16s$ through $16s+15$ | The K range on each card |
+| $m,n$ | The followed output cell's A row and B column | Step 2's output-cell definition |
+| $A_{real},B_{real}$ | Inputs after applying that block's SFA and SFB | The changing formulas on each card |
+| $P_s$ | The 16-pair contribution from block $s$ | `P_sfk` on each completed card |
+| $C$ | Value already in the output cell before these blocks; 4 | The start card |
+| $D$ | Final value in the same output cell after all four contributions; 100 | The final sum card |
+
+The displayed `0 → 1 → 2 → 3` order makes the accumulation readable. Exact real arithmetic does not require this order, and this step makes no claim about hardware scheduling.
+
+### The numbers on the stage
+
+| Block | A scaling | B scaling | 16-pair contribution | Running total |
+|---|---|---|---|---:|
+| start | — | — | — | 4 |
+| `sfk=0` | `2×1=2` | `1×0.5=0.5` | `16×2×0.5=16` | `4+16=20` |
+| `sfk=1` | `1×0.5=0.5` | `2×2=4` | `16×0.5×4=32` | `20+32=52` |
+| `sfk=2` | `1×2=2` | `1×1=1` | `16×2×1=32` | `52+32=84` |
+| `sfk=3` | `2×0.5=1` | `2×0.5=1` | `16×1×1=16` | `84+16=100` |
+
+The four contributions sum to `16+32+32+16=96`. Adding the initial value gives `D=C+96=4+96=100`.
+
+### Source and scope
+
+The equation `D = C + A_real × B_real` comes from [Modern GPU Programming for ML Systems, “Broadcasting Scale Factors Across Warps in TMEM”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_data_layout/index.md#broadcasting-scale-factors-across-warps-in-tmem), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`, and `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `kernels/data_layout.md:238-246`. The input values, C=4 and the running-total sequence form a constructed exact-arithmetic example.
+
+**Not expanded in this deep dive:** rounding, accumulation precision, physical accumulation order, TMEM placement, instruction scheduling and performance. No instruction, kernel, model or GPU ran.
+
+### Next
+
+This draft ends with the completed D=100 account. No later step is included yet.

@@ -7,7 +7,8 @@ const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
 const NEGATIVE = process.env.NEGATIVE === '1';
 const NEGATIVE_STYLE = process.env.NEGATIVE_STYLE === '1';
-const FINAL_PHASE = [4, 4][STEP - 1];
+const NEGATIVE_HIDE = process.env.NEGATIVE_HIDE === '1';
+const FINAL_PHASE = [4, 4, 5][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -38,6 +39,7 @@ const stateExpression = `(() => {
     }
     return true;
   };
+  const visibleRecordText = (el) => [...el.querySelectorAll('text')].filter(shown).map((node) => node.textContent).join(' ').replace(/\\s+/g, ' ').trim();
   const sr = svg.getBoundingClientRect();
   const texts = [...svg.querySelectorAll('text')].filter(shown).map((el) => {
     const r = el.getBoundingClientRect();
@@ -54,14 +56,14 @@ const stateExpression = `(() => {
     const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     if (x > 1 && y > 1) overlaps.push([a.text, b.text, x, y]);
   }
-  const mechanism = [...fig.querySelectorAll('[data-mech]')].map((el) => ({
+  const mechanism = [...fig.querySelectorAll('[data-mech]')].filter(shown).map((el) => ({
     kind: el.getAttribute('data-mech'), id: el.getAttribute('data-record') || el.getAttribute('data-mech'),
     state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
-    highlighted: el.classList.contains('current-field'), text: el.textContent.replace(/\\s+/g, ' ').trim(),
+    highlighted: el.classList.contains('current-field'), text: visibleRecordText(el),
   }));
-  const records = [...fig.querySelectorAll('[data-record]')].map((el) => ({
+  const records = [...fig.querySelectorAll('[data-record]')].filter(shown).map((el) => ({
     id: el.getAttribute('data-record'), state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
-    highlighted: el.classList.contains('current-field'), text: el.textContent.replace(/\\s+/g, ' ').trim(),
+    highlighted: el.classList.contains('current-field'), text: visibleRecordText(el),
     paint: el.querySelector('text') ? getComputedStyle(el.querySelector('text')).fill : '',
   }));
   const keyRect = fig.querySelector('[data-mech="blue-key"] rect');
@@ -91,6 +93,51 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function checkStep(scope, state, width) {
+  if (STEP === 3) {
+    const examples = [
+      { aLow: 2, sfa: 1, aReal: 2, bLow: 1, sfb: 0.5, bReal: 0.5, contribution: 16 },
+      { aLow: 1, sfa: 0.5, aReal: 0.5, bLow: 2, sfb: 2, bReal: 4, contribution: 32 },
+      { aLow: 1, sfa: 2, aReal: 2, bLow: 1, sfb: 1, bReal: 1, contribution: 32 },
+      { aLow: 2, sfa: 0.5, aReal: 1, bLow: 2, sfb: 0.5, bReal: 1, contribution: 16 },
+    ];
+    const running = [4, 20, 52, 84, 100];
+    const start = state.records.find((record) => record.id === 'start-c');
+    if (state.phase < FINAL_PHASE) {
+      if (start?.state !== (state.phase === 0 ? 'current' : 'complete') || start.value !== 'C=4') fail(scope, `start-c=${JSON.stringify(start)}`);
+      if (start?.highlighted !== (state.phase === 0)) fail(scope, `start-c highlight=${start?.highlighted}`);
+      const completed = Math.min(state.phase, 4);
+      const runningRecord = state.records.find((record) => record.id === 'running-total');
+      const parts = examples.slice(0, completed).map((block) => block.contribution).join(',');
+      const expected = `completed=${completed};parts=${parts};total=${running[completed]}`;
+      if (runningRecord?.value !== expected) fail(scope, `running-total=${runningRecord?.value}, expected ${expected}`);
+      if (!runningRecord?.text.includes(`= ${running[completed]} ·`)) fail(scope, `running-total visible value=${runningRecord?.text}, expected ${running[completed]}`);
+      if (!state.mechanism.some((item) => item.kind === 'blue-key')) fail(scope, `phase ${state.phase} current swatch missing`);
+    } else {
+      if (start) fail(scope, 'stale start-c overlaps the final D card');
+      if (state.mechanism.some((item) => item.kind === 'blue-key')) fail(scope, 'stale current swatch remains at completion');
+      const sum = state.records.find((record) => record.id === 'dot-sum');
+      if (sum?.value !== 'running=4,20,52,84,100;parts=16+32+32+16;scaledSum=96;C=4;D=100') fail(scope, `dot-sum=${sum?.value}`);
+      for (const required of ['4→20→52→84→100', 'D=C+P0+P1+P2+P3', '16+32+32+16=96', 'D=4+96=100']) {
+        if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+      }
+    }
+    for (const [index, block] of examples.entries()) {
+      const record = state.records.find((item) => item.id === `dot-block-${index}`);
+      const expectedState = state.phase < index + 1 ? 'waiting' : state.phase === index + 1 ? 'current' : 'complete';
+      if (record?.state !== expectedState) fail(scope, `dot-block-${index} state=${record?.state}, expected ${expectedState}`);
+      const expectedValues = `sfk=${index};pairs=16;A_low=${block.aLow};SFA=${block.sfa};A_real=${block.aReal};B_low=${block.bLow};SFB=${block.sfb};B_real=${block.bReal};contribution=${block.contribution}`;
+      if (record?.value !== expectedValues) fail(scope, `dot-block-${index} values=${record?.value}`);
+      if (record?.highlighted !== (state.phase === index + 1)) fail(scope, `dot-block-${index} highlight=${record?.highlighted}`);
+      if (state.phase > index) {
+        for (const required of [`A_real=${block.aLow}×${block.sfa}=${block.aReal}`, `B_real=${block.bLow}×${block.sfb}=${block.bReal}`]) {
+          if (!record?.text.includes(required)) fail(scope, `dot-block-${index} visible scaling missing ${required}`);
+        }
+        const product = `P${index}=16×${block.aReal}×${block.bReal}=${block.contribution}`;
+        if (!record?.text.includes(product)) fail(scope, `dot-block-${index} visible product missing ${product}`);
+      } else if (record?.text.includes(`P${index}=16×`)) fail(scope, `dot-block-${index} product appeared while waiting`);
+    }
+    return;
+  }
   if (STEP === 2) {
     const expectations = [
       ['scale-a', 1, `SFA=${NEGATIVE ? 2 : 1};A_low=2;A_real=2`],
@@ -177,6 +224,16 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       if (!state) throw new Error('missing figure');
       if (!seen.has(state.phase)) {
         await sleep(400);
+        if (NEGATIVE && STEP === 3) await page.evaluate(`(() => {
+          for (const el of document.querySelectorAll('[data-record="dot-block-1"] text')) {
+            if (el.textContent.includes('P1=16×')) el.textContent = 'P1=16×0.5×4=33';
+          }
+        })()`);
+        if (NEGATIVE_HIDE && STEP === 3) await page.evaluate(`(() => {
+          for (const el of document.querySelectorAll('[data-record="dot-block-1"] text')) {
+            if (el.textContent.includes('P1=16×')) el.style.display = 'none';
+          }
+        })()`);
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
@@ -265,7 +322,9 @@ async function deepEntry(lang, width, height) {
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
     const requiredDeep = STEP === 1
       ? ['sfk', '64', '16', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
-      : ['SFA', 'SFB', '0.5', '32', '16', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
+      : STEP === 2
+        ? ['SFA', 'SFB', '0.5', '32', '16', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+        : ['SFA', 'SFB', '96', '100', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }

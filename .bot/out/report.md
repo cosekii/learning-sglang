@@ -17,6 +17,25 @@ general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 144 页，
 截图 `.bot/out/ch28-audit-s5/s5-zh-390-direct-p4.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
 本地页 `http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/?step=5`（server 轮末关闭）。
 
+## lane k2 · 2026-12-19 · ML Systems Ch.49 Step 3：四组贡献累计到 D=100
+
+- **起点与范围**：HEAD＝`1780a7599b`，工作树干净。Ch.48 Steps 1–4 已推送且留审，不重做；最新作者报告的下一单元是 Ch.49 Step 3。只新增 Step 3 与 Step 2→3 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，未处理 P2。最新回归只有通用 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：固定 `Awesome/kernels/data_layout.md:238-246` 和 MLC 同节的 `D=C+A_real×B_real`。输出格从 C=4 开始，四组贡献依次为 16、32、32、16，当前合计为 20、52、84、100；合计 96，最终 D=100。数值是构造的精确实数算例，0→3 只是教学顺序，未运行指令、kernel、模型或 GPU。
+- **舞台与接缝**：六相依次改变起点、四组的缩放记录、贡献和当前合计。末相与 reduced-motion 保留 `4→20→52→84→100`、四张完整分组卡、`D=C+P0+P1+P2+P3` 和 `D=4+96=100`。蓝色只表示当前对象；本稿在 D=100 结束，没有指向不存在步骤的问题。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在；general reviewer 初审发现未来 Step 4 空链接、reduced-motion 缺少中间合计、末相蓝色含义变化和负控只改期望，后续又发现隐藏子文本与模板转义两个审计洞。逐项修复后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：Step 3 `.bot/out/ml49-step3-audit-r6/report-s3.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；Step 2 接缝 `.bot/out/ml49-step3-seam-r3/report-s2.json` 为 **13 entries、57 stage states＋8 deep states、failures=[]**。最低桌面／手机字 **10.80625／10.08333 CSS px**，controls 最大底边 **837.734375 < 844**。可见值改错、隐藏 P1 子文本和禁用 current 蓝色的负控分别得到 **46／46／55** 个预期失败。
+- **硬门**：最终 build **144 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `f4b8644be30c23375c280f8d338158ab939fc024a3fa10d74865dc4800da9dc6`、3 steps、0 flags；Step 3 readability **0**；deep-check **ok（3 steps）**；zh-check **all clear**；英中三宽 mobile 均通过；`git diff --check` 通过。
+- **证据与剩余**：代表图 `.bot/out/ml49-step3-audit-r6/s3-zh-390-direct-p5.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实指令／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一提交接 Step 4 的 `128×4=512 B` 与 base tile。协调 finding 新增／关闭 **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.49 Step 3（含 Step 2→3 接缝） | 从 4 开始，依次加 16、32、32、16，得到 20、52、84，最后到 100。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 Ch.49 Step 3，逐组演清 16、32、32、16 如何从 C=4 累计到 D=100。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 144 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml49-step3-audit-r6/s3-zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/49-nvfp4-block-scales/?step=3`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-19 · ML Systems Ch.49 Step 2：A 和 B 分别缩放
 
 - **起点与范围**：Step 1 已在 `42739ff2c1` 推送，工作树干净。只新增 Step 2 与 Step 1→2 接缝，不改 Ch.47–48、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，未处理 P2。

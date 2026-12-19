@@ -1,5 +1,19 @@
 # 第 49 章评分卡
 
+## 2026-12-19 Step 3：四组贡献累计到 D=100（待协调固定复审）
+
+- **范围**：只新增 Step 3 与 Step 2→3 接缝，章保持 `ready:false`。同一个输出格从 C=4 开始，逐组加入 16、32、32、16，当前合计为 20、52、84、100。
+- **机制与来源**：固定 `Awesome/kernels/data_layout.md:238-246` 及 MLC 同节的 `D=C+A_real×B_real`。四组贡献合计 96，最终 `D=4+96=100`。数值是构造的精确实数算例，0→3 只是教学顺序，不声明硬件调度或累计精度。
+- **舞台与接缝**：六相依次显示起点、四组缩放与贡献、最终求和。末相和 reduced-motion 都保留 `4→20→52→84→100`、四张完整分组卡、`D=C+P0+P1+P2+P3` 和 `D=4+96=100`。蓝色只表示当前对象；本稿在 D=100 结束，没有指向不存在步骤的问题。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在；general reviewer 初审发现未来 Step 4 空链接、reduced-motion 缺少中间合计、末相蓝色含义变化和负控只改期望。后续又发现隐藏子文本与模板转义两个审计洞。逐项修复后，同一 reviewer 终审 **scoped GO：易读 12/12、原十二项 24/24、内容洞 0、最终显示洞 0**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml49-step3-audit-r6/report-s3.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；Step 2 接缝 `.bot/out/ml49-step3-seam-r3/report-s2.json` 为 **13 entries、57 stage states＋8 deep states、failures=[]**。最低桌面／手机字 **10.80625／10.08333 CSS px**，controls 最大底边 **837.734375 < 844**。可见值改错、隐藏 P1 子文本和禁用 current 蓝色的负控分别得到 **46／46／55** 个预期失败。
+- **硬门**：最终 build **144 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `f4b8644be30c23375c280f8d338158ab939fc024a3fa10d74865dc4800da9dc6`、3 steps、0 flags；Step 3 readability **0**；deep-check **ok（3 steps）**；zh-check **all clear**；英中三宽 mobile 均通过；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml49-step3-audit-r6/s3-zh-390-direct-p5.png`。作者与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 3（含 Step 2→3 接缝） | 12 | 从 4 开始，依次加 16、32、32、16，得到 20、52、84，最后到 100。 | 24 | 0 | 0 |
+
 ## 2026-12-19 Step 2：A 和 B 分别缩放（待协调固定复审）
 
 - **范围**：只新增 Step 2 与 Step 1→2 接缝，章保持 `ready:false`。第 0 组用 16 个 A=2 和 16 个 B=1，分别乘 SFA=1 和 SFB=0.5。

@@ -17,6 +17,8 @@ Step 1 uses `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, 
 
 Step 2 uses the same sources' separate scaling equations. Block 0 has sixteen `A_low=2` and sixteen `B_low=1`. `SFA[m,0]=1` gives `A_real=2`; `SFB[n,0]=0.5` gives `B_real=0.5`. The actual contribution is `16 × 2 × 0.5 = 16`. A counterfactual with both scales set to 1 preserves the raw inputs and yields `16 × 2 × 1 = 32`. The two panels share inputs, operations and units; only the B multiplier differs. These are exact teaching values, not an encoded or measured NVFP4 result. Rounding and accumulation precision are not expanded. No instruction, kernel, model or GPU ran.
 
+Step 3 uses the same sources' `D = C + A_real × B_real` equation. The constructed output cell starts with `C=4`. Blocks 0 through 3 contribute 16, 32, 32 and 16 after applying their own SFA and SFB values to 16 pairs. Their sum is 96, so `D=4+96=100`. The running totals `4 → 20 → 52 → 84 → 100` make each addition visible. The displayed block order is a teaching sequence, not a claim about hardware scheduling or accumulation precision. No instruction, kernel, model or GPU ran.
+
 Related course: [zero-to-sglang Part I Chapter 3: Introduction to GPU](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter3_Introduction_to_GPU.html), especially §4.2.3 on tiled matrix computation. This chapter continues that data-movement account into block scales and their TMEM coordinates.
 
 </details>
@@ -27,6 +29,8 @@ Related course: [zero-to-sglang Part I Chapter 3: Introduction to GPU](https://z
 第 1 步使用 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:228-246`，以及 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f` 的 `chapter_data_layout/index.md`「Broadcasting Scale Factors Across Warps in TMEM」。NVFP4 沿 K 每 16 个 E2M1 FP4 元素共用一个 E4M3 scale factor。图上把 scale factor 解释为这一组共用的乘数，并沿用来源规则 `sfk = k // K_blk`。构造的 K=64 例子有四组，每组 16 个值。四个输入依次计算 `0 // 16 = 0`、`17 // 16 = 1 余 1`、`33 // 16 = 2 余 1`、`63 // 16 = 3 余 15`，再进入 `sfk = 0,1,2,3`。这些是精确的教学数值，不是实测指令结果。本步不展开 MXFP8、SFA／SFB 选择、scale factor 编码和性能。本例没有运行指令、kernel、模型或 GPU。
 
 第 2 步使用同一来源中 A、B 分别缩放的公式。第 0 组有 16 个 `A_low=2` 和 16 个 `B_low=1`。`SFA[m,0]=1` 得到 `A_real=2`；`SFB[n,0]=0.5` 得到 `B_real=0.5`。实际贡献为 `16 × 2 × 0.5 = 16`。反事实把两个乘数都设为 1，保留同样的原始输入并得到 `16 × 2 × 1 = 32`。两块面板的输入、操作和单位相同，只有 B 乘数不同。这些是精确教学数值，不是编码后或实测的 NVFP4 结果。舍入和累计精度不展开。本例没有运行指令、kernel、模型或 GPU。
+
+第 3 步使用同一来源的 `D = C + A_real × B_real` 公式。构造的输出格从 `C=4` 开始。第 0 到第 3 组分别用自己的 SFA 和 SFB 缩放 16 对输入，贡献依次为 16、32、32、16，合计 96，所以 `D=4+96=100`。当前合计 `4 → 20 → 52 → 84 → 100` 展示每次加法。图上的分组顺序只是教学顺序，不声明硬件调度或累计精度。本例没有运行指令、kernel、模型或 GPU。
 
 相关课程：[zero-to-sglang 第 1 部分第 3 章：GPU 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.html)，尤其是 §4.2.3 的分块矩阵计算。本章接着这条数据搬运链，讲 block scale 及其 TMEM 坐标。
 

@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BLOCK_SCALE_K, BLOCK_SCALE_NVFP4_K_BLK, BLOCK_SCALE_SF_K, BLOCK_SCALE_BLOCKS, BLOCK_SCALE_PROBES, BLOCK_SCALE_EXAMPLE } from '../../ml-sys/numbers';
+  import { BLOCK_SCALE_K, BLOCK_SCALE_NVFP4_K_BLK, BLOCK_SCALE_SF_K, BLOCK_SCALE_BLOCKS, BLOCK_SCALE_PROBES, BLOCK_SCALE_EXAMPLE, BLOCK_SCALE_SCALED_SUM, BLOCK_SCALE_C, BLOCK_SCALE_D } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -57,6 +57,31 @@
       phoneZh: `乘数=1 → ${scaleExample.unscaledContribution} · 实际 → ${scaleExample.scaledContribution}`,
     },
   ];
+  const runningTotals = BLOCK_SCALE_EXAMPLE.reduce((totals, block) => [
+    ...totals, totals[totals.length - 1] + block.scaledContribution,
+  ], [BLOCK_SCALE_C]);
+  const runningTotalList = runningTotals.join('→');
+  const contributionList = BLOCK_SCALE_EXAMPLE.map((block) => block.scaledContribution).join('+');
+  const sumActions: Action[] = [
+    {
+      en: `C=${BLOCK_SCALE_C} is already in the output cell. No scale block has been added yet.`,
+      zh: `输出格已有 C=${BLOCK_SCALE_C}，还没有加入任何一组。`,
+      phoneEn: `C=${BLOCK_SCALE_C} · 0 blocks added · running=${runningTotals[0]}`,
+      phoneZh: `C=${BLOCK_SCALE_C} · 已加 0 组 · 合计=${runningTotals[0]}`,
+    },
+    ...BLOCK_SCALE_EXAMPLE.map((block): Action => ({
+      en: `Block ${block.sfk} contributes 16×${block.aReal}×${block.bReal}=${block.scaledContribution}; the running total is ${runningTotals[block.sfk + 1]}.`,
+      zh: `第 ${block.sfk} 组贡献 16×${block.aReal}×${block.bReal}=${block.scaledContribution}，当前合计 ${runningTotals[block.sfk + 1]}。`,
+      phoneEn: `P${block.sfk}=16×${block.aReal}×${block.bReal}=${block.scaledContribution} · running=${runningTotals[block.sfk + 1]}`,
+      phoneZh: `P${block.sfk}=16×${block.aReal}×${block.bReal}=${block.scaledContribution} · 合计=${runningTotals[block.sfk + 1]}`,
+    })),
+    {
+      en: `The blocks add ${contributionList}=${BLOCK_SCALE_SCALED_SUM}. C=${BLOCK_SCALE_C} makes D=${BLOCK_SCALE_C}+${BLOCK_SCALE_SCALED_SUM}=${BLOCK_SCALE_D}.`,
+      zh: `四组贡献 ${contributionList}=${BLOCK_SCALE_SCALED_SUM}，加上 C=${BLOCK_SCALE_C} 得到 D=${BLOCK_SCALE_D}。`,
+      phoneEn: `${contributionList}=${BLOCK_SCALE_SCALED_SUM} · ${BLOCK_SCALE_C}+${BLOCK_SCALE_SCALED_SUM}=${BLOCK_SCALE_D}`,
+      phoneZh: `${contributionList}=${BLOCK_SCALE_SCALED_SUM} · ${BLOCK_SCALE_C}+${BLOCK_SCALE_SCALED_SUM}=${BLOCK_SCALE_D}`,
+    },
+  ];
   const steps = [{
     caption: `NVFP4 shares one scale across 16 K values. K=${BLOCK_SCALE_K} therefore needs four scale blocks.`,
     captionZh: `NVFP4 每 16 个 K 值共用一个乘数。K=${BLOCK_SCALE_K} 因此分成 4 组。`,
@@ -65,6 +90,10 @@
     caption: `A and B use separate scales. Block 0 contributes 16 × (2×1) × (1×0.5) = ${scaleExample.scaledContribution}.`,
     captionZh: `A、B 各自先乘自己的乘数。第 0 组得到 16×(2×1)×(1×0.5)=${scaleExample.scaledContribution}。`,
     actions: scaleActions, desktopH: 600, phoneH: 360,
+  }, {
+    caption: `Four blocks contribute ${contributionList.replaceAll('+', ', ')}. Adding C=${BLOCK_SCALE_C} gives D=${BLOCK_SCALE_D}.`,
+    captionZh: `四组分别贡献 ${contributionList.replaceAll('+', '、')}。加上已有的 C=${BLOCK_SCALE_C}，输出格得到 D=${BLOCK_SCALE_D}。`,
+    actions: sumActions, desktopH: 600, phoneH: 360,
   }];
 
   let step = $state(0);
@@ -117,6 +146,9 @@
   const activeProbe = $derived(BLOCK_SCALE_PROBES[Math.min(phase, BLOCK_SCALE_PROBES.length - 1)]);
   const acceptedFor = (sfk: number) => BLOCK_SCALE_PROBES.slice(0, Math.min(phase + 1, BLOCK_SCALE_PROBES.length)).filter((probe) => probe.sfk === sfk);
   const blockState = (index: number) => phase < index ? 'waiting' : phase === index ? 'current' : 'complete';
+  const completedBlocks = $derived(Math.min(phase, BLOCK_SCALE_EXAMPLE.length));
+  const runningTotal = $derived(runningTotals[completedBlocks]);
+  const scaledBlockState = (index: number) => phase < index + 1 ? 'waiting' : phase === index + 1 ? 'current' : 'complete';
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -263,6 +295,49 @@
           <text x={phone ? 8 : 20} y={phone ? 328 : 510} class="action">{t('Next: what do all four blocks add to D?', '下一步：四组合起来给 D 加多少？')}</text>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed arithmetic · no GPU ran', '构造算术 · 未运行 GPU') : t('exact teaching arithmetic · counterfactual sets both scales to 1 · no GPU ran', '精确教学算术 · 反事实把两个乘数设为 1 · 未运行 GPU')}</text>
+      {:else}
+        <text x={phone ? 8 : 20} y={phone ? 20 : 30} class="title">{phone ? t(`Four blocks: 96 + C=${BLOCK_SCALE_C} → D=${BLOCK_SCALE_D}`, `四组贡献 96，C=${BLOCK_SCALE_C} 得到 D=${BLOCK_SCALE_D}`) : t('Four scaled blocks accumulate into one output cell', '四个缩放后的分组累加进同一个输出格')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 38 : 52} class="label">{phone ? t('Each block scales its own 16 pairs.', '每组缩放自己的 16 对输入。') : t('Each block applies its own SFA and SFB to 16 A/B pairs.', '每组用自己的 SFA 和 SFB 缩放 16 对 A／B 输入。')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 53 : 72} class="label">{phone ? t(`P_sfk = block contribution · C=${BLOCK_SCALE_C} starts in the cell`, `P_sfk = 本组贡献 · 输出格已有 C=${BLOCK_SCALE_C}`) : t(`P_sfk = one block's contribution · C=${BLOCK_SCALE_C} is already in the output cell`, `P_sfk = 一组的贡献 · 输出格已有 C=${BLOCK_SCALE_C}`)}</text>
+        <text x={phone ? 8 : 20} y={phone ? 69 : 94} class="action">{actionText}</text>
+
+        {#each BLOCK_SCALE_EXAMPLE as block}
+          {@const x = phone ? 8 : 20}
+          {@const y = phone ? 82 + block.sfk * 45 : 118 + block.sfk * 82}
+          <g data-mech="dot-block" data-record={`dot-block-${block.sfk}`} data-state={scaledBlockState(block.sfk)} data-values={`sfk=${block.sfk};pairs=16;A_low=${block.aLow};SFA=${block.sfa};A_real=${block.aReal};B_low=${block.bLow};SFB=${block.sfb};B_real=${block.bReal};contribution=${block.scaledContribution}`} class:current-field={phase === block.sfk + 1}>
+            <rect x={x} y={y} width={phone ? 284 : 680} height={phone ? 42 : 74} rx="7" fill={phase === block.sfk + 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === block.sfk + 1 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase < block.sfk + 1 ? '4 3' : undefined} opacity={phase < block.sfk + 1 ? 0.55 : 1} />
+            <text x={x + 10} y={y + (phone ? 12 : 21)} class="boxtitle">sfk {block.sfk} · k={BLOCK_SCALE_BLOCKS[block.sfk].start}{phone ? '–' : '…'}{BLOCK_SCALE_BLOCKS[block.sfk].end} · 16 {t('pairs', '对')}</text>
+            {#if phase > block.sfk}
+              <text x={x + 10} y={y + (phone ? 26 : 46)} class="mono">A_real={block.aLow}×{block.sfa}={block.aReal} · B_real={block.bLow}×{block.sfb}={block.bReal}</text>
+              <text x={x + 10} y={y + (phone ? 40 : 68)} class="mono">P{block.sfk}=16×{block.aReal}×{block.bReal}={block.scaledContribution}</text>
+            {:else}
+              <text x={x + 10} y={y + (phone ? 26 : 46)} class="small">A_low={block.aLow} SFA={block.sfa} · B_low={block.bLow} SFB={block.sfb}</text>
+              <text x={x + 10} y={y + (phone ? 40 : 68)} class="small">{t('waiting to scale and add', '等待缩放并加入')}</text>
+            {/if}
+          </g>
+        {/each}
+
+        <rect x={phone ? 8 : 20} y={phone ? 268 : 452} width={phone ? 284 : 680} height={phone ? 48 : 86} rx="8" fill="var(--panel)" stroke="var(--line)" />
+        {#if phase < FINAL_PHASE}
+          <g data-mech="start-c" data-record="start-c" data-state={phase === 0 ? 'current' : 'complete'} data-values={`C=${BLOCK_SCALE_C}`} class:current-field={phase === 0}>
+            <text x={phone ? 18 : 34} y={phone ? 282 : 476} class="small">C={BLOCK_SCALE_C} · {t('already in the output cell', '输出格已有')}</text>
+          </g>
+        {/if}
+        {#if phase < FINAL_PHASE}
+          <g data-mech="running-total" data-record="running-total" data-state="updated" data-values={`completed=${completedBlocks};parts=${BLOCK_SCALE_EXAMPLE.slice(0, completedBlocks).map((block) => block.scaledContribution).join(',')};total=${runningTotal}`}>
+            <text x={phone ? 18 : 34} y={phone ? 301 : 503} class="total">{t('running total', '当前合计')} = {runningTotal} · {completedBlocks}/4 {t('blocks', '组')}</text>
+          </g>
+          <g data-mech="blue-key">
+            <rect x={phone ? 230 : 600} y={phone ? 273 : 460} width={phone ? 9 : 12} height={phone ? 9 : 12} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={phone ? 245 : 618} y={phone ? 282 : 471} class="tag">{t('current', '当前')}</text>
+          </g>
+        {:else}
+          <g data-mech="dot-sum" data-record="dot-sum" data-state="complete" data-values={`running=${runningTotals.join(',')};parts=${contributionList};scaledSum=${BLOCK_SCALE_SCALED_SUM};C=${BLOCK_SCALE_C};D=${BLOCK_SCALE_D}`}>
+            <text x={phone ? 18 : 34} y={phone ? 282 : 476} class="boxtitle">{runningTotalList} · D=C+P0+P1+P2+P3</text>
+            <text x={phone ? 18 : 34} y={phone ? 301 : 505} class="total">{contributionList}={BLOCK_SCALE_SCALED_SUM} · D={BLOCK_SCALE_C}+{BLOCK_SCALE_SCALED_SUM}={BLOCK_SCALE_D}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed · teaching order · no GPU ran', '构造算例 · 顺序仅为教学 · 未运行 GPU') : t('constructed exact arithmetic · 0→3 is a teaching order · no GPU ran', '构造精确算术 · 0→3 只是教学顺序 · 未运行 GPU')}</text>
       {/if}
     </svg>
   </div>
