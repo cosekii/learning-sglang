@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/';
-const OUT = process.env.OUT || new URL('../.bot/out/ch28-audit/', import.meta.url).pathname;
+const OUT = `${(process.env.OUT || new URL('../.bot/out/ch28-audit/', import.meta.url).pathname).replace(/\/$/, '')}/`;
 const STEP = Number(process.env.STEP || 5);
 const TOTAL = Number(process.env.TOTAL || 5);
 const NEGATIVE = process.env.NEGATIVE === '1';
