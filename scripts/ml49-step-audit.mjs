@@ -99,6 +99,8 @@ function checkStep(scope, state, width) {
     if (!current) fail(scope, `phase ${state.phase} record ${phaseRecords[state.phase]} missing`);
     if (current?.state !== (state.phase === FINAL_PHASE ? 'complete' : 'current')) fail(scope, `phase record state=${current?.state}`);
     if (current?.highlighted !== (state.phase < FINAL_PHASE)) fail(scope, `phase record highlight=${current?.highlighted}`);
+    if (state.phase === 0 && !current?.text.includes(scope.startsWith('zh') ? '第 4 步已把这个逻辑字节装箱' : 'Step 4 packed this logical byte')) fail(scope, `corrected phase-0 source wording missing: ${current?.text}`);
+    if (scope.startsWith('zh') && !state.captionText.includes('在 local lane 0 内')) fail(scope, `Chinese caption lacks the local-lane scope: ${state.captionText}`);
     const targetTcol = state.records.find((record) => record.id === 'offset-tcol-2');
     const expectedTcolState = state.phase < 1 ? 'waiting' : state.phase === 1 ? 'current' : 'complete';
     if (targetTcol?.state !== expectedTcolState) fail(scope, `target TCol state=${targetTcol?.state}, expected ${expectedTcolState}`);
@@ -139,7 +141,10 @@ function checkStep(scope, state, width) {
       for (const required of ['SFA[64,2]', 'lane 0', 'TCol 2', 'byte 2', '10 B', '2,6,10,14']) {
         if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
       }
-      if (!state.visibleText.includes(scope.startsWith('zh') ? '四个' : 'four')) fail(scope, 'final distinct-cell conclusion missing');
+      if (!state.visibleText.includes(scope.startsWith('zh') ? '四个' : 'four') && !state.visibleText.includes('4 cells')) fail(scope, 'final distinct-cell conclusion missing');
+      const draftEnd = scope.startsWith('zh') ? '本稿在 offset 10 B 结束。复制和 SFB 暂不展开。' : width < 600 ? 'Draft end: 10 B. No copies or SFB yet.' : 'Draft end: offset 10 B. Replication and SFB are not covered yet.';
+      if (!state.visibleText.includes(draftEnd)) fail(scope, `final draft ending missing: ${draftEnd}`);
+      if (state.visibleText.includes('TMEM partition')) fail(scope, 'final frame introduces undefined TMEM partitions');
     } else if (state.records.some((record) => record.id === 'offset-final')) fail(scope, 'final record appeared before completion');
     return;
   }
@@ -439,6 +444,11 @@ async function deepEntry(lang, width, height) {
             : ['SFA', 'byte_offset', 'local_lane', 'Mgroup', '10', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
+    }
+    if (STEP === 5) {
+      const draftEnd = lang === 'zh' ? '本稿在 offset 10 B 结束。复制和 SFB 暂不展开。' : 'This draft ends at offset 10 B. Replication and SFB are not covered yet.';
+      if (!record.text.includes(draftEnd)) fail(scope, 'deep Next does not end this draft at offset 10 B');
+      if (record.text.includes(lang === 'zh' ? '第 6 步' : 'Step 6')) fail(scope, 'deep Next promises an unwritten Step 6');
     }
     if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
     await page.press('Tab');

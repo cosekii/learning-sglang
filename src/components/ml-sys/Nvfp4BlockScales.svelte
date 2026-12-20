@@ -142,10 +142,10 @@
       phoneZh: `sfk=2 · offset ${offsetListText} B · 四个不同的格`,
     },
     {
-      en: `Target offset = ${offsetTarget.byteOffset} B. No partition copies have started.`,
-      zh: `目标 offset = ${offsetTarget.byteOffset} B。还没有 partition 副本。`,
-      phoneEn: `target offset = ${offsetTarget.byteOffset} B · no partition copies yet`,
-      phoneZh: `目标 offset = ${offsetTarget.byteOffset} B · 还没有 partition 副本`,
+      en: `Target offset = ${offsetTarget.byteOffset} B. Copies and SFB are not covered yet.`,
+      zh: `目标 offset = ${offsetTarget.byteOffset} B。复制和 SFB 暂不展开。`,
+      phoneEn: `target offset = ${offsetTarget.byteOffset} B · no copies or SFB yet`,
+      phoneZh: `目标 offset = ${offsetTarget.byteOffset} B · 复制和 SFB 暂不展开`,
     },
   ];
   const steps = [{
@@ -166,7 +166,7 @@
     actions: packActions, desktopH: 600, phoneH: 360,
   }, {
     caption: `SFA[${offsetTarget.m},${offsetTarget.sfk}] selects TCol ${offsetTarget.tcol} and byte ${offsetTarget.byte}. Its offset is ${offsetTarget.tcol}×4+${offsetTarget.byte}=${offsetTarget.byteOffset} B inside local lane ${offsetTarget.localLane}.`,
-    captionZh: `SFA[${offsetTarget.m},${offsetTarget.sfk}] 在 TCol ${offsetTarget.tcol} 的第 ${offsetTarget.byte} 字节。offset=${offsetTarget.tcol}×4+${offsetTarget.byte}=${offsetTarget.byteOffset} B。`,
+    captionZh: `SFA[${offsetTarget.m},${offsetTarget.sfk}] 在 TCol ${offsetTarget.tcol} 的第 ${offsetTarget.byte} 字节。在 local lane 0 内，offset=${offsetTarget.tcol}×4+${offsetTarget.byte}=${offsetTarget.byteOffset} B。`,
     actions: offsetActions, desktopH: 600, phoneH: 360,
   }];
 
@@ -504,7 +504,7 @@
         {#if phase === 0}
           <g data-mech="offset-source" data-record="offset-source" data-state="current" data-values={`SFA=${offsetTarget.m},${offsetTarget.sfk};m=${offsetTarget.m};sfk=${offsetTarget.sfk}`} class:current-field={true}>
             <text x={phone ? 18 : 34} y={phone ? 270 : 426} class="boxtitle">SFA[{offsetTarget.m},{offsetTarget.sfk}] · m={offsetTarget.m} · sfk={offsetTarget.sfk}</text>
-            <text x={phone ? 18 : 34} y={phone ? 292 : 456} class="small">{t("Step 4's packing starts with this logical byte", '第 4 步的装箱从这个逻辑字节开始')}</text>
+            <text x={phone ? 18 : 34} y={phone ? 292 : 456} class="small">{t('Step 4 packed this logical byte. Locate it now.', '第 4 步已把这个逻辑字节装箱；现在找它的位置')}</text>
           </g>
         {:else if phase === 1}
           <g data-mech="offset-coordinates" data-record="offset-coordinates" data-state="current" data-values={`m=${offsetTarget.m};localLane=${offsetTarget.localLane};Mgroup=${offsetTarget.mGroup};TCol=${offsetTarget.tcol}`} class:current-field={true}>
@@ -538,7 +538,7 @@
             <text x={phone ? 245 : 618} y={phone ? 329 : 531} class="tag">{t('current', '当前')}</text>
           </g>
         {:else}
-          <text x={phone ? 8 : 20} y={phone ? 330 : 550} class="action">{t('Next: how does this one byte reach four TMEM partitions?', '下一步：这个字节怎样到达四个 TMEM partition？')}</text>
+          <text x={phone ? 8 : 20} y={phone ? 330 : 550} class="action">{phone ? t('Draft end: 10 B. No copies or SFB yet.', '本稿在 offset 10 B 结束。复制和 SFB 暂不展开。') : t('Draft end: offset 10 B. Replication and SFB are not covered yet.', '本稿在 offset 10 B 结束。复制和 SFB 暂不展开。')}</text>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('offset only · no replication or GPU run', '只讲 offset · 未展开复制 · 未运行 GPU') : t('base-tile offset only · .warpx4 replication and performance not covered · no GPU ran', '只讲 base-tile offset · 不展开 .warpx4 复制和性能 · 未运行 GPU')}</text>
       {/if}

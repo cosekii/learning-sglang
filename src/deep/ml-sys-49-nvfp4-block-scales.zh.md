@@ -220,7 +220,7 @@ M=128、SF_K=4 的算例、两笔 512 B 账、`.32x128b` base shape，以及 `lo
 - 字节规则是 `byte = sfk`。第 2 相把每个 TCol 内的四个位置标成第 0、1、2、3 字节，再选中 TCol 2 的第 2 字节。offset 是一个 local lane 内的字节位置，不是另一份副本，也不是整个 TMEM 的一维地址。
 - 第 3 相计算 `byte_offset = TCol×4 + byte = 2×4+2 = 10 B`。乘法先跳过两个完整的四字节 TCol 格，再加上第 2 字节，选中 TCol 2 内的第三个字节。目标格保留 `byte 2 · 10 B`。
 - 第 4 相对照 `SFA[0,2]`、`SFA[32,2]`、`SFA[64,2]` 和 `SFA[96,2]`。它们的 `sfk=2`、local lane 都是 0，但 TCol 分别为 0、1、2、3，所以 offset 分别为 2、6、10、14 B。这是四个不同的格，不是四份副本。
-- 蓝色只标当前的来源、坐标、字节、公式或对照。末相和减少动态效果的画面保留四个 TCol 网格、字节标签、四个 sfk=2 的 offset，以及完整目标链 `SFA[64,2] → lane 0 → TCol 2 → byte 2 → 10 B`。当前图例消失，还没有出现 partition 副本。收尾追问这个字节怎样到达四个 TMEM partition。
+- 蓝色只标当前的来源、坐标、字节、公式或对照。末相和减少动态效果的画面保留四个 TCol 网格、字节标签、四个 sfk=2 的 offset，以及完整目标链 `SFA[64,2] → lane 0 → TCol 2 → byte 2 → 10 B`。当前图例消失，还没有出现副本。收尾在 offset 10 B 结束本稿。
 
 ### 公式和符号
 
@@ -264,4 +264,4 @@ $$\mathrm{byte\_offset}=2\times4+2=10\,\mathrm{B}$$
 
 ### 接下来
 
-第 6 步从同一个 `SFA[64,2]` 开始并加入 `.warpx4`，跟着副本进入全部四个 32-lane TMEM partition；TCol 和 byte 保持不变。
+本稿在 offset 10 B 结束。复制和 SFB 暂不展开。

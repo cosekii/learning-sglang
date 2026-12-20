@@ -1,5 +1,15 @@
 # 第 49 章评分卡
 
+## 2026-12-19 Step 5 复审修正：phase-0 措辞与 draft 收尾（待协调固定复审）
+
+- **范围**：只修 Step 5 的两处读者问题。phase 0 改为「第 4 步已把这个逻辑字节装箱；现在找它的位置」，captionZh 补「在 local lane 0 内」；末相和双语 deep 的 Next 不再指向未写的 Step 6 或使用未定义的 TMEM／partition，而是在 offset 10 B 结束本稿。章保持 `ready:false`。
+- **独立 reviewer**：**scoped GO**，修正范围易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**，must-fix 0。真实儿童冷读和 PNG 目检未运行。
+- **证据**：`.bot/out/ml49-step5-wording-fix-audit-r2/report-s5.json` 为 **13 entries、68 states（含 2 reduced）＋8 deep states、failures=[]**；审计断言覆盖新 phase-0 文案、中文 local-lane 范围、draft 收尾和不存在的 Step 6。transcript 连跑同 SHA-256 `f382bc3e391d4149499f6b55d8e885aa6021f34fbf84756260e7ff40c2f60bb5`；最终 build **144 页**，readability、deep-check、zh-check、英文章节与中文 Step 5 的三宽 mobile 均通过。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 5（复审修正） | 12 | 第 4 步已经装好这个字节；现在找到它在 lane 0 内的位置，本稿到 offset 10 B 结束。 | 24 | 0 | 0 |
+
 ## 2026-12-19 Step 5：SFA[64,2] 的 byte offset 10（待协调固定复审）
 
 - **范围**：只新增 Step 5 与 Step 4→5 接缝，章保持 `ready:false`，生成 transcript 的临时 ready 和 roster 行均已恢复。沿用第 4 步的 base tile，定位一个逻辑 SFA 字节，再对照四行的不同 TCol 格；`.warpx4` 复制留给 Step 6。

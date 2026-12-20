@@ -1,3 +1,13 @@
+## lane k2 · 2026-12-19 · ML Systems Ch.49 Step 5 复审修正：phase-0 与 draft 收尾
+
+- **范围**：按复审只修 Step 5 两处问题，不改 Steps 1–4、其他章、其他书或 `.bot/memory/`。phase 0 改为「第 4 步已把这个逻辑字节装箱；现在找它的位置」，captionZh 补「在 local lane 0 内」。末相和双语 deep 的 Next 不再承诺未写的 Step 6，也不引入未定义的 TMEM／partition，而是在 offset 10 B 结束本稿；英文手机使用更短的同义收尾。章保持 `ready:false`，临时 ready 和 transcript roster 行均已恢复。
+- **检查与评审**：`.bot/out/ml49-step5-wording-fix-audit-r2/report-s5.json` 为 **13 entries、68 states（含 2 reduced）＋8 deep states、failures=[]**，新增断言覆盖两处修正和 draft 收尾。transcript 连跑同 SHA-256 `f382bc3e391d4149499f6b55d8e885aa6021f34fbf84756260e7ff40c2f60bb5`；最终 build **144 页**；Step 5 readability **0**；deep-check **5 steps**；zh-check **all clear**；英文章节与中文 Step 5 的三宽 mobile 均通过；`git diff --check` 通过。general reviewer 终审 **scoped GO：12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。
+- **边界与下一步**：作者与 reviewer 均不能读取 PNG，真实儿童冷读、真实指令／GPU、辅助技术和全站回归未运行。下一单元写实际的 Step 6，在台上定义 TMEM、partition 和 `.warpx4`，再让 Step 5 的收尾和双语 Next 指向它。协调 finding 新增／关闭 **0／0**。
+
+**本轮总结（≤5 行）**：修正 Step 5 的 phase-0 来源关系、中文 local-lane 范围和未落步的收尾承诺。
+general reviewer scoped GO：12/12、24/24、0＋0 洞；build 144 页，transcript 双跑同 SHA，目标检查全过。
+证据 `.bot/out/ml49-step5-wording-fix-audit-r2/report-s5.json`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+
 ## lane k2 · 2026-12-19 · ML Systems Ch.49 Step 5：SFA[64,2] 的 byte offset 10
 
 - **起点与范围**：HEAD＝`1b35eadac9`，工作树干净。Ch.49 Step 4 已有协调 scoped GO，不重做 Steps 1–4。只新增 Step 5 与 Step 4→5 接缝、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，生成检查用的临时 ready 和 transcript roster 行均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。

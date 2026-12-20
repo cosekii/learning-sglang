@@ -220,7 +220,7 @@ Step 5 keeps the same base tile. It follows `SFA[64,2]` into TCol 2, byte 2 and 
 - The byte rule is `byte = sfk`. Phase 2 labels the four positions in every TCol as bytes 0, 1, 2 and 3, then selects byte 2 in TCol 2. An offset is a byte position inside one local lane. It is not a separate copy or a whole-TMEM linear address.
 - Phase 3 evaluates `byte_offset = TCol×4 + byte = 2×4+2 = 10 B`. The multiplication skips two complete four-byte TCol cells; adding byte 2 then selects the third byte inside TCol 2. The target cell retains `byte 2 · 10 B`.
 - Phase 4 compares `SFA[0,2]`, `SFA[32,2]`, `SFA[64,2]` and `SFA[96,2]`. They all have `sfk=2` and local lane 0, but their TCol values are 0, 1, 2 and 3. Their offsets are therefore 2, 6, 10 and 14 B. These are four different cells, not four copies.
-- Blue marks only the current source, coordinate, byte, formula or comparison. The final and reduced-motion frames retain all four TCol grids, the byte labels, the four sfk=2 offsets, and the complete target chain `SFA[64,2] → lane 0 → TCol 2 → byte 2 → 10 B`. The current swatch disappears. No partition copy has appeared yet. The closing question asks how this one byte reaches four TMEM partitions.
+- Blue marks only the current source, coordinate, byte, formula or comparison. The final and reduced-motion frames retain all four TCol grids, the byte labels, the four sfk=2 offsets, and the complete target chain `SFA[64,2] → lane 0 → TCol 2 → byte 2 → 10 B`. The current swatch disappears. No copies have appeared yet. The closing line ends the draft at offset 10 B.
 
 ### Formula and symbols
 
@@ -264,4 +264,4 @@ The rule `byte = sfk`, `byte_offset = TCol·4 + byte`, the target `SFA[64,2]`, a
 
 ### Next
 
-Step 6 starts with the same `SFA[64,2]` and adds `.warpx4`. It will follow the copies into all four 32-lane TMEM partitions while TCol and byte stay unchanged.
+This draft ends at offset 10 B. Replication and SFB are not covered yet.
