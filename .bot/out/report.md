@@ -42,6 +42,25 @@ general reviewer 终审 scoped GO：12/12、23/24、0＋0 洞；build 145 页，
 截图 `.bot/out/omni211-layer-matrix/after-r3-s3-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 session／服务器／模型未运行。
 本地页 `http://localhost:4969/learning-sglang/omni/ch/18-session-settings/?step=3`（server 轮末关闭）。
 
+## lane k2 · 2026-12-20 · ML-248：Ch.45 Step 4 的独立结果与 HBM 分母
+
+- **起点与范围**：HEAD＝`b9f6293fea`，工作树干净。按 direction 接最老合格 **ML-248**，只修 Ch.45 Step 4 与 Step 3→4 接缝，不改 ML-249、其他步、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **舞台修复**：桌面和手机用结果 A／B 标出 miss／hit，说明它们是独立结果，不是先后两次运行。常驻标题对照第 2 步的全部输入分母与 `I(HBM)` 的 HBM-only 分母；中文桌面行动行和手机卡片也把裸 `I` 改为 `I(HBM)`。双语 deep、MDX、生成 transcript 与逐相审计一致。
+- **复核**：general reviewer 首轮 NO-GO，指出两处裸 `I=2.67` 与同页定义冲突；改为 `I(HBM)`、收紧手机排版并加终态断言后，同一 reviewer 终审 **scoped GO：Step 4 与 Step 3→4 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml248-step4-r6/report-s4.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。`.bot/out/ml248-step4-negative/report-s4.json` 得到 **142 条预期失败：48 alternative＋68 partition＋13 HBM＋13 peak**。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；transcript 双跑同 SHA-256 `2703d6f00915fa3fd6a6bec0628d6ba0edc679b1afeaace8f2a5dd3a37416d4c`、4 steps、0 flags；Step 4 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Step 4 三宽 mobile 均通过；`git diff --check` 通过。最初两次 transcript 默认打到 4321 的其他 server 并失败，改传本树 4991 URL 后通过，未采用前两次结果。
+- **证据边界与剩余**：代表图 `.bot/out/ml248-step4-r6/s4-zh-390-direct-final.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 kernel／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。协调 finding 新增／关闭 **0／0**；ML-248 留待固定复审，下一单元按 direction 取 **ML-249**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=4`；server 轮末关闭，复看前运行 `npx astro dev --background --port 4991`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.45 Step 4（含 3→4 接缝） | 两个小块都要用同一份 A0；第二次如果有留下的副本，大内存就少读一份，64 字节变成 48 字节，没有副本还是 64 字节。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-248，Ch.45 Step 4 把 miss／hit 标成独立结果，并分清全部输入 `I` 与 HBM-only `I(HBM)`。
+general reviewer 修后 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml248-step4-r6/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未运行。
+本地页 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-20 · Omni-210：Ch.18 Step 2 的构造、保存与读取顺序
 
 - **起点与范围**：HEAD＝`58ea6adfe5`，工作树干净。按 direction 和上一轮报告接最老合格 **Omni-210**，只修 Ch.18 Step 2 及 Step 1→2→3 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-210 留待固定复审。

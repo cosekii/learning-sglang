@@ -330,6 +330,12 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         } else {
           const counterValue = (kind) => state.mechanism.find((m) => m.kind === kind)?.value;
           const mechState = (kind, id) => state.mechanism.find((m) => m.kind === kind && m.id === id)?.state;
+          const intensityScopes = lang === 'zh'
+            ? width < 600 ? ['第2步I:全部输入', 'I(HBM):只算HBM'] : ['第 2 步 I：全部输入字节', 'I(HBM)：只算 HBM bytes，不算 L2']
+            : width < 600 ? ['Step 2 I: all input', 'I(HBM): HBM only'] : ['Step 2 I: all input bytes', 'I(HBM): HBM bytes only, L2 excluded'];
+          for (const required of intensityScopes) if (!state.visibleText.includes(required)) fail(scope, `phase ${phase} missing intensity denominator ${required}`);
+          const outcomeTitle = lang === 'zh' ? '独立结果' : width < 600 ? 'separate outcomes' : 'separate miss and hit outcomes';
+          if (!state.visibleText.includes(outcomeTitle)) fail(scope, `phase ${phase} missing separate-outcomes title ${outcomeTitle}`);
           const partitions = state.mechanism.filter((m) => m.kind === 'l2-partition');
           const expectedPartition = NEGATIVE ? 'wrong-partition' : 'A0×[B0|B1]=[C0|C1]';
           if (partitions.length !== 1 || partitions[0].state !== 'shown' || partitions[0].value !== expectedPartition) {
@@ -358,6 +364,12 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             for (const testCase of cases) {
               const expectedBytes = testCase.id === 'miss' ? '64' : '48';
               if (testCase.value !== expectedBytes) fail(scope, `phase ${phase} ${testCase.id} bytes=${testCase.value}, expected ${expectedBytes}`);
+              const expectedState = NEGATIVE ? 'sequential' : 'alternative';
+              if (testCase.state !== expectedState) fail(scope, `phase ${phase} ${testCase.id} outcome=${testCase.state}, expected ${expectedState}`);
+              const caseLabel = width < 600
+                ? testCase.id === 'miss' ? lang === 'zh' ? 'A·未命中' : 'A·MISS' : lang === 'zh' ? 'B·命中' : 'B·HIT'
+                : testCase.id === 'miss' ? lang === 'zh' ? '结果 A · 未命中' : 'CASE A · MISS' : lang === 'zh' ? '结果 B · 命中' : 'CASE B · HIT';
+              if (!testCase.text.includes(caseLabel)) fail(scope, `phase ${phase} ${testCase.id} missing alternative label ${caseLabel}: ${testCase.text}`);
             }
           }
           if (count('l2-savings') !== (phase === FINAL_PHASE ? 1 : 0)) fail(scope, `phase ${phase} savings count=${count('l2-savings')}`);
@@ -365,6 +377,13 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (phase === FINAL_PHASE) {
             for (const required of ['A0', '128', '64', '48', '16', '25', '2.67']) {
               if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            const hbmLabels = width < 600
+              ? ['I(HBM)=2', 'I(HBM)≈2.67']
+              : lang === 'zh' ? ['命中 I(HBM)=2.67'] : ['hit I(HBM)=2.67'];
+            for (const required of hbmLabels) if (!state.visibleText.includes(required)) fail(scope, `final missing scoped HBM intensity label ${required}`);
+            for (const bare of ['A·MISS·I=2', 'A·未命中·I=2', 'B·HIT·I≈2.67', 'B·命中·I≈2.67', 'hit 2.67', '命中 I=2.67']) {
+              if (state.visibleText.includes(bare)) fail(scope, `final bare intensity label ${bare}`);
             }
             if (count('h100-peak-model') !== 1) fail(scope, `peak-model count=${count('h100-peak-model')}`);
             const expectedPeak = NEGATIVE ? '999' : '295';

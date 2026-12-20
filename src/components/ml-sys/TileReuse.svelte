@@ -64,12 +64,12 @@
     { en: 'Tile 0 reads A0 and B0 from HBM: 16 + 16 = 32 bytes. L2 keeps A0.', phoneEn: 'C0: HBM reads 32 bytes; L2 keeps A0', zh: 'C0 从 HBM 读取 A0 和 B0：16 + 16 = 32 bytes。L2 留下 A0。', phoneZh: 'C0：HBM 读 32 bytes；L2 留下 A0' },
     { en: 'Tile 1 needs A0 again, plus a different B1.', phoneEn: 'C1 needs A0 and B1', zh: 'C1 再次需要 A0，还需要不同的 B1。', phoneZh: 'C1 需要 A0 和 B1' },
     { en: 'A0 comes from L2. Only B1 adds 16 HBM bytes.', phoneEn: 'A0 hits L2; B1 adds 16 bytes', zh: 'A0 从 L2 读取。只有 B1 再从 HBM 增加 16 bytes。', phoneZh: 'A0 命中 L2；B1 从 HBM 加 16 bytes' },
-    { en: 'The L2 hit avoids 16 of 64 HBM bytes: 25% fewer.', phoneEn: 'L2 hit: 16 fewer HBM bytes = 25%', zh: 'L2 命中让 HBM 少读 16 bytes，减少 25%。', phoneZh: 'L2 命中：HBM 少读 16 bytes = 25%' },
+    { en: 'Miss and hit are separate outcomes, not successive runs. Hit saves 16 of 64 HBM bytes = 25%.', phoneEn: 'A/B cases · save 16 HBM bytes = 25%', zh: '未命中和命中是两个独立结果，不是先后两次运行。命中少读 16 bytes，即 25%。', phoneZh: '两种结果 · HBM 少读 16 bytes = 25%' },
     {
-      en: `H100 balance: ${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} FLOP/byte · hit 2.67 far below ${TILE_REUSE_H100_PEAK_BALANCE_TEXT}`,
-      phoneEn: `H100:${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} · hit 2.67 below`,
-      zh: `H100 分界点：${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} FLOP/byte · 命中 I=2.67 远低于 ${TILE_REUSE_H100_PEAK_BALANCE_TEXT}`,
-      phoneZh: `H100：${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} · 2.67 更低`,
+      en: `H100: ${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} FLOP/byte · hit I(HBM)=2.67 far below ${TILE_REUSE_H100_PEAK_BALANCE_TEXT}`,
+      phoneEn: `H100:${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT}·I(HBM)=2.67 below`,
+      zh: `H100：${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} FLOP/byte · 命中 I(HBM)=2.67 远低于 ${TILE_REUSE_H100_PEAK_BALANCE_TEXT}`,
+      phoneZh: `H100:${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT}·I(HBM)=2.67更低`,
     },
   ];
   const steps = [
@@ -559,8 +559,8 @@
         <text x="150" y="374" class="tag" text-anchor="middle">{t('Next: reuse between tiles', '下一步：tile 之间的复用')}</text>
         <text x="150" y="386" class="footnote" text-anchor="middle">{t('Awesome d1f309 · constructed · no GPU run', 'Awesome d1f309 · 构造例 · 未运行 GPU')}</text>
       {:else if !phone}
-        <text x="20" y="32" class="title">{t('Reuse A0 between two tiles', '两个 tile 复用同一份 A0')}</text>
-        <text x="20" y="56" class="label">{t('L2 = shared cache · cache = copies for later · I(HBM) = FLOPs ÷ HBM bytes', 'L2 = 共享 cache · cache 留下副本 · I(HBM) = FLOPs ÷ HBM bytes')}</text>
+        <text x="20" y="32" class="title">{t('Reuse A0: separate miss and hit outcomes', '复用 A0：未命中与命中是独立结果')}</text>
+        <text x="20" y="56" class="label">{t('L2 = shared cache · Step 2 I: all input bytes · I(HBM): HBM bytes only, L2 excluded', 'L2 = 共享 cache · 第 2 步 I：全部输入字节 · I(HBM)：只算 HBM bytes，不算 L2')}</text>
         <text data-mech={phase === FINAL_PHASE ? 'h100-peak-model' : undefined} x="20" y="82" class="action">{actionText}</text>
 
         <rect x="20" y="100" width="680" height="72" rx="10" fill="var(--panel)" stroke="var(--line)" />
@@ -611,16 +611,16 @@
         <path d="M455 260 H499 M493 254 l10 6 -10 6" fill="none" stroke={phase >= 3 ? 'var(--accent)' : 'var(--fg)'} stroke-width="2" opacity={phase === 1 || phase >= 3 ? 1 : 0} />
 
         {#if phase >= 4}
-          <g data-mech="l2-case" data-id="miss" data-state="compared" data-values={TILE_REUSE_L2_MISS_HBM_BYTES}>
+          <g data-mech="l2-case" data-id="miss" data-state="alternative" data-values={TILE_REUSE_L2_MISS_HBM_BYTES}>
             <rect x="20" y="424" width="325" height="108" rx="10" fill="var(--panel)" stroke="var(--line)" />
-            <text x="36" y="448" class="boxtitle">{t('MISS · NO A0 COPY', '未命中 · 没有 A0 副本')}</text>
+            <text x="36" y="448" class="boxtitle">{t('CASE A · MISS · NO A0 COPY', '结果 A · 未命中 · 没有 A0 副本')}</text>
             <text x="36" y="474" class="mono">{t('A0 twice + B0 + B1', 'A0 两次 + B0 + B1')} = {TILE_REUSE_L2_MISS_HBM_BYTES} bytes</text>
             <text x="36" y="498" class="mono">= 2×16 + 2×16 · I(HBM) = 128÷64 = {TILE_REUSE_L2_MISS_INTENSITY}</text>
             <text x="36" y="522" class="small">{t('C1 reads HBM again', 'C1 再从 HBM 读取')}</text>
           </g>
-          <g data-mech="l2-case" data-id="hit" data-state="compared" data-values={TILE_REUSE_L2_HIT_HBM_BYTES}>
+          <g data-mech="l2-case" data-id="hit" data-state="alternative" data-values={TILE_REUSE_L2_HIT_HBM_BYTES}>
             <rect x="375" y="424" width="325" height="108" rx="10" fill="var(--panel)" stroke="var(--accent)" stroke-width="2" />
-            <text x="391" y="448" class="boxtitle">{t('HIT · C1 FINDS A0 IN L2', '命中 · C1 在 L2 找到 A0')}</text>
+            <text x="391" y="448" class="boxtitle">{t('CASE B · HIT · C1 FINDS A0 IN L2', '结果 B · 命中 · C1 在 L2 找到 A0')}</text>
             <text x="391" y="474" class="mono">{t('A0 once + B0 + B1', 'A0 一次 + B0 + B1')} = {TILE_REUSE_L2_HIT_HBM_BYTES} bytes</text>
             <text x="391" y="498" class="mono">= 16 + 2×16 · I(HBM) = 128÷48 ≈ {TILE_REUSE_L2_HIT_INTENSITY_TEXT}</text>
             {#if phase === FINAL_PHASE}
@@ -634,8 +634,8 @@
         <text x="360" y="578" class="footnote" text-anchor="middle">{t('example · assume A0 stays in L2 until C1 reads · counted, not measured', '构造例 · 假设 A0 留到 C1 读取 · 数字来自计数，不是实测')}</text>
         <text x="360" y="594" class="footnote" text-anchor="middle">{t('Awesome d1f309 · no model or GPU run', 'Awesome d1f309 · 未运行模型或 GPU')}</text>
       {:else}
-        <text x="8" y="28" class="title">{t('Reuse A0 through L2', '通过 L2 复用 A0')}</text>
-        <text x="8" y="48" class="label">{t('I(HBM)=FLOPs÷HBM bytes', 'I(HBM)=FLOPs÷HBM bytes')}</text>
+        <text x="8" y="28" class="title">{t('A0: separate outcomes', 'A0：独立结果')}</text>
+        <text x="8" y="48" class="label">{t('Step 2 I: all input·I(HBM): HBM only', '第2步I:全部输入·I(HBM):只算HBM')}</text>
         <rect x="202" y="38" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="218" y="48" class="legend">{t('A0 shared', '共用 A0')}</text>
         <text data-mech={phase === FINAL_PHASE ? 'h100-peak-model' : undefined} x="8" y="72" class="action">{actionText}</text>
@@ -676,17 +676,17 @@
         <text x="286" y="298" class="mono" text-anchor="end">128 FLOPs</text>
 
         {#if phase >= 4}
-          <g data-mech="l2-case" data-id="miss" data-state="compared" data-values={TILE_REUSE_L2_MISS_HBM_BYTES}>
+          <g data-mech="l2-case" data-id="miss" data-state="alternative" data-values={TILE_REUSE_L2_MISS_HBM_BYTES}>
             <rect x="6" y="316" width="140" height="48" rx="8" fill="var(--panel)" stroke="var(--line)" />
-            <text x="14" y="328" class="boxtitle">{t('MISS · A0×2 · I=2', '未命中 · A0×2 · I=2')}</text>
+            <text x="14" y="328" class="boxtitle phone-case-title">{t('A·MISS·I(HBM)=2', 'A·未命中·I(HBM)=2')}</text>
             <text x="14" y="348" class="case-detail">A0×2+B0+B1=64 bytes</text>
           </g>
-          <g data-mech="l2-case" data-id="hit" data-state="compared" data-values={TILE_REUSE_L2_HIT_HBM_BYTES}>
+          <g data-mech="l2-case" data-id="hit" data-state="alternative" data-values={TILE_REUSE_L2_HIT_HBM_BYTES}>
             <rect x="154" y="316" width="140" height="48" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="2" />
             {#if phase === FINAL_PHASE}
-              <text data-mech="l2-savings" x="162" y="328" class="boxtitle">{t('HIT · I≈2.67 · −25%', '命中 · I≈2.67 · −25%')}</text>
+              <text data-mech="l2-savings" x="162" y="328" class="boxtitle phone-case-title">{t('B·HIT·I(HBM)≈2.67·−25%', 'B·命中·I(HBM)≈2.67·−25%')}</text>
             {:else}
-              <text x="162" y="328" class="boxtitle">{t('HIT · I≈2.67 · −25%', '命中 · I≈2.67 · −25%')}</text>
+              <text x="162" y="328" class="boxtitle phone-case-title">{t('B·HIT·I(HBM)≈2.67·−25%', 'B·命中·I(HBM)≈2.67·−25%')}</text>
             {/if}
             <text x="162" y="348" class="case-detail">A0+B0+B1=48 bytes</text>
           </g>
@@ -711,8 +711,10 @@
   }
   @media (max-width: 600px) {
     .canvas > svg { max-height: 390px; }
-    .case-detail { font-size: 10px; }
+    .case-detail, .phone-case-title { font-size: 10px; }
     figure.viz[data-animation-step='2'] .label, figure.viz[data-animation-step='2'] .action { font-size: 12px; }
+    figure.viz[data-animation-step='3'] .label { font-size: 10px; }
+    figure.viz[data-animation-step='3'] .action { font-size: 11px; }
     :global(.controls .buttons > .chapter) { max-width: 132px; }
   }
 </style>

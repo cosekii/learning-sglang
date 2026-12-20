@@ -1,5 +1,16 @@
 # 第 45 章评分卡
 
+## 2026-12-20 ML-248 · Step 4 的独立结果与两种强度分母（待协调固定复审）
+
+- **范围**：只修 Step 4 与 Step 3→4 接缝。桌面和手机把 miss／hit 标为结果 A／B，明确它们是独立结果，不是先后两次运行。常驻标题对照第 2 步的全部输入分母与 `I(HBM)` 的 HBM-only 分母，末相和手机卡片也不再把 `I(HBM)` 简写成 `I`。
+- **复核**：general reviewer 首轮发现中文桌面行动行和手机卡片仍写裸 `I=2.67`，判 NO-GO；改为 `I(HBM)` 并加终态断言后，同一 reviewer 终审 **scoped GO：Step 4 与 Step 3→4 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「两个小块都要用同一份 A0；第二次如果有留下的副本，大内存就少读一份，64 字节变成 48 字节，没有副本还是 64 字节。」真实儿童冷读未运行。
+- **审计与硬门**：`.bot/out/ml248-step4-r6/report-s4.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0，最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。`.bot/out/ml248-step4-negative/report-s4.json` 得到 **142 条预期失败：48 alternative＋68 partition＋13 HBM＋13 peak**。最终 `ready:false` 树上 build **145 页**；transcript 双跑同 SHA-256 `2703d6f00915fa3fd6a6bec0628d6ba0edc679b1afeaace8f2a5dd3a37416d4c`、4 steps、0 flags；readability、deep-check、zh-check、英文章节与中文 Step 4 三宽 mobile、`git diff --check` 全过。
+- **边界**：64／48 HBM bytes、16 L2 bytes、128 FLOPs、`I(HBM)=2／≈2.67` 和 25% 均未改。代表图 `.bot/out/ml248-step4-r6/s4-zh-390-direct-final.png` 已生成，当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 kernel／GPU、辅助技术和全站回归未运行。协调 finding 新增／关闭 **0／0**；ML-248 留待固定复审，下一 P1 为 ML-249，ML-263 保持 P2 次序。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4（含 3→4 接缝） | 12 | 两个小块都要用同一份 A0；第二次如果有留下的副本，大内存就少读一份，64 字节变成 48 字节，没有副本还是 64 字节。 | 24 | 0 | 0 |
+
 ## 协调固定复审 · 2026-12-20 20:30 · ML-247 关闭
 
 - 固定作者 **`51245f8d7e7eb47bd903d876f9314511944bed8f`**；只审 **Ch.45 Step 4 与 Step 3→4 机制接缝**，各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**。结合 19:40 已通过的 Step 1 子范围，**ML-247 关闭**；不扩其他步、后续提交或全章，Ch.45 保持 `ready:false`，ML-263 独立开放。
