@@ -6,7 +6,7 @@ const OUT = process.env.OUT || new URL('../.bot/out/ml50-step1-audit/', import.m
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = [3][STEP - 1];
+const FINAL_PHASE = [3, 4][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -95,6 +95,36 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function checkStep(scope, state, width) {
+  if (STEP === 2) {
+    const query = state.records.find((record) => record.id === 'origin-query');
+    if (query?.value !== 'source=decoder;q=[√2, 0]') fail(scope, `query values=${query?.value}`);
+    if (query?.highlighted !== (state.phase === 0)) fail(scope, `query highlight=${query?.highlighted}`);
+    const keys = ['[-1, 0]', '[1, 0]', '[0, 1]'];
+    const values = ['[0, 2]', '[2, 0]', '[-2, 0]'];
+    for (let i = 0; i < 3; i++) {
+      const record = state.records.find((item) => item.id === `encoder-kv-${i}`);
+      const expectedState = state.phase < i + 1 ? 'waiting' : state.phase === i + 1 ? 'current' : 'complete';
+      if (record?.state !== expectedState) fail(scope, `encoder ${i} state=${record?.state}, expected ${expectedState}`);
+      const expectedValue = `source=E${i};k=${state.phase >= i + 1 ? keys[i] : 'pending'};v=${state.phase >= i + 1 ? values[i] : 'pending'}`;
+      if (record?.value !== expectedValue) fail(scope, `encoder ${i} values=${record?.value}, expected ${expectedValue}`);
+      if (record?.highlighted !== (state.phase === i + 1)) fail(scope, `encoder ${i} highlight=${record?.highlighted}`);
+      if (state.phase >= i + 1 && (!record?.text.includes(`K${i} ${keys[i]}`) || !record?.text.includes(`V${i} ${values[i]}`))) {
+        fail(scope, `encoder ${i} visible vectors=${record?.text}`);
+      }
+    }
+    if (state.phase === FINAL_PHASE) {
+      if (state.records.some((record) => record.highlighted)) fail(scope, 'stale current highlight at final phase');
+      for (const record of state.records) {
+        if (record.paint === state.accentPaint || record.stroke === state.accentPaint) fail(scope, `${record.id} retains current blue at final phase`);
+      }
+      const final = state.records.find((record) => record.id === 'origin-final');
+      if (final?.value !== 'q=decoder;kv=encoder;next=score-weights') fail(scope, `final values=${final?.value}`);
+      for (const required of ['Q', 'K0', 'V2', scope.startsWith('zh') ? '下一步' : 'Next']) {
+        if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+      }
+    }
+    return;
+  }
   if (STEP !== 1) return;
   const cross = state.records.find((record) => record.id === 'cross-read-path');
   const expectedCross = state.phase < 2 ? 'waiting' : state.phase === 2 ? 'current' : 'complete';
@@ -154,6 +184,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (NEGATIVE && STEP === 1) await page.evaluate(`(() => {
           for (const el of document.querySelectorAll('[data-record="cross-read-path"] text')) {
             if (el.textContent.includes('3 / 3')) el.textContent = el.textContent.replace('3 / 3', '4 / 3');
+          }
+        })()`);
+        if (NEGATIVE && STEP === 2) await page.evaluate(`(() => {
+          for (const el of document.querySelectorAll('[data-record="encoder-kv-1"] text')) {
+            if (el.textContent.includes('K1 [1, 0]')) el.textContent = el.textContent.replace('K1 [1, 0]', 'K1 [9, 0]');
           }
         })()`);
         state = await page.evaluate(stateExpression);
@@ -243,7 +278,9 @@ async function deepEntry(lang, width, height) {
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
-    const requiredDeep = ['cross-attention', 'self-attention', 'Attention Is All You Need', '3', '0'];
+    const requiredDeep = STEP === 1
+      ? ['cross-attention', 'self-attention', 'Attention Is All You Need', '3', '0']
+      : ['cross-attention', 'Q', 'K0', 'Attention Is All You Need', '3'];
     for (const required of requiredDeep) if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
     await page.press('Tab');

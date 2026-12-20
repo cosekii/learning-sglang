@@ -5,7 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { CROSS_SOURCE_TOKENS, CROSS_DECODER_PREFIX } from '../../ml-sys/numbers';
+  import {
+    CROSS_SOURCE_TOKENS, CROSS_DECODER_PREFIX, CROSS_QUERY, CROSS_KEYS, CROSS_VALUES, CROSS_FORMAT,
+  } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -36,11 +38,56 @@
       phoneZh: '下一步：query、key、value 各从哪里来？',
     },
   ];
-  const steps = [{
-    caption: 'Self-attention reads two decoder positions. A second attention reader must read three encoder states.',
-    captionZh: 'self-attention 读取 decoder 的 2 格。另一个 attention 读取器要读 encoder 的 3 格。',
-    actions: gapActions, desktopH: 560, phoneH: 280,
-  }];
+  const originActions: Action[] = [
+    {
+      en: 'The current decoder state produces one query: Q = [√2, 0].',
+      zh: '当前 decoder 状态产生一个 query：Q = [√2, 0]。',
+      phoneEn: 'decoder state → Q [√2, 0]',
+      phoneZh: 'decoder 状态 → Q [√2, 0]',
+    },
+    {
+      en: 'Encoder state E0 supplies K0 = [-1, 0] and V0 = [0, 2].',
+      zh: 'encoder 状态 E0 提供 K0 = [-1, 0] 和 V0 = [0, 2]。',
+      phoneEn: 'E0 → K0 [-1, 0], V0 [0, 2]',
+      phoneZh: 'E0 → K0 [-1, 0]，V0 [0, 2]',
+    },
+    {
+      en: 'Encoder state E1 supplies K1 = [1, 0] and V1 = [2, 0].',
+      zh: 'encoder 状态 E1 提供 K1 = [1, 0] 和 V1 = [2, 0]。',
+      phoneEn: 'E1 → K1 [1, 0], V1 [2, 0]',
+      phoneZh: 'E1 → K1 [1, 0]，V1 [2, 0]',
+    },
+    {
+      en: 'Encoder state E2 supplies K2 = [0, 1] and V2 = [-2, 0].',
+      zh: 'encoder 状态 E2 提供 K2 = [0, 1] 和 V2 = [-2, 0]。',
+      phoneEn: 'E2 → K2 [0, 1], V2 [-2, 0]',
+      phoneZh: 'E2 → K2 [0, 1]，V2 [-2, 0]',
+    },
+    {
+      en: 'Next: how do one query and three keys become three weights?',
+      zh: '下一步：一个 query 和三个 key 怎样变成三个权重？',
+      phoneEn: 'Next: one Q + three K → three weights?',
+      phoneZh: '下一步：一个 Q、三个 K 怎样得到三个权重？',
+    },
+  ];
+  const steps = [
+    {
+      caption: 'Self-attention reads two decoder positions. A second attention reader must read three encoder states.',
+      captionZh: 'self-attention 读取 decoder 的 2 格。另一个 attention 读取器要读 encoder 的 3 格。',
+      title: 'CONSTRUCTED TRANSLATION · POSITION LABELS, NOT MODEL OUTPUT',
+      titleZh: '构造翻译例 · 词语只作位置标签，不是模型输出',
+      phoneTitle: 'CONSTRUCTED · NOT MODEL OUTPUT', phoneTitleZh: '构造例 · 非模型输出',
+      actions: gapActions, desktopH: 560, phoneH: 280,
+    },
+    {
+      caption: 'Cross-attention takes Q from the decoder. It takes K and V from the encoder.',
+      captionZh: 'cross-attention 的 Q 来自 decoder。K、V 来自 encoder。',
+      title: 'CROSS-ATTENTION · THE READER FOR ANOTHER SEQUENCE',
+      titleZh: 'CROSS-ATTENTION · 读取另一条序列的 attention',
+      phoneTitle: 'CONSTRUCTED · 1 HEAD', phoneTitleZh: '构造单头例',
+      actions: originActions, desktopH: 560, phoneH: 270,
+    },
+  ];
 
   let step = $state(0);
   $effect(() => {
@@ -90,14 +137,19 @@
   const current = $derived(cur.actions[Math.min(phase, FINAL_PHASE)]);
   const actionText = $derived(phone ? t(current.phoneEn, current.phoneZh) : t(current.en, current.zh));
   const crossState = $derived(phase < 2 ? 'waiting' : phase === 2 ? 'current' : 'complete');
+  const fmt = (value: number) => value === Math.SQRT2 ? '√2' : Number.isInteger(value) ? String(value) : CROSS_FORMAT(value);
+  const vec = (values: number[]) => `[${values.map(fmt).join(', ')}]`;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 35 : 650} y={12} />{/if}
-      <text x={phone ? 190 : W / 2} y={phone ? 20 : 30} text-anchor="middle" class="boxtitle">{phone ? t('CONSTRUCTED · NOT MODEL OUTPUT', '构造例 · 非模型输出') : t('CONSTRUCTED TRANSLATION · POSITION LABELS, NOT MODEL OUTPUT', '构造翻译例 · 词语只作位置标签，不是模型输出')}</text>
+      <text x={phone ? 190 : W / 2} y={phone ? 20 : 30} text-anchor="middle" class="boxtitle">{phone ? t(cur.phoneTitle, cur.phoneTitleZh) : t(cur.title, cur.titleZh)}</text>
+      {#if phone && step === 1}<text x="190" y="36" text-anchor="middle" class="boxtitle">CROSS-ATTENTION</text>{/if}
+      <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="var(--line)" /></marker></defs>
 
+      {#if step === 0}
       {#if !phone}
         <g data-record="encoder-summary" data-mech="encoder-summary" data-state={phase === 0 ? 'current' : 'complete'} data-values="encoderStates=3;tokens=I,like,cats" class:current-field={phase === 0}>
           <rect x="25" y="55" width="220" height="34" rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
@@ -141,7 +193,7 @@
             <text x="360" y="235" text-anchor="middle" class="tag">{t('no encoder read yet', '还没有读取 encoder')}</text>
           {/if}
         </g>
-        <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill={phase === 2 ? 'var(--accent)' : 'var(--line)'} /></marker></defs>
+
         <g data-record="gap-final-map" data-mech="final-map" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'} data-values="encoderStates=3;decoderSelfKV=2;crossReads=3;next=decoder-query">
           {#if phase === FINAL_PHASE}
             <text x="360" y="335" text-anchor="middle" class="legend">{t('self reads: decoder 2 · second reader: encoder 3 states', 'self 读取：decoder 2 格 · 第二个读取器：encoder 3 格')}</text>
@@ -192,6 +244,67 @@
             <text x="150" y="272" text-anchor="middle" class="tag">{actionText}</text>
           {/if}
         </g>
+      {/if}
+      {:else if step === 1}
+        {#if !phone}
+          <rect x="280" y="45" width="10" height="10" fill="var(--accent)" />
+          <text x="298" y="55" class="tag">{t('blue = current source', '蓝色 = 当前来源')}</text>
+          <text x="140" y="72" text-anchor="middle" class="slab strong small">{t('DECODER · current target state', 'DECODER · 当前目标状态')}</text>
+          <text x="500" y="72" text-anchor="middle" class="slab strong small">{t('ENCODER · three source states', 'ENCODER · 三个 source 状态')}</text>
+          <rect x="40" y="100" width="200" height="330" rx="12" fill="none" stroke="var(--line)" />
+          <g data-record="origin-query" data-mech="origin-query" data-state={phase === 0 ? 'current' : 'complete'} data-values={`source=decoder;q=${vec(CROSS_QUERY)}`} class:current-field={phase === 0}>
+            <text x="140" y="135" text-anchor="middle" class="tag">{t('current decoder state', '当前 decoder 状态')}</text>
+            <path d="M 140 155 L 140 205" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} marker-end="url(#arrow)" />
+            <rect x="60" y="215" width="160" height="90" rx="10" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="140" y="250" text-anchor="middle" class="slab strong small">Q · {t('query', 'query')}</text>
+            <text x="140" y="280" text-anchor="middle" class="mono">{vec(CROSS_QUERY)}</text>
+            <text x="140" y="345" text-anchor="middle" class="tag">{t('one query', '一个 query')}</text>
+          </g>
+          {#each CROSS_SOURCE_TOKENS as token, i}
+            <g data-record={`encoder-kv-${i}`} data-mech="encoder-kv" data-state={phase < i + 1 ? 'waiting' : phase === i + 1 ? 'current' : 'complete'} data-values={`source=E${i};k=${phase >= i + 1 ? vec(CROSS_KEYS[i]) : 'pending'};v=${phase >= i + 1 ? vec(CROSS_VALUES[i]) : 'pending'}`} class:current-field={phase === i + 1}>
+              <rect x="300" y={100 + i * 120} width="400" height="90" rx="10" fill="var(--bg)" stroke={phase === i + 1 ? 'var(--accent)' : 'var(--line)'} />
+              <text x="325" y={133 + i * 120} class="slab strong small">E{i} · {token}</text>
+              <text x="325" y={163 + i * 120} class="tag">{t('encoder state supplies', 'encoder 状态提供')}</text>
+              {#if phase >= i + 1}
+                <text x="500" y={140 + i * 120} class="mono">K{i} {vec(CROSS_KEYS[i])}</text>
+                <text x="500" y={169 + i * 120} class="mono">V{i} {vec(CROSS_VALUES[i])}</text>
+              {:else}
+                <text x="500" y={154 + i * 120} class="tag">K{i}, V{i} · {t('waiting', '等待')}</text>
+              {/if}
+            </g>
+          {/each}
+          <text x="360" y="475" text-anchor="middle" class="legend">{actionText}</text>
+          <g data-record="origin-final" data-mech="origin-final" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'} data-values="q=decoder;kv=encoder;next=score-weights">
+            {#if phase === FINAL_PHASE}
+              <text x="360" y="510" text-anchor="middle" class="slab strong small">{t('Q: decoder · K and V: encoder', 'Q：decoder · K、V：encoder')}</text>
+            {/if}
+          </g>
+          <text x="360" y="550" text-anchor="middle" class="footnote">{t('Constructed one-head vectors. Projection training and multiple heads are not covered.', '构造的单头向量。不展开投影训练和多头。')}</text>
+        {:else}
+          <g data-record="origin-query" data-mech="origin-query" data-state={phase === 0 ? 'current' : 'complete'} data-values={`source=decoder;q=${vec(CROSS_QUERY)}`} class:current-field={phase === 0}>
+            <rect x="15" y="40" width="270" height="36" rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="150" y="53" text-anchor="middle" class="tag">{t('decoder state → one query', 'decoder 状态 → 一个 query')}</text>
+            <text x="150" y="69" text-anchor="middle" class="mono">Q {vec(CROSS_QUERY)}</text>
+          </g>
+          <text x="15" y="88" class="tag"><tspan fill="var(--accent)">■</tspan> {t('blue = current source', '蓝色 = 当前来源')}</text>
+          {#each CROSS_SOURCE_TOKENS as token, i}
+            <g data-record={`encoder-kv-${i}`} data-mech="encoder-kv" data-state={phase < i + 1 ? 'waiting' : phase === i + 1 ? 'current' : 'complete'} data-values={`source=E${i};k=${phase >= i + 1 ? vec(CROSS_KEYS[i]) : 'pending'};v=${phase >= i + 1 ? vec(CROSS_VALUES[i]) : 'pending'}`} class:current-field={phase === i + 1}>
+              <rect x="15" y={94 + i * 47} width="270" height="36" rx="8" fill="var(--bg)" stroke={phase === i + 1 ? 'var(--accent)' : 'var(--line)'} />
+              <text x="28" y={110 + i * 47} class="slab strong small">E{i} · {token}</text>
+              {#if phase >= i + 1}
+                <text x="150" y={125 + i * 47} text-anchor="middle" class="mono">K{i} {vec(CROSS_KEYS[i])} · V{i} {vec(CROSS_VALUES[i])}</text>
+              {:else}
+                <text x="150" y={125 + i * 47} text-anchor="middle" class="tag">K{i}, V{i} · {t('waiting', '等待')}</text>
+              {/if}
+            </g>
+          {/each}
+          <g data-record="origin-final" data-mech="origin-final" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'} data-values="q=decoder;kv=encoder;next=score-weights">
+            {#if phase === FINAL_PHASE}
+              <text x="150" y="237" text-anchor="middle" class="slab strong small">{t('Q: decoder · K,V: encoder', 'Q：decoder · K、V：encoder')}</text>
+            {/if}
+          </g>
+          <text x="150" y="260" text-anchor="middle" class="tag">{actionText}</text>
+        {/if}
       {/if}
     </svg>
   </div>

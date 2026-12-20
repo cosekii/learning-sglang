@@ -1,5 +1,19 @@
 # 第 50 章评分卡
 
+## 2026-12-20 Step 2：Q/K/V 的各自来源（待协调固定复审）
+
+- **范围**：只新增 Step 2 与 Step 1→2 接缝，保留已审 Step 1；章保持 `ready:false`，不改其他章、其他书或 `.bot/memory/`。类型「新书」，未处理 P2。
+- **机制与来源**：固定 Vaswani et al. §3.2.3 与 `Awesome/transformers/attention/cross_attention_en.md:26-42`。第二个读取器命名为 cross-attention；当前 decoder 状态产生 `Q=[√2,0]`，E0/E1/E2 分别提供 `K0=[-1,0]、V0=[0,2]`，`K1=[1,0]、V1=[2,0]`，`K2=[0,1]、V2=[-2,0]`。分数和 softmax 留给 Step 3。
+- **舞台与接缝**：五相依次改变 Q 来源和三张 encoder 卡的 `pending→具体 K/V`，末相与 reduced-motion 保留 Q、三对 K/V 和来源图。英中桌面与手机都有 constructed／单头标识及蓝色当前来源图例。Step 1 的来源问题由本步直接回答，末步只问 Q 与三个 K 怎样变成三个权重。
+- **独立 reviewer**：general reviewer 首轮 NO-GO，指出 deep 把七个向量写成四个、手机缺构造例标识及蓝色缺图例；修复并重生成 transcript 后，同一 reviewer 终审 **scoped GO：Step 2 与 Step 1→2 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**。R1：「decoder 提出一个问题，三个 encoder 状态各给第二个读取器一把 key 和一份 value。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml50-step2-audit-r5/report-s2.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。最低桌面／手机字 **10.130859／10.999994 CSS px**，controls 最大底边 **822.8125 < 844**。最终负控 `.bot/out/ml50-step2-negative-final/report-s2.json` 把可见 K1 改成 `[9,0]`，得到 **36** 个预期失败并以 1 退出。
+- **硬门**：transcript 连跑同 SHA-256 `cb67fed6d88218a7740449240ad140e351c14a15f6a00aa4549ff54d6c30cada`、2 steps、0 flags；Step 2 readability **0**；deep-check **ok（2 steps）**；zh-check **all clear**；英中目标 mobile 通过；`git diff --check` 通过。临时 ready 和浏览器启动等待改动均已恢复。
+- **证据边界**：代表图 `.bot/out/ml50-step2-audit-r5/s2-zh-390-direct-p4.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实 tokenizer／模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 3 的三个缩放分数与 softmax 权重。协调 finding 新增／关闭 **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 2 | 12 | decoder 提出一个问题，三个 encoder 状态各给第二个读取器一把 key 和一份 value。 | 24 | 0 | 0 |
+
 ## 2026-12-19 Step 1：self-attention 的 encoder 读取缺口（待协调固定复审）
 
 - **范围**：扩展 ML Systems 规划到 Ch.50，只交付 Step 1 与全书接线；章保持 `ready:false`。Ch.49、其他章和其他书不改。open ML P0/P1 均已有推送的作者覆盖，本轮没有返工待审批次。

@@ -1,3 +1,17 @@
+## lane k2 · 2026-12-20 · ML Systems Ch.50 Step 2：Q/K/V 的各自来源
+
+- **起点与范围**：HEAD＝`6c594579cd`，工作树干净。按 direction 续当前 Ch.50 单元，只新增 Step 2 与 Step 1→2 接缝，不改已审 Step 1、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和浏览器启动等待改动均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：固定 Vaswani et al. §3.2.3 与 `Awesome/transformers/attention/cross_attention_en.md:26-42`。cross-attention 的 Q 来自当前 decoder 状态，K/V 来自三个 encoder 状态；台上给出同一构造例的一个 Q 与三对 K/V，分数和 softmax 留给 Step 3。
+- **舞台与接缝**：五相依次改变 Q 来源和三张 encoder 卡的 `pending→具体 K/V`，末相及 reduced-motion 保留 Q、三对 K/V 和来源图。手机保留 constructed／单头标识、同一记录及蓝色图例。Step 1 的来源问题由本步回答，下一问题只指向三个权重。
+- **独立 reviewer**：general reviewer 首轮 NO-GO，指出向量计数、手机构造例标识和蓝色图例；修复并重生成 transcript 后，同一 reviewer 终审 **scoped GO：Step 2 与 Step 1→2 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml50-step2-audit-r5/report-s2.json` 为 **13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。最低桌面／手机字 **10.130859／10.999994 CSS px**，controls 最大底边 **822.8125 < 844**。最终负控把可见 K1 改成 `[9,0]`，得到 **36** 个预期失败并以 1 退出。
+- **硬门**：transcript 连跑同 SHA-256 `cb67fed6d88218a7740449240ad140e351c14a15f6a00aa4549ff54d6c30cada`、2 steps、0 flags；readability 0；deep-check 2 steps；zh-check clear；英中目标 mobile 通过；`git diff --check` 通过。检查使用本树 **4342** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **证据与剩余**：代表图 `.bot/out/ml50-step2-audit-r5/s2-zh-390-direct-p4.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实 tokenizer／模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 3 的三个缩放分数与 softmax 权重。协调 finding 新增／关闭 **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.50 Step 2（含 Step 1→2 接缝） | decoder 提出一个问题，三个 encoder 状态各给第二个读取器一把 key 和一份 value。 | 12 | 24 | 0 | 0 |
+
 ## lane k2 · 2026-12-19 · ML Systems Ch.50 Step 1：self-attention 的 encoder 读取缺口
 
 - **起点与范围**：HEAD＝`56db77b934`，工作树干净。核对 direction／review 后，所有有效开放 ML P0／P1 均已有推送的作者覆盖，没有合格返工项；按 SOUL 扩展规划到 Ch.50，只交付 Step 1 与全书接线。章保持 `ready:false`，不改 Ch.49、其他章、其他书或 `.bot/memory/`。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
