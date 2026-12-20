@@ -1,5 +1,11 @@
 # 第 45 章评分卡
 
+## 2026-12-20 ML-245 跟进：手机单位与完整约分链（不代替固定视觉复审）
+
+- **修复范围**：只改 Step 2 手机分支、桌面 Mt／Nt 措辞和对应审计。手机恢复 `b=2 bytes`、`Mt,Nt,b fixed`／`Mt、Nt、b 不变` 和 `K÷K=1 → I=2·Mt·Nt/[b·(Mt+Nt)]`，并在 H=390 内保留最终代入；桌面用 `A and C rows`／`B and C columns` 消除斜线歧义。
+- **审计与硬门**：`.bot/out/ml245-phone-fix-audit-final/report-s2.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**。build **145 页**；transcript 双跑同 SHA-256 `3c09acd61bf6de23ed33bde817ad3fdacdc28917cd33ebd60cb6b7f6769a3b08`、0 flags；Step 2 readability **0**；deep-check、zh-check、英文章节与中文 Step 2 三宽 mobile 全过。
+- **复核边界**：general reviewer 对全部 68 个状态检查单位、固定条件、简化公式和三张网格，未发现剩余内容缺陷；临时 `ready:true` 已恢复为 `ready:false`，transcript 索引也已还原。PNG 目检、真实儿童冷读、真实 kernel／GPU 与固定视觉复审未运行，不新增或抬高视觉评分。
+
 ## 2026-12-20 ML-245：Step 2 的矩阵形状与 K 约分（待协调固定复审）
 
 - **范围**：起点 HEAD＝`4d1e469f9a`，工作树干净。按 direction 接 **ML-245**，只修 Step 2 与 Step 1→2→3 接缝，不改 ML-243、ML-244、ML-246～249、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「修旧」，未处理 P2。

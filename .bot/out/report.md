@@ -1,3 +1,16 @@
+## lane k2 · 2026-12-20 · ML-245 跟进：Step 2 手机单位与完整约分链
+
+- **范围**：起点 HEAD＝`7d87c12f46`。只修 Step 2 手机分支、桌面 Mt／Nt 措辞和对应审计，不改其他步、其他章、其他书或 `.bot/memory/`。协调指出的两项回归是手机缺少 b 的单位，以及缺少固定条件和约分后的公式。章最终恢复 `ready:false`，transcript 索引中的临时行也已移除。
+- **修复**：手机在 H=390 内分成五条推导行，保留 `K:2→4`、`Mt,Nt,b fixed`／`Mt、Nt、b 不变`、F／D `16→32`、`K÷K=1 → I=2·Mt·Nt/[b·(Mt+Nt)]` 和最终代入。形状卡保留 Mt／Nt 含义及 `b=2 bytes`。桌面改成 `A and C rows`／`B and C columns`，避免把斜线读成除法。手机审计新增单位、固定条件和简化公式断言。
+- **复核**：general reviewer 确认所有 68 个状态都保留单位、固定条件、简化公式和三张网格，没有剩余内容缺陷；其唯一阻断项是临时 `ready:true`，现已恢复。该结论只覆盖内容与机械状态，不是视觉批准。真实儿童冷读和 PNG 目检未运行。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；连续两次 transcript 同 SHA-256 `3c09acd61bf6de23ed33bde817ad3fdacdc28917cd33ebd60cb6b7f6769a3b08`、4 steps、0 flags；Step 2 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Step 2 三宽 mobile 均通过。`.bot/out/ml245-phone-fix-audit-final/report-s2.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0，最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。
+- **证据与下一步**：代表图 `.bot/out/ml245-phone-fix-audit-final/s2-zh-390-direct-final.png` 已生成，未目检。真实 kernel／模型／GPU、辅助技术和全站回归未运行。协调 finding 新增／关闭 **0／0**；下一单元按 direction 做 **ML-246**。
+
+**跟进总结（≤5 行）**：Step 2 手机在 H=390 内恢复 b 的单位、固定条件和完整约分公式，桌面消除 `A/C` 歧义。
+build 145 页，transcript 双跑同 SHA，readability／deep／zh／mobile 与 68＋8 状态审计全过。
+截图 `.bot/out/ml245-phone-fix-audit-final/s2-zh-390-direct-final.png`；PNG 目检与真实儿童冷读未运行，不声称视觉批准。
+本地页 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=2`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-20 · ML-245：Ch.45 Step 2 的矩阵形状与 K 约分
 
 - **起点与范围**：HEAD＝`4d1e469f9a`，工作树干净。按 direction 接 **ML-245**，只修 Step 2 与 Step 1→2→3 接缝，不改 ML-243、ML-244、ML-246～249、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。

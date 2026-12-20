@@ -218,9 +218,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             if (!state.visibleText.includes(required)) fail(scope, `phase ${phase} missing shared-K role ${required}`);
           }
           const dimensionRoles = lang === 'zh'
-            ? width < 600 ? 'Mt=C 行数 · Nt=C 列数' : 'Mt = A/C 行数 · Nt = B/C 列数'
-            : width < 600 ? 'Mt=C rows · Nt=C columns' : 'Mt = A/C rows · Nt = B/C columns';
-          if (!state.visibleText.includes(dimensionRoles)) fail(scope, `phase ${phase} missing Mt/Nt definitions ${dimensionRoles}`);
+            ? width < 600 ? ['Mt=C 行数', 'Nt=C 列数'] : ['Mt：A 和 C 的行数 · Nt：B 和 C 的列数']
+            : width < 600 ? ['Mt=C rows', 'Nt=C columns'] : ['Mt: A and C rows · Nt: B and C columns'];
+          for (const required of dimensionRoles) if (!state.visibleText.includes(required)) fail(scope, `phase ${phase} missing Mt/Nt definition ${required}`);
+          const bytesPerValue = width < 600 ? 'b=2 bytes' : lang === 'zh' ? 'b=2 bytes/值' : 'b=2 bytes/value';
+          if (!state.visibleText.includes(bytesPerValue)) fail(scope, `phase ${phase} missing byte unit ${bytesPerValue}`);
           if (count('intensity-k-check') !== (phase >= 4 ? 1 : 0)) fail(scope, `phase ${phase} K-doubling check count=${count('intensity-k-check')}`);
           if (phase >= 4) {
             const check = state.mechanism.find((m) => m.kind === 'intensity-k-check');
@@ -230,7 +232,8 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
                 if (!check?.text.includes(required)) fail(scope, `phase ${phase} desktop K-doubling check missing ${required}: ${check?.text}`);
               }
             } else {
-              for (const required of ['F:16→32', 'D:16→32', 'K÷K=1']) {
+              const fixedCondition = lang === 'zh' ? 'Mt、Nt、b 不变' : 'Mt,Nt,b fixed';
+              for (const required of ['F:16→32', 'D:16→32', 'K÷K=1', fixedCondition, 'I=2·Mt·Nt/[b·(Mt+Nt)]']) {
                 if (!check?.text.includes(required)) fail(scope, `phase ${phase} phone K-doubling check missing ${required}: ${check?.text}`);
               }
             }
