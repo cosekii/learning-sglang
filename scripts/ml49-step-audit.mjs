@@ -8,7 +8,7 @@ const TOTAL = Number(process.env.TOTAL || 1);
 const NEGATIVE = process.env.NEGATIVE === '1';
 const NEGATIVE_STYLE = process.env.NEGATIVE_STYLE === '1';
 const NEGATIVE_HIDE = process.env.NEGATIVE_HIDE === '1';
-const FINAL_PHASE = [4, 4, 5, 6][STEP - 1];
+const FINAL_PHASE = [4, 4, 5, 6, 5][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -93,6 +93,56 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function checkStep(scope, state, width) {
+  if (STEP === 5) {
+    const phaseRecords = ['offset-source', 'offset-coordinates', 'offset-byte-rule', 'offset-formula', 'offset-comparison', 'offset-final'];
+    const current = state.records.find((record) => record.id === phaseRecords[state.phase]);
+    if (!current) fail(scope, `phase ${state.phase} record ${phaseRecords[state.phase]} missing`);
+    if (current?.state !== (state.phase === FINAL_PHASE ? 'complete' : 'current')) fail(scope, `phase record state=${current?.state}`);
+    if (current?.highlighted !== (state.phase < FINAL_PHASE)) fail(scope, `phase record highlight=${current?.highlighted}`);
+    const targetTcol = state.records.find((record) => record.id === 'offset-tcol-2');
+    const expectedTcolState = state.phase < 1 ? 'waiting' : state.phase === 1 ? 'current' : 'complete';
+    if (targetTcol?.state !== expectedTcolState) fail(scope, `target TCol state=${targetTcol?.state}, expected ${expectedTcolState}`);
+    if (targetTcol?.value !== 'TCol=2;cellBytes=4') fail(scope, `target TCol values=${targetTcol?.value}`);
+    if (targetTcol?.highlighted !== (state.phase === 1)) fail(scope, `target TCol highlight=${targetTcol?.highlighted}`);
+    const target = state.records.find((record) => record.id === 'offset-target-cell');
+    const expectedTargetState = state.phase < 2 ? 'waiting' : state.phase <= 3 ? 'current' : 'complete';
+    if (target?.state !== expectedTargetState) fail(scope, `target cell state=${target?.state}, expected ${expectedTargetState}`);
+    if (target?.value !== 'SFA=64,2;localLane=0;TCol=2;byte=2;byteOffset=10') fail(scope, `target cell values=${target?.value}`);
+    if (target?.highlighted !== (state.phase === 2 || state.phase === 3)) fail(scope, `target cell highlight=${target?.highlighted}`);
+    if (state.phase < 2 && target?.text.includes('byte 2')) fail(scope, 'target byte label appeared before the byte rule');
+    if (state.phase >= 2 && !target?.text.includes('byte 2') && width >= 600) fail(scope, 'target byte label missing');
+    if (state.phase >= 2 && width < 600 && !target?.text.includes('2')) fail(scope, 'phone target byte label missing');
+    if (state.phase < 3 && target?.text.includes('10 B')) fail(scope, 'target offset appeared before its formula');
+    if (state.phase >= 3 && !target?.text.includes('10 B')) fail(scope, `target offset 10 missing: ${target?.text}`);
+    if (state.phase >= 3 && width >= 600 && !target?.text.includes('byte 2 · 10 B')) fail(scope, 'desktop target offset formula missing');
+    const comparisons = [
+      { tcol: 0, m: 0, offset: 2 }, { tcol: 1, m: 32, offset: 6 },
+      { tcol: 2, m: 64, offset: 10 }, { tcol: 3, m: 96, offset: 14 },
+    ];
+    for (const row of comparisons) {
+      const record = row.tcol === 2 ? target : state.records.find((item) => item.id === `offset-comparison-${row.tcol}`);
+      if (!record) { fail(scope, `comparison cell ${row.tcol} missing`); continue; }
+      if (record.value !== `SFA=${row.m},2;localLane=0;TCol=${row.tcol};byte=2;byteOffset=${row.offset}`) fail(scope, `comparison ${row.tcol} values=${record.value}`);
+      if (row.tcol !== 2 && state.phase < 4 && record.text.includes(`${row.offset} B`)) fail(scope, `comparison ${row.tcol} offset appeared before comparison`);
+      if (state.phase >= 4 && !record.text.includes(`${row.offset} B`)) fail(scope, `comparison ${row.tcol} visible offset ${row.offset} missing`);
+    }
+    if (state.phase === 4) {
+      const comparison = state.records.find((record) => record.id === 'offset-comparison');
+      if (comparison?.value !== 'rows=0,32,64,96;sfk=2;offsets=2,6,10,14;distinctCells=4') fail(scope, `comparison values=${comparison?.value}`);
+      if (!state.visibleText.includes('2,6,10,14')) fail(scope, 'comparison offset list missing');
+    }
+    if (state.phase < FINAL_PHASE && !state.mechanism.some((item) => item.kind === 'blue-key')) fail(scope, `phase ${state.phase} current swatch missing`);
+    if (state.phase === FINAL_PHASE) {
+      if (state.mechanism.some((item) => item.kind === 'blue-key')) fail(scope, 'stale current swatch remains at completion');
+      const final = state.records.find((record) => record.id === 'offset-final');
+      if (final?.value !== 'target=SFA64,2;localLane=0;TCol=2;byte=2;byteOffset=10;offsets=2,6,10,14;distinctCells=4;replication=not-started') fail(scope, `final values=${final?.value}`);
+      for (const required of ['SFA[64,2]', 'lane 0', 'TCol 2', 'byte 2', '10 B', '2,6,10,14']) {
+        if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+      }
+      if (!state.visibleText.includes(scope.startsWith('zh') ? '四个' : 'four')) fail(scope, 'final distinct-cell conclusion missing');
+    } else if (state.records.some((record) => record.id === 'offset-final')) fail(scope, 'final record appeared before completion');
+    return;
+  }
   if (STEP === 4) {
     const logical = state.records.find((record) => record.id === 'logical-sfa-bytes');
     if (logical?.state !== (state.phase === 0 ? 'current' : 'complete')) fail(scope, `logical-sfa state=${logical?.state}`);
@@ -282,6 +332,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             if (el.textContent.includes('TCol 2')) el.textContent = el.textContent.replace('TCol 2', 'TCol 3');
           }
         })()`);
+        if (NEGATIVE && STEP === 5) await page.evaluate(`(() => {
+          for (const el of document.querySelectorAll('[data-record="offset-target-cell"] text')) {
+            if (el.textContent.includes('10 B')) el.textContent = el.textContent.replace('10 B', '11 B');
+          }
+        })()`);
         if (NEGATIVE_HIDE && STEP === 3) await page.evaluate(`(() => {
           for (const el of document.querySelectorAll('[data-record="dot-block-1"] text')) {
             if (el.textContent.includes('P1=16×')) el.style.display = 'none';
@@ -379,7 +434,9 @@ async function deepEntry(lang, width, height) {
         ? ['SFA', 'SFB', '0.5', '32', '16', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
         : STEP === 3
           ? ['SFA', 'SFB', '96', '100', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
-          : ['SFA', '512', 'local_lane', 'Mgroup', 'TCol', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
+          : STEP === 4
+            ? ['SFA', '512', 'local_lane', 'Mgroup', 'TCol', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+            : ['SFA', 'byte_offset', 'local_lane', 'Mgroup', '10', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }

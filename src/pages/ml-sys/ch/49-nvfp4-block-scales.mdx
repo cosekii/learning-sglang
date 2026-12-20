@@ -21,6 +21,8 @@ Step 3 uses the same sources' `D = C + A_real × B_real` equation. The construct
 
 Step 4 starts a separate storage example from `kernels/data_layout.md:248-276` and the same MLC section. The source's SFA has `M=128` rows and `SF_K=4` one-byte scales per row, so it contains `128 × 4 = 512 B`. The `.32x128b` base shape has 32 local lanes and 128 bits, or 16 B, per lane, also `32 × 16 = 512 B`. On the stage, representative rows `m=0,32,64,96` evaluate `lane=m % 32=0` and `row group=m // 32=0,1,2,3`, then place their four-byte rows in TCol 0, 1, 2 and 3. The source calls those two results `local_lane` and `Mgroup`. The four complete ranges cover all 128 rows across the 32 lanes. This step covers only base packing: `byte = sfk`, `byte_offset`, SFB, `.warpx4` replication and performance are not expanded. No instruction, kernel, model or GPU ran.
 
+Step 5 continues the same storage example with `kernels/data_layout.md:276-292` and the same MLC section. For `SFA[64,2]`, the stage evaluates `local_lane = 64 % 32 = 0`, `Mgroup = 64 // 32 = 2`, `TCol = 2`, and `byte = sfk = 2`. Therefore `byte_offset = TCol × 4 + byte = 2 × 4 + 2 = 10 B` inside local lane 0. A comparison evaluates `SFA[0,2]`, `SFA[32,2]`, `SFA[64,2]` and `SFA[96,2]` at offsets 2, 6, 10 and 14 B. These are distinct TCol cells, not copies. The step stops before `.warpx4`, the four TMEM partitions, the replication term, SFB and performance. No instruction, kernel, model or GPU ran.
+
 Related course: [zero-to-sglang Part I Chapter 3: Introduction to GPU](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter3_Introduction_to_GPU.html), especially §4.2.3 on tiled matrix computation. This chapter continues that data-movement account into block scales and their TMEM coordinates.
 
 </details>
@@ -35,6 +37,8 @@ Related course: [zero-to-sglang Part I Chapter 3: Introduction to GPU](https://z
 第 3 步使用同一来源的 `D = C + A_real × B_real` 公式。构造的输出格从 `C=4` 开始。第 0 到第 3 组分别用自己的 SFA 和 SFB 缩放 16 对输入，贡献依次为 16、32、32、16，合计 96，所以 `D=4+96=100`。当前合计 `4 → 20 → 52 → 84 → 100` 展示每次加法。图上的分组顺序只是教学顺序，不声明硬件调度或累计精度。本例没有运行指令、kernel、模型或 GPU。
 
 第 4 步换成 `kernels/data_layout.md:248-276` 和 MLC 同节中的独立存储算例。来源的 SFA 有 `M=128` 行，每行有 `SF_K=4` 个一字节乘数，所以共 `128 × 4 = 512 B`。`.32x128b` base shape 有 32 个 local lane，每个 lane 有 128 bit，也就是 16 B，所以同样是 `32 × 16 = 512 B`。图上用代表行 `m=0,32,64,96` 分别计算 `lane=m % 32=0` 和 `行组=m // 32=0,1,2,3`，再把自己的四字节行放进 TCol 0、1、2、3。来源把这两个结果称为 `local_lane` 和 `Mgroup`。四个完整范围在 32 个 lane 上覆盖全部 128 行。本步只讲 base packing，不展开 `byte = sfk`、`byte_offset`、SFB、`.warpx4` 复制和性能。本例没有运行指令、kernel、模型或 GPU。
+
+第 5 步沿用同一个存储算例，使用 `kernels/data_layout.md:276-292` 和 MLC 同节。图上对 `SFA[64,2]` 计算 `local_lane = 64 % 32 = 0`、`Mgroup = 64 // 32 = 2`、`TCol = 2` 和 `byte = sfk = 2`，所以 local lane 0 内的 `byte_offset = TCol × 4 + byte = 2 × 4 + 2 = 10 B`。对照部分计算 `SFA[0,2]`、`SFA[32,2]`、`SFA[64,2]` 和 `SFA[96,2]`，offset 分别为 2、6、10、14 B。它们在不同的 TCol 格，不是副本。本步停在 `.warpx4`、四个 TMEM partition、复制项、SFB 和性能之前。本例没有运行指令、kernel、模型或 GPU。
 
 相关课程：[zero-to-sglang 第 1 部分第 3 章：GPU 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC3%E7%AB%A0_GPU%E5%85%A5%E9%97%A8.html)，尤其是 §4.2.3 的分块矩阵计算。本章接着这条数据搬运链，讲 block scale 及其 TMEM 坐标。
 

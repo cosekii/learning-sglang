@@ -1,5 +1,19 @@
 # 第 49 章评分卡
 
+## 2026-12-19 Step 5：SFA[64,2] 的 byte offset 10（待协调固定复审）
+
+- **范围**：只新增 Step 5 与 Step 4→5 接缝，章保持 `ready:false`，生成 transcript 的临时 ready 和 roster 行均已恢复。沿用第 4 步的 base tile，定位一个逻辑 SFA 字节，再对照四行的不同 TCol 格；`.warpx4` 复制留给 Step 6。
+- **机制与来源**：固定 `Awesome/kernels/data_layout.md:276-292` 和 MLC 同节。`SFA[64,2]` 计算 `local_lane=64%32=0`、`Mgroup=TCol=64//32=2`、`byte=sfk=2`，所以 `byte_offset=2×4+2=10 B`。`SFA[0,2]`、`SFA[32,2]`、`SFA[64,2]`、`SFA[96,2]` 的 offset 为 `2,6,10,14 B`，是不同 TCol 格而不是副本。
+- **舞台与接缝**：六相依次显示目标、lane／TCol 坐标、byte 选择、offset 公式、四行对照和完整终相。末相与 reduced-motion 都保留四个 TCol 网格、四个 offset 和 `SFA[64,2] → lane 0 → TCol 2 → byte 2 → 10 B`。第 4 步已把第 64 行的四个字节放进 TCol 2，本步从中选出 sfk=2 的一字节；收尾问它怎样到达四个 TMEM partition。
+- **独立 reviewer**：首轮 NO-GO，只指出临时 `ready:true`／roster 和旧动作文案证据两项；恢复 draft 状态并用最终源码重跑后，同一 reviewer 终审 **scoped GO：Step 5 与 Step 4→5 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml49-step5-audit-final2/report-s5.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；Step 4 接缝 `.bot/out/ml49-step5-seam-s4-r1/report-s4.json` 为 **13 entries、79 states＋8 deep states、failures=[]**。最低桌面／手机字 **10.80625／10.08333 CSS px**，controls 最大底边 **837.734375 < 844**。最终负控 `.bot/out/ml49-step5-negative-final/report-s5.json` 把可见 offset 10 改为 11，得到 **72** 个预期失败并以 1 退出。
+- **硬门**：最终 build **144 页**；transcript 连跑同 SHA-256 `2ba73e1a13424e6a16fb9a9650379ed916ad561e963f03f5a7f21c8e4cb3c4b0`、5 steps、0 flags；Step 5 readability **0**；deep-check **ok（5 steps）**；zh-check **all clear**；英文章节与中文 Step 5 的三宽 mobile 均通过；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml49-step5-audit-final2/s5-zh-390-direct-p5.png`。作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一提交接 Step 6 的 `.warpx4` 四个 partition 副本。协调 finding 新增／关闭 **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 5（含 Step 4→5 接缝） | 12 | 前两列占 8 B，再数到 TCol 2 的第 2 字节，所以 SFA[64,2] 在 lane 0 的 offset 10 B。 | 24 | 0 | 0 |
+
 ## 2026-12-20 协调固定复审：`893e21244e`，Step 4 与 Step 3→4 接缝
 
 - 固定 `893e21244e784ae514c531ec735ca93fa5dcd26e`，只审 **Step 4 与 Step 3→4 接缝**；不扩其他步、后续提交或全章，Ch.49 保持 `ready:false`。

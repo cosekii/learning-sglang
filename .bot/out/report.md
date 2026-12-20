@@ -1,3 +1,22 @@
+## lane k2 · 2026-12-19 · ML Systems Ch.49 Step 5：SFA[64,2] 的 byte offset 10
+
+- **起点与范围**：HEAD＝`1b35eadac9`，工作树干净。Ch.49 Step 4 已有协调 scoped GO，不重做 Steps 1–4。只新增 Step 5 与 Step 4→5 接缝、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，生成检查用的临时 ready 和 transcript roster 行均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：固定 `Awesome/kernels/data_layout.md:276-292` 和 MLC 同节。`SFA[64,2]` 计算 `local_lane=64%32=0`、`Mgroup=TCol=64//32=2`、`byte=sfk=2`，所以 local lane 0 内 `byte_offset=2×4+2=10 B`。`SFA[0,2]`、`SFA[32,2]`、`SFA[64,2]`、`SFA[96,2]` 的 offset 分别为 `2,6,10,14 B`，是不同 TCol 格而不是副本。`.warpx4`、partition 复制、SFB 和性能不在本步范围；未运行指令、kernel、模型或 GPU。
+- **舞台与接缝**：六相依次改变目标记录、lane／TCol 坐标、byte 标签、offset 公式、四行对照和终相。末相与 reduced-motion 都保留四个 TCol 网格、四个 offset 和 `SFA[64,2] → lane 0 → TCol 2 → byte 2 → 10 B`。第 4 步已把第 64 行的四个字节装进 TCol 2，本步从中选出 sfk=2 的一字节；下一问题指向四个 TMEM partition。
+- **独立 reviewer**：pstack-explorer 配置模型不存在。general reviewer 首轮 NO-GO，只指出临时 `ready:true`／roster 和最终动作文案仍是旧证据两项；恢复 draft 状态并用最终源码重跑后，同一 reviewer 终审 **scoped GO：Step 5 与 Step 4→5 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「前两列占 8 B，再数到 TCol 2 的第 2 字节，所以 SFA[64,2] 在 lane 0 的 offset 10 B。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml49-step5-audit-final2/report-s5.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；Step 4 接缝 `.bot/out/ml49-step5-seam-s4-r1/report-s4.json` 为 **13 entries、79 states＋8 deep states、failures=[]**。最低桌面／手机字 **10.80625／10.08333 CSS px**，controls 最大底边 **837.734375 < 844**。最终负控 `.bot/out/ml49-step5-negative-final/report-s5.json` 把可见 offset 10 改为 11，得到 **72** 个预期失败并以 1 退出。
+- **硬门**：最终 build **144 页**；transcript 连跑同 SHA-256 `2ba73e1a13424e6a16fb9a9650379ed916ad561e963f03f5a7f21c8e4cb3c4b0`、5 steps、0 flags；Step 5 readability **0**；deep-check **ok（5 steps）**；zh-check **all clear**；英文章节与中文 Step 5 的三宽 mobile 均通过；`git diff --check` 通过。
+- **证据与剩余**：代表图 `.bot/out/ml49-step5-audit-final2/s5-zh-390-direct-p5.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实指令／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一提交接 Step 6 的 `.warpx4` 四个 partition 副本。协调 finding 新增／关闭 **0／0**，review.md 的开放项未改。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.49 Step 5（含 Step 4→5 接缝） | 前两列占 8 B，再数到 TCol 2 的第 2 字节，所以 SFA[64,2] 在 lane 0 的 offset 10 B。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 Ch.49 Step 5，演清 `SFA[64,2]` 如何由 TCol 2 和 byte 2 得到 offset 10 B，并对照四个不同 TCol 格。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 144 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml49-step5-audit-final2/s5-zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/49-nvfp4-block-scales/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-19 · Omni Ch.28 Step 7：三行后先发第一段声音
 
 - **起点与范围**：HEAD＝`d27bf69da7`，Step 6 已推，工作树干净。最新 direction／review 没有新指派 P0／P1，按上一作者段续写 Step 7。只新增 Step 7 与 Step 6→7 接缝、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，overlap 裁剪、33 个构造采样和真实默认日程留给 Step 8。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。

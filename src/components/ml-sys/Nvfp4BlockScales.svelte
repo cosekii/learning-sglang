@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BLOCK_SCALE_K, BLOCK_SCALE_NVFP4_K_BLK, BLOCK_SCALE_SF_K, BLOCK_SCALE_BLOCKS, BLOCK_SCALE_PROBES, BLOCK_SCALE_EXAMPLE, BLOCK_SCALE_SCALED_SUM, BLOCK_SCALE_C, BLOCK_SCALE_D, BLOCK_SCALE_M, BLOCK_SCALE_SCALE_BYTES, BLOCK_SCALE_SFA_BYTES, BLOCK_SCALE_BASE_LANES, BLOCK_SCALE_BASE_BITS_PER_LANE, BLOCK_SCALE_BASE_BYTES_PER_LANE, BLOCK_SCALE_BASE_TILE_BYTES, BLOCK_SCALE_TCOL_BYTES, BLOCK_SCALE_M_GROUP_COUNT, BLOCK_SCALE_PACK_GROUPS } from '../../ml-sys/numbers';
+  import { BLOCK_SCALE_K, BLOCK_SCALE_NVFP4_K_BLK, BLOCK_SCALE_SF_K, BLOCK_SCALE_BLOCKS, BLOCK_SCALE_PROBES, BLOCK_SCALE_EXAMPLE, BLOCK_SCALE_SCALED_SUM, BLOCK_SCALE_C, BLOCK_SCALE_D, BLOCK_SCALE_M, BLOCK_SCALE_SCALE_BYTES, BLOCK_SCALE_SFA_BYTES, BLOCK_SCALE_BASE_LANES, BLOCK_SCALE_BASE_BITS_PER_LANE, BLOCK_SCALE_BASE_BYTES_PER_LANE, BLOCK_SCALE_BASE_TILE_BYTES, BLOCK_SCALE_TCOL_BYTES, BLOCK_SCALE_M_GROUP_COUNT, BLOCK_SCALE_PACK_GROUPS, BLOCK_SCALE_OFFSET_EXAMPLE, BLOCK_SCALE_OFFSET_TARGET, BLOCK_SCALE_OFFSET_LIST } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -108,6 +108,46 @@
       phoneZh: `${BLOCK_SCALE_BASE_LANES} 个 lane × ${BLOCK_SCALE_M_GROUP_COUNT} 个 TCol × ${BLOCK_SCALE_TCOL_BYTES} B = ${BLOCK_SCALE_BASE_TILE_BYTES} B`,
     },
   ];
+  const offsetTarget = BLOCK_SCALE_OFFSET_TARGET;
+  const offsetListText = BLOCK_SCALE_OFFSET_LIST.join(',');
+  const offsetActions: Action[] = [
+    {
+      en: `SFA[${offsetTarget.m},${offsetTarget.sfk}] means A row ${offsetTarget.m}, scale block ${offsetTarget.sfk}.`,
+      zh: `SFA[${offsetTarget.m},${offsetTarget.sfk}] 表示 A 第 ${offsetTarget.m} 行、第 ${offsetTarget.sfk} 组的乘数。`,
+      phoneEn: `SFA[${offsetTarget.m},${offsetTarget.sfk}] · row ${offsetTarget.m} · sfk ${offsetTarget.sfk}`,
+      phoneZh: `SFA[${offsetTarget.m},${offsetTarget.sfk}] · 第 ${offsetTarget.m} 行 · 第 ${offsetTarget.sfk} 组`,
+    },
+    {
+      en: `${offsetTarget.m} % 32 = ${offsetTarget.localLane} and ${offsetTarget.m} // 32 = ${offsetTarget.mGroup}, so it uses local lane ${offsetTarget.localLane} and TCol ${offsetTarget.tcol}.`,
+      zh: `${offsetTarget.m} % 32 = ${offsetTarget.localLane}，${offsetTarget.m} // 32 = ${offsetTarget.mGroup}，所以它使用 local lane ${offsetTarget.localLane} 和 TCol ${offsetTarget.tcol}。`,
+      phoneEn: `${offsetTarget.m}%32=${offsetTarget.localLane} · ${offsetTarget.m}//32=${offsetTarget.mGroup} → lane ${offsetTarget.localLane} · TCol ${offsetTarget.tcol}`,
+      phoneZh: `${offsetTarget.m}%32=${offsetTarget.localLane} · ${offsetTarget.m}//32=${offsetTarget.mGroup} → lane ${offsetTarget.localLane} · TCol ${offsetTarget.tcol}`,
+    },
+    {
+      en: `sfk=${offsetTarget.sfk} selects byte ${offsetTarget.byte} inside that four-byte TCol cell.`,
+      zh: `sfk=${offsetTarget.sfk} 选中这个四字节 TCol 格里的第 ${offsetTarget.byte} 字节。`,
+      phoneEn: `byte = sfk = ${offsetTarget.byte} · inside TCol ${offsetTarget.tcol}`,
+      phoneZh: `byte = sfk = ${offsetTarget.byte} · 在 TCol ${offsetTarget.tcol} 内`,
+    },
+    {
+      en: `byte_offset = TCol×4 + byte = ${offsetTarget.tcol}×4+${offsetTarget.byte} = ${offsetTarget.byteOffset} B inside local lane ${offsetTarget.localLane}.`,
+      zh: `byte_offset = TCol×4 + byte = ${offsetTarget.tcol}×4+${offsetTarget.byte} = ${offsetTarget.byteOffset} B，这是 local lane ${offsetTarget.localLane} 内的位置。`,
+      phoneEn: `offset = ${offsetTarget.tcol}×4+${offsetTarget.byte} = ${offsetTarget.byteOffset} B · inside lane ${offsetTarget.localLane}`,
+      phoneZh: `offset = ${offsetTarget.tcol}×4+${offsetTarget.byte} = ${offsetTarget.byteOffset} B · 在 lane ${offsetTarget.localLane} 内`,
+    },
+    {
+      en: `Rows 0, 32, 64 and 96 with sfk=2 have offsets ${offsetListText} B: four different cells, not copies.`,
+      zh: `第 0、32、64、96 行的 sfk=2，offset 分别为 ${offsetListText} B：四个不同的格，不是副本。`,
+      phoneEn: `sfk=2 · offsets ${offsetListText} B · four different cells`,
+      phoneZh: `sfk=2 · offset ${offsetListText} B · 四个不同的格`,
+    },
+    {
+      en: `Target offset = ${offsetTarget.byteOffset} B. No partition copies have started.`,
+      zh: `目标 offset = ${offsetTarget.byteOffset} B。还没有 partition 副本。`,
+      phoneEn: `target offset = ${offsetTarget.byteOffset} B · no partition copies yet`,
+      phoneZh: `目标 offset = ${offsetTarget.byteOffset} B · 还没有 partition 副本`,
+    },
+  ];
   const steps = [{
     caption: `NVFP4 shares one scale across 16 K values. K=${BLOCK_SCALE_K} therefore needs four scale blocks.`,
     captionZh: `NVFP4 每 16 个 K 值共用一个乘数。K=${BLOCK_SCALE_K} 因此分成 4 组。`,
@@ -124,6 +164,10 @@
     caption: `${BLOCK_SCALE_M} SFA rows need ${BLOCK_SCALE_SFA_BYTES} bytes. The base tile packs them into ${BLOCK_SCALE_BASE_LANES} lanes.`,
     captionZh: `${BLOCK_SCALE_M} 行 SFA 共 ${BLOCK_SCALE_SFA_BYTES} B。base tile 把它们分进 ${BLOCK_SCALE_BASE_LANES} 个 lane。`,
     actions: packActions, desktopH: 600, phoneH: 360,
+  }, {
+    caption: `SFA[${offsetTarget.m},${offsetTarget.sfk}] selects TCol ${offsetTarget.tcol} and byte ${offsetTarget.byte}. Its offset is ${offsetTarget.tcol}×4+${offsetTarget.byte}=${offsetTarget.byteOffset} B inside local lane ${offsetTarget.localLane}.`,
+    captionZh: `SFA[${offsetTarget.m},${offsetTarget.sfk}] 在 TCol ${offsetTarget.tcol} 的第 ${offsetTarget.byte} 字节。offset=${offsetTarget.tcol}×4+${offsetTarget.byte}=${offsetTarget.byteOffset} B。`,
+    actions: offsetActions, desktopH: 600, phoneH: 360,
   }];
 
   let step = $state(0);
@@ -369,7 +413,7 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed · teaching order · no GPU ran', '构造算例 · 顺序仅为教学 · 未运行 GPU') : t('constructed exact arithmetic · 0→3 is a teaching order · no GPU ran', '构造精确算术 · 0→3 只是教学顺序 · 未运行 GPU')}</text>
-      {:else}
+      {:else if step === 3}
         <text x={phone ? 8 : 20} y={phone ? 20 : 30} class="title">{phone ? t(`${BLOCK_SCALE_M} rows → ${BLOCK_SCALE_BASE_LANES} lanes · ${BLOCK_SCALE_SFA_BYTES} B`, `${BLOCK_SCALE_M} 行 → ${BLOCK_SCALE_BASE_LANES} 个 lane · ${BLOCK_SCALE_SFA_BYTES} B`) : t(`Pack ${BLOCK_SCALE_M} SFA rows into one ${BLOCK_SCALE_BASE_LANES}-lane base tile`, `把 ${BLOCK_SCALE_M} 行 SFA 装进一个 ${BLOCK_SCALE_BASE_LANES}-lane base tile`)}</text>
         <text x={phone ? 8 : 20} y={phone ? 38 : 52} class="label">{phone ? t(`new SFA example · M=${BLOCK_SCALE_M} A rows · ${BLOCK_SCALE_SF_K} scales/row`, `新 SFA 算例 · M=${BLOCK_SCALE_M} 个 A 行 · 每行 ${BLOCK_SCALE_SF_K} 个乘数`) : t(`NEW STORAGE EXAMPLE · M=${BLOCK_SCALE_M} A rows · SF_K=${BLOCK_SCALE_SF_K} scales per row · 1 scale = 1 B`, `新存储算例 · M=${BLOCK_SCALE_M} 个 A 行 · 每行 SF_K=${BLOCK_SCALE_SF_K} 个乘数 · 每个 1 B`)}</text>
         <text x={phone ? 8 : 20} y={phone ? 54 : 72} class="label">{phone ? t('base tile = copy block · 128 bits = 16 B', 'base tile = 搬运块 · 128 bit = 16 B') : t('base tile = tcgen05.cp block · lane = row slot · TCol = 4 B cell', 'base tile = tcgen05.cp 搬运块 · lane = 行位置 · TCol = 4 B 列格')}</text>
@@ -423,6 +467,80 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('base packing only · no replication or GPU run', '仅 base packing · 未展开复制 · 未运行 GPU') : t('base packing only · replication and performance not covered · no GPU ran', '仅 base packing · 不展开复制和性能 · 未运行 GPU')}</text>
+      {:else}
+        <text x={phone ? 8 : 20} y={phone ? 20 : 30} class="title">{phone ? t(`SFA[${offsetTarget.m},${offsetTarget.sfk}] → offset ${offsetTarget.byteOffset} B`, `SFA[${offsetTarget.m},${offsetTarget.sfk}] → offset ${offsetTarget.byteOffset} B`) : t('Find one SFA byte inside local lane 0', '在 local lane 0 内找到一个 SFA 字节')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 38 : 52} class="label">{phone ? t('Step 4 chose TCol · sfk picks one byte', '第 4 步选好 TCol · sfk 再选一个 byte') : t('Step 4 chose the TCol; sfk now selects one byte inside its 4 B cell.', '第 4 步选好 TCol；sfk 再在这个 4 B 格内选一个 byte。')}</text>
+        <text x={phone ? 8 : 20} y={phone ? 54 : 72} class="label">{phone ? 'byte = sfk · byte_offset = TCol × 4 + byte' : t('byte = sfk · byte_offset = TCol × 4 + byte · offset = byte position inside one local lane', 'byte = sfk · byte_offset = TCol × 4 + byte · offset = 一个 local lane 内的字节位置')}</text>
+        {#if phone}<text x="8" y="70" class="label">{t('offset = byte position inside one local lane', 'offset = 一个 local lane 内的字节位置')}</text>{/if}
+        <text x={phone ? 8 : 20} y={phone ? 90 : 94} class="action">{actionText}</text>
+
+        {#each BLOCK_SCALE_PACK_GROUPS as group}
+          {@const colX = phone ? 8 + group.tcol * 72 : 20 + group.tcol * 170}
+          {@const colY = phone ? 112 : 126}
+          {@const colW = phone ? 66 : 160}
+          <g data-mech="offset-tcol" data-record={`offset-tcol-${group.tcol}`} data-state={group.tcol === offsetTarget.tcol ? (phase < 1 ? 'waiting' : phase === 1 ? 'current' : 'complete') : 'complete'} data-values={`TCol=${group.tcol};cellBytes=${BLOCK_SCALE_TCOL_BYTES}`} class:current-field={phase === 1 && group.tcol === offsetTarget.tcol}>
+            <rect x={colX} y={colY} width={colW} height={phone ? 128 : 250} rx="7" fill={phase === 1 && group.tcol === offsetTarget.tcol ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 && group.tcol === offsetTarget.tcol ? 'var(--accent)' : 'var(--line)'} />
+            <text x={colX + (phone ? 6 : 12)} y={colY + (phone ? 16 : 24)} class="boxtitle">TCol {group.tcol}</text>
+            {#if !phone}<text x={colX + 12} y={colY + 42} class="small">4 B cell</text>{/if}
+            {#each [0, 1, 2, 3] as byte}
+              {@const isTarget = group.tcol === offsetTarget.tcol && byte === offsetTarget.byte}
+              {@const isComparison = byte === offsetTarget.byte}
+              {@const row = BLOCK_SCALE_OFFSET_EXAMPLE[group.tcol]}
+              {@const showOffset = isTarget ? phase >= 3 : isComparison && phase >= 4}
+              {@const slotY = colY + (phone ? 22 + byte * 24 : 48 + byte * 46)}
+              <g data-mech={isTarget ? 'offset-target-cell' : isComparison ? 'offset-comparison-cell' : 'offset-byte-slot'} data-record={isTarget ? 'offset-target-cell' : isComparison ? `offset-comparison-${group.tcol}` : undefined} data-state={isTarget ? (phase < 2 ? 'waiting' : phase <= 3 ? 'current' : 'complete') : isComparison ? (phase < 4 ? 'waiting' : phase === 4 ? 'current' : 'complete') : undefined} data-values={isTarget ? `SFA=${offsetTarget.m},${offsetTarget.sfk};localLane=${offsetTarget.localLane};TCol=${offsetTarget.tcol};byte=${offsetTarget.byte};byteOffset=${offsetTarget.byteOffset}` : isComparison ? `SFA=${row.m},${row.sfk};localLane=${row.localLane};TCol=${row.tcol};byte=${row.byte};byteOffset=${row.byteOffset}` : undefined} class:current-field={isTarget && (phase === 2 || phase === 3)}>
+                <rect x={colX + (phone ? 5 : 12)} y={slotY} width={phone ? 56 : 136} height={phone ? 20 : 38} rx="4" fill={isTarget && (phase === 2 || phase === 3) ? 'var(--accent-soft)' : 'var(--panel)'} stroke={isTarget && (phase === 2 || phase === 3) ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase < 2 ? '3 3' : undefined} opacity={phase < 2 ? 0.5 : 1} />
+                {#if phase >= 2}
+                  <text x={colX + (phone ? 9 : 20)} y={slotY + (phone ? 14 : 24)} class="mono">{phone ? (showOffset ? `${byte} · ${row.byteOffset} B` : `byte ${byte}`) : (showOffset ? `byte ${byte} · ${row.byteOffset} B` : `byte ${byte}`)}</text>
+                {:else}
+                  <text x={colX + (phone ? 9 : 20)} y={slotY + (phone ? 14 : 24)} class="small">·</text>
+                {/if}
+              </g>
+            {/each}
+          </g>
+        {/each}
+
+        <rect x={phone ? 8 : 20} y={phone ? 252 : 400} width={phone ? 284 : 680} height={phone ? 58 : 88} rx="8" fill="var(--panel)" stroke="var(--line)" />
+        {#if phase === 0}
+          <g data-mech="offset-source" data-record="offset-source" data-state="current" data-values={`SFA=${offsetTarget.m},${offsetTarget.sfk};m=${offsetTarget.m};sfk=${offsetTarget.sfk}`} class:current-field={true}>
+            <text x={phone ? 18 : 34} y={phone ? 270 : 426} class="boxtitle">SFA[{offsetTarget.m},{offsetTarget.sfk}] · m={offsetTarget.m} · sfk={offsetTarget.sfk}</text>
+            <text x={phone ? 18 : 34} y={phone ? 292 : 456} class="small">{t("Step 4's packing starts with this logical byte", '第 4 步的装箱从这个逻辑字节开始')}</text>
+          </g>
+        {:else if phase === 1}
+          <g data-mech="offset-coordinates" data-record="offset-coordinates" data-state="current" data-values={`m=${offsetTarget.m};localLane=${offsetTarget.localLane};Mgroup=${offsetTarget.mGroup};TCol=${offsetTarget.tcol}`} class:current-field={true}>
+            <text x={phone ? 18 : 34} y={phone ? 270 : 426} class="mono">{phone ? `${offsetTarget.m}%32=${offsetTarget.localLane}=lane · ${offsetTarget.m}//32=${offsetTarget.mGroup}=TCol` : `${offsetTarget.m} % 32 = ${offsetTarget.localLane} = local_lane · ${offsetTarget.m} // 32 = ${offsetTarget.mGroup} = Mgroup = TCol`}</text>
+            <text x={phone ? 18 : 34} y={phone ? 292 : 456} class="small">{t('the row chooses the lane and the four-byte cell', '这一行先选 lane，再选四字节格')}</text>
+          </g>
+        {:else if phase === 2}
+          <g data-mech="offset-byte-rule" data-record="offset-byte-rule" data-state="current" data-values={`sfk=${offsetTarget.sfk};byte=${offsetTarget.byte};TCol=${offsetTarget.tcol}`} class:current-field={true}>
+            <text x={phone ? 18 : 34} y={phone ? 270 : 426} class="mono">{phone ? `byte=sfk=${offsetTarget.byte} · TCol ${offsetTarget.tcol}: bytes 0–3` : `byte = sfk = ${offsetTarget.byte} · TCol ${offsetTarget.tcol} ${t('holds bytes 0, 1, 2, 3', '里有第 0、1、2、3 字节')}`}</text>
+            <text x={phone ? 18 : 34} y={phone ? 292 : 456} class="small">{t('the scale-block index selects the byte inside the cell', '组号再选格内的字节')}</text>
+          </g>
+        {:else if phase === 3}
+          <g data-mech="offset-formula" data-record="offset-formula" data-state="current" data-values={`TCol=${offsetTarget.tcol};byte=${offsetTarget.byte};byteOffset=${offsetTarget.byteOffset};unit=B`} class:current-field={true}>
+            <text x={phone ? 18 : 34} y={phone ? 270 : 426} class="total">byte_offset = {offsetTarget.tcol}×4+{offsetTarget.byte} = {offsetTarget.byteOffset} B</text>
+            <text x={phone ? 18 : 34} y={phone ? 292 : 456} class="small">{t('inside local lane 0 · this is a position, not a new copy', '在 local lane 0 内 · 这是位置，不是新副本')}</text>
+          </g>
+        {:else if phase === 4}
+          <g data-mech="offset-comparison" data-record="offset-comparison" data-state="current" data-values={`rows=${BLOCK_SCALE_OFFSET_EXAMPLE.map((row) => row.m).join(',')};sfk=${offsetTarget.sfk};offsets=${offsetListText};distinctCells=4`} class:current-field={true}>
+            <text x={phone ? 18 : 34} y={phone ? 270 : 426} class="mono">{phone ? 'm=0,32,64,96 · sfk=2' : 'SFA[0,2]→2 B · SFA[32,2]→6 B · SFA[64,2]→10 B · SFA[96,2]→14 B'}</text>
+            <text x={phone ? 18 : 34} y={phone ? 292 : 456} class="boxtitle">{phone ? `offset = ${offsetListText} B · ${t('four cells', '四个格')}` : t('Same sfk and local lane, four different TCol cells, not copies', 'sfk 和 local lane 相同，但在四个不同的 TCol 格，不是副本')}</text>
+          </g>
+        {:else}
+          <g data-mech="offset-final" data-record="offset-final" data-state="complete" data-values={`target=SFA${offsetTarget.m},${offsetTarget.sfk};localLane=${offsetTarget.localLane};TCol=${offsetTarget.tcol};byte=${offsetTarget.byte};byteOffset=${offsetTarget.byteOffset};offsets=${offsetListText};distinctCells=4;replication=not-started`}>
+            <text x={phone ? 18 : 34} y={phone ? 270 : 426} class="mono">SFA[{offsetTarget.m},{offsetTarget.sfk}]: lane {offsetTarget.localLane} · TCol {offsetTarget.tcol} · byte {offsetTarget.byte} → {offsetTarget.byteOffset} B</text>
+            <text x={phone ? 18 : 34} y={phone ? 292 : 456} class="boxtitle">{phone ? t(`${offsetListText} B · 4 cells · no copies`, `${offsetListText} B · 四个格 · 无副本`) : t(`offsets ${offsetListText} B · four different cells · no copies yet`, `offset ${offsetListText} B · 四个不同的格 · 还没有副本`)}</text>
+          </g>
+        {/if}
+        {#if phase < FINAL_PHASE}
+          <g data-mech="blue-key">
+            <rect x={phone ? 230 : 600} y={phone ? 320 : 520} width={phone ? 9 : 12} height={phone ? 9 : 12} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={phone ? 245 : 618} y={phone ? 329 : 531} class="tag">{t('current', '当前')}</text>
+          </g>
+        {:else}
+          <text x={phone ? 8 : 20} y={phone ? 330 : 550} class="action">{t('Next: how does this one byte reach four TMEM partitions?', '下一步：这个字节怎样到达四个 TMEM partition？')}</text>
+        {/if}
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('offset only · no replication or GPU run', '只讲 offset · 未展开复制 · 未运行 GPU') : t('base-tile offset only · .warpx4 replication and performance not covered · no GPU ran', '只讲 base-tile offset · 不展开 .warpx4 复制和性能 · 未运行 GPU')}</text>
       {/if}
     </svg>
   </div>

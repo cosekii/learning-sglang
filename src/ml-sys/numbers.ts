@@ -3293,3 +3293,32 @@ if (BLOCK_SCALE_SFA_BYTES !== 512 || BLOCK_SCALE_BASE_BYTES_PER_LANE !== 16
     || group.end - group.start + 1 !== BLOCK_SCALE_BASE_LANES)) {
   throw new Error('NVFP4 base-tile packing account drifted');
 }
+
+// Chapter 49 Step 5: one SFA byte's offset inside local lane 0, before replication.
+export const BLOCK_SCALE_OFFSET_SFK = 2;
+export const BLOCK_SCALE_OFFSET_EXAMPLE = [0, 32, 64, 96].map((m) => {
+  const localLane = m % BLOCK_SCALE_BASE_LANES;
+  const mGroup = Math.floor(m / BLOCK_SCALE_BASE_LANES);
+  const byte = BLOCK_SCALE_OFFSET_SFK;
+  return {
+    m,
+    sfk: BLOCK_SCALE_OFFSET_SFK,
+    localLane,
+    mGroup,
+    tcol: mGroup,
+    byte,
+    byteOffset: mGroup * BLOCK_SCALE_TCOL_BYTES + byte,
+  };
+});
+export const BLOCK_SCALE_OFFSET_TARGET = BLOCK_SCALE_OFFSET_EXAMPLE[2];
+export const BLOCK_SCALE_OFFSET_LIST = BLOCK_SCALE_OFFSET_EXAMPLE.map((row) => row.byteOffset);
+
+if (BLOCK_SCALE_OFFSET_TARGET.m !== 64 || BLOCK_SCALE_OFFSET_TARGET.localLane !== 0
+  || BLOCK_SCALE_OFFSET_TARGET.mGroup !== 2 || BLOCK_SCALE_OFFSET_TARGET.tcol !== 2
+  || BLOCK_SCALE_OFFSET_TARGET.byte !== 2 || BLOCK_SCALE_OFFSET_TARGET.byteOffset !== 10
+  || BLOCK_SCALE_OFFSET_LIST.join(',') !== '2,6,10,14'
+  || new Set(BLOCK_SCALE_OFFSET_LIST).size !== BLOCK_SCALE_OFFSET_EXAMPLE.length
+  || BLOCK_SCALE_OFFSET_EXAMPLE.some((row) => row.localLane !== 0
+    || row.byteOffset !== row.tcol * BLOCK_SCALE_TCOL_BYTES + row.byte)) {
+  throw new Error('NVFP4 SFA byte-offset account drifted');
+}

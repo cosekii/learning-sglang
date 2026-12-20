@@ -207,4 +207,61 @@ The M=128 and SF_K=4 example, both 512-byte accounts, `.32x128b` base shape, and
 
 ### Next
 
-This draft ends with the complete 512-byte base-tile account. No later step is included yet.
+Step 5 keeps the same base tile. It follows `SFA[64,2]` into TCol 2, byte 2 and byte offset 10 inside local lane 0.
+
+## Step 5 · Locate SFA[64,2] at byte offset 10
+
+> **In one line:** `SFA[64,2]` selects local lane 0, TCol 2 and byte 2, so its offset inside that lane is `2×4+2=10 B`.
+
+### On the stage
+
+- This step keeps Step 4's storage example and zooms into local lane 0. `SFA[64,2]` means the scale factor for A row `m=64` and scale block `sfk=2`. The first phase names that logical byte before locating it.
+- The next phase evaluates `64 % 32 = 0` and `64 // 32 = 2`. These give `local_lane=0` and `Mgroup=TCol=2`, so TCol 2 is the destination four-byte cell. The desktop card shows the source names `local_lane` and `Mgroup`; the phone card shortens them to `lane` and `TCol` without changing the values.
+- The byte rule is `byte = sfk`. Phase 2 labels the four positions in every TCol as bytes 0, 1, 2 and 3, then selects byte 2 in TCol 2. An offset is a byte position inside one local lane. It is not a separate copy or a whole-TMEM linear address.
+- Phase 3 evaluates `byte_offset = TCol×4 + byte = 2×4+2 = 10 B`. The multiplication skips two complete four-byte TCol cells; adding byte 2 then selects the third byte inside TCol 2. The target cell retains `byte 2 · 10 B`.
+- Phase 4 compares `SFA[0,2]`, `SFA[32,2]`, `SFA[64,2]` and `SFA[96,2]`. They all have `sfk=2` and local lane 0, but their TCol values are 0, 1, 2 and 3. Their offsets are therefore 2, 6, 10 and 14 B. These are four different cells, not four copies.
+- Blue marks only the current source, coordinate, byte, formula or comparison. The final and reduced-motion frames retain all four TCol grids, the byte labels, the four sfk=2 offsets, and the complete target chain `SFA[64,2] → lane 0 → TCol 2 → byte 2 → 10 B`. The current swatch disappears. No partition copy has appeared yet. The closing question asks how this one byte reaches four TMEM partitions.
+
+### Formula and symbols
+
+$$\mathrm{local\_lane}=m\bmod32,\qquad Mgroup=\left\lfloor\frac{m}{32}\right\rfloor,\qquad TCol=Mgroup$$
+
+$$\mathrm{byte}=\mathrm{sfk},\qquad \mathrm{byte\_offset}=TCol\times4+\mathrm{byte}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $m$ | Logical A-row index; 64 for the followed byte, and 0, 32, 64 or 96 in the comparison | The source and comparison records |
+| $\mathrm{sfk}$ | Scale-block index from Step 1; 2 in every compared row | `SFA[m,2]` |
+| $\mathrm{local\_lane}$ | Row slot inside the 32-lane base tile; 0 for all four compared rows | `m % 32` |
+| $Mgroup$ | Source name for the row group; 2 for the target | `m // 32` |
+| $TCol$ | Four-byte column cell selected by Mgroup; 2 for the target | Step 4's packing rule |
+| $\mathrm{byte}$ | Byte position inside one TCol cell, equal to sfk; 2 here | The phase-2 byte labels |
+| $\mathrm{byte\_offset}$ | Byte position inside one local lane after skipping complete TCol cells; 10 B for the target | The phase-3 formula |
+| $4$ | Bytes in one TCol cell, from Step 4 | The `4 B cell` labels |
+
+### The numbers on the stage
+
+For the target:
+
+$$64\bmod32=0,\qquad \left\lfloor\frac{64}{32}\right\rfloor=2$$
+
+$$\mathrm{byte\_offset}=2\times4+2=10\,\mathrm{B}$$
+
+| Logical scale byte | `m % 32` | `m // 32 = TCol` | `byte = sfk` | `byte_offset = TCol×4 + byte` |
+|---|---:|---:|---:|---:|
+| `SFA[0,2]` | 0 | 0 | 2 | `0×4+2 = 2 B` |
+| `SFA[32,2]` | 0 | 1 | 2 | `1×4+2 = 6 B` |
+| `SFA[64,2]` | 0 | 2 | 2 | `2×4+2 = 10 B` |
+| `SFA[96,2]` | 0 | 3 | 2 | `3×4+2 = 14 B` |
+
+The four source bytes do not share a TMEM cell. Their different TCol values make their offsets different even though sfk and local_lane are unchanged.
+
+### Source and scope
+
+The rule `byte = sfk`, `byte_offset = TCol·4 + byte`, the target `SFA[64,2]`, and the comparison with rows 0, 32, 64 and 96 come from [Modern GPU Programming for ML Systems, “Broadcasting Scale Factors Across Warps in TMEM”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_data_layout/index.md#broadcasting-scale-factors-across-warps-in-tmem), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`, and `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `kernels/data_layout.md:276-292`. The arithmetic is evaluated exactly on the stage.
+
+**Not expanded in this deep dive:** `.warpx4`, the four TMEM partitions, the `R[4 : 32@TLane]` replication term, SFB, instruction execution and performance. No instruction, kernel, model or GPU ran.
+
+### Next
+
+Step 6 starts with the same `SFA[64,2]` and adds `.warpx4`. It will follow the copies into all four 32-lane TMEM partitions while TCol and byte stay unchanged.

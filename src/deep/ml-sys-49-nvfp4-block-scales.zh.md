@@ -207,4 +207,61 @@ M=128、SF_K=4 的算例、两笔 512 B 账、`.32x128b` base shape，以及 `lo
 
 ### 接下来
 
-本稿在闭合 512 B 的 base-tile 账后结束，还没有后续步骤。
+第 5 步沿用同一个 base tile，跟着 `SFA[64,2]` 找到 local lane 0 的 TCol 2、第 2 字节和 offset 10。
+
+## 第 5 步 · 把 SFA[64,2] 定位到 byte offset 10
+
+> **一句话：** `SFA[64,2]` 选中 local lane 0、TCol 2 和第 2 字节，所以它在这个 lane 内的 offset 是 `2×4+2=10 B`。
+
+### 图上是什么
+
+- 本步沿用第 4 步的存储算例，并放大 local lane 0。`SFA[64,2]` 是 A 第 `m=64` 行、第 `sfk=2` 组的 scale factor。第一相先点名这个逻辑字节，再开始定位。
+- 下一相计算 `64 % 32 = 0` 和 `64 // 32 = 2`，得到 `local_lane=0` 和 `Mgroup=TCol=2`，所以目标是 TCol 2 这个四字节格。桌面卡写出来源名 `local_lane` 和 `Mgroup`；手机卡简写成 `lane` 和 `TCol`，数值不变。
+- 字节规则是 `byte = sfk`。第 2 相把每个 TCol 内的四个位置标成第 0、1、2、3 字节，再选中 TCol 2 的第 2 字节。offset 是一个 local lane 内的字节位置，不是另一份副本，也不是整个 TMEM 的一维地址。
+- 第 3 相计算 `byte_offset = TCol×4 + byte = 2×4+2 = 10 B`。乘法先跳过两个完整的四字节 TCol 格，再加上第 2 字节，选中 TCol 2 内的第三个字节。目标格保留 `byte 2 · 10 B`。
+- 第 4 相对照 `SFA[0,2]`、`SFA[32,2]`、`SFA[64,2]` 和 `SFA[96,2]`。它们的 `sfk=2`、local lane 都是 0，但 TCol 分别为 0、1、2、3，所以 offset 分别为 2、6、10、14 B。这是四个不同的格，不是四份副本。
+- 蓝色只标当前的来源、坐标、字节、公式或对照。末相和减少动态效果的画面保留四个 TCol 网格、字节标签、四个 sfk=2 的 offset，以及完整目标链 `SFA[64,2] → lane 0 → TCol 2 → byte 2 → 10 B`。当前图例消失，还没有出现 partition 副本。收尾追问这个字节怎样到达四个 TMEM partition。
+
+### 公式和符号
+
+$$\mathrm{local\_lane}=m\bmod32,\qquad Mgroup=\left\lfloor\frac{m}{32}\right\rfloor,\qquad TCol=Mgroup$$
+
+$$\mathrm{byte}=\mathrm{sfk},\qquad \mathrm{byte\_offset}=TCol\times4+\mathrm{byte}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $m$ | 逻辑 A 行编号；目标为 64，对照还包含 0、32、96 | 来源和对照记录 |
+| $\mathrm{sfk}$ | 第 1 步的 scale block 编号；每个对照行都为 2 | `SFA[m,2]` |
+| $\mathrm{local\_lane}$ | 32-lane base tile 内的行位置；四个对照行都为 0 | `m % 32` |
+| $Mgroup$ | 来源对行组的称呼；目标为 2 | `m // 32` |
+| $TCol$ | 由 Mgroup 选出的四字节列格；目标为 2 | 第 4 步的装箱规则 |
+| $\mathrm{byte}$ | TCol 格内的字节位置，等于 sfk；本例为 2 | 第 2 相的字节标签 |
+| $\mathrm{byte\_offset}$ | 跳过完整 TCol 格后，在一个 local lane 内的字节位置；目标为 10 B | 第 3 相的公式 |
+| $4$ | 一个 TCol 格的字节数，来自第 4 步 | `4 B cell` 标签 |
+
+### 代入图上的数
+
+目标字节的坐标为：
+
+$$64\bmod32=0,\qquad \left\lfloor\frac{64}{32}\right\rfloor=2$$
+
+$$\mathrm{byte\_offset}=2\times4+2=10\,\mathrm{B}$$
+
+| 逻辑 scale 字节 | `m % 32` | `m // 32 = TCol` | `byte = sfk` | `byte_offset = TCol×4 + byte` |
+|---|---:|---:|---:|---:|
+| `SFA[0,2]` | 0 | 0 | 2 | `0×4+2 = 2 B` |
+| `SFA[32,2]` | 0 | 1 | 2 | `1×4+2 = 6 B` |
+| `SFA[64,2]` | 0 | 2 | 2 | `2×4+2 = 10 B` |
+| `SFA[96,2]` | 0 | 3 | 2 | `3×4+2 = 14 B` |
+
+四个来源字节不共用一个 TMEM 格。虽然 sfk 和 local_lane 没变，TCol 不同仍使它们的 offset 不同。
+
+### 来源和边界
+
+规则 `byte = sfk`、`byte_offset = TCol·4 + byte`、目标 `SFA[64,2]`，以及与第 0、32、64、96 行的对照来自 [Modern GPU Programming for ML Systems 的「Broadcasting Scale Factors Across Warps in TMEM」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_data_layout/index.md#broadcasting-scale-factors-across-warps-in-tmem)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`，以及 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:276-292`。图上逐项代入并计算这些值。
+
+**不在本步深入展开：** `.warpx4`、四个 TMEM partition、`R[4 : 32@TLane]` 复制项、SFB、指令执行和性能。本例没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+第 6 步从同一个 `SFA[64,2]` 开始并加入 `.warpx4`，跟着副本进入全部四个 32-lane TMEM partition；TCol 和 byte 保持不变。
