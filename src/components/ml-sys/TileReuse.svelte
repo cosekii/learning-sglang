@@ -629,10 +629,14 @@
           </g>
         {/if}
         {#if phase === FINAL_PHASE}
-          <text data-mech="l2-next" x="360" y="556" class="tag" text-anchor="middle">{t('Next: how does A0 reach the computation of C0?', '下一步：A0 怎样到达 C0 的计算？')}</text>
+          <g data-mech="l2-recap" data-state="shown" data-values="load-once|square-max-intensity|l2-hbm-savings">
+            <text x="20" y="552" class="tag">{t('1 · LOAD ONCE; REUSE WITHIN A TILE', '1 · tile 内复用：只装一次')}</text>
+            <text x="250" y="552" class="tag">{t('2 · I=F÷D · FIXED D: SQUARE HAS MAX I', '2 · I=F÷D · 固定 D：方形 I 最大')}</text>
+            <text x="520" y="552" class="tag">{t('3 · L2 HIT: SAVE HBM BYTES', '3 · L2 命中：少读 HBM bytes')}</text>
+          </g>
+          <text data-mech="l2-next" x="360" y="574" class="tag" text-anchor="middle">{t('Next: how does A0 reach the computation of C0?', '下一步：A0 怎样到达 C0 的计算？')}</text>
         {/if}
-        <text x="360" y="578" class="footnote" text-anchor="middle">{t('example · assume A0 stays in L2 until C1 reads · counted, not measured', '构造例 · 假设 A0 留到 C1 读取 · 数字来自计数，不是实测')}</text>
-        <text x="360" y="594" class="footnote" text-anchor="middle">{t('Awesome d1f309 · no model or GPU run', 'Awesome d1f309 · 未运行模型或 GPU')}</text>
+        <text x="360" y="594" class="footnote" text-anchor="middle">{t('constructed hit · assume A0 stays until C1 · counted, not measured · Awesome d1f309 · no GPU run', '构造命中例 · 假设 A0 留到 C1 · 计数不是实测 · Awesome d1f309 · 未运行 GPU')}</text>
       {:else}
         <text x="8" y="28" class="title">{t('A0: separate outcomes', 'A0：独立结果')}</text>
         <text x="8" y="48" class="label">{t('Step 2 I: all input·I(HBM): HBM only', '第2步I:全部输入·I(HBM):只算HBM')}</text>
@@ -640,64 +644,72 @@
         <text x="218" y="48" class="legend">{t('A0 shared', '共用 A0')}</text>
         <text data-mech={phase === FINAL_PHASE ? 'h100-peak-model' : undefined} x="8" y="72" class="action">{actionText}</text>
 
-        <rect x="6" y="84" width="288" height="66" rx="8" fill="var(--panel)" stroke="var(--line)" />
+        <rect x="6" y="78" width="288" height="60" rx="8" fill="var(--panel)" stroke="var(--line)" />
         <g data-mech="l2-partition" data-state="shown" data-values="A0×[B0|B1]=[C0|C1]">
-          <text data-mech="l2-input" data-id="A0" data-state={l2A0State} data-values={TILE_REUSE_L2_A_BYTES} x="14" y="101" class="mono"><tspan style="fill:var(--accent)">A0</tspan>(4×2)×[B0(2×4)|B1(2×4)]</text>
-          <text x="14" y="120" class="mono">= [C0(4×4)|C1(4×4)] · B:2×8,C:4×8</text>
-          <text x="14" y="139" class="mono">{t('each block', '每块')}: 8 values×2 bytes/value={TILE_REUSE_L2_A_BYTES} bytes</text>
+          <text data-mech="l2-input" data-id="A0" data-state={l2A0State} data-values={TILE_REUSE_L2_A_BYTES} x="14" y="94" class="mono"><tspan style="fill:var(--accent)">A0</tspan>(4×2)×[B0(2×4)|B1(2×4)]</text>
+          <text x="14" y="112" class="mono">= [C0(4×4)|C1(4×4)] · B:2×8,C:4×8</text>
+          <text x="14" y="130" class="mono">{t('each block', '每块')}: 8 values×2 bytes/value={TILE_REUSE_L2_A_BYTES} bytes</text>
         </g>
 
-        <rect x="6" y="156" width="136" height="94" rx="8" fill="var(--panel)" stroke="var(--line)" />
-        <text x="14" y="174" class="boxtitle">{t('HBM · global', 'HBM · 全局')}</text>
-        <text x="14" y="197" class="mono"><tspan style="fill:var(--accent)">A0</tspan> · B0 · B1</text>
-        <text x="14" y="218" class="small">{phase === 1 ? 'C0: A0×B0' : phase >= 3 ? t('A0 once · B1 next', 'A0 一次 · 接着 B1') : t('L2 copies from here', 'L2 从这里复制')}</text>
-        <text data-mech="l2-hbm" data-values={l2HbmBytes} x="14" y="239" class="total">HBM={l2HbmBytes} bytes</text>
-        <path d="M142 202 H157 M152 197 l7 5 -7 5" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity={phase === 1 || phase >= 3 ? 1 : 0} />
+        <rect x="6" y="140" width="136" height="82" rx="8" fill="var(--panel)" stroke="var(--line)" />
+        <text x="14" y="156" class="boxtitle">{t('HBM · global', 'HBM · 全局')}</text>
+        <text x="14" y="178" class="mono"><tspan style="fill:var(--accent)">A0</tspan> · B0 · B1</text>
+        <text x="14" y="198" class="small">{phase === 1 ? 'C0: A0×B0' : phase >= 3 ? t('A0 once · B1 next', 'A0 一次 · 接着 B1') : t('L2 copies from here', 'L2 从这里复制')}</text>
+        <text data-mech="l2-hbm" data-values={l2HbmBytes} x="14" y="218" class="total">HBM={l2HbmBytes} bytes</text>
+        <path d="M142 184 H157 M152 179 l7 5 -7 5" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity={phase === 1 || phase >= 3 ? 1 : 0} />
 
-        <rect x="158" y="156" width="136" height="94" rx="8" fill="var(--panel)" stroke="var(--line)" />
-        <text x="166" y="174" class="boxtitle">{t('L2 · shared cache', 'L2 · 共享 cache')}</text>
+        <rect x="158" y="140" width="136" height="82" rx="8" fill="var(--panel)" stroke="var(--line)" />
+        <text x="166" y="156" class="boxtitle">{t('L2 · shared cache', 'L2 · 共享 cache')}</text>
         {#if phase >= 1}
-          <text data-mech="l2-cache-copy" x="166" y="197" class="mono" style="fill:var(--accent)">A0 · {TILE_REUSE_L2_A_BYTES} bytes</text>
+          <text data-mech="l2-cache-copy" x="166" y="178" class="mono" style="fill:var(--accent)">A0 · {TILE_REUSE_L2_A_BYTES} bytes</text>
         {:else}
-          <text x="166" y="197" class="small">{t('no A0 copy yet', '还没有 A0 副本')}</text>
+          <text x="166" y="178" class="small">{t('no A0 copy yet', '还没有 A0 副本')}</text>
         {/if}
-        <text x="166" y="218" class="small">{phase === 0 ? t('copies for later', '留副本给以后') : phase < 3 ? t('C0 read → kept', 'C0 读取 → 留下') : t('C0 → kept → C1', 'C0 → 留下 → C1')}</text>
-        <text data-mech="l2-hit" data-values={l2HitBytes} x="166" y="239" class="total">{t('from L2', 'L2 提供')}={l2HitBytes} bytes</text>
+        <text x="166" y="198" class="small">{phase === 0 ? t('copies for later', '留副本给以后') : phase < 3 ? t('C0 read → kept', 'C0 读取 → 留下') : t('C0 → kept → C1', 'C0 → 留下 → C1')}</text>
+        <text data-mech="l2-hit" data-values={l2HitBytes} x="166" y="218" class="total">{t('from L2', 'L2 提供')}={l2HitBytes} bytes</text>
 
-        <rect x="6" y="258" width="288" height="50" rx="8" fill="var(--panel)" stroke="var(--line)" />
+        <rect x="6" y="228" width="288" height="42" rx="8" fill="var(--panel)" stroke="var(--line)" />
         <g data-mech="l2-tile" data-id="C0" data-state={l2C0State} data-flops="64">
-          <text x="14" y="276" class="boxtitle">C0 {phase >= 1 ? '✓' : '…'} · 64 FLOPs</text>
-          <text x="14" y="298" class="mono">C0=<tspan style="fill:var(--accent)">A0</tspan>×B0</text>
+          <text x="14" y="246" class="boxtitle">C0 {phase >= 1 ? '✓' : '…'} · 64 FLOPs</text>
+          <text x="14" y="264" class="mono">C0=<tspan style="fill:var(--accent)">A0</tspan>×B0</text>
         </g>
         <g data-mech="l2-tile" data-id="C1" data-state={l2C1State} data-flops="64">
-          <text x="156" y="276" class="boxtitle">C1 {phase >= 3 ? '✓' : '…'} · 64 FLOPs</text>
-          <text x="156" y="298" class="mono">C1=<tspan style="fill:var(--accent)">A0</tspan>×B1</text>
+          <text x="156" y="246" class="boxtitle">C1 {phase >= 3 ? '✓' : '…'} · 64 FLOPs</text>
+          <text x="156" y="264" class="mono">C1=<tspan style="fill:var(--accent)">A0</tspan>×B1</text>
         </g>
-        <text x="286" y="298" class="mono" text-anchor="end">128 FLOPs</text>
+        <text x="286" y="264" class="mono" text-anchor="end">128 FLOPs</text>
 
         {#if phase >= 4}
           <g data-mech="l2-case" data-id="miss" data-state="alternative" data-values={TILE_REUSE_L2_MISS_HBM_BYTES}>
-            <rect x="6" y="316" width="140" height="48" rx="8" fill="var(--panel)" stroke="var(--line)" />
-            <text x="14" y="328" class="boxtitle phone-case-title">{t('A·MISS·I(HBM)=2', 'A·未命中·I(HBM)=2')}</text>
-            <text x="14" y="348" class="case-detail">A0×2+B0+B1=64 bytes</text>
+            <rect x="6" y="276" width="140" height="40" rx="8" fill="var(--panel)" stroke="var(--line)" />
+            <text x="14" y="292" class="boxtitle phone-case-title">{t('A·MISS·I(HBM)=2', 'A·未命中·I(HBM)=2')}</text>
+            <text x="14" y="310" class="case-detail">A0×2+B0+B1=64 bytes</text>
           </g>
           <g data-mech="l2-case" data-id="hit" data-state="alternative" data-values={TILE_REUSE_L2_HIT_HBM_BYTES}>
-            <rect x="154" y="316" width="140" height="48" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="2" />
+            <rect x="154" y="276" width="140" height="40" rx="8" fill="var(--panel)" stroke="var(--accent)" stroke-width="2" />
             {#if phase === FINAL_PHASE}
-              <text data-mech="l2-savings" x="162" y="328" class="boxtitle phone-case-title">{t('B·HIT·I(HBM)≈2.67·−25%', 'B·命中·I(HBM)≈2.67·−25%')}</text>
+              <text data-mech="l2-savings" x="162" y="292" class="boxtitle phone-case-title">{t('B·HIT·I(HBM)≈2.67·−25%', 'B·命中·I(HBM)≈2.67·−25%')}</text>
             {:else}
-              <text x="162" y="328" class="boxtitle phone-case-title">{t('B·HIT·I(HBM)≈2.67·−25%', 'B·命中·I(HBM)≈2.67·−25%')}</text>
+              <text x="162" y="292" class="boxtitle phone-case-title">{t('B·HIT·I(HBM)≈2.67·−25%', 'B·命中·I(HBM)≈2.67·−25%')}</text>
             {/if}
-            <text x="162" y="348" class="case-detail">A0+B0+B1=48 bytes</text>
+            <text x="162" y="310" class="case-detail">A0+B0+B1=48 bytes</text>
           </g>
         {:else}
-          <rect x="6" y="316" width="288" height="48" rx="8" fill="var(--panel)" stroke="var(--line)" />
-          <text x="150" y="345" class="small" text-anchor="middle">{t('Watch A0’s second read', '看 A0 的第二次读取')}</text>
+          <rect x="6" y="276" width="288" height="40" rx="8" fill="var(--panel)" stroke="var(--line)" />
+          <text x="150" y="305" class="small" text-anchor="middle">{t('Watch A0’s second read', '看 A0 的第二次读取')}</text>
         {/if}
         {#if phase === FINAL_PHASE}
+          <g data-mech="l2-recap" data-state="shown" data-values="load-once|square-max-intensity|l2-hbm-savings">
+            <text x="8" y="334" class="phone-case-title">{t('1 load once', '1 只装一次')}</text>
+            <text x="8" y="350" class="phone-case-title">{t('+ reuse within tile', '+ 在 tile 内复用')}</text>
+            <text x="104" y="334" class="phone-case-title">2 I=F÷D</text>
+            <text x="104" y="350" class="phone-case-title">{t('fixed D: square=max I', '固定 D：方形 I 最大')}</text>
+            <text x="224" y="334" class="phone-case-title">{t('3 L2 hit', '3 L2 命中')}</text>
+            <text x="224" y="350" class="phone-case-title">{t('save HBM', '省 HBM')}</text>
+          </g>
           <text data-mech="l2-next" x="150" y="372" class="tag" text-anchor="middle">{t('Next: A0 → C0?', '下一步：A0 → C0？')}</text>
+          <text x="150" y="386" class="footnote" text-anchor="middle">{t('constructed hit: A0 kept · counted, not measured', '构造命中：A0 留下 · 计数，不是实测')}</text>
         {/if}
-        <text x="150" y="386" class="footnote" text-anchor="middle">{t('assume A0 stays · counted, not measured', '假设 A0 留下 · 计数，不是实测')}</text>
       {/if}
     </svg>
   </div>

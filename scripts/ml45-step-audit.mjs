@@ -76,6 +76,9 @@ const stateExpression = `(() => {
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
   const captionEl = document.querySelector('.caption');
+  const recapEl = fig.querySelector('[data-mech="l2-recap"]');
+  const nextEl = fig.querySelector('[data-mech="l2-next"]');
+  const recapBeforeNext = !recapEl || !nextEl || recapEl.getBoundingClientRect().bottom <= nextEl.getBoundingClientRect().top + 1;
   return {
     phase: +fig.dataset.animationPhase,
     finalPhase: +fig.dataset.animationFinalPhase,
@@ -89,6 +92,7 @@ const stateExpression = `(() => {
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     counterBottom: counter?.bottom,
+    recapBeforeNext,
     svgHeight: sr.height,
     documentHeight: document.documentElement.scrollHeight,
     viewportHeight: innerHeight,
@@ -374,7 +378,18 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           }
           if (count('l2-savings') !== (phase === FINAL_PHASE ? 1 : 0)) fail(scope, `phase ${phase} savings count=${count('l2-savings')}`);
           if (count('l2-next') !== (phase === FINAL_PHASE ? 1 : 0)) fail(scope, `phase ${phase} next count=${count('l2-next')}`);
+          if (count('l2-recap') !== (phase === FINAL_PHASE ? 1 : 0)) fail(scope, `phase ${phase} recap count=${count('l2-recap')}`);
           if (phase === FINAL_PHASE) {
+            const recap = state.mechanism.find((m) => m.kind === 'l2-recap');
+            const expectedRecap = NEGATIVE ? 'wrong-recap' : 'load-once|square-max-intensity|l2-hbm-savings';
+            if (recap?.state !== 'shown' || recap.value !== expectedRecap) fail(scope, `final recap=${JSON.stringify(recap)}, expected ${expectedRecap}`);
+            if (!state.recapBeforeNext) fail(scope, 'three-rule recap is not before the A0 to C0 handoff');
+            const recapRules = lang === 'zh'
+              ? width < 600 ? ['1 只装一次', '+ 在 tile 内复用', '2 I=F÷D', '固定 D：方形 I 最大', '3 L2 命中', '省 HBM'] : ['1 · tile 内复用：只装一次', '2 · I=F÷D · 固定 D：方形 I 最大', '3 · L2 命中：少读 HBM bytes']
+              : width < 600 ? ['1 load once', '+ reuse within tile', '2 I=F÷D', 'fixed D: square=max I', '3 L2 hit', 'save HBM'] : ['1 · LOAD ONCE; REUSE WITHIN A TILE', '2 · I=F÷D · FIXED D: SQUARE HAS MAX I', '3 · L2 HIT: SAVE HBM BYTES'];
+            for (const required of recapRules) if (!state.visibleText.includes(required)) fail(scope, `final missing recap rule ${required}`);
+            const phoneScope = lang === 'zh' ? '构造命中：A0 留下 · 计数，不是实测' : 'constructed hit: A0 kept · counted, not measured';
+            if (width < 600 && !state.visibleText.includes(phoneScope)) fail(scope, `final missing constructed-hit scope ${phoneScope}`);
             for (const required of ['A0', '128', '64', '48', '16', '25', '2.67']) {
               if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
             }

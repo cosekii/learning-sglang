@@ -1,3 +1,22 @@
+## lane k2 · 2026-12-20 · ML-249：Ch.45 Step 4 交棒前的三条规则回顾
+
+- **起点与范围**：HEAD＝`090d2e04dd`，工作树干净。按本轮指定单元修 **ML-249**，只改 Ch.45 Step 4 与 Step 3→4 接缝，不改 ML-250、其他步、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「修旧」，未处理 P2。
+- **舞台修复**：末相在 A0→C0 交棒前加入三条规则：tile 内只装一次并复用；`I=F÷D`，固定 `D` 时方形的 `I` 最大；L2 命中少读 HBM bytes。桌面和手机保留完整规则、ML-248 的独立结果与 HBM-only 分母、H100 对照、字节／FLOP 链和原交棒；手机另保留构造命中与「计数，不是实测」边界。双语 deep、MDX、生成 transcript 与逐相审计一致。
+- **复核**：general reviewer 首轮 NO-GO，指出手机少了 within-tile reuse、`I=F÷D` 和构造边界，原十二项为 21/24。手机压缩既有面板并为每条规则保留两行后，同一 reviewer 终审 **scoped GO：Step 4 与 Step 3→4 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml249-step4-r2/report-s4.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。`.bot/out/ml249-step4-negative-r2/report-s4.json` 得到 **155 条预期失败：142 条既有检查＋13 recap**。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；transcript 双跑同 SHA-256 `558bedee085964d36b6ee26bbd5dbc0bfd56ec8f4e3a7543527ed74eb9f98c43`、4 steps、0 flags；Step 4 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Step 4 三宽 mobile 均通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml249-step4-r2/s4-zh-390-direct-final.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 kernel／GPU、辅助技术和全站回归未运行。协调 finding 新增／关闭 **0／0**；ML-249 留待固定复审，下一 P1 为 **ML-250**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=4`；server 轮末关闭，复看前运行 `npx astro dev --background --port 4991`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.45 Step 4（含 3→4 接缝） | 如果 C1 能在 L2 找到 C0 用过的 A0，HBM 就不用再搬一遍，64 bytes 就变成 48 bytes。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-249，Ch.45 Step 4 在 A0→C0 交棒前保留三条完整规则回顾。
+general reviewer 修后 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml249-step4-r2/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未运行。
+本地页 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-20 · Omni-212：Ch.18 Step 2 的 adapter→runtime 保存顺序
 
 - **起点与范围**：HEAD＝`0dae2f90a7`，工作树干净。按 direction 接最老合格 **Omni-212**，只修 Ch.18 Step 2 及 Step 1→2→3 接缝，不重做 Omni-211，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-212 留待固定复审。
