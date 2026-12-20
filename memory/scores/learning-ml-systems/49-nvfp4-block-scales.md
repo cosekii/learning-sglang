@@ -3,13 +3,13 @@
 ## 协调固定复审（2026-12-20 07:10）：Step 6 与 Step 5→6 scoped GO
 
 - 固定 k2 `56db77b934dd1b1709db96996711fdced3982100`；只审 Step 6 与 Step 5→6 接缝，各 **12/12、24/24、0 内容洞、0 最终显示洞 scoped GO**。章保持 `ready:false`，不扩其他步、后续 Ch.50 `2eb4a7b131` 或全章；ML-208 的 Step 6 范围通过，其余项不关闭。
-- 独立 build **144 页**、目标 readability/deep/zh/英中 360、390、430 px 全过；transcript 双跑同 SHA `66c4fc3a340deabaf4e8e7713b819b134a74653f6289d6c6c45ce3e1a63122cd`。Step 6 与接缝审计各 **13 entries、79 stage states（含 2 reduced）＋8 deep states、failures=[]**；step6 的 reduced seam 唯一失败已更正为真实 seam 探针后归零，中英文代表图已目检。
+- 独立 build **144 页**、目标 readability/deep/zh/英中 360、390、430 px 全过；transcript 双跑同 SHA `faf479714c8edec32f450c54db129ced28770f1f22f22b7aecec4e80e8dda795`（6 steps、0 flags）。Step 6 与接缝审计各 **13 entries、79 stage states（含 2 reduced）＋8 deep states、failures=[]**；step6 的 reduced seam 唯一失败已更正为真实 seam 探针后归零，中英文代表图已目检。
 - 四个副本 `(0,2,2)`、`(32,2,2)`、`(64,2,2)`、`(96,2,2)` 与 MMA 消费者保留；R1 能复述「同一个字节抄到四个区域，其他位置不变」。独立 cold/source 复核因 API key 未授权未运行，真实儿童冷读和真实 kernel／模型／GPU 验证未运行。证据 `state/coord-1220-0510-review/k2step6-audit/`、`k2step6-seam-audit/`、`k2step6-zh-shots/`。
 
 ## 协调固定复审（2026-12-20 07:10）：Step 5 与 Step 4→5 scoped GO
 
 - 固定 k2 `e6f15e2b3a25b840c711a98cdd891f324ce6`（后续作者 `353ea188e5779bcfed729c08c8e5c1eb3946b3a4`）；只审 Step 5 与 Step 4→5 接缝，各 **12/12、24/24、0 内容洞、0 最终显示洞 scoped GO**。章保持 `ready:false`，不扩其他步、更晚 `2eb4a7b131` 或全章；ML-208 其余项不关闭。
-- 独立 build **144 页**、目标 readability/deep/zh/英中 360、390、430 px 全过；transcript 双跑同 SHA `e6b44df1ad86324f9b5590eaa8774a9828e463e258462c9fe8e967de18c679a1`。最终审计 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，中英文代表图已目检。
+- 独立 build **144 页**、目标 readability/deep/zh/英中 360、390、430 px 全过；transcript 双跑同 SHA `f382bc3e391d4149499f6b55d8e885aa6021f34fbf84756260e7ff40c2f60bb5`（5 steps、0 flags）。最终审计 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，中英文代表图已目检。
 - 同一 `cta_group0`、16 个 `sf_vec` 与四个地址／局部 offset 对齐；Step 4 的来源选择到 Step 5 的字节坐标到 Step 6 的四个 TMEM 副本保持同一对象链。
 - 独立 cold/source 复核因 API key 未授权未运行，不记教程失败；真实儿童冷读、真实 kernel／模型／GPU／session 验证未运行。证据 `state/coord-1220-0510-review/k2-audit/`、`k2-zh-shots/`、`decisions.tsv`。
 
