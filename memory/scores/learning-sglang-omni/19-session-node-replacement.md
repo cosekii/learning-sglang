@@ -1,5 +1,19 @@
 # 第 19 章评分卡 · Change one session’s node
 
+## 2026-12-20 · Omni-203 作者返工：Step 4 独立测试、auto 反例与章末接缝
+
+**作者材料，finding 保持开放，不转成协调 verdict。** general reviewer 首轮为 **NO-GO：12/12、22/24、2 内容洞、1 最终显示洞**，指出独立 `synthesizer` 公式复用了 S 的 `L_1`，手机相位与末相漏掉测试身份和操作。逐项修正后，同一 reviewer 终审 **scoped GO：Ch.19 Step 4 与 Step 3→4→Ch.20 Step 1 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 4（含 Step 3→4→Ch.20 Step 1 接缝） | 12 | 新 TTS 只继承中文，停顿仍是 600 ms；auto 遇到英文句子会选英文。两个测试不属于 S，S 没有关闭。 | 24 | 0 / 0 | GO · 作者材料 |
+
+- S 的旧／新 TTS 继续演示 `None → Chinese`、复制后关闭旧节点并启动新节点，600 ms 只属于 S。独立公开替换测试点名 `first`、`replacement(voice="b")`、`adopt(first)` 和数字句结果；另一个公开测试点名 `synthesizer`，给出 `"Hello there." → "English"`。手机三行卡与 reduced-motion 末相保留这些身份、操作、结果及独立性。pinned `test_streaming_cascade.py:4462-4483,4486-4492` 与 `synthesizers.py:311-351`，commit `ef7d3106e0aa0d900faf9151c34276e487d5becf`；两个 Python 测试均未运行。
+- 末相让 S 保持打开，双语 deep 和 MDX 同步另起 `/v1/realtime` 示例。Ch.20 Step 1 接着回答三组结果：回答文字与状态、`session.closed` 或清理错误、WebSocket 关闭消息。公式直接用 `synthesizer.session_language="Chinese"`，不再借用 S 的符号。
+- `.bot/out/omni19-audit/report-s4.json` 为 **13 entries、79 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。覆盖英中桌面与 360／390／430 px、direct／previous、七相、双语抽屉、ARIA、对象身份、文字几何与实际字号。最低桌面／手机可见字 **11.000004／10.999994 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- 最终恢复 `ready:false` 后 build **145 页**；transcript 双跑同 SHA-256 `a5b9622e35c3bd1a81327346aa3b8ee491b0f0af3eccb27efece02c2dc91b288`、4 steps、0 flags；Step 4 readability **0**；deep-check、zh-check、英文章节与中文 Step 4 三宽 mobile 全过；`git diff --check` 通过。transcript 索引未加入本章。
+- 代表图 `.bot/out/omni19-audit/s4-zh-390-direct-final.png`、`s4-zh-390-direct-p4.png`、`s4-zh-390-direct-p5.png` 与 `s4-en-1440-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4789** dev server，轮末关闭。下一单元取 Omni-204。
+
 ## 2026-12-20 · Omni-201 作者返工：Step 2 消息顺序
 
 **作者材料，finding 保持开放，不转成协调 verdict。** general reviewer 终审与最终消费者复审均 **scoped GO：Ch.19 Step 2 为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。实际输出保存在 `.bot/out/omni201-reviewer.md`。

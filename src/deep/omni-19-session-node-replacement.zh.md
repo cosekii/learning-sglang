@@ -144,58 +144,60 @@ $$400\ \mathrm{ms}\xrightarrow{\text{reply-B text append}}600\ \mathrm{ms}$$
 
 ### 接下来
 
-第 4 步使用公开替换测试中的 `session_language="Chinese"`，展示 `OpenAISpeechSynthesizer.adopt` 把这个字段复制给新节点，再在 `language="auto"` 下求出 `sentence_language("1, 2, 3.")` 为中文。
+第 4 步先回放 S 的 `adopt`，再把它和两个公开测试分开。第一个测试点名 `first` 和 `replacement`，检查 `"1, 2, 3."`。第二个测试让 `synthesizer` 记住 `"Chinese"`，却给 `"Hello there."` 选择 `"English"`。
 
 来源：`sglang_omni/models/streaming_cascade/session.py:75-79,125-148,176-206`；`sglang_omni/models/streaming_cascade/base.py:54-79,340-347`；`sglang_omni/models/streaming_cascade/synthesizers.py:303-315,449-457,527-528`。
 
 ## 第 4 步 · 新节点记得中文
 
-> **一句话：** `adopt` 只复制旧 TTS 节点的 `session_language`，所以带 600 ms 停顿的新节点仍会为下一句话选择中文。
+> **一句话：** S 的新节点只复制 `session_language`，停顿仍是 600 ms；两个独立公开测试展示 auto 给数字句保留中文，却给英文句子选择英文。
 
 ### 图上是什么
 
-- 这段回放起初，session S 的旧 TTS 节点尚未关闭，同一个模型回答 A 已结束。它的 `session_language` 是 `"Chinese"`，表示这个节点记住的用户语言；它的停顿曾是 400 ms。末相仍保留 S 和回答 A。
+- 这段回放起初，session S 的旧 TTS 节点尚未关闭，同一个模型回答 A 已结束。它构造的 `session_language` 是 `"Chinese"`，停顿曾是 400 ms。末相仍保留 S 和回答 A。
 - session S 的新 TTS 节点已创建但未启动，已经从第 3 步得到 600 ms 配置。`adopt` 前，它的 `session_language` 是 `None`。600 ms 停顿不是 `adopt` 复制来的。
 - `adopt(previous)` 只执行一项可见赋值：`new.session_language = previous.session_language`。新值变成 `"Chinese"`。回答 A 的工作没有被复制或恢复。复制完成后，旧节点才关闭，新节点才启动，与第 3 步的顺序一致。
-- 随后按源码推导 `sentence_language("1, 2, 3.")`，没有执行公开测试探针。这句话不属于回答 B。在启动 profile 的 `language: auto` 下，源码规则给出 `"Chinese"`。本章没有运行公开 Python 测试。
-- 末相保留全章状态链：profile 200、open 400、pending 600、active 600，中文仍保留。只有这个 session 的 TTS 被修改。
+- 下一相离开 S，点名独立的公开替换测试：设置 `first.session_language="Chinese"`，用 `voice="b"` 构建 `replacement`，再运行 `replacement.adopt(first)`。按源码推得 `replacement.sentence_language("1, 2, 3.")="Chinese"`。这个测试没有 session S、回答 B 或 600 ms 停顿，也没有实际运行 Python 测试。
+- 另一个公开测试设置 `synthesizer.session_language="Chinese"`。在 `language: auto` 下，`synthesizer.sentence_language("Hello there.")="English"`。这个反例同样独立于 S，未实际运行。
+- 末相把两个测试的身份和结果留在 S 的状态链旁：profile 200、open 400、pending 600、active 600。S 保持打开。章末问题另起 `/v1/realtime` 示例，点名三组尚无答案的关闭结果。
 
 ### 公式
 
-$$L_0=\mathrm{None},\qquad L_1=L_{\mathrm{old}}=\text{Chinese}$$
+$$L_0=\mathrm{None},\qquad L_1=L_{\mathrm{old}}=\text{Chinese},\qquad P_{\mathrm{new}}=600\ \mathrm{ms}$$
 
-$$P_{\mathrm{new}}=600\ \mathrm{ms}$$
+$$\mathrm{replacement.sentence\_language}("1, 2, 3.")=\text{Chinese}$$
 
-$$\mathrm{sentence\_language}("1, 2, 3.")=L_1=\text{Chinese}\qquad(\mathrm{language=auto})$$
+$$\mathrm{synthesizer.sentence\_language}("Hello there.")=\text{English}\qquad(\mathrm{synthesizer.session\_language}=\text{Chinese},\ \mathrm{language=auto})$$
 
 | 符号 | 是什么 | 本步的值 | 从哪来 |
 |---|---|---|---|
-| $L_0$ | 新节点在 `adopt` 前的 `session_language` | `None` | `OpenAISpeechSynthesizer.__init__` |
-| $L_{\mathrm{old}}$ | 旧节点的 `session_language` | `"Chinese"` | 公开替换测试 |
-| $L_1$ | 新节点在 `adopt` 后的 `session_language` | `"Chinese"` | `synthesizers.py:311-313` |
-| $P_{\mathrm{new}}$ | 新节点从第 3 步得到的停顿 | 600 ms | 第 3 步配置 |
+| $L_0$ | S 的新节点在 `adopt` 前的 `session_language` | `None` | `OpenAISpeechSynthesizer.__init__` |
+| $L_{\mathrm{old}}$ | S 的旧节点 `session_language` | `"Chinese"` | 构造的 S 记录 |
+| $L_1$ | S 的新节点在 `adopt` 后的 `session_language` | `"Chinese"` | `synthesizers.py:311-313` |
+| $P_{\mathrm{new}}$ | S 的新节点从第 3 步得到的停顿 | 600 ms | 第 3 步配置 |
 
 ### 代入图上的数
 
-| 记录 | `session_language` | `sentence_pause_ms` | 发生了什么 |
-|---|---|---:|---|
-| 旧 TTS | `"Chinese"` | 400 ms | 回答 A 已结束，节点已关闭 |
-| 新 TTS，`adopt` 前 | `None` | 600 ms | 有配置，但还没有记住的语言 |
-| 新 TTS，`adopt` 后 | `"Chinese"` | 600 ms | 只复制语言字段 |
-| 按源码推导的测试句 `"1, 2, 3."` | `"Chinese"` | 600 ms | `language: auto` 选择记住的语言；不属于回答 B，也未执行测试 |
+| 记录 | `session_language` | `sentence_pause_ms` | 按源码推得的结果 |
+|---|---|---|---|
+| S 的旧 TTS | `"Chinese"` | 400 ms | 回答 A 已结束，旧节点在 `adopt` 后关闭 |
+| S 的新 TTS，`adopt` 前 | `None` | 600 ms | 有配置，但还没有记住的语言 |
+| S 的新 TTS，`adopt` 后 | `"Chinese"` | 600 ms | 只复制语言字段 |
+| 独立公开测试：`first → replacement` | `first="Chinese"` | 不属于这个测试 | `replacement.sentence_language("1, 2, 3.")="Chinese"` |
+| 独立公开测试：`synthesizer` | `"Chinese"` | 不属于这个测试 | `synthesizer.sentence_language("Hello there.")="English"` |
 
-400 ms 和 600 ms 来自前几步。语言值和测试句子来自公开的 `test_openai_speech_keeps_the_user_language_across_a_replacement` 测试。该 Python 测试没有运行，本步按固定源码推导结果。本章没有发送语音请求。
+400 ms 和 600 ms 只属于 S，来自前几步。两个公开测试都不设置这个停顿。两个测试结果都按固定源码推导，没有运行 Python 测试，也没有发送语音请求。
 
 ### 源码背景 · 未画出
 
-`OpenAISpeechSynthesizer.__init__` 把 `session_language` 初始化为 `None`，`follow_deltas` 随后记录每个文本 chunk 的语言。本例使用公开测试中的直接赋值 `first.session_language = "Chinese"`，没有声称台上画过回答 A 的 chunk。
+`OpenAISpeechSynthesizer.__init__` 把 `session_language` 初始化为 `None`，`follow_deltas` 随后记录每个文本 chunk 的语言。S 使用构造的旧节点值，没有声称回答 A 提供过语言 chunk。公开替换测试另外构造具有相同值的 `first` 和带 `voice="b"` 的 `replacement`。
 
 `adopt` 只在旧节点也是 `OpenAISpeechSynthesizer` 时复制 `previous.session_language`，不复制回答 task、输入队列、声音或启动 profile。
 
-公开 Vivian profile 设置 `language: auto`。如果句子文字与 session 语言冲突，`sentence_language` 可以改用句子的文字语言，因此不能声称每句话都必须是中文。展示的数字句子没有指定另一种语言，所以 auto 分支返回记住的 `session_language`。
+公开 Vivian profile 设置 `language: auto`。数字句没有指定另一种语言的文字，所以 auto 分支返回记住的 `session_language`。公开反例里的 `"Hello there."` 是英文，与记住的 CJK 语言冲突，实现因此返回 `"English"`。auto 并不表示每句话都使用记住的语言。
 
 ### 接下来
 
-替换例到这里结束。它只证明 `session_language` 被保留，不证明其他执行状态也被保留。第 20 章另起 `/v1/realtime` 示例，追问关闭整个 session 会返回哪些回执。
+S 保持打开，本步没有关闭它。第 20 章第 1 步另起 `/v1/realtime` 示例，追问三组结果：回答的文字和最终状态、`session.closed` 或清理错误，以及 WebSocket 关闭消息。
 
-来源：`sglang_omni/models/streaming_cascade/session.py:193-198`；`sglang_omni/models/streaming_cascade/synthesizers.py:303-371`；`examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-vivian/launch.yaml:54-66`；`tests/unit_test/models/test_streaming_cascade.py:4486-4498`。
+来源：`sglang_omni/models/streaming_cascade/session.py:193-198`；`sglang_omni/models/streaming_cascade/synthesizers.py:303-371`；`examples/streaming_cascade/profiles/qwen3-asr-qwen3-tts-vivian/launch.yaml:54-66`；`tests/unit_test/models/test_streaming_cascade.py:4462-4483,4486-4492`。

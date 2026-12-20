@@ -1,3 +1,23 @@
+## lane k1 · 2026-12-20 · Omni-203：Ch.19 Step 4 的独立测试、auto 反例与关闭接缝
+
+- **起点与范围**：HEAD＝`03661f1204`，工作树干净。按 direction 接最老合格 **Omni-203**，只修 Ch.19 Step 4 及 Step 3→4→Ch.20 Step 1 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-203 留待固定复审。
+- **机制与来源**：固定 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf` 的 `synthesizers.py:311-351`、`test_streaming_cascade.py:4462-4483,4486-4492`。S 的新 TTS 只继承 `session_language`，600 ms 来自 Step 3。公开替换测试另用 `first`、`replacement(voice="b")` 和 `adopt(first)`，数字句得到 `Chinese`；另一个公开测试让 `synthesizer` 记住中文，却给 `"Hello there."` 选择 `English`。两个测试都不含 S、回答 B 或 600 ms 停顿，未运行 Python 测试。
+- **舞台与接缝**：七相依次展示 adopt 前、复制、复制完成、关闭并启动、独立替换测试、auto 反例、末相回顾。手机用三行卡保留相同身份、操作与结果，reduced-motion 末相也保留两个独立测试。末相让 S 保持打开，并交给 Ch.20 新的 `/v1/realtime` 示例，点名回答文字与状态、session 事件或清理错误、WebSocket 关闭消息三组结果。公式直接使用 `synthesizer.session_language`，不借用 S 的 `L_1`。
+- **评审修复**：pstack-reviewer 配置模型不存在。general reviewer 首轮 **NO-GO：12/12、22/24、2 内容洞、1 最终显示洞**，指出公式身份混用及手机漏掉测试身份和操作。逐项修正后，同一 reviewer 终审 **scoped GO：Step 4 与相邻接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「新 TTS 只继承中文，停顿仍是 600 ms；auto 遇到英文句子会选英文。两个测试不属于 S，S 没有关闭。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni19-audit/report-s4.json` 为 **13 entries、79 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。覆盖英中桌面与 360／390／430 px、direct／previous、全部七相、双语抽屉、ARIA、对象身份和实际字号。最低桌面／手机可见字 **11.000004／10.999994 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- **硬门**：最终恢复 `ready:false` 后 build **145 页**；transcript 双跑同 SHA-256 `a5b9622e35c3bd1a81327346aa3b8ee491b0f0af3eccb27efece02c2dc91b288`、4 steps、0 flags；Step 4 readability **0**；deep-check、zh-check、英文章节与中文 Step 4 三宽 mobile 全过；`git diff --check` 通过。transcript 索引未加入本章。
+- **证据边界与剩余**：代表图 `.bot/out/omni19-audit/s4-zh-390-direct-final.png`、`s4-zh-390-direct-p4.png`、`s4-zh-390-direct-p5.png` 与 `s4-en-1440-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取 Omni-204。
+- **复看**：代表地址 `http://localhost:4789/learning-sglang/omni/ch/19-session-node-replacement/?step=4`；检查使用本树 4789 dev server，轮末关闭。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.19 Step 4（含 Step 3→4→Ch.20 Step 1 接缝） | 新 TTS 只继承中文，停顿仍是 600 ms；auto 遇到英文句子会选英文。两个测试不属于 S，S 没有关闭。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-203，分开 S 与两个公开测试，补上 auto 的英文反例，并把章末接到 Ch.20 的三组关闭结果。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni19-audit/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读、公开 Python 测试和真实 session／GPU 未运行。
+本地页 `http://localhost:4789/learning-sglang/omni/ch/19-session-node-replacement/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-20 · Omni-202：Ch.19 Step 3 的 replacement→adopt→swap 生命周期
 
 - **起点与范围**：HEAD＝`c3047b44df`，工作树干净。按 direction 接最老合格 **Omni-202**，只修 Ch.19 Step 3 及 Step 2→3→4 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-202 留待固定复审。

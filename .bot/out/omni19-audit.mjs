@@ -4,7 +4,7 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4986/learning-sglang/omni/ch/19-session-node-replacement/';
 const STEP = Number(process.env.STEP || 2);
 const TOTAL = Number(process.env.TOTAL || 2);
-const FINAL_PHASE = STEP === 1 ? 4 : 5;
+const FINAL_PHASE = STEP === 1 ? 4 : STEP === 4 ? 6 : 5;
 const OUT = new URL('./omni19-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -184,12 +184,26 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
             fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ handoff: state.handoff, openPatch: state.openPatch, overlay: state.overlay, activePause: state.activePause, profilePause: state.profilePause, recap: state.nodeRecap })}`);
           }
         } else if (STEP === 4) {
-          const expectedOperation = reduced ? 'recap' : ['before', 'copying', 'copied', 'started', 'used', 'recap'][state.phase];
+          const statesByPhase = ['before', 'copying', 'copied', 'started', 'public-test', 'auto-counterexample', 'recap'];
+          const expectedOperation = reduced ? 'recap' : statesByPhase[state.phase];
           const expectedSessionLanguage = reduced || state.phase >= 2 ? 'Chinese' : 'None';
-          const expectedLanguageState = reduced ? 'recap' : ['before', 'copying', 'copied', 'started', 'used', 'recap'][state.phase];
-          const expectedSentenceLanguage = reduced || state.phase >= 4 ? 'Chinese' : 'not-checked';
+          const expectedLanguageState = reduced ? 'recap' : statesByPhase[state.phase];
+          const expectedSentenceLanguage = reduced || state.phase >= 6 ? 'Chinese+English' : state.phase === 5 ? 'English' : state.phase === 4 ? 'Chinese' : 'not-checked';
           if (state.adoptOperation !== expectedOperation || state.sessionLanguage !== expectedSessionLanguage || state.languageState !== expectedLanguageState || state.sentenceLanguage !== expectedSentenceLanguage) {
             fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ operation: state.adoptOperation, sessionLanguage: state.sessionLanguage, languageState: state.languageState, sentenceLanguage: state.sentenceLanguage })}`);
+          }
+          if (!reduced && state.phase === 4) {
+            const required = width < 600
+              ? [lang === 'zh' ? '测试 ≠ S' : 'TEST ≠ S', 'first→replacement(voice="b")', 'first.session_language="Chinese"', 'adopt(first)', '"1, 2, 3."→Chinese', lang === 'zh' ? '未运行' : 'not run']
+              : [lang === 'zh' ? '公开测试 · 独立于 S · 未运行' : 'PUBLIC TEST · INDEPENDENT OF S · NOT RUN', 'first.session_language="Chinese"', 'replacement(voice="b").adopt(first)', 'replacement.sentence_language("1, 2, 3.") = "Chinese"'];
+            for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `phase 4 independent test identity missing ${text}`);
+            if (state.visibleText.includes('replacement.sentence_language("1, 2, 3.") = "Chinese" · 600')) fail(scope, 'public test incorrectly inherits S pause');
+          }
+          if (!reduced && state.phase === 5) {
+            const required = width < 600
+              ? [lang === 'zh' ? '测试 ≠ S' : 'TEST ≠ S', 'synthesizer', 'session_language="Chinese"', '"Hello there."→English', lang === 'zh' ? '未运行' : 'not run']
+              : [lang === 'zh' ? '另一个公开测试' : 'ANOTHER PUBLIC TEST', 'session_language="Chinese"', 'synthesizer.sentence_language("Hello there.") = "English"', lang === 'zh' ? '独立于 S' : 'independent of S'];
+            for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `phase 5 auto counterexample missing ${text}`);
           }
         } else if (STEP === 3) {
           const expectedRequest = reduced || state.phase >= 1 ? 'shown' : 'hidden';
@@ -226,7 +240,9 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         const finalRequired = STEP === 1
           ? (lang === 'zh' ? ['400 ms', '200 ms', '不重启', width < 600 ? 'Ch.18 Step 4' : 'Ch. 18 Step 4', 'params.nodes.tts', 'profile', '模型', 'prompt'] : ['400 ms', '200 ms', 'no restart', width < 600 ? 'Ch.18 Step 4' : 'Ch. 18 Step 4', 'params.nodes.tts', 'profile', 'model', 'prompt'])
           : STEP === 4
-            ? (lang === 'zh' ? ['中文', 'session_language', '600 ms', '复制', 'profile 200', 'open 400', 'pending 600', 'active 600', 'S ·', '回答 A'] : ['Chinese', 'session_language', '600 ms', 'copied', 'profile 200', 'open 400', 'pending 600', 'active 600', 'S ·', width < 600 ? 'reply A done' : 'REPLY A'])
+            ? (lang === 'zh'
+              ? ['Chinese', 'English', 'session_language', '600 ms', '复制', 'profile 200', 'open 400', 'pending 600', 'active 600', 'S ·', '回答 A', '1, 2, 3.', 'Hello there.', '独立', 'realtime', 'first/replacement', 'synthesizer', width < 600 ? '三组结果' : '三组关闭结果']
+              : ['Chinese', 'English', 'session_language', '600 ms', 'copied', 'profile 200', 'open 400', 'pending 600', 'active 600', 'S ·', width < 600 ? 'reply A done' : 'REPLY A', '1, 2, 3.', 'Hello there.', 'first/replacement', 'synthesizer', width < 600 ? 'new realtime close' : 'new /v1/realtime example', width < 600 ? '3 groups' : '3 close-result groups'])
             : STEP === 3
               ? (lang === 'zh' ? ['400 ms', '600 ms', '创建', 'replacement.adopt', '复制', '交换', '取消', '关闭旧节点', '启动新节点', 'settings=600', '你好，又见面了。', '回答 B', 'A 结束', 'S ·', width < 600 ? 'pending none' : 'pending = 已清空'] : ['400 ms', '600 ms', 'build', 'replacement.adopt', 'copy', 'swap', 'cancel', 'close old', 'start new', 'settings=600', '你好，又见面了。', 'REPLY B', width < 600 ? 'A DONE' : 'REPLY A DONE', 'S ·', width < 600 ? 'pending none' : 'pending = none'])
               : (lang === 'zh' ? ['400 ms', '600 ms', '200 ms', 'append', 'payload.type=configure', 'ComponentSession', 'configured', width < 600 ? '输出读取器' : 'session 输出读取器', 'ComponentHooks', 'accepted', '客户端', 'pending', '回答 A', 'S ·'] : ['400 ms', '600 ms', '200 ms', 'append', 'payload.type=configure', 'ComponentSession', 'configured', width < 600 ? 'output reader' : 'session output reader', 'ComponentHooks', 'accepted', 'client', 'pending', 'REPLY A', 'S ·']);
@@ -234,6 +250,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
           if (!state.visibleText.toLowerCase().includes(required.toLowerCase())) fail(scope, `final missing ${required}`);
         }
         if (states.length === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-early.png`, await page.screenshot());
+        if (STEP === 4 && [4, 5].includes(state.phase) && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
         if (state.phase === FINAL_PHASE && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-final.png`, await page.screenshot());
       }
       if (seen.has(FINAL_PHASE) || (reduced && seen.size)) break;
@@ -257,7 +274,7 @@ async function deepEntry(lang, width, height) {
     await page.goto(`${BASE}?step=${STEP}`);
     await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
     await page.goto(`${BASE}?step=${STEP}`);
-    await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+    await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`, 25000);
     await page.press('D');
     await waitFor(page, `document.querySelector('#deep-panel')?.open === true`);
     const record = await page.evaluate(`(() => {
@@ -305,7 +322,9 @@ async function deepEntry(lang, width, height) {
         : STEP === 3
           ? (lang === 'zh' ? ['你好，又见面了。', '下一 prompt', '模型输出', 'append', 'replacement.adopt(self.component)', 'self.settings = settings', 'previous, self.component = self.component, replacement', '交换两个对象', '取消并等待', 'previous.close()', 'start()'] : ['你好，又见面了。', 'next prompt', 'model-output text', 'append', 'replacement.adopt(self.component)', 'self.settings = settings', 'previous, self.component = self.component, replacement', 'swaps the two objects', 'cancelled and awaited', 'previous.close()', 'start()'])
           : STEP === 4
-            ? (lang === 'zh' ? ['session S', '模型回答 A', '末相'] : ['Session S', 'model reply A', 'final phase'])
+            ? (lang === 'zh'
+              ? ['session S', '模型回答 A', 'first.session_language="Chinese"', 'voice="b"', 'replacement.sentence_language("1, 2, 3.")="Chinese"', 'synthesizer.sentence_language("Hello there.")="English"', '两个公开测试都不设置这个停顿', '三组结果']
+              : ['Session S', 'model reply A', 'first.session_language="Chinese"', 'voice="b"', 'replacement.sentence_language("1, 2, 3.")="Chinese"', 'synthesizer.sentence_language("Hello there.")="English"', 'Neither public test sets that pause', 'three result groups'])
             : [];
     for (const required of deepRequired) if (!record.bodyText.includes(required)) fail(scope, `deep missing identity ${required}`);
     if (record.bodyText.includes('Hello again.')) fail(scope, 'deep retains ambiguous old B text');
