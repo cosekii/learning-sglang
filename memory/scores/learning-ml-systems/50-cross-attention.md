@@ -1,5 +1,17 @@
 # 第 50 章评分卡
 
+## 14:40 ML Systems Ch.50 Step 4 固定复审（2026-12-20）
+
+**固定范围**：k2 `0c7820a644926826840628daa345ee6d2f65d3b6` 的 Step 4 与 Step 3→4 接缝；不扩其他步、后续提交或全章，Ch.50 保持 `ready:false`。
+
+| 范围 | 易读分 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---:|---:|---|
+| Step 4 与 Step 3→4 接缝 | 12 | 24 | 0 / 0 | GO |
+
+- 末相只保留一个下一问；三份 value 分别乘权重、相同位置逐项相加和 decoder 输出的机制未变。独立复算权重 `0.0900,0.6652,0.2447`、三份贡献与 `[0.8410,0.1801]` 一致。Step 3 的 cache 与注意力权重能直接接入 Step 4，接缝通过。
+- 固定 build **145 页**，目标 readability／deep／zh／英中三宽 mobile 与范围 `diff --check` 全过；transcript 双跑同 SHA-256 `cecc0272271e841aaa8d80ae9e638dd8e71d05556cc7b60920043b35b43c34e2`。Step 4 审计 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，Step 3→4 接缝审计 **13 entries、101 stage（含 2 reduced）＋8 deep states、failures=[]**；英中代表图已目检。接缝前两次 `exit 13` 均未产生报告，第三次同固定代码通过，记为瞬时浏览器／harness 中断而非教程失败。
+- **ML-262 关闭**。独立 pstack-reviewer 因 API key 未授权未运行；真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。证据 `state/coord-1220-1440-review/fixed-review.md`、`ml50-step4-audit/`、`ml50-step3-seam-audit-r3/`。
+
 ## 13:40 ML Systems Ch.50 Step 5 固定复审（2026-12-20）
 
 **固定范围**：k2 `d232c599bb335419d6caa26f531541f077b48f88` 的 Step 5 与 Step 4→5 接缝；不扩其他步、后续 `3d89d123beca728ebaee41ea1aaeb08b55e6c1de` 或全章，Ch.50 保持 `ready:false`。
