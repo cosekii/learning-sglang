@@ -99,7 +99,11 @@ try {
       row.before = before;
       check(before.caption === before.aria, `${scope}: Ch.18 ARIA/caption mismatch`);
       check(before.question === 'shown', `${scope}: Ch.18 closing question missing`);
-      check(before.text.includes(lang === 'zh' ? '在 A、B 之前，S 创建时能覆盖什么？' : 'Before replies A and B, what can session S override at open?') || before.text.includes(lang === 'zh' ? '在 A、B 之前，session S 创建时能覆盖什么？' : 'Before A and B, what can S override at open?'), `${scope}: Ch.18 question text missing`);
+      const expectedCreatedQuestion = lang === 'zh'
+        ? (width < 600 ? '在 A、B 之前，S 创建时能覆盖什么？' : '在 A、B 之前，session S 创建时能覆盖什么？')
+        : (width < 600 ? 'Before A and B, what can S override when created?' : 'Before replies A and B, what can session S override when it is created?');
+      check(before.text.includes(expectedCreatedQuestion), `${scope}: Ch.18 creation question text missing`);
+      check(!before.text.includes('at open') && !before.text.includes('在 open 时'), `${scope}: Ch.18 uses open before defining it`);
       check(before.sessionId === 'S' && before.replyRole === 'model-output' && before.promptTarget === 'reply-b', `${scope}: Ch.18 identity map missing`);
       check(before.text.toLowerCase().includes(lang === 'zh' ? '回答 a' : 'reply a') && before.text.toLowerCase().includes('prompt') && before.text.toLowerCase().includes(lang === 'zh' ? '模型输出' : 'model output'), `${scope}: Ch.18 visible reply/prompt roles missing`);
       check(before.nextHref.includes('/omni/ch/19-session-node-replacement/'), `${scope}: wrong Ch.18 next link ${before.nextHref}`);
@@ -112,6 +116,7 @@ try {
       check(row.deep18Metrics.expanded === 'true' && row.deep18Metrics.open && row.deep18Metrics.focusInside, `${scope}: Ch.18 drawer did not open with focus`);
       check(row.deep18Metrics.bodyOverflow <= 1 && row.deep18Metrics.documentOverflow <= 1, `${scope}: Ch.18 drawer overflow ${JSON.stringify(row.deep18Metrics)}`);
       check(deep18.includes('Ch. 19 Step 1') && deep18.includes('400 ms') && deep18.includes(lang === 'zh' ? '不需要重启' : 'no restart'), `${scope}: Ch.18 deep Next does not answer the handoff`);
+      check(deep18.includes(lang === 'zh' ? '创建时' : 'when it was created') && !deep18.includes('at open'), `${scope}: Ch.18 deep reintroduces undefined open wording`);
       check(deep18.includes(lang === 'zh' ? '早于回答 A、回答 B 和本步重启' : 'before reply A, reply B, and this step\'s restart') && deep18.includes(lang === 'zh' ? '第 2–3 步' : 'Steps 2–3'), `${scope}: Ch.18 deep has the wrong update/restart referent`);
       check(deep18.includes(lang === 'zh' ? '同一个 A→B 顺序' : 'same A→B sequence') && deep18.includes(lang === 'zh' ? '下一 prompt' : 'next prompt'), `${scope}: Ch.18 deep does not carry the reply/prompt map`);
       await page.press('Escape');

@@ -165,7 +165,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
           if (state.sessionId !== 'S' || state.replyIds !== 'A,B' || state.replyRole !== 'model-output' || state.promptTarget !== 'reply-b' || !state.visibleText.includes(expectedMap)) {
             fail(scope, `phase ${state.phase} identity map ${JSON.stringify({ session: state.sessionId, replies: state.replyIds, role: state.replyRole, prompt: state.promptTarget, expectedMap })}`);
           }
-        } else if (STEP === 2) {
+        } else if (STEP === 2 || STEP === 4) {
           if (state.sessionId !== 'S' || state.replyId !== 'A' || state.replyRole !== 'model-output') fail(scope, `phase ${state.phase} lost S/A identity`);
         } else if (STEP === 3) {
           if (state.sessionId !== 'S' || state.replyId !== 'A' || state.replyRole !== 'model-output' || state.replyBSession !== 'S' || state.replyBRole !== 'model-output' || state.inputKind !== 'model-reply-text' || state.replyBText !== '你好，又见面了。') {
@@ -212,7 +212,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         const finalRequired = STEP === 1
           ? (lang === 'zh' ? ['400 ms', '200 ms', '不重启', width < 600 ? 'Ch.18 Step 4' : 'Ch. 18 Step 4', 'params.nodes.tts', 'profile', '模型', 'prompt'] : ['400 ms', '200 ms', 'no restart', width < 600 ? 'Ch.18 Step 4' : 'Ch. 18 Step 4', 'params.nodes.tts', 'profile', 'model', 'prompt'])
           : STEP === 4
-            ? (lang === 'zh' ? ['中文', 'session_language', '600 ms', '复制', 'profile 200', 'open 400', 'pending 600', 'active 600'] : ['Chinese', 'session_language', '600 ms', 'copied', 'profile 200', 'open 400', 'pending 600', 'active 600'])
+            ? (lang === 'zh' ? ['中文', 'session_language', '600 ms', '复制', 'profile 200', 'open 400', 'pending 600', 'active 600', 'S ·', '回答 A'] : ['Chinese', 'session_language', '600 ms', 'copied', 'profile 200', 'open 400', 'pending 600', 'active 600', 'S ·', width < 600 ? 'reply A done' : 'REPLY A'])
             : STEP === 3
               ? (lang === 'zh' ? ['400 ms', '600 ms', '复制', '取消', '关闭旧节点', '启动新节点', '你好，又见面了。', '回答 B', 'A 结束', 'S ·', width < 600 ? 'pending none' : 'pending = 已清空'] : ['400 ms', '600 ms', 'copy', 'cancel', 'close old', 'start new', '你好，又见面了。', 'REPLY B', width < 600 ? 'A DONE' : 'REPLY A DONE', 'S ·', width < 600 ? 'pending none' : 'pending = none'])
               : (lang === 'zh' ? ['400 ms', '600 ms', '200 ms', 'configured', 'pending', '回答 A', 'S ·'] : ['400 ms', '600 ms', '200 ms', 'configured', 'pending', 'REPLY A', 'S ·']);
@@ -290,7 +290,9 @@ async function deepEntry(lang, width, height) {
         ? (lang === 'zh' ? ['同一个当前模型回答', '同一个 session S'] : ['same current model reply from Ch. 18', 'same session S'])
         : STEP === 3
           ? (lang === 'zh' ? ['你好，又见面了。', '下一 prompt', '模型输出', 'append'] : ['你好，又见面了。', 'next prompt', 'model-output text', 'append'])
-          : [];
+          : STEP === 4
+            ? (lang === 'zh' ? ['session S', '模型回答 A', '末相'] : ['Session S', 'model reply A', 'final phase'])
+            : [];
     for (const required of deepRequired) if (!record.bodyText.includes(required)) fail(scope, `deep missing identity ${required}`);
     if (record.bodyText.includes('Hello again.')) fail(scope, 'deep retains ambiguous old B text');
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.captionOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow} caption=${record.captionOverflow}`);

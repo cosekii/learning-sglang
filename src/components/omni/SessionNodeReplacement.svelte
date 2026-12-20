@@ -335,17 +335,17 @@
       {/if}
       {:else}
       {#if !phone}
-        <rect x="30" y="122" width="300" height="166" rx="10" fill={phase >= 3 ? 'var(--bg)' : 'var(--accent-soft)'} stroke="var(--line)" />
+        <rect data-session-id="S" data-reply-id="A" data-reply-role="model-output" x="30" y="122" width="300" height="166" rx="10" fill={phase >= 3 ? 'var(--bg)' : 'var(--accent-soft)'} stroke="var(--line)" />
         <rect x="48" y="138" width="10" height="10" rx="2" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'} />
-        <text x="64" y="148" class="small strong">{t(phase >= 3 ? 'OLD TTS · CLOSED' : 'OLD TTS · CURRENT', phase >= 3 ? '旧 TTS · 已关闭' : '旧 TTS · 尚未关闭')}</text>
+        <text x="64" y="148" class="small strong">{t(phase >= 3 ? 'S · OLD TTS · REPLY A · CLOSED' : 'S · OLD TTS · REPLY A · CURRENT', phase >= 3 ? 'S · 旧 TTS · 回答 A · 已关闭' : 'S · 旧 TTS · 回答 A · 尚未关闭')}</text>
         <text x="48" y="180" class="small">session_language</text>
         <text x="48" y="216" class="result">"Chinese"</text>
         <text x="48" y="245" class="tag">sentence_pause_ms = {NODE_OPEN_PAUSE_MS} ms</text>
         <text x="48" y="273" class="tag">{t(phase >= 3 ? 'closed after adopt · reply A stays finished' : 'not closed yet · reply A is done', phase >= 3 ? 'adopt 后关闭 · 回答 A 保持结束' : '尚未关闭 · 回答 A 已结束')}</text>
 
-        <rect x="390" y="122" width="300" height="166" rx="10" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 1 || phase === 3 ? 3 : 1} />
+        <rect data-session-id="S" x="390" y="122" width="300" height="166" rx="10" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 1 || phase === 3 ? 3 : 1} />
         <rect x="408" y="138" width="10" height="10" rx="2" fill={phase >= 3 ? 'var(--accent)' : 'var(--gen)'} />
-        <text x="424" y="148" class="small strong">{t(phase >= 3 ? 'NEW TTS · ACTIVE' : 'NEW TTS · NOT STARTED', phase >= 3 ? '新 TTS · 当前使用' : '新 TTS · 未启动')}</text>
+        <text x="424" y="148" class="small strong">{t(phase >= 3 ? 'S · NEW TTS · ACTIVE' : 'S · NEW TTS · NOT STARTED', phase >= 3 ? 'S · 新 TTS · 当前使用' : 'S · 新 TTS · 未启动')}</text>
         <text x="408" y="180" class="small">session_language</text>
         <text data-node-session-language={phase >= 2 ? 'Chinese' : 'None'} data-node-language-state={phase >= 5 ? 'recap' : phase >= 4 ? 'used' : phase >= 3 ? 'started' : phase >= 2 ? 'copied' : phase >= 1 ? 'copying' : 'before'} x="408" y="216" class="result">{phase >= 2 ? '"Chinese"' : 'None'}</text>
         <text x="408" y="245" class="tag">sentence_pause_ms = {NODE_CONFIGURE_PAUSE_MS} ms</text>
@@ -384,8 +384,8 @@
         <text x="360" y="544" text-anchor="middle" class="footnote">{t('Source-only test input: first.session_language = "Chinese"; replacement.adopt(first).', '仅作源码输入：first.session_language = "Chinese"；replacement.adopt(first)。')}</text>
         <text x="360" y="560" text-anchor="middle" class="footnote">{t('synthesizers.py:311-313,348-351 · Python test not run', 'synthesizers.py:311-313,348-351 · 未运行 Python 测试')}</text>
       {:else}
-        <rect x="18" y="86" width="264" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
-        <text x="30" y="104" class="small strong">{t(phase >= 3 ? 'OLD TTS · CLOSED' : 'OLD TTS · CURRENT', phase >= 3 ? '旧 TTS · 已关闭' : '旧 TTS · 未关闭')}</text>
+        <rect data-session-id="S" data-reply-id="A" data-reply-role="model-output" x="18" y="86" width="264" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x="30" y="104" class="small strong">{t(phase >= 3 ? 'S · OLD TTS · A · CLOSED' : 'S · OLD TTS · A · CURRENT', phase >= 3 ? 'S · 旧 TTS · A · 已关闭' : 'S · 旧 TTS · A · 未关闭')}</text>
         <text x="30" y="125" class="result">session_language="Chinese"</text>
         <text x="30" y="143" class="tag">pause={NODE_OPEN_PAUSE_MS} ms · {t('reply A done', '回答 A 结束')}</text>
 
@@ -412,8 +412,8 @@
           {/if}
         </g>
 
-        <rect x="18" y="204" width="264" height="56" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 1 || phase === 3 ? 3 : 1} />
-        <text x="30" y="219" class="small strong">{t(phase >= 3 ? 'NEW TTS · ACTIVE' : 'NEW TTS · NOT STARTED', phase >= 3 ? '新 TTS · 当前使用' : '新 TTS · 未启动')}</text>
+        <rect data-session-id="S" x="18" y="204" width="264" height="56" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 3 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 1 || phase === 3 ? 3 : 1} />
+        <text x="30" y="219" class="small strong">{t(phase >= 3 ? 'S · NEW TTS · ACTIVE' : 'S · NEW TTS · NOT STARTED', phase >= 3 ? 'S · 新 TTS · 当前使用' : 'S · 新 TTS · 未启动')}</text>
         <text data-node-session-language={phase >= 2 ? 'Chinese' : 'None'} data-node-language-state={phase >= 5 ? 'recap' : phase >= 4 ? 'used' : phase >= 3 ? 'started' : phase >= 2 ? 'copied' : phase >= 1 ? 'copying' : 'before'} x="30" y="238" class="result">session_language={phase >= 2 ? '"Chinese"' : 'None'}</text>
         <text x="30" y="252" class="tag">pause={NODE_CONFIGURE_PAUSE_MS} ms</text>
         <text x="150" y="274" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>profile 200 → open 400 · {t('Chinese', '中文')}</text>

@@ -10,9 +10,9 @@
 | Ch.19 Steps 1–3 身份链 | 12 | 同一个 S 里，A 结束后，存下的 600 ms 进入新 TTS，B 的中文回答在那里播放；pending 已清空。 | 24 | 0 / 0 | GO · 作者材料 |
 
 - Ch.18 Step 4 的底图持续标明 S、当前模型输出 A、B 的模型输入 prompt、下一模型输出 B。Ch.19 Step 1 从 open 回放同一个 S，时间点早于 A、B 和 Ch.18 Step 4 的重启；Step 2 保留同一个 A；Step 3 把常量 `NODE_REPLY_B_TEXT = '你好，又见面了。'` 作为 B 的构造模型输出交给 TTS，不再把它写成用户的下一 prompt。
-- 首轮 reviewer 为 **NO-GO（12/12、23/24）**：手机末相丢了 A 和 pending 清空结果。手机旧卡现保留 `A DONE` 与 `closed`，末相 recap 增加 `pending none`；桌面也保留 A。复审确认末相及 reduced-motion 都保留两个回答身份、B 的中文文字和清空结果。
+- 首轮 reviewer 为 **NO-GO（12/12、23/24）**：手机末相丢了 A 和 pending 清空结果。手机旧卡现保留 `A DONE` 与 `closed`，末相 recap 增加 `pending none`；桌面也保留 A。后续纠偏恢复 Ch.18 的 `when it is created` 与严格禁止 `at open` 的回归断言，并让 Step 4 的旧／新 TTS 都标明 S、旧卡保留 A。最终复审确认末相及 reduced-motion 都保留两个回答身份、B 的中文文字和清空结果。
 - 定向审计：Step 1 **10 entries、42 stage（含 2 reduced）＋8 deep states**；Step 2 **13／57＋8**；Step 3 **13／68＋8**；均 `failures=[]`、M1／S0／F0／X0。Ch.18→19 接缝 **8 entries、failures=[]**。最低可见字 **10.99999390625 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
-- 最终 build **145 页**。Ch.18 transcript 双跑同 SHA-256 `f70bd8c86c99bfc91db73e4914c8d4f5d4a659ced5caf4f13559ce70d98dc78e`，Ch.19 为 `e25015b98d235aad0528745cffa16fa5f3b30fdec0f06252c6c42f8f949365f0`；各 4 steps、0 flags。目标 readability、deep-check、zh-check、英文章节与中文改动步三宽 mobile 全过；`git diff --check` 通过。两章最终恢复 `ready:false`，transcript 索引未加入它们。
+- 最终 build **145 页**。Ch.18 transcript 双跑同 SHA-256 `277cb8886445055636bc34a55771dcf8d54cead8966f327149b04a1f9c372c50`，Ch.19 为 `e21401194dbc4441e4d0f849b7d4b6cafedcf93924a84f235c301b1fbf3c3754`；各 4 steps、0 flags。目标 readability、deep-check、zh-check、英文章节与中文改动步三宽 mobile 全过；`git diff --check` 通过。两章最终恢复 `ready:false`，transcript 索引未加入它们。
 - 代表图 `.bot/out/omni19-audit/s3-zh-390-direct-final.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4789** dev server，轮末关闭。
 
 ## 2026-12-17 · Omni-171 作者返工：Step 4 英文手机收尾问题

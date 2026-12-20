@@ -2,14 +2,14 @@
 
 ## 2026-12-20 · Omni-200 作者返工：Ch.18→19 身份交棒
 
-**作者材料，finding 保持开放，不转成协调 verdict。** Step 4 的常驻地图明确 S、当前模型输出 A、B 的模型输入 prompt、下一模型输出 B；章末问题改问 A、B 之前的 open 能覆盖什么。Ch.19 Step 1 回放同一个 S，而不是另起 session 或 utterance 标签。general reviewer 对 Ch.18 Step 4→Ch.19 Step 1 及后续身份链终审 **scoped GO：12/12、24/24、0 内容洞、0 最终显示洞**。
+**作者材料，finding 保持开放，不转成协调 verdict。** Step 4 的常驻地图明确 S、当前模型输出 A、B 的模型输入 prompt、下一模型输出 B；章末问题改问 A、B 之前，S 创建时能覆盖什么，不再提前使用 `at open`。Ch.19 Step 1 回放同一个 S，而不是另起 session 或 utterance 标签。general reviewer 对 Ch.18 Step 4→Ch.19 Step 1 及后续身份链终审 **scoped GO：12/12、24/24、0 内容洞、0 最终显示洞**。
 
 | 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
 |---|---:|---|---:|---:|---|
 | 4（含 Ch.18→19 接缝） | 12 | profile 上限要重启；回到同一个 S 的 open，A 是当前回答，下一 prompt 产生 B，TTS 停顿能设成 400 ms。 | 24 | 0 / 0 | GO · 作者材料 |
 
 - 接缝审计 `.bot/out/omni200-seam-report.json` 为 **8 entries、failures=[]**，覆盖英中桌面与 360／390／430 px 的实际章链、地图身份、重启时点和双语 drawer。Ch.19 Step 1–3 审计及 Ch.18／19 全部硬门记录在同书第 19 章评分卡。
-- Ch.18 transcript 双跑同 SHA-256 `f70bd8c86c99bfc91db73e4914c8d4f5d4a659ced5caf4f13559ce70d98dc78e`、4 steps、0 flags；最终 build **145 页**，目标 readability、deep-check、zh-check、英文章节与中文 Step 4 三宽 mobile 全过。本章最终恢复 `ready:false`。
+- Ch.18 transcript 双跑同 SHA-256 `277cb8886445055636bc34a55771dcf8d54cead8966f327149b04a1f9c372c50`、4 steps、0 flags；最终 build **145 页**，目标 readability、deep-check、zh-check、英文章节与中文 Step 4 三宽 mobile 全过。本章最终恢复 `ready:false`。
 - 当前模型与 reviewer 均不能读取 PNG，未目检。真实儿童冷读、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4789** dev server，轮末关闭。
 
 ## 2026-12-18 协调固定复审 `f755fea11c` · Omni-170

@@ -151,8 +151,8 @@ $$400\ \mathrm{ms}\xrightarrow{\text{reply-B text append}}600\ \mathrm{ms}$$
 
 ### 图上是什么
 
-- 这段回放起初，旧 TTS 节点尚未关闭，回答 A 已结束。它的 `session_language` 是 `"Chinese"`，表示这个节点记住的用户语言；它的停顿曾是 400 ms。
-- 新 TTS 节点已创建但未启动，已经从第 3 步得到 600 ms 配置。`adopt` 前，它的 `session_language` 是 `None`。600 ms 停顿不是 `adopt` 复制来的。
+- 这段回放起初，session S 的旧 TTS 节点尚未关闭，同一个模型回答 A 已结束。它的 `session_language` 是 `"Chinese"`，表示这个节点记住的用户语言；它的停顿曾是 400 ms。末相仍保留 S 和回答 A。
+- session S 的新 TTS 节点已创建但未启动，已经从第 3 步得到 600 ms 配置。`adopt` 前，它的 `session_language` 是 `None`。600 ms 停顿不是 `adopt` 复制来的。
 - `adopt(previous)` 只执行一项可见赋值：`new.session_language = previous.session_language`。新值变成 `"Chinese"`。回答 A 的工作没有被复制或恢复。复制完成后，旧节点才关闭，新节点才启动，与第 3 步的顺序一致。
 - 随后按源码推导 `sentence_language("1, 2, 3.")`，没有执行公开测试探针。这句话不属于回答 B。在启动 profile 的 `language: auto` 下，源码规则给出 `"Chinese"`。本章没有运行公开 Python 测试。
 - 末相保留全章状态链：profile 200、open 400、pending 600、active 600，中文仍保留。只有这个 session 的 TTS 被修改。

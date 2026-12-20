@@ -158,7 +158,7 @@ Sources: `sglang_omni/serve/realtime/negotiation.py:19-29,33-59,64-86,111-125,18
 
 ## Step 4 · Server-profile changes need a restart
 
-> **In one line:** Editing `max_sessions` from 16 to 32 changes the next server run; the closing question asks what S could override at open before replies A and B.
+> **In one line:** Editing `max_sessions` from 16 to 32 changes the next server run; the closing question asks what S could override when it was created before replies A and B.
 
 ### On the stage
 
@@ -167,7 +167,7 @@ Sources: `sglang_omni/serve/realtime/negotiation.py:19-29,33-59,64-86,111-125,18
 - The edit changes only `max_sessions` from 16 to 32. `unit_ms=200` means the server acknowledges input audio in 200 ms units. `max_output_lead_ms=1000` allows reply audio to be delivered up to one second ahead of real time. Both stay unchanged.
 - The arrow is a server restart. The next server run reads the edited profile and allows up to 32 sessions at once. `other launch settings` summarizes fields outside this example.
 - The bottom map keeps `SESSION S · REPLY A`, `NEXT PROMPT → REPLY B`, and `NEXT SERVER RUN` together. It separates the two model replies and their input from the server profile.
-- The final chain is `16 → edit profile → restart → 32 sessions at once`. No quality or capacity result follows from that numeric change. The visible closing question asks what S could override at open before replies A and B.
+- The final chain is `16 → edit profile → restart → 32 sessions at once`. No quality or capacity result follows from that numeric change. The visible closing question asks what S could override when it was created before replies A and B.
 
 ### Formula
 

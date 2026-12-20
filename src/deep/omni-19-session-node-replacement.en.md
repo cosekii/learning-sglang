@@ -151,8 +151,8 @@ Sources: `sglang_omni/models/streaming_cascade/session.py:75-79,125-148,176-206`
 
 ### On the stage
 
-- The old TTS node starts this replay still open, with reply A done. Its `session_language` is `"Chinese"`, the user's language remembered by this node, and its pause was 400 ms.
-- The new TTS node is created but not started. It already has the 600 ms configuration from Step 3. Before `adopt`, its `session_language` is `None`. The pause does not come from `adopt`.
+- Session S's old TTS node starts this replay still open, with the same model reply A done. Its `session_language` is `"Chinese"`, the user's language remembered by this node, and its pause was 400 ms. The card keeps S and reply A visible through the final phase.
+- Session S's new TTS node is created but not started. It already has the 600 ms configuration from Step 3. Before `adopt`, its `session_language` is `None`. The pause does not come from `adopt`.
 - `adopt(previous)` performs one visible assignment: `new.session_language = previous.session_language`. The new value becomes `"Chinese"`. No reply A work is copied or resumed. Only after this copy does the old node close and the new node start, matching Step 3's order.
 - A source-derived check, not an executed probe, evaluates `sentence_language("1, 2, 3.")`. This sentence is not another part of reply B. Under the launch profile's `language: auto`, the source rule gives `"Chinese"`. The public Python test was not run.
 - The final recap keeps the whole chapter's state chain: profile 200, open 400, pending 600, active 600, with Chinese preserved. Only this session's TTS changed.
