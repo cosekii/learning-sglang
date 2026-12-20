@@ -102,7 +102,8 @@ Step 3 keeps this Q and these three keys. It computes three scaled scores and tu
 
 - The top card keeps `Q = [√2, 0]` from Step 2. Each key also contains two numbers, so `d_k = 2` and every dot product is divided by `√2`.
 - The three source rows compute in order: `score0 = -1`, `score1 = 1` and `score2 = 0`. Each row shows the complete substitution into `Q · Kj ÷ √2`; it does not hide the dot product behind a result card.
-- The denominator card then shows `0.3679 + 2.7183 + 1.0000 = 4.0862`. The three rows divide their own numerator by this denominator, producing `w0 = 0.0900`, `w1 = 0.6652` and `w2 = 0.2447`.
+- Each source heading then ties its score to its softmax numerator: `e^-1 = 0.3679`, `e^1 = 2.7183` and `e^0 = 1.0000`. These substitutions stay beside the K vectors through the final and reduced-motion frames.
+- The denominator card shows `0.3679 + 2.7183 + 1.0000 = 4.0862`. The three rows divide their own numerator by this denominator, producing `w0 = 0.0900`, `w1 = 0.6652` and `w2 = 0.2447`.
 - Blue marks only the current calculation. The final and reduced-motion frames keep all three score and weight formulas. They also identify `like` as having the largest score and a weight of about two-thirds. The phone keeps the same records in a compact stack.
 - The unrounded weights sum to 1. The four-decimal weights shown on the stage sum to `0.9999`; the final frame states both sums instead of calling the rounded display exact.
 
@@ -119,12 +120,14 @@ $$Z=\sum_{m=0}^{2}e^{s_m},\qquad w_j=\frac{e^{s_j}}{Z}$$
 | $j$ | Source-position index: 0, 1 or 2 | `I`, `like`, `cats` |
 | $d_k$ | Number of entries in each key; 2 here | The two-entry key vectors |
 | $s_j$ | Scaled score for source position $j$ | This step's query–key calculation |
-| $e^{s_j}$ | Positive softmax numerator for position $j$ | The denominator card |
+| $e^{s_j}$ | Positive softmax numerator for position $j$ | The source row's `e^score = value` substitution |
 | $Z$ | Sum of all three softmax numerators | The denominator card |
 | $m$ | Index used to add all three numerators | Source positions 0, 1 and 2 |
 | $w_j$ | Fraction of total weight assigned to position $j$ | This step's division by $Z$ |
 
 Learning SGLang Ch. 2 Step 4 introduced a dot product as entry-by-entry multiplication followed by addition. Ch. 2 Step 5 introduced softmax as a way to make positive weights that sum to 1. This step applies both to the three encoder keys.
+
+The division compensates for longer key vectors producing larger dot products. Without it, one large score can push almost all the weight onto one source. Here `d_k = 2`, so each dot product is divided by `√2` before softmax.
 
 ### The numbers on the stage
 

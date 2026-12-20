@@ -97,10 +97,10 @@
       phoneZh: 'Q·K2 = 0 · score2 = 0',
     },
     {
-      en: 'Softmax exponentiates the scores. Their denominator is 4.0862.',
-      zh: 'softmax 对分数取指数，分母是 4.0862。',
-      phoneEn: 'softmax denominator = 4.0862',
-      phoneZh: 'softmax 分母 = 4.0862',
+      en: 'Softmax turns each score s into e^s, adds them, then divides by the total.',
+      zh: 'softmax 把每个分数 s 变成 e^s，相加后各自除以总和。',
+      phoneEn: 'softmax: s → e^s · add · divide by total',
+      phoneZh: 'softmax：s → e^s · 相加 · 除以总和',
     },
     {
       en: 'The first weight is 0.3679 ÷ 4.0862 = 0.0900.',
@@ -207,6 +207,7 @@
   const term = (a: number, b: number) => `${fmt(a)}×${b < 0 ? `(${fmt(b)})` : fmt(b)}`;
   const scoreFormula = (i: number) => `score${i}=(${term(CROSS_QUERY[0], CROSS_KEYS[i][0])}+${term(CROSS_QUERY[1], CROSS_KEYS[i][1])})÷√${CROSS_DK}=${fmt(CROSS_SCORES[i])}`;
   const weightFormula = (i: number) => `w${i}=${CROSS_FORMAT(CROSS_SOFTMAX.numerator[i])}÷${CROSS_FORMAT(CROSS_SOFTMAX.denominator)}=${CROSS_FORMAT(CROSS_SOFTMAX.weights[i])}`;
+  const expFormula = (i: number) => `e^${fmt(CROSS_SCORES[i])}=${CROSS_FORMAT(CROSS_SOFTMAX.numerator[i])}`;
   const scoreCurrent = (i: number) => phase === i + 1 || phase === i + 5;
   const scoreState = (i: number) => scoreCurrent(i) ? 'current' : phase < i + 1 ? 'waiting' : 'complete';
   const roundedWeightSum = CROSS_FORMAT(CROSS_SOFTMAX.weights.reduce((sum, weight) => sum + Number(CROSS_FORMAT(weight)), 0));
@@ -390,7 +391,7 @@
           {#each CROSS_SOURCE_TOKENS as token, i}
             <g data-record={`score-weight-${i}`} data-mech="score-weight" data-state={scoreState(i)} data-values={`source=K${i};score=${phase >= i + 1 ? fmt(CROSS_SCORES[i]) : 'pending'};exp=${phase >= 4 ? CROSS_FORMAT(CROSS_SOFTMAX.numerator[i]) : 'pending'};weight=${phase >= i + 5 ? CROSS_FORMAT(CROSS_SOFTMAX.weights[i]) : 'pending'}`} class:current-field={scoreCurrent(i)}>
               <rect x="25" y={100 + i * 100} width="670" height="86" rx="10" fill="var(--bg)" stroke={scoreCurrent(i) ? 'var(--accent)' : 'var(--line)'} />
-              <text x="45" y={125 + i * 100} class="slab strong small">E{i} · {token} · K{i} {vec(CROSS_KEYS[i])}</text>
+              <text x="45" y={125 + i * 100} class="slab strong small">E{i} · {token} · K{i} {vec(CROSS_KEYS[i])}{phase >= 4 ? ` · ${expFormula(i)}` : ''}</text>
               <text x="45" y={153 + i * 100} class="mono">{phase >= i + 1 ? scoreFormula(i) : `score${i}: ${t('waiting', '等待')}`}</text>
               <text x="45" y={176 + i * 100} class="mono">{phase >= i + 5 ? weightFormula(i) : `w${i}: ${t('waiting', '等待')}`}</text>
             </g>
@@ -411,29 +412,29 @@
         {:else}
           {#if phase < FINAL_PHASE}<text x="15" y="34" class="tag"><tspan fill="var(--accent)">■</tspan> {t('current', '当前')}</text>{/if}
           <g data-record="score-scale" data-mech="score-scale" data-state={phase === 0 ? 'current' : 'complete'} data-values={`q=${vec(CROSS_QUERY)};keyLength=${CROSS_DK};divisor=√${CROSS_DK}`} class:current-field={phase === 0}>
-            <rect x="15" y="42" width="270" height="24" rx="7" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="150" y="58" text-anchor="middle" class="mono">Q={vec(CROSS_QUERY)} · d_k={CROSS_DK} · ÷√{CROSS_DK}</text>
+            <rect x="15" y="40" width="270" height="24" rx="7" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="150" y="56" text-anchor="middle" class="mono">Q={vec(CROSS_QUERY)} · d_k={CROSS_DK} · ÷√{CROSS_DK}</text>
           </g>
           {#each CROSS_SOURCE_TOKENS as token, i}
             <g data-record={`score-weight-${i}`} data-mech="score-weight" data-state={scoreState(i)} data-values={`source=K${i};score=${phase >= i + 1 ? fmt(CROSS_SCORES[i]) : 'pending'};exp=${phase >= 4 ? CROSS_FORMAT(CROSS_SOFTMAX.numerator[i]) : 'pending'};weight=${phase >= i + 5 ? CROSS_FORMAT(CROSS_SOFTMAX.weights[i]) : 'pending'}`} class:current-field={scoreCurrent(i)}>
-              <rect x="15" y={70 + i * 46} width="270" height="44" rx="8" fill="var(--bg)" stroke={scoreCurrent(i) ? 'var(--accent)' : 'var(--line)'} />
-              <text x="27" y={82 + i * 46} class="slab strong small">E{i} · {token} · K{i} {vec(CROSS_KEYS[i])}</text>
-              <text x="27" y={97 + i * 46} class="mono">{phase >= i + 1 ? scoreFormula(i) : `score${i}: ${t('waiting', '等待')}`}</text>
-              <text x="27" y={112 + i * 46} class="mono">{phase >= i + 5 ? weightFormula(i) : `w${i}: ${t('waiting', '等待')}`}</text>
+              <rect x="15" y={66 + i * 46} width="270" height="44" rx="8" fill="var(--bg)" stroke={scoreCurrent(i) ? 'var(--accent)' : 'var(--line)'} />
+              <text x="27" y={78 + i * 46} class="slab strong small">E{i} · {token} · K{i} {vec(CROSS_KEYS[i]).replace(', ', ',')}{phase >= 4 ? ` · ${expFormula(i)}` : ''}</text>
+              <text x="27" y={93 + i * 46} class="mono">{phase >= i + 1 ? scoreFormula(i) : `score${i}: ${t('waiting', '等待')}`}</text>
+              <text x="27" y={108 + i * 46} class="mono">{phase >= i + 5 ? weightFormula(i) : `w${i}: ${t('waiting', '等待')}`}</text>
             </g>
           {/each}
           <g data-record="softmax-denominator" data-mech="softmax-denominator" data-state={phase < 4 ? 'waiting' : phase === 4 ? 'current' : 'complete'} data-values={`z=${phase >= 4 ? CROSS_FORMAT(CROSS_SOFTMAX.denominator) : 'pending'};scores=-1,1,0`} class:current-field={phase === 4}>
-            <rect x="15" y="212" width="270" height="40" rx="8" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
-            {#if phase < FINAL_PHASE}<text x="150" y="224" text-anchor="middle" class="tag">{phase >= 4 ? 'softmax Z' : t('softmax Z · waiting', 'softmax Z · 等待')}</text>{/if}
-            <text x="150" y="240" text-anchor="middle" class="mono">{phase >= 4 ? `${CROSS_FORMAT(CROSS_SOFTMAX.numerator[0])}+${CROSS_FORMAT(CROSS_SOFTMAX.numerator[1])}+${CROSS_FORMAT(CROSS_SOFTMAX.numerator[2])}=${CROSS_FORMAT(CROSS_SOFTMAX.denominator)}` : t('3 scores required', '需要 3 个分数')}</text>
+            <rect x="15" y="204" width="270" height="40" rx="8" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            {#if phase < FINAL_PHASE}<text x="150" y="216" text-anchor="middle" class="tag">{phase >= 4 ? 'softmax Z' : t('softmax Z · waiting', 'softmax Z · 等待')}</text>{/if}
+            <text x="150" y="232" text-anchor="middle" class="mono">{phase >= 4 ? `${CROSS_FORMAT(CROSS_SOFTMAX.numerator[0])}+${CROSS_FORMAT(CROSS_SOFTMAX.numerator[1])}+${CROSS_FORMAT(CROSS_SOFTMAX.numerator[2])}=${CROSS_FORMAT(CROSS_SOFTMAX.denominator)}` : t('3 scores required', '需要 3 个分数')}</text>
           </g>
           <g data-record="score-final" data-mech="score-final" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'} data-values={`largest=K1;weight=${CROSS_FORMAT(CROSS_SOFTMAX.weights[1])};unroundedSum=1;roundedSum=${roundedWeightSum};next=weighted-values`}>
             {#if phase === FINAL_PHASE}
-              <text x="25" y="224" class="tag">{t('like: w1≈2/3', 'like：w1≈2/3')}</text>
-              <text x="275" y="224" text-anchor="end" class="tag">{t(`Σ=1 · shown=${roundedWeightSum}`, `总和=1 · 图上=${roundedWeightSum}`)}</text>
+              <text x="25" y="256" class="tag">{t('like: w1≈2/3', 'like：w1≈2/3')}</text>
+              <text x="275" y="256" text-anchor="end" class="tag">{t(`Σ=1 · shown=${roundedWeightSum}`, `总和=1 · 图上=${roundedWeightSum}`)}</text>
             {/if}
           </g>
-          <text x="150" y="270" text-anchor="middle" class="tag">{actionText}</text>
+          <text x="150" y="274" text-anchor="middle" class="tag">{actionText}</text>
         {/if}
       {/if}
     </svg>

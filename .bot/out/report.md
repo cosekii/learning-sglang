@@ -1,3 +1,16 @@
+## lane k2 · 2026-12-20 · ML Systems Ch.50 Step 3 补洞：softmax 分子来源
+
+- **起点与范围**：HEAD＝`4b329c3920`，工作树干净。按本轮评审只修 Step 3 的 `e^score` 来源、softmax 白话、缩放原因和手机摘要布局，不改 Steps 1–2、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript roster 行均已恢复。类型「新书补洞」，未处理 P2；最新回归只有 `(exit 127)`。
+- **机制与来源**：从 phase 4 到末相和 reduced-motion，三行 K 旁都保留 `e^-1=0.3679`、`e^1=2.7183`、`e^0=1.0000`，再进入同一个分母和权重算式。phase 4 改成「每个分数 s 变成 e^s，相加后各自除以总和」，不再使用未解释的 exponentiates。双语 deep 的符号来源改为实际 source 行，并补一句为什么除以 `√d_k`；手机摘要移出分母卡。
+- **独立 reviewer**：general reviewer 终审 **scoped GO：Step 3 与 Step 2→3 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml50-step3-exp-audit-r2/report-s3.json` 为 **13 entries、101 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。最低桌面／手机字 **10.130859／10.9999999 CSS px**，controls 最大底边 **838.515625 < 844**。`.bot/out/ml50-step3-exp-negative-final/report-s3.json` 同时改错 `e^-1` 和 w0，得到 **116** 个预期失败并以 1 退出。
+- **硬门**：build **145 页**；transcript 连跑同 SHA-256 `48a83bd5926d5d4c2c877f4a26980e4f1b99d57b5de006d8666fc3f8f5e44904`、3 steps、0 flags；Step 3 readability **0**；deep-check **ok（3 steps）**；zh-check **all clear**；英中目标 mobile 通过；`git diff --check` 通过。检查使用本树 **4342** dev server，轮末关闭。
+- **证据与剩余**：代表图 `.bot/out/ml50-step3-exp-audit-r2/s3-zh-390-direct-p8.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实 tokenizer／模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 4 的三份加权 value 与 decoder 输出。协调 finding 新增／关闭 **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.50 Step 3 补洞（含 Step 2→3 接缝） | 每个分数先变成 e 的分数次方，再把三份数相加，各自除以总和。 | 12 | 24 | 0 | 0 |
+
 ## lane k2 · 2026-12-20 · ML Systems Ch.50 Step 3：缩放分数与 softmax 权重
 
 - **起点与范围**：HEAD＝`6a50d1e880`，工作树干净。按 direction 续当前 Ch.50 单元，只新增 Step 3 与 Step 2→3 接缝，不改已审 Steps 1–2、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript roster 行均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。

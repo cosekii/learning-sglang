@@ -102,6 +102,7 @@ function checkStep(scope, state, width) {
     const scores = ['-1', '1', '0'];
     const numerators = ['0.3679', '2.7183', '1.0000'];
     const weights = ['0.0900', '0.6652', '0.2447'];
+    const exponentFormulas = ['e^-1=0.3679', 'e^1=2.7183', 'e^0=1.0000'];
     const scoreFormulas = [
       'score0=(√2×(-1)+0×0)÷√2=-1',
       'score1=(√2×1+0×0)÷√2=1',
@@ -116,6 +117,7 @@ function checkStep(scope, state, width) {
       if (record?.value !== expectedValue) fail(scope, `row ${i} values=${record?.value}, expected ${expectedValue}`);
       if (record?.highlighted !== current) fail(scope, `row ${i} highlight=${record?.highlighted}`);
       if (state.phase >= i + 1 && !record?.text.includes(scoreFormulas[i])) fail(scope, `row ${i} score formula=${record?.text}`);
+      if (state.phase >= 4 && !record?.text.includes(exponentFormulas[i])) fail(scope, `row ${i} missing exponential substitution=${record?.text}`);
       if (state.phase >= i + 5) {
         const weightFormula = `w${i}=${numerators[i]}÷4.0862=${weights[i]}`;
         if (!record?.text.includes(weightFormula)) fail(scope, `row ${i} weight formula=${record?.text}`);
@@ -134,7 +136,7 @@ function checkStep(scope, state, width) {
       }
       const final = state.records.find((record) => record.id === 'score-final');
       if (final?.value !== 'largest=K1;weight=0.6652;unroundedSum=1;roundedSum=0.9999;next=weighted-values') fail(scope, `final values=${final?.value}`);
-      for (const required of ['like', '0.6652', '0.9999', scope.startsWith('zh') ? '下一步' : 'Next']) {
+      for (const required of ['like', '0.6652', '0.9999', ...exponentFormulas, scope.startsWith('zh') ? '下一步' : 'Next']) {
         if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
       }
     }
@@ -238,6 +240,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         })()`);
         if (NEGATIVE && STEP === 3) await page.evaluate(`(() => {
           for (const el of document.querySelectorAll('[data-record="score-weight-0"] text')) {
+            if (el.textContent.includes('e^-1=0.3679')) el.textContent = el.textContent.replace('e^-1=0.3679', 'e^-1=9.0000');
             if (el.textContent.includes('w0=0.3679÷4.0862=0.0900')) el.textContent = el.textContent.replace('w0=0.3679÷4.0862=0.0900', 'w0=0.3679÷4.0862=0.9000');
           }
         })()`);
