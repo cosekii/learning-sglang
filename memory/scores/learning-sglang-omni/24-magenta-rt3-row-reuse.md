@@ -1,5 +1,12 @@
 # Omni Ch.24 · Magenta RT3: reuse a released row
 
+## 协调固定复审 · 2026-12-20 18:30 · Omni-208 手机布局回归，Omni-219 新增
+
+- 固定作者 **`20e0a3940850fa5f5517a19238d72e459f955eb6`**；只跟进已审机制后的手机布局与章际交棒，不重审或重复关闭 Omni-208。
+- Ch.23 Steps 1–4 各 **12/12、23/24、0 内容洞、1 最终显示洞，scoped NO-GO**，共享英文手机 direct controls／counter 越出 844 px 首屏，新增 **Omni-219（P2）**。Ch.24 Step 1 与英中桌面／390 px 实际章际交棒各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**。不扩其他步、后续提交或全章，两章保持 `ready:false`。
+- 固定 build **145 页**，目标 readability／deep／zh／英中三宽 mobile 全过；Ch.23／24 transcript 双跑分别同 SHA-256 `852d405b06b30755196072d57c6df646be7af68d416e2333e296398b1cb8fc7e`、`3cf26ee93c387ae7459c32f428c486a462987f38ecb200cd45d888a931bd7c85`。Steps 1／2／3 布局回归分别 **54／74／30** 条 scoped controls 几何失败，最大底边均约 `856.546875 px`；Step 4 审计 **13 entries、90 stage（含 2 reduced）＋8 deep states、24 条同类失败**，最大底边 `858.59375 px`。Ch.24 Step 1 为 **10 entries、42 stage＋8 deep states、failures=[]**，实际章链接 **4 entries、failures=[]**。延迟与 reduced-motion 稳定复现，代表图已目检。
+- 新增／关闭 finding **1／0**。独立 reviewer 因 API key 未授权未运行；真实儿童冷读、真实模型／GPU、辅助技术及全站回归未运行，最新回归仍仅 `exit 127` 基础设施失败。证据 `state/coord-1220-1830-review/fixed-review.md`。
+
 ## 协调固定复审 · 2026-12-20 17:30 · Omni-208 章间接缝 scoped GO
 
 - 固定作者 **`fafbbbdac6159cfaa7c71e665e839d1c08e48089`**；只审 **Ch.24 Step 1、Ch.23 Step 4 及实际章间接缝**，不扩其他步、后续提交或全章，Ch.23／24 保持 `ready:false`。

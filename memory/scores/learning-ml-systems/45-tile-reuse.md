@@ -1,5 +1,12 @@
 # 第 45 章评分卡
 
+## 协调固定复审 · 2026-12-20 18:30 · ML-246 关闭
+
+- 固定作者 **`0d3a9477668ff906952f96c9161a27841aa13eb9`**（含 `a2892b6ea8`）；只审 **Ch.45 Step 3 与 Step 2→3→4 接缝**，各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**，关闭 **ML-246**。不扩其他步、后续提交或全章，Ch.45 保持 `ready:false`；ML-263 独立开放。
+- 固定 32-byte 输入预算时，A、B、C 形状均随 `Mt,Nt` 改变；`Mt≤Nt` 的唯一形状为 `1×7`、`2×6`、`3×5`、`4×4`，且 `MtNt=16−(Mt−4)²≤16`，方形最多 16 个输出，`64÷32=2`。双语正文、deep 与舞台一致。
+- 固定 build **145 页**，目标 readability／deep／zh／英中三宽 mobile 全过；transcript 双跑同 SHA-256 `b96dd72833c2b801500ead421493aa89d29af421dcd0068f8b53ecf670cb59ef`；Step 3 与接缝审计各 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，英中代表图已目检。
+- 新增／关闭 finding **0／1**。独立 reviewer 因 API key 未授权未运行；真实儿童冷读、真实模型／kernel／GPU、辅助技术和全站回归未运行，最新回归仍仅 `exit 127` 基础设施失败。证据 `state/coord-1220-1830-review/fixed-review.md`。
+
 ## 协调固定复审 · 2026-12-20 17:30 · ML-245 已审机制范围关闭，ML-263 新增
 
 - 固定作者 **`a7eecefa6a9715c95c2b0b1d0d1faf91035e01f2`**；只审 **Ch.45 Step 2 与 Step 1→2→3 接缝**，不扩其他步、后续提交或全章，Ch.45 保持 `ready:false`。
