@@ -12,6 +12,17 @@
 |---|---:|---:|---:|---|
 | Step 1 与 Step 1→2 机制接缝 | 12 | 24 | 0 / 0 | GO · ML-247 Step 1 子范围通过，Step 4 保持开放 |
 
+## 2026-12-20 ML-247 · Step 4 的 A0 矩阵分块（待协调固定复审）
+
+- **范围**：只修 Step 4 与 Step 3→4 接缝。桌面和手机常驻 `A0(4×2) × [B0(2×4)|B1(2×4)] = [C0(4×4)|C1(4×4)]`，保留完整 `B=2×8`、`C=4×8`；两张 tile 卡分别写 `C0=A0×B0`、`C1=A0×B1`，不再把矩阵关系写成加法。每块仍是 `8 values×2 bytes/value=16 bytes`，两 tile 共 128 FLOPs。deep 和出处明确 Step 1 不选存储层，Step 4 才另建跨 tile 的 L2／HBM 账。
+- **复核**：general reviewer 给出 **scoped GO：Step 4 与 Step 3→4 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「两个计算需要同一组 A0 数，第二个用留下的副本，不再取一遍。」这不是实际儿童冷读。
+- **审计与硬门**：`.bot/out/ml247-step4-r5/report-s4.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0，最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。`.bot/out/ml247-step4-negative-r2/report-s4.json` 得到 **94 条预期 raw failures：68 partition＋13 HBM＋13 peak**。最终 build **145 页**；三次成功 transcript 同 SHA-256 `bc118465f6fe59fe82531543341ef1c81d3d2d05c573f0677aa3c56ddd02cdfc`、4 steps、0 flags；readability、deep-check、zh-check、英文章节与中文 Step 4 三宽 mobile 全过；`git diff --check` 通过。章保持 `ready:false`，临时 transcript 索引行已移除。
+- **边界**：miss 64 bytes、hit 48 HBM＋16 L2 bytes、`16÷64=25%`、`I(HBM)=2` 与约 `2.67` 均未改。PNG 已生成但当前模型和 reviewer 不能读取，未目检；真实儿童冷读、真实 kernel／GPU 和全站回归未运行。协调 finding 新增／关闭 **0／0**，ML-247 两步作者修复完成，留待固定复审。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4（含 3→4 接缝） | 12 | 两个计算需要同一组 A0 数，第二个用留下的副本，不再取一遍。 | 24 | 0 | 0 |
+
 ## 2026-12-20 ML-247 · Step 1 的逻辑不同值账（待协调固定复审）
 
 - **范围**：只修 Step 1 与 Step 1→2 接缝的账边界，不改 Step 2–4 的机制、ML-243～246 的已审数字、其他章或其他书。桌面标为 `LOGICAL LOAD-ONCE · DISTINCT A+B`，手机保留 `LOGICAL` 和 `distinct`；桌面与手机都说明不指定存储层，也不画搬运路径。来源的 shared-memory 路径只在 deep 和出处中另作示例。

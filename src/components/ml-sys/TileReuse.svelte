@@ -62,7 +62,7 @@
   const l2Actions: Localized[] = [
     { en: 'Two 4×4 output tiles share input A0. Their B inputs differ.', phoneEn: 'C0 and C1 share A0; B0 ≠ B1', zh: '两个 4×4 输出 tile 共用输入 A0，但 B 输入不同。', phoneZh: 'C0、C1 共用 A0；B0 ≠ B1' },
     { en: 'Tile 0 reads A0 and B0 from HBM: 16 + 16 = 32 bytes. L2 keeps A0.', phoneEn: 'C0: HBM reads 32 bytes; L2 keeps A0', zh: 'C0 从 HBM 读取 A0 和 B0：16 + 16 = 32 bytes。L2 留下 A0。', phoneZh: 'C0：HBM 读 32 bytes；L2 留下 A0' },
-    { en: 'Tile 1 needs A0 again, plus a different B1.', phoneEn: 'C1 needs A0 + B1', zh: 'C1 再次需要 A0，还需要不同的 B1。', phoneZh: 'C1 需要 A0 + B1' },
+    { en: 'Tile 1 needs A0 again, plus a different B1.', phoneEn: 'C1 needs A0 and B1', zh: 'C1 再次需要 A0，还需要不同的 B1。', phoneZh: 'C1 需要 A0 和 B1' },
     { en: 'A0 comes from L2. Only B1 adds 16 HBM bytes.', phoneEn: 'A0 hits L2; B1 adds 16 bytes', zh: 'A0 从 L2 读取。只有 B1 再从 HBM 增加 16 bytes。', phoneZh: 'A0 命中 L2；B1 从 HBM 加 16 bytes' },
     { en: 'The L2 hit avoids 16 of 64 HBM bytes: 25% fewer.', phoneEn: 'L2 hit: 16 fewer HBM bytes = 25%', zh: 'L2 命中让 HBM 少读 16 bytes，减少 25%。', phoneZh: 'L2 命中：HBM 少读 16 bytes = 25%' },
     {
@@ -564,9 +564,11 @@
         <text data-mech={phase === FINAL_PHASE ? 'h100-peak-model' : undefined} x="20" y="82" class="action">{actionText}</text>
 
         <rect x="20" y="100" width="680" height="72" rx="10" fill="var(--panel)" stroke="var(--line)" />
-        <text data-mech="l2-input" data-id="A0" data-state={l2A0State} data-values={TILE_REUSE_L2_A_BYTES} x="36" y="120" class="mono"><tspan style="fill:var(--accent)">A0</tspan>: 4×2 values ×2 bytes/value = {TILE_REUSE_L2_A_BYTES} bytes</text>
-        <text x="36" y="141" class="mono">B0,B1: 2×4 values ×2 bytes/value = {TILE_REUSE_L2_B_BYTES} bytes each</text>
-        <text x="36" y="162" class="mono">C0,C1: 2×4×4×2 = 64 FLOPs each · total = {TILE_REUSE_L2_TOTAL_FLOPS} FLOPs</text>
+        <g data-mech="l2-partition" data-state="shown" data-values="A0×[B0|B1]=[C0|C1]">
+          <text data-mech="l2-input" data-id="A0" data-state={l2A0State} data-values={TILE_REUSE_L2_A_BYTES} x="36" y="120" class="mono"><tspan style="fill:var(--accent)">A0</tspan>(4×2) × [B0(2×4) | B1(2×4)] = [C0(4×4) | C1(4×4)]</text>
+          <text x="36" y="141" class="mono">B=[B0|B1]: 2×8 · C=[C0|C1]: 4×8 · each input block = {TILE_REUSE_L2_A_BYTES} bytes</text>
+          <text x="36" y="162" class="mono">8 values ×2 bytes/value = {TILE_REUSE_L2_A_BYTES} bytes · C0,C1: 64+64 = {TILE_REUSE_L2_TOTAL_FLOPS} FLOPs</text>
+        </g>
         <rect x="556" y="111" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="576" y="122" class="legend">{t('A0 shared', '共用 A0')}</text>
 
@@ -595,14 +597,14 @@
         <g data-mech="l2-tile" data-id="C0" data-state={l2C0State} data-flops="64">
           <rect x="526" y="216" width="158" height="72" rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
           <text x="538" y="240" class="boxtitle">C0 · 4×4</text>
-          <text x="538" y="264" class="mono">A0 + B0 · 64 FLOPs</text>
-          <text x="538" y="282" class="small">{phase >= 1 ? t('computed', '已计算') : t('needs A0 + B0', '需要 A0 + B0')}</text>
+          <text x="538" y="264" class="mono"><tspan style="fill:var(--accent)">A0</tspan> × B0 · 64 FLOPs</text>
+          <text x="538" y="282" class="small">{phase >= 1 ? t('computed', '已计算') : t('needs A0 and B0', '需要 A0 和 B0')}</text>
         </g>
         <g data-mech="l2-tile" data-id="C1" data-state={l2C1State} data-flops="64">
           <rect x="526" y="304" width="158" height="72" rx="8" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 ? 2 : 1} />
           <text x="538" y="328" class="boxtitle">C1 · 4×4</text>
-          <text x="538" y="352" class="mono"><tspan style="fill:var(--accent)">A0</tspan> + B1 · 64 FLOPs</text>
-          <text x="538" y="370" class="small">{phase >= 3 ? t('computed', '已计算') : t('needs A0 + B1', '需要 A0 + B1')}</text>
+          <text x="538" y="352" class="mono"><tspan style="fill:var(--accent)">A0</tspan> × B1 · 64 FLOPs</text>
+          <text x="538" y="370" class="small">{phase >= 3 ? t('computed', '已计算') : t('needs A0 and B1', '需要 A0 和 B1')}</text>
         </g>
 
         <path d="M210 260 H254 M248 254 l10 6 -10 6" fill="none" stroke="var(--fg)" stroke-width="2" opacity={phase === 1 || phase === 3 ? 1 : 0} />
@@ -639,14 +641,16 @@
         <text data-mech={phase === FINAL_PHASE ? 'h100-peak-model' : undefined} x="8" y="72" class="action">{actionText}</text>
 
         <rect x="6" y="84" width="288" height="66" rx="8" fill="var(--panel)" stroke="var(--line)" />
-        <text data-mech="l2-input" data-id="A0" data-state={l2A0State} data-values={TILE_REUSE_L2_A_BYTES} x="14" y="101" class="mono"><tspan style="fill:var(--accent)">A0</tspan>:4×2×2 bytes/value={TILE_REUSE_L2_A_BYTES} bytes</text>
-        <text x="14" y="120" class="mono">B0,B1:2×4×2 bytes/value={TILE_REUSE_L2_B_BYTES} bytes each</text>
-        <text x="14" y="139" class="mono">C0,C1:64 FLOPs each · total 128</text>
+        <g data-mech="l2-partition" data-state="shown" data-values="A0×[B0|B1]=[C0|C1]">
+          <text data-mech="l2-input" data-id="A0" data-state={l2A0State} data-values={TILE_REUSE_L2_A_BYTES} x="14" y="101" class="mono"><tspan style="fill:var(--accent)">A0</tspan>(4×2)×[B0(2×4)|B1(2×4)]</text>
+          <text x="14" y="120" class="mono">= [C0(4×4)|C1(4×4)] · B:2×8,C:4×8</text>
+          <text x="14" y="139" class="mono">{t('each block', '每块')}: 8 values×2 bytes/value={TILE_REUSE_L2_A_BYTES} bytes</text>
+        </g>
 
         <rect x="6" y="156" width="136" height="94" rx="8" fill="var(--panel)" stroke="var(--line)" />
         <text x="14" y="174" class="boxtitle">{t('HBM · global', 'HBM · 全局')}</text>
         <text x="14" y="197" class="mono"><tspan style="fill:var(--accent)">A0</tspan> · B0 · B1</text>
-        <text x="14" y="218" class="small">{phase === 1 ? 'C0: A0+B0' : phase >= 3 ? t('A0 once · B1 next', 'A0 一次 · 接着 B1') : t('L2 copies from here', 'L2 从这里复制')}</text>
+        <text x="14" y="218" class="small">{phase === 1 ? 'C0: A0×B0' : phase >= 3 ? t('A0 once · B1 next', 'A0 一次 · 接着 B1') : t('L2 copies from here', 'L2 从这里复制')}</text>
         <text data-mech="l2-hbm" data-values={l2HbmBytes} x="14" y="239" class="total">HBM={l2HbmBytes} bytes</text>
         <path d="M142 202 H157 M152 197 l7 5 -7 5" fill="none" stroke="var(--fg)" stroke-width="1.5" opacity={phase === 1 || phase >= 3 ? 1 : 0} />
 
@@ -663,11 +667,13 @@
         <rect x="6" y="258" width="288" height="50" rx="8" fill="var(--panel)" stroke="var(--line)" />
         <g data-mech="l2-tile" data-id="C0" data-state={l2C0State} data-flops="64">
           <text x="14" y="276" class="boxtitle">C0 {phase >= 1 ? '✓' : '…'} · 64 FLOPs</text>
+          <text x="14" y="298" class="mono">C0=<tspan style="fill:var(--accent)">A0</tspan>×B0</text>
         </g>
         <g data-mech="l2-tile" data-id="C1" data-state={l2C1State} data-flops="64">
           <text x="156" y="276" class="boxtitle">C1 {phase >= 3 ? '✓' : '…'} · 64 FLOPs</text>
+          <text x="156" y="298" class="mono">C1=<tspan style="fill:var(--accent)">A0</tspan>×B1</text>
         </g>
-        <text x="14" y="298" class="mono">C0=A0+B0 · C1=<tspan style="fill:var(--accent)">A0</tspan>+B1</text>
+        <text x="286" y="298" class="mono" text-anchor="end">128 FLOPs</text>
 
         {#if phase >= 4}
           <g data-mech="l2-case" data-id="miss" data-state="compared" data-values={TILE_REUSE_L2_MISS_HBM_BYTES}>

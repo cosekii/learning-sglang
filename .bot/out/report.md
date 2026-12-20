@@ -18,6 +18,23 @@ general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，
 截图 `.bot/out/omni209-audit-r2/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实服务器／模型／GPU 未运行。
 本地页 `http://localhost:4789/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=4`（server 轮末关闭）。
 
+## lane k2 · 2026-12-20 · ML-247 · Step 4：画出共用 A0 的矩阵分块
+
+- **范围**：只修 Ch.45 Step 4 与 Step 3→4 接缝。桌面和手机常驻 `A0(4×2) × [B0(2×4)|B1(2×4)] = [C0(4×4)|C1(4×4)]`，标出完整 `B=2×8`、`C=4×8`；两张卡分别写 `C0=A0×B0`、`C1=A0×B1`。每块仍为 `8 values×2 bytes/value=16 bytes`，合计 128 FLOPs。deep 和出处分清 Step 1 的无存储层逻辑账与 Step 4 的跨 tile L2／HBM 账。章保持 `ready:false`，临时 transcript 索引行已移除。
+- **复核**：general reviewer 给出 **scoped GO：Step 4 与接缝各 12/12、24/24、0 内容洞、0 最终显示洞**。`.bot/out/ml247-step4-r5/report-s4.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**；负控 `.bot/out/ml247-step4-negative-r2/report-s4.json` 得到 **94 条预期 raw failures（68 partition＋13 HBM＋13 peak）**。
+- **硬门**：最终 build 145 页；三次成功 transcript 同 SHA-256 `bc118465f6fe59fe82531543341ef1c81d3d2d05c573f0677aa3c56ddd02cdfc`、4 steps、0 flags；readability、deep-check、zh-check、英文章节与中文 Step 4 三宽 mobile、`diff --check` 全过。
+- **边界与剩余**：miss 64 bytes、hit 48 HBM＋16 L2 bytes、25% 和两种 HBM 强度未改。代表图 `.bot/out/ml247-step4-r5/s4-zh-390-direct-final.png` 已生成，当前模型和 reviewer 不能读取 PNG，未目检。真实儿童冷读、真实 kernel／GPU 和全站回归未运行。协调 finding 新增／关闭 **0／0**；ML-247 的作者修复完成，下一 P1 为 ML-248，ML-263 仍按 P2 次序留在后面。
+- **复看**：`http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=4`；server 轮末关闭，复看前运行 `npx astro dev --background --port 4991`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.45 Step 4（含 3→4 接缝） | 两个计算需要同一组 A0 数，第二个用留下的副本，不再取一遍。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML-247，Step 1 标清逻辑不同值账，Step 4 画出共用 A0 的矩阵分块。
+两步 general reviewer 均 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 三次同 SHA，目标检查全过。
+截图 `.bot/out/ml247-step4-r5/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未运行。
+本地页 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=4`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-20 · ML-247 · Step 1：逻辑不同值账不指定存储路径
 
 - **范围**：只修 Ch.45 Step 1 与 Step 1→2 接缝。caption、面板标题和脚注把 16-byte 账限定为逻辑不同值计数，不指定存储层或搬运路径；shared-memory 只留在 deep／出处的独立示例。16 FLOPs、32／16 bytes 和 C00→C11 未改，Steps 2–4、其他章、其他书和 `.bot/memory/` 未改。章保持 `ready:false`，临时 transcript 索引行已移除。

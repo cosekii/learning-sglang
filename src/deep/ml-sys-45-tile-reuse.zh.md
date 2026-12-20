@@ -164,7 +164,7 @@ $$N_t=8-M_t\quad\Rightarrow\quad M_tN_t=8M_t-M_t^2=16-(M_t-4)^2\le16$$
 
 ### 图上是什么
 
-- C0 和 C1 是不同的 `4 × 4` 输出 tile，只是形状和 64-FLOP 计算量相同，不是同一个输出。两者都需要 `4 × 2` 的 A0 输入块。C0 使用 B0，C1 使用不同的 B1；两个 B 块都是 `2 × 4`。每个输入值占 2 bytes，所以 A0、B0、B1 各占 16 bytes。两个 tile 合计 128 FLOPs。
+- 常驻分块图写出 `A0(4×2) × [B0(2×4) | B1(2×4)] = [C0(4×4) | C1(4×4)]`，手机把同一等式换成两行。完整 B 是 `2 × 8`，完整 C 是 `4 × 8`。C0 和 C1 是不同的输出 tile，不是同一个输出。每个 tile 做 64 FLOPs，合计 128 FLOPs。每个输入块有 8 个值，每值 2 bytes，共 16 bytes。tile 卡片用乘号：C0 是 A0 × B0，C1 是 A0 × B1。
 - HBM 是 L2 复制的来源。L2 是共享 cache，cache 为之后的读取留下副本。蓝色标出两个 tile 共用的 A0。`I(HBM)` 表示 FLOPs 只除以 HBM bytes；由 L2 提供的字节不进这个分母。
 - C0 先从 HBM 读取 A0 和 B0，增加 `16 + 16 = 32` bytes。在构造的命中例里，L2 留下 A0。随后 C1 需要 A0 和 B1。最后的 L2 文字保留「C0 读取 → 留下 → C1 命中」这条顺序：C1 在 L2 找到 A0 的副本，只有 B1 再增加 16 个 HBM bytes。HBM 提供 48 bytes，L2 提供 16 bytes。
 - 最后的对照使用两个独立例子。「未命中 · 没有 A0 副本」表示 C1 没有副本可用，再从 HBM 读取 A0：A0 两次加 B0、B1，得到 `2×16 + 2×16 = 64` bytes。「命中 · C1 在 L2 找到 A0」只从 HBM 读一次 A0：A0 一次加 B0、B1，得到 `16 + 2×16 = 48` bytes。它们是同一组计算的两种 cache 结果，不是同一次运行先后发生的两种命运。命中少读 64 中的 16 个 HBM bytes，即 25%。
@@ -214,7 +214,7 @@ HBM 少读 $64-48=16$ bytes。相对未命中例的 64 bytes，这是 $16\div64=
 
 ### 来源和边界
 
-`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:483-487` 说明同一行的多个 CTA 通过 L2 共享 A 的同一块。CTA 是分配到一个输出 tile 的工作组；本例使用两个输出 tile，C0 和 C1。zero-to-sglang 第 1 部分第 3 章 §3.3.2 说明 L2 位于 GPU 芯片内，由所有 SM 共享，并由硬件管理；SM 是运行工作组的 GPU 计算单元。§3.3.3 区分了共享的 L2 与一个 block 自己的 shared memory。第 1 本 Ch. 4 Step 8 提供单独 HBM 分界点所用的 H100 SXM 标称峰值。
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:483-487` 说明同一行的多个 CTA 通过 L2 共享 A 的同一块。CTA 是分配到一个输出 tile 的工作组；本例使用两个输出 tile，C0 和 C1。zero-to-sglang 第 1 部分第 3 章 §3.3.2 说明 L2 位于 GPU 芯片内，由所有 SM 共享，并由硬件管理；SM 是运行工作组的 GPU 计算单元。§3.3.3 区分了共享的 L2 与一个 block 自己的 shared memory。第 1 步的只装一次面板是 tile 内的逻辑计数，不指定存储层。本步改为跨 tile 经 L2 复用 A0，并单独计算 HBM bytes。第 1 本 Ch. 4 Step 8 提供单独 HBM 分界点所用的 H100 SXM 标称峰值。
 
 这些 `4 × 4` tile 和所有字节数都是新的构造例。命中例假设 A0 一直留在 L2，直到 C1 读取。未命中例是独立的反事实，A0 没有留下。硬件可能驱逐数据，因此命中和 25% 的减少都不是保证。这些只是逻辑字节账，不是 cache 命中率、带宽或耗时测量。实际 kernel 达不到两个峰值中的任何一个。本例没有运行模型或 GPU。
 

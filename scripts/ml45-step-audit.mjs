@@ -330,6 +330,20 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         } else {
           const counterValue = (kind) => state.mechanism.find((m) => m.kind === kind)?.value;
           const mechState = (kind, id) => state.mechanism.find((m) => m.kind === kind && m.id === id)?.state;
+          const partitions = state.mechanism.filter((m) => m.kind === 'l2-partition');
+          const expectedPartition = NEGATIVE ? 'wrong-partition' : 'A0×[B0|B1]=[C0|C1]';
+          if (partitions.length !== 1 || partitions[0].state !== 'shown' || partitions[0].value !== expectedPartition) {
+            fail(scope, `phase ${phase} partition=${JSON.stringify(partitions)}, expected ${expectedPartition}`);
+          }
+          for (const required of ['A0(4×2)', 'B0(2×4)', 'B1(2×4)', 'C0(4×4)', 'C1(4×4)', '2×8', '4×8', '8 values', '16 bytes']) {
+            if (!partitions[0]?.text.includes(required)) fail(scope, `phase ${phase} partition missing ${required}: ${partitions[0]?.text}`);
+          }
+          for (const id of ['C0', 'C1']) {
+            const tile = state.mechanism.find((m) => m.kind === 'l2-tile' && m.id === id);
+            const required = `A0×${id === 'C0' ? 'B0' : 'B1'}`;
+            if (!tile?.text.replace(/\s/g, '').includes(required)) fail(scope, `phase ${phase} ${id} missing multiplication ${required}: ${tile?.text}`);
+          }
+          if (/C[01]=A0\+B[01]/.test(state.visibleText.replace(/\s/g, ''))) fail(scope, `phase ${phase} matrix addition label remains`);
           const expectedHbm = L2_HBM[phase] + (NEGATIVE && phase === FINAL_PHASE ? 1 : 0);
           if (counterValue('l2-hbm') !== String(expectedHbm)) fail(scope, `phase ${phase} HBM=${counterValue('l2-hbm')}, expected ${expectedHbm}`);
           if (counterValue('l2-hit') !== String(L2_HITS[phase])) fail(scope, `phase ${phase} L2 hits=${counterValue('l2-hit')}, expected ${L2_HITS[phase]}`);
