@@ -1,5 +1,18 @@
 # 第 18 章评分卡 · Change a live session
 
+## 2026-12-20 21:00 协调固定复审 `fe16ff6d15` · Omni-210
+
+**Ch.18 Step 2 与 Step 1→2→3 机制接缝各 12/12、24/24、0 内容洞、0 最终显示洞，scoped GO。Omni-210 关闭；不扩其他步、后续提交或全章，Ch.18 保持 `ready:false`。**
+
+| 范围 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| Step 2（含 Step 1→2→3 接缝） | 12 | A 已按旧说明、0.2 和 64 构造；更新先存入 session，B 构造时才读新说明、0.8 和 128，A 不倒回重建。 | 24 | 0 / 0 | GO · 协调固定 |
+
+- 固定源码 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf`：`generators.py:301-357` 在请求构造时序列化消息并读取 token 上限与 temperature；`runtime.py:250-317` 先应用更新、保存配置，再发出 `Updated`；`session.py:125-148,176-202` 在后续输入边界应用 pending replacement。台上构造、保存、下一次读取的顺序与源码一致。
+- 固定 build **145 页**，目标 readability、deep-check、zh-check、英文章节 mobile、中文 Step 2 三宽 mobile 与范围 `git diff --check` 全过。transcript 双跑均为 **4 steps**，同 SHA-256 `f63fb14b7154e209502346d32bceb1610ba715ec7309a6b91c6b92fb510ad02f`。
+- Step 2 审计 **18 entries、130 stage（含 2 reduced）＋16 deep states、failures=[]**；接缝审计 **2 entries、8 boundary states、failures=[]**。初版接缝断言的 6 条失败为大小写与中文措辞不匹配的 harness 问题，修正后原页面全过，不记产品缺陷。英中舞台、手机、reduced、deep 与接缝代表图已目检。
+- 已审 k1 `fe16ff6d15 d6a9478afd` 与被取代的 Omni-204 行 `33399e4332` 出队；后者不形成 verdict，也不改变 Omni-204。独立 reviewer、真实儿童冷读、真实 realtime session／模型／GPU、辅助技术和全站回归未运行，最新回归仍只有 `exit 127` 基础设施失败。证据 `state/coord-1220-2100-review/fixed-review.md`，代表图 `state/coord-1220-2100-review/omni210-audit/fixed-zh-390-direct-p7.png` 与 `state/coord-1220-2100-review/seam/zh-390-s2-final.png`。
+
 ## 2026-12-20 · Omni-200 作者返工：Ch.18→19 身份交棒
 
 **作者材料，finding 保持开放，不转成协调 verdict。** Step 4 的常驻地图明确 S、当前模型输出 A、B 的模型输入 prompt、下一模型输出 B；章末问题改问 A、B 之前，S 创建时能覆盖什么，不再提前使用 `at open`。Ch.19 Step 1 回放同一个 S，而不是另起 session 或 utterance 标签。general reviewer 对 Ch.18 Step 4→Ch.19 Step 1 及后续身份链终审 **scoped GO：12/12、24/24、0 内容洞、0 最终显示洞**。
