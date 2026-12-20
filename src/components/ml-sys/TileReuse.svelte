@@ -55,7 +55,7 @@
     phoneZh: `${candidate.mt}×${candidate.nt}：${candidate.outputs} 输出 · ${candidate.flops} FLOPs · I=${candidate.intensity}`,
   });
   const shapeActions: Localized[] = [
-    { en: 'Hold 32 bytes fixed and change only the output shape. Can any positive shape beat the square?', phoneEn: '32 bytes fixed · only shape changes', zh: '固定 32 bytes，只改变输出形状。哪种正整数形状能超过方形？', phoneZh: '32 bytes 固定 · 只改形状' },
+    { en: 'At a fixed 32-byte input budget, compare output shapes. Can any positive shape beat the square?', phoneEn: '32-byte input budget · compare shapes', zh: '固定 32-byte 输入预算，比较输出形状。哪种正整数形状能超过方形？', phoneZh: '32-byte 输入预算 · 比较形状' },
     ...TILE_REUSE_SHAPE_CANDIDATES.map(shapeResultAction),
     { en: `(Mt − ${TILE_REUSE_SHAPE_SUM / 2})² ≥ 0; it is 0 at Mt = Nt = ${TILE_REUSE_SHAPE_SUM / 2}.`, phoneEn: `(Mt−${TILE_REUSE_SHAPE_SUM / 2})² ≥ 0 · zero at ${TILE_REUSE_SHAPE_SQUARE.mt}×${TILE_REUSE_SHAPE_SQUARE.nt}`, zh: `(Mt − ${TILE_REUSE_SHAPE_SUM / 2})² ≥ 0，在 Mt = Nt = ${TILE_REUSE_SHAPE_SUM / 2} 时为 0。`, phoneZh: `(Mt−${TILE_REUSE_SHAPE_SUM / 2})² ≥ 0 · ${TILE_REUSE_SHAPE_SQUARE.mt}×${TILE_REUSE_SHAPE_SQUARE.nt} 时为 0` },
   ];
@@ -84,8 +84,8 @@
       actions: intensityActions, desktopH: 600, phoneH: 390,
     },
     {
-      caption: `A fixed ${TILE_REUSE_SHAPE_SQUARE.inputBytes}-byte budget gives four shapes; only the output shape changes. The ${TILE_REUSE_SHAPE_SQUARE.mt} × ${TILE_REUSE_SHAPE_SQUARE.nt} square makes ${TILE_REUSE_SHAPE_SQUARE.outputs} outputs and the highest intensity, ${TILE_REUSE_SHAPE_SQUARE.intensity} FLOP/byte.`,
-      captionZh: `固定 ${TILE_REUSE_SHAPE_SQUARE.inputBytes} bytes，只改变输出形状。${TILE_REUSE_SHAPE_SQUARE.mt} × ${TILE_REUSE_SHAPE_SQUARE.nt} 方形输出最多，I 也最高：${TILE_REUSE_SHAPE_SQUARE.flops}÷${TILE_REUSE_SHAPE_SQUARE.inputBytes}=${TILE_REUSE_SHAPE_SQUARE.intensity}。`,
+      caption: `At a fixed ${TILE_REUSE_SHAPE_SQUARE.inputBytes}-byte input budget, compare four output shapes. The ${TILE_REUSE_SHAPE_SQUARE.mt} × ${TILE_REUSE_SHAPE_SQUARE.nt} square makes ${TILE_REUSE_SHAPE_SQUARE.outputs} outputs and the highest intensity, ${TILE_REUSE_SHAPE_SQUARE.intensity} FLOP/byte.`,
+      captionZh: `固定 ${TILE_REUSE_SHAPE_SQUARE.inputBytes}-byte 输入预算，比较四种输出形状。${TILE_REUSE_SHAPE_SQUARE.mt} × ${TILE_REUSE_SHAPE_SQUARE.nt} 方形输出最多，I 也最高：${TILE_REUSE_SHAPE_SQUARE.flops}÷${TILE_REUSE_SHAPE_SQUARE.inputBytes}=${TILE_REUSE_SHAPE_SQUARE.intensity}。`,
       actions: shapeActions, desktopH: 600, phoneH: 390,
     },
     {
@@ -453,7 +453,7 @@
 
         <rect x="20" y="100" width="680" height="68" rx="10" fill="var(--panel)" stroke="var(--line)" />
         <text x="36" y="122" class="boxtitle">{t(`FIXED EXPERIMENT · Mt+Nt=${TILE_REUSE_SHAPE_SUM} · K=${TILE_REUSE_INNER} · b=${TILE_REUSE_BYTES_PER_VALUE} bytes/value`, `固定实验 · Mt+Nt=${TILE_REUSE_SHAPE_SUM} · K=${TILE_REUSE_INNER} · b=${TILE_REUSE_BYTES_PER_VALUE} bytes/值`)}</text>
-        <text x="36" y="143" class="mono">D = 2 × {TILE_REUSE_SHAPE_SUM} × 2 = 32 bytes · {t('only the output shape changes', '只改变输出形状')}</text>
+        <text x="36" y="143" class="mono">D = 2 × {TILE_REUSE_SHAPE_SUM} × 2 = 32 bytes · {t('compare output shapes', '比较输出形状')}</text>
         <text x="36" y="163" class="small">{t('Mt,Nt=1,2,3,... · Mt≤Nt (≤ = at most) · swap: same sum+product', 'Mt,Nt=1,2,3,... · Mt≤Nt（≤ = 不超过）· 交换后和、积不变')}</text>
         {#if phase >= 1}
           <g data-mech="shape-legend">
@@ -494,7 +494,7 @@
 
         <rect x="20" y="434" width="680" height="108" rx="10" fill="var(--panel)" stroke={phase === FINAL_PHASE ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === FINAL_PHASE ? 2.5 : 1} />
         <g data-mech="shape-proof" data-state={phase === FINAL_PHASE ? 'proved' : 'waiting'}>
-          <text x="36" y="456" class="boxtitle">{phase === FINAL_PHASE ? t(`Nt = ${TILE_REUSE_SHAPE_SUM} − Mt · ² = times itself · ≤ = at most · ≥ = at least`, `Nt = ${TILE_REUSE_SHAPE_SUM} − Mt · ² = 自乘 · ≤ = 最多 · ≥ = 至少`) : t('PROVE THE SQUARE CANNOT BE BEATEN', '证明方形不能被超过')}</text>
+          <text x="36" y="456" class="boxtitle">{phase === FINAL_PHASE ? t(`Nt = ${TILE_REUSE_SHAPE_SUM} − Mt · ² = times itself · ≤ = at most · ≥ = at least`, `Nt = ${TILE_REUSE_SHAPE_SUM} − Mt · ² = 自乘 · ≤ = 最多 · ≥ = 至少`) : t(`PROVE ${TILE_REUSE_SHAPE_SQUARE.mt} × ${TILE_REUSE_SHAPE_SQUARE.nt} HAS THE MOST OUTPUTS`, `证明 ${TILE_REUSE_SHAPE_SQUARE.mt} × ${TILE_REUSE_SHAPE_SQUARE.nt} 的输出最多`)}</text>
           {#if phase === FINAL_PHASE}
             <text x="36" y="480" class="mono">Mt × Nt = {TILE_REUSE_SHAPE_SUM}Mt − Mt²</text>
             <text x="36" y="504" class="mono">= {TILE_REUSE_SHAPE_SQUARE.outputs} − (Mt − {TILE_REUSE_SHAPE_SUM / 2})² ≤ {TILE_REUSE_SHAPE_SQUARE.outputs}</text>

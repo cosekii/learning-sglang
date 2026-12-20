@@ -265,8 +265,12 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           }
           const mirrorRule = lang === 'zh' ? '交换后和、积不变' : 'swap: same sum+product';
           if (!state.visibleText.includes(mirrorRule)) fail(scope, `phase ${phase} missing mirror deduplication rule ${mirrorRule}`);
-          if (!(`${state.visibleText} ${state.captionText}`).includes(lang === 'zh' ? '只改变输出形状' : 'only the output shape changes')) {
-            fail(scope, `phase ${phase} missing shape-only experiment condition`);
+          const stageAndCaption = `${state.visibleText} ${state.captionText}`;
+          if (!stageAndCaption.includes(lang === 'zh' ? '固定 32-byte 输入预算' : 'fixed 32-byte input budget')) {
+            fail(scope, `phase ${phase} missing fixed-input-budget condition`);
+          }
+          for (const absolute of lang === 'zh' ? ['只改变输出形状', '只改形状'] : ['only the output shape changes', 'change only the output shape']) {
+            if (stageAndCaption.includes(absolute)) fail(scope, `phase ${phase} absolute shape-change claim ${absolute}`);
           }
           const candidates = state.mechanism.filter((m) => m.kind === 'shape-candidate');
           if (candidates.length !== 4) fail(scope, `phase ${phase} shape candidates=${candidates.length}, expected 4`);

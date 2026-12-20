@@ -8,6 +8,10 @@
 - 英文桌面 1440×1000 phase 5 的 `Mt: A and C rows · Nt: B and C columns` 右端越出自身面板 **61.8996 CSS px**、伸入下一面板 **42.6095 CSS px**，新增 **ML-263（P2）**。**ML-245 已审机制范围关闭**；新增／关闭 finding **1／1**。
 - 迟到 `a2892b6ea8` 只算 **ML-246 Step 3 未审材料**，不继承本次 verdict。证据 `state/coord-1220-1730-review/fixed-review.md`、`ml-s2-en-desktop-p5.png`。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、真实模型／GPU、辅助技术及全站回归未运行，最新回归仍仅 `exit 127` 基础设施失败。
+## 2026-12-20 ML-246 跟进：固定输入预算的准确措辞
+
+- 把「只改变输出形状」改成「固定 32-byte 输入预算，比较输出形状」，明确 A、B、C 的形状都会随 `Mt,Nt` 改变，只有 `D=b(Mt+Nt)K=32 bytes` 固定；证明标题改为中性的 `PROVE 4×4 HAS THE MOST OUTPUTS`。机制与评分不变。
+- 最终 build **145 页**；transcript SHA-256 `b96dd72833c2b801500ead421493aa89d29af421dcd0068f8b53ecf670cb59ef`、0 flags；readability、英中 mobile 全过。`.bot/out/ml246-wording-r5/report-s3.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**。PNG 目检与真实儿童冷读未运行。
 
 ## 2026-12-20 ML-246：Step 3 的固定输入实验、唯一形状枚举与方形证明（待协调固定复审）
 

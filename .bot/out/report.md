@@ -1,3 +1,10 @@
+## lane k2 · 2026-12-20 · ML-246 跟进：固定的是输入预算，不是输入形状
+
+- **范围**：按本轮 review 修正 Ch.45 Step 3 的绝对表述和中性标题，不改其他步、其他章、其他书或 `.bot/memory/`。`Mt,Nt` 同时改变 A、B、C 的形状；只有 `D=b(Mt+Nt)K=32 bytes` 固定。caption、action、deep、MDX 和审计统一改成「固定 32-byte 输入预算，比较输出形状」，`PROVE 4×4 HAS THE MOST OUTPUTS` 替代修辞标题。章恢复 `ready:false`，transcript 索引临时行已移除。
+- **复核**：最终 build **145 页**；transcript SHA-256 `b96dd72833c2b801500ead421493aa89d29af421dcd0068f8b53ecf670cb59ef`、4 steps、0 flags；Step 3 readability **0**，英文章节与中文 Step 3 三宽 mobile 均通过。`.bot/out/ml246-wording-r5/report-s3.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。
+- **边界**：代表图 `.bot/out/ml246-wording-r5/s3-zh-390-direct-final.png` 已生成，当前模型不能读取 PNG，未目检。真实儿童冷读、真实 kernel／GPU 和全站回归未运行；协调 finding 新增／关闭 **0／0**。下一单元按 direction 做 **ML-247**。
+- **复看**：`http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=3`；server 轮末关闭，复看前运行 `npx astro dev --background --port 4991`。
+
 ## lane k1 · 2026-12-20 · Omni-208 跟进：恢复 Ch.23 手机布局与完整交棒
 
 - **起点与范围**：HEAD＝`fafbbbdac6`，工作树干净。按 round review 修复同一 Omni-208 变更集的两项回归，只改 Ch.23／24 手机呈现、定向审计、评分卡和本报告，不改其他步、其他章、其他书或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**，Omni-208 留待固定复审。
