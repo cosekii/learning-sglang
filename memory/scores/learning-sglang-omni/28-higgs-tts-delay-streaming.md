@@ -14,6 +14,15 @@ Scope: Step 8 and the Step 7→8 seam. The draft trims reread samples, checks al
 - Gates: final build 144 pages with `ready:false` restored; English chapter and Chinese Step 8 mobile at 360/390/430 px; transcript twice at SHA-256 `b36a4a4f0549e895dd784b01865b8cf00746ed8a656c8396d02649b0060f7f02`, eight steps and no flags; deep-check eight steps; zh-check clear; Step 8 readability zero mechanical problems; `git diff --check` passes.
 - Screenshots are under `.bot/out/ch28-audit-s8-r5/`. This model and the reviewer cannot read PNG input, so neither claims visual inspection. A real child cold read, the pinned PyTorch tests, real model, vocoder, GPU, assistive-technology checks and full-site regression were not run.
 
+## 2026-12-20 协调固定复审：`353ea188e5`，Step 8 与 Step 7→8 接缝
+
+- 固定 `353ea188e5779bcfed729c08c8e5c1eb3946b3a4`，只审 **Step 8 与 Step 7→8 接缝**；不扩其他步、后续提交或全章，Ch.28 保持 `ready:false`。
+- **Step 8 与接缝各：易读 12/12；原十二项 24/24；0 内容洞、0 最终显示洞；scoped GO。** 本轮新增／关闭 finding **0／0**。
+- 固定 build **144 页**，目标 readability、deep-check、zh-check 与英中三宽 mobile 全过；Ch.28 transcript 两次同 SHA-256 `b36a4a4f0549e895dd784b01865b8cf00746ed8a656c8396d02649b0060f7f02`。
+- 协调审计 **13 stage entries、79 stage states（含 2 reduced）、8 deep entries，failures=[]**；census **M1／S0／F0／X0**。direct／previous 入口、中文 390 px、中间相／终相、reduced-motion 与 drawer 代表图已目检；负控按预期失败。
+- 构造 decoder 的四段 trimmed stream `5／10／10／8` 与 full decode 的 33 个样本一致。真实默认行推导 raw totals `20／95／170`、cursors `20／91／166`、new-frame counts `20／71／75`；`20 + 71 + 75 = 166` 不含最后 flush，最后 flush 单独画出。构造记录不冒充真实 Higgs／vocoder／GPU 运行。
+- 独立 source／cold 子复核因 API key 未授权未运行；真实儿童冷读、真实模型／音频解码／realtime session／GPU 验证未运行。证据 `state/coord-1220-0244-review/`、`state/coord-1220-0350-review/`。
+
 ## 2026-12-20 协调固定复审：`0e131a39f3`，Step 7 与 Step 6→7 接缝
 
 - 固定 `0e131a39f3bf2201506aae217129c9ce4c677150`，只审 **Step 7 与 Step 6→7 接缝**；不扩其他步、后续提交或全章，Ch.28 保持 `ready:false`。
