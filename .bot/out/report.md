@@ -1,3 +1,22 @@
+## lane k1 · 2026-12-20 · Omni-202：Ch.19 Step 3 的 replacement→adopt→swap 生命周期
+
+- **起点与范围**：HEAD＝`c3047b44df`，工作树干净。按 direction 接最老合格 **Omni-202**，只修 Ch.19 Step 3 及 Step 2→3→4 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-202 留待固定复审。
+- **机制与来源**：固定 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf` 的 `session.py:176-202`。六相依次等待／取出 pending、build＋place、`replacement.adopt(self.component)`、交换并绑定 `previous` 后取消等待／close、start＋保存 settings。adopt 相同时保留旧节点与替换节点：旧节点仍打开，替换节点已 adopt 但未启动。末相明确 `start new → settings=600 ms`，不再只画结果而漏掉保存操作。未运行真实服务器或模型。
+- **舞台与接缝**：桌面末相保留完整 `replacement.adopt(self.component)=copy state → swap previous/self.component` 链，手机用 `replacement.adopt(old)` 缩写同一对象关系；两种视口都保留 B 的中文输出、A 的结束状态、pending 清空和 600 ms settings。Step 2 仍交出 pending 600，Step 4 接着回答 adopt 复制 `session_language`。基线 reviewer 指出 build 与 adopt 同相、终相漏 swap；整改后复审又指出提前使用 `previous` 和漏掉 settings 保存。逐项修正后 general reviewer 终审 **scoped GO：Step 3 与相邻接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「回答 A 结束后，session 创建新发声组件，把旧组件的信息交给它，再关闭旧组件，为回答 B 保存 600 ms 停顿。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni19-audit/report-s3.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。覆盖英中桌面与 360／390／430 px、direct／previous、全部六相、双语抽屉和 reduced-motion；逐相断言 build/adopt/swap/close/start/settings 顺序与对象身份。最低可见字 **10.99999390625 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- **硬门**：最终 build **145 页**；transcript 双跑同 SHA-256 `eda8f4e36db0624545bf4a20d0885806a1427eec6aa0a8021111e891a9f3bc35`、4 steps、0 flags；Step 3 readability **0**；deep-check、zh-check、英中 Step 3 三宽 mobile 全过；`git diff --check` 通过。本章最终恢复 `ready:false`，transcript 索引未加入本章。
+- **证据边界与剩余**：代表图 `.bot/out/omni19-audit/s3-zh-390-direct-final.png` 与 `s3-en-1440-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取 Omni-203。
+- **复看**：代表地址 `http://localhost:4789/learning-sglang/omni/ch/19-session-node-replacement/?step=3`；检查使用本树 4789 dev server，轮末关闭。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.19 Step 3（含 Step 2→3→4 接缝） | 回答 A 结束后，session 创建新发声组件，把旧组件的信息交给它，再关闭旧组件，为回答 B 保存 600 ms 停顿。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-202，把 build、adopt、swap、close、start 和 settings 保存按顺序放上 Ch.19 Step 3。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni19-audit/s3-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 session／GPU 未运行。
+本地页 `http://localhost:4789/learning-sglang/omni/ch/19-session-node-replacement/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-20 · Omni-201：Ch.19 Step 2 的 append→configured→accepted
 
 - **起点与范围**：HEAD＝`c4a4bba172`，工作树干净。按 direction 接最老合格 **Omni-201**，只修 Ch.19 Step 2 的消息生产者、payload、消费者与顺序，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-201 留待固定复审。

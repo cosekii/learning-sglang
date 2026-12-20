@@ -102,11 +102,12 @@ configure 请求在回答 A 运行时到达。接受请求会创建 pending 记�
 - session S 的蓝色 TTS 卡起初显示同一个模型回答 A 已结束、停顿为 400 ms。回答 task 已完成，所以 `Replier.can_replace()` 现在为真。橙色卡仍存着 pending 600 ms；回答结束本身不会启用它。
 - 回答 B 是 Ch. 18 的同一个下一模型回答。下一 prompt 仍是 B 的模型输入，不是这张卡上的文字。卡上展示 B 的构造中文模型输出 `"你好，又见面了。"`，它进入 TTS。这符合 B 的 `Answer in Chinese.` 说明，不是实测生成结果。
 - 这里的 `append()` 表示把这段模型回答文字交给 TTS，不是发送用户的下一 prompt。TTS 处理这段文字前，`append()` 先调用 `apply_pending()`，也就是检查能否安全替换，并启用存下的设置。
-- session S 的 pending 卡变成带 600 ms 的新 TTS 节点。新节点已创建并接入图。`adopt(previous)` 表示复制旧节点的 session 状态；具体复制哪份状态是下一步的问题。
 - pending 记录在创建新节点前清空。active 停顿仍是 400 ms，直到替换节点启动。
-- 随后新节点取代旧节点。旧输入先被取消并等待结束，再由 `previous.close()` 关闭旧节点；关闭节点不是停止输入的那一步。
-- `start()` 启动新节点。之后 active 停顿才变成 600 ms。同一次 append 再让新的 active 节点读取回答 B 的输出文字。
-- 末相用白话保留顺序：`使用存下的停顿 → 复制 session 状态 → 取消并等待 → 关闭旧节点 → 启动新节点 → 600 ms`。session S、两个回答身份、B 的中文文字和已清空的 pending 记录都留在台上。
+- 下一相创建并接入带 600 ms 的新 TTS 节点。旧节点保持打开，新节点尚未启动，此时还没有运行 `adopt`。
+- 随后一相明确执行 `replacement.adopt(self.component)`，复制旧节点的 session 状态。两张卡都留在台上：旧节点仍打开，已 adopt 的替换节点仍未启动。具体复制哪份状态是下一步的问题。
+- adopt 后，`previous, self.component = self.component, replacement` 交换两个对象，并绑定 `previous` 这个名字。旧输入先被取消并等待结束，再由 `previous.close()` 关闭旧节点；关闭节点不是停止输入的那一步。
+- `start()` 启动替换节点，随后 `self.settings = settings` 保存 600 ms 配置。之后 active 停顿才变成 600 ms。同一次 append 再让新的 active 节点读取回答 B 的输出文字。
+- 末相保留顺序：`创建并接入 → replacement.adopt(self.component) → 交换 previous/self.component → 取消并等待 → 关闭旧节点 → 启动新节点 → settings=600 ms`。session S、两个回答身份、B 的中文文字和已清空的 pending 记录都留在台上。
 
 ### 公式
 
@@ -128,7 +129,9 @@ $$400\ \mathrm{ms}\xrightarrow{\text{reply-B text append}}600\ \mathrm{ms}$$
 | 回答 B 文字 append 中的时点 | active 停顿 | pending 记录 | 读取 B 输出文字的节点 |
 |---|---:|---:|---|
 | `apply_pending` 前 | 400 ms | 600 ms | 尚未处理 |
-| 创建并 `adopt` 后 | 400 ms | 无 | 新节点已创建，尚未启动 |
+| 创建并接入后 | 400 ms | 无 | 新节点未启动，尚未 `adopt` |
+| `replacement.adopt(self.component)` 后 | 400 ms | 无 | 旧节点打开，替换节点已 adopt、未启动 |
+| 交换、取消并关闭后 | 400 ms | 无 | 替换节点已交换，未启动 |
 | `start()` 后 | 600 ms | 无 | 600 ms 的 active 新节点 |
 
 400 ms 和 600 ms 分别来自第 1、2 步。中文文字是同一个回答 B 的构造输出记录，由 TTS 读取。本例只改变配置状态，不测量回答时长，也不证明声音质量。
@@ -137,7 +140,7 @@ $$400\ \mathrm{ms}\xrightarrow{\text{reply-B text append}}600\ \mathrm{ms}$$
 
 `ComponentSession.append` 先调用 `apply_pending`，再分类输入并放入队列，处理完后还会调用一次。`control` 则先调用当前组件的 `control` 方法，再调用 `apply_pending`。本步只使用模型回答文字进入 TTS 的 append 路径，不把 append 和 control 当成同一次请求顺序执行。
 
-组件配置改变时，`apply_pending` 构建并 place 替换节点，调用 `adopt(previous)`，交换组件，取消并等待旧 ComponentSession 输入 task，关闭旧节点，启动替换节点，最后保存新 settings。这个读取输入的 task 不是回答 A 已经结束的语音 task。`StreamComponent.adopt` 是状态接手钩子。本步只展示它在顺序中的位置，不展开 `OpenAISpeechSynthesizer` 实际复制的字段。
+组件配置改变时，`apply_pending` 构建并 place 替换节点，调用 `replacement.adopt(self.component)`，交换组件，取消并等待旧 ComponentSession 输入 task，关闭旧节点，启动替换节点，最后保存新 settings。这个读取输入的 task 不是回答 A 已经结束的语音 task。`StreamComponent.adopt` 是状态接手钩子。本步只展示它在顺序中的位置，不展开 `OpenAISpeechSynthesizer` 实际复制的字段。
 
 ### 接下来
 

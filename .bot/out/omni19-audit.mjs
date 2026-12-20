@@ -193,13 +193,25 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
           }
         } else if (STEP === 3) {
           const expectedRequest = reduced || state.phase >= 1 ? 'shown' : 'hidden';
-          const expectedOldState = reduced || state.phase >= 3 ? 'closed' : 'reply-done';
-          const expectedNextState = reduced || state.phase >= 4 ? 'active' : state.phase === 3 ? 'not-started' : state.phase === 2 ? 'built' : state.phase === 1 ? 'taken' : 'pending';
+          const expectedOldState = reduced || state.phase >= 4 ? 'closed' : 'open';
+          const expectedNextState = reduced || state.phase >= 5 ? 'active' : state.phase === 4 ? 'swapped' : state.phase === 3 ? 'adopted' : state.phase === 2 ? 'built' : state.phase === 1 ? 'taken' : 'pending';
           const expectedPending = reduced || state.phase >= 1 ? 'none' : '600';
-          const expectedOperation = reduced ? 'done' : ['waiting', 'apply', 'adopt', 'close', 'start', 'done'][state.phase];
-          const expectedReply = reduced || state.phase >= 4 ? 'reply-b-600' : 'reply-a-done';
+          const expectedOperation = reduced ? 'done' : ['waiting', 'apply', 'build', 'adopt', 'close', 'done'][state.phase];
+          const expectedReply = reduced || state.phase >= 5 ? 'reply-b-600' : 'reply-a-done';
           if (state.replaceRequest !== expectedRequest || state.oldState !== expectedOldState || state.nextState !== expectedNextState || state.pending !== expectedPending || state.operation !== expectedOperation || state.reply !== expectedReply) {
             fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.replaceRequest, old: state.oldState, next: state.nextState, pending: state.pending, operation: state.operation, reply: state.reply })}`);
+          }
+          if (!reduced && state.phase === 2) {
+            const required = lang === 'zh' ? ['创建并接入', '旧节点保持打开', '尚未 adopt'] : ['build + place', 'old stays open', 'adopt not run'];
+            for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `phase 2 build/adopt boundary missing ${text}`);
+          }
+          if (!reduced && state.phase === 3) {
+            const required = lang === 'zh' ? ['replacement.adopt(', '旧节点打开', '新节点未启动', '已 adopt'] : ['replacement.adopt(', 'old open', 'new not started', 'ADOPTED'];
+            for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `phase 3 adoption evidence missing ${text}`);
+          }
+          if (!reduced && state.phase === 4) {
+            const required = lang === 'zh' ? ['交换', '取消并等待', 'previous.close()', '已交换'] : ['swap', 'cancel + wait', 'previous.close()', 'SWAPPED'];
+            for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `phase 4 swap/close evidence missing ${text}`);
           }
         } else {
           const expectedRequest = reduced || state.phase >= 1 ? 'shown' : 'hidden';
@@ -216,7 +228,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
           : STEP === 4
             ? (lang === 'zh' ? ['中文', 'session_language', '600 ms', '复制', 'profile 200', 'open 400', 'pending 600', 'active 600', 'S ·', '回答 A'] : ['Chinese', 'session_language', '600 ms', 'copied', 'profile 200', 'open 400', 'pending 600', 'active 600', 'S ·', width < 600 ? 'reply A done' : 'REPLY A'])
             : STEP === 3
-              ? (lang === 'zh' ? ['400 ms', '600 ms', '复制', '取消', '关闭旧节点', '启动新节点', '你好，又见面了。', '回答 B', 'A 结束', 'S ·', width < 600 ? 'pending none' : 'pending = 已清空'] : ['400 ms', '600 ms', 'copy', 'cancel', 'close old', 'start new', '你好，又见面了。', 'REPLY B', width < 600 ? 'A DONE' : 'REPLY A DONE', 'S ·', width < 600 ? 'pending none' : 'pending = none'])
+              ? (lang === 'zh' ? ['400 ms', '600 ms', '创建', 'replacement.adopt', '复制', '交换', '取消', '关闭旧节点', '启动新节点', 'settings=600', '你好，又见面了。', '回答 B', 'A 结束', 'S ·', width < 600 ? 'pending none' : 'pending = 已清空'] : ['400 ms', '600 ms', 'build', 'replacement.adopt', 'copy', 'swap', 'cancel', 'close old', 'start new', 'settings=600', '你好，又见面了。', 'REPLY B', width < 600 ? 'A DONE' : 'REPLY A DONE', 'S ·', width < 600 ? 'pending none' : 'pending = none'])
               : (lang === 'zh' ? ['400 ms', '600 ms', '200 ms', 'append', 'payload.type=configure', 'ComponentSession', 'configured', width < 600 ? '输出读取器' : 'session 输出读取器', 'ComponentHooks', 'accepted', '客户端', 'pending', '回答 A', 'S ·'] : ['400 ms', '600 ms', '200 ms', 'append', 'payload.type=configure', 'ComponentSession', 'configured', width < 600 ? 'output reader' : 'session output reader', 'ComponentHooks', 'accepted', 'client', 'pending', 'REPLY A', 'S ·']);
         if (state.phase === FINAL_PHASE) for (const required of finalRequired) {
           if (!state.visibleText.toLowerCase().includes(required.toLowerCase())) fail(scope, `final missing ${required}`);
@@ -291,7 +303,7 @@ async function deepEntry(lang, width, height) {
       : STEP === 2
         ? (lang === 'zh' ? ['同一个当前模型回答', '同一个 session S', 'payload.type=configure', '输出读取器', 'ComponentHooks.append', 'accepted', '两个消费者'] : ['same current model reply from Ch. 18', 'same session S', 'payload.type=configure', 'session output reader', 'ComponentHooks.append', 'accepted', 'both consumers'])
         : STEP === 3
-          ? (lang === 'zh' ? ['你好，又见面了。', '下一 prompt', '模型输出', 'append'] : ['你好，又见面了。', 'next prompt', 'model-output text', 'append'])
+          ? (lang === 'zh' ? ['你好，又见面了。', '下一 prompt', '模型输出', 'append', 'replacement.adopt(self.component)', 'self.settings = settings', 'previous, self.component = self.component, replacement', '交换两个对象', '取消并等待', 'previous.close()', 'start()'] : ['你好，又见面了。', 'next prompt', 'model-output text', 'append', 'replacement.adopt(self.component)', 'self.settings = settings', 'previous, self.component = self.component, replacement', 'swaps the two objects', 'cancelled and awaited', 'previous.close()', 'start()'])
           : STEP === 4
             ? (lang === 'zh' ? ['session S', '模型回答 A', '末相'] : ['Session S', 'model reply A', 'final phase'])
             : [];

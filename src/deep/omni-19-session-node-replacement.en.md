@@ -102,11 +102,12 @@ Sources: `sglang_omni/serve/session_wire.py:19-30,103-155,166-181`; `sglang_omni
 - Session S's blue TTS card begins with the same model reply A done and 400 ms. `Replier.can_replace()` is now true because the reply task has finished. The orange card still holds pending 600 ms; reply ending alone does not activate it.
 - Reply B is the same next model reply from Ch. 18. The next prompt remains model input for B; it is not the text on this card. The card instead shows B's constructed Chinese model-output text, `"你好，又见面了。"`, entering TTS. This matches B's visible `Answer in Chinese.` instruction and is not a measured generation.
 - Here `append()` means delivering this model-reply text chunk to TTS, not sending the user's next prompt. Before TTS handles the chunk, `append()` calls `apply_pending()`, which means checking and activating saved settings when replacement is safe.
-- Session S's pending card becomes a new TTS node with 600 ms. The new node is created and connected to the graph. `adopt(previous)` means copying session state from the old node. The exact state it carries is the next step's question.
 - The pending record clears before the new node is created. The active pause remains 400 ms until the replacement has started.
-- The replacement then takes the old node's place. The old input is cancelled and awaited, then `previous.close()` closes the old node. Closing the node is not what stops the input.
-- `start()` starts the new node. Only then does the active pause become 600 ms. The same append now lets the new active node read reply B's output text.
-- The final line preserves the order in plain words: `use saved pause → copy session state → cancel + wait → close old node → start new node → 600 ms`. Session S, both reply identities, the Chinese B text, and the cleared pending record remain visible.
+- The next phase builds and places a new TTS node with 600 ms. The old node stays open and the new node remains unstarted; `adopt` has not run yet.
+- The following phase makes `replacement.adopt(self.component)` explicit. It copies session state from the old node while both cards remain visible: the old node is still open and the adopted replacement is still unstarted. The exact state it carries is the next step's question.
+- After adoption, `previous, self.component = self.component, replacement` swaps the two objects and binds the name `previous`. The old input is cancelled and awaited, then `previous.close()` closes the old node. Closing the node is not what stops the input.
+- `start()` starts the replacement, then `self.settings = settings` saves the 600 ms configuration. Only then does the active pause become 600 ms. The same append now lets the new active node read reply B's output text.
+- The final lines preserve the order: `build + place → replacement.adopt(self.component) → swap previous/self.component → cancel + wait → close old → start new → settings=600 ms`. Session S, both reply identities, the Chinese B text, and the cleared pending record remain visible.
 
 ### Formula
 
@@ -128,7 +129,9 @@ $$400\ \mathrm{ms}\xrightarrow{\text{reply-B text append}}600\ \mathrm{ms}$$
 | Point in the reply-B text append | Active pause | Pending record | Node that takes B's output text |
 |---|---:|---:|---|
 | Before `apply_pending` | 400 ms | 600 ms | Not handled yet |
-| After create and `adopt` | 400 ms | None | New node created, not started |
+| After build and place | 400 ms | None | New node created, not started; no `adopt` yet |
+| After `replacement.adopt(self.component)` | 400 ms | None | Old node open; adopted replacement not started |
+| After swap, cancel and close | 400 ms | None | Replacement swapped in, not started |
 | After `start()` | 600 ms | None | Active new node at 600 ms |
 
 The values 400 ms and 600 ms come from Steps 1 and 2. The Chinese text is a constructed output record for the same reply B, consumed by TTS. This example changes configuration state only. It does not measure a reply's duration or prove audio quality.
@@ -137,7 +140,7 @@ The values 400 ms and 600 ms come from Steps 1 and 2. The Chinese text is a cons
 
 `ComponentSession.append` calls `apply_pending` before classifying or queueing the input, then calls it again after the input is handled. `control` instead calls the current component's `control` method first and `apply_pending` second. This slide uses the append path for a model-reply text chunk entering TTS; it does not run both paths as one request.
 
-When the component configuration changed, `apply_pending` builds and places the replacement, calls `adopt(previous)`, swaps the component, cancels and awaits the old ComponentSession input task, closes the previous node, starts the replacement, and saves the new settings. That input-reading task is not reply A's already-finished speech task. `StreamComponent.adopt` is the state-takeover hook. This step shows the hook's position in the sequence but does not expand the particular field copied by `OpenAISpeechSynthesizer`.
+When the component configuration changed, `apply_pending` builds and places the replacement, calls `replacement.adopt(self.component)`, swaps the component, cancels and awaits the old ComponentSession input task, closes the previous node, starts the replacement, and saves the new settings. That input-reading task is not reply A's already-finished speech task. `StreamComponent.adopt` is the state-takeover hook. This step shows the hook's position in the sequence but does not expand the particular field copied by `OpenAISpeechSynthesizer`.
 
 ### Next
 
