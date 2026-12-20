@@ -63,10 +63,10 @@ Step 2 replaces the `2 × 2` values with `M_t`, `N_t` and `K`, then derives arit
 ### On the stage
 
 - Arithmetic intensity $I$ is the only new term. The opening defines it as FLOPs divided by input bytes. This is a ratio between the two accounts from Step 1, not a time or speed measurement.
-- The same `2 × 2` output tile supplies the inputs. $M_t$ and $N_t$ are its row and column counts, and $K$ is the inner length: all three are 2. C has $M_tN_t=4$ outputs, while loading A and B once brings $(M_t+N_t)K=8$ distinct input values. Each value still uses $b=2$ bytes.
+- The same Step 1 tile supplies the inputs. Three grids draw the shape relation $A=M_t\times K$, $B=K\times N_t$ and $C=M_t\times N_t$. The shared $K$ is A's column count, B's row count and the number of products per C output. Here $M_t=N_t=K=2$, so each grid has four cells. C has four outputs, while loading A and B once brings $(M_t+N_t)K=8$ distinct input values. Each value still uses $b=2$ bytes.
 - The work card derives $F=2M_tN_tK=16$ FLOPs. The factor 2 counts one multiply and one add for each product, as in Step 1. The input card derives $D=b(M_t+N_t)K=16$ bytes. $D$ names input bytes, so it cannot be confused with matrix B.
-- The ratio card first divides the two general expressions. The next phase shows $K\div K=1$, leaving $I=2M_tN_t/[b(M_t+N_t)]$. The inner length changes work and input by the same factor, so it does not change this ratio.
-- The final substitution gives $I=2\cdot2\cdot2/[2(2+2)]=1$ FLOP/byte. Two matching cards compare the accounts: rereading gives $16\div32=0.5$ FLOP/byte, while loading once gives $16\div16=1$ FLOP/byte. Phones keep the same dimensions, formulas, cancellation and results in a stacked layout.
+- The ratio card first divides the two general expressions. The next phase shows $K\div K=1$, leaving $I=2M_tN_t/[b(M_t+N_t)]$. A visible check holds $M_t$, $N_t$ and $b$ fixed while doubling $K$ from 2 to 4: work and input both double from 16 to 32, so their ratio stays 1. The inner length changes work and input by the same factor, so it does not change this ratio.
+- The final substitution gives $I=2\cdot2\cdot2/[2(2+2)]=1$ FLOP/byte. Two matching cards compare the accounts: rereading gives $16\div32=0.5$ FLOP/byte, while loading once gives $16\div16=1$ FLOP/byte. Phones keep the same three grids, shared-$K$ roles, doubling check, formulas, cancellation and results in a stacked layout.
 - A separate H100 peak-model line uses Ch. 4 Step 8's constants: $989\ \mathrm{TFLOP/s}\div3.35\ \mathrm{TB/s}\approx295$ FLOP/byte. Only when $D$ is explicitly assigned to HBM does the stage compare $I=1$ with that balance. It does not silently turn Step 1's generic input account into an HBM measurement.
 - A blue outline marks the current calculation, and its legend appears once the first calculation card is highlighted. The closing question asks which $M_t\times N_t$ shape raises the shape-dependent ratio, setting up the next step.
 
@@ -97,7 +97,7 @@ $$I^*_{\mathrm{H100}}=\frac{989\ \mathrm{TFLOP/s}}{3.35\ \mathrm{TB/s}}\approx29
 - Read again: $I_{\mathrm{again}}=16\div32=0.5$ FLOP/byte. Load once: $I_{\mathrm{tile}}=16\div16=1$ FLOP/byte.
 - Separate HBM peak model: $989\div3.35\approx295$ FLOP/byte. If $D$ is assigned to HBM, then $I=1\ll295$, far below the balance where peak math and peak HBM transfer take equal time.
 
-Derived · not drawn: holding $M_t=N_t=b=2$ but changing $K$ from 2 to 4 gives $F=32$ FLOPs and $D=32$ bytes. Both double, so $I=32\div32=1$ FLOP/byte stays unchanged. This is an arithmetic check of the cancellation, not another measured tile.
+- Doubling $K$: holding $M_t=N_t=b=2$ but changing $K$ from 2 to 4 gives $F=32$ FLOPs and $D=32$ bytes. Both double, so $I=32\div32=1$ FLOP/byte stays unchanged. This is an arithmetic check of the cancellation, not another measured tile.
 
 ### Source and scope
 

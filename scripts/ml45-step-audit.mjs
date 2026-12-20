@@ -201,6 +201,40 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           }
         } else if (STEP === 2) {
           const mechState = (kind) => state.mechanism.find((m) => m.kind === kind)?.state;
+          const matrixShapes = state.mechanism.filter((m) => m.kind === 'matrix-shape');
+          const matrixCells = state.mechanism.filter((m) => m.kind === 'matrix-cell');
+          if (matrixShapes.length !== 3 || matrixCells.length !== 12) fail(scope, `phase ${phase} matrix shapes=${matrixShapes.length} cells=${matrixCells.length}, expected 3/12`);
+          for (const id of ['A', 'B', 'C']) {
+            const shape = matrixShapes.find((m) => m.id === id);
+            const expectedLabels = width < 600 ? { A: 'A=Mt×K', B: 'B=K×Nt', C: 'C=Mt×Nt' } : { A: 'A = Mt × K', B: 'B = K × Nt', C: 'C = Mt × Nt' };
+            if (shape?.state !== 'shown' || shape.value !== '2x2') fail(scope, `phase ${phase} matrix ${id} state=${shape?.state} shape=${shape?.value}`);
+            if (!shape?.text.includes(expectedLabels[id])) fail(scope, `phase ${phase} matrix ${id} label=${shape?.text}, expected ${expectedLabels[id]}`);
+            if (matrixCells.filter((m) => m.id.startsWith(`${id}-`)).length !== 4) fail(scope, `phase ${phase} matrix ${id} does not have four cells`);
+          }
+          const sharedKRoles = lang === 'zh'
+            ? [width < 600 ? 'K：A 列，B 行' : 'K = A 的列数 = B 的行数', width < 600 ? 'K = 每格乘积数' : '= 每个 C 输出的乘积数']
+            : [width < 600 ? 'K: A columns, B rows' : 'K = A columns = B rows', width < 600 ? 'K = products per C' : '= products per C output'];
+          for (const required of sharedKRoles) {
+            if (!state.visibleText.includes(required)) fail(scope, `phase ${phase} missing shared-K role ${required}`);
+          }
+          const dimensionRoles = lang === 'zh'
+            ? width < 600 ? 'Mt=C 行数 · Nt=C 列数' : 'Mt = A/C 行数 · Nt = B/C 列数'
+            : width < 600 ? 'Mt=C rows · Nt=C columns' : 'Mt = A/C rows · Nt = B/C columns';
+          if (!state.visibleText.includes(dimensionRoles)) fail(scope, `phase ${phase} missing Mt/Nt definitions ${dimensionRoles}`);
+          if (count('intensity-k-check') !== (phase >= 4 ? 1 : 0)) fail(scope, `phase ${phase} K-doubling check count=${count('intensity-k-check')}`);
+          if (phase >= 4) {
+            const check = state.mechanism.find((m) => m.kind === 'intensity-k-check');
+            for (const required of ['16', '32', 'K']) if (!check?.text.includes(required)) fail(scope, `phase ${phase} K-doubling check missing ${required}: ${check?.text}`);
+            if (width >= 600) {
+              for (const required of ['F: 16 → 32 FLOPs', 'D: 16 → 32 bytes', '16÷16 = 32÷32 = 1']) {
+                if (!check?.text.includes(required)) fail(scope, `phase ${phase} desktop K-doubling check missing ${required}: ${check?.text}`);
+              }
+            } else {
+              for (const required of ['F:16→32', 'D:16→32', 'K÷K=1']) {
+                if (!check?.text.includes(required)) fail(scope, `phase ${phase} phone K-doubling check missing ${required}: ${check?.text}`);
+              }
+            }
+          }
           if (count('current-calculation-legend') !== (phase >= 1 ? 1 : 0)) fail(scope, `phase ${phase} current-calculation legend count=${count('current-calculation-legend')}`);
           if (mechState('intensity-work') !== (phase >= 1 ? 'derived' : 'pending')) fail(scope, `phase ${phase} work state=${mechState('intensity-work')}`);
           if (mechState('intensity-bytes') !== (phase >= 2 ? 'derived' : 'pending')) fail(scope, `phase ${phase} bytes state=${mechState('intensity-bytes')}`);
@@ -208,7 +242,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (count('intensity-cancel') !== (phase >= 4 ? 1 : 0)) fail(scope, `phase ${phase} cancellation count=${count('intensity-cancel')}`);
           if (count('intensity-result') !== (phase >= 3 ? 1 : 0)) fail(scope, `phase ${phase} result count=${count('intensity-result')}`);
           if (phase === FINAL_PHASE) {
-            for (const required of ['16 FLOPs', '16 bytes', '1 FLOP/byte', '0.5 FLOP/byte', 'K ÷ K = 1', 'Mt', 'Nt']) {
+            for (const required of ['16 FLOPs', '16 bytes', '1 FLOP/byte', '0.5 FLOP/byte', width < 600 ? 'K÷K=1' : 'K ÷ K = 1', 'Mt', 'Nt']) {
               if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
             }
             if (count('h100-peak-model') !== 1) fail(scope, `peak-model count=${count('h100-peak-model')}`);

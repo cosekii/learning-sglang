@@ -1,3 +1,22 @@
+## lane k2 · 2026-12-20 · ML-245：Ch.45 Step 2 的矩阵形状与 K 约分
+
+- **起点与范围**：HEAD＝`4d1e469f9a`，工作树干净。按 direction 接 **ML-245**，只修 Step 2 与 Step 1→2→3 接缝，不改 ML-243、ML-244、ML-246～249、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与接缝**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:464-487`，并对照 zero-to-sglang Part I 第 3 章 §§3.3、4.2.3。三张网格画出 `A=Mt×K`、`B=K×Nt`、`C=Mt×Nt`，台上解释 Mt／Nt 的行／列含义和 K 的三个角色。固定 Mt、Nt、b，把 K 从 2 增至 4，F 和 D 都从 16 增至 32，`16÷16 = 32÷32 = 1`；末相与 reduced-motion 保留对照。Step 2→3 仍问形状，ML-244 的独立 H100 峰值模型不变。
+- **评审修复**：pstack-reviewer 的配置模型不存在，改用 general reviewer。首轮 **NO-GO：11/12、22/24、1 内容洞、1 最终显示洞**，指出 Mt／Nt 只在 deep 解释。补上双语、全视口的常驻定义后，同一 reviewer 终审 **scoped GO：Step 2 与 Step 1→2→3 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml245-step2-audit-r7/report-s2.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。逐相断言三张网格共 12 格、维度含义、K 翻倍的两本账和末相保留情况。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；连续两次 transcript 同 SHA-256 `34223f401d383b9aa64a0005718c05e44ee7abf982e1ea23b009ee65ce4e1e99`、4 steps、0 flags；Step 2 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Step 2 三宽 mobile 均通过；`git diff --check` 通过。检查使用本树 **4991** dev server，轮末关闭。
+- **证据与剩余**：代表图 `.bot/out/ml245-step2-audit-r7/s2-zh-390-direct-final.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 kernel／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。协调 finding 新增／关闭 **0／0**；本轮修复 **ML-245**，留待固定复审，下一单元按 direction 取 **ML-246**。
+- **复看**：代表地址 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=2`；server 轮末关闭，复看前运行 `npx astro dev --background --port 4991`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.45 Step 2（含 1→2、2→3 接缝） | K 翻倍时，计算量和输入字节也翻倍，所以相除还是 1。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-245，在 Ch.45 Step 2 画出 A／B／C 形状，并用 K 翻倍对照解释约分。
+general reviewer 修后 scoped GO：12/12、24/24、0＋0 洞；build 145 页，连续两次 transcript 同 SHA，目标检查全过。
+截图 `.bot/out/ml245-step2-audit-r7/s2-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未运行。
+本地页 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=2`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-20 · ML-244：Ch.45 Steps 2／4 的独立 HBM 峰值模型
 
 - **起点与范围**：HEAD＝`0c7820a644`，工作树干净。按本轮报告接 **ML-244**，只修 Steps 2／4 与 Step 1→2、2→3、3→4 接缝，不改 ML-243、ML-245～249、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「修旧」；最新回归只有 `(exit 127)`，没有可定位布局行。

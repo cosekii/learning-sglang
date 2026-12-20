@@ -32,7 +32,7 @@
     { en: 'Work: 2·Mt·Nt·K FLOPs; this tile does 16.', phoneEn: 'work = 16 FLOPs', zh: '计算量：2·Mt·Nt·K FLOPs，这个 tile 是 16。', phoneZh: '计算量 = 16 FLOPs' },
     { en: 'Input: b·(Mt+Nt)·K bytes; this tile loads 16 bytes.', phoneEn: 'input = 16 bytes', zh: '输入：b·(Mt+Nt)·K bytes，这个 tile 装入 16 bytes。', phoneZh: '输入 = 16 bytes' },
     { en: 'Divide the work by the input bytes.', phoneEn: 'I = 16 ÷ 16', zh: '用计算量除以输入字节。', phoneZh: 'I = 16 ÷ 16' },
-    { en: 'K ÷ K = 1, so the inner length cancels.', phoneEn: 'K cancels', zh: 'K ÷ K = 1，所以内层长度约掉。', phoneZh: 'K 约掉' },
+    { en: 'Doubling K doubles work and input together, so K cancels in their ratio.', phoneEn: 'K doubles F and D together', zh: 'K 翻倍，计算量和输入也翻倍，所以 K 约掉。', phoneZh: 'K 翻倍，F 和 D 一起翻倍' },
     {
       en: `HBM=GPU memory · H100: ${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} FLOP/byte · if D=HBM: 1 far below ${TILE_REUSE_H100_PEAK_BALANCE_TEXT}`,
       phoneEn: `H100:${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} · D=HBM→1 below`,
@@ -40,6 +40,14 @@
       phoneZh: `H100：${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} · D=HBM→1 更低`,
     },
   ];
+  const INTENSITY_SHAPES = [
+    { id: 'A', dimension: 'Mt × K', phoneDimension: 'Mt×K', rows: TILE_REUSE_A.length, columns: TILE_REUSE_A[0].length },
+    { id: 'B', dimension: 'K × Nt', phoneDimension: 'K×Nt', rows: TILE_REUSE_B.length, columns: TILE_REUSE_B[0].length },
+    { id: 'C', dimension: 'Mt × Nt', phoneDimension: 'Mt×Nt', rows: TILE_REUSE_A.length, columns: TILE_REUSE_B[0].length },
+  ];
+  const DOUBLED_K = TILE_REUSE_INNER * 2;
+  const DOUBLED_FLOPS = TILE_REUSE_FLOPS * 2;
+  const DOUBLED_INPUT_BYTES = TILE_REUSE_INPUT_BYTES * 2;
   const shapeResultAction = (candidate: (typeof TILE_REUSE_SHAPE_CANDIDATES)[number]): Localized => ({
     en: `${candidate.mt} × ${candidate.nt}: ${candidate.outputs} outputs, ${candidate.flops} FLOPs and ${candidate.intensity} FLOP/byte.`,
     phoneEn: `${candidate.mt}×${candidate.nt}: ${candidate.outputs} outputs · ${candidate.flops} FLOPs · I=${candidate.intensity}`,
@@ -294,23 +302,39 @@
         <text data-mech={phase === FINAL_PHASE ? 'h100-peak-model' : undefined} x="20" y="82" class="action">{actionText}</text>
 
         <rect x="20" y="106" width="250" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
-        <text x="36" y="132" class="boxtitle">{t('SAME 2×2 TILE', '同一个 2×2 tile')}</text>
-        <rect x="36" y="154" width="218" height="62" rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
-        <text x="48" y="178" class="boxtitle">{t('C · output tile', 'C · 输出 tile')}</text>
-        <text x="48" y="202" class="mono">Mt × Nt = 2 × 2 = 4 {t('outputs', '个输出')}</text>
-        <rect x="36" y="228" width="218" height="62" rx="8" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2.5 : 1} />
-        <text x="48" y="252" class="boxtitle">{t('A + B · loaded once', 'A + B · 只装一次')}</text>
-        <text x="48" y="276" class="mono">(Mt + Nt) × K = (2+2)×2 = 8 {t('values', '个值')}</text>
-        <rect x="36" y="302" width="218" height="70" rx="8" fill="var(--bg)" stroke="var(--line)" />
-        <text x="48" y="328" class="mono">K = {t('inner length', '内层长度')} = 2</text>
-        <text x="48" y="354" class="mono">b = 2 {t('bytes per input value', 'bytes / 输入值')}</text>
-        {#if phase >= 1}
-          <g data-mech="current-calculation-legend">
-            <rect x="36" y="390" width="12" height="12" rx="2" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
-            <text x="56" y="401" class="legend">{t('current calculation', '当前计算')}</text>
+        <text x="36" y="132" class="boxtitle">{t('STEP 1 TILE · A × B = C', '第 1 步 tile · A × B = C')}</text>
+        {#each INTENSITY_SHAPES as shape, shapeIndex}
+          {@const shapeX = 44 + shapeIndex * 78}
+          <g data-mech="matrix-shape" data-id={shape.id} data-state="shown" data-values={`${shape.rows}x${shape.columns}`}>
+            <text x={shapeX + 18} y="156" class="tag" text-anchor="middle">{shape.id} = {shape.dimension}</text>
+            {#each Array(shape.rows) as _, row}
+              {#each Array(shape.columns) as _, column}
+                <rect data-mech="matrix-cell" data-id={`${shape.id}-${row}-${column}`} x={shapeX + column * 18} y={168 + row * 18} width="18" height="18" fill="var(--bg)" stroke="var(--line)" />
+              {/each}
+            {/each}
+          </g>
+        {/each}
+        <text x="101" y="192" class="mono" text-anchor="middle">×</text>
+        <text x="179" y="192" class="mono" text-anchor="middle">=</text>
+        <text x="36" y="218" class="small">{t('Mt = A/C rows · Nt = B/C columns', 'Mt = A/C 行数 · Nt = B/C 列数')}</text>
+        <text x="36" y="238" class="small">{t('K = A columns = B rows', 'K = A 的列数 = B 的行数')}</text>
+        <text x="36" y="258" class="small">{t('= products per C output', '= 每个 C 输出的乘积数')}</text>
+        <text x="36" y="278" class="mono">Mt=Nt=K={TILE_REUSE_INNER} · b={TILE_REUSE_BYTES_PER_VALUE} {t('bytes/value', 'bytes/值')}</text>
+        {#if phase >= 4}
+          <g data-mech="intensity-k-check" data-state="checked">
+            <rect x="36" y="292" width="218" height="112" rx="8" fill="var(--bg)" stroke={phase === FINAL_PHASE ? 'var(--line)' : 'var(--accent)'} stroke-width={phase === FINAL_PHASE ? 1 : 2} />
+            <text x="46" y="316" class="mono">K: {TILE_REUSE_INNER} → {DOUBLED_K} · {t('Mt,Nt,b fixed', 'Mt、Nt、b 不变')}</text>
+            <text x="46" y="340" class="mono">F: {TILE_REUSE_FLOPS} → {DOUBLED_FLOPS} FLOPs</text>
+            <text x="46" y="364" class="mono">D: {TILE_REUSE_INPUT_BYTES} → {DOUBLED_INPUT_BYTES} bytes</text>
+            <text x="46" y="388" class="mono">I = {TILE_REUSE_FLOPS}÷{TILE_REUSE_INPUT_BYTES} = {DOUBLED_FLOPS}÷{DOUBLED_INPUT_BYTES} = {TILE_REUSE_ARITHMETIC_INTENSITY}</text>
           </g>
         {/if}
-        <text x="36" y="430" class="small">{t('The numbers come from Step 1.', '这些数字来自第 1 步。')}</text>
+        {#if phase >= 1}
+          <g data-mech="current-calculation-legend">
+            <rect x="36" y="416" width="12" height="12" rx="2" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+            <text x="56" y="427" class="legend">{t('current calculation', '当前计算')}</text>
+          </g>
+        {/if}
 
         <rect x="290" y="106" width="410" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
         <text x="306" y="132" class="boxtitle">{t('DERIVE I = F ÷ D', '推导 I = F ÷ D')}</text>
@@ -364,9 +388,22 @@
         <text data-mech={phase === FINAL_PHASE ? 'h100-peak-model' : undefined} x="8" y="72" class="action">{actionText}</text>
 
         <rect x="6" y="84" width="288" height="76" rx="9" fill="var(--panel)" stroke="var(--line)" />
-        <text x="14" y="100" class="mono">Mt=Nt=2 · K={t('inner length', '内层长度')}=2</text>
-        <text x="14" y="124" class="mono">b=2 {t('bytes/value', 'bytes/值')} · A=Mt×K · B=K×Nt</text>
-        <text x="14" y="148" class="small">C=Mt×Nt · C=4 {t('outputs', '个输出')} · A+B=8 {t('values', '个值')}</text>
+        {#each INTENSITY_SHAPES as shape, shapeIndex}
+          {@const shapeX = 14 + shapeIndex * 48}
+          <g data-mech="matrix-shape" data-id={shape.id} data-state="shown" data-values={`${shape.rows}x${shape.columns}`}>
+            <text x={shapeX + 8} y="100" class="tag" text-anchor="middle">{shape.id}={shape.phoneDimension}</text>
+            {#each Array(shape.rows) as _, row}
+              {#each Array(shape.columns) as _, column}
+                <rect data-mech="matrix-cell" data-id={`${shape.id}-${row}-${column}`} x={shapeX + column * 8} y={108 + row * 8} width="8" height="8" fill="var(--bg)" stroke="var(--line)" />
+              {/each}
+            {/each}
+          </g>
+        {/each}
+        <text x="46" y="120" class="mono" text-anchor="middle">×</text>
+        <text x="94" y="120" class="mono" text-anchor="middle">=</text>
+        <text x="142" y="108" class="small">{t('K: A columns, B rows', 'K：A 列，B 行')}</text>
+        <text x="142" y="132" class="small">{t('K = products per C', 'K = 每格乘积数')}</text>
+        <text x="14" y="154" class="small">{t(`Mt=C rows · Nt=C columns · K=${TILE_REUSE_INNER} · b=${TILE_REUSE_BYTES_PER_VALUE}`, `Mt=C 行数 · Nt=C 列数 · K=${TILE_REUSE_INNER} · b=${TILE_REUSE_BYTES_PER_VALUE}`)}</text>
 
         <rect x="6" y="168" width="140" height="44" rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
         <g data-mech="intensity-work" data-state={phase >= 1 ? 'derived' : 'pending'}>
@@ -384,7 +421,9 @@
           <text x="14" y="238" class="mono">{phase >= 3 ? 'I=2·Mt·Nt·K ÷ [b·(Mt+Nt)·K]' : 'I = F ÷ D'}</text>
           {#if phase < 3}<text x="14" y="258" class="small">{t('FLOPs for each input byte', '每个输入字节的 FLOPs')}</text>{/if}
           {#if phase >= 4}
-            <text data-mech="intensity-cancel" x="14" y="258" class="mono">K ÷ K = 1 → I=2·Mt·Nt/[b·(Mt+Nt)]</text>
+            <g data-mech="intensity-k-check" data-state="checked">
+              <text data-mech="intensity-cancel" x="14" y="258" class="small">K:{TILE_REUSE_INNER}→{DOUBLED_K} · F:{TILE_REUSE_FLOPS}→{DOUBLED_FLOPS} · D:{TILE_REUSE_INPUT_BYTES}→{DOUBLED_INPUT_BYTES} · K÷K=1</text>
+            </g>
           {:else if phase >= 3}
             <text x="14" y="258" class="mono">= 16÷16={TILE_REUSE_ARITHMETIC_INTENSITY} FLOP/byte</text>
           {/if}
