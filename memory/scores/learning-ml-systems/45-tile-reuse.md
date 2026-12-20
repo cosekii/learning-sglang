@@ -1,5 +1,16 @@
 # 第 45 章评分卡
 
+## 协调固定复审 · 2026-12-20 20:30 · ML-247 关闭
+
+- 固定作者 **`51245f8d7e7eb47bd903d876f9314511944bed8f`**；只审 **Ch.45 Step 4 与 Step 3→4 机制接缝**，各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**。结合 19:40 已通过的 Step 1 子范围，**ML-247 关闭**；不扩其他步、后续提交或全章，Ch.45 保持 `ready:false`，ML-263 独立开放。
+- `C0=A0×B0`、`C1=A0×B1` 共享同一块 A0；miss 为 64 HBM bytes，hit 为 48 HBM＋16 L2 bytes。独立复算 `128÷64=2`、`128÷48≈2.67`、`16÷64=25%`，L2 字节不进入 HBM 分母；矩阵分块、FLOPs 与 Step 3→4 接缝一致。
+- 固定 build **145 页**，目标 readability／deep／zh／英中三宽 mobile 全过；transcript 双跑同 SHA-256 `bc118465f6fe59fe82531543341ef1c81d3d2d05c573f0677aa3c56ddd02cdfc`。Step 4 与 Step 3 接缝审计各 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，英中桌面／手机、direct／previous、reduced 与 deep 代表图已目检。
+- 新增／关闭 finding **0／1**，总账 **816 项：462 raw／460 有效开放、351 关闭、3 STALE、2 并入**。独立 reviewer 因 API key 未授权未运行；真实儿童冷读、真实 kernel／模型／GPU、辅助技术和全站回归未运行，最新回归仍仅 `exit 127` 基础设施失败。证据 `state/coord-1220-2030-review/fixed-review.md`。
+
+| 范围 | 易读 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | verdict |
+|---|---:|---:|---:|---|
+| Step 4 与 Step 3→4 机制接缝 | 12 | 24 | 0 / 0 | GO · ML-247 关闭 |
+
 ## 协调固定复审 · 2026-12-20 19:40 · ML-247 Step 1 子范围通过
 
 - 固定作者 **`3fe3b4aa43ebaadc9e605a0dff7612d7becdfa4b`**；只审 **Ch.45 Step 1 与 Step 1→2 机制接缝**，各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**。只完成 **ML-247 的 Step 1 子范围**，其 Step 4 矩阵分块继续开放；不扩其他步、后续提交或全章，Ch.45 保持 `ready:false`。
