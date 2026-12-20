@@ -65,7 +65,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [27, 37, batchFinalPhase + 1, 7], PHASE_MS = 900, REST_MS = 2400;
+  const PHASE_COUNTS = [27, 37, batchFinalPhase + 1, 8], PHASE_MS = 900, REST_MS = 2400;
   const NO_LOOP_BADGE_STEPS = new Set([4]);
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -86,7 +86,7 @@
     return () => timers.forEach(clearTimeout);
   });
   const W = $derived(phone ? 320 : 720);
-  const H = $derived(phone ? 322 : 500);
+  const H = $derived(phone ? 306 : 524);
   const slotX = (i: number) => (phone ? 8 + i * 34 : 30 + i * 74);
   const slotW = $derived(phone ? 31 : 68);
   const streamValue = (i: number, p: number) => p >= i + 1 ? `A${i}` : '·';
@@ -143,7 +143,8 @@
     { key: 'http', file: () => t('openai_api.py · web response = text', 'openai_api.py · 网页响应 = 文本'), detail: () => t('choices[0].message.audio.data', 'choices[0].message.audio.data') },
     { key: 'client', file: () => t('cookbook · the caller', 'cookbook · 调用方'), detail: () => t('decode base64 → accompaniment.wav', '解码 base64 → accompaniment.wav') },
   ];
-  const outputY = (i: number) => (phone ? 54 + i * 35 : 82 + i * 56);
+  const outputY = (i: number) => (phone ? 58 + i * 28 : 82 + i * 56);
+  const outputHandoffPhase = outputRows.length;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -158,7 +159,8 @@
       data-batch-long-output={step === 2 ? (phase >= batchLongOutputPhase ? 'shown' : 'waiting') : undefined}
       data-batch-summary={step === 2 ? (phase >= batchSummaryPhase ? 'shown' : 'waiting') : undefined}
       data-wav-bytes={step === 3 ? MRT3_OFFLINE_WAV_BYTES : undefined} data-base64-chars={step === 3 ? MRT3_OFFLINE_BASE64_CHARS : undefined}
-      data-output-response={step === 3 ? (phase >= outputRows.length - 1 ? 'client-file' : 'pending') : undefined}>
+      data-output-response={step === 3 ? (phase >= outputRows.length - 1 ? 'client-file' : 'pending') : undefined}
+      data-row-reuse-handoff={step === 3 ? (phase >= outputHandoffPhase ? 'shown' : 'waiting') : undefined}>
       {#if !reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1)}<LoopProgress ms={lapMs} {lap} x={phone ? 238 : 640} y={phone ? 14 : 16} label={t('loops', '循环')} />{/if}
       {#if step === 0}
       <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'MUSIC → BACKING' : 'MUSIC IN, ACCOMPANIMENT OUT', phone ? '音乐 → 伴奏' : '输入音乐，输出伴奏')}</text>
@@ -363,10 +365,10 @@
       {#each outputRows as row, i (row.key)}
         {#if phase >= i}
           <g data-output-row={row.key} data-state="shown">
-            <rect x={phone ? 8 : 30} y={outputY(i)} width={phone ? 304 : 660} height={phone ? 32 : 44} rx="6"
+            <rect x={phone ? 8 : 30} y={outputY(i)} width={phone ? 304 : 660} height={phone ? 26 : 44} rx="6"
               fill="var(--bg)" stroke={phase === i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === i ? 2 : 1} />
             <text x={phone ? 16 : 42} y={outputY(i) + (phone ? 9 : 16)} class="tag strong">{row.file()}</text>
-            <text x={phone ? 16 : 42} y={outputY(i) + (phone ? 24 : 34)} class="small">{row.detail()}</text>
+            <text x={phone ? 16 : 42} y={outputY(i) + (phone ? 22 : 34)} class="small">{row.detail()}</text>
             {#if !phone && i < outputRows.length - 1}
               <path d={`M ${phone ? 160 : 360} ${outputY(i) + 44} v 10`} fill="none" stroke="var(--muted)" stroke-width="1.5" />
               <path d={`M ${phone ? 156 : 356} ${outputY(i) + 51} l 4 4 4 -4`} fill="none" stroke="var(--muted)" stroke-width="1.5" />
@@ -374,6 +376,12 @@
           </g>
         {/if}
       {/each}
+      {#if phase >= outputHandoffPhase}
+        <g data-output-handoff="row-reuse">
+          <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t(phone ? "L's WAV returned · new constructed A follows" : "L's WAV is with the caller. The next chapter starts a new constructed example A.", phone ? 'L 的 WAV 已返回 · 下面是新构造 A' : 'L 的 WAV 已交给调用方。下一章换用新的构造例 A。')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="small strong">{t(phone ? "A closes for B: what stays? reset · overwrite · mask" : "A's row closes; what stays stored for B? Later steps reset, overwrite and mask.", phone ? 'A 关闭后留下什么？重置 · 覆盖 · 遮住' : 'A 的数据行关闭后，给 B 留下什么？后续步骤再重置、覆盖、遮住。')}</text>
+        </g>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'derived WAV bytes · same nine L frames · not run' : 'Same nine L frames · byte counts derive from the pinned encoder · no server, model or GPU run', phone ? '同一组九帧 · 推导字节数 · 未运行' : '同一组九个 L 帧 · 字节数按固定编码器推导 · 未运行服务器、模型或 GPU')}</text>
       {/if}
     </svg>

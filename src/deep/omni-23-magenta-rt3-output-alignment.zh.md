@@ -210,6 +210,7 @@ $$O_i=C_i-P=N_i$$
 - 随后运行调用方的音乐文件编码器。代码里，`Client.completion` 调用 `audio_to_base64`，其中的 `encode_wav` 新建交错排列的 PCM16 数据，在 69,120 字节数据前写入描述格式的 44 字节文件头，得到 69,164 字节 WAV。
 - `audio_to_base64` 每三个 WAV 字节写成四个文本字符。这里 $69,164=3\times23,054+2$，所以 23,055 组产生 92,220 个字符，最后一组要补一个 `=`。base64 文本的长度约比 WAV 字节数多三分之一。HTTP JSON 响应是发回调用方的文本，它把这串字符放在 `choices[0].message.audio.data`。
 - 调用方解码这个字段并写入 `accompaniment.wav`。解码后的文件仍是同一份 WAV 字节；base64 只是传输文本，不是另一种声音格式。
+- 最后的交棒保留已经交给调用方的 L WAV，再引入**新的构造例 A**，它不是 L。台上追问 A 的数据行关闭后，给 B 留下什么。第 24 章第 1 步回答这个问题；第 2–5 步再展示获取时的重置、当前格覆盖和旧格 mask。
 
 ### 公式 · 同一组九帧立体声
 
@@ -263,8 +264,10 @@ $$L_{64}=4\times(23,054+1)=4\times23,055=92,220\ \mathrm{characters}$$
 
 字节数按固定编码器和九帧形状推导。这里没有抓取服务器响应，也没有打印 base64 字符串。算式只检查长度，不检查实际听到的内容。这里没有运行 Python 测试、服务器、模型或 GPU。
 
-### 本章收尾
+### 接下来
 
 现在你可以跟着对齐帧走过内部音频 payload、PCM16 数据、WAV 文件头、base64 文本、HTTP JSON 字段和调用方的 WAV 文件。S 的三帧也走同样的打包路线；台上只用 L 保留一个代入例。
+
+第 24 章第 1 步换用新的构造例 A，不再沿用 L。它展示 A 的数据行释放后 K/V 格仍然保留。第 2–5 步再解释获取时重置什么、B 覆盖哪些当前格，以及 mask 挡住哪些旧格。
 
 以下来源位于 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`：`sglang_omni/models/magenta_rt3/offline.py:216-225`；`sglang_omni/models/magenta_rt3/engine.py:235-238`；`sglang_omni/utils/audio_payload.py:23-65`；`sglang_omni/client/client.py:231-241,330-347,715-741`；`sglang_omni/client/audio.py:240-281,634-648`；`sglang_omni/serve/openai_api.py:1101-1120,1132-1147`；`docs/cookbook/magenta_rt3.md:75-103`。

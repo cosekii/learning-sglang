@@ -1,5 +1,18 @@
 # Omni 23 · Magenta RT3: align the offline file
 
+## 2026-12-20 作者 scoped 复审 · Omni-208 Step 4
+
+**general reviewer scoped GO，must-fix 0；Step 4 与 Ch.23→Ch.24 接缝为 12/12、24/24、0 内容洞、0 最终显示洞。** 初审曾指出 Ch.23 把 reset／overwrite／mask 全部许给 Ch.24 Step 1；现改为 Step 1 回答行关闭后留下什么，Steps 2–5 再讲三种机制。章节保持 `ready:false`。
+
+| 步 | 易读分 | R1 小学生复述 | 原十二项 | 内容洞 | 最终显示洞 | 最差两项 | 日期 |
+|---|---|---|---|---|---|---|---|
+| 4 | 12/12 | 九段声音变成音乐文件，文件写成文本传回调用方，再还原成同一个音乐文件。 | 24/24 | 0 | 0（DOM，不含 PNG 目检） | 无 | 2026-12-20 |
+
+- L 的 WAV 先交给调用方，再换用新的构造例 A；A 不是 L。Ch.24 Step 1 回答 A 的行关闭后给 B 留下什么，Steps 2–5 展示获取时的重置、当前格覆盖和旧格 mask。双语 stage、deep、MDX 与生成 transcript 使用同一接缝。
+- 证据：`.bot/out/omni208-ch23-step4-r5/report-s4.json` 为 **13 entries、90 stage states（含 2 reduced）＋8 deep states，M=1/S=0/F=0/X=0、failures=[]**；桌面／手机最低字 **11.823950／10.592218 CSS px**，手机 controls 最大底边 **840.40625 < 844**。`.bot/out/omni208-seam-r4/report.json` 的英中桌面／390 px 实际章链接共 **4 entries、failures=[]**。负控同时捕获错误 WAV 字节和缺失 handoff。
+- 硬门：build **145 页**；transcript 双跑同 SHA-256 `852d405b06b30755196072d57c6df646be7af68d416e2333e296398b1cb8fc7e`、4 steps、0 flags；Step 4 readability **0**；deep-check、zh-check、英文章节与中文 Step 4 三宽 mobile 全过；`git diff --check` 通过。最终 `ready:false` 后 ready-only transcript 报 `no ready chapters matched`，不记教程失败。
+- 代表图 `.bot/out/omni208-ch23-step4-r5/s4-zh-390-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。
+
 ## 2026-12-17 协调固定复审 `65617bdf6c` · Omni-74
 
 **Omni Ch.19–24 共 25 步的 reduced-motion 徽标范围 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-74 关闭。** 24 步保留 `loops／循环`，唯一摘除 Ch.23 Step 4；Step 4 只挂载七张预写结果卡，根完成标记不算领域对象变化。只评徽标机制与指定接缝，不重评原各步内容分，不扩后续提交或任何整章。

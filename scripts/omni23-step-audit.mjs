@@ -8,7 +8,7 @@ const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 4);
 const COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
-const FINAL_PHASE = [26, 36, 14, 6][STEP - 1];
+const FINAL_PHASE = [26, 36, 14, 7][STEP - 1];
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [], stageEntries = [], deepEntries = [];
@@ -92,6 +92,7 @@ const stateExpression = `(() => {
     wavBytes: +svg.dataset.wavBytes,
     base64Chars: +svg.dataset.base64Chars,
     outputResponse: svg.dataset.outputResponse,
+    rowReuseHandoff: svg.dataset.rowReuseHandoff,
     outputRows: [...svg.querySelectorAll('[data-output-row]')].map((el) => el.dataset.outputRow),
     shortOutputCard: !!svg.querySelector('[data-batch-short-output-card]'),
     longOutputCard: !!svg.querySelector('[data-batch-long-output-card]'),
@@ -117,7 +118,8 @@ function expectedMechanism(state, reduced) {
     wavBytes: expectedWavBytes,
     base64Chars: 92220,
     outputResponse: phase >= 6 ? 'client-file' : 'pending',
-    result: phase >= 6 ? 'ready' : 'waiting',
+    rowReuseHandoff: phase >= 7 ? 'shown' : 'waiting',
+    result: phase >= 7 ? 'ready' : 'waiting',
     outputRows: ['aligned', 'pcm', 'payload', 'wav', 'base64', 'http', 'client'].slice(0, phase + 1),
   };
   if (STEP === 3) return {
@@ -212,7 +214,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         seen.add(state.phase);
         states.push(state);
         const actual = STEP === 4
-          ? { wavBytes: state.wavBytes, base64Chars: state.base64Chars, outputResponse: state.outputResponse, result: state.result, outputRows: state.outputRows }
+          ? { wavBytes: state.wavBytes, base64Chars: state.base64Chars, outputResponse: state.outputResponse, rowReuseHandoff: state.rowReuseHandoff, result: state.result, outputRows: state.outputRows }
           : STEP === 3
           ? { batchEngineCalls: state.batchEngineCalls, batchSavedCalls: state.batchSavedCalls, batchShortOutput: state.batchShortOutput, batchLongOutput: state.batchLongOutput, batchSummary: state.batchSummary, shortOutputCard: state.shortOutputCard, longOutputCard: state.longOutputCard, batchSummaryPanel: state.batchSummaryPanel, result: state.result, comparison: state.comparison, batch: state.batch }
           : STEP === 2
@@ -258,6 +260,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (STEP === 2 && !state.captionText.includes('output[1:]')) fail(scope, `caption slice ${state.captionText}`);
           if (STEP === 3 && !state.captionText.includes(lang === 'zh' ? '第 0–3 次调用' : 'calls 0–3')) fail(scope, `caption shared calls ${state.captionText}`);
           if (STEP === 4 && !state.captionText.includes(lang === 'zh' ? 'base64 把字节装进 HTTP 响应' : 'Base64 carries its bytes inside the HTTP response')) fail(scope, `caption HTTP response ${state.captionText}`);
+          if (STEP === 4) {
+            const handoff = lang === 'zh' ? ['L 的 WAV', '构造', '关闭', '留下', '重置', '覆盖', '遮住'] : ["L's WAV", 'new constructed', 'clos', 'stays', 'reset', 'overwrit', 'mask'];
+            if (NEGATIVE) handoff.push('missing-handoff-negative-control');
+            for (const text of handoff) if (!state.visibleText.includes(text)) fail(scope, `final row-reuse handoff missing ${text}`);
+          }
           if (reduced && (state.visibleText.includes('loops') || state.visibleText.includes('循环'))) fail(scope, 'loop badge visible in reduced-motion final state');
         }
         if (states.length === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-early.png`, await page.screenshot());
@@ -327,7 +334,7 @@ async function deepEntry(lang, width, height) {
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10 || record.captionOverflow > 1) fail(scope, `drawer-open stage font=${record.minStageFont} caption=${record.captionOverflow}`);
     const requiredDeep = STEP === 4
-      ? ['2fcc90876403dc35c801c28983109fe604983c69', 'offline.py:216-225', 'audio_payload.py:23-65', 'client/audio.py:240-281', 'client/audio.py:634-648', 'openai_api.py:1101-1120,1132-1147', 'choices[0].message.audio.data', '69,164', '92,220', lang === 'zh' ? '内部 float32 payload 不能当成最终 WAV 字节' : 'internal float32 payload must not be confused with the final WAV bytes']
+      ? ['2fcc90876403dc35c801c28983109fe604983c69', 'offline.py:216-225', 'audio_payload.py:23-65', 'client/audio.py:240-281', 'client/audio.py:634-648', 'openai_api.py:1101-1120,1132-1147', 'choices[0].message.audio.data', '69,164', '92,220', lang === 'zh' ? '内部 float32 payload 不能当成最终 WAV 字节' : 'internal float32 payload must not be confused with the final WAV bytes', lang === 'zh' ? '新的构造例 A' : 'new constructed example A', lang === 'zh' ? '第 24 章第 1 步' : 'Ch.24 Step 1', lang === 'zh' ? '第 2–5 步' : 'Steps 2–5']
       : STEP === 3
       ? ['2fcc90876403dc35c801c28983109fe604983c69', 'offline.py:172-214', 'frame_count > frame', 'max(frame_counts)', 'test_offline_alignment.py:30-44,66-81', lang === 'zh' ? '不展开' : 'Not expanded']
       : ['2fcc90876403dc35c801c28983109fe604983c69', 'offline.py:158-169', 'test_offline_alignment.py:66-81', 'output[1:]', ...(STEP === 2 ? ['zeros_like', 'test_offline_alignment.py:30-44'] : []), lang === 'zh' ? '不展开' : 'Not expanded'];

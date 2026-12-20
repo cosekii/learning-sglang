@@ -210,6 +210,7 @@ Sources on `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`: `sglang_omni/
 - The caller's music-file encoder runs next. In code, `Client.completion` calls `audio_to_base64`, whose `encode_wav` creates new interleaved PCM16 data and writes a 44-byte header that describes the format before the 69,120 data bytes. The complete WAV file has 69,164 bytes.
 - `audio_to_base64` turns every three WAV bytes into four text characters. Here $69,164=3\times23,054+2$, so 23,055 groups produce 92,220 characters. The final group needs one `=` padding character. The base64 text is about one-third longer than the WAV byte count. The HTTP JSON response, which is text sent back to the caller, places the string at `choices[0].message.audio.data`.
 - The caller decodes that field and writes `accompaniment.wav`. The decoded file contains the same WAV bytes; base64 is transport text, not another audio format.
+- The final handoff keeps L's WAV with the caller, then introduces a **new constructed example A**, not L. It asks what stays stored for B when A's row closes. Ch.24 Step 1 answers that question; Steps 2–5 then show the acquisition reset, current-slot overwrites and stale-slot masks.
 
 ### Formula · the same nine stereo frames
 
@@ -263,8 +264,10 @@ The non-streaming HTTP handler places `result.audio.data` at `choices[0].message
 
 The byte counts are derived from the pinned encoder and the nine-frame shape. No server response was captured and no base64 string was printed. The arithmetic checks length, not audible content. No Python test, server, model or GPU was run.
 
-### Chapter close
+### Next
 
 You can now trace aligned frames through the internal audio payload, PCM16 data, the WAV header, base64 text, the HTTP JSON field, and the caller's WAV file. S follows the same packaging route with its own three frames; the stage uses L to keep one worked example.
+
+Ch.24 Step 1 starts a new constructed example A rather than reusing L. It shows A's row being released while its K/V cells remain stored. Steps 2–5 then explain what acquisition resets, which current slots B overwrites, and which stale slots the masks block.
 
 Sources on `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`: `sglang_omni/models/magenta_rt3/offline.py:216-225`; `sglang_omni/models/magenta_rt3/engine.py:235-238`; `sglang_omni/utils/audio_payload.py:23-65`; `sglang_omni/client/client.py:231-241,330-347,715-741`; `sglang_omni/client/audio.py:240-281,634-648`; `sglang_omni/serve/openai_api.py:1101-1120,1132-1147`; `docs/cookbook/magenta_rt3.md:75-103`.
