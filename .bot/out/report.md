@@ -1,3 +1,22 @@
+## lane k1 · 2026-12-20 · Omni-201：Ch.19 Step 2 的 append→configured→accepted
+
+- **起点与范围**：HEAD＝`c4a4bba172`，工作树干净。按 direction 接最老合格 **Omni-201**，只修 Ch.19 Step 2 的消息生产者、payload、消费者与顺序，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-201 留待固定复审。
+- **机制与来源**：客户端 append 携带 `payload.type=configure` 和 `nodes.tts.sentence_pause_ms=600`；`ComponentSession.configure` 消费并保存 pending 600，随后发 `configured`；`ComponentSession.append` 返回后，`ComponentHooks.append` 设置 `payload.data={"accepted":true}` 并返回客户端。A 始终用 400 ms，两个消息都不启用 600 ms。pinned `session.py:125-148,150-202,263-276`，commit `ef7d3106e0aa0d900faf9151c34276e487d5becf`；未运行真实服务器或模型。
+- **舞台与接缝**：相位依次显示 append→pending→configured→accepted→recap。桌面末相保留完整链和 `600−400=200 ms`，手机保留全部生产者、payload、消费者、A 400 与差值。Step 3 继续回答 pending 何时替换 active，不改已有替换机制。general reviewer 终审 **scoped GO：Step 2 为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「客户端让 session 存 600 ms；`ComponentSession` 存下并发 `configured`，`ComponentHooks.append` 再发 `accepted`，但 A 仍用 400 ms。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni19-audit/report-s2.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。11 个正常入口逐步经过五个机制状态；双语抽屉验证同一来源顺序。最低可见字 **10.99999390625 CSS px**，手机 controls 最大底边 **829.703125 < 844**。
+- **硬门**：最终 build **145 页**；transcript 双跑同 SHA-256 `6eb111853786439c35bc77fc874d037ca1218f8dbb1799d229f5c860486f6b64`、4 steps、0 flags；Step 2 readability **0**；deep-check、zh-check、英中 Step 2 三宽 mobile 全过；`git diff --check` 通过。本章最终恢复 `ready:false`，transcript 索引未加入本章。
+- **证据边界与剩余**：代表图 `.bot/out/omni19-audit/s2-zh-390-direct-final.png`；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。下一单元按 direction 取 Omni-202。
+- **复看**：代表地址 `http://localhost:4789/learning-sglang/omni/ch/19-session-node-replacement/?step=2`；检查使用本树 4789 dev server，轮末关闭。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.19 Step 2 | 客户端让 session 存 600 ms；`ComponentSession` 存下并发 `configured`，`ComponentHooks.append` 再发 `accepted`，但 A 仍用 400 ms。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-201，把客户端 append、pending 600、`configured`、`accepted` 的生产者与顺序放上 Ch.19 Step 2。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni19-audit/s2-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 session／GPU 未运行。
+本地页 `http://localhost:4789/learning-sglang/omni/ch/19-session-node-replacement/?step=2`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-20 · ML Systems Ch.50 Step 3 补洞：softmax 分子来源
 
 - **起点与范围**：HEAD＝`4b329c3920`，工作树干净。按本轮评审只修 Step 3 的 `e^score` 来源、softmax 白话、缩放原因和手机摘要布局，不改 Steps 1–2、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript roster 行均已恢复。类型「新书补洞」，未处理 P2；最新回归只有 `(exit 127)`。

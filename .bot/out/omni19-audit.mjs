@@ -4,7 +4,7 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4986/learning-sglang/omni/ch/19-session-node-replacement/';
 const STEP = Number(process.env.STEP || 2);
 const TOTAL = Number(process.env.TOTAL || 2);
-const FINAL_PHASE = STEP === 3 || STEP === 4 ? 5 : 4;
+const FINAL_PHASE = STEP === 1 ? 4 : 5;
 const OUT = new URL('./omni19-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -87,6 +87,7 @@ const stateExpression = `(() => {
     activePause: value('[data-node-active-pause]', 'data-node-active-pause'),
     profilePause: value('[data-node-profile-pause]', 'data-node-profile-pause'),
     nodeRecap: value('[data-node-recap]', 'data-node-recap'),
+    configureRecap: value('[data-node-configure-recap]', 'data-node-configure-recap'),
     request: value('[data-node-configure-request]', 'data-node-configure-request'),
     active: value('[data-node-active-config]', 'data-node-active-config'),
     pending: value('[data-node-pending-config]', 'data-node-pending-config'),
@@ -147,7 +148,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        signatures.add([state.handoff, state.openPatch, state.overlay, state.activePause, state.profilePause, state.nodeRecap, state.request, state.active, state.pending, state.configured, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation, state.adoptOperation, state.sessionLanguage, state.languageState, state.sentenceLanguage, state.sessionId, state.replyId, state.replyIds, state.replyRole, state.replyBSession, state.replyBRole, state.promptTarget, state.inputKind, state.replyBText].join('|'));
+        signatures.add([state.handoff, state.openPatch, state.overlay, state.activePause, state.profilePause, state.nodeRecap, state.configureRecap, state.request, state.active, state.pending, state.configured, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation, state.adoptOperation, state.sessionLanguage, state.languageState, state.sentenceLanguage, state.sessionId, state.replyId, state.replyIds, state.replyRole, state.replyBSession, state.replyBRole, state.promptTarget, state.inputKind, state.replyBText].join('|'));
         if (state.counter !== counterText) fail(scope, `counter ${state.counter}, expected ${counterText}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
@@ -203,10 +204,11 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         } else {
           const expectedRequest = reduced || state.phase >= 1 ? 'shown' : 'hidden';
           const expectedPending = reduced || state.phase >= 2 ? '600' : 'none';
-          const expectedConfigured = reduced || state.phase >= 3 ? 'processed' : 'hidden';
+          const expectedConfigured = reduced ? 'accepted' : state.phase === 3 ? 'configured' : state.phase >= 4 ? 'accepted' : 'hidden';
           const expectedReply = reduced || state.phase >= 4 ? 'continues-400' : 'playing-400';
-          if (state.request !== expectedRequest || state.active !== '400' || state.pending !== expectedPending || state.configured !== expectedConfigured || state.reply !== expectedReply) {
-            fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.request, active: state.active, pending: state.pending, configured: state.configured, reply: state.reply })}`);
+          const expectedRecap = reduced || state.phase >= 5 ? 'true' : 'false';
+          if (state.request !== expectedRequest || state.active !== '400' || state.pending !== expectedPending || state.configured !== expectedConfigured || state.reply !== expectedReply || state.configureRecap !== expectedRecap) {
+            fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.request, active: state.active, pending: state.pending, configured: state.configured, reply: state.reply, recap: state.configureRecap })}`);
           }
         }
         const finalRequired = STEP === 1
@@ -215,7 +217,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
             ? (lang === 'zh' ? ['中文', 'session_language', '600 ms', '复制', 'profile 200', 'open 400', 'pending 600', 'active 600', 'S ·', '回答 A'] : ['Chinese', 'session_language', '600 ms', 'copied', 'profile 200', 'open 400', 'pending 600', 'active 600', 'S ·', width < 600 ? 'reply A done' : 'REPLY A'])
             : STEP === 3
               ? (lang === 'zh' ? ['400 ms', '600 ms', '复制', '取消', '关闭旧节点', '启动新节点', '你好，又见面了。', '回答 B', 'A 结束', 'S ·', width < 600 ? 'pending none' : 'pending = 已清空'] : ['400 ms', '600 ms', 'copy', 'cancel', 'close old', 'start new', '你好，又见面了。', 'REPLY B', width < 600 ? 'A DONE' : 'REPLY A DONE', 'S ·', width < 600 ? 'pending none' : 'pending = none'])
-              : (lang === 'zh' ? ['400 ms', '600 ms', '200 ms', 'configured', 'pending', '回答 A', 'S ·'] : ['400 ms', '600 ms', '200 ms', 'configured', 'pending', 'REPLY A', 'S ·']);
+              : (lang === 'zh' ? ['400 ms', '600 ms', '200 ms', 'append', 'payload.type=configure', 'ComponentSession', 'configured', 'ComponentHooks', 'accepted', 'pending', '回答 A', 'S ·'] : ['400 ms', '600 ms', '200 ms', 'append', 'payload.type=configure', 'ComponentSession', 'configured', 'ComponentHooks', 'accepted', 'pending', 'REPLY A', 'S ·']);
         if (state.phase === FINAL_PHASE) for (const required of finalRequired) {
           if (!state.visibleText.toLowerCase().includes(required.toLowerCase())) fail(scope, `final missing ${required}`);
         }
@@ -287,7 +289,7 @@ async function deepEntry(lang, width, height) {
     const deepRequired = STEP === 1
       ? (lang === 'zh' ? ['相同记录', '下一 prompt', '模型回答 A', '模型回答 B'] : ['same records from Ch. 18', 'next prompt', 'model reply A', 'model reply B'])
       : STEP === 2
-        ? (lang === 'zh' ? ['同一个当前模型回答', '同一个 session S'] : ['same current model reply from Ch. 18', 'same session S'])
+        ? (lang === 'zh' ? ['同一个当前模型回答', '同一个 session S', 'payload.type=configure', 'ComponentHooks.append', 'accepted'] : ['same current model reply from Ch. 18', 'same session S', 'payload.type=configure', 'ComponentHooks.append', 'accepted'])
         : STEP === 3
           ? (lang === 'zh' ? ['你好，又见面了。', '下一 prompt', '模型输出', 'append'] : ['你好，又见面了。', 'next prompt', 'model-output text', 'append'])
           : STEP === 4

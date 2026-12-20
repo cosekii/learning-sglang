@@ -45,15 +45,15 @@ Sources: `sglang_omni/serve/session_wire.py:66-81`; `sglang_omni/models/streamin
 
 ## Step 2 · The new pause waits
 
-> **In one line:** While reply A is speaking, a configure request stores 600 ms in pending settings, but the active TTS node and reply A keep 400 ms.
+> **In one line:** While reply A is speaking, a client append stores 600 ms in pending settings before `configured` and `accepted`, but the active TTS node and reply A keep 400 ms.
 
 ### On the stage
 
 - Reply A is the same current model reply from Ch. 18, and it is active in the same session S. The blue `SESSION S · ACTIVE TTS · REPLY A` card is the component being used now; `active` means reply A is using this component. Its pause remains the 400 ms created in Step 1.
-- `configure` means asking to change this node's settings. The request on the existing `/v1/session` connection contains only `nodes.tts.sentence_pause_ms=600`.
-- `pending` means saved for later. Session S's orange pending card appears with 600 ms while the active card stays at 400 ms. Reply A does not read the pending value.
-- The `configured · tts` response says the TTS node processed the request. It does not say the 600 ms value is active.
-- The final line keeps both values visible: reply A uses 400 ms, pending settings store 600 ms, and `600 − 400 = 200 ms`. The question asks when the pending value may replace the active one.
+- The client sends `append` on the existing `/v1/session` connection. Its session-control payload has `payload.type=configure` and `nodes.tts.sentence_pause_ms=600`. `configure` means asking to change this node's settings.
+- `pending` means saved for later. `ComponentSession.configure` consumes the payload and stores 600 ms in session S's orange pending card while the active card stays at 400 ms. Reply A does not read the pending value.
+- `ComponentSession` then emits `configured · tts`, meaning the TTS node processed the request. After that method returns, `ComponentHooks.append` returns `accepted` to the client, acknowledging the append. Neither event says the 600 ms value is active.
+- The final chain reads `append(configure) → pending 600 → configured → accepted`. It keeps the producer, payload and consumer in order while reply A uses 400 ms, and `600 − 400 = 200 ms`. The question asks when the pending value may replace the active one.
 
 ### Formula
 
@@ -83,7 +83,7 @@ The configure request arrives while reply A is running. Its acceptance creates t
 
 ### Source background · not drawn
 
-The client sends an `append` operation in a MessagePack binary frame over the existing `/v1/session` WebSocket. Its session-control chunk has `payload.type=configure` and the shown TTS node patch. `accepted` acknowledges the append; the TTS node separately emits `configured` with `nodes.tts=openai_speech`. Neither response carries a pending/active flag.
+The client sends an `append` operation in a MessagePack binary frame over the existing `/v1/session` WebSocket. Its session-control chunk has `payload.type=configure` and the shown TTS node patch. `ComponentSession.configure` emits `configured` with `nodes.tts=openai_speech` while it processes the append. After `ComponentSession.append` returns, `ComponentHooks.append` sets `payload.data={"accepted":true}` and returns that result to the client. Neither response carries a pending/active flag.
 
 `ComponentSession.configure` merges and validates the new configuration. Because reply A is unfinished, `Replier.can_replace()` is false. The method stores the full candidate in `pending_settings` and emits `configured` without building a replacement. The existing synthesizer calculated reply A's pause samples from 400 ms when that reply began, so it continues with that value. A separate guard belongs to the ComponentSession that receives user speech: PCM16 or `SPEECH_STARTED` sets `is_speaking` there, and `session.py:167-170` rejects a changed node while that session is speaking. The delay shown for this TTS node comes from `can_replace()`, not from the user-speech guard.
 

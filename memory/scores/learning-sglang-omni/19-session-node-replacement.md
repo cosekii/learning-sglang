@@ -1,5 +1,19 @@
 # 第 19 章评分卡 · Change one session’s node
 
+## 2026-12-20 · Omni-201 作者返工：Step 2 消息顺序
+
+**作者材料，finding 保持开放，不转成协调 verdict。** general reviewer 终审 **scoped GO：Ch.19 Step 2 为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 2 | 客户端让 session 存 600 ms；`ComponentSession` 存下并发 `configured`，`ComponentHooks.append` 再发 `accepted`，但 A 仍用 400 ms。 | 12 | 24 | 0 / 0 | GO · 作者材料 |
+
+- 台上按相位展示 `CLIENT APPEND` 的 `payload.type=configure` 与 `nodes.tts.sentence_pause_ms=600`，`ComponentSession.configure` 消费并保存 pending 600，`ComponentSession` 发 `configured`，`ComponentHooks.append` 最后返回 `accepted`。A 始终用 400 ms，两个消息都不启用 600 ms。手机末相也保留生产者、payload、消费者和差值。
+- pinned `session.py:125-148,150-202,263-276` 支持顺序：`configure` 存下完整候选并发 `CONFIGURED`；`ComponentSession.append` 返回后，`ComponentHooks.append` 设置 `payload.data={"accepted":true}`。commit `ef7d3106e0aa0d900faf9151c34276e487d5becf`。双语 deep 与 MDX 使用同一顺序，未运行真实服务器或模型。
+- `.bot/out/omni19-audit/report-s2.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。11 个正常入口依次经过 append→pending→configured→accepted→recap；最低可见字 **10.99999390625 CSS px**，手机 controls 最大底边 **829.703125 < 844**。
+- 最终 build **145 页**；transcript 双跑同 SHA-256 `6eb111853786439c35bc77fc874d037ca1218f8dbb1799d229f5c860486f6b64`、4 steps、0 flags；Step 2 readability **0**；deep-check、zh-check、英中 Step 2 三宽 mobile 全过；`git diff --check` 通过。本章最终恢复 `ready:false`。
+- 代表图 `.bot/out/omni19-audit/s2-zh-390-direct-final.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4789** dev server，轮末关闭。下一单元取 Omni-202。
+
 ## 2026-12-20 · Omni-200 作者返工：同一 session 与 reply 地图
 
 **作者材料，finding 保持开放，不转成协调 verdict。** general reviewer 终审 **scoped GO**：Ch.18 Step 4→Ch.19 Step 1 及 Ch.19 Steps 1–3 的身份链各 **12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。

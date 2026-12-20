@@ -45,15 +45,15 @@ $$U=\{\mathrm{tts.sentence\_pause\_ms}:400\},\qquad S_{\mathrm{pause}}=400=2\tim
 
 ## 第 2 步 · 新停顿先等待
 
-> **一句话：** 回答 A 正在发声时，configure 请求把 600 ms 存进 pending settings，但当前 TTS 节点和回答 A 仍用 400 ms。
+> **一句话：** 回答 A 正在发声时，客户端 append 先把 600 ms 存进 pending settings，再出现 `configured` 和 `accepted`，但当前 TTS 节点和回答 A 仍用 400 ms。
 
 ### 图上是什么
 
 - 回答 A 是 Ch. 18 的同一个当前模型回答，正在同一个 session S 中发声。蓝色 `SESSION S · ACTIVE TTS · REPLY A` 卡是现在正在使用的组件；`active` 表示回答 A 正在使用这个组件。它的停顿保持第 1 步创建的 400 ms。
-- `configure` 表示请求修改这个节点的设置。已有 `/v1/session` 连接上的请求只包含 `nodes.tts.sentence_pause_ms=600`。
-- `pending` 表示先存下，留到以后。session S 的橙色 pending 卡出现 600 ms，蓝色 active 卡仍是 400 ms。回答 A 不读取 pending 值。
-- `configured · tts` 响应表示 TTS 节点已经处理请求，不表示 600 ms 已经启用。
-- 末相同时保留两个值：回答 A 用 400 ms，pending settings 存 600 ms，`600 − 400 = 200 ms`。问题追问 pending 值何时才能替换 active 值。
+- 客户端在已有 `/v1/session` 连接上发送 `append`。它的 session-control payload 含 `payload.type=configure` 和 `nodes.tts.sentence_pause_ms=600`。`configure` 表示请求修改这个节点的设置。
+- `pending` 表示先存下，留到以后。`ComponentSession.configure` 消费 payload，把 600 ms 存进 session S 的橙色 pending 卡，蓝色 active 卡仍是 400 ms。回答 A 不读取 pending 值。
+- 随后 `ComponentSession` 发出 `configured · tts`，表示 TTS 节点已经处理请求。该方法返回后，`ComponentHooks.append` 再向客户端返回 `accepted`，确认这次 append。两个事件都不表示 600 ms 已经启用。
+- 末相链条是 `append(configure) → pending 600 → configured → accepted`，按顺序保留生产者、payload 和消费者。回答 A 用 400 ms，`600 − 400 = 200 ms`。问题追问 pending 值何时才能替换 active 值。
 
 ### 公式
 
@@ -83,7 +83,7 @@ configure 请求在回答 A 运行时到达。接受请求会创建 pending 记�
 
 ### 源码背景 · 未画出
 
-客户端在已有 `/v1/session` WebSocket 上发送 MessagePack 二进制帧中的 `append` 操作。它的 session-control chunk 带有 `payload.type=configure` 和图上的 TTS 节点 patch。`accepted` 确认收到 append；TTS 节点另外发出带 `nodes.tts=openai_speech` 的 `configured`。两个响应都不携带 pending／active 标志。
+客户端在已有 `/v1/session` WebSocket 上发送 MessagePack 二进制帧中的 `append` 操作。它的 session-control chunk 带有 `payload.type=configure` 和图上的 TTS 节点 patch。`ComponentSession.configure` 在处理 append 时发出带 `nodes.tts=openai_speech` 的 `configured`。`ComponentSession.append` 返回后，`ComponentHooks.append` 设置 `payload.data={"accepted":true}`，再把结果返回给客户端。两个响应都不携带 pending／active 标志。
 
 `ComponentSession.configure` 合并并验证新配置。由于回答 A 尚未完成，`Replier.can_replace()` 返回 false。方法把完整候选配置存进 `pending_settings`，发出 `configured`，但不构建替换组件。现有 synthesizer 在回答 A 开始时已经根据 400 ms 算出停顿采样数，因此继续使用这个值。另一项检查属于接收用户语音的 ComponentSession：PCM16 或 `SPEECH_STARTED` 会把该 session 的 `is_speaking` 设为真，`session.py:167-170` 随后拒绝修改节点。本步 TTS 节点的等待来自 `can_replace()`，不是这项用户语音检查。
 

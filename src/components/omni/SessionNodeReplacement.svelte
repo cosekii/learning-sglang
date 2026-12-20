@@ -36,8 +36,8 @@
     phoneTitleZh: 'S · 停顿 400 ms',
   }, {
     scene: 'configure',
-    caption: 'Reply A is still speaking. The session saves 600 ms for later; its active TTS keeps 400 ms.',
-    captionZh: '回答 A 还在发声。600 ms 先存下；当前 TTS 仍用 400 ms。',
+    caption: 'The client appends configure. Pending stores 600 ms before configured and accepted; reply A keeps 400 ms.',
+    captionZh: '客户端 append configure。先存 600 ms，再发 configured、accepted；A 仍用 400 ms。',
     title: 'The new pause waits',
     titleZh: '新停顿先等待',
     phoneTitle: '600 ms waits',
@@ -75,7 +75,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5, 5, 6, 6];
+  const PHASE_COUNTS = [5, 6, 6, 6];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let reducedMotion = $state(false);
@@ -212,7 +212,7 @@
         {#if phase >= 2}
           <text x="408" y="180" class="small">sentence_pause_ms</text>
           <text data-node-pending-config={NODE_CONFIGURE_PAUSE_MS} x="408" y="216" class="result">{NODE_CONFIGURE_PAUSE_MS} ms</text>
-          <text x="408" y="245" class="tag">{t('stored for later · not active', '先存下 · 尚未启用')}</text>
+          <text x="408" y="245" class="tag">{t('configure() stores pending · not active', 'configure() 存下 pending · 尚未启用')}</text>
           <text x="408" y="273" class="tag">{t('reply A does not use this value', '回答 A 不使用这个值')}</text>
         {:else}
           <text data-node-pending-config="none" x="408" y="205" class="result">none</text>
@@ -221,16 +221,16 @@
 
         <g data-node-configure-request={phase >= 1 ? 'shown' : 'hidden'} opacity={phase >= 1 ? 1 : 0.12}>
           <rect x="30" y="324" width="660" height="88" rx="9" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
-          <text x="48" y="351" class="small strong">/v1/session · CONFIGURE</text>
+          <text x="48" y="351" class="small strong">CLIENT APPEND · /v1/session</text>
           <text x="48" y="379" class="code">nodes.tts.sentence_pause_ms = {NODE_CONFIGURE_PAUSE_MS}</text>
-          <text x="48" y="401" class="tag">{t('the client asks this session for a longer pause', '客户端请求这个 session 使用更长停顿')}</text>
+          <text x="48" y="401" class="tag">{t('payload.type=configure · the client sends this control to ComponentSession', 'payload.type=configure · 客户端把这个控制发给 ComponentSession')}</text>
         </g>
-        <g data-node-configured={phase >= 3 ? 'processed' : 'hidden'} opacity={phase >= 3 ? 1 : 0}>
-          <rect x="30" y="432" width="660" height="42" rx="8" fill="var(--bg)" stroke={phase === 3 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 ? 3 : 1} />
-          <text x="48" y="459" class="small strong">configured · tts = {t('request processed, not activation', '请求已处理，不是已启用')}</text>
+        <g data-node-configured={phase === 3 ? 'configured' : phase >= 4 ? 'accepted' : 'hidden'} opacity={phase >= 3 ? 1 : 0}>
+          <rect x="30" y="432" width="660" height="42" rx="8" fill="var(--bg)" stroke={phase === 3 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} />
+          <text x="48" y="459" class="small strong">{phase === 3 ? t('ComponentSession → configured · tts = processed, not active', 'ComponentSession → configured · tts = 已处理，尚未启用') : t('ComponentHooks.append → accepted = acknowledged to client, not active', 'ComponentHooks.append → accepted = 已向客户端确认，尚未启用')}</text>
         </g>
-        <text data-node-configure-recap={phase >= 4} x="360" y="502" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>reply A {NODE_OPEN_PAUSE_MS} · pending {NODE_CONFIGURE_PAUSE_MS} · {NODE_CONFIGURE_PAUSE_MS} − {NODE_OPEN_PAUSE_MS} = {configureDelta} ms</text>
-        <text x="360" y="526" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('When can pending 600 replace active 400?', 'pending 600 何时能替换 active 400？')}</text>
+        <text data-node-configure-recap={phase >= 5} x="360" y="502" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>append(configure) → pending {NODE_CONFIGURE_PAUSE_MS} → configured → accepted · A {NODE_OPEN_PAUSE_MS} · {NODE_CONFIGURE_PAUSE_MS} − {NODE_OPEN_PAUSE_MS} = {configureDelta} ms</text>
+        <text x="360" y="526" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('When can pending 600 replace active 400?', 'pending 600 何时能替换 active 400？')}</text>
         <text x="360" y="544" text-anchor="middle" class="footnote">{t('Same constructed reply A from Ch.18 · 400 ms from Step 1 · 600 ms requested here.', '同一个 Ch.18 构造回答 A · 400 ms 来自第 1 步 · 本步请求 600 ms。')}</text>
         <text x="360" y="560" text-anchor="middle" class="footnote">{t('Source-derived pending path; no replacement, server or model run.', '按源码推演 pending 路径；未执行替换、服务器或模型。')}</text>
       {:else}
@@ -241,18 +241,18 @@
 
         <g data-node-configure-request={phase >= 1 ? 'shown' : 'hidden'} opacity={phase >= 1 ? 1 : 0.12}>
           <rect x="18" y="142" width="264" height="58" rx="8" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
-          <text x="30" y="159" class="small strong">/v1/session · configure</text>
+          <text x="30" y="159" class="small strong">CLIENT APPEND · /v1/session</text>
           <text x="30" y="175" class="code">nodes.tts.sentence_pause_ms={NODE_CONFIGURE_PAUSE_MS}</text>
-          <text x="30" y="192" class="tag">{t('ask for a longer pause', '请求更长停顿')}</text>
+          <text x="30" y="192" class="tag">payload.type=configure</text>
         </g>
 
         <rect data-session-id="S" x="18" y="204" width="264" height="42" rx="8" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--fg)' : phase >= 2 ? 'var(--gen)' : 'var(--faint)'} stroke-width={phase === 2 ? 3 : 1} stroke-dasharray={phase >= 2 ? 'none' : '5 4'} />
         {#if phase >= 2}<rect x="256" y="212" width="9" height="9" rx="2" fill="var(--gen)" />{/if}
-        <text x="30" y="219" class="small strong">{phase >= 2 ? 'S · PENDING = SAVED' : 'S · PENDING · NONE'}</text>
+        <text x="30" y="219" class="small strong">{phase >= 2 ? 'S · PENDING = configure() SAVED' : 'S · PENDING · NONE'}</text>
         <text data-node-pending-config={phase >= 2 ? NODE_CONFIGURE_PAUSE_MS : 'none'} x="30" y="238" class="result">{phase >= 2 ? `${NODE_CONFIGURE_PAUSE_MS} ms · ${t('not active', '尚未启用')}` : t('nothing stored yet', '尚未存下新值')}</text>
-        <text data-node-configured={phase >= 3 ? 'processed' : 'hidden'} x="150" y="260" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>configured = {t('processed · not active', '已处理 · 尚未启用')}</text>
-        <text data-node-configure-recap={phase >= 4} x="150" y="274" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t(`${NODE_CONFIGURE_PAUSE_MS} − ${NODE_OPEN_PAUSE_MS} = ${configureDelta} ms · when replace?`, `${NODE_CONFIGURE_PAUSE_MS} − ${NODE_OPEN_PAUSE_MS} = ${configureDelta} ms · 何时替换？`)}</text>
-        <text x="150" y="290" text-anchor="middle" class="footnote">{t('constructed · no server run', '构造例 · 未运行服务器')}</text>
+        <text data-node-configured={phase === 3 ? 'configured' : phase >= 4 ? 'accepted' : 'hidden'} x="150" y="260" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{phase === 3 ? 'ComponentSession → configured' : t('ComponentHooks.append → accepted · not active', 'ComponentHooks.append → accepted · 尚未启用')}</text>
+        <text data-node-configure-recap={phase >= 5} x="150" y="274" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('ComponentSession: pending 600 → configured', 'ComponentSession：pending 600 → configured')}</text>
+        <text x="150" y="290" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('constructed · 600 − 400 = 200 ms · when replace?', '构造例 · 600 − 400 = 200 ms · 何时替换？')}</text>
       {/if}
       {:else if cur.scene === 'replace'}
       {#if !phone}
