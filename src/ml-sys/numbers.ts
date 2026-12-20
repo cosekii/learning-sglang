@@ -1,4 +1,4 @@
-import { BW, HBM_GB } from '../numbers';
+import { BW, HBM_GB, TFLOPS } from '../numbers';
 
 // Constructed example in zero-to-sglang Part I Chapter 5 §3.1, not a local benchmark.
 export const DEMO_REQUEST_SENT_MS = 0;
@@ -2907,6 +2907,13 @@ export const TILE_REUSE_L2_SAVED_HBM_BYTES = TILE_REUSE_L2_MISS_HBM_BYTES - TILE
 export const TILE_REUSE_L2_SAVING_PERCENT = 100 * TILE_REUSE_L2_SAVED_HBM_BYTES / TILE_REUSE_L2_MISS_HBM_BYTES;
 export const TILE_REUSE_L2_MISS_INTENSITY = TILE_REUSE_L2_TOTAL_FLOPS / TILE_REUSE_L2_MISS_HBM_BYTES;
 export const TILE_REUSE_L2_HIT_INTENSITY_TEXT = (TILE_REUSE_L2_TOTAL_FLOPS / TILE_REUSE_L2_HIT_HBM_BYTES).toFixed(2);
+
+// Ch. 4 Step 8's H100 peak-model balance, used only to calibrate the HBM accounts.
+export const TILE_REUSE_H100_PEAK_TFLOPS = TFLOPS;
+export const TILE_REUSE_H100_HBM_BANDWIDTH = BW;
+export const TILE_REUSE_H100_PEAK_BALANCE = TILE_REUSE_H100_PEAK_TFLOPS / TILE_REUSE_H100_HBM_BANDWIDTH;
+export const TILE_REUSE_H100_PEAK_BALANCE_TEXT = TILE_REUSE_H100_PEAK_BALANCE.toFixed(0);
+
 export const TILE_REUSE_L2_HBM_BY_PHASE = [
   0,
   TILE_REUSE_L2_A_BYTES + TILE_REUSE_L2_B_BYTES,

@@ -1,5 +1,20 @@
 # 第 45 章评分卡
 
+## 2026-12-20 ML-244：Steps 2／4 的独立 HBM 峰值模型（待协调固定复审）
+
+- **范围**：起点 HEAD＝`0c7820a644`，工作树干净。按本轮报告接 **ML-244**，只修 Steps 2／4 与 Step 1→2、2→3、3→4 接缝，不改 ML-243、ML-245～249、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「修旧」，未处理其他 P2。
+- **机制与来源**：复用第 1 本 Ch. 4 Step 8 的 H100 SXM 标称峰值，从 `src/numbers.ts` 的 `TFLOPS` 与 `BW` 推导 `989÷3.35≈295 FLOP/byte`。Step 2 只有明确把 `D` 算作 HBM 字节时，才把 `I=1` 与这个分界点比较；Step 4 的 miss／hit 分别保持 `128÷64=2` 与 `128÷48≈2.67`，L2 提供的 16 bytes 不进分母。双语 deep 和 MDX 明确这是独立峰值模型，不是耗时或实测性能。
+- **舞台与接缝**：只替换两步的末相行动行，保留原有形状、相位、工作账和 L2 对照。末相显示 H100 分界点及当前强度的白话比较；手机缩短文案但保留条件、数值和单位语境。Step 2→3 仍问形状，Step 3→4 仍问跨 tile 复用。审计新增峰值记录、数字、条件分母和白话比较断言，并拒绝未解释的 `≪`。
+- **评审修复**：general reviewer 首轮 **NO-GO：11/12、23/24、1 内容洞、0 最终显示洞**，指出所有语言和手机都用了未解释的 `≪`。改成 `far below`／`below`／`远低于`／`更低` 并缩短手机文本后，同一 reviewer 终审 **scoped GO：Steps 2／4 及三个接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml244-step2-audit-r6/report-s2.json` 与 `.bot/out/ml244-step4-audit-r4/report-s4.json` 均为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。串行负控 `.bot/out/ml244-step2-negative-r3/report-s2.json` 得到 **13** 个预期峰值错误，`.bot/out/ml244-step4-negative-r3/report-s4.json` 得到 **13** 个预期峰值错误及 **13** 个既有 HBM 错误。两次并行负控在关闭浏览器时挂起且没有报告，未采用；对应 Chrome 已清理，串行重跑完成。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；最后连续两次 transcript 同 SHA-256 `5378d4bdf02ab5a70031d54c3d6fa9be10021ff435a06990fce24a3fb11e0eb6`、4 steps、0 flags；Steps 2／4 readability 均为 **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Steps 2／4 三宽 mobile 均通过；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml244-step2-audit-r6/s2-zh-390-direct-final.png` 与 `.bot/out/ml244-step4-audit-r4/s4-zh-390-direct-final.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 kernel／模型／GPU、辅助技术和全站回归未运行。协调 finding 新增／关闭 **0／0**；本轮修复 **ML-244**，留待固定复审。下一单元按 direction 取 **ML-245**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 2（含 1→2、2→3 接缝） | 12 | 这个 tile 每读 1 byte 做 1 FLOP；如果 byte 都从 HBM 来，1 比 H100 的 295 分界点小很多。 | 24 | 0 | 0 |
+| 4（含 3→4 接缝） | 12 | A0 第二次从 L2 读，HBM 只读 48 bytes；每字节约 2.67 次计算，仍远低于 295。 | 24 | 0 | 0 |
+
 ## 2026-12-20 ML-243：Step 1 的输入字节动机、下标与具体复用（待协调固定复审）
 
 - **范围**：只修 Ch.45 Step 1 与 Step 1→2 接缝，不改 Steps 3–4、其他章、其他书或 `.bot/memory/`；ML-244～249 不在本单元。章保持 `ready:false`，临时 ready 和 transcript 索引均已恢复。类型「修旧」，未处理 P2。

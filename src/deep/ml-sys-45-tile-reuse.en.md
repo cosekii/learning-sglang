@@ -67,6 +67,7 @@ Step 2 replaces the `2 × 2` values with `M_t`, `N_t` and `K`, then derives arit
 - The work card derives $F=2M_tN_tK=16$ FLOPs. The factor 2 counts one multiply and one add for each product, as in Step 1. The input card derives $D=b(M_t+N_t)K=16$ bytes. $D$ names input bytes, so it cannot be confused with matrix B.
 - The ratio card first divides the two general expressions. The next phase shows $K\div K=1$, leaving $I=2M_tN_t/[b(M_t+N_t)]$. The inner length changes work and input by the same factor, so it does not change this ratio.
 - The final substitution gives $I=2\cdot2\cdot2/[2(2+2)]=1$ FLOP/byte. Two matching cards compare the accounts: rereading gives $16\div32=0.5$ FLOP/byte, while loading once gives $16\div16=1$ FLOP/byte. Phones keep the same dimensions, formulas, cancellation and results in a stacked layout.
+- A separate H100 peak-model line uses Ch. 4 Step 8's constants: $989\ \mathrm{TFLOP/s}\div3.35\ \mathrm{TB/s}\approx295$ FLOP/byte. Only when $D$ is explicitly assigned to HBM does the stage compare $I=1$ with that balance. It does not silently turn Step 1's generic input account into an HBM measurement.
 - A blue outline marks the current calculation, and its legend appears once the first calculation card is highlighted. The closing question asks which $M_t\times N_t$ shape raises the shape-dependent ratio, setting up the next step.
 
 ### Formula and symbols
@@ -75,9 +76,12 @@ $$I=\frac{F}{D},\qquad F=2M_tN_tK,\qquad D=b(M_t+N_t)K$$
 
 $$I=\frac{2M_tN_tK}{b(M_t+N_t)K}=\frac{2M_tN_t}{b(M_t+N_t)}$$
 
+$$I^*_{\mathrm{H100}}=\frac{989\ \mathrm{TFLOP/s}}{3.35\ \mathrm{TB/s}}\approx295\ \mathrm{FLOP/byte}$$
+
 | Symbol | What it means | From where |
 |---|---|---|
 | $I$ | Arithmetic intensity, in FLOP/byte | The definition at the top of the stage |
+| $I^*_{\mathrm{H100}}$ | H100's balance between peak compute and peak HBM bandwidth, about 295 FLOP/byte | Ch. 4 Step 8's datasheet peaks; used only in the separate HBM model |
 | $F$ | Work in FLOPs; one multiply or one add counts as one FLOP | The work card and Step 1 |
 | $D$ | Input bytes when each distinct A and B value is loaded once | The input card; $D$ is not matrix B |
 | $M_t,N_t$ | Output-tile rows and columns | C's `2 × 2` shape |
@@ -91,14 +95,15 @@ $$I=\frac{2M_tN_tK}{b(M_t+N_t)K}=\frac{2M_tN_t}{b(M_t+N_t)}$$
 - Divide: $I=16\div16=1$ FLOP/byte.
 - Cancel $K$: $I=2M_tN_t/[b(M_t+N_t)]=2\cdot2\cdot2/[2(2+2)]=1$ FLOP/byte.
 - Read again: $I_{\mathrm{again}}=16\div32=0.5$ FLOP/byte. Load once: $I_{\mathrm{tile}}=16\div16=1$ FLOP/byte.
+- Separate HBM peak model: $989\div3.35\approx295$ FLOP/byte. If $D$ is assigned to HBM, then $I=1\ll295$, far below the balance where peak math and peak HBM transfer take equal time.
 
 Derived · not drawn: holding $M_t=N_t=b=2$ but changing $K$ from 2 to 4 gives $F=32$ FLOPs and $D=32$ bytes. Both double, so $I=32\div32=1$ FLOP/byte stays unchanged. This is an arithmetic check of the cancellation, not another measured tile.
 
 ### Source and scope
 
-`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:464-487` derives the tile's multiply-accumulate count, input-element count and cancellation of $K$. Its per-element multiply-accumulate ratio becomes this step's FLOP/byte ratio by counting two FLOPs per multiply-accumulate and $b$ bytes per value. Zero-to-sglang Part I Chapter 3 §3.3.3 supplies the shared-memory reuse context; §4.2.3 places tiling inside matrix multiplication.
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:464-487` derives the tile's multiply-accumulate count, input-element count and cancellation of $K$. Its per-element multiply-accumulate ratio becomes this step's FLOP/byte ratio by counting two FLOPs per multiply-accumulate and $b$ bytes per value. Zero-to-sglang Part I Chapter 3 §3.3.3 supplies the shared-memory reuse context; §4.2.3 places tiling inside matrix multiplication. Ch. 4 Step 8 supplies the H100 SXM datasheet peaks used in the separate HBM balance.
 
-The value is a constructed logical account. It does not assign the reads to a particular memory level, measure bandwidth, predict elapsed time or prove that a larger ratio makes a kernel faster. No model or GPU ran.
+The main value is a constructed logical account. It does not assign the reads to a particular memory level, measure bandwidth, predict elapsed time or prove that a larger ratio makes a kernel faster. The HBM comparison applies only under its explicit denominator assumption, and real kernels reach less than both peaks. No model or GPU ran.
 
 ### Next
 
@@ -163,6 +168,7 @@ Step 4 gives two output tiles the same A0 block and different B blocks. It compa
 - HBM is the memory L2 copies from. L2 is a shared cache, and a cache keeps copies for later reads. Blue marks A0, the input both tiles share. `I(HBM)` means FLOPs divided by HBM bytes only; bytes supplied by L2 do not enter that denominator.
 - First C0 reads A0 and B0 from HBM, adding `16 + 16 = 32` bytes. In the constructed hit case, L2 retains A0. C1 then needs A0 and B1. The final L2 line retains the sequence `C0 read → kept → C1 hit`: C1 finds A0's copy in L2, while only B1 adds another 16 HBM bytes. HBM supplies 48 bytes and L2 supplies 16 bytes.
 - The final comparison uses two separate cases. `MISS · NO A0 COPY` means C1 has no copy to use, so it reads A0 from HBM again: A0 twice plus B0 and B1 gives `2×16 + 2×16 = 64` bytes. `HIT · C1 FINDS A0 IN L2` reads A0 from HBM once: A0 once plus B0 and B1 gives `16 + 2×16 = 48` bytes. They are alternative cache outcomes for the same arithmetic, not two sequential fates of one run. The hit avoids 16 of 64 HBM bytes, or 25%.
+- A separate H100 peak-model line compares even the hit's $I_{\mathrm{HBM,hit}}\approx2.67$ with Ch. 4 Step 8's $989\ \mathrm{TFLOP/s}\div3.35\ \mathrm{TB/s}\approx295$ FLOP/byte balance. Both HBM-only cases sit far below that balance. This comparison neither adds L2 bytes to the denominator nor claims a measured memory-bound kernel.
 - The closing question asks how A0 reaches the computation of C0. The current slide explains reuse after the first read; it does not explain the transfer machinery that delivered the tile.
 
 ### Formula and symbols
@@ -179,6 +185,8 @@ $$s=\frac{D_{\mathrm{miss}}-D_{\mathrm{hit}}}{D_{\mathrm{miss}}}=\frac{16}{64}=2
 
 $$I_{\mathrm{HBM,miss}}=\frac{F}{D_{\mathrm{miss}}}=\frac{128}{64}=2,\qquad I_{\mathrm{HBM,hit}}=\frac{F}{D_{\mathrm{hit}}}=\frac{128}{48}\approx2.67$$
 
+$$I^*_{\mathrm{H100}}=\frac{989\ \mathrm{TFLOP/s}}{3.35\ \mathrm{TB/s}}\approx295\ \mathrm{FLOP/byte}$$
+
 | Symbol | What it means | From where |
 |---|---|---|
 | $D_{A0}$ | Bytes in the A0 block shared by C0 and C1 | The input card: 4 rows × 2 values × 2 bytes |
@@ -191,6 +199,7 @@ $$I_{\mathrm{HBM,miss}}=\frac{F}{D_{\mathrm{miss}}}=\frac{128}{64}=2,\qquad I_{\
 | $H$ | Bytes supplied by L2 for C1's A0 read | The `from L2` counter; this is a byte count, not an event count |
 | $s$ | Share of HBM reads avoided by the hit | The final savings line |
 | $I_{\mathrm{HBM,miss}},I_{\mathrm{HBM,hit}}$ | Work divided by the selected case's HBM bytes, excluding bytes supplied by L2 | The `I(HBM)` definition and case cards; this differs from Step 2's all-input denominator and is not a timing measurement |
+| $I^*_{\mathrm{H100}}$ | H100's balance between peak compute and peak HBM bandwidth, about 295 FLOP/byte | Ch. 4 Step 8's datasheet peaks; compared separately with both HBM-only cases |
 
 ### The numbers on the stage
 
@@ -201,11 +210,13 @@ $$I_{\mathrm{HBM,miss}}=\frac{F}{D_{\mathrm{miss}}}=\frac{128}{64}=2,\qquad I_{\
 
 The HBM saving is $64-48=16$ bytes. Relative to the miss case's 64 bytes, that is $16\div64=0.25=25\%$. Both cases perform the same 128 FLOPs; only the read path changes.
 
+The separate H100 balance is $989\div3.35\approx295$ FLOP/byte. The miss gives $2\ll295$ and the hit gives $2.67\ll295$. These are comparisons of HBM-only arithmetic intensity with datasheet peaks, not measured kernel timings.
+
 ### Source and scope
 
-`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:483-487` says that multiple CTAs in one row share the same A block through L2. A CTA is the work group assigned an output tile; this example uses two output tiles, C0 and C1. Zero-to-sglang Part I Chapter 3 §3.3.2 describes L2 as GPU-chip storage shared by all SMs, the GPU compute units that run work groups, and managed by hardware. Its §3.3.3 distinguishes that shared L2 from a block's shared memory.
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:483-487` says that multiple CTAs in one row share the same A block through L2. A CTA is the work group assigned an output tile; this example uses two output tiles, C0 and C1. Zero-to-sglang Part I Chapter 3 §3.3.2 describes L2 as GPU-chip storage shared by all SMs, the GPU compute units that run work groups, and managed by hardware. Its §3.3.3 distinguishes that shared L2 from a block's shared memory. Ch. 4 Step 8 supplies the H100 SXM datasheet peaks used in the separate HBM balance.
 
-The `4 × 4` tiles and all byte counts are a new constructed example. The hit case assumes A0 remains in L2 until C1 reads it. The miss case is a separate counterfactual in which A0 is not retained. Hardware may evict data, so neither the hit nor the 25% reduction is a guarantee. These are logical byte accounts, not cache-hit, bandwidth or elapsed-time measurements. No model or GPU ran.
+The `4 × 4` tiles and all byte counts are a new constructed example. The hit case assumes A0 remains in L2 until C1 reads it. The miss case is a separate counterfactual in which A0 is not retained. Hardware may evict data, so neither the hit nor the 25% reduction is a guarantee. These are logical byte accounts, not cache-hit, bandwidth or elapsed-time measurements. Real kernels reach less than both peaks. No model or GPU ran.
 
 ### Next
 

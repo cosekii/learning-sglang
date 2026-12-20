@@ -1,3 +1,23 @@
+## lane k2 · 2026-12-20 · ML-244：Ch.45 Steps 2／4 的独立 HBM 峰值模型
+
+- **起点与范围**：HEAD＝`0c7820a644`，工作树干净。按本轮报告接 **ML-244**，只修 Steps 2／4 与 Step 1→2、2→3、3→4 接缝，不改 ML-243、ML-245～249、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「修旧」；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与接缝**：从 `TFLOPS` 与 `BW` 推导 H100 分界点 `989÷3.35≈295 FLOP/byte`。Step 2 只有明确把 `D` 算作 HBM 字节时才比较 `I=1`；Step 4 的 miss／hit 保持 `2` 与 `2.67`，L2 的 16 bytes 不进分母。两步末相用白话比较当前强度与 295，保留原有形状、相位、工作账和 Step 2→3、3→4 问题。双语 deep 和 MDX 明确这是独立峰值模型，不是耗时或实测性能。
+- **评审修复**：general reviewer 首轮 **NO-GO：11/12、23/24、1 内容洞、0 最终显示洞**，指出所有语言和手机都用了未解释的 `≪`。改成 `far below`／`below`／`远低于`／`更低` 并缩短手机文本后，同一 reviewer 终审 **scoped GO：Steps 2／4 及三个接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml244-step2-audit-r6/report-s2.json` 与 `.bot/out/ml244-step4-audit-r4/report-s4.json` 均为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。串行负控 Step 2 得到 **13** 个预期峰值错误，Step 4 得到 **13** 个预期峰值错误及 **13** 个既有 HBM 错误。两次并行负控在关闭浏览器时挂起且没有报告，未采用；对应 Chrome 已清理，串行重跑完成。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；最后连续两次 transcript 同 SHA-256 `5378d4bdf02ab5a70031d54c3d6fa9be10021ff435a06990fce24a3fb11e0eb6`、4 steps、0 flags；Steps 2／4 readability 均为 **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Steps 2／4 三宽 mobile 均通过；`git diff --check` 通过。检查使用本树 **4991** dev server，轮末关闭。
+- **证据与剩余**：代表图 `.bot/out/ml244-step2-audit-r6/s2-zh-390-direct-final.png` 与 `.bot/out/ml244-step4-audit-r4/s4-zh-390-direct-final.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 kernel／模型／GPU、辅助技术和全站回归未运行。协调 finding 新增／关闭 **0／0**；本轮修复 **ML-244**，留待固定复审，下一单元按 direction 取 **ML-245**。
+- **复看**：代表地址 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=2`；server 轮末关闭，复看前运行 `npx astro dev --background --port 4991`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.45 Step 2（含 1→2、2→3 接缝） | 这个 tile 每读 1 byte 做 1 FLOP；如果 byte 都从 HBM 来，1 比 H100 的 295 分界点小很多。 | 12 | 24 | 0 | 0 |
+| Ch.45 Step 4（含 3→4 接缝） | A0 第二次从 L2 读，HBM 只读 48 bytes；每字节约 2.67 次计算，仍远低于 295。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-244，在 Ch.45 Steps 2／4 加入独立的 `989÷3.35≈295 FLOP/byte` HBM 峰值对照。
+general reviewer 修后 scoped GO：12/12、24/24、0＋0 洞；build 145 页，最后两次 transcript 同 SHA，目标检查全过。
+截图 `.bot/out/ml244-step2-audit-r6/s2-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未运行。
+本地页 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=2`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-20 · ML-262：Ch.50 Step 4 末相只留一个下一问
 
 - **起点与范围**：HEAD＝`3d89d123be`，工作树干净。按 direction 先修 **ML-262（P2）**，只改 Step 4 与 Step 3→4 接缝，不改已审 Step 3、Step 4→5、其他章、其他书或 `.bot/memory/`。ML-243 的已提交作者材料保持不变；章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「修旧」；最新回归只有 `(exit 127)`，没有可定位布局行。

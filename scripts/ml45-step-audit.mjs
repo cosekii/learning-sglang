@@ -207,8 +207,17 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (mechState('intensity-ratio') !== (phase >= 3 ? 'derived' : 'pending')) fail(scope, `phase ${phase} ratio state=${mechState('intensity-ratio')}`);
           if (count('intensity-cancel') !== (phase >= 4 ? 1 : 0)) fail(scope, `phase ${phase} cancellation count=${count('intensity-cancel')}`);
           if (count('intensity-result') !== (phase >= 3 ? 1 : 0)) fail(scope, `phase ${phase} result count=${count('intensity-result')}`);
-          if (phase === FINAL_PHASE) for (const required of ['16 FLOPs', '16 bytes', '1 FLOP/byte', '0.5 FLOP/byte', 'K ÷ K = 1', 'Mt', 'Nt']) {
-            if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
+          if (phase === FINAL_PHASE) {
+            for (const required of ['16 FLOPs', '16 bytes', '1 FLOP/byte', '0.5 FLOP/byte', 'K ÷ K = 1', 'Mt', 'Nt']) {
+              if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            if (count('h100-peak-model') !== 1) fail(scope, `peak-model count=${count('h100-peak-model')}`);
+            const expectedPeak = NEGATIVE ? '999' : '295';
+            for (const required of ['H100', '989', '3.35', expectedPeak]) if (!state.visibleText.includes(required)) fail(scope, `final peak model missing ${required}`);
+            if (!state.visibleText.includes('D=HBM') && !state.visibleText.includes('D 来自 HBM')) fail(scope, 'conditional HBM denominator missing');
+            if (state.visibleText.includes('≪')) fail(scope, 'unexplained much-less-than symbol');
+            const plainComparison = lang === 'zh' ? ['远低于', '低于', '更低'] : ['far below', 'below'];
+            if (!plainComparison.some((text) => state.visibleText.includes(text))) fail(scope, 'plain-language peak comparison missing');
           }
         } else if (STEP === 3) {
           const expectedLegendCount = phase === 0 ? 0 : 1;
@@ -279,6 +288,12 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             for (const required of ['A0', '128', '64', '48', '16', '25', '2.67']) {
               if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
             }
+            if (count('h100-peak-model') !== 1) fail(scope, `peak-model count=${count('h100-peak-model')}`);
+            const expectedPeak = NEGATIVE ? '999' : '295';
+            for (const required of ['H100', '989', '3.35', expectedPeak]) if (!state.visibleText.includes(required)) fail(scope, `final peak model missing ${required}`);
+            if (state.visibleText.includes('≪')) fail(scope, 'unexplained much-less-than symbol');
+            const plainComparison = lang === 'zh' ? ['远低于', '低于', '更低'] : ['far below', 'below'];
+            if (!plainComparison.some((text) => state.visibleText.includes(text))) fail(scope, 'plain-language peak comparison missing');
             if (width === 1440) for (const required of [
               '64 bytes', '48 bytes',
               lang === 'zh' ? '64 中少 16 = HBM 减少 25%' : '16 fewer of 64 = 25% less HBM',

@@ -67,6 +67,7 @@ $$B_{\mathrm{again}}=bV_{\mathrm{again}},\qquad B_{\mathrm{tile}}=bV_{\mathrm{ti
 - 计算量卡片推出 $F=2M_tN_tK=16$ FLOPs。因子 2 和第 1 步一样，把每次相乘及随后的相加各算 1 FLOP。输入卡片推出 $D=b(M_t+N_t)K=16$ bytes。这里用 $D$ 表示输入字节，避免和矩阵 B 混淆。
 - 比值卡片先除以两条通用算式。下一相显示 $K\div K=1$，留下 $I=2M_tN_t/[b(M_t+N_t)]$。内层长度让计算量和输入按同一个因子变化，所以不改变比值。
 - 最后代入得到 $I=2\cdot2\cdot2/[2(2+2)]=1$ FLOP/byte。两张同布局卡片比较两本账：重读是 $16\div32=0.5$ FLOP/byte，只装一次是 $16\div16=1$ FLOP/byte。手机用纵向布局保留同样的形状、公式、约分和结果。
+- 末相另用 H100 峰值模型校准：第 1 本 Ch. 4 Step 8 的峰值给出 $989\ \mathrm{TFLOP/s}\div3.35\ \mathrm{TB/s}\approx295$ FLOP/byte。只有明确把 $D$ 算作 HBM 字节时，才把 $I=1$ 与这个分界点比较；不会因此把第 1 步泛称的输入账改写成 HBM 测量。
 - 蓝色描边标出当前计算，第一张计算卡高亮时才出现对应图例。收尾问哪种 $M_t\times N_t$ 形状提高这个由形状决定的比值，引出下一步。
 
 ### 公式和符号
@@ -75,9 +76,12 @@ $$I=\frac{F}{D},\qquad F=2M_tN_tK,\qquad D=b(M_t+N_t)K$$
 
 $$I=\frac{2M_tN_tK}{b(M_t+N_t)K}=\frac{2M_tN_t}{b(M_t+N_t)}$$
 
+$$I^*_{\mathrm{H100}}=\frac{989\ \mathrm{TFLOP/s}}{3.35\ \mathrm{TB/s}}\approx295\ \mathrm{FLOP/byte}$$
+
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $I$ | 算术强度，单位 FLOP/byte | 舞台顶部的定义 |
+| $I^*_{\mathrm{H100}}$ | H100 峰值算力与 HBM 峰值带宽的分界点，约 295 FLOP/byte | 第 1 本 Ch. 4 Step 8 的标称峰值；只用于单独的 HBM 模型 |
 | $F$ | 计算量；一次乘法或一次加法各算 1 FLOP | 计算量卡片和第 1 步 |
 | $D$ | A、B 每个不同值只装一次时的输入字节 | 输入卡片；$D$ 不是矩阵 B |
 | $M_t,N_t$ | 输出 tile 的行数和列数 | C 的 `2 × 2` 形状 |
@@ -91,14 +95,15 @@ $$I=\frac{2M_tN_tK}{b(M_t+N_t)K}=\frac{2M_tN_t}{b(M_t+N_t)}$$
 - 相除：$I=16\div16=1$ FLOP/byte。
 - 约掉 $K$：$I=2M_tN_t/[b(M_t+N_t)]=2\cdot2\cdot2/[2(2+2)]=1$ FLOP/byte。
 - 每次重读：$I_{\mathrm{again}}=16\div32=0.5$ FLOP/byte。只装一次：$I_{\mathrm{tile}}=16\div16=1$ FLOP/byte。
+- 单独的 HBM 峰值模型：$989\div3.35\approx295$ FLOP/byte。若把 $D$ 算作 HBM 字节，则 $I=1\ll295$，远低于峰值计算与峰值 HBM 传输耗时相等的分界点。
 
 图外推导：固定 $M_t=N_t=b=2$，把 $K$ 从 2 改成 4，会得到 $F=32$ FLOPs 和 $D=32$ bytes。两者都翻倍，所以 $I=32\div32=1$ FLOP/byte 不变。这只是验证约分的算例，不是另一个实测 tile。
 
 ### 来源和边界
 
-`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:464-487` 推导 tile 的乘加数、输入元素数和 $K$ 的约分。本步把每个乘加计为 2 FLOPs，再除以每值 $b$ bytes，就把来源的每元素乘加比写成 FLOP/byte。zero-to-sglang 第 1 部分第 3 章 §3.3.3 提供 shared memory 复用背景，§4.2.3 把 tiling 放进矩阵乘法路径。
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:464-487` 推导 tile 的乘加数、输入元素数和 $K$ 的约分。本步把每个乘加计为 2 FLOPs，再除以每值 $b$ bytes，就把来源的每元素乘加比写成 FLOP/byte。zero-to-sglang 第 1 部分第 3 章 §3.3.3 提供 shared memory 复用背景，§4.2.3 把 tiling 放进矩阵乘法路径。第 1 本 Ch. 4 Step 8 提供单独 HBM 分界点所用的 H100 SXM 标称峰值。
 
-这个值来自构造的逻辑账。它不指定读取发生在哪层存储，不测量带宽，不预测耗时，也不证明比值更大就一定更快。本例没有运行模型或 GPU。
+主要数值来自构造的逻辑账。它不指定读取发生在哪层存储，不测量带宽，不预测耗时，也不证明比值更大就一定更快。HBM 对照只在明确的分母假设下成立，实际 kernel 达不到两个峰值中的任何一个。本例没有运行模型或 GPU。
 
 ### 接下来
 
@@ -163,6 +168,7 @@ $$N_t=8-M_t\quad\Rightarrow\quad M_tN_t=8M_t-M_t^2=16-(M_t-4)^2\le16$$
 - HBM 是 L2 复制的来源。L2 是共享 cache，cache 为之后的读取留下副本。蓝色标出两个 tile 共用的 A0。`I(HBM)` 表示 FLOPs 只除以 HBM bytes；由 L2 提供的字节不进这个分母。
 - C0 先从 HBM 读取 A0 和 B0，增加 `16 + 16 = 32` bytes。在构造的命中例里，L2 留下 A0。随后 C1 需要 A0 和 B1。最后的 L2 文字保留「C0 读取 → 留下 → C1 命中」这条顺序：C1 在 L2 找到 A0 的副本，只有 B1 再增加 16 个 HBM bytes。HBM 提供 48 bytes，L2 提供 16 bytes。
 - 最后的对照使用两个独立例子。「未命中 · 没有 A0 副本」表示 C1 没有副本可用，再从 HBM 读取 A0：A0 两次加 B0、B1，得到 `2×16 + 2×16 = 64` bytes。「命中 · C1 在 L2 找到 A0」只从 HBM 读一次 A0：A0 一次加 B0、B1，得到 `16 + 2×16 = 48` bytes。它们是同一组计算的两种 cache 结果，不是同一次运行先后发生的两种命运。命中少读 64 中的 16 个 HBM bytes，即 25%。
+- 末相另用 H100 峰值模型，把命中例的 $I_{\mathrm{HBM,hit}}\approx2.67$ 与第 1 本 Ch. 4 Step 8 的 $989\ \mathrm{TFLOP/s}\div3.35\ \mathrm{TB/s}\approx295$ FLOP/byte 分界点比较。两个只算 HBM 的例子都远低于这个分界点。此对照不把 L2 字节加入分母，也不声称实测 kernel 受内存限制。
 - 收尾问 A0 怎样到达 C0 的计算。本步解释第一次读取之后怎样复用，不展开最初搬运 tile 的机制。
 
 ### 公式和符号
@@ -179,6 +185,8 @@ $$s=\frac{D_{\mathrm{miss}}-D_{\mathrm{hit}}}{D_{\mathrm{miss}}}=\frac{16}{64}=2
 
 $$I_{\mathrm{HBM,miss}}=\frac{F}{D_{\mathrm{miss}}}=\frac{128}{64}=2,\qquad I_{\mathrm{HBM,hit}}=\frac{F}{D_{\mathrm{hit}}}=\frac{128}{48}\approx2.67$$
 
+$$I^*_{\mathrm{H100}}=\frac{989\ \mathrm{TFLOP/s}}{3.35\ \mathrm{TB/s}}\approx295\ \mathrm{FLOP/byte}$$
+
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $D_{A0}$ | C0、C1 共用的 A0 块的字节数 | 输入卡片：4 行 × 2 个值 × 2 bytes |
@@ -191,6 +199,7 @@ $$I_{\mathrm{HBM,miss}}=\frac{F}{D_{\mathrm{miss}}}=\frac{128}{64}=2,\qquad I_{\
 | $H$ | C1 从 L2 读取 A0 时提供的字节数 | `L2 提供` 计数器；这是字节数，不是事件数 |
 | $s$ | 命中后少读的 HBM 比例 | 最后的节省行 |
 | $I_{\mathrm{HBM,miss}},I_{\mathrm{HBM,hit}}$ | 计算量除以所选例子的 HBM 字节数，不算 L2 提供的字节 | `I(HBM)` 定义和对照卡片；与第 2 步除以全部输入不同，也不是耗时测量 |
+| $I^*_{\mathrm{H100}}$ | H100 峰值算力与 HBM 峰值带宽的分界点，约 295 FLOP/byte | 第 1 本 Ch. 4 Step 8 的标称峰值；与两个只算 HBM 的例子分开比较 |
 
 ### 代入图上的数
 
@@ -201,11 +210,13 @@ $$I_{\mathrm{HBM,miss}}=\frac{F}{D_{\mathrm{miss}}}=\frac{128}{64}=2,\qquad I_{\
 
 HBM 少读 $64-48=16$ bytes。相对未命中例的 64 bytes，这是 $16\div64=0.25=25\%$。两例都做同样的 128 FLOPs，只有读取路径不同。
 
+单独的 H100 分界点是 $989\div3.35\approx295$ FLOP/byte。未命中例为 $2\ll295$，命中例为 $2.67\ll295$。这里比较的是只算 HBM 的算术强度与标称峰值，不是实测 kernel 耗时。
+
 ### 来源和边界
 
-`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:483-487` 说明同一行的多个 CTA 通过 L2 共享 A 的同一块。CTA 是分配到一个输出 tile 的工作组；本例使用两个输出 tile，C0 和 C1。zero-to-sglang 第 1 部分第 3 章 §3.3.2 说明 L2 位于 GPU 芯片内，由所有 SM 共享，并由硬件管理；SM 是运行工作组的 GPU 计算单元。§3.3.3 区分了共享的 L2 与一个 block 自己的 shared memory。
+`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:483-487` 说明同一行的多个 CTA 通过 L2 共享 A 的同一块。CTA 是分配到一个输出 tile 的工作组；本例使用两个输出 tile，C0 和 C1。zero-to-sglang 第 1 部分第 3 章 §3.3.2 说明 L2 位于 GPU 芯片内，由所有 SM 共享，并由硬件管理；SM 是运行工作组的 GPU 计算单元。§3.3.3 区分了共享的 L2 与一个 block 自己的 shared memory。第 1 本 Ch. 4 Step 8 提供单独 HBM 分界点所用的 H100 SXM 标称峰值。
 
-这些 `4 × 4` tile 和所有字节数都是新的构造例。命中例假设 A0 一直留在 L2，直到 C1 读取。未命中例是独立的反事实，A0 没有留下。硬件可能驱逐数据，因此命中和 25% 的减少都不是保证。这些只是逻辑字节账，不是 cache 命中率、带宽或耗时测量。本例没有运行模型或 GPU。
+这些 `4 × 4` tile 和所有字节数都是新的构造例。命中例假设 A0 一直留在 L2，直到 C1 读取。未命中例是独立的反事实，A0 没有留下。硬件可能驱逐数据，因此命中和 25% 的减少都不是保证。这些只是逻辑字节账，不是 cache 命中率、带宽或耗时测量。实际 kernel 达不到两个峰值中的任何一个。本例没有运行模型或 GPU。
 
 ### 接下来
 

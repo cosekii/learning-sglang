@@ -7,7 +7,8 @@
   import type { Deep } from '../../deep';
   import {
     TILE_REUSE_A, TILE_REUSE_ARITHMETIC_INTENSITY, TILE_REUSE_B, TILE_REUSE_BYTES_PER_VALUE,
-    TILE_REUSE_FLOPS, TILE_REUSE_INNER, TILE_REUSE_INPUT_BYTES, TILE_REUSE_L2_A_BYTES,
+    TILE_REUSE_FLOPS, TILE_REUSE_H100_HBM_BANDWIDTH, TILE_REUSE_H100_PEAK_BALANCE_TEXT,
+    TILE_REUSE_H100_PEAK_TFLOPS, TILE_REUSE_INNER, TILE_REUSE_INPUT_BYTES, TILE_REUSE_L2_A_BYTES,
     TILE_REUSE_L2_B_BYTES, TILE_REUSE_L2_HBM_BY_PHASE, TILE_REUSE_L2_HITS_BY_PHASE,
     TILE_REUSE_L2_HIT_HBM_BYTES, TILE_REUSE_L2_HIT_INTENSITY_TEXT, TILE_REUSE_L2_MISS_HBM_BYTES,
     TILE_REUSE_L2_MISS_INTENSITY, TILE_REUSE_L2_SAVED_HBM_BYTES, TILE_REUSE_L2_SAVING_PERCENT,
@@ -32,7 +33,12 @@
     { en: 'Input: b·(Mt+Nt)·K bytes; this tile loads 16 bytes.', phoneEn: 'input = 16 bytes', zh: '输入：b·(Mt+Nt)·K bytes，这个 tile 装入 16 bytes。', phoneZh: '输入 = 16 bytes' },
     { en: 'Divide the work by the input bytes.', phoneEn: 'I = 16 ÷ 16', zh: '用计算量除以输入字节。', phoneZh: 'I = 16 ÷ 16' },
     { en: 'K ÷ K = 1, so the inner length cancels.', phoneEn: 'K cancels', zh: 'K ÷ K = 1，所以内层长度约掉。', phoneZh: 'K 约掉' },
-    { en: 'This reused tile gives 1 FLOP/byte; rereading gives 0.5.', phoneEn: 'reuse = 1 · again = 0.5 FLOP/byte', zh: '复用时是 1 FLOP/byte，重读时是 0.5。', phoneZh: '复用 = 1 · 重读 = 0.5 FLOP/byte' },
+    {
+      en: `HBM=GPU memory · H100: ${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} FLOP/byte · if D=HBM: 1 far below ${TILE_REUSE_H100_PEAK_BALANCE_TEXT}`,
+      phoneEn: `H100:${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} · D=HBM→1 below`,
+      zh: `HBM=GPU 内存 · H100：${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} FLOP/byte · D=HBM：1 远低于 ${TILE_REUSE_H100_PEAK_BALANCE_TEXT}`,
+      phoneZh: `H100：${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} · D=HBM→1 更低`,
+    },
   ];
   const shapeResultAction = (candidate: (typeof TILE_REUSE_SHAPE_CANDIDATES)[number]): Localized => ({
     en: `${candidate.mt} × ${candidate.nt}: ${candidate.outputs} outputs, ${candidate.flops} FLOPs and ${candidate.intensity} FLOP/byte.`,
@@ -51,7 +57,12 @@
     { en: 'Tile 1 needs A0 again, plus a different B1.', phoneEn: 'C1 needs A0 + B1', zh: 'C1 再次需要 A0，还需要不同的 B1。', phoneZh: 'C1 需要 A0 + B1' },
     { en: 'A0 comes from L2. Only B1 adds 16 HBM bytes.', phoneEn: 'A0 hits L2; B1 adds 16 bytes', zh: 'A0 从 L2 读取。只有 B1 再从 HBM 增加 16 bytes。', phoneZh: 'A0 命中 L2；B1 从 HBM 加 16 bytes' },
     { en: 'The L2 hit avoids 16 of 64 HBM bytes: 25% fewer.', phoneEn: 'L2 hit: 16 fewer HBM bytes = 25%', zh: 'L2 命中让 HBM 少读 16 bytes，减少 25%。', phoneZh: 'L2 命中：HBM 少读 16 bytes = 25%' },
-    { en: 'Same 128 FLOPs: 48 HBM bytes with the hit, 64 if A0 misses.', phoneEn: 'same 128 FLOPs · HBM 48 bytes, not 64', zh: '同样 128 FLOPs：A0 命中时 HBM 读 48 bytes，未命中读 64。', phoneZh: 'HBM 48 bytes · 少 16 = 25%' },
+    {
+      en: `H100 balance: ${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} FLOP/byte · hit 2.67 far below ${TILE_REUSE_H100_PEAK_BALANCE_TEXT}`,
+      phoneEn: `H100:${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} · hit 2.67 below`,
+      zh: `H100 分界点：${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} FLOP/byte · 命中 I=2.67 远低于 ${TILE_REUSE_H100_PEAK_BALANCE_TEXT}`,
+      phoneZh: `H100：${TILE_REUSE_H100_PEAK_TFLOPS}÷${TILE_REUSE_H100_HBM_BANDWIDTH}≈${TILE_REUSE_H100_PEAK_BALANCE_TEXT} · 2.67 更低`,
+    },
   ];
   const steps = [
     {
@@ -280,7 +291,7 @@
       {:else if step === 1 && !phone}
         <text x="20" y="32" class="title">{t('Arithmetic intensity: math per input byte', '算术强度：每个输入字节的计算量')}</text>
         <text x="20" y="56" class="label">{t('I = FLOPs ÷ input bytes · one FLOP = one multiply or one add', 'I = FLOPs ÷ 输入字节 · 一次乘法或一次加法各算 1 FLOP')}</text>
-        <text x="20" y="82" class="action">{actionText}</text>
+        <text data-mech={phase === FINAL_PHASE ? 'h100-peak-model' : undefined} x="20" y="82" class="action">{actionText}</text>
 
         <rect x="20" y="106" width="250" height="340" rx="12" fill="var(--panel)" stroke="var(--line)" />
         <text x="36" y="132" class="boxtitle">{t('SAME 2×2 TILE', '同一个 2×2 tile')}</text>
@@ -350,7 +361,7 @@
             <text x="226" y="48" class="legend">{t('current', '当前')}</text>
           </g>
         {/if}
-        <text x="8" y="72" class="action">{actionText}</text>
+        <text data-mech={phase === FINAL_PHASE ? 'h100-peak-model' : undefined} x="8" y="72" class="action">{actionText}</text>
 
         <rect x="6" y="84" width="288" height="76" rx="9" fill="var(--panel)" stroke="var(--line)" />
         <text x="14" y="100" class="mono">Mt=Nt=2 · K={t('inner length', '内层长度')}=2</text>
@@ -504,7 +515,7 @@
       {:else if !phone}
         <text x="20" y="32" class="title">{t('Reuse A0 between two tiles', '两个 tile 复用同一份 A0')}</text>
         <text x="20" y="56" class="label">{t('L2 = shared cache · cache = copies for later · I(HBM) = FLOPs ÷ HBM bytes', 'L2 = 共享 cache · cache 留下副本 · I(HBM) = FLOPs ÷ HBM bytes')}</text>
-        <text x="20" y="82" class="action">{actionText}</text>
+        <text data-mech={phase === FINAL_PHASE ? 'h100-peak-model' : undefined} x="20" y="82" class="action">{actionText}</text>
 
         <rect x="20" y="100" width="680" height="72" rx="10" fill="var(--panel)" stroke="var(--line)" />
         <text data-mech="l2-input" data-id="A0" data-state={l2A0State} data-values={TILE_REUSE_L2_A_BYTES} x="36" y="120" class="mono"><tspan style="fill:var(--accent)">A0</tspan>: 4×2 values ×2 bytes/value = {TILE_REUSE_L2_A_BYTES} bytes</text>
@@ -579,7 +590,7 @@
         <text x="8" y="48" class="label">{t('I(HBM)=FLOPs÷HBM bytes', 'I(HBM)=FLOPs÷HBM bytes')}</text>
         <rect x="202" y="38" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="218" y="48" class="legend">{t('A0 shared', '共用 A0')}</text>
-        <text x="8" y="72" class="action">{actionText}</text>
+        <text data-mech={phase === FINAL_PHASE ? 'h100-peak-model' : undefined} x="8" y="72" class="action">{actionText}</text>
 
         <rect x="6" y="84" width="288" height="66" rx="8" fill="var(--panel)" stroke="var(--line)" />
         <text data-mech="l2-input" data-id="A0" data-state={l2A0State} data-values={TILE_REUSE_L2_A_BYTES} x="14" y="101" class="mono"><tspan style="fill:var(--accent)">A0</tspan>:4×2×2 bytes/value={TILE_REUSE_L2_A_BYTES} bytes</text>
