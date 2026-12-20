@@ -52,7 +52,7 @@ Sources: `sglang_omni/serve/session_wire.py:66-81`; `sglang_omni/models/streamin
 - Reply A is the same current model reply from Ch. 18, and it is active in the same session S. The blue `SESSION S · ACTIVE TTS · REPLY A` card is the component being used now; `active` means reply A is using this component. Its pause remains the 400 ms created in Step 1.
 - The client sends `append` on the existing `/v1/session` connection. Its session-control payload has `payload.type=configure` and `nodes.tts.sentence_pause_ms=600`. `configure` means asking to change this node's settings.
 - `pending` means saved for later. `ComponentSession.configure` consumes the payload and stores 600 ms in session S's orange pending card while the active card stays at 400 ms. Reply A does not read the pending value.
-- `ComponentSession` then emits `configured · tts`, meaning the TTS node processed the request. After that method returns, `ComponentHooks.append` returns `accepted` to the client, acknowledging the append. Neither event says the 600 ms value is active.
+- `ComponentSession` then emits `configured · tts` to the session output reader, meaning the TTS node processed the request. After that method returns, `ComponentHooks.append` returns `accepted` to the client, acknowledging the append. Both events and both consumers remain visible in the final phase. Neither event says the 600 ms value is active.
 - The final chain reads `append(configure) → pending 600 → configured → accepted`. It keeps the producer, payload and consumer in order while reply A uses 400 ms, and `600 − 400 = 200 ms`. The question asks when the pending value may replace the active one.
 
 ### Formula

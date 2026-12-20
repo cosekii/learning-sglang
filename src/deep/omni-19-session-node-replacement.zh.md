@@ -52,7 +52,7 @@ $$U=\{\mathrm{tts.sentence\_pause\_ms}:400\},\qquad S_{\mathrm{pause}}=400=2\tim
 - 回答 A 是 Ch. 18 的同一个当前模型回答，正在同一个 session S 中发声。蓝色 `SESSION S · ACTIVE TTS · REPLY A` 卡是现在正在使用的组件；`active` 表示回答 A 正在使用这个组件。它的停顿保持第 1 步创建的 400 ms。
 - 客户端在已有 `/v1/session` 连接上发送 `append`。它的 session-control payload 含 `payload.type=configure` 和 `nodes.tts.sentence_pause_ms=600`。`configure` 表示请求修改这个节点的设置。
 - `pending` 表示先存下，留到以后。`ComponentSession.configure` 消费 payload，把 600 ms 存进 session S 的橙色 pending 卡，蓝色 active 卡仍是 400 ms。回答 A 不读取 pending 值。
-- 随后 `ComponentSession` 发出 `configured · tts`，表示 TTS 节点已经处理请求。该方法返回后，`ComponentHooks.append` 再向客户端返回 `accepted`，确认这次 append。两个事件都不表示 600 ms 已经启用。
+- 随后 `ComponentSession` 向 session 输出读取器发出 `configured · tts`，表示 TTS 节点已经处理请求。该方法返回后，`ComponentHooks.append` 再向客户端返回 `accepted`，确认这次 append。末相保留两个事件和两个消费者。两个事件都不表示 600 ms 已经启用。
 - 末相链条是 `append(configure) → pending 600 → configured → accepted`，按顺序保留生产者、payload 和消费者。回答 A 用 400 ms，`600 − 400 = 200 ms`。问题追问 pending 值何时才能替换 active 值。
 
 ### 公式

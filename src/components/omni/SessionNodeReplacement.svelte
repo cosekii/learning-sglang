@@ -226,8 +226,9 @@
           <text x="48" y="401" class="tag">{t('payload.type=configure · the client sends this control to ComponentSession', 'payload.type=configure · 客户端把这个控制发给 ComponentSession')}</text>
         </g>
         <g data-node-configured={phase === 3 ? 'configured' : phase >= 4 ? 'accepted' : 'hidden'} opacity={phase >= 3 ? 1 : 0}>
-          <rect x="30" y="432" width="660" height="42" rx="8" fill="var(--bg)" stroke={phase === 3 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} />
-          <text x="48" y="459" class="small strong">{phase === 3 ? t('ComponentSession → configured · tts = processed, not active', 'ComponentSession → configured · tts = 已处理，尚未启用') : t('ComponentHooks.append → accepted = acknowledged to client, not active', 'ComponentHooks.append → accepted = 已向客户端确认，尚未启用')}</text>
+          <rect x="30" y="432" width="660" height="56" rx="8" fill="var(--bg)" stroke={phase === 3 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} />
+          <text x="48" y="455" class="small strong">{t('ComponentSession → configured → session output reader', 'ComponentSession → configured → session 输出读取器')}</text>
+          <text x="48" y="478" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('ComponentHooks.append → accepted → client · not active', 'ComponentHooks.append → accepted → 客户端 · 尚未启用')}</text>
         </g>
         <text data-node-configure-recap={phase >= 5} x="360" y="502" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>append(configure) → pending {NODE_CONFIGURE_PAUSE_MS} → configured → accepted · A {NODE_OPEN_PAUSE_MS} · {NODE_CONFIGURE_PAUSE_MS} − {NODE_OPEN_PAUSE_MS} = {configureDelta} ms</text>
         <text x="360" y="526" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('When can pending 600 replace active 400?', 'pending 600 何时能替换 active 400？')}</text>
@@ -250,9 +251,10 @@
         {#if phase >= 2}<rect x="256" y="212" width="9" height="9" rx="2" fill="var(--gen)" />{/if}
         <text x="30" y="219" class="small strong">{phase >= 2 ? 'S · PENDING = configure() SAVED' : 'S · PENDING · NONE'}</text>
         <text data-node-pending-config={phase >= 2 ? NODE_CONFIGURE_PAUSE_MS : 'none'} x="30" y="238" class="result">{phase >= 2 ? `${NODE_CONFIGURE_PAUSE_MS} ms · ${t('not active', '尚未启用')}` : t('nothing stored yet', '尚未存下新值')}</text>
-        <text data-node-configured={phase === 3 ? 'configured' : phase >= 4 ? 'accepted' : 'hidden'} x="150" y="260" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{phase === 3 ? 'ComponentSession → configured' : t('ComponentHooks.append → accepted · not active', 'ComponentHooks.append → accepted · 尚未启用')}</text>
-        <text data-node-configure-recap={phase >= 5} x="150" y="274" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('ComponentSession: pending 600 → configured', 'ComponentSession：pending 600 → configured')}</text>
-        <text x="150" y="290" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('constructed · 600 − 400 = 200 ms · when replace?', '构造例 · 600 − 400 = 200 ms · 何时替换？')}</text>
+        <text data-node-configured={phase === 3 ? 'configured' : phase >= 4 ? 'accepted' : 'hidden'} x="150" y="254" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('ComponentSession → configured → output reader', 'ComponentSession → configured → 输出读取器')}</text>
+        <text x="150" y="267" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('ComponentHooks.append → accepted → client', 'ComponentHooks.append → accepted → 客户端')}</text>
+        <text data-node-configure-recap={phase >= 5} x="150" y="280" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('ComponentSession: pending 600 → configured', 'ComponentSession：pending 600 → configured')}</text>
+        <text x="150" y="293" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('constructed · 600 − 400 = 200 ms · when replace?', '构造例 · 600 − 400 = 200 ms · 何时替换？')}</text>
       {/if}
       {:else if cur.scene === 'replace'}
       {#if !phone}

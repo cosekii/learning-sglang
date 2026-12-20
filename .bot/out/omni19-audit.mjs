@@ -217,7 +217,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
             ? (lang === 'zh' ? ['中文', 'session_language', '600 ms', '复制', 'profile 200', 'open 400', 'pending 600', 'active 600', 'S ·', '回答 A'] : ['Chinese', 'session_language', '600 ms', 'copied', 'profile 200', 'open 400', 'pending 600', 'active 600', 'S ·', width < 600 ? 'reply A done' : 'REPLY A'])
             : STEP === 3
               ? (lang === 'zh' ? ['400 ms', '600 ms', '复制', '取消', '关闭旧节点', '启动新节点', '你好，又见面了。', '回答 B', 'A 结束', 'S ·', width < 600 ? 'pending none' : 'pending = 已清空'] : ['400 ms', '600 ms', 'copy', 'cancel', 'close old', 'start new', '你好，又见面了。', 'REPLY B', width < 600 ? 'A DONE' : 'REPLY A DONE', 'S ·', width < 600 ? 'pending none' : 'pending = none'])
-              : (lang === 'zh' ? ['400 ms', '600 ms', '200 ms', 'append', 'payload.type=configure', 'ComponentSession', 'configured', 'ComponentHooks', 'accepted', 'pending', '回答 A', 'S ·'] : ['400 ms', '600 ms', '200 ms', 'append', 'payload.type=configure', 'ComponentSession', 'configured', 'ComponentHooks', 'accepted', 'pending', 'REPLY A', 'S ·']);
+              : (lang === 'zh' ? ['400 ms', '600 ms', '200 ms', 'append', 'payload.type=configure', 'ComponentSession', 'configured', width < 600 ? '输出读取器' : 'session 输出读取器', 'ComponentHooks', 'accepted', '客户端', 'pending', '回答 A', 'S ·'] : ['400 ms', '600 ms', '200 ms', 'append', 'payload.type=configure', 'ComponentSession', 'configured', width < 600 ? 'output reader' : 'session output reader', 'ComponentHooks', 'accepted', 'client', 'pending', 'REPLY A', 'S ·']);
         if (state.phase === FINAL_PHASE) for (const required of finalRequired) {
           if (!state.visibleText.toLowerCase().includes(required.toLowerCase())) fail(scope, `final missing ${required}`);
         }
@@ -289,7 +289,7 @@ async function deepEntry(lang, width, height) {
     const deepRequired = STEP === 1
       ? (lang === 'zh' ? ['相同记录', '下一 prompt', '模型回答 A', '模型回答 B'] : ['same records from Ch. 18', 'next prompt', 'model reply A', 'model reply B'])
       : STEP === 2
-        ? (lang === 'zh' ? ['同一个当前模型回答', '同一个 session S', 'payload.type=configure', 'ComponentHooks.append', 'accepted'] : ['same current model reply from Ch. 18', 'same session S', 'payload.type=configure', 'ComponentHooks.append', 'accepted'])
+        ? (lang === 'zh' ? ['同一个当前模型回答', '同一个 session S', 'payload.type=configure', '输出读取器', 'ComponentHooks.append', 'accepted', '两个消费者'] : ['same current model reply from Ch. 18', 'same session S', 'payload.type=configure', 'session output reader', 'ComponentHooks.append', 'accepted', 'both consumers'])
         : STEP === 3
           ? (lang === 'zh' ? ['你好，又见面了。', '下一 prompt', '模型输出', 'append'] : ['你好，又见面了。', 'next prompt', 'model-output text', 'append'])
           : STEP === 4
