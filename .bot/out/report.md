@@ -17,6 +17,27 @@ general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，
 截图 `.bot/out/ml262-step4-audit-r3/s4-zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
 本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/50-cross-attention/?step=4`（server 轮末关闭）。
 
+## lane k1 · 2026-12-20 · Omni-205：Ch.1 Step 35 的独立失败与通过 fixture
+
+- **起点与范围**：HEAD＝`33399e4332`，工作树干净。按 direction 接最老合格 **Omni-205**，只修 Ch.1 Step 35 及 Step 34→35→36 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-205 留待固定复审。
+- **机制与来源**：固定 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。A 只含 `stages.thinker.gpu_memory_fractions: 0.78`，预期 `ConfigPathError`，后两关不运行。B 是独立 fixture，只含 `stages.thinker.gpu_memory_fraction: 0.78`，预期通过三关并得到 `total_gpu_memory_fraction = 0.78`。A 不会继续进入 B。两个 fixture 按源码构造，不是公开测试断言；公开 Python 测试和模型未运行。
+- **舞台与接缝**：末相和 reduced-motion 同时保留 A／B 的输入、预期与结果。Step 34 的可写对照在 Step 35 成为独立运行的 B；Step 35 的 caption、双语 `Next` 和 MDX 接着问 Step 36 的 placement 持有规则。双语 deep、MDX 与生成 transcript 使用同一身份。
+- **布局修复**：首轮定向审计发现英文标题出界、loop 徽标碰标题和 430 px controls 底边 **864.40625 > 844**。缩短英文标题，把手机图压到 304 units，并删去手机重复脚注；机制记录不变。最终手机 controls 最大底边 **843.453125 < 844**，桌面为 **848.40625 < 900**。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在。general reviewer 终审 **scoped GO：Step 35 与 Step 34→35→36 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「A 的字段名写错了，所以第一关就停下；B 是另一个合法例子，0.78 通过三关后进入工厂。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni205-step35-audit/report.json` 为 **22 entries、62 stage states（含 2 reduced）＋8 deep states、48 次机制转变、failures=[]**，M1／S0／F0／X0，`negativeControlDetected=true`。覆盖英中桌面、英文 390 px、中文 360／390／430 px、direct／previous 和双语三宽抽屉。最低可见字 **10.760 CSS px**。
+- **硬门**：最终 build **145 页**；transcript 双跑同 SHA-256 `e4d7f4cb180fcd75f9d901eab02c70c90e8748c6f8ee888962d46724943a02fd`、40 steps、0 flags；Step 35 readability **0**；deep-check、zh-check、英文章节与中文 Step 35 三宽 mobile 全过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni205-step35-audit/s35-zh-390-direct-p4.png` 与 `s35-en-1440-direct-p4.png` 已生成；作者和 general reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取 Omni-206。
+- **复看**：代表地址 `http://localhost:4789/learning-sglang/omni/ch/01-config-to-runtime/?step=35`；检查使用本树 4789 dev server，轮末关闭。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.1 Step 35（含 Step 34→35→36 接缝） | A 的字段名写错了，所以第一关就停下；B 是另一个合法例子，0.78 通过三关后进入工厂。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-205，把 Ch.1 Step 35 拆成独立 A／B fixture，分别保留错名输入、合法输入和各自预期结果。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni205-step35-audit/s35-zh-390-direct-p4.png`；PNG 目检、真实儿童冷读、公开 Python 测试和真实模型／GPU 未运行。
+本地页 `http://localhost:4789/learning-sglang/omni/ch/01-config-to-runtime/?step=35`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-20 · Omni-204：Ch.19 Step 2 的提前关闭反例
 
 - **起点与范围**：HEAD＝`e3ad3269ba`，工作树干净。按 direction 接最老合格 **Omni-204**，只修 Ch.19 Step 2 及 Step 1→2→3 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-204 留待固定复审。

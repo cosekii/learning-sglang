@@ -140,3 +140,17 @@
 | 9 | 七个 stage 住在六个进程里，因为 talker_ar 和 code2wav 合住一个。 | 12 | 24 | 0 | 0 |
 | 28 | 请求传 11 次数据，主图 8 次、下方 3 次，只有 talker_ar 到 code2wav 没换进程。 | 12 | 24 | 0 | 0 |
 | 34 | next 由模型持有，照抄也被第一关拒绝，所以 0 个补丁；另一个可写字段能生成 1 个。 | 12 | 24 | 0 | 0 |
+
+## 2026-12-20 · Omni-205 作者返工：Step 35 独立失败与通过 fixture
+
+**作者材料，finding 保持开放，不转成协调 verdict。** pstack-reviewer 的配置模型不存在；general reviewer 终审 **scoped GO：Ch.1 Step 35 与 Step 34→35→36 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 35（含 Step 34→35→36 接缝） | 12 | A 的字段名写错了，所以第一关就停下；B 是另一个合法例子，0.78 通过三关后进入工厂。 | 24 | 0 / 0 | GO · 作者材料 |
+
+- A 只含 `stages.thinker.gpu_memory_fractions: 0.78`，预期 `ConfigPathError`，后两关不运行。B 是独立 fixture，只含 `stages.thinker.gpu_memory_fraction: 0.78`，预期通过三关并得到 `total_gpu_memory_fraction = 0.78`。末相和 reduced-motion 同时保留两组输入与结果；A 不会继续进入 B。两个 fixture 都按 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 构造，不是公开测试断言。
+- Step 34 的可写对照在 Step 35 成为独立运行的 B；Step 35 的 caption、双语 `Next` 和 MDX 都接着问 Step 36 的 placement 持有规则。双语 deep、MDX 与生成 transcript 使用同一对象身份。
+- `.bot/out/omni205-step35-audit/report.json` 为 **22 entries、62 stage states（含 2 reduced）＋8 deep states、48 次机制转变、failures=[]**，M1／S0／F0／X0，`negativeControlDetected=true`。覆盖英中桌面、英文 390 px、中文 360／390／430 px、direct／previous 和双语三宽抽屉。最低可见字 **10.760 CSS px**，手机 controls 最大底边 **843.453125 < 844 px**，桌面 controls 底边 **848.40625 < 900 px**。
+- 最终 build **145 页**；transcript 双跑同 SHA-256 `e4d7f4cb180fcd75f9d901eab02c70c90e8748c6f8ee888962d46724943a02fd`、40 steps、0 flags；Step 35 readability **0**；deep-check、zh-check、英文章节与中文 Step 35 三宽 mobile 全过；`git diff --check` 通过。
+- 首轮定向审计发现英文标题出界、loop 徽标碰标题和 430 px controls 底边 **864.40625 > 844**。缩短标题、压缩手机图到 304 units 后，同矩阵零失败。代表图 `.bot/out/omni205-step35-audit/s35-zh-390-direct-p4.png` 与 `s35-en-1440-direct-p4.png` 已生成；作者和 general reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。下一单元取 Omni-206。

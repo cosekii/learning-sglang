@@ -1762,17 +1762,17 @@ patch 是加载器接受的一项 `路径 = 值` 改动。0 不表示 `decode` �
 
 ## 第 35 步 · 一行配置生效前的三关
 
-> **一句话：** 读文件时会校验路径并无损转换值；显式 factory kwargs 再检查工厂签名，placement 可选默认值只在工厂声明时注入。
+> **一句话：** 构造例 A 的错名应在第一关报错；独立的构造例 B 应让 `0.78` 通过三关并进入工厂。
 
 ### 图上是什么
 
 舞台上方的地图保留主线例请求 R（图像 + 音频 + 问题 → 文本 + 语音），并分出四区：配置（第 1–8 步）、进程（9–27）、请求路线（28–33）、字段检查（34–40）。蓝色「当前」卡标出本步所在区。公开旁例各有自己的输入，不会变成 R 的早期状态。
 
-- 左框是和第 1 步同一份文件里的两行改动：`gpu_memory_fraction: 0.78`（写对了）和 `gpu_memory_fractions: 0.78`（名字写错了，多了一个 `s`）。
+- A 和 B 是按源码构造的两个独立 fixture，不是同一文件运行里的两行。A 在 `stages.thinker` 下只有多写一个 `s` 的 `gpu_memory_fractions: 0.78`，预期 `ConfigPathError`。B 只有 `gpu_memory_fraction: 0.78`，预期这个值进入工厂。
 - 三个关卡就是三关检查。第 1、2 关在读文件时运行；第 3 关在 stage worker 里、stage 启动前运行。
-- 写错的名字停在第 1 关。红色面板是启动中止时的报错，里面有建议的相近字段。
-- 错名被拒后，写对的 `0.78` 依次经过第 1、2、3 关。随后，蓝色面板把同一个值送入 `thinker` 的工厂调用，写成 `total_gpu_memory_fraction = 0.78`；工厂声明了这个参数，值才被注入。
-- 显式 factory kwarg 若工厂没有声明，会在第 3 关被拒。placement 可选默认值只在工厂声明时注入，否则省略。GPU 上的工厂若没有 `gpu_id` 参数则会报错。舞台上只画了 `total_gpu_memory_fraction` 通过的情形。
+- A 停在第一关。红色面板给出它预期的报错和建议的相近字段，第二、三关不会为 A 运行。
+- B 在另一次运行中重复第 34 步的可写对照。它的 `0.78` 依次经过三关，蓝色面板把同一个值送入 `thinker` 的工厂调用，写成 `total_gpu_memory_fraction = 0.78`；工厂声明了这个参数，值才被注入。
+- 末相把 A 的预期失败和 B 的预期成功并排保留。A 不会恢复后接着进入 B。显式 factory kwarg 若工厂没有声明，会在第三关被拒。placement 可选默认值只在工厂声明时注入，否则省略。GPU 上的工厂若没有 `gpu_id` 参数则会报错。舞台上只画了 B 的 `total_gpu_memory_fraction` 通过情形。
 
 ### 三关检查
 
@@ -1782,11 +1782,11 @@ patch 是加载器接受的一项 `路径 = 值` 改动。0 不表示 `decode` �
 
 ### 代入图上的数
 
-`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。stage 数、进程数和交接次数与第 9–11 步及第 28 步相同；本步不给拓扑加任何新东西，只讲读文件时的检查和单独的 factory-kwarg 检查。
+`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。A 的预期结果是 `ConfigPathError`，B 的预期结果是 `total_gpu_memory_fraction = 0.78`，两个预期互不借用。stage 数、进程数和交接次数与第 9–11 步及第 28 步相同；本步不给拓扑加任何新东西，只讲读文件时的检查和单独的 factory-kwarg 检查。
 
 ### 边界与出处
 
-舞台上的报错文字是缩写：完整信息带配置类名（`EngineStageConfig has no field … at 'stages.thinker'`），`did you mean:` 最多列出三个相近路径。本步只读加载和 worker 代码，没有启动模型。以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
+舞台上的报错文字是缩写：完整信息带配置类名（`EngineStageConfig has no field … at 'stages.thinker'`），`did you mean:` 最多列出三个相近路径。这两个 fixture 按源码构造，公开测试没有断言这两组完全相同的输入与结果。本步只读加载和 worker 代码，没有运行公开测试或启动模型。以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
 
 - YAML 的 stage 条目变成 patch：`sglang_omni/config/sources.py:380-404`。
 - 每个 patch 编译路径、检查可写性、转换值：`sglang_omni/config/patch.py:137-163`；可写性检查：`sglang_omni/config/path.py:359-373`；内部路径：`sglang_omni/config/path.py:78-170`。

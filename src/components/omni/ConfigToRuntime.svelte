@@ -238,8 +238,8 @@
     caption: `Gate 1 refuses model-owned next even when its value matches the route. No patch forms; what do gates 2 and 3 check?`,
     captionZh: `next 照抄现有路线也会被拒，因为它由模型持有。补丁不会生成；第二、三关检查什么？`,
   }, {
-    caption: `The file gets two checks; factory kwargs get a third. What if a factory setting writes placement-owned gpu_id?`,
-    captionZh: `文件先过两关，factory kwargs 再过第三关。把 placement 持有的 gpu_id 写进 factory 设置会怎样？`,
+    caption: `A wrong-name example fails at gate 1; a separate valid example passes all three. What if factory writes placement-owned gpu_id?`,
+    captionZh: `错名例停在第一关，另一个合法例通过三关。factory 写 placement 的 gpu_id 呢？`,
   }, {
     caption: `factory.gpu_id: 4 passes two file checks; validation refuses it because placement owns that name. Without that line, placement supplies gpu_id = 0; what if the factory does not declare gpu_id?`,
     captionZh: `factory.gpu_id: 4 过了两关，配置校验却拒绝它；placement 持有这个名字。删掉后，placement 注入 gpu_id = 0；工厂没有这个参数会怎样？`,
@@ -369,7 +369,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene === 13 ? 304 : scene >= 14 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 ? 304 : scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 20 ? 304 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene === 13 ? 304 : scene >= 14 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 ? 304 : scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 83 : 100) + i * (phone ? 24 : 36);
@@ -2494,19 +2494,26 @@
         </marker>
       </defs>
       <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
-      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t('File checks + a factory-kwarg check', '文件检查 + factory-kwarg 检查')}</text>
-      <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'factory = builds a stage' : 'one correct line · one with a wrong name · factory = the function that builds a stage', phone ? 'factory = 搭 stage 的函数' : '一行写对 · 一行写错名字 · factory = 搭建一个 stage 的函数')}</text>
-      <rect x={phone ? 12 : 16} y={phone ? 56 : 62} width={phone ? 276 : 196} height={phone ? 112 : 148} rx="10" fill="var(--bg)" stroke="var(--line)" />
-      <text x={phone ? 24 : 28} y={phone ? 76 : 82} class="tag">{t('edited config file', '改过的配置文件')}</text>
-      <text x={phone ? 24 : 28} y={phone ? 98 : 106} class="mono">thinker:</text>
-      {#if phase >= 2}<rect x={phone ? 20 : 24} y={phone ? 104 : 112} width={phone ? 268 : 184} height="20" rx="4" fill="var(--accent-soft)" />{/if}
-      {#if phase >= 1}<rect x={phone ? 20 : 24} y={phone ? 126 : 134} width={phone ? 268 : 184} height="20" rx="4" fill="var(--eos-soft)" />{/if}
-      <text x={phone ? 28 : 32} y={phone ? 118 : 126} class="mono">gpu_memory_fraction: {THINKER_FRACTION}</text>
-      <text x={phone ? 28 : 32} y={phone ? 140 : 148} class="mono">gpu_memory_fractions: {THINKER_FRACTION}</text>
-      {#if phase >= 1}<line data-wrong-strike x1={phone ? 28 : 32} x2={phone ? 165 : 170} y1={phone ? 134 : 142} y2={phone ? 134 : 142} stroke="var(--eos)" stroke-width="1.4" />{/if}
+      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Two inputs · two results' : 'Two independent input → expected result examples', '两个独立例子：各自输入 → 预期结果')}</text>
+      <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'two constructed examples · factory = builds a stage' : 'not two lines in one run · factory = the function that builds a stage', phone ? '两个构造例 · factory = 搭建 stage 的函数' : '不是同一文件的先后结果 · factory = 搭建 stage 的函数')}</text>
+      <g data-gate-fixture="a" data-expect="ConfigPathError">
+        <rect x={phone ? 12 : 16} y={phone ? 48 : 62} width={phone ? 276 : 196} height={phone ? 48 : 68} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        {#if phase >= 1}<rect x={phone ? 12 : 16} y={phone ? 48 : 62} width={phone ? 276 : 196} height={phone ? 48 : 68} rx="10" fill="var(--eos-soft)" stroke="var(--eos)" />{/if}
+        <text x={phone ? 24 : 28} y={phone ? 64 : 78} class="tag strong">A · stages.thinker · {t('wrong name', '错名')}</text>
+        <text x={phone ? 24 : 28} y={phone ? 79 : 96} class="tag">{t('expected: ConfigPathError', '预期：ConfigPathError')}</text>
+        <text x={phone ? 24 : 28} y={phone ? 92 : 118} class="mono">gpu_memory_fractions: {THINKER_FRACTION}</text>
+      </g>
+      <g data-gate-fixture="b" data-expect="factory argument">
+        <rect x={phone ? 12 : 16} y={phone ? 102 : 140} width={phone ? 276 : 196} height={phone ? 48 : 70} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        {#if phase >= 2}<rect x={phone ? 12 : 16} y={phone ? 102 : 140} width={phone ? 276 : 196} height={phone ? 48 : 70} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />{/if}
+        <text x={phone ? 24 : 28} y={phone ? 118 : 156} class="tag strong">B · stages.thinker · {t('valid line', '合法行')}</text>
+        <text x={phone ? 24 : 28} y={phone ? 133 : 174} class="tag">{t(`expected: ${THINKER_FRACTION} reaches factory`, `预期：${THINKER_FRACTION} 进入工厂`)}</text>
+        <text x={phone ? 24 : 28} y={phone ? 146 : 198} class="mono">gpu_memory_fraction: {THINKER_FRACTION}</text>
+      </g>
+      {#if phase >= 1}<line data-wrong-strike x1={phone ? 24 : 28} x2={phone ? 200 : 204} y1={phone ? 86 : 112} y2={phone ? 86 : 112} stroke="var(--eos)" stroke-width="1.4" />{/if}
       {#if phase >= 2}
-        <text data-gate-value data-gate={correctGate} x={phone ? 255 : 340} y={phone ? 198 : 119} text-anchor={phone ? 'end' : 'middle'} class="mono strong" fill="var(--accent)"
-          style={`transform: translate(${phone ? 0 : gateValueOffset}px, ${phone ? (correctGate - 1) * 90 : 0}px); transition: transform 500ms;`}>{THINKER_FRACTION}</text>
+        <text data-gate-value data-gate={correctGate} x={phone ? [56, 150, 244][correctGate - 1] : 340} y={phone ? 190 : 119} text-anchor="middle" class="mono strong" fill="var(--accent)"
+          style={`transform: translate(${phone ? 0 : gateValueOffset}px, 0px); transition: transform 500ms;`}>{THINKER_FRACTION}</text>
       {/if}
       {#if !phone}
         {#each [
@@ -2522,57 +2529,50 @@
         <line x1="534" y1="94" x2="550" y2="94" stroke="var(--muted)" stroke-width="1.4" />
         {#if phase >= 1}
           <text x="302" y="118" text-anchor="middle" class="tag strong" style="fill: var(--eos)">✗</text>
-          <text x="302" y="142" text-anchor="middle" class="tag" style="fill: var(--eos)">{t('✗ wrong name · refused', '✗ 写错名字 · 拒绝')}</text>
+          <text x="302" y="142" text-anchor="middle" class="tag" style="fill: var(--eos)">{t('✗ example A · refused', '✗ 例子 A · 拒绝')}</text>
         {/if}
-        {#if phase >= 2}<text x="302" y="158" text-anchor="middle" class="tag" style="fill: var(--accent)">{t('✓ right name · found', '✓ 写对 · 字段存在')}</text>{/if}
+        {#if phase >= 2}<text x="302" y="158" text-anchor="middle" class="tag" style="fill: var(--accent)">{t('✓ example B · found', '✓ 例子 B · 字段存在')}</text>{/if}
         {#if phase >= 3}<text x="462" y="158" text-anchor="middle" class="tag" style="fill: var(--accent)">{t(`✓ ${THINKER_FRACTION} stays ${THINKER_FRACTION}`, `✓ ${THINKER_FRACTION} 还是 ${THINKER_FRACTION}`)}</text>{/if}
         {#if phase >= 4}
           <text x="628" y="158" text-anchor="middle" class="tag" style="fill: var(--accent)">{t('✓ factory has it', '✓ 工厂有它')}</text>
           <text x="628" y="174" text-anchor="middle" class="tag" style="fill: var(--accent)">total_gpu_memory_fraction</text>
         {/if}
         {#if phase >= 1}
-          <rect x="16" y="224" width="356" height="88" rx="10" fill="var(--bg)" stroke="var(--eos)" />
-          <text x="28" y="244" class="tag strong" style="fill: var(--eos)">{t('start stops · error:', '启动停止 · 报错：')}</text>
+          <rect data-gate-error x="16" y="224" width="356" height="88" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+          <text x="28" y="244" class="tag strong" style="fill: var(--eos)">{t('example A · expected ConfigPathError', '例子 A · 预期 ConfigPathError')}</text>
           <text x="28" y="266" class="mono">no field 'gpu_memory_fractions'</text>
           <text x="28" y="288" class="mono">did you mean: stages.thinker.gpu_memory_fraction</text>
         {/if}
         {#if phase >= 4}
           <line x1="628" y1="180" x2="628" y2="216" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#check-arrow)" />
           <rect data-factory-value x="392" y="224" width="312" height="88" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-          <text x="404" y="244" class="tag strong" style="fill: var(--accent)">{t("the value joins thinker's factory call:", '值进入 thinker 的工厂调用：')}</text>
+          <text x="404" y="244" class="tag strong" style="fill: var(--accent)">{t('example B · expected factory argument', '例子 B · 预期工厂参数')}</text>
           <text x="404" y="268" class="mono">total_gpu_memory_fraction = {THINKER_FRACTION}</text>
           <text x="404" y="288" class="tag">{t('injected because the factory declares it', '工厂声明了这个参数，值才被注入')}</text>
         {/if}
       {:else}
         {#each [
-          { y: 178, title: t('1 · real field?', '1 · 字段存在吗'), sub: t('when the file loads', '读文件时') },
-          { y: 268, title: t('2 · value fits?', '2 · 值装得下吗'), sub: t('when the file loads', '读文件时') },
-          { y: 358, title: t('3 · factory takes it?', '3 · 工厂接受吗'), sub: t('before the stage starts', 'stage 启动前') },
+          { x: 12, title: t('1 · real field?', '1 · 字段存在吗') },
+          { x: 106, title: t('2 · value fits?', '2 · 值装得下吗') },
+          { x: 200, title: t('3 · factory?', '3 · 工厂?') },
         ] as gate}
-          <rect x="12" y={gate.y} width="276" height="52" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="150" y={gate.y + 20} text-anchor="middle" class="tag strong">{gate.title}</text>
-          <text x="150" y={gate.y + 38} text-anchor="middle" class="tag">{gate.sub}</text>
+          <rect x={gate.x} y="154" width="88" height="44" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x={gate.x + 44} y="174" text-anchor="middle" class="tag strong">{gate.title}</text>
         {/each}
-        {#if phase >= 1}<text x="150" y="248" text-anchor="middle" class="tag" style="fill: var(--eos)">{t('✗ wrong name · refused', '✗ 写错名字 · 拒绝')}</text>{/if}
-        {#if phase >= 2}<text x="150" y="262" text-anchor="middle" class="tag" style="fill: var(--accent)">{t('✓ right name · found', '✓ 写对 · 字段存在')}</text>{/if}
-        {#if phase >= 3}<text x="150" y="338" text-anchor="middle" class="tag" style="fill: var(--accent)">{t(`✓ ${THINKER_FRACTION} stays ${THINKER_FRACTION}`, `✓ ${THINKER_FRACTION} 还是 ${THINKER_FRACTION}`)}</text>{/if}
-        {#if phase >= 4}<text x="150" y="428" text-anchor="middle" class="tag" style="fill: var(--accent)">{t('✓ factory has it · total_gpu_memory_fraction', '✓ 工厂有它 · total_gpu_memory_fraction')}</text>{/if}
+        {#if phase === 1}<text x="56" y="190" text-anchor="middle" class="tag strong" style="fill: var(--eos)">{t('✗ A', '✗ A')}</text>{/if}
         {#if phase >= 1}
-          <rect x="12" y="440" width="276" height="88" rx="10" fill="var(--bg)" stroke="var(--eos)" />
-          <text x="24" y="458" class="tag strong" style="fill: var(--eos)">{t('start stops · error:', '启动停止 · 报错：')}</text>
-          <text x="24" y="478" class="mono">no field 'gpu_memory_fractions'</text>
-          <text x="24" y="496" class="mono">did you mean:</text>
-          <text x="24" y="514" class="mono">stages.thinker.gpu_memory_fraction</text>
+          <rect data-gate-error x="12" y="206" width="276" height="40" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+          <text x="24" y="222" class="tag strong" style="fill: var(--eos)">{t('example A · expected ConfigPathError', '例子 A · 预期 ConfigPathError')}</text>
+          <text x="24" y="238" class="tag">{t('A stops at gate 1 · later gates skipped', 'A 停在第一关 · 后两关跳过')}</text>
         {/if}
         {#if phase >= 4}
-          <rect data-factory-value x="12" y="538" width="276" height="88" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-          <text x="24" y="556" class="tag strong" style="fill: var(--accent)">{t("the value joins thinker's factory call:", '值进入 thinker 的工厂调用：')}</text>
-          <text x="24" y="578" class="mono">total_gpu_memory_fraction = {THINKER_FRACTION}</text>
-          <text x="24" y="598" class="tag">{t('injected because the factory declares it', '工厂声明了这个参数，值才被注入')}</text>
+          <rect data-factory-value x="12" y="252" width="276" height="40" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="24" y="268" class="tag strong" style="fill: var(--accent)">{t('example B · expected factory argument', '例子 B · 预期工厂参数')}</text>
+          <text x="24" y="286" class="mono">total_gpu_memory_fraction = {THINKER_FRACTION}</text>
         {/if}
       {/if}
-      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Optional placement defaults use the signature.' : 'An explicit factory kwarg the factory does not declare is refused; optional placement defaults are injected only when declared.', phone ? 'placement 可选默认值按签名处理' : '显式 factory kwarg 若未声明会被拒绝；placement 可选默认值只在声明时注入。')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Checks run at load and before each stage starts.' : 'Checks run when the file loads and again before each stage starts.', '读文件时检查一遍，每个 stage 启动前再查一遍。')}</text>
+      {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('An explicit factory kwarg the factory does not declare is refused; optional placement defaults are injected only when declared.', '显式 factory kwarg 若未声明会被拒绝；placement 可选默认值只在声明时注入。')}</text>{/if}
+      {#if !phone}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Two independent source-derived examples; no public test or model run.', '两个独立构造例；未运行公开测试或模型。')}</text>{/if}
       {:else if scene === 21}
       <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Who owns gpu_id?' : 'Placement owns the GPU number', phone ? 'gpu_id 归谁管？' : 'GPU 编号由 placement 持有')}</text>

@@ -1759,17 +1759,17 @@ Step 35 returns to the configuration file and follows writable values through th
 
 ## Step 35 · Three checks before a line takes effect
 
-> **In one sentence:** The file is validated and values are coerced at load; explicit factory kwargs then get a signature check, while optional placement defaults are injected only when declared.
+> **In one sentence:** Constructed example A expects a wrong-name error at gate 1; separate constructed example B expects `0.78` to pass all three gates and reach the factory.
 
 ### On the stage
 
 The guide above the stage keeps one main example, request R (image + audio + question → text + speech), beside four regions: config (Steps 1–8), processes (9–27), request route (28–33), and field gates (34–40). The blue NOW card marks this step's region. Public side examples keep their own inputs and do not become earlier states of R.
 
-- The left card holds two edited lines from the same file as Step 1: `gpu_memory_fraction: 0.78` (correct) and `gpu_memory_fractions: 0.78` (a wrong name, one `s` too many).
+- Examples A and B are independent source-derived fixtures, not two lines in one file run. Example A contains only `gpu_memory_fractions: 0.78` under `stages.thinker`, with one `s` too many, and expects `ConfigPathError`. Example B contains only `gpu_memory_fraction: 0.78` and expects that value to reach the factory.
 - The three gates are the three checks. Gates 1 and 2 run when the file loads; gate 3 runs in the stage worker just before the stage starts.
-- The wrong name stops at gate 1. The red panel shows the error the start aborts with, including the suggested nearby field.
-- After the wrong name is refused, the correct `0.78` moves through gates 1, 2 and 3 in order. The blue panel then shows that same value arriving in the `thinker` factory call as `total_gpu_memory_fraction = 0.78`, injected because the factory declares that parameter.
-- An explicit factory kwarg the factory does not declare is refused at gate 3. Optional placement defaults are injected only when declared and otherwise omitted. A GPU-placed factory without a `gpu_id` parameter raises instead. The stage shows only the passing `total_gpu_memory_fraction` case.
+- Example A stops at gate 1. Its red panel shows the expected error, including the suggested nearby field. Gates 2 and 3 do not run for A.
+- Example B repeats Step 34's writable control in a separate run. Its `0.78` moves through gates 1, 2 and 3 in order. The blue panel shows that same value arriving in the `thinker` factory call as `total_gpu_memory_fraction = 0.78`, injected because the factory declares that parameter.
+- The final state places A's expected failure beside B's expected success. A does not recover and continue into B. An explicit factory kwarg the factory does not declare is refused at gate 3. Optional placement defaults are injected only when declared and otherwise omitted. A GPU-placed factory without a `gpu_id` parameter raises instead. The stage shows only B's passing `total_gpu_memory_fraction` case.
 
 ### The three checks
 
@@ -1779,11 +1779,11 @@ The guide above the stage keeps one main example, request R (image + audio + que
 
 ### The numbers on the stage
 
-`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 9–11 and Step 28; it adds nothing to the topology, only load-time checks and the separate factory-kwarg check.
+`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. A's expected outcome is `ConfigPathError`; B's expected outcome is `total_gpu_memory_fraction = 0.78`. Neither expectation belongs to the other fixture. The stage, process and hand-off counts are unchanged from Steps 9–11 and Step 28; it adds nothing to the topology, only load-time checks and the separate factory-kwarg check.
 
 ### Scope and sources
 
-The error text on the stage is shortened: the full message names the config class (`EngineStageConfig has no field … at 'stages.thinker'`), and `did you mean:` can list up to three nearby paths. This step reads the loading and worker code; it did not start the model. Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
+The error text on the stage is shortened: the full message names the config class (`EngineStageConfig has no field … at 'stages.thinker'`), and `did you mean:` can list up to three nearby paths. These two fixtures are source-derived constructions; no public test asserts these exact input-and-outcome pairs. This step reads the loading and worker code; it did not run the public tests or start the model. Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
 
 - YAML stage entries become patches: `sglang_omni/config/sources.py:380-404`.
 - Each patch compiles its path, requires writability and coerces the value: `sglang_omni/config/patch.py:137-163`; writability check: `sglang_omni/config/path.py:359-373`; internal paths: `sglang_omni/config/path.py:78-170`.
