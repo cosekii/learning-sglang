@@ -1,3 +1,23 @@
+## lane k1 · 2026-12-20 · Omni-210：Ch.18 Step 2 的构造、保存与读取顺序
+
+- **起点与范围**：HEAD＝`58ea6adfe5`，工作树干净。按 direction 和上一轮报告接最老合格 **Omni-210**，只修 Ch.18 Step 2 及 Step 1→2→3 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-210 留待固定复审。
+- **机制与来源**：固定 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf`。`generators.py:301-367` 在更新前构造 A 的请求体；`runtime.py:250-262,295-317` 在 adapter 返回后保存 `self.config` 和 `self.granted`，再发 `session.updated`；`session.py:125-148,176-202` 让 B 在后续 append 使用替换后的节点配置。台上不虚构常驻 `ReplyA` snapshot，candidate、adapter 和 chat-node 细节只放在标为「未画出」的源码背景。
+- **舞台修复**：A 先显示请求已构造，更新到来后才显示先于更新构造且不重建。session 记录从等待更新变为更新后保存，再发回执。B 先显示下一请求和 pending 值，完成时才显示读取新 prompt 和 sampling 设置。双语、手机和 reduced-motion 保留同一条 A→更新→保存→B 链。
+- **评审修复**：基线新增断言在 16 个状态中检出缺失顺序。pstack-reviewer 因配置模型不存在未运行，general reviewer 首轮给出 NO-GO，指出 adapter 同相、提前完成标签、手机缺生产者和实现名词过多。移除台上额外实现名并逐相修正后，复审只剩旧 transcript；重新生成后，同一 reviewer 终审 **scoped GO：Step 2 与 Step 1→2→3 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni210-review-final/after-review-final-report.json` 为 **18 entries、130 stage（含 2 reduced）＋16 deep states、failures=[]**，M1／S0／F0／X0。最低桌面／手机可见字 **10.975098／10.568266 CSS px**，controls 最大越界量 **−3.1875 px**。英中桌面、360／390／430 px、direct／previous、双语抽屉、ARIA 和逐相顺序均通过。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；transcript 双跑同 SHA-256 `f63fb14b7154e209502346d32bceb1610ba715ec7309a6b91c6b92fb510ad02f`、4 steps、0 flags；Step 2 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Step 2 三宽 mobile 均通过；`git diff --check` 通过。临时 ready 与 transcript 索引行均已恢复。一次并行英文 mobile 出现早期 hydration 的临时 FONT AUDIT，同命令单独重跑无布局问题也无 FONT AUDIT。
+- **证据边界与剩余**：代表图 `.bot/out/omni210-review-final/after-review-final-zh-390-direct-p7.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实 realtime session／服务器／模型、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取 Omni-211；Omni-218／219 保持 P2，不在本轮插队。
+- **复看**：`http://localhost:4969/learning-sglang/omni/ch/18-session-settings/?step=2`；检查使用本树 4969 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4969`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.18 Step 2（含 Step 1→2→3 接缝） | A 保留已经构造的请求，B 用新设置另造一个请求。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-210，Ch.18 Step 2 逐相展示 A 先构造、记录后保存、B 再读新设置，A 不回头重建。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni210-review-final/after-review-final-zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实 session／服务器／模型未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/18-session-settings/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-20 · Omni-209：Ch.23 Step 4 分清内部 Client 与外部调用方
 
 - **起点与范围**：HEAD＝`3fe3b4aa43`，工作树干净。按 direction 接最老合格 **Omni-209**，只修 Ch.23 Step 4 及 Step 3→4、Ch.23→24 交棒，不改 Steps 1–3 机制、其他章、其他书或 `.bot/memory/`。类型「修旧」，本轮未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-209 留待固定复审。
