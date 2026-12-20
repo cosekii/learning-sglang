@@ -4,12 +4,12 @@
 
 ### 图上是什么
 
-- 舞台明写新的构造 session，不接 Ch. 17 的 `item_1` 和修复历史。跨章的只有三个候选设置的名字。回答 A 已按 `temperature=0.2` 和 `max_tokens=64` 开始。
+- 舞台明写新的构造 session，不接 Ch. 17 的 `item_1` 和修复历史。跨章的只有三个候选设置的名字。回答 A 已按 `temperature=0.2` 和内部 chat 请求的 `max_tokens=64` 开始。
 - 末相逐项回答 Ch. 17 Step 5：`instructions` 到下一次 prompt；`temperature` 和 `max_new_tokens_per_unit` 到下一次回答；`max_sessions` 等服务器 profile 字段在重启后到下一次服务器运行。
 - session 就是这场正在进行的对话。范围指设置从什么时候开始生效。第一种是下一次 prompt，第二种是下一次回答，第三种是下一次服务器运行。
 - 更新请求新说明和 `temperature=0.8`。地图不会在 A 开始后把新值塞回 A。已存表示已经接受，请求修改表示客户端要求改动。
 - LLM 是 AI 语言模型，prompt 是它按顺序读取的消息，token 是一小段文本。`instructions` 是下一次 prompt 里的 system 说明。
-- sampling 为回答选择 token。temperature 控制 token 选择的随机程度，数值越高，选择越随机。公开的 `max_new_tokens_per_unit` 字段限制新生成的 token 数。
+- sampling 为回答选择 token。temperature 控制 token 选择的随机程度，数值越高，选择越随机。客户端更新里的公开字段 `max_new_tokens_per_unit` 限制新生成的 token 数。接受后，内部 chat 请求把这个上限写成 `max_tokens`。第 3 步的公开字段 `max_new_tokens` 是另一个协议字段，不是这两个名字的别名。
 - server 是运行这些 session 的程序，启动时读取 launch profile。服务器 profile 保存这些启动设置，不是客户端更新。构造的 `max_sessions` 修改是 16→32。
 - 末相把三种范围放在一起：下一 prompt、下一回答、下次服务器运行。这些卡按设置类型分类，不是一条流水线的三段。
 
@@ -37,7 +37,7 @@ $$T_A=0.2,\qquad T_U=0.8,\qquad M_A=64,\qquad M_U=128$$
 
 $$S_{\mathrm{sessions}}:16\rightarrow32$$
 
-A 的 0.2 和请求的 0.8 是两条不同记录。地图不对它们取平均，也不改写 A 的开始值。A 的 `internal max_tokens=64` 是公开 `max_new_tokens_per_unit=64` 的内部写法，舞台在公开更新旁标出这层对应；只有 B 的内部请求正文使用 `max_tokens=128`。profile 修改要先编辑，再由之后的服务器运行读取，不是同一个 `session.update` 的第三个字段。
+A 的 0.2 和请求的 0.8 是两条不同记录。地图不对它们取平均，也不改写 A 的开始值。舞台分开客户端更新层和内部 chat 请求层：接受的 `max_new_tokens_per_unit=64` 在 chat 请求中写成 `max_tokens=64`。只有 B 的内部请求正文使用 `max_tokens=128`。这是接受后的对应，不表示名字相近的协议字段可以互换。profile 修改要先编辑，再由之后的服务器运行读取，不是同一个 `session.update` 的第三个字段。
 
 ### 源码背景 · 未画出
 
@@ -59,7 +59,7 @@ A 的 0.2 和请求的 0.8 是两条不同记录。地图不对它们取平均�
 - 回答 A 的请求在后续 `session.update` 之前已经构造。它保留 `Answer in English.`、temperature 0.2 和 `max_tokens=64`。更新到来后，A 的卡片才加上「更新后不重建」。
 - session 记录先等待后续更新，再保存接受的值，`session.updated` 在保存后发出。
 - 下一次 prompt 的 system 行改为 `Answer in Chinese.`。prompt 是语言模型按顺序读取的消息，舞台上直接定义了这个消费者。
-- 回答 B 先作为值仍在等待的下一请求出现。完成后的卡片读取新 prompt 和 sampling 设置。公开的 `max_new_tokens_per_unit=128` 在 B 的内部 chat 请求正文中写成 `max_tokens=128`，它们是同一个构造上限在公开协议和内部请求层的名字。
+- 回答 B 先作为值仍在等待的下一请求出现。完成后的卡片读取新 prompt 和 sampling 设置。客户端更新的 `max_new_tokens_per_unit=128` 在 B 的内部 chat 请求正文中写成 `max_tokens=128`，它们是同一个构造上限在公开更新和内部请求层的名字。
 - 末相卡片保留这个顺序：A 的请求先构造 → 后续更新 → session 记录保存 → B 读取新设置。A 和 B 是同一构造 session 中的不同回答。手机上，最后一行还保留 `prompt: Answer in Chinese.` 和 A→更新→保存→B 的回顾。
 
 ### 公式
@@ -112,7 +112,7 @@ runtime 先通过 negotiation 构造候选配置和 granted 能力，等待 `ada
 - patch 是一组请求修改。u1、u2、u3 是对同一个 OPEN session 的三次独立更新，不是同一次请求的三种结果。
 - u1 同时请求 `other-model` 和 temperature 0.9。冻结指 session 进入 OPEN 后固定，所以 `cascade-demo ≠ other-model` 产生 `invalid_state · session field is frozen`。
 - u2 请求 temperature 0.9 和 `max_new_tokens=128`。协议里有这个字段，但这个构造 profile 的 sampling 清单只有 `temperature` 和 `max_new_tokens_per_unit`，没有 `max_new_tokens`。不支持就是指字段不在这份清单里。
-- u2 报 `not_applicable`，参数是 `session.sglang.sampling`，台上同时指出不支持的字段。名字相近的 `max_new_tokens` 和 `max_new_tokens_per_unit` 是两个不同字段。
+- u2 报 `not_applicable`，参数是 `session.sglang.sampling`，台上同时指出不支持的字段。协议认识公开的 `max_new_tokens` 字段，但这个 profile 拒绝它。它不同于公开的 `max_new_tokens_per_unit`；这两个公开字段也都不是内部 chat 请求的 `max_tokens`。
 - u1、u2 都没有 `session.updated`。其中看似合法的 temperature 也不会保存，两次拒绝后的已存 temperature 都仍是 0.8。
 - u3 先作为未确认的请求出现。下一相才保存 0.9 并发出 `session.updated`。末相保留两次拒绝后的 0.8 和 u3 接受后的 0.9。
 
@@ -168,7 +168,7 @@ $$C_3=\operatorname{merge}(C_0,\{T=0.9\})\Rightarrow\operatorname{accept}(C_3)$$
 
 - 第 1–3 步的构造 session 在这里命名为 S，供下一章接续。回答 A 是它当前的模型输出，下一 prompt 是回答 B 的模型输入，回答 B 是下一个模型输出。Ch. 19 继续使用这些相同记录。
 - `launch.yaml` 是保存服务器启动设置的文件，代表服务器 profile，不是第 2、3 步 S 的 Realtime `session.update` 字段。
-- 编辑只把 `max_sessions` 从 16 改为 32。`unit_ms=200` 表示服务器按 200 ms 的声音单元确认输入。`max_output_lead_ms=1000` 允许回答声音最多比实时提前一秒交付。两者都保持不变。
+- 编辑只把 `max_sessions` 从 16 改为 32。`unit_ms=200` 表示服务器按 200 ms 的声音单元确认输入。它计量声音时长，不计量 token，与 `max_new_tokens_per_unit` 无关。`max_output_lead_ms=1000` 允许回答声音最多比实时提前一秒交付。两者都保持不变。
 - 箭头表示服务器重启。下一次服务器运行读取修改后的 profile，最多同时有 32 个 session。`other launch settings` 概括本例之外的字段。
 - 底部地图同时保留 `SESSION S · REPLY A`、`NEXT PROMPT → REPLY B` 和 `NEXT SERVER RUN`，把两个模型回答及其输入与服务器 profile 分开。
 - 末相链条是 `16 → 修改 profile → 重启 → 同时 32 个 session`。这个数值变化不证明输出质量或容量结果。台上最后追问在回答 A、B 之前，S 创建时能覆盖什么。

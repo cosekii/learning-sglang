@@ -110,7 +110,7 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? (cur.scene === 'hot' ? 336 : 300) : 720);
-  const H = $derived(phone ? (cur.scene === 'scopes' ? 292 : cur.scene === 'hot' ? 325 : cur.scene === 'restart' ? 298 : 280) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
+  const H = $derived(phone ? (cur.scene === 'scopes' ? 292 : cur.scene === 'hot' ? 325 : cur.scene === 'restart' ? 298 : 312) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
   const stroke = (at: number) => phase === at ? 'var(--fg)' : 'var(--line)';
   const width = (at: number) => phase === at ? 3 : 1;
 </script>
@@ -133,13 +133,13 @@
       {#if cur.scene === 'scopes' && !phone}
         <rect x="30" y="100" width="660" height="82" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="48" y="126" class="small strong">{t('REPLY A · LIVE CONVERSATION · ALREADY RUNNING', '回答 A · 这场对话 · 已在运行')}</text>
-        <text x="48" y="153" class="code">temperature={SETTINGS_INITIAL_TEMPERATURE} · internal max_tokens={SETTINGS_INITIAL_MAX_TOKENS}</text>
+        <text x="48" y="153" class="code">temperature={SETTINGS_INITIAL_TEMPERATURE} · chat request max_tokens={SETTINGS_INITIAL_MAX_TOKENS}</text>
         <text x="48" y="173" class="tag">{t('scope = change timing · token = small text · LLM = AI language model', '范围 = 何时生效 · token = 一小段文本 · LLM = AI 语言模型')}</text>
 
         <rect x="30" y="198" width="660" height="76" rx="9" fill="var(--gen-soft)" stroke={stroke(1)} stroke-width={width(1)} />
         <text x="48" y="222" class="small strong">session.update</text>
         <text x="48" y="244" class="code">instructions + T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
-        <text x="48" y="265" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
+        <text x="48" y="265" class="code">client max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
 
         <rect x="30" y="298" width="204" height="190" rx="10" fill="var(--bg)" stroke={stroke(2)} stroke-width={width(2)} />
         <text x="48" y="325" class="small strong">1 · NEXT PROMPT</text>
@@ -155,7 +155,7 @@
         <text x="276" y="376" class="tag">{t('temperature = randomness', 'temperature = 随机程度')}</text>
         <text x="276" y="396" class="tag">{t('higher = more random', '越高 = 选择越随机')}</text>
         <text data-reply-temperature={phase >= 3 ? SETTINGS_UPDATED_TEMPERATURE : 'pending'} x="276" y="430" class="result">{phase >= 3 ? `${SETTINGS_INITIAL_TEMPERATURE} → ${SETTINGS_UPDATED_TEMPERATURE}` : t('pending', '等待')}</text>
-        <text x="276" y="454" class="tag">{t('public cap = new-token limit', '公开上限 = 新 token 数限制')}</text>
+        <text x="276" y="454" class="tag">{t('client update = new-token limit', '客户端更新 = 新 token 数限制')}</text>
         <text data-reply-token-cap={phase >= 3 ? SETTINGS_UPDATED_MAX_TOKENS : 'pending'} x="276" y="476" class="tag">{phase >= 3 ? `${SETTINGS_INITIAL_MAX_TOKENS} → ${SETTINGS_UPDATED_MAX_TOKENS} tokens` : t('pending', '等待')}</text>
 
         <rect x="486" y="298" width="204" height="190" rx="10" fill="var(--bg)" stroke={stroke(4)} stroke-width={width(4)} />
@@ -170,16 +170,16 @@
           <text x="360" y="510" text-anchor="middle" class="small strong">instructions → next prompt · temperature + max_new_tokens_per_unit → next reply</text>
           <text x="360" y="532" text-anchor="middle" class="small strong">{t('server profile → next server run · Ch. 17 Step 5 answered field by field', 'server profile → 下次服务器运行 · 逐项回答 Ch. 17 Step 5')}</text>
         </g>
-        <text x="360" y="554" text-anchor="middle" class="footnote">{t('Reply A: public max_new_tokens_per_unit = internal max_tokens', '回答 A：公开 max_new_tokens_per_unit = 内部 max_tokens')}</text>
+        <text x="360" y="554" text-anchor="middle" class="footnote">{t('accepted client max_new_tokens_per_unit → internal chat max_tokens', '接受的客户端 max_new_tokens_per_unit → 内部 chat max_tokens')}</text>
         <text x="360" y="570" text-anchor="middle" class="footnote">{t('Constructed settings; this chapter does not measure output quality.', '构造设置；本章不测量输出质量。')}</text>
       {:else if cur.scene === 'scopes'}
         <rect x="18" y="86" width="264" height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="28" y="101" class="small strong">A · {t('constructed, running', '构造例，运行中')}</text>
-        <text x="28" y="117" class="tag">T={SETTINGS_INITIAL_TEMPERATURE} · {SETTINGS_INITIAL_MAX_TOKENS}: {t('public cap = internal max_tokens', '公开上限 = 内部 max_tokens')}</text>
+        <text x="28" y="117" class="tag">T={SETTINGS_INITIAL_TEMPERATURE} · chat max_tokens={SETTINGS_INITIAL_MAX_TOKENS}</text>
         <text x="28" y="130" class="tag">{t('token = text piece · temperature = randomness', 'token = 一小段文本 · temperature = 随机选择')}</text>
         <g opacity={phase >= 1 ? 1 : 0.2}>
           <text x="18" y="149" class="code">update · T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
-          <text x="18" y="164" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
+          <text x="18" y="164" class="code">client max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
         </g>
         <g data-scope-map={phase >= 5} data-scope-answer={phase >= 5}>
           <rect x="18" y="170" width="264" height="33" rx="7" fill="var(--bg)" stroke={stroke(2)} stroke-width={width(2)} />
@@ -213,7 +213,7 @@
           <rect x="30" y="170" width="660" height="68" rx="9" fill="var(--gen-soft)" stroke={phase === 1 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 4 ? 3 : 1} />
           <text x="48" y="193" class="small strong">{phase >= 4 ? 'session.updated' : phase >= 1 ? t('later session.update', '后续 session.update') : t('waiting for a later update', '等待后续更新')}</text>
           <text x="48" y="214" class="code">T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
-          <text x="48" y="232" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
+          <text x="48" y="232" class="code">client max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
         </g>
 
         <g data-card="accepted-record">
@@ -227,7 +227,7 @@
           <text x="48" y="328" class="small strong">{phase >= 1 ? t('REPLY A · REQUEST BUILT BEFORE UPDATE', '回答 A · 请求先于更新构造') : t('REPLY A · REQUEST BUILT', '回答 A · 请求已构造')}</text>
           <text x="48" y="351" class="code">request: {SETTINGS_INITIAL_INSTRUCTIONS}</text>
           <text x="48" y="378" class="code">temperature: {SETTINGS_INITIAL_TEMPERATURE}</text>
-          <text x="48" y="405" class="code">max_tokens: {SETTINGS_INITIAL_MAX_TOKENS}</text>
+          <text x="48" y="405" class="code">chat max_tokens: {SETTINGS_INITIAL_MAX_TOKENS}</text>
           <text x="48" y="434" class="tag">{phase >= 1 ? t('not rebuilt after the update', '更新后不重建') : t('waiting for the later update', '等待后续更新')}</text>
         </g>
 
@@ -242,13 +242,13 @@
           <text x="393" y="328" class="small strong">{phase >= 6 ? t('REPLY B · REQUEST READS NEW SETTINGS', '回答 B · 请求读取新设置') : t('REPLY B · NEXT REQUEST', '回答 B · 下一请求')}</text>
           <text data-reply-b-instructions={phase >= 6 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="393" y="351" class="code">request: {phase >= 6 ? SETTINGS_UPDATED_INSTRUCTIONS : t('pending', '等待')}</text>
           <text data-reply-b-temperature={phase >= 6 ? SETTINGS_UPDATED_TEMPERATURE : 'pending'} x="393" y="378" class="code">temperature: {phase >= 6 ? SETTINGS_UPDATED_TEMPERATURE : t('pending', '等待')}</text>
-          <text data-reply-b-max-tokens={phase >= 6 ? SETTINGS_UPDATED_MAX_TOKENS : 'pending'} x="393" y="405" class="code">max_tokens: {phase >= 6 ? SETTINGS_UPDATED_MAX_TOKENS : t('pending', '等待')}</text>
+          <text data-reply-b-max-tokens={phase >= 6 ? SETTINGS_UPDATED_MAX_TOKENS : 'pending'} x="393" y="405" class="code">chat max_tokens: {phase >= 6 ? SETTINGS_UPDATED_MAX_TOKENS : t('pending', '等待')}</text>
           <text x="393" y="434" class="tag">{phase >= 6 ? t('new prompt + sampling for this request', '这个请求的新 prompt + sampling') : t('will read the next prompt + sampling', '将读取下一 prompt + sampling')}</text>
         </g>
 
         <text data-hot-recap={phase >= 7} x="360" y="560" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0}>{t('A request built → later update → session record saved → B reads new settings', 'A 请求先构造 → 后续更新 → session 记录保存 → B 读取新设置')}</text>
         <text data-hot-support-boundary x="360" y="614" text-anchor="middle" class="footnote">{t('No sampling support → profile can reject · constructed values', '不支持热 sampling 的 profile 可拒绝 · 数值为构造例')}</text>
-        <text x="360" y="630" text-anchor="middle" class="footnote">{t('public max_new_tokens_per_unit=128 → internal max_tokens=128', '公开 max_new_tokens_per_unit=128 → 内部 max_tokens=128')}</text>
+        <text x="360" y="630" text-anchor="middle" class="footnote">{t('accepted client max_new_tokens_per_unit=128 → internal chat max_tokens=128', '接受的客户端 max_new_tokens_per_unit=128 → 内部 chat max_tokens=128')}</text>
       {:else if cur.scene === 'hot'}
         <g data-card="hot-profile">
           <rect x="18" y="86" width="300" height="48" rx="7" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={stroke(2)} stroke-width={width(2)} />
@@ -260,7 +260,7 @@
           <rect x="18" y="140" width="300" height="44" rx="7" fill="var(--gen-soft)" stroke={phase === 1 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 4 ? 3 : 1} />
           <text x="28" y="153" class="small strong">{phase >= 4 ? 'session.updated' : phase >= 1 ? t('later session.update', '后续 session.update') : t('waiting', '等待')}</text>
           <text x="28" y="167" class="code">T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
-          <text x="28" y="181" class="code">max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
+          <text x="28" y="181" class="code">client max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
         </g>
         <g data-card="accepted-record">
           <rect x="18" y="188" width="300" height="30" rx="7" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={stroke(3)} stroke-width={width(3)} />
@@ -269,14 +269,14 @@
         </g>
         <g data-card="reply-a">
           <rect x="18" y="224" width="300" height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="28" y="237" class="small strong">A · {phase >= 1 ? t('built before update · not rebuilt', '先于更新构造 · 不重建') : t('request built', '请求已构造')}</text>
-          <text x="28" y="252" class="code">T={SETTINGS_INITIAL_TEMPERATURE} · max={SETTINGS_INITIAL_MAX_TOKENS} · {SETTINGS_INITIAL_INSTRUCTIONS}</text>
+          <text x="28" y="237" class="small strong">A · chat · {phase >= 1 ? t('built before update · not rebuilt', '先于更新构造 · 不重建') : t('request built', '请求已构造')}</text>
+          <text x="28" y="252" class="code">T={SETTINGS_INITIAL_TEMPERATURE} · max_tokens={SETTINGS_INITIAL_MAX_TOKENS} · {SETTINGS_INITIAL_INSTRUCTIONS}</text>
         </g>
         <g data-card="reply-b">
           <rect x="18" y="262" width="300" height="46" rx="7" fill="var(--bg)" stroke={stroke(6)} stroke-width={width(6)} />
           <text data-reply-b-instructions={phase >= 6 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="28" y="274" class="small strong">B · {phase >= 6 ? t('reads new settings', '读取新设置') : t('next request', '下一请求')} · {phase >= 6 ? SETTINGS_UPDATED_INSTRUCTIONS : t('pending', '等待')}</text>
           <text data-reply-b-temperature={phase >= 6 ? SETTINGS_UPDATED_TEMPERATURE : 'pending'} x="28" y="289" class="code">T={phase >= 6 ? SETTINGS_UPDATED_TEMPERATURE : t('pending', '等待')}</text>
-          <text data-reply-b-max-tokens={phase >= 6 ? SETTINGS_UPDATED_MAX_TOKENS : 'pending'} x="28" y="304" class="code">internal max_tokens={phase >= 6 ? SETTINGS_UPDATED_MAX_TOKENS : t('pending', '等待')}</text>
+          <text data-reply-b-max-tokens={phase >= 6 ? SETTINGS_UPDATED_MAX_TOKENS : 'pending'} x="28" y="304" class="code">chat max_tokens={phase >= 6 ? SETTINGS_UPDATED_MAX_TOKENS : t('pending', '等待')}</text>
         </g>
         <text data-next-prompt={phase >= 5 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} data-hot-recap={phase >= 7} x="18" y="319" class="small strong" text-decoration={phase === 5 ? 'underline' : 'none'} opacity={phase >= 5 ? 1 : 0}>{phase >= 7 ? t('prompt: Answer in Chinese. · A→update→saved→B', 'prompt: Answer in Chinese. · A→更新→保存→B') : t('next prompt: Answer in Chinese.', '下一 prompt: Answer in Chinese.')}</text>
       {/if}
@@ -312,7 +312,7 @@
           <g opacity={phase >= 4 ? 1 : 0}>
             <text data-unsupported-error={phase >= 4 ? 'not_applicable' : 'pending'} x="408" y="318" class="small strong">ERROR · not_applicable</text>
             <text x="408" y="340" class="tag">param: session.sglang.sampling</text>
-            <text x="408" y="362" class="tag">{t('protocol knows field · not in profile list', '协议含此字段 · 不在 profile 清单')}</text>
+            <text x="408" y="362" class="tag">{t('protocol knows · profile rejects', '协议含字段 · profile 拒绝')}</text>
           </g>
         </g>
 
@@ -324,8 +324,8 @@
           <text data-patch3-acknowledged={phase >= 6} x="408" y="461" class="tag">{phase >= 6 ? `session.updated · model ${SETTINGS_MODEL}` : t('requested · no acknowledgment yet', '已请求 · 尚未确认')}</text>
         </g>
         <text data-frozen-recap={phase >= 7} x="360" y="500" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0}>{t('u1 + u2 rejected as whole patches · u3 accepted alone', 'u1、u2 整体被拒绝 · u3 单独被接受')}</text>
-        <text x="360" y="534" text-anchor="middle" class="footnote">{t('profile sampling list = temperature, max_new_tokens_per_unit', 'profile 的 sampling 清单 = temperature、max_new_tokens_per_unit')}</text>
-        <text x="360" y="550" text-anchor="middle" class="footnote">{t('frozen = fixed after OPEN · each rejected patch saves nothing', '冻结 = OPEN 后固定 · 每个被拒绝的 patch 都不保存')}</text>
+        <text x="360" y="534" text-anchor="middle" class="footnote">{t('profile allows temperature + max_new_tokens_per_unit · public max_new_tokens is different', 'profile 允许 temperature、max_new_tokens_per_unit · 公开 max_new_tokens 是另一个字段')}</text>
+        <text x="360" y="550" text-anchor="middle" class="footnote">{t('internal chat uses max_tokens · frozen = fixed after OPEN · rejected patches save nothing', '内部 chat 用 max_tokens · 冻结 = OPEN 后固定 · 被拒绝的 patch 不保存')}</text>
       {:else if cur.scene === 'frozen'}
         <text x="18" y="82" class="tag">{t('model = language model · patch = one change set', 'model = 语言模型 · patch = 一组请求修改')}</text>
         <rect x="18" y="90" width="264" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -342,7 +342,7 @@
           <text x="28" y="198" class="code">u2 · max_new_tokens={SETTINGS_UPDATED_MAX_TOKENS} + T={SETTINGS_RETRY_TEMPERATURE}</text>
           <g opacity={phase >= 4 ? 1 : 0}>
             <text data-unsupported-error={phase >= 4 ? 'not_applicable' : 'pending'} x="28" y="214" class="tag">not_applicable · session.sglang.sampling</text>
-            <text x="28" y="230" class="tag">{t('protocol knows field · not in profile list', '协议含此字段 · 不在 profile 清单')}</text>
+            <text x="28" y="230" class="tag">{t('protocol knows · profile rejects', '协议含字段 · profile 拒绝')}</text>
           </g>
         </g>
         <g opacity={phase >= 5 ? 1 : 0} style="transition:opacity 300ms">
@@ -351,6 +351,8 @@
           <text data-patch3-acknowledged={phase >= 6} x="28" y="252" class="tag">u3 · T={SETTINGS_RETRY_TEMPERATURE} · {phase >= 6 ? 'session.updated' : t('requested', '已请求')}</text>
         </g>
         <text x="150" y="270" text-anchor="middle" class="footnote">{t('allowed = temperature + max_new_tokens_per_unit', '允许 = temperature、max_new_tokens_per_unit')}</text>
+        <text x="150" y="286" text-anchor="middle" class="footnote">{t('public max_new_tokens ≠ internal chat max_tokens', '公开 max_new_tokens ≠ 内部 chat max_tokens')}</text>
+        <text x="150" y="302" text-anchor="middle" class="footnote">{t('frozen = fixed after OPEN · rejected patches save nothing', '冻结 = OPEN 后固定 · 被拒绝的 patch 不保存')}</text>
       {/if}
 
       {#if cur.scene === 'restart' && !phone}
@@ -359,7 +361,7 @@
         <text x="48" y="151" class="tag">{t('launch.yaml = launch-settings file', 'launch.yaml = 启动设置文件')}</text>
         <text x="48" y="180" class="code">max_sessions:</text>
         <text data-profile-max-sessions={phase >= 1 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="48" y="210" class="result">{phase >= 1 ? `${SETTINGS_INITIAL_MAX_SESSIONS} → ${SETTINGS_UPDATED_MAX_SESSIONS}` : `${SETTINGS_INITIAL_MAX_SESSIONS} → ?`}</text>
-        <text x="48" y="238" class="code">unit_ms={SETTINGS_UNIT_MS} · input audio unit</text>
+        <text x="48" y="238" class="tag">unit_ms={SETTINGS_UNIT_MS} ms · {t('audio, not tokens', '声音，不是 token 上限')}</text>
         <text x="48" y="264" class="code">max_output_lead_ms={SETTINGS_MAX_OUTPUT_LEAD_MS}</text>
         <text x="48" y="287" class="tag">{t('audio may lead real time by 1,000 ms', '声音最多比实时提前 1,000 ms')}</text>
         <text x="48" y="315" class="tag">{t('other launch settings', '其他启动设置')}</text>
@@ -374,7 +376,7 @@
         <text x="444" y="128" class="small strong">NEXT SERVER RUN</text>
         <text data-next-run-cap={phase >= 3 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="444" y="160" class="code">max_sessions = {phase >= 3 ? SETTINGS_UPDATED_MAX_SESSIONS : t('pending', '等待')}</text>
         <text x="444" y="190" class="tag">{t('up to 32 sessions at once', '最多同时有 32 个 session')}</text>
-        <text x="444" y="224" class="code">unit_ms={SETTINGS_UNIT_MS} · input unit</text>
+        <text x="444" y="224" class="tag">unit_ms={SETTINGS_UNIT_MS} ms · {t('audio, not tokens', '声音，不是 token 上限')}</text>
         <text x="444" y="252" class="code">output lead={SETTINGS_MAX_OUTPUT_LEAD_MS} ms</text>
         <text x="444" y="286" class="tag">{t('unchanged fields keep their values', '未修改字段保持原值')}</text>
         <text x="444" y="315" class="tag">{t('the new run reads the profile', '新运行读取 profile')}</text>
@@ -400,7 +402,7 @@
         <rect x="18" y="86" width="264" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="28" y="100" class="small strong">profile · launch.yaml {t('file', '文件')}</text>
         <text data-profile-max-sessions={phase >= 1 ? SETTINGS_UPDATED_MAX_SESSIONS : 'pending'} x="28" y="115" class="code">max_sessions {phase >= 1 ? `${SETTINGS_INITIAL_MAX_SESSIONS}→${SETTINGS_UPDATED_MAX_SESSIONS}` : `${SETTINGS_INITIAL_MAX_SESSIONS}→?`}</text>
-        <text x="28" y="130" class="tag">unit_ms={SETTINGS_UNIT_MS} · {t('input audio unit', '输入声音单元')}</text>
+        <text x="28" y="130" class="tag">unit_ms={SETTINGS_UNIT_MS} ms · {t('audio, not tokens', '声音，不是 token 上限')}</text>
         <text x="28" y="146" class="tag">lead={SETTINGS_MAX_OUTPUT_LEAD_MS} ms · {t('early audio limit', '声音提前量上限')}</text>
         <g opacity={phase >= 2 ? 1 : 0.14}><text x="150" y="160" text-anchor="middle" class="small strong">↓ {t('restart server', '重启服务器')}</text></g>
         <rect x="18" y="168" width="264" height="44" rx="7" fill="var(--bg)" stroke={stroke(3)} stroke-width={width(3)} />

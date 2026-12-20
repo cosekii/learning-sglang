@@ -1,3 +1,27 @@
+## lane k1 · 2026-12-20 · Omni-211：Ch.18 四种相似字段按层区分
+
+- **起点与范围**：HEAD＝`b9f6293fea`，工作树干净。按 direction 和上一轮报告接最老合格 **Omni-211**，只修 Ch.18 四步及 Ch.17 Step 5→Ch.18 Steps 1→2→3→4 接缝，不改其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-211 留待固定复审。
+- **来源与层次**：固定 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf`。`schema.py:134-160` 同时定义公开的 `max_new_tokens_per_unit` 与另一个公开字段 `max_new_tokens`；`generators.py:301-367` 在内部 chat 请求体写 `max_tokens`；`full_duplex_guide.md:1685-1688` 给出 `unit_ms=200` 的声音单元。公开字段经接受后才映射到内部请求字段，不把三个名字写成可互换的别名。
+- **舞台修复**：Step 1 标出客户端更新与内部 chat 请求两层。Step 2 保留 A 不重建、B 读取新设置的顺序，并明确 128 的接受后映射。Step 3 写成协议认识 `max_new_tokens`、这个 profile 拒绝，同时分开 `max_new_tokens_per_unit` 和内部 `max_tokens`。Step 4 写成 `unit_ms=200 ms` 计量声音，不数 token。caption、数值、相位和既有拒绝／重启机制未改。
+- **独立复核**：general reviewer 给出 **scoped GO：Omni-211 与指定接缝为 12/12、23/24、0 内容洞、0 最终显示洞**，must-fix 0。原十二项第 1 条仍是 1/2，因为 Step 1 承接 Ch.17 的问题而没有另起数字代价；本轮没有新增扣分。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni211-layer-matrix/after-r3-report.json` 为 **32 entries、56 stage＋24 deep states、failures=[]**，M4／S0／F0／X0。最低桌面／手机可见字 **10.975098／11.55 CSS px**，controls 最大越界量 **−16.203125 px**。既有 Step 2 全相回归 `.bot/out/omni211-step2-full/after-report.json` 为 **18 entries、130 stage＋16 deep states、failures=[]**。
+- **证据纠错**：基线源码探针检出 4 个缺失层次标签，修后归零。首轮矩阵探针把 `\s` 错写成页面里的 `/s+/g`，导致采集文本丢失字母 s；修正探针后重跑。Step 1 previous 入口另改用 roster 实际相连的 Ch.17 Step 5，最终 32 项全过。审计脚本与图像留在 `.bot/out/`，不把探针错误记成教程缺陷。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；transcript 双跑同 SHA-256 `11f625a495102279a476ce8c8059b4b80814a3e515aa8985fb7bda1aa77acd4d`、4 steps、0 flags；四步 readability 均为 **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文四步三宽 mobile 均通过；`git diff --check` 通过。临时 ready 与 transcript 索引行均已恢复。
+- **证据边界与剩余**：代表图 `.bot/out/omni211-layer-matrix/after-r3-s3-zh-390-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实 realtime session／服务器／模型、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取 Omni-212；Omni-218／219 保持 P2，不在本轮插队。
+- **复看**：`http://localhost:4969/learning-sglang/omni/ch/18-session-settings/?step=3`；检查使用本树 4969 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4969`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.18 Step 1 | 客户端改公开上限，chat 请求用另一个名字保存接受的上限。 | 12 | 23 | 0 | 0 |
+| Ch.18 Step 2 | A 的请求不重建，B 才把公开上限写成 chat 的 `max_tokens`。 | 12 | 24 | 0 | 0 |
+| Ch.18 Step 3 | 协议认识 `max_new_tokens`，但这个 profile 不收；它不是 chat 的 `max_tokens`。 | 12 | 24 | 0 | 0 |
+| Ch.18 Step 4 | `unit_ms` 量声音时间，不数 token。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-211，Ch.18 四步分清客户端公开字段、协议拒绝字段、内部 chat 字段和声音时间。
+general reviewer 终审 scoped GO：12/12、23/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni211-layer-matrix/after-r3-s3-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 session／服务器／模型未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/18-session-settings/?step=3`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-20 · Omni-210：Ch.18 Step 2 的构造、保存与读取顺序
 
 - **起点与范围**：HEAD＝`58ea6adfe5`，工作树干净。按 direction 和上一轮报告接最老合格 **Omni-210**，只修 Ch.18 Step 2 及 Step 1→2→3 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-210 留待固定复审。

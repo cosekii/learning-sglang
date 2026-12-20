@@ -4,12 +4,12 @@
 
 ### On the stage
 
-- The stage declares a new constructed session and explicitly excludes Ch. 17's `item_1` and repaired history. Only the three candidate field names cross the chapter boundary. Reply A has already started with `temperature=0.2` and `max_tokens=64`.
+- The stage declares a new constructed session and explicitly excludes Ch. 17's `item_1` and repaired history. Only the three candidate field names cross the chapter boundary. Reply A has already started with `temperature=0.2` and internal chat-request `max_tokens=64`.
 - The final map answers Ch. 17 Step 5 field by field: `instructions` reaches the next prompt; `temperature` and `max_new_tokens_per_unit` reach the next reply; server-profile fields such as `max_sessions` reach the next server run after restart.
 - A session is this live conversation. A scope is the time when a setting takes effect. The first scope is the next prompt, the second is the next reply and the third is the next server run.
 - The update asks for new instructions and `temperature=0.8`. The map does not apply it to reply A after A has started. Saved means accepted; requested means the client asked for a change.
 - The LLM is the AI language model. A prompt is the ordered messages it reads, and a token is a small piece of text. `instructions` are the system text in the next prompt.
-- Sampling chooses tokens for a reply. Temperature controls token-choice randomness; higher values make choices more random. The public `max_new_tokens_per_unit` field caps newly generated tokens.
+- Sampling chooses tokens for a reply. Temperature controls token-choice randomness; higher values make choices more random. The public client-update field `max_new_tokens_per_unit` caps newly generated tokens. After acceptance, the internal chat request writes that cap as `max_tokens`. Step 3's public `max_new_tokens` is a different protocol field, not an alias for either name.
 - The server is the program that runs these sessions and reads its launch profile when it starts. A server profile holds those launch settings, not a client update. Its constructed `max_sessions` change is 16→32.
 - The final line joins all three scopes: next prompt, next reply and next server run. The cards are alternatives by setting type, not three stages in one pipeline.
 
@@ -37,7 +37,7 @@ $$T_A=0.2,\qquad T_U=0.8,\qquad M_A=64,\qquad M_U=128$$
 
 $$S_{\mathrm{sessions}}:16\rightarrow32$$
 
-Reply A's 0.2 and the requested 0.8 are different records. The map does not average them or rewrite A's starting value. Reply A's `internal max_tokens=64` is the internal form of the public `max_new_tokens_per_unit=64`; the stage labels this mapping beside the public update. Only reply B's internal request body uses `max_tokens=128`. The profile change is an edit plus a later server run, not a third field in the same `session.update`.
+Reply A's 0.2 and the requested 0.8 are different records. The map does not average them or rewrite A's starting value. The stage separates the client-update layer from the internal chat-request layer: an accepted `max_new_tokens_per_unit=64` becomes `max_tokens=64` in the chat request. Only reply B's internal request body uses `max_tokens=128`. This is a mapping after acceptance, not a claim that similarly named protocol fields are interchangeable. The profile change is an edit plus a later server run, not a third field in the same `session.update`.
 
 ### Source background · not drawn
 
@@ -59,7 +59,7 @@ Sources: `docs/developer_reference/full_duplex_guide.md:1685-1688,1744-1767`.
 - Reply A's request is already built before the later `session.update`. It keeps `Answer in English.`, temperature 0.2 and `max_tokens=64`. When the update arrives, A's card adds `not rebuilt after the update`.
 - The session record first waits for the later update, then saves the accepted values. `session.updated` follows that save.
 - The next prompt changes its system line to `Answer in Chinese.` A prompt is the ordered messages the language model reads; this consumer is defined on the slide itself.
-- Reply B begins as the next request with pending values. Its completed card reads the new prompt and sampling settings. The public `max_new_tokens_per_unit=128` becomes `max_tokens=128` in B's internal chat request body. Those are the public and internal names for this constructed cap.
+- Reply B begins as the next request with pending values. Its completed card reads the new prompt and sampling settings. The client update's `max_new_tokens_per_unit=128` becomes `max_tokens=128` in B's internal chat request body. Those are the public-update and internal-request names for this constructed cap.
 - The final cards preserve the order: A's request built → later update → session record saved → B reading the new settings. A and B are different replies in one constructed session. On phones, the last row also keeps `prompt: Answer in Chinese.` beside the A→update→saved→B recap.
 
 ### Formula
@@ -112,7 +112,7 @@ Sources: `docs/developer_reference/full_duplex_guide.md:1519,1744-1753`; `sglang
 - A patch is one requested set of setting changes. Events u1, u2 and u3 are three separate updates to the same OPEN session, not three outcomes of one request.
 - u1 requests `other-model` and temperature 0.9 together. `frozen` means fixed after OPEN, so `cascade-demo ≠ other-model` produces `invalid_state · session field is frozen`.
 - u2 requests temperature 0.9 and `max_new_tokens=128`. The protocol includes this field, but this constructed profile's sampling list contains `temperature` and `max_new_tokens_per_unit`, not `max_new_tokens`. `unsupported` means that the field is absent from that list.
-- u2 fails with `not_applicable`, parameter `session.sglang.sampling`, and the visible unsupported-field explanation. The similarly named `max_new_tokens` and `max_new_tokens_per_unit` are different fields.
+- u2 fails with `not_applicable`, parameter `session.sglang.sampling`, and the visible unsupported-field explanation. The protocol knows the public `max_new_tokens` field, but this profile rejects it. It differs from public `max_new_tokens_per_unit`, and neither public field is the internal chat-request field `max_tokens`.
 - Neither u1 nor u2 emits `session.updated`. Their valid-looking temperature parts stay unsaved, and the saved temperature remains 0.8 after each rejection.
 - u3 first appears as a request without an acknowledgment. The next phase saves 0.9 and emits `session.updated`. The final history keeps both rejections at 0.8 and u3's acceptance at 0.9.
 
@@ -168,7 +168,7 @@ Sources: `sglang_omni/serve/realtime/negotiation.py:19-29,33-59,64-86,111-125,18
 
 - The constructed session from Steps 1–3 is named S for the handoff. Reply A is its current model output, the next prompt is model input for reply B, and reply B is its next model output. These are the same records Ch. 19 uses.
 - `launch.yaml` is the file holding the server's launch settings. It represents the server profile, not fields of S's Realtime `session.update` used in Steps 2 and 3.
-- The edit changes only `max_sessions` from 16 to 32. `unit_ms=200` means the server acknowledges input audio in 200 ms units. `max_output_lead_ms=1000` allows reply audio to be delivered up to one second ahead of real time. Both stay unchanged.
+- The edit changes only `max_sessions` from 16 to 32. `unit_ms=200` means the server acknowledges input audio in 200 ms units. It measures audio time, not tokens, and is unrelated to `max_new_tokens_per_unit`. `max_output_lead_ms=1000` allows reply audio to be delivered up to one second ahead of real time. Both stay unchanged.
 - The arrow is a server restart. The next server run reads the edited profile and allows up to 32 sessions at once. `other launch settings` summarizes fields outside this example.
 - The bottom map keeps `SESSION S · REPLY A`, `NEXT PROMPT → REPLY B`, and `NEXT SERVER RUN` together. It separates the two model replies and their input from the server profile.
 - The final chain is `16 → edit profile → restart → 32 sessions at once`. No quality or capacity result follows from that numeric change. The visible closing question asks what S could override when it was created before replies A and B.
