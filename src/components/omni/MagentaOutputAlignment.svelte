@@ -31,8 +31,8 @@
     caption: `A three-frame request joins calls 0–${MRT3_BATCH_SHARED_CALLS - 1}, then leaves. The nine-frame request finishes alone.`,
     captionZh: `三帧请求加入第 0–${MRT3_BATCH_SHARED_CALLS - 1} 次调用，随后离开。九帧请求再独自完成。`,
   }, {
-    caption: 'Nine aligned frames become a music file. Base64 carries its bytes inside the HTTP response.',
-    captionZh: '九帧声音变成音乐文件。base64 把字节装进 HTTP 响应。',
+    caption: "The server's internal Client packs nine frames into WAV. The external cookbook caller decodes the response.",
+    captionZh: '服务器内部的 Client 把九帧装进 WAV。cookbook 调用方解码响应。',
   }];
   const frames = Array.from({ length: MRT3_OFFLINE_INPUT_FRAMES }, (_, i) => i);
   const rawFrames = Array.from({ length: MRT3_OFFLINE_ENGINE_FRAMES }, (_, i) => i);
@@ -137,11 +137,11 @@
   const outputRows = [
     { key: 'aligned', file: () => t(phone ? 'sound measurement · 2 sound tracks' : 'offline.py:217 · sound measurement · 2 sound tracks', phone ? '一次声音测量 · 2 条音轨' : 'offline.py:217 · 一次声音测量 · 2 条音轨'), detail: () => t(phone ? `L: ${MRT3_OFFLINE_INPUT_FRAMES} × ${MRT3_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} = ${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} / track` : `L: ${MRT3_SAMPLE_RATE.toLocaleString('en-US')} measurements/s × 0.040 s = ${MRT3_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} · ${MRT3_OFFLINE_INPUT_FRAMES} × ${MRT3_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} = ${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} / track`, `L：${MRT3_OFFLINE_INPUT_FRAMES} × ${MRT3_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} = ${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} / 音轨`) },
     { key: 'pcm', file: () => t('bit = one 0 or 1 · 8 bits = 1 B (byte)', 'bit = 一个 0 或 1 · 8 bits = 1 B（字节）'), detail: () => t(`${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} × ${MRT3_STEREO_CHANNELS} = ${MRT3_OFFLINE_PCM_VALUES.toLocaleString('en-US')} values × 2 B = ${MRT3_OFFLINE_PCM_DATA_BYTES.toLocaleString('en-US')} B`, `${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')} × ${MRT3_STEREO_CHANNELS} = ${MRT3_OFFLINE_PCM_VALUES.toLocaleString('en-US')} 个值 × 2 B = ${MRT3_OFFLINE_PCM_DATA_BYTES.toLocaleString('en-US')} B`) },
-    { key: 'payload', file: () => t('relay → caller\'s audio reader', '中转 → 调用方的音频读取器'), detail: () => t(`decimal sound values · [2, ${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')}] · not the music file`, `小数声音值 · [2, ${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')}] · 不是音乐文件`) },
-    { key: 'wav', file: () => t('caller → music-file encoder', '调用方 → 音乐文件编码器'), detail: () => t(`${MRT3_WAV_HEADER_BYTES} B format header + ${MRT3_OFFLINE_PCM_DATA_BYTES.toLocaleString('en-US')} B = ${MRT3_OFFLINE_WAV_BYTES.toLocaleString('en-US')} B`, `${MRT3_WAV_HEADER_BYTES} B 格式头 + ${MRT3_OFFLINE_PCM_DATA_BYTES.toLocaleString('en-US')} B = ${MRT3_OFFLINE_WAV_BYTES.toLocaleString('en-US')} B`) },
+    { key: 'payload', file: () => t('server Client · set_audio_data · internal', '服务器内部 Client · set_audio_data'), detail: () => t(`decimal sound values · [2, ${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')}] · not the music file`, `小数声音值 · [2, ${MRT3_OFFLINE_SAMPLES_PER_CHANNEL.toLocaleString('en-US')}] · 不是音乐文件`) },
+    { key: 'wav', file: () => t('server Client · completion → encode_wav', '服务器 Client · completion → encode_wav'), detail: () => t(`${MRT3_WAV_HEADER_BYTES} B format header + ${MRT3_OFFLINE_PCM_DATA_BYTES.toLocaleString('en-US')} B = ${MRT3_OFFLINE_WAV_BYTES.toLocaleString('en-US')} B`, `${MRT3_WAV_HEADER_BYTES} B 格式头 + ${MRT3_OFFLINE_PCM_DATA_BYTES.toLocaleString('en-US')} B = ${MRT3_OFFLINE_WAV_BYTES.toLocaleString('en-US')} B`) },
     { key: 'base64', file: () => t(`3 B → 4 characters · ${MRT3_OFFLINE_WAV_BYTES.toLocaleString('en-US')} = 3 × ${MRT3_BASE64_FULL_GROUPS.toLocaleString('en-US')} + ${MRT3_BASE64_REMAINDER}`, `3 B → 4 个字符 · ${MRT3_OFFLINE_WAV_BYTES.toLocaleString('en-US')} = 3 × ${MRT3_BASE64_FULL_GROUPS.toLocaleString('en-US')} + ${MRT3_BASE64_REMAINDER}`), detail: () => t(phone ? `${MRT3_BASE64_GROUPS.toLocaleString('en-US')}×4=${MRT3_OFFLINE_BASE64_CHARS.toLocaleString('en-US')} · one '=' completes group · ≈4/3 size` : `${MRT3_BASE64_GROUPS.toLocaleString('en-US')} × 4 = ${MRT3_OFFLINE_BASE64_CHARS.toLocaleString('en-US')} · one '=' completes the last group · ≈ 4/3 size`, `${MRT3_BASE64_GROUPS.toLocaleString('en-US')} × 4 = ${MRT3_OFFLINE_BASE64_CHARS.toLocaleString('en-US')} · 一个 = 补满末组 · 约 4/3 长度`) },
-    { key: 'http', file: () => t('openai_api.py · web response = text', 'openai_api.py · 网页响应 = 文本'), detail: () => t('choices[0].message.audio.data', 'choices[0].message.audio.data') },
-    { key: 'client', file: () => t('cookbook · the caller', 'cookbook · 调用方'), detail: () => t('decode base64 → accompaniment.wav', '解码 base64 → accompaniment.wav') },
+    { key: 'http', file: () => t('server openai_api.py · HTTP response = text', '服务器 openai_api.py · HTTP 响应 = 文本'), detail: () => t('choices[0].message.audio.data', 'choices[0].message.audio.data') },
+    { key: 'client', file: () => t('external cookbook caller · outside server', '外部 cookbook 调用方 · 服务器外'), detail: () => t('decode base64 → accompaniment.wav', '解码 base64 → accompaniment.wav') },
   ];
   const outputY = (i: number) => (phone ? 58 + i * 28 : 82 + i * 56);
   const outputHandoffPhase = outputRows.length;
@@ -355,7 +355,7 @@
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed example · source-derived · no test or timing run' : 'Constructed 9-frame + 3-frame example from generate_batch · no Python test, server, model, GPU or timing run', phone ? '构造例 · 按源码推导 · 未运行测试或计时' : '九帧与三帧构造例按 generate_batch 推导 · 未运行 Python 测试、服务器、模型、GPU 或计时')}</text>
       {:else}
-      <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'FILE → CALLER' : 'ALIGNED FRAMES → MUSIC FILE → CALLER', phone ? '文件 → 调用方' : '对齐帧变成音乐文件，再交给调用方')}</text>
+      <text x={phone ? 14 : 30} y={phone ? 16 : 28} class="title">{t(phone ? 'SERVER → COOKBOOK' : 'SERVER CLIENT → HTTP → COOKBOOK CALLER', phone ? '服务器 → cookbook' : '服务器 Client → HTTP → cookbook 调用方')}</text>
       {#if phone}<text x={14} y={34} class="pt">·</text>{/if}
       <text x={phone ? 26 : 30} y={phone ? 34 : 56} class="small">{t(phone ? '16-bit sound integers · base64 = bytes as text' : '16-bit sound integers · base64 = bytes rewritten as text', phone ? '16 位整数声音值 · base64 = 字节写成文本' : '16 位整数声音值 · base64 = 字节写成文本')}</text>
       {#if phone}
@@ -378,7 +378,7 @@
       {/each}
       {#if phase >= outputHandoffPhase}
         <g data-output-handoff="row-reuse">
-          <text x={W / 2} y={phone ? H - 58 : H - 42} text-anchor="middle" class="small strong">{t(phone ? "L's WAV with the caller · next chapter: new constructed A" : "L's WAV is with the caller. The next chapter starts a new constructed example A.", phone ? 'L 的 WAV 已交给调用方 · 下一章用新构造例 A' : 'L 的 WAV 已交给调用方。下一章换用新的构造例 A。')}</text>
+          <text x={W / 2} y={phone ? H - 58 : H - 42} text-anchor="middle" class="small strong">{t(phone ? "L's WAV: cookbook caller · next chapter: new constructed A" : "L's WAV is with the external cookbook caller. The next chapter starts a new constructed example A.", phone ? 'L 的 WAV 在 cookbook 调用方手中 · 下一章用新构造例 A' : 'L 的 WAV 已交给外部 cookbook 调用方。下一章换用新的构造例 A。')}</text>
           <text x={W / 2} y={phone ? H - 42 : H - 26} text-anchor="middle" class="small strong">{t(phone ? "A's row closes: what stays for B?" : "A's row closes; what stays stored for B? Later steps reset, overwrite and mask.", phone ? 'A 的行关闭后，给 B 留下什么？' : 'A 的数据行关闭后，给 B 留下什么？后续步骤再重置、覆盖、遮住。')}</text>
           {#if phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="small strong">{t('Steps 2–5 reset, overwrite, mask', '第 2–5 步再重置、覆盖、遮住')}</text>{/if}
         </g>

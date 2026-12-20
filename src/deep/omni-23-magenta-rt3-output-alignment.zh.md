@@ -206,11 +206,11 @@ $$O_i=C_i-P=N_i$$
 
 - 这条链接到第 3 步的同一组九个 L 对齐帧。采样是一次声音测量，立体声有两个声道。在 48,000 Hz 下，一个 40 ms 帧每声道有 $48,000\times0.040=1,920$ 个采样。九帧每声道有 $9\times1,920=17,280$ 个采样。
 - `waveform_to_int16` 把对齐波形转换成 PCM16。台上把这些值叫作 16 位整数，并说明一个 bit 是一个 0 或 1，8 bits 是 1 字节，所以每个值占 2 字节。九帧共有 34,560 个 int16 值，即 69,120 字节数据。
-- 中转数据交给调用方的音频读取器。代码里，`Client.set_audio_data` 接收 `audio_waveform_payload`：形状 `[2, 17,280]`、类型 `float32`、采样率 48,000 Hz。float32 用小数保存声音值。这个内部中转 payload 不是 WAV 文件，也不是最终 WAV 的字节布局。
-- 随后运行调用方的音乐文件编码器。代码里，`Client.completion` 调用 `audio_to_base64`，其中的 `encode_wav` 新建交错排列的 PCM16 数据，在 69,120 字节数据前写入描述格式的 44 字节文件头，得到 69,164 字节 WAV。
-- `audio_to_base64` 每三个 WAV 字节写成四个文本字符。这里 $69,164=3\times23,054+2$，所以 23,055 组产生 92,220 个字符，最后一组要补一个 `=`。base64 文本的长度约比 WAV 字节数多三分之一。HTTP JSON 响应是发回调用方的文本，它把这串字符放在 `choices[0].message.audio.data`。
-- 调用方解码这个字段并写入 `accompaniment.wav`。解码后的文件仍是同一份 WAV 字节；base64 只是传输文本，不是另一种声音格式。
-- 最后的交棒保留已经交给调用方的 L WAV，再引入**新的构造例 A**，它不是 L。台上追问 A 的数据行关闭后，给 B 留下什么。第 24 章第 1 步回答这个问题；第 2–5 步再展示获取时的重置、当前格覆盖和旧格 mask。
+- 中转数据到达 `Client`，它是服务器内部的 API 代码使用的工具，不是服务器外的 cookbook 调用方。`Client.set_audio_data` 接收 `audio_waveform_payload`：形状 `[2, 17,280]`、类型 `float32`、采样率 48,000 Hz。float32 用小数保存声音值。这个内部中转 payload 不是 WAV 文件，也不是最终 WAV 的字节布局。
+- 同一个服务器内部的 `Client.completion` 调用 `audio_to_base64`。其中的 `encode_wav` 新建交错排列的 PCM16 数据，在 69,120 字节数据前写入 44 字节文件头，得到 69,164 字节 WAV。
+- `audio_to_base64` 每三个 WAV 字节写成四个文本字符。这里 $69,164=3\times23,054+2$，所以 23,055 组产生 92,220 个字符，最后一组要补一个 `=`。base64 文本的长度约比 WAV 字节数多三分之一。服务器的非流式 HTTP 处理器把这串字符放进 JSON 响应的 `choices[0].message.audio.data`。
+- 服务器外的 cookbook 调用方解码这个字段并写入 `accompaniment.wav`。解码后的文件仍是同一份 WAV 字节；base64 只是传输文本，不是另一种声音格式。
+- 最后的交棒保留已经交给外部 cookbook 调用方的 L WAV，再引入**新的构造例 A**，它不是 L。台上追问 A 的数据行关闭后，给 B 留下什么。第 24 章第 1 步回答这个问题；第 2–5 步再展示获取时的重置、当前格覆盖和旧格 mask。
 
 ### 公式 · 同一组九帧立体声
 
@@ -256,17 +256,17 @@ $$L_{64}=4\times(23,054+1)=4\times23,055=92,220\ \mathrm{characters}$$
 
 ### 公开证据与边界
 
-`generate_batch` 分别对齐每个请求，调用 `waveform_to_int16`，再用 `keep_channels=True` 调用 `audio_waveform_payload`（`offline.py:216-225`；`engine.py:235-238`）。中转 helper 保留 `[channels, samples]` 形状，记录 `float32`，并附上 48,000 Hz 采样率（`utils/audio_payload.py:23-65`）。`Client.set_audio_data` 按这个形状和类型读出 `chunk.audio_data`，同时记录采样率（`client/client.py:715-741`）。
+`generate_batch` 分别对齐每个请求，调用 `waveform_to_int16`，再用 `keep_channels=True` 调用 `audio_waveform_payload`（`offline.py:216-225`；`engine.py:235-238`）。中转 helper 保留 `[channels, samples]` 形状，记录 `float32`，并附上 48,000 Hz 采样率（`utils/audio_payload.py:23-65`）。源码把 `Client` 明确写成「Internal client used by API adapters」（`client/client.py:120-121`）。它的 `set_audio_data` 按这个形状和类型读出 `chunk.audio_data`，同时记录采样率（`client/client.py:715-741`）。
 
-这个离线例只产生一个音频 chunk，所以 `Client.completion` 把它连同 48,000 Hz 采样率和 `audio_format="wav"` 交给 `audio_to_base64`（`client/client.py:231-241,330-347`）。如果有多个 chunk，会先拼接。`encode_wav` 截断采样范围，转换成 int16，把声道优先的数据转置成交错采样，再写入 44 字节文件头和 PCM16 数据（`client/audio.py:240-281`）。第二次转换说明内部 float32 payload 不能当成最终 WAV 字节。`audio_to_base64` 对编码后的 WAV 字节执行 `base64.b64encode`（`client/audio.py:634-648`）。
+这个离线例只产生一个音频 chunk，所以同一个服务器内部的 `Client.completion` 把它连同 48,000 Hz 采样率和 `audio_format="wav"` 交给 `audio_to_base64`（`client/client.py:231-241,330-347`）。如果有多个 chunk，会先拼接。`encode_wav` 截断采样范围，转换成 int16，把声道优先的数据转置成交错采样，再写入 44 字节文件头和 PCM16 数据（`client/audio.py:240-281`）。第二次转换说明内部 float32 payload 不能当成最终 WAV 字节。`audio_to_base64` 对编码后的 WAV 字节执行 `base64.b64encode`（`client/audio.py:634-648`）。
 
-请求包含音频模态时，非流式 HTTP 处理器把 `result.audio.data` 放进 `choices[0].message.audio.data`（`serve/openai_api.py:1101-1120,1132-1147`）。cookbook 的调用方读取这个字段，执行 `base64.b64decode`，再写入 `accompaniment.wav`（`docs/cookbook/magenta_rt3.md:75-103`）。
+请求包含音频模态时，服务器的非流式 HTTP 处理器把 `result.audio.data` 放进 `choices[0].message.audio.data`（`serve/openai_api.py:1101-1120,1132-1147`）。服务器外的 cookbook 调用方读取这个字段，执行 `base64.b64decode`，再写入 `accompaniment.wav`（`docs/cookbook/magenta_rt3.md:75-103`）。
 
 字节数按固定编码器和九帧形状推导。这里没有抓取服务器响应，也没有打印 base64 字符串。算式只检查长度，不检查实际听到的内容。这里没有运行 Python 测试、服务器、模型或 GPU。
 
 ### 接下来
 
-现在你可以跟着对齐帧走过内部音频 payload、PCM16 数据、WAV 文件头、base64 文本、HTTP JSON 字段和调用方的 WAV 文件。S 的三帧也走同样的打包路线；台上只用 L 保留一个代入例。
+现在你可以跟着对齐帧走过服务器内部的 `Client`、PCM16 数据、WAV 文件头、base64 文本、HTTP JSON 字段和外部 cookbook 调用方的 WAV 文件。S 的三帧也走同样的打包路线；台上只用 L 保留一个代入例。
 
 第 24 章第 1 步换用新的构造例 A，不再沿用 L。它展示 A 的数据行释放后 K/V 格仍然保留。第 2–5 步再解释获取时重置什么、B 覆盖哪些当前格，以及 mask 挡住哪些旧格。
 

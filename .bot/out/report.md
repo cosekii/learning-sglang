@@ -1,3 +1,23 @@
+## lane k1 · 2026-12-20 · Omni-209：Ch.23 Step 4 分清内部 Client 与外部调用方
+
+- **起点与范围**：HEAD＝`3fe3b4aa43`，工作树干净。按 direction 接最老合格 **Omni-209**，只修 Ch.23 Step 4 及 Step 3→4、Ch.23→24 交棒，不改 Steps 1–3 机制、其他章、其他书或 `.bot/memory/`。类型「修旧」，本轮未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-209 留待固定复审。
+- **来源与身份**：固定 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`。`client/client.py:120-121` 把 `Client` 定义为「Internal client used by API adapters」。台上的 `set_audio_data`、`completion → encode_wav` 和 HTTP handler 均标为服务器内部工作；cookbook 调用方标为服务器外的程序，读取 `choices[0].message.audio.data`，解码 base64 并写入 `accompaniment.wav`。caption、ARIA、双语 deep、MDX、生成 transcript 和 Ch.24 交棒使用同一身份。
+- **机制保持不变**：九帧、34,560 个 PCM16 值、69,120 B 数据、44 B 头、69,164 B WAV、92,220 个 base64 字符及全部相位未改。L 的 WAV 仍交给外部 cookbook 调用方，下一章仍换用新构造例 A；Steps 2–5 再 reset／overwrite／mask。
+- **定向审计**：新增逐相 actor 断言、旧措辞拒绝断言及 deep 来源断言。修复前六个 reduced 手机状态全部检出旧 caller 标签。最终 `.bot/out/omni209-independent-review/report-s4.json` 为 **13 entries、90 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；最低桌面／手机可见字 **11.823950／10.592159 CSS px**，手机 controls 最大底边 **809.875 < 844**。
+- **独立复核**：general reviewer 终审 **scoped GO：Step 4 与两条接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。其独立重跑同样为 90＋8 states、`failures=[]`，已回读报告确认。R1：「服务器里面的 Client 把 L 的九段声音装进 WAV，服务器外的 cookbook 调用方收到响应后，再解码出 accompaniment.wav。」真实儿童冷读未运行。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；transcript 双跑同 SHA-256 `e203308333ec6d57265fdc27b253d29bc27835ae6e7fb96335e0e9a9b7bac4f9`、4 steps、0 flags；Step 4 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Step 4 三宽 mobile 均通过；`git diff --check` 通过。临时 ready 与 transcript 索引行均已恢复。
+- **证据边界与剩余**：代表图 `.bot/out/omni209-audit-r2/s4-zh-390-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实服务器／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取 Omni-210；Omni-218／219 保持 P2，不在本轮插队。
+- **复看**：`http://localhost:4789/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=4`；检查使用本树 4789 dev server，轮末关闭，复看前运行 `npm run dev -- --background --port 4789`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.23 Step 4（含 Step 3→4、Ch.23→24 接缝） | 服务器里面的 Client 把九段声音装进 WAV，服务器外的 cookbook 调用方再解码保存。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-209，Ch.23 Step 4 分清服务器内部 Client 与服务器外的 cookbook 调用方。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni209-audit-r2/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实服务器／模型／GPU 未运行。
+本地页 `http://localhost:4789/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=4`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-20 · ML-247 · Step 1：逻辑不同值账不指定存储路径
 
 - **范围**：只修 Ch.45 Step 1 与 Step 1→2 接缝。caption、面板标题和脚注把 16-byte 账限定为逻辑不同值计数，不指定存储层或搬运路径；shared-memory 只留在 deep／出处的独立示例。16 FLOPs、32／16 bytes 和 C00→C11 未改，Steps 2–4、其他章、其他书和 `.bot/memory/` 未改。章保持 `ready:false`，临时 transcript 索引行已移除。
