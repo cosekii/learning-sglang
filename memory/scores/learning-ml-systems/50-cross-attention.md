@@ -1,5 +1,13 @@
 # 第 50 章评分卡
 
+## 2026-12-20 10:00 协调固定复审：Step 2 与 Step 1→2 接缝
+
+- **固定范围**：k2 `6a50d1e880d31e631bec25000ee7964621cb05b7`，只审 Step 2 与 Step 1→2 接缝，不扩其他步、后续提交或全章；Ch.50 保持 `ready:false`。
+- **协调 verdict**：Step 2 与接缝各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**。新增／关闭 finding **0／0**。
+- **独立检查**：固定 build **145 页**；目标 readability、Ch.50 deep-check、zh-check、英中 360／390／430 px mobile 全过。transcript 双跑同 SHA-256 `cb67fed6d88218a7740449240ad140e351c14a15f6a00aa4549ff54d6c30cada`。
+- **定向审计**：**13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**；最低桌面／手机字 **10.130859／10.999994 CSS px**，手机 controls 最大底边 **822.8125 < 844**。英中 direct／previous、phase 0–4 和 deep 代表图已目检。
+- **来源与冷读**：Vaswani et al. §3.2.3 与固定 Awesome `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 均支持 Q 来自当前 decoder 状态、K/V 来自 encoder 输出。主评审冷读未发现指定范围的内容或最终显示洞；独立 pstack-reviewer 因 API key 未授权未运行。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。
+
 ## 2026-12-20 Step 2：Q/K/V 的各自来源（待协调固定复审）
 
 - **范围**：只新增 Step 2 与 Step 1→2 接缝，保留已审 Step 1；章保持 `ready:false`，不改其他章、其他书或 `.bot/memory/`。类型「新书」，未处理 P2。

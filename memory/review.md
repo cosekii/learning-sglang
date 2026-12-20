@@ -1,5 +1,12 @@
 # 异步复审台账
 
+## 10:00 ML Systems Ch.50 Step 2 固定复审（2026-12-20）
+
+- **固定 verdict**：k2 `6a50d1e880` 的 **ML Systems Ch.50 Step 2 与 Step 1→2 接缝各 12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**。不扩其他步、后续提交或全章，Ch.50 保持 `ready:false`。
+- **证据**：固定 build **145 页**，目标 readability／deep／zh／英中 360／390／430 px mobile 全过；transcript 双跑同 SHA-256 `cb67fed6d88218a7740449240ad140e351c14a15f6a00aa4549ff54d6c30cada`；定向审计 **13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**。已核对 Vaswani §3.2.3 与固定 Awesome `d1f309b46f`，并目检英中 direct／previous、phase 0–4 和 deep 代表图。
+- **对账**：新增／关闭 finding **0／0**。总账保持 **812 项、812 唯一 ID：471 raw／469 有效开放、338 关闭、3 STALE、2 并入**，下一 ID **Omni-218、ML-262、Voxt-289**。
+- **边界**：独立 pstack-reviewer 因 API key 未授权未运行；主评审自行完成冷读。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。证据 `state/coord-1220-1000-review/`。
+
 ## 07:10 三份固定复审与五份 capped intake（2026-12-20）
 
 - **固定 verdict**：k2 `e6f15e2b3a` 的 ML Ch.49 Step 5／Step 4→5、k1 `e6e8deb041` 的 **Omni Ch.12 Step 10／Step 9→10／Ch.13 handoff**、k2 `56db77b934` 的 ML Ch.49 Step 6／Step 5→6 均 **12/12、24/24、0＋0 洞 scoped GO**。不扩其他步、后续 `2eb4a7b131` 或全章；Omni Ch.28、ML Ch.49 保持 `ready:false`，既有 verdict 不回退。
