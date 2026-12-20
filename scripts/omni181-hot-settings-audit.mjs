@@ -92,6 +92,10 @@ const stateExpression = `(() => {
     capability: attr('[data-sampling-capability]', 'data-sampling-capability'),
     acceptedRecord: attr('[data-accepted-record]', 'data-accepted-record'),
     acceptedInstructions: attr('[data-accepted-instructions]', 'data-accepted-instructions'),
+    adapterCall: attr('[data-adapter-call]', 'data-adapter-call'),
+    adapterInput: attr('[data-adapter-input]', 'data-adapter-input'),
+    runtimeSave: attr('[data-runtime-save]', 'data-runtime-save'),
+    publicConfig: attr('[data-public-config]', 'data-public-config'),
     nextPrompt: attr('[data-next-prompt]', 'data-next-prompt'),
     replyBInstructions: attr('[data-reply-b-instructions]', 'data-reply-b-instructions'),
     replyBTemperature: attr('[data-reply-b-temperature]', 'data-reply-b-temperature'),
@@ -127,9 +131,17 @@ function checkPhase(scope, phase, state, lang) {
   if (state.capability !== expectedCapability) fail(scope, `phase ${phase}: capability=${state.capability}, expected ${expectedCapability}`);
   if (state.acceptedRecord !== expectedRecord) fail(scope, `phase ${phase}: record=${state.acceptedRecord}, expected ${expectedRecord}`);
   if (phase >= 3 && state.acceptedInstructions !== 'Answer in Chinese.') fail(scope, `phase ${phase}: accepted instructions missing`);
+  const expectedAdapterCall = phase === 2 ? 'update_at_input' : phase === 3 ? 'returned' : 'pending';
+  const expectedAdapterInput = phase >= 3 ? 'candidate,accepted_samples' : 'pending';
+  const expectedRuntimeSave = phase >= 3 ? 'self.config,self.granted' : 'pending';
+  const expectedPublicConfig = phase >= 4 ? 'filtered-candidate' : 'pending';
+  if (state.adapterCall !== expectedAdapterCall) fail(scope, `phase ${phase}: adapter call=${state.adapterCall}, expected ${expectedAdapterCall}`);
+  if (state.adapterInput !== expectedAdapterInput) fail(scope, `phase ${phase}: adapter input=${state.adapterInput}, expected ${expectedAdapterInput}`);
+  if (state.runtimeSave !== expectedRuntimeSave) fail(scope, `phase ${phase}: runtime save=${state.runtimeSave}, expected ${expectedRuntimeSave}`);
+  if (state.publicConfig !== expectedPublicConfig) fail(scope, `phase ${phase}: public config=${state.publicConfig}, expected ${expectedPublicConfig}`);
   const orderText = lang === 'zh'
-    ? { aBuilt: '请求已构造', aBefore: '先于更新构造', aStable: '不重建', waiting: '等待更新', saved: '更新后保存', bNext: '下一请求', bReads: '读取新设置' }
-    : { aBuilt: 'request built', aBefore: 'built before update', aStable: 'not rebuilt', waiting: 'waits for update', saved: 'saved after update', bNext: 'next request', bReads: 'reads new settings' };
+    ? { aBuilt: '请求已构造', aBefore: '先于更新构造', aStable: '不重建', waiting: '等待更新', saved: 'self.config + self.granted', bNext: '下一请求', bReads: '读取新设置' }
+    : { aBuilt: 'request built', aBefore: 'built before update', aStable: 'not rebuilt', waiting: 'waits for update', saved: 'self.config + self.granted', bNext: 'next request', bReads: 'reads new settings' };
   const expectedA = phase >= 1 ? orderText.aBefore : orderText.aBuilt;
   if (!state.replyAText.toLowerCase().includes(expectedA.toLowerCase())) fail(scope, `phase ${phase}: reply A construction missing ${expectedA}; got ${state.replyAText}`);
   if (phase >= 1 && !state.replyAText.toLowerCase().includes(orderText.aStable.toLowerCase())) fail(scope, `phase ${phase}: reply A was not marked stable after the update`);
@@ -155,6 +167,8 @@ function checkPhase(scope, phase, state, lang) {
   if (state.recap !== String(phase >= 7)) fail(scope, `phase ${phase}: wrong recap state ${state.recap}`);
   const finalRequired = ['ports.hot_settings', 'supports_sampling_updates', 'Answer in English.', '0.2', '64'];
   if (!finalRequired.every((text) => state.visibleText.includes(text))) fail(scope, `phase ${phase}: causal input missing`);
+  const acknowledgmentRequired = ['accepted_samples', 'self.config', 'self.granted', 'public_config'];
+  if (phase >= 4 && !acknowledgmentRequired.every((text) => state.visibleText.includes(text))) fail(scope, `phase ${phase}: adapter/runtime/public acknowledgment record missing`);
   const plainHot = lang === 'zh' ? '打开后可改' : 'change after opening session';
   if (!state.visibleText.toLowerCase().includes(plainHot.toLowerCase())) fail(scope, `phase ${phase}: plain hot definition missing`);
   for (const [kind, items] of [['overflow', state.overflow], ['overlap', state.overlaps], ['containment', state.containment], ['color', state.colorFailures]]) {
@@ -193,7 +207,7 @@ async function deepCheck(scope, page, lang) {
   if (stage?.viewportWidth > 900 && stage.captionOverflow > 1) fail(scope, `drawer-open caption overflow ${stage.captionOverflow}`);
   if (result.expanded !== 'true' || !result.open || !result.focusInside) fail(scope, `drawer did not open with focus ${JSON.stringify(result)}`);
   if (result.bodyOverflow > 1 || result.documentOverflow > 1 || result.wide.length) fail(scope, `drawer overflow ${JSON.stringify(result)}`);
-  for (const text of ['ports.hot_settings', 'supports_sampling_updates', 'sampling', 'Answer in Chinese.']) {
+  for (const text of ['ports.hot_settings', 'supports_sampling_updates', 'sampling', 'Answer in Chinese.', 'adapter.update_at_input', 'accepted_samples', 'self.config', 'self.granted', 'public_config']) {
     if (!result.text.includes(text)) fail(scope, `drawer missing ${text}`);
   }
   if (lang === 'zh' && !result.text.includes('不支持热 sampling')) fail(scope, 'drawer missing unsupported-profile boundary');

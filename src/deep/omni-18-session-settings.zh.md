@@ -57,10 +57,11 @@ A 的 0.2 和请求的 0.8 是两条不同记录。地图不对它们取平均�
 
 - 这个构造 profile 定义 `hot = ports.hot_settings`，声明的字段是 `{instructions, sampling}`，它们可以在 session 打开后修改。能力卡把 `supports_sampling_updates` 从等待变成 true，因为这里声明了 `sampling`。不支持热 sampling 的 profile 可以拒绝这类修改。
 - 回答 A 的请求在后续 `session.update` 之前已经构造。它保留 `Answer in English.`、temperature 0.2 和 `max_tokens=64`。更新到来后，A 的卡片才加上「更新后不重建」。
-- session 记录先等待后续更新，再保存接受的值，`session.updated` 在保存后发出。
+- adapter 是把更新传给 session 的执行者。第 2 相，`adapter.update_at_input` 收到 negotiation 构造的 `candidate` 和 `accepted_samples`，后者是已经接受的声音样本数。candidate 含新说明、temperature 0.8 和上限 128。
+- adapter 返回后，runtime 才保存记录。runtime 是记录保存者：第 3 相分别写入 `self.config = candidate` 和 `self.granted = granted`。随后才出现 `session.updated`。回执里的 `public_config` 是 candidate 的深拷贝，但删掉 `reference_audio` 和 `tts_reference_audio`，不是这两个内部字段的另一个名字。
 - 下一次 prompt 的 system 行改为 `Answer in Chinese.`。prompt 是语言模型按顺序读取的消息，舞台上直接定义了这个消费者。
 - 回答 B 先作为值仍在等待的下一请求出现。完成后的卡片读取新 prompt 和 sampling 设置。客户端更新的 `max_new_tokens_per_unit=128` 在 B 的内部 chat 请求正文中写成 `max_tokens=128`，它们是同一个构造上限在公开更新和内部请求层的名字。
-- 末相卡片保留这个顺序：A 的请求先构造 → 后续更新 → session 记录保存 → B 读取新设置。A 和 B 是同一构造 session 中的不同回答。手机上，最后一行还保留 `prompt: Answer in Chinese.` 和 A→更新→保存→B 的回顾。
+- 末相卡片保留这个顺序：A 的请求先构造 → adapter 收到 candidate 和 accepted_samples → runtime 保存两份内部记录 → B 读取新设置。A 和 B 是同一构造 session 中的不同回答。手机上，最后一行还保留 `prompt: Answer in Chinese.` 和 A→adapter→runtime 保存→B 的回顾。
 
 ### 公式
 
@@ -92,7 +93,7 @@ $$\mathrm{sampling}\in H\Rightarrow C_s=true$$
 
 ### 源码背景 · 未画出
 
-runtime 先通过 negotiation 构造候选配置和 granted 能力，等待 `adapter.update_at_input`，再赋值 `self.config` 和 `self.granted`，最后把 `session.updated` 放进队列。session bridge 只为 `ports.hot_settings` 中实际变化的字段发送 `CONFIGURE`。正在工作的 chat 节点可以把这些设置留在 pending，所以回执不代表节点替换已经完成。
+session bridge 只为 `ports.hot_settings` 中实际变化的字段发送 `CONFIGURE`。正在工作的 chat 节点可以把这些设置留在 pending，所以回执不代表节点替换已经完成。runtime 保存内部记录后才构造 `public_config`，再把带这份公开记录深拷贝的 `session.updated` 放进队列。
 
 回答 A 的 `request_body()` 已把英文 system 消息序列化，并从旧 chat 节点配置读出 0.2 和 64。这个运行中的请求不会再次调用 `request_body()`。之后的 append 可以先应用 pending 替换，回答 B 的新 `request_body()` 再读出 0.8 和 128。源码没有单独的常驻 `ReplyA` snapshot 类，所以台上写的是构造的请求记录。能力为 false 时，negotiation 仍把 sampling 当作打开后固定的字段，之后的 sampling 修改可能报 `invalid_state · session field is frozen`。本步画的是支持热更新的分支。
 

@@ -57,10 +57,11 @@ Sources: `docs/developer_reference/full_duplex_guide.md:1685-1688,1744-1767`.
 
 - This constructed profile defines `hot = ports.hot_settings`, with `{instructions, sampling}` declared. Those fields may change after the session opens. The capability card changes `supports_sampling_updates` from pending to true because `sampling` is declared. A profile without sampling support can reject a sampling update.
 - Reply A's request is already built before the later `session.update`. It keeps `Answer in English.`, temperature 0.2 and `max_tokens=64`. When the update arrives, A's card adds `not rebuilt after the update`.
-- The session record first waits for the later update, then saves the accepted values. `session.updated` follows that save.
+- The adapter is the actor that passes the update to the session. In phase 2, `adapter.update_at_input` receives the negotiated `candidate` and `accepted_samples`, the count of audio samples already accepted. The candidate contains the new instructions, temperature 0.8 and cap 128.
+- The adapter returns before the runtime saves anything. The runtime is the record owner: it assigns `self.config = candidate` and `self.granted = granted` in phase 3. Only then does `session.updated` appear. Its `public_config` is a deep copy of the candidate with `reference_audio` and `tts_reference_audio` removed, not another name for the two internal fields.
 - The next prompt changes its system line to `Answer in Chinese.` A prompt is the ordered messages the language model reads; this consumer is defined on the slide itself.
 - Reply B begins as the next request with pending values. Its completed card reads the new prompt and sampling settings. The client update's `max_new_tokens_per_unit=128` becomes `max_tokens=128` in B's internal chat request body. Those are the public-update and internal-request names for this constructed cap.
-- The final cards preserve the order: A's request built → later update → session record saved → B reading the new settings. A and B are different replies in one constructed session. On phones, the last row also keeps `prompt: Answer in Chinese.` beside the A→update→saved→B recap.
+- The final cards preserve the order: A's request built → adapter receiving candidate and accepted_samples → runtime saving both internal records → B reading the new settings. A and B are different replies in one constructed session. On phones, the last row also keeps `prompt: Answer in Chinese.` beside the A→adapter→runtime saved→B recap.
 
 ### Formula
 
@@ -92,7 +93,7 @@ The next-prompt row deliberately leaves sampling out: temperature and token limi
 
 ### Source background · not drawn
 
-The runtime negotiates into a candidate and granted capabilities, waits for `adapter.update_at_input`, then assigns `self.config` and `self.granted` before enqueueing `session.updated`. The session bridge sends `CONFIGURE` only for changed fields declared hot by the graph. A busy chat node can hold those settings as pending, so the acknowledgment is not a replacement barrier.
+The session bridge sends `CONFIGURE` only for changed fields declared hot by the graph. A busy chat node can hold those settings as pending, so the acknowledgment is not a replacement barrier. The runtime builds `public_config` only after saving the internal records, then enqueues `session.updated` with a deep copy of that public record.
 
 Reply A's `request_body()` has already serialized its English system message and read 0.2 and 64 from the old chat-node config. Nothing calls `request_body()` again for that in-flight request. A later append can apply the pending replacement before reply B's fresh `request_body()` reads 0.8 and 128. No single persistent `ReplyA` snapshot class exists; the stage names the constructed request record instead. Negotiation keeps sampling admission-fixed when the capability is false, so a later sampling change can fail as `invalid_state · session field is frozen`. This step draws the supported branch.
 

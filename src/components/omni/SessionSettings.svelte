@@ -211,15 +211,15 @@
 
         <g data-card="hot-update">
           <rect x="30" y="170" width="660" height="68" rx="9" fill="var(--gen-soft)" stroke={phase === 1 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 4 ? 3 : 1} />
-          <text x="48" y="193" class="small strong">{phase >= 4 ? 'session.updated' : phase >= 1 ? t('later session.update', '后续 session.update') : t('waiting for a later update', '等待后续更新')}</text>
-          <text x="48" y="214" class="code">T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
-          <text x="48" y="232" class="code">client max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
+          <text data-adapter-call={phase === 2 ? 'update_at_input' : phase === 3 ? 'returned' : 'pending'} x="48" y="193" class="small strong">{phase >= 4 ? 'session.updated' : phase === 3 ? t('adapter returned · runtime = record owner', 'adapter 已返回 · runtime = 记录保存者') : phase === 2 ? t('adapter.update_at_input = passes update', 'adapter.update_at_input = 传递更新') : phase >= 1 ? t('later session.update', '后续 session.update') : t('waiting for a later update', '等待后续更新')}</text>
+          <text data-public-config={phase >= 4 ? 'filtered-candidate' : 'pending'} x="48" y="214" class="code">{phase >= 4 ? 'public_config = candidate − reference audio' : phase === 3 ? 'returned → runtime saves next' : phase === 2 ? 'input: candidate + accepted_samples' : `T ${SETTINGS_INITIAL_TEMPERATURE}→${SETTINGS_UPDATED_TEMPERATURE}`}</text>
+          <text x="48" y="232" class="code">{phase === 3 ? 'self.config + self.granted' : phase === 2 ? `candidate: ${SETTINGS_UPDATED_INSTRUCTIONS} · T=${SETTINGS_UPDATED_TEMPERATURE} · cap=${SETTINGS_UPDATED_MAX_TOKENS}` : `client max_new_tokens_per_unit ${SETTINGS_INITIAL_MAX_TOKENS}→${SETTINGS_UPDATED_MAX_TOKENS}`}</text>
         </g>
 
         <g data-card="accepted-record">
           <rect x="30" y="242" width="660" height="52" rx="9" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={stroke(3)} stroke-width={width(3)} />
-          <text x="48" y="264" class="small strong">{phase >= 3 ? t('SESSION RECORD · SAVED AFTER UPDATE', 'SESSION 记录 · 更新后保存') : t('SESSION RECORD · WAITS FOR UPDATE', 'SESSION 记录 · 等待更新')}</text>
-          <text data-accepted-record={phase >= 3 ? 'updated' : 'pending'} data-accepted-instructions={phase >= 3 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="48" y="286" class="code">{phase >= 3 ? `${SETTINGS_UPDATED_INSTRUCTIONS} · T=${SETTINGS_UPDATED_TEMPERATURE} · cap=${SETTINGS_UPDATED_MAX_TOKENS}` : t('pending new values', '等待新值')}</text>
+          <text data-adapter-input={phase >= 3 ? 'candidate,accepted_samples' : 'pending'} data-accepted-instructions={phase >= 3 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="48" y="264" class="small strong">{phase >= 3 ? t('ADAPTER RETURNED · candidate + accepted_samples', 'ADAPTER 已返回 · candidate + accepted_samples') : t('SESSION RECORD · WAITS FOR UPDATE', 'SESSION 记录 · 等待更新')}</text>
+          <text data-accepted-record={phase >= 3 ? 'updated' : 'pending'} data-runtime-save={phase >= 3 ? 'self.config,self.granted' : 'pending'} x="48" y="286" class="code">{phase >= 3 ? `runtime: self.config + self.granted · ${SETTINGS_UPDATED_INSTRUCTIONS} · T=${SETTINGS_UPDATED_TEMPERATURE} · cap=${SETTINGS_UPDATED_MAX_TOKENS}` : t('pending new values', '等待新值')}</text>
         </g>
 
         <g data-card="reply-a">
@@ -246,7 +246,7 @@
           <text x="393" y="434" class="tag">{phase >= 6 ? t('new prompt + sampling for this request', '这个请求的新 prompt + sampling') : t('will read the next prompt + sampling', '将读取下一 prompt + sampling')}</text>
         </g>
 
-        <text data-hot-recap={phase >= 7} x="360" y="560" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0}>{t('A request built → later update → session record saved → B reads new settings', 'A 请求先构造 → 后续更新 → session 记录保存 → B 读取新设置')}</text>
+        <text data-hot-recap={phase >= 7} x="360" y="560" text-anchor="middle" class="small strong" opacity={phase >= 7 ? 1 : 0}>{t('A request built → adapter(candidate, accepted_samples) → runtime saved → B reads new settings', 'A 请求先构造 → adapter(candidate, accepted_samples) → runtime 保存 → B 读取新设置')}</text>
         <text data-hot-support-boundary x="360" y="614" text-anchor="middle" class="footnote">{t('No sampling support → profile can reject · constructed values', '不支持热 sampling 的 profile 可拒绝 · 数值为构造例')}</text>
         <text x="360" y="630" text-anchor="middle" class="footnote">{t('accepted client max_new_tokens_per_unit=128 → internal chat max_tokens=128', '接受的客户端 max_new_tokens_per_unit=128 → 内部 chat max_tokens=128')}</text>
       {:else if cur.scene === 'hot'}
@@ -258,14 +258,14 @@
         </g>
         <g data-card="hot-update">
           <rect x="18" y="140" width="300" height="44" rx="7" fill="var(--gen-soft)" stroke={phase === 1 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 4 ? 3 : 1} />
-          <text x="28" y="153" class="small strong">{phase >= 4 ? 'session.updated' : phase >= 1 ? t('later session.update', '后续 session.update') : t('waiting', '等待')}</text>
-          <text x="28" y="167" class="code">T {SETTINGS_INITIAL_TEMPERATURE}→{SETTINGS_UPDATED_TEMPERATURE}</text>
-          <text x="28" y="181" class="code">client max_new_tokens_per_unit {SETTINGS_INITIAL_MAX_TOKENS}→{SETTINGS_UPDATED_MAX_TOKENS}</text>
+          <text data-adapter-call={phase === 2 ? 'update_at_input' : phase === 3 ? 'returned' : 'pending'} x="28" y="153" class="small strong">{phase >= 4 ? 'session.updated' : phase === 3 ? t('adapter returned · runtime = record owner', 'adapter 已返回 · runtime = 记录保存者') : phase === 2 ? t('adapter.update_at_input = passes update', 'adapter.update_at_input = 传递更新') : phase >= 1 ? t('later session.update', '后续 session.update') : t('waiting', '等待')}</text>
+          <text data-public-config={phase >= 4 ? 'filtered-candidate' : 'pending'} x="28" y="167" class="code">{phase >= 4 ? 'public_config = candidate − reference audio' : phase === 3 ? 'returned → runtime saves next' : phase === 2 ? 'candidate + accepted_samples' : `T ${SETTINGS_INITIAL_TEMPERATURE}→${SETTINGS_UPDATED_TEMPERATURE}`}</text>
+          <text x="28" y="181" class="code">{phase === 3 ? 'self.config + self.granted' : phase === 2 ? `candidate: Chinese · T=${SETTINGS_UPDATED_TEMPERATURE} · cap=${SETTINGS_UPDATED_MAX_TOKENS}` : `client max_new_tokens_per_unit ${SETTINGS_INITIAL_MAX_TOKENS}→${SETTINGS_UPDATED_MAX_TOKENS}`}</text>
         </g>
         <g data-card="accepted-record">
           <rect x="18" y="188" width="300" height="30" rx="7" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={stroke(3)} stroke-width={width(3)} />
-          <text data-accepted-instructions={phase >= 3 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="28" y="199" class="small strong">{phase >= 3 ? t('record · saved after update', '记录 · 更新后保存') : t('record · waits for update', '记录 · 等待更新')} · {phase >= 3 ? SETTINGS_UPDATED_INSTRUCTIONS : t('pending', '等待')}</text>
-          <text data-accepted-record={phase >= 3 ? 'updated' : 'pending'} x="28" y="214" class="code">{phase >= 3 ? `T=${SETTINGS_UPDATED_TEMPERATURE} · cap=${SETTINGS_UPDATED_MAX_TOKENS}` : t('pending', '等待')}</text>
+          <text data-adapter-input={phase >= 3 ? 'candidate,accepted_samples' : 'pending'} data-accepted-instructions={phase >= 3 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} x="28" y="199" class="small strong">{phase >= 3 ? t('adapter→runtime · candidate+accepted_samples', 'adapter→runtime · candidate+accepted_samples') : t('record · waits for update', '记录 · 等待更新')}</text>
+          <text data-accepted-record={phase >= 3 ? 'updated' : 'pending'} data-runtime-save={phase >= 3 ? 'self.config,self.granted' : 'pending'} x="28" y="214" class="code">{phase >= 3 ? `self.config + self.granted · T=${SETTINGS_UPDATED_TEMPERATURE} cap=${SETTINGS_UPDATED_MAX_TOKENS}` : t('pending', '等待')}</text>
         </g>
         <g data-card="reply-a">
           <rect x="18" y="224" width="300" height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -278,7 +278,7 @@
           <text data-reply-b-temperature={phase >= 6 ? SETTINGS_UPDATED_TEMPERATURE : 'pending'} x="28" y="289" class="code">T={phase >= 6 ? SETTINGS_UPDATED_TEMPERATURE : t('pending', '等待')}</text>
           <text data-reply-b-max-tokens={phase >= 6 ? SETTINGS_UPDATED_MAX_TOKENS : 'pending'} x="28" y="304" class="code">chat max_tokens={phase >= 6 ? SETTINGS_UPDATED_MAX_TOKENS : t('pending', '等待')}</text>
         </g>
-        <text data-next-prompt={phase >= 5 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} data-hot-recap={phase >= 7} x="18" y="319" class="small strong" text-decoration={phase === 5 ? 'underline' : 'none'} opacity={phase >= 5 ? 1 : 0}>{phase >= 7 ? t('prompt: Answer in Chinese. · A→update→saved→B', 'prompt: Answer in Chinese. · A→更新→保存→B') : t('next prompt: Answer in Chinese.', '下一 prompt: Answer in Chinese.')}</text>
+        <text data-next-prompt={phase >= 5 ? SETTINGS_UPDATED_INSTRUCTIONS : 'pending'} data-hot-recap={phase >= 7} x="18" y="319" class="small strong" text-decoration={phase === 5 ? 'underline' : 'none'} opacity={phase >= 5 ? 1 : 0}>{phase >= 7 ? t('prompt: Answer in Chinese. · A→adapter→runtime→B', 'prompt: Answer in Chinese. · A→adapter→runtime 保存→B') : t('next prompt: Answer in Chinese.', '下一 prompt: Answer in Chinese.')}</text>
       {/if}
 
       {#if cur.scene === 'frozen' && !phone}
