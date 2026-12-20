@@ -17,6 +17,25 @@ general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 144 页，
 截图 `.bot/out/ml49-step5-audit-final2/s5-zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
 本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/49-nvfp4-block-scales/?step=5`（server 轮末关闭）。
 
+## lane k1 · 2026-12-19 · Omni Ch.28 Step 8：裁掉重读采样并核对默认日程
+
+- **起点与范围**：HEAD＝`1b35eadac9`，Step 7 已有协调 scoped GO，工作树干净。最新 direction 要求继续当前写线，没有新指派 P0／P1；只新增 Step 8 与 Step 7→8 接缝、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 与 transcript roster 均已还原。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：同样的 18 个码换用另一个公开构造解码器，避免与 Step 7 的四采样 fixture 混写。延迟行 3、5、7 和最终第 8 行的窗口依次为 t0、t0–t2、t2–t4、t4–t5；后续窗口各裁一个旧帧。四段发 5、10、10、8 个采样，与整段解码的 33 个值完全相同。真实默认 N=8、initial=20、stride/follow-up=75、holdback=4，行 27、102、177 的 raw 总数为 20、95、170，游标为 20、91、166，新帧为 20、71、75；最后一次 flush 发余下声音。来源固定 `vocoder_scheduler.py:20-57,196-277`、`test_pipeline.py:1639-1678,1832-1884,1999-2082` 和 cookbook，未运行模型或声音解码。
+- **舞台与接缝**：七相依次改变当前窗口、裁剪量、新采样数、累计数、默认面板和 33/33 对照。末相及 reduced-motion 保留四条 window→trim→emit 记录、完整尾部、默认三次非最终日程和播放器消费者。两种视口都从 `HIGGS_DEFAULT_EVENTS` 渲染，并给出 95、170 的来源算式。Step 7 的「重读 t0 会不会播两次」由本步直接回答；本部分至此收束，不留下一个未回答的新问题。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在。general reviewer 首轮 NO-GO，指出新构造解码器未命名、中文丢掉非最终范围、默认面板绕过共享数据；修复后仅剩旧 transcript，重生成后同一 reviewer 终审 **scoped GO：Step 8 与 Step 7→8 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**。R1：「解码器重读旧帧作上下文，但裁剪让播放器每个采样只听到一次。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ch28-audit-s8-r5/report-s8.json` 为 **13 stage entries、79 states（含 2 reduced）＋8 deep states，M1／S0／F0／X0，`failures=[]`**；Step 7 接缝 `.bot/out/ch28-audit-s8-r5-seam-s7/report-s7.json` 为 **13 entries、68 states＋8 deep states，`failures=[]`**。最低桌面／手机字 **11.000006／11.000004 CSS px**，最大 controls 底边 **842 < 844 px**，每个手机相位都有首屏机制对象。负控把最终采样数改为 99，得到恰好 1 个预期 phase-4 失败并以 1 退出。
+- **硬门**：最终 build **144 页**，临时 ready 已恢复 `ready:false`；英中目标 mobile 通过；transcript 连跑同 SHA-256 `b36a4a4f0549e895dd784b01865b8cf00746ed8a656c8396d02649b0060f7f02`、8 steps、0 flags；Step 8 readability 0；deep-check 8 steps；zh-check all clear；`git diff --check` 通过。检查 URL 显式使用本树 4332，避免误用 4321 的既有服务。
+- **证据边界与剩余**：截图 `.bot/out/ch28-audit-s8-r5/s8-zh-390-direct-p6.png`；当前模型和 reviewer 不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 PyTorch 测试、真实模型／GPU／vocoder、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元重读 direction／review 后取最老合格 Omni 项。协调 finding 新增／关闭 **0／0**，review.md 的开放项未改。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 8（含 Step 7→8 接缝） | 解码器重读旧帧作上下文，但裁剪让播放器每个采样只听到一次。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.28 Step 8，演清重读上下文后裁掉旧采样，流式 33 个采样与整段解码完全相同。
+general reviewer 终审 scoped GO：Step 8 与接缝各 12/12、24/24、0＋0 洞；build 144 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ch28-audit-s8-r5/s8-zh-390-direct-p6.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/?step=8`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-19 · Omni Ch.28 Step 7：三行后先发第一段声音
 
 - **起点与范围**：HEAD＝`d27bf69da7`，Step 6 已推，工作树干净。最新 direction／review 没有新指派 P0／P1，按上一作者段续写 Step 7。只新增 Step 7 与 Step 6→7 接缝、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，overlap 裁剪、33 个构造采样和真实默认日程留给 Step 8。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。

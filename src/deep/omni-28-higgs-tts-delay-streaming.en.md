@@ -380,3 +380,86 @@ A later decode can reread t0 as context. Step 8 follows the trimming that keeps 
 Pinned source: `sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc`.
 
 Sources: `sglang_omni/models/higgs_tts/vocoder_scheduler.py:196-277,475-495`; `tests/unit_test/higgs_tts/test_pipeline.py:1788-1829`; `docs/cookbook/higgs_tts.md:200-244`.
+
+## Step 8 · Trim old samples, keep the context
+
+> **In one line:** Each window rereads one old frame for context, but trimming sends only new samples to the player.
+
+### On the stage
+
+- **Trim** means cutting samples already sent to the player. The teaching stream decodes at delayed rows 3, 5 and 7, then finishes at row 8. Each window after the first rereads one old frame.
+- The same 18 codes continue from Step 7, but this step switches to a different public fake decoder. It maps a frame's three-code sum `s` to `[s,s+0.1,s+0.2,s+0.3,s+0.4]`. Every call also appends `[10000,10001,10002]`. Non-final slices leave that tail for the final call.
+- The four records show the window, the old frame removed and the new samples emitted. At row 5, for example, the window contains t0 through t2, the trim removes t0's five old samples, and the player receives only t1 and t2. The running totals are 5, 15, 25 and 33.
+- The notation `[6…6.4]` abbreviates `[6.0,6.1,6.2,6.3,6.4]`; the other ranges follow the same rule. Desktop writes `total`; phones use `Σ` or `共` for the same running count.
+- The final comparison reads `5+10+10+8=33=6×5+3`. All 33 streamed samples match full decoding, and every frame reaches the player once.
+- The real-default panel then applies the same new-only rule to three **non-final** flushes. Rows 27, 102 and 177 emit 20, 71 and 75 new frames. Desktop says `hold back 4 = leave 4 for later`; phones say `keep 4 for later`. A final flush emits the remaining audio, which this example does not size.
+- Reduced motion ends with all four teaching records, the 33-sample equality and all three default records visible.
+
+### Formula
+
+For teaching decode $i$, let $P_i$ be the frames already emitted before that decode, with $P_0=0$:
+
+$$R_i=A_i-N+1,\qquad U_i=R_i$$
+
+$$W_i=\max(0,P_i-1),\qquad T_i=P_i-W_i$$
+
+$$F_i=U_i-P_i,\qquad P_{i+1}=U_i$$
+
+$$S_i=\begin{cases}5F_i,&i<3\\5F_i+3,&i=3\end{cases}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---|---|
+| $N$ | Teaching codebooks | 3 | Step 1 |
+| $A_i$ | Delayed rows available at decode $i$ | 3, 5, 7, 8 | Teaching stream |
+| $R_i$ | Complete raw frames available | 1, 3, 5, 6 | $A_i-N+1$ |
+| $P_i$ | Frames emitted before decode $i$ | 0, 1, 3, 5 | Previous $U_i$ |
+| $U_i$ | Raw-frame cursor after decode $i$ | 1, 3, 5, 6 | Zero holdback in this example |
+| $W_i$ | First raw frame in the decode window | 0, 0, 2, 4 | `emitted_raw_frames - stream_overlap_tokens` |
+| $T_i$ | Old frames trimmed | 0, 1, 1, 1 | $P_i-W_i$ |
+| $F_i$ | New frames emitted | 1, 2, 2, 1 | $U_i-P_i$ |
+| $S_i$ | Samples emitted, including the final tail | 5, 10, 10, 8 | Five samples per new frame, then three tail samples |
+
+### The numbers on the stage
+
+| Delayed row | Window and old frame trimmed | New samples | Running total |
+|---:|---|---:|---:|
+| 3 | t0; trim 0 | 5 | 5 |
+| 5 | t0 through t2; trim t0 | 10 | 15 |
+| 7 | t2 through t4; trim t2 | 10 | 25 |
+| 8, final | t4 and t5 plus tail; trim t4 | 8 | 33 |
+
+The full output has these 33 constructed values:
+
+- t0: sum $=1+2+3=6$ → `[6.0,6.1,6.2,6.3,6.4]`
+- t1: sum $=4+5+6=15$ → `[15.0,15.1,15.2,15.3,15.4]`
+- t2: sum $=7+8+9=24$ → `[24.0,24.1,24.2,24.3,24.4]`
+- t3: sum $=10+11+12=33$ → `[33.0,33.1,33.2,33.3,33.4]`
+- t4: sum $=13+14+15=42$ → `[42.0,42.1,42.2,42.3,42.4]`
+- t5: sum $=16+17+18=51$ → `[51.0,51.1,51.2,51.3,51.4]`
+- Final tail: `[10000,10001,10002]`
+
+For the real defaults, the non-final flush rows satisfy $B_0=20+8-1=27$ and $B_k=B_{k-1}+75$. Raw frames are $R_k=B_k-8+1$. The first cursor is $U_0=20$; later cursors are $U_k=R_k-4$.
+
+| Flush row | Raw frames available | Emit through frame | New frames |
+|---:|---:|---:|---:|
+| 27 | $27-8+1=20$ | 20 | $20-0=20$ |
+| $27+75=102$ | $102-8+1=95$ | $95-4=91$ | $91-20=71$ |
+| $102+75=177$ | $177-8+1=170$ | $170-4=166$ | $166-91=75$ |
+
+Thus the three non-final chunks contain $20+71+75=166$ new frames. The final chunk depends on the request's remaining frames and is not assigned a size on this slide.
+
+### Source background · not drawn
+
+The teaching scheduler uses `stream_stride=3`, `stream_followup_stride=2`, `stream_overlap_tokens=1` and `stream_holdback_tokens=0`. The real defaults use 75, 75, 8 and 4 respectively, with `initial_codec_chunk_frames=20`. In `decode_delta`, `window_start_raw` selects the context window, `trim_samples` removes already emitted samples, and `emitted_raw_frames` advances only to the emitted cursor. Non-final decoding with a known samples-per-frame value also bounds the slice to the new frame samples, so the fake codec's tail waits. Final decoding slices from `trim_samples` to the end and includes that tail.
+
+The public tests concatenate every streamed part and compare it with `decode_state_to_audio`. They check exact equality, including the three tail samples. The default-schedule test also checks the 27, 102 and 177 row boundaries and the 20, 71 and 75 frame counts.
+
+Not expanded in this deep dive: raw PCM transport, playback buffering, crossfading, the neural vocoder and measured audio quality.
+
+### Next
+
+This closes the part. Delay preserves each code's position, reverse-delay restores time rows, and trimming lets the player consume each decoded sample once.
+
+Pinned source: `sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc`.
+
+Sources: `sglang_omni/models/higgs_tts/vocoder_scheduler.py:20-57,196-277`; `tests/unit_test/higgs_tts/test_pipeline.py:1639-1678,1832-1884,1999-2082`; `docs/cookbook/higgs_tts.md:200-244`.

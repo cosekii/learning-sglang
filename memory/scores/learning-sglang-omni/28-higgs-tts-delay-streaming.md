@@ -1,5 +1,19 @@
 # Omni Ch.28 · Higgs TTS: delay, restore and stream
 
+## 2026-12-19 Author review · Step 8 draft
+
+Scope: Step 8 and the Step 7→8 seam. The draft trims reread samples, checks all 33 constructed samples against full decoding, and derives the real non-final 20/71/75-frame schedule. The chapter remains `ready:false`.
+
+| Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Final-display holes | Date |
+|---|---|---:|---:|---:|---:|---|
+| 8 | The decoder rereads an old frame for context, but trimming lets the player hear each sample once. | 12 | 24 | 0 | 0 | 2026-12-19 |
+
+- The pstack reviewer was unavailable because its configured model does not exist. The independent general reviewer first returned NO-GO for three gaps: the new fake decoder was unnamed, Chinese text lost the non-final scope, and the two default panels bypassed their shared records. After those fixes, it asked only for a transcript refresh. The same reviewer then returned **scoped GO for Step 8 and the Step 7→8 seam at 12/12 readability and 24/24 original criteria, with zero content or final-display holes**.
+- The same 18 codes continue from Step 7 with an explicitly different public fake decoder. Teaching rows 3, 5, 7 and final row 8 emit 5, 10, 10 and 8 samples. Their concatenation equals all 33 full-decode values, including the three-value tail. Both viewports derive the default records from `HIGGS_DEFAULT_EVENTS`: rows 27, 102 and 177 produce raw totals 20, 95 and 170, cursors 20, 91 and 166, and 20, 71 and 75 new frames.
+- DOM audit `.bot/out/ch28-audit-s8-r5/report-s8.json`: 13 stage entries, 79 states including two reduced-motion states, eight deep entries, M1/S0/F0/X0 and `failures=[]`. The Step 7 seam audit `.bot/out/ch28-audit-s8-r5-seam-s7/report-s7.json` has 13 entries, 68 states, eight deep entries and `failures=[]`. Minimum desktop and phone fonts are 11.000006 and 11.000004 CSS px; maximum phone controls bottom is 842 px. The negative control expects 99 rather than eight final samples and produces exactly one intentional phase-4 failure.
+- Gates: final build 144 pages with `ready:false` restored; English chapter and Chinese Step 8 mobile at 360/390/430 px; transcript twice at SHA-256 `b36a4a4f0549e895dd784b01865b8cf00746ed8a656c8396d02649b0060f7f02`, eight steps and no flags; deep-check eight steps; zh-check clear; Step 8 readability zero mechanical problems; `git diff --check` passes.
+- Screenshots are under `.bot/out/ch28-audit-s8-r5/`. This model and the reviewer cannot read PNG input, so neither claims visual inspection. A real child cold read, the pinned PyTorch tests, real model, vocoder, GPU, assistive-technology checks and full-site regression were not run.
+
 ## 2026-12-20 协调固定复审：`0e131a39f3`，Step 7 与 Step 6→7 接缝
 
 - 固定 `0e131a39f3bf2201506aae217129c9ce4c677150`，只审 **Step 7 与 Step 6→7 接缝**；不扩其他步、后续提交或全章，Ch.28 保持 `ready:false`。

@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { HIGGS_SAMPLE_RATE, HIGGS_FRAME_RATE, HIGGS_REAL_CODEBOOKS, HIGGS_FRAME_MS, HIGGS_SAMPLES_PER_FRAME, HIGGS_CODES_PER_SECOND, HIGGS_MINI_CODEBOOKS, HIGGS_MINI_FRAMES, HIGGS_RAW_CODES, HIGGS_BOC, HIGGS_EOC, HIGGS_DELAYED_ROWS, HIGGS_DELAYED_CODES, HIGGS_DELAYED_REAL_CELLS, HIGGS_DELAYED_BOC_CELLS, HIGGS_DELAYED_EOC_CELLS, HIGGS_CODEBOOK_VOCAB, HIGGS_FUSED_OFFSETS, HIGGS_FIRST_FUSED_IDS, HIGGS_TEACHING_VECTORS, HIGGS_TEACHING_EMBEDDING, HIGGS_HEAD_SCORE_SHAPE, HIGGS_GREEDY_TEMPERATURE, HIGGS_UNSHOWN_CANDIDATES, HIGGS_GREEDY_SCORE_ROWS, HIGGS_GREEDY_RAW_ROW, HIGGS_GREEDY_SCAN_BESTS, HIGGS_NEXT_DELAY_COUNT, HIGGS_GREEDY_DELAYED_ROW, HIGGS_FINAL_DELAY_COUNT, HIGGS_WINDDOWN_ROW_COUNT, HIGGS_EOC_ROW_INDEX, HIGGS_WINDDOWN_ROW_INDEX, HIGGS_EOC_TRACE, HIGGS_REVERSED_ROWS, HIGGS_REVERSE_SLICES, HIGGS_REVERSED_CODES, HIGGS_STREAM_TEACHING_INITIAL_FRAMES, HIGGS_STREAM_FIRST_DECODE_ROWS, HIGGS_STREAM_FIRST_TIME_ROW, HIGGS_STREAM_FIRST_SAMPLES, HIGGS_STREAM_ROWS_REMAINING } from '../../omni/numbers';
+  import { HIGGS_SAMPLE_RATE, HIGGS_FRAME_RATE, HIGGS_REAL_CODEBOOKS, HIGGS_FRAME_MS, HIGGS_SAMPLES_PER_FRAME, HIGGS_CODES_PER_SECOND, HIGGS_MINI_CODEBOOKS, HIGGS_MINI_FRAMES, HIGGS_RAW_CODES, HIGGS_BOC, HIGGS_EOC, HIGGS_DELAYED_ROWS, HIGGS_DELAYED_CODES, HIGGS_DELAYED_REAL_CELLS, HIGGS_DELAYED_BOC_CELLS, HIGGS_DELAYED_EOC_CELLS, HIGGS_CODEBOOK_VOCAB, HIGGS_FUSED_OFFSETS, HIGGS_FIRST_FUSED_IDS, HIGGS_TEACHING_VECTORS, HIGGS_TEACHING_EMBEDDING, HIGGS_HEAD_SCORE_SHAPE, HIGGS_GREEDY_TEMPERATURE, HIGGS_UNSHOWN_CANDIDATES, HIGGS_GREEDY_SCORE_ROWS, HIGGS_GREEDY_RAW_ROW, HIGGS_GREEDY_SCAN_BESTS, HIGGS_NEXT_DELAY_COUNT, HIGGS_GREEDY_DELAYED_ROW, HIGGS_FINAL_DELAY_COUNT, HIGGS_WINDDOWN_ROW_COUNT, HIGGS_EOC_ROW_INDEX, HIGGS_WINDDOWN_ROW_INDEX, HIGGS_EOC_TRACE, HIGGS_REVERSED_ROWS, HIGGS_REVERSE_SLICES, HIGGS_REVERSED_CODES, HIGGS_STREAM_TEACHING_INITIAL_FRAMES, HIGGS_STREAM_FIRST_DECODE_ROWS, HIGGS_STREAM_FIRST_TIME_ROW, HIGGS_STREAM_FIRST_SAMPLES, HIGGS_STREAM_ROWS_REMAINING, HIGGS_TRIM_EVENTS, HIGGS_TRIM_FRAME_SAMPLES, HIGGS_TRIM_TAIL_SAMPLES, HIGGS_TRIM_FULL_SAMPLES, HIGGS_TRIM_SAMPLES_PER_FRAME, HIGGS_DEFAULT_EVENTS, HIGGS_DEFAULT_STREAM_ROWS, HIGGS_DEFAULT_HOLDBACK_FRAMES } from '../../omni/numbers';
 
-  type Scene = 'media' | 'delay' | 'embedding' | 'sampling' | 'winddown' | 'reverse' | 'stream';
+  type Scene = 'media' | 'delay' | 'embedding' | 'sampling' | 'winddown' | 'reverse' | 'stream' | 'trim';
   type Step = {
     scene: Scene;
     caption: string;
@@ -84,6 +84,15 @@
     phoneTitle: '3 ROWS → SOUND',
     phoneTitleZh: '3 行 → 第一段声音',
     phases: ['rule', 'r0', 'r1', 'r2', 'restore', 'emit'],
+  }, {
+    scene: 'trim',
+    caption: 'Rereading old frames must not replay their samples. Non-final defaults emit 20, 71 and 75 new frames.',
+    captionZh: '重读旧帧不能重播旧采样。默认非最终块发 20、71、75 个新帧。',
+    title: 'REREAD FOR CONTEXT · EMIT ONLY NEW SAMPLES',
+    titleZh: '重读旧帧作上下文 · 只发新采样',
+    phoneTitle: 'TRIM OLD SAMPLES',
+    phoneTitleZh: '裁掉旧采样',
+    phases: ['rule', 'r3', 'r5', 'r7', 'final', 'default', 'recap'],
   }];
 
   let step = $state(0);
@@ -126,7 +135,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'sampling' || cur.scene === 'winddown' || cur.scene === 'reverse' || cur.scene === 'stream' ? 328 : cur.scene === 'embedding' ? 300 : 320) : 500);
+  const H = $derived(phone ? (cur.scene === 'sampling' || cur.scene === 'winddown' || cur.scene === 'reverse' || cur.scene === 'stream' || cur.scene === 'trim' ? 328 : cur.scene === 'embedding' ? 300 : 320) : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const visibleFrameCount = $derived(Math.min(phase, HIGGS_MINI_FRAMES));
   const visibleCodeCount = $derived(visibleFrameCount * HIGGS_MINI_CODEBOOKS);
@@ -155,6 +164,17 @@
   const streamRestoreReady = $derived(cur.scene === 'stream' && phase >= 4);
   const streamEmitReady = $derived(cur.scene === 'stream' && phase >= 5);
   const streamSampleCount = $derived(streamEmitReady ? HIGGS_STREAM_FIRST_SAMPLES.length : 0);
+  const trimEventIndex = $derived(cur.scene === 'trim' ? Math.min(Math.max(phase - 1, 0), HIGGS_TRIM_EVENTS.length - 1) : 0);
+  const trimVisibleEvents = $derived(cur.scene === 'trim' ? Math.min(Math.max(phase, 0), HIGGS_TRIM_EVENTS.length) : 0);
+  const trimActive = $derived(cur.scene === 'trim' && phase >= 1 && phase <= HIGGS_TRIM_EVENTS.length);
+  const trimCurrentEvent = $derived(HIGGS_TRIM_EVENTS[trimEventIndex]);
+  const trimTotalSamples = $derived(cur.scene === 'trim' && phase > 0 ? trimCurrentEvent.totalSamples : 0);
+  const trimDefaultReady = $derived(cur.scene === 'trim' && phase >= 5);
+  const trimFullMatch = $derived(cur.scene === 'trim' && phase >= 6);
+  const trimDefaultFrames = $derived(trimDefaultReady ? HIGGS_DEFAULT_EVENTS.reduce((sum, event) => sum + event.newFrames, 0) : 0);
+  const trimWindowText = (event: (typeof HIGGS_TRIM_EVENTS)[number]) => event.windowEnd - event.windowStart === 1 ? `t${event.windowStart}` : `t${event.windowStart}…t${event.windowEnd - 1}`;
+  const trimSampleGroup = (time: number) => `[${HIGGS_TRIM_FRAME_SAMPLES[time][0].toFixed(0)}…${HIGGS_TRIM_FRAME_SAMPLES[time][HIGGS_TRIM_FRAME_SAMPLES[time].length - 1].toFixed(1)}]`;
+  const trimEmittedGroups = (event: (typeof HIGGS_TRIM_EVENTS)[number]) => Array.from({ length: event.newFrames }, (_, index) => trimSampleGroup(event.windowStart + event.trimFrames + index)).join('+');
   const reverseSourceRefs = (time: number) => `[${Array.from({ length: HIGGS_MINI_CODEBOOKS }, (_, codebook) => `r${time + codebook}c${codebook}`).join(',')}]`;
   const greedyBest = (codebook: number) => {
     if (codebook < greedyPickCount) return codeText(HIGGS_GREEDY_RAW_ROW[codebook]);
@@ -166,7 +186,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-visible-frame-count={visibleFrameCount} data-visible-code-count={visibleCodeCount} data-delayed-row-count={delayedRowCount} data-delayed-real-count={delayedRealCount} data-fused-lookup-count={fusedLookupCount} data-fused-input-ready={fusedInputReady} data-head-ready={headReady} data-hidden-vector={headReady ? '7,8' : 'waiting'} data-greedy-pick-count={greedyPickCount} data-greedy-scan-codebook={greedyScanCodebook} data-greedy-scan-index={greedyScanIndex} data-greedy-raw-ready={greedyRawReady} data-greedy-mask-ready={greedyMaskReady} data-greedy-next-row={greedyRowReady ? formatRow(HIGGS_GREEDY_DELAYED_ROW) : 'waiting'} data-eoc-delayed-rows={winddownDelayedRowCount} data-eoc-output-rows={cur.scene === 'winddown' ? eocState.outputRows : 0} data-eoc-countdown={cur.scene === 'winddown' ? (eocState.countdown ?? 'none') : 'not-applicable'} data-generation-done={cur.scene === 'winddown' ? eocState.done : false} data-eoc-last-codes={cur.scene === 'winddown' ? formatRow(eocState.lastCodes) : 'not-applicable'} data-eoc-finish={cur.scene === 'winddown' ? (eocState.finish ?? 'pending') : 'not-applicable'} data-reverse-slice-count={reverseSliceCount} data-reverse-restored-cells={reverseRestoredCellCount} data-reverse-matched-rows={reverseMatchedRowCount} data-reverse-active-codebook={reverseActiveCodebook} data-reverse-active-time-row={reverseActiveTimeRow} data-reverse-complete={reverseComplete} data-stream-arrived-rows={streamArrivedRows} data-stream-raw-frames={streamRawFrames} data-stream-restore-ready={streamRestoreReady} data-stream-emitted-samples={streamSampleCount} data-stream-generation-done="false">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-visible-frame-count={visibleFrameCount} data-visible-code-count={visibleCodeCount} data-delayed-row-count={delayedRowCount} data-delayed-real-count={delayedRealCount} data-fused-lookup-count={fusedLookupCount} data-fused-input-ready={fusedInputReady} data-head-ready={headReady} data-hidden-vector={headReady ? '7,8' : 'waiting'} data-greedy-pick-count={greedyPickCount} data-greedy-scan-codebook={greedyScanCodebook} data-greedy-scan-index={greedyScanIndex} data-greedy-raw-ready={greedyRawReady} data-greedy-mask-ready={greedyMaskReady} data-greedy-next-row={greedyRowReady ? formatRow(HIGGS_GREEDY_DELAYED_ROW) : 'waiting'} data-eoc-delayed-rows={winddownDelayedRowCount} data-eoc-output-rows={cur.scene === 'winddown' ? eocState.outputRows : 0} data-eoc-countdown={cur.scene === 'winddown' ? (eocState.countdown ?? 'none') : 'not-applicable'} data-generation-done={cur.scene === 'winddown' ? eocState.done : false} data-eoc-last-codes={cur.scene === 'winddown' ? formatRow(eocState.lastCodes) : 'not-applicable'} data-eoc-finish={cur.scene === 'winddown' ? (eocState.finish ?? 'pending') : 'not-applicable'} data-reverse-slice-count={reverseSliceCount} data-reverse-restored-cells={reverseRestoredCellCount} data-reverse-matched-rows={reverseMatchedRowCount} data-reverse-active-codebook={reverseActiveCodebook} data-reverse-active-time-row={reverseActiveTimeRow} data-reverse-complete={reverseComplete} data-stream-arrived-rows={streamArrivedRows} data-stream-raw-frames={streamRawFrames} data-stream-restore-ready={streamRestoreReady} data-stream-emitted-samples={streamSampleCount} data-stream-generation-done="false" data-trim-visible-events={trimVisibleEvents} data-trim-active={trimActive} data-trim-delayed-rows={trimActive ? trimCurrentEvent.delayedRows : 0} data-trim-window-start={trimActive ? trimCurrentEvent.windowStart : -1} data-trim-window-end={trimActive ? trimCurrentEvent.windowEnd : -1} data-trim-frames={trimActive ? trimCurrentEvent.trimFrames : 0} data-trim-new-samples={trimActive ? trimCurrentEvent.newSamples : 0} data-trim-total-samples={trimTotalSamples} data-trim-default-ready={trimDefaultReady} data-trim-default-frames={trimDefaultFrames} data-trim-full-match={trimFullMatch}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'media'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -465,6 +485,71 @@
       <text x={phone ? 118 : 188} y={phone ? 288 : 430} class="tag">B / E</text>
       <text data-next-question="stream-overlap" x={W / 2} y={phone ? 304 : 468} text-anchor="middle" class="result" opacity={streamEmitReady ? 1 : 0}>{t(phone ? 'Reread t0: play it twice?' : 'A later decode rereads t0. How does the player avoid hearing it twice?', phone ? '重读 t0：会播两次吗？' : '后面的解码重读 t0，播放器怎样避免播两次？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed 4 samples · no audio run' : 'Teaching initial chunk = 1 frame · constructed four-sample decoder · no audio run', phone ? '构造 4 个采样 · 未运行声音解码' : '教学首块 = 1 帧 · 构造四采样解码器 · 未运行声音解码')}</text>
+      {:else if cur.scene === 'trim'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">trim = {t('cut samples already sent to the player', '裁掉已发给播放器的采样')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 54 : 77} class="small">{t(phone ? 'new fake = sum + {0,.1,.2,.3,.4} · tail at done' : 'new public fake = code sum + {0,.1,.2,.3,.4} · tail waits for done', phone ? '新构造 = 码值和 + {0,.1,.2,.3,.4} · 尾部等结束' : '新的公开构造解码器 = 码值和 + {0,.1,.2,.3,.4} · 尾部等结束')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 70 : 95} class="small">{t(phone ? 'same codes' : 'same 18 codes', '同样的 18 个码')} · tail = [{HIGGS_TRIM_TAIL_SAMPLES.join(',')}]</text>
+      {#if !phone}
+      <text x="30" y="119" class="small strong">{t('TEACHING STREAM · delayed rows 3, 5, 7, then done at 8', '教学流 · 延迟行 3、5、7，最后在第 8 行结束')}</text>
+      {#each HIGGS_TRIM_EVENTS as event, index}
+        {@const seen = index < trimVisibleEvents}
+        {@const active = trimActive && index === trimEventIndex}
+        <g data-trim-event={index} data-trim-event-seen={seen} data-trim-event-new-samples={seen ? event.newSamples : 0} opacity={seen || index === 0 ? 1 : 0}>
+          <rect x="30" y={132 + index * 64} width="390" height="60" rx="7" fill="var(--bg)" stroke={active ? 'var(--fg)' : 'var(--line)'} stroke-width={active ? 2 : 1} />
+          {#if seen}
+            <text x="48" y={150 + index * 64} class="code strong">r{event.delayedRows}{event.final ? ' done' : ''} · {trimWindowText(event)}{event.final ? ' + tail' : ''}</text>
+            <text x="48" y={169 + index * 64} class="code">{event.trimFrames === 0 ? t('trim 0 old samples', '裁掉 0 个旧采样') : t(`trim t${event.windowStart} = ${event.trimFrames * HIGGS_TRIM_SAMPLES_PER_FRAME} old samples`, `裁掉 t${event.windowStart} 的 ${event.trimFrames * HIGGS_TRIM_SAMPLES_PER_FRAME} 个旧采样`)}</text>
+            <text x="48" y={187 + index * 64} class="code">emit {trimEmittedGroups(event)}{event.final ? '+tail' : ''} = {event.newSamples} · {t(`total ${event.totalSamples}`, `共 ${event.totalSamples}`)}</text>
+          {:else}
+            <text x="48" y="169" class="code">{t('waiting for the first decode · 0 samples emitted', '等待第一次解码 · 已发 0 个采样')}</text>
+          {/if}
+        </g>
+      {/each}
+      <g data-trim-default opacity={trimDefaultReady ? 1 : 0}>
+        <rect x="440" y="132" width="250" height="256" rx="8" fill="var(--bg)" stroke={phase === 5 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} />
+        <text x="458" y="152" class="small strong">{t('NON-FINAL DEFAULT', '真实默认 · 非最终')}</text>
+        <text x="458" y="170" class="small">8 cb · first 20 · +{HIGGS_DEFAULT_STREAM_ROWS} rows</text>
+        <text x="458" y="188" class="small">{t(`hold back ${HIGGS_DEFAULT_HOLDBACK_FRAMES} = leave 4 for later`, `留 ${HIGGS_DEFAULT_HOLDBACK_FRAMES} 帧以后发`)}</text>
+        {#each HIGGS_DEFAULT_EVENTS as event, index}
+          {@const previousFrames = index === 0 ? 0 : HIGGS_DEFAULT_EVENTS[index - 1].emitUntil}
+          <text x="458" y={216 + index * 54} class="code strong">{index === 0 ? `row ${event.delayedRows}` : `${HIGGS_DEFAULT_EVENTS[index - 1].delayedRows}+${HIGGS_DEFAULT_STREAM_ROWS}=${event.delayedRows}`} → {event.newFrames} new</text>
+          <text x="458" y={234 + index * 54} class="code">raw={event.delayedRows}−8+1={event.rawTotal}</text>
+          <text x="458" y={252 + index * 54} class="code">{index === 0 ? `new=${event.emitUntil}−0=${event.newFrames}` : `${event.rawTotal}−${HIGGS_DEFAULT_HOLDBACK_FRAMES}=${event.emitUntil} · ${event.emitUntil}−${previousFrames}=${event.newFrames}`}</text>
+        {/each}
+        <text x="458" y="380" class="code">{HIGGS_DEFAULT_EVENTS.map((event) => event.newFrames).join('+')}={trimDefaultFrames} frames</text>
+      </g>
+      <g data-trim-equality opacity={trimFullMatch ? 1 : 0}>
+        <text x="30" y="408" class="code strong">5 + 10 + 10 + 8 = {HIGGS_TRIM_FULL_SAMPLES.length} = full decode (6×5 + 3)</text>
+        <text x="30" y="432" class="code">[t0] + [t1,t2] + [t3,t4] + [t5,tail] → player</text>
+        <text x="30" y="460" class="result">{t('33/33 samples reach the player; each frame plays once.', '33/33 个采样交给播放器，每帧只播一次。')}</text>
+      </g>
+      <text x="360" y="490" text-anchor="middle" class="footnote">{t('Constructed samples · default schedule from the public test · no audio run', '构造采样 · 默认日程来自公开测试 · 未运行声音解码')}</text>
+      {:else}
+      <text x="18" y="88" class="small strong">{t('TEACHING · rows 3, 5, 7, done at 8', '教学流 · 第 3、5、7 行，第 8 行结束')}</text>
+      {#each HIGGS_TRIM_EVENTS as event, index}
+        {@const seen = index < trimVisibleEvents}
+        {@const active = trimActive && index === trimEventIndex}
+        <g data-trim-event={index} data-trim-event-seen={seen} data-trim-event-new-samples={seen ? event.newSamples : 0} opacity={seen || index === 0 ? 1 : 0}>
+          <rect x="18" y={96 + index * 32} width="264" height="30" rx="5" fill="var(--bg)" stroke={active ? 'var(--fg)' : 'var(--line)'} stroke-width={active ? 2 : 1} />
+          {#if seen}
+            <text x="26" y={107 + index * 32} class="code">r{event.delayedRows}{event.final ? '✓' : ''} · {trimWindowText(event)}{event.final ? '+tail' : ''} · trim {event.trimFrames === 0 ? '0' : `t${event.windowStart}=5`}</text>
+            <text x="26" y={122 + index * 32} class="code">{trimEmittedGroups(event)}{event.final ? '+tail' : ''}={event.newSamples} · {t(`Σ${event.totalSamples}`, `共${event.totalSamples}`)}</text>
+          {:else}
+            <text x="26" y="114" class="code">{t('waiting for r3 · emitted=0', '等待 r3 · 已发=0')}</text>
+          {/if}
+        </g>
+      {/each}
+      <text data-trim-equality x="18" y="238" class="code strong" opacity={trimFullMatch ? 1 : 0}>{t('33/33 → player · 5+10+10+8=6×5+3', '33/33 → 播放器 · 5+10+10+8=6×5+3')}</text>
+      <g data-trim-default opacity={trimDefaultReady ? 1 : 0}>
+        <text x="18" y="254" class="small strong">{t('NON-FINAL · 8 cb · +75 rows · keep 4 for later', '非最终默认 · 8 码本 · +75 行 · 留 4 帧以后发')}</text>
+        {#each HIGGS_DEFAULT_EVENTS as event, index}
+          {@const previousFrames = index === 0 ? 0 : HIGGS_DEFAULT_EVENTS[index - 1].emitUntil}
+          <text x="18" y={270 + index * 16} class="code">{event.delayedRows}:{event.delayedRows}−8+1={event.rawTotal}{index === 0 ? `→+${event.newFrames}` : `·${event.rawTotal}−${HIGGS_DEFAULT_HOLDBACK_FRAMES}=${event.emitUntil}·${event.emitUntil}−${previousFrames}=${event.newFrames}`}</text>
+        {/each}
+      </g>
+      <text x="150" y="318" text-anchor="middle" class="footnote">{t('constructed samples · no audio run', '构造采样 · 未运行声音解码')}</text>
+      {/if}
       {:else}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">greedy = {t('pick the highest score in each codebook', '每个码本都选最高分')}</text>

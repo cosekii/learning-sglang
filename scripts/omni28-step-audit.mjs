@@ -3,10 +3,10 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/';
 const OUT = `${(process.env.OUT || new URL('../.bot/out/ch28-audit/', import.meta.url).pathname).replace(/\/$/, '')}/`;
-const STEP = Number(process.env.STEP || 7);
-const TOTAL = Number(process.env.TOTAL || 7);
+const STEP = Number(process.env.STEP || 8);
+const TOTAL = Number(process.env.TOTAL || 8);
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = [7, 9, 6, 13, 4, 10, 5][STEP - 1];
+const FINAL_PHASE = [7, 9, 6, 13, 4, 10, 5, 6][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 const COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
 mkdirSync(OUT, { recursive: true });
@@ -61,9 +61,9 @@ const stateExpression = `(() => {
   const captionRect = caption?.getBoundingClientRect();
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
-  const mechanismObjects = [...svg.querySelectorAll('[data-eoc-cell], [data-reverse-cell], [data-stream-row], [data-stream-audio]')].filter(shown).map((el) => {
+  const mechanismObjects = [...svg.querySelectorAll('[data-eoc-cell], [data-reverse-cell], [data-stream-row], [data-stream-audio], [data-trim-event]')].filter(shown).map((el) => {
     const r = el.getBoundingClientRect();
-    return { id: el.getAttribute('data-eoc-cell') || el.getAttribute('data-reverse-cell') || el.getAttribute('data-stream-row') || 'stream-audio', top: r.top, bottom: r.bottom };
+    return { id: el.getAttribute('data-eoc-cell') || el.getAttribute('data-reverse-cell') || el.getAttribute('data-stream-row') || el.getAttribute('data-trim-event') || 'stream-audio', top: r.top, bottom: r.bottom };
   });
   const firstScreenMechanism = mechanismObjects.find((r) => r.top >= 0 && r.bottom <= innerHeight) || null;
   const reverseSelected = [...svg.querySelectorAll('[data-reverse-selected="true"]')].map((el) => {
@@ -72,6 +72,11 @@ const stateExpression = `(() => {
   });
   const streamRows = [...svg.querySelectorAll('[data-stream-row]')].map((el) => ({
     id: el.getAttribute('data-stream-row'), arrived: el.getAttribute('data-stream-arrived'),
+    text: el.textContent.replace(/\s+/g, ''),
+  }));
+  const trimEvents = [...svg.querySelectorAll('[data-trim-event]')].map((el) => ({
+    id: el.getAttribute('data-trim-event'), seen: el.getAttribute('data-trim-event-seen'),
+    newSamples: +el.getAttribute('data-trim-event-new-samples'),
     text: el.textContent.replace(/\s+/g, ''),
   }));
   return {
@@ -92,6 +97,12 @@ const stateExpression = `(() => {
     streamArrivedRows: +svg.dataset.streamArrivedRows, streamRawFrames: +svg.dataset.streamRawFrames,
     streamRestoreReady: svg.dataset.streamRestoreReady, streamEmittedSamples: +svg.dataset.streamEmittedSamples,
     streamGenerationDone: svg.dataset.streamGenerationDone,
+    trimVisibleEvents: +svg.dataset.trimVisibleEvents, trimActive: svg.dataset.trimActive,
+    trimDelayedRows: +svg.dataset.trimDelayedRows, trimWindowStart: +svg.dataset.trimWindowStart,
+    trimWindowEnd: +svg.dataset.trimWindowEnd, trimFrames: +svg.dataset.trimFrames,
+    trimNewSamples: +svg.dataset.trimNewSamples, trimTotalSamples: +svg.dataset.trimTotalSamples,
+    trimDefaultReady: svg.dataset.trimDefaultReady, trimDefaultFrames: +svg.dataset.trimDefaultFrames,
+    trimFullMatch: svg.dataset.trimFullMatch, trimEvents,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
     captionTop: captionRect?.top, svgBottom: sr.bottom,
@@ -111,9 +122,11 @@ const eocTrace = [
 const reverseSlices = [[1,4,7,10,13,16], [2,5,8,11,14,17], [3,6,9,12,15,18]];
 const reverseRows = [[1,2,3], [4,5,6], [7,8,9], [10,11,12], [13,14,15], [16,17,18]];
 const rowText = (row) => `[${row.join(',')}]`;
-const mechanismSignature = (state) => STEP === 7
-  ? [state.streamArrivedRows, state.streamRawFrames, state.streamRestoreReady, state.streamEmittedSamples, state.streamGenerationDone].join('|')
-  : STEP === 6
+const mechanismSignature = (state) => STEP === 8
+  ? [state.trimVisibleEvents, state.trimDelayedRows, state.trimTotalSamples, state.trimDefaultFrames, state.trimFullMatch].join('|')
+  : STEP === 7
+    ? [state.streamArrivedRows, state.streamRawFrames, state.streamRestoreReady, state.streamEmittedSamples, state.streamGenerationDone].join('|')
+    : STEP === 6
     ? [state.reverseSlices, state.restoredCells, state.matchedRows, state.reverseCodebook, state.reverseTimeRow, state.reverseComplete].join('|')
     : [state.delayedRows, state.outputRows, state.countdown, state.done, state.lastCodes, state.finish].join('|');
 
@@ -137,6 +150,54 @@ function checkStep(scope, state, width) {
           : ['r6 [E,17,15] · left=1 · done=false', 'r7 [E,E,18] · left=0 · done=true', 'output=8 rows · appended', 'last input=[E,17,15] · no next input', 'finish reason=EOC'];
       for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
       if (!state.visibleText.includes('18') || !state.visibleText.includes('done=true')) fail(scope, 'final causal chain missing');
+    }
+    return;
+  }
+  if (STEP === 8) {
+    const phase = state.phase;
+    const index = Math.min(Math.max(phase - 1, 0), 3);
+    const active = phase >= 1 && phase <= 4;
+    const rows = [3, 5, 7, 8], starts = [0, 0, 2, 4], ends = [1, 3, 5, 6];
+    const trims = [0, 1, 1, 1], samples = [5, 10, 10, 8], totals = [5, 15, 25, 33];
+    const expected = {
+      trimVisibleEvents: Math.min(phase, 4), trimActive: active ? 'true' : 'false',
+      trimDelayedRows: active ? rows[index] : 0,
+      trimWindowStart: active ? starts[index] : -1, trimWindowEnd: active ? ends[index] : -1,
+      trimFrames: active ? trims[index] : 0,
+      trimNewSamples: active ? samples[index] : 0,
+      trimTotalSamples: phase === 0 ? 0 : totals[index],
+      trimDefaultReady: phase >= 5 ? 'true' : 'false', trimDefaultFrames: phase >= 5 ? 166 : 0,
+      trimFullMatch: phase >= 6 ? 'true' : 'false',
+    };
+    if (NEGATIVE && phase === 4) expected.trimNewSamples = 99;
+    const actual = {
+      trimVisibleEvents: state.trimVisibleEvents, trimActive: state.trimActive,
+      trimDelayedRows: state.trimDelayedRows, trimWindowStart: state.trimWindowStart,
+      trimWindowEnd: state.trimWindowEnd, trimFrames: state.trimFrames,
+      trimNewSamples: state.trimNewSamples, trimTotalSamples: state.trimTotalSamples,
+      trimDefaultReady: state.trimDefaultReady, trimDefaultFrames: state.trimDefaultFrames,
+      trimFullMatch: state.trimFullMatch,
+    };
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${phase} mechanism ${JSON.stringify({ actual, expected })}`);
+    for (let event = 0; event < 4; event++) {
+      const record = state.trimEvents.find((item) => item.id === String(event));
+      const seen = event < expected.trimVisibleEvents;
+      if (!record || record.seen !== String(seen)) fail(scope, `phase ${phase} event ${event} visibility ${JSON.stringify({ record, seen })}`);
+      if (seen && !record.text.includes(`r${rows[event]}`)) fail(scope, `phase ${phase} event ${event} wrong row ${record.text}`);
+    }
+    if (phase === FINAL_PHASE) {
+      const required = width >= 600
+        ? zh
+          ? ['5 + 10 + 10 + 8 = 33 = full decode (6×5 + 3)', '[t0] + [t1,t2] + [t3,t4] + [t5,tail] → player', '33/33 个采样交给播放器，每帧只播一次。', '真实默认 · 非最终', 'raw=102−8+1=95', '95−4=91 · 91−20=71', 'raw=177−8+1=170', '170−4=166 · 166−91=75']
+          : ['5 + 10 + 10 + 8 = 33 = full decode (6×5 + 3)', '[t0] + [t1,t2] + [t3,t4] + [t5,tail] → player', '33/33 samples reach the player; each frame plays once.', 'NON-FINAL DEFAULT', 'raw=102−8+1=95', '95−4=91 · 91−20=71', 'raw=177−8+1=170', '170−4=166 · 166−91=75']
+        : zh
+          ? ['33/33 → 播放器 · 5+10+10+8=6×5+3', '非最终默认 · 8 码本 · +75 行 · 留 4 帧以后发', '27:27−8+1=20→+20', '102:102−8+1=95·95−4=91·91−20=71', '177:177−8+1=170·170−4=166·166−91=75']
+          : ['33/33 → player · 5+10+10+8=6×5+3', 'NON-FINAL · 8 cb · +75 rows · keep 4 for later', '27:27−8+1=20→+20', '102:102−8+1=95·95−4=91·91−20=71', '177:177−8+1=170·170−4=166·166−91=75'];
+      for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
+      for (let event = 0; event < 4; event++) {
+        const record = state.trimEvents.find((item) => item.id === String(event));
+        if (record?.newSamples !== samples[event]) fail(scope, `final event ${event} sample count ${JSON.stringify(record)}`);
+      }
     }
     return;
   }
@@ -331,8 +392,10 @@ async function deepEntry(lang, width, height) {
     if ([...record.formulaOverflow, ...record.mathOverflow, ...record.tableOverflow].some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
-    const deepRequired = STEP === 7
-      ? ['ac1482826a850bc39a533b0cb5192420559729fc', 'initial_codec_chunk_frames=20', 'decode_delta', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive']
+    const deepRequired = STEP === 8
+      ? ['ac1482826a850bc39a533b0cb5192420559729fc', 'stream_overlap_tokens=1', 'initial_codec_chunk_frames=20', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive']
+      : STEP === 7
+        ? ['ac1482826a850bc39a533b0cb5192420559729fc', 'initial_codec_chunk_frames=20', 'decode_delta', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive']
       : STEP === 6
         ? ['ac1482826a850bc39a533b0cb5192420559729fc', 'reverse_delay_pattern', 'allow_short=true', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive']
         : ['ac1482826a850bc39a533b0cb5192420559729fc', 'STOP_CODE=-1', 'last_codes', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive'];

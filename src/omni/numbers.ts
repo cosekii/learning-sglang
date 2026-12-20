@@ -1788,3 +1788,64 @@ export const HIGGS_STREAM_ROWS_REMAINING = HIGGS_DELAYED_ROWS - HIGGS_STREAM_FIR
 if (HIGGS_STREAM_FIRST_DECODE_ROWS !== 3 || HIGGS_STREAM_FIRST_TIME_ROW.join(',') !== '1,2,3' || HIGGS_STREAM_FIRST_SAMPLES.join(',') !== '0,1,2,3' || HIGGS_STREAM_ROWS_REMAINING !== 5) {
   throw new Error('The Higgs first stream chunk must follow three delayed rows and contain four constructed samples');
 }
+
+// Overlap trimming: each later window rereads one old frame, but only new samples leave.
+export const HIGGS_TRIM_SAMPLES_PER_FRAME = 5;
+export const HIGGS_TRIM_SAMPLE_OFFSETS = [0, 0.1, 0.2, 0.3, 0.4];
+export const HIGGS_TRIM_TAIL_SAMPLES = [10000, 10001, 10002];
+export const HIGGS_TRIM_FRAME_SAMPLES = HIGGS_REVERSED_CODES.map((row) => {
+  const sum = row.reduce((total, code) => total + code, 0);
+  return HIGGS_TRIM_SAMPLE_OFFSETS.map((offset) => sum + offset);
+});
+export const HIGGS_TRIM_FULL_SAMPLES = [...HIGGS_TRIM_FRAME_SAMPLES.flat(), ...HIGGS_TRIM_TAIL_SAMPLES];
+export const HIGGS_TRIM_DECODE_ROWS = [3, 5, 7, HIGGS_DELAYED_ROWS];
+export const HIGGS_TRIM_RAW_TOTALS = HIGGS_TRIM_DECODE_ROWS.map((rows) => rows - HIGGS_MINI_CODEBOOKS + 1);
+export const HIGGS_TRIM_PREVIOUS_FRAMES = HIGGS_TRIM_RAW_TOTALS.map((_, index) => index === 0 ? 0 : HIGGS_TRIM_RAW_TOTALS[index - 1]);
+export const HIGGS_TRIM_NEW_SAMPLES = HIGGS_TRIM_RAW_TOTALS.map((emitUntil, index) => {
+  const newFrames = emitUntil - HIGGS_TRIM_PREVIOUS_FRAMES[index];
+  return newFrames * HIGGS_TRIM_SAMPLES_PER_FRAME + (index === HIGGS_TRIM_RAW_TOTALS.length - 1 ? HIGGS_TRIM_TAIL_SAMPLES.length : 0);
+});
+export const HIGGS_TRIM_OVERLAP_FRAMES = 1;
+export const HIGGS_TRIM_EVENTS = HIGGS_TRIM_DECODE_ROWS.map((delayedRows, index) => {
+  const previousFrames = HIGGS_TRIM_PREVIOUS_FRAMES[index];
+  const windowStart = Math.max(0, previousFrames - HIGGS_TRIM_OVERLAP_FRAMES);
+  const windowEnd = HIGGS_TRIM_RAW_TOTALS[index];
+  return {
+    delayedRows,
+    windowStart,
+    windowEnd,
+    trimFrames: previousFrames - windowStart,
+    newFrames: windowEnd - previousFrames,
+    newSamples: HIGGS_TRIM_NEW_SAMPLES[index],
+    totalSamples: HIGGS_TRIM_NEW_SAMPLES.slice(0, index + 1).reduce((sum, count) => sum + count, 0),
+    final: index === HIGGS_TRIM_DECODE_ROWS.length - 1,
+  };
+});
+if (HIGGS_TRIM_FULL_SAMPLES.length !== 33 || HIGGS_TRIM_EVENTS.map((event) => event.newSamples).join(',') !== '5,10,10,8' || HIGGS_TRIM_EVENTS.map((event) => event.totalSamples).join(',') !== '5,15,25,33') {
+  throw new Error('Higgs overlap trimming must emit 5, 10, 10 and 8 samples, matching all 33 full-decode samples');
+}
+if (HIGGS_TRIM_EVENTS.map((event) => `${event.windowStart}:${event.windowEnd}:${event.trimFrames}`).join('|') !== '0:1:0|0:3:1|2:5:1|4:6:1') {
+  throw new Error('Each later Higgs decode window must reread and trim exactly one old frame');
+}
+
+// Real defaults: rows 27, 102 and 177 produce 20, 71 and 75 new frames after holdback.
+export const HIGGS_DEFAULT_STREAM_ROWS = 75;
+export const HIGGS_DEFAULT_INITIAL_FRAMES = 20;
+export const HIGGS_DEFAULT_HOLDBACK_FRAMES = 4;
+export const HIGGS_DEFAULT_FLUSH_ROWS = [0, 1, 2].map((index) =>
+  HIGGS_DEFAULT_INITIAL_FRAMES + HIGGS_REAL_CODEBOOKS - 1 + index * HIGGS_DEFAULT_STREAM_ROWS);
+export const HIGGS_DEFAULT_RAW_TOTALS = HIGGS_DEFAULT_FLUSH_ROWS.map((rows) => rows - HIGGS_REAL_CODEBOOKS + 1);
+export const HIGGS_DEFAULT_EMIT_UNTIL = HIGGS_DEFAULT_RAW_TOTALS.map((rawTotal, index) =>
+  index === 0 ? HIGGS_DEFAULT_INITIAL_FRAMES : rawTotal - HIGGS_DEFAULT_HOLDBACK_FRAMES);
+export const HIGGS_DEFAULT_EVENTS = HIGGS_DEFAULT_FLUSH_ROWS.map((delayedRows, index) => {
+  const previousFrames = index === 0 ? 0 : HIGGS_DEFAULT_EMIT_UNTIL[index - 1];
+  return {
+    delayedRows,
+    rawTotal: HIGGS_DEFAULT_RAW_TOTALS[index],
+    emitUntil: HIGGS_DEFAULT_EMIT_UNTIL[index],
+    newFrames: HIGGS_DEFAULT_EMIT_UNTIL[index] - previousFrames,
+  };
+});
+if (HIGGS_DEFAULT_FLUSH_ROWS.join(',') !== '27,102,177' || HIGGS_DEFAULT_EVENTS.map((event) => event.newFrames).join(',') !== '20,71,75') {
+  throw new Error('The real Higgs default schedule must flush at rows 27, 102 and 177 with 20, 71 and 75 new frames');
+}
