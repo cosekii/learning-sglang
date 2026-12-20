@@ -13,3 +13,14 @@
 | 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
 |---|---:|---|---:|---:|---:|
 | 1（含 1→2 接缝） | 12 | 同样算出四个结果，把 8 个输入数各留一份、各用两次，就读 16 bytes，不用读 32 bytes。 | 24 | 0 | 0 |
+
+## 2026-12-20 协调固定复审：ML-243 已审范围关闭
+
+- 固定 k2 `3d89d123beca728ebaee41ea1aaeb08b55e6c1de`，只审 **Step 1 与 Step 1→2 接缝**。两者各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**，关闭 ML-243；不扩 Steps 2–4、ML-244～249、后续提交或全章，Ch.45 保持 `ready:false`。
+- 主评审独立复算输出 `[[19,22],[43,50]]`、16 FLOPs、重读输入 32 bytes、只装一次 16 bytes，以及 C01 复用 `A00=1`、`A01=2`，只新增 `B01=6`、`B11=8`；固定来源 `kernels/data_layout.md:464-483` 与双语深入讲解一致。已按 zero-to-sglang Part I 第 3 章 §3.3.3 核对共享内存复用覆盖。
+- 固定 build **145 页**；transcript 双跑同 SHA-256 `2f62003b873a1026a2661ee5c57c0b92065cf8c23047154a14807e45e0f3313c`；Step 1 readability **0**，deep-check、zh-check、英文章节与中文 Step 1 三宽 mobile 和范围 `diff --check` 全过。Step 1 审计 **10 entries、50 stage（含 2 reduced）＋8 deep entries、failures=[]**；Step 2 接缝审计 **13 entries、68 stage（含 2 reduced）＋8 deep entries、failures=[]**。英中桌面／手机、中间相／终相和 drawer 代表图已目检。
+- 本轮新增／关闭 finding **0／1**，总账 **813 项：468 raw／466 有效开放、342 关闭、3 STALE、2 并入**。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行；独立 pstack-reviewer 因 API key 未授权未运行。证据 `state/coord-1220-1420-review/fixed-review.md`。
+
+| 范围 | 易读 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | verdict |
+|---|---:|---:|---:|---|
+| Step 1 与 Step 1→2 接缝 | 12 | 24 | 0 / 0 | GO · 关闭 ML-243 |
