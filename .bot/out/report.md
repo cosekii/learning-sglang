@@ -17,6 +17,20 @@ general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，
 截图 `.bot/out/omni19-audit/s3-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 session／GPU 未运行。
 本地页 `http://localhost:4789/learning-sglang/omni/ch/19-session-node-replacement/?step=3`（server 轮末关闭）。
 
+## lane k2 · 2026-12-20 · ML Systems Ch.50 Step 5：cross K/V 复用与 self K/V 增长
+
+- **起点与范围**：HEAD＝`c6d0678e2f`，工作树干净。按主人指定完成 Ch.50 Step 5 与 Step 4→5 接缝，不改已审 Steps 1–4、其他章、其他书或 `.bot/memory/`。五步机制链闭合；当前 roster 没有下一章承接问题，章保持 `ready:false`，临时 ready 和 transcript roster 行均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`。
+- **机制与来源**：固定 `huggingface/transformers@53fad641cfdb5105e2470bcf3ef17ea8e25cc300` 的 `modeling_t5.py:485-526,553-568,673-683,741`。T5 layer 先为「喜欢」追加 self K/V（2→3），再让新 Q′ 读取相同的 3 对 cross K/V（3→3，零次新计算）。T5 不除以 `√2`，所以原始分数为 `0,0,√2`，softmax 权重为 `0.1636,0.1636,0.6728`；不与第 3 步原始 Transformer 的缩放规则混用。
+- **舞台与接缝**：六相按 self append→新 Q′→cross reuse→raw scores/weights→收尾执行。末相与 reduced-motion 保留 `self first` 因果链、两个 query、长度相同条件、零次新计算、原始分数、权重和两组计数。Step 4 的重算问题得到回答；收尾不编造下一章问题。
+- **评审修复**：general reviewer 首轮指出 T5 分数规则、执行顺序、手机长度条件、术语和临时 ready 状态问题；逐项修正后，复审又指出末相丢失 self→cross 顺序。补齐终相与 reduced-motion 的 `self first` 链并加断言后，同一 reviewer 终审 **scoped GO：Step 5 与 Step 4→5 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml50-step5-audit-r8/report-s5.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；Step 4 接缝 `.bot/out/ml50-step5-seam-s4-r1/report-s4.json` 为 **13 entries、68 stage states＋8 deep states、failures=[]**。最低桌面／手机字 **10.130859／10.9999999 CSS px**，controls 最大底边 **838.515625 < 844**。早期 transient 检查未用作证据。负控 `.bot/out/ml50-step5-negative-r1/report-s5.json` 把复用计数改成 `4→3`，得到 **31** 个预期失败并以 1 退出。
+- **硬门**：最终 build **145 页**；transcript 连跑同 SHA-256 `ea9f8ea4397e9f2805bbe01f8619b52caa119fee880cb4b1719b973295d8985d`、5 steps、0 flags；Step 5 readability **0**；deep-check **ok（5 steps）**；zh-check **all clear**；英文章节与中文 Step 5 的三宽 mobile 均通过；`git diff --check` 通过。检查使用本树 **4342** dev server，轮末关闭。
+- **证据与剩余**：代表图 `.bot/out/ml50-step5-audit-r8/s5-zh-390-direct-p5.png`；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 T5／模型／GPU、辅助技术和全站回归未运行。Ch.50 单元完成，下一单元按 direction 取最老合格 **ML-243**。协调 finding 新增／关闭 **0／0**；本轮修复 reviewer 的内容与终相洞，无既有 finding ID。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.50 Step 5（含 Step 4→5 接缝） | self 先为「喜欢」加一对 K/V，随后新 query 直接读原来三对 encoder K/V，不用重算。 | 12 | 24 | 0 | 0 |
+
 ## lane k1 · 2026-12-20 · Omni-201：Ch.19 Step 2 的 append→configured→accepted
 
 - **起点与范围**：HEAD＝`c4a4bba172`，工作树干净。按 direction 接最老合格 **Omni-201**，只修 Ch.19 Step 2 的消息生产者、payload、消费者与顺序，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-201 留待固定复审。

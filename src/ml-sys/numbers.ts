@@ -3370,15 +3370,17 @@ export const CROSS_SOFTMAX = crossSoftmax(CROSS_SCORES);
 export const CROSS_CONTRIBUTIONS = CROSS_VALUES.map((value, index) => value.map((cell) => cell * CROSS_SOFTMAX.weights[index]));
 export const CROSS_OUTPUT = CROSS_VALUES[0].map((_, column) => CROSS_CONTRIBUTIONS.reduce((sum, value) => sum + value[column], 0));
 export const CROSS_SECOND_QUERY = [0, Math.SQRT2];
-export const CROSS_SECOND_SCORES = CROSS_KEYS.map((key) => crossRounded(crossDot(CROSS_SECOND_QUERY, key) / Math.sqrt(CROSS_DK)));
+// T5 computes raw query–key dot products without the original Transformer's √d_k divisor.
+export const CROSS_SECOND_SCORES = CROSS_KEYS.map((key) => crossDot(CROSS_SECOND_QUERY, key));
 export const CROSS_SECOND_SOFTMAX = crossSoftmax(CROSS_SECOND_SCORES);
 export const CROSS_FORMAT = (value: number) => value.toFixed(4);
 
 if (CROSS_SOURCE_TOKENS.length !== 3 || CROSS_DECODER_PREFIX.length !== 2
-  || CROSS_SCORES.join(',') !== '-1,1,0' || CROSS_SECOND_SCORES.join(',') !== '0,0,1'
+  || CROSS_SCORES.join(',') !== '-1,1,0'
+  || CROSS_SECOND_SCORES[0] !== 0 || CROSS_SECOND_SCORES[1] !== 0 || CROSS_SECOND_SCORES[2] !== Math.SQRT2
   || Math.abs(CROSS_SOFTMAX.weights.reduce((sum, value) => sum + value, 0) - 1) > 1e-12
   || CROSS_FORMAT(CROSS_OUTPUT[0]) !== '0.8410' || CROSS_FORMAT(CROSS_OUTPUT[1]) !== '0.1801'
   || CROSS_SOFTMAX.weights.map(CROSS_FORMAT).join(',') !== '0.0900,0.6652,0.2447'
-  || CROSS_SECOND_SOFTMAX.weights.map(CROSS_FORMAT).join(',') !== '0.2119,0.2119,0.5761') {
+  || CROSS_SECOND_SOFTMAX.weights.map(CROSS_FORMAT).join(',') !== '0.1636,0.1636,0.6728') {
   throw new Error('Cross-attention constructed arithmetic drifted');
 }

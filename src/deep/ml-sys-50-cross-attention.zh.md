@@ -204,3 +204,64 @@ $$out[1]=0.1801+0+0=0.1801$$
 ### 接下来
 
 第 5 步在 encoder 状态不变时产生另一个 decoder query，对照复用 cross-attention K/V 与新增一对 decoder self-attention K/V。
+
+## 第 5 步 · cross K/V 复用，self K/V 增长
+
+> **一句话：** `use_cache=True` 且 encoder 不变时，下一个 query 复用 cross-attention K/V，decoder self-attention 新增一对 K/V。
+
+### 图上是什么
+
+- T5 是一种 encoder–decoder 模型。两块面板先有 2 对 decoder self-attention K/V 和 3 对 encoder cross-attention K/V。`use_cache=True` 会把它们保存给下一次 decoder 调用。
+- 这个 T5 layer 先运行 self-attention，为构造的 token「喜欢」追加一对 K/V，self-attention 数量变成 `2 → 3`。
+- 随后 cross-attention 收到 `Q′ = [0, √2]`。encoder 没有变化，长度也与保存长度相同，所以 cross-attention 读取保存的 K/V：`3 → 3`，新的 encoder K/V 计算次数为 `0`。
+- 第 3 步使用原始 Transformer 的 `√d_k` 除数。T5 不把 query–key 点积除以 `√2`，所以原始分数是 `0, 0, √2`，softmax 后得到 `0.1636, 0.1636, 0.6728`。K/V 记录不变，新 query 改变了权重。
+- 蓝色只标当前缓存事件。末相和 reduced-motion 保留 self 先追加、两个 query、全部三对 encoder K/V、长度相同的条件、零次新计算、原始分数、新权重和两个最终数量。手机用两块紧凑面板保留同样的记录。
+
+### 公式 + 符号表
+
+$$K'^{cross}=K^{cross},\qquad V'^{cross}=V^{cross}$$
+
+$$K'^{self}=\operatorname{concat}(K^{self},k_{new}),\qquad V'^{self}=\operatorname{concat}(V^{self},v_{new})$$
+
+$$q'=[0,\sqrt2],\qquad s'=(0,0,\sqrt2),\qquad w'\approx(0.1636,0.1636,0.6728)$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $K^{cross},V^{cross}$ | cross-attention 保存的三对 encoder key/value | 第 2 步 |
+| $K'^{cross},V'^{cross}$ | 下一个 query 读取的同样三对 K/V | 本步复用卡 |
+| $K^{self},V^{self}$ | `<start>` 和「我」的两对 decoder self-attention K/V | 第 1 步 |
+| $k_{new},v_{new}$ | 「喜欢」的一对 self-attention K/V | 本步追加卡 |
+| $K'^{self},V'^{self}$ | 拼接后的三对 decoder K/V | 本步 `2 → 3` 计数 |
+| $\operatorname{concat}$ | 把新一对接在保存的 K/V 后面 | T5 的 `torch.cat` 路径 |
+| $q'$ | 下一个 decoder query | 本步 query 卡 |
+| $s'$ | $q'$ 与同样的 key 得到的三个未缩放原始分数 | 本步分数卡 |
+| $w'$ | $s'$ 经 softmax 得到的三个权重 | 本步权重卡 |
+
+cross-attention 的等式有两个前提：encoder 不变，而且 encoder 长度与保存长度相同。如果传入的 encoder 长度不同，T5 会重算 cross-attention K/V；本例不走那个分支。
+
+### 代入图上的数
+
+| 记录 | 下一个 query 前 | 下一个 query 后 | 谁使用 |
+|---|---:|---:|---|
+| cross-attention K/V | 3 对 | 3 对 | 下一个 decoder query |
+| 复用路径的 encoder K/V 新计算 | — | 0 次 | 没有；直接读取保存的 K/V |
+| decoder self-attention K/V | 2 对 | 3 对 | 后续 decoder self-attention |
+| 第二个 query 的原始分数 | — | `0, 0, √2` | softmax |
+| 第二个 query 的权重 | — | `0.1636, 0.1636, 0.6728` | 第二个 query 的 value 混合 |
+
+未取整的第二组权重总和为 1。这些是构造的单头数值，不是 T5 的实测结果。
+
+### 出处与边界
+
+固定的 `huggingface/transformers@53fad641cfdb5105e2470bcf3ef17ea8e25cc300` 在 `src/transformers/models/t5/modeling_t5.py` 中实现了这条路径：
+
+- 第 485–509 行对 self-attention 拼接过去和新的 K/V；当保存长度与 encoder 状态长度相同时，cross-attention 直接复用 `past_key_value`。
+- 第 513–526 行直接计算 query 与 key 的点积，没有除以 `√d_k`；第 553–556 行再对这些原始分数做 softmax。因此，第 5 步不沿用第 3 步的 `0, 0, 1` 分数。
+- 第 568 行在 `self.is_decoder and use_cache` 为真时返回当前 K/V。
+- 第 673–683 行把保存的 tuple 拆成 self-attention 和 cross-attention 两部分；第 741 行再把当前的两部分接回去。
+
+**不在本步深入展开：**多个 decoder layer、多头、变化的 encoder 输入、prefix tuning、缓存淘汰、复杂度、翻译质量和实测性能。本例没有运行模型或 GPU。
+
+### 接下来
+
+本步回答了全章的缓存问题，五步链到此闭合。当前 roster 没有下一章可以承接收尾问题，因此 Ch.50 保持 `ready:false`，不编造新的章间接棒。

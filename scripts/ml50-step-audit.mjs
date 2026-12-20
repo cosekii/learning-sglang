@@ -6,7 +6,7 @@ const OUT = process.env.OUT || new URL('../.bot/out/ml50-step1-audit/', import.m
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = [3, 4, 8, 5][STEP - 1];
+const FINAL_PHASE = [3, 4, 8, 5, 5][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -95,6 +95,50 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function checkStep(scope, state, width) {
+  if (STEP === 5) {
+    const cross = state.records.find((record) => record.id === 'cache-cross');
+    const expectedCrossState = state.phase === 0 ? 'current' : 'complete';
+    if (cross?.state !== expectedCrossState) fail(scope, `cross cache state=${cross?.state}`);
+    if (cross?.value !== 'useCache=true;encoderUnchanged=true;crossPairs=3') fail(scope, `cross cache values=${cross?.value}`);
+    if (cross?.highlighted !== (state.phase === 0)) fail(scope, `cross cache highlight=${cross?.highlighted}`);
+    const expectations = [
+      { id: 'second-query', at: 2, value: `q=${state.phase >= 2 ? '[0, √2]' : 'pending'};encoderUnchanged=true`, text: width < 600 ? 'Q′=[0,√2]' : 'Q′=[0, √2]' },
+      { id: 'cross-reuse', at: 3, value: `crossPairsBefore=3;crossPairsAfter=${state.phase >= 3 ? 3 : 'pending'};newEncoderProjections=${state.phase >= 3 ? 0 : 'pending'}`, text: '3→3' },
+      { id: 'second-weights', at: 4, value: `scores=${state.phase >= 4 ? '0,0,√2' : 'pending'};weights=${state.phase >= 4 ? '0.1636,0.1636,0.6728' : 'pending'}`, text: '0.1636,0.1636,0.6728' },
+      { id: 'self-append', at: 1, value: `newToken=${state.phase >= 1 ? '喜欢' : 'pending'};selfPairsBefore=2;selfPairsAfter=${state.phase >= 1 ? 3 : 'pending'}`, text: '喜欢' },
+    ];
+    for (const expected of expectations) {
+      const record = state.records.find((item) => item.id === expected.id);
+      const expectedState = state.phase < expected.at ? 'waiting' : state.phase === expected.at ? 'current' : 'complete';
+      if (record?.state !== expectedState) fail(scope, `${expected.id} state=${record?.state}, expected ${expectedState}`);
+      if (record?.value !== expected.value) fail(scope, `${expected.id} values=${record?.value}, expected ${expected.value}`);
+      if (record?.highlighted !== (state.phase === expected.at)) fail(scope, `${expected.id} highlight=${record?.highlighted}`);
+      if (state.phase >= expected.at && !record?.text.includes(expected.text)) fail(scope, `${expected.id} missing ${expected.text}: ${record?.text}`);
+    }
+    const reuseText = state.records.find((record) => record.id === 'cross-reuse')?.text || '';
+    if (state.phase >= 3) {
+      if (!/encoder length = saved length|encoder 长度 = 保存长度/.test(reuseText)) fail(scope, `matching-length guard missing: ${reuseText}`);
+      if (!/new encoder K\/V computations = 0|encoder K\/V 的新计算 = 0|new K\/V = 0|新 K\/V = 0/.test(reuseText)) fail(scope, `reuse computation count missing: ${reuseText}`);
+    }
+    if (state.phase >= 4 && !/raw Q′·K|T5: no ÷√2|T5：不除以 √2/.test(state.records.find((record) => record.id === 'second-weights')?.text || '')) fail(scope, 'raw T5 score rule missing');
+    if (state.phase >= 1 && !state.records.find((record) => record.id === 'self-append')?.text.includes('2→3')) fail(scope, 'self append count missing');
+    const selfBase = state.records.find((record) => record.id === 'cache-self-base');
+    if (selfBase?.value !== 'selfPairsBefore=2;tokens=<start>,我') fail(scope, `self base values=${selfBase?.value}`);
+    if (state.phase === FINAL_PHASE) {
+      if (state.records.some((record) => record.highlighted)) fail(scope, 'stale current highlight at final phase');
+      for (const record of state.records) {
+        if (record.paint === state.accentPaint || record.stroke === state.accentPaint) fail(scope, `${record.id} retains current blue at final phase`);
+      }
+      const final = state.records.find((record) => record.id === 'cache-final');
+      if (final?.value !== 'crossPairs=3;selfPairs=3;newEncoderProjections=0;chain=complete') fail(scope, `final values=${final?.value}`);
+      for (const required of ['Q′', '3→3', '2→3', '0.1636,0.1636,0.6728', '喜欢']) {
+        if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+      }
+      if (!/self first|self 先/.test(state.visibleText)) fail(scope, 'terminal self-first chain missing');
+      if (state.visibleText.includes('Next:') || state.visibleText.includes('下一步')) fail(scope, 'invented next-chapter handoff');
+    }
+    return;
+  }
   if (STEP === 4) {
     const weights = ['0.09003057', '0.66524096', '0.24472847'];
     const values = ['[0, 2]', '[2, 0]', '[-2, 0]'];
@@ -291,6 +335,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             if (el.textContent.includes('[1.3305,0]')) el.textContent = el.textContent.replace('[1.3305,0]', '[9.3305,0]');
           }
         })()`);
+        if (NEGATIVE && STEP === 5) await page.evaluate(`(() => {
+          for (const el of document.querySelectorAll('[data-record="cross-reuse"] text')) {
+            if (el.textContent.includes('3→3')) el.textContent = el.textContent.replace('3→3', '4→3');
+          }
+        })()`);
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
@@ -384,7 +433,9 @@ async function deepEntry(lang, width, height) {
         ? ['cross-attention', 'Q', 'K0', 'Attention Is All You Need', '3']
         : STEP === 3
           ? ['softmax', 'score0', '4.0862', 'Attention Is All You Need', '0.9999']
-          : ['softmax', '0.66524096', '0.8410', 'Attention Is All You Need', '0.1801'];
+          : STEP === 4
+            ? ['softmax', '0.66524096', '0.8410', 'Attention Is All You Need', '0.1801']
+            : ['use_cache=True', 'past_key_value', '0.1636', 'modeling_t5.py', '2 → 3'];
     for (const required of requiredDeep) if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
     await page.press('Tab');

@@ -8,6 +8,7 @@
   import {
     CROSS_SOURCE_TOKENS, CROSS_DECODER_PREFIX, CROSS_QUERY, CROSS_KEYS, CROSS_VALUES,
     CROSS_DK, CROSS_SCORES, CROSS_SOFTMAX, CROSS_CONTRIBUTIONS, CROSS_OUTPUT, CROSS_FORMAT,
+    CROSS_NEXT_TOKEN, CROSS_SECOND_QUERY, CROSS_SECOND_SCORES, CROSS_SECOND_SOFTMAX,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -165,6 +166,44 @@
       phoneZh: '下一步：新 Q 要重算 encoder K/V 吗？',
     },
   ];
+  const cacheActions: Action[] = [
+    {
+      en: 'T5 is an encoder–decoder model. With use_cache=True, it saves three encoder K/V pairs.',
+      zh: 'T5 是一种 encoder–decoder 模型。use_cache=True 时，它保存 3 对 encoder K/V。',
+      phoneEn: 'T5: encoder–decoder model · 3 pairs saved',
+      phoneZh: 'T5：encoder–decoder 模型 · 保存 3 对',
+    },
+    {
+      en: 'Self-attention runs first in this T5 layer and appends one pair for 喜欢: 2 → 3.',
+      zh: '这个 T5 layer 先运行 self-attention，为「喜欢」追加一对 K/V：2 → 3。',
+      phoneEn: 'self first: 喜欢 +1 pair · 2→3',
+      phoneZh: 'self 先执行：喜欢 +1 对 · 2→3',
+    },
+    {
+      en: 'Cross-attention then receives a new query: Q′ = [0, √2]. The encoder is unchanged.',
+      zh: '随后 cross-attention 收到新 query：Q′ = [0, √2]。encoder 没有变化。',
+      phoneEn: 'then cross Q′ [0,√2] · encoder unchanged',
+      phoneZh: '随后 cross Q′ [0,√2] · encoder 不变',
+    },
+    {
+      en: 'The encoder length matches. Reuse all three pairs and compute no new encoder K/V.',
+      zh: 'encoder 长度相同。复用全部 3 对，不再计算新的 encoder K/V。',
+      phoneEn: 'same length · cross 3→3 · new encoder K/V = 0',
+      phoneZh: '长度相同 · cross 3→3 · 新 encoder K/V = 0',
+    },
+    {
+      en: 'T5 does not divide by √2. The raw scores are 0, 0, √2 before softmax.',
+      zh: 'T5 不除以 √2。softmax 前的原始分数是 0、0、√2。',
+      phoneEn: 'raw scores 0,0,√2 · weights 0.1636,0.1636,0.6728',
+      phoneZh: '原始分数 0,0,√2 · 权重 0.1636,0.1636,0.6728',
+    },
+    {
+      en: 'self first: 喜欢 2→3 → then cross Q′: reuse 3→3',
+      zh: 'self 先追加「喜欢」：2→3 → 随后 cross Q′ 复用：3→3',
+      phoneEn: 'self first 2→3 → then cross 3→3',
+      phoneZh: 'self 先 2→3 → 随后 cross 3→3',
+    },
+  ];
   const steps = [
     {
       caption: 'Self-attention reads two decoder positions. A second attention reader must read three encoder states.',
@@ -197,6 +236,14 @@
       titleZh: '权重 × VALUE → 一个 DECODER 输出 · 构造单头例',
       phoneTitle: 'CONSTRUCTED · 1 HEAD', phoneTitleZh: '构造单头例',
       actions: valueActions, desktopH: 560, phoneH: 282,
+    },
+    {
+      caption: 'With an unchanged encoder, a new query reuses three encoder K/V pairs. Decoder self-attention adds one pair for the new token.',
+      captionZh: 'encoder 不变时，新 query 复用 3 对 encoder K/V。decoder 的 self-attention 为「喜欢」新增一对 K/V。',
+      title: 'T5 · ENCODER–DECODER MODEL · use_cache=True · CROSS REUSES, SELF APPENDS',
+      titleZh: 'T5 · 一种 encoder–decoder 模型 · use_cache=True · cross 复用，self 新增',
+      phoneTitle: 'T5 · encoder–decoder model', phoneTitleZh: 'T5 · encoder–decoder 模型',
+      actions: cacheActions, desktopH: 560, phoneH: 282,
     },
   ];
 
@@ -262,6 +309,11 @@
   const valueCurrent = (i: number) => (phase === 0 && i === 0) || phase === i + 1;
   const valueState = (i: number) => valueCurrent(i) ? 'current' : phase < i + 1 ? 'waiting' : 'complete';
   const outputFormula = (column: number) => `out[${column}]=${CROSS_CONTRIBUTIONS.map((value) => value[column] === 0 ? '0' : value[column] < 0 ? `(${fmt(value[column])})` : fmt(value[column])).join('+')}=${CROSS_FORMAT(CROSS_OUTPUT[column])}`;
+  const crossPairCount = CROSS_KEYS.length;
+  const selfPairCount = CROSS_DECODER_PREFIX.length;
+  const secondScoreText = CROSS_SECOND_SCORES.map(fmt).join(',');
+  const secondWeightText = CROSS_SECOND_SOFTMAX.weights.map(CROSS_FORMAT).join(',');
+  const cacheState = (at: number) => phase < at ? 'waiting' : phase === at ? 'current' : 'complete';
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -272,6 +324,7 @@
       {#if phone && step === 1}<text x="190" y="36" text-anchor="middle" class="boxtitle">CROSS-ATTENTION</text>{/if}
       {#if phone && step === 2}<text x="190" y="36" text-anchor="middle" class="boxtitle">SCORES → WEIGHTS</text>{/if}
       {#if phone && step === 3}<text x="190" y="36" text-anchor="middle" class="boxtitle">{t('MULTIPLY, THEN ADD', '先乘权重，再相加')}</text>{/if}
+      {#if phone && step === 4}<text x="190" y="36" text-anchor="middle" class="boxtitle">{t('use_cache=True · K/V CACHE', 'use_cache=True · K/V 缓存')}</text>{/if}
       <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="var(--line)" /></marker></defs>
 
       {#if step === 0}
@@ -545,6 +598,112 @@
             {/if}
           </g>
           <text x="150" y="272" text-anchor="middle" class="tag">{actionText}</text>
+        {/if}
+      {:else if step === 4}
+        {#if !phone}
+          {#if phase < FINAL_PHASE}
+            <rect x="270" y="45" width="10" height="10" fill="var(--accent)" />
+            <text x="288" y="55" class="tag">{t('blue = current cache event', '蓝色 = 当前缓存事件')}</text>
+          {/if}
+          <g data-record="cache-cross" data-mech="cache-cross" data-state={phase === 0 ? 'current' : 'complete'} data-values={`useCache=true;encoderUnchanged=true;crossPairs=${crossPairCount}`} class:current-field={phase === 0}>
+            <rect x="25" y="70" width="330" height="390" rx="12" fill="none" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="190" y="93" text-anchor="middle" class="slab strong small">{t('CROSS-ATTENTION · encoder K/V', 'CROSS-ATTENTION · encoder K/V')}</text>
+            <text x="190" y="114" text-anchor="middle" class="tag">{t('use_cache=True · saved for next Q', 'use_cache=True · 为下一个 Q 保存')}</text>
+            <rect x="45" y="125" width="290" height="38" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="190" y="149" text-anchor="middle" class="mono">Q={vec(CROSS_QUERY)} → {crossPairCount} {t('saved pairs', '对保存的 K/V')}</text>
+            {#each CROSS_SOURCE_TOKENS as token, i}
+              <rect x="45" y={215 + i * 43} width="290" height="36" rx="7" fill="var(--bg)" stroke="var(--line)" />
+              <text x="190" y={238 + i * 43} text-anchor="middle" class="mono">K{i} {vec(CROSS_KEYS[i])} · V{i} {vec(CROSS_VALUES[i])} · {token}</text>
+            {/each}
+          </g>
+          <g data-record="second-query" data-mech="second-query" data-state={cacheState(2)} data-values={`q=${phase >= 2 ? vec(CROSS_SECOND_QUERY) : 'pending'};encoderUnchanged=true`} class:current-field={phase === 2}>
+            <rect x="45" y="170" width="290" height="38" rx="8" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="190" y="194" text-anchor="middle" class="mono">{phase >= 2 ? `Q′=${vec(CROSS_SECOND_QUERY)} · ${t('encoder unchanged', 'encoder 不变')}` : t('next Q: waiting', '下一个 Q：等待')}</text>
+          </g>
+          <g data-record="cross-reuse" data-mech="cross-reuse" data-state={cacheState(3)} data-values={`crossPairsBefore=${crossPairCount};crossPairsAfter=${phase >= 3 ? crossPairCount : 'pending'};newEncoderProjections=${phase >= 3 ? 0 : 'pending'}`} class:current-field={phase === 3}>
+            <rect x="45" y="352" width="290" height="42" rx="8" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            {#if phase >= 3}
+              <text x="190" y="369" text-anchor="middle" class="tag">{t(`encoder length = saved length · cross K/V ${crossPairCount}→${crossPairCount}`, `encoder 长度 = 保存长度 · cross K/V ${crossPairCount}→${crossPairCount}`)}</text>
+              <text x="190" y="387" text-anchor="middle" class="mono">{t('new encoder K/V computations = 0', 'encoder K/V 的新计算 = 0')}</text>
+            {:else}
+              <text x="190" y="378" text-anchor="middle" class="tag">{t('cross cache: waiting for new Q', 'cross 缓存：等待新 Q')}</text>
+            {/if}
+          </g>
+          <g data-record="second-weights" data-mech="second-weights" data-state={cacheState(4)} data-values={`scores=${phase >= 4 ? secondScoreText : 'pending'};weights=${phase >= 4 ? secondWeightText : 'pending'}`} class:current-field={phase === 4}>
+            <rect x="45" y="404" width="290" height="44" rx="8" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            {#if phase >= 4}
+              <text x="190" y="422" text-anchor="middle" class="mono">Q′·K = {secondScoreText} · {t('T5: no ÷√2', 'T5：不除以 √2')}</text>
+              <text x="190" y="441" text-anchor="middle" class="mono">softmax → w′ = {secondWeightText}</text>
+            {:else}
+              <text x="190" y="431" text-anchor="middle" class="tag">{t('new scores: waiting', '新分数：等待')}</text>
+            {/if}
+          </g>
+
+          <g data-record="cache-self-base" data-mech="cache-self-base" data-state="complete" data-values={`selfPairsBefore=${selfPairCount};tokens=<start>,我`}>
+            <rect x="365" y="70" width="330" height="390" rx="12" fill="none" stroke="var(--line)" />
+            <text x="530" y="93" text-anchor="middle" class="slab strong small">{t('SELF-ATTENTION · decoder K/V', 'SELF-ATTENTION · decoder K/V')}</text>
+            <text x="530" y="114" text-anchor="middle" class="tag">{t('use_cache=True · append new token', 'use_cache=True · 追加新 token')}</text>
+            {#each CROSS_DECODER_PREFIX as token, i}
+              <rect x="385" y={135 + i * 60} width="290" height="44" rx="8" fill="var(--bg)" stroke="var(--line)" />
+              <text x="530" y={162 + i * 60} text-anchor="middle" class="slab strong small">{token} · self K/V</text>
+            {/each}
+          </g>
+          <g data-record="self-append" data-mech="self-append" data-state={cacheState(1)} data-values={`newToken=${phase >= 1 ? CROSS_NEXT_TOKEN : 'pending'};selfPairsBefore=${selfPairCount};selfPairsAfter=${phase >= 1 ? selfPairCount + 1 : 'pending'}`} class:current-field={phase === 1}>
+            <rect x="385" y="255" width="290" height="44" rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="530" y="282" text-anchor="middle" class="slab strong small">{phase >= 1 ? `${CROSS_NEXT_TOKEN} · self K/V +1` : t('next token · waiting', '下一个 token · 等待')}</text>
+            <rect x="385" y="315" width="290" height="48" rx="8" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="530" y="337" text-anchor="middle" class="mono">self K/V = {selfPairCount}{phase >= 1 ? `→${selfPairCount + 1}` : ''}</text>
+            <text x="530" y="356" text-anchor="middle" class="tag">{phase >= 1 ? t('one pair for the new token', '为新 token 增加一对') : t('before the new token', '新 token 之前')}</text>
+          </g>
+          <g data-record="cache-final" data-mech="cache-final" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'} data-values={`crossPairs=${crossPairCount};selfPairs=${selfPairCount + 1};newEncoderProjections=0;chain=complete`}>
+            {#if phase === FINAL_PHASE}
+              <text x="360" y="486" text-anchor="middle" class="slab strong small">{t(`self first: self K/V ${selfPairCount}→${selfPairCount + 1} → then cross Q′: K/V ${crossPairCount}→${crossPairCount}`, `self 先：self K/V ${selfPairCount}→${selfPairCount + 1} → 随后 cross Q′：K/V ${crossPairCount}→${crossPairCount}`)}</text>
+            {/if}
+          </g>
+          <text x="360" y="521" text-anchor="middle" class="legend">{actionText}</text>
+          <text x="360" y="552" text-anchor="middle" class="footnote">{t('T5 modeling_t5.py:485-526,553-568,673-683,741 · constructed, one layer · no model run', 'T5 modeling_t5.py:485-526,553-568,673-683,741 · 单层构造例 · 未运行模型')}</text>
+        {:else}
+          {#if phase < FINAL_PHASE}<text x="15" y="48" class="tag"><tspan fill="var(--accent)">■</tspan> {t('current', '当前')}</text>{/if}
+          <g data-record="cache-cross" data-mech="cache-cross" data-state={phase === 0 ? 'current' : 'complete'} data-values={`useCache=true;encoderUnchanged=true;crossPairs=${crossPairCount}`} class:current-field={phase === 0}>
+            <rect x="15" y="56" width="270" height="146" rx="9" fill="none" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="150" y="69" text-anchor="middle" class="slab strong small">{t('CROSS · encoder K/V · use_cache=True', 'CROSS · encoder K/V · use_cache=True')}</text>
+            <text x="150" y="84" text-anchor="middle" class="mono">Q={vec(CROSS_QUERY)} → {crossPairCount} {t('pairs', '对')}</text>
+            {#each CROSS_SOURCE_TOKENS as token, i}
+              <text x="27" y={116 + i * 14} class="mono">K{i}{vec(CROSS_KEYS[i]).replace(', ', ',')} · V{i}{vec(CROSS_VALUES[i]).replace(', ', ',')} · {token}</text>
+            {/each}
+          </g>
+          <g data-record="second-query" data-mech="second-query" data-state={cacheState(2)} data-values={`q=${phase >= 2 ? vec(CROSS_SECOND_QUERY) : 'pending'};encoderUnchanged=true`} class:current-field={phase === 2}>
+            <rect x="22" y="87" width="256" height="18" rx="5" fill="var(--bg)" stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="150" y="100" text-anchor="middle" class="mono">{phase >= 2 ? `Q′=${vec(CROSS_SECOND_QUERY).replace(', ', ',')} · ${t('encoder unchanged', 'encoder 不变')}` : t('next Q: waiting', '下一个 Q：等待')}</text>
+          </g>
+          <g data-record="cross-reuse" data-mech="cross-reuse" data-state={cacheState(3)} data-values={`crossPairsBefore=${crossPairCount};crossPairsAfter=${phase >= 3 ? crossPairCount : 'pending'};newEncoderProjections=${phase >= 3 ? 0 : 'pending'}`} class:current-field={phase === 3}>
+            <rect x="22" y="149" width="256" height="30" rx="5" fill="var(--bg)" stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            {#if phase >= 3}
+              <text x="150" y="160" text-anchor="middle" class="tag">{t('encoder length = saved length', 'encoder 长度 = 保存长度')}</text>
+              <text x="150" y="174" text-anchor="middle" class="mono">cross {crossPairCount}→{crossPairCount} · {t('new K/V = 0', '新 K/V = 0')}</text>
+            {:else}
+              <text x="150" y="168" text-anchor="middle" class="tag">{t('cross cache: waiting', 'cross 缓存：等待')}</text>
+            {/if}
+          </g>
+          <g data-record="second-weights" data-mech="second-weights" data-state={cacheState(4)} data-values={`scores=${phase >= 4 ? secondScoreText : 'pending'};weights=${phase >= 4 ? secondWeightText : 'pending'}`} class:current-field={phase === 4}>
+            <rect x="22" y="181" width="256" height="17" rx="5" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="150" y="193" text-anchor="middle" class="mono">{phase >= 4 ? `raw Q′·K=${secondScoreText} · w′=${secondWeightText}` : t('new scores: waiting', '新分数：等待')}</text>
+          </g>
+          <g data-record="cache-self-base" data-mech="cache-self-base" data-state="complete" data-values={`selfPairsBefore=${selfPairCount};tokens=<start>,我`}>
+            <rect x="15" y="208" width="270" height="40" rx="9" fill="none" stroke="var(--line)" />
+            <text x="150" y="209" text-anchor="middle" class="slab strong small">{t('SELF · decoder K/V', 'SELF · decoder K/V')}</text>
+            <text x="150" y="224" text-anchor="middle" class="tag">{'<start>, 我'} · {selfPairCount} {t('pairs', '对')}</text>
+          </g>
+          <g data-record="self-append" data-mech="self-append" data-state={cacheState(1)} data-values={`newToken=${phase >= 1 ? CROSS_NEXT_TOKEN : 'pending'};selfPairsBefore=${selfPairCount};selfPairsAfter=${phase >= 1 ? selfPairCount + 1 : 'pending'}`} class:current-field={phase === 1}>
+            <rect x="22" y="228" width="256" height="17" rx="5" fill="var(--bg)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="150" y="240" text-anchor="middle" class="mono">{phase >= 1 ? `${CROSS_NEXT_TOKEN} +1 · self K/V ${selfPairCount}→${selfPairCount + 1}` : t('next token: waiting', '下一个 token：等待')}</text>
+          </g>
+          <g data-record="cache-final" data-mech="cache-final" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'} data-values={`crossPairs=${crossPairCount};selfPairs=${selfPairCount + 1};newEncoderProjections=0;chain=complete`}>
+            {#if phase === FINAL_PHASE}
+              <text x="150" y="262" text-anchor="middle" class="slab strong small">{t(`self first ${selfPairCount}→${selfPairCount + 1} → then cross Q′ ${crossPairCount}→${crossPairCount}`, `self 先 ${selfPairCount}→${selfPairCount + 1} → 随后 cross Q′ ${crossPairCount}→${crossPairCount}`)}</text>
+            {/if}
+          </g>
+          <text x="150" y="276" text-anchor="middle" class="tag">{actionText}</text>
         {/if}
       {/if}
     </svg>

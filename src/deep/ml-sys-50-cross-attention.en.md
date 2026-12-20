@@ -204,3 +204,64 @@ The unrounded component calculation gives $out\approx[0.8410249694,0.1800611463]
 ### Next
 
 Step 5 starts another decoder query while the encoder states stay fixed. It compares reusing the cross-attention K/V pairs with appending a new decoder self-attention K/V pair.
+
+## Step 5 · Cross K/V are reused while self K/V grow
+
+> **In one line:** With `use_cache=True` and an unchanged encoder, the next query reuses cross-attention K/V while decoder self-attention appends one pair.
+
+### On the stage
+
+- T5 is an encoder–decoder model. The panels start with two decoder self-attention K/V pairs and three encoder cross-attention K/V pairs. `use_cache=True` saves them for the next decoder call.
+- This T5 layer runs self-attention first. It appends one pair for the constructed token `喜欢`, so the self-attention count becomes `2 → 3`.
+- Cross-attention then receives `Q′ = [0, √2]`. The encoder has not changed, and its length matches the saved length. Cross-attention reads the saved pairs: `3 → 3`, with `0` new encoder K/V computations.
+- Step 3 used the original Transformer's `√d_k` divisor. T5 does not divide its query–key dot products by `√2`, so the raw scores are `0, 0, √2`. Softmax turns them into `0.1636, 0.1636, 0.6728`. The same K/V records stayed fixed; the new query changed the weights.
+- Blue marks only the current cache event. The final and reduced-motion frames retain the self-first append, both queries, all three encoder pairs, the matching-length guard, zero new computations, the raw scores, new weights and both final counts. The phone keeps the same records in two compact panels.
+
+### Formula and symbols
+
+$$K'^{cross}=K^{cross},\qquad V'^{cross}=V^{cross}$$
+
+$$K'^{self}=\operatorname{concat}(K^{self},k_{new}),\qquad V'^{self}=\operatorname{concat}(V^{self},v_{new})$$
+
+$$q'=[0,\sqrt2],\qquad s'=(0,0,\sqrt2),\qquad w'\approx(0.1636,0.1636,0.6728)$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $K^{cross},V^{cross}$ | Three encoder key/value pairs saved by cross-attention | Step 2 |
+| $K'^{cross},V'^{cross}$ | The same three pairs read by the next query | This step's reuse card |
+| $K^{self},V^{self}$ | Two decoder self-attention key/value pairs for `<start>` and `我` | Step 1 |
+| $k_{new},v_{new}$ | One self-attention key/value pair for `喜欢` | This step's append card |
+| $K'^{self},V'^{self}$ | Three decoder pairs after concatenation | This step's `2 → 3` count |
+| $\operatorname{concat}$ | Append the new pair after the saved pairs | T5's `torch.cat` path |
+| $q'$ | The next decoder query | This step's query card |
+| $s'$ | Three raw, unscaled scores from $q'$ and the same keys | This step's score card |
+| $w'$ | Three softmax weights from $s'$ | This step's weight card |
+
+The cross-attention equality is conditional on an unchanged encoder and a matching encoder length. T5 recomputes cross-attention K/V when the supplied encoder length differs; that branch is not this example.
+
+### The numbers on the stage
+
+| Record | Before the next query | After the next query | Consumer |
+|---|---:|---:|---|
+| Cross-attention K/V pairs | 3 | 3 | The next decoder query |
+| New encoder K/V computations in this reuse path | — | 0 | Nobody; the saved pairs are read instead |
+| Decoder self-attention K/V pairs | 2 | 3 | Later decoder self-attention |
+| Second-query raw scores | — | `0, 0, √2` | Softmax |
+| Second-query weights | — | `0.1636, 0.1636, 0.6728` | The second query's value mix |
+
+The unrounded second weights sum to 1. These are constructed one-head values, not measurements from T5.
+
+### Source and scope
+
+The pinned `huggingface/transformers@53fad641cfdb5105e2470bcf3ef17ea8e25cc300` implementation supports this exact path in `src/transformers/models/t5/modeling_t5.py`:
+
+- Lines 485–509 concatenate past and new K/V for self-attention, but reuse `past_key_value` for cross-attention when its length matches the encoder states.
+- Lines 513–526 multiply the query by the keys without a `√d_k` divisor; lines 553–556 apply softmax to those raw scores. This is why Step 5 does not reuse Step 3's `0, 0, 1` scores.
+- Line 568 returns present K/V when `self.is_decoder and use_cache` is true.
+- Lines 673–683 split the saved tuple into self-attention and cross-attention parts; line 741 joins the present parts again.
+
+**Not expanded in this deep dive:** multiple decoder layers, multiple heads, changed encoder inputs, prefix tuning, cache eviction, complexity, translation quality and measured performance. No model or GPU ran.
+
+### Next
+
+This answers the chapter's cache question and closes its five-step chain. The current roster has no next chapter for a closing question, so Ch.50 stays `ready:false` rather than inventing a handoff.
