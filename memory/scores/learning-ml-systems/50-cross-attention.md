@@ -1,5 +1,12 @@
 # 第 50 章评分卡
 
+## 2026-12-20 13:10 固定协调复审 `c6d0678e2f` · Steps 3–4
+
+- **范围**：固定 `c6d0678e2f22dec3ec3e2525fc55dcec43048a07`（含 `4b329c3920`、`d4e1e25441`），只审 Steps 3–4 与相邻接缝，不扩 Step 4→5、后续 `d232c599bb` 或全章；章保持 `ready:false`，后续 Step 5 作者段原样保留且不继承本次 verdict。
+- **协调 verdict**：**Step 3 与 Step 2→3 接缝各 12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**。**Step 4 与 Step 3→4 接缝各 12/12、23/24、0 内容洞、1 最终显示洞，scoped NO-GO**。末相先把下一问显示为粗体，紧接着又把同一问显示为灰色行动行；新增 **ML-262（P2）**，只跟踪这处重复，不否定加权 value 的机制、算式或后续接缝。
+- **证据**：固定 build **145 页**，目标 readability／deep／zh／英中三宽 mobile 全过；transcript 双跑同 SHA-256 `8a7b46695432bfa1a318e51f912e15a9abae747c55a49b42093fc72825c2dab0`。Step 3 审计 **13 entries、101 stage states（含 2 reduced）＋8 deep states、failures=[]**；Step 4 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**。独立复算 `[0.8410249694400485, 0.18006114634076092]`，图上 `[0.8410, 0.1801]` 正确。重复问题见 `state/coord-1220-1310-review/ml50-step4-audit/s4-zh-390-direct-p5.png`。
+- **边界**：机械门不检查文字重复，故 `failures=[]` 不覆盖人工显示洞。独立 pstack-reviewer 因 API key 未授权未运行；真实儿童冷读、真实逐次 A/B、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。完整证据 `state/coord-1220-1310-review/fixed-review.md`。
+
 ## 2026-12-20 Step 5：cross K/V 复用与 self K/V 增长（待协调固定复审）
 
 - **范围**：只新增 Step 5 与 Step 4→5 接缝，不改已审 Steps 1–4；五步链闭合，章保持 `ready:false`，不改其他章、其他书或 `.bot/memory/`。类型「新书」，未处理 P2。

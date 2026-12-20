@@ -1,5 +1,12 @@
 # 第 19 章评分卡 · Change one session’s node
 
+## 2026-12-20 13:10 固定协调复审 `03661f1204` · Omni-202 Step 3
+
+- **范围**：只审 Ch.19 Step 3 与 Step 2→3→4 接缝，不扩其他步、后续 `e3ad3269ba`／`932a27674d` 或全章；章保持 `ready:false`。后续 Omni-203／204 作者段原样保留，不继承本次 verdict。
+- **协调 verdict**：Step 3 与 Step 2→3→4 接缝各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**，关闭 **Omni-202**。读者可按 waiting→build/place→adopt→swap→close/cancel-wait→start/settings 复述旧对象、replacement 与 pending 600 的身份和去向。
+- **证据**：固定 build **145 页**，目标 readability／deep／zh／英中 360／390／430 px mobile 全过；transcript 双跑同 SHA-256 `eda8f4e36db0624545bf4a20d0885806a1427eec6aa0a8021111e891a9f3bc35`；定向审计 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1/S0/F0/X0。来源 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf` 的 `session.py:176-202` 已核对，英中代表图已目检。
+- **边界**：独立 pstack-reviewer 因 API key 未授权未运行；主评审自行冷读。真实儿童冷读、真实逐次 A/B、公开 Python 测试、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。证据 `state/coord-1220-1310-review/fixed-review.md`。
+
 ## 2026-12-20 · Omni-204 作者返工：Step 2 提前关闭反例
 
 **作者材料，finding 保持开放，不转成协调 verdict。** general reviewer 首轮为 **NO-GO：11/12、20/24、2 内容洞、1 最终显示洞**，指出手机末相漏掉 C 的移除和取消等待、关闭操作缺少白话、`configured · tts` 与台上不符、未画出的 `adopt`／`start` 混进图上数字，以及中文取消动作主语错误。逐项修正后，同一 reviewer 终审 **scoped GO：Ch.19 Step 2 与 Step 1→2→3 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。
