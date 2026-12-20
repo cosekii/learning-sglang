@@ -260,6 +260,14 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           const expectedLegendCount = phase === 0 ? 0 : 1;
           if (count('shape-legend') !== expectedLegendCount) fail(scope, `phase ${phase} legend count=${count('shape-legend')}, expected ${expectedLegendCount}`);
           if (width < 600 && !state.visibleText.includes('I: FLOP/byte')) fail(scope, `phase ${phase} missing shared intensity unit`);
+          for (const required of ['Mt+Nt=8', 'K=2', 'b=2', 'D = 2 × 8 × 2 = 32 bytes', 'Mt,Nt=1,2,3,...', 'Mt≤Nt']) {
+            if (!state.visibleText.includes(required)) fail(scope, `phase ${phase} missing fixed experiment or enumeration rule ${required}`);
+          }
+          const mirrorRule = lang === 'zh' ? '交换后和、积不变' : 'swap: same sum+product';
+          if (!state.visibleText.includes(mirrorRule)) fail(scope, `phase ${phase} missing mirror deduplication rule ${mirrorRule}`);
+          if (!(`${state.visibleText} ${state.captionText}`).includes(lang === 'zh' ? '只改变输出形状' : 'only the output shape changes')) {
+            fail(scope, `phase ${phase} missing shape-only experiment condition`);
+          }
           const candidates = state.mechanism.filter((m) => m.kind === 'shape-candidate');
           if (candidates.length !== 4) fail(scope, `phase ${phase} shape candidates=${candidates.length}, expected 4`);
           const visibleCount = Math.min(phase, 4);
@@ -293,10 +301,16 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (!state.visibleText.includes('D = 2 × 8 × 2 = 32 bytes')) fail(scope, `phase ${phase} missing visible shared input account`);
           const proof = state.mechanism.find((m) => m.kind === 'shape-proof');
           if (proof?.state !== (phase === FINAL_PHASE ? 'proved' : 'waiting')) fail(scope, `phase ${phase} proof=${proof?.state}`);
+          if (phase < FINAL_PHASE) {
+            const goalParts = lang === 'zh' ? ['D、K 固定', 'I 越高', '16 个输出'] : ['fixed d,k', 'higher i', '16 outputs'];
+            for (const required of goalParts) if (!proof?.text.toLowerCase().includes(required.toLowerCase())) fail(scope, `phase ${phase} proof goal missing ${required}: ${proof?.text}`);
+          }
           if (phase === FINAL_PHASE) {
             for (const required of ['1 × 7', '2 × 6', '3 × 5', '4 × 4', '64 FLOPs', '32 bytes', '2 FLOP/byte', '16 − (Mt − 4)²']) {
               if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
             }
+            const conclusion = lang === 'zh' ? 'I 也最高' : 'highest intensity';
+            if (!state.captionText.includes(conclusion)) fail(scope, `final caption missing square-intensity conclusion ${conclusion}`);
             const symbolParts = lang === 'zh' ? ['² = 自乘', '≤ = 最多', '≥ = 至少'] : width < 600 ? ['² = self×self', '≤ = at most', '≥ = at least'] : ['² = times itself', '≤ = at most', '≥ = at least'];
             for (const required of symbolParts) if (!state.visibleText.includes(required)) fail(scope, `final missing symbol explanation ${required}`);
           }

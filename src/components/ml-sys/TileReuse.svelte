@@ -55,7 +55,7 @@
     phoneZh: `${candidate.mt}×${candidate.nt}：${candidate.outputs} 输出 · ${candidate.flops} FLOPs · I=${candidate.intensity}`,
   });
   const shapeActions: Localized[] = [
-    { en: 'Bigger than Step 2: 16 → 32 bytes; sum 8 gives four whole-number shapes.', phoneEn: 'Bigger than Step 2: 16 → 32 bytes', zh: '比第 2 步更大：16 → 32 bytes；和为 8 有四种整数形状。', phoneZh: '比第 2 步更大：16 → 32 bytes' },
+    { en: 'Hold 32 bytes fixed and change only the output shape. Can any positive shape beat the square?', phoneEn: '32 bytes fixed · only shape changes', zh: '固定 32 bytes，只改变输出形状。哪种正整数形状能超过方形？', phoneZh: '32 bytes 固定 · 只改形状' },
     ...TILE_REUSE_SHAPE_CANDIDATES.map(shapeResultAction),
     { en: `(Mt − ${TILE_REUSE_SHAPE_SUM / 2})² ≥ 0; it is 0 at Mt = Nt = ${TILE_REUSE_SHAPE_SUM / 2}.`, phoneEn: `(Mt−${TILE_REUSE_SHAPE_SUM / 2})² ≥ 0 · zero at ${TILE_REUSE_SHAPE_SQUARE.mt}×${TILE_REUSE_SHAPE_SQUARE.nt}`, zh: `(Mt − ${TILE_REUSE_SHAPE_SUM / 2})² ≥ 0，在 Mt = Nt = ${TILE_REUSE_SHAPE_SUM / 2} 时为 0。`, phoneZh: `(Mt−${TILE_REUSE_SHAPE_SUM / 2})² ≥ 0 · ${TILE_REUSE_SHAPE_SQUARE.mt}×${TILE_REUSE_SHAPE_SQUARE.nt} 时为 0` },
   ];
@@ -84,8 +84,8 @@
       actions: intensityActions, desktopH: 600, phoneH: 390,
     },
     {
-      caption: `These larger tiles use ${TILE_REUSE_SHAPE_SQUARE.inputBytes} bytes, double Step 2's 16. Sum ${TILE_REUSE_SHAPE_SUM} gives four whole-number shapes; each keeps those ${TILE_REUSE_SHAPE_SQUARE.inputBytes} bytes.`,
-      captionZh: `这些 tile 比第 2 步大，输入从 16 增至 ${TILE_REUSE_SHAPE_SQUARE.inputBytes} bytes。和为 ${TILE_REUSE_SHAPE_SUM} 有四种整数形状，都固定这 ${TILE_REUSE_SHAPE_SQUARE.inputBytes} bytes。`,
+      caption: `A fixed ${TILE_REUSE_SHAPE_SQUARE.inputBytes}-byte budget gives four shapes; only the output shape changes. The ${TILE_REUSE_SHAPE_SQUARE.mt} × ${TILE_REUSE_SHAPE_SQUARE.nt} square makes ${TILE_REUSE_SHAPE_SQUARE.outputs} outputs and the highest intensity, ${TILE_REUSE_SHAPE_SQUARE.intensity} FLOP/byte.`,
+      captionZh: `固定 ${TILE_REUSE_SHAPE_SQUARE.inputBytes} bytes，只改变输出形状。${TILE_REUSE_SHAPE_SQUARE.mt} × ${TILE_REUSE_SHAPE_SQUARE.nt} 方形输出最多，I 也最高：${TILE_REUSE_SHAPE_SQUARE.flops}÷${TILE_REUSE_SHAPE_SQUARE.inputBytes}=${TILE_REUSE_SHAPE_SQUARE.intensity}。`,
       actions: shapeActions, desktopH: 600, phoneH: 390,
     },
     {
@@ -451,9 +451,10 @@
         <text x="20" y="56" class="label">{t(`Mt rows · Nt columns · cell = output · K = products/output = ${TILE_REUSE_INNER} · b = ${TILE_REUSE_BYTES_PER_VALUE} bytes/value`, `Mt = 行 · Nt = 列 · 格 = 输出 · K = 每格乘积数 = ${TILE_REUSE_INNER} · b = ${TILE_REUSE_BYTES_PER_VALUE} bytes/值`)}</text>
         <text x="20" y="82" class="action">{actionText}</text>
 
-        <rect x="20" y="100" width="680" height="58" rx="10" fill="var(--panel)" stroke="var(--line)" />
-        <text x="36" y="124" class="boxtitle">{t('BIGGER THAN STEP 2: 16 → 32 bytes', '比第 2 步更大：16 → 32 bytes')}</text>
-        <text x="36" y="148" class="mono">{t(`sum ${TILE_REUSE_SHAPE_SUM} → 4 whole-number shapes · all hold D = 2 × ${TILE_REUSE_SHAPE_SUM} × 2 = 32 bytes`, `和为 ${TILE_REUSE_SHAPE_SUM} → 4 个整数形状 · 都固定 D = 2 × ${TILE_REUSE_SHAPE_SUM} × 2 = 32 bytes`)}</text>
+        <rect x="20" y="100" width="680" height="68" rx="10" fill="var(--panel)" stroke="var(--line)" />
+        <text x="36" y="122" class="boxtitle">{t(`FIXED EXPERIMENT · Mt+Nt=${TILE_REUSE_SHAPE_SUM} · K=${TILE_REUSE_INNER} · b=${TILE_REUSE_BYTES_PER_VALUE} bytes/value`, `固定实验 · Mt+Nt=${TILE_REUSE_SHAPE_SUM} · K=${TILE_REUSE_INNER} · b=${TILE_REUSE_BYTES_PER_VALUE} bytes/值`)}</text>
+        <text x="36" y="143" class="mono">D = 2 × {TILE_REUSE_SHAPE_SUM} × 2 = 32 bytes · {t('only the output shape changes', '只改变输出形状')}</text>
+        <text x="36" y="163" class="small">{t('Mt,Nt=1,2,3,... · Mt≤Nt (≤ = at most) · swap: same sum+product', 'Mt,Nt=1,2,3,... · Mt≤Nt（≤ = 不超过）· 交换后和、积不变')}</text>
         {#if phase >= 1}
           <g data-mech="shape-legend">
             <rect x="500" y="112" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -469,49 +470,50 @@
           {@const gridW = candidate.nt * cell}
           {@const gridH = candidate.mt * cell}
           {@const gridX = x + (160 - gridW) / 2}
-          {@const gridY = 204 + (66 - gridH) / 2}
+          {@const gridY = 214 + (66 - gridH) / 2}
           <g data-mech="shape-candidate" data-id={`${candidate.mt}x${candidate.nt}`} data-state={shapeState(i)} data-values={visible ? candidate.intensity : undefined} data-flops={visible ? candidate.flops : undefined} data-bytes={candidate.inputBytes}>
-            <rect {x} y="166" width="160" height="248" rx="10" fill="var(--panel)" stroke={selected ? 'var(--accent)' : 'var(--line)'} stroke-width={selected ? 2.5 : 1} />
-            <text x={x + 12} y="190" class="boxtitle">{candidate.mt} × {candidate.nt}</text>
+            <rect {x} y="176" width="160" height="238" rx="10" fill="var(--panel)" stroke={selected ? 'var(--accent)' : 'var(--line)'} stroke-width={selected ? 2.5 : 1} />
+            <text x={x + 12} y="200" class="boxtitle">{candidate.mt} × {candidate.nt}</text>
             {#each Array(candidate.mt) as _, row}
               {#each Array(candidate.nt) as _, column}
                 <rect x={gridX + column * cell} y={gridY + row * cell} width={cell} height={cell} fill={selected ? 'var(--accent-soft)' : 'var(--bg)'} stroke={selected ? 'var(--accent)' : 'var(--line)'} />
               {/each}
             {/each}
             {#if visible}
-              <text x={x + 12} y="296" class="small">{candidate.outputs} {t('output cells', '个输出格')}</text>
-              <text x={x + 12} y="322" class="mono">F = {candidate.flops} FLOPs</text>
-              <text x={x + 12} y="346" class="mono">D = {candidate.inputBytes} bytes</text>
-              <text x={x + 12} y="372" class="mono">I = {candidate.flops} ÷ {candidate.inputBytes}</text>
-              <text x={x + 12} y="398" class="total">= {candidate.intensity} FLOP/byte</text>
+              <text x={x + 12} y="306" class="small">{candidate.outputs} {t('output cells', '个输出格')}</text>
+              <text x={x + 12} y="332" class="mono">F = {candidate.flops} FLOPs</text>
+              <text x={x + 12} y="356" class="mono">D = {candidate.inputBytes} bytes</text>
+              <text x={x + 12} y="382" class="mono">I = {candidate.flops} ÷ {candidate.inputBytes}</text>
+              <text x={x + 12} y="408" class="total">= {candidate.intensity} FLOP/byte</text>
             {:else}
-              <text x={x + 12} y="322" class="small">{t('waiting for this shape', '等待这个形状')}</text>
-              <text x={x + 12} y="348" class="mono">Mt + Nt = {candidate.mt + candidate.nt}</text>
+              <text x={x + 12} y="332" class="small">{t('waiting for this shape', '等待这个形状')}</text>
+              <text x={x + 12} y="358" class="mono">Mt + Nt = {candidate.mt + candidate.nt}</text>
             {/if}
           </g>
         {/each}
 
         <rect x="20" y="434" width="680" height="108" rx="10" fill="var(--panel)" stroke={phase === FINAL_PHASE ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === FINAL_PHASE ? 2.5 : 1} />
         <g data-mech="shape-proof" data-state={phase === FINAL_PHASE ? 'proved' : 'waiting'}>
-          <text x="36" y="456" class="boxtitle">{phase === FINAL_PHASE ? t(`Nt = ${TILE_REUSE_SHAPE_SUM} − Mt · ² = times itself · ≤ = at most · ≥ = at least`, `Nt = ${TILE_REUSE_SHAPE_SUM} − Mt · ² = 自乘 · ≤ = 最多 · ≥ = 至少`) : t('COMPARE THE FOUR PRODUCTS', '比较四个乘积')}</text>
+          <text x="36" y="456" class="boxtitle">{phase === FINAL_PHASE ? t(`Nt = ${TILE_REUSE_SHAPE_SUM} − Mt · ² = times itself · ≤ = at most · ≥ = at least`, `Nt = ${TILE_REUSE_SHAPE_SUM} − Mt · ² = 自乘 · ≤ = 最多 · ≥ = 至少`) : t('PROVE THE SQUARE CANNOT BE BEATEN', '证明方形不能被超过')}</text>
           {#if phase === FINAL_PHASE}
             <text x="36" y="480" class="mono">Mt × Nt = {TILE_REUSE_SHAPE_SUM}Mt − Mt²</text>
             <text x="36" y="504" class="mono">= {TILE_REUSE_SHAPE_SQUARE.outputs} − (Mt − {TILE_REUSE_SHAPE_SUM / 2})² ≤ {TILE_REUSE_SHAPE_SQUARE.outputs}</text>
             <text x="36" y="528" class="total">(Mt − {TILE_REUSE_SHAPE_SUM / 2})² ≥ 0 · {t(`zero at Mt = Nt = ${TILE_REUSE_SHAPE_SUM / 2}`, `在 Mt = Nt = ${TILE_REUSE_SHAPE_SUM / 2} 时为 0`)}</text>
           {:else}
-            <text x="36" y="490" class="small">{t('Which shape has the most output cells?', '哪种形状的输出格最多？')}</text>
+            <text x="36" y="482" class="small">{t('Fixed D,K make more outputs mean higher I, so prove no positive', 'D、K 固定，输出越多 I 越高，所以要证明：和为 8 的')}</text>
+            <text x="36" y="508" class="small">{t(`Mt,Nt with sum ${TILE_REUSE_SHAPE_SUM} gives more than ${TILE_REUSE_SHAPE_SQUARE.outputs} outputs.`, `正整数 Mt、Nt 不能超过 ${TILE_REUSE_SHAPE_SQUARE.outputs} 个输出。`)}</text>
           {/if}
         </g>
         <text x="360" y="556" class="tag" text-anchor="middle">{t('Next: what if two tiles need the same A values?', '下一步：如果两个 tile 需要同一组 A 值呢？')}</text>
         <text x="360" y="578" class="footnote" text-anchor="middle">{t('constructed shapes · arithmetic intensity is not a timing measurement', '构造形状 · 算术强度不是耗时测量')}</text>
         <text x="360" y="594" class="footnote" text-anchor="middle">{t('Awesome d1f309 · no model or GPU run', 'Awesome d1f309 · 未运行模型或 GPU')}</text>
       {:else if step === 2}
-        <text x="8" y="28" class="title">{t('Tile cells = outputs', 'tile 格子 = 输出')}</text>
-        <text x="8" y="48" class="label">{t(`Mt=rows · Nt=cols · K=${TILE_REUSE_INNER} · b=${TILE_REUSE_BYTES_PER_VALUE} bytes/value`, `Mt=行 · Nt=列 · K=${TILE_REUSE_INNER} · b=${TILE_REUSE_BYTES_PER_VALUE} bytes/值`)}</text>
+        <text x="8" y="28" class="title">{t('Mt≤Nt · ≤ = at most', 'Mt≤Nt · ≤ = 不超过')}</text>
+        <text x="8" y="48" class="label">{t('Mt,Nt=1,2,3,... · swap: same sum+product', 'Mt,Nt=1,2,3,... · 交换后和、积不变')}</text>
         <text x="8" y="72" class="action">{actionText}</text>
 
         <rect x="6" y="84" width="288" height="40" rx="8" fill="var(--panel)" stroke="var(--line)" />
-        <text x="14" y="101" class="boxtitle">{t(`sum ${TILE_REUSE_SHAPE_SUM} → 4 integer shapes`, `和为 ${TILE_REUSE_SHAPE_SUM} → 4 个整数形状`)}</text>
+        <text x="14" y="101" class="boxtitle">{t(`Mt+Nt=${TILE_REUSE_SHAPE_SUM}·K=${TILE_REUSE_INNER}·b=${TILE_REUSE_BYTES_PER_VALUE}·fixed`, `固定：Mt+Nt=${TILE_REUSE_SHAPE_SUM}·K=${TILE_REUSE_INNER}·b=${TILE_REUSE_BYTES_PER_VALUE}`)}</text>
         <text x="14" y="118" class="mono">D = 2 × {TILE_REUSE_SHAPE_SUM} × 2 = 32 bytes · I: FLOP/byte</text>
         {#if phase >= 1}
           <g data-mech="shape-legend">
@@ -550,7 +552,8 @@
             <text x="14" y="344" class="mono">= {TILE_REUSE_SHAPE_SQUARE.outputs} − (Mt − {TILE_REUSE_SHAPE_SUM / 2})² ≤ {TILE_REUSE_SHAPE_SQUARE.outputs}</text>
             <text x="14" y="362" class="mono">{t('² = self×self · ≤ = at most · ≥ = at least', '² = 自乘 · ≤ = 最多 · ≥ = 至少')}</text>
           {:else}
-            <text x="14" y="341" class="small">{t('find the largest Mt × Nt', '找出最大的 Mt × Nt')}</text>
+            <text x="14" y="330" class="small">{t('fixed D,K: more outputs → higher I', 'D、K 固定，输出越多 I 越高；证明')}</text>
+            <text x="14" y="352" class="small">{t(`prove: no sum-${TILE_REUSE_SHAPE_SUM} pair beats ${TILE_REUSE_SHAPE_SQUARE.outputs} outputs`, `和为 ${TILE_REUSE_SHAPE_SUM} 的正整数对不能超过 ${TILE_REUSE_SHAPE_SQUARE.outputs} 个输出`)}</text>
           {/if}
         </g>
         <text x="150" y="374" class="tag" text-anchor="middle">{t('Next: reuse between tiles', '下一步：tile 之间的复用')}</text>

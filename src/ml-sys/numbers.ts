@@ -2881,9 +2881,9 @@ export const TILE_REUSE_NAIVE_ARITHMETIC_INTENSITY = TILE_REUSE_FLOPS / TILE_REU
 export const TILE_REUSE_SHAPE_ARITHMETIC_INTENSITY = (2 * TILE_REUSE_ROWS * TILE_REUSE_COLUMNS)
   / (TILE_REUSE_BYTES_PER_VALUE * (TILE_REUSE_ROWS + TILE_REUSE_COLUMNS));
 
-// Chapter 45 Step 3: four constructed shapes share Mt + Nt, K and bytes per value.
+// Chapter 45 Step 3: Mt≤Nt lists each positive shape once because swapping preserves sum and product.
 export const TILE_REUSE_SHAPE_SUM = 8;
-export const TILE_REUSE_SHAPE_CANDIDATES = [1, 2, 3, 4].map((mt) => {
+export const TILE_REUSE_SHAPE_CANDIDATES = Array.from({ length: TILE_REUSE_SHAPE_SUM / 2 }, (_, index) => index + 1).map((mt) => {
   const nt = TILE_REUSE_SHAPE_SUM - mt;
   const outputs = mt * nt;
   const inputValues = (mt + nt) * TILE_REUSE_INNER;
@@ -2935,7 +2935,9 @@ if (TILE_REUSE_L2_A_VALUES !== 8 || TILE_REUSE_L2_B_VALUES !== 8
 }
 
 if (TILE_REUSE_SHAPE_CANDIDATES.map((candidate) => candidate.intensity).join(',') !== '0.875,1.5,1.875,2'
-  || TILE_REUSE_SHAPE_CANDIDATES.some((candidate) => candidate.mt + candidate.nt !== TILE_REUSE_SHAPE_SUM || candidate.inputBytes !== 32)
+  || TILE_REUSE_SHAPE_CANDIDATES.length !== TILE_REUSE_SHAPE_SUM / 2
+  || TILE_REUSE_SHAPE_CANDIDATES.some((candidate) => candidate.mt < 1 || candidate.mt > candidate.nt
+    || candidate.mt + candidate.nt !== TILE_REUSE_SHAPE_SUM || candidate.inputBytes !== 32)
   || TILE_REUSE_SHAPE_SQUARE.outputs !== 16 || TILE_REUSE_SHAPE_SQUARE.flops !== 64) {
   throw new Error('tile-shape arithmetic-intensity account drifted');
 }

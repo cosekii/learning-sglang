@@ -18,6 +18,25 @@
 general reviewer 修后 scoped GO：两步均 12/12、24/24、0＋0 洞；build 145 页，手机、transcript、seam 与目标检查全过。
 截图 `.bot/out/omni208-followup-step4-r6/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
 本地页 `http://localhost:4789/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=4`（server 轮末关闭）。
+## lane k2 · 2026-12-20 · ML-246：Ch.45 Step 3 固定输入实验、唯一形状枚举与方形证明
+
+- **起点与范围**：HEAD＝`fafbbbdac6`，工作树干净。按 direction 和上一轮报告接 **ML-246**，只修 Step 3 与 Step 2→3→4 接缝，不改 ML-243～245、ML-247～249、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **固定实验**：候选出现前，台上固定 `Mt+Nt=8`、`K=2`、`b=2`，推导 `D=2×8×2=32 bytes`，并说明只改变输出形状。新对照把 Step 2 的 16-byte 输入加倍到 32 bytes，不再让读者猜为什么更换输入预算。
+- **唯一枚举与证明**：台上列出 `Mt,Nt=1,2,3,...` 和 `Mt≤Nt`，解释交换后和不改、积不改，所以镜像只列一张。四张不重复的卡是 `1×7`、`2×6`、`3×5`、`4×4`。代数前先说明固定 `D,K` 时输出越多 `I` 越高，再证明和为 8 的正整数对不能超过 16 个输出；末相保留 `MtNt=16−(Mt−4)²≤16` 和方形的 `64÷32=2`。双语 stage、deep、MDX、numbers 与生成 transcript 使用同一份推导。
+- **评审**：pstack 角色的配置模型不存在，改用 general reviewer。终审 **scoped GO：Step 3 与 Step 2→3→4 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「四种形状都用同样的 32 bytes，4×4 方形有最多的 16 个输出格，所以同样输入做的计算最多。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml246-step3-audit-r4report-s3.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。负控 `.bot/out/ml246-step3-negative/report-s3.json` 得到 **13** 个预期的 `64≠65` 错误，证明检查能发现结果漂移。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；连续两次 transcript 同 SHA-256 `246c653e4a8156754c0d7324e4e5076a4b1e472733764b1d72298fd9917173fa`、4 steps、0 flags；Step 3 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Step 3 三宽 mobile 均通过；`git diff --check` 通过。检查使用本树 **4991** dev server，轮末关闭。
+- **证据与剩余**：代表图 `.bot/out/ml246-step3-audit-r4s3-zh-390-direct-final.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 kernel／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。协调 finding 新增／关闭 **0／0**；本轮修复 **ML-246**，留待固定复审，下一单元按 direction 取 **ML-247**。
+- **复看**：代表地址 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=3`；server 轮末关闭，复看前运行 `npx astro dev --background --port 4991`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.45 Step 3（含 2→3、3→4 接缝） | 四种形状都用同样的 32 bytes，4×4 方形有最多的 16 个输出格，所以同样输入做的计算最多。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-246，Ch.45 Step 3 先固定 32-byte 输入，再枚举不重复的正整数形状并证明方形输出最多。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml246-step3-audit-r4s3-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未运行。
+本地页 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=3`（server 轮末关闭）。
 
 ## lane k2 · 2026-12-20 · ML-245 跟进：Step 2 手机单位与完整约分链
 
