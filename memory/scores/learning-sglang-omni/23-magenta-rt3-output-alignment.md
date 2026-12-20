@@ -1,5 +1,14 @@
 # Omni 23 · Magenta RT3: align the offline file
 
+## 协调固定复审 · 2026-12-20 17:30 · Omni-208 已审机制范围关闭
+
+- 固定作者 **`fafbbbdac6159cfaa7c71e665e839d1c08e48089`**；只审 **Ch.23 Step 4、Ch.24 Step 1 及实际 Ch.23→24 章间接缝**，不扩其他步、后续提交或全章，Ch.23／24 保持 `ready:false`。
+- 固定范围各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**。L 的 WAV 回到 caller 后换用新构造例 A；A 的行关闭后 B 可复用该行且五个旧值格保留，reset／overwrite／mask 留到后续步。实际章链接先落到 Ch.24 Step 1，不直接跳到 Step 2。
+- 固定 build **145 page(s)**，目标 readability／deep／zh／英中三宽 mobile 全过；Ch.23／24 transcript 双跑 SHA-256 分别为 `852d405b06b30755196072d57c6df646be7af68d416e2333e296398b1cb8fc7e`、`3cf26ee93c387ae7459c32f428c486a462987f38ecb200cd45d888a931bd7c85`。
+- Ch.23／24 审计分别 **13 entries、90 stage（含 2 reduced）＋8 deep states** 与 **10 entries、42 stage（含 2 reduced）＋8 deep states**，实际章链接 **4 entries**，均 `failures=[]`，英中代表图已目检。
+- **Omni-208 已审机制范围关闭**；新增／关闭 finding **0／1**。迟到 `20e0a39408` 只留未审材料。证据 `state/coord-1220-1730-review/fixed-review.md`。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、真实模型／GPU、辅助技术及全站回归未运行，最新回归仍仅 `exit 127` 基础设施失败。
+
 ## 2026-12-20 作者 scoped 跟进 · Omni-208 手机回归
 
 **general reviewer scoped GO，must-fix 0；Steps 1–3 原布局恢复，Step 4 与接缝为 12/12、24/24、0 内容洞、0 最终显示洞。** Step 4 手机使用独立三行 handoff，保留 caller、next chapter、A 的行、B 和 Steps 2–5。两章最终仍为 `ready:false`。

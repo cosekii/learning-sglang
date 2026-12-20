@@ -1,5 +1,14 @@
 # 第 45 章评分卡
 
+## 协调固定复审 · 2026-12-20 17:30 · ML-245 已审机制范围关闭，ML-263 新增
+
+- 固定作者 **`a7eecefa6a9715c95c2b0b1d0d1faf91035e01f2`**；只审 **Ch.45 Step 2 与 Step 1→2→3 接缝**，不扩其他步、后续提交或全章，Ch.45 保持 `ready:false`。
+- 固定范围各 **12/12、23/24、0 内容洞、1 最终显示洞，scoped NO-GO**。同一固定输入 `(M,N,K)=(2,3,4)` 用 `2×4·4×3=2×3` 抵消 K，Step 3 再求 `(T,T)`，原始内容缺口已闭合。
+- 固定 build **145 page(s)**，目标 readability／deep／zh／英中三宽 mobile 全过；transcript 双跑 SHA-256 均为 `3c09acd61bf6de23ed33bde817ad3fdacdc28917cd33ebd60cb6b7f6769a3b08`；审计 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，负控原样回退注释得预期 **13 个 scoped failures**，英中代表图已目检。
+- 英文桌面 1440×1000 phase 5 的 `Mt: A and C rows · Nt: B and C columns` 右端越出自身面板 **61.8996 CSS px**、伸入下一面板 **42.6095 CSS px**，新增 **ML-263（P2）**。**ML-245 已审机制范围关闭**；新增／关闭 finding **1／1**。
+- 迟到 `a2892b6ea8` 只算 **ML-246 Step 3 未审材料**，不继承本次 verdict。证据 `state/coord-1220-1730-review/fixed-review.md`、`ml-s2-en-desktop-p5.png`。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、真实模型／GPU、辅助技术及全站回归未运行，最新回归仍仅 `exit 127` 基础设施失败。
+
 ## 2026-12-20 ML-246：Step 3 的固定输入实验、唯一形状枚举与方形证明（待协调固定复审）
 
 - **范围**：起点 HEAD＝`fafbbbdac6`，工作树干净。按 direction 和上一轮报告接 **ML-246**，只修 Step 3 与 Step 2→3→4 接缝，不改 ML-243～245、ML-247～249、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
