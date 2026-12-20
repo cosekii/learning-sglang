@@ -1,5 +1,15 @@
 # Omni Ch.28 · Higgs TTS: delay, restore and stream
 
+## 2026-12-20 协调固定复审：`d27bf69da7`，Step 6 与 Step 5→6 接缝
+
+- 固定 `d27bf69da7cc449e9627cc07c6dcae8633ba50af`，只审 **Step 6 与 Step 5→6 接缝**；不扩更晚 origin 提交、被取代的 Ch.27 提交、其他步或全章，Ch.28 保持 `ready:false`。
+- **Step 6 与接缝各：易读 12/12；原十二项 24/24；0 内容洞、0 最终显示洞；scoped GO。** 本轮新增／关闭 finding **0／0**。
+- 固定 build **144 页**，目标 readability、deep-check、zh-check 与英中三宽 mobile 全过；Ch.28 transcript 两次同 SHA-256 `ce5e7957e270a0e96b0746677ddf24f44cf8020084355a67d04556195a620133`。
+- 权威审计 **13 stage entries、123 stage states（含 2 reduced）、8 deep entries，failures=[]**；census **M1／S0／F0／X0**，SHA-256 `9f6c12ebc9fc17cace1fc6e11fb2b70e0da64e77431a3cf0e5f3d85e996932a9`。direct／previous 入口、中文 390 px 与 phase 10 代表图已目检。
+- 固定公开源码 `ac1482826a850bc39a533b0cb5192420559729fc`：`codec_delay.py:12-38` 的 `rows=L-(N-1)` 与 `out[:,c]=delayed[c:c+rows,c]`、`vocoder_scheduler.py:411-430,475-495` 的变换与 mask，以及公开 reversal／短窗／非连续输入／非法形状测试支持本步机制。构造网格不冒充真实 Higgs／vocoder／GPU 运行。
+- Ch.27 的 `counter says null` 只归为本轮 transcript harness 不稳定：两次稳定运行各完成 6 步且同 SHA `098715495ad31f633df12c756cbe4a832e1011d4ad5a5fd39924e71df567e135`；失败日志没有写入 transcript，旧 `.sha` 不当作新成功证据。不据此形成 Ch.27 产品 verdict 或 finding。
+- 独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读、真实模型／GPU／kernel／vocoder／session、辅助技术和全站回归未运行。证据 `state/coord-1219-2330-review/fixed-review.md`、`omni28-step6-audit-r2/report-s6.json`。
+
 ## 2026-12-19 协调固定复审：`33513306c1`，Step 5 与 Step 4→5 接缝
 
 - 固定 `33513306c1f5c187e4fa95e5fa7f46b0527dad18`，只审 **Step 5 与 Step 4→5 接缝**；不扩更晚 `d7a3978505`、其他步或全章，Ch.28 保持 `ready:false`。
