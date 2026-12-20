@@ -1,5 +1,21 @@
 # 第 18 章评分卡 · Change a live session
 
+## 2026-12-20 21:40 协调固定复审 `0dae2f90a7` · Omni-211
+
+**Ch.18 Steps 1／3／4、Step 2 回归及实际探测的 Ch.17 Step 5→Ch.18 Steps 1→2→3→4→Ch.19 Step 1 机制接缝各 12/12、24/24、0 内容洞、0 最终显示洞，scoped GO。Omni-211 关闭；不扩后续提交或全章，Ch.18 保持 `ready:false`。**
+
+| 范围 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| Step 1（含 Ch.17→18 入口） | 12 | 对外说话和服务器内部记账用不同名字；协议认识的字段，也要看这个 profile 准不准改。 | 24 | 0 / 0 | GO · 协调固定 |
+| Step 2 回归 | 12 | A 先按旧设置构造，更新先保存，B 下一次才读新设置，A 不重建。 | 24 | 0 / 0 | GO · 协调固定 |
+| Step 3 | 12 | 两个 patch 各有一个 profile 不准改的字段，所以温度仍是 0.8；第三次只改温度才保存成 0.9。 | 24 | 0 / 0 | GO · 协调固定 |
+| Step 4（含 Ch.18→19 出口） | 12 | 文字的最多 token 数和每段声音的毫秒数不是一回事；回到同一个 S，A 后面才产生 B。 | 24 | 0 / 0 | GO · 协调固定 |
+
+- 固定源码 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf`：`schema.py:134-160` 区分公开 `max_new_tokens_per_unit` 与 `max_new_tokens`；`generators.py:301-357` 在请求构造时使用内部 `max_tokens`；音频 `unit_ms` 保持时间粒度含义。
+- 固定 build **145 页**，目标 readability、deep-check、zh-check、英文章节 mobile、中文 Step 2 三宽 mobile 与范围 `git diff --check` 全过。transcript 双跑均为 **4 steps**，同 SHA-256 `11f625a495102279a476ce8c8059b4b80814a3e515aa8985fb7bda1aa77acd4d`。
+- Step 2 回归审计 **18 entries、130 stage（含 2 reduced）＋16 deep states、failures=[]**；受影响步审计 **22 entries、114 stage states、6 deep states、failures=[]**；接缝审计 **2 entries、18 boundary states、failures=[]**。初版失败均为过期探针断言，修正后原页面全过，不记产品缺陷；英中桌面、手机、reduced、deep 与接缝代表图已目检。
+- 已审 `0dae2f90a7` 出队；后续 `ec7292be6b` 与 k2 `090d2e04dd` 分别只留 Omni-212／ML-248 未审材料。独立 reviewer、真实儿童冷读、真实 realtime session／模型／GPU、辅助技术、公开 Python 测试和全站回归未运行，最新回归仍只有 `exit 127` 基础设施失败。证据 `state/coord-1220-2140-review/fixed-review.md`。
+
 ## 2026-12-20 21:00 协调固定复审 `fe16ff6d15` · Omni-210
 
 **Ch.18 Step 2 与 Step 1→2→3 机制接缝各 12/12、24/24、0 内容洞、0 最终显示洞，scoped GO。Omni-210 关闭；不扩其他步、后续提交或全章，Ch.18 保持 `ready:false`。**
