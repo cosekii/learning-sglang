@@ -287,9 +287,8 @@ Step 6 holds both patches at CLI layer 20 and lets specificity order a broadcast
 The guide above the stage keeps one main example, request R (image + audio + question → text + speech), beside four regions: config (Steps 1–8), processes (9–27), request route (28–33), and field gates (34–40). The blue NOW card marks this step's region. Public side examples keep their own inputs and do not become earlier states of R.
 
 - This is an independent public resolver fixture, not a continuation of Step 5's `model_path` merge or Step 4's `MossTTSPipelineConfig` example. It uses the public test's generic `pipeline_config`; no model runs.
-- Phase 0 asks how patches order at the same layer. **Specificity** tells whether a flag names one path or fans out. `BROADCAST = 0` means the flag applies to every engine stage. `EXPLICIT = 20` means the user named one path.
-- The same phase shows `--mem-fraction-static` broadcasting `0.3`, while dotted `stages.thinker.engine.mem_fraction_static` explicitly sets `0.6` for thinker. Both patches sit at CLI layer 20.
-- Phase 1 applies broadcast `0.3` before explicit `0.6`, because `20 > 0` at specificity. Phase 2 gives the outcome: dotted `0.6` wins and `require_no_conflicts()` accepts the pair.
+- Phase 0 parses the two test inputs into patch fields. Input A attaches `--mem-fraction-static = 0.3` to the complete path `stages.thinker.engine.mem_fraction_static`, with `CLI_FLAG`, layer 20, `BROADCAST = 0` and depth 4. Input B keeps dotted value `0.6` on that same complete path, with `CLI_DOTTED`, layer 20, `EXPLICIT = 20` and depth 4. **Specificity** tells whether a flag names one path or fans out: broadcast reaches every engine stage, while the explicit dotted patch names thinker only.
+- Phase 1 defines `rank = (layer,specificity,depth)` and `depth = path segment count`, then compares specificity `20 > 0`. The ranks differ, so `conflicts() = 0` and `require_no_conflicts()` passes. Phase 2 shows `ordered()` applying broadcast `0.3` before explicit `0.6`, then the complete path's winner `mem_fraction_static = 0.6`. The green swatch labels input and check text; the blue swatch labels the ordered outcome.
 
 ### Formula and symbols
 
@@ -305,8 +304,8 @@ $$L=20,\qquad s_{broadcast}=0<s_{dotted}=20\quad\Rightarrow\quad 0.3\rightarrow0
 
 | Patch | Layer | Specificity | Application order | Outcome |
 |---|---:|---:|---|---|
-| Broadcast `--mem-fraction-static = 0.3` | 20 | 0 | First | Superseded |
-| Explicit dotted `stages.thinker.engine.mem_fraction_static = 0.6` | 20 | 20 | Last | Winner `0.6`; no conflict |
+| Broadcast `--mem-fraction-static = 0.3` → `stages.thinker.engine.mem_fraction_static` | 20 | 0 | First | Superseded |
+| Explicit dotted value `0.6` → `stages.thinker.engine.mem_fraction_static` | 20 | 20 | Last | Winner `0.6`; no conflict |
 
 The layer tie leaves specificity to order the pair. `ConfigResolver.resolve()` calls `require_no_conflicts()` before `ordered()`; this pair passes because their ranks differ. Insertion order does not decide the result.
 

@@ -287,9 +287,8 @@ $$R=\operatorname{last}_{model\_path}(O(P))=\texttt{/models/flag}$$
 舞台上方的地图保留主线例请求 R（图像 + 音频 + 问题 → 文本 + 语音），并分出四区：配置（第 1–8 步）、进程（9–27）、请求路线（28–33）、字段检查（34–40）。蓝色「当前」卡标出本步所在区。公开旁例各有自己的输入，不会变成 R 的早期状态。
 
 - 这是独立的公开解析器 fixture，不接着第 5 步的 `model_path` 合并，也不是第 4 步的 `MossTTSPipelineConfig` 例子。它使用公开测试里的通用 `pipeline_config`，不运行模型。
-- 第 0 相追问同层补丁怎样排序。**specificity** 说明参数是指定一条路径，还是广播到多处。`BROADCAST = 0` 表示用于每个 engine stage，`EXPLICIT = 20` 表示明确指定一条路径。
-- 同一相展示 `--mem-fraction-static` 广播 `0.3`，点式 `stages.thinker.engine.mem_fraction_static` 只给 thinker 设置 `0.6`。两个补丁都在 CLI 第 20 层。
-- 第 1 相先应用广播的 `0.3`，后应用显式的 `0.6`，因为 specificity 是 `20 > 0`。第 2 相给出结果：点式 `0.6` 胜出，`require_no_conflicts()` 接受这对补丁。
+- 第 0 相把两个测试输入拆成补丁字段。输入 A 把 `--mem-fraction-static = 0.3` 对应到完整路径 `stages.thinker.engine.mem_fraction_static`，字段是 `CLI_FLAG`、第 20 层、`BROADCAST = 0`、深度 4。输入 B 在同一路径保留点式输入值 `0.6`，字段是 `CLI_DOTTED`、第 20 层、`EXPLICIT = 20`、深度 4。**specificity** 说明参数是指定一条路径，还是广播到多处：广播到达每个 engine stage，显式点式只指定 thinker。
+- 第 1 相定义 `rank = (layer,specificity,depth)` 和 `depth = 路径段数`，再比较 specificity `20 > 0`。两个 rank 不同，所以 `conflicts() = 0`，`require_no_conflicts()` 通过。第 2 相展示 `ordered()` 先应用广播 `0.3`、后应用点式 `0.6`，完整路径最后的胜出值是 `mem_fraction_static = 0.6`。绿色色块标记输入和检查，蓝色色块标记排序结果。
 
 ### 公式与符号
 
@@ -305,8 +304,8 @@ $$L=20,\qquad s_{broadcast}=0<s_{dotted}=20\quad\Rightarrow\quad 0.3\rightarrow0
 
 | 补丁 | 层级 | specificity | 应用顺序 | 结果 |
 |---|---:|---:|---|---|
-| 广播 `--mem-fraction-static = 0.3` | 20 | 0 | 先 | 被覆盖 |
-| 显式点式 `stages.thinker.engine.mem_fraction_static = 0.6` | 20 | 20 | 后 | 胜出值 `0.6`，无冲突 |
+| 广播 `--mem-fraction-static = 0.3` → `stages.thinker.engine.mem_fraction_static` | 20 | 0 | 先 | 被覆盖 |
+| 显式点式值 `0.6` → `stages.thinker.engine.mem_fraction_static` | 20 | 20 | 后 | 胜出值 `0.6`，无冲突 |
 
 层级相同后，由 specificity 给这对补丁排序。`ConfigResolver.resolve()` 先调用 `require_no_conflicts()`，再调用 `ordered()`；这对补丁的 rank 不同，所以通过检查。插入顺序不决定结果。
 

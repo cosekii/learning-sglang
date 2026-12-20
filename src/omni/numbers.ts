@@ -129,7 +129,8 @@ export const RESOLVER_BROADCAST_SPECIFICITY = 0;
 export const RESOLVER_EXPLICIT_SPECIFICITY = 20;
 export const RESOLVER_BROADCAST_PATCH = {
   path: 'stages.thinker.engine.mem_fraction_static',
-  pathLines: ['--mem-fraction-static'],
+  pathLines: ['stages.thinker.engine.', 'mem_fraction_static'],
+  input: '--mem-fraction-static = 0.3',
   value: 0.3,
   source: 'CLI_FLAG',
   layer: MODEL_PATH_CLI_LAYER,
@@ -139,7 +140,7 @@ export const RESOLVER_BROADCAST_PATCH = {
 } as const;
 export const RESOLVER_DOTTED_PATCH = {
   ...RESOLVER_BROADCAST_PATCH,
-  pathLines: ['stages.thinker.engine.', 'mem_fraction_static'],
+  input: 'value = 0.6',
   value: 0.6,
   source: 'CLI_DOTTED',
   specificity: 'EXPLICIT',
@@ -150,17 +151,17 @@ export const RESOLVER_DOTTED_APPLICATION = [RESOLVER_BROADCAST_PATCH, RESOLVER_D
 );
 export const RESOLVER_DOTTED_WINNER = RESOLVER_DOTTED_APPLICATION[RESOLVER_DOTTED_APPLICATION.length - 1].value;
 export const RESOLVER_CONFLICT_DOTTED_PATCH = {
-  path: 'model_path', pathLines: ['model_path'], value: '/models/a', source: 'CLI_DOTTED',
+  path: 'model_path', pathLines: ['model_path'], input: 'model_path = /models/a', value: '/models/a', source: 'CLI_DOTTED',
   layer: MODEL_PATH_CLI_LAYER, specificity: 'EXPLICIT', specificityRank: RESOLVER_EXPLICIT_SPECIFICITY, depth: 1,
 } as const;
-export const RESOLVER_CONFLICT_FLAG_PATCH = { ...RESOLVER_CONFLICT_DOTTED_PATCH, value: '/models/b', source: 'CLI_FLAG' } as const;
+export const RESOLVER_CONFLICT_FLAG_PATCH = { ...RESOLVER_CONFLICT_DOTTED_PATCH, input: '--model-path = /models/b', value: '/models/b', source: 'CLI_FLAG' } as const;
 export const RESOLVER_NESTED_ENV_PATCH = {
-  path: 'stages.preprocessing.env.OMP_NUM_THREADS', pathLines: ['env.OMP_NUM_THREADS'], value: '8', source: 'YAML_FILE',
+  path: 'stages.preprocessing.env.OMP_NUM_THREADS', pathLines: ['stages.preprocessing.env.', 'OMP_NUM_THREADS'], input: 'value = "8"', value: '8', source: 'YAML_FILE',
   layer: MODEL_PATH_YAML_LAYER, specificity: 'EXPLICIT', specificityRank: RESOLVER_EXPLICIT_SPECIFICITY, depth: 4,
 } as const;
 export const RESOLVER_CONTAINER_ENV_PATCH = {
   ...RESOLVER_NESTED_ENV_PATCH,
-  path: 'stages.preprocessing.env', pathLines: ['env'], value: '{ EXTRA_FLAG: 1 }', depth: 3,
+  path: 'stages.preprocessing.env', pathLines: ['stages.preprocessing.', 'env'], input: '{ EXTRA_FLAG: "1" }', value: '{ EXTRA_FLAG: "1" }', depth: 3,
 } as const;
 export const RESOLVER_PATH_DEPTH_APPLICATION = [RESOLVER_NESTED_ENV_PATCH, RESOLVER_CONTAINER_ENV_PATCH]
   .sort((a, b) => a.layer - b.layer || a.specificityRank - b.specificityRank || a.depth - b.depth)

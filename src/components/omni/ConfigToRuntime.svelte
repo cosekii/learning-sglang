@@ -151,8 +151,8 @@
     caption: `Input order does not change the layer winner: CLI applies after YAML. What if both patches share CLI?`,
     captionZh: `输入顺序不改结果：CLI 后于 YAML 应用。两个补丁同在 CLI 层呢？`,
   }, {
-    caption: `Explicit specificity beats broadcast at the same layer. What if layer, specificity and path all tie?`,
-    captionZh: `同层显式路径胜过广播。层级、路径和 specificity 都相同呢？`,
+    caption: `A broadcast flag and a dotted path become patches at CLI layer 20. 0.6 replaces 0.3 without conflict; what if ranks tie but values differ?`,
+    captionZh: `广播参数和点式路径都成为 CLI 第 20 层补丁。rank 不同，0.6 覆盖 0.3 且不冲突；rank 相同但值不同呢？`,
   }, {
     caption: `Equal ranks with different values stop with DuplicatePatchError. How are container and nested patches ordered?`,
     captionZh: `同 rank 不同值报 DuplicatePatchError。容器和嵌套补丁谁先应用？`,
@@ -303,15 +303,25 @@
   };
   const resolverSlides = [
     {
-      titleEn: 'SAME CLI LAYER · SPECIFICITY',
-      titleZh: '同在 CLI 层 · specificity',
+      titleEn: 'TEST INPUT → PATCH FIELDS · CLI LAYER 20',
+      titleZh: '测试输入 → 补丁字段 · CLI 第 20 层',
       inputs: specificityCase.inputs,
       comparison: specificityCase.comparison,
       comparisonZh: specificityCase.comparisonZh,
+      checkLines: [
+        { en: 'rank = (layer,specificity,depth)', zh: 'rank = (layer,specificity,depth)' },
+        { en: 'depth = path segment count', zh: 'depth = 路径段数' },
+        { en: '20 > 0 → conflicts() = 0', zh: '20 > 0 → conflicts() = 0' },
+        { en: 'require_no_conflicts() passes', zh: 'require_no_conflicts() 通过' },
+      ],
       outcome: specificityCase.result,
       outcomeZh: specificityCase.resultZh,
-      summary: `specificity ${RESOLVER_DOTTED_PATCH.specificityRank} > ${RESOLVER_BROADCAST_PATCH.specificityRank} → ${RESOLVER_BROADCAST_PATCH.value} first, ${RESOLVER_DOTTED_PATCH.value} last → ${RESOLVER_DOTTED_WINNER}`,
-      summaryZh: `specificity ${RESOLVER_DOTTED_PATCH.specificityRank} > ${RESOLVER_BROADCAST_PATCH.specificityRank} → 先 ${RESOLVER_BROADCAST_PATCH.value}，后 ${RESOLVER_DOTTED_PATCH.value} → ${RESOLVER_DOTTED_WINNER}`,
+      outcomeLines: [
+        { en: `ordered(): ${RESOLVER_BROADCAST_PATCH.value} → ${RESOLVER_DOTTED_PATCH.value}`, zh: `ordered()：${RESOLVER_BROADCAST_PATCH.value} → ${RESOLVER_DOTTED_PATCH.value}` },
+        { en: `winner: mem_fraction_static = ${RESOLVER_DOTTED_WINNER}`, zh: `胜出：mem_fraction_static = ${RESOLVER_DOTTED_WINNER}` },
+      ],
+      summary: `full path = ${RESOLVER_DOTTED_PATCH.path} · ordered ${RESOLVER_BROADCAST_PATCH.value} → ${RESOLVER_DOTTED_WINNER} · no conflict`,
+      summaryZh: `完整路径 = ${RESOLVER_DOTTED_PATCH.path} · 顺序 ${RESOLVER_BROADCAST_PATCH.value} → ${RESOLVER_DOTTED_WINNER} · 无冲突`,
     },
     {
       titleEn: 'EQUAL RANKS · DIFFERENT VALUES',
@@ -319,8 +329,17 @@
       inputs: conflictCase.inputs,
       comparison: conflictCase.comparison,
       comparisonZh: conflictCase.comparisonZh,
+      checkLines: [
+        { en: 'conflicts() = 1 pair', zh: 'conflicts() = 1 对' },
+        { en: 'same path + rank · values differ', zh: '路径和 rank 相同 · 值不同' },
+        { en: 'require_no_conflicts() raises', zh: 'require_no_conflicts() 报错' },
+      ],
       outcome: 'DuplicatePatchError · before apply',
       outcomeZh: 'DuplicatePatchError · 应用前报错',
+      outcomeLines: [
+        { en: 'DuplicatePatchError', zh: 'DuplicatePatchError' },
+        { en: 'ordered() + apply: not run', zh: 'ordered() + apply：不运行' },
+      ],
       summary: `same layer ${RESOLVER_CONFLICT_DOTTED_PATCH.layer} · same specificity ${RESOLVER_CONFLICT_DOTTED_PATCH.specificityRank} · same path → DuplicatePatchError`,
       summaryZh: `同层 ${RESOLVER_CONFLICT_DOTTED_PATCH.layer} · 同 specificity ${RESOLVER_CONFLICT_DOTTED_PATCH.specificityRank} · 同路径 → DuplicatePatchError`,
     },
@@ -330,8 +349,17 @@
       inputs: [RESOLVER_NESTED_ENV_PATCH, RESOLVER_CONTAINER_ENV_PATCH],
       comparison: `depth ${RESOLVER_CONTAINER_ENV_PATCH.depth} < ${RESOLVER_NESTED_ENV_PATCH.depth} → container first`,
       comparisonZh: `深度 ${RESOLVER_CONTAINER_ENV_PATCH.depth} < ${RESOLVER_NESTED_ENV_PATCH.depth} → 容器先应用`,
+      checkLines: [
+        { en: 'order key: layer · specificity · depth', zh: '排序键：层级 · specificity · 深度' },
+        { en: `(10,20,${RESOLVER_CONTAINER_ENV_PATCH.depth}) < (10,20,${RESOLVER_NESTED_ENV_PATCH.depth})`, zh: `(10,20,${RESOLVER_CONTAINER_ENV_PATCH.depth}) < (10,20,${RESOLVER_NESTED_ENV_PATCH.depth})` },
+        { en: 'ordered(): container first', zh: 'ordered()：容器先应用' },
+      ],
       outcome: 'env → env.OMP_NUM_THREADS',
       outcomeZh: 'env → env.OMP_NUM_THREADS',
+      outcomeLines: [
+        { en: RESOLVER_CONTAINER_ENV_PATCH.path, zh: RESOLVER_CONTAINER_ENV_PATCH.path },
+        { en: '→ env.OMP_NUM_THREADS', zh: '→ env.OMP_NUM_THREADS' },
+      ],
       summary: `depth ${RESOLVER_CONTAINER_ENV_PATCH.depth} < ${RESOLVER_NESTED_ENV_PATCH.depth} → container env before nested env.OMP_NUM_THREADS`,
       summaryZh: `深度 ${RESOLVER_CONTAINER_ENV_PATCH.depth} < ${RESOLVER_NESTED_ENV_PATCH.depth} → 容器 env 先于嵌套 env.OMP_NUM_THREADS`,
     },
@@ -369,7 +397,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 20 ? 304 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene === 13 ? 304 : scene >= 14 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 ? 304 : scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 20 ? 304 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene === 38 ? 304 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene === 13 ? 304 : scene >= 14 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 ? 304 : scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 83 : 100) + i * (phone ? 24 : 36);
@@ -1195,7 +1223,51 @@
         {#if phone}<text x={W / 2} y="726" text-anchor="middle" class="legend strong">{t('Does specificity change the winner?', 'specificity 会改变结果吗？')}</text>{/if}
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Public precedence tests · no model run.' : 'Public precedence tests read, not run · no model run.', phone ? '公开优先级测试 · 不运行模型' : '公开优先级测试只读未跑 · 不运行模型')}</text>
-      {:else if scene >= 38 && scene <= 40}
+      {:else if scene === 38}
+      {@const slide = resolverSlide}
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <text x={phone ? 12 : 20} y={phone ? 22 : 24} class="rowlabel">{phone ? t('TEST INPUT → PATCH · CLI 20', '测试输入 → 补丁 · CLI 20') : t(slide.titleEn, slide.titleZh)}</text>
+      <rect data-legend="check" x={phone ? 200 : 500} y={phone ? 7 : 12} width="7" height="7" fill="var(--gen)" />
+      <text x={phone ? 211 : 511} y={phone ? 14 : 20} class="tag">{t(phone ? 'check' : 'input + check', phone ? '检查' : '输入 + 检查')}</text>
+      {#if phase >= 2}
+        <rect data-legend="outcome" x={phone ? 256 : 610} y={phone ? 7 : 12} width="7" height="7" fill="var(--accent)" />
+        <text x={phone ? 267 : 621} y={phone ? 14 : 20} class="tag">{t(phone ? 'order' : 'ordered outcome', phone ? '排序' : '排序结果')}</text>
+      {/if}
+      <g data-resolver-slide={scene} transform={`translate(${phone ? 12 : 20} ${phone ? 40 : 50})`}>
+        <rect width={phone ? 276 : 332} height={phone ? 242 : 304} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        {#each slide.inputs as patch, inputIndex}
+          {@const cardY = phone ? 4 + inputIndex * 68 : 10 + inputIndex * 98}
+          <g data-resolver-input={patch.source} data-value={patch.value} data-path={patch.path} data-layer={patch.layer} data-specificity={patch.specificityRank} data-depth={patch.depth}>
+            <rect x="12" y={cardY} width={phone ? 252 : 308} height={phone ? 62 : 88} rx="7" fill="var(--bg)" stroke={phase === 0 ? 'var(--gen)' : 'var(--faint)'} stroke-width={phase === 0 ? 2 : 1} />
+            <text x="22" y={cardY + (phone ? 10 : 14)} class="tag strong">{patch.source} · layer {patch.layer}</text>
+            <text x="22" y={cardY + (phone ? 22 : 30)} class="tag">{patch.specificity} {patch.specificityRank} · {scene === 38 ? (inputIndex === 0 ? t('every engine stage', '每个 engine stage') : t('thinker only', '只指定 thinker')) : scene === 39 ? t('one named path', '一个指定路径') : (inputIndex === 0 ? t('nested key', '嵌套键') : t('container object', '容器对象'))} · depth {patch.depth}</text>
+            <text x="22" y={cardY + (phone ? 34 : 46)} class="mono">{t('input', '输入')}: {patch.input}</text>
+            {#each patch.pathLines as line, lineIndex}
+              <text x="22" y={cardY + (phone ? 46 : 62) + lineIndex * (phone ? 12 : 16)} class="mono">{lineIndex === 0 ? '→ ' : '  '}{line}</text>
+            {/each}
+          </g>
+        {/each}
+        {#if phase >= 1}
+          <g data-resolver-check>
+            {#each slide.checkLines as line, lineIndex}
+              <text x="12" y={(phone ? 146 : 208) + lineIndex * (phone ? 12 : 13)} class="mono strong" style="fill:var(--gen)">{t(line.en, line.zh)}</text>
+            {/each}
+          </g>
+        {/if}
+        {#if phase >= 2}
+          <rect x="12" y={phone ? 194 : 260} width={phone ? 252 : 308} height={phone ? 40 : 44} rx="7" fill={scene === 39 ? 'var(--eos-soft)' : 'var(--accent-soft)'} stroke={scene === 39 ? 'var(--eos)' : 'var(--accent)'} />
+          <g data-resolver-outcome={slide.outcome}>
+            {#each slide.outcomeLines as line, lineIndex}
+              <text x="22" y={(phone ? 210 : 276) + lineIndex * (phone ? 15 : 16)} class="mono strong" style:fill={scene === 39 ? 'var(--eos)' : null}>{t(line.en, line.zh)}</text>
+            {/each}
+          </g>
+        {/if}
+      </g>
+      {#if !phone && phase >= 2}
+        <text x={W / 2} y="370" text-anchor="middle" class="legend strong">{t(slide.summary, slide.summaryZh)}</text>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Public precedence test read, not run · no model run.', '公开优先级测试只读未跑 · 不运行模型')}</text>
+      {:else if scene >= 39 && scene <= 40}
       {@const slide = resolverSlide}
       <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 12 : 20} y={phone ? 22 : 24} class="rowlabel">{t(slide.titleEn, slide.titleZh)}</text>
@@ -1206,7 +1278,7 @@
             <rect x="12" y={phone ? 20 + inputIndex * 58 : 28 + inputIndex * 72} width={phone ? 252 : 308} height={phone ? 54 : 70} rx="7" fill="var(--bg)" stroke={phase === 0 ? 'var(--gen)' : 'var(--faint)'} stroke-width={phase === 0 ? 2 : 1} />
             <text x="22" y={phone ? 32 + inputIndex * 58 : 42 + inputIndex * 72} class="tag strong">{patch.source} · layer {patch.layer}{scene === 40 ? ` · depth ${patch.depth}` : ''}</text>
             <text x="22" y={phone ? 48 + inputIndex * 58 : 58 + inputIndex * 72} class="tag">{patch.specificity} {patch.specificityRank} · {scene === 40 ? (inputIndex === 0 ? t('nested key', '嵌套键') : t('container object', '容器对象')) : scene === 38 ? (inputIndex === 0 ? t('every engine stage', '每个 engine stage') : t('thinker only', '只指定 thinker')) : t('one named path', '一个指定路径')}</text>
-            <text x="22" y={phone ? 62 + inputIndex * 58 : 75 + inputIndex * 72} class="mono">{patch.pathLines[0]} = {typeof patch.value === 'object' ? '{ EXTRA_FLAG: 1 }' : patch.value}</text>
+            <text x="22" y={phone ? 62 + inputIndex * 58 : 75 + inputIndex * 72} class="mono">{scene === 40 ? (inputIndex === 0 ? 'env.OMP_NUM_THREADS = 8' : 'env = { EXTRA_FLAG: 1 }') : `${patch.pathLines[0]} = ${patch.value}`}</text>
           </g>
         {/each}
         {#if phase >= 1}

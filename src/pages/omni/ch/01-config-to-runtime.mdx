@@ -25,7 +25,7 @@ Step 4 uses a separate public `MossTTSPipelineConfig` test, not Step 2's Qwen co
 
 Step 5 uses a separate public resolver fixture, separate from Step 4's `dummy` and `local/checkout` example. A YAML `model_path` patch for `/models/file` at layer 10 and a CLI patch for `/models/flag` at layer 20 merge in both input orders. Both sort to `10 YAML → 20 CLI` and resolve `/models/flag`. The complete ordering is `(layer, specificity, path depth, insertion order)` from `patch.py:170-172,213-228`; this case is decided by layer, so input order does not change the winner.
 
-Step 6 uses an independent fixture at CLI layer 20. In `test_config_patch.py:47-56`, broadcast `--mem-fraction-static` sets `0.3`, while explicit dotted `stages.thinker.engine.mem_fraction_static` sets `0.6`. Specificity `20 > 0`, so broadcast applies first, the dotted value wins, and `require_no_conflicts()` accepts the pair (`resolver.py:54-55`).
+Step 6 uses an independent fixture at CLI layer 20. In `test_config_patch.py:47-56`, broadcast `--mem-fraction-static = 0.3` and dotted value `0.6` both target the complete path `stages.thinker.engine.mem_fraction_static`. Rank means `(layer, specificity, path depth)`, and depth counts path segments. Their ranks are `(20,0,4)` and `(20,20,4)`, so `conflicts()` returns zero pairs and `require_no_conflicts()` passes. `ordered()` applies broadcast first and dotted last, leaving `0.6` as the winner (`resolver.py:54-55`).
 
 Step 7 uses another independent fixture. In `test_config_patch.py:79-96`, explicit dotted `/models/a` and typed `--model-path` `/models/b` have identical layer, specificity and path, but different values. `require_no_conflicts()` raises `DuplicatePatchError` before ordered application (`resolver.py:54-55`); the error implementation is `patch.py:253-276`.
 
@@ -106,7 +106,7 @@ Source revision for Steps 1–27 and Steps 34–40's checks: `sglang-omni origin
 
 第 5 步使用另一个公开解析器 fixture，与第 4 步的 `dummy` 和 `local/checkout` 例子分开。第 10 层的 YAML `model_path` 补丁 `/models/file` 和第 20 层的 CLI 补丁 `/models/flag` 按两种输入顺序合并。两种输入都排成 `10 YAML → 20 CLI`，所以都解析为 `/models/flag`。完整排序是 `(layer, specificity, path depth, insertion order)`，见 `patch.py:170-172,213-228`；本例由层级决定先后，输入顺序不会改变赢家。
 
-第 6 步使用同处 CLI 第 20 层的独立 fixture。在 `test_config_patch.py:47-56`，广播 `--mem-fraction-static` 设置 `0.3`，显式点式 `stages.thinker.engine.mem_fraction_static` 设置 `0.6`。specificity 为 `20 > 0`，所以广播先应用，点式值胜出，`require_no_conflicts()` 接受这对补丁（`resolver.py:54-55`）。
+第 6 步使用同处 CLI 第 20 层的独立 fixture。在 `test_config_patch.py:47-56`，广播 `--mem-fraction-static = 0.3` 和点式值 `0.6` 都指向完整路径 `stages.thinker.engine.mem_fraction_static`。rank 指 `(layer, specificity, path depth)`，depth 是路径段数。两个 rank 是 `(20,0,4)` 和 `(20,20,4)`，所以 `conflicts()` 返回 0 对，`require_no_conflicts()` 通过。`ordered()` 先应用广播、后应用点式，留下胜出值 `0.6`（`resolver.py:54-55`）。
 
 第 7 步使用另一个独立 fixture。在 `test_config_patch.py:79-96`，显式点式 `/models/a` 和 typed `--model-path` `/models/b` 的层级、specificity 和路径都相同，值却不同。`require_no_conflicts()` 在按序应用前抛出 `DuplicatePatchError`（`resolver.py:54-55`）；报错实现见 `patch.py:253-276`。
 
