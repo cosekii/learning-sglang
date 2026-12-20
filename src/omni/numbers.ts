@@ -1229,6 +1229,13 @@ export const DUPLEX_RESPONSE_WAIT_MS = DUPLEX_NEW_REPLY_WORD_MS - DUPLEX_INTERRU
 // A second constructed sample keeps speaking for 300 ms after R, then stops without a later reply.
 export const DUPLEX_FDB_SPEAKING_STOP_MS = DUPLEX_INTERRUPTION_END_MS - DUPLEX_INTERRUPTION_START_MS + 300;
 
+// Shared realtime deployment defaults and one constructed connection's registry count.
+export const REALTIME_DEFAULT_MAX_CONNECTIONS = 128;
+export const REALTIME_CAPACITY_EXHAUSTED_STATUS = 503;
+export const REALTIME_SESSION_COUNT_BEFORE_OPEN = 0;
+export const REALTIME_SESSION_COUNT_AFTER_OPEN = REALTIME_SESSION_COUNT_BEFORE_OPEN + 1;
+export const REALTIME_SESSION_COUNT_AFTER_CLOSE = REALTIME_SESSION_COUNT_AFTER_OPEN - 1;
+
 // Chapter 14's constructed slow-reader example and documented delivery defaults.
 export const DELIVERY_AUDIO_SAMPLE_RATE = 24000;
 export const DELIVERY_AUDIO_BYTES_PER_SAMPLE = 4;

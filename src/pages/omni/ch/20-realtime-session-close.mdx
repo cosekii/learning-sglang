@@ -13,7 +13,7 @@ export const deep = await deepFor('omni-20-realtime-session-close');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-This chapter starts a new `/v1/realtime` example rather than continuing Ch. 19's `/v1/session` session S. A receipt means a client-visible event or WebSocket close message that reports how closure ended. Ch. 12 Step 9 already defined a WebSocket as a connection that stays open for events. Ch. 3 Step 9 owns reverse owner cleanup and capacity retention, so this chapter follows only the realtime client's close contract.
+This chapter starts a new `/v1/realtime` example rather than continuing Ch. 19's `/v1/session` session S. A receipt means a client-visible event or WebSocket close message that reports how closure ended. Ch. 12 Step 10 already defined a WebSocket as a connection that stays open for events. Ch. 3 Step 9 owns reverse owner cleanup and capacity retention, so this chapter follows only the realtime client's close contract.
 
 Step 1 uses the public test example. Its scripted adapter creates an unfinished visible text reply containing `partial`. The client receives `response.created`, then sends `session.close` with the helper's `event_id="client_session.close"` (`tests/unit_test/serve/test_realtime_duplex_session.py:107-113,464-482`). `session.close` dispatches `runtime.close("client_closed", event_id)` (`sglang_omni/serve/realtime/protocol.py:275-278`). Three result groups remain unanswered: the reply's text and final status, `session.closed` or a cleanup error, and the WebSocket close message. All three groups are tracked on success and failure. The numbers label groups, not arrival order. The animation orders source states but does not execute the Python test.
 
@@ -30,7 +30,7 @@ Code references pin to `sglang-omni origin/main@5a31940561da1634de67d3bf60da6ce2
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-本章另起 `/v1/realtime` 示例，不接着使用第 19 章 `/v1/session` 的 session S。回执指客户端可见的事件或 WebSocket 关闭帧，用来报告关闭结果。第 12 章第 9 步已把 WebSocket 解释为保持打开并传递事件的连接。第 3 章第 9 步已经讲过反向 owner 清理和容量保留，本章只跟随 realtime 客户端看到的关闭契约。
+本章另起 `/v1/realtime` 示例，不接着使用第 19 章 `/v1/session` 的 session S。回执指客户端可见的事件或 WebSocket 关闭帧，用来报告关闭结果。第 12 章第 10 步已把 WebSocket 解释为保持打开并传递事件的连接。第 3 章第 9 步已经讲过反向 owner 清理和容量保留，本章只跟随 realtime 客户端看到的关闭契约。
 
 第 1 步使用公开测试例。它的 scripted adapter 创建一个未完成的可见文字回答，内容是 `partial`。客户端收到 `response.created` 后，发送带 helper `event_id="client_session.close"` 的 `session.close`（`tests/unit_test/serve/test_realtime_duplex_session.py:107-113,464-482`）。`session.close` 调用 `runtime.close("client_closed", event_id)`（`sglang_omni/serve/realtime/protocol.py:275-278`）。三组结果仍无答案：回答的文字和最终状态、`session.closed` 或清理错误、WebSocket 关闭消息。成功和失败都要看这三组。编号只标组别，不表示到达顺序。动画只排列源码状态，没有执行 Python 测试。
 

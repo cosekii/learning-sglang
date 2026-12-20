@@ -1,3 +1,22 @@
+## lane k1 · 2026-12-19 · Omni-28：Ch.12 Step 10 realtime 连接生命周期
+
+- **起点与范围**：HEAD＝`e6f15e2b3a`，工作树干净。Ch.28 Step 8 已完成，按 direction 取最老合格 Omni 项 Omni-28。只新增 Ch.12 Step 10、Step 9→10 接缝、Ch.13 交棒与 Ch.20 回指，保留 Steps 1–9 的编号，不改其他书或 `.bot/memory/`。Ch.20 只在生成 transcript 时临时 ready，随后恢复 `ready:false`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：构造 `sess_A` 依次经过容量检查、`intent=conversation`、`manager.open` 创建 `SharedRealtimeSession`、按 ID 存入、accept/run、`finally close`、teardown 后删除，注册数 0→1→0。独立满员例在 `128 ≥ 128` 时于 open 前返回 503；128 只属共享 deployment 默认值，模型配置可覆盖。来源固定 `manager.py:28-40,61-131`、`openai_api.py:1857-1895`、`qwen3_omni/realtime.py:12-19`，commit `9725235249df851281d4dc62a04b2d34b02ac0fe`。未运行真实模型、GPU 或 WebSocket。
+- **舞台与接缝**：七相改变 intent、构造状态、注册表、socket 状态和删除结果。末相及 reduced-motion 保留 open→store→accept/run→teardown→delete、0→1→0、容量反例和 Ch.13 问题。手机用三张六行卡和三行容量卡保留同一记录，最大 controls 底边 **840.421875 < 844**。Step 9 先回顾三种修复与两类时钟，Step 10 回答 open 怎样成为 session，再交给 Qwen 的共享 realtime profile；Ch.20 的 WebSocket 回指改到 Step 10。
+- **独立 reviewer**：pstack-reviewer／explorer 配置模型不存在。general reviewer 首轮读到生成前的旧 transcript，指出桌面交叠和两份 stale artifact；当前 Chapter 12 双跑同 SHA、Chapter 20 重生成后，同一 reviewer 终审 **scoped GO：Step 10 与接缝各 12/12、24/24、0 内容洞、0 最终显示洞、0 生成 artifact 洞**。R1：「打开连接后，服务器保存一个 session；清理完又把它删掉。另一个满员例子里，已有 128 个 session，所以新连接被 503 拒绝。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni28-step10-audit/report.json` 为 **21 entries、65 stage states（含 1 reduced）＋8 deep states，M1／S0／F0／X0，failures=[]**。覆盖英中桌面与三宽手机、direct／previous、七相、双语抽屉、ARIA、computed paint、几何与实际字号。最低可见字 **10.7604 CSS px**。负控把期望 session ID 改为 `[wrong_session]`，得到 **65** 个预期舞台失败并以 1 退出；恢复后再次全过。
+- **硬门**：最终 build **144 页**；Chapter 12 transcript 连跑同 SHA-256 `4a95bbdcc53c971a62e2453097921e5d33e5e70abbcb1f695b1ecc948703c46e`、10 steps、0 flags；Chapter 20 transcript SHA-256 `cb2410d26591bab18b1494a7042fc7ac28000ee69592094d8d7059e0d45a375d`、4 steps、0 flags；Step 10 readability **0**；deep-check **10 steps**；zh-check **all clear**；英中目标 mobile 通过；`git diff --check` 通过。检查 URL 使用本树 4332。
+- **证据边界与剩余**：代表图 `.bot/out/omni28-step10-audit/s10-zh-390-direct-p6.png`；当前模型和 reviewer 不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU／realtime session、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元重读 direction／review 后取最老合格 Omni 项。协调 finding 新增／关闭 **0／0**，review.md 的开放项未改。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.12 Step 10（含 Step 9→10 与 Ch.13 接缝） | 打开连接后服务器保存一个 session，清理后删除；满 128 个时另一个新连接被 503 拒绝。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-28，新增 Ch.12 Step 10，演清连接创建、保存、运行、清理和删除，以及默认 128 的 503 边界。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 144 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni28-step10-audit/s10-zh-390-direct-p6.png`；PNG 目检、真实儿童冷读和真实模型／GPU／session 未运行。
+本地页 `http://localhost:4332/learning-sglang/omni/ch/12-full-duplex-strategies/?step=10`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-19 · ML Systems Ch.49 Step 5 复审修正：phase-0 与 draft 收尾
 
 - **范围**：按复审只修 Step 5 两处问题，不改 Steps 1–4、其他章、其他书或 `.bot/memory/`。phase 0 改为「第 4 步已把这个逻辑字节装箱；现在找它的位置」，captionZh 补「在 local lane 0 内」。末相和双语 deep 的 Next 不再承诺未写的 Step 6，也不引入未定义的 TMEM／partition，而是在 offset 10 B 结束本稿；英文手机使用更短的同义收尾。章保持 `ready:false`，临时 ready 和 transcript roster 行均已恢复。

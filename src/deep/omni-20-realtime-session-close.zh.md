@@ -5,7 +5,7 @@
 ### 图上是什么
 
 - 这是 `/v1/realtime` 上的 成功例子，另起一例，不接着使用第 19 章 `/v1/session` 的 session S。
-- 回执是客户端可见的事件或 WebSocket 关闭帧，用来报告关闭结果。第 12 章第 9 步已经展示 WebSocket 传递事件。
+- 回执是客户端可见的事件或 WebSocket 关闭帧，用来报告关闭结果。第 12 章第 10 步已经展示 WebSocket 传递事件。
 - 蓝色回答卡是可见的，因为客户端已收到 `response.created`。scripted adapter 的回答文字是 `partial`，这不表示客户端已经读过这段文字。回答还没有最终状态。
 - 关闭请求是 `session.close`，带 `event_id="client_session.close"`。这个 id 是客户端给请求贴的标签，用来把后续事件对应到这次请求。
 - 三组结果仍无答案：回答的文字和最终状态、`session.closed` 或清理错误、WebSocket 关闭消息。成功和失败都要看这三组。编号只标组别，不表示到达顺序。

@@ -359,13 +359,13 @@ These are Full-Duplex Bench (FDB) v1.0 definitions; the bench scores recorded sp
 
 ### Next
 
-Step 9 recalls the three history repairs and places the server and listener clocks side by side. Chapter 13 then names the Qwen profile that can carry both measurements.
+Step 9 recalls the three history repairs and places the server and listener clocks side by side. Step 10 then follows one realtime connection into a session before Chapter 13 names the Qwen profile that can carry both measurements.
 
 Sources: `benchmarks/duplex/unified_v10.py:165-174,193-225,423-442,473-507`.
 
 ## Step 9 · Three repairs, two clocks
 
-> **In one line:** The chapter closes by joining the three history repairs to the server and listener measurements that a deployment must keep separate.
+> **In one line:** This recap joins the three history repairs to the server and listener measurements that a deployment must keep separate.
 
 ### On the stage
 
@@ -373,7 +373,7 @@ Sources: `benchmarks/duplex/unified_v10.py:165-174,193-225,423-442,473-507`.
 - The Qwen card appears first with `3 text + 15 sound = 18 rows`. The streaming-cascade card follows with sentence 1, “Paris is cold.” The MiniCPM-o card keeps complete unit 0, covering 0–1.0 seconds.
 - The orange server panel then recalls Step 7: `ready → admitted → first output` takes `150 + 50 = 200 ms`. First output may be text, so this clock does not observe acoustic playback.
 - The red listener panel recalls Step 8's recorded-speech measurements: stop wait `L − S = 1.3 s` and response wait `N − R = 1.1 s`. Each latency list has `n = 3`, including its infinite values.
-- The closing question asks which Qwen stages and cards can carry both clocks into a deployment comparison.
+- The next step follows one realtime connection as it becomes a session and then closes.
 
 ### Formula
 
@@ -402,6 +402,66 @@ Server first output is not listener first audio. The listener's response endpoin
 
 ### Next
 
-Chapter 13 Step 1 answers the closing question with Qwen's shared realtime session profile. It places five stages on GPU 0 and `dialog` plus `preprocessing` on CPU. The text-only and default-speech panels are separate HTTP-server profiles, not substitutes for that session graph.
+Step 10 follows one realtime connection into a session. Chapter 13 Step 1 then names Qwen's shared realtime session profile, which places five stages on GPU 0 and `dialog` plus `preprocessing` on CPU. The text-only and default-speech panels are separate HTTP-server profiles, not substitutes for that session graph.
 
 Sources: Steps 4–8 and their pinned model sources; `sglang_omni/profiler/duplex_metrics.py:150-157,282-337`; `benchmarks/duplex/unified_v10.py:165-174,193-225,423-442,473-507`.
+
+## Step 10 · One realtime connection, one session
+
+> **In one line:** The manager opens and stores one session for a conversation socket, then teardown and deletion remove it.
+
+### On the stage
+
+- The client requests `/v1/realtime` with `intent=conversation`. The intent names the requested job; omitting it selects `conversation` by default.
+- The endpoint checks capacity, then `manager.open(websocket, intent)` constructs `SharedRealtimeSession(websocket, runtime)`. Phase 2 pauses inside `open` before its store line, so the registry is still empty.
+- The manager stores the session as `sessions["sess_A"]` in that same `open` call. Only then does the endpoint accept the socket and call `session.run()`.
+- Blue marks the active socket or stored session. A dashed empty registry has no session stored.
+- When `run()` returns, `finally` calls `close(sess_A)`. Teardown finishes while the entry is still stored, then the manager deletes it.
+- `active_sessions()` changes from `[]` to `[sess_A]` and back to `[]`; the count changes from 0 to 1 to 0. On a phone, the three cards abbreviate the same records: `ws` is `websocket`, and `shared session` names the same `SharedRealtimeSession` shown on desktop.
+- A deployment means the stages and cards this server started. The capacity card is a separate full-capacity example, not `sess_A`'s registry. It applies only to a shared deployment. Its default limit is 128 connections; a full registry is refused with 503 before `manager.open()`.
+
+### Formula
+
+$$
+\begin{aligned}
+N_{open} &= N_0 + 1 \\
+N_{closed} &= N_{open} - 1
+\end{aligned}
+$$
+
+| Symbol | Meaning |
+|---|---|
+| $N_0$ | Stored sessions before this connection · 0 |
+| $N_{open}$ | Stored sessions after `manager.open()` · 1 |
+| $N_{closed}$ | Stored sessions after close and deletion · 0 |
+
+Source for each symbol:
+
+- $N_0$ → the constructed starting registry.
+- $N_{open}$ → one opened teaching session.
+- $N_{closed}$ → the same session removed.
+
+### The numbers on the stage
+
+$$
+\begin{aligned}
+0 + 1 &= 1 \\
+1 - 1 &= 0
+\end{aligned}
+$$
+
+At the default boundary, `128 ≥ 128` triggers the 503 denial. With zero stored sessions, `0 < 128` lets the capacity check pass. The 0→1→0 counts describe `sess_A`; the 128 denial is a separate boundary case, not a load test.
+
+### Implementation boundaries
+
+The pinned endpoint opens the session before accepting the WebSocket, then runs it inside `try/finally`. The pinned manager awaits `teardown()` before deleting the entry. The slide shows this order; it does not expand the events sent by `session.run()`.
+
+With a shared deployment, `conversation` creates `SharedRealtimeSession`. Without one, it creates `RealtimeSession` instead. `transcription` requires a transcription config and creates `RealtimeTranscriptionSession`. An unsupported intent returns `unsupported_realtime_intent` and closes with 1008. These branches are not drawn.
+
+The 128 value is only `RealtimeDeployment`'s default. Qwen replaces it with `pipeline_config.max_sessions`; other model configs can also choose another value. The slide does not claim a universal 128-connection limit.
+
+### Next
+
+Chapter 13 Step 1 answers which Qwen stages and cards can carry both clocks with the shared realtime session profile. It places five stages on GPU 0 and `dialog` plus `preprocessing` on CPU. The text-only and default-speech panels are separate HTTP-server profiles, not substitutes for that session graph.
+
+Sources: <code>sglang_omni/<wbr>serve/<wbr>realtime/<wbr>manager.py:28-40,61-131</code>; <code>sglang_omni/<wbr>serve/<wbr>openai_api.py:1857-1895</code>; <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>realtime.py:12-19</code>.

@@ -79,3 +79,16 @@
 - 定向矩阵 **48 reports、192 DOM states**，覆盖英中桌面、英中三宽手机、direct／previous、normal／reduced-motion、双语抽屉和章间接缝；`rowsWithFailures=[]`、`finalContentFailures=[]`、`drawerContractFailures=[]`。英文 430 px controls 底边 **836.5 px**，中文 390 px 为 **792.40625 px**，最低可见字约 **11 CSS px**。
 - build **139 页**；transcript 连跑同 SHA-256 `269372738d43e3b3804290c9ba547c73629763e2ab0e987336662582a0846154`；Step 2 readability **0 mechanical problems**；deep-check **ok（9 steps）**；zh-check **all clear**；英中目标 mobile 均 **no layout breaks**；`git diff --check` 通过。
 - 证据 `.bot/out/omni75-review/matrix-summary.json`；代表图 `.bot/out/omni75-after/s2-en-430.png`。当前模型和 reviewer 均无图像输入，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU／realtime session、辅助技术和全站回归未运行。Omni-75 作者范围完成，finding 保持开放等协调固定复审。
+
+## 2026-12-19 · Omni-28 Step 10 realtime 连接生命周期（lane k1）
+
+- 只评新增的 Step 10、Step 9→10 接缝、Step 10→Ch.13 Step 1 交棒，以及 Ch.20 对本步 WebSocket 定义的回指。既有 Steps 1–9 的编号不变，Ch.20 保持 `ready:false`。Omni-28 的作者范围完成，finding 保持开放等协调固定复审。
+- R1 小学生复述：「打开连接后，服务器保存一个 session；清理完又把它删掉。另一个满员例子里，已有 128 个 session，所以新连接被 503 拒绝。」
+- general reviewer 首轮只看到生成前的旧 transcript，给 NO-GO；当前 Chapter 12 双跑同 SHA、Chapter 20 重生成后，同一 reviewer 终审 **scoped GO：R1–R6＝12/12、原十二项＝24/24、内容洞 0、最终显示洞 0、生成 artifact 洞 0**。
+- `.bot/out/omni28-step10-audit/report.json` 为 **21 entries、65 stage states（含 1 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。覆盖英中桌面与三宽手机、direct／previous、七相、双语抽屉、ARIA、几何和实际字号。最低可见字 **10.7604 CSS px**，最大手机 controls 底边 **840.421875 < 844**。负控把期望 session ID 改错，得到 **65** 个预期舞台失败并以 1 退出；恢复后再次全过。
+- build **144 页**；Chapter 12 transcript 连跑同 SHA-256 `4a95bbdcc53c971a62e2453097921e5d33e5e70abbcb1f695b1ecc948703c46e`、10 steps、0 flags；Chapter 20 transcript SHA-256 `cb2410d26591bab18b1494a7042fc7ac28000ee69592094d8d7059e0d45a375d`、4 steps、0 flags。Step 10 readability **0 mechanical problems**；deep-check **ok（10 steps）**；zh-check **all clear**；英中目标 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- 代表图 `.bot/out/omni28-step10-audit/s10-zh-390-direct-p6.png`。当前模型和 reviewer 均无图像输入，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU／realtime session、辅助技术和全站回归未运行。
+
+| 步 | R1–R5 /10 | R6 | 易读 /12 | R1 小学生复述 | 原分 /24 | 内容洞 | 最终显示洞 | 日期 |
+|---|---:|---:|---:|---|---:|---:|---:|---|
+| 10（含 Step 9→10 与 Ch.13 接缝） | 10 | 2 | 12 | 打开连接后服务器保存一个 session，清理后删除；满 128 个时另一个新连接被 503 拒绝。 | 24 | 0 | 0 | 2026-12-19 |
