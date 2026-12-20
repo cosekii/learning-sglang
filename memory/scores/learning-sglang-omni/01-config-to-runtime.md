@@ -166,3 +166,18 @@
 - **独立来源探针**：在 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的公开实现上分别执行 A／B。A 的 `stages.thinker.gpu_memory_fractions: 0.78` 抛 `ConfigPathError`，`gate_2_ran=false`、`gate_3_ran=false`；B 的 `stages.thinker.gpu_memory_fraction: 0.78` 独立通过路径检查、float 解析与工厂注入，stage／GPU 0 总额均为 `0.78`。没有让 A 继续进入 B，也没有混用两者的输入、结果或断言身份。
 - **独立门与审计**：固定 build **145 页**；目标 readability、40 步 deep-check、zh-check、英中目标 mobile 与 `diff --check` 全过。transcript 三次产物 SHA-256 均为 `e4d7f4cb180fcd75f9d901eab02c70c90e8748c6f8ee888962d46724943a02fd`；第二次 transient `exit 13` 未改变产物，第三次同固定代码 exit 0。定向审计 **22 entries、62 stage states（含 2 reduced）＋8 deep states、48 次机制转变、failures=[]**，最低可见字 **10.760176809210527 CSS px**，负控可检出。
 - **复核边界**：主评审逐项读取组件、双语 MDX／deep、transcript 与接缝，并目检英中桌面／手机、previous、reduced-motion 和抽屉代表图，没有另发现 scoped 溢出。独立 pstack-reviewer 因 API key 未授权未运行；真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。证据 `state/coord-1220-1510-review/fixed-review.md`。
+
+## 2026-12-20 16:20 · Omni-206 协调固定复审
+
+**固定 `6963f0cf0180893340c6ebe6d574c9f83ae8f036`：Steps 6–8 与 Steps 5→6→7→8→9 接缝各 12/12、23/24、0 内容洞、1 最终显示洞，scoped NO-GO。** 三步及四条接缝的独立内容／来源复核均为 **12/12、24/24、0 内容洞**，关闭 **Omni-206 已审机制范围**；两组手机几何缺陷另记 **Omni-218（P2）**。不扩其他步、后续提交或全章，Ch.1 保持 `ready:false`。
+
+| 步（含相邻接缝） | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 6（含 5→6、6→7） | 12 | 同一条字段写两次时，后写的 0.6 覆盖先写的 0.3。 | 23 | 0 / 1 | NO-GO · 手机 previous |
+| 7（含 7→8） | 12 | 同一优先级给同一路径两个不同值，机器无法替你选，所以在建模型前报错。 | 23 | 0 / 1 | NO-GO · zh430 controls |
+| 8（含 8→9） | 12 | 先应用父路径，再应用子路径；两条环境变量最后都保留。 | 23 | 0 / 1 | NO-GO · zh430 controls |
+
+- **独立来源探针**：`sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的公开 `test_config_patch.py` **10/10** 通过；三个 scoped fixture 探针分别确认 Step 6 的 `0.6` 覆盖 `0.3` 且无冲突、Step 7 同 rank 不同值在 `model_dump` 前抛 `DuplicatePatchError`、Step 8 父路径先于子路径且最终 `OMP_NUM_THREADS=8`、`EXTRA_FLAG=1`。这些是静态配置 fixture，不是实际模型运行。
+- **独立门与审计**：固定 build **145 页**；目标 readability、40 步 deep-check、zh-check、英中目标 mobile 与 `diff --check` 全过；transcript 三次产物 SHA-256 均为 `bccd20f9185165f2532c1d1da42d61c0f5d01cef090cacd1f79adcee56f224c7`。v4 审计 **72 entries、132 stage＋18 seam＋24 deep states、72 次机制转变、40 条顶层失败**，负控可检出。
+- **失败裁决**：**18 条真实几何失败**归两组：Step 6 previous 在 en390／zh360／zh390／zh430 的 controls 底边为 **1362.71875／1301.09375／1362.71875／1466.71875 > 844**；Steps 7／8 与 Step 8→9 的 zh430 controls 底边重复为 **864.40625 > 844**。其余 **14 条 `ordered() + apply`** 是场景改读 `slide.outcome` 后的过期断言，**4 条 `same`／4 条 `depth`** 是中文已解释同 rank／路径深度后的过期英文 needle，不算产品缺陷。
+- **复核边界**：独立冷读与来源复核对 Steps 6–8 和四条接缝均给内容 GO；主评审目检英中桌面／手机、previous、reduced-motion、抽屉与接缝代表图。另一次独立 pstack-reviewer 因 API key 未授权未运行；真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行，最新回归仍只有 `exit 127` 基础设施失败。证据 `state/coord-1220-1620-review/fixed-review.md`、`omni206-audit/report.json`。
