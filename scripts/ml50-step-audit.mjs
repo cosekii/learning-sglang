@@ -6,7 +6,7 @@ const OUT = process.env.OUT || new URL('../.bot/out/ml50-step1-audit/', import.m
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = [3, 4][STEP - 1];
+const FINAL_PHASE = [3, 4, 8][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -95,6 +95,51 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function checkStep(scope, state, width) {
+  if (STEP === 3) {
+    const scale = state.records.find((record) => record.id === 'score-scale');
+    if (scale?.value !== 'q=[√2, 0];keyLength=2;divisor=√2') fail(scope, `scale values=${scale?.value}`);
+    if (scale?.highlighted !== (state.phase === 0)) fail(scope, `scale highlight=${scale?.highlighted}`);
+    const scores = ['-1', '1', '0'];
+    const numerators = ['0.3679', '2.7183', '1.0000'];
+    const weights = ['0.0900', '0.6652', '0.2447'];
+    const scoreFormulas = [
+      'score0=(√2×(-1)+0×0)÷√2=-1',
+      'score1=(√2×1+0×0)÷√2=1',
+      'score2=(√2×0+0×1)÷√2=0',
+    ];
+    for (let i = 0; i < 3; i++) {
+      const record = state.records.find((item) => item.id === `score-weight-${i}`);
+      const current = state.phase === i + 1 || state.phase === i + 5;
+      const expectedState = current ? 'current' : state.phase < i + 1 ? 'waiting' : 'complete';
+      if (record?.state !== expectedState) fail(scope, `row ${i} state=${record?.state}, expected ${expectedState}`);
+      const expectedValue = `source=K${i};score=${state.phase >= i + 1 ? scores[i] : 'pending'};exp=${state.phase >= 4 ? numerators[i] : 'pending'};weight=${state.phase >= i + 5 ? weights[i] : 'pending'}`;
+      if (record?.value !== expectedValue) fail(scope, `row ${i} values=${record?.value}, expected ${expectedValue}`);
+      if (record?.highlighted !== current) fail(scope, `row ${i} highlight=${record?.highlighted}`);
+      if (state.phase >= i + 1 && !record?.text.includes(scoreFormulas[i])) fail(scope, `row ${i} score formula=${record?.text}`);
+      if (state.phase >= i + 5) {
+        const weightFormula = `w${i}=${numerators[i]}÷4.0862=${weights[i]}`;
+        if (!record?.text.includes(weightFormula)) fail(scope, `row ${i} weight formula=${record?.text}`);
+      }
+    }
+    const denominator = state.records.find((record) => record.id === 'softmax-denominator');
+    const expectedDenominatorState = state.phase < 4 ? 'waiting' : state.phase === 4 ? 'current' : 'complete';
+    if (denominator?.state !== expectedDenominatorState) fail(scope, `denominator state=${denominator?.state}`);
+    if (denominator?.value !== `z=${state.phase >= 4 ? '4.0862' : 'pending'};scores=-1,1,0`) fail(scope, `denominator values=${denominator?.value}`);
+    if (denominator?.highlighted !== (state.phase === 4)) fail(scope, `denominator highlight=${denominator?.highlighted}`);
+    if (state.phase >= 4 && !denominator?.text.includes('0.3679+2.7183+1.0000=4.0862')) fail(scope, `denominator text=${denominator?.text}`);
+    if (state.phase === FINAL_PHASE) {
+      if (state.records.some((record) => record.highlighted)) fail(scope, 'stale current highlight at final phase');
+      for (const record of state.records) {
+        if (record.paint === state.accentPaint || record.stroke === state.accentPaint) fail(scope, `${record.id} retains current blue at final phase`);
+      }
+      const final = state.records.find((record) => record.id === 'score-final');
+      if (final?.value !== 'largest=K1;weight=0.6652;unroundedSum=1;roundedSum=0.9999;next=weighted-values') fail(scope, `final values=${final?.value}`);
+      for (const required of ['like', '0.6652', '0.9999', scope.startsWith('zh') ? '下一步' : 'Next']) {
+        if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+      }
+    }
+    return;
+  }
   if (STEP === 2) {
     const query = state.records.find((record) => record.id === 'origin-query');
     if (query?.value !== 'source=decoder;q=[√2, 0]') fail(scope, `query values=${query?.value}`);
@@ -191,6 +236,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             if (el.textContent.includes('K1 [1, 0]')) el.textContent = el.textContent.replace('K1 [1, 0]', 'K1 [9, 0]');
           }
         })()`);
+        if (NEGATIVE && STEP === 3) await page.evaluate(`(() => {
+          for (const el of document.querySelectorAll('[data-record="score-weight-0"] text')) {
+            if (el.textContent.includes('w0=0.3679÷4.0862=0.0900')) el.textContent = el.textContent.replace('w0=0.3679÷4.0862=0.0900', 'w0=0.3679÷4.0862=0.9000');
+          }
+        })()`);
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
@@ -280,7 +330,9 @@ async function deepEntry(lang, width, height) {
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
     const requiredDeep = STEP === 1
       ? ['cross-attention', 'self-attention', 'Attention Is All You Need', '3', '0']
-      : ['cross-attention', 'Q', 'K0', 'Attention Is All You Need', '3'];
+      : STEP === 2
+        ? ['cross-attention', 'Q', 'K0', 'Attention Is All You Need', '3']
+        : ['softmax', 'score0', '4.0862', 'Attention Is All You Need', '0.9999'];
     for (const required of requiredDeep) if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
     await page.press('Tab');

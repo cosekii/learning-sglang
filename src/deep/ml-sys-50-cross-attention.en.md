@@ -93,3 +93,55 @@ These are constructed one-head vectors. They are not tokenizer output or measure
 ### Next
 
 Step 3 keeps this Q and these three keys. It computes three scaled scores and turns them into three softmax weights.
+
+## Step 3 · Scaled scores become softmax weights
+
+> **In one line:** Divide each query–key dot product by √2, then use softmax to make three weights that sum to 1.
+
+### On the stage
+
+- The top card keeps `Q = [√2, 0]` from Step 2. Each key also contains two numbers, so `d_k = 2` and every dot product is divided by `√2`.
+- The three source rows compute in order: `score0 = -1`, `score1 = 1` and `score2 = 0`. Each row shows the complete substitution into `Q · Kj ÷ √2`; it does not hide the dot product behind a result card.
+- The denominator card then shows `0.3679 + 2.7183 + 1.0000 = 4.0862`. The three rows divide their own numerator by this denominator, producing `w0 = 0.0900`, `w1 = 0.6652` and `w2 = 0.2447`.
+- Blue marks only the current calculation. The final and reduced-motion frames keep all three score and weight formulas. They also identify `like` as having the largest score and a weight of about two-thirds. The phone keeps the same records in a compact stack.
+- The unrounded weights sum to 1. The four-decimal weights shown on the stage sum to `0.9999`; the final frame states both sums instead of calling the rounded display exact.
+
+### Formula and symbols
+
+$$s_j=\frac{q\cdot k_j}{\sqrt{d_k}},\qquad d_k=2$$
+
+$$Z=\sum_{m=0}^{2}e^{s_m},\qquad w_j=\frac{e^{s_j}}{Z}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $q$ | The decoder query $[\sqrt2,0]$ | Step 2 |
+| $k_j$ | Encoder key at source position $j$ | Step 2 |
+| $j$ | Source-position index: 0, 1 or 2 | `I`, `like`, `cats` |
+| $d_k$ | Number of entries in each key; 2 here | The two-entry key vectors |
+| $s_j$ | Scaled score for source position $j$ | This step's query–key calculation |
+| $e^{s_j}$ | Positive softmax numerator for position $j$ | The denominator card |
+| $Z$ | Sum of all three softmax numerators | The denominator card |
+| $m$ | Index used to add all three numerators | Source positions 0, 1 and 2 |
+| $w_j$ | Fraction of total weight assigned to position $j$ | This step's division by $Z$ |
+
+Learning SGLang Ch. 2 Step 4 introduced a dot product as entry-by-entry multiplication followed by addition. Ch. 2 Step 5 introduced softmax as a way to make positive weights that sum to 1. This step applies both to the three encoder keys.
+
+### The numbers on the stage
+
+| Source | Scaled-score substitution | Softmax numerator | Weight |
+|---|---|---:|---:|
+| `I`, $j=0$ | $s_0=(\sqrt2\times(-1)+0\times0)/\sqrt2=-1$ | $e^{-1}\approx0.3679$ | $w_0\approx0.3679/4.0862=0.0900$ |
+| `like`, $j=1$ | $s_1=(\sqrt2\times1+0\times0)/\sqrt2=1$ | $e^1\approx2.7183$ | $w_1\approx2.7183/4.0862=0.6652$ |
+| `cats`, $j=2$ | $s_2=(\sqrt2\times0+0\times1)/\sqrt2=0$ | $e^0=1.0000$ | $w_2\approx1.0000/4.0862=0.2447$ |
+
+The exact denominator is $e^{-1}+e^1+e^0\approx4.0861612696$, displayed as `4.0862`. The component calculates the weights before rounding them for display. Independently rounding the three weights gives $0.0900+0.6652+0.2447=0.9999$, while their unrounded sum is exactly 1. The largest weight, `0.6652`, is close to $2/3$.
+
+### Source and scope
+
+[Attention Is All You Need, §3.2.1](https://arxiv.org/html/1706.03762v5#S3.SS2.SSS1) defines scaled dot-product attention as $\operatorname{softmax}(QK^T/\sqrt{d_k})V$. `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `transformers/attention/cross_attention_en.md:26-42`, gives the same formula. This step covers only the scores and weights; Step 4 multiplies them by V.
+
+**Not expanded in this deep dive:** multiple heads, projection training, numerically stable softmax implementations, translation quality and measured performance. The vectors are constructed; no model or GPU ran.
+
+### Next
+
+Step 4 keeps these three weights and the three values from Step 2. It multiplies each value by its weight and adds the contributions.

@@ -1,3 +1,16 @@
+## lane k2 · 2026-12-20 · ML Systems Ch.50 Step 3：缩放分数与 softmax 权重
+
+- **起点与范围**：HEAD＝`6a50d1e880`，工作树干净。按 direction 续当前 Ch.50 单元，只新增 Step 3 与 Step 2→3 接缝，不改已审 Steps 1–2、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript roster 行均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：固定 Vaswani et al. §3.2.1 与 `Awesome/transformers/attention/cross_attention_en.md:26-42`。沿用同一 Q 和三个 K，逐相得到缩放分数 `-1,1,0`、softmax 分母 `4.0862` 与权重 `0.0900,0.6652,0.2447`。末相保留全部代入、最大权重约 `2/3`、未取整总和 1 与显示总和 `0.9999`，下一问只指向三份 value 的加权混合。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在。general reviewer 首轮指出双语 deep 的十位小数分母末位错误；修正为 `4.0861612696` 后，同一 reviewer 终审 **scoped GO：Step 3 与 Step 2→3 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml50-step3-audit-final/report-s3.json` 为 **13 entries、101 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。最低桌面／手机字 **10.130859／10.9999999 CSS px**，controls 最大底边 **838.515625 < 844**。负控把可见 w0 改成 `0.9000`，得到 **46** 个预期失败并以 1 退出。
+- **硬门**：build **145 页**；transcript 连跑同 SHA-256 `53e42a88d46fb67a9a015563efad8eeb0c00ef7ef7faf41ec7917f1c5ff568a0`、3 steps、0 flags；Step 3 readability **0**；deep-check **ok（3 steps）**；zh-check **all clear**；英中目标 mobile 通过；`git diff --check` 通过。检查使用本树 **4342** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **证据与剩余**：代表图 `.bot/out/ml50-step3-audit-final/s3-zh-390-direct-p8.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实 tokenizer／模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 4 的三份加权 value 与 decoder 输出。协调 finding 新增／关闭 **0／0**。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.50 Step 3（含 Step 2→3 接缝） | decoder 的问题给 like 最大的那一份，大约占三分之二。 | 12 | 24 | 0 | 0 |
+
 ## lane k2 · 2026-12-20 · ML Systems Ch.50 Step 2：Q/K/V 的各自来源
 
 - **起点与范围**：HEAD＝`6c594579cd`，工作树干净。按 direction 续当前 Ch.50 单元，只新增 Step 2 与 Step 1→2 接缝，不改已审 Step 1、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和浏览器启动等待改动均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。

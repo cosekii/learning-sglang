@@ -8,6 +8,20 @@
 - **定向审计**：**13 entries、57 stage states（含 2 reduced）＋8 deep states、failures=[]**；最低桌面／手机字 **10.130859／10.999994 CSS px**，手机 controls 最大底边 **822.8125 < 844**。英中 direct／previous、phase 0–4 和 deep 代表图已目检。
 - **来源与冷读**：Vaswani et al. §3.2.3 与固定 Awesome `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 均支持 Q 来自当前 decoder 状态、K/V 来自 encoder 输出。主评审冷读未发现指定范围的内容或最终显示洞；独立 pstack-reviewer 因 API key 未授权未运行。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。
 
+## 2026-12-20 Step 3：缩放分数与 softmax 权重（待协调固定复审）
+
+- **范围**：只新增 Step 3 与 Step 2→3 接缝，保留已审 Steps 1–2；章保持 `ready:false`，不改其他章、其他书或 `.bot/memory/`。类型「新书」，未处理 P2。
+- **机制与来源**：固定 Vaswani et al. §3.2.1 与 `Awesome/transformers/attention/cross_attention_en.md:26-42`。沿用 Step 2 的 Q 与三个 K，依次算出缩放分数 `-1,1,0`、softmax 分母 `4.0862` 和权重 `0.0900,0.6652,0.2447`。末相保留全部代入、like 约 `2/3` 的权重、未取整总和 1 与显示总和 `0.9999`，下一问指向三份 value 的加权混合。
+- **舞台与接缝**：九相分别改变 key 长度与除数、三行分数、分母和三行权重。桌面与手机都保留同一 Q/K、完整算式、分母、权重和下一问题；手机另保留 like 约 `2/3` 与两个总和。Step 2 的权重问题由本步回答，V 留给 Step 4。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在。general reviewer 首轮指出双语 deep 的十位小数分母末位错误；修正为 `4.0861612696` 后，同一 reviewer 终审 **scoped GO：Step 3 与 Step 2→3 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**。R1：「decoder 的问题给 like 最大的那一份，大约占三分之二。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml50-step3-audit-final/report-s3.json` 为 **13 entries、101 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。最低桌面／手机字 **10.130859／10.9999999 CSS px**，controls 最大底边 **838.515625 < 844**。负控 `.bot/out/ml50-step3-negative-final/report-s3.json` 把可见 w0 改成 `0.9000`，得到 **46** 个预期失败并以 1 退出。
+- **硬门**：build **145 页**；transcript 连跑同 SHA-256 `53e42a88d46fb67a9a015563efad8eeb0c00ef7ef7faf41ec7917f1c5ff568a0`、3 steps、0 flags；Step 3 readability **0**；deep-check **ok（3 steps）**；zh-check **all clear**；英中目标 mobile 通过；`git diff --check` 通过。临时 ready 和 transcript roster 行均已恢复。
+- **证据边界**：代表图 `.bot/out/ml50-step3-audit-final/s3-zh-390-direct-p8.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实 tokenizer／模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 4 的三份加权 value 与 decoder 输出。协调 finding 新增／关闭 **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 3 | 12 | decoder 的问题给 like 最大的那一份，大约占三分之二。 | 24 | 0 | 0 |
+
 ## 2026-12-20 Step 2：Q/K/V 的各自来源（待协调固定复审）
 
 - **范围**：只新增 Step 2 与 Step 1→2 接缝，保留已审 Step 1；章保持 `ready:false`，不改其他章、其他书或 `.bot/memory/`。类型「新书」，未处理 P2。

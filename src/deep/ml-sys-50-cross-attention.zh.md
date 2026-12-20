@@ -93,3 +93,55 @@ $$q=W_Qd,\qquad k_j=W_Ke_j,\qquad v_j=W_Ve_j,\qquad j\in\{0,1,2\}$$
 ### 接下来
 
 第 3 步保留这个 Q 和三个 key，算出三个缩放后的分数，再把它们变成三个 softmax 权重。
+
+## 第 3 步 · 缩放分数变成 softmax 权重
+
+> **一句话：** 每个 query–key 点积先除以 √2，再由 softmax 变成三个总和为 1 的权重。
+
+### 图上是什么
+
+- 顶卡保留第 2 步的 `Q = [√2, 0]`。每个 key 也有 2 个数，所以 `d_k = 2`，每个点积都除以 `√2`。
+- 三个 source 行依次算出 `score0 = -1`、`score1 = 1`、`score2 = 0`。每行都写出 `Q · Kj ÷ √2` 的完整代入，不只给一张结果卡。
+- 分母卡随后写出 `0.3679 + 2.7183 + 1.0000 = 4.0862`。三行各用自己的分子除以这个分母，得到 `w0 = 0.0900`、`w1 = 0.6652`、`w2 = 0.2447`。
+- 蓝色只标当前计算。末相和 reduced-motion 保留全部三行分数与权重算式，并指出 `like` 的分数最大、权重约为三分之二。手机用紧凑竖排保留同样的记录。
+- 未取整的权重总和为 1。图上三个四位小数相加是 `0.9999`，末相同时写出这两个总和，不把取整后的显示值当成精确值。
+
+### 公式 + 符号表
+
+$$s_j=\frac{q\cdot k_j}{\sqrt{d_k}},\qquad d_k=2$$
+
+$$Z=\sum_{m=0}^{2}e^{s_m},\qquad w_j=\frac{e^{s_j}}{Z}$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $q$ | decoder 的 query $[\sqrt2,0]$ | 第 2 步 |
+| $k_j$ | source 位置 $j$ 的 encoder key | 第 2 步 |
+| $j$ | source 位置编号：0、1 或 2 | `I`、`like`、`cats` |
+| $d_k$ | 每个 key 里的数的个数；这里是 2 | 两格 key 向量 |
+| $s_j$ | source 位置 $j$ 的缩放分数 | 本步的 query–key 计算 |
+| $e^{s_j}$ | 位置 $j$ 的正数 softmax 分子 | 分母卡 |
+| $Z$ | 三个 softmax 分子的总和 | 分母卡 |
+| $m$ | 求和时使用的位置编号 | source 位置 0、1、2 |
+| $w_j$ | 位置 $j$ 分到的总权重比例 | 本步除以 $Z$ |
+
+第 1 本 Ch. 2 Step 4 已讲过点积：逐项相乘，再全部相加。Ch. 2 Step 5 已讲过 softmax：把分数变成正数权重，且总和为 1。本步把这两步用在三个 encoder key 上。
+
+### 代入图上的数
+
+| source | 缩放分数的代入 | softmax 分子 | 权重 |
+|---|---|---:|---:|
+| `I`，$j=0$ | $s_0=(\sqrt2\times(-1)+0\times0)/\sqrt2=-1$ | $e^{-1}\approx0.3679$ | $w_0\approx0.3679/4.0862=0.0900$ |
+| `like`，$j=1$ | $s_1=(\sqrt2\times1+0\times0)/\sqrt2=1$ | $e^1\approx2.7183$ | $w_1\approx2.7183/4.0862=0.6652$ |
+| `cats`，$j=2$ | $s_2=(\sqrt2\times0+0\times1)/\sqrt2=0$ | $e^0=1.0000$ | $w_2\approx1.0000/4.0862=0.2447$ |
+
+精确分母是 $e^{-1}+e^1+e^0\approx4.0861612696$，图上写成 `4.0862`。组件先算权重，再把显示值取整。三个权重分别保留四位小数后是 $0.0900+0.6652+0.2447=0.9999$，未取整的总和则恰好是 1。最大的权重 `0.6652` 接近 $2/3$。
+
+### 出处与边界
+
+[Attention Is All You Need 的 §3.2.1](https://arxiv.org/html/1706.03762v5#S3.SS2.SSS1) 把 scaled dot-product attention 定义为 $\operatorname{softmax}(QK^T/\sqrt{d_k})V$。`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `transformers/attention/cross_attention_en.md:26-42` 给出同一公式。本步只讲分数和权重，第 4 步再把权重乘到 V 上。
+
+**不在本步深入展开：**多头、投影训练、数值稳定的 softmax 实现、翻译质量和实测性能。向量是构造的，本例没有运行模型或 GPU。
+
+### 接下来
+
+第 4 步保留这三个权重和第 2 步的三份 value，把每份 value 乘上对应权重，再把三份贡献相加。
