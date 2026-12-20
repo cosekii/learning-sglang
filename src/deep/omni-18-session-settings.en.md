@@ -109,13 +109,14 @@ Sources: `docs/developer_reference/full_duplex_guide.md:1519,1744-1753`; `sglang
 
 ### On the stage
 
-- The saved session starts at model `cascade-demo`, temperature 0.8 and `Answer in Chinese.` This is the accepted state after Step 2. A model is the language model this session uses.
+- The saved Realtime configuration starts at deployment model `cascade-demo`, temperature 0.8 and `Answer in Chinese.` This is the accepted state after Step 2. Here `session.model` names the Realtime deployment, not the language-model checkpoint used by a work node.
+- The work node separately owns `llm.model`, the model ID it writes into a chat request. Conversation history contains messages and has no `model` field. The stage keeps both the work node and its history unchanged.
 - A patch is one requested set of setting changes. Events u1, u2 and u3 are three separate updates to the same OPEN session, not three outcomes of one request.
-- u1 requests `other-model` and temperature 0.9 together. `frozen` means fixed after OPEN, so `cascade-demo ≠ other-model` produces `invalid_state · session field is frozen`.
+- u1 merges `other-model` and temperature 0.9 into one candidate C1. The deployment model is fixed after OPEN, so `cascade-demo ≠ other-model` rejects the whole C1 with `invalid_state`. The adapter is not called, the runtime keeps C0 and no `session.updated` is emitted. In particular, C1's temperature 0.9 is not saved on its own.
 - u2 requests temperature 0.9 and `max_new_tokens=128`. The protocol includes this field, but this constructed profile's sampling list contains `temperature` and `max_new_tokens_per_unit`, not `max_new_tokens`. `unsupported` means that the field is absent from that list.
 - u2 fails with `not_applicable`, parameter `session.sglang.sampling`, and the visible unsupported-field explanation. The protocol knows the public `max_new_tokens` field, but this profile rejects it. It differs from public `max_new_tokens_per_unit`, and neither public field is the internal chat-request field `max_tokens`.
-- Neither u1 nor u2 emits `session.updated`. Their valid-looking temperature parts stay unsaved, and the saved temperature remains 0.8 after each rejection.
-- u3 first appears as a request without an acknowledgment. The next phase saves 0.9 and emits `session.updated`. The final history keeps both rejections at 0.8 and u3's acceptance at 0.9.
+- Neither rejected update changes the saved model, work node or history. Their valid-looking temperature parts stay unsaved, and the saved temperature remains 0.8 after each rejection.
+- u3 first appears as a request without an acknowledgment. Its candidate inherits `cascade-demo` and changes only temperature. The next phase saves 0.9 and emits `session.updated`. The final history keeps both rejections at 0.8 and u3's acceptance at 0.9.
 
 ### Formula
 
@@ -153,13 +154,15 @@ The 0.8→0.9 change happens only in u3. No intermediate saved state contains `o
 
 The protocol includes `max_new_tokens` as a valid field, so u2 passes field validation before negotiation rejects it as unsupported. Negotiation raises `ProtocolError(code="not_applicable", message="unsupported sampling parameters: max_new_tokens", param="session.sglang.sampling")`. The adapter and runtime save do not run for either rejected update. At the wire boundary, u2 becomes a nonfatal `invalid_request_error`, not a `server_error`; no downstream server is called.
 
-For u1, negotiation merges the patch before comparing fixed fields. The runtime stores any candidate only after the adapter accepts it. Hot support and the sampling-parameter list depend on the published profile; this example does not claim that every deployment accepts the same fields.
+For u1, negotiation merges the patch before comparing fixed fields. Rejection happens before `grant()`, the adapter call and the runtime assignment. The runtime stores any candidate only after the adapter accepts it. Hot support and the sampling-parameter list depend on the published profile; this example does not claim that every deployment accepts the same fields.
+
+`RealtimeSessionManager` passes the deployment's model name to `SessionRuntime`, and `grant()` writes that name into an accepted public candidate. The work node's `OpenAIChatGenerator.request_body()` instead reads its own `self.config.model`, which the stage calls `llm.model`. `SessionBridge.session_params()` forwards instructions, sampling and optional turn detection, not `model`, so these rejected updates send no `CONFIGURE` to the work node. `ChatMessage` history entries have roles, content and optional tool or image fields, but no model field. The two model names are different records, not aliases for one checkpoint.
 
 ### Next
 
 The next step leaves the live session and changes a server-profile limit, which takes effect through a server restart.
 
-Sources: `sglang_omni/serve/realtime/negotiation.py:19-29,33-59,64-86,111-125,180-216`; `sglang_omni/serve/realtime/runtime.py:250-317`; `sglang_omni/serve/realtime/schema.py:134-160`; `sglang_omni/serve/realtime/session_bridge.py:116-143,369-381`; `sglang_omni/serve/realtime/types.py:41-45`; `sglang_omni/serve/realtime/protocol.py:195-200,229-230`; `sglang_omni/serve/realtime/projection.py:343-354`; `docs/developer_reference/full_duplex_guide.md:1744`.
+Sources: `sglang_omni/serve/realtime/manager.py:61-76,111-117`; `sglang_omni/serve/realtime/negotiation.py:19-29,33-59,64-94,111-125,180-216,347-355`; `sglang_omni/serve/realtime/runtime.py:82-101,250-317`; `sglang_omni/serve/realtime/schema.py:134-160`; `sglang_omni/serve/realtime/session_bridge.py:116-162,369-381`; `sglang_omni/serve/realtime/types.py:41-45`; `sglang_omni/serve/realtime/protocol.py:195-200,229-230`; `sglang_omni/serve/realtime/projection.py:343-354`; `sglang_omni/models/streaming_cascade/generators.py:70-80,301-323`; `sglang_omni/models/streaming_cascade/base.py:98-108,181-205`; `docs/developer_reference/full_duplex_guide.md:1744`.
 
 ## Step 4 · Server-profile changes need a restart
 

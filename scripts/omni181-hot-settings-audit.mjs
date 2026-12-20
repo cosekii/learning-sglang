@@ -4,6 +4,7 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4969/learning-sglang/omni/ch/18-session-settings/';
 const OUT = process.env.AUDIT_OUT || '.bot/out/omni181-hot-settings';
+const STEP = Number(process.env.STEP || 2);
 const QUICK = process.env.QUICK === '1';
 const LABEL = process.env.LABEL || 'after';
 mkdirSync(OUT, { recursive: true });
@@ -101,6 +102,17 @@ const stateExpression = `(() => {
     replyBTemperature: attr('[data-reply-b-temperature]', 'data-reply-b-temperature'),
     replyBMaxTokens: attr('[data-reply-b-max-tokens]', 'data-reply-b-max-tokens'),
     recap: attr('[data-hot-recap]', 'data-hot-recap'),
+    modelOwner: attr('[data-model-owner]', 'data-model-owner'),
+    historyOwner: attr('[data-history]', 'data-history'),
+    workNode: attr('[data-work-node]', 'data-work-node'),
+    savedTemperature: attr('[data-saved-temperature]', 'data-saved-temperature'),
+    rejectionHistory: attr('[data-rejection-history]', 'data-rejection-history'),
+    u1Candidate: attr('[data-u1-candidate]', 'data-u1-candidate'),
+    u1Save: attr('[data-u1-save]', 'data-u1-save'),
+    u1Adapter: attr('[data-u1-adapter]', 'data-u1-adapter'),
+    unsupportedError: attr('[data-unsupported-error]', 'data-unsupported-error'),
+    patch3Acknowledged: attr('[data-patch3-acknowledged]', 'data-patch3-acknowledged'),
+    frozenRecap: attr('[data-frozen-recap]', 'data-frozen-recap'),
     updateText: svg.querySelector('[data-card="hot-update"]')?.textContent.replace(/\\s+/g, ' ').trim() || '',
     capabilityText: (svg.querySelector('[data-card="sampling-capability"]') || svg.querySelector('[data-card="hot-profile"]'))?.textContent.replace(/\\s+/g, ' ').trim() || '',
     recordText: svg.querySelector('[data-card="accepted-record"]')?.textContent.replace(/\\s+/g, ' ').trim() || '',
@@ -117,10 +129,54 @@ const stateExpression = `(() => {
 })()`;
 new Function(stateExpression);
 
-function checkPhase(scope, phase, state, lang) {
+function checkFrozenPhase(scope, phase, state, lang) {
   if (!state) return fail(scope, `phase ${phase}: no stage`);
   const counter = state.counter?.match(/\d+/g)?.map(Number);
-  if (state.phase !== phase || state.finalPhase !== 7 || counter?.[0] !== 2 || counter?.[1] !== 4) {
+  if (state.phase !== phase || state.finalPhase !== 7 || counter?.[0] !== 3 || counter?.[1] !== 4) {
+    fail(scope, `phase ${phase}: wrong identity ${JSON.stringify({ phase: state.phase, final: state.finalPhase, counter: state.counter })}`);
+  }
+  if (state.aria !== state.captionText) fail(scope, `phase ${phase}: ARIA/caption mismatch`);
+  if (state.modelOwner !== 'realtime-deployment' || state.historyOwner !== 'messages-no-model' || state.workNode !== 'unchanged') {
+    fail(scope, `phase ${phase}: model/history/work-node ownership missing ${JSON.stringify([state.modelOwner, state.historyOwner, state.workNode])}`);
+  }
+  const expectedCandidate = phase >= 2 ? 'rejected' : phase === 1 ? 'merged' : 'requested';
+  const expectedSave = phase >= 2 ? 'none' : 'pending';
+  if (state.u1Candidate !== expectedCandidate || state.u1Save !== expectedSave) {
+    fail(scope, `phase ${phase}: wrong whole-candidate state ${JSON.stringify([state.u1Candidate, state.u1Save])}`);
+  }
+  if (phase >= 2) {
+    if (state.u1Adapter !== 'not-called') fail(scope, `phase ${phase}: rejected candidate reached the adapter`);
+    for (const text of ['C1', 'other-model', '0.9', 'invalid_state', 'adapter']) {
+      if (!state.visibleText.includes(text)) fail(scope, `phase ${phase}: rejected-candidate chain missing ${text}`);
+    }
+    const noAck = state.viewportWidth > 900 ? 'no session.updated' : lang === 'zh' ? '无回执' : 'no updated';
+    if (!state.visibleText.includes(noAck)) fail(scope, `phase ${phase}: rejection acknowledgment boundary missing ${noAck}`);
+  }
+  const expectedTemperature = phase >= 6 ? '0.9' : '0.8';
+  if (state.savedTemperature !== expectedTemperature) fail(scope, `phase ${phase}: saved temperature=${state.savedTemperature}, expected ${expectedTemperature}`);
+  if (state.unsupportedError !== (phase >= 4 ? 'not_applicable' : 'pending')) fail(scope, `phase ${phase}: wrong u2 rejection state ${state.unsupportedError}`);
+  if (state.patch3Acknowledged !== String(phase >= 6)) fail(scope, `phase ${phase}: wrong u3 acknowledgment state ${state.patch3Acknowledged}`);
+  if (state.frozenRecap !== String(phase >= 7)) fail(scope, `phase ${phase}: wrong recap state ${state.frozenRecap}`);
+  if (phase >= 7) {
+    if (state.rejectionHistory !== 'before=0.8,frozen=0.8,unsupported=0.8,retry=0.9') fail(scope, 'final: partial candidate save in history');
+    for (const text of ['C1', 'other-model', 'llm.model', 'history', 'invalid_state']) {
+      if (!state.visibleText.includes(text)) fail(scope, `final: causal chain missing ${text}`);
+    }
+    if (!(state.visibleText.includes('reject whole C1') || state.visibleText.includes('REJECT C1') || state.visibleText.includes('整体拒绝 C1'))) fail(scope, 'final: whole-candidate rejection missing');
+  }
+  for (const [kind, items] of [['overflow', state.overflow], ['overlap', state.overlaps], ['containment', state.containment], ['color', state.colorFailures]]) {
+    if (items.length) fail(scope, `phase ${phase}: ${kind} ${JSON.stringify(items)}`);
+  }
+  if (state.minFont < 10) fail(scope, `phase ${phase}: font ${state.minFont}`);
+  if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `phase ${phase}: document/caption overflow ${state.documentOverflow}/${state.captionOverflow}`);
+  if (state.controlsBottom > state.viewportHeight + 1) fail(scope, `phase ${phase}: controls below viewport ${state.controlsBottom}>${state.viewportHeight}`);
+}
+
+function checkPhase(scope, phase, state, lang) {
+  if (STEP === 3) return checkFrozenPhase(scope, phase, state, lang);
+  if (!state) return fail(scope, `phase ${phase}: no stage`);
+  const counter = state.counter?.match(/\d+/g)?.map(Number);
+  if (state.phase !== phase || state.finalPhase !== 7 || counter?.[0] !== STEP || counter?.[1] !== 4) {
     fail(scope, `phase ${phase}: wrong identity ${JSON.stringify({ phase: state.phase, final: state.finalPhase, counter: state.counter })}`);
   }
   if (state.aria !== state.captionText) fail(scope, `phase ${phase}: ARIA/caption mismatch`);
@@ -207,10 +263,13 @@ async function deepCheck(scope, page, lang) {
   if (stage?.viewportWidth > 900 && stage.captionOverflow > 1) fail(scope, `drawer-open caption overflow ${stage.captionOverflow}`);
   if (result.expanded !== 'true' || !result.open || !result.focusInside) fail(scope, `drawer did not open with focus ${JSON.stringify(result)}`);
   if (result.bodyOverflow > 1 || result.documentOverflow > 1 || result.wide.length) fail(scope, `drawer overflow ${JSON.stringify(result)}`);
-  for (const text of ['ports.hot_settings', 'supports_sampling_updates', 'sampling', 'Answer in Chinese.', 'adapter.update_at_input', 'accepted_samples', 'self.config', 'self.granted', 'public_config']) {
+  const requiredDeep = STEP === 3
+    ? ['session.model', 'llm.model', 'ChatMessage', 'C1', 'other-model', 'adapter', 'CONFIGURE', 'grant()', 'max_new_tokens']
+    : ['ports.hot_settings', 'supports_sampling_updates', 'sampling', 'Answer in Chinese.', 'adapter.update_at_input', 'accepted_samples', 'self.config', 'self.granted', 'public_config'];
+  for (const text of requiredDeep) {
     if (!result.text.includes(text)) fail(scope, `drawer missing ${text}`);
   }
-  if (lang === 'zh' && !result.text.includes('不支持热 sampling')) fail(scope, 'drawer missing unsupported-profile boundary');
+  if (STEP === 2 && lang === 'zh' && !result.text.includes('不支持热 sampling')) fail(scope, 'drawer missing unsupported-profile boundary');
   await page.screenshot().then((png) => writeFileSync(join(OUT, `${LABEL}-${scope}-deep.png`), png));
   await page.press('Escape');
   await waitFor(page, `document.querySelector('#deep-panel')?.open !== true`);
@@ -235,25 +294,25 @@ try {
     const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
     const entryRows = [];
     try {
-      await page.goto(`${BASE}?step=1`);
+      await page.goto(`${BASE}?step=${STEP - 1}`);
       await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
       if (entry === 'prev') {
-        await page.goto(`${BASE}?step=1`);
-        await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '0' && /\\d+/.test(document.querySelector('.counter')?.textContent || '')`);
+        await page.goto(`${BASE}?step=${STEP - 1}`);
+        await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 2}' && /\\d+/.test(document.querySelector('.counter')?.textContent || '')`);
         await sleep(900);
         await page.press('ArrowRight');
       } else {
-        await page.goto(`${BASE}?step=2`);
+        await page.goto(`${BASE}?step=${STEP}`);
       }
-      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '1'`);
+      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}'`);
       let previousSignature = '';
       const last = reduced ? 0 : 7;
       for (const target of reduced ? [7] : Array.from({ length: last + 1 }, (_, i) => i)) {
-        await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '1' && f.dataset.animationPhase === '${target}'; })()`);
-        await sleep(120);
+        await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '${STEP - 1}' && f.dataset.animationPhase === '${target}'; })()`);
+        await sleep(400);
         const state = await page.evaluate(stateExpression);
         checkPhase(scope, target, state, lang);
-        const signature = JSON.stringify([state?.visibleText, state?.capability, state?.acceptedRecord, state?.nextPrompt, state?.replyBTemperature, state?.recap]);
+        const signature = JSON.stringify([state?.visibleText, state?.capability, state?.acceptedRecord, state?.nextPrompt, state?.replyBTemperature, state?.recap, state?.u1Candidate, state?.savedTemperature, state?.unsupportedError, state?.frozenRecap]);
         if (!reduced && target > 0 && signature === previousSignature) fail(scope, `phase ${target}: mechanism did not change`);
         previousSignature = signature;
         entryRows.push({ phase: target, ...state });
@@ -274,7 +333,7 @@ try {
   browser.close();
 }
 
-const report = { label: LABEL, quick: QUICK, entries: QUICK ? 2 : 18, stageStates: rows.length, deepStates: deepRows.length, failures, states: rows, deep: deepRows };
+const report = { label: LABEL, step: STEP, quick: QUICK, entries: QUICK ? 2 : 18, stageStates: rows.length, deepStates: deepRows.length, failures, states: rows, deep: deepRows };
 writeFileSync(join(OUT, `${LABEL}-report.json`), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ entries: report.entries, stageStates: report.stageStates, deepStates: report.deepStates, failures }, null, 2));
 if (failures.length) process.exitCode = 1;

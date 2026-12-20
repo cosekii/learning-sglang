@@ -1,4 +1,4 @@
-## lane k2 · 2026-12-20 · ML-249：Ch.45 Step 4 交棒前的三条规则回顾
+ ## lane k2 · 2026-12-20 · ML-249：Ch.45 Step 4 交棒前的三条规则回顾
 
 - **起点与范围**：HEAD＝`090d2e04dd`，工作树干净。按本轮指定单元修 **ML-249**，只改 Ch.45 Step 4 与 Step 3→4 接缝，不改 ML-250、其他步、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「修旧」，未处理 P2。
 - **舞台修复**：末相在 A0→C0 交棒前加入三条规则：tile 内只装一次并复用；`I=F÷D`，固定 `D` 时方形的 `I` 最大；L2 命中少读 HBM bytes。桌面和手机保留完整规则、ML-248 的独立结果与 HBM-only 分母、H100 对照、字节／FLOP 链和原交棒；手机另保留构造命中与「计数，不是实测」边界。双语 deep、MDX、生成 transcript 与逐相审计一致。
@@ -16,6 +16,25 @@
 general reviewer 修后 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
 截图 `.bot/out/ml249-step4-r2/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 kernel／GPU 未运行。
 本地页 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=4`（server 轮末关闭）。
+## lane k1 · 2026-12-20 · Omni-213：Ch.18 Step 3 的 model 归属与整候选拒绝
+
+- **起点与范围**：HEAD＝`090d2e04dd`，工作树干净。按 direction 和上一轮报告接最老合格 **Omni-213**，只修 Ch.18 Step 3 及 Step 2→3→4 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-213 留待固定复审。
+- **来源与归属**：固定 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf`。`manager.py:61-76,111-117` 把 Realtime 部署名交给 runtime；`negotiation.py:19-29,64-94,347-355` 先合并完整候选，再检查固定字段，接受时才写回部署名。工作节点的 `generators.py:70-80,301-323` 从自己的 `self.config.model` 生成 chat 请求；`base.py:98-108` 的 history 条目没有 model。`session_bridge.py:146-162,369-381` 不传 model。
+- **舞台修复**：已存配置卡分开 `session.model`、工作节点 `llm.model` 和只含消息的 history。u1 先由请求合并成含 `other-model` 与 0.9 的 C1，再因部署 model 冻结而整体拒绝。末相保留 adapter 未调用、runtime 保留 C0、无 `session.updated`、工作节点不变及 0.8 未被部分保存的记录。u2 独立拒绝，u3 单独保存 0.9 并继承 `cascade-demo`。
+- **独立复核**：general reviewer 给出 **scoped GO：Step 3 与 Step 2→3→4 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「服务器把含禁用部分的整次请求丢弃，所以前两次请求都保留 0.8；单独的合法请求才把它改成 0.9。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni213-layout/after-layout-report.json` 为 **18 entries、130 stage（含 2 reduced）＋16 deep states、failures=[]**，M1／S0／F0／X0。首轮英文 430 px controls 底边为 869.390625 px；把本步手机 viewBox 调为 320×308 并加宽卡片后，同矩阵全过，最低可见字 **11.0967 CSS px**。Step 2 快速回归另为 **16 stage＋2 deep states、failures=[]**。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；transcript 双跑同 SHA-256 `9fce9c824b767d07cd7be93adecbeffb2b819f2f6ae5cd519820be8615b1eb5d`、4 steps、0 flags；Step 3 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Step 3 三宽 mobile 均通过；`git diff --check` 通过。临时 ready 与 transcript 索引行均已恢复。
+- **证据边界与剩余**：代表图 `.bot/out/omni213-layout/after-layout-zh-390-direct-p7.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实 realtime session／服务器／模型、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取 Omni-214；Omni-218／219 保持 P2，不在本轮插队。
+- **复看**：`http://localhost:4969/learning-sglang/omni/ch/18-session-settings/?step=3`；检查使用本树 4969 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4969`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.18 Step 3（含 Step 2→3→4 接缝） | 含禁用部分的整次请求都被丢弃，前两次保留 0.8，合法重试才改成 0.9。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-213，Ch.18 Step 3 分清部署 model、工作节点 model 和无 model 的 history，并画出 C1 整体拒绝。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni213-layout/after-layout-zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实 session／服务器／模型未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/18-session-settings/?step=3`（server 轮末关闭）。
 
 ## lane k1 · 2026-12-20 · Omni-212：Ch.18 Step 2 的 adapter→runtime 保存顺序
 

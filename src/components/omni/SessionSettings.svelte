@@ -109,8 +109,8 @@
   });
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
-  const W = $derived(phone ? (cur.scene === 'hot' ? 336 : 300) : 720);
-  const H = $derived(phone ? (cur.scene === 'scopes' ? 292 : cur.scene === 'hot' ? 325 : cur.scene === 'restart' ? 298 : 312) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
+  const W = $derived(phone ? (cur.scene === 'hot' ? 336 : cur.scene === 'frozen' ? 320 : 300) : 720);
+  const H = $derived(phone ? (cur.scene === 'scopes' ? 292 : cur.scene === 'hot' ? 325 : cur.scene === 'restart' ? 298 : cur.scene === 'frozen' ? 308 : 312) : cur.scene === 'scopes' ? 580 : cur.scene === 'hot' ? 640 : cur.scene === 'restart' ? 580 : 560);
   const stroke = (at: number) => phase === at ? 'var(--fg)' : 'var(--line)';
   const width = (at: number) => phase === at ? 3 : 1;
 </script>
@@ -282,13 +282,13 @@
       {/if}
 
       {#if cur.scene === 'frozen' && !phone}
-        <text x="30" y="94" class="tag">{t('model = this session’s language model · patch = one requested set of changes', 'model = 本 session 的语言模型 · patch = 一组请求修改')}</text>
+        <text x="30" y="94" class="tag">{t('session.model = Realtime deployment · work node = llm.model · patch = one change set', 'session.model = Realtime 部署名 · 工作节点 = llm.model · patch = 一组请求修改')}</text>
         <rect x="30" y="108" width="300" height="222" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="48" y="135" class="small strong">SAVED SESSION</text>
-        <text x="48" y="166" class="code">model: {SETTINGS_MODEL}</text>
-        <text data-saved-temperature={phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE} x="48" y="196" class="code">T: {phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE}</text>
-        <text x="48" y="226" class="code">instructions:</text>
-        <text x="48" y="250" class="code">{SETTINGS_UPDATED_INSTRUCTIONS}</text>
+        <text x="48" y="135" class="small strong">SAVED REALTIME CONFIG</text>
+        <text data-model-owner="realtime-deployment" x="48" y="166" class="code">deployment model: {SETTINGS_MODEL}</text>
+        <text data-saved-temperature={phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE} data-work-node="unchanged" x="48" y="196" class="code">T: {phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE} · node llm.model unchanged</text>
+        <text x="48" y="226" class="code">instructions: {SETTINGS_UPDATED_INSTRUCTIONS}</text>
+        <text data-history="messages-no-model" x="48" y="250" class="tag">history = messages only · no model</text>
         <g opacity={phase >= 3 ? 1 : 0}>
           <text data-rejection-history={`before=${SETTINGS_UPDATED_TEMPERATURE},frozen=${SETTINGS_UPDATED_TEMPERATURE},unsupported=${SETTINGS_UPDATED_TEMPERATURE},retry=${SETTINGS_RETRY_TEMPERATURE}`} x="48" y="283" class="tag">before {SETTINGS_UPDATED_TEMPERATURE} → u1 rejected {SETTINGS_UPDATED_TEMPERATURE}</text>
           <text data-no-update={phase < 6} x="48" y="307" class="tag">{phase >= 6 ? `u2 rejected ${SETTINGS_UPDATED_TEMPERATURE} → u3 accepted ${SETTINGS_RETRY_TEMPERATURE}` : phase >= 4 ? `→ u2 rejected ${SETTINGS_UPDATED_TEMPERATURE} → retry ?` : '→ retry ?'}</text>
@@ -297,11 +297,11 @@
         <rect x="390" y="108" width="300" height="126" rx="10" fill={phase >= 2 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 2 ? 3 : 1} />
         <rect x="396" y="124" width="6" height="6" rx="1" fill="var(--gen)" />
         <text x="408" y="132" class="small strong">PATCH 1 · EVENT u1</text>
-        <text x="408" y="156" class="code">model: {SETTINGS_OTHER_MODEL}</text>
-        <text x="408" y="180" class="code">T: {SETTINGS_RETRY_TEMPERATURE}</text>
+        <text data-u1-candidate={phase >= 2 ? 'rejected' : phase === 1 ? 'merged' : 'requested'} x="408" y="156" class="tag">{phase >= 2 ? `C1{${SETTINGS_OTHER_MODEL},T=${SETTINGS_RETRY_TEMPERATURE}} → invalid_state` : phase === 1 ? `merge(C0,u1) → C1{${SETTINGS_OTHER_MODEL},T=${SETTINGS_RETRY_TEMPERATURE}}` : `u1: model=${SETTINGS_OTHER_MODEL} · T=${SETTINGS_RETRY_TEMPERATURE}`}</text>
+        <text data-u1-save={phase >= 2 ? 'none' : 'pending'} x="408" y="180" class="tag">{phase >= 2 ? t('fixed model → reject whole C1', 'model 冻结 → 整体拒绝 C1') : phase === 1 ? t('one candidate holds model + T', '一个 candidate 同时含 model + T') : t('one requested patch', '一组请求修改')}</text>
         <g opacity={phase >= 2 ? 1 : 0} style="transition:opacity 300ms">
-          <text x="408" y="204" class="small strong">ERROR · invalid_state</text>
-          <text x="408" y="226" class="tag">session field is frozen</text>
+          <text data-u1-adapter="not-called" x="408" y="204" class="small strong">ERROR · invalid_state · adapter not called</text>
+          <text data-no-update={phase >= 2} x="408" y="226" class="tag">runtime keeps C0 · no session.updated</text>
         </g>
 
         <g opacity={phase >= 3 ? 1 : 0} style="transition:opacity 300ms">
@@ -327,17 +327,17 @@
         <text x="360" y="534" text-anchor="middle" class="footnote">{t('profile allows temperature + max_new_tokens_per_unit · public max_new_tokens is different', 'profile 允许 temperature、max_new_tokens_per_unit · 公开 max_new_tokens 是另一个字段')}</text>
         <text x="360" y="550" text-anchor="middle" class="footnote">{t('internal chat uses max_tokens · frozen = fixed after OPEN · rejected patches save nothing', '内部 chat 用 max_tokens · 冻结 = OPEN 后固定 · 被拒绝的 patch 不保存')}</text>
       {:else if cur.scene === 'frozen'}
-        <text x="18" y="82" class="tag">{t('model = language model · patch = one change set', 'model = 语言模型 · patch = 一组请求修改')}</text>
-        <rect x="18" y="90" width="264" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text data-saved-temperature={phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE} x="28" y="104" class="code">{t('saved', '已存')} · {SETTINGS_MODEL} · T={phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE}</text>
-        <text x="28" y="120" class="tag">{SETTINGS_UPDATED_INSTRUCTIONS}</text>
-        <text data-rejection-history={`before=${SETTINGS_UPDATED_TEMPERATURE},frozen=${SETTINGS_UPDATED_TEMPERATURE},unsupported=${SETTINGS_UPDATED_TEMPERATURE},retry=${SETTINGS_RETRY_TEMPERATURE}`} data-no-update={phase < 6} data-frozen-recap={phase >= 7} x="28" y="136" class="tag" opacity={phase >= 3 ? 1 : 0}>{phase >= 6 ? t(`u1,u2 kept ${SETTINGS_UPDATED_TEMPERATURE} · u3 saved ${SETTINGS_RETRY_TEMPERATURE}`, `u1、u2 保持 ${SETTINGS_UPDATED_TEMPERATURE} · u3 保存 ${SETTINGS_RETRY_TEMPERATURE}`) : phase >= 4 ? t(`u1,u2 kept ${SETTINGS_UPDATED_TEMPERATURE} · retry ?`, `u1、u2 保持 ${SETTINGS_UPDATED_TEMPERATURE} · 重试 ?`) : t(`u1 kept ${SETTINGS_UPDATED_TEMPERATURE} · retry ?`, `u1 保持 ${SETTINGS_UPDATED_TEMPERATURE} · 重试 ?`)}</text>
-        <rect x="18" y="146" width="264" height="36" rx="7" fill={phase >= 2 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 2 ? 3 : 1} />
+        <text x="18" y="82" class="tag">{t('model = Realtime deployment · node = llm.model', 'model = Realtime 部署名 · 节点 = llm.model')}</text>
+        <rect x="18" y="90" width="284" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text data-saved-temperature={phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE} data-model-owner="realtime-deployment" x="28" y="104" class="code">saved · deployment={SETTINGS_MODEL} · T={phase >= 6 ? SETTINGS_RETRY_TEMPERATURE : SETTINGS_UPDATED_TEMPERATURE}</text>
+        <text data-history="messages-no-model" x="28" y="120" class="tag">{SETTINGS_UPDATED_INSTRUCTIONS} · {t('history = messages, no model', 'history = 消息，无 model')}</text>
+        <text data-rejection-history={`before=${SETTINGS_UPDATED_TEMPERATURE},frozen=${SETTINGS_UPDATED_TEMPERATURE},unsupported=${SETTINGS_UPDATED_TEMPERATURE},retry=${SETTINGS_RETRY_TEMPERATURE}`} data-no-update={phase < 6} data-frozen-recap={phase >= 7} data-work-node="unchanged" x="28" y="136" class="tag" opacity={phase >= 3 ? 1 : 0}>{phase >= 6 ? t(`node unchanged · u1,u2 kept ${SETTINGS_UPDATED_TEMPERATURE} → u3 ${SETTINGS_RETRY_TEMPERATURE}`, `节点不变 · u1、u2 保持 ${SETTINGS_UPDATED_TEMPERATURE} → u3 ${SETTINGS_RETRY_TEMPERATURE}`) : phase >= 4 ? t(`node unchanged · u1,u2 kept ${SETTINGS_UPDATED_TEMPERATURE} · retry ?`, `节点不变 · u1、u2 保持 ${SETTINGS_UPDATED_TEMPERATURE} · 重试 ?`) : t(`node unchanged · u1 kept ${SETTINGS_UPDATED_TEMPERATURE} · retry ?`, `节点不变 · u1 保持 ${SETTINGS_UPDATED_TEMPERATURE} · 重试 ?`)}</text>
+        <rect x="18" y="146" width="284" height="36" rx="7" fill={phase >= 2 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 1 || phase === 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 1 || phase === 2 ? 3 : 1} />
         <rect x="21" y="153" width="5" height="5" rx="1" fill="var(--gen)" />
-        <text x="28" y="160" class="small strong">u1 · {SETTINGS_OTHER_MODEL} + T={SETTINGS_RETRY_TEMPERATURE}</text>
-        <text x="28" y="176" class="tag">{phase >= 2 ? 'invalid_state · frozen after OPEN' : t('model + T requested', '请求修改 model + T')}</text>
+        <text data-u1-candidate={phase >= 2 ? 'rejected' : phase === 1 ? 'merged' : 'requested'} x="28" y="160" class="small strong">{phase >= 2 ? `u1 C1{${SETTINGS_OTHER_MODEL},T=${SETTINGS_RETRY_TEMPERATURE}} → invalid_state` : phase === 1 ? `u1 merge → C1{${SETTINGS_OTHER_MODEL},T=${SETTINGS_RETRY_TEMPERATURE}}` : `u1: ${SETTINGS_OTHER_MODEL} + T=${SETTINGS_RETRY_TEMPERATURE}`}</text>
+        <text data-u1-save={phase >= 2 ? 'none' : 'pending'} data-u1-adapter={phase >= 2 ? 'not-called' : 'pending'} x="28" y="176" class="tag">{phase >= 2 ? t('REJECT C1 · adapter skipped · no updated', '整体拒绝 C1 · 不调用 adapter · 无回执') : phase === 1 ? t('one candidate · model + T', '一个 candidate · model + T') : t('one requested patch', '一组请求修改')}</text>
         <g opacity={phase >= 3 ? 1 : 0} style="transition:opacity 300ms">
-          <rect x="18" y="186" width="264" height="48" rx="7" fill={phase >= 4 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 3 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} />
+          <rect x="18" y="186" width="284" height="48" rx="7" fill={phase >= 4 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 3 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} />
           <rect x="21" y="191" width="5" height="5" rx="1" fill="var(--gen)" />
           <text x="28" y="198" class="code">u2 · max_new_tokens={SETTINGS_UPDATED_MAX_TOKENS} + T={SETTINGS_RETRY_TEMPERATURE}</text>
           <g opacity={phase >= 4 ? 1 : 0}>
@@ -346,13 +346,13 @@
           </g>
         </g>
         <g opacity={phase >= 5 ? 1 : 0} style="transition:opacity 300ms">
-          <rect x="18" y="238" width="264" height="20" rx="7" fill={phase >= 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 5 || phase === 6 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 || phase === 6 ? 3 : 1} />
+          <rect x="18" y="238" width="284" height="20" rx="7" fill={phase >= 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 5 || phase === 6 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 5 || phase === 6 ? 3 : 1} />
           <rect x="21" y="245" width="5" height="5" rx="1" fill="var(--gen)" />
           <text data-patch3-acknowledged={phase >= 6} x="28" y="252" class="tag">u3 · T={SETTINGS_RETRY_TEMPERATURE} · {phase >= 6 ? 'session.updated' : t('requested', '已请求')}</text>
         </g>
-        <text x="150" y="270" text-anchor="middle" class="footnote">{t('allowed = temperature + max_new_tokens_per_unit', '允许 = temperature、max_new_tokens_per_unit')}</text>
-        <text x="150" y="286" text-anchor="middle" class="footnote">{t('public max_new_tokens ≠ internal chat max_tokens', '公开 max_new_tokens ≠ 内部 chat max_tokens')}</text>
-        <text x="150" y="302" text-anchor="middle" class="footnote">{t('frozen = fixed after OPEN · rejected patches save nothing', '冻结 = OPEN 后固定 · 被拒绝的 patch 不保存')}</text>
+        <text x="160" y="270" text-anchor="middle" class="footnote">{t('allowed = temperature + max_new_tokens_per_unit', '允许 = temperature、max_new_tokens_per_unit')}</text>
+        <text x="160" y="286" text-anchor="middle" class="footnote">{t('public max_new_tokens ≠ internal chat max_tokens', '公开 max_new_tokens ≠ 内部 chat max_tokens')}</text>
+        <text x="160" y="302" text-anchor="middle" class="footnote">{t('frozen = fixed after OPEN · rejected patches save nothing', '冻结 = OPEN 后固定 · 被拒绝的 patch 不保存')}</text>
       {/if}
 
       {#if cur.scene === 'restart' && !phone}

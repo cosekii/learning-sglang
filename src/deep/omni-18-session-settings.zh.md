@@ -109,13 +109,14 @@ session bridge 只为 `ports.hot_settings` 中实际变化的字段发送 `CONFI
 
 ### 图上是什么
 
-- 已存 session 起初是 `cascade-demo`、temperature 0.8 和 `Answer in Chinese.`，也就是第 2 步接受后的状态。model 是这个 session 使用的语言模型。
+- 已存 Realtime 配置起初是部署名 `cascade-demo`、temperature 0.8 和 `Answer in Chinese.`，也就是第 2 步接受后的状态。这里的 `session.model` 是 Realtime 部署名，不是工作节点使用的语言模型 checkpoint。
+- 工作节点另有 `llm.model`，也就是它写进 chat 请求的 model ID。对话 history 只保存消息，没有 `model` 字段。舞台上的工作节点和 history 都保持不变。
 - patch 是一组请求修改。u1、u2、u3 是对同一个 OPEN session 的三次独立更新，不是同一次请求的三种结果。
-- u1 同时请求 `other-model` 和 temperature 0.9。冻结指 session 进入 OPEN 后固定，所以 `cascade-demo ≠ other-model` 产生 `invalid_state · session field is frozen`。
+- u1 把 `other-model` 和 temperature 0.9 合并成一个候选 C1。部署 model 在 OPEN 后固定，所以 `cascade-demo ≠ other-model` 让整个 C1 以 `invalid_state` 被拒绝。adapter 不会被调用，runtime 保留 C0，也不会发出 `session.updated`。C1 里的 temperature 0.9 不会单独保存。
 - u2 请求 temperature 0.9 和 `max_new_tokens=128`。协议里有这个字段，但这个构造 profile 的 sampling 清单只有 `temperature` 和 `max_new_tokens_per_unit`，没有 `max_new_tokens`。不支持就是指字段不在这份清单里。
 - u2 报 `not_applicable`，参数是 `session.sglang.sampling`，台上同时指出不支持的字段。协议认识公开的 `max_new_tokens` 字段，但这个 profile 拒绝它。它不同于公开的 `max_new_tokens_per_unit`；这两个公开字段也都不是内部 chat 请求的 `max_tokens`。
-- u1、u2 都没有 `session.updated`。其中看似合法的 temperature 也不会保存，两次拒绝后的已存 temperature 都仍是 0.8。
-- u3 先作为未确认的请求出现。下一相才保存 0.9 并发出 `session.updated`。末相保留两次拒绝后的 0.8 和 u3 接受后的 0.9。
+- 两次被拒绝的更新都不改变已存 model、工作节点或 history。其中看似合法的 temperature 也不会保存，两次拒绝后的已存 temperature 都仍是 0.8。
+- u3 先作为未确认的请求出现。它的候选继承 `cascade-demo`，只修改 temperature。下一相才保存 0.9 并发出 `session.updated`。末相保留两次拒绝后的 0.8 和 u3 接受后的 0.9。
 
 ### 公式
 
@@ -153,13 +154,15 @@ $$C_3=\operatorname{merge}(C_0,\{T=0.9\})\Rightarrow\operatorname{accept}(C_3)$$
 
 协议里有 `max_new_tokens` 这个合法字段，所以 u2 先通过字段校验，再由 negotiation 按不支持字段拒绝。negotiation 抛出 `ProtocolError(code="not_applicable", message="unsupported sampling parameters: max_new_tokens", param="session.sglang.sampling")`。两次被拒绝的更新都不会调用 adapter，也不会执行 runtime 保存。到传输边界时，u2 成为非 fatal 的 `invalid_request_error`，不是 `server_error`；这条路径没有调用下游服务器。
 
-对 u1，negotiation 先合并 patch，再比较固定字段。runtime 只有在 adapter 接受后才保存任何候选。热更新支持和 sampling 参数清单取决于发布的 profile，本例不表示所有部署都接受相同字段。
+对 u1，negotiation 先合并 patch，再比较固定字段。拒绝发生在 `grant()`、adapter 调用和 runtime 赋值之前。runtime 只有在 adapter 接受后才保存任何候选。热更新支持和 sampling 参数清单取决于发布的 profile，本例不表示所有部署都接受相同字段。
+
+`RealtimeSessionManager` 把部署的 model 名字交给 `SessionRuntime`，`grant()` 再把这个名字写进已接受的公开候选。工作节点的 `OpenAIChatGenerator.request_body()` 则读取自己的 `self.config.model`，舞台上写作 `llm.model`。`SessionBridge.session_params()` 只传 instructions、sampling 和可选的 turn detection，不传 `model`，所以这两次被拒绝的更新不会向工作节点发送 `CONFIGURE`。`ChatMessage` 历史条目有角色、内容以及可选的工具或图片字段，但没有 model 字段。这两个 model 名字是不同的记录，不是同一个 checkpoint 的别名。
 
 ### 接下来
 
 下一步离开当前会话，修改服务器 profile 的上限；这项修改通过服务器重启生效。
 
-来源：`sglang_omni/serve/realtime/negotiation.py:19-29,33-59,64-86,111-125,180-216`；`sglang_omni/serve/realtime/runtime.py:250-317`；`sglang_omni/serve/realtime/schema.py:134-160`；`sglang_omni/serve/realtime/session_bridge.py:116-143,369-381`；`sglang_omni/serve/realtime/types.py:41-45`；`sglang_omni/serve/realtime/protocol.py:195-200,229-230`；`sglang_omni/serve/realtime/projection.py:343-354`；`docs/developer_reference/full_duplex_guide.md:1744`。
+来源：`sglang_omni/serve/realtime/manager.py:61-76,111-117`；`sglang_omni/serve/realtime/negotiation.py:19-29,33-59,64-94,111-125,180-216,347-355`；`sglang_omni/serve/realtime/runtime.py:82-101,250-317`；`sglang_omni/serve/realtime/schema.py:134-160`；`sglang_omni/serve/realtime/session_bridge.py:116-162,369-381`；`sglang_omni/serve/realtime/types.py:41-45`；`sglang_omni/serve/realtime/protocol.py:195-200,229-230`；`sglang_omni/serve/realtime/projection.py:343-354`；`sglang_omni/models/streaming_cascade/generators.py:70-80,301-323`；`sglang_omni/models/streaming_cascade/base.py:98-108,181-205`；`docs/developer_reference/full_duplex_guide.md:1744`。
 
 ## 第 4 步 · 服务器 profile 的修改需要重启
 
