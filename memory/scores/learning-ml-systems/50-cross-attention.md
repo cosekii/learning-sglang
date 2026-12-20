@@ -1,5 +1,17 @@
 # 第 50 章评分卡
 
+## 13:40 ML Systems Ch.50 Step 5 固定复审（2026-12-20）
+
+**固定范围**：k2 `d232c599bb335419d6caa26f531541f077b48f88` 的 Step 5 与 Step 4→5 接缝；不扩其他步、后续 `3d89d123beca728ebaee41ea1aaeb08b55e6c1de` 或全章，Ch.50 保持 `ready:false`。
+
+| 范围 | 易读分 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---:|---:|---|
+| Step 5 与 Step 4→5 接缝 | 12 | 24 | 0 / 0 | GO |
+
+- 三个候选块逐一复用同一份 Encoder K/V；未缩放分数为 `0,0,√2`，softmax 权重为 `0.1636,0.1636,0.6728`，新 Encoder K/V 计算为 **0**，图、caption、深入讲解和固定 T5 实现一致。Step 4 的 cache 与权重能直接接入 Step 5，接缝通过。
+- 固定 build **145 页**，目标 readability／deep／zh／英中三宽 mobile 与 `diff --check` 全过；transcript 双跑同 SHA-256 `ea9f8ea4397e9f2805bbe01f8619b52caa119fee880cb4b1719b973295d8985d`。Step 5 与 Step 4→5 审计 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，中文 390 px 末相实图已目检。
+- **ML-262 保持开放**：它属于 Step 4 的重复「下一问」，本次没有重审或关闭。后续 `3d89d123be` 是 Ch.45 tile-reuse 材料，与本 verdict 无关，留审。独立 pstack-reviewer 因 API key 未授权未运行；真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。证据 `state/coord-1220-1340-followup/fixed-review.md`。
+
 ## 2026-12-20 13:10 固定协调复审 `c6d0678e2f` · Steps 3–4
 
 - **范围**：固定 `c6d0678e2f22dec3ec3e2525fc55dcec43048a07`（含 `4b329c3920`、`d4e1e25441`），只审 Steps 3–4 与相邻接缝，不扩 Step 4→5、后续 `d232c599bb` 或全章；章保持 `ready:false`，后续 Step 5 作者段原样保留且不继承本次 verdict。

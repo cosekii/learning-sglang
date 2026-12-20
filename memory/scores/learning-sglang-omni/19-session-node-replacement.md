@@ -1,5 +1,19 @@
 # 第 19 章评分卡 · Change one session’s node
 
+## 13:40 Omni Ch.19 Steps 2／4 固定复审（2026-12-20）
+
+**固定范围**：k1 `e3ad3269bac5a01be5fd2f7a453a39315bff2d52`（含 `932a27674d8989c46396b988b5962db25c8716bf`）的 Step 2 与 Step 1→2 接缝、Step 4 与 Step 3→4 接缝；不扩其他步、后续 `33399e43321dd3490197918a3ef7362c3de5bdd4` 或全章，Ch.19 保持 `ready:false`。
+
+| 范围 | 易读分 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---:|---:|---|
+| Step 2 与 Step 1→2 接缝 | 11 | 22 | 2 / 0 | NO-GO · Omni-204 保持开放 |
+| Step 4 与 Step 3→4 接缝 | 12 | 24 | 0 / 0 | GO · 关闭 Omni-203 |
+
+- Step 2 的独立 C 仍只作为 S 时间线里的文字行出现，没有自己的卡片或关闭过程；读者要在一屏密集文字里同时辨认 A、B、C 和 pending 状态，未闭合 Omni-204 的独立身份要求。深入讲解还把 `session.py:254-257` 写成 close→start，但固定公开实现 `ef7d3106e0aa0d900faf9151c34276e487d5becf` 的 `previous.close()`／`self.start()` 实际在 **262／263 行**；`apply_pending` 的引用同样未落到方法实现。两处均记为内容洞，不另立 finding。
+- Step 4 保留同一个 S、A、B 和 600 ms，明确 `adopt` 只复制 `session_language`，不再把上一段尾部当成 append 输入；Step 3→4 接缝通过，Omni-203 的已审范围关闭。
+- 固定 build **145 页**，目标 readability／deep／zh／英中三宽 mobile 与 `diff --check` 全过；transcript 双跑同 SHA-256 `291b5f00279c705f781f8fb083e259ead40d599accddded62bd86d43bbdb27b9`。Step 2／4 审计各 **13 entries、79 stage（含 2 reduced）＋8 deep states、failures=[]**；中文 390 px 代表图已目检，机械门不判断 C 是否有独立可见身份。
+- 后续 `33399e4332` 把 Step 2 改为 S／C 独立卡片链并修正引用，只算 **Omni-204 未审修复材料**，不回写本次 verdict。独立 pstack-reviewer 因 API key 未授权未运行；真实儿童冷读、公开实现测试、真实 session／模型／GPU、辅助技术和全站回归未运行。证据 `state/coord-1220-1340-followup/fixed-review.md`。
+
 ## 2026-12-20 13:10 固定协调复审 `03661f1204` · Omni-202 Step 3
 
 - **范围**：只审 Ch.19 Step 3 与 Step 2→3→4 接缝，不扩其他步、后续 `e3ad3269ba`／`932a27674d` 或全章；章保持 `ready:false`。后续 Omni-203／204 作者段原样保留，不继承本次 verdict。
