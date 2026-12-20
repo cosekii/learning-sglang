@@ -21,6 +21,13 @@
 
 ---
 
+## 协调固定复审（2026-12-20 07:10）：Step 10 与 Ch.13 handoff scoped GO
+
+- 固定 k1 `e6e8deb0416270dd065b7036f6321a52bb5e8c92`；只审 Step 10、Step 9→10 与 Ch.12→13 handoff，各 **12/12、24/24、0 内容洞、0 最终显示洞 scoped GO**。Omni-28 的 Step 10 范围通过，其余范围不关闭；不扩 Steps 1–9、Ch.13、更晚提交或全章。
+- 独立 build **144 页**、目标 readability/deep/zh/英中 360、390、430 px 全过；transcript 双跑同 SHA `788fc6c2ca9e0f02c427742e824a655f87d1d27c73c4a5b5226e5743a0d0b576`。最终审计 **13 entries、65 stage states（含 2 reduced）＋8 deep states、failures=[]**，中英文代表图已目检。
+- Step 10 保留旧首输出迟到触发 `lateReplyDueToPreemptedBargeIn`、对 FDB `L-S=1.3` 与 `L-W=0.3` 作差得到本例 **1.0 s**，且只把它称作指标外边界而非第二个统一 `bargein_count`；Ch.13 Step 1 接住同一 late reply，并明确内部 barge-in server cost 仍缺统一公开值。
+- 独立 cold/source 复核因 API key 未授权未运行，不记教程失败；真实儿童冷读、真实模型／音频解码／GPU／realtime session 验证未运行。证据 `state/coord-1220-0510-review/k1-audit/`、`k1-zh-shots/`、`decisions.tsv`。
+
 ## 2026-11-26 评审记录（上一轮）
 
 日期：2026-11-26。本轮终审 `0a7b279` 的三项返工。R1–R5 沿用协调人的全章文本评审，并复读改动的第 5、8 步；第 8 步无效样例修正后，R5 恢复满分。R6、原 #4「图自己说话」、#5「颜色一个意思」和 #6「前后对比」仍需截图冷读。当前模型和独立文本冷读者都不能读取图片，因此不给 R6、易读总分或原分 `/24`，也不记最终完成。
