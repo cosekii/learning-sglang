@@ -3,10 +3,10 @@ import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/';
 const OUT = `${(process.env.OUT || new URL('../.bot/out/ch28-audit/', import.meta.url).pathname).replace(/\/$/, '')}/`;
-const STEP = Number(process.env.STEP || 6);
-const TOTAL = Number(process.env.TOTAL || 6);
+const STEP = Number(process.env.STEP || 7);
+const TOTAL = Number(process.env.TOTAL || 7);
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = [7, 9, 6, 13, 4, 10][STEP - 1];
+const FINAL_PHASE = [7, 9, 6, 13, 4, 10, 5][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 const COUNTER = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
 mkdirSync(OUT, { recursive: true });
@@ -61,15 +61,19 @@ const stateExpression = `(() => {
   const captionRect = caption?.getBoundingClientRect();
   const controls = document.querySelector('.controls')?.getBoundingClientRect();
   const counter = document.querySelector('.counter')?.getBoundingClientRect();
-  const mechanismObjects = [...svg.querySelectorAll('[data-eoc-cell], [data-reverse-cell]')].filter(shown).map((el) => {
+  const mechanismObjects = [...svg.querySelectorAll('[data-eoc-cell], [data-reverse-cell], [data-stream-row], [data-stream-audio]')].filter(shown).map((el) => {
     const r = el.getBoundingClientRect();
-    return { id: el.getAttribute('data-eoc-cell') || el.getAttribute('data-reverse-cell'), top: r.top, bottom: r.bottom };
+    return { id: el.getAttribute('data-eoc-cell') || el.getAttribute('data-reverse-cell') || el.getAttribute('data-stream-row') || 'stream-audio', top: r.top, bottom: r.bottom };
   });
   const firstScreenMechanism = mechanismObjects.find((r) => r.top >= 0 && r.bottom <= innerHeight) || null;
   const reverseSelected = [...svg.querySelectorAll('[data-reverse-selected="true"]')].map((el) => {
     const r = el.getBoundingClientRect();
     return { id: el.getAttribute('data-reverse-cell'), left: r.left, top: r.top };
   });
+  const streamRows = [...svg.querySelectorAll('[data-stream-row]')].map((el) => ({
+    id: el.getAttribute('data-stream-row'), arrived: el.getAttribute('data-stream-arrived'),
+    text: el.textContent.replace(/\s+/g, ''),
+  }));
   return {
     phase: +fig.dataset.animationPhase,
     counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
@@ -84,7 +88,10 @@ const stateExpression = `(() => {
     reverseSlices: +svg.dataset.reverseSliceCount, restoredCells: +svg.dataset.reverseRestoredCells,
     matchedRows: +svg.dataset.reverseMatchedRows, reverseCodebook: +svg.dataset.reverseActiveCodebook,
     reverseTimeRow: +svg.dataset.reverseActiveTimeRow, reverseComplete: svg.dataset.reverseComplete,
-    reverseSelected,
+    reverseSelected, streamRows,
+    streamArrivedRows: +svg.dataset.streamArrivedRows, streamRawFrames: +svg.dataset.streamRawFrames,
+    streamRestoreReady: svg.dataset.streamRestoreReady, streamEmittedSamples: +svg.dataset.streamEmittedSamples,
+    streamGenerationDone: svg.dataset.streamGenerationDone,
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
     captionTop: captionRect?.top, svgBottom: sr.bottom,
@@ -104,9 +111,11 @@ const eocTrace = [
 const reverseSlices = [[1,4,7,10,13,16], [2,5,8,11,14,17], [3,6,9,12,15,18]];
 const reverseRows = [[1,2,3], [4,5,6], [7,8,9], [10,11,12], [13,14,15], [16,17,18]];
 const rowText = (row) => `[${row.join(',')}]`;
-const mechanismSignature = (state) => STEP === 6
-  ? [state.reverseSlices, state.restoredCells, state.matchedRows, state.reverseCodebook, state.reverseTimeRow, state.reverseComplete].join('|')
-  : [state.delayedRows, state.outputRows, state.countdown, state.done, state.lastCodes, state.finish].join('|');
+const mechanismSignature = (state) => STEP === 7
+  ? [state.streamArrivedRows, state.streamRawFrames, state.streamRestoreReady, state.streamEmittedSamples, state.streamGenerationDone].join('|')
+  : STEP === 6
+    ? [state.reverseSlices, state.restoredCells, state.matchedRows, state.reverseCodebook, state.reverseTimeRow, state.reverseComplete].join('|')
+    : [state.delayedRows, state.outputRows, state.countdown, state.done, state.lastCodes, state.finish].join('|');
 
 function checkStep(scope, state, width) {
   const zh = scope.startsWith('zh');
@@ -128,6 +137,53 @@ function checkStep(scope, state, width) {
           : ['r6 [E,17,15] · left=1 · done=false', 'r7 [E,E,18] · left=0 · done=true', 'output=8 rows · appended', 'last input=[E,17,15] · no next input', 'finish reason=EOC'];
       for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
       if (!state.visibleText.includes('18') || !state.visibleText.includes('done=true')) fail(scope, 'final causal chain missing');
+    }
+    return;
+  }
+  if (STEP === 7) {
+    const phase = state.phase;
+    const arrived = Math.min(phase, 3);
+    const expected = {
+      streamArrivedRows: arrived,
+      streamRawFrames: Math.max(0, arrived - 2),
+      streamRestoreReady: phase >= 4 ? 'true' : 'false',
+      streamEmittedSamples: phase >= 5 ? 4 : 0,
+      streamGenerationDone: 'false',
+    };
+    const actual = {
+      streamArrivedRows: state.streamArrivedRows, streamRawFrames: state.streamRawFrames,
+      streamRestoreReady: state.streamRestoreReady, streamEmittedSamples: state.streamEmittedSamples,
+      streamGenerationDone: state.streamGenerationDone,
+    };
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${phase} mechanism ${JSON.stringify({ actual, expected })}`);
+    const delayedRows = [['1','B','B'], ['4','2','B'], ['7','5','3']];
+    for (let r = 0; r < delayedRows.length; r++) {
+      const shouldArrive = r < arrived;
+      const expectedText = `r${r}${shouldArrive ? delayedRows[r].join('') : '···'}`;
+      const row = state.streamRows.find((item) => item.id === String(r));
+      if (!row || row.arrived !== String(shouldArrive) || row.text !== expectedText) fail(scope, `phase ${phase} row ${r} ${JSON.stringify({ row, expectedText, shouldArrive })}`);
+    }
+    if (width >= 600) {
+      const formula = `raw_total = max(0, ${arrived}−3+1) = ${expected.streamRawFrames}`;
+      if (!state.visibleText.includes(formula)) fail(scope, `phase ${phase} visible raw formula missing ${formula}`);
+    } else {
+      const status = zh
+        ? `raw=${expected.streamRawFrames} · 已发采样=${expected.streamEmittedSamples} · done=false`
+        : `raw=${expected.streamRawFrames} · emitted=${expected.streamEmittedSamples} · done=false`;
+      if (!state.visibleText.includes(status)) fail(scope, `phase ${phase} visible phone status missing ${status}`);
+    }
+    if (phase < 5 && state.visibleText.includes('[0,1,2,3]')) fail(scope, `phase ${phase} emits samples too early`);
+    if (phase === FINAL_PHASE) {
+      const expectedSamples = NEGATIVE ? '[0,1,2,99]' : '[0,1,2,3]';
+      if (!state.visibleText.includes(expectedSamples)) fail(scope, `final samples missing ${expectedSamples}`);
+      const required = width >= 600
+        ? zh
+          ? ['t0 = [r0c0,r1c1,r2c2] = [1,2,3]', '第一段流式声音 → 播放器', 'r3…r7', '5 行尚未生成', 'generation_done=false', '后面的解码重读 t0，播放器怎样避免播两次？']
+          : ['t0 = [r0c0,r1c1,r2c2] = [1,2,3]', 'FIRST STREAM CHUNK → PLAYER', 'r3…r7', '5 rows not generated', 'generation_done=false', 'A later decode rereads t0. How does the player avoid hearing it twice?']
+        : zh
+          ? ['t0 = [r0c0,r1c1,r2c2]', '流式 · 4 个采样', 'r3…r7', '5 行尚未生成', 'raw=1 · 已发采样=4 · done=false', '重读 t0：会播两次吗？']
+          : ['t0 = [r0c0,r1c1,r2c2]', 'STREAM · 4 samples', 'r3…r7', '5 rows not generated', 'raw=1 · emitted=4 · done=false', 'Reread t0: play it twice?'];
+      for (const text of required) if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
     }
     return;
   }
@@ -275,9 +331,11 @@ async function deepEntry(lang, width, height) {
     if ([...record.formulaOverflow, ...record.mathOverflow, ...record.tableOverflow].some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
     if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
-    const deepRequired = STEP === 6
-      ? ['ac1482826a850bc39a533b0cb5192420559729fc', 'reverse_delay_pattern', 'allow_short=true', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive']
-      : ['ac1482826a850bc39a533b0cb5192420559729fc', 'STOP_CODE=-1', 'last_codes', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive'];
+    const deepRequired = STEP === 7
+      ? ['ac1482826a850bc39a533b0cb5192420559729fc', 'initial_codec_chunk_frames=20', 'decode_delta', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive']
+      : STEP === 6
+        ? ['ac1482826a850bc39a533b0cb5192420559729fc', 'reverse_delay_pattern', 'allow_short=true', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive']
+        : ['ac1482826a850bc39a533b0cb5192420559729fc', 'STOP_CODE=-1', 'last_codes', lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive'];
     for (const text of deepRequired) {
       if (!record.text.includes(text)) fail(scope, `deep missing ${text}`);
     }

@@ -1771,3 +1771,20 @@ if (HIGGS_REVERSED_ROWS !== HIGGS_MINI_FRAMES || HIGGS_REVERSED_CODES.flat().len
 if (HIGGS_REVERSED_CODES.some((row, time) => row.some((code, codebook) => code !== HIGGS_RAW_CODES[time][codebook])) || HIGGS_REVERSED_CODES.flat().some((code) => code === HIGGS_BOC || code === HIGGS_EOC)) {
   throw new Error('Higgs reverse-delay slices must reproduce Step 1 without BOC or EOC markers');
 }
+
+// A one-frame initial chunk emits the first sound as soon as its three delayed rows exist.
+export const HIGGS_STREAM_TEACHING_INITIAL_FRAMES = 1;
+export const HIGGS_STREAM_FIRST_DECODE_ROWS = Math.max(
+  HIGGS_MINI_CODEBOOKS,
+  HIGGS_STREAM_TEACHING_INITIAL_FRAMES + HIGGS_MINI_CODEBOOKS - 1,
+);
+export const HIGGS_STREAM_FIRST_TIME_ROW = HIGGS_REVERSED_CODES[0];
+export const HIGGS_STREAM_FAKE_SAMPLES_PER_FRAME = 4;
+export const HIGGS_STREAM_FIRST_SAMPLES = Array.from(
+  { length: HIGGS_STREAM_TEACHING_INITIAL_FRAMES * HIGGS_STREAM_FAKE_SAMPLES_PER_FRAME },
+  (_, index) => index,
+);
+export const HIGGS_STREAM_ROWS_REMAINING = HIGGS_DELAYED_ROWS - HIGGS_STREAM_FIRST_DECODE_ROWS;
+if (HIGGS_STREAM_FIRST_DECODE_ROWS !== 3 || HIGGS_STREAM_FIRST_TIME_ROW.join(',') !== '1,2,3' || HIGGS_STREAM_FIRST_SAMPLES.join(',') !== '0,1,2,3' || HIGGS_STREAM_ROWS_REMAINING !== 5) {
+  throw new Error('The Higgs first stream chunk must follow three delayed rows and contain four constructed samples');
+}

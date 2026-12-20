@@ -18,6 +18,20 @@
 - 权威审计 **13 stage entries、57 stage states（含 2 reduced）、8 deep entries，failures=[]**；census **M1／S0／F0／X0**；最低桌面／手机字 **11.000006／11.000004 CSS px**，手机 controls 最大底边 **842 < 844 CSS px**。direct／previous 入口覆盖接缝，中文 390 px 代表图已目检。
 - 主线程核对 r7 在 EOC 前 append `[E,E,18]`；构造记录不冒充真实 Higgs／vocoder／GPU 运行。独立 cold/source 子复核因 API key 未授权未运行；真实儿童冷读、辅助技术和全站回归未运行。证据 `state/coord-1219-2200-review/fixed-review.md`、`k1-audit/report-s5.json`。
 
+## 2026-12-19 Author review · Step 7 draft
+
+Scope: Step 7 and the Step 6→7 seam. The draft emits the first stream chunk after three delayed rows. Overlap trimming, the 33-sample equality check and the real default schedule remain for Step 8. The chapter remains `ready:false`.
+
+| Step | R1 child paraphrase | Readability /12 | Original /24 | Content holes | Final-display holes | Date |
+|---|---|---:|---:|---:|---:|---|
+| 7 | Three rows each give one code to make t0. The decoder turns t0 into four samples before the other five rows exist. | 12 | 24 | 0 | 0 | 2026-12-19 |
+
+- The pstack reviewer was unavailable because its configured model does not exist. The independent general reviewer returned **scoped GO** for Step 7 and the Step 6→7 seam at 12/12 readability and 24/24 original criteria, with zero content or final-display holes. It verified the first-decode arithmetic, the public fake decoder, the absence of future values, the mechanism state changes and cross-viewport record identity.
+- The teaching stream sets `initial_codec_chunk_frames=1`, so `max(N,1+N−1)=3` delayed rows trigger the first decode. Rows `[1,B,B]`, `[4,2,B]` and `[7,5,3]` restore t0 as `[1,2,3]`. The constructed decoder emits `[0,1,2,3]` while `generation_done=false`; a dashed card keeps r3 through r7 as five ungenerated rows without showing their future values.
+- DOM audit `.bot/out/ch28-audit-s7-r3/report-s7.json`: 13 stage entries, 68 states including two reduced-motion states, eight deep entries, M1/S0/F0/X0 and `failures=[]`. Minimum desktop and phone fonts are 11.000006 and 11.000004 CSS px. Maximum phone controls bottom is 842 px, and every phone state has a first-screen mechanism object. The negative control expects `[0,1,2,99]` instead of the emitted `[0,1,2,3]` and is caught.
+- Gates: final build 144 pages with `ready:false` restored; English chapter and Chinese Step 7 mobile at 360/390/430 px; transcript twice at SHA-256 `8bd34d83387ee0a30b40d82bb57b4225474b1b9f48c189dcacd203c7dadbf5fc`, seven steps and no flags; deep-check seven steps; zh-check clear; Step 7 readability zero mechanical problems; `git diff --check` passes.
+- Screenshots are under `.bot/out/ch28-audit-s7-r3/`. This model and the reviewer cannot read PNG input, so no visual inspection is claimed. A real child cold read, real model, vocoder, GPU, assistive-technology checks and full-site regression were not run. Step 8 still covers overlap trimming, the 33 constructed samples and the real default 20/71/75-frame flushes.
+
 ## 2026-12-19 Author review · Step 6 draft
 
 Scope: Step 6 and the Step 5→6 seam. The draft applies reverse-delay to the eight delayed rows and restores Step 1's six time rows. Streaming remains for later steps. The chapter remains `ready:false`.

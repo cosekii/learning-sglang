@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { HIGGS_SAMPLE_RATE, HIGGS_FRAME_RATE, HIGGS_REAL_CODEBOOKS, HIGGS_FRAME_MS, HIGGS_SAMPLES_PER_FRAME, HIGGS_CODES_PER_SECOND, HIGGS_MINI_CODEBOOKS, HIGGS_MINI_FRAMES, HIGGS_RAW_CODES, HIGGS_BOC, HIGGS_EOC, HIGGS_DELAYED_ROWS, HIGGS_DELAYED_CODES, HIGGS_DELAYED_REAL_CELLS, HIGGS_DELAYED_BOC_CELLS, HIGGS_DELAYED_EOC_CELLS, HIGGS_CODEBOOK_VOCAB, HIGGS_FUSED_OFFSETS, HIGGS_FIRST_FUSED_IDS, HIGGS_TEACHING_VECTORS, HIGGS_TEACHING_EMBEDDING, HIGGS_HEAD_SCORE_SHAPE, HIGGS_GREEDY_TEMPERATURE, HIGGS_UNSHOWN_CANDIDATES, HIGGS_GREEDY_SCORE_ROWS, HIGGS_GREEDY_RAW_ROW, HIGGS_GREEDY_SCAN_BESTS, HIGGS_NEXT_DELAY_COUNT, HIGGS_GREEDY_DELAYED_ROW, HIGGS_FINAL_DELAY_COUNT, HIGGS_WINDDOWN_ROW_COUNT, HIGGS_EOC_ROW_INDEX, HIGGS_WINDDOWN_ROW_INDEX, HIGGS_EOC_TRACE, HIGGS_REVERSED_ROWS, HIGGS_REVERSE_SLICES, HIGGS_REVERSED_CODES } from '../../omni/numbers';
+  import { HIGGS_SAMPLE_RATE, HIGGS_FRAME_RATE, HIGGS_REAL_CODEBOOKS, HIGGS_FRAME_MS, HIGGS_SAMPLES_PER_FRAME, HIGGS_CODES_PER_SECOND, HIGGS_MINI_CODEBOOKS, HIGGS_MINI_FRAMES, HIGGS_RAW_CODES, HIGGS_BOC, HIGGS_EOC, HIGGS_DELAYED_ROWS, HIGGS_DELAYED_CODES, HIGGS_DELAYED_REAL_CELLS, HIGGS_DELAYED_BOC_CELLS, HIGGS_DELAYED_EOC_CELLS, HIGGS_CODEBOOK_VOCAB, HIGGS_FUSED_OFFSETS, HIGGS_FIRST_FUSED_IDS, HIGGS_TEACHING_VECTORS, HIGGS_TEACHING_EMBEDDING, HIGGS_HEAD_SCORE_SHAPE, HIGGS_GREEDY_TEMPERATURE, HIGGS_UNSHOWN_CANDIDATES, HIGGS_GREEDY_SCORE_ROWS, HIGGS_GREEDY_RAW_ROW, HIGGS_GREEDY_SCAN_BESTS, HIGGS_NEXT_DELAY_COUNT, HIGGS_GREEDY_DELAYED_ROW, HIGGS_FINAL_DELAY_COUNT, HIGGS_WINDDOWN_ROW_COUNT, HIGGS_EOC_ROW_INDEX, HIGGS_WINDDOWN_ROW_INDEX, HIGGS_EOC_TRACE, HIGGS_REVERSED_ROWS, HIGGS_REVERSE_SLICES, HIGGS_REVERSED_CODES, HIGGS_STREAM_TEACHING_INITIAL_FRAMES, HIGGS_STREAM_FIRST_DECODE_ROWS, HIGGS_STREAM_FIRST_TIME_ROW, HIGGS_STREAM_FIRST_SAMPLES, HIGGS_STREAM_ROWS_REMAINING } from '../../omni/numbers';
 
-  type Scene = 'media' | 'delay' | 'embedding' | 'sampling' | 'winddown' | 'reverse';
+  type Scene = 'media' | 'delay' | 'embedding' | 'sampling' | 'winddown' | 'reverse' | 'stream';
   type Step = {
     scene: Scene;
     caption: string;
@@ -75,6 +75,15 @@
     phoneTitle: '8 → 6 ROWS',
     phoneTitleZh: '8 行 → 6 行',
     phases: ['rule', 'cb0', 'cb1', 'cb2', 't0', 't1', 't2', 't3', 't4', 't5', 'recap'],
+  }, {
+    scene: 'stream',
+    caption: 'Three delayed rows complete one time row. Its sound streams before the other five rows exist.',
+    captionZh: '三个延迟行凑齐一个时间行。声音先发出，其余五行还没生成。',
+    title: '3 DELAYED ROWS → FIRST STREAM CHUNK',
+    titleZh: '3 个延迟行 → 第一段流式声音',
+    phoneTitle: '3 ROWS → SOUND',
+    phoneTitleZh: '3 行 → 第一段声音',
+    phases: ['rule', 'r0', 'r1', 'r2', 'restore', 'emit'],
   }];
 
   let step = $state(0);
@@ -117,7 +126,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'sampling' || cur.scene === 'winddown' || cur.scene === 'reverse' ? 328 : cur.scene === 'embedding' ? 300 : 320) : 500);
+  const H = $derived(phone ? (cur.scene === 'sampling' || cur.scene === 'winddown' || cur.scene === 'reverse' || cur.scene === 'stream' ? 328 : cur.scene === 'embedding' ? 300 : 320) : 500);
   const fmt = (n: number) => n.toLocaleString('en-US');
   const visibleFrameCount = $derived(Math.min(phase, HIGGS_MINI_FRAMES));
   const visibleCodeCount = $derived(visibleFrameCount * HIGGS_MINI_CODEBOOKS);
@@ -141,6 +150,11 @@
   const reverseMatchedRowCount = $derived(cur.scene === 'reverse' ? Math.min(Math.max(phase - 3, 0), HIGGS_REVERSED_ROWS) : 0);
   const reverseRestoredCellCount = $derived(reverseSliceCount * HIGGS_REVERSED_ROWS);
   const reverseComplete = $derived(cur.scene === 'reverse' && phase === finalPhase);
+  const streamArrivedRows = $derived(cur.scene === 'stream' ? Math.min(phase, HIGGS_STREAM_FIRST_DECODE_ROWS) : 0);
+  const streamRawFrames = $derived(Math.max(0, streamArrivedRows - HIGGS_MINI_CODEBOOKS + 1));
+  const streamRestoreReady = $derived(cur.scene === 'stream' && phase >= 4);
+  const streamEmitReady = $derived(cur.scene === 'stream' && phase >= 5);
+  const streamSampleCount = $derived(streamEmitReady ? HIGGS_STREAM_FIRST_SAMPLES.length : 0);
   const reverseSourceRefs = (time: number) => `[${Array.from({ length: HIGGS_MINI_CODEBOOKS }, (_, codebook) => `r${time + codebook}c${codebook}`).join(',')}]`;
   const greedyBest = (codebook: number) => {
     if (codebook < greedyPickCount) return codeText(HIGGS_GREEDY_RAW_ROW[codebook]);
@@ -152,7 +166,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-visible-frame-count={visibleFrameCount} data-visible-code-count={visibleCodeCount} data-delayed-row-count={delayedRowCount} data-delayed-real-count={delayedRealCount} data-fused-lookup-count={fusedLookupCount} data-fused-input-ready={fusedInputReady} data-head-ready={headReady} data-hidden-vector={headReady ? '7,8' : 'waiting'} data-greedy-pick-count={greedyPickCount} data-greedy-scan-codebook={greedyScanCodebook} data-greedy-scan-index={greedyScanIndex} data-greedy-raw-ready={greedyRawReady} data-greedy-mask-ready={greedyMaskReady} data-greedy-next-row={greedyRowReady ? formatRow(HIGGS_GREEDY_DELAYED_ROW) : 'waiting'} data-eoc-delayed-rows={winddownDelayedRowCount} data-eoc-output-rows={cur.scene === 'winddown' ? eocState.outputRows : 0} data-eoc-countdown={cur.scene === 'winddown' ? (eocState.countdown ?? 'none') : 'not-applicable'} data-generation-done={cur.scene === 'winddown' ? eocState.done : false} data-eoc-last-codes={cur.scene === 'winddown' ? formatRow(eocState.lastCodes) : 'not-applicable'} data-eoc-finish={cur.scene === 'winddown' ? (eocState.finish ?? 'pending') : 'not-applicable'} data-reverse-slice-count={reverseSliceCount} data-reverse-restored-cells={reverseRestoredCellCount} data-reverse-matched-rows={reverseMatchedRowCount} data-reverse-active-codebook={reverseActiveCodebook} data-reverse-active-time-row={reverseActiveTimeRow} data-reverse-complete={reverseComplete}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-visible-frame-count={visibleFrameCount} data-visible-code-count={visibleCodeCount} data-delayed-row-count={delayedRowCount} data-delayed-real-count={delayedRealCount} data-fused-lookup-count={fusedLookupCount} data-fused-input-ready={fusedInputReady} data-head-ready={headReady} data-hidden-vector={headReady ? '7,8' : 'waiting'} data-greedy-pick-count={greedyPickCount} data-greedy-scan-codebook={greedyScanCodebook} data-greedy-scan-index={greedyScanIndex} data-greedy-raw-ready={greedyRawReady} data-greedy-mask-ready={greedyMaskReady} data-greedy-next-row={greedyRowReady ? formatRow(HIGGS_GREEDY_DELAYED_ROW) : 'waiting'} data-eoc-delayed-rows={winddownDelayedRowCount} data-eoc-output-rows={cur.scene === 'winddown' ? eocState.outputRows : 0} data-eoc-countdown={cur.scene === 'winddown' ? (eocState.countdown ?? 'none') : 'not-applicable'} data-generation-done={cur.scene === 'winddown' ? eocState.done : false} data-eoc-last-codes={cur.scene === 'winddown' ? formatRow(eocState.lastCodes) : 'not-applicable'} data-eoc-finish={cur.scene === 'winddown' ? (eocState.finish ?? 'pending') : 'not-applicable'} data-reverse-slice-count={reverseSliceCount} data-reverse-restored-cells={reverseRestoredCellCount} data-reverse-matched-rows={reverseMatchedRowCount} data-reverse-active-codebook={reverseActiveCodebook} data-reverse-active-time-row={reverseActiveTimeRow} data-reverse-complete={reverseComplete} data-stream-arrived-rows={streamArrivedRows} data-stream-raw-frames={streamRawFrames} data-stream-restore-ready={streamRestoreReady} data-stream-emitted-samples={streamSampleCount} data-stream-generation-done="false">
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'media'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -386,6 +400,71 @@
       <text x={phone ? 118 : 188} y={phone ? 278 : 446} class="tag">B / E</text>
       <text data-next-question="streaming" x={W / 2} y={phone ? 300 : 470} text-anchor="middle" class="result" opacity={reverseComplete ? 1 : 0}>{t(phone ? 'Sound decoder: wait for all 8 rows?' : 'Must the sound decoder wait for all eight delayed rows?', phone ? '声音解码器要等齐八行吗？' : '声音解码器必须等齐八个延迟行吗？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'reverse_delay_pattern · no audio decoded' : 'reverse_delay_pattern · B and E stay outside the three slices', phone ? 'reverse_delay_pattern · 这里还不解码' : 'reverse_delay_pattern · B 和 E 不在这三段切片里')}</text>
+      {:else if cur.scene === 'stream'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      {#if phone}
+        <text x="18" y="38" class="small">streaming = {t('send sound before generation ends', '生成结束前先发声音')}</text>
+        <text x="18" y="54" class="small">initial_codec_chunk_frames={HIGGS_STREAM_TEACHING_INITIAL_FRAMES}</text>
+        <text x="18" y="70" class="small">{t('teaching setting · first decode after 1 frame', '教学设置 · 还原 1 帧就首次解码')}</text>
+        <text x="18" y="86" class="small">N=3 · {t('first decode rows', '首次解码行数')}</text>
+        <text x="18" y="102" class="code">max(N, 1+N−1) = {HIGGS_STREAM_FIRST_DECODE_ROWS}</text>
+      {:else}
+        <text x="30" y="55" class="small">streaming = {t('send each finished sound chunk before generation ends', '生成结束前，先发出每段已经完成的声音')}</text>
+        <text x="30" y="77" class="small">initial_codec_chunk_frames={HIGGS_STREAM_TEACHING_INITIAL_FRAMES} · {t('teaching setting: first decode after one restored frame', '教学设置：还原一帧就首次解码')}</text>
+        <text x="30" y="95" class="small">first decode rows = max(N, 1+N−1) = max(3,3) = {HIGGS_STREAM_FIRST_DECODE_ROWS}</text>
+      {/if}
+      <text x={phone ? 18 : 30} y={phone ? 122 : 122} class="small strong">{t('DELAYED ROWS ARRIVING', '延迟行陆续到达')} · {streamArrivedRows}/8</text>
+      {#each Array(HIGGS_MINI_CODEBOOKS) as _, c}
+        <text x={phone ? 49 + c * 42 : 82 + c * 88} y={phone ? 136 : 140} text-anchor="middle" class="tag">cb{c}</text>
+      {/each}
+      {#each HIGGS_DELAYED_CODES.slice(0, HIGGS_STREAM_FIRST_DECODE_ROWS) as row, r}
+        {@const arrived = r < streamArrivedRows}
+        <g data-stream-row={r} data-stream-arrived={arrived} opacity={arrived ? 1 : 0.16}>
+          <text x={phone ? 28 : 36} y={phone ? 150 + r * 18 : 164 + r * 25} text-anchor="end" class="tag">r{r}</text>
+          {#each row as code, c}
+            {@const special = arrived && (code === HIGGS_BOC || code === HIGGS_EOC)}
+            <rect x={phone ? 34 + c * 42 : 44 + c * 88} y={phone ? 140 + r * 18 : 146 + r * 25} width={phone ? 36 : 76} height={phone ? 13 : 22} rx="4" fill={special ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={r === streamArrivedRows - 1 ? 'var(--fg)' : 'var(--line)'} stroke-width={r === streamArrivedRows - 1 ? 2 : 1} />
+            <text x={phone ? 49 + c * 42 : 82 + c * 88} y={phone ? 150 + r * 18 : 164 + r * 25} text-anchor="middle" class="code">{arrived ? codeText(code) : '·'}</text>
+          {/each}
+        </g>
+      {/each}
+      <g data-stream-pending opacity="0.65">
+        <rect x={phone ? 34 : 44} y={phone ? 194 : 221} width={phone ? 120 : 252} height="42" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
+        <text x={phone ? 94 : 170} y={phone ? 208 : 235} text-anchor="middle" class="tag">r3…r7</text>
+        <text x={phone ? 94 : 170} y={phone ? 226 : 253} text-anchor="middle" class="tag">{t(`${HIGGS_STREAM_ROWS_REMAINING} rows not generated`, `${HIGGS_STREAM_ROWS_REMAINING} 行尚未生成`)}</text>
+      </g>
+      <path d={phone ? 'M 158 166 H 166' : 'M 306 190 H 330'} stroke="var(--fg)" stroke-width="2" />
+      <path d={phone ? 'M 162 162 L 168 166 L 162 170' : 'M 322 184 L 332 190 L 322 196'} stroke="var(--fg)" stroke-width="2" fill="none" />
+      <g data-stream-restored opacity={streamRestoreReady ? 1 : 0.16}>
+        <rect x={phone ? 170 : 340} y={phone ? 140 : 146} width={phone ? 112 : 350} height={phone ? 48 : 76} rx="7" fill="var(--accent-soft)" stroke={streamRestoreReady ? 'var(--fg)' : 'var(--line)'} />
+        {#if phone}
+          <text x="180" y="155" class="small strong">{streamRestoreReady ? 't0' : t('waiting for r2', '等待 r2')}</text>
+          <text x="180" y="174" class="code">{streamRestoreReady ? formatRow(HIGGS_STREAM_FIRST_TIME_ROW) : '—'}</text>
+        {:else}
+          <text x="358" y="168" class="small strong">{streamRestoreReady ? t('FIRST COMPLETE TIME ROW', '第一个完整时间行') : t('TIME ROW · waiting for r2', '时间行 · 等待 r2')}</text>
+          <text x="358" y="192" class="code">{streamRestoreReady ? `t0 = ${reverseSourceRefs(0)} = ${formatRow(HIGGS_STREAM_FIRST_TIME_ROW)}` : 't0 = —'}</text>
+          <text x="358" y="214" class="tag">{t('reverse-delay → sound decoder', 'reverse-delay → 声音解码器')}</text>
+        {/if}
+      </g>
+      <g data-stream-audio opacity={streamEmitReady ? 1 : 0.16}>
+        <rect x={phone ? 170 : 340} y={phone ? 196 : 244} width={phone ? 112 : 350} height={phone ? 46 : 92} rx="7" fill="var(--bg)" stroke={streamEmitReady ? 'var(--fg)' : 'var(--line)'} stroke-width={streamEmitReady ? 2 : 1} />
+        {#if phone}
+          <text x="180" y="211" class="small strong">{streamEmitReady ? t('STREAM · 4 samples', '流式 · 4 个采样') : t('STREAM · waiting', '流式 · 等待')}</text>
+          <text x="180" y="229" class="code">{streamEmitReady ? '[0,1,2,3]' : '—'}</text>
+        {:else}
+          <text x="358" y="268" class="small strong">{streamEmitReady ? t('FIRST STREAM CHUNK → PLAYER', '第一段流式声音 → 播放器') : t('STREAM CHUNK · waiting', '流式声音 · 等待')}</text>
+          <text x="358" y="292" class="code">{streamEmitReady ? t('1 frame · 4 constructed samples · [0,1,2,3]', '1 帧 · 4 个构造采样 · [0,1,2,3]') : t('0 samples emitted', '已发 0 个采样')}</text>
+          <text x="358" y="320" class="code">generation_done=false</text>
+        {/if}
+      </g>
+      <text data-stream-formula x={phone ? 18 : 30} y={phone ? 256 : 374} class="code">{phone ? `t0 = ${reverseSourceRefs(0)}` : `raw_total = max(0, ${streamArrivedRows}−3+1) = ${streamRawFrames}`}</text>
+      <text data-stream-status x={phone ? 18 : 30} y={phone ? 272 : 398} class="code">{phone ? t(`raw=${streamRawFrames} · emitted=${streamSampleCount} · done=false`, `raw=${streamRawFrames} · 已发采样=${streamSampleCount} · done=false`) : t(`emitted raw frames=${streamRawFrames > 0 && streamEmitReady ? 1 : 0} · audio samples=${streamSampleCount}`, `已发声音帧=${streamRawFrames > 0 && streamEmitReady ? 1 : 0} · 已发采样=${streamSampleCount}`)}</text>
+      <rect x={phone ? 18 : 30} y={phone ? 280 : 420} width={phone ? 8 : 10} height={phone ? 8 : 10} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 32 : 48} y={phone ? 288 : 430} class="tag">{t('real codes', '真实码')}</text>
+      <rect x={phone ? 104 : 170} y={phone ? 280 : 420} width={phone ? 8 : 10} height={phone ? 8 : 10} rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 118 : 188} y={phone ? 288 : 430} class="tag">B / E</text>
+      <text data-next-question="stream-overlap" x={W / 2} y={phone ? 304 : 468} text-anchor="middle" class="result" opacity={streamEmitReady ? 1 : 0}>{t(phone ? 'Reread t0: play it twice?' : 'A later decode rereads t0. How does the player avoid hearing it twice?', phone ? '重读 t0：会播两次吗？' : '后面的解码重读 t0，播放器怎样避免播两次？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed 4 samples · no audio run' : 'Teaching initial chunk = 1 frame · constructed four-sample decoder · no audio run', phone ? '构造 4 个采样 · 未运行声音解码' : '教学首块 = 1 帧 · 构造四采样解码器 · 未运行声音解码')}</text>
       {:else}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
       <text x={phone ? 18 : 30} y={phone ? 38 : 55} class="small">greedy = {t('pick the highest score in each codebook', '每个码本都选最高分')}</text>

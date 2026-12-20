@@ -13,7 +13,7 @@ export const deep = await deepFor('omni-28-higgs-tts-delay-streaming');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-This chapter opens a new constructed Higgs TTS code-stream example. It begins after text processing and reference-audio encoding, with discrete codes already available. The real configuration has eight codebooks at 25 frames per second and 24 kHz audio. The miniature uses three codebooks and six frames so every transformation remains visible. This draft covers delay, the fused code table, greedy sampling, EOC wind-down and reverse-delay. It does not cover streaming, text prompting, voice cloning, inline controls, deployment, performance, or measured audio quality.
+This chapter opens a new constructed Higgs TTS code-stream example. It begins after text processing and reference-audio encoding, with discrete codes already available. The real configuration has eight codebooks at 25 frames per second and 24 kHz audio. The miniature uses three codebooks and six frames so every transformation remains visible. This draft covers delay, the fused code table, greedy sampling, EOC wind-down, reverse-delay and the first streaming chunk. It does not cover overlap trimming, the default streaming schedule, text prompting, voice cloning, inline controls, deployment, performance, or measured audio quality.
 
 Step 1 fixes the media unit and the cost of ordering it. The public cookbook specifies eight codebooks, 25 frames per second and 24 kHz audio, so the model writes `8 × 25 = 200` codes per second. Each frame spans `1 ÷ 25 = 40 ms`; the bundled codec's 960-sample hop also gives `24,000 ÷ 25 = 960` samples per frame (`docs/cookbook/higgs_tts.md:3-17`; `tests/unit_test/higgs_tts/test_audio_codec.py:16-43`). The `6 × 3` matrix comes from the public streaming test (`tests/unit_test/higgs_tts/test_pipeline.py:1832-1861`). It is a teaching example with three codebooks, not the real model's eight.
 
@@ -27,6 +27,8 @@ Step 5 follows the two tail calls after the initial delay. At r6, cb0's E starts
 
 Step 6 applies `reverse_delay_pattern` to all eight delayed rows. With `L=8` and `N=3`, it restores `L−(N−1)=6` time rows. Cb0 comes from delayed r0 through r5, cb1 from r1 through r6 and cb2 from r2 through r7. Thus `restored[t,c]=delayed[t+c,c]` reproduces Step 1's 18 real codes without B or E markers (`sglang_omni/utils/codec_delay.py:12-38`; `sglang_omni/models/higgs_tts/vocoder_scheduler.py:475-495`). This step performs the index transform only; it does not decode audio.
 
+Step 7 answers Step 6's wait question with a teaching `initial_codec_chunk_frames=1` setting. The first decode needs `max(N,1+N−1)=3` delayed rows, not all eight. Those rows restore t0 as `[1,2,3]`, which enters the sound decoder. The public test's fake decoder emits four samples from that one frame, so the first stream chunk can reach the player while `generation_done=false` and the other five rows do not yet exist (`sglang_omni/models/higgs_tts/vocoder_scheduler.py:196-277`; `tests/unit_test/higgs_tts/test_pipeline.py:1788-1829`). The four samples are constructed test values, not measured Higgs audio.
+
 Code references in this chapter pin to `sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc`. Examples are constructed from source rules and public tests. No model, vocoder, GPU, realtime session, latency or audio quality is measured.
 
 </details>
@@ -34,7 +36,7 @@ Code references in this chapter pin to `sglang-omni origin/main@ac1482826a850bc3
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-本章另起一个 Higgs TTS 离散码流构造例，从文本处理和参考声音编码之后开始，此时离散码已经就绪。真实配置有 8 个码本，每秒 25 帧，声音采样率是 24 kHz。教学小例改成 3 个码本、6 帧，让每次变换都能完整画出。本稿讲 delay、共享码表、greedy 采样、EOC 收尾和 reverse-delay，不展开流式播放、文本提示、声音克隆、行内控制、部署、性能或实测音质。
+本章另起一个 Higgs TTS 离散码流构造例，从文本处理和参考声音编码之后开始，此时离散码已经就绪。真实配置有 8 个码本，每秒 25 帧，声音采样率是 24 kHz。教学小例改成 3 个码本、6 帧，让每次变换都能完整画出。本稿讲 delay、共享码表、greedy 采样、EOC 收尾、reverse-delay 和第一段流式声音，不展开上下文裁剪、默认流式日程、文本提示、声音克隆、行内控制、部署、性能或实测音质。
 
 第 1 步先固定媒体单位和排序代价。公开 cookbook 给出 8 个码本、每秒 25 帧和 24 kHz 声音，因此模型每秒写 `8 × 25 = 200` 个码。每帧是 `1 ÷ 25 = 40 ms`；随附 codec 的 960 采样 hop 也对应 `24,000 ÷ 25 = 960` 个采样（`docs/cookbook/higgs_tts.md:3-17`；`tests/unit_test/higgs_tts/test_audio_codec.py:16-43`）。`6 × 3` 矩阵来自公开流式测试（`tests/unit_test/higgs_tts/test_pipeline.py:1832-1861`）。这个教学小例用 3 个码本，不是真实模型的 8 个码本。
 
@@ -47,6 +49,8 @@ Code references in this chapter pin to `sglang-omni origin/main@ac1482826a850bc3
 第 5 步跟随初始 delay 后的两次尾部调用。r6 中，cb0 的 E 启动 `eoc_countdown=N−2=1`；返回 `[E,17,15]`，`generation_done` 仍为 false。r7 返回构造行 `[E,E,18]`，countdown 归零，生成结束。runner 追加这个产生结束状态的行，不替换 `last_codes`，随后报告 `FINISH_MATCHED_TOKEN(EOC_ID)`（`sglang_omni/models/higgs_tts/sampler.py:215-284,487-523`；`sglang_omni/models/higgs_tts/model.py:357-376`；`sglang_omni/models/higgs_tts/model_runner.py:602-617`）。采样器强制改变 countdown，不强制填入这些尾部码。
 
 第 6 步对全部八个延迟行应用 `reverse_delay_pattern`。`L=8`、`N=3`，所以还原 `L−(N−1)=6` 个时间行。cb0 取自延迟行 r0 到 r5，cb1 取自 r1 到 r6，cb2 取自 r2 到 r7。因此，`restored[t,c]=delayed[t+c,c]` 还原第 1 步的 18 个真实码，不带入 B 或 E 标记（`sglang_omni/utils/codec_delay.py:12-38`；`sglang_omni/models/higgs_tts/vocoder_scheduler.py:475-495`）。本步只做索引变换，不解码声音。
+
+第 7 步用教学设置 `initial_codec_chunk_frames=1` 回答第 6 步的等待问题。首次解码只需要 `max(N,1+N−1)=3` 个延迟行，不需要等齐八行。这三行还原出 t0 `[1,2,3]`，送进声音解码器。公开测试里的构造解码器从这一帧发出四个采样，因此，在 `generation_done=false`、其余五行尚未生成时，第一段流式声音就能交给播放器（`sglang_omni/models/higgs_tts/vocoder_scheduler.py:196-277`；`tests/unit_test/higgs_tts/test_pipeline.py:1788-1829`）。这四个采样是构造测试值，不是实测 Higgs 声音。
 
 本章代码出处固定到 `sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc`。算例按源码规则和公开测试构造。本章没有运行模型、vocoder、GPU 或 realtime session，也没有测量延迟或音质。
 

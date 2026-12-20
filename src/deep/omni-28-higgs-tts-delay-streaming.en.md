@@ -323,3 +323,60 @@ Step 7 lets the sound decoder consume delayed rows before all eight rows have ar
 Pinned source: `sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc`.
 
 Sources: `sglang_omni/utils/codec_delay.py:12-38`; `sglang_omni/models/higgs_tts/vocoder_scheduler.py:411-430,475-495`; `tests/unit_test/higgs_tts/test_pipeline.py:1832-1861`.
+
+## Step 7 · First sound before all rows
+
+> **In one line:** Three delayed rows complete t0, so its sound can stream before the other five rows exist.
+
+### On the stage
+
+- **Streaming** means sending each finished sound chunk before generation ends. This step uses the teaching setting `initial_codec_chunk_frames=1`: the first decode starts after one restored frame.
+- The first decode needs `max(N,1+N−1)=3` delayed rows. The animation adds r0, r1 and r2 in order. Their unarrived positions contain dots, while r3 through r7 stay in one dashed `5 rows not generated` card. No future code value appears.
+- Those three rows are `[1,B,B]`, `[4,2,B]` and `[7,5,3]`. Reverse-delay gathers r0c0, r1c1 and r2c2 into `t0=[1,2,3]`. The B markers do not enter this restored row.
+- Desktop computes `raw_total=max(0,A−3+1)`, where `A` is the arrived delayed-row count. Its values are 0, 0, 0 and 1 as the first three rows arrive. Phones show the same result as `raw`.
+- The restored-row card appears before the audio card. The decoder then emits one stream chunk with four constructed samples, `[0,1,2,3]`. This is the public test's fake decoder output, not a measured Higgs waveform.
+- The final state keeps `generation_done=false` and says that five rows have not been generated. The player already has the first chunk, answering Step 6's question without waiting for all eight rows.
+- Phones keep the same three arrived rows, t0, source-cell references, four samples and unfinished generation state. They place the source-cell references below the grid.
+
+### Formula
+
+$$D=\max(N,I+N-1)=\max(3,1+3-1)=3$$
+
+$$R=\max(0,A-N+1)=\max(0,A-2)$$
+
+$$\mathrm{t0}=[\mathrm{delayed}[0,0],\mathrm{delayed}[1,1],\mathrm{delayed}[2,2]]=[1,2,3]$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $N$ | Teaching codebooks | 3 | Step 1 |
+| $I$ | Initial codec frames requested for this teaching stream | 1 | Teaching setting |
+| $D$ | Delayed rows required for the first decode | 3 | $I+N-1$ |
+| $A$ | Delayed rows arrived in the current phase | 0 through 3 | Animation state |
+| $R$ | Complete raw time rows available | 0, then 1 | $A-N+1$, clamped at zero |
+
+### The numbers on the stage
+
+| Arrived delayed rows | Complete raw rows | New event |
+|---:|---:|---|
+| 0 | 0 | No input row is complete |
+| 1: `[1,B,B]` | 0 | Cb1 and cb2 still wait |
+| 2: add `[4,2,B]` | 0 | Cb2 still waits |
+| 3: add `[7,5,3]` | 1 | t0 becomes complete |
+| Same 3 rows | 1 | Reverse-delay produces `[1,2,3]` |
+| Same 3 rows | 1 | The decoder emits `[0,1,2,3]` |
+
+The output has `1 × 4 = 4` constructed samples. Five delayed rows remain ungenerated, and no done event has occurred.
+
+### Source background · not drawn
+
+The real default is `initial_codec_chunk_frames=20`, not this miniature's teaching value of 1. `decode_delta` waits for the computed first-decode threshold, reverse-delays the current window and returns only the new delta. The public test checks that rows one and two emit nothing, while row three decodes one frame and emits four samples.
+
+Not expanded in this deep dive: later-window overlap, holdback, sample trimming, the real 20/71/75-frame schedule, raw PCM transport and the final flush.
+
+### Next
+
+A later decode can reread t0 as context. Step 8 follows the trimming that keeps that old frame out of the player's second copy.
+
+Pinned source: `sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc`.
+
+Sources: `sglang_omni/models/higgs_tts/vocoder_scheduler.py:196-277,475-495`; `tests/unit_test/higgs_tts/test_pipeline.py:1788-1829`; `docs/cookbook/higgs_tts.md:200-244`.

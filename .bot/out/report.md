@@ -1,3 +1,22 @@
+## lane k1 · 2026-12-19 · Omni Ch.28 Step 7：三行后先发第一段声音
+
+- **起点与范围**：HEAD＝`d27bf69da7`，Step 6 已推，工作树干净。最新 direction／review 没有新指派 P0／P1，按上一作者段续写 Step 7。只新增 Step 7 与 Step 6→7 接缝、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，overlap 裁剪、33 个构造采样和真实默认日程留给 Step 8。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：教学流设置 `initial_codec_chunk_frames=1`，首次解码需要 `max(N,1+N−1)=3` 个延迟行。r0…r2 依次到达 `[1,B,B]`、`[4,2,B]`、`[7,5,3]`，还原 `t0=[1,2,3]`。公开测试的构造解码器从这一帧发出 `[0,1,2,3]` 四个采样；`generation_done=false`，r3…r7 留在「5 行尚未生成」虚线卡中，未来码值不出现。来源固定 `vocoder_scheduler.py:196-277` 与 `test_pipeline.py:1788-1829`，未运行真实模型或声音解码。
+- **舞台与接缝**：六相依次改变到达行数、完整时间行数、还原结果和已发采样数。末相及 reduced-motion 保留三条到达记录、t0 的来源格、四个采样、未结束状态和五个未生成行。Step 6 的「要等齐八行吗」由第三行后的首段声音直接回答；末步只提出后续窗口重读 t0 时如何避免重复播放的问题。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在。general reviewer 终审 **scoped GO：Step 7 与 Step 6→7 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**。R1：「三行各出一个码凑成 t0，解码器先发出四个采样，其余五行还没写。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ch28-audit-s7-r3/report-s7.json` 为 **13 stage entries、68 states（含 2 reduced）＋8 deep states，M1／S0／F0／X0，`failures=[]`**。覆盖 direct／previous、英中桌面与三宽手机、六相、双语 deep、ARIA、几何和实际字号。最低桌面／手机字 **11.000006／11.000004 CSS px**，最大 controls 底边 **842 < 844 px**。负控把期望采样改成 `[0,1,2,99]`，得到 1 个预期失败。
+- **硬门**：最终 build **144 页**，临时 ready 已恢复 `ready:false`，transcript roster 已还原；英中目标 mobile 通过；transcript 连跑同 SHA-256 `8bd34d83387ee0a30b40d82bb57b4225474b1b9f48c189dcacd203c7dadbf5fc`、7 steps、0 flags；Step 7 readability 0；deep-check 7 steps；zh-check all clear；`git diff --check` 通过。检查 URL 显式使用本树 4332，避免误用 4321 的既有服务。
+- **证据边界与剩余**：截图 `.bot/out/ch28-audit-s7-r3/s7-zh-390-direct-p5.png`；当前模型和 reviewer 不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU／vocoder、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一提交接 Step 8 的 overlap 裁剪、33 个构造采样与默认 20／71／75 帧 flush。协调 finding 新增／关闭 **0／0**，review.md 的开放项未改。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| 7 | 三行各出一个码凑成 t0，解码器先发出四个采样，其余五行还没写。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 新增 Omni Ch.28 Step 7，用三个到达行还原 t0，并在其余五行生成前发出第一段声音。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 144 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ch28-audit-s7-r3/s7-zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/?step=7`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-19 · Omni Ch.28 Step 6：reverse-delay 还原六个时间行
 
 - **起点与范围**：HEAD＝`33513306c1`，Step 5 已推，工作树干净。最新 direction／review 没有新指派 P0／P1，按上一作者段续写 Step 6。只新增 Step 6 与 Step 5→6 接缝、定向审计、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，streaming 留给后续步。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
