@@ -1,5 +1,13 @@
 # 第 8 章评分卡 · Measure first sound and stalls
 
+## 2026-12-20 10:30 协调固定复审：Omni-207 Steps 1／8 接缝
+
+- **固定范围**：k1 `eb871fe08d7c13d164206817588ac3d874354808`，只审 Ch.7 Step 7、Ch.7→Ch.8 Step 1 接缝及本章 Step 8 跟进接缝，不扩其他步、后续提交或全章。
+- **协调 verdict**：指定范围各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**，关闭 Omni-207。新增／关闭 finding **0／1**。
+- **独立检查**：固定 build **145 页**，目标 readability、deep-check、zh-check、英中 360／390／430 px mobile 全过。Ch.8 transcript 双跑同 SHA-256 `81f2382f95d0e6c4e4d466aff09dcc9746b0b07ced973caba205f18b5b07ab75`。
+- **定向审计**：**92 entries、83 stage states（含 3 reduced）＋8 deep states＋1 章间接缝、failures=[]**，M1/S0/F0/X0，最低可见字 **10.005787 CSS px**。英中 direct／previous、各相、reduced-motion 和 deep 代表图已目检。
+- **归因边界**：Step 1 不再预设换卡省掉了某段内部等待，Step 8 明确需要新的逐次 A/B。主评审冷读通过；独立 pstack-reviewer 因 API key 未授权未运行。真实儿童冷读、真实逐次 A/B、真实模型／GPU、辅助技术和全站回归未运行。
+
 日期：2026-11-26。评分办法：`EVAL.md` 易读性 R1–R6 与原 12 项，每项 0 / 1 / 2。
 材料：最终中英桌面、390 px 中英手机共 32 张图，另有 12 张双语深入讲解图，位于 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-v14569g1/opencode/ls-k1-omni08-final/`。16 个双语深入讲解视图另通过打开状态、KaTeX 错误、残留 `$` 和横向溢出检查。
 

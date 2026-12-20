@@ -1,5 +1,13 @@
 # 第 7 章评分卡 · A shared GPU budget
 
+## 2026-12-20 10:30 协调固定复审：Omni-207 Step 7 与 Ch.8 接缝
+
+- **固定范围**：k1 `eb871fe08d7c13d164206817588ac3d874354808`，只审 Step 7、Ch.7→Ch.8 Step 1 接缝及 Ch.8 Step 8 跟进接缝，不扩其他步、后续提交或全章。
+- **协调 verdict**：指定范围各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**，关闭 Omni-207。新增／关闭 finding **0／1**。
+- **独立检查**：固定 build **145 页**，目标 readability、deep-check、zh-check、英中 360／390／430 px mobile 全过。Ch.7 transcript 双跑同 SHA-256 `2e4f88d91512fa9f9713e1502508395fdcf0e8c72bf8bdf7a0a7729737a9a110`。
+- **定向审计**：**92 entries、83 stage states（含 3 reduced）＋8 deep states＋1 章间接缝、failures=[]**，M1/S0/F0/X0，最低可见字 **10.005787 CSS px**。英中 direct／previous、各相、reduced-motion 和 deep 代表图已目检。
+- **归因边界**：两种摆卡分别由两次首音 p90 求得 **2.680／1.439 s**，差值 **1.241 s** 不能定位内部等待。主评审冷读通过；独立 pstack-reviewer 因 API key 未授权未运行。真实儿童冷读、真实逐次 A/B、真实模型／GPU、辅助技术和全站回归未运行。
+
 日期：2026-11-25。评分办法：`EVAL.md` 易读性 R1–R6 与原 12 项，每项 0 / 1 / 2。
 材料：本轮 Step 5 的逐相 DOM、120 张 PNG、transcript、双语深入讲解和独立冷读；当前模型不能读取 PNG，未声称视觉通过。Steps 1–4 的上一提交材料见下方记录。冷读者只读 Omni 前六章和本章前面的步。历史材料为 2026-11-25 的中英桌面与手机截图，见下方历史记录。
 
