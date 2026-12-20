@@ -4,7 +4,7 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4986/learning-sglang/omni/ch/19-session-node-replacement/';
 const STEP = Number(process.env.STEP || 2);
 const TOTAL = Number(process.env.TOTAL || 2);
-const FINAL_PHASE = STEP === 1 ? 4 : STEP === 4 ? 6 : 5;
+const FINAL_PHASE = STEP === 1 ? 4 : STEP === 2 || STEP === 4 ? 6 : 5;
 const OUT = new URL('./omni19-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -92,6 +92,7 @@ const stateExpression = `(() => {
     active: value('[data-node-active-config]', 'data-node-active-config'),
     pending: value('[data-node-pending-config]', 'data-node-pending-config'),
     configured: value('[data-node-configured]', 'data-node-configured'),
+    earlyClose: value('[data-node-early-close]', 'data-node-early-close'),
     reply: value('[data-node-reply-state]', 'data-node-reply-state'),
     replaceRequest: value('[data-node-replace-request]', 'data-node-replace-request'),
     oldState: value('[data-node-old-state]', 'data-node-old-state'),
@@ -148,7 +149,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        signatures.add([state.handoff, state.openPatch, state.overlay, state.activePause, state.profilePause, state.nodeRecap, state.configureRecap, state.request, state.active, state.pending, state.configured, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation, state.adoptOperation, state.sessionLanguage, state.languageState, state.sentenceLanguage, state.sessionId, state.replyId, state.replyIds, state.replyRole, state.replyBSession, state.replyBRole, state.promptTarget, state.inputKind, state.replyBText].join('|'));
+        signatures.add([state.handoff, state.openPatch, state.overlay, state.activePause, state.profilePause, state.nodeRecap, state.configureRecap, state.request, state.active, state.pending, state.configured, state.earlyClose, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation, state.adoptOperation, state.sessionLanguage, state.languageState, state.sentenceLanguage, state.sessionId, state.replyId, state.replyIds, state.replyRole, state.replyBSession, state.replyBRole, state.promptTarget, state.inputKind, state.replyBText].join('|'));
         if (state.counter !== counterText) fail(scope, `counter ${state.counter}, expected ${counterText}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
@@ -232,9 +233,10 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
           const expectedPending = reduced || state.phase >= 2 ? '600' : 'none';
           const expectedConfigured = reduced ? 'accepted' : state.phase === 3 ? 'configured' : state.phase >= 4 ? 'accepted' : 'hidden';
           const expectedReply = reduced || state.phase >= 4 ? 'continues-400' : 'playing-400';
-          const expectedRecap = reduced || state.phase >= 5 ? 'true' : 'false';
-          if (state.request !== expectedRequest || state.active !== '400' || state.pending !== expectedPending || state.configured !== expectedConfigured || state.reply !== expectedReply || state.configureRecap !== expectedRecap) {
-            fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.request, active: state.active, pending: state.pending, configured: state.configured, reply: state.reply, recap: state.configureRecap })}`);
+          const expectedRecap = reduced || state.phase >= 6 ? 'true' : 'false';
+          const expectedEarlyClose = reduced || state.phase >= 5 ? 'closed-no-replacement' : 'hidden';
+          if (state.request !== expectedRequest || state.active !== '400' || state.pending !== expectedPending || state.configured !== expectedConfigured || state.earlyClose !== expectedEarlyClose || state.reply !== expectedReply || state.configureRecap !== expectedRecap) {
+            fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.request, active: state.active, pending: state.pending, configured: state.configured, earlyClose: state.earlyClose, reply: state.reply, recap: state.configureRecap })}`);
           }
         }
         const finalRequired = STEP === 1
@@ -249,8 +251,14 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         if (state.phase === FINAL_PHASE) for (const required of finalRequired) {
           if (!state.visibleText.toLowerCase().includes(required.toLowerCase())) fail(scope, `final missing ${required}`);
         }
+        if (STEP === 2 && state.phase === FINAL_PHASE) {
+          const earlyRequired = width < 600
+            ? (lang === 'zh' ? ['C：接受 600', '提前关闭', 'pending 未用', '从注册表移除 C', '取消并等待输入 task', '旧 400 关闭', '无新 TTS', 'accepted ≠ 重建', '600−400=200 ms', '何时替换'] : ['C: accepted 600', 'early close', 'pending unused', 'remove C from registry', 'cancel + await input task', 'old 400 closed', 'no new TTS', 'accepted ≠ rebuild', '600−400=200 ms', 'WHEN REPLACE'])
+            : (lang === 'zh' ? ['C：接受 600', '不重建', '回答结束前关闭', '从 session 注册表移除 C', '取消并等待 C 的输入 task', '旧 400 关闭', 'pending 600 未用', '无新 TTS'] : ['C: accepted 600', 'no rebuild', 'close before reply ends', 'remove C from session registry', "cancel + await C's input task", 'old 400 closes', 'pending 600 unused', 'no new TTS']);
+          for (const required of earlyRequired) if (!state.visibleText.toLowerCase().includes(required.toLowerCase())) fail(scope, `final early-close evidence missing ${required}`);
+        }
         if (states.length === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-early.png`, await page.screenshot());
-        if (STEP === 4 && [4, 5].includes(state.phase) && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
+        if (((STEP === 4 && [4, 5].includes(state.phase)) || (STEP === 2 && state.phase === 5)) && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
         if (state.phase === FINAL_PHASE && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-final.png`, await page.screenshot());
       }
       if (seen.has(FINAL_PHASE) || (reduced && seen.size)) break;
@@ -318,7 +326,7 @@ async function deepEntry(lang, width, height) {
     const deepRequired = STEP === 1
       ? (lang === 'zh' ? ['相同记录', '下一 prompt', '模型回答 A', '模型回答 B'] : ['same records from Ch. 18', 'next prompt', 'model reply A', 'model reply B'])
       : STEP === 2
-        ? (lang === 'zh' ? ['同一个当前模型回答', '同一个 session S', 'payload.type=configure', '输出读取器', 'ComponentHooks.append', 'accepted', '两个消费者'] : ['same current model reply from Ch. 18', 'same session S', 'payload.type=configure', 'session output reader', 'ComponentHooks.append', 'accepted', 'both consumers'])
+        ? (lang === 'zh' ? ['同一个当前模型回答', '同一个 session S', 'payload.type=configure', '输出读取器', 'ComponentHooks.append', 'accepted', '两个消费者', '另一个按源码构造的 session C', 'ComponentHooks.close', 'ComponentSession.close', 'apply_pending', '不会回头重建', 'C 保持关闭'] : ['same current model reply from Ch. 18', 'same session S', 'payload.type=configure', 'session output reader', 'ComponentHooks.append', 'accepted', 'both consumers', 'separate source-derived session C', 'ComponentHooks.close', 'ComponentSession.close', 'never calls apply_pending', 'did not retroactively rebuild', 'C remains closed'])
         : STEP === 3
           ? (lang === 'zh' ? ['你好，又见面了。', '下一 prompt', '模型输出', 'append', 'replacement.adopt(self.component)', 'self.settings = settings', 'previous, self.component = self.component, replacement', '交换两个对象', '取消并等待', 'previous.close()', 'start()'] : ['你好，又见面了。', 'next prompt', 'model-output text', 'append', 'replacement.adopt(self.component)', 'self.settings = settings', 'previous, self.component = self.component, replacement', 'swaps the two objects', 'cancelled and awaited', 'previous.close()', 'start()'])
           : STEP === 4

@@ -36,8 +36,8 @@
     phoneTitleZh: 'S · 停顿 400 ms',
   }, {
     scene: 'configure',
-    caption: 'The client appends configure. Pending stores 600 ms before configured and accepted; reply A keeps 400 ms.',
-    captionZh: '客户端 append configure。先存 600 ms，再发 configured、accepted；A 仍用 400 ms。',
+    caption: 'Pending stores 600 ms before configured and accepted; reply A keeps 400 ms. A separate C closes early without applying pending 600 or building a replacement.',
+    captionZh: '先存 600 ms，再发 configured、accepted；A 仍用 400 ms。另一个 C 提前关闭，未启用 pending 600，也未创建 replacement。',
     title: 'The new pause waits',
     titleZh: '新停顿先等待',
     phoneTitle: '600 ms waits',
@@ -75,7 +75,7 @@
     return () => query.removeEventListener('change', update);
   });
 
-  const PHASE_COUNTS = [5, 6, 6, 7];
+  const PHASE_COUNTS = [5, 7, 6, 7];
   const PHASE_MS = 1400, REST_MS = 2200;
   let phase = $state(0);
   let reducedMotion = $state(false);
@@ -101,7 +101,7 @@
 
   const finalPhase = $derived(PHASE_COUNTS[step] - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'overlay' ? 298 : cur.scene === 'configure' ? 300 : 310) : 570);
+  const H = $derived(phone ? (cur.scene === 'overlay' ? 298 : 310) : cur.scene === 'configure' ? 600 : 570);
   const replaceOperation = $derived(['waiting', 'apply', 'build', 'adopt', 'close', 'done'][phase]);
   const activePause = $derived(phase >= 3 ? NODE_OPEN_PAUSE_MS : 'not-created');
   const configureDelta = NODE_CONFIGURE_PAUSE_MS - NODE_OPEN_PAUSE_MS;
@@ -220,20 +220,24 @@
         {/if}
 
         <g data-node-configure-request={phase >= 1 ? 'shown' : 'hidden'} opacity={phase >= 1 ? 1 : 0.12}>
-          <rect x="30" y="324" width="660" height="88" rx="9" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
-          <text x="48" y="351" class="small strong">CLIENT APPEND · /v1/session</text>
-          <text x="48" y="379" class="code">nodes.tts.sentence_pause_ms = {NODE_CONFIGURE_PAUSE_MS}</text>
-          <text x="48" y="401" class="tag">{t('payload.type=configure · the client sends this control to ComponentSession', 'payload.type=configure · 客户端把这个控制发给 ComponentSession')}</text>
+          <rect x="30" y="312" width="660" height="80" rx="9" fill="var(--gen-soft)" stroke={phase === 1 ? 'var(--fg)' : 'var(--gen)'} stroke-width={phase === 1 ? 3 : 1} />
+          <text x="48" y="337" class="small strong">CLIENT APPEND · /v1/session</text>
+          <text x="48" y="363" class="code">nodes.tts.sentence_pause_ms = {NODE_CONFIGURE_PAUSE_MS}</text>
+          <text x="48" y="385" class="tag">{t('payload.type=configure · the client sends this control to ComponentSession', 'payload.type=configure · 客户端把这个控制发给 ComponentSession')}</text>
         </g>
         <g data-node-configured={phase === 3 ? 'configured' : phase >= 4 ? 'accepted' : 'hidden'} opacity={phase >= 3 ? 1 : 0}>
-          <rect x="30" y="432" width="660" height="56" rx="8" fill="var(--bg)" stroke={phase === 3 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} />
-          <text x="48" y="455" class="small strong">{t('ComponentSession → configured → session output reader', 'ComponentSession → configured → session 输出读取器')}</text>
-          <text x="48" y="478" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('ComponentHooks.append → accepted → client · not active', 'ComponentHooks.append → accepted → 客户端 · 尚未启用')}</text>
+          <rect x="30" y="404" width="660" height="84" rx="8" fill="var(--bg)" stroke={phase === 3 || phase === 4 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === 3 || phase === 4 ? 3 : 1} />
+          <text x="48" y="424" class="small strong">{t('ComponentSession → configured → session output reader', 'ComponentSession → configured → session 输出读取器')}</text>
+          <text x="48" y="444" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('ComponentHooks.append → accepted → client · not active', 'ComponentHooks.append → accepted → 客户端 · 尚未启用')}</text>
+          <g data-node-early-close={phase >= 5 ? 'closed-no-replacement' : 'hidden'} opacity={phase >= 5 ? 1 : 0}>
+            <text x="48" y="464" class="small strong">{t('C: accepted 600, no rebuild → close before reply ends · remove C from session registry', 'C：接受 600，不重建 → 回答结束前关闭 · 从 session 注册表移除 C')}</text>
+            <text x="48" y="484" class="small strong">{t("cancel + await C's input task → old 400 closes · pending 600 unused → no new TTS", '取消并等待 C 的输入 task → 旧 400 关闭 · pending 600 未用 → 无新 TTS')}</text>
+          </g>
         </g>
-        <text data-node-configure-recap={phase >= 5} x="360" y="502" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>append(configure) → pending {NODE_CONFIGURE_PAUSE_MS} → configured → accepted · A {NODE_OPEN_PAUSE_MS} · {NODE_CONFIGURE_PAUSE_MS} − {NODE_OPEN_PAUSE_MS} = {configureDelta} ms</text>
-        <text x="360" y="526" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('When can pending 600 replace active 400?', 'pending 600 何时能替换 active 400？')}</text>
-        <text x="360" y="544" text-anchor="middle" class="footnote">{t('Same constructed reply A from Ch.18 · 400 ms from Step 1 · 600 ms requested here.', '同一个 Ch.18 构造回答 A · 400 ms 来自第 1 步 · 本步请求 600 ms。')}</text>
-        <text x="360" y="560" text-anchor="middle" class="footnote">{t('Source-derived pending path; no replacement, server or model run.', '按源码推演 pending 路径；未执行替换、服务器或模型。')}</text>
+        <text data-node-configure-recap={phase >= 6} x="360" y="532" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0}>append(configure) → pending {NODE_CONFIGURE_PAUSE_MS} → configured → accepted · A {NODE_OPEN_PAUSE_MS} · {NODE_CONFIGURE_PAUSE_MS} − {NODE_OPEN_PAUSE_MS} = {configureDelta} ms</text>
+        <text x="360" y="556" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0}>{t('When can pending 600 replace active 400?', 'pending 600 何时能替换 active 400？')}</text>
+        <text x="360" y="574" text-anchor="middle" class="footnote">{t('Same constructed reply A from Ch.18 · C is a separate close counterexample.', '同一个 Ch.18 构造回答 A · C 是独立的提前关闭反例。')}</text>
+        <text x="360" y="590" text-anchor="middle" class="footnote">{t('Source-derived pending and close paths; no replacement, server or model run.', '按源码推演 pending 与关闭路径；未执行替换、服务器或模型。')}</text>
       {:else}
         <rect data-session-id="S" data-reply-id="A" data-reply-role="model-output" x="18" y="86" width="264" height="50" rx="8" fill="var(--accent-soft)" stroke={phase === 4 ? 'var(--fg)' : 'var(--accent)'} stroke-width={phase === 4 ? 3 : 1} />
         <rect x="256" y="96" width="9" height="9" rx="2" fill="var(--accent)" />
@@ -249,12 +253,21 @@
 
         <rect data-session-id="S" x="18" y="204" width="264" height="42" rx="8" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--fg)' : phase >= 2 ? 'var(--gen)' : 'var(--faint)'} stroke-width={phase === 2 ? 3 : 1} stroke-dasharray={phase >= 2 ? 'none' : '5 4'} />
         {#if phase >= 2}<rect x="256" y="212" width="9" height="9" rx="2" fill="var(--gen)" />{/if}
-        <text x="30" y="219" class="small strong">{phase >= 2 ? 'S · PENDING = configure() SAVED' : 'S · PENDING · NONE'}</text>
-        <text data-node-pending-config={phase >= 2 ? NODE_CONFIGURE_PAUSE_MS : 'none'} x="30" y="238" class="result">{phase >= 2 ? `${NODE_CONFIGURE_PAUSE_MS} ms · ${t('not active', '尚未启用')}` : t('nothing stored yet', '尚未存下新值')}</text>
+        <text x="30" y="219" class="small strong">{phase >= 6 ? t('S · PENDING 600 · WHEN REPLACE?', 'S · PENDING 600 · 何时替换？') : phase >= 2 ? 'S · PENDING = configure() SAVED' : 'S · PENDING · NONE'}</text>
+        <text data-node-pending-config={phase >= 2 ? NODE_CONFIGURE_PAUSE_MS : 'none'} x="30" y="238" class="result">{phase >= 6 ? `${NODE_CONFIGURE_PAUSE_MS}−${NODE_OPEN_PAUSE_MS}=${configureDelta} ms` : phase >= 2 ? `${NODE_CONFIGURE_PAUSE_MS} ms · ${t('not active', '尚未启用')}` : t('nothing stored yet', '尚未存下新值')}</text>
         <text data-node-configured={phase === 3 ? 'configured' : phase >= 4 ? 'accepted' : 'hidden'} x="150" y="254" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('ComponentSession → configured → output reader', 'ComponentSession → configured → 输出读取器')}</text>
         <text x="150" y="267" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('ComponentHooks.append → accepted → client', 'ComponentHooks.append → accepted → 客户端')}</text>
-        <text data-node-configure-recap={phase >= 5} x="150" y="280" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('ComponentSession: pending 600 → configured', 'ComponentSession：pending 600 → configured')}</text>
-        <text x="150" y="293" text-anchor="middle" class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('constructed · 600 − 400 = 200 ms · when replace?', '构造例 · 600 − 400 = 200 ms · 何时替换？')}</text>
+        <g data-node-early-close={phase >= 5 ? 'closed-no-replacement' : 'hidden'} data-node-configure-recap={phase >= 6}>
+          {#if phase === 5}
+            <text x="150" y="280" text-anchor="middle" class="small strong">{t('C: close before reply ends · remove C from registry', 'C：回答结束前关闭 · 从注册表移除 C')}</text>
+            <text x="150" y="293" text-anchor="middle" class="small strong">{t("cancel + await C's input task → old 400 closed", '取消并等待 C 的输入 task → 旧 400 关闭')}</text>
+            <text x="150" y="306" text-anchor="middle" class="small strong">{t('pending unused → no new TTS · accepted ≠ rebuild', 'pending 未用 → 无新 TTS · accepted ≠ 重建')}</text>
+          {:else if phase >= 6}
+            <text x="150" y="280" text-anchor="middle" class="small strong">{t('C: accepted 600 → early close · pending unused', 'C：接受 600 → 提前关闭 · pending 未用')}</text>
+            <text x="150" y="293" text-anchor="middle" class="small strong">{t('remove C from registry → cancel + await input task', '从注册表移除 C → 取消并等待输入 task')}</text>
+            <text x="150" y="306" text-anchor="middle" class="small strong">{t('old 400 closed · no new TTS · accepted ≠ rebuild', '旧 400 关闭 · 无新 TTS · accepted ≠ 重建')}</text>
+          {/if}
+        </g>
       {/if}
       {:else if cur.scene === 'replace'}
       {#if !phone}

@@ -52,8 +52,9 @@ $$U=\{\mathrm{tts.sentence\_pause\_ms}:400\},\qquad S_{\mathrm{pause}}=400=2\tim
 - 回答 A 是 Ch. 18 的同一个当前模型回答，正在同一个 session S 中发声。蓝色 `SESSION S · ACTIVE TTS · REPLY A` 卡是现在正在使用的组件；`active` 表示回答 A 正在使用这个组件。它的停顿保持第 1 步创建的 400 ms。
 - 客户端在已有 `/v1/session` 连接上发送 `append`。它的 session-control payload 含 `payload.type=configure` 和 `nodes.tts.sentence_pause_ms=600`。`configure` 表示请求修改这个节点的设置。
 - `pending` 表示先存下，留到以后。`ComponentSession.configure` 消费 payload，把 600 ms 存进 session S 的橙色 pending 卡，蓝色 active 卡仍是 400 ms。回答 A 不读取 pending 值。
-- 随后 `ComponentSession` 向 session 输出读取器发出 `configured · tts`，表示 TTS 节点已经处理请求。该方法返回后，`ComponentHooks.append` 再向客户端返回 `accepted`，确认这次 append。末相保留两个事件和两个消费者。两个事件都不表示 600 ms 已经启用。
-- 末相链条是 `append(configure) → pending 600 → configured → accepted`，按顺序保留生产者、payload 和消费者。回答 A 用 400 ms，`600 − 400 = 200 ms`。问题追问 pending 值何时才能替换 active 值。
+- 随后 `ComponentSession` 向 session 输出读取器发出 `configured`，表示 TTS 节点已经处理请求。该方法返回后，`ComponentHooks.append` 再向客户端返回 `accepted`，确认这次 append。末相保留两个事件和两个消费者。两个事件都不表示 600 ms 已经启用。
+- 另一个按源码构造的 session C 给出提前关闭反例。它的 active TTS 回答同样接受了 pending 600 ms，但 C 在回答结束前关闭。台上用白话展示：C 从 session 注册表移除，它的输入 task 被取消并等待结束，旧的 400 ms 组件关闭。pending 600 ms 没有启用，也没有创建新 TTS，所以接受的更新不会回头重建 C 的当前请求。手机末相同样保留这些结果，不只保留关闭结果。
+- 末相同时保留两份记录。S 展示 `append(configure) → pending 600 → configured → accepted` 和 `600 − 400 = 200 ms`。C 展示接受 600、提前关闭、从注册表移除、取消并等待输入 task、旧 400 关闭、pending 600 未用，以及没有新 TTS。接受的更新没有重建 C。问题只跟随 S：它的 pending 值何时才能替换 active 值？
 
 ### 公式
 
@@ -63,6 +64,8 @@ $$S_{\mathrm{pending}}=S\oplus U,\qquad S_{\mathrm{active,pause}}=400$$
 
 $$600-400=200\ \mathrm{ms}$$
 
+$$N_{\mathrm{replacement}}(C)=0\qquad(\mathrm{close\ before\ reply\ ends})$$
+
 | 符号 | 是什么 | 本步的值 | 从哪来 |
 |---|---|---|---|
 | $S$ | 第 1 步后 session S 的配置 | active TTS 停顿 400 ms | 第 1 步 |
@@ -70,6 +73,8 @@ $$600-400=200\ \mathrm{ms}$$
 | $\oplus$ | 只应用本 session 点名的字段 | 未列出的值保持不变 | `ComponentGraphConfig.apply` |
 | $S_{\mathrm{pending}}$ | 留到以后使用的完整配置 | TTS 停顿 600 ms | `ComponentSession.configure` |
 | $S_{\mathrm{active,pause}}$ | 当前 TTS 组件使用的停顿 | 400 ms | `OpenAISpeechSynthesizer.speak_reply` |
+| $C$ | 独立的提前关闭 session，不是 S | 接受 pending 600 ms 后，在回答结束前关闭 | 按源码构造的反例 |
+| $N_{\mathrm{replacement}}(C)$ | C 的关闭路径创建的 replacement 节点数 | 0 | `ComponentSession.close` 不调用 `apply_pending` |
 
 ### 代入图上的数
 
@@ -78,8 +83,11 @@ $$600-400=200\ \mathrm{ms}$$
 | active TTS 组件 | 400 ms | 是 |
 | pending settings | 600 ms | 否 |
 | 差值 | `600 − 400 = 200 ms` | 只比较停顿长度 |
+| C 提前关闭后的旧 active 组件 | 400 ms，已关闭 | 已取消旧输入 task 并等待它结束，C 已从注册表移除 |
+| C 提前关闭后的 pending settings | 600 ms，未使用 | 没有创建新 TTS |
+| C 提前关闭后的 replacement 数量 | 0 | 接受配置不会重建当前请求 |
 
-configure 请求在回答 A 运行时到达。接受请求会创建 pending 记录，不会创建替换组件。算式不测量回答时长或声音质量。
+configure 请求在回答 A 运行时到达。接受请求会创建 pending 记录，不会创建替换组件。C 是独立反例，不走 S 在第 3 步的路径。算式不测量回答时长或声音质量。
 
 ### 源码背景 · 未画出
 
@@ -87,11 +95,13 @@ configure 请求在回答 A 运行时到达。接受请求会创建 pending 记�
 
 `ComponentSession.configure` 合并并验证新配置。由于回答 A 尚未完成，`Replier.can_replace()` 返回 false。方法把完整候选配置存进 `pending_settings`，发出 `configured`，但不构建替换组件。现有 synthesizer 在回答 A 开始时已经根据 400 ms 算出停顿采样数，因此继续使用这个值。另一项检查属于接收用户语音的 ComponentSession：PCM16 或 `SPEECH_STARTED` 会把该 session 的 `is_speaking` 设为真，`session.py:167-170` 随后拒绝修改节点。本步 TTS 节点的等待来自 `can_replace()`，不是这项用户语音检查。
 
+C 是按源码构造的反例，不是公开测试 fixture。`ComponentHooks.close` 先把 C 从 `sessions` 移除。`ComponentSession.close` 再设置 `is_closing`，取消当前输入 task 并等待它结束，关闭当前组件。这里没有 `apply_pending` 调用。C 在候选配置仍为 pending 时关闭，因此不存在可 adopt 或 start 的 replacement，接受候选配置也不会重建当前请求。
+
 ### 接下来
 
-第 3 步让回答 A 结束，再把同一个回答 B 的构造中文输出 `"你好，又见面了。"` 交给 TTS。这次模型回答文字的 append 发现 `can_replace()` 为真，先启用 pending 的 600 ms，再让新 TTS 节点处理这段文字。
+第 3 步只跟随 S。回答 A 结束后，同一个回答 B 的构造中文输出 `"你好，又见面了。"` 交给 TTS。这次模型回答文字的 append 发现 `can_replace()` 为真，先启用 pending 的 600 ms，再让新 TTS 节点处理这段文字。C 保持关闭，不提供 replacement。
 
-来源：`sglang_omni/serve/session_wire.py:19-30,103-155,166-181`；`sglang_omni/proto/session.py:42-50,113-149`；`sglang_omni/proto/streams.py:15,39,48-49,85`；`sglang_omni/models/streaming_cascade/session.py:110-202`；`sglang_omni/models/streaming_cascade/config.py:587-629`；`sglang_omni/models/streaming_cascade/base.py:340-347`；`sglang_omni/models/streaming_cascade/synthesizers.py:133-146,449-457,482-503`。
+来源：`sglang_omni/serve/session_wire.py:19-30,103-155,166-181`；`sglang_omni/proto/session.py:42-50,113-149`；`sglang_omni/proto/streams.py:15,39,48-49,85`；`sglang_omni/models/streaming_cascade/session.py:110-211,263-276`；`sglang_omni/models/streaming_cascade/config.py:587-629`；`sglang_omni/models/streaming_cascade/base.py:340-347`；`sglang_omni/models/streaming_cascade/synthesizers.py:133-146,449-457,482-503`。
 
 ## 第 3 步 · 回答 B 的文字启用 600 ms
 
