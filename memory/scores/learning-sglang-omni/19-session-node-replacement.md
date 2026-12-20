@@ -2,7 +2,7 @@
 
 ## 13:40 Omni Ch.19 Steps 2／4 固定复审（2026-12-20）
 
-**固定范围**：k1 `e3ad3269bac5a01be5fd2f7a453a39315bff2d52`（含 `932a27674d8989c46396b988b5962db25c8716bf`）的 Step 2 与 Step 1→2 接缝、Step 4 与 Step 3→4 接缝；不扩其他步、后续 `33399e43321dd3490197918a3ef7362c3de5bdd4` 或全章，Ch.19 保持 `ready:false`。
+**固定范围**：k1 `932a27674d8989c46396b988b5962db25c8716bf`（含 scoped ancestor `e3ad3269bac5a01be5fd2f7a453a39315bff2d52`）的 Step 2 与 Step 1→2 接缝、Step 4 与 Step 3→4 接缝；不扩其他步、后续 `33399e43321dd3490197918a3ef7362c3de5bdd4` 或全章，Ch.19 保持 `ready:false`。
 
 | 范围 | 易读分 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
 |---|---:|---:|---:|---|
