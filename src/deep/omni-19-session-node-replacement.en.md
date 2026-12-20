@@ -49,12 +49,14 @@ Sources: `sglang_omni/serve/session_wire.py:66-81`; `sglang_omni/models/streamin
 
 ### On the stage
 
-- Reply A is the same current model reply from Ch. 18, and it is active in the same session S. The blue `SESSION S · ACTIVE TTS · REPLY A` card is the component being used now; `active` means reply A is using this component. Its pause remains the 400 ms created in Step 1.
+- Reply A is the same current model reply from Ch. 18, and it is active in the same session S. The blue S lane says `S · ACTIVE TTS · REPLY A · 400 ms` on desktop and `S · REPLY A ACTIVE · 400 ms` on phone. `active` means reply A is using this component. Its pause remains the 400 ms created in Step 1.
 - The client sends `append` on the existing `/v1/session` connection. Its session-control payload has `payload.type=configure` and `nodes.tts.sentence_pause_ms=600`. `configure` means asking to change this node's settings.
-- `pending` means saved for later. `ComponentSession.configure` consumes the payload and stores 600 ms in session S's orange pending card while the active card stays at 400 ms. Reply A does not read the pending value.
+- `pending` means saved for later. `ComponentSession.configure` consumes the payload and stores 600 ms in the pending row of session S's lane while the active title stays at 400 ms. Reply A does not read the pending value.
 - `ComponentSession` then emits `configured` to the session output reader, meaning the TTS node processed the request. After that method returns, `ComponentHooks.append` returns `accepted` to the client, acknowledging the append. Both events and both consumers remain visible in the final phase. Neither event says the 600 ms value is active.
-- A separate source-derived session C supplies the early-close counterexample. Its active TTS reply also accepts pending 600 ms, but C closes before that reply ends. The stage says in plain words that C leaves the session registry, its input task is cancelled and awaited, and the old 400 ms component closes. Pending 600 ms stays unused and no new TTS is built, so the accepted update did not retroactively rebuild C's active request. The phone final keeps those same outcomes rather than only the close result.
-- The final phase keeps both records. S shows `append(configure) → pending 600 → configured → accepted` and `600 − 400 = 200 ms`. C shows accepted 600, early close, registry removal, a cancelled-and-awaited input task, old 400 closed, pending 600 unused, and no new TTS. The accepted update did not rebuild C. The question follows only S: when may its pending value replace the active one?
+- The top lines on both viewports define `registry` as the sessions the server tracks and `input task` as work that reads component input. Desktop also defines `cancel + await` at the top as stopping that work and waiting for it to end; phone puts the same definition in C's close row.
+- A separate bordered C card appears only after S's `accepted`. It is labelled as an independent counterexample with reply C active at 400 ms and no pending value. C then shows its own `append` with `payload.type=configure`, `nodes.tts.sentence_pause_ms=600` becoming pending, `configured` to the session output reader, and `accepted` to the client. Only after that full input chain does C close before reply C ends.
+- C's close lines say in plain words that C leaves the session registry, its input task is cancelled and awaited, and the old 400 ms component closes. Pending 600 ms stays unused and no new TTS is built, so the accepted update did not retroactively rebuild C's active request. S remains active and unchanged in its own card. The phone final keeps C's removal, cancel/await, close outcome, and full input chain.
+- The final phase keeps both records. S shows `append(configure) → pending 600 → configured → accepted` and `600 − 400 = 200 ms`. C keeps its own append and events beside accepted 600, early close, registry removal, a cancelled-and-awaited input task, old 400 closed, pending 600 unused, and no new TTS. The accepted update did not rebuild C. The question follows only S: when may its pending value replace the active one?
 
 ### Formula
 
@@ -101,7 +103,7 @@ C is a constructed source-derived counterexample, not a public test fixture. `Co
 
 Step 3 follows only S. It ends reply A and delivers the same reply B's constructed Chinese output text, `"你好，又见面了。"`, to TTS. This model-reply text append finds `can_replace()` true and activates the pending 600 ms configuration before the new TTS node handles that text. C remains closed and supplies no replacement.
 
-Sources: `sglang_omni/serve/session_wire.py:19-30,103-155,166-181`; `sglang_omni/proto/session.py:42-50,113-149`; `sglang_omni/proto/streams.py:15,39,48-49,85`; `sglang_omni/models/streaming_cascade/session.py:110-211,263-276`; `sglang_omni/models/streaming_cascade/config.py:587-629`; `sglang_omni/models/streaming_cascade/base.py:340-347`; `sglang_omni/models/streaming_cascade/synthesizers.py:133-146,449-457,482-503`.
+Sources: `sglang_omni/serve/session_wire.py:19-30,103-155,166-181`; `sglang_omni/proto/session.py:42-50,113-149`; `sglang_omni/proto/streams.py:15,39,48-49,85`; `sglang_omni/models/streaming_cascade/session.py:110-215,273-286,291-296`; `sglang_omni/models/streaming_cascade/config.py:587-629`; `sglang_omni/models/streaming_cascade/base.py:340-347`; `sglang_omni/models/streaming_cascade/synthesizers.py:133-146,449-457,482-503`.
 
 ## Step 3 · Reply B output activates 600 ms
 

@@ -4,7 +4,7 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4986/learning-sglang/omni/ch/19-session-node-replacement/';
 const STEP = Number(process.env.STEP || 2);
 const TOTAL = Number(process.env.TOTAL || 2);
-const FINAL_PHASE = STEP === 1 ? 4 : STEP === 2 || STEP === 4 ? 6 : 5;
+const FINAL_PHASE = STEP === 1 ? 4 : STEP === 2 ? 10 : STEP === 4 ? 6 : 5;
 const OUT = new URL('./omni19-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -93,6 +93,13 @@ const stateExpression = `(() => {
     pending: value('[data-node-pending-config]', 'data-node-pending-config'),
     configured: value('[data-node-configured]', 'data-node-configured'),
     earlyClose: value('[data-node-early-close]', 'data-node-early-close'),
+    cRequest: value('[data-node-c-request]', 'data-node-c-request'),
+    cPending: value('[data-node-c-pending]', 'data-node-c-pending'),
+    cHeadingPending: value('[data-node-c-heading-pending]', 'data-node-c-heading-pending'),
+    cConfigured: value('[data-node-c-configured]', 'data-node-c-configured'),
+    cReply: value('[data-node-c-reply-state]', 'data-node-c-reply-state'),
+    cSession: value('[data-session-id="C"]', 'data-session-id'),
+    cReplyId: value('[data-reply-id="C"]', 'data-reply-id'),
     reply: value('[data-node-reply-state]', 'data-node-reply-state'),
     replaceRequest: value('[data-node-replace-request]', 'data-node-replace-request'),
     oldState: value('[data-node-old-state]', 'data-node-old-state'),
@@ -141,7 +148,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
     await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}'`);
     const seen = new Set();
     const started = Date.now();
-    while (Date.now() - started < 15000) {
+    while (Date.now() - started < 25000) {
       let state = await page.evaluate(stateExpression);
       if (!state) throw new Error('missing figure');
       if (!seen.has(state.phase)) {
@@ -149,7 +156,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        signatures.add([state.handoff, state.openPatch, state.overlay, state.activePause, state.profilePause, state.nodeRecap, state.configureRecap, state.request, state.active, state.pending, state.configured, state.earlyClose, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation, state.adoptOperation, state.sessionLanguage, state.languageState, state.sentenceLanguage, state.sessionId, state.replyId, state.replyIds, state.replyRole, state.replyBSession, state.replyBRole, state.promptTarget, state.inputKind, state.replyBText].join('|'));
+        signatures.add([state.handoff, state.openPatch, state.overlay, state.activePause, state.profilePause, state.nodeRecap, state.configureRecap, state.request, state.active, state.pending, state.configured, state.earlyClose, state.cRequest, state.cPending, state.cHeadingPending, state.cConfigured, state.cReply, state.cSession, state.cReplyId, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation, state.adoptOperation, state.sessionLanguage, state.languageState, state.sentenceLanguage, state.sessionId, state.replyId, state.replyIds, state.replyRole, state.replyBSession, state.replyBRole, state.promptTarget, state.inputKind, state.replyBText].join('|'));
         if (state.counter !== counterText) fail(scope, `counter ${state.counter}, expected ${counterText}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
@@ -233,10 +240,16 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
           const expectedPending = reduced || state.phase >= 2 ? '600' : 'none';
           const expectedConfigured = reduced ? 'accepted' : state.phase === 3 ? 'configured' : state.phase >= 4 ? 'accepted' : 'hidden';
           const expectedReply = reduced || state.phase >= 4 ? 'continues-400' : 'playing-400';
-          const expectedRecap = reduced || state.phase >= 6 ? 'true' : 'false';
-          const expectedEarlyClose = reduced || state.phase >= 5 ? 'closed-no-replacement' : 'hidden';
-          if (state.request !== expectedRequest || state.active !== '400' || state.pending !== expectedPending || state.configured !== expectedConfigured || state.earlyClose !== expectedEarlyClose || state.reply !== expectedReply || state.configureRecap !== expectedRecap) {
-            fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.request, active: state.active, pending: state.pending, configured: state.configured, earlyClose: state.earlyClose, reply: state.reply, recap: state.configureRecap })}`);
+          const expectedRecap = reduced || state.phase >= 10 ? 'true' : 'false';
+          const expectedEarlyClose = reduced || state.phase >= 9 ? 'closed-no-replacement' : state.phase >= 5 ? 'open' : 'hidden';
+          const expectedCRequest = reduced || state.phase >= 5 ? 'shown' : 'hidden';
+          const expectedCPending = reduced || state.phase >= 6 ? '600' : 'none';
+          const expectedCConfigured = reduced ? 'accepted' : state.phase === 7 ? 'configured' : state.phase >= 8 ? 'accepted' : 'hidden';
+          const expectedCHeadingPending = reduced || state.phase >= 9 ? 'closed' : state.phase >= 6 ? '600' : 'none';
+          const expectedCReply = reduced || state.phase >= 9 ? 'closed' : 'playing-400';
+          const expectedCSession = reduced || state.phase >= 5 ? 'C' : 'missing';
+          if (state.request !== expectedRequest || state.active !== '400' || state.pending !== expectedPending || state.configured !== expectedConfigured || state.earlyClose !== expectedEarlyClose || state.cRequest !== expectedCRequest || state.cPending !== expectedCPending || state.cHeadingPending !== expectedCHeadingPending || state.cConfigured !== expectedCConfigured || state.cReply !== expectedCReply || state.cSession !== expectedCSession || state.cReplyId !== expectedCSession || state.reply !== expectedReply || state.configureRecap !== expectedRecap) {
+            fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ request: state.request, active: state.active, pending: state.pending, configured: state.configured, earlyClose: state.earlyClose, cRequest: state.cRequest, cPending: state.cPending, cHeadingPending: state.cHeadingPending, cConfigured: state.cConfigured, cReply: state.cReply, cSession: state.cSession, cReplyId: state.cReplyId, reply: state.reply, recap: state.configureRecap })}`);
           }
         }
         const finalRequired = STEP === 1
@@ -253,12 +266,16 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         }
         if (STEP === 2 && state.phase === FINAL_PHASE) {
           const earlyRequired = width < 600
-            ? (lang === 'zh' ? ['C：接受 600', '提前关闭', 'pending 未用', '从注册表移除 C', '取消并等待输入 task', '旧 400 关闭', '无新 TTS', 'accepted ≠ 重建', '600−400=200 ms', '何时替换'] : ['C: accepted 600', 'early close', 'pending unused', 'remove C from registry', 'cancel + await input task', 'old 400 closed', 'no new TTS', 'accepted ≠ rebuild', '600−400=200 ms', 'WHEN REPLACE'])
-            : (lang === 'zh' ? ['C：接受 600', '不重建', '回答结束前关闭', '从 session 注册表移除 C', '取消并等待 C 的输入 task', '旧 400 关闭', 'pending 600 未用', '无新 TTS'] : ['C: accepted 600', 'no rebuild', 'close before reply ends', 'remove C from session registry', "cancel + await C's input task", 'old 400 closes', 'pending 600 unused', 'no new TTS']);
+            ? (lang === 'zh'
+              ? ['C 已关闭', '接受的 600 ms 没有重建', 'C append', 'payload.type=configure', 'pending: nodes.tts.sentence_pause_ms=600', 'C session：configured', 'C hooks：accepted', 'registry：C 已移除', 'input task：cancel + await = 停止并等待', '旧 400 关闭', 'pending 未用', '无新 TTS', '600−400=200 ms', '何时替换']
+              : ['C CLOSED', 'accepted 600 ms did not rebuild', 'C append', 'payload.type=configure', 'pending: nodes.tts.sentence_pause_ms=600', 'C session: configured', 'C hooks: accepted', 'registry: C removed', 'input task: cancel + await = stop + wait', 'old 400 closed', 'pending unused', 'no new TTS', '600−400=200 ms', 'when replace'])
+            : (lang === 'zh'
+              ? ['C · 独立反例 · 已关闭', '接受的 600 ms 没有重建', 'C append', 'payload.type=configure', 'C pending: nodes.tts.sentence_pause_ms=600', 'C ComponentSession', 'configured', 'C ComponentHooks.append', 'accepted', 'C 关闭：从 session 注册表移除 C', 'C 输入 task：cancel + await = 停止并等待结束', 'C 旧 400 关闭', 'pending 600 未用', '无新 TTS', '接受不会回头重建当前请求']
+              : ['C · INDEPENDENT · CLOSED', 'accepted 600 ms did not rebuild', 'C append', 'payload.type=configure', 'C pending: nodes.tts.sentence_pause_ms=600', 'C ComponentSession', 'configured', 'C ComponentHooks.append', 'accepted', 'C close: remove C from session registry', 'C input task: cancel + await = stop and wait for it to end', 'C old 400 closed', 'pending 600 unused', 'no new TTS', 'acceptance never rebuilt its active request']);
           for (const required of earlyRequired) if (!state.visibleText.toLowerCase().includes(required.toLowerCase())) fail(scope, `final early-close evidence missing ${required}`);
         }
         if (states.length === 1 && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-early.png`, await page.screenshot());
-        if (((STEP === 4 && [4, 5].includes(state.phase)) || (STEP === 2 && state.phase === 5)) && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
+        if (((STEP === 4 && [4, 5].includes(state.phase)) || (STEP === 2 && [5, 8, 9].includes(state.phase))) && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
         if (state.phase === FINAL_PHASE && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) writeFileSync(`${OUT}s${STEP}-${scope}-final.png`, await page.screenshot());
       }
       if (seen.has(FINAL_PHASE) || (reduced && seen.size)) break;
@@ -326,7 +343,7 @@ async function deepEntry(lang, width, height) {
     const deepRequired = STEP === 1
       ? (lang === 'zh' ? ['相同记录', '下一 prompt', '模型回答 A', '模型回答 B'] : ['same records from Ch. 18', 'next prompt', 'model reply A', 'model reply B'])
       : STEP === 2
-        ? (lang === 'zh' ? ['同一个当前模型回答', '同一个 session S', 'payload.type=configure', '输出读取器', 'ComponentHooks.append', 'accepted', '两个消费者', '另一个按源码构造的 session C', 'ComponentHooks.close', 'ComponentSession.close', 'apply_pending', '不会回头重建', 'C 保持关闭'] : ['same current model reply from Ch. 18', 'same session S', 'payload.type=configure', 'session output reader', 'ComponentHooks.append', 'accepted', 'both consumers', 'separate source-derived session C', 'ComponentHooks.close', 'ComponentSession.close', 'never calls apply_pending', 'did not retroactively rebuild', 'C remains closed'])
+        ? (lang === 'zh' ? ['同一个当前模型回答', '同一个 session S', 'payload.type=configure', '输出读取器', 'ComponentHooks.append', 'accepted', '两个消费者', '带独立边框的 C 卡', 'C 展示自己的 append', 'registry', 'input task', 'cancel + await', 'ComponentHooks.close', 'ComponentSession.close', 'apply_pending', '不会回头重建', 'C 保持关闭'] : ['same current model reply from Ch. 18', 'same session S', 'payload.type=configure', 'session output reader', 'ComponentHooks.append', 'accepted', 'both consumers', 'separate bordered C card', 'shows its own append', 'registry', 'input task', 'cancel + await', 'ComponentHooks.close', 'ComponentSession.close', 'never calls apply_pending', 'did not retroactively rebuild', 'C remains closed'])
         : STEP === 3
           ? (lang === 'zh' ? ['你好，又见面了。', '下一 prompt', '模型输出', 'append', 'replacement.adopt(self.component)', 'self.settings = settings', 'previous, self.component = self.component, replacement', '交换两个对象', '取消并等待', 'previous.close()', 'start()'] : ['你好，又见面了。', 'next prompt', 'model-output text', 'append', 'replacement.adopt(self.component)', 'self.settings = settings', 'previous, self.component = self.component, replacement', 'swaps the two objects', 'cancelled and awaited', 'previous.close()', 'start()'])
           : STEP === 4

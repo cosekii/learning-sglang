@@ -49,12 +49,14 @@ $$U=\{\mathrm{tts.sentence\_pause\_ms}:400\},\qquad S_{\mathrm{pause}}=400=2\tim
 
 ### 图上是什么
 
-- 回答 A 是 Ch. 18 的同一个当前模型回答，正在同一个 session S 中发声。蓝色 `SESSION S · ACTIVE TTS · REPLY A` 卡是现在正在使用的组件；`active` 表示回答 A 正在使用这个组件。它的停顿保持第 1 步创建的 400 ms。
+- 回答 A 是 Ch. 18 的同一个当前模型回答，正在同一个 session S 中发声。蓝色 S 栏在桌面写 `S · ACTIVE TTS · REPLY A · 400 ms`，在手机写 `S · REPLY A ACTIVE · 400 ms`。`active` 表示回答 A 正在使用这个组件，停顿保持第 1 步创建的 400 ms。
 - 客户端在已有 `/v1/session` 连接上发送 `append`。它的 session-control payload 含 `payload.type=configure` 和 `nodes.tts.sentence_pause_ms=600`。`configure` 表示请求修改这个节点的设置。
-- `pending` 表示先存下，留到以后。`ComponentSession.configure` 消费 payload，把 600 ms 存进 session S 的橙色 pending 卡，蓝色 active 卡仍是 400 ms。回答 A 不读取 pending 值。
+- `pending` 表示先存下，留到以后。`ComponentSession.configure` 消费 payload，把 600 ms 存进 session S 栏里的 pending 行，active 标题仍是 400 ms。回答 A 不读取 pending 值。
 - 随后 `ComponentSession` 向 session 输出读取器发出 `configured`，表示 TTS 节点已经处理请求。该方法返回后，`ComponentHooks.append` 再向客户端返回 `accepted`，确认这次 append。末相保留两个事件和两个消费者。两个事件都不表示 600 ms 已经启用。
-- 另一个按源码构造的 session C 给出提前关闭反例。它的 active TTS 回答同样接受了 pending 600 ms，但 C 在回答结束前关闭。台上用白话展示：C 从 session 注册表移除，它的输入 task 被取消并等待结束，旧的 400 ms 组件关闭。pending 600 ms 没有启用，也没有创建新 TTS，所以接受的更新不会回头重建 C 的当前请求。手机末相同样保留这些结果，不只保留关闭结果。
-- 末相同时保留两份记录。S 展示 `append(configure) → pending 600 → configured → accepted` 和 `600 − 400 = 200 ms`。C 展示接受 600、提前关闭、从注册表移除、取消并等待输入 task、旧 400 关闭、pending 600 未用，以及没有新 TTS。接受的更新没有重建 C。问题只跟随 S：它的 pending 值何时才能替换 active 值？
+- 两种视口的顶部都把 `registry` 解释为服务器登记的 session，把 `input task` 解释为读取组件输入的工作。桌面还在顶部把 `cancel + await` 解释为停止这份工作并等待它结束；手机把同一解释放在 C 的关闭行。
+- S 的 `accepted` 之后，才出现带独立边框的 C 卡。卡片标明这是反例，回答 C 正以 400 ms 发声，pending 为空。随后 C 展示自己的 `append` 和 `payload.type=configure`，`nodes.tts.sentence_pause_ms=600` 变成 pending，`configured` 交给 session 输出读取器，`accepted` 交给客户端。完整输入链结束后，C 才在回答结束前关闭。
+- C 的关闭行用白话展示：C 从 session 注册表移除，它的输入 task 被取消并等待结束，旧的 400 ms 组件关闭。pending 600 ms 没有启用，也没有创建新 TTS，所以接受的更新不会回头重建 C 的当前请求。S 在自己的卡片里保持 active，不受影响。手机末相也保留 C 的移除、取消等待、关闭结果和完整输入链。
+- 末相同时保留两份记录。S 展示 `append(configure) → pending 600 → configured → accepted` 和 `600 − 400 = 200 ms`。C 也保留自己的 append 和两个事件，以及接受 600、提前关闭、从注册表移除、取消并等待输入 task、旧 400 关闭、pending 600 未用和没有新 TTS。接受的更新没有重建 C。问题只跟随 S：它的 pending 值何时才能替换 active 值？
 
 ### 公式
 
@@ -101,7 +103,7 @@ C 是按源码构造的反例，不是公开测试 fixture。`ComponentHooks.clo
 
 第 3 步只跟随 S。回答 A 结束后，同一个回答 B 的构造中文输出 `"你好，又见面了。"` 交给 TTS。这次模型回答文字的 append 发现 `can_replace()` 为真，先启用 pending 的 600 ms，再让新 TTS 节点处理这段文字。C 保持关闭，不提供 replacement。
 
-来源：`sglang_omni/serve/session_wire.py:19-30,103-155,166-181`；`sglang_omni/proto/session.py:42-50,113-149`；`sglang_omni/proto/streams.py:15,39,48-49,85`；`sglang_omni/models/streaming_cascade/session.py:110-211,263-276`；`sglang_omni/models/streaming_cascade/config.py:587-629`；`sglang_omni/models/streaming_cascade/base.py:340-347`；`sglang_omni/models/streaming_cascade/synthesizers.py:133-146,449-457,482-503`。
+来源：`sglang_omni/serve/session_wire.py:19-30,103-155,166-181`；`sglang_omni/proto/session.py:42-50,113-149`；`sglang_omni/proto/streams.py:15,39,48-49,85`；`sglang_omni/models/streaming_cascade/session.py:110-215,273-286,291-296`；`sglang_omni/models/streaming_cascade/config.py:587-629`；`sglang_omni/models/streaming_cascade/base.py:340-347`；`sglang_omni/models/streaming_cascade/synthesizers.py:133-146,449-457,482-503`。
 
 ## 第 3 步 · 回答 B 的文字启用 600 ms
 

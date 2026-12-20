@@ -9,17 +9,17 @@
 
 ## 2026-12-20 · Omni-204 作者返工：Step 2 提前关闭反例
 
-**作者材料，finding 保持开放，不转成协调 verdict。** general reviewer 首轮为 **NO-GO：11/12、20/24、2 内容洞、1 最终显示洞**，指出手机末相漏掉 C 的移除和取消等待、关闭操作缺少白话、`configured · tts` 与台上不符、未画出的 `adopt`／`start` 混进图上数字，以及中文取消动作主语错误。逐项修正后，同一 reviewer 终审 **scoped GO：Ch.19 Step 2 与 Step 1→2→3 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。
+**作者材料，finding 保持开放，不转成协调 verdict。** general reviewer 首轮为 **NO-GO：11/12、20/24、2 内容洞、1 最终显示洞**，指出手机末相漏掉 C 的移除和取消等待、关闭操作缺少白话、`configured · tts` 与台上不符、未画出的 `adopt`／`start` 混进图上数字，以及中文取消动作主语错误。逐项修正后曾 scoped GO。后续定点复审又发现 close 引用错误和 C 没有独立可见身份；新一轮返工改为 S／C 两条独立卡片链、11 相，修正 `pending none` 与 pending 600 的矛盾、append 引用和旧 deep。general reviewer 最终 **scoped content GO：Ch.19 Step 2 与 Step 1→2→3 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**；最终 artifact 复核同样 **GO，stale evidence 0**，must-fix 0。
 
 | 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
 |---|---:|---|---:|---:|---|
 | 2（含 Step 1→2→3 接缝） | 12 | S 先把 600 ms 存到以后，回答 A 仍用 400 ms；C 提前关闭，所以存下的 600 ms 没有用上。 | 24 | 0 / 0 | GO · 作者材料 |
 
-- S 保留 append→pending 600→configured→accepted，回答 A 和 active TTS 仍用 400 ms。独立的 C 接受 pending 600 后在回答结束前关闭：从 session 注册表移除、取消并等待输入 task、旧 400 关闭、pending 未用、没有新 TTS，接受的更新不会重建当前请求。手机末相和 reduced-motion 保留整条结果，Step 3 只跟随 S。
-- 固定 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf` 的 `session.py:150-211,263-276`。`ComponentHooks.close` 先 pop C，`ComponentSession.close` 设置 `is_closing`，取消并 gather 旧输入 task，再关闭当前组件；close 路径没有 `apply_pending`，因此不会 build、adopt 或 start replacement。C 是按源码构造的反例，未运行真实 session、服务器或 Python 测试。
-- `.bot/out/omni19-audit/report-s2.json` 为 **13 entries、79 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。覆盖英中桌面与 360／390／430 px、direct／previous、七相、双语抽屉、ARIA、对象身份、关闭顺序、文字几何与实际字号。最低桌面／手机可见字 **11.000042／10.999994 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
-- 最终恢复 `ready:false` 后 build **145 页**；transcript 双跑同 SHA-256 `291b5f00279c705f781f8fb083e259ead40d599accddded62bd86d43bbdb27b9`、4 steps、0 flags；Step 2 readability **0**；deep-check、zh-check、英文章节与中文 Step 2 三宽 mobile 全过；`git diff --check` 通过。transcript 索引未加入本章。
-- 代表图 `.bot/out/omni19-audit/s2-zh-390-direct-final.png`、`s2-zh-390-direct-p5.png` 与 `s2-en-1440-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4789** dev server，轮末关闭。下一单元取 Omni-205。
+- S 在自己的卡片里保留 append→pending 600→configured→accepted，回答 A 和 active TTS 始终用 400 ms。独立的 C 也在自己的卡片里先展示 append→pending 600→configured→accepted，再于回答结束前关闭：从 session 注册表移除、取消并等待输入 task、旧 400 关闭、pending 未用、没有新 TTS，接受的更新不会重建当前请求。手机末相和 reduced-motion 保留两条完整链，Step 3 只跟随 S。
+- 固定 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf` 的 `session.py:150-215,273-286,291-296`；其中 `273-286` 覆盖 append 的 `payload.data={"accepted":true}` 与 return，`208-215` 是 `ComponentSession.close`，`291-296` 是 `ComponentHooks.close`。后者先 pop C，前者设置 `is_closing`，取消并 gather 旧输入 task，再关闭当前组件；close 路径没有 `apply_pending`，因此不会 build、adopt 或 start replacement。C 是按源码构造的反例，未运行真实 session、服务器或 Python 测试。
+- `.bot/out/omni19-audit/report-s2.json` 为 **13 entries、123 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。覆盖英中桌面与 360／390／430 px、direct／previous、11 相、双语抽屉、ARIA、S／C 对象身份、C 的完整输入与关闭顺序、文字几何与实际字号。最低桌面／手机可见字 **11.000042／10.999994 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- 最终恢复 `ready:false` 后 build **145 页**；transcript 双跑同 SHA-256 `814bc79adaf81ed47ec03e667e76025789388baf2e0905871907e9e23f3d1092`、4 steps、0 flags；Step 2 readability **0**；deep-check、zh-check、英文章节与中文 Step 2 三宽 mobile 全过；`git diff --check` 通过。transcript 索引未加入本章。
+- 代表图 `.bot/out/omni19-audit/s2-zh-390-direct-final.png`、`s2-zh-390-direct-p5.png`、`s2-zh-390-direct-p8.png`、`s2-zh-390-direct-p9.png` 与 `s2-en-1440-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4789** dev server，轮末关闭。下一单元取 Omni-205。
 
 ## 2026-12-20 · Omni-203 作者返工：Step 4 独立测试、auto 反例与章末接缝
 
