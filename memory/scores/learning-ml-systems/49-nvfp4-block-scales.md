@@ -1,5 +1,19 @@
 # 第 49 章评分卡
 
+## 2026-12-19 Step 6：`.warpx4` 的四个 TMEM 副本（待协调固定复审）
+
+- **范围**：只新增 Step 6 与 Step 5→6 接缝，章保持 `ready:false`。Step 5 的收尾和双语 Next 改为指向已写出的 Step 6；Steps 1–4 不重做，其他章和其他书不改。
+- **机制与来源**：固定 `Awesome/kernels/data_layout.md:289-322` 和 MLC 同节。`SFA[64,2]` 从 local lane 0、TCol 2、byte 2、offset 10 B 出发，`.warpx4` 把同一 base tile 组播到四个 32-lane partition。逐相计算 `TLane=local_lane+32p`，得到 `(0,2,2)`、`(32,2,2)`、`(64,2,2)`、`(96,2,2)`；TCol、byte 和局部 offset 不变。`R[4:32@TLane]` 记录四个物理副本，不增加逻辑乘数。SFB 和性能不展开。
+- **舞台与接缝**：七相依次显示来源、MMA 消费者和 `.warpx4` 规则、四个副本及最终复制账。末相与 reduced-motion 保留来源、四个地址、`R[4:32@TLane]`、一个逻辑字节到四个副本、MMA 消费者，以及第 5 步不同来源格与第 6 步同一来源副本的对照。手机也保留 MMA 消费者和完整地址。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在。general reviewer 首轮 NO-GO，指出手机缺 MMA 消费者、deep 把消费者归错相位、Awesome 引用从 292 而非 289 开始；逐项修复并加断言后，同一 reviewer 终审 **scoped GO：Step 6 与 Step 5→6 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「同一个字节被抄到四个区域，行号依次是 0、32、64、96，其他位置不变。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml49-step6-final4/report-s6.json` 为 **13 entries、79 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；Step 5 接缝 `.bot/out/ml49-step6-seam-s5-final4/report-s5.json` 为 **13 entries、68 states＋8 deep states、failures=[]**。最低桌面／手机字 **10.80625／10.08333 CSS px**，controls 最大底边 **837.734375 < 844**。负控 `.bot/out/ml49-step6-negative-final/report-s6.json` 把可见 `(32,2,2)` 改成 `(32,2,3)`，得到 **59** 个预期失败并以 1 退出，8 个 deep entries 均完成。
+- **硬门**：最终 build **144 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `faf479714c8edec32f450c54db129ced28770f1f22f22b7aecec4e80e8dda795`、6 steps、0 flags；Step 6 readability **0**；deep-check **ok（6 steps）**；zh-check **all clear**；英文章节与中文 Step 6 的三宽 mobile 均通过；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml49-step6-final4/s6-zh-390-direct-p6.png`。作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取最老合格 ML 项。协调 finding 新增／关闭 **0／0**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 6（含 Step 5→6 接缝） | 12 | 同一个字节被抄到四个区域，行号依次是 0、32、64、96，其他位置不变。 | 24 | 0 | 0 |
+
 ## 2026-12-19 Step 5 复审修正：phase-0 措辞与 draft 收尾（待协调固定复审）
 
 - **范围**：只修 Step 5 的两处读者问题。phase 0 改为「第 4 步已把这个逻辑字节装箱；现在找它的位置」，captionZh 补「在 local lane 0 内」；末相和双语 deep 的 Next 不再指向未写的 Step 6 或使用未定义的 TMEM／partition，而是在 offset 10 B 结束本稿。章保持 `ready:false`。

@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BLOCK_SCALE_K, BLOCK_SCALE_NVFP4_K_BLK, BLOCK_SCALE_SF_K, BLOCK_SCALE_BLOCKS, BLOCK_SCALE_PROBES, BLOCK_SCALE_EXAMPLE, BLOCK_SCALE_SCALED_SUM, BLOCK_SCALE_C, BLOCK_SCALE_D, BLOCK_SCALE_M, BLOCK_SCALE_SCALE_BYTES, BLOCK_SCALE_SFA_BYTES, BLOCK_SCALE_BASE_LANES, BLOCK_SCALE_BASE_BITS_PER_LANE, BLOCK_SCALE_BASE_BYTES_PER_LANE, BLOCK_SCALE_BASE_TILE_BYTES, BLOCK_SCALE_TCOL_BYTES, BLOCK_SCALE_M_GROUP_COUNT, BLOCK_SCALE_PACK_GROUPS, BLOCK_SCALE_OFFSET_EXAMPLE, BLOCK_SCALE_OFFSET_TARGET, BLOCK_SCALE_OFFSET_LIST } from '../../ml-sys/numbers';
+  import { BLOCK_SCALE_K, BLOCK_SCALE_NVFP4_K_BLK, BLOCK_SCALE_SF_K, BLOCK_SCALE_BLOCKS, BLOCK_SCALE_PROBES, BLOCK_SCALE_EXAMPLE, BLOCK_SCALE_SCALED_SUM, BLOCK_SCALE_C, BLOCK_SCALE_D, BLOCK_SCALE_M, BLOCK_SCALE_SCALE_BYTES, BLOCK_SCALE_SFA_BYTES, BLOCK_SCALE_BASE_LANES, BLOCK_SCALE_BASE_BITS_PER_LANE, BLOCK_SCALE_BASE_BYTES_PER_LANE, BLOCK_SCALE_BASE_TILE_BYTES, BLOCK_SCALE_TCOL_BYTES, BLOCK_SCALE_M_GROUP_COUNT, BLOCK_SCALE_PACK_GROUPS, BLOCK_SCALE_OFFSET_EXAMPLE, BLOCK_SCALE_OFFSET_TARGET, BLOCK_SCALE_OFFSET_LIST, BLOCK_SCALE_PARTITION_SIZE, BLOCK_SCALE_PARTITIONS, BLOCK_SCALE_REPLICATION_STRIDE, BLOCK_SCALE_PHYSICAL_COPIES } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -148,6 +148,32 @@
       phoneZh: `目标 offset = ${offsetTarget.byteOffset} B · 复制和 SFB 暂不展开`,
     },
   ];
+  const replicationActions: Action[] = [
+    {
+      en: `Step 5 located SFA[${offsetTarget.m},${offsetTarget.sfk}] at local lane ${offsetTarget.localLane}, TCol ${offsetTarget.tcol}, byte ${offsetTarget.byte}, offset ${offsetTarget.byteOffset} B.`,
+      zh: `第 5 步把 SFA[${offsetTarget.m},${offsetTarget.sfk}] 定位到 local lane ${offsetTarget.localLane}、TCol ${offsetTarget.tcol}、byte ${offsetTarget.byte}、offset ${offsetTarget.byteOffset} B。`,
+      phoneEn: `Step 5 · SFA[${offsetTarget.m},${offsetTarget.sfk}] · lane ${offsetTarget.localLane} · TCol ${offsetTarget.tcol} · byte ${offsetTarget.byte} · ${offsetTarget.byteOffset} B`,
+      phoneZh: `第 5 步 · SFA[${offsetTarget.m},${offsetTarget.sfk}] · lane ${offsetTarget.localLane} · TCol ${offsetTarget.tcol} · byte ${offsetTarget.byte} · ${offsetTarget.byteOffset} B`,
+    },
+    {
+      en: `The MMA reads four ${BLOCK_SCALE_PARTITION_SIZE}-lane partitions. .warpx4 multicasts the packed tile to each one.`,
+      zh: `MMA 读取四个 ${BLOCK_SCALE_PARTITION_SIZE}-lane partition。.warpx4 把装好的 tile 组播到每一个。`,
+      phoneEn: `4 partitions × ${BLOCK_SCALE_PARTITION_SIZE} lanes · .warpx4 copies the tile`,
+      phoneZh: `4 个 partition × ${BLOCK_SCALE_PARTITION_SIZE} lane · .warpx4 复制 tile`,
+    },
+    ...BLOCK_SCALE_PARTITIONS.map((partition): Action => ({
+      en: `p=${partition.p}: TLane = ${offsetTarget.localLane} + ${BLOCK_SCALE_REPLICATION_STRIDE}×${partition.p} = ${partition.tlane}. The same byte is now at (${partition.tlane},${partition.tcol},${partition.byte}).`,
+      zh: `p=${partition.p}：TLane = ${offsetTarget.localLane} + ${BLOCK_SCALE_REPLICATION_STRIDE}×${partition.p} = ${partition.tlane}。同一个字节到了 (${partition.tlane},${partition.tcol},${partition.byte})。`,
+      phoneEn: `p=${partition.p} · TLane=${offsetTarget.localLane}+${BLOCK_SCALE_REPLICATION_STRIDE}×${partition.p}=${partition.tlane} · (${partition.tlane},${partition.tcol},${partition.byte})`,
+      phoneZh: `p=${partition.p} · TLane=${offsetTarget.localLane}+${BLOCK_SCALE_REPLICATION_STRIDE}×${partition.p}=${partition.tlane} · (${partition.tlane},${partition.tcol},${partition.byte})`,
+    })),
+    {
+      en: `R[4:${BLOCK_SCALE_REPLICATION_STRIDE}@TLane] records ${BLOCK_SCALE_PHYSICAL_COPIES} copies. Step 5's four cells held different source bytes.`,
+      zh: `R[4:${BLOCK_SCALE_REPLICATION_STRIDE}@TLane] 记录 ${BLOCK_SCALE_PHYSICAL_COPIES} 个副本。第 5 步的四个格是不同的来源字节。`,
+      phoneEn: `R4 = ${BLOCK_SCALE_PHYSICAL_COPIES} copies · Step 5 held different cells`,
+      phoneZh: `R4 = ${BLOCK_SCALE_PHYSICAL_COPIES} 个副本 · 第 5 步是不同格`,
+    },
+  ];
   const steps = [{
     caption: `NVFP4 shares one scale across 16 K values. K=${BLOCK_SCALE_K} therefore needs four scale blocks.`,
     captionZh: `NVFP4 每 16 个 K 值共用一个乘数。K=${BLOCK_SCALE_K} 因此分成 4 组。`,
@@ -168,6 +194,10 @@
     caption: `SFA[${offsetTarget.m},${offsetTarget.sfk}] selects TCol ${offsetTarget.tcol} and byte ${offsetTarget.byte}. Its offset is ${offsetTarget.tcol}×4+${offsetTarget.byte}=${offsetTarget.byteOffset} B inside local lane ${offsetTarget.localLane}.`,
     captionZh: `SFA[${offsetTarget.m},${offsetTarget.sfk}] 在 TCol ${offsetTarget.tcol} 的第 ${offsetTarget.byte} 字节。在 local lane 0 内，offset=${offsetTarget.tcol}×4+${offsetTarget.byte}=${offsetTarget.byteOffset} B。`,
     actions: offsetActions, desktopH: 600, phoneH: 360,
+  }, {
+    caption: `.warpx4 copies SFA[${offsetTarget.m},${offsetTarget.sfk}] into four partitions. TLane becomes 0, 32, 64, 96; TCol and byte stay ${offsetTarget.tcol}.`,
+    captionZh: `.warpx4 把 SFA[${offsetTarget.m},${offsetTarget.sfk}] 复制到四个 partition。TLane 变为 0、32、64、96；TCol 和 byte 仍为 ${offsetTarget.tcol}。`,
+    actions: replicationActions, desktopH: 600, phoneH: 360,
   }];
 
   let step = $state(0);
@@ -224,6 +254,7 @@
   const runningTotal = $derived(runningTotals[completedBlocks]);
   const scaledBlockState = (index: number) => phase < index + 1 ? 'waiting' : phase === index + 1 ? 'current' : 'complete';
   const packGroupState = (index: number) => phase < index + 2 ? 'waiting' : phase === index + 2 ? 'current' : 'complete';
+  const replicaState = (p: number) => phase < p + 2 ? 'waiting' : phase === p + 2 ? 'current' : 'complete';
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -467,7 +498,7 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('base packing only · no replication or GPU run', '仅 base packing · 未展开复制 · 未运行 GPU') : t('base packing only · replication and performance not covered · no GPU ran', '仅 base packing · 不展开复制和性能 · 未运行 GPU')}</text>
-      {:else}
+      {:else if step === 4}
         <text x={phone ? 8 : 20} y={phone ? 20 : 30} class="title">{phone ? t(`SFA[${offsetTarget.m},${offsetTarget.sfk}] → offset ${offsetTarget.byteOffset} B`, `SFA[${offsetTarget.m},${offsetTarget.sfk}] → offset ${offsetTarget.byteOffset} B`) : t('Find one SFA byte inside local lane 0', '在 local lane 0 内找到一个 SFA 字节')}</text>
         <text x={phone ? 8 : 20} y={phone ? 38 : 52} class="label">{phone ? t('Step 4 chose TCol · sfk picks one byte', '第 4 步选好 TCol · sfk 再选一个 byte') : t('Step 4 chose the TCol; sfk now selects one byte inside its 4 B cell.', '第 4 步选好 TCol；sfk 再在这个 4 B 格内选一个 byte。')}</text>
         <text x={phone ? 8 : 20} y={phone ? 54 : 72} class="label">{phone ? 'byte = sfk · byte_offset = TCol × 4 + byte' : t('byte = sfk · byte_offset = TCol × 4 + byte · offset = byte position inside one local lane', 'byte = sfk · byte_offset = TCol × 4 + byte · offset = 一个 local lane 内的字节位置')}</text>
@@ -538,9 +569,84 @@
             <text x={phone ? 245 : 618} y={phone ? 329 : 531} class="tag">{t('current', '当前')}</text>
           </g>
         {:else}
-          <text x={phone ? 8 : 20} y={phone ? 330 : 550} class="action">{phone ? t('Draft end: 10 B. No copies or SFB yet.', '本稿在 offset 10 B 结束。复制和 SFB 暂不展开。') : t('Draft end: offset 10 B. Replication and SFB are not covered yet.', '本稿在 offset 10 B 结束。复制和 SFB 暂不展开。')}</text>
+          <text x={phone ? 8 : 20} y={phone ? 330 : 550} class="action">{phone ? t('Next: how does this byte reach four partitions?', '下一步：这个字节怎样到达四个 partition？') : t('Next: how does this byte reach four TMEM partitions?', '下一步：这个字节怎样到达四个 TMEM partition？')}</text>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('offset only · no replication or GPU run', '只讲 offset · 未展开复制 · 未运行 GPU') : t('base-tile offset only · .warpx4 replication and performance not covered · no GPU ran', '只讲 base-tile offset · 不展开 .warpx4 复制和性能 · 未运行 GPU')}</text>
+      {:else}
+        <text x={phone ? 8 : 20} y={phone ? 20 : 30} class="title">{phone ? t(`SFA[${offsetTarget.m},${offsetTarget.sfk}] → ${BLOCK_SCALE_PHYSICAL_COPIES} physical copies`, `SFA[${offsetTarget.m},${offsetTarget.sfk}] → ${BLOCK_SCALE_PHYSICAL_COPIES} 个物理副本`) : t('One logical SFA byte, four TMEM addresses', '一个逻辑 SFA 字节，四个 TMEM 地址')}</text>
+        {#if phone}
+          <g data-mech="replica-rule" data-record="replica-rule" data-state={phase < 1 ? 'waiting' : phase === 1 ? 'current' : 'complete'} data-values={`qualifier=.warpx4;partitions=${BLOCK_SCALE_PHYSICAL_COPIES};lanesPerPartition=${BLOCK_SCALE_PARTITION_SIZE};multicast=base-tile`} class:current-field={phase === 1}>
+            <text x="8" y="38" class="label">{t('.warpx4 = one base tile → four TMEM partitions', '.warpx4 = 一个 base tile → 四个 TMEM partition')}</text>
+          </g>
+        {:else}
+          <text x="20" y="52" class="label">{t('.warpx4 = multicast the packed base tile into four TMEM partitions', '.warpx4 = 把装好的 base tile 组播到四个 TMEM partition')}</text>
+        {/if}
+        <text x={phone ? 8 : 20} y={phone ? 54 : 72} class="label">{phone ? t(`partition = ${BLOCK_SCALE_PARTITION_SIZE} lanes read by the MMA`, `partition = MMA 读取的 ${BLOCK_SCALE_PARTITION_SIZE} 个 lane`) : t(`partition = one ${BLOCK_SCALE_PARTITION_SIZE}-lane region read by the MMA · Ch. 48 Step 4`, `partition = MMA 读取的一个 ${BLOCK_SCALE_PARTITION_SIZE}-lane 区域 · 第 48 章第 4 步`)}</text>
+        <text x={phone ? 8 : 20} y={phone ? 72 : 94} class="action">{actionText}</text>
+
+        <g data-mech="replica-source" data-record="replica-source" data-state={phase === 0 ? 'current' : 'complete'} data-values={`SFA=${offsetTarget.m},${offsetTarget.sfk};localLane=${offsetTarget.localLane};TCol=${offsetTarget.tcol};byte=${offsetTarget.byte};byteOffset=${offsetTarget.byteOffset};logicalBytes=1`} class:current-field={phase === 0}>
+          <rect x={phone ? 8 : 20} y={phone ? 82 : 126} width={phone ? 284 : 220} height={phone ? 42 : 266} rx="8" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+          {#if phone}
+            <text x="18" y="97" class="boxtitle">{t('STEP 5 · ONE LOGICAL BYTE', '第 5 步 · 一个逻辑字节')} · SFA[{offsetTarget.m},{offsetTarget.sfk}]</text>
+            <text x="18" y="115" class="mono">lane {offsetTarget.localLane} · TCol {offsetTarget.tcol} · byte {offsetTarget.byte} · {offsetTarget.byteOffset} B</text>
+          {:else}
+            <text x="34" y="151" class="boxtitle">{t('STEP 5 · BASE TILE', '第 5 步 · base tile')}</text>
+            <text x="34" y="183" class="total">SFA[{offsetTarget.m},{offsetTarget.sfk}]</text>
+            <text x="34" y="216" class="mono">local_lane = {offsetTarget.localLane}</text>
+            <text x="34" y="246" class="mono">TCol = {offsetTarget.tcol} · byte = {offsetTarget.byte}</text>
+            <text x="34" y="276" class="mono">offset = {offsetTarget.tcol}×4+{offsetTarget.byte} = {offsetTarget.byteOffset} B</text>
+            <text x="34" y="326" class="boxtitle">{t('ONE LOGICAL BYTE', '一个逻辑字节')}</text>
+            <text x="34" y="356" class="small">{t('located, not copied yet', '已定位，还没有复制')}</text>
+          {/if}
+        </g>
+
+        {#if !phone}
+          <g data-mech="replica-rule" data-record="replica-rule" data-state={phase < 1 ? 'waiting' : phase === 1 ? 'current' : 'complete'} data-values={`qualifier=.warpx4;partitions=${BLOCK_SCALE_PHYSICAL_COPIES};lanesPerPartition=${BLOCK_SCALE_PARTITION_SIZE};multicast=base-tile`} class:current-field={phase === 1}>
+            <text x="275" y="246" class="tag" text-anchor="middle">.warpx4</text>
+            <path d="M246 264 H304" fill="none" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width="2" />
+            <path d="M296 256 L304 264 L296 272" fill="none" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width="2" />
+          </g>
+          <text x="310" y="114" class="small">(TLane, TCol, byte) · {t('same byte, four copies', '同一个字节，四个副本')}</text>
+        {/if}
+
+        {#each BLOCK_SCALE_PARTITIONS as partition}
+          {@const y = phone ? 132 + partition.p * 38 : 126 + partition.p * 70}
+          <g data-mech="replica-partition" data-record={`replica-p-${partition.p}`} data-state={replicaState(partition.p)} data-values={`p=${partition.p};start=${partition.start};end=${partition.end};TLane=${partition.tlane};TCol=${partition.tcol};byte=${partition.byte};byteOffset=${partition.byteOffset}`} class:current-field={phase === partition.p + 2}>
+            <rect x={phone ? 8 : 310} y={y} width={phone ? 284 : 390} height={phone ? 32 : 56} rx="7" fill={phase === partition.p + 2 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === partition.p + 2 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase < partition.p + 2 ? '4 3' : undefined} opacity={phase < partition.p + 2 ? 0.5 : 1} />
+            <text x={phone ? 18 : 324} y={y + (phone ? 11 : 20)} class="boxtitle">{phone ? `p${partition.p}` : `partition ${partition.p}`} · TLane {partition.start}{phone ? '–' : '…'}{partition.end}</text>
+            {#if phase >= partition.p + 2}
+              <text x={phone ? 18 : 324} y={y + (phone ? 25 : 43)} class="mono">{phone ? `(TLane,TCol,byte)=(${partition.tlane},${partition.tcol},${partition.byte}) · ${partition.byteOffset} B` : `TLane=${offsetTarget.localLane}+${BLOCK_SCALE_REPLICATION_STRIDE}×${partition.p}=${partition.tlane} → (${partition.tlane},${partition.tcol},${partition.byte}) · offset ${partition.byteOffset} B`}</text>
+            {:else}
+              <text x={phone ? 18 : 324} y={y + (phone ? 25 : 43)} class="small">{t('waiting for this copy', '等待写入这个副本')}</text>
+            {/if}
+          </g>
+        {/each}
+
+        <rect x={phone ? 8 : 20} y={phone ? 286 : 420} width={phone ? 284 : 680} height={phone ? 52 : 112} rx="8" fill="var(--panel)" stroke="var(--line)" />
+        {#if phase < FINAL_PHASE}
+          <g data-mech="replica-progress" data-record="replica-progress" data-state="updated" data-values={`completeCopies=${Math.max(0, Math.min(BLOCK_SCALE_PHYSICAL_COPIES, phase - 1))};totalCopies=${BLOCK_SCALE_PHYSICAL_COPIES};SFA=${offsetTarget.m},${offsetTarget.sfk}`}>
+            <text x={phone ? 18 : 34} y={phone ? 302 : 448} class="boxtitle">{t('copies written', '已写入副本')}: {Math.max(0, Math.min(BLOCK_SCALE_PHYSICAL_COPIES, phase - 1))}/{BLOCK_SCALE_PHYSICAL_COPIES} · SFA[{offsetTarget.m},{offsetTarget.sfk}]</text>
+            <text x={phone ? 18 : 34} y={phone ? 324 : 480} class="small">{t(`TCol=${offsetTarget.tcol} and byte=${offsetTarget.byte} stay unchanged`, `TCol=${offsetTarget.tcol} 和 byte=${offsetTarget.byte} 不变`)}</text>
+          </g>
+          <g data-mech="blue-key">
+            <rect x={phone ? 230 : 600} y={phone ? 286 : 500} width={phone ? 9 : 12} height={phone ? 9 : 12} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={phone ? 245 : 618} y={phone ? 295 : 511} class="tag">{t('current', '当前')}</text>
+          </g>
+        {:else}
+          <g data-mech="replica-final" data-record="replica-final" data-state="complete" data-values={`SFA=${offsetTarget.m},${offsetTarget.sfk};logicalBytes=1;physicalCopies=${BLOCK_SCALE_PHYSICAL_COPIES};TLanes=${BLOCK_SCALE_PARTITIONS.map((partition) => partition.tlane).join(',')};TCol=${offsetTarget.tcol};byte=${offsetTarget.byte};replication=R4:${BLOCK_SCALE_REPLICATION_STRIDE}@TLane`}>
+            {#if phone}
+              <text x="18" y="300" class="mono">R[4:{BLOCK_SCALE_REPLICATION_STRIDE}@TLane] · TLane={offsetTarget.localLane}+{BLOCK_SCALE_REPLICATION_STRIDE}·p</text>
+              <text x="18" y="316" class="boxtitle">{BLOCK_SCALE_PARTITIONS.map((partition) => partition.tlane).join(',')} · {t('1 logical byte → 4 copies', '1 逻辑字节 → 4 物理副本')}</text>
+              <text x="18" y="332" class="small">{t('MMA reads all 4 copies · Step 5: different cells', 'MMA 读取全部 4 份 · 第 5 步：不同格')}</text>
+            {:else}
+              <text x="34" y="444" class="total">TLane = local_lane + {BLOCK_SCALE_REPLICATION_STRIDE}·p = {offsetTarget.localLane} + {BLOCK_SCALE_REPLICATION_STRIDE}·p</text>
+              <text x="34" y="470" class="mono">R[4:{BLOCK_SCALE_REPLICATION_STRIDE}@TLane] · r=0,1,2,3 → offsets {BLOCK_SCALE_PARTITIONS.map((partition) => partition.tlane).join(',')}</text>
+              <text x="34" y="496" class="small">{t('Step 5: different source bytes change TCol · Step 6: copies change TLane', '第 5 步：不同来源字节改变 TCol · 第 6 步：副本改变 TLane')}</text>
+              <text x="34" y="520" class="boxtitle">{t(`Every partition reads SFA[${offsetTarget.m},${offsetTarget.sfk}] at TCol ${offsetTarget.tcol}, byte ${offsetTarget.byte}.`, `每个 partition 都在 TCol ${offsetTarget.tcol}、byte ${offsetTarget.byte} 读取 SFA[${offsetTarget.m},${offsetTarget.sfk}]。`)}</text>
+            {/if}
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('layout rule · SFB not expanded · no GPU ran', '布局规则 · 不展开 SFB · 未运行 GPU') : t('source layout and replication rules · SFB and performance not expanded · no instruction or GPU ran', '来源布局与复制规则 · 不展开 SFB 和性能 · 未运行指令或 GPU')}</text>
       {/if}
     </svg>
   </div>

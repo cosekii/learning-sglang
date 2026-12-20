@@ -3322,3 +3322,29 @@ if (BLOCK_SCALE_OFFSET_TARGET.m !== 64 || BLOCK_SCALE_OFFSET_TARGET.localLane !=
     || row.byteOffset !== row.tcol * BLOCK_SCALE_TCOL_BYTES + row.byte)) {
   throw new Error('NVFP4 SFA byte-offset account drifted');
 }
+
+// Chapter 49 Step 6: .warpx4 replicates the packed tile across four 32-lane TMEM partitions.
+export const BLOCK_SCALE_PARTITION_SIZE = BLOCK_SCALE_BASE_LANES;
+export const BLOCK_SCALE_PARTITIONS = Array.from({ length: 4 }, (_, p) => ({
+  p,
+  start: p * BLOCK_SCALE_PARTITION_SIZE,
+  end: (p + 1) * BLOCK_SCALE_PARTITION_SIZE - 1,
+  tlane: BLOCK_SCALE_OFFSET_TARGET.localLane + p * BLOCK_SCALE_PARTITION_SIZE,
+  tcol: BLOCK_SCALE_OFFSET_TARGET.tcol,
+  byte: BLOCK_SCALE_OFFSET_TARGET.byte,
+  byteOffset: BLOCK_SCALE_OFFSET_TARGET.byteOffset,
+}));
+export const BLOCK_SCALE_REPLICATION_STRIDE = BLOCK_SCALE_PARTITION_SIZE;
+export const BLOCK_SCALE_PHYSICAL_COPIES = BLOCK_SCALE_PARTITIONS.length;
+
+if (BLOCK_SCALE_PHYSICAL_COPIES !== 4
+  || BLOCK_SCALE_PARTITIONS.map((partition) => partition.tlane).join(',') !== '0,32,64,96'
+  || BLOCK_SCALE_PARTITIONS.some((partition) => partition.start !== partition.p * BLOCK_SCALE_PARTITION_SIZE
+    || partition.end - partition.start + 1 !== BLOCK_SCALE_PARTITION_SIZE
+    || partition.tlane !== BLOCK_SCALE_OFFSET_TARGET.localLane + partition.p * BLOCK_SCALE_REPLICATION_STRIDE
+    || partition.tcol !== BLOCK_SCALE_OFFSET_TARGET.tcol
+    || partition.byte !== BLOCK_SCALE_OFFSET_TARGET.byte
+    || partition.byteOffset !== BLOCK_SCALE_OFFSET_TARGET.byteOffset)
+  || BLOCK_SCALE_PARTITIONS[BLOCK_SCALE_PHYSICAL_COPIES - 1].end + 1 !== BLOCK_SCALE_M) {
+  throw new Error('NVFP4 .warpx4 replication account drifted');
+}

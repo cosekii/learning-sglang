@@ -220,7 +220,7 @@ Step 5 keeps the same base tile. It follows `SFA[64,2]` into TCol 2, byte 2 and 
 - The byte rule is `byte = sfk`. Phase 2 labels the four positions in every TCol as bytes 0, 1, 2 and 3, then selects byte 2 in TCol 2. An offset is a byte position inside one local lane. It is not a separate copy or a whole-TMEM linear address.
 - Phase 3 evaluates `byte_offset = TCol×4 + byte = 2×4+2 = 10 B`. The multiplication skips two complete four-byte TCol cells; adding byte 2 then selects the third byte inside TCol 2. The target cell retains `byte 2 · 10 B`.
 - Phase 4 compares `SFA[0,2]`, `SFA[32,2]`, `SFA[64,2]` and `SFA[96,2]`. They all have `sfk=2` and local lane 0, but their TCol values are 0, 1, 2 and 3. Their offsets are therefore 2, 6, 10 and 14 B. These are four different cells, not four copies.
-- Blue marks only the current source, coordinate, byte, formula or comparison. The final and reduced-motion frames retain all four TCol grids, the byte labels, the four sfk=2 offsets, and the complete target chain `SFA[64,2] → lane 0 → TCol 2 → byte 2 → 10 B`. The current swatch disappears. No copies have appeared yet. The closing line ends the draft at offset 10 B.
+- Blue marks only the current source, coordinate, byte, formula or comparison. The final and reduced-motion frames retain all four TCol grids, the byte labels, the four sfk=2 offsets, and the complete target chain `SFA[64,2] → lane 0 → TCol 2 → byte 2 → 10 B`. The current swatch disappears. No copies have appeared yet. The closing question asks how this byte reaches four TMEM partitions.
 
 ### Formula and symbols
 
@@ -264,4 +264,56 @@ The rule `byte = sfk`, `byte_offset = TCol·4 + byte`, the target `SFA[64,2]`, a
 
 ### Next
 
-This draft ends at offset 10 B. Replication and SFB are not covered yet.
+Step 6 keeps the same logical byte and follows `.warpx4`. It computes the byte's four physical `(TLane,TCol,byte)` addresses and contrasts them with Step 5's four different source cells.
+
+## Step 6 · Replicate one byte across four TMEM partitions
+
+> **In one line:** `.warpx4` copies `SFA[64,2]` into four 32-lane partitions, changing TLane to 0, 32, 64 and 96 while TCol and byte stay 2.
+
+### On the stage
+
+- Step 5's source card keeps one logical byte: `SFA[64,2]` at `local_lane=0`, `TCol=2`, `byte=2` and `byte_offset=10 B`. TMEM uses lane and column coordinates, introduced in Ch. 44 Step 1. The offset is a position inside a local lane, not a whole-TMEM linear address.
+- The header names the consumer throughout: a block-scaled MMA reads TMEM through four partitions. A partition is one 32-lane region, as Ch. 48 Step 4 showed, and each region must provide the complete scale tile. Phase 1 highlights the `.warpx4` rule, which multicasts the packed base tile into all four regions. Multicast means copying the same input to every destination.
+- Four phases then write the same record into partitions `p=0,1,2,3`. Their TLane ranges are `0…31`, `32…63`, `64…95` and `96…127`. Each completed row evaluates `TLane = local_lane + 32·p` and shows the resulting `(TLane,TCol,byte)` address. The addresses are `(0,2,2)`, `(32,2,2)`, `(64,2,2)` and `(96,2,2)`. TCol, byte and the local 10 B offset do not change.
+- The progress card counts completed physical copies from 0/4 to 4/4 while the logical source card stays singular. Blue marks only the current source, replication rule or destination. Waiting rows contain no address; each address appears when its own copy is written.
+- The final and reduced-motion frames retain the source, all four addresses, `TLane = local_lane + 32·p`, `R[4:32@TLane]`, and `1 logical byte → 4 physical copies`. Ch. 44 Step 3 introduced this R notation for recording physical copies. The closing comparison says that Step 5's four cells held different source bytes with different TCol values, whereas Step 6 holds copies of one source byte at different TLane values. Every partition can now read that same scale at TCol 2, byte 2. The phone keeps the same records and coordinates in shorter rows.
+
+### Formula and symbols
+
+$$\mathrm{TLane}=\mathrm{local\_lane}+32p$$
+
+$$\mathrm{R}[4:32@\mathrm{TLane}],\qquad r\in\{0,1,2,3\}$$
+
+The four replica indices produce TLane offsets `0, 32, 64, 96`. The R term records physical locations; it does not add logical scale factors.
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $\mathrm{local\_lane}$ | The byte's row slot inside the packed base tile; 0 | Step 5's source card |
+| $p$ | Partition index; 0, 1, 2 or 3 | Each destination row |
+| $\mathrm{TLane}$ | Physical TMEM lane coordinate after replication | `local_lane + 32·p` on each completed row |
+| $TCol$ | Four-byte column cell; stays 2 | Step 5 and every destination row |
+| $\mathrm{byte}$ | Byte position inside that TCol cell; stays 2 | Step 5 and every destination row |
+| $\mathrm{byte\_offset}$ | Byte position inside each local lane; stays 10 B | Step 5's `2×4+2=10 B` |
+| $r$ | Independent replica index used by the R notation | Ch. 44 Step 3 and the final R record |
+| $\mathrm{R}[4:32@\mathrm{TLane}]$ | Four physical copies separated by 32 TLane rows | The final replication account |
+
+### The numbers on the stage
+
+| Partition $p$ | Partition's TLane range | Evaluate $\mathrm{TLane}=0+32p$ | Physical `(TLane,TCol,byte)` | Local offset |
+|---:|---|---|---|---:|
+| 0 | `0…31` | `0+32×0=0` | `(0,2,2)` | 10 B |
+| 1 | `32…63` | `0+32×1=32` | `(32,2,2)` | 10 B |
+| 2 | `64…95` | `0+32×2=64` | `(64,2,2)` | 10 B |
+| 3 | `96…127` | `0+32×3=96` | `(96,2,2)` | 10 B |
+
+The four partitions cover `4 × 32 = 128` TLane rows. They hold four physical copies of one logical scale byte, not four new scale factors and not Step 5's four different rows `m=0,32,64,96`.
+
+### Source and scope
+
+The four-partition consumer rule, `.warpx4` multicast, `TLane = local_lane + 32·p`, the four addresses and `R[4:32@TLane]` come from [Modern GPU Programming for ML Systems, “Broadcasting Scale Factors Across Warps in TMEM” and “Representing Multiple Physical Locations with Replication”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_data_layout/index.md#broadcasting-scale-factors-across-warps-in-tmem), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`, and `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `kernels/data_layout.md:289-322`. The stage evaluates that layout rule exactly; it does not report an instruction result.
+
+**Not expanded in this deep dive:** SFB packing, `scale_vec` selectors, the instruction's completion protocol, physical copy timing and performance. No instruction, kernel, model or GPU ran.
+
+### Next
+
+This closes the planned six-step chain: K blocks, separate A/B scaling, D=100, base-tile packing, offset 10 and four physical copies. The chapter remains a draft with no ready successor and leaves no deferred question on the stage.

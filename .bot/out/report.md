@@ -1,3 +1,22 @@
+## lane k2 · 2026-12-19 · ML Systems Ch.49 Step 6：`.warpx4` 的四个 TMEM 副本
+
+- **起点与范围**：HEAD＝`e6e8deb041`，工作树干净。按 direction 继续当前写线，Ch.49 Steps 1–4 已有协调 scoped GO，Step 5 已推；只新增 Step 6 与 Step 5→6 接缝，并把 Step 5 的收尾和双语 Next 接到已写出的 Step 6。章保持 `ready:false`，不改 Steps 1–4、其他章、其他书或 `.bot/memory/`。生成检查用的临时 ready 和 transcript roster 行均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：固定 `Awesome/kernels/data_layout.md:289-322` 和 MLC 同节。第 5 步已把 `SFA[64,2]` 定位到 local lane 0、TCol 2、byte 2、offset 10 B。`.warpx4` 把同一 base tile 组播到四个 32-lane partition；逐相计算 `TLane=local_lane+32p`，得到 `(0,2,2)`、`(32,2,2)`、`(64,2,2)`、`(96,2,2)`，TCol、byte 和局部 offset 不变。`R[4:32@TLane]` 记录四个物理副本，不增加逻辑乘数。第 5 步的四个不同来源格与第 6 步的四个同一来源副本分开。SFB、复制耗时和性能不展开；未运行指令、kernel、模型或 GPU。
+- **舞台与接缝**：七相依次显示来源、MMA 消费者和 `.warpx4` 规则、四个副本及最终复制账。末相与 reduced-motion 保留来源、四个地址、`R[4:32@TLane]`、一个逻辑字节到四个副本、MMA 消费者，以及两种「四」的对照。手机也保留 MMA 消费者、完整地址和最终对照。Step 5 结尾问这个字节怎样到达四个 partition，Step 6 直接回答并闭合规划的六步链，不留下未回答的新问题。
+- **独立 reviewer**：pstack-reviewer 配置模型不存在。general reviewer 首轮 NO-GO，指出手机缺 MMA 消费者、deep 把消费者归错相位、Awesome 引用从 292 而非 289 开始；逐项修复并加断言后，同一 reviewer 终审 **scoped GO：Step 6 与 Step 5→6 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「同一个字节被抄到四个区域，行号依次是 0、32、64、96，其他位置不变。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml49-step6-final4/report-s6.json` 为 **13 entries、79 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；Step 5 接缝 `.bot/out/ml49-step6-seam-s5-final4/report-s5.json` 为 **13 entries、68 states＋8 deep states、failures=[]**。最低桌面／手机字 **10.80625／10.08333 CSS px**，controls 最大底边 **837.734375 < 844**。负控 `.bot/out/ml49-step6-negative-final/report-s6.json` 把可见 `(32,2,2)` 改成 `(32,2,3)`，得到 **59** 个预期失败并以 1 退出，8 个 deep entries 均完成。
+- **硬门**：最终 build **144 页**；transcript 连跑同 SHA-256 `faf479714c8edec32f450c54db129ced28770f1f22f22b7aecec4e80e8dda795`、6 steps、0 flags；Step 6 readability **0**；deep-check **ok（6 steps）**；zh-check **all clear**；英文章节与中文 Step 6 的三宽 mobile 均通过；`git diff --check` 通过。
+- **证据与剩余**：代表图 `.bot/out/ml49-step6-final4/s6-zh-390-direct-p6.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取最老合格 ML 项。协调 finding 新增／关闭 **0／0**，review.md 的开放项未改。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.49 Step 6（含 Step 5→6 接缝） | 同一个字节被抄到四个区域，行号依次是 0、32、64、96，其他位置不变。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 Ch.49 Step 6，演清 `.warpx4` 如何把 `SFA[64,2]` 复制到四个 TMEM partition，并区分不同来源格与同一来源副本。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 144 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml49-step6-final4/s6-zh-390-direct-p6.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/49-nvfp4-block-scales/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-19 · Omni-28：Ch.12 Step 10 realtime 连接生命周期
 
 - **起点与范围**：HEAD＝`e6f15e2b3a`，工作树干净。Ch.28 Step 8 已完成，按 direction 取最老合格 Omni 项 Omni-28。只新增 Ch.12 Step 10、Step 9→10 接缝、Ch.13 交棒与 Ch.20 回指，保留 Steps 1–9 的编号，不改其他书或 `.bot/memory/`。Ch.20 只在生成 transcript 时临时 ready，随后恢复 `ready:false`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。

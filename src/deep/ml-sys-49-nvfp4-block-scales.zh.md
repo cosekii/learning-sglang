@@ -220,7 +220,7 @@ M=128、SF_K=4 的算例、两笔 512 B 账、`.32x128b` base shape，以及 `lo
 - 字节规则是 `byte = sfk`。第 2 相把每个 TCol 内的四个位置标成第 0、1、2、3 字节，再选中 TCol 2 的第 2 字节。offset 是一个 local lane 内的字节位置，不是另一份副本，也不是整个 TMEM 的一维地址。
 - 第 3 相计算 `byte_offset = TCol×4 + byte = 2×4+2 = 10 B`。乘法先跳过两个完整的四字节 TCol 格，再加上第 2 字节，选中 TCol 2 内的第三个字节。目标格保留 `byte 2 · 10 B`。
 - 第 4 相对照 `SFA[0,2]`、`SFA[32,2]`、`SFA[64,2]` 和 `SFA[96,2]`。它们的 `sfk=2`、local lane 都是 0，但 TCol 分别为 0、1、2、3，所以 offset 分别为 2、6、10、14 B。这是四个不同的格，不是四份副本。
-- 蓝色只标当前的来源、坐标、字节、公式或对照。末相和减少动态效果的画面保留四个 TCol 网格、字节标签、四个 sfk=2 的 offset，以及完整目标链 `SFA[64,2] → lane 0 → TCol 2 → byte 2 → 10 B`。当前图例消失，还没有出现副本。收尾在 offset 10 B 结束本稿。
+- 蓝色只标当前的来源、坐标、字节、公式或对照。末相和减少动态效果的画面保留四个 TCol 网格、字节标签、四个 sfk=2 的 offset，以及完整目标链 `SFA[64,2] → lane 0 → TCol 2 → byte 2 → 10 B`。当前图例消失，还没有出现副本。收尾追问这个字节怎样到达四个 TMEM partition。
 
 ### 公式和符号
 
@@ -264,4 +264,56 @@ $$\mathrm{byte\_offset}=2\times4+2=10\,\mathrm{B}$$
 
 ### 接下来
 
-本稿在 offset 10 B 结束。复制和 SFB 暂不展开。
+第 6 步沿用同一个逻辑字节，跟随 `.warpx4` 计算它的四个物理 `(TLane,TCol,byte)` 地址，并与第 5 步的四个不同来源格对照。
+
+## 第 6 步 · 把一个字节复制到四个 TMEM partition
+
+> **一句话：** `.warpx4` 把 `SFA[64,2]` 复制到四个 32-lane partition，TLane 变为 0、32、64、96，TCol 和 byte 仍为 2。
+
+### 图上是什么
+
+- 第 5 步的来源卡保留一个逻辑字节：`SFA[64,2]` 位于 `local_lane=0`、`TCol=2`、`byte=2`、`byte_offset=10 B`。TMEM 用 lane 和 column 坐标定位，第 44 章第 1 步已经介绍。offset 是一个 local lane 内的位置，不是整个 TMEM 的一维地址。
+- 开头始终点明消费者：block-scaled MMA 通过四个 partition 读取 TMEM。partition 是一个 32-lane 区域，第 48 章第 4 步已经见过；每个区域都要提供完整的 scale tile。第 1 相高亮 `.warpx4` 规则，它把装好的 base tile 组播到全部四个区域。组播表示把同一份输入复制到每个目的地。
+- 随后四相把同一条记录写入 `p=0,1,2,3` 四个 partition。它们的 TLane 范围是 `0…31`、`32…63`、`64…95`、`96…127`。每行完成后计算 `TLane = local_lane + 32·p`，并显示得到的 `(TLane,TCol,byte)` 地址：`(0,2,2)`、`(32,2,2)`、`(64,2,2)`、`(96,2,2)`。TCol、byte 和局部 offset 10 B 都不变。
+- 进度卡把已完成的物理副本从 0/4 计到 4/4，逻辑来源卡始终只有一个。蓝色只标当前的来源、复制规则或目的地。等待中的行没有目标坐标元组；每个坐标在自己的副本写入时才出现。
+- 末相和减少动态效果的画面保留来源、四个地址、`TLane = local_lane + 32·p`、`R[4:32@TLane]` 和 `1 个逻辑字节 → 4 个物理副本`。第 44 章第 3 步已经用 R 记号记录物理副本。收尾对照指出，第 5 步的四个格装着不同 TCol 上的不同来源字节，第 6 步则在不同 TLane 上保存同一个来源字节的副本。现在每个 partition 都能在 TCol 2、byte 2 读取同一个乘数。手机用较短行保留同样的记录和坐标。
+
+### 公式和符号
+
+$$\mathrm{TLane}=\mathrm{local\_lane}+32p$$
+
+$$\mathrm{R}[4:32@\mathrm{TLane}],\qquad r\in\{0,1,2,3\}$$
+
+四个副本编号产生 TLane 位移 `0, 32, 64, 96`。R 项记录物理位置，不增加逻辑 scale factor。
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $\mathrm{local\_lane}$ | 这个字节在装好的 base tile 内的行位置，0 | 第 5 步的来源卡 |
+| $p$ | partition 编号，0、1、2 或 3 | 每个目的地行 |
+| $\mathrm{TLane}$ | 复制后的物理 TMEM lane 坐标 | 每个完成行的 `local_lane + 32·p` |
+| $TCol$ | 四字节列格，仍为 2 | 第 5 步和每个目的地行 |
+| $\mathrm{byte}$ | TCol 格内的字节位置，仍为 2 | 第 5 步和每个目的地行 |
+| $\mathrm{byte\_offset}$ | 每个 local lane 内的字节位置，仍为 10 B | 第 5 步的 `2×4+2=10 B` |
+| $r$ | R 记号使用的独立副本编号 | 第 44 章第 3 步和最后的 R 记录 |
+| $\mathrm{R}[4:32@\mathrm{TLane}]$ | 相隔 32 个 TLane 行的四个物理副本 | 最后的复制账 |
+
+### 代入图上的数
+
+| partition $p$ | 这个 partition 的 TLane 范围 | 计算 $\mathrm{TLane}=0+32p$ | 物理 `(TLane,TCol,byte)` | 局部 offset |
+|---:|---|---|---|---:|
+| 0 | `0…31` | `0+32×0=0` | `(0,2,2)` | 10 B |
+| 1 | `32…63` | `0+32×1=32` | `(32,2,2)` | 10 B |
+| 2 | `64…95` | `0+32×2=64` | `(64,2,2)` | 10 B |
+| 3 | `96…127` | `0+32×3=96` | `(96,2,2)` | 10 B |
+
+四个 partition 覆盖 `4 × 32 = 128` 个 TLane 行。它们保存一个逻辑 scale 字节的四个物理副本，不是四个新乘数，也不是第 5 步的四个不同行 `m=0,32,64,96`。
+
+### 来源和边界
+
+四个 partition 的消费者规则、`.warpx4` 组播、`TLane = local_lane + 32·p`、四个地址和 `R[4:32@TLane]` 来自 [Modern GPU Programming for ML Systems 的「Broadcasting Scale Factors Across Warps in TMEM」和「Representing Multiple Physical Locations with Replication」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_data_layout/index.md#broadcasting-scale-factors-across-warps-in-tmem)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`，以及 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:289-322`。图上逐项计算这条布局规则，不报告指令运行结果。
+
+**不在本步深入展开：** SFB 装箱、`scale_vec` 选择器、指令完成协议、物理复制耗时和性能。本例没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+规划中的六步链条到此闭合：K 分组、A／B 分别缩放、D=100、base-tile packing、offset 10 和四个物理副本。本章仍是草稿，没有 ready 的后续章，台上也不留下推迟回答的问题。

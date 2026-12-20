@@ -8,7 +8,7 @@ const TOTAL = Number(process.env.TOTAL || 1);
 const NEGATIVE = process.env.NEGATIVE === '1';
 const NEGATIVE_STYLE = process.env.NEGATIVE_STYLE === '1';
 const NEGATIVE_HIDE = process.env.NEGATIVE_HIDE === '1';
-const FINAL_PHASE = [4, 4, 5, 6, 5][STEP - 1];
+const FINAL_PHASE = [4, 4, 5, 6, 5, 6][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -93,6 +93,62 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function checkStep(scope, state, width) {
+  if (STEP === 6) {
+    const phaseRecords = ['replica-source', 'replica-rule', 'replica-p-0', 'replica-p-1', 'replica-p-2', 'replica-p-3', 'replica-final'];
+    const current = state.records.find((record) => record.id === phaseRecords[state.phase]);
+    if (!current) fail(scope, `phase ${state.phase} record ${phaseRecords[state.phase]} missing`);
+    if (current?.state !== (state.phase === FINAL_PHASE ? 'complete' : 'current')) fail(scope, `phase record state=${current?.state}`);
+    if (current?.highlighted !== (state.phase < FINAL_PHASE)) fail(scope, `phase record highlight=${current?.highlighted}`);
+    const source = state.records.find((record) => record.id === 'replica-source');
+    if (source?.state !== (state.phase === 0 ? 'current' : 'complete')) fail(scope, `source state=${source?.state}`);
+    if (source?.value !== 'SFA=64,2;localLane=0;TCol=2;byte=2;byteOffset=10;logicalBytes=1') fail(scope, `source values=${source?.value}`);
+    if (source?.highlighted !== (state.phase === 0)) fail(scope, `source highlight=${source?.highlighted}`);
+    for (const required of ['SFA[64,2]', 'TCol', 'byte', '10 B']) {
+      if (!source?.text.includes(required)) fail(scope, `source missing ${required}`);
+    }
+    if (width < 600 && !state.visibleText.includes(scope.startsWith('zh') ? 'MMA 读取' : 'read by the MMA')) fail(scope, 'phone partition consumer missing');
+    if (width >= 600 && !scope.startsWith('zh') && !state.visibleText.includes('Ch. 48 Step 4')) fail(scope, 'chapter reference formatting missing');
+    const partitions = [
+      { p: 0, start: 0, end: 31, tlane: 0 }, { p: 1, start: 32, end: 63, tlane: 32 },
+      { p: 2, start: 64, end: 95, tlane: 64 }, { p: 3, start: 96, end: 127, tlane: 96 },
+    ];
+    const compact = state.visibleText.replace(/\s+/g, '');
+    for (const row of partitions) {
+      const record = state.records.find((item) => item.id === `replica-p-${row.p}`);
+      const expectedState = state.phase < row.p + 2 ? 'waiting' : state.phase === row.p + 2 ? 'current' : 'complete';
+      if (record?.state !== expectedState) fail(scope, `replica-p-${row.p} state=${record?.state}, expected ${expectedState}`);
+      if (record?.value !== `p=${row.p};start=${row.start};end=${row.end};TLane=${row.tlane};TCol=2;byte=2;byteOffset=10`) fail(scope, `replica-p-${row.p} values=${record?.value}`);
+      if (record?.highlighted !== (state.phase === row.p + 2)) fail(scope, `replica-p-${row.p} highlight=${record?.highlighted}`);
+      if (!record?.text.includes(`TLane ${row.start}${width < 600 ? '–' : '…'}${row.end}`)) fail(scope, `replica-p-${row.p} lane range missing`);
+      const tuple = `(${row.tlane},2,2)`;
+      if (state.phase < row.p + 2 && record?.text.includes(tuple)) fail(scope, `replica-p-${row.p} target ${tuple} appeared before its copy`);
+      if (state.phase >= row.p + 2) {
+        if (!record?.text.includes(tuple)) fail(scope, `replica-p-${row.p} target ${tuple} missing`);
+        if (!record?.text.includes('10 B')) fail(scope, `replica-p-${row.p} local offset missing`);
+      }
+      if (state.phase === row.p + 2 && !compact.includes(`TLane=0+32×${row.p}=${row.tlane}`)) fail(scope, `replica-p-${row.p} exact TLane arithmetic missing`);
+    }
+    const progress = state.records.find((record) => record.id === 'replica-progress');
+    if (state.phase < FINAL_PHASE) {
+      const copies = Math.max(0, Math.min(4, state.phase - 1));
+      if (progress?.value !== `completeCopies=${copies};totalCopies=4;SFA=64,2`) fail(scope, `progress values=${progress?.value}`);
+      if (!progress?.text.includes(`: ${copies}/4`)) fail(scope, `visible copy count=${progress?.text}, expected ${copies}/4`);
+      if (!state.mechanism.some((item) => item.kind === 'blue-key')) fail(scope, `phase ${state.phase} current swatch missing`);
+      if (state.records.some((record) => record.id === 'replica-final')) fail(scope, 'final replication record appeared before completion');
+    } else {
+      if (progress) fail(scope, 'progress record remained at completion');
+      if (state.mechanism.some((item) => item.kind === 'blue-key')) fail(scope, 'stale current swatch remains at completion');
+      const final = state.records.find((record) => record.id === 'replica-final');
+      if (final?.value !== 'SFA=64,2;logicalBytes=1;physicalCopies=4;TLanes=0,32,64,96;TCol=2;byte=2;replication=R4:32@TLane') fail(scope, `final values=${final?.value}`);
+      for (const required of ['SFA[64,2]', '(0,2,2)', '(32,2,2)', '(64,2,2)', '(96,2,2)', 'R[4:32@TLane]', '10 B', '0,32,64,96']) {
+        if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+      }
+      if (!state.visibleText.includes(scope.startsWith('zh') ? '不同' : 'different')) fail(scope, 'final Step 5 comparison missing');
+      if (width < 600 && !state.visibleText.includes(scope.startsWith('zh') ? 'MMA 读取全部 4 份' : 'MMA reads all 4 copies')) fail(scope, 'phone final MMA consumer missing');
+      if (!compact.includes('0+32·p')) fail(scope, 'final general TLane formula missing');
+    }
+    return;
+  }
   if (STEP === 5) {
     const phaseRecords = ['offset-source', 'offset-coordinates', 'offset-byte-rule', 'offset-formula', 'offset-comparison', 'offset-final'];
     const current = state.records.find((record) => record.id === phaseRecords[state.phase]);
@@ -142,9 +198,9 @@ function checkStep(scope, state, width) {
         if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
       }
       if (!state.visibleText.includes(scope.startsWith('zh') ? '四个' : 'four') && !state.visibleText.includes('4 cells')) fail(scope, 'final distinct-cell conclusion missing');
-      const draftEnd = scope.startsWith('zh') ? '本稿在 offset 10 B 结束。复制和 SFB 暂不展开。' : width < 600 ? 'Draft end: 10 B. No copies or SFB yet.' : 'Draft end: offset 10 B. Replication and SFB are not covered yet.';
-      if (!state.visibleText.includes(draftEnd)) fail(scope, `final draft ending missing: ${draftEnd}`);
-      if (state.visibleText.includes('TMEM partition')) fail(scope, 'final frame introduces undefined TMEM partitions');
+      const nextQuestion = scope.startsWith('zh') ? (width < 600 ? '下一步：这个字节怎样到达四个 partition？' : '下一步：这个字节怎样到达四个 TMEM partition？') : width < 600 ? 'Next: how does this byte reach four partitions?' : 'Next: how does this byte reach four TMEM partitions?';
+      if (!state.visibleText.includes(nextQuestion)) fail(scope, `final next-step question missing: ${nextQuestion}`);
+      if (state.visibleText.includes('(32,2,2)')) fail(scope, 'replication result appeared before Step 6');
     } else if (state.records.some((record) => record.id === 'offset-final')) fail(scope, 'final record appeared before completion');
     return;
   }
@@ -342,6 +398,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             if (el.textContent.includes('10 B')) el.textContent = el.textContent.replace('10 B', '11 B');
           }
         })()`);
+        if (NEGATIVE && STEP === 6) await page.evaluate(`(() => {
+          for (const el of document.querySelectorAll('[data-record="replica-p-1"] text')) {
+            if (el.textContent.includes('(32,2,2)')) el.textContent = el.textContent.replace('(32,2,2)', '(32,2,3)');
+          }
+        })()`);
         if (NEGATIVE_HIDE && STEP === 3) await page.evaluate(`(() => {
           for (const el of document.querySelectorAll('[data-record="dot-block-1"] text')) {
             if (el.textContent.includes('P1=16×')) el.style.display = 'none';
@@ -365,7 +426,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         for (const record of state.records.filter((item) => item.highlighted)) {
           if (record.paint !== state.accentPaint) fail(scope, `${record.id} current-field paint=${record.paint}, expected ${state.accentPaint}`);
         }
-        if (state.phase === FINAL_PHASE && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) {
+        if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) {
           writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
         }
       }
@@ -441,14 +502,22 @@ async function deepEntry(lang, width, height) {
           ? ['SFA', 'SFB', '96', '100', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
           : STEP === 4
             ? ['SFA', '512', 'local_lane', 'Mgroup', 'TCol', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
-            : ['SFA', 'byte_offset', 'local_lane', 'Mgroup', '10', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
+            : STEP === 5
+              ? ['SFA', 'byte_offset', 'local_lane', 'Mgroup', '10', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+              : ['SFA', 'warpx4', 'TLane', 'R[4:32@TLane]', '96', '289-322', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }
     if (STEP === 5) {
-      const draftEnd = lang === 'zh' ? '本稿在 offset 10 B 结束。复制和 SFB 暂不展开。' : 'This draft ends at offset 10 B. Replication and SFB are not covered yet.';
-      if (!record.text.includes(draftEnd)) fail(scope, 'deep Next does not end this draft at offset 10 B');
-      if (record.text.includes(lang === 'zh' ? '第 6 步' : 'Step 6')) fail(scope, 'deep Next promises an unwritten Step 6');
+      const nextStep = lang === 'zh' ? '第 6 步沿用同一个逻辑字节' : 'Step 6 keeps the same logical byte';
+      if (!record.text.includes(nextStep)) fail(scope, 'deep Next does not hand the same byte to Step 6');
+    }
+    if (STEP === 6) {
+      const chainEnd = lang === 'zh' ? '规划中的六步链条到此闭合' : 'This closes the planned six-step chain';
+      if (!record.text.includes(chainEnd)) fail(scope, 'deep Next does not close the six-step chain');
+      const consumerPhase = lang === 'zh' ? '开头始终点明消费者' : 'The header names the consumer throughout';
+      if (!record.text.includes(consumerPhase)) fail(scope, 'deep consumer phase wording is stale');
+      if (record.text.includes(lang === 'zh' ? '第 7 步' : 'Step 7')) fail(scope, 'deep Next promises an unwritten Step 7');
     }
     if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
     await page.press('Tab');
