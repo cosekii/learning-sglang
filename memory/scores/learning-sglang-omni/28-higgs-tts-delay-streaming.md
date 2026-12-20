@@ -1,5 +1,14 @@
 # Omni Ch.28 · Higgs TTS: delay, restore and stream
 
+## 2026-12-20 协调固定复审：`0e131a39f3`，Step 7 与 Step 6→7 接缝
+
+- 固定 `0e131a39f3bf2201506aae217129c9ce4c677150`，只审 **Step 7 与 Step 6→7 接缝**；不扩其他步、后续提交或全章，Ch.28 保持 `ready:false`。
+- **Step 7 与接缝各：易读 12/12；原十二项 24/24；0 内容洞、0 最终显示洞；scoped GO。** 本轮新增／关闭 finding **0／0**。
+- 固定 build **144 页**，目标 readability、deep-check、zh-check 与英中三宽 mobile 全过；Ch.28 transcript 两次同 SHA-256 `8bd34d83387ee0a30b40d82bb57b4225474b1b9f48c189dcacd203c7dadbf5fc`。
+- 协调审计 **13 stage entries、68 stage states（含 2 reduced）、8 deep entries，failures=[]**；census **M1／S0／F0／X0**。direct／previous 入口、中文 390 px、phase 9、reduced-motion 与 drawer 代表图已目检。
+- 固定公开实现 `ac1482826a850bc39a533b0cb5192420559729fc`：`vocoder_scheduler.py:196-277` 的 `raw_total = delayed_count - num_codebooks + 1`、首次 decode 门限和窗口 trim；`tests/unit_test/higgs_tts/test_pipeline.py:283-297,305-329` 的 fake `[0,1,2,3]`；`vocoder_scheduler.py:114` 的真实默认 `initial_codec_chunk_frames=20`。Step 8 的 overlap trim 与默认调度不变。构造网格不冒充真实 Higgs／vocoder／GPU 运行。
+- 独立 source／cold 子复核因 API key 未授权未运行；真实儿童冷读和真实模型／GPU 验证未运行。证据 `state/coord-1220-0103-review/`。
+
 ## 2026-12-20 协调固定复审：`d27bf69da7`，Step 6 与 Step 5→6 接缝
 
 - 固定 `d27bf69da7cc449e9627cc07c6dcae8633ba50af`，只审 **Step 6 与 Step 5→6 接缝**；不扩更晚 origin 提交、被取代的 Ch.27 提交、其他步或全章，Ch.28 保持 `ready:false`。

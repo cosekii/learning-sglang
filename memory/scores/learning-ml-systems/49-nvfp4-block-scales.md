@@ -1,5 +1,14 @@
 # 第 49 章评分卡
 
+## 2026-12-20 协调固定复审：`893e21244e`，Step 4 与 Step 3→4 接缝
+
+- 固定 `893e21244e784ae514c531ec735ca93fa5dcd26e`，只审 **Step 4 与 Step 3→4 接缝**；不扩其他步、后续提交或全章，Ch.49 保持 `ready:false`。
+- **Step 4 与接缝各：易读 12/12；原十二项 24/24；0 内容洞、0 最终显示洞；scoped GO。** 本轮新增／关闭 finding **0／0**。
+- 固定 build **144 页**，目标 readability、deep-check、zh-check 与英中三宽 mobile 全过；Ch.49 transcript 两次同 SHA-256 `d88a952dab5001291c1887384a31c26f5ca720db3eca040ec8b5158c5006e6ff`。
+- 协调审计 **13 stage entries、79 stage states（含 2 reduced）、8 deep entries，failures=[]**；census **M1／S0／F0／X0**，最低桌面／手机字 **10.80625／10.08333 CSS px**。direct／previous 入口、中文 390 px、phase 7、reduced-motion 与 drawer 代表图已目检。
+- 固定公开来源 `Awesome/kernels/data_layout.md:248-276`（pin `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`）与 MLC 同节（pin `3a24144defa6da03d4ab8a1dfcf513b18007d15f`）：`lane=m%32`、`Mgroup=m//32=TCol`，`m=0,32,64,96` 分布到 lanes `0…31`，SFA 与 base tile 均为 **512 B**。`byte_offset`、SFB、`.warpx4` 和性能不在本步范围。真实 kernel／模型／GPU 验证未运行。
+- 独立 source／cold 子复核因 API key 未授权未运行；真实儿童冷读未运行。证据 `state/coord-1220-0103-review/`。
+
 ## 2026-12-19 Step 4：128 行 SFA 装进 32-lane base tile（待协调固定复审）
 
 - **范围**：只新增 Step 4 与 Step 3→4 接缝，章保持 `ready:false`。新存储例与 D=100 算术分开，覆盖 `128×4=512 B`、`.32x128b` 的 512 B base tile 和四组行的 TCol 去向。
