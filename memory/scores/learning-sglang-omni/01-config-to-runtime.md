@@ -154,3 +154,15 @@
 - `.bot/out/omni205-step35-audit/report.json` 为 **22 entries、62 stage states（含 2 reduced）＋8 deep states、48 次机制转变、failures=[]**，M1／S0／F0／X0，`negativeControlDetected=true`。覆盖英中桌面、英文 390 px、中文 360／390／430 px、direct／previous 和双语三宽抽屉。最低可见字 **10.760 CSS px**，手机 controls 最大底边 **843.453125 < 844 px**，桌面 controls 底边 **848.40625 < 900 px**。
 - 最终 build **145 页**；transcript 双跑同 SHA-256 `e4d7f4cb180fcd75f9d901eab02c70c90e8748c6f8ee888962d46724943a02fd`、40 steps、0 flags；Step 35 readability **0**；deep-check、zh-check、英文章节与中文 Step 35 三宽 mobile 全过；`git diff --check` 通过。
 - 首轮定向审计发现英文标题出界、loop 徽标碰标题和 430 px controls 底边 **864.40625 > 844**。缩短标题、压缩手机图到 304 units 后，同矩阵零失败。代表图 `.bot/out/omni205-step35-audit/s35-zh-390-direct-p4.png` 与 `s35-en-1440-direct-p4.png` 已生成；作者和 general reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。下一单元取 Omni-206。
+
+## 2026-12-20 15:10 · Omni-205 协调固定复审
+
+**固定 `081d548922fef5fc6f222a0c083defa86e599eaa`：Ch.1 Step 35 与 Step 34→35→36 接缝各 12/12、24/24、0 内容洞、0 最终显示洞，scoped GO，关闭 Omni-205。** 不扩其他步、后续提交或全章。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 35（含 Step 34→35→36 接缝） | 12 | A 的字段名写错了，所以第一关就停下；B 是另一个合法例子，0.78 通过三关后进入工厂。 | 24 | 0 / 0 | GO · 协调固定 |
+
+- **独立来源探针**：在 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的公开实现上分别执行 A／B。A 的 `stages.thinker.gpu_memory_fractions: 0.78` 抛 `ConfigPathError`，`gate_2_ran=false`、`gate_3_ran=false`；B 的 `stages.thinker.gpu_memory_fraction: 0.78` 独立通过路径检查、float 解析与工厂注入，stage／GPU 0 总额均为 `0.78`。没有让 A 继续进入 B，也没有混用两者的输入、结果或断言身份。
+- **独立门与审计**：固定 build **145 页**；目标 readability、40 步 deep-check、zh-check、英中目标 mobile 与 `diff --check` 全过。transcript 三次产物 SHA-256 均为 `e4d7f4cb180fcd75f9d901eab02c70c90e8748c6f8ee888962d46724943a02fd`；第二次 transient `exit 13` 未改变产物，第三次同固定代码 exit 0。定向审计 **22 entries、62 stage states（含 2 reduced）＋8 deep states、48 次机制转变、failures=[]**，最低可见字 **10.760176809210527 CSS px**，负控可检出。
+- **复核边界**：主评审逐项读取组件、双语 MDX／deep、transcript 与接缝，并目检英中桌面／手机、previous、reduced-motion 和抽屉代表图，没有另发现 scoped 溢出。独立 pstack-reviewer 因 API key 未授权未运行；真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。证据 `state/coord-1220-1510-review/fixed-review.md`。
