@@ -11,6 +11,27 @@ build 145 页，transcript 双跑同 SHA，readability／deep／zh／mobile 与 
 截图 `.bot/out/ml245-phone-fix-audit-final/s2-zh-390-direct-final.png`；PNG 目检与真实儿童冷读未运行，不声称视觉批准。
 本地页 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=2`（server 轮末关闭）。
 
+## lane k1 · 2026-12-20 · Omni-208：Ch.23 WAV 到 Ch.24 数据行复用接缝
+
+- **起点与范围**：HEAD＝`7d87c12f46`，工作树干净。按 direction 接最老合格 **Omni-208**，只修 Ch.23 Step 4、Ch.24 Step 1 及两章接缝，不改其他步、其他章、其他书或 `.bot/memory/`。Omni-200／201／204／206 的未审材料保持原样，已关闭的 Omni-202／203／205／207 不重做。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-208 留待固定复审。
+- **接缝与身份**：Ch.23 先把 L 的 WAV 交给调用方，再换用新的构造例 A，并问 A 的行关闭后给 B 留下什么。Ch.24 明示 A 不是 L，也不把 L 的 WAV 当成数据行状态。Step 1 回答关闭后保留的主机记录释放、K/V 格与请求输出；获取时的重置、当前格覆盖和旧格 mask 仍由 Steps 2–5 展开。双语 stage、deep、MDX 与生成 transcript 使用同一对象链。
+- **显示整改**：首轮 Ch.23 审计发现手机标题交叠和 controls 越界，压缩手机七张输出卡与 handoff 区域后通过。Ch.24 另在 430 px 出现 controls 越界，只压缩 Step 1 的输出卡。两轮 dev server 曾继续提供旧组件，重启后确认实际 viewBox 与布局；一次 transcript 超时留下 Chrome，已关闭并重跑通过。
+- **独立 reviewer**：pstack-explorer 因配置模型不存在未运行。general reviewer 初审 **NO-GO**，指出 Ch.23 把 reset／overwrite／mask 全许给 Ch.24 Step 1。改成 Step 1 只回答关闭后留下什么、Steps 2–5 承接三种机制后，同一 reviewer 终审 **scoped GO：两步及接缝均为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。实际结论存于 `.bot/out/omni208-reviewer.md`。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni208-ch23-step4-r5/report-s4.json` 为 **13 entries、90 stage（含 2 reduced）＋8 deep states、failures=[]**；`.bot/out/omni208-ch24-step1-r2/report-s1.json` 为 **10 entries、42 stage（含 2 reduced）＋8 deep states、failures=[]**，均 M1／S0／F0／X0。`.bot/out/omni208-seam-r4/report.json` 覆盖英中桌面／390 px 的实际章链接与双语 deep，**4 entries、failures=[]**。两步最低可见字分别为 **11.823950／11.000006 CSS px**，手机 controls 最大底边分别为 **840.40625／836.5 < 844**。两组负控均按预期失败。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；Ch.23 transcript 双跑同 SHA-256 `852d405b06b30755196072d57c6df646be7af68d416e2333e296398b1cb8fc7e`，Ch.24 为 `3cf26ee93c387ae7459c32f428c486a462987f38ecb200cd45d888a931bd7c85`，分别 4／7 steps、0 flags；两步 readability **0**；两章 deep-check、zh-check、英文章节与整改步中文三宽 mobile 全过；`git diff --check` 通过。恢复 `ready:false` 后 ready-only transcript 报 `no ready chapters matched`，不记教程失败。
+- **证据边界与剩余**：代表图 `.bot/out/omni208-ch23-step4-r5/s4-zh-390-direct-final.png` 与 `.bot/out/omni208-ch24-step1-r2/s1-zh-390-direct-final.png` 已生成；作者和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取 Omni-209。
+- **复看**：代表地址 `http://localhost:4789/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=4`；检查使用本树 4789 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4789`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.23 Step 4（含 Ch.23→24 接缝） | 九段声音变成音乐文件，文件写成文本传回调用方，再还原成同一个音乐文件。 | 12 | 24 | 0 | 0 |
+| Ch.24 Step 1（含 Ch.23→24 接缝） | A 用完数据行后，B 可以拿这行；A 的五个旧数字格没有被擦掉。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-208，让 Ch.23 的 WAV 输出接到 Ch.24 的新构造 A，并保留 reset／overwrite／mask 的正确步序。
+general reviewer 修后 scoped GO：两步均 12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni208-ch23-step4-r5/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4789/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=4`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-20 · ML-245：Ch.45 Step 2 的矩阵形状与 K 约分
 
 - **起点与范围**：HEAD＝`4d1e469f9a`，工作树干净。按 direction 接 **ML-245**，只修 Step 2 与 Step 1→2→3 接缝，不改 ML-243、ML-244、ML-246～249、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。

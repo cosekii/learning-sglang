@@ -4,6 +4,7 @@
 
 ### On the stage
 
+- Ch.23 Step 4 leaves L's WAV with the caller. This step starts a **new constructed example A**, not L, and does not reuse that WAV as row state. A has five model frames so the reuse rule fits in the five-slot window below.
 - A **row** is one request's reusable workspace. This constructed engine has one request row and four reserved rows, so there are five state rows. A occupies row 4. Reserved rows pad fixed computation groups; they are not extra request outputs.
 - A's six calls split into one primer, the first warm-up call, and five model frames. A's **host record** is the engine's note that A uses row 4. The visible counters end at `received=6` and `generated=5`.
 - **K/V** means the numbers that attention rereads. At labels the K/V computed from A's frame t. The constructed window has `4 past + 1 current = 5` slots, filled by A0 through A4. The real model has `50 past + 1 current = 51` slots.

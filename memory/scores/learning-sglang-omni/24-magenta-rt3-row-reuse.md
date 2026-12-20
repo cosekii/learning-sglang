@@ -1,5 +1,18 @@
 # Omni Ch.24 · Magenta RT3: reuse a released row
 
+## 2026-12-20 作者 scoped 复审 · Omni-208 Step 1
+
+**general reviewer scoped GO，must-fix 0；Step 1 与 Ch.23→Ch.24 接缝为 12/12、24/24、0 内容洞、0 最终显示洞。** Ch.23 的 L 已把 WAV 交给调用方；本步明确换用新的构造例 A，不把 L 或 WAV 当成数据行状态。章节保持 `ready:false`。
+
+| 步 | 易读分 | R1 小学生复述 | 原十二项 | 内容洞 | 最终显示洞 | 最差两项 | 日期 |
+|---|---|---|---|---|---|---|---|
+| 1 | 12/12 | A 用完数据行后，B 可以拿这行；A 的五个旧数字格没有被擦掉。 | 24/24 | 0 | 0（DOM，不含 PNG 目检） | 无 | 2026-12-20 |
+
+- 所有相位及 reduced-motion 都保留 Ch.23→新 A 的身份说明。Step 1 只回答行关闭后留下什么；获取时的重置、当前格覆盖和旧格 mask 仍由 Steps 2–5 展开，没有提前或重复机制。
+- 证据：`.bot/out/omni208-ch24-step1-r2/report-s1.json` 为 **10 entries、42 stage states（含 2 reduced）＋8 deep states，M=1/S=0/F=0/X=0、failures=[]**；桌面／手机最低字 **11.000006／10.592218 CSS px**，手机 controls 最大底边 **836.5 < 844**。`.bot/out/omni208-seam-r4/report.json` 的英中桌面／390 px 实际章链接共 **4 entries、failures=[]**。负控捕获错误的保留格数。
+- 硬门：build **145 页**；transcript 双跑同 SHA-256 `3cf26ee93c387ae7459c32f428c486a462987f38ecb200cd45d888a931bd7c85`、7 steps、0 flags；Step 1 readability **0**；deep-check、zh-check、英文章节与中文 Step 1 三宽 mobile 全过；`git diff --check` 通过。
+- 代表图 `.bot/out/omni208-ch24-step1-r2/s1-zh-390-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。
+
 ## 2026-12-17 作者 scoped 复审 · Omni-74（4/4）
 
 **general reviewer scoped GO，must-fix 0；只审徽标归属，原内容分不变，Omni-74 保持开放。** Steps 1–7 的行、缓存、mask、codes、decode 与计数器都随相位变化，七个徽标保留。全批审计 **104 entries、128 states、failures=[]**，build **139 页**，六章目标硬门通过。

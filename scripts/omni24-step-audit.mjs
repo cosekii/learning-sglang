@@ -177,6 +177,12 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (JSON.stringify(actual) !== JSON.stringify(expected)) fail(scope, `phase ${state.phase} mechanism ${JSON.stringify({ actual, expected })}`);
         if (state.counter !== COUNTER) fail(scope, `counter ${state.counter}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch: ${state.aria} != ${state.captionText}`);
+        if (STEP === 1) {
+          const identity = lang === 'zh'
+            ? state.visibleText.includes('Ch.23') && state.visibleText.includes('构造') && state.visibleText.includes('不是 L')
+            : state.visibleText.includes('Ch.23') && state.visibleText.includes('new constructed') && (state.visibleText.includes('not L') || state.visibleText.includes('≠ L'));
+          if (!identity) fail(scope, `phase ${state.phase} Ch.23→new-A identity handoff missing`);
+        }
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
@@ -256,7 +262,7 @@ async function deepEntry(lang, width, height) {
       ? ['7dd20aa233176d1baf64c6abc44c662968c22efa', 'engine.py:159-232', 'spectrostream.py:368-425', 'frames_received > 0', lang === 'zh' ? '不展开' : 'Not expanded']
       : STEP === 2
       ? ['7dd20aa233176d1baf64c6abc44c662968c22efa', 'engine.py:96-149', 'spectrostream.py:258-266', 'MASKED_TOKEN', lang === 'zh' ? '不展开' : 'Not expanded']
-      : ['7dd20aa233176d1baf64c6abc44c662968c22efa', 'close_row', 'spectrostream_graph.py:72-85,129-142', lang === 'zh' ? '不展开' : 'Not expanded'];
+      : ['7dd20aa233176d1baf64c6abc44c662968c22efa', 'close_row', 'spectrostream_graph.py:72-85,129-142', lang === 'zh' ? '不展开' : 'Not expanded', lang === 'zh' ? '第 23 章第 4 步' : 'Ch.23 Step 4', lang === 'zh' ? '新的构造例 A' : 'new constructed example A'];
     for (const text of requiredDeep) {
       if (!record.text.includes(text)) fail(scope, `deep missing ${text}`);
     }
