@@ -1,5 +1,19 @@
 # 第 49 章评分卡
 
+## 2026-12-19 Step 4：128 行 SFA 装进 32-lane base tile（待协调固定复审）
+
+- **范围**：只新增 Step 4 与 Step 3→4 接缝，章保持 `ready:false`。新存储例与 D=100 算术分开，覆盖 `128×4=512 B`、`.32x128b` 的 512 B base tile 和四组行的 TCol 去向。
+- **机制与来源**：固定 `Awesome/kernels/data_layout.md:248-276` 和 MLC 同节。每行四个一字节乘数，所以 SFA 为 `128×4×1 B=512 B`；base shape 为 `32×(128 bit÷8)=512 B`。图上用已知 lane 和白话「行组」演 `lane=m%32`、`行组=m//32=TCol`，来源名 `local_lane/Mgroup` 在 deep 对照。`byte_offset`、SFB、`.warpx4` 复制和性能不展开。
+- **舞台与接缝**：七相依次显示两笔字节账、m=0、32、64、96 的代表行入格和完整合计。末相与 reduced-motion 保留四组范围、四条 `32 rows → lanes 0…31` 或桌面等价记录、四个 TCol 去向和 `32 lanes×4 TCol×4 B=512 B`。蓝色只标当前对象。
+- **独立 reviewer**：首轮 NO-GO，指出手机可被读成 32 行全进 lane 0，以及 `base tile/local lane/Mgroup` 同步新词过多。改为 lane＋白话「行组」并恢复手机分布记录后，同一 reviewer 终审 **scoped GO：Step 4 与接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml49-step4-audit-final4/report-s4.json` 为 **13 entries、79 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0。最低桌面／手机字 **10.80625／10.08333 CSS px**，controls 最大底边 **837.734375 < 844**。Step 3 审计 `.bot/out/ml49-step4-seam-s3-r2/report-s3.json` 为 **13 entries、68 states＋8 deep states、failures=[]**。刷新负控 `.bot/out/ml49-step4-negative-final/report-s4.json` 只改可见 TCol 2→3，完整 79 states，得到 **35** 个预期失败并以 1 退出。
+- **硬门**：最终 build **144 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `d88a952dab5001291c1887384a31c26f5ca720db3eca040ec8b5158c5006e6ff`、4 steps、0 flags；Step 4 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英中三宽 mobile 均通过；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml49-step4-audit-final4/s4-zh-390-direct-p6.png`。作者与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实指令／kernel／模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 5 的 `SFA[64,2]` 与 offset 10。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4（含 Step 3→4 接缝） | 12 | 512 B 的乘数分进 32 个行位置，四组 32 行分别装进每个位置的四个 4 B 列格。 | 24 | 0 | 0 |
+
 ## 2026-12-19 协调固定复审：`13663b240e`，Step 3 与 Step 2→3 接缝
 
 - 固定 `13663b240eb57228ca0f5ed82feda87b88232e8c`，只审 **Step 3 与 Step 2→3 接缝**；不扩其他步或全章，Ch.49 保持 `ready:false`。

@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { BLOCK_SCALE_K, BLOCK_SCALE_NVFP4_K_BLK, BLOCK_SCALE_SF_K, BLOCK_SCALE_BLOCKS, BLOCK_SCALE_PROBES, BLOCK_SCALE_EXAMPLE, BLOCK_SCALE_SCALED_SUM, BLOCK_SCALE_C, BLOCK_SCALE_D } from '../../ml-sys/numbers';
+  import { BLOCK_SCALE_K, BLOCK_SCALE_NVFP4_K_BLK, BLOCK_SCALE_SF_K, BLOCK_SCALE_BLOCKS, BLOCK_SCALE_PROBES, BLOCK_SCALE_EXAMPLE, BLOCK_SCALE_SCALED_SUM, BLOCK_SCALE_C, BLOCK_SCALE_D, BLOCK_SCALE_M, BLOCK_SCALE_SCALE_BYTES, BLOCK_SCALE_SFA_BYTES, BLOCK_SCALE_BASE_LANES, BLOCK_SCALE_BASE_BITS_PER_LANE, BLOCK_SCALE_BASE_BYTES_PER_LANE, BLOCK_SCALE_BASE_TILE_BYTES, BLOCK_SCALE_TCOL_BYTES, BLOCK_SCALE_M_GROUP_COUNT, BLOCK_SCALE_PACK_GROUPS } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -82,6 +82,32 @@
       phoneZh: `${contributionList}=${BLOCK_SCALE_SCALED_SUM} · ${BLOCK_SCALE_C}+${BLOCK_SCALE_SCALED_SUM}=${BLOCK_SCALE_D}`,
     },
   ];
+  const packActions: Action[] = [
+    {
+      en: `${BLOCK_SCALE_M} A rows each hold ${BLOCK_SCALE_SF_K} one-byte scales: ${BLOCK_SCALE_M}×${BLOCK_SCALE_SF_K}×${BLOCK_SCALE_SCALE_BYTES} B=${BLOCK_SCALE_SFA_BYTES} B.`,
+      zh: `${BLOCK_SCALE_M} 个 A 行各有 ${BLOCK_SCALE_SF_K} 个 ${BLOCK_SCALE_SCALE_BYTES} B 乘数：${BLOCK_SCALE_M}×${BLOCK_SCALE_SF_K}×${BLOCK_SCALE_SCALE_BYTES} B=${BLOCK_SCALE_SFA_BYTES} B。`,
+      phoneEn: `${BLOCK_SCALE_M} rows × ${BLOCK_SCALE_SF_K} scales × ${BLOCK_SCALE_SCALE_BYTES} B = ${BLOCK_SCALE_SFA_BYTES} B`,
+      phoneZh: `${BLOCK_SCALE_M} 行 × ${BLOCK_SCALE_SF_K} 个乘数 × ${BLOCK_SCALE_SCALE_BYTES} B = ${BLOCK_SCALE_SFA_BYTES} B`,
+    },
+    {
+      en: `.32x128b: ${BLOCK_SCALE_BASE_LANES} lanes × ${BLOCK_SCALE_BASE_BITS_PER_LANE} bits = ${BLOCK_SCALE_BASE_LANES} × ${BLOCK_SCALE_BASE_BYTES_PER_LANE} B = ${BLOCK_SCALE_BASE_TILE_BYTES} B.`,
+      zh: `.32x128b：${BLOCK_SCALE_BASE_LANES} 个 lane × ${BLOCK_SCALE_BASE_BITS_PER_LANE} bit = ${BLOCK_SCALE_BASE_LANES} × ${BLOCK_SCALE_BASE_BYTES_PER_LANE} B = ${BLOCK_SCALE_BASE_TILE_BYTES} B。`,
+      phoneEn: `${BLOCK_SCALE_BASE_LANES} lanes × ${BLOCK_SCALE_BASE_BYTES_PER_LANE} B = ${BLOCK_SCALE_BASE_TILE_BYTES} B · 128 bits = 16 B`,
+      phoneZh: `${BLOCK_SCALE_BASE_LANES} 个 lane × ${BLOCK_SCALE_BASE_BYTES_PER_LANE} B = ${BLOCK_SCALE_BASE_TILE_BYTES} B · 128 bit = 16 B`,
+    },
+    ...BLOCK_SCALE_PACK_GROUPS.map((group): Action => ({
+      en: `m=${group.representativeM}: //32 gives row group ${group.mGroup}; %32 gives lane 0. This row fills TCol ${group.tcol}.`,
+      zh: `m=${group.representativeM}：//32 得第 ${group.mGroup} 组，%32 得 lane 0，所以这一行进入 TCol ${group.tcol}。`,
+      phoneEn: `m=${group.representativeM} → group ${group.mGroup} · lane 0 → TCol ${group.tcol}`,
+      phoneZh: `m=${group.representativeM} → 第 ${group.mGroup} 组 · lane 0 → TCol ${group.tcol}`,
+    })),
+    {
+      en: `Four ${BLOCK_SCALE_TCOL_BYTES} B TCol cells fill each lane. SFA and base tile both total ${BLOCK_SCALE_BASE_TILE_BYTES} B.`,
+      zh: `每个 lane 装满四个 ${BLOCK_SCALE_TCOL_BYTES} B 的 TCol 格。SFA 和 base tile 都为 ${BLOCK_SCALE_BASE_TILE_BYTES} B。`,
+      phoneEn: `${BLOCK_SCALE_BASE_LANES} lanes × ${BLOCK_SCALE_M_GROUP_COUNT} TCol × ${BLOCK_SCALE_TCOL_BYTES} B = ${BLOCK_SCALE_BASE_TILE_BYTES} B`,
+      phoneZh: `${BLOCK_SCALE_BASE_LANES} 个 lane × ${BLOCK_SCALE_M_GROUP_COUNT} 个 TCol × ${BLOCK_SCALE_TCOL_BYTES} B = ${BLOCK_SCALE_BASE_TILE_BYTES} B`,
+    },
+  ];
   const steps = [{
     caption: `NVFP4 shares one scale across 16 K values. K=${BLOCK_SCALE_K} therefore needs four scale blocks.`,
     captionZh: `NVFP4 每 16 个 K 值共用一个乘数。K=${BLOCK_SCALE_K} 因此分成 4 组。`,
@@ -94,6 +120,10 @@
     caption: `Four blocks contribute ${contributionList.replaceAll('+', ', ')}. Adding C=${BLOCK_SCALE_C} gives D=${BLOCK_SCALE_D}.`,
     captionZh: `四组分别贡献 ${contributionList.replaceAll('+', '、')}。加上已有的 C=${BLOCK_SCALE_C}，输出格得到 D=${BLOCK_SCALE_D}。`,
     actions: sumActions, desktopH: 600, phoneH: 360,
+  }, {
+    caption: `${BLOCK_SCALE_M} SFA rows need ${BLOCK_SCALE_SFA_BYTES} bytes. The base tile packs them into ${BLOCK_SCALE_BASE_LANES} lanes.`,
+    captionZh: `${BLOCK_SCALE_M} 行 SFA 共 ${BLOCK_SCALE_SFA_BYTES} B。base tile 把它们分进 ${BLOCK_SCALE_BASE_LANES} 个 lane。`,
+    actions: packActions, desktopH: 600, phoneH: 360,
   }];
 
   let step = $state(0);
@@ -149,6 +179,7 @@
   const completedBlocks = $derived(Math.min(phase, BLOCK_SCALE_EXAMPLE.length));
   const runningTotal = $derived(runningTotals[completedBlocks]);
   const scaledBlockState = (index: number) => phase < index + 1 ? 'waiting' : phase === index + 1 ? 'current' : 'complete';
+  const packGroupState = (index: number) => phase < index + 2 ? 'waiting' : phase === index + 2 ? 'current' : 'complete';
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -295,7 +326,7 @@
           <text x={phone ? 8 : 20} y={phone ? 328 : 510} class="action">{t('Next: what do all four blocks add to D?', '下一步：四组合起来给 D 加多少？')}</text>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed arithmetic · no GPU ran', '构造算术 · 未运行 GPU') : t('exact teaching arithmetic · counterfactual sets both scales to 1 · no GPU ran', '精确教学算术 · 反事实把两个乘数设为 1 · 未运行 GPU')}</text>
-      {:else}
+      {:else if step === 2}
         <text x={phone ? 8 : 20} y={phone ? 20 : 30} class="title">{phone ? t(`Four blocks: 96 + C=${BLOCK_SCALE_C} → D=${BLOCK_SCALE_D}`, `四组贡献 96，C=${BLOCK_SCALE_C} 得到 D=${BLOCK_SCALE_D}`) : t('Four scaled blocks accumulate into one output cell', '四个缩放后的分组累加进同一个输出格')}</text>
         <text x={phone ? 8 : 20} y={phone ? 38 : 52} class="label">{phone ? t('Each block scales its own 16 pairs.', '每组缩放自己的 16 对输入。') : t('Each block applies its own SFA and SFB to 16 A/B pairs.', '每组用自己的 SFA 和 SFB 缩放 16 对 A／B 输入。')}</text>
         <text x={phone ? 8 : 20} y={phone ? 53 : 72} class="label">{phone ? t(`P_sfk = block contribution · C=${BLOCK_SCALE_C} starts in the cell`, `P_sfk = 本组贡献 · 输出格已有 C=${BLOCK_SCALE_C}`) : t(`P_sfk = one block's contribution · C=${BLOCK_SCALE_C} is already in the output cell`, `P_sfk = 一组的贡献 · 输出格已有 C=${BLOCK_SCALE_C}`)}</text>
@@ -338,6 +369,60 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('constructed · teaching order · no GPU ran', '构造算例 · 顺序仅为教学 · 未运行 GPU') : t('constructed exact arithmetic · 0→3 is a teaching order · no GPU ran', '构造精确算术 · 0→3 只是教学顺序 · 未运行 GPU')}</text>
+      {:else}
+        <text x={phone ? 8 : 20} y={phone ? 20 : 30} class="title">{phone ? t(`${BLOCK_SCALE_M} rows → ${BLOCK_SCALE_BASE_LANES} lanes · ${BLOCK_SCALE_SFA_BYTES} B`, `${BLOCK_SCALE_M} 行 → ${BLOCK_SCALE_BASE_LANES} 个 lane · ${BLOCK_SCALE_SFA_BYTES} B`) : t(`Pack ${BLOCK_SCALE_M} SFA rows into one ${BLOCK_SCALE_BASE_LANES}-lane base tile`, `把 ${BLOCK_SCALE_M} 行 SFA 装进一个 ${BLOCK_SCALE_BASE_LANES}-lane base tile`)}</text>
+        <text x={phone ? 8 : 20} y={phone ? 38 : 52} class="label">{phone ? t(`new SFA example · M=${BLOCK_SCALE_M} A rows · ${BLOCK_SCALE_SF_K} scales/row`, `新 SFA 算例 · M=${BLOCK_SCALE_M} 个 A 行 · 每行 ${BLOCK_SCALE_SF_K} 个乘数`) : t(`NEW STORAGE EXAMPLE · M=${BLOCK_SCALE_M} A rows · SF_K=${BLOCK_SCALE_SF_K} scales per row · 1 scale = 1 B`, `新存储算例 · M=${BLOCK_SCALE_M} 个 A 行 · 每行 SF_K=${BLOCK_SCALE_SF_K} 个乘数 · 每个 1 B`)}</text>
+        <text x={phone ? 8 : 20} y={phone ? 54 : 72} class="label">{phone ? t('base tile = copy block · 128 bits = 16 B', 'base tile = 搬运块 · 128 bit = 16 B') : t('base tile = tcgen05.cp block · lane = row slot · TCol = 4 B cell', 'base tile = tcgen05.cp 搬运块 · lane = 行位置 · TCol = 4 B 列格')}</text>
+        {#if phone}<text x="8" y="70" class="label">{t('lane = row slot · TCol = 4 B cell', 'lane = 行位置 · TCol = 4 B 列格')}</text>{/if}
+        <text x={phone ? 8 : 20} y={phone ? 90 : 94} class="action">{actionText}</text>
+
+        <g data-mech="logical-sfa" data-record="logical-sfa-bytes" data-state={phase === 0 ? 'current' : 'complete'} data-values={`M=${BLOCK_SCALE_M};SF_K=${BLOCK_SCALE_SF_K};scaleBytes=${BLOCK_SCALE_SCALE_BYTES};totalBytes=${BLOCK_SCALE_SFA_BYTES}`} class:current-field={phase === 0}>
+          <rect x={phone ? 8 : 20} y={phone ? 102 : 126} width={phone ? 138 : 300} height={phone ? 46 : 90} rx="8" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 16 : 32} y={phone ? 115 : 148} class="boxtitle">{t('LOGICAL SFA', '逻辑 SFA')} · M={BLOCK_SCALE_M}</text>
+          {#if !phone}<text x="32" y="174" class="small">{BLOCK_SCALE_M} rows × {BLOCK_SCALE_SF_K} scales × {BLOCK_SCALE_SCALE_BYTES} B</text>{/if}
+          <text x={phone ? 16 : 32} y={phone ? 135 : 200} class="total">{phone ? `${BLOCK_SCALE_M}×${BLOCK_SCALE_SF_K}×${BLOCK_SCALE_SCALE_BYTES} B = ${BLOCK_SCALE_SFA_BYTES} B` : `= ${BLOCK_SCALE_SFA_BYTES} B`}</text>
+        </g>
+        <g data-mech="base-shape" data-record="base-tile-shape" data-state={phase < 1 ? 'waiting' : phase === 1 ? 'current' : 'complete'} data-values={`lanes=${BLOCK_SCALE_BASE_LANES};bitsPerLane=${BLOCK_SCALE_BASE_BITS_PER_LANE};bytesPerLane=${BLOCK_SCALE_BASE_BYTES_PER_LANE};totalBytes=${BLOCK_SCALE_BASE_TILE_BYTES}`} class:current-field={phase === 1}>
+          <rect x={phone ? 154 : 400} y={phone ? 102 : 126} width={phone ? 138 : 300} height={phone ? 46 : 90} rx="8" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase < 1 ? '4 3' : undefined} opacity={phase < 1 ? 0.55 : 1} />
+          <text x={phone ? 162 : 412} y={phone ? 115 : 148} class="boxtitle">.32x128b · BASE TILE</text>
+          {#if phase >= 1}
+            {#if !phone}<text x="412" y="174" class="small">{BLOCK_SCALE_BASE_LANES} lanes × {BLOCK_SCALE_BASE_BITS_PER_LANE} bits = {BLOCK_SCALE_BASE_LANES} × {BLOCK_SCALE_BASE_BYTES_PER_LANE} B</text>{/if}
+            <text x={phone ? 162 : 412} y={phone ? 135 : 200} class="total">{phone ? `${BLOCK_SCALE_BASE_LANES} × ${BLOCK_SCALE_BASE_BYTES_PER_LANE} B = ${BLOCK_SCALE_BASE_TILE_BYTES} B` : `= ${BLOCK_SCALE_BASE_TILE_BYTES} B`}</text>
+          {:else}
+            <text x={phone ? 162 : 412} y={phone ? 134 : 180} class="small">{t('waiting for base shape', '等待 base shape')}</text>
+          {/if}
+        </g>
+
+        <text x={phone ? 8 : 20} y={phone ? 164 : 240} class="label">{phone ? t('lane=m%32 · group=m//32 · TCol=group · % = remainder', 'lane=m%32 · group=m//32 · TCol=group · % = 余数') : t('lane=m%32 · row group=m//32=TCol · % = remainder · // drops it', 'lane=m%32 · 行组=m//32=TCol · % = 余数 · // 丢余数')}</text>
+        {#each BLOCK_SCALE_PACK_GROUPS as group}
+          {@const leftX = phone ? 8 : 20}
+          {@const rightX = phone ? 154 : 400}
+          {@const y = phone ? 174 + group.mGroup * 35 : 270 + group.mGroup * 64}
+          <g data-mech="pack-group" data-record={`pack-group-${group.mGroup}`} data-state={packGroupState(group.mGroup)} data-values={`representativeM=${group.representativeM};localLane=0;Mgroup=${group.mGroup};TCol=${group.tcol};rows=${group.start}-${group.end};rowBytes=${BLOCK_SCALE_SF_K};groupBytes=${BLOCK_SCALE_BASE_LANES * BLOCK_SCALE_SF_K}`} class:current-field={phase === group.mGroup + 2}>
+            <rect x={leftX} y={y} width={phone ? 138 : 300} height={phone ? 31 : 54} rx="6" fill={phase === group.mGroup + 2 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === group.mGroup + 2 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase < group.mGroup + 2 ? '4 3' : undefined} opacity={phase < group.mGroup + 2 ? 0.55 : 1} />
+            <rect x={rightX} y={y} width={phone ? 138 : 300} height={phone ? 31 : 54} rx="6" fill={phase === group.mGroup + 2 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === group.mGroup + 2 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase < group.mGroup + 2 ? '4 3' : undefined} opacity={phase < group.mGroup + 2 ? 0.55 : 1} />
+            <text x={leftX + 8} y={y + (phone ? 10 : 19)} class="boxtitle">{phone ? t('group', '行组') : t('row group', '行组')} {group.mGroup} · m={group.start}{phone ? '–' : '…'}{group.end}</text>
+            <text x={leftX + 8} y={y + (phone ? 24 : 42)} class="small">{BLOCK_SCALE_BASE_LANES} rows × {BLOCK_SCALE_SF_K} B = {BLOCK_SCALE_BASE_LANES * BLOCK_SCALE_SF_K} B</text>
+            {#if phase >= group.mGroup + 2}
+              <text x={rightX + 8} y={y + (phone ? 10 : 19)} class="boxtitle">{phone ? `TCol ${group.tcol} · SFA[${group.representativeM},0:4]` : `TCol ${group.tcol} · lane 0 ← SFA[${group.representativeM},0:4]`}</text>
+              <text x={rightX + 8} y={y + (phone ? 24 : 42)} class="small">{phone ? '32 rows → lanes 0…31' : `m ${group.start}…${group.end} distributed across lanes 0…31`}</text>
+            {:else}
+              <text x={rightX + 8} y={y + (phone ? 10 : 19)} class="boxtitle">TCol {group.tcol} · {t('waiting', '等待')}</text>
+              <text x={rightX + 8} y={y + (phone ? 24 : 42)} class="small">{phone ? 'group' : 'row group'} {group.mGroup} {t('not packed', '尚未装入')}</text>
+            {/if}
+          </g>
+        {/each}
+        {#if phase < FINAL_PHASE}
+          <g data-mech="blue-key">
+            <rect x={phone ? 230 : 600} y={phone ? 316 : 530} width={phone ? 9 : 12} height={phone ? 9 : 12} rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={phone ? 245 : 618} y={phone ? 325 : 541} class="tag">{t('current', '当前')}</text>
+          </g>
+        {:else}
+          <g data-mech="base-tile-total" data-record="base-tile-total" data-state="complete" data-values={`rows=${BLOCK_SCALE_M};lanes=${BLOCK_SCALE_BASE_LANES};Mgroups=${BLOCK_SCALE_M_GROUP_COUNT};TColBytes=${BLOCK_SCALE_TCOL_BYTES};totalBytes=${BLOCK_SCALE_BASE_TILE_BYTES}`}>
+            <text x={phone ? 8 : 20} y={phone ? 330 : 550} class="total">{phone ? `${BLOCK_SCALE_BASE_LANES} lanes × ${BLOCK_SCALE_M_GROUP_COUNT} TCol × ${BLOCK_SCALE_TCOL_BYTES} B = ${BLOCK_SCALE_BASE_TILE_BYTES} B · ${BLOCK_SCALE_M} rows packed` : `${BLOCK_SCALE_M} rows = ${BLOCK_SCALE_BASE_LANES} lanes × ${BLOCK_SCALE_M_GROUP_COUNT} row groups · ${BLOCK_SCALE_BASE_LANES} lanes × ${BLOCK_SCALE_M_GROUP_COUNT} TCol × ${BLOCK_SCALE_TCOL_BYTES} B = ${BLOCK_SCALE_BASE_TILE_BYTES} B`}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 10} class="footnote" text-anchor="middle">{phone ? t('base packing only · no replication or GPU run', '仅 base packing · 未展开复制 · 未运行 GPU') : t('base packing only · replication and performance not covered · no GPU ran', '仅 base packing · 不展开复制和性能 · 未运行 GPU')}</text>
       {/if}
     </svg>
   </div>

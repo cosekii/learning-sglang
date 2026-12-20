@@ -153,4 +153,58 @@ The equation `D = C + A_real × B_real` comes from [Modern GPU Programming for M
 
 ### Next
 
-This draft ends with the completed D=100 account. No later step is included yet.
+Step 4 starts a new storage example. It packs the source's `M=128`, `SF_K=4` SFA into one 32-lane base tile and checks both byte totals.
+
+## Step 4 · Pack 128 SFA rows into 32 lanes
+
+> **In one line:** A 128×4 SFA and the `.32x128b` base tile both hold 512 B, with four row groups folded across four TCol cells per lane.
+
+### On the stage
+
+- This is a new storage example, separate from the D=100 arithmetic. `M=128` counts A rows. Every row has the `SF_K=4` scale blocks from Step 1, and each scale factor occupies one byte. `SFA[m,sfk]` therefore names the multiplier for A row m and scale block sfk.
+- The logical-SFA card computes `128 rows × 4 scales × 1 B = 512 B`. The base-tile card then appears. A base tile is the block arranged for `tcgen05.cp`; `.32x128b` gives 32 lanes and 128 bits, or 16 B, per lane. Its total is also `32 × 16 B = 512 B`.
+- A lane is one of those 32 row slots, reusing the coordinate readers met in Ch. 44 Step 1. A TCol is a 4 B column cell inside a lane. The stage uses the plain phrase row group for 32 consecutive A rows. Its packing rule is `lane = m % 32`, `row group = m // 32`, and `TCol = row group`; the source names the first two results `local_lane` and `Mgroup`. `%` keeps the remainder and `//` drops it, as Step 1 already showed for `//`.
+- Four phases follow representative rows `m=0,32,64,96`. Each has lane 0, while its row group is respectively 0, 1, 2 and 3. Its four-byte row `SFA[m,0:4]` fills TCol 0, 1, 2 or 3 on that lane. The left cards retain the complete ranges `m=0…31`, `32…63`, `64…95` and `96…127`; each range supplies 32 rows across lanes 0…31, not 32 rows all assigned to lane 0. The phone says `32 rows → lanes 0…31` beside each representative `SFA[m,0:4]` assignment.
+- Blue marks only the current byte account or row group. The final and reduced-motion frames retain all four ranges, all four TCol assignments and the closing `128 rows = 32 lanes × 4 row groups` and `32 lanes × 4 TCol × 4 B = 512 B`. The phone keeps the same records with shorter labels.
+
+### Formula and symbols
+
+$$B_{logical}=M\times SF_K\times1\,\mathrm{B}=128\times4=512\,\mathrm{B}$$
+
+$$B_{tile}=32\times\frac{128\,\mathrm{bits}}{8}=32\times16\,\mathrm{B}=512\,\mathrm{B}$$
+
+$$\mathrm{local\_lane}=m\bmod32,\qquad Mgroup=\left\lfloor\frac{m}{32}\right\rfloor,\qquad TCol=Mgroup$$
+
+$$m=32\times Mgroup+\mathrm{local\_lane}$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $M$ | Number of A rows in this new SFA storage example; 128 | The logical-SFA card |
+| $SF_K$ | Scale blocks per row; 4 | Step 1's `64 ÷ 16 = 4` and this step's header |
+| $B_{logical}$ | Bytes in the complete logical SFA; 512 B | The left byte account |
+| $B_{tile}$ | Bytes in one `.32x128b` base tile; 512 B | The right byte account |
+| $m$ | One logical A-row index, from 0 through 127 | Each changing representative row |
+| $\mathrm{local\_lane}$ | Source name for the stage's lane: a row slot inside the 32-lane tile, from 0 through 31 | The source formula and the stage's `m % 32` |
+| $Mgroup$ | Source name for the stage's row group: 32 consecutive A rows, from 0 through 3 | The source formula and the stage's `m // 32` |
+| $TCol$ | Four-byte column cell selected by Mgroup | The destination cards |
+
+### The numbers on the stage
+
+| Representative row | `m // 32` | `m % 32` | Destination for that row's four scale bytes |
+|---:|---:|---:|---|
+| `m=0` | row group 0 | lane 0 | TCol 0 |
+| `m=32` | row group 1 | lane 0 | TCol 1 |
+| `m=64` | row group 2 | lane 0 | TCol 2 |
+| `m=96` | row group 3 | lane 0 | TCol 3 |
+
+Each row group contains 32 rows, so each group carries `32 × 4 B = 128 B`. Four groups cover `4 × 32 = 128` rows without a gap or overlap. Within each lane, four TCol cells hold `4 × 4 B = 16 B`; across 32 lanes, that is `32 × 16 B = 512 B`.
+
+### Source and scope
+
+The M=128 and SF_K=4 example, both 512-byte accounts, `.32x128b` base shape, and `local_lane = m % 32`, `Mgroup = m // 32`, `TCol = Mgroup` packing rule come from [Modern GPU Programming for ML Systems, “Broadcasting Scale Factors Across Warps in TMEM”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_data_layout/index.md#broadcasting-scale-factors-across-warps-in-tmem), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`, and `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `kernels/data_layout.md:248-276`. The source's full instruction is `tcgen05.cp.32x128b.warpx4`; this slide uses only its `.32x128b` base shape. The representative rows are source examples, evaluated here as exact layout arithmetic.
+
+**Not expanded in this deep dive:** `byte = sfk`, `byte_offset`, SFB, `.warpx4` replication, four physical TMEM addresses, instruction execution and performance. No instruction, kernel, model or GPU ran.
+
+### Next
+
+This draft ends with the complete 512-byte base-tile account. No later step is included yet.

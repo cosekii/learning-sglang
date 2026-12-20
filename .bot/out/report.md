@@ -16,6 +16,24 @@
 general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 144 页，transcript 双跑同 SHA，目标检查全过。
 截图 `.bot/out/ch28-audit-s6-r6/s6-zh-390-direct-p10.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
 本地页 `http://localhost:4332/learning-sglang/omni/ch/28-higgs-tts-delay-streaming/?step=6`（server 轮末关闭）。
+## lane k2 · 2026-12-19 · ML Systems Ch.49 Step 4：128 行 SFA 的 base-tile packing
+
+- **起点与范围**：HEAD＝`79964cb17b`，工作树干净。Ch.48 Steps 1–4 已推送且留审，不重做；Ch.49 Step 3 已有协调 scoped GO。只新增 Step 4 与 Step 3→4 接缝，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，未处理 P2。最新回归只有通用 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：固定 `Awesome/kernels/data_layout.md:248-276` 和 MLC 同节。新存储例与 D=100 分开：SFA 为 `128 行×4 个乘数×1 B=512 B`；`.32x128b` 为 `32 lanes×(128 bit÷8)=512 B`。代表行 m=0、32、64、96 逐相计算 lane=m%32=0、行组=m//32=0,1,2,3，进入 TCol 0–3。来源名 `local_lane/Mgroup` 在 deep 对照。未运行指令、kernel、模型或 GPU。
+- **舞台与接缝**：七相依次改变两笔字节账、四个代表行入格记录和最终合计。末相与 reduced-motion 保留四组范围、四个 TCol 去向、手机 `32 rows → lanes 0…31` 和 `32 lanes×4 TCol×4 B=512 B`。`byte_offset`、SFB、`.warpx4` 复制与性能不展开，也不预告尚未写的 Step 5。
+- **独立 reviewer**：general reviewer 首轮 NO-GO，指出手机分布歧义和同步新词过多。改为已知 lane＋白话「行组」并补逐相分布断言后，同一 reviewer 终审 **scoped GO：Step 4 与 Step 3→4 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「512 B 的乘数分进 32 个行位置，四组 32 行分别装进每个位置的四个 4 B 列格。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml49-step4-audit-final4/report-s4.json` 为 **13 entries、79 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；最低桌面／手机字 **10.80625／10.08333 CSS px**，controls 最大底边 **837.734375 < 844**。Step 3 审计 `.bot/out/ml49-step4-seam-s3-r2/report-s3.json` 为 **13 entries、68 states＋8 deep states、failures=[]**。刷新负控只改可见 TCol 2→3，完整 79 states，得到 **35** 个预期失败并以 1 退出。
+- **硬门**：最终 build **144 页**；临时 ready 生成后恢复 `ready:false` 和 transcript roster，transcript 连跑同 SHA-256 `d88a952dab5001291c1887384a31c26f5ca720db3eca040ec8b5158c5006e6ff`、4 steps、0 flags；Step 4 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英中三宽 mobile 均通过；`git diff --check` 通过。
+- **证据与剩余**：代表图 `.bot/out/ml49-step4-audit-final4/s4-zh-390-direct-p6.png`；作者与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实指令／GPU、辅助技术和全站回归未运行。检查使用本树 **4342** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一提交接 Step 5 的 `SFA[64,2]` 与 offset 10。协调 finding 新增／关闭 **0／0**，review.md 的开放项未改。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.49 Step 4（含 Step 3→4 接缝） | 512 B 的乘数分进 32 个行位置，四组 32 行分别装进每个位置的四个 4 B 列格。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 新增 Ch.49 Step 4，演清两笔 512 B 账和四组 SFA 行进入四个 TCol 的 base packing。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 144 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml49-step4-audit-final4/s4-zh-390-direct-p6.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4342/learning-sglang/ml-sys/ch/49-nvfp4-block-scales/?step=4`（server 轮末关闭）。
 
 ## lane k1 · 2026-12-19 · Omni Ch.28 Step 5：EOC 收尾与最后一行保留
 

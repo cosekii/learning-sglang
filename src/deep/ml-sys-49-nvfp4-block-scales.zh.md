@@ -153,4 +153,58 @@ $$D=C+\sum_{s=0}^{3}P_s$$
 
 ### 接下来
 
-本稿在算出 D=100 后结束，还没有后续步骤。
+第 4 步换一个新的存储算例，把来源中的 `M=128`、`SF_K=4` SFA 装进一个 32-lane base tile，并核对两边的字节数。
+
+## 第 4 步 · 把 128 行 SFA 分进 32 个 lane
+
+> **一句话：** `128×4` 的 SFA 和 `.32x128b` base tile 都是 512 B，每个 lane 用四个 TCol 格放四组行。
+
+### 图上是什么
+
+- 这是一个新的存储算例，与前面的 D=100 算术分开。`M=128` 是 A 的行数。每行都有第 1 步的 `SF_K=4` 个 scale block，每个 scale factor 占 1 B。`SFA[m,sfk]` 表示 A 第 m 行、第 sfk 组的乘数。
+- 逻辑 SFA 卡计算 `128 行 × 4 个乘数 × 1 B = 512 B`。随后出现 base tile 卡。base tile 是为 `tcgen05.cp` 排好的块；`.32x128b` 给出 32 个 lane，每个 lane 有 128 bit，也就是 16 B，所以总数同样是 `32 × 16 B = 512 B`。
+- lane 是这 32 个行位置之一，沿用第 44 章第 1 步已经见过的坐标。TCol 是一个 lane 内的 4 B 列格。图上用白话「行组」表示 32 个连续 A 行，装箱规则是 `lane = m % 32`、`行组 = m // 32` 和 `TCol = 行组`；来源把前两个结果称为 `local_lane` 和 `Mgroup`。`%` 保留余数；`//` 丢掉余数，第 1 步已经用过 `//`。
+- 四相依次跟随代表行 `m=0,32,64,96`。它们的 lane 都是 0，行组依次为 0、1、2、3。每一行的四个字节 `SFA[m,0:4]` 分别填满该 lane 的 TCol 0、1、2、3。左侧保留完整范围 `m=0…31`、`32…63`、`64…95`、`96…127`；每个范围提供分布在 lane 0…31 上的 32 行，不是把 32 行都放进 lane 0。手机在每条代表行 `SFA[m,0:4]` 旁也写出 `32 rows → lanes 0…31`。
+- 蓝色只标出当前字节账或行组。末相和减少动态效果的画面保留四个范围、四个 TCol 去向，以及收尾的 `128 rows = 32 lanes × 4 row groups` 和 `32 lanes × 4 TCol × 4 B = 512 B`。手机用较短标签保留同样的记录。
+
+### 公式和符号
+
+$$B_{logical}=M\times SF_K\times1\,\mathrm{B}=128\times4=512\,\mathrm{B}$$
+
+$$B_{tile}=32\times\frac{128\,\mathrm{bits}}{8}=32\times16\,\mathrm{B}=512\,\mathrm{B}$$
+
+$$\mathrm{local\_lane}=m\bmod32,\qquad Mgroup=\left\lfloor\frac{m}{32}\right\rfloor,\qquad TCol=Mgroup$$
+
+$$m=32\times Mgroup+\mathrm{local\_lane}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $M$ | 新 SFA 存储算例的 A 行数，128 | 逻辑 SFA 卡 |
+| $SF_K$ | 每行的 scale block 数，4 | 第 1 步的 `64 ÷ 16 = 4` 和本步标题 |
+| $B_{logical}$ | 完整逻辑 SFA 的字节数，512 B | 左侧字节账 |
+| $B_{tile}$ | 一个 `.32x128b` base tile 的字节数，512 B | 右侧字节账 |
+| $m$ | 一个逻辑 A 行编号，从 0 到 127 | 每张变化的代表行卡 |
+| $\mathrm{local\_lane}$ | 来源对图上 lane 的称呼：32-lane tile 内的行位置，从 0 到 31 | 来源公式和图上的 `m % 32` |
+| $Mgroup$ | 来源对图上行组的称呼：32 个连续 A 行组成的一组，从 0 到 3 | 来源公式和图上的 `m // 32` |
+| $TCol$ | 由 Mgroup 选择的 4 B 列格 | 去向卡 |
+
+### 代入图上的数
+
+| 代表行 | `m // 32` | `m % 32` | 这一行的四个 scale 字节去哪里 |
+|---:|---:|---:|---|
+| `m=0` | 行组 0 | lane 0 | TCol 0 |
+| `m=32` | 行组 1 | lane 0 | TCol 1 |
+| `m=64` | 行组 2 | lane 0 | TCol 2 |
+| `m=96` | 行组 3 | lane 0 | TCol 3 |
+
+每个行组有 32 行，所以每组有 `32 × 4 B = 128 B`。四组覆盖 `4 × 32 = 128` 行，没有缺口或重叠。每个 lane 的四个 TCol 格共有 `4 × 4 B = 16 B`；32 个 lane 合计 `32 × 16 B = 512 B`。
+
+### 来源和边界
+
+M=128、SF_K=4 的算例、两笔 512 B 账、`.32x128b` base shape，以及 `local_lane = m % 32`、`Mgroup = m // 32`、`TCol = Mgroup` 的装箱规则来自 [Modern GPU Programming for ML Systems 的「Broadcasting Scale Factors Across Warps in TMEM」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_data_layout/index.md#broadcasting-scale-factors-across-warps-in-tmem)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`，以及 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:248-276`。来源的完整指令是 `tcgen05.cp.32x128b.warpx4`；本步只使用其中的 `.32x128b` base shape。代表行也来自来源，本步只做精确的布局算术。
+
+**不在本步深入展开：** `byte = sfk`、`byte_offset`、SFB、`.warpx4` 复制、四个物理 TMEM 地址、指令执行和性能。本例没有运行指令、kernel、模型或 GPU。
+
+### 接下来
+
+本稿在闭合 512 B 的 base-tile 账后结束，还没有后续步骤。

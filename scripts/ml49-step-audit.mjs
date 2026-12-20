@@ -8,7 +8,7 @@ const TOTAL = Number(process.env.TOTAL || 1);
 const NEGATIVE = process.env.NEGATIVE === '1';
 const NEGATIVE_STYLE = process.env.NEGATIVE_STYLE === '1';
 const NEGATIVE_HIDE = process.env.NEGATIVE_HIDE === '1';
-const FINAL_PHASE = [4, 4, 5][STEP - 1];
+const FINAL_PHASE = [4, 4, 5, 6][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -93,6 +93,54 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function checkStep(scope, state, width) {
+  if (STEP === 4) {
+    const logical = state.records.find((record) => record.id === 'logical-sfa-bytes');
+    if (logical?.state !== (state.phase === 0 ? 'current' : 'complete')) fail(scope, `logical-sfa state=${logical?.state}`);
+    if (logical?.value !== 'M=128;SF_K=4;scaleBytes=1;totalBytes=512') fail(scope, `logical-sfa=${logical?.value}`);
+    if (logical?.highlighted !== (state.phase === 0)) fail(scope, `logical-sfa highlight=${logical?.highlighted}`);
+    for (const required of [width < 600 ? '128×4×1 B = 512 B' : '128 rows × 4 scales × 1 B', width >= 600 ? '= 512 B' : scope.startsWith('zh') ? '逻辑 SFA' : 'LOGICAL SFA']) {
+      if (!logical?.text.includes(required)) fail(scope, `logical-sfa visible text missing ${required}`);
+    }
+    const base = state.records.find((record) => record.id === 'base-tile-shape');
+    const expectedBaseState = state.phase < 1 ? 'waiting' : state.phase === 1 ? 'current' : 'complete';
+    if (base?.state !== expectedBaseState) fail(scope, `base-tile state=${base?.state}, expected ${expectedBaseState}`);
+    if (base?.value !== 'lanes=32;bitsPerLane=128;bytesPerLane=16;totalBytes=512') fail(scope, `base-tile=${base?.value}`);
+    if (base?.highlighted !== (state.phase === 1)) fail(scope, `base-tile highlight=${base?.highlighted}`);
+    if (state.phase >= 1) {
+      for (const required of [width < 600 ? '32 × 16 B = 512 B' : '32 lanes × 128 bits', width >= 600 ? '= 512 B' : '.32x128b']) {
+        if (!base?.text.includes(required)) fail(scope, `base-tile visible text missing ${required}`);
+      }
+      if (width < 600 && !state.visibleText.includes(scope.startsWith('zh') ? '128 bit = 16 B' : '128 bits = 16 B')) fail(scope, 'phone bit-to-byte conversion missing');
+    } else if (base?.text.includes('32 lanes × 128 bits') || base?.text.includes('32 × 16 B = 512 B')) fail(scope, 'base-tile shape appeared while waiting');
+    const groups = [0, 32, 64, 96];
+    for (const [index, representativeM] of groups.entries()) {
+      const record = state.records.find((item) => item.id === `pack-group-${index}`);
+      const expectedState = state.phase < index + 2 ? 'waiting' : state.phase === index + 2 ? 'current' : 'complete';
+      if (record?.state !== expectedState) fail(scope, `pack-group-${index} state=${record?.state}, expected ${expectedState}`);
+      const start = index * 32, end = start + 31;
+      const expectedValues = `representativeM=${representativeM};localLane=0;Mgroup=${index};TCol=${index};rows=${start}-${end};rowBytes=4;groupBytes=128`;
+      if (record?.value !== expectedValues) fail(scope, `pack-group-${index} values=${record?.value}`);
+      if (record?.highlighted !== (state.phase === index + 2)) fail(scope, `pack-group-${index} highlight=${record?.highlighted}`);
+      const groupLabel = width < 600 ? (scope.startsWith('zh') ? '行组' : 'group') : (scope.startsWith('zh') ? '行组' : 'row group');
+      if (!record?.text.includes(`${groupLabel} ${index} · m=${start}${width < 600 ? '–' : '…'}${end}`)) fail(scope, `pack-group-${index} source range missing`);
+      if (!record?.text.includes('32 rows × 4 B = 128 B')) fail(scope, `pack-group-${index} group bytes missing`);
+      if (state.phase >= index + 2) {
+        if (!record?.text.includes(`TCol ${index}`)) fail(scope, `pack-group-${index} visible TCol missing`);
+        if (!record?.text.includes(`SFA[${representativeM},0:4]`)) fail(scope, `pack-group-${index} visible row missing`);
+        if (width < 600 && !record?.text.includes('32 rows → lanes 0…31')) fail(scope, `pack-group-${index} phone lane distribution missing`);
+        if (width >= 600 && !record?.text.includes('distributed across lanes 0…31')) fail(scope, `pack-group-${index} desktop lane distribution missing`);
+      } else if (record?.text.includes(`SFA[${representativeM},0:4]`)) fail(scope, `pack-group-${index} destination appeared while waiting`);
+    }
+    if (state.phase < FINAL_PHASE && !state.mechanism.some((item) => item.kind === 'blue-key')) fail(scope, `phase ${state.phase} current swatch missing`);
+    if (state.phase === FINAL_PHASE && state.mechanism.some((item) => item.kind === 'blue-key')) fail(scope, 'stale current swatch remains at completion');
+    const total = state.records.find((record) => record.id === 'base-tile-total');
+    if (state.phase === FINAL_PHASE) {
+      if (total?.value !== 'rows=128;lanes=32;Mgroups=4;TColBytes=4;totalBytes=512') fail(scope, `base-tile-total=${total?.value}`);
+      if (!total?.text.includes('32 lanes × 4 TCol × 4 B = 512 B')) fail(scope, `final base-tile byte total=${total?.text}`);
+      if (width >= 600 && !total?.text.includes('128 rows = 32 lanes × 4 row groups')) fail(scope, `final row total=${total?.text}`);
+    } else if (total) fail(scope, 'base-tile total appeared before completion');
+    return;
+  }
   if (STEP === 3) {
     const examples = [
       { aLow: 2, sfa: 1, aReal: 2, bLow: 1, sfb: 0.5, bReal: 0.5, contribution: 16 },
@@ -219,7 +267,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
     }
     const seen = new Set();
     const started = Date.now();
-    while (Date.now() - started < 20000) {
+    while (Date.now() - started < 40000) {
       let state = await page.evaluate(stateExpression);
       if (!state) throw new Error('missing figure');
       if (!seen.has(state.phase)) {
@@ -227,6 +275,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         if (NEGATIVE && STEP === 3) await page.evaluate(`(() => {
           for (const el of document.querySelectorAll('[data-record="dot-block-1"] text')) {
             if (el.textContent.includes('P1=16×')) el.textContent = 'P1=16×0.5×4=33';
+          }
+        })()`);
+        if (NEGATIVE && STEP === 4) await page.evaluate(`(() => {
+          for (const el of document.querySelectorAll('[data-record="pack-group-2"] text')) {
+            if (el.textContent.includes('TCol 2')) el.textContent = el.textContent.replace('TCol 2', 'TCol 3');
           }
         })()`);
         if (NEGATIVE_HIDE && STEP === 3) await page.evaluate(`(() => {
@@ -252,11 +305,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         for (const record of state.records.filter((item) => item.highlighted)) {
           if (record.paint !== state.accentPaint) fail(scope, `${record.id} current-field paint=${record.paint}, expected ${state.accentPaint}`);
         }
-        if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) {
+        if (state.phase === FINAL_PHASE && ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390))) {
           writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
         }
       }
-      if (seen.has(FINAL_PHASE)) break;
+      if (reduced ? seen.has(FINAL_PHASE) : seen.size === FINAL_PHASE + 1) break;
       await sleep(100);
     }
     if (!seen.has(FINAL_PHASE)) fail(scope, `saw phases ${[...seen]}, missing ${FINAL_PHASE}`);
@@ -324,7 +377,9 @@ async function deepEntry(lang, width, height) {
       ? ['sfk', '64', '16', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
       : STEP === 2
         ? ['SFA', 'SFB', '0.5', '32', '16', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
-        : ['SFA', 'SFB', '96', '100', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
+        : STEP === 3
+          ? ['SFA', 'SFB', '96', '100', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+          : ['SFA', '512', 'local_lane', 'Mgroup', 'TCol', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
     for (const required of requiredDeep) {
       if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     }

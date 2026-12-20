@@ -3266,3 +3266,30 @@ if (BLOCK_SCALE_EXAMPLE.map((block) => block.scaledContribution).join(',') !== '
   || BLOCK_SCALE_D !== 100 || BLOCK_SCALE_UNSCALED_D !== 148) {
   throw new Error('NVFP4 scaled-dot-product account drifted');
 }
+
+// Chapter 49 Step 4: the source's M=128, SF_K=4 SFA base-tile packing example.
+export const BLOCK_SCALE_M = 128;
+export const BLOCK_SCALE_SCALE_BYTES = 1;
+export const BLOCK_SCALE_SFA_BYTES = BLOCK_SCALE_M * BLOCK_SCALE_SF_K * BLOCK_SCALE_SCALE_BYTES;
+export const BLOCK_SCALE_BASE_LANES = 32;
+export const BLOCK_SCALE_BASE_BITS_PER_LANE = 128;
+export const BLOCK_SCALE_BASE_BYTES_PER_LANE = BLOCK_SCALE_BASE_BITS_PER_LANE / 8;
+export const BLOCK_SCALE_BASE_TILE_BYTES = BLOCK_SCALE_BASE_LANES * BLOCK_SCALE_BASE_BYTES_PER_LANE;
+export const BLOCK_SCALE_TCOL_BYTES = 4;
+export const BLOCK_SCALE_M_GROUP_COUNT = BLOCK_SCALE_M / BLOCK_SCALE_BASE_LANES;
+export const BLOCK_SCALE_PACK_GROUPS = Array.from({ length: BLOCK_SCALE_M_GROUP_COUNT }, (_, mGroup) => ({
+  mGroup,
+  representativeM: mGroup * BLOCK_SCALE_BASE_LANES,
+  start: mGroup * BLOCK_SCALE_BASE_LANES,
+  end: (mGroup + 1) * BLOCK_SCALE_BASE_LANES - 1,
+  tcol: mGroup,
+}));
+
+if (BLOCK_SCALE_SFA_BYTES !== 512 || BLOCK_SCALE_BASE_BYTES_PER_LANE !== 16
+  || BLOCK_SCALE_BASE_TILE_BYTES !== BLOCK_SCALE_SFA_BYTES || BLOCK_SCALE_M_GROUP_COUNT !== BLOCK_SCALE_SF_K
+  || BLOCK_SCALE_BASE_LANES * BLOCK_SCALE_M_GROUP_COUNT * BLOCK_SCALE_TCOL_BYTES !== BLOCK_SCALE_BASE_TILE_BYTES
+  || BLOCK_SCALE_PACK_GROUPS.some((group) => group.representativeM % BLOCK_SCALE_BASE_LANES !== 0
+    || Math.floor(group.representativeM / BLOCK_SCALE_BASE_LANES) !== group.mGroup
+    || group.end - group.start + 1 !== BLOCK_SCALE_BASE_LANES)) {
+  throw new Error('NVFP4 base-tile packing account drifted');
+}
