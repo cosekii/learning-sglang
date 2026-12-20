@@ -39,3 +39,15 @@
 | 范围 | 易读 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | verdict |
 |---|---:|---:|---:|---|
 | Step 1 与 Step 1→2 接缝 | 12 | 24 | 0 / 0 | GO · 关闭 ML-243 |
+
+## 2026-12-20 协调固定复审：ML-244 已审范围关闭
+
+- 固定 k2 `4d1e469f9a835b630b498315275f50a5e968fe9f`，只审 **Steps 2／4 与 Step 1→2→3→4 接缝**。两者与接缝各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**，关闭 ML-244；不重审已关闭的 ML-243，不扩 ML-245～249、后续提交或全章，Ch.45 保持 `ready:false`。
+- 主评审独立复算 H100 标称峰值模型 `989÷3.35≈295.2239 FLOP/byte`、miss `128÷64=2`、hit `128÷48≈2.6667` 和 L2 带来的 HBM 节省 `16÷64=25%`。Step 2 只在分母明确为 HBM 字节时比较 `I=1`；Step 4 的 L2 16 bytes 不进入 HBM 分母。双语正文和 deep 均把该模型与耗时、实测性能分开。
+- 固定 build **145 页**；transcript 双跑同 SHA-256 `5378d4bdf02ab5a70031d54c3d6fa9be10021ff435a06990fce24a3fb11e0eb6`；Steps 2／4 readability 均为 **0**，deep-check、zh-check、英中三宽 mobile 和范围 `diff --check` 全过。两步审计各 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**；英中桌面／手机、接缝、reduced 与 deep 代表图已目检。
+- 本轮新增／关闭 finding **0／1**，总账 **813 项：465 raw／463 有效开放、345 关闭、3 STALE、2 并入**。真实儿童冷读、真实 kernel／模型／GPU、辅助技术和全站回归未运行；独立 pstack-reviewer 因 API key 未授权未运行。证据 `state/coord-1220-1545-review/fixed-review.md`。
+
+| 范围 | 易读 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | verdict |
+|---|---:|---:|---:|---|
+| Step 2 与 Step 1→2、2→3 接缝 | 12 | 24 | 0 / 0 | GO · 关闭 ML-244 |
+| Step 4 与 Step 3→4 接缝 | 12 | 24 | 0 / 0 | GO · 关闭 ML-244 |
