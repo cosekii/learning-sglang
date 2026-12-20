@@ -18,6 +18,26 @@ general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，
 截图 `.bot/out/omni19-audit/s2-zh-390-direct-final.png`；PNG 目检、真实儿童冷读、公开 Python 测试和真实 session／GPU 未运行。
 本地页 `http://localhost:4789/learning-sglang/omni/ch/19-session-node-replacement/?step=2`（server 轮末关闭）。
 
+## lane k2 · 2026-12-20 · ML-243：Ch.45 Step 1 的输入字节动机、下标与具体复用
+
+- **起点与范围**：HEAD＝`e3ad3269ba`，工作树干净。Ch.50 已完成，按 direction 取最老合格 **ML-243**，只修 Step 1 与 Step 1→2 接缝，不改 Steps 3–4、ML-244～249、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript 索引均已恢复。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：固定 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `kernels/data_layout.md:464-483`。同一组构造矩阵做 16 FLOPs；每次重读为 `16 values × 2 bytes/value = 32 bytes`，只装一次为 `8 values × 2 bytes/value = 16 bytes`。C01 复用 C00 的 `A00=1`、`A01=2`，只新增 `B01=6`、`B11=8`，输入减半的原因落在具体值上。
+- **舞台与接缝**：`i/j/k` 分别对应行、列、内层位置，矩阵标题和算式使用同一组下标。phase 0 明写两个 `k` 乘积；后续算式把下标、具体值和输出放在一起，桌面与手机使用同一记录。虚线只标非当前的保留值，图例只在有对应对象时出现；Step 2 的当前计算图例也从首个高亮卡开始出现。两根桌面字节柱为 280／140，手机为 62／31，共用各自同一把尺。
+- **独立 reviewer**：general reviewer 首轮 **NO-GO：11/12、21/24、1 内容洞、0 最终显示洞**，指出 phase 0 漏掉求和及虚线／图例语义错误，另有非终相显示问题。逐项修复并加逐相断言后，同一 reviewer 终审 **scoped GO：Step 1 与 Step 1→2 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「同样算出四个结果，把 8 个输入数各留一份、各用两次，就读 16 bytes，不用读 32 bytes。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml243-audit-r8/report-s1.json` 为 **10 entries、50 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；`.bot/out/ml243-seam-step2-r2/report-s2.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**。最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。负控 `.bot/out/ml243-negative-r2/report-s1.json` 得到 **10** 个预期字节总额错误并以 1 退出。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；transcript 双跑同 SHA-256 `2f62003b873a1026a2661ee5c57c0b92065cf8c23047154a14807e45e0f3313c`、4 steps、0 flags；Step 1 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Step 1 三宽 mobile 均通过；`git diff --check` 通过。检查使用本树 **4991** dev server，轮末关闭。
+- **证据与剩余**：代表图 `.bot/out/ml243-audit-r8/s1-zh-390-direct-final.png` 已生成；当前模型不支持图像输入，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。协调 finding 新增／关闭 **0／0**；本轮修复 **ML-243**，留待固定复审，下一单元按 direction 取 **ML-244**。
+- **复看**：代表地址 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=1`；server 轮末关闭，复看前运行 `npx astro dev --background --port 4991`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.45 Step 1（含 Step 1→2 接缝） | 同样算出四个结果，把 8 个输入数各留一份、各用两次，就读 16 bytes，不用读 32 bytes。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-243，把输入减半的动机、下标、具体值复用和 `16×2=32`／`8×2=16` 放上 Ch.45 Step 1。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml243-audit-r8/s1-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4991/learning-sglang/ml-sys/ch/45-tile-reuse/?step=1`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-20 · Omni-203：Ch.19 Step 4 的独立测试、auto 反例与关闭接缝
 
 - **起点与范围**：HEAD＝`03661f1204`，工作树干净。按 direction 接最老合格 **Omni-203**，只修 Ch.19 Step 4 及 Step 3→4→Ch.20 Step 1 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-203 留待固定复审。

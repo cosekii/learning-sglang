@@ -5,11 +5,11 @@
 ### On the stage
 
 - The step defines a tile as one small matrix block, so it does not require the unavailable Ch.43 draft. Here C's `2 × 2` output tile is the result block. A is `[[1,2],[3,4]]`, B is `[[5,6],[7,8]]`, and the right panel keeps the A and B inputs that feed C. One byte is a storage unit, and each input value uses 2 bytes. The stage writes `bytes` in full, so the unit does not share matrix B's name.
-- The two panels use the same A, B and output order. A solid blue outline marks the current output and the A-row and B-column values it reads. In the reuse panel, a dashed blue outline marks values loaded earlier and retained for reuse; their fill stays neutral until they become current.
+- The matrix headings write `A[i,k]`, `B[k,j]` and `C[i,j]`: `i` is the row, `j` the column and `k` the inner position. The two panels use the same A, B and output order. A solid blue outline marks the current output and the A-row and B-column values it reads. In the reuse panel, a dashed blue outline marks only non-current values loaded earlier and retained for reuse. Newly loaded current values and reused current values take the solid current style without a dashed outline. Each legend appears only when a matching object exists.
 - The left `READ AGAIN` panel charges four input reads to every output: two A values and two B values for two multiplies. Its counter therefore moves through 4, 8, 12 and 16 values as C00, C01, C10 and C11 appear.
-- The right `LOAD ONCE · A+B FOR C` panel keeps every distinct A or B value already loaded. C00 loads 4 values. C01 reuses A row 0 and adds only B column 1, so the total becomes 6. C10 reuses B column 0 and adds A row 1, bringing the total to 8. C11 needs no new value.
-- The current calculation appears in both desktop panels and in a shared phone card. It starts from a zero accumulator: for example, `C00 = 0 + 1×5 + 2×7 = 19`. The two multiplication signs and two plus signs make 4 FLOPs for this output. The four outputs are 19, 22, 43 and 50.
-- Both byte bars use the same 32-byte scale. The left ends at 32 bytes, and the right ends at half that length, 16 bytes. The final card shows `4 outputs × 4 FLOPs = 16 FLOPs` and `16 bytes = 0.5 × 32 bytes`; only the input-read account changes.
+- The right `LOAD ONCE · A+B FOR C` panel keeps every distinct A or B value already loaded. C00 loads 4 values. C01 reuses `A00 = 1` and `A01 = 2` from C00 and adds only `B01 = 6` and `B11 = 8`, so the total becomes 6. C10 reuses B column 0 and adds A row 1, bringing the total to 8. C11 needs no new value.
+- The current calculation appears in both desktop panels and in a shared phone card. It names each index and its concrete value: for example, `C01 = 0 + A00(1)×B01(6) + A01(2)×B11(8) = 22`. The two multiplication signs and two plus signs make 4 FLOPs for this output. The four outputs are 19, 22, 43 and 50.
+- Both byte bars use the same 32-byte scale. Beside them, the stage writes `16 values × 2 bytes/value = 32 bytes` for reading again and `8 values × 2 bytes/value = 16 bytes` for loading once; phones write the same multiplication with `values × 2`. The left bar ends at 32 bytes, and the right ends at half that length, 16 bytes. The final account shows four outputs at 4 FLOPs each, 16 FLOPs in total. Desktop also writes `16 bytes = 0.5 × 32 bytes`; phones keep the same 16-byte and 32-byte accounts in their byte lines and caption. Only the input-read account changes.
 
 ### Formula and symbols
 
@@ -29,7 +29,7 @@ $$B_{\mathrm{again}}=bV_{\mathrm{again}},\qquad B_{\mathrm{tile}}=bV_{\mathrm{ti
 | $F$ | FLOP count, with one multiply or one add counted as one FLOP | Derived · not drawn: `2 × 2 × 2 × 2 = 16`; the stage also shows `4 outputs × 4 FLOPs = 16` |
 | $V_{\mathrm{again}}$ | Values read when each product rereads both inputs | The left counter |
 | $V_{\mathrm{tile}}$ | Distinct values loaded into the reusable tile | The right counter |
-| $b$ | Bytes per input value; 2 bytes in this constructed account | The opening action; phones show it in the load-once panel |
+| $b$ | Bytes per input value; 2 bytes in this constructed account | The opening action and both byte-account lines |
 | $B_{\mathrm{again}},B_{\mathrm{tile}}$ | Input bytes under the two accounting rules | The two byte bars |
 
 The formula counts two FLOPs for each multiply-accumulate: one multiply and one add into the accumulator. It does not claim that every processor issues the same instruction sequence.
@@ -37,7 +37,7 @@ The formula counts two FLOPs for each multiply-accumulate: one multiply and one 
 ### The numbers on the stage
 
 - C00: $0+1\times5+2\times7=19$. Read-again total 4; load 4 new values for a total of 4.
-- C01: $0+1\times6+2\times8=22$. Read-again total 8; load 2 new values for a total of 6.
+- C01: $0+A_{00}(1)\times B_{01}(6)+A_{01}(2)\times B_{11}(8)=22$. It reuses `A00 = 1` and `A01 = 2` from C00. Read-again total 8; load 2 new values for a total of 6.
 - C10: $0+3\times5+4\times7=43$. Read-again total 12; load 2 new values for a total of 8.
 - C11: $0+3\times6+4\times8=50$. Read-again total 16; load 0 new values, leaving the total at 8.
 
@@ -67,7 +67,7 @@ Step 2 replaces the `2 × 2` values with `M_t`, `N_t` and `K`, then derives arit
 - The work card derives $F=2M_tN_tK=16$ FLOPs. The factor 2 counts one multiply and one add for each product, as in Step 1. The input card derives $D=b(M_t+N_t)K=16$ bytes. $D$ names input bytes, so it cannot be confused with matrix B.
 - The ratio card first divides the two general expressions. The next phase shows $K\div K=1$, leaving $I=2M_tN_t/[b(M_t+N_t)]$. The inner length changes work and input by the same factor, so it does not change this ratio.
 - The final substitution gives $I=2\cdot2\cdot2/[2(2+2)]=1$ FLOP/byte. Two matching cards compare the accounts: rereading gives $16\div32=0.5$ FLOP/byte, while loading once gives $16\div16=1$ FLOP/byte. Phones keep the same dimensions, formulas, cancellation and results in a stacked layout.
-- A blue outline marks the current calculation. The closing question asks which $M_t\times N_t$ shape raises the shape-dependent ratio, setting up the next step.
+- A blue outline marks the current calculation, and its legend appears once the first calculation card is highlighted. The closing question asks which $M_t\times N_t$ shape raises the shape-dependent ratio, setting up the next step.
 
 ### Formula and symbols
 

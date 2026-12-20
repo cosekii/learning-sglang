@@ -98,6 +98,12 @@ new Function(stateExpression);
 
 const NAIVE = [0, 4, 8, 12, 16, 16];
 const LOADED = [0, 4, 6, 8, 8, 8];
+const FORMULAS = [
+  'C00 = 0 + A00(1)×B00(5) + A01(2)×B10(7) = 19',
+  'C01 = 0 + A00(1)×B01(6) + A01(2)×B11(8) = 22',
+  'C10 = 0 + A10(3)×B00(5) + A11(4)×B10(7) = 43',
+  'C11 = 0 + A10(3)×B01(6) + A11(4)×B11(8) = 50',
+];
 const SHAPE_IDS = ['1x7', '2x6', '3x5', '4x4'];
 const SHAPE_FLOPS = [28, 48, 60, 64];
 const SHAPE_INTENSITIES = ['0.875', '1.5', '1.875', '2'];
@@ -152,23 +158,50 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           const counterValue = (kind) => state.mechanism.find((m) => m.kind === kind)?.value;
           if (count('output') !== phase * 2 && phase < FINAL_PHASE) fail(scope, `phase ${phase} outputs=${count('output')}, expected ${phase * 2}`);
           if (phase === FINAL_PHASE && count('output') !== 8) fail(scope, `final outputs=${count('output')}, expected 8`);
-          if (count('loaded-cell') !== LOADED[phase]) fail(scope, `phase ${phase} loaded cells=${count('loaded-cell')}, expected ${LOADED[phase]}`);
+          const expectedKeptCells = Math.max(LOADED[phase] - 4, 0);
+          if (count('loaded-cell') !== expectedKeptCells) fail(scope, `phase ${phase} kept cells=${count('loaded-cell')}, expected ${expectedKeptCells}`);
+          for (const cell of state.mechanism.filter((m) => m.kind === 'loaded-cell')) if (cell.state !== 'loaded') fail(scope, `phase ${phase} kept cell ${cell.id} state=${cell.state}`);
+          if (count('current-legend') !== (phase >= 1 ? 1 : 0)) fail(scope, `phase ${phase} current legend count=${count('current-legend')}`);
+          if (count('kept-legend') !== (phase >= 2 ? 1 : 0)) fail(scope, `phase ${phase} kept legend count=${count('kept-legend')}`);
           if (counterValue('naive-counter') !== String(NAIVE[phase])) fail(scope, `phase ${phase} naive counter=${counterValue('naive-counter')}, expected ${NAIVE[phase]}`);
           if (counterValue('reuse-counter') !== String(LOADED[phase])) fail(scope, `phase ${phase} reuse counter=${counterValue('reuse-counter')}, expected ${LOADED[phase]}`);
+          const formulas = state.mechanism.filter((m) => m.kind === 'reuse-formula');
+          const expectedFormula = phase === 0 ? 'C[i,j] = A[i,0]×B[0,j] + A[i,1]×B[1,j]' : FORMULAS[Math.min(phase - 1, FORMULAS.length - 1)];
+          if (formulas.length !== (width < 600 ? 1 : 2)) fail(scope, `phase ${phase} formulas=${formulas.length}`);
+          for (const formula of formulas) if (!formula.text.startsWith(expectedFormula)) fail(scope, `phase ${phase} formula=${formula.text}, expected prefix ${expectedFormula}`);
+          for (const required of ['A[i,k]', 'B[k,j]', 'C[i,j]']) if (!state.visibleText.includes(required)) fail(scope, `phase ${phase} missing index heading ${required}`);
+          const accounts = state.mechanism.filter((m) => m.kind === 'byte-account');
+          if (accounts.length !== 2) fail(scope, `phase ${phase} byte accounts=${accounts.length}, expected 2`);
+          for (const account of accounts) {
+            const expectedValues = account.id === 'naive' ? NAIVE[phase] : LOADED[phase];
+            if (account.value !== String(expectedValues) || account.bytes !== String(expectedValues * 2)) {
+              fail(scope, `phase ${phase} ${account.id} account values=${account.value} bytes=${account.bytes}, expected ${expectedValues}/${expectedValues * 2}`);
+            }
+            const valueText = lang === 'zh' ? `${expectedValues} 个值 × 2` : `${expectedValues} values × 2`;
+            if (!account.text.includes(valueText)) fail(scope, `phase ${phase} ${account.id} missing byte multiplication ${valueText}: ${account.text}`);
+            if (width >= 600 && !account.text.includes('bytes/')) fail(scope, `phase ${phase} ${account.id} missing bytes-per-value unit: ${account.text}`);
+          }
           const bars = state.mechanism.filter((m) => m.kind === 'byte-bar');
           const naiveBytes = bars.filter((bar) => bar.id === 'naive').reduce((sum, bar) => sum + Number(bar.value) * 2, 0);
           const reuseBytes = bars.filter((bar) => bar.id === 'reuse').reduce((sum, bar) => sum + Number(bar.value) * 2, 0);
           if (naiveBytes !== expectedNaive || reuseBytes !== expectedLoaded) fail(scope, `phase ${phase} byte totals naive=${naiveBytes}/${expectedNaive} reuse=${reuseBytes}/${expectedLoaded}`);
           for (const bar of bars) {
-            const maxWidth = width < 600 ? 124 : 280;
+            const maxWidth = width < 600 ? 62 : 280;
             const expectedWidth = maxWidth * Number(bar.value) * 2 / 32;
             if (Math.abs(Number(bar.width) - expectedWidth) > 0.01) fail(scope, `phase ${phase} ${bar.id} bar width=${bar.width}, expected ${expectedWidth}`);
           }
-          if (phase === FINAL_PHASE) for (const required of ['16 FLOPs', '19', '22', '43', '50', '32 bytes', '16 bytes']) {
-            if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
+          if (phase === FINAL_PHASE) {
+            for (const required of ['16 FLOPs', '19', '22', '43', '50', '32 bytes', '16 bytes']) {
+              if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
+            }
+            const conventionParts = width < 600
+              ? [lang === 'zh' ? '4 输出 ×（2 乘 + 2 加）= 16 FLOPs' : '4 outputs × (2× + 2+) = 16 FLOPs']
+              : ['2× + 2+ = 4 FLOPs'];
+            for (const required of conventionParts) if (!state.visibleText.includes(required)) fail(scope, `final missing FLOP convention ${required}`);
           }
         } else if (STEP === 2) {
           const mechState = (kind) => state.mechanism.find((m) => m.kind === kind)?.state;
+          if (count('current-calculation-legend') !== (phase >= 1 ? 1 : 0)) fail(scope, `phase ${phase} current-calculation legend count=${count('current-calculation-legend')}`);
           if (mechState('intensity-work') !== (phase >= 1 ? 'derived' : 'pending')) fail(scope, `phase ${phase} work state=${mechState('intensity-work')}`);
           if (mechState('intensity-bytes') !== (phase >= 2 ? 'derived' : 'pending')) fail(scope, `phase ${phase} bytes state=${mechState('intensity-bytes')}`);
           if (mechState('intensity-ratio') !== (phase >= 3 ? 'derived' : 'pending')) fail(scope, `phase ${phase} ratio state=${mechState('intensity-ratio')}`);
