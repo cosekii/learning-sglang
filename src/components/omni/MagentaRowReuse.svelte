@@ -178,7 +178,7 @@
           <text x={phone ? 24 : 44} y={phone ? 260 : 422} class="tag">{t(phone ? 'B gets row 4 next: what resets?' : 'B takes row 4 next: which fields reset?', phone ? 'B 接着拿第 4 行：什么重置？' : 'B 接着使用第 4 行：哪些字段会重置？')}</text>
         </g>
       {/if}
-      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? "Ch.23 L's WAV returned · new constructed A ≠ L" : "Ch.23 Step 4 returned L's WAV · this A is a new constructed example, not L", phone ? 'Ch.23 的 L 已返回 WAV · 新构造 A 不是 L' : 'Ch.23 第 4 步已把 L 的 WAV 交给调用方 · 这里的 A 是新的构造例，不是 L')}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? "Ch.23 L's WAV with the caller · new constructed A ≠ L" : "Ch.23 Step 4 returned L's WAV · this A is a new constructed example, not L", phone ? 'Ch.23 的 L 已把 WAV 交给调用方 · 新构造 A 不是 L' : 'Ch.23 第 4 步已把 L 的 WAV 交给调用方 · 这里的 A 是新的构造例，不是 L')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? `tiny 4+1=5 · real 50+1=${MRT3_REUSE_REAL_WINDOW_SLOTS} · not run` : `Constructed: 4 past + 1 current = 5 · real: 50 past + 1 current = ${MRT3_REUSE_REAL_WINDOW_SLOTS} · no model or GPU run`, phone ? `小例 4+1=5 · 真实 50+1=${MRT3_REUSE_REAL_WINDOW_SLOTS} · 未运行` : `构造小例：4 个历史帧 + 1 个当前帧 = 5 · 真实：50 + 1 = ${MRT3_REUSE_REAL_WINDOW_SLOTS} · 未运行模型或 GPU`)}</text>
       {:else if step === 1}
       {#if !phone}

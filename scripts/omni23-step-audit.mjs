@@ -4,6 +4,7 @@ import { launch, sleep } from './lib/browser.mjs';
 const BASE = process.env.BASE || 'http://localhost:4967/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/';
 const OUT = process.env.OUT || new URL('../.bot/out/omni23-audit/', import.meta.url).pathname;
 const NEGATIVE = process.env.NEGATIVE === '1';
+const PHONE_REDUCED = process.env.PHONE_REDUCED === '1';
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 4);
@@ -261,7 +262,8 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (STEP === 3 && !state.captionText.includes(lang === 'zh' ? '第 0–3 次调用' : 'calls 0–3')) fail(scope, `caption shared calls ${state.captionText}`);
           if (STEP === 4 && !state.captionText.includes(lang === 'zh' ? 'base64 把字节装进 HTTP 响应' : 'Base64 carries its bytes inside the HTTP response')) fail(scope, `caption HTTP response ${state.captionText}`);
           if (STEP === 4) {
-            const handoff = lang === 'zh' ? ['L 的 WAV', '构造', '关闭', '留下', '重置', '覆盖', '遮住'] : ["L's WAV", 'new constructed', 'clos', 'stays', 'reset', 'overwrit', 'mask'];
+            const handoff = lang === 'zh' ? ['L 的 WAV', '构造', '关闭', '留下', '重置', '覆盖', '遮住', '调用方', '下一章'] : ["L's WAV", 'new constructed', 'clos', 'stays', 'reset', 'overwrit', 'mask', 'with the caller', 'next chapter'];
+            if (width < 600) handoff.push(lang === 'zh' ? '第 2–5 步' : 'Steps 2–5');
             if (NEGATIVE) handoff.push('missing-handoff-negative-control');
             for (const text of handoff) if (!state.visibleText.includes(text)) fail(scope, `final row-reuse handoff missing ${text}`);
           }
@@ -354,7 +356,7 @@ async function deepEntry(lang, width, height) {
 }
 
 try {
-  const configs = [
+  const configs = PHONE_REDUCED ? ['en', 'zh'].flatMap((lang) => [360, 390, 430].map((width) => ({ lang, width, height: 844, reduced: true }))) : [
     { lang: 'en', width: 1440, height: 900 },
     { lang: 'zh', width: 1440, height: 900 },
     { lang: 'en', width: 360, height: 844 },

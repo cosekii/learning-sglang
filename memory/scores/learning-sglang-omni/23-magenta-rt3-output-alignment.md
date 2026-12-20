@@ -1,5 +1,17 @@
 # Omni 23 · Magenta RT3: align the offline file
 
+## 2026-12-20 作者 scoped 跟进 · Omni-208 手机回归
+
+**general reviewer scoped GO，must-fix 0；Steps 1–3 原布局恢复，Step 4 与接缝为 12/12、24/24、0 内容洞、0 最终显示洞。** Step 4 手机使用独立三行 handoff，保留 caller、next chapter、A 的行、B 和 Steps 2–5。两章最终仍为 `ready:false`。
+
+- `H` 只让 Step 4 使用手机 324／桌面 524；Steps 1–3 恢复手机 322／桌面 500。手机 caption 下限改为三行，文字仍可自然增高，没有裁切。Steps 1–3 的英中 360／390／430 px reduced-motion 终态共 **18 states、0 overflow、0 overlap、failures=[]**，controls 最大底边 **807.828125 < 844**。
+- Step 4 证据 `.bot/out/omni208-followup-step4-r6/report-s4.json` 为 **13 entries、90 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0，controls 最大底边 **809.875 < 844**。`.bot/out/omni208-followup-seam-r3/report.json` 为 **4 entries、failures=[]**。英文章节与中文 Step 4 三宽 mobile 全过；transcript 双跑同 SHA-256 `852d405b06b30755196072d57c6df646be7af68d416e2333e296398b1cb8fc7e`；最终 build **145 页**。
+- 跟进初审曾指出手机漏掉 caller／next chapter／later steps，以及 `A closes` 丢掉 A 的行和中文缺少 A／B。现拆成三行，完整保留对象和顺序。真实儿童冷读、PNG 目检、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。
+
+| 步 | 易读分 | R1 小学生复述 | 原十二项 | 内容洞 | 最终显示洞 | 最差两项 | 日期 |
+|---|---|---|---|---|---|---|---|
+| 4 | 12/12 | 九段声音变成音乐文件，文件写成文本传回调用方，再还原成同一个音乐文件。 | 24/24 | 0 | 0（DOM，不含 PNG 目检） | 无 | 2026-12-20 |
+
 ## 2026-12-20 作者 scoped 复审 · Omni-208 Step 4
 
 **general reviewer scoped GO，must-fix 0；Step 4 与 Ch.23→Ch.24 接缝为 12/12、24/24、0 内容洞、0 最终显示洞。** 初审曾指出 Ch.23 把 reset／overwrite／mask 全部许给 Ch.24 Step 1；现改为 Step 1 回答行关闭后留下什么，Steps 2–5 再讲三种机制。章节保持 `ready:false`。

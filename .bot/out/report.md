@@ -1,3 +1,24 @@
+## lane k1 · 2026-12-20 · Omni-208 跟进：恢复 Ch.23 手机布局与完整交棒
+
+- **起点与范围**：HEAD＝`fafbbbdac6`，工作树干净。按 round review 修复同一 Omni-208 变更集的两项回归，只改 Ch.23／24 手机呈现、定向审计、评分卡和本报告，不改其他步、其他章、其他书或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**，Omni-208 留待固定复审。
+- **Steps 1–3 布局**：`H` 改为 Step 4 手机 324／桌面 524，其余步恢复手机 322／桌面 500。手机 caption 下限改为三行，文字仍可自然增高。Steps 1–3 的英中 360／390／430 px reduced-motion 终态共 **18 states、0 overflow、0 overlap、failures=[]**，controls 最大底边 **807.828125 < 844**，此前 closing question 与 footnote 的碰撞消失。
+- **手机交棒**：Ch.23 Step 4 改用三行：L 的 WAV 在调用方手中且下一章换用新构造 A；A 的行关闭后给 B 留下什么；Steps 2–5 再 reset／overwrite／mask。Ch.24 手机脚注也保留 caller。桌面记录不变，三种机制不再被读成「留下什么」的答案。
+- **评审修复**：general reviewer 首轮要求补回 caller／next chapter／later steps，次轮又指出 `A closes` 丢掉 A 的行、中文缺少 A／B。拆成三行后，同一 reviewer 终审 **scoped GO：两步均 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。实际结论追加在 `.bot/out/omni208-reviewer.md`。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni208-followup-step4-r6/report-s4.json` 为 **13 entries、90 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0，controls 最大底边 **809.875 < 844**；`.bot/out/omni208-followup-ch24-step1-r2/report-s1.json` 为 **10 entries、42 stage（含 2 reduced）＋8 deep states、failures=[]**，controls 最大底边 **836.5 < 844**。`.bot/out/omni208-followup-seam-r3/report.json` 为 **4 entries、failures=[]**。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；`BOOK=omni ONLY=23` 英文章节与中文 Step 4 三宽 mobile 均通过；transcript 双跑同 SHA-256 `852d405b06b30755196072d57c6df646be7af68d416e2333e296398b1cb8fc7e`、4 steps、0 flags；readability、deep-check、zh-check 与 `git diff --check` 全过。两章和 transcript 索引最终均恢复未 ready 状态。
+- **证据边界与剩余**：代表图 `.bot/out/omni208-followup-step4-r6/s4-zh-390-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。检查使用本树 4789 dev server，轮末关闭。
+- **复看**：`http://localhost:4789/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=4`；复看前运行 `npx astro dev --background --port 4789`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.23 Step 4（含 Ch.23→24 接缝） | 九段声音变成音乐文件，文件写成文本传回调用方，再还原成同一个音乐文件。 | 12 | 24 | 0 | 0 |
+| Ch.24 Step 1（含 Ch.23→24 接缝） | A 用完数据行后，B 可以拿这行；A 的五个旧数字格没有被擦掉。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-208 手机回归，Steps 1–3 恢复原高度，Step 4 用三行保留 caller、A 的行、B 和 Steps 2–5。
+general reviewer 修后 scoped GO：两步均 12/12、24/24、0＋0 洞；build 145 页，手机、transcript、seam 与目标检查全过。
+截图 `.bot/out/omni208-followup-step4-r6/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4789/learning-sglang/omni/ch/23-magenta-rt3-output-alignment/?step=4`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-20 · ML-245 跟进：Step 2 手机单位与完整约分链
 
 - **范围**：起点 HEAD＝`7d87c12f46`。只修 Step 2 手机分支、桌面 Mt／Nt 措辞和对应审计，不改其他步、其他章、其他书或 `.bot/memory/`。协调指出的两项回归是手机缺少 b 的单位，以及缺少固定条件和约分后的公式。章最终恢复 `ready:false`，transcript 索引中的临时行也已移除。

@@ -1,5 +1,16 @@
 # Omni Ch.24 · Magenta RT3: reuse a released row
 
+## 2026-12-20 作者 scoped 跟进 · Omni-208 手机 caller 措辞
+
+**general reviewer scoped GO，must-fix 0；Step 1 为 12/12、24/24、0 内容洞、0 最终显示洞。** 手机脚注现明确写 Ch.23 L 的 WAV 已在调用方手中，同时保留新构造 A 不是 L。章节保持 `ready:false`。
+
+- `.bot/out/omni208-followup-ch24-step1-r2/report-s1.json` 为 **10 entries、42 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0，手机 controls 最大底边 **836.5 < 844**。最终 build **145 页**；英中桌面与 390 px 实际章链接均通过。
+- 真实儿童冷读、PNG 目检、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。
+
+| 步 | 易读分 | R1 小学生复述 | 原十二项 | 内容洞 | 最终显示洞 | 最差两项 | 日期 |
+|---|---|---|---|---|---|---|---|
+| 1 | 12/12 | A 用完数据行后，B 可以拿这行；A 的五个旧数字格没有被擦掉。 | 24/24 | 0 | 0（DOM，不含 PNG 目检） | 无 | 2026-12-20 |
+
 ## 2026-12-20 作者 scoped 复审 · Omni-208 Step 1
 
 **general reviewer scoped GO，must-fix 0；Step 1 与 Ch.23→Ch.24 接缝为 12/12、24/24、0 内容洞、0 最终显示洞。** Ch.23 的 L 已把 WAV 交给调用方；本步明确换用新的构造例 A，不把 L 或 WAV 当成数据行状态。章节保持 `ready:false`。

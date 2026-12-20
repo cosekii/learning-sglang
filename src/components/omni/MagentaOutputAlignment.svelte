@@ -86,7 +86,7 @@
     return () => timers.forEach(clearTimeout);
   });
   const W = $derived(phone ? 320 : 720);
-  const H = $derived(phone ? 306 : 524);
+  const H = $derived(phone ? (step === 3 ? 324 : 322) : (step === 3 ? 524 : 500));
   const slotX = (i: number) => (phone ? 8 + i * 34 : 30 + i * 74);
   const slotW = $derived(phone ? 31 : 68);
   const streamValue = (i: number, p: number) => p >= i + 1 ? `A${i}` : '·';
@@ -378,8 +378,9 @@
       {/each}
       {#if phase >= outputHandoffPhase}
         <g data-output-handoff="row-reuse">
-          <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t(phone ? "L's WAV returned · new constructed A follows" : "L's WAV is with the caller. The next chapter starts a new constructed example A.", phone ? 'L 的 WAV 已返回 · 下面是新构造 A' : 'L 的 WAV 已交给调用方。下一章换用新的构造例 A。')}</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="small strong">{t(phone ? "A closes for B: what stays? reset · overwrite · mask" : "A's row closes; what stays stored for B? Later steps reset, overwrite and mask.", phone ? 'A 关闭后留下什么？重置 · 覆盖 · 遮住' : 'A 的数据行关闭后，给 B 留下什么？后续步骤再重置、覆盖、遮住。')}</text>
+          <text x={W / 2} y={phone ? H - 58 : H - 42} text-anchor="middle" class="small strong">{t(phone ? "L's WAV with the caller · next chapter: new constructed A" : "L's WAV is with the caller. The next chapter starts a new constructed example A.", phone ? 'L 的 WAV 已交给调用方 · 下一章用新构造例 A' : 'L 的 WAV 已交给调用方。下一章换用新的构造例 A。')}</text>
+          <text x={W / 2} y={phone ? H - 42 : H - 26} text-anchor="middle" class="small strong">{t(phone ? "A's row closes: what stays for B?" : "A's row closes; what stays stored for B? Later steps reset, overwrite and mask.", phone ? 'A 的行关闭后，给 B 留下什么？' : 'A 的数据行关闭后，给 B 留下什么？后续步骤再重置、覆盖、遮住。')}</text>
+          {#if phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="small strong">{t('Steps 2–5 reset, overwrite, mask', '第 2–5 步再重置、覆盖、遮住')}</text>{/if}
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'derived WAV bytes · same nine L frames · not run' : 'Same nine L frames · byte counts derive from the pinned encoder · no server, model or GPU run', phone ? '同一组九帧 · 推导字节数 · 未运行' : '同一组九个 L 帧 · 字节数按固定编码器推导 · 未运行服务器、模型或 GPU')}</text>
@@ -402,5 +403,6 @@
     .tag { font-size: 10.5px; }
     .footnote { font-size: 10.5px; }
     :global(.controls .buttons .chapter) { max-width: 50%; }
+    :global(.controls .caption) { min-height: calc(1.05rem * 1.45 * 3); }
   }
 </style>

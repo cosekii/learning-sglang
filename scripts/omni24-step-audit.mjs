@@ -182,6 +182,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             ? state.visibleText.includes('Ch.23') && state.visibleText.includes('构造') && state.visibleText.includes('不是 L')
             : state.visibleText.includes('Ch.23') && state.visibleText.includes('new constructed') && (state.visibleText.includes('not L') || state.visibleText.includes('≠ L'));
           if (!identity) fail(scope, `phase ${state.phase} Ch.23→new-A identity handoff missing`);
+          if (width < 600 && !state.visibleText.includes(lang === 'zh' ? '调用方' : 'with the caller')) fail(scope, `phase ${state.phase} caller framing missing`);
         }
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
         for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
