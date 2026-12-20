@@ -158,16 +158,16 @@ Sources: `sglang_omni/serve/realtime/negotiation.py:19-29,33-59,64-86,111-125,18
 
 ## Step 4 · Server-profile changes need a restart
 
-> **In one line:** Editing `max_sessions` from 16 to 32 changes the next server run; the closing question asks what S can override when S is created without a restart.
+> **In one line:** Editing `max_sessions` from 16 to 32 changes the next server run; the closing question asks what S could override at open before replies A and B.
 
 ### On the stage
 
-- The constructed session from Steps 1–3 is named S for the handoff. `launch.yaml` is the file holding the server's launch settings. It represents the server profile, not fields of S's Realtime `session.update` used in Steps 2 and 3.
+- The constructed session from Steps 1–3 is named S for the handoff. Reply A is its current model output, the next prompt is model input for reply B, and reply B is its next model output. These are the same records Ch. 19 uses.
+- `launch.yaml` is the file holding the server's launch settings. It represents the server profile, not fields of S's Realtime `session.update` used in Steps 2 and 3.
 - The edit changes only `max_sessions` from 16 to 32. `unit_ms=200` means the server acknowledges input audio in 200 ms units. `max_output_lead_ms=1000` allows reply audio to be delivered up to one second ahead of real time. Both stay unchanged.
-- The arrow is a server restart. The next server run reads the edited profile and allows up to 32 sessions at once.
-- `other launch settings` summarizes fields outside this example. Their schemas stay in source background.
-- The closing row repeats the setting map: instructions for the next prompt, sampling for the next reply and profile limits for the next server run.
-- The final chain is `16 → edit profile → restart → 32 sessions at once`. No quality or capacity result follows from that numeric change. The visible closing question asks what S can override when S is created without a restart.
+- The arrow is a server restart. The next server run reads the edited profile and allows up to 32 sessions at once. `other launch settings` summarizes fields outside this example.
+- The bottom map keeps `SESSION S · REPLY A`, `NEXT PROMPT → REPLY B`, and `NEXT SERVER RUN` together. It separates the two model replies and their input from the server profile.
+- The final chain is `16 → edit profile → restart → 32 sessions at once`. No quality or capacity result follows from that numeric change. The visible closing question asks what S could override at open before replies A and B.
 
 ### Formula
 
@@ -195,6 +195,6 @@ The restart list also includes `services`, the node set, `inputs`, `session_publ
 
 ### Next
 
-Ch. 19 Step 1 returns to S's creation, before this step's restart. Ch. 18's session updates happen in Steps 2–3. Ch. 19 answers the closing question with `params.nodes.tts.sentence_pause_ms=400`: S opens with a 400 ms pause while the launch profile stays at 200 ms, with no restart.
+Ch. 19 Step 1 replays the same S from open, before reply A, reply B, and this step's restart. Ch. 18's session updates happen in Steps 2–3. Ch. 19 answers the closing question with `params.nodes.tts.sentence_pause_ms=400`: S opens with a 400 ms pause while the launch profile stays at 200 ms, with no restart. The same A→B sequence then resumes.
 
 Sources: `docs/developer_reference/full_duplex_guide.md:1685-1688,1755-1767`; `sglang_omni/models/streaming_cascade/session.py:150-201`.

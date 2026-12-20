@@ -1373,6 +1373,7 @@ export const NODE_TTS_INPUTS = ['llm', 'input:session'] as const;
 export const NODE_PROFILE_PAUSE_MS = 200;
 export const NODE_OPEN_PAUSE_MS = 400;
 export const NODE_CONFIGURE_PAUSE_MS = 600;
+export const NODE_REPLY_B_TEXT = '你好，又见面了。';
 export const NODE_OPEN_PAUSE_OVER_PROFILE = NODE_OPEN_PAUSE_MS / NODE_PROFILE_PAUSE_MS;
 export const NODE_CONFIGURE_PAUSE_OVER_PROFILE = NODE_CONFIGURE_PAUSE_MS / NODE_PROFILE_PAUSE_MS;
 export const NODE_SESSION_LANGUAGE = 'Chinese';

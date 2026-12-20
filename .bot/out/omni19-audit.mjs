@@ -100,6 +100,15 @@ const stateExpression = `(() => {
     sessionLanguage: value('[data-node-session-language]', 'data-node-session-language'),
     languageState: value('[data-node-language-state]', 'data-node-language-state'),
     sentenceLanguage: value('[data-node-sentence-language]', 'data-node-sentence-language'),
+    sessionId: value('[data-session-id]', 'data-session-id'),
+    replyId: value('[data-reply-id]', 'data-reply-id'),
+    replyIds: value('[data-reply-ids]', 'data-reply-ids'),
+    replyRole: value('[data-reply-role]', 'data-reply-role'),
+    replyBSession: value('[data-reply-id="B"]', 'data-session-id'),
+    replyBRole: value('[data-reply-id="B"]', 'data-reply-role'),
+    promptTarget: value('[data-prompt-target]', 'data-prompt-target'),
+    inputKind: value('[data-input-kind]', 'data-input-kind'),
+    replyBText: value('[data-node-reply-b-text]', 'data-node-reply-b-text'),
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
     counterBottom: counter?.bottom,
@@ -138,7 +147,7 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
-        signatures.add([state.handoff, state.openPatch, state.overlay, state.activePause, state.profilePause, state.nodeRecap, state.request, state.active, state.pending, state.configured, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation, state.adoptOperation, state.sessionLanguage, state.languageState, state.sentenceLanguage].join('|'));
+        signatures.add([state.handoff, state.openPatch, state.overlay, state.activePause, state.profilePause, state.nodeRecap, state.request, state.active, state.pending, state.configured, state.reply, state.replaceRequest, state.oldState, state.nextState, state.operation, state.adoptOperation, state.sessionLanguage, state.languageState, state.sentenceLanguage, state.sessionId, state.replyId, state.replyIds, state.replyRole, state.replyBSession, state.replyBRole, state.promptTarget, state.inputKind, state.replyBText].join('|'));
         if (state.counter !== counterText) fail(scope, `counter ${state.counter}, expected ${counterText}`);
         if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
         for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
@@ -149,6 +158,22 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
         if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
         if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
         if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) fail(scope, `controls below viewport ${state.controlsBottom}/${state.counterBottom}>${height}`);
+        if (STEP === 1) {
+          const expectedMap = lang === 'zh'
+            ? (width < 600 ? 'S + A/B = Ch.18 模型回答 · prompt → B' : '同一个 S 和回答 A/B 来自 CH.18 · A = 当前模型输出 · B = 下一模型输出')
+            : (width < 600 ? 'S + A/B = Ch.18 model replies · prompt → B' : 'SAME S + REPLIES A/B FROM CH.18 · A = current model output · B = next model output');
+          if (state.sessionId !== 'S' || state.replyIds !== 'A,B' || state.replyRole !== 'model-output' || state.promptTarget !== 'reply-b' || !state.visibleText.includes(expectedMap)) {
+            fail(scope, `phase ${state.phase} identity map ${JSON.stringify({ session: state.sessionId, replies: state.replyIds, role: state.replyRole, prompt: state.promptTarget, expectedMap })}`);
+          }
+        } else if (STEP === 2) {
+          if (state.sessionId !== 'S' || state.replyId !== 'A' || state.replyRole !== 'model-output') fail(scope, `phase ${state.phase} lost S/A identity`);
+        } else if (STEP === 3) {
+          if (state.sessionId !== 'S' || state.replyId !== 'A' || state.replyRole !== 'model-output' || state.replyBSession !== 'S' || state.replyBRole !== 'model-output' || state.inputKind !== 'model-reply-text' || state.replyBText !== '你好，又见面了。') {
+            fail(scope, `phase ${state.phase} identity chain ${JSON.stringify({ session: state.sessionId, reply: state.replyId, role: state.replyRole, bSession: state.replyBSession, bRole: state.replyBRole, input: state.inputKind, text: state.replyBText })}`);
+          }
+          if ((reduced || state.phase >= 1) && !state.visibleText.includes('你好，又见面了。')) fail(scope, `phase ${state.phase} B output text not visible`);
+          if (state.visibleText.includes('Hello again.') || state.visibleText.includes('NEXT INPUT')) fail(scope, `phase ${state.phase} ambiguous old B input remains`);
+        }
         if (STEP === 1) {
           const expectedOpenPatch = reduced || state.phase >= 1 ? 'shown' : 'hidden';
           const expectedOverlay = reduced || state.phase >= 2 ? 'applied' : 'waiting';
@@ -185,12 +210,12 @@ async function stageEntry(lang, width, height, entry, reduced = false) {
           }
         }
         const finalRequired = STEP === 1
-          ? (lang === 'zh' ? ['400 ms', '200 ms', '不重启', 'Ch. 18 Step 4', 'params.nodes.tts', 'profile'] : ['400 ms', '200 ms', 'no restart', 'Ch. 18 Step 4', 'params.nodes.tts', 'profile'])
+          ? (lang === 'zh' ? ['400 ms', '200 ms', '不重启', width < 600 ? 'Ch.18 Step 4' : 'Ch. 18 Step 4', 'params.nodes.tts', 'profile', '模型', 'prompt'] : ['400 ms', '200 ms', 'no restart', width < 600 ? 'Ch.18 Step 4' : 'Ch. 18 Step 4', 'params.nodes.tts', 'profile', 'model', 'prompt'])
           : STEP === 4
             ? (lang === 'zh' ? ['中文', 'session_language', '600 ms', '复制', 'profile 200', 'open 400', 'pending 600', 'active 600'] : ['Chinese', 'session_language', '600 ms', 'copied', 'profile 200', 'open 400', 'pending 600', 'active 600'])
             : STEP === 3
-              ? (lang === 'zh' ? ['400 ms', '600 ms', '复制', '取消', '关闭旧节点', '启动新节点', 'pending'] : ['400 ms', '600 ms', 'copy', 'cancel', 'close old', 'start new', 'pending'])
-              : ['400 ms', '600 ms', '200 ms', 'configured', 'pending'];
+              ? (lang === 'zh' ? ['400 ms', '600 ms', '复制', '取消', '关闭旧节点', '启动新节点', '你好，又见面了。', '回答 B', 'A 结束', 'S ·', width < 600 ? 'pending none' : 'pending = 已清空'] : ['400 ms', '600 ms', 'copy', 'cancel', 'close old', 'start new', '你好，又见面了。', 'REPLY B', width < 600 ? 'A DONE' : 'REPLY A DONE', 'S ·', width < 600 ? 'pending none' : 'pending = none'])
+              : (lang === 'zh' ? ['400 ms', '600 ms', '200 ms', 'configured', 'pending', '回答 A', 'S ·'] : ['400 ms', '600 ms', '200 ms', 'configured', 'pending', 'REPLY A', 'S ·']);
         if (state.phase === FINAL_PHASE) for (const required of finalRequired) {
           if (!state.visibleText.toLowerCase().includes(required.toLowerCase())) fail(scope, `final missing ${required}`);
         }
@@ -253,11 +278,21 @@ async function deepEntry(lang, width, height) {
         minStageFont: Math.min(...figures),
         captionOverflow: caption.scrollHeight - caption.clientHeight,
         heading: body.querySelector('h2')?.textContent,
-        counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
+        bodyText: body.textContent.replace(/\\s+/g, ' ').trim(),
+        counter: document.querySelector('.counter')?.textContent.replace(/\s+/g, ' ').trim(),
       };
     })()`);
     if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer identity or focus failed');
     if (record.counter !== counterText || !record.heading?.includes(lang === 'zh' ? `第 ${STEP} 步` : `Step ${STEP}`)) fail(scope, `wrong drawer step: ${record.counter} ${record.heading}`);
+    const deepRequired = STEP === 1
+      ? (lang === 'zh' ? ['相同记录', '下一 prompt', '模型回答 A', '模型回答 B'] : ['same records from Ch. 18', 'next prompt', 'model reply A', 'model reply B'])
+      : STEP === 2
+        ? (lang === 'zh' ? ['同一个当前模型回答', '同一个 session S'] : ['same current model reply from Ch. 18', 'same session S'])
+        : STEP === 3
+          ? (lang === 'zh' ? ['你好，又见面了。', '下一 prompt', '模型输出', 'append'] : ['你好，又见面了。', 'next prompt', 'model-output text', 'append'])
+          : [];
+    for (const required of deepRequired) if (!record.bodyText.includes(required)) fail(scope, `deep missing identity ${required}`);
+    if (record.bodyText.includes('Hello again.')) fail(scope, 'deep retains ambiguous old B text');
     if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.captionOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow} caption=${record.captionOverflow}`);
     if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
     if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');

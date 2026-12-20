@@ -158,16 +158,16 @@ $$C_3=\operatorname{merge}(C_0,\{T=0.9\})\Rightarrow\operatorname{accept}(C_3)$$
 
 ## 第 4 步 · 服务器 profile 的修改需要重启
 
-> **一句话：** 把 `max_sessions` 从 16 改为 32 会影响下一次服务器运行；章末追问 S 创建时能不用重启覆盖什么。
+> **一句话：** 把 `max_sessions` 从 16 改为 32 会影响下一次服务器运行；章末追问在回答 A、B 之前，S 创建时能覆盖什么。
 
 ### 图上是什么
 
-- 第 1–3 步的构造 session 在这里命名为 S，供下一章接续。`launch.yaml` 是保存服务器启动设置的文件，代表服务器 profile，不是第 2、3 步 S 的 Realtime `session.update` 字段。
+- 第 1–3 步的构造 session 在这里命名为 S，供下一章接续。回答 A 是它当前的模型输出，下一 prompt 是回答 B 的模型输入，回答 B 是下一个模型输出。Ch. 19 继续使用这些相同记录。
+- `launch.yaml` 是保存服务器启动设置的文件，代表服务器 profile，不是第 2、3 步 S 的 Realtime `session.update` 字段。
 - 编辑只把 `max_sessions` 从 16 改为 32。`unit_ms=200` 表示服务器按 200 ms 的声音单元确认输入。`max_output_lead_ms=1000` 允许回答声音最多比实时提前一秒交付。两者都保持不变。
-- 箭头表示服务器重启。下一次服务器运行读取修改后的 profile，最多同时有 32 个 session。
-- `other launch settings` 概括本例之外的字段，它们的 schema 留在源码背景中。
-- 收尾再次对照设置地图：instructions 到下一 prompt，sampling 到下一回答，profile 上限到下一次服务器运行。
-- 末相链条是 `16 → 修改 profile → 重启 → 同时 32 个 session`。这个数值变化不证明输出质量或容量结果。台上最后追问 S 创建时能不用重启覆盖什么。
+- 箭头表示服务器重启。下一次服务器运行读取修改后的 profile，最多同时有 32 个 session。`other launch settings` 概括本例之外的字段。
+- 底部地图同时保留 `SESSION S · REPLY A`、`NEXT PROMPT → REPLY B` 和 `NEXT SERVER RUN`，把两个模型回答及其输入与服务器 profile 分开。
+- 末相链条是 `16 → 修改 profile → 重启 → 同时 32 个 session`。这个数值变化不证明输出质量或容量结果。台上最后追问在回答 A、B 之前，S 创建时能覆盖什么。
 
 ### 公式
 
@@ -195,6 +195,6 @@ $$\mathrm{unit\_ms}:200\rightarrow200,\qquad\mathrm{max\_output\_lead\_ms}:1000\
 
 ### 接下来
 
-Ch. 19 Step 1 回到 S 创建时，也就是本步重启之前。Ch. 18 的 session 更新发生在第 2–3 步。Ch. 19 用 `params.nodes.tts.sentence_pause_ms=400` 回答章末问题：S 打开时就是 400 ms 停顿，启动 profile 保持 200 ms，不需要重启。
+Ch. 19 Step 1 从 open 开始回放同一个 S，时间点早于回答 A、回答 B 和本步重启。Ch. 18 的 session 更新发生在第 2–3 步。Ch. 19 用 `params.nodes.tts.sentence_pause_ms=400` 回答章末问题：S 打开时就是 400 ms 停顿，启动 profile 保持 200 ms，不需要重启。随后继续同一个 A→B 顺序。
 
 来源：`docs/developer_reference/full_duplex_guide.md:1685-1688,1755-1767`；`sglang_omni/models/streaming_cascade/session.py:150-201`。

@@ -23,7 +23,25 @@
 | 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
 |---|---|---:|---:|---:|---:|
 | Ch.50 Step 3（含 Step 2→3 接缝） | decoder 的问题给 like 最大的那一份，大约占三分之二。 | 12 | 24 | 0 | 0 |
+## lane k1 · 2026-12-20 · Omni-200：Ch.18→19 同一 session 与 reply 地图
 
+- **起点与范围**：HEAD＝`229469e8a9`，工作树干净。按 direction 取最老合格 **Omni-200**，只修 Ch.18 Step 4→Ch.19 Step 1 及 Ch.19 Steps 1–3 的对象身份，不改其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-200 留待固定复审。
+- **身份与来源**：Ch.18 底图持续标明 S、当前模型输出 A、B 的模型输入 prompt、下一模型输出 B。Ch.19 从 open 回放同一个 S，再恢复同一 A→B 顺序；Step 2 保留同一个 A，Step 3 用共享常量 `NODE_REPLY_B_TEXT = '你好，又见面了。'` 表示 B 的构造模型输出并交给 TTS，不再把这段文字混成用户的下一 prompt。替换顺序仍固定 `session.py:75-79,125-148,176-202`、`base.py:54-79,340-347` 与 `synthesizers.py:449-457`，commit `ef7d3106e0aa0d900faf9151c34276e487d5becf`；未运行真实服务器或模型。
+- **舞台与接缝**：Step 1 的 S/A/prompt/B 地图从 phase 0 留到末相及 reduced-motion，open 前仍无 S 记录，open 后 profile 200／S 400 且不重启。Step 2 的 active A 与 pending 都归属于 S。Step 3 的 B 输出明确进入 TTS；手机和桌面末相都保留 A done、B、中文输出和 pending 清空结果。首轮 reviewer 指出手机缺 A 与 pending 清空结果，补齐后同一 reviewer 终审 **scoped GO：Ch.18 Step 4→Ch.19 Step 1 及 Steps 1–3 各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「同一个 S 里，A 结束后，存下的 600 ms 进入新 TTS，B 的中文回答在那里播放；pending 已清空。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni19-audit/report-s1.json` 为 **10 entries、42 stage（含 2 reduced）＋8 deep states**；s2 为 **13／57＋8**；s3 为 **13／68＋8**；均 `failures=[]`、M1／S0／F0／X0。`.bot/out/omni200-seam-report.json` 为 **8 entries、failures=[]**。覆盖英中桌面与 360／390／430 px、direct／previous、全部相位、双语抽屉、ARIA、对象身份、算式、文字几何与实际字号。最低可见字 **10.99999390625 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- **硬门**：最终 build **145 页**；Ch.18 transcript 双跑同 SHA-256 `f70bd8c86c99bfc91db73e4914c8d4f5d4a659ced5caf4f13559ce70d98dc78e`，Ch.19 为 `e25015b98d235aad0528745cffa16fa5f3b30fdec0f06252c6c42f8f949365f0`，各 4 steps、0 flags。目标 readability 均为 0；两章 deep-check、zh-check 全过；英文章节与中文改动步的三宽 mobile 全过；`git diff --check` 通过。两章最终恢复 `ready:false`，transcript 索引未加入它们。
+- **证据边界与剩余**：代表图 `.bot/out/omni19-audit/s3-zh-390-direct-final.png`；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取 Omni-201。
+- **复看**：代表地址 `http://localhost:4789/learning-sglang/omni/ch/19-session-node-replacement/?step=3`；检查使用本树 4789 dev server，轮末关闭。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.18 Step 4→Ch.19 Step 1 | 回到同一个 S 的 open；A 是当前模型回答，下一 prompt 产生 B，profile 仍是 200 ms，S 的 TTS 停顿是 400 ms。 | 12 | 24 | 0 | 0 |
+| Ch.19 Steps 1–3 身份链 | 同一个 S 里，A 结束后，存下的 600 ms 进入新 TTS，B 的中文回答在那里播放；pending 已清空。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-200，让 Ch.18→19 持续使用同一个 S、模型回答 A/B、B 的 prompt 与 B 的中文输出。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，两章 transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni19-audit/s3-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 session／GPU 未运行。
+本地页 `http://localhost:4789/learning-sglang/omni/ch/19-session-node-replacement/?step=3`（server 轮末关闭）。
 ## lane k2 · 2026-12-20 · ML Systems Ch.50 Step 2：Q/K/V 的各自来源
 
 - **起点与范围**：HEAD＝`6c594579cd`，工作树干净。按 direction 续当前 Ch.50 单元，只新增 Step 2 与 Step 1→2 接缝，不改已审 Step 1、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和浏览器启动等待改动均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。

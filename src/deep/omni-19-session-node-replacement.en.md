@@ -1,15 +1,15 @@
 ## Step 1 · One session changes its own pause
 
-> **In one line:** Return to session S's creation: its TTS pause opens at 400 ms while the launch profile keeps 200 ms, with no restart.
+> **In one line:** Replay the same session S before replies A and B: its TTS pause opens at 400 ms while the launch profile keeps 200 ms, with no restart.
 
 ### On the stage
 
-- The stage returns to S's creation, before Ch. 18 Step 4's restart. Ch. 18's session updates happen in Steps 2–3; Step 4 changes the server profile, not S. The left card is the public Vivian launch profile. A node is one component of the conversation. Its TTS node turns reply text into speech.
-- `sentence_pause_ms` is the configured silence before the audio of each later sentence. `ms` means milliseconds, or thousandths of a second. The profile sets this pause to 200 ms.
-- The right card starts as `SESSION S · NOT OPEN YET`. At this earlier moment, no session record exists at 200 ms because S does not exist before its `open` operation. This step explains how S began; it does not rewrite Steps 2–3's session updates or Step 4's restart.
+- The opening map names the same records from Ch. 18: session S, current model reply A, the next prompt as model input for reply B, and next model reply B. This is one constructed session replayed from open, before A and B; the same A→B sequence then resumes. Ch. 18 Step 4's server restart happens later.
+- The left card is the public Vivian launch profile. A node is one component of the conversation. Its TTS node turns reply text into speech. `sentence_pause_ms` is the configured silence before the audio of each later sentence. `ms` means milliseconds, or thousandths of a second. The profile sets this pause to 200 ms.
+- The right card starts as `SESSION S · NOT OPEN YET`. At this earlier moment, no session record exists at 200 ms because S does not exist before its `open` operation. This step explains how S began; it does not rewrite Steps 2–3's session updates or Ch. 18 Step 4's restart.
 - The `/v1/session` open parameters request `params.nodes.tts.sentence_pause_ms=400`. These values belong only to session S and do not edit the launch profile, so this node option needs no restart. Server-profile edits still take effect on the next server run. The constructed listener needs a clear break between spoken sentences; 400 ms makes that break easy to see.
 - The arrow marks session creation. The new session record appears with 400 ms already applied. Both cards then remain visible: profile 200 and session S 400 on the same running server.
-- The final line reads `profile 200 · open sets 400 → session 400, no restart · 400 ÷ 200 = 2`. The division compares pause lengths; `open sets` does not add the two values.
+- The final line reads `profile 200 · open sets 400 → session 400, no restart · 400 ÷ 200 = 2`. The division compares pause lengths; `open sets` does not add the two values. The S/A/prompt/B map remains visible in the final phase and under reduced motion.
 
 ### Formula
 
@@ -49,9 +49,9 @@ Sources: `sglang_omni/serve/session_wire.py:66-81`; `sglang_omni/models/streamin
 
 ### On the stage
 
-- Reply A is active, and the user is not speaking. The blue TTS card is the component being used now; `active` means reply A is using this component. Its pause remains the 400 ms created in Step 1.
+- Reply A is the same current model reply from Ch. 18, and it is active in the same session S. The blue `SESSION S · ACTIVE TTS · REPLY A` card is the component being used now; `active` means reply A is using this component. Its pause remains the 400 ms created in Step 1.
 - `configure` means asking to change this node's settings. The request on the existing `/v1/session` connection contains only `nodes.tts.sentence_pause_ms=600`.
-- `pending` means saved for later. The orange `PENDING SETTINGS` card appears with 600 ms while the active card stays at 400 ms. Reply A does not read the pending value.
+- `pending` means saved for later. Session S's orange pending card appears with 600 ms while the active card stays at 400 ms. Reply A does not read the pending value.
 - The `configured · tts` response says the TTS node processed the request. It does not say the 600 ms value is active.
 - The final line keeps both values visible: reply A uses 400 ms, pending settings store 600 ms, and `600 − 400 = 200 ms`. The question asks when the pending value may replace the active one.
 
@@ -89,23 +89,24 @@ The client sends an `append` operation in a MessagePack binary frame over the ex
 
 ### Next
 
-Step 3 ends reply A and sends the constructed reply B text `"Hello again."` The next append finds `can_replace()` true and activates the pending 600 ms configuration before the new TTS node handles that text.
+Step 3 ends reply A and delivers the same reply B's constructed Chinese output text, `"你好，又见面了。"`, to TTS. This model-reply text append finds `can_replace()` true and activates the pending 600 ms configuration before the new TTS node handles that text.
 
 Sources: `sglang_omni/serve/session_wire.py:19-30,103-155,166-181`; `sglang_omni/proto/session.py:42-50,113-149`; `sglang_omni/proto/streams.py:15,39,48-49,85`; `sglang_omni/models/streaming_cascade/session.py:110-202`; `sglang_omni/models/streaming_cascade/config.py:587-629`; `sglang_omni/models/streaming_cascade/base.py:340-347`; `sglang_omni/models/streaming_cascade/synthesizers.py:133-146,449-457,482-503`.
 
-## Step 3 · The next input activates 600 ms
+## Step 3 · Reply B output activates 600 ms
 
-> **In one line:** Reply A has ended, so the next append safely replaces the TTS node and reply B uses the pending 600 ms pause.
+> **In one line:** Reply A has ended, so reply B's output text can enter a replacement TTS node with the pending 600 ms pause in the same session S.
 
 ### On the stage
 
-- The blue TTS card begins with reply A done and 400 ms. `Replier.can_replace()` is now true because the reply task has finished. The orange card still holds pending 600 ms; reply ending alone does not activate it.
-- The next constructed input is reply B's text, `"Hello again."` Here `append()` means sending that next input on this session. Before the node handles the input, `append()` calls `apply_pending()`, which means checking and activating saved settings when replacement is safe.
-- The pending card becomes a new TTS node with 600 ms. The new node is created and connected to the graph. `adopt(previous)` means copying session state from the old node. The exact state it carries is the next step's question.
+- Session S's blue TTS card begins with the same model reply A done and 400 ms. `Replier.can_replace()` is now true because the reply task has finished. The orange card still holds pending 600 ms; reply ending alone does not activate it.
+- Reply B is the same next model reply from Ch. 18. The next prompt remains model input for B; it is not the text on this card. The card instead shows B's constructed Chinese model-output text, `"你好，又见面了。"`, entering TTS. This matches B's visible `Answer in Chinese.` instruction and is not a measured generation.
+- Here `append()` means delivering this model-reply text chunk to TTS, not sending the user's next prompt. Before TTS handles the chunk, `append()` calls `apply_pending()`, which means checking and activating saved settings when replacement is safe.
+- Session S's pending card becomes a new TTS node with 600 ms. The new node is created and connected to the graph. `adopt(previous)` means copying session state from the old node. The exact state it carries is the next step's question.
 - The pending record clears before the new node is created. The active pause remains 400 ms until the replacement has started.
 - The replacement then takes the old node's place. The old input is cancelled and awaited, then `previous.close()` closes the old node. Closing the node is not what stops the input.
-- `start()` starts the new node. Only then does the active pause become 600 ms. The same append now lets reply B use the new active node.
-- The final line preserves the order in plain words: `use saved pause → copy session state → cancel + wait → close old node → start new node → 600 ms`. Both cards and the cleared pending record remain visible.
+- `start()` starts the new node. Only then does the active pause become 600 ms. The same append now lets the new active node read reply B's output text.
+- The final line preserves the order in plain words: `use saved pause → copy session state → cancel + wait → close old node → start new node → 600 ms`. Session S, both reply identities, the Chinese B text, and the cleared pending record remain visible.
 
 ### Formula
 
@@ -113,7 +114,7 @@ $$r=\mathrm{can\_replace}()=1$$
 
 $$S_{\mathrm{pending}}\xrightarrow{\mathrm{apply\_pending}}S_{\mathrm{active}},\qquad P_{\mathrm{after}}=\varnothing$$
 
-$$400\ \mathrm{ms}\xrightarrow{\text{next append}}600\ \mathrm{ms}$$
+$$400\ \mathrm{ms}\xrightarrow{\text{reply-B text append}}600\ \mathrm{ms}$$
 
 | Symbol | What it is | Value on this slide | Source |
 |---|---|---|---|
@@ -124,17 +125,17 @@ $$400\ \mathrm{ms}\xrightarrow{\text{next append}}600\ \mathrm{ms}$$
 
 ### The numbers on the stage
 
-| Point in the same append | Active pause | Pending record | Node that takes reply B |
+| Point in the reply-B text append | Active pause | Pending record | Node that takes B's output text |
 |---|---:|---:|---|
 | Before `apply_pending` | 400 ms | 600 ms | Not handled yet |
 | After create and `adopt` | 400 ms | None | New node created, not started |
 | After `start()` | 600 ms | None | Active new node at 600 ms |
 
-The values 400 ms and 600 ms come from Steps 1 and 2. This example changes configuration state only. It does not measure a reply's duration or prove audio quality.
+The values 400 ms and 600 ms come from Steps 1 and 2. The Chinese text is a constructed output record for the same reply B, consumed by TTS. This example changes configuration state only. It does not measure a reply's duration or prove audio quality.
 
 ### Source background · not drawn
 
-`ComponentSession.append` calls `apply_pending` before classifying or queueing the input, then calls it again after the input is handled. `control` instead calls the current component's `control` method first and `apply_pending` second. This slide uses the append path; it does not run both paths as one request.
+`ComponentSession.append` calls `apply_pending` before classifying or queueing the input, then calls it again after the input is handled. `control` instead calls the current component's `control` method first and `apply_pending` second. This slide uses the append path for a model-reply text chunk entering TTS; it does not run both paths as one request.
 
 When the component configuration changed, `apply_pending` builds and places the replacement, calls `adopt(previous)`, swaps the component, cancels and awaits the old ComponentSession input task, closes the previous node, starts the replacement, and saves the new settings. That input-reading task is not reply A's already-finished speech task. `StreamComponent.adopt` is the state-takeover hook. This step shows the hook's position in the sequence but does not expand the particular field copied by `OpenAISpeechSynthesizer`.
 

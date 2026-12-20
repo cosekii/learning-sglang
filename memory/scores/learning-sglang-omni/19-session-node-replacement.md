@@ -1,5 +1,20 @@
 # 第 19 章评分卡 · Change one session’s node
 
+## 2026-12-20 · Omni-200 作者返工：同一 session 与 reply 地图
+
+**作者材料，finding 保持开放，不转成协调 verdict。** general reviewer 终审 **scoped GO**：Ch.18 Step 4→Ch.19 Step 1 及 Ch.19 Steps 1–3 的身份链各 **12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| Ch.18 Step 4→Ch.19 Step 1 | 12 | 回到同一个 S 的 open；A 是当前模型回答，下一 prompt 产生回答 B，profile 仍是 200 ms，S 的 TTS 停顿是 400 ms。 | 24 | 0 / 0 | GO · 作者材料 |
+| Ch.19 Steps 1–3 身份链 | 12 | 同一个 S 里，A 结束后，存下的 600 ms 进入新 TTS，B 的中文回答在那里播放；pending 已清空。 | 24 | 0 / 0 | GO · 作者材料 |
+
+- Ch.18 Step 4 的底图持续标明 S、当前模型输出 A、B 的模型输入 prompt、下一模型输出 B。Ch.19 Step 1 从 open 回放同一个 S，时间点早于 A、B 和 Ch.18 Step 4 的重启；Step 2 保留同一个 A；Step 3 把常量 `NODE_REPLY_B_TEXT = '你好，又见面了。'` 作为 B 的构造模型输出交给 TTS，不再把它写成用户的下一 prompt。
+- 首轮 reviewer 为 **NO-GO（12/12、23/24）**：手机末相丢了 A 和 pending 清空结果。手机旧卡现保留 `A DONE` 与 `closed`，末相 recap 增加 `pending none`；桌面也保留 A。复审确认末相及 reduced-motion 都保留两个回答身份、B 的中文文字和清空结果。
+- 定向审计：Step 1 **10 entries、42 stage（含 2 reduced）＋8 deep states**；Step 2 **13／57＋8**；Step 3 **13／68＋8**；均 `failures=[]`、M1／S0／F0／X0。Ch.18→19 接缝 **8 entries、failures=[]**。最低可见字 **10.99999390625 CSS px**，手机 controls 最大底边 **842.796875 < 844**。
+- 最终 build **145 页**。Ch.18 transcript 双跑同 SHA-256 `f70bd8c86c99bfc91db73e4914c8d4f5d4a659ced5caf4f13559ce70d98dc78e`，Ch.19 为 `e25015b98d235aad0528745cffa16fa5f3b30fdec0f06252c6c42f8f949365f0`；各 4 steps、0 flags。目标 readability、deep-check、zh-check、英文章节与中文改动步三宽 mobile 全过；`git diff --check` 通过。两章最终恢复 `ready:false`，transcript 索引未加入它们。
+- 代表图 `.bot/out/omni19-audit/s3-zh-390-direct-final.png`。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 session／服务器／模型／GPU、辅助技术和全站回归未运行。检查使用本树 **4789** dev server，轮末关闭。
+
 ## 2026-12-17 · Omni-171 作者返工：Step 4 英文手机收尾问题
 
 **作者材料，finding 保持开放，不转成协调 verdict。** 英文手机末相把 `realtime close returns what?` 缩为 `realtime close result?`。桌面英文、中文、`pending 600 → active 600`、`adopt` 的 `None → "Chinese"` 动画和节点替换机制均未改。general reviewer 终审 **scoped GO**：易读 **12/12**、原十二项 **24/24**、内容洞 **0**、最终显示洞 **0**，must-fix 0。
