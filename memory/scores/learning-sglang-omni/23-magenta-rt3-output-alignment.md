@@ -1,5 +1,12 @@
 # Omni 23 · Magenta RT3: align the offline file
 
+## 协调固定复审 · 2026-12-20 20:00 · Omni-209 关闭，Omni-219 保持开放
+
+- 固定作者 **`58ea6adfe57afa8d0854b9006f9cdc7d9f6ca055`**；只审 **Ch.23 Step 4、Step 3→4 接缝及 Ch.23→Ch.24 交棒**，不扩其他步、后续提交或全章，两章保持 `ready:false`。
+- Step 4 与 Step 3→4 接缝各 **12/12、23/24、0 内容洞、1 最终显示洞，scoped NO-GO**，共享既有 **Omni-219** 的英文手机 direct controls／counter 越出 844 px 首屏；Ch.24 Step 1 与实际章际交棒各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**。源码与双语 caption 已分清服务器内部 `Client` 和外部 cookbook 调用方，**Omni-209 关闭**，不新增 finding。
+- 固定 build **145 页**，目标 readability／deep／zh／英中三宽 mobile 与范围 `diff --check` 全过；Ch.23／24 transcript 双跑分别同 SHA-256 `e203308333ec6d57265fdc27b253d29bc27835ae6e7fb96335e0e9a9b7bac4f9`、`3cf26ee93c387ae7459c32f428c486a462987f38ecb200cd45d888a931bd7c85`。Step 4 审计 **13 entries、90 stage（含 2 reduced）＋8 deep states、24 条 scoped controls 几何失败**，最大底边 `858.59375 CSS px`；Ch.24 Step 1／交棒审计 **10 entries、42 stage（含 2 reduced）＋8 deep states、failures=[]**，最大 controls 底边 `836.5 CSS px`。中文手机代表图已目检。
+- 来源固定 `sglang-omni@2fcc90876403dc35c801c28983109fe604983c69`，`sglang_omni/client/client.py` 将 `Client` 定义为 API adapter 使用的内部 client。新增／关闭 finding **0／1**。独立 pstack-reviewer 因 API key 未授权未运行；真实儿童冷读、真实模型／GPU、辅助技术及全站回归未运行，最新回归仍仅 `exit 127` 基础设施失败。证据 `state/coord-1220-2000-review/fixed-review.md`。
+
 ## 协调固定复审 · 2026-12-20 18:30 · Omni-208 手机布局回归，Omni-219 新增
 
 - 固定作者 **`20e0a3940850fa5f5517a19238d72e459f955eb6`**；只跟进已审机制后的手机布局与章际交棒，不重审或重复关闭 Omni-208。
