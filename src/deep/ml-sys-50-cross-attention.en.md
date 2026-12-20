@@ -148,3 +148,59 @@ The exact denominator is $e^{-1}+e^1+e^0\approx4.0861612696$, displayed as `4.08
 ### Next
 
 Step 4 keeps these three weights and the three values from Step 2. It multiplies each value by its weight and adds the contributions.
+
+## Step 4 · Weighted values become one decoder input
+
+> **In one line:** Multiply each encoder value by its softmax weight, then add the three contributions for the decoder.
+
+### On the stage
+
+- Each source row keeps its value from Step 2 and its weight from Step 3. The weights now have eight decimal places so the displayed multiplications can be checked. The component still calculates with the unrounded weights.
+- The rows compute in order: `C0 ≈ [0, 0.1801]`, `C1 ≈ [1.3305, 0]` and `C2 ≈ [-0.4895, 0]`. Each row shows the complete weight × value substitution.
+- The output card adds matching vector entries. Its first entry is `0 + 1.3305 + (-0.4895) = 0.8410`; its second is `0.1801 + 0 + 0 = 0.1801`.
+- The resulting `out = [0.8410, 0.1801]` goes to the decoder's later computation. This is one cross-attention output vector, not a selected word or a translation-quality claim.
+- Blue marks only the current input or calculation. The final and reduced-motion frames retain all three values, weights, contributions, output formulas and the decoder consumer. The phone keeps the same records in three compact rows.
+
+### Formula and symbols
+
+$$c_j=w_jv_j,\qquad out=\sum_{j=0}^{2}c_j$$
+
+| Symbol | What it means | From where |
+|---|---|---|
+| $j$ | Source-position index: 0, 1 or 2 | `I`, `like`, `cats` |
+| $w_j$ | Softmax weight for source position $j$ | Step 3 |
+| $v_j$ | Two-entry encoder value for source position $j$ | Step 2 |
+| $c_j$ | Two-entry contribution $w_jv_j$ | This step's source rows |
+| $out$ | Cross-attention output passed to the decoder's later computation | The sum of the three $c_j$ vectors |
+
+In this constructed example, each $w_j$ is a scalar and each $v_j$ is a two-entry vector. Each $c_j$ has the same shape as $v_j$, and $out$ has that same two-entry shape.
+
+### The numbers on the stage
+
+| Source | Contribution substitution | Contribution shown |
+|---|---|---:|
+| `I`, $j=0$ | $c_0=0.09003057\times[0,2]$ | $[0,0.1801]$ |
+| `like`, $j=1$ | $c_1=0.66524096\times[2,0]$ | $[1.3305,0]$ |
+| `cats`, $j=2$ | $c_2=0.24472847\times[-2,0]$ | $[-0.4895,0]$ |
+
+Adding the displayed contributions entry by entry gives:
+
+$$out[0]=0+1.3305+(-0.4895)=0.8410$$
+
+$$out[1]=0.1801+0+0=0.1801$$
+
+The eight-decimal weights are displays of the same Step 3 weights, not a second set of weights.
+
+### Derived · not drawn
+
+The unrounded component calculation gives $out\approx[0.8410249694,0.1800611463]$, displayed on the stage as `[0.8410, 0.1801]`.
+
+### Source and scope
+
+[Attention Is All You Need, §3.2](https://arxiv.org/html/1706.03762v5#S3.SS2) defines attention output as a weighted sum of values, and §3.2.1 writes the complete $\operatorname{softmax}(QK^T/\sqrt{d_k})V$ formula. `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `transformers/attention/cross_attention_en.md:26-42`, gives the same formula and describes combining encoder values for the decoder.
+
+**Not expanded in this deep dive:** the decoder's output projection, residual connection, later layers, multiple heads, token selection, translation quality and measured performance. The vectors are constructed; no model or GPU ran.
+
+### Next
+
+Step 5 starts another decoder query while the encoder states stay fixed. It compares reusing the cross-attention K/V pairs with appending a new decoder self-attention K/V pair.

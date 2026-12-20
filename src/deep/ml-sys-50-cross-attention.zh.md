@@ -148,3 +148,59 @@ key 向量变长时，点积可能变大，所以要用除法抵消这种增长�
 ### 接下来
 
 第 4 步保留这三个权重和第 2 步的三份 value，把每份 value 乘上对应权重，再把三份贡献相加。
+
+## 第 4 步 · 加权 value 合成一个 decoder 输入
+
+> **一句话：** 每份 encoder value 乘自己的 softmax 权重，再把三份贡献相加交给 decoder。
+
+### 图上是什么
+
+- 每个 source 行保留第 2 步的 value 和第 3 步的权重。权重现在显示 8 位小数，方便核对图上的乘法；组件仍用未取整的权重计算。
+- 三行依次算出 `C0 ≈ [0, 0.1801]`、`C1 ≈ [1.3305, 0]`、`C2 ≈ [-0.4895, 0]`。每行都写出完整的「权重 × value」代入。
+- 输出卡把向量相同位置的数相加。第一格是 `0 + 1.3305 + (-0.4895) = 0.8410`，第二格是 `0.1801 + 0 + 0 = 0.1801`。
+- 得到的 `out = [0.8410, 0.1801]` 交给 decoder 后续计算。这是一个 cross-attention 输出向量，不是选出的词，也不代表翻译质量。
+- 蓝色只标当前输入或计算。末相和 reduced-motion 保留全部 value、权重、贡献、输出算式和 decoder 消费者。手机用三行紧凑卡片保留同样的记录。
+
+### 公式 + 符号表
+
+$$c_j=w_jv_j,\qquad out=\sum_{j=0}^{2}c_j$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $j$ | source 位置编号：0、1 或 2 | `I`、`like`、`cats` |
+| $w_j$ | source 位置 $j$ 的 softmax 权重 | 第 3 步 |
+| $v_j$ | source 位置 $j$ 的两格 encoder value | 第 2 步 |
+| $c_j$ | 两格贡献 $w_jv_j$ | 本步的 source 行 |
+| $out$ | 交给 decoder 后续计算的 cross-attention 输出 | 三个 $c_j$ 向量相加 |
+
+本例中，$w_j$ 是标量，$v_j$ 和 $c_j$ 都是两格向量。$out$ 与每份 $v_j$ 一样，也有两格。
+
+### 代入图上的数
+
+| source | 贡献的代入 | 图上贡献 |
+|---|---|---:|
+| `I`，$j=0$ | $c_0=0.09003057\times[0,2]$ | $[0,0.1801]$ |
+| `like`，$j=1$ | $c_1=0.66524096\times[2,0]$ | $[1.3305,0]$ |
+| `cats`，$j=2$ | $c_2=0.24472847\times[-2,0]$ | $[-0.4895,0]$ |
+
+把图上三份贡献逐项相加：
+
+$$out[0]=0+1.3305+(-0.4895)=0.8410$$
+
+$$out[1]=0.1801+0+0=0.1801$$
+
+这里的 8 位小数权重就是第 3 步的同一组权重，不是另一组权重。
+
+### 图外推导 · 不画在图上
+
+组件用未取整的值算出 $out\approx[0.8410249694,0.1800611463]$，图上显示为 `[0.8410, 0.1801]`。
+
+### 出处与边界
+
+[Attention Is All You Need 的 §3.2](https://arxiv.org/html/1706.03762v5#S3.SS2) 把 attention 输出定义为 value 的加权和，§3.2.1 写出完整的 $\operatorname{softmax}(QK^T/\sqrt{d_k})V$。`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `transformers/attention/cross_attention_en.md:26-42` 也给出同一公式，并说明合并 encoder value 交给 decoder。
+
+**不在本步深入展开：**decoder 的输出投影、残差连接、后续 layer、多头、选词、翻译质量和实测性能。向量是构造的，本例没有运行模型或 GPU。
+
+### 接下来
+
+第 5 步在 encoder 状态不变时产生另一个 decoder query，对照复用 cross-attention K/V 与新增一对 decoder self-attention K/V。

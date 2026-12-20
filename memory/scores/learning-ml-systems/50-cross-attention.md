@@ -1,5 +1,19 @@
 # 第 50 章评分卡
 
+## 2026-12-20 Step 4：加权 value 与 decoder 输出（待协调固定复审）
+
+- **范围**：只新增 Step 4 与 Step 3→4 接缝，保留已审 Steps 1–2；章保持 `ready:false`，不改其他章、其他书或 `.bot/memory/`。类型「新书」，未处理 P2。
+- **机制与来源**：固定 Vaswani et al. §3.2、§3.2.1 与 `Awesome/transformers/attention/cross_attention_en.md:26-42`。三份 V 各乘 Step 3 的同一组未取整权重，得到 `C0≈[0,0.1801]`、`C1≈[1.3305,0]`、`C2≈[-0.4895,0]`；逐项相加得到 `out=[0.8410,0.1801]`，交给 decoder 后续计算。
+- **舞台与接缝**：六相显示来源、三份贡献、输出和下一问。末相与 reduced-motion 保留全部输入、两条输出算式和消费者；手机保留同一记录。Step 3 的问题得到回答，下一问指向新 query 是否重算 encoder K/V。
+- **独立 reviewer**：pstack 角色配置模型不存在。general reviewer 首轮 **NO-GO**，指出十位小数输出未标图外推导；移入 `Derived · not drawn`／「图外推导 · 不画在图上」后，同一 reviewer 终审 **scoped GO：Step 4 与 Step 3→4 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**。R1：「三份 value 各乘自己的权重，再把相同位置的数相加，得到一个交给 decoder 的向量。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml50-step4-audit-r3/report-s4.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；Step 3 接缝为 **13 entries、101 stage states＋8 deep states、failures=[]**。最低桌面／手机字 **10.130859／10.9999999 CSS px**，controls 最大底边 **838.515625 < 844**。r2 的空页面状态错误未采用。负控 `.bot/out/ml50-step4-negative-r1/report-s4.json` 得到 **59** 个预期失败并以 1 退出。
+- **硬门**：最终 build **145 页**；transcript 连跑同 SHA-256 `8a7b46695432bfa1a318e51f912e15a9abae747c55a49b42093fc72825c2dab0`、4 steps、0 flags；Step 4 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Step 4 的三宽 mobile 均通过；`git diff --check` 通过。临时 ready 和 transcript roster 行均已恢复。
+- **证据边界**：代表图 `.bot/out/ml50-step4-audit-r3/s4-zh-390-direct-p5.png`；当前模型与 reviewer 均不能读取 PNG，不声称视觉通过。真实儿童冷读、真实 tokenizer／模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 5 的 cross K/V 复用与 self K/V 增长。协调 finding 新增／关闭 **0／0**；本轮修复 reviewer 的图外数字标记洞，无既有 finding ID。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4（含 3→4 接缝） | 12 | 三份 value 各乘自己的权重，再把相同位置的数相加，得到一个交给 decoder 的向量。 | 24 | 0 | 0 |
+
 ## 2026-12-20 Step 3 补洞：softmax 分子来源（待协调固定复审）
 
 - **范围**：只修 Step 3 的 `e^score` 来源、softmax 白话、缩放原因和手机摘要布局；章保持 `ready:false`，不改其他步、其他章、其他书或 `.bot/memory/`。

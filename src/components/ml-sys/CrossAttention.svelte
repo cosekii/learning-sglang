@@ -7,7 +7,7 @@
   import type { Deep } from '../../deep';
   import {
     CROSS_SOURCE_TOKENS, CROSS_DECODER_PREFIX, CROSS_QUERY, CROSS_KEYS, CROSS_VALUES,
-    CROSS_DK, CROSS_SCORES, CROSS_SOFTMAX, CROSS_FORMAT,
+    CROSS_DK, CROSS_SCORES, CROSS_SOFTMAX, CROSS_CONTRIBUTIONS, CROSS_OUTPUT, CROSS_FORMAT,
   } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -127,6 +127,44 @@
       phoneZh: '下一步：三个权重怎样混合三份 value？',
     },
   ];
+  const valueActions: Action[] = [
+    {
+      en: 'Each source keeps its softmax weight from Step 3 and its V from Step 2.',
+      zh: '每个 source 保留第 3 步的 softmax 权重和第 2 步的 V。',
+      phoneEn: 'source j: weight wj + value Vj',
+      phoneZh: 'source j：权重 wj + value Vj',
+    },
+    {
+      en: 'I contributes 0.09003057 × [0, 2] ≈ [0, 0.1801].',
+      zh: 'I 的贡献是 0.09003057 × [0, 2] ≈ [0, 0.1801]。',
+      phoneEn: 'C0 ≈ [0, 0.1801]',
+      phoneZh: 'C0 ≈ [0, 0.1801]',
+    },
+    {
+      en: 'like contributes 0.66524096 × [2, 0] ≈ [1.3305, 0].',
+      zh: 'like 的贡献是 0.66524096 × [2, 0] ≈ [1.3305, 0]。',
+      phoneEn: 'C1 ≈ [1.3305, 0]',
+      phoneZh: 'C1 ≈ [1.3305, 0]',
+    },
+    {
+      en: 'cats contributes 0.24472847 × [-2, 0] ≈ [-0.4895, 0].',
+      zh: 'cats 的贡献是 0.24472847 × [-2, 0] ≈ [-0.4895, 0]。',
+      phoneEn: 'C2 ≈ [-0.4895, 0]',
+      phoneZh: 'C2 ≈ [-0.4895, 0]',
+    },
+    {
+      en: 'Add matching entries. The result is one output vector for the decoder.',
+      zh: '相同位置的数相加，得到交给 decoder 的一个输出向量。',
+      phoneEn: 'add entries → one decoder output',
+      phoneZh: '逐项相加 → 一个 decoder 输出',
+    },
+    {
+      en: 'Next: a new query arrives. Must the encoder produce K and V again?',
+      zh: '下一步：新的 query 到来，encoder 要重新产生 K、V 吗？',
+      phoneEn: 'Next: new Q → compute encoder K/V again?',
+      phoneZh: '下一步：新 Q 要重算 encoder K/V 吗？',
+    },
+  ];
   const steps = [
     {
       caption: 'Self-attention reads two decoder positions. A second attention reader must read three encoder states.',
@@ -151,6 +189,14 @@
       titleZh: '缩放分数 → SOFTMAX 权重 · 一个 Q、三个 K',
       phoneTitle: 'CONSTRUCTED · 1 HEAD', phoneTitleZh: '构造单头例',
       actions: scoreActions, desktopH: 560, phoneH: 282,
+    },
+    {
+      caption: 'Multiply each V by its softmax weight. Add the three results to give the decoder one output vector.',
+      captionZh: '每份 V 乘自己的 softmax 权重。三份结果相加，得到 decoder 的一个输出向量。',
+      title: 'WEIGHTS × VALUES → ONE DECODER OUTPUT · CONSTRUCTED, ONE HEAD',
+      titleZh: '权重 × VALUE → 一个 DECODER 输出 · 构造单头例',
+      phoneTitle: 'CONSTRUCTED · 1 HEAD', phoneTitleZh: '构造单头例',
+      actions: valueActions, desktopH: 560, phoneH: 282,
     },
   ];
 
@@ -211,6 +257,11 @@
   const scoreCurrent = (i: number) => phase === i + 1 || phase === i + 5;
   const scoreState = (i: number) => scoreCurrent(i) ? 'current' : phase < i + 1 ? 'waiting' : 'complete';
   const roundedWeightSum = CROSS_FORMAT(CROSS_SOFTMAX.weights.reduce((sum, weight) => sum + Number(CROSS_FORMAT(weight)), 0));
+  const weight8 = (i: number) => CROSS_SOFTMAX.weights[i].toFixed(8);
+  const contributionFormula = (i: number) => `C${i}=${weight8(i)}×${vec(CROSS_VALUES[i]).replace(', ', ',')}≈${vec(CROSS_CONTRIBUTIONS[i]).replace(', ', ',')}`;
+  const valueCurrent = (i: number) => (phase === 0 && i === 0) || phase === i + 1;
+  const valueState = (i: number) => valueCurrent(i) ? 'current' : phase < i + 1 ? 'waiting' : 'complete';
+  const outputFormula = (column: number) => `out[${column}]=${CROSS_CONTRIBUTIONS.map((value) => value[column] === 0 ? '0' : value[column] < 0 ? `(${fmt(value[column])})` : fmt(value[column])).join('+')}=${CROSS_FORMAT(CROSS_OUTPUT[column])}`;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={FINAL_PHASE}>
@@ -220,6 +271,7 @@
       <text x={phone ? 190 : W / 2} y={phone ? 20 : 30} text-anchor="middle" class="boxtitle">{phone ? t(cur.phoneTitle, cur.phoneTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if phone && step === 1}<text x="190" y="36" text-anchor="middle" class="boxtitle">CROSS-ATTENTION</text>{/if}
       {#if phone && step === 2}<text x="190" y="36" text-anchor="middle" class="boxtitle">SCORES → WEIGHTS</text>{/if}
+      {#if phone && step === 3}<text x="190" y="36" text-anchor="middle" class="boxtitle">{t('MULTIPLY, THEN ADD', '先乘权重，再相加')}</text>{/if}
       <defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="var(--line)" /></marker></defs>
 
       {#if step === 0}
@@ -435,6 +487,64 @@
             {/if}
           </g>
           <text x="150" y="274" text-anchor="middle" class="tag">{actionText}</text>
+        {/if}
+      {:else if step === 3}
+        {#if !phone}
+          {#if phase < FINAL_PHASE}
+            <rect x="255" y="45" width="10" height="10" fill="var(--accent)" />
+            <text x="273" y="55" class="tag">{t('blue = current input or calculation', '蓝色 = 当前输入或计算')}</text>
+          {/if}
+          {#each CROSS_SOURCE_TOKENS as token, i}
+            <g data-record={`value-contribution-${i}`} data-mech="value-contribution" data-state={valueState(i)} data-values={`source=E${i};weight=${weight8(i)};v=${vec(CROSS_VALUES[i])};contribution=${phase >= i + 1 ? vec(CROSS_CONTRIBUTIONS[i]) : 'pending'}`} class:current-field={valueCurrent(i)}>
+              <rect x="25" y={70 + i * 100} width="670" height="84" rx="10" fill="var(--bg)" stroke={valueCurrent(i) ? 'var(--accent)' : 'var(--line)'} />
+              <text x="45" y={96 + i * 100} class="slab strong small">E{i} · {token} · V{i} {vec(CROSS_VALUES[i])}</text>
+              <text x="45" y={130 + i * 100} class="mono">{phase >= i + 1 ? contributionFormula(i) : `C${i}: ${t('waiting', '等待')}`}</text>
+            </g>
+          {/each}
+          <g data-record="value-output" data-mech="value-output" data-state={phase < 4 ? 'waiting' : phase === 4 ? 'current' : 'complete'} data-values={`output=${phase >= 4 ? vec(CROSS_OUTPUT) : 'pending'};consumer=decoder`} class:current-field={phase === 4}>
+            <rect x="40" y="378" width="640" height="100" rx="10" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="360" y="401" text-anchor="middle" class="slab strong small">{t('ADD MATCHING ENTRIES · cross-attention output', '相同位置相加 · cross-attention 输出')}</text>
+            {#if phase >= 4}
+              <text x="65" y="426" class="mono">{outputFormula(0)}</text>
+              <text x="65" y="449" class="mono">{outputFormula(1)}</text>
+              <text x="360" y="470" text-anchor="middle" class="tag">out={vec(CROSS_OUTPUT)} → {t('decoder later computation', 'decoder 后续计算')}</text>
+            {:else}
+              <text x="360" y="446" text-anchor="middle" class="tag">{t('waiting for all three contributions', '等待全部 3 份贡献')}</text>
+            {/if}
+          </g>
+          <g data-record="value-final" data-mech="value-final" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'} data-values="outputTo=decoder;next=encoder-kv-cache">
+            {#if phase === FINAL_PHASE}
+              <text x="360" y="501" text-anchor="middle" class="slab strong small">{t('Next: new Q. Compute encoder K/V again?', '下一步：新的 Q 要重算 encoder K/V 吗？')}</text>
+            {/if}
+          </g>
+          <text x="360" y="527" text-anchor="middle" class="legend">{actionText}</text>
+          <text x="360" y="552" text-anchor="middle" class="footnote">{t('Weights shown with 8 decimals · calculations use unrounded values', '权重显示 8 位小数 · 组件用未取整的值计算')}</text>
+        {:else}
+          {#if phase < FINAL_PHASE}<text x="15" y="48" class="tag"><tspan fill="var(--accent)">■</tspan> {t('current', '当前')}</text>{/if}
+          {#each CROSS_SOURCE_TOKENS as token, i}
+            <g data-record={`value-contribution-${i}`} data-mech="value-contribution" data-state={valueState(i)} data-values={`source=E${i};weight=${weight8(i)};v=${vec(CROSS_VALUES[i])};contribution=${phase >= i + 1 ? vec(CROSS_CONTRIBUTIONS[i]) : 'pending'}`} class:current-field={valueCurrent(i)}>
+              <rect x="15" y={58 + i * 42} width="270" height="38" rx="8" fill="var(--bg)" stroke={valueCurrent(i) ? 'var(--accent)' : 'var(--line)'} />
+              <text x="27" y={71 + i * 42} class="slab strong small">E{i} · {token} · V{i} {vec(CROSS_VALUES[i]).replace(', ', ',')}</text>
+              <text x="27" y={87 + i * 42} class="mono">{phase >= i + 1 ? contributionFormula(i) : `C${i}: ${t('waiting', '等待')}`}</text>
+            </g>
+          {/each}
+          <g data-record="value-output" data-mech="value-output" data-state={phase < 4 ? 'waiting' : phase === 4 ? 'current' : 'complete'} data-values={`output=${phase >= 4 ? vec(CROSS_OUTPUT) : 'pending'};consumer=decoder`} class:current-field={phase === 4}>
+            <rect x="15" y="186" width="270" height="52" rx="8" fill="var(--bg)" stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            {#if phase >= 4}
+              <text x="27" y="199" class="mono">{outputFormula(0)}</text>
+              <text x="27" y="216" class="mono">{outputFormula(1)}</text>
+              <text x="150" y="232" text-anchor="middle" class="tag">out={vec(CROSS_OUTPUT).replace(', ', ',')} → {t('decoder', 'decoder')}</text>
+            {:else}
+              <text x="150" y="207" text-anchor="middle" class="tag">{t('output: waiting for 3 contributions', '输出：等待 3 份贡献')}</text>
+              <text x="150" y="229" text-anchor="middle" class="tag">out → {t('decoder later computation', 'decoder 后续计算')}</text>
+            {/if}
+          </g>
+          <g data-record="value-final" data-mech="value-final" data-state={phase === FINAL_PHASE ? 'complete' : 'waiting'} data-values="outputTo=decoder;next=encoder-kv-cache">
+            {#if phase === FINAL_PHASE}
+              <text x="150" y="252" text-anchor="middle" class="slab strong small">{t('Next: new Q → encoder K/V again?', '下一步：新 Q 要重算 encoder K/V 吗？')}</text>
+            {/if}
+          </g>
+          <text x="150" y="272" text-anchor="middle" class="tag">{actionText}</text>
         {/if}
       {/if}
     </svg>

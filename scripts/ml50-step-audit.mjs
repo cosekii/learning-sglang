@@ -6,7 +6,7 @@ const OUT = process.env.OUT || new URL('../.bot/out/ml50-step1-audit/', import.m
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
 const NEGATIVE = process.env.NEGATIVE === '1';
-const FINAL_PHASE = [3, 4, 8][STEP - 1];
+const FINAL_PHASE = [3, 4, 8, 5][STEP - 1];
 if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -95,6 +95,48 @@ const stateExpression = `(() => {
 new Function(stateExpression);
 
 function checkStep(scope, state, width) {
+  if (STEP === 4) {
+    const weights = ['0.09003057', '0.66524096', '0.24472847'];
+    const values = ['[0, 2]', '[2, 0]', '[-2, 0]'];
+    const contributions = ['[0, 0.1801]', '[1.3305, 0]', '[-0.4895, 0]'];
+    const compactContributions = ['[0,0.1801]', '[1.3305,0]', '[-0.4895,0]'];
+    for (let i = 0; i < 3; i++) {
+      const record = state.records.find((item) => item.id === `value-contribution-${i}`);
+      const current = (state.phase === 0 && i === 0) || state.phase === i + 1;
+      const expectedState = current ? 'current' : state.phase < i + 1 ? 'waiting' : 'complete';
+      if (record?.state !== expectedState) fail(scope, `row ${i} state=${record?.state}, expected ${expectedState}`);
+      const expectedValue = `source=E${i};weight=${weights[i]};v=${values[i]};contribution=${state.phase >= i + 1 ? contributions[i] : 'pending'}`;
+      if (record?.value !== expectedValue) fail(scope, `row ${i} values=${record?.value}, expected ${expectedValue}`);
+      if (record?.highlighted !== current) fail(scope, `row ${i} highlight=${record?.highlighted}`);
+      if (state.phase >= i + 1) {
+        const formula = `C${i}=${weights[i]}×${values[i].replace(', ', ',')}≈${compactContributions[i]}`;
+        if (!record?.text.includes(formula)) fail(scope, `row ${i} contribution formula=${record?.text}, expected ${formula}`);
+      }
+    }
+    const output = state.records.find((record) => record.id === 'value-output');
+    const expectedOutputState = state.phase < 4 ? 'waiting' : state.phase === 4 ? 'current' : 'complete';
+    if (output?.state !== expectedOutputState) fail(scope, `output state=${output?.state}`);
+    if (output?.value !== `output=${state.phase >= 4 ? '[0.8410, 0.1801]' : 'pending'};consumer=decoder`) fail(scope, `output values=${output?.value}`);
+    if (output?.highlighted !== (state.phase === 4)) fail(scope, `output highlight=${output?.highlighted}`);
+    if (state.phase >= 4) {
+      for (const formula of ['out[0]=0+1.3305+(-0.4895)=0.8410', 'out[1]=0.1801+0+0=0.1801']) {
+        if (!output?.text.includes(formula)) fail(scope, `output formula=${output?.text}, expected ${formula}`);
+      }
+      if (!output?.text.includes('decoder')) fail(scope, `output consumer=${output?.text}`);
+    }
+    if (state.phase === FINAL_PHASE) {
+      if (state.records.some((record) => record.highlighted)) fail(scope, 'stale current highlight at final phase');
+      for (const record of state.records) {
+        if (record.paint === state.accentPaint || record.stroke === state.accentPaint) fail(scope, `${record.id} retains current blue at final phase`);
+      }
+      const final = state.records.find((record) => record.id === 'value-final');
+      if (final?.value !== 'outputTo=decoder;next=encoder-kv-cache') fail(scope, `final values=${final?.value}`);
+      for (const required of ['0.8410', '0.1801', ...weights, ...compactContributions, scope.startsWith('zh') ? '下一步' : 'Next']) {
+        if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+      }
+    }
+    return;
+  }
   if (STEP === 3) {
     const scale = state.records.find((record) => record.id === 'score-scale');
     if (scale?.value !== 'q=[√2, 0];keyLength=2;divisor=√2') fail(scope, `scale values=${scale?.value}`);
@@ -244,6 +286,11 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             if (el.textContent.includes('w0=0.3679÷4.0862=0.0900')) el.textContent = el.textContent.replace('w0=0.3679÷4.0862=0.0900', 'w0=0.3679÷4.0862=0.9000');
           }
         })()`);
+        if (NEGATIVE && STEP === 4) await page.evaluate(`(() => {
+          for (const el of document.querySelectorAll('[data-record="value-contribution-1"] text')) {
+            if (el.textContent.includes('[1.3305,0]')) el.textContent = el.textContent.replace('[1.3305,0]', '[9.3305,0]');
+          }
+        })()`);
         state = await page.evaluate(stateExpression);
         seen.add(state.phase);
         states.push(state);
@@ -335,7 +382,9 @@ async function deepEntry(lang, width, height) {
       ? ['cross-attention', 'self-attention', 'Attention Is All You Need', '3', '0']
       : STEP === 2
         ? ['cross-attention', 'Q', 'K0', 'Attention Is All You Need', '3']
-        : ['softmax', 'score0', '4.0862', 'Attention Is All You Need', '0.9999'];
+        : STEP === 3
+          ? ['softmax', 'score0', '4.0862', 'Attention Is All You Need', '0.9999']
+          : ['softmax', '0.66524096', '0.8410', 'Attention Is All You Need', '0.1801'];
     for (const required of requiredDeep) if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
     if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
     await page.press('Tab');

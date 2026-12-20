@@ -17,6 +17,20 @@ general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，
 截图 `.bot/out/omni19-audit/s2-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实 session／GPU 未运行。
 本地页 `http://localhost:4789/learning-sglang/omni/ch/19-session-node-replacement/?step=2`（server 轮末关闭）。
 
+## lane k2 · 2026-12-20 · ML Systems Ch.50 Step 4：加权 value 与 decoder 输出
+
+- **起点与范围**：HEAD＝`c4a4bba172`，工作树干净。按 direction 续当前 Ch.50 单元，只新增 Step 4 与 Step 3→4 接缝，不改已审 Steps 1–2、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript roster 行均已恢复。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。
+- **机制与来源**：固定 Vaswani et al. §3.2、§3.2.1 与 `Awesome/transformers/attention/cross_attention_en.md:26-42`。沿用 Step 2 的三份 V 和 Step 3 的同一组未取整权重，逐相得到 `C0≈[0,0.1801]`、`C1≈[1.3305,0]`、`C2≈[-0.4895,0]`，逐项相加得到 `out=[0.8410,0.1801]` 并交给 decoder 后续计算。权重显示 8 位小数便于核对，组件始终用未取整的值计算。
+- **舞台与接缝**：六相依次显示来源、三份贡献、输出和下一问；末相及 reduced-motion 保留全部 V、权重、贡献、两条输出算式与消费者。手机保留相同记录和 10 px 以上实际字号。Step 3 的加权混合问题由本步回答，下一问只指向新 query 是否重算 encoder K/V。
+- **评审修复**：pstack 角色配置模型不存在；general reviewer 首轮指出双语 deep 把十位小数输出放在「图上数字」却没有图外标记。把该句移入 `Derived · not drawn`／「图外推导 · 不画在图上」后，同一 reviewer 终审 **scoped GO：Step 4 与 Step 3→4 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml50-step4-audit-r3/report-s4.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；Step 3 接缝 `.bot/out/ml50-step4-seam-s3-r1/report-s3.json` 为 **13 entries、101 stage states＋8 deep states、failures=[]**。最低桌面／手机字 **10.130859／10.9999999 CSS px**，controls 最大底边 **838.515625 < 844**。r2 的一个空页面状态错误未用作证据。负控 `.bot/out/ml50-step4-negative-r1/report-s4.json` 把 C1 改成 `[9.3305,0]`，得到 **59** 个预期失败并以 1 退出。
+- **硬门**：最终 build **145 页**；transcript 连跑同 SHA-256 `8a7b46695432bfa1a318e51f912e15a9abae747c55a49b42093fc72825c2dab0`、4 steps、0 flags；Step 4 readability **0**；deep-check **ok（4 steps）**；zh-check **all clear**；英文章节与中文 Step 4 的三宽 mobile 均通过；`git diff --check` 通过。检查使用本树 **4342** dev server，轮末关闭。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。
+- **证据与剩余**：代表图 `.bot/out/ml50-step4-audit-r3/s4-zh-390-direct-p5.png`；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 tokenizer／模型／GPU、辅助技术和全站回归未运行。下一提交接 Step 5 的 cross K/V 复用与 self K/V 增长。协调 finding 新增／关闭 **0／0**；本轮修复的是 reviewer 的图外数字标记洞，无既有 finding ID。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.50 Step 4（含 Step 3→4 接缝） | 三份 value 各乘自己的权重，再把相同位置的数相加，得到一个交给 decoder 的向量。 | 12 | 24 | 0 | 0 |
+
 ## lane k2 · 2026-12-20 · ML Systems Ch.50 Step 3 补洞：softmax 分子来源
 
 - **起点与范围**：HEAD＝`4b329c3920`，工作树干净。按本轮评审只修 Step 3 的 `e^score` 来源、softmax 白话、缩放原因和手机摘要布局，不改 Steps 1–2、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 和 transcript roster 行均已恢复。类型「新书补洞」，未处理 P2；最新回归只有 `(exit 127)`。
