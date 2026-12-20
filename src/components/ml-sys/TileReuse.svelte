@@ -74,8 +74,8 @@
   ];
   const steps = [
     {
-      caption: `Both paths do ${TILE_REUSE_FLOPS} FLOPs. Tile reuse halves input bytes: ${TILE_REUSE_NAIVE_BYTES} bytes → ${TILE_REUSE_INPUT_BYTES} bytes.`,
-      captionZh: `同样 ${TILE_REUSE_FLOPS} FLOPs。tile 复用让输入字节减半：${TILE_REUSE_NAIVE_BYTES} bytes → ${TILE_REUSE_INPUT_BYTES} bytes。`,
+      caption: `Both paths do ${TILE_REUSE_FLOPS} FLOPs. Tile reuse halves the logical input-byte account: ${TILE_REUSE_NAIVE_BYTES} bytes → ${TILE_REUSE_INPUT_BYTES} bytes.`,
+      captionZh: `同样 ${TILE_REUSE_FLOPS} FLOPs。tile 复用让逻辑输入账减半：${TILE_REUSE_NAIVE_BYTES} bytes → ${TILE_REUSE_INPUT_BYTES} bytes。`,
       actions: reuseActions, desktopH: 600, phoneH: 390,
     },
     {
@@ -205,7 +205,7 @@
         {@const cX = panel.x + (phone ? 104 : 238)}
         {@const gridY = phone ? 142 : 170}
         <rect x={panel.x} y={phone ? 92 : 106} width={panelW} height={phone ? 176 : 370} rx="12" fill="var(--panel)" stroke="var(--line)" />
-        <text x={panel.x + (phone ? 8 : 16)} y={phone ? 112 : 132} class="boxtitle">{panel.id === 'naive' ? t('READ AGAIN', '每次重读') : phone ? t('LOAD ONCE · KEEP A+B', '只装一次 · 留下 A+B') : t('LOAD ONCE · A+B FOR C', '只装一次 · 为 C 留下 A+B')}</text>
+        <text data-mech={panel.id === 'reuse' ? 'logical-account' : undefined} data-state={panel.id === 'reuse' ? 'distinct-values' : undefined} x={panel.x + (phone ? 8 : 16)} y={phone ? 112 : 132} class="boxtitle">{panel.id === 'naive' ? t('READ AGAIN', '每次重读') : phone ? t('LOGICAL A+B · ONCE', '逻辑账 · 不同 A+B') : t('LOGICAL LOAD-ONCE · DISTINCT A+B', '逻辑账 · 不同 A+B 各计一次')}</text>
         <text x={aX} y={gridY - 10} class="tag">A[i,k]</text>
         <text x={bX} y={gridY - 10} class="tag">B[k,j]</text>
         <text x={cX} y={gridY - 10} class="tag">C[i,j]</text>
@@ -253,7 +253,7 @@
           <rect data-mech="byte-bar" data-id={panel.id} data-values={panel.id === 'naive' ? naiveValues : loadedValues} x={panel.x + 16} y="444" width={280 * ((panel.id === 'naive' ? naiveValues : loadedValues) * TILE_REUSE_BYTES_PER_VALUE) / TILE_REUSE_NAIVE_BYTES} height="12" rx="4" fill="var(--fg)" />
         {:else}
           <text x={panel.x + 8} y="194" class="mono">{active ? `C${active.row}${active.column}=${active.value}` : 'C=A×B'}</text>
-          <text data-mech={`${panel.id}-counter`} data-values={panel.id === 'naive' ? naiveValues : loadedValues} x={panel.x + 8} y="218" class="total">{panel.id === 'naive' ? `read ${naiveValues}` : `+${newValues} · all ${loadedValues}`}</text>
+          <text data-mech={`${panel.id}-counter`} data-values={panel.id === 'naive' ? naiveValues : loadedValues} x={panel.x + 8} y="218" class="total">{panel.id === 'naive' ? `read ${naiveValues}` : `+${newValues} · distinct ${loadedValues}`}</text>
           <text x={panel.x + 8} y="240" class="small">{panel.id === 'naive' ? t('4 per output', '每个输出 4 个') : phoneNote}</text>
           <text x={panel.x + 8} y="264" class="tag">{Math.max(activeIndex + 1, 0)} / 4</text>
         {/if}
@@ -291,9 +291,9 @@
         </g>
       {/if}
       {#if phone}
-        <text x="150" y="380" class="footnote" text-anchor="middle">{t('constructed · logical reads · Awesome d1f309 · no GPU', '构造 · 逻辑读取 · Awesome d1f309 · 未运行 GPU')}</text>
+        <text x="150" y="380" class="footnote" text-anchor="middle">{t('logical counts · no memory level or transfer path · no GPU', '逻辑计数 · 不指定存储层或搬运路径 · 未运行 GPU')}</text>
       {:else}
-        <text x="360" y="578" class="footnote" text-anchor="middle">{t('constructed matrices · read counts, not hardware transactions', '构造矩阵 · 读取计数，不是硬件 transaction')}</text>
+        <text x="360" y="578" class="footnote" text-anchor="middle">{t('constructed matrices · logical counts · no memory level or transfer path drawn', '构造矩阵 · 逻辑计数 · 不指定存储层，也不画搬运路径')}</text>
         <text x="360" y="594" class="footnote" text-anchor="middle">{t('Awesome d1f309 · no model or GPU run', 'Awesome d1f309 · 未运行模型或 GPU')}</text>
       {/if}
       {:else if step === 1 && !phone}

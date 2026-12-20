@@ -1,5 +1,16 @@
 # 第 45 章评分卡
 
+## 2026-12-20 ML-247 · Step 1 的逻辑不同值账（待协调固定复审）
+
+- **范围**：只修 Step 1 与 Step 1→2 接缝的账边界，不改 Step 2–4 的机制、ML-243～246 的已审数字、其他章或其他书。桌面标为 `LOGICAL LOAD-ONCE · DISTINCT A+B`，手机保留 `LOGICAL` 和 `distinct`；桌面与手机都说明不指定存储层，也不画搬运路径。来源的 shared-memory 路径只在 deep 和出处中另作示例。
+- **复核**：general reviewer 给出 **scoped GO：Step 1 与 Step 1→2 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「两种方法得到同样四个答案；一种数 16 个输入数，另一种留下 8 个不同数，每个用两次。」这不是实际儿童冷读。
+- **审计与硬门**：`.bot/out/ml247-step1-r3/report-s1.json` 为 **10 entries、50 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0，最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。build **145 页**；transcript 4 steps、0 flags；readability、deep-check、zh-check、英文章节与中文 Step 1 三宽 mobile 全过；`git diff --check` 通过。章保持 `ready:false`，临时 transcript 索引行已移除。
+- **边界**：16 FLOPs、32 bytes 重读账、16 bytes 不同值账及 C00→C11 均未改。PNG 已生成但当前模型和 reviewer 不能读取，未目检；真实儿童冷读、真实 kernel／GPU 和全站回归未运行。协调 finding 新增／关闭 **0／0**，ML-247 的 Step 4 范围随后继续。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 1（含 1→2 接缝） | 12 | 两种方法得到同样四个答案；一种数 16 个输入数，另一种留下 8 个不同数，每个用两次。 | 24 | 0 | 0 |
+
 ## 协调固定复审 · 2026-12-20 18:30 · ML-246 关闭
 
 - 固定作者 **`0d3a9477668ff906952f96c9161a27841aa13eb9`**（含 `a2892b6ea8`）；只审 **Ch.45 Step 3 与 Step 2→3→4 接缝**，各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**，关闭 **ML-246**。不扩其他步、后续提交或全章，Ch.45 保持 `ready:false`；ML-263 独立开放。

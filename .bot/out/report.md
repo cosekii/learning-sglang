@@ -1,3 +1,9 @@
+## lane k2 · 2026-12-20 · ML-247 · Step 1：逻辑不同值账不指定存储路径
+
+- **范围**：只修 Ch.45 Step 1 与 Step 1→2 接缝。caption、面板标题和脚注把 16-byte 账限定为逻辑不同值计数，不指定存储层或搬运路径；shared-memory 只留在 deep／出处的独立示例。16 FLOPs、32／16 bytes 和 C00→C11 未改，Steps 2–4、其他章、其他书和 `.bot/memory/` 未改。章保持 `ready:false`，临时 transcript 索引行已移除。
+- **复核**：general reviewer 给出 **scoped GO：Step 1 与接缝各 12/12、24/24、0 内容洞、0 最终显示洞**。`.bot/out/ml247-step1-r3/report-s1.json` 为 **10 entries、50 stage（含 2 reduced）＋8 deep states、failures=[]**；build 145 页，transcript、readability、deep-check、zh-check、英中目标 mobile 和 `diff --check` 全过。
+- **边界**：代表图 `.bot/out/ml247-step1-r3/s1-zh-390-direct-final.png` 已生成，当前模型和 reviewer 不能读取 PNG，未目检。真实儿童冷读、真实 kernel／GPU 和全站回归未运行。协调 finding 新增／关闭 **0／0**；ML-247 剩余 Step 4 的矩阵分块在下一提交处理。
+
 ## lane k2 · 2026-12-20 · ML-246 跟进：固定的是输入预算，不是输入形状
 
 - **范围**：按本轮 review 修正 Ch.45 Step 3 的绝对表述和中性标题，不改其他步、其他章、其他书或 `.bot/memory/`。`Mt,Nt` 同时改变 A、B、C 的形状；只有 `D=b(Mt+Nt)K=32 bytes` 固定。caption、action、deep、MDX 和审计统一改成「固定 32-byte 输入预算，比较输出形状」，`PROVE 4×4 HAS THE MOST OUTPUTS` 替代修辞标题。章恢复 `ready:false`，transcript 索引临时行已移除。

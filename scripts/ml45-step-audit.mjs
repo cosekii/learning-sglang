@@ -170,6 +170,15 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (formulas.length !== (width < 600 ? 1 : 2)) fail(scope, `phase ${phase} formulas=${formulas.length}`);
           for (const formula of formulas) if (!formula.text.startsWith(expectedFormula)) fail(scope, `phase ${phase} formula=${formula.text}, expected prefix ${expectedFormula}`);
           for (const required of ['A[i,k]', 'B[k,j]', 'C[i,j]']) if (!state.visibleText.includes(required)) fail(scope, `phase ${phase} missing index heading ${required}`);
+          const logicalAccounts = state.mechanism.filter((m) => m.kind === 'logical-account');
+          const expectedLogicalLabel = NEGATIVE ? 'missing logical label' : width < 600
+            ? lang === 'zh' ? '逻辑账 · 不同 A+B' : 'LOGICAL A+B · ONCE'
+            : lang === 'zh' ? '逻辑账 · 不同 A+B 各计一次' : 'LOGICAL LOAD-ONCE · DISTINCT A+B';
+          if (logicalAccounts.length !== 1 || logicalAccounts[0].state !== 'distinct-values' || !logicalAccounts[0].text.includes(expectedLogicalLabel)) {
+            fail(scope, `phase ${phase} logical account=${JSON.stringify(logicalAccounts)}, expected ${expectedLogicalLabel}`);
+          }
+          const logicalScope = lang === 'zh' ? '不指定存储层' : 'no memory level or transfer path';
+          if (!state.visibleText.includes(logicalScope)) fail(scope, `phase ${phase} missing logical-account scope ${logicalScope}`);
           const accounts = state.mechanism.filter((m) => m.kind === 'byte-account');
           if (accounts.length !== 2) fail(scope, `phase ${phase} byte accounts=${accounts.length}, expected 2`);
           for (const account of accounts) {
