@@ -3348,3 +3348,37 @@ if (BLOCK_SCALE_PHYSICAL_COPIES !== 4
   || BLOCK_SCALE_PARTITIONS[BLOCK_SCALE_PHYSICAL_COPIES - 1].end + 1 !== BLOCK_SCALE_M) {
   throw new Error('NVFP4 .warpx4 replication account drifted');
 }
+
+// Chapter 50: one constructed encoder–decoder translation, with exact attention arithmetic.
+export const CROSS_SOURCE_TOKENS = ['I', 'like', 'cats'];
+export const CROSS_DECODER_PREFIX = ['<start>', '我'];
+export const CROSS_NEXT_TOKEN = '喜欢';
+export const CROSS_FINAL_TOKEN = '猫';
+export const CROSS_DK = 2;
+export const CROSS_QUERY = [Math.SQRT2, 0];
+export const CROSS_KEYS = [[-1, 0], [1, 0], [0, 1]];
+export const CROSS_VALUES = [[0, 2], [2, 0], [-2, 0]];
+const crossDot = (a: number[], b: number[]) => a.reduce((sum, value, index) => sum + value * b[index], 0);
+const crossRounded = (value: number) => Number(value.toFixed(10));
+const crossSoftmax = (scores: number[]) => {
+  const numerator = scores.map((score) => Math.exp(score));
+  const denominator = numerator.reduce((sum, value) => sum + value, 0);
+  return { numerator, denominator, weights: numerator.map((value) => value / denominator) };
+};
+export const CROSS_SCORES = CROSS_KEYS.map((key) => crossRounded(crossDot(CROSS_QUERY, key) / Math.sqrt(CROSS_DK)));
+export const CROSS_SOFTMAX = crossSoftmax(CROSS_SCORES);
+export const CROSS_CONTRIBUTIONS = CROSS_VALUES.map((value, index) => value.map((cell) => cell * CROSS_SOFTMAX.weights[index]));
+export const CROSS_OUTPUT = CROSS_VALUES[0].map((_, column) => CROSS_CONTRIBUTIONS.reduce((sum, value) => sum + value[column], 0));
+export const CROSS_SECOND_QUERY = [0, Math.SQRT2];
+export const CROSS_SECOND_SCORES = CROSS_KEYS.map((key) => crossRounded(crossDot(CROSS_SECOND_QUERY, key) / Math.sqrt(CROSS_DK)));
+export const CROSS_SECOND_SOFTMAX = crossSoftmax(CROSS_SECOND_SCORES);
+export const CROSS_FORMAT = (value: number) => value.toFixed(4);
+
+if (CROSS_SOURCE_TOKENS.length !== 3 || CROSS_DECODER_PREFIX.length !== 2
+  || CROSS_SCORES.join(',') !== '-1,1,0' || CROSS_SECOND_SCORES.join(',') !== '0,0,1'
+  || Math.abs(CROSS_SOFTMAX.weights.reduce((sum, value) => sum + value, 0) - 1) > 1e-12
+  || CROSS_FORMAT(CROSS_OUTPUT[0]) !== '0.8410' || CROSS_FORMAT(CROSS_OUTPUT[1]) !== '0.1801'
+  || CROSS_SOFTMAX.weights.map(CROSS_FORMAT).join(',') !== '0.0900,0.6652,0.2447'
+  || CROSS_SECOND_SOFTMAX.weights.map(CROSS_FORMAT).join(',') !== '0.2119,0.2119,0.5761') {
+  throw new Error('Cross-attention constructed arithmetic drifted');
+}

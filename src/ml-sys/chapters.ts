@@ -26,6 +26,7 @@ export const mlSysParts: Part[] = [
   { id: 'dataLayout', title: 'Map values to storage', blurb: 'Locate values with strides, transpose views, spread bank reads, then name coordinates and physical copies.', titleZh: '把值映射到存储', blurbZh: '用 stride 找到值、转置视图、分散 bank 读取，再写出具名坐标和物理副本。' },
   { id: 'tileDataMovement', title: 'Reuse and move tiles', blurb: 'Count input reuse, then follow a tiled transfer into shared memory.', titleZh: '复用并搬运 tile', blurbZh: '先算输入复用，再跟随分块数据进入 shared memory。' },
   { id: 'tensorCoreData', title: 'Feed matrix instructions', blurb: 'Compare where each GPU generation reads matrix inputs and keeps the running result.', titleZh: '为矩阵指令准备数据', blurbZh: '比较各代 GPU 从哪里读取矩阵输入，又把累计结果放在哪里。' },
+  { id: 'modelArchitecture', title: 'Connect encoder and decoder', blurb: 'Read encoder outputs from a decoder, then reuse their keys and values.', titleZh: '连接 encoder 与 decoder', blurbZh: '让 decoder 读取 encoder 的结果，再复用其中的 K/V。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -78,6 +79,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'tensorCoreData', slug: '47-tensor-core-data-paths', title: 'Matrix data paths', hook: 'One equation, three storage paths.', titleZh: '矩阵数据路径', hookZh: '一个公式，三条存储路径。', ready: false },
   { part: 'tensorCoreData', slug: '48-blackwell-tcgen05-mma', title: 'How one Blackwell tile accumulates', hook: 'K slices update one TMEM result; cta_group chooses one CTA or a pair.', titleZh: '一个 Blackwell tile 怎样累计', hookZh: 'K 分片反复更新同一 TMEM 结果区，cta_group 决定使用一个 CTA 还是一对 CTA。', ready: false },
   { part: 'tensorCoreData', slug: '49-nvfp4-block-scales', title: 'NVFP4 scales, from K blocks to TMEM bytes', hook: 'Four 16-value blocks change one dot product; one logical scale byte then gains four TMEM addresses.', titleZh: 'NVFP4：从 K 分块到 TMEM 字节', hookZh: 'K=64 分成四个 16 元素 scale block；同一个 SFA 字节再落到四个 TMEM 地址。', ready: false },
+  { part: 'modelArchitecture', slug: '50-cross-attention', title: 'Cross-attention reads another sequence', hook: 'One decoder query reads three encoder states; the next query reuses their K/V.', titleZh: 'Cross-attention 读取另一条序列', hookZh: '一个 decoder query 读取三个 encoder 状态；下一个 query 复用它们的 K/V。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

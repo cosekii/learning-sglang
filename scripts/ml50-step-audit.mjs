@@ -1,0 +1,296 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { launch, sleep } from './lib/browser.mjs';
+
+const BASE = process.env.BASE || 'http://localhost:4342/learning-sglang/ml-sys/ch/50-cross-attention/';
+const OUT = process.env.OUT || new URL('../.bot/out/ml50-step1-audit/', import.meta.url).pathname;
+const STEP = Number(process.env.STEP || 1);
+const TOTAL = Number(process.env.TOTAL || 1);
+const NEGATIVE = process.env.NEGATIVE === '1';
+const FINAL_PHASE = [3][STEP - 1];
+if (!Number.isInteger(FINAL_PHASE)) throw new Error(`No audit expectations for step ${STEP}`);
+mkdirSync(OUT, { recursive: true });
+const browser = await launch({ port: 0 });
+const failures = [];
+const stageEntries = [];
+const deepEntries = [];
+const fail = (scope, message) => failures.push(`${scope}: ${message}`);
+const expectedCounter = `${String(STEP).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
+
+async function waitFor(page, expression, timeout = 15000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    if (await page.evaluate(expression)) return;
+    await sleep(80);
+  }
+  throw new Error(`Timed out: ${expression}`);
+}
+
+const stateExpression = `(() => {
+  const fig = document.querySelector('figure.viz');
+  const svg = fig?.querySelector('svg');
+  if (!fig || !svg) return null;
+  const shown = (el) => {
+    for (let node = el; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden' || +style.opacity < 0.05) return false;
+      if (node === svg) break;
+    }
+    return true;
+  };
+  const visibleRecordText = (el) => [...el.querySelectorAll('text')].filter(shown).map((node) => node.textContent).join(' ').replace(/\\s+/g, ' ').trim();
+  const sr = svg.getBoundingClientRect();
+  const texts = [...svg.querySelectorAll('text')].filter(shown).map((el) => {
+    const r = el.getBoundingClientRect();
+    const ctm = el.getScreenCTM();
+    return { text: el.textContent.trim(), left: r.left, right: r.right, top: r.top, bottom: r.bottom,
+      size: parseFloat(getComputedStyle(el).fontSize) * (ctm ? Math.hypot(ctm.b, ctm.d) : 1) };
+  });
+  const overflow = texts.filter((r) => r.left < sr.left - 1 || r.right > sr.right + 1 || r.top < sr.top - 1 || r.bottom > sr.bottom + 1)
+    .map((r) => ({ text: r.text, left: r.left - sr.left, right: r.right - sr.right }));
+  const overlaps = [];
+  for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) {
+    const a = texts[i], b = texts[j];
+    const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+    const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    if (x > 1 && y > 1) overlaps.push([a.text, b.text, x, y]);
+  }
+  const mechanism = [...fig.querySelectorAll('[data-mech]')].filter(shown).map((el) => ({
+    kind: el.getAttribute('data-mech'), id: el.getAttribute('data-record') || el.getAttribute('data-mech'),
+    state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
+    highlighted: el.classList.contains('current-field'), text: visibleRecordText(el),
+  }));
+  const records = [...fig.querySelectorAll('[data-record]')].filter(shown).map((el) => ({
+    id: el.getAttribute('data-record'), state: el.getAttribute('data-state'), value: el.getAttribute('data-values'),
+    highlighted: el.classList.contains('current-field'), text: visibleRecordText(el),
+    paint: el.querySelector('text') ? getComputedStyle(el.querySelector('text')).fill : '',
+    stroke: el.querySelector('rect') ? getComputedStyle(el.querySelector('rect')).stroke : '',
+  }));
+  const probe = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  probe.style.fill = 'var(--accent)';
+  svg.appendChild(probe);
+  const accentPaint = getComputedStyle(probe).fill;
+  probe.remove();
+  const vars = new Set();
+  for (const el of svg.querySelectorAll('*')) for (const name of ['fill', 'stroke']) {
+    const match = (el.getAttribute(name) || '').match(/var\\((--[^,)]+)\\)/);
+    if (match) vars.add(match[1]);
+  }
+  const undefinedVars = [...vars].filter((name) => !getComputedStyle(svg).getPropertyValue(name).trim());
+  const controls = document.querySelector('.controls')?.getBoundingClientRect();
+  const counter = document.querySelector('.counter')?.getBoundingClientRect();
+  const captionEl = document.querySelector('.caption');
+  return {
+    phase: +fig.dataset.animationPhase, finalPhase: +fig.dataset.animationFinalPhase,
+    counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
+    aria: svg.getAttribute('aria-label'), captionText: captionEl?.textContent.replace(/\\s+/g, ' ').trim(),
+    captionOverflow: captionEl ? captionEl.scrollHeight - captionEl.clientHeight : null,
+    visibleText: texts.map((r) => r.text).join(' | '),
+    minFont: texts.length ? Math.min(...texts.map((r) => r.size)) : null,
+    overflow, overlaps, undefinedVars, mechanism, records, accentPaint,
+    documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    controlsBottom: controls?.bottom, counterBottom: counter?.bottom,
+    svgHeight: sr.height, documentHeight: document.documentElement.scrollHeight, viewportHeight: innerHeight,
+  };
+})()`;
+new Function(stateExpression);
+
+function checkStep(scope, state, width) {
+  if (STEP !== 1) return;
+  const cross = state.records.find((record) => record.id === 'cross-read-path');
+  const expectedCross = state.phase < 2 ? 'waiting' : state.phase === 2 ? 'current' : 'complete';
+  if (cross?.state !== expectedCross) fail(scope, `cross state=${cross?.state}, expected ${expectedCross}`);
+  if (cross?.value !== `secondReader=true;encoderStatesRead=${state.phase >= 2 ? 3 : 0}`) fail(scope, `cross values=${cross?.value}`);
+  if (cross?.highlighted !== (state.phase === 2)) fail(scope, `cross highlight=${cross?.highlighted}`);
+  const encoder = state.records.find((record) => record.id === 'encoder-summary');
+  if (encoder?.value !== 'encoderStates=3;tokens=I,like,cats') fail(scope, `encoder values=${encoder?.value}`);
+  if (encoder?.highlighted !== (state.phase === 0)) fail(scope, `encoder highlight=${encoder?.highlighted}`);
+  const decoder = state.records.find((record) => record.id === 'decoder-self-summary');
+  if (decoder?.value !== 'decoderSelfKV=2;encoderPositionsShared=0') fail(scope, `decoder values=${decoder?.value}`);
+  if (decoder?.highlighted !== (state.phase === 1)) fail(scope, `decoder highlight=${decoder?.highlighted}`);
+  for (const token of ['I', 'like', 'cats']) {
+    const record = state.records.find((item) => item.id === `encoder-${token}`);
+    if (!record || !record.value.endsWith('presentInDecoderSelfKV=false')) fail(scope, `encoder token ${token} record missing`);
+  }
+  if (state.phase < 2 && cross?.text.includes('3 / 3')) fail(scope, 'cross read result appeared before its phase');
+  if (state.phase >= 2 && !cross?.text.includes('3 / 3')) fail(scope, 'cross read result missing');
+  if (state.phase < FINAL_PHASE && state.records.some((record) => record.id === 'gap-final-map' && record.state === 'complete')) fail(scope, 'final map appeared early');
+  if (state.phase === FINAL_PHASE) {
+    if (state.records.some((record) => record.highlighted)) fail(scope, 'stale current highlight at final phase');
+    for (const record of state.records) {
+      if (record.paint === state.accentPaint || record.stroke === state.accentPaint) fail(scope, `${record.id} retains current blue at final phase`);
+    }
+    const final = state.records.find((record) => record.id === 'gap-final-map');
+    if (final?.value !== 'encoderStates=3;decoderSelfKV=2;crossReads=3;next=decoder-query') fail(scope, `final values=${final?.value}`);
+    for (const required of ['I', 'like', 'cats', '<start>', scope.startsWith('zh') ? '第二个读取器' : 'second', '0']) {
+      if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
+    }
+    if (!state.visibleText.includes(scope.startsWith('zh') ? '下一步' : 'Next')) fail(scope, 'next-step question missing');
+  }
+}
+
+async function stageEntry(lang, width, height, reduced = false, entry = 'direct') {
+  const scope = `${lang}-${width}-${entry}${reduced ? '-reduced' : ''}`;
+  const page = await browser.tab({ width, height, mobile: width < 600, reducedMotion: reduced });
+  const states = [];
+  const signatures = new Set();
+  try {
+    const startStep = entry === 'previous' ? STEP - 1 : STEP;
+    await page.goto(`${BASE}?step=${startStep}`);
+    await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
+    await page.goto(`${BASE}?step=${startStep}`);
+    await sleep(800);
+    await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${startStep - 1}'`);
+    if (entry === 'previous') {
+      await page.press('ArrowRight');
+      await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${STEP - 1}'`);
+    }
+    const seen = new Set();
+    const started = Date.now();
+    while (Date.now() - started < 40000) {
+      let state = await page.evaluate(stateExpression);
+      if (!state) throw new Error('missing figure');
+      if (!seen.has(state.phase)) {
+        await sleep(400);
+        if (NEGATIVE && STEP === 1) await page.evaluate(`(() => {
+          for (const el of document.querySelectorAll('[data-record="cross-read-path"] text')) {
+            if (el.textContent.includes('3 / 3')) el.textContent = el.textContent.replace('3 / 3', '4 / 3');
+          }
+        })()`);
+        state = await page.evaluate(stateExpression);
+        seen.add(state.phase);
+        states.push(state);
+        signatures.add(state.mechanism.map((item) => `${item.kind}:${item.id}:${item.state}:${item.value}:${item.highlighted}:${item.text}`).join('|'));
+        if (state.counter !== expectedCounter) fail(scope, `counter ${state.counter}, expected ${expectedCounter}`);
+        if (state.aria !== state.captionText) fail(scope, `ARIA/caption mismatch phase ${state.phase}`);
+        for (const item of state.overflow) fail(scope, `phase ${state.phase} overflow ${JSON.stringify(item)}`);
+        for (const item of state.overlaps) fail(scope, `phase ${state.phase} overlap ${JSON.stringify(item)}`);
+        for (const name of state.undefinedVars) fail(scope, `undefined colour ${name}`);
+        if (state.documentOverflow > 1 || state.captionOverflow > 1) fail(scope, `page=${state.documentOverflow} caption=${state.captionOverflow}`);
+        if (state.minFont < 10) fail(scope, `phase ${state.phase} font ${state.minFont}`);
+        if (width < 600 && (state.controlsBottom > height + 1 || state.counterBottom > height + 1)) {
+          fail(scope, `controls below viewport controls=${state.controlsBottom} counter=${state.counterBottom} height=${height}`);
+        }
+        checkStep(scope, state, width);
+        for (const record of state.records.filter((item) => item.highlighted)) {
+          if (record.paint !== state.accentPaint) fail(scope, `${record.id} current-field paint=${record.paint}, expected ${state.accentPaint}`);
+          if (record.stroke !== state.accentPaint) fail(scope, `${record.id} current-field stroke=${record.stroke}, expected ${state.accentPaint}`);
+        }
+        if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) {
+          writeFileSync(`${OUT}s${STEP}-${scope}-p${state.phase}.png`, await page.screenshot());
+        }
+      }
+      if (reduced ? seen.has(FINAL_PHASE) : seen.size === FINAL_PHASE + 1) break;
+      await sleep(100);
+    }
+    if (!seen.has(FINAL_PHASE)) fail(scope, `saw phases ${[...seen]}, missing ${FINAL_PHASE}`);
+    if (reduced && states.length !== 1) fail(scope, `reduced motion states=${states.length}`);
+    stageEntries.push({ scope, lang, width, height, reduced, entry, states, mechanismChanges: signatures.size });
+  } catch (error) {
+    fail(scope, error.stack || error.message);
+  } finally {
+    await page.close();
+  }
+}
+
+async function deepEntry(lang, width, height) {
+  const scope = `deep-${lang}-${width}`;
+  const page = await browser.tab({ width, height, mobile: width < 600 });
+  try {
+    await page.goto(`${BASE}?step=${STEP}`);
+    await page.evaluate(`localStorage.setItem('lang','${lang}'); localStorage.setItem('deep','0')`);
+    await page.goto(`${BASE}?step=${STEP}`);
+    await sleep(800);
+    await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+    await page.press('D');
+    await waitFor(page, `document.querySelector('#deep-panel')?.open === true`);
+    await sleep(500);
+    const record = await page.evaluate(`(() => {
+      const panel = document.querySelector('#deep-panel');
+      const body = document.querySelector('.deep-body');
+      const br = body.getBoundingClientRect();
+      const figures = [...document.querySelectorAll('figure.viz svg text')].filter((el) => getComputedStyle(el).display !== 'none').map((el) => {
+        const ctm = el.getScreenCTM();
+        return parseFloat(getComputedStyle(el).fontSize) * (ctm ? Math.hypot(ctm.b, ctm.d) : 1);
+      });
+      const formulaOverflow = [...body.querySelectorAll('.katex-display')].map((el) => el.scrollWidth - el.clientWidth);
+      const mathNodes = [...body.querySelectorAll('.katex')];
+      const mathOverflow = mathNodes.map((el) => {
+        const r = el.getBoundingClientRect();
+        return Math.max(br.left - r.left, r.right - br.right, 0);
+      });
+      const tableOverflow = [...body.querySelectorAll('table')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return Math.max(br.left - r.left, r.right - br.right, 0);
+      });
+      const caption = document.querySelector('.caption');
+      const visibleBody = body.cloneNode(true);
+      visibleBody.querySelectorAll('.katex-mathml').forEach((el) => el.remove());
+      return {
+        expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'), open: panel.open,
+        focusInside: panel.contains(document.activeElement), bodyOverflow: body.scrollWidth - body.clientWidth,
+        documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        formulaOverflow, mathOverflow, mathCount: mathNodes.length, tableOverflow,
+        rawMath: visibleBody.textContent.includes('$$'), katexErrors: body.querySelectorAll('.katex-error').length,
+        minStageFont: Math.min(...figures), captionOverflow: caption.scrollHeight - caption.clientHeight,
+        heading: body.querySelector('h2')?.textContent, counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
+        text: visibleBody.textContent.replace(/\\s+/g, ' ').trim(),
+      };
+    })()`);
+    if (record.expanded !== 'true' || !record.open || !record.focusInside) fail(scope, 'drawer identity or focus failed');
+    const expectedHeading = lang === 'zh' ? `第 ${STEP} 步` : `Step ${STEP}`;
+    if (record.counter !== expectedCounter || !record.heading?.includes(expectedHeading)) fail(scope, `wrong drawer step: ${record.counter} ${record.heading}`);
+    if (record.bodyOverflow > 1 || record.documentOverflow > 1 || record.captionOverflow > 1) fail(scope, `drawer overflow body=${record.bodyOverflow} page=${record.documentOverflow} caption=${record.captionOverflow}`);
+    if (!record.mathCount || record.formulaOverflow.some((n) => n > 1) || record.mathOverflow.some((n) => n > 1) || record.tableOverflow.some((n) => n > 1)) fail(scope, 'formula or table overflow');
+    if (record.rawMath || record.katexErrors) fail(scope, 'raw math or KaTeX error');
+    if (record.minStageFont < 10) fail(scope, `drawer-open stage font ${record.minStageFont}`);
+    const requiredDeep = ['cross-attention', 'self-attention', 'Attention Is All You Need', '3', '0'];
+    for (const required of requiredDeep) if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
+    if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
+    await page.press('Tab');
+    const tabInside = await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`);
+    if (!tabInside) fail(scope, 'Tab escaped drawer');
+    if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) writeFileSync(`${OUT}s${STEP}-${scope}.png`, await page.screenshot());
+    await page.press('Escape');
+    await waitFor(page, `!document.querySelector('#deep-panel')?.open && document.activeElement?.classList.contains('deep')`);
+    deepEntries.push({ scope, lang, width, height, ...record, tabInside });
+  } catch (error) {
+    fail(scope, error.stack || error.message);
+  } finally {
+    await page.close();
+  }
+}
+
+try {
+  const configs = [
+    { lang: 'en', width: 1440, height: 900 }, { lang: 'zh', width: 1440, height: 900 },
+    { lang: 'zh', width: 360, height: 844 }, { lang: 'zh', width: 390, height: 844 }, { lang: 'zh', width: 430, height: 844 },
+    { lang: 'en', width: 360, height: 844 }, { lang: 'en', width: 390, height: 844 }, { lang: 'en', width: 430, height: 844 },
+    { lang: 'en', width: 1440, height: 900, reduced: true }, { lang: 'zh', width: 390, height: 844, reduced: true },
+    ...(STEP >= 2 ? [
+      { lang: 'en', width: 1440, height: 900, entry: 'previous' },
+      { lang: 'zh', width: 1440, height: 900, entry: 'previous' },
+      { lang: 'zh', width: 390, height: 844, entry: 'previous' },
+    ] : []),
+  ];
+  for (const config of configs) await stageEntry(config.lang, config.width, config.height, !!config.reduced, config.entry || 'direct');
+  for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) await deepEntry(lang, width, width === 1440 ? 900 : 844);
+} finally {
+  await browser.close();
+}
+
+const stageStateCount = stageEntries.reduce((sum, entry) => sum + entry.states.length, 0);
+const report = {
+  base: BASE, capturedAt: new Date().toISOString(),
+  step: STEP, totalSteps: TOTAL,
+  stageEntryCount: stageEntries.length, stageStateCount,
+  reducedStates: stageEntries.filter((entry) => entry.reduced).reduce((sum, entry) => sum + entry.states.length, 0),
+  deepEntryCount: deepEntries.length,
+  census: { M: stageEntries.every((entry) => entry.reduced || entry.mechanismChanges === FINAL_PHASE + 1) ? 1 : 0, S: 0, F: 0, X: stageEntries.some((entry) => !entry.reduced && entry.mechanismChanges !== FINAL_PHASE + 1) ? 1 : 0, H: STEP === 1 ? 1 : 0 },
+  minDesktopFont: Math.min(...stageEntries.filter((entry) => entry.width === 1440).flatMap((entry) => entry.states.map((state) => state.minFont))),
+  minPhoneFont: Math.min(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.minFont))),
+  maxPhoneControlsBottom: Math.max(...stageEntries.filter((entry) => entry.width < 600).flatMap((entry) => entry.states.map((state) => state.controlsBottom))),
+  stageEntries, deepEntries, failures,
+};
+writeFileSync(`${OUT}report-s${STEP}.json`, JSON.stringify(report, null, 2));
+console.log(JSON.stringify({ stageEntries: stageEntries.length, stageStateCount, reducedStates: report.reducedStates, deepEntries: deepEntries.length, census: report.census, minDesktopFont: report.minDesktopFont, minPhoneFont: report.minPhoneFont, maxPhoneControlsBottom: report.maxPhoneControlsBottom, failures }, null, 2));
+if (failures.length) process.exitCode = 1;
