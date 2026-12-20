@@ -2,7 +2,7 @@
 
 ## 07:10 三份固定复审与五份 capped intake（2026-12-20）
 
-- **固定 verdict**：k2 `e6f15e2b3a` 的 ML Ch.49 Step 5／Step 4→5、k1 `e6e8deb041` 的 **Omni Ch.12 Step 10／Step 9→10／Ch.13 handoff**、k2 `56db77b934` 的 ML Ch.49 Step 6／Step 5→6 均 **12/12、24/24、0＋0 洞 scoped GO**。不扩其他步、后续 `2eb4a7b131` 或全章；Omni Ch.12、ML Ch.49 保持 `ready:false`，既有 verdict 不回退。
+- **固定 verdict**：k2 `e6f15e2b3a` 的 ML Ch.49 Step 5／Step 4→5、k1 `e6e8deb041` 的 **Omni Ch.12 Step 10／Step 9→10／Ch.13 handoff**、k2 `56db77b934` 的 ML Ch.49 Step 6／Step 5→6 均 **12/12、24/24、0＋0 洞 scoped GO**。不扩其他步、后续 `2eb4a7b131` 或全章；Omni Ch.28、ML Ch.49 保持 `ready:false`，既有 verdict 不回退。
 - **质量入库**：五份报告共 **47 个新 P1**：`omni-1218-2136` → Omni-200～209，`omni-1219-1156` → Omni-210～217，`ml-sys-1218-2248` → ML-243～252，`ml-sys-1219-1400` → ML-253～261，`voxt-1219-1520` → Voxt-279～288。跨报告 Ch.23→24 合入 Omni-208；撤回第二份 Omni 的 N7/C8 与第二份 ML 的 N2，不重开 Omni-182。其余 SUPPLEMENT／REJECT／LEAVE 以最终 adjudication 为准。
 - **口径**：只保留可由固定教程和公开源码复核的读者理解缺口；不继承报告 severity、读者分数、机械门、视觉／动画结论或 EVAL 提议。报告中的 browser／animation／真实儿童冷读与模型、kernel、GPU、audio、realtime session、announcement server 验证仍分别记 unrun。
 - **对账**：新增／关闭 finding **47／0**。发布前总账 765 项，现 **812 项、812 唯一 ID：471 raw／469 有效开放、338 关闭、3 STALE、2 并入**，raw P0/P1/P2 **11/370/90**、有效 **11/368/90**，Voxt **181 有效／106 关闭**；下一 ID **Omni-218、ML-262、Voxt-289**。
