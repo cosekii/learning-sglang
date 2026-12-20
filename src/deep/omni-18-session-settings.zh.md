@@ -55,18 +55,18 @@ A 的 0.2 和请求的 0.8 是两条不同记录。地图不对它们取平均�
 
 ### 图上是什么
 
-- 这个构造 profile 定义 `hot = ports.hot_settings`，声明的字段是 `{instructions, sampling}`，它们可以在 session 打开后修改。能力卡先从等待变成 `supports_sampling_updates=true`，因为这里声明了 `sampling`；随后常驻记录才接受新值。不支持热 sampling 的 profile 可以拒绝这类修改。
-- 先是 `session.update` 请求，随后常驻 session 记录得到 accepted 值，再由 `session.updated` 确认。
-- 回答 A 保持三个开始值：`Answer in English.`、temperature 0.2 和 `max_tokens=64`。更新不会在 A 内部重开工作。
+- 这个构造 profile 定义 `hot = ports.hot_settings`，声明的字段是 `{instructions, sampling}`，它们可以在 session 打开后修改。能力卡把 `supports_sampling_updates` 从等待变成 true，因为这里声明了 `sampling`。不支持热 sampling 的 profile 可以拒绝这类修改。
+- 回答 A 的请求在后续 `session.update` 之前已经构造。它保留 `Answer in English.`、temperature 0.2 和 `max_tokens=64`。更新到来后，A 的卡片才加上「更新后不重建」。
+- session 记录先等待后续更新，再保存接受的值，`session.updated` 在保存后发出。
 - 下一次 prompt 的 system 行改为 `Answer in Chinese.`。prompt 是语言模型按顺序读取的消息，舞台上直接定义了这个消费者。
-- 回答 B 是携带新值的新回答请求。公开的 `max_new_tokens_per_unit=128` 在 B 的内部 chat 请求正文中写成 `max_tokens=128`，它们是同一个构造上限在公开协议和内部请求层的名字。
-- 末相链条是 `热字段声明 → 支持热 sampling → 已接受记录 → B 0.8 / 128`。A 和 B 是同一构造 session 中的不同回答。回答 A 保持可见。手机上，最后一行保留 `prompt: Answer in Chinese.`，旁边还有回答 B 和从接受到 B 的回顾。
+- 回答 B 先作为值仍在等待的下一请求出现。完成后的卡片读取新 prompt 和 sampling 设置。公开的 `max_new_tokens_per_unit=128` 在 B 的内部 chat 请求正文中写成 `max_tokens=128`，它们是同一个构造上限在公开协议和内部请求层的名字。
+- 末相卡片保留这个顺序：A 的请求先构造 → 后续更新 → session 记录保存 → B 读取新设置。A 和 B 是同一构造 session 中的不同回答。手机上，最后一行还保留 `prompt: Answer in Chinese.` 和 A→更新→保存→B 的回顾。
 
 ### 公式
 
 $$H=\{\mathrm{instructions},\mathrm{sampling}\},\qquad C_s=(\mathrm{sampling}\in H)$$
 
-$$A=(I_0,T_0,M_0),\qquad B=(I_1,T_1,M_1)$$
+$$A_{\mathrm{req}}=(I_0,T_0,M_0),\qquad B_{\mathrm{req}}=(I_1,T_1,M_1)$$
 
 | 符号 | 是什么 | 回答 A | 下一 prompt／回答 B | 从哪来 |
 |---|---|---|---|---|
@@ -75,6 +75,8 @@ $$A=(I_0,T_0,M_0),\qquad B=(I_1,T_1,M_1)$$
 | $I$ | system 说明 | `Answer in English.` | `Answer in Chinese.` | 构造值 |
 | $T$ | temperature | 0.2 | 0.8 | 构造值 |
 | $M$ | 新 token 上限 | 64 | 128 | 构造值 |
+
+$A_{\mathrm{req}}$ 是回答 A 已构造的请求记录，$B_{\mathrm{req}}$ 是回答 B 新构造的请求记录。它们不是两个常驻 snapshot 对象。
 
 ### 代入图上的数
 
@@ -90,13 +92,15 @@ $$\mathrm{sampling}\in H\Rightarrow C_s=true$$
 
 ### 源码背景 · 未画出
 
-runtime 等 adapter 接受后才保存候选配置。session bridge 只发送图中声明为热字段且实际变化的设置。能力为 false 时，negotiation 仍把 sampling 当作打开后固定的字段，之后的 sampling 修改可能报 `invalid_state · session field is frozen`。本步画的是支持热更新的分支。
+runtime 先通过 negotiation 构造候选配置和 granted 能力，等待 `adapter.update_at_input`，再赋值 `self.config` 和 `self.granted`，最后把 `session.updated` 放进队列。session bridge 只为 `ports.hot_settings` 中实际变化的字段发送 `CONFIGURE`。正在工作的 chat 节点可以把这些设置留在 pending，所以回执不代表节点替换已经完成。
+
+回答 A 的 `request_body()` 已把英文 system 消息序列化，并从旧 chat 节点配置读出 0.2 和 64。这个运行中的请求不会再次调用 `request_body()`。之后的 append 可以先应用 pending 替换，回答 B 的新 `request_body()` 再读出 0.8 和 128。源码没有单独的常驻 `ReplyA` snapshot 类，所以台上写的是构造的请求记录。能力为 false 时，negotiation 仍把 sampling 当作打开后固定的字段，之后的 sampling 修改可能报 `invalid_state · session field is frozen`。本步画的是支持热更新的分支。
 
 ### 接下来
 
 下一步先尝试两次不合法的更新，再做一次合法重试。冻结的 model 修改和不在 profile 清单里的 sampling 字段，都会让各自整次更新被拒绝。
 
-来源：`docs/developer_reference/full_duplex_guide.md:1519,1744-1753`；`sglang_omni/serve/realtime/runtime.py:250-303`；`sglang_omni/serve/realtime/session_bridge.py:126-137,369-380`；`sglang_omni/serve/realtime/negotiation.py:33-59`；`sglang_omni/models/streaming_cascade/dialog.py:392-423`；`sglang_omni/models/streaming_cascade/generators.py:316-326`。
+来源：`docs/developer_reference/full_duplex_guide.md:1519,1744-1753`；`sglang_omni/serve/realtime/runtime.py:250-262,295-317`；`sglang_omni/serve/realtime/session_bridge.py:126-143,324-338,369-381`；`sglang_omni/serve/realtime/negotiation.py:19-29,33-85,268-355`；`sglang_omni/models/streaming_cascade/session.py:125-148,176-202`；`sglang_omni/models/streaming_cascade/dialog.py:395-419,1156-1196`；`sglang_omni/models/streaming_cascade/generators.py:301-367`。
 
 ## 第 3 步 · 两次更新被拒绝，一次合法重试
 

@@ -98,6 +98,10 @@ const stateExpression = `(() => {
     replyBMaxTokens: attr('[data-reply-b-max-tokens]', 'data-reply-b-max-tokens'),
     recap: attr('[data-hot-recap]', 'data-hot-recap'),
     updateText: svg.querySelector('[data-card="hot-update"]')?.textContent.replace(/\\s+/g, ' ').trim() || '',
+    capabilityText: (svg.querySelector('[data-card="sampling-capability"]') || svg.querySelector('[data-card="hot-profile"]'))?.textContent.replace(/\\s+/g, ' ').trim() || '',
+    recordText: svg.querySelector('[data-card="accepted-record"]')?.textContent.replace(/\\s+/g, ' ').trim() || '',
+    replyAText: svg.querySelector('[data-card="reply-a"]')?.textContent.replace(/\\s+/g, ' ').trim() || '',
+    replyBText: svg.querySelector('[data-card="reply-b"]')?.textContent.replace(/\\s+/g, ' ').trim() || '',
     boundary: !!svg.querySelector('[data-hot-support-boundary]'),
     documentOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     controlsBottom: controls?.bottom,
@@ -123,6 +127,20 @@ function checkPhase(scope, phase, state, lang) {
   if (state.capability !== expectedCapability) fail(scope, `phase ${phase}: capability=${state.capability}, expected ${expectedCapability}`);
   if (state.acceptedRecord !== expectedRecord) fail(scope, `phase ${phase}: record=${state.acceptedRecord}, expected ${expectedRecord}`);
   if (phase >= 3 && state.acceptedInstructions !== 'Answer in Chinese.') fail(scope, `phase ${phase}: accepted instructions missing`);
+  const orderText = lang === 'zh'
+    ? { aBuilt: '请求已构造', aBefore: '先于更新构造', aStable: '不重建', waiting: '等待更新', saved: '更新后保存', bNext: '下一请求', bReads: '读取新设置' }
+    : { aBuilt: 'request built', aBefore: 'built before update', aStable: 'not rebuilt', waiting: 'waits for update', saved: 'saved after update', bNext: 'next request', bReads: 'reads new settings' };
+  const expectedA = phase >= 1 ? orderText.aBefore : orderText.aBuilt;
+  if (!state.replyAText.toLowerCase().includes(expectedA.toLowerCase())) fail(scope, `phase ${phase}: reply A construction missing ${expectedA}; got ${state.replyAText}`);
+  if (phase >= 1 && !state.replyAText.toLowerCase().includes(orderText.aStable.toLowerCase())) fail(scope, `phase ${phase}: reply A was not marked stable after the update`);
+  if (phase < 1 && state.replyAText.toLowerCase().includes(orderText.aStable.toLowerCase())) fail(scope, 'phase 0: reply A claims the update already happened');
+  const expectedB = phase >= 6 ? orderText.bReads : orderText.bNext;
+  if (!state.replyBText.toLowerCase().includes(expectedB.toLowerCase())) fail(scope, `phase ${phase}: reply B consumer missing ${expectedB}; got ${state.replyBText}`);
+  if (phase < 6 && state.replyBText.toLowerCase().includes(orderText.bReads.toLowerCase())) fail(scope, `phase ${phase}: reply B reads values before its request is built`);
+  const expectedSaveOrder = phase >= 3 ? orderText.saved : orderText.waiting;
+  if (!state.recordText.toLowerCase().includes(expectedSaveOrder.toLowerCase())) fail(scope, `phase ${phase}: session save order missing ${expectedSaveOrder}; got ${state.recordText}`);
+  if (phase < 3 && state.recordText.toLowerCase().includes(orderText.saved.toLowerCase())) fail(scope, `phase ${phase}: session record saved too early`);
+  if (!state.capabilityText.includes('supports_sampling_updates')) fail(scope, `phase ${phase}: profile capability missing`);
   if (phase < 4 && state.updateText.includes('session.updated')) fail(scope, `phase ${phase}: acknowledgment arrived before the accepted record`);
   if (phase === 1 && !state.updateText.includes('session.update')) fail(scope, 'phase 1: request missing');
   if (phase >= 4 && !state.updateText.includes('session.updated')) fail(scope, `phase ${phase}: acknowledgment missing`);
