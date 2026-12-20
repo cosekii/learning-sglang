@@ -1,5 +1,17 @@
 # 第 45 章评分卡
 
+## 协调固定复审 · 2026-12-20 19:40 · ML-247 Step 1 子范围通过
+
+- 固定作者 **`3fe3b4aa43ebaadc9e605a0dff7612d7becdfa4b`**；只审 **Ch.45 Step 1 与 Step 1→2 机制接缝**，各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**。只完成 **ML-247 的 Step 1 子范围**，其 Step 4 矩阵分块继续开放；不扩其他步、后续提交或全章，Ch.45 保持 `ready:false`。
+- 16 FLOPs、32-byte 重读账和 16-byte 不同值账保持一致；后者只数逻辑输入，不指定存储层或搬运路径，Step 1→2 没有偷换成 HBM 账。
+- 固定 build **145 页**，目标 readability／deep／zh／英中三宽 mobile 全过；transcript 双跑同 SHA-256 `3fdf019e8ecf05f7e2560bd7f848ef1613f517a575fc5ddc223e6c3bb487b65b`。Step 1 审计 **10 entries、50 stage（含 2 reduced）＋8 deep states、failures=[]**；Step 2／接缝审计 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**。
+- 英中 Step 1 代表图已目检。**ML-263 独立开放**：本固定头的 Step 2 英文桌面 phase-5 维度注释仍可见伸入下一面板，未因 `failures=[]` 误判关闭。
+- 新增／关闭 finding **0／0**。独立 reviewer 因 API key 未授权未运行；真实儿童冷读、真实 kernel／GPU、辅助技术和全站回归未运行，最新回归仍仅 `exit 127` 基础设施失败。证据 `state/coord-1220-1940-review/fixed-review.md`。
+
+| 范围 | 易读 /12 | 原十二项 /24 | 内容洞 / 最终显示洞 | verdict |
+|---|---:|---:|---:|---|
+| Step 1 与 Step 1→2 机制接缝 | 12 | 24 | 0 / 0 | GO · ML-247 Step 1 子范围通过，Step 4 保持开放 |
+
 ## 2026-12-20 ML-247 · Step 1 的逻辑不同值账（待协调固定复审）
 
 - **范围**：只修 Step 1 与 Step 1→2 接缝的账边界，不改 Step 2–4 的机制、ML-243～246 的已审数字、其他章或其他书。桌面标为 `LOGICAL LOAD-ONCE · DISTINCT A+B`，手机保留 `LOGICAL` 和 `distinct`；桌面与手机都说明不指定存储层，也不画搬运路径。来源的 shared-memory 路径只在 deep 和出处中另作示例。
