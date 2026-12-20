@@ -1,5 +1,18 @@
 # 第 18 章评分卡 · Change a live session
 
+## 2026-12-20 23:10 协调固定复审 `01e2442d91` · Omni-213
+
+**Ch.18 Step 3、Step 2 回归与实际探测的 Step 2→3→4 机制接缝各 12/12、24/24、0 内容洞、0 最终显示洞，scoped GO。Omni-213 关闭；不扩其他步、后续提交或全章，Ch.18 保持 `ready:false`。**
+
+| 范围 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| Step 3（含 Step 2 回归与 Step 2→3→4 接缝） | 12 | model 是服务端工作节点，不是请求字段；候选里任一处非法就整次拒绝，合法重试才保存。 | 24 | 0 / 0 | GO · 协调固定 |
+
+- 固定源码 `sglang-omni@ef7d3106e0aa0d900faf9151c34276e487d5becf` 的 `negotiation.py:64-94,347-355`：合并后的完整候选先统一校验；`model` 和 `type` 最后由服务端写入。图与白话保留「字段被拒绝 ≠ 请求字段消失 ≠ 工作节点更换 ≠ 历史清空」，未选字段不预设工作节点，非法 patch 不保存。
+- 固定 build **145 页**，目标 readability、deep-check、zh-check、英文章节 mobile、中文 Step 3 三宽 mobile 与范围 `git diff --check` 全过。transcript 双跑均为 **4 steps、0 flags**，同 SHA-256 `9fce9c824b767d07cd7be93adecbeffb2b819f2f6ae5cd519820be8615b1eb5d`。
+- Step 3 与 Step 2 回归审计各 **18 entries、130 stage（含 2 reduced）＋16 deep states、failures=[]**；接缝探针 **2 entries、18 boundary states、failures=[]**。英中桌面／手机、direct／previous、reduced、deep 与接缝代表图已目检。
+- 本轮两项固定复审合计新增／关闭 finding **0／2**；本项关闭 Omni-213。两个独立 reviewer 均因 `Invalid or unauthorized API key` 未运行；真实儿童冷读、真实 realtime session／模型／GPU、辅助技术和全站回归未运行，最新回归仍只有 `exit 127` 基础设施失败。证据 `state/coord-1220-2310-review/fixed-review.md`。
+
 ## 2026-12-20 22:40 协调固定复审 `ec7292be6b` · Omni-212
 
 **Ch.18 Step 2 与 Step 1→2→3 机制接缝各 12/12、24/24、0 内容洞、0 最终显示洞，scoped GO。Omni-212 关闭；不扩其他步、后续提交或全章，Ch.18 保持 `ready:false`。**

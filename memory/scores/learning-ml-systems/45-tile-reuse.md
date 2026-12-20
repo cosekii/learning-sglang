@@ -1,5 +1,17 @@
 # 第 45 章评分卡
 
+## 协调固定复审 · 2026-12-20 23:10 · ML-249 关闭
+
+- 固定作者 **`30b1fcfb78169000c82e525be57f9792c5dbdd59`**；只审 **Ch.45 Step 4 的三条规则回顾与 Step 3→4 机制接缝**，各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**，**ML-249 关闭**。不扩其他步、后续提交或全章，Ch.45 保持 `ready:false`，ML-263 独立开放。
+- 同一组 C0／C1、A0、B0／B1 串起三条规则：输入相同时，输出方块越大，强度越高；重复读取同一输入可复用，独立输出不能相互复用；强度用 FLOP÷HBM bytes。Step 3 的固定 32-byte 预算、64 FLOP 和方形 **2 FLOP/byte** 交棒到 Step 4 的 128 FLOP、miss **2** 与 hit **≈2.67 FLOP/byte**，没有把 hit 的 L2 字节混进 HBM 分母。
+- 固定 build **145 页**，目标 readability、deep-check、zh-check、英文章节 mobile、中文 Step 4 三宽 mobile 与范围 `git diff --check` 全过。transcript 以 `JOBS=1` 双跑同 SHA-256 `558bedee085964d36b6ee26bbd5dbc0bfd56ec8f4e3a7543527ed74eb9f98c43`、4 steps、0 flags；默认并发的一次 harness `exceptionDetails` 错误不记产品缺陷。
+- Step 4 与 Step 3→4 接缝审计各 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，`census={M:1,S:0,F:0,X:0}`，最低桌面／手机字 **10.999989／10 CSS px**，手机 controls 最大底边 **843.265625 < 844**。英中代表图已目检。
+- 本轮两项固定复审合计新增／关闭 finding **0／2**；本项关闭 ML-249。两个独立 reviewer 均因 `Invalid or unauthorized API key` 未运行；真实儿童冷读、真实 kernel／GPU、辅助技术和全站回归未运行，最新回归仍只有 `exit 127` 基础设施失败。证据 `state/coord-1220-2310-review/fixed-review.md`。
+
+| 范围 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| Step 4 三条规则回顾（含 Step 3→4 接缝） | 12 | 同样输入，方形输出强度高；同一输入可复用；FLOP 除以 HBM 字节就是强度。 | 24 | 0 / 0 | GO · 协调固定 |
+
 ## 协调固定复审 · 2026-12-20 22:40 · ML-248 关闭
 
 - 固定作者 **`090d2e04dd8292923e885784846117d2f7d09fc4`**；只审 **Ch.45 Step 4 与 Step 3→4 机制接缝**，各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**，**ML-248 关闭**。不扩其他步、后续提交或全章，Ch.45 保持 `ready:false`，ML-263 独立开放；后续 `30b1fcfb78` 的 **ML-249 保留为未审材料**。
