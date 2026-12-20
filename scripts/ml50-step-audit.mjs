@@ -178,6 +178,8 @@ function checkStep(scope, state, width) {
       for (const required of ['0.8410', '0.1801', ...weights, ...compactContributions, scope.startsWith('zh') ? '下一步' : 'Next']) {
         if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
       }
+      const nextPrompts = state.visibleText.split(' | ').filter((text) => /^(Next:|下一步)/.test(text));
+      if (nextPrompts.length !== 1) fail(scope, `final next-question count=${nextPrompts.length}: ${nextPrompts.join(' || ')}`);
     }
     return;
   }

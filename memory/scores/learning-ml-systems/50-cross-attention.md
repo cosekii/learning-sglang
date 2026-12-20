@@ -12,6 +12,19 @@
 - 固定 build **145 页**，目标 readability／deep／zh／英中三宽 mobile 与 `diff --check` 全过；transcript 双跑同 SHA-256 `ea9f8ea4397e9f2805bbe01f8619b52caa119fee880cb4b1719b973295d8985d`。Step 5 与 Step 4→5 审计 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，中文 390 px 末相实图已目检。
 - **ML-262 保持开放**：它属于 Step 4 的重复「下一问」，本次没有重审或关闭。后续 `3d89d123be` 是 Ch.45 tile-reuse 材料，与本 verdict 无关，留审。独立 pstack-reviewer 因 API key 未授权未运行；真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。证据 `state/coord-1220-1340-followup/fixed-review.md`。
 
+## 2026-12-20 ML-262 作者修复：Step 4 末相只留一个下一问（待协调固定复审）
+
+- **范围**：起点 HEAD＝`3d89d123be`，工作树干净。按 direction 先修 **ML-262（P2）**，只改 Step 4 与 Step 3→4 接缝，不改已审 Step 3、Step 4→5、其他章、其他书或 `.bot/memory/`。ML-243 的已提交作者材料保持不变；章保持 `ready:false`，临时 ready 和 transcript 索引行均已恢复。类型「修旧」。
+- **修复**：桌面和手机在末相隐藏重复的 `actionText`，保留 `value-final` 的同一个下一问。三份加权 value、逐项相加、`out=[0.8410, 0.1801]`、相位和 reduced-motion 机制均未改。审计新增末相下一问数量必须等于 1 的断言。
+- **独立 reviewer**：general reviewer 终审 **scoped GO：Step 4 与 Step 3→4 接缝各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。其 HEAD 对当前树的 transcript 探针得到修复前 2 个下一问、修复后 1 个。R1：「三份 value 各乘自己的权重，再把相同位置的数相加，得到 decoder 的两格输出。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml262-step4-audit-r3/report-s4.json` 为 **13 entries、68 stage states（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；`.bot/out/ml262-seam-step3/report-s3.json` 为 **13 entries、101 stage states（含 2 reduced）＋8 deep states、failures=[]**。Step 4 的 13 个末相各只有 1 个下一问，并保留全部三份贡献、两条输出算式和 decoder 消费者。最低桌面／手机字 **10.130859／10.9999999 CSS px**，手机 controls 最大底边 **838.515625 < 844**。Node 26 的两次 CDP promise 挂起没有产生报告；用同一脚本外套 interval keepalive 后完成，未改共享 browser harness。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；transcript 双跑同 SHA-256 `cecc0272271e841aaa8d80ae9e638dd8e71d05556cc7b60920043b35b43c34e2`、5 steps、0 flags；Step 4 readability **0**；deep-check **ok（5 steps）**；zh-check **all clear**；英文章节与中文 Step 4 三宽 mobile 均通过；`git diff --check` 通过。
+- **证据边界**：代表图 `.bot/out/ml262-step4-audit-r3/s4-zh-390-direct-p5.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行。协调 finding 新增／关闭 **0／0**；本轮修复 **ML-262**，留待固定复审。下一单元按 direction 取 **ML-244**。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| 4（含 3→4 接缝） | 12 | 三份 value 各乘自己的权重，再把相同位置的数相加，得到 decoder 的两格输出。 | 24 | 0 | 0 |
+
 ## 2026-12-20 13:10 固定协调复审 `c6d0678e2f` · Steps 3–4
 
 - **范围**：固定 `c6d0678e2f22dec3ec3e2525fc55dcec43048a07`（含 `4b329c3920`、`d4e1e25441`），只审 Steps 3–4 与相邻接缝，不扩 Step 4→5、后续 `d232c599bb` 或全章；章保持 `ready:false`，后续 Step 5 作者段原样保留且不继承本次 verdict。

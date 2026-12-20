@@ -570,7 +570,7 @@
               <text x="360" y="501" text-anchor="middle" class="slab strong small">{t('Next: new Q. Compute encoder K/V again?', '下一步：新的 Q 要重算 encoder K/V 吗？')}</text>
             {/if}
           </g>
-          <text x="360" y="527" text-anchor="middle" class="legend">{actionText}</text>
+          {#if phase < FINAL_PHASE}<text x="360" y="527" text-anchor="middle" class="legend">{actionText}</text>{/if}
           <text x="360" y="552" text-anchor="middle" class="footnote">{t('Weights shown with 8 decimals · calculations use unrounded values', '权重显示 8 位小数 · 组件用未取整的值计算')}</text>
         {:else}
           {#if phase < FINAL_PHASE}<text x="15" y="48" class="tag"><tspan fill="var(--accent)">■</tspan> {t('current', '当前')}</text>{/if}
@@ -597,7 +597,7 @@
               <text x="150" y="252" text-anchor="middle" class="slab strong small">{t('Next: new Q → encoder K/V again?', '下一步：新 Q 要重算 encoder K/V 吗？')}</text>
             {/if}
           </g>
-          <text x="150" y="272" text-anchor="middle" class="tag">{actionText}</text>
+          {#if phase < FINAL_PHASE}<text x="150" y="272" text-anchor="middle" class="tag">{actionText}</text>{/if}
         {/if}
       {:else if step === 4}
         {#if !phone}
