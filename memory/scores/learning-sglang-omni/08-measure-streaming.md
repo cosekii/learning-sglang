@@ -40,3 +40,14 @@
 - Steps 1／6／7 只渐亮测量结果，Step 8 只渐亮协议与回顾卡，不再显示 `loops／循环`；其余正常机制步保留，八步在 reduced-motion 下都隐藏徽标。底层测量与演示未改。
 - Step 3 的英文 430 px 初检发现 `PLAYER` 与 chunk 1 引导线相交。右移后，reviewer 又在末相发现它与播放 cursor 相交，判 **NO-GO**。现把两条引导线和 cursor 分成标签上方、下方两段；增强探针逐相覆盖 360／390／430 px，**12 entries、0 碰撞**。同一 reviewer 复跑末相后为 **scoped GO**。
 - 本组徽标审计 **100 entries**，本章占 **16 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。这是徽标归属和几何修复，不把静态测量展示重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。
+
+## 2026-12-20 · Omni-207 章间接缝口径（lane k1）
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 | 最终显示洞 | 日期 |
+|---|---:|---|---:|---:|---:|---|
+| 1 | 12 | 两种摆卡的平均首音 p90 不同，但这不能说明内部哪段等待变了。 | 24 | 0 | 0 | 2026-12-20 |
+| 8 | 12 | 公开均值不能定位等待，要重测两种摆卡并逐次记录才能归因。 | 24 | 0 | 0 | 2026-12-20 |
+
+- Step 1 改成两种摆卡的平均 p90 对照，并问哪段内部等待需要新的 A/B；Step 8 用同一口径回答公开均值不能定位，需要逐次测量。双语 deep 和 MDX 同步，不再把「换卡」直接写成已经知道被省掉的内部等待。
+- 同一 general reviewer 在 Ch.7 Step 7 与 Ch.8 Step 1／8 接缝范围终审 **scoped GO：12/12、24/24、0 内容洞、0 最终显示洞**。真实儿童冷读未运行。
+- 最终 build **145 页**；Ch.8 transcript 连跑同 SHA-256 `81f2382f95d0e6c4e4d466aff09dcc9746b0b07ced973caba205f18b5b07ab75`、8 steps、0 flags；Steps 1／8 readability 均为 0，deep-check 8 steps、zh-check clear，英文章节与中文 Steps 1／8 的三宽 mobile 全过。章间接缝由 `.bot/out/omni207-step7-audit/report.json` 的实际 Ch.7→Ch.8 导航与 Step 8 文案断言覆盖。PNG 目检、真实逐次 A/B、真实模型／GPU、辅助技术和全站回归未运行。本段不重算整章分数，也不自行关闭 Omni-207。

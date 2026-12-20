@@ -70,3 +70,15 @@
 - Steps 2／3 只渐亮容量或生命周期结果，Step 7 只展示固定测量布局，不再显示 `loops／循环`；其余正常机制步保留，七步在 reduced-motion 下都隐藏徽标。底层演示未改。
 - general reviewer 给第 7–12 章 **scoped GO**。本组审计 **100 entries**，本章占 **14 entries**，`failures=[]`；build 139 页、transcript、readability、deep-check、zh-check、英中目标 mobile 全过。
 - 这是徽标归属修复，不把上述静态结果重新记为机制动画满分；原评分不变。PNG 目检、真实儿童冷读和全站回归未运行。Omni-74 全书范围保持开放。
+
+## 2026-12-20 · Omni-207 Step 7 逐次测量与归因边界（lane k1）
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 | 最终显示洞 | 日期 |
+|---|---:|---|---:|---:|---:|---|
+| 7（含 Ch.8 Step 1／8 接缝） | 12 | 每种摆法各把两次首音 p90 求平均；独占是 1.439 秒，同卡是 2.680 秒，但差值不能指出哪段等待变了。 | 24 | 0 | 0 | 2026-12-20 |
+
+- Step 7 把四个公开记录放上舞台：`(2.697 + 2.663) ÷ 2 = 2.680 s` 与 `(1.463 + 1.415) ÷ 2 = 1.439 s`，末相再算 `2.680 − 1.439 = 1.241 s`。舞台、双语 deep 和 MDX 都明确每次运行先产生一个 p90，再对同种摆法的两个 p90 求均值，不把两条汇总当成两条请求等待。
+- 归因文字统一为「均值及差值不能定位内部等待」，Ch.8 Step 1 不再预设换卡省掉了某段等待，Step 8 说明需要新的逐次 A/B。手机有意把回顾压成四层名称，完整测量记录仍保留；deep 明确这个视口替代。
+- general reviewer 首轮 **NO-GO**，指出 Ch.8 归因口径冲突和手机回顾与 deep 不符；逐项修复后，同一 reviewer 终审 **scoped GO：12/12、24/24、0 内容洞、0 最终显示洞**。真实儿童冷读未运行。
+- `.bot/out/omni207-step7-audit/report.json` 为 **92 entries：83 stage（含 3 reduced）＋8 deep＋1 章间接缝，`failures=[]`**，M1／S0／F0／X0。覆盖英中桌面与 360／390／430 px、direct／previous、五相、双语抽屉、ARIA、算式与条宽、deep-open 字号及 KaTeX／表格边界。最低可见字 **10.0058 CSS px**，手机 controls 最大底边 **831.609375 < 844 px**。负控 `.bot/out/omni207-step7-negative/report.json` 删除一个原始值后按预期失败。
+- 最终 build **145 页**；Ch.7 transcript 连跑同 SHA-256 `2e4f88d91512fa9f9713e1502508395fdcf0e8c72bf8bdf7a0a7729737a9a110`、7 steps、0 flags；readability、deep-check、zh-check、英中目标 mobile 与 `git diff --check` 全过。PNG 无图像输入，未目检；真实 PR 测量、逐次放置 A/B、真实模型／GPU、辅助技术和全站回归未运行。本段不自行关闭 Omni-207，待协调固定复审。

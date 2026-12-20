@@ -484,19 +484,20 @@ Line numbers refer to <code>origin/main@<wbr>db7cbf39<wbr>ccffde7f<wbr>95b81c2d<
 
 Step 7 draws the four layers these six steps used — declare, ownership, execution and residency — as one map of the chapter's objects.
 
-## Step 7 · Recap the layers, then measure the GPU move
+## Step 7 · Recap the layers, then compare run-level measurements
 
-> **In one sentence:** Thinker TP2 spans GPUs 4 and 5, the talker either joins only thinker half 0 on GPU 4 or moves to GPU 2, and the closing p90 comparison asks whether that move shortened first-sound wait from 2.7 to 1.4 seconds.
+> **In one sentence:** Thinker TP2 spans GPUs 4 and 5, two run-level p90 values form each talker placement's mean first-sound time, and the 1.241-second difference does not locate an internal wait.
 
 ### What the picture shows
 
 - A compact grid stays visible as a recap. It names `declare`, `ownership`, `execution` and `residency`, with the earlier examples compressed beside them. These are orthogonal questions, not alternatives.
 - `declare`: needs before startup — 75% and 25%, 60 and 92 GiB, and two-GiB KV. `ownership`: who consumes or holds — one engine, one pipeline lease, then A and B.
 - `execution`: what runs on the GPU — two MPS processes and one component at a time. `residency`: where bytes live — one W with two KV pools, and resident versus sleeping components.
-- The second phase first defines the roles and the reason to compare placements. Thinker writes answer tokens, talker turns them into sound codes, and code2wav turns those codes into audio. With the stages' memory needs already fit, placement still changes which steps wait for a GPU. No comparison heading, label, track or value is visible before this point.
-- It then establishes the measured topology. Thinker TP2 splits into half 0 on GPU 4 and half 1 on GPU 5. Code2wav stays on GPU 5 in both panels. In the shared panel, the talker joins only thinker half 0 on GPU 4, not an unsplit thinker. In the isolated panel, thinker TP2 and code2wav stay fixed while the talker uses GPU 2.
-- Two empty bars then form in sequence on one 0–3 s scale. The shared-placement bar reaches 2.7 s in the third phase, the own-GPU bar reaches 1.4 s in the fourth, and the last phase derives their roughly 1.2 s difference. The shared label reads `GPU 4 + THINKER HALF 0`, tying the timing value to the panel above it. Their widths change; the animation does not merely reveal recap cards.
-- `First sound` is the first audio returned to the client. `p90` means 9 in 10 first sounds arrived within that time. The two results are means of two PR #1235 runs on H200s with eight concurrent requests, not measurements from this chapter's constructed memory examples.
+- On phones, the compact recap intentionally keeps only those four layer names; desktop retains the earlier example values. The phone stage still shows both topologies, all four run-level p90 values, both means, the difference and the attribution boundary beside the caption and controls.
+- The second phase defines the roles and the two measured placements. Thinker writes answer tokens, talker turns them into sound codes, and code2wav turns those codes into audio. The measurements compare placements after their memory needs fit. No comparison heading, label, track or value is visible before this point.
+- Thinker TP2 splits into half 0 on GPU 4 and half 1 on GPU 5. Code2wav stays on GPU 5 in both panels. In the shared panel, the talker joins only thinker half 0 on GPU 4, not an unsplit thinker. In the isolated panel, thinker TP2 and code2wav stay fixed while the talker uses GPU 2.
+- The third phase shows the shared run-level p90 values 2.697 and 2.663 seconds, calculates their 2.680-second mean and grows that placement's bar on the shared 0–3 s scale. The fourth phase shows the isolated values 1.463 and 1.415 seconds and their 1.439-second mean. The last phase calculates `2.680 − 1.439 = 1.241 s ≈ 1.2 s`. The shared label reads `GPU 4 + THINKER HALF 0`, tying the measurement to the topology above it.
+- `First sound` is the first audio returned to the client. Each run produces one p90 summary across its requests; p90 means 9 in 10 first sounds arrived within that time. The stage averages two run-level p90 values per placement. Those values are not two request waits, and the arithmetic does not pool all requests into one p90. Requests within one run share queues and conditions, so they are not independent experiment repeats. The public records come from PR #1235 on H200s with eight concurrent requests, not from this chapter's constructed memory examples.
 
 ### How the layers meet in the code
 
@@ -505,13 +506,13 @@ Step 7 draws the four layers these six steps used — declare, ownership, execut
 - Execution is what the GPU actually runs: MPS interleaves two processes' work on one card, and the offload scheduler runs one resident component at a time.
 - Residency is physical state: a leader's W aliased through CUDA IPC with private KV pools, and one resident component whose sleeping peers keep copies in the runtime-weight cache.
 
-### Worked numbers behind the stage · Derived · not drawn
+### Work through the numbers on the stage
 
-The stage displays the rounded means and their difference, not the four raw runs. Those inputs come from Chapter 8 Step 1 and are derived here off stage. Each displayed p90 is the mean of two runs for one placement:
+The stage shows all four run-level p90 values, the two means and their difference. Each mean uses two runs for one placement:
 
-$$\bar t_{shared}=(2.697+2.663)\div2=2.680\ \text{s}\approx2.7\ \text{s}$$
+$$\bar t_{shared}=(2.697+2.663)\div2=2.680\ \text{s}$$
 
-$$\bar t_{alone}=(1.463+1.415)\div2=1.439\ \text{s}\approx1.44\ \text{s}$$
+$$\bar t_{alone}=(1.463+1.415)\div2=1.439\ \text{s}$$
 
 The final difference is:
 
@@ -519,13 +520,13 @@ $$\Delta t=2.680-1.439=1.241\ \text{s}\approx1.2\ \text{s}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $\bar t_{shared}$ | Mean p90 first sound with the talker joining thinker half 0 on GPU 4 | Two PR #1235 placement runs |
-| $\bar t_{alone}$ | Mean p90 first sound on the talker's own GPU | Two PR #1235 placement runs |
-| $\Delta t$ | Shared-placement wait minus own-GPU wait | The two means above |
+| $\bar t_{shared}$ | Mean of two run-level p90 first-sound values with the talker joining thinker half 0 on GPU 4 | Two PR #1235 placement runs |
+| $\bar t_{alone}$ | Mean of two run-level p90 first-sound values on the talker's own GPU | Two PR #1235 placement runs |
+| $\Delta t$ | Shared mean p90 minus isolated mean p90 | The two means above |
 
 ### Boundaries and sources
 
-The recap introduces no new mechanism. The topology and p90 panel reuse Chapter 13 Step 3's PR #1235 layout and Chapter 8 Step 1's public H200 measurements at eight concurrent requests. This is the measured TP2 arrangement, not a simplified unsplit-thinker drawing. It is not a local benchmark, does not identify which internal wait changed, and does not promise the same result for another workload.
+The recap introduces no new mechanism. The topology and measurements reuse Chapter 13 Step 3's PR #1235 layout and Chapter 8 Step 1's public H200 records at eight concurrent requests. These run-level summaries establish the two placement-specific means and their arithmetic difference. They do not identify which internal wait changed, and they do not promise the same result for another workload. This is not a local benchmark. Chapter 8 Step 8 explains the new per-run placement A/B needed for attribution.
 
 - `docs/cookbook/qwen3_omni/tuning.md:52-69`: the H200 thinker-TP2 placement experiment and first-audio measurements.
 - `sglang_omni/config/placement.py:73-119`: configured fractions and the fraction-limit check (declare).
@@ -538,4 +539,4 @@ Line numbers refer to <code>origin/main@<wbr>db7cbf39ccffde7f95b81c2dcc7da1b52a5
 
 ### Next
 
-Chapter 8 Step 1 answers the closing question: the talker's own GPU gave p90 first sound in 1.4 seconds, against 2.7 seconds beside the thinker. It then asks which part of that wait the move removed.
+Chapter 8 Step 1 compares the same summaries and answers the closing placement question: the talker's own GPU gave mean p90 first sound in 1.439 seconds, against 2.680 seconds beside thinker half 0. Chapter 8 Step 8 then explains why these run-level aggregates cannot identify the internal wait and what new per-run A/B to collect.

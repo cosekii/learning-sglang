@@ -40,6 +40,7 @@
     QWEN_MEASURED_THINKER_GPU_IDS, QWEN_MEASURED_THINKER_TP_SIZE,
     QWEN_MEASURED_CODE2WAV_GPU_ID, QWEN_MEASURED_SHARED_TALKER_GPU_ID,
     QWEN_MEASURED_ISOLATED_TALKER_GPU_ID,
+    STREAM_P90_SHARED_RUNS_S, STREAM_P90_ALONE_RUNS_S,
     STREAM_P90_SHARED_S, STREAM_P90_ALONE_S, STREAM_P90_EXTRA_S, STREAM_P90_RULER_S,
   } from '../../omni/numbers';
 
@@ -106,7 +107,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [550, 396, 396, 360, 710, 820, 750][step] : [620, 560, 540, 540, 480, 540, 540][step]);
+  const H = $derived(phone ? [550, 396, 396, 360, 710, 820, 300][step] : [620, 560, 540, 540, 480, 540, 540][step]);
   const fractionPct = (value: number) => (value * 100).toFixed(2);
   const budgetX = $derived(phone ? 20 : 60);
   const budgetWidth = $derived(phone ? 260 : 600);
@@ -345,16 +346,17 @@
     },
   ]);
   const mapNow = $derived([
-    t('keep the four-layer recap; now test a GPU move', '先看四层回顾，再检查一次换卡'),
-    phone ? t('memory fits · placement changes GPU waits', '显存装下后，摆卡仍会改变哪些步骤排队等 GPU') : t('memory fits; placement still changes which steps wait for a GPU', '显存装下后，摆卡仍会改变哪些步骤排队等 GPU'),
-    t(`memory fits; shared placement forms a ${STREAM_P90_SHARED_S.toFixed(1)} s wait`, `显存装下后，同卡等待 ${STREAM_P90_SHARED_S.toFixed(1)} 秒`),
-    t(`memory fits; own GPU forms a ${STREAM_P90_ALONE_S.toFixed(1)} s wait`, `显存装下后，独占等待 ${STREAM_P90_ALONE_S.toFixed(1)} 秒`),
-    phone ? t('memory fits · placement changes queueing', '显存装下后，摆卡改变排队 · 两等待同尺比较') : t('memory fits; placement changes queueing · both waits use one scale', '显存装下后，摆卡改变排队 · 两等待同尺比较'),
+    phone ? t('recap · compare two placements', '回顾 · 比较两种摆卡') : t('keep the four-layer recap; now compare two measured placements', '先看四层回顾，再比较两种实测摆卡'),
+    phone ? t('memory fits · compare placements', '显存装下 · 比较摆卡') : t('memory fits; compare the two measured placements', '显存装下后，比较两种实测摆卡'),
+    phone ? t(`shared · mean p90 = ${STREAM_P90_SHARED_S.toFixed(3)} s`, `共用 · 平均 p90 = ${STREAM_P90_SHARED_S.toFixed(3)} 秒`) : t(`shared: two run-level p90 values form a ${STREAM_P90_SHARED_S.toFixed(3)} s mean`, `共用：两次 p90 汇总形成 ${STREAM_P90_SHARED_S.toFixed(3)} 秒均值`),
+    phone ? t(`isolated · mean p90 = ${STREAM_P90_ALONE_S.toFixed(3)} s`, `独占 · 平均 p90 = ${STREAM_P90_ALONE_S.toFixed(3)} 秒`) : t(`isolated: two run-level p90 values form a ${STREAM_P90_ALONE_S.toFixed(3)} s mean`, `独占：两次 p90 汇总形成 ${STREAM_P90_ALONE_S.toFixed(3)} 秒均值`),
+    phone ? t('mean p90 values differ · internal wait not located', '平均 p90 不同 · 不能定位内部等待') : t('the mean p90 values differ; they do not locate an internal wait', '两个平均 p90 不同，但不能指出内部哪段等待变了'),
   ][phase]);
   const verifyY = $derived(phone ? 424 : 280);
   const p90Start = $derived(phone ? 32 : 60);
   const p90Width = $derived(phone ? 236 : 600);
   const p90BarWidth = (seconds: number) => seconds / STREAM_P90_RULER_S * p90Width;
+  const p90MeanFormula = (runs: readonly number[], value: number) => `(${runs.map((run) => run.toFixed(3)).join(' + ')}) ÷ 2 = ${value.toFixed(3)} s`;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -829,6 +831,34 @@
         <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Constructed values · no AuK memory or timing test', `${AUK_OFFLOAD_COMPONENT_GIB.conditioning}／${AUK_OFFLOAD_COMPONENT_GIB.DiT}／${AUK_OFFLOAD_COMPONENT_GIB.VAE} GiB 是构造值 · 未测 AuK 显存或切换耗时`) : t(`Constructed ${AUK_OFFLOAD_COMPONENT_GIB.conditioning}/${AUK_OFFLOAD_COMPONENT_GIB.DiT}/${AUK_OFFLOAD_COMPONENT_GIB.VAE} GiB values · no AuK memory or timing measurement`, `${AUK_OFFLOAD_COMPONENT_GIB.conditioning}／${AUK_OFFLOAD_COMPONENT_GIB.DiT}／${AUK_OFFLOAD_COMPONENT_GIB.VAE} GiB 是构造值 · 未测 AuK 显存或切换耗时`)}</text>
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: the map of these four layers', '下一步：这四层的地图') : t('Next: one map of the four layers these steps used', '下一步：把这几步用到的四层画成一张地图')}</text>
       {:else if step === 6}
+        {#if phone}
+          <text data-map="recap" x="12" y="14" class="tag strong">declare · ownership · execution · residency</text>
+          <text data-topology="role" x="12" y="30" class="tag">{t('thinker tokens · talker codes · code2wav audio', 'thinker token · talker 声音码 · code2wav 音频')}</text>
+          <g data-topology="measured" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+            <rect data-topology="panel" data-panel="shared" x="12" y="42" width="276" height="34" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="20" y="56" class="tag strong">{t(`SHARED · GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID}: thinker half 0 + talker`, `共用 · GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID}：thinker half 0 + talker`)}</text>
+            <text data-topology="row" data-panel="shared" x="20" y="70" class="tag">GPU {QWEN_MEASURED_THINKER_GPU_IDS[1]} · thinker half 1 + code2wav</text>
+            <rect data-topology="panel" data-panel="isolated" x="12" y="82" width="276" height="34" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x="20" y="96" class="tag strong">{t(`ISOLATED · GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}: talker · others fixed`, `独占 · GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}：talker · 其他不动`)}</text>
+            <text data-topology="row" data-panel="isolated" x="20" y="110" class="tag">GPU {QWEN_MEASURED_THINKER_GPU_IDS.join(' + GPU ')} · thinker TP{QWEN_MEASURED_THINKER_TP_SIZE} · GPU {QWEN_MEASURED_CODE2WAV_GPU_ID} · code2wav</text>
+          </g>
+          <g data-timing="comparison" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+            <text x="12" y="134" class="rowlabel">{t('EACH RUN → ONE p90 · TWO VALUES → ONE MEAN', '每次运行一个 p90 · 两个值求均值')}</text>
+            <text x="12" y="150" class="tag">{t('first sound = first audio · p90 = 9 in 10 within · one per run', '首音 = 第一段音频 · p90 = 十个里九个 · 每次一个')}</text>
+            <text x="20" y="168" class="tag strong">{t(`SHARED · GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID} + THINKER HALF 0`, `共用 · GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID} + THINKER HALF 0`)}</text>
+            <rect x="20" y="176" width="260" height="16" rx="4" fill="var(--bg)" stroke="var(--faint)" />
+            <rect data-p90="shared" x="20" y="176" width={phase >= 2 ? 260 * STREAM_P90_SHARED_S / STREAM_P90_RULER_S : 0} height="16" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 800ms" />
+            {#if phase >= 2}<text data-p90-value="shared" x="150" y="189" text-anchor="middle" class="mono strong">{p90MeanFormula(STREAM_P90_SHARED_RUNS_S, STREAM_P90_SHARED_S)}</text>{/if}
+            <text x="20" y="204" class="tag strong">{t(`ISOLATED · GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}`, `独占 · GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}`)}</text>
+            <rect x="20" y="212" width="260" height="16" rx="4" fill="var(--bg)" stroke="var(--faint)" />
+            <rect data-p90="alone" x="20" y="212" width={phase >= 3 ? 260 * STREAM_P90_ALONE_S / STREAM_P90_RULER_S : 0} height="16" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 800ms" />
+            {#if phase >= 3}<text data-p90-value="alone" x="150" y="225" text-anchor="middle" class="mono strong">{p90MeanFormula(STREAM_P90_ALONE_RUNS_S, STREAM_P90_ALONE_S)}</text>{/if}
+            {#if phase >= 4}<text data-p90="difference" x="150" y="240" text-anchor="middle" class="mono strong">{`${STREAM_P90_SHARED_S.toFixed(3)}−${STREAM_P90_ALONE_S.toFixed(3)}=${STREAM_P90_EXTRA_S.toFixed(3)} s ≈${STREAM_P90_EXTRA_S.toFixed(1)} s · ${t('mean gap', '均值差')}`}</text>{/if}
+          </g>
+          <text data-map="now" x="150" y={H - 44} text-anchor="middle" class="tag strong">now: {mapNow}</text>
+          <text x="150" y={H - 28} text-anchor="middle" class="footnote">{t('PR #1235 · H200 · 8 concurrent · two runs each', 'PR #1235 · H200 · 同时 8 个请求 · 每种放置各两次')}</text>
+          <text x="150" y={H - 12} text-anchor="middle" class="footnote">{t('Next: Ch. 8 Steps 1, 8 · results, then limits', '下一章第 1、8 步：先看结果，再看归因边界')}</text>
+        {:else}
         <text x="20" y="22" class="tag strong">{phone ? t('four layers · recap + timing', '四层 · 回顾 + 计时') : t('four layers · recap, then verify a GPU move', '四层 · 先回顾，再检查一次换卡')}</text>
         <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
         <text x="20" y="46" class="tag">{phone ? t('recap above · timing below', '上面回顾 · 下面计时') : t('not four alternatives: every object answers all four questions', '不是四选一：每个对象四个问题都要答')}</text>
@@ -859,32 +889,33 @@
           {/each}
         </g>
         <g data-timing="comparison" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
-        <text x="20" y={verifyY} class="rowlabel">{t(phone ? `MEAN p90 · one 0–${STREAM_P90_RULER_S} s scale` : `VERIFY THE MOVE · MEAN p90 FIRST SOUND · one 0–${STREAM_P90_RULER_S} s scale`, phone ? `平均 p90 · 0–${STREAM_P90_RULER_S} 秒同尺` : `检查换卡 · 平均 p90 首音 · 0–${STREAM_P90_RULER_S} 秒同尺`)}</text>
+        <text x="20" y={verifyY} class="rowlabel">{t(phone ? `EACH RUN → ONE p90 · TWO VALUES → ONE MEAN` : `MEASURED FIRST SOUND · EACH RUN GIVES ONE p90 · TWO p90 VALUES FORM ONE MEAN`, phone ? `每次运行一个 p90 · 两个值求均值` : `实测首音 · 每次运行得到一个 p90 · 两个 p90 求均值`)}</text>
         {#if phone}
           <text x="20" y={verifyY + 20} class="tag">first sound = {t('first returned audio', '返回的第一段声音')}</text>
-          <text x="20" y={verifyY + 39} class="tag">p90 = {t('9 in 10 within this time', '十个里九个在此时间内')}</text>
+          <text x="20" y={verifyY + 39} class="tag">p90 = {t('9 in 10 within this time · one value per run', '十个里九个在此时间内 · 每次运行一个值')}</text>
         {:else}
-          <text x="20" y={verifyY + 24} class="tag">first sound = {t('first returned audio', '返回的第一段声音')} · p90 = {t('9 in 10 within this time', '十个里九个在此时间内')}</text>
+          <text x="20" y={verifyY + 24} class="tag">first sound = {t('first returned audio', '返回的第一段声音')} · p90 = {t('9 in 10 within this time · one value per run', '十个里九个在此时间内 · 每次运行一个值')} · 0–{STREAM_P90_RULER_S} s</text>
         {/if}
         <text x={p90Start} y={verifyY + (phone ? 68 : 60)} class="tag strong">{phone ? t(`SHARED · GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID} + THINKER HALF 0`, `共用 · GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID} + THINKER HALF 0`) : t(`SHARED TALKER · GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID} + THINKER HALF 0`, `共用 TALKER · GPU ${QWEN_MEASURED_SHARED_TALKER_GPU_ID} + THINKER HALF 0`)}</text>
         <rect x={p90Start} y={verifyY + (phone ? 80 : 72)} width={p90Width} height="30" rx="6" fill="var(--bg)" stroke="var(--faint)" />
         <rect data-p90="shared" x={p90Start} y={verifyY + (phone ? 80 : 72)} width={phase >= 2 ? p90BarWidth(STREAM_P90_SHARED_S) : 0} height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 800ms" />
         {#if phase >= 2}
-          <text data-p90-value="shared" x={p90Start + p90BarWidth(STREAM_P90_SHARED_S) + 8} y={verifyY + (phone ? 101 : 93)} class="mono strong">{STREAM_P90_SHARED_S.toFixed(1)} s</text>
+          <text data-p90-value="shared" x={p90Start + p90Width / 2} y={verifyY + (phone ? 101 : 93)} text-anchor="middle" class="mono strong">{p90MeanFormula(STREAM_P90_SHARED_RUNS_S, STREAM_P90_SHARED_S)}</text>
         {/if}
         <text x={p90Start} y={verifyY + (phone ? 142 : 134)} class="tag strong">{t(`ISOLATED TALKER · GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}`, `独占 TALKER · GPU ${QWEN_MEASURED_ISOLATED_TALKER_GPU_ID}`)}</text>
         <rect x={p90Start} y={verifyY + (phone ? 154 : 146)} width={p90Width} height="30" rx="6" fill="var(--bg)" stroke="var(--faint)" />
         <rect data-p90="alone" x={p90Start} y={verifyY + (phone ? 154 : 146)} width={phase >= 3 ? p90BarWidth(STREAM_P90_ALONE_S) : 0} height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 800ms" />
         {#if phase >= 3}
-          <text data-p90-value="alone" x={p90Start + p90BarWidth(STREAM_P90_ALONE_S) + 8} y={verifyY + (phone ? 175 : 167)} class="mono strong">{STREAM_P90_ALONE_S.toFixed(1)} s</text>
+          <text data-p90-value="alone" x={p90Start + p90Width / 2} y={verifyY + (phone ? 175 : 167)} text-anchor="middle" class="mono strong">{p90MeanFormula(STREAM_P90_ALONE_RUNS_S, STREAM_P90_ALONE_S)}</text>
         {/if}
         {#if phase >= 4}
-          <text data-p90="difference" x={W / 2} y={verifyY + (phone ? 206 : 196)} text-anchor="middle" class="mono strong">{STREAM_P90_SHARED_S.toFixed(2)} − {STREAM_P90_ALONE_S.toFixed(2)} ≈ {STREAM_P90_EXTRA_S.toFixed(1)} s {t('less wait', '更少等待')}</text>
+          <text data-p90="difference" x={W / 2} y={verifyY + (phone ? 206 : 196)} text-anchor="middle" class="mono strong">{phone ? `${STREAM_P90_SHARED_S.toFixed(3)}−${STREAM_P90_ALONE_S.toFixed(3)}=${STREAM_P90_EXTRA_S.toFixed(3)} s ≈${STREAM_P90_EXTRA_S.toFixed(1)} s · ${t('mean gap', '均值差')}` : `${STREAM_P90_SHARED_S.toFixed(3)} − ${STREAM_P90_ALONE_S.toFixed(3)} = ${STREAM_P90_EXTRA_S.toFixed(3)} s ≈ ${STREAM_P90_EXTRA_S.toFixed(1)} s · ${t('difference in mean p90', '平均 p90 差值')}`}</text>
         {/if}
         </g>
         <text data-map="now" x={W / 2} y={H - 44} text-anchor="middle" class="tag strong">now: {mapNow}</text>
-        <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t(phone ? 'PR #1235 · H200 · 8 requests · two runs each' : 'PR #1235 · H200 · 8 concurrent requests · two runs per placement', 'PR #1235 · H200 · 同时 8 个请求 · 每种放置各两次')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: Ch. 8 Step 1 checks which wait changed.', '下一章第 1 步：看哪段等待变了。')}</text>
+        <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t(phone ? 'PR #1235 · H200 · 8 concurrent · two runs each' : 'PR #1235 · H200 · 8 concurrent requests · two runs per placement', 'PR #1235 · H200 · 同时 8 个请求 · 每种放置各两次')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Next: Ch. 8 Steps 1, 8 · results, then limits' : 'Next: Ch. 8 Step 1 compares the summaries; Step 8 explains their attribution limit.', phone ? '下一章第 1、8 步：先看结果，再看归因边界' : '下一章第 1 步比较汇总结果，第 8 步说明归因边界。')}</text>
+        {/if}
       {/if}
     </svg>
   </div>

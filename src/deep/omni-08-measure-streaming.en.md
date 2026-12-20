@@ -1,6 +1,6 @@
 ## Step 1 · Measure the first-sound wait
 
-**One sentence.** PR #1235 changed only the talker's placement, moving p90 first sound from about 2.7 seconds beside the thinker to about 1.4 seconds on its own GPU.
+**One sentence.** PR #1235 changed only the talker's placement and recorded mean p90 first sound at about 2.7 seconds beside the thinker and 1.4 seconds on its own GPU; those aggregates do not locate an internal wait.
 
 ### On the stage
 
@@ -38,7 +38,7 @@ The test used H200s and 8 concurrent requests, with the thinker split across two
 
 ### Next
 
-The numbers show a changed wait without locating it: two aggregate p90 runs cannot say which part of the wait moved. The next step fixes when the timer starts and which event stops it, and Step 8 answers what can locate the moved wait.
+The two means differ without locating the internal wait: aggregate p90 runs cannot say which internal wait differs. The next step fixes when the timer starts and which event stops it, and Step 8 explains how a new per-run A/B could locate that wait.
 
 Sources: Learning SGLang Ch. 19 Step 5; the PR #1235 measurement notes in `src/pages/ch/19-sharing-gpus.mdx`.
 
@@ -283,11 +283,11 @@ Sources: `benchmarks/eval/benchmark_omni_streaming_ttft.py:245-296,354-365`; `Aw
 
 ## Step 8 · Attribute the GPU move with a new comparison
 
-**One sentence.** Step 1 needs a new A/B of the two GPU placements with per-run waits; Steps 6–7 demonstrate protocol with partial-start and do not explain PR #1235.
+**One sentence.** Step 1 needs a new A/B of the two GPU placements with per-run waits to locate the changed wait; Steps 6–7 demonstrate protocol with partial-start and do not explain PR #1235.
 
 ### On the stage
 
-- The opening statements answer Step 1's question. Public p90 runs aggregate many requests and cannot attribute the GPU move. A new A/B of those same two placements, with per-run waits under the same conditions, could locate the changed wait.
+- The opening statements answer Step 1's question. Public p90 runs aggregate many requests and cannot locate the internal wait that changed. A new A/B of those same two placements, with per-run waits under the same conditions, could locate that wait.
 - `SAME INPUT` preserves prompts, sampling and input/output lengths so the two placements perform the same work. The source uses a seed to control sampling choices.
 - `SAME CONDITIONS` preserves hardware, configuration and practice runs so an environment change cannot hide inside the placement's effect. Practice runs are the script's warmup.
 - The orange `RECORD EACH RUN` card is additional required instrumentation, not a claim about fields the TTFT script already stores. Its current `RunResult` contains TTFT, total seconds, audio-chunk count and status code. A placement comparison also needs input/output lengths and, when measured, stalls and host/GPU fields for each run. Aligning client and server records across processes remains outside this chapter.

@@ -50,8 +50,8 @@
     caption: `One ${STREAM_EXAMPLE_MAX_S.toFixed(1)}-second run makes the mean ${STREAM_EXAMPLE_MEAN_S.toFixed(2)}. Report min, max and stdev beside it.`,
     captionZh: `一次 ${STREAM_EXAMPLE_MAX_S.toFixed(1)} 秒使均值为 ${STREAM_EXAMPLE_MEAN_S.toFixed(2)}。还要报告 min、max 和 stdev。`,
   }, {
-    caption: 'The public p90 runs cannot attribute the GPU move. A new A/B of those two placements, with per-run waits, could.',
-    captionZh: '公开 p90 不能归因这次 GPU 挪动。重测两种 GPU 放置，逐次记录等待，才能定位。',
+    caption: 'The public p90 means cannot locate the wait that changed. A new A/B with per-run waits could.',
+    captionZh: '公开平均 p90 不能指出哪段等待变了。重测两种放置并逐次记录，才能定位。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -132,7 +132,7 @@
       </defs>
       <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       {#if step === 0}
-        <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'Measure the first-sound wait' : 'One GPU move changed the first-sound wait', phone ? '测量首音等待' : '挪动 talker，首音等待就变了')}</text>
+        <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'Measure the first-sound wait' : 'Two placements have different mean p90 waits', phone ? '测量首音等待' : '两种摆卡的平均 p90 首音不同')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'first sound = first returned audio' : 'first sound = the first audio returned to the client', phone ? '首音 = 返回的第一段声音' : '首音 = 返回给客户端的第一段声音')}</text>
         <text x={phone ? 18 : 36} y="79" class="label">{t('p90 = 9 in 10 first sounds arrived within this time', 'p90 = 十个首音里九个在此时间内到达')}</text>
         <text x={phone ? 32 : 60} y="112" class="small strong">{t(phone ? 'MEAN p90 · 8 REQUESTS' : 'MEAN OF TWO P90 RUNS · SAME 8-REQUEST LOAD', phone ? '平均 p90 · 8 个请求' : '两次 p90 的均值 · 同样同时 8 个请求')}</text>
@@ -158,7 +158,7 @@
             <text x={phone ? 32 : 60} y={phone ? 400 : 345} class="small">{t(phone ? 'blue = mean p90 · one scale' : 'blue = mean p90 wait, one scale', '蓝 = 平均 p90 等待，同一比例')}</text>
             <text x={phone ? 150 : 660} y={phone ? 435 : 345} text-anchor={phone ? 'middle' : 'end'} class="result">{STREAM_P90_SHARED_S.toFixed(2)} − {STREAM_P90_ALONE_S.toFixed(2)} ≈ {STREAM_P90_EXTRA_S.toFixed(1)} s</text>
             <text x={W / 2} y={phone ? 470 : 385} text-anchor="middle" class="result">1 − {STREAM_P90_ALONE_S.toFixed(2)} ÷ {STREAM_P90_SHARED_S.toFixed(2)} ≈ {STREAM_P90_SOONER_PERCENT.toFixed(0)}% {t('sooner', '更早')}</text>
-            <text x={W / 2} y={phone ? 545 : 420} text-anchor="middle" class="small strong">{t(phone ? 'Which wait disappeared?' : 'Which part of the wait did the move remove?', phone ? '省掉了哪段等待？' : '这次挪动省掉了哪段等待？')}</text>
+            <text x={W / 2} y={phone ? 545 : 420} text-anchor="middle" class="small strong">{t(phone ? 'Which wait needs a new A/B?' : 'Which internal wait needs a new A/B?', phone ? '哪段等待要重新 A/B？' : '哪段内部等待需要重新 A/B？')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'PR #1235 · H200 · two runs each' : 'PR #1235 · H200 · 8 requests at once · two runs each', phone ? 'PR #1235 · H200 · 各跑两次' : 'PR #1235 · H200 · 同时 8 个请求 · 各跑两次')}</text>
@@ -518,9 +518,9 @@
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'blue = keep fixed · orange = add records' : 'blue = conditions to keep · orange = per-run records to add', phone ? '蓝 = 固定条件 · 橙 = 补逐次记录' : '蓝 = 要固定的条件 · 橙 = 要补的逐次记录')}</text>
         <g style={fade}>
           <text x={phone ? 10 : 18} y={phone ? 96 : 100} class="pt">·</text>
-          <text x={phone ? 20 : 28} y={phone ? 96 : 100} class="small">{t('Step 1 asked which wait the GPU move removed.', '第 1 步问：GPU 挪动省掉哪段等待？')}</text>
+          <text x={phone ? 20 : 28} y={phone ? 96 : 100} class="small">{t(phone ? 'Step 1 asked which wait needs an A/B.' : 'Step 1 asked which internal wait needs a new A/B.', '第 1 步问：哪段内部等待要重新 A/B？')}</text>
           <text x={phone ? 10 : 18} y={phone ? 126 : 135} class="pt">·</text>
-          <text x={phone ? 20 : 28} y={phone ? 126 : 135} class="small">{t('Public p90 aggregates cannot answer it.', '公开 p90 汇总无法回答。')}</text>
+          <text x={phone ? 20 : 28} y={phone ? 126 : 135} class="small">{t('Public p90 means cannot locate it.', '公开平均 p90 无法定位。')}</text>
           <text x={phone ? 10 : 18} y={phone ? 156 : 170} class="pt">·</text>
           <text x={phone ? 20 : 28} y={phone ? 156 : 170} class="small strong">{t('A new placement A/B with per-run waits could.', '重测两种放置并逐次记录，才能定位。')}</text>
         </g>
