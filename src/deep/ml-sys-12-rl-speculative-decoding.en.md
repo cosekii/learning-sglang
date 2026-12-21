@@ -184,9 +184,9 @@ Sources: <code>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897faf
 
 ### On the stage
 
-- The original mask is `[1,0,1,1,0]`: 1 marks a valid token and 0 skips it.
-- One left shift gives `[0,1,1,0,0]`, checking intermediate token $t+1$. Two shifts give `[1,1,0,0,0]`, checking target token $t+2$.
-- Their product is `[0,1,0,0,0]`. The second position survives even though its original mask is 0 because this rule checks the next two tokens.
+- The original mask stays `[1,0,1,1,0]`: 1 marks a valid token and 0 skips it. Working mask 1 starts as a copy, then shifts once to `[0,1,1,0,0]`, checking intermediate token $t+1$.
+- Working mask 2 starts uncreated. It is then created from working mask 1 and shifted again to `[1,1,0,0,0]`, checking target token $t+2$. Both shifted records remain visible.
+- The keep record starts uncomputed, then multiplies those two shifted masks to become `[0,1,0,0,0]`. The second position survives even though its original mask is 0 because this rule checks the next two tokens.
 
 ### Formula and symbols
 

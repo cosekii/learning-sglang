@@ -206,19 +206,25 @@
       ],
     },
   }, {
-    caption: 'Shift the loss mask twice and multiply. Two valid future tokens keep a position.',
+    caption: 'Shift and multiply two working masks. Keep positions with two valid future tokens.',
     captionZh: 'loss mask 左移两次后相乘。两个后续 token 都有效才计分。',
     title: 'Count only positions with two valid future tokens', titleZh: '只有两个后续 token 都有效才计分',
     subtitle: 'main-loss mask: 1 marks a valid token; 0 skips that token', subtitleZh: '主损失 mask：1 表示 token 有效，0 跳过该 token',
     foot: 'Constructed CP1, unpacked · position selection only; CE averaging is not shown.',
     footZh: '构造 CP1、未打包例 · 只选择位置，不展示 CE 求平均。',
     legend: 'Orange = original and shifted masks · blue = kept for draft CE', legendZh: '橙 = 原始与移位 mask · 蓝 = 保留给 draft CE',
-    flow: true,
+    phoneGrid: true,
     nodes: [
-      { title: 'ORIGINAL MASK', titleZh: '原始 MASK', result: `[${N.SPEC_EXAMPLE_MASK.join(', ')}]`, resultZh: `[${N.SPEC_EXAMPLE_MASK.join(', ')}]`, body: 'constructed example', bodyZh: '构造示例', tone: 'orange', compact: true },
-      { title: 'SHIFT ONCE', titleZh: '左移一次', result: `[${N.SPEC_MASK_SHIFT_ONCE.join(', ')}]`, resultZh: `[${N.SPEC_MASK_SHIFT_ONCE.join(', ')}]`, body: 'next token', bodyZh: '下一个 token', tone: 'orange', compact: true },
-      { title: 'SHIFT TWICE', titleZh: '左移两次', result: `[${N.SPEC_MASK_SHIFT_TWICE.join(', ')}]`, resultZh: `[${N.SPEC_MASK_SHIFT_TWICE.join(', ')}]`, body: 'token after next', bodyZh: '再下一个 token', tone: 'orange', compact: true },
-      { title: 'KEEP FOR CE', titleZh: '保留计分', result: `[${N.SPEC_MTP_MASK.join(', ')}]`, resultZh: `[${N.SPEC_MTP_MASK.join(', ')}]`, body: 'both must be 1', bodyZh: '两个都必须是 1', tone: 'blue', compact: true },
+      { title: 'ORIGINAL MASK', titleZh: '原始 MASK', result: `[${N.SPEC_EXAMPLE_MASK.join(', ')}]`, resultZh: `[${N.SPEC_EXAMPLE_MASK.join(', ')}]`, body: 'source · unchanged', bodyZh: '原始 mask 不变', tone: 'orange', compact: true, showAt: 0, record: 'original-mask' },
+      { title: 'SHIFT ONCE', titleZh: '左移一次', result: `[${N.SPEC_EXAMPLE_MASK.join(', ')}]`, resultZh: `[${N.SPEC_EXAMPLE_MASK.join(', ')}]`, body: 'working mask 1', bodyZh: '工作 mask 1', tone: 'orange', compact: true, showAt: 0, record: 'working-mask-1', frames: [
+        { at: 1, result: `[${N.SPEC_MASK_SHIFT_ONCE.join(', ')}]`, resultZh: `[${N.SPEC_MASK_SHIFT_ONCE.join(', ')}]`, body: 't+1 · shifted once', bodyZh: 't+1 · 左移一次' },
+      ] },
+      { title: 'SHIFT TWICE', titleZh: '左移两次', result: 'not created', resultZh: '尚未创建', body: 'needs mask 1', bodyZh: '需要 mask 1', tone: 'orange', compact: true, showAt: 0, record: 'working-mask-2', frames: [
+        { at: 2, result: `[${N.SPEC_MASK_SHIFT_TWICE.join(', ')}]`, resultZh: `[${N.SPEC_MASK_SHIFT_TWICE.join(', ')}]`, body: 'mask 1 shifted again', bodyZh: 'mask 1 再左移' },
+      ] },
+      { title: 'KEEP FOR CE', titleZh: '保留计分', result: 'not computed', resultZh: '尚未计算', body: 'needs mask 1 + 2', bodyZh: '需要 mask 1 + 2', tone: 'blue', compact: true, showAt: 0, record: 'keep-mask', frames: [
+        { at: 3, result: `[${N.SPEC_MTP_MASK.join(', ')}]`, resultZh: `[${N.SPEC_MTP_MASK.join(', ')}]`, body: 'mask 1 × mask 2', bodyZh: 'mask 1 × mask 2' },
+      ] },
     ],
     formulas: [
       { en: 'keep = shift once × shift twice', zh: '保留 = 左移一次 × 左移两次' },
@@ -233,11 +239,7 @@
       foot: 'Constructed CP1, unpacked · CE averaging not shown.', footZh: '构造 CP1、未打包例 · 只选位置，不展示 CE 求平均。',
       legend: 'Orange = original and shifted masks · blue = kept', legendZh: '橙 = 原始与移位 mask · 蓝 = 保留计分',
       formulas: [
-        { en: 'keep = shift once × shift twice', zh: '保留 = 左移一次 × 左移两次' },
-        { en: 'Second position: 1 × 1 = 1', zh: '第二个位置：1 × 1 = 1' },
-        { en: 'Its original mask is 0', zh: '它的原始 mask 是 0' },
-        { en: 't+1 gives input; t+2 gives the label', zh: 't+1 提供输入；t+2 提供标签' },
-        { en: 'Next: weight the selected CE', zh: '下一步：给选出的 CE 加权' },
+        { en: 'Second position: 1 × 1 = 1 · original mask is 0', zh: '第二个位置：1 × 1 = 1 · 原始 mask 是 0' },
       ],
     },
   }, {
@@ -483,7 +485,14 @@
         {/each}
         <g opacity={phase >= PHASE_COUNTS[step] - 1 ? 1 : 0}>
           {#each formulas as line, i}<text x="150" y={phoneFormulaStart + i * phoneFormulaGap} text-anchor="middle" class={cur.phoneGrid ? 'small' : i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
-          <text x="150" y={legendY} text-anchor="middle" class="small">{t(cur.mobile?.legend ?? cur.legend, cur.mobile?.legendZh ?? cur.legendZh)}</text>
+          {#if step === 5}
+            <rect x="22" y={legendY - 9} width="10" height="10" fill="var(--gen-soft)" stroke="var(--gen)" data-swatch="orange" />
+            <text x="38" y={legendY} class="small">{t('original + shifts', '原始 + 移位')}</text>
+            <rect x="165" y={legendY - 9} width="10" height="10" fill="var(--accent-soft)" stroke="var(--accent)" data-swatch="blue" />
+            <text x="181" y={legendY} class="small">{t('keep', '保留')}</text>
+          {:else}
+            <text x="150" y={legendY} text-anchor="middle" class="small">{t(cur.mobile?.legend ?? cur.legend, cur.mobile?.legendZh ?? cur.legendZh)}</text>
+          {/if}
         </g>
       {:else}
         {#each cur.nodes as node, i}
@@ -501,7 +510,14 @@
         {/each}
         <g opacity={phase >= PHASE_COUNTS[step] - 1 ? 1 : 0}>
           {#each cur.formulas as line, i}<text x="360" y={formulaStart + i * 18} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
-          <text x="360" y={legendY} text-anchor="middle" class="small">{t(cur.legend, cur.legendZh)}</text>
+          {#if step === 5}
+            <rect x="130" y={legendY - 9} width="10" height="10" fill="var(--gen-soft)" stroke="var(--gen)" data-swatch="orange" />
+            <text x="146" y={legendY} class="small">{t('original + shifted masks', '原始 + 移位 mask')}</text>
+            <rect x="430" y={legendY - 9} width="10" height="10" fill="var(--accent-soft)" stroke="var(--accent)" data-swatch="blue" />
+            <text x="446" y={legendY} class="small">{t('kept for draft CE', '保留给 draft CE')}</text>
+          {:else}
+            <text x="360" y={legendY} text-anchor="middle" class="small">{t(cur.legend, cur.legendZh)}</text>
+          {/if}
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobile?.foot ?? cur.foot, cur.mobile?.footZh ?? cur.footZh) : t(cur.foot, cur.footZh)}</text>
