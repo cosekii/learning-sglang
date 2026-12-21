@@ -1,3 +1,26 @@
+## lane k2 · 2026-12-21 · ML-253：Ch.46 的 TMA 寻址、异步完成与 swizzle 全链
+
+- **起点与范围**：续做上一轮指定的 **ML-253**。起点 HEAD＝`28a220c61b`，已有 A0/C0 动机和 tensor map 第二坐标两份作者提交，工作树干净。最终教程提交为 `f38e6d0199`；只改 Ch.46 组件、双语 deep、双语 MDX、`src/ml-sys/numbers.ts`、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-253 留待固定复审。
+- **逐步修复**：`ac8823e3dc` 恢复 A0→C0 消费者和搬运动机；`28a220c61b` 展示 host 创建 tensor map 与同一 map 的第二坐标；`e32d5d9dcc` 统一两步 `addr(c,r)` 的全局列行顺序；`66b45dd44a` 让小包从 global memory 经 TMA 到小存储，并解释一条指令不等于一次内存访问；`5ab0fcb280` 用 TMA 拷 A0、程序准备独立 B0 的构造时间表展示重叠和 mbarrier 完成等待；`f38e6d0199` 在 XOR 解法前展示 8 个同时读取者挤同组 bank 并排队，保留通用 XOR 规则、边界第 127 行、紧凑全链回顾和 `dstMem` 白话定义。Ch.47 改为只接走 128 B 映射规则的新 B tile／标量例，不再承接本章 A0 tile 或 C0 身份。
+- **独立复核**：general reviewer 首轮 **NO-GO**，指出第二坐标公式、opaque／内存访问白话、XOR/mod 读者自证、Ch.47 对象身份和手机交棒、中文行内残留英文；第二轮仍指出 Ch.43 的 mod 错引、caption 的 `reads them` 和旧 tile 对应。逐项修正后，同一 reviewer 终审 **scoped GO：Steps 1–5 各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。冷读范围为 `sequential: all previous ready chapters + current transcript`，Ch.43–45 只按草稿参考处理。真实儿童冷读未运行。
+- **定向审计**：Step 1 `.bot/out/ml253-step1-final/report-s1.json` 为 **10 entries、50 stage＋8 deep states、failures=[]**；Step 2 `.bot/out/ml253-step2-review-fix/report-s2.json` 为 **13 entries、79 stage＋8 deep states、failures=[]**；Step 3 `.bot/out/ml253-step3-review-final/report-s3.json` 为 **13 entries、46 stage＋8 deep states、failures=[]**；Step 4 `.bot/out/ml253-step4-final/report-s4.json` 为 **13 entries、46 stage＋8 deep states、failures=[]**；Step 5 `.bot/out/ml253-step5-final-v2/report-s5.json` 为 **13 entries、46 stage＋8 deep states、failures=[]**。合计 **62 stage entries、267 stage states、40 deep states**，每步另有 2 个双语接缝，M5／S0／F0／X0。最低桌面字 **10.0764 CSS px**，最低手机字 **10 CSS px**，手机 controls 最大底边 **843.34375 < 844**。五步负控分别得到 **10／21／3／6／6** 条预期失败。
+- **硬门**：最终 build **145 页**；transcript 双跑同 SHA-256 `fc357e171341f71f7c0995784fd749d5390b807d405b9966e5c1e064cc2f3edc`、5 steps、0 flags；五步 readability 均 **0**；deep-check **ok（5 steps）**；zh-check **all clear**；英文章节与中文五步三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml253-step5-final-v2/s5-zh-390-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 descriptor 编码／指令／kernel／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一 P1 为 **ML-254**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:4994/learning-sglang/ml-sys/ch/46-tensor-memory-transfer/?step=5`；检查使用本树 4994 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4994`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Step 1 | 计算需要一小块数，但它的各行在大存储里隔得很远。 | 12 | 24 | 0 | 0 |
+| Step 2 | CPU 保存一条地址规则，换坐标就用同一规则选另一块。 | 12 | 24 | 0 | 0 |
+| Step 3 | 一条指令把 128 个分开的行段收进芯片内小存储，指令数不等于硬件读写次数。 | 12 | 24 | 0 | 0 |
+| Step 4 | 搬运器拷 A0 时程序准备 B0，计算等到计数完成才读 A0。 | 12 | 24 | 0 | 0 |
+| Step 5 | 8 个读取者同时要 3 号块会排队；换槽后能用不同 bank 组，第 127 行也算到 4 号槽。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML-253，Ch.46 串起 A0 动机、tensor map、TMA 小包、mbarrier 和 swizzle。
+general reviewer 终审 scoped GO：五步各 12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml253-step5-final-v2/s5-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4994/learning-sglang/ml-sys/ch/46-tensor-memory-transfer/?step=5`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-21 · Omni-217：Ch.2 Step 9 的请求与配置身份链
 
 - **起点与范围**：HEAD＝`28a220c61b`，工作树干净。按 direction 完成 Omni-216 后接最老合格 **Omni-217**。原 adjudication 不在本树；独立只读探索按「请求／配置身份与 producer→consumer 链」定位到 Ch.2 Step 9。Step 4 已有 `17＋53＝70` 的局部计算与 SUM all-reduce，Step 9 却只有请求分发和泛化的结果卡，deep 明写部分结果交换未画。这是有现有文本支持的映射，不冒充恢复原裁决。只改本步组件、双语 deep、双语 MDX、生成 transcript 和本报告，不改其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-217 留待固定复审。
