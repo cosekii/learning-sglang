@@ -15,7 +15,7 @@
 
 ### 公式和符号
 
-$$\operatorname{addr}(r,c)=\operatorname{start}+r\times8{,}192+c\times2$$
+$$\operatorname{addr}(c,r)=\operatorname{start}+c\times2+r\times8{,}192$$
 
 $$0\le r<128,\qquad0\le c<64$$
 
@@ -27,9 +27,9 @@ $$L=127\times8{,}192+128=1{,}040{,}512\ \text{B}\approx0.992\ \text{MiB}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $r,c$ | 选中 tile 内的行和列 | 第 0–127 行和前 64 列 |
+| $c,r$ | 选中 tile 内的列和行 | 前 64 列和第 0–127 行 |
 | $\operatorname{start}$ | A 第一个数的地址 | 图上的 `start = 第一个数的地址` |
-| $\operatorname{addr}(r,c)$ | 一个选中数的 global-memory 地址 | 按行存储和每个数 2 B |
+| $\operatorname{addr}(c,r)$ | 一个选中数的 global-memory 地址 | 按行存储和每个数 2 B |
 | $D_{\mathrm{row}}$ | 一个选中行段的字节数 | 64 个数 × 2 B |
 | $S$ | 下一行起点减去这一行起点 | 完整 A 每行 4,096 个数 × 2 B |
 | $P$ | tile 字节，不含未选列 | 128 段 × 128 B |

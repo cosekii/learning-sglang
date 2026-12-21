@@ -15,7 +15,7 @@
 
 ### Formula and symbols
 
-$$\operatorname{addr}(r,c)=\operatorname{start}+r\times8{,}192+c\times2$$
+$$\operatorname{addr}(c,r)=\operatorname{start}+c\times2+r\times8{,}192$$
 
 $$0\le r<128,\qquad0\le c<64$$
 
@@ -27,9 +27,9 @@ $$L=127\times8{,}192+128=1{,}040{,}512\ \text{B}\approx0.992\ \text{MiB}$$
 
 | Symbol | What it means | From where |
 |---|---|---|
-| $r,c$ | Row and column inside the selected tile | Rows 0–127 and the first 64 columns |
+| $c,r$ | Column and row inside the selected tile | The first 64 columns and rows 0–127 |
 | $\operatorname{start}$ | Address of A’s first number | The stage’s `start = first number’s address` label |
-| $\operatorname{addr}(r,c)$ | Global-memory address of one selected number | Row-by-row storage and 2 bytes per number |
+| $\operatorname{addr}(c,r)$ | Global-memory address of one selected number | Row-by-row storage and 2 bytes per number |
 | $D_{\mathrm{row}}$ | Bytes in one selected row segment | 64 numbers × 2 B |
 | $S$ | Next row start minus this row start | Full A’s 4,096 numbers per row × 2 B |
 | $P$ | Tile bytes, excluding unselected columns | 128 segments × 128 B |
