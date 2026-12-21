@@ -1,5 +1,21 @@
 # 第 12 章评分卡 · 协调内容返工通过
 
+## 2026-12-21 ML-254 作者修复：token、状态、梯度与 mask 的记录链
+
+- 范围只含 Ch.12 Steps 2–6 及相邻交棒。每步用同一记录的等待、产生、移位、通过、停止或相乘状态展示机制，不再只靠依次出现的结果卡。原始 token、原始 mask 和前一步的 `draft_hidden_state` 保持身份不变。Step 6→7 另在英中 390 px reduced-motion 页面核对相同的两份 mask 与分母 2。章保持 `ready:true`。
+- 教程提交依次为 `259594cd7c`、`1ee9183d81`、`ae0783f39b`、`6cf2d2ac66`、`ebbdc78c13`，手机跟进为 `65b342c652`。独立 reviewer 对 Steps 2–6 分别给出 scoped GO；下表是作者修复材料，不是协调销项。ML-254 留待固定复审，下一 P1 为 ML-255。
+- 定向审计共 **421 stage states、40 drawer states，failures=[]**：Steps 2–6 分别 **71＋8、87＋8、87＋8、87＋8、89＋8**。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部相位和 reduced-motion； scoped M5／S0／F0／X0。最低可见字 **10.8425625 CSS px**，手机 controls 最大底边 **838.859375 < 844**。两个负控分别得到 **5** 和 **20** 条预期失败。
+- 最终 build **145 页**；transcript 双跑同 SHA-256 `4f70fb158468115abe0aa5f9d25c908997be10db16a33045adab8cec7be1905b`，**2,587 词、9 steps、0 flags**；全章 9 步 readability、英文章节三宽 mobile、中文 Steps 2–6 三宽 mobile、deep-check、zh-check、`git diff --check` 全过。
+- 代表图 `.bot/out/ml254-record-audit/s6/s6-zh-390-direct-p4.png` 已生成。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实训练／autograd／GPU、辅助技术和全站回归未运行；最新全站回归只有 `(exit 127)` 基础设施失败。既有协调基线不因本段改写。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Step 2 | target 读取 token `a`，算出笔记 `h(a)`，位置 `a` 同时保留 token 和笔记。 | 12 | 24 | 0 | 0 |
+| Step 3 | 工作序列左移，`b` 变成 `e(b)`，再与第 2 步的 `h(a)` 合并，产生 draft 的新笔记。 | 12 | 24 | 0 | 0 |
+| Step 4 | 再移一次得到标签 `c`；同一份 draft 状态变成分数，CE 比较分数和标签。 | 12 | 24 | 0 | 0 |
+| Step 5 | 辅助 CE 的梯度能到 MTP，却停在共享表和 target；前向数值保留，主 RL 仍更新它们。 | 12 | 24 | 0 | 0 |
+| Step 6 | 一份工作 mask 左移一次，另一份再移一次，两份相乘后只保留第二个位置。 | 12 | 24 | 0 | 0 |
+
 ## 2026-11-27 ML-18／ML-34 定点修复
 
 - 教程提交 `f7a492f`：**ML-18 作者修复完成，待协调固定复审，不自行销项。** Step 5 改为五相，新增共享表卡片，逐相形成 embedding 与 LM head 的前向用途、target 主干和共享表各自独立的辅助 CE 梯度边界。MTP 的梯度路径保留，主 RL 仍更新 target 与共享表。

@@ -19,6 +19,29 @@ general reviewer 终审 scoped GO：12/12、23/24、0＋0 洞；build 145 页，
 截图 `.bot/out/omni220-after-r4/s30-zh-390-direct-p3.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
 本地页 `http://localhost:4969/learning-sglang/omni/ch/01-config-to-runtime/?step=30`（server 轮末关闭）。
 
+## lane k2 · 2026-12-21 · ML-254：Ch.12 的 token、hidden state、标签、梯度与 mask 记录链
+
+- **起点与范围**：HEAD＝`7983ba47e7`，工作树干净。按上一轮报告的下一 P1 修 **ML-254**，只改 Ch.12 Steps 2–6、对应双语 deep、Step 2 出处、生成 transcript、评分卡和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:true`，类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-254 留待固定复审。
+- **逐步修复**：`259594cd7c` 让 target 前向从 token `a` 产生 `h(a)`，同一位置记录同时保留 token 与笔记；`1ee9183d81` 让原序列保持不变、工作序列左移，`b → e(b)` 后与传来的 `h(a)` 合并并产生 `draft_hidden_state`；`ae0783f39b` 再移工作标签得到 `c`，同一 draft 状态经 LM head 产出分数，CE 消费分数与标签；`6cf2d2ac66` 让一份辅助 CE 梯度分成三条记录分支，MTP 通过、共享表与 target 停止，前向数值不变且主 RL 独立；`ebbdc78c13` 保留原 mask，依次形成两份工作 mask，再由两个可见操作数算出 keep mask。`65b342c652` 压缩 Step 2 手机布局。手机统一用紧凑双列卡，保留全部记录、相位与关键公式。
+- **独立复核**：general reviewer 对 Steps 2–6 分别给出 **scoped GO：各 12/12、24/24、0 内容洞、0 最终显示洞**。Step 3 初审发现中英手机首屏断裂，Step 6 初审指出图例缺色块和 Step 7 交棒未执行，均已在推送前修复并复跑。R1 复述依次是「target 算出 `h(a)` 并保留 token」「移位与 embedding 合并旧笔记产生 draft 笔记」「标签和同一状态的分数进入 CE」「梯度只在 MTP 通过」「两份工作 mask 相乘」。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml254-record-audit/report-s2.json` 为 **71 stage＋8 deep states**；Steps 3–5 各 **87＋8**；Step 6 为 **89＋8**，含英中 390 px 的 Step 6→7 reduced-motion 交棒。合计 **421 stage states、40 drawer states，failures=[]**，覆盖英中桌面、英中三宽手机、direct／previous、全部相位、reduced 和抽屉，scoped M5／S0／F0／X0。最低可见字 **10.8425625 CSS px**，手机 controls 最大底边 **838.859375 < 844**。Step 2 与 Step 6 的负控分别得到 **5／20** 条预期失败。
+- **硬门**：最终 build **145 页**；transcript 双跑同 SHA-256 `4f70fb158468115abe0aa5f9d25c908997be10db16a33045adab8cec7be1905b`，**2,587 词、9 steps、0 flags**；全章 9 步 readability 均 **0**；英文章节与中文 Steps 2–6 三宽 mobile 均 **no layout breaks**；deep-check **ok（9 steps）**；zh-check **all clear**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml254-record-audit/s6/s6-zh-390-direct-p4.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实训练／autograd／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一 P1 为 **ML-255**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:4997/learning-sglang/ml-sys/ch/12-rl-speculative-decoding/?step=6`；检查使用本树 4997 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4997`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Step 2 | target 读取 token `a`，算出笔记 `h(a)`，位置 `a` 同时保留 token 和笔记。 | 12 | 24 | 0 | 0 |
+| Step 3 | 工作序列左移，`b` 变成 `e(b)`，再与第 2 步的 `h(a)` 合并，产生 draft 的新笔记。 | 12 | 24 | 0 | 0 |
+| Step 4 | 再移一次得到标签 `c`；同一份 draft 状态变成分数，CE 比较分数和标签。 | 12 | 24 | 0 | 0 |
+| Step 5 | 辅助 CE 的梯度能到 MTP，却停在共享表和 target；前向数值保留，主 RL 仍更新它们。 | 12 | 24 | 0 | 0 |
+| Step 6 | 一份工作 mask 左移一次，另一份再移一次，两份相乘后只保留第二个位置。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 完成 ML-254，Ch.12 Steps 2–6 用持续记录展示 token、hidden state、标签、梯度与 mask 的变化。
+general reviewer 逐步 scoped GO：各 12/12、24/24、0＋0 洞；build 145 页，421 stage＋40 drawer states，目标检查全过。
+截图 `.bot/out/ml254-record-audit/s6/s6-zh-390-direct-p4.png`；PNG 目检、真实儿童冷读和真实训练／GPU 未运行。
+本地页 `http://localhost:4997/learning-sglang/ml-sys/ch/12-rl-speculative-decoding/?step=6`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-21 · ML-253：Ch.46 的 TMA 寻址、异步完成与 swizzle 全链
 
 - **起点与范围**：续做上一轮指定的 **ML-253**。起点 HEAD＝`28a220c61b`，已有 A0/C0 动机和 tensor map 第二坐标两份作者提交，工作树干净。最终教程提交为 `f38e6d0199`；只改 Ch.46 组件、双语 deep、双语 MDX、`src/ml-sys/numbers.ts`、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-253 留待固定复审。
