@@ -99,14 +99,14 @@
     { owner: 'CLIENT', state: 'done' },
   ];
   const requestFlow = $derived(REQUEST_FLOW[Math.min(phase, REQUEST_FLOW.length - 1)]);
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 550 : step === 1 ? 500 : step === 2 ? 600 : step === 5 ? 310 : step === 6 ? 640 : step === 7 ? 750 : step === 8 ? 630 : step === 9 ? 760 : 520) : (step === 1 || step === 2 ? 400 : step === 5 ? 490 : step === 9 ? 460 : step === 6 ? 460 : step === 7 ? 460 : 400));
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 550 : step === 1 ? 500 : step === 2 ? 600 : step === 5 ? 310 : step === 6 ? 640 : step === 7 ? 306 : step === 8 ? 306 : step === 9 ? 760 : 520) : (step === 1 || step === 2 ? 400 : step === 5 ? 490 : step === 9 ? 460 : step === 6 ? 460 : step === 7 ? 460 : 400));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}
   data-request-id={step === 7 ? 'r0' : undefined} data-request-owner={step === 7 ? requestFlow.owner : undefined} data-request-state={step === 7 ? requestFlow.state : undefined}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      {#if !reduceMotion && step !== 9}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      {#if !reduceMotion && step !== 9}<LoopProgress ms={lapMs} {lap} x={phone ? (step === 7 || step === 8 ? 230 : 214) : 640} y={phone && (step === 7 || step === 8) ? 6 : 4} />{/if}
       <defs>
         <marker id="serve-arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" />
@@ -510,50 +510,62 @@
           <text data-request-tracker x="360" y="383" text-anchor="middle" class="result">rid=r0 · owner={requestFlow.owner} · state={requestFlow.state}</text>
           <text x="360" y="409" text-anchor="middle" class="small">1 {t('stream', '条流')} · 2 {t('nodes', '台节点')} · 8 {t('TP workers', '个 TP worker')}</text>
         {:else}
-          <rect x="20" y="86" width="260" height="68" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="150" y="106" text-anchor="middle" class="small strong">CLIENT → NODE 0 · HTTP</text>
-          <text x="150" y="128" text-anchor="middle" class="tiny">{t('text → token IDs', '文本 → token')}</text>
-          <text x="150" y="148" text-anchor="middle" class="tiny">rid=r0 · accepted · stream:true</text>
+          <rect x="20" y="78" width="260" height="48" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text data-request-tracker x="150" y="97" text-anchor="middle" class="tiny strong">rid=r0 · owner={requestFlow.owner} · state={requestFlow.state}</text>
+          <text x="150" y="117" text-anchor="middle" class="tiny">{t('constructed owner/state labels', 'owner/state 是构造的教学状态')}</text>
+          <text x="20" y="143" class="tiny strong">{t('ROUTE · same rid=r0', '路线 · 同一个 rid=r0')}</text>
+          <rect x="20" y="150" width="76" height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="58" y="167" text-anchor="middle" class="tiny strong">HTTP</text>
+          <text x="58" y="185" text-anchor="middle" class="tiny">accepted</text>
+          <text x="58" y="200" text-anchor="middle" class="tiny">{t('text→token IDs', '文本→token')}</text>
           <g opacity={phase >= 1 ? 1 : 0}>
-            <line x1="150" y1="154" x2="150" y2="174" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
-            <rect x="20" y="184" width="260" height="68" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="209" text-anchor="middle" class="small strong">NODE 0 · RANK 0</text>
-            <text x="150" y="237" text-anchor="middle" class="tiny">rid=r0 · running · local ZMQ</text>
+            <line x1="96" y1="179" x2="108" y2="179" stroke="var(--accent)" stroke-width="2" marker-end="url(#serve-arrow-blue)" />
+            <rect x="112" y="150" width="76" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="167" text-anchor="middle" class="tiny strong">RANK 0</text>
+            <text x="150" y="185" text-anchor="middle" class="tiny">running</text>
+            <text x="150" y="200" text-anchor="middle" class="tiny">local ZMQ</text>
           </g>
           <g opacity={phase >= 2 ? 1 : 0}>
-            <line x1="150" y1="252" x2="150" y2="272" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
-            <rect x="20" y="282" width="260" height="108" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="150" y="307" text-anchor="middle" class="small strong">TP GROUP · 8</text>
-            <text x="150" y="334" text-anchor="middle" class="tiny">rid=r0 · {phase >= 3 ? 'token t0' : 'running'}</text>
-            <text x="150" y="358" text-anchor="middle" class="tiny">N0: r0–r3 · N1: r4–r7</text>
-            <text x="150" y="380" text-anchor="middle" class="tiny">torch distributed · {t('tensors · Ch. 4', '交换张量 · 第 4 章')}</text>
+            <line x1="188" y1="179" x2="200" y2="179" stroke="var(--accent)" stroke-width="2" marker-end="url(#serve-arrow-blue)" />
+            <rect x="204" y="150" width="76" height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="242" y="167" text-anchor="middle" class="tiny strong">TP · 8</text>
+            <text x="242" y="185" text-anchor="middle" class="tiny">{phase >= 3 ? 'token t0' : 'running'}</text>
+            <text x="242" y="200" text-anchor="middle" class="tiny">rid=r0</text>
+            <text x="20" y="218" class="tiny">N0: r0–r3 · N1: r4–r7</text>
+            <text x="280" y="218" text-anchor="end" class="tiny">torch distributed · Ch. 4</text>
           </g>
           <g opacity={phase >= 4 ? 1 : 0}>
-            <line x1="150" y1="390" x2="150" y2="410" stroke="var(--gen)" stroke-width="3" marker-end="url(#serve-arrow-orange)" />
-            <rect x="20" y="420" width="260" height="62" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="445" text-anchor="middle" class="small strong">NODE 0 · RANK 0</text>
-            <text x="150" y="470" text-anchor="middle" class="tiny">rid=r0 · token t0 · local ZMQ</text>
+            <line x1="290" y1="208" x2="290" y2="216" stroke="var(--gen)" stroke-width="2" marker-end="url(#serve-arrow-orange)" />
+            <rect x="204" y="224" width="76" height="58" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="242" y="241" text-anchor="middle" class="tiny strong">RANK 0</text>
+            <text x="242" y="259" text-anchor="middle" class="tiny">token t0</text>
+            <text x="242" y="274" text-anchor="middle" class="tiny">local ZMQ</text>
           </g>
           <g opacity={phase >= 5 ? 1 : 0}>
-            <line x1="150" y1="482" x2="150" y2="502" stroke="var(--gen)" stroke-width="3" marker-end="url(#serve-arrow-orange)" />
-            <rect x="20" y="512" width="260" height="62" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="150" y="537" text-anchor="middle" class="small strong">NODE 0 · HTTP · SSE</text>
-            <text x="150" y="562" text-anchor="middle" class="tiny">rid=r0 · delta t0 · {t('token → text', 'token → 文本')}</text>
+            <line x1="204" y1="253" x2="192" y2="253" stroke="var(--gen)" stroke-width="2" marker-end="url(#serve-arrow-orange)" />
+            <rect x="112" y="224" width="76" height="58" rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="150" y="241" text-anchor="middle" class="tiny strong">HTTP</text>
+            <text x="150" y="259" text-anchor="middle" class="tiny">delta t0</text>
+            <text x="150" y="274" text-anchor="middle" class="tiny">SSE text</text>
           </g>
           <g opacity={phase >= 6 ? 1 : 0}>
-            <line x1="150" y1="574" x2="150" y2="594" stroke="var(--gen)" stroke-width="3" marker-end="url(#serve-arrow-orange)" />
-            <rect x="20" y="604" width="260" height="56" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="628" text-anchor="middle" class="small strong">CLIENT · rid=r0 · done</text>
-            <text x="150" y="650" text-anchor="middle" class="tiny">delta t0 → [DONE]</text>
+            <line x1="112" y1="253" x2="100" y2="253" stroke="var(--gen)" stroke-width="2" marker-end="url(#serve-arrow-orange)" />
+            <rect x="20" y="224" width="76" height="58" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="58" y="241" text-anchor="middle" class="tiny strong">CLIENT</text>
+            <text x="58" y="259" text-anchor="middle" class="tiny">done</text>
+            <text x="58" y="274" text-anchor="middle" class="tiny">[DONE]</text>
           </g>
-          <text data-request-tracker x="150" y="684" text-anchor="middle" class="tiny strong">rid=r0 · owner={requestFlow.owner} · state={requestFlow.state}</text>
-          <text x="150" y="706" text-anchor="middle" class="tiny">1 {t('stream', '条流')} · 2 {t('nodes', '台节点')} · 8 {t('TP workers', '个 TP worker')}</text>
         {/if}
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Aliases only; SSE carries text, not these IDs.', '别名只用于讲解；SSE 传文本，不传这些 ID。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Fixed path; buffering is omitted.' : 'Fixed Dynamo path; serialization and socket buffering are omitted.', phone ? '固定路径；不展开缓冲。' : '固定 Dynamo 路径；不展开序列化和 socket 缓冲。')}</text>
+        {#if !phone}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Aliases only; SSE carries text, not these IDs.', '别名只用于讲解；SSE 传文本，不传这些 ID。')}</text>{/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Aliases only; SSE text · buffering omitted.' : 'Fixed Dynamo path; serialization and socket buffering are omitted.', phone ? '别名只用于讲解；SSE 传文本；不展开缓冲。' : '固定 Dynamo 路径；不展开序列化和 socket 缓冲。')}</text>
       {:else if step === 8}
         <text x={phone ? 18 : 36} y="30" class="title">{t('Put the timers at the client', '在客户端放计时点')}</text>
-        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'same rid=r0 · orange = deltas · blue = times' : 'same rid=r0 stream:true request · orange = deltas · blue = times · arrows not to scale', phone ? '同一 rid=r0 · 橙 = delta · 蓝 = 时间' : '同一条 rid=r0 的 stream:true 请求 · 橙 = delta · 蓝 = 时间 · 箭头不按比例')}</text>
+        {#if phone}
+          <text x="18" y="48" class="label">{t('same rid=r0 · orange = deltas · blue = times', '同一 rid=r0 · 橙 = delta · 蓝 = 时间')}</text>
+          <text x="18" y="68" class="label">{t('cards not to scale', '卡片不按比例')}</text>
+        {:else}
+          <text x="36" y="55" class="label">{t('same rid=r0 stream:true request · orange = deltas · blue = times · arrows not to scale', '同一条 rid=r0 的 stream:true 请求 · 橙 = delta · 蓝 = 时间 · 箭头不按比例')}</text>
+        {/if}
         {#if !phone}
           {#each [
             { x: 40, top: 'rid=r0 · SENT', topZh: 'rid=r0 · 发出', time: DEMO_REQUEST_SENT_MS, orange: false },
@@ -582,28 +594,30 @@
             <text x="360" y="304" text-anchor="middle" class="small">{DEMO_ITL_TOTAL_MS} ms = {DEMO_ITL_GAPS_MS.join(' + ')} ms · 4 {t('deltas carry 4 tokens ≤ cap', '个 delta 携带 4 个 token ≤ 上限')} {DYNAMO_SMOKE_MAX_TOKENS}</text>
           </g>
         {:else}
-          <rect x="35" y="75" width="230" height="65" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="150" y="101" text-anchor="middle" class="small strong">{t('rid=r0 · SENT', 'rid=r0 · 发出')}</text>
-          <text x="150" y="127" text-anchor="middle" class="result">{DEMO_REQUEST_SENT_MS} ms</text>
+          {#each [
+            { x: 20, title: 'SENT', titleZh: '发出', time: DEMO_REQUEST_SENT_MS },
+            { x: 74, title: 'delta 1', titleZh: '第 1 个', time: tokenTimes[0] },
+            { x: 128, title: 'delta 2', titleZh: '第 2 个', time: tokenTimes[1] },
+            { x: 182, title: 'delta 3', titleZh: '第 3 个', time: tokenTimes[2] },
+            { x: 236, title: 'LAST', titleZh: '末个', time: tokenTimes[3] },
+          ] as event, i}
+            <g opacity={phase >= i ? 1 : 0}>
+              <rect x={event.x} y="82" width="48" height="66" rx="8" fill={i === 0 ? 'var(--bg)' : 'var(--gen-soft)'} stroke={i === 0 ? 'var(--line)' : 'var(--gen)'} />
+              <text x={event.x + 24} y={i === 4 ? 98 : 105} text-anchor="middle" class="tiny strong">{t(event.title, event.titleZh)}</text>
+              {#if i === 4}<text x={event.x + 24} y="116" text-anchor="middle" class="tiny">t0</text>{/if}
+              <text x={event.x + 24} y={i === 4 ? 137 : 131} text-anchor="middle" class="tiny">{event.time} ms</text>
+            </g>
+          {/each}
           <g opacity={phase >= 1 ? 1 : 0}>
-            <line x1="150" y1="140" x2="150" y2="184" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
-            <text x="165" y="168" class="delta">TTFT +{DEMO_TTFT_MS} ms</text>
-            <rect x="35" y="194" width="230" height="65" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="220" text-anchor="middle" class="small strong">{t('rid=r0 · DELTA 1', 'rid=r0 · 第 1 个 delta')}</text>
-            <text x="150" y="246" text-anchor="middle" class="result">{DEMO_FIRST_TOKEN_MS} ms</text>
+            <text x="150" y="174" text-anchor="middle" class="delta">TTFT = {DEMO_FIRST_TOKEN_MS} − {DEMO_REQUEST_SENT_MS} = {DEMO_TTFT_MS} ms</text>
           </g>
           <g opacity={phase >= 2 ? 1 : 0}>
-            <line x1="150" y1="259" x2="150" y2="303" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
-            <text x="165" y="287" class="delta">{arrivalIndex} ITL +{gapsSoFar} ms</text>
-            <rect x="35" y="313" width="230" height="65" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="339" text-anchor="middle" class="small strong">{arrivalIndex === 3 ? t('rid=r0 · t0 · LAST', 'rid=r0 · t0 · 末个') : `rid=r0 · ${t(arrivalTop, arrivalTopZh)}`}</text>
-            <text x="150" y="365" text-anchor="middle" class="result">{tokenTimes[arrivalIndex]} ms</text>
+            <text x="150" y="196" text-anchor="middle" class="delta">{arrivalIndex} ITL = {gapsSoFar} ms = {DEMO_ITL_GAPS_MS.slice(0, arrivalIndex).join(' + ')}</text>
           </g>
           <g opacity={phase >= 5 ? 1 : 0}>
-            <rect x="20" y="405" width="260" height="113" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="436" text-anchor="middle" class="result">E2E = {DEMO_LAST_TOKEN_MS} − {DEMO_REQUEST_SENT_MS} = {DEMO_E2E_MS} ms</text>
-            <text x="150" y="466" text-anchor="middle" class="small">= {DEMO_TTFT_MS} + {DEMO_ITL_TOTAL_MS} = {DEMO_E2E_MS} ms</text>
-            <text x="150" y="496" text-anchor="middle" class="small">{DEMO_ITL_TOTAL_MS} ms = {DEMO_ITL_GAPS_MS.join(' + ')} ms · 4 {t('deltas', '个 delta')}</text>
+            <rect x="20" y="200" width="260" height="64" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="224" text-anchor="middle" class="result">E2E = {DEMO_LAST_TOKEN_MS} − {DEMO_REQUEST_SENT_MS} = {DEMO_TTFT_MS} + {DEMO_ITL_TOTAL_MS} = {DEMO_E2E_MS} ms</text>
+            <text x="150" y="248" text-anchor="middle" class="tiny">{DEMO_ITL_TOTAL_MS} ms = {DEMO_ITL_GAPS_MS.join(' + ')} · 4 delta = 4 token ≤ {DYNAMO_SMOKE_MAX_TOKENS}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('What did this one stream actually prove?', '这一条流到底证明了什么？')}</text>
