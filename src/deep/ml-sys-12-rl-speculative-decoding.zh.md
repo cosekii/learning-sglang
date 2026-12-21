@@ -37,9 +37,9 @@ $$g=(1667-1464)/1464=13.9\%$$
 
 ### 图上是什么
 
-- 橙色序列卡是构造的五个 token：`[a,b,c,d,e]`。
-- 中间卡是 target 的平常前向，不是另跑一次 rollout。
-- 蓝色卡是 `[h(a),h(b),…]`，每个位置一份 hidden state。第 1 本第 15 章第 5 步已经把 hidden state 交给 drafter，本步沿用这条路径。
+- 橙色原始卡一直保持构造序列 `[a,b,c,d,e]` 不变。target 前向卡先等待 token `a`，再读取这个位置并产生 `h(a)`。
+- 蓝色位置记录先只有 token `a`，没有笔记。前向后，同一条记录同时保留 token `a`、笔记 `h(a)` 和其他位置的 `[h(a),h(b),…]`，token 本身不会变成 hidden state。
+- 这里运行的是 target 的平常前向，不是另跑一次 rollout。第 1 本第 15 章第 5 步已经把 hidden state 交给 drafter，本步沿用这条路径。
 
 ### 公式与符号
 
@@ -60,7 +60,7 @@ $$h_t=H(x_{\le t})$$
 
 draft 还需要知道下一个输入 token。下一步把 token 序列左移，再转成 embedding，与这些笔记对齐。
 
-来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/slime/spec/readme.md:25-30`；`THUDM/slime@1278475ef4757ac8b03b1836dc1dc20fcc2dd56a` 的 `docker/patch/latest/megatron.patch:152-179`。
+来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/slime/spec/readme.md:25-43`；`THUDM/slime@1278475ef4757ac8b03b1836dc1dc20fcc2dd56a` 的 `docker/patch/latest/megatron.patch:152-179`。
 
 ## 第 3 步 · 把 target 笔记与下一个 token 配对
 

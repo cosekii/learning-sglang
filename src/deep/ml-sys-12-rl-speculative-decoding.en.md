@@ -37,9 +37,9 @@ Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rl
 
 ### On the stage
 
-- The orange sequence card holds the constructed tokens `[a,b,c,d,e]`.
-- The middle card is the target's ordinary forward pass, not another rollout.
-- The blue card holds `[h(a),h(b),…]`, one hidden state per position. Learning SGLang Ch. 15 Step 5 already supplied target hidden states to a drafter; this step uses the same path.
+- The orange source card keeps the constructed tokens `[a,b,c,d,e]` unchanged. The target-forward card starts waiting for token `a`, then reads that position and produces `h(a)`.
+- The blue position record starts with token `a` and no note. After the forward pass, the same record contains token `a` plus the note `h(a)` and the other positions' notes `[h(a),h(b),…]`. The token does not turn into a hidden state.
+- The forward pass is the target's ordinary computation, not another rollout. Learning SGLang Ch. 15 Step 5 already supplied target hidden states to a drafter; this step uses the same path.
 
 ### Formula and symbols
 
@@ -60,7 +60,7 @@ The first position gives $h(a)=H(a)$ and the second gives $h(b)=H(a,b)$. Five po
 
 The draft also needs the next input token. The next step shifts the token sequence left and turns the shifted tokens into embeddings aligned with these notes.
 
-Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/slime/spec/readme.md:25-30`; `THUDM/slime@1278475ef4757ac8b03b1836dc1dc20fcc2dd56a`, `docker/patch/latest/megatron.patch:152-179`.
+Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/slime/spec/readme.md:25-43`; `THUDM/slime@1278475ef4757ac8b03b1836dc1dc20fcc2dd56a`, `docker/patch/latest/megatron.patch:152-179`.
 
 ## Step 3 · Pair target notes with the next token
 

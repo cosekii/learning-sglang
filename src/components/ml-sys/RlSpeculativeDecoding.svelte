@@ -8,10 +8,11 @@
   import * as N from '../../ml-sys/numbers';
 
   type Tone = 'plain' | 'blue' | 'orange';
-  type Node = { title: string; titleZh: string; result: string; resultZh: string; body: string; bodyZh: string; tone: Tone; bar?: number; compact?: boolean; dashed?: boolean };
+  type NodeFrame = { at: number; result?: string; resultZh?: string; body?: string; bodyZh?: string };
+  type Node = { title: string; titleZh: string; result: string; resultZh: string; body: string; bodyZh: string; tone: Tone; bar?: number; compact?: boolean; dashed?: boolean; showAt?: number; record?: string; frames?: NodeFrame[] };
   type Line = { en: string; zh: string };
   type MobileText = { title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; formulas?: Line[] };
-  type Step = { caption: string; captionZh: string; title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; nodes: Node[]; formulas: Line[]; flow?: boolean; desktopH?: number; mobile?: MobileText };
+  type Step = { caption: string; captionZh: string; title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; nodes: Node[]; formulas: Line[]; flow?: boolean; carry?: Line; desktopH?: number; mobile?: MobileText };
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -61,9 +62,13 @@
     legend: 'Orange = target tokens and compute · blue = hidden states', legendZh: '橙 = target 的 token 和计算 · 蓝 = hidden state',
     flow: true,
     nodes: [
-      { title: 'TARGET TOKENS', titleZh: 'TARGET 的 TOKEN', result: '[a, b, c, d, e]', resultZh: '[a, b, c, d, e]', body: 'one example sequence', bodyZh: '一条示例序列', tone: 'orange', compact: true },
-      { title: 'TARGET FORWARD', titleZh: 'TARGET 前向', result: 'reads all five positions', resultZh: '读取全部五个位置', body: 'the usual model pass', bodyZh: '平常的模型计算', tone: 'orange', compact: true },
-      { title: 'HIDDEN STATES', titleZh: 'HIDDEN STATE', result: '[h(a), h(b), …]', resultZh: '[h(a), h(b), …]', body: 'one note per position', bodyZh: '每个位置一份笔记', tone: 'blue', compact: true },
+      { title: 'TARGET TOKENS', titleZh: 'TARGET 的 TOKEN', result: '[a, b, c, d, e]', resultZh: '[a, b, c, d, e]', body: 'source · unchanged', bodyZh: '原始序列不变', tone: 'orange', compact: true, showAt: 0, record: 'target-tokens' },
+      { title: 'TARGET FORWARD', titleZh: 'TARGET 前向', result: 'waiting for token a', resultZh: '等待 token a', body: 'no output yet', bodyZh: '还没有输出', tone: 'orange', compact: true, showAt: 0, record: 'target-forward', frames: [
+        { at: 1, result: 'token a → h(a)', resultZh: 'token a → h(a)', body: 'reads position a', bodyZh: '读取位置 a' },
+      ] },
+      { title: 'HIDDEN STATES', titleZh: 'HIDDEN STATE', result: 'hidden state pending', resultZh: '等待 hidden state', body: 'token a · no note yet', bodyZh: 'token a · 还没有笔记', tone: 'blue', compact: true, showAt: 0, record: 'position-a-hidden', frames: [
+        { at: 2, result: '[h(a), h(b), …]', resultZh: '[h(a), h(b), …]', body: 'token a + note h(a)', bodyZh: 'token a + 笔记 h(a)' },
+      ] },
     ],
     formulas: [
       { en: 'h(a) = target notes after processing position a', zh: 'h(a) = target 处理位置 a 后留下的笔记' },
@@ -385,6 +390,9 @@
   ];
   const ceRecord = $derived(phase === 0 ? N.SPEC_MTP_CE_VALUES : phase === 1 ? N.SPEC_MTP_MASKED_CE : phase === 2 ? N.SPEC_MTP_SCALED_CE : N.SPEC_MTP_AUXILIARY);
   const ceOperation = $derived(ceOperations[Math.min(phase, ceOperations.length - 1)]);
+  const currentFrame = (node: Node) => node.frames?.filter((frame) => frame.at <= phase).at(-1);
+  const nodeView = (node: Node) => ({ ...node, ...currentFrame(node) });
+  const nodeChanged = (node: Node) => currentFrame(node)?.at === phase && phase > 0;
   const start = 80;
   const formulas = $derived(phone && cur.mobile?.formulas ? cur.mobile.formulas : cur.formulas);
   const formulaStart = 290;
@@ -401,6 +409,7 @@
       <defs><marker id="rl-spec-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
+      {#if cur.carry}<text x={W / 2} y={phone ? 70 : 85} text-anchor="middle" class="small strong" data-carried-record>{t(cur.carry.en, cur.carry.zh)}</text>{/if}
       {#if step === 6}
         {#if phone}
           {#each cur.nodes as node, i}
@@ -446,11 +455,12 @@
       {:else if phone}
         {#each cur.nodes as node, i}
           {@const y = start + i * 96}
-          <g opacity={phase >= i ? 1 : 0}>
-            <rect x="25" y={y} width="250" height="80" rx="11" fill={fill(node.tone)} stroke={stroke(node.tone)} stroke-dasharray={node.dashed ? '5 4' : '0'} />
+          {@const view = nodeView(node)}
+          <g opacity={phase >= (node.showAt ?? i) ? 1 : 0} data-record={node.record} data-record-active={nodeChanged(node) ? 'true' : undefined}>
+            <rect x="25" y={y} width="250" height="80" rx="11" fill={fill(node.tone)} stroke={stroke(node.tone)} stroke-width={nodeChanged(node) ? 3 : 1.25} stroke-dasharray={node.dashed ? '5 4' : '0'} />
             <text x="150" y={y + 20} text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
-            <text x="150" y={y + 43} text-anchor="middle" class={node.compact ? 'small' : 'result'}>{t(node.result, node.resultZh)}</text>
-            <text x="150" y={y + 64} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+            <text x="150" y={y + 43} text-anchor="middle" class={node.compact ? 'small' : 'result'}>{t(view.result, view.resultZh)}</text>
+            <text x="150" y={y + 64} text-anchor="middle" class="small">{t(view.body, view.bodyZh)}</text>
             {#if node.bar !== undefined}<rect x="35" y={y + 72} width="230" height="5" rx="2" fill="var(--bg)" /><rect x="35" y={y + 72} width={230 * node.bar} height="5" rx="2" fill={stroke(node.tone)} />{/if}
             {#if cur.flow && i < cur.nodes.length - 1}<line x1="150" y1={y + 80} x2="150" y2={y + 92} stroke="var(--line)" stroke-width="2.5" marker-end="url(#rl-spec-arrow)" opacity={phase > i ? 1 : 0} />{/if}
           </g>
@@ -463,11 +473,12 @@
         {#each cur.nodes as node, i}
           {@const w = nodeW(cur.nodes.length)}
           {@const x = nodeX(i, cur.nodes.length)}
-          <g opacity={phase >= i ? 1 : 0}>
-            <rect x={x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={stroke(node.tone)} stroke-dasharray={node.dashed ? '5 4' : '0'} />
+          {@const view = nodeView(node)}
+          <g opacity={phase >= (node.showAt ?? i) ? 1 : 0} data-record={node.record} data-record-active={nodeChanged(node) ? 'true' : undefined}>
+            <rect x={x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={stroke(node.tone)} stroke-width={nodeChanged(node) ? 3 : 1.25} stroke-dasharray={node.dashed ? '5 4' : '0'} />
             <text x={x + w / 2} y="137" text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
-            <text x={x + w / 2} y="180" text-anchor="middle" class={node.compact ? 'small' : 'result'}>{t(node.result, node.resultZh)}</text>
-            <text x={x + w / 2} y={node.bar === undefined ? 222 : 211} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+            <text x={x + w / 2} y="180" text-anchor="middle" class={node.compact ? 'small' : 'result'}>{t(view.result, view.resultZh)}</text>
+            <text x={x + w / 2} y={node.bar === undefined ? 222 : 211} text-anchor="middle" class="small">{t(view.body, view.bodyZh)}</text>
             {#if node.bar !== undefined}<rect x={x + 10} y="237" width={w - 20} height="10" rx="3" fill="var(--bg)" /><rect x={x + 10} y="237" width={(w - 20) * node.bar} height="10" rx="3" fill={stroke(node.tone)} />{/if}
             {#if cur.flow && i < cur.nodes.length - 1}<line x1={x + w} y1="185" x2={nodeX(i + 1, cur.nodes.length)} y2="185" stroke="var(--line)" stroke-width="2.5" marker-end="url(#rl-spec-arrow)" opacity={phase > i ? 1 : 0} />{/if}
           </g>
