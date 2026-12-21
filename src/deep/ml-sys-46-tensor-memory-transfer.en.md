@@ -183,18 +183,18 @@ Every phase keeps the same four global rows and offsets: 0, 8,192, 16,384 and 1,
 
 ### Next
 
-Step 4 explains asynchronous completion. The requesting program continues while the copy finishes, TMA reports all 16,384 B with a done signal, and the later calculation waits for that signal before reading the gathered tile.
+Step 4 explains asynchronous completion. TMA copies A0 while the program prepares independent B0. An mbarrier arrival counter reports all 16,384 B, and C0 waits for that counter before reading A0.
 
 ## Step 4 · When the later calculation may read
 
-> **In one line:** An asynchronous copy lets the requesting program continue; the later calculation may read only after TMA reports all 16,384 B and its wait finishes.
+> **In one line:** TMA copies A0 while the program prepares independent B0; an mbarrier arrival counter reports all 16,384 B before C0 reads A0.
 
 ### On the stage
 
-- The only new technical term is **asynchronous**: the copy starts now and finishes later. The requesting program can continue instead of waiting beside the instruction. The copy, TMA, descriptor, tile and small on-chip storage all carry over from Step 3.
-- The next phase gathers the same 128 rows into the same 16 KiB tile. The later calculation still sees **do not read**. Gathering the bytes into the destination is not, by itself, permission for that calculation to consume them.
-- TMA then reports a **done signal**: all 16,384 B arrived. The count matches the whole tile, so the message accounts for every selected byte rather than an unspecified partial amount. The later calculation is still waiting in this phase.
-- In the final phase, the later calculation has waited for the done signal and may read the tile. The final chain remains visible: `started → gathered → all bytes arrived → read`. The stage does not end with a new question.
+- **Asynchronous** means the copy starts now and finishes later. In this constructed schedule, TMA copies A0 while the requesting program prepares B0. That independent work does not read A0 and does not wait beside the copy instruction.
+- The next phase marks B0 ready and gathers the same 128 rows of A0 into the same 16 KiB tile. The later calculation still sees **do not read A0**. Gathering the bytes into the destination is not, by itself, permission to consume them.
+- **mbarrier** is the copy's arrival counter. It reports done only after all 16,384 B arrive. The count matches the whole tile, and the later calculation is still waiting in this phase.
+- In the final phase, the mbarrier wait finishes and `C0 = A0 × B0` may read A0. Desktop retains `started → gathered → all bytes arrived → read` and the two-row schedule. Phones retain the same TMA and program rows in compact form. These rows show order, not measured durations.
 
 ### Formula and symbols
 
@@ -202,26 +202,29 @@ $$P=128\times(64\times2)=16{,}384\ \text{B}=16\ \text{KiB}$$
 
 $$\operatorname{completeCount}=P=16{,}384\ \text{B}$$
 
-$$\operatorname{readAfterWait}=\operatorname{wait}(\operatorname{completeCount}=P)$$
+$$\operatorname{readAfterWait}=\operatorname{wait}(\operatorname{completeCount}=P),\qquad C0=A0\times B0$$
 
 | Symbol | What it means | From where |
 |---|---|---|
-| $P$ | Selected bytes in the whole tile | Step 3's 128 rows × 128 B |
-| $\operatorname{completeCount}$ | Copied bytes reported by the completion mechanism | The done signal's 16,384 B |
-| $\operatorname{readAfterWait}$ | The later calculation's read, allowed after its wait finishes | Final phase: waited, then may read |
+| $P$ | Selected bytes in the whole A0 tile | Step 3's 128 rows × 128 B |
+| $\operatorname{completeCount}$ | Copied bytes reported by the mbarrier arrival counter | The stage's 16,384 B |
+| $\operatorname{readAfterWait}$ | The later calculation's read, allowed after its mbarrier wait finishes | Final phase: waited, then C0 may read A0 |
+| $A0$ | Input tile that TMA copies and the matrix calculation reads | Ch. 46 Step 1 and this step's TMA row |
+| $B0$ | Independent input that the program prepares while TMA copies A0 | This step's constructed program row |
+| $C0$ | Matrix calculation that consumes A0 and B0 after the wait | Ch. 45 Step 4 and this step's final reader |
 
-The formula does not measure elapsed time. It also does not say that issuing the copy and reading the destination can happen in any order: the wait sits between them.
+The formula does not measure elapsed time. Preparing B0 can overlap the A0 copy because that work does not read A0. Reading A0 for C0 stays behind the mbarrier wait.
 
 ### The numbers on the stage
 
-| Animation phase | TMA copy | Small on-chip storage | Done signal | Later calculation |
+| Animation phase | TMA row | Program row | Small on-chip storage | Matrix calculation |
 |---|---|---|---|---|
-| Started asynchronously | One whole-tile copy; requesting program continues | Not gathered; do not read | Waiting | Waiting |
-| Gathered | Copy proceeds | 128 × 128 B = 16,384 B = 16 KiB | Waiting | Do not read |
-| Done reported | Copy has finished | 16 KiB | All 16,384 B arrived | Waiting |
-| Final | Started state remains visible | 16 KiB, same labels | 16,384 B | Waited; may read |
+| Started asynchronously | Copy A0 | Prepare independent B0 | Not gathered; do not read | Do not read A0 |
+| Gathered | Copy continues | B0 ready | 128 × 128 B = 16,384 B = 16 KiB | Still waits |
+| mbarrier done | A0 copy complete | Wait for mbarrier | 16 KiB | All 16,384 B arrived; still waits |
+| Final | Copy-complete state remains | mbarrier wait finished | 16 KiB, same labels | C0 = A0 × B0 may read A0 |
 
-The 16,384 B completion count comes from the same tile payload as Step 3. No partial-byte counter, transfer duration or hardware progress percentage is invented.
+The 16,384 B completion count comes from the same tile payload as Step 3. B0 is a constructed independent input, not a measured kernel operand. No partial-byte counter, transfer duration or hardware progress percentage is invented.
 
 ### Implementation mapping · not drawn
 
@@ -232,7 +235,7 @@ cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes.tile
   [smemTile], [tensorMap, {0, 0}], [mbar];
 ```
 
-`smemTile` is the shared-memory destination. `tensorMap` and `{0,0}` describe the global source; there is no separate `[srcMem]` operand. The stage's plain **done signal** corresponds to the mbarrier completion, not to an extra user-visible message object.
+`smemTile` is the shared-memory destination. `tensorMap` and `{0,0}` describe the global source; there is no separate `[srcMem]` operand. The stage's **mbarrier arrival counter** is the instruction's completion mechanism, not an extra user-visible message object.
 
 Before issuing the copy, the program initializes the mbarrier and arranges an expect-tx transaction count for 16,384 B. Completion performs `complete_tx` with that many copied bytes. The later calculation uses `mbarrier.test_wait` or `mbarrier.try_wait` before reading the destination. Initialization, expect-tx and the wait instructions are **not drawn**. The stage's `waited` label represents their observable result, not a claim that completion needs no synchronization.
 

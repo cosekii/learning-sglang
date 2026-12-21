@@ -288,8 +288,10 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           const smem = state.mechanism.find((m) => m.kind === 'smem-tile');
           const done = state.mechanism.find((m) => m.kind === 'done-signal');
           const reader = state.mechanism.find((m) => m.kind === 'reader');
+          const independent = state.mechanism.find((m) => m.kind === 'independent-work');
+          const schedule = state.mechanism.find((m) => m.kind === 'overlap-schedule');
           const expected = {
-            'async-copy': phase === 0 ? 'current' : 'started',
+            'async-copy': phase === 0 ? 'current' : phase === 1 ? 'copying' : 'complete',
             'smem-tile': phase === 0 ? 'waiting' : phase === 1 ? 'current' : 'gathered',
             'done-signal': phase === 2 ? 'current' : 'reported',
             reader: phase < 3 ? 'waiting' : 'current',
@@ -309,6 +311,15 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             if (done?.value !== String(expectedDone)) fail(scope, `done bytes=${done?.value}, expected ${expectedDone}`);
           }
           if (reader?.value !== 'may-read') fail(scope, `reader=${reader?.value}`);
+          if (independent?.value !== 'B0|independent-of-A0' || independent?.state !== (phase === 0 ? 'preparing' : 'ready')) {
+            fail(scope, `phase ${phase} independent work=${independent?.state}/${independent?.value}`);
+          }
+          if (phase < 2 && !independent?.text.includes('B0')) fail(scope, `phase ${phase} independent B0 work missing`);
+          if (phase >= 2 && independent?.text) fail(scope, `phase ${phase} independent work stale after B0 became ready`);
+          if (phase < FINAL_PHASE && schedule) fail(scope, `phase ${phase} schedule appeared early`);
+          if (phase === FINAL_PHASE && (schedule?.state !== 'located' || schedule?.value !== 'A0|B0|mbarrier|C0')) {
+            fail(scope, `final schedule=${schedule?.state}/${schedule?.value}`);
+          }
           const currentTargets = state.mechanism.filter((m) => m.state === 'current' && ['async-copy', 'smem-tile', 'done-signal', 'reader'].includes(m.kind));
           const expectedCurrent = ['async-copy', 'smem-tile', 'done-signal', 'reader'][phase];
           if (currentTargets.length !== 1 || currentTargets[0]?.kind !== expectedCurrent) fail(scope, `phase ${phase} current=${currentTargets.map((m) => m.kind)}, expected ${expectedCurrent}`);
@@ -317,9 +328,9 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (highlighted.some((m) => !state.accentStroke || m.textFill !== state.accentStroke)) fail(scope, `phase ${phase} highlight colour=${highlighted.map((m) => m.textFill)}, accent=${state.accentStroke}`);
           if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${phase} blue key missing`);
           if (state.visibleText.includes('cp.async.bulk.tensor')) fail(scope, 'PTX identifier leaked onto the single-term stage');
-          if (phase < FINAL_PHASE && state.visibleText.includes('may read the tile') && phase < 3) fail(scope, `phase ${phase} read allowed too early`);
+          if (phase < 3 && state.visibleText.includes('may read A0')) fail(scope, `phase ${phase} read allowed too early`);
           if (phase === FINAL_PHASE) {
-            for (const required of [lang === 'zh' ? '异步' : 'asynchronous', '16,384 B', '16 KiB', lang === 'zh' ? '完成' : 'done', lang === 'zh' ? '后续计算' : 'later calculation', lang === 'zh' ? '已等待' : 'waited', lang === 'zh' ? '全部字节到达' : 'all bytes arrived']) {
+            for (const required of [lang === 'zh' ? '异步' : 'asynchronous', '16,384 B', '16 KiB', 'mbarrier', 'B0', 'C0 = A0 × B0', lang === 'zh' ? '到达计数器' : 'arrival counter', lang === 'zh' ? '完成' : 'done', lang === 'zh' ? '后续计算' : 'later calculation', lang === 'zh' ? '等待' : 'wait', lang === 'zh' ? '全部字节到达' : 'all bytes arrived']) {
               if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
@@ -546,7 +557,7 @@ async function deepEntry(lang, width, height) {
       if (record.text.includes('complete_tx') || record.text.includes('expect-tx')) fail(scope, 'completion details leaked into gather-only deep dive');
     }
     if (STEP === 4) {
-      for (const required of ['cp.async.bulk.tensor.2d', 'mbarrier', 'complete_tx', 'expect-tx', '16,384', 'sm_90']) {
+      for (const required of ['cp.async.bulk.tensor.2d', 'mbarrier', 'complete_tx', 'expect-tx', '16,384', 'sm_90', 'B0', lang === 'zh' ? '到达计数器' : 'arrival counter']) {
         if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
       }
       if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');

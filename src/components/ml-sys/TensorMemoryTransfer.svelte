@@ -132,28 +132,28 @@
   ];
   const completionActions: Localized[] = [
     {
-      en: 'Asynchronous means the copy starts now and finishes later; the requesting program continues.',
-      phoneEn: 'asynchronous = starts now, finishes later',
-      zh: '异步就是现在开始、稍后完成，发起程序可以继续。',
-      phoneZh: '异步 = 现在开始，稍后完成',
+      en: 'TMA copies A0 while the program prepares B0, which does not depend on that copy.',
+      phoneEn: 'TMA copies A0 · program prepares B0',
+      zh: 'TMA 拷贝 A0 时，程序准备不依赖它的 B0。',
+      phoneZh: 'TMA 拷贝 A0 · 程序准备 B0',
     },
     {
-      en: 'The 16 KiB tile is gathered, but the later calculation still cannot read it.',
-      phoneEn: '16 KiB gathered · later calculation cannot read',
-      zh: '16 KiB tile 已收拢，但后续计算仍不能读取。',
-      phoneZh: '16 KiB 已收拢 · 后续计算仍不能读',
+      en: 'B0 is ready and A0 is gathered; the calculation still waits for the arrival counter.',
+      phoneEn: 'A0 gathered · B0 ready · calculation waits',
+      zh: 'A0 已收拢，B0 已就绪；计算仍等到达计数。',
+      phoneZh: 'A0 已收拢 · B0 已就绪 · 计算等待',
     },
     {
-      en: 'TMA reports all 16,384 B arrived with a done signal.',
-      phoneEn: 'done signal = all 16,384 B arrived',
-      zh: 'TMA 用完成信号报告全部 16,384 B 到达。',
-      phoneZh: '完成信号 = 全部 16,384 B 到达',
+      en: 'mbarrier is the arrival counter; it reports all 16,384 B arrived.',
+      phoneEn: 'mbarrier = arrival counter · 16,384 B arrived',
+      zh: 'mbarrier 是到达计数器，报告 16,384 B 全部到达。',
+      phoneZh: 'mbarrier = 到达计数器 · 16,384 B 到达',
     },
     {
-      en: 'After waiting for that signal, the later calculation may read the tile.',
-      phoneEn: 'later calculation waited → may read',
-      zh: '后续计算等到该信号后，才能读取 tile。',
-      phoneZh: '后续计算已等待 → 可以读取',
+      en: 'The finished wait lets C0 = A0 × B0 read A0.',
+      phoneEn: 'wait finished → C0 reads A0',
+      zh: '等待结束后，C0 = A0 × B0 才能读取 A0。',
+      phoneZh: '等待结束 → C0 读取 A0',
     },
   ];
   const swizzleActions: Localized[] = [
@@ -276,9 +276,10 @@
   const smemTileState = $derived(step === 3
     ? phase === 0 ? 'waiting' : phase === 1 ? 'current' : 'gathered'
     : phase < 3 ? 'waiting' : 'current');
-  const asyncCopyState = $derived(phase === 0 ? 'current' : 'started');
+  const asyncCopyState = $derived(phase === 0 ? 'current' : phase === 1 ? 'copying' : 'complete');
   const doneSignalState = $derived(phase < 2 ? 'waiting' : phase === 2 ? 'current' : 'reported');
   const readerState = $derived(phase < 3 ? 'waiting' : 'current');
+  const independentWorkState = $derived(phase === 0 ? 'preparing' : 'ready');
   const rowChunkState = $derived(phase === 0 ? 'current' : 'split');
   const unswizzledState = $derived(phase === 1 ? 'current' : 'located');
   const swizzleState = $derived(phase < 2 ? 'waiting' : phase === 2 ? 'current' : 'located');
@@ -706,9 +707,9 @@
         <text x="36" y="132" class="boxtitle">{t('TMA COPY', 'TMA 拷贝')}</text>
         <text x="36" y="154" class="small">{t('same copy as Step 3', '与第 3 步同一次拷贝')}</text>
         <g class:current-field={asyncCopyState === 'current'} data-mech="async-copy" data-state={asyncCopyState} data-values={`${TMA_COPY_INSTRUCTION_COUNT}|whole-tile`}>
-          <text x="36" y="196" class="mono">{t('copy started', '拷贝已开始')}</text>
-          <text x="36" y="222" class="small">{t('requesting program', '发起拷贝的程序')}</text>
-          <text x="36" y="246" class="small">{t('continues', '继续工作')}</text>
+          <text x="36" y="196" class="mono">{phase < 2 ? t('copying A0', '正在拷贝 A0') : t('A0 copy complete', 'A0 拷贝完成')}</text>
+          <text x="36" y="222" class="small">{t('the requesting program', '发起拷贝的程序')}</text>
+          <text x="36" y="246" class="small">{t('does other work now', '现在做其他工作')}</text>
           <text x="36" y="292" class="small strong">{TMA_COPY_INSTRUCTION_COUNT} {t('instruction · whole tile', '条指令 · 整个 tile')}</text>
         </g>
 
@@ -730,18 +731,24 @@
         </g>
 
         <rect x="500" y="106" width="200" height="250" rx="12" fill="var(--panel)" stroke="var(--line)" />
-        <text x="516" y="132" class="boxtitle">{t('LATER CALCULATION', '后续计算')}</text>
-        <text x="516" y="154" class="small">{t('uses this tile', '使用这个 tile')}</text>
+        <text x="516" y="132" class="boxtitle">{t('PROGRAM → CALCULATION', '程序 → 矩阵计算')}</text>
+        <text x="516" y="154" class="small">{t('prepare B0, then read A0', '先准备 B0，再读取 A0')}</text>
+        <g data-mech="independent-work" data-state={independentWorkState} data-values="B0|independent-of-A0">
+          {#if phase < 2}
+            <text x="516" y="196" class="mono">{phase === 0 ? t('prepare B0', '准备 B0') : t('B0 is ready', 'B0 已准备好')}</text>
+            <text x="516" y="222" class="small">{t('independent of the A0 copy', '与 A0 拷贝无关')}</text>
+          {/if}
+        </g>
         {#if phase >= 2}
           <g class:current-field={doneSignalState === 'current'} data-mech="done-signal" data-state={doneSignalState} data-values={TMA_COMPLETE_TX_BYTES}>
-            <text x="516" y="196" class="mono">{t('done signal', '完成信号')}</text>
-            <text x="516" y="222" class="small">{t('all bytes arrived', '全部字节到达')}</text>
+            <text x="516" y="196" class="mono">mbarrier = {t('arrival counter', '到达计数器')}</text>
+            <text x="516" y="222" class="small">{t('done: all bytes arrived', '完成：全部字节到达')}</text>
             <text x="516" y="246" class="mono">{fmt(TMA_COMPLETE_TX_BYTES)} B</text>
           </g>
         {/if}
         <g class:current-field={readerState === 'current'} data-mech="reader" data-state={readerState} data-values="may-read">
-          <text x="516" y="292" class="mono">{phase >= 3 ? t('waited for done', '已等待完成信号') : t('waiting', '等待中')}</text>
-          <text x="516" y="318" class="small strong">{phase >= 3 ? t('may read the tile', '可以读取 tile') : t('do not read', '不要读取')}</text>
+          <text x="516" y="292" class="mono">{phase >= 3 ? t('mbarrier wait finished', 'mbarrier 等待结束') : phase >= 2 ? t('waiting for mbarrier', '等待 mbarrier') : t('later calculation waits', '后续计算等待')}</text>
+          <text x="516" y="318" class="small strong">{phase >= 3 ? t('C0 = A0 × B0 may read A0', 'C0 = A0 × B0 可以读取 A0') : t('do not read A0', '不要读取 A0')}</text>
         </g>
         <text x="250" y="250" class="total" text-anchor="middle" style={`fill:${phase === 1 ? 'var(--accent)' : 'var(--muted)'}`}>→</text>
         <text x="490" y="250" class="total" text-anchor="middle" style={`fill:${phase >= 2 ? 'var(--accent)' : 'var(--muted)'}`}>→</text>
@@ -750,14 +757,20 @@
           <rect x="20" y="382" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="38" y="393" class="legend">{t('blue = the current completion object', '蓝色 = 当前完成对象')}</text>
         </g>
-        {#if phase >= 1}
-          <text x="20" y="426" class="mono">128 {t('rows', '行')} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_PAYLOAD_BYTES)} B = {TMA_PAYLOAD_KIB} KiB</text>
-        {/if}
-        {#if phase >= 2}
-          <text x="20" y="462" class="mono">{t('done = all bytes of this tile arrived', '完成 = 这个 tile 的全部字节到达')} · {fmt(TMA_COMPLETE_TX_BYTES)} B</text>
-        {/if}
-        {#if phase === FINAL_PHASE}
-          <text x="20" y="498" class="small strong">{t('started → gathered → all bytes arrived → read', '开始 → 收拢 → 全部字节到达 → 读取')}</text>
+        {#if phase < FINAL_PHASE}
+          {#if phase >= 1}
+            <text x="20" y="426" class="mono">128 {t('rows', '行')} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_PAYLOAD_BYTES)} B = {TMA_PAYLOAD_KIB} KiB</text>
+          {/if}
+          {#if phase >= 2}
+            <text x="20" y="462" class="mono">{t('done = all bytes of this tile arrived', '完成 = 这个 tile 的全部字节到达')} · {fmt(TMA_COMPLETE_TX_BYTES)} B</text>
+          {/if}
+        {:else}
+          <g data-mech="overlap-schedule" data-state="located" data-values="A0|B0|mbarrier|C0">
+            <text x="20" y="412" class="small strong">{t('CONSTRUCTED SCHEDULE · order only, no measured durations', '构造时间表 · 只表示先后，不表示实测耗时')}</text>
+            <text x="20" y="438" class="mono">TMA: {t('copy A0', '拷贝 A0')} → {fmt(TMA_COMPLETE_TX_BYTES)} B {t('arrived', '到达')} → mbarrier {t('done', '完成')}</text>
+            <text x="20" y="464" class="mono">PROGRAM: {t('prepare B0', '准备 B0')} → {t('wait for mbarrier', '等待 mbarrier')} → C0 = A0 × B0 {t('reads A0', '读取 A0')}</text>
+            <text x="20" y="504" class="small strong">{t('started → gathered → all bytes arrived → read', '开始 → 收拢 → 全部字节到达 → 读取')}</text>
+          </g>
         {/if}
         <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('the done count matches the whole tile · reading before it is not allowed', '完成计数与整个 tile 相同 · 在此之前不能读取')}</text>
         <text x="360" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · no hardware, kernel or model ran', '教学例 · 未运行硬件、kernel 或模型')}</text>
@@ -770,36 +783,48 @@
           <text x="257" y="23" class="tiny">{t('blue=now', '蓝=当前')}</text>
         </g>
 
-        <rect x="6" y="76" width="288" height="62" rx="8" fill="var(--panel)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
-        <text x="14" y="93" class="boxtitle">{t('TMA COPY · STARTED', 'TMA 拷贝 · 已开始')}</text>
+        <rect x="6" y="76" width="288" height="54" rx="8" fill="var(--panel)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
+        <text x="14" y="93" class="boxtitle">TMA · {phase < 2 ? t('COPYING A0', '正在拷贝 A0') : t('A0 COPY COMPLETE', 'A0 拷贝完成')}</text>
         <g class:current-field={asyncCopyState === 'current'} data-mech="async-copy" data-state={asyncCopyState} data-values={`${TMA_COPY_INSTRUCTION_COUNT}|whole-tile`}>
-          <text x="14" y="113" class="tiny">{t('requesting program continues', '发起程序继续工作')}</text>
-          <text x="14" y="131" class="tiny">{TMA_COPY_INSTRUCTION_COUNT} {t('instruction · whole tile', '条指令 · 整个 tile')}</text>
+          <text x="14" y="113" class="tiny">{t('requesting program does other work', '发起程序做其他工作')}</text>
+          <text x="14" y="126" class="tiny">{TMA_COPY_INSTRUCTION_COUNT} {t('instruction · whole tile', '条指令 · 整个 tile')}</text>
         </g>
 
-        <rect x="6" y="146" width="288" height="84" rx="8" fill="var(--panel)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
-        <text x="14" y="163" class="boxtitle">{t('SMALL ON-CHIP STORAGE', '芯片内的小存储')}</text>
+        <rect x="6" y="138" width="288" height="82" rx="8" fill="var(--panel)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2 : 1} />
+        <text x="14" y="155" class="boxtitle">{t('SMALL ON-CHIP STORAGE', '芯片内的小存储')}</text>
         <g class:current-field={smemTileState === 'current'} data-mech="smem-tile" data-state={smemTileState} data-values={phase >= 1 ? TMA_PAYLOAD_BYTES : 0}>
           {#if phase === 0}
-            <text x="14" y="188" class="tiny">{t('not gathered · do not read', '尚未收拢 · 不要读取')}</text>
+            <text x="14" y="184" class="tiny">{t('not gathered · do not read', '尚未收拢 · 不要读取')}</text>
           {:else}
-            <text x="14" y="185" class="mono">128 × {TMA_SEGMENT_BYTES} B = {TMA_PAYLOAD_KIB} KiB</text>
-            <text x="14" y="205" class="tiny">{t('gathered · same labels', '已收拢 · 同样的标签')}</text>
-            <text x="14" y="223" class="tiny">{t('do not read before the wait', '等待完成前不要读取')}</text>
+            <text x="14" y="178" class="mono">128 × {TMA_SEGMENT_BYTES} B = {fmt(TMA_PAYLOAD_BYTES)} B = {TMA_PAYLOAD_KIB} KiB</text>
+            <text x="14" y="198" class="tiny">{t('gathered · same labels', '已收拢 · 同样的标签')}</text>
+            <text x="14" y="216" class="tiny">{t('do not read before the wait', '等待完成前不要读取')}</text>
           {/if}
         </g>
 
-        <rect x="6" y="238" width="288" height="88" rx="8" fill="var(--panel)" stroke="var(--line)" />
-        <text x="14" y="255" class="boxtitle">{t('LATER CALCULATION', '后续计算')}</text>
+        <rect x="6" y="228" width="288" height="78" rx="8" fill="var(--panel)" stroke="var(--line)" />
+        <text x="14" y="245" class="boxtitle">{t('PROGRAM → C0 = A0 × B0', '程序 → C0 = A0 × B0')}</text>
+        <g data-mech="independent-work" data-state={independentWorkState} data-values="B0|independent-of-A0">
+          {#if phase < 2}
+            <text x="14" y="267" class="tiny">{phase === 0 ? t('prepare B0 · independent of A0', '准备 B0 · 与 A0 拷贝无关') : t('B0 ready · independent work done', 'B0 已准备好 · 独立工作完成')}</text>
+          {/if}
+        </g>
         {#if phase >= 2}
           <g class:current-field={doneSignalState === 'current'} data-mech="done-signal" data-state={doneSignalState} data-values={TMA_COMPLETE_TX_BYTES}>
-            <text x="14" y="279" class="tiny">{t('done: all bytes arrived', '完成：全部字节到达')} · {fmt(TMA_COMPLETE_TX_BYTES)} B</text>
+            <text x="14" y="260" class="tiny">mbarrier = {t('arrival counter', '到达计数器')}</text>
+            <text x="14" y="278" class="tiny">{t('done: all bytes arrived', '完成：全部字节到达')} · {fmt(TMA_COMPLETE_TX_BYTES)} B</text>
           </g>
         {/if}
         <g class:current-field={readerState === 'current'} data-mech="reader" data-state={readerState} data-values="may-read">
-          <text x="14" y="305" class="tiny">{phase >= 3 ? t('waited → may read the tile', '已等待 → 可以读取 tile') : t('waiting · do not read', '等待中 · 不要读取')}</text>
+          <text x="14" y="291" class="tiny">{phase >= 3 ? t('waited → C0 may read A0', '已等待 → C0 可以读取 A0') : phase >= 2 ? t('waiting for mbarrier · do not read', '等待 mbarrier · 不要读取') : t('later calculation · do not read A0', '后续计算 · 不要读取 A0')}</text>
         </g>
-        <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · read only after the done wait', '教学例 · 等完成信号后再读')}</text>
+        {#if phase === FINAL_PHASE}
+          <g data-mech="overlap-schedule" data-state="located" data-values="A0|B0|mbarrier|C0">
+            <text x="14" y="322" class="tiny">TMA: {t('copy A0', '拷贝 A0')} → mbarrier {t('done', '完成')}</text>
+            <text x="14" y="338" class="tiny">PROGRAM: B0 {t('ready', '准备好')} → {t('wait', '等待')} → C0 {t('reads A0', '读取 A0')}</text>
+          </g>
+        {/if}
+        <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t('constructed schedule · no measured duration · no GPU ran', '构造时间表 · 未测耗时 · 未运行 GPU')}</text>
       {/if}
 
       {#if step === 4}
