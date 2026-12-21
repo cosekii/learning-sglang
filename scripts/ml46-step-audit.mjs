@@ -451,7 +451,14 @@ async function seamEntry(lang) {
       for (const required of ['128 B SWIZZLE', '3,2,1,0,7,6,5,4', '16 KiB', 'WGMMA']) if (!current.visibleText.includes(required)) fail(scope, `Step 5 missing ${required}`);
       const constructedMarker = lang === 'zh' ? '教学例' : 'teaching example';
       if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
-      seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
+      const nextBase = BASE.replace('46-tensor-memory-transfer', '47-tensor-core-data-paths');
+      await page.goto(`${nextBase}?step=4`);
+      await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '3' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
+      const next = await page.evaluate(stateExpression);
+      for (const required of ['128 B', '3 XOR', 'slot 3', 'logical 2', 'slot 2', '14', 'wgmma']) {
+        if (!next.visibleText.includes(required)) fail(scope, `Ch.47 Step 4 missing ${required}`);
+      }
+      seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, nextCaption: next.captionText, constructedMarker, handoff: true });
     }
   } catch (error) {
     fail(scope, error.stack || error.message);

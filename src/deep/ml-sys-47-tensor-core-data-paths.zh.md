@@ -169,16 +169,22 @@ A/B 映射以及地址与接收的区别来自 [Modern GPU Programming for ML Sy
 ### 图上是什么
 
 - 开场问题很具体：`B0=3` 在 shared memory 中，`wgmma.mma_async` 需要它的地址和布局。B 不再装进 register fragment。
-- **矩阵 descriptor** 是放在 register 里的 64 位寻址说明。卡片列出 `start = 0x0000`、`ldo = 1`、`sdo = 64`、`base offset = 0` 和 `swizzle = 128 B`。start、leading-dimension 和 stride-dimension 三个地址字段都按 16 字节编码。descriptor 本身不是矩阵数据。
+- **矩阵 descriptor** 是放在 register 里的 64 位寻址说明。卡片列出 `start = 0x0000`、`ldo = 1`、`sdo = 64`、`base offset = 0` 和 `swizzle = 128 B`。start、leading-dimension 和 stride-dimension 三个地址字段都按 16 字节编码。descriptor 本身不是矩阵数据。TMA 和 WGMMA 各用一份 descriptor，但这份 WGMMA descriptor 必须重复第 46 章第 5 步 TMA 写入的 128 B 物理排布。
 - 构造 tile 使用 K-major 布局：K 沿每行向右，M 沿列向下。一组就是一个八行 swizzle 块，每行 128 字节，所以一组占 `8 × 128 B = 1,024 B`。这种 K-major 布局的 `ldo` 固定编码为 1，描述组内怎样移动。下一组八行从 `0x0400` 开始；图上高亮这一组，并代入 `sdo × 16 B = 64 × 16 B = 1,024 B`。
-- 指令相把 `A0=2` 和 `C0=4` 留在 register。B0 留在 shared memory，WGMMA 按 descriptor 找到它。这是来源中的 **RS** 形式：A 来自 register，B 来自 shared memory。来源还允许 **SS**，即 A 也来自 shared memory；图中没有展开这条替代路径。
-- 最后的记录是 `D0 = 2 × 3 + 4 = 10 → register → 输出处理`。C 和 D 仍分布在各个 register fragment 中，供输出处理读取。descriptor 不会变成累计结果。
+- descriptor 卡还保留第 46 章第 5 步的通用规则和另一个具体坐标。对第 1 行的逻辑 3 号块，`槽号 = 3 XOR（1 mod 8）= 2`。构造值是逻辑 3 号块 `B0=3`、逻辑 2 号块 5。因此，这一行的物理 3 号槽装的是逻辑 2 号块的 5，不是逻辑 3 号块。
+- 两张面板比较同一个 WGMMA 请求，A0=2、C0=4 不变。**错用无 swizzle** 的 descriptor 读 3 号槽，拿到逻辑 2 号块的 5，算出 `Dwrong = 2 × 5 + 4 = 14 ≠ 10`。**匹配 128 B** 的 descriptor 读 2 号槽，取回逻辑 3 号块 `B0=3`，算出 `D0 = 2 × 3 + 4 = 10`。这是构造反例，不是硬件故障或实测指令结果。
+- 指令路径把 `A0=2` 和 `C0=4` 留在 register。B0 留在 shared memory，WGMMA 按匹配的 descriptor 找到它。这是来源中的 **RS** 形式：A 来自 register，B 来自 shared memory。来源还允许 **SS**，即 A 也来自 shared memory；图中没有展开这条替代路径。
+- 最后的记录是 `D0 = 2 × 3 + 4 = 10 → register → 输出处理`。C 和 D 仍分布在各个 register fragment 中，供输出处理读取。descriptor 不会变成累计结果。动画用六相依次展示 descriptor、下一组、错误模式读取、匹配读取和正确结果。末相和减少动态效果的画面都保留两张对照面板。
 
 ### 公式和符号
 
 $$G=R\times b=8\times128\ \mathrm{B}=1{,}024\ \mathrm{B}$$
 
 $$a_1=a_0+\mathrm{sdo}\times u=\mathrm{0x0000}+64\times16\ \mathrm{B}=\mathrm{0x0400}$$
+
+$$s=c\oplus(r\bmod8)=3\oplus(1\bmod8)=2$$
+
+$$D_{\mathrm{wrong}}=A_0\times5+C_0=2\times5+4=14\neq10$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -192,6 +198,10 @@ $$a_1=a_0+\mathrm{sdo}\times u=\mathrm{0x0000}+64\times16\ \mathrm{B}=\mathrm{0x
 | `ldo` | 组内移动方式，编码为 leading-dimension 偏移 | 这种 swizzled K-major 布局固定为 1 |
 | `base offset` | 矩阵在重复 swizzle 图案内的起点 | 构造起点按图案边界对齐，所以为 0 |
 | `swizzle` | 每个八行组内存储槽位的物理换位方式 | 128 字节，与第 46 章第 5 步一致 |
+| $c,r$ | 逻辑块号和行号 | 构造请求使用 $c=3$、$r=1$ |
+| $s$ | 匹配的 128 B 规则选出的物理槽号 | 图上的 $s=c\oplus(r\bmod8)=2$ |
+| $\oplus$ | 按位 XOR，与第 46 章第 5 步相同 | 图上写成 `XOR` |
+| $D_{\mathrm{wrong}}$ | 无 swizzle 反例读到逻辑 2 号块的 5 后得到的结果 | 错误模式面板中的 $2\times5+4=14$ |
 
 ### 代入图上的数
 
@@ -200,6 +210,8 @@ descriptor 自身占 64 bit，这不是 tile 的大小。三个地址字段按 1
 $$G=8\times128\ \mathrm{B}=1{,}024\ \mathrm{B},\qquad \mathrm{sdo}=G/16=64$$
 
 $$\mathrm{next}=0x0000+64\times16\ \mathrm{B}=0x0000+1{,}024\ \mathrm{B}=0x0400$$
+
+在 swizzle 对照中，$c=3$、$r=1$。匹配模式选择 $s=3\oplus1=2$，该槽装着逻辑 3 号块的 3。无 swizzle 模式选择 3 号槽。物理 tile 使用 $s=c\oplus r$，所以该槽装着逻辑 $3\oplus1=2$ 号块，构造值为 5。因此两个输出分别是 $D_0=2\times3+4=10$ 和 $D_{\mathrm{wrong}}=2\times5+4=14$。
 
 算术沿用第 1 步的标量记录：$A_0=2$、$B_0=3$、$C_0=4$，所以 $D_0=10$。A、C 使用 register，WGMMA 按 descriptor 在 shared memory 中找到 B，D 留在 register。
 

@@ -7,7 +7,7 @@ const NEGATIVE = process.env.NEGATIVE === '1';
 const SKIP_DEEP = process.env.SKIP_DEEP === '1';
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 6);
-const FINAL_PHASE = STEP === 1 ? 8 : STEP === 3 ? 3 : STEP === 6 ? 5 : 4;
+const FINAL_PHASE = STEP === 1 ? 8 : STEP === 3 ? 3 : STEP === 4 || STEP === 6 ? 5 : 4;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
@@ -319,13 +319,14 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           }
         } else if (STEP === 4) {
           const expectedRuleState = (at) => state.phase < at ? 'waiting' : state.phase === at ? 'current' : 'complete';
-          const expectedCurrent = ['hopper-b-tile', 'hopper-descriptor', 'hopper-next-group', 'hopper-wgmma', 'hopper-result'][state.phase];
+          const expectedCurrent = ['hopper-b-tile', 'hopper-descriptor', 'hopper-next-group', 'hopper-mismatch', 'hopper-wgmma', 'hopper-result'][state.phase];
           const expectedStates = {
             'hopper-b-tile': state.phase === 0 ? 'current' : 'complete',
             'hopper-descriptor': expectedRuleState(1),
             'hopper-next-group': expectedRuleState(2),
-            'hopper-wgmma': expectedRuleState(3),
-            'hopper-result': state.phase >= 4 ? 'current' : 'waiting',
+            'hopper-mismatch': expectedRuleState(3),
+            'hopper-wgmma': expectedRuleState(4),
+            'hopper-result': state.phase >= 5 ? 'current' : 'waiting',
           };
           for (const [kind, expected] of Object.entries(expectedStates)) {
             if (mechState(kind) !== expected) fail(scope, `phase ${state.phase} ${kind}=${mechState(kind)}, expected ${expected}`);
@@ -334,13 +335,14 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (currentKinds.length !== 1 || currentKinds[0] !== expectedCurrent) fail(scope, `phase ${state.phase} current=${currentKinds}, expected ${expectedCurrent}`);
           const currentRecord = state.mechanism.find((m) => m.id === expectedCurrent);
           if (currentRecord?.accent !== 'var(--accent)') fail(scope, `phase ${state.phase} ${expectedCurrent} lacks a visible accent: ${currentRecord?.accent}`);
-          if (state.phase === 3 && state.mechanism.find((m) => m.kind === 'hopper-b-tile')?.accent === 'var(--accent)') fail(scope, 'phase 3 highlights both the B tile and WGMMA');
+          if (state.phase === 4 && state.mechanism.find((m) => m.kind === 'hopper-b-tile')?.accent === 'var(--accent)') fail(scope, 'phase 4 highlights both the B tile and WGMMA');
           const expectedSdo = NEGATIVE ? 65 : 64;
           const expectedValues = {
             'hopper-b-tile': 'B0=3;at=0x0000;layout=K-major;swizzle=128B',
-            'hopper-descriptor': `bits=64;start=0x0000;ldo=1;sdo=${expectedSdo};base=0;swizzle=128B;unit=16B`,
+            'hopper-descriptor': `bits=64;start=0x0000;ldo=1;sdo=${expectedSdo};base=0;swizzle=128B;unit=16B;tmaRow=1;tmaSlot=2;wrongSlot=3;wrongChunk=2;wrongB=5`,
             'hopper-next-group': `8x128=1024;sdo=${expectedSdo};${expectedSdo}x16=1024;next=0x0400`,
-            'hopper-wgmma': 'A0=2@registers;B0=3@SMEM;C0=4@registers',
+            'hopper-mismatch': 'row=1;request=3;slot=3;read=2;B=5;D=14',
+            'hopper-wgmma': 'A0=2@registers;B0=3@SMEM;C0=4@registers;row=1;slot=2;logical=3',
             'hopper-result': 'D0=10;at=registers;consumer=output processing',
           };
           for (const [kind, value] of Object.entries(expectedValues)) {
@@ -349,9 +351,10 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           }
           if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${state.phase} blue key missing`);
           if (state.phase < 2 && state.visibleText.includes('0x0400')) fail(scope, `phase ${state.phase} next-group result revealed early`);
-          if (state.phase < 4 && /D0=10/.test(state.visibleText)) fail(scope, `phase ${state.phase} result revealed early`);
+          if (state.phase < 3 && /D0=10|2 × 5 \+ 4 = 14|2×5\+4=14/.test(state.visibleText)) fail(scope, `phase ${state.phase} mismatch or result revealed early`);
+          if (state.phase < 5 && /D0=10/.test(state.visibleText)) fail(scope, `phase ${state.phase} result revealed early`);
           if (state.phase === FINAL_PHASE) {
-            const required = ['64-bit descriptor', '0x0000', '0x0400', '128 B', 'wgmma', 'A0=2', 'B0=3', 'C0=4', 'D0=10', 'registers', 'first byte', 'fixed jump', 'pattern edge', lang === 'zh' ? 'K 沿每行' : 'K across'];
+            const required = ['64-bit descriptor', '0x0000', '0x0400', '128 B', 'wgmma', 'A0=2', 'B0=3', 'C0=4', 'D0=10', 'registers', 'first byte', 'fixed jump', 'pattern edge', '3 XOR', 'slot 3', 'logical 2', 'slot 2', '14', lang === 'zh' ? 'K 沿每行' : 'K across'];
             for (const text of required) {
               if (!state.visibleText.includes(text)) fail(scope, `final missing ${text}`);
             }
@@ -536,7 +539,7 @@ async function deepEntry(lang, width, height) {
         : STEP === 3
           ? ['lane 5', '(1,10)', '(9,11)', '(10,1)', 'ldmatrix.x1', lang === 'zh' ? '第 4 步' : 'Step 4', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
           : STEP === 4
-            ? ['64', 'sdo', '0x0400', 'RS', lang === 'zh' ? '第 5 步' : 'Step 5', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+            ? ['64', 'sdo', '0x0400', 'RS', 'Dwrong', '14', lang === 'zh' ? '无 swizzle' : 'no-swizzle', lang === 'zh' ? '第 46 章第 5 步' : 'Ch. 46 Step 5', lang === 'zh' ? '第 5 步' : 'Step 5', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
             : STEP === 5
               ? ['2 waits', 'tcgen05.wait::ld', 'D0', lang === 'zh' ? 'MMA 完成' : 'MMA complete', lang === 'zh' ? '第 6 步' : 'Step 6', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
               : ['tcgen05.cp', 'SFA0', 'SFB0', 'scale_vec', lang === 'zh' ? '第 48 章' : 'Ch. 48', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];

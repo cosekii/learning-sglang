@@ -169,16 +169,22 @@ Step 4 moves to Hopper. A 64-bit matrix descriptor tells `wgmma.mma_async` how t
 ### On the stage
 
 - The opening problem is concrete: `B0=3` is in shared memory, so `wgmma.mma_async` needs both its address and its layout. B does not move into a register fragment for this instruction.
-- The **matrix descriptor** is a 64-bit addressing recipe held in a register. The card lists `start = 0x0000`, `ldo = 1`, `sdo = 64`, `base offset = 0` and `swizzle = 128 B`. The start, leading-dimension and stride-dimension address fields use 16-byte units. The descriptor is not the matrix data.
+- The **matrix descriptor** is a 64-bit addressing recipe held in a register. The card lists `start = 0x0000`, `ldo = 1`, `sdo = 64`, `base offset = 0` and `swizzle = 128 B`. The start, leading-dimension and stride-dimension address fields use 16-byte units. The descriptor is not the matrix data. TMA and WGMMA have separate descriptors, but this WGMMA descriptor must repeat the 128 B physical arrangement written by TMA in Ch. 46 Step 5.
 - The constructed tile is K-major: K indices run across each row and M indices run down the rows. One group is one eight-row swizzle block. Each row has 128 bytes, so one group occupies `8 × 128 B = 1,024 B`. The fixed K-major `ldo` encoding is 1; it describes movement within a group. The next eight-row group starts at `0x0400`: the stage highlights that group and evaluates `sdo × 16 B = 64 × 16 B = 1,024 B`.
-- The instruction phase keeps `A0=2` and `C0=4` in registers. B0 stays in shared memory and WGMMA uses the descriptor to find it. This is the source's **RS** form: A comes from registers and B comes from shared memory. The source also permits **SS**, where A comes from shared memory too; that alternative is not drawn.
-- The final record is `D0 = 2 × 3 + 4 = 10 → registers → output`. C and D remain distributed across register fragments for output processing. The descriptor never becomes the accumulator.
+- The descriptor card also keeps Ch. 46 Step 5's general rule and a second concrete coordinate. For logical chunk 3 in row 1, `slot = 3 XOR (1 mod 8) = 2`. The constructed values are logical chunk 3 = `B0=3` and logical chunk 2 = 5. Physical slot 3 in that row therefore holds logical chunk 2 = 5, not logical chunk 3.
+- Two panels compare the same WGMMA request, A0=2 and C0=4. The **wrong no-swizzle** descriptor reads slot 3, obtains logical chunk 2 = 5 and produces `Dwrong = 2 × 5 + 4 = 14 ≠ 10`. The **matching 128 B** descriptor reads slot 2, recovers logical chunk 3 = `B0=3` and produces `D0 = 2 × 3 + 4 = 10`. This is a constructed counterexample, not a hardware fault or measured instruction result.
+- The instruction path keeps `A0=2` and `C0=4` in registers. B0 stays in shared memory and WGMMA uses the matching descriptor to find it. This is the source's **RS** form: A comes from registers and B comes from shared memory. The source also permits **SS**, where A comes from shared memory too; that alternative is not drawn.
+- The final record is `D0 = 2 × 3 + 4 = 10 → registers → output`. C and D remain distributed across register fragments for output processing. The descriptor never becomes the accumulator. The animation reveals the descriptor, next group, wrong-mode read, matching read and correct result in six phases. Both comparison panels remain in the final and reduced-motion frames.
 
 ### Formula and symbols
 
 $$G=R\times b=8\times128\ \mathrm{B}=1{,}024\ \mathrm{B}$$
 
 $$a_1=a_0+\mathrm{sdo}\times u=\mathrm{0x0000}+64\times16\ \mathrm{B}=\mathrm{0x0400}$$
+
+$$s=c\oplus(r\bmod8)=3\oplus(1\bmod8)=2$$
+
+$$D_{\mathrm{wrong}}=A_0\times5+C_0=2\times5+4=14\neq10$$
 
 | Symbol | What it means | From where |
 |---|---|---|
@@ -192,6 +198,10 @@ $$a_1=a_0+\mathrm{sdo}\times u=\mathrm{0x0000}+64\times16\ \mathrm{B}=\mathrm{0x
 | `ldo` | Movement within a group, encoded as the leading-dimension offset | Fixed to 1 for this swizzled K-major layout |
 | `base offset` | Start within the repeating swizzle pattern | Zero because this constructed start is pattern-aligned |
 | `swizzle` | Physical permutation of storage slots within each eight-row group | 128 bytes, matching Ch. 46 Step 5 |
+| $c,r$ | Logical chunk number and row number | The constructed request uses $c=3$ and $r=1$ |
+| $s$ | Physical slot selected by the matching 128 B rule | $s=c\oplus(r\bmod8)=2$ on the stage |
+| $\oplus$ | Bitwise XOR, the same operation used in Ch. 46 Step 5 | The stage writes it as `XOR` |
+| $D_{\mathrm{wrong}}$ | Result after the no-swizzle counterexample reads logical chunk 2 = 5 | $2\times5+4=14$ in the wrong-mode panel |
 
 ### The numbers on the stage
 
@@ -200,6 +210,8 @@ The descriptor uses 64 bits, but that is its own storage size, not the tile size
 $$G=8\times128\ \mathrm{B}=1{,}024\ \mathrm{B},\qquad \mathrm{sdo}=G/16=64$$
 
 $$\mathrm{next}=0x0000+64\times16\ \mathrm{B}=0x0000+1{,}024\ \mathrm{B}=0x0400$$
+
+For the swizzle comparison, $c=3$ and $r=1$. The matching mode selects $s=3\oplus1=2$, which holds logical chunk 3 = 3. The no-swizzle mode selects slot 3. Because the physical tile used $s=c\oplus r$, that slot holds logical chunk $3\oplus1=2$, whose constructed value is 5. Thus the two outputs are $D_0=2\times3+4=10$ and $D_{\mathrm{wrong}}=2\times5+4=14$.
 
 The same scalar account from Step 1 supplies the arithmetic: $A_0=2$, $B_0=3$, $C_0=4$, so $D_0=10$. A and C use registers, WGMMA finds B in shared memory through the descriptor, and D stays in registers.
 

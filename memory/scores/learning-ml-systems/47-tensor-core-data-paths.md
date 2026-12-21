@@ -1,5 +1,19 @@
 # 第 47 章评分卡
 
+## 2026-12-20 ML-250：Ch.46 Step 5 → Ch.47 Step 4 的 128 B swizzle 与错读后果（待协调固定复审）
+
+- **范围**：只修 Ch.46 Step 5 → Ch.47 Step 4 的 descriptor 接缝与错读反例，不改其他步、其他章、其他书或 ML-251／P2。章保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。协调 finding 新增／关闭 **0／0**，ML-250 留待固定复审。
+- **机制与来源**：固定 `chapter_layout_generations/index.md` 要求 TMA 与 WGMMA 的两份 descriptor 描述同一物理排布。第 1 行逻辑 3 号块按 `3 XOR 1=2` 存入 2 号槽；无 swizzle 错读 3 号槽，拿到逻辑 2 号块的 5，所以 `Dwrong=2×5+4=14`。匹配的 128 B descriptor 读 2 号槽，取回 B0=3，所以 `D0=2×3+4=10`，仍写入 register。数值来自 `src/ml-sys/numbers.ts`，错读例明确标为构造例。
+- **舞台与接缝**：Step 4 从五相扩为六相，依次展示 B tile、descriptor、下一组、错误模式、匹配读取和正确结果。末相与 reduced-motion 同时保留 WRONG／MATCH、XOR 规则、两个槽号和 14／10。手机改为两条全宽对照行，保留同样的输入、操作和输出。Ch.46 Step 5 审计延伸到 Ch.47 Step 4，双语接缝各一条，均 `failures=[]`。
+- **独立复核**：general reviewer 首轮 **NO-GO**，指出双语 deep 把不同高度的手机面板误称为同样大小；删除该表述后，同一 reviewer 终审 **scoped GO：12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「读槽的方式错了，就会拿到 5 而不是 3，所以答案变成 14 而不是 10。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml250-step4-final-r2/report-s4.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；最低桌面／手机字 **10.2124／10 CSS px**，手机 controls 最大底边 **831.1875 < 844**。`.bot/out/ml250-ch46-seam/report-s5.json` 为 **13 entries、46 stage（含 2 reduced）＋2 seam＋8 deep states、failures=[]**。负控把 `sdo=64` 改成 65，得到 **136** 条预期失败并退出 1。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；transcript 双跑同 SHA-256 `1e162e117701f5e2685f6293e32da172bf3b792b18573ddd3daf3fac8f5960c8`、6 steps、0 flags；Step 4 readability **0**；deep-check **ok（6 steps）**；zh-check **all clear**；英文章节与中文 Step 4 三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。最初两次 transcript 默认打到 4321 的其他 server，未采用；改传本树 4995 URL 后通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml250-step4-final-r2/s4-zh-390-direct-final.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 descriptor 编码／指令／kernel／GPU、辅助技术和全站回归未运行。下一 P1 为 **ML-251**，ML-263 保持 P2 次序。
+
+| 步 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---:|---|---:|---:|---:|
+| Ch.47 Step 4（含 Ch.46 Step 5 接缝） | 12 | 读槽的方式错了，就会拿到 5 而不是 3，所以答案变成 14 而不是 10。 | 24 | 0 | 0 |
+
 ## 2026-12-18 ML-202 Step 6：scale-factor 路径与三代对照（待协调固定复审）
 
 - **范围**：只新增 Step 6 及 Step 5→6 接缝，不重写 Steps 1–5。六步机制链已闭合，但本章继续保持 `ready:false`，待协调固定复审；本段不冒充全章通过。新增／关闭协调 finding **0／0**。

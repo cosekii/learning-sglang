@@ -18,6 +18,25 @@ general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，
 截图 `.bot/out/omni215-step8-audit/s8-zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实 session／模型／GPU 未运行。
 本地页 `http://localhost:4969/learning-sglang/omni/ch/03-request-binding/?step=8`（server 轮末关闭）。
 
+## lane k2 · 2026-12-20 · ML-250：Ch.46 Step 5 → Ch.47 Step 4 的 128 B swizzle 与错读后果
+
+- **起点与范围**：HEAD＝`16e35efa68`，工作树干净。按 direction 续 **ML-250**，只修 Ch.46 Step 5 → Ch.47 Step 4 的 TMA→WGMMA descriptor 接缝与 mismatch consequence，不改其他步、其他章、其他书、ML-251 或 P2。章保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「修旧」；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-250 留待固定复审。
+- **舞台修复**：Step 4 从五相扩为六相。descriptor 卡保留第 46 章第 5 步的通用规则，并代入第 1 行逻辑 3 号块：`3 XOR 1=2`。WRONG 面板错用无 swizzle，读 3 号槽里的逻辑 2 号块 5，得到 `2×5+4=14`；MATCH 面板读 2 号槽，取回 B0=3，得到 `2×3+4=10`，仍写入 register。末相与 reduced-motion 同时保留两张面板、两个槽号和两个结果。手机改为两条全宽对照行，输入、操作和输出与桌面一致。所有数值由 `src/ml-sys/numbers.ts` 推导，错读例标为构造例。
+- **独立复核**：general reviewer 首轮 **NO-GO**，指出双语 deep 把高度 40／46 的手机面板误称为同样大小；删除该表述后，同一 reviewer 终审 **scoped GO：Ch.47 Step 4 与 Ch.46 Step 5 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「读槽的方式错了，就会拿到 5 而不是 3，所以答案变成 14 而不是 10。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/ml250-step4-final-r2/report-s4.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0；最低桌面／手机字 **10.2124／10 CSS px**，手机 controls 最大底边 **831.1875 < 844**。`.bot/out/ml250-ch46-seam/report-s5.json` 为 **13 entries、46 stage（含 2 reduced）＋2 seam＋8 deep states、failures=[]**，双语接缝都核对 XOR、两个槽号和 14。负控把 `sdo=64` 改成 65，得到 **136** 条预期失败并退出 1。
+- **硬门**：最终 `ready:false` 树上 build **145 页**；transcript 双跑同 SHA-256 `1e162e117701f5e2685f6293e32da172bf3b792b18573ddd3daf3fac8f5960c8`、6 steps、0 flags；Step 4 readability **0**；deep-check **ok（6 steps）**；zh-check **all clear**；英文章节与中文 Step 4 三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。最初两次 transcript 默认打到 4321 的其他 server，未采用；改传本树 4995 URL 后通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml250-step4-final-r2/s4-zh-390-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 descriptor 编码／指令／kernel／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一 P1 为 **ML-251**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:4995/learning-sglang/ml-sys/ch/47-tensor-core-data-paths/?step=4`；server 轮末关闭，复看前运行 `npx astro dev --background --port 4995`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.47 Step 4（含 Ch.46 Step 5 接缝） | 读槽的方式错了，就会拿到 5 而不是 3，所以答案变成 14 而不是 10。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-250，Ch.47 Step 4 接上 TMA 的 128 B swizzle，并用同一行同一块数演示错读 5→14 与匹配 3→10。
+general reviewer 修后 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml250-step4-final-r2/s4-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4995/learning-sglang/ml-sys/ch/47-tensor-core-data-paths/?step=4`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-20 · Omni-214：Ch.1 Step 29 独立输入条件与完整主路径
 
 - **起点与范围**：HEAD＝`a61c234b7f`，工作树干净。按 direction 接最老合格 **Omni-214**。原 adjudication 不在本树，按台账的「两个可去条件与幸存主路径」定位到 Ch.1 Step 29 及 Step 28→29→30 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-214 留待固定复审。
