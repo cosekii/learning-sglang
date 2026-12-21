@@ -142,9 +142,9 @@ Sources: <code>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897faf
 
 ### On the stage
 
-- The blue CE and MTP-layer cards stay trainable. The CE line says weight-change instructions reach the MTP layer from Step 4's labels.
-- The shared-tables card names the embedding and LM head. The first forward line turns token IDs into model numbers through the embedding. The second turns `draft_hidden_state` into draft scores through the shared LM head. Both use current parameter values.
-- Separate orange dashed cards and CE lines block auxiliary CE gradients into the target trunk and the shared tables. These are two distinct parameter sets.
+- The blue CE record starts with one auxiliary gradient from Step 4. The line above the cards says that this lesson has three branches.
+- The MTP branch changes from waiting to `gradient passes`, so its weights can learn. The shared-table and target-trunk branches each change from waiting to `gradient stopped`. Their forward values stay usable and unchanged.
+- On desktop, the final lines show both forward mappings: token IDs become model numbers through the embedding, and `draft_hidden_state` becomes draft scores through the shared LM head. On phones, the shared and target cards retain the forward-value labels when these two longer formulas are collapsed.
 - The final line says main RL learning still trains the target and shared tables. Blocking auxiliary CE does not freeze their weights.
 
 ### Formula and symbols

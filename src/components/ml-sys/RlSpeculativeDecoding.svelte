@@ -167,18 +167,26 @@
       ],
     },
   }, {
-    caption: 'Detach keeps forward values but stops CE updates to target and shared tables. Main RL still updates them.',
+    caption: 'Detach stops auxiliary CE at target and shared tables. Main RL still updates them.',
     captionZh: 'detach 保留前向数值，挡住辅助 CE 更新 target 和共享表。主 RL 仍更新它们。',
     title: 'Detach keeps the draft lesson on the draft', titleZh: 'detach 把 draft 的课程留在 draft',
     subtitle: 'gradient = weight-change instructions · detach stops them on this branch', subtitleZh: 'gradient = 调整权重的信号 · detach 在这条分支挡住它们',
     foot: 'Only auxiliary CE is blocked; these weights are not frozen.',
     footZh: '这里只挡辅助 CE，不是永久冻结这些权重。',
     legend: 'Blue = trainable draft · orange dashed = detached target + shared tables', legendZh: '蓝 = 可训练的 draft · 橙色虚线 = detach 的 target 和共享表',
+    carry: { en: 'one CE gradient · three branches', zh: '同一份 CE 梯度 · 三条分支' },
+    phoneGrid: true,
     nodes: [
-      { title: 'DRAFT CE', titleZh: 'DRAFT 的 CE', result: 'extra draft lesson', resultZh: '额外的 draft 课程', body: 'from Step 4', bodyZh: '来自第 4 步', tone: 'blue', compact: true },
-      { title: 'MTP LAYER', titleZh: 'MTP 层', result: 'instructions pass', resultZh: '调整权重的信号通过', body: 'weights can learn', bodyZh: '权重可以学习', tone: 'blue', compact: true },
-      { title: 'SHARED TABLES', titleZh: '共享表', result: 'embedding · LM head', resultZh: 'embedding · LM head', body: 'uses current values', bodyZh: '前向使用当前数值', tone: 'orange', compact: true, dashed: true },
-      { title: 'TARGET TRUNK', titleZh: 'TARGET 主干', result: 'detach', resultZh: 'detach', body: 'CE instructions stop', bodyZh: 'CE 的调整权重的信号停下', tone: 'orange', compact: true, dashed: true },
+      { title: 'DRAFT CE', titleZh: 'DRAFT 的 CE', result: 'CE gradient ready', resultZh: 'CE 梯度已就绪', body: 'from Step 4', bodyZh: '来自第 4 步', tone: 'blue', compact: true, showAt: 0, record: 'auxiliary-ce' },
+      { title: 'MTP LAYER', titleZh: 'MTP 层', result: 'waiting', resultZh: '等待', body: 'MTP branch', bodyZh: 'MTP 分支', tone: 'blue', compact: true, showAt: 0, record: 'mtp-gradient', frames: [
+        { at: 1, result: 'gradient passes', resultZh: '梯度通过', body: 'MTP can learn', bodyZh: 'MTP 可以学习' },
+      ] },
+      { title: 'SHARED TABLES', titleZh: '共享表', result: 'waiting', resultZh: '等待', body: 'forward values kept', bodyZh: '前向数值不变', tone: 'orange', compact: true, dashed: true, showAt: 0, record: 'shared-gradient', frames: [
+        { at: 2, result: 'gradient stopped', resultZh: '梯度停止', body: 'forward values kept', bodyZh: '前向数值不变' },
+      ] },
+      { title: 'TARGET TRUNK', titleZh: 'TARGET 主干', result: 'waiting', resultZh: '等待', body: 'forward h(a) kept', bodyZh: '前向 h(a) 不变', tone: 'orange', compact: true, dashed: true, showAt: 0, record: 'target-gradient', frames: [
+        { at: 3, result: 'gradient stopped', resultZh: '梯度停止', body: 'forward h(a) kept', bodyZh: '前向 h(a) 不变' },
+      ] },
     ],
     formulas: [
       { en: 'forward: token IDs → embedding → model numbers', zh: '前向：token ID → embedding → 模型数列' },
@@ -194,11 +202,6 @@
       foot: 'Auxiliary CE stops; the weights are not frozen.', footZh: '只挡辅助 CE，不是永久冻结权重。',
       legend: 'Blue = draft · orange dashed = detached', legendZh: '蓝 = draft · 橙色虚线 = detach',
       formulas: [
-        { en: 'IDs → embedding → model numbers', zh: 'token ID → embedding → 模型数列' },
-        { en: 'draft_hidden_state → shared LM head → scores', zh: 'draft_hidden_state → 共享 LM head → 分数' },
-        { en: 'CE → MTP layer: instructions pass', zh: 'CE → MTP 层：调整信号通过' },
-        { en: 'CE ✕→ target trunk', zh: 'CE ✕→ target 主干' },
-        { en: 'CE ✕→ shared tables', zh: 'CE ✕→ 共享表' },
         { en: 'Main RL updates target + shared tables', zh: '主 RL 更新 target 和共享表' },
       ],
     },

@@ -142,9 +142,9 @@ $$\mathcal L_{\mathrm{MTP}}=-\log p_{\mathrm{draft}}(x_{t+2}\mid u_t)$$
 
 ### 图上是什么
 
-- 蓝色 CE 和 MTP 层卡片保持可训练。CE 一行说明第 4 步标签产生的调整权重信号能到达 MTP 层。
-- 共享表卡片列出 embedding 和 LM head。第一条前向路线用 embedding 把 token ID 变成模型数列，第二条用共享 LM head 把 `draft_hidden_state` 变成 draft 分数。两者都使用当前参数值。
-- 橙色虚线卡片和两条 CE 路线分别挡住辅助 CE 通向 target 主干与共享表的梯度。这是两组不同的参数。
+- 蓝色 CE 记录先持有第 4 步的一份辅助梯度。卡片上方说明这份课程分成三条分支。
+- MTP 分支从等待变成 `gradient passes`，所以这里的权重可以学习。共享表和 target 主干分支各自从等待变成 `gradient stopped`，前向数值仍可使用且不变。
+- 桌面末相展示两条前向映射：token ID 经 embedding 变成模型数列，`draft_hidden_state` 经共享 LM head 变成 draft 分数。手机收起这两条长公式时，共享表和 target 卡片仍保留前向数值说明。
 - 最后一行说明主 RL 学习仍训练 target 和共享表。挡住辅助 CE 不等于冻结这些权重。
 
 ### 公式与符号
