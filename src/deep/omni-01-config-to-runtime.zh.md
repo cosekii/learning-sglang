@@ -1518,7 +1518,7 @@ $$11-3-3=5$$
 - R-C 是 R 的独立变化例，不沿用第 29 步的 R-A 或 R-B。它从第 28 步完整的图像＋音频＋声音请求开始，只改音频 encoder 的标记。
 - `_active = false` 是显式关闭这个 encoder 分支的开关。`input_features` 是保存在张量里的音频数据；张量就是一组按位置排列的数。每一相都保留这份数据。
 - 第一相是 `_active = true`，共有 11 次交接。第二相只把标记改成 false。第三相去掉 `preprocessing → audio_encoder`、`audio_encoder → thinker` 和 `audio_encoder → talker_ar`，得到 $11-3=8$。最后一相再次标明 7 个 stage 和 6 个进程都保留。
-- 音频 stage 框和虚线进程框不会消失或变暗，只有三条按请求选择的边消失。`input_features = 保留` 一直在图上，避免把本例误读成又一次输入缺失。
+- 音频 stage 框和虚线进程框不会消失或变暗，只有三条按请求选择的边消失。图上的 `input_features` 标签写明音频数据仍然保留，避免把本例误读成又一次输入缺失。
 
 ### 代入图上的数
 

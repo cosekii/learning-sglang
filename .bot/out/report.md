@@ -1,3 +1,24 @@
+## lane k1 · 2026-12-21 · Omni-220：Ch.1 Steps 30–31 手机首屏与接缝
+
+- **起点与范围**：HEAD＝`7983ba47e7`，工作树干净。按上一轮报告处理 **Omni-220（P2）**。基线复现 Step 30 中文 390×844 的 controls／counter 底边 **1103.984375 > 844**，英中三宽度 direct／previous 和 reduced-motion 都有同一纵向断裂；基线最大手机底边 **1178.65625**。只改 Ch.1 Step 30、接缝审查发现的 Step 31 同类手机布局，以及 Step 30 双语 deep 的视口措辞，不改其他章、其他书或 `.bot/memory/`。类型「修旧」，本轮两个 P2 单元；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-220 留待固定复审。
+- **Step 30 修复**：手机图复用 Steps 28–29 的紧凑七 stage 路线，viewBox 高度由 **560** 降为 **304**。顶部只保留一份 `input_features` 持久标签，audio 卡逐相显示 `_active = true → false`。底部保留 11→8、三条音频输入边的移除、幸存输入和 7 stage／6 process 不变；末相把两条幸存输入合并为一行，桌面机制和文字不变。loop 徽标下移 1 unit 后，英文 360 px 不再越出 SVG。
+- **Step 31 接缝修复**：独立 reviewer 首轮发现 Step 30→31 仍有同根因的 **1103.984375** 底边，按第二个 P2 一并修复。`_skip = false → true`、`_active = true`、持久输入、11→8、幸存输入和部署数量全部保留。Step 30 双语 deep 改为视口中性描述，不再把桌面 `input_features = present` 当成所有视口的逐字标签。
+- **独立复核**：general reviewer 首轮给 Step 30 **12/12**，但 Step 30→31 scoped **NO-GO**，另指出双语 deep 与手机标签不一致。逐项修复后，同一 reviewer 终审 **Steps 29→30→31 scoped GO：12/12、23/24、0 内容洞、0 最终显示洞**，must-fix 0。仅颜色图例记 1/2：Step 28 已解释灰色跨进程箭头与绿色进程内箭头，本项不挡 GO。真实儿童冷读未运行。
+- **定向审计**：Step 30 `.bot/out/omni220-after-r4/report.json` 与 Step 31 `.bot/out/omni220-step31-after-r2/report.json` 各 **28 entries、68 stage＋8 deep states、48 次机制转变、failures=[]**，M1／S0／F0／X0，负控均可检出。覆盖英中桌面、英中 360／390／430 px、direct／previous、全部 4 相、reduced-motion 和双语四宽抽屉。两步最低可见字均 **10.760176809210527 CSS px**，手机 controls 最大底边均 **843.453125 < 844**；中文 390 px direct／previous 的 controls／counter 底边降为 **802.921875**。
+- **硬门**：最终 build **145 页**；transcript 双跑同 SHA-256 `98d136a7d723ba1c3174de6c1d2bfa01e97729271009911a3bf09a6a490e7fd8`、40 steps、0 flags；Steps 30／31 readability 均 **0**；deep-check **ok（40 steps）**；zh-check **all clear**；英文章节与中文 Steps 30／31 三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni220-after-r4/s30-zh-390-direct-p3.png` 与 `.bot/out/omni220-step31-after-r2/s31-zh-390-direct-p3.png` 已生成。当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction／review 取最老合格项。
+- **复看**：`http://localhost:4969/learning-sglang/omni/ch/01-config-to-runtime/?step=30`；检查使用本树 4969 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4969`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Step 30（含 29→30） | 声音数据还在，但关掉处理声音的分支后，11 次交接少了 3 次，只剩 8 次。 | 12 | 23 | 0 | 0 |
+| Step 31（含 30→31） | 跳过处理声音的分支也会少 3 次交接，stage 和进程都没少。 | 12 | 23 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-220，并闭合 Step 30→31 的同类手机首屏问题。
+general reviewer 终审 scoped GO：12/12、23/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni220-after-r4/s30-zh-390-direct-p3.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/01-config-to-runtime/?step=30`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-21 · ML-253：Ch.46 的 TMA 寻址、异步完成与 swizzle 全链
 
 - **起点与范围**：续做上一轮指定的 **ML-253**。起点 HEAD＝`28a220c61b`，已有 A0/C0 动机和 tensor map 第二坐标两份作者提交，工作树干净。最终教程提交为 `f38e6d0199`；只改 Ch.46 组件、双语 deep、双语 MDX、`src/ml-sys/numbers.ts`、生成 transcript、定向审计和本报告，不改其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-253 留待固定复审。

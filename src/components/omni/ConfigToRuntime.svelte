@@ -397,7 +397,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 20 ? 304 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene === 38 ? 304 : scene === 39 || scene === 40 ? 302 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene === 13 || scene === 14 ? 304 : scene >= 15 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 ? 304 : scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 20 ? 304 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene === 38 ? 304 : scene === 39 || scene === 40 ? 302 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene === 13 || scene === 14 || scene === 15 || scene === 16 ? 304 : scene >= 15 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 ? 304 : scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 83 : 100) + i * (phone ? 24 : 36);
@@ -503,12 +503,12 @@
     { name: 'talker_ar', x: 160, y: 154, w: 125, h: 24, device: 'GPU 0' },
     { name: 'code2wav', x: 160, y: 186, w: 125, h: 24, device: 'GPU 0' },
   ];
-  const routeNodes = $derived(phone ? (scene === 13 || scene === 14 ? compactPhoneRoute : phoneRoute) : desktopRoute);
+  const routeNodes = $derived(phone ? (scene === 13 || scene === 14 || scene === 15 || scene === 16 ? compactPhoneRoute : phoneRoute) : desktopRoute);
   const routeNode = (name: string) => routeNodes.find((node) => node.name === name)!;
   const sharedRouteBox = $derived.by(() => {
     const talker = routeNode('talker_ar');
     const code2wav = routeNode('code2wav');
-    const compact = phone && (scene === 13 || scene === 14);
+    const compact = phone && (scene === 13 || scene === 14 || scene === 15 || scene === 16);
     return {
       x: Math.min(talker.x, code2wav.x) - 6,
       y: Math.min(talker.y, code2wav.y) - (compact ? 6 : 26),
@@ -521,7 +521,7 @@
     if (phone) {
       const ax = a.x + a.w / 2, ay = a.y + a.h;
       const bx = b.x + b.w / 2, by = b.y;
-      const compact = scene === 13 || scene === 14;
+      const compact = scene === 13 || scene === 14 || scene === 15 || scene === 16;
       const startPad = compact ? 2 : 8, endPad = compact ? 2 : 6;
       return `M ${ax} ${ay + startPad} C ${ax} ${(ay + by) / 2}, ${bx} ${(ay + by) / 2}, ${bx} ${by - endPad}`;
     }
@@ -2258,11 +2258,10 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" />
         </marker>
       </defs>
-      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 5 : 16} />
       <text data-request-variant="R-C" x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t(phone ? 'R-C · independent variant of R' : 'R-C = independent variant of R · only the audio marker changes', phone ? 'R-C = R 的独立变化例' : 'R-C = R 的独立变化例 · 只改音频标记')}</text>
       {#if phone}
-        <text x={W / 2} y="40" text-anchor="middle" class="tag">{t('_active = false · do not use this branch', '_active = false · 不用这个分支')}</text>
-        <text x={W / 2} y="58" text-anchor="middle" class="tag">{t('input_features = audio data · stays present', 'input_features = 音频数据 · 仍然保留')}</text>
+        <text data-active-false-input x={W / 2} y="40" text-anchor="middle" class="tag">{t('input_features = audio data · stays present', 'input_features = 音频数据 · 仍然保留')}</text>
       {:else}
         <text x={W / 2} y="44" text-anchor="middle" class="tag">{t('_active = false = do not use this encoder branch', '_active = false = 不使用这个 encoder 分支')}</text>
         <text x="20" y="62" class="tag">{t('input_features = audio data · it stays present', 'input_features = 音频数据 · 仍然保留')}</text>
@@ -2281,30 +2280,41 @@
         {@const audio = node.name === 'audio_encoder'}
         <g data-active-false-node={node.name}>
           <rect x={node.x} y={node.y} width={node.w} height={node.h} rx="8" fill="white" stroke="var(--line)" />
-          <text x={node.x + node.w / 2} y={node.y + (audio ? (phone ? 10 : 18) : (phone ? 14 : 32))} text-anchor="middle" class="mono strong">{node.name}</text>
+          <text x={node.x + node.w / 2} y={node.y + (audio ? (phone ? 7 : 18) : (phone ? 7 : 32))} text-anchor="middle" class="mono strong">{node.name}</text>
           {#if audio}
-            <text data-active-false-marker x={node.x + node.w / 2} y={node.y + (phone ? 25 : 42)} text-anchor="middle" class="tag strong">{phase >= 1 ? '_active = false' : '_active = true'}</text>
-            <text data-active-false-input x={node.x + node.w / 2} y={node.y + (phone ? 50 : 72)} text-anchor="middle" class="tag">input_features = {t('present', '保留')}</text>
+            <text data-active-false-marker x={node.x + node.w / 2} y={node.y + (phone ? 21 : 42)} text-anchor="middle" class="tag strong">{phase >= 1 ? '_active = false' : '_active = true'}</text>
+            {#if !phone}<text data-active-false-input x={node.x + node.w / 2} y={node.y + 72} text-anchor="middle" class="tag">input_features = {t('present', '保留')}</text>{/if}
           {:else if phone}
-            <text x={node.x + node.w / 2} y={node.y + 28} text-anchor="middle" class="tag">{node.device}</text>
+            <text x={node.x + node.w / 2} y={node.y + 21} text-anchor="middle" class="tag">{node.device}</text>
           {/if}
         </g>
       {/each}
-      <text data-active-false="edge-count" x={phone ? W / 2 : 520} y={phone ? 398 : 282} text-anchor="middle" class="legend strong">{t(`request hand-offs = ${inactiveAudioEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`, `本请求交接 = ${inactiveAudioEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`)}</text>
-      <text data-active-false="count-rule" x={phone ? W / 2 : 520} y={phone ? 424 : 306} text-anchor="middle" class="legend strong">{phase >= 2 ? t(`${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} audio = ${inactiveAudioEdgeCount}`, `${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 条音频边 = ${inactiveAudioEdgeCount}`) : t(`${COLOCATED_REQUEST_EDGE_COUNT} = 8 main + 3 below`, `${COLOCATED_REQUEST_EDGE_COUNT} = 主图 8 + 下列 3`)}</text>
-      <text x={W / 2} y={phone ? 450 : 330} text-anchor="middle" class="legend">{t('input hand-offs to talker_ar:', '进入 talker_ar 的输入交接：')}</text>
-      {#each [
-        { name: 'preprocessing', x: phone ? 150 : 170, y: phone ? 474 : 354 },
-        { name: 'image_encoder', x: phone ? 150 : 360, y: phone ? 498 : 354 },
-        { name: 'audio_encoder', x: phone ? 150 : 550, y: phone ? 522 : 354 },
-      ] as input}
-        {@const pruned = phase >= 2 && input.name === 'audio_encoder'}
-        {#if !pruned}<text data-active-false-input-edge={input.name} data-active="true" x={input.x} y={input.y} text-anchor="middle" class="tag">{input.name} → talker_ar</text>{/if}
-      {/each}
+      <text data-active-false="edge-count" x={phone ? W / 2 : 520} y={phone ? 224 : 282} text-anchor="middle" class="legend strong">{t(`request hand-offs = ${inactiveAudioEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`, `本请求交接 = ${inactiveAudioEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`)}</text>
+      <text data-active-false="count-rule" x={phone ? W / 2 : 520} y={phone ? 240 : 306} text-anchor="middle" class="legend strong">{phase >= 2 ? t(`${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} audio = ${inactiveAudioEdgeCount}`, `${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 条音频边 = ${inactiveAudioEdgeCount}`) : t(`${COLOCATED_REQUEST_EDGE_COUNT} = 8 main + 3 below`, `${COLOCATED_REQUEST_EDGE_COUNT} = 主图 8 + 下列 3`)}</text>
+      {#if phone}
+        {#if phase >= 3}
+          <text data-active-false-input-edge="preprocessing,image_encoder" data-active="true" x={W / 2} y="256" text-anchor="middle" class="tag">preprocessing + image_encoder → talker_ar</text>
+        {:else}
+          {#each ['preprocessing', 'image_encoder', 'audio_encoder'] as name, i}
+            {@const pruned = phase >= 2 && name === 'audio_encoder'}
+            {#if !pruned}<text data-active-false-input-edge={name} data-active="true" x={W / 2} y={256 + i * 16} text-anchor="middle" class="tag">{name} → talker_ar</text>{/if}
+          {/each}
+        {/if}
+      {:else}
+        <text x={W / 2} y="330" text-anchor="middle" class="legend">{t('input hand-offs to talker_ar:', '进入 talker_ar 的输入交接：')}</text>
+        {#each [
+          { name: 'preprocessing', x: 170 },
+          { name: 'image_encoder', x: 360 },
+          { name: 'audio_encoder', x: 550 },
+        ] as input}
+          {@const pruned = phase >= 2 && input.name === 'audio_encoder'}
+          {#if !pruned}<text data-active-false-input-edge={input.name} data-active="true" x={input.x} y="354" text-anchor="middle" class="tag">{input.name} → talker_ar</text>{/if}
+        {/each}
+      {/if}
       {#if phase >= 3}
         <text data-active-false="deployment-summary" x={W / 2} y={H - 26} text-anchor="middle" class="legend strong">{t(`${COLOCATED_STAGE_COUNT} stages · ${COLOCATED_PROCESS_COUNT} processes · unchanged`, `${COLOCATED_STAGE_COUNT} 个 stage · ${COLOCATED_PROCESS_COUNT} 个进程 · 都不变`)}</text>
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Public code test · the map gives ${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} = ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT}.`, `公开代码测试 · 本图推出 ${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} = ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT}。`)}</text>
+      {#if !phone || phase >= 2}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Public code test · the map gives ${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} = ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT}.`, `公开代码测试 · 本图推出 ${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} = ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT}。`)}</text>{/if}
       {:else if scene === 16}
       <defs>
         <marker id="skip-marker-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -2314,11 +2324,10 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" />
         </marker>
       </defs>
-      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 5 : 16} />
       <text data-request-variant="R-D" x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t(phone ? 'R-D · Step 28 route · only _skip changes' : 'R-D = independent variant of R · Step 28 route · only _skip changes', phone ? 'R-D · 第 28 步路线 · 只改 _skip' : 'R-D = R 的独立变化例 · 第 28 步路线 · 只改 _skip 标记')}</text>
       {#if phone}
-        <text x={W / 2} y="40" text-anchor="middle" class="tag">{t('_skip = true · stop the audio-to-number encoder', '_skip = true · 停止把声音变成数字的 encoder')}</text>
-        <text x={W / 2} y="58" text-anchor="middle" class="tag">{t('_active = true · input_features = audio data', '_active = true · input_features = 音频数据')}</text>
+        <text data-skip-marker-input x={W / 2} y="40" text-anchor="middle" class="tag">{t('_active = true · input_features = audio data', '_active = true · input_features = 音频数据')}</text>
       {:else}
         <text x={W / 2} y="44" text-anchor="middle" class="tag">{t('_skip = true = do not run this audio-to-number encoder', '_skip = true = 不运行这个把声音变成数字的 encoder')}</text>
         <text x="20" y="62" class="tag">{t('_active = true · input_features = audio data · both stay', '_active = true · input_features = 音频数据 · 两者都保留')}</text>
@@ -2337,30 +2346,41 @@
         {@const audio = node.name === 'audio_encoder'}
         <g data-skip-marker-node={node.name}>
           <rect x={node.x} y={node.y} width={node.w} height={node.h} rx="8" fill="white" stroke="var(--line)" />
-          <text x={node.x + node.w / 2} y={node.y + (audio ? (phone ? 10 : 18) : (phone ? 14 : 32))} text-anchor="middle" class="mono strong">{node.name}</text>
+          <text x={node.x + node.w / 2} y={node.y + (audio ? (phone ? 7 : 18) : (phone ? 7 : 32))} text-anchor="middle" class="mono strong">{node.name}</text>
           {#if audio}
-            <text data-skip-marker-marker x={node.x + node.w / 2} y={node.y + (phone ? 25 : 42)} text-anchor="middle" class="tag strong">{phase >= 1 ? '_skip = true' : '_skip = false'}</text>
-            <text data-skip-marker-input x={node.x + node.w / 2} y={node.y + (phone ? 50 : 72)} text-anchor="middle" class="tag">input_features = {t('present', '保留')}</text>
+            <text data-skip-marker-marker x={node.x + node.w / 2} y={node.y + (phone ? 21 : 42)} text-anchor="middle" class="tag strong">{phase >= 1 ? '_skip = true' : '_skip = false'}</text>
+            {#if !phone}<text data-skip-marker-input x={node.x + node.w / 2} y={node.y + 72} text-anchor="middle" class="tag">input_features = {t('present', '保留')}</text>{/if}
           {:else if phone}
-            <text x={node.x + node.w / 2} y={node.y + 28} text-anchor="middle" class="tag">{node.device}</text>
+            <text x={node.x + node.w / 2} y={node.y + 21} text-anchor="middle" class="tag">{node.device}</text>
           {/if}
         </g>
       {/each}
-      <text data-skip-marker="edge-count" x={phone ? W / 2 : 520} y={phone ? 398 : 282} text-anchor="middle" class="legend strong">{t(`request hand-offs = ${inactiveAudioEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`, `本请求交接 = ${inactiveAudioEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`)}</text>
-      <text data-skip-marker="count-rule" x={phone ? W / 2 : 520} y={phone ? 424 : 306} text-anchor="middle" class="legend strong">{phase >= 2 ? t(`${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} audio = ${inactiveAudioEdgeCount}`, `${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 条音频边 = ${inactiveAudioEdgeCount}`) : t(`${COLOCATED_REQUEST_EDGE_COUNT} = 8 main + 3 below`, `${COLOCATED_REQUEST_EDGE_COUNT} = 主图 8 + 下列 3`)}</text>
-      <text x={W / 2} y={phone ? 450 : 330} text-anchor="middle" class="legend">{t('input hand-offs to talker_ar:', '进入 talker_ar 的输入交接：')}</text>
-      {#each [
-        { name: 'preprocessing', x: phone ? 150 : 170, y: phone ? 474 : 354 },
-        { name: 'image_encoder', x: phone ? 150 : 360, y: phone ? 498 : 354 },
-        { name: 'audio_encoder', x: phone ? 150 : 550, y: phone ? 522 : 354 },
-      ] as input}
-        {@const pruned = phase >= 2 && input.name === 'audio_encoder'}
-        {#if !pruned}<text data-skip-marker-input-edge={input.name} data-active="true" x={input.x} y={input.y} text-anchor="middle" class="tag">{input.name} → talker_ar</text>{/if}
-      {/each}
+      <text data-skip-marker="edge-count" x={phone ? W / 2 : 520} y={phone ? 224 : 282} text-anchor="middle" class="legend strong">{t(`request hand-offs = ${inactiveAudioEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`, `本请求交接 = ${inactiveAudioEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`)}</text>
+      <text data-skip-marker="count-rule" x={phone ? W / 2 : 520} y={phone ? 240 : 306} text-anchor="middle" class="legend strong">{phase >= 2 ? t(`${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} audio = ${inactiveAudioEdgeCount}`, `${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 条音频边 = ${inactiveAudioEdgeCount}`) : t(`${COLOCATED_REQUEST_EDGE_COUNT} = 8 main + 3 below`, `${COLOCATED_REQUEST_EDGE_COUNT} = 主图 8 + 下列 3`)}</text>
+      {#if phone}
+        {#if phase >= 3}
+          <text data-skip-marker-input-edge="preprocessing,image_encoder" data-active="true" x={W / 2} y="256" text-anchor="middle" class="tag">preprocessing + image_encoder → talker_ar</text>
+        {:else}
+          {#each ['preprocessing', 'image_encoder', 'audio_encoder'] as name, i}
+            {@const pruned = phase >= 2 && name === 'audio_encoder'}
+            {#if !pruned}<text data-skip-marker-input-edge={name} data-active="true" x={W / 2} y={256 + i * 16} text-anchor="middle" class="tag">{name} → talker_ar</text>{/if}
+          {/each}
+        {/if}
+      {:else}
+        <text x={W / 2} y="330" text-anchor="middle" class="legend">{t('input hand-offs to talker_ar:', '进入 talker_ar 的输入交接：')}</text>
+        {#each [
+          { name: 'preprocessing', x: 170 },
+          { name: 'image_encoder', x: 360 },
+          { name: 'audio_encoder', x: 550 },
+        ] as input}
+          {@const pruned = phase >= 2 && input.name === 'audio_encoder'}
+          {#if !pruned}<text data-skip-marker-input-edge={input.name} data-active="true" x={input.x} y="354" text-anchor="middle" class="tag">{input.name} → talker_ar</text>{/if}
+        {/each}
+      {/if}
       {#if phase >= 3}
         <text data-skip-marker="deployment-summary" x={W / 2} y={H - 26} text-anchor="middle" class="legend strong">{t(`${COLOCATED_STAGE_COUNT} stages · ${COLOCATED_PROCESS_COUNT} processes · unchanged`, `${COLOCATED_STAGE_COUNT} 个 stage · ${COLOCATED_PROCESS_COUNT} 个进程 · 都不变`)}</text>
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Public route test · precedence from source.' : 'Public _skip route test + source-derived precedence; no model run.', '公开路线测试 + 源码推演的优先顺序；没有运行模型。')}</text>
+      {#if !phone || phase >= 2}<text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Public route test · precedence from source.' : 'Public _skip route test + source-derived precedence; no model run.', '公开路线测试 + 源码推演的优先顺序；没有运行模型。')}</text>{/if}
       {:else if scene === 17}
       <defs>
         <marker id="wait-source-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">

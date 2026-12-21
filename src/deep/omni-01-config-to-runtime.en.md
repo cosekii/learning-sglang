@@ -1515,7 +1515,7 @@ The guide above the stage keeps one main example, request R (image + audio + que
 - R-C is an independent variant of R, not Step 29's R-A or R-B. It starts with Step 28's full image + audio + sound request and changes only the audio encoder's marker.
 - `_active = false` is an explicit off switch for this encoder branch. `input_features` is audio data stored in a tensor, a block of numbers. The tensor stays present in every phase.
 - The first phase has `_active = true` and all eleven hand-offs. The second changes only the marker to false. The third removes `preprocessing → audio_encoder`, `audio_encoder → thinker`, and `audio_encoder → talker_ar`, giving $11-3=8$. The final phase repeats that all seven stages and six processes remain.
-- The audio stage box and its dashed process outline do not disappear or dim. Only the three request-dependent edges disappear. The visible `input_features = present` label prevents the picture from being read as another missing-input case.
+- The audio stage box and its dashed process outline do not disappear or dim. Only the three request-dependent edges disappear. The visible `input_features` label says that the audio data stays present, so this is not another missing-input case.
 
 ### The numbers on the stage
 
