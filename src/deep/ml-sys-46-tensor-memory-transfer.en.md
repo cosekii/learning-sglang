@@ -253,7 +253,7 @@ Step 5 opens the physical layout inside that readable tile. The descriptor's 128
 - The left panel is an explicitly labelled **comparison without swizzle**: logical chunk 3 would occupy slot 3 on every row and therefore use the same bank group every time. The right panel starts with the same input order, then applies the mode. Its records change from slot 3 on every row to `3 XOR row`, so the same logical chunk changes storage position.
 - The final slot sequence in row order is `3, 2, 1, 0, 7, 6, 5, 4`: all eight slots and all eight bank groups appear once. Desktop writes both the before and after sequences and shows the binary substitutions for rows 1, 4 and 7: `011 XOR 001 = 010`, `011 XOR 100 = 111` and `011 XOR 111 = 100`. Phones keep the same records and slot values in compact form.
 - One eight-row group holds `8 × 128 B = 1,024 B`. Both desktop and phone show `128 ÷ 8 = 16` groups and `16 × 1,024 B = 16,384 B = 16 KiB`; phones abbreviate the second result as 16 KiB without repeating the exact byte count. The values and logical labels have not changed.
-- The closing hand-off names register fragment or TMEM locations, whose named coordinates Ch. 44 introduced. The caption says that the done wait precedes reads into those locations. The stage does not show the load instructions. Step 4's done wait still comes before every read, including reads that use this swizzle rule.
+- The closing hand-off names Ch. 47 Step 4's WGMMA descriptor. TMA and WGMMA use separate descriptors for separate instructions, but both must describe the same 128 B physical arrangement. Step 4's done wait still comes before every read. The stage does not show the WGMMA instruction or a mismatch yet.
 - A footnote fixes the constructed destination as **1,024-byte aligned**, so NVIDIA's base offset is 0. This condition is required for the displayed XOR sequence. The final phase moves the blue highlight from the right panel to the newly revealed group and payload account.
 
 ### Formula and symbols
@@ -303,7 +303,7 @@ The CUDA field is `swizzle = CU_TENSOR_MAP_SWIZZLE_128B`. This example's inner b
 
 With the source discussion's 4-byte bank granularity, one 16 B chunk covers four banks. **Derived · not drawn:** slot $s$ corresponds to banks $4s$ through $4s+3$. Thus the eight slots represent eight disjoint four-bank groups. The stage names the groups but does not print these bank numbers or claim a cycle count.
 
-Every operation that reads the tile must use the same swizzle mode to recover the intended logical value. The register-fragment and TMEM hand-off uses Ch. 44's coordinate systems; their load instructions and hardware-specific layout requirements are not drawn.
+Every operation that reads the tile must use the same swizzle mode to recover the intended logical value. The next consumer is Ch. 47 Step 4's WGMMA instruction. Its matrix descriptor is separate from TMA's descriptor, but its 128 B mode must agree with the physical tile written here.
 
 ### Source and scope
 
@@ -313,4 +313,4 @@ Every operation that reads the tile must use the same swizzle mode to recover th
 
 ### Next
 
-The draft now closes the planned chain: the descriptor supplies the address and swizzle rules, TMA gathers and permutes the tile, the done wait completes, and a later calculation can read the 16 KiB tile into a register fragment or TMEM. There is no ready successor chapter and no deferred question on the stage.
+Ch. 47 Step 4 continues with the same physical tile. A separate WGMMA descriptor repeats the 128 B rule and finds B0=3. A constructed no-swizzle mismatch then reads a different logical chunk and changes the arithmetic result. The chapter remains a draft with no ready navigation successor.

@@ -345,7 +345,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${phase} blue key missing`);
           if (state.visibleText.includes('CU_TENSOR_MAP')) fail(scope, 'CUDA enum leaked onto the single-term stage');
           if (phase === FINAL_PHASE) {
-            for (const required of ['128 B SWIZZLE', '16 B', '3,2,1,0,7,6,5,4', '1,024 B', '16 KiB', '128 ÷ 8', lang === 'zh' ? '对照' : 'comparison', lang === 'zh' ? '完成' : 'done', 'register', width < 600 ? 'base = 0' : 'base offset = 0']) {
+            for (const required of ['128 B SWIZZLE', '16 B', '3,2,1,0,7,6,5,4', '1,024 B', '16 KiB', '128 ÷ 8', 'Ch. 47 Step 4', lang === 'zh' ? '同样 128 B 模式' : 'same 128 B mode', lang === 'zh' ? '对照' : 'comparison', lang === 'zh' ? '完成' : 'done', width < 600 ? 'base = 0' : 'base offset = 0']) {
               if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
@@ -448,7 +448,7 @@ async function seamEntry(lang) {
       await page.goto(`${BASE}?step=5`);
       await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '4' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
       const current = await page.evaluate(stateExpression);
-      for (const required of ['128 B SWIZZLE', '3,2,1,0,7,6,5,4', '16 KiB', 'register']) if (!current.visibleText.includes(required)) fail(scope, `Step 5 missing ${required}`);
+      for (const required of ['128 B SWIZZLE', '3,2,1,0,7,6,5,4', '16 KiB', 'WGMMA']) if (!current.visibleText.includes(required)) fail(scope, `Step 5 missing ${required}`);
       const constructedMarker = lang === 'zh' ? '教学例' : 'teaching example';
       if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
       seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
@@ -534,7 +534,7 @@ async function deepEntry(lang, width, height) {
       if (!record.text.includes(lang === 'zh' ? '已等待' : 'waited')) fail(scope, 'deep completion outcome missing');
     }
     if (STEP === 5) {
-      for (const required of ['CU_TENSOR_MAP_SWIZZLE_128B', '1,024', '16,384', '3, 2, 1, 0, 7, 6, 5, 4', 'register', 'TMEM']) {
+      for (const required of ['CU_TENSOR_MAP_SWIZZLE_128B', '1,024', '16,384', '3, 2, 1, 0, 7, 6, 5, 4', 'WGMMA', lang === 'zh' ? '第 47 章第 4 步' : 'Ch. 47 Step 4', lang === 'zh' ? '两份' : 'separate']) {
         if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
       }
       if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');

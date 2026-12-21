@@ -253,7 +253,7 @@ cp.async.bulk.tensor.2d.shared::cta.global.mbarrier::complete_tx::bytes.tile
 - 左面板明确标为**不做 swizzle 的对照**：逻辑 3 号块每行都在 3 号槽，因此每次使用同一组 bank。右面板先保留同样的输入顺序，再应用这个模式。记录从每行 3 号槽变为 `3 XOR 行号`，同一个逻辑小块因而改变存储位置。
 - 按行排列的最终槽号序列是 `3, 2, 1, 0, 7, 6, 5, 4`：8 个槽和 8 组 bank 各出现一次。桌面写出变化前后的两个序列，并给出第 1、4、7 行的二进制代入：`011 XOR 001 = 010`、`011 XOR 100 = 111`、`011 XOR 111 = 100`。手机保留相同记录和槽号，只改用紧凑写法。
 - 八行一组有 `8 × 128 B = 1,024 B`。桌面和手机都写出 `128 ÷ 8 = 16` 组和 `16 × 1,024 B = 16,384 B = 16 KiB`；手机第二项只写 16 KiB，不重复精确字节数。值和逻辑标签都没有改变。
-- 收尾交给 register fragment 或 TMEM 的位置，它们的具名坐标已在第 44 章介绍。caption 写明完成等待先于读入这些位置。舞台没有画出具体读取指令。每次读取仍先经过第 4 步的完成等待，包括使用这条 swizzle 规则的读取。
+- 收尾交给第 47 章第 4 步的 WGMMA descriptor。TMA 和 WGMMA 是两条不同指令，各用一份 descriptor，但两份 descriptor 必须描述同一种 128 B 物理排布。每次读取仍先经过第 4 步的完成等待。舞台还没有画出 WGMMA 指令或错配反例。
 - 脚注把构造的目的地固定为 **1,024-byte 对齐**，所以 NVIDIA 的 base offset 为 0。这个条件是上述 XOR 序列成立的前提。最后一相把蓝色高亮从右面板移到新出现的分组和数据量账。
 
 ### 公式和符号
@@ -303,7 +303,7 @@ CUDA 字段写作 `swizzle = CU_TENSOR_MAP_SWIZZLE_128B`。本例内层 box 宽�
 
 按来源讨论的 4-byte bank 粒度，一个 16 B 小块覆盖四个 bank。**图外推导：**槽 $s$ 对应 banks $4s$ 到 $4s+3$，所以 8 个槽代表 8 组互不重叠的四 bank。舞台只写 bank 组，不列这些编号，也不声称周期数。
 
-每个读取这个 tile 的操作都必须使用相同的 swizzle 模式，才能取回想要的逻辑值。register fragment 和 TMEM 的交接使用第 44 章的坐标系统；具体读取指令和硬件布局要求没有画出。
+每个读取这个 tile 的操作都必须使用相同的 swizzle 模式，才能取回想要的逻辑值。下一个消费者是第 47 章第 4 步的 WGMMA 指令。它的矩阵 descriptor 与 TMA 的 descriptor 是两份记录，但它的 128 B 模式必须与这里写入的物理 tile 一致。
 
 ### 来源和边界
 
@@ -313,4 +313,4 @@ CUDA 字段写作 `swizzle = CU_TENSOR_MAP_SWIZZLE_128B`。本例内层 box 宽�
 
 ### 接下来
 
-草稿至此闭合规划中的链路：descriptor 提供地址和 swizzle 规则，TMA 收拢并重排 tile，完成等待结束，后续计算可以把 16 KiB tile 读入 register fragment 或 TMEM。没有 ready 的后续章，舞台也不留下推迟回答的问题。
+第 47 章第 4 步接着使用同一个物理 tile。另一份 WGMMA descriptor 重复 128 B 规则并找到 B0=3；随后用构造的无 swizzle 错配反例读到另一个逻辑小块，改变算术结果。本章仍是草稿，没有 ready 的后续导航。

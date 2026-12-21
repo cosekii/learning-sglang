@@ -163,10 +163,10 @@
       phoneZh: '每 8 行重复 · 槽号 = 逻辑块号 XOR（行号 mod 8）',
     },
     {
-      en: 'Rows 0–7 put chunk 3 in all eight slots; the rule repeats through row 127. Step 4’s wait still comes first.',
-      phoneEn: '8 slots · repeats to r127 · wait first',
-      zh: '第 0–7 行让 3 号块遍历 8 槽；规则重复到第 127 行。读取仍先等完成。',
-      phoneZh: '8 槽 · 重复到第 127 行 · 先等完成',
+      en: 'Rows 0–7 put chunk 3 in all eight slots. Ch. 47 Step 4 must read them with the same 128 B mode.',
+      phoneEn: 'two descriptors · same 128 B mode · done wait first',
+      zh: '第 0–7 行让 3 号块遍历 8 槽。第 47 章第 4 步必须用同样的 128 B 模式读取。',
+      phoneZh: '第 47 章第 4 步 · 同样 128 B 模式 · 先等完成',
     },
   ];
   const steps = [{
@@ -186,8 +186,8 @@
     captionZh: `异步拷贝完成后，后续计算才能读取 tile。`,
     actions: completionActions, desktopH: 560, phoneH: 368,
   }, {
-    caption: `TMA's 128 B swizzle mode moves 16 B chunks to new slots within each row. Names and values stay unchanged; done precedes reads into register fragment or TMEM locations.`,
-    captionZh: `TMA 的 128 B swizzle 模式把每行的 16 B 小块移到新槽位。名字和值不变；完成后才读入 register fragment 或 TMEM 的位置。`,
+    caption: `TMA's 128 B swizzle mode moves 16 B chunks to new slots within each row. Chapter 47 Step 4 reads them with the same 128 B mode.`,
+    captionZh: `TMA 的 128 B swizzle 模式把每行的 16 B 小块移到新槽位。第 47 章第 4 步用同样的 128 B 模式读取。`,
     actions: swizzleActions, desktopH: 620, phoneH: 368,
   }];
 
@@ -839,7 +839,7 @@
               <text x="6" y="326" class="pt">·</text>
               <text x="14" y="326" class="mono">8 {t('rows', '行')} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B · 128 ÷ 8 = {TMA_SWIZZLE_PATTERN_COUNT} {t('groups', '组')}</text>
               <text x="6" y="342" class="pt">·</text>
-              <text x="14" y="342" class="mono">{TMA_SWIZZLE_PATTERN_COUNT} × {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B = {TMA_PAYLOAD_KIB} KiB → register/TMEM</text>
+              <text x="14" y="342" class="mono">{TMA_SWIZZLE_PATTERN_COUNT} × {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B = {TMA_PAYLOAD_KIB} KiB → Ch. 47 Step 4</text>
             {:else}
               <text x="20" y="504" class="pt">·</text>
               <text x="30" y="504" class="mono">{t('without', '不做')} = {TMA_SWIZZLE_UNSWIZZLED_SLOTS.join(',')} → {t('same bank group on every row', '每行都是同一组 bank')}</text>
@@ -847,14 +847,14 @@
               <text x="30" y="530" class="mono">{t('with', '做')} = {TMA_SWIZZLE_SLOT_SEQUENCE.join(',')} → {t('all eight bank groups', '遍历全部 8 组 bank')}</text>
               <text x="20" y="556" class="pt">·</text>
               <text x="30" y="556" class="mono">{TMA_SWIZZLE_PATTERN_ROWS} {t('rows', '行')} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B · 128 ÷ 8 = {TMA_SWIZZLE_PATTERN_COUNT} {t('groups', '组')}</text>
-              <text x="30" y="580" class="mono">{TMA_SWIZZLE_PATTERN_COUNT} {t('groups', '组')} × {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B = {fmt(TMA_PAYLOAD_BYTES)} B = {TMA_PAYLOAD_KIB} KiB → register fragment / TMEM · {t('Step 4 done wait first', '先等第 4 步完成')}</text>
+              <text x="30" y="580" class="mono">{TMA_SWIZZLE_PATTERN_COUNT} × {fmt(TMA_SWIZZLE_PATTERN_BYTES)} B = {TMA_PAYLOAD_KIB} KiB → Ch. 47 Step 4 · {t('WGMMA descriptor · same 128 B mode · done first', 'WGMMA descriptor · 同样 128 B 模式 · 先等完成')}</text>
             {/if}
           </g>
         {/if}
         {#if !phone}
           <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t(`teaching example · dstMem aligned to ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B · base offset = ${TMA_SWIZZLE_BASE_OFFSET}`, `教学例 · dstMem 按 ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B 对齐 · base offset = ${TMA_SWIZZLE_BASE_OFFSET}`)}</text>
         {/if}
-        <text x={phone ? 150 : 360} y={H - 10} class="footnote" text-anchor="middle">{phone ? t(`teaching example · dstMem ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B-aligned · base = ${TMA_SWIZZLE_BASE_OFFSET}`, `教学例 · dstMem 按 ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B 对齐 · base = ${TMA_SWIZZLE_BASE_OFFSET}`) : t('no GPU or timing measured · register / TMEM locations: Ch. 44', '未测 GPU 或耗时 · register／TMEM 位置见第 44 章')}</text>
+        <text x={phone ? 150 : 360} y={H - 10} class="footnote" text-anchor="middle">{phone ? t(`teaching example · dstMem ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B-aligned · base = ${TMA_SWIZZLE_BASE_OFFSET}`, `教学例 · dstMem 按 ${fmt(TMA_SWIZZLE_DST_ALIGNMENT_BYTES)} B 对齐 · base = ${TMA_SWIZZLE_BASE_OFFSET}`) : t('no GPU or timing measured · TMA and WGMMA use separate descriptors', '未测 GPU 或耗时 · TMA 和 WGMMA 各用一份 descriptor')}</text>
       {/if}
     </svg>
   </div>
