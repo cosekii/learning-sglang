@@ -313,40 +313,58 @@ curl --fail-with-body --no-buffer http://<node0-ip>:8080/v1/chat/completions \
 
 来源：`Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:85-95`；`ai-dynamo/dynamo@670661f6` 的 `launch/dynamo-run/src/input/http.rs:15-22,85-108`；`zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174`；`zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299`。
 
-## 第 8 步 · rank 0 把工作交给 TP 组
+## 第 8 步 · 同一个 rid 走完整条请求路
 
-**一句话。** 本地 ZMQ 把 token ID 交给 node 0 的 rank 0 调度器，再由它交给 8 个 TP worker，最后由 node 0 的 HTTP 路径按 SSE delta 返回答案。
+**一句话。** 把第 7 步的请求起别名 `rid=r0`，最后的输出 token 起别名 `t0`；同一份记录从 HTTP 的 `accepted` 走到客户端的 `done`。
 
 ### 图上是什么
 
-- 蓝色输入路接着第 7 步的 `stream:true` 请求。node 0 把文本转成 token ID，本地 ZMQ 再把这些 ID 交给 rank 0 的 scheduler。ZMQ 是本机进程之间传消息的 socket，第 1 本 Ch. 9 Steps 6–9 已画过这种通道。
-- TP 组的盒子画成打开的：每台节点一行 4 个 worker，node 0 是 r0–r3，node 1 是 r4–r7。`NODE 0 · LEADER` 和 `rank 0 · assigns work` 标明 leader 给 worker 派活，不是第 9 个 worker；固定源码把这个进程叫 scheduler。跨 rank 交接由 leader 经 torch distributed 把活交给 node 1 的 worker。worker 计算时交换张量，本书第 4 章第 4、6 步已经讲过。
-- 橙色输出路把新 token ID 送回 rank 0。本地 ZMQ 把它交给 node 0 的返回路径，转成文本后再按 SSE delta 发给客户端。
-- 两排画的是同一组节点和 worker 的输入、输出时刻。本图不展开序列化、socket 缓冲、取消和错误路径。
+- `rid` 是请求标识。顶行把请求 `r0` 和 worker `r0` 分开，后者是 TP rank 0。固定 HTTP handler 会生成 UUID，SGLang adapter 把它当作内部 `rid`；图里的 `r0` 只是教程给这个生成值起的短别名。
+- 蓝色输入路让 `rid=r0` 经过 node 0 的 HTTP 预处理、本地 ZMQ 和 rank 0 scheduler，到达 8 个 TP worker。ZMQ 是本机进程之间传消息的 socket，第 1 本 Ch. 9 Steps 6–9 已画过这种通道。
+- TP 组保留第 5 步的 rank：node 0 是 r0–r3，node 1 是 r4–r7。leader 负责派活，不是第 9 个 worker。非 0 节点经 leader 的 PyTorch distributed 路径接收工作；worker 计算时交换张量，本书第 4 章第 4、6 步已经讲过。
+- 橙色返回路让同一个请求经过 rank 0 和 node 0 的 HTTP 返回路径。`t0` 是这条四 token 构造流中最后一个数值 token ID 的别名。TP worker 产生它，rank 0 送回它，HTTP 把它变成 delta 文本，客户端再收到 `[DONE]` 并走到 `done`。
+- 常驻跟踪行写出 `rid=r0` 当前的 `owner` 和 `state`。这七个 owner/state 标签是构造的教学状态，不是额外的 Dynamo 协议事件。SSE 传文本和 `[DONE]`，不会把内部 `rid` 或数值 token ID 以这些别名传出去。
 
 ### 公式与符号
+
+$$Q_p=(\mathrm{rid}=r0,\ \mathrm{owner}=o_p,\ \mathrm{state}=s_p),\qquad \mathrm{token}_{\mathrm{last}}(Q_6)=t0$$
 
 $$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=R_0\cup R_1=\{0,1,\ldots,7\}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
+| $Q_p$ | 第 $p$ 相的构造请求记录 | 本步，第 0–6 相 |
+| $o_p$ | 当前持有请求的组件 | 图上的跟踪行 |
+| $s_p$ | 这次交接的构造状态 | `accepted`、`running`、`token`、`delta` 或 `done` |
+| $r0$ | 教程给生成的内部请求 UUID 起的别名 | 本构造例 |
+| $t0$ | 教程给最后一个数值输出 token ID 起的别名 | 本构造的四 token 流 |
 | $r_{\mathrm{leader}}$ | 其 scheduler 负责本次请求交接的 TP rank | 固定版本配置，0 |
 | $R_{\mathrm{compute}}$ | 参加本次 TP 计算的 rank 集合 | 第 5 步 |
 | $R_0,R_1$ | 两台节点上的 rank 集合 | 第 5 步，各 4 个 |
 
 ### 代入图上的数
 
-$$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=\{0,1,2,3\}\cup\{4,5,6,7\}$$
+| 相位 | owner | state | `rid=r0` 在图上的变化 |
+|---|---|---|---|
+| 0 | HTTP | `accepted` | node 0 接收请求，把文本预处理成 token ID |
+| 1 | rank 0 | `running` | 本地 ZMQ 把工作交给 leader scheduler |
+| 2 | TP worker | `running` | 8 个 rank 为同一个请求计算 |
+| 3 | TP worker | `token` | worker 产生最后 token，别名为 `t0` |
+| 4 | rank 0 | `token` | leader 经本地 ZMQ 送回 `t0` |
+| 5 | HTTP | `delta` | node 0 把 `t0` 变成 SSE 文本 delta |
+| 6 | 客户端 | `done` | 末个 delta 和 `[DONE]` 结束这个请求 |
 
-固定版本的 `zmq_sockets` 创建本机输入、输出 socket。input loop 取出 token ID，把内部 SGLang 请求设为 `stream=true`，再发给 rank 0 的 scheduler。output loop 读取 scheduler 输出，只把新增的 token ID 送回响应管线。HTTP 管线随后返回一串 `NvCreateChatCompletionStreamResponse`。
+真实路径会创建 context ID、排队一条响应通道、插入 active-request 记录，再用返回的 `rids` 找回请求。图上把这些操作映射成上面的构造状态。固定 output loop 从累计 `decode_ids` 中切出新增数值 ID；一次输出可以装多个 ID，所以 `t0` 不表示每条消息必定只有一个 token。
 
-多节点配置明确写道：非 0 节点从 leader 的 PyTorch distributed 路径接收工作，不直接从用户接收。这就是图上的跨 rank 交接。TP worker 还用 torch distributed 和 NCCL 交换张量。本章不给这两条路径分配耗时。
+### 来源边界 · 图外说明
+
+固定 HTTP chunk 另有外部格式的 ID 和 `choices[].delta.content`；内部 `rid` 和数值 token ID 不会以这些名字变成 SSE 字段。SGLang 的结束处理会移除 active request，HTTP monitor 再在上游流结束后追加 `[DONE]`。本图不说 TP worker 会发出 `[DONE]`，也不说 SGLang 原始 finish reason 会原样传到客户端。序列化、socket 缓冲、取消和错误路径仍不展开。
 
 ### 接下来
 
-请求和回答流的路径已经展开。下一步就在同一条流上测量 delta 的到达时刻。
+第 9 步让 `rid=r0` 继续留在同一条四 token 流上，并把 `t0` 标在 325 ms 的末个 delta。客户端测量全部 4 次到达。
 
-来源：`ai-dynamo/dynamo@670661f6` 的 `launch/dynamo-run/src/input/http.rs:15-22,85-108`、`launch/dynamo-run/src/lib.rs:235-250`、`lib/llm/src/engines/sglang/worker.rs:305-324,425-443,588-758`；第 1 本 Ch. 9 Steps 6–9；本书第 4 章第 4、6 步。
+来源：`ai-dynamo/dynamo@670661f6` 的 `launch/dynamo-run/src/input/http.rs:15-22,85-108`、`launch/dynamo-run/src/lib.rs:235-250`、`lib/llm/src/engines/sglang/engine.rs:71-85`、`lib/llm/src/engines/sglang/worker.rs:88-99,226-245,305-324,425-443,588-758`、`lib/llm/src/http/service/openai.rs:214-275,400-479`、`lib/llm/src/backend.rs:121-216`、`lib/llm/src/protocols/openai/chat_completions/delta.rs:92-166`；第 1 本 Ch. 9 Steps 6–9；本书第 4 章第 4、6 步。
 
 ## 第 9 步 · 在客户端测量同一条流
 
@@ -354,7 +372,7 @@ $$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=\{0,1,2,3\}\cup\{4,5,6,7\}$$
 
 ### 图上是什么
 
-- 客户端在 0 ms 发出第 7 步的 `stream:true` 请求，在 250 ms 收到第 1 个 delta，在 325 ms 收到末个内容 delta。橙色标 SSE delta 到达，蓝色标测到的时间段。
+- 客户端在 0 ms 发出第 8 步的 `rid=r0` 请求，在 250 ms 收到第 1 个 delta，在 325 ms 收到装着别名 `t0` 的末个内容 delta。橙色标 SSE delta 到达，蓝色标测到的时间段。token 别名 `t0` 与下面公式里的时刻 $t_0$ 不是同一个符号。
 - 第一段是 TTFT，为 250 ms。第 1 个 delta 后还有 3 段 ITL，分别是 25、20、30 ms，合计 75 ms。
 - 蓝色箭头不按比例画，时间段以标出的毫秒数为准，不能比较箭头长度。
 - 这条构造流让每个内容 delta 携带一个 token，所以 4 个 delta 携带 4 个 token，没超过上限 8。真实 SSE 事件携带的文本量会受解码和网络缓冲影响，不一定是一个 token。

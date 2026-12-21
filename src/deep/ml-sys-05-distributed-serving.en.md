@@ -313,40 +313,58 @@ The stream is returning answer pieces. The next step follows those pieces throug
 
 Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:85-95`; `launch/dynamo-run/src/input/http.rs:15-22,85-108` at `ai-dynamo/dynamo@670661f6`; `zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174`; `zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299`.
 
-## Step 8 · Rank 0 hands work to the TP group
+## Step 8 · One rid follows the whole request
 
-**One sentence.** Local ZMQ carries token IDs to node 0's rank 0 leader, which hands work to all eight TP workers before the HTTP path sends SSE deltas.
+**One sentence.** Step 7's request receives the constructed alias `rid=r0`, and its last output token receives the alias `t0`; one record then moves from HTTP `accepted` to client `done`.
 
 ### On the stage
 
-- The blue input path starts with Step 7's `stream:true` request. Node 0 turns text into token IDs, then local ZMQ carries them to rank 0's scheduler. ZMQ is a message socket between local processes; Ch. 9 Steps 6–9 in the first book showed these channels.
-- The TP group box is drawn open: one row of four workers per node, r0–r3 on node 0 and r4–r7 on node 1. `NODE 0 · LEADER` and `rank 0 · assigns work` identify the leader's role, not a ninth worker. The pinned source calls this process a scheduler. The cross-rank handoff carries work from the leader to node 1's workers over torch distributed, and the workers exchange tensors as they compute, as Chapter 4 Steps 4 and 6 showed.
-- The orange output path carries new token IDs back through rank 0. Local ZMQ feeds node 0's response path, which turns token IDs into text and sends SSE deltas to the client.
-- The two rows show the same nodes and workers at input and output time. The figure omits serialization, socket buffering, cancellation and error paths.
+- `rid` means request identifier. The top line separates request `r0` from worker `r0`, which means TP rank 0. The pinned HTTP handler generates a UUID and the SGLang adapter uses it as the internal `rid`; `r0` is only this tutorial's short alias for that generated value.
+- The blue input path carries `rid=r0` through node 0's HTTP preprocessing, local ZMQ and rank 0's scheduler to all eight TP workers. ZMQ is a message socket between local processes; Ch. 9 Steps 6–9 in the first book showed these channels.
+- The TP group retains Step 5's ranks: r0–r3 on node 0 and r4–r7 on node 1. The leader assigns work rather than acting as a ninth worker. Nonzero nodes receive work through the leader's PyTorch distributed path, and the workers exchange tensors as Chapter 4 Steps 4 and 6 showed.
+- The orange return path follows the same request back through rank 0 and node 0's HTTP response path. `t0` is a symbolic alias for the last numeric token ID in the four-token constructed stream. The TP workers produce it, rank 0 returns it, HTTP turns it into delta text, and the client reaches `done` after `[DONE]`.
+- The persistent tracker names the current `owner` and `state` of `rid=r0`. These seven owner/state labels are constructed teaching states, not extra Dynamo protocol events. SSE carries text and `[DONE]`; it does not carry the internal `rid` or numeric token ID shown as aliases.
 
 ### Formula and symbols
+
+$$Q_p=(\mathrm{rid}=r0,\ \mathrm{owner}=o_p,\ \mathrm{state}=s_p),\qquad \mathrm{token}_{\mathrm{last}}(Q_6)=t0$$
 
 $$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=R_0\cup R_1=\{0,1,\ldots,7\}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
+| $Q_p$ | Constructed request record at phase $p$ | This step, phases 0–6 |
+| $o_p$ | Component currently holding the request | Tracker on the stage |
+| $s_p$ | Constructed state at that handoff | `accepted`, `running`, `token`, `delta` or `done` |
+| $r0$ | Tutorial alias for the generated internal request UUID | This constructed example |
+| $t0$ | Tutorial alias for the last numeric output token ID | This constructed four-token stream |
 | $r_{\mathrm{leader}}$ | TP rank whose scheduler leads this request | Fixed-version configuration: 0 |
 | $R_{\mathrm{compute}}$ | Ranks participating in this TP computation | Step 5 |
 | $R_0,R_1$ | Rank sets on the two nodes | Step 5: four each |
 
 ### The numbers on the stage
 
-$$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=\{0,1,2,3\}\cup\{4,5,6,7\}$$
+| Phase | Owner | State | Visible transition for `rid=r0` |
+|---|---|---|---|
+| 0 | HTTP | `accepted` | Node 0 accepts the request and preprocesses text into token IDs |
+| 1 | rank 0 | `running` | Local ZMQ delivers work to the leader scheduler |
+| 2 | TP workers | `running` | All eight ranks compute for the same request |
+| 3 | TP workers | `token` | The workers produce the last token, aliased `t0` |
+| 4 | rank 0 | `token` | The leader returns `t0` through local ZMQ |
+| 5 | HTTP | `delta` | Node 0 turns `t0` into an SSE text delta |
+| 6 | client | `done` | The last delta and `[DONE]` finish this request |
 
-At the fixed commit, `zmq_sockets` creates the local input and output sockets. The input loop takes token IDs, sets the internal SGLang request to `stream=true` and sends it to rank 0's scheduler. The output loop reads scheduler output and forwards only the new token IDs to the response pipeline. The HTTP pipeline then returns a stream of `NvCreateChatCompletionStreamResponse` values.
+The real path creates a context ID, enqueues one response channel, inserts an active-request record and matches returned `rids`. The figure maps those operations to the constructed states above. The pinned output loop slices new numeric IDs from cumulative `decode_ids`; one output can contain multiple IDs, so `t0` does not assert a one-token-per-message protocol rule.
 
-The multi-node configuration says that nonzero nodes receive work from the leader through PyTorch distributed rather than directly from the user. That is the figure's cross-rank handoff. The TP workers also use torch distributed and NCCL for tensor communication. This chapter does not assign timings to either path.
+### Source boundary · not drawn
+
+The pinned HTTP chunk has its own externally formatted ID and `choices[].delta.content`; the internal `rid` and numeric token IDs do not become SSE fields with those names. SGLang's finish handling removes the active request, and the HTTP monitor appends `[DONE]` after the upstream stream ends. The figure does not claim that a TP worker emits `[DONE]`, nor that SGLang's original finish reason passes through unchanged. Serialization, socket buffering, cancellation and error paths remain omitted.
 
 ### Next
 
-The request and stream now have a visible path. The next step measures delta arrivals on that same stream.
+Step 9 keeps `rid=r0` on the same four-token stream and marks `t0` on the last delta at 325 ms. It measures all four arrivals at the client.
 
-Sources: `launch/dynamo-run/src/input/http.rs:15-22,85-108`, `launch/dynamo-run/src/lib.rs:235-250` and `lib/llm/src/engines/sglang/worker.rs:305-324,425-443,588-758` at `ai-dynamo/dynamo@670661f6`; Ch. 9 Steps 6–9 in the first book; Chapter 4 Steps 4 and 6 in this book.
+Sources: `launch/dynamo-run/src/input/http.rs:15-22,85-108`, `launch/dynamo-run/src/lib.rs:235-250`, `lib/llm/src/engines/sglang/engine.rs:71-85`, `lib/llm/src/engines/sglang/worker.rs:88-99,226-245,305-324,425-443,588-758`, `lib/llm/src/http/service/openai.rs:214-275,400-479`, `lib/llm/src/backend.rs:121-216` and `lib/llm/src/protocols/openai/chat_completions/delta.rs:92-166` at `ai-dynamo/dynamo@670661f6`; Ch. 9 Steps 6–9 in the first book; Chapter 4 Steps 4 and 6 in this book.
 
 ## Step 9 · Measure the same stream at the client
 
@@ -354,7 +372,7 @@ Sources: `launch/dynamo-run/src/input/http.rs:15-22,85-108`, `launch/dynamo-run/
 
 ### On the stage
 
-- The client sends Step 7's `stream:true` request at 0 ms, receives delta 1 at 250 ms and receives the last content delta at 325 ms. Orange marks SSE delta arrivals; blue marks measured time spans.
+- The client sends Step 8's `rid=r0` request at 0 ms, receives delta 1 at 250 ms and receives the last content delta, carrying the token aliased `t0`, at 325 ms. Orange marks SSE delta arrivals; blue marks measured time spans. The token alias `t0` differs from the timestamp $t_0$ below.
 - The first span is TTFT: 250 ms. Three ITL gaps follow delta 1: 25, 20 and 30 ms, totaling 75 ms.
 - The blue arrows are not to scale. Read the printed milliseconds rather than comparing their lengths.
 - This constructed stream carries one token in each content delta, so four deltas carry four tokens and fit the cap of eight. Real SSE events can carry different amounts of text because decoding and network buffering also affect event boundaries.
