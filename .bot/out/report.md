@@ -19,6 +19,27 @@ general reviewer 修后 scoped GO：两步各 12/12、24/24、0＋0 洞；build 
 截图 `.bot/out/ml251-ch48-step2-r8/s2-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
 本地页 `http://localhost:4995/learning-sglang/ml-sys/ch/48-blackwell-tcgen05-mma/?step=2`（server 轮末关闭）。
 
+## lane k1 · 2026-12-20 · Omni-216：Ch.5 Step 6 同类 KV 终态反例
+
+- **起点与范围**：HEAD＝`4d6ba106fb`，工作树干净。Omni-215 已在该提交完成，按 direction 和最老合格顺序接 **Omni-216**。原 adjudication 不在本树；独立只读探索根据「状态／记录转变与 pinned 反例边界」定位到 Ch.5 Step 6 及 Step 5→6→7 接缝，这是有现有 deep 留白支持的强推断，不冒充恢复原映射。只改本步组件、双语 deep、双语 MDX、生成 transcript 和本报告，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-216 留待固定复审。
+- **失败复现与源码**：基线舞台只有 SHM 失败终态 ACK 和另一个 KV 本地错误例，并明写不是受控对照；同 KV 的失败终态 ACK 只在 deep，且注明没有画。固定公开 `sglang-omni@0e641996a0c269601d03f1cb29d3f46d7cb345a6` 的 `comm/engine.py:930-971,1210-1268,1290-1313`：成功或失败 ACK 都设置 `receiver_terminal=true`；保留守卫是 `retain_pending_on_failure && !receiver_terminal`；普通失败分支删除 pending 并释放 lease，保留分支把同一记录移到 retained list。
+- **机制修复**：Step 6 扩为 11 相。F 仍演示 SHM 的失败 ACK、标记失败、unlink、归还名额和删除 pending。新增独立 K／T 两个分页 KV 例，ID 不同，`retain_pending_on_failure=true` 相同，只有失败事件不同。K 本地出错且无 ACK，`true && !false = true`，活动表移除 K、保留列表加入 K、租约留到进程退出；T 收到失败终态 ACK，`true && !true = false`，`pending.pop(T)`、`lease.release()`，保留列表为空。末相同时保留三条因果链，Step 7 回到 F／K 的无 ACK 例，不泄漏 T。
+- **手机与图例**：手机用 325-unit viewBox 和紧凑卡保留同一记录、公式与结果，英中 360／390／430 px 的 controls 最大底边 **840.359375 < 844**。失败与保留色块只在对应状态出现后出现；末相有 **2 个红色对象＋1 个橙色对象**，没有无色块对应的图例。双语 deep 与 MDX 补齐通用 `R`、`R_K`、`R_T` 和三个构造例，不再留下「pair／这对构造例」。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮 **NO-GO：12/12、22/24、1 内容洞＋2 最终显示洞**，指出英文 430 px controls 底边 860、部分相位图例无对应对象、deep 的通用 `R` 未定义且仍写 pair。逐项修复后，同一 reviewer 终审 **scoped GO：Step 6 与 Step 5→6→7 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「发送方收到对方最后的回复，就把等待记录和预留资源清掉；标记要保留的 KV 如果只是自己这边出错、还没收到回复，就把它们留着。」reviewer 另用 stub operation／lease 执行 pinned 实现，核对 K 保留、T 释放和 F／K 无 ACK 结果；真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni216-step6-audit/report.json` 为 **26 entries、176 stage＋2 reduced＋2 seam＋8 deep states、failures=[]**，M1／S0／F0／X0，`negativeControlDetected=true`。覆盖英中桌面与 360／390／430 px、direct／previous、全部 11 相、reduced-motion、双语三宽抽屉和 Step 6→7；逐相核对事件顺序、记录状态、算式、ARIA、文字交叠、SVG／页面溢出和色块对应对象。最低可见字 **10.291667 CSS px**，手机 controls 最大底边 **840.359375 < 844**。探针修正过自身空白转义、视口假设和跨相采集重试，未把这些采集问题记成教程缺陷。
+- **硬门**：最终 build **145 页**；transcript 双跑同 SHA-256 `305dee0e0c372aaa491569e90812b2a338d932959fdcbcc96164ae78271cfbf5`、7 steps、0 flags；Step 6 readability **0**；deep-check **ok（7 steps）**；zh-check **all clear**；英文章节与中文 Step 6 三宽 mobile 均通过；`git diff --check` 通过。一次英文 mobile 的 Chrome 启动失败，同命令单独重跑通过，不记产品缺陷。
+- **证据边界与剩余**：代表图 `.bot/out/omni216-step6-audit/s6-zh-390-direct-p10.png` 与 `s6-en-430-direct-p10.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 GPU 传输／进程故障／30 秒计时器、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取 **Omni-217**；Omni-218／219 保持 P2，不在本轮插队。
+- **复看**：`http://localhost:4969/learning-sglang/omni/ch/05-data-lifetime/?step=6`；检查使用本树 4969 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4969`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.5 Step 6（含 Step 5→6→7 接缝） | 收到最后回复就清掉等待记录和预留资源；KV 自己出错且没有回复，就把它们留下。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-216，Ch.5 Step 6 用同标记的 K／T 例展示本地错误保留与失败终态 ACK 释放。
+general reviewer 修后 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni216-step6-audit/s6-zh-390-direct-p10.png`；PNG 目检、真实儿童冷读和真实 GPU／进程故障未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/05-data-lifetime/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-20 · Omni-215：Ch.3 Step 8 成功打开与调用方身份
 
 - **起点与范围**：HEAD＝`16e35efa68`，工作树干净。按 direction 和上一轮报告接最老合格 **Omni-215**。原 adjudication 不在本树；独立只读探索按「通用成功卡替代事件与返回身份」定位到 Ch.3 Step 8 及 Step 7→8→9 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-215 留待固定复审。

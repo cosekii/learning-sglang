@@ -227,25 +227,25 @@ SHM 使用 `put_chunks_async()`，其他 relay 使用 `put_async()`。两种 put
 
 ## 第 6 步 · 终态回复决定能否提前释放
 
-> **一句话：** 失败 ACK 让普通 SHM 删除 pending、归还名额；标记保留的 KV 本地出错且无终态 ACK，pending 和租约留下。
+> **一句话：** 失败终态 ACK 让 SHM 和标记 KV 删除记录、释放资源；KV 本地出错且没有终态 ACK，pending 和租约留下。
 
 ### 图上是什么
 
 - 终态 ACK 是接收方的最后回复，成功或失败都算。红色表示失败，橙色表示没有终态回复而保留的资源。
 - 上方是新构造的 SHM 传输，`object_id = F→talker_ar`，不是第 5 步的 A。它的 `retain=false`，开场有一张 pending put、一个被占用的写入名额和尚未到达的 ACK。`E` 是读取错误。失败 `DataAck(F→talker_ar)` 把 `receiver_terminal` 设为 true。watcher 随后把接收方标为失败。put 的等待操作移除共享块名字，在 `finally` 归还名额，最后 watcher 才删除 `pending[F→talker_ar]`。
 - 空闲名额先从一个变成两个，下一阶段才执行 `pending.pop(F→talker_ar)`。两个阶段分开，避免把删除记录误读成归还名额的原因。
-- 下方是另一个新构造的分页 KV 传输，`object_id = K→kv_reader`，不是 SHM 失败引起的后续事件。保留标记表示「本地失败时保留」，租约是让 KV 资源保持可用的预留。本地发送方在任何 ACK 之前出错，所以 `receiver_terminal=false`。
-- watcher 把 `K→kv_reader` 从活动 pending 表移出，追加到保留列表，也就是留下的 pending 记录。列表有一项，租约一直保留到进程退出。图上也写出原因：本地出错不能证明读者已经停止。
-- 两例的传输类型和失败来源不同，不是受控对照，也没有运行真实传输或进程故障。
+- 下方对比两个独立的分页 KV 例子，ID 分别是 `K→kv_reader` 和 `T→kv_reader`。两例都有 `retain_pending_on_failure=true`，也都有让 KV 资源保持可用的租约，只有失败事件不同。
+- K 例的本地发送方在任何 ACK 之前出错，所以 `receiver_terminal=false`。保留条件算出 `true && !false = true`。活动 pending 表移除 `K→kv_reader`，保留列表加入它，租约一直保留到进程退出。本地出错不能证明读者已经停止。
+- T 例的 `DataAck(T→kv_reader)` 报告 `success=false`，并把 `receiver_terminal` 设为 true。同一个保留条件算出 `true && !true = false`。watcher 删除 `pending[T→kv_reader]` 并调用 `lease.release()`，保留列表仍为空。
+- 这些都是独立构造例，没有运行真实传输或进程故障。
 
-### 两条失败链
+### 三条失败链
 
 1. SHM 接收方用 `DataAckMessage(object_id=F→talker_ar, success=false)` 报告读取失败。`ack_transfer()` 把 receiver 标为终态，并用异常完成 `pending.ack`。
 2. 普通失败分支调用 `mark_receiver_failed(E)` 并等待 put。`ShmPutOperation.wait_for_completion()` 捕获错误，调用 `unlink_if_present()`，再在 `finally` 把 operation 标为完成并调用 `release_cb=self.sem.release`。
 3. 等待返回后，`watch_pending()` 删除活动 pending。这个分支没有保留记录，所以可选租约也会在这里释放。
-4. 另一个 KV 例子的失败守卫是 `retain_pending_on_failure && !receiver_terminal`。两个条件都成立。`retain_pending_kv_transfer()` 把记录从活动表移到保留列表。`finally` 因此跳过普通 pending 删除和 `lease.release()`。
-
-KV 若收到失败终态 ACK，走的是另一条分支。`ack_transfer()` 在 `success=false` 时也会把 `receiver_terminal` 设为 true，所以保留守卫不成立。watcher 将 operation 标为失败并等待收尾，随后删除 pending、释放租约。这个 KV 终态例子没有画出来。
+4. KV 的 K 例中，失败守卫是 `retain_pending_on_failure && !receiver_terminal`。两个条件都成立。`retain_pending_kv_transfer()` 把记录从活动表移到保留列表。`finally` 因此跳过普通 pending 删除和 `lease.release()`。
+5. KV 的 T 例中，`ack_transfer()` 在 `success=false` 时也把 `receiver_terminal` 设为 true，所以保留守卫不成立。watcher 将 operation 标为失败并等待收尾，`finally` 删除 pending、释放租约。紧凑的 T 卡片只画 `pending.pop(T→kv_reader)` 和 `lease.release()` 的结果，没有画 operation 标记失败和等待收尾的调用。
 
 SHM 读取失败后，接收侧还会调用 `comm.cleanup(request_id)` 和 `send_failure()`，本图没有展开。第 4 步的出处已经覆盖通知路径，本步只跟踪发送方资源。
 
@@ -261,9 +261,13 @@ KV 失败处理里的保留守卫是：
 
 $$R=\mathrm{retain\_pending\_on\_failure}\land\neg\mathrm{receiver\_terminal}$$
 
-代入本例的值：
+K 例没有终态 ACK：
 
-$$R=\mathrm{true}\land\neg\mathrm{false}=\mathrm{true}$$
+$$R_K=\mathrm{true}\land\neg\mathrm{false}=\mathrm{true}$$
+
+T 例收到了失败终态 ACK：
+
+$$R_T=\mathrm{true}\land\neg\mathrm{true}=\mathrm{false}$$
 
 | 符号 | 含义 | 来源 |
 |---|---|---|
@@ -271,13 +275,15 @@ $$R=\mathrm{true}\land\neg\mathrm{false}=\mathrm{true}$$
 | $H$ | 本次 put 占用的名额 | 一个在途 put |
 | $F_0$ | 收尾前的空闲名额 | 由图上两个名额和占用一个推导 |
 | $F_1$ | `sem.release` 后的空闲名额 | 归还名额阶段的 $1+1=2$ |
-| $R$ | 这次失败是否保留 KV 传输 | `watch_pending()` 的守卫 |
+| $R$ | 失败时是否保留 KV 传输 | `watch_pending()` 中尚未代入值的保留条件 |
+| $R_K$ | K 例是否保留 KV 传输 | 图上的本地错误和 `receiver_terminal=false` |
+| $R_T$ | T 例是否保留 KV 传输 | 图上的失败终态 ACK 和 `receiver_terminal=true` |
 
-这些数字只描述这对构造例，不是生产故障计数或 benchmark 结果。
+这些数字只描述三个构造例，不是生产故障计数或 benchmark 结果。
 
 ### 保留不等于重试或命中缓存
 
-本例没有拿保留的 KV 记录继续运行、重试或服务另一个请求。发送方只凭本地错误无法知道接收方的终态，因此要把资源钉住。源码把这些失败 pending KV 传输保留到进程退出。
+K 例没有拿保留的 KV 记录继续运行、重试或服务另一个请求。发送方只凭本地错误无法知道接收方的终态，因此要把资源钉住。源码把这些失败 pending KV 传输保留到进程退出。T 例已有终态回复，不会进入这个保留列表。
 
 ### 源码出处
 
@@ -291,7 +297,7 @@ $$R=\mathrm{true}\land\neg\mathrm{false}=\mathrm{true}$$
 
 ### 接下来
 
-第 7 步沿用同样的两条资源规则，但这次一直没有 ACK。等待回执超时而没有收到终态回复时，两种记录会怎样处理？
+第 7 步回到 F 和 K，这次一直没有 ACK。等待回执超时而没有收到终态回复时，两种记录会怎样处理？
 
 ## 第 7 步 · 没有 ACK 时，两种记录怎样收尾
 
