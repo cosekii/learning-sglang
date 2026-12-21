@@ -1,3 +1,9 @@
+## lane k2 · 2026-12-21 · ML-252 跟进：恢复 policy 白话与 t9→x 交棒措辞
+
+- **回归修复**：Ch.37 Step 1 恢复标题 `One old token, three weight versions` 和台上唯一的 `policy = the weights that assign a token’s probability`／`policy = 给 token 概率的那版权重`，手机保留同一白话与短标题。Ch.36 参考移到脚注，caption 和卡片继续说明 t9 提供 token x。Ch.36 末行、末脚注及 Ch.37 手机生成卡统一写 `t9 → token x`，不再把任务与 token 写成 `t9=x` 或 `t9=token x`。Ch.37 保持 `ready:true`。
+- **检查新增断言**：Ch.37 审计逐步要求 policy 白话、桌面机制标题和 `t9 → token x`；Ch.36 审计拒绝任务／token 等号。Ch.37 ready 后的长章际导航令 Ch.36 页头换行，Step 7 最小桌面字降到 9.5349 px；只把该步 mono／footnote 等类调整为 12.75 viewBox px 后实测全过，没有放宽字号门。
+- **复核与硬门**：general reviewer **scoped GO**，must-fix 0。Ch.36 审计 **9 entries、57 stage＋8 deep states、failures=[]**；Ch.37 Step 1 审计 **9 entries、33 stage＋8 deep states、failures=[]**。Ch.36 transcript 重跑同 SHA-256 `46f62094adee1736767d990d840a2319b254bbdfb769d7c43b7e4dc5c55e3b75`，Ch.37 为 `b2e69bf2bead0b4ccc30199d158b3e078f0ead15d0718ffe6a465ee4c20270b5`。Ch.36 Step 7 与 Ch.37 六步 readability 均 0；deep-check 36／37、两章 zh-check、Ch.36 中文 Step 7 和 Ch.37 英中全章三宽 mobile 全过；build **145 页**。PNG 目检、真实儿童冷读、真实 AReaL／GPU 与全站回归未运行。下一单元为 **ML-253**。
+
 ## lane k2 · 2026-12-21 · ML-252：Ch.36 Step 7 → Ch.37 Step 1 的 t9 与 token x
 
 - **起点与范围**：HEAD＝`859c0fffd2`，工作树干净。接上一轮报告的最老合格 **ML-252**，只修 Ch.36 Step 7 到 Ch.37 Step 1 的对象身份与 loss 交棒，不重做待审的 ML-250／251，不改其他书或 `.bot/memory/`。类型「修旧」；最新回归只有 `(exit 127)`，没有可定位布局行。Ch.37 在六步全部通过作者级审计后改为 `ready:true`，Ch.38 仍不 ready。协调 finding 新增／关闭 **0／0**，ML-252 留待固定复审。

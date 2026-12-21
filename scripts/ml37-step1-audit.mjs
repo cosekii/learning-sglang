@@ -119,8 +119,14 @@ async function stageEntry(lang, width, height, entry) {
           if (!state.visibleText.includes(boundary)) fail(scope, `missing clock/broadcast boundary ${boundary}`);
           const handoff = lang === 'zh' ? ['第 36 章第 7 步', 't9', 'token x'] : ['Ch. 36 Step 7', 't9', 'token x'];
           for (const text of handoff) if (!state.visibleText.includes(text)) fail(scope, `missing t9 token identity ${text}`);
+          const policyGloss = lang === 'zh' ? 'policy = 给 token 概率的那版权重' : 'policy = the weights that assign a token’s probability';
+          if (!state.visibleText.includes(policyGloss)) fail(scope, 'missing on-stage policy gloss');
+          if (width >= 600) {
+            const mechanismTitle = lang === 'zh' ? '一个旧 token，三版权重' : 'One old token, three weight versions';
+            if (!state.visibleText.includes(mechanismTitle)) fail(scope, 'missing mechanism title');
+          }
           if (width < 600) {
-            const generated = 't9=token x';
+            const generated = 't9 → token x';
             const next = lang === 'zh' ? 'v3 下轮 · 不给 x 打分' : 'v3 next · no score for x';
             if (!state.visibleText.includes(generated)) fail(scope, `missing phone generation/record ${generated}`);
             if (!state.visibleText.includes(next)) fail(scope, `missing phone v3 boundary ${next}`);

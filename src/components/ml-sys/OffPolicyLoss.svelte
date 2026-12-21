@@ -48,7 +48,7 @@
     ] },
   ];
   const phoneTimeline = [
-    L(`1 v0: ${STALENESS_HANDOFF_TASK_ID}=token ${STALENESS_HANDOFF_TOKEN_ID} · p_behave=${first.behaviorProb.toFixed(2)}`, `1 v0：${STALENESS_HANDOFF_TASK_ID}=token ${STALENESS_HANDOFF_TOKEN_ID} · p_behave=${first.behaviorProb.toFixed(2)}`),
+    L(`1 v0: ${STALENESS_HANDOFF_TASK_ID} → token ${STALENESS_HANDOFF_TOKEN_ID} · p_behave=${first.behaviorProb.toFixed(2)}`, `1 v0：${STALENESS_HANDOFF_TASK_ID} → token ${STALENESS_HANDOFF_TOKEN_ID} · p_behave=${first.behaviorProb.toFixed(2)}`),
     L(`2 · pending ${STALENESS_HANDOFF_TASK_ID} → ${STALENESS_HANDOFF_TOKEN_ID}: reuse · same token`, `2 · 待取 ${STALENESS_HANDOFF_TASK_ID} → ${STALENESS_HANDOFF_TOKEN_ID}：复用同一 token`),
     L(`3 · v1 previous trainer · p_prox=${first.proximalProb.toFixed(2)}`, `3 · v1 上版训练 · p_prox=${first.proximalProb.toFixed(2)}`),
     L(`4 · v2 current · p_theta=${first.currentProb.toFixed(2)} → loss`, `4 · v2 当前训练 · p_theta=${first.currentProb.toFixed(2)} → loss`),
@@ -145,10 +145,10 @@
   const steps: StepSpec[] = [{
     caption: "Ch. 36 Step 7's t9 supplies token x. v0 wrote it; v1 and v2 score it before loss.",
     captionZh: '第 36 章第 7 步的 t9 提供 token x。v0 写下它，v1、v2 打分后再算 loss。',
-    title: 'Ch. 36 Step 7 · t9 → token x', titleZh: '第 36 章第 7 步 · t9 → token x',
-    mobileTitle: 't9 → token x', mobileTitleZh: 't9 → token x',
-    subtitle: L('Ch. 36 Step 7 · t9 = pending result', '第 36 章第 7 步 · t9 = 待取结果'),
-    footnote: L('constructed token from pending t9 · same input x throughout', '来自待取 t9 的构造 token · 全程使用同一个输入 x'),
+    title: 'One old token, three weight versions', titleZh: '一个旧 token，三版权重',
+    mobileTitle: 'Old x → v3', mobileTitleZh: '旧 x → v3',
+    subtitle: L('policy = the weights that assign a token’s probability', 'policy = 给 token 概率的那版权重'),
+    footnote: L('Ch. 36 Step 7 · t9 → token x · constructed', '第 36 章第 7 步 · t9 → token x · 构造例'),
     kind: 'timeline', desktopH: 520, phoneH: 250, cardH: 0, phoneCardH: 0,
     frames: [
       { action: L(`v0 writes x and p = ${first.behaviorProb.toFixed(2)}.`, `v0 写下 x 和概率 ${first.behaviorProb.toFixed(2)}。`), cards: [] },
@@ -509,7 +509,7 @@
       {/each}
       {/if}
       {#if current.note && !phone}<text x={W / 2} y={H - 38} text-anchor="middle" class="small">{t(current.note.en, current.note.zh)}</text>{/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {STALENESS_AREAL_COMMIT.slice(0, 7)} · {phone ? (step === 5 ? t('constructed · no timing measured', '构造例 · 未测耗时') : t('constructed · no training run', '构造例 · 未运行训练')) : t(cur.footnote.en, cur.footnote.zh)}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {STALENESS_AREAL_COMMIT.slice(0, 7)} · {phone ? (step === 5 ? t('constructed · no timing measured', '构造例 · 未测耗时') : step === 0 ? t(cur.footnote.en, cur.footnote.zh) : t('constructed · no training run', '构造例 · 未运行训练')) : t(cur.footnote.en, cur.footnote.zh)}</text>
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

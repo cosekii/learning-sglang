@@ -357,6 +357,7 @@ async function stageEntry(step, lang, width, height, entry) {
       }
       const handoff = lang === 'zh' ? ['第 37 章第 1 步', 't9', 'token x', 'v0', 'v2', 'loss'] : ['Ch. 37 Step 1', 't9', 'token x', 'v0', 'v2', 'loss'];
       for (const text of handoff) if (!last.visibleText.includes(text)) fail(scope, `missing t9 token handoff ${text}`);
+      for (const text of ['t9=x', 't9=token x']) if (last.visibleText.includes(text)) fail(scope, `task/token equality returned ${text}`);
     }
     stageEntries.push({ scope, step, lang, width, entry, changed: !!(first && last && signature(first) !== signature(last)), states });
   } catch (error) {
