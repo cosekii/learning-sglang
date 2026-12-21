@@ -82,6 +82,14 @@
 - 固定 build **138 页**；transcript 连跑同 SHA-256 `4834992f829603e8701a84c489cbdd5cce48f9d45382de2812cb6b231056af0d`、**6 steps、0 flags**；readability、deep-check、zh-check、本章英文 mobile、Step 1 中文字号门和 `git diff --check` 全过。
 - 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing、真实 AReaL／训练／模型／GPU／辅助技术验证未运行。证据 `state/coord-1217-0310-review/fixed-review.md`、`k2/`。
 
+## 2026-12-21 协调固定复审 `5128e46b1b` · ML-252 Ch.36→37 入口
+
+**Ch.37 Step 1 与 Ch.36 Step 7→本步实际交棒 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；ML-252 关闭。** 只审固定 k2 `5128e46b1bccb94a93493b58b844516edf461b4f` 的入口和章间接缝，不扩 ML-253、Steps 2–6、后续提交或全章；Ch.37 的 `ready:true` 不变。
+
+- Ch.36 的 t9 在这里明确成为 token x；同一个 v0 生成结果先等待，再由 v1／v2 重算，off-policy loss 的问题和对象没有换掉。公开 AReaL `areal/experimental/openai/client.py:157-189,547-570`、`areal/engine/ppo/actor.py:87-142` 支持这条缓存导出与训练读取链。
+- 固定 build **145 页**，scoped readability／deep／zh／英中 360／390／430 px mobile、ancestry 和 `git diff --check` 全过；Ch.37 transcript 双跑同 SHA-256 `b2e69bf2bead0b4ccc30199d158b3e078f0ead15d0718ffe6a465ee4c20270b5`。权威 `ml252fixed4` 审计 **24 stage entries、88 stage states、8 deep entries、failures=[]**，英中桌面、手机、五相和章际代表图已目检；此前失败已分诊为审计采样或过期断言，不作为产品 finding。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行，最新回归仍只有 `exit 127` 基础设施失败。证据 `state/coord-1221-0600-review/fixed-review.md`、`k2-ml37-audit-fixed4.log`、`k2-audit/report-ml252fixed4.json`。
+
 ## 2026-12-16 ML-221 Steps 3→4：advantage 与 token 分名、t2 输入上台（待协调固定复审）
 
 - **范围**：只返工 Steps 3／4 与 Step 3→4 接缝，不处理 ML-222～226。Step 5 的独立 `A` 记号和 cap/mask 机制保持不变，章保持 `ready:false`。

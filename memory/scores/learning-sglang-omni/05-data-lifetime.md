@@ -170,3 +170,12 @@
 - 最终 `.bot/out/omni166-final/report.json` 为 **28 stage entries、16 deep states、failures=[]**，覆盖英中桌面、英中 360／390／430 px、direct／previous、normal／reduced-motion 和双语三宽抽屉。Step 1 每例保存 **4** 个相位，Step 2 保存 **5** 个；手机 controls bottom 最大 **812.859375 < 844**，最低可见字 **10.7604 CSS px**，负控可检出。
 - 最终 build **139 页**；transcript 连跑同 SHA-256 `0af0310952c8c0980d0e55ea613597d68d1b12c501c3471dc0e2968eda78a055`、**7 steps／0 flags**；全章 readability **0 mechanical problems**；deep-check **ok（7 steps）**；zh-check **all clear**；全章英文及 Steps 1／2 中文三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
 - 当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 SGLang-Omni／SHM／GPU、辅助技术和全站回归未运行。Omni-166 作者范围完成，finding 保持开放，等协调固定复审。
+
+## 2026-12-21 协调固定复审 `a07889463b` · Omni-216 Step 6
+
+**Step 6 与 Step 5→6→7 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；Omni-216 关闭。** 只审固定 k1 `a07889463b496a304287f9eb4de8cd77213c3cee` 的这一步和相邻接缝，不扩其他步、后续提交或全章；Ch.5 保持 `ready:false`，Omni-218／219 独立。
+
+- Step 6 的 0–10 相依次演清普通 SHM 超时清理、归还名额和删除等待记录，与标记 KV 没有终态 ACK 时保留 pending／租约的反例边界。公开 pin `sglang-omni@2657adefcc` 的 `core/data_pipe.py:650-665,693-697,758-766`、`core/payload.py:52-75` 与 `backends/omni_sglang.py:1199-1253` 支持这组状态和记录转变；构造例不声称运行了真实计时器、SHM、模型或 GPU。
+- 固定 build **145 页**，scoped readability／deep／zh／英中 360／390／430 px mobile、ancestry 和 `git diff --check` 全过；transcript 双跑同 SHA-256 `305dee0e0c372aaa491569e90812b2a338d932959fdcbcc96164ae78271cfbf5`。权威 run3 审计 **18 stage entries、84 stage states、64 deep entries、failures=[]**，英中桌面、手机、接缝、中间相和末相代表图已目检。
+- 初次零延迟 close→open 探针偶发重开失败；在 Escape 后等待两个 `requestAnimationFrame` 的 run3 全过。它属于合成事件顺序／采样 artifact，不记产品 finding，也不据此否定本范围。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、真实模型／GPU／SHM／session、辅助技术和全站回归未运行，最新回归仍只有 `exit 127` 基础设施失败。证据 `state/coord-1221-0600-review/fixed-review.md`、`k1-audit-run3.log`、`k1-audit/`。

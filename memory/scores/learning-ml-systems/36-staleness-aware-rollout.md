@@ -101,3 +101,11 @@ Step 2 只复核接缝与 t9 的入队、构造队列已满、成功重试序列
 - 第二次 direct wait 消费 4 份后保留 `A=16`；version 2 把累计额度从 16 提到 20、空出 4 格。构造 trace 为 `t1–t4:0:0:0|t5–t8:0:1:1|t9:0:2:2`，只解释本例的版本年龄，不证明一般 staleness。
 - 协调审计 **48 stage entries、304 stage states、16 deep entries、failures=[]**；最低字 **10.212 CSS px**。`controlsBottom=880.40625` 对应 `viewportHeight=932`，不误用 844 阈值。六张英中桌面／手机、direct／previous 终相图已目检。
 - 固定 build **138 页**，scoped transcript SHA-256 `428c133c6a92205592b9e23f31d14782e35dd8369da993e1a6b694e85ed9e748`。独立 reviewer 因 API key 未授权未运行；真实儿童冷读、实时动画 pacing 和真实 AReaL／训练／模型／GPU／辅助技术验证未运行。证据 `state/coord-1216-2310-review/ml215-final.json`、`ml-audit/`。
+
+## 2026-12-21 协调固定复审 `5128e46b1b` · ML-252 Step 7 与 Ch.36→37 交棒
+
+**Step 7 与 Step 7→Ch.37 Step 1 实际交棒 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞；ML-252 关闭。** 只审固定 k2 `5128e46b1bccb94a93493b58b844516edf461b4f` 的这一步和章间接缝，不扩 ML-251／253、其他步、后续提交或全章；Ch.36 保持 `ready:false`，Ch.37 的 `ready:true` 不变。
+
+- Step 7 把待取的 t9 明确交给下一章的 token x；Ch.37 Step 1 接住同一个 v0 生成结果，用 v1／v2 重算并回答 off-policy loss 问题。公开 AReaL `areal/experimental/openai/client.py:157-189,547-570`、`areal/engine/ppo/actor.py:87-142` 与教程固定文字相符，交棒不声称证明一般 staleness 或最佳训练设置。
+- 固定 build **145 页**，scoped readability／deep／zh／英中 360／390／430 px mobile、ancestry 和 `git diff --check` 全过；Ch.36 transcript 双跑同 SHA-256 `46f62094adee1736767d990d840a2319b254bbdfb769d7c43b7e4dc5c55e3b75`。权威审计 **9 stage entries、57 stage states、8 deep entries、failures=[]**，英中桌面、手机、末相和章际代表图已目检。
+- 独立 reviewer 因 API key 未授权未运行；真实儿童冷读、真实 AReaL／训练／模型／GPU、辅助技术和全站回归未运行，最新回归仍只有 `exit 127` 基础设施失败。证据 `state/coord-1221-0600-review/fixed-review.md`、`k2-ml36-audit-fixed.log`、`k2-audit/ml36-audit-ml252-final.json`。
