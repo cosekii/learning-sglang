@@ -272,7 +272,7 @@
   const secondCoordinateState = $derived(phase < 6 ? 'hidden' : 'current');
   const savedRuleState = $derived(phase === 0 ? 'current' : 'located');
   const copyInstructionState = $derived(phase === 0 ? 'waiting' : phase === 1 ? 'current' : 'issued');
-  const copyPacketState = $derived(phase === 2 ? 'current' : 'gathered');
+  const copyPacketState = $derived(phase < 2 ? 'source' : phase === 2 ? 'current' : 'gathered');
   const smemTileState = $derived(step === 3
     ? phase === 0 ? 'waiting' : phase === 1 ? 'current' : 'gathered'
     : phase < 3 ? 'waiting' : 'current');
@@ -632,11 +632,9 @@
             <text x="496" y="380" class="small">{t('same values, same labels', '同样的值，同样的标签')}</text>
           {/if}
         </g>
-        {#if phase >= 2}
-          <g data-mech="copy-packet" data-state={copyPacketState} data-values={`${TMA_TILE_ROWS}x${TMA_TILE_COLUMNS}|${TMA_PAYLOAD_BYTES}`}>
-            <rect x={phase === 2 ? 410 : 590} y="404" width="20" height="14" rx="3" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
-          </g>
-        {/if}
+        <g data-mech="copy-packet" data-state={copyPacketState} data-values={`${TMA_TILE_ROWS}x${TMA_TILE_COLUMNS}|${TMA_PAYLOAD_BYTES}`}>
+          <rect x={phase < 2 ? 180 : phase === 2 ? 410 : 590} y="404" width="20" height="14" rx="3" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+        </g>
 
         <g data-mech="blue-key">
           <rect x="20" y="446" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -646,9 +644,9 @@
           <text x="20" y="482" class="mono">128 {t('segments', '段')} × {TMA_SEGMENT_BYTES} B = {fmt(TMA_PAYLOAD_BYTES)} B = {TMA_PAYLOAD_KIB} KiB</text>
         {/if}
         {#if phase === FINAL_PHASE}
-          <text x="20" y="508" class="small strong">{t('The separated rows now form one 16 KiB tile.', '分开的行段现在组成一个 16 KiB tile。')}</text>
+          <text x="20" y="508" class="small strong">{t('one instruction ≠ one memory access · separated rows → one 16 KiB tile', '一条指令 ≠ 一次内存访问 · 分开行段 → 一个 16 KiB tile')}</text>
         {/if}
-        <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('one instruction describes the tile; the hardware transfer count is not shown', '一条指令描述整个 tile；图上未显示硬件搬运次数')}</text>
+        <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('one instruction describes the tile; the hardware memory-access count is not shown', '一条指令描述整个 tile；图上未显示硬件内存访问次数')}</text>
         <text x="360" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · no hardware, kernel or model ran', '教学例 · 未运行硬件、kernel 或模型')}</text>
       {:else if step === 2}
         <text x="8" y="24" class="title">{t('One instruction gathers a tile', '一条指令收拢 tile')}</text>
@@ -686,19 +684,17 @@
           {#if phase < 3}
             <text x="14" y="296" class="tiny">{t('waiting · do not read', '等待 · 不要读取')}</text>
           {:else}
-            <text x="14" y="293" class="mono">128 × {TMA_SEGMENT_BYTES} B = {TMA_PAYLOAD_KIB} KiB</text>
+            <text x="14" y="293" class="mono">128 × {TMA_SEGMENT_BYTES} B = {fmt(TMA_PAYLOAD_BYTES)} B = {TMA_PAYLOAD_KIB} KiB</text>
             <text x="14" y="311" class="tiny">r0 r1 r2 … r127 · {t('same labels', '同样的行列标签')}</text>
           {/if}
         </g>
         {#if phase === FINAL_PHASE}
-          <text x="14" y="329" class="tiny">128 {t('separated rows are together', '个分开行段已收拢')}</text>
+          <text x="14" y="329" class="tiny">{t('1 instruction ≠ 1 memory access · 128 rows gathered', '一条指令 ≠ 一次内存访问 · 128 行已收拢')}</text>
         {/if}
-        {#if phase >= 2}
-          <g data-mech="copy-packet" data-state={copyPacketState} data-values={`${TMA_TILE_ROWS}x${TMA_TILE_COLUMNS}|${TMA_PAYLOAD_BYTES}`}>
-            <rect x="270" y={phase === 2 ? 214 : 289} width="14" height="10" rx="2" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
-          </g>
-        {/if}
-        <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · transfer count not shown · no GPU ran', '教学例 · 未显示搬运次数 · 未运行 GPU')}</text>
+        <g data-mech="copy-packet" data-state={copyPacketState} data-values={`${TMA_TILE_ROWS}x${TMA_TILE_COLUMNS}|${TMA_PAYLOAD_BYTES}`}>
+          <rect x="270" y={phase < 2 ? 112 : phase === 2 ? 214 : 289} width="14" height="10" rx="2" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} />
+        </g>
+        <text x="150" y={H - 10} class="footnote" text-anchor="middle">{t('teaching example · memory accesses not counted · no GPU ran', '教学例 · 未数内存访问次数 · 未运行 GPU')}</text>
       {/if}
 
       {#if step === 3 && !phone}
@@ -907,6 +903,7 @@
     .viz[data-animation-step="2"] .legend,
     .viz[data-animation-step="3"] .legend,
     .viz[data-animation-step="4"] .legend { font-size: 12px; }
+    .viz[data-animation-step="2"] :is(.mono, .boxtitle, .tag, .footnote, .tiny, .legend) { font-size: 12.1px; }
   }
   @media (max-width: 600px) {
     .canvas > svg { max-height: 368px; }

@@ -258,9 +258,10 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           const expectedPayload = phase < 3 ? 0 : NEGATIVE ? 16385 : 16384;
           if (smem?.value !== String(expectedPayload)) fail(scope, `tile bytes=${smem?.value}, expected ${expectedPayload}`);
           const packets = state.mechanism.filter((m) => m.kind === 'copy-packet');
-          if (packets.length !== (phase >= 2 ? 1 : 0)) fail(scope, `phase ${phase} packets=${packets.length}`);
-          if (packets[0] && (packets[0].state !== (phase === 2 ? 'current' : 'gathered') || packets[0].value !== '128x64|16384')) {
-            fail(scope, `phase ${phase} packet state/value=${packets[0].state}/${packets[0].value}`);
+          if (packets.length !== 1) fail(scope, `phase ${phase} packets=${packets.length}`);
+          const expectedPacketState = phase < 2 ? 'source' : phase === 2 ? 'current' : 'gathered';
+          if (packets[0] && (packets[0].state !== expectedPacketState || packets[0].value !== '128x64|16384')) {
+            fail(scope, `phase ${phase} packet state/value=${packets[0].state}/${packets[0].value}, expected ${expectedPacketState}`);
           }
           const segments = state.mechanism.filter((m) => m.kind === 'global-segment');
           if (segments.length !== 4) fail(scope, `phase ${phase} global segments=${segments.length}`);
@@ -278,7 +279,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${phase} blue key missing`);
           for (const forbidden of ['done-signal', 'reader']) if (state.mechanism.some((m) => m.kind === forbidden)) fail(scope, `phase ${phase} completion mechanism leaked into gather step`);
           if (phase === FINAL_PHASE) {
-            for (const required of ['TMA', lang === 'zh' ? '一条拷贝指令' : 'one copy instruction', width < 600 ? '(0,0)' : '(0, 0)', '16 KiB', '16,384 B', lang === 'zh' ? '小存储' : width < 600 ? 'SMALL' : 'small', lang === 'zh' ? '分开' : 'separated', lang === 'zh' ? '同样' : 'same']) {
+            for (const required of ['TMA', lang === 'zh' ? '一条拷贝指令' : 'one copy instruction', lang === 'zh' ? '一条指令 ≠ 一次内存访问' : width < 600 ? '1 instruction ≠ 1 memory access' : 'one instruction ≠ one memory access', width < 600 ? '(0,0)' : '(0, 0)', '16 KiB', '16,384 B', lang === 'zh' ? '小存储' : width < 600 ? 'SMALL' : 'small', lang === 'zh' ? '分开' : 'separated', lang === 'zh' ? '同样' : 'same']) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
@@ -369,8 +370,12 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
       if (signatures.size < (reduced ? 1 : FINAL_PHASE + 1)) fail(scope, 'mechanism evidence did not change');
       if (STEP === 3 && !reduced) {
         const packets = states.map((state) => state.mechanism.find((m) => m.kind === 'copy-packet')).filter(Boolean);
-        if (packets.length !== 2 || packets[0].x === packets[packets.length - 1].x && packets[0].y === packets[packets.length - 1].y) {
-          fail(scope, `copy packet did not move through TMA to small storage: ${packets.map((p) => `${p.x},${p.y}`).join(' → ')}`);
+        const positions = new Set(packets.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`));
+        if (packets.length !== FINAL_PHASE + 1 || positions.size !== 3
+          || packets[0].x !== packets[1].x || packets[0].y !== packets[1].y
+          || packets[1].x === packets[2].x && packets[1].y === packets[2].y
+          || packets[2].x === packets[3].x && packets[2].y === packets[3].y) {
+          fail(scope, `copy packet must go global → TMA → small storage: ${packets.map((p) => `${p.state}@${p.x},${p.y}`).join(' → ')}`);
         }
       }
 
@@ -423,7 +428,7 @@ async function seamEntry(lang) {
       await page.goto(`${BASE}?step=2`);
       await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '1' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
       const previous = await page.evaluate(stateExpression);
-      if (!previous.visibleText.includes(lang === 'zh' ? '下一步：谁使用这条规则' : 'Next: what consumes the rule')) fail(scope, 'Step 2 lost the copy-consumer question');
+      if (!previous.visibleText.includes(lang === 'zh' ? '下一步：谁使用规则' : 'Next: what consumes the rule')) fail(scope, 'Step 2 lost the copy-consumer question');
       await page.goto(`${BASE}?step=3`);
       await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '2' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
       const current = await page.evaluate(stateExpression);
@@ -437,7 +442,7 @@ async function seamEntry(lang) {
       await page.goto(`${BASE}?step=3`);
       await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '2' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
       const previous = await page.evaluate(stateExpression);
-      if (!previous.visibleText.includes(lang === 'zh' ? '分开的行段现在组成一个 16 KiB tile' : 'The separated rows now form one 16 KiB tile')) fail(scope, 'Step 3 lost the gathered-tile recap');
+      if (!previous.visibleText.includes(lang === 'zh' ? '一条指令 ≠ 一次内存访问' : 'one instruction ≠ one memory access')) fail(scope, 'Step 3 lost the instruction/access distinction');
       await page.goto(`${BASE}?step=4`);
       await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '3' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
       const current = await page.evaluate(stateExpression);
@@ -534,7 +539,7 @@ async function deepEntry(lang, width, height) {
     }
     if (STEP === 2 && !record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
     if (STEP === 3) {
-      for (const required of ['cp.async.bulk.tensor', 'descriptor', '16,384', '16 KiB', '(0,0)']) {
+      for (const required of ['cp.async.bulk.tensor', 'descriptor', '16,384', '16 KiB', '(0,0)', lang === 'zh' ? '内存访问' : 'memory access']) {
         if (!record.text.includes(required)) fail(scope, `deep missing ${required}`);
       }
       if (!record.text.includes(lang === 'zh' ? '不在本步深入展开' : 'Not expanded in this deep dive')) fail(scope, 'deep scope boundary missing');
