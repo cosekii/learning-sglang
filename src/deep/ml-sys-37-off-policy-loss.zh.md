@@ -4,9 +4,9 @@
 
 ### 图上是什么
 
-- `x` 是一个构造的生成 token。本章不改变它的文字、输入上下文或 reward。
-- 第 1 格用 **behavior policy** v0 记录 `x`。这版 rollout 权重生成了 `x`，给出 `p_behave(x)=0.25`。
-- 第 2 格让旧结果先等待，训练随后复用同一个 `x`，不重新生成一个 token。
+- `x` 来自第 36 章第 7 步的待取结果 t9。标题和卡片写成 `t9 → token x`；本章不改变这个 token 的文字、输入上下文或 reward。
+- 第 1 格用 **behavior policy** v0 记录 t9 的 token `x`。这版 rollout 权重生成了 `x`，给出 `p_behave(x)=0.25`。
+- 第 2 格让旧结果继续待取，训练随后复用同一个 `x`，不重新生成一个 token。
 - 第 3 格用 **proximal policy** v1 重算 `x`。上一版训练权重给出 `p_prox(x)=0.50`，也是 loss 的参照。
 - 第 4 格用 **current policy** v2 在当前训练前向给 `x` 打分：`p_theta(x)=0.75`。下一步开始算 loss。
 - 第 5 格分开三个调用。`update_weights` 广播新的 v3 权重，`actor.set_version(3)` 推进训练端版本时钟，`rollout.set_version(3)` 推进 rollout 时钟和之后的准入额度。发布版本不等于广播权重。
@@ -19,7 +19,7 @@ $$p_v(x)=P_v(x\mid context)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $x$ | 生成、等待和训练时始终是同一个构造 token | 本步 |
+| $x$ | 生成、等待和训练时始终是同一个构造 token | 第 36 章第 7 步的待取结果 t9 |
 | $context$ | $x$ 前面的 token | 固定不变，没有画出 |
 | $p_v(x)$ | 版本 $v$ 在该上下文后给 $x$ 的概率 | 三张打分卡上的构造值 |
 | $v$ | behavior v0、proximal v1 或 current v2 | 第 36 章第 7 步的版本顺序 |

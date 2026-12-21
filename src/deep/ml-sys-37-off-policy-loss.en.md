@@ -4,9 +4,9 @@
 
 ### On the stage
 
-- Token `x` is one constructed generated token. Its text, input context, and reward do not change in this chapter.
-- Event 1 records `x` with the **behavior policy** v0, the rollout weights that generated it: `p_behave(x)=0.25`.
-- Event 2 keeps that old result waiting, then reuses the same `x` for training. It does not generate a replacement token.
+- Token `x` comes from Ch. 36 Step 7's pending result t9. The title and cards write `t9 → token x`; the token's text, input context, and reward do not change in this chapter.
+- Event 1 records t9's token `x` with the **behavior policy** v0, the rollout weights that generated it: `p_behave(x)=0.25`.
+- Event 2 keeps that old result pending, then reuses the same `x` for training. It does not generate a replacement token.
 - Event 3 recomputes `x` with the **proximal policy** v1, the previous trainer weights: `p_prox(x)=0.50`.
 - Event 4 scores `x` in the current training forward with the **current policy** v2: `p_theta(x)=0.75`. The next step starts the loss calculation.
 - Event 5 separates three calls. `update_weights` broadcasts the new v3 weights, `actor.set_version(3)` advances the trainer's version clock, and `rollout.set_version(3)` advances the rollout clock and its later admission allowance. Publishing a version is not the weight broadcast itself.
@@ -19,7 +19,7 @@ $$p_v(x)=P_v(x\mid context)$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $x$ | The same constructed token through generation, waiting, and training | This step |
+| $x$ | The same constructed token through generation, waiting, and training | Ch. 36 Step 7's pending result t9 |
 | $context$ | The tokens before $x$ | Held fixed and not drawn |
 | $p_v(x)$ | Probability that version $v$ assigns to $x$ after that context | Constructed values on the three scoring cards |
 | $v$ | Behavior v0, proximal v1, or current v2 | Ch. 36 Step 7's version sequence |

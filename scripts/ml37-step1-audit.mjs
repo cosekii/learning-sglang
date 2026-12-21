@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from './lib/browser.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:4325/learning-sglang/ml-sys/ch/37-off-policy-loss/';
+const TAG = process.env.TAG || 'all';
 const OUT = new URL('../.bot/out/ml37-step1-audit/', import.meta.url).pathname;
 mkdirSync(OUT, { recursive: true });
 const browser = await launch({ port: 0 });
@@ -116,8 +117,10 @@ async function stageEntry(lang, width, height, entry) {
           }
           const boundary = lang === 'zh' ? '不同' : 'separate calls';
           if (!state.visibleText.includes(boundary)) fail(scope, `missing clock/broadcast boundary ${boundary}`);
+          const handoff = lang === 'zh' ? ['第 36 章第 7 步', 't9', 'token x'] : ['Ch. 36 Step 7', 't9', 'token x'];
+          for (const text of handoff) if (!state.visibleText.includes(text)) fail(scope, `missing t9 token identity ${text}`);
           if (width < 600) {
-            const generated = lang === 'zh' ? '生成+记录 x' : 'generate+record x';
+            const generated = 't9=token x';
             const next = lang === 'zh' ? 'v3 下轮 · 不给 x 打分' : 'v3 next · no score for x';
             if (!state.visibleText.includes(generated)) fail(scope, `missing phone generation/record ${generated}`);
             if (!state.visibleText.includes(next)) fail(scope, `missing phone v3 boundary ${next}`);
@@ -181,6 +184,8 @@ async function deepEntry(lang, width, height) {
     }
     const boundary = lang === 'zh' ? '发布版本不等于广播权重' : 'Publishing a version is not the weight broadcast itself';
     if (!record.text.includes(boundary)) fail(scope, `missing deep clock/broadcast boundary ${boundary}`);
+    const handoff = lang === 'zh' ? ['第 36 章第 7 步', 't9', 'token x'] : ['Ch. 36 Step 7', 't9', 'token x'];
+    for (const text of handoff) if (!record.text.includes(text)) fail(scope, `missing deep t9 token identity ${text}`);
     await page.press('Escape');
     await waitFor(page, `document.querySelector('#deep-panel')?.open === false`);
     const focusReturned = await page.evaluate(`document.activeElement?.classList.contains('deep')`);
@@ -193,12 +198,15 @@ async function deepEntry(lang, width, height) {
   }
 }
 
-for (const [lang, width, height] of [
-  ['en', 1440, 900], ['zh', 1440, 900],
-  ['en', 360, 780], ['zh', 360, 780],
-  ['en', 390, 844], ['zh', 390, 844],
-  ['en', 430, 932], ['zh', 430, 932],
-]) {
+const stageConfigs = TAG === 'ml252'
+  ? [['en', 1440, 900], ['zh', 1440, 900], ['zh', 390, 844]]
+  : [
+    ['en', 1440, 900], ['zh', 1440, 900],
+    ['en', 360, 780], ['zh', 360, 780],
+    ['en', 390, 844], ['zh', 390, 844],
+    ['en', 430, 932], ['zh', 430, 932],
+  ];
+for (const [lang, width, height] of stageConfigs) {
   await Promise.all([stageEntry(lang, width, height, 'direct'), stageEntry(lang, width, height, 'initial'), stageEntry(lang, width, height, 'reduced')]);
 }
 for (const lang of ['en', 'zh']) for (const [width, height] of [[1440, 900], [360, 780], [390, 844], [430, 932]]) {
@@ -214,6 +222,6 @@ const report = {
   stageEntries,
   deepEntries: deepEntries.map(({ text, ...entry }) => entry),
 };
-writeFileSync(`${OUT}report.json`, JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ out: `${OUT}report.json`, stageEntryCount: report.stageEntryCount, stageStateCount: report.stageStateCount, mechanismAnimationSteps: report.mechanismAnimationSteps, deepEntryCount: report.deepEntryCount, failures }, null, 2));
+writeFileSync(`${OUT}report-${TAG}.json`, JSON.stringify(report, null, 2));
+console.log(JSON.stringify({ out: `${OUT}report-${TAG}.json`, stageEntryCount: report.stageEntryCount, stageStateCount: report.stageStateCount, mechanismAnimationSteps: report.mechanismAnimationSteps, deepEntryCount: report.deepEntryCount, failures }, null, 2));
 if (failures.length) process.exitCode = 1;

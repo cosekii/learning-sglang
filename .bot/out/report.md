@@ -1,3 +1,25 @@
+## lane k2 · 2026-12-21 · ML-252：Ch.36 Step 7 → Ch.37 Step 1 的 t9 与 token x
+
+- **起点与范围**：HEAD＝`859c0fffd2`，工作树干净。接上一轮报告的最老合格 **ML-252**，只修 Ch.36 Step 7 到 Ch.37 Step 1 的对象身份与 loss 交棒，不重做待审的 ML-250／251，不改其他书或 `.bot/memory/`。类型「修旧」；最新回归只有 `(exit 127)`，没有可定位布局行。Ch.37 在六步全部通过作者级审计后改为 `ready:true`，Ch.38 仍不 ready。协调 finding 新增／关闭 **0／0**，ML-252 留待固定复审。
+- **身份与交棒**：两章从 `src/ml-sys/numbers.ts` 共用 t9 与 x。Ch.36 末相保留 `t9=token x · generated v0 → pending at rollout v2 · lag 2`，末尾脚注问 `Ch. 37 Step 1 · t9=x · v0→v2 loss?`。Ch.37 的标题、caption、生成与复用卡明确待取结果 t9 提供 token x；v0 记录 0.25，v1 重算 0.50，v2 前向得到 0.75，再进入 loss。没有把任务 t9 与 token 本身混成同一种对象，也没有另起无关算例。
+- **ready 接缝**：首轮 reviewer 指出 Ch.36 ready、Ch.37 不 ready 使交棒断开。Ch.37 Step 1 与 Steps 4–6 已有 scoped GO，Steps 2–3 有已推待审修复；本轮补齐全六步作者级审计后标记 ready。浏览器实测 Ch.36 的下一章链接到 Ch.37，Ch.37 的上一章链接回 Ch.36，Ch.37 末步没有指向 Ch.38 的链接。没有把协调复审当作作者解闸条件。
+- **其余修复**：删除 Step 1 脚注里没有白话解释的 `decoupled-PPO`，改成 pending t9 的构造 token；同步双语 deep、MDX 和生成 transcript。整章审计另发现 Step 4 的 390 px 卡片标题越出上边界 1.24 px，两个手机标题各下移 2 px 后复测通过。`scripts/readability.mjs` 原把 `Ch. 37` 的句点当成新句，现只排除这个章节缩写，两个 caption 的 R4 均通过。
+- **独立复核**：general reviewer 首轮 **NO-GO**，指出 ready-roster 接缝和未解释的 `decoupled-PPO`；第二轮确认机制与六步审计通过，但发现 Ch.37 transcript 仍是旧词。重新生成后，同一 reviewer 终审 **scoped GO：Ch.36 Step 7 与 Ch.37 Step 1 各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「t9 把同一个 token x 从旧模型交给两个新模型，它们给同一个 x 打分供训练使用。」真实儿童冷读未运行。
+- **定向审计**：Ch.36 `.bot/out/ml36-audit/ml36-audit-ml252-final.json` 为 **9 entries、57 stage（含 3 reduced）＋8 deep states、failures=[]**，M1。Ch.37 Step 1 `.bot/out/ml37-step1-audit/report-ml252.json` 为 **9 entries、33 stage（含 3 reduced）＋8 deep states、failures=[]**；Step 3 `.bot/out/ml37-step3-audit/report.json` 为 **24 entries、120 stage＋8 deep states、failures=[]**；Steps 2／4／5 `.bot/out/ml252-ratio-245-final/report.json` 为 **72 entries、168 stage＋8 chain entries／24 states＋24 deep states、failures=[]**；Step 4 `.bot/out/ml252-ratio-s4/report.json` 与 Step 6 `.bot/out/ml252-ratio-s6/report.json` 各 **24 entries、56 stage＋8 deep states、failures=[]**。新增断言在旧页能检出缺失，最终矩阵归零。
+- **硬门**：最终 `ready:true` 树上 build **145 页**。Ch.36 transcript 双跑同 SHA-256 `e61b8f536100ee789e64ad31b0aa6c1971c40c4ebc4cf3667d273b099c685d1a`，Ch.37 为 `73daeeeaabcef831461a7b6b0eff869d4fcaf9ed153935f41df4ccc0227d7243`，均 0 flags。Ch.36 Step 7 readability **0**；Ch.37 六步 readability 均 **0**；两章 deep-check 与 zh-check 全过；英文章节和中文目标步三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml252-shots/zh390/s37-zh.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 AReaL／训练／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一 P1 为 **ML-253**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:4996/learning-sglang/ml-sys/ch/37-off-policy-loss/?step=1`；server 轮末关闭，复看前运行 `npx astro dev --background --port 4996`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.36 Step 7 | t9 还等着训练，里面的 token x 在 v0 生成，到 v2 已旧两版；下一章要算它的 loss。 | 12 | 24 | 0 | 0 |
+| Ch.37 Step 1（含 Ch.36 Step 7 接缝） | t9 把同一个 token x 从旧模型交给两个新模型，它们给同一个 x 打分供训练使用。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-252，Ch.36 把待取结果 t9 的 token x 交给 Ch.37，并留下 v0→v2 的 loss 问题。
+general reviewer 终审 scoped GO：两步各 12/12、24/24、0＋0 洞；Ch.37 六步审计通过后 ready，build 145 页，目标检查全过。
+截图 `.bot/out/ml252-shots/zh390/s37-zh.png`；PNG 目检、真实儿童冷读和真实 AReaL／GPU 未运行。
+本地页 `http://localhost:4996/learning-sglang/ml-sys/ch/37-off-policy-loss/?step=1`（server 轮末关闭）。
+
 ## lane k2 · 2026-12-20 · ML-251：Ch.47 Step 4 → Ch.48 Step 2 的 128 线程与单线程发起
 
 - **起点与范围**：HEAD＝`654f17a070`，工作树干净。按 direction 完成 ML-250 后接最老合格 **ML-251**，只修 Ch.47 Step 4 到 Ch.48 Step 2 的 WGMMA warpgroup → `tcgen05.mma` 单线程发起接缝，不改其他步、其他章、其他书、ML-252 或 P2。Ch.47 先提交 `58be27dd53`，两章保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「修旧」；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-251 留待固定复审。

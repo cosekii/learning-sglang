@@ -78,6 +78,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 33 | [A diffusion block through chunked prefill](ml-sys/33-block-diffusion.md) | 8 |
 | ml-sys | 34 | [When a middle trim shifts the KV suffix](ml-sys/34-context-trimming.md) | 6 |
 | ml-sys | 36 | [Staleness-aware rollout](ml-sys/36-staleness-aware-rollout.md) | 7 |
+| ml-sys | 37 | [Off-policy loss, one token at a time](ml-sys/37-off-policy-loss.md) | 6 |
 | voxt | 01 | [The journey of one sentence](voxt/one-dictation.md) | 7 |
 | voxt | 02 | [Hotkeys and permissions](voxt/helper-permissions-hotkeys.md) | 8 |
 | voxt | 03 | [From microphone to audio frames](voxt/microphone-to-voice-frames.md) | 10 |

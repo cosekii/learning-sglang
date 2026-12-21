@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_COMBINED_RATIO, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_FIRST_WEIGHTED_LOSS, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_APPROX_PROB, OFF_POLICY_LOG_APPROX_RATIO, OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS, OFF_POLICY_LOG_GROUND_TRUTH, OFF_POLICY_LOG_LOSS_ERROR, OFF_POLICY_NEGATIVE, OFF_POLICY_RENORMALIZED_CAP_MEAN, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_MEAN, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, OFF_POLICY_TOKEN_LOSSES, OFF_POLICY_TOKEN_MEAN, STALENESS_AREAL_COMMIT } from '../../ml-sys/numbers';
+  import { OFF_POLICY_ADVANTAGES, OFF_POLICY_BEHAVIOR_CAP, OFF_POLICY_CAPPED_MEAN, OFF_POLICY_COMBINED_RATIO, OFF_POLICY_CURRENT_VERSION, OFF_POLICY_DEFAULT_MEAN, OFF_POLICY_EPS_CLIP, OFF_POLICY_FIRST, OFF_POLICY_FIRST_WEIGHTED_LOSS, OFF_POLICY_LOG_ALPHA, OFF_POLICY_LOG_APPROX, OFF_POLICY_LOG_APPROX_PROB, OFF_POLICY_LOG_APPROX_RATIO, OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS, OFF_POLICY_LOG_GROUND_TRUTH, OFF_POLICY_LOG_LOSS_ERROR, OFF_POLICY_NEGATIVE, OFF_POLICY_RENORMALIZED_CAP_MEAN, OFF_POLICY_REWARD_EXPECTATION, OFF_POLICY_REWARDS, OFF_POLICY_SECOND, OFF_POLICY_SEQUENCE_ADVANTAGE, OFF_POLICY_SEQUENCE_CLIPPED_RATIO, OFF_POLICY_SEQUENCE_MEAN, OFF_POLICY_SEQUENCE_RATIO, OFF_POLICY_SEQUENCE_RATIOS, OFF_POLICY_SEQUENCE_TOKEN_LOSS, OFF_POLICY_TOKEN_LOSSES, OFF_POLICY_TOKEN_MEAN, STALENESS_AREAL_COMMIT, STALENESS_HANDOFF_TASK_ID, STALENESS_HANDOFF_TOKEN_ID } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -27,13 +27,13 @@
   const nextVersion = OFF_POLICY_CURRENT_VERSION + 1;
   const timeline = [
     { id: 'generate', title: L('1 · v0 GENERATE', '1 · v0 生成'), lines: [
-      L('record x + logp', '记录 x + logp'),
+      L(`${STALENESS_HANDOFF_TASK_ID} → ${STALENESS_HANDOFF_TOKEN_ID} + logp`, `${STALENESS_HANDOFF_TASK_ID} → ${STALENESS_HANDOFF_TOKEN_ID} + logp`),
       L(`p_behave = ${first.behaviorProb.toFixed(2)}`, `p_behave = ${first.behaviorProb.toFixed(2)}`),
-      L('old result written', '写入旧结果'),
+      L('from pending result', '来自待取结果'),
     ] },
     { id: 'reuse', title: L('2 · OLD RESULT', '2 · 旧结果'), lines: [
-      L('wait → reuse', '等待 → 复用'),
-      L('same x', '同一个 x'),
+      L('pending → reuse', '待取 → 复用'),
+      L(`same ${STALENESS_HANDOFF_TASK_ID} → ${STALENESS_HANDOFF_TOKEN_ID}`, `同一个 ${STALENESS_HANDOFF_TASK_ID} → ${STALENESS_HANDOFF_TOKEN_ID}`),
       L('not regenerated', '不重新生成'),
     ] },
     { id: 'reference', title: L('3 · v1 REFERENCE', '3 · v1 参照'), lines: [
@@ -48,8 +48,8 @@
     ] },
   ];
   const phoneTimeline = [
-    L(`1 v0 generate+record x · p_behave=${first.behaviorProb.toFixed(2)}`, `1 v0 生成+记录 x · p_behave=${first.behaviorProb.toFixed(2)}`),
-    L('2 · old x: wait → reuse · no regeneration', '2 · 旧 x：等待 → 复用 · 不重新生成'),
+    L(`1 v0: ${STALENESS_HANDOFF_TASK_ID}=token ${STALENESS_HANDOFF_TOKEN_ID} · p_behave=${first.behaviorProb.toFixed(2)}`, `1 v0：${STALENESS_HANDOFF_TASK_ID}=token ${STALENESS_HANDOFF_TOKEN_ID} · p_behave=${first.behaviorProb.toFixed(2)}`),
+    L(`2 · pending ${STALENESS_HANDOFF_TASK_ID} → ${STALENESS_HANDOFF_TOKEN_ID}: reuse · same token`, `2 · 待取 ${STALENESS_HANDOFF_TASK_ID} → ${STALENESS_HANDOFF_TOKEN_ID}：复用同一 token`),
     L(`3 · v1 previous trainer · p_prox=${first.proximalProb.toFixed(2)}`, `3 · v1 上版训练 · p_prox=${first.proximalProb.toFixed(2)}`),
     L(`4 · v2 current · p_theta=${first.currentProb.toFixed(2)} → loss`, `4 · v2 当前训练 · p_theta=${first.currentProb.toFixed(2)} → loss`),
   ];
@@ -143,12 +143,12 @@
   const logLinearProxDone = { ...logLinearProx, chips: [`loss = ${signed4(OFF_POLICY_LOG_APPROX_WEIGHTED_LOSS)}`] };
 
   const steps: StepSpec[] = [{
-    caption: 'v0 writes token x. Old x waits for v1 and v2 scores, then training broadcasts v3.',
-    captionZh: 'v0 写下 token x。旧 x 等 v1、v2 打分，训练再广播 v3 并设置版本时钟。',
-    title: 'One old token, three weight versions', titleZh: '一个旧 token，三版权重',
-    mobileTitle: 'Old x → v3', mobileTitleZh: '旧 x → v3',
-    subtitle: L('policy = the weights that assign a token’s probability', 'policy = 给 token 概率的那版权重'),
-    footnote: L('constructed decoupled-PPO token · same input x throughout', '构造的 decoupled-PPO token · 全程使用同一个输入 x'),
+    caption: "Ch. 36 Step 7's t9 supplies token x. v0 wrote it; v1 and v2 score it before loss.",
+    captionZh: '第 36 章第 7 步的 t9 提供 token x。v0 写下它，v1、v2 打分后再算 loss。',
+    title: 'Ch. 36 Step 7 · t9 → token x', titleZh: '第 36 章第 7 步 · t9 → token x',
+    mobileTitle: 't9 → token x', mobileTitleZh: 't9 → token x',
+    subtitle: L('Ch. 36 Step 7 · t9 = pending result', '第 36 章第 7 步 · t9 = 待取结果'),
+    footnote: L('constructed token from pending t9 · same input x throughout', '来自待取 t9 的构造 token · 全程使用同一个输入 x'),
     kind: 'timeline', desktopH: 520, phoneH: 250, cardH: 0, phoneCardH: 0,
     frames: [
       { action: L(`v0 writes x and p = ${first.behaviorProb.toFixed(2)}.`, `v0 写下 x 和概率 ${first.behaviorProb.toFixed(2)}。`), cards: [] },
@@ -422,7 +422,7 @@
       {:else if phone && step === 3}
         <g data-card="default-cap" data-state="shown">
           <rect x="15" y="64" width="270" height="78" rx="8" fill="var(--panel)" stroke="var(--line)" />
-          <text x="23" y="74" class="small">DEFAULT · cap = None</text>
+          <text x="23" y="76" class="small">DEFAULT · cap = None</text>
           <text x="23" y="89" class="mono">t1: w1ℓ1={first.behaviorWeight.toFixed(2)}×max({signed(first.unclippedLoss)},{signed(first.clippedLoss)})={signed(OFF_POLICY_FIRST_WEIGHTED_LOSS)}</text>
           <text x="23" y="104" class="small">t2: p_prox=p_behave={OFF_POLICY_SECOND.proximalProb.toFixed(2)} → w2={OFF_POLICY_SECOND.behaviorWeight.toFixed(2)}</text>
           <text x="23" y="119" class="small">t2: r2 = {OFF_POLICY_SECOND.ratio.toFixed(2)}, a2 = +{OFF_POLICY_SECOND.advantage.toFixed(0)} → ℓ2 = {signed(OFF_POLICY_SECOND.policyLoss)}</text>
@@ -431,7 +431,7 @@
         {#if phase >= 1}
           <g data-card="optional-cap" data-state={phase >= 2 ? 'done' : 'shown'}>
             <rect x="15" y="148" width="270" height="80" rx="8" fill="var(--panel)" stroke="var(--line)" />
-            <text x="23" y="158" class="small">OPTIONAL · cap = 1.50 · {t('hard filter', '硬筛选')}</text>
+            <text x="23" y="160" class="small">OPTIONAL · cap = 1.50 · {t('hard filter', '硬筛选')}</text>
             <text x="23" y="173" class="small">t1: w1&gt;1.50→k1=0 ({t('not w1=1.50', '不把 w1 改成 1.50')})→0.00</text>
             <text x="23" y="188" class="small">t2: k2=1→{signed(OFF_POLICY_SECOND.policyLoss)} · {t('no renormalization', '不重新归一化')}</text>
             <text x="23" y="203" class="small">{t(`original valid = 2: (0−1)÷2 = ${signed(OFF_POLICY_CAPPED_MEAN)}`, `原 valid = 2：(0−1)÷2 = ${signed(OFF_POLICY_CAPPED_MEAN)}`)}</text>
