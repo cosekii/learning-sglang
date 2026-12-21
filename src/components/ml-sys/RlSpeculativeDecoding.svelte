@@ -53,7 +53,7 @@
       ],
     },
   }, {
-    caption: 'Each position has one hidden state. It holds the target’s internal notes at that position.',
+    caption: 'Target forward turns token a into hidden state h(a). Token a stays a token.',
     captionZh: '每个位置都有一个 hidden state。它是 target 的内部笔记。',
     title: 'The target leaves notes at every token', titleZh: 'target 在每个 token 位置留下笔记',
     subtitle: 'hidden state = computed notes at one token position', subtitleZh: 'hidden state = 一个 token 位置算出的内部笔记',
@@ -61,6 +61,7 @@
     footZh: '五个字母是示例 token；h(a) 是算出的笔记，不是新 token。',
     legend: 'Orange = target tokens and compute · blue = hidden states', legendZh: '橙 = target 的 token 和计算 · 蓝 = hidden state',
     flow: true,
+    phoneGrid: true,
     nodes: [
       { title: 'TARGET TOKENS', titleZh: 'TARGET 的 TOKEN', result: '[a, b, c, d, e]', resultZh: '[a, b, c, d, e]', body: 'source · unchanged', bodyZh: '原始序列不变', tone: 'orange', compact: true, showAt: 0, record: 'target-tokens' },
       { title: 'TARGET FORWARD', titleZh: 'TARGET 前向', result: 'waiting for token a', resultZh: '等待 token a', body: 'no output yet', bodyZh: '还没有输出', tone: 'orange', compact: true, showAt: 0, record: 'target-forward', frames: [
@@ -82,10 +83,7 @@
       foot: 'Letters are tokens; h(a) is computed notes.', footZh: '字母是 token；h(a) 是算出的笔记。',
       legend: 'Orange = target · blue = hidden states', legendZh: '橙 = target · 蓝 = hidden state',
       formulas: [
-        { en: 'h(a) = notes for position a', zh: 'h(a) = 位置 a 的笔记' },
-        { en: 'Each h holds computed numbers', zh: '每个 h 都装着算出的数' },
-        { en: 'Learning SGLang Ch. 15 Step 5 uses them', zh: '第 1 本第 15 章第 5 步用过它们' },
-        { en: 'Next: add a token clue', zh: '下一步：加入 token 线索' },
+        { en: 'h(a) = target notes after processing position a', zh: 'h(a) = target 处理位置 a 后的笔记' },
       ],
     },
   }, {
