@@ -145,3 +145,51 @@ $$x_{\mathrm{next}}=E_{\mathrm{text}}(151656)+\sum_{k=0}^{11}E_k(c_k)\in\mathbb{
 第 4 步让 AR 传输和 vocoder 按不同边界切分同样的 23 帧。
 
 来源：`sglang_omni/models/moss_tts_local/sglang_model.py:399-463,596-637`；`sglang_omni/models/moss_tts_local/local_transformer.py:209-275`；`sglang_omni/models/moss_tts_local/model_runner.py:351-416,444-453,655-726`；`sglang_omni/models/moss_tts_local/request_builders.py:469-490`；`tests/unit_test/moss_tts_local/test_state_pool.py:1168-1186`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
+
+## 第 4 步 · 两种切分器各自独立
+
+> **一句话：** AR 传输和 vocoder 按不同边界切分同样的 23 帧，这些边界不需要对齐。
+
+### 图上是什么
+
+- **chunk** 是一次发送或解码的一组帧。23 个蓝格是 R 的 continue 帧；第 3 步的 stop 不增加格子。各条泳道只数帧，不共用时钟。
+- AR 传输立即发出第一帧，随后每五帧发一次，完成时强制发出不足五帧的尾部。相位依次显示 `1`、`5、10、15、20` 和最后的 `2`，得到 `[1,5,5,5,5,2]`。
+- 独立的公开七帧 fixture 验证同一 AR 规则：先 `1`，再 `5`，最后 `1`，得到 `[1,5,1]`。标签明确写着**不是请求 R**，不会把它当成 23 帧尺上的第二次切分。
+- vocoder 的测试设置在五个 pending 帧时先解码，之后阈值为十。各次输出为 `[5,10,8]`。只把 steady 阈值换成生产默认的 25，同样的 23 帧就变成 `[5,18]`。测试设置和生产设置始终分开标记。
+- 每组块数之和都等于输入帧数。末相同时保留 AR 和 vocoder 边界，因为它们是两个独立策略，不是每帧必须同时穿过的同一堵墙。
+
+### 公式
+
+$$\operatorname{chunks}(23;1,5)=[1,5,5,5,5,2],\qquad 1+5+5+5+5+2=23$$
+
+$$\operatorname{chunks}(7;1,5)=[1,5,1],\qquad 1+5+1=7$$
+
+$$\operatorname{chunks}(23;5,10)=[5,10,8],\qquad 5+10+8=23$$
+
+$$\operatorname{chunks}(23;5,25)=[5,18],\qquad 5+18=23$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $f_0$ | AR 首次传输块 | 1 帧 | `flush_stream_rows` |
+| $f_s$ | AR 后续传输阈值 | 5 帧 | 传输 batch 常量 |
+| $v_0$ | vocoder 首次阈值 | 5 帧 | 流式 scheduler |
+| $v_s$ | vocoder 后续阈值 | 测试 10；生产 25 | 测试配置和随附默认值 |
+
+### 代入图上的数
+
+| 泳道 | 分块 | 总数 |
+|---|---|---:|
+| R 的 AR 传输 | `[1,5,5,5,5,2]` | 23 帧 |
+| 公开七帧 fixture 的 AR | `[1,5,1]` | 7 帧 |
+| R 的 vocoder 测试设置 | `[5,10,8]` | 23 帧 |
+| R 的生产 steady 25 | `[5,18]` | 23 帧 |
+
+### 源码背景 · 未画出
+
+AR 传输和 vocoder 缓冲是两条独立代码路径。请求完成时，即使没有 EOS，也会把不完整的 AR 行发出；vocoder 也解码最后的余量。本步不给两条日程添加时间轴、播放期限或生产每帧采样数。slot 获取、合批策略和 slot 不足的回退留给第 31 章。
+
+### 接下来
+
+第 5 步打开一个 vocoder 窗口，看各请求 slot 怎样组成码本优先的 batch，再分别得到立体声波形。
+
+来源：`sglang_omni/models/moss_tts_local/model_runner.py:70-103`；`tests/unit_test/moss_tts_local/test_pipeline.py:1800-1858`；`sglang_omni/models/moss_tts_local/streaming_vocoder.py:61-77,220-256,375-448,549-563`；`tests/unit_test/moss_tts_local/test_streaming_vocoder.py:317-339`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。

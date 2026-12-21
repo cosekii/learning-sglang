@@ -145,3 +145,51 @@ $$x_{\mathrm{next}}=E_{\mathrm{text}}(151656)+\sum_{k=0}^{11}E_k(c_k)\in\mathbb{
 Step 4 lets AR transport and the vocoder cut the same 23 frames at different boundaries.
 
 Sources: `sglang_omni/models/moss_tts_local/sglang_model.py:399-463,596-637`; `sglang_omni/models/moss_tts_local/local_transformer.py:209-275`; `sglang_omni/models/moss_tts_local/model_runner.py:351-416,444-453,655-726`; `sglang_omni/models/moss_tts_local/request_builders.py:469-490`; `tests/unit_test/moss_tts_local/test_state_pool.py:1168-1186`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
+
+## Step 4 · Two chunkers cut independently
+
+> **In one line:** AR transport and the vocoder cut the same 23 frames at different boundaries, and those boundaries need not align.
+
+### On the stage
+
+- A **chunk** is the group of frames sent or decoded in one call. The 23 blue cells are `R`'s continue frames; the stop from Step 3 adds no cell. The lanes use frame counts only, with no shared clock.
+- AR transport flushes the first frame immediately, then uses groups of five, and force-flushes the unfinished tail at completion. The stages reveal `1`, then `5, 10, 15, 20`, then the final `2`, producing `[1,5,5,5,5,2]`.
+- A separate public seven-frame fixture checks the same AR rule: first `1`, later `5`, final `1`, giving `[1,5,1]`. Its label says **not request R**, so it cannot be mistaken for a second cut of the 23-frame ruler.
+- The vocoder's test configuration starts at five pending frames and uses a steady threshold of ten. Its calls emit `[5,10,8]`. Changing only the steady threshold to the production default of 25 regroups the same 23 frames into `[5,18]`. The test setting and the production setting never share a label.
+- Every chunk array sums to its input total. AR and vocoder boundaries remain visible together because they are independent policies, not matching walls that every frame must cross simultaneously.
+
+### Formula
+
+$$\operatorname{chunks}(23;1,5)=[1,5,5,5,5,2],\qquad 1+5+5+5+5+2=23$$
+
+$$\operatorname{chunks}(7;1,5)=[1,5,1],\qquad 1+5+1=7$$
+
+$$\operatorname{chunks}(23;5,10)=[5,10,8],\qquad 5+10+8=23$$
+
+$$\operatorname{chunks}(23;5,25)=[5,18],\qquad 5+18=23$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $f_0$ | First AR transport flush | 1 frame | `flush_stream_rows` |
+| $f_s$ | Later AR transport threshold | 5 frames | Transport batch constant |
+| $v_0$ | Initial vocoder threshold | 5 frames | Streaming scheduler |
+| $v_s$ | Steady vocoder threshold | Test 10; production 25 | Test configuration and shipped default |
+
+### The numbers on the stage
+
+| Lane | Chunks | Total |
+|---|---|---:|
+| `R`, AR transport | `[1,5,5,5,5,2]` | 23 frames |
+| Public seven-frame fixture, AR | `[1,5,1]` | 7 frames |
+| `R`, vocoder test setting | `[5,10,8]` | 23 frames |
+| `R`, production steady 25 | `[5,18]` | 23 frames |
+
+### Source background · not drawn
+
+AR transport and vocoder buffering are separate code paths. Finishing the request flushes an incomplete AR transport row even without EOS. The vocoder also decodes its final remainder. This step does not assign a time axis, a playback deadline, or a production sample count to either schedule. Slot acquisition, coalescing policy, and starvation fallback belong to Ch. 31.
+
+### Next
+
+Step 5 opens one vocoder window and shows how request slots become a codebook-first batch and then separate stereo waveforms.
+
+Sources: `sglang_omni/models/moss_tts_local/model_runner.py:70-103`; `tests/unit_test/moss_tts_local/test_pipeline.py:1800-1858`; `sglang_omni/models/moss_tts_local/streaming_vocoder.py:61-77,220-256,375-448,549-563`; `tests/unit_test/moss_tts_local/test_streaming_vocoder.py:317-339`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.

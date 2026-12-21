@@ -1716,6 +1716,41 @@ if (MOSS_LOCAL_CALL_COUNT !== 12 || MOSS_LOCAL_DECISION_COUNT !== MOSS_LOCAL_CAL
   || MOSS_AUDIO_CODES_SHAPE.join(',') !== '23,12' || MOSS_STOP_OUTPUT_FRAME_COUNT !== 0) {
   throw new Error('MOSS local decode must make 12 calls and 13 decisions, with no frame on stop');
 }
+function mossChunkSizes(total: number, initial: number, steady: number): readonly number[] {
+  if (![total, initial, steady].every((value) => Number.isInteger(value) && value > 0)) {
+    throw new Error('MOSS chunk fixtures require positive integers');
+  }
+  const chunks: number[] = [];
+  let remaining = total;
+  const first = Math.min(initial, remaining);
+  chunks.push(first);
+  remaining -= first;
+  while (remaining > steady) {
+    chunks.push(steady);
+    remaining -= steady;
+  }
+  if (remaining > 0) chunks.push(remaining);
+  return chunks;
+}
+export const MOSS_AR_FIRST_FRAMES = 1;
+export const MOSS_AR_STEADY_FRAMES = 5;
+export const MOSS_VOCODER_INITIAL_FRAMES = 5;
+export const MOSS_VOCODER_TEST_STEADY_FRAMES = 10;
+export const MOSS_VOCODER_PRODUCTION_STEADY_FRAMES = 25;
+export const MOSS_PUBLIC_AR_FRAME_COUNT = 7;
+export const MOSS_AR_CHUNKS = mossChunkSizes(MOSS_CONSTRUCTED_CONTINUE_FRAMES, MOSS_AR_FIRST_FRAMES, MOSS_AR_STEADY_FRAMES);
+export const MOSS_PUBLIC_AR_CHUNKS = mossChunkSizes(MOSS_PUBLIC_AR_FRAME_COUNT, MOSS_AR_FIRST_FRAMES, MOSS_AR_STEADY_FRAMES);
+export const MOSS_VOCODER_TEST_CHUNKS = mossChunkSizes(MOSS_CONSTRUCTED_CONTINUE_FRAMES, MOSS_VOCODER_INITIAL_FRAMES, MOSS_VOCODER_TEST_STEADY_FRAMES);
+export const MOSS_VOCODER_PRODUCTION_CHUNKS = mossChunkSizes(MOSS_CONSTRUCTED_CONTINUE_FRAMES, MOSS_VOCODER_INITIAL_FRAMES, MOSS_VOCODER_PRODUCTION_STEADY_FRAMES);
+const mossChunkSum = (chunks: readonly number[]) => chunks.reduce((sum, size) => sum + size, 0);
+if (MOSS_AR_CHUNKS.join(',') !== '1,5,5,5,5,2' || MOSS_PUBLIC_AR_CHUNKS.join(',') !== '1,5,1'
+  || MOSS_VOCODER_TEST_CHUNKS.join(',') !== '5,10,8' || MOSS_VOCODER_PRODUCTION_CHUNKS.join(',') !== '5,18'
+  || mossChunkSum(MOSS_AR_CHUNKS) !== MOSS_CONSTRUCTED_CONTINUE_FRAMES
+  || mossChunkSum(MOSS_PUBLIC_AR_CHUNKS) !== MOSS_PUBLIC_AR_FRAME_COUNT
+  || mossChunkSum(MOSS_VOCODER_TEST_CHUNKS) !== MOSS_CONSTRUCTED_CONTINUE_FRAMES
+  || mossChunkSum(MOSS_VOCODER_PRODUCTION_CHUNKS) !== MOSS_CONSTRUCTED_CONTINUE_FRAMES) {
+  throw new Error('MOSS AR and vocoder schedules must be independent and preserve every frame');
+}
 export const HIGGS_SAMPLE_RATE = 24000;
 export const HIGGS_FRAME_RATE = 25;
 export const HIGGS_REAL_CODEBOOKS = 8;

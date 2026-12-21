@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { MOSS_PROMPT_ROWS, MOSS_PROMPT_SHAPE, MOSS_PROMPT_ROW_COUNT, MOSS_CHANNEL_COUNT, MOSS_CODEBOOK_COUNT, MOSS_AUDIO_PAD, MOSS_AUDIO_START, MOSS_PROMPT_CELL_COUNT, MOSS_EMBEDDING_LOOKUP_COUNT, MOSS_PAD_LOOKUP_COUNT, MOSS_HIDDEN_SIZE, MOSS_BACKBONE_INPUT_SHAPE, MOSS_BACKBONE_LAST_ROW_INDEX, MOSS_LOCAL_DECISION_COUNT, MOSS_LOCAL_CALL_COUNT, MOSS_CONTINUE_TOKEN, MOSS_STOP_TOKEN, MOSS_CONSTRUCTED_CONTINUE_FRAMES, MOSS_AUDIO_CODES_SHAPE } from '../../omni/numbers';
+  import { MOSS_PROMPT_ROWS, MOSS_PROMPT_SHAPE, MOSS_PROMPT_ROW_COUNT, MOSS_CHANNEL_COUNT, MOSS_CODEBOOK_COUNT, MOSS_AUDIO_PAD, MOSS_AUDIO_START, MOSS_PROMPT_CELL_COUNT, MOSS_EMBEDDING_LOOKUP_COUNT, MOSS_PAD_LOOKUP_COUNT, MOSS_HIDDEN_SIZE, MOSS_BACKBONE_INPUT_SHAPE, MOSS_BACKBONE_LAST_ROW_INDEX, MOSS_LOCAL_DECISION_COUNT, MOSS_LOCAL_CALL_COUNT, MOSS_CONTINUE_TOKEN, MOSS_STOP_TOKEN, MOSS_CONSTRUCTED_CONTINUE_FRAMES, MOSS_AUDIO_CODES_SHAPE, MOSS_AR_CHUNKS, MOSS_PUBLIC_AR_CHUNKS, MOSS_VOCODER_TEST_CHUNKS, MOSS_VOCODER_PRODUCTION_CHUNKS, MOSS_PUBLIC_AR_FRAME_COUNT, MOSS_VOCODER_TEST_STEADY_FRAMES, MOSS_VOCODER_PRODUCTION_STEADY_FRAMES } from '../../omni/numbers';
 
-  type Scene = 'prompt' | 'embedding' | 'local';
+  type Scene = 'prompt' | 'embedding' | 'local' | 'chunks';
   type Step = {
     scene: Scene;
     caption: string;
@@ -48,6 +48,15 @@
     phoneTitle: '12 CALLS · 13 DECISIONS',
     phoneTitleZh: '12 次调用 · 13 次决策',
     phases: ['hidden', 'text', 'c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'continue', 'stop', 'compare'],
+  }, {
+    scene: 'chunks',
+    caption: 'AR transport and vocoder decoding cut the same 23 frames differently. Their boundaries do not need to match.',
+    captionZh: 'AR 传输和 vocoder 解码按不同边界切分同样的 23 帧，不需要对齐。',
+    title: 'SAME 23 FRAMES, INDEPENDENT BOUNDARIES',
+    titleZh: '同样 23 帧，各自独立切分',
+    phoneTitle: '23 FRAMES · 2 CUTTERS',
+    phoneTitleZh: '23 帧 · 两种切法',
+    phases: ['rows', 'ar-first', 'ar-5', 'ar-10', 'ar-15', 'ar-20', 'ar-tail', 'seven-check', 'voc-initial', 'voc-steady', 'voc-tail', 'voc-default', 'compare'],
   }];
 
   let step = $state(0);
@@ -90,7 +99,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'local' ? 480 : cur.scene === 'embedding' ? 460 : 450) : 500);
+  const H = $derived(phone ? (cur.scene === 'chunks' ? 500 : cur.scene === 'local' ? 480 : cur.scene === 'embedding' ? 460 : 450) : 500);
   const visibleRows = $derived(phase < 2 ? 0 : phase === 2 ? 3 : phase === 3 ? 6 : MOSS_PROMPT_ROW_COUNT);
   const audioStartReady = $derived(phase >= 5);
   const batchStripped = $derived(phase >= 6);
@@ -112,11 +121,33 @@
   const localPositionX = (index: number) => phone ? 18 + (index % 6) * 44 : 66 + index * 51;
   const localPositionY = (index: number) => phone ? (index < 6 ? 112 : 208) : 130;
   const localDecisionY = (index: number) => phone ? (index < 6 ? 170 : 238) : 208;
+  const frameIndexes = Array.from({ length: MOSS_CONSTRUCTED_CONTINUE_FRAMES }, (_, index) => index);
+  const arSentFrames = $derived(cur.scene !== 'chunks' ? 0 : [0, 1, 5, 10, 15, 20, 23, 23, 23, 23, 23, 23, 23][phase]);
+  const arVisibleChunks = $derived(cur.scene !== 'chunks' ? 0 : Math.min(phase, MOSS_AR_CHUNKS.length));
+  const vocoderSentFrames = $derived(cur.scene !== 'chunks' || phase < 8 ? 0 : phase === 8 ? 5 : phase === 9 ? 15 : MOSS_CONSTRUCTED_CONTINUE_FRAMES);
+  const vocoderVisibleChunks = $derived(cur.scene !== 'chunks' || phase < 8 ? 0 : Math.min(phase - 7, MOSS_VOCODER_TEST_CHUNKS.length));
+  const publicSevenReady = $derived(cur.scene === 'chunks' && phase >= 7);
+  const productionChunksReady = $derived(cur.scene === 'chunks' && phase >= 11);
+  const chunkCompareReady = $derived(cur.scene === 'chunks' && phase >= 12);
+  const withOffsets = (sizes: readonly number[]) => {
+    let start = 0;
+    return sizes.map((size, index) => {
+      const current = { size, index, start };
+      start += size;
+      return current;
+    });
+  };
+  const arLayout = withOffsets(MOSS_AR_CHUNKS);
+  const vocoderTestLayout = withOffsets(MOSS_VOCODER_TEST_CHUNKS);
+  const vocoderProductionLayout = withOffsets(MOSS_VOCODER_PRODUCTION_CHUNKS);
+  const frameX = (index: number) => phone ? 70 + index * 9 : 150 + index * 23.5;
+  const chunkX = (start: number) => phone ? 70 + start * 9 : 150 + start * 23.5;
+  const chunkWidth = (size: number) => phone ? size * 9 : size * 23.5;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-prompt-rows={visibleRows} data-audio-start={audioStartReady} data-batch-stripped={batchStripped} data-handoff={handoffReady} data-embedding-lookups={embeddingLookupCount} data-embedding-pads={embeddingPadCount} data-embedding-sum={embeddingSumReady} data-backbone-matrix={backboneMatrixReady} data-global-latent={globalLatentReady} data-local-calls={localCallCount} data-decisions={decisionCount} data-continue-frames={continueFrameCount} data-stop-discarded={stopReady} data-audio-code-shape={compareReady ? MOSS_AUDIO_CODES_SHAPE.join(',') : 'pending'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-prompt-rows={visibleRows} data-audio-start={audioStartReady} data-batch-stripped={batchStripped} data-handoff={handoffReady} data-embedding-lookups={embeddingLookupCount} data-embedding-pads={embeddingPadCount} data-embedding-sum={embeddingSumReady} data-backbone-matrix={backboneMatrixReady} data-global-latent={globalLatentReady} data-local-calls={localCallCount} data-decisions={decisionCount} data-continue-frames={continueFrameCount} data-stop-discarded={stopReady} data-audio-code-shape={compareReady ? MOSS_AUDIO_CODES_SHAPE.join(',') : 'pending'} data-ar-sent-frames={arSentFrames} data-ar-visible-chunks={arVisibleChunks} data-vocoder-sent-frames={vocoderSentFrames} data-vocoder-visible-chunks={vocoderVisibleChunks} data-public-seven={publicSevenReady} data-production-chunks={productionChunksReady} data-chunk-compare={chunkCompareReady}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'prompt'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -256,6 +287,53 @@
       <text x={W / 2} y={phone ? 426 : 414} text-anchor="middle" class="result" opacity={compareReady ? 1 : 0}>R: {MOSS_CONSTRUCTED_CONTINUE_FRAMES} continue frames → audio_codes[{MOSS_AUDIO_CODES_SHAPE.join(',')}] · stop +0</text>
       <text x={W / 2} y={phone ? 452 : 452} text-anchor="middle" class="result" opacity={compareReady ? 1 : 0}>{t(phone ? 'Which boundaries can 23 frames cross?' : 'Which boundaries can these 23 frames cross?', phone ? '这 23 帧能跨过哪些边界？' : '这 23 帧能跨过哪些边界？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'constructed R · 23 frames · no duration claim' : 'Constructed R chooses 23 frames · no duration or sampling-output claim', phone ? '构造 R · 23 帧 · 不承诺时长' : '构造 R 选取 23 帧 · 不承诺时长或真实采样输出')}</text>
+      {:else if cur.scene === 'chunks'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 54} class="small">{t(phone ? 'chunk = frames sent or decoded together' : 'chunk = the frames sent or decoded in one call', phone ? 'chunk = 一次发送或解码的帧' : 'chunk = 一次发送或解码的一组帧')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 76} class="small">{t(phone ? 'blue = R frames · stop adds no cell' : 'Blue cells = R’s 23 continue frames · stop adds no cell', phone ? '蓝格 = R 的帧 · stop 不加格' : '蓝格 = R 的 23 个 continue 帧 · stop 不增加格子')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 96} class="small">{t(phone ? 'test steady 10 ≠ production 25' : 'Test steady 10 and production steady 25 are different settings.', phone ? '测试 steady 10 ≠ 生产 steady 25' : '测试 steady 10 与生产 steady 25 是两种设置。')}</text>
+
+      <text x={phone ? 18 : 30} y={phone ? 114 : 132} class="small strong">R · 23 frames</text>
+      {#each frameIndexes as index}
+        {@const x = frameX(index)}
+        {@const y = phone ? 96 : 112}
+        <rect data-frame-cell={index} x={x} y={y} width={phone ? 8 : 22} height={phone ? 28 : 36} rx="2" fill="var(--accent-soft)" stroke={index === arSentFrames - 1 && phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={index === arSentFrames - 1 && phase >= 1 ? 2 : 1} opacity={phase === 0 ? 0.4 : index < arSentFrames ? 1 : 0.25} />
+      {/each}
+
+      <text x={phone ? 18 : 30} y={phone ? 174 : 204} class="small strong">AR transport</text>
+      {#each arLayout as chunk}
+        <g data-ar-chunk={chunk.index} opacity={chunk.index < arVisibleChunks ? 1 : 0.12}>
+          <rect x={chunkX(chunk.start)} y={phone ? 150 : 180} width={chunkWidth(chunk.size) - 2} height={phone ? 34 : 40} rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={chunkX(chunk.start) + chunkWidth(chunk.size) / 2} y={phone ? 172 : 205} text-anchor="middle" class="code">{chunk.size}</text>
+        </g>
+      {/each}
+      <text x={phone ? 272 : 672} y={phone ? 196 : 232} text-anchor="end" class="code">[{MOSS_AR_CHUNKS.join(',')}]</text>
+
+      <text x={phone ? 18 : 30} y={phone ? 244 : 274} class="small strong">VOC test · steady {MOSS_VOCODER_TEST_STEADY_FRAMES}</text>
+      {#each vocoderTestLayout as chunk}
+        <g data-vocoder-chunk={chunk.index} opacity={chunk.index < vocoderVisibleChunks ? 1 : 0.12}>
+          <rect x={chunkX(chunk.start)} y={phone ? 220 : 250} width={chunkWidth(chunk.size) - 2} height={phone ? 34 : 40} rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={chunkX(chunk.start) + chunkWidth(chunk.size) / 2} y={phone ? 242 : 275} text-anchor="middle" class="code">{chunk.size}</text>
+        </g>
+      {/each}
+      <text x={phone ? 272 : 672} y={phone ? 266 : 302} text-anchor="end" class="code">[{MOSS_VOCODER_TEST_CHUNKS.join(',')}]</text>
+
+      <g data-production-chunk-lane opacity={productionChunksReady ? 1 : 0.12}>
+        <text x={phone ? 18 : 30} y={phone ? 314 : 344} class="small strong">VOC production · steady {MOSS_VOCODER_PRODUCTION_STEADY_FRAMES}</text>
+        {#each vocoderProductionLayout as chunk}
+          <rect x={chunkX(chunk.start)} y={phone ? 290 : 320} width={chunkWidth(chunk.size) - 2} height={phone ? 34 : 40} rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={chunkX(chunk.start) + chunkWidth(chunk.size) / 2} y={phone ? 312 : 345} text-anchor="middle" class="code">{chunk.size}</text>
+        {/each}
+        <text x={phone ? 272 : 672} y={phone ? 336 : 372} text-anchor="end" class="code">[{MOSS_VOCODER_PRODUCTION_CHUNKS.join(',')}]</text>
+      </g>
+
+      <g data-public-seven-fixture opacity={publicSevenReady ? 1 : 0.12}>
+        <text x={W / 2} y={phone ? 360 : 400} text-anchor="middle" class="small strong">{t(phone ? 'PUBLIC 7-FRAME FIXTURE · not R' : 'PUBLIC 7-FRAME FIXTURE · not request R', phone ? '公开七帧 fixture · 不是 R' : '公开七帧 fixture · 不是请求 R')}</text>
+        <text x={W / 2} y={phone ? 380 : 420} text-anchor="middle" class="code">first 1 + later 5 + tail 1 = [{MOSS_PUBLIC_AR_CHUNKS.join(',')}] · {MOSS_PUBLIC_AR_FRAME_COUNT} frames</text>
+      </g>
+      <text x={W / 2} y={phone ? 420 : 448} text-anchor="middle" class="result" opacity={chunkCompareReady ? 1 : 0}>same {MOSS_CONSTRUCTED_CONTINUE_FRAMES} frames · AR boundaries ≠ vocoder boundaries</text>
+      <text x={W / 2} y={phone ? 452 : 470} text-anchor="middle" class="result" opacity={chunkCompareReady ? 1 : 0}>{t(phone ? 'What happens inside one vocoder window?' : 'What happens inside one vocoder window?', phone ? '一个 vocoder 窗口里发生什么？' : '一个 vocoder 窗口里发生什么？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'frame counts only · no clock or latency' : 'Frame counts only · no clock, samples per frame, or latency', phone ? '只数帧 · 不涉及时钟或延迟' : '只数帧 · 不涉及时钟、每帧采样数或延迟')}</text>
       {/if}
     </svg>
   </div>
