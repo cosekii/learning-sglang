@@ -274,7 +274,7 @@ zero-to-sglang 的部署章节建议先核对模型、硬件与版本，再检�
 - 客户端发出模型名、一个用户问题、`max_completion_tokens 8` 和 `stream: true`。生成上限仍是最多 8 个新 token。
 - `stream:true` 让同一次 HTTP 回答保持打开。服务器用 SSE（Server-Sent Events）持续发送 `data:` 事件，`choices[0].delta.content` 是每个事件新增的回答片段。
 - 请求只发给 node 0 的 `HTTP :8080`，也就是第 4 步的 `in=http out=sglang` 入口。橙色箭头表示返回客户端的 SSE 流。
-- `data: [DONE]` 是这个对话接口约定的结束标记。一条流不能证明回答质量，也不能证明速度或并发能力。
+- `data: [DONE]` 是这个对话接口约定的结束标记。最后一张卡把最后回答片段叫作 `t0`，第 8 步沿用这个名字。一条流不能证明回答质量，也不能证明速度或并发能力。
 
 ### 公式与符号
 
@@ -315,14 +315,14 @@ curl --fail-with-body --no-buffer http://<node0-ip>:8080/v1/chat/completions \
 
 ## 第 8 步 · 同一个 rid 走完整条请求路
 
-**一句话。** 把第 7 步的请求起别名 `rid=r0`，最后的输出 token 起别名 `t0`；同一份记录从 HTTP 的 `accepted` 走到客户端的 `done`。
+**一句话。** 第 7 步已经把最后回答片段叫作 `t0`；本步只新增请求别名 `rid=r0`，跟着这个请求从 HTTP 的 `accepted` 走到客户端的 `done`。
 
 ### 图上是什么
 
 - `rid` 是请求标识。顶行把请求 `r0` 和 worker `r0` 分开，后者是 TP rank 0。固定 HTTP handler 会生成 UUID，SGLang adapter 把它当作内部 `rid`；图里的 `r0` 只是教程给这个生成值起的短别名。
 - 蓝色输入路让 `rid=r0` 经过 node 0 的 HTTP 预处理、本地 ZMQ 和 rank 0 scheduler，到达 8 个 TP worker。ZMQ 是本机进程之间传消息的 socket，第 1 本 Ch. 9 Steps 6–9 已画过这种通道。
 - TP 组保留第 5 步的 rank：node 0 是 r0–r3，node 1 是 r4–r7。leader 负责派活，不是第 9 个 worker。非 0 节点经 leader 的 PyTorch distributed 路径接收工作；worker 计算时交换张量，本书第 4 章第 4、6 步已经讲过。
-- 橙色返回路让同一个请求经过 rank 0 和 node 0 的 HTTP 返回路径。`t0` 是这条四 token 构造流中最后一个数值 token ID 的别名。TP worker 产生它，rank 0 送回它，HTTP 把它变成 delta 文本，客户端再收到 `[DONE]` 并走到 `done`。
+- 橙色返回路让同一个请求经过 rank 0 和 node 0 的 HTTP 返回路径。第 7 步已经把最后回答片段叫作 `t0`；在这条服务路径里，`t0` 对应构造流最后一个数值输出 token ID。TP worker 产生它，rank 0 送回它，HTTP 把它变成 delta 文本，客户端再收到 `[DONE]` 并走到 `done`。
 - 常驻跟踪行写出 `rid=r0` 当前的 `owner` 和 `state`。这七个 owner/state 标签是构造的教学状态，不是额外的 Dynamo 协议事件。SSE 传文本和 `[DONE]`，不会把内部 `rid` 或数值 token ID 以这些别名传出去。
 
 ### 公式与符号
@@ -337,7 +337,7 @@ $$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=R_0\cup R_1=\{0,1,\ldots,7\}
 | $o_p$ | 当前持有请求的组件 | 图上的跟踪行 |
 | $s_p$ | 这次交接的构造状态 | `accepted`、`running`、`token`、`delta` 或 `done` |
 | $r0$ | 教程给生成的内部请求 UUID 起的别名 | 本构造例 |
-| $t0$ | 教程给最后一个数值输出 token ID 起的别名 | 本构造的四 token 流 |
+| $t0$ | 第 7 步的最后回答片段，在这里对应最后一个数值输出 token ID | 第 7 步和本构造服务路径 |
 | $r_{\mathrm{leader}}$ | 其 scheduler 负责本次请求交接的 TP rank | 固定版本配置，0 |
 | $R_{\mathrm{compute}}$ | 参加本次 TP 计算的 rank 集合 | 第 5 步 |
 | $R_0,R_1$ | 两台节点上的 rank 集合 | 第 5 步，各 4 个 |

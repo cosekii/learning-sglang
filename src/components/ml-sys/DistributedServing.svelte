@@ -32,8 +32,8 @@
     caption: 'Stream:true returns answer pieces as SSE deltas. The cap still limits generation to 8 tokens.',
     captionZh: 'stream:true 让回答按 SSE delta 逐段返回。最多仍生成 8 个 token。',
   }, {
-    caption: "Call Step 7's request rid=r0 and its last token t0. Follow both through the service to done.",
-    captionZh: '把第 7 步的请求叫 rid=r0，最后 token 叫 t0。跟着它们走完整条服务路径。',
+    caption: "Name Step 7's request rid=r0. Watch its last answer piece, t0, come home.",
+    captionZh: '把第 7 步的请求叫 rid=r0。看它的最后回答片段 t0 返回客户端。',
   }, {
     caption: 'For this streaming request, TTFT ends when delta 1 arrives. Add three later gaps to get E2E.',
     captionZh: '这条流式请求收到第 1 个 delta，TTFT 就结束。再加 3 段间隔，就是 E2E。',
@@ -396,7 +396,7 @@
           <g opacity={phase >= 3 ? 1 : 0}>
             <rect x="40" y="338" width="640" height="72" rx="11" fill="var(--bg)" stroke="var(--line)" />
             <text x="360" y="366" text-anchor="middle" class="result">✓ data: choices[0].delta.content = {t('new answer piece', '新回答片段')}</text>
-            <text x="360" y="394" text-anchor="middle" class="small">data: [DONE] = {t('end of this stream', '这条流结束')}</text>
+            <text x="360" y="394" text-anchor="middle" class="small">{t('last answer piece = t0', '最后回答片段 = t0')} · data: [DONE]</text>
           </g>
         {:else}
           <rect x="20" y="76" width="260" height="190" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -417,7 +417,7 @@
             <rect x="20" y="443" width="260" height="116" rx="12" fill="var(--bg)" stroke="var(--line)" />
             <text x="150" y="472" text-anchor="middle" class="small">✓ choices[0].delta.content</text>
             <text x="150" y="503" text-anchor="middle" class="result">{t('new answer piece', '新回答片段')}</text>
-            <text x="150" y="534" text-anchor="middle" class="small">data: [DONE] = {t('stream end', '流结束')}</text>
+            <text x="150" y="534" text-anchor="middle" class="small">{t('last piece = t0', '最后片段 = t0')} · [DONE]</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Placeholders replace local names; 8 is a teaching cap.', '占位符代替本机名称；8 是教学上限。')}</text>
@@ -426,7 +426,7 @@
         <text x={phone ? 18 : 36} y="30" class="title">{t('One request keeps its rid', '一个请求始终带着 rid')}</text>
         {#if phone}
           <text x="18" y="48" class="label">{t('rid=r0 = request alias · worker r0 = rank 0', 'rid=r0 是请求别名 · worker r0 是 rank 0')}</text>
-          <text x="18" y="68" class="label">{t('t0 = last token alias · blue in · orange out', 't0 是最后 token 的别名 · 蓝进 · 橙出')}</text>
+          <text x="18" y="68" class="label">{t('t0 = last answer piece · blue in · orange out', 't0 是最后回答片段 · 蓝进 · 橙出')}</text>
         {:else}
           <text x="36" y="55" class="label">{t('rid=r0 = request alias · worker r0 = rank 0', 'rid=r0 是请求别名 · worker r0 是 rank 0')}</text>
           <text x="684" y="55" text-anchor="end" class="label">{t('blue = input · orange = output', '蓝 = 输入 · 橙 = 输出')}</text>
@@ -470,7 +470,7 @@
             {/each}
             <text x="582" y="207" text-anchor="middle" class="tiny">rid=r0 · running · {t('tensors · Ch. 4', '交换张量 · 第 4 章')}</text>
           </g>
-          <text x="20" y="238" class="small strong">{t('RESPONSE · rid=r0 · t0 = last token alias', '回答 · rid=r0 · t0 是最后 token 的别名')}</text>
+          <text x="20" y="238" class="small strong">{t('RESPONSE · rid=r0 · t0 = last answer piece', '回答 · rid=r0 · t0 是最后回答片段')}</text>
           <g opacity={phase >= 3 ? 1 : 0}>
             <rect x="465" y="247" width="235" height="105" rx="11" fill="var(--bg)" stroke="var(--line)" />
             <text x="582" y="262" text-anchor="middle" class="small strong">TP GROUP · 8</text>
@@ -511,8 +511,9 @@
           <text x="360" y="409" text-anchor="middle" class="small">1 {t('stream', '条流')} · 2 {t('nodes', '台节点')} · 8 {t('TP workers', '个 TP worker')}</text>
         {:else}
           <rect x="20" y="86" width="260" height="68" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="150" y="111" text-anchor="middle" class="small strong">CLIENT → NODE 0 · HTTP</text>
-          <text x="150" y="139" text-anchor="middle" class="tiny">rid=r0 · accepted · stream:true</text>
+          <text x="150" y="106" text-anchor="middle" class="small strong">CLIENT → NODE 0 · HTTP</text>
+          <text x="150" y="128" text-anchor="middle" class="tiny">{t('text → token IDs', '文本 → token')}</text>
+          <text x="150" y="148" text-anchor="middle" class="tiny">rid=r0 · accepted · stream:true</text>
           <g opacity={phase >= 1 ? 1 : 0}>
             <line x1="150" y1="154" x2="150" y2="174" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
             <rect x="20" y="184" width="260" height="68" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />

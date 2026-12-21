@@ -274,7 +274,7 @@ Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:130-132`; `lib/
 - The client sends a model name, one user question, `max_completion_tokens 8` and `stream: true`. The cap still limits generation to at most eight new tokens.
 - `stream:true` keeps one HTTP response open. Server-Sent Events (SSE) carry `data:` events on that response, and `choices[0].delta.content` holds the new answer piece in each event.
 - The request goes only to node 0 at `HTTP :8080`, Step 4's `in=http out=sglang` entrance. Orange marks the SSE stream returning to the client.
-- `data: [DONE]` is the chat interface's end marker. One stream proves neither answer quality nor speed or concurrency.
+- `data: [DONE]` is the chat interface's end marker. The final card names the last answer piece `t0`; Step 8 reuses that name. One stream proves neither answer quality nor speed or concurrency.
 
 ### Formula and symbols
 
@@ -315,14 +315,14 @@ Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:85-95`; `launch
 
 ## Step 8 · One rid follows the whole request
 
-**One sentence.** Step 7's request receives the constructed alias `rid=r0`, and its last output token receives the alias `t0`; one record then moves from HTTP `accepted` to client `done`.
+**One sentence.** Step 7 already names its last answer piece `t0`; this step adds only the request alias `rid=r0` and tracks that request from HTTP `accepted` to client `done`.
 
 ### On the stage
 
 - `rid` means request identifier. The top line separates request `r0` from worker `r0`, which means TP rank 0. The pinned HTTP handler generates a UUID and the SGLang adapter uses it as the internal `rid`; `r0` is only this tutorial's short alias for that generated value.
 - The blue input path carries `rid=r0` through node 0's HTTP preprocessing, local ZMQ and rank 0's scheduler to all eight TP workers. ZMQ is a message socket between local processes; Ch. 9 Steps 6–9 in the first book showed these channels.
 - The TP group retains Step 5's ranks: r0–r3 on node 0 and r4–r7 on node 1. The leader assigns work rather than acting as a ninth worker. Nonzero nodes receive work through the leader's PyTorch distributed path, and the workers exchange tensors as Chapter 4 Steps 4 and 6 showed.
-- The orange return path follows the same request back through rank 0 and node 0's HTTP response path. `t0` is a symbolic alias for the last numeric token ID in the four-token constructed stream. The TP workers produce it, rank 0 returns it, HTTP turns it into delta text, and the client reaches `done` after `[DONE]`.
+- The orange return path follows the same request back through rank 0 and node 0's HTTP response path. Step 7 already named the last answer piece `t0`; inside this service path, `t0` corresponds to the last numeric output token ID in the constructed stream. The TP workers produce it, rank 0 returns it, HTTP turns it into delta text, and the client reaches `done` after `[DONE]`.
 - The persistent tracker names the current `owner` and `state` of `rid=r0`. These seven owner/state labels are constructed teaching states, not extra Dynamo protocol events. SSE carries text and `[DONE]`; it does not carry the internal `rid` or numeric token ID shown as aliases.
 
 ### Formula and symbols
@@ -337,7 +337,7 @@ $$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=R_0\cup R_1=\{0,1,\ldots,7\}
 | $o_p$ | Component currently holding the request | Tracker on the stage |
 | $s_p$ | Constructed state at that handoff | `accepted`, `running`, `token`, `delta` or `done` |
 | $r0$ | Tutorial alias for the generated internal request UUID | This constructed example |
-| $t0$ | Tutorial alias for the last numeric output token ID | This constructed four-token stream |
+| $t0$ | Step 7's last answer piece, corresponding to the last numeric output token ID here | Step 7 and this constructed service path |
 | $r_{\mathrm{leader}}$ | TP rank whose scheduler leads this request | Fixed-version configuration: 0 |
 | $R_{\mathrm{compute}}$ | Ranks participating in this TP computation | Step 5 |
 | $R_0,R_1$ | Rank sets on the two nodes | Step 5: four each |
