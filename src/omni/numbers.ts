@@ -1751,6 +1751,27 @@ if (MOSS_AR_CHUNKS.join(',') !== '1,5,5,5,5,2' || MOSS_PUBLIC_AR_CHUNKS.join(','
   || mossChunkSum(MOSS_VOCODER_PRODUCTION_CHUNKS) !== MOSS_CONSTRUCTED_CONTINUE_FRAMES) {
   throw new Error('MOSS AR and vocoder schedules must be independent and preserve every frame');
 }
+export const MOSS_VOCODER_FIRST_TEST_FRAMES = MOSS_VOCODER_TEST_CHUNKS[0];
+export const MOSS_VOCODER_BATCH_SIZE = 2;
+export const MOSS_STEREO_CHANNELS = 2;
+export const MOSS_VOCODER_BATCH_SHAPE = [MOSS_CODEBOOK_COUNT, MOSS_VOCODER_BATCH_SIZE, MOSS_VOCODER_FIRST_TEST_FRAMES] as const;
+export const MOSS_VOCODER_R_ROWS = Array.from({ length: MOSS_VOCODER_FIRST_TEST_FRAMES }, (_, time) => [
+  MOSS_CONTINUE_TOKEN,
+  ...Array.from({ length: MOSS_CODEBOOK_COUNT }, (_, codebook) => time + codebook),
+]);
+export const MOSS_VOCODER_S_ROWS = Array.from({ length: MOSS_VOCODER_FIRST_TEST_FRAMES }, (_, time) => [
+  MOSS_CONTINUE_TOKEN,
+  ...Array.from({ length: MOSS_CODEBOOK_COUNT }, (_, codebook) => 100 + time + codebook),
+]);
+export const MOSS_VOCODER_R_CODES = MOSS_VOCODER_R_ROWS.map((row) => row.slice(1));
+export const MOSS_VOCODER_S_CODES = MOSS_VOCODER_S_ROWS.map((row) => row.slice(1));
+if (MOSS_VOCODER_BATCH_SHAPE.join(',') !== '12,2,5'
+  || MOSS_VOCODER_R_CODES.length !== 5 || MOSS_VOCODER_S_CODES.length !== 5
+  || MOSS_VOCODER_R_CODES.some((row) => row.length !== 12) || MOSS_VOCODER_S_CODES.some((row) => row.length !== 12)
+  || MOSS_VOCODER_R_CODES[0].join(',') !== '0,1,2,3,4,5,6,7,8,9,10,11'
+  || MOSS_VOCODER_S_CODES[0].join(',') !== '100,101,102,103,104,105,106,107,108,109,110,111') {
+  throw new Error('MOSS vocoder must transpose two five-frame requests and stack them as [12,2,5]');
+}
 export const HIGGS_SAMPLE_RATE = 24000;
 export const HIGGS_FRAME_RATE = 25;
 export const HIGGS_REAL_CODEBOOKS = 8;

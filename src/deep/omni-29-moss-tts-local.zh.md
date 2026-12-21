@@ -193,3 +193,52 @@ AR 传输和 vocoder 缓冲是两条独立代码路径。请求完成时，即�
 第 5 步打开一个 vocoder 窗口，看各请求 slot 怎样组成码本优先的 batch，再分别得到立体声波形。
 
 来源：`sglang_omni/models/moss_tts_local/model_runner.py:70-103`；`tests/unit_test/moss_tts_local/test_pipeline.py:1800-1858`；`sglang_omni/models/moss_tts_local/streaming_vocoder.py:61-77,220-256,375-448,549-563`；`tests/unit_test/moss_tts_local/test_streaming_vocoder.py:317-339`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
+
+## 第 5 步 · 请求 slot 组成码本优先的 batch
+
+> **一句话：** vocoder 把每个 slot 转置成 `[12,T]`，叠成 `[12,B,T]`，再分别返回各请求的立体声波形。
+
+### 图上是什么
+
+- **slot** 是一个请求在一次 vocoder 调用中的位置。`B` 是请求 slot 数，`T` 是每个 slot 的帧数，12 是码本数。蓝色表示 R，橙色表示新构造请求 S。S 只用来显示 batch 轴，不会取代 R。
+- 两个请求都使用测试的第一块五帧。`R_t[c]=t+c`，`S_t[c]=100+t+c`，其中 `t=0…4`、`c=0…11`。它们的第一行分别是 `[151656,0,1,…,11]` 和 `[151656,100,101,…,111]`。这些是构造码值，不是模型输出。
+- 去掉控制列后，每帧有 12 个码。每个请求把时间优先的 `[5,12]` 行转置成码本优先的 `[12,5]`。第一列仍是 `[0,1,…,11]` 和 `[100,101,…,111]`。
+- 沿 `B` 叠放两个 slot，得到 `[12,2,5]`。同一个 quantizer 和流式 decoder 读取这个 batch，每个 slot 保留自己的状态。输出再次分开：R 返回立体声 float32 `[2,S_R]`，S 返回立体声 float32 `[2,S_S]`。长度保持符号。
+
+### 公式
+
+$$R_t[c]=t+c,\qquad S_t[c]=100+t+c,\qquad 0\le t<5,\quad0\le c<12$$
+
+$$[T,C]=[5,12]\xrightarrow{\mathrm{transpose}}[C,T]=[12,5]$$
+
+$$[12,5]\xrightarrow{\mathrm{stack}\;B=2}[12,2,5]$$
+
+$$\mathrm{decode}([12,2,5])\longrightarrow\begin{cases}R:\mathrm{float32}[2,S_R]\\S:\mathrm{float32}[2,S_S]\end{cases}$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $B$ | 本次调用的请求 slot 数 | 2 | 构造的 R 和 S |
+| $T$ | 每个 slot 的帧数 | 5 | 测试的第一块 vocoder |
+| $C$ | 声音码本数 | 12 | MOSS RVQ 深度 |
+| $S_R,S_S$ | 波形采样数 | 符号 | 有意不推导 |
+
+### 代入图上的数
+
+| 对象 | 算式 | 结果 |
+|---|---|---:|
+| R 的第一帧 | $0+c$ | `[0,1,…,11]` |
+| S 的第一帧 | $100+0+c$ | `[100,101,…,111]` |
+| 每个 slot | 五行 × 12 个码 | `[5,12] → [12,5]` |
+| batch 输入 | 沿 `B` 叠两个 slot | `[12,2,5]` |
+| R 输出 | 两通道，符号长度 | 立体声 float32 `[2,S_R]` |
+| S 输出 | 两通道，符号长度 | 立体声 float32 `[2,S_S]` |
+
+### 源码背景 · 未画出
+
+流式路径沿时间维叠放每个 slot 的行，并检查 `T` 相同。非流式路径也可以先 padding 到共同的 `T_max`，再把 `[B,T_max,12]` 置换为 `[12,B,T_max]`；本步不把这条独立路径画成所有流式块的必经路线。quantizer 先合并选中的码向量，再交给流式 decoder。第 10 章讲合批策略、状态保留优化、CUDA Graph、abort 清理和性能。
+
+### 接下来
+
+第 6 步取 R 的一个四采样构造片段，跟随服务层把它转换成单声道 int16 raw PCM 字节。
+
+来源：`sglang_omni/models/moss_tts_local/streaming_vocoder.py:220-256,416-435`；`sglang_omni/models/moss_tts/codec_session.py:168-308`；`sglang_omni/models/moss_tts/audio_tokenizer.py:1385-1417,2338-2376`；`sglang_omni/models/moss_tts_local/stages.py:365-425`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。

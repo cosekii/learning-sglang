@@ -193,3 +193,52 @@ AR transport and vocoder buffering are separate code paths. Finishing the reques
 Step 5 opens one vocoder window and shows how request slots become a codebook-first batch and then separate stereo waveforms.
 
 Sources: `sglang_omni/models/moss_tts_local/model_runner.py:70-103`; `tests/unit_test/moss_tts_local/test_pipeline.py:1800-1858`; `sglang_omni/models/moss_tts_local/streaming_vocoder.py:61-77,220-256,375-448,549-563`; `tests/unit_test/moss_tts_local/test_streaming_vocoder.py:317-339`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
+
+## Step 5 · Request slots become a codebook-first batch
+
+> **In one line:** The vocoder transposes each slot to `[12,T]`, stacks them as `[12,B,T]`, and returns a separate stereo waveform for each request.
+
+### On the stage
+
+- A **slot** is one request's place in a vocoder call. `B` counts request slots, `T` counts frames per slot, and 12 counts codebooks. Blue identifies `R`; orange identifies a new constructed request `S`. `S` makes the batch axis visible and never replaces `R`.
+- Both requests use the first five-frame test chunk. `R` uses `R_t[c]=t+c`; `S` uses `S_t[c]=100+t+c`, for `t=0…4` and `c=0…11`. Their first rows are `[151656,0,1,…,11]` and `[151656,100,101,…,111]`. These are constructed code values, not model outputs.
+- Removing the control column leaves 12 codes per frame. Each request transposes its time-major `[5,12]` rows into codebook-major `[12,5]`. The first columns remain `[0,1,…,11]` and `[100,101,…,111]`.
+- Stacking the two slots along `B` gives `[12,2,5]`. One quantizer and streaming decoder consumes the batch, while each slot retains its own state. The output separates again: `R` returns stereo float32 `[2,S_R]`, and `S` returns stereo float32 `[2,S_S]`. The lengths stay symbolic.
+
+### Formula
+
+$$R_t[c]=t+c,\qquad S_t[c]=100+t+c,\qquad 0\le t<5,\quad0\le c<12$$
+
+$$[T,C]=[5,12]\xrightarrow{\mathrm{transpose}}[C,T]=[12,5]$$
+
+$$[12,5]\xrightarrow{\mathrm{stack}\;B=2}[12,2,5]$$
+
+$$\mathrm{decode}([12,2,5])\longrightarrow\begin{cases}R:\mathrm{float32}[2,S_R]\\S:\mathrm{float32}[2,S_S]\end{cases}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $B$ | Request slots in this call | 2 | Constructed `R` and `S` |
+| $T$ | Frames in each slot | 5 | First test vocoder chunk |
+| $C$ | Audio codebooks | 12 | MOSS RVQ depth |
+| $S_R,S_S$ | Waveform sample counts | Symbolic | Deliberately not inferred |
+
+### The numbers on the stage
+
+| Object | Arithmetic | Result |
+|---|---|---:|
+| `R`, first frame | $0+c$ | `[0,1,…,11]` |
+| `S`, first frame | $100+0+c$ | `[100,101,…,111]` |
+| Each slot | Five rows × 12 codes | `[5,12] → [12,5]` |
+| Batched input | Two slots along `B` | `[12,2,5]` |
+| `R` output | Two channels, symbolic length | stereo float32 `[2,S_R]` |
+| `S` output | Two channels, symbolic length | stereo float32 `[2,S_S]` |
+
+### Source background · not drawn
+
+The streaming path stacks each slot's rows along the time dimension and validates equal `T`. The non-streaming path can instead pad requests to a common `T_max` and permute `[B,T_max,12]` into `[12,B,T_max]`; that separate path is not drawn as if every streaming chunk used it. Quantizer decoding combines the selected code vectors before the streaming decoder. Ch. 10 covers coalescing policy, retained-state optimization, CUDA graphs, abort cleanup, and performance.
+
+### Next
+
+Step 6 takes a constructed four-sample excerpt from `R` and follows the serving conversion into mono int16 raw PCM bytes.
+
+Sources: `sglang_omni/models/moss_tts_local/streaming_vocoder.py:220-256,416-435`; `sglang_omni/models/moss_tts/codec_session.py:168-308`; `sglang_omni/models/moss_tts/audio_tokenizer.py:1385-1417,2338-2376`; `sglang_omni/models/moss_tts_local/stages.py:365-425`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.

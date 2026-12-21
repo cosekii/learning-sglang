@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { MOSS_PROMPT_ROWS, MOSS_PROMPT_SHAPE, MOSS_PROMPT_ROW_COUNT, MOSS_CHANNEL_COUNT, MOSS_CODEBOOK_COUNT, MOSS_AUDIO_PAD, MOSS_AUDIO_START, MOSS_PROMPT_CELL_COUNT, MOSS_EMBEDDING_LOOKUP_COUNT, MOSS_PAD_LOOKUP_COUNT, MOSS_HIDDEN_SIZE, MOSS_BACKBONE_INPUT_SHAPE, MOSS_BACKBONE_LAST_ROW_INDEX, MOSS_LOCAL_DECISION_COUNT, MOSS_LOCAL_CALL_COUNT, MOSS_CONTINUE_TOKEN, MOSS_STOP_TOKEN, MOSS_CONSTRUCTED_CONTINUE_FRAMES, MOSS_AUDIO_CODES_SHAPE, MOSS_AR_CHUNKS, MOSS_PUBLIC_AR_CHUNKS, MOSS_VOCODER_TEST_CHUNKS, MOSS_VOCODER_PRODUCTION_CHUNKS, MOSS_PUBLIC_AR_FRAME_COUNT, MOSS_VOCODER_TEST_STEADY_FRAMES, MOSS_VOCODER_PRODUCTION_STEADY_FRAMES } from '../../omni/numbers';
+  import { MOSS_PROMPT_ROWS, MOSS_PROMPT_SHAPE, MOSS_PROMPT_ROW_COUNT, MOSS_CHANNEL_COUNT, MOSS_CODEBOOK_COUNT, MOSS_AUDIO_PAD, MOSS_AUDIO_START, MOSS_PROMPT_CELL_COUNT, MOSS_EMBEDDING_LOOKUP_COUNT, MOSS_PAD_LOOKUP_COUNT, MOSS_HIDDEN_SIZE, MOSS_BACKBONE_INPUT_SHAPE, MOSS_BACKBONE_LAST_ROW_INDEX, MOSS_LOCAL_DECISION_COUNT, MOSS_LOCAL_CALL_COUNT, MOSS_CONTINUE_TOKEN, MOSS_STOP_TOKEN, MOSS_CONSTRUCTED_CONTINUE_FRAMES, MOSS_AUDIO_CODES_SHAPE, MOSS_AR_CHUNKS, MOSS_PUBLIC_AR_CHUNKS, MOSS_VOCODER_TEST_CHUNKS, MOSS_VOCODER_PRODUCTION_CHUNKS, MOSS_PUBLIC_AR_FRAME_COUNT, MOSS_VOCODER_TEST_STEADY_FRAMES, MOSS_VOCODER_PRODUCTION_STEADY_FRAMES, MOSS_VOCODER_FIRST_TEST_FRAMES, MOSS_VOCODER_BATCH_SHAPE, MOSS_VOCODER_R_CODES, MOSS_VOCODER_S_CODES, MOSS_STEREO_CHANNELS } from '../../omni/numbers';
 
-  type Scene = 'prompt' | 'embedding' | 'local' | 'chunks';
+  type Scene = 'prompt' | 'embedding' | 'local' | 'chunks' | 'vocoder';
   type Step = {
     scene: Scene;
     caption: string;
@@ -57,6 +57,15 @@
     phoneTitle: '23 FRAMES · 2 CUTTERS',
     phoneTitleZh: '23 帧 · 两种切法',
     phases: ['rows', 'ar-first', 'ar-5', 'ar-10', 'ar-15', 'ar-20', 'ar-tail', 'seven-check', 'voc-initial', 'voc-steady', 'voc-tail', 'voc-default', 'compare'],
+  }, {
+    scene: 'vocoder',
+    caption: 'The vocoder stacks two slots into [12,2,5]. Each request gets its own stereo waveform.',
+    captionZh: 'vocoder 把两个 slot 叠成 [12,2,5]，再分别返回各请求的立体声波形。',
+    title: 'TWO SLOTS → [12,2,5] → TWO WAVEFORMS',
+    titleZh: '两个 slot → [12,2,5] → 两份波形',
+    phoneTitle: '[12,5] × 2 → [12,2,5]',
+    phoneTitleZh: '[12,5] × 2 → [12,2,5]',
+    phases: ['rows', 'strip', 'slot-r', 'slot-s', 'stack', 'decode', 'waveform'],
   }];
 
   let step = $state(0);
@@ -99,7 +108,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'chunks' ? 500 : cur.scene === 'local' ? 480 : cur.scene === 'embedding' ? 460 : 450) : 500);
+  const H = $derived(phone ? (cur.scene === 'chunks' || cur.scene === 'vocoder' ? 500 : cur.scene === 'local' ? 480 : cur.scene === 'embedding' ? 460 : 450) : 500);
   const visibleRows = $derived(phase < 2 ? 0 : phase === 2 ? 3 : phase === 3 ? 6 : MOSS_PROMPT_ROW_COUNT);
   const audioStartReady = $derived(phase >= 5);
   const batchStripped = $derived(phase >= 6);
@@ -143,11 +152,17 @@
   const frameX = (index: number) => phone ? 70 + index * 9 : 150 + index * 23.5;
   const chunkX = (start: number) => phone ? 70 + start * 9 : 150 + start * 23.5;
   const chunkWidth = (size: number) => phone ? size * 9 : size * 23.5;
+  const vocoderStripReady = $derived(cur.scene === 'vocoder' && phase >= 1);
+  const vocoderSlotRReady = $derived(cur.scene === 'vocoder' && phase >= 2);
+  const vocoderSlotSReady = $derived(cur.scene === 'vocoder' && phase >= 3);
+  const vocoderBatchReady = $derived(cur.scene === 'vocoder' && phase >= 4);
+  const vocoderDecodeReady = $derived(cur.scene === 'vocoder' && phase >= 5);
+  const vocoderWaveformReady = $derived(cur.scene === 'vocoder' && phase >= 6);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-prompt-rows={visibleRows} data-audio-start={audioStartReady} data-batch-stripped={batchStripped} data-handoff={handoffReady} data-embedding-lookups={embeddingLookupCount} data-embedding-pads={embeddingPadCount} data-embedding-sum={embeddingSumReady} data-backbone-matrix={backboneMatrixReady} data-global-latent={globalLatentReady} data-local-calls={localCallCount} data-decisions={decisionCount} data-continue-frames={continueFrameCount} data-stop-discarded={stopReady} data-audio-code-shape={compareReady ? MOSS_AUDIO_CODES_SHAPE.join(',') : 'pending'} data-ar-sent-frames={arSentFrames} data-ar-visible-chunks={arVisibleChunks} data-vocoder-sent-frames={vocoderSentFrames} data-vocoder-visible-chunks={vocoderVisibleChunks} data-public-seven={publicSevenReady} data-production-chunks={productionChunksReady} data-chunk-compare={chunkCompareReady}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-prompt-rows={visibleRows} data-audio-start={audioStartReady} data-batch-stripped={batchStripped} data-handoff={handoffReady} data-embedding-lookups={embeddingLookupCount} data-embedding-pads={embeddingPadCount} data-embedding-sum={embeddingSumReady} data-backbone-matrix={backboneMatrixReady} data-global-latent={globalLatentReady} data-local-calls={localCallCount} data-decisions={decisionCount} data-continue-frames={continueFrameCount} data-stop-discarded={stopReady} data-audio-code-shape={compareReady ? MOSS_AUDIO_CODES_SHAPE.join(',') : 'pending'} data-ar-sent-frames={arSentFrames} data-ar-visible-chunks={arVisibleChunks} data-vocoder-sent-frames={vocoderSentFrames} data-vocoder-visible-chunks={vocoderVisibleChunks} data-public-seven={publicSevenReady} data-production-chunks={productionChunksReady} data-chunk-compare={chunkCompareReady} data-vocoder-strip={vocoderStripReady} data-vocoder-slot-r={vocoderSlotRReady} data-vocoder-slot-s={vocoderSlotSReady} data-vocoder-batch-shape={vocoderBatchReady ? MOSS_VOCODER_BATCH_SHAPE.join(',') : 'pending'} data-vocoder-decode={vocoderDecodeReady} data-vocoder-waveform={vocoderWaveformReady}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'prompt'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -334,6 +349,46 @@
       <text x={W / 2} y={phone ? 420 : 448} text-anchor="middle" class="result" opacity={chunkCompareReady ? 1 : 0}>same {MOSS_CONSTRUCTED_CONTINUE_FRAMES} frames · AR boundaries ≠ vocoder boundaries</text>
       <text x={W / 2} y={phone ? 452 : 470} text-anchor="middle" class="result" opacity={chunkCompareReady ? 1 : 0}>{t(phone ? 'What happens inside one vocoder window?' : 'What happens inside one vocoder window?', phone ? '一个 vocoder 窗口里发生什么？' : '一个 vocoder 窗口里发生什么？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'frame counts only · no clock or latency' : 'Frame counts only · no clock, samples per frame, or latency', phone ? '只数帧 · 不涉及时钟或延迟' : '只数帧 · 不涉及时钟、每帧采样数或延迟')}</text>
+      {:else if cur.scene === 'vocoder'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 54} class="small">{t(phone ? 'slot = one request’s place in a decode call' : 'slot = one request’s place in a vocoder call', phone ? 'slot = 请求在一次解码中的位置' : 'slot = 一个请求在一次 vocoder 调用中的位置')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 76} class="small">{t(phone ? 'B = request slots · T = frames per slot' : 'B = request slots · T = frames in each slot · 12 = codebooks', phone ? 'B = 请求 slot · T = 每个 slot 的帧' : 'B = 请求 slot 数 · T = 每个 slot 的帧数 · 12 = 码本数')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 96} class="small">{t(phone ? 'blue = R · orange = constructed S' : 'Blue = request R · orange = constructed request S', phone ? '蓝 = R · 橙 = 构造请求 S' : '蓝 = 请求 R · 橙 = 构造请求 S')}</text>
+
+      <g data-vocoder-inputs>
+        <rect x={phone ? 18 : 30} y={phone ? 86 : 100} width={phone ? 264 : 660} height="70" rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 28 : 48} y={phone ? 108 : 124} class="code">R row 0: [{MOSS_CONTINUE_TOKEN}, {phone ? '0…11' : MOSS_VOCODER_R_CODES[0].join(',')}]</text>
+        <text x={phone ? 28 : 48} y={phone ? 130 : 146} class="code">S row 0: [{MOSS_CONTINUE_TOKEN}, {phone ? '100…111' : MOSS_VOCODER_S_CODES[0].join(',')}]</text>
+        <text x={phone ? 28 : 48} y={phone ? 152 : 166} class="small">{phone ? 't=0…4 · R_t[c]=t+c · S_t[c]=100+t+c' : 'R_t[c] = t + c · S_t[c] = 100 + t + c · t = 0…4'}</text>
+      </g>
+      <text x={W / 2} y={phone ? 164 : 188} text-anchor="middle" class="small" opacity={vocoderStripReady ? 1 : 0.12}>{t('Remove the control column → 12 codes per frame', '去掉控制列 → 每帧保留 12 个码')}</text>
+
+      <g data-vocoder-slot-r opacity={vocoderSlotRReady ? 1 : 0.12}>
+        <rect x={phone ? 18 : 30} y={phone ? 174 : 194} width={phone ? 264 : 320} height={phone ? 58 : 72} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 28 : 48} y={phone ? 192 : 216} class="small strong">slot R · transpose 5 rows</text>
+        <text x={phone ? 28 : 48} y={phone ? 210 : 238} class="code">[5,12] → [12,5]</text>
+        <text x={phone ? 28 : 48} y={phone ? 226 : 258} class="code">first column: [{phone ? '0…11' : MOSS_VOCODER_R_CODES[0].join(',')}]</text>
+      </g>
+      <g data-vocoder-slot-s opacity={vocoderSlotSReady ? 1 : 0.12}>
+        <rect x={phone ? 18 : 370} y={phone ? 240 : 194} width={phone ? 264 : 320} height={phone ? 58 : 72} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={phone ? 28 : 388} y={phone ? 258 : 216} class="small strong">slot S · transpose 5 rows</text>
+        <text x={phone ? 28 : 388} y={phone ? 276 : 238} class="code">[5,12] → [12,5]</text>
+        <text x={phone ? 28 : 388} y={phone ? 292 : 258} class="code">first column: [100…111]</text>
+      </g>
+
+      <g data-vocoder-batch opacity={vocoderBatchReady ? 1 : 0.12}>
+        <rect x={phone ? 18 : 30} y={phone ? 314 : 280} width={phone ? 264 : 660} height={phone ? 50 : 56} rx="8" fill="var(--bg)" stroke="var(--accent)" />
+        <text x={W / 2} y={phone ? 336 : 306} text-anchor="middle" class="result">[12,5] + [12,5] → [{MOSS_VOCODER_BATCH_SHAPE.join(',')}]</text>
+        <text x={W / 2} y={phone ? 356 : 328} text-anchor="middle" class="small">{t(phone ? 'B = request slots · state stays separate' : 'stack along B = request slots · no shared request state', phone ? 'B = 请求 slot · 状态分开' : '沿请求 slot 轴 B 叠放 · 不共享请求状态')}</text>
+      </g>
+      <g data-vocoder-decoder opacity={vocoderDecodeReady ? 1 : 0.12}>
+        <rect x={phone ? 18 : 30} y={phone ? 376 : 350} width={phone ? 264 : 660} height={phone ? 50 : 60} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <text x={W / 2} y={phone ? 398 : 376} text-anchor="middle" class="small strong">quantizer + streaming decoder</text>
+        <text x={W / 2} y={phone ? 418 : 400} text-anchor="middle" class="small">state_R ≠ state_S · each slot keeps its own state</text>
+      </g>
+      <text x={W / 2} y={phone ? 446 : 440} text-anchor="middle" class="result" opacity={vocoderWaveformReady ? 1 : 0}>{t(phone ? 'R → [2,S_R] · S → [2,S_S] · stereo float32' : 'R → stereo float32 [2,S_R] · S → stereo float32 [2,S_S]', phone ? 'R → [2,S_R] · S → [2,S_S] · 立体声 float32' : 'R → 立体声 float32 [2,S_R] · S → 立体声 float32 [2,S_S]')}</text>
+      <text x={W / 2} y={phone ? 470 : 466} text-anchor="middle" class="result" opacity={vocoderWaveformReady ? 1 : 0}>{t(phone ? 'How do floats become HTTP bytes?' : 'How do float waveform values become HTTP bytes?', phone ? '浮点采样怎样变成 HTTP 字节？' : '浮点波形值怎样变成 HTTP 字节？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'S_R and S_S symbolic · no sample count' : 'S_R and S_S stay symbolic · no production sample count', phone ? 'S_R、S_S 用符号表示 · 无采样数' : 'S_R、S_S 保持符号 · 不写生产采样数')}</text>
       {/if}
     </svg>
   </div>
