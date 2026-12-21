@@ -1672,6 +1672,32 @@ if (Math.abs(FR_EXAMPLE_BLENDED_VELOCITY - 5.4) > 1e-9 || FR_PATCH_VALUES !== 25
 
 // Higgs TTS discrete-code delay and streaming on sglang-omni origin/main@ac1482826a850bc39a533b0cb5192420559729fc.
 export const HIGGS_SOURCE_SHA = 'ac1482826a850bc39a533b0cb5192420559729fc';
+
+// MOSS-TTS-Local, pinned to sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4.
+export const MOSS_SOURCE_SHA = 'cb19f90d9f921019a196bdb86a55df011d6e71a4';
+export const MOSS_CODEBOOK_COUNT = 12;
+export const MOSS_CHANNEL_COUNT = MOSS_CODEBOOK_COUNT + 1;
+export const MOSS_HIDDEN_SIZE = 2560;
+export const MOSS_AUDIO_PAD = 1024;
+export const MOSS_AUDIO_START = 151669;
+export const MOSS_CONTINUE_TOKEN = 151656;
+export const MOSS_STOP_TOKEN = 151670;
+export const MOSS_FAKE_TEXT = 'hello';
+export const MOSS_PROMPT_ROW_COUNT = MOSS_FAKE_TEXT.length % 7 + 4;
+export const MOSS_PROMPT_SHAPE = [1, MOSS_PROMPT_ROW_COUNT, MOSS_CHANNEL_COUNT] as const;
+export const MOSS_PROMPT_ROWS = Array.from({ length: MOSS_PROMPT_ROW_COUNT }, (_, row) => [
+  row === MOSS_PROMPT_ROW_COUNT - 1 ? MOSS_AUDIO_START : row,
+  ...Array.from({ length: MOSS_CODEBOOK_COUNT }, () => MOSS_AUDIO_PAD),
+]);
+export const MOSS_PROMPT_CELL_COUNT = MOSS_PROMPT_ROW_COUNT * MOSS_CHANNEL_COUNT;
+if (MOSS_PROMPT_SHAPE.join(',') !== '1,9,13' || MOSS_PROMPT_ROWS.length !== 9 || MOSS_PROMPT_ROWS.some((row) => row.length !== MOSS_CHANNEL_COUNT)) {
+  throw new Error('MOSS fake hello must produce prompt_rows[9,13]');
+}
+if (MOSS_PROMPT_ROWS[MOSS_PROMPT_ROW_COUNT - 1][0] !== MOSS_AUDIO_START
+  || MOSS_PROMPT_ROWS.some((row) => row.slice(1).some((value) => value !== MOSS_AUDIO_PAD))
+  || MOSS_PROMPT_CELL_COUNT !== 117) {
+  throw new Error('MOSS prompt rows must keep audio_start and twelve pads per row');
+}
 export const HIGGS_SAMPLE_RATE = 24000;
 export const HIGGS_FRAME_RATE = 25;
 export const HIGGS_REAL_CODEBOOKS = 8;
