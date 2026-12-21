@@ -220,8 +220,8 @@
     caption: `After started = true, one file supplies ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs. Does every request use them all?`,
     captionZh: `started = true 后，这 ${COLOCATED_REQUEST_EDGE_COUNT} 次交接来自同一份文件。每个请求都会全用吗？`,
   }, {
-    caption: `Removing image input drops ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} hand-offs; removing audio input drops ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} more. ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} remain; what if audio input stays but its encoder is marked inactive?`,
-    captionZh: `先去掉图像，少 ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} 次交接。再去掉音频，只剩 ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} 次；音频输入还在，encoder 却被标成不用会怎样？`,
+    caption: `R-A drops image input and keeps ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_IMAGE_EDGE_COUNT} hand-offs; R-B drops both and keeps ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT}. What if audio stays but its encoder is marked inactive?`,
+    captionZh: `R-A 无图像剩 ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_IMAGE_EDGE_COUNT} 次；R-B 无图像和音频剩 ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} 次。音频还在，encoder 却标成不用会怎样？`,
   }, {
     caption: `audio_encoder._active = false removes ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} hand-offs even with input_features present. ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT} remain; what if the branch is marked _skip?`,
     captionZh: `audio_encoder._active = false 时，即使 input_features 还在也会少 ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 次交接。只剩 ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 次；这个分支标了 _skip 又会怎样？`,
@@ -279,7 +279,7 @@
     return t('SHARE + STOP · weight waves → MPS → cleanup', 'SHARE + STOP · 权重批次 → MPS → 清理');
   });
   const processGuideName = $derived(step <= 10 ? 'FORM' : step <= 16 ? 'FAIL' : 'SHARE');
-  const PHASE_COUNTS = [7, 6, 4, 6, 5, 3, 3, 3, 8, 8, 7, 5, 5, 8, 9, 7, 6, 7, 6, 8, 7, MPS_CLEANUP_EVENT_COUNT + 3, 5, 5, 6, MPS_NORMAL_STOP_EVENT_COUNT + 3, 3, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 4, 4, QWEN_THINKER_WAIT_SOURCE_CASE_COUNT, 4, 6, 5, 6, 6, 6, 5, 5];
+  const PHASE_COUNTS = [7, 6, 4, 6, 5, 3, 3, 3, 8, 8, 7, 5, 5, 8, 9, 7, 6, 7, 6, 8, 7, MPS_CLEANUP_EVENT_COUNT + 3, 5, 5, 6, MPS_NORMAL_STOP_EVENT_COUNT + 3, 3, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 5, 4, 4, QWEN_THINKER_WAIT_SOURCE_CASE_COUNT, 4, 6, 5, 6, 6, 6, 5, 5];
   const NO_LOOP_BADGE_STEPS = new Set([6, 7, 8, 33]);
   const mergeOrderPanels = [
     { id: 'file-first', input: MODEL_PATH_RESOLVER_FILE_FIRST, application: MODEL_PATH_RESOLVER_FILE_FIRST_APPLICATION, winner: MODEL_PATH_RESOLVER_FILE_FIRST_WINNER, sortAt: 1, resultAt: 3 },
@@ -397,7 +397,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 20 ? 304 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene === 38 ? 304 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene === 13 ? 304 : scene >= 14 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 ? 304 : scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 20 ? 304 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene === 38 ? 304 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene === 13 || scene === 14 ? 304 : scene >= 15 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 ? 304 : scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 83 : 100) + i * (phone ? 24 : 36);
@@ -503,12 +503,12 @@
     { name: 'talker_ar', x: 160, y: 154, w: 125, h: 24, device: 'GPU 0' },
     { name: 'code2wav', x: 160, y: 186, w: 125, h: 24, device: 'GPU 0' },
   ];
-  const routeNodes = $derived(phone ? (scene === 13 ? compactPhoneRoute : phoneRoute) : desktopRoute);
+  const routeNodes = $derived(phone ? (scene === 13 || scene === 14 ? compactPhoneRoute : phoneRoute) : desktopRoute);
   const routeNode = (name: string) => routeNodes.find((node) => node.name === name)!;
   const sharedRouteBox = $derived.by(() => {
     const talker = routeNode('talker_ar');
     const code2wav = routeNode('code2wav');
-    const compact = phone && scene === 13;
+    const compact = phone && (scene === 13 || scene === 14);
     return {
       x: Math.min(talker.x, code2wav.x) - 6,
       y: Math.min(talker.y, code2wav.y) - (compact ? 6 : 26),
@@ -521,17 +521,24 @@
     if (phone) {
       const ax = a.x + a.w / 2, ay = a.y + a.h;
       const bx = b.x + b.w / 2, by = b.y;
-      const startPad = scene === 13 ? 2 : 8, endPad = scene === 13 ? 2 : 6;
+      const compact = scene === 13 || scene === 14;
+      const startPad = compact ? 2 : 8, endPad = compact ? 2 : 6;
       return `M ${ax} ${ay + startPad} C ${ax} ${(ay + by) / 2}, ${bx} ${(ay + by) / 2}, ${bx} ${by - endPad}`;
     }
     const ax = a.x + a.w, ay = a.y + a.h / 2;
     const bx = b.x, by = b.y + b.h / 2;
     return `M ${ax + 9} ${ay} C ${ax + 20} ${ay}, ${bx - 30} ${by}, ${bx - 24} ${by} L ${bx - 10} ${by}`;
   };
+  const pruningRoutePath = (from: string, to: string) => {
+    if (from === 'preprocessing' && to === 'talker_ar') return phone
+      ? 'M 200 70 C 246 70 292 78 292 108 L 292 150 C 292 162 291 166 285 166'
+      : 'M 66 192 C 66 222 20 236 20 270 L 420 270 C 470 270 490 264 504 244';
+    return routePath(from, to);
+  };
   const prunedForRequest = (from: string, to: string, at: number) =>
-    (at >= 1 && (from === 'image_encoder' || to === 'image_encoder')) ||
-    (at >= 2 && (from === 'audio_encoder' || to === 'audio_encoder'));
-  const prunedEdgeCount = $derived(COLOCATED_PRUNED_REQUEST_EDGE_COUNTS[Math.min(phase, 2)]);
+    ((at === 1 || at >= 3) && (from === 'image_encoder' || to === 'image_encoder')) ||
+    (at >= 3 && (from === 'audio_encoder' || to === 'audio_encoder'));
+  const prunedEdgeCount = $derived(COLOCATED_PRUNED_REQUEST_EDGE_COUNTS[phase === 1 ? 1 : phase >= 3 ? 2 : 0]);
   const inactiveAudioEdgeCount = $derived(phase >= 2 ? COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT : COLOCATED_REQUEST_EDGE_COUNT);
   const waitCaseIndex = $derived(Math.min(phase, QWEN_THINKER_WAIT_SOURCE_CASE_COUNT - 1));
   const waitCase = $derived(QWEN_THINKER_WAIT_SOURCE_CASES[waitCaseIndex]);
@@ -2179,18 +2186,17 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" />
         </marker>
       </defs>
-      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
+      <svelte:component this={!reducedMotion && !NO_LOOP_BADGE_STEPS.has(step + 1) ? LoopProgress : null} ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 4 : 16} />
       <text data-request-variants="R-A R-B" x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t('R-A / R-B = independent variants of R', 'R-A／R-B = R 的独立变化例')}</text>
       {#if phone}
-        <text data-request-variant={phase === 0 ? 'R' : phase === 1 ? 'R-A' : 'R-B'} x={W / 2} y="40" text-anchor="middle" class="tag">{phase === 0 ? t('R · image + audio', 'R · 图像 + 音频') : phase === 1 ? t('R-A · no image', 'R-A · 没有图像') : t('R-B · no image or audio', 'R-B · 没有图像或音频')}</text>
-        <text x={W / 2} y="58" text-anchor="middle" class="tag">{t('its stage and process stay', '它的 stage 和进程仍保留')}</text>
+        <text data-request-variant={phase === 0 ? 'R' : phase === 1 ? 'R-A' : 'R-B'} x={W / 2} y="40" text-anchor="middle" class="tag">{phase === 0 ? t('R · image + audio', 'R · 图像 + 音频') : phase === 1 ? t('R-A · no image', 'R-A · 没有图像') : phase === 2 ? t('R-B restarts from R · image + audio', 'R-B 从 R 重新开始 · 图像 + 音频') : t('R-B · no image or audio', 'R-B · 没有图像或音频')}</text>
       {:else}
         <text x={W / 2} y="44" text-anchor="middle" class="tag">{t('dimmed encoder = unused for this request · its stage and process stay', '变暗的 encoder = 本请求不用 · 它的 stage 和进程仍保留')}</text>
-        <text data-request-variant={phase === 0 ? 'R' : phase === 1 ? 'R-A' : 'R-B'} x={W / 2} y="62" text-anchor="middle" class="tag">{phase === 0 ? t('R · image + audio', 'R · 图像 + 音频') : phase === 1 ? t('R-A · no image', 'R-A · 没有图像') : t('R-B · no image or audio', 'R-B · 没有图像或音频')}</text>
+        <text data-request-variant={phase === 0 ? 'R' : phase === 1 ? 'R-A' : 'R-B'} x={W / 2} y="62" text-anchor="middle" class="tag">{phase === 0 ? t('R · image + audio', 'R · 图像 + 音频') : phase === 1 ? t('R-A · no image', 'R-A · 没有图像') : phase === 2 ? t('R-B restarts from R · image + audio', 'R-B 从 R 重新开始 · 图像 + 音频') : t('R-B · no image or audio', 'R-B · 没有图像或音频')}</text>
       {/if}
-      {#each COLOCATED_MAIN_REQUEST_EDGES as edge}
+      {#each [...COLOCATED_MAIN_REQUEST_EDGES, { from: 'preprocessing', to: 'talker_ar' }] as edge}
         {@const pruned = prunedForRequest(edge.from, edge.to, phase)}
-        <path data-pruning-edge data-from={edge.from} data-to={edge.to} data-active={!pruned} d={routePath(edge.from, edge.to)} fill="none" stroke={edge.from === 'talker_ar' ? 'var(--gen)' : 'var(--muted)'} stroke-width={edge.from === 'talker_ar' ? 2 : 1.4} marker-end={edge.from === 'talker_ar' ? 'url(#prune-inside-arrow)' : 'url(#prune-arrow)'} opacity={pruned ? 0 : 1} style="transition: opacity 300ms" />
+        <path data-pruning-edge data-from={edge.from} data-to={edge.to} data-active={!pruned} d={pruningRoutePath(edge.from, edge.to)} fill="none" stroke={edge.from === 'talker_ar' ? 'var(--gen)' : 'var(--muted)'} stroke-width={edge.from === 'talker_ar' ? 2 : 1.4} marker-end={edge.from === 'talker_ar' ? 'url(#prune-inside-arrow)' : 'url(#prune-arrow)'} opacity={pruned ? 0 : 1} style="transition: opacity 300ms" />
       {/each}
       {#each routeNodes.filter((node) => node.name !== 'talker_ar' && node.name !== 'code2wav') as node}
         <rect x={node.x - 6} y={node.y - 20} width={node.w + 12} height={node.h + 28} rx="9" fill="none" stroke="var(--faint)" stroke-dasharray="4 3" />
@@ -2199,25 +2205,44 @@
       <rect x={sharedRouteBox.x} y={sharedRouteBox.y} width={sharedRouteBox.w} height={sharedRouteBox.h} rx="9" fill="none" stroke="var(--faint)" stroke-dasharray="4 3" />
       {#if !phone}<text x={sharedRouteBox.x + 6} y={sharedRouteBox.y + 17} class="tag strong">{t('shared process', '共用进程')} · GPU 0</text>{/if}
       {#each routeNodes as node}
-        {@const unused = (node.name === 'image_encoder' && phase >= 1) || (node.name === 'audio_encoder' && phase >= 2)}
+        {@const unused = (node.name === 'image_encoder' && (phase === 1 || phase >= 3)) || (node.name === 'audio_encoder' && phase >= 3)}
         <g data-pruning-node={node.name} data-unused={unused} opacity={unused ? 0.35 : 1} style="transition: opacity 300ms">
           <rect x={node.x} y={node.y} width={node.w} height={node.h} rx="8" fill="white" stroke="var(--line)" />
-          <text x={node.x + node.w / 2} y={node.y + (phone ? 14 : 32)} text-anchor="middle" class="mono strong">{node.name}</text>
-          {#if phone}<text x={node.x + node.w / 2} y={node.y + 28} text-anchor="middle" class="tag">{node.device}</text>{/if}
+          <text x={node.x + node.w / 2} y={node.y + (phone ? 7 : 32)} text-anchor="middle" class="mono strong">{node.name}</text>
+          {#if phone}<text data-dim-legend={unused ? 'unused here' : undefined} x={node.x + node.w / 2} y={node.y + 21} text-anchor="middle" class="tag">{unused ? `${node.device} · ${t('unused here', '本例不用')}` : node.device}</text>{/if}
         </g>
       {/each}
-      <text data-pruning="edge-count" x={W / 2} y={phone ? 398 : 282} text-anchor="middle" class="legend strong">{t(`request hand-offs = ${prunedEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`, `本请求交接 = ${prunedEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`)}</text>
-      <text data-pruning="count-rule" x={W / 2} y={phone ? 424 : 306} text-anchor="middle" class="legend strong">{phase === 0 ? t(`${COLOCATED_REQUEST_EDGE_COUNT} = 8 main + 3 below`, `${COLOCATED_REQUEST_EDGE_COUNT} = 主图 8 + 下列 3`) : phase === 1 ? t(`${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} image = ${prunedEdgeCount}`, `${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} 条图像输入边 = ${prunedEdgeCount}`) : t(`${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_IMAGE_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} audio = ${prunedEdgeCount}`, `${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_IMAGE_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 条音频输入边 = ${prunedEdgeCount}`)}</text>
-      <text x={W / 2} y={phone ? 450 : 330} text-anchor="middle" class="legend">{t('input hand-offs to talker_ar:', '进入 talker_ar 的输入交接：')}</text>
-      {#each [
-        { name: 'preprocessing', removeAt: 99, x: phone ? 150 : 170, y: phone ? 474 : 354 },
-        { name: 'image_encoder', removeAt: 1, x: phone ? 150 : 360, y: phone ? 498 : 354 },
-        { name: 'audio_encoder', removeAt: 2, x: phone ? 150 : 550, y: phone ? 522 : 354 },
-      ] as input}
-        <text data-pruning-input={input.name} data-active={phase < input.removeAt} x={input.x} y={input.y} text-anchor="middle" class="tag" opacity={phase >= input.removeAt ? 0 : 1} style="transition: opacity 300ms">{input.name} → talker_ar</text>
-      {/each}
-      {#if phase >= 3}
-        <text data-pruning="deployment-summary" x={W / 2} y={H - 26} text-anchor="middle" class="legend strong">{t(`${COLOCATED_STAGE_COUNT} stages · ${COLOCATED_PROCESS_COUNT} processes · unchanged`, `${COLOCATED_STAGE_COUNT} 个 stage · ${COLOCATED_PROCESS_COUNT} 个进程 · 都不变`)}</text>
+      {#if phase < 4}
+        <text data-pruning="edge-count" x={W / 2} y={phone ? 224 : 282} text-anchor="middle" class="legend strong">{t(`request hand-offs = ${prunedEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`, `本请求交接 = ${prunedEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`)}</text>
+        <text data-pruning="count-rule" x={W / 2} y={phone ? 240 : 306} text-anchor="middle" class="legend strong">{phase === 0 ? t(`${COLOCATED_REQUEST_EDGE_COUNT} = 8 main + 3 below`, `${COLOCATED_REQUEST_EDGE_COUNT} = 主图 8 + 下列 3`) : phase === 1 ? t(`${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} image = ${prunedEdgeCount}`, `${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} 条图像输入边 = ${prunedEdgeCount}`) : phase === 2 ? t(`R-B restarts from R · ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs`, `R-B 从 R 重新开始 · ${COLOCATED_REQUEST_EDGE_COUNT} 次交接`) : t(`${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} = ${prunedEdgeCount}`, `${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} = ${prunedEdgeCount}`)}</text>
+        {#if phone}
+          <text data-pruning-input={phase === 1 ? 'preprocessing,audio_encoder' : phase === 3 ? 'preprocessing' : 'preprocessing,image_encoder,audio_encoder'} data-active="true" x={W / 2} y="252" text-anchor="middle" class="tag">{phase === 1 ? 'preprocessing + audio_encoder' : phase === 3 ? 'preprocessing' : 'preprocessing + image_encoder + audio_encoder'}</text>
+          <text x={W / 2} y="268" text-anchor="middle" class="tag">→ talker_ar</text>
+        {:else}
+          <text x={W / 2} y="330" text-anchor="middle" class="legend">{t('input hand-offs to talker_ar:', '进入 talker_ar 的输入交接：')}</text>
+          {#each [
+            { name: 'preprocessing', active: true, x: 170 },
+            { name: 'image_encoder', active: phase !== 1 && phase < 3, x: 360 },
+            { name: 'audio_encoder', active: phase < 3, x: 550 },
+          ] as input}
+            <text data-pruning-input={input.name} data-active={input.active} x={input.x} y="354" text-anchor="middle" class="tag" opacity={input.active ? 1 : 0} style="transition: opacity 300ms">{input.name} → talker_ar</text>
+          {/each}
+        {/if}
+      {:else}
+        {#each [
+          { id: 'R-A', condition: t('no image', '无图像'), formula: `${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} = ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_IMAGE_EDGE_COUNT}` },
+          { id: 'R-B', condition: t('no image or audio', '无图像和音频'), formula: `${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} = ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT}` },
+        ] as variant, i}
+          {@const x = phone ? 8 + i * 146 : 16 + i * 352}
+          {@const y = phone ? 216 : 282}
+          <g data-pruning-final={variant.id}>
+            <rect x={x} y={y} width={phone ? 138 : 336} height={phone ? 32 : 52} rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x={x + (phone ? 8 : 12)} y={y + (phone ? 13 : 20)} class="tag strong">{variant.id} · {variant.condition}</text>
+            <text data-pruning-final-count={variant.id} x={x + (phone ? 8 : 12)} y={y + (phone ? 26 : 40)} class="tag">{variant.formula}{!phone ? ` · ${t('hand-offs left', '次交接仍在')}` : ''}</text>
+          </g>
+        {/each}
+        <text data-pruning-survivors="preprocessing" x={W / 2} y={phone ? 262 : 350} text-anchor="middle" class="legend strong">{t(phone ? `${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} SURVIVING ARROWS SHOWN` : `${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} SURVIVORS · preprocessing → thinker · preprocessing → talker_ar`, phone ? `图中保留 ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} 条箭头` : `${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} 条保留 · preprocessing → thinker · preprocessing → talker_ar`)}</text>
+        <text data-pruning-survivors="thinker,code2wav" data-pruning="deployment-summary" x={W / 2} y={phone ? 278 : 370} text-anchor="middle" class="legend">{t(phone ? `${COLOCATED_STAGE_COUNT} stages + ${COLOCATED_PROCESS_COUNT} processes stay` : `thinker → decode · thinker → talker_ar · talker_ar → code2wav · ${COLOCATED_STAGE_COUNT} stages + ${COLOCATED_PROCESS_COUNT} processes stay`, phone ? `${COLOCATED_STAGE_COUNT} 个 stage + ${COLOCATED_PROCESS_COUNT} 个进程不变` : `thinker → decode · thinker → talker_ar · talker_ar → code2wav · ${COLOCATED_STAGE_COUNT} 个 stage + ${COLOCATED_PROCESS_COUNT} 个进程不变`)}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Arrows show request dependencies, not strict timing.', '箭头表示本请求的数据依赖，不代表严格先后。')}</text>
       {:else if scene === 15}

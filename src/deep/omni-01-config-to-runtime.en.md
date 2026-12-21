@@ -1442,21 +1442,21 @@ This step reads static configuration and request-building code; it does not run 
 
 ### Next
 
-The next step removes image input and then audio input from otherwise identical requests. It shows which hand-offs disappear while the deployment stays unchanged.
+The next step compares two independent variants of R: R-A without image input and R-B without image or audio input. It shows which hand-offs disappear while the deployment stays unchanged.
 
 ## Step 29 · Requests prune unused hand-offs
 
-> **In one line:** With text and sound output unchanged, removing image input drops three hand-offs and removing audio input drops three more, leaving five request hand-offs while all seven stages and six processes stay deployed.
+> **In one line:** R-A removes image input and keeps eight hand-offs; R-B independently removes both encoder inputs and keeps five. All seven stages and six processes stay deployed.
 
 ### On the stage
 
 The guide above the stage keeps one main example, request R (image + audio + question → text + speech), beside four regions: config (Steps 1–8), processes (9–27), request route (28–33), and field gates (34–40). The blue NOW card marks this step's region. Public side examples keep their own inputs and do not become earlier states of R.
 
-- Every phase uses Step 28's deployment and keeps text and sound output enabled. R-A removes image input; R-B removes both image and audio input. They are independent variants of R, not successive states of one request. A dimmed encoder is unused for that variant; its stage box and dashed process outline remain visible.
+- Every phase uses Step 28's deployment and keeps text and sound output enabled. R-A removes image input; R-B removes both image and audio input. They are independent variants of R, not successive states of one request. A dimmed encoder is unused for that variant; its stage box and dashed process outline remain visible. On phones, the dimmed encoder itself is labelled `unused here`.
 - The first phase repeats the full example with image and audio input: eight main hand-offs plus three input hand-offs into `talker_ar`, giving 11.
-- The second phase removes image input. `preprocessing → image_encoder`, `image_encoder → thinker`, and `image_encoder → talker_ar` disappear, giving $11-3=8$. The image-encoder stage and process do not disappear.
-- The third phase removes audio input too. `preprocessing → audio_encoder`, `audio_encoder → thinker`, and `audio_encoder → talker_ar` disappear, giving $8-3=5$.
-- The final phase states that all seven stages and six processes are unchanged. The five remaining hand-offs are `preprocessing → thinker`, `preprocessing → talker_ar`, `thinker → decode`, `thinker → talker_ar`, and `talker_ar → code2wav`.
+- The second phase removes image input for R-A. `preprocessing → image_encoder`, `image_encoder → thinker`, and `image_encoder → talker_ar` disappear, giving $11-3=8$. The image-encoder stage and process do not disappear.
+- The third phase starts R-B from R's full 11-hand-off route, restoring the image branch instead of continuing from R-A. The fourth phase removes both input branches for R-B: the three image hand-offs and the three audio hand-offs disappear, giving $11-3-3=5$.
+- The final phase keeps separate recap cards for R-A (`11 − 3 = 8`) and R-B (`11 − 3 − 3 = 5`), so a direct or reduced-motion reader can still distinguish the two conditions. The graph draws all five surviving arrows, including `preprocessing → talker_ar`: `preprocessing → thinker`, `preprocessing → talker_ar`, `thinker → decode`, `thinker → talker_ar`, and `talker_ar → code2wav`. All seven stages and six processes are unchanged.
 - Arrows show request dependencies, not strict timing. Their disappearance changes the request's route, not the configuration's process list.
 
 ### Formula
@@ -1465,7 +1465,7 @@ $$E_0=11$$
 
 $$E_1=E_0-I=11-3=8$$
 
-$$E_2=E_1-A=8-3=5$$
+$$E_2=E_0-I-A=11-3-3=5$$
 
 | Symbol | Meaning | Source |
 |---|---|---|

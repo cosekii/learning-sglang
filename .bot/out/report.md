@@ -1,3 +1,23 @@
+## lane k1 · 2026-12-20 · Omni-214：Ch.1 Step 29 独立输入条件与完整主路径
+
+- **起点与范围**：HEAD＝`a61c234b7f`，工作树干净。按 direction 接最老合格 **Omni-214**。原 adjudication 不在本树，按台账的「两个可去条件与幸存主路径」定位到 Ch.1 Step 29 及 Step 28→29→30 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-214 留待固定复审。
+- **独立变化例与动画**：Step 29 扩为五相。R-A 从完整 R 去掉图像，保留 8 次交接；R-B 先恢复 R 的完整路线，再去掉图像和音频，保留 5 次，不再从 R-A 继续。末相与 reduced-motion 同时保留两张条件卡和 `11 − 3 = 8`、`11 − 3 − 3 = 5`。
+- **完整主路径与手机**：末相画出全部五条幸存箭头，包括此前只写成文字的 `preprocessing → talker_ar`；桌面逐条只列一次，不再重复。手机上变暗 encoder 标为 `GPU 0 · unused here`／`GPU 0 · 本例不用`，同时保留设备与状态。双语 deep、MDX 和生成 transcript 使用同一机制；Step 30 仍是独立的 R-C `_active=false` 例。
+- **独立复核**：general reviewer 首轮 NO-GO，指出 R-B 连续裁剪、手机缺变暗解释和第五条幸存边；次轮指出手机丢掉 GPU 0。逐项修复后，同一 reviewer 终审 **scoped GO：Step 29 与 Step 28→29→30 接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「R-A 没有图像，11 次交接变 8 次；R-B 另从完整路线开始，去掉图像和音频后变 5 次，stage 和进程都没少。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni214-step29-audit/report.json` 为 **24 entries、62 stage（含 2 reduced）＋8 deep states、48 次机制转变、failures=[]**，M1／S0／F0／X0，`negativeControlDetected=true`。覆盖英中桌面、英文 390 px、中文 360／390／430 px、direct／previous、reduced-motion、双语三宽抽屉和两条章内接缝。最低可见字 **10.760 CSS px**，手机 controls 最大底边 **843.453125 < 844**。
+- **硬门**：最终 build **145 页**；transcript 双跑同 SHA-256 `98d136a7d723ba1c3174de6c1d2bfa01e97729271009911a3bf09a6a490e7fd8`、40 steps、0 flags；Step 29 readability **0**；deep-check **ok（40 steps）**；zh-check **all clear**；英文章节与中文 Step 29 三宽 mobile 均通过；`git diff --check` 通过。中途一次 SSR 旧模块让设备标签审计失败，重启本树 4969 dev server 后同矩阵全过；没有把这个 harness 陈旧状态记成教程缺陷。
+- **证据边界与剩余**：代表图 `.bot/out/omni214-step29-audit/s29-zh-390-direct-p4.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取 **Omni-215**；Omni-218／219 保持 P2，不在本轮插队。
+- **复看**：`http://localhost:4969/learning-sglang/omni/ch/01-config-to-runtime/?step=29`；检查使用本树 4969 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4969`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.1 Step 29（含 Step 28→29→30 接缝） | R-A 没有图像，11 次交接变 8 次；R-B 另从完整路线开始，去掉图像和音频后变 5 次，stage 和进程都没少。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-214，Ch.1 Step 29 让 R-A／R-B 各自从完整 R 出发，末相保留两个条件和五条幸存箭头。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni214-step29-audit/s29-zh-390-direct-p4.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/01-config-to-runtime/?step=29`（server 轮末关闭）。
+
  ## lane k2 · 2026-12-20 · ML-249：Ch.45 Step 4 交棒前的三条规则回顾
 
 - **起点与范围**：HEAD＝`090d2e04dd`，工作树干净。按本轮指定单元修 **ML-249**，只改 Ch.45 Step 4 与 Step 3→4 接缝，不改 ML-250、其他步、其他章、其他书或 `.bot/memory/`。章保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「修旧」，未处理 P2。

@@ -1445,21 +1445,21 @@ $$10 + 1 = 11\ \text{次交接}$$
 
 ### 接下来
 
-下一步依次去掉图像输入和音频输入，其他条件不变。看看哪些交接消失，部署里的 stage 和进程为什么不变。
+下一步比较 R 的两个独立变化例：R-A 没有图像输入，R-B 没有图像和音频输入。看看哪些交接消失，部署里的 stage 和进程为什么不变。
 
 ## 第 29 步 · 请求裁掉用不到的交接
 
-> **一句话：** 输出仍是文本和声音。去掉图像输入少 3 次交接，再去掉音频输入又少 3 次，最后剩 5 次；部署里的 7 个 stage 和 6 个进程都不变。
+> **一句话：** R-A 没有图像输入，剩 8 次交接；R-B 独立地去掉图像和音频输入，剩 5 次。7 个 stage 和 6 个进程都不变。
 
 ### 图上是什么
 
 舞台上方的地图保留主线例请求 R（图像 + 音频 + 问题 → 文本 + 语音），并分出四区：配置（第 1–8 步）、进程（9–27）、请求路线（28–33）、字段检查（34–40）。蓝色「当前」卡标出本步所在区。公开旁例各有自己的输入，不会变成 R 的早期状态。
 
-- 每一相都沿用第 28 步的部署，仍要求输出文本和声音。R-A 去掉图像输入，R-B 再去掉音频输入；它们是 R 的独立变化例，不是同一个请求的连续状态。变暗的 encoder 表示这个变化例用不到它；它的 stage 框和虚线进程框仍然保留。
+- 每一相都沿用第 28 步的部署，仍要求输出文本和声音。R-A 去掉图像输入，R-B 去掉图像和音频输入；它们是 R 的独立变化例，不是同一个请求的连续状态。变暗的 encoder 表示这个变化例用不到它；它的 stage 框和虚线进程框仍然保留。手机上，变暗的 encoder 会直接标「本例不用」。
 - 第一相重复第 28 步的完整例子：图像和音频都在，主图有 8 次交接，另有 3 次进入 `talker_ar` 的输入交接，共 11 次。
-- 第二相去掉图像输入。`preprocessing → image_encoder`、`image_encoder → thinker` 和 `image_encoder → talker_ar` 消失，得到 $11-3=8$。image-encoder 的 stage 和进程没有消失。
-- 第三相再去掉音频输入。`preprocessing → audio_encoder`、`audio_encoder → thinker` 和 `audio_encoder → talker_ar` 消失，得到 $8-3=5$。
-- 最后一相明确写出 7 个 stage 和 6 个进程都不变。剩下的 5 次交接是 `preprocessing → thinker`、`preprocessing → talker_ar`、`thinker → decode`、`thinker → talker_ar` 和 `talker_ar → code2wav`。
+- 第二相为 R-A 去掉图像输入。`preprocessing → image_encoder`、`image_encoder → thinker` 和 `image_encoder → talker_ar` 消失，得到 $11-3=8$。image-encoder 的 stage 和进程没有消失。
+- 第三相让 R-B 从 R 的完整 11 次交接重新开始，恢复图像分支，而不是接着 R-A 继续。第四相为 R-B 去掉两种输入分支：3 条图像交接和 3 条音频交接都消失，得到 $11-3-3=5$。
+- 末相保留两张独立回顾卡：R-A 是 `11 − 3 = 8`，R-B 是 `11 − 3 − 3 = 5`。直接打开或 reduced-motion 的读者仍能分清两个条件。图中画出全部 5 条幸存箭头，包括 `preprocessing → talker_ar`：`preprocessing → thinker`、`preprocessing → talker_ar`、`thinker → decode`、`thinker → talker_ar` 和 `talker_ar → code2wav`。7 个 stage 和 6 个进程都不变。
 - 箭头表示这个请求的数据依赖，不代表严格先后。消失的是请求路线里的边，不是配置里的 stage 或进程。
 
 ### 公式
@@ -1468,7 +1468,7 @@ $$E_0=11$$
 
 $$E_1=E_0-I=11-3=8$$
 
-$$E_2=E_1-A=8-3=5$$
+$$E_2=E_0-I-A=11-3-3=5$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|

@@ -181,3 +181,16 @@
 - **独立门与审计**：固定 build **145 页**；目标 readability、40 步 deep-check、zh-check、英中目标 mobile 与 `diff --check` 全过；transcript 三次产物 SHA-256 均为 `bccd20f9185165f2532c1d1da42d61c0f5d01cef090cacd1f79adcee56f224c7`。v4 审计 **72 entries、132 stage＋18 seam＋24 deep states、72 次机制转变、40 条顶层失败**，负控可检出。
 - **失败裁决**：**18 条真实几何失败**归两组：Step 6 previous 在 en390／zh360／zh390／zh430 的 controls 底边为 **1362.71875／1301.09375／1362.71875／1466.71875 > 844**；Steps 7／8 与 Step 8→9 的 zh430 controls 底边重复为 **864.40625 > 844**。其余 **14 条 `ordered() + apply`** 是场景改读 `slide.outcome` 后的过期断言，**4 条 `same`／4 条 `depth`** 是中文已解释同 rank／路径深度后的过期英文 needle，不算产品缺陷。
 - **复核边界**：独立冷读与来源复核对 Steps 6–8 和四条接缝均给内容 GO；主评审目检英中桌面／手机、previous、reduced-motion、抽屉与接缝代表图。另一次独立 pstack-reviewer 因 API key 未授权未运行；真实儿童冷读、真实模型／GPU、辅助技术和全站回归未运行，最新回归仍只有 `exit 127` 基础设施失败。证据 `state/coord-1220-1620-review/fixed-review.md`、`omni206-audit/report.json`。
+
+## 2026-12-20 · Omni-214 作者返工：Step 29 独立输入条件与完整主路径
+
+**作者材料，finding 保持开放，不转成协调 verdict。** 原 adjudication 不在本树，按台账的「两个可去条件与幸存主路径」定位到 Ch.1 Step 29 及 Step 28→29→30 接缝。general reviewer 首轮指出 R-B 仍像连续裁剪、手机缺少变暗解释和第五条幸存边；次轮指出手机丢掉 GPU 0。修复后，同一 reviewer 终审 **scoped GO：12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| 29（含 Step 28→29→30 接缝） | 12 | R-A 没有图像，11 次交接变 8 次；R-B 另从完整路线开始，去掉图像和音频后变 5 次，stage 和进程都没少。 | 24 | 0 / 0 | GO · 作者材料 |
+
+- Step 29 扩为五相：R 全路线、R-A 去图像、R-B 从 R 恢复全路线、R-B 同时去两种输入、双卡回顾。末相与 reduced-motion 同时保留 `11 − 3 = 8` 和 `11 − 3 − 3 = 5`，并画出全部五条幸存箭头，包括 `preprocessing → talker_ar`。手机上变暗 encoder 保留 `GPU 0 · unused here`／`GPU 0 · 本例不用`。
+- `.bot/out/omni214-step29-audit/report.json` 为 **24 entries、62 stage（含 2 reduced）＋8 deep states、48 次机制转变、failures=[]**，M1／S0／F0／X0，负控可检出。最低可见字 **10.760 CSS px**，手机 controls 最大底边 **843.453125 < 844**。
+- 最终 build **145 页**；transcript 双跑同 SHA-256 `98d136a7d723ba1c3174de6c1d2bfa01e97729271009911a3bf09a6a490e7fd8`、40 steps、0 flags；Step 29 readability **0**；deep-check **ok（40 steps）**；zh-check **all clear**；英文章节与中文 Step 29 三宽 mobile 均通过；`git diff --check` 通过。
+- 代表图 `.bot/out/omni214-step29-audit/s29-zh-390-direct-p4.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实模型／GPU、公开 Python 测试、辅助技术和全站回归未运行。下一 P1 为 **Omni-215**，Omni-218／219 保持 P2 次序。

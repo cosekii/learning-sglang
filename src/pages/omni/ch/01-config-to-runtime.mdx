@@ -63,7 +63,7 @@ Step 26 uses the public normal-stop cancellation test, not Step 22's failed star
 
 Step 27 constructs a second `stop()` call after that successful cleanup. The first call has left `started = false`, so the second call's initial `if not self.started: return` guard is true. It returns before monitor cancellation and before another teardown. The stage counts zero teardown and resource-close calls for this second call only; the cleaned-up state remains unchanged. This exact second-call construction comes from the implementation, not a specific public test or model run.
 
-Step 29 keeps text and sound output and the same deployment while changing only request inputs. Without an image, preprocessing drops its image-encoder branch and the image encoder drops its `thinker` and `talker_ar` destinations, giving `11 − 3 = 8`. Without audio input too, the corresponding three audio-encoder hand-offs disappear, giving `8 − 3 = 5`. The seven stages and six processes remain; only request-dependent edges are pruned.
+Step 29 compares two independent variants of R while keeping text and sound output and the same deployment. R-A has no image, so preprocessing drops its image-encoder branch and the image encoder drops its `thinker` and `talker_ar` destinations, giving `11 − 3 = 8`. R-B separately restarts from R's full route, then removes both image and audio input, giving `11 − 3 − 3 = 5`. The final phase keeps both cards and draws all five surviving hand-offs, including `preprocessing → talker_ar`. The seven stages and six processes remain; only request-dependent edges are pruned.
 
 Step 30 uses the public `_active: false` fixture with real `input_features` audio data. The explicit false marker excludes the audio encoder before the tensor predicate, removing its three hand-offs and giving `11 − 3 = 8`. The tensor, all seven stages and all six processes remain. The test proves route exclusion; the hand-off count comes from the chapter's map. The public test was read, not run.
 
@@ -144,7 +144,7 @@ Source revision for Steps 1–27 and Steps 34–40's checks: `sglang-omni origin
 
 第 27 步构造清理成功后的第二次 `stop()` 调用。第一次调用已经留下 `started = false`，所以第二次入口的 `if not self.started: return` 判断为 true。它在取消 monitor 和再次 teardown 之前返回。图上只数第二次调用，teardown 和资源关闭都是 0 次，清理后的状态不变。这个第二次调用的构造例来自实现，不是特定的公开测试或模型运行。
 
-第 29 步保持文本和声音输出以及同一个部署，只改变请求输入。没有图像时，preprocessing 去掉 image-encoder 分支，image encoder 去掉到 `thinker` 和 `talker_ar` 的两条去向，得到 `11 − 3 = 8`。再去掉音频输入，对应 3 条 audio-encoder 交接也消失，得到 `8 − 3 = 5`。7 个 stage 和 6 个进程都保留，裁剪的只是按请求选择的边。
+第 29 步比较 R 的两个独立变化例，文本和声音输出以及部署保持不变。R-A 没有图像，preprocessing 去掉 image-encoder 分支，image encoder 去掉到 `thinker` 和 `talker_ar` 的两条去向，得到 `11 − 3 = 8`。R-B 另起一例，从 R 的完整路线重新开始，再去掉图像和音频输入，得到 `11 − 3 − 3 = 5`。末相保留两张卡并画出全部 5 条幸存交接，包括 `preprocessing → talker_ar`。7 个 stage 和 6 个进程都保留，裁剪的只是按请求选择的边。
 
 第 30 步使用公开的 `_active: false` fixture，其中仍保留 `input_features` 音频数据。显式 false 标记在检查张量前排除音频 encoder，去掉它的 3 次交接，得到 `11 − 3 = 8`。张量、7 个 stage 和 6 个进程都保留。测试证明的是路线排除，交接数由本章地图推导。公开测试只经过阅读，没有在本机运行。
 
