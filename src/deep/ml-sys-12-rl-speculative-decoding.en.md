@@ -109,9 +109,9 @@ Sources: <code>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897faf
 
 ### On the stage
 
-- The first card repeats Step 3's `[b,c,d,e,—]`. The second shifts it into `[c,d,e,—,—]`, the training labels.
-- The shared LM head is the token scorer used by both target and draft. It reads Step 3's `draft_hidden_state` and produces draft scores at every position.
-- The CE card compares those scores with the matching label. Higher scores for correct tokens reduce CE. Dashes have no real label to score.
+- The first card keeps Step 3's `[b,c,d,e,—]` unchanged. A separate working-label record shifts it into `[c,d,e,—,—]`, so position `a` receives label `c`. The second shift changes only the working labels.
+- The line above the cards carries the same `draft_hidden_state` from Step 3 and marks it unchanged. The shared LM head reads that state and produces a separate draft-scores record.
+- The CE record starts pending, then consumes the draft scores and label `c`. Higher scores for correct tokens reduce CE. Dashes have no real label to score.
 
 ### Formula and symbols
 

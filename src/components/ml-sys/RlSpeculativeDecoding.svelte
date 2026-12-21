@@ -128,18 +128,26 @@
       ],
     },
   }, {
-    caption: 'A second left shift makes labels [c,d,e,—,—]. CE penalizes low scores for those labels.',
+    caption: 'Shift left again to make labels. CE compares them with draft scores.',
     captionZh: '再左移一次就得到训练标签。CE 惩罚正确 token 得分太低。',
     title: 'The second shift makes training labels', titleZh: '第二次左移生成训练标签',
     subtitle: 'cross entropy (CE) = a penalty for scoring the right token too low', subtitleZh: 'cross entropy（CE）= 正确 token 得分太低就扣分',
     foot: 'Dashes have no label to score; lower CE means a better match to the labels.',
     footZh: '横线位置没有标签可评分；CE 越低，预测越符合标签。',
     legend: 'Orange = shifted tokens and labels · blue = draft forward and CE', legendZh: '橙 = 移位 token 与标签 · 蓝 = draft 前向与 CE',
+    carry: { en: 'same draft_hidden_state · unchanged', zh: '同一个 draft_hidden_state · 不变' },
+    phoneGrid: true,
     nodes: [
-      { title: 'SHIFT ONCE', titleZh: '左移一次', result: '[b, c, d, e, —]', resultZh: '[b, c, d, e, —]', body: 'Step 3’s tokens', bodyZh: '第 3 步的序列', tone: 'orange', compact: true },
-      { title: 'SHIFT TWICE', titleZh: '左移两次', result: '[c, d, e, —, —]', resultZh: '[c, d, e, —, —]', body: 'training labels', bodyZh: '训练标签', tone: 'orange', compact: true },
-      { title: 'SHARED LM HEAD', titleZh: '共享 LM HEAD', result: 'draft scores', resultZh: 'draft 分数', body: 'reads draft_hidden_state', bodyZh: '读取 draft_hidden_state', tone: 'blue', compact: true },
-      { title: 'CE LOSS', titleZh: 'CE 损失', result: 'smaller is better', resultZh: '越小越好', body: 'compare scores + labels', bodyZh: '比较分数与标签', tone: 'blue', compact: true },
+      { title: 'SHIFT ONCE', titleZh: '左移一次', result: '[b, c, d, e, —]', resultZh: '[b, c, d, e, —]', body: 'Step 3 · unchanged', bodyZh: '第 3 步序列不变', tone: 'orange', compact: true, showAt: 0, record: 'shift-once-input' },
+      { title: 'SHIFT TWICE', titleZh: '左移两次', result: '[b, c, d, e, —]', resultZh: '[b, c, d, e, —]', body: 'working labels', bodyZh: '工作标签', tone: 'orange', compact: true, showAt: 0, record: 'working-labels', frames: [
+        { at: 1, result: '[c, d, e, —, —]', resultZh: '[c, d, e, —, —]', body: 'position a → label c', bodyZh: '位置 a → 标签 c' },
+      ] },
+      { title: 'SHARED LM HEAD', titleZh: '共享 LM HEAD', result: 'scores pending', resultZh: '等待分数', body: 'reads carried state', bodyZh: '读取传来的状态', tone: 'blue', compact: true, showAt: 0, record: 'draft-scores', frames: [
+        { at: 2, result: 'draft scores', resultZh: 'draft 分数', body: 'same state → scores', bodyZh: '同一状态 → 分数' },
+      ] },
+      { title: 'CE LOSS', titleZh: 'CE 损失', result: 'CE pending', resultZh: '等待 CE', body: 'needs scores + c', bodyZh: '需要分数 + c', tone: 'blue', compact: true, showAt: 0, record: 'draft-ce', frames: [
+        { at: 3, result: 'CE computed', resultZh: 'CE 已计算', body: 'scores + label c → CE', bodyZh: '分数 + 标签 c → CE' },
+      ] },
     ],
     formulas: [
       { en: 'position a: label c · two positions ahead', zh: '位置 a：标签是后面第二个位置的 c' },
@@ -155,12 +163,7 @@
       foot: 'Dashes have no labels; lower CE is better.', footZh: '横线没有标签；CE 越小越好。',
       legend: 'Orange = labels · blue = draft forward and CE', legendZh: '橙 = 标签 · 蓝 = draft 前向与 CE',
       formulas: [
-        { en: 'At a: label c, two ahead', zh: '位置 a：标签是后面第二个位置的 c' },
-        { en: 'draft_hidden_state → shared LM head → scores', zh: 'draft_hidden_state → 共享 LM head → 分数' },
-        { en: 'LM head = token scorer shared by target and draft', zh: 'LM head = target 和 draft 共用的打分器' },
-        { en: 'labels + scores → CE', zh: '标签 + 分数 → CE' },
-        { en: 'Higher correct scores lower CE', zh: '正确得分越高，CE 越小' },
-        { en: 'Next: teach only the draft', zh: '下一步：只训练 draft' },
+        { en: 'labels + draft scores → CE', zh: '标签 + draft 分数 → CE' },
       ],
     },
   }, {
