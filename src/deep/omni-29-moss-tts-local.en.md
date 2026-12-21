@@ -95,3 +95,53 @@ The implementation zeroes the extra pad-row embedding after loading weights. Rea
 Step 3 opens the frame-local loop: `g_t` drives one continue/stop choice and 12 sequential audio-code choices.
 
 Sources: `docs/cookbook/moss_tts_local.md:7-15`; `sglang_omni/models/moss_tts_local/sglang_model.py:229-271,273-346`; `sglang_omni/models/moss_tts_local/model_runner.py:196-246,302-334`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
+
+## Step 3 · One latent makes thirteen decisions
+
+> **In one line:** `g_t` drives 12 local-transformer calls and 13 decisions; continue emits the row, while stop discards the row after sampling it.
+
+### On the stage
+
+- The **local transformer** is the small reader inside one frame. `Lk` means local call `k`; `ck` means the chosen row in sound table `k`. Position 0 also makes the continue/stop choice. One frame therefore has one binary decision and 12 code decisions.
+- The animation starts with `g_t[2560]`. L0 produces the binary decision and c0. Each later code embedding advances the local position: `E(c0) → L1`, through `E(c10) → L11`. After c11, its embedding joins the feedback sum, but no L12 follows. The counters end at `12 / 12 local calls` and `13 / 13 decisions`.
+- The continue row is `[151656,c0…c11]`. It goes to `output_rows` and streaming, and its 13 embeddings sum into the next 2,560-wide backbone input. On desktop this feedback edge is explicit; phones retain the shorter `output + next backbone` label.
+- The stop comparison changes only the already-sampled binary choice to stop. The same 12 code cells remain visible because the implementation samples them even for stop. The temporary row uses `151670`; the runner appends no output row, supplies no next backbone input, and finishes. The two outcomes remain side by side in the final and reduced states.
+- Constructed request `R` chooses 23 continue rows before that stop. The result adapter removes the control column and returns `audio_codes[23,12]`. The number 23 is a chapter fixture, not a duration hint or a sampled result.
+
+### Formula
+
+$$h_0=L(g_t,0),\qquad d=\operatorname{TextHead}(h_0),\qquad c_0=A_0(h_0)$$
+
+$$h_k=L(E_{k-1}(c_{k-1}),k),\qquad c_k=A_k(h_k),\quad k=1,\ldots,11$$
+
+$$N_{\mathrm{calls}}=12,\qquad N_{\mathrm{decisions}}=1+12=13$$
+
+$$x_{\mathrm{next}}=E_{\mathrm{text}}(151656)+\sum_{k=0}^{11}E_k(c_k)\in\mathbb{R}^{2560}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $h_k$ | Local hidden state at position $k$ | 12 positions | Local-transformer loop |
+| $d$ | Continue/stop choice | Continue, then stop comparison | Binary text head |
+| $c_k$ | Constructed code from table $k$ | c0…c11 | 12 audio heads |
+| $x_{\mathrm{next}}$ | Feedback input for the next backbone step | 2,560 values | Sum of 13 embeddings |
+
+### The numbers on the stage
+
+| Object | Arithmetic | Result |
+|---|---|---:|
+| Local calls | Positions 0 through 11 | 12 calls |
+| Decisions | $1+12$ | 13 decisions |
+| Continue row | `[151656,c0…c11]` | Emitted and fed back |
+| Stop row | `[151670,c0…c11]` | Sampled, then discarded |
+| Constructed `R` output | 23 rows × 12 codes | `audio_codes[23,12]` |
+| Stop contribution | No appended row | 0 frames |
+
+### Source background · not drawn
+
+`max_positions=13` is capacity, not a promise of 13 local calls. Production decoding calls positions 0–11; position 0 supplies both the binary decision and code 0. The text and audio channels have separate sampling settings, but this step keeps their parameters off the stage. The local attention cache is overwritten within the current frame; cross-frame history belongs to the global backbone.
+
+### Next
+
+Step 4 lets AR transport and the vocoder cut the same 23 frames at different boundaries.
+
+Sources: `sglang_omni/models/moss_tts_local/sglang_model.py:399-463,596-637`; `sglang_omni/models/moss_tts_local/local_transformer.py:209-275`; `sglang_omni/models/moss_tts_local/model_runner.py:351-416,444-453,655-726`; `sglang_omni/models/moss_tts_local/request_builders.py:469-490`; `tests/unit_test/moss_tts_local/test_state_pool.py:1168-1186`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.

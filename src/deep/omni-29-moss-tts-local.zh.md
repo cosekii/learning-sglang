@@ -95,3 +95,53 @@ $$g_t=\operatorname{Backbone}(X)_{\mathrm{last}}\in\mathbb{R}^{2560}$$
 第 3 步打开帧内循环：`g_t` 驱动一次 continue／stop 选择和 12 次连续的声音码选择。
 
 来源：`docs/cookbook/moss_tts_local.md:7-15`；`sglang_omni/models/moss_tts_local/sglang_model.py:229-271,273-346`；`sglang_omni/models/moss_tts_local/model_runner.py:196-246,302-334`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
+
+## 第 3 步 · 一条隐藏向量做出十三次决策
+
+> **一句话：** `g_t` 驱动 12 次 local transformer 调用和 13 次决策；continue 生成这行，stop 在采样后丢弃这行。
+
+### 图上是什么
+
+- **local transformer** 是在一帧内部工作的小读取器。`Lk` 表示第 `k` 次 local 调用，`ck` 表示声音表 `k` 选中的行号。位置 0 还选择 continue 或 stop。因此，一帧有一个二选一决策和 12 个声音码决策。
+- 动画从 `g_t[2560]` 开始。L0 产生二选一决策和 c0。随后，每个码的 embedding 推进 local 位置：`E(c0) → L1`，一直到 `E(c10) → L11`。c11 的 embedding 加入反馈和，但后面没有 L12。计数最后是 `12 / 12 local 调用` 和 `13 / 13 决策`。
+- continue 行是 `[151656,c0…c11]`。它进入 `output_rows` 和 stream，也把 13 份 embedding 相加成下一次 2560 维 backbone 输入。桌面画出这条反馈边；手机保留简短的 `输出 + 下一次 backbone`。
+- stop 对照只改变已经采样的二选一结果。12 个码保持不变，因为实现即使遇到 stop 也会把它们采样出来。临时行使用 `151670`；runner 不追加输出行、不提供下一次 backbone 输入，并结束请求。末相和 reduced-motion 同时保留两种结果。
+- 构造请求 R 在 stop 前选择 23 个 continue 行。结果适配器去掉控制列，得到 `audio_codes[23,12]`。23 是本章构造值，不是 duration 提示或真实采样结果。
+
+### 公式
+
+$$h_0=L(g_t,0),\qquad d=\operatorname{TextHead}(h_0),\qquad c_0=A_0(h_0)$$
+
+$$h_k=L(E_{k-1}(c_{k-1}),k),\qquad c_k=A_k(h_k),\quad k=1,\ldots,11$$
+
+$$N_{\mathrm{calls}}=12,\qquad N_{\mathrm{decisions}}=1+12=13$$
+
+$$x_{\mathrm{next}}=E_{\mathrm{text}}(151656)+\sum_{k=0}^{11}E_k(c_k)\in\mathbb{R}^{2560}$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $h_k$ | 位置 $k$ 的 local 隐藏状态 | 12 个位置 | local transformer 循环 |
+| $d$ | continue／stop 选择 | 先 continue，再对照 stop | 文本二选一 head |
+| $c_k$ | 表 $k$ 的构造声音码 | c0…c11 | 12 个声音 head |
+| $x_{\mathrm{next}}$ | 下一次 backbone 的反馈输入 | 2560 个数 | 13 份 embedding 求和 |
+
+### 代入图上的数
+
+| 对象 | 算式 | 结果 |
+|---|---|---:|
+| local 调用 | 位置 0 到 11 | 12 次 |
+| 决策 | $1+12$ | 13 次 |
+| continue 行 | `[151656,c0…c11]` | 生成并反馈 |
+| stop 行 | `[151670,c0…c11]` | 采样后丢弃 |
+| 构造 R 输出 | 23 行 × 12 个码 | `audio_codes[23,12]` |
+| stop 贡献 | 不追加行 | 0 帧 |
+
+### 源码背景 · 未画出
+
+`max_positions=13` 是容量，不表示一定调用 13 次 local。生产解码调用位置 0–11；位置 0 同时给出二选一决策和 c0。文本与声音通道有各自的采样设置，本步不展开这些参数。local attention cache 在当前帧内覆写；跨帧历史由全局 backbone 保存。
+
+### 接下来
+
+第 4 步让 AR 传输和 vocoder 按不同边界切分同样的 23 帧。
+
+来源：`sglang_omni/models/moss_tts_local/sglang_model.py:399-463,596-637`；`sglang_omni/models/moss_tts_local/local_transformer.py:209-275`；`sglang_omni/models/moss_tts_local/model_runner.py:351-416,444-453,655-726`；`sglang_omni/models/moss_tts_local/request_builders.py:469-490`；`tests/unit_test/moss_tts_local/test_state_pool.py:1168-1186`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。

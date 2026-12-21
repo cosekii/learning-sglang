@@ -1708,6 +1708,14 @@ if (MOSS_EMBEDDING_LOOKUP_COUNT !== 13 || MOSS_PAD_LOOKUP_COUNT !== 12
   || MOSS_BACKBONE_LAST_ROW_INDEX !== 8 || MOSS_LOCAL_DECISION_COUNT !== 13) {
   throw new Error('MOSS must sum 13 embeddings per row into nine 2,560-wide backbone inputs');
 }
+export const MOSS_LOCAL_CALL_COUNT = MOSS_CODEBOOK_COUNT;
+export const MOSS_CONSTRUCTED_CONTINUE_FRAMES = 23;
+export const MOSS_AUDIO_CODES_SHAPE = [MOSS_CONSTRUCTED_CONTINUE_FRAMES, MOSS_CODEBOOK_COUNT] as const;
+export const MOSS_STOP_OUTPUT_FRAME_COUNT = 0;
+if (MOSS_LOCAL_CALL_COUNT !== 12 || MOSS_LOCAL_DECISION_COUNT !== MOSS_LOCAL_CALL_COUNT + 1
+  || MOSS_AUDIO_CODES_SHAPE.join(',') !== '23,12' || MOSS_STOP_OUTPUT_FRAME_COUNT !== 0) {
+  throw new Error('MOSS local decode must make 12 calls and 13 decisions, with no frame on stop');
+}
 export const HIGGS_SAMPLE_RATE = 24000;
 export const HIGGS_FRAME_RATE = 25;
 export const HIGGS_REAL_CODEBOOKS = 8;
