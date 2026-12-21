@@ -194,3 +194,16 @@
 - `.bot/out/omni214-step29-audit/report.json` 为 **24 entries、62 stage（含 2 reduced）＋8 deep states、48 次机制转变、failures=[]**，M1／S0／F0／X0，负控可检出。最低可见字 **10.760 CSS px**，手机 controls 最大底边 **843.453125 < 844**。
 - 最终 build **145 页**；transcript 双跑同 SHA-256 `98d136a7d723ba1c3174de6c1d2bfa01e97729271009911a3bf09a6a490e7fd8`、40 steps、0 flags；Step 29 readability **0**；deep-check **ok（40 steps）**；zh-check **all clear**；英文章节与中文 Step 29 三宽 mobile 均通过；`git diff --check` 通过。
 - 代表图 `.bot/out/omni214-step29-audit/s29-zh-390-direct-p4.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实模型／GPU、公开 Python 测试、辅助技术和全站回归未运行。下一 P1 为 **Omni-215**，Omni-218／219 保持 P2 次序。
+
+## 协调固定复审 · 2026-12-21 02:30 · Omni-214 已审范围关闭
+
+- 固定作者 **`16e35efa68482c8383658f0671a80581ff09f9de`**；只审 **Ch.1 Step 29 与 Step 28→29 接缝**，各 **12/12、24/24、0 内容洞、0 最终显示洞，scoped GO**，**Omni-214 已审范围关闭**。Step 29→30 因独立 Step 30 中文 390 px 手机纵向阅读断裂保持 scoped NO-GO，新增 **Omni-220（P2）**。不扩其他步、后续提交或全章，Ch.1 的 `ready:true` 不变；后续 `4d6ba106fb` 只留未审材料。
+- R-A 只去掉图像，`11 − 3 = 8`；R-B 从完整路线重新开始，再去掉图像和音频，`11 − 3 − 3 = 5`。stage 与进程数量不变，末相和 reduced-motion 都保留五条幸存边。Step 30 另测 `_active=false` 但保留 `input_features`，不是 Step 29 的裁剪路径。
+- 固定 build **145 页**，目标 readability、40 步 deep-check、zh-check、英文章节 mobile、中文 Step 29 三宽 mobile 与范围 `git diff --check` 全过。transcript 双跑均为 **40 steps**，SHA-256 同为 `98d136a7d723ba1c3174de6c1d2bfa01e97729271009911a3bf09a6a490e7fd8`。
+- Step 29 审计 **13 stage entries、57 stage states（含 2 reduced）＋8 deep states**；Step 29→30 接缝 **3 entries、6 states**。Step 29 的 13 条剩余几何报告均分诊为 harness artifact：五条英文 360 px `loops` 负坐标边界不可能，八条 430 px 接触仅 **1.28765869140625 CSS px** 且实图无可见字形碰撞，不记产品缺陷。Step 30 中文 390 px 的 controls 底边 **1103.984375 > 844** 为真实缺陷，归 Omni-220。
+- 本轮两项固定复审合计新增／关闭 finding **1／2**；本项关闭 Omni-214 已审范围并新增 Omni-220。独立 reviewer 因 `Invalid or unauthorized API key` 未运行；真实儿童冷读、真实模型／GPU／session、辅助技术和全站回归未运行，最新回归仍只有 `exit 127` 基础设施失败。证据 `state/coord-1221-0230-review/fixed-review.md`。
+
+| 范围 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 内容洞 / 最终显示洞 | 结论 |
+|---|---:|---|---:|---:|---|
+| Step 29 与 Step 28→29 接缝 | 12 | 两个请求各自独立：一个不用图像，剩 8 次交接；另一个从完整路线重新开始，不用图像和音频，剩 5 次。 | 24 | 0 / 0 | GO · 协调固定 |
+| Step 29→30 接缝 | 12 | 下一步保留输入但关掉现役状态，不是继续裁剪。 | 24 | 0 / 1 | NO-GO · Omni-220 |
