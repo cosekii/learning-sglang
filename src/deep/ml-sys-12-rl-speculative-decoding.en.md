@@ -68,9 +68,9 @@ Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rl
 
 ### On the stage
 
-- The original sequence remains `[a,b,c,d,e]`. One left shift gives `[b,c,d,e,—]`, aligning token `b` with position `a`.
-- The embedding card turns shifted token IDs into model numbers, written `[e(b),e(c),…]`.
-- The MTP layer joins $h(a)$ with $e(b)$ and produces `draft_hidden_state`, the draft's new notes for predicting `c`. The token `c` is the desired output, not a guarantee that the current draft already predicts correctly.
+- The source sequence remains `[a,b,c,d,e]`. A separate working token copy changes from that sequence to `[b,c,d,e,—]`, aligning token `b` with position `a`. The line above the cards carries `h(a)` forward from Step 2.
+- The embedding record waits for shifted token `b`, then turns it into `e(b)` and the other shifted IDs into `[e(b),e(c),…]`.
+- The MTP record starts without a draft state. It then joins the carried $h(a)$ with $e(b)$ and produces `draft_hidden_state`, the draft's new notes for predicting `c`. The token `c` is the desired output, not a guarantee that the current draft already predicts correctly.
 
 ### Formula and symbols
 

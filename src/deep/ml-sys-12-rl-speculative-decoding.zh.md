@@ -68,9 +68,9 @@ draft 还需要知道下一个输入 token。下一步把 token 序列左移，�
 
 ### 图上是什么
 
-- 原序列仍是 `[a,b,c,d,e]`。左移后变成 `[b,c,d,e,—]`，所以位置 `a` 对应下一个 token `b`。
-- embedding 卡把移位后的 token 编号转成模型用的数，写成 `[e(b),e(c),…]`。
-- MTP 层合并 $h(a)$ 与 $e(b)$，产出 `draft_hidden_state`，也就是 draft 用来预测 `c` 的新笔记。`c` 是希望 draft 学会的对应结果，不保证它当前已经猜对。
+- 原始序列保持 `[a,b,c,d,e]` 不变。另一条工作 token 序列从原序列变成 `[b,c,d,e,—]`，所以位置 `a` 对应下一个 token `b`。卡片上方的横线把第 2 步的 `h(a)` 接过来。
+- embedding 记录先等待移位后的 token `b`，再把它变成 `e(b)`，其他移位编号变成 `[e(b),e(c),…]`。
+- MTP 记录起初没有 draft state。它随后合并传来的 $h(a)$ 与 $e(b)$，产出 `draft_hidden_state`，也就是 draft 用来预测 `c` 的新笔记。`c` 是希望 draft 学会的对应结果，不保证它当前已经猜对。
 
 ### 公式与符号
 

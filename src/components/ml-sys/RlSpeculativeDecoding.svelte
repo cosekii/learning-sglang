@@ -12,7 +12,7 @@
   type Node = { title: string; titleZh: string; result: string; resultZh: string; body: string; bodyZh: string; tone: Tone; bar?: number; compact?: boolean; dashed?: boolean; showAt?: number; record?: string; frames?: NodeFrame[] };
   type Line = { en: string; zh: string };
   type MobileText = { title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; formulas?: Line[] };
-  type Step = { caption: string; captionZh: string; title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; nodes: Node[]; formulas: Line[]; flow?: boolean; carry?: Line; desktopH?: number; mobile?: MobileText };
+  type Step = { caption: string; captionZh: string; title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; nodes: Node[]; formulas: Line[]; flow?: boolean; carry?: Line; phoneGrid?: boolean; desktopH?: number; mobile?: MobileText };
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -89,7 +89,7 @@
       ],
     },
   }, {
-    caption: 'Shift the tokens left once. h(a) and e(b) form the input for predicting c.',
+    caption: 'Shift left once. Join h(a) with e(b) to predict c.',
     captionZh: 'token 序列先左移一格。h(a) 与 e(b) 合并后预测 c。',
     title: 'Pair target notes with the next token', titleZh: '把 target 笔记与下一个 token 配对',
     subtitle: 'embedding = the model’s number list for a token', subtitleZh: 'embedding = 模型给一个 token 的数列',
@@ -97,11 +97,19 @@
     footZh: 'join 把两组数并排摆放 · — 表示没有 token。',
     legend: 'Orange = token lists · blue = embeddings and MTP layer', legendZh: '橙 = token 序列 · 蓝 = embedding 与 MTP 层',
     flow: true,
+    carry: { en: 'from Step 2: h(a)', zh: '第 2 步的 h(a)' },
+    phoneGrid: true,
     nodes: [
-      { title: 'TOKENS', titleZh: 'TOKEN 序列', result: '[a, b, c, d, e]', resultZh: '[a, b, c, d, e]', body: 'the same five positions', bodyZh: '同样的五个位置', tone: 'orange', compact: true },
-      { title: 'SHIFT LEFT ONCE', titleZh: '左移一格', result: '[b, c, d, e, —]', resultZh: '[b, c, d, e, —]', body: 'next token here', bodyZh: '这里看下一个 token', tone: 'orange', compact: true },
-      { title: 'EMBEDDING', titleZh: 'EMBEDDING', result: '[e(b), e(c), …]', resultZh: '[e(b), e(c), …]', body: 'IDs to model numbers', bodyZh: '编号变成模型用的数', tone: 'blue', compact: true },
-      { title: 'MTP LAYER', titleZh: 'MTP 层', result: 'draft_hidden_state', resultZh: 'draft_hidden_state', body: 'new draft notes', bodyZh: 'draft 的新笔记', tone: 'blue', compact: true },
+      { title: 'TOKENS', titleZh: 'TOKEN 序列', result: '[a, b, c, d, e]', resultZh: '[a, b, c, d, e]', body: 'source: a → b → c', bodyZh: '原始：a → b → c', tone: 'orange', compact: true, showAt: 0, record: 'source-tokens' },
+      { title: 'SHIFT LEFT ONCE', titleZh: '左移一格', result: '[a, b, c, d, e]', resultZh: '[a, b, c, d, e]', body: 'working copy', bodyZh: '工作序列', tone: 'orange', compact: true, showAt: 0, record: 'working-tokens', frames: [
+        { at: 1, result: '[b, c, d, e, —]', resultZh: '[b, c, d, e, —]', body: 'shifted working copy', bodyZh: '工作序列已左移' },
+      ] },
+      { title: 'EMBEDDING', titleZh: 'EMBEDDING', result: 'embedding pending', resultZh: '等待 embedding', body: 'waits for token b', bodyZh: '等待 token b', tone: 'blue', compact: true, showAt: 0, record: 'next-token-embedding', frames: [
+        { at: 2, result: '[e(b), e(c), …]', resultZh: '[e(b), e(c), …]', body: 'token b → e(b)', bodyZh: 'token b → e(b)' },
+      ] },
+      { title: 'MTP LAYER', titleZh: 'MTP 层', result: 'draft state pending', resultZh: '等待 draft state', body: 'needs h(a) + e(b)', bodyZh: '需要 h(a) + e(b)', tone: 'blue', compact: true, showAt: 0, record: 'mtp-draft-state', frames: [
+        { at: 3, result: 'draft_hidden_state', resultZh: 'draft_hidden_state', body: 'join(h(a), e(b))', bodyZh: 'join(h(a), e(b))' },
+      ] },
     ],
     formulas: [
       { en: 'at position a: the next token is b', zh: '在位置 a：下一个 token 是 b' },
@@ -116,11 +124,7 @@
       foot: 'join puts two number lists together · — = no token.', footZh: 'join 把两组数并排摆放 · — 表示没有 token。',
       legend: 'Orange = tokens · blue = embeddings + MTP', legendZh: '橙 = token · 蓝 = embedding 与 MTP 层',
       formulas: [
-        { en: 'At a: the next token is b', zh: '位置 a 的下一个是 b' },
-        { en: 'e(b) = embedding of b', zh: 'e(b) = b 的 embedding' },
         { en: 'join(h(a), e(b)) → MTP → draft_hidden_state', zh: 'join(h(a), e(b)) → MTP → draft_hidden_state' },
-        { en: 'draft_hidden_state = notes for predicting c', zh: 'draft_hidden_state = 预测 c 的笔记' },
-        { en: 'c is two positions after a', zh: 'c 在 a 后面第二个位置' },
       ],
     },
   }, {
@@ -396,8 +400,10 @@
   const start = 80;
   const formulas = $derived(phone && cur.mobile?.formulas ? cur.mobile.formulas : cur.formulas);
   const formulaStart = 290;
-  const legendY = $derived(phone ? start + cur.nodes.length * 96 + 15 + formulas.length * 27 : formulaStart + (cur.formulas.length - 1) * 18 + 32);
-  const H = $derived(step === 6 ? (phone ? 630 : 530) : phone ? legendY + 55 : Math.max(500, legendY + 24));
+  const phoneFormulaStart = $derived(cur.phoneGrid ? start + Math.ceil(cur.nodes.length / 2) * 78 + 12 : start + cur.nodes.length * 96 + 15);
+  const phoneFormulaGap = $derived(cur.phoneGrid ? 20 : 27);
+  const legendY = $derived(phone ? phoneFormulaStart + formulas.length * phoneFormulaGap + (cur.phoneGrid ? 10 : 0) : formulaStart + (cur.formulas.length - 1) * 18 + 32);
+  const H = $derived(step === 6 ? (phone ? 630 : 530) : phone ? legendY + (cur.phoneGrid ? 29 : 55) : Math.max(500, legendY + 24));
   const nodeW = (count: number) => count === 2 ? 260 : count === 3 ? 200 : 155;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : count === 3 ? 35 + i * 225 : 25 + i * 175;
 </script>
@@ -454,19 +460,23 @@
         {/if}
       {:else if phone}
         {#each cur.nodes as node, i}
-          {@const y = start + i * 96}
+          {@const row = cur.phoneGrid ? Math.floor(i / 2) : i}
+          {@const y = start + row * (cur.phoneGrid ? 78 : 96)}
+          {@const x = cur.phoneGrid ? 10 + (i % 2) * 145 : 25}
+          {@const w = cur.phoneGrid ? 135 : 250}
+          {@const h = cur.phoneGrid ? 70 : 80}
           {@const view = nodeView(node)}
           <g opacity={phase >= (node.showAt ?? i) ? 1 : 0} data-record={node.record} data-record-active={nodeChanged(node) ? 'true' : undefined}>
-            <rect x="25" y={y} width="250" height="80" rx="11" fill={fill(node.tone)} stroke={stroke(node.tone)} stroke-width={nodeChanged(node) ? 3 : 1.25} stroke-dasharray={node.dashed ? '5 4' : '0'} />
-            <text x="150" y={y + 20} text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
-            <text x="150" y={y + 43} text-anchor="middle" class={node.compact ? 'small' : 'result'}>{t(view.result, view.resultZh)}</text>
-            <text x="150" y={y + 64} text-anchor="middle" class="small">{t(view.body, view.bodyZh)}</text>
-            {#if node.bar !== undefined}<rect x="35" y={y + 72} width="230" height="5" rx="2" fill="var(--bg)" /><rect x="35" y={y + 72} width={230 * node.bar} height="5" rx="2" fill={stroke(node.tone)} />{/if}
-            {#if cur.flow && i < cur.nodes.length - 1}<line x1="150" y1={y + 80} x2="150" y2={y + 92} stroke="var(--line)" stroke-width="2.5" marker-end="url(#rl-spec-arrow)" opacity={phase > i ? 1 : 0} />{/if}
+            <rect x={x} y={y} width={w} height={h} rx="11" fill={fill(node.tone)} stroke={stroke(node.tone)} stroke-width={nodeChanged(node) ? 3 : 1.25} stroke-dasharray={node.dashed ? '5 4' : '0'} />
+            <text x={x + w / 2} y={y + (cur.phoneGrid ? 17 : 20)} text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
+            <text x={x + w / 2} y={y + (cur.phoneGrid ? 39 : 43)} text-anchor="middle" class={node.compact ? 'small' : 'result'}>{t(view.result, view.resultZh)}</text>
+            <text x={x + w / 2} y={y + (cur.phoneGrid ? 59 : 64)} text-anchor="middle" class="small">{t(view.body, view.bodyZh)}</text>
+            {#if node.bar !== undefined}<rect x={x + 10} y={y + h - 8} width={w - 20} height="5" rx="2" fill="var(--bg)" /><rect x={x + 10} y={y + h - 8} width={(w - 20) * node.bar} height="5" rx="2" fill={stroke(node.tone)} />{/if}
+            {#if cur.flow && !cur.phoneGrid && i < cur.nodes.length - 1}<line x1="150" y1={y + 80} x2="150" y2={y + 92} stroke="var(--line)" stroke-width="2.5" marker-end="url(#rl-spec-arrow)" opacity={phase > i ? 1 : 0} />{/if}
           </g>
         {/each}
         <g opacity={phase >= PHASE_COUNTS[step] - 1 ? 1 : 0}>
-          {#each formulas as line, i}<text x="150" y={start + cur.nodes.length * 96 + 15 + i * 27} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
+          {#each formulas as line, i}<text x="150" y={phoneFormulaStart + i * phoneFormulaGap} text-anchor="middle" class={cur.phoneGrid ? 'small' : i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
           <text x="150" y={legendY} text-anchor="middle" class="small">{t(cur.mobile?.legend ?? cur.legend, cur.mobile?.legendZh ?? cur.legendZh)}</text>
         </g>
       {:else}
