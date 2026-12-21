@@ -5,9 +5,9 @@
 ### On the stage
 
 - **Constructed request `R`** uses the public fake processor. It is not a real model invocation or the checkpoint's actual prompt transcript. The pipeline locator is `preprocessing → tts_engine → vocoder → raw PCM`.
-- A **channel** is one input position in a row. Channel 0 carries text or a control ID. Channels 1–12 carry audio-code IDs. A **sound code** chooses a row in a table of sound choices.
+- A **channel** is one input position in a row. Channel 0 carries text or a control ID. Channels 1–12 carry audio-code IDs. A **sound code** chooses a row in a table of sound choices. A **pad** is an empty audio slot.
 - The processor first returns `input_ids[1,9,13]`. The three dimensions are batch, prompt rows, and channels. The stage derives the row count with `len("hello") % 7 + 4 = 9` and the channel count with `1 + 12 = 13`.
-- The animation reveals three rows at a time until all nine are present. Rows r0–r7 keep their fake text IDs. In row r8, the text/control cell changes from `8` to `audio_start=151669`. Every audio cell holds pad `1024`; phones group those identical cells as `1024 × 12` without dropping their count.
+- The animation reveals three rows at a time until all nine are present. Rows r0–r7 keep their fake text IDs. In row r8, the text/control cell changes from `8` to `audio_start=151669`; the final cell preserves that transition as `8→151669`. Every audio cell holds pad `1024`. Phones place the nine compact rows in two columns and group each row's identical audio cells as `1024 × 12` without dropping their count.
 - `input_ids[0]` removes the batch dimension and produces `prompt_rows[9,13]`. The same request then enters `tts_engine`. The final question asks how 13 IDs become one backbone input.
 
 ### Formula
@@ -55,7 +55,7 @@ Sources: `sglang_omni/models/moss_tts_local/config.py:31-80`; `sglang_omni/model
 
 - An **embedding** is the 2,560-number vector looked up for one ID. The **backbone** is the Qwen3 model that reads all nine input rows. **`g_t`** is the last computed hidden row used by the next decisions. These are source shapes, not displayed activation values.
 - Step 1's r8 remains visible as `[151669,1024×12]`. The text/control lookup produces `E_text(151669)[2560]`. Each of the 12 pad lookups selects the zeroed extra audio row, so its contribution is `0[2560]`.
-- The 13 strips fill in order: text first, then four, eight, and all 12 pad lookups. The counter reaches `13 / 13`. The sum is `x8[2560] = E_text(151669) + 0 × 12`.
+- The 13 vector marks fill in order: text first, then four, eight, and all 12 pad lookups. Desktop draws long strips; phones use two rows of labelled cells. The counter reaches `13 / 13`. The sum is `x8[2560] = E_text(151669) + 0 × 12`.
 - The same operation forms all nine input rows, giving `[9,2560]`. The backbone reads that matrix and returns `g_t[2560]` from its selected last row. The final question asks how this one vector can produce 13 decisions.
 
 ### Formula
@@ -106,7 +106,7 @@ Sources: `docs/cookbook/moss_tts_local.md:7-15`; `sglang_omni/models/moss_tts_lo
 - The animation starts with `g_t[2560]`. L0 produces the binary decision and c0. Each later code embedding advances the local position: `E(c0) → L1`, through `E(c10) → L11`. After c11, its embedding joins the feedback sum, but no L12 follows. The counters end at `12 / 12 local calls` and `13 / 13 decisions`.
 - The continue row is `[151656,c0…c11]`. It goes to `output_rows` and streaming, and its 13 embeddings sum into the next 2,560-wide backbone input. On desktop this feedback edge is explicit; phones retain the shorter `output + next backbone` label.
 - The stop comparison changes only the already-sampled binary choice to stop. The same 12 code cells remain visible because the implementation samples them even for stop. The temporary row uses `151670`; the runner appends no output row, supplies no next backbone input, and finishes. The two outcomes remain side by side in the final and reduced states.
-- Constructed request `R` chooses 23 continue rows before that stop. The result adapter removes the control column and returns `audio_codes[23,12]`. The number 23 is a chapter fixture, not a duration hint or a sampled result.
+- Constructed request `R` chooses 23 continue rows before that stop. The engine keeps them as `output_rows[23,13]`. A separate result adapter removes the control column for `audio_codes[23,12]`; Step 5's vocoder instead consumes the engine rows. The number 23 is a chapter fixture, not a duration hint or a sampled result.
 
 ### Formula
 
@@ -133,7 +133,8 @@ $$x_{\mathrm{next}}=E_{\mathrm{text}}(151656)+\sum_{k=0}^{11}E_k(c_k)\in\mathbb{
 | Decisions | $1+12$ | 13 decisions |
 | Continue row | `[151656,c0…c11]` | Emitted and fed back |
 | Stop row | `[151670,c0…c11]` | Sampled, then discarded |
-| Constructed `R` output | 23 rows × 12 codes | `audio_codes[23,12]` |
+| Constructed `R` engine output | 23 rows × 13 entries | `output_rows[23,13]` |
+| Separate result adapter | Remove the control column | `audio_codes[23,12]` |
 | Stop contribution | No appended row | 0 frames |
 
 ### Source background · not drawn
@@ -153,7 +154,7 @@ Sources: `sglang_omni/models/moss_tts_local/sglang_model.py:399-463,596-637`; `s
 ### On the stage
 
 - A **chunk** is the group of frames sent or decoded in one call. The 23 blue cells are `R`'s continue frames; the stop from Step 3 adds no cell. The lanes use frame counts only, with no shared clock.
-- AR transport flushes the first frame immediately, then uses groups of five, and force-flushes the unfinished tail at completion. The stages reveal `1`, then `5, 10, 15, 20`, then the final `2`, producing `[1,5,5,5,5,2]`.
+- AR transport flushes the first frame immediately, then uses groups of five, and force-flushes the unfinished tail at completion. The emitted-frame counter follows the chunk sums: `1`, then `6, 11, 16, 21`, then the final two frames reach `23`, producing `[1,5,5,5,5,2]`.
 - A separate public seven-frame fixture checks the same AR rule: first `1`, later `5`, final `1`, giving `[1,5,1]`. Its label says **not request R**, so it cannot be mistaken for a second cut of the 23-frame ruler.
 - The vocoder's test configuration starts at five pending frames and uses a steady threshold of ten. Its calls emit `[5,10,8]`. Changing only the steady threshold to the production default of 25 regroups the same 23 frames into `[5,18]`. The test setting and the production setting never share a label.
 - Every chunk array sums to its input total. AR and vocoder boundaries remain visible together because they are independent policies, not matching walls that every frame must cross simultaneously.
@@ -196,14 +197,14 @@ Sources: `sglang_omni/models/moss_tts_local/model_runner.py:70-103`; `tests/unit
 
 ## Step 5 · Request slots become a codebook-first batch
 
-> **In one line:** The vocoder transposes each slot to `[12,T]`, stacks them as `[12,B,T]`, and returns a separate stereo waveform for each request.
+> **In one line:** The vocoder transposes each slot to `[12,T]` and stacks the two slots as `[12,B,T]`.
 
 ### On the stage
 
-- A **slot** is one request's place in a vocoder call. `B` counts request slots, `T` counts frames per slot, and 12 counts codebooks. Blue identifies `R`; orange identifies a new constructed request `S`. `S` makes the batch axis visible and never replaces `R`.
-- Both requests use the first five-frame test chunk. `R` uses `R_t[c]=t+c`; `S` uses `S_t[c]=100+t+c`, for `t=0…4` and `c=0…11`. Their first rows are `[151656,0,1,…,11]` and `[151656,100,101,…,111]`. These are constructed code values, not model outputs.
-- Removing the control column leaves 12 codes per frame. Each request transposes its time-major `[5,12]` rows into codebook-major `[12,5]`. The first columns remain `[0,1,…,11]` and `[100,101,…,111]`.
-- Stacking the two slots along `B` gives `[12,2,5]`. One quantizer and streaming decoder consumes the batch, while each slot retains its own state. The output separates again: `R` returns stereo float32 `[2,S_R]`, and `S` returns stereo float32 `[2,S_S]`. The lengths stay symbolic.
+- A **slot** is one request's place in a vocoder call. `B` counts request slots, `T` counts frames per slot, and 12 counts codebooks. The **quantizer** turns codes into vectors before the streaming decoder runs. Blue identifies `R`; orange identifies a new constructed request `S`. `S` makes the batch axis visible and never replaces `R`.
+- Both requests use the first five-frame **engine `output_rows`** chunk, not the result adapter's `audio_codes`. `R` uses `R_t[c]=t+c`; `S` uses `S_t[c]=100+t+c`, for `t=0…4` and `c=0…11`. Their first engine rows are `[151656,0,1,…,11]` and `[151656,100,101,…,111]`. These are constructed code values, not model outputs.
+- The vocoder removes the control column from these engine rows, leaving 12 codes per frame. Each request's record changes from time-major `[5,12]` rows into codebook-major `[12,5]`. The first columns remain `[0,1,…,11]` and `[100,101,…,111]`. Desktop input rows enumerate the values. Compact input rows and all slot cards abbreviate them as `[0…11]` and `[100…111]`; both branches retain the exact generating formulas.
+- Stacking the two transposed records along `B` gives `[12,2,5]`. One quantizer and streaming decoder consumes the batch. The implementation returns per-slot stereo float32 shapes `[2,S_R]` and `[2,S_S]`, where `S_R` and `S_S` are the two requests' waveform sample counts. The stage does not derive waveform values or compare decoder state from these constructed codes; those shapes are the source-backed handoff to Step 6, not a numeric independence proof.
 
 ### Formula
 
@@ -250,10 +251,10 @@ Sources: `sglang_omni/models/moss_tts_local/streaming_vocoder.py:220-256,416-435
 ### On the stage
 
 - This is a **constructed four-sample excerpt from `R`**, not a production sample count. The raw response uses `response_format=pcm`, 48 kHz, one channel, and no WAV header. `select_audio_delta` owns channel averaging; `encode_pcm` owns integer conversion.
-- The input is stereo float32 `[2,4]`: both left and right rows contain `[0.5,0.5,0.5,0.5]`. Each pair averages independently, leaving four mono values of 0.5. This is downmixing, not dropping a channel.
-- `encode_pcm` clips to `[-1,1]`, which changes nothing here, then multiplies by 32,767. Every result is `0.5 × 32767 = 16383.5`. Conversion to signed int16 truncates toward zero, giving 16,383 rather than the rounded 16,384.
-- `16383 = 0x3fff`. On this PCM16LE path, the low byte `ff` precedes the high byte `3f`. Four samples therefore produce `ff 3f ff 3f ff 3f ff 3f`, exactly eight raw bytes.
-- The final recap retains the full chapter chain: prompt rows, embedding sums and `g_t`, local decisions and stop, independent chunks, vocoder batching and stereo output, then PCM conversion. The closing question asks what chooses `R`'s frame count.
+- The left row is `[0.5,0.5,0.5,0.25]`; the right row is `[0.5,0.5,0.5,0.75]`. Each pair averages independently, leaving four mono values of 0.5. The last pair proves downmixing: `(0.25+0.75)÷2=0.5`, while dropping the left or right channel would leave 0.25 or 0.75.
+- Signed int16 ranges up to **32,767**, so `encode_pcm` scales by that value after clipping to `[-1,1]`. Every result is `0.5 × 32767 = 16383.5`. Conversion to signed int16 truncates toward zero, giving 16,383 rather than the rounded 16,384.
+- `16383 = 0x3fff = 63×256+255`. The high byte is `63=0x3f`; the low byte is `255=0xff`. On this PCM16LE path, the low byte `ff` precedes the high byte `3f`. Four samples produce four copies of `ff 3f`, shown on stage as `ff 3f × 4`: exactly eight raw bytes.
+- The final recap retains the full chapter chain: prompt rows, embedding sums and `g_t`, local decisions and stop, independent chunks, vocoder batching and stereo output, then eight PCM bytes returned to the client. The closing question asks what chooses `R`'s frame count.
 
 ### Formula
 
@@ -267,8 +268,9 @@ $$N_{\mathrm{bytes}}=4\times2=8$$
 
 | Symbol | What it is | Value on this slide | Source |
 |---|---|---:|---|
-| $L_i,R_i$ | Left and right float samples | Both 0.5 | Constructed excerpt |
+| $L_i,R_i$ | Left and right float samples | First three pairs 0.5; last pair 0.25 and 0.75 | Constructed excerpt |
 | $m_i$ | Mono float sample | 0.5 | Channel mean |
+| 32,767 | Largest positive signed int16 value | Scale factor | `encode_pcm` |
 | $q_i$ | Signed int16 sample | 16,383 | Truncation after scaling |
 | $N_{\mathrm{bytes}}$ | Raw PCM bytes | 8 | Four samples × two bytes |
 
@@ -277,7 +279,7 @@ $$N_{\mathrm{bytes}}=4\times2=8$$
 | Transformation | Arithmetic | Result |
 |---|---|---:|
 | Stereo input | Two rows × four values | float32 `[2,4]` |
-| Channel mean | $(0.5+0.5)\div2$ | Four mono values of 0.5 |
+| Channel mean, last pair | $(0.25+0.75)\div2$ | 0.5, not 0.25 or 0.75 |
 | Scale | $0.5\times32767$ | 16,383.5 |
 | Truncate | $\operatorname{trunc}(16383.5)$ | 16,383 |
 | Serialize | Low byte `ff`, then high byte `3f` | `ff 3f` |

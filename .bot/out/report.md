@@ -1,3 +1,28 @@
+## lane k1 · 2026-12-21 · Omni Ch.29：MOSS-TTS-Local 从数据行到 PCM 全六步
+
+- **起点与范围**：接续上一轮的六个已推提交 `51e6ac69d4`、`3a2fa41d67`、`f46a9965b4`、`1751bc00f0`、`a43535a31b`、`012b520782`，起点 HEAD＝`012b520782`，工作树有本章六个未收尾文件。按 SOUL 的「上一轮没做完的单元」完成 Ch.29，不改其他章、其他书或 `.bot/memory/`。类型「新书」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。Ch.29 最终保持 `ready:false`，Ch.30 尚未写，不能把章间接缝记成已验。
+- **六步内容**：Step 1 把 `hello` 的 117 个 ID 排成九行并标出 `audio_start`；Step 2 求和 13 份 embedding，得到 `[9,2560]` 和 `g_t`；Step 3 展示 12 次 local 调用、13 次决策以及 continue／stop 的两种结果；Step 4 分开 AR 与 vocoder 的分块日程；Step 5 从 engine `output_rows` 去掉控制列，转置并叠成 `[12,2,5]`；Step 6 用最后一对 `0.25／0.75` 证明通道平均，再把四个采样转成交给客户端的八个 PCM 字节。Step 5 只声称实际演示的转置与合批，逐 slot 波形形状标为源码交接，不冒充数值独立性证明。
+- **独立复核与修复**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮指出 AR 中间计数错误、相同左右声道无法证明取平均、`output_rows` 与 `audio_codes` 混用、手机 c0 变色、同记录动画不足和多处手机几何问题。逐项修复后，又收窄 Step 5 的输出声明，并补齐桌面／手机 deep 措辞。终审确认最后一处 coverage 范围问题已解决；`ready:false` 下没有 ready-roster blocker，Ch.29→30 留待 Ch.30 写作时复核。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni29-audit/report.json` 为 **140 stage states、48 deep states、failures=[]**。覆盖六步英中桌面、中文 390 px、direct／previous、相位 0→1、英中正常末相、英中 360／390／430 px reduced 和双语四宽抽屉；六步都有同记录字段或数值变化，M6／S0／F0／X0。AR 计数逐相核对为 `1,6,11,16,21,23`。最低可见字 **10.760135 CSS px**，手机 controls 最大底边 **829.328125 < 844**。抽屉检查焦点进入／返回、横向溢出、KaTeX／表格边界和打开时舞台字号。
+- **硬门**：最终 build **146 页**；transcript **6 steps、0 flags、2,271 词**，SHA-256 `ac135cdc0cc7a49eeb30fe538e172362d1afc49a1a37de313d43565d2a0d8e4f`；六步 readability 均 **0**；deep-check **ok（6 steps）**；zh-check **all clear**；英文章节、中文章节及中文六步的三宽 mobile 均 **no layout breaks**，中文逐步字号门全过；`git diff --check` 通过。transcript 在临时 `ready:true` 时生成，随后恢复 `ready:false`，索引未新增。
+- **证据边界与剩余**：代表图 `.bot/out/omni29-audit/s6-zh-390-direct-final.png`、`.bot/out/omni29-audit/s4-zh-390-direct-p4.png` 已生成；当前模型与 reviewer 都不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU／服务器／音频、辅助技术和全站回归未运行。下一单元写 Ch.30，用同一 R 回答 duration 提示与硬上限，再复核 Ch.29→30 接缝。
+- **复看**：`http://localhost:4969/learning-sglang/omni/ch/29-moss-tts-local/?step=6`；检查使用本树 4969 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4969`。
+
+| 步 | R1 小学生复述 | 初审易读→复评 /12 | 初审原项→作者复评 /24 | 内容洞 | 最终显示洞 | 最弱项 |
+|---|---|---:|---:|---:|---:|---|
+| Step 1 | fake processor 把 117 个 ID 排成九行，末行告诉模型开始发声。 | 7→12 | 21→23 | 0 | 0 | #5 颜色图例 |
+| Step 2 | 13 张表各给一条数，12 个 pad 都是 0；backbone 读完九行，把最后一行交给后面。 | 8→12 | 21→23 | 0 | 0 | #2 信息密度 |
+| Step 3 | 小读取器选 12 个声音码和继续／停止；continue 发一帧，stop 丢掉这行。 | 9→12 | 21→23 | 0 | 0 | #5 颜色图例 |
+| Step 4 | 同样 23 帧，AR 和 vocoder 按各自规则切块，总数都不变。 | 8→12 | 19→23 | 0 | 0 | #2 信息密度 |
+| Step 5 | 两个请求各把五行 12 码转置，再叠成 `[12,2,5]`。 | 6→12 | 17→23 | 0 | 0 | #2 信息密度 |
+| Step 6 | 左右声道先平均，0.5 变成 16383，再写成 `ff 3f`；四个采样交给客户端 8 字节。 | 6→12 | 16→22 | 0 | 0 | #2 信息密度 |
+
+**本轮总结（≤5 行）**：lane k1 完成 Omni Ch.29 全六步，请求 R 从 117 个 ID 走到客户端的 8 个 PCM 字节。
+general reviewer 提出的内容项已逐项关闭；作者复评六步易读均 12/12，原十二项 22–23/24，0＋0 洞；Ch.29 保持 `ready:false`。
+build 146 页，transcript 0 flags，140 stage＋48 deep states、目标检查全过。
+截图 `.bot/out/omni29-audit/s6-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/29-moss-tts-local/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-21 · Omni-220：Ch.1 Steps 30–31 手机首屏与接缝
 
 - **起点与范围**：HEAD＝`7983ba47e7`，工作树干净。按上一轮报告处理 **Omni-220（P2）**。基线复现 Step 30 中文 390×844 的 controls／counter 底边 **1103.984375 > 844**，英中三宽度 direct／previous 和 reduced-motion 都有同一纵向断裂；基线最大手机底边 **1178.65625**。只改 Ch.1 Step 30、接缝审查发现的 Step 31 同类手机布局，以及 Step 30 双语 deep 的视口措辞，不改其他章、其他书或 `.bot/memory/`。类型「修旧」，本轮两个 P2 单元；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-220 留待固定复审。
