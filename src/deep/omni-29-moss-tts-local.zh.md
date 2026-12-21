@@ -46,3 +46,52 @@ $$N_{\mathrm{cells}}=T\times C=9\times13=117$$
 第 2 步在一个 prompt 行里查出 13 份 embedding，并把它们加成一条 2560 维 backbone 输入。
 
 来源：`sglang_omni/models/moss_tts_local/config.py:31-80`；`sglang_omni/models/moss_tts_local/request_builders.py:286-330`；`tests/unit_test/moss_tts_local/test_pipeline.py:1143-1170`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
+
+## 第 2 步 · 十三份向量加成一条输入
+
+> **一句话：** 每个 prompt 行把 13 份 embedding 加成 2560 个数，backbone 的最后隐藏行成为 `g_t`。
+
+### 图上是什么
+
+- **embedding** 是一个 ID 查出的 2560 维向量。**backbone** 是读取全部九行输入的 Qwen3 模型。**`g_t`** 是供后续决策使用的最后计算隐藏行。图中只有源码形状，没有展示激活值。
+- 第 1 步的 r8 保持为 `[151669,1024×12]`。文本／控制查表得到 `E_text(151669)[2560]`。12 次 pad 查表都选中已经置零的额外声音行，所以每份贡献都是 `0[2560]`。
+- 十三条向量按顺序出现：先文本，再分别出现 4、8、12 条 pad 向量。计数到 `13 / 13`。求和得到 `x8[2560] = E_text(151669) + 0 × 12`。
+- 同样的操作形成全部九行输入，得到 `[9,2560]`。backbone 读取这个矩阵，从选中的最后一行给出 `g_t[2560]`。末问是这一条向量怎样产生 13 个决策。
+
+### 公式
+
+$$x_r=\sum_{c=0}^{12}E_c(\mathrm{prompt\_rows}[r,c])\in\mathbb{R}^{2560}$$
+
+$$x_8=E_{\mathrm{text}}(151669)+\sum_{c=0}^{11}0=E_{\mathrm{text}}(151669)$$
+
+$$X=[x_0,\ldots,x_8]\in\mathbb{R}^{9\times2560}$$
+
+$$g_t=\operatorname{Backbone}(X)_{\mathrm{last}}\in\mathbb{R}^{2560}$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $E_c$ | 输入通道 $c$ 的 embedding 表 | 13 张表 | 模型 embedding 模块 |
+| $x_r$ | 第 $r$ 行求和后的 backbone 输入 | 2560 个数 | embedding 求和 |
+| $X$ | 全部九行 backbone 输入 | `[9,2560]` | 九个 prompt 行 |
+| $g_t$ | 选中的最后隐藏行 | 2560 个数 | backbone 输出选择 |
+
+### 代入图上的数
+
+| 对象 | 算式 | 结果 |
+|---|---|---:|
+| 文本／控制查表 | 一个 ID，151669 | 一条 2560 维向量 |
+| pad 查表 | 12 个置零行 | 12 条零向量 |
+| 总查表次数 | $1+12$ | 13 次 |
+| 求和后的行 | $E_{\mathrm{text}}(151669)+0\times12$ | `x8[2560]` |
+| backbone 输入 | 九行 × 2560 个数 | `[9,2560]` |
+| 选中的隐藏状态 | 最后一行，r8 | `g_t[2560]` |
+
+### 源码背景 · 未画出
+
+实现会在加载权重后把额外的 pad 行 embedding 置零。真实的非 pad 声音 embedding 通常不是零；本步只使用 prompt 的初始 pad 行。backbone 还携带跨行历史并返回其他位置的隐藏状态，但帧解码器选择最后采样行。这些内部数值和 cache 机制不画。
+
+### 接下来
+
+第 3 步打开帧内循环：`g_t` 驱动一次 continue／stop 选择和 12 次连续的声音码选择。
+
+来源：`docs/cookbook/moss_tts_local.md:7-15`；`sglang_omni/models/moss_tts_local/sglang_model.py:229-271,273-346`；`sglang_omni/models/moss_tts_local/model_runner.py:196-246,302-334`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。

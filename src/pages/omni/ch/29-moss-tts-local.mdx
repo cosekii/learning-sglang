@@ -17,6 +17,8 @@ This chapter opens a new constructed request `R` for MOSS-TTS-Local. It follows 
 
 Step 1 uses the public fake processor rather than claiming to show the checkpoint's real prompt text. For `hello`, it returns `input_ids` with shape `[1,9,13]`, because `len("hello") % 7 + 4 = 9`. Each row has one text/control input and 12 audio inputs. The last text/control value becomes `audio_start=151669`; all 12 audio values are pad `1024`. Removing the batch dimension gives `prompt_rows[9,13]` for the engine. The separate cache-key list is not the model's embedding input and stays off the stage (`sglang_omni/models/moss_tts_local/request_builders.py:286-330`; `tests/unit_test/moss_tts_local/test_pipeline.py:1143-1170`). The pipeline locator follows `preprocessing → tts_engine → vocoder` (`sglang_omni/models/moss_tts_local/config.py:31-80`).
 
+Step 2 sums embeddings rather than concatenating them. Each of the 13 channels supplies a 2,560-wide vector; the 12 initial pad IDs select a zeroed extra row, so r8 becomes `x8[2560] = E_text(151669) + 0 × 12`. Applying the same rule to all nine rows gives `[9,2560]`. The backbone reads those rows and selects its last hidden row as `g_t[2560]`. The figure shows symbolic vector widths, not measured activations (`sglang_omni/models/moss_tts_local/sglang_model.py:229-271,273-346`; `sglang_omni/models/moss_tts_local/model_runner.py:196-246,302-334`).
+
 Code references in this chapter pin to `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
 
 </details>
@@ -27,6 +29,8 @@ Code references in this chapter pin to `sglang-omni origin/main@cb19f90d9f921019
 本章另起一个 MOSS-TTS-Local 构造请求 R，跟随它从 prompt 行走到 raw PCM。本章不运行模型、服务器或 GPU，也不测量延迟或音质。每个教学值都标为构造值或公开测试 fixture。第 9 章已经讲参考 cache 和异步 decode，第 10 章已经讲通用 vocoder 优化，本章不重复。
 
 第 1 步使用公开 fake processor，不声称展示 checkpoint 的真实 prompt 文本。对 `hello`，它返回形状为 `[1,9,13]` 的 `input_ids`，因为 `len("hello") % 7 + 4 = 9`。每行有一个文本／控制输入和 12 个声音输入。最后的文本／控制值变成 `audio_start=151669`，12 个声音值都是 pad `1024`。去掉 batch 维后，得到交给引擎的 `prompt_rows[9,13]`。另有一份 cache key 列表，它不是模型的 embedding 输入，本步不画（`sglang_omni/models/moss_tts_local/request_builders.py:286-330`；`tests/unit_test/moss_tts_local/test_pipeline.py:1143-1170`）。路线定位遵循 `preprocessing → tts_engine → vocoder`（`sglang_omni/models/moss_tts_local/config.py:31-80`）。
+
+第 2 步把 embedding 相加，而不是拼接。13 个通道各提供一条 2560 维向量；12 个初始 pad ID 选中置零的额外行，因此 r8 得到 `x8[2560] = E_text(151669) + 0 × 12`。对全部九行应用同一规则，得到 `[9,2560]`。backbone 读取这些行，并选择最后隐藏行作为 `g_t[2560]`。图中用符号表示向量宽度，没有给出实测激活值（`sglang_omni/models/moss_tts_local/sglang_model.py:229-271,273-346`；`sglang_omni/models/moss_tts_local/model_runner.py:196-246,302-334`）。
 
 本章代码出处固定到 `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
 

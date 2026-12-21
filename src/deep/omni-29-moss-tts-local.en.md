@@ -46,3 +46,52 @@ Preprocessing also creates a separate one-dimensional cache-key list. Those keys
 Step 2 looks up the 13 embeddings in one prompt row and sums them into one 2,560-wide backbone input.
 
 Sources: `sglang_omni/models/moss_tts_local/config.py:31-80`; `sglang_omni/models/moss_tts_local/request_builders.py:286-330`; `tests/unit_test/moss_tts_local/test_pipeline.py:1143-1170`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
+
+## Step 2 · Thirteen embeddings become one input
+
+> **In one line:** Each prompt row sums 13 embeddings into 2,560 values, and the backbone's last hidden row becomes `g_t`.
+
+### On the stage
+
+- An **embedding** is the 2,560-number vector looked up for one ID. The **backbone** is the Qwen3 model that reads all nine input rows. **`g_t`** is the last computed hidden row used by the next decisions. These are source shapes, not displayed activation values.
+- Step 1's r8 remains visible as `[151669,1024×12]`. The text/control lookup produces `E_text(151669)[2560]`. Each of the 12 pad lookups selects the zeroed extra audio row, so its contribution is `0[2560]`.
+- The 13 strips fill in order: text first, then four, eight, and all 12 pad lookups. The counter reaches `13 / 13`. The sum is `x8[2560] = E_text(151669) + 0 × 12`.
+- The same operation forms all nine input rows, giving `[9,2560]`. The backbone reads that matrix and returns `g_t[2560]` from its selected last row. The final question asks how this one vector can produce 13 decisions.
+
+### Formula
+
+$$x_r=\sum_{c=0}^{12}E_c(\mathrm{prompt\_rows}[r,c])\in\mathbb{R}^{2560}$$
+
+$$x_8=E_{\mathrm{text}}(151669)+\sum_{c=0}^{11}0=E_{\mathrm{text}}(151669)$$
+
+$$X=[x_0,\ldots,x_8]\in\mathbb{R}^{9\times2560}$$
+
+$$g_t=\operatorname{Backbone}(X)_{\mathrm{last}}\in\mathbb{R}^{2560}$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $E_c$ | Embedding table for input channel $c$ | 13 tables | Model embedding modules |
+| $x_r$ | Summed backbone input at row $r$ | 2,560 values | Embedding sum |
+| $X$ | All nine backbone input rows | `[9,2560]` | Nine prompt rows |
+| $g_t$ | Selected last hidden row | 2,560 values | Backbone output selection |
+
+### The numbers on the stage
+
+| Object | Arithmetic | Result |
+|---|---|---:|
+| Text/control lookup | One ID, 151669 | One 2,560-wide vector |
+| Pad lookups | 12 zeroed rows | 12 zero vectors |
+| All lookups | $1+12$ | 13 lookups |
+| Summed row | $E_{\mathrm{text}}(151669)+0\times12$ | `x8[2560]` |
+| Backbone input | Nine rows × 2,560 values | `[9,2560]` |
+| Selected hidden state | Last row, r8 | `g_t[2560]` |
+
+### Source background · not drawn
+
+The implementation zeroes the extra pad-row embedding after loading weights. Real non-pad audio embeddings are generally nonzero; this step uses the prompt's initial pad rows only. The backbone also carries cross-row history and returns hidden states for other positions, but the frame decoder selects the last sampled row. Those internal values and cache mechanics stay off the stage.
+
+### Next
+
+Step 3 opens the frame-local loop: `g_t` drives one continue/stop choice and 12 sequential audio-code choices.
+
+Sources: `docs/cookbook/moss_tts_local.md:7-15`; `sglang_omni/models/moss_tts_local/sglang_model.py:229-271,273-346`; `sglang_omni/models/moss_tts_local/model_runner.py:196-246,302-334`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.

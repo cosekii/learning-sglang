@@ -1698,6 +1698,16 @@ if (MOSS_PROMPT_ROWS[MOSS_PROMPT_ROW_COUNT - 1][0] !== MOSS_AUDIO_START
   || MOSS_PROMPT_CELL_COUNT !== 117) {
   throw new Error('MOSS prompt rows must keep audio_start and twelve pads per row');
 }
+export const MOSS_EMBEDDING_LOOKUP_COUNT = MOSS_CHANNEL_COUNT;
+export const MOSS_PAD_LOOKUP_COUNT = MOSS_CODEBOOK_COUNT;
+export const MOSS_BACKBONE_INPUT_SHAPE = [MOSS_PROMPT_ROW_COUNT, MOSS_HIDDEN_SIZE] as const;
+export const MOSS_BACKBONE_LAST_ROW_INDEX = MOSS_PROMPT_ROW_COUNT - 1;
+export const MOSS_LOCAL_DECISION_COUNT = MOSS_CODEBOOK_COUNT + 1;
+if (MOSS_EMBEDDING_LOOKUP_COUNT !== 13 || MOSS_PAD_LOOKUP_COUNT !== 12
+  || MOSS_BACKBONE_INPUT_SHAPE.join(',') !== '9,2560'
+  || MOSS_BACKBONE_LAST_ROW_INDEX !== 8 || MOSS_LOCAL_DECISION_COUNT !== 13) {
+  throw new Error('MOSS must sum 13 embeddings per row into nine 2,560-wide backbone inputs');
+}
 export const HIGGS_SAMPLE_RATE = 24000;
 export const HIGGS_FRAME_RATE = 25;
 export const HIGGS_REAL_CODEBOOKS = 8;
