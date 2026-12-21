@@ -562,14 +562,15 @@ The next step returns to one TP group and shows which rank accepts request A, wh
 
 ## Step 9 · One stage uses two GPUs
 
-> **In one line:** `thinker` remains one logical stage. Rank 0 leads request A through an internal work queue to rank 1, both ranks compute on their own GPU, and only rank 0 talks to other stages.
+> **In one line:** `thinker` remains one logical stage. Rank 0 leads request A through an internal work queue to rank 1; their layer partials 17 and 53 become 70, and only rank 0 sends A's result to other stages.
 
 ### What the picture shows
 
 - Both panels contain one logical `thinker` stage and request A. On the left, `tp_size = 1` gives one process on GPU 0. On the right, `tp_size = 2` gives two processes on GPUs 0 and 1. Behind this topology, each TP process holds part of the model's weights: the learned numbers used during computation.
 - Orange outlines are OS processes; each blue box keeps a stage and scheduler. The scheduler arranges the process's computation work. The right panel writes `thinker` twice because it shows two TP processes for one logical stage, not two stages or two independent Step 1 replicas.
-- The animation first sends request A through the TP1 process. On the right it forms rank 0, the leader, on GPU 0, then rank 1, the follower, on GPU 1 while no request has entered. Request A then enters only rank 0. The arrows show rank 0 placing A on the internal work queue and rank 1 reading that work. Both ranks compute on the same request. Only rank 0 accepts external requests and sends results to other stages; rank 1 has no external input or output on this slide. Later exchanges of partial results are not drawn.
-- Each TP process has its own OS process, scheduler and model runner. A rank is a TP process's number within this group. This minimal example has one TP process group, one replica and a distinct GPU per TP process.
+- The animation first sends request A through the TP1 process. On the right it forms rank 0, the leader, on GPU 0, then rank 1, the follower, on GPU 1 while no request has entered. Request A then enters only rank 0. The arrows show rank 0 placing A on the internal work queue and rank 1 reading that work. Both ranks compute on the same request.
+- The next two phases reuse Step 4's constructed `RowParallelLinear` as one layer inside A. Rank 0 produces `A.p0 = 17`; rank 1 produces `A.p1 = 53`. `SUM all-reduce: 17 + 53 = 70` consumes both partials, so each rank holds this layer's 70. The final phase keeps those transitions beside the work queue and shows rank 0 sending A's result to other stages after the remaining computation. Rank 1 has no external input or output. The 70 is one layer's sum, not A's final result, and the collective's internal algorithm is not drawn.
+- Each TP process has its own OS process, scheduler and model runner. A rank is a TP process's number within this group. This minimal example has one TP process group, one replica and a distinct GPU per TP process. On phones, separate total-count lines are omitted: the `tp_size` and `gpu` configuration plus the one or two rank cards carry the same counts.
 
 ### Formula
 
@@ -584,6 +585,8 @@ $$|G|=T,\qquad T=\texttt{tp\_size}$$
 | $P$ | OS processes in this TP group | One expanded OS process per TP process |
 | $C$ | Number of schedulers | One constructed per TP process |
 | $G$ | GPU ids used by this TP group | <code>stages.<wbr>thinker.<wbr>gpu</code> |
+| $p_r$ | Local result produced by rank $r$ in the reused Step 4 layer | `A.p0 = 17` and `A.p1 = 53` |
+| $y_{(r)}$ | That layer's total held by rank $r$ after SUM all-reduce | `A: 17 → 70` and `A: 53 → 70` |
 
 These equalities describe only this single-group, single-replica example. $P$ does not count every model process, and $|G|$ does not count every GPU used by the complete service.
 
@@ -601,7 +604,13 @@ $$T=2,\qquad S=1,\qquad P=C=2$$
 
 $$G=\{0,1\}$$
 
-The logical stage count stays at one. Processes and schedulers change from one to two, while the GPU ids change from `{0}` to `{0, 1}`. Configuration expansion produces these counts; no performance run produced them.
+Inside request A, the reused Step 4 layer gives:
+
+$$p_0=17,\qquad p_1=53$$
+
+$$y_{(0)}=y_{(1)}=p_0+p_1=17+53=70$$
+
+The logical stage count stays at one. Processes and schedulers change from one to two, while the GPU ids change from `{0}` to `{0, 1}`. Configuration expansion produces these counts; no performance run produced them. The 70 belongs only to the constructed layer, not to the whole request's final output.
 
 ### How this differs from copying
 
@@ -615,7 +624,7 @@ The picture does not claim exactly half the memory or twice the speed. Model str
 
 The configuration first gives a TP stage its own logical process, then expands that logical process into $T$ OS processes. With `tp_size > 1`, `gpu` must list $T$ distinct GPU ids. The topology accepts a TP declaration only when the stage's model implementation also supports it. This example uses Qwen3-Omni's `thinker`, which exposes a TP path; it does not assume every stage supports TP.
 
-Rank 0 receives `role="leader"`, the real `recv_endpoint`, and `follower_work_queues`, `follower_abort_queues` and `follower_admin_result_queues`. Rank 1 receives `role="follower"`, `recv_endpoint=""`, and its internal work, abort and admin-result queues. Only rank 0 receives external stage messages and sends results or terminal completions to other stages. Every rank keeps a scheduler and makes scheduling decisions. This step draws only the work queue.
+Rank 0 receives `role="leader"`, the real `recv_endpoint`, and `follower_work_queues`, `follower_abort_queues` and `follower_admin_result_queues`. Rank 1 receives `role="follower"`, `recv_endpoint=""`, and its internal work, abort and admin-result queues. Only rank 0 receives external stage messages and sends results or terminal completions to other stages. Every rank keeps a scheduler and makes scheduling decisions. The work queue and SUM all-reduce have different jobs: the queue distributes request work, while the model's collective combines layer partials. The abort and admin queues, and the collective's internal algorithm, are **not expanded in this deep dive**.
 
 The following sources use sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>, plus its pinned SGLang version:
 
@@ -624,7 +633,7 @@ The following sources use sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f
 - [TP process and GPU expansion: <code>sglang_omni/pipeline/<wbr>mp_runner.py:449-461</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L449-L461); [leader and follower endpoints and queues: <code>mp_runner.py:<wbr>462-530</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L462-L530); [an independent OS process starts per TP process: `stage_workers.py:422-477`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L422-L477).
 - [Stage construction for each TP process: `stage_workers.py:886-903`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L886-L903) and [scheduler construction: `:1043-1052`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L1043-L1052); [only rank 0 handles external hand-offs and distributes work: <code>docs/developer_reference/<wbr>config.md:369-381</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/docs/developer_reference/config.md#L369-L381).
 - [`thinker` accepts and forwards `tp_size`: <code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237); [the `sglang==0.5.23` pin: `pyproject.toml:23-36`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36).
-- In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>), [ColumnParallelLinear divides weights by `tp_size`: <code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499), and [RowParallelLinear performs local computation and all-reduce: `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811). Steps 4–6 expand those partitioning and return rules.
+- In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>), [ColumnParallelLinear divides weights by `tp_size`: <code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499), and [RowParallelLinear performs local computation and all-reduce: `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811). Steps 4–6 expand those partitioning and return rules. Step 9 reuses Step 4's constructed row-parallel arithmetic inside request A; it does not claim that 70 is the whole model output.
 
 ### Next
 

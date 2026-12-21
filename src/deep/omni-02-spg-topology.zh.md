@@ -562,14 +562,15 @@ $$|\{0\}|=1=T$$
 
 ## 第 9 步 · 一个 stage 用上两张 GPU
 
-> **一句话：** `thinker` 仍是一个逻辑 stage。rank 0 接收请求 A，经内部工作队列把活交给 rank 1；两个 rank 各用一张 GPU 一起算，只有 rank 0 和其他 stage 收发。
+> **一句话：** `thinker` 仍是一个逻辑 stage。rank 0 接收请求 A，经内部工作队列把活交给 rank 1；两边在这一层算出的 17、53 合成 70，只有 rank 0 把 A 的结果交给其他 stage。
 
 ### 图上是什么
 
 - 左右两边都只有 `thinker` 一个逻辑 stage 和请求 A。左图 `tp_size = 1`，一个进程使用 GPU 0；右图 `tp_size = 2`，两个进程分别使用 GPU 0、1。这个拓扑背后，每个 TP 进程各存一部分模型权重；权重是模型已经学好、计算时要用的数字。
 - 橙框是 OS 进程，蓝框里的 stage 和 scheduler 都保留。scheduler 负责安排这个进程的计算工作。右边蓝框写了两次 `thinker`，但它们是同一个逻辑 stage 的两个 TP 进程，不是两个 stage，也不是第 1 步的两个独立副本。
-- 动画先让请求 A 经过 TP1 进程。右图先形成 GPU 0 上的 rank 0（leader），再形成 GPU 1 上的 rank 1（follower），此时请求尚未进入。随后请求 A 只进入 rank 0。箭头表示 rank 0 把 A 放进内部工作队列，rank 1 从队列读取工作。两个 rank 一起处理同一个请求。只有 rank 0 接收外部请求并把结果发给其他 stage；本图中 rank 1 没有外部输入或输出。两个 TP 进程在模型计算中还会交换部分结果，图中没有画这些后续交换。
-- 每个 TP 进程各有一个 OS 进程、一个 scheduler 和一套 model runner。rank 是 TP 进程在组内的编号。这个最小例子只有一个 TP 进程组、一个副本，并且每个 TP 进程使用一张不同的 GPU。
+- 动画先让请求 A 经过 TP1 进程。右图先形成 GPU 0 上的 rank 0（leader），再形成 GPU 1 上的 rank 1（follower），此时请求尚未进入。随后请求 A 只进入 rank 0。箭头表示 rank 0 把 A 放进内部工作队列，rank 1 从队列读取工作。两个 rank 一起处理同一个请求。
+- 后两相把第 4 步构造的 `RowParallelLinear` 当作 A 里面的一层。rank 0 产生 `A.p0 = 17`，rank 1 产生 `A.p1 = 53`。`SUM all-reduce: 17 + 53 = 70` 读取两个局部结果，让两个 rank 都得到这一层的 70。末相在工作队列旁保留这些变化，并画出 rank 0 在后续计算完成后把 A 的结果交给其他 stage。rank 1 没有外部输入或输出。70 只是这一层的和，不是 A 的最终结果；collective 的内部算法不展开。
+- 每个 TP 进程各有一个 OS 进程、一个 scheduler 和一套 model runner。rank 是 TP 进程在组内的编号。这个最小例子只有一个 TP 进程组、一个副本，并且每个 TP 进程使用一张不同的 GPU。手机上省略单独的总数行；`tp_size`、`gpu` 配置和一个或两个 rank 卡给出同样的数量。
 
 ### 公式
 
@@ -584,6 +585,8 @@ $$|G|=T,\qquad T=\texttt{tp\_size}$$
 | $P$ | 这个 TP 组的 OS 进程数 | 每个 TP 进程展开一个 OS 进程 |
 | $C$ | scheduler 数 | 每个 TP 进程各构造一个 |
 | $G$ | 这个 TP 组使用的 GPU 编号集合 | 配置 <code>stages.<wbr>thinker.<wbr>gpu</code> |
+| $p_r$ | 复用第 4 步那一层里，rank $r$ 算出的局部结果 | `A.p0 = 17` 和 `A.p1 = 53` |
+| $y_{(r)}$ | SUM all-reduce 后，rank $r$ 得到的层内总和 | `A: 17 → 70` 和 `A: 53 → 70` |
 
 这些等式只描述本步的单组、单副本例子。$P$ 不是完整模型所有进程的总数，$|G|$ 也不是完整服务使用的全部 GPU 数。
 
@@ -601,7 +604,13 @@ $$T=2,\qquad S=1,\qquad P=C=2$$
 
 $$G=\{0,1\}$$
 
-所以逻辑 stage 仍是 1，进程和 scheduler 都从 1 变 2，GPU 编号从 `{0}` 变 `{0, 1}`。这些数由配置展开得到，不是性能实测。
+在请求 A 里，复用第 4 步的那一层得到：
+
+$$p_0=17,\qquad p_1=53$$
+
+$$y_{(0)}=y_{(1)}=p_0+p_1=17+53=70$$
+
+所以逻辑 stage 仍是 1，进程和 scheduler 都从 1 变 2，GPU 编号从 `{0}` 变 `{0, 1}`。这些数由配置展开得到，不是性能实测。70 只属于这个构造层，不是整个请求的最终输出。
 
 ### 这和复制有什么不同
 
@@ -615,7 +624,7 @@ $$G=\{0,1\}$$
 
 配置先让一个 TP stage 独占一个逻辑进程，再把这个逻辑进程展开成 $T$ 个 OS 进程；`tp_size > 1` 时，`gpu` 必须给出 $T$ 个不同的 GPU 编号。拓扑层允许声明 TP，但具体 stage 的模型实现也必须支持它。本例选用有 TP 入口的 Qwen3-Omni `thinker`，不把同一个例子套到所有 stage。
 
-rank 0 得到 `role="leader"`、真正的 `recv_endpoint`，以及 `follower_work_queues`、`follower_abort_queues` 和 `follower_admin_result_queues`。rank 1 得到 `role="follower"`、`recv_endpoint=""`，以及自己的内部 work、abort 和 admin-result 队列。只有 rank 0 接收外部 stage 消息，并把结果或结束消息发给其他 stage。每个 rank 都保留 scheduler，各自做调度决定。本步只画工作队列。
+rank 0 得到 `role="leader"`、真正的 `recv_endpoint`，以及 `follower_work_queues`、`follower_abort_queues` 和 `follower_admin_result_queues`。rank 1 得到 `role="follower"`、`recv_endpoint=""`，以及自己的内部 work、abort 和 admin-result 队列。只有 rank 0 接收外部 stage 消息，并把结果或结束消息发给其他 stage。每个 rank 都保留 scheduler，各自做调度决定。工作队列和 SUM all-reduce 做不同的事：队列分发请求工作，模型的 collective 合并层内局部结果。abort、admin 队列和 collective 的内部算法**不在本步展开**。
 
 以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>，另有其固定的 SGLang 版本：
 
@@ -624,7 +633,7 @@ rank 0 得到 `role="leader"`、真正的 `recv_endpoint`，以及 `follower_wor
 - [TP 进程和 GPU 的展开：<code>sglang_omni/pipeline/<wbr>mp_runner.py:449-461</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L449-L461)；[leader、follower 的 endpoint 和队列：<code>mp_runner.py:<wbr>462-530</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L462-L530)；[每个 TP 进程启动独立 OS 进程：`stage_workers.py:422-477`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L422-L477)。
 - [每个 TP 进程构造 stage：`stage_workers.py:886-903`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L886-L903) 和 [scheduler：同文件 `:1043-1052`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L1043-L1052)；[只有 rank 0 对外交接并分发工作：<code>docs/developer_reference/<wbr>config.md:369-381</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/docs/developer_reference/config.md#L369-L381)。
 - [`thinker` 接收并传递 `tp_size`：<code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237)；[固定的 `sglang==0.5.23`：`pyproject.toml:23-36`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36)。
-- SGLang `v0.5.23`（commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>）的 [ColumnParallelLinear 按 `tp_size` 分权重：<code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499) 和 [RowParallelLinear 的局部计算与 all-reduce：同文件 `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811)。第 4–6 步已经展开这些切分和返回规则。
+- SGLang `v0.5.23`（commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>）的 [ColumnParallelLinear 按 `tp_size` 分权重：<code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499) 和 [RowParallelLinear 的局部计算与 all-reduce：同文件 `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811)。第 4–6 步已经展开这些切分和返回规则。第 9 步把第 4 步构造的行并行算式放进请求 A，不把 70 当成整个模型的输出。
 
 ### 接下来
 
