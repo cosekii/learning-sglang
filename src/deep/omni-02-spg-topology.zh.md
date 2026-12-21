@@ -562,13 +562,13 @@ $$|\{0\}|=1=T$$
 
 ## 第 9 步 · 一个 stage 用上两张 GPU
 
-> **一句话：** `thinker` 仍是一个逻辑 stage。rank 0 接收请求 A，经内部工作队列把活交给 rank 1；两边在这一层算出的 17、53 合成 70，只有 rank 0 把 A 的结果交给其他 stage。
+> **一句话：** `thinker` 仍是一个逻辑 stage。rank 0 接收请求 A，再把给 rank 1 的工作放进内部队列；两边在这一层算出的 17、53 合成 70，只有 rank 0 把 A 的结果交给其他 stage。
 
 ### 图上是什么
 
 - 左右两边都只有 `thinker` 一个逻辑 stage 和请求 A。左图 `tp_size = 1`，一个进程使用 GPU 0；右图 `tp_size = 2`，两个进程分别使用 GPU 0、1。这个拓扑背后，每个 TP 进程各存一部分模型权重；权重是模型已经学好、计算时要用的数字。
 - 橙框是 OS 进程，蓝框里的 stage 和 scheduler 都保留。scheduler 负责安排这个进程的计算工作。右边蓝框写了两次 `thinker`，但它们是同一个逻辑 stage 的两个 TP 进程，不是两个 stage，也不是第 1 步的两个独立副本。
-- 动画先让请求 A 经过 TP1 进程。右图先形成 GPU 0 上的 rank 0（leader），再形成 GPU 1 上的 rank 1（follower），此时请求尚未进入。随后请求 A 只进入 rank 0。箭头表示 rank 0 把 A 放进内部工作队列，rank 1 从队列读取工作。两个 rank 一起处理同一个请求。
+- 动画先让请求 A 经过 TP1 进程。右图先形成 GPU 0 上的 rank 0（leader），再形成 GPU 1 上的 rank 1（follower），此时请求尚未进入。随后请求 A 只从外部进入 rank 0。箭头表示 rank 0 把给 rank 1 的工作放进内部队列，rank 1 从队列读取工作。两个 rank 一起处理同一个请求。
 - 后两相把第 4 步构造的 `RowParallelLinear` 当作 A 里面的一层。rank 0 产生 `A.p0 = 17`，rank 1 产生 `A.p1 = 53`。`SUM all-reduce: 17 + 53 = 70` 读取两个局部结果，让两个 rank 都得到这一层的 70。末相在工作队列旁保留这些变化，并画出 rank 0 在后续计算完成后把 A 的结果交给其他 stage。rank 1 没有外部输入或输出。70 只是这一层的和，不是 A 的最终结果；collective 的内部算法不展开。
 - 每个 TP 进程各有一个 OS 进程、一个 scheduler 和一套 model runner。rank 是 TP 进程在组内的编号。这个最小例子只有一个 TP 进程组、一个副本，并且每个 TP 进程使用一张不同的 GPU。手机上省略单独的总数行；`tp_size`、`gpu` 配置和一个或两个 rank 卡给出同样的数量。
 

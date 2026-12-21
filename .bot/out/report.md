@@ -2,23 +2,23 @@
 
 - **起点与范围**：HEAD＝`28a220c61b`，工作树干净。按 direction 完成 Omni-216 后接最老合格 **Omni-217**。原 adjudication 不在本树；独立只读探索按「请求／配置身份与 producer→consumer 链」定位到 Ch.2 Step 9。Step 4 已有 `17＋53＝70` 的局部计算与 SUM all-reduce，Step 9 却只有请求分发和泛化的结果卡，deep 明写部分结果交换未画。这是有现有文本支持的映射，不冒充恢复原裁决。只改本步组件、双语 deep、双语 MDX、生成 transcript 和本报告，不改其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-217 留待固定复审。
 - **失败复现与源码**：基线末相只有 `request A`、内部工作队列和 `other stages out`，没有 A 的局部结果、归约或具名输出。固定公开 `sglang-omni@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84` 的 `mp_runner.py:462-530` 与 `docs/developer_reference/config.md:369-381`：rank 0 接收外部消息并分发工作，只有 rank 0 向下游发结果。固定 SGLang `297e54fd105e974cdf401e5b4d20253a22c16f90` 的 `linear.py:1744-1762,1784-1824`、`communication_op.py:21-23` 与 `parallel_state.py`：RowParallelLinear 先算局部矩阵乘积，再由 TP 组执行 SUM all-reduce。
-- **机制修复**：Step 9 扩为八相。A 仍按 `tp_size=2 · gpu=[0,1]` 从 rank 0 经工作队列到 rank 1；随后复用 Step 4 同一组构造数，rank 0 产生 `A.p0=17`，rank 1 产生 `A.p1=53`，SUM all-reduce 让两边都得到 70。末相保留 A、队列、两条 `17→70`／`53→70`、归约算式和 rank 0 把 A 的结果交给其他 stage。脚注明确 70 只是 A 里面一层的和，不是最终输出；没有另起数值例，也没有把 70 当成整个 thinker 的结果。
-- **手机与接缝**：手机用紧凑 TP1／TP2 卡保留同一请求、配置、队列、局部结果、归约和 rank 0 输出。单独的总数行省略，`tp_size`、`gpu` 与 rank 卡仍给出相同数量，双语 deep 标明这个替代入口。首轮基线手机 controls 底边最高 1471.296875 px；最终审计最大 **832.5 < 844 CSS px**，最低可见字 **10.759988 CSS px**。Step 8→9 回答谁接收 A；Step 9→Ch.3 Step 1 实际导航继续回答 A、C 去第 0 份、B 去第 1 份。
-- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 终审 **scoped GO：Step 9、Step 4→9／Step 8→9、Step 9→Ch.3 Step 1 各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。reviewer 另跑 13 个浏览器状态并核对 pinned runtime／linear 源码，中文 390 px controls 底边 **808.515625 < 844**。真实儿童冷读未运行。
-- **定向审计**：`.bot/out/omni217-step9-audit/report.json` 为 **36 entries、26 stage＋8 deep states、failures=[]**，M1／S0／F0／X0。覆盖英中桌面、英文 390 px、中文 360／390／430 px、direct／previous、phase 5／6／7、reduced-motion、双语四宽抽屉和实际章际导航；逐相核对请求身份、生产者、归约、消费者、ARIA、文字交叠、SVG／页面溢出、抽屉焦点与横向容量。负控移除末相链和归约后得到 **6 条预期失败**。
-- **硬门**：最终 build **145 页**；transcript 双跑同 SHA-256 `fd7737fb582a2ef6a2cca3e92ae2189f8d56b262be7baf46b3547a24b70f1024`、9 steps、0 flags；Step 9 readability **0**；deep-check **ok（9 steps）**；zh-check **all clear**；英文章节与中文 Step 9 三宽 mobile 均通过，末相 `WAIT=11000` 的英中三宽复测也通过；`git diff --check` 通过。
-- **证据边界与剩余**：代表图 `.bot/out/omni217-step9-audit/zh-390-direct-p7.png` 与 `en-1440-direct-p7.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU／NCCL、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取最老合格项；Omni-218／219／220 保持 P2 次序，不在本轮插队。
+- **机制修复**：Step 9 扩为八相。A 按 `tp_size=2 · gpu=[0,1]` 只从外部进入 rank 0，rank 0 再把给 rank 1 的工作放进内部队列；随后复用 Step 4 同一组构造数，rank 0 产生 `A.p0=17`，rank 1 产生 `A.p1=53`，SUM all-reduce 让两边都得到 70。末相保留 A、队列、两条 `17→70`／`53→70`、归约算式和 rank 0 把 A 的结果交给其他 stage。双语 caption、deep 与 MDX 都使用这条交接链，不再写成 A 经队列到两个 rank。脚注明确 70 只是 A 里面一层的和，不是最终输出；没有另起数值例，也没有把 70 当成整个 thinker 的结果。
+- **手机与接缝**：手机用紧凑 TP1／TP2 卡保留同一请求、配置、队列、局部结果、归约和 rank 0 输出。TP1 的 `request A` 标签改为 phase≥1 才可见，phase 0 只显示 `process ready · no request yet`，不再同时出现请求和「尚未进入」。单独的总数行省略，`tp_size`、`gpu` 与 rank 卡仍给出相同数量，双语 deep 标明这个替代入口。首轮基线手机 controls 底边最高 1471.296875 px；最终审计最大 **832.5 < 844 CSS px**，最低可见字 **10.759988 CSS px**。Step 8→9 回答谁接收 A；Step 9→Ch.3 Step 1 实际导航继续回答 A、C 去第 0 份、B 去第 1 份。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮终审 **scoped GO：Step 9、Step 4→9／Step 8→9、Step 9→Ch.3 Step 1 各 12/12、24/24、0 内容洞、0 最终显示洞**。跟进复核手机 phase 0 与双语 caption 也为 **12/12、24/24、0＋0 洞**，must-fix 0。reviewer 另跑 20 个跟进浏览器状态，逐相确认英中 390 px 的 0–7 相和中文 360 px previous 的 0／1／4／7 相，并核对 pinned runtime／linear 源码。真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni217-step9-audit/report.json` 为 **91 entries、81 stage＋8 deep states、failures=[]**，M1／S0／F0／X0。11 组英中桌面／手机 direct／previous 组合均覆盖 phases **0–5、7**，英文桌面 direct 与中文 390 px direct 另覆盖 phase 6；另有 reduced-motion、双语四宽抽屉和实际章际导航。探针逐相核对 phase 0 请求卡与「尚未进入」一致、TP1 在 phase 1 接请求、rank 在 phases 2／3 就绪、TP2 请求和队列到 phase 4 才出现，以及 caption、生产者、归约、消费者、ARIA、文字交叠、SVG／页面溢出、抽屉焦点与横向容量。负控移除末相链和归约后得到 **6 条预期失败**。
+- **硬门**：最终 build **145 页**；transcript 双跑同 SHA-256 `87050a3f0ced1d9c3cea3b3421df89a2ea658f8e9cc6b7935aa69190cbd24830`、9 steps、0 flags；Step 9 readability **0**；deep-check **ok（9 steps）**；zh-check **all clear**；英文章节与中文 Step 9 三宽 mobile 均通过，末相 `WAIT=11000` 的英中三宽复测也通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni217-step9-audit/zh-390-direct-p0.png`、`zh-390-direct-p7.png` 与 `en-1440-direct-p7.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU／NCCL、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取最老合格项；Omni-218／219／220 保持 P2 次序，不在本轮插队。
 - **复看**：`http://localhost:4969/learning-sglang/omni/ch/02-spg-topology/?step=9`；检查使用本树 4969 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4969`。
 
 | 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
 |---|---|---:|---:|---:|---:|
-| Ch.2 Step 9 | A 先到 rank 0，再经队列到 rank 1；17 和 53 合成 70，rank 0 把 A 的结果交给后面。 | 12 | 24 | 0 | 0 |
+| Ch.2 Step 9 | A 进入 rank 0，rank 0 再把工作排队给 rank 1；17 和 53 合成 70，rank 0 把 A 的结果交给后面。 | 12 | 24 | 0 | 0 |
 | Step 4→9／Step 8→9 | 第 4 步给出同一组 17、53、70；第 8 步问谁接 A，第 9 步回答是 rank 0 和它的工作队列。 | 12 | 24 | 0 | 0 |
 | Step 9→Ch.3 Step 1 | A、C 去第 0 份，B 去第 1 份；A 下次还按记录去第 0 份。 | 12 | 24 | 0 | 0 |
 
-**本轮总结（≤5 行）**：lane k1 修复 Omni-217，Ch.2 Step 9 把 A 的配置、队列分发、局部结果、SUM all-reduce 和 rank 0 输出连成一条链。
-general reviewer 终审 scoped GO：三组范围各 12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
-截图 `.bot/out/omni217-step9-audit/zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实模型／GPU／NCCL 未运行。
+**本轮总结（≤5 行）**：lane k1 修复 Omni-217，Ch.2 Step 9 把 A 进入 rank 0、rank 0 为 rank 1 排队、局部结果、SUM all-reduce 和 rank 0 输出连成一条链；手机 phase 0 不再提前显示请求。
+general reviewer 首轮与跟进均 scoped GO：各审范围 12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni217-step9-audit/zh-390-direct-p0.png` 与 `zh-390-direct-p7.png`；PNG 目检、真实儿童冷读和真实模型／GPU／NCCL 未运行。
 本地页 `http://localhost:4969/learning-sglang/omni/ch/02-spg-topology/?step=9`（server 轮末关闭）。
 
 ## lane k2 · 2026-12-21 · ML-252 跟进：恢复 policy 白话与 t9→x 交棒措辞

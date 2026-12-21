@@ -562,13 +562,13 @@ The next step returns to one TP group and shows which rank accepts request A, wh
 
 ## Step 9 · One stage uses two GPUs
 
-> **In one line:** `thinker` remains one logical stage. Rank 0 leads request A through an internal work queue to rank 1; their layer partials 17 and 53 become 70, and only rank 0 sends A's result to other stages.
+> **In one line:** `thinker` remains one logical stage. Rank 0 accepts request A and queues work for rank 1; their layer partials 17 and 53 become 70, and only rank 0 sends A's result to other stages.
 
 ### What the picture shows
 
 - Both panels contain one logical `thinker` stage and request A. On the left, `tp_size = 1` gives one process on GPU 0. On the right, `tp_size = 2` gives two processes on GPUs 0 and 1. Behind this topology, each TP process holds part of the model's weights: the learned numbers used during computation.
 - Orange outlines are OS processes; each blue box keeps a stage and scheduler. The scheduler arranges the process's computation work. The right panel writes `thinker` twice because it shows two TP processes for one logical stage, not two stages or two independent Step 1 replicas.
-- The animation first sends request A through the TP1 process. On the right it forms rank 0, the leader, on GPU 0, then rank 1, the follower, on GPU 1 while no request has entered. Request A then enters only rank 0. The arrows show rank 0 placing A on the internal work queue and rank 1 reading that work. Both ranks compute on the same request.
+- The animation first sends request A through the TP1 process. On the right it forms rank 0, the leader, on GPU 0, then rank 1, the follower, on GPU 1 while no request has entered. Request A then enters only rank 0 from outside. The arrows show rank 0 placing rank 1's work on the internal queue and rank 1 reading that work. Both ranks compute on the same request.
 - The next two phases reuse Step 4's constructed `RowParallelLinear` as one layer inside A. Rank 0 produces `A.p0 = 17`; rank 1 produces `A.p1 = 53`. `SUM all-reduce: 17 + 53 = 70` consumes both partials, so each rank holds this layer's 70. The final phase keeps those transitions beside the work queue and shows rank 0 sending A's result to other stages after the remaining computation. Rank 1 has no external input or output. The 70 is one layer's sum, not A's final result, and the collective's internal algorithm is not drawn.
 - Each TP process has its own OS process, scheduler and model runner. A rank is a TP process's number within this group. This minimal example has one TP process group, one replica and a distinct GPU per TP process. On phones, separate total-count lines are omitted: the `tp_size` and `gpu` configuration plus the one or two rank cards carry the same counts.
 

@@ -76,8 +76,8 @@
     caption: `Two one-process copies may share GPU 0. The two 0s sit in separate groups; Step 7 put both in one TP group.`,
     captionZh: `两个单进程副本可以共用 GPU 0。这里两个 0 分属两组；第 7 步的两个 0 同在一组。`,
   }, {
-    caption: `A reaches both ranks through the work queue; 17 and 53 become 70. Rank 0 sends A's result onward; which Step 1 copy takes next?`,
-    captionZh: `A 经工作队列到两个 rank；17、53 合成 70。rank 0 交出 A 的结果；下个请求去哪份？`,
+    caption: `A enters rank 0, which queues work for rank 1; 17 and 53 become 70. Rank 0 sends A's result onward; which Step 1 copy takes next?`,
+    captionZh: `A 进入 rank 0，工作再排队给 rank 1；17、53 合成 70。rank 0 交出 A 的结果；下个请求去哪份？`,
   }];
   let step = $state(0);
   $effect(() => {
@@ -742,11 +742,11 @@
         <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
         {#if phone && !panel.tp}
           <text x={innerX} y={panel.y + 11} class="rowlabel">tp_size = 1 · gpu = 0</text>
-          <text x={centerX} y={panel.y + 24} text-anchor="middle" class="tag strong">{t('request A · same input', '同一个请求 A')}</text>
+          <text data-spg="tp-request" data-panel="tp1" x={centerX} y={panel.y + 24} text-anchor="middle" class="tag strong" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">{t('request A · same input', '同一个请求 A')}</text>
           <rect x={innerX} y={panel.y + 29} width={innerW} height="24" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
           <rect x={innerX + 5} y={panel.y + 33} width={innerW - 10} height="16" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x={centerX} y={panel.y + 45} text-anchor="middle" class="tag strong">{t('only process · GPU 0 · thinker stage + scheduler', '唯一进程 · GPU 0 · thinker stage + scheduler')}</text>
-          <text x={centerX} y={panel.y + 61} text-anchor="middle" class="tag strong">{phase >= 7 ? t('A result → other stages', 'A 的结果 → 其他 stage') : phase >= 1 ? t('one process computes A', '一个进程计算 A') : t('process ready · no request yet', '进程就绪 · 请求尚未进入')}</text>
+          <text data-spg="tp-status" data-panel="tp1" x={centerX} y={panel.y + 61} text-anchor="middle" class="tag strong">{phase >= 7 ? t('A result → other stages', 'A 的结果 → 其他 stage') : phase >= 1 ? t('one process computes A', '一个进程计算 A') : t('process ready · no request yet', '进程就绪 · 请求尚未进入')}</text>
         {:else}
         <text x={innerX} y={panel.y + (phone ? 11 : 23)} class="rowlabel">tp_size = {panel.tp ? TP_EXAMPLE_SIZE : 1} · gpu = {panel.tp ? '[0, 1]' : '0'}</text>
         <g data-spg="tp-request" data-panel={panel.tp ? 'tp2' : 'tp1'} opacity={!panel.tp || phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
