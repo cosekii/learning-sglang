@@ -164,7 +164,7 @@ A/B 映射以及地址与接收的区别来自 [Modern GPU Programming for ML Sy
 
 ## 第 4 步 · Hopper 用 descriptor 找到 B，结果留在 register
 
-> **一句话：** 64 位 descriptor 告诉 WGMMA 矩阵 B 在哪里、按什么布局存放，结果仍写入 register。
+> **一句话：** 64 位 descriptor 告诉 WGMMA 矩阵 B 在哪里、按什么布局存放。128 个线程一起执行，把 D 分布在各自的 register 中。
 
 ### 图上是什么
 
@@ -174,9 +174,12 @@ A/B 映射以及地址与接收的区别来自 [Modern GPU Programming for ML Sy
 - descriptor 卡还保留第 46 章第 5 步的通用规则和另一个具体坐标。对第 1 行的逻辑 3 号块，`槽号 = 3 XOR（1 mod 8）= 2`。构造值是逻辑 3 号块 `B0=3`、逻辑 2 号块 5。因此，这一行的物理 3 号槽装的是逻辑 2 号块的 5，不是逻辑 3 号块。
 - 两张面板比较同一个 WGMMA 请求，A0=2、C0=4 不变。**错用无 swizzle** 的 descriptor 读 3 号槽，拿到逻辑 2 号块的 5，算出 `Dwrong = 2 × 5 + 4 = 14 ≠ 10`。**匹配 128 B** 的 descriptor 读 2 号槽，取回逻辑 3 号块 `B0=3`，算出 `D0 = 2 × 3 + 4 = 10`。这是构造反例，不是硬件故障或实测指令结果。
 - 指令路径把 `A0=2` 和 `C0=4` 留在 register。B0 留在 shared memory，WGMMA 按匹配的 descriptor 找到它。这是来源中的 **RS** 形式：A 来自 register，B 来自 shared memory。来源还允许 **SS**，即 A 也来自 shared memory；图中没有展开这条替代路径。
-- 最后的记录是 `D0 = 2 × 3 + 4 = 10 → register → 输出处理`。C 和 D 仍分布在各个 register fragment 中，供输出处理读取。descriptor 不会变成累计结果。动画用六相依次展示 descriptor、下一组、错误模式读取、匹配读取和正确结果。末相和减少动态效果的画面都保留两张对照面板。
+- 匹配面板还写出执行范围。**warpgroup** 是连续四个 warp，每个 warp 有 32 个线程，所以 `4 × 32 = 128` 个线程一起执行 WGMMA。C 和 D 仍分布在这些线程的 register fragment 中。手机保留 `warpgroup 4×32=128` 和同一组算术。
+- 最后的记录是 `D0 = 2 × 3 + 4 = 10 → register → 输出处理`。descriptor 不会变成累计结果。动画用六相依次展示 descriptor、下一组、错误模式读取、匹配读取、warpgroup 范围和正确结果。末相和减少动态效果的画面都保留两张对照面板与 warpgroup 算式。
 
 ### 公式和符号
+
+$$T=4\times32=128$$
 
 $$G=R\times b=8\times128\ \mathrm{B}=1{,}024\ \mathrm{B}$$
 
@@ -188,6 +191,7 @@ $$D_{\mathrm{wrong}}=A_0\times5+C_0=2\times5+4=14\neq10$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
+| $T$ | 一个 warpgroup 中一起执行 WGMMA 的线程数 | 匹配面板上的 $4\times32=128$ |
 | $R$ | 一组的行数 | 固定 K-major 例子中的八行 |
 | $b$ | 每行字节数 | 八行 swizzle 组中的 128 字节 |
 | $G$ | 一组八行占的字节数 | $R\times b=1{,}024\ \mathrm{B}$ |
@@ -207,6 +211,8 @@ $$D_{\mathrm{wrong}}=A_0\times5+C_0=2\times5+4=14\neq10$$
 
 descriptor 自身占 64 bit，这不是 tile 的大小。三个地址字段按 16 字节编码。本例选择起始地址 0 和 base offset 0。
 
+匹配面板代入 $T=4\times32=128$ 个线程。它们一起执行 WGMMA，D0 仍分布在各自的 register 中。
+
 $$G=8\times128\ \mathrm{B}=1{,}024\ \mathrm{B},\qquad \mathrm{sdo}=G/16=64$$
 
 $$\mathrm{next}=0x0000+64\times16\ \mathrm{B}=0x0000+1{,}024\ \mathrm{B}=0x0400$$
@@ -217,7 +223,7 @@ $$\mathrm{next}=0x0000+64\times16\ \mathrm{B}=0x0000+1{,}024\ \mathrm{B}=0x0400$
 
 ### 来源和边界
 
-descriptor 规则来自 [Modern GPU Programming for ML Systems 的「How a Matrix Descriptor Locates a Tile」和「Accumulators Remain in Registers」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#how-a-matrix-descriptor-locates-a-tile)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`。来源给出 64 位 descriptor、字段含义、16 字节地址单位、K-major 的固定 `ldo=1`、按八行前进的 `sdo`，以及留在 register 的累计结果。来源还要求 WGMMA descriptor 的 swizzle 模式与 TMA 写入的物理 tile 一致。第 46 章第 5 步已经推导过本章使用的 128 字节 swizzle 例子。这里的地址和标量都是构造值，不是实测结果。
+descriptor 规则来自 [Modern GPU Programming for ML Systems 的「How a Matrix Descriptor Locates a Tile」和「Accumulators Remain in Registers」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#how-a-matrix-descriptor-locates-a-tile)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`。来源给出 64 位 descriptor、字段含义、16 字节地址单位、K-major 的固定 `ldo=1`、按八行前进的 `sdo`，以及留在 register 的累计结果。[「WGMMA: Four Warps Cooperate on One MMA」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#wgmma-four-warps-cooperate-on-one-mma) 固定连续四个 warp，即 128 个线程一起执行 `wgmma.mma_async`。来源还要求 WGMMA descriptor 的 swizzle 模式与 TMA 写入的物理 tile 一致。第 46 章第 5 步已经推导过本章使用的 128 字节 swizzle 例子。这里的地址和标量都是构造值，不是实测结果。
 
 **不在本步深入展开：** descriptor 的位打包、SS 替代路径中的 A descriptor、其他 major 或 swizzle 模式、下一步要讲的 async 完成机制、scale factor 和性能。本例没有编码 descriptor，也没有运行指令、kernel、模型或 GPU。
 

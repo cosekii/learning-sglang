@@ -3112,6 +3112,15 @@ if (TENSOR_PATH_AMPERE_A_EXAMPLE_COORDINATES.length !== 8
   throw new Error('Ampere A/B fragment or ldmatrix account drifted');
 }
 
+// Chapter 47 Step 4: four consecutive 32-thread warps execute WGMMA together.
+export const WGMMA_WARPGROUP_WARPS = 4;
+export const WGMMA_WARP_THREADS = 32;
+export const WGMMA_WARPGROUP_THREADS = WGMMA_WARPGROUP_WARPS * WGMMA_WARP_THREADS;
+
+if (WGMMA_WARPGROUP_THREADS !== 128) {
+  throw new Error('WGMMA warpgroup account drifted');
+}
+
 // Chapter 47 Step 4: a constructed K-major Hopper descriptor traverses eight-row groups.
 // The source fixes 16-byte address units, ldo=1 and 128-byte swizzling for this layout.
 export const TENSOR_PATH_HOPPER_DESCRIPTOR_BITS = 64;

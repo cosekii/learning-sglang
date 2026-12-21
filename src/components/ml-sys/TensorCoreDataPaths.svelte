@@ -27,6 +27,7 @@
     TENSOR_PATH_HOPPER_TMA_LOGICAL_CHUNK, TENSOR_PATH_HOPPER_TMA_SLOT,
     TENSOR_PATH_HOPPER_MISMATCH_SLOT, TENSOR_PATH_HOPPER_MISMATCH_CHUNK,
     TENSOR_PATH_HOPPER_MISMATCH_B0, TENSOR_PATH_HOPPER_MISMATCH_D0,
+    WGMMA_WARPGROUP_WARPS, WGMMA_WARP_THREADS, WGMMA_WARPGROUP_THREADS,
     TENSOR_PATH_BLACKWELL_MMA_WAITS, TENSOR_PATH_BLACKWELL_LOAD_WAITS,
     TENSOR_PATH_BLACKWELL_WAIT_COUNT,
     TENSOR_PATH_SFA0, TENSOR_PATH_SFB0, TENSOR_PATH_SCALED_A0,
@@ -182,10 +183,10 @@
       phoneZh: `匹配：${TENSOR_PATH_HOPPER_TMA_SLOT} 号槽 → 逻辑 ${TENSOR_PATH_HOPPER_TMA_LOGICAL_CHUNK} = B0=${TENSOR_PATH_B0}`,
     },
     {
-      en: `D0=${TENSOR_PATH_A0} × ${TENSOR_PATH_B0} + ${TENSOR_PATH_C0} = ${TENSOR_PATH_D0} stays in registers for output processing.`,
-      phoneEn: `D0=${TENSOR_PATH_D0} → registers → output`,
-      zh: `D0=${TENSOR_PATH_A0}×${TENSOR_PATH_B0}+${TENSOR_PATH_C0}=${TENSOR_PATH_D0} 留在 register，交给输出处理。`,
-      phoneZh: `D0=${TENSOR_PATH_D0} → register → 输出处理`,
+      en: `${WGMMA_WARPGROUP_THREADS} threads execute WGMMA together. D0=${TENSOR_PATH_D0} stays in their registers.`,
+      phoneEn: `${WGMMA_WARPGROUP_WARPS}×${WGMMA_WARP_THREADS}=${WGMMA_WARPGROUP_THREADS} threads · D0=${TENSOR_PATH_D0} in registers`,
+      zh: `${WGMMA_WARPGROUP_WARPS}×${WGMMA_WARP_THREADS}=${WGMMA_WARPGROUP_THREADS} 个线程一起执行 WGMMA。D0=${TENSOR_PATH_D0} 分布在它们的 register 中。`,
+      phoneZh: `${WGMMA_WARPGROUP_WARPS}×${WGMMA_WARP_THREADS}=${WGMMA_WARPGROUP_THREADS} 线程 · D0=${TENSOR_PATH_D0} 在 register`,
     },
   ];
   const blackwellActions: Localized[] = [
@@ -271,8 +272,8 @@
     captionZh: `lane ${TENSOR_PATH_AMPERE_EXAMPLE_LANE} 持有 8 个 A 值、4 个 B 值。ldmatrix 把提供地址和接收值分开。`,
     actions: inputActions, desktopH: 660, phoneH: 400,
   }, {
-    caption: `WGMMA's descriptor must match TMA's ${TENSOR_PATH_HOPPER_SWIZZLE_BYTES} B swizzle. The wrong mode changes the result.`,
-    captionZh: `WGMMA 的 descriptor 必须匹配 TMA 的 ${TENSOR_PATH_HOPPER_SWIZZLE_BYTES} B swizzle。模式错了，结果也会错。`,
+    caption: `WGMMA's descriptor must match TMA's ${TENSOR_PATH_HOPPER_SWIZZLE_BYTES} B swizzle, or the result changes. Its warpgroup has ${WGMMA_WARPGROUP_WARPS} × ${WGMMA_WARP_THREADS} = ${WGMMA_WARPGROUP_THREADS} threads executing together.`,
+    captionZh: `WGMMA 的 descriptor 必须匹配 TMA 的 ${TENSOR_PATH_HOPPER_SWIZZLE_BYTES} B swizzle，否则结果会错。它的 warpgroup 有 ${WGMMA_WARPGROUP_WARPS}×${WGMMA_WARP_THREADS}=${WGMMA_WARPGROUP_THREADS} 个线程一起执行。`,
     actions: hopperActions, desktopH: 680, phoneH: 400,
   }, {
     caption: 'Blackwell writes D0 to TMEM. Two waits keep output from reading it too early.',
@@ -738,7 +739,7 @@
           </g>
 
           <g data-mech="hopper-mismatch" data-state={ruleState(3)} data-values={`row=${TENSOR_PATH_HOPPER_TMA_ROW};request=${TENSOR_PATH_HOPPER_TMA_LOGICAL_CHUNK};slot=${TENSOR_PATH_HOPPER_MISMATCH_SLOT};read=${TENSOR_PATH_HOPPER_MISMATCH_CHUNK};B=${TENSOR_PATH_HOPPER_MISMATCH_B0};D=${TENSOR_PATH_HOPPER_MISMATCH_D0}`} class:current-field={phase === 3}>
-            <rect x="20" y="510" width="330" height="110" rx="10" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
+            <rect x="20" y="510" width="330" height="126" rx="10" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} />
             <text x="36" y="534" class="boxtitle">WRONG · no swizzle</text>
             {#if phase >= 3}
               <text x="36" y="556" class="small">same WGMMA · row {TENSOR_PATH_HOPPER_TMA_ROW} · logical {TENSOR_PATH_HOPPER_TMA_LOGICAL_CHUNK}</text>
@@ -746,18 +747,19 @@
               <text x="36" y="604" class="small strong">Dwrong = {TENSOR_PATH_A0} × {TENSOR_PATH_HOPPER_MISMATCH_B0} + {TENSOR_PATH_C0} = {TENSOR_PATH_HOPPER_MISMATCH_D0} ≠ {TENSOR_PATH_D0}</text>
             {/if}
           </g>
-          <g data-mech="hopper-wgmma" data-state={ruleState(4)} data-values={`A0=${TENSOR_PATH_A0}@registers;B0=${TENSOR_PATH_B0}@SMEM;C0=${TENSOR_PATH_C0}@registers;row=${TENSOR_PATH_HOPPER_TMA_ROW};slot=${TENSOR_PATH_HOPPER_TMA_SLOT};logical=${TENSOR_PATH_HOPPER_TMA_LOGICAL_CHUNK}`} class:current-field={phase === 4}>
-            <rect x="370" y="510" width="330" height="110" rx="10" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="386" y="534" class="boxtitle">wgmma · MATCH · {TENSOR_PATH_HOPPER_SWIZZLE_BYTES} B</text>
+          <g data-mech="hopper-wgmma" data-state={ruleState(4)} data-values={`A0=${TENSOR_PATH_A0}@registers;B0=${TENSOR_PATH_B0}@SMEM;C0=${TENSOR_PATH_C0}@registers;row=${TENSOR_PATH_HOPPER_TMA_ROW};slot=${TENSOR_PATH_HOPPER_TMA_SLOT};logical=${TENSOR_PATH_HOPPER_TMA_LOGICAL_CHUNK};warps=${WGMMA_WARPGROUP_WARPS};threadsPerWarp=${WGMMA_WARP_THREADS};threads=${WGMMA_WARPGROUP_THREADS};scope=warpgroup`} class:current-field={phase === 4}>
+            <rect x="370" y="510" width="330" height="126" rx="10" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="386" y="532" class="boxtitle">wgmma · MATCH · {TENSOR_PATH_HOPPER_SWIZZLE_BYTES} B</text>
             {#if phase >= 4}
-              <text x="386" y="556" class="small">A0={TENSOR_PATH_A0} · C0={TENSOR_PATH_C0} · row {TENSOR_PATH_HOPPER_TMA_ROW}</text>
-              <text x="386" y="578" class="small">logical {TENSOR_PATH_HOPPER_TMA_LOGICAL_CHUNK} → slot {TENSOR_PATH_HOPPER_TMA_SLOT} → B0={TENSOR_PATH_B0}</text>
+              <text x="386" y="554" class="small">{t(`warpgroup: ${WGMMA_WARPGROUP_WARPS} × ${WGMMA_WARP_THREADS} = ${WGMMA_WARPGROUP_THREADS} threads · together`, `warpgroup：${WGMMA_WARPGROUP_WARPS}×${WGMMA_WARP_THREADS}=${WGMMA_WARPGROUP_THREADS} 线程 · 一起执行`)}</text>
+              <text x="386" y="576" class="small">A0={TENSOR_PATH_A0} · C0={TENSOR_PATH_C0} · row {TENSOR_PATH_HOPPER_TMA_ROW}</text>
+              <text x="386" y="596" class="small">logical {TENSOR_PATH_HOPPER_TMA_LOGICAL_CHUNK} → slot {TENSOR_PATH_HOPPER_TMA_SLOT} → B0={TENSOR_PATH_B0}</text>
             {/if}
           </g>
           <g data-mech="hopper-result" data-state={phase >= 5 ? 'current' : 'waiting'} data-values={`D0=${TENSOR_PATH_D0};at=registers;consumer=output processing`} class:current-field={phase === 5}>
             {#if phase >= 5}
-              <rect x="378" y="586" width="314" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x="386" y="604" class="small strong">D0={TENSOR_PATH_D0} = {TENSOR_PATH_A0}×{TENSOR_PATH_B0}+{TENSOR_PATH_C0} → registers → output</text>
+              <rect x="378" y="606" width="314" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="386" y="624" class="small strong">D0={TENSOR_PATH_D0} = {TENSOR_PATH_A0}×{TENSOR_PATH_B0}+{TENSOR_PATH_C0} → registers → output</text>
             {/if}
           </g>
         {:else}
@@ -799,9 +801,9 @@
               <text x="14" y="326" class="tiny">slot {TENSOR_PATH_HOPPER_MISMATCH_SLOT}=chunk {TENSOR_PATH_HOPPER_MISMATCH_CHUNK}({TENSOR_PATH_HOPPER_MISMATCH_B0}) · Dwrong={TENSOR_PATH_A0}×{TENSOR_PATH_HOPPER_MISMATCH_B0}+{TENSOR_PATH_C0}={TENSOR_PATH_HOPPER_MISMATCH_D0}</text>
             {/if}
           </g>
-          <g data-mech="hopper-wgmma" data-state={ruleState(4)} data-values={`A0=${TENSOR_PATH_A0}@registers;B0=${TENSOR_PATH_B0}@SMEM;C0=${TENSOR_PATH_C0}@registers;row=${TENSOR_PATH_HOPPER_TMA_ROW};slot=${TENSOR_PATH_HOPPER_TMA_SLOT};logical=${TENSOR_PATH_HOPPER_TMA_LOGICAL_CHUNK}`} class:current-field={phase === 4}>
+          <g data-mech="hopper-wgmma" data-state={ruleState(4)} data-values={`A0=${TENSOR_PATH_A0}@registers;B0=${TENSOR_PATH_B0}@SMEM;C0=${TENSOR_PATH_C0}@registers;row=${TENSOR_PATH_HOPPER_TMA_ROW};slot=${TENSOR_PATH_HOPPER_TMA_SLOT};logical=${TENSOR_PATH_HOPPER_TMA_LOGICAL_CHUNK};warps=${WGMMA_WARPGROUP_WARPS};threadsPerWarp=${WGMMA_WARP_THREADS};threads=${WGMMA_WARPGROUP_THREADS};scope=warpgroup`} class:current-field={phase === 4}>
             <rect x="6" y="334" width="288" height="46" rx="7" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="14" y="350" class="tiny strong">MATCH wgmma · logical {TENSOR_PATH_HOPPER_TMA_LOGICAL_CHUNK} · {TENSOR_PATH_HOPPER_SWIZZLE_BYTES} B</text>
+            <text x="14" y="350" class="tiny strong">wgmma · warpgroup {WGMMA_WARPGROUP_WARPS}×{WGMMA_WARP_THREADS}={WGMMA_WARPGROUP_THREADS}</text>
           </g>
           <g data-mech="hopper-result" data-state={phase >= 5 ? 'current' : 'waiting'} data-values={`D0=${TENSOR_PATH_D0};at=registers;consumer=output processing`} class:current-field={phase === 5}>
             {#if phase >= 5}

@@ -342,12 +342,21 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             'hopper-descriptor': `bits=64;start=0x0000;ldo=1;sdo=${expectedSdo};base=0;swizzle=128B;unit=16B;tmaRow=1;tmaSlot=2;wrongSlot=3;wrongChunk=2;wrongB=5`,
             'hopper-next-group': `8x128=1024;sdo=${expectedSdo};${expectedSdo}x16=1024;next=0x0400`,
             'hopper-mismatch': 'row=1;request=3;slot=3;read=2;B=5;D=14',
-            'hopper-wgmma': 'A0=2@registers;B0=3@SMEM;C0=4@registers;row=1;slot=2;logical=3',
+            'hopper-wgmma': `A0=2@registers;B0=3@SMEM;C0=4@registers;row=1;slot=2;logical=3;warps=4;threadsPerWarp=32;threads=${NEGATIVE ? 129 : 128};scope=warpgroup`,
             'hopper-result': 'D0=10;at=registers;consumer=output processing',
           };
           for (const [kind, value] of Object.entries(expectedValues)) {
             const actual = state.mechanism.find((m) => m.kind === kind)?.value;
             if (actual !== value) fail(scope, `${kind} values=${actual}, expected ${value}`);
+          }
+          if (!state.captionText.includes('WGMMA') || !state.captionText.includes('warpgroup') || !state.captionText.includes('128')) {
+            fail(scope, `phase ${state.phase} caption lost the WGMMA warpgroup scope`);
+          }
+          if (state.phase >= 4) {
+            const arithmetic = width < 600 ? 'warpgroup 4×32=128' : lang === 'zh' ? '4×32=128' : '4 × 32 = 128 threads';
+            if (!state.visibleText.includes('warpgroup') || !state.visibleText.includes(arithmetic)) {
+              fail(scope, `phase ${state.phase} visible WGMMA warpgroup arithmetic missing: ${arithmetic}`);
+            }
           }
           if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${state.phase} blue key missing`);
           if (state.phase < 2 && state.visibleText.includes('0x0400')) fail(scope, `phase ${state.phase} next-group result revealed early`);
@@ -539,7 +548,7 @@ async function deepEntry(lang, width, height) {
         : STEP === 3
           ? ['lane 5', '(1,10)', '(9,11)', '(10,1)', 'ldmatrix.x1', lang === 'zh' ? '第 4 步' : 'Step 4', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
           : STEP === 4
-            ? ['64', 'sdo', '0x0400', 'RS', 'Dwrong', '14', lang === 'zh' ? '无 swizzle' : 'no-swizzle', lang === 'zh' ? '第 46 章第 5 步' : 'Ch. 46 Step 5', lang === 'zh' ? '第 5 步' : 'Step 5', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+            ? ['64', 'sdo', '0x0400', 'RS', 'Dwrong', '14', 'WGMMA', 'warpgroup', '128', lang === 'zh' ? '无 swizzle' : 'no-swizzle', lang === 'zh' ? '第 46 章第 5 步' : 'Ch. 46 Step 5', lang === 'zh' ? '第 5 步' : 'Step 5', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
             : STEP === 5
               ? ['2 waits', 'tcgen05.wait::ld', 'D0', lang === 'zh' ? 'MMA 完成' : 'MMA complete', lang === 'zh' ? '第 6 步' : 'Step 6', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
               : ['tcgen05.cp', 'SFA0', 'SFB0', 'scale_vec', lang === 'zh' ? '第 48 章' : 'Ch. 48', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];

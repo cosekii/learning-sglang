@@ -164,7 +164,7 @@ Step 4 moves to Hopper. A 64-bit matrix descriptor tells `wgmma.mma_async` how t
 
 ## Step 4 · Hopper’s descriptor finds B; the result stays in registers
 
-> **In one line:** A 64-bit descriptor tells WGMMA where B lives and how its shared-memory tile is arranged, while the result stays in registers.
+> **In one line:** A 64-bit descriptor tells WGMMA where B lives and how its tile is arranged. A 128-thread warpgroup executes together and distributes D across registers.
 
 ### On the stage
 
@@ -174,9 +174,12 @@ Step 4 moves to Hopper. A 64-bit matrix descriptor tells `wgmma.mma_async` how t
 - The descriptor card also keeps Ch. 46 Step 5's general rule and a second concrete coordinate. For logical chunk 3 in row 1, `slot = 3 XOR (1 mod 8) = 2`. The constructed values are logical chunk 3 = `B0=3` and logical chunk 2 = 5. Physical slot 3 in that row therefore holds logical chunk 2 = 5, not logical chunk 3.
 - Two panels compare the same WGMMA request, A0=2 and C0=4. The **wrong no-swizzle** descriptor reads slot 3, obtains logical chunk 2 = 5 and produces `Dwrong = 2 × 5 + 4 = 14 ≠ 10`. The **matching 128 B** descriptor reads slot 2, recovers logical chunk 3 = `B0=3` and produces `D0 = 2 × 3 + 4 = 10`. This is a constructed counterexample, not a hardware fault or measured instruction result.
 - The instruction path keeps `A0=2` and `C0=4` in registers. B0 stays in shared memory and WGMMA uses the matching descriptor to find it. This is the source's **RS** form: A comes from registers and B comes from shared memory. The source also permits **SS**, where A comes from shared memory too; that alternative is not drawn.
-- The final record is `D0 = 2 × 3 + 4 = 10 → registers → output`. C and D remain distributed across register fragments for output processing. The descriptor never becomes the accumulator. The animation reveals the descriptor, next group, wrong-mode read, matching read and correct result in six phases. Both comparison panels remain in the final and reduced-motion frames.
+- The matching panel also names the execution scope. A **warpgroup** is four consecutive warps of 32 threads, so `4 × 32 = 128` threads execute WGMMA together. C and D stay distributed across those threads' register fragments. The phone keeps `warpgroup 4×32=128` and the same arithmetic.
+- The final record is `D0 = 2 × 3 + 4 = 10 → registers → output`. The descriptor never becomes the accumulator. The animation reveals the descriptor, next group, wrong-mode read, matching read, warpgroup scope and correct result in six phases. Both comparison panels and the warpgroup arithmetic remain in the final and reduced-motion frames.
 
 ### Formula and symbols
+
+$$T=4\times32=128$$
 
 $$G=R\times b=8\times128\ \mathrm{B}=1{,}024\ \mathrm{B}$$
 
@@ -188,6 +191,7 @@ $$D_{\mathrm{wrong}}=A_0\times5+C_0=2\times5+4=14\neq10$$
 
 | Symbol | What it means | From where |
 |---|---|---|
+| $T$ | Threads executing WGMMA together in one warpgroup | $4\times32=128$ on the matching panel |
 | $R$ | Rows in one group | Eight, from the pinned K-major example |
 | $b$ | Bytes in each row | 128, from the eight-row swizzle group |
 | $G$ | Bytes in one eight-row group | $R\times b=1{,}024\ \mathrm{B}$ |
@@ -207,6 +211,8 @@ $$D_{\mathrm{wrong}}=A_0\times5+C_0=2\times5+4=14\neq10$$
 
 The descriptor uses 64 bits, but that is its own storage size, not the tile size. Its three address fields use 16-byte units. The example chooses a zero start and zero base offset.
 
+The matching panel evaluates $T=4\times32=128$ threads. They execute WGMMA together, and D0 remains distributed across their registers.
+
 $$G=8\times128\ \mathrm{B}=1{,}024\ \mathrm{B},\qquad \mathrm{sdo}=G/16=64$$
 
 $$\mathrm{next}=0x0000+64\times16\ \mathrm{B}=0x0000+1{,}024\ \mathrm{B}=0x0400$$
@@ -217,7 +223,7 @@ The same scalar account from Step 1 supplies the arithmetic: $A_0=2$, $B_0=3$, $
 
 ### Source and scope
 
-The descriptor rules come from [Modern GPU Programming for ML Systems, “How a Matrix Descriptor Locates a Tile” and “Accumulators Remain in Registers”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#how-a-matrix-descriptor-locates-a-tile), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. The source supplies the 64-bit descriptor, field meanings, 16-byte address units, fixed K-major `ldo=1`, eight-row `sdo` traversal and register accumulator. It also requires the WGMMA descriptor's swizzle mode to match the physical tile written by TMA. Ch. 46 Step 5 already derived this chapter's 128-byte swizzle example. The addresses and the scalar values here are constructed, not measured.
+The descriptor rules come from [Modern GPU Programming for ML Systems, “How a Matrix Descriptor Locates a Tile” and “Accumulators Remain in Registers”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#how-a-matrix-descriptor-locates-a-tile), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. The source supplies the 64-bit descriptor, field meanings, 16-byte address units, fixed K-major `ldo=1`, eight-row `sdo` traversal and register accumulator. Its [“WGMMA: Four Warps Cooperate on One MMA”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#wgmma-four-warps-cooperate-on-one-mma) section fixes four consecutive warps, or 128 threads, executing `wgmma.mma_async` together. It also requires the WGMMA descriptor's swizzle mode to match the physical tile written by TMA. Ch. 46 Step 5 already derived this chapter's 128-byte swizzle example. The addresses and the scalar values here are constructed, not measured.
 
 **Not expanded in this deep dive:** descriptor bit packing, the SS alternative's A-descriptor path, other major or swizzle modes, the exact asynchronous completion mechanism covered next, scale factors and performance. No descriptor was encoded and no instruction, kernel, model or GPU ran.
 
