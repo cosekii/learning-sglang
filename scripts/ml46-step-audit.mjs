@@ -181,7 +181,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           if (tileAccounts[0]?.value !== String(expectedPayload)) fail(scope, `payload=${tileAccounts[0]?.value}, expected ${expectedPayload}`);
           if (spanAccounts[0]?.value !== '1040512') fail(scope, `span=${spanAccounts[0]?.value}`);
           if (tileAccounts[0]?.state !== 'located' || spanAccounts[0]?.state !== 'current') fail(scope, 'final account highlight drifted');
-          for (const required of ['128 × 64', '128 B', '8,192 B', '16,384 B', '16 KiB', '4,096 × 2 B', '8,192 − 128', '128 × 128 B', '0.992 MiB', width < 600 ? '127×8,192' : '127 × 8,192']) {
+          for (const required of ['C0 = A0 × B0', lang === 'zh' ? (width < 600 ? '需要 A0' : '矩阵计算需要 A0') : width < 600 ? 'needs A0' : 'the matrix calculation needs A0', lang === 'zh' ? '新' : width < 600 ? 'NEW A0' : 'NEW LARGER A0', '128 × 64', '128 B', '8,192 B', '16,384 B', '16 KiB', '4,096 × 2 B', '8,192 − 128', '128 × 128 B', '0.992 MiB', width < 600 ? '127×8,192' : '127 × 8,192']) {
             if (!state.visibleText.includes(required) && !state.captionText.includes(required)) fail(scope, `final missing ${required}`);
           }
           if (width === 1440 && !state.visibleText.includes('1,040,512 B')) fail(scope, 'desktop missing exact span bytes');

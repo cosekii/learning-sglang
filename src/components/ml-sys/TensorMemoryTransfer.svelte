@@ -170,8 +170,8 @@
     },
   ];
   const steps = [{
-    caption: `A0 → C0 (Ch. 45 Step 4): a larger tile shows the same addressing problem.`,
-    captionZh: `A0 → C0（第 45 章第 4 步）：更大的 tile 展示同样的寻址问题。`,
+    caption: `C0 needs A0 (Ch. 45 Step 4); a larger A0 shows the addressing problem.`,
+    captionZh: `C0 需要 A0（Ch. 45 Step 4）；用大 A0 看清寻址。`,
     actions, desktopH: 610, phoneH: 368,
   }, {
     caption: `A descriptor saves the address rule; coordinates place the tile.`,
@@ -283,13 +283,13 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? captionZh : caption}>
 
       {#if step === 0 && !phone}
-        <text x="20" y="32" class="title">{t('One number block, 128 row segments', '一小块数，128 个行段')}</text>
-        <text x="20" y="56" class="label">{t('tile = a small number block · each number = 2 bytes', 'tile = 一小块数 · 每个数 = 2 bytes')}</text>
+        <text x="20" y="32" class="title">{t('C0 = A0 × B0 · the matrix calculation needs A0', 'C0 = A0 × B0 · 矩阵计算需要 A0')}</text>
+        <text x="20" y="56" class="label">{t('new larger A0 · tile = a small number block · each number = 2 bytes', '新的大 A0 · tile = 一小块数 · 每个数 = 2 bytes')}</text>
         <text x="20" y="82" class="action">{actionText}</text>
 
         <rect x="20" y="106" width="250" height="350" rx="12" fill="var(--panel)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2.5 : 1} />
         <g data-mech="tile-shape" data-state={tileState} data-values={`${TMA_TILE_ROWS}x${TMA_TILE_COLUMNS}`}>
-          <text x="36" y="132" class="boxtitle">{t('LOGICAL TILE', '逻辑 tile')}</text>
+          <text x="36" y="132" class="boxtitle">{t('NEW LARGER A0 · LOGICAL TILE', '新的大 A0 · 逻辑 tile')}</text>
           <text x="36" y="156" class="mono">{TMA_TILE_ROWS} {t('rows, numbered 0…127', '行，编号 0…127')}</text>
           <rect x="48" y="180" width="194" height="164" rx="8" fill="var(--bg)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2.5 : 1} />
           <text x="145" y="218" class="total" text-anchor="middle">{TMA_TILE_ROWS} × {TMA_TILE_COLUMNS}</text>
@@ -306,7 +306,7 @@
         </g>
 
         <rect x="290" y="106" width="410" height="350" rx="12" fill="var(--panel)" stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
-        <text x="306" y="132" class="boxtitle">{t('GLOBAL MEMORY = THE CALCULATING CHIP’S LARGE STORAGE', 'GLOBAL MEMORY = 计算芯片的大存储')}</text>
+        <text x="306" y="132" class="boxtitle">{t('GLOBAL MEMORY = LARGE STORAGE', 'GLOBAL MEMORY = 大存储')}</text>
         <text x="306" y="154" class="small">{t('store one full row, then the next', '存完一整行，再存下一行')}</text>
         <g data-mech="matrix-shape" data-state={matrixState} data-values={`${TMA_GLOBAL_ROWS}x${TMA_GLOBAL_COLUMNS}`}>
           <text x="306" y="176" class="mono">{phase >= 1 ? t(`A: ${TMA_GLOBAL_ROWS} × ${fmt(TMA_GLOBAL_COLUMNS)} · start = first number’s address`, `A：${TMA_GLOBAL_ROWS} × ${fmt(TMA_GLOBAL_COLUMNS)} · start = 第一个数的地址`) : t('full A lives here', '完整 A 存在这里')}</text>
@@ -353,13 +353,13 @@
         <text x="360" y={H - 26} class="footnote" text-anchor="middle">{t('KiB = 1,024 B · MiB = 1,048,576 B', 'KiB = 1,024 B · MiB = 1,048,576 B')}</text>
         <text x="360" y={H - 10} class="footnote" text-anchor="middle">{t('new constructed example · full A · logical addresses · no hardware ran', '新构造例 · 完整 A · 逻辑地址 · 未运行硬件')}</text>
       {:else if step === 0}
-        <text x="8" y="24" class="title">{t('128 row segments', '128 个行段')}</text>
-        <text x="8" y="44" class="label">{t('tile = number block · each number = 2 B', 'tile = 一小块数 · 每个数 = 2 B')}</text>
+        <text x="8" y="24" class="title">{t('C0 = A0 × B0 needs A0', 'C0 = A0 × B0 需要 A0')}</text>
+        <text x="8" y="44" class="label">{t('new larger A0 · 128 × 64 tile · 2 B each', '新的大 A0 · 128 × 64 tile · 每个 2 B')}</text>
         <text x="8" y="64" class="action">{actionText}</text>
 
         <rect x="6" y="76" width="288" height="50" rx="8" fill="var(--panel)" stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} />
         <g data-mech="tile-shape" data-state={tileState} data-values={`${TMA_TILE_ROWS}x${TMA_TILE_COLUMNS}`}>
-          <text x="14" y="93" class="boxtitle">{t('LOGICAL TILE', '逻辑 tile')} · {TMA_TILE_ROWS} × {TMA_TILE_COLUMNS}</text>
+          <text x="14" y="93" class="boxtitle">{t('NEW A0 · LOGICAL TILE', '新 A0 · 逻辑 tile')} · {TMA_TILE_ROWS} × {TMA_TILE_COLUMNS}</text>
           <text x="14" y="115" class="mono">{phase >= 2 ? t(`rows 0…127 · ${TMA_TILE_COLUMNS}×${TMA_BYTES_PER_VALUE} B=${TMA_SEGMENT_BYTES} B`, `行 0…127 · ${TMA_TILE_COLUMNS}×${TMA_BYTES_PER_VALUE} B=${TMA_SEGMENT_BYTES} B`) : t(`${TMA_TILE_ROWS} rows, numbered 0…127`, `${TMA_TILE_ROWS} 行，编号 0…127`)}</text>
         </g>
         <g data-mech="blue-key">
@@ -872,6 +872,7 @@
   .viz[data-animation-step="4"] .action { font-weight: 650; }
   @media (min-width: 601px) {
     .mono, .boxtitle, .tag, .footnote, .tiny { font-size: 12px; }
+    .viz[data-animation-step="0"] :is(.mono, .boxtitle, .tag, .footnote, .tiny, .legend, .small, .label, .action) { font-size: 13px; }
     .viz[data-animation-step="1"] :is(.mono, .boxtitle, .tag, .footnote, .tiny, .legend, .small, .label, .action) { font-size: 14px; }
     .viz[data-animation-step="2"] :is(.small, .label, .action),
     .viz[data-animation-step="3"] :is(.small, .label, .action),
