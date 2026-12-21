@@ -1,3 +1,24 @@
+## lane k2 · 2026-12-20 · ML-251：Ch.47 Step 4 → Ch.48 Step 2 的 128 线程与单线程发起
+
+- **起点与范围**：HEAD＝`654f17a070`，工作树干净。按 direction 完成 ML-250 后接最老合格 **ML-251**，只修 Ch.47 Step 4 到 Ch.48 Step 2 的 WGMMA warpgroup → `tcgen05.mma` 单线程发起接缝，不改其他步、其他章、其他书、ML-252 或 P2。Ch.47 先提交 `58be27dd53`，两章保持 `ready:false`，临时 ready 与 transcript 索引行均已恢复。类型「修旧」；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，ML-251 留待固定复审。
+- **缺口与来源**：原 Ch.47 Step 4 没有 WGMMA 的线程范围，Ch.48 Step 2 直接说一个当选线程，读者可能误以为一个线程计算整个 tile。固定 `mlc-ai/modern-gpu-programming-for-mlsys@3a24144defa6da03d4ab8a1dfcf513b18007d15f`：`chapter_layout_generations` 给出连续四个 32 线程 warp 共同执行 WGMMA，`chapter_tensor_cores` 给出一个当选线程发起、硬件执行完整 tile。PTX ISA 8.7 的 warpgroup 与 issue-granularity 规则复核同一区别。
+- **舞台修复**：Ch.47 在匹配 descriptor 面板加入 `4 × 32 = 128` 的 warpgroup，保留错读 5→14、匹配 3→10 和 register 结果。Ch.48 用同一 `128 → 1` 对照说明一个当选线程只负责发起，硬件仍计算整个 tile，其他线程不重复发起；commit、mbarrier、fence、装入等待和 D=224 的输出顺序未改。桌面、手机、末相和 reduced-motion 都保留当选线程、`tcgen05.mma` 与硬件角色。数值统一从 `src/ml-sys/numbers.ts` 推导。
+- **独立复核**：general reviewer 首轮 **NO-GO**，指出手机缺少 `tcgen05.mma`，双语 deep 还引用已改掉的卡片文字。补齐手机指令名并修正引用后，同一 reviewer 终审 **scoped GO：Ch.47 Step 4 与 Ch.48 Step 2 各 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「128 个线程一起执行 WGMMA；Blackwell 只选一个线程发起，硬件仍算整个 tile，完成检查后才能读 224。」真实儿童冷读未运行。
+- **定向审计**：Ch.47 `.bot/out/ml251-ch47-step4-r3report-s4.json` 为 **13 entries、68 stage（含 2 reduced）＋8 deep states、failures=[]**，M1／S0／F0／X0，最低桌面／手机字 **10.2124／10 CSS px**，手机 controls 最大底边 **831.1875**。Ch.48 `.bot/out/ml251-ch48-step2-r8/report-s2.json` 同为 **13 entries、68＋8 states、failures=[]**，M1／S0／F0／X0，最低桌面／手机字 **10.80625／10.7604 CSS px**，手机 controls 最大底边 **840.75 < 844**。负控分别得到 **204** 和 **68** 条预期失败。
+- **硬门**：最终 `ready:false` 树上 build **145 页**。Ch.47 transcript 双跑同 SHA-256 `43e4fd6d1fc8a785010b40785ed7ad235b7869fcc32548da80ce99d99775ce2f`，Ch.48 为 `401e1cfb03855f355e6e9b1947395cb927a5d14592e18b5bbc3be5e14b9b3173`，均 0 flags。两步 readability 均 **0**；两章 deep-check 与 zh-check 全过；英文章节和中文目标步三宽 mobile 均 **no layout breaks**；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml251-ch48-step2-r8/s2-zh-390-direct-final.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实指令／kernel／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一 P1 为 **ML-252**，ML-263 保持 P2 次序。
+- **复看**：`http://localhost:4995/learning-sglang/ml-sys/ch/48-blackwell-tcgen05-mma/?step=2`；server 轮末关闭，复看前运行 `npx astro dev --background --port 4995`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.47 Step 4 | 128 个线程一起按正确的寻址说明取回 3，得到 10；错读 5 就得到 14。 | 12 | 24 | 0 | 0 |
+| Ch.48 Step 2（含 Ch.47 Step 4 接缝） | 128 个线程一起执行 WGMMA；Blackwell 只选一个线程发起，硬件仍算整个 tile，完成检查后才能读 224。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-251，Ch.47 Step 4 补上 128 线程 warpgroup，Ch.48 Step 2 对照单线程发起与硬件完整 tile。
+general reviewer 修后 scoped GO：两步各 12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/ml251-ch48-step2-r8/s2-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
+本地页 `http://localhost:4995/learning-sglang/ml-sys/ch/48-blackwell-tcgen05-mma/?step=2`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-20 · Omni-215：Ch.3 Step 8 成功打开与调用方身份
 
 - **起点与范围**：HEAD＝`16e35efa68`，工作树干净。按 direction 和上一轮报告接最老合格 **Omni-215**。原 adjudication 不在本树；独立只读探索按「通用成功卡替代事件与返回身份」定位到 Ch.3 Step 8 及 Step 7→8→9 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-215 留待固定复审。

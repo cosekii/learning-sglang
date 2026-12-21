@@ -60,24 +60,27 @@ Step 2 keeps the completed value 224 and asks who issues the tile operation. It 
 
 ## Step 2 · One issuer, then safe consumption
 
-> **In one line:** One elected thread issues the tile, then an mbarrier, a fence and a register-load wait make 224 safe for output to read.
+> **In one line:** WGMMA's 128-thread warpgroup executes together. One elected thread issues `tcgen05.mma`, then completion checks make 224 safe for output to read.
 
 ### On the stage
 
-- **ISSUE** defines an elected thread as one chosen worker. Only that thread issues `tcgen05.mma` for the whole tile. The other threads do not submit copies. The operation is asynchronous: it starts now and finishes later.
+- Ch. 47 Step 4 establishes the **WGMMA warpgroup**: four consecutive warps of 32 threads, or 128 threads executing WGMMA together. **ISSUE** changes who submits the instruction, not the operation's tile scope. One elected thread issues `tcgen05.mma`, and hardware runs the whole tile. The other threads do not submit a duplicate MMA. **Single-thread** describes issue granularity, not scalar computation or the CTA resources used. The operation is asynchronous: it starts now and finishes later. The phone keeps the same `WGMMA 4×32=128 → 1` contrast.
 - **COMMIT** keeps the same thread. `tcgen05.commit` makes one mbarrier track the asynchronous operations that thread already issued. The mbarrier is a completion tracker. A commit is not a completed MMA, so D is still not ready.
 - **MMA COMPLETE** changes only after the hardware finishes. The completed arithmetic from Step 1 is now `D=224` in TMEM, and the hardware signals completion through the mbarrier.
 - **CONSUMER GATE** completes the wait for that mbarrier, then executes `tcgen05.fence::after_thread_sync`. The wait blocks consumption until the signal. The fence orders the completion notification before the subsequent TMEM access. Only then may `tcgen05.ld` start.
 - **REGISTER LOAD** starts `tcgen05.ld`, which copies 224 from TMEM toward registers. This load is asynchronous too. `tcgen05.wait::ld` must complete before the destination registers are usable, matching Ch. 47 Step 5.
-- **OUTPUT** reveals `D=224` in registers only after the load wait. Output may then read it. The six cards remain visible in the final and reduced-motion frames, preserving `issue → commit → signal → wait + fence → load + wait → output`. The phone keeps the same order and states in shorter rows.
+- **OUTPUT** reveals `D=224` in registers only after the load wait. Output may then read it. The six cards remain visible in the final and reduced-motion frames, preserving `issue → commit → signal → wait + fence → load + wait → output`. The caption and issue card also retain the WGMMA-to-single-issue contrast in those frames. The phone keeps the same order and states in shorter rows.
 
 ### Formula and symbols
+
+$$T_{\mathrm{WGMMA}}=4\times32=128$$
 
 $$\operatorname{issue}_{1}\rightarrow\operatorname{commit}\rightarrow\operatorname{signal}\rightarrow(\operatorname{wait},\operatorname{fence})\rightarrow\operatorname{ld}+\operatorname{wait::ld}\rightarrow\operatorname{output}$$
 
 | Symbol | What it means | From where |
 |---|---|---|
-| $\operatorname{issue}_{1}$ | One elected thread issuing the whole tile | The `1 elected thread` card |
+| $T_{\mathrm{WGMMA}}$ | Threads executing WGMMA together in one warpgroup | Ch. 47 Step 4 and this step's `4×32=128` label |
+| $\operatorname{issue}_{1}$ | One elected thread issuing the whole tile; the subscript marks issue granularity | The ISSUE card's `1 elected` label |
 | $\operatorname{commit}$ | `tcgen05.commit`, which associates prior asynchronous work with an mbarrier | The same thread on the second card |
 | $\operatorname{signal}$ | Hardware completion reported through that mbarrier | The `D=224` completion card |
 | $\operatorname{wait}$ | The consumer's wait for the corresponding mbarrier | The consumer-gate card |
@@ -86,7 +89,7 @@ $$\operatorname{issue}_{1}\rightarrow\operatorname{commit}\rightarrow\operatorna
 
 ### The numbers on the stage
 
-The slide uses one elected thread and one mbarrier. It keeps the completed arithmetic value 224 from Step 1 rather than calculating it again.
+The WGMMA account is $T_{\mathrm{WGMMA}}=4\times32=128$ threads executing together. The `tcgen05.mma` account has one elected issuer, while hardware still runs the whole tile. The slide also uses one mbarrier and keeps the completed arithmetic value 224 from Step 1 rather than calculating it again.
 
 | Point in the sequence | D's state | What the consumer may do |
 |---|---|---|
@@ -99,7 +102,9 @@ These are ordering states, not elapsed times or instruction counts beyond the on
 
 ### Source and scope
 
-Single-thread issue and the completion protocol come from [Modern GPU Programming for ML Systems, “How `tcgen05.mma` Executes” and “The Accumulator in TMEM”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_tensor_cores/index.md#how-tcgen05mma-executes), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. The source states that one elected thread issues the tile, the same thread can use `tcgen05.commit` to make an mbarrier track prior operations, hardware signals completion, the consumer waits and executes `tcgen05.fence::after_thread_sync`, and `tcgen05.wait::ld` precedes use of the destination registers. [NVIDIA PTX ISA 8.7, CUDA 12.8.0](https://docs.nvidia.com/cuda/archive/12.8.0/parallel-thread-execution/index.html#tensorcore-5th-generation-instructions-tcgen05-mma) supplies the instruction names.
+The WGMMA scope comes from [Modern GPU Programming for ML Systems, “WGMMA: Four Warps Cooperate on One MMA”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#wgmma-four-warps-cooperate-on-one-mma), pinned at commit `3a24144defa6da03d4ab8a1dfcf513b18007d15f`. It specifies four consecutive warps, or 128 threads, executing `wgmma.mma_async` together.
+
+Single-thread issue and the completion protocol come from [the same book's “How `tcgen05.mma` Executes” and “The Accumulator in TMEM”](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_tensor_cores/index.md#how-tcgen05mma-executes), at the same commit. The source states that one elected thread issues the tile and hardware runs the full tile-level MMA. The same thread can use `tcgen05.commit` to make an mbarrier track prior operations, hardware signals completion, the consumer waits and executes `tcgen05.fence::after_thread_sync`, and `tcgen05.wait::ld` precedes use of the destination registers. [NVIDIA PTX ISA 8.7's warpgroup rule](https://docs.nvidia.com/cuda/archive/12.8.0/parallel-thread-execution/index.html#warpgroup) and [issue-granularity table](https://docs.nvidia.com/cuda/archive/12.8.0/parallel-thread-execution/index.html#issue-granularity), CUDA 12.8.0, distinguish collective WGMMA execution from one-thread `tcgen05.mma` and `tcgen05.commit` issue.
 
 **Not expanded in this deep dive:** the exact mbarrier wait instruction, `cta_group` layouts, descriptor fields, scale factors, timing and performance. The constructed sequence does not prove that an unsynchronized read is safe. No instruction, kernel, model or GPU ran.
 

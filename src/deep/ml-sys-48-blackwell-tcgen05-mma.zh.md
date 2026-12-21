@@ -60,24 +60,27 @@ $$D^{(2)}=D^{(1)}+P^{(2)}=32+192=224$$
 
 ## 第 2 步 · 一个发起者，再到安全消费
 
-> **一句话：** 一个当选线程发起整个 tile，随后经过 mbarrier、fence 和 register 装入等待，输出才能安全读取 224。
+> **一句话：** WGMMA 的 128 线程 warpgroup 一起执行。一个当选线程发起 `tcgen05.mma`，完成检查通过后，输出才能安全读取 224。
 
 ### 图上是什么
 
-- **ISSUE** 把当选线程解释为选出的一个计算单元。只有这个线程为整个 tile 发起 `tcgen05.mma`，其他线程不重复提交。这个操作是 async：现在开始，稍后完成。
+- 第 47 章第 4 步建立了 **WGMMA warpgroup**：连续四个 warp，每个 warp 有 32 个线程，共 128 个线程一起执行 WGMMA。**ISSUE** 改变的是谁发起指令，不是运算的 tile 范围。一个当选线程发起 `tcgen05.mma`，硬件计算整个 tile，其他线程不重复发起 MMA。**Single-thread** 说的是发起粒度，不是一个线程做标量计算，也不是它使用的 CTA 资源范围。这个操作是 async：现在开始，稍后完成。手机保留同样的 `WGMMA 4×32=128 → 1` 对照。
 - **COMMIT** 保留同一个线程。`tcgen05.commit` 让一个 mbarrier 跟踪该线程已经发起的异步操作。mbarrier 是完成跟踪器。commit 不等于 MMA 已完成，所以 D 仍未准备好。
 - **MMA COMPLETE** 只在硬件完成后改变。第 1 步的算术结果现在是 TMEM 中的 `D=224`，硬件通过 mbarrier 发出完成信号。
 - **CONSUMER GATE** 先完成对 mbarrier 的等待，再执行 `tcgen05.fence::after_thread_sync`。等待让消费者在信号前不能读取，fence 把完成通知排在后续 TMEM 访问之前。之后 `tcgen05.ld` 才能开始。
 - **REGISTER LOAD** 启动 `tcgen05.ld`，把 224 从 TMEM 装向 register。装入也是 async，必须等 `tcgen05.wait::ld` 完成，目的地 register 才能使用。这与第 47 章第 5 步相同。
-- **OUTPUT** 只在装入等待完成后显示 register 中的 `D=224`，输出随后可以读取。末相和减少动态效果的画面都保留六张卡，完整复述 `发起 → commit → 信号 → 等待 + fence → 装入 + 等待 → 输出`。手机用较短行保留同样的顺序和状态。
+- **OUTPUT** 只在装入等待完成后显示 register 中的 `D=224`，输出随后可以读取。末相和减少动态效果的画面都保留六张卡，完整复述 `发起 → commit → 信号 → 等待 + fence → 装入 + 等待 → 输出`。caption 和 ISSUE 卡在这些画面中也保留 WGMMA 与单线程发起的对照。手机用较短行保留同样的顺序和状态。
 
 ### 公式和符号
+
+$$T_{\mathrm{WGMMA}}=4\times32=128$$
 
 $$\operatorname{issue}_{1}\rightarrow\operatorname{commit}\rightarrow\operatorname{signal}\rightarrow(\operatorname{wait},\operatorname{fence})\rightarrow\operatorname{ld}+\operatorname{wait::ld}\rightarrow\operatorname{output}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $\operatorname{issue}_{1}$ | 一个当选线程为整个 tile 发起指令 | 图上的 `1 elected thread` 卡 |
+| $T_{\mathrm{WGMMA}}$ | 一个 warpgroup 中一起执行 WGMMA 的线程数 | 第 47 章第 4 步和本步的 `4×32=128` 标签 |
+| $\operatorname{issue}_{1}$ | 一个当选线程为整个 tile 发起指令，下标表示发起粒度 | ISSUE 卡上的 `1 elected` 标签 |
 | $\operatorname{commit}$ | `tcgen05.commit`，把先前的异步操作交给 mbarrier 跟踪 | 第二张卡上的同一线程 |
 | $\operatorname{signal}$ | 硬件通过 mbarrier 报告完成 | `D=224` 完成卡 |
 | $\operatorname{wait}$ | 消费者对相应 mbarrier 的等待 | 消费者门槛卡 |
@@ -86,7 +89,7 @@ $$\operatorname{issue}_{1}\rightarrow\operatorname{commit}\rightarrow\operatorna
 
 ### 代入图上的数
 
-本步使用一个当选线程和一个 mbarrier，数值沿用第 1 步已经完成的 224，不重新计算。
+WGMMA 的账是 $T_{\mathrm{WGMMA}}=4\times32=128$ 个线程一起执行。`tcgen05.mma` 只有一个当选发起者，硬件仍计算整个 tile。本步还使用一个 mbarrier，数值沿用第 1 步已经完成的 224，不重新计算。
 
 | 顺序位置 | D 的状态 | 消费者可以做什么 |
 |---|---|---|
@@ -99,7 +102,9 @@ $$\operatorname{issue}_{1}\rightarrow\operatorname{commit}\rightarrow\operatorna
 
 ### 来源和边界
 
-单线程发起与完成协议来自 [Modern GPU Programming for ML Systems 的「How `tcgen05.mma` Executes」和「The Accumulator in TMEM」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_tensor_cores/index.md#how-tcgen05mma-executes)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`。来源说明一个当选线程发起整个 tile，同一线程可用 `tcgen05.commit` 让 mbarrier 跟踪先前操作，硬件发出完成信号，消费者等待并执行 `tcgen05.fence::after_thread_sync`，使用目的地 register 前还要执行 `tcgen05.wait::ld`。指令名同时对照 [NVIDIA PTX ISA 8.7，CUDA 12.8.0](https://docs.nvidia.com/cuda/archive/12.8.0/parallel-thread-execution/index.html#tensorcore-5th-generation-instructions-tcgen05-mma)。
+WGMMA 的范围来自 [Modern GPU Programming for ML Systems 的「WGMMA: Four Warps Cooperate on One MMA」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_layout_generations/index.md#wgmma-four-warps-cooperate-on-one-mma)，固定 commit 为 `3a24144defa6da03d4ab8a1dfcf513b18007d15f`。来源指定连续四个 warp，即 128 个线程一起执行 `wgmma.mma_async`。
+
+单线程发起与完成协议来自 [同一本书的「How `tcgen05.mma` Executes」和「The Accumulator in TMEM」](https://github.com/mlc-ai/modern-gpu-programming-for-mlsys/blob/3a24144defa6da03d4ab8a1dfcf513b18007d15f/chapter_tensor_cores/index.md#how-tcgen05mma-executes)，commit 相同。来源说明一个当选线程发起整个 tile，硬件执行完整的 tile 级 MMA。同一线程可用 `tcgen05.commit` 让 mbarrier 跟踪先前操作，硬件发出完成信号，消费者等待并执行 `tcgen05.fence::after_thread_sync`，使用目的地 register 前还要执行 `tcgen05.wait::ld`。[NVIDIA PTX ISA 8.7 的 warpgroup 规则](https://docs.nvidia.com/cuda/archive/12.8.0/parallel-thread-execution/index.html#warpgroup)和[发起粒度表](https://docs.nvidia.com/cuda/archive/12.8.0/parallel-thread-execution/index.html#issue-granularity)（CUDA 12.8.0）分清 WGMMA 共同执行与 `tcgen05.mma`、`tcgen05.commit` 的单线程发起。
 
 **不在本步深入展开：** 具体的 mbarrier 等待指令、`cta_group` 布局、descriptor 字段、scale factor、耗时和性能。构造顺序不证明未经同步的读取是安全的。本例没有运行指令、kernel、模型或 GPU。
 

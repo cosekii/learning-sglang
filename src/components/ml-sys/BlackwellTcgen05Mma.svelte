@@ -11,6 +11,7 @@
     TCGEN05_SECOND_A, TCGEN05_SECOND_B,
     TCGEN05_FIRST_PARTIAL, TCGEN05_SECOND_PARTIAL, TCGEN05_FINAL_D,
     TCGEN05_ISSUING_THREADS, TCGEN05_MBARRIER_COUNT, TCGEN05_LD_WAITS,
+    WGMMA_WARPGROUP_WARPS, WGMMA_WARP_THREADS, WGMMA_WARPGROUP_THREADS,
     TCGEN05_MAP_M, TCGEN05_MAP_N, TCGEN05_MAP_ODD_M,
     TCGEN05_CG1_M64_GROUP, TCGEN05_CG1_M64_ROW, TCGEN05_CG1_M64_START, TCGEN05_CG1_M64_LANE,
     TCGEN05_CG2_M256_LOCAL, TCGEN05_CG2_M256_ODD_LOCAL,
@@ -55,10 +56,10 @@
   ];
   const completionActions: Action[] = [
     {
-      en: 'One elected thread issues the whole tile. The others submit no copies.',
-      zh: '一个当选线程发起整个 tile，其他线程不重复提交。',
-      phoneEn: '1 elected thread issues · no copies',
-      phoneZh: '1 个当选线程发起 · 不重复提交',
+      en: `${WGMMA_WARPGROUP_THREADS} WGMMA threads work together. One elected thread issues this whole tile.`,
+      zh: `${WGMMA_WARPGROUP_THREADS} 个线程一起执行 WGMMA。这里一个当选线程发起整个 tile。`,
+      phoneEn: `WGMMA ${WGMMA_WARPGROUP_THREADS} → 1 elected · whole tile`,
+      phoneZh: `WGMMA ${WGMMA_WARPGROUP_THREADS} 线程 → 1 个当选线程`,
     },
     {
       en: 'The same thread commits. An mbarrier now tracks the asynchronous MMA.',
@@ -166,8 +167,8 @@
     captionZh: `两段 K 先后更新同一块 TMEM。第一段直接写入，第二段累加。`,
     actions: accumulationActions, desktopH: 600, phoneH: 330,
   }, {
-    caption: `One thread issues the tile. Completion checks make ${TCGEN05_FINAL_D} safe to read.`,
-    captionZh: `一个线程发起整个 tile。完成检查通过后，才能读取 ${TCGEN05_FINAL_D}。`,
+    caption: `WGMMA's ${WGMMA_WARPGROUP_THREADS}-thread warpgroup executes together. Here, one elected thread issues the tile, and completion checks make ${TCGEN05_FINAL_D} safe to read.`,
+    captionZh: `第 47 章第 4 步的 ${WGMMA_WARPGROUP_THREADS} 线程 warpgroup 一起执行 WGMMA。这里一个当选线程发起 tile，完成检查通过后才能读取 ${TCGEN05_FINAL_D}。`,
     actions: completionActions, desktopH: 600, phoneH: 330,
   }, {
     caption: `cta_group chooses one CTA or a pair. These four maps place C[${TCGEN05_MAP_M},${TCGEN05_MAP_N}] differently.`,
@@ -359,13 +360,14 @@
         </g>
 
         {#if !phone}
-          <g data-mech="issue" data-state={completionState(0)} data-values={`threads=${TCGEN05_ISSUING_THREADS};tile=whole;async=start now,finish later`} class:current-field={phase === 0}>
+          <g data-mech="issue" data-state={completionState(0)} data-values={`wgmmaWarps=${WGMMA_WARPGROUP_WARPS};wgmmaThreadsPerWarp=${WGMMA_WARP_THREADS};wgmmaThreads=${WGMMA_WARPGROUP_THREADS};wgmmaScope=warpgroup;threads=${TCGEN05_ISSUING_THREADS};issue=single-thread;execution=hardware-full-tile;tile=whole;async=start now,finish later`} class:current-field={phase === 0}>
             <rect x="20" y="104" width="208" height="178" rx="10" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
             <text x="36" y="130" class="boxtitle">1 · ISSUE</text>
-            <text x="36" y="158" class="small">{TCGEN05_ISSUING_THREADS} {t('elected thread', '个当选线程')}</text>
-            <text x="36" y="184" class="small">tcgen05.mma · whole tile</text>
-            <text x="36" y="210" class="small">{t('async = start now, finish later', 'async = 现在开始，稍后完成')}</text>
-            <text x="36" y="252" class="tag">{t('other threads: no copies', '其他线程：不重复提交')}</text>
+            <text x="36" y="158" class="tiny">WGMMA · {WGMMA_WARPGROUP_WARPS}×{WGMMA_WARP_THREADS}={WGMMA_WARPGROUP_THREADS}</text>
+            <text x="36" y="184" class="tiny">{TCGEN05_ISSUING_THREADS} {t('elected', '个当选线程')} · tcgen05.mma</text>
+            <text x="36" y="210" class="small">{t('hardware runs the whole tile', '硬件计算整个 tile')}</text>
+            <text x="36" y="236" class="tag">{t('others: no duplicate MMA issue', '其他线程：不重复发起 MMA')}</text>
+            <text x="36" y="262" class="tag">{t('async = start now, finish later', 'async = 现在开始，稍后完成')}</text>
           </g>
           <g data-mech="commit" data-state={completionState(1)} data-values={`sameThread=true;mbarrier=${TCGEN05_MBARRIER_COUNT};tracks=async MMA;complete=false`} class:current-field={phase === 1}>
             <rect x="256" y="104" width="208" height="178" rx="10" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />
@@ -434,10 +436,10 @@
           <rect x="20" y="510" width="680" height="54" rx="9" fill="var(--panel)" stroke="var(--line)" />
           <text x="360" y="542" class="small" text-anchor="middle">{t('issue → commit → signal → wait + fence → load + wait → output', '发起 → commit → 信号 → 等待 + fence → 装入 + 等待 → 输出')}</text>
         {:else}
-          <g data-mech="issue" data-state={completionState(0)} data-values={`threads=${TCGEN05_ISSUING_THREADS};tile=whole;async=start now,finish later`} class:current-field={phase === 0}>
-            <rect x="6" y="58" width="288" height="30" rx="7" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
-            <text x="14" y="69" class="boxtitle">1 ISSUE · {TCGEN05_ISSUING_THREADS} {t('elected thread · no copies', '个当选线程 · 不重复提交')}</text>
-            <text x="14" y="83" class="small">{t('whole tile · async = start now, finish later', '整个 tile · async = 现在开始，稍后完成')}</text>
+          <g data-mech="issue" data-state={completionState(0)} data-values={`wgmmaWarps=${WGMMA_WARPGROUP_WARPS};wgmmaThreadsPerWarp=${WGMMA_WARP_THREADS};wgmmaThreads=${WGMMA_WARPGROUP_THREADS};wgmmaScope=warpgroup;threads=${TCGEN05_ISSUING_THREADS};issue=single-thread;execution=hardware-full-tile;tile=whole;async=start now,finish later`} class:current-field={phase === 0}>
+            <rect x="6" y="62" width="288" height="30" rx="7" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="14" y="73" class="tiny">WGMMA {WGMMA_WARPGROUP_WARPS}×{WGMMA_WARP_THREADS}={WGMMA_WARPGROUP_THREADS} → {TCGEN05_ISSUING_THREADS} {t('elected', '个当选线程')}</text>
+            <text x="14" y="87" class="small">tcgen05.mma → {t('hardware: whole tile', '硬件计算整个 tile')}</text>
           </g>
           <g data-mech="commit" data-state={completionState(1)} data-values={`sameThread=true;mbarrier=${TCGEN05_MBARRIER_COUNT};tracks=async MMA;complete=false`} class:current-field={phase === 1}>
             <rect x="6" y="94" width="288" height="30" rx="7" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} />

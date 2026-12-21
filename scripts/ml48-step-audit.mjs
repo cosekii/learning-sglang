@@ -177,7 +177,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             if (mech(kind)?.state !== expected) fail(scope, `phase ${state.phase} ${kind}=${mech(kind)?.state}, expected ${expected}`);
           }
           const expectedValues = {
-            issue: `threads=${NEGATIVE ? 2 : 1};tile=whole;async=start now,finish later`,
+            issue: `wgmmaWarps=4;wgmmaThreadsPerWarp=32;wgmmaThreads=128;wgmmaScope=warpgroup;threads=${NEGATIVE ? 2 : 1};issue=single-thread;execution=hardware-full-tile;tile=whole;async=start now,finish later`,
             commit: 'sameThread=true;mbarrier=1;tracks=async MMA;complete=false',
             'mma-complete': 'D=224;at=TMEM;signal=mbarrier',
             'consumer-gate': 'wait=done;fence=after_thread_sync;next=tcgen05.ld',
@@ -187,6 +187,16 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           for (const [kind, value] of Object.entries(expectedValues)) {
             if (mech(kind)?.value !== value) fail(scope, `${kind} values=${mech(kind)?.value}, expected ${value}`);
           }
+          if (!state.captionText.includes('WGMMA') || !state.captionText.includes('warpgroup') || !state.captionText.includes('128')) {
+            fail(scope, `phase ${state.phase} caption lost the Ch. 47 WGMMA scope`);
+          }
+          const scopeText = width === 1440 ? 'WGMMA · 4×32=128' : 'WGMMA 4×32=128 → 1';
+          const hardwareText = lang === 'zh' ? '硬件计算整个 tile' : width === 1440 ? 'hardware runs the whole tile' : 'hardware: whole tile';
+          if (!state.visibleText.includes(scopeText) || !state.visibleText.includes(hardwareText) || !state.visibleText.includes('tcgen05.mma')) {
+            fail(scope, `phase ${state.phase} WGMMA-to-tcgen05 issue contrast missing: ${scopeText} / ${hardwareText} / tcgen05.mma`);
+          }
+          const issueText = mech('issue')?.text || '';
+          if (!issueText.includes(lang === 'zh' ? '当选线程' : 'elected')) fail(scope, `phase ${state.phase} ISSUE card lost the elected issuer`);
           if (state.phase < 2 && state.visibleText.includes('D=224')) fail(scope, `phase ${state.phase} result revealed early`);
           if (state.phase < 3 && state.visibleText.includes('after_thread_sync')) fail(scope, `phase ${state.phase} fence revealed early`);
           if (state.phase < 4 && state.visibleText.includes(lang === 'zh' ? '装入中' : 'load running')) fail(scope, `phase ${state.phase} load revealed early`);
@@ -196,7 +206,7 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             for (const required of ['tcgen05.commit', 'mbarrier', 'D=224', 'after_thread_sync', 'tcgen05.ld', 'tcgen05.wait::ld', 'registers', outputRead]) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
-            if (!state.visibleText.includes(lang === 'zh' ? '个当选线程' : 'elected thread')) fail(scope, 'single issuer missing');
+            if (!`${state.visibleText} ${state.captionText}`.includes(lang === 'zh' ? '个当选线程' : 'elected thread')) fail(scope, 'single issuer missing');
             if (width < 600) {
               const electedGloss = lang === 'zh' ? '当选 = 选出的计算单元' : 'elected = chosen worker';
               const barrierGloss = lang === 'zh' ? 'mbarrier 跟踪 MMA' : 'mbarrier tracks MMA';
@@ -394,7 +404,7 @@ async function deepEntry(lang, width, height) {
     const requiredDeep = STEP === 1
       ? ['32', '192', '224', '999', 'enable-input-d', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
       : STEP === 2
-        ? ['tcgen05.commit', 'mbarrier', 'after_thread_sync', 'tcgen05.wait::ld', 'cta_group', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
+        ? ['tcgen05.commit', 'mbarrier', 'after_thread_sync', 'tcgen05.wait::ld', 'cta_group', 'WGMMA', 'warpgroup', '128', 'issue', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
         : STEP === 3
           ? ['cta_group', 'TLane', 'TCol', 'Layout B', '50', '98', '114', '130', '3a24144defa6da03d4ab8a1dfcf513b18007d15f']
           : ['SFA', 'SFB', 'warpx4', lang === 'zh' ? '组播' : 'multicast', '0–31', '96–127', 'SFK', '3a24144defa6da03d4ab8a1dfcf513b18007d15f'];
