@@ -439,13 +439,13 @@ After one request's results are complete, later inputs can reuse a fixed route t
 
 ## Step 8 · Record each open attempt before its reply
 
-> **In one sentence:** A session records each owner before awaiting its open result; cleanup confirms sink's no-op close, releases source, and lets the same name open again.
+> **In one sentence:** Both runs record each owner before awaiting its open result; `ok` returns its session identity after two confirmations, while `reused` returns the original open error after reverse cleanup.
 
 ### What the picture shows
 
 - A **session** lets later inputs reuse one fixed route. An **owner** is one stage copy on that route. The examples resolve `source → sink` once. Sink is downstream because it uses source's output, so cleanup closes sink first.
 - **`opened`** is the list of recorded open attempts. The coordinator appends an owner before awaiting its reply because that owner may allocate before its reply is lost. It does not mean “successfully opened.”
-- **SUCCESS BASELINE · `ok`:** this source-derived baseline shows the same two records followed by two open confirmations and a ready session. It is a compact comparison, not another measured test case.
+- **SUCCESS BASELINE · `ok`:** `open_route(ok)` starts with `opened=[]`. It records `[source]` before source's reply, then `[source,sink]` before sink's reply. After both confirmations, the caller receives `ok`'s session identity and the session is ready. This source-derived baseline is not another measured test case.
 - **PUBLIC PARTIAL OPEN · `reused`:** `opened=[]` becomes `[source]` before source's reply. Source confirms, then `opened=[source,sink]` appears before sink's reply. Sink's open fails. Reverse cleanup confirms closing sink with no saved hook-open state, then confirms source's close. The coordinator deletes `sessions[reused]`, returns the original open error, and permits a new opening.
 - Blue marks a confirmed open or close. Orange marks a failed operation. Grey marks an owner that has not replied yet.
 
@@ -464,18 +464,20 @@ Each close confirmation removes that owner from $U$. This example ends with $U=\
 
 ### The numbers on the stage
 
-| Phase | `opened` for `reused` | Event |
+Both runs use the same `opened` sequence: `[] → [source] → [source,sink]`. Their replies and caller outcomes diverge after the second record.
+
+| Phase | `ok` event and caller outcome | `reused` event and caller outcome |
 |---|---|---|
-| 0 | `[]` | The route is resolved once |
-| 1 | `[source]` | Source's attempt is saved before its reply |
-| 2 | `[source,sink]` | Source confirms; sink's attempt is saved before its reply |
-| 3 | `[source,sink]` | Sink's open fails |
-| 4 | `[source,sink]` | Sink's unknown-session close confirms; $U=[\mathrm{source}]$ |
-| 5 | `[source,sink]` | Source's close confirms; $U=\varnothing$ and the session is deleted |
+| 0 | `open_route(ok)` starts | The route is resolved once |
+| 1 | Source's attempt is saved before its reply | Source's attempt is saved before its reply |
+| 2 | Source confirms; sink's attempt is saved before its reply | Source confirms; sink's attempt is saved before its reply |
+| 3 | Sink confirms; `open_route(ok)` returns `ok`'s session identity to the caller | Sink's open fails |
+| 4 | The returned identity and ready session stay visible | Sink's unknown-session close confirms; $U=[\mathrm{source}]$ |
+| 5 | The returned identity and ready session stay visible | Source's close confirms; $U=\varnothing$, the session is deleted, and the original open error returns |
 
 ### Source behavior and boundaries
 
-`open_route` creates `sessions[id]` before opening owners. On an open error it awaits shielded cleanup and rethrows the original error. Cleanup deletes the session only when no cleanup error occurred.
+`open_route` creates `sessions[id]` before opening owners. After every owner confirms, it submits the terminal owner's read, starts the session pump, and returns `session.session_identity` to the caller. The read and pump stay off-stage. On an open error it awaits shielded cleanup and rethrows the original error. Cleanup deletes the session only when no cleanup error occurred.
 
 Closing an unknown session returns success as a no-op. Sink failed before saving its hook-open state, so its close confirms without running a hook close. Source really opened and then really closes. Early open failure does not wake session retry waiters because no pump exists yet.
 

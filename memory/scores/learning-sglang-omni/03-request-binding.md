@@ -66,3 +66,15 @@
 - general reviewer 初审指出图例无对应对象和整卡橙色混淆，修复后终审 **scoped GO：12/12、24/24、0＋0 洞**。真实儿童冷读未运行。
 - 本章审计 **26 entries、74 stage states、2 reduced states、8 deep states、`failures=[]`**；合并 Ch.4 后共 **52 entries、116 stage states、4 reduced states、16 deep states**，两个负控均检出。最低手机字 **10.7604 CSS px**，手机 controls 最大底边 **812.859375 < 844**。证据 `.bot/out/omni167-final/report.json`。
 - build **139 页**；本章 transcript 连跑同 SHA-256 `1329316ddabcee888614f37c16a0a40d7a6b1c32ef14d9c7f0b373e2300ae103`；Step 9 readability、deep-check、zh-check、英中目标 mobile 全过。当前模型与 reviewer 不能读取 PNG，未目检；真实 SGLang-Omni、模型、GPU、辅助技术和全站回归未运行。
+
+## 2026-12-20 · Omni-215 Step 8 成功路径身份（lane k1）
+
+**Step 8 与 Step 7→8→9 接缝 scoped GO：易读 12/12、原十二项 24/24、0 内容洞、0 最终显示洞。** 这是作者范围记录，finding 保持开放，等协调固定复审，不扩其他步或全章。
+
+- R1：两个例子都先记 source，再记 sink；两次打开都成功后，ok 把 session 身份交给调用方；reused 先关 sink，再返回原打开错误。
+- `ok` 从静态 `session ready` 改为 `open_route(ok)` 的完整过程：`opened=[] → [source] → [source,sink]`，source 和 sink 依次确认，再把 `ok` 的 session 身份交给调用方。`reused` 的反序清理、删除 session 和原打开错误保持不变。双语 ARIA、deep 和 MDX 使用同一条链。
+- 手机保留同一记录和结果，压缩为两张卡。最终 14-unit 行距通过 **>1 CSS px** 交叠门；标题到面板上边距为正，面板底边也有间距。
+- 基线 `.bot/out/omni215-baseline/report.json` 记录成功路径 **0 次状态变化**及旧结果卡问题。最终 `.bot/out/omni215-step8-audit/report.json` 为 **22 entries、74 stage（含 2 reduced）＋8 deep states、60 次机制转变、36 次成功路径转变、`failures=[]`**；最低可见字 **10.247306 CSS px**，手机 controls 最大底边 **820.71875 < 844**，`negativeControlDetected=true`。
+- general reviewer 首轮指出成功路径已闭合但手机标题越出面板和 transcript 旧文件，次轮指出手机文字行交叠；逐项修复并复测后，同一 reviewer 终审 **scoped GO：12/12、24/24、0＋0 洞**。真实儿童冷读未运行。
+- 最终 build **145 页**；transcript 双跑同 SHA-256 `8725e51f8e33dfe180a1455bbfeaf6600bf6ad2b9d25f8fd6a4a4bafe4f7ae19`，9 steps、0 flags；Step 8 readability **0**；Omni deep-check **ok（9 steps）**；zh-check **all clear**；英文章节与中文 Step 8 三宽 mobile 均通过；`git diff --check` 通过。
+- 代表图 `.bot/out/omni215-step8-audit/s8-zh-390-direct-p5.png` 已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实 session／模型／GPU、辅助技术和全站回归未运行。

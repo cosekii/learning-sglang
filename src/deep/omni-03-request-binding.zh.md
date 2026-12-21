@@ -439,13 +439,13 @@ $$E\subseteq\operatorname{keys}(P)\implies \operatorname{result}(A)=\operatornam
 
 ## 第 8 步 · 先记录打开尝试，再等回复
 
-> **一句话：** session 先记录每个 owner，再等待打开结果；清理确认 sink 关闭，真正释放 source，同一个名字就能再次开场。
+> **一句话：** 两个例子都先记录 owner，再等待打开结果；`ok` 在两次确认后返回 session 身份，`reused` 反序清理后返回原打开错误。
 
 ### 图上是什么
 
 - **session** 让后续输入复用同一条固定路线。**owner** 是这条路线上的一个 stage 副本。例子只解析一次 `source → sink`。sink 在下游，使用 source 的输出，所以清理时先关 sink。
 - **`opened`** 是打开尝试的记录。协调器在等待 owner 回复前，先把它追加到列表里，因为它可能在回复丢失前已经分配资源。这个列表不表示这些 owner 都打开成功。
-- **成功对照 · `ok`**：这个源码推演的对照例有同样的两次记录，随后两次打开都确认，session 就绪。它只是紧凑的对照，不是另一项实测。
+- **成功对照 · `ok`**：`open_route(ok)` 从 `opened=[]` 开始。它先记录 `[source]`，再等 source 回复；随后记录 `[source,sink]`，再等 sink 回复。两次打开都确认后，调用方收到 `ok` 的 session 身份，session 就绪。这是源码推演的对照例，不是另一项实测。
 - **公开部分打开测试 · `reused`**：`opened=[]` 先变成 `[source]`，再等 source 的回复。source 确认后，`opened=[source,sink]` 出现，再等 sink 的回复。sink 打开失败。反序清理先确认没有保存 hook 打开状态的 sink 关闭，再确认 source 关闭。协调器删除 `sessions[reused]`，返回原打开错误，并允许再次开场。
 - 蓝色表示打开或关闭已确认。橙色表示操作失败。灰色表示 owner 尚未回复。
 
@@ -464,18 +464,20 @@ $$O=(\mathrm{source},\mathrm{sink}),\qquad \operatorname{cleanup}(O)=\operatorna
 
 ### 代入图上的数
 
-| 相位 | `reused` 的 `opened` | 发生了什么 |
+两个例子的 `opened` 都按 `[] → [source] → [source,sink]` 变化。第二次记录后，两个例子的回复和调用方结果开始不同。
+
+| 相位 | `ok` 的事件与调用方结果 | `reused` 的事件与调用方结果 |
 |---|---|---|
-| 0 | `[]` | 路线只解析一次 |
-| 1 | `[source]` | 等 source 回复前，先保存它的尝试 |
-| 2 | `[source,sink]` | source 确认；等 sink 回复前，先保存它的尝试 |
-| 3 | `[source,sink]` | sink 打开失败 |
-| 4 | `[source,sink]` | sink 的未知 session 关闭确认，$U=[\mathrm{source}]$ |
-| 5 | `[source,sink]` | source 关闭确认，$U=\varnothing$，删除 session |
+| 0 | `open_route(ok)` 开始 | 路线只解析一次 |
+| 1 | 等 source 回复前，先保存它的尝试 | 等 source 回复前，先保存它的尝试 |
+| 2 | source 确认；等 sink 回复前，先保存它的尝试 | source 确认；等 sink 回复前，先保存它的尝试 |
+| 3 | sink 确认；`open_route(ok)` 把 `ok` 的 session 身份交给调用方 | sink 打开失败 |
+| 4 | 已返回的身份和就绪 session 保持在图上 | sink 的未知 session 关闭确认，$U=[\mathrm{source}]$ |
+| 5 | 已返回的身份和就绪 session 保持在图上 | source 关闭确认，$U=\varnothing$，删除 session，返回原打开错误 |
 
 ### 源码行为与边界
 
-`open_route` 在打开 owner 前创建 `sessions[id]`。打开出错时，它等待受保护的清理，再抛出原来的错误。只有清理本身没有错误，协调器才删除 session。
+`open_route` 在打开 owner 前创建 `sessions[id]`。全部 owner 确认后，它提交末端 owner 的 read，启动 session pump，再把 `session.session_identity` 交给调用方。read 和 pump 没有画在图上。打开出错时，它等待受保护的清理，再抛出原来的错误。只有清理本身没有错误，协调器才删除 session。
 
 关闭未知 session 会按空操作返回成功。sink 在保存 hook 打开状态前失败，所以它的关闭不执行 hook 关闭也能确认。source 真正打开过，随后也真正关闭。打开早期失败时还没有 pump，不会唤醒 session 重试等待者。
 

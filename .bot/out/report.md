@@ -1,3 +1,23 @@
+## lane k1 · 2026-12-20 · Omni-215：Ch.3 Step 8 成功打开与调用方身份
+
+- **起点与范围**：HEAD＝`16e35efa68`，工作树干净。按 direction 和上一轮报告接最老合格 **Omni-215**。原 adjudication 不在本树；独立只读探索按「通用成功卡替代事件与返回身份」定位到 Ch.3 Step 8 及 Step 7→8→9 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-215 留待固定复审。
+- **失败复现与源码**：基线 `.bot/out/omni215-baseline/report.json` 记录 `ok` 从首相起就是 `opened=[source,sink]`、两个确认和 `session ready`，成功路径 **0 次状态变化**，且缺少 `ok` 的 ARIA 身份。固定公开 `sglang-omni@91d06c70b00746c0b2b84db12a318240db360f1d` 的 `sessions.py:347-389`：`open_route` 先记录 owner 再等待；全部确认后提交 read、启动 pump，并向调用方返回 `session.session_identity`。read 和 pump 在 deep 标为图外。
+- **机制修复**：`ok` 现在逐相走过 `open_route(ok)`、`opened=[] → [source] → [source,sink]`、source 确认、sink 确认，末相保留 `open_route(ok) returned`、调用方收到 session 身份和 session 就绪。`reused` 仍走 sink 失败、反序关闭、删除 session 和返回原打开错误。双语 caption、ARIA、deep、MDX 与生成 transcript 使用同一身份链。
+- **手机与评审**：手机用两张紧凑卡保留同一记录和结果。general reviewer 首轮确认机制闭合，但指出标题越出面板和 transcript 旧文件；次轮指出手机文字行交叠。最终采用 14-unit 行距，审计改用 transcript 同样的 **>1 CSS px** 交叠阈值。reviewer 实测双语三宽 direct／previous 的标题间距为正、最大文字交叠 **0.536 CSS px**，终审 **scoped GO：Step 8 与接缝为 12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。R1：「两个例子都先记 source，再记 sink；两次打开都成功后，ok 把 session 身份交给调用方；reused 先关 sink，再返回原打开错误。」真实儿童冷读未运行。
+- **定向审计**：`.bot/out/omni215-step8-audit/report.json` 为 **22 entries、74 stage（含 2 reduced）＋8 deep states、60 次机制转变、36 次成功路径转变、`failures=[]`**，覆盖英中桌面、英文 390 px、中文 360／390／430 px、direct／previous、reduced-motion、双语三宽抽屉和 Step 8→9。最低可见字 **10.247306 CSS px**，手机 controls 最大底边 **820.71875 < 844**，`negativeControlDetected=true`。
+- **硬门**：最终 build **145 页**；transcript 双跑同 SHA-256 `8725e51f8e33dfe180a1455bbfeaf6600bf6ad2b9d25f8fd6a4a4bafe4f7ae19`、9 steps、0 flags；Step 8 readability **0**；Omni deep-check **ok（9 steps）**；zh-check **all clear**；英文章节与中文 Step 8 三宽 mobile 均通过；`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/omni215-step8-audit/s8-zh-390-direct-p5.png` 已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、真实 session／模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一单元按 direction 取 **Omni-216**；Omni-218／219 保持 P2，不在本轮插队。
+- **复看**：`http://localhost:4969/learning-sglang/omni/ch/03-request-binding/?step=8`；检查使用本树 4969 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4969`。
+
+| 步 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.3 Step 8（含 Step 7→8→9 接缝） | 两个例子都先记 source，再记 sink；两次打开都成功后，ok 把 session 身份交给调用方；reused 先关 sink，再返回原打开错误。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-215，Ch.3 Step 8 逐相展示 `open_route(ok)` 的两次记录、两次确认和调用方身份。
+general reviewer 终审 scoped GO：12/12、24/24、0＋0 洞；build 145 页，transcript 双跑同 SHA，目标检查全过。
+截图 `.bot/out/omni215-step8-audit/s8-zh-390-direct-p5.png`；PNG 目检、真实儿童冷读和真实 session／模型／GPU 未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/03-request-binding/?step=8`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-20 · Omni-214：Ch.1 Step 29 独立输入条件与完整主路径
 
 - **起点与范围**：HEAD＝`a61c234b7f`，工作树干净。按 direction 接最老合格 **Omni-214**。原 adjudication 不在本树，按台账的「两个可去条件与幸存主路径」定位到 Ch.1 Step 29 及 Step 28→29→30 接缝，不改其他步、其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-214 留待固定复审。
