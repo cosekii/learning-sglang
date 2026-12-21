@@ -397,7 +397,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 20 ? 304 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene === 38 ? 304 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene === 13 || scene === 14 ? 304 : scene >= 15 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 ? 304 : scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (scene === 0 ? 304 : scene === 30 ? 620 : scene === 26 ? 680 : scene === 34 ? (phase >= 5 ? 310 : 780) : scene === 1 ? 680 : scene === 2 ? 304 : scene === 3 ? 580 : scene === 4 ? 692 : scene === 5 || scene === 6 ? 660 : scene === 20 ? 304 : scene === 35 ? 320 : scene === 7 || scene === 8 ? 680 : scene === 29 ? 560 : scene === 9 ? 700 : scene === 10 ? 660 : scene === 28 ? 690 : scene === 31 ? 620 : scene === 38 ? 304 : scene === 39 || scene === 40 ? 302 : scene >= 38 || scene === 36 || scene === 37 ? 320 : scene === 32 || scene === 33 ? 800 : scene === 11 ? 580 : scene === 12 ? 620 : scene === 13 || scene === 14 ? 304 : scene >= 15 && scene <= 17 ? 560 : scene === 18 ? 760 : scene === 19 ? 304 : scene === 21 || scene === 24 ? 700 : scene === 22 ? 640 : scene >= 20 ? 660 : 520) : scene === 32 || scene === 33 ? 440 : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 83 : 100) + i * (phone ? 24 : 36);
@@ -1247,17 +1247,21 @@
           <g data-resolver-input={patch.source} data-value={patch.value} data-path={patch.path} data-layer={patch.layer} data-specificity={patch.specificityRank} data-depth={patch.depth}>
             <rect x="12" y={cardY} width={phone ? 252 : 308} height={phone ? 62 : 88} rx="7" fill="var(--bg)" stroke={phase === 0 ? 'var(--gen)' : 'var(--faint)'} stroke-width={phase === 0 ? 2 : 1} />
             <text x="22" y={cardY + (phone ? 10 : 14)} class="tag strong">{patch.source} · layer {patch.layer}</text>
-            <text x="22" y={cardY + (phone ? 22 : 30)} class="tag">{patch.specificity} {patch.specificityRank} · {scene === 38 ? (inputIndex === 0 ? t('every engine stage', '每个 engine stage') : t('thinker only', '只指定 thinker')) : scene === 39 ? t('one named path', '一个指定路径') : (inputIndex === 0 ? t('nested key', '嵌套键') : t('container object', '容器对象'))} · depth {patch.depth}</text>
-            <text x="22" y={cardY + (phone ? 34 : 46)} class="mono">{t('input', '输入')}: {patch.input}</text>
-            {#each patch.pathLines as line, lineIndex}
-              <text x="22" y={cardY + (phone ? 46 : 62) + lineIndex * (phone ? 12 : 16)} class="mono">{lineIndex === 0 ? '→ ' : '  '}{line}</text>
-            {/each}
+            <text x="22" y={cardY + (phone ? 24 : 30)} class="tag">{patch.specificity} {patch.specificityRank} · {scene === 38 ? (inputIndex === 0 ? t('every engine stage', '每个 engine stage') : t('thinker only', '只指定 thinker')) : scene === 39 ? t('one named path', '一个指定路径') : (inputIndex === 0 ? t('nested key', '嵌套键') : t('container object', '容器对象'))} · depth {patch.depth}</text>
+            <text x="22" y={cardY + (phone ? 38 : 46)} class="mono">{t('input', '输入')}: {patch.input}</text>
+            {#if phone}
+              <text x="22" y={cardY + 52} class="mono" style="font-size: 9.5px">{patch.path}</text>
+            {:else}
+              {#each patch.pathLines as line, lineIndex}
+                <text x="22" y={cardY + 62 + lineIndex * 16} class="mono">{lineIndex === 0 ? '→ ' : '  '}{line}</text>
+              {/each}
+            {/if}
           </g>
         {/each}
         {#if phase >= 1}
           <g data-resolver-check>
             {#each slide.checkLines as line, lineIndex}
-              <text x="12" y={(phone ? 146 : 208) + lineIndex * (phone ? 12 : 13)} class="mono strong" style="fill:var(--gen)">{t(line.en, line.zh)}</text>
+              <text x="12" y={(phone ? 146 : 208) + lineIndex * (phone ? 14 : 13)} class="mono strong" style="fill:var(--gen)">{t(line.en, line.zh)}</text>
             {/each}
           </g>
         {/if}
@@ -1373,7 +1377,7 @@
           {/if}
         {/each}
         {#if phase >= 7}
-          <text x={W / 2} y="282" text-anchor="middle" class="legend strong">{t(`${singleStageProcessCount} one-stage + 1 shared = ${COLOCATED_PROCESS_COUNT} processes`, `${singleStageProcessCount} 个单 stage + 1 个共用 = ${COLOCATED_PROCESS_COUNT} 个进程`)}</text>
+          <text x={W / 2} y={phone ? 278 : 282} text-anchor="middle" class="legend strong">{t(`${singleStageProcessCount} one-stage + 1 shared = ${COLOCATED_PROCESS_COUNT} processes`, `${singleStageProcessCount} 个单 stage + 1 个共用 = ${COLOCATED_PROCESS_COUNT} 个进程`)}</text>
         {/if}
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`This counts only the ${COLOCATED_PROCESS_COUNT} stage processes above.`, `这里只数上面 ${COLOCATED_PROCESS_COUNT} 个 stage 进程。`)}</text>

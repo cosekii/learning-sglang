@@ -21,6 +21,33 @@ general reviewer 终审 scoped GO：五步各 12/12、24/24、0＋0 洞；build 
 截图 `.bot/out/ml253-step5-final-v2/s5-zh-390-direct-final.png`；PNG 目检、真实儿童冷读和真实指令／GPU 未运行。
 本地页 `http://localhost:4994/learning-sglang/ml-sys/ch/46-tensor-memory-transfer/?step=5`（server 轮末关闭）。
 
+## lane k1 · 2026-12-21 · Omni-218／219：手机首屏与 Step 8→9 接缝
+
+- **起点与范围**：HEAD＝`261c1c7d63`，工作树干净。按上一轮报告的顺序处理两个 P2。Omni-218 只改 Ch.1 Steps 6–8 和 Step 8→9 接缝，Omni-219 只回归 Ch.23 Steps 1–4。28 章都已有页面，本轮没有新增章步。没有改其他章、其他书或 `.bot/memory/`。类型「修旧」；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，两项留待固定复审。
+- **基线**：Omni-218 的当前代码已消除旧报告中的 Step 6 超大首屏，但 reduced 矩阵仍检出 Step 6 文字交叠、Steps 7／8 在 430 px 的 controls 底边 **864.40625 > 844**，Step 9 接缝另有总结与脚注交叠。Omni-219 当前代码无需修改：英中三宽度 direct／previous 回归的 controls 最大底边只有 **809.875 < 844**。Ch.23 保持 `ready:false`，没有临时改 ready，也没有为制造 diff 改动教程。
+- **Omni-218 修复**：Step 6 的两张手机输入卡保留完整 `stages.thinker.engine.mem_fraction_static`，单行使用 inline `9.5px`，其余行距为 14 units。完整路径与 `data-path` 逐字相同，路径到卡片右边还剩 **8.340–8.466 SVG units**，360 px 最小实测字 **10.222 CSS px**。Steps 7／8 的手机高度从 320 降为 **302**，430 px controls 最大底边降为 **840.828**，panel 与脚注间距为 **1.912–2.712 CSS px**。Step 9 的手机总结基线改为 `y=278`，与共享进程卡相距 **2.544–2.948 SVG units**，与脚注相距 **2.989–3.245 SVG units**。桌面图、caption、相位、deep 和字段内容未改。
+- **独立复核**：pstack-reviewer 因配置模型不存在未运行。general reviewer 首轮给 Omni-218 **NO-GO：12/12、23/24、0 内容洞、3 最终显示洞**，指出完整路径伸出输入卡、panel 与脚注相触、Step 9 总结改撞共享进程卡。逐项修复并把这些几何关系加入审计后，同一 reviewer 复跑 **26 个独立状态**，终审 **Omni-218／219 均 scoped GO：12/12、24/24、0 内容洞、0 最终显示洞**，must-fix 0。真实儿童冷读未运行。
+- **定向审计**：Omni-218 `.bot/out/omni218-phone-after-r4/report.json` 为 **48 entries、48 stage states、failures=[]**，覆盖 Steps 6–9、英中、360／390／430 px、direct／previous 和 reduced-motion，并检查 path→card、panel→footnote、summary→card／footnote。`.bot/out/omni218-normal-matrix-r4/report.json` 为 **32 entries、64 stage states、failures=[]**，保留英中桌面与 390 px 的 phase 0／final 两态。`.bot/out/omni218-deep-after-r4/report.json` 为 **24 drawer states、failures=[]**。Omni-219 的 reduced／normal／drawer 报告分别为 **42／8／32 states，均 failures=[]**；正常动画覆盖原失败组合 en-360／430 direct。
+- **硬门**：最终 build **145 页**。Ch.1 transcript 双跑同 SHA-256 `98d136a7d723ba1c3174de6c1d2bfa01e97729271009911a3bf09a6a490e7fd8`、40 steps、0 flags；英文章节和中文 Steps 6／7／8 三宽 mobile 全过，Step 6 在最终字号下再次通过。Ch.1 zh-check **all clear**，Ch.1／23 deep-check 分别为 **ok（40／4 steps）**，目标 readability 均 **0**，`git diff --check` 通过。Ch.23 未改源码，ready-only transcript／mobile 选择器不适用，以 direct scoped 审计为准。
+- **证据边界与剩余**：代表图 `.bot/out/omni218-phone-after-r4/omni218-s6-zh-390-direct.png`、`.bot/out/omni218-normal-matrix-r4/omni218-s8-zh-390-previous.png` 和 `.bot/out/omni219-normal-matrix/omni219-s4-en-430-direct.png` 已生成。当前模型和 reviewer 都不能读取 PNG，未目检或声称视觉通过。真实儿童冷读、公开 Python 测试、真实模型／GPU、辅助技术和全站回归未运行。`node_modules` 原指向协调 checkout，只删除本目录符号链接并做本地 `npm ci --cache .bot/out/npm-cache`，package 文件未变。下一项为 **Omni-220（P2）**。
+- **复看**：`http://localhost:4969/learning-sglang/omni/ch/01-config-to-runtime/?step=6`；检查使用本树 4969 dev server，轮末关闭，复看前运行 `npx astro dev --background --port 4969`。
+
+| 步／接缝 | R1 小学生复述 | 易读分 /12 | 原十二项 /24 | 内容洞 | 最终显示洞 |
+|---|---|---:|---:|---:|---:|
+| Ch.1 Step 6 | 广播和点式补丁指向同一条完整路径，0.6 后应用并覆盖 0.3。 | 12 | 24 | 0 | 0 |
+| Ch.1 Step 7 | 两个同 rank、不同值的补丁冲突，程序在应用前报错。 | 12 | 24 | 0 | 0 |
+| Ch.1 Step 8 | 路径浅的容器先应用，再应用里面的嵌套键。 | 12 | 24 | 0 | 0 |
+| Step 8→9 | 排好顺序的配置接着启动六个进程，总结和脚注不再互相压住。 | 12 | 24 | 0 | 0 |
+| Ch.23 Step 1 | content 先放六个静音帧，再保留 A0–A2。 | 12 | 24 | 0 | 0 |
+| Ch.23 Step 2 | 先丢掉静音 primer，再把三份回答复制进固定九格。 | 12 | 24 | 0 | 0 |
+| Ch.23 Step 3 | 短请求先和长请求共享调用，结束后长请求独自完成。 | 12 | 24 | 0 | 0 |
+| Ch.23 Step 4 | 服务器内部 Client 打包 WAV，外部 cookbook 调用方解码。 | 12 | 24 | 0 | 0 |
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni-218 的 Ch.1 Steps 6–9 手机几何，并完成 Omni-219 的 Ch.23 无改动回归。
+general reviewer 修后两项均 scoped GO：各审范围 12/12、24/24、0＋0 洞；build 145 页，目标检查全过。
+截图 `.bot/out/omni218-phone-after-r4/omni218-s6-zh-390-direct.png`；PNG 目检、真实儿童冷读和真实模型／GPU 未运行。
+本地页 `http://localhost:4969/learning-sglang/omni/ch/01-config-to-runtime/?step=6`（server 轮末关闭）。
+
 ## lane k1 · 2026-12-21 · Omni-217：Ch.2 Step 9 的请求与配置身份链
 
 - **起点与范围**：HEAD＝`28a220c61b`，工作树干净。按 direction 完成 Omni-216 后接最老合格 **Omni-217**。原 adjudication 不在本树；独立只读探索按「请求／配置身份与 producer→consumer 链」定位到 Ch.2 Step 9。Step 4 已有 `17＋53＝70` 的局部计算与 SUM all-reduce，Step 9 却只有请求分发和泛化的结果卡，deep 明写部分结果交换未画。这是有现有文本支持的映射，不冒充恢复原裁决。只改本步组件、双语 deep、双语 MDX、生成 transcript 和本报告，不改其他章、其他书或 `.bot/memory/`。类型「修旧」，未处理 P2；最新回归只有 `(exit 127)`，没有可定位布局行。本段是作者修复材料，协调 finding 新增／关闭 **0／0**，Omni-217 留待固定复审。
