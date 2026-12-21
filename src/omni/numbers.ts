@@ -1772,6 +1772,26 @@ if (MOSS_VOCODER_BATCH_SHAPE.join(',') !== '12,2,5'
   || MOSS_VOCODER_S_CODES[0].join(',') !== '100,101,102,103,104,105,106,107,108,109,110,111') {
   throw new Error('MOSS vocoder must transpose two five-frame requests and stack them as [12,2,5]');
 }
+export const MOSS_PCM_STEREO = [
+  [0.5, 0.5, 0.5, 0.5],
+  [0.5, 0.5, 0.5, 0.5],
+] as const;
+export const MOSS_PCM_MONO = MOSS_PCM_STEREO[0].map((left, index) => (left + MOSS_PCM_STEREO[1][index]) / 2);
+export const MOSS_PCM_SCALED = MOSS_PCM_MONO.map((sample) => sample * 32767);
+export const MOSS_PCM_INT16 = MOSS_PCM_SCALED.map((sample) => Math.trunc(sample));
+export const MOSS_PCM_HEX = MOSS_PCM_INT16.map((sample) => sample.toString(16).padStart(4, '0'));
+export const MOSS_PCM_BYTES = MOSS_PCM_INT16.flatMap((sample) => [sample & 0xff, (sample >> 8) & 0xff]);
+export const MOSS_PCM_BYTE_LENGTH = MOSS_PCM_BYTES.length;
+export const MOSS_PCM_SAMPLE_RATE = 48000;
+export const MOSS_PCM_CHANNELS = 1;
+if (MOSS_PCM_MONO.some((sample) => sample !== 0.5)
+  || MOSS_PCM_SCALED.some((sample) => sample !== 16383.5)
+  || MOSS_PCM_INT16.some((sample) => sample !== 16383)
+  || MOSS_PCM_HEX.some((hex) => hex !== '3fff')
+  || MOSS_PCM_BYTES.join(',') !== '255,63,255,63,255,63,255,63'
+  || MOSS_PCM_BYTE_LENGTH !== 8) {
+  throw new Error('MOSS four-sample stereo excerpt must become eight little-endian PCM bytes');
+}
 export const HIGGS_SAMPLE_RATE = 24000;
 export const HIGGS_FRAME_RATE = 25;
 export const HIGGS_REAL_CODEBOOKS = 8;

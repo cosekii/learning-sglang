@@ -242,3 +242,53 @@ The streaming path stacks each slot's rows along the time dimension and validate
 Step 6 takes a constructed four-sample excerpt from `R` and follows the serving conversion into mono int16 raw PCM bytes.
 
 Sources: `sglang_omni/models/moss_tts_local/streaming_vocoder.py:220-256,416-435`; `sglang_omni/models/moss_tts/codec_session.py:168-308`; `sglang_omni/models/moss_tts/audio_tokenizer.py:1385-1417,2338-2376`; `sglang_omni/models/moss_tts_local/stages.py:365-425`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
+
+## Step 6 · Stereo floats become raw PCM bytes
+
+> **In one line:** The serving path averages stereo to mono, truncates each scaled sample to int16, and writes eight little-endian bytes for four constructed samples.
+
+### On the stage
+
+- This is a **constructed four-sample excerpt from `R`**, not a production sample count. The raw response uses `response_format=pcm`, 48 kHz, one channel, and no WAV header. `select_audio_delta` owns channel averaging; `encode_pcm` owns integer conversion.
+- The input is stereo float32 `[2,4]`: both left and right rows contain `[0.5,0.5,0.5,0.5]`. Each pair averages independently, leaving four mono values of 0.5. This is downmixing, not dropping a channel.
+- `encode_pcm` clips to `[-1,1]`, which changes nothing here, then multiplies by 32,767. Every result is `0.5 × 32767 = 16383.5`. Conversion to signed int16 truncates toward zero, giving 16,383 rather than the rounded 16,384.
+- `16383 = 0x3fff`. On this PCM16LE path, the low byte `ff` precedes the high byte `3f`. Four samples therefore produce `ff 3f ff 3f ff 3f ff 3f`, exactly eight raw bytes.
+- The final recap retains the full chapter chain: prompt rows, embedding sums and `g_t`, local decisions and stop, independent chunks, vocoder batching and stereo output, then PCM conversion. The closing question asks what chooses `R`'s frame count.
+
+### Formula
+
+$$m_i=\frac{L_i+R_i}{2}=0.5,\qquad i=0,1,2,3$$
+
+$$q_i=\operatorname{trunc}\left(\operatorname{clip}(m_i,-1,1)\times32767\right)=\operatorname{trunc}(16383.5)=16383=0x3fff$$
+
+$$\mathrm{PCM16LE}(q_i)=[q_i\bmod256,\left\lfloor q_i\div256\right\rfloor]=[\mathrm{ff},\mathrm{3f}]$$
+
+$$N_{\mathrm{bytes}}=4\times2=8$$
+
+| Symbol | What it is | Value on this slide | Source |
+|---|---|---:|---|
+| $L_i,R_i$ | Left and right float samples | Both 0.5 | Constructed excerpt |
+| $m_i$ | Mono float sample | 0.5 | Channel mean |
+| $q_i$ | Signed int16 sample | 16,383 | Truncation after scaling |
+| $N_{\mathrm{bytes}}$ | Raw PCM bytes | 8 | Four samples × two bytes |
+
+### The numbers on the stage
+
+| Transformation | Arithmetic | Result |
+|---|---|---:|
+| Stereo input | Two rows × four values | float32 `[2,4]` |
+| Channel mean | $(0.5+0.5)\div2$ | Four mono values of 0.5 |
+| Scale | $0.5\times32767$ | 16,383.5 |
+| Truncate | $\operatorname{trunc}(16383.5)$ | 16,383 |
+| Serialize | Low byte `ff`, then high byte `3f` | `ff 3f` |
+| Response | $4\times2$ bytes | 8 raw PCM bytes |
+
+### Source background · not drawn
+
+The codec and internal relay can preserve stereo. The raw streaming response documented by the cookbook instead downmixes to mono. Non-streaming output can use a different container and path. The underlying NumPy serializer uses native byte order; this chapter scopes its byte sequence to the cookbook's `s16le` PCM contract rather than claiming a universal native-endian rule. No resampling, WAV writing, playback, or latency is measured.
+
+### Next
+
+Chapter 30 follows the frame-count question into `token_count` and `max_new_tokens`: a duration hint guides generation, while the hard cap bounds it without promising an exact clip length.
+
+Sources: `docs/cookbook/moss_tts_local.md:168-186`; `sglang_omni/client/audio.py:371-413`; `sglang_omni/serve/speech_streaming.py:31-53,56-138`; `sglang_omni/serve/openai_api.py:2356-2421`. Pinned to `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`.

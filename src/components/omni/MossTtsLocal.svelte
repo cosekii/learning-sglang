@@ -5,9 +5,9 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { MOSS_PROMPT_ROWS, MOSS_PROMPT_SHAPE, MOSS_PROMPT_ROW_COUNT, MOSS_CHANNEL_COUNT, MOSS_CODEBOOK_COUNT, MOSS_AUDIO_PAD, MOSS_AUDIO_START, MOSS_PROMPT_CELL_COUNT, MOSS_EMBEDDING_LOOKUP_COUNT, MOSS_PAD_LOOKUP_COUNT, MOSS_HIDDEN_SIZE, MOSS_BACKBONE_INPUT_SHAPE, MOSS_BACKBONE_LAST_ROW_INDEX, MOSS_LOCAL_DECISION_COUNT, MOSS_LOCAL_CALL_COUNT, MOSS_CONTINUE_TOKEN, MOSS_STOP_TOKEN, MOSS_CONSTRUCTED_CONTINUE_FRAMES, MOSS_AUDIO_CODES_SHAPE, MOSS_AR_CHUNKS, MOSS_PUBLIC_AR_CHUNKS, MOSS_VOCODER_TEST_CHUNKS, MOSS_VOCODER_PRODUCTION_CHUNKS, MOSS_PUBLIC_AR_FRAME_COUNT, MOSS_VOCODER_TEST_STEADY_FRAMES, MOSS_VOCODER_PRODUCTION_STEADY_FRAMES, MOSS_VOCODER_FIRST_TEST_FRAMES, MOSS_VOCODER_BATCH_SHAPE, MOSS_VOCODER_R_CODES, MOSS_VOCODER_S_CODES, MOSS_STEREO_CHANNELS } from '../../omni/numbers';
+  import { MOSS_PROMPT_ROWS, MOSS_PROMPT_SHAPE, MOSS_PROMPT_ROW_COUNT, MOSS_CHANNEL_COUNT, MOSS_CODEBOOK_COUNT, MOSS_AUDIO_PAD, MOSS_AUDIO_START, MOSS_PROMPT_CELL_COUNT, MOSS_EMBEDDING_LOOKUP_COUNT, MOSS_PAD_LOOKUP_COUNT, MOSS_HIDDEN_SIZE, MOSS_BACKBONE_INPUT_SHAPE, MOSS_BACKBONE_LAST_ROW_INDEX, MOSS_LOCAL_DECISION_COUNT, MOSS_LOCAL_CALL_COUNT, MOSS_CONTINUE_TOKEN, MOSS_STOP_TOKEN, MOSS_CONSTRUCTED_CONTINUE_FRAMES, MOSS_AUDIO_CODES_SHAPE, MOSS_AR_CHUNKS, MOSS_PUBLIC_AR_CHUNKS, MOSS_VOCODER_TEST_CHUNKS, MOSS_VOCODER_PRODUCTION_CHUNKS, MOSS_PUBLIC_AR_FRAME_COUNT, MOSS_VOCODER_TEST_STEADY_FRAMES, MOSS_VOCODER_PRODUCTION_STEADY_FRAMES, MOSS_VOCODER_FIRST_TEST_FRAMES, MOSS_VOCODER_BATCH_SHAPE, MOSS_VOCODER_R_CODES, MOSS_VOCODER_S_CODES, MOSS_STEREO_CHANNELS, MOSS_PCM_STEREO, MOSS_PCM_MONO, MOSS_PCM_SCALED, MOSS_PCM_INT16, MOSS_PCM_HEX, MOSS_PCM_BYTES, MOSS_PCM_BYTE_LENGTH, MOSS_PCM_SAMPLE_RATE, MOSS_PCM_CHANNELS } from '../../omni/numbers';
 
-  type Scene = 'prompt' | 'embedding' | 'local' | 'chunks' | 'vocoder';
+  type Scene = 'prompt' | 'embedding' | 'local' | 'chunks' | 'vocoder' | 'pcm';
   type Step = {
     scene: Scene;
     caption: string;
@@ -66,6 +66,15 @@
     phoneTitle: '[12,5] × 2 → [12,2,5]',
     phoneTitleZh: '[12,5] × 2 → [12,2,5]',
     phases: ['rows', 'strip', 'slot-r', 'slot-s', 'stack', 'decode', 'waveform'],
+  }, {
+    scene: 'pcm',
+    caption: 'The response averages stereo to mono, then truncates 0.5 × 32,767 to 16,383. Four samples become eight raw PCM bytes.',
+    captionZh: '响应先把立体声平均成单声道，再把 0.5 × 32,767 截断为 16,383。四个采样得到 8 字节 raw PCM。',
+    title: 'STEREO FLOATS → MONO INT16 → RAW PCM',
+    titleZh: '立体声浮点数 → 单声道 int16 → raw PCM',
+    phoneTitle: '0.5 → 16383 → ff 3f',
+    phoneTitleZh: '0.5 → 16383 → ff 3f',
+    phases: ['stereo', 'mono', 'scale', 'int16', 'bytes', 'recap', 'question'],
   }];
 
   let step = $state(0);
@@ -108,7 +117,7 @@
 
   const finalPhase = $derived(cur.phases.length - 1);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? (cur.scene === 'chunks' || cur.scene === 'vocoder' ? 500 : cur.scene === 'local' ? 480 : cur.scene === 'embedding' ? 460 : 450) : 500);
+  const H = $derived(phone ? (cur.scene === 'chunks' || cur.scene === 'vocoder' || cur.scene === 'pcm' ? 500 : cur.scene === 'local' ? 480 : cur.scene === 'embedding' ? 460 : 450) : 500);
   const visibleRows = $derived(phase < 2 ? 0 : phase === 2 ? 3 : phase === 3 ? 6 : MOSS_PROMPT_ROW_COUNT);
   const audioStartReady = $derived(phase >= 5);
   const batchStripped = $derived(phase >= 6);
@@ -158,11 +167,14 @@
   const vocoderBatchReady = $derived(cur.scene === 'vocoder' && phase >= 4);
   const vocoderDecodeReady = $derived(cur.scene === 'vocoder' && phase >= 5);
   const vocoderWaveformReady = $derived(cur.scene === 'vocoder' && phase >= 6);
+  const pcmStage = $derived(cur.scene !== 'pcm' ? 'not-applicable' : cur.phases[phase]);
+  const pcmRecapReady = $derived(cur.scene === 'pcm' && phase >= 5);
+  const durationQuestionReady = $derived(cur.scene === 'pcm' && phase >= 6);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-prompt-rows={visibleRows} data-audio-start={audioStartReady} data-batch-stripped={batchStripped} data-handoff={handoffReady} data-embedding-lookups={embeddingLookupCount} data-embedding-pads={embeddingPadCount} data-embedding-sum={embeddingSumReady} data-backbone-matrix={backboneMatrixReady} data-global-latent={globalLatentReady} data-local-calls={localCallCount} data-decisions={decisionCount} data-continue-frames={continueFrameCount} data-stop-discarded={stopReady} data-audio-code-shape={compareReady ? MOSS_AUDIO_CODES_SHAPE.join(',') : 'pending'} data-ar-sent-frames={arSentFrames} data-ar-visible-chunks={arVisibleChunks} data-vocoder-sent-frames={vocoderSentFrames} data-vocoder-visible-chunks={vocoderVisibleChunks} data-public-seven={publicSevenReady} data-production-chunks={productionChunksReady} data-chunk-compare={chunkCompareReady} data-vocoder-strip={vocoderStripReady} data-vocoder-slot-r={vocoderSlotRReady} data-vocoder-slot-s={vocoderSlotSReady} data-vocoder-batch-shape={vocoderBatchReady ? MOSS_VOCODER_BATCH_SHAPE.join(',') : 'pending'} data-vocoder-decode={vocoderDecodeReady} data-vocoder-waveform={vocoderWaveformReady}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption} data-prompt-rows={visibleRows} data-audio-start={audioStartReady} data-batch-stripped={batchStripped} data-handoff={handoffReady} data-embedding-lookups={embeddingLookupCount} data-embedding-pads={embeddingPadCount} data-embedding-sum={embeddingSumReady} data-backbone-matrix={backboneMatrixReady} data-global-latent={globalLatentReady} data-local-calls={localCallCount} data-decisions={decisionCount} data-continue-frames={continueFrameCount} data-stop-discarded={stopReady} data-audio-code-shape={compareReady ? MOSS_AUDIO_CODES_SHAPE.join(',') : 'pending'} data-ar-sent-frames={arSentFrames} data-ar-visible-chunks={arVisibleChunks} data-vocoder-sent-frames={vocoderSentFrames} data-vocoder-visible-chunks={vocoderVisibleChunks} data-public-seven={publicSevenReady} data-production-chunks={productionChunksReady} data-chunk-compare={chunkCompareReady} data-vocoder-strip={vocoderStripReady} data-vocoder-slot-r={vocoderSlotRReady} data-vocoder-slot-s={vocoderSlotSReady} data-vocoder-batch-shape={vocoderBatchReady ? MOSS_VOCODER_BATCH_SHAPE.join(',') : 'pending'} data-vocoder-decode={vocoderDecodeReady} data-vocoder-waveform={vocoderWaveformReady} data-pcm-stage={pcmStage} data-pcm-recap={pcmRecapReady} data-duration-question={durationQuestionReady}>
       {#if !reducedMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={phone ? 8 : 18} label={t('loops', '循环')} />{/if}
       {#if cur.scene === 'prompt'}
       <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
@@ -389,6 +401,59 @@
       <text x={W / 2} y={phone ? 446 : 440} text-anchor="middle" class="result" opacity={vocoderWaveformReady ? 1 : 0}>{t(phone ? 'R → [2,S_R] · S → [2,S_S] · stereo float32' : 'R → stereo float32 [2,S_R] · S → stereo float32 [2,S_S]', phone ? 'R → [2,S_R] · S → [2,S_S] · 立体声 float32' : 'R → 立体声 float32 [2,S_R] · S → 立体声 float32 [2,S_S]')}</text>
       <text x={W / 2} y={phone ? 470 : 466} text-anchor="middle" class="result" opacity={vocoderWaveformReady ? 1 : 0}>{t(phone ? 'How do floats become HTTP bytes?' : 'How do float waveform values become HTTP bytes?', phone ? '浮点采样怎样变成 HTTP 字节？' : '浮点波形值怎样变成 HTTP 字节？')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'S_R and S_S symbolic · no sample count' : 'S_R and S_S stay symbolic · no production sample count', phone ? 'S_R、S_S 用符号表示 · 无采样数' : 'S_R、S_S 保持符号 · 不写生产采样数')}</text>
+      {:else if cur.scene === 'pcm'}
+      <text x={phone ? 18 : 30} y={phone ? 20 : 30} class="title">{t(phone ? cur.phoneTitle : cur.title, phone ? cur.phoneTitleZh : cur.titleZh)}</text>
+      <text x={phone ? 18 : 30} y={phone ? 38 : 54} class="small">{t(phone ? 'constructed R excerpt · not a sample count' : 'Constructed four-sample excerpt from R · not a production sample count', phone ? '构造 R 片段 · 不是生产采样数' : 'R 的四采样构造片段 · 不是生产采样数')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 56 : 76} class="small">{t(phone ? 'blue = R values · response_format = pcm' : 'Blue = R’s float32 values · response_format = pcm', phone ? '蓝 = R 的浮点值 · response_format = pcm' : '蓝 = R 的 float32 值 · response_format = pcm')}</text>
+      <text x={phone ? 18 : 30} y={phone ? 72 : 96} class="small">{t(phone ? 'mean channels first, then int16' : 'select_audio_delta averages channels; encode_pcm writes int16', phone ? '先平均通道，再写 int16' : 'select_audio_delta 先平均通道，encode_pcm 再写 int16')}</text>
+
+      <g data-pcm-stereo>
+        <rect x={phone ? 18 : 30} y={phone ? 86 : 100} width={phone ? 264 : 660} height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+        {#each MOSS_PCM_STEREO as channel, channelIndex}
+          <text x={phone ? 28 : 48} y={(phone ? 106 : 120) + channelIndex * 24} class="code">{channelIndex === 0 ? 'L' : 'R'}</text>
+          {#each channel as sample, index}
+            <rect x={(phone ? 62 : 130) + index * (phone ? 45 : 70)} y={(phone ? 96 : 110) + channelIndex * 24} width={phone ? 40 : 62} height="18" rx="3" fill="var(--bg)" stroke="var(--accent)" />
+            <text x={(phone ? 82 : 161) + index * (phone ? 45 : 70)} y={(phone ? 109 : 123) + channelIndex * 24} text-anchor="middle" class="code">{sample}</text>
+          {/each}
+        {/each}
+        <text x={phone ? 272 : 672} y={phone ? 140 : 154} text-anchor="end" class="code">stereo [2,4]</text>
+      </g>
+      <g data-pcm-mono opacity={phase >= 1 ? 1 : 0.12}>
+        <rect x={phone ? 18 : 30} y={phone ? 156 : 170} width={phone ? 264 : 660} height={phone ? 44 : 50} rx="8" fill="var(--bg)" stroke="var(--accent)" />
+        <text x={W / 2} y={phone ? 176 : 192} text-anchor="middle" class="code">mono[i] = (L[i] + R[i]) ÷ 2</text>
+        <text x={W / 2} y={phone ? 194 : 214} text-anchor="middle" class="code">[{MOSS_PCM_MONO.join(', ')}]</text>
+      </g>
+      <g data-pcm-scale opacity={phase >= 2 ? 1 : 0.12}>
+        <rect x={phone ? 18 : 30} y={phone ? 212 : 232} width={phone ? 264 : 660} height={phone ? 44 : 50} rx="8" fill="var(--bg)" stroke="var(--accent)" />
+        <text x={W / 2} y={phone ? 232 : 254} text-anchor="middle" class="code">0.5 × 32767 = {MOSS_PCM_SCALED[0]}</text>
+        <text x={W / 2} y={phone ? 250 : 276} text-anchor="middle" class="code" opacity={phase >= 3 ? 1 : 0.12}>trunc → {MOSS_PCM_INT16.join(', ')}</text>
+      </g>
+      <g data-pcm-bytes opacity={phase >= 4 ? 1 : 0.12}>
+        <rect x={phone ? 18 : 30} y={phone ? 268 : 294} width={phone ? 264 : 660} height="50" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={W / 2} y={phone ? 290 : 316} text-anchor="middle" class="code">16383 = 0x{MOSS_PCM_HEX[0]} → low ff + high 3f = ff 3f</text>
+        <text x={W / 2} y={phone ? 310 : 336} text-anchor="middle" class="code">ff 3f × 4 = {MOSS_PCM_BYTE_LENGTH} raw bytes · PCM16LE on this path</text>
+      </g>
+
+      <g data-chapter-recap opacity={pcmRecapReady ? 1 : 0}>
+        {#if !phone}
+          <text x="30" y="370" class="code">1 prompt_rows[9,13]</text>
+          <text x="30" y="392" class="code">2 sum 13 → [9,2560] → g_t</text>
+          <text x="30" y="414" class="code">3 12 calls + 13 decisions · 23 frames / stop +0</text>
+          <text x="380" y="370" class="code">4 AR [1,5,5,5,5,2] · VOC [5,10,8] / [5,18]</text>
+          <text x="380" y="392" class="code">5 [12,5] × 2 → [12,2,5] → stereo</text>
+          <text x="380" y="414" class="code">6 0.5 → 16383 → ff 3f × 4 = 8 bytes</text>
+        {/if}
+        {#if phone}
+          <text x="18" y="338" class="code">1 prompt_rows[9,13]</text>
+          <text x="18" y="358" class="code">2 sum 13 → [9,2560] → g_t</text>
+          <text x="18" y="378" class="code">3 12 calls + 13 decisions · 23 / stop +0</text>
+          <text x="18" y="398" class="code">4 AR [1,5,5,5,5,2] · VOC [5,10,8] / [5,18]</text>
+          <text x="18" y="418" class="code">5 [12,5] × 2 → [12,2,5] → stereo</text>
+          <text x="18" y="438" class="code">6 0.5 → 16383 → ff 3f × 4 = 8 B</text>
+        {/if}
+      </g>
+      <text x={W / 2} y={phone ? 462 : 452} text-anchor="middle" class="result" opacity={durationQuestionReady ? 1 : 0}>{t(phone ? 'Next: what chooses R’s frame count?' : 'Next: what chooses how many frames R produces?', phone ? '下一章：什么决定 R 的帧数？' : '下一章：什么决定 R 生成多少帧？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? '48 kHz · mono int16 · no WAV header' : 'response_format = pcm · 48 kHz · 1 channel · int16 · no WAV header', phone ? '48 kHz · 单声道 int16 · 无 WAV 头' : 'response_format = pcm · 48 kHz · 单声道 int16 · 无 WAV 头')}</text>
       {/if}
     </svg>
   </div>

@@ -25,6 +25,10 @@ Step 4 keeps the two chunk boundaries independent. AR transport sends the first 
 
 Step 5 opens the first five-frame vocoder test chunk. `R` uses `R_t[c]=t+c`; a second constructed request `S` uses `S_t[c]=100+t+c`, for `t=0…4` and `c=0…11`. Removing the control column leaves 12 codes per frame. Each request transposes `[5,12]` into `[12,5]`; stacking the two slots gives `[12,2,5]`. The quantizer and streaming decoder read the batch with separate per-slot state and return separate stereo float32 waveforms `[2,S_R]` and `[2,S_S]`. The sample lengths remain symbolic (`sglang_omni/models/moss_tts_local/streaming_vocoder.py:220-256,416-435`; `sglang_omni/models/moss_tts/codec_session.py:168-308`; `sglang_omni/models/moss_tts/audio_tokenizer.py:1385-1417,2338-2376`). Non-streaming padding and permutation stay in the deep dive rather than being drawn as the streaming path.
 
+Step 6 uses a constructed `[2,4]` excerpt whose eight float32 values are all 0.5. `select_audio_delta` averages each stereo pair into four mono 0.5 values. `encode_pcm` clips without changing them, computes `0.5 × 32767 = 16383.5`, and truncates to int16 16,383. On the documented PCM16LE path, `0x3fff` becomes low byte `ff` then high byte `3f`, so four samples produce eight raw bytes (`sglang_omni/client/audio.py:371-413`; `sglang_omni/serve/speech_streaming.py:31-53,56-138`; `docs/cookbook/moss_tts_local.md:168-186`). The response uses `response_format=pcm`, 48 kHz, one channel, and no WAV header. The underlying NumPy native-endian detail stays in the deep dive; this chapter does not generalize it into a universal rule.
+
+Source coverage: Step 1 forms `prompt_rows[9,13]`; Step 2 derives `[9,2560]` and `g_t`; Step 3 shows 12 local calls, 13 decisions and stop; Step 4 separates AR and vocoder schedules; Step 5 derives `[12,2,5]` and separate stereo outputs; Step 6 derives the eight PCM bytes. The closing question is what chooses `R`'s frame count. Chapter 30 answers with the duration hint and the hard cap.
+
 Code references in this chapter pin to `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df011d6e71a4`.
 
 </details>
@@ -43,6 +47,10 @@ Code references in this chapter pin to `sglang-omni origin/main@cb19f90d9f921019
 第 4 步保持两种分块边界独立。AR 传输立即发第一帧，随后每五帧发一次，完成时发尾部，因此 R 的 23 帧得到 `[1,5,5,5,5,2]`。独立的公开七帧 fixture 得到 `[1,5,1]`，并明确标为不是 R。vocoder 测试设置用 initial 5、steady 10，得到 `[5,10,8]`；生产 steady 25 对同样的构造输入得到 `[5,18]`。四个数组都保留各自的输入帧数（`sglang_omni/models/moss_tts_local/model_runner.py:70-103`；`tests/unit_test/moss_tts_local/test_pipeline.py:1800-1858`；`sglang_omni/models/moss_tts_local/streaming_vocoder.py:61-77,375-448`；`tests/unit_test/moss_tts_local/test_streaming_vocoder.py:317-339`）。这些是调度计数，不是共用时间线或延迟测量。
 
 第 5 步打开测试的第一块五帧 vocoder。R 使用 `R_t[c]=t+c`；另一个构造请求 S 使用 `S_t[c]=100+t+c`，其中 `t=0…4`、`c=0…11`。去掉控制列后，每帧有 12 个码。每个请求把 `[5,12]` 转置成 `[12,5]`；叠放两个 slot 得到 `[12,2,5]`。quantizer 和流式 decoder 以各自独立的 slot 状态读取 batch，分别返回立体声 float32 波形 `[2,S_R]` 和 `[2,S_S]`。采样长度保持符号（`sglang_omni/models/moss_tts_local/streaming_vocoder.py:220-256,416-435`；`sglang_omni/models/moss_tts/codec_session.py:168-308`；`sglang_omni/models/moss_tts/audio_tokenizer.py:1385-1417,2338-2376`）。非流式 padding 和置换只放在深入讲解，不画成流式路径。
+
+第 6 步使用一个 `[2,4]` 构造片段，其中八个 float32 值都是 0.5。`select_audio_delta` 把每对立体声值平均成四个 0.5 的单声道值。`encode_pcm` 裁剪但不改变这些值，计算 `0.5 × 32767 = 16383.5`，再截断为 int16 16,383。在文档的 PCM16LE 路径上，`0x3fff` 先写低字节 `ff`，再写高字节 `3f`，四个采样因此得到八个 raw 字节（`sglang_omni/client/audio.py:371-413`；`sglang_omni/serve/speech_streaming.py:31-53,56-138`；`docs/cookbook/moss_tts_local.md:168-186`）。响应使用 `response_format=pcm`、48 kHz、单声道，没有 WAV 头。底层 NumPy 的本机字节序细节只放在深入讲解，本章不把它泛化成通用规则。
+
+来源覆盖：第 1 步形成 `prompt_rows[9,13]`；第 2 步推导 `[9,2560]` 和 `g_t`；第 3 步展示 12 次 local 调用、13 次决策和 stop；第 4 步分开 AR 与 vocoder 日程；第 5 步推导 `[12,2,5]` 和独立的立体声输出；第 6 步推导八个 PCM 字节。收尾的问题是什么决定 R 的帧数。第 30 章用 duration 提示和硬上限回答。
 
 本章代码出处固定到 `sglang-omni origin/main@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
 

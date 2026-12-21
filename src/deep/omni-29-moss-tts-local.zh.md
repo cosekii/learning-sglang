@@ -242,3 +242,53 @@ $$\mathrm{decode}([12,2,5])\longrightarrow\begin{cases}R:\mathrm{float32}[2,S_R]
 第 6 步取 R 的一个四采样构造片段，跟随服务层把它转换成单声道 int16 raw PCM 字节。
 
 来源：`sglang_omni/models/moss_tts_local/streaming_vocoder.py:220-256,416-435`；`sglang_omni/models/moss_tts/codec_session.py:168-308`；`sglang_omni/models/moss_tts/audio_tokenizer.py:1385-1417,2338-2376`；`sglang_omni/models/moss_tts_local/stages.py:365-425`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
+
+## 第 6 步 · 立体声浮点数变成 raw PCM 字节
+
+> **一句话：** 服务层把立体声平均成单声道，再把缩放后的采样截断为 int16，给四个构造采样写出八个小端字节。
+
+### 图上是什么
+
+- 这是 **R 的四采样构造片段**，不是生产采样数。raw 响应使用 `response_format=pcm`、48 kHz、单声道，没有 WAV 头。`select_audio_delta` 负责通道平均，`encode_pcm` 负责整数转换。
+- 输入是立体声 float32 `[2,4]`：左右两行都为 `[0.5,0.5,0.5,0.5]`。每对左右值独立取平均，得到四个 0.5 的单声道值。这是 downmix，不是丢掉一个通道。
+- `encode_pcm` 先裁剪到 `[-1,1]`，本例没有值改变，再乘 32,767。每个结果是 `0.5 × 32767 = 16383.5`。转成有符号 int16 时向零截断，得到 16,383，而不是四舍五入后的 16,384。
+- `16383 = 0x3fff`。在这条 PCM16LE 路径上，低字节 `ff` 在高字节 `3f` 前。四个采样因此得到 `ff 3f ff 3f ff 3f ff 3f`，恰好八个 raw 字节。
+- 末相保留全章链条：prompt 行、embedding 求和与 `g_t`、local 决策与 stop、独立分块、vocoder 合批与立体声输出，最后是 PCM 转换。收尾问什么决定 R 的帧数。
+
+### 公式
+
+$$m_i=\frac{L_i+R_i}{2}=0.5,\qquad i=0,1,2,3$$
+
+$$q_i=\operatorname{trunc}\left(\operatorname{clip}(m_i,-1,1)\times32767\right)=\operatorname{trunc}(16383.5)=16383=0x3fff$$
+
+$$\mathrm{PCM16LE}(q_i)=[q_i\bmod256,\left\lfloor q_i\div256\right\rfloor]=[\mathrm{ff},\mathrm{3f}]$$
+
+$$N_{\mathrm{bytes}}=4\times2=8$$
+
+| 符号 | 是什么 | 本步的值 | 从哪来 |
+|---|---|---:|---|
+| $L_i,R_i$ | 左右浮点采样 | 都是 0.5 | 构造片段 |
+| $m_i$ | 单声道浮点采样 | 0.5 | 通道均值 |
+| $q_i$ | 有符号 int16 采样 | 16,383 | 缩放后截断 |
+| $N_{\mathrm{bytes}}$ | raw PCM 字节数 | 8 | 四个采样 × 两字节 |
+
+### 代入图上的数
+
+| 变换 | 算式 | 结果 |
+|---|---|---:|
+| 立体声输入 | 两行 × 四个值 | float32 `[2,4]` |
+| 通道均值 | $(0.5+0.5)\div2$ | 四个 0.5 单声道值 |
+| 缩放 | $0.5\times32767$ | 16,383.5 |
+| 截断 | $\operatorname{trunc}(16383.5)$ | 16,383 |
+| 序列化 | 低字节 `ff`，再高字节 `3f` | `ff 3f` |
+| 响应 | $4\times2$ 字节 | 8 个 raw PCM 字节 |
+
+### 源码背景 · 未画出
+
+codec 和内部 relay 可以保留立体声；cookbook 记录的 raw 流式响应则 downmix 成单声道。非流式输出可以使用其他容器和路径。底层 NumPy 序列化使用本机字节序；本章的字节序列只限定于 cookbook 的 `s16le` PCM 合同，不声称通用的本机字节序规则。本章不重采样、不写 WAV、不播放，也不测延迟。
+
+### 接下来
+
+第 30 章沿帧数问题进入 `token_count` 和 `max_new_tokens`：duration 只提示生成，硬上限负责限制，二者都不保证精确音频时长。
+
+来源：`docs/cookbook/moss_tts_local.md:168-186`；`sglang_omni/client/audio.py:371-413`；`sglang_omni/serve/speech_streaming.py:31-53,56-138`；`sglang_omni/serve/openai_api.py:2356-2421`。固定到 `sglang-omni@cb19f90d9f921019a196bdb86a55df011d6e71a4`。
