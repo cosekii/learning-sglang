@@ -60,26 +60,28 @@ $$L=127\times8{,}192+128=1{,}040{,}512\ \text{B}\approx0.992\ \text{MiB}$$
 
 ## 第 2 步 · descriptor 保存寻址规则
 
-> **一句话：** descriptor 保存寻址信息，独立的 box 起点坐标决定在哪里使用它，从而重现全部 128 个行起点，但不发起拷贝。
+> **一句话：** 主机程序根据 descriptor 字段创建不透明的 tensor map；独立坐标选择两个不同的 tile，但不发起拷贝。
 
 ### 图上是什么
 
-- 左面板只引入一个新术语：**descriptor** 是保存的寻址规则，其他部分使用白话标签。这里的四字段视图是 tensor map 的教学简化，不表示编码后的对象只有这四个字段。NVIDIA 把实际 tensor map 定义为 128-byte 不透明对象。
-- **首地址** 是 `A[0,0]` 的字节地址；实现称之为 `base` 或 `globalAddress`，下文公式记作 $B$。本例保留符号，不编造指针值，并要求它按 16 bytes 对齐。**完整形状** 按 descriptor 的维度顺序数元素：`列 = 4,096`，`行 = 128`。对应的 CUDA 字段是 `globalDim = {4,096, 128}`，不是显示顺序的 `128 × 4,096`。
-- **整行跨距** 是相邻完整行起点的字节距离，实现称之为 `globalStrides`。这个二维例只有一项：`globalStrides = {8,192 B}`，由 `4,096 × 2 B` 得出。它不是选中行段后面的 `8,064 B` 未选间隔。
-- **tile shape** 也按 descriptor 顺序写：`boxDim = {64, 128}`，即 64 列、128 行。**tile 起点** 是独立坐标 `(列 0, 行 0)`，即 `tensorCoords = {0, 0}`。它单独放在 descriptor 面板外的卡片里，决定 tile 从哪里开始，不是另一项保存的 global stride。
-- 右面板保留第 1 步的完整 A 和四个示例行段，偏移不变。最后的公式用保存的字段重现这些起点。手机使用行起点特化式 `address(0,r) = row start(r) = 首地址 + r × 8,192 B`，桌面还显示列项。蓝色每次只标一个正在使用的部分：重复规则、首地址与完整形状、整行跨距、tile shape，最后是寻址公式。
-- 收尾问谁使用这份保存的规则。图上没有拷贝箭头、shared-memory tile 或完成标记。本步只构造字段，没有编码 descriptor、发起 `cp.async.bulk.tensor` 或运行 GPU。
+- **descriptor** 是保存的寻址规则。舞台上的四字段视图是教学简化，不是编码对象的实际布局。随后标蓝的记录点名创建者：**host program**，也就是在 CPU 上运行的程序，调用 `cuTensorMapEncodeTiled`。这个调用创建 `tensorMap`，一个不透明的 128-byte 对象。descriptor 是教学视图，tensorMap 是后续 PTX 指令消费的对象。
+- **B** 是 `A[0,0]` 的首字节地址，使用符号值并按 16 bytes 对齐。`globalDim = {4,096, 128}` 按 descriptor 顺序给出完整形状：先列后行，单位是元素，不是显示顺序的 `128 × 4,096`。
+- `globalStrides = {8,192 B}` 是整行跨距，由 `4,096 × 2 B` 得出，不是选中行段后面的 `8,064 B` 未选间隔。
+- `boxDim = {64, 128}` 按同样的先列后行顺序给出 tile shape。**tile 起点** 是独立输入 `tensorCoords = {0, 0}`，不是保存的 global stride。右面板保留第 1 步的完整 A 和四个示例行段，寻址公式重现原来的每个行起点。
+- 最后标蓝的卡片保持同一个 tensorMap，改用第二个坐标 `tensorCoords = {64, 0}`。它选择第 64–127 列，不再是第 0–63 列。第 0 行起点变成 `B + 64 × 2 B = B + 128 B`；后续行仍加上同一个 8,192 B 跨距的倍数。桌面和手机的终相及 reduced-motion 都保留这个第二坐标。
+- 蓝色每次只标一个对象：重复规则、主机创建、首地址与形状、跨距、tile shape 与第一坐标、寻址公式，最后是第二坐标。收尾比较第二坐标，不发起拷贝。整个流程是构造的；没有真正编码 descriptor，也没有发起 `cp.async.bulk.tensor` 或运行 GPU。
 
 ### 公式和符号
 
 $$e=2\ \text{B},\qquad S=4{,}096e=8{,}192\ \text{B}$$
 
-$$G=(4{,}096,128),\qquad Q=(64,128),\qquad q=(0,0)$$
+$$G=(4{,}096,128),\qquad Q=(64,128),\qquad q_0=(0,0),\qquad q_1=(64,0)$$
 
 $$\operatorname{addr}(c,r)=B+ce+rS$$
 
 $$\operatorname{rowStart}(r)=\operatorname{addr}(0,r)=B+rS$$
+
+$$\operatorname{boxStart}(q_1)=B+64e=B+128\ \text{B}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -88,7 +90,9 @@ $$\operatorname{rowStart}(r)=\operatorname{addr}(0,r)=B+rS$$
 | $S$ | 相邻完整行起点的字节距离 | 图上的 $4{,}096e$ |
 | $G$ | `globalDim`，按 descriptor 顺序排列的完整形状 | 图上先 4,096 列，再 128 行 |
 | $Q$ | `boxDim`，按 descriptor 顺序排列的 tile 形状 | 图上先 64 列，再 128 行 |
-| $q$ | `tensorCoords`，box 的起始列和行 | 图上的 $(0,0)$ |
+| $q_0$ | 第一个 `tensorCoords`，选择第 0–63 列 | 图上的 $(0,0)$ |
+| $q_1$ | 同一 tensorMap 下的第二个 `tensorCoords`，选择第 64–127 列 | 末相卡片上的 $(64,0)$ |
+| $\operatorname{boxStart}(q_1)$ | 第二个 tile 第 0 行的起始字节地址 | $B+64e$ |
 | $c,r$ | 选中 box 内从 0 开始的列和行 | $0\le c<64$，$0\le r<128$ |
 | $\operatorname{addr}(c,r)$ | 一个选中值的字节地址；图上的 `address(c,r)` | 本例的非交织、逐项遍历布局 |
 | $\operatorname{rowStart}(r)$ | 选中行 $r$ 的起始字节地址；图上的 `row start(r)` | 在寻址公式中令 $c=0$ |
@@ -104,11 +108,13 @@ $$\operatorname{rowStart}(r)=\operatorname{addr}(0,r)=B+rS$$
 | 第 2 行，第 0 列 | $B+2\times8{,}192$ | 16,384 B |
 | 第 127 行，第 0 列 | $B+127\times8{,}192$ | 1,040,384 B |
 
-选中的 box 覆盖第 0–63 列，落在全局第 0–4,095 列内；覆盖第 0–127 行，落在全局第 0–127 行内，完全没有越界。每个选中行段有 $64\times2=128$ B，与第 1 步一致。
+第一个选中的 box 覆盖第 0–63 列，落在全局第 0–4,095 列内；覆盖第 0–127 行，落在全局第 0–127 行内，完全没有越界。每个选中行段有 $64\times2=128$ B，与第 1 步一致。
+
+第二个 box 覆盖第 64–127 列，也完全没有越界。它的第 0 行起点是 $B+64\times2=B+128$ B，第 1 行起点是 $B+128+8{,}192=B+8{,}320$ B。只有坐标改变，globalDim、globalStrides 和 boxDim 都不变。
 
 ### 实现字段与限制
 
-CUDA Driver API 把这些信息称为 `globalAddress`、`globalDim`、`globalStrides`、`boxDim` 和 `tensorCoords`。构造值满足文档中的这些条件：
+CUDA Driver API 把编码输入称为 `globalAddress`、`globalDim`、`globalStrides` 和 `boxDim`。`tensorCoords` 是另一层：它属于后续 PTX 拷贝指令，不属于 `cuTensorMapEncodeTiled`。构造值满足文档中的这些条件：
 
 | 字段或条件 | 本例 |
 |---|---|
@@ -125,7 +131,7 @@ CUDA Driver API 把这些信息称为 `globalAddress`、`globalDim`、`globalStr
 
 [NVIDIA PTX ISA 9.5 §5.5.1](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#tensor-dimension-size-format) 定义 tensor 维度和元素大小。[§5.5.3.1](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#tensor-tiled-mode-bounding-box) 定义 bounding box 和起始坐标。[§5.5.8](https://docs.nvidia.com/cuda/archive/13.5.0/parallel-thread-execution/index.html#tensor-tensormap) 定义 128-byte 不透明 tensor map。[CUDA Driver API 13.5 `cuTensorMapEncodeTiled`](https://docs.nvidia.com/cuda/archive/13.5.0/cuda-driver-api/cuda_driver_api/group__CUDA__TENSOR__MEMORY.html#group__cuda__tensor__memory_1gaa7c7d2aaac9e49294304e755e6f341d7) 给出上文使用的字段顺序、单位和限制。`Awesome-ML-SYS-Tutorial/kernels/data_layout.md:501` 说明保存 descriptor 的动机；后面的拷贝与 swizzle 讨论不在本步展开。
 
-**不在本步深入展开：** descriptor 编码、swizzle 选择、shared-memory 布局、`cp.async.bulk.tensor`、异步完成、cache line、DRAM transaction、带宽和耗时。本例没有编码 descriptor，也没有发起拷贝、模型、kernel 或 GPU。
+**不在本步深入展开：** tensor map 的二进制布局、swizzle 选择、shared-memory 布局、`cp.async.bulk.tensor`、异步完成、cache line、DRAM transaction、带宽和耗时。主机创建顺序是构造流程；本例没有真正编码 descriptor，也没有发起拷贝、模型、kernel 或 GPU。
 
 ### 接下来
 

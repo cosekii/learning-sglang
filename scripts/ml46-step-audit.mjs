@@ -5,7 +5,7 @@ const BASE = process.env.BASE || 'http://localhost:4994/learning-sglang/ml-sys/c
 const OUT = process.env.OUT || new URL('../.bot/out/ml46-audit/', import.meta.url).pathname;
 const STEP = Number(process.env.STEP || 1);
 const TOTAL = Number(process.env.TOTAL || 1);
-const FINAL_PHASE = STEP === 1 ? 5 : STEP === 2 ? 4 : 3;
+const FINAL_PHASE = STEP === 1 ? 5 : STEP === 2 ? 6 : 3;
 const NEGATIVE = process.env.NEGATIVE === '1';
 const ENTRY = process.env.ENTRY || 'all';
 mkdirSync(OUT, { recursive: true });
@@ -189,11 +189,13 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
         } else if (STEP === 2) {
           const expected = {
             'address-pattern': phase === 0 ? 'current' : 'located',
-            'descriptor-origin': phase < 1 ? 'hidden' : phase === 1 ? 'current' : 'located',
-            'descriptor-stride': phase < 2 ? 'hidden' : phase === 2 ? 'current' : 'located',
-            'descriptor-box': phase < 3 ? 'hidden' : phase === 3 ? 'current' : 'located',
-            'box-start': phase < 3 ? 'hidden' : 'located',
-            'address-rule': phase < 4 ? 'hidden' : 'current',
+            'host-tensor-map': phase < 1 ? 'hidden' : phase === 1 ? 'current' : 'created',
+            'descriptor-origin': phase < 2 ? 'hidden' : phase === 2 ? 'current' : 'located',
+            'descriptor-stride': phase < 3 ? 'hidden' : phase === 3 ? 'current' : 'located',
+            'descriptor-box': phase < 4 ? 'hidden' : phase === 4 ? 'current' : 'located',
+            'box-start': phase < 4 ? 'hidden' : 'located',
+            'address-rule': phase < 5 ? 'hidden' : phase === 5 ? 'current' : 'located',
+            'second-coordinate': phase < 6 ? 'hidden' : 'current',
           };
           for (const [kind, expectedState] of Object.entries(expected)) {
             if (mechState(kind) !== expectedState) fail(scope, `phase ${phase} ${kind}=${mechState(kind)}, expected ${expectedState}`);
@@ -203,6 +205,10 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
           const box = state.mechanism.find((m) => m.kind === 'descriptor-box');
           const boxStart = state.mechanism.find((m) => m.kind === 'box-start');
           const rule = state.mechanism.find((m) => m.kind === 'address-rule');
+          const host = state.mechanism.find((m) => m.kind === 'host-tensor-map');
+          const second = state.mechanism.find((m) => m.kind === 'second-coordinate');
+          if (phase >= 1 && host?.value !== 'cuTensorMapEncodeTiled|128') fail(scope, `host tensor map=${host?.value}`);
+          if (phase >= 6 && second?.value !== '64,0|128') fail(scope, `second coordinate=${second?.value}`);
           if (origin?.value !== '4096x128') fail(scope, `globalDim=${origin?.value}`);
           const expectedStride = NEGATIVE ? 8193 : 8192;
           if (stride?.value !== String(expectedStride)) fail(scope, `globalStride=${stride?.value}, expected ${expectedStride}`);
@@ -217,10 +223,10 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
               fail(scope, `phase ${phase} row ${ROWS[i]} changed or missing`);
             }
           }
-          const blueTargets = state.mechanism.filter((m) => m.state === 'current' && ['address-pattern', 'descriptor-origin', 'descriptor-stride', 'descriptor-box', 'address-rule'].includes(m.kind));
+          const blueTargets = state.mechanism.filter((m) => m.state === 'current' && ['address-pattern', 'host-tensor-map', 'descriptor-origin', 'descriptor-stride', 'descriptor-box', 'address-rule', 'second-coordinate'].includes(m.kind));
           if (blueTargets.length !== 1) fail(scope, `phase ${phase} blue targets=${blueTargets.map((m) => m.id)}`);
           const highlighted = state.mechanism.filter((m) => m.highlighted);
-          const expectedHighlight = ['address-pattern', 'descriptor-origin', 'descriptor-stride', 'descriptor-box', 'address-rule'][phase];
+          const expectedHighlight = ['address-pattern', 'host-tensor-map', 'descriptor-origin', 'descriptor-stride', 'descriptor-box', 'address-rule', 'second-coordinate'][phase];
           if (highlighted.length !== (phase === 0 ? 0 : 1) || (phase > 0 && highlighted[0]?.kind !== expectedHighlight)) {
             fail(scope, `phase ${phase} visible highlight=${highlighted.map((m) => m.kind)}, expected ${expectedHighlight}`);
           }
@@ -228,9 +234,10 @@ async function stageEntry(lang, width, height, reduced = false, entry = 'direct'
             fail(scope, `phase ${phase} highlight colour=${highlighted.map((m) => m.textFill)}, accent=${state.accentStroke}`);
           }
           if (state.mechanism.filter((m) => m.kind === 'blue-key').length !== 1) fail(scope, `phase ${phase} blue key missing`);
-          if (phase < FINAL_PHASE && rule?.text) fail(scope, `phase ${phase} address rule revealed early`);
+          if (phase < 5 && rule?.text) fail(scope, `phase ${phase} address rule revealed early`);
+          if (phase < 6 && second?.text) fail(scope, `phase ${phase} second coordinate revealed early`);
           if (phase === FINAL_PHASE) {
-            for (const required of [lang === 'zh' ? '首地址' : 'first address', lang === 'zh' ? '完整形状' : 'full shape', lang === 'zh' ? '整行跨距' : 'full-row jump', 'tile shape', 'TILE START', width < 600 ? 'address(0,r)' : 'address(c,r)', 'row start(r)', '8,192 B', '1,040,384 B', lang === 'zh' ? '16 B 的整数倍' : 'multiple of 16 B']) {
+            for (const required of [lang === 'zh' ? '首地址' : 'first address', 'globalDim', 'globalStrides', 'boxDim', 'tensorCoords', 'cuTensorMapEncodeTiled', 'tensorMap', '128 B', width < 600 ? '64,0' : '64, 0', '64–127', 'B + 128 B', width < 600 ? 'address(0,r)' : 'address(c,r)', '8,192 B', '1,040,384 B', lang === 'zh' ? '16 B 的整数倍' : 'multiple of 16 B']) {
               if (!state.visibleText.includes(required)) fail(scope, `final missing ${required}`);
             }
           }
@@ -407,7 +414,7 @@ async function seamEntry(lang) {
       await waitFor(page, `(() => { const f = document.querySelector('figure.viz'); return f?.dataset.animationStep === '1' && f.dataset.animationPhase === f.dataset.animationFinalPhase; })()`);
       const current = await page.evaluate(stateExpression);
       for (const required of ['DESCRIPTOR', lang === 'zh' ? '首地址' : 'first address', lang === 'zh' ? '整行跨距' : 'full-row jump', 'TILE START']) if (!current.visibleText.includes(required)) fail(scope, `Step 2 missing ${required}`);
-      const constructedMarker = lang === 'zh' ? '构造字段' : 'constructed fields';
+      const constructedMarker = lang === 'zh' ? '构造流程' : 'constructed lifecycle';
       if (!current.visibleText.includes(constructedMarker)) fail(scope, `stage missing ${constructedMarker}`);
       seamEntries.push({ scope, lang, previousCaption: previous.captionText, currentCaption: current.captionText, constructedMarker, handoff: true });
     } else if (STEP === 3) {
