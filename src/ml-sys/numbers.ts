@@ -1955,10 +1955,12 @@ export const STALENESS_MAX_CONCURRENT = 10;
 export const STALENESS_MAX_VERSION_LAG = 2;
 export const STALENESS_SELECTED_PERMUTATION = [2, 0, 3, 1] as const;
 export const STALENESS_AREAL_COMMIT = '62d41759cb6ec1b7fff425f94c1bf6eb917fd49b';
+export const STALENESS_HANDOFF_TASK_ID = 't9';
+export const STALENESS_HANDOFF_TOKEN_ID = 'x';
 export const STALENESS_VERSION_TRACE = [
   { ids: 't1–t4', generated: 0, rollout: 0, pending: false },
   { ids: 't5–t8', generated: 0, rollout: 1, pending: false },
-  { ids: 't9', generated: 0, rollout: 2, pending: true },
+  { ids: STALENESS_HANDOFF_TASK_ID, generated: 0, rollout: 2, pending: true },
 ] as const;
 if (STALENESS_VERSION_TRACE.map((row) => row.rollout - row.generated).join(',') !== '0,1,2') {
   throw new Error('Staleness version-trace arithmetic drifted');

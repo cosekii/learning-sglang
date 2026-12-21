@@ -218,6 +218,7 @@ Sources: `areal/core/staleness_manager.py:97-111,121-146`; `areal/core/workflow_
 - The trainer pauses rollout and updates weights while the version remains 1. `set_version(2)` then raises the allowance from 16 to 20 and opens four slots while submission is still paused. `resume` reopens submission with nine results still pending.
 - The closing frame keeps the causal chain visible: selected results become trainer input, consumption leaves `A=16`, and the version update opens capacity. The version ceilings are 12, 16, and 20 for v0, v1, and v2.
 - A constructed trace records version age. t1–t4 were generated under v0 and consumed while rollout was at v0, so their training-time lag was 0. t5–t8 were also generated under v0, but the trainer consumed them while rollout was at v1, so their lag was 1. t9 remains pending; its row uses the current rollout version, so `set_version(2)` changes its lag from 1 to 2. The consumed rows keep their historical training-time versions instead of advancing with t9.
+- The final t9 row names `token x` as the token Ch. 37 takes from this pending result. The final footnote asks how its v0 generation and v2 score lead to loss.
 - The swatch key gives each colour one meaning: blue sorts results, orange marks results selected for training, red marks weights or the version, and grey marks queued results.
 
 ### Formula and symbols
@@ -244,6 +245,6 @@ The direct wait is a **constructed selection example**, not a claim that `actor.
 
 ### Next
 
-This closes the chapter. The reader can now separate two events: trainer consumption removes results from pending storage but does not reduce `accepted`; a weight-version update increases the accepted-plus-running ceiling by $B$ and can reopen submission after `resume`.
+Ch. 37 Step 1 takes `token x` from pending result t9 and answers the stage's v0→v2 loss question. This chapter's admission account closes with two separate events: trainer consumption removes results from pending storage but does not reduce `accepted`; a weight-version update increases the accepted-plus-running ceiling by $B$ and can reopen submission after `resume`.
 
 Sources: `areal/core/workflow_executor.py:489-611,1017-1038`; `areal/experimental/trainer/rl.py:193-297,345-346`; `areal/core/staleness_manager.py:97-111`; `Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,504-611,746-822`. All code paths are pinned to `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`; the guide is a reading aid.

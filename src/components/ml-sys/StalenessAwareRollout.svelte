@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { STALENESS_AREAL_COMMIT, STALENESS_BATCH_SIZE, STALENESS_MAX_CONCURRENT, STALENESS_MAX_VERSION_LAG, STALENESS_SELECTED_PERMUTATION, STALENESS_VERSION_TRACE, stalenessTerms, type StalenessState } from '../../ml-sys/numbers';
+  import { STALENESS_AREAL_COMMIT, STALENESS_BATCH_SIZE, STALENESS_HANDOFF_TASK_ID, STALENESS_HANDOFF_TOKEN_ID, STALENESS_MAX_CONCURRENT, STALENESS_MAX_VERSION_LAG, STALENESS_SELECTED_PERMUTATION, STALENESS_VERSION_TRACE, stalenessTerms, type StalenessState } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -163,8 +163,8 @@
       frame(16, 0, 'Accept t17. A = 16 and thirteen results wait.', '接受 t17。A = 16，13 份结果待取。', [lane('accepted', 'accepted · t14–t17', 'accepted · t14–t17', ['t14', 't15', 't16', 't17'], 'orange')], { rejected: 1, version: 1, showFormula: true, resultCount: 13, notes: [{ en: 'A + R = 16 · capacity = 0', zh: 'A + R = 16 · capacity = 0' }] }),
     ],
   }, {
-    caption: 'Consumption does not open slots. At v2, t5–t8 are one version old and t9 is two versions old.',
-    captionZh: '消费结果不会释放名额。到 v2 时，t5–t8 已旧 1 版，t9 已旧 2 版。',
+    caption: "Consumption does not open slots. Pending t9 supplies Ch. 37's token x at v2.",
+    captionZh: '消费结果不会释放名额。v2 待取的 t9 把 token x 交给第 37 章。',
     title: 'Consumption does not open slots', titleZh: '消费结果不会释放名额',
     mobileTitle: 'v2 opens 4 slots', mobileTitleZh: 'v2 打开 4 格',
     desktopH: 680, phoneH: 294, toneKey: true,
@@ -344,7 +344,9 @@
           {#if row.visible}
             <g data-trace-row={row.ids} data-trace-generated={row.generated} data-trace-rollout={row.rollout} data-trace-lag={row.lag} data-trace-pending={row.pending}>
               <text x="15" y={232 + i * 16} class="small">{row.pending
-                ? t(`${row.ids} · gen v${row.generated} → pending at rollout v${row.rollout} · lag ${row.lag}`, `${row.ids} · 生成 v${row.generated} → 待取时 rollout v${row.rollout} · lag ${row.lag}`)
+                ? phase === cur.frames.length - 1
+                  ? t(`${STALENESS_HANDOFF_TASK_ID}=token ${STALENESS_HANDOFF_TOKEN_ID} · v${row.generated} → pending at rollout v${row.rollout} · lag ${row.lag}`, `${STALENESS_HANDOFF_TASK_ID}=token ${STALENESS_HANDOFF_TOKEN_ID} · v${row.generated} → 待取时 rollout v${row.rollout} · lag ${row.lag}`)
+                  : t(`${row.ids} · gen v${row.generated} → pending at rollout v${row.rollout} · lag ${row.lag}`, `${row.ids} · 生成 v${row.generated} → 待取时 rollout v${row.rollout} · lag ${row.lag}`)
                 : t(`${row.ids} · gen v${row.generated} → train at rollout v${row.rollout} · lag ${row.lag}`, `${row.ids} · 生成 v${row.generated} → 训练时 rollout v${row.rollout} · lag ${row.lag}`)}</text>
             </g>
           {/if}
@@ -421,7 +423,9 @@
             {#if row.visible}
               <g data-trace-row={row.ids} data-trace-generated={row.generated} data-trace-rollout={row.rollout} data-trace-lag={row.lag} data-trace-pending={row.pending}>
                 <text x="20" y={578 + i * 22} class="small">{row.pending
-                  ? t(`${row.ids} · generated v${row.generated} → pending at rollout v${row.rollout} · lag ${row.lag}`, `${row.ids} · 生成 v${row.generated} → 待取时 rollout v${row.rollout} · lag ${row.lag}`)
+                  ? phase === cur.frames.length - 1
+                    ? t(`${STALENESS_HANDOFF_TASK_ID}=token ${STALENESS_HANDOFF_TOKEN_ID} · generated v${row.generated} → pending at rollout v${row.rollout} · lag ${row.lag}`, `${STALENESS_HANDOFF_TASK_ID}=token ${STALENESS_HANDOFF_TOKEN_ID} · 生成 v${row.generated} → 待取时 rollout v${row.rollout} · lag ${row.lag}`)
+                    : t(`${row.ids} · generated v${row.generated} → pending at rollout v${row.rollout} · lag ${row.lag}`, `${row.ids} · 生成 v${row.generated} → 待取时 rollout v${row.rollout} · lag ${row.lag}`)
                   : t(`${row.ids} · generated v${row.generated} → trainer at rollout v${row.rollout} · lag ${row.lag}`, `${row.ids} · 生成 v${row.generated} → 训练时 rollout v${row.rollout} · lag ${row.lag}`)}</text>
               </g>
             {/if}
@@ -435,9 +439,11 @@
           <text x={x + 12} y={H - 34} class="tonekey">{toneKeyLabel(tone)}</text>
         {/each}
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">AReaL {shortCommit} · {step === 6
-        ? phone ? t('constructed trace · no general proof', '仅构造 trace · 不证明一般 staleness') : t('constructed trace only · no general staleness proof', '仅构造 trace · 不证明一般 staleness')
-        : phone ? t('constructed counts · one rank', '构造计数 · 单 rank') : t('constructed counts on one manager/rank · no wall-clock timing', '单 manager/rank 的构造计数 · 不表示实际耗时')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{step === 6 && phase === cur.frames.length - 1
+        ? t(`Ch. 37 Step 1 · ${STALENESS_HANDOFF_TASK_ID}=${STALENESS_HANDOFF_TOKEN_ID} · v0→v2 loss?`, `第 37 章第 1 步 · ${STALENESS_HANDOFF_TASK_ID}=${STALENESS_HANDOFF_TOKEN_ID} · v0→v2 的 loss？`)
+        : `AReaL ${shortCommit} · ${step === 6
+          ? phone ? t('constructed trace · no general proof', '仅构造 trace · 不证明一般 staleness') : t('constructed trace only · no general staleness proof', '仅构造 trace · 不证明一般 staleness')
+          : phone ? t('constructed counts · one rank', '构造计数 · 单 rank') : t('constructed counts on one manager/rank · no wall-clock timing', '单 manager/rank 的构造计数 · 不表示实际耗时')}`}</text>
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

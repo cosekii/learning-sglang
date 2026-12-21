@@ -343,18 +343,20 @@ async function stageEntry(step, lang, width, height, entry) {
       if (last.version !== '2' || last.accepted !== '16' || last.running !== '0' || last.capacity !== '4' || last.resultCount !== '9') fail(scope, 'wrong final ledger');
       if (last.consumerOrder !== 't7,t5,t8,t6') fail(scope, `wrong consumer order ${last.consumerOrder}`);
       const finalTexts = width < 600
-        ? ['trainer', 'version', 'pending', 'constructed trace', 't1–t4', 't5–t8', 'rollout v2', 'lag 2', 't12=None']
-        : ['trainer input', 'version 2', 'pending results', 'A = cumulative accepted', 'v0: 12', 't12 = rejected None', 'constructed trace', 't1–t4', 't5–t8', 'rollout v2', 'lag 2'];
+        ? ['trainer', 'version', 'pending', 'CONSTRUCTED TRACE', 't1–t4', 't5–t8', 'rollout v2', 'lag 2', 't12=None']
+        : ['trainer input', 'version 2', 'pending results', 'A = cumulative accepted', 'v0: 12', 't12 = rejected None', 'CONSTRUCTED TRACE', 't1–t4', 't5–t8', 'rollout v2', 'lag 2'];
       const zhText = {
         trainer: 'trainer', version: 'version', pending: '待取', 't12=None': 't12=None',
         'trainer input': 'trainer 输入', 'version 2': 'version 2', 'pending results': '待取结果',
         'A = cumulative accepted': 'A 是累计 accepted', 'v0: 12': 'v0：12', 't12 = rejected None': 't12 是被拒绝的 None',
-        'constructed trace': '构造 trace', 't1–t4': 't1–t4', 't5–t8': 't5–t8', 'rollout v2': 'rollout v2', 'lag 2': 'lag 2',
+        'CONSTRUCTED TRACE': '构造 trace', 't1–t4': 't1–t4', 't5–t8': 't5–t8', 'rollout v2': 'rollout v2', 'lag 2': 'lag 2',
       };
       for (const text of finalTexts) {
         const expected = lang === 'zh' ? zhText[text] : text;
         if (!last.visibleText.includes(expected)) fail(scope, `missing final chain text ${expected}`);
       }
+      const handoff = lang === 'zh' ? ['第 37 章第 1 步', 't9', 'token x', 'v0', 'v2', 'loss'] : ['Ch. 37 Step 1', 't9', 'token x', 'v0', 'v2', 'loss'];
+      for (const text of handoff) if (!last.visibleText.includes(text)) fail(scope, `missing t9 token handoff ${text}`);
     }
     stageEntries.push({ scope, step, lang, width, entry, changed: !!(first && last && signature(first) !== signature(last)), states });
   } catch (error) {
@@ -427,6 +429,8 @@ async function deepEntry(step, lang, width, height) {
       for (const text of required) if (!record.text.includes(text)) fail(scope, `missing deep content ${text}`);
       const scopeText = lang === 'zh' ? '不证明一般 staleness' : 'not a general proof about staleness';
       if (!record.text.includes(scopeText)) fail(scope, `missing constructed-trace boundary ${scopeText}`);
+      const handoff = lang === 'zh' ? ['第 37 章第 1 步', 't9', 'token x'] : ['Ch. 37 Step 1', 't9', 'token x'];
+      for (const text of handoff) if (!record.text.includes(text)) fail(scope, `missing deep t9 token handoff ${text}`);
     }
     await page.press('Escape');
     await waitFor(page, `document.querySelector('#deep-panel')?.open === false`);
@@ -448,18 +452,18 @@ const stageConfigs = TAG === 'ml214-debug' ? [['en', 1440, 900]]
   : TAG === 'ml211' || TAG.startsWith('ml212') || TAG.startsWith('ml214') || TAG.startsWith('ml215') ? [['en', 1440, 900], ['zh', 1440, 900], ['en', 360, 780], ['zh', 360, 780], ['en', 390, 844], ['zh', 390, 844], ['en', 430, 932], ['zh', 430, 932]]
   : TAG === 'deep' ? []
   : [['en', 1440, 900], ['zh', 1440, 900], ['zh', 390, 844]];
-const stepNumbers = TAG === 'ml211' ? [1, 2] : TAG === 'ml212-s2' ? [2] : TAG === 'ml212-s3' ? [3] : TAG === 'ml212-s4' ? [4] : TAG === 'ml212' ? [2, 3, 4] : TAG === 'ml214-final' ? [5, 6] : TAG.startsWith('ml214') ? [5] : TAG === 'ml215-final' ? [6, 7] : TAG.startsWith('ml215') ? [7] : [1, 2, 3, 4, 5, 6, 7];
+const stepNumbers = TAG === 'ml211' ? [1, 2] : TAG === 'ml212-s2' ? [2] : TAG === 'ml212-s3' ? [3] : TAG === 'ml212-s4' ? [4] : TAG === 'ml212' ? [2, 3, 4] : TAG === 'ml214-final' ? [5, 6] : TAG.startsWith('ml214') ? [5] : TAG === 'ml215-final' ? [6, 7] : TAG.startsWith('ml215') || TAG.startsWith('ml252') ? [7] : [1, 2, 3, 4, 5, 6, 7];
 for (const [lang, width, height] of stageConfigs) {
   for (const step of stepNumbers) {
     const entries = [
       stageEntry(step, lang, width, height, 'direct'),
       stageEntry(step, lang, width, height, step === 1 ? 'initial' : 'previous'),
     ];
-    if ((TAG === 'ml211' && step === 1) || TAG.startsWith('ml212') || TAG.startsWith('ml214') || TAG.startsWith('ml215')) entries.push(stageEntry(step, lang, width, height, 'reduced'));
+    if ((TAG === 'ml211' && step === 1) || TAG.startsWith('ml212') || TAG.startsWith('ml214') || TAG.startsWith('ml215') || TAG.startsWith('ml252')) entries.push(stageEntry(step, lang, width, height, 'reduced'));
     await Promise.all(entries);
   }
 }
-if (TAG === 'all' || TAG === 'deep' || TAG === 'ml214-final' || TAG === 'ml215-final') for (const step of TAG === 'ml214-final' ? [5, 6] : TAG === 'ml215-final' ? [6, 7] : [1, 2, 3, 4, 5, 6, 7]) {
+if (TAG === 'all' || TAG === 'deep' || TAG === 'ml214-final' || TAG === 'ml215-final' || TAG === 'ml252-final') for (const step of TAG === 'ml214-final' ? [5, 6] : TAG === 'ml215-final' ? [6, 7] : TAG === 'ml252-final' ? [7] : [1, 2, 3, 4, 5, 6, 7]) {
   for (const lang of ['en', 'zh']) for (const [width, height] of [[1440, 900], [360, 780], [390, 844], [430, 932]]) {
     await deepEntry(step, lang, width, height);
   }

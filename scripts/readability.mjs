@@ -51,7 +51,7 @@ const terms = [
 ];
 
 const clean = (s) => s.replace(/<[^>]+>/g, '').replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
-const sentences = (s, zh = false) => clean(s).split(zh ? /(?<=[。！？!?])/ : /(?<=[.!?])(?:["']?)\s+/).map((s) => s.trim()).filter(Boolean);
+const sentences = (s, zh = false) => clean(s).split(zh ? /(?<=[。！？!?])/ : /(?<!Ch\.)(?<=[.!?])(?:["']?)\s+/).map((s) => s.trim()).filter(Boolean);
 const enWords = (s) => clean(s).match(/[A-Za-z0-9]+(?:['’_-][A-Za-z0-9]+)*/g) ?? [];
 const zhChars = (s) => clean(s).match(/[\u3400-\u9fff]|[A-Za-z]+(?:['’_-][A-Za-z]+)*|\d+(?:\.\d+)?/g) ?? [];
 const chapterByTranscript = new Map(roster.map((chapter) => [transcriptPath(chapter), chapter]));

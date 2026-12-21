@@ -218,6 +218,7 @@ $$A_{final}=12+4=16,\qquad R_{final}=4-4=0,\qquad \text{version left}=(2+1+1)\ti
 - trainer 暂停 rollout 并更新权重时，版本仍为 1。随后 `set_version(2)` 把额度从 16 提高到 20，在提交仍暂停时打开 4 格。`resume` 重新打开提交，仍有 9 份结果待取。
 - 末相保留这条因果链：选中结果成为 trainer 输入，消费后 `A=16`，版本更新打开 capacity。v0、v1、v2 的版本额度分别是 12、16、20。
 - 构造 trace 记录版本年龄。t1–t4 在 v0 生成，并在 rollout 仍为 v0 时被消费，所以训练时的 lag 为 0。t5–t8 也在 v0 生成，但 trainer 在 rollout 为 v1 时消费它们，所以 lag 为 1。t9 仍在待取队列；它这一行使用当前 rollout 版本，因此 `set_version(2)` 把它的 lag 从 1 改为 2。已消费的两行保留各自训练时的历史版本，不跟着 t9 一起增长。
+- 末相的 t9 行把这份待取结果里的 token 命名为 `token x`，第 37 章接着使用它。末尾脚注提出它从 v0 生成到 v2 打分后怎样计算 loss。
 - 色块图例给每种颜色一个含义：蓝色是排序结果，橙色是交给 trainer 的结果，红色是权重或版本，灰色是待取结果。
 
 ### 公式与符号
@@ -244,6 +245,6 @@ direct wait 是**构造的选择示例**，不表示 `actor.prepare_batch` 一�
 
 ### 接下来
 
-本章到此闭环。现在可以分清两件事：trainer 消费会把结果移出待取存储，但不减少 `accepted`；权重版本更新把 accepted + running 的上限增加 $B$，并能在 `resume` 后重新打开提交。
+第 37 章第 1 步从待取结果 t9 中取出 `token x`，回答图上从 v0 到 v2 的 loss 问题。本章的准入账到此闭环：trainer 消费会把结果移出待取存储，但不减少 `accepted`；权重版本更新把 accepted + running 的上限增加 $B$，并能在 `resume` 后重新打开提交。
 
 来源：`areal/core/workflow_executor.py:489-611,1017-1038`；`areal/experimental/trainer/rl.py:193-297,345-346`；`areal/core/staleness_manager.py:97-111`；`Awesome-ML-SYS-Tutorial/rlhf/areal/code-walk-through_EN.md:129-225,504-611,746-822`。代码路径均固定到 `areal-project/AReaL@62d41759cb6ec1b7fff425f94c1bf6eb917fd49b`；导读只作阅读辅助。
